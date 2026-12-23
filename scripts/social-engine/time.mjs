@@ -43,6 +43,14 @@ export async function timeChecks(browser, base, out) {
       await page.locator(`#panel [data-t="${code}"]`).first().scrollIntoViewIfNeeded();
       await page.locator(`#panel [data-t="${code}"]`).first().tap();
     },
+    /** The clock, pressed; whoever has just spoken to the player is seen off first. */
+    clock = async () => {
+      for (let i = 0; i < 8 && (await page.locator("#talk").isVisible()); i++) {
+        await page.locator("#talk-opts button").last().tap({ timeout: 2000 }).catch(() => {});
+        await page.waitForTimeout(200);
+      }
+      await page.tap("#time-open");
+    },
     routine = () => se(() => structuredClone(window.__se.world().player.routine)),
     /** Wait until the days stand still: a stop, the end, or a fight. */
     still = () => page.waitForSelector("#panel > .gecis.dur, #panel > .gecis.bitti, #panel > .fight", { timeout: 60000 }).then((e) => e.getAttribute("class"));
@@ -124,7 +132,7 @@ export async function timeChecks(browser, base, out) {
     p.fin.bank = 0;
     p.money = 60;
   });
-  await page.tap("#time-open");
+  await clock();
   await press("gec:hafta");
   let kind = await still();
   for (let i = 0; i < 9 && !(await page.textContent("#panel")).includes("Kira"); i++) {
@@ -139,22 +147,27 @@ export async function timeChecks(browser, base, out) {
   await page.waitForSelector("#panel .phone");
   assert.equal((await routine()).on, false, "going to see to it, the player is at the wheel");
   await page.keyboard.press("Escape");
-  await page.tap("#time-open");
+  await clock();
   await page.waitForSelector('#panel [data-t="gec:kalan"]');
   await look("time: where it was left", "kalan");
   // stopped by hand, in the middle of it
-  await se(() => (window.__se.world().player.routine.quiet = ["selam", "mesaj", "para", "saglik"]));
+  await se(() => Object.assign(window.__se.world().player.routine, { quiet: ["selam", "mesaj", "para", "saglik"], invite: "git" }));
   await press("gec:ay");
-  await page.waitForSelector("#panel .akar");
-  await page.waitForTimeout(500);
-  if (await page.locator("#panel .akar").count()) {
-    const from = Date.now();
-    await page.locator('#panel [data-t="dur"]').tap();
-    await page.waitForSelector("#panel > .gecis.bitti, #panel > .gecis.dur");
-    report.stopMs = Date.now() - from;
+  // something may come up, or the month be over, in the very moment the finger goes down; then one goes on and tries again
+  for (let i = 0; i < 20 && report.stopMs === undefined; i++) {
+    const at = await page.locator('#panel .akar [data-t="dur"]').boundingBox({ timeout: 1000 }).catch(() => null);
+    if (at) {
+      const from = Date.now();
+      await page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
+      const kind = await still(),
+        ms = Date.now() - from;
+      if (kind.includes("bitti") && (await page.locator('#panel [data-t="surdur"]').count())) report.stopMs = ms;
+    }
+    if (report.stopMs === undefined) await press((await still()).includes("dur") ? "surdur" : "tekrar");
   }
+  assert.ok(report.stopMs < 1500, `a finger on "Dur" stops it (${report.stopMs} ms)`);
   // the character goes on alone, until a finger says otherwise
-  if (!(await page.locator('#panel [data-t="canli"]').count())) await press("devral").then(() => page.tap("#time-open"));
+  if (!(await page.locator('#panel [data-t="canli"]').count())) await press("devral").then(() => clock());
   await press("canli");
   await page.waitForSelector("#self:not([hidden])");
   await page.waitForFunction(() => /Düzenini yaşıyor/.test(document.querySelector("#self").textContent));
@@ -171,7 +184,7 @@ export async function timeChecks(browser, base, out) {
   assert.deepEqual(problems, [], `every target is 44×44 and nothing spills (${looked} looks)`);
 
   // ---- a fight on the way stops everything, is fought, and the days wait behind it ----
-  await page.tap("#time-open");
+  await clock();
   await press("gec:ay");
   await se(() => window.__se.fight({ name: "Sarhoş", skill: 1 }));
   await page.waitForSelector("#panel > .fight", { timeout: 15000 });
@@ -190,10 +203,9 @@ export async function timeChecks(browser, base, out) {
         Object.assign(p, { hunger: 15, energy: 95, money: 900 });
         p.routine.quiet = [];
       });
+      await clock(); // the landlady may be standing there, about the rent
       await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
       const sec = await se(async (how) => {
-        document.getElementById("time-open").click();
-        await new Promise((ok) => setTimeout(ok, 300));
         let flow = 0,
           from = performance.now();
         document.querySelector(`[data-t="gec:${how}"]`).click();
@@ -219,7 +231,7 @@ export async function timeChecks(browser, base, out) {
     report.monthSec = await week("ay");
   }
   // the page put away in the middle of it: the life is where the days had got to
-  await page.tap("#time-open");
+  await clock();
   await press("gec:hafta");
   await page.waitForTimeout(250);
   const m = await se(() => {

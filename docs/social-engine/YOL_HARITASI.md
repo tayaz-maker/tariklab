@@ -13,14 +13,14 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (23 Aralık 2026):** Aşama 1, paket **D1** yapılıyor. Kural kodu `social-engine-d1` dalındadır (düzen, zaman geçirme,
-> ajanda, hikâye); **ekranları, testleri ve ölçümleri henüz yok, canlıda değil.** Canlıdaki son sürüm: yedi adlı apartman (PR #508).
+> **Şu an neredeyiz (23 Aralık 2026):** **D1 bitti ve canlıda** (PR #@@PR@@): günlük düzen, "yarına / haftaya / aya geç", ajanda, geçen sürenin
+> hikâyesi. Sıradaki iş **D2 Kariyer**. Yarım kalmış dal yoktur; D2'ye main'den yeni dal açarak başla.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
 | Aşama 0 | Büyük yükseltme (A–H) | **Bitti, canlıda** | hazır 51 mekanik |
-| **D1** | Zaman ve düzen, ajanda | **Yapılıyor** | 1 yarım, 1 yok |
-| D2 | Kariyer | Sırada | 1 yarım, 3 yok |
+| D1 | Zaman ve düzen, ajanda | **Bitti, canlıda** | 2 var |
+| **D2** | Kariyer | **Sırada** | 1 yarım, 3 yok |
 | D3 | Eğitim ve askerlik | Başlamadı | 2 yok |
 | D4 | Esnaflık ve mülk | Başlamadı | 2 yarım, 2 yok |
 | D5 | Aile ve kuşak | Başlamadı | 1 yarım, 6 yok |
@@ -32,7 +32,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
 | W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | |
 
-**Sayıyla:** listedeki 99 mekaniğin 51'i çalışıyor, 13'ü yarım, 35'i yok. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** listedeki 99 mekaniğin 53'ü çalışıyor, 12'si yarım, 34'ü yok. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -101,10 +101,11 @@ taramasında izi çıkmadı demektir; işe başlarken bir kez daha doğrula.
 | Mahalle siyaseti | Kısmen | Muhtar, dernek, nüfuz | Muhtarlık seçimi |
 | Hayvan | Kısmen | Sokak kedileri | Sahiplenmek |
 | Yıllar ve enflasyon | Kısmen | Piyasa ve emlak endeksi oynar | Ücret ve fiyatların yıldan yıla artışı |
-| Zamanı ilerletme | Kısmen | Uykuda gün hızlanır | Haftayı ya da ayı geçirmek bulunamadı |
+| Zamanı ilerletme | Var | `routine.ts` günlük düzen, `pass.ts` geçirme ve durma, `diary.ts` hikâye, `ui/time.ts` ekran | D2 gelince düzene "işim" seçeneği |
+| Ajanda ve söz | Var | `agenda.ts`: söz, saat önerme, erteleme, iptal, gelmeme, çakışma uyarısı | Birlikte dışarı çıkma (D9) |
 | Dünya | Kısmen | Tek harita, üç mahalle | Başka ilçe ve şehir yok |
 | Ses, fotoğraf, kart, GIF | Var | `audio.ts`, `share.ts`, `gif.ts`, `send.ts` | |
-| Denge | Var | `lives.ts`, BALANCE.md: 5 yol × 200 tohum × 180 gün; GitHub'da elle başlatılan ölçüm | Kariyer ve esnaf yolları (D2, D4) |
+| Denge | Var | `lives.ts`, BALANCE.md: 5 yol ve "yalnız zaman geçirme" × 200 tohum × 180 gün; GitHub'da elle başlatılan ölçüm | Kariyer ve esnaf yolları (D2, D4) |
 | Kayıt | Var | `save.ts`, `keep.ts`: sürüm 9, 10 ve 11 açılır; dolu, kapalı ve bozuk depo; dosyaya alma, dosyadan açma | |
 | Telefon ekranı ve tarayıcılar | Var | `phone.mjs` (8 boy), `worst.mjs` (en kötü veri), `tour.mjs` (WebKit, Firefox, Chromium) | Gerçek iPhone'da elle tur |
 | Dil | Türkçe | | İngilizce, Lehçe |
@@ -153,7 +154,7 @@ Her paket bir ya da iki PR'dır ve canlıya çıkar. **Ayrıntılı plan [PAKETL
 
 | Paket | İçerik | Kabul |
 |---|---|---|
-| **D1 Zaman ve düzen** | Günlük düzen kur (iş, yemek, uyku, spor); "yarına", "haftaya", "aya" geç. Önemli bir şey olunca durur: mesaj, baskın, fatura, hastalık, davet. Geçen günler gerçekten simüle edilir | Aynı tohumda elle oynanan ve geçilen hafta aynı kurallara uyar; bir hafta telefonda 5 saniyeden kısa; hiçbir önemli olay atlanmaz |
+| **D1 Zaman ve düzen** ✓ | Günlük düzen kur (iş, yemek, uyku, spor); "yarına", "haftaya", "aya" geç. Önemli bir şey olunca durur: mesaj, baskın, fatura, hastalık, davet. Geçen günler gerçekten simüle edilir | Aynı tohumda elle oynanan ve geçilen hafta aynı kurallara uyar; bir hafta telefonda 5 saniyeden kısa; hiçbir önemli olay atlanmaz |
 | **D2 Kariyer** | Kadrolu iş: ilan, görüşme, deneme süresi, maaş günü, izin, terfi, kovulma, kıdem, sigorta günü, emeklilik. En az 8 iş, 3 meslek yolu | Kariyer yolu denge tablosunda; işini ihmal eden kovulur, iyi çalışan yükselir; her işin haritada yeri var |
 | **D3 Eğitim ve askerlik** | Açık lise, meslek kursu, üniversite; ders, sınav, diploma, harç. Askerlik: yoklama, tecil, sevk, dönüş | Diploma gerçekten iş açar; askerlik kariyeri, aşkı ve borcu etkiler; yaş ve cinsiyete göre mantıklı |
 | **D4 Esnaflık** | Dükkân haritada bir kapıdır: içine girilir, mal alınır, fiyat konur, eleman tutulur, komşular gerçekten alışveriş eder, zabıta gelir. Satılık mallar da haritadaki yerine kavuşur | Dükkânın cirosu gelen müşteriden çıkar; bırakılan dükkân batar; iki basışlık para döngüsü yok |
@@ -344,8 +345,8 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 
 | Mekanik | İlham | Bugün | Paket |
 |---|---|---|---|
-| Günlük düzen kurma, haftayı ve ayı geçirme | TC SIM, Boardworld | Yok | D1 |
-| Ajanda: söz verme, erteleme, karşı teklif, gelmeme | Boardworld | Kısmen (telefonda buluşma) | D1 |
+| Günlük düzen kurma, haftayı ve ayı geçirme | TC SIM, Boardworld | **Var** | D1 |
+| Ajanda: söz verme, erteleme, karşı teklif, gelmeme | Boardworld | **Var** | D1 |
 | Meslekler ve basamakları (TC SIM'de 60'a yakın iş) | TC SIM | Yok | D2 |
 | İlan, görüşme, deneme süresi, terfi, kovulma, tazminat | TC SIM | Yok | D2 |
 | Sigorta günü, işsizlik, emeklilik | TC SIM | Yok | D2 |
@@ -398,6 +399,9 @@ sistemleridir; okul grupları D3'e, semt havası W4'e girer.
 
 ## 13. Günlük
 
+- **23 Aralık 2026:** D1 bitti (PR #@@PR@@). Karakter kurulan düzeni kendi yaşar; gün, hafta ve ay gerçekten simüle edilerek geçer, önemli bir
+  şey olunca durur ve nedenini söyler. 200 hayatta atlanan olay yok; hafta 4 kat yavaş işlemcide 2–3,5 sn, ay 9–14,5 sn. Yalnız zaman
+  geçiren, elle dürüst oynayanın gerisinde kalır (BALANCE.md).
 - **23 Aralık 2026:** Sahibi yönü yineledi: oyun ilham aldığı oyunların harmanıdır, önce Daramcık eksiksiz, sonra ilçeler ve şehirler. Bütün
   paketlerin ayrıntılı planı PAKETLER.md'ye yazıldı; bu belgenin başına tek bakışlık durum eklendi.
 - **23 Aralık 2026:** Yedi adlı apartman canlıda (PR #508): görünür, satın alınır, içine taşınılır.
