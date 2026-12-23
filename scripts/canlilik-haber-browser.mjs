@@ -54,6 +54,9 @@ const GAMES = {
   },
   apartman: {
     path: "/games/apartman/index.html",
+    // The card stands on the picture of the estate. A machine without a graphics card opens the 2D plan first,
+    // so the test plays as somebody who has asked for the 3D estate.
+    prefs: ["tariklab.apartman.map", JSON.stringify({ mode: "3d", anyway: true })],
     screens: ".sekmeler button",
     start: async (page) => {
       await tap(page, "#menu-new");
@@ -154,6 +157,7 @@ const results = {},
 let browser, page;
 const open = async (game, options) => {
   const context = await browser.newContext({ serviceWorkers: "block", ...options });
+  if (game.prefs) await context.addInitScript(([key, value]) => localStorage.setItem(key, value), game.prefs);
   page = await context.newPage();
   page.setDefaultTimeout(15000);
   page.on("pageerror", (e) => errors.push(String(e)));
