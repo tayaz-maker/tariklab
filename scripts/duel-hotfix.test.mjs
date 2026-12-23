@@ -85,7 +85,8 @@ test("legacy HANEDAN runtime and redirect keep a way back to the portal", () => 
 function extraSources(slug) {
   // Games that build their chrome in script rather than in the page.
   return {
-    "tc-sim": ["public/games/tc-sim/js/app.js"],
+    // TC SIM draws its opening screen, with the way out, in its own module.
+    "tc-sim": ["public/games/tc-sim/js/app.js", "public/games/tc-sim/ekran/acilis.js"],
     "tc-sim-boardworld": ["public/games/tc-sim-boardworld/app.mjs"],
     "tc-sim-devlet": ["public/games/tc-sim-devlet/app.js"],
     "son-kasaba": ["public/games/son-kasaba/app.js"],

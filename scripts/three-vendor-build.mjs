@@ -20,39 +20,28 @@ import { build } from "esbuild";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // Every three.js export the Apartman map uses. public/games/apartman/map3d.js
-// destructures exactly these from the module; the vendor test checks both
-// lists stay identical.
+// and the model it draws (bina3d.js) use exactly these; the vendor test checks
+// both lists stay identical.
 export const THREE_EXPORTS = [
-  "ACESFilmicToneMapping",
   "AdditiveBlending",
-  "BoxGeometry",
+  "BackSide",
   "BufferAttribute",
   "BufferGeometry",
   "CanvasTexture",
-  "Color",
-  "CylinderGeometry",
-  "DirectionalLight",
-  "DodecahedronGeometry",
-  "Fog",
-  "HemisphereLight",
-  "IcosahedronGeometry",
-  "InstancedMesh",
+  "CubeCamera",
+  "DoubleSide",
+  "LessEqualDepth",
+  "LinearMipmapLinearFilter",
   "Mesh",
-  "MeshBasicMaterial",
-  "MeshLambertMaterial",
-  "Object3D",
-  "PCFShadowMap",
   "PerspectiveCamera",
-  "PlaneGeometry",
   "Points",
-  "PointsMaterial",
-  "Raycaster",
-  "RepeatWrapping",
-  "RingGeometry",
-  "SRGBColorSpace",
   "Scene",
+  "ShaderMaterial",
   "Vector2",
   "Vector3",
+  "Vector4",
+  "WebGLCubeRenderTarget",
+  "WebGLRenderTarget",
   "WebGLRenderer",
 ];
 

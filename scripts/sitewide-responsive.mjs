@@ -300,7 +300,7 @@ try {
         }
         if (["tc-sim", "tc-sim-devlet", "son-kasaba"].includes(route.id)) {
           await page.setViewportSize({ width: 390, height: 844 });
-          const nav = surface.locator(".compact-nav");
+          const nav = surface.locator(route.id === "tc-sim" ? ".side-nav" : ".compact-nav");
           // Wait for the TC shell's media-query change before interacting.
           if (route.id === "tc-sim") await surface.waitForFunction(() => document.querySelector(".life-navigation")?.dataset.layout === "mobile");
           const more = nav.locator(".nav-more");

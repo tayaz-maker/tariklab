@@ -14,7 +14,7 @@ const pl = {
   "Toplam haftalık yük": "Łączne obciążenie tygodniowe",
   "ulaşım payı": "udział dojazdów",
   "Mevcut iş, ulaşım ve eğitim düzeniyle haftalık enerji": "Tygodniowa energia przy obecnej pracy, dojazdach i nauce",
-  "İŞ BAŞLADI": "PRACA ROZPOCZĘTA",
+  "İşe başladın": "Zaczynasz pracę",
   "Beklenen hafta": "Tygodnie oczekiwania",
   "Vurguyu kapat": "Wyłącz wyróżnienie", "Vurgu kapalı": "Wyróżnienie wyłączone",
   "Bu seçimde gerçekleşti": "Skutek tej decyzji",
@@ -44,7 +44,7 @@ export function jobStartOutcomeCopy(model, t, money) {
 export function renderJobStartOutcome(model, { t, money, announce = false, emphasize = false, settled = false } = {}) {
   const copy = jobStartOutcomeCopy(model, t, money);
   return `<section class="result job-start-moment${emphasize ? " is-emphasized" : ""}${settled ? " is-settled" : ""}" data-job-start-moment data-outcome-key="${h(model.key)}" ${announce ? 'role="status" aria-live="polite" aria-atomic="true"' : 'aria-live="off"'}>
-    <div class="job-start-moment__head"><div><strong>${h(t("İŞ BAŞLADI", "JOB STARTED"))}</strong><p>${h(model.jobTitle)}${model.waitedWeeks === null ? "" : ` · ${h(t("Beklenen hafta", "Weeks waited"))}: ${model.waitedWeeks}`}</p></div>
+    <div class="job-start-moment__head"><div><strong>${h(t("İşe başladın", "You started work"))}</strong><p>${h(model.jobTitle)}${model.waitedWeeks === null ? "" : ` · ${h(t("Beklenen hafta", "Weeks waited"))}: ${model.waitedWeeks}`}</p></div>
     <button type="button" class="button button-quiet" data-outcome-close aria-pressed="${settled}">${h(settled ? t("Vurgu kapalı", "Highlight off") : t("Vurguyu kapat", "Close highlight"))}</button></div>
     <div class="job-start-moment__periods"><div><b>${h(t("Bu seçimde gerçekleşti", "Happened in this choice"))}</b><p>${h(copy.actual)}.</p></div>
     <div><b>${h(t("Sonraki haftaların düzeni", "Schedule for coming weeks"))}</b><p>${h(copy.salary)}. ${h(t("Maaş şimdi ödenmedi.", "Salary was not paid now."))}</p><details><summary>${h(t("Haftalık yük ayrıntısı", "Weekly load details"))}</summary><p>${h(copy.load)}.</p><p>${h(copy.effects)}.</p><small>${h(t("Maaş ay sonundaki gelir düzenidir; burada gösterilen tutar şimdi ödenmedi. Haftalık yük sonraki hafta işlendiğinde uygulanır; koşullar değişebilir.", "Salary belongs to the month-end income schedule; the amount shown was not paid now. Weekly load applies when the next week is processed; conditions can change."))}</small></details></div></div>

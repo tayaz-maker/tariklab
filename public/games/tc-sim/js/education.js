@@ -92,7 +92,7 @@ export const EDUCATION_PATHS = [
   {
     id: "language_course",
     displayName: "Dil kursu",
-    summary: "Kapı değil, eik. Yurtdışı ve bazı ofis işlerini kolaylaştırır.",
+    summary: "Yurt dışına gitmeyi ve bazı ofis işlerini kolaylaştırır.",
     grantsLevel: null,
     grantsField: "language",
     allowedIntensity: ["full", "part"],

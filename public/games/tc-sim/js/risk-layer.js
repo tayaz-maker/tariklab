@@ -134,7 +134,7 @@ export function riskNight(state) {
   const book = normalizeRisk(state);
   const key = `${state.time.year}-${state.time.month}`;
   if (book.nightKey === key) return { ok: false, reason: "Bu ayın riskli gecesi zaten yazıldı." };
-  if (state.finances.balance < 450) return { ok: false, reason: "450 TL yok. Bu gece nakit ister." };
+  if (state.finances.balance < 450) return { ok: false, reason: "₺450 yok. Bu gece nakit ister." };
   const before = state.finances.balance;
   transact(state, -450, "Riskli gece", "health");
   adjustHealth(state, { energy: -6, stress: 8, health: -2 });
@@ -148,8 +148,8 @@ export function riskNight(state) {
   openDosya(state, "saglik", "Riskli temas sağlık dosyasına geçti. Polis henüz yok.");
   if (book.heat >= 1) openDosya(state, "polis", "Gece bir ihbarla birleşti. Bu iş mahkemeye gidebilir.");
   const text = partnerId
-    ? "Riskli bir gece. 450 TL gitti. Sağlık dosyası açıldı. Partner gerildi."
-    : "Riskli bir gece. 450 TL gitti. Sağlık dosyası açıldı.";
+    ? "Riskli bir gece. ₺450 gitti. Sağlık dosyası açıldı. Partner gerildi."
+    : "Riskli bir gece. ₺450 gitti. Sağlık dosyası açıldı.";
   if (!Number.isInteger(state.finances.balance) || state.finances.balance !== before - 450)
     return { ok: false, reason: "Para tam TL yazılmadı." };
   return { ok: true, message: remember(state, "gece", text) };
@@ -159,16 +159,16 @@ export function riskDose(state) {
   if (!adult(state)) return { ok: false, reason: "Bu kapı şu anda kapalı." };
   const book = normalizeRisk(state);
   const cost = Math.min(2000, 500 + book.uses * 250);
-  if (state.finances.balance < cost) return { ok: false, reason: `${cost} TL yok.` };
+  if (state.finances.balance < cost) return { ok: false, reason: `₺${cost} yok.` };
   const before = state.finances.balance;
   transact(state, -cost, "Madde", "health");
   book.uses += 1;
   adjustHealth(state, { health: -Math.min(16, 3 + book.uses * 2), energy: -8, stress: 10 });
-  let text = `Bir doz. ${cost} TL ve beden gitti. Henüz dosya yok.`;
+  let text = `Bir doz. ₺${cost} ve beden gitti. Henüz dosya yok.`;
   if (book.uses >= 2) {
     book.heat = Math.min(6, book.heat + 1);
     openDosya(state, "madde", "Madde ikinci kez yazıldı. Bu dosya mahkemeye gidebilir.");
-    text = `İkinci doz. ${cost} TL. Madde dosyası açıldı.`;
+    text = `İkinci doz. ₺${cost}. Madde dosyası açıldı.`;
   }
   if (book.uses >= 3) {
     text = beginDetention(state, 2, "Üçüncü doz polise gitti. Kısa tutuklama. İş durdu.");
@@ -191,7 +191,7 @@ export function riskFight(state) {
   book.heat = Math.min(6, book.heat + 1);
   openDosya(state, "kavga", "Kavga polis dosyasına geçti. Bu iş mahkemeye gidebilir.");
   adjustHealth(state, { health: -4, energy: -10, stress: 6 });
-  let text = "Kavga dosyaya geçti. 900 TL ceza. Anne bunu duydu.";
+  let text = "Kavga dosyaya geçti. ₺900 ceza. Anne bunu duydu.";
   if (book.heat >= 2) text = beginDetention(state, 2, "Kavga büyüdü. Kısa tutuklama. İş iki hafta durdu.");
   else remember(state, "kavga", text);
   if (!Number.isInteger(before - state.finances.balance)) return { ok: false, reason: "Ceza tam TL değil." };
@@ -210,7 +210,7 @@ export function riskShortcut(state) {
   if (locationRiskProfile(state).districtId) addMemory(state, locationRiskCopy(state), "important");
   const text = book.heat >= 2
     ? "Kolay para geldi. Isı tepeye çıktı. Bir sonraki sefer geri teper."
-    : "Kolay para geldi. 1800 TL. Isı arttı. Bu geri tepebilir.";
+    : "Kolay para geldi. ₺1800. Isı arttı. Bu geri tepebilir.";
   return { ok: true, message: remember(state, "kolay", text) };
 }
 
@@ -228,7 +228,7 @@ export const RISK_DECISIONS = [
   {
     id: "risk-night",
     title: "Riskli gece",
-    detail: "450 TL. Sağlık dosyası açılır. Varsa partner gerilir.",
+    detail: "₺450. Sağlık dosyası açılır. Varsa partner gerilir.",
     contextual: (state) => slot(state, 3),
     apply: riskNight,
   },
@@ -242,7 +242,7 @@ export const RISK_DECISIONS = [
   {
     id: "risk-fight",
     title: "Kavgaya gir",
-    detail: "900 TL ceza. Anne duyar. Tekrarı tutuklama.",
+    detail: "₺900 ceza. Anne duyar. Tekrarı tutuklama.",
     contextual: (state) => slot(state, 2, (state.health?.stress || 0) >= 40),
     apply: riskFight,
   },

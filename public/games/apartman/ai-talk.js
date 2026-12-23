@@ -1,4 +1,4 @@
-// Apartman · "Konuş" (talk) — one spoken line per resident per week.
+// Apartman · the intercom — one spoken line per resident per week.
 //
 // The line comes from /api/ai/line when the site has an AI key. On any failure
 // (no key, offline, rate limit, timeout, bad answer) a written fallback line is
@@ -11,41 +11,60 @@ const MAX_LINE = 280;
 const FALLBACK = {
   tr: {
     low: [
-      "Bu binada söz çok, iş yok. Önce yaptığını göster, sonra konuşuruz.",
-      "Toplantılarda güzel konuşuyorsun ama merdiven ışığı hâlâ yanmıyor.",
-      "Benden aidat istemeden önce bir de şu dosyalara bak bence.",
+      "Müsait değilim. Hayır, seni görmedim, sesinden tanıdım.",
+      "Kapıyı açmıyorum ama dinliyorum. Kısa tut.",
+      "Önce merdiven ışığı yansın, sonra konuşuruz.",
     ],
     mid: [
-      "Niyetin iyi olabilir ama ben sonucu görmeden ikna olmam.",
-      "Bir şey diyeceğim ama önce şu meseleyi nasıl çözeceğini görelim.",
-      "Kötü gitmiyor, ama bu bina bir kararla düzelmez, bilesin.",
+      "Bu diyafon cızırdıyor. Onu da listene yaz.",
+      "Fena gitmiyorsun. Benden duyduğunu kimseye söyleme.",
+      "Toplantıya geleceğim. Fikrimi orada değiştiriyorum.",
     ],
     high: [
-      "Sana güveniyorum, ama arkanda herkesin durduğunu sanma.",
-      "Gece nöbetini bırakma. Bu bina gece bozuluyor, gündüz şikâyet ediliyor.",
-      "Toplantıda yanındayım, yeter ki dosyayı sağlam hazırla.",
+      "Sana güveniyorum. Herkesin yanında söylemem ama güveniyorum.",
+      "Bu bina gece bozuluyor, gündüz şikâyet ediyor. Gece turunu bırakma.",
+      "Çay hazır. Zile basıp durma, kapı açık.",
     ],
-    late: "Aidatı biliyorum, söyleme. Bu ay sıkışığım, anlayış bekliyorum.",
-    issue: (issue) => `Şu ${issue} meselesi ne olacak? Herkes sana bakıyor.`,
+    late: "Aidatı biliyorum, söyleme. Bu ay sıkışığım.",
+    issue: (issue) => `‘${issue}’ kâğıdı hâlâ panoda. Her geçişimde bana bakıyor.`,
   },
   en: {
     low: [
-      "Lots of talk in this building, little work. Show me first, then we'll talk.",
-      "You speak well at meetings, but the stair light still doesn't work.",
-      "Before you ask me for dues, take another look at those files.",
+      "I'm busy. No, I can't see you. I know your voice.",
+      "I'm not opening the door, but I'm listening. Keep it short.",
+      "Get the stair light working first, then we'll talk.",
     ],
     mid: [
-      "You may mean well, but I won't be convinced until I see results.",
-      "I'd say something, but first let's see how you handle this matter.",
-      "It's not going badly, but one decision won't fix this building.",
+      "This intercom crackles. Put that on your list too.",
+      "You're not doing badly. You didn't hear it from me.",
+      "I'll come to the meeting. That's where I change my mind.",
     ],
     high: [
-      "I trust you, but don't assume everyone is behind you.",
-      "Keep the night watch. This building breaks at night and complains by day.",
-      "I'm with you at the meeting, just prepare the file properly.",
+      "I trust you. I won't say it in front of everybody, but I do.",
+      "This building breaks at night and complains by day. Keep up the night rounds.",
+      "The tea's ready. Stop ringing, the door's open.",
     ],
     late: "I know about the dues, don't say it. Money's tight this month.",
-    issue: (issue) => `What's happening with the ${issue} matter? Everyone's watching you.`,
+    issue: (issue) => `‘${issue}’ is still on the board. It looks at me every time I walk past.`,
+  },
+  pl: {
+    low: [
+      "Nie mam czasu. Nie, nic nie widzę, poznaję po głosie.",
+      "Drzwi nie otwieram, ale słucham. Proszę krótko.",
+      "Najpierw światło na klatce, potem rozmowa.",
+    ],
+    mid: [
+      "Ten domofon trzeszczy. To też proszę dopisać do listy.",
+      "Nie jest źle. Tylko nikomu ani słowa, że to ode mnie.",
+      "Przyjdę na zebranie. Tam zmieniam zdanie.",
+    ],
+    high: [
+      "Mam do ciebie zaufanie. Przy wszystkich tego nie powiem, ale mam.",
+      "Ten budynek psuje się nocą, a narzeka za dnia. Nie odpuszczaj obchodów.",
+      "Herbata gotowa. Nie dzwoń, otwarte.",
+    ],
+    late: "Wiem, opłaty. Nic nie mów. W tym miesiącu krucho z pieniędzmi.",
+    issue: (issue) => `‘${issue}’ dalej wisi na tablicy. Patrzy na mnie za każdym razem.`,
   },
 };
 
@@ -60,7 +79,7 @@ function hash(text) {
 
 /** A written line chosen from the resident's own numbers. Deterministic per resident and week. */
 export function fallbackLine(resident, { lang = "tr", week = 1, issue = "" } = {}) {
-  const book = lang === "tr" ? FALLBACK.tr : FALLBACK.en;
+  const book = FALLBACK[lang] || FALLBACK.en;
   const seed = hash(`${resident?.id || resident?.name || ""}:${week}`);
   if (resident?.pays === false && seed % 3 === 0) return book.late;
   if (issue && seed % 4 === 1) return book.issue(issue);
