@@ -8,6 +8,7 @@ import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
 import {checkedUrl} from './browser-guard.mjs';
+import {startHouse} from './hanedanian-page.mjs';
 const base = checkedUrl(process.env.QA_BASE || 'http://127.0.0.1:8081');
 const out = resolve(process.env.QA_OUT || 'work/jitem-retirement');
 mkdirSync(out, {recursive: true});
@@ -57,13 +58,9 @@ try {
       await frame.locator(game === 'hanedanian' ? '[data-action="new"]' : '#show-creation-form').first().waitFor();
       assert.ok((await frame.locator('body').innerText()).length > 60);
       if (game === 'hanedanian') {
-        await frame.locator('[data-action="new"]').first().click();
-        await frame.locator('#new-form input[name="seed"]').fill('JITEM-RETIREMENT');
-        await frame.locator('#new-form button').click();
-        await frame.locator('#welcome').waitFor({state: 'hidden'});
         const gameFrame = page.frames().find(f => f.url().includes('/games/hanedanian/'));
-        await gameFrame.waitForFunction(() => Number(document.querySelector('#world-map')?.dataset.drawnTiles) > 0, null, {timeout: 20000});
-        await frame.locator('[data-speed="0"]').click();
+        await startHouse(gameFrame, {seed: 'JITEM-RETIREMENT'});
+        // HANEDANIAN draws its own map; the shared adapter still serves the other games.
         const adapter = await frame.locator('body').evaluate(async () => {
           const mod = await import('/games/shared/pixi-adapter.js');
           const pixi = await mod.loadPixi(); return {version: pixi?.VERSION, supported: mod.supportsPixi()};
@@ -80,7 +77,7 @@ try {
     const after = await page.evaluate(keys => Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)])), Object.keys(saves));
     assert.deepEqual(after, saves, 'schema-5 primary, backup, legacy and unrelated saves stay byte-identical');
     assert.deepEqual(runtimeRequests, []);
-    rows.push({lang, width, catalogue: 15, oldPlay: 'catalogue redirect', oldEmbed: 'catalogue redirect', hanedanian: 'new game + atlas + Pixi 8.21.0', tcSim: 'new game opened', schema5Saves: 'byte-identical', jitemRuntimeRequests: 0});
+    rows.push({lang, width, catalogue: 15, oldPlay: 'catalogue redirect', oldEmbed: 'catalogue redirect', hanedanian: 'new house on its own map', tcSim: 'new game opened', schema5Saves: 'byte-identical', jitemRuntimeRequests: 0});
     await context.close();
   }
   assert.deepEqual(errors, []);

@@ -65,19 +65,15 @@ test("missing or duplicated injection marker fails instead of silently shipping 
 });
 
 
-test("HANEDANIAN package version includes locale and capability-loader closure bytes", () => {
+test("HANEDANIAN package version covers every byte of the game folder", () => {
   const gameDir = new URL('../public/games/hanedanian/', import.meta.url);
   const source = readFileSync(new URL('sw.js', gameDir), 'utf8');
   const files = Object.fromEntries(readdirSync(gameDir).filter(name => name !== 'sw.js').map(name => [name, readFileSync(new URL(name, gameDir))]));
-  files['../shared/outcome-runtime.js'] = readFileSync(new URL('../shared/outcome-runtime.js', gameDir));
-  const layer = ['canlilik.css', 'motor.js', 'hanedanian.js'].map(name => `../shared/canlilik/${name}`);
-  for (const name of layer) files[name] = readFileSync(new URL(name, gameDir));
-  const shared = ['/i18n/pl-body.js', '/i18n/pl/hanedanian.json', '/games/shared/pixi-adapter.js', '/vendor/pixi/pixi-8.21.0.min.mjs'];
-  for (const path of shared) files[path] = readFileSync(new URL('../public' + path, import.meta.url));
   const generated = generate('client', {'assets/client.js': {}}).find(asset => asset.fileName === 'games/hanedanian/sw.js').source;
-  assert.equal(generated, versionGameWorker(source, files), 'generator must bind every runtime closure byte');
-  for (const path of [...shared, ...layer]) {
-    const changed = {...files, [path]: Buffer.concat([files[path], Buffer.from('changed-byte')])};
-    assert.notEqual(versionGameWorker(source, changed), generated, `package would mix changed ${path}`);
+  assert.equal(generated, versionGameWorker(source, files), 'generator must bind every byte of the package');
+  for (const name of ['engine.js', 'text-pl.js', 'alegreya.woff2', 'style.css']) {
+    assert.ok(files[name], name);
+    const changed = {...files, [name]: Buffer.concat([files[name], Buffer.from('changed-byte')])};
+    assert.notEqual(versionGameWorker(source, changed), generated, `package would mix changed ${name}`);
   }
 });

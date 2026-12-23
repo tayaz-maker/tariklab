@@ -5,13 +5,14 @@ import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
 import { checkedOutputPath } from './browser-guard.mjs';
+import { startHouse, resume, exportState, manualSave, endYear } from './hanedanian-page.mjs';
 
 const GAME = '/games/hanedanian/';
-const FILES = ['index.html', 'style.css', 'app.js', 'data.js', 'world.js', 'engine.js',
-  'campaign.js', 'i18n.js', 'map.js', 'map-pixi.js', 'map-factory.js', 'map-dom.js',
-  'mapintel.js', 'orders.js', 'outcome-moment.js', 'save.js', 'icon.svg',
-  'manifest.webmanifest'].map(name => GAME + name).concat('/games/shared/outcome-runtime.js', '/i18n/pl-body.js', '/i18n/pl/hanedanian.json', '/games/shared/pixi-adapter.js', '/vendor/pixi/pixi-8.21.0.min.mjs');
+// The list of the source worker: the same file the release must serve.
+const FILES = [...readFileSync(new URL('../public/games/hanedanian/sw.js', import.meta.url), 'utf8').match(/const FILES = \[([^\]]*)\]/)[1].matchAll(/"([^"]+)"/g)].map(match => GAME + match[1]);
+assert.ok(FILES.length > 30, 'the worker lists the whole game');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const args = process.argv.slice(2);
 const options = {};
@@ -36,25 +37,10 @@ const expectedSHA = options['--expected-worker-sha'].toLowerCase();
 const proofRoot = resolve(process.env.RUNNER_TEMP || '/workspace', 'screenshots');
 const out = checkedOutputPath(resolve(options['--output-dir'] || resolve(proofRoot, `han-release-${target.hostname}`)), [proofRoot]);
 const report = { startedAt: new Date().toISOString(), origin, expectedWorkerSHA256: expectedSHA,
-  scope: 'Three fresh contexts: real campaign/farm/manual save/export/two reloads, exact worker and complete 26-file package. No offline claim or physical GPU claim.',
+  scope: 'Three fresh contexts: real campaign/one year/manual save/export/two reloads, exact worker and complete package. No offline claim or physical GPU claim.',
   status: 'running', browserVersion: null, cases: [], errors: [] };
 let browser;
 
-async function exportState(page) {
-  await page.locator('#menu-button').click();
-  await page.locator('[data-action="export"]').click();
-  const state = JSON.parse(await page.locator('#export-text').inputValue()).state;
-  await page.locator('#dialog').press('Escape');
-  await page.locator('#dialog').waitFor({ state: 'hidden' });
-  return state;
-}
-async function persist(page) {
-  await page.locator('#menu-button').click();
-  await page.locator('[data-action="manual-save"]').click();
-  await page.waitForFunction(() => document.querySelector('[data-action="manual-save"]')?.disabled === false);
-  await page.locator('[data-action="resume"]').click();
-  await page.locator('#dialog').waitFor({ state: 'hidden' });
-}
 async function awaitPackage(page, version) {
   await page.waitForFunction(async ({ version, files }) => {
     const worker = navigator.serviceWorker.controller;
@@ -93,7 +79,7 @@ async function checkpoint(page, entry, label) {
   assert.equal(state.finalURL, entry.initialCanonicalURL, `${label}: host's initial canonical navigation URL is preserved`);
   assert.equal(state.horizontalOverflow, 0, `${label}: no horizontal overflow`);
   assert.deepEqual(state.package.keys, [entry.buildVersion], `${label}: one exact game package`);
-  assert.equal(state.package.files.length, 26, `${label}: complete package`);
+  assert.equal(state.package.files.length, FILES.length, `${label}: complete package`);
   assert.deepEqual(state.package.missing, [], `${label}: all package paths present`);
   assert.equal(state.package.html.status, 200, `${label}: cached HTML status`);
   assert.match(state.package.html.contentType || '', /text\/html/i, `${label}: cached HTML content type`);
@@ -144,42 +130,31 @@ async function runCase(width, height) {
     entry.initialCanonicalURL = page.url();
     assert.ok([origin + GAME, origin + GAME + 'index.html'].includes(entry.initialCanonicalURL),
       'initial navigation stays at the same-origin game directory or index.html');
-    await page.locator('[data-action="new"]').first().click();
     const seed = `RELEASE-${width}`;
-    await page.locator('#new-form input[name="seed"]').fill(seed);
-    await page.locator('#new-form button').click();
-    await page.locator('#welcome').waitFor({ state: 'hidden' });
-    if (await page.locator('[data-guide="dismiss"]').isVisible()) await page.locator('[data-guide="dismiss"]').click();
-    await page.locator('[data-speed="0"]').click();
+    await startHouse(page, { seed });
     await awaitPackage(page, version);
     await checkpoint(page, entry, 'started');
-    await page.locator('#navigation [data-view="settlement"]').click();
-    await page.locator('[data-build="farm"]').click();
-    await persist(page);
+    await endYear(page);
+    await manualSave(page);
     const saved = await exportState(page);
-    assert.equal(saved.world.seed, seed);
-    assert.equal(saved.paused, true, 'campaign is paused before persistence');
-    assert.equal(saved.settlements[0].queue.length, 1, 'farm command creates exactly one real job');
-    assert.equal(saved.settlements[0].queue[0].building, 'farm');
-    entry.saved = { seed: saved.world.seed, queue: saved.settlements[0].queue, time: saved.time,
-      paused: saved.paused, exportedStateSHA256: sha256(JSON.stringify(saved)) };
+    assert.equal(saved.seed, seed);
+    assert.equal(saved.year, 2, 'one real year has passed');
+    entry.saved = { seed: saved.seed, year: saved.year, exportedStateSHA256: sha256(JSON.stringify(saved)) };
     await checkpoint(page, entry, 'saved');
     for (let reload = 1; reload <= 2; reload++) {
       const response = await page.reload({ waitUntil: 'networkidle' });
       assert.equal(response.status(), 200, `reload ${reload}: HTML HTTP200 without retry`);
       assert.match(response.headers()['content-type'] || '', /text\/html/i);
       assert.equal(response.fromServiceWorker(), true, `reload ${reload}: scoped worker actually serves navigation`);
-      await page.locator('[data-load="auto"]').first().click();
-      await page.locator('#welcome').waitFor({ state: 'hidden' });
+      await resume(page);
       const restored = await exportState(page);
-      assert.equal(restored.world.seed, saved.world.seed, `reload ${reload}: exact saved seed`);
-      assert.equal(restored.paused, true, `reload ${reload}: paused state retained`);
-      assert.deepEqual(restored.settlements[0].queue, saved.settlements[0].queue, `reload ${reload}: exact saved farm queue`);
-      assert.equal(restored.time, saved.time, `reload ${reload}: paused clock unchanged`);
+      assert.equal(restored.seed, saved.seed, `reload ${reload}: exact saved seed`);
+      assert.equal(restored.year, saved.year, `reload ${reload}: exact saved year`);
+      assert.deepEqual(restored.houses, saved.houses, `reload ${reload}: exact saved houses`);
       await awaitPackage(page, version);
       await checkpoint(page, entry, `reload-${reload}`);
       entry.reloads.push({ reload, status: response.status(), fromServiceWorker: response.fromServiceWorker(),
-        seed: restored.world.seed, queue: restored.settlements[0].queue, time: restored.time, finalURL: page.url() });
+        seed: restored.seed, year: restored.year, finalURL: page.url() });
     }
     assert.deepEqual(entry.httpErrors, [], 'all observed online HTTP errors, including optional shared requests, must be zero');
     assert.deepEqual(entry.requestFailures, [], 'no failed online requests');

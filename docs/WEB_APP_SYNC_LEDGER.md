@@ -2398,6 +2398,17 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/fetret-kayit-tasi.test.mjs`, `scripts/fetret-kayit-tasi-browser.mjs` (Chromium in CI through `fetret-browser.mjs`; WebKit with `--motor webkit`), slow-browser case in `scripts/fetret-harita-tuval-browser.mjs`.
 - Native follow-up: yes, if FETRET gets a standalone build (code import and export).
 
+## 2026-12-23 — HANEDANIAN: a new game under the same name
+
+- **What:** the settlement and queue game is replaced by a turn-based dynasty game. One turn is a year, a campaign a hundred years. The aim is on the screen all the time: 28 of the 54 votes of the Kurultai, held for three years. Forty-two provinces with real borders on a generated country map, seven rival houses, a family that is born, marries, ages and dies (faces are inherited), marches with the true odds shown, envoys, secret work, 50 written events with their consequences listed, land for relatives, three levels, a saga that can be kept, an ending for the win and for each way to lose.
+- **Why:** the old map generator drew vertical stripes, a campaign was 1,700 to 2,400 orders with an hour of pure waiting, and it could not be lost.
+- **Texts:** Turkish, English and Polish, about 1,200 sentences each, written by hand in the game folder; the game left the body translation layer and the liveliness layer.
+- **Saves:** new database `tariklab-hanedanian-2`. Saves of the first edition are neither read into the game nor deleted; the first screen offers them as a file. A browser that has the first edition installed switches to the new game by itself on the next visit.
+- **Self-contained:** no shared runtime, no PixiJS; fonts Alegreya and Alegreya Sans (OFL 1.1) in the folder. Silent.
+- **Unchanged:** route, title, icon position and card text on the portal; the original HANEDAN (`legacy.html`) and its saves; all other games.
+- **Proof:** `node --test scripts/hanedanian-*.test.mjs`, `hanedanian-browser.mjs` (two desktops, two phones, languages, offline, damaged save), `hanedanian-quality-browser.mjs` (14 sizes on the built site), campaign probe on 24 countries and three levels, a real upgrade from the installed first edition.
+- Native follow-up: yes, if HANEDANIAN gets a standalone build (it is a different game now).
+
 ## 2026-12-22 — ADDICTED source added to the repository
 
 - **What:** the game source, build script, simulator, tests and audit tools now live in `src/games/addicted/`. Until now only the built file `public/games/addicted/index.html` was here.
@@ -2440,6 +2451,27 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/fetret-harita-kabartma.test.mjs`, `scripts/fetret-harita-kabartma-browser.mjs` (desktop, phone, three languages, flat fallback, context loss), `scripts/fetret-harita-tuval-browser.mjs`, the FETRET browser games and the phone matrix in TR, EN and PL.
 - Native follow-up: yes, if FETRET gets a standalone build (needs WebGL2 in the web view, or it shows the flat map).
 
+## 2026-12-23 — FETRET: the clock no longer freezes the map
+
+- **What:** game days are computed ahead in a web worker (`arayuz/gun-isci.js`, logic in `gun-zinciri.js`) and the page only adopts the finished day; the news, the map, the brother strip and the side panel refresh in separate frames (`arayuz/v2/is-kuyrugu.js`). The search for country name positions runs in its own worker (`arayuz/kabartma/ad-isci.js`).
+- **Panel:** patched in place (only changed rows), at most every 0.9 s while the clock runs, not drawn at all while the phone drawer is closed.
+- **Autosave:** written when the browser is idle; every reader and the page-hide handler write the pending save first.
+- **Measured on a MacBook with an M2, 3D map:** at clock speed 3 the longest frame went from 65 ms to 21 ms, at top speed from 194 ms to 75-99 ms (what is left are decision windows opening).
+- **Unchanged:** game rules and outcomes (day-by-day identical states are tested for all four princes), saves, save format, texts, sound (none). Without workers, or with `?isci=0`, the old path runs.
+- **Proof:** `scripts/fetret-gun-zinciri.test.mjs`, `scripts/fetret-akicilik-browser.mjs` (in CI).
+- Native follow-up: yes, if FETRET gets a standalone build (the web view must allow module workers, or the old path runs).
+
+## 2026-12-23 — FETRET: new opening screens and a new game interface
+
+- **What:** the default interface of `public/games/fetret/` has a new look and layout, in Turkish, English and Polish. The map is the brightest thing on the screen; everything around it is dark plum with thin gold lines, and parchment is kept for documents that are read (event text, chronicle, final report). Files: `tasarim/gece.css` and `arayuz/v2/{acilis,oyun,icerik,pencere}.css`.
+- **Opening:** the cover fills the screen and, with a graphics card, moves gently (banners, clouds, a lantern; it dawns over "Alternative History"). With a saved game one button continues it. The four princes share one screen with a small map of who starts where.
+- **Game:** one top row on wide screens (prince, seven numbers, clock, menu), ten tabs in a rail on the right, a side panel that can be closed, rivals with portraits under the map. At 1440x900 the map is 10% larger with the panel open and 55% larger with it closed. The decision window shows the uncropped scene, the text on paper and the choices beside it; phones get full-page windows.
+- **Fixed:** on "Alternative History" the prince screen showed the provinces, troops and money of the historical start; it now shows the start of the chosen scenario.
+- **Fonts and art:** Alegreya and Alegreya Sans (OFL 1.1, self-hosted) replace Spectral and Cormorant in the new interface; painted icons are drawn as gold inlay from the same drawings; the walnut window frame, the corner ornament and the divider were removed. Register rows A027, A039, A045, A046.
+- **Unchanged:** game rules, event texts, saves and save format, map, sound (none), the old interface at `?v2=0`, `?harita=v3` and `?harita=v2`.
+- **Proof:** `scripts/fetret-tasarim.test.mjs` (contrast of the night theme), `scripts/fetret-arayuz-v2.test.mjs`, `scripts/fetret-arayuz-v2-browser.mjs` (four full games, every text over the cover measured against real pixels), `scripts/fetret-mobil-matris.mjs` (11 screen sizes in TR, EN and PL).
+- Native follow-up: yes, if FETRET gets a standalone build (the web view must support CSS masks and container queries).
+
 ## 2026-12-22 — ADDICTED v15.2: realism and consistency
 
 - **What:** a realism pass on `public/games/addicted/index.html` after the question "is it realistic enough?".
@@ -2474,24 +2506,3 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** balance, saves, texts, look on other screens (every element's box compared on fifteen screens at four sizes).
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15e.py`. What only a real phone can show is listed in `docs/addicted/README.md` and is not claimed here.
 - Native follow-up: no.
-
-## 2026-12-23 — FETRET: the clock no longer freezes the map
-
-- **What:** game days are computed ahead in a web worker (`arayuz/gun-isci.js`, logic in `gun-zinciri.js`) and the page only adopts the finished day; the news, the map, the brother strip and the side panel refresh in separate frames (`arayuz/v2/is-kuyrugu.js`). The search for country name positions runs in its own worker (`arayuz/kabartma/ad-isci.js`).
-- **Panel:** patched in place (only changed rows), at most every 0.9 s while the clock runs, not drawn at all while the phone drawer is closed.
-- **Autosave:** written when the browser is idle; every reader and the page-hide handler write the pending save first.
-- **Measured on a MacBook with an M2, 3D map:** at clock speed 3 the longest frame went from 65 ms to 21 ms, at top speed from 194 ms to 75-99 ms (what is left are decision windows opening).
-- **Unchanged:** game rules and outcomes (day-by-day identical states are tested for all four princes), saves, save format, texts, sound (none). Without workers, or with `?isci=0`, the old path runs.
-- **Proof:** `scripts/fetret-gun-zinciri.test.mjs`, `scripts/fetret-akicilik-browser.mjs` (in CI).
-- Native follow-up: yes, if FETRET gets a standalone build (the web view must allow module workers, or the old path runs).
-
-## 2026-12-23 — FETRET: new opening screens and a new game interface
-
-- **What:** the default interface of `public/games/fetret/` has a new look and layout, in Turkish, English and Polish. The map is the brightest thing on the screen; everything around it is dark plum with thin gold lines, and parchment is kept for documents that are read (event text, chronicle, final report). Files: `tasarim/gece.css` and `arayuz/v2/{acilis,oyun,icerik,pencere}.css`.
-- **Opening:** the cover fills the screen and, with a graphics card, moves gently (banners, clouds, a lantern; it dawns over "Alternative History"). With a saved game one button continues it. The four princes share one screen with a small map of who starts where.
-- **Game:** one top row on wide screens (prince, seven numbers, clock, menu), ten tabs in a rail on the right, a side panel that can be closed, rivals with portraits under the map. At 1440x900 the map is 10% larger with the panel open and 55% larger with it closed. The decision window shows the uncropped scene, the text on paper and the choices beside it; phones get full-page windows.
-- **Fixed:** on "Alternative History" the prince screen showed the provinces, troops and money of the historical start; it now shows the start of the chosen scenario.
-- **Fonts and art:** Alegreya and Alegreya Sans (OFL 1.1, self-hosted) replace Spectral and Cormorant in the new interface; painted icons are drawn as gold inlay from the same drawings; the walnut window frame, the corner ornament and the divider were removed. Register rows A027, A039, A043, A044.
-- **Unchanged:** game rules, event texts, saves and save format, map, sound (none), the old interface at `?v2=0`, `?harita=v3` and `?harita=v2`.
-- **Proof:** `scripts/fetret-tasarim.test.mjs` (contrast of the night theme), `scripts/fetret-arayuz-v2.test.mjs`, `scripts/fetret-arayuz-v2-browser.mjs` (four full games, every text over the cover measured against real pixels), `scripts/fetret-mobil-matris.mjs` (11 screen sizes in TR, EN and PL).
-- Native follow-up: yes, if FETRET gets a standalone build (the web view must support CSS masks and container queries).

@@ -1,10 +1,13 @@
+// The player's progress: three slots, a journal for a page closed in the middle
+// of a write, checksums, and the first edition's saves left exactly as they are.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, validateState } from '../public/games/hanedanian/engine.js';
-import { decodeSave, encodeSave, IndexedDBAdapter, JOURNAL_KEY, planSaveWrites, SaveManager } from '../public/games/hanedanian/save.js';
+import { decodeSave, encodeSave, IndexedDBAdapter, JOURNAL_KEY, oldSaves, planSaveWrites, SAVE_DB, SaveManager } from '../public/games/hanedanian/save.js';
 
-const clone = value => structuredClone(value);
-const game = (name = 'Sedir Hanedanı') => createGame({ seed: 'TL-SAVE-TEST', size: 17, aiCount: 2, dynastyName: name });
+// A stored campaign is plain JSON, so the comparisons are made on plain JSON too.
+const clone = value => JSON.parse(JSON.stringify(value));
+const game = (name = 'Sedir') => clone(createGame({ seed: 'TL-SAVE-TEST', name }));
 
 class MemoryStorage {
   data = new Map();
@@ -43,49 +46,51 @@ function setup(options = {}) {
   return { manager, adapter, storage };
 }
 
-test('versioned checksum roundtrip retains complete seeded world and Unicode', () => {
-  const state = createGame({ seed: 'TL-SAVE-49', size: 49, aiCount: 8, dynastyName: 'Şafak · Çınar' });
-  assert.equal(state.world.tiles.length, 2401);
+test('versioned checksum roundtrip keeps the whole campaign and its letters', () => {
+  const state = createGame({ seed: 'TL-SAVE-42', name: 'Şafakçınar', founderName: 'Tuğçe', sex: 'f' });
+  assert.equal(state.ils.length, 42);
   assert.equal(validateState(state).ok, true);
   const raw = encodeSave(state, 42);
   const decoded = decodeSave(raw);
-  assert.deepEqual(decoded.state, state);
+  assert.deepEqual(decoded.state, JSON.parse(JSON.stringify(state)));
+  assert.equal(decoded.state.houses.h0.name, 'Şafakçınar');
   assert.equal(decoded.savedAt, 42);
-  assert.equal(decoded.schemaVersion, 1);
+  assert.equal(decoded.schemaVersion, 2);
   assert.match(JSON.parse(raw).checksum, /^crc32:[a-f0-9]{8}$/);
 });
 
 test('checksum is key-order independent but catches mutation of progress and metadata', () => {
   const payload = JSON.parse(encodeSave(game(), 42));
   payload.state = Object.fromEntries(Object.entries(payload.state).reverse());
-  assert.equal(decodeSave(JSON.stringify(payload)).state.world.seed, 'TL-SAVE-TEST');
+  assert.equal(decodeSave(JSON.stringify(payload)).state.seed, 'TL-SAVE-TEST');
   payload.savedAt = 43;
   assert.throws(() => decodeSave(JSON.stringify(payload)), error => error.code === 'corrupt');
   payload.savedAt = 42;
-  payload.state.time += 10;
+  payload.state.houses.h0.gold += 1000;
   assert.throws(() => decodeSave(JSON.stringify(payload)), error => error.code === 'corrupt');
 });
 
 test('malformed, foreign, oversized and unsupported schema imports fail explicitly', () => {
   for (const raw of ['', '{', 'null', '[]', '{"format":"other"}', ' '.repeat(4 * 1024 * 1024 + 1)]) assert.throws(() => decodeSave(raw));
   const envelope = JSON.parse(encodeSave(game(), 42));
-  envelope.formatVersion = 2;
+  envelope.formatVersion = 3;
   assert.throws(() => decodeSave(JSON.stringify(envelope)), error => error.code === 'future-version');
-  envelope.formatVersion = 0;
-  assert.throws(() => decodeSave(JSON.stringify(envelope)), error => error.code === 'unsupported-version');
   envelope.formatVersion = 1;
+  assert.throws(() => decodeSave(JSON.stringify(envelope)), error => error.code === 'unsupported-version');
+  envelope.formatVersion = 2;
   envelope.schemaVersion = 99;
   assert.throws(() => decodeSave(JSON.stringify(envelope)), error => error.code === 'future-version');
 });
 
 test('invalid state, nonfinite values, cycles and prototype keys cannot be serialized', () => {
-  assert.throws(() => encodeSave({ schemaVersion: 1 }));
-  assert.throws(() => encodeSave({ ...game(), schemaVersion: 2 }), error => error.code === 'future-version');
-  const nonfinite = game(); nonfinite.time = NaN;
+  assert.throws(() => encodeSave({ schemaVersion: 2 }));
+  assert.throws(() => encodeSave({ ...game(), schemaVersion: 1 }), error => error.code === 'unsupported-version');
+  assert.throws(() => encodeSave({ ...game(), schemaVersion: 3 }), error => error.code === 'future-version');
+  const nonfinite = game(); nonfinite.houses.h0.men = NaN;
   assert.throws(() => encodeSave(nonfinite));
   const circular = game(); circular.extra = circular;
   assert.throws(() => encodeSave(circular));
-  const malicious = JSON.parse('{"schemaVersion":1,"__proto__":{"polluted":true}}');
+  const malicious = JSON.parse('{"schemaVersion":2,"__proto__":{"polluted":true}}');
   assert.throws(() => encodeSave(malicious));
   assert.equal({}.polluted, undefined);
 });
@@ -102,8 +107,10 @@ test('autosave rotates previous atomically while manual slot remains independent
   assert.deepEqual((await manager.load('manual')).state, manual);
   const slots = await manager.list();
   assert.equal(slots.auto.valid, true);
-  assert.equal(slots.auto.worldSeed, first.world.seed);
-  assert.equal(slots.auto.gameTime, second.time);
+  assert.equal(slots.auto.seed, first.seed);
+  assert.equal(slots.auto.year, second.year);
+  assert.equal(slots.auto.house, 'İkinci');
+  assert.equal(slots.auto.over, false);
   assert.equal(slots.previous.valid, true);
   assert.equal(slots.manual.valid, true);
 });
@@ -130,10 +137,10 @@ test('concurrent saves capture states at invocation and cannot overwrite newest 
   const state = game('Başlangıç');
   const original = clone(state);
   const first = manager.save(state);
-  state.time += 1;
+  state.houses.h0.gold += 1;
   const secondSnapshot = clone(state);
   const second = manager.save(state);
-  state.time += 1;
+  state.houses.h0.gold += 1;
   assert.equal((await first).ok, true);
   assert.equal((await second).ok, true);
   assert.deepEqual((await manager.load()).state, secondSnapshot);
@@ -163,7 +170,7 @@ test('corrupt auto falls back to previous and never modifies the corrupt source'
   assert.equal(loaded.ok, true);
   assert.equal(loaded.recovered, true);
   assert.equal(loaded.slot, 'previous');
-  assert.match(loaded.message, /kurtarıldı/);
+  assert.match(loaded.message, /bir önceki açıldı/);
   assert.deepEqual(loaded.state, previous);
   assert.deepEqual(adapter.records, before);
   assert.equal((await manager.list()).auto.valid, false);
@@ -183,7 +190,7 @@ test('future schema is protected on load AND write, even with a valid older fall
   const { manager, adapter } = setup();
   await manager.save(game('Uyumlu'));
   await manager.save(game('Yeni sürüm'));
-  const future = JSON.parse(adapter.records.auto.raw); future.schemaVersion = 2;
+  const future = JSON.parse(adapter.records.auto.raw); future.schemaVersion = 3;
   adapter.records.auto.raw = JSON.stringify(future);
   const before = clone(adapter.records);
   assert.equal((await manager.load()).code, 'future-version');
@@ -283,20 +290,52 @@ test('localStorage quota failure is visible and never reported as saved', () => 
   assert.deepEqual(decodeSave(manager.export()).state, state);
 });
 
-test('legacy migration policy exports original bytes and never rewrites old HANEDAN saves', async () => {
-  const { manager, storage } = setup();
-  storage.setItem('tariklab::hanedan:1', '{"old": "court game"}');
-  storage.setItem('tariklab::hanedan:1:bak', 'broken but preserved');
-  storage.setItem('cete_hanedan_v1', 'legacy-v1');
-  storage.setItem('unrelated-game', 'leave alone');
-  const original = new Map(storage.data);
-  assert.equal(manager.legacySaves().length, 3);
-  const exported = JSON.parse(manager.exportLegacy());
-  assert.equal(exported.format, 'tariklab-hanedan-legacy-backup');
-  assert.deepEqual(exported.saves, manager.legacySaves());
-  assert.equal((await manager.import(storage.getItem('tariklab::hanedan:1'))).ok, false);
-  await manager.save(game());
-  assert.deepEqual(storage.data, original);
+/** Just enough of IndexedDB to see which databases are opened and how. */
+function fakeDatabases(names, rows = []) {
+  const log = [];
+  return {
+    log,
+    databases: async () => names.map((name) => ({ name, version: 1 })),
+    open(name, version) {
+      log.push([name, version]);
+      const request = {};
+      queueMicrotask(() => {
+        request.result = {
+          objectStoreNames: { contains: (store) => store === 'saves' },
+          close: () => log.push(['close', name]),
+          transaction: (store, mode) => {
+            log.push([store, mode]);
+            return { objectStore: () => ({ getAll: () => { const all = { result: rows }; queueMicrotask(() => all.onsuccess()); return all; } }) };
+          },
+        };
+        request.onsuccess();
+      });
+      return request;
+    },
+  };
+}
+
+test('saves of the first edition are only read: never created, moved or rewritten', async () => {
+  const none = fakeDatabases([SAVE_DB]);
+  assert.deepEqual(await oldSaves(none), []);
+  assert.deepEqual(none.log, [], 'a player without old saves gets no old database');
+  const rows = [{ slot: 'auto', raw: '{"schemaVersion":1}', savedAt: 5 }];
+  const old = fakeDatabases(['tariklab-hanedanian'], rows);
+  assert.deepEqual(await oldSaves(old), rows);
+  assert.deepEqual(old.log, [['tariklab-hanedanian', undefined], ['saves', 'readonly'], ['close', 'tariklab-hanedanian']]);
+  assert.notEqual(SAVE_DB, 'tariklab-hanedanian');
+  assert.deepEqual(await oldSaves(null), []);
+  assert.deepEqual(await oldSaves({ databases: async () => { throw new Error('blocked'); } }), []);
+});
+
+test('a save of the first edition is refused with its own message and nothing is written', async () => {
+  const { manager, adapter } = setup();
+  const old = { format: 'tariklab-hanedanian', formatVersion: 1, schemaVersion: 1, savedAt: 7, state: { schemaVersion: 1, time: 1 } };
+  const result = await manager.import(JSON.stringify(old));
+  assert.equal(result.ok, false);
+  assert.equal(result.code, 'unsupported-version');
+  assert.ok(result.message.length > 20);
+  assert.equal(adapter.calls, 0);
 });
 
 test('previous slot is read-only, unknown slots fail, and empty slots do not reset data', async () => {

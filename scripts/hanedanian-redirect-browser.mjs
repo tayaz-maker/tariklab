@@ -9,6 +9,7 @@ import {resolve, extname, sep} from 'node:path';
 import {chromium} from 'playwright';
 import {checkedOutputPath} from './browser-guard.mjs';
 import {sendFixtureResponse} from './hanedanian-redirect-transport.mjs';
+import {startHouse, resume as resumeSave, exportState, manualSave, endYear} from './hanedanian-page.mjs';
 
 const BASELINE = '562831dba3b16be2a0bc8b2aec2e613eb1b80f45';
 const GAME = '/games/hanedanian/';
@@ -26,28 +27,16 @@ assert.equal([...archivedWorker.toString().matchAll(new RegExp(oldFiles.source,'
 const baselineWorker = Buffer.from(archivedWorker.toString().replace(oldFiles, 'const FILES = [ROOT + "index.html"];'));
 const fixedWorker = await readFile(resolve(root, 'games/hanedanian/sw.js'));
 const expectedHTML = await readFile(resolve(root, 'games/hanedanian/index.html'));
-const mime = {'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.json':'application/json','.png':'image/png','.webp':'image/webp','.ico':'image/x-icon'};
-const report = {baseline: BASELINE, archivedWorkerSHA256:digest(archivedWorker), baselineMinimization:'Only FILES is reduced to real index.html; original fetch handler untouched. Candidate must install all 26 assets.', scope:'Local canonical-redirect fixture; no production browser requests', transport:'gzip for textual responses when Accept-Encoding permits; identical for baseline and fixed', fixtureDeviation:'The static build has no SSR portal index: / and /cete-savaslari retain measured 404s in both cases. Both cases retain the same transport and SSR-shell deviation; baseline input minimization is recorded separately. This is not full-site production parity.', cases:[], errors:[]};
+// The package list comes from the built worker itself, so the count can never drift.
+const packageSize = [...fixedWorker.toString().match(/const FILES = \[([^\]]*)\]/)[1].matchAll(/"[^"]+"/g)].length;
+assert.ok(packageSize > 30, 'built worker lists the whole game');
+const mime = {'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.json':'application/json','.png':'image/png','.webp':'image/webp','.ico':'image/x-icon','.woff2':'font/woff2'};
+const report = {baseline: BASELINE, archivedWorkerSHA256:digest(archivedWorker), baselineMinimization:'Only FILES is reduced to real index.html; original fetch handler untouched. Candidate must install its whole package.', scope:'Local canonical-redirect fixture; no production browser requests', transport:'gzip for textual responses when Accept-Encoding permits; identical for baseline and fixed', fixtureDeviation:'The static build has no SSR portal index: / and /cete-savaslari retain measured 404s in both cases. Both cases retain the same transport and SSR-shell deviation; baseline input minimization is recorded separately. This is not full-site production parity.', cases:[], errors:[]};
 let browser;
 
-async function exportState(page) {
-  await page.locator('#menu-button').click();
-  await page.locator('[data-action="export"]').click();
-  const state = JSON.parse(await page.locator('#export-text').inputValue()).state;
-  await page.locator('#dialog').press('Escape');
-  return state;
-}
 async function resume(page) {
-  await page.locator('[data-load="auto"]').first().click();
-  await page.locator('#welcome').waitFor({state:'hidden'});
+  await resumeSave(page);
   return exportState(page);
-}
-async function persist(page) {
-  await page.locator('#menu-button').click();
-  await page.locator('[data-action="manual-save"]').click();
-  await page.waitForFunction(() => document.querySelector('[data-action="manual-save"]')?.disabled === false);
-  await page.locator('[data-action="resume"]').click();
-  await page.locator('#dialog').waitFor({state:'hidden'});
 }
 async function snapshot(page) {
   return page.evaluate(async () => {
@@ -114,21 +103,15 @@ async function runCase(label, worker) {
     // The server is created here; callers cannot supply a remote browser target.
     await page.goto(origin + GAME + 'index.html');
     assert.equal(page.url(), origin + GAME, 'HTTP307 canonical entry');
-    await page.locator('[data-action="new"]').first().click();
-    await page.locator('#new-form input[name="seed"]').fill('REDIRECT-FIXTURE');
-    await page.locator('#new-form button').click();
-    await page.locator('#welcome').waitFor({state:'hidden'});
-    if (await page.locator('[data-guide="dismiss"]').isVisible()) await page.locator('[data-guide="dismiss"]').click();
-    await page.locator('[data-speed="0"]').click();
-    await page.locator('#navigation [data-view="settlement"]').click();
-    await page.locator('[data-build="farm"]').click();
-    await persist(page);
+    await startHouse(page, {seed: 'REDIRECT-FIXTURE'});
+    await endYear(page);
+    await manualSave(page);
     const saved = await exportState(page);
-    assert.equal(saved.settlements[0].queue.length, 1);
+    assert.equal(saved.year, 2);
     await page.waitForFunction(() => navigator.serviceWorker.controller?.scriptURL.endsWith('/games/hanedanian/sw.js') && navigator.serviceWorker.controller.state === 'activated', null, {timeout:30000});
     entry.beforeReload = await snapshot(page);
     assert.equal(entry.beforeReload.packages.length, 1, 'one atomically installed game version');
-    assert.equal(entry.beforeReload.packages[0].files, label === 'baseline' ? 1 : 26, 'minimal old redirect case versus complete fixed game package');
+    assert.equal(entry.beforeReload.packages[0].files, label === 'baseline' ? 1 : packageSize, 'minimal old redirect case versus complete fixed game package');
     const cached = entry.beforeReload.packages[0].html;
     assert.equal(cached.sha256, digest(expectedHTML), 'exact real HTML bytes cached');
     assert.equal(cached.status, 200);
@@ -147,20 +130,19 @@ async function runCase(label, worker) {
       return;
     }
     assert.equal(navigationError, undefined, 'patched online reload succeeds without retry');
-    assert.deepEqual((await resume(page)).settlements[0].queue, saved.settlements[0].queue, 'online reload retains actual save');
+    assert.deepEqual((await resume(page)).houses, saved.houses, 'online reload retains actual save');
     assert.ok(entry.navigations.at(-1).fromServiceWorker, 'online reload is served by the real worker');
     await context.setOffline(true);
     await page.reload();
     const restored = await resume(page);
-    assert.equal(restored.world.seed, saved.world.seed);
-    assert.deepEqual(restored.settlements[0].queue, saved.settlements[0].queue, 'offline reload retains actual save');
+    assert.equal(restored.seed, saved.seed);
+    assert.deepEqual(restored.houses, saved.houses, 'offline reload retains actual save');
     entry.afterOffline = await snapshot(page);
     entry.offlineReload = true;
     assert.ok(entry.navigations.at(-1).fromServiceWorker, 'offline reload uses installed cache');
     assert.deepEqual(entry.pageErrors, [], 'no uncaught game errors');
-    // Locale/renderer-loader closure now belongs to the same atomic package.
-    const runtimePaths = ['/i18n/pl-body.js', '/i18n/pl/hanedanian.json', '/games/shared/pixi-adapter.js', '/vendor/pixi/pixi-8.21.0.min.mjs'];
-    assert.equal(entry.requestFailures.filter(r => r.document || r.url.includes(GAME) || runtimePaths.some(path => r.url.includes(path))).length, 0, 'no game package, locale, renderer or navigation failures');
+    // Texts, fonts and drawing code all live in the game folder now.
+    assert.equal(entry.requestFailures.filter(r => r.document || r.url.includes(GAME)).length, 0, 'no game package or navigation failures');
     await page.screenshot({path:resolve(out, `${label}-offline.png`)});
     entry.offlineNetworkDisabled = await page.evaluate(async () => {try {await fetch('/__uncached_redirect_probe__');return false;}catch{return true;}});
     assert.equal(entry.offlineNetworkDisabled, true, 'uncached network really fails');
