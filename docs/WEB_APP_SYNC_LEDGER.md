@@ -2745,5 +2745,7 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **The big button** leads on to the goal after a talk or with a full bucket, instead of offering the same thing again; a goal in progress is not swapped for another.
 - **Clothes** carry a name: whoever speaks to the player first each day takes the measure of them. All six systems of stage E now touch money, a name, time and at least two others; `tests/ties.test.ts` plays every tie.
 - **Reads better:** traits and attributes say what they do, a roll's outcome stands on a plate of its own, a neighbour one has fallen out with is no longer "just met".
+- **Looks tidier:** the pause menu is made of equal buttons in even rows; on a phone the street's name and the arrow to the goal keep clear of the cards.
+- **Measured:** five ways of living, two hundred seeds each, half a year (`docs/social-engine/BALANCE.md`), on ten machines at once: `.github/workflows/social-engine-balance.yml`, started by hand only. 772 of the lives were played on a second machine as well and came out the same to the last kuruş.
 - **Saves:** unchanged format (version 11); versions 9 and 10 open.
 - Native follow-up: no.

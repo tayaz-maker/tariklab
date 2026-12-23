@@ -1,6 +1,6 @@
 # Denge ölçümü (23 Aralık 2026)
 
-Beş yol, her biri 57 hayat ve 180 gün, toplam 285 hayat. Hayatları `src/games/social-engine/tests/lives.ts`'teki
+Beş yol, her biri 200 hayat ve 180 gün, toplam 1.000 hayat. Hayatları `src/games/social-engine/tests/lives.ts`'teki
 botlar yaşar: insanın kullandığı kapılardan geçer, telefonu, tezgâhları ve konuşma seçeneklerini kullanırlar; dünyayı elle
 değiştirmezler. Aynı tohumda beş yol aynı kişi olarak, aynı günde ve aynı parayla başlar.
 
@@ -16,14 +16,16 @@ Varlık = cep, hesap, yatırım, araç, ev ve dükkândaki mal; borçlar düşü
 
 | Yol | Hayat | 30. gün | 60. gün | 90. gün | 120. gün | 150. gün | 180. gün | En kötü onda biri | En iyi onda biri | İlk kira ödendi | Vaktinde | İçeride geçen gün | Tutuklanma | Moral | Sağlık |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Dürüst iş | 57 | ₺3.276 | ₺6.152 | ₺11.702 | ₺16.639 | ₺21.851 | ₺27.379 | ₺21.720 | ₺32.480 | %100 | %100 | 0 | 0,0 | 93 | 100 |
-| Ticaret | 57 | ₺3.755 | ₺6.227 | ₺13.074 | ₺20.376 | ₺28.054 | ₺35.892 | ₺28.811 | ₺41.908 | %100 | %100 | 0 | 0,0 | 89 | 100 |
-| Suç | 57 | ₺3.132 | ₺1.749 | ₺4.021 | ₺6.871 | ₺9.030 | ₺12.032 | ₺6.280 | ₺24.887 | %95 | %75 | 89 | 4,2 | 28 | 51 |
-| Kumar | 57 | −₺653 | −₺540 | −₺757 | −₺1.100 | −₺960 | −₺1.100 | −₺2.686 | ₺663 | %53 | %14 | 42 | 2,1 | 1 | 83 |
-| Karışık | 57 | ₺4.639 | ₺10.053 | ₺12.242 | ₺17.289 | ₺20.919 | ₺26.056 | ₺17.075 | ₺34.252 | %98 | %89 | 66 | 3,0 | 42 | 70 |
+| Dürüst iş | 200 | ₺3.333 | ₺6.120 | ₺11.548 | ₺16.847 | ₺22.251 | ₺27.388 | ₺21.647 | ₺32.955 | %100 | %100 | 0 | 0,0 | 93 | 100 |
+| Ticaret | 200 | ₺3.795 | ₺6.643 | ₺13.221 | ₺20.541 | ₺27.881 | ₺35.173 | ₺28.884 | ₺41.676 | %100 | %100 | 0 | 0,0 | 88 | 100 |
+| Suç | 200 | ₺3.191 | ₺1.795 | ₺4.323 | ₺6.813 | ₺9.042 | ₺12.516 | ₺6.116 | ₺25.241 | %97 | %79 | 86 | 4,2 | 30 | 55 |
+| Kumar | 200 | −₺598 | −₺751 | −₺930 | −₺1.100 | −₺1.100 | −₺1.394 | −₺2.879 | ₺459 | %53 | %12 | 42 | 2,0 | 6 | 85 |
+| Karışık | 200 | ₺3.993 | ₺9.411 | ₺12.007 | ₺17.192 | ₺21.241 | ₺25.404 | ₺15.878 | ₺33.666 | %100 | %82 | 67 | 3,1 | 41 | 75 |
 
 - Dürüst oyuncunun ilk kirasını ödediği hayatlar: %100 (istenen en az %80).
-- 180. günde en çok kazandıran yol Ticaret, ikinci Dürüst iş: 1,31 kat (istenen en çok 2).
+- 180. günde en çok kazandıran yol Ticaret, ikinci Dürüst iş: 1,28 kat (istenen en çok 2).
+- Ayda binde dört olasılıkla memleketten miras kalır (₺20–120 bin); 1.000 hayatta 24 kez kaldı. En yüksek varlıklar
+  bunlardır, ortancaları değiştirmez.
 
 ## İlk beş hafta
 
@@ -44,13 +46,18 @@ Aynı botlar, 60'ar hayat. Bu tabloda varlık değil, **ilk sabahtan beri kazan�
 | İstenen | Sonuç |
 |---|---|
 | Dürüst oyuncu ilk ay kirasını tohumların en az %80'inde öder | %100'ünde öder |
-| Hiçbir yol ötekilerin hepsini iki kattan fazla ezmez | En çok kazandıran Ticaret, ikincinin (Dürüst iş) 1,31 katı |
-| Suç hızlı ama bedelli | İlk iki hafta dürüst işin iki katı kadar kazandırır, üçüncü haftada geride kalır; yarım yılın 89 günü içeride geçer |
-| Sonsuz para döngüsü yok | `tests/loops.test.ts` bütün tezgâhlarda ikişerli bütün basışları dener; hiçbiri zaman ya da emek harcamadan para bırakmaz |
+| Hiçbir yol ötekilerin hepsini iki kattan fazla ezmez | En çok kazandıran Ticaret, ikincinin (Dürüst iş) 1,28 katı |
+| Suç hızlı ama bedelli | İlk iki hafta dürüst işin iki katı kadar kazandırır, üçüncü haftada geride kalır; yarım yılın 86 günü içeride geçer |
+| Sonsuz para döngüsü yok | `tests/loops.test.ts` bütün tezgâhlarda ikişerli bütün basışları ve aynı şeye otuz kez basmayı dener; hiçbiri zaman ya da emek harcamadan para bırakmaz |
 
 ## Yeniden ölçmek
+
+GitHub'da on makine paylaşır, yarım saat kadar sürer ve hiç kendi kendine başlamaz: Actions → **SOCIAL ENGINE balance** → *Run workflow*
+(`.github/workflows/social-engine-balance.yml`); tablo koşunun özet sayfasındadır. Tek makinede:
 
 ```
 node scripts/social-engine/balance.mjs all 200 180    # altı aylık tablo; saatler sürer, yarıda kalırsa kaldığı yerden sürer
 node scripts/social-engine/balance.mjs all 60 35      # ilk beş hafta, hafta hafta
 ```
+
+Aynı tohum her makinede aynı hayatı verir: bu ölçümün 772 hayatı iki ayrı makinede oynandı, hepsi kuruşu kuruşuna aynı çıktı.
