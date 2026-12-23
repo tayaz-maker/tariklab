@@ -29,6 +29,14 @@
     }
     return { re: new RegExp(src + "$"), order: order, to: row[1], piece: piece };
   }
+  /* Counts are written in the plural ("{0#} jobs"); a count of one is put right here. */
+  var MANY = /(^|[^\d.,])1 (days|weeks|months|years|jobs|men|streets|papers|items|decisions|commitments|chairs|deeds|turns|rounds)\b( are\b)?/g;
+  function one(text) {
+    if (typeof text !== "string" || text.indexOf("1 ") < 0) return text;
+    return text.replace(MANY, function (_, before, word, are) {
+      return before + "1 " + (word === "men" ? "man" : word.slice(0, -1)) + (are ? " is" : "");
+    }).replace(/\bthese 1 (?=[a-z])/g, "this ");
+  }
   function find(text, depth) {
     if (Object.prototype.hasOwnProperty.call(dict, text)) return dict[text];
     if (depth > 2) return null;
@@ -49,7 +57,7 @@
         var inner = translate(m[k + 1], depth + 1);
         args[p.order[k]] = inner != null ? inner : m[k + 1];
       }
-      return p.to.replace(/\{(\d+)#?\}/g, function (_, n) { return args[Number(n)] != null ? args[Number(n)] : ""; });
+      return one(p.to.replace(/\{(\d+)#?\}/g, function (_, n) { return args[Number(n)] != null ? args[Number(n)] : ""; }));
     }
     return null;
   }
@@ -106,6 +114,7 @@
     /** For tests and for text drawn outside the page. */
     load: load,
     translate: function (text) { return dict ? translate(String(text)) : null; },
+    one: one,
   };
   // changing the language reloads the page, so this runs once
   if (lang() !== "en") return;

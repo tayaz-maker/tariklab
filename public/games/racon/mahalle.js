@@ -384,8 +384,12 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
   s.tuval.addEventListener("pointerdown", (e) => {
     if (!uygunKip()) return;
     parmak.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    s.tuval.setPointerCapture?.(e.pointerId);
-    surukle = { x: e.clientX, y: e.clientY, yol: 0, sag: e.button === 2 || e.shiftKey, t: performance.now() };
+    surukle = { x: e.clientX, y: e.clientY, yol: 0, sag: e.button === 2 || e.shiftKey, t: e.timeStamp };
+    try {
+      s.tuval.setPointerCapture(e.pointerId);
+    } catch {
+      /* the finger was already gone when a slow device got here */
+    }
   });
   s.tuval.addEventListener("pointermove", (e) => {
     if (!uygunKip()) return;
@@ -441,7 +445,7 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
   const birak = (e) => {
     const vardi = parmak.delete(e.pointerId);
     if (!vardi || !surukle || parmak.size) return;
-    const tik = surukle.yol < 8 && performance.now() - surukle.t < 600 && e.type === "pointerup";
+    const tik = surukle.yol < 8 && e.timeStamp - surukle.t < 600 && e.type === "pointerup";
     surukle = null;
     if (!tik || !uygunKip()) return;
     // a named person first, then the street under the finger
@@ -550,8 +554,25 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
         etiketler.delete(id);
       }
   }
+  /** Where the screen title and its line of help stand; plates step aside for them. Measured once per redraw. */
+  let baslik = null;
+  let baslikBayat = true;
+  function baslikOlc() {
+    baslikBayat = false;
+    baslik = null;
+    if (s.el.clientWidth <= 900) return;
+    const kutu = s.el.getBoundingClientRect();
+    const yazi = document.createRange();
+    for (const e of document.querySelectorAll("#stage .harita-bas > *")) {
+      yazi.selectNodeContents(e);
+      const r = yazi.getBoundingClientRect();
+      if (!r.width) continue;
+      baslik = { sag: Math.max(baslik ? baslik.sag : 0, r.right - kutu.left + 10), alt: Math.max(baslik ? baslik.alt : 0, r.bottom - kutu.top + 8) };
+    }
+  }
   function etiketYerlestir() {
     if (durum.kip !== "harita" || sinema) return;
+    if (baslikBayat) baslikOlc();
     const w = s.el.clientWidth;
     const h = s.el.clientHeight;
     const L = [...etiketler.values()].map((o) => {
@@ -559,37 +580,51 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
       return { o, x: (V.x * 0.5 + 0.5) * w, y: (-V.y * 0.5 + 0.5) * h };
     });
     const dar = w <= 900;
-    const bw = dar ? 106 : 138;
-    const bh = dar ? 50 : 58;
-    const X0 = yer.x + bw / 2 + 6;
-    const X1 = yer.x + yer.w - bw / 2 - 6;
-    const Y0 = yer.y + bh + 6;
-    const Y1 = yer.y + yer.h - 6;
     for (const q of L) {
       // a street that has left the frame keeps a small plate on the edge
       q.dis = q.x < yer.x - 30 || q.x > yer.x + yer.w + 30 || q.y < yer.y - 10 || q.y > yer.y + yer.h + 70;
-      q.x = kis(q.x, X0, X1);
-      q.y = kis(q.y, Y0, Y1);
+      q.en = (q.dis ? (dar ? 92 : 112) : dar ? 106 : 138) / 2;
+      q.boy = q.dis ? 48 : dar ? 50 : 58;
+      q.x = kis(q.x, yer.x + q.en + 6, yer.x + yer.w - q.en - 6);
+      q.y = kis(q.y, yer.y + q.boy + 6, yer.y + yer.h - 6);
     }
+    // moves a plate inside the frame and says how far it really went
+    const kay = (q, dx, dy) => {
+      const x = q.x;
+      const y = q.y;
+      q.x = kis(x + dx, yer.x + q.en + 6, yer.x + yer.w - q.en - 6);
+      q.y = kis(y + dy, yer.y + q.boy + 6, yer.y + yer.h - 6);
+      return Math.abs(q.x - x) + Math.abs(q.y - y);
+    };
+    const basliktan = (q) => {
+      if (!baslik || q.x - q.en >= baslik.sag || q.y - q.boy >= baslik.alt) return false;
+      const dx = baslik.sag + q.en - q.x;
+      const dy = baslik.alt + q.boy - q.y;
+      if (dy < dx) kay(q, 0, dy);
+      else kay(q, dx, 0);
+      return true;
+    };
     L.sort((a, b) => a.y - b.y);
-    for (let t = 0; t < 6; t += 1)
+    for (let t = 0, oynadi = true; t < 24 && oynadi; t += 1) {
+      oynadi = false;
+      for (const q of L) if (basliktan(q)) oynadi = true;
       for (let i = 0; i < L.length; i += 1)
         for (let j = i + 1; j < L.length; j += 1) {
-          const dx = L[j].x - L[i].x;
-          const dy = L[j].y - L[i].y;
-          const ox = bw + 6 - Math.abs(dx);
-          const oy = bh + 5 - Math.abs(dy);
-          if (ox <= 0 || oy <= 0) continue;
-          if (oy < ox) {
-            const k = (oy / 2) * (dy < 0 ? -1 : 1);
-            L[j].y = kis(L[j].y + k, Y0, Y1);
-            L[i].y = kis(L[i].y - k, Y0, Y1);
-          } else {
-            const k = (ox / 2) * (dx < 0 ? -1 : 1);
-            L[j].x = kis(L[j].x + k, X0, X1);
-            L[i].x = kis(L[i].x - k, X0, X1);
-          }
+          const a = L[i];
+          const b = L[j];
+          const ox = a.en + b.en + 6 - Math.abs(b.x - a.x);
+          const oy = Math.min(a.y, b.y) - Math.max(a.y - a.boy, b.y - b.boy) + 5;
+          if (ox <= 0.5 || oy <= 0.5) continue;
+          oynadi = true;
+          // each gives half; what the edge of the frame holds back, the other one takes
+          const yon = oy < ox ? (b.y < a.y ? -1 : 1) : b.x < a.x ? -1 : 1;
+          const it = (q, m) => (oy < ox ? kay(q, 0, m * yon) : kay(q, m * yon, 0));
+          const ara = Math.min(ox, oy);
+          const kalan = ara - it(a, -ara / 2);
+          const eksik = kalan - it(b, kalan);
+          if (eksik > 0.5) it(a, -eksik);
         }
+    }
     for (const q of L) {
       const x = Math.round(q.x);
       const y = Math.round(q.y);
@@ -607,6 +642,7 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
   /* ----------------------------------------------------------- game → scene */
   function guncelle(g) {
     const once = durum;
+    baslikBayat = true;
     durum = { ...durum, ...g };
     gorunur = durum.kip !== "yok";
     s.el.parentElement?.setAttribute("data-kip", durum.kip);
@@ -1008,6 +1044,7 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
   }
   const goz = new ResizeObserver(() => {
     kirli = 3;
+    baslikBayat = true;
   });
   goz.observe(s.el);
   const kayip = (e) => {
