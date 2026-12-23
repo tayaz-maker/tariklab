@@ -107,7 +107,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   const manzara = createManzara(T);
   manzara.mesh.scale.set(2.3, 1.72, 1); manzara.mesh.position.set(-X - 0.42, WIN.y + 0.5, WIN.z + 0.16); manzara.mesh.rotation.y = RY;
 
-  let room = null, moving = {}, desc = null, buildKey = "", light = isikAt(0), gunNow = 0, gunGoal = 0, sweep = null, people = new Map(), props = null, busy = null, lampAt = [0, 1.4, 0], tvAt = null, anchorsAt = {}, dead = false, paused = false, raf = 0, last = 0, awake = 0, heavy = 0, yaw = 0, yawGoal = 0, tilt = 0, tiltGoal = 0, zoom = null, focus = { x: 0, y: 0, k: 0 }, wander = 14, box = { w: 1, h: 1 };
+  let room = null, roomKey = "", roomSet = false, saklanan = new Map(), moving = {}, desc = null, buildKey = "", light = isikAt(0), gunNow = 0, gunGoal = 0, sweep = null, people = new Map(), props = null, busy = null, lampAt = [0, 1.4, 0], tvAt = null, anchorsAt = {}, dead = false, paused = false, raf = 0, last = 0, awake = 0, heavy = 0, yaw = 0, yawGoal = 0, tilt = 0, tiltGoal = 0, zoom = null, focus = { x: 0, y: 0, k: 0 }, wander = 14, box = { w: 1, h: 1 };
   const v = new T.Vector3();
 
   const golge = (key, boxes, w, h) => { if (textures.has(key)) return textures.get(key); const s = D.golge(boxes, w, h), q = new T.DataTexture(s.data, s.w, s.h); q.magFilter = q.minFilter = T.LinearFilter; q.channel = 1; q.needsUpdate = true; textures.set(key, q); return q; };
@@ -160,8 +160,18 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   }
   const frameOf = (g, b, key, make, w, h, pos, turn, wood) => { M[key] ??= new T.MeshStandardMaterial({ roughness: 0.6 }); M[key].map = make(); M[key].needsUpdate = true; b.at(pos, turn, () => { b.box("ahsap", E.wood(wood), [w + 0.05, h + 0.05, 0.022], [0, -h / 2 - 0.025, 0.011], { r: 0.006 }); b.sheet(key, 0xffffff, w, h, [0, 0, 0.0235]); }); };
 
+  /** The home stays in memory while a story plays somewhere else; the third room out is thrown away. */
+  function sakla() {
+    scene.remove(room); const cam = manzara.mesh.parent === room; manzara.mesh.removeFromParent();
+    if (!roomSet && !desc.set) { at(room); return; } // the same home with new furniture
+    saklanan.set(roomKey, { room, moving, lampAt, tvAt, anchorsAt, stove: stove.position.clone(), cam, ev: !roomSet });
+    for (const [k, o] of saklanan) { if (saklanan.size <= 2) break; if (o.ev && [...saklanan.values()].filter((x) => x.ev).length === 1) continue; saklanan.delete(k); at(o.room); }
+  }
+  const at = (group) => group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
   function kur(d) {
-    if (room) { scene.remove(room); room.traverse((o) => { if (o.isMesh && o !== manzara.mesh) o.geometry.dispose(); }); }
+    if (room) sakla();
+    const eski = saklanan.get(buildKey);
+    if (eski) { saklanan.delete(buildKey); ({ room, moving, lampAt, tvAt, anchorsAt } = eski); stove.position.copy(eski.stove); if (eski.cam) room.add(manzara.mesh); scene.add(room); return; }
     const p = { ...DONEM[d.donem] }, g = (room = new T.Group()), b = new Yapi(T, 11), has = new Set(d.owned || []), rich = d.lifestyle || 0;
     moving = {};
     if (d.set) return kurMekan(g, b, p, d);
@@ -270,7 +280,8 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   const taken = () => new Set([...people.values()].map((p) => p.at));
   const place = (key) => BASKA[desc?.home]?.[key] || key;
   function seat(p, want, pose, snap) {
-    const key = typeof want === "string" ? place(want) : "ozel", s = typeof want === "string" ? YER[key] : want; if (!s) return;
+    const mark = desc?.set?.[want] || (typeof want === "string" ? null : want), key = mark ? "ozel" : place(want), s = mark || YER[key]; if (!s) return;
+    pose = pose || s.pose || "ayakta";
     p.at = key; p.pose = pose;
     if (snap || still) { p.fig.place(s.x, s.z, s.face, s.h || 0); p.fig.set(pose, true); return; }
     const route = yol(p.spot || "kapi", s.via, BASKA[desc?.home]?.closed).map((k) => SPOT[k]); if (s.front) route.push(s.front);
@@ -316,8 +327,8 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   let shadowsDirty = true;
   renderer.shadowMap.autoUpdate = false;
   function aim() {
-    const a = box.w / box.h, need = Math.max(3.3, 4.72 / a), k = zoom ? zoom.k : 0, half = Math.tan((12 * Math.PI) / 180), dist = (need * (1 - 0.45 * k)) / half * 0.86;
-    const dir = Math.PI / 4 + yaw, e = 0.53 + tilt, cx = -0.08 + (zoom ? (zoom.at[0] + 0.08) * k * 0.8 : 0), cy = 0.84 + (zoom ? (zoom.at[1] - 0.84) * k * 0.7 : 0), cz = -0.1 + (zoom ? (zoom.at[2] + 0.1) * k * 0.8 : 0);
+    const a = box.w / box.h, need = Math.max(3.6, 4.72 / a), k = zoom ? zoom.k : 0, near = Math.min(1, k * 1.05), half = Math.tan((12 * Math.PI) / 180), dist = (need * (1 - 0.52 * k)) / half * 0.86;
+    const dir = Math.PI / 4 + yaw, e = 0.53 + tilt - 0.06 * k, to = (from, i) => from + (zoom ? (zoom.at[i] - from) * near : 0), cx = to(-0.08, 0), cy = to(0.84, 1), cz = to(-0.1, 2);
     camera.position.set(cx + Math.sin(dir) * Math.cos(e) * dist, cy + Math.sin(e) * dist, cz + Math.cos(dir) * Math.cos(e) * dist); camera.lookAt(cx, cy, cz);
     camera.setViewOffset(box.w, box.h, -focus.x * box.w * 0.5, -focus.y * box.h * 0.5, box.w, box.h); camera.updateMatrixWorld();
   }
@@ -327,11 +338,11 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     const t = clock.value, ease = still ? 1 : 1 - Math.exp(-dt * 3.2);
     if (sweep) { sweep.t += dt / sweep.len; const q = Math.min(1, sweep.t), turns = 3; gunNow = q < 1 ? 0.5 - 0.5 * Math.cos(q * turns * Math.PI * 2) * (1 - q * 0.0) : gunGoal; applyLight(q < 1 ? gunNow * 0.94 : gunGoal); if (q >= 1) { gunNow = gunGoal; const { done } = sweep; sweep = null; done(); } }
     else if (Math.abs(gunGoal - gunNow) > 0.0008) { gunNow += (gunGoal - gunNow) * (still ? 1 : 1 - Math.exp(-dt * 1.7)); applyLight(gunNow); }
-    yaw += (yawGoal - yaw) * ease; tilt += (tiltGoal - tilt) * ease; if (zoom && !zoom.hold) { zoom.k += ((zoom.on ? 1 : 0) - zoom.k) * ease; if (!zoom.on && zoom.k < 0.004) zoom = null; }
+    yaw += (yawGoal - yaw) * ease; tilt += (tiltGoal - tilt) * ease; if (zoom) { zoom.k += (zoom.goal - zoom.k) * ease; if (!zoom.goal && zoom.k < 0.004) zoom = null; }
     // The people and the small things that never stand still
     for (const p of people.values()) { p.fig.step(dt); if (p.guest && t > p.guest && !p.fig.walking) { p.guest = 0; seat(p, p.home, p.homePose); } }
     if (busy) { const p = people.get(busy.id); if (busy.arrive && p && !p.fig.walking) { const f = busy.arrive; busy.arrive = null; f(); } if (busy.timer && t > busy.timer) { const f = busy.next; busy.timer = 0; f?.(); } }
-    if (!still && !desc.set && (wander -= dt) < 0) { wander = 16 + Math.random() * 18; const idle = [...people.values()].filter((p) => p.id !== "sen" && !p.guest && !p.fig.walking && !["bebek"].includes(p.fig.look.boy)); const p = idle[Math.floor(Math.random() * idle.length)], used = taken(); const cell = desc.home === "cell" || desc.home === "barrack", free = (cell ? [["ranza0", "otur"], ["masa1", "cay"], ["masa2", "otur"], ["pencere", "ayakta"]] : [["berjer", "gazete"], ["sofa0", "orgu"], ["sofa2", "ekran"], ["masa2", "cay"], ["masa1", "cay"], ["pencere", "ayakta"]]).filter(([k]) => !used.has(place(k)) && !(k === "berjer" && !desc.armchair) && !(k === "masa2" && desc.home === "studio")); if (p && free.length) { const [k, pose] = free[Math.floor(Math.random() * free.length)]; seat(p, k, pose); p.guest = t + 14 + Math.random() * 14; } }
+    if (!still && !desc.set && !desc.bak && (wander -= dt) < 0) { wander = 16 + Math.random() * 18; const idle = [...people.values()].filter((p) => p.id !== "sen" && !p.guest && !p.fig.walking && !["bebek"].includes(p.fig.look.boy)); const p = idle[Math.floor(Math.random() * idle.length)], used = taken(); const cell = desc.home === "cell" || desc.home === "barrack", free = (cell ? [["ranza0", "otur"], ["masa1", "cay"], ["masa2", "otur"], ["pencere", "ayakta"]] : [["berjer", "gazete"], ["sofa0", "orgu"], ["sofa2", "ekran"], ["masa2", "cay"], ["masa1", "cay"], ["pencere", "ayakta"]]).filter(([k]) => !used.has(place(k)) && !(k === "berjer" && !desc.armchair) && !(k === "masa2" && desc.home === "studio")); if (p && free.length) { const [k, pose] = free[Math.floor(Math.random() * free.length)]; seat(p, k, pose); p.guest = t + 14 + Math.random() * 14; } }
     if (moving.kapi) moving.kapi.rotation.y += ((moving.open ? 1.35 : 0) - moving.kapi.rotation.y) * (1 - Math.exp(-dt * 6));
     if (moving.saat) { const spin = sweep ? sweep.t * 6 * Math.PI * 2 : 0, h = 9 + gunNow * 12; moving.saat.userData.short.rotation.z = -(h / 12) * Math.PI * 2 - spin; moving.saat.userData.long.rotation.z = -((h * 60 + t) % 60) / 60 * Math.PI * 2 - spin * 12; }
     if (moving.robot) { const a = t * 0.11; moving.robot.position.set(0.42 + Math.sin(a) * 0.34, 0, 1.72 + Math.sin(a * 2.3) * 0.2); moving.robot.rotation.y = a * 3; }
@@ -350,7 +361,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   function step(now) {
     raf = 0;
     if (dead || paused) return;
-    const lively = sweep || busy || now - awake < 1600 || Math.abs(yawGoal - yaw) > 0.002 || (zoom && !zoom.hold && Math.abs((zoom.on ? 1 : 0) - zoom.k) > 0.01), gap = now - last;
+    const lively = sweep || busy || now - awake < 1600 || Math.abs(yawGoal - yaw) > 0.002 || (zoom && Math.abs(zoom.goal - zoom.k) > 0.01), gap = now - last;
     if (!lively && coarse && now - awake > 90000) return; // a phone left alone rests until the next touch
     if (!lively && gap < 31) { raf = requestAnimationFrame(step); return; }
     if (!force && !still) { heavy = last && gap > 220 ? heavy + 1 : Math.max(0, heavy - 0.5); if (heavy >= 7) return onLost("slow"); }
@@ -378,10 +389,13 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     manzara.set({ city: desc.city, donem: desc.donem, season: mevsimOf(desc.month), weather: desc.weather });
     const key = JSON.stringify([desc.donem, desc.home, desc.owned, desc.lifestyle, desc.bills, desc.icra, desc.diploma, desc.studying, Boolean(desc.job), desc.baby, desc.kids, desc.married, desc.boxes, desc.couple, desc.cat, desc.year < 1996, desc.year < 2004, desc.year < 2006, desc.year >= 2008]);
     const leaf = tex(`yaprak|${desc.leaf.day}|${desc.leaf.month}`, () => D.takvim(desc.leaf.day, desc.leaf.month));
-    if (key !== buildKey) { buildKey = key; kur(desc); }
+    if (key !== buildKey) { buildKey = key; kur(desc); roomKey = key; roomSet = Boolean(desc.set); shadowsDirty = true; }
     if (M.takvim) { M.takvim.map = leaf; M.takvim.needsUpdate = true; }
     const show = desc.home === "cell" || desc.home === "barrack" ? "haber" : desc.show || "mac"; M.ekran.map = tex(`ekran|${show}|${DONEM[desc.donem].tv}`, () => D.ekran(show, DONEM[desc.donem].tv)); M.ekran.needsUpdate = true;
-    if (moved) { busy = null; if (desc.set) { const [x, y, z, k] = desc.set.bak; zoom = { at: [x, y, z], on: true, k, hold: k }; } else if (zoom?.hold) zoom = null; }
+    const aimAt = desc.set?.bak || desc.bak;
+    if (moved || desc.bak) busy = null;
+    if (!busy) moving.open = desc.kapiAcik ? 1 : 0;
+    if (aimAt) { const [x, y, z, k] = aimAt; zoom = { at: [x, y, z], goal: k, held: true, k: moved || still ? k : zoom?.k || 0 }; } else if (zoom?.held) zoom = moved ? null : { ...zoom, goal: 0, held: false };
     insanlar(desc.people, moved);
     gunGoal = Math.min(1, Math.max(0, desc.gun || 0)); if (first || still) { gunNow = gunGoal; } applyLight(gunNow);
     awake = performance.now(); wake();
@@ -407,12 +421,12 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     anchors: () => Object.fromEntries(Object.entries(anchorsAt).map(([k, at]) => [k, screen(at)])),
     headOf(id) { const p = people.get(id); if (!p || !p.fig.root.visible) return null; p.fig.headAt(v); v.project(camera); return [((v.x + 1) / 2) * box.w, ((1 - v.y) / 2) * box.h]; },
     say(id, sec) { people.get(id)?.fig.say(sec); awake = performance.now(); wake(); },
-    look(key) { if (key && anchorsAt[key]) zoom = { at: anchorsAt[key], on: true, k: zoom?.k || 0 }; else if (zoom) zoom.on = false; awake = performance.now(); wake(); },
+    look(key) { if (key && anchorsAt[key]) zoom = { at: anchorsAt[key], goal: 1, k: zoom?.k || 0 }; else if (zoom) zoom.goal = 0; awake = performance.now(); wake(); },
     shift(x, y) { focus = { x, y }; awake = performance.now(); wake(); },
     pause(on) { if (paused === on) return; paused = on; if (on) { cancelAnimationFrame(raf); raf = 0; } else { awake = performance.now(); wake(); } },
     render: (dt = 0.016) => draw(dt), tick: (dt) => room && tick(dt), resize, turn(y, e = 0) { yaw = yawGoal = y; tilt = tiltGoal = e; },
     info: () => ({ level, ratio: ratioCap, people: people.size, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, gun: gunNow, weather: desc?.weather, donem: desc?.donem }),
-    destroy() { dead = true; cancelAnimationFrame(raf); watcher.disconnect(); document.removeEventListener("visibilitychange", visibility); for (const p of people.values()) p.fig.dispose(); for (const t of textures.values()) t.dispose(); manzara.dispose(); renderer.dispose(); canvas.remove(); },
+    destroy() { dead = true; for (const o of saklanan.values()) at(o.room); cancelAnimationFrame(raf); watcher.disconnect(); document.removeEventListener("visibilitychange", visibility); for (const p of people.values()) p.fig.dispose(); for (const t of textures.values()) t.dispose(); manzara.dispose(); renderer.dispose(); canvas.remove(); },
   };
 }
 

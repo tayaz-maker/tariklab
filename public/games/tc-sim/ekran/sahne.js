@@ -42,7 +42,8 @@ export function evinTarifi(state) {
   const alive = (id) => state.people?.some((p) => p.id === id && !p.deceased);
   const me = uniform(oyuncuGorunumu(state), home);
   // The player: tired people lie down, students sit at the desk, the others are at the table.
-  const [at, pose] = health < 30 || energy < 18 ? ["uzan", "uzan"] : state.education?.active ? ["calis", "yaz"] : energy < 42 ? ["sofa2", "otur"] : stress > 68 ? ["pencere", "ayakta"] : home === "studio" ? ["masa0", "cay"] : t.absoluteWeek % 3 === 1 ? ["sofa1", t.year >= 2010 ? "ekran" : "otur"] : ["masa0", "cay"];
+  const news = Boolean(state.world?.scenario?.pendingEvent); // the whole house watches the news of a new age
+  const [at, pose] = news ? ["sofa2", "otur"] : health < 30 || energy < 18 ? ["uzan", "uzan"] : state.education?.active ? ["calis", "yaz"] : energy < 42 ? ["sofa2", "otur"] : stress > 68 ? ["pencere", "ayakta"] : home === "studio" ? ["masa0", "cay"] : t.absoluteWeek % 3 === 1 ? ["sofa1", t.year >= 2010 ? "ekran" : "otur"] : ["masa0", "cay"];
   sit("sen", me, at, pose);
   if (home === "barrack") sit("er", gorunumOf(state, "er"), "masa1", "cay");
   else if (home === "cell") sit("er", { ...gorunumOf(state, "esnaf"), onluk: undefined, ust: 0x7a7466 }, "masa1", "otur");
@@ -64,7 +65,7 @@ export function evinTarifi(state) {
     lifestyle: YASAM[state.wealth?.lifestyle] ?? 0, owned: (state.wealth?.durables || []).map((d) => d.id || d), bills: late ? 4 : Math.min(3, 1 + debts), icra: (state.openCases || []).some((c) => c.type === "icra" && c.status !== "resolved"),
     diploma: Boolean(state.education?.fields?.length), studying: Boolean(state.education?.active), job: state.career?.jobId || "", baby: kids.some((k) => k.age < 2), kids: kids.some((k) => k.age >= 2 && k.age < 12),
     married: Boolean(state.household?.union?.marriedSince), couple: together, armchair: home === "family" || home === "own", boxes: (state.household?.history || []).some((h) => /move|home/.test(h.kind || "") && t.absoluteWeek - h.week < 3),
-    show: ["dizi", "haber", "mac"][t.absoluteWeek % 3], people, gun: Math.min(1, state.weekly.used / limit), leaf: { day: date.gun, month: date.ay },
+    show: news ? "haber" : ["dizi", "haber", "mac"][t.absoluteWeek % 3], people, gun: Math.min(1, state.weekly.used / limit), leaf: { day: date.gun, month: date.ay },
   };
 }
 
@@ -126,6 +127,15 @@ export function sahneBagla(frame, description, { onFrame = null } = {}) {
   if (oda) { oda.pause(false); oda.setState(description); oda.resize(); }
   else if (durum === "yok") { const start = () => yukle(); "requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 900 }) : setTimeout(start, 250); }
   return sahne;
+}
+/** A still copy of the home for the page behind a story window. */
+let kopya = null;
+export function sahneKopya(frame) {
+  if (!frame?.append) return;
+  if (kap?.parentElement?.dataset?.oda === "ev" && oda) {
+    try { oda.render(0); kopya = document.createElement("canvas"); kopya.width = oda.canvas.width; kopya.height = oda.canvas.height; kopya.className = "oda-kopya"; kopya.getContext("2d").drawImage(oda.canvas, 0, 0); } catch { kopya = null; }
+  }
+  if (kopya) frame.append(kopya);
 }
 export function sahneDurdur() { kareIsi = null; oda?.pause(true); if (kap?.isConnected) kap.remove(); }
 /** Forgets the current room so the next draw follows a new choice. */

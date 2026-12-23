@@ -239,5 +239,10 @@
 @media (max-width: 999px) and (min-height: 760px) { .workspace[data-screen="dashboard"] { --kagit-boy: 332px; } .workspace[data-screen="dashboard"] .yaprak { width: 108px; height: 128px; font-size: 14px; } .oneri { min-height: 54px; } }
 @media (max-width: 360px) { .ev-alt .button { padding: 0 7px; font-size: 13px; } .oneri-etki .etki:nth-child(n + 2) { display: none; } .kimlik-ad b { max-width: 9ch; } }
 @media (min-width: 600px) and (max-width: 999px) { .ev-kagit { max-width: 620px; margin: 0 auto; } .workspace[data-screen="dashboard"] > .workspace-head { right: max(12px, calc(50% - 298px)); } .beden { left: max(14px, calc(50% - 300px)); } }
+/* the question of the year needs a taller sheet and no calendar to tear */
+.workspace[data-screen="dashboard"]:has(.yil-acik) > .workspace-head { visibility: hidden; }
+.ev.yil-acik { grid-template-columns: minmax(0, 1fr) 500px; }
+.yil-acik .ev-kagit { margin-top: 0; }
+@media (max-width: 999px) { .workspace[data-screen="dashboard"]:has(.yil-acik) { --kagit-boy: min(72dvh, 560px); } .yil-acik .ev-kagit { display: block; overflow-y: auto; overscroll-behavior: contain; } .yil-acik .beden { display: none; } }
 html.life-nav-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .game-frame, .yaprak, .nav-category > summary .ikon { transition: none; } }

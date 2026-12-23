@@ -3,7 +3,7 @@
  * short labels, a shelf to sit on, and what the player does in the room.
  * The rules, costs and results stay in js/time.js; this file only reads them.
  */
-import { sec, soz } from "./dil.js?v=10";
+import { dil, kacir, sec, soz } from "./dil.js?v=10";
 
 export const RAFLAR = {
   dosya: ["Bekleyen dosyalar", "Open files", "Otwarte sprawy"],
@@ -91,9 +91,9 @@ export function etkiler(detail, id = "") {
 export const iyiMi = (tur, deger) => (tur === "stres" || tur === "gerilim" ? deger < 0 : deger > 0);
 /** Effects as small labels: a colour, a sign and a word, never colour alone. */
 export function etkiHtml(list, money, limit = 4) {
-  return list.slice(0, limit).map(({ tur, deger }) => tur === "para"
+  return list.slice(0, limit).map(({ tur, deger, kim }) => tur === "para"
     ? `<span class="etki ${deger > 0 ? "iyi" : "bedel"}">${deger > 0 ? "+" : "−"}${money(Math.abs(deger))}</span>`
-    : `<span class="etki ${iyiMi(tur, deger) ? "iyi" : "kotu"}">${etiketAdi(tur)} ${deger > 0 ? "+" : "−"}${Math.abs(deger)}</span>`).join("");
+    : `<span class="etki ${iyiMi(tur, deger) ? "iyi" : "kotu"}">${kim ? `${kacir(kim)}: ${etiketAdi(tur).toLocaleLowerCase(dil())}` : etiketAdi(tur)} ${deger > 0 ? "+" : "−"}${Math.abs(deger)}</span>`).join("");
 }
 export const rafAdi = (raf) => sec(RAFLAR[raf] || RAFLAR.ev);
 export const bedava = () => soz("Ücretsiz", "Free", "Za darmo");

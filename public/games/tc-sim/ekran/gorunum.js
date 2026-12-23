@@ -93,3 +93,20 @@ export function cocukGorunumu(state, child, age) {
   return yasla({ ad: child.id || child.name, kadin: woman ? 1 : 0, ten: oyuncuGorunumu(state).ten, sac: pick(HAIR, seed >>> 3), tarz: woman ? pick(["at", "uzun", "kut"], seed >>> 5) : pick(["kisa", "kivircik"], seed >>> 5), ust: pick([0xe0a63a, 0x3f7f7a, 0xc45a77, 0x5b7fa8], seed >>> 7), alt: 0x3b3b40 }, age);
 }
 export const rolAdi = (id, lang = "tr") => ROLLER[id]?.ad[lang === "en" ? 1 : lang === "pl" ? 2 : 0] || "";
+
+/** Where a job is done, as one of the places of the scene. */
+const ISYERI = {
+  carsi: "market cashier_big sales_floor shop_owner", kafe: "waiter barista club_staff musician_gig", sokak: "courier taxi driver_logistics municipal security", durak: "",
+  atolye: "technician factory electrician warehouse apprentice_craft logistics_lead foreman master_tech construction", kuafor: "hairdresser",
+  hastane: "nurse_aide pharmacy_tech nurse nurse_senior doctor_res", sinif: "teacher_aide teacher academic_asst", resmi: "bank_teller clerk_public",
+};
+const ISTEN = new Map(Object.entries(ISYERI).flatMap(([yer, ids]) => ids.split(" ").filter(Boolean).map((id) => [id, yer])));
+export const isYeri = (state) => ISTEN.get(state.career?.jobId) || "is";
+const ONLUK = { carsi: { onluk: 0x1f6f4f }, kafe: { onluk: 0x2a2b2d }, kuafor: { onluk: 0x3f3a4a }, atolye: { ust: 0x2f5f8a, alt: 0x2f4a6a, etek: undefined }, hastane: { ust: 0x8fc7bd, hirka: 0xf4f6f6 } };
+/** What the player wears at work. In an office the red top stays under a jacket. */
+export const isKiyafeti = (state) => ({ ...oyuncuGorunumu(state), ...(ONLUK[isYeri(state)] || (state.career?.jobId === "security" ? { ust: 0x24304a, sapka: 0x1f2a44 } : isYeri(state) === "is" ? { hirka: 0x2f3742 } : {})) });
+/** Best clothes for a wedding, the usual ones elsewhere. */
+export function sokakKiyafeti(state, yer) {
+  const look = oyuncuGorunumu(state);
+  return yer !== "dugun" ? look : look.kadin ? { ...look, ust: 0x8f1f3a, etek: 0x8f1f3a } : { ...look, ust: 0xf4f1ea, hirka: 0x23262e, alt: 0x23262e };
+}

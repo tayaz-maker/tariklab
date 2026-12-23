@@ -20,11 +20,14 @@ import { renderJobStartOutcome, bindJobStartOutcome, jobOutcomeText } from "./jo
 import { bindLifeShell, renderAreaBar, renderNavigation, renderTabs, restoreLastView, resetLifeShell, toggleMenu } from "./ui-shell.js?v=10";
 import { evBagla, evEkrani, kimlik, yapragiKopar, yaprak } from "../ekran/ev.js?v=10";
 import { kararlarHtml } from "../ekran/kararlar.js?v=10";
+import { olayBagla, olayHtml, olayKapanir, secimEtkileri } from "../ekran/olay.js?v=10";
 import { arkaYuz, ayTakvimi } from "../ekran/arka-yuz.js?v=10";
 import { dur, rutinKalan, rutinOku, rutinUygula, rutinYaz } from "../ekran/oner.js?v=10";
-import { duvarRengi, evDonemi, sahne, sahneTercihi, sahneTercihiYaz, sahneYenile } from "../ekran/sahne.js?v=10";
+import { duvarRengi, evDonemi, sahne, sahneKopya, sahneTercihi, sahneTercihiYaz, sahneYenile } from "../ekran/sahne.js?v=10";
 import { kararKarti } from "../ekran/karar.js?v=10";
 import { ikon } from "../ekran/ikon.js?v=10";
+import { yasamOzeti, yilKarari, yilSeridi } from "../ekran/yil.js?v=10";
+import { acilisBagla, acilisDurdur, acilisHtml, kurulumHtml } from "../ekran/acilis.js?v=10";
 import { kat, kunye, olcer, satir } from "../ekran/parca.js?v=10";
 import { omurCizgisi } from "../ekran/album.js?v=10";
 import { olayYeri, soylenenTutar } from "./olay-yeri.js?v=10";
@@ -375,67 +378,7 @@ function startScreen(loadResult) {
   startLoadResult = loadResult;
   const slots = listSlots(localStorage);
   const active = getActiveSlot(localStorage);
-  const introMarkup = `
-        <p class="eyebrow">TARIKLAB · HAYAT SİMÜLASYONU</p>
-        <h1 id="start-title">TC SIM</h1>
-        <p class="tagline">18 yaşında, İstanbul'da aile evinde başlayan küçük bir hayat.</p>
-        <p>Bir haftada 7–8 zaman bloğun var: iş, eğitim, aşk, aile, para ve biraz da kendine ayırdığın vakit. Her şeye yetişmek zorunda değilsin; hayat yaptığın küçük tercihlerin toplamı.</p>
-        <div class="slot-row" role="group" aria-label="Kayıt yerleri">${slots
-          .map(
-            (item) =>
-              `<button class="button button-quiet slot-btn ${item.slot === active ? "is-current" : ""}" data-slot="${item.slot}">Slot ${item.slot}${item.empty ? " · boş" : ` · ${escapeText(item.name || "kayıt")}`}</button>`,
-          )
-          .join("")}</div>
-        ${loadResult.ok ? `<div class="continue-box"><strong>${escapeText(loadResult.state.player.name)} · ${escapeText(gameDateLabel(loadResult.state))}</strong><button class="button button-primary" id="continue-game">Slot ${active} devam</button></div>` : `<p class="result">${escapeText(loadResult.message)}</p>`}
-        <button class="button button-primary" type="button" id="show-creation-form">Hayatını Başlat</button>`;
-  const formMarkup = `
-        <p class="eyebrow">TC SIM</p>
-        <h1 id="start-title">Hayatını kur</h1>
-        <p>Bu seçimler başlangıç noktan olur; hayat oynadıkça kendi yolunu bulur.</p>
-        <form id="new-game-form" class="form-grid">
-          <label>İsim<input name="name" maxlength="40" value="Deniz" required /></label>
-          <label>Kimlik<select name="gender"><option value="unspecified">Belirtmek istemiyorum</option><option value="woman">Kadın</option><option value="man">Erkek</option></select></label>
-          <label>Başlangıç profili<select name="profile"><option value="balanced">Dengeli</option><option value="ambitious">Hırslı</option><option value="social">Sosyal</option></select></label>
-          <label>Aile ortamı<select name="familyBackground">${Object.entries(
-            BACKGROUND_OPTIONS.family,
-          )
-            .map(([id, label]) => `<option value="${id}">${escapeText(label)}</option>`)
-            .join("")}</select></label>
-          <label>Maddi başlangıç<select name="economicBackground">${Object.entries(
-            BACKGROUND_OPTIONS.economic,
-          )
-            .map(([id, label]) => `<option value="${id}">${escapeText(label)}</option>`)
-            .join("")}</select></label>
-          <label>Eğitim geçmişi<select name="educationBackground">${Object.entries(
-            BACKGROUND_OPTIONS.education,
-          )
-            .map(([id, label]) => `<option value="${id}">${escapeText(label)}</option>`)
-            .join("")}</select></label>
-          <label>Sosyal çevre<select name="socialBackground">${Object.entries(
-            BACKGROUND_OPTIONS.social,
-          )
-            .map(([id, label]) => `<option value="${id}">${escapeText(label)}</option>`)
-            .join("")}</select></label>
-          <label>Aile yapısı<select name="familyType">${Object.entries(
-            BACKGROUND_OPTIONS.familyType,
-          )
-            .map(([id, label]) => `<option value="${id}">${escapeText(label)}</option>`)
-            .join("")}</select></label>
-          <label>Askerlik durumu<select name="militaryApplicable"><option value="false">Bu yaşamda yükümlülük yok</option><option value="true">Yükümlülük var</option></select></label>
-          <label>Başlangıç<select name="eraId">${HISTORICAL_STARTS.filter(start => start.playable).map(start => `<option value="${start.id}">${escapeText(start.title)} · ${start.endDate ? "1 Ocak 2030'a kadar" : "serbest yaşam"}</option>`).join("")}</select></label>
-          <label id="scenario-seed-wrap">Tekrar üretim seed'i<input name="scenarioSeed" type="number" min="1" max="4294967295" value="${freshScenarioSeed()}" inputmode="numeric" /></label><p class="context-note" id="scenario-preview">Başlangıç dönemini seç.</p>
-        <div class="row">
-          <button class="button button-quiet" type="button" id="back-to-intro">← Geri</button>
-          <button class="button button-primary" type="submit">Bu slota yeni hayat</button>
-        </div>
-        </form>`;
-  app.innerHTML = `
-    <main class="start-wrap">
-      <a class="start-exit" href="/">← Oyunlar</a>
-      <section class="start-card" aria-labelledby="start-title">
-        ${showCreationForm ? formMarkup : introMarkup}
-      </section>
-    </main>`;
+  app.innerHTML = showCreationForm ? kurulumHtml({ slots, active, seed: freshScenarioSeed() }) : acilisHtml({ slots, active, sonuc: loadResult });
   document.documentElement?.classList?.toggle("embedded", window.self !== window.top);
   applyLangPhrases();
 
@@ -448,6 +391,7 @@ function startScreen(loadResult) {
   });
 
   document.querySelector("#continue-game")?.addEventListener("click", () => {
+    acilisDurdur();
     state = loadResult.state;
     activeView = requestedScreen() || restoreLastView(localStorage, getNavigationTarget);
     notice = loadResult.message;
@@ -464,40 +408,12 @@ function startScreen(loadResult) {
     showCreationForm = false;
     startScreen(loadResult);
   });
-  const eraSelect = document.querySelector('#new-game-form [name="eraId"]');
-  const seedInput = document.querySelector('#new-game-form [name="scenarioSeed"]');
-  const preview = document.querySelector("#scenario-preview");
-  const seedLabel = document.querySelector("#scenario-seed-wrap");
-  const updateScenarioPreview = () => {
-    if (!preview) return;
-    const era = eraSelect?.value;
-    const seed = Number(seedInput?.value || 1);
-    const language = window.tlabI18n?.getLang?.() || "tr";
-    if (seedLabel) seedLabel.hidden = era !== "1980s";
-    const year = chooseEightiesStartYear(seed);
-    preview.textContent = era === "1980s"
-      ? language === "en" ? `Seeded start: ${year}. Period decisions continue through 1 January 2030; years after 2025 are fictional.`
-        : language === "pl" ? `Start z seedem: ${year}. Decyzje trwają do 1 stycznia 2030; lata po 2025 są fikcyjne.`
-          : `Bu seed ile başlangıç: ${year}. Dönem kararları 1 Ocak 2030'a kadar sürer; 2025 sonrası kurgudur.`
-      : era === "2017-04-18"
-        ? language === "en" ? "18 April 2017: age 18, born 18 April 1999. Through 1 January 2030."
-          : language === "pl" ? "18 kwietnia 2017: 18 lat, data urodzenia 18 kwietnia 1999. Do 1 stycznia 2030."
-            : "18 Nisan 2017: 18 yaşındasın; doğum tarihin 18 Nisan 1999. Hedef: 1 Ocak 2030."
-      : era === "1999-04-18"
-        ? language === "en" ? "Fixed start: 18 April 1999. End date: 1 January 2030; years after 2025 are fictional."
-          : language === "pl" ? "Stały start: 18 kwietnia 1999. Koniec: 1 stycznia 2030; lata po 2025 są fikcyjne."
-            : "Sabit başlangıç: 18 Nisan 1999. Hedef: 1 Ocak 2030; 2025 sonrası kurgudur."
-        : language === "en" ? "The present-day option keeps the existing start and save behavior."
-          : language === "pl" ? "Współczesny wariant zachowuje obecny start i zapis gry."
-            : "Günümüz seçeneği mevcut başlangıç ve kayıt davranışını korur.";
-  };
-  eraSelect?.addEventListener("change", updateScenarioPreview);
-  seedInput?.addEventListener("input", updateScenarioPreview);
-  updateScenarioPreview();
+  acilisBagla(app, { life: loadResult.ok ? loadResult.state : null });
   document.querySelector("#new-game-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const eraId = data.get("eraId") || PRESENT_DAY_ERA_ID;
+    if (Number(data.get("slot"))) setActiveSlot(localStorage, Number(data.get("slot")));
     state = createNewGame({
       name: data.get("name"),
       gender: data.get("gender"),
@@ -511,6 +427,8 @@ function startScreen(loadResult) {
       eraId,
       seed: eraId === "1980s" ? (Number(data.get("scenarioSeed")) || (Date.now() >>> 0)) : (Date.now() >>> 0),
     });
+    showCreationForm = false;
+    acilisDurdur();
     notice = "Yeni hayat başladı.";
     weekStartSnapshot = null;
     lastWeekFeedback = ""; lastWeek = null; openPaper = "";
@@ -760,7 +678,7 @@ function renderDashboard(surface = "dashboard") {
       })}</div>${weekPlanHtml.more}${renderResult("Bu haftanın kararlarını ver veya zamanı ilerlet.")} </section>`;
   const waiting = inboxCases(state).length;
   return `<div class="workspace-head"><h1>Hayatın</h1>${renderWeekControl()}</div>
-    ${evEkrani(state, { money, last: lastWeek, waiting, rutin: rutinKalan(state, rutinOku(getActiveSlot(localStorage))), ilk: state.time.absoluteWeek <= 2 && !state.memories.some((memory) => memory.week < state.time.absoluteWeek && memory.year < state.time.year), bekleyen: renderDeskNotes(activeCases, projectedBalance) })}`;
+    ${evEkrani(state, { money, last: lastWeek, waiting, rutin: rutinKalan(state, rutinOku(getActiveSlot(localStorage))), ilk: state.time.absoluteWeek <= 2 && !state.memories.some((memory) => memory.week < state.time.absoluteWeek && memory.year < state.time.year), bekleyen: renderDeskNotes(activeCases, projectedBalance), yil: renderScenarioPanel() })}`;
 }
 
 /** Wide screens have room for what is waiting; phones find it one tap away in the inbox. */
@@ -1218,22 +1136,23 @@ function renderEvent() {
   const eventContext = adultEventContext(state);
   const definition = base && { ...base, text: eventContext ? `${base.text} ${eventContext}` : base.text };
   if (!definition) return "";
-  return `<div class="event-backdrop" role="presentation"><section class="event-card" role="dialog" aria-modal="true" aria-labelledby="event-title"><h2 id="event-title">${escapeText(eventTitle(definition))}</h2><p>${escapeText(eventBody(definition))}</p>${getBodyEventContext(state, definition) ? `<p>${escapeText(phraseText(getBodyEventContext(state, definition)))}</p>` : ""}<div class="event-choices">${definition.choices.map((choice) => `<button class="button event-choice" data-event-choice="${choice.id}" ${getEventChoiceAvailability(state, choice.id).ok ? "" : "disabled"} title="${escapeText(phraseText(getEventChoiceAvailability(state, choice.id).reason || ""))}"><strong>${escapeText(eventChoiceLabel(definition, choice))}</strong><small>${escapeText(householdChoiceDescription(definition, choice) || phraseText(getChoiceEffectSummary(choice)))}</small></button>`).join("")}</div></section></div>`;
+  const bodyContext = getBodyEventContext(state, definition);
+  return olayHtml(state, {
+    id: definition.id, title: eventTitle(definition), body: eventBody(definition), extra: bodyContext ? phraseText(bodyContext) : "",
+    choices: definition.choices.map((choice) => {
+      const check = getEventChoiceAvailability(state, choice.id);
+      return { id: choice.id, label: eventChoiceLabel(definition, choice), etki: secimEtkileri(state, choice), summary: getChoiceEffectSummary(choice), note: householdChoiceDescription(definition, choice), ok: check.ok, reason: check.reason };
+    }),
+  }, { money, text: phraseText });
 }
 
+/** The question of the year, the closing page of a finished life, or one line about where it began. */
 function renderScenarioPanel() {
   const scenario = state?.world?.scenario;
   if (!scenario) return "";
-  if (scenario.pendingEvent) {
-    const event = scenario.pendingEvent;
-    const citations = event.sources?.length ? `<p class="historical-citations">Kaynak: ${event.sources.map((source) => `<span><a href="${escapeText(source.url)}" target="_blank" rel="noopener noreferrer">${escapeText(source.title)}</a> · ${escapeText(source.date)} · ${escapeText(source.role)}</span>`).join(" · ")}</p>` : `<p class="historical-citations">Kurgu yaşam kararı; gerçek tarihsel olay iddiası değildir.</p>`;
-    return `<section class="historical-event" aria-labelledby="historical-event-title"><p class="eyebrow">${event.year} · ${event.kind === "future" ? "OLASI GELECEK" : "HAYATINDA BİR KARAR"}</p><h2 id="historical-event-title">${escapeText(event.title)}</h2><p>${escapeText(event.body)}</p>${citations}<details><summary>Bu dönem nasıl yorumlanıyor?</summary><p class="historical-disclosure">Dönem etkileri nitelikseldir. Oyun içi para gerçek ücret verisi değildir; simülasyon takvimi sıkıştırılmıştır. 2026–2029 olayları tarihsel iddia değil, olası yaşam senaryolarıdır. 2030 özeti sona yakın kararların gecikmiş etkilerini de toplar.</p></details><div class="historical-choice-grid">${event.choices.map((choice) => `<button class="button historical-choice" data-scenario-choice="${choice.id}"><strong>${escapeText(choice.label)}</strong><small>${escapeText({ work: "Kariyer ve gelir fırsatı · enerji yükü", study: "Eğitim ve beceri · zaman/enerji bedeli", save: "Birikim ve güvenlik · bugünkü erişimden feragat", family: "Aile bağı · zaman ve bütçe yükü", move: "Yeni erişim · taşınma ve bağların bedeli", rest: "Sağlık ve toparlanma · kısa vadeli kariyer bedeli" }[choice.id])}</small><small>Bu kararın sonraki etkilerini yaklaşık bir yıl içinde görebilirsin.</small></button>`).join("")}</div></section>`;
-  }
-  if (scenario.completed) {
-    const result = scenario.final || {};
-    return `<section class="historical-result" aria-labelledby="historical-result-title"><p class="eyebrow">BU HAYATIN ÖZETİ · ${HISTORICAL_END_DATE}</p><h2 id="historical-result-title">${escapeText(result.summary || "Yaşam rotası tamamlandı.")}</h2><div class="historical-result-grid"><span>Dönem kararları <b>${result.decisions || 0}</b></span><span>Gecikmiş sonuçlar <b>${result.delayedEchoes || 0}</b></span><span>Birikim <b>${money(result.balance || 0)}</b></span><span>Sağlık <b>${result.health || 0}/100</b></span><span>Kariyer <b>${result.career || 0}/100</b></span><span>Aile bağı <b>${result.family || 0}/100</b></span></div><p class="context-note">Bu, oyun içi yaşam özeti ve kurgu kararlarının sonucudur; resmî tarih simülasyonu değildir.</p></section>`;
-  }
-  return `<section class="historical-strip"><span><b>${escapeText(gameplayText(scenario.pack.title))}</b> · ${escapeText(scenario.currentDate)} → ${HISTORICAL_END_DATE}</span><span>${scenario.history.length} karar hikâyene eklendi</span></section>`;
+  if (scenario.pendingEvent) return yilKarari(scenario.pendingEvent);
+  if (scenario.completed) return yasamOzeti(scenario.final || {}, HISTORICAL_END_DATE, { money, cizgi: omurCizgisi(state, money) });
+  return activeView === "history" ? yilSeridi(scenario, HISTORICAL_END_DATE) : "";
 }
 
 function screenHead(view) { return `<div class="workspace-head"><div><h1>${escapeText(screenTitle(view, window.tlabI18n?.getLang?.()))}</h1></div>${renderWeekControl()}</div>`; }
@@ -1301,7 +1220,7 @@ function render() {
   const terminal = Boolean(state.lifetime?.death);
   let workspace = terminal
     ? renderLifetimeTerminal(state)
-    : (activeView === "dashboard" ? "" : renderTabs(activeView, window.tlabI18n?.getLang?.() || "tr")) + (state.world?.scenario?.pendingEvent && !["dashboard","decisions"].includes(activeView) ? `<button class="button button-quiet" data-view="decisions">${escapeText(screenTitle("decisions", window.tlabI18n?.getLang?.()))}</button>` : renderScenarioPanel()) + (VIEW_RENDERERS[activeView] || renderDashboard)() +
+    : (activeView === "dashboard" ? "" : renderTabs(activeView, window.tlabI18n?.getLang?.() || "tr")) + (activeView === "dashboard" || (state.world?.scenario?.pendingEvent && activeView !== "decisions") ? "" : renderScenarioPanel()) + (VIEW_RENDERERS[activeView] || renderDashboard)() +
       (activeView === "character" ? renderLineage(state) : "");
   // Keep this one result outside person inspectors and collapsed finance ledgers.
   if (jobStartOutcome) workspace = renderJobResult() + workspace;
@@ -1352,7 +1271,8 @@ function render() {
     window.tlabI18n?.setLang?.(button.dataset.language);
     document.querySelector(`[data-language="${button.dataset.language}"]`)?.focus?.({ preventScroll: true });
   }));
-  if (!terminal) evBagla(app, state, { git: navigateScreen });
+  if (!terminal && state.events.active) { sahneKopya(app.querySelector?.('[data-oda="ev"]')); olayBagla(app, state, state.events.active.eventId); }
+  else if (!terminal) evBagla(app, state, { git: navigateScreen });
 
   document.querySelectorAll("[data-load-slot]").forEach(button => button.addEventListener("click", () => {
     persist(); const loaded = loadSlot(localStorage, Number(button.dataset.loadSlot));
@@ -1551,7 +1471,7 @@ function render() {
   }));
   document.querySelectorAll("[data-event-choice]").forEach((button) =>
     button.addEventListener("click", () => {
-      const before = snapshotJobStart(state);
+      const before = snapshotJobStart(state), page = document.querySelector(".event-backdrop");
       const result = presentDecision(() => resolveEvent(state, button.dataset.eventChoice));
       notice = result.message;
       jobStartOutcome = buildJobStartOutcome(before, state, result, button.dataset.eventChoice);
@@ -1561,6 +1481,7 @@ function render() {
       jobOutcomeSettled = false;
       persist();
       render();
+      if (!state.events.active) olayKapanir(page, app);
     }),
   );
   document.querySelector("#advance-week")?.addEventListener("click", () => {
@@ -1656,15 +1577,20 @@ window.tlabI18n?.onLang?.(() => {
     return;
   }
   if (!startLoadResult) return;
-  const fields = [...document.querySelectorAll("#new-game-form [name]")]
+  const pick = (field) => field.type === "radio";
+  const fields = [...document.querySelectorAll("#new-game-form [name]")].filter((field) => !pick(field) || field.checked)
     .map(field => [field.name, field.value]);
-  const focusedName = document.activeElement?.name;
+  const focusedName = document.activeElement?.name, fold = document.querySelector("#new-game-form details")?.open;
   startScreen(startLoadResult);
   for (const field of document.querySelectorAll("#new-game-form [name]")) {
     const saved = fields.find(([name]) => name === field.name);
-    if (saved) field.value = saved[1];
-    if (field.name === focusedName) field.focus();
+    if (saved && pick(field)) field.checked = field.value === saved[1];
+    else if (saved) field.value = saved[1];
+    if (field.name === focusedName && (!pick(field) || field.checked)) field.focus();
   }
+  const details = document.querySelector("#new-game-form details");
+  if (details && fold) details.open = true;
+  document.querySelector("#new-game-form")?.dispatchEvent?.(new Event("input", { bubbles: true }));
 });
 
 window.addEventListener?.("keydown", (event) => {
