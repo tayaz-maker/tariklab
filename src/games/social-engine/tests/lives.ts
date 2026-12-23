@@ -42,6 +42,8 @@ export type Result = {
   over: string | null;
   /** What everything the player owns is worth, every thirty days. */
   worth: number[];
+  /** The same on the first morning and at the end of each of the first eight weeks: where quick and slow money part. */
+  weeks: number[];
   /** The first rent: paid at all before the second fell due, and paid within two days. */
   first: boolean;
   onTime: boolean;
@@ -95,7 +97,7 @@ export class Life {
     this.path = path;
     this.start = minuteOf(this.w);
     this.end = this.start + days * DAY;
-    this.res = { path, seed, origin, days, over: null, worth: [], first: false, onTime: false, rents: 0, owed: 0, inside: 0, arrests: 0, sabika: 0, moral: 0, health: 0, itibar: 0, earned: {}, spent: {} };
+    this.res = { path, seed, origin, days, over: null, worth: [], weeks: [this.worth()], first: false, onTime: false, rents: 0, owed: 0, inside: 0, arrests: 0, sabika: 0, moral: 0, health: 0, itibar: 0, earned: {}, spent: {} };
   }
 
   // ---- the clock and the books ------------------------------------------------------------------------------------
@@ -118,6 +120,7 @@ export class Life {
       gone = this.m - this.start;
     if (p.held === "cezaevi" || p.held === "tutuklu" || p.held === "nezaret") res.inside += 1 / DAY;
     if (gone > 0 && gone % (30 * DAY) === 0 && res.worth.length < gone / (30 * DAY)) res.worth.push(this.worth());
+    if (gone % (7 * DAY) === 0 && res.weeks.length < Math.min(9, gone / (7 * DAY) + 1)) res.weeks.push(this.worth());
     const paid = p.done.rent ?? 0;
     if (paid > this.rentsBefore) {
       this.rentsBefore = paid;

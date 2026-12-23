@@ -3,6 +3,8 @@
 //
 //   node scripts/social-engine/balance.mjs [paths=all] [seeds=200] [days=180] [out=/tmp/social-engine-lives.jsonl] [table.md]
 //
+// Under sixty days the table goes by the week and shows what was gained since the first morning: `balance.mjs all 60 35`
+// shows where quick money and slow money part.
 // Lives already in the output file are not played again, so a long run can be stopped and taken up where it was left.
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -54,24 +56,30 @@ const quantile = (v, q) => {
   share = (rows, f) => `%${Math.round((100 * rows.filter(f).length) / rows.length)}`;
 const rows = read().filter((r) => paths.includes(r.path) && r.seed <= Number(seeds)),
   of = (p) => rows.filter((r) => r.path === p),
-  marks = Array.from({ length: Number(days) / 30 }, (_, i) => i),
+  span = Number(days) < 60 ? 7 : 30,
+  at = (r, i) => (span === 7 ? r.weeks[i + 1] - r.weeks[0] : r.worth[i]),
+  marks = Array.from({ length: Math.floor(Number(days) / span) }, (_, i) => i),
   lines = [
-    `| Yol | Hayat | ${marks.map((i) => `${(i + 1) * 30}. gün`).join(" | ")} | En kötü onda biri | En iyi onda biri | İlk kira ödendi | Vaktinde | İçeride geçen gün | Tutuklanma | Moral | Sağlık |`,
+    `| Yol | Hayat | ${marks.map((i) => `${(i + 1) * span}. gün`).join(" | ")} | En kötü onda biri | En iyi onda biri | İlk kira ödendi | Vaktinde | İçeride geçen gün | Tutuklanma | Moral | Sağlık |`,
     `|---|---:|${marks.map(() => "---:").join("|")}|---:|---:|---:|---:|---:|---:|---:|---:|`,
   ];
 for (const p of paths) {
   const q = of(p);
   if (!q.length) continue;
   lines.push(
-    `| ${NAMES[p]} | ${q.length} | ${marks.map((i) => lira(quantile(q.map((r) => r.worth[i]), 0.5))).join(" | ")} | ${lira(quantile(q.map((r) => r.worth.at(-1)), 0.1))} | ${lira(quantile(q.map((r) => r.worth.at(-1)), 0.9))} | ${share(q, (r) => r.first)} | ${share(q, (r) => r.onTime)} | ${mean(q.map((r) => r.inside)).toFixed(0)} | ${mean(q.map((r) => r.arrests)).toFixed(1).replace(".", ",")} | ${quantile(q.map((r) => r.moral), 0.5).toFixed(0)} | ${quantile(q.map((r) => r.health), 0.5).toFixed(0)} |`,
+    `| ${NAMES[p]} | ${q.length} | ${marks.map((i) => lira(quantile(q.map((r) => at(r, i)), 0.5))).join(" | ")} | ${lira(quantile(q.map((r) => at(r, marks.length - 1)), 0.1))} | ${lira(quantile(q.map((r) => at(r, marks.length - 1)), 0.9))} | ${share(q, (r) => r.first)} | ${share(q, (r) => r.onTime)} | ${mean(q.map((r) => r.inside)).toFixed(0)} | ${mean(q.map((r) => r.arrests)).toFixed(1).replace(".", ",")} | ${quantile(q.map((r) => r.moral), 0.5).toFixed(0)} | ${quantile(q.map((r) => r.health), 0.5).toFixed(0)} |`,
   );
 }
 // what has to hold, and whether it does
-const last = paths.filter((p) => of(p).length).map((p) => ({ p, v: quantile(of(p).map((r) => r.worth.at(-1)), 0.5) })).sort((a, b) => b.v - a.v),
+const last = paths.filter((p) => of(p).length).map((p) => ({ p, v: quantile(of(p).map((r) => at(r, marks.length - 1)), 0.5) })).sort((a, b) => b.v - a.v),
   honest = of("durust"),
   verdict = [];
-if (honest.length) verdict.push(`Dürüst oyuncunun ilk kirasını ödediği hayatlar: ${share(honest, (r) => r.first)} (istenen en az %80).`);
-if (last.length > 1) verdict.push(`${days}. günde en çok kazandıran yol ${NAMES[last[0].p]}, ikinci ${NAMES[last[1].p]}: ${(last[0].v / Math.max(1, last[1].v)).toFixed(2).replace(".", ",")} kat (istenen en çok 2).`);
+if (honest.length && span === 30) verdict.push(`Dürüst oyuncunun ilk kirasını ödediği hayatlar: ${share(honest, (r) => r.first)} (istenen en az %80).`);
+if (last.length > 1 && span === 30) verdict.push(`${days}. günde en çok kazandıran yol ${NAMES[last[0].p]}, ikinci ${NAMES[last[1].p]}: ${(last[0].v / Math.max(1, last[1].v)).toFixed(2).replace(".", ",")} kat (istenen en çok 2).`);
+if (span === 7 && honest.length && of("suc").length) {
+  const gain = (p, i) => quantile(of(p).map((r) => at(r, i)), 0.5);
+  verdict.push(`Suçun kazandırdığı, dürüst işin kaç katı: ${marks.map((i) => `${i + 1}. hafta ${(gain("suc", i) / Math.max(1, gain("durust", i))).toFixed(1).replace(".", ",")}`).join(", ")}.`);
+}
 const text = `${lines.join("\n")}\n\n${verdict.map((v) => `- ${v}`).join("\n")}\n`;
 console.log(text);
 if (table) writeFileSync(table, text);
