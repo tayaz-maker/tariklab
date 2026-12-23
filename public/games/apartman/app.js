@@ -14,6 +14,7 @@ import { yuz } from "./yuzler.js";
 import { KAT } from "./kisiler.js";
 import { AD_SINIR, BINALAR, tabelaTemizle } from "./isimler.js";
 import { hava } from "./takvim.js";
+import { IZ_AD } from "./izler.js";
 import * as E from "./ekran.js";
 
 const root = document.body;
@@ -63,6 +64,24 @@ function mountEstateMap(state, focus, open) {
   const serit = root.querySelector(dar() ? ".kunye .plaka" : ".kunye")?.getBoundingClientRect();
   const top = serit ? serit.bottom - estateMap.el.getBoundingClientRect().top : 0;
   estateMap.update(state, { focus: focus?.id || null, open, top });
+}
+/** Something a decision put up is news once: the camera goes over to look at it. */
+let izDefteri = null;
+function izHaberi(state, mesgul) {
+  const izler = Object.entries(state.apt.iz || {}).map(([id, w]) => `${id}:${w}`);
+  if (izDefteri?.tohum !== state.meta.seed) izDefteri = { tohum: state.meta.seed, gorulen: new Set(izler) };
+  const yeni = izler.find((x) => !izDefteri.gorulen.has(x));
+  if (!yeni || mesgul) return;
+  izDefteri.gorulen.add(yeni);
+  const id = yeni.split(":")[0];
+  estateMap.show(id);
+  const not = document.createElement("p");
+  not.className = "iz-haber";
+  not.setAttribute("role", "status");
+  not.innerHTML = `${ikon("hedef")}<span><small>${h(L(["Kararın siteye işledi", "Your decision is on the map", "Twoja decyzja już stoi"]))}</small>${h(L(IZ_AD[id]))}</span>`;
+  estateMap.el.querySelector(".iz-haber")?.remove();
+  estateMap.el.append(not);
+  setTimeout(() => not.remove(), 7000);
 }
 /** Night backdrop of the menu: the building you are about to inherit. */
 function fon(bina, blok, gorunum) {
@@ -254,6 +273,7 @@ function draw(session) {
   estateMap.hold(Boolean(perde) && !anahtar.startsWith("kapi:"));
   estateMap.stairs(anahtar.startsWith("kapi:") ? KAT[anahtar.slice(5)] ?? 0 : -1);
   estateMap.tour(turda ? E.turSesListesi(state) : null, (id) => tur(session, `bak:${id}`));
+  izHaberi(state, Boolean(perde) || turda);
   bindSavePanel(root, session);
   oyunBagla(session, state);
   ortakBagla(session);
@@ -293,6 +313,7 @@ const hepsi = (q, f) => root.querySelectorAll(q).forEach((el) => el.addEventList
 function oyunBagla(session, s) {
   hepsi(".sekmeler [data-pane], .kunye [data-pane]", (b) => { pane = b.dataset.pane; session.render(); });
   hepsi("[data-issue]", (b) => session.act(`focus:${b.dataset.issue}`));
+  hepsi("[data-iz]", (b) => estateMap.show(b.dataset.iz, true));
   hepsi("[data-prepare]", (b) => session.act(`prepare:${b.dataset.prepare}`));
   hepsi("[data-acil]", (b) => session.act(`acil:${b.dataset.acil}`));
   hepsi("[data-event-choice]", (b) => session.act(`event-choice:${b.dataset.eventChoice}`));
@@ -308,8 +329,8 @@ function oyunBagla(session, s) {
   hepsi("#gece-turu", () => { ui.turSon = null; session.act("tur:basla"); });
   hepsi("#yardim", () => ac("yardim"));
   root.querySelector("#meeting")?.addEventListener("click", () => { ui.ekran = "toplanti"; ui.butce = false; ui.taslak = null; if (!s.flags.focusIssue) { const ilk = motor.acikMeseleler(s).sort((a, b) => b.severity - a.severity)[0]; if (ilk) { session.act(`focus:${ilk.id}`); return; } } session.render(); });
-  hepsi("[data-butce]", () => { ui.ekran = "toplanti"; ui.butce = true; ui.taslak = "raise-dues"; session.render(); });
-  hepsi("[data-gundem]", (b) => { ui.taslak = null; ui.koltuk = null; ui.butce = b.dataset.gundem === "butce"; if (ui.butce) session.render(); else session.act(`focus:${b.dataset.gundem}`); });
+  hepsi("[data-butce]", () => { ui.ekran = "toplanti"; ui.butce = true; ui.taslak = "raise-dues"; session.act("focus:"); });
+  hepsi("[data-gundem]", (b) => { ui.taslak = null; ui.koltuk = null; ui.butce = b.dataset.gundem === "butce"; session.act(`focus:${ui.butce ? "" : b.dataset.gundem}`); });
   hepsi("[data-taslak]", (b) => { ui.taslak = b.dataset.taslak; session.render(); });
   hepsi("[data-koltuk]", (b) => { ui.koltuk = ui.koltuk === b.dataset.koltuk ? null : b.dataset.koltuk; session.render(); });
   hepsi("[data-ikna]", (b) => session.act(`ikna:${b.dataset.ikna}:${ui.koltuk}`));
@@ -325,7 +346,7 @@ function ortakBagla(session) {
   hepsi("[data-paylas]", async (b) => { const { paylas } = await import("./paylas.js"); paylas(session.state, b.dataset.paylas, b.dataset.hafta ? Number(b.dataset.hafta) : null, b); });
 }
 document.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape" || !cizilen?.state || document.body.classList.contains("estate-map-open")) return;
+  if (e.key !== "Escape" || !cizilen?.state || document.body.matches(".estate-map-open, .estate-settings-open")) return;
   if (ui.koltuk) { ui.koltuk = null; cizilen.render(); } else if (ui.ekran) kapat();
 });
 

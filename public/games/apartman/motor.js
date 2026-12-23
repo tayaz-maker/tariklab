@@ -24,6 +24,7 @@ import { BINALAR, tabelaTemizle } from "./isimler.js";
 import { HEDEFLER, karneYaz } from "./karne.js";
 import { mansetSec } from "./gazete.js";
 import { grupHafta, SORULAR } from "./grup.js";
+import { HIKAYE_IZI, izBirak, KARAR_IZI } from "./izler.js";
 
 export { cozumler, fiyat, sezgi, oylama, guvenOyu, biliniyor, ilgililer, kisiAdi, yuk, dosyali, endeks };
 
@@ -296,7 +297,7 @@ function aptKur(s) {
     v: 3, rng: 0, ad: "", neden: "kura", bina: BINALAR[0], aksamMax: 3, aksam: 3,
     borc, taksit: {}, sozler: [], sozSonuc: [], lobi: {}, bilinen: {}, cay: {}, onlem: {}, hizmet: {}, kapali: {}, etiket: null,
     tur: null, gorulen: {}, toplanti: null, rakip: null, rakipSon: 0, hedefAday: [], hedef: [], hedefSonuc: [],
-    grup: [], grupSoru: null, grupSorulan: [], kapaklar: [], mevsim: {}, secimler: [], tekrar: null, olaganustu: null, acilSon: -9,
+    iz: {}, grup: [], grupSoru: null, grupSorulan: [], kapaklar: [], mevsim: {}, secimler: [], tekrar: null, olaganustu: null, acilSon: -9,
     istat: { kapanan: 0, onlenen: 0, kriz: 0, sozTuttu: 0, sozBozdu: 0, toplanti: 0, kabul: 0, tur: 0, cay: 0, tahsil: 0, acil: 0, zam: 0 },
     bu: null, rapor: null, yilSon: null, yilBasi: null,
   };
@@ -383,6 +384,13 @@ function hedefSun(s) {
 
 // ---- stories ---------------------------------------------------------------------
 
+// Some of the older stories talk about the ballot box or about cold rooms: they
+// wait until that is true.
+const SANDIK_YAKINKEN = new Set(["su-kolon-3", "su-kolon-4", "gurultu-4-3", "gurultu-4-4", "aidat-leyla-3", "aidat-liste-3", "guven-3", "kamera-3"]);
+const SOGUKTA = new Set(["yakit-1", "yakit-2", "yakit-4"]);
+const vaktiGeldi = (s, t, id) =>
+  (!SANDIK_YAKINKEN.has(id) || secimHaftasi(s) - s.week <= 4) && (!SOGUKTA.has(id) || t.ay <= 5);
+
 function hikayeSec(s, ilk = false) {
   if (s.activeEvent && !s.activeEvent.resolved) return;
   const t = takvim(s.week);
@@ -400,7 +408,7 @@ function hikayeSec(s, ilk = false) {
   // The very first story may also come from the ones written for week two.
   const hafta = s.week;
   if (ilk) s.week = Math.max(2, hafta);
-  const aday = apartmanCandidates(s);
+  const aday = apartmanCandidates(s).filter((c) => vaktiGeldi(s, t, c.node.id));
   s.week = hafta;
   if (!aday.length || (!ilk && zar(s) > 0.9)) return;
   const yakin = secimHaftasi(s) - s.week <= 3;
@@ -424,7 +432,7 @@ function olayKarar(s, belirtec) {
   if (zincir === "mevsim") {
     const o = MEVSIM_OLAY.find((x) => x.id === dugum);
     const c = o?.sec.find((x) => x.id === secim) || o?.sec.at(-1);
-    if (c) uygula(s, c.etki, `mevsim:${dugum}`);
+    if (c) { uygula(s, c.etki, `mevsim:${dugum}`); izBirak(s, HIKAYE_IZI[`${dugum}:${c.id}`]); }
     gecmis(s, { type: "mevsim", node: dugum, choice: c?.id, text: `${ev.title} · ${c?.ad[0] || ""}` });
     olay(s, "hikaye", { ...baslik, s: c?.id });
     s.activeEvent = null;
@@ -435,6 +443,7 @@ function olayKarar(s, belirtec) {
   const once = { kasa: s.finance.cash, bina: s.building.condition, guven: s.residents.map((r) => r.trust) };
   applyApartmanEventChoice(s, belirtec);
   const secilen = s.history.at(-1)?.choice;
+  izBirak(s, HIKAYE_IZI[`${dugum}:${secilen}`]);
   const fark = s.finance.cash - once.kasa;
   if (fark) {
     s.finance.cash = once.kasa;
@@ -586,9 +595,12 @@ function ikna(s, kart, id) {
 
 function oyla(s, tur) {
   if (s.flags.meetingWeek === s.week) return;
-  const butce = BUTCE.some((b) => b.id === tur);
   const olur = (i) => cozumler(i).some((c) => c.id === tur);
-  const issue = butce ? null : odakMesele(s) || acikMeseleler(s).find(olur);
+  const odak = odakMesele(s);
+  // Lowering the dues is a budget motion, and also one answer to a matter on the
+  // board: with that matter in front of everybody, the vote is about it.
+  const butce = BUTCE.some((b) => b.id === tur) && !(odak && olur(odak));
+  const issue = butce ? null : odak || acikMeseleler(s).find(olur);
   if (!TUR[tur] || (!butce && (!issue || !olur(issue))) || !yeter(s, tur, issue)) return;
   if (tur === "lower-dues" && s.finance.dues <= 1200) return;
   if (issue) s.flags.focusIssue = issue.id;
@@ -609,6 +621,8 @@ function oyla(s, tur) {
     s.apt.istat.kabul += 1;
     if (v.bedel) kasa(s, "karar", -v.bedel, { t: tur, i: issue?.id });
     s.lastMeeting.etki = kararUygula(s, tur, issue);
+    const iz = issue && izBirak(s, KARAR_IZI[`${sablonAnahtar(issue)}:${tur}`]);
+    if (iz) s.lastMeeting.etki.iz = iz;
   }
   for (const o of v.oylar) {
     const r = kisi(s, o.id);
@@ -627,7 +641,7 @@ function kararUygula(s, tur, issue) {
   const { sucu, magdur, borclu } = issue ? ilgililer(s, issue) : { sucu: [], magdur: [], borclu: [] };
   const her = (dizi, v, duygu = 0) => dizi.forEach((id) => { guvenEkle(s, id, v); const r = kisi(s, id); if (r && duygu) hatirla(s, r, tur, duygu); });
   if (sistem && t.parca) parcaEkle(s, sistem, t.parca);
-  if (issue && t.kapatir) kapat(s, issue, tur);
+  if (issue && (t.kapatir || tur === "lower-dues")) kapat(s, issue, tur);
   if (sistem) {
     s.openCases = (s.openCases || []).concat({ id: `followup_${s.week}`, kind: "inspection", due: s.week + 2, system: sistem }).slice(-40);
     if (t.kapatir && (a.kapali[sistem] || 0) >= s.week) delete a.kapali[sistem];
@@ -1057,7 +1071,9 @@ function haftayiKapat(s) {
     donemKapat(s);
     meseleCikar(s);
   }
-  if (s.week >= 8 && s.progression.phase === "yıpranmış bina") s.progression.phase = "yenileme baskısı";
+  // The two redevelopment stories wait for this phase. The estate's own label
+  // used to sit in its place, so nobody ever met the developer.
+  if (s.week >= 8) s.progression.phase = "yenileme baskısı";
   if (s.week >= 20) {
     const yatirim = (s.progression.investments || 0) >= 2;
     s.progression.phase = yatirim ? "kademeli yenileme" : "dönüşüm tartışması";
@@ -1098,7 +1114,7 @@ export function applyAction(id, s, is) {
   const [fiil] = is.split(":");
   const gerisi = is.slice(fiil.length + 1);
   if (fiil === "focus") {
-    if (gerisi === "") s.flags.focusIssue = null;
+    if (gerisi === "") { s.flags.focusIssue = null; if (s.apt.toplanti?.hafta === s.week && s.flags.meetingWeek !== s.week) s.apt.toplanti.issue = null; }
     else if (acikMeseleler(s).some((i) => i.id === gerisi)) { s.flags.focusIssue = gerisi; if (s.apt.toplanti?.hafta === s.week && s.flags.meetingWeek !== s.week) s.apt.toplanti.issue = gerisi; }
   } else if (fiil === "prepare") hazirla(s, gerisi);
   else if (fiil === "kapi") kapi(s, ...gerisi.split(":"));

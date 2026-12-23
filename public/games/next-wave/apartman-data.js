@@ -182,7 +182,7 @@ export const ISSUE_TEMPLATES = [
   { id: "cam-balkon", type: "ortak", title: "Cam balkon oylaması", severity: 2 },
   { id: "kargo-dolap", type: "kargo", title: "Kargo dolabı yeri", severity: 1, parties: ["r12", "r8"] },
   { id: "isitma-vana", type: "isitma", system: "isitma", title: "Petek vanası sıkıştı", severity: 2 },
-  { id: "yonetici-defter", type: "finans", title: "Eski yönetici USB'si", severity: 3, parties: ["r9"] },
+  { id: "yonetici-defter", type: "finans", title: "Eski yöneticinin USB'si", severity: 3, parties: ["r9"] },
   { id: "kedi-disi", type: "hayvan", title: "Bahçe kedisi kısırlaştırma aidatı", severity: 1, parties: ["r1"] },
   { id: "cati-gunes", type: "cati", system: "cati", title: "Güneş paneli teklifi", severity: 3, parties: ["r3", "r0"] },
   { id: "guvenlik-kart", type: "güvenlik", system: "guvenlik", title: "Kartlı geçiş arızası", severity: 2 },

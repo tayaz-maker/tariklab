@@ -136,7 +136,7 @@ void main(){ if(vP.z>uKes) discard;
 // ---------------------------------------------------------------- props
 const ESYA_V = /* glsl */ `${ORTAK}
 attribute vec3 aC; attribute float aE; attribute vec4 aT; varying vec3 vP, vN, vC, vL; varying float vE;
-uniform float uParca[8]; uniform float uLift, uYaprakO, uRuzgar, uGuc; uniform vec3 uYaprak, uYaprak2;
+uniform float uParca[8], uIz[16]; uniform float uLift, uYaprakO, uRuzgar, uGuc; uniform vec3 uYaprak, uYaprak2;
 void main(){
   vec3 p=position, n=normal; vC=aC; vE=aE; float t=aT.x;
   if(t>.5&&t<1.5){ /* walker: ellipse around the court, bobbing */ float a=uTime*.09*aT.w+aT.y*6.283; vec2 m=vec2(cos(a),sin(a))*vec2(aT.z,aT.z*.42); vec2 yn=normalize(vec2(-sin(a),cos(a)*.42)*sign(aT.w)); vec2 l=p.xz; p.xz=m+vec2(l.x*yn.y+l.y*yn.x,-l.x*yn.x+l.y*yn.y); n.xz=vec2(n.x*yn.y+n.z*yn.x,-n.x*yn.x+n.z*yn.y); p.y+=abs(sin(uTime*5.+aT.y*20.))*.06; }
@@ -148,15 +148,21 @@ void main(){
   else if(t<8.5&&t>7.5){ if(uParca[int(aT.y+.5)]>=aT.z) p.y=-80.; }
   else if(t<9.5&&t>8.5){ if(uParca[int(aT.y+.5)]<aT.z) p.y=-80.; }
   else if(t<10.5&&t>9.5){ /* swing */ float a=sin(uTime*1.7+aT.y)*.28*aT.z; float l=p.y-aT.w; p.x+=-sin(a)*l; p.y=aT.w+cos(a)*l; }
+  else if(t>10.5){ /* what decisions leave behind: 11 stands while its slot is on, 12 while it is off, 13 leaves, 14 fairy lights */ float k=uIz[int(aT.y+.5)];
+    if(t>11.5&&t<12.5){ if(k>.5) p.y=-80.; }
+    else if(k<.01) p.y=-80.;
+    else if(t>13.5) vE*=uNight*(.35+.65*step(.4,fract(uTime*.45+aT.z)));
+    else { vec3 o=vec3(aT.z,0.,aT.w); if(aT.z==0.&&aT.w==0.) p.y*=k; else p=o+(p-o)*k;
+      if(t>12.5){ p.xz+=sin(uTime*.9+p.y+p.x)*.05*uRuzgar; if(aC.r>.99) vC=mix(uYaprak,uYaprak2,h11(floor(position.x*2.)+floor(position.z*2.)*7.)); if(uYaprakO<.05) p.y=-60.; } } }
   vP=p; vN=n; vL=lambalar(p,normalize(n));
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
 const ESYA_F = /* glsl */ `${ORTAK}${SON}
 varying vec3 vP, vN, vC, vL; varying float vE;
-void main(){ if(vP.z>uKes) discard; vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float ndl=max(dot(n,uSun),0.); float g=ndl>0.?golge(vP,n):0.;
+void main(){ if(vP.z>uKes) discard; if(vE<-.5&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<1.) discard; /* netting */ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float ndl=max(dot(n,uSun),0.); float g=ndl>0.?golge(vP,n):0.;
   vec3 c=vC; float kar=uKar*smoothstep(.45,.8,n.y); c=mix(c,vec3(.86,.9,.96),kar*(1.-step(.01,vE)));
   c*=1.-.25*uIslak*(1.-kar);
   vec3 isik=uSunC*ndl*g+mix(uGroundC,uSkyC,.5+.5*n.y)*(.7+.3*smoothstep(0.,2.5,vP.y))+vL;
-  vec3 o=c*isik+vC*vE*mix(.35,1.9,uNight);
+  vec3 o=c*isik+vC*max(vE,0.)*mix(.35,1.9,uNight);
   if(uIslak>.1&&n.y>.6){ vec3 R=reflect(normalize(vP-cameraPosition),n); o+=gok(R)*.12*uIslak; }
   gl_FragColor=vec4(son(o,vP),1.); }`;
 
@@ -331,7 +337,7 @@ function blokDonat(y, b, B, hale) {
       else { y.boya(0x8a5a35).kutu(x - 0.9, t + 0.04, z0 + 0.8, 0.5, 0.46, 0.5); y.boya(0xe5e0d4).boru(x + 0.2, t + 0.04, z0 + 0.8, 0.32, 0.32, 0.6, 8); }
     }
     if (r() < 0.55) { y.boya(0xe4e2dc).kutu(x + yan * 3.4, t + 0.35, z0 + 0.22, 0.86, 0.6, 0.36); y.boya(0x8c9093).boru(x + yan * 3.4 - 0.12, t + 0.42, z0 + 0.41, 0.2, 0.2, 0.02, 8); }
-    if (r() < 0.24) { y.boya(0xd2d4d4).kure(x + yan * 1.7, t + 1.5, z0 + 1.62, 0.42, 8, 4, 0.9); }
+    if (r() < 0.24) { y.boya(0xd2d4d4, 0, [12, 3, 0, 0]).kure(x + yan * 1.7, t + 1.5, z0 + 1.62, 0.42, 8, 4, 0.9); }
   }
   // Back: gas pipe, drains, extractor flues.
   y.boya(0xe7bd2c); for (const x of [-5.6, 3.4]) { y.kutu(x, 0.3, -z0 - 0.09, 0.09, H - 1.6, 0.09); for (let k = 0; k < B.floors; k += 1) y.kutu(x + 0.75, k * 3 + 2.62, -z0 - 0.09, 1.5, 0.07, 0.07); }
@@ -359,7 +365,7 @@ function blokDonat(y, b, B, hale) {
   y.boya(0x2f73b8, 0, [8, 0, 45, 0]).dort([-4.4, H + 1.12, d - 1.4], [1.2, H + 1.12, d - 1.4], [1.2, H + 2.72, d - 4.2], [-4.4, H + 2.72, d - 4.2]);
   y.boya(0x7b4030); for (const x of [-5.4, 4.6]) { y.kutu(x, H + 0.6, -1.6, 1.1, 3.4, 0.8); y.boya(0x2c2a28).kutu(x, H + 4, -1.6, 0.8, 0.3, 0.5); y.boya(0x7b4030); }
   for (let k = 0; k < 3; k += 1) { const x = -2.4 + k * 2.6; y.boya(0x1e3550).dort([x - 0.9, H + 1.5, 3.9], [x + 0.9, H + 1.5, 3.9], [x + 0.9, H + 2.6, 2.4], [x - 0.9, H + 2.6, 2.4]); y.boya(0xdfe3e4).boru(x - 0.85, H + 2.65, 2.2, 0.01, 0.01, 0.01, 3); y.kutu(x, H + 2.62, 2.25, 1.9, 0.5, 0.5); }
-  y.boya(0xc9cccb); for (let k = 0; k < 6; k += 1) { const x = -7.6 + r() * 15; const zz = -3.4 + r() * 1.6; y.boru(x, H + 1, zz, 0.04, 0.04, 1.5, 4); y.kure(x, H + 2.6, zz + 0.12, 0.46, 8, 4, 0.92); }
+  y.boya(0xc9cccb, 0, [12, 3, 0, 0]); for (let k = 0; k < 6; k += 1) { const x = -7.6 + r() * 15; const zz = -3.4 + r() * 1.6; y.boru(x, H + 1, zz, 0.04, 0.04, 1.5, 4); y.kure(x, H + 2.6, zz + 0.12, 0.46, 8, 4, 0.92); }
   if (b.index === 0) for (const [m, r1] of [[-5, 0xb3261c], [5, 0x123f63]]) for (let k = 0; k < 8; k += 1) { const xa = m - 3.2 + k * 0.8; y.boya(k % 2 ? 0xf4efe4 : r1).dort([xa, 2.28, z0 + 2.5], [xa + 0.8, 2.28, z0 + 2.5], [xa + 0.8, 2.86, z0 + 1.5], [xa, 2.86, z0 + 1.5]).dort([xa, 2.04, z0 + 2.5], [xa + 0.8, 2.04, z0 + 2.5], [xa + 0.8, 2.28, z0 + 2.5], [xa, 2.28, z0 + 2.5]); }
   // Front door: canopy, steps, lamp.
   y.boya(0x9a9388).kutu(0, 0, z0 + 0.9, 3.4, 0.16, 1.8).kutu(0, 0, z0 + 0.65, 3, 0.32, 1.3);
@@ -427,6 +433,155 @@ const YAPRAK = [[0xc9772c, 0xe0a63a, 1], [0x6b5a44, 0x857055, 0], [0x7fae4b, 0xf
 const CIM = [0x6f7a35, 0x59613f, 0x5f9a3c, 0x7d9a3e];
 export const YERLER = ["cati", "asansor", "su", "elektrik", "isitma", "temizlik", "guvenlik", "otopark", "avlu", "sokak", "merdiven", "kat2", "kat3", "kat4", "kat5", "kat6"];
 
+/** Where each mark stands. The court in front of Blok A is shared between them. */
+function izYerleri(layout, B) {
+  const a = layout.blocks[0];
+  const on = a.z + B.depth / 2;
+  const tek = layout.cols === 1;
+  const parkX = layout.halfW + 5.2;
+  return {
+    saha: [a.x + (tek ? 6 : -4.6), -6.2], kedievi: [a.x + (tek ? -3.9 : 5), -8.5], fidan: [a.x + (tek ? 12.6 : 1.9), -6.4],
+    aski: [a.x + (tek ? -8.6 : 8.7), -8.2], kardan: [a.x + (tek ? 1.7 : -10.6), -8.8], dolap: [a.x + 10.3, on - 0.4], kamera: [parkX - 0.5, -9.2], sarj: [parkX + 0.45, -1.93],
+  };
+}
+/** Camera for a closer look at one mark: target, distance, turn, tilt. */
+export function izBakisi(id, layout, B) {
+  const a = layout.blocks[0];
+  const on = a.z + B.depth / 2;
+  const n = izYerleri(layout, B);
+  const yer = { kale: "saha", ihlamur: "fidan", erik: "fidan", muz: "fidan", sahte: "kamera" }[id] || id;
+  if (id === "iskele") return { hedef: [a.x + 1, 11, on], uzak: 46, theta: 0.62, phi: 1.32 };
+  if (["gunes", "gunesAz", "canak"].includes(id)) return { hedef: [a.x, B.height + 1.4, a.z + 2.4], uzak: 27, theta: 0.42, phi: 1.02 };
+  const p = n[yer];
+  if (!p) return null;
+  // Each angle keeps the trees, the pergola and the lamp posts out of the way.
+  const [boy, uzak, theta] = { kale: [0.6, 19, -0.16], kedievi: [1.4, 12.5, 1.1], dolap: [1.4, 12.5, 0.95], sarj: [1.4, 12.5, 0.9], aski: [1.4, 11.5, 0], kamera: [3.5, 11, 1.25], sahte: [3.5, 11, 1.25] }[id] || [1.6, 15, 0.5];
+  return { hedef: [p[0], boy, p[1]], uzak, theta, phi: 1.2 };
+}
+
+/** Builds every mark once; the vertex shader shows the slots that are on. */
+function izKur(y, layout, B, park) {
+  const a = layout.blocks[0];
+  const on = a.z + B.depth / 2;
+  const H = B.height;
+  const n = izYerleri(layout, B);
+  const iz = (renk, no, e = 0, x = 0, z = 0) => y.boya(renk, e, [11, no, x, z]);
+  y.yer(null);
+
+  // 0 · scaffold with patches of green netting, and two people who know each other's songs
+  const z1 = on + 1.9; const z2 = on + 3.1;
+  iz(0xa8b0b4, 0); for (let k = 0; k < 9; k += 1) { const x = a.x - 9.5 + k * 2.375; y.kutu(x, 0, z2, 0.09, 25.6, 0.09); y.kutu(x, 4.3, z1, 0.09, 21.3, 0.09); }
+  for (let f = 0; f < 7; f += 1) {
+    const t = 4.4 + f * 3;
+    iz(0xb98a52, 0).kutu(a.x, t, (z1 + z2) / 2, 19.1, 0.09, 1.15);
+    iz(0xd9b23a, 0).kutu(a.x, t + 1.05, z2, 19.1, 0.05, 0.05); iz(0xa8b0b4, 0).kutu(a.x, t + 0.55, z2, 19.1, 0.05, 0.05);
+    for (let k = f % 2; k < 8; k += 2) { const x = a.x - 9.5 + k * 2.375; const [p, q] = k % 4 < 2 ? [0, 2.375] : [2.375, 0]; y.dort([x + p, t, z2 + 0.05], [x + p + 0.07, t, z2 + 0.05], [x + q + 0.07, t + 3, z2 + 0.05], [x + q, t + 3, z2 + 0.05]); }
+    for (let k = 0; k < 8; k += 1) if ((k * 3 + f * 5) % 7 < 3) { const x = a.x - 9.5 + k * 2.375; iz(0x2f8a55, 0, -1).dort([x, t, z2 + 0.09], [x + 2.375, t, z2 + 0.09], [x + 2.375, t + 2.9, z2 + 0.09], [x, t + 2.9, z2 + 0.09]); }
+  }
+  for (const [x, f, renk] of [[-3.4, 2, 0xd9822b], [4.1, 4, 0x2f6a8a]]) { const t = 4.49 + f * 3; const z = (z1 + z2) / 2; iz(0x2b3038, 0).kutu(a.x + x, t, z, 0.3, 0.8, 0.22); iz(renk, 0).kutu(a.x + x, t + 0.8, z, 0.44, 0.62, 0.26); iz(0xe5b38c, 0).kure(a.x + x, t + 1.6, z, 0.17, 7, 5); iz(0xf2c72e, 0).kure(a.x + x, t + 1.68, z, 0.2, 7, 4, 0.7); }
+
+  // 1, 2 · solar panels lying on the front slope of the roof
+  const e = B.depth / 2 + 0.7;
+  const cati = (x, f, o) => [a.x + x, H + 0.3 + f * 2.9 + 0.906 * o, a.z + e * (1 - f) + 0.424 * o];
+  const panel = (no, x, w, f0, f1) => {
+    const levha = (renk, xa, xb, fa, fb, o) => iz(renk, no).dort(cati(xa, fa, o), cati(xb, fa, o), cati(xb, fb, o), cati(xa, fb, o));
+    levha(0xdfe5e8, x, x + w, f0, f1, 0.16);
+    for (let i = 0; i < 2; i += 1) for (let j = 0; j < 3; j += 1) levha((i + j) % 2 ? 0x173a63 : 0x1d4678, x + 0.05 + (i * w) / 2, x + ((i + 1) * w) / 2 - 0.05, f0 + 0.008 + (j * (f1 - f0)) / 3, f0 + ((j + 1) * (f1 - f0)) / 3 - 0.008, 0.19);
+  };
+  for (let k = 0; k < 8; k += 1) panel(1, -7.5 + k * 1.9, 1.76, 0.07, 0.33);
+  panel(1, -5.7, 1.76, 0.37, 0.61); panel(1, 4.1, 1.6, 0.37, 0.61);
+  panel(2, -1.9, 1.76, 0.07, 0.33); panel(2, 0.14, 1.76, 0.07, 0.33);
+  iz(0xe8ecea, 1).kutu(a.x + 8.4, H + 0.32, a.z + 5.2, 0.7, 0.9, 0.3); iz(0x5be08a, 1, 1.8).kutu(a.x + 8.4, H + 0.95, a.z + 5.36, 0.3, 0.1, 0.03);
+
+  // 3 · one shared dish per roof, instead of the forest
+  for (const b of layout.blocks) {
+    const yon = b.rot ? -1 : 1; const c = [b.x + 1.6 * yon, H + 4.9, b.z]; const r = 1.15;
+    iz(0x9aa3a7, 3).kutu(c[0], H + 3, c[2], 0.12, 1.9, 0.12);
+    const m = [0, 0.42, 0.907 * yon]; const v = [0, 0.907, -0.42 * yon]; const dip = c.map((q, i) => q - m[i] * 0.38);
+    iz(0xeceeec, 3); for (let k = 0; k < 14; k += 1) { const p = (k / 14) * Math.PI * 2; const q = ((k + 1) / 14) * Math.PI * 2; const U0 = [c[0] + Math.cos(p) * r, c[1] + v[1] * Math.sin(p) * r, c[2] + v[2] * Math.sin(p) * r]; const U1 = [c[0] + Math.cos(q) * r, c[1] + v[1] * Math.sin(q) * r, c[2] + v[2] * Math.sin(q) * r]; y.dort(dip, U0, U1, U1); }
+    iz(0x6b757a, 3); const uc = c.map((q, i) => q + m[i] * 0.75); y.dort([dip[0] - 0.04, dip[1], dip[2]], [dip[0] + 0.04, dip[1], dip[2]], [uc[0] + 0.04, uc[1], uc[2]], [uc[0] - 0.04, uc[1], uc[2]]); y.kutu(uc[0], uc[1] - 0.1, uc[2], 0.2, 0.2, 0.2);
+  }
+
+  // 4 · the cat house, two residents and their bowls
+  {
+    const [x, z] = n.kedievi; const k = (renk, isi = 0) => iz(renk, 4, isi, x, z);
+    k(0x5c4530).kutu(x, 0, z, 2, 0.16, 1.5); k(0xc08a52).kutu(x, 0.16, z, 1.8, 0.95, 1.3); k(0x9a6b3c); for (let i = 0; i < 3; i += 1) y.kutu(x, 0.4 + i * 0.26, z + 0.66, 1.82, 0.03, 0.02);
+    k(0xb5402c).dort([x - 1.15, 1.02, z + 0.92], [x + 1.15, 1.02, z + 0.92], [x + 1.15, 1.78, z], [x - 1.15, 1.78, z]).dort([x + 1.15, 1.02, z - 0.92], [x - 1.15, 1.02, z - 0.92], [x - 1.15, 1.78, z], [x + 1.15, 1.78, z]);
+    k(0xc08a52).dort([x + 0.9, 1.1, z + 0.65], [x + 0.9, 1.1, z - 0.65], [x + 0.9, 1.72, z], [x + 0.9, 1.72, z]).dort([x - 0.9, 1.1, z - 0.65], [x - 0.9, 1.1, z + 0.65], [x - 0.9, 1.72, z], [x - 0.9, 1.72, z]);
+    for (const m of [-0.42, 0.42]) { k(0xffb45a, 0.7).kutu(x + m, 0.2, z + 0.655, 0.44, 0.5, 0.02).boru(x + m, 0.62, z + 0.62, 0.22, 0.22, 0.05, 10); }
+    const kedi = (kx, ky, kz, renk, don) => { k(renk).kure(kx, ky + 0.2, kz, 0.2, 8, 5, 1.1).kure(kx + 0.12 * don, ky + 0.48, kz + 0.05, 0.14, 8, 5); for (const q of [-0.07, 0.07]) y.kutu(kx + 0.12 * don + q, ky + 0.56, kz + 0.05, 0.06, 0.12, 0.05, 0, 0.2); y.kutu(kx - 0.24 * don, ky + 0.06, kz - 0.05, 0.3, 0.07, 0.07).kutu(kx - 0.37 * don, ky + 0.06, kz - 0.05, 0.07, 0.34, 0.07); k(0x9dff6a, 0.9).kutu(kx + 0.12 * don - 0.05, ky + 0.48, kz + 0.18, 0.035, 0.035, 0.02).kutu(kx + 0.12 * don + 0.05, ky + 0.48, kz + 0.18, 0.035, 0.035, 0.02); };
+    kedi(x + 0.35, 1.72, z, 0xd98a3a, 1); kedi(x - 1.5, 0, z + 0.7, 0x5e646b, 1); kedi(x + 1.7, 0, z + 0.9, 0x20242a, -1);
+    k(0x3f7f9a).boru(x - 0.35, 0, z + 1.25, 0.16, 0.2, 0.1, 9); k(0xd9533b).boru(x + 0.25, 0, z + 1.3, 0.16, 0.2, 0.1, 9);
+  }
+
+  // 5 · two goals, one ball, three players without a referee
+  {
+    const [x, z] = n.saha;
+    for (const s of [-1, 1]) {
+      const g = x + s * 3.6; iz(0xf4f4ee, 5).kutu(g, 0, z - 1.3, 0.1, 1.6, 0.1).kutu(g, 0, z + 1.3, 0.1, 1.6, 0.1).kutu(g, 1.55, z, 0.1, 0.1, 2.7).kutu(g + s * 0.75, 0, z - 1.3, 0.06, 0.9, 0.06).kutu(g + s * 0.75, 0, z + 1.3, 0.06, 0.9, 0.06);
+      iz(0xdfe6ea, 5, -1).dort([g, 1.6, z - 1.3], [g, 1.6, z + 1.3], [g + s * 0.75, 0.9, z + 1.3], [g + s * 0.75, 0.9, z - 1.3]).dort([g + s * 0.75, 0.9, z - 1.3], [g + s * 0.75, 0.9, z + 1.3], [g + s * 0.75, 0, z + 1.3], [g + s * 0.75, 0, z - 1.3]);
+      for (const q of [-1.3, 1.3]) y.dort([g, 0, z + q], [g + s * 0.75, 0, z + q], [g + s * 0.75, 0.9, z + q], [g, 1.6, z + q]);
+    }
+    iz(0xfbfbf6, 5).kure(x + 0.5, 0.21, z + 0.35, 0.21, 9, 6); iz(0x22262b, 5).kutu(x + 0.5, 0.33, z + 0.42, 0.13, 0.1, 0.13);
+    kisiCiz(y, [11, 5, 0, 0], 0xe8b11f, 0.64, 0xe5b38c, x + 1.1, z + 0.6); kisiCiz(y, [11, 5, 0, 0], 0xc2485a, 0.6, 0xd9a077, x - 1.3, z - 0.5); kisiCiz(y, [11, 5, 0, 0], 0x3f7f9a, 0.7, 0xe5b38c, x - 3.1, z + 0.2);
+  }
+
+  // 6 · the parcel locker at the corner of the façade
+  {
+    const [x, z] = n.dolap; iz(0xf2b91f, 6).kutu(x, 0, z, 2.3, 2.15, 0.7).kutu(x, 2.15, z + 0.12, 2.5, 0.1, 1);
+    for (let i = 0; i < 4; i += 1) for (let j = 0; j < 4; j += 1) if (i !== 1 || j < 1) iz((i + j) % 3 ? 0xf6f1e4 : 0xe4dcc8, 6).kutu(x - 0.84 + i * 0.56, 0.12 + j * 0.5, z + 0.355, 0.5, 0.44, 0.02);
+    iz(0x1b2a2e, 6).kutu(x - 0.28, 0.62, z + 0.355, 0.5, 1.44, 0.02); iz(0x7fe0e6, 6, 1.1).kutu(x - 0.28, 1.45, z + 0.37, 0.38, 0.46, 0.02); iz(0x5be08a, 6, 1.5).kutu(x - 0.28, 1.2, z + 0.37, 0.12, 0.06, 0.02);
+  }
+
+  // 7, 8 · a camera with a red light, and one that has everything but the light
+  for (const no of [7, 8]) {
+    const [x, z] = n.kamera; iz(0x4a5358, no).boru(x, 0, z, 0.1, 0.07, 4.3, 7).kutu(x + 0.45, 4.15, z, 1, 0.08, 0.08); iz(0xf1f3f1, no).kutu(x + 0.95, 3.8, z, 0.62, 0.3, 0.3, 0.35); iz(0x14181b, no).kutu(x + 1.26, 3.83, z - 0.11, 0.05, 0.22, 0.22, 0.35);
+    if (no === 7) iz(0xff3322, 7, 2.4).kutu(x + 1.24, 4.12, z - 0.02, 0.09, 0.07, 0.09); else iz(0xf2c72e, 8).kutu(x, 1.7, z + 0.12, 0.9, 0.6, 0.03);
+  }
+
+  // 9 to 11 · the sapling everybody argued about
+  {
+    const [x, z] = n.fidan; const kok = (renk, no) => iz(renk, no, 0, x, z); const yaprak = (renk, no) => y.boya(renk, 0, [13, no, x, z]);
+    const dal = (renk, no, boy, r) => { kok(renk, no); for (let k = 0; k < 6; k += 1) { const p = k * 1.05 + 0.4; const [c, s] = [Math.cos(p), Math.sin(p)]; const t = boy * (0.62 + (k % 3) * 0.17); for (const [u, w] of [[0.05, 0], [0, 0.05]]) y.dort([x - u, t, z - w], [x + u, t, z + w], [x + c * r + u * 0.3, t + r * 1.15, z + s * r + w * 0.3], [x + c * r - u * 0.3, t + r * 1.15, z + s * r - w * 0.3]); } };
+    dal(0x5a4330, 9, 3, 1.15); dal(0x3f2b2a, 10, 2.4, 1);
+    kok(0x5a4330, 9).boru(x, 0, z, 0.2, 0.12, 3, 7); for (const [dx, dy, dz, k] of [[0, 0, 0, 1], [0.8, -0.3, 0.3, 0.68], [-0.75, -0.2, -0.3, 0.7], [0.1, 0.75, -0.2, 0.72], [-0.2, -0.3, 0.8, 0.62]]) yaprak([1, 1, 1], 9).kure(x + dx * 1.5, 3.9 + dy * 1.5, z + dz * 1.5, 1.5 * k, 9, 6, 1.05);
+    kok(0x3f2b2a, 10).boru(x, 0, z, 0.18, 0.1, 2.4, 7); for (const [dx, dy, dz, k, renk] of [[0, 0, 0, 1, 0x9a4468], [0.8, -0.1, 0.2, 0.7, 0xc76a8f], [-0.75, 0.1, -0.2, 0.72, 0x8a3a5c], [0.1, 0.7, -0.3, 0.66, 0xd98aa9], [-0.1, -0.2, 0.8, 0.62, 0xb2557c]]) yaprak(renk, 10).kure(x + dx * 1.35, 3.2 + dy * 1.35, z + dz * 1.35, 1.35 * k, 9, 6, 0.92);
+    kok(0x9db06a, 11).boru(x, 0, z, 0.24, 0.17, 2.5, 9); for (let k = 0; k < 8; k += 1) { const p = k * 0.785 + 0.3; const c = Math.cos(p); const s = Math.sin(p); const g = 0.36; const uz = 1.9 + (k % 3) * 0.35; const nok = (r, h, w) => [[x + c * r - s * w, h, z + s * r + c * w], [x + c * r + s * w, h, z + s * r - c * w]]; const [A, D] = nok(0.12, 2.5, 0.08); const [E1, F] = nok(uz * 0.5, 3.25 + (k % 2) * 0.3, g); const [G, M] = nok(uz, 2.55 + (k % 2) * 0.35, 0.05); yaprak(k % 2 ? 0x5da33f : 0x4a8f36, 11).dort(A, D, F, E1).dort(E1, F, M, G); }
+    for (let k = 0; k < 6; k += 1) yaprak(0xf2cf3a, 11).kutu(x + 0.3 + (k % 3) * 0.1, 2.02 - Math.floor(k / 3) * 0.18, z + 0.14, 0.09, 0.26, 0.09);
+    for (const no of [9, 10, 11]) { kok(0xb98a52, no).kutu(x - 0.55, 0, z, 0.09, 1.7, 0.09); kok(0xf4efe4, no).kutu(x - 0.28, 1.25, z, 0.6, 0.1, 0.05); }
+  }
+
+  // 12 · a charging point, already taken
+  {
+    const [x, z] = n.sarj; iz(0xf3f6f4, 12).kutu(x, 0, z - 1.1, 0.4, 1.6, 0.34); iz(0x2f8a55, 12).kutu(x, 1.6, z - 1.1, 0.46, 0.1, 0.4); iz(0x5be08a, 12, 1.9).kutu(x + 0.21, 0.95, z - 1.1, 0.02, 0.44, 0.16);
+    iz(0x17191c, 12).kutu(x + 0.45, 0.32, z - 1, 0.6, 0.06, 0.06).kutu(x + 0.22, 0.32, z - 1, 0.06, 0.5, 0.06); iz(0x2f9a5c, 12).kutu(park[0] + 2.75, 0.015, z, 4.9, 0.02, 2.3);
+    araba(y, park[0] + 2.95, z, Math.PI * 0.5, 0xeef2ef, [11, 12, 0, 0]); y.yer(null);
+  }
+
+  // 13 · the rug rail
+  {
+    const [x, z] = n.aski; iz(0x5f6a6f, 13); for (const s of [-1.5, 1.5]) y.boru(x + s, 0, z, 0.07, 0.07, 2.1, 7); y.kutu(x, 2.05, z, 3.1, 0.08, 0.08).kutu(x, 1.3, z, 3.1, 0.06, 0.06);
+    for (const [dx, w, renk, kenar] of [[-0.72, 1.25, 0x9c2b2b, 0xe0b04a], [0.72, 1.1, 0x2f6a77, 0xe8dcc0]]) { iz(renk, 13).kutu(x + dx, 0.42, z + 0.07, w, 1.72, 0.04).kutu(x + dx, 0.9, z - 0.07, w, 1.24, 0.04); iz(kenar, 13).kutu(x + dx, 0.56, z + 0.095, w - 0.24, 0.06, 0.01).kutu(x + dx, 1.86, z + 0.095, w - 0.24, 0.06, 0.01).kutu(x + dx, 1.05, z + 0.095, 0.46, 0.46, 0.01, 0); iz(renk, 13).kutu(x + dx, 1.17, z + 0.1, 0.22, 0.22, 0.01); iz(kenar, 13); for (let k = 0; k < 7; k += 1) y.kutu(x + dx - w / 2 + 0.1 + (k * (w - 0.2)) / 6, 0.3, z + 0.07, 0.03, 0.12, 0.03); }
+  }
+
+  // 14 · New Year's lights: balconies, eaves and the old linden
+  {
+    const RENK = [0xffd27a, 0xff6a4a, 0x7fe09a, 0x78b8ff]; let s = 0;
+    const ampul = (x, yy, z, renk) => { s += 1; y.boya(renk ?? RENK[s % 4], 2.3, [14, 14, (s % 5) / 5, 0]).kutu(x, yy, z, 0.13, 0.13, 0.13); };
+    for (let k = 1; k < B.floors; k += 1) for (const yan of [-1, 1]) for (let i = 0; i < 7; i += 1) { const u = i / 6; ampul(a.x + yan * 4.8 - 2.05 + u * 4.1, k * 3 + 0.98 - Math.sin(u * Math.PI) * 0.34, on + 1.5); }
+    for (let i = 0; i < 26; i += 1) ampul(a.x - 9.4 + i * 0.752, H + 0.16, on + 0.62, 0xffdca0);
+    for (let i = 0; i < 12; i += 1) ampul(-4.6 + Math.cos(i * 1.1) * 0.42, 0.7 + i * 0.26, -4.4 + Math.sin(i * 1.1) * 0.42);
+    for (let k = 0; k < 5; k += 1) { const p = k * 1.3 - 4.6; const [c, s2] = [Math.cos(p) * 2.12, Math.sin(p) * 2.12]; for (let i = 1; i < 7; i += 1) { const u = i / 6; ampul(-4.6 + c * u, 3.44 + u * 3, -4.4 + s2 * u); if (i > 3) { const q = (i - 3) / 3; ampul(-4.6 + c / 2 - Math.sin(p) * 1.25 * q, 4.95 + q * 1.8, -4.4 + s2 / 2 + Math.cos(p) * 1.25 * q); } } }
+  }
+
+  // 15 · a snowman with somebody's scarf
+  {
+    const [x, z] = n.kardan; iz(0xf3f7fb, 15).kure(x, 0.5, z, 0.62, 11, 7, 0.9).kure(x, 1.3, z, 0.45, 11, 7, 0.95).kure(x, 1.92, z, 0.31, 11, 7);
+    iz(0xe8792b, 15).kutu(x, 1.88, z + 0.42, 0.08, 0.08, 0.34); iz(0x1a1d20, 15).kutu(x - 0.11, 2, z + 0.27, 0.06, 0.06, 0.05).kutu(x + 0.11, 2, z + 0.27, 0.06, 0.06, 0.05).kutu(x, 1.42, z + 0.42, 0.06, 0.06, 0.05).kutu(x, 1.2, z + 0.44, 0.06, 0.06, 0.05).boru(x, 2.14, z, 0.36, 0.36, 0.06, 10).boru(x, 2.18, z, 0.24, 0.22, 0.34, 10);
+    iz(0xc9302b, 15).boru(x, 1.6, z, 0.34, 0.32, 0.15, 10).kutu(x + 0.2, 1.1, z + 0.36, 0.16, 0.55, 0.06); iz(0x5a4330, 15).dort([x + 0.4, 1.42, z], [x + 0.4, 1.36, z], [x + 1, 1.86, z], [x + 1, 1.9, z]).dort([x - 0.4, 1.42, z], [x - 0.4, 1.36, z], [x - 1.02, 1.62, z], [x - 1.02, 1.66, z]);
+  }
+}
+
 /** World positions the night round points at. */
 export function yerNoktasi(yer, layout, B) {
   const a = layout.blocks[0];
@@ -459,7 +614,7 @@ export function kurSahne(THREE, layout, { BLOCK: B, adlar = ["Daramcık"], kalit
     uParca: { value: [60, 60, 60, 60, 60, 60, 60, 60] }, uLift: { value: 0 }, uYaprakO: { value: 1 }, uRuzgar: { value: 1 }, uYaprak: { value: lin(0x3c7a35) }, uYaprak2: { value: lin(0x5d9a40) },
     uAlan: { value: v4(e.minX - 1, e.minZ - 3, e.maxX + 1.5, e.maxZ + 3) }, uPark: { value: v4(...park) }, uCim: { value: v4(-layout.halfW - 1, -B.court / 2 + 3.2, layout.halfW + 2, B.court / 2 - 3.2) }, uYol: { value: yolX }, uBozuk: { value: 0.6 }, uTemiz: { value: 0.6 }, uSiz: { value: 0 }, uSizY: { value: new T.Vector2(-6, layout.blocks[0].z + B.depth / 2 + 2) }, uCimC: { value: lin(0x5f9a3c) },
     uAy: { value: v4(-0.86, 0.17, -0.66, 1) }, uBulut: { value: 0.3 }, uYildiz: { value: 1 }, uYazi: { value: null }, uBoy: { value: 800 },
-    uTur: { value: 1 }, uGucY: { value: 0 }, uMerkez: { value: v3() }, uYagisC: { value: v3(0.5, 0.58, 0.7) },
+    uIz: { value: new Array(16).fill(0) }, uTur: { value: 1 }, uGucY: { value: 0 }, uMerkez: { value: v3() }, uYagisC: { value: v3(0.5, 0.58, 0.7) },
   };
   const geos = [];
   const mats = [];
@@ -543,6 +698,7 @@ export function kurSahne(THREE, layout, { BLOCK: B, adlar = ["Daramcık"], kalit
     let id = 0; for (const [x, z] of [[-5.6, 2.2], [5.4, -4.8], [park[0] + 0.6, -4], [park[2] + 0.4, 2.5], [park[2] + 0.4, -10.5]]) { direk(x, z, 4.1, 1, id); id += 1; }
     for (let k = 0; k < 4; k += 1) { direk(yolX - 6.1, -33 + k * 21, 6.2, 1.5, id); id += 1; }
     for (let k = 1; k < layout.cols; k += 1) { direk(-layout.halfW + k * 26 + 0.4, k % 2 ? 4.8 : -4.8, 4.1, 1, id); id += 1; }
+    izKur(y, layout, B, park);
     lamba.push([a.x, 2.5, a.z + B.depth / 2 + 1.6, 0.9]); lamba.push([a.x + 5, 2.4, a.z + B.depth / 2 + 1.8, 1.1]); lamba.push([a.x - 5, 2.4, a.z + B.depth / 2 + 1.8, 1.1]);
   }
   lamba.slice(0, LAMBA_SINIR).forEach((l, i) => U.uLamba.value[i].set(...l)); U.uLambaN.value = Math.min(LAMBA_SINIR, lamba.length);
@@ -585,6 +741,7 @@ export function kurSahne(THREE, layout, { BLOCK: B, adlar = ["Daramcık"], kalit
 
   // ---- live state
   const hedef = { saat: "gece", hava: "acik", mevsim: 0, fener: 0, merdiven: -1, kes: 400 };
+  let izHedef = new Array(16).fill(0);
   let liftFaz = 0; let sisTemel = 0.0034; let liftArizali = false; let simsek = 0; let sonraki = 6;
   const ton = (o) => { const c = SAAT[o]; return c; };
   function saatKur(ad) {
@@ -615,6 +772,8 @@ export function kurSahne(THREE, layout, { BLOCK: B, adlar = ["Daramcık"], kalit
       U.uBina.value = kis((bina - 18) / 62); U.uGuc.value = kis((parts.elektrik ?? 60) / 90); U.uIsi.value = kis((parts.isitma ?? 60) / 90); U.uBozuk.value = kis((parts.otopark ?? 60) / 90); U.uTemiz.value = kis((parts.temizlik ?? 60) / 85); U.uSiz.value = kis((58 - (parts.su ?? 60)) / 26);
       daireler.forEach((d, i) => U.uDaire.value[i].set(...d)); liftArizali = (parts.asansor ?? 60) < 45;
     },
+    /** What the player's decisions have put up; `hemen` skips the rise. */
+    izler(dizi, hemen = false) { izHedef = dizi; if (hemen) U.uIz.value = [...dizi]; },
     /** Everything south of this line steps aside so the front of Blok A is in view. */
     kesit(z) { hedef.kes = z ?? 400; if (z != null && U.uKes.value > 80) U.uKes.value = 80; },
     /** Highest lit landing of the stairwell; -1 is dark. */
@@ -623,9 +782,11 @@ export function kurSahne(THREE, layout, { BLOCK: B, adlar = ["Daramcık"], kalit
     adim(dt, animasyon) {
       if (animasyon) U.uTime.value += dt;
       const t = U.uTime.value; const kd = hedef.kes - U.uKes.value; if (Math.abs(kd) > 0.05) U.uKes.value += kd * Math.min(1, dt * 4.5); else U.uKes.value = hedef.kes; if (hedef.kes > 300 && U.uKes.value > 70) U.uKes.value = 400; U.uFener.value.w += (hedef.fener - U.uFener.value.w) * Math.min(1, dt * 5); U.uFogD.value = sisTemel * (1 - 0.64 * U.uFener.value.w); U.uMerdiven.value += Math.sign(hedef.merdiven - U.uMerdiven.value) * Math.min(Math.abs(hedef.merdiven - U.uMerdiven.value), dt * 7);
+      let izlerOynuyor = false;
+      izHedef.forEach((v, i) => { const f = v - U.uIz.value[i]; if (Math.abs(f) < 0.004) U.uIz.value[i] = v; else { U.uIz.value[i] += f * Math.min(1, dt * 2.6); izlerOynuyor = true; } });
       if (animasyon) { liftFaz += dt * 0.32; const k = Math.sin(liftFaz) * 0.5 + 0.5; U.uLift.value = liftArizali ? 10.4 : Math.round(k * 7) * 3 + (k * 7 - Math.round(k * 7)) * 1.4; }
       if (animasyon && hedef.hava === "firtina") { sonraki -= dt; if (sonraki <= 0) { simsek = 1; sonraki = 5 + ((t * 7.3) % 7); } simsek = Math.max(0, simsek - dt * 2.6); U.uSimsek.value = simsek * (simsek > 0.72 || (simsek < 0.5 && simsek > 0.3) ? 1 : 0.25); } else U.uSimsek.value = 0;
-      return Math.abs(hedef.kes - U.uKes.value) > 0.05 || Math.abs(hedef.fener - U.uFener.value.w) > 0.01 || Math.abs(hedef.merdiven - U.uMerdiven.value) > 0.01;
+      return izlerOynuyor || Math.abs(hedef.kes - U.uKes.value) > 0.05 || Math.abs(hedef.fener - U.uFener.value.w) > 0.01 || Math.abs(hedef.merdiven - U.uMerdiven.value) > 0.01;
     },
     boyut(h) { U.uBoy.value = h * 1.15; },
     dispose() { geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); doku.dispose(); },

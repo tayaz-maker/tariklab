@@ -33,7 +33,11 @@ export function baslik(issue) {
  * Story text. Turkish is the source; English lives in zincir-en.js; Polish is
  * swapped in on the page from the Turkish by the site's Polish layer.
  */
+// The one story that says the building's name: the Polish layer matches whole
+// sentences, so with another sign on the wall it has to be spelled out here.
+const ADIYLA_PL = "Kamienica Daramcık nie jest kopią osiedla obok. Tożsamość się albo zachowuje, albo sprzedaje.";
 export function hikayeMetni(dugumId, alan, tr) {
+  if (dil() === "pl" && tr.includes("Daramcık")) return ADIYLA_PL;
   if (dil() !== "en") return tr;
   const e = EN_ZINCIR[dugumId];
   return e?.[alan] || e?.[alan === "midBody" || alan === "lateBody" ? "body" : alan] || loc(tr);

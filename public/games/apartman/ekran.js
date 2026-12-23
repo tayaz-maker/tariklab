@@ -14,6 +14,7 @@ import { SOHBET, SORULAR } from "./grup.js";
 import { DERSLER, hedefYol, HEDEFLER, HOCA_NOTU, NOTLAR, notu, SONRASI, unvan } from "./karne.js";
 import { ilanlar, kapakYuzu, mansetMetni } from "./gazete.js";
 import { gazeteAdi, gazeteBasi, tamAd } from "./isimler.js";
+import { IZ_AD, izListesi } from "./izler.js";
 import * as M from "./motor.js";
 
 export const SISTEM = {
@@ -63,7 +64,7 @@ export function kunye(s) {
 // ---- the notice board ----------------------------------------------------------------
 
 /** The stories were written for one building; yours may have another sign. */
-const binaAdiyla = (s, t) => (dil() === "pl" || s.apt.bina === "Daramcık" ? t : t.replaceAll("Daramcık", s.apt.bina));
+const binaAdiyla = (s, t) => t.replaceAll("Daramcık", s.apt.bina);
 const zincir = (id) => CHAINS.find((c) => c.id === id);
 function hikayeOku(s, ev) {
   if (ev.chainId === "mevsim") {
@@ -79,7 +80,7 @@ function hikayeOku(s, ev) {
   const bas = kapakYuzu({ id: `zincir:${ev.chainId}`, d: {} })[0];
   const kim = [bas, ...Object.entries(agir).sort((a, b) => b[1] - a[1]).map(([k]) => k).filter((k) => k !== bas)].slice(0, 3);
   return {
-    b: hikayeMetni(n.id, "title", n.title), g: binaAdiyla(s, hikayeMetni(n.id, alan, ev.body)), kim,
+    b: hikayeMetni(n.id, "title", n.title), g: binaAdiyla(s, hikayeMetni(n.id, alan, n[alan])), kim,
     sec: n.choices.map((c) => ({ id: c.id, ad: secimMetni(n.id, c.id, c.label), kasa: c.effects?.cash || 0, guven: c.effects?.trust || {}, hepsi: 0, parca: c.effects?.part ? [[c.effects.part.id, c.effects.part.delta]] : [] })),
   };
 }
@@ -299,12 +300,12 @@ function iknaPaneli(s, id, issue, m, t) {
 }
 function sonucPaneli(s, lm) {
   const sirali = [...(lm.oylar || [])].sort((a, b) => Number(b.evet) - Number(a.evet));
-  const not = lm.etki?.olmadi ? L(["Oylama geçti ama masa dağıldı: taraflar sana yeterince güvenmiyor.", "The vote passed but the talks collapsed: the sides don't trust you enough.", "Przegłosowano, ale rozmowy się rozpadły: strony za mało ci ufają."]) : lm.etki?.tutar === false ? L(["Kural asıldı. Ama en çok uyması gereken kişi gülümsüyor; geri dönebilir.", "The rule is up. But the person it's meant for is smiling; it may come back.", "Zasada wisi. Ale osoba, której dotyczy, się uśmiecha; sprawa może wrócić."]) : lm.accepted ? L(ETKI[lm.proposal]) : L(["Mesele panoda kaldı. Haftaya başka bir teklifle, daha çok kapı çalarak dene.", "The matter stays on the board. Try again next week with another idea and more doors knocked.", "Sprawa zostaje na tablicy. Spróbuj za tydzień z innym pomysłem i po większej liczbie wizyt."]);
+  const not = lm.etki?.olmadi ? L(["Oylama geçti ama masa dağıldı: taraflar sana yeterince güvenmiyor.", "The vote passed but the talks collapsed: the sides don't trust you enough.", "Przegłosowano, ale rozmowy się rozpadły: strony za mało ci ufają."]) : lm.etki?.tutar === false ? L(["Kural asıldı. Ama en çok uyması gereken kişi gülümsüyor; geri dönebilir.", "The rule is up. But the person it's meant for is smiling; it may come back.", "Zasada wisi. Ale osoba, której dotyczy, się uśmiecha; sprawa może wrócić."]) : lm.accepted ? L(ETKI[lm.proposal]) : !lm.issue ? L(["Aidat olduğu yerde kaldı. Haftaya dosyayla gel, kapıları önceden çal.", "The dues stay where they are. Come back with a file next week, and knock on some doors first.", "Opłaty zostają bez zmian. Za tydzień przyjdź z teczką i wcześniej odwiedź sąsiadów."]) : L(["Mesele panoda kaldı. Haftaya başka bir teklifle, daha çok kapı çalarak dene.", "The matter stays on the board. Try again next week with another idea and more doors knocked.", "Sprawa zostaje na tablicy. Spróbuj za tydzień z innym pomysłem i po większej liczbie wizyt."]);
   const issue = s.issues.find((i) => i.id === lm.issue);
   const teklif = [...(issue ? M.cozumler(issue) : []), ...BUTCE].find((c) => c.id === lm.proposal);
   return `<div class="gundem sonuc vote-result ${lm.accepted ? "kabul" : "ret"}"><p class="ust-yazi">${ikon("defter")}${h(L(["Karar defteri", "Minute book", "Księga uchwał"]))}</p><h2 id="meeting-title">${h(teklif ? L(teklif.ad) : lm.title || "")}</h2>
     <div class="muhur"><span>${h(lm.accepted ? L(["KABUL", "PASSED", "PRZYJĘTO"]) : L(["RET", "REJECTED", "ODRZUCONO"]))}</span><b>${lm.yes}–${lm.no}</b></div>
-    <p>${h(not)}</p><ul class="gerekceler">${sirali.map((o, i) => `<li class="${o.evet ? "e" : "h"}" style="--n:${i}">${yuz(o.id, o.evet ? 3 : 0)}<span><b>${h(ad(o.id))}</b>${h(nedenMetni(o.neden, o.id))}</span></li>`).join("")}</ul>
+    <p>${h(not)}</p>${lm.etki?.iz ? `<p class="iz-not">${ikon("hedef")}${h(L(["Siteye işlenecek:", "Going up on the estate:", "Stanie na osiedlu:"]))} <b>${h(L(IZ_AD[lm.etki.iz]))}</b></p>` : ""}<ul class="gerekceler">${sirali.map((o, i) => `<li class="${o.evet ? "e" : "h"}" style="--n:${i}">${yuz(o.id, o.evet ? 3 : 0)}<span><b>${h(ad(o.id))}</b>${h(nedenMetni(o.neden, o.id))}</span></li>`).join("")}</ul>
     ${dgm("data-kapat", h(L(["Sandalyeleri topla", "Stack the chairs", "Poskładaj krzesła"])), "ana")}</div>`;
 }
 
@@ -337,6 +338,7 @@ export function defter(s) {
   const net = aidat + taksit - g.isletme - g.yakit - g.sozlesme;
   const satir = (a, v) => (v ? `<li><span>${h(L(a))}</span><b class="${v > 0 ? "arti" : "eksi"}">${paraFark(v)}</b></li>` : "");
   const borclu = M.borclular(s);
+  const izler = izListesi(s);
   const kararlar = s.history.filter((x) => x.type === "meeting" || x.type === "acil").slice(-10).reverse();
   return `<section class="defter"><h3>${ikon("defter")}${h(L(["Yönetim defteri", "Manager's ledger", "Księga zarządcy"]))}</h3>
     <div class="defter-sayfa"><h4>${h(L(["Bir hafta", "One week", "Jeden tydzień"]))}</h4><ul class="hesap">${satir(["Aidat", "Dues", "Opłaty"], aidat)}${satir(["Taksitler", "Instalments", "Raty"], taksit)}${satir(["Elektrik, su, temizlik", "Light, water, cleaning", "Prąd, woda, sprzątanie"], -g.isletme)}${satir(["Yakıt", "Heating fuel", "Opał"], -g.yakit)}${satir(["Sözleşmeler", "Contracts", "Umowy"], -g.sozlesme)}<li class="toplam"><span>${h(L(["Haftada kalan", "Left each week", "Zostaje"]))}</span><b class="${net >= 0 ? "arti" : "eksi"}">${paraFark(net)}</b></li></ul>
@@ -345,6 +347,7 @@ export function defter(s) {
     <div class="defter-sayfa"><h4>${h(L(["Binanın hali", "State of the building", "Stan budynku"]))}</h4><ul class="sistemler">${s.building.parts.map((p) => { const c = Math.round(p.condition); const hz = s.apt.hizmet[p.id]; const kp = (s.apt.kapali[p.id] || 0) >= s.week; return `<li class="${renkKon(c)}"><i>${ikon(p.id)}</i><span>${h(L(SISTEM[p.id]))}${hz ? `<small>${h(L(SOZLESME[p.id].ad))} · ${hz - s.week + 1} ${h(L(["hf", "wk", "tyg."]))}</small>` : kp ? `<small>${h(L(["kapalı", "shut", "wyłączone"]))}</small>` : s.apt.onlem[p.id] ? `<small>✓ ${h(L(["önlem alındı", "precaution taken", "zabezpieczone"]))}</small>` : p.id === "asansor" && s.apt.etiket ? `<small>${h(L(ETIKET[s.apt.etiket.renk].ad))}</small>` : ""}</span><i class="cubuk"><u style="width:${c}%"></u></i><b>${c}</b></li>`; }).join("")}</ul></div>
     <div class="defter-sayfa"><h4>${h(L(["Borç defteri", "Debts", "Zaległości"]))}<small>${para(M.toplamBorc(s))}</small></h4>${borclu.length ? `<ul class="borclar">${borclu.map((r) => `<li><button type="button" data-kapi="${r.id}">${surat(s, r.id)}<span>${h(ad(r.id))}<small>${s.apt.taksit[r.id] ? h(L(["taksitle ödüyor", "paying in instalments", "spłaca w ratach"])) : h(L(["ödemiyor", "not paying", "nie płaci"]))}</small></span><b>${para(s.apt.borc[r.id])}</b></button></li>`).join("")}</ul>` : `<p class="bos-not">${h(L(["Borçlu kimse yok. Çerçeveletilecek sayfa.", "Nobody owes a thing. Frame this page.", "Nikt nie zalega. Strona do oprawienia."]))}</p>`}</div>
     ${s.apt.sozler.length ? `<div class="defter-sayfa"><h4>${h(L(["Verdiğin sözler", "Your promises", "Twoje obietnice"]))}</h4><ul class="borclar">${s.apt.sozler.map((x) => `<li><button type="button" data-kapi="${x.kim}">${surat(s, x.kim)}<span>${h(ad(x.kim))}<small>${h(sozMetni(s, x))}</small></span></button></li>`).join("")}</ul></div>` : ""}
+    ${izler.length ? `<div class="defter-sayfa"><h4>${h(L(["Siteye bıraktığın izler", "What you've added to the estate", "Twoje ślady na osiedlu"]))}</h4><ul class="izler">${izler.map((x) => `<li><button type="button" data-iz="${x.id}">${ikon("hedef")}<span>${h(L(x.ad))}<small>${h(L(["{n}. hafta", "Week {n}", "Tydzień {n}"]).replace("{n}", x.hafta))}</small></span></button></li>`).join("")}</ul></div>` : ""}
     <div class="defter-sayfa"><h4>${h(L(["Karar defteri", "Minute book", "Księga uchwał"]))}</h4>${kararlar.length ? `<ul class="kararlar">${kararlar.map((x) => kararSatiri(s, x)).join("")}</ul>` : `<p class="bos-not">${h(L(["Henüz karar yok. Sayfa bembeyaz, sen de öylesin.", "No decisions yet. The page is spotless, and so are you.", "Jeszcze żadnych uchwał. Strona czysta, ty też."]))}</p>`}</div>
     ${s.apt.kapaklar.length ? `<div class="defter-sayfa"><h4>${h(L(["Duvar gazetesi arşivi", "Wall newspaper archive", "Archiwum gazetki"]))}</h4><div class="arsiv">${[...s.apt.kapaklar].reverse().slice(0, 24).map((k) => { const [id, m] = kapakYuzu(k); return `<button type="button" data-kapak="${k.w}" title="${h(L(mansetMetni(k, ad)[0]))}">${yuz(id, m)}<b>${k.w}</b></button>`; }).join("")}</div></div>` : ""}</section>`;
 }
@@ -451,6 +454,7 @@ export function karneEkrani(s) {
   const bitti = Boolean(s.runSummary);
   return `<div class="karne-ekrani run-summary"><div class="karne-kutu">${karne(s, k)}
     <section class="sonra"><h2>${h(L(["Sonra ne oldu?", "What happened next?", "Co było dalej?"]))}</h2><ul>${Object.entries(k.sonra).map(([id, n]) => `<li>${yuz(id, n ? 0 : 3)}<p><b>${h(ad(id))}</b>${h(L(SONRASI[id][n]))}</p></li>`).join("")}</ul></section>
+    ${izListesi(s).length ? `<section class="sonra"><h2>${h(L(["Binada senden kalanlar", "What you leave standing", "Co po tobie stoi"]))}</h2><p class="kalanlar">${izListesi(s).reverse().map((x) => `<span>${h(L(x.ad))}</span>`).join("")}</p></section>` : ""}
     ${s.apt.kapaklar.length > 3 ? `<section class="sonra"><h2>${h(L(["Yılın manşetleri", "Headlines of the year", "Nagłówki roku"]))}</h2><ol class="mansetler">${enIyiler(s).map((x) => `<li><b>${x.w}</b>${h(L(mansetMetni(x, ad)[0]))}</li>`).join("")}</ol></section>` : ""}
     <div class="gazete-isler">${dgm('data-paylas="karne"', `${ikon("paylas")}${h(L(["Karneyi paylaş", "Share the report card", "Udostępnij świadectwo"]))}`, "is-kucuk")}${s.apt.kapaklar.length > 3 ? dgm('data-paylas="yil"', `${ikon("gazete")}${h(L(["Yılın kapakları (GIF)", "Covers of the year (GIF)", "Okładki roku (GIF)"]))}`, "is-kucuk") : ""}${bitti ? dgm('id="yeni-oyun"', h(L(["Başka bir apartman", "Another building", "Inny budynek"])), "ana") : dgm('data-yil="devam"', h(L(["İkinci yıla devam", "On to the next year", "Dalej, kolejny rok"])), "ana")}</div></div></div>`;
 }

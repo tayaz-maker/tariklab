@@ -12,14 +12,15 @@ city table, each from its own reproducible tree-shaken build, and anime.js plays
 (`scripts/three-vendor-build.mjs`, `scripts/racon-vendor-build.mjs` and `scripts/boardworld-three-vendor.mjs`,
 checked byte-for-byte by `scripts/three-vendor.test.mjs`, `scripts/racon-vendor.test.mjs` and
 `scripts/boardworld-table.test.mjs`). FETRET's relief
-map also loads earcut 3.2.3 (ISC, Mapbox; `public/vendor/earcut/`, licence text beside it). ADDICTED and HANEDANIAN
-write their shareable GIF pictures with gifenc 1.0.3 (MIT, Matt DesLauriers), unmodified and with its licence text:
-built into ADDICTED's page (`src/games/addicted/kutuphane/`), a file of its own in `public/games/hanedanian/` that is
-loaded when a player asks for the film.
+map also loads earcut 3.2.3 (ISC, Mapbox; `public/vendor/earcut/`, licence text beside it). ADDICTED, HANEDANIAN and
+Apartman write their shareable GIF pictures with gifenc 1.0.3 (MIT, Matt DesLauriers), unmodified and with its licence
+text: built into ADDICTED's page (`src/games/addicted/kutuphane/`), a file of its own in `public/games/hanedanian/` and
+in `public/vendor/gifenc/` (Apartman) that is loaded when a player asks for the picture.
 TarikLab ships third-party fonts only under the SIL Open Font License 1.1, self-hosted as WOFF2 files with their OFL
-texts beside them, in four titles: FETRET (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond; see
-docs/fetret/LICENSES.md), HANEDANIAN (Alegreya, Alegreya Sans), Racon Manager (League Gothic, Courier Prime) and
-TC SIM: Boardworld (Archivo). Every other title uses system font stacks. No audio. Third-party map data is used by
+texts beside them, in five titles: FETRET (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond; see
+docs/fetret/LICENSES.md), HANEDANIAN (Alegreya, Alegreya Sans), Racon Manager (League Gothic, Courier Prime),
+TC SIM: Boardworld (Archivo) and Apartman (Sofia Sans Semi Condensed, Shantell Sans). Every other title uses system
+font stacks. No audio. Third-party map data is used by
 two titles. TC SIM:
 Boardworld's city maps are simplified from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0; the derived files
 `masa/geo-*.mjs` are offered under the same licence, attribution in the game menu, its help and /credits.html).

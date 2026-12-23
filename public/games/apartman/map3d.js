@@ -18,7 +18,8 @@
 // three.js module is only imported in the browser, and any failure there (no
 // WebGL, blocked module) falls back to the game's 2D SVG plan.
 
-import { kurSahne, yerNoktasi } from "./bina3d.js";
+import { izBakisi, kurSahne, yerNoktasi } from "./bina3d.js";
+import { cepheYeni, izDegerleri } from "./izler.js";
 import { hava, karma, takvim } from "./takvim.js";
 import { blokAdlari } from "./isimler.js";
 
@@ -288,7 +289,6 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     </div>
     <div class="estate-plan" hidden></div>
     <div class="estate-toolbar" role="toolbar"></div>
-    <div class="estate-legend" aria-hidden="true"></div>
     <div class="estate-settings" hidden></div>
     <p class="estate-status" aria-live="polite"></p>`;
   const stage = el.querySelector(".estate-stage");
@@ -297,7 +297,6 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   const tip = el.querySelector(".estate-tip");
   const planEl = el.querySelector(".estate-plan");
   const toolbar = el.querySelector(".estate-toolbar");
-  const legend = el.querySelector(".estate-legend");
   const settings = el.querySelector(".estate-settings");
   const status = el.querySelector(".estate-status");
   const loadingEl = el.querySelector(".estate-loading");
@@ -427,6 +426,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     return { radius, target: tg };
   }
   let lastPreset = "bina";
+  let showTimer = 0;
   let userMoved = false;
   function preset(name, instant = false) {
     lastPreset = name;
@@ -513,6 +513,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   }
   function renderChrome() {
     const is3d = prefs.mode === "3d" && webgl;
+    toolbar._w = 0;
     toolbar.innerHTML = `
       ${is3d ? `<button type="button" data-cam="iso" title="${esc(t("Bütün site", "The whole estate"))}">${esc(t("Site", "Estate"))}</button>
       <button type="button" data-cam="bina" title="${esc(t("A bloğun önü", "Front of block A"))}">${esc(t("Bina", "Building"))}</button>
@@ -521,13 +522,10 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       <button type="button" data-act="mode" aria-pressed="${!is3d}" ${webgl ? "" : "disabled"}>${esc(is3d ? t("2D plan", "2D plan") : t("3D", "3D"))}</button>
       <button type="button" data-act="expand" aria-pressed="${el.classList.contains("is-expanded")}" title="${esc(t("Haritayı büyüt", "Expand map"))}" aria-label="${esc(t("Haritayı büyüt", "Expand map"))}">⤢</button>
       <button type="button" data-act="settings" aria-expanded="${!settings.hidden}" title="${esc(t("Harita ayarları", "Map settings"))}" aria-label="${esc(t("Harita ayarları", "Map settings"))}">⚙</button>`;
-    legend.innerHTML = is3d
-      ? `<span><i class="dot good"></i>${esc(t("iyi", "good"))}</span><span><i class="dot fair"></i>${esc(t("yıpranıyor", "wearing"))}</span><span><i class="dot bad"></i>${esc(t("kritik", "critical"))}</span>${prefs.residents ? `<span><i class="dot res"></i>${esc(t("A blok: sakin daireleri", "Block A: resident flats"))}</span>` : ""}`
-      : "";
     const autoName = { low: t("Düşük", "Low"), medium: t("Orta", "Medium"), high: t("Yüksek", "High") }[quality];
     const lowShadows = quality === "low";
     settings.innerHTML = `
-      <div class="estate-settings__head"><strong>${esc(t("Harita ayarları", "Map settings"))}</strong><button type="button" data-act="settings" aria-label="${esc(t("Kapat", "Close"))}">×</button></div>
+      <div class="estate-settings__head"><strong>${esc(t("Harita ayarları", "Map settings"))}</strong><button type="button" data-act="settings" aria-label="${esc(t("Kapat", "Close"))}">✕</button></div>
       <div class="estate-row"><span>${esc(t("Görünüm", "View"))}</span>${segmented("mode", prefs.mode, [["3d", "3D"], ["plan", t("2D plan", "2D plan")]])}</div>
       <div class="estate-row"><span>${esc(t("Kalite", "Quality"))}</span>${segmented("quality", prefs.quality, [["auto", `${t("Otomatik", "Auto")}${prefs.quality === "auto" ? ` · ${autoName}` : ""}`], ["low", t("Düşük", "Low")], ["medium", t("Orta", "Medium")], ["high", t("Yüksek", "High")]])}</div>
       <div class="estate-row"><span>${esc(t("Saat", "Time"))}</span>${segmented("time", prefs.time, [["night", t("Gece", "Night")], ["day", t("Gündüz", "Day")]])}</div>
@@ -535,7 +533,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       <div class="estate-checks">
         ${toggle("shadows", lowShadows ? t("Gölgeler (düşük kalitede kapalı)", "Shadows (off on low quality)") : t("Gölgeler", "Shadows"), lowShadows ? "disabled" : "")}
         ${toggle("animate", t("Animasyon (asansör, duman, lambalar)", "Animation (lift, smoke, lamps)"))}
-        ${toggle("labels", t("Sistem etiketleri ve durum halkaları", "System labels and condition rings"))}
+        ${toggle("labels", t("Sistem etiketleri", "System labels"))}
         ${toggle("residents", t("Sakin pencereleri (güvene göre renk)", "Resident windows (coloured by trust)"))}
         ${toggle("follow", t("Seçilen meseleye kamerayla git", "Move the camera to the selected issue"))}
         ${toggle("autoRotate", t("Yavaşça döndür", "Slowly rotate"))}
@@ -580,14 +578,20 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       return;
     }
     if (button.dataset.act === "settings") {
-      settings.hidden = !settings.hidden;
-      renderChrome();
+      openSettings(settings.hidden);
       if (!settings.hidden) settings.querySelector("button, input")?.focus();
     } else if (button.dataset.act === "expand") {
       setExpanded(!el.classList.contains("is-expanded"));
     } else if (button.dataset.act === "mode") {
       setPref("mode", prefs.mode === "3d" ? "plan" : "3d");
     }
+  }
+  /** The panel has to rise above the rest of the page, so the page is told as well. */
+  function openSettings(on) {
+    if (settings.hidden === !on) return;
+    settings.hidden = !on;
+    document.body.classList.toggle("estate-settings-open", on);
+    renderChrome();
   }
   function setExpanded(on) {
     el.classList.toggle("is-expanded", on);
@@ -597,9 +601,9 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     if (on) canvas.focus({ preventScroll: true });
   }
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && el.classList.contains("is-expanded") && el.isConnected) {
-      setExpanded(false);
-    }
+    if (event.key !== "Escape" || !el.isConnected) return;
+    if (!settings.hidden) openSettings(false);
+    else if (el.classList.contains("is-expanded")) setExpanded(false);
   });
 
   function setPref(name, value) {
@@ -690,9 +694,13 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   /** Applies the simulation state to the model. */
   function applyState() {
     if (!world || !state) return;
+    const kondisyon = Number(state.building?.condition ?? 70);
+    // A new scene opens with everything already standing; later marks rise in front of you.
+    world.izler(state.apt ? izDegerleri(state) : new Array(16).fill(0), !world.acildi || !prefs.animate);
+    world.acildi = true;
     world.durum({
       parts: Object.fromEntries((state.building?.parts || []).map((p) => [p.id, Math.round(p.condition)])),
-      bina: Number(state.building?.condition ?? 70),
+      bina: cepheYeni(state) ? Math.max(kondisyon, 82) : kondisyon,
       daireler: flatLights(),
       sira: SYSTEM_IDS,
     });
@@ -827,7 +835,8 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
         node._w ||= node.offsetWidth || 80;
         node._h ||= node.offsetHeight || 22;
         const box = [x - node._w / 2, y - node._h, x + node._w / 2, y];
-        if (avoid && placed.some((p) => box[0] < p[2] + 2 && box[2] > p[0] - 2 && box[1] < p[3] + 2 && box[3] > p[1] - 2)) off = true;
+        if (avoid && box[3] > h - 50 && box[0] < (toolbar._w ||= toolbar.offsetWidth) + 24) off = true;
+        else if (avoid && placed.some((p) => box[0] < p[2] + 2 && box[2] > p[0] - 2 && box[1] < p[3] + 2 && box[3] > p[1] - 2)) off = true;
         else placed.push(box);
       }
       node.classList.toggle("is-off", off);
@@ -1340,11 +1349,27 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     view(name) {
       if (world) preset(name);
     },
+    /** Moves in on something a decision has put up; `stay` keeps the camera there. */
+    show(id, stay = false) {
+      const g = layout && izBakisi(id, layout, BLOCK);
+      if (!g || !world || touring || demo || prefs.mode !== "3d") return false;
+      clearTimeout(showTimer);
+      userMoved = false;
+      lastPreset = `iz:${id}`;
+      world.kesit(9.5);
+      const wide = stage.clientWidth / Math.max(1, stage.clientHeight);
+      Object.assign(rig.goal, { theta: g.theta, phi: g.phi, radius: g.uzak * (wide < 1 ? 1 / Math.max(0.55, wide) : 1), target: [...g.hedef] });
+      if (reducedMotion) Object.assign(rig, { theta: g.theta, phi: g.phi, radius: rig.goal.radius, target: [...g.hedef] });
+      invalidate();
+      if (!stay) showTimer = setTimeout(() => { if (lastPreset === `iz:${id}` && !userMoved && !touring && world) preset("bina"); }, 7600);
+      return true;
+    },
     /** Night round: the estate goes dark, a torch follows the pointer and sounds can be tapped. */
     tour(sounds, onPick) {
       const on = Boolean(sounds);
       if (on !== touring) {
         touring = on;
+        openSettings(false);
         el.classList.toggle("is-tour", on);
         preset(on ? "tur" : "bina");
       }
@@ -1372,10 +1397,11 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     destroy() {
       destroyed = true;
       cancelAnimationFrame(raf);
+      clearTimeout(showTimer);
       resizeObserver.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
-      document.body.classList.remove("estate-map-open");
+      document.body.classList.remove("estate-map-open", "estate-settings-open");
       disposeWorld();
       renderer?.dispose();
       renderer = null;

@@ -124,6 +124,30 @@ test("the forecast on screen is the vote that follows", () => {
   assert.ok(bakilan > 400, `only ${bakilan} votes compared`);
 });
 
+test("lowering the dues answers the matter in front of the meeting, or is a budget motion", () => {
+  const kurgu = () => {
+    const s = yeni();
+    sinirsiz(s);
+    s.issues.push({ id: "site-karsilastirma", type: "aidat", system: null, title: "Yandaki site aidatı daha düşük", status: "acik", severity: 2, parties: ["r4"], acildi: 1 });
+    return s;
+  };
+  const a = kurgu();
+  act(a, "focus:site-karsilastirma");
+  const aidat = a.finance.dues;
+  act(a, "proposal:lower-dues");
+  assert.ok(a.lastMeeting.accepted);
+  assert.equal(a.lastMeeting.issue, "site-karsilastirma");
+  assert.equal(a.issues.find((i) => i.id === "site-karsilastirma").status, "kapali");
+  assert.equal(a.finance.dues, aidat - 250);
+  const b = kurgu();
+  act(b, "focus:site-karsilastirma");
+  act(b, "focus:");
+  act(b, "proposal:lower-dues");
+  assert.equal(b.lastMeeting.issue, null);
+  assert.equal(b.lastMeeting.type, "aidat-krizi");
+  assert.equal(b.issues.find((i) => i.id === "site-karsilastirma").status, "acik");
+});
+
 test("a week holds three evenings and one meeting, whatever is clicked", () => {
   const s = yeni();
   for (let i = 0; i < 9; i += 1) act(s, `kapi:r${i}:cay`);
@@ -393,6 +417,32 @@ test("every screen draws in every language without holes", () => {
       }
     }
   }
+});
+
+test("the older stories open in their own time, the redevelopment ones included", () => {
+  const sandik = ["su-kolon-3", "su-kolon-4", "gurultu-4-3", "gurultu-4-4", "aidat-leyla-3", "aidat-liste-3", "guven-3", "kamera-3"];
+  const soguk = ["yakit-1", "yakit-2", "yakit-4"];
+  const gorulen = new Set();
+  for (let k = 0; k < 24; k += 1) {
+    const s = yeni({ tohum: 900 + k * 37 });
+    const z = zarci(k + 3);
+    for (let i = 0; i < 44 && !s.runSummary; i += 1) {
+      const e = s.activeEvent;
+      if (e && e.chainId !== "mevsim") {
+        gorulen.add(e.nodeId);
+        if (sandik.includes(e.nodeId)) assert.ok(M.secimHaftasi(s) - s.week <= 4, `${e.nodeId} in week ${s.week}`);
+        if (soguk.includes(e.nodeId)) assert.ok(takvim(s.week).ay <= 5, `${e.nodeId} in week ${s.week}`);
+      }
+      s.residents.forEach((r) => { r.trust = Math.max(r.trust, 58); });
+      s.finance.cash = Math.max(s.finance.cash, 9000);
+      hafta(s, z);
+      act(s, "advance");
+      act(s, "rapor:kapat");
+    }
+  }
+  // Until this version the estate's label hid the phase these two chains wait for.
+  assert.ok(gorulen.has("donusum-1") && gorulen.has("muteahhit-1"), [...gorulen].join(" "));
+  assert.ok(gorulen.size > 60, String(gorulen.size));
 });
 
 test("the calendar starts in October and turns over after forty-eight weeks", () => {

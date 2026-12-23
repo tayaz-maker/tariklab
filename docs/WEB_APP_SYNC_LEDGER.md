@@ -2662,3 +2662,21 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** rules, balance, saves, and the shared street layer of the other games.
 - **Proof:** `racon-map-browser.mjs` lets people talk on three screens at two sizes and fails when a bubble covers something (it fails on the previous version); a unit test keeps the lines short, the weekday and the rain honest.
 - Native follow-up: no.
+
+## 2026-12-23 — Apartman: a year as the building's manager
+
+- **Why:** the desk was a dashboard of three cards and a grid of boxes under a small 3D map. The game is about neighbours, so every screen is now a thing from a block of flats: cork board, doorbells, notebook ledger, group chat, an entrance hall with plastic chairs, a wall newspaper and a school report card.
+- **Names over the door:** Otuzbirler, Döllük, Yaraklı, Dalıyarak and Daramcık, or the player's own sign. The chosen one hangs on the façade, the gable, the estate gate, the hall, the chat, the masthead and the report card; the others hang on the neighbouring blocks. The ten-block estate fills up with five plain names.
+- **A week:** a story at the door (95 written ones with a mirror in English, 17 new seasonal events), three evenings (a file, a doorstep, a night round with 37 scenes), one meeting, then the stair light goes out and the Sunday paper tells what happened. Every matter has its own answers instead of the same five; tea, promises, instalments, persuasion, emergency powers, maintenance contracts, a rival who collects signatures, an extraordinary assembly and season goals are new.
+- **The vote is honest:** the forecast on screen and the vote are the same function. Known hands, guesses and riddles are drawn differently, and everybody gives a reason.
+- **Neighbours:** sixteen drawn portraits with four moods, a line for every mood, habits that show in their votes, and an ending for each at the end of the year.
+- **3D estate:** rebuilt as a lit block at dusk: rooms behind the windows, laundry, flower pots and air conditioners on the balconies, seven kinds of weather, four seasons, wear that follows the building's condition. Evenings turn the sky to night, the night round is played with a torch. It draws in seven calls; the 2D plan stays as an option and as the fallback.
+- **Sharing:** the front page and the report card as pictures, the year's covers as a GIF (gifenc, loaded only when asked for).
+- **Languages:** all new text in TR, EN and PL; the 95 stories were Turkish for English readers and are translated now.
+- **In the portal:** the film overlays (dark edges and grain) no longer lie over this game's frame, and the empty second bar is gone there: its two buttons moved onto the desk. The card, the credits and the help line describe the new game.
+- **Liveliness layer:** the page-wide stars, fireflies and rain are gone (the 3D scene has its own weather); voices come out of the lit windows and the card's lines are new.
+- **Saves:** same keys and version; older saves open in Daramcık, keep week, cash, trust, repairs and open matters, and an ended one gets its report card.
+- **New files served:** two OFL typefaces (131 KB) in `public/games/apartman/yazi/`, `public/vendor/gifenc/`, a rebuilt three.js subset (536 KB; it was 552 KB).
+- **Unchanged:** the shared engine (`next-wave.js`), every other game, routes, no sound.
+- **Proof:** `scripts/apartman-yonetim.test.mjs` (rules, votes, names, three languages, every screen as markup, whole years at 2, 4 and 10 blocks), `wave1-decision-browser.mjs` (42 scenarios; it now puts the newspaper away), `canlilik-haber-browser.mjs`; design note in `docs/apartman/08_YEAR_OF_THE_MANAGER.md`.
+- Native follow-up: yes — rules, texts, portraits and the screen objects, when native work resumes.

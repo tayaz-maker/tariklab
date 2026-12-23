@@ -17,12 +17,13 @@ test("Apartman shows a Talk button per resident and never writes the line into t
   assert.doesNotMatch(app, /state\.(residents|flags|history)[^;]*talk/);
 });
 
-test("fallbackLine always returns a line, in Turkish or English, stable per week", () => {
+test("fallbackLine always returns a line in the reader's language, stable per week", () => {
   const tr = fallbackLine(resident, { lang: "tr", week: 3 });
   assert.ok(tr.length > 10);
   assert.equal(fallbackLine(resident, { lang: "tr", week: 3 }), tr);
   assert.ok(fallbackLine(resident, { lang: "en", week: 3 }).length > 10);
   assert.ok(fallbackLine(resident, { lang: "pl", week: 3 }).length > 10);
+  assert.equal(new Set(["tr", "en", "pl"].map((lang) => fallbackLine(resident, { lang, week: 3 }))).size, 3);
   assert.ok(fallbackLine({}, {}).length > 10);
   assert.ok(fallbackLine(null).length > 10);
 });

@@ -209,7 +209,7 @@
   "Eski müdür aradı": "An old manager called",
   "Eski numara yine açıldı.": "The old number picked up again.",
   "Eski sevgili yazdı": "An ex wrote",
-  "Eski yönetici USB'si": "Former manager's USB",
+  "Eski yöneticinin USB'si": "Former manager's USB",
   "Eski yönetici defteri eksik": "Former manager's ledger is missing",
   "Ev arkadaşı krizi": "Roommate crisis",
   "Ev dağınık, sen yorgunsun.": "The house is a mess; you are tired.",
