@@ -2386,6 +2386,11 @@
     box-shadow: 0 6px 22px #0007;
   }
 
+  /* Over a page the last rows can still be scrolled clear of it. */
+  .is-sheet:has(.outcome-strip) .sheet-body {
+    padding-bottom: 104px;
+  }
+
   .primary-nav {
     order: 1;
     grid-template-columns: repeat(4, 58px);

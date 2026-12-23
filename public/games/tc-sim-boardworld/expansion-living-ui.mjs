@@ -37,12 +37,21 @@ export function renderLiving({ view, actions, actionCard, esc, language, selecte
     acquitted: label("Kimlik kanıtı yetersiz; söylenti mahkûmiyet sayılmaz.", "Identity evidence is insufficient; rumor is not a conviction.", "Brak dowodów tożsamości; plotka nie oznacza skazania."),
     convicted: label("Karar iki bağımsız kanıta dayanır. Ceza ve tazminat ayrı yükümlülüklerdir.", "The finding rests on two independent sources. Fine and compensation are separate obligations.", "Orzeczenie opiera się na dwóch niezależnych źródłach. Grzywna i odszkodowanie to osobne zobowiązania."),
   })[stage] || "";
+  const dayOf = (minute) => Math.floor(minute / 1440) + 1;
+  const caseFacts = (c) => [
+    Number.isFinite(c.reportedAt) && `${label("Bildirim", "Reported", "Zgłoszono")} ${dayOf(c.reportedAt)}`,
+    c.reviewDay && `${label("İnceleme günü", "Review day", "Dzień przeglądu")} ${c.reviewDay}`,
+    Number.isFinite(c.decidedAt) && `${label("Karar günü", "Decision day", "Dzień decyzji")} ${dayOf(c.decidedAt)}`,
+    c.fine && `${label("Ceza", "Fine", "Grzywna")} ${c.fine} TL`,
+    c.compensation && `${label("Tazminat", "Compensation", "Odszkodowanie")} ${c.compensation} TL`,
+    c.restrictionUntil && `${label("Kısıtlama bitiş günü", "Restriction ends on day", "Ograniczenie do dnia")} ${c.restrictionUntil}`,
+  ].filter(Boolean).join(" · ");
   const renderCases = (rows) =>
     rows
-      .map(
-        (c) =>
-          `<li>${esc(c.subject)} · ${esc(name(c.districtId))} · ${esc(localizeLivingText(c.status, language))}${c.stage ? `<p>${esc(legalStage(c.stage))}</p>` : ""}${Number.isFinite(c.reportedAt) ? ` · ${label("Bildirim", "Reported", "Zgłoszono")} ${Math.floor(c.reportedAt / 1440) + 1}` : ""}${c.reviewDay ? ` · ${label("İnceleme günü", "Review day", "Dzień przeglądu")} ${c.reviewDay}` : ""}${Number.isFinite(c.decidedAt) ? ` · ${label("Karar günü", "Decision day", "Dzień decyzji")} ${Math.floor(c.decidedAt / 1440) + 1}` : ""}${c.fine ? ` · ${label("Ceza", "Fine", "Grzywna")} ${c.fine} TL` : ""}${c.compensation ? ` · ${label("Tazminat", "Compensation", "Odszkodowanie")} ${c.compensation} TL` : ""}${c.restrictionUntil ? ` · ${label("Kısıtlama bitiş günü", "Restriction ends on day", "Ograniczenie do dnia")} ${c.restrictionUntil}` : ""}<ul>${(c.evidence || []).map((e) => `<li>${esc(localizeLivingText(e.kind, language))}${e.source ? ` · ${esc(e.source)}` : ""} · ${label("Gözlem günü", "Observed on day", "Dzień obserwacji")} ${Math.floor(e.observedAt / 1440) + 1} · ${label("Öğrenildi", "Learned", "Poznano")} ${Math.floor(e.learnedAt / 1440) + 1}</li>`).join("")}</ul></li>`,
-      )
+      .map((c) => {
+        const facts = caseFacts(c), evidence = (c.evidence || []).map((e) => `<li>${esc(localizeLivingText(e.kind, language))}${e.source ? ` · ${esc(e.source)}` : ""} · ${label("Gözlem günü", "Observed on day", "Dzień obserwacji")} ${dayOf(e.observedAt)} · ${label("Öğrenildi", "Learned", "Poznano")} ${dayOf(e.learnedAt)}</li>`).join("");
+        return `<li>${esc(c.subject)} · ${esc(name(c.districtId))} · ${esc(localizeLivingText(c.status, language))}${c.stage ? `<p>${esc(legalStage(c.stage))}</p>` : ""}${facts ? `<p class="tiny">${facts}</p>` : ""}${evidence ? `<ul>${evidence}</ul>` : ""}</li>`;
+      })
       .join("");
   const caseRows = uw?.cases || [];
   const cases = renderCases(caseRows.filter((c) => c.scope !== "public" && c.scope !== "estate"));
