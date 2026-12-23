@@ -125,8 +125,13 @@ export async function crewChecks(browser, base, out) {
       p = w.player,
       n = w.npcs.find((q) => q.id === "hatice");
     window.__se.skipTo(780);
-    w.convo = null;
-    p.held = null;
+    // a night spent standing at one's corner has its own dangers (the same people may well come back), and rain sends whoever
+    // sits outside home: what is looked at here is the list, so that morning is a quiet and a dry one
+    Object.assign(w, { convo: null, fight: null });
+    Object.assign(p, { held: null, sleepUntil: 0 });
+    p.crew.raid = null;
+    window.__se.rain(false);
+    w.cats.forEach((c) => (c.x = 90));
     p.inv.erzak = 3;
     w.npcs.forEach((q) => q.id !== "hatice" && (q.hidden = "away"));
     Object.assign(n, { x: 22.5, y: 14.5, hidden: null, tram: null, path: [], pi: 0, goal: null, act: { type: "tea", until: window.__se.minute() + 60 }, knows: [901], aim: { ...n.aim, told: 1 } });
