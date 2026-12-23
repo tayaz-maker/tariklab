@@ -508,7 +508,7 @@ function payFor(w: World): number {
     today = dayOf(minuteOf(w));
   let days = 0;
   // measured against a month's worth of working days, so that a first or last part of a month pays its part
-  for (let d = today - 30; d < today; d++) if (post.days & (1 << ((d + 1) % 7))) days++;
+  for (let d = today - 30; d < today; d++) if (post.days & (1 << ((d + 36) % 7))) days++; // 36: the first weeks reach back before the first day
   const full = Math.max(1, days),
     due = j.pay * Math.min(1.08, j.worked / full) * (j.off ? OFF_BOOK : 1) - (c.f.avans ?? 0);
   if (!j.off) c.days += Math.min(31, Math.round((30 * j.worked) / full));
@@ -694,6 +694,10 @@ function jobMinute(w: World, j: NonNullable<Career["job"]>, m: number, tod: numb
     text(w, "isyeri", `${bossOf(w, post).name}: Denemen doldu. Kal. Bunu herkese demem.`, { kind: "bilgi", read: true });
   }
   if (j.tried && j.note < 14) return letGo(w, "kovuldu");
+  // whoever shares the player's life sees less of them
+  const love = p.love;
+  if (love.stage >= 2 && love.who && d.d === 12 && hasNumber(w, love.who) && hash(w.seed, day, 29) < (post.id === "pavyon" ? 0.9 : 0.35))
+    text(w, love.who, pick2(w, post.id === "pavyon" ? ["Seni en son gündüz gözüyle ne zaman gördüm, hatırlamıyorum.", "Sen gelirken ben çıkıyorum. Kapıda karşılaşan iki komşu gibiyiz."] : ["Bu hafta üç kelime konuştuk. Biri \"yorgunum\"du.", "Patronun seni benden çok görüyor. Kıskanıyorum adamı."]), { kind: "ozlem", opts: [{ id: "soz", label: "Bu hafta seninim, söz" }, { id: "kira", label: "Kirayı kim ödeyecek?" }], until: m + 2 * DAY });
   // trade is slow somewhere every month; it is seldom the best who are sent home
   if (d.d === 15 && j.tried && rnd2(w) < (j.note >= 70 ? 0.004 : 0.02)) letGo(w, "cikarildi");
 }

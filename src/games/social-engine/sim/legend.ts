@@ -4,6 +4,7 @@
 import type { World } from "../core/types.ts";
 import { dateText, dayOf, minuteOf, START_MIN } from "../core/time.ts";
 import { count, tl } from "../core/money.ts";
+import { rungOf } from "./career.ts";
 import { netWorth } from "./finance.ts";
 import { ahbap } from "./goals.ts";
 import { mine } from "./crew.ts";
@@ -88,6 +89,8 @@ export function legendOf(w: World): Legend {
   call(!!spouse, 55, p.home.kind === "kira" ? "Evli, mutlu, kirada" : "Evli, mutlu, ev sahibi");
   call(p.law.sabika > 0, 52, "Karakolun eski tanıdığı");
   call(p.elden.n >= 12, 50, "Eskici");
+  call(p.career.pension > 0, 63, "Emekli");
+  call(!!p.career.job && n("maas") >= 3, 47 + (p.career.job?.rung ?? 0) * 9, p.career.job ? rungOf(p.career).title : "");
   call(n("gig") >= 60, 49, "Yokuşların kuryesi");
   call(n("errand") >= 60, 48, "Mahallenin emanetçisi");
   call(n("fishSold") >= 120, 44, "Rıhtımın oltası");
@@ -114,6 +117,7 @@ export function legendOf(w: World): Legend {
   tell(p.law.arrests > 0 && p.law.served < 1, 4, 8, `${times(p.law.arrests)} kere alındı, hiç yatmadı.`);
   tell(n("errand") >= 10, n("errand") >= 60 ? 7 : 5, 3, `${count(n("errand"))} emanet taşıdı, sahibini hep buldu.`);
   tell(n("gig") >= 10, n("gig") >= 60 ? 7 : 5, 3, `${count(n("gig"))} iş bitirdi; yokuşları o saydı.`);
+  tell(n("maas") >= 2, n("maas") >= 12 ? 8 : 6, 3, `${count(n("maas"))} maaş aldı${n("terfi") ? `, ${times(n("terfi")).toLocaleLowerCase("tr")} kere terfi etti` : ""}; ayın beşini hep bildi.`);
   tell(n("fishSold") >= 20, 4, 3, `${count(n("fishSold"))} balık tuttu. Balıklar başka anlatıyor.`);
   tell(p.elden.n >= 5, p.elden.n >= 28 ? 7 : 6, 4, `${count(p.elden.n)} eşyaya ikinci bir ev buldu.`);
   tell(!!p.biz, 7, 4, SHOP[p.biz?.kind ?? ""]?.[1] ?? "Kendi işini kurdu.");

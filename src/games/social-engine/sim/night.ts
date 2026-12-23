@@ -1,5 +1,5 @@
 import type { World } from "../core/types.ts";
-import { FLU_CURE, cureFlu, hasFlu } from "./winter.ts";
+import { FLU_CURE, cureFlu, drugPrice, hasFlu } from "./winter.ts";
 import { hash, rnd } from "../core/rng.ts";
 import { DAY, dateText, dayOf, dowOf, hm, minuteOf, todOf, clockText } from "../core/time.ts";
 import { num, r2, tl } from "../core/money.ts";
@@ -7,7 +7,7 @@ import type { Action, Group, View } from "./finance.ts";
 import { bump, unwind } from "./stats.ts";
 import { venueAt } from "../world/map.ts";
 import { capacity, drop, hasPerk, loadText, payRate, room, train, weightOf } from "./rpg.ts";
-import { STUFF, armed, bodyLine, bustRoll, buyStuff, consume, cure, has, hold, withdrawal } from "./vice.ts";
+import { STUFF, armed, bodyLine, bustRoll, buyStuff, consume, CURE, cure, has, hold, withdrawal } from "./vice.ts";
 import { strayed } from "./life.ts";
 import { RACE_TIMES, ROULETTE, betHorse, blackjack, cardName, cardsText, handName, poker, racesOf, roulette } from "./gamble.ts";
 
@@ -224,7 +224,7 @@ export function nightView(w: World, svc: string): View {
     return {
       title: "Derman Eczanesi", sub: "Pazartesiden cumartesiye 09:00–19:00.", lines: [...pocket(w), ["Sağlık", `${Math.round(p.stats.saglik)}/100`]],
       closed: pharmacyOpen(m) ? undefined : "Kapalı",
-      groups: pharmacyOpen(m) ? [{ title: "Tezgâh", actions: [{ id: "cure", label: "Muayene ve tedavi · ₺60", off: p.body.ill ? undefined : "şikâyetin yok" }, { id: "grip", label: `Grip ilacı · ${tl(FLU_CURE)}`, off: !hasFlu(p, m) ? "grip değilsin" : p.body.fluMed ? "ilacını aldın" : undefined }, { id: "kondom", label: "Prezervatif (3'lü) · ₺9" }] }] : [],
+      groups: pharmacyOpen(m) ? [{ title: "Tezgâh", actions: [{ id: "cure", label: `Muayene ve tedavi · ${tl(drugPrice(p, CURE))}`, off: p.body.ill ? undefined : "şikâyetin yok" }, { id: "grip", label: `Grip ilacı · ${tl(drugPrice(p, FLU_CURE))}`, off: !hasFlu(p, m) ? "grip değilsin" : p.body.fluMed ? "ilacını aldın" : undefined }, { id: "kondom", label: "Prezervatif (3'lü) · ₺9" }] }] : [],
     };
   if (svc === "av") {
     const state = p.law.ruhsat === 2 ? "var" : p.law.ruhsat === 1 ? `dosyada · ${dateText(p.law.ruhsatAt)}` : "yok";

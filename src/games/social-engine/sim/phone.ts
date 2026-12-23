@@ -226,6 +226,17 @@ export function answer(w: World, id: number, optId: string): string {
     text(w, "banka", `Hesabınızdan ${tl(lost)} çekilmiştir: "ODUL MERKEZI LTD". İşlem size ait değilse geçmiş olsun.`);
     return "Tebrikler, kazandığın tek şey bir ders oldu.";
   }
+  if (q.kind === "ozlem") {
+    close();
+    if (optId === "soz" && n) {
+      askWhen(w, n, m + 60);
+      like(w, q.from, 2);
+      return "Ne zaman uyacağını sordu.";
+    }
+    like(w, q.from, -5);
+    bump(p, "moral", -2);
+    return "Görüldü yazdı, cevap yazmadı.";
+  }
   if (q.kind === "isteklif") {
     close();
     if (optId !== "ver") return "";

@@ -8,6 +8,7 @@ import { dative, genitive, locative } from "../core/suffix.ts";
 import type { Group, View } from "./finance.ts";
 import { instalmentOf, mortgageLeft, netWorth } from "./finance.ts";
 import { bump, inch } from "./stats.ts";
+import { onPayroll } from "./career.ts";
 import { hold } from "./vice.ts";
 import { FAITHS } from "../world/people.ts";
 import { heatAct, heatGroup } from "./winter.ts";
@@ -71,12 +72,13 @@ function estateAct(w: World, id: string): string {
     if (!r) return "Öyle bir ilan yok.";
     if (p.home.kind === "kira" && p.home.tier === Number(arg)) return "Zaten orada oturuyorsun.";
     if (p.rent.owed) return "Önce eski ev sahibine borcunu kapat; referans soruyorlar.";
-    // a deposit and the agent's fee: one month's rent each
-    if (!pay(w, r.rent * 2)) return `Depozito ve komisyon ${tl(r.rent * 2)} tutuyor.`;
+    // a deposit and the agent's fee: one month's rent each; whoever shows a payslip is trusted with half the deposit
+    const down = r.rent * (onPayroll(p) ? 1.5 : 2);
+    if (!pay(w, down)) return `Depozito ve komisyon ${tl(down)} tutuyor.`;
     packUp(w);
     p.home = { kind: "kira", tier: Number(arg), rent: r.rent, prop: null };
     bump(p, "moral", Number(arg) >= 2 ? 6 : 1);
-    return `${r.label} tutuldu: ${buildingById(homeOfTier(Number(arg))).name}. Aylık kira ${tl(r.rent)}; depozito ve komisyon olarak ${tl(r.rent * 2)} ödedin. Anahtar sende, eşyaların taşındı.`;
+    return `${r.label} tutuldu: ${buildingById(homeOfTier(Number(arg))).name}. Aylık kira ${tl(r.rent)}; depozito ve komisyon olarak ${tl(down)} ödedin${onPayroll(p) ? "; bordronu görünce depozitoyu yarıya indirdiler" : ""}. Anahtar sende, eşyaların taşındı.`;
   }
   if (verb === "al" || verb === "kredi") {
     const s = SALES[arg];

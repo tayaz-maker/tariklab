@@ -27,6 +27,8 @@ export type Lead = {
   at?: [number, number];
   /** Not a place but a page of the telephone. */
   app?: string;
+  /** And which of its pages. */
+  tab?: string;
   /** The neighbour to talk to there, or the counter to open. */
   npc?: string;
   svc?: string;
@@ -34,7 +36,7 @@ export type Lead = {
   opts?: string[];
 };
 
-type Place = Pick<Lead, "at" | "npc" | "svc" | "opts" | "app">;
+type Place = Pick<Lead, "at" | "npc" | "svc" | "opts" | "app" | "tab">;
 const far = (w: World, x: number, y: number): number => Math.abs(x - w.player.x) + Math.abs(y - w.player.y);
 /** The nearest neighbour out and about whom `fit` accepts. */
 function nearest(w: World, fit: (n: Npc) => boolean, opts: string[] = []): Place | null {
@@ -149,6 +151,7 @@ const WHERE: Record<string, (w: World) => Place | null> = {
   rents: rent,
   story: scene,
   storyEnd: scene,
+  kadro: () => ({ app: "is", tab: "kadro" }),
   bank: (w) => (w.player.money > 100 ? counter(w, "atm") : null),
   cook: (w) => ((w.player.inv.erzak ?? 0) > 0 ? at(homeSpots(homeId(w)).cook) : nearest(w, (n) => atWork(n) && groceryPrice(n) > 0, ["erzak"])),
   biz: (w) => counter(w, "pasaj"),

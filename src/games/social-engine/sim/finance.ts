@@ -5,6 +5,7 @@ import { num, pct, r2, tl } from "../core/money.ts";
 import { genitive } from "../core/suffix.ts";
 import { STOCKS, changeOf, priceOf } from "./market.ts";
 import { bump } from "./stats.ts";
+import { onPayroll } from "./career.ts";
 import { TRADES, valueOf } from "./life.ts";
 
 // Banking as it worked for an ordinary customer in 2017: a current account and its ATM, a
@@ -33,7 +34,8 @@ export const exchangeOpen = (m: number): boolean => weekday(m) && todOf(m) >= hm
 export function loanLimit(w: World): number {
   const p = w.player;
   if (p.fin.icra || p.fin.sicil < 25) return 0;
-  return Math.min(40000, Math.round((1500 + p.stats.itibar * 90 + p.stats.nufuz * 120 + p.fin.sicil * 40) / 250) * 250);
+  const wage = onPayroll(p) ? p.career.job!.pay * 4 : 0; // a payslip speaks for itself
+  return Math.min(40000, Math.round((1500 + wage + p.stats.itibar * 90 + p.stats.nufuz * 120 + p.fin.sicil * 40) / 250) * 250);
 }
 export const instalmentOf = (principal: number, months: number): number => r2((principal * LOAN_RATE) / (1 - Math.pow(1 + LOAN_RATE, -months)));
 export const loanLeft = (f: Fin): number => (f.loan ? r2(f.loan.instalment * (f.loan.months - f.loan.paid)) : 0);
@@ -379,7 +381,7 @@ export function financeView(w: World, svc: string): View {
     const limit = loanLimit(w);
     groups.push({
       title: "İhtiyaç kredisi",
-      note: f.loan ? "Taksit günü para vadesiz hesabında olmalı. Üç taksit gecikirse banka icraya verir." : `Aylık faiz ${pct(LOAN_RATE * 100, 2)}. Bugün sana çıkan limit ${tl(limit)}.`,
+      note: f.loan ? "Taksit günü para vadesiz hesabında olmalı. Üç taksit gecikirse banka icraya verir." : `Aylık faiz ${pct(LOAN_RATE * 100, 2)}. Bugün sana çıkan limit ${tl(limit)}${onPayroll(p) ? "; bordron sayıldı" : ". Bordrolu işi olana daha çok verirler"}.`,
       lines: f.loan ? [["Kalan borç", tl(loanLeft(f))], ["Taksit", `${tl(f.loan.instalment)} · ${f.loan.paid}/${f.loan.months}`], ["Sıradaki taksit", dateText(f.loan.nextDue)], ["Geciken", String(f.loan.missed)]] : [],
       actions: f.loan
         ? [{ id: "taksit", label: `Taksit öde · ${tl(f.loan.instalment)}` }]

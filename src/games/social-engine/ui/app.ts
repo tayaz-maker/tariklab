@@ -260,6 +260,7 @@ function lookAhead(w: World, now: number): void {
 function goThere(w: World, to: Lead | Need | null): void {
   if (to && "app" in to && to.app && !to.at) {
     tel.app = to.app;
+    tel.arg = "tab" in to ? (to.tab ?? "") : "";
     return openPanel("phone");
   }
   if (!to?.at) return;

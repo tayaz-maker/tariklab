@@ -76,7 +76,7 @@ export const POSTS: Post[] = [
     card: "Ofis asistanı. Fotokopi makinesiyle iyi geçinen tercih edilir.",
   },
   {
-    id: "bakkal", way: "market", place: "daramcik/bakkal", name: "Çarşı Bakkalı", at: "Çarşı Bakkalı'nda", x: 22.5, y: 9.6, boss: "hatice", mate: "emre",
+    id: "bakkal", way: "market", place: "daramcik/bakkal", name: "Çarşı Bakkalı", at: "Çarşı Bakkalı'nda", x: 27.5, y: 9.6, boss: "hatice", mate: "emre",
     from: hm(8), to: hm(15, 30), days: SIX, tired: 28, eats: true, small: true, open: 50,
     rungs: [{ title: "Reyon görevlisi", pay: 1404, weeks: 0 }, { title: "Tezgâhtar", pay: 1560, weeks: 20, need: ["karizma", 3] }],
     card: "Reyona eleman. Veresiye defterini okuyup unutabilen biri.",

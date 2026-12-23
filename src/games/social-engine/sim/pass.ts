@@ -102,6 +102,7 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.kind === "alici") return s("is", `Aracına alıcı çıktı: ${tl(q.n!)} veriyor.`);
   if (q.kind === "elden") return s("is", `${from} ilanındaki mal için yazdı.`);
   if (q.kind === "iskolu") return s("isten", `${short(q.text)}`, { app: "is" });
+  if (q.kind === "ozlem") return s("aile", `${from} yazdı: “${short(q.text)}”`);
   if (q.kind === "isteklif") return s("is", `${from} sana iş bulmuş: “${short(q.text)}”`);
   if (q.from === "isyeri") return quiet.includes("is") ? null : s("is", `İş yerinden: “${short(q.text)}”`, { app: "is" });
   if (q.kind === "gece") return s("mesaj", "Gizli numaradan bir gece işi teklif edildi.");
