@@ -20,7 +20,7 @@ kaynağı en alttadır.
 | D9 | Spor salonu, hobi, birlikte dışarı çıkma, turnuva | [D9](#d9-beden-ve-boş-zaman) |
 | D10 | "Daramcık tamam" kapısı | [D10](#d10-kusursuzluk) |
 | W1–W3 | Dünyanın iskeleti: ikinci mahalle, taşınma, uzaktan mülk | [W1–W3](#w1w3-dünyanın-iskeleti) |
-| W4–W8 | İstanbul'un ilçeleri, Ankara, İzmir, diğer şehirler | [W4–W8](#w4w8-istanbul-ankara-izmir-türkiye) |
+| W4–W8 | İstanbul'un ilçeleri, Ankara, İzmir, diğer şehirler | [W4–W8](#w4w8-büyük-dünya) |
 
 ## 0. Her pakette aynı olan
 
@@ -349,7 +349,7 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
 
 ---
 
-## W4–W8 İstanbul, Ankara, İzmir, Türkiye
+## W4–W8 Büyük dünya
 
 **Kural:** her yeni yer başka bir **hayat** sunar, başka renkte aynı sokağı değil. Mahalle adları kurgudur; açılmadan önce gerçek bir mahalle adı olmadığı
 denetlenir, gerekirse değişir.
