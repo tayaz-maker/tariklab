@@ -2417,10 +2417,10 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 
 - **What:** on phones (up to 640 px wide, or a touch screen up to 500 px high) the small "right now" card looks for the free place nearest to its usual corner: nothing that is pressed (buttons, links, fields, tabs, menus, anything with a hand cursor) and no words under it. It may become narrower for that. Without room it is not shown and tries again a few seconds later.
 - **While it stands:** it fades in where it is instead of sliding over its neighbours, and leaves when the page scrolls, turns or opens something under it.
-- **Why:** at 390×844 the old corner covered a button or a menu on 76 of 155 screens of Racon, TC SIM, Boardworld, Apartman and Son Köy, and words on 130.
+- **Why:** at 390×844 the old corner covered a button or a menu on 76 of 155 screens of Racon, TC SIM, Boardworld, Apartman and Son Köy, and words on 130 (measured before Racon's new interface, which moved its own card under the top bar the same day).
 - **Unchanged:** every wider screen (same corner, size and look, compared point by point at 768, 1024, 1280 and 1920), the lines, how often they come at a desk, all game files.
 - **Files:** `public/games/shared/canlilik/motor.js`; new `scripts/canlilik-haber-browser.mjs` with its workflow `canlilik-haber`, two tests in `canlilik.test.mjs`.
-- **Proof:** 218 screens of the six games at 390×844 and the same tour at 360×640, 320×568 and 844×390: no control, menu or word covered; card shown on 4 of 5 screens at 390×844.
+- **Proof:** 217 screens of the six games at 390×844, Racon with its new interface, and the same tour at 360×640, 320×568 and 844×390: no control, menu or word covered; card shown on 187 of the 217.
 - Native follow-up: no.
 
 ## 2026-12-22 — ADDICTED source added to the repository
