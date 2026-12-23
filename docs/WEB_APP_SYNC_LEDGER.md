@@ -2485,7 +2485,7 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 
 ### 2026-12-23 — FETRET publication note (#480)
 
-- Workers Builds refused main `529928c5` (#480): several sessions' test runs shared the machines, and the exact-main `ci.yml` run was still going when the build's 15-minute wait ended. This docs-only merge publishes that tree once the run has passed. No code changed; the release guard still requires this exact SHA's runs to pass.
+- Workers Builds refused main `529928c5` (#480, FETRET) and then `6fde9f69` (#476, SOCIAL ENGINE): several sessions' test runs shared the machines, and the exact-main `ci.yml` runs were still going when the build's 15-minute wait ended. The run of `529928c5` passed afterwards. This docs-only merge publishes the tree with both once the run of `6fde9f69` has passed too. No code changed; the release guard still requires this exact SHA's runs to pass.
 
 ## 2026-12-22 — ADDICTED v15.2: realism and consistency
 
