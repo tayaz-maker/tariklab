@@ -2398,6 +2398,17 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/fetret-kayit-tasi.test.mjs`, `scripts/fetret-kayit-tasi-browser.mjs` (Chromium in CI through `fetret-browser.mjs`; WebKit with `--motor webkit`), slow-browser case in `scripts/fetret-harita-tuval-browser.mjs`.
 - Native follow-up: yes, if FETRET gets a standalone build (code import and export).
 
+## 2026-12-23 — HANEDANIAN: a new game under the same name
+
+- **What:** the settlement and queue game is replaced by a turn-based dynasty game. One turn is a year, a campaign a hundred years. The aim is on the screen all the time: 28 of the 54 votes of the Kurultai, held for three years. Forty-two provinces with real borders on a generated country map, seven rival houses, a family that is born, marries, ages and dies (faces are inherited), marches with the true odds shown, envoys, secret work, 50 written events with their consequences listed, land for relatives, three levels, a saga that can be kept, an ending for the win and for each way to lose.
+- **Why:** the old map generator drew vertical stripes, a campaign was 1,700 to 2,400 orders with an hour of pure waiting, and it could not be lost.
+- **Texts:** Turkish, English and Polish, about 1,200 sentences each, written by hand in the game folder; the game left the body translation layer and the liveliness layer.
+- **Saves:** new database `tariklab-hanedanian-2`. Saves of the first edition are neither read into the game nor deleted; the first screen offers them as a file. A browser that has the first edition installed switches to the new game by itself on the next visit.
+- **Self-contained:** no shared runtime, no PixiJS; fonts Alegreya and Alegreya Sans (OFL 1.1) in the folder. Silent.
+- **Unchanged:** route, title, icon position and card text on the portal; the original HANEDAN (`legacy.html`) and its saves; all other games.
+- **Proof:** `node --test scripts/hanedanian-*.test.mjs`, `hanedanian-browser.mjs` (two desktops, two phones, languages, offline, damaged save), `hanedanian-quality-browser.mjs` (14 sizes on the built site), campaign probe on 24 countries and three levels, a real upgrade from the installed first edition.
+- Native follow-up: yes, if HANEDANIAN gets a standalone build (it is a different game now).
+
 ## 2026-12-23 — Shared liveliness layer: the news card finds free ground on phones
 
 - **What:** on phones (up to 640 px wide, or a touch screen up to 500 px high) the small "right now" card looks for the free place nearest to its usual corner: nothing that is pressed (buttons, links, fields, tabs, menus, anything with a hand cursor) and no words under it. It may become narrower for that. Without room it is not shown and tries again a few seconds later.
@@ -2473,4 +2484,14 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Third party:** gifenc 1.0.3 (MIT, Matt DesLauriers) is vendored unmodified in `src/games/addicted/kutuphane/` and embedded with its licence text; nothing is loaded from the network.
 - **Unchanged:** balance, save format, 18+ gate, support lines, silence. The card carries no dose, method or supply information.
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15d.py` (window and files, in Chrome and in WebKit), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
+- Native follow-up: no.
+
+## 2026-12-23 — ADDICTED v15.4: phone feel and worst-case data
+
+- **Phone:** `public/games/addicted/index.html` no longer flashes grey on a tap; every control has its own pressed look instead. Hover styles apply only to a mouse, so a tapped button does not stay lit. Pulling down neither refreshes nor moves the page behind a window. The page can be zoomed with two fingers (`user-scalable=no` is gone), on the map too. Full heights follow the visible screen (`dvh`), and controls keep clear of the notch and the home bar.
+- **Fixed with worst-case data:** on phones the money box covered part of the day box whenever salary and debt were shown together; the bottom bar touched the screen edge and broke its label in two at 360 to 393 px; a long unbroken name, the tabs and the skill list pushed the character window sideways at 320 px; the small pixel font drew Ü as U.
+- **Street:** a vehicle that has passed its stop line now counts as inside the crossing, and vehicles see a crossing pedestrian in time. Twelve simulated hours without an overlap; before, a few seconds in every twenty minutes.
+- **Held up, not touched:** the name field (already 16 px), escaping of names, big sums, empty lists, ending titles, the card and its GIF.
+- **Unchanged:** balance, saves, texts, look on other screens (every element's box compared on fifteen screens at four sizes).
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15e.py`. What only a real phone can show is listed in `docs/addicted/README.md` and is not claimed here.
 - Native follow-up: no.

@@ -22,7 +22,8 @@ const slots = (s) =>
     .join(",");
 
 test("every covered game loads the Polish body layer with its own dictionary", () => {
-  assert.ok(games.length >= 17, "covered games");
+  // HANEDANIAN left the layer: it ships its own Polish text file.
+  assert.ok(games.length >= 16, "covered games");
   for (const game of games) {
     const html = read(`public/games/${game}/index.html`);
     assert.match(

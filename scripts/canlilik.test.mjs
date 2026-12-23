@@ -1,5 +1,5 @@
 // Shared liveliness layer (public/games/shared/canlilik): parsing helpers, the
-// nine game profiles, their page wiring and the TR/EN/PL completeness of every
+// eight game profiles, their page wiring and the TR/EN/PL completeness of every
 // line a player can read. The layer is presentation-only; this keeps it so.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -16,7 +16,6 @@ const PAGES = {
   apartman: ["../public/games/apartman/index.html", "../shared/canlilik/"],
   "son-kasaba": ["../public/games/son-kasaba/index.html", "../shared/canlilik/"],
   racon: ["../public/games/racon/index.html", "../shared/canlilik/"],
-  hanedanian: ["../public/games/hanedanian/index.html", "../shared/canlilik/"],
   "tc-sim": ["../public/games/tc-sim/index.html", "../shared/canlilik/"],
   "tc-sim-boardworld": ["../public/games/tc-sim-boardworld/index.html", "../shared/canlilik/"],
   fetret: ["../public/games/fetret/arayuz/v2/index.html", "../../../shared/canlilik/"],
@@ -124,7 +123,8 @@ const profileFiles = readdirSync(DIR).filter(
   (name) => name.endsWith(".js") && name !== "motor.js" && name !== "sahne.js",
 );
 
-test("nine game profiles, one per active game", () => {
+// ADDICTED and HANEDANIAN draw and animate everything themselves.
+test("eight game profiles, one per game that uses the layer", () => {
   assert.deepEqual(
     profileFiles.map((name) => name.replace(/\.js$/, "")).sort(),
     [...Object.keys(PAGES), "cete-savaslari"].sort(),

@@ -61,12 +61,11 @@ test('retirement evicts only same-origin JITEM cache entries and never touches s
   }
 });
 
-test('retained HANEDANIAN and TC SIM import their existing shared modules, never the JITEM atlas chunk', () => {
-  const han = read('public/games/hanedanian/map-pixi.js');
-  assert.match(han, /import\('\.\.\/shared\/pixi-adapter.js'\)/);
+test('HANEDANIAN draws its own map and TC SIM imports its existing shared modules, never the JITEM atlas chunk', () => {
+  assert.doesNotMatch(read('public/games/hanedanian/map.js'), /pixi/i);
   assert.match(read('public/games/shared/pixi-adapter.js'), /\/vendor\/pixi\/pixi-8\.21\.0\.min\.mjs/);
   assert.match(read('public/games/tc-sim/js/desk.js'), /\.\.\/\.\.\/shared\/management-desk.js/);
-  for (const path of ['public/games/hanedanian/map.js', 'public/games/hanedanian/map-pixi.js', 'public/games/shared/pixi-adapter.js', 'public/vendor/pixi/pixi-8.21.0.min.mjs', 'public/games/tc-sim/js/state.js', 'public/games/shared/management-desk.js']) {
+  for (const path of ['public/games/hanedanian/map.js', 'public/games/hanedanian/app.js', 'public/games/shared/pixi-adapter.js', 'public/vendor/pixi/pixi-8.21.0.min.mjs', 'public/games/tc-sim/js/state.js', 'public/games/shared/management-desk.js']) {
     assert.ok(existsSync(path), path); assert.doesNotMatch(read(path), /jitem-derin-ag|atlas-pixi-Dilx3yA8/);
   }
 });
