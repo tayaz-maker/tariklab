@@ -641,15 +641,21 @@ try {
     await tp.waitForTimeout(2500);
     const to = await se(tp, () => [window.__se.world().player.x, window.__se.world().player.y]);
     assert.ok(Math.hypot(to[0] - from[0], to[1] - from[1]) > 0.8, `a tap on the ground walks the player there (${from} → ${to})`);
-    // beside someone: the prompt is a button
-    await se(tp, () => {
-      const w = window.__se.world(),
-        n = w.npcs.find((q) => !q.hidden && q.pi >= q.path.length);
-      w.player.x = n.x + 0.5;
-      w.player.y = n.y;
-      w.player.mx = w.player.my = 0;
-    });
-    await tp.waitForFunction(() => !document.querySelector("#prompt").hidden && /konuş/.test(document.querySelector("#prompt").getAttribute("aria-label")), null, { timeout: 8000 });
+    // beside someone: the prompt is a button. On a slow machine whoever was chosen may have walked off before the picture
+    // catches up, so the player is stood beside somebody else until one of them is still there
+    await tp.waitForFunction(
+      () => {
+        const el = document.querySelector("#prompt");
+        if (!el.hidden && /konuş/.test(el.getAttribute("aria-label") ?? "")) return true;
+        const w = window.__se.world(),
+          still = w.npcs.filter((q) => !q.hidden && q.pi >= q.path.length && !q.goal),
+          n = still[(window.__beside = (window.__beside ?? -1) + 1) % still.length];
+        Object.assign(w.player, { x: n.x + 0.5, y: n.y, mx: 0, my: 0 });
+        return false;
+      },
+      null,
+      { timeout: 20000, polling: 900 },
+    );
     await tp.tap("#prompt");
     await tp.waitForSelector("#talk:not([hidden])");
     await tp.screenshot({ path: join(out, "touch-talk.png") });
