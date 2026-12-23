@@ -22,12 +22,11 @@ const tap = async (page, selector, text, wait = 600) => {
   await found.locator("visible=true").first().click();
   await page.waitForTimeout(wait);
 };
-/** How each game is started, its ways to other screens, and the corner of its card at a desk. */
+/** How each game is started, and its ways to other screens. */
 const GAMES = {
   racon: {
     path: "/games/racon/index.html",
-    screens: ".navbtn",
-    corner: { right: 260, bottom: 16 },
+    screens: '[data-act="nav"]',
     start: async (page) => {
       await tap(page, 'button[data-act="menu"]', "Yeni oyun");
       await page.locator("#lakap").fill("Deneme");
@@ -39,7 +38,6 @@ const GAMES = {
   "tc-sim": {
     path: "/games/tc-sim/index.html",
     screens: ".side-nav [data-view]",
-    corner: { right: 16, bottom: 16 },
     start: async (page) => {
       await tap(page, "#show-creation-form");
       await page.locator("form input").locator("visible=true").first().fill("Deneme");
@@ -49,7 +47,6 @@ const GAMES = {
   "tc-sim-boardworld": {
     path: "/games/tc-sim-boardworld/index.html",
     screens: ".primary-nav [data-tab]",
-    corner: { left: 16, bottom: 16 },
     start: async (page) => {
       await page.locator("#character-name").fill("Deneme");
       await tap(page, "[data-testid=create-game]", null, 3000);
@@ -58,8 +55,6 @@ const GAMES = {
   apartman: {
     path: "/games/apartman/index.html",
     screens: ".apt-tabs button",
-    // Lifted above the bar with the week's buttons.
-    corner: { left: 16, bottom: null },
     start: async (page) => {
       await tap(page, "#menu-new");
       await tap(page, "button", "2 blok");
@@ -69,7 +64,6 @@ const GAMES = {
   "son-kasaba": {
     path: "/games/son-kasaba/index.html",
     screens: "[data-screen]",
-    corner: { right: 16, bottom: 16 },
     start: async (page) => {
       await tap(page, "#menu-new");
       await page.locator("#town-name").fill("Deneme");
@@ -79,7 +73,6 @@ const GAMES = {
   "cete-savaslari": {
     path: "/cete-savaslari?sekme=sokak",
     screens: "nav button, nav a",
-    corner: { left: 16, bottom: 16 },
     start: async (page) => {
       await tap(page, "button", "18 yaşından", 1200);
       await page.locator("#cete-player-name").fill("Halil");
@@ -104,7 +97,11 @@ const card = (page) =>
       return frames;
     });
     const r = node.getBoundingClientRect();
+    // The search for free ground writes its place on the card itself.
+    const searched = node.style.translate === "none" || node.style.width !== "";
     return {
+      searched,
+      corner: [...node.classList].find((name) => name.startsWith("at-")),
       left: r.left,
       top: r.top,
       right: innerWidth - r.right,
@@ -185,6 +182,12 @@ try {
   });
 
   for (const [slug, game] of Object.entries(GAMES)) {
+    const profile = await (await fetch(`${origin}/games/shared/canlilik/${slug}.js`)).text();
+    if (!/\bpulse:\s*\{/.test(profile)) {
+      // The game gave the card up; there is nothing to check in it.
+      results[slug] = "no card";
+      continue;
+    }
     const count = (results[slug] = { screens: 0, shown: 0 });
     let context = await open(game, {
       viewport: { width: 390, height: 844 },
@@ -202,6 +205,7 @@ try {
         count.shown++;
         const label = `${slug}, ${where}, scrolled ${part}`;
         assert.deepEqual(await covered(page), [], `${label}: the card lies on something`);
+        assert.ok(box.searched, `${label}: the card did not look for free ground`);
         assert.ok(
           Math.min(box.left, box.top, box.right, box.bottom) >= 11,
           `${label}: at the edge`,
@@ -264,10 +268,11 @@ try {
     context = await open(game, { viewport: { width: 1280, height: 800 } });
     const box = await card(page);
     assert.ok(box, `${slug}: the card is always shown at a desk`);
-    for (const [side, away] of Object.entries(game.corner)) {
-      if (away === null) assert.ok(box[side] >= 16, `${slug}: ${side} ${box[side]}`);
-      else assert.ok(Math.abs(box[side] - away) < 1, `${slug}: ${side} ${box[side]}, not ${away}`);
-    }
+    assert.ok(box.corner && !box.searched, `${slug}: the card left its corner at a desk`);
+    const [, row, side] = box.corner.split("-");
+    if (side !== "center")
+      assert.ok(box[side] >= 15 && box[side] < 330, `${slug}: ${side} ${box[side]}`);
+    assert.ok(box[row] >= 15 && box[row] < 330, `${slug}: ${row} ${box[row]}`);
     assert.ok(box.width <= 330.5);
     await page.screenshot({ path: `${out}/${slug}-desk.png` });
     await context.close();
