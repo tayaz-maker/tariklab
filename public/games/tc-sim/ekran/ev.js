@@ -10,7 +10,8 @@ import { firsat, oneriler } from "./oner.js?v=10";
 import { portre } from "./portre.js?v=10";
 import { gorunumOf } from "./gorunum.js?v=10";
 import { kacir, sec, soz, tarihParca } from "./dil.js?v=10";
-import { evDonemi, evinTarifi, kucukYol, sahne, sahneBagla, sahneDurdur } from "./sahne.js?v=10";
+import { kartGorseli } from "./resim.js?v=10";
+import { evDonemi, evinTarifi, sahne, sahneBagla, sahneDurdur } from "./sahne.js?v=10";
 
 export const ruhHali = (state) => (state.health.stress >= 65 ? "gergin" : state.health.energy < 35 || state.health.health < 35 ? "dusuk" : "iyi");
 export const kalanZaman = (state) => Math.max(0, getWeeklyActivityLimit(state) - state.weekly.used);
@@ -42,7 +43,7 @@ export function zamanHtml(state) {
 
 function oneriHtml(state, o, money) {
   const kart = kararKarti(o.id);
-  return `<li><button type="button" class="oneri" data-decision="${o.id}"><span class="oneri-simge s-${kart.raf}" style="--yer:url('${kucukYol(state, kart)}')">${ikon(kart.simge)}</span><span class="oneri-ad"><strong>${kacir(o.title)}</strong><small>${kacir(o.neden || kart.metin)}</small></span><span class="oneri-etki">${etkiHtml(etkiler(o.detail, o.id), money, 2)}</span></button></li>`;
+  return `<li><button type="button" class="oneri" data-decision="${o.id}">${kartGorseli(state, o.id, kart)}<span class="oneri-ad"><strong>${kacir(o.title)}</strong><small>${kacir(o.neden || kart.metin)}</small></span><span class="oneri-etki">${etkiHtml(etkiler(o.detail, o.id), money, 2)}</span></button></li>`;
 }
 
 /** One line about the week that just ended; the whole leaf opens behind it. */

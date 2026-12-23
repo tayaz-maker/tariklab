@@ -89,7 +89,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   const ORT = { double: { side: T.DoubleSide } };
   const M = {
     mat: std(), ahsap: std({ roughness: 0.5 }), kumas: std({ roughness: 0.96, ...ORT.double }), deri: std({ roughness: 0.45 }), cini: std({ roughness: 0.18 }), emaye: std({ roughness: 0.32 }), parlak: std({ roughness: 0.28 }),
-    metal: std({ roughness: 0.3, metalness: 0.75 }), bakir: std({ roughness: 0.28, metalness: 0.7 }), yaprak: std({ roughness: 0.55, ...ORT.double }), ten: std({ roughness: 0.58 }),
+    camsi: std({ roughness: 0.07, metalness: 0.25 }), camlamba: std({ roughness: 0.08, metalness: 0.25 }), camkirmizi: std({ roughness: 0.1, emissive: 0x5a0408, emissiveIntensity: 0.7 }), metal: std({ roughness: 0.3, metalness: 0.75 }), bakir: std({ roughness: 0.28, metalness: 0.7 }), yaprak: std({ roughness: 0.55, ...ORT.double }), ten: std({ roughness: 0.58 }),
     cam: quiet(new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, roughness: 0.06, depthWrite: false }), 4), camkapak: quiet(new T.MeshStandardMaterial({ color: 0xdfeaf0, transparent: true, opacity: 0.12, roughness: 0.04, depthWrite: false }), 4), cay: std({ roughness: 0.12, transparent: true, opacity: 0.92 }),
     isik: new T.MeshBasicMaterial({ vertexColors: true }), kor: new T.MeshBasicMaterial({ vertexColors: true }), ekran: new T.MeshBasicMaterial({ toneMapped: false }), telefonekran: new T.MeshBasicMaterial({ color: 0x7fb2d9 }), bilgisayar: new T.MeshBasicMaterial({ color: 0x4c86b8 }),
     abajur: std({ ...ORT.double, roughness: 0.9, emissive: 0xffc987, emissiveIntensity: 0.05 }), ayna: new T.MeshStandardMaterial({ color: 0xe8f0f2, metalness: 0.9, roughness: 0.08 }),
@@ -285,7 +285,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     shell(g, b, own, d);
     if (!set.acik) { pencere(b, own, { ...d, home: "set" }, true); g.add(manzara.mesh); }
     set.kur(b, {
-      levha: d.levha || "",
+      levha: d.levha || "", arac: d.arac || null,
       kagit: (key, make) => { const name = `m-${key}`; M[name] ??= new T.MeshStandardMaterial({ roughness: 0.8, map: tex(name, make) }); return name; },
       zemin: (key, make, w, z, x, y, zz, rep) => { const m = new T.Mesh(plane(w, z), new T.MeshStandardMaterial({ map: tex(`z-${key}`, make, rep), roughness: 0.92 })); m.rotation.x = -RY; m.position.set(x, y + 0.002, zz); m.receiveShadow = true; g.add(m); },
     });
@@ -352,19 +352,26 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   }
 
   // ---- portraits: the same people, sitting for a picture ----
-  let atolye = null;
-  function yuz(look, { w = 208, h = 224 } = {}) {
+  const atolyeler = {};
+  /** `look.tam` asks for the whole figure instead of the face. */
+  function yuz(look) {
     if (dead) return "";
+    const tam = Boolean(look.tam), [w, h] = tam ? [420, 640] : [208, 224]; let atolye = atolyeler[tam ? "boy" : "yuz"];
     if (!atolye) {
       const s = new T.Scene(), cam = new T.PerspectiveCamera(17, w / h, 0.3, 12), key = new T.DirectionalLight(0xffe2bd, 3.1), rim = new T.DirectionalLight(0xffb866, 5.2), cool = new T.DirectionalLight(0x86b4e6, 1.1), soft = new T.HemisphereLight(0xdfeaff, 0x6a5040, 0.62);
       key.position.set(-1.5, 1.6, 2.2); rim.position.set(2.0, 1.3, -1.7); cool.position.set(2.4, 0.2, 1.4); s.add(key, rim, cool, soft); s.environment = scene.environment; s.environmentIntensity = 0.3; s.background = new T.Color(0x3a5160);
       const film = createSinema(T, renderer, { samples: 4 }), out = new T.WebGLRenderTarget(w, h, { depthBuffer: false }); film.size(w, h);
       Object.assign(film.U.pos, { value: 1.16 }); film.U.bloom.value = 0.22; film.U.vig.value = 0.42; film.U.grain.value = 0; film.U.focus.value = [0.5, 0.5, 0.2, 0.2];
-      atolye = { s, cam, film, out, w, h };
+      if (tam) { // the whole figure stands on a pool of light
+        s.background = new T.Color(0x18242d); film.U.vig.value = 0.2; film.U.pos.value = 1.05;
+        const g = new T.CircleGeometry(0.9, 48), n = g.attributes.position.count, c = new Float32Array(n * 3), A = new T.Color(0x6a5c4a), B = s.background; for (let i = 0; i < n; i++) { const q = i ? B : A; c.set([q.r, q.g, q.b], i * 3); } g.setAttribute("color", new T.BufferAttribute(c, 3)); const m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true })); m.rotation.x = -RY; m.position.y = -0.002; s.add(m);
+        const g2 = new T.CircleGeometry(0.3, 40), c2 = new Float32Array(g2.attributes.position.count * 4).fill(0); c2[3] = 0.62; g2.setAttribute("color", new T.BufferAttribute(c2, 4)); const m2 = new T.Mesh(g2, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })); m2.rotation.x = -RY; m2.scale.set(1.15, 0.7, 1); m2.position.y = 0.001; s.add(m2);
+      }
+      atolye = atolyeler[tam ? "boy" : "yuz"] = { s, cam, film, out, w, h };
     }
     const { s, cam, film, out } = atolye, f = createInsan(T, insanM, look, {}), k = f.scale;
-    f.place(0, 0, -0.32, 0); f.set("ayakta", true); s.add(f.root); f.root.updateMatrixWorld(true); f.headAt(v);
-    const big = look.boy === "bebek" ? 1.5 : look.boy === "cocuk" ? 1.3 : look.boy === "ergen" ? 1.1 : 1, y = v.y - (0.34 - 0.15 * big) * k, d = 1.52 * k * big; cam.position.set(0.02, y + 0.04, d); cam.lookAt(0, y - 0.035 * k * big, 0); cam.updateMatrixWorld();
+    f.place(0, 0, tam ? -0.42 : -0.32, 0); f.set(tam && look.boy !== "bebek" && look.boy !== "cocuk" ? "bel" : "ayakta", true); s.add(f.root); f.root.updateMatrixWorld(true); f.headAt(v);
+    const big = look.boy === "bebek" ? 1.5 : look.boy === "cocuk" ? 1.3 : look.boy === "ergen" ? 1.1 : 1, y = v.y - (0.34 - 0.15 * big) * k, d = 1.52 * k * big; cam.position.set(0.02, y + 0.04, d); cam.lookAt(0, y - 0.035 * k * big, 0); if (tam) { cam.position.set(0, 1.02 * k, 6.35 * k); cam.lookAt(0, 0.79 * k, 0); } cam.updateMatrixWorld();
     const shadow = renderer.shadowMap.needsUpdate; renderer.shadowMap.needsUpdate = false; film.draw(s, cam, out);
     const px = new Uint8Array(atolye.w * atolye.h * 4); renderer.readRenderTargetPixels(out, 0, 0, atolye.w, atolye.h, px); renderer.setRenderTarget(null); renderer.shadowMap.needsUpdate = shadow;
     s.remove(f.root); f.dispose();
@@ -457,7 +464,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   function setState(d) {
     const first = !desc, moved = first || desc.home !== d.home; desc = { ...d, set: MEKAN[d.home] || null, weather: d.weather || havaOf(d.year, d.month, d.week, d.city), donem: d.donem };
     manzara.set({ city: desc.city, donem: desc.donem, season: mevsimOf(desc.month), weather: desc.weather });
-    const key = JSON.stringify([desc.donem, desc.home, desc.levha, desc.owned, desc.lifestyle, desc.bills, desc.icra, desc.diploma, desc.studying, Boolean(desc.job), desc.baby, desc.kids, desc.married, desc.boxes, desc.couple, desc.cat, desc.year < 1996, desc.year < 2004, desc.year < 2006, desc.year >= 2008]);
+    const key = JSON.stringify([desc.donem, desc.home, desc.levha, desc.arac, desc.owned, desc.lifestyle, desc.bills, desc.icra, desc.diploma, desc.studying, Boolean(desc.job), desc.baby, desc.kids, desc.married, desc.boxes, desc.couple, desc.cat, desc.year < 1996, desc.year < 2004, desc.year < 2006, desc.year >= 2008]);
     const leaf = tex(`yaprak|${desc.leaf.day}|${desc.leaf.month}`, () => D.takvim(desc.leaf.day, desc.leaf.month));
     if (key !== buildKey) { buildKey = key; kur(desc); roomKey = key; roomSet = Boolean(desc.set); shadowsDirty = true; }
     if (M.takvim) { M.takvim.map = leaf; M.takvim.needsUpdate = true; }
@@ -499,7 +506,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     pause(on) { if (paused === on) return; paused = on; if (on) { cancelAnimationFrame(raf); raf = 0; } else { awake = performance.now(); wake(); } },
     render: (dt = 0.016) => draw(dt), tick: (dt) => room && tick(dt), resize, turn(y, e = 0) { yaw = yawGoal = y; tilt = tiltGoal = e; },
     info: () => ({ level, ratio: ratioCap, people: people.size, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, frame: Math.round(frameMs * 10) / 10, sade: sadelik, gun: gunNow, weather: desc?.weather, donem: desc?.donem }),
-    destroy() { if (dead) return; dead = true; if (room) { scene.remove(room); at(room); } for (const o of saklanan.values()) at(o.room); cancelAnimationFrame(raf); watcher.disconnect(); document.removeEventListener("visibilitychange", visibility); for (const p of people.values()) p.fig.dispose(); for (const t of textures.values()) t.dispose(); manzara.dispose(); sinema.dispose(); atolye?.film.dispose(); atolye?.out.dispose(); huzme.geometry.dispose(); toz.geometry.dispose(); scene.environment?.dispose(); for (const m of [...Object.values(M), ...Object.values(insanM), huzme.material, toz.material, tavanM]) m.dispose?.(); for (const n of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) canvas.removeEventListener(n, { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up }[n]); canvas.removeEventListener("webglcontextlost", lost); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); },
+    destroy() { if (dead) return; dead = true; if (room) { scene.remove(room); at(room); } for (const o of saklanan.values()) at(o.room); cancelAnimationFrame(raf); watcher.disconnect(); document.removeEventListener("visibilitychange", visibility); for (const p of people.values()) p.fig.dispose(); for (const t of textures.values()) t.dispose(); manzara.dispose(); sinema.dispose(); for (const a of Object.values(atolyeler)) { a.film.dispose(); a.out.dispose(); a.s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); } huzme.geometry.dispose(); toz.geometry.dispose(); scene.environment?.dispose(); for (const m of [...Object.values(M), ...Object.values(insanM), huzme.material, toz.material, tavanM]) m.dispose?.(); for (const n of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) canvas.removeEventListener(n, { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up }[n]); canvas.removeEventListener("webglcontextlost", lost); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); },
   };
 }
 

@@ -101,7 +101,8 @@ const ISYERI = {
   hastane: "nurse_aide pharmacy_tech nurse nurse_senior doctor_res", sinif: "teacher_aide teacher academic_asst", resmi: "bank_teller clerk_public",
 };
 const ISTEN = new Map(Object.entries(ISYERI).flatMap(([yer, ids]) => ids.split(" ").filter(Boolean).map((id) => [id, yer])));
-export const isYeri = (state) => ISTEN.get(state.career?.jobId) || "is";
+export const yerOf = (jobId) => ISTEN.get(jobId) || "is";
+export const isYeri = (state) => yerOf(state.career?.jobId);
 const ONLUK = { carsi: { onluk: 0x1f6f4f }, kafe: { onluk: 0x2a2b2d }, kuafor: { onluk: 0x3f3a4a }, atolye: { ust: 0x2f5f8a, alt: 0x2f4a6a, etek: undefined }, hastane: { ust: 0x8fc7bd, hirka: 0xf4f6f6 } };
 /** What the player wears at work. In an office the red top stays under a jacket. */
 export const isKiyafeti = (state) => ({ ...oyuncuGorunumu(state), ...(ONLUK[isYeri(state)] || (state.career?.jobId === "security" ? { ust: 0x24304a, sapka: 0x1f2a44 } : isYeri(state) === "is" ? { hirka: 0x2f3742 } : {})) });

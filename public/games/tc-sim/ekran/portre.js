@@ -9,7 +9,7 @@ const hex = (n) => `#${(n ?? 0x3f6277).toString(16).padStart(6, "0")}`;
 // Once the room can draw, the same people sit for a real portrait; the drawing stays for devices without it.
 const CEKIM = new Map(), sira = new Map();
 let cizen = null, saat = 0;
-const yuzAdi = (look, ruh) => JSON.stringify([ruh, look.ten, look.sac, look.tarz, look.boy, look.kadin, look.ust, look.hirka, look.yaka, look.onluk, look.sakal, look.biyik, look.gozluk, look.sapka, look.ortu, look.genis, look.etek && 1]);
+const yuzAdi = (look, ruh, tam) => JSON.stringify([tam ? "boy" : "", ruh, look.ten, look.sac, look.tarz, look.boy, look.kadin, look.ust, look.hirka, look.yaka, look.onluk, look.sakal, look.biyik, look.gozluk, look.sapka, look.ortu, look.genis, look.etek && 1]);
 /** `draw(look)` returns a picture; the room hands it over when it is ready and takes it back when it goes. */
 export function portreCizeni(draw) { cizen = draw; if (cizen) cek(); }
 function cek() {
@@ -26,10 +26,11 @@ function cek() {
 }
 
 /** `ruh`: iyi, dusuk or gergin changes brows and mouth. */
-export function portre(look, { ruh = "iyi", zemin = "#263641", etiket = "" } = {}) {
-  const key = yuzAdi(look, ruh), done = CEKIM.get(key);
+/** `tam`: the whole figure, where the room can draw it; the bust stands in until then. */
+export function portre(look, { ruh = "iyi", zemin = "#263641", etiket = "", tam = false } = {}) {
+  const key = yuzAdi(look, ruh, tam), done = CEKIM.get(key);
   if (done) return `<img class="portre" src="${done}" alt="${etiket}"${etiket ? "" : ' aria-hidden="true"'} draggable="false">`;
-  if (typeof window !== "undefined" && typeof document !== "undefined") { sira.set(key, { ...look, ruh }); cek(); }
+  if (typeof window !== "undefined" && typeof document !== "undefined") { sira.set(key, { ...look, ruh, tam }); cek(); }
   const ten = TEN[look.ten ?? 1], golge = GOLGE[look.ten ?? 1], sac = SAC[look.sac] || "#231b18", ust = hex(look.ust), t = look.tarz || "kisa", kid = look.boy === "bebek" || look.boy === "cocuk";
   const back = [], front = [];
   if (look.boy === "bebek") { /* a baby has a curl, not a hairstyle */ }

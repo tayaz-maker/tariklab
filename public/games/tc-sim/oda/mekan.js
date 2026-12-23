@@ -5,6 +5,7 @@
  */
 import { canvas, duvar, mix, parquet } from "./doku.js";
 import * as E from "./esya.js";
+import { araba } from "./arac.js";
 import { binaLevhasi } from "../ekran/bina.js?v=10";
 
 const RY = Math.PI / 2, font = (size, weight = 800) => `${weight} ${size}px Besley, Georgia, serif`;
@@ -44,7 +45,7 @@ const raf = (b, x, z, len, tones, turn = 0) => b.at([x, 0, z], turn, () => { b.b
 
 const A = Math.SQRT1_2;
 /** Two people who talk, side by side for the camera: the player on the left, the other on the right, both half turned to the viewer. */
-const ikili = (x, z, half = 0.5, pose = "ayakta", h = 0) => ({ sen: { x: x - A * half, z: z + A * half, face: 1.5, pose, h }, kim: { x: x + A * half, z: z - A * half, face: 0.06, pose, h } });
+const ikili = (x, z, half = 0.5, pose = "ayakta", h = 0) => ({ sen: { x: x - A * half, z: z + A * half, face: 1.5, pose, h }, kim: { x: x + A * half, z: z - A * half, face: 0.06, pose: pose === "ayakta" ? "anlat" : pose, h } });
 /** Somebody behind a desk or a counter at (x, z), turned a little to the left, and the player in front of it. */
 const TEZGAH = -0.35, onunde = (x, z, d = 1.18, yan = 0.3) => [x + Math.sin(TEZGAH) * d - Math.cos(TEZGAH) * yan, z + Math.cos(TEZGAH) * d + Math.sin(TEZGAH) * yan];
 const tezgahli = (x, z, pose, d, yan, h = 0) => { const [px, pz] = onunde(x, z, d, yan); return { sen: { x: px, z: pz, face: 1.8, pose: "ayakta" }, kim: { x, z, face: TEZGAH, pose, h } }; };
@@ -90,7 +91,8 @@ export const MEKAN = {
     kur(b, kit) {
       sokakBoyu(b, kit, [0xd9b98c, 0xb98a78, 0x9fb0a6]); kit.zemin("kaldirim", kaldirim, 26, 1.7, 0, 0.055, -1.38, [19.6, 1.3]); b.box("mat", 0x9c968a, [26, 0.055, 1.7], [0, 0, -1.38], { r: 0.006 }); b.box("mat", 0xc4bdb0, [26, 0.075, 0.08], [0, 0, -0.5], { r: 0.01 });
       agac(b, 2.5, -0.95); lamba(b, -2.9, -0.7);
-      b.at([0.35, 0, 1.4], 0.02, () => { b.box("parlak", 0x2f6f86, [2.1, 0.36, 0.86], [0, 0.2, 0], { r: 0.11 }); b.box("parlak", 0x2f6f86, [1.14, 0.4, 0.78], [-0.08, 0.5, 0], { r: 0.13 }); b.box("mat", 0x26313a, [1.0, 0.27, 0.8], [-0.08, 0.57, 0], { r: 0.05 }); for (const x of [-0.66, 0.66]) for (const z of [-0.4, 0.4]) { b.add(tekerlek(), "mat", 0x1f1d1c, [x, 0.19, z]); b.add(tekerlek(0.55), "metal", 0xc9cdd0, [x, 0.19, z * 1.03]); } for (const z of [-0.28, 0.28]) { b.ball("isik", 0xffefc4, 0.05, [1.04, 0.4, z], { scale: [0.5, 1, 1] }); b.ball("parlak", 0xb8252c, 0.045, [-1.04, 0.42, z], { scale: [0.5, 1, 1] }); } b.box("metal", 0xc9cdd0, [0.04, 0.06, 0.8], [1.05, 0.24, 0], { r: 0.01 }); });
+      // The car at the kerb: the player's own if there is one, a neighbour's otherwise.
+      b.at([-2.9, 0, 0.28], 0.0, () => araba(b, kit.arac || { kind: "kucuk", colour: 0x2f6f86 }), 0.78); b.at([3.4, 0, 0.3], 0.02, () => araba(b, { kind: "orta", colour: 0xd8d4c8 }), 0.78); b.at([-7.2, 0, 0.26], 0.02, () => araba(b, { kind: "kucuk", colour: 0xe0a93a }), 0.78); b.at([-5.2, 0, -5.4], 1.45, () => araba(b, { kind: "orta", colour: 0x8f1f24 }), 0.78);
       b.box("ahsap", 0x7a5236, [1.0, 0.04, 0.3], [1.95, 0.46, -1.9], { r: 0.01 }); for (const s of [-1, 1]) b.box("metal", 0x2a2b2d, [0.04, 0.42, 0.28], [1.95 + s * 0.42, 0.05, -1.9]);
     },
   },

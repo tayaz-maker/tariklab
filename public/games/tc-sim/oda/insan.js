@@ -59,7 +59,7 @@ function build(T, material, look) {
     J.kucak = part((b) => { b.box("kumas", skirt, [0.29, 0.13, 0.42], [0, -0.075, 0.15], { r: 0.055, ...J0 }); b.box("kumas", skirt, [0.3, 0.26, 0.07], [0, -0.29, 0.335], { r: 0.03, shade: 0.16, ...J0 }); });
     J.kucak.visible = false; J.hips.add(J.etek, J.kucak);
   }
-  const face = yuz(woman, child, look.genis ? 1.05 : 1);
+  const face = yuz(woman, child, look.genis ? 1.05 : 1), lids = [];
   J.head = part((b) => {
     const C = [0, 0.142, 0], on = (x, y) => { const dy = Math.max(-1, Math.min(1, y / (y > 0 ? 0.142 : child ? 0.132 : 0.146))), dx = x / Math.max(0.02, face(1, dy, 0)[0]), dz = Math.sqrt(Math.max(0, 1 - dx * dx - dy * dy)); return face(dx, dy, dz)[2]; };
     b.add(form(face, 44, 34), "ten", skin, C, J0);
@@ -73,9 +73,9 @@ function build(T, material, look) {
       b.ball("goz", 0x120c0a, er * 0.42, P(look2, 0.0005, er * 0.74), { w: 12, h: 8, scale: [1, 1.05, 0.5], ...J0 });
       b.ball("isik", 0xffffff, er * 0.16, P(look2 + 0.0052, 0.0068, er * 0.87), { w: 8, h: 6, ...J0 });
       // Lids: the upper one rests low, the lower one only carries the eye.
-      b.add(form((dx, dy, dz) => [dx * er * 1.1, dy * er * 1.14, dz * er * 0.98], 20, 8, 0, () => 1.12), "ten", tint(skin, 0.93), P(0, 0, 0), { rot: [old ? 0.3 : woman || child ? 0.0 : 0.1, 0, 0], ...J0 });
+      lids.push([x < 0 ? "R" : "L", P(0, 0, 0), (q) => { q.add(form((dx, dy, dz) => [dx * er * 1.1, dy * er * 1.14, dz * er * 0.98], 20, 8, 0, () => 1.12), "ten", tint(skin, 0.93), [0, 0, 0], { rot: [old ? 0.3 : woman || child ? 0.0 : 0.1, 0, 0], ...J0 });
       b.add(form((dx, dy, dz) => [dx * er * 1.08, dy * er * 1.12, dz * er * 0.95], 18, 6, 0, () => 0.9), "ten", tint(skin, 0.96), P(0, 0, 0), { rot: [Math.PI + 0.12, 0, 0], ...J0 });
-      { const L = []; for (let i = 0; i <= 6; i++) { const u = -0.95 + i * 0.317; L.push(P(Math.sin(u) * er * 1.09, Math.cos(u) * er * 0.3 + er * (old ? 0.22 : woman || child ? 0.46 : 0.38), Math.cos(u) * er * 0.97)); } b.bar("sac", woman ? 0x1b1311 : tint(brow, 0.6), L, woman ? 0.0032 : 0.0018, { sides: 5 }); }
+      { const L = []; for (let i = 0; i <= 6; i++) { const u = -0.95 + i * 0.317; L.push([Math.sin(u) * er * 1.09, Math.cos(u) * er * 0.3 + er * (old ? 0.22 : woman || child ? 0.46 : 0.38), Math.cos(u) * er * 0.97]); } q.bar("sac", woman ? 0x1b1311 : tint(brow, 0.6), L, woman ? 0.0032 : 0.0018, { sides: 5 }); } }]);
       const by = ey + er + (woman ? 0.017 : 0.014), B = (look.ruh === "gergin" ? [[-0.022, -0.0065], [-0.008, -0.001], [0.01, 0.0035], [0.026, 0.001]] : look.ruh === "dusuk" ? [[-0.022, 0.006], [-0.008, 0.0045], [0.01, 0.0], [0.026, -0.0085]] : [[-0.022, 0.001], [-0.008, 0.0045], [0.01, 0.0035], [0.026, -0.0055]]).map(([u, w]) => { const bx = x * (ex + u), yy = by + w; return [bx, C[1] + yy, on(bx, yy) + 0.001]; }); b.bar("sac", brow, B, woman ? 0.0042 : 0.0062, { sides: 6 });
       b.ball("ten", skin, 0.031, [x * 0.12 * (look.genis ? 1.04 : 1), 0.135, -0.006], { w: 14, h: 10, scale: [0.42, 1, 0.72], ...J0 }); b.ball("ten", tint(skin, 0.82), 0.017, [x * 0.127 * (look.genis ? 1.04 : 1), 0.136, 0.004], { w: 10, h: 7, scale: [0.42, 1, 0.7], ...J0 });
       if (woman && !child) b.ball("isik", 0xe9c46a, 0.0052, [x * 0.122, 0.1, 0.006], { w: 8, h: 6, ...J0 });
@@ -104,6 +104,7 @@ function build(T, material, look) {
     if (look.sapka) { b.turn("kumas", look.sapka, [[0.001, 0.112], [0.07, 0.104], [0.122, 0.072], [0.144, 0.022], [0.143, 0]], [0, 0.196, -0.006], { sides: 30, ...J0 }); b.box("kumas", tint(look.sapka, 0.85), [0.17, 0.012, 0.1], [0, 0.206, 0.155], { r: 0.006, rot: [0.14, 0, 0], ...J0 }); }
   });
   J.head.position.set(0, 0.535, 0); J.torso.add(J.head);
+  for (const [k, at, draw] of lids) { const lid = part(draw); lid.position.set(...at); J["kapak" + k] = lid; J.head.add(lid); } // the upper lids move: people blink
   const limb = (r0, r1, l, c, end, m = "kumas") => part((b) => { b.turn(m, c, [[0.001, r0 * 0.94], [r0 * 0.5, r0 * 0.8], [r0 * 0.88, r0 * 0.42], [r0, 0], [r0 * 0.99, -l * 0.3], [r1 * 1.04, -l * 0.8], [r1, -l], [r1 * 0.7, -l - r1 * 0.62], [0.001, -l - r1 * 0.9]], [0, 0, 0], { sides: 20, ...J0 }); end?.(b); });
   for (const s of [-1, 1]) {
     const k = s < 0 ? "R" : "L", bareArm = look.kisaKol && !look.hirka;
@@ -176,7 +177,10 @@ function fall(l) {
 /** Joint angles of a pose; `y` is the height of the hips. */
 const SEAT = { butL: -1.5, butR: -1.5, balL: 1.5, balR: 1.5 };
 export const DURUS = {
-  ayakta: { y: LEG, ustL: [0.04, 0, 0.1], ustR: [0.04, 0, -0.1], onL: -0.12, onR: -0.12 },
+  ayakta: { y: LEG, ustL: [0.08, 0, 0.13], ustR: [-0.06, 0, -0.15], onL: -0.26, onR: -0.44, butL: [0, 0, 0.055], butR: [-0.05, 0, -0.06], balR: 0.1 },
+  anlat: { y: LEG, ustL: [-0.28, 0, 0.16], ustR: [0.06, 0, -0.14], onL: [-1.35, 0, 0.3], onR: -0.3, butL: [-0.06, 0, 0.06], butR: [0, 0, -0.055], balL: 0.12, torso: 0.03 },
+  bel: { y: LEG, ustL: [0.1, 0, 0.14], ustR: [0.35, 0, -0.72], onL: -0.24, onR: [-0.35, 0, 1.75], butL: [0, 0, 0.06], butR: [0, 0, -0.06] },
+  kavus: { y: LEG, ustL: [-0.42, 0, 0.1], ustR: [-0.36, 0, -0.1], onL: [-1.5, 0, -1.02], onR: [-1.42, 0, 1.02], butL: [0, 0, 0.055], butR: [-0.05, 0, -0.06], balR: 0.1 },
   otur: { ...SEAT, y: 0.5, ustL: [-0.5, 0, 0.12], ustR: [-0.5, 0, -0.12], onL: -0.75, onR: -0.75, torso: -0.05 },
   cay: { ...SEAT, y: 0.5, ustL: [-0.5, 0, 0.12], ustR: [-0.75, 0, -0.05], onL: -0.75, onR: -1.55, torso: 0.02, prop: "cay" },
   gazete: { ...SEAT, y: 0.5, ustL: [-0.95, 0, -0.02], ustR: [-0.95, 0, 0.02], onL: -0.85, onR: -0.85, torso: -0.08, head: 0.18, prop: "gazete" },
@@ -223,6 +227,8 @@ export function createInsan(T, material, look, props = {}) {
     y += (want.y - y) * k; lie += ((want.lie || 0) - lie) * k;
     // Small signs of life on top of the pose.
     const br = Math.sin(t * 1.7) * 0.012; J.torso.rotation.x += br; J.head.rotation.x -= br * 0.6;
+    { const c = (t * 0.27 + seed * 0.37) % 1, q = snap ? 0 : Math.max(0, 1 - Math.abs(c - 0.5) / 0.026) + ((Math.floor(t * 0.27 + seed) % 3) ? 0 : Math.max(0, 1 - Math.abs(c - 0.585) / 0.026)), w = Math.min(1, q * 1.6) * 1.18 + (look.ruh === "dusuk" ? 0.2 : 0); J.kapakL.rotation.x = J.kapakR.rotation.x = w; }
+    { const stand = !walking && !lie && want.y === LEG && name !== "spor", w = stand ? Math.sin(t * 0.38 + seed) : 0; J.hips.rotation.z = w * 0.022; J.torso.rotation.z -= w * 0.034; J.butL.rotation.z -= w * 0.022; J.butR.rotation.z -= w * 0.022; J.torso.rotation.y += stand ? Math.sin(t * 0.23 + seed) * 0.05 : 0; }
     if (!walking) {
       J.head.rotation.y += Math.sin(t * 0.43 + seed) * 0.16 * (name === "yaz" || name === "gazete" ? 0.35 : 1);
       if (name === "cay") { const sip = Math.max(0, Math.sin(t * 0.7 + seed)) ** 6; J.ustR.rotation.x -= sip * 0.55; J.onR.rotation.x -= sip * 0.6; J.head.rotation.x -= sip * 0.12; }
@@ -234,7 +240,7 @@ export function createInsan(T, material, look, props = {}) {
       if (name === "selam") J.onR.rotation.z = Math.sin(t * 7) * 0.4;
       if (name === "yer") J.ustR.rotation.x += Math.sin(t * 2.3) * 0.2;
     }
-    if (talk > 0) { talk -= dt; J.head.rotation.x += Math.sin(t * 9) * 0.05; J.ustL.rotation.x -= 0.25 + Math.sin(t * 3.1) * 0.12; }
+    if (talk > 0) { talk -= dt; J.head.rotation.x += Math.sin(t * 9) * 0.05; J.ustL.rotation.x -= 0.25 + Math.sin(t * 3.1) * 0.12; if (name === "anlat" || name === "ayakta" || name === "bel") { J.onL.rotation.x -= 0.35 + Math.sin(t * 4.3) * 0.22; J.onL.rotation.z += Math.sin(t * 2.7) * 0.16; J.head.rotation.z += Math.sin(t * 2.1) * 0.04; } }
     if (J.etek) { const lap = y < 0.6 && lie < 0.5; J.etek.visible = !lap; J.kucak.visible = lap; }
     J.hips.position.y = y; root.rotation.set(0, turn, 0);
     if (lie > 0.01) { root.rotateX(-lie * Math.PI / 2); }

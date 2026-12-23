@@ -19,3 +19,5 @@ export const DONEM = {
   },
 };
 export const donemOf = (year) => (year < 1991 ? "80" : year < 2001 ? "90" : year < 2010 ? "00" : year < 2020 ? "10" : "20");
+/** The three cars of the game, in the colours of their pictures. */
+export const ARACLAR = { used: { kind: "kucuk", colour: 0x9aa3a8 }, standard: { kind: "orta", colour: 0xa8241d }, premium: { kind: "uzun", colour: 0x16263a } };
