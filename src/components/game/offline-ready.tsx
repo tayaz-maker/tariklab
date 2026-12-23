@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { registerOfflineWorker } from "@/lib/offline-worker";
 import { useLang } from "@/lib/i18n";
-import { Button } from "@/components/ui/button";
+import { Dugme } from "@/components/game/dugme";
 
 const DISMISS_KEY = "cete-install-dismissed";
 
@@ -72,7 +72,7 @@ export function OfflineReady() {
 
   if (offline) {
     return (
-      <p className="pointer-events-none fixed top-3 left-1/2 z-40 -translate-x-1/2 rounded-full bg-elevated px-3 py-1 text-[0.7rem] tracking-wide text-accent">
+      <p className="cete-cevrimdisi">
         {t("cete.offline.badge", "Çevrimdışı · kayıt yerelde")}
       </p>
     );
@@ -83,35 +83,35 @@ export function OfflineReady() {
   }
 
   return (
-    <div className="fixed right-3 bottom-20 z-40 max-w-[16rem] rounded-xl bg-surface p-3 text-xs text-fg shadow-[0_0_0_1px_rgba(239,232,222,0.12)] md:bottom-4">
-      <p className="font-medium">{t("cete.offline.installTitle", "Ana ekrana ekle")}</p>
-      <p className="mt-1 text-muted">
+    <div className="cete-kur">
+      <p>
+        <b>{t("cete.offline.installTitle", "Ana ekrana ekle")}</b>
+      </p>
+      <p>
         {isIos()
           ? t("cete.offline.iosHint", "Paylaş → Ana Ekrana Ekle. Sonra netsiz açılır.")
           : t("cete.offline.installHint", "Kur, bir kez online aç, sonra uçak modunda oyna.")}
       </p>
-      <div className="mt-2 flex gap-2">
+      <div className="cete-dugmeler">
         {installEvent ? (
-          <Button
-            size="sm"
+          <Dugme
             onClick={() => {
               void installEvent.prompt();
               setHint(false);
             }}
           >
             {t("cete.offline.install", "Kur")}
-          </Button>
+          </Dugme>
         ) : null}
-        <Button
-          size="sm"
-          variant="ghost"
+        <Dugme
+          tur="cizgi"
           onClick={() => {
             localStorage.setItem(DISMISS_KEY, "1");
             setHint(false);
           }}
         >
           {t("cete.offline.dismiss", "Tamam")}
-        </Button>
+        </Dugme>
       </div>
     </div>
   );

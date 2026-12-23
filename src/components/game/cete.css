@@ -1,0 +1,2950 @@
+/*
+ * Çete Savaşları: İstanbul from the air at night, and below it the boss's hand: black metal cards.
+ * One rule holds it together: everything is black and silver, and the only colour that burns is the player's
+ * own light (--benim). Money is champagne, danger is red, nothing else asks for attention.
+ * Everything here is scoped to the game: `.cete-gece` sits on <html> only while the game's page is open.
+ */
+@font-face {
+  font-family: "Kara Metin";
+  src: url("./yazi/metin.woff2") format("woff2");
+  font-weight: 430 700;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+2010-2044, U+2212;
+}
+@font-face {
+  font-family: "Kara Metin";
+  src: url("./yazi/metin-ek.woff2") format("woff2");
+  font-weight: 430 700;
+  font-display: swap;
+  unicode-range: U+0104-0107, U+0118-0119, U+011E-011F, U+0130, U+0141-0144, U+015A-015B, U+015E-015F, U+0179-017C, U+20BA;
+}
+@font-face {
+  font-family: "Kara Genis";
+  src: url("./yazi/genis.woff2") format("woff2");
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+2010-2044, U+2212;
+}
+@font-face {
+  font-family: "Kara Genis";
+  src: url("./yazi/genis-ek.woff2") format("woff2");
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+0104-0107, U+0118-0119, U+011E-011F, U+0130, U+0141-0144, U+015A-015B, U+015E-015F, U+0179-017C, U+20BA;
+}
+/* figures only: letters beside them fall through to the text face */
+@font-face {
+  font-family: "Kara Rakam";
+  src: url("./yazi/rakam.woff2") format("woff2");
+  font-weight: 310 520;
+  font-display: swap;
+  unicode-range: U+0025, U+002B-003A, U+00D7, U+2013, U+2212;
+}
+@font-face {
+  font-family: "Kara Rakam";
+  src: url("./yazi/rakam-ek.woff2") format("woff2");
+  font-weight: 310 520;
+  font-display: swap;
+  unicode-range: U+20BA;
+}
+@font-face {
+  font-family: "Kara Imza";
+  src: url("./yazi/imza.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+2010-2044;
+}
+@font-face {
+  font-family: "Kara Imza";
+  src: url("./yazi/imza-ek.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0104-0107, U+0118-0119, U+011E-011F, U+0130, U+0141-0144, U+015A-015B, U+015E-015F, U+0179-017C;
+}
+
+.cete-gece {
+  --benim: #19e0c8;
+  /* the player's light where it is spoken in: readable on black for every colour */
+  --benim-soz: color-mix(in oklab, var(--benim) 82%, #fff);
+  --para: #f0d9b0;
+  --gumus: #d9dee7;
+  --cizik: rgb(205 220 250 / 0.14);
+  --ince: rgb(205 220 250 / 0.18);
+  --kenar: rgb(205 220 250 / 0.28);
+  --kara-0: #030405;
+  --kara-1: #07080b;
+  --kara-2: #131a28;
+  --kara-3: #1f2840;
+  /* what hangs over the city: dark glass */
+  --cam: rgb(9 13 22 / 0.93);
+  /* the frame around the city, top and bottom: blued steel, a clear step lighter than the night outside */
+  --celik: linear-gradient(180deg, #2b3956, #212c45 46%, #1b2438);
+  /* the console between them, and the cards on it */
+  --masa: linear-gradient(180deg, #131a29, #0e131f 40%, #0c111b);
+  --metal: radial-gradient(130% 100% at 8% -14%, #3a4866 0, #242e45 36%, #1a2234 68%, #161d2d);
+
+  --color-bg: var(--kara-1);
+  --color-surface: var(--kara-2);
+  --color-elevated: var(--kara-3);
+  --color-fg: #eff1f5;
+  --color-muted: #bdc6d8;
+  --color-subtle: #a7b1c6;
+  --color-border: var(--ince);
+  --color-accent: var(--benim);
+  --color-accent-fg: #04100e;
+  --color-danger: #ff9b8c;
+  --color-warn: #ffc46f;
+  --color-ok: #82e5a8;
+  --font-sans: "Kara Metin", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+  --font-display: "Kara Genis", "Kara Metin", "Segoe UI", system-ui, sans-serif;
+  --font-rakam: "Kara Rakam", "Kara Metin", "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-sans);
+}
+/* The portal's film grain and vignette would only grey the map out. */
+.cete-gece body::before,
+.cete-gece body::after {
+  display: none;
+}
+.cete-gece body {
+  overscroll-behavior: none;
+}
+
+.cete-dunya {
+  position: relative;
+  min-height: 100dvh;
+  color: var(--color-fg);
+  background: var(--kara-0);
+  /* the tabular zero of this typeface is crossed out; money should not look like a password */
+  font-variant-numeric: normal;
+  font: 470 0.875rem/1.36 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.cete-dunya :is(h1, h2, h3, h4) {
+  font-family: var(--font-display);
+}
+.cete-simge {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: currentColor;
+}
+.cete-damga {
+  font: 760 1.125rem/1.1 var(--font-display);
+  letter-spacing: -0.012em;
+}
+.cete-gizli {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- the city */
+.cete-sehir {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: radial-gradient(90% 60% at 60% 30%, #0c0e13, #030405 75%);
+}
+.cete-sehir canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.cete-sehir[data-gorundu="true"] canvas {
+  opacity: 1;
+}
+.cete-sehir .cete-yazi {
+  position: absolute;
+  inset: 0;
+}
+/* Layers, bottom up: the city, its marks, the shutter, what is said over the city (6), the top bar (20), the tabs (30), the install hint (40),
+   the receipt (45), windows (50). The frame itself makes no layer of its own, or the receipt would be stuck in it. */
+.cete-alan {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.cete-alan:active {
+  cursor: grabbing;
+}
+.cete-igneler {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cete-igne {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+.cete-igne[data-yerinde] {
+  visibility: visible;
+}
+/* what stands over the city: its own box, so that marks keep the whole screen as their paper */
+.cete-ustu {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  container: ustu / size;
+  pointer-events: none;
+}
+.cete-ustu > * {
+  pointer-events: auto;
+}
+.cete-osm {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.25rem;
+  z-index: 2;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: #dfe5f0;
+  text-shadow: 0 0 4px #000, 0 1px 2px #000;
+}
+.cete-osm:hover {
+  color: #fff;
+}
+.cete-orta-dugme {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 4.75rem;
+  z-index: 4;
+}
+/* a wheel and two fingers do the same; these are for everybody else, where the stage has room for them */
+.cete-yaklas {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 4;
+  display: none;
+  overflow: hidden;
+  background: var(--cam);
+  border: 1px solid var(--kenar);
+  border-radius: 10px;
+  box-shadow: 0 8px 18px -6px #000;
+}
+.cete-yaklas button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: #e9edf5;
+}
+.cete-yaklas button + button {
+  border-top: 1px solid var(--kenar);
+}
+.cete-yaklas svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+@media (hover: hover) {
+  .cete-yaklas button:hover {
+    color: #fff;
+    background: rgb(217 226 242 / 0.12);
+  }
+}
+@media (min-width: 768px) and (min-height: 501px) {
+  .cete-kabuk .cete-yaklas {
+    display: block;
+  }
+}
+@container ustu (max-height: 190px) {
+  .cete-orta-dugme {
+    right: 3.75rem;
+    bottom: 0.4rem;
+  }
+}
+
+/* ---------------------------------------------------------------- marks on the map */
+.cete-nokta {
+  position: absolute;
+  left: -1.375rem;
+  top: -1.375rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+.cete-nokta > i {
+  display: grid;
+  place-items: center;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  border-radius: 50%;
+  color: #06080b;
+  background: radial-gradient(circle, #fff 0 22%, var(--ton, var(--gumus)) 46%);
+  box-shadow: 0 0 0 3px rgb(3 4 5 / 0.72), 0 0 16px 1px var(--ton, var(--gumus));
+  transition: transform 0.2s ease;
+}
+.cete-nokta .cete-simge {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.cete-nokta[data-kapali="true"] > i {
+  width: 1.125rem;
+  height: 1.125rem;
+  background: rgb(5 6 9 / 0.9);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ton, var(--gumus)) 60%, transparent);
+  color: var(--ton, var(--gumus));
+}
+.cete-nokta[aria-pressed="true"] > i {
+  width: 1.05rem;
+  height: 1.05rem;
+  transform: scale(1.6);
+  background: var(--benim);
+  box-shadow: 0 0 0 1.5px #05070a, 0 0 0 2.5px #fff, 0 0 30px 5px var(--benim);
+  color: #04100e;
+}
+.cete-bina {
+  position: absolute;
+  left: -1.5rem;
+  bottom: -0.35rem;
+  width: 3rem;
+  height: 2.75rem;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  pointer-events: auto;
+}
+.cete-bina .cete-cizim {
+  width: 3rem;
+  height: 1.875rem;
+  object-fit: cover;
+  border-radius: 6px;
+  outline: 1px solid var(--kenar);
+  filter: saturate(0.25) brightness(0.6);
+  box-shadow: 0 8px 14px -4px #000;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+.cete-bina[data-benim="true"] .cete-cizim {
+  filter: none;
+  outline-color: var(--benim);
+  box-shadow: 0 0 18px -2px var(--benim), 0 6px 12px -4px #000;
+}
+.cete-bina[aria-pressed="true"] .cete-cizim {
+  filter: none;
+  transform: scale(1.34);
+  transform-origin: 50% 100%;
+  outline-color: #fff;
+}
+.cete-bas {
+  position: absolute;
+  left: -1.375rem;
+  top: -1.375rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+.cete-bas > i {
+  width: 2.125rem;
+  height: 2.125rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #0c0e13;
+  outline: 1.5px solid var(--ton, var(--gumus));
+  box-shadow: 0 6px 16px -3px #000, 0 0 18px -5px var(--ton, var(--gumus));
+  transition: transform 0.18s ease;
+}
+.cete-bas .cete-portre {
+  width: 100%;
+  height: auto;
+  transform: scale(1.5) translateY(4%);
+}
+.cete-bas[data-yok="true"] > i {
+  filter: grayscale(1) brightness(0.55);
+}
+.cete-bas[aria-pressed="true"] > i {
+  transform: scale(1.4);
+  outline-color: var(--benim);
+}
+/* what a job, a fist or a bet brought, over the place it happened */
+.cete-sonuc {
+  position: absolute;
+  left: 0;
+  bottom: 1.75rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  white-space: nowrap;
+  color: #fff3dc;
+  font: 400 2.125rem/1 var(--font-rakam);
+  letter-spacing: -0.03em;
+  text-shadow: 0 0 2px #000, 0 2px 8px #000, 0 0 26px rgb(240 196 118 / 0.65);
+  --kay: -50%;
+  transform: translateX(var(--kay));
+  animation: cete-sonuc 1.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.cete-sonuc[data-yan^="alt"] {
+  top: 1.75rem;
+  bottom: auto;
+}
+.cete-sonuc[data-yan$="-sol"] {
+  --kay: -1.25rem;
+}
+.cete-sonuc[data-yan$="-sag"] {
+  --kay: calc(-100% + 1.25rem);
+}
+.cete-sonuc:is([data-yan="sol"], [data-yan="sag"]) {
+  top: -1rem;
+  bottom: auto;
+  --kay: 2.1rem;
+}
+.cete-sonuc[data-yan="sol"] {
+  --kay: calc(-100% - 2.1rem);
+}
+.cete-sonuc[data-iyi="false"] {
+  color: #ff8b7d;
+  text-shadow: 0 0 2px #000, 0 2px 8px #000, 0 0 26px rgb(255 70 54 / 0.6);
+}
+.cete-sonuc small {
+  font: 640 1rem/1 var(--font-sans);
+  letter-spacing: 0;
+  color: #fff;
+}
+@keyframes cete-sonuc {
+  0% {
+    opacity: 0;
+    transform: translate(var(--kay), 0.9rem) scale(0.7);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(var(--kay), -0.2rem) scale(1.08);
+  }
+  24%,
+  76% {
+    opacity: 1;
+    transform: translate(var(--kay), 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--kay), -1.6rem) scale(1);
+  }
+}
+
+/* ---------------------------------------------------------------- buttons */
+.cete-dugme {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem 0.5rem;
+  flex-wrap: wrap;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.85rem;
+  text-align: center;
+  font: 640 0.875rem/1.15 var(--font-sans);
+  color: var(--color-fg);
+  border-radius: 10px;
+  touch-action: manipulation;
+  transition: transform 0.12s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.15s ease, color 0.2s ease;
+}
+.cete-dugme:active:not(:disabled) {
+  transform: scale(0.975);
+}
+.cete-dugme::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transition: box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+.cete-dugme .bedel {
+  font-weight: 470;
+}
+/* the one thing to do here: lit in the player's colour */
+.cete-dugme.is-boya {
+  color: #04100e;
+  font: 760 0.9375rem/1.1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.cete-dugme.is-boya .bedel {
+  font: 640 0.8125rem/1 var(--font-sans);
+  letter-spacing: 0;
+}
+.cete-dugme.is-boya::before {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--benim) 72%, #fff), var(--benim) 42%, color-mix(in oklab, var(--benim) 90%, #000));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 0 26px -6px var(--benim), 0 8px 18px -12px var(--benim);
+}
+/* on a card that is not in front the light waits: the edge glows, the key is dark */
+.cete-kart:not([data-odak]) .cete-dugme.is-boya:not(:disabled) {
+  color: var(--color-fg);
+}
+.cete-kart:not([data-odak]) .cete-dugme.is-boya:not(:disabled)::before {
+  background: color-mix(in srgb, var(--benim) 9%, rgb(255 255 255 / 0.02));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--benim) 50%, transparent);
+}
+.cete-dugme.is-cizgi::before {
+  background: rgb(217 226 242 / 0.05);
+  box-shadow: inset 0 0 0 1px var(--kenar), inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+.cete-dugme.is-tehlike {
+  color: #ffe1dc;
+}
+.cete-dugme.is-tehlike::before {
+  background: linear-gradient(180deg, #7c1c15, #4d0f0b);
+  box-shadow: inset 0 0 0 1px rgb(255 117 101 / 0.55), 0 0 22px -8px #ff4a38;
+}
+.cete-dugme.is-duz::before {
+  background: var(--cam);
+  box-shadow: inset 0 0 0 1px var(--kenar);
+}
+.cete-dugme.is-secili {
+  color: var(--benim-soz);
+}
+.cete-dugme.is-secili::before {
+  background: color-mix(in srgb, var(--benim) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--benim) 70%, transparent);
+}
+.cete-dugme:disabled {
+  cursor: not-allowed;
+}
+.cete-dugme:disabled:not(.is-secili) {
+  color: var(--color-subtle);
+}
+.cete-dugme:disabled:not(.is-secili)::before {
+  background: rgb(217 226 242 / 0.035);
+  box-shadow: inset 0 0 0 1px rgb(217 226 242 / 0.09);
+}
+.cete-yuvarlak {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--color-fg);
+  background: var(--cam);
+  box-shadow: inset 0 0 0 1px var(--kenar), 0 8px 18px -8px #000;
+  touch-action: manipulation;
+}
+.cete-dunya :is(button, a, summary, input):focus-visible,
+.cete-pencere :is(button, a, summary, input):focus-visible {
+  outline: 2.5px solid #fff;
+  outline-offset: 3px;
+}
+.cete-dunya :focus-visible:is(main) {
+  outline: none;
+}
+@media (hover: hover) {
+  .cete-dugme:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+  .cete-dugme:is(.is-cizgi, .is-duz):hover:not(:disabled)::before {
+    background: rgb(217 226 242 / 0.12);
+  }
+  .cete-yuvarlak:hover {
+    background: var(--kara-3);
+  }
+}
+
+/* ---------------------------------------------------------------- the frame of the game */
+.cete-kabuk {
+  --alt-bar: calc(3.625rem + env(safe-area-inset-bottom));
+  --sahne-en-az: 7.75rem;
+  position: relative;
+  height: 100dvh;
+  display: grid;
+  grid-template: "hud" auto "alan" minmax(var(--sahne-en-az), 1fr) "tezgah" minmax(0, auto) / minmax(0, 1fr);
+  padding-bottom: var(--alt-bar);
+}
+.cete-kabuk > .hud-header {
+  grid-area: hud;
+}
+.cete-kabuk > .cete-alan {
+  grid-area: alan;
+}
+.cete-kabuk > main {
+  grid-area: tezgah;
+}
+.cete-kabuk > .cete-ray {
+  display: none;
+}
+@media (max-width: 767px) and (min-height: 741px) {
+  /* room for the clock, the ledger and, when the police are near, the warning above them */
+  .cete-kabuk {
+    --sahne-en-az: 10rem;
+  }
+  .cete-kabuk:has(.cete-uyari) {
+    --sahne-en-az: 13.25rem;
+  }
+}
+@media (max-height: 610px) {
+  .cete-kabuk {
+    --sahne-en-az: 6rem;
+  }
+}
+
+/* --- top: who you are, what you have */
+.cete-hud {
+  position: relative;
+  z-index: 20;
+  padding: calc(0.3rem + env(safe-area-inset-top)) 0.625rem 0.5rem;
+  background: var(--celik);
+  box-shadow: 0 1px 0 var(--cizik), 0 16px 30px -18px #000;
+}
+.cete-hud-sira {
+  display: grid;
+  grid-template: "geri ben kimlik nakit detay" auto "gos gos gos gos gos" auto / auto auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 0.4rem;
+}
+.cete-geri {
+  grid-area: geri;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 2.25rem;
+  height: 2.75rem;
+  margin-left: -0.25rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.cete-geri > span {
+  display: none;
+}
+.cete-geri .cete-simge {
+  margin: 0 auto;
+}
+.cete-hud .yuz {
+  grid-area: ben;
+  width: 2.375rem;
+  height: 2.75rem;
+  overflow: hidden;
+  border-radius: 9px;
+  background: radial-gradient(circle at 70% 15%, #3a4868, #0d121c 75%);
+  box-shadow: 0 0 0 1px var(--kenar);
+}
+.cete-hud .yuz .cete-portre {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.cete-kimlik {
+  grid-area: kimlik;
+  min-width: 0;
+}
+.cete-kimlik .ad {
+  font: 760 0.9375rem/1.12 var(--font-display);
+  letter-spacing: -0.012em;
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cete-hud .cete-kimlik .ad.uzun {
+  font-size: 0.8125rem;
+  letter-spacing: -0.025em;
+}
+.cete-kimlik .unvan {
+  margin-top: 1px;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: var(--benim-soz);
+}
+.cete-kimlik .ust {
+  display: none;
+}
+.cete-nakit {
+  grid-area: nakit;
+  font: 440 1.5rem/1 var(--font-rakam);
+  letter-spacing: -0.035em;
+  color: var(--para);
+  white-space: nowrap;
+}
+.cete-nakit.uzun {
+  font-size: 1.1875rem;
+}
+.cete-detay-dugme {
+  grid-area: detay;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  color: var(--color-fg);
+}
+.cete-detay-dugme .cete-simge {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.cete-detay-dugme[aria-expanded="true"] {
+  color: var(--benim);
+}
+.cete-gosterge {
+  grid-area: gos;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.625rem;
+  margin-top: 0.3rem;
+}
+.cete-gosterge > div {
+  display: grid;
+  grid-template: "s a" auto "s d" auto "c c" auto / auto minmax(0, 1fr);
+  column-gap: 0.3rem;
+  align-items: center;
+  min-width: 0;
+}
+.cete-gosterge .cete-simge {
+  grid-area: s;
+  width: 1rem;
+  height: 1rem;
+  color: var(--ton);
+}
+.cete-gosterge .ad {
+  grid-area: a;
+  font-size: 0.75rem;
+  line-height: 1.05;
+  color: var(--color-muted);
+}
+.cete-gosterge .deger {
+  grid-area: d;
+  font-size: 0.8125rem;
+  font-weight: 640;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.cete-gosterge .cubuk {
+  grid-area: c;
+  height: 2px;
+  margin-top: 0.3rem;
+  border-radius: 2px;
+  background: rgb(217 226 242 / 0.15);
+}
+.cete-gosterge .cubuk > i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ton);
+  box-shadow: 0 0 10px 0 color-mix(in srgb, var(--ton) 75%, transparent);
+  transform-origin: 0 50%;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.cete-gosterge [data-tehlike="true"] .deger {
+  color: var(--color-danger);
+}
+.cete-gosterge [data-tehlike="true"] .cete-simge {
+  animation: cete-nabiz 1.1s ease-in-out infinite;
+}
+@keyframes cete-nabiz {
+  50% {
+    opacity: 0.4;
+  }
+}
+@media (max-width: 359px) {
+  .cete-gosterge .cete-simge,
+  .cete-hud .yuz {
+    display: none;
+  }
+  .cete-nakit {
+    font-size: 1.3125rem;
+  }
+  .cete-nakit.uzun {
+    font-size: 1.0625rem;
+  }
+  .cete-kimlik .ad {
+    font-size: 0.9375rem;
+  }
+}
+/* the clock hangs over the city, under a warning if there is one */
+.cete-hud-alt {
+  position: absolute;
+  top: 100%;
+  left: 0.5rem;
+  right: 0.5rem;
+  z-index: 2;
+  display: grid;
+  gap: 0.375rem;
+  padding-top: 0.5rem;
+  pointer-events: none;
+}
+.cete-hud-dizi {
+  display: flex;
+  gap: 0.375rem;
+}
+.cete-hud-dizi .cete-yuvarlak {
+  flex: none;
+  pointer-events: auto;
+}
+.cete-zaman {
+  margin-left: auto;
+  display: flex;
+  align-items: stretch;
+  height: 2.75rem;
+  padding: 0 0.25rem;
+  pointer-events: auto;
+  background: var(--cam);
+  border-radius: 1.375rem;
+  box-shadow: inset 0 0 0 1px var(--kenar), 0 10px 22px -10px #000;
+}
+.cete-saat {
+  display: grid;
+  align-content: center;
+  min-width: 3.5rem;
+  padding: 0 0.65rem 0 0.75rem;
+  font: 500 1.0625rem/1 var(--font-rakam);
+  letter-spacing: -0.02em;
+}
+.cete-saat small {
+  font: 560 0.75rem/1.15 var(--font-sans);
+  letter-spacing: 0;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.cete-zaman button {
+  min-width: 2.75rem;
+  padding: 0 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 640;
+  border-left: 1px solid var(--cizik);
+  touch-action: manipulation;
+}
+.cete-zaman button[data-cagir="true"] {
+  color: var(--benim-soz);
+  animation: cete-cagir 1.8s ease-in-out infinite;
+}
+@keyframes cete-cagir {
+  50% {
+    background: color-mix(in srgb, var(--benim) 24%, transparent);
+  }
+}
+.cete-uyari {
+  justify-self: start;
+  padding: 0.35rem 0.7rem 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 560;
+  line-height: 1.25;
+  color: #ffe7e3;
+  background: linear-gradient(90deg, rgb(92 14 12 / 0.95), rgb(24 10 14 / 0.94));
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgb(255 117 101 / 0.45), 0 10px 22px -10px #000;
+}
+button.cete-uyari {
+  text-align: left;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+/* folded on a short phone, it stands in one row with the clock */
+.cete-siren {
+  color: #ff8a82;
+  box-shadow: inset 0 0 0 1px rgb(255 90 82 / 0.6), 0 0 16px -2px rgb(255 60 50 / 0.55);
+}
+/* everything else about you, one press away */
+.cete-detay {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0.5rem;
+  right: 0.5rem;
+  z-index: 5;
+  max-height: calc(100dvh - 8rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  background: var(--metal);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--kenar), 0 30px 70px -10px #000;
+  animation: cete-in 0.16s ease-out both;
+}
+@keyframes cete-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.cete-detay dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+  margin: 0.5rem 0 0.75rem;
+}
+.cete-detay dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--ince);
+}
+.cete-detay dt {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+.cete-detay dd {
+  margin: 0;
+  font-weight: 640;
+  overflow-wrap: anywhere;
+}
+.cete-detay .dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.cete-not a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cete-not + .cete-not {
+  margin-top: 0.35rem;
+}
+.cete-not {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--color-subtle);
+}
+.cete-dil {
+  border-color: var(--kenar);
+  border-radius: 10px;
+}
+.cete-dil button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  font-size: 0.8125rem;
+}
+.cete-dil button[aria-pressed="true"] {
+  background: #eceff4;
+  color: #07080b;
+}
+.cete-dil button[aria-pressed="false"] {
+  color: var(--color-muted);
+}
+
+/* --- the line from the street, over the city */
+.cete-haber {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 1.5rem;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.cete-ustu > .cete-haber {
+  pointer-events: none;
+}
+.cete-haber > * {
+  pointer-events: auto;
+}
+@container ustu (max-height: 190px) {
+  .cete-haber {
+    bottom: 0.4rem;
+  }
+}
+/* a short phone: what is pressed stands in one row at the top of the city, what is said starts under that row
+   and may hang over the shop sign for as long as it takes to read */
+@media (max-width: 767px) and (min-height: 501px) and (max-height: 740px) {
+  @container ustu (max-height: 190px) {
+    .cete-haber {
+      top: var(--haber-ust, 3.5rem);
+      bottom: auto;
+    }
+    .cete-orta-dugme {
+      right: 0.5rem;
+      bottom: 1.5rem;
+    }
+  }
+  .cete-kabuk .cete-osm {
+    left: auto;
+    right: 0.5rem;
+  }
+  .cete-kabuk:has(.cete-uyari) {
+    --haber-ust: 6.4rem;
+  }
+}
+@media (max-width: 767px) and (min-height: 501px) and (max-height: 610px) {
+  /* locked up there is no job to read about, but there is a clock to press; the first steps need a line of their own */
+  .cete-kabuk:has(p.cete-uyari) {
+    --sahne-en-az: 6.75rem;
+  }
+  .cete-kabuk:has(.cete-ipucu) {
+    --sahne-en-az: 5.875rem;
+  }
+  /* no room for two rows: while it can be read the warning takes the place of the clock */
+  .cete-kabuk:has(button.cete-uyari) {
+    --haber-ust: 3.5rem;
+  }
+  button.cete-uyari {
+    position: absolute;
+    top: 0.625rem;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    min-height: 2.5rem;
+  }
+  /* the note goes under the numbers of the job, or it would push them out of sight */
+  .cete-ilave {
+    order: 1;
+  }
+  .cete-haber-yazi {
+    line-height: 1.24;
+    padding: 0.25rem 0.6rem 0.3rem;
+    background: rgb(6 7 10 / 0.95);
+  }
+  .cete-orta-dugme {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  /* the number says it; the word is still read out */
+  .cete-zaman .soz {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.cete-haber-yazi {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0.45rem 0.75rem 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.32;
+  background: var(--cam);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--kenar), inset 2px 0 0 var(--benim), 0 10px 22px -10px #000;
+  animation: cete-haber 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.cete-haber-yazi b {
+  color: var(--color-muted);
+}
+.cete-haber-yazi .arti {
+  color: var(--para);
+  font-weight: 640;
+  white-space: nowrap;
+}
+.cete-haber-yazi .eksi {
+  color: var(--color-danger);
+  font-weight: 640;
+  white-space: nowrap;
+}
+.cete-haber-yazi .atla {
+  min-height: 2rem;
+  margin: 0 0 -0.15rem 0.35rem;
+  padding: 0 0.35rem;
+  font-weight: 640;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cete-haber .cete-yuvarlak {
+  flex: none;
+  margin-left: auto;
+}
+@keyframes cete-haber {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+/* the ledger */
+.cete-defter {
+  color: var(--color-fg);
+  background: linear-gradient(90deg, transparent 2.35rem, rgb(255 90 74 / 0.32) 2.35rem calc(2.35rem + 1px), transparent calc(2.35rem + 1px)), linear-gradient(180deg, #1e2840, #151d2e);
+}
+.cete-defter ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cete-defter li {
+  padding: 0.6rem 0.85rem 0.6rem 3rem;
+  border-bottom: 1px solid var(--cizik);
+}
+.cete-defter .an {
+  font-size: 0.75rem;
+  color: var(--color-subtle);
+}
+.cete-defter .yazi {
+  font-size: 0.8125rem;
+  line-height: 1.38;
+  color: #dde4f0;
+}
+.cete-defter .arti {
+  color: var(--para);
+  font-weight: 640;
+}
+.cete-defter .eksi {
+  color: var(--color-danger);
+  font-weight: 640;
+}
+.cete-defter .bos {
+  padding: 0.75rem 0.85rem 0.75rem 3rem;
+}
+.cete-defter-kapak {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: rgb(2 3 4 / 0.7);
+}
+.cete-defter-sayfa {
+  position: fixed;
+  inset: auto 0 var(--alt-bar) 0;
+  z-index: 30;
+  max-height: min(30rem, 68dvh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px 18px 0 0;
+  box-shadow: inset 0 1px 0 var(--kenar), 0 -24px 60px -12px #000;
+  animation: cete-kalk 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes cete-kalk {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+.cete-defter-bas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.6rem 0.4rem 3rem;
+  border-bottom: 1px solid var(--ince);
+}
+.cete-defter-bas h2 {
+  font-size: 1.0625rem;
+}
+.cete-defter-bas .cete-yuvarlak {
+  background: none;
+  box-shadow: none;
+}
+.cete-defter-sayfa .liste {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ---------------------------------------------------------------- the console and the cards on it */
+.cete-tezgah {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  outline: none;
+  background: var(--masa);
+  box-shadow: 0 -22px 40px -14px rgb(0 0 0 / 0.85);
+}
+/* the strip of light along the edge of the console: the player's own colour, spilling both ways */
+:is(.cete-tezgah, .cete-kapi-alt)::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  z-index: 5;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--benim) 16%, color-mix(in oklab, var(--benim) 45%, #fff) 50%, var(--benim) 84%, transparent);
+  box-shadow: 0 0 16px 0 color-mix(in srgb, var(--benim) 70%, transparent), 0 12px 46px 5px color-mix(in srgb, var(--benim) 22%, transparent);
+}
+.cete-deste {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+/* one word for every pile of cards */
+.cete-levha {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  min-width: 0;
+}
+.cete-klasor {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 0.15rem;
+  padding: 0 0.4rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.cete-klasor::-webkit-scrollbar,
+.cete-serit::-webkit-scrollbar {
+  display: none;
+}
+.cete-klasor button {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.15rem 0.7rem 0;
+  justify-content: center;
+  font: 640 0.9375rem/1 var(--font-sans);
+  color: var(--color-subtle);
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: color 0.2s ease;
+}
+.cete-klasor small {
+  font: 560 0.75rem/1 var(--font-sans);
+  color: inherit;
+}
+@media (max-width: 1179px) {
+  .cete-klasor .soz {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.cete-klasor button::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.3rem;
+  width: 1.25rem;
+  height: 2px;
+  margin-left: -0.625rem;
+  border-radius: 2px;
+  background: var(--benim);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--benim) 70%, transparent);
+  transform: scaleX(0);
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.cete-klasor button[aria-pressed="true"] {
+  color: #fff;
+}
+.cete-klasor button[aria-pressed="true"]::after {
+  transform: none;
+}
+.cete-klasor .cete-portre {
+  width: 1.625rem;
+  height: 1.625rem;
+  object-fit: cover;
+  object-position: 50% 12%;
+  border-radius: 50%;
+  background: #212b42;
+  box-shadow: 0 0 0 1px var(--kenar);
+}
+.cete-serit {
+  --bosluk: 0.625rem;
+  position: relative;
+  display: flex;
+  gap: var(--bosluk);
+  min-height: 0;
+  height: calc(var(--boy, 20rem) + 1.375rem);
+  max-height: 100%;
+  padding: 0.625rem 0.625rem 0.75rem;
+  overflow: auto hidden;
+  transition: height 0.26s cubic-bezier(0.2, 0.7, 0.2, 1);
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.625rem;
+  scrollbar-width: none;
+}
+.cete-grup {
+  flex: none;
+  display: flex;
+  gap: var(--bosluk);
+  min-height: 0;
+}
+.cete-kart {
+  --en: 13.75rem;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: min(var(--en), calc(100vw - 1.25rem));
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
+  color: var(--color-fg);
+  background: var(--metal);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgb(217 226 242 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.18), 0 20px 34px -18px #000;
+  transition: box-shadow 0.25s ease;
+}
+/* engraved: lines at equal distance from the shore of İstanbul, another part of the city on every card */
+.cete-kart:not(.cete-kapak)::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: 15px;
+  background: url("./doku/bogaz.svg") 100% 50% / cover no-repeat;
+  -webkit-mask: linear-gradient(105deg, transparent 22%, #000 88%);
+  mask: linear-gradient(105deg, transparent 22%, #000 88%);
+  opacity: 0.14;
+  transition: opacity 0.35s ease;
+}
+.cete-kart:nth-child(6n + 2)::before {
+  background-image: url("./doku/halic.svg");
+}
+.cete-kart:nth-child(6n + 3)::before {
+  background-image: url("./doku/moda.svg");
+}
+.cete-kart:nth-child(6n + 4)::before {
+  background-image: url("./doku/karadeniz.svg");
+}
+.cete-kart:nth-child(6n + 5)::before {
+  background-image: url("./doku/adalar.svg");
+}
+.cete-kart:nth-child(6n)::before {
+  background-image: url("./doku/sahil.svg");
+}
+/* the card in front catches the light once, and keeps a brighter edge */
+.cete-kart[data-odak]:not(.cete-kapak) {
+  box-shadow: inset 0 0 0 1px rgb(217 226 242 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.34), 0 24px 40px -18px #000, 0 0 44px -20px var(--benim);
+}
+.cete-kart[data-odak]:not(.cete-kapak)::before {
+  opacity: 0.24;
+}
+.cete-kart[data-odak]:not(.cete-kapak)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 38%, rgb(226 235 255 / 0.17) 49%, rgb(255 255 255 / 0.05) 54%, transparent 63%) 0 0 / 260% 100% no-repeat;
+  animation: cete-parilti 0.95s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+@keyframes cete-parilti {
+  from {
+    background-position: 115% 0;
+  }
+  to {
+    background-position: -45% 0;
+  }
+}
+.cete-govde {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.9375rem 1rem 0.5rem;
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(217 226 242 / 0.3) transparent;
+}
+.cete-govde > * {
+  flex: none;
+}
+.cete-govde[data-devam] {
+  -webkit-mask: linear-gradient(#000 calc(100% - 2.5rem), transparent);
+  mask: linear-gradient(#000 calc(100% - 2.5rem), transparent);
+}
+.cete-kart :is(h2, h3) {
+  font: 760 1.125rem/1.14 var(--font-display);
+  letter-spacing: -0.016em;
+  text-wrap: balance;
+}
+.cete-kart p {
+  margin: 0;
+}
+.cete-kart .soluk {
+  color: var(--color-muted);
+}
+.cete-kart .aciklama {
+  font-size: 0.875rem;
+  line-height: 1.36;
+  color: #c6cede;
+}
+.cete-kart .kucuk {
+  font-size: 0.8125rem;
+  line-height: 1.34;
+}
+.cete-kart .uyari {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  font-weight: 560;
+  color: var(--color-danger);
+}
+.cete-kart .fiyat {
+  font: 440 1.375rem/1 var(--font-rakam);
+  letter-spacing: -0.03em;
+  color: var(--para);
+}
+.cete-bas-satir {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.cete-dugmeler {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.cete-kart > .cete-dugmeler {
+  padding: 0.375rem 1rem 1rem;
+}
+.cete-dugmeler > .cete-dugme {
+  flex: 1 1 auto;
+}
+.cete-dugmeler.uclu {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+.cete-dugmeler.uclu > .cete-dugme {
+  padding-inline: 0.125rem;
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+}
+.cete-olcu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 640;
+}
+.cete-olcu > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+.cete-olcu .cete-simge {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--color-muted);
+}
+.cete-olcu .az {
+  color: var(--color-danger);
+}
+/* small lit tags; the risk of a job also as a row of lamps */
+.cete-damgali {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: 640 0.8125rem/1.2 var(--font-sans);
+  white-space: nowrap;
+  color: var(--ton);
+}
+.cete-damgali::before {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 9px 1px currentColor;
+}
+.cete-damgali[data-duzey]::before {
+  width: 3.5rem;
+  height: 3px;
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(90deg, currentColor calc(var(--duzey) * 20%), rgb(217 226 242 / 0.2) 0);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 0.5rem, transparent 0.5rem 0.75rem);
+  mask: repeating-linear-gradient(90deg, #000 0 0.5rem, transparent 0.5rem 0.75rem);
+}
+.cete-damgali.is-levha {
+  padding: 0.1rem 0.5rem 0.15rem;
+  font-size: 0.75rem;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ton) 55%, transparent);
+}
+.cete-damgali.is-levha::before {
+  content: none;
+}
+.cete-damgalar {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 0.35rem;
+}
+.cete-dolgu {
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(217 226 242 / 0.14);
+}
+.cete-dolgu > i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--gumus);
+  box-shadow: 0 0 10px 0 rgb(217 226 242 / 0.5);
+  transform-origin: 0 50%;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.cete-dolgu.semt > i {
+  background: var(--benim);
+  box-shadow: 0 0 12px 1px color-mix(in srgb, var(--benim) 70%, transparent);
+}
+.cete-girdi {
+  min-width: 0;
+  height: 2.75rem;
+  width: 100%;
+  padding: 0 0.8rem;
+  font: 640 1rem/1 var(--font-sans);
+  color: #fff;
+  background: rgb(2 3 4 / 0.6);
+  border: 1px solid var(--kenar);
+  border-radius: 10px;
+}
+/* pictures, let into the metal */
+.cete-foto {
+  flex: none;
+  overflow: hidden;
+  border-radius: 10px;
+  background: radial-gradient(circle at 72% 8%, #35415c, #10161f 74%);
+  box-shadow: inset 0 0 0 1px var(--cizik), 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.cete-foto > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cete-foto.esya {
+  height: 6.25rem;
+}
+.cete-foto.mekan {
+  height: 5.75rem;
+}
+.cete-foto.mekan > img {
+  object-fit: cover;
+}
+.cete-foto.yuz {
+  width: 5rem;
+  height: 6rem;
+}
+.cete-foto.yuz > img {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.cete-foto.kucuk {
+  width: 2.75rem;
+  height: 3.1rem;
+  border-radius: 8px;
+}
+.cete-kisi {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+.cete-kisi > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+/* a page of words before the cards of a pile: flat, let into the console, with its sign engraved in the corner */
+.cete-kapak {
+  --en: 12.5rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgb(217 226 242 / 0.055), rgb(217 226 242 / 0.015));
+  box-shadow: inset 0 0 0 1px rgb(217 226 242 / 0.08), inset 0 2px 0 var(--benim);
+}
+.cete-kapak .cete-govde {
+  position: relative;
+  z-index: 1;
+  padding: 1.125rem 1rem 1rem;
+  color: #ccd4e3;
+}
+/* the way out of a file needs no page of its own */
+.cete-kapak[data-kart="kapak-yak"] {
+  background: none;
+  box-shadow: none;
+}
+.cete-filigran {
+  position: absolute;
+  right: -1.5rem;
+  bottom: -1.75rem;
+  width: 9.5rem;
+  height: 9.5rem;
+  color: #d9e2f2;
+  opacity: 0.06;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+.cete-kapak h2,
+.cete-kapak h3 {
+  font: 760 1.5rem/1.06 var(--font-display);
+  letter-spacing: -0.024em;
+  color: #fff;
+}
+.cete-kapak .soluk {
+  color: var(--color-muted);
+}
+.cete-kapak .uyari {
+  color: var(--color-danger);
+}
+.cete-kapak summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 640;
+  color: var(--benim-soz);
+  cursor: pointer;
+}
+.cete-kapak.yapisik {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  --en: 9.25rem;
+  overflow: visible;
+  border-radius: 0;
+  box-shadow: none;
+  margin-left: calc(var(--bosluk) * -1);
+  padding-left: var(--bosluk);
+  background: linear-gradient(90deg, #0f1521 88%, rgb(15 21 33 / 0));
+}
+.cete-kapak.yapisik .cete-govde {
+  padding: 0.5rem 0.625rem 0.5rem 0;
+}
+.cete-grup:has(.yapisik) .cete-kart:not(.yapisik) {
+  scroll-margin-left: calc(9.25rem + var(--bosluk));
+}
+.cete-fis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+.cete-fis button {
+  aspect-ratio: 1;
+  min-height: 2.75rem;
+  display: grid;
+  place-items: center;
+  font: 640 0.75rem/1 var(--font-sans);
+  letter-spacing: -0.01em;
+  color: #fff;
+  background:
+      radial-gradient(circle closest-side, #0d0f14 0 78%, rgb(217 226 242 / 0.5) 80% 82%, transparent 84%),
+      repeating-conic-gradient(from -12deg, var(--fis) 0 24deg, #e6e9ef 24deg 36deg, var(--fis) 36deg 60deg);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25), 0 8px 16px -8px #000;
+  touch-action: manipulation;
+}
+.cete-fis button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px #0f1521, 0 0 0 4px var(--benim), 0 0 22px 2px var(--benim);
+}
+
+/* widths */
+.cete-kart[data-tur="is"] {
+  --en: min(20.5rem, 86vw);
+}
+.cete-kart[data-tur="semt"] {
+  --en: min(22.5rem, 93vw);
+}
+.cete-kart[data-tur="genis"] {
+  --en: min(21rem, 90vw);
+}
+.cete-kart[data-tur="kisi"] {
+  --en: min(18.5rem, 82vw);
+}
+.cete-kart[data-tur="mekan"] {
+  --en: 15.5rem;
+}
+.cete-kart[data-tur="dar"] {
+  --en: 12rem;
+}
+
+/* a job */
+.cete-kart[data-tur="is"] .odul {
+  margin-top: 0.125rem;
+  font: 440 1.75rem/1 var(--font-rakam);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .cete-kart[data-tur="is"] .odul {
+    font-size: 1.4375rem;
+  }
+}
+/* the head of a job: how hot it is, above its name */
+.cete-kart[data-tur="is"] .cete-bas-satir {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 0.55rem;
+}
+.cete-kart[data-tur="is"] .cete-damgalar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cete-kart[data-tur="is"] h3 {
+  font-size: 1.1875rem;
+}
+.cete-ilave {
+  padding: 0.45rem 0.65rem 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.34;
+  color: #fbe9c8;
+  background: rgb(240 217 176 / 0.09);
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px rgb(240 217 176 / 0.22);
+}
+/* a district */
+.cete-sokak-adi {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cete-sokak-adi h3 {
+  flex: 1;
+  font: 760 1.25rem/1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.cete-sokak-adi .ev {
+  padding: 0.1rem 0.45rem 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 640;
+  color: var(--benim-soz);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--benim) 60%, transparent);
+}
+.cete-sokak-adi .yuzde {
+  font: 440 1.5rem/1 var(--font-rakam);
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+.cete-hamle {
+  display: grid;
+  gap: 0.3rem;
+}
+.cete-hamle .cete-dugme {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+}
+.cete-hamle .kucuk {
+  padding: 0 0.15rem;
+  margin-bottom: 0.2rem;
+}
+/* pages of a file */
+.cete-cizelge {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cete-cizelge > li {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--cizik);
+}
+.cete-cizelge .k {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--color-subtle);
+}
+.cete-cizelge .v {
+  display: block;
+  font-weight: 640;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+}
+.cete-cizelge .toplam .v {
+  font: 440 1.375rem/1.1 var(--font-rakam);
+  letter-spacing: -0.03em;
+  color: var(--para);
+}
+.cete-siralama {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: 0.875rem;
+}
+.cete-siralama li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  break-inside: avoid;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--cizik);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+.cete-siralama .ben {
+  margin: 0 -0.4rem;
+  padding: 0.25rem 0.4rem;
+  font-weight: 640;
+  color: var(--benim-soz);
+  background: color-mix(in srgb, var(--benim) 13%, transparent);
+  border-radius: 6px;
+}
+.cete-egri {
+  width: 100%;
+  height: 1.75rem;
+  color: var(--gumus);
+}
+
+/* arrows for those without a finger on the glass */
+.cete-oklar {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cete-oklar {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0 0.75rem 0 0.35rem;
+  }
+  .cete-oklar .cete-yuvarlak {
+    width: 2.25rem;
+    height: 2.25rem;
+    background: none;
+  }
+  .cete-oklar .cete-yuvarlak:not(:disabled):hover {
+    background: var(--kara-3);
+  }
+  .cete-oklar .cete-yuvarlak:disabled {
+    color: #4b505b;
+    box-shadow: inset 0 0 0 1px var(--cizik);
+  }
+  .cete-serit {
+    scroll-snap-type: x proximity;
+  }
+}
+
+/* --- bottom: the seven rooms */
+.cete-altbar {
+  background: var(--celik);
+  box-shadow: inset 0 1px 0 rgb(205 220 250 / 0.34), 0 -14px 28px -10px rgb(0 0 0 / 0.75);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.cete-altbar > div {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.cete-sekme {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.2rem;
+  height: 3.625rem;
+  font-size: 0.75rem;
+  font-weight: 560;
+  line-height: 1.05;
+  color: #c9d2e4;
+  touch-action: manipulation;
+}
+.cete-sekme .cete-simge {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.cete-sekme[aria-current="page"] {
+  color: #fff;
+  font-weight: 680;
+}
+/* the open tab is a lit key, not only a colour */
+.cete-sekme::after {
+  content: "";
+  position: absolute;
+  inset: 0.25rem 0.125rem;
+  z-index: -1;
+  border-radius: 11px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--benim) 34%, #18213a), color-mix(in srgb, var(--benim) 13%, #141c2e));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--benim) 62%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.22);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.cete-sekme[aria-current="page"]::after {
+  opacity: 1;
+}
+.cete-sekme[aria-current="page"] .cete-simge {
+  color: color-mix(in oklab, var(--benim) 78%, #fff);
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--benim) 65%, transparent));
+}
+.cete-sekme[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1.5rem;
+  height: 2px;
+  margin-left: -0.75rem;
+  border-radius: 0 0 2px 2px;
+  background: var(--benim);
+  box-shadow: 0 2px 14px 1px var(--benim);
+}
+
+/* ---------------------------------------------------------------- wide screens */
+@media (min-width: 768px) and (min-height: 501px) {
+  .cete-kabuk {
+    --alt-bar: 0px;
+    --sahne-en-az: 11rem;
+    padding-bottom: 0;
+    grid-template: "hud hud hud" auto "ray alan defter" minmax(var(--sahne-en-az), 1fr) "ray tezgah tezgah" minmax(0, auto) / 5.75rem minmax(0, 1fr) auto;
+  }
+  .cete-kabuk > .cete-ray {
+    grid-area: ray;
+    display: block;
+    z-index: 3;
+    background: linear-gradient(90deg, #1b2438, #212c45);
+    box-shadow: 1px 0 0 var(--cizik);
+  }
+  .cete-altbar {
+    display: none;
+  }
+  .cete-ray nav {
+    display: grid;
+    padding: 0.375rem 0;
+  }
+  .cete-ray .cete-sekme {
+    height: clamp(3.25rem, 9.2vh, 4.5rem);
+    font-size: 0.8125rem;
+  }
+  .cete-ray .cete-sekme[aria-current="page"]::before {
+    top: 50%;
+    left: 0;
+    width: 2px;
+    height: 1.75rem;
+    margin: -0.875rem 0 0;
+    border-radius: 0 2px 2px 0;
+    box-shadow: 2px 0 16px 1px var(--benim);
+  }
+  .cete-hud {
+    padding: 0.35rem 0.875rem 0.4rem;
+  }
+  .cete-hud-sira {
+    grid-template: "geri ben kimlik gos nakit detay" auto / auto auto minmax(8.5rem, 1fr) minmax(19rem, 27rem) auto auto;
+    column-gap: 0.75rem;
+  }
+  .cete-gosterge {
+    margin-top: 0;
+    gap: 0.75rem;
+  }
+  .cete-kimlik .ad {
+    font-size: 1.125rem;
+  }
+  .cete-nakit,
+  .cete-nakit.uzun {
+    font-size: 1.75rem;
+  }
+  .cete-detay {
+    left: auto;
+    right: 0.875rem;
+    width: 25rem;
+  }
+  .cete-hud-alt {
+    left: 6.625rem;
+    right: 0.875rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .cete-zaman {
+    grid-column: 2;
+  }
+  .cete-klasor {
+    padding: 0 0.75rem;
+  }
+  .cete-klasor button {
+    font-size: 1rem;
+    padding-inline: 0.9rem;
+  }
+  .cete-serit {
+    --bosluk: 0.875rem;
+    height: calc(var(--boy, 20rem) + 1.875rem);
+    padding: 0.875rem 1rem 1rem;
+    scroll-padding-inline: 1rem;
+  }
+  .cete-kart {
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s ease;
+  }
+  .cete-haber {
+    left: 0.875rem;
+    right: auto;
+    max-width: min(34rem, calc(100% - 1.75rem));
+    bottom: 1.75rem;
+  }
+}
+@media (min-width: 768px) and (min-height: 501px) and (hover: hover) {
+  .cete-kart[data-odak]:not(.cete-kapak) {
+    transform: translateY(-4px);
+  }
+}
+.cete-yan-defter {
+  display: none;
+}
+@media (min-width: 1400px) and (min-height: 700px) {
+  .cete-kimlik .ust {
+    display: block;
+    margin-top: 1px;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    color: var(--color-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+/* an upright tablet: long words and nine figures share one row, so both give a little */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .cete-hud-sira {
+    grid-template-columns: auto auto minmax(6.5rem, 1fr) minmax(15rem, 27rem) auto auto;
+    column-gap: 0.625rem;
+  }
+  .cete-gosterge {
+    gap: 0.5rem;
+  }
+  .cete-gosterge .cete-simge {
+    display: none;
+  }
+  .cete-gosterge .ad {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cete-hud .cete-nakit.uzun {
+    font-size: 1.375rem;
+  }
+}
+@media (min-width: 1180px) and (min-height: 501px) {
+  .cete-geri > span {
+    display: inline;
+  }
+  .cete-hud-sira {
+    grid-template: "geri ben kimlik gos nakit yan detay" auto / auto auto minmax(10rem, 1fr) minmax(24rem, 30rem) auto auto auto;
+  }
+  .cete-hud .yan {
+    grid-area: yan;
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .cete-kabuk > .cete-yan-defter {
+    grid-area: defter;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 19rem;
+    margin: 0.75rem 0.875rem 0.75rem 0;
+    contain: size;
+    overflow: hidden;
+    border-radius: 16px;
+    box-shadow: inset 0 0 0 1px var(--kenar), 0 24px 44px -16px #000;
+  }
+  .cete-yan-defter .liste {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(217 226 242 / 0.3) transparent;
+  }
+  .cete-hud-alt {
+    right: 20.75rem;
+  }
+}
+
+/* --- a phone on its side: city left, shutter right */
+@media (max-height: 500px) {
+  .cete-kabuk {
+    --alt-bar: 0px;
+    padding-bottom: 0;
+    grid-template: "hud hud hud" auto "ray alan tezgah" minmax(0, 1fr) / 4.25rem minmax(0, 1fr) min(56vw, 30rem);
+  }
+  .cete-kabuk > .cete-ray {
+    grid-area: ray;
+    display: block;
+    z-index: 3;
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: linear-gradient(90deg, #1b2438, #212c45);
+  }
+  .cete-altbar {
+    display: none;
+  }
+  .cete-ray nav {
+    display: grid;
+    min-height: 100%;
+  }
+  .cete-ray .cete-sekme {
+    height: auto;
+    min-height: 2.75rem;
+  }
+  .cete-ray .cete-simge {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .cete-hud {
+    padding-block: 0.15rem 0.2rem;
+  }
+  .cete-hud-sira {
+    grid-template: "geri kimlik gos nakit detay" auto / auto minmax(6rem, 1fr) minmax(15rem, 1.6fr) auto auto;
+  }
+  .cete-hud .yuz {
+    display: none;
+  }
+  .cete-gosterge {
+    margin-top: 0;
+  }
+  .cete-kart {
+    width: min(var(--en), calc(min(56vw, 30rem) - 1.25rem));
+  }
+  .cete-hud-alt {
+    left: 4.75rem;
+    right: calc(min(56vw, 30rem) + 0.5rem);
+  }
+  .cete-zaman {
+    margin-left: 0;
+  }
+  .cete-saat {
+    display: none;
+  }
+  .cete-defter-sayfa {
+    max-height: 78dvh;
+  }
+}
+
+/* ---------------------------------------------------------------- the way in */
+.cete-kapi {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(8rem, 1fr) auto;
+}
+.cete-ust {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: calc(0.25rem + env(safe-area-inset-top)) 0.75rem 0.25rem;
+}
+.cete-ust .cete-geri {
+  text-shadow: 0 1px 4px #000;
+  color: var(--color-fg);
+}
+.cete-ust .cete-geri > span {
+  display: inline;
+}
+.cete-isim {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  text-align: center;
+  font: 760 clamp(2.75rem, 13.6vw, 7.5rem) / 0.92 var(--font-display);
+  letter-spacing: -0.045em;
+  color: #fff;
+  text-shadow: 0 0 2px #000, 0 0 40px rgb(0 0 0 / 0.85), 0 8px 30px #000;
+}
+.cete-isim b {
+  display: block;
+  font-weight: 760;
+}
+/* beside the city, not over it */
+@media (min-width: 901px) {
+  .cete-isim {
+    position: absolute;
+    left: clamp(1.5rem, 4vw, 5rem);
+    top: 12%;
+    text-align: left;
+    font-size: clamp(3.75rem, 6.6vw, 7rem);
+  }
+}
+.cete-kapi-alt {
+  position: relative;
+  z-index: 2;
+  padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+  background: var(--masa);
+  box-shadow: 0 -22px 40px -14px rgb(0 0 0 / 0.85);
+}
+.cete-yafta {
+  position: relative;
+  isolation: isolate;
+  max-width: 27rem;
+  margin-inline: auto;
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  color: #c9ced7;
+  background: var(--metal);
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px rgb(217 226 242 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.3), 0 30px 50px -20px #000;
+}
+.cete-yafta::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: 17px;
+  background: url("./doku/bogaz.svg") 100% 50% / cover no-repeat;
+  -webkit-mask: linear-gradient(105deg, transparent 15%, #000 88%);
+  mask: linear-gradient(105deg, transparent 15%, #000 88%);
+  opacity: 0.32;
+}
+.cete-yafta h1 {
+  font: 760 1.75rem/1.05 var(--font-display);
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+.cete-yafta .cete-dugme {
+  min-height: 3.25rem;
+  padding-block: 0.6rem;
+  font-size: 1.0625rem;
+}
+
+/* --- a new file */
+.cete-kurulus {
+  --sahne-en-az: 11rem;
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: grid;
+  grid-template: "ust" auto "alan" minmax(var(--sahne-en-az), 1fr) "form" auto / minmax(0, 1fr);
+}
+.cete-kurulus > .cete-ust {
+  grid-area: ust;
+}
+.cete-kurulus > .cete-alan {
+  grid-area: alan;
+}
+.cete-kurulus > .cete-kapi-alt {
+  grid-area: form;
+  padding: 0.75rem 0.75rem calc(0.625rem + env(safe-area-inset-bottom));
+}
+.cete-baslik {
+  position: relative;
+  z-index: 1;
+  padding: 0.125rem 0.875rem 0;
+  pointer-events: none;
+  text-shadow: 0 0 2px #000, 0 1px 12px #000;
+}
+.cete-baslik h1 {
+  font: 760 clamp(1.5rem, 6.6vw, 3rem) / 1 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.cete-imza {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.1rem;
+  z-index: 1;
+  padding: 0 1rem;
+  text-align: center;
+  pointer-events: none;
+  font: 400 clamp(2.75rem, 14vw, 6.5rem) / 1 "Kara Imza", var(--font-display);
+  color: #eef2f9;
+  text-shadow: 0 0 2px #000, 0 2px 14px #000, 0 0 34px color-mix(in srgb, var(--benim) 75%, transparent);
+  overflow-wrap: anywhere;
+}
+.cete-form {
+  display: grid;
+  gap: 0.625rem;
+  max-width: 68rem;
+  margin-inline: auto;
+}
+.cete-form .etiket {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-weight: 640;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+.cete-form .ad-girdi {
+  width: 100%;
+  height: 3rem;
+  padding: 0 0.9rem;
+  font: 640 1.125rem/1 var(--font-sans);
+  color: #fff;
+  background: rgb(2 3 4 / 0.7);
+  border: 1px solid color-mix(in srgb, var(--benim) 65%, transparent);
+  border-radius: 12px;
+  box-shadow: 0 0 24px -10px var(--benim);
+}
+.cete-form .ad-girdi::placeholder {
+  color: var(--color-subtle);
+  font-weight: 470;
+}
+.cete-form .ikili {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: start;
+}
+.cete-boyalar {
+  display: grid;
+  grid-template-columns: repeat(3, 2.75rem);
+  margin: -0.375rem -0.375rem -0.25rem 0;
+}
+.cete-boyalar button {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+.cete-boyalar button::before {
+  content: "";
+  position: absolute;
+  inset: 0.625rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 16%, var(--b) 52%);
+  box-shadow: 0 0 16px 0 var(--b);
+}
+.cete-boyalar button[aria-checked="true"]::before {
+  box-shadow: 0 0 0 3px #060709, 0 0 0 4.5px #fff, 0 0 26px 3px var(--b);
+}
+.cete-semtler {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.cete-semt-sec {
+  display: grid;
+  align-content: start;
+  min-height: 2.75rem;
+  text-align: center;
+  border-radius: 3px;
+  touch-action: manipulation;
+}
+.cete-semt-sec .tabela {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0.1rem 0.2rem;
+  font-size: 0.875rem;
+  font-weight: 640;
+  line-height: 1.1;
+  color: var(--color-fg);
+  background: rgb(217 226 242 / 0.05);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--kenar);
+}
+.cete-semt-sec :is(.yazi, .fayda) {
+  display: none;
+}
+.cete-semt-sec[aria-pressed="true"] .tabela {
+  color: #04100e;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--benim) 72%, #fff), var(--benim) 45%);
+  box-shadow: 0 0 24px -5px var(--benim);
+}
+.cete-semt-bilgi {
+  min-height: 4.4rem;
+  padding: 0.6rem 0.8rem 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.34;
+  color: #ccd4e3;
+  background: var(--metal);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--cizik);
+}
+.cete-semt-bilgi b {
+  display: block;
+  color: #fff;
+}
+.cete-form .son {
+  display: grid;
+  gap: 0.4rem;
+}
+.cete-form .son .cete-dugme {
+  min-height: 3.25rem;
+  font-size: 1.0625rem;
+}
+.cete-form .ince,
+.cete-form .cete-not {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.32;
+  color: var(--color-muted);
+}
+@media (max-height: 660px) {
+  .cete-kurulus {
+    --sahne-en-az: 9.5rem;
+  }
+  .cete-form {
+    gap: 0.5rem;
+  }
+}
+@media (min-width: 900px) and (min-height: 501px) {
+  .cete-kurulus > .cete-kapi-alt {
+    padding: 1.125rem 1.25rem 1.25rem;
+  }
+  .cete-baslik {
+    padding: 0.5rem 1.75rem 0;
+  }
+  .cete-form {
+    gap: 1rem;
+  }
+  .cete-boyalar {
+    grid-template-columns: repeat(6, 2.75rem);
+    margin: 0.125rem 0 0;
+  }
+  .cete-semt-sec {
+    align-content: start;
+    text-align: left;
+    color: #ccd4e3;
+    background: var(--metal);
+    border-radius: 16px;
+    box-shadow: inset 0 0 0 1px rgb(217 226 242 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  }
+  .cete-semt-sec .tabela {
+    place-items: center start;
+    padding: 0.35rem 1rem 0;
+    font: 760 1.25rem/1.1 var(--font-display);
+    letter-spacing: -0.02em;
+    background: none;
+    box-shadow: none;
+  }
+  .cete-semt-sec :is(.yazi, .fayda) {
+    display: block;
+    padding: 0.35rem 1rem 0;
+    line-height: 1.36;
+  }
+  .cete-semt-sec .fayda {
+    padding: 0.35rem 1rem 0.95rem;
+    font-weight: 640;
+    color: #fff;
+  }
+  .cete-semt-sec[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--benim), 0 0 40px -12px var(--benim);
+  }
+  .cete-semt-sec[aria-pressed="true"] .tabela {
+    color: var(--benim-soz);
+    background: none;
+    box-shadow: none;
+  }
+  .cete-semt-bilgi {
+    display: none;
+  }
+  .cete-form .son {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .cete-form .son .cete-dugme {
+    min-width: 20rem;
+  }
+}
+@media (max-width: 767px) and (min-height: 501px) and (max-height: 610px) {
+  .cete-kurulus {
+    --sahne-en-az: 5.375rem;
+  }
+  .cete-kurulus .cete-baslik h1 {
+    font-size: 1.25rem;
+  }
+}
+@media (max-height: 500px) {
+  .cete-kurulus {
+    grid-template: "ust form" auto "alan form" 1fr / minmax(0, 2fr) minmax(0, 3fr);
+    --sahne-en-az: 0;
+  }
+  /* the way in, held sideways: the city on the left, the question on the right */
+  .cete-kapi {
+    grid-template: "ust soru" auto "alan soru" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .cete-kapi > .cete-ust {
+    grid-area: ust;
+  }
+  .cete-kapi > .cete-alan {
+    grid-area: alan;
+  }
+  .cete-kapi > .cete-kapi-alt {
+    grid-area: soru;
+    display: grid;
+    align-content: center;
+  }
+  .cete-isim {
+    font-size: clamp(2.25rem, 6vw, 3.25rem);
+  }
+  .cete-kurulus .cete-ust {
+    flex-wrap: wrap;
+  }
+  /* a finger needs no arrows, and the words need the room */
+  .cete-oklar {
+    display: none;
+  }
+  .cete-baslik h1 {
+    font-size: 1.625rem;
+  }
+}
+
+/* ---------------------------------------------------------------- windows over the game */
+.cete-pencere {
+  font: 470 0.875rem/1.42 var(--font-sans);
+}
+.cete-pencere.cete-pencere {
+  padding: 1.25rem;
+  background: var(--metal);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px var(--kenar), inset 0 1px 0 rgb(255 255 255 / 0.22), 0 40px 100px -10px #000;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.cete-pencere h2 {
+  font: 760 1.375rem/1.1 var(--font-display);
+  letter-spacing: -0.024em;
+}
+.cete-pencere h3 {
+  font: 760 0.9375rem/1.2 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--benim-soz);
+}
+.cete-pencere > button:last-of-type.absolute {
+  display: grid;
+  place-items: center;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.cete-sezon {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: radial-gradient(70% 50% at 50% 45%, color-mix(in srgb, var(--benim) 20%, transparent), rgb(3 4 5 / 0.92));
+}
+.cete-sezon .cete-yafta {
+  width: min(27rem, 100%);
+  text-align: center;
+  animation: cete-asil 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.cete-sezon .buyuk {
+  font: 310 4.5rem/1 var(--font-rakam);
+  letter-spacing: -0.05em;
+  color: var(--para);
+}
+@keyframes cete-asil {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+.cete-kur {
+  position: fixed;
+  left: 0.5rem;
+  right: 0.5rem;
+  top: calc(6.5rem + env(safe-area-inset-top));
+  z-index: 40;
+  max-width: 22rem;
+  padding: 1rem;
+  font-size: 0.8125rem;
+  background: var(--metal);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--kenar), 0 24px 50px -10px #000;
+}
+.cete-kur .cete-dugmeler > .cete-dugme {
+  flex: none;
+}
+@media (min-width: 768px) {
+  .cete-kur {
+    left: 7rem;
+    right: auto;
+    top: 6rem;
+  }
+}
+/* no line outside: said at the foot of the shutter, where nothing is written */
+.cete-cevrimdisi {
+  position: fixed;
+  bottom: env(safe-area-inset-bottom);
+  left: 50%;
+  z-index: 41;
+  transform: translateX(-50%);
+  padding: 0 0.65rem 0.05rem;
+  font-size: 0.75rem;
+  font-weight: 640;
+  line-height: 1.125rem;
+  color: #04100e;
+  background: var(--benim);
+  border-radius: 9px 9px 0 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) and (min-height: 501px) {
+  .cete-dunya:has(.cete-altbar) .cete-cevrimdisi {
+    bottom: calc(3.625rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* on the way in the small print stands there: it moves up a line */
+.cete-dunya:has(.cete-cevrimdisi) :is(.cete-form, .cete-kapi-alt) {
+  padding-bottom: 1.75rem;
+}
+
+/* the hand is dealt again when the room changes */
+.cete-in {
+  animation: cete-dagit 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes cete-dagit {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cete-dunya *,
+  .cete-dunya *::before,
+  .cete-dunya *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .cete-dugme::before,
+  .cete-klasor button[aria-pressed="true"]::after {
+    border: 1px solid ButtonText;
+  }
+}
+.cete-sonuc .cete-simge {
+  width: 1.75rem;
+  height: 1.75rem;
+  align-self: center;
+}
+.cete-sonuc small .cete-simge {
+  width: 1rem;
+  height: 1rem;
+  vertical-align: -0.15rem;
+}
+.cete-ust-sag {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cete-ust .cete-dil {
+  background: var(--cam);
+}
+.cete-satir {
+  display: flex;
+  gap: 0.5rem;
+}
+.cete-satir > .cete-girdi {
+  flex: 1 1 6rem;
+}
+.cete-satir > .cete-dugme {
+  flex: 1 1 auto;
+}
+.cete-laf .cete-dugme {
+  width: 100%;
+}
+.cete-laf p {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.38;
+  color: #e3e6ec;
+  background: rgb(217 226 242 / 0.06);
+  border-radius: 4px 12px 12px 12px;
+}
+.cete-foto[data-yok="true"] {
+  filter: grayscale(1) brightness(0.72);
+}
+.cete-ekip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  transform: translate(-50%, -50%);
+  font-size: 0.8125rem;
+  font-weight: 640;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--cam);
+  border-radius: 1rem;
+  box-shadow: inset 0 0 0 1px var(--benim), 0 0 22px -6px var(--benim), 0 8px 18px -6px #000;
+}
+.cete-ekip .cete-simge {
+  width: 1rem;
+  height: 1rem;
+}
+.cete-dugme.is-hamle {
+  font: 640 0.875rem/1.15 var(--font-sans);
+  letter-spacing: 0;
+}
+.cete-foto.esya.kare {
+  width: 7rem;
+  height: 4.75rem;
+}
+.cete-foto.mekan.alcak {
+  height: 5.5rem;
+}
+/* on a low screen the picture steps beside the name, so that the words below it stay in sight */
+@media (max-width: 767px) and (max-height: 740px), (max-height: 500px) {
+  .cete-kart:has(> .cete-govde > .cete-foto:is(.esya, .mekan):first-child) {
+    --en: 17rem;
+  }
+  .cete-kart:not(.cete-kapak) > .cete-govde:has(> .cete-foto:first-child) {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-auto-rows: min-content;
+    align-content: start;
+    gap: 0.4rem 0.75rem;
+  }
+  .cete-govde > .cete-foto:first-child:is(.esya, .mekan) {
+    grid-row: 1 / span 2;
+    height: 4.75rem;
+  }
+  .cete-govde:has(> .cete-foto:first-child) > :is(h2, h3) {
+    align-self: end;
+    font-size: 1.0625rem;
+  }
+  .cete-govde:has(> .cete-foto:first-child) > :nth-child(n + 4) {
+    grid-column: 1 / -1;
+  }
+}
+.cete-kart :is(h2, h3) small {
+  font: 560 0.8125rem/1.2 var(--font-sans);
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+.cete-dugme.is-kucuk {
+  padding-inline: 0.4rem;
+  font-size: 0.875rem;
+}
+.cete-dugme.is-cizgi.is-kucuk {
+  font-size: 0.8125rem;
+}
+.cete-dugme.is-siyah::before {
+  background: #111318;
+}
+.cete-kapak.yapisik h2 {
+  font-size: 1.25rem;
+}
+.cete-ustunde {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+.cete-ustunde .cete-foto {
+  height: 3.75rem;
+}
+/* nothing worn here yet */
+.cete-ustunde .cete-foto:empty {
+  background: none;
+  box-shadow: none;
+  border: 1px dashed rgb(217 226 242 / 0.2);
+}
+.cete-basarilar {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cete-basarilar li {
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8125rem;
+  color: var(--color-subtle);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--cizik);
+}
+.cete-basarilar li[data-var="true"] {
+  font-weight: 640;
+  color: #fff;
+  background: color-mix(in srgb, var(--benim) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--benim) 55%, transparent);
+}
+.cete-adres {
+  padding: 0.55rem 0.75rem;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  color: #ccd4e3;
+  background: rgb(2 3 4 / 0.5);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--cizik);
+}
+.cete-kart .odul {
+  font: 440 1.625rem/1.05 var(--font-rakam);
+  letter-spacing: -0.035em;
+  color: var(--para);
+}
+.cete-dugmeler.son {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+.cete-dugmeler.son > .cete-dugme {
+  flex: 0 1 auto;
+}
+.cete-kayitlar {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cete-kayitlar li {
+  padding: 0.75rem 0.85rem 0.85rem;
+  background: rgb(2 3 4 / 0.4);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--cizik);
+}
+.cete-kayitlar li[data-acik="true"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--benim) 65%, transparent);
+}
+.cete-kayitlar .ad {
+  font-weight: 640;
+}
+.cete-kayitlar .kucuk {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+.cete-yardim {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+}
+.cete-yardim p {
+  margin-top: 0.15rem;
+  color: #ccd4e3;
+}
+
+/* the shared liveliness layer speaks with this game's voice */
+.cete-gece .cl-root {
+  --cl-font: var(--font-sans);
+}
+.cete-gece .cl-pulse {
+  max-width: min(21rem, calc(100vw - 1.5rem));
+  padding: 0.4rem 0.75rem 0.5rem;
+  color: var(--color-fg);
+  background: var(--cam);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--kenar), 0 10px 22px -10px #000;
+  backdrop-filter: none;
+}
+.cete-gece .cl-pulse-kicker {
+  font: 640 0.75rem/1.3 var(--font-sans);
+  letter-spacing: 0;
+  color: var(--para);
+}
+.cete-gece .cl-pulse-text {
+  font-size: 0.8125rem;
+  line-height: 1.32;
+}
+.cete-gece .cl-band {
+  color: var(--color-fg);
+  background: var(--metal);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px var(--kenar), inset 0 1px 0 rgb(255 255 255 / 0.25), 0 30px 60px -16px #000;
+}
+.cete-gece .cl-band-kicker {
+  font: 560 0.75rem/1.3 var(--font-sans);
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+.cete-gece .cl-band-title {
+  font: 760 1.75rem/1.05 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.cete-gece .cl-band-sub {
+  font-size: 0.8125rem;
+  color: #ccd4e3;
+}
+/* in a hurry the layer would lay the new day over the figures; the news line says it already */
+.cete-gece .cl-band.is-compact {
+  display: none;
+}
+/* a chip of change hangs under the number: above it is the edge of the screen */
+.cete-gece .cl-chip {
+  margin-top: 2.875rem;
+  padding: 0.2rem 0.6rem 0.25rem;
+  font: 640 0.8125rem/1.1 var(--font-sans);
+  background: #0b0d11;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--kenar), 0 8px 18px -8px #000;
+}
+.cete-gece .cl-chip:not(.is-still) {
+  animation-name: cete-fisilti;
+}
+@keyframes cete-fisilti {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  14%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+/* a full pocket glows in the figures, not as a brown haze around the screen */
+.cete-gece .cl-mood.is-thrive {
+  display: none;
+}
+/* danger lies over the city alone: figures and cards keep their colours */
+.cete-gece .cl-mood.is-danger {
+  display: none;
+}
+.cete-kabuk:has(.cete-uyari, .cete-siren) > .cete-alan::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: inset 0 0 70px -6px rgb(214 38 32 / 0.6);
+  animation: cete-siren-isigi 2.6s ease-in-out infinite;
+}
+@keyframes cete-siren-isigi {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cete-kabuk > .cete-alan::after {
+    animation: none;
+  }
+}
+/* money arrives as sparks, not as cartoon coins */
+.cete-gece .cl-coin {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  background: var(--para);
+  box-shadow: 0 0 10px 2px rgb(240 217 176 / 0.55);
+}
+.cete-gece .cl-coin.is-out {
+  background: var(--color-danger);
+  box-shadow: 0 0 10px 2px rgb(255 122 102 / 0.5);
+}
+/* and the number itself lights up, without a box around it */
+.cete-gece :is(.cl-bump-good, .cl-bump-bad, .cl-bump-flat) {
+  animation-name: cete-parla;
+}
+@keyframes cete-parla {
+  22% {
+    filter: brightness(1.25) drop-shadow(0 0 7px var(--cl-bump));
+  }
+}

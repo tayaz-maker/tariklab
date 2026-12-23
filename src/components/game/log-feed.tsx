@@ -1,51 +1,64 @@
 import { memo } from "react";
-import { useLang } from "@/lib/i18n";
+import { useLang, type Lang } from "@/lib/i18n";
+import { englishLog } from "@/game/cete-en-log";
 import { polishLog } from "@/game/cete-pl-log";
 import { formatStamp } from "@/game/clock";
 import type { LogEntry } from "@/game/types";
 import { formatCeteMoney, formatPolishLogMoney } from "@/game/cete-format";
 
+/** One line of the ledger in the reader's language. */
+export const logYazisi = (l: LogEntry, lang: Lang) =>
+  lang === "pl" ? formatPolishLogMoney(polishLog(l.text)) : lang === "en" ? englishLog(l.text) : l.text;
+
+export function LogPara({ l }: { l: LogEntry }) {
+  const { lang } = useLang();
+  if (typeof l.moneyDelta !== "number" || l.moneyDelta === 0) return null;
+  return (
+    <span className={l.moneyDelta > 0 ? "arti" : "eksi"}>
+      {l.moneyDelta > 0 ? "+" : ""}
+      {formatCeteMoney(l.moneyDelta, lang)}
+    </span>
+  );
+}
+
 export const LogFeed = memo(function LogFeed({ logs }: { logs: LogEntry[] }) {
   const { lang } = useLang();
-  const formatTRY = (value: number) => formatCeteMoney(value, lang);
   const rows = logs.slice(0, 24);
   if (!rows.length) {
     return (
-      <p className="text-sm text-muted">
-        {lang === "pl" ? "Na ulicy panuje cisza. Pierwsze zlecenie otworzy dziennik." : "Sokak henüz sessiz. İlk icraat defteri açar."}
+      <p className="bos">
+        {lang === "pl"
+          ? "Na ulicy panuje cisza. Pierwsze zlecenie otworzy dziennik."
+          : lang === "en"
+            ? "The street is quiet so far. The first job opens the ledger."
+            : "Sokak henüz sessiz. İlk icraat defteri açar."}
       </p>
     );
   }
   return (
-    <ol className="space-y-3">
+    <ol>
       {rows.map((l, i) => (
-        <li
-          key={l.id}
-          className="border-b border-border pb-3 last:border-0"
-          aria-live={i === 0 ? "polite" : undefined}
-        >
-          <p className="text-[0.65rem] tracking-[0.18em] text-subtle uppercase">
-            {kindLabel(l.kind, lang === "pl")} · {formatStamp(l.at)}
+        <li key={l.id} aria-live={i === 0 ? "polite" : undefined}>
+          <p className="an">
+            {kindLabel(l.kind, lang)} · {formatStamp(l.at)}
           </p>
-          <p className="mt-1 text-sm leading-relaxed text-fg">{lang === "pl" ? formatPolishLogMoney(polishLog(l.text)) : l.text}</p>
-          {typeof l.moneyDelta === "number" && l.moneyDelta !== 0 ? (
-            <p
-              className={`mt-1 font-mono text-xs tabular-nums ${
-                l.moneyDelta > 0 ? "text-ok" : "text-danger"
-              }`}
-            >
-              {l.moneyDelta > 0 ? "+" : ""}
-              {formatTRY(l.moneyDelta)}
-            </p>
-          ) : null}
+          <p className="yazi">{logYazisi(l, lang)}</p>
+          <LogPara l={l} />
         </li>
       ))}
     </ol>
   );
 });
 
-function kindLabel(k: LogEntry["kind"], pl: boolean) {
-  if (pl) return ({ job: "Zlecenie", pvp: "Racon", shop: "Sklep", estate: "Nieruchomości", jail: "Policja", clinic: "Klinika", bounty: "Lista", crew: "Ekipa", bank: "Kasa", turf: "Dzielnica", contract: "Kontrakt", life: "Życie", invest: "Inwestycje", system: "Ulica" } as Partial<Record<LogEntry["kind"], string>>)[k] ?? "Ulica";
+export function kindLabel(k: LogEntry["kind"], lang: Lang) {
+  if (lang === "en")
+    return (
+      {
+        job: "Job", pvp: "Racon", shop: "Shop", estate: "Property", jail: "Police", clinic: "Clinic", bounty: "List",
+        crew: "Crew", bank: "Bank", turf: "District", contract: "Contract", life: "Life", invest: "Investment",
+      } as Partial<Record<LogEntry["kind"], string>>
+    )[k] ?? "Street";
+  if (lang === "pl") return ({ job: "Zlecenie", pvp: "Racon", shop: "Sklep", estate: "Nieruchomości", jail: "Policja", clinic: "Klinika", bounty: "Lista", crew: "Ekipa", bank: "Kasa", turf: "Dzielnica", contract: "Kontrakt", life: "Życie", invest: "Inwestycje", system: "Ulica" } as Partial<Record<LogEntry["kind"], string>>)[k] ?? "Ulica";
   switch (k) {
     case "job":
       return "İcraat";

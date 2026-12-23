@@ -1,5 +1,6 @@
 import { Component, type ReactNode, lazy, Suspense, useEffect } from "react";
 import { CreateCharacter } from "@/components/game/create-character";
+import { Dugme } from "@/components/game/dugme";
 import { OfflineReady } from "@/components/game/offline-ready";
 import { useGame } from "@/game/store";
 import { track } from "@/lib/analytics";
@@ -30,18 +31,14 @@ class GameCrashGate extends Component<
     if (this.state.crashed) {
       const lang = readLang();
       return (
-        <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-bg px-6 text-center text-fg">
-          <h1 className="font-display text-2xl font-semibold">{translate(lang, "cete.locked", "Oyun kilitlendi")}</h1>
-          <p className="max-w-sm text-sm text-muted">
-            {translate(lang, "cete.lockedBody", "Kayıt duruyor. Sayfayı yenilemeden devam et.")}
-          </p>
-          <button
-            type="button"
-            className="rounded-lg bg-elevated px-4 py-2 text-sm"
-            onClick={() => this.setState({ crashed: false })}
-          >
-            {translate(lang, "common.continue", "Devam")}
-          </button>
+        <main className="cete-sezon">
+          <div className="cete-yafta">
+            <h1>{translate(lang, "cete.locked", "Oyun kilitlendi")}</h1>
+            <p>{translate(lang, "cete.lockedBody", "Kayıt duruyor. Sayfayı yenilemeden devam et.")}</p>
+            <Dugme onClick={() => this.setState({ crashed: false })}>
+              {translate(lang, "common.continue", "Devam")}
+            </Dugme>
+          </div>
         </main>
       );
     }
@@ -61,7 +58,7 @@ export function GameApp() {
         <CreateCharacter />
       ) : (
         <GameCrashGate>
-          <Suspense fallback={<div className="min-h-dvh bg-bg" />}>
+          <Suspense fallback={<div style={{ minHeight: "100dvh" }} />}>
             <GameShell />
           </Suspense>
         </GameCrashGate>
