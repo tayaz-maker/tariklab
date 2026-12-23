@@ -13,6 +13,7 @@ import {
   estateLayout,
   issueAnchors,
   lowerQuality,
+  patience,
   qualitySettings,
   readPrefs,
   residentFlats,
@@ -121,6 +122,10 @@ test("automatic quality starts from the device and only ever steps down", () => 
   assert.equal(resolveQuality("auto", { mobile: true, cores: 4, memory: 3 }), "low");
   assert.equal(resolveQuality("auto", { cores: 8, memory: 8 }), "high");
   assert.equal(resolveQuality("auto", { cores: 4, memory: 8 }), "medium");
+  assert.equal(resolveQuality("auto", { cores: 16, memory: 32, software: true }), "low", "no graphics card, however many cores");
+  assert.equal(resolveQuality("high", { software: true }), "high", "an explicit choice still wins");
+  assert.equal(patience(30), 3, "a slow second alone changes nothing");
+  assert.equal(patience(2), 1, "a page that hangs is helped at once");
   assert.equal(lowerQuality("high"), "medium");
   assert.equal(lowerQuality("medium"), "low");
   assert.equal(lowerQuality("low"), "low");

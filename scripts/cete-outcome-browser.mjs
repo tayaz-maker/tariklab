@@ -38,6 +38,18 @@ try {
         localStorage.setItem("tariklab.language", lang);
         sessionStorage.setItem("outcome-seeded", "1");
       }
+      // The game's clock ticks every two seconds and has income and losses of its own. Keep the save written
+      // just before the job and the one written by the job, so a tick can never stand between the two.
+      window.__saves = { last: null, job: null };
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === "tariklab::cete:1") {
+          const now = JSON.parse(value).state.player, saves = window.__saves;
+          if (saves.last && now.jobsDone === saves.last.jobsDone + 1) saves.job ??= { before: saves.last, after: now };
+          saves.last = now;
+        }
+        return write.call(this, key, value);
+      };
       let seed = 77;
       Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296) * 0.1;
     }, { fixture, lang });
@@ -62,12 +74,16 @@ try {
     const focusSteal = await page.evaluate(() => !!document.activeElement?.closest("[data-outcome-moment]"));
     assert.equal(focusSteal, false, "focus remains on decision");
     await moment.hover(); // Freeze auto-dismiss while inspecting the receipt.
-    const after = await readSave(page);
+    const job = await page.evaluate(() => window.__saves.job);
+    assert.ok(job, "the job is written to the save");
+    const { after } = job;
+    assert.equal(job.before.jobsDone, before.jobsDone);
     assert.equal(after.jobsDone, before.jobsDone + 1);
     assert.equal(after.contractId, null);
+    assert.equal((await readSave(page)).jobsDone, after.jobsDone, "the save keeps the job");
     const display = await moment.locator("dd").allTextContents();
     const signed = (n) => `${n > 0 ? "+" : ""}${new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(n)}`;
-    assert.deepEqual(display, [`${signed(after.cash - before.cash)} ₺`, signed(after.itibar - before.itibar), signed(after.isi - before.isi)]);
+    assert.deepEqual(display, [`${signed(after.cash - job.before.cash)} ₺`, signed(after.itibar - job.before.itibar), signed(after.isi - job.before.isi)]);
     const geometry = await moment.evaluate((el) => {
       const r = el.getBoundingClientRect();
       return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, docWidth: document.documentElement.scrollWidth, width: innerWidth, canvas: el.querySelectorAll("canvas, img, audio, video").length,
@@ -90,11 +106,19 @@ try {
     // Same ordinary job after the contract is closed: no milestone or repeat.
     await action.click();
     assert.equal(await moment.count(), 0, "ordinary repetition suppressed");
-    const saved = await readSave(page);
-    await page.reload({ waitUntil: "networkidle" });
-    await action.waitFor();
-    assert.equal(await moment.count(), 0, "reload does not replay");
-    const restored = await readSave(page);
+    // Compare the same minute of the game: on a slow machine its clock can go on before the page is read, so
+    // load again until it has not. The comparison itself stays exact.
+    const minute = (p) => `${p.gun}:${p.saat}:${p.dakika}`;
+    let saved, restored;
+    for (let i = 0; i < 6; i++) {
+      saved = await readSave(page);
+      await page.reload({ waitUntil: "networkidle" });
+      await action.waitFor();
+      assert.equal(await moment.count(), 0, "reload does not replay");
+      restored = await readSave(page);
+      if (minute(restored) === minute(saved)) break;
+    }
+    assert.equal(minute(restored), minute(saved), "a reload is read within the same minute");
     assert.equal(restored.jobsDone, saved.jobsDone);
     assert.equal(restored.contractId, null);
     assert.equal(restored.cash, saved.cash);

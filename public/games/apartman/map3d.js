@@ -81,6 +81,7 @@ export function writePrefs(storage, prefs) {
 /** Device-based starting quality for "Otomatik". */
 export function resolveQuality(pref, env = {}) {
   if (QUALITY_ORDER.includes(pref)) return pref;
+  if (env.software) return "low"; // many cores do not make up for a missing graphics card
   const cores = env.cores || 4;
   const memory = env.memory || 4;
   if (env.mobile) return cores >= 8 && memory >= 6 ? "medium" : "low";
@@ -91,6 +92,11 @@ export function resolveQuality(pref, env = {}) {
 export function lowerQuality(level) {
   const index = QUALITY_ORDER.indexOf(level);
   return index > 0 ? QUALITY_ORDER[index - 1] : "low";
+}
+
+/** How long a slow picture is put up with: a few seconds as a rule, none when the page itself hangs. */
+export function patience(fps) {
+  return fps < 8 ? 1 : 3;
 }
 
 export function qualitySettings(level, devicePixelRatio = 1) {
@@ -236,6 +242,19 @@ function supportsWebGL() {
   }
 }
 
+/** The browser draws without a graphics card (or with a blocked one). */
+function softwareRenderer() {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    const name = String(gl?.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  } catch {
+    return false;
+  }
+}
+
 function deviceEnv() {
   const coarse = window.matchMedia?.("(pointer: coarse)").matches;
   // Safari keeps the memory to itself; a three-times screen marks the phones that can carry the reflections.
@@ -244,6 +263,7 @@ function deviceEnv() {
     cores: apple ? 8 : navigator.hardwareConcurrency || 4,
     memory: navigator.deviceMemory || (apple ? 6 : coarse ? 3 : 8),
     mobile: Boolean(coarse && Math.min(screen.width, screen.height) < 820),
+    software: softwareRenderer(),
   };
 }
 
@@ -281,7 +301,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   const OGRENILEN = `${PREF_KEY}.oto`;
   const ogren = (deger) => { try { storage?.setItem(OGRENILEN, deger); } catch { /* private mode */ } };
   let kisik = false; // the last step down: fewer pixels, half the frames
-  const otomatik = () => { let bilinen = null; try { bilinen = storage?.getItem(OGRENILEN); } catch { /* private mode */ } kisik = bilinen === "kisik"; const ilk = resolveQuality("auto", env); return kisik ? "low" : QUALITY_ORDER.includes(bilinen) && QUALITY_ORDER.indexOf(bilinen) < QUALITY_ORDER.indexOf(ilk) ? bilinen : ilk; };
+  const otomatik = () => { let bilinen = null; try { bilinen = storage?.getItem(OGRENILEN); } catch { /* private mode */ } kisik = env.software || bilinen === "kisik"; const ilk = resolveQuality("auto", env); return kisik ? "low" : QUALITY_ORDER.includes(bilinen) && QUALITY_ORDER.indexOf(bilinen) < QUALITY_ORDER.indexOf(ilk) ? bilinen : ilk; };
   const kaliteSec = (pref) => { if (pref === "auto") return otomatik(); kisik = false; return resolveQuality(pref, env); };
   let quality = kaliteSec(prefs.quality);
   let webgl = supportsWebGL();
@@ -1204,7 +1224,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       const floor = quality === "low" ? 24 : prefs.fps === 30 ? 22 : 38;
       if (prefs.quality === "auto" && !kisik && perf.fps < floor) {
         perf.slowFor += 1;
-        if (perf.slowFor >= 3) {
+        if (perf.slowFor >= patience(perf.fps)) {
           perf.slowFor = 0;
           if (quality === "low") kisik = true;
           ogren(kisik ? "kisik" : lowerQuality(quality));
