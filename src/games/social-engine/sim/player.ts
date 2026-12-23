@@ -90,6 +90,29 @@ function doorAssist(w: World, axis: "x" | "y", sign: number): void {
   }
 }
 
+/** Where people are let out: the hospital and the prison are across the water, so their ferry lands them in the square,
+ * clear of the monument; the station lets them out at its own door. */
+const LET_OUT: Record<string, [number, number]> = { hastane: [24.5, 19.6], cezaevi: [24.5, 19.6], nezaret: [55.5, 20.6] };
+
+/** Whoever finds themselves inside something (the ward used to let people out in the middle of the monument, and lives
+ * saved there are stuck to this day) steps to the nearest clear place. */
+function stepClear(p: Player): void {
+  const cx = Math.floor(p.x),
+    cy = Math.floor(p.y),
+    room = roomAt(cx, cy);
+  let best: [number, number] | null = null,
+    bd = 99;
+  for (let y = cy - 4; y <= cy + 4; y++)
+    for (let x = cx - 4; x <= cx + 4; x++) {
+      const d = (x + 0.5 - p.x) ** 2 + (y + 0.5 - p.y) ** 2;
+      if (d < bd && isOpen(x, y) && roomAt(x, y) === room) {
+        bd = d;
+        best = [x + 0.5, y + 0.5];
+      }
+    }
+  if (best) [p.x, p.y] = best;
+}
+
 export function playerTick(w: World): void {
   const p = w.player;
   p.moving = false;
@@ -109,6 +132,7 @@ export function playerTick(w: World): void {
     cy = Math.floor(p.y);
   let moved = false;
   own = homeId(w);
+  if (!isOpen(cx, cy)) return stepClear(p);
   // a flat that is not yours: the door stays shut, and you are told why
   const ax = Math.floor(p.x + Math.sign(mx) * 0.6),
     ay = Math.floor(p.y + Math.sign(my) * 0.6);
@@ -172,10 +196,9 @@ export function playerMinute(w: World, m: number): void {
     if (m >= p.sleepUntil) {
       if (p.held === "cezaevi" || p.held === "nezaret") p.done.freedAt = m;
       w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun; hastane karşıda, vapurla döndün. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "idman" ? "İdman bitti. Ter içindesin; kolların ağır, kafan hafif." : p.held === "okey" ? "Masadan kalktın. Kulağında hâlâ taş sesi." : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : "Sokağa geri döndün.", tick: w.tick };
-      // the hospital is across the water: whoever leaves it steps off the ferry into the square
-      if (p.held === "hastane") {
-        p.x = 24.5;
-        p.y = 18;
+      const out = LET_OUT[p.held!];
+      if (out) {
+        [p.x, p.y] = out;
         p.fx = 0;
         p.fy = 1;
       }
