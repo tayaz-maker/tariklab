@@ -8,7 +8,7 @@ const aranan = {};
 export const sade = (text) => String(text).toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/ł/g, "l");
 
 export function listeAra(view, root) {
-  const selector = LISTELER[view], rows = selector ? [...root.querySelectorAll(selector)] : [];
+  const selector = LISTELER[view], rows = selector ? [...(root?.querySelectorAll?.(selector) || [])] : [];
   if (rows.length < 6) return;
   const box = document.createElement("div"), first = view === "people" ? rows[0] : rows[0].closest(".panel, .kat");
   box.className = "ara";

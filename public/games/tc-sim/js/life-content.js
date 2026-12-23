@@ -1406,7 +1406,7 @@ const CHAINS = [
         text: "Eksik değil. Fazla da değil. 'sağ ol kanka' ayrı satırda. Nokta yok.",
         enTitle: "The IBAN arrived", enText: "Not short. Not extra either. 'sağ ol kanka' on its own line. No period.",
         choices: [
-          choice("ok", "Sağ ol yaz", "Write sağ ol", "Hesap kapanır", { money: 3500, reason: "Mehmet iade", health: { stress: -4 } }, { lifeStage: 3 }),
+          choice("ok", "Sağ ol yaz", "Write thank you", "Hesap kapanır", { money: 3500, reason: "Mehmet iade", health: { stress: -4 } }, { lifeStage: 3 }),
           choice("keep", "Biraz tut, sonra konuş", "Hold a bit, talk later", "Güvensizlik", { health: { stress: 3 } }, { lifeStage: 3 }),
         ],
       },

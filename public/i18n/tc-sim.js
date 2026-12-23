@@ -3,6 +3,16 @@
   const I = root.tlabI18n;
   if (!I || !I.PHRASE || !I.PHRASE_PL) return;
   const rows = [
+    ["18 Nisan 1999", "18 April 1999", "18 kwietnia 1999"],
+    ["18 Nisan 2017", "18 April 2017", "18 kwietnia 2017"],
+    ["H{0#}. Terfi ettin. Selma senin için iyi bir referans yazdı, Kerem de tuttuğun vardiyayı unutmadı.", "Week {0#}. You were promoted. Selma wrote you a good reference, and Kerem has not forgotten the shift you covered.", "Tydzień {0#}. Dostajesz awans. Selma wystawiła ci dobrą opinię, a Kerem pamięta wzięty przez ciebie dyżur."],
+    ["H{0#}. Terfi ettin. Selma fazla mesailerini not etmiş.", "Week {0#}. You were promoted. Selma had noted your overtime.", "Tydzień {0#}. Dostajesz awans. Selma zapisała twoje nadgodziny."],
+    ["H{0#}. Terfi ettin. İş yerinde kimse bir şey söylemedi, sessizlik oldu.", "Week {0#}. You were promoted. Nobody at work said a word; it went quiet.", "Tydzień {0#}. Dostajesz awans. W pracy nikt nic nie powiedział, zapadła cisza."],
+    ["H{0#}. Doktor sağlık için dinlen dedi, sen mesaiye kaldın. Selma bunu not etti.", "Week {0#}. The doctor told you to rest and you stayed for overtime. Selma noted it.", "Tydzień {0#}. Lekarz kazał ci odpocząć, a ty zostajesz po godzinach. Selma to zapisała."],
+    ["Emeklilik dönemi", "Retirement years", "Czas emerytury"],
+    ["Geç kariyer", "Late career", "Późna kariera"],
+    ["Orta kariyer", "Mid-career", "Środek kariery"],
+    ["Orta yaşam", "Middle age", "Wiek średni"],
     ["Babanı son yolculuğuna uğurladın.", "You walked at the front of your father's funeral.", "Ostatnia droga ojca, idziesz na czele."],
     ["Babanın eşyalarını tek tek topladın. Saatini sakladın.", "You packed your father's things one by one. You kept his watch.", "Rzeczy ojca spakowane jedna po drugiej. Zegarek zostaje u ciebie."],
     ["Babanın ardından uzun süre konuşmadın.", "You did not speak for a long time after your father.", "Długie milczenie po śmierci ojca."],

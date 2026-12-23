@@ -22,7 +22,7 @@ const copy = {
 /** Short names for the menu, the tabs and the bottom bar: [icon, tr, en, pl]. */
 export const SECTIONS = {
   dashboard: ["ev", "Ev", "Home", "Dom"], decisions: ["tamam", "Kararlar", "Decisions", "Decyzje"], inbox: ["mesaj", "Gelenler", "Inbox", "Odebrane"], character: ["kisi", "Sen", "You", "Ty"], calendar: ["takvim", "Takvim", "Calendar", "Kalendarz"], goals: ["hedef", "Hedefler", "Goals", "Cele"], saves: ["kayit", "Kayıtlar", "Saves", "Zapisy"],
-  finance: ["para", "Paran", "Money", "Finanse"], banks: ["banka", "Bankalar", "Banks", "Banki"], emlak: ["araba", "Araç ve eşya", "Belongings", "Rzeczy"], market: ["poset", "Çarşı", "Market", "Sklep"],
+  finance: ["para", "Paran", "Money", "Finanse"], banks: ["banka", "Bankalar", "Banks", "Banki"], emlak: ["araba", "Araç ve eşya", "Belongings", "Rzeczy"], market: ["poset", "Çarşı", "Shops", "Sklep"],
   people: ["insanlar", "Çevren", "People", "Znajomi"], relationships: ["kalp", "Yakınların", "Loved ones", "Bliscy"], body: ["nabiz", "Beden", "Body", "Ciało"], career: ["is", "İş", "Work", "Praca"], education: ["okul", "Okul", "School", "Szkoła"],
   home: ["anahtar", "Konut", "Housing", "Mieszkanie"], city: ["harita", "Şehir", "City", "Miasto"], history: ["gecmis", "Olaylar", "Events", "Wydarzenia"], yearbook: ["kitap", "Yıllar", "Years", "Lata"], settings: ["ayar", "Ayarlar", "Settings", "Ustawienia"],
 };
