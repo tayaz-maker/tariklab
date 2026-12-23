@@ -14,6 +14,12 @@ export async function saveTc(page) {
   if (await toggle.getAttribute('aria-expanded') === 'false' && !(await page.locator('#save-game').isVisible())) await toggle.click();
   await page.locator('#save-game').click();
 }
+/** Opens the rules of the game from the visible menu. */
+export async function openTcHelp(page) {
+  const toggle = page.locator('.side-nav .nav-more');
+  if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
+  await page.locator('#help-open').click();
+}
 /** Opens the folded parts of the current screen the way a reader does, by their summaries. */
 export async function openTcFolds(page) {
   const folds = page.locator('.workspace details.kat');

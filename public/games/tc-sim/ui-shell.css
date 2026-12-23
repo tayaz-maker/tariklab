@@ -104,11 +104,12 @@
 .oda-canvas { opacity: 0; transition: opacity 380ms ease-out; }
 .oda-kap[data-sahne="3b"] .oda-canvas { opacity: 1; }
 .ev-igneler { position: fixed; z-index: 1; inset: 0; pointer-events: none; overflow: hidden; }
-.igne { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px 0 10px; border: 1px solid rgb(255 236 208 / .26); border-radius: 19px; background: rgb(12 19 25 / .82); color: var(--murekkep); font: 620 14px/1 var(--govde); white-space: nowrap; cursor: pointer; box-shadow: 0 6px 20px rgb(0 0 0 / .4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.igne::before { content: ""; position: absolute; inset: -5px; }
-.igne::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 16px; background: linear-gradient(rgb(255 236 208 / .7), rgb(255 236 208 / 0)); }
+/* The button is a full 44px finger wide; the pill you see is drawn a little smaller inside it. */
+.igne { position: absolute; left: 0; top: 0; isolation: isolate; pointer-events: auto; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px 0 10px; border: 0; background: none; color: var(--murekkep); font: 620 14px/1 var(--govde); white-space: nowrap; cursor: pointer; }
+.igne::before { content: ""; position: absolute; z-index: -1; inset: 4px 0; border: 1px solid rgb(255 236 208 / .26); border-radius: 19px; background: rgb(12 19 25 / .82); box-shadow: 0 6px 20px rgb(0 0 0 / .4); }
+.igne::after { content: ""; position: absolute; left: 50%; top: calc(100% - 4px); width: 1px; height: 16px; background: linear-gradient(rgb(255 236 208 / .7), rgb(255 236 208 / 0)); }
 .igne .ikon { width: 18px; height: 18px; color: var(--altin); }
-.igne.acil { background: var(--kirmizi); border-color: #ff8f86; color: #fff; }
+.igne.acil { color: #fff; } .igne.acil::before { background: var(--kirmizi); border-color: #ff8f86; }
 .igne.acil .ikon { color: #fff; }
 .ev-sahne:not(.canli) .igne { position: static; }
 .ev-sahne:not(.canli) .ev-igneler { display: flex; flex-wrap: wrap; align-content: start; gap: 8px; padding: 118px 460px 0 calc(var(--ray) + 28px); }
@@ -186,7 +187,7 @@
   .sekmeler button:not(.is-on):hover { color: var(--murekkep); }
   .oneri:hover { border-color: rgb(240 194 123 / .62); background: rgb(255 236 208 / .1); }
   .gecen:hover { background: rgb(255 236 208 / .1); }
-  .igne:not(.acil):hover { border-color: var(--altin); }
+  .igne:not(.acil):hover::before { border-color: var(--altin); }
 }
 /* one row of sums: what does not fit whole is left out from the end, never cut or pushed over the date */
 @media (min-width: 1000px) {
@@ -235,7 +236,7 @@
   .life-status dt { font-size: 12px; }
   /* old lira runs to nine digits: the sum shrinks to the room it has (--harf: its length) */
   .life-status > div:nth-child(2) dd { font-size: max(12px, min(23px, calc((100vw - 164px) * 1.6 / var(--harf, 10)))); }
-  .kimlik, .kimlik-ad { min-width: 0; }
+  .kimlik, .kimlik-ad { min-width: 0; } .kimlik-ad small { display: block; overflow: hidden; text-overflow: ellipsis; }
   .alt-bar { inset: auto 0 0; z-index: 38; width: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; height: var(--alt); padding: 0 0 env(safe-area-inset-bottom, 0px); border: 0; border-top: 1px solid var(--cizgi); background: #0c1318; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .alt-bar button, .nav-more { min-height: 0; height: 61px; gap: 4px; border-radius: 0; font-size: 12.500px; }
   .alt-bar .genis { display: none; }
@@ -292,7 +293,7 @@
   .ev-notlar { display: none; }
   .ev-sahne:not(.canli) .ev-igneler { padding: 74px 14px 0; }
   .game-frame[data-ekran="dashboard"] .game-footer { display: none; }
-  .igne { min-height: 34px; padding: 0 12px 0 8px; font-size: 13px; }
+  .igne { min-height: 44px; padding: 0 12px 0 8px; font-size: 13px; } .igne::before { inset: 5px 0; }
   .life-offline { margin: 0 14px 8px; }
 }
 @media (max-width: 999px) and (min-height: 760px) { .workspace[data-screen="dashboard"] { --kagit-boy: 366px; } .workspace[data-screen="dashboard"] .yaprak { width: 112px; height: 138px; font-size: 14px; } .zaman { margin-right: 124px; } .oneri { min-height: 58px; } }
@@ -351,4 +352,4 @@
 @keyframes yukari { from { transform: translateY(40px); opacity: 0; } }
 html.life-nav-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .yaprak, .nav-category > summary .ikon, .oneri { transition: none; } .side-nav.is-expanded { animation: none; } }
-@media (prefers-reduced-transparency: reduce) { .ev-kagit, .alt-bar, .igne { background: #101920; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-reduced-transparency: reduce) { .ev-kagit, .alt-bar, .igne::before { background: #101920; -webkit-backdrop-filter: none; backdrop-filter: none; } }

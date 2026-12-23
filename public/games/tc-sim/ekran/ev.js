@@ -103,7 +103,7 @@ export function evBagla(root, state, { git }) {
   bubble.className = "balon"; bubble.hidden = true; tag.className = "esya-adi"; tag.hidden = true; box.append(bubble, tag);
   let who = "", until = 0, hover = "";
   let kenar = [0, 0, 0, 0];
-  const place = (el, at) => { if (!at) return; const w = box.clientWidth, half = Math.min(el.offsetWidth / 2 + 8, w / 2); el.style.transform = `translate(${Math.round(Math.min(w - half - (kenar[2] ? kenar[2] + 44 : 0), Math.max(half + kenar[0], at[0])))}px, ${Math.round(Math.max(44 + kenar[1], at[1] - 8))}px) translate(-50%, -100%)`; };
+  const place = (el, at) => { if (!at) return; const w = box.clientWidth, half = Math.min(el.offsetWidth / 2 + 8, w / 2); el.style.transform = `translate(${Math.round(Math.min(w - half - (kenar[2] ? kenar[2] + 44 : 0), Math.max(half + kenar[0], at[0])))}px, ${Math.round(Math.max(44 + kenar[1], at[1] - (el.dataset.yer ? 4 : 8)))}px) translate(-50%, -100%)`; };
   const frameStep = () => {
     const at = sahne.noktalar(); if (!at) return;
     const seen = {};

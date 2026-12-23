@@ -1,5 +1,5 @@
 import {NAVIGATION_ITEMS} from "../public/games/tc-sim/js/navigation.js";
-import {navigateTc} from './tc-sim-browser-navigation.mjs';
+import {navigateTc,openTcFolds,openTcHelp,saveTc} from './tc-sim-browser-navigation.mjs';
 // Browser-only responsive audit. Fixtures live in isolated contexts; never touch player saves.
 import assert from 'node:assert/strict';
 import {mkdirSync, writeFileSync} from 'node:fs';
@@ -64,6 +64,8 @@ try {
   for(const menu of menus){
    await navigate(menu);
    await measure(menu);
+   // Folded parts count too: a reader's open folds stay open, and are measured open.
+   if(await page.locator('.workspace details.kat:not([open])').count()){await openTcFolds(page);await measure(`${menu}-open`);}
    if(await page.locator('.desk-row').count()){
     await page.locator('.desk-row').last().click();
     await measure(`${menu}-detail`);
@@ -94,7 +96,7 @@ try {
    }
   }
   assert.equal(await page.evaluate(()=>localStorage.getItem('tariklab::tc-sim:1')),saved,'navigation/selection never mutates the save');
-  await page.locator('#help-open').click();await measure('help');await page.locator('#help-close').click();
+  await openTcHelp(page);await measure('help');await page.locator('#help-close').click();
   // Historical choices belong to Decisions, not the last screen in the menu audit.
   await navigate('decisions');
   await page.locator('[data-scenario-choice=rest]').click();
@@ -122,7 +124,7 @@ try {
    await page.locator('[data-event-choice]:not(:disabled)').first().click();
   }
   assert.equal((await readSave()).events.active,null);
-  await page.locator('#save-game').click();
+  await saveTc(page);
   const weekBefore=(await readSave()).time.absoluteWeek;
   await page.locator('#advance-week').click();
   assert.ok((await readSave()).time.absoluteWeek>weekBefore);
