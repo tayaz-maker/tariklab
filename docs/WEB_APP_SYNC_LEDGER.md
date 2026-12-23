@@ -2496,7 +2496,7 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 
 ### 2026-12-23 — Publication note: FETRET (#480, #484) and the merges around them
 
-- Workers Builds refused several main commits in a row, the last one `07454a45`: test runs of several sessions shared the machines and `ci.yml` runs of main wait for each other, so the exact-main run was still going when the build's 15-minute wait ended. Its `ci.yml`, `tc-job-start-outcome` and `boardworld-quality` runs passed afterwards. This docs-only merge publishes that verified tree. No code changed; the release guard still requires this exact SHA's runs to pass.
+- Workers Builds refused several main commits in a row, the last one `7180e732`: test runs of several sessions shared the machines and `ci.yml` runs of main wait for each other, so the exact-main run was still going when the build's 15-minute wait ended. Its `ci.yml`, `tc-job-start-outcome` and `boardworld-quality` runs passed afterwards. This docs-only merge publishes that verified tree. No code changed; the release guard still requires this exact SHA's runs to pass.
 
 ## 2026-12-22 — ADDICTED v15.2: realism and consistency
 
