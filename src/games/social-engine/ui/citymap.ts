@@ -1,0 +1,194 @@
+// Daramcık from above: the little window in the corner and the big map that opens from it. The ground is painted once
+// for each size; people, marks and the player go on top.
+import type { World } from "../core/types.ts";
+import { BUILDINGS, H, PROPS, SERVICES, T, W, homeOfTier, tileAt, venueAt, type Building } from "../world/map.ts";
+import { STYLES } from "../render/buildings.ts";
+import { TRAM_STOPS } from "../sim/tram.ts";
+import { iconUrl } from "./icons.ts";
+
+export type Mark = { x: number; y: number; col: string };
+const COL = { sea: "#1f4f8f", deep: "#173a6e", yard: "#2a2144", cobble: "#6f6690", alley: "#5a5279", plaza: "#8a7fae", quay: "#7b86a8", pier: "#a87848", grass: "#4fa35a", bridge: "#9a8a78", tea: "#b07a5e", rail: "#cfc4f0" };
+const MARGIN = 6;
+const TOP = 1; // the hills behind the street hold nothing to walk to
+
+function paint(k: number): HTMLCanvasElement {
+  const cv = document.createElement("canvas");
+  cv.width = (W + MARGIN * 2) * k;
+  cv.height = (H + TOP + MARGIN) * k;
+  const c = cv.getContext("2d")!;
+  const box = (x0: number, y0: number, x1: number, y1: number, col: string) => {
+    c.fillStyle = col;
+    c.fillRect(Math.round((x0 + MARGIN) * k), Math.round((y0 + TOP) * k), Math.round((x1 - x0) * k), Math.round((y1 - y0) * k));
+  };
+  box(-MARGIN, -MARGIN, W + MARGIN, H + MARGIN, COL.sea);
+  for (let y = 28; y < H + MARGIN; y += 3) for (let x = -MARGIN; x < W + MARGIN; x += 7) box(x + ((y * 5) % 7), y, x + ((y * 5) % 7) + 2, y + 0.4, COL.deep);
+  box(-MARGIN, -MARGIN, 45, 27, COL.yard);
+  box(48, -MARGIN, W + MARGIN, 27, COL.yard);
+  const cols: Record<number, string> = { [T.COBBLE]: COL.cobble, [T.ALLEY]: COL.alley, [T.PLAZA]: COL.plaza, [T.QUAY]: COL.quay, [T.PIER]: COL.pier, [T.GRASS]: COL.grass, [T.BRIDGE]: COL.bridge };
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const t = tileAt(x, y);
+      if (cols[t]) box(x, y, x + 1, y + 1, x >= 9 && x < 16 && y >= 13 && y < 23 && t === T.PLAZA ? COL.tea : cols[t]);
+    }
+  box(8, 10.75, 45, 11.05, COL.rail);
+  box(45, 10.75, W, 11.05, COL.rail);
+  for (const b of BUILDINGS) {
+    const st = STYLES[b.id];
+    box(b.x0, b.y0, b.x1, b.y1, "#130b1b");
+    box(b.x0 + 0.25, b.y0 + 0.25, b.x1 - 0.25, b.y1 - 0.25, st.roof === "tile" ? "#c4523f" : "#6a5f8e");
+    box(b.x0 + 0.25, b.y1 - 1.4, b.x1 - 0.25, b.y1 - 0.25, st.wall);
+  }
+  for (const p of PROPS) {
+    if (p.k === "tree") {
+      box(Math.floor(p.x) - 0.25, Math.floor(p.y) - 0.25, Math.floor(p.x) + 1.25, Math.floor(p.y) + 1.25, "#2d6b3c");
+      box(Math.floor(p.x), Math.floor(p.y) - 0.1, Math.floor(p.x) + 0.8, Math.floor(p.y) + 0.7, "#6fc46a");
+    } else if (p.k === "statue") box(Math.floor(p.x), Math.floor(p.y), Math.floor(p.x) + 1, Math.floor(p.y) + 1, "#d8d2e8");
+  }
+  return cv;
+}
+
+const bases = new Map<number, HTMLCanvasElement>();
+const base = (k: number): HTMLCanvasElement => {
+  let b = bases.get(k);
+  if (!b) bases.set(k, (b = paint(k)));
+  return b;
+};
+
+function dots(c: CanvasRenderingContext2D, w: World, marks: Mark[], k: number, at: (x: number, y: number) => [number, number], now: number): void {
+  const sq = (x: number, y: number, r: number, col: string) => {
+    c.fillStyle = col;
+    c.fillRect(Math.round(x - r), Math.round(y - r), Math.round(r * 2), Math.round(r * 2));
+  };
+  const s = Math.max(1, k / 5);
+  for (const st of TRAM_STOPS) {
+    const [X, Y] = at(st.x, 9.6);
+    sq(X, Y, 2.4 * s, "#130b1b");
+    sq(X, Y, 1.5 * s, "#ff4fa3");
+  }
+  for (const n of w.npcs) {
+    if (n.hidden || venueAt(n.x, n.y)) continue;
+    const [X, Y] = at(n.x, n.y);
+    sq(X, Y, 1.9 * s, "#130b1b");
+    sq(X, Y, 1.1 * s, w.player.met[n.id] ? "#7dffb0" : "#fff2d0");
+  }
+  const beat = Math.floor(now / 260) % 2;
+  for (const m of marks) {
+    const [X, Y] = at(m.x, m.y),
+      r = (4 + beat) * s;
+    c.strokeStyle = m.col;
+    c.lineWidth = 2 * s;
+    c.strokeRect(Math.round(X - r), Math.round(Y - r), Math.round(r * 2), Math.round(r * 2));
+  }
+  const [X, Y] = at(w.player.x, w.player.y);
+  sq(X, Y, 4.4 * s, "#130b1b");
+  sq(X, Y, 3.4 * s, "#ffffff");
+  sq(X, Y, 2.2 * s, "#ff4fa3");
+}
+
+/** The corner window: the streets round the player, `k` pixels a cell. */
+export function drawMini(cv: HTMLCanvasElement, w: World, marks: Mark[], now: number): void {
+  const dpr = Math.min(2, window.devicePixelRatio || 1),
+    cw = Math.round(cv.clientWidth * dpr),
+    ch = Math.round(cv.clientHeight * dpr);
+  if (!cw || !ch) return;
+  if (cv.width !== cw || cv.height !== ch) {
+    cv.width = cw;
+    cv.height = ch;
+  }
+  const k = Math.max(3, Math.round((cv.clientWidth < 180 ? 4 : 5) * dpr)),
+    b = base(k),
+    c = cv.getContext("2d")!,
+    sx = Math.round(Math.max(0, Math.min(b.width - cw, (w.player.x + MARGIN) * k - cw / 2))),
+    sy = Math.round(Math.max(0, Math.min(b.height - ch, (w.player.y + TOP) * k - ch / 2)));
+  c.imageSmoothingEnabled = false;
+  c.drawImage(b, sx, sy, cw, ch, 0, 0, cw, ch);
+  // a mark outside the window waits at its edge
+  const inside = marks.map((m) => ({ ...m, x: Math.max((sx + 7) / k - MARGIN, Math.min((sx + cw - 7) / k - MARGIN, m.x)), y: Math.max((sy + 7) / k - TOP, Math.min((sy + ch - 7) / k - TOP, m.y)) }));
+  dots(c, w, inside, k, (x, y) => [(x + MARGIN) * k - sx, (y + TOP) * k - sy], now);
+}
+
+const SHORT: Record<string, string> = { marti: "Martı", sahaf: "Pasaj", bakkal: "Bakkal", balik: "Balıkçı", lokanta: "Lokanta", fener: "Fener", kose: "Köşe Han", eczane: "Eczane", cay: "Çay Ocağı", poyraz: "Poyraz", pavyon: "Pavyon", kahve: "Kıraathane", berber: "Berber", nalbur: "Nalbur", ruzgar: "Rüzgâr", tepe: "Tepe", karakol: "Karakol", cami: "Cami", firin: "Fırın", hamam: "Hamam", muhtar: "Muhtar", lale: "Lale", selvi: "Selvi", cinar: "Çınar", han: "Yokuş Han" };
+
+/** The whole district with its names. Returns how many CSS pixels a cell takes. */
+export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: number, now: number): void {
+  const dpr = Math.min(2, window.devicePixelRatio || 1),
+    b = base(k * dpr),
+    c = cv.getContext("2d")!;
+  cv.width = b.width;
+  cv.height = b.height;
+  cv.style.width = `${b.width / dpr}px`;
+  cv.style.height = `${b.height / dpr}px`;
+  c.imageSmoothingEnabled = false;
+  c.drawImage(b, 0, 0);
+  const at = (x: number, y: number): [number, number] => [(x + MARGIN) * k * dpr, (y + TOP) * k * dpr];
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  const own = homeOfTier(w.player.home.tier);
+  const tag = (x: number, y: number, text: string, bg: string, fg: string, size = 11) => {
+    c.font = `800 ${size * dpr}px system-ui, sans-serif`;
+    const [X, Y] = at(x, y),
+      tw = c.measureText(text).width + 8 * dpr;
+    c.fillStyle = "#130b1b";
+    c.fillRect(X - tw / 2 - dpr, Y - (size * 0.72 + 1) * dpr, tw + 2 * dpr, (size * 1.44 + 2) * dpr);
+    c.fillStyle = bg;
+    c.fillRect(X - tw / 2, Y - size * 0.72 * dpr, tw, size * 1.44 * dpr);
+    c.fillStyle = fg;
+    c.fillText(text, X, Y + 0.5 * dpr);
+  };
+  BUILDINGS.forEach((bl: Building, i) => tag((bl.x0 + bl.x1) / 2, bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), bl.id === own ? `Evin` : SHORT[bl.id], bl.id === own ? "#ffc93f" : "#2b1d52", bl.id === own ? "#2a1604" : "#f6efff"));
+  for (const [x, y, t] of [[25, 21.5, "İskele Meydanı"], [12.3, 18.2, "Çay Bahçesi"], [65.5, 17, "Park"], [96, 21.2, "Pazaryeri"], [112, 18, "Halı Saha"], [25, 31.5, "İskele"], [30, 11.9, "Çarşı Sokağı"], [70, 11.9, "Değirmen Caddesi"], [100, 11.9, "Pazar Caddesi"], [60, 25.6, "Rıhtım"]] as [number, number, string][]) {
+    c.font = `800 ${11 * dpr}px system-ui, sans-serif`;
+    const [X, Y] = at(x, y);
+    c.lineWidth = 3 * dpr;
+    c.strokeStyle = "rgba(19,11,27,0.85)";
+    c.strokeText(t, X, Y);
+    c.fillStyle = "#ffffff";
+    c.fillText(t, X, Y);
+  }
+  dots(c, w, marks, k * dpr, at, now);
+}
+/** Which cell of the big map a point on it is. */
+export function cityAt(cv: HTMLCanvasElement, clientX: number, clientY: number, k: number): [number, number] {
+  const r = cv.getBoundingClientRect();
+  return [(clientX - r.left) / k - MARGIN, (clientY - r.top) / k - TOP];
+}
+export const cityX = (x: number, k: number): number => (x + MARGIN) * k;
+
+export type Place = { id: string; name: string; icon: string; x: number; y: number; act?: boolean };
+/** Where the player can ask to be walked to. */
+export function places(w: World): Place[] {
+  const door = (id: string): [number, number] => {
+    const b = BUILDINGS.find((q) => q.id === id)!;
+    return [b.door!.in[0] + 0.5, b.door!.in[1] + 0.5];
+  };
+  const svc = (id: string): [number, number] => {
+    const near = SERVICES.filter((s) => s.id === id).sort((a, b) => Math.abs(a.x - w.player.x) - Math.abs(b.x - w.player.x))[0];
+    return [near.x, near.y];
+  };
+  const v = (id: string, name: string, icon: string): Place => ({ id, name, icon, x: door(id)[0], y: door(id)[1] });
+  const s = (id: string, name: string, icon: string): Place => ({ id, name, icon, x: svc(id)[0], y: svc(id)[1], act: true });
+  return [
+    { ...v(homeOfTier(w.player.home.tier), "Evin", "hayat") },
+    v("cay", "Çay ocağı", "saat"),
+    v("bakkal", "Bakkal", "cep"),
+    v("lokanta", "Lokanta", "pisir"),
+    v("firin", "Has Fırın", "tokluk"),
+    { id: "balik", name: "Balıkçı", icon: "olta", x: 29.5, y: 10.5 },
+    { id: "simit", name: "Simitçi", icon: "tokluk", x: 20.5, y: 23.3 },
+    { id: "olta", name: "Olta yeri", icon: "olta", x: 20.5, y: 26.4 },
+    s("tramvay", "Tramvay durağı", "bin"),
+    s("atm", "ATM", "atm"),
+    s("pasaj", "Sahaf Pasajı", "kitap"),
+    s("eczane", "Eczane", "saglik"),
+    s("kahve", "Kıraathane", "zar"),
+    s("gece", "Yıldız Pavyon", "ay"),
+    s("hamam", "Çifte Hamam", "yagmur"),
+    s("muhtar", "Muhtarlık", "haber"),
+    s("ibadet", "Cami", "yildiz"),
+    s("halisaha", "Halı saha", "hedef"),
+    s("karakol", "Karakol", "kisi"),
+    { id: "pazar", name: "Pazaryeri", icon: "cep", x: 94.5, y: 17.5 },
+    { id: "iskele", name: "İskele", icon: "git", x: 25.5, y: 29.5 },
+  ];
+}
+export const placeIcon = (p: Place): string => `<img class="ico" alt="" src="${iconUrl(p.icon)}" />`;
