@@ -1,22 +1,51 @@
 # SOCIAL ENGINE: yol haritası
 
 **Yeni sohbet önce bunu okur.** Oyunun nereye gittiği, bugün ne olduğu, ne eksik olduğu ve sıradaki iş burada yazar.
-Kodun nasıl çalıştığı [HANDOFF.md](HANDOFF.md)'dedir. İkisi çelişirse: yön için bu belge, teknik gerçek için kod ve
-HANDOFF geçerlidir. Son güncelleme: 23 Aralık 2026.
+Her işin ayrıntısı [PAKETLER.md](PAKETLER.md)'de, kodun nasıl çalıştığı [HANDOFF.md](HANDOFF.md)'dedir. Çelişirlerse: yön için bu
+belge, teknik gerçek için kod ve HANDOFF geçerlidir. Son güncelleme: 23 Aralık 2026.
 
 İşaretler: **[Karar]** sahibinin sözüdür, değiştirilmez. **[Öneri]** geliştiricinin tasarımıdır; daha iyisi varsa
 gerekçesiyle değiştirilir ve buraya yazılır.
 
-## 0. Yeni sohbet nasıl başlar
+## 0. Bir bakışta
 
-1. Bu belgeyi oku. Sonra HANDOFF.md'nin 0–5. bölümlerini oku.
-2. Aşağıdaki **"Şu an neredeyiz"** satırına bak. Sıradaki iş odur; başka işe atlama.
-3. `git log origin/main -15 -- src/games/social-engine docs/social-engine` ile yazılanın hâlâ doğru olduğunu denetle.
-4. Oyunu masaüstünde ve 390×700 telefonda aç, yarım saat oyna. Sonra koda dokun.
-5. İşi bitirince bu belgedeki durum tablolarını **aynı PR'da** güncelle.
+**Oyun:** Gerçekçi bir Türkiye hayat simülasyonu RPG'si. GTA 6, Racon Manager, TC SIM, TC SIM: Boardworld, The Sims, Sanalika ve
+ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
+**Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz:** Aşama 0 bitti. Büyük yükseltmenin A–D aşamaları PR #500 ile, E–H aşamaları bu satırı yazan PR ile
-> canlıya çıktı. Sıra **Aşama 1, paket D1**'dedir.
+> **Şu an neredeyiz (23 Aralık 2026):** Aşama 1, paket **D1** yapılıyor. Kural kodu `social-engine-d1` dalındadır (düzen, zaman geçirme,
+> ajanda, hikâye); **ekranları, testleri ve ölçümleri henüz yok, canlıda değil.** Canlıdaki son sürüm: yedi adlı apartman (PR #508).
+
+| Paket | Ne | Durum | 12. bölümdeki satırları |
+|---|---|---|---|
+| Aşama 0 | Büyük yükseltme (A–H) | **Bitti, canlıda** | hazır 51 mekanik |
+| **D1** | Zaman ve düzen, ajanda | **Yapılıyor** | 1 yarım, 1 yok |
+| D2 | Kariyer | Sırada | 1 yarım, 3 yok |
+| D3 | Eğitim ve askerlik | Başlamadı | 2 yok |
+| D4 | Esnaflık ve mülk | Başlamadı | 2 yarım, 2 yok |
+| D5 | Aile ve kuşak | Başlamadı | 1 yarım, 6 yok |
+| D6 | Yıllar, zam, fatura, bayram | Başlamadı | 4 yok |
+| D7 | Suçun devamı | Başlamadı | 4 yarım, 6 yok |
+| D8 | Çevre ve ün | Başlamadı | 3 yarım, 3 yok |
+| D9 | Beden ve boş zaman | Başlamadı | 1 yarım, 3 yok |
+| D10 | "Daramcık tamam" kapısı | Başlamadı | |
+| W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
+| W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | |
+
+**Sayıyla:** listedeki 99 mekaniğin 51'i çalışıyor, 13'ü yarım, 35'i yok. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+
+### Yeni sohbet nasıl başlar
+
+1. Bu belgenin **0. ve 1. bölümünü** oku. Sırada hangi paket var, buradan gör; başka işe atlama.
+2. [PAKETLER.md](PAKETLER.md)'nin **0. bölümünü ve yalnız o paketin bölümünü** oku: kurallar, sayılar, bakılacak kod, kanıt orada.
+3. [HANDOFF.md](HANDOFF.md)'nin 0–5. bölümlerini oku: kod nasıl çalışıyor, nasıl denenir, nasıl yayınlanır.
+4. `git fetch` yap; `git log origin/main -15 -- src/games/social-engine docs/social-engine` ile yazılanın doğru olduğunu, `git branch -r | grep
+   social-engine` ile yarım kalmış bir dal olup olmadığını denetle. Yarım dal varsa **oradan sürdür**, baştan yazma.
+5. Oyunu masaüstünde ve 390×700 telefonda aç, yarım saat oyna. Sonra koda dokun.
+6. İşi bitirince bu bölümü ve durum tablolarını **aynı PR'da** güncelle.
+
+**Hangi belge ne işe yarar?** Bu üçü yeter: *YOL_HARITASI* yön ve sıra, *PAKETLER* her işin ayrıntısı, *HANDOFF* kod. BALANCE ölçüm tablosudur.
+GAME_DESIGN, SOCIETY_ENGINE, TECHNICAL_SPEC ve ACCEPTANCE_TESTS ilk sürümün belgeleridir; bunlarla çelişirse bu üçü geçerlidir.
 
 ## 1. Oyun nedir
 
@@ -27,14 +56,16 @@ Ankara'da memur, İzmir'de kafe sahibi, Ümraniye'de atölyeci olursun. Dünya s
 ### Sahibinin kararları
 
 - **[Karar]** Asıl hedef gerçekçi Türkiye simülasyonudur. Yön TC SIM ve TC SIM: Boardworld'e kayar (23 Aralık 2026).
-- **[Karar]** Mekanikler GTA 6, Racon Manager, TC SIM, Boardworld, The Sims, Sanalika ve ADDICTED harmanıdır. Fikir alınır;
-  hiçbir oyunun adı, resmi, metni ya da haritası kopyalanmaz.
+- **[Karar]** Oyun GTA 6, Racon Manager, TC SIM, Boardworld, The Sims, Sanalika ve ADDICTED'ın **harmanıdır**: onlardan ayrı bir şey olmaya
+  çalışmaz, hepsinin mekaniğini tek hayatta birleştirir. Ağırlık TC SIM ile Boardworld'dedir. Mekanik ve fikir alınır; hiçbir oyunun adı,
+  resmi, metni ya da haritası kopyalanmaz.
 - **[Karar]** **Önce Daramcık kusursuz.** Bütün mekanikler Daramcık haritasında eksiksiz çalışmadan dünya büyümez.
 - **[Karar]** Daramcık, İstanbul Kadıköy'ün **hayalî bir mahallesidir** ve oyunun başlangıcıdır.
 - **[Karar]** Oyun başladıktan sonra oyuncu başka ilçeye ya da şehre taşınabilir; birçok şehirde ev, konut, mal, mülk alabilir.
 - **[Karar]** Tamamen serbest ama **mantıklı** bir RPG. Her şey yapılabilir, her şeyin yeri, süresi, bedeli ve sonucu vardır.
 - **[Karar]** Oyun **2017'de** başlar. 1980'ler ya da 1999 gibi başka başlangıç yılları dünya tamamlanınca düşünülür.
-- **[Karar]** Görünüm aynı kalır: piksel sanatı, düz üstten, neon. Ara geliştirmeler olabilir, yön değişmez.
+- **[Karar]** Görünüm aynı kalır: piksel sanatı, düz üstten, neon. Sahibi bu biçimi beğeniyor; ara geliştirmeler olabilir, yön değişmez.
+- **[Karar]** Haritalar da bu yöne göre kurulur: Türkiye → şehir → ilçe → mahalle (6. bölüm).
 - **[Karar]** Canlı yapay zekâ yok; oyun içi akıllı sistem var. 18+ sınırları HANDOFF.md 1. bölümdedir.
 
 > **Eskiyen kural:** GAME_DESIGN.md "gerçek yer adı yoktur" der. Yeni yönle değişti: **şehir ve ilçe adları gerçek**, mahalle,
@@ -53,7 +84,7 @@ taramasında izi çıkmadı demektir; işe başlarken bir kez daha doğrula.
 | Telefon | Var | `phone.ts`: arama, mesaj, buluşma ve misafir, iş, banka, harita, dolandırıcı, mahalle grubu | Sosyal akış (profil, takipçi) bulunamadı |
 | Araç | Kısmen | `wheels.ts`: sürme, yakıt, sigorta, ehliyet, çevirme, çalma | Araçlı kovalamaca bulunamadı; uzun yol |
 | Ev içi | Var | `house.ts`: 14 eşya, yerleştirme, rahatlık, misafir, hırsız | |
-| Kiralık ve satılık | Kısmen | `life.ts`: 5 kiralık, 6 satılık, konut kredisi, kiraya verme | Satılık mallar listede; çoğunun haritada yeri yok |
+| Kiralık ve satılık | Kısmen | `life.ts`: 5 kiralık, 13 satılık, konut kredisi, kiraya verme; yedi adlı apartman sokağın arkasında görünür (`map.ts: REAR`) | Eski üç daire, dükkân, ofis ve arsanın haritada yeri yok |
 | Kıyafet | Var | `wear.ts`: 16 parça; tarz zara, ada ve kışa işler; suçtan sonra kılık değiştirme | |
 | Tayfa ve bölge | Var | `crew.ts`, `turf.ts`: 4 bölge, 2 rakip, 11 işe alınabilir kişi | |
 | Suç ve adalet | Kısmen | `crime.ts`, `fight.ts`: tanık, delil, dava, ceza | Planlı büyük iş; cezaevi günleri özet geçiyor |
@@ -112,7 +143,7 @@ Dünya bu listenin **hepsi** işaretlenmeden büyümez.
 
 ## 5. Aşamalar
 
-Her paket bir ya da iki PR'dır ve canlıya çıkar. Paketin tam içeriği 12. bölümdeki envanterdir. Sırayı bozma: sonraki paketler öncekine yaslanır.
+Her paket bir ya da iki PR'dır ve canlıya çıkar. **Ayrıntılı plan [PAKETLER.md](PAKETLER.md)'dedir;** eksiksizlik listesi 12. bölümdeki envanterdir. Sırayı bozma: sonraki paketler öncekine yaslanır.
 
 ### Aşama 0: yükseltmeyi bitir (bitti)
 - [x] A telefon, B görüntü, C ilk on dakika, D his: canlıda.
@@ -277,7 +308,8 @@ Tabloda olmayan ilçeler açılırken aynı ölçekle belirlenir.
 - Aynı depoda başka oyunların sohbetleri de çalışır. Birleştirmeden önce main alınır; başkasının testi ya da yayını iptal edilmez.
 - Pakete başlarken 12 sabit noktadan "önce" görüntüsü, bitince aynı noktalardan "sonra" görüntüsü alınır.
 - Denenmeyene "bitti" denmez. Gerçek iPhone'da bakılması gerekenler sahibine kısa liste olarak verilir.
-- Paket bitince: 0. bölümdeki "Şu an neredeyiz", 2. bölümdeki tablo, 12. bölümdeki envanter ve en alttaki günlük güncellenir.
+- Paket bitince: 0. bölümdeki "Şu an neredeyiz" ve paket tablosu, 2. bölümdeki tablo, 12. bölümdeki envanter, PAKETLER.md'deki kendi bölümü ve en
+  alttaki günlük güncellenir.
 
 ## 10. Sahibinin karar vereceği konular
 
@@ -292,9 +324,9 @@ Cevap gelene kadar parantezdeki varsayılanla ilerle.
 ## 11. Yeni sohbetin ilk mesajı
 
 ```
-SOCIAL ENGINE'e devam ediyoruz. Repo: github.com/tayaz-maker/tariklab
-Önce docs/social-engine/YOL_HARITASI.md, sonra HANDOFF.md oku.
-"Şu an neredeyiz" satırındaki sıradaki paketi yap. Tam yetkin var; testler atlanmaz.
+SOCIAL ENGINE'e devam. Repo: github.com/tayaz-maker/tariklab
+docs/social-engine/YOL_HARITASI.md 0. bölümü oku ve oradaki sırayı izle; sıradaki paketi yap.
+Tam yetkin var: tasarla, yaz, test et, PR aç, birleştir, canlıya çıkar. Testler atlanmaz.
 Başlamadan bana en fazla 8 satır yaz: sırada ne var, ne yapacaksın, nasıl kanıtlayacaksın. Onay bekleme, başla.
 ```
 
@@ -366,6 +398,9 @@ sistemleridir; okul grupları D3'e, semt havası W4'e girer.
 
 ## 13. Günlük
 
+- **23 Aralık 2026:** Sahibi yönü yineledi: oyun ilham aldığı oyunların harmanıdır, önce Daramcık eksiksiz, sonra ilçeler ve şehirler. Bütün
+  paketlerin ayrıntılı planı PAKETLER.md'ye yazıldı; bu belgenin başına tek bakışlık durum eklendi.
+- **23 Aralık 2026:** Yedi adlı apartman canlıda (PR #508): görünür, satın alınır, içine taşınılır.
 - **23 Aralık 2026:** Aşama 0 kapandı: E–H tek PR'da birleşti. Oyun baştan sona elle oynandı, çıkanlar düzeltildi (HANDOFF.md, "Baştan sona
   oynama turu"); beş yol 200 tohum × 180 günde ölçüldü (BALANCE.md).
 - **23 Aralık 2026:** Sahibi kararı: oyun 2017'de başlar, diğer başlangıç yılları dünya tamamlanınca.
