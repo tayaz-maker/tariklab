@@ -30,7 +30,7 @@ import { SERVICES, SPOTS, VENUES, homeSpots, isHome, isOpenAt } from "../world/m
 import { postOf } from "../world/jobs.ts";
 import { schoolOf } from "../world/schools.ts";
 import { cannot, enrol as enrolAt } from "../sim/school.ts";
-import { apply, bestWay, entryRung, lacks, momentAct, nextCall, vacancies, workDo, workStop } from "../sim/career.ts";
+import { apply, bestWay, entryRung, lacks, momentAct, nextCall, vacancies, vacant, workDo, workStop } from "../sim/career.ts";
 import { handWash } from "../sim/wear.ts";
 import { ITEMS, ORIGINS } from "../world/people.ts";
 import { learnPerk, perkBlock } from "../sim/rpg.ts";
@@ -996,6 +996,13 @@ export class Clerk extends Life {
   /** Evenings at the accountants' course, as soon as there is something put by; nothing that takes the evenings meanwhile. */
   learn(): void {
     const { w, p } = this;
+    // the paper is on the wall: to the office that asks for it
+    if (p.school.docs.includes("ticaret") && !p.career.seek && p.career.job?.post !== "buro" && p.done.okulDay !== dayOf(this.m)) {
+      const office = postOf("buro");
+      p.done.okulDay = dayOf(this.m);
+      if (vacant(w, office) && !lacks(w, office)) apply(w, "buro");
+      return;
+    }
     if (p.school.at || p.done.okulDay === dayOf(this.m) || this.m - this.start < 20 * DAY) return;
     p.done.okulDay = dayOf(this.m);
     if (!cannot(w, schoolOf("muhasebe")) && p.money + p.fin.bank > 1700) this.book("okul", () => enrolAt(w, "muhasebe"));

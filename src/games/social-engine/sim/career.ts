@@ -55,8 +55,14 @@ const month = (m: number): number => {
   const d = dateOf(m);
   return d.y * 12 + d.mo;
 };
-/** A paper on the wall stands for part of the years that are asked for. */
-const learnt = (p: Player, post: Post, r: Rung): number => (post.way === "zanaat" && p.school.docs.includes("usta") ? 0.65 : 1) * ((post.id === "nalbur" || post.id === "depo") && p.school.docs.includes("teknik") ? 0.5 : 1) * (r.school && p.school.level >= 3 ? 0.5 : 1);
+/** Which paper a trade thinks something of. */
+const PAPER: Partial<Record<Post["way"], string>> = { buro: "ticaret", kamu: "kamu", saglik: "saglik", depo: "teknik" };
+const papered = (p: Player, post: Post): boolean => p.school.docs.includes(post.id === "nalbur" ? "teknik" : PAPER[post.way] ?? "—");
+/** A paper on the wall stands for part of the years that are asked for: one begins a rung higher with it, and the next comes sooner. */
+const learnt = (p: Player, post: Post, rung: number): number => {
+  const r = post.rungs[rung];
+  return (papered(p, post) ? (rung === 1 || r.school === "kamu" ? 0 : 0.6) : 1) * (post.way === "zanaat" && p.school.docs.includes("usta") ? 0.65 : 1) * (r.school && p.school.level >= 3 ? 0.5 : 1);
+};
 /** What stands between the player and the lowest rung of a post, or null. */
 export function lacks(w: World, post: Post, rung = 0): string | null {
   const p = w.player,
@@ -67,7 +73,7 @@ export function lacks(w: World, post: Post, rung = 0): string | null {
   if (r.school && !(r.school === "lisans" ? p.school.level >= 3 : p.school.docs.includes(r.school))) return { saglik: "sağlık kursu belgesi istiyor", ticaret: "muhasebe belgesi istiyor", lisans: "üniversite diploması istiyor", kamu: "kamu sınavı istiyor" }[r.school];
   if (p.service.st === "kacak" && !post.small) return "askerlik belgesi istiyor";
   if (r.need && p.rpg.attr[r.need[0]] < r.need[1]) return `${ATTR_LABELS[r.need[0]][0]} ${r.need[1]} istiyor`;
-  const weeks = Math.ceil(r.weeks * learnt(p, post, r));
+  const weeks = Math.ceil(r.weeks * learnt(p, post, rung));
   if ((c.exp[post.way] ?? 0) < weeks) return `${weeks} hafta deneyim istiyor`;
   return null;
 }
@@ -75,7 +81,7 @@ export function lacks(w: World, post: Post, rung = 0): string | null {
 export function entryRung(w: World, post: Post): number {
   let best = 0;
   for (let i = 1; i < post.rungs.length; i++) if (!lacks(w, post, i)) best = i;
-  if (best && post.rungs[best].school) return best;
+  if (papered(w.player, post)) return best;
   const held = Math.max(0, ...w.player.career.past.filter((q) => postOf(q.post).way === post.way).map((q) => q.rung));
   return Math.min(best, held);
 }
@@ -88,11 +94,17 @@ export function vacant(w: World, post: Post, m = minuteOf(w)): boolean {
 }
 export const vacancies = (w: World): Post[] => POSTS.filter((q) => vacant(w, q));
 
-/** When whoever hires can see somebody: a working day, an hour that suits the place. */
+/** When whoever hires can see somebody: a working day and an hour that suit the place, and whoever is coming. */
 function interviewAt(w: World, post: Post): number {
   const m = minuteOf(w),
     tod = post.ferry ? hm(10, 40) : post.id === "pavyon" ? hm(19) : post.id === "firin" ? hm(14) : post.id === "kamu" ? hm(14) : hm(10, 30);
-  for (let d = dayOf(m) + 1; ; d++) if (post.days & (1 << ((d + 1) % 7))) return d * DAY + tod;
+  // somebody who already works, or sits in a classroom, is seen when they can come: late, early, or on their day off
+  for (let d = dayOf(m) + 1; d < dayOf(m) + 9; d++)
+    for (const t of [tod, hm(18, 45), hm(19, 30), hm(12, 30), hm(8), hm(20, 15)]) {
+      const at = d * DAY + t;
+      if ((post.days & (1 << ((d + 1) % 7)) || t !== tod) && !engaged(w, at - 40, at + 30)) return at;
+    }
+  return (dayOf(m) + 2) * DAY + tod;
 }
 /** Ask for the post: a time is agreed and goes into the agenda. */
 export function apply(w: World, id: string, ref = ""): string {

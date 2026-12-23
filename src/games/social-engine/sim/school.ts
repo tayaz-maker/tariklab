@@ -41,13 +41,14 @@ export function cannot(w: World, s: School): string {
   if (p.money + p.fin.bank < s.fee) return `kayıt ${tl(s.fee)}`;
   return "";
 }
-/** The day of an examination: a term after `from`, on a Saturday for those who have no lessons, else on a weekday. */
+/** The day of an examination, a term after `from`: in the evening for an evening school, on a Sunday for those who have no
+ *  lessons, so that whoever works can sit it; at ten on a day of lessons otherwise. */
 function examDay(s: School, from: number): number {
   let d = dayOf(from) + s.span;
-  const dow = (): number => (d + 1) % 7;
-  while (s.days ? dow() > 4 : dow() !== 5) d++;
-  return d * DAY + hm(10);
+  while (s.days ? !(s.days & (1 << ((d + 1) % 7))) : (d + 1) % 7 !== 6) d++;
+  return d * DAY + examHour(s);
 }
+const examHour = (s: School): number => (s.days && s.from >= hm(17) ? s.from : hm(10));
 export function enrol(w: World, id: string): string {
   const s = schoolOf(id),
     p = w.player,
@@ -99,7 +100,7 @@ export function nextClass(w: World): number {
   if (!s.days) return 0;
   for (let d = Math.max(dayOf(m), dayOf(a.since)); d < dayOf(m) + 90; d++) {
     const at = d * DAY + s.from;
-    if (at >= a.exam - 8 * 60 && a.exam > m) return 0; // the lessons are over
+    if (at >= a.exam - 24 * 60 && a.exam > m) return 0; // the lessons are over
     if (a.day < d && teaches(s, d) && at + 30 > m && !onBreak(w, at)) return at;
   }
   return 0;
@@ -280,7 +281,7 @@ function failed(w: World, what: string): string {
   p.done.kaldi = (p.done.kaldi ?? 0) + 1;
   if (!a.again) {
     a.again = 1;
-    a.exam = dayOf(m) * DAY + 14 * DAY + hm(10);
+    a.exam = (dayOf(m) + 14) * DAY + examHour(s);
     return `${what} Bütünleme ${dateText(a.exam, false)}.`;
   }
   a.again = 0;

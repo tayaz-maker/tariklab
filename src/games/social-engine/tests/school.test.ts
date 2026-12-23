@@ -181,8 +181,12 @@ test("a trade is learnt at the bench, and its paper stands for part of the years
   p.school.docs.push("ticaret");
   p.school.level = 3;
   p.rpg.attr.zihin = 7;
-  p.career.exp.buro = 26;
+  assert.equal(entryRung(w, postOf("buro")), 1, "the first day at an office is not spent at the copying machine");
+  p.career.exp.buro = 16;
   assert.equal(entryRung(w, postOf("buro")), 2);
+  p.school.docs.push("kamu");
+  p.rpg.attr.zihin = 5;
+  assert.equal(entryRung(w, postOf("kamu")), 2, "and whoever has passed for it sits down at the desk");
 });
 
 // ---- military service --------------------------------------------------------------------------------------------------------------------
