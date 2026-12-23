@@ -2766,8 +2766,6 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** rents, the flats that were for sale before, saves.
 - **Proof:** `tests/sim.test.ts` buys, moves into, sleeps in and sells every one; `tests/picture.test.ts` looks for the boards.
 - Native follow-up: no.
-<<<<<<< HEAD
-=======
 
 ## 2026-12-23 — SOCIAL ENGINE: the whole plan written down (documents only)
 
@@ -2775,4 +2773,3 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Owner's decision recorded:** the game is a blend of the games that inspired it, TC SIM and Boardworld above all; Daramcık first, complete, then the districts of İstanbul, then other cities. The look stays.
 - **Unchanged:** the game itself; nothing in `public/` or `src/` is touched.
 - Native follow-up: no.
->>>>>>> origin/main
