@@ -458,11 +458,13 @@ details.card[open]>summary{margin-bottom:8px}
 .etk:last-child{border-bottom:0}
 .etk .ico{width:30px;height:30px;flex:0 0 30px;color:var(--accent)}
 .etk>div{flex:1;min-width:0}
+.etk>.btn{flex:0 1 auto;max-width:min(172px,40%)}
 .etk b{font:400 21px/1.05 var(--afis);letter-spacing:.025em}
 .etk p{font-size:14px;color:var(--ink-dim)}
 .hak{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--ink-dim)}
 .hak i{width:13px;height:13px;border-radius:50%;border:2px solid var(--accent)}
 .hak i.dolu{background:var(--accent)}
+.hak.bitti~* .action-reason{display:none}
 
 /* ------------------------------------------------------------- police, cash */
 .dosya-kapak{position:relative;background:linear-gradient(172deg,#d8b878,#c09a57);color:#2b2010;border:0;border-radius:4px 14px 6px 6px;padding:26px 26px 22px;box-shadow:0 22px 44px rgba(0,0,0,.4)}

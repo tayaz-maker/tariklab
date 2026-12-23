@@ -2716,6 +2716,8 @@
   "{0} kararı kabul edildi. {1}. {2}. {3#} kapanış kaldı": "Decyzja podjęta: {0}. {1}. {2}. Niedziel do końca: {3}",
   "{0} kararı kabul edildi. {1}. {2}. {3}. {4#} kapanış kaldı": "Decyzja podjęta: {0}. {1}. {2}. {3}. Niedziel do końca: {4}",
   "{0} kararı kabul edildi. {1}. {2}. {3}. {4}. {5#} kapanış kaldı": "Decyzja podjęta: {0}. {1}. {2}. {3}. {4}. Niedziel do końca: {5}",
+  "Bedelsiz": "Bez kosztu",
+  "Yatırım kademesi": "Poziom inwestycji",
   "Save slots": "Miejsca zapisu",
   "← Games": "← Gry",
   "Cancel": "Anuluj",
@@ -3011,6 +3013,7 @@
   "Favour {0}": "Przysługa {0}",
   "+{0#} wk": "+{0} tyg.",
   "{0#}/{1#} wk": "{0}/{1} tyg.",
-  "−₺{0#} now": "−₺{0} teraz"
+  "−₺{0#} now": "−₺{0} teraz",
+  "No cost": "Bez kosztu"
  }
 }
