@@ -58,7 +58,7 @@
   function cizStats() {
     const borcT = (S.borc ? S.borc.kaan + S.borc.satici : 0);
     let p = ''; for (let i = 0; i < 5; i++) p += `<i class="${i < S.enerji ? 'on' : ''}" style="${i >= S.enerjiMax ? 'opacity:.2' : ''}"></i>`;
-    $('#stats').innerHTML = `<div class="hs" data-k="para"><b class="${S.para < 0 ? 'neg' : ''}">${A.TL(S.para)}</b><small>${S.hakedis ? A.gunJeton(S, 'Cum') + ' +' + A.TL(S.hakedis) : ''}${borcT ? (S.hakedis ? ' · ' : '') + 'borç ' + A.TL(borcT) : ''}</small></div>
+    $('#stats').innerHTML = `<div class="hs" data-k="para"><b class="${S.para < 0 ? 'neg' : ''}">${A.TL(S.para)}</b><small>${[S.hakedis ? A.gunJeton(S, 'Cum') + ' +' + A.TL(S.hakedis) : '', borcT ? 'borç ' + A.TL(borcT) : ''].filter(Boolean).map((x) => `<i>${x}</i>`).join('')}</small></div>
       <div class="hs en" data-k="enerji"><span>Enerji</span><div class="pips">${p}</div></div>`;
     const tv = A.saglikTavan(S);
     const bar = (k, ad, v, cls, ek) => `<div class="hm ${cls || ''}" data-k="${k}"${k === 'saglik' && tv < 100 ? ` title="Beden tavanı ${tv}: bu haftaki kullanım toparlanmayı sınırlıyor."` : ''}><div class="hml"><span>${ad}</span><b>${Math.round(v)}${k === 'saglik' && tv < 100 ? `<small class="tvn">/${tv}</small>` : ''}</b></div><div class="bar"><b style="width:${Math.max(0, Math.min(100, v))}%"></b>${k === 'saglik' && tv < 100 ? `<i class="tavan" style="left:${tv}%"></i>` : ''}</div>${ek || ''}</div>`;
@@ -871,7 +871,7 @@
     m.querySelector('[data-a=gb]').onclick = (ev) => geriBildirim(e, ev.currentTarget);
   }
   /* ---------- paylaşım kartı ---------- */
-  const KT = window.ADX_KART, SURUM = 'v15.3', ADRES = 'tariklab.com/oyna/addicted', buyukH = (t) => duzMetin(t).toLocaleUpperCase('tr-TR').replace(/[·’]/g, (x) => (x === '·' ? '.' : "'")), kartAdres = () => buyukH(ADRES).replace(/İ/g, 'I');
+  const KT = window.ADX_KART, SURUM = 'v15.4', ADRES = 'tariklab.com/oyna/addicted', buyukH = (t) => duzMetin(t).toLocaleUpperCase('tr-TR').replace(/[·’]/g, (x) => (x === '·' ? '.' : "'")), kartAdres = () => buyukH(ADRES).replace(/İ/g, 'I');
   // son tablosu, otuz gecenin izi, sayılar
   function sonucKarti(e) {
     const n = e.sayilar, ad = duzMetin(e.baslik);
@@ -1370,6 +1370,7 @@
 
   S = null;
   // boş tabloyu göstermek için geçici durum
+  document.addEventListener('touchstart', () => {}, { passive: true }); // iPhone basılma tepkisini (:active) ancak böyle bir dinleyici varken gösterir
   // Portalın içinde (çerçevede) açıldıysa portal kendi geri bağlantısını gösterir; oyununkini gizle.
   try { if (window.self !== window.top) document.documentElement.classList.add('gomulu'); } catch (e) { document.documentElement.classList.add('gomulu'); }
   S = yukle(); if (S) A.rpgHazirla(S); else S = A.yeniOyun(1);
