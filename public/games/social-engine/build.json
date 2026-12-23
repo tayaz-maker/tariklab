@@ -5,12 +5,12 @@
     {
       "file": "index.html",
       "bytes": 11380,
-      "sha256": "670a1943f53998106966281e1ac5c7195533fc99729ed4b3414ad7a01c645a11"
+      "sha256": "a8f0a038efe09c7bebf205b83aea344e1b52bbe7fc716822c5729a9b0577b79e"
     },
     {
-      "file": "app-8a83c3cd9813.js",
+      "file": "app-4647eff193e0.js",
       "bytes": 827278,
-      "sha256": "8a83c3cd9813c4c849bc663201507b9923f9480819ab64bf97e0f59e2beaf3e2"
+      "sha256": "4647eff193e0cdf50dfeff7de696c69d68655e82bdf48524d0423f45781a6be3"
     },
     {
       "file": "styles-17c6c46461f9.css",
@@ -18,7 +18,7 @@
       "sha256": "17c6c46461f9dc0f943bdb76123b1c76fae2fe343af11368ac4ddbce490eddb4"
     },
     {
-      "file": "gif-3G5PA3OQ.js",
+      "file": "gif-DMKVBHTI.js",
       "bytes": 10371,
       "sha256": "b73bda6f4ee009b881ef8c7fdd3564027d18a6f662004dc51986e5803568abc9"
     },

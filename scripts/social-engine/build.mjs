@@ -30,7 +30,11 @@ for (const file of sources) digest.update(relative(root, file)).update(await rea
 
 // What is fetched only when it is asked for (ui/gif.ts and the package in it) comes out as a parcel of its own, named by
 // esbuild after its contents; the game's script knows it by that name.
+// That name also depends on where the package lies as seen from the project, so both are pinned: a worktree that borrows its
+// node_modules through a link builds the same files as a clean checkout.
 const bundle = await build({
+  absWorkingDir: root,
+  preserveSymlinks: true,
   entryPoints: { app: join(src, "ui/app.ts") },
   outdir: out,
   bundle: true,
