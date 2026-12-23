@@ -35,3 +35,17 @@ test("the tables take more than they give, whoever sits down at them", () => {
   }
   assert.ok(lost > won, `won ${won}, lost ${lost}`);
 });
+
+test("crime is quick: after ten days it has made more than honest work, whatever comes of it later", () => {
+  const gain = (path: (typeof PATHS)[number], seed: number): number => {
+    const { l } = live(path, seed, 10);
+    return l.worth() - l.res.weeks[0];
+  };
+  let quick = 0,
+    slow = 0;
+  for (const seed of [1, 6, 9]) {
+    quick += gain("suc", seed);
+    slow += gain("durust", seed);
+  }
+  assert.ok(quick > slow, `crime ${quick}, honest work ${slow}`);
+});
