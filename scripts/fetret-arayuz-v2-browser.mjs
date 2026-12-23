@@ -487,6 +487,37 @@ try {
   }
   console.log(`Bildirim balonları pencereyi örtmüyor; yer yoksa kuyrukta bekleyip pencere kapanınca görünüyor. ${yerler.join("; ")}.`);
 
+  // 4b) Yatay telefon (tarayıcı çubukları açık iPhone, haritaya 240 px kalır): haber balonları tek tek çıkar, il ipucu
+  //     kırpılmadan açılır ve dokunulan yeri örtmez.
+  {
+    const { baglam, sayfa, hatalar } = await oyunAc("sehzade=mehmed&mod=esnek&tohum=yatay", { width: 750, height: 342 });
+    await kararlariVer(sayfa);
+    let enCok = 0;
+    for (let i = 0; i < 12; i++) {
+      enCok = Math.max(enCok, await sayfa.locator('[data-is="bildirimler"] > *').count());
+      await sayfa.waitForTimeout(150);
+    }
+    assert.equal(enCok, 1, `yatay telefonda aynı anda tek balon görünmeli (${enCok})`);
+    const nokta = await sayfa.evaluate(() => {
+      const harita = document.querySelector(".harita-tuval");
+      const r = harita.getBoundingClientRect();
+      const [x, y] = harita.__yer(1075, 560); // Sivas
+      return [r.left + x, r.top + y];
+    });
+    await sayfa.waitForFunction(() => !document.querySelector('[data-is="bildirimler"] > *'), null, { timeout: 30000 });
+    await sayfa.touchscreen.tap(...nokta);
+    await sayfa.locator(".v2-ipucu").first().waitFor({ state: "visible" });
+    const ipucu = await sayfa.locator(".v2-ipucu").first().evaluate((el, [x, y]) => {
+      const k = el.getBoundingClientRect();
+      return { yazi: el.innerText.trim().slice(0, 30), kirpik: el.scrollHeight - el.clientHeight, ekranda: k.top >= 0 && k.left >= 0 && k.right <= innerWidth && k.bottom <= innerHeight, ortuyor: x > k.left && x < k.right && y > k.top && y < k.bottom };
+    }, nokta);
+    assert.match(ipucu.yazi, /Sivas/, `dokunulan ilin ipucu açılmalı: ${ipucu.yazi}`);
+    assert.ok(ipucu.kirpik <= 1 && ipucu.ekranda && !ipucu.ortuyor, `yatay telefonda il ipucu bütün görünmeli ve ili örtmemeli: ${JSON.stringify(ipucu)}`);
+    assert.deepEqual(hatalar, [], "yatay telefon: sayfa hatası olmamalı");
+    console.log("Yatay telefon (750x342): balonlar tek tek, il ipucu kırpılmadan ve ili örtmeden.");
+    await baglam.close();
+  }
+
   // 5) Kayıtlı oyun açılış ekranından açılır: otomatik kayıt ("kaldığın yerden sürdür") ve oyuncunun doldurduğu yuva.
   const kapakOlcumleri = [];
   for (const gorunum of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {

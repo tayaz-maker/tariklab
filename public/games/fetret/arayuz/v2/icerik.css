@@ -347,18 +347,29 @@
 }
 
 /* ===================================================================== uyarı ve danışman */
+/* Dar panelde (yatay telefon, küçük tablet) düğme yazının altına iner ve satırı doldurur; yazı sütuna sıkışmaz. */
 .v2-uyari-kutu {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--bosluk-3);
+  gap: var(--bosluk-2) var(--bosluk-3);
   padding: var(--bosluk-3);
   border-left: 3px solid var(--renk-safran);
   background: color-mix(in srgb, var(--renk-safran) 20%, var(--zemin-panel));
 }
 
 .v2-uyari-kutu .pikon {
+  flex: none;
   color: var(--renk-safran-acik);
+}
+
+.v2-uyari-kutu > :not(.pikon, .dgm) {
+  flex: 999 1 10rem;
+  min-width: 0;
+}
+
+.v2-uyari-kutu > .dgm {
+  flex: 1 0 auto;
 }
 
 .v2-danisman {

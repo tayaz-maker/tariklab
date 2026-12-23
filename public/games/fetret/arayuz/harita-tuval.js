@@ -3218,7 +3218,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   });
 
   // ---------------------------------------------------------------- ölçü ve engel kutuları (düzen yalnız burada okunur)
-  const engelOgeleri = [not, ilKarti, gucler, kipNotu, ...(kap.parentElement?.querySelectorAll(".harita-modlari, .harita-yakinlik, .v2-harita-kipler, .v2-harita-yakinlik") ?? [])];
+  const engelOgeleri = [not, ilKarti, gucler, isaretKutusu, kipNotu, ...(kap.parentElement?.querySelectorAll(".harita-modlari, .harita-yakinlik, .v2-harita-kipler, .v2-harita-yakinlik") ?? [])];
   let kutuImzasi = "";
   let darMi = darEkran();
   function olcuOku() {

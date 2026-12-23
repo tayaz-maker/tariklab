@@ -55,8 +55,9 @@ function icerikUret(k) {
 }
 
 /**
- * Yüzen kutuyu çapanın altına, sığmazsa üstüne koyar. İkisine de sığmazsa (kısa yatay ekran) daha geniş tarafa konur ve
- * boyu o tarafa sınırlanır (içi kaydırılır). Eskiden ekranın tepesine iliştirilip çapayı ve portreyi örtüyordu.
+ * Yüzen kutuyu çapanın altına, sığmazsa üstüne koyar. İkisine de sığmazsa (yatay telefon) çapanın yanında ekran boyunca
+ * açılır; yanda da yer yoksa üst ile alttan geniş olanına konur ve boyu oraya sınırlanır (içi kaydırılır). Eskiden ekranın
+ * tepesine iliştirilip çapayı ve portreyi örtüyordu.
  */
 function konumla(kutu, capa) {
   if (kutu.classList.contains("v2-ipucu-sayfa")) return;
@@ -67,9 +68,17 @@ function konumla(kutu, capa) {
   const altYer = window.innerHeight - KENAR - (r.bottom + KENAR);
   const ustYer = r.top - KENAR - KENAR;
   let ust;
+  let sol = Math.min(Math.max(KENAR, r.left + r.width / 2 - g / 2), Math.max(KENAR, window.innerWidth - g - KENAR));
+  const sagda = r.right + KENAR + g <= window.innerWidth - KENAR;
   if (y <= altYer) ust = r.bottom + KENAR;
   else if (y <= ustYer) ust = r.top - KENAR - y;
-  else if (altYer >= ustYer) {
+  else if (sagda || r.left - KENAR - g >= KENAR) {
+    const enCok = window.innerHeight - 2 * KENAR;
+    const boy = Math.min(y, enCok);
+    if (y > enCok) kutu.style.maxHeight = `${enCok}px`;
+    ust = Math.min(Math.max(KENAR, r.top + r.height / 2 - boy / 2), window.innerHeight - KENAR - boy);
+    sol = sagda ? r.right + KENAR : r.left - KENAR - g;
+  } else if (altYer >= ustYer) {
     kutu.style.maxHeight = `${Math.max(0, Math.floor(altYer))}px`;
     ust = r.bottom + KENAR;
   } else {
@@ -77,7 +86,6 @@ function konumla(kutu, capa) {
     kutu.style.maxHeight = `${boy}px`;
     ust = r.top - KENAR - boy;
   }
-  const sol = Math.min(Math.max(KENAR, r.left + r.width / 2 - g / 2), Math.max(KENAR, window.innerWidth - g - KENAR));
   kutu.style.top = `${Math.round(ust)}px`;
   kutu.style.left = `${Math.round(sol)}px`;
 }
