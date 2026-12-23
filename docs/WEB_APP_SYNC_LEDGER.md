@@ -2737,6 +2737,26 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Drawn again:** the portraits of the women of Daramcık; names over people's heads no longer cover each other.
 - Native follow-up: no.
 
+## 2026-12-23 — Son Köy Manager: the village itself is on the screen, and its name is Dalıyarak
+
+- **What:** the game opened like a form; now it is played from inside the village. The village fills the screen, in the menu, in the setup and behind every paper, and it follows the numbers: a house is twelve people of one group, dark windows are people who left, empty roofs give way after some months, new houses rise at the edge, buildings show their condition, investors build what they promised. Seasons, weather and the hour of the day come from the month and the field capacity. Everything is built by code; there is no image file and no model file.
+- **In 3D, with cinema light:** a valley with 113 houses, 13 buildings, a stream, fields, woods, mountains, people, animals and traffic, drawn by the game's own WebGL2 engine (`public/games/son-kasaba/world/`, no library). The camera flies to what a page is about and to every building; the player can turn, tilt and zoom, and "Manzara" puts all papers aside. A weaker card gets fewer trees, smaller shadows and fewer points by itself. Without a card, or when it is lost, the painted village (`village/painting.js`) takes over and the game goes on.
+- **A new desk:** dark glass over the village. Month, people, money and capacity stand first, then the goal with the row of 24 months, then the papers. The camera keeps the village in the part of the screen the papers leave free. On phones the papers are a sheet with three heights.
+- **Decisions can be seen:** a repair brings a crew and dust to the building, a festival throws coloured paper, and the change stands over the roof for a moment ("Yol +22").
+- **First month:** three short steps show a new player the way.
+- **Start screen:** shows today's village and then the same village after 24 months twice, once with nobody at work and once with somebody who stays. Both are real campaigns played with the game's own rules. With a save, it shows the player's own village.
+- **Play from the map:** a pin on every building opens its sheet; people who ask for something stand at their own door with a speech balloon. Closing a month brings one short night. Twelve portraits, line icons and a road sign replace emoji and letter tiles.
+- **Album and "24 ayda köyüm":** the save keeps one short line per month (`state.album`, about 2 KB in all); a slider leafs back through the village, and gifenc 1.0.3 writes a GIF of the campaign on the player's own device (480x600, under 2 MB, 17 s). It works in the middle of a campaign as well.
+- **Name:** the village is Dalıyarak in the game, in the talk of its people and in the portal's "right now" line (three languages). A village the player named keeps its name.
+- **One press, one month:** a double tap on "Ayı kapat" closed two months whenever the device was busy, because the guard looked at the moment a press was handled. It now looks at the moment it was made: a press counts for the page the player saw.
+- **Honest numbers:** an investor's card showed another effect on village identity than the signature had; card and signature now read one function. Endings name their reasons in plain words. The help page tells the capacity rules that are really in force.
+- **English and Polish:** all names, events, helps, balloons and signs have their translation; a test plays 24 campaigns and fails on a sentence without Polish.
+- **In the portal:** the site's film overlays (dark edges and grain) no longer lie over this game's frame. Same exception as Racon and Boardworld, in `src/styles.css`.
+- **Shared files:** `shared/canlilik/son-kasaba.js` keeps only the number chips, the coins and the breathing month button; the village has its own life now. The old `scene.svg` is gone.
+- **Unchanged:** rules, balance, months, endings, save slots. Old saves open and are recorded from that day on.
+- **Proof:** `node --test scripts/son-koy-manzara.test.mjs scripts/son-kasaba.test.mjs`; `scripts/son-kasaba-browser.mjs` (inside `scripts/sitewide-responsive.mjs`) plays a whole campaign in Turkish and English, reaches every pin and reads every balloon at three sizes, opens the 3D village where the machine can draw it and takes the card away in the middle of the game, presses twice on a slowed-down device, leafs through the album and reads the finished GIF back with the browser's decoder. Module notes: `docs/son-kasaba/IMPLEMENTATION.md`.
+- Native follow-up: yes, if the game gets a standalone build (WebGL2 with half-float targets for the 3D village, the painter works without; the film needs a share or a save path).
+
 ## 2026-12-23 — SOCIAL ENGINE: played from the title page to the last card, and what that turned up
 
 - **Out of reach:** with Safari's own bars showing, the character card outgrew an iPhone's screen and its "İleri" button lay below the fold. The card keeps to the screen now and its middle scrolls. `phone.mjs` measures two more sizes and fails when a button cannot be got to.

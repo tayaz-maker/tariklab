@@ -31,14 +31,14 @@ test("every villager has a written fallback line in Turkish and English", () => 
 });
 
 test("factsFor builds a valid, bounded fact sheet from a real village", () => {
-  const s = createTown({ name: "Çınarlı" });
+  const s = createTown();
   const def = NPCS[0];
   const npc = s.npcs.find((n) => n.id === def.id);
   const facts = factsFor(s, def, npc, { lang: "en", stage: "Emergency", memory: "x".repeat(300), population: population(s) });
   assert.equal(facts.game, "son-koy");
   assert.equal(facts.lang, "en");
   assert.equal(facts.name, def.name[1]);
-  assert.equal(facts.village, "Çınarlı");
+  assert.equal(facts.village, "Dalıyarak");
   assert.equal(facts.month, 1);
   assert.equal(facts.initialPopulation, 900);
   assert.equal(facts.population, population(s));
