@@ -199,6 +199,12 @@ const DRAW: Record<string, (g: Pix) => void> = {
   korna: (g) => {
     g.r(2, 6, 3, 4, C.cream).r(5, 5, 2, 6, C.gold).r(7, 4, 2, 8, C.gold).r(9, 3, 2, 10, C.gold).r(9, 3, 2, 1, lt(C.gold, 2)).p(13, 5, C.pink).p(13, 8, C.pink).p(13, 11, C.pink).r(12, 8, 3, 1, C.pink);
   },
+  paylas: (g) => {
+    g.r(3, 8, 2, 6, C.cream).r(11, 8, 2, 6, C.cream).r(3, 13, 10, 1, dk(C.cream)).r(7, 4, 2, 7, C.pink).r(6, 3, 4, 1, C.pink).r(5, 4, 6, 1, C.pink).r(4, 5, 2, 1, C.pink).r(10, 5, 2, 1, C.pink).r(7, 2, 2, 1, C.pink);
+  },
+  indir: (g) => {
+    g.r(3, 11, 2, 3, C.cream).r(11, 11, 2, 3, C.cream).r(3, 13, 10, 1, dk(C.cream)).r(7, 2, 2, 7, C.cyan).r(4, 6, 2, 1, C.cyan).r(10, 6, 2, 1, C.cyan).r(5, 7, 6, 1, C.cyan).r(6, 8, 4, 1, C.cyan).r(7, 9, 2, 1, C.cyan);
+  },
   polis: (g) => {
     g.r(3, 5, 10, 3, C.blue).r(2, 8, 12, 2, C.ink).r(4, 3, 8, 2, C.blue).r(7, 4, 2, 2, C.gold).r(4, 10, 8, 4, C.skin).r(5, 11, 1, 1, C.ink).r(10, 11, 1, 1, C.ink);
   },

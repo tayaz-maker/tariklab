@@ -42,6 +42,8 @@ import { createAudio } from "./audio.ts";
 import { FACE, type Mood, drawFace, portrait } from "../render/folk.ts";
 import { ROLL_MS, rollDie } from "./die.ts";
 import { createFeel } from "./feel.ts";
+import { lifeCard, lifeReel } from "./share.ts";
+import { sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork } from "./send.ts";
 import { MOVE_LABELS, fightAct, fightClose, fightMoves, moveChance, startFight, type Move } from "../sim/fight.ts";
 import { STORY_NAMES, STORY_PEOPLE, epilogue, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
 import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, learnPerk, levelNeed, perkBlock } from "../sim/rpg.ts";
@@ -114,7 +116,7 @@ function zoomTo(z: number): void {
 let zoomMood = 1,
   zoomRide = 1;
 // photograph mode: the game stands still while the player picks the hour, the weather, the season and the frame
-let photo: { tod: number; weather: "clear" | "cloudy" | "rain"; season: number; x: number; y: number; zoom: number; save: boolean; people: boolean } | null = null;
+let photo: { tod: number; weather: "clear" | "cloudy" | "rain"; season: number; x: number; y: number; zoom: number; save: "" | "foto" | "gif"; people: boolean } | null = null;
 const PHOTO_SEASONS: [number, number][] = [[0, 0], [4, 22], [7, 15], [10, 28], [1, 15]];
 const photoKeys = new Set<string>();
 const prev = new Map<string, [number, number]>();
@@ -415,7 +417,7 @@ function photoOpen(): void {
   if (!world) return;
   closePanel();
   paused = true;
-  photo = { tod: todOf(minuteOf(world)), weather: world.weather.kind === "rain" ? "cloudy" : world.weather.kind, season: 0, x: world.player.x, y: world.player.y, zoom: 1, save: false, people: true };
+  photo = { tod: todOf(minuteOf(world)), weather: world.weather.kind === "rain" ? "cloudy" : world.weather.kind, season: 0, x: world.player.x, y: world.player.y, zoom: 1, save: "", people: true };
   document.body.classList.add("in-photo");
   $("photo").hidden = false;
   photoSync();
@@ -442,10 +444,18 @@ function photoSync(): void {
   showSeason(mo, d);
 }
 
-/** Hand the player the picture on screen as a PNG file. Runs straight after a draw, while the frame is still there. */
-function photoSave(): void {
+/** Hand the player the picture on screen: a file on a desk, the sheet it is sent from on a telephone, and the same sheet
+ *  for a moving one. Runs straight after a draw, while the frame is still there; `shown` is the world as it was drawn. */
+function photoSave(shown: World, kind: "foto" | "gif", now: number): void {
+  const k = renderer.grid().k,
+    take = { world: shown, x: view.x, y: view.y, w: Math.ceil(canvas.width / k), h: Math.ceil(canvas.height / k), people: !!photo?.people, t: now };
   canvas.toBlob((blob) => {
     if (!blob) return;
+    if (kind === "gif" || matchMedia("(pointer: coarse)").matches) {
+      sendPhoto(blob, take, kind);
+      openPanel("send");
+      return;
+    }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `daramcik-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.png`;
@@ -472,7 +482,10 @@ $("photo-season").addEventListener("click", (e) => {
   photoSync();
 });
 $("photo-save").addEventListener("click", () => {
-  if (photo) photo.save = true;
+  if (photo) photo.save = "foto";
+});
+$("photo-gif").addEventListener("click", () => {
+  if (photo) photo.save = "gif";
 });
 $("photo-people").addEventListener("click", () => {
   if (!photo) return;
@@ -617,7 +630,7 @@ function frame(now: number): void {
     target = null;
   }
   const t0 = qa ? performance.now() : 0;
-  const scene = { at, alpha, target: photo ? null : target, showPlayer: mode === "play" && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined, going: auto && !auto.aim ? ([auto.x, auto.y] as [number, number]) : null, iris: mode === "play" && !photo ? feel.iris(w, now) : 1, goal: null as { x: number; y: number; id?: string } | null, trail: undefined as [number, number][] | undefined, quiet: mode !== "play" && innerWidth <= 860 };
+  const scene = { plain: false, at, alpha, target: photo ? null : target, showPlayer: mode === "play" && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined, going: auto && !auto.aim ? ([auto.x, auto.y] as [number, number]) : null, iris: mode === "play" && !photo ? feel.iris(w, now) : 1, goal: null as { x: number; y: number; id?: string } | null, trail: undefined as [number, number][] | undefined, quiet: mode !== "play" && innerWidth <= 860 };
   if (decor.on && mode === "play") Object.assign(scene, { decor: decorFrame(w), target: null, showPlayer: false, floats: [], marks: undefined });
   if (mode === "play" && !photo && !decor.on) {
     lookAhead(w, now);
@@ -647,11 +660,13 @@ function frame(now: number): void {
       ...(photo.people ? {} : { npcs: [], cats: [] }),
     });
     scene.showPlayer = scene.showPlayer && photo.people;
+    scene.plain = true;
   }
   renderer.draw(shown, view, now, scene);
   if (photo?.save) {
-    photo.save = false;
-    photoSave();
+    const kind = photo.save;
+    photo.save = "";
+    photoSave(shown, kind, now);
   }
   if (qa) {
     drawMs.push(performance.now() - t0);
@@ -854,7 +869,7 @@ function hud(w: World, now: number): void {
   $("sleep").classList.toggle("ride", p.held === "tramvay");
   $("sleep-label").textContent = p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}`) : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
   if (w.fight && panel !== "fight") openPanel("fight");
-  else if (w.over && !w.fight && panel !== "over" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
+  else if (w.over && !w.fight && panel !== "over" && panel !== "send" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
 
@@ -1082,8 +1097,9 @@ $("talk-opts").addEventListener("click", (e) => {
 // ---- panels --------------------------------------------------------------------------------
 function closePanel(): void {
   if (panel === "phone" && world) hangUp(world);
+  if (panel === "send") sendingOver();
   panel = null;
-  paused = false;
+  paused = !!photo; // a photograph is taken of a street that stands still
   $("panel").hidden = true;
   $("panel").innerHTML = "";
 }
@@ -1221,7 +1237,13 @@ function openPanel(name: string, tab = "goals"): void {
       <p>${esc(heirs(w))}</p>
       ${epilogue(w.player).map(([who, line]) => `<p class="epi"><b>${esc(who)}</b> ${esc(line)}</p>`).join("")}
       ${/aşırı doz/.test(w.over ?? "") ? `<p class="note">Bu bir oyun. Gerçek hayatta yardım var ve işe yarıyor: acil durumda <b>112</b>, danışmak için <b>115 YEDAM</b> (Yeşilay).</p>` : ""}
-      <div class="menu"><button class="primary" data-a="quit">Ana menü</button></div></div>`;
+      <div class="menu"><button class="primary" data-a="share">${icon("paylas", 1.25)} Bu ömrü paylaş</button><button data-a="quit">Ana menü</button></div></div>`;
+    return;
+  } else if (name === "send") {
+    el.innerHTML = sendPage();
+    void sendingWork(w, () => {
+      if (panel === "send") openPanel("send");
+    });
     return;
   } else if (name === "svc") {
     const [page, needs] = counterPage(w);
@@ -1275,7 +1297,7 @@ function openPanel(name: string, tab = "goals"): void {
     return;
   } else if (name === "pause") {
     el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
-      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="map">Harita</button><button data-a="photo">Fotoğraf modu</button><button data-a="help">Nasıl oynanır</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="music" aria-pressed="${audio.musicOn()}">Müzik: ${audio.musicOn() ? "açık" : "kapalı"}</button><button data-a="way" aria-pressed="${showWay}">Yol işareti: ${showWay ? "açık" : "kapalı"}</button><button data-a="harsh" aria-pressed="${isHarsh()}" title="18+: Kaan, Cemo ve Sedat Reis küfürlü konuşur">Sert dil: ${isHarsh() ? "açık" : "kapalı"}</button><button data-a="quit">Ana menü</button></div>
+      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="map">Harita</button><button data-a="photo">Fotoğraf modu</button><button data-a="share">Bir ömür Daramcık</button><button data-a="help">Nasıl oynanır</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="music" aria-pressed="${audio.musicOn()}">Müzik: ${audio.musicOn() ? "açık" : "kapalı"}</button><button data-a="way" aria-pressed="${showWay}">Yol işareti: ${showWay ? "açık" : "kapalı"}</button><button data-a="harsh" aria-pressed="${isHarsh()}" title="18+: Kaan, Cemo ve Sedat Reis küfürlü konuşur">Sert dil: ${isHarsh() ? "açık" : "kapalı"}</button><button data-a="quit">Ana menü</button></div>
       <h3>Görüntünün boyu</h3><div class="menu"><button data-z="out" aria-label="Uzaklaş">−</button><button data-z="reset">Eski boyu</button><button data-z="in" aria-label="Yaklaş">+</button></div></div>`;
   } else if (name === "map") {
     el.innerHTML = `<div class="sheet card city"><h2>Harita</h2><p>Gitmek istediğin yere dokun; karakterin yürür.</p>
@@ -1314,7 +1336,8 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Sert dil (18+)</h3><p>Mola menüsündeki <b>Sert dil</b> düğmesi kapalıyken kimse küfretmez. Açarsan Kaan, Cemo ve Sedat Reis sokakta konuşulduğu gibi konuşur.</p>
       <h3>Çanta</h3><p><b>C</b> ile açılır. Bedenin kadar yük taşırsın; ağır bir şey sığmazsa bir şey bırakmalı ya da Sahaf Pasajı'nda Nurettin Bey'den sırt çantası almalısın. Kitap da ondan alınır: günde bir oturuş, bir bankta ya da bir çatı altında okunur.</p>
       <h3>Tramvay</h3><p>Çarşı Sokağı boyunca ${TRAM_STOPS.length} durak var: ${TRAM_STOPS.map((t) => t.name).join(", ")}. Durak levhasının yanında <b>E</b> ile bin, ineceğin durağı seç. Bilet ${tl(TRAM_FARE)}; yolculuk birkaç dakika sürer, gece yarısından sabah altıya kadar sefer yok.</p>
-      <h3>Fotoğraf modu</h3><p>Mola menüsünden (<b>Esc</b>) açılır. Oyun durur; saati, havayı ve mevsimi seçer, <b>WASD</b> ile gezip tekerlekle yaklaşır, <b>Kaydet</b> ile gördüğünü PNG olarak indirirsin. Seçtiklerin yalnızca fotoğraf içindir; oyunun kendi saati ve havası değişmez.</p>
+      <h3>Fotoğraf modu</h3><p>Mola menüsünden (<b>Esc</b>) açılır. Oyun durur; saati, havayı ve mevsimi seçer, <b>WASD</b> ile gezip tekerlekle yaklaşır, <b>Kaydet</b> ile gördüğünü PNG olarak indirirsin. Seçtiklerin yalnızca fotoğraf içindir; oyunun kendi saati ve havası değişmez. <b>GIF</b> iki buçuk saniyesini hareketli verir.</p>
+      <h3>Bir ömür Daramcık</h3><p>Mola menüsünden ya da bir hayat bitince açılır: o hayatın kartı ve üç saniyelik filmi. Telefonda paylaşırsın, masaüstünde indirirsin. GIF'leri gifenc sarar (MIT, © 2017 Matt DesLauriers).</p>
       <h3>Kış</h3><p>Aralık sonundan şubat sonuna kar yatar. Sokakta kaldıkça üşürsün: enerjin daha çabuk düşer, uzun kalırsan moralin ve sağlığın da. Herhangi bir dükkâna ya da evine gir; çabucak ısınırsın.</p>
       <h3>Vapur</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>
       <div class="menu"><button class="primary" data-a="pause">Geri</button></div></div>`;
@@ -1418,6 +1441,15 @@ $("panel").addEventListener("click", (e) => {
     closePanel();
     goThere(world, lead);
   } else if (a === "photo") photoOpen();
+  else if (a === "share") {
+    sendLife(world);
+    openPanel("send");
+  } else if (b.dataset.send) {
+    const drawn = (): void => {
+      if (panel === "send") openPanel("send");
+    };
+    if (sendPress(b.dataset.send, drawn)) drawn();
+  }
   else if (a) openPanel(a);
   else if (b.dataset.svc) {
     const id = b.dataset.svc,
@@ -1778,6 +1810,11 @@ refreshContinue();
 requestAnimationFrame(frame);
 
 if (qa) {
+  const dataUrl = (b: Blob): Promise<string> => new Promise((ok) => {
+    const f = new FileReader();
+    f.onload = () => ok(String(f.result));
+    f.readAsDataURL(b);
+  });
   Object.assign(window, {
     __se: {
       world: () => world,
@@ -1826,6 +1863,9 @@ if (qa) {
       minute: () => (world ? minuteOf(world) : 0),
       /** Show the district as on a day of the year (month, day); 0 goes back to the game's own date. */
       season: (mo: number, d = 15) => showSeason(mo, d),
+      /** The card of this life and its film, as data addresses: for looking at them without a finger on a button. */
+      card: async (at?: { x: number; y: number; up: number }) => dataUrl(await lifeCard(world!, at)),
+      film: async () => dataUrl(await (await import("./gif.ts")).reel(await lifeReel(world!, () => undefined), () => undefined)),
       /** Every resident's portrait on one sheet, as a data URL: for looking the cast over. */
       portraits: () => {
         const cv = document.createElement("canvas"),

@@ -10,6 +10,7 @@ import { roadChecks } from "./road.mjs";
 import { flatChecks } from "./flat.mjs";
 import { crewChecks } from "./crew.mjs";
 import { eldenChecks } from "./elden.mjs";
+import { shareChecks } from "./share.mjs";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -701,6 +702,8 @@ try {
   report.checks.crew = await crewChecks(browser, base, out);
   // the second-hand trade, from the advertisement to the money
   report.checks.elden = await eldenChecks(browser, base, out);
+  // a life on a card and on a film, and a moment of the street: handed over
+  report.checks.share = await shareChecks(browser, base, out);
 
   // ---- a player who once chose the old 3D view: the choice is forgotten and the game draws as usual ----
   {

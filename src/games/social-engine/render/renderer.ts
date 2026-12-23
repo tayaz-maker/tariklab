@@ -48,10 +48,13 @@ export type Frame = {
   trail?: [number, number][];
   /** No speech bubbles or street cries (the title menu covers a phone's screen). */
   quiet?: boolean;
+  /** A photograph: the player is one of the people in it, with no line round them and no arrow overhead. */
+  plain?: boolean;
   /** The picture closed down to a hole round the player: 1 is wide open, 0 is shut. */
   iris?: number;
-  /** A picture set up for its own sake (ui/share.ts): no tram or ferry to jump about in it, and a lamp on whoever is posing. */
-  posed?: { x: number; y: number; r: number };
+  /** A picture set up for its own sake (ui/share.ts): no tram or ferry to jump about in it, a lamp on whoever is posing, and a
+   *  bright line round the one it is about. */
+  posed?: { x: number; y: number; r: number; who: string };
   /** The flat being arranged: which cells are free for the thing in hand, the thing itself where it would go, and the one picked up. */
   decor?: { cells: [number, number, boolean][]; ghost: { k: string; x: number; y: number; ok: boolean } | null; held: number | null };
 };
@@ -1048,12 +1051,13 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
           c.drawImage(cv, sx, sy);
           c.globalAlpha = 1;
         }
+        if (f.plain) return;
         c.drawImage(halo(look, { ...fig, blink: false }, flip, hex("#ffffff")), sx - 1, sy - 1);
         const a = arrow("#ff4fa3");
         c.drawImage(a, X(x) - 6, sy - (o.umb ? 20 : 11) + (Math.floor(t / 320) % 2));
       });
+      else if (f.posed?.who === id) late.push(() => c.drawImage(halo(look, { ...fig, blink: false }, flip, hex("#ffffff")), sx - 1, sy - 1));
       else if (o.mark) late.push(() => c.drawImage(pennant(o.mark!), X(x) - 6, sy - 13 + (Math.floor(t / 260) % 2)));
-      void id;
     };
     const poseOf = (n: Npc | null, moving: boolean, sit: boolean, talk: boolean, ph: number): [Pose, number] => {
       const act = n ? n.act.type : w.player.seat && SPOTS[w.player.seat].t === "fish" ? "fish" : w.player.errand ? "carry" : "idle",

@@ -549,6 +549,27 @@ body.in-photo #hud, body.in-photo #talk, body.in-photo #sleep { display: none; }
 .photo .seg button { padding: 0 4px; font-size: 14px; }
 .photo .hint { flex-basis: 100%; text-align: center; color: var(--muted); font-size: 12.5px; }
 
+/* ---- a picture about to be handed over ---- */
+.sheet.send { width: min(430px, 100%); text-align: center; }
+.sheet.send.foto { width: min(620px, 100%); }
+.sheet.send h2 { text-align: left; }
+body.in-photo:has(.sheet.send) .photo { visibility: hidden; }
+.send .tabs { justify-content: center; margin: 6px 0 10px; }
+.send .pane { display: grid; place-items: center; height: min(58dvh, 520px); background: #0d0619; border: calc(2 * var(--u)) solid #2b1a4a; overflow: hidden; }
+.send .pane.omur { height: auto; max-height: min(62dvh, 640px); aspect-ratio: 4 / 5; margin: 0 auto; max-width: 100%; }
+.send .pane img { max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; object-fit: contain; image-rendering: pixelated; -webkit-user-select: none; user-select: none; }
+.send .wait { width: min(240px, 80%); }
+.send .wait .bar { display: block; height: 10px; margin-top: 10px; background: #1b1033; }
+.send .wait .bar i { display: block; height: 100%; background: linear-gradient(#ff8ac4, var(--pink)); transform-origin: 0 50%; }
+.send .menu { justify-content: center; margin-top: 10px; }
+.send .menu button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 96px; padding: 0 6px; white-space: nowrap; }
+.send .note { margin: 8px 0 0; font-size: 13px; }
+@media (max-height: 520px) and (min-width: 600px) {
+  .sheet.send { width: min(700px, 100%); display: grid; grid-template-columns: auto minmax(200px, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 16px; align-items: start; }
+  .send .pane, .send .pane.omur { grid-column: 1; grid-row: 1 / span 4; height: calc(100dvh - 60px); max-height: none; aspect-ratio: 4 / 5; }
+  .send h2, .send .tabs, .send .menu, .send .note { grid-column: 2; }
+}
+
 /* ---- a fight happens on the street: the panel steps aside so both can be seen ---- */
 #panel:has(> .fight) { place-items: center end; background: linear-gradient(90deg, rgba(10, 5, 22, 0) 45%, rgba(10, 5, 22, 0.5)); }
 #panel > .fight { width: min(470px, 100%); }

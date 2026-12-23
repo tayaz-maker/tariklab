@@ -6,7 +6,7 @@
 import { build, transform } from "esbuild";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { join, relative, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../..");
 const src = join(root, "src/games/social-engine");
@@ -28,18 +28,25 @@ const sources = (await walk(src)).filter((f) => !f.includes("/tests/"));
 const digest = createHash("sha256");
 for (const file of sources) digest.update(relative(root, file)).update(await readFile(file));
 
+// What is fetched only when it is asked for (ui/gif.ts and the package in it) comes out as a parcel of its own, named by
+// esbuild after its contents; the game's script knows it by that name.
 const bundle = await build({
-  entryPoints: [join(src, "ui/app.ts")],
+  entryPoints: { app: join(src, "ui/app.ts") },
+  outdir: out,
   bundle: true,
+  splitting: true,
+  chunkNames: "[name]-[hash]",
   format: "esm",
   target: "es2022",
   minify: !process.env.SE_DEBUG,
   charset: "utf8",
-  legalComments: "none",
+  legalComments: "inline",
   write: false,
   logLevel: "silent",
 });
-const js = Buffer.from(bundle.outputFiles[0].contents);
+const parcels = Object.fromEntries(bundle.outputFiles.map((f) => [basename(f.path), Buffer.from(f.contents)])),
+  js = parcels["app.js"];
+delete parcels["app.js"];
 const cssSource = await readFile(join(src, "ui/styles.css"), "utf8");
 const css = process.env.SE_DEBUG ? Buffer.from(cssSource) : Buffer.from((await transform(cssSource, { loader: "css", minify: true, charset: "utf8" })).code);
 const jsName = `app-${sha(js).slice(0, 12)}.js`;
@@ -47,7 +54,7 @@ const cssName = `styles-${sha(css).slice(0, 12)}.css`;
 const html = Buffer.from(
   (await readFile(join(src, "ui/index.html"), "utf8")).replace("./styles.css", `./${cssName}`).replace("./app.js", `./${jsName}`),
 );
-const files = { "index.html": html, [jsName]: js, [cssName]: css };
+const files = { "index.html": html, [jsName]: js, [cssName]: css, ...parcels, "LICENSES.txt": await readFile(join(src, "LICENSES.txt")) };
 const manifest = Buffer.from(
   JSON.stringify(
     {

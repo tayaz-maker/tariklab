@@ -30,10 +30,12 @@ const SHOP: Record<string, [string, string]> = {
   tezgah: ["Seyyar satıcı", "Kendi tezgâhını açtı; zabıtayı uzaktan tanırdı."], bufe: ["Büfeci", "Bir büfesi oldu; tost sırası köşeyi döndü."], bakkal: ["Bakkal", "Bakkal oldu; veresiye defterini kendi tuttu."],
   kafe: ["Kafeci", "Kafe açtı; internet şifresini kimseye söylemedi."], sirket: ["Patron", "Şirket kurdu; ne sattığını kendi de tam bilmedi."],
 };
-const DRIVES: Record<string, string> = { scooter: "Altında bir scooter, önünde bir yokuş vardı.", motor: "Motorunun sesini üç sokak öteden tanırlardı.", araba: "Araba sahibi oldu; park yeri sahibi olamadı.", panelvan: "Bir panelvanı vardı; bütün mahalle onunla taşındı." };
+const DRIVES: Record<string, string> = { scooter: "Altında bir scooter, önünde yokuş.", motor: "Motorunun sesini üç sokak öteden tanırlardı.", araba: "Araba sahibi oldu; park yeri sahibi olamadı.", panelvan: "Bütün mahalle onun panelvanıyla taşındı." };
 
-/** Whose photograph it is taken before: the streets a life was mostly lived in. */
-export type Place = "sokak" | "rihtim" | "keten" | "pasaj" | "selvili" | "meydan";
+/** Small numbers are said, not written. */
+const TIMES = ["Hiç", "Bir", "İki", "Üç", "Dört", "Beş", "Altı", "Yedi", "Sekiz", "Dokuz", "On"];
+/** What the photograph is taken before: the streets a life was mostly lived in. */
+export type Place = "sokak" | "rihtim" | "karakol" | "pasaj" | "selvili" | "meydan";
 export type Legend = {
   name: string;
   /** What the street called them. */
@@ -57,6 +59,7 @@ export function legendOf(w: World): Legend {
     n = (k: string): number => d[k] ?? 0,
     m = minuteOf(w),
     days = dayOf(m) + 1,
+    times = (k: number): string => (k < TIMES.length ? TIMES[k] : String(k)),
     worth = netWorth(w),
     met = Object.keys(p.met).length,
     friends = ahbap(w),
@@ -106,27 +109,27 @@ export function legendOf(w: World): Legend {
   tell(!!spouse, 9, 6, `${spouse?.title} ile evlendi${p.love.kids.length ? `; çocuklarına ${p.love.kids[0].name} dediler` : ""}.`);
   tell(!spouse && p.love.exes.length > 0, 5, 6, "Bir kere evlendi, bir kere boşandı.");
   tell(turfs.length > 0, 9, 7, turfs.length === TURFS.length ? "Dört bölgenin dördü de ondan sorulurdu." : `${TURFS.filter((t) => turfs.includes(t.id)).map((t) => t.name).join(" ve ")} ondan sorulurdu.`);
-  tell(n("raidWon") >= 2, 6, 7, `Köşesini ${n("raidWon")} kere dövüşerek tuttu.`);
-  tell(p.law.served >= 1, 7, 8, `${p.law.arrests} kere alındı, ${Math.round(p.law.served)} gün yattı.`);
-  tell(p.law.arrests > 0 && p.law.served < 1, 4, 8, `${p.law.arrests} kere alındı, hiç yatmadı.`);
+  tell(n("raidWon") >= 2, 6, 7, `Köşesini ${times(n("raidWon")).toLocaleLowerCase("tr")} kere dövüşerek tuttu.`);
+  tell(p.law.served >= 1, 7, 8, `${times(p.law.arrests)} kere alındı, ${Math.round(p.law.served)} gün yattı.`);
+  tell(p.law.arrests > 0 && p.law.served < 1, 4, 8, `${times(p.law.arrests)} kere alındı, hiç yatmadı.`);
   tell(n("errand") >= 10, n("errand") >= 60 ? 7 : 5, 3, `${n("errand")} emanet taşıdı, sahibini hep buldu.`);
   tell(n("gig") >= 10, n("gig") >= 60 ? 7 : 5, 3, `${n("gig")} iş bitirdi; yokuşları o saydı.`);
   tell(n("fishSold") >= 20, 4, 3, `${n("fishSold")} balık tuttu. Balıklar başka anlatıyor.`);
   tell(p.elden.n >= 5, p.elden.n >= 28 ? 7 : 6, 4, `${p.elden.n} eşyaya ikinci bir ev buldu.`);
   tell(!!p.biz, 7, 4, SHOP[p.biz?.kind ?? ""]?.[1] ?? "Kendi işini kurdu.");
-  tell(n("marketWork") >= 5, 4, 3, `${n("marketWork")} salı pazarda bağırdı.`);
+  tell(n("marketWork") >= 5, 4, 3, `${times(n("marketWork"))} salı pazarda bağırdı.`);
   tell(!!car, 5, 4, DRIVES[car?.k ?? ""] ?? "Bir aracı vardı.");
   tell(p.home.kind === "mulk", 8, 6, "Kendi evini aldı; ilk gece uyuyamadı.");
   tell(n("rent") >= 3 && !n("evicted") && !p.rent.owed, 4, 4, `Kirasını ${n("rent")} ay ödedi, Şükran Hanım'ı bekletmedi.`);
   tell(n("evicted") > 0, 6, 4, "Şükran Hanım kapıya kadar geçirdi; anahtarı geri aldı.");
-  tell(n("wish") >= 2, 6, 5, `${n("wish")} komşunun derdine derman oldu.`);
-  tell(n("guest") >= 3, 4, 5, `${n("guest")} akşam evinde misafir ağırladı.`);
+  tell(n("wish") >= 2, 6, 5, `${times(n("wish"))} komşunun derdine derman oldu.`);
+  tell(n("guest") >= 3, 4, 5, `${times(n("guest"))} akşam evinde misafir ağırladı.`);
   tell(n("gambleNet") <= -800, 6, 7, `Masada ${tl(Math.round(-n("gambleNet")))} bıraktı.`);
   tell(n("gambleNet") >= 1500, 6, 7, `Masadan ${tl(Math.round(n("gambleNet")))} kaldırdı; bir daha oturmalıydı, oturmadı.`);
   tell(p.pets >= 10, 5, 2, `${p.pets} kere kedi sevdi. Kediler saymadı.`);
   tell(n("cooked") >= 15, 3, 4, `${n("cooked")} kere ocağının başında durdu.`);
   tell(worth < -500, 6, 9, "Geride borç ve iyi hikâyeler bıraktı.");
-  tell(!!w.over, 12, 10, "Erken gitti. Penceresinin ışığı bir süre daha yandı.");
+  tell(!!w.over, 12, 10, "Erken gitti; penceresinin ışığı kaldı.");
   tell(days <= 3, 3, 0, "Bir bavulla geldi. Bavul hâlâ kapının yanında.");
   tell(true, 1, 0, "Bir sabah vapurdan indi, dönüş bileti almadı.");
   const best = told.sort((a, b) => b.k - a.k || a.at - b.at || (a.text < b.text ? -1 : 1)).slice(0, 4).sort((a, b) => a.at - b.at);
@@ -138,7 +141,7 @@ export function legendOf(w: World): Legend {
     p.law.served >= 1 ? { icon: "kilit", value: String(Math.round(p.law.served)), label: "gün içeride" } : { icon: "yildiz", value: String(Math.round(p.stats.itibar)), label: "itibar" },
     ends.length ? { icon: "kitap", value: String(ends.length), label: "hikâye" } : { icon: "is", value: String(n("errand") + n("gig")), label: "iş" },
   ];
-  const place: Place = p.home.tier === 4 ? "selvili" : turfs.length || p.law.racon >= 45 ? "keten" : p.elden.n >= 12 ? "pasaj" : n("fishSold") >= 60 ? "rihtim" : p.stats.itibar >= 60 ? "meydan" : "sokak";
+  const place: Place = p.home.tier === 4 ? "selvili" : p.law.arrests > 0 ? "karakol" : p.elden.n >= 12 ? "pasaj" : n("fishSold") >= 60 ? "rihtim" : p.stats.itibar >= 60 ? "meydan" : "sokak";
   return {
     name: p.name, title: names.sort((a, b) => b[0] - a[0])[0][1], from: dateText(START_MIN), to: dateText(m), days, over: !!w.over, lines: best.map((q) => q.text), facts,
     mates: [...(spouse ? [spouse.id] : []), ...near.map((q) => q.id).filter((id) => id !== spouse?.id)].slice(0, 6), place,
