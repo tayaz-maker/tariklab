@@ -25,7 +25,13 @@ try {
     await waitForHttp(base, { timeoutMs: 90000, stopped: () => server.exitCode !== null || server.signalCode !== null });
   }
   browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ["--no-sandbox"] });
-  for (const lang of ["tr", "en", "pl"]) for (const width of [1440, 390, 320]) for (const reducedMotion of ["no-preference", "reduce"]) {
+  // Two pages side by side: most of the matrix is waiting for the receipt, and the workflow step has five minutes
+  // for the source and the built site together. Every cell still makes every check.
+  const cells = ["tr", "en", "pl"].flatMap((lang) => [1440, 390, 320].flatMap((width) => ["no-preference", "reduce"].map((reducedMotion) => ({ lang, width, reducedMotion }))));
+  const cellCount = cells.length;
+  let first = true;
+  const matrix = async () => { for (let cell = cells.shift(); cell; cell = cells.shift()) {
+    const { lang, width, reducedMotion } = cell;
     const tag = `${lang}-${width}-${reducedMotion}`;
     const context = await browser.newContext({ viewport: { width, height: width === 1440 ? 900 : 844 }, reducedMotion });
     const player = hydratePlayer({ name: "Outcome Test", neighborhood: "eyup", level: 20, energy: 150, cash: 10000, jobsDone: 0, contractId: "c101", contractGun: 1, tutorialStep: 4, streakDay: "2026-10-04" });
@@ -55,11 +61,12 @@ try {
     }, { fixture, lang });
     const page = await context.newPage();
     const errors = [];
-    if (!results.length) page.on("response", (response) => {
+    if (first) page.on("response", (response) => {
       if (/\/assets\/game-shell-[^/]+\.js$/.test(response.url())) {
         responseReads.push(response.body().then((bytes) => servedBundles.push({ url: response.url(), sha256: createHash("sha256").update(bytes).digest("hex") })));
       }
     });
+    first = false;
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     await page.goto(`${base}/cete-savaslari?sekme=icraat`, { waitUntil: "networkidle" });
@@ -126,7 +133,9 @@ try {
     assert.deepEqual(errors, []);
     results.push({ tag, ok: true, deltas: display, geometry, saveReload: true, noReplay: true, focusRestored: true, errors });
     await context.close();
-  }
+  } };
+  await Promise.all([matrix(), matrix()]);
+  assert.equal(results.length, cellCount, "every language, width and motion setting was checked");
   // Unfocused normal motion exits in 2.2s; reduced motion stays until closed.
   for (const mode of ["no-preference", "reduce", "screen-switch", "keyboard"]) {
     const reducedMotion = (mode === "screen-switch" || mode === "keyboard") ? "reduce" : mode;

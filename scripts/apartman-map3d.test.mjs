@@ -18,6 +18,7 @@ import {
   readPrefs,
   residentFlats,
   resolveQuality,
+  startMode,
   writePrefs,
 } from "../public/games/apartman/map3d.js";
 import { RESIDENTS, SYSTEMS } from "../public/games/next-wave/apartman-data.js";
@@ -115,6 +116,11 @@ test("map settings: defaults, saved values, invalid values ignored, reduced moti
   assert.equal(readPrefs(store).time, "night");
   assert.equal(writePrefs({ setItem() { throw new Error("quota"); } }, prefs), false);
   assert.equal(readPrefs(null).mode, "3d");
+  // No graphics card: the plan first, 3D for whoever asks for it, and that wish is remembered.
+  assert.equal(startMode(readPrefs(null), { software: true }), "plan");
+  assert.equal(startMode(readPrefs(null), {}), "3d");
+  assert.equal(startMode(readPrefs(memoryStorage({ [PREF_KEY]: '{"mode":"3d","anyway":true}' })), { software: true }), "3d");
+  assert.equal(startMode(readPrefs(memoryStorage({ [PREF_KEY]: '{"mode":"plan"}' })), {}), "plan");
 });
 
 test("automatic quality starts from the device and only ever steps down", () => {

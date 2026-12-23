@@ -60,6 +60,7 @@ export function readPrefs(storage, { reducedMotion = false } = {}) {
   }
   const prefs = { ...DEFAULT_PREFS, animate: reducedMotion ? false : DEFAULT_PREFS.animate };
   if (["3d", "plan"].includes(saved.mode)) prefs.mode = saved.mode;
+  if (saved.anyway === true) prefs.anyway = true;
   if (["auto", ...QUALITY_ORDER].includes(saved.quality)) prefs.quality = saved.quality;
   if ([30, 60].includes(saved.fps)) prefs.fps = saved.fps;
   if (["night", "day"].includes(saved.time)) prefs.time = saved.time;
@@ -67,6 +68,11 @@ export function readPrefs(storage, { reducedMotion = false } = {}) {
     if (typeof saved[key] === "boolean") prefs[key] = saved[key];
   }
   return prefs;
+}
+
+/** Without a graphics card one frame of the estate can take seconds: the plan comes first, 3D stays a press away. */
+export function startMode(prefs, env = {}) {
+  return env.software && !prefs.anyway ? "plan" : prefs.mode;
 }
 
 export function writePrefs(storage, prefs) {
@@ -297,6 +303,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   const reducedMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   const prefs = readPrefs(storage, { reducedMotion });
   const env = deviceEnv();
+  prefs.mode = startMode(prefs, env);
   // "Automatic" starts from what this device managed last time.
   const OGRENILEN = `${PREF_KEY}.oto`;
   const ogren = (deger) => { try { storage?.setItem(OGRENILEN, deger); } catch { /* private mode */ } };
@@ -352,7 +359,8 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     clearTimeout(statusTimer);
     if (message) statusTimer = setTimeout(() => (status.textContent = ""), 4200);
   };
-  const savePrefs = () => writePrefs(storage, prefs);
+  // What a missing graphics card decided is not the player's choice; the next visit looks again.
+  const savePrefs = () => writePrefs(storage, env.software && !prefs.anyway ? { ...prefs, mode: "3d" } : prefs);
 
   // ---------------------------------------------------------------- camera rig
   const rig = {
@@ -575,7 +583,8 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     const node = settings.querySelector("[data-perf]");
     if (!node) return;
     if (!renderer || prefs.mode !== "3d") {
-      node.textContent = webgl ? "" : t("Bu tarayıcıda WebGL yok; 2D plan gösteriliyor.", "WebGL is unavailable in this browser; showing the 2D plan.");
+      node.textContent = !webgl ? t("Bu tarayıcıda WebGL yok; 2D plan gösteriliyor.", "WebGL is unavailable in this browser; showing the 2D plan.")
+        : env.software ? t("Ekran kartı kullanılamıyor; 2D plan açıldı. 3D seçersen yavaş çalışabilir.", "No graphics card is available, so the 2D plan is shown. You can choose 3D, but it may be slow.") : "";
       return;
     }
     const info = renderer.info.render;
@@ -635,6 +644,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
 
   function setPref(name, value) {
     prefs[name] = value;
+    if (name === "mode" && env.software) prefs.anyway = value === "3d";
     savePrefs();
     if (name === "quality") {
       perf.slowFor = 0;
@@ -824,7 +834,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     world.fener(true, x * dpr, (stage.clientHeight - y) * dpr, Math.max(150, Math.min(stage.clientWidth, stage.clientHeight) * 0.38) * dpr);
     invalidate();
   }
-  /** What lies over the picture and must not hide a pin: the map's buttons, the page's own, the news card. */
+  /** What lies over the picture and must not hide a pin: the map's buttons, the page's own, the figures, the news card. */
   let engel = [];
   let engelAni = 0;
   function engelleriOlc() {
@@ -832,7 +842,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     if (simdi - engelAni < 240) return engel;
     engelAni = simdi;
     const s = stage.getBoundingClientRect();
-    engel = [toolbar, ...document.querySelectorAll(".apt > .topbar .topbar__tools, .cl-pulse:not(.is-out), .iz-haber")].map((e) => e.getBoundingClientRect())
+    engel = [toolbar, ...document.querySelectorAll(".apt > .topbar .topbar__tools, .kunye .plaka, .kunye .tarih, .kunye .gosterge, .cl-pulse:not(.is-out), .iz-haber")].map((e) => e.getBoundingClientRect())
       .filter((r) => r.width > 4 && r.right > s.left && r.left < s.right && r.bottom > s.top && r.top < s.bottom)
       .map((r) => [r.left - s.left - 5, r.top - s.top - 5, r.right - s.left + 5, r.bottom - s.top + 5]);
     return engel;
