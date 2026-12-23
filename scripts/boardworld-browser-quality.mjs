@@ -89,3 +89,18 @@ export function coveredBoardworldControls(surface) {
     return covered;
   });
 }
+
+/** Words of short titles that a tile breaks over two lines. */
+export const brokenBoardworldWords = (page, selector) => page.evaluate((titles) => {
+  const range = document.createRange();
+  return [...document.querySelectorAll(titles)].filter((el) => el.checkVisibility() && el.firstChild?.data).flatMap((el) => {
+    let from = 0;
+    return el.textContent.trim().split(/\s+/).filter((word) => {
+      const at = el.firstChild.data.indexOf(word, from);
+      from = at + word.length;
+      range.setStart(el.firstChild, at);
+      range.setEnd(el.firstChild, from);
+      return new Set([...range.getClientRects()].map((line) => Math.round(line.top))).size > 1;
+    });
+  });
+}, selector);

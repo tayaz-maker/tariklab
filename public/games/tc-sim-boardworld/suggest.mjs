@@ -38,7 +38,7 @@ function workplaceToReach(state, actions, hour, today) {
 
 export function scoreMoves(state, actions, { hour = 12, recent = [], goal = "", home = "" } = {}) {
   const need = needsOf(state), p = state.player, late = hour >= 23 || hour < 5, day = Math.floor((state.time || 0) / 1440);
-  const open = actions.filter((a) => !a.disabled && !DECISIONS.test(a.id)), has = (test) => open.some((a) => test.test(a.id));
+  const open = actions.filter((a) => !a.disabled && !DECISIONS.test(a.id));
   const place = state.expansion?.districts?.place, venue = place?.venueId || state.city?.venue || "";
   const employed = Boolean(state.job || state.expansion?.districts?.job);
   const commute = workplaceToReach(state, actions, hour, day + 1);

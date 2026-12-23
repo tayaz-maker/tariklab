@@ -81,7 +81,7 @@ export class Builder {
   }
 }
 
-const STONE = 0xe9e0cd, LEAD = 0x7d929b, SLATE = 0x4e6877, GLASS = 0x7fa6bd, TILE = 0xb9563c, GOLD = 0xd9a93f, WHITE = 0xf5f2ea;
+const STONE = 0xe9e0cd, LEAD = 0x7d929b, SLATE = 0x4e6877, TILE = 0xb9563c, GOLD = 0xd9a93f, WHITE = 0xf5f2ea;
 function imperialMosque(b, { size = 5.4, wall = STONE, dome = LEAD, minarets = 4, tall = 8, big = 0.44 } = {}) {
   const s = size, h = s * 0.46;
   b.box(0, 0, 0, s * 1.06, 0.35, s * 1.5, 0xd8cfbb).box(0, 0.35, -s * 0.12, s, h, s, wall, { glow: 0.42 });

@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 import { chromium } from 'playwright';
 import { createStaticGameServer } from './static-game-server.mjs';
 import { boardworldDestinations, chooseBoardworldDistrict, clickBoardworldControl, openBoardworldTab, revealBoardworldControl, saveBoardworldNow, selectBoardworldLanguage } from './boardworld-browser-navigation.mjs';
-import { coveredBoardworldControls, measureBoardworldScreen } from './boardworld-browser-quality.mjs';
+import { brokenBoardworldWords, coveredBoardworldControls, measureBoardworldScreen } from './boardworld-browser-quality.mjs';
 import { DISTRICTS, LOCATIONS } from '../public/games/tc-sim-boardworld/expansion-geography.mjs';
 
 let server, browser, base;
@@ -176,16 +176,8 @@ test('the start page leaves a window for the map on every phone and cuts no word
         await page.waitForFunction(lang=>document.documentElement.lang===lang,language);
         await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
         const seen=await page.evaluate(()=>{
-          const box=(el)=>el.getBoundingClientRect(), panel=document.querySelector('.creation'), text=document.querySelector('#start-summary'), range=document.createRange();
-          const broken=[...document.querySelectorAll('.path-tile strong')].flatMap(el=>{
-            let from=0;
-            return el.textContent.trim().split(/\s+/).filter(word=>{
-              const at=el.firstChild.data.indexOf(word,from); from=at+word.length;
-              range.setStart(el.firstChild,at); range.setEnd(el.firstChild,from);
-              return new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size>1;
-            });
-          });
-          return {broken,lives:[...document.querySelectorAll('[name=lifePath]')].map(life=>{
+          const box=(el)=>el.getBoundingClientRect(), panel=document.querySelector('.creation'), text=document.querySelector('#start-summary');
+          return {lives:[...document.querySelectorAll('[name=lifePath]')].map(life=>{
             life.click(); panel.scrollTop=0;
             const go=box(document.querySelector('.start-go')), line=parseFloat(getComputedStyle(text).lineHeight), told=text.textContent.trim(), room=go.top-box(text).top;
             return {told,line,room,top:Math.round(box(panel).top),gap:box(panel).top-box(document.querySelector('.start-lead')).bottom,
@@ -195,7 +187,7 @@ test('the start page leaves a window for the map on every phone and cuts no word
           })};
         });
         const at=`${language}/${width}×${height}`;
-        assert.deepEqual(seen.broken,[],`${at}: no word of a tile is broken`);
+        assert.deepEqual(await brokenBoardworldWords(page,'.path-tile strong'),[],`${at}: no word of a tile is broken`);
         assert.equal(new Set(seen.lives.map(l=>l.top)).size,1,`${at}: the form does not jump between two lives`);
         assert.equal(new Set(seen.lives.map(l=>l.told)).size,6,`${at}: every life has its own description`);
         for (const life of seen.lives) {
@@ -226,6 +218,7 @@ test('no button of the table lies under another part of the screen, upright or s
         await page.setViewportSize({width,height});
         const at=`${language}/${width}×${height}`, toggle=page.locator('.card-toggle');
         assert.deepEqual(await coveredBoardworldControls(page),[],`${at}: card closed`);
+        assert.deepEqual(await brokenBoardworldWords(page,'.now-action strong, .advance strong'),[],`${at}: no word of a tile is broken`);
         if (!await toggle.isVisible()) continue;
         await toggle.click();
         assert.deepEqual(await coveredBoardworldControls(page),[],`${at}: card open`);

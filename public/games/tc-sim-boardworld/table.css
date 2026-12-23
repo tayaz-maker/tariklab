@@ -1544,7 +1544,7 @@
 
   .outcome-strip strong {
     grid-area: 1 / 2;
-    max-height: 2.6em;
+    max-height: 3.9em;
     overflow: auto;
     font-size: 0.9375rem;
   }
