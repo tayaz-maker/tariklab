@@ -14,6 +14,7 @@ import { pencereKur } from "./pencere.js";
 import { kisiPortresi } from "./portre.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { haritaBolumuKur, haritaModuluYukle } from "./harita-bolmesi.js";
+import { isKuyruguKur } from "./is-kuyrugu.js";
 import { DIL_ANAHTARI, PORTAL_DIL_ANAHTARI, dil, m } from "./metin.js";
 
 const BILDIRIM_SURESI = 5200;
@@ -65,6 +66,8 @@ const BILDIRIM_YUZ = 2;
  * bırakır.
  */
 export const OTO_SURDUR_MS = 700;
+/** Saat akarken açık panel en çok bu sıklıkta (ms) yeniden çizilir; saat durunca hemen yenilenir. */
+export const PANEL_ARALIK = 900;
 const OTO_SURDUR_NEDENLERI = new Set(["karar_olayi", "muharebe"]);
 
 /**
@@ -255,8 +258,10 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
   haritaModuluYukle(location.search).catch(() => {});
   const depo = guvenliDepo();
   let A;
+  // Tarayıcının boş anına bırakılan işler (otomatik kayıt, gün işçisinin açılması): oyuncunun gördüğü kareyi bekletmez.
+  const ertele = (is) => (typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(() => is(), { timeout: 1200 }) : setTimeout(is, 160));
   try {
-    A = await yukle({ sorgu: location.search, depo });
+    A = await yukle({ sorgu: location.search, depo, ertele });
   } catch (hata) {
     const metin = m("uygulama.hata", { hata: hata.message });
     doldur(kok, h("p", { class: "v2-hata", role: "alert" }, metin === "uygulama.hata" ? hata.message : metin));
@@ -307,6 +312,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
   let sonAyar = null;
   let kare = 0;
   let sonZaman = 0;
+  let akista = false; // saatin karesindeyiz: günün yansıması sonraki karelere bölünür (gunuYansit)
   let otoSurdur = false; // saat oyuncuyu beklemek için durdu: iş bitince yeniden akar
   let otoZaman = 0;
   let karsilamaBekliyor = false; // seçim ekranından başlayan ilk oyun: açılış kararları bitince karşılama balonu çıkar
@@ -353,13 +359,15 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     document.documentElement.dataset.ekran = "secim";
     doldur(kok, s.kok);
     window.scrollTo(0, 0);
-    kok.querySelector("h1")?.focus?.();
+    // Her adımın kendi başlığı var; görünen adımınki odaklanır.
+    [...kok.querySelectorAll("h1")].find((x) => x.getClientRects().length)?.focus();
   }
 
   function oyunuKaldir() {
     cancelAnimationFrame(kare);
     kare = 0;
     oyun?.abonelik?.();
+    oyun?.isler.bosalt();
     oyun?.boyGozlem?.disconnect();
     oyun?.olay?.birak();
     oyun?.pencere?.birak();
@@ -437,7 +445,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     Object.assign(B, { is: P.is, olcek: P.olcek, sadakatTonu: P.sadakatTonu });
     const ekKatman = h("div", { class: "v2-pencere-katmani v2-ek-katman", hidden: true, "data-is": "ek-katman" });
     pencere = pencereKur(A, ekKatman, B);
-    const sekmeler = sekmeleriKur(A, { altSecildi: (id) => cekmece.altSecildi(id), paneller: { divan: P.divan, iller: P.iller, saray: P.saray, aile: P.aile, ordu: P.ordu, diplomasi: P.diplomasi, entrika: P.entrika, defter: P.defter } });
+    const sekmeler = sekmeleriKur(A, { altSecildi: (id) => cekmece.altSecildi(id), gorunur: () => cekmece?.gorunurMu() ?? true, paneller: { divan: P.divan, iller: P.iller, saray: P.saray, aile: P.aile, ordu: P.ordu, diplomasi: P.diplomasi, entrika: P.entrika, defter: P.defter } });
     cekmece = cekmeceKur(sekmeler);
     const ust = ustCubukKur(A, {
       oynat: () => {
@@ -463,15 +471,21 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     const ekran = h("div", { class: "v2-oyun", "data-is": "oyun" }, ust.kok, govde, alt, pencereKatmani, ekKatman);
     // Pencere açıkken (aria-modal) arkadaki gövde ve alt gezinti tıklanamaz ve odak alamaz. Üst çubuk görünür kalır:
     // portre ve sayılar karar verirken de okunur, ipuçları fareyle açılabilir.
+    let sonPencere = ""; // son yansıtılan hâl: hiç pencere açılıp kapanmadıysa balonların yeri yeniden ölçülmez
     const pencereyiYansit = () => {
-      const acik = olay.acikMi() || pencere.acikMi();
-      govde.inert = acik;
-      alt.inert = acik;
-      // Pencere açıkken bildirimler pencerenin dışındaki boş yerde durur; yer yoksa pencere kapanınca gösterilir.
-      document.documentElement.dataset.pencere = acik ? "1" : "0";
-      bildir.yerlestir();
-      // Oyuncunun açtığı pencere karar penceresinin önündedir; açıkken karar penceresi de tıklanamaz.
-      pencereKatmani.inert = pencere.acikMi();
+      const [karar, acilan] = [olay.acikMi(), pencere.acikMi()];
+      const acik = karar || acilan;
+      const hal = `${karar}|${acilan}`;
+      if (acik || hal !== sonPencere) {
+        sonPencere = hal;
+        govde.inert = acik;
+        alt.inert = acik;
+        // Pencere açıkken bildirimler pencerenin dışındaki boş yerde durur; yer yoksa pencere kapanınca gösterilir.
+        document.documentElement.dataset.pencere = acik ? "1" : "0";
+        bildir.yerlestir();
+        // Oyuncunun açtığı pencere karar penceresinin önündedir; açıkken karar penceresi de tıklanamaz.
+        pencereKatmani.inert = acilan;
+      }
       surdurGerekirse();
     };
     document.documentElement.dataset.ekran = "oyun";
@@ -480,8 +494,10 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     // Üst çubuğun ve alt gezintinin boyu CSS'e: pencere ve çekmece bunların arasına oturur.
     const boyGozlem = new ResizeObserver(() => {
       const kokStil = document.documentElement.style;
-      kokStil.setProperty("--v2-ust-yukseklik", `${Math.ceil(ust.kok.getBoundingClientRect().height)}px`);
-      kokStil.setProperty("--v2-alt-yukseklik", `${Math.ceil(alt.getBoundingClientRect().height)}px`);
+      const [ustKutu, altKutu] = [ust.kok.getBoundingClientRect(), alt.getBoundingClientRect()];
+      kokStil.setProperty("--v2-ust-yukseklik", `${Math.ceil(ustKutu.height)}px`);
+      // Geniş ekranda Zaman Çarkı üst çubuğun sağındadır: ekranın altında şerit yoktur.
+      kokStil.setProperty("--v2-alt-yukseklik", `${altKutu.top < ustKutu.bottom - 1 ? 0 : Math.ceil(altKutu.height)}px`);
       // Çubukların boyu değişince pencere katmanı, onunla da açık pencere yer değiştirir (boyu değişmeden): balon
       // alanı eski yerinde kalıp pencereyi örtmesin diye yeniden ölçülür.
       bildir.yerlestir();
@@ -489,17 +505,8 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     boyGozlem.observe(ust.kok);
     boyGozlem.observe(alt);
 
-    const abonelik = A.abone((e) => {
-      ust.guncelle();
-      if (e.sebep !== "saat") {
-        sekmeler.guncelle();
-        harita.guncelle();
-      } else harita.zaman();
-      olay.guncelle();
-      if (e.sebep !== "saat") pencere.guncelle();
-      pencereyiYansit();
-      // Paneller ve karar penceresi yenilendikten sonra: çapası kalkan ya da gizlenen ipucu kapanır.
-      ipucuYenile();
+    /** Günün haberleri ve saraydaki tepkiler balon olur; çarpışmanın raporu penceresini açar. */
+    const haberleriGoster = (e) => {
       if (e.sebep === "gun" || e.sebep === "mevsim") {
         // Koltuğun varise geçtiği haber kalabalıkta kaybolmaz: son haberlerin dışında kalsa da gösterilir.
         const haberler = e.yeniHaberler ?? [];
@@ -515,11 +522,62 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       // Oyuncunun taraf olduğu çarpışma: savaş raporu penceresi açılır (tek satırlık günlük yerine iki ordunun dökümü).
       const rapor = (e.yeniHaberler ?? []).findLast((g) => g.rapor)?.rapor;
       if (rapor && !A.ustCubuk()?.sonuc) pencere.ac("savas", rapor);
+    };
+
+    const isler = isKuyruguKur();
+    let bekleyenHaber = [];
+    let sonPanel = 0;
+    const haberleriBosalt = () => {
+      const l = bekleyenHaber;
+      bekleyenHaber = [];
+      for (const e of l) haberleriGoster(e);
+      surdurGerekirse();
+      karsilamaGerekirse();
+    };
+    const paneliYenile = () => {
+      sonPanel = performance.now();
+      sekmeler.guncelle();
+    };
+    /**
+     * Akan saatte bir günün ekrana yansıması: karar ve bitiş penceresi hemen açılır, gerisi sonraki karelere dağılır
+     * (is-kuyrugu.js). Hepsi günün işlendiği kareye yığılınca harita ve yürüyen ordular her haberde takılıyordu.
+     */
+    const gunuYansit = (e) => {
+      olay.guncelle({
+        odakSonra: (odakla) =>
+          isler.ekle("pencere-acildi", () => {
+            pencereyiYansit();
+            odakla();
+          }),
+      });
+      bekleyenHaber.push(e);
+      isler.ekle("haber", haberleriBosalt);
+      isler.ekle("harita", () => harita.guncelle());
+      isler.ekle("panel", paneliYenile, { gecikme: Math.max(0, sonPanel + PANEL_ARALIK - performance.now()) });
+      if (pencere.acikMi()) isler.ekle("pencere", () => pencere.guncelle());
+      isler.ekle("ipucu", ipucuYenile);
+    };
+
+    const abonelik = A.abone((e) => {
+      if (akista && (e.sebep === "gun" || e.sebep === "mevsim")) return gunuYansit(e);
+      ust.guncelle();
+      if (e.sebep !== "saat") {
+        // Oyuncunun işi: bekleyen yenilemeler beklemez, ekran şimdi bütünüyle tazelenir.
+        for (const ad of ["harita", "panel", "pencere"]) isler.sil(ad);
+        paneliYenile();
+        harita.guncelle();
+      } else harita.zaman();
+      olay.guncelle();
+      if (e.sebep !== "saat") pencere.guncelle();
+      pencereyiYansit();
+      // Paneller ve karar penceresi yenilendikten sonra: çapası kalkan ya da gizlenen ipucu kapanır.
+      ipucuYenile();
+      haberleriGoster(e);
       surdurGerekirse();
       karsilamaGerekirse();
     });
     ekran.addEventListener("fetret-savas-raporu", (e) => pencere.ac("savas", e.detail?.id ?? null));
-    oyun = { abonelik, boyGozlem, olay, ust, cekmece, harita, pencere };
+    oyun = { abonelik, isler, boyGozlem, olay, ust, cekmece, harita, pencere };
     harita.kur();
     ust.guncelle();
     sekmeler.sec("divan");
@@ -537,18 +595,26 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       const dt = simdi - sonZaman;
       sonZaman = simdi;
       const pencereAcik = oyun.olay.acikMi() || oyun.pencere.acikMi();
-      const r = A.saatKare(dt, { pencereAcik });
+      // Günler gün işçisinden hazır gelir (`onden`): motorun ağır günü bu kareyi bekletmez.
+      let r = null;
+      akista = true;
+      try {
+        r = A.saatKare(dt, { pencereAcik, onden: true });
+      } finally {
+        akista = false;
+      }
       const s = A.saatDurumu();
       if (r && !s?.calisiyor) {
         // Saat bu karede durdu: oyuncuyu bekleyen bir neden mi (karar, savaş, açık pencere)?
         otoSurdur = (r.neden === "oyuncu" && pencereAcik) || OTO_SURDUR_NEDENLERI.has(s?.durmaNedeni) || OTO_SURDUR_NEDENLERI.has(r.neden);
         surdurGerekirse();
+        oyun?.isler.hizlandir(); // saat durdu: panel beklemeden yenilensin
       }
       // Bağdaştırıcı olağan günde abonelere haber vermez (ay başı, haber, kuşatma dışında); tarih ve sayılar her
       // işlenen günde burada tazelenir (açık ipucu da). Paneller ve pencere yalnız bildirimle yenilenir.
       if (r?.islenenGun && oyun) {
         oyun.ust.guncelle();
-        ipucuYenile();
+        oyun.isler.ekle("ipucu", ipucuYenile);
       }
       if (A.saatDurumu()?.calisiyor) kare = requestAnimationFrame(adim);
     };

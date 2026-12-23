@@ -1,3 +1,5 @@
+> First edition (until December 2026). The current game is described in [OYUN.md](OYUN.md).
+
 # HANEDANIAN production quality — 2026-10-08
 
 Baseline: origin/main and Vercel production READY both `74e414e991b789735b428ff0e50def21cb042cbb` (#147). Preserve TC SIM #145, JITEM #146 and Çete #147. Canonical standalone runtime `/games/hanedanian/`; no legacy game, native, audio, shared engine or portal changes.

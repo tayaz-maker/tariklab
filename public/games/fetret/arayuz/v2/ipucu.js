@@ -40,6 +40,15 @@ function kutuDuzeyi(el) {
   return kutu ? Number(kutu.dataset.duzey) : 0;
 }
 
+/** Telefondaki ipucu sayfasında içeriğin kendi başlığı sayfanın başlığı olur: aynı ad iki kez yazmaz. */
+function basligiTasi(kutu, govde = kutu.querySelector(".v2-ipucu-icerik")) {
+  const ust = kutu.querySelector(".v2-ipucu-sayfa-baslik");
+  const ic = govde.firstElementChild;
+  if (!ust || !ic?.classList.contains("v2-ipucu-baslik")) return;
+  ust.textContent = ic.textContent;
+  ic.remove();
+}
+
 function icerikUret(k) {
   const c = typeof k.icerik === "function" ? k.icerik() : k.icerik;
   return Array.isArray(c) ? c : [c];
@@ -97,9 +106,12 @@ function kapatDuzeyden(duzey) {
   sayfaBoyuYaz();
 }
 
-/** Çapaya odağı geri verir; odaklanma ipucunu yeniden açmaz. Kaydırma yapılmaz (kaydırma açık ipuçlarını kapatırdı). */
-function odagiGeriVer(capa) {
-  if (!capa.isConnected) return;
+/**
+ * Odağı bir öğeye geri verir; odaklanma onun ipucunu açmaz (Esc'le kapanan pencerenin ardından haritanın köşesini kimlik
+ * ipucu örterdi). Kaydırma yapılmaz (kaydırma açık ipuçlarını kapatırdı).
+ */
+export function odagiGeriVer(capa) {
+  if (!capa?.isConnected) return;
   odakGeriDonuyor = true;
   try {
     capa.focus({ preventScroll: true });
@@ -116,6 +128,7 @@ function odagiGeriVer(capa) {
  * çapası kopardı. Yazı aynıysa DOM'a dokunulmaz.
  */
 export function ipucuYenile() {
+  if (!acik.length) return;
   const kopuk = acik.findIndex((a) => !a.capa.isConnected || !a.capa.getClientRects().length);
   if (kopuk >= 0) kapatDuzeyden(kopuk);
   acik.forEach((a, i) => {
@@ -124,6 +137,7 @@ export function ipucuYenile() {
     if (!k || typeof k.icerik !== "function") return;
     const govde = a.kutu.querySelector(".v2-ipucu-icerik");
     const yeni = h("div", { class: "v2-ipucu-icerik" }, icerikUret(k));
+    basligiTasi(a.kutu, yeni);
     if (!govde || govde.textContent === yeni.textContent) return;
     const kaydirma = a.kutu.scrollTop;
     govde.replaceWith(yeni);
@@ -188,6 +202,7 @@ function ac(capa, { sabit = false } = {}) {
       : null,
     h("div", { class: "v2-ipucu-icerik" }, icerikUret(k)),
   );
+  basligiTasi(kutu);
   katman.append(kutu);
   konumla(kutu, capa);
   capa.setAttribute("aria-describedby", id);
@@ -369,6 +384,15 @@ export function ipucu(capa, icerik, { tetik = "uzerine", etiket = null } = {}) {
   capa.setAttribute("data-ipucu", tetik);
   if (tetik === "tik") capa.setAttribute("aria-expanded", "false");
   return capa;
+}
+
+/** Panel yerinde yenilenirken (dom.js yenile) olduğu gibi kalan çapalar yeni içeriğin ipucunu devralır: sayılar eskimez. */
+export function ipucuDevral(eski, yeni, butun) {
+  if (yeni.nodeType !== 1) return;
+  if (kayit.has(yeni)) kayit.set(eski, kayit.get(yeni));
+  if (!butun) return;
+  const [a, b] = [eski.querySelectorAll("[data-ipucu]"), yeni.querySelectorAll("[data-ipucu]")];
+  b.forEach((y, i) => a[i] && kayit.has(y) && kayit.set(a[i], kayit.get(y)));
 }
 
 /** Bir çapanın ipucunu elle açar, sabit olarak (dışarı dokununca ya da Escape ile kapanır). Haritada il seçilince. */

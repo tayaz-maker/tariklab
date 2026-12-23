@@ -1,3 +1,5 @@
+> First edition (until December 2026). The current game is described in [OYUN.md](OYUN.md).
+
 # HANEDANIAN / İHTİLAL release candidate — 2026-09-19
 
 **Historical implementation receipt; see the release-candidate continuation below.

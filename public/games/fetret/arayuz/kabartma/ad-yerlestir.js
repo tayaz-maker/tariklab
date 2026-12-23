@@ -230,3 +230,48 @@ export function adYeri(parca, uz, w, h, { oran, harf, hucre, ox, oy, enCok = 90,
   const noktalar = Array.from({ length: N + 1 }, (_, i) => al(orta - uzunluk / 2 + (uzunluk * i) / N));
   return { boy: em * hucre, ek, uzunluk: uzunluk * hucre, noktalar };
 }
+
+/**
+ * Bir gücün adının (toprağı parçalıysa her büyük parçanın) yeri: [{ boy, ek, noktalar }]. Harita işçisinde
+ * (ad-isci.js) ya da işçi yoksa ana iş parçacığında çalışır; girdisi düz veridir.
+ * `izgara`: hücre → bölge numarası (iw x ih); `dahil`: gücün bölge numaraları; [gx, gy]: ızgaranın köşesi, `hucre`:
+ * hücrenin boyu (harita birimi). `yer`: toprağı iki adla anılan ülkede bu adın noktası, `oteki`: öbür adlarınki (hücre en
+ * yakın adındır). `oyuk`: yazılmayan daire [x, y, yarıçap] (İstanbul'un maketi Bizans'ın küçük toprağının çoğunu kaplar).
+ */
+export function gucAdYerleri({ izgara, iw, ih, gx, gy, hucre }, { dahil: numaralar, oran, harf, enCok, enAz = 6, kacin = [], yer = null, oteki = [], oyuk = null }) {
+  const dahil = new Uint8Array(256);
+  for (const n of numaralar) dahil[n] = 1;
+  // Kutu: gücün hücreleri ve bir hücre pay.
+  let [x0, y0, x1, y1] = [iw, ih, -1, -1];
+  for (let y = 0, i = 0; y < ih; y++)
+    for (let x = 0; x < iw; x++, i++)
+      if (dahil[izgara[i]]) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+  if (x1 < 0) return [];
+  [x0, y0, x1, y1] = [Math.max(0, x0 - 1), Math.max(0, y0 - 1), Math.min(iw - 1, x1 + 1), Math.min(ih - 1, y1 + 1)];
+  const [w, h] = [x1 - x0 + 1, y1 - y0 + 1];
+  const etiket = new Uint8Array(w * h);
+  const uzak = ([px, py], x, y) => (gx + (x + x0) * hucre - px) ** 2 + (gy + (y + y0) * hucre - py) ** 2;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const ic = dahil[izgara[(y + y0) * iw + x + x0]];
+      const bos = oyuk && uzak(oyuk, x, y) < oyuk[2] ** 2;
+      etiket[y * w + x] = ic && !bos && (!yer || oteki.every((o) => uzak(yer, x, y) <= uzak(o, x, y))) ? 1 : 0;
+    }
+  const uz = uzaklikHaritasi(etiket, w, h);
+  const sonuc = [];
+  let enBuyuk = 0;
+  for (const p of parcalar(etiket, w, h, oyuk ? 14 : 40)) {
+    if (!p.etiket) continue;
+    // Küçük kopuk parçada ad yinelenmez (Karaman'ın Beypazarı adacığı gibi).
+    if (enBuyuk && p.hucreler.length < enBuyuk * 0.2) continue;
+    enBuyuk ||= p.hucreler.length;
+    const y = adYeri(p, uz, w, h, { oran, harf, hucre, ox: gx + x0 * hucre, oy: gy + y0 * hucre, enCok, enAz, kacin });
+    if (y) sonuc.push({ boy: y.boy, ek: y.ek + 0.07, noktalar: y.noktalar });
+  }
+  return sonuc;
+}

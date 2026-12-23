@@ -1,0 +1,80 @@
+# HANEDANIAN: oyun belgesi (ikinci sürüm, Aralık 2026)
+
+Oyun baştan yapıldı. Eski sürümün belgeleri bu klasörde duruyor ama yalnız geçmişi anlatır.
+Kod: `public/games/hanedanian/`. Bütün kurallar `rules.js` içinde sayı olarak durur; ekrandaki yazılar aynı sayıları söyler (testli).
+
+## Bir cümlede
+
+Bir ailenin yüz yılı: çocuklarını yetiştir, evlendir, sefere yolla; kırk iki ilin Kurultay'ında çoğunluğu topla ve Hakan ol.
+
+## Amaç
+
+- Ülkede 54 oy var, 28'i çoğunluk. Özel yerler 2, Altın Otağ 5, diğer iller 1 oy.
+- Çoğunluk arkandayken 60 itibarla Kurultay'ı toplarsın. Çoğunluğu üç yıl korursan Hakan olursun.
+- Yüzüncü yıl biterse en çok oyu olan hane kazanır.
+- Kaybetmek mümkün: soy kurur, son toprak gider ya da bir rakip üç yılı doldurur.
+
+## Bir tur
+
+Bir tur bir yıldır. On altısını dolduran her aile ferdi yılda bir iş yapar: sefer, imar, yatıştırma, davet, elçilik, gizli iş, ders. Evlilik, veliaht ilanı, asker toplama, fidye, yurt verme ve Kurultay çağrısı iş sayılmaz. "Boştakiler çalışsın" düğmesi yalnız sessiz işleri dağıtır (imar, yatıştırma, ders).
+
+## Dört kural
+
+1. **Huzur ve oy.** Huzuru 45 ve üstünde olan il oy verir. 25'in altındaki il isyan edebilir. Merkeze uzaklık huzuru düşürür, her sefer bütün illeri yorar.
+2. **İdare.** Hane kaç ili idare edebilir: 4 + reisin aklı + eşinin aklının yarısı + sadakati 45 ve üstü yetişkin akrabalar + töre. Önce merkez, sonra özel yerler, sonra yakın iller sayılır. Sınırın dışında kalan il başıboştur: huzuru düşer, oy vermez, sonunda kopar. Geri kalan iller bundan zarar görmez.
+3. **Yurt verme.** Yetişkin bir akraba 2–7 il alıp sana bağlı bir hane kurar (20 itibar, en çok üç kol hane). Oyları sana gelir, o kişi evden ayrılır.
+4. **Gösterilen şans gerçek şanstır.** Ekrandaki yüzde ile zar aynı sayıyı kullanır (testli). Emir kâğıdı iki tarafın gücünün nereden geldiğini yazar: asker, dost asker, komuta; muhafız, asker, yardım, yer. İl panelindeki savunma aynı sayıdır.
+
+## Oy dışarıdan nasıl gelir
+
+- Bağlı hane efendisiyle oy verir.
+- Müttefik, aranız 65'i geçince ve sen ondan ağır basıyorsan sana oy verir.
+- Oy sözü altınla alınır, on yıl sürer.
+
+## Aile
+
+Yüz, saç, göz ve çene kalıtımla geçer; herkes yaşlanır ve ölür. Reis ölünce sıra çocuklarda, sonra kardeşlerdedir. Sadakati düşük bir akraba tahta el koymak isteyebilir; veliaht ilan etmek bunu azaltır. Her yeni reis haneye kalıcı bir töre getirir. Çocuk tahta çıkarsa yanında naip olur.
+
+## Zorluk
+
+Botlarla ölçüldü (24 harita, `scripts/hanedanian-campaign-probe.mjs`): orta halli oynayan bot ve divanın her sözünü dinleyen bot.
+
+| Zorluk | Orta halli bot | Divanı dinleyen bot |
+| --- | --- | --- |
+| Rahat | 23 / 24 kazandı | 22 / 24 |
+| Dengeli | 17 / 24 | 21 / 24 |
+| Çetin | 7 / 24 | 17 / 24 |
+
+Hiçbir şey yapmayan bot hiçbir zorlukta kazanamaz.
+
+## Dosyalar
+
+| Dosya | İşi |
+| --- | --- |
+| `world.js`, `geometry.js` | Koddan ülke: kıyı, dağ, nehir, 42 il, ortak sınırlar |
+| `rules.js` | Bütün sayılar |
+| `state.js` | Durumu okuyan hesaplar: oy, huzur, idare, gelir, asker |
+| `people.js`, `war.js`, `orders.js`, `rivals.js`, `events.js`, `events-data.js` | Aile, savaş, emirler, rakipler, olaylar |
+| `engine.js` | Oyunu kurar, yılı çevirir, divanın önerileri, kayıt denetimi |
+| `map.js` | Harita çizimi ve dokunma (Canvas 2D) |
+| `portrait.js`, `tamga.js`, `icons.js`, `scenes.js` | Yüzler, tamgalar, simgeler, sahneler (hepsi koddan) |
+| `app.js`, `panels.js`, `sheets.js`, `ui.js`, `describe.js` | Ekran |
+| `text-tr.js`, `text-en.js`, `text-pl.js` | Bütün yazılar, üç dilde elle yazıldı |
+| `save.js`, `sw.js` | Kayıt ve çevrimdışı kopya |
+
+Oyun motoru saat, `Math.random` ve sayfa kullanmaz: aynı harita kodu ve aynı emirler hep aynı hikâyeyi verir.
+
+## Kayıt
+
+- Veri tabanı `tariklab-hanedanian-2`: son kayıt, bir önceki, elle kayıt. Kapanış kaydı `tariklab::hanedanian:emergency:v2`.
+- Eski sürümün kayıtları (`tariklab-hanedanian`) silinmez ve değiştirilmez. Yeni oyunda açılmaz; açılış ekranından dosya olarak indirilebilir.
+- Eski sürümü tarayıcısında kurulu olan oyuncuya yeni oyun ilk açılışta kendiliğinden gelir. Sonraki güncellemeler açık oyunu bölmez.
+
+## Test
+
+- `node --test scripts/hanedanian-*.test.mjs`: harita, oyun, emirler, aile, yazılar, ekranlar, kayıt, çevrimdışı.
+- `node scripts/hanedanian-browser.mjs`: gerçek tarayıcı, dokunma, kayıt, çevrimdışı, bozuk kayıt.
+- `node scripts/hanedanian-quality-browser.mjs`: derlenmiş oyun, 14 ekran boyu, üç dil, okunurluk.
+- `SEEDS=24 LEVEL=normal node scripts/hanedanian-campaign-probe.mjs`: denge.
+
+Oyun klasöründe bir dosya değişince `archives/legacy-games-b-2026-10-22/manifest.json` içindeki özetler de yenilenir (`legacy-games-b.test.mjs` hatırlatır).

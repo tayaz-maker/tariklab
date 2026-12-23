@@ -2398,6 +2398,21 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/fetret-kayit-tasi.test.mjs`, `scripts/fetret-kayit-tasi-browser.mjs` (Chromium in CI through `fetret-browser.mjs`; WebKit with `--motor webkit`), slow-browser case in `scripts/fetret-harita-tuval-browser.mjs`.
 - Native follow-up: yes, if FETRET gets a standalone build (code import and export).
 
+## 2026-12-23 — HANEDANIAN: a new game under the same name
+
+- **What:** the settlement and queue game is replaced by a turn-based dynasty game. One turn is a year, a campaign a hundred years. The aim is on the screen all the time: 28 of the 54 votes of the Kurultai, held for three years. Forty-two provinces with real borders on a generated country map, seven rival houses, a family that is born, marries, ages and dies (faces are inherited), marches with the true odds shown, envoys, secret work, 50 written events with their consequences listed, land for relatives, three levels, a saga that can be kept, an ending for the win and for each way to lose.
+- **Why:** the old map generator drew vertical stripes, a campaign was 1,700 to 2,400 orders with an hour of pure waiting, and it could not be lost.
+- **Texts:** Turkish, English and Polish, about 1,200 sentences each, written by hand in the game folder; the game left the body translation layer and the liveliness layer.
+- **Saves:** new database `tariklab-hanedanian-2`. Saves of the first edition are neither read into the game nor deleted; the first screen offers them as a file. A browser that has the first edition installed switches to the new game by itself on the next visit.
+- **Self-contained:** no shared runtime, no PixiJS; fonts Alegreya and Alegreya Sans (OFL 1.1) in the folder. Silent.
+- **Unchanged:** route, title, icon position and card text on the portal; the original HANEDAN (`legacy.html`) and its saves; all other games.
+- **Proof:** `node --test scripts/hanedanian-*.test.mjs`, `hanedanian-browser.mjs` (two desktops, two phones, languages, offline, damaged save), `hanedanian-quality-browser.mjs` (14 sizes on the built site), campaign probe on 24 countries and three levels, a real upgrade from the installed first edition.
+- Native follow-up: yes, if HANEDANIAN gets a standalone build (it is a different game now).
+
+### 2026-12-23 — HANEDANIAN publication note (#473)
+
+- Workers Builds refused main `c73ec8fc` (#473): several sessions' test runs shared the machines, and the exact-main `ci.yml` run finished a minute after the build's 15-minute wait. It passed afterwards, as did `tc-job-start-outcome` and `boardworld-quality`. `1e9d314d` (#478, ADDICTED) had been refused the same way before it. This docs-only merge publishes that verified tree with both. No code changed; the release guard still requires this exact SHA's runs to pass.
+
 ## 2026-12-22 — ADDICTED source added to the repository
 
 - **What:** the game source, build script, simulator, tests and audit tools now live in `src/games/addicted/`. Until now only the built file `public/games/addicted/index.html` was here.
@@ -2440,6 +2455,34 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/fetret-harita-kabartma.test.mjs`, `scripts/fetret-harita-kabartma-browser.mjs` (desktop, phone, three languages, flat fallback, context loss), `scripts/fetret-harita-tuval-browser.mjs`, the FETRET browser games and the phone matrix in TR, EN and PL.
 - Native follow-up: yes, if FETRET gets a standalone build (needs WebGL2 in the web view, or it shows the flat map).
 
+## 2026-12-23 — FETRET: the clock no longer freezes the map
+
+- **What:** game days are computed ahead in a web worker (`arayuz/gun-isci.js`, logic in `gun-zinciri.js`) and the page only adopts the finished day; the news, the map, the brother strip and the side panel refresh in separate frames (`arayuz/v2/is-kuyrugu.js`). The search for country name positions runs in its own worker (`arayuz/kabartma/ad-isci.js`).
+- **Panel:** patched in place (only changed rows), at most every 0.9 s while the clock runs, not drawn at all while the phone drawer is closed.
+- **Autosave:** written when the browser is idle; every reader and the page-hide handler write the pending save first.
+- **Measured on a MacBook with an M2, 3D map:** at clock speed 3 the longest frame went from 65 ms to 21 ms, at top speed from 194 ms to 75-99 ms (what is left are decision windows opening).
+- **Unchanged:** game rules and outcomes (day-by-day identical states are tested for all four princes), saves, save format, texts, sound (none). Without workers, or with `?isci=0`, the old path runs.
+- **Proof:** `scripts/fetret-gun-zinciri.test.mjs`, `scripts/fetret-akicilik-browser.mjs` (in CI).
+- Native follow-up: yes, if FETRET gets a standalone build (the web view must allow module workers, or the old path runs).
+
+## 2026-12-23 — FETRET: new opening screens and a new game interface
+
+- **What:** the default interface of `public/games/fetret/` has a new look and layout, in Turkish, English and Polish. The map is the brightest thing on the screen; everything around it is dark plum with thin gold lines, and parchment is kept for documents that are read (event text, chronicle, final report). Files: `tasarim/gece.css` and `arayuz/v2/{acilis,oyun,icerik,pencere}.css`.
+- **Opening:** the cover fills the screen and, with a graphics card, moves gently (banners, clouds, a lantern; it dawns over "Alternative History"). With a saved game one button continues it. The four princes share one screen with a small map of who starts where.
+- **Game:** one top row on wide screens (prince, seven numbers, clock, menu), ten tabs in a rail on the right, a side panel that can be closed, rivals with portraits under the map. At 1440x900 the map is 10% larger with the panel open and 55% larger with it closed. The decision window shows the uncropped scene, the text on paper and the choices beside it; phones get full-page windows.
+- **Fixed:** on "Alternative History" the prince screen showed the provinces, troops and money of the historical start; it now shows the start of the chosen scenario.
+- **Fonts and art:** Alegreya and Alegreya Sans (OFL 1.1, self-hosted) replace Spectral and Cormorant in the new interface; painted icons are drawn as gold inlay from the same drawings; the walnut window frame, the corner ornament and the divider were removed. Register rows A027, A039, A045, A046.
+- **Unchanged:** game rules, event texts, saves and save format, map, sound (none), the old interface at `?v2=0`, `?harita=v3` and `?harita=v2`.
+- **Proof:** `scripts/fetret-tasarim.test.mjs` (contrast of the night theme), `scripts/fetret-arayuz-v2.test.mjs`, `scripts/fetret-arayuz-v2-browser.mjs` (four full games, every text over the cover measured against real pixels), `scripts/fetret-mobil-matris.mjs` (11 screen sizes in TR, EN and PL).
+- Native follow-up: yes, if FETRET gets a standalone build (the web view must support CSS masks and container queries).
+
+## 2026-12-23 — FETRET: no half-hidden names, no stray hints
+
+- **What:** on the relief map a country or sea name fades out while a few of its letters (half of them for a prince) lie under an interface box (map modes, tools, an open list) and returns when the map moves. The boxes over the map are solid now, so letters no longer shine through. Closing a window with the keyboard gives the focus back to its button without opening that button's hint over the map.
+- **Unchanged:** rules, saves, texts, map data and art.
+- **Proof:** `scripts/fetret-harita-kabartma-browser.mjs` (names against the interface boxes), `scripts/fetret-arayuz-v2-browser.mjs` (decision and menu with the keyboard only).
+- Native follow-up: no.
+
 ## 2026-12-22 — ADDICTED v15.2: realism and consistency
 
 - **What:** a realism pass on `public/games/addicted/index.html` after the question "is it realistic enough?".
@@ -2452,6 +2495,27 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Safety:** nobody near drugs is a minor; tablet counts and a messaging app name were removed from the narration.
 - **Screen:** on short laptop screens the window sits beside the scene, so the three evening choices are never cut off, and a room shows its picture on the left and its actions on the right. A phone held sideways gets the same layout, and the whole map fits one screen there; a room panel always opens at its top. Phone and status tabs fit one row, the support line is visible on the title screen without scrolling, pedestrians wait at the kerb.
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `araclar/gercek.js`, `araclar/tutarlilik.js` and `test/v15c.py`, `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
+- Native follow-up: no.
+
+## 2026-12-23 — ADDICTED v15.3: the result card as a moving GIF
+
+- **What:** the result card of `public/games/addicted/index.html` gains `GIF olarak paylaş / indir`: a 3.2 second seamless loop at 1080x1350 in which the ending tableau lives, the thirty night boxes light up in order, the numbers settle and the logo flickers a little. The PNG card is unchanged (compared pixel by pixel for all twelve endings).
+- **Endless night:** the same window and code make a card for a run or a record; no extra work is done unless the button is pressed.
+- **Phone:** frames are drawn in short slices, compression runs in a background worker; progress is visible and can be cancelled. Without file sharing the GIF is downloaded, and if it cannot be made the PNG stays.
+- **Size:** 0.9 to 1.5 MB for the endings, about 2.2 MB for the endless night.
+- **Third party:** gifenc 1.0.3 (MIT, Matt DesLauriers) is vendored unmodified in `src/games/addicted/kutuphane/` and embedded with its licence text; nothing is loaded from the network.
+- **Unchanged:** balance, save format, 18+ gate, support lines, silence. The card carries no dose, method or supply information.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15d.py` (window and files, in Chrome and in WebKit), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
+- Native follow-up: no.
+
+## 2026-12-23 — ADDICTED v15.4: phone feel and worst-case data
+
+- **Phone:** `public/games/addicted/index.html` no longer flashes grey on a tap; every control has its own pressed look instead. Hover styles apply only to a mouse, so a tapped button does not stay lit. Pulling down neither refreshes nor moves the page behind a window. The page can be zoomed with two fingers (`user-scalable=no` is gone), on the map too. Full heights follow the visible screen (`dvh`), and controls keep clear of the notch and the home bar.
+- **Fixed with worst-case data:** on phones the money box covered part of the day box whenever salary and debt were shown together; the bottom bar touched the screen edge and broke its label in two at 360 to 393 px; a long unbroken name, the tabs and the skill list pushed the character window sideways at 320 px; the small pixel font drew Ü as U.
+- **Street:** a vehicle that has passed its stop line now counts as inside the crossing, and vehicles see a crossing pedestrian in time. Twelve simulated hours without an overlap; before, a few seconds in every twenty minutes.
+- **Held up, not touched:** the name field (already 16 px), escaping of names, big sums, empty lists, ending titles, the card and its GIF.
+- **Unchanged:** balance, saves, texts, look on other screens (every element's box compared on fifteen screens at four sizes).
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15e.py`. What only a real phone can show is listed in `docs/addicted/README.md` and is not claimed here.
 - Native follow-up: no.
 
 ## 2026-12-23 — TC SIM Boardworld: a calm table with a real city map

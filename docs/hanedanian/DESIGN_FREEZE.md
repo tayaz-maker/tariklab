@@ -1,3 +1,5 @@
+> First edition (until December 2026). The current game is described in [OYUN.md](OYUN.md).
+
 # HANEDANIAN — design freeze, 2026-09-19
 
 Source: user-supplied `TARIKLAB_ASTRA_HANEDANIAN_IHTILAL_UPGRADE(1).md` in full.

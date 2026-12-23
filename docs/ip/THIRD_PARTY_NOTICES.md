@@ -11,10 +11,10 @@ hash); three.js draws Apartman's 3D estate map and TC SIM: Boardworld's 3D city 
 tree-shaken build (`scripts/three-vendor-build.mjs` and `scripts/boardworld-three-vendor.mjs`, checked byte-for-byte
 by `scripts/three-vendor.test.mjs` and `scripts/boardworld-table.test.mjs`). FETRET's relief
 map also loads earcut 3.2.3 (ISC, Mapbox; `public/vendor/earcut/`, licence text beside it).
-TarikLab ships three third-party font families, all SIL Open Font License 1.1 and self-hosted: Spectral and Cormorant
-Garamond in FETRET (subset WOFF2 files with their OFL texts under `public/games/fetret/varlik/yazi/`; see
-docs/fetret/LICENSES.md) and Archivo in TC SIM: Boardworld (`public/games/tc-sim-boardworld/masa/`, OFL text beside
-it); every other title uses system font stacks. No audio. Third-party map data is used by two titles. TC SIM:
+TarikLab ships third-party fonts only under the SIL Open Font License 1.1, self-hosted as subset WOFF2 files with
+their OFL texts beside them, in three titles: FETRET (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond; see
+docs/fetret/LICENSES.md), HANEDANIAN (Alegreya, Alegreya Sans) and TC SIM: Boardworld (Archivo). Every other title
+uses system font stacks. No audio. Third-party map data is used by two titles. TC SIM:
 Boardworld's city maps are simplified from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0; the derived files
 `masa/geo-*.mjs` are offered under the same licence, attribution in the game menu, its help and /credits.html).
 FETRET uses public-domain Natural Earth 1:10m physical vectors (map geometry, made with Natural Earth), AWS

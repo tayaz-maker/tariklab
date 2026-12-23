@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 const origin='https://www.tariklab.com';
 const digest=s=>createHash('sha256').update(s).digest('hex');
-const files=['hanedanian/campaign.js','hanedanian/engine.js','hanedanian/app.js','ihtilal/app.js'];
+const files=['hanedanian/world.js','hanedanian/engine.js','hanedanian/app.js','ihtilal/app.js'];
 let matches=false;
 for(let attempt=0;attempt<24;attempt++){
  const checks=await Promise.all(files.map(async name=>{
