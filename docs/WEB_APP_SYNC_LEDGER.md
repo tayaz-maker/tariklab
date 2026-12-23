@@ -2413,6 +2413,15 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 
 - Workers Builds refused main `c73ec8fc` (#473): several sessions' test runs shared the machines, and the exact-main `ci.yml` run finished a minute after the build's 15-minute wait. It passed afterwards, as did `tc-job-start-outcome` and `boardworld-quality`. `1e9d314d` (#478, ADDICTED) had been refused the same way before it. This docs-only merge publishes that verified tree with both. No code changed; the release guard still requires this exact SHA's runs to pass.
 
+## 2026-12-23 — Shared liveliness layer: the news card finds free ground on phones
+
+- **What:** on phones (up to 640 px wide, or a touch screen up to 500 px high) the small "right now" card looks for the free place nearest to its usual corner: nothing that is pressed (buttons, links, fields, tabs, menus, anything with a hand cursor) and no words under it. It may become narrower for that. Without room it is not shown and tries again a few seconds later.
+- **While it stands:** it fades in where it is instead of sliding over its neighbours, and leaves when the page scrolls, turns or opens something under it.
+- **Why:** at 390×844 the old corner covered a button or a menu on 76 of 155 screens of Racon, TC SIM, Boardworld, Apartman and Son Köy, and words on 130 (measured before Racon's new interface, which moved its own card under the top bar the same day).
+- **Unchanged:** every wider screen (same corner, size and look, compared point by point at 768, 1024, 1280 and 1920), the lines, how often they come at a desk, all game files.
+- **Files:** `public/games/shared/canlilik/motor.js`; new `scripts/canlilik-haber-browser.mjs` with its workflow `canlilik-haber`, two tests in `canlilik.test.mjs`.
+- **Proof:** 217 screens of the six games at 390×844, Racon with its new interface, and the same tour at 360×640, 320×568 and 844×390: no control, menu or word covered; card shown on 187 of the 217.
+
 ## 2026-12-23 — HANEDANIAN: it feels right under a finger
 
 - **What:** only the way the game answers a finger; no rule, text or save changed.
@@ -2441,6 +2450,7 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Weight:** `share.js` and `gifenc-1.0.3.esm.js` are requested only when somebody asks; the installed copy keeps them for offline play. Films measured between 0.2 and 0.8 MB; above 2 MB the film would shrink.
 - **Third party:** gifenc 1.0.3 (MIT, Matt DesLauriers), unmodified, SHA-256 pinned in `hanedanian-ui.test.mjs`, licence beside it. Register row A051.
 - **Proof:** `hanedanian-share.test.mjs`, `hanedanian-browser.mjs` (card and film read by the browser's own decoder; share menu, refused menu, download, older save, offline, language), looked at in Chromium, WebKit and Firefox.
+
 - Native follow-up: no.
 
 ## 2026-12-22 — ADDICTED source added to the repository
