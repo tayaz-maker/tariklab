@@ -358,7 +358,7 @@
 }
 
 /* The names of the four needs show up where all four fit; the icons carry them elsewhere. */
-@container (min-width: 440px) {
+@container (min-width: 540px) {
   .needs .meter em {
     display: inline;
   }
