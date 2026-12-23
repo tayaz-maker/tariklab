@@ -24,8 +24,9 @@ export function yaprak(state) {
 }
 
 /** Name, age and face; opens the character page. */
-export function kimlik(state, active) {
-  return `<button type="button" class="kimlik" data-view="character"${active ? ' aria-current="page"' : ""}><span class="kimlik-yuz">${portre(gorunumOf(state, "sen"), { ruh: ruhHali(state), zemin: "#fdfcf8" })}</span><span class="kimlik-ad"><b>${kacir(state.player.name)}</b><small>${soz(`${state.player.age} yaşında`, `${state.player.age} years old`, `${state.player.age} lat`)}</small></span></button>`;
+export function kimlik(state, active, ended = false) {
+  const tag = ended ? "span" : "button";
+  return `<${tag} class="kimlik"${ended ? "" : ` type="button" data-view="character"${active ? ' aria-current="page"' : ""}`}><span class="kimlik-yuz">${portre(gorunumOf(state, "sen"), { ruh: ruhHali(state), zemin: "#fdfcf8" })}</span><span class="kimlik-ad"><b>${kacir(state.player.name)}</b><small>${soz(`${state.player.age} yaşında`, `${state.player.age} years old`, `${state.player.age} lat`)}</small></span></${tag}>`;
 }
 
 const BEDEN = [["enerji", "energy", ["Enerji", "Energy", "Energia"]], ["stres", "stress", ["Stres", "Stress", "Stres"]], ["saglik", "health", ["Sağlık", "Health", "Zdrowie"]]];

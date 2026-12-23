@@ -20,6 +20,7 @@ import { renderJobStartOutcome, bindJobStartOutcome, jobOutcomeText } from "./jo
 import { bindLifeShell, renderAreaBar, renderNavigation, renderTabs, restoreLastView, resetLifeShell, toggleMenu } from "./ui-shell.js?v=10";
 import { evBagla, evEkrani, kimlik, yapragiKopar, yaprak } from "../ekran/ev.js?v=10";
 import { kararlarHtml } from "../ekran/kararlar.js?v=10";
+import { olayMetni } from "../ekran/metin.js?v=10";
 import { olayBagla, olayHtml, olayKapanir, secimEtkileri } from "../ekran/olay.js?v=10";
 import { arkaYuz, ayTakvimi } from "../ekran/arka-yuz.js?v=10";
 import { dur, rutinKalan, rutinOku, rutinUygula, rutinYaz } from "../ekran/oner.js?v=10";
@@ -1102,15 +1103,23 @@ function phraseText(value) {
  * metinlerini de çevireceği için bilinçli olarak olaya bağlı tutuldu.
  * TR kanonik: EN yoksa mevcut sözlük davranışı aynen sürer.
  */
+// Stories with a line of their own in ekran/metin.js; {1500} becomes money of the year.
+const withMoney = (text) => String(text).replace(/\{(\d+)\}/g, (_, amount) => money(Number(amount)));
 function eventTitle(definition) {
+  const own = olayMetni(definition.id);
+  if (own) return own[0];
   if (window.tlabI18n?.contentLang?.() === "en" && definition.en?.title) return definition.en.title;
   return gameplayText(phraseText(definition.title));
 }
 function eventBody(definition) {
+  const own = olayMetni(definition.id);
+  if (own) return withMoney(own[1]);
   if (window.tlabI18n?.contentLang?.() === "en" && definition.en?.text) return definition.en.text;
   return gameplayText(phraseText(definition.text));
 }
 function eventChoiceLabel(definition, choice) {
+  const own = olayMetni(definition.id)?.[2]?.[choice.id];
+  if (own) return [withMoney(own), ...phraseText(choice.label).split(" · ").slice(1)].join(" · ");
   if (window.tlabI18n?.contentLang?.() === "en" && definition.en?.choices?.[choice.id])
     return definition.en.choices[choice.id];
   return gameplayText(phraseText(choice.label));
@@ -1135,9 +1144,9 @@ function renderEvent() {
   // Bağlam boşken metni olduğu gibi bırak: sondaki boşluk, sözlük aramasını
   // (tam eşleşme) kaçırdığı için EN çevirisini sessizce devre dışı bırakıyordu.
   const eventContext = adultEventContext(state);
-  const definition = base && { ...base, text: eventContext ? `${base.text} ${eventContext}` : base.text };
+  const own = base && olayMetni(base.id), definition = base && { ...base, text: eventContext && !own ? `${base.text} ${eventContext}` : base.text };
   if (!definition) return "";
-  const bodyContext = getBodyEventContext(state, definition);
+  const bodyContext = [own ? eventContext : "", getBodyEventContext(state, definition)].filter(Boolean).join(" ");
   return olayHtml(state, {
     id: definition.id, title: eventTitle(definition), body: eventBody(definition), extra: bodyContext ? phraseText(bodyContext) : "",
     choices: definition.choices.map((choice) => {
@@ -1242,10 +1251,10 @@ function render() {
   const waiting = terminal ? 0 : inboxCases(state).length;
   app.innerHTML = `
     <main class="game-frame" data-ekran="${terminal ? "son" : activeView}" data-donem="${home}" style="--duvar:${duvarRengi(home)}">
-      <nav class="side-nav" aria-label="Oyun bölümleri">${renderNavigation(terminal ? "" : activeView, { language, badges: { inbox: waiting }, slot: getActiveSlot(localStorage), saveStatus: escapeText(saveStatus) })}</nav>
+      <nav class="side-nav" aria-label="Oyun bölümleri">${renderNavigation(terminal ? "" : activeView, { ended: terminal, language, badges: { inbox: waiting }, slot: getActiveSlot(localStorage), saveStatus: escapeText(saveStatus) })}</nav>
       <header class="game-topbar">
         ${terminal ? "" : `<button type="button" class="geri" data-view="dashboard" aria-label="${escapeText(bankText(language, "Eve dön", "Back home", "Wróć do domu"))}">${ikon("geri")}</button>`}
-        ${kimlik(state, activeView === "character")}
+        ${kimlik(state, activeView === "character", terminal)}
         ${renderLifeStatus(state, { worth: netWorth(state), remaining: Math.max(0, getWeeklyActivityLimit(state) - state.weekly.used), money, language })}
         <div class="top-meta"><span data-meta="calendar">${escapeText(gameDateLabel(state))} · H${state.time.weekOfMonth}</span><span data-meta="location">${escapeText(currentDistrict(state) ? `${CITIES[currentDistrict(state).city]} / ${currentDistrict(state).name}` : state.player.city)}</span></div>
       </header>

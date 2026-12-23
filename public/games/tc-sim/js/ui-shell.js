@@ -35,14 +35,14 @@ const PRIMARY = ["dashboard", "decisions", "inbox", "calendar", "character", "go
 const navItem = (view, active, language, badge = "") => `<button type="button" class="nav-item ${view === active ? "is-active" : ""}" data-view="${view}"${view === active ? ' aria-current="page"' : ""}>${ikon(SECTIONS[view][0])}<span class="nav-label">${sectionName(view, language)}</span>${badge}</button>`;
 
 /** The whole menu as markup: on wide screens a rail, on phones a sheet behind one button. */
-export function renderNavigation(view, { language = "tr", badges = {}, slot = 1, saveStatus = "" } = {}) {
+export function renderNavigation(view, { language = "tr", badges = {}, slot = 1, saveStatus = "", ended = false } = {}) {
   const l = copy[language] || copy.tr, item = (id) => navItem(id, view, language, badges[id] ? `<b class="nav-badge">${badges[id]}</b>` : "");
   return `<button type="button" class="nav-more" id="nav-more" aria-controls="life-navigation-body" aria-expanded="false">${ikon("menu")}<span>${l.menu}</span></button>
     <div class="nav-secondary" id="life-navigation-body">
-      <label class="life-nav-search">${ikon("ara")}<input type="search" autocomplete="off" placeholder="${l.search}" aria-label="${l.search}"></label>
+      ${ended ? "" : `<label class="life-nav-search">${ikon("ara")}<input type="search" autocomplete="off" placeholder="${l.search}" aria-label="${l.search}"></label>
       <div class="nav-primary">${PRIMARY.map(item).join("")}</div>
       ${NAVIGATION_GROUPS.map((ids, index) => `<details class="nav-category" data-ui-panel="navigation:${index}"><summary class="${ids.includes(view) ? "is-current-category" : ""}"><span>${l.groups[index]}</span>${ikon("asagi")}</summary>${(index === 6 ? [...ids, "saves"] : ids).map(item).join("")}</details>`).join("")}
-      <p class="empty" data-nav-empty hidden>${l.empty}</p>
+      <p class="empty" data-nav-empty hidden>${l.empty}</p>`}
       <div class="save-area"><button class="nav-item" id="help-open" aria-haspopup="dialog">${ikon("yardim")}<span class="nav-label">${l.help}</span></button><button class="nav-item" id="save-game">${ikon("kayit")}<span class="nav-label">${l.save}</span></button><button class="nav-item" id="main-menu">${ikon("cikis")}<span class="nav-label">${l.title}</span></button><button class="nav-item nav-danger" id="new-game">${ikon("cop")}<span class="nav-label">${l.fresh}</span></button>
         <p class="save-line"><span class="slot-mini">${l.slot} ${slot}</span> <span class="save-status" role="status">${saveStatus}</span></p>
         <div class="life-languages" role="group" aria-label="${l.language}">${["tr", "en", "pl"].map((id) => `<button type="button" class="${id === language ? "is-on" : ""}" data-language="${id}" aria-pressed="${id === language}">${id.toUpperCase()}</button>`).join("")}</div></div>
@@ -115,7 +115,7 @@ export function bindLifeShell(root, view, language = "tr", storage = window.loca
     if (!mobile && !open) { event.preventDefault(); setOpen(true); group.open = true; writePreference(storage, { collapsed: false }); }
   }));
   const search = nav.querySelector(".life-nav-search input"), empty = nav.querySelector("[data-nav-empty]"), primary = nav.querySelector(".nav-primary"), foot = nav.querySelector(".save-area");
-  search.addEventListener("input", () => {
+  search?.addEventListener("input", () => {
     const query = search.value.trim().toLocaleLowerCase(language); let count = 0;
     const filter = (button) => { const names = [button.textContent, NAVIGATION_ITEMS.find((i) => i.view === button.dataset.view)?.label || ""].join(" "); button.hidden = !names.toLocaleLowerCase(language).includes(query); if (!button.hidden) count += 1; return !button.hidden; };
     primary.querySelectorAll(".nav-item").forEach(filter);

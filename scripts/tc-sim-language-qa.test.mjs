@@ -64,14 +64,22 @@ test("attributes and help use TC overlay; other game documents never load it", a
   assert.doesNotMatch(read("public/games/hanedanian/index.html"), /i18n\/tc-sim\.js/);
 });
 
-test("the actual intro time-budget paragraph reaches EN and Polish presentation APIs", async () => {
-  const match = read("public/games/tc-sim/js/app.js").match(/class="tagline">[^<]+<\/p>\s*<p>([^<]+)<\/p>/u);
-  assert.ok(match, "the authored intro paragraph must be inspected");
+test("the actual intro time-budget paragraph reaches EN and Polish readers", async () => {
+  // The opening screen writes its three languages itself (ekran/acilis.js), so the real markup is read.
+  const { acilisHtml } = await import("../public/games/tc-sim/ekran/acilis.js");
+  const intro = (language) => {
+    globalThis.window = { tlabI18n: { getLang: () => language } };
+    try {
+      return acilisHtml({ slots: [1, 2, 3].map((slot) => ({ slot, empty: true })), active: 1, sonuc: { ok: false, message: "Henüz kayıt yok." } }).match(/class="acilis-soz">([^<]+)</u)?.[1];
+    } finally { delete globalThis.window; }
+  };
+  const turkish = intro("tr");
+  assert.ok(turkish, "the authored intro paragraph must be inspected");
+  assert.match(turkish, /7–8/u);
   for (const language of ["en", "pl"]) {
-    const context = await load(language);
-    const translated = context.tlabI18n.phrase(match[1]);
-    assert.notEqual(translated, match[1], `${language} intro must not leak Turkish`);
+    const translated = intro(language);
+    assert.notEqual(translated, turkish, `${language} intro must not leak Turkish`);
+    assert.doesNotMatch(translated, /[ğışİ]/u, `${language} intro must not leak Turkish`);
     assert.match(translated, /7–8/u, "the existing weekly time budget stays intact");
-    if (language === "pl") assert.equal(context.tlabPlBody.translate(match[1]), translated);
   }
 });

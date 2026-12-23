@@ -12,8 +12,13 @@ test("responsive contracts protect tablet grids, short dialogs and mobile save/n
   const mobile = css.slice(css.indexOf("@media (max-width: 540px)"));
   assert.match(mobile, /\.save-status\s*\{\s*position: static;/);
   assert.match(mobile, /\[data-successor\][\s\S]*?width: 100%/);
-  assert.match(mobile, /\.event-card[\s\S]*?max-height: calc\(100dvh - 24px\)/);
-  assert.match(css, /\.event-card\s*\{[^}]*overflow-y: auto;/);
+  assert.match(mobile, /\.help-card, \.kagit-kart\s*\{\s*max-height: calc\(100dvh - 24px\)/);
+  // A story never leaves the viewport: the card is bounded and its paper scrolls inside it.
+  assert.match(css, /\.event-card\s*\{[^}]*height: min\(640px, calc\(100dvh - 48px\)\);[^}]*overflow: hidden;/);
+  assert.match(css, /\.olay-kagit\s*\{[^}]*overflow-y: auto;/);
+  const phoneStory = css.slice(css.indexOf("@media (max-width: 760px), (max-height: 480px)"));
+  assert.match(phoneStory, /\.olay-perde \.event-card\s*\{[^}]*height: 100dvh;/);
+  assert.match(phoneStory, /\.olay-kagit\s*\{[^}]*max-height: 66dvh;/);
   assert.match(css, /\.body-row\s*\{[^}]*minmax\(0, 1fr\) max-content/);
   assert.match(css, /@media \(max-width: 360px\)/);
   assert.doesNotMatch(css, /min-width: 320px/);

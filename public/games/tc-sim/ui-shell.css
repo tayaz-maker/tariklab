@@ -154,6 +154,8 @@
   .life-status > div:nth-child(n + 5) { display: none; }
 }
 
+.game-frame[data-ekran="son"] .kimlik { cursor: default; }
+
 /* phones and small tablets: one hand, one screen */
 @media (max-width: 999px) {
   .game-frame, .game-frame.life-nav-collapsed { --serit: 54px; --alt: calc(58px + env(safe-area-inset-bottom, 0px)); display: block; padding-bottom: var(--alt); }

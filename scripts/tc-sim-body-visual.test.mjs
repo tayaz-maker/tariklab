@@ -16,7 +16,7 @@ test("public state maps health, energy and stress without inventing regional dia
     const html = renderBodyVisual(state, { selected: region.id });
     assert.match(html, new RegExp(`id="tc-body-region-title">${region.label}`));
     assert.match(html, /Bu bölgeye özel bir sağlık kaydı bulunmuyor/);
-    assert.match(html, /Altın vurgu: seçili bölge/);
+    assert.match(html, /class="tc-body-legend"><span><\/span> Seçili bölge/); // the paper map marks the chosen region in red ink
   }
   assert.equal(bodyVisualModel(state, "invalid").region.id, "chest");
 });
