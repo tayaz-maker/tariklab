@@ -1,0 +1,30 @@
+# Workers Builds waits at most 15 minutes for the main checks. When they need longer it refuses to publish.
+# This job starts one fresh production build once all three checks of the current main have passed.
+# The release guard (scripts/cloudflare-deploy.mjs) still runs inside that build; nothing is bypassed.
+name: publish-after-ci
+"on":
+  workflow_run:
+    workflows: [ci, tc-job-start-outcome, Boardworld quality]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+  checks: read
+concurrency:
+  group: publish-after-ci
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node scripts/publish-after-ci.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CLOUDFLARE_DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}

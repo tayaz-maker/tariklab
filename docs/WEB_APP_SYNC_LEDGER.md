@@ -2498,6 +2498,14 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 
 - Workers Builds refused several main commits in a row, the last one `07454a45`: test runs of several sessions shared the machines and `ci.yml` runs of main wait for each other, so the exact-main run was still going when the build's 15-minute wait ended. Its `ci.yml`, `tc-job-start-outcome` and `boardworld-quality` runs passed afterwards. This docs-only merge publishes that verified tree. No code changed; the release guard still requires this exact SHA's runs to pass.
 
+## 2026-12-23 — Production publishes after the main checks, however long they take
+
+- **What:** `.github/workflows/publish-after-ci.yml` starts one fresh Cloudflare production build when `ci`, `tc-job-start-outcome` and `Boardworld quality` have all passed for the current main and the regular build gave up after its 15-minute wait. It uses a Cloudflare deploy hook stored as the repository secret `CLOUDFLARE_DEPLOY_HOOK`; without the secret it does nothing.
+- **Unchanged:** the release guard. It runs inside every production build, also the ones started by the hook, and still requires the exact main SHA with all three checks passed.
+- **Why:** with several sessions sharing the test machines the checks took 20 to 35 minutes and production builds of main were refused for hours.
+- **Proof:** `node --test scripts/publish-after-ci.test.mjs`.
+- Native follow-up: no.
+
 ## 2026-12-22 — ADDICTED v15.2: realism and consistency
 
 - **What:** a realism pass on `public/games/addicted/index.html` after the question "is it realistic enough?".
