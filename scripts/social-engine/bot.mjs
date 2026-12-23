@@ -3,6 +3,7 @@
 // console error. Start scripts/social-engine/serve.mjs first.
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { phoneChecks } from "./phone.mjs";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -26,13 +27,20 @@ async function open(width, height) {
 }
 async function newGame(page, name = "Deniz") {
   await page.click("#new");
+  // the creator goes a step at a time and will not go on until the step is answered: a name…
+  await page.click("#creator-next");
+  assert.match(await page.textContent("#creator-error"), /Adın/);
   await page.fill("#name", name);
-  // the creator wants two traits and every free point spent before the story starts
-  await page.click("#start");
+  await page.click("#creator-next"); // …a face…
+  await page.click('.swatches[data-k="top"] button >> nth=3');
+  await page.click("#creator-next"); // …a past…
+  await page.click("#creator-next"); // …two traits…
+  await page.click("#creator-next");
   assert.match(await page.textContent("#creator-error"), /huy/);
   await page.click("#traits button >> nth=0");
   await page.click("#traits button >> nth=4");
-  await page.click("#start");
+  await page.click("#creator-next"); // …and every free point spent
+  await page.click("#creator-next");
   assert.match(await page.textContent("#creator-error"), /puan/);
   for (let i = 0; i < 6; i++) {
     const plus = page.locator('#attrs button[data-d="1"]:not([disabled])').first();
@@ -40,6 +48,8 @@ async function newGame(page, name = "Deniz") {
     await plus.click();
   }
   assert.match(await page.textContent("#free-left"), /^0 puan/);
+  await page.click("#creator-next");
+  assert.match(await page.textContent("#creator-sum"), new RegExp(name));
   await page.click("#start");
   await page.waitForSelector("#hud:not([hidden])");
   await page.waitForFunction(() => window.__se.world());
@@ -593,7 +603,7 @@ try {
       w.player.y = n.y;
       w.player.mx = w.player.my = 0;
     });
-    await tp.waitForFunction(() => !document.querySelector("#prompt").hidden && /konuş/.test(document.querySelector("#prompt").textContent), null, { timeout: 8000 });
+    await tp.waitForFunction(() => !document.querySelector("#prompt").hidden && /konuş/.test(document.querySelector("#prompt").getAttribute("aria-label")), null, { timeout: 8000 });
     await tp.tap("#prompt");
     await tp.waitForSelector("#talk:not([hidden])");
     await tp.screenshot({ path: join(out, "touch-talk.png") });
@@ -624,6 +634,7 @@ try {
     report.checks.touch = true;
     await ctx.close();
   }
+  report.checks.phone = await phoneChecks(browser, base, out);
 
   // ---- a player who once chose the old 3D view: the choice is forgotten and the game draws as usual ----
   {
