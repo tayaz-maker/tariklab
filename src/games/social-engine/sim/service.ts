@@ -3,7 +3,7 @@
 // wait. In June 2019 the year became six months. Women are not asked, and nobody past forty-one.
 import type { Service, World } from "../core/types.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf, clockText } from "../core/time.ts";
-import { hash, pick2, rnd2 } from "../core/rng.ts";
+import { hash, hashStr, pick2, rnd2 } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { atTime } from "../core/suffix.ts";
 import { BARRACKS, BUNKS, IN_MONTHS } from "../world/barracks.ts";
@@ -125,7 +125,9 @@ export function serviceView(w: World): View {
   const p = w.player,
     a = p.service,
     at = p.career.at!,
-    man = (name: string, style = 0): View["who"] => ({ name, look: { skin: 2, hair: 0, style, top: 7, bottom: 3, build: 1, extra: 0 } });
+    // cropped hair and the same shirt on everybody; the faces are their own
+    face = (name: string, n: number): number => Math.floor(hash(hashStr(name), n, 19) * 100),
+    man = (name: string, style = 0): View["who"] => ({ name, look: { skin: face(name, 1) % 4, hair: face(name, 2) % 4, style, top: 7, bottom: 3, build: face(name, 3) % 3, extra: face(name, 4) % 3 ? 0 : 1 } });
   if (at.what === "gidis") {
     const rent = p.home.rent,
       dear = p.love.stage >= 1 && p.love.who ? w.npcs.find((n) => n.id === p.love.who)?.title : "";
