@@ -5,6 +5,7 @@ import { r2, tl } from "../core/money.ts";
 import { venueAt } from "../world/map.ts";
 import { WEARY_DAYS, bump } from "./stats.ts";
 import { crave, hook, payRate, room } from "./rpg.ts";
+import { drugPrice } from "./winter.ts";
 
 // Drink, smoke and the harder things, with what they give and what they take. Nothing here is
 // a manual: amounts are "a glass", "a line", "a packet", and effects are the game's own
@@ -286,11 +287,13 @@ export function viceMinute(w: World, m: number): void {
   }
 }
 /** The pharmacy treats what a night left behind. */
+export const CURE = 60;
 export function cure(w: World): string {
   const p = w.player;
   if (!p.body.ill) return "Bir şikâyetin yok.";
-  if (p.money < 60) return "Tedavi ₺60 tutuyor.";
-  p.money = r2(p.money - 60);
+  const price = drugPrice(p, CURE);
+  if (p.money < price) return `Tedavi ${tl(price)} tutuyor.`;
+  p.money = r2(p.money - price);
   p.body.ill = false;
   return "İğneni vuruldun, ilacını aldın. Birkaç güne geçer.";
 }

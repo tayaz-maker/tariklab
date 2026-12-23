@@ -5,10 +5,10 @@ import { BUILDINGS, homeOfTier, venueAt } from "../world/map.ts";
 import type { Frame } from "../render/renderer.ts";
 import { icon } from "./icons.ts";
 import { thingPic } from "./wares.ts";
+import { esc } from "./esc.ts";
 
 type Hand = { k: string; from: string | number } | null;
 export const decor: { on: boolean; hand: Hand; at: [number, number] | null; said: string } = { on: false, hand: null, at: null, said: "" };
-const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 const skip = (): number => (typeof decor.hand?.from === "number" ? decor.hand.from : -1);
 
 /** The corner to put a thing at so that it covers a cell: the first that works. */

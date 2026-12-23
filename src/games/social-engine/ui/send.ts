@@ -6,6 +6,7 @@ import { asFile } from "../core/name.ts";
 import { legendOf } from "../sim/legend.ts";
 import { clip, lifeCard, lifeReel, type Clip } from "./share.ts";
 import { icon } from "./icons.ts";
+import { esc } from "./esc.ts";
 
 type Kind = "kart" | "film" | "foto" | "gif";
 type Made = { file: File; url: string; w: number; h: number };
@@ -14,7 +15,6 @@ const PLACE = "tariklab.com/oyna/social-engine";
 const table: { of: "omur" | "foto"; kind: Kind; made: Partial<Record<Kind, Made>>; k: number; busy: Kind | ""; said: string; name: string; text: string; take: Clip | null; run: number } = {
   of: "omur", kind: "kart", made: {}, k: 0, busy: "", said: "", name: "", text: "", take: null, run: 0,
 };
-const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 const KINDS: Record<Kind, { tab: string; type: string; ext: string; wait: string }> = {
   kart: { tab: "Kart", type: "image/png", ext: "png", wait: "Kart basılıyor…" },
   film: { tab: "GIF", type: "image/gif", ext: "gif", wait: "Günler sayılıyor…" },

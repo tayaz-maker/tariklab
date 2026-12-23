@@ -7,6 +7,7 @@ import { build, transform } from "esbuild";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, join, relative, resolve } from "node:path";
+import { gzipSync } from "node:zlib";
 
 const root = resolve(import.meta.dirname, "../..");
 const src = join(root, "src/games/social-engine");
@@ -58,6 +59,13 @@ const cssName = `styles-${sha(css).slice(0, 12)}.css`;
 const html = Buffer.from(
   (await readFile(join(src, "ui/index.html"), "utf8")).replace("./styles.css", `./${cssName}`).replace("./app.js", `./${jsName}`),
 );
+/** What a telephone fetches before the first screen, as it travels (YOL_HARITASI.md, section 6). Past it something has to come later. */
+const BUDGET = 450_000,
+  travels = gzipSync(js, { level: 9 }).length;
+if (travels > BUDGET && !process.env.SE_DEBUG) {
+  console.error(`The script is ${travels} bytes on the way to a telephone, over the ${BUDGET} it may be: put what the first screen does without into a parcel of its own.`);
+  process.exit(1);
+}
 const files = { "index.html": html, [jsName]: js, [cssName]: css, ...parcels, "LICENSES.txt": await readFile(join(src, "LICENSES.txt")) };
 const manifest = Buffer.from(
   JSON.stringify(
@@ -84,10 +92,10 @@ if (check) {
     console.error(`The committed build does not match the source: ${problems.join(", ")}\nRun: node scripts/social-engine/build.mjs`);
     process.exit(1);
   }
-  console.log(`Committed build matches the source (${jsName}, ${js.length} bytes).`);
+  console.log(`Committed build matches the source (${jsName}, ${js.length} bytes, ${travels} on the way).`);
 } else {
   await mkdir(out, { recursive: true });
   for (const name of await readdir(out)) if (!(name in files)) await rm(join(out, name));
   for (const [name, data] of Object.entries(files)) await writeFile(join(out, name), data);
-  console.log(JSON.stringify({ out: relative(root, out), js: jsName, jsBytes: js.length, css: cssName }));
+  console.log(JSON.stringify({ out: relative(root, out), js: jsName, jsBytes: js.length, travels, css: cssName }));
 }

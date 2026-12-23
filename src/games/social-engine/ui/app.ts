@@ -2,11 +2,13 @@ import type { World } from "../core/types.ts";
 import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/goals.ts";
 import { DAY, DAY_NAMES, START_MIN, TPM, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { count, tl, tlShort } from "../core/money.ts";
+import { PENSION } from "../sim/career.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
 import { bodyLine } from "../sim/vice.ts";
 import { doing, handOver } from "../sim/routine.ts";
 import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop } from "../sim/pass.ts";
+import { desk, workPage, workPress } from "./work.ts";
 import { type Run, passPage, passStep, runPress, spotOf, timePage, timePress, zaman } from "./time.ts";
 import { netWorth } from "../sim/finance.ts";
 import { BUILDINGS, SERVICES, SPOTS, W, H, areaName, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/map.ts";
@@ -52,9 +54,9 @@ import { sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork } fr
 import { MOVE_LABELS, fightAct, fightClose, fightMoves, moveChance, startFight, type Move } from "../sim/fight.ts";
 import { STORY_NAMES, STORY_PEOPLE, epilogue, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
 import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, learnPerk, levelNeed, perkBlock } from "../sim/rpg.ts";
+import { esc } from "./esc.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
-const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 /** The same, with the die drawn as this game draws it and not as the device would. */
 const rich = (s: string): string => esc(s).replace(/🎲 ?/gu, `${icon("zar", 1)}<span class="hush">🎲</span> `);
 /** A line one can press, with the odds of its roll in a box of their own at the end. */
@@ -259,6 +261,7 @@ function lookAhead(w: World, now: number): void {
 function goThere(w: World, to: Lead | Need | null): void {
   if (to && "app" in to && to.app && !to.at) {
     tel.app = to.app;
+    tel.arg = "tab" in to ? (to.tab ?? "") : "";
     return openPanel("phone");
   }
   if (!to?.at) return;
@@ -901,6 +904,8 @@ function hud(w: World, now: number): void {
   $("sleep").classList.toggle("ride", p.held === "tramvay");
   $("sleep-label").textContent = p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}`) : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
   if (w.fight && panel !== "fight") openPanel("fight");
+  // something has come up at work, or somebody is asking the questions; while the character lives by the routine, small things are theirs
+  else if (p.career.at && !panel && !w.convo && !(p.routine.on && p.career.at.k === "an" && p.routine.quiet.includes("is"))) openPanel("mesai");
   else if (w.over && !w.fight && panel !== "over" && panel !== "send" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
@@ -908,7 +913,7 @@ function hud(w: World, now: number): void {
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
-  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…",
+  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…",
 };
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
@@ -1192,6 +1197,7 @@ function letGo(w: World, r: Run): void {
   }
   if (stops.length) {
     r.stops = stops;
+    r.since = performance.now();
     r.said = "";
     settle(w);
     openPanel("gecis");
@@ -1221,6 +1227,7 @@ function settle(w: World): void {
 }
 function endRun(w: World, r: Run, end: "bitti" | "dur"): void {
   r.end = end;
+  r.since = performance.now();
   r.stops = null;
   endPass(w);
   settle(w);
@@ -1234,7 +1241,7 @@ function startRun(w: World, how: Run["how"], to: number): void {
   bench = door ? [door[0] + 0.5, door[1] + 2] : [w.player.x, w.player.y];
   jotted = performance.now();
   glimpsed = 0;
-  run = { pass: beginPass(w, to), how, stops: null, end: "", said: "" };
+  run = { pass: beginPass(w, to), how, stops: null, end: "", said: "", since: 0 };
   openPanel("gecis");
 }
 /** Out of the pass and back into the street; what was not lived through can be gone on with later. */
@@ -1271,6 +1278,8 @@ function timeButton(w: World, code: string): void {
     return openPanel("zaman");
   }
   if (!run) return closePanel();
+  // the card has only just come up, under a finger that was on its way to "Dur": that press was not an answer
+  if ((run.stops || run.end) && !run.said && performance.now() - run.since < 300) return;
   const r = run,
     did = runPress(w, r, code);
   if (did === "son") return endRun(w, r, "dur");
@@ -1288,6 +1297,11 @@ function timeButton(w: World, code: string): void {
   openPanel("gecis");
 }
 
+/** An answer given at work or across a desk. */
+function deskPress(w: World, code: string): void {
+  if (workPress(w, code)) openPanel("mesai");
+  else closePanel();
+}
 /** A life in figures, for the page that closes it: what there was none of is said in words. */
 function balance(w: World): string {
   const met = Object.keys(w.player.met).length,
@@ -1457,6 +1471,11 @@ function openPanel(name: string, tab = "goals"): void {
     el.firstElementChild!.scrollTop = low;
     if (dayOf(minuteOf(w)) >= 1) w.player.done.zaman = 1; // introduced
     return;
+  } else if (name === "mesai") {
+    if (!w.player.career.at && !desk.over) return closePanel();
+    el.innerHTML = workPage(w, withOdds, rich);
+    if (!touching()) el.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+    return;
   } else if (name === "gecis") {
     if (!run) return closePanel();
     el.innerHTML = passPage(w, run);
@@ -1532,6 +1551,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Mahalle</h3><p>Birinin yanına gelip <b>E</b>'ye bas: konuşur, tanışır, esnaftan alışveriş edersin. Sen konuşurken karşındaki bekler. Dükkânlara kapısından yürüyerek girersin.</p>
       <h3>Gün</h3><p>Acıkırsın ve yorulursun; bir şey kritik olunca sol üstte kırmızı bir uyarı çıkar, dokununca çaresine yürürsün. Simit, çay, lokanta ya da bakkal işini görür. Banklara oturup dinlenebilir, akşam evindeki yatakta sabaha kadar uyuyabilirsin.</p>
       <h3>Geçim</h3><p>İş başındaki esnafa <b>“Yapılacak bir iş var mı?”</b> diye sor: sana bir emanet verir, iki saat içinde sahibine ulaştırırsan paranı alırsın. Aradığın kişinin başında sarı bir flama, haritada sarı bir halka olur. Rıhtımdaki boş olta yerlerinde <b>E</b> ile balık tut, kovan dolunca Kaptan'ın tezgâhına sat.</p>
+      <h3>Kadrolu iş</h3><p>Telefondaki <b>İş Kapısı</b>'nın <b>Kadrolu</b> sayfasında o hafta adam arayan yerler var; dükkânın sahibine yüz yüze de sorabilirsin. Görüşme iste, saatinde git, sorulara cevap ver. İşe girince mesai saati yaklaşınca sol üstteki kart seni çağırır. Maaş ayın beşinde yatar. Zamanında ve temiz git: patronun gözüne girersen, üstündeki koltuk boşalınca terfi edersin. Haber vermeden üç gün gelmezsen kovulursun. Sigortalıysan ilacın ucuzlar, banka sana daha çok borç verir, ${count(PENSION.days)} günün dolunca emekli olursun. İzin ve istifa <b>İşim</b> sayfasında.</p>
       <h3>Selvili</h3><p>Caminin ötesinde, tramvayın son iki durağında Selvili var: salı günleri pazar kurulur, Çifte Hamam her gün açıktır, muhtarlık hafta içi dertlere bakar, akşamları halı sahada maç olur. Pazardan ya da bakkaldan haftalık erzak alıp evde ocağın başında <b>E</b> ile yemek pişirirsen lokantanın yarı fiyatına doyarsın.</p>
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
       <h3>Komşular</h3><p>Herkesin bir derdi, bir niyeti var; ahbap olunca "Aklın bir yerde. Hayırdır?" diye sor. Para, araya girmek ya da bir çift laf işe yarar. Yaptığını görenler anlatır, duyanlar da anlatır: adın böyle yayılır. Hakkında kötü bir laf dolaşıyorsa birine doğrusunu anlat, o da başkasına anlatsın.</p>
@@ -1603,6 +1623,7 @@ $("panel").addEventListener("click", (e) => {
   audio.ui.pick();
   if (b.dataset.z) return zoomBy(b.dataset.z);
   if (b.dataset.t) return timeButton(world, b.dataset.t);
+  if (b.dataset.w) return deskPress(world, b.dataset.w);
   if (b.dataset.wear) {
     closetPress(world, b.dataset.wear);
     if (/^\d+$/.test(b.dataset.wear)) audio.ui.cloth();
@@ -1961,8 +1982,19 @@ document.addEventListener("keydown", (e) => {
     } else if (w.convo && panel !== "gecis") talkEnd(w);
     else if (panel === "gecis" && run && !run.stops && !run.end) endRun(w, run, "dur");
     else if (panel === "gecis") leaveRun(w);
-    else if (panel) closePanel();
+    else if (panel === "mesai") {
+      if (desk.over) deskPress(w, "kapat"); // a question put to one's face does not go away by itself
+    } else if (panel) closePanel();
     else openPanel("pause");
+    return;
+  }
+  if (panel === "mesai" && e.code !== "Tab" && e.code !== "Escape") {
+    const all = $("panel").querySelectorAll<HTMLButtonElement>("[data-w]"),
+      n = desk.over ? (e.code === "Enter" || e.code === "Space" || e.code === "KeyE" ? 1 : 0) : Number(e.key);
+    if (n >= 1 && n <= all.length) {
+      e.preventDefault();
+      deskPress(w, all[n - 1].dataset.w!);
+    }
     return;
   }
   if (panel === "fight" && w.fight) {

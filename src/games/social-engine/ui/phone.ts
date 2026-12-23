@@ -16,14 +16,15 @@ import { faceLook, portrait } from "../render/folk.ts";
 import { Pix, hex, blend, type Ink } from "../render/pix.ts";
 import { icon, iconUrl } from "./icons.ts";
 import { clash } from "../sim/agenda.ts";
+import { jobPage, jobPress, postsPage, workTabs } from "./work.ts";
 import { agendaList, agendaPress, zaman } from "./time.ts";
 import { carPic, thingPic } from "./wares.ts";
 import { crewBadge, crewPage, crewPress, handPage, turfPage } from "./crew.ts";
 import { adPage, eldenPage, eldenPress, goodPage } from "./elden.ts";
 import { eldenBadge } from "../sim/trade.ts";
 import { BETTER, FURN, SECOND_HAND, atHome, nameOfThing, order, sellThing, sumOf, tasteWord } from "../sim/house.ts";
+import { esc } from "./esc.ts";
 
-const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 /** Where the telephone was left: which page, about whom, and what it last said. */
 export const tel = { app: "home", arg: "", said: "" };
 
@@ -149,7 +150,10 @@ function jobs(w: World): string {
     m = minuteOf(w),
     g = ph.gig,
     stop = gigStop(w);
-  return `${head("İş Kapısı", `Puanın ${starText(starsOf(w))}`)}<div class="ph-body">
+  const tab = tel.arg === "kadro" || tel.arg === "isim" ? tel.arg : "gunluk",
+    top = `${head("İş Kapısı", `Puanın ${starText(starsOf(w))}`)}${workTabs(w, tab)}<div class="ph-body">`;
+  if (tab !== "gunluk") return `${top}${tab === "kadro" ? postsPage(w, act) : jobPage(w, act, rows)}</div>`;
+  return `${top}
     ${g ? `<div class="ph-job on"><b>${esc(cap(g.what))}</b><small>${tl(g.pay)} · ${g.kind === "vardiya" ? `${atTime(clockText(g.start!))} başlar, ${Math.round(g.mins / 60)} saat` : `${Math.max(0, g.due - m)} dakika kaldı`}</small><ol>${g.stops.map((s, i) => `<li class="${i < g.at ? "done" : i === g.at ? "now" : ""}">${esc(s.name)}</li>`).join("")}</ol><div class="ph-two">${act(`yol:${stop!.x}:${stop!.y}`, "Yola çık", "", "go")}${act("isbirak", "İşi bırak")}</div></div>` : ""}
     ${ph.offers.map((o) => {
       const why = canDo(w, o);
@@ -256,12 +260,15 @@ export function phonePress(w: World, code: string): Ask {
   if (verb === "esyam") return go("esya", "ev");
   if (verb === "duzenle") return { decor: true };
   if (verb === "yol") return { walk: [Number(a), Number(b)] };
+  if (verb === "kapi") return go("is", a);
+  const jobSaid = jobPress(w, verb, a);
   if (verb === "cevap") tel.said = answer(w, Number(a), b);
   else if (verb === "ara") {
     tel.said = ring(w, a);
     if (!tel.said) go("kisi", a);
   } else if (verb === "de") tel.said = callChoose(w, a);
   else if (verb === "al") tel.said = takeGig(w, Number(a));
+  else if (jobSaid !== null) tel.said = jobSaid;
   else if (verb === "isbirak") tel.said = quitGig(w);
   else if (verb === "kira") tel.said = rentByPhone(w);
   else if (verb === "paket") tel.said = renewPlan(w);

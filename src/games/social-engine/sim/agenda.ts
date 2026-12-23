@@ -2,7 +2,7 @@
 // really be sitting. It can be made for later in the week, put off, called off, bargained over; and each of those is
 // remembered by the person at the other end. What is said about the player's word comes from here.
 import type { ConvoOpt, Meet, Npc, Player, World } from "../core/types.ts";
-import { DAY, DAY_NAMES, clockText, dateText, dayOf, dowOf, hm, inWindow, minuteOf, nextMonthStart, todOf } from "../core/time.ts";
+import { DAY, DAY_NAMES, clockText, dateOf, dateText, dayOf, dowOf, hm, inWindow, minuteOf, nextMonthStart, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { atTime } from "../core/suffix.ts";
 import { pick2, rnd2 } from "../core/rng.ts";
@@ -15,6 +15,8 @@ import { marketOpen } from "./selvili.ts";
 import { turfDef } from "../world/turf.ts";
 import { SPOTS, homeOfTier } from "../world/map.ts";
 import { text, voice } from "./phone.ts";
+import { atWorkAt } from "./career.ts";
+import { postOf } from "../world/jobs.ts";
 
 const who = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
 const like = (n: Npc, v: number): void => void (n.rel.player = Math.max(-100, Math.min(100, (n.rel.player ?? 0) + v)));
@@ -45,6 +47,9 @@ export function clash(w: World, at: number, but = ""): string {
     t = p.phone.meets.find((q) => q.who !== but && Math.abs(q.m - at) < 80),
     g = p.phone.gig;
   if (p.held && p.sleepUntil > at - 10) return `O saatte ${p.held === "vardiya" ? "hâlâ vardiyadasın" : "hâlâ elin dolu"}; ${dayOf(p.sleepUntil) > dayOf(minuteOf(w)) ? `${dateText(p.sleepUntil, false)} ` : ""}${atTime(clockText(p.sleepUntil))} boşsun.`;
+  const post = atWorkAt(w, at);
+  if (post) return `O saatte iştesin: ${post.name}, ${clockText(post.from)}–${clockText(post.to)}.`;
+  if (p.career.seek && Math.abs(p.career.seek.m - at) < 70) return `Aynı saatlerde iş görüşmen var: ${whenWord(w, p.career.seek.m)}.`;
   if (t) return `Aynı saatlerde ${who(w, t.who)?.title ?? "biri"} ile sözün var: ${whenWord(w, t.m)}.`;
   if (g?.kind === "vardiya" && at > g.start! - 60 && at < g.start! + g.mins + 30) return `${whenWord(w, g.start!).replace(/^./, (c) => c.toLocaleUpperCase("tr"))} ile ${clockText(g.start! + g.mins)} arası vardiyan var.`;
   return "";
@@ -53,7 +58,7 @@ export function clash(w: World, at: number, but = ""): string {
 export function slots(w: World, n: Npc | null, after: number, count: number): number[] {
   const out: number[] = [],
     p = w.player,
-    taken = (at: number): boolean => (!!p.held && p.sleepUntil > at - 10) || p.phone.meets.some((t) => Math.abs(t.m - at) < 75) || (p.phone.gig?.kind === "vardiya" && at > p.phone.gig.start! - 40 && at < p.phone.gig.start! + p.phone.gig.mins + 20);
+    taken = (at: number): boolean => (!!p.held && p.sleepUntil > at - 10) || !!atWorkAt(w, at) || p.phone.meets.some((t) => Math.abs(t.m - at) < 75) || (p.phone.gig?.kind === "vardiya" && at > p.phone.gig.start! - 40 && at < p.phone.gig.start! + p.phone.gig.mins + 20);
   for (let d = dayOf(after); d < dayOf(after) + 6 && out.length < count; d++)
     for (const t of [hm(19), hm(15), hm(12, 30), hm(20, 30), hm(17, 30), hm(10, 30)]) {
       const at = d * DAY + t;
@@ -218,6 +223,14 @@ export function agenda(w: World, days = 31): Entry[] {
     };
   for (const t of ph.meets) add(`soz:${t.who}`, t.m, t.home ? "hayat" : "cay", who(w, t.who)?.title ?? "Biri", t.st === "bekliyor" ? "seni bekliyor" : t.st === "yolda" ? "yolda" : `${t.home ? "sana geliyor" : "çay ocağı"}${t.put ? ` · ${t.put} kez ertelendi` : ""}`, { who: t.who });
   if (ph.gig?.kind === "vardiya") add("vardiya", ph.gig.start!, "is", ph.gig.what, `${Math.round(ph.gig.mins / 60)} saat · ${tl(ph.gig.pay)}`);
+  const c = p.career;
+  if (c.seek) add("gorusme", c.seek.m, "is", "İş görüşmesi", postOf(c.seek.post).ferry ? "iskelede" : postOf(c.seek.post).name, { heavy: true });
+  if (c.job) {
+    const d = dateOf(m),
+      five = (d.d < 5 || (d.d === 5 && todOf(m) < hm(9)) ? day + 5 - d.d : nextMonthStart(day) + 4) * DAY + hm(9);
+    add("maas", five, "para", "Maaş günü", postOf(c.job.post).name);
+    if (c.job.away > day) add("izin", c.job.away * DAY + postOf(c.job.post).from, "is", "İzin bitiyor", "iş başı");
+  }
   if (p.rent.owed) add("kiraborc", m, "para", "Kira borcu", `${tl(p.rent.owed)} · ${who(w, LANDLORD)?.title ?? ""} bekliyor`, { heavy: true });
   if (p.home.rent) add("kira", p.rent.due, "para", "Kira günü", tl(p.home.rent), { heavy: p.money + f.bank < p.home.rent });
   if (f.loan) add("kredi", f.loan.nextDue, "atm", "Kredi taksiti", `${tl(f.loan.instalment)} · bankadan çekilir`, { heavy: f.bank < f.loan.instalment });

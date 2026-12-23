@@ -12,7 +12,7 @@ import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { driveTo, steerTo } from "../sim/autopilot.ts";
 import { findPath } from "../sim/path.ts";
-import { BUCKET, LANDLORD, findTarget, homeId, interact, talkChoose, talkEnd, talkStart } from "../sim/player.ts";
+import { BUCKET, LANDLORD, findTarget, homeId, interact, talkChoose, talkEnd, talkStart, wantsRunner } from "../sim/player.ts";
 import { serviceAct } from "../sim/services.ts";
 import { netWorth } from "../sim/finance.ts";
 import { COAL_DAY, heatingSeason, usesStove } from "../sim/winter.ts";
@@ -26,15 +26,18 @@ import { ABLE, canLead, mine, putKasa, room, setHow, setJob, takeKasa, wages } f
 import { TURFS } from "../world/turf.ts";
 import { handValue, racesOf, RACE_TIMES } from "../sim/gamble.ts";
 import { BIO } from "../world/lines.ts";
-import { SPOTS, VENUES, homeSpots, isHome, isOpenAt } from "../world/map.ts";
+import { SERVICES, SPOTS, VENUES, homeSpots, isHome, isOpenAt } from "../world/map.ts";
+import { postOf } from "../world/jobs.ts";
+import { apply, bestWay, entryRung, lacks, momentAct, nextShift, vacancies, workDo, workStop } from "../sim/career.ts";
+import { handWash } from "../sim/wear.ts";
 import { ITEMS, ORIGINS } from "../world/people.ts";
 import { learnPerk, perkBlock } from "../sim/rpg.ts";
 import { beginPass, passMinute, passTo, resumePass } from "../sim/pass.ts";
 
-export type Path = "durust" | "ticaret" | "suc" | "kumar" | "karisik" | "duzen";
+export type Path = "durust" | "ticaret" | "suc" | "kumar" | "karisik" | "duzen" | "kariyer";
 export const PATHS: Path[] = ["durust", "ticaret", "suc", "kumar", "karisik"];
 /** Beside the five that are balanced against each other: a life in which nothing is done but to let time go by. */
-export const EXTRA: Path[] = ["duzen"];
+export const EXTRA: Path[] = ["duzen", "kariyer"];
 
 export type Result = {
   path: Path;
@@ -60,6 +63,8 @@ export type Result = {
   moral: number;
   health: number;
   itibar: number;
+  /** The day on which a first rung was climbed in some post; 0: none was. */
+  rose: number;
   earned: Record<string, number>;
   spent: Record<string, number>;
 };
@@ -72,6 +77,7 @@ const TRAITS: Record<Path, [string[], Record<string, number>]> = {
   kumar: [["dilbaz", "yatkin"], { zihin: 2, irade: 1 }],
   karisik: [["kurnaz", "tutumlu"], { maske: 1, sokak: 1, beden: 1 }],
   duzen: [["sabirli", "tutumlu"], { beden: 1, karizma: 1, zihin: 1 }],
+  kariyer: [["sabirli", "tutumlu"], { karizma: 1, zihin: 2 }],
 };
 /** Which steps of the skill tree each path takes first. */
 const WANTS: Record<Path, string[]> = {
@@ -80,6 +86,7 @@ const WANTS: Record<Path, string[]> = {
   suc: ["pokeryuzu", "kulak", "inkar", "elcabuk", "raconcu", "golge", "nefes"],
   kumar: ["inat", "temiz", "hesap", "nefes"],
   karisik: ["nefes", "pokeryuzu", "kulak", "hesap", "inkar", "akil"],
+  kariyer: ["akil", "nefes", "pazarlik", "tatlidil", "hesap", "inat"],
   duzen: ["nefes", "hesap", "pazarlik", "akil", "tatlidil", "inat"],
 };
 
@@ -102,7 +109,7 @@ export class Life {
     this.path = path;
     this.start = minuteOf(this.w);
     this.end = this.start + days * DAY;
-    this.res = { path, seed, origin, days, over: null, worth: [], weeks: [this.worth()], first: false, onTime: false, rents: 0, owed: 0, inside: 0, arrests: 0, sabika: 0, moral: 0, health: 0, itibar: 0, earned: {}, spent: {} };
+    this.res = { path, seed, origin, days, over: null, worth: [], weeks: [this.worth()], first: false, onTime: false, rents: 0, owed: 0, inside: 0, arrests: 0, sabika: 0, moral: 0, health: 0, itibar: 0, rose: 0, earned: {}, spent: {} };
   }
 
   // ---- the clock and the books ------------------------------------------------------------------------------------
@@ -124,6 +131,7 @@ export class Life {
     const { p, res } = this,
       gone = this.m - this.start;
     if (p.held === "cezaevi" || p.held === "tutuklu" || p.held === "nezaret") res.inside += 1 / DAY;
+    if (!res.rose && p.done.terfi) res.rose = Math.ceil(gone / DAY);
     if (gone > 0 && gone % (30 * DAY) === 0 && res.worth.length < gone / (30 * DAY)) res.worth.push(this.worth());
     if (gone % (7 * DAY) === 0 && res.weeks.length < Math.min(9, gone / (7 * DAY) + 1)) res.weeks.push(this.worth());
     const paid = p.done.rent ?? 0;
@@ -396,10 +404,10 @@ export class Life {
       talkEnd(w);
       return true;
     }
-    if (dayOf(this.m) === p.jobDay && p.jobs >= 5) return false;
+    if (!wantsRunner(w)) return false;
     const asked = new Set<string>();
     for (let k = 0; k < 3; k++) {
-      const n = this.near(w.npcs.filter((q) => this.atCounter(q) && !asked.has(q.id) && q.job?.kind === "vendor"));
+      const n = this.near(w.npcs.filter((q) => this.atCounter(q) && !asked.has(q.id) && q.job?.kind === "vendor" && (wantsRunner(w, q) || !q.job.sells)));
       if (!n) return false;
       asked.add(n.id);
       if (!this.reach(n, 30)) {
@@ -922,6 +930,83 @@ export function karisik(l: Shady): void {
   }
 }
 
+/** Holds down a post, and does in the evening and at the weekend what an honest day is made of. */
+export class Clerk extends Life {
+  /** Money for the pocket out of the bank, where a wage goes. */
+  draw(): boolean {
+    const { w, p } = this;
+    if (p.money >= 40 || p.fin.bank < 80) return false;
+    const s = SERVICES.filter((q) => q.id === "atm").sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+    if (!this.travel(s.x, s.y, 90)) return true;
+    this.getOff();
+    if (this.goTo(s.x, s.y, 15)) serviceAct(w, "atm", "cek", Math.min(p.fin.bank, 220));
+    return true;
+  }
+  wash(): boolean {
+    const { w, p } = this,
+      s = SPOTS[`${homeId(w)}.dolap`];
+    if (p.closet.kir < 40 || p.energy < 30 || !s || Math.hypot(s.x - p.x, s.y - p.y) > 12) return false;
+    this.getOff();
+    this.goTo(s.x, s.y + 0.6, 40);
+    handWash(w);
+    return true;
+  }
+  /** What has come up is answered the way that suits best. */
+  answer(): boolean {
+    if (!this.p.career.at) return false;
+    this.book("maaş", () => momentAct(this.w, bestWay(this.w)));
+    this.tick();
+    return true;
+  }
+  seek(): boolean {
+    const { w, p } = this,
+      c = p.career;
+    if (c.job || c.seek || p.done.seekDay === dayOf(this.m)) return false;
+    p.done.seekDay = dayOf(this.m);
+    const q = vacancies(w).filter((x) => !lacks(w, x)).sort((a, b) => b.rungs[entryRung(w, b)].pay - a.rungs[entryRung(w, a)].pay)[0];
+    if (q) apply(w, q.id);
+    return false;
+  }
+  /** Whether work or an interview begins within so many minutes. */
+  soon(mins: number): boolean {
+    const c = this.p.career,
+      shift = c.job ? nextShift(this.w) : 0;
+    return (!!shift && shift - this.m < mins) || (!!c.seek && c.seek.m - this.m < mins);
+  }
+  /** To the door in good time, and in. */
+  report(): boolean {
+    const { w, p } = this,
+      c = p.career,
+      shift = c.job ? nextShift(w) : 0,
+      at = c.seek && (!shift || c.seek.m < shift) ? c.seek.m : shift,
+      post = c.seek && at === c.seek.m ? postOf(c.seek.post) : c.job ? postOf(c.job.post) : null;
+    if (!post || !at || at - this.m > 85) return false;
+    this.travel(post.x, post.y, 80);
+    this.getOff();
+    this.goTo(post.x, post.y, 20);
+    while (!this.away && this.m < at - 12) this.tick();
+    if (this.away || !workStop(w)) return this.tick(), true;
+    this.book("maaş", () => workDo(w));
+    if (!p.held && !c.at) for (let i = 0; i < 5; i++) this.tick(); // turned back at the door: the next boat, a breath
+    while ((p.held === "mesai" || c.at) && !this.done) if (!this.answer()) this.tick();
+    return true;
+  }
+}
+export function kariyer(l: Clerk): void {
+  while (!l.done) {
+    const j = l.p.career.job,
+      from = j ? postOf(j.post).from : hm(9);
+    l.bed = from >= hm(19) ? [hm(3, 20), hm(10)] : from < hm(7) ? [hm(21, 15), Math.max(hm(4, 30), from - 80)] : [hm(22, 30), hm(6)];
+    // the bell first: whoever is chilled or hungry warms up and eats at work
+    if (l.answer() || (l.soon(60) && l.p.energy >= 14 && !l.p.sleepUntil && !l.w.fight && !l.w.convo && l.report()) || l.needs()) continue;
+    l.seek();
+    if (l.report() || l.draw() || l.wash()) continue;
+    // nothing is begun that may not be over when the bell goes
+    if (l.soon(170)) l.tick();
+    else if (!l.wheels("scooter", 2600)) l.honestHour();
+  }
+}
+
 /** Sets the day once, for as much work as fits into it, and lets the months go by; whatever stops them is waved on. */
 export function duzen(l: Life): void {
   const { w, p } = l;
@@ -943,12 +1028,13 @@ export function duzen(l: Life): void {
 }
 
 export function live(path: Path, seed: number, days: number): { l: Life; res: Result } {
-  const l = path === "ticaret" ? new Dealer(path, seed, days) : path === "suc" || path === "karisik" ? new Shady(path, seed, days) : path === "kumar" ? new Gambler(path, seed, days) : new Life(path, seed, days);
+  const l = path === "ticaret" ? new Dealer(path, seed, days) : path === "suc" || path === "karisik" ? new Shady(path, seed, days) : path === "kumar" ? new Gambler(path, seed, days) : path === "kariyer" ? new Clerk(path, seed, days) : new Life(path, seed, days);
   if (path === "durust") durust(l);
   else if (path === "ticaret") ticaret(l as Dealer);
   else if (path === "suc") suc(l as Shady);
   else if (path === "kumar") kumar(l as Gambler);
   else if (path === "duzen") duzen(l);
+  else if (path === "kariyer") kariyer(l as Clerk);
   else karisik(l as Shady);
   return { l, res: l.finish() };
 }

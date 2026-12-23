@@ -4,6 +4,7 @@ import { rnd, rint } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { isWinter } from "../core/season.ts";
 import { bump } from "./stats.ts";
+import { insured } from "./career.ts";
 import { say } from "./npc.ts";
 import { comfortOf } from "../world/map.ts";
 import type { Group } from "./finance.ts";
@@ -32,6 +33,8 @@ export const COAL_MAX = 1500;
 /** A winter month's gas bill for a 2+1 and a 3+1 (2017 tariff, the boiler on most of the day). */
 export const GAS_BILL = [0, 0, 260, 380];
 export const FLU_CURE = 28;
+/** What is left to pay at the chemist's: a fifth, for whoever is insured. */
+export const drugPrice = (p: Player, price: number): number => (insured(p) ? r2(price * 0.2) : price);
 const coalerOpen = (m: number): boolean => todOf(m) >= hm(8) && todOf(m) < hm(20);
 
 /** Whether the player's flat is warm at this minute. Outside the heating season every flat is. */
@@ -210,8 +213,9 @@ export function cureFlu(w: World, m: number): string {
   const p = w.player;
   if (!hasFlu(p, m)) return "Grip değilsin.";
   if (p.body.fluMed) return "İlacını aldın; şimdi dinlenme zamanı.";
-  if (p.money < FLU_CURE) return `Grip ilacı ve muayene ${tl(FLU_CURE)}.`;
-  p.money = r2(p.money - FLU_CURE);
+  const price = drugPrice(p, FLU_CURE);
+  if (p.money < price) return `Grip ilacı ve muayene ${tl(price)}.`;
+  p.money = r2(p.money - price);
   p.body.flu = Math.min(p.body.flu!, m + 2 * DAY);
   p.body.fluMed = true;
   return `Eczacı ateşini ölçtü, ilacını verdi. "Bol sıvı, sıcak çorba; ${dateText(p.body.flu, false)} gibi bir şeyin kalmaz."`;

@@ -230,16 +230,23 @@ test("a promise put off, called off or broken costs what it should, and one kept
   };
   const rel = (w: World): number => w.npcs.find((n) => n.id === "songul")!.rel.player!,
     n = (w: World) => w.npcs.find((q) => q.id === "songul")!;
-  // kept
-  let w = fresh();
-  const at = slots(w, n(w), minuteOf(w) + 120, 1)[0];
-  promise(w, n(w), at);
-  assert.ok(agenda(w).some((e) => e.who === "songul" && e.m === at), "it stands in the agenda");
-  const before = rel(w);
-  handOver(w, true);
-  while (minuteOf(w) < at + 120) step(w);
-  assert.equal(w.player.done.kept, 1);
-  assert.ok(rel(w) > before && wordOf(w.player) > 0);
+  // kept, unless it is she who writes that she cannot come after all
+  let w = fresh(),
+    came = 0;
+  const at = slots(w, n(w), minuteOf(w) + 120, 1)[0],
+    before = rel(w);
+  for (let seed = 23; seed < 29; seed++) {
+    w = fresh(seed);
+    promise(w, n(w), at);
+    assert.ok(agenda(w).some((e) => e.who === "songul" && e.m === at), "it stands in the agenda");
+    handOver(w, true);
+    while (minuteOf(w) < at + 120) step(w);
+    if (w.player.phone.msgs.some((q) => q.from === "songul" && /Çıkamıyorum|Yetişemedim/.test(q.text))) continue;
+    came++;
+    assert.equal(w.player.done.kept, 1, `seed ${seed}`);
+    assert.ok(rel(w) > before && wordOf(w.player) > 0);
+  }
+  assert.ok(came >= 3, `she came ${came} times out of 6`);
   // not kept, by somebody at the far end of the street; now and then it is she who writes that she cannot come after all
   for (let seed = 23; seed < 33; seed++) {
     w = fresh(seed);
@@ -315,6 +322,7 @@ test("the agenda says when an hour is spoken for; whoever minds it lets time go 
       p = w.player,
       g = beginPass(w, passTo(w, "ay"));
     p.routine.invite = "sor";
+    Object.assign(p.routine.work, { k: "kapi", to: hm(20) }); // shifts and parcels all day, so that hours do get in each other's way
     while (minuteOf(w) < g.to && !w.over) {
       if (!passMinute(w, g).length) continue;
       for (const q of [...p.phone.msgs]) {
