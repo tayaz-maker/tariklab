@@ -1,4 +1,22 @@
-# SOCIAL ENGINE — devir notu (1 Aralık 2026; güncelleme 18 Aralık 2026)
+# SOCIAL ENGINE — devir notu (1 Aralık 2026; güncelleme 23 Aralık 2026)
+
+## 0. Büyük yükseltme: nerede kaldık (23 Aralık 2026)
+
+Sahibi oyunu "iyi prototip"ten tamamlanmış oyuna taşıyan sekiz aşamalı bir iş verdi. Her aşama ayrı
+PR'dır ve canlıya çıkar. Sıra: **A** telefon temeli, **B** görüntü (gerçek piksel üretimi), **C** ilk 10
+dakika ve arayüz, **D** his, **E** oynanış derinliği (telefon, araç, ev eşyası, kıyafet, tayfa ve bölge,
+dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** paylaşım (kart ve GIF),
+**H** sağlamlık (üç tarayıcı, en kötü veri).
+
+- **A bitti.** Arayüz parmağa göre baştan yazıldı: `ui/touch.ts` (yürüme çubuğu, dokunma, sıkıştırma, çentik
+  payı), `ui/citymap.ts` (köşe haritası ve büyük harita), `ui/creator.ts` (altı kısa adım ve "Rastgele
+  başla"), `ui/icons.ts` ve `render/pix.ts` (tam piksel ızgarası; B aşamasının temeli), `ui/styles.css`
+  (kod olarak yazılmış piksel çerçeveler). Dokunulan insana, dükkâna, banka yürünür ve iş kendiliğinden
+  yapılır. `scripts/social-engine/phone.mjs` bütün ekranları altı telefon boyunda ölçer: her dokunma hedefi
+  en az 44×44, giriş yazısı en az 16 piksel, yana taşma yok; bot bunu her seferinde koşar.
+- Bu aşamada düzeltilen hatalar: W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
+  dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
+  malların adında miktar ve kullanım biçimi geçiyordu.
 
 Bu not, oyunu bundan sonra sürdürecek kişi ya da model içindir. 18 Aralık 2026'da 3B (WebGL)
 görünüm kaldırıldı; oyun tek bir 2B görünümle çizilir. Sıradaki büyük iş, görünümün düz üstten,
@@ -62,7 +80,7 @@ Bilinmesi gerekenler:
 
 ## 4. Sınama anahtarları (yalnızca `?qa=1` ile)
 
-- `window.__se`: `world()`, `minute()`, `look(x, y, zoom)`, `attractTo(dakika)`, `rain(true|false)`, `season(ay, gün)`, `portraits()`, `zoom()`, `perf()`.
+- `window.__se`: `world()`, `open(panel, sekme)` (`"svc:banka"` gibi tezgâhlar da), `toScreen(x, y)`, `minute()`, `look(x, y, zoom)`, `attractTo(dakika)`, `rain(true|false)`, `season(ay, gün)`, `portraits()`, `zoom()`, `perf()`.
 - Fotoğraf çekmek için en kolay yol oyunun kendi fotoğraf modudur (mola menüsü).
 - **Görüntünün değişmediğini kanıtlamak** için: Playwright'ta `page.clock.install()` ardından `page.clock.pauseAt()` ile saati durdur, `Math.random`'u tohumlu bir üreteçle değiştir (güvercinler rastgele uçar), oyunu başlat, fotoğraf modunda "İnsanlar"ı kapat; saat, hava ve mevsimi seç, tekerlekle uzaklaş ve `#view` tuvalinin görüntüsünü al. Aynı sürüm kendisiyle (birkaç kuş dışında) piksel piksel aynı çıkar; iki sürüm arasındaki fark gerçek bir değişikliktir. 18 Aralık'ta 3B silinirken altı sahne (gündüz, gece, uzak gece, yağmur, kış, yakın bahar) eski ve yeni sürümde 0 farklı pikselle aynı çıktı.
 
