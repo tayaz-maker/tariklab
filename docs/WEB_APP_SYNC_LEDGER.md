@@ -2474,3 +2474,7 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** balance, saves, texts, look on other screens (every element's box compared on fifteen screens at four sizes).
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15e.py`. What only a real phone can show is listed in `docs/addicted/README.md` and is not claimed here.
 - Native follow-up: no.
+
+### 2026-12-23 — Publication note (#472, #474, #478)
+
+- #472 (ADDICTED v15.2) and #474 (v15.3) were refused by the release guard, because their exact-main `ci.yml` runs waited behind other branches past the 15-minute budget; the release of #475 published both. #478 (v15.4) met the same limit: its main run needed about 17 minutes. No code changed since; this docs-only main push publishes the verified tree. The guard still requires this exact SHA's ci, TC job-start and Boardworld runs to pass.
