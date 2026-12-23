@@ -134,6 +134,8 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Kıyafet ve ad:* gün içinde ilk konuşulan kişi üst başa bakar (`wear.ts: firstLook`). Böylece altı sistemin altısı da paraya, ada, zamana ve
     en az iki başka sisteme bağlıdır; bunu `tests/ties.test.ts` oynayarak sınar.
   - Zarın sonucu ayrı bir levhada durur (`#talk-cast`); ekranda cihazın kendi zar resmi yerine oyununki çıkar.
+  - Telefonda sokak adı ve yön oku kartların bittiği yerin altında durur (`app.ts: cardsEnd`); mola menüsü eş düğmelerden, tek sayıda kalmayan
+    sıralardan oluşur (`.menu.even`).
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
@@ -184,6 +186,7 @@ node scripts/social-engine/serve.mjs &                              # 127.0.0.1:
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome node scripts/social-engine/bot.mjs
 git diff --check origin/main...HEAD                                 # CI "changes" işi bunu ister
 node scripts/social-engine/balance.mjs all 200 180                  # beş yol × 200 hayat × 180 gün (saatler sürer, sürdürülebilir)
+                                                                    # GitHub'da on makineyle yarım saat: Actions → SOCIAL ENGINE balance → Run workflow (elle)
 node scripts/social-engine/tour.mjs webkit,firefox                  # baştan sona geçiş, öteki iki tarayıcıda
 scripts/social-engine/ship.sh <pr>                                  # birleştir, bekle, canlı sayfayı karşılaştır, doğrula
 ```

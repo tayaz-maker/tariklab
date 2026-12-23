@@ -38,7 +38,7 @@ eskisinin yerine geçti: `/oyna/social-engine` adresi bu oyunu açar, dosyaları
 - **Sert dil (18+):** Mola menüsünden açılıp kapanır; varsayılan kapalı.
 - **Görünüm:** düz üstten 3/4, piksel sanatı, koyu neon gece; cam HUD; mekâna girince çatı yavaşça kaybolur ve içerisi üstten görünür (3D görünüm 18 Aralık 2026'da kaldırıldı). Yakınlaştırma: +/− tuşları, haritanın yanındaki düğmeler, tekerlek ve trackpad.
 - **Sınama anahtarları (yalnızca `?qa=1`):** `__se.season(ay, gün)`, `__se.portraits()`, `__se.zoom()`.
-- **Boyut:** oyunun betiği 807 KB (sıkıştırılmadan); resim, ses ya da font dosyası yok. Derleme JS'i ve CSS'i küçültür; GIF sarıcı ayrı dosyadır, ancak istenince iner.
+- **Boyut:** oyunun betiği 808 KB (sıkıştırılmadan); resim, ses ya da font dosyası yok. Derleme JS'i ve CSS'i küçültür; GIF sarıcı ayrı dosyadır, ancak istenince iner.
 
 ## Hızlı komutlar
 ```

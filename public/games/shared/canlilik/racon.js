@@ -10,7 +10,9 @@
     theme: "dark",
     coins: ["kasa"],
     vital: ["racon", "saygi"],
+    // the red pulse at the edges belongs to a day in play, not to the start screen or a ceremony
     danger: (c) =>
+      Number(c.playing) *
       Math.max(
         c.m.dosya != null && c.m.dosya >= 75
           ? 0.85
@@ -20,7 +22,7 @@
         c.m.racon != null && c.m.racon < 30 ? 0.6 : 0,
         c.m.kasa != null && c.m.kasa < 500 ? 0.4 : 0,
       ),
-    thrive: (c) => (c.m.saygi >= 50 || c.m.nam >= 25 ? 0.6 : 0),
+    thrive: (c) => (c.playing && (c.m.saygi >= 50 || c.m.nam >= 25) ? 0.6 : 0),
     bubbles: {
       first: 9,
       every: [12, 22],
@@ -181,7 +183,9 @@
       );
       ctx.day = day; // 0 is Monday
       // the same rain that falls on the drawn block
-      ctx.wet = week > 0 && ($.$("#app") || { dataset: {} }).dataset.hava === "yagmur";
+      const page = ($.$("#app") || { dataset: {} }).dataset;
+      ctx.wet = week > 0 && page.hava === "yagmur";
+      ctx.playing = ["bant", "harita", "sahne"].includes(page.kip);
       ctx.unread = $.$$("#stage .zarf .unread").length;
     },
     // rain, lamps and smoke belong to the block itself; the page only keeps a

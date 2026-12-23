@@ -2663,6 +2663,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `racon-map-browser.mjs` lets people talk on three screens at two sizes and fails when a bubble covers something (it fails on the previous version); a unit test keeps the lines short, the weekday and the rain honest.
 - Native follow-up: no.
 
+## 2026-12-23 — Racon Manager: the coloured edge belongs to a day in play
+
+- **What:** the red pulse at the screen edges (hot file, broken racon, empty till) and the golden glow (respect, renown) also showed on the start screen, in a rank ceremony and on the last page. They now show only while a day is played.
+- **Unchanged:** rules, balance, texts, saves, how the edge looks during play, and the shared street layer of the other games.
+- **Proof:** a unit test reads the profile in all six screen states and fails on the previous version; the start screen, play, the ceremony and the last page were looked at in a browser at desktop and phone size, before and after.
+
 ## 2026-12-23 — SOCIAL ENGINE: made for a phone (upgrade, stage A)
 
 - **What:** the interface of `/oyna/social-engine` is rebuilt for a finger; the simulation, its saves and the address are unchanged.
