@@ -54,7 +54,7 @@ const GAMES = {
   },
   apartman: {
     path: "/games/apartman/index.html",
-    screens: ".apt-tabs button",
+    screens: ".sekmeler button",
     start: async (page) => {
       await tap(page, "#menu-new");
       await tap(page, "button", "2 blok");

@@ -929,6 +929,20 @@
         return { w, h: card.offsetHeight };
       });
     const busy = busyBoxes();
+    // A profile may keep its card inside one part of the page (pulse.area): the rest counts as taken.
+    const area = STATE.profile && STATE.profile.pulse && STATE.profile.pulse.area;
+    const room = area && D.querySelector(area);
+    if (area && !(room && visible(room))) return false;
+    if (room) {
+      const r = room.getBoundingClientRect();
+      const [w, h] = [W.innerWidth, W.innerHeight];
+      busy.push(
+        { left: 0, right: w, top: -1, bottom: r.top },
+        { left: 0, right: w, top: r.bottom, bottom: h + 1 },
+        { left: -1, right: r.left, top: 0, bottom: h },
+        { left: r.right, right: w + 1, top: 0, bottom: h },
+      );
+    }
     let place = null;
     // Some games press on plain boxes; the hand cursor gives those away.
     for (let round = 0; round < 6; round++) {

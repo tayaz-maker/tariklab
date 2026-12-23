@@ -11,7 +11,8 @@ import { buildThreeSubset, THREE_EXPORTS, sha256, vendorPath } from "./three-ven
 const root = new URL("../", import.meta.url).pathname;
 const read = (p) => readFileSync(join(root, p), "utf8");
 const PINNED = JSON.parse(read("package.json")).dependencies.three;
-const MAP = read("public/games/apartman/map3d.js");
+// The map and the model it draws share one vendored subset.
+const MAP = read("public/games/apartman/map3d.js") + read("public/games/apartman/bina3d.js");
 
 test("package.json pins an exact three version and node_modules matches it", () => {
   assert.match(PINNED, /^\d+\.\d+\.\d+$/, `three version "${PINNED}" is not exact-pinned`);

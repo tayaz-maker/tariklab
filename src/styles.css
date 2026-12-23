@@ -142,6 +142,12 @@ body:has(iframe[src="/games/son-kasaba/index.html"])::after {
   display: none;
 }
 
+/* Apartman has its own dusk, night and torchlight; the film overlays dimmed the desk's corners. */
+body:has(iframe[src="/games/apartman/index.html"])::before,
+body:has(iframe[src="/games/apartman/index.html"])::after {
+  display: none;
+}
+
 /* Approved prism/spectrum brand. Cover + position; never stretch. */
 .tlab-prism {
   background-color: #080e17;
