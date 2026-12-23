@@ -33,6 +33,7 @@ Ankara'da memur, İzmir'de kafe sahibi, Ümraniye'de atölyeci olursun. Dünya s
 - **[Karar]** Daramcık, İstanbul Kadıköy'ün **hayalî bir mahallesidir** ve oyunun başlangıcıdır.
 - **[Karar]** Oyun başladıktan sonra oyuncu başka ilçeye ya da şehre taşınabilir; birçok şehirde ev, konut, mal, mülk alabilir.
 - **[Karar]** Tamamen serbest ama **mantıklı** bir RPG. Her şey yapılabilir, her şeyin yeri, süresi, bedeli ve sonucu vardır.
+- **[Karar]** Oyun **2017'de** başlar. 1980'ler ya da 1999 gibi başka başlangıç yılları dünya tamamlanınca düşünülür.
 - **[Karar]** Görünüm aynı kalır: piksel sanatı, düz üstten, neon. Ara geliştirmeler olabilir, yön değişmez.
 - **[Karar]** Canlı yapay zekâ yok; oyun içi akıllı sistem var. 18+ sınırları HANDOFF.md 1. bölümdedir.
 
@@ -282,12 +283,11 @@ Tabloda olmayan ilçeler açılırken aynı ölçekle belirlenir.
 
 Cevap gelene kadar parantezdeki varsayılanla ilerle.
 
-1. Takvim 2017'den gerçek enflasyonla ilerlesin mi? (Evet.)
+1. 2017'den sonraki yıllarda fiyatlar gerçek enflasyonla artsın mı? (Evet.)
 2. Salgın, deprem gibi gerçek felaketler oyunda olsun mu? (Hayır. Ekonomi etkisi yıl katsayısında zaten var.)
 3. İstanbul, Ankara ve İzmir'den sonra hangi şehirler, hangi sırayla? (5. bölümdeki sıra.)
 4. İngilizce ve Lehçe ne zaman? (Aşama 2 bitince.)
-5. 1980'ler ya da 1999'dan başlama seçeneği olsun mu? (Şimdilik hayır; dünya tamamlanınca.)
-6. Portal kartındaki "Prototip" yazısı kalksın mı? (Aşama 0 canlıya çıkınca sahibine sorulur.)
+5. Portal kartındaki "Prototip" yazısı kalksın mı? (Aşama 0 canlıya çıkınca sahibine sorulur.)
 
 ## 11. Yeni sohbetin ilk mesajı
 
@@ -359,7 +359,7 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Taksi, dolmuş, vapurla karşıya geçme | GTA 6, Türkiye | Yok | W2 |
 | Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
 | Başka ilçeye ve şehre taşınma, uzaktan mülk | TC SIM, Boardworld | Yok | W3 |
-| Başka yıldan başlama (1980'ler, 1999) | TC SIM | Yok | Karar bekliyor |
+| Başka yıldan başlama (1980'ler, 1999) | TC SIM | Yok | Dünya tamamlanınca |
 
 Eski ilhamlar da geçerlidir: Sleeping Dogs'un sokak havası ve Bully'nin sosyal grupları. Karşılığı bugün tayfa, dedikodu ve hafıza
 sistemleridir; okul grupları D3'e, semt havası W4'e girer.
@@ -368,5 +368,6 @@ sistemleridir; okul grupları D3'e, semt havası W4'e girer.
 
 - **23 Aralık 2026:** Aşama 0 kapandı: E–H tek PR'da birleşti. Oyun baştan sona elle oynandı, çıkanlar düzeltildi (HANDOFF.md, "Baştan sona
   oynama turu"); beş yol 200 tohum × 180 günde ölçüldü (BALANCE.md).
+- **23 Aralık 2026:** Sahibi kararı: oyun 2017'de başlar, diğer başlangıç yılları dünya tamamlanınca.
 - **23 Aralık 2026:** Mekanik envanteri eklendi (12. bölüm); D paketleri dokuzdan ona çıktı.
 - **23 Aralık 2026:** Belge açıldı. Yön Türkiye simülasyonuna çevrildi; Daramcık, Kadıköy'ün hayalî mahallesi ve başlangıç yeri oldu.
