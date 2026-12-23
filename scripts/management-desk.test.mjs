@@ -62,7 +62,10 @@ test("frozen baseline: historical-start-agnostic content and simulation sources 
   // Authorized Package 3: existing partial friend loans join debt-memory follow-up.
   // 2026-12-01 authorized Daramcık pack (owner approval): five new daramcik-*.js
   // sources; every existing engine file keeps its previous bytes.
-  assert.equal(files.length, 79);
+  // 2026-12-23 authorized TC SIM home (owner approval): three new sources, olay-yeri.js (place and
+  // time of a story), yas-alma.js (elders grow old) and omur-defteri.js (one line per year), and the
+  // engine files that ask them; prices, wages, markets and DEVLET sources keep their bytes.
+  assert.equal(files.length, 82);
   const hash = createHash("sha256");
   for (const file of files) hash.update(file).update(file === "public/games/next-wave.js" ? frozenNextWaveBytes(readFileSync(file)) : readFileSync(file));
   // Re-pinned for the DEVLET maps PR: next-wave.js (geo dispatch + month
@@ -126,7 +129,7 @@ test("frozen baseline: historical-start-agnostic content and simulation sources 
   // Astra TC-1: compose the child-care payoff with the accepted TC-2 sources.
   // 2026-11-29 authorized Apartman economy pass: proposal prices scale with
   // site size (next-wave.js apartmanProposalCost). Other engines unchanged.
-  assert.equal(hash.digest("hex"), "e468f4bcafd419510487870dd08ea91c5d649de29e43d52503455389abcd99eb");
+  assert.equal(hash.digest("hex"), "3c981ff5d09eeab4143438d1a5235112a14e14974ab903b7ac0fa5b06509506b");
 });
 test("accepted content counts remain intact", () => {
   assert.equal(JOBS.length, 58);
