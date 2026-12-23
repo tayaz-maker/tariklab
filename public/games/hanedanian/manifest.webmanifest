@@ -1,13 +1,13 @@
 {
-  "name": "HANEDANIAN — TarikLab",
+  "name": "HANEDANIAN | TarikLab",
   "short_name": "HANEDANIAN",
-  "description": "Tek oyunculu, çevrimdışı hanedan stratejisi.",
+  "description": "Tek oyunculu hanedan stratejisi: bir aile, kırk iki il, yüz yıl.",
   "id": "/games/hanedanian/",
   "start_url": "/games/hanedanian/index.html",
   "scope": "/games/hanedanian/",
   "display": "standalone",
-  "background_color": "#f1eee3",
-  "theme_color": "#334934",
+  "background_color": "#1a1712",
+  "theme_color": "#18221d",
   "lang": "tr",
   "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

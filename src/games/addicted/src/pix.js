@@ -525,7 +525,7 @@
     const F = kucuk ? F3 : F5, H = kucuk ? 5 : 7;
     let cx = x;
     for (const ch of metin) {
-      const tr = TR[ch], b = tr ? tr[0] : ch, gl = F[b] || F[' '];
+      const tr = TR[ch], b = tr && !(kucuk && F3[ch]) ? tr[0] : ch, gl = F[b] || F[' ']; // küçük yazının kendi Ü'sü var
       g.fillStyle = renk;
       for (let j = 0; j < H; j++) for (let i = 0; i < gl[j].length; i++) if (gl[j][i] === '1') g.fillRect(cx + i, y + j, 1, 1);
       const w = gl[0].length, orta = cx + Math.floor(w / 2);

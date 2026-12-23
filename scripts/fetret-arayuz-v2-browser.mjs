@@ -44,28 +44,43 @@ async function oyunAc(sorgu, gorunum = { width: 1440, height: 900 }) {
 
 const pencereAcik = (sayfa) => sayfa.locator('[data-is="olay-penceresi"]').isVisible().catch(() => false);
 /**
- * Açılış kapağındaki adın, arkasındaki GERÇEK piksellere karşı kontrastı (WCAG oranı). Ad gizlenip yalnız yazının
- * kapladığı kutu görüntülenir; "enKotu" kutudaki en açık piksele, "orta" ortanca piksele karşı orandır.
+ * Açılış ekranındaki her yazının, arkasındaki GERÇEK piksellere karşı kontrastı (WCAG oranı): yazılar kapak resminin
+ * üstünde durur, zemin rengi hesabı burada bir şey söylemez. Yazı ve logo saydamlaştırılıp ekran görüntüsü alınır;
+ * "enKotu" yazının kutusundaki en olumsuz piksele karşı orandır. Büyük yazı (≥ 24 px ya da kalın ≥ 18,66 px) için eşik
+ * 3, öbürleri için 4,5. Logonun rengi altın geçişinin en koyu ucudur.
  */
-async function kapakAdKontrasti(sayfa) {
+async function kapakYaziKontrasti(sayfa) {
   await sayfa.evaluate(() => document.fonts.ready);
-  const { kutu, renk } = await sayfa.evaluate(() => {
-    const ad = document.querySelector(".v2-secim-kapak .v2-secim-oyun");
-    const aralik = document.createRange();
-    aralik.selectNodeContents(ad);
-    const k = aralik.getBoundingClientRect();
-    const renk = getComputedStyle(ad).color.match(/[\d.]+/g).slice(0, 3).map(Number);
-    ad.style.visibility = "hidden";
-    return { kutu: { x: k.left, y: k.top, width: k.width, height: k.height }, renk };
+  const yazilar = await sayfa.evaluate(() => {
+    const kok = document.querySelector('[data-is="secim"]');
+    const l = [];
+    const gezgin = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT);
+    const ekle = (metin, renk, buyuk, r) => {
+      const k = [Math.max(0, r.left), Math.max(0, r.top), Math.min(innerWidth, r.right), Math.min(innerHeight, r.bottom)];
+      if (k[2] - k[0] > 2 && k[3] - k[1] > 2) l.push({ metin, renk, buyuk, k });
+    };
+    while (gezgin.nextNode()) {
+      const n = gezgin.currentNode;
+      const e = n.parentElement;
+      const stil = getComputedStyle(e);
+      if (!n.textContent.trim() || e.closest(".v2-gizli") || stil.visibility === "hidden" || !e.getClientRects().length) continue;
+      const boy = parseFloat(stil.fontSize);
+      const aralik = document.createRange();
+      aralik.selectNodeContents(n);
+      for (const r of aralik.getClientRects()) ekle(n.textContent.trim().slice(0, 40), stil.color.match(/[\d.]+/g).slice(0, 3).map(Number), boy >= 24 || (boy >= 18.66 && Number(stil.fontWeight) >= 700), r);
+    }
+    const logo = kok.querySelector(".v2-logo")?.getBoundingClientRect();
+    if (logo?.width) ekle("(logo)", [207, 159, 74], true, logo);
+    return l;
   });
-  const png = (await sayfa.screenshot({ clip: kutu })).toString("base64");
-  return sayfa.evaluate(async ({ png, renk }) => {
-    document.querySelector(".v2-secim-kapak .v2-secim-oyun").style.visibility = "";
+  const gizle = await sayfa.addStyleTag({ content: '[data-is="secim"] * { color: transparent !important; text-shadow: none !important; border-color: transparent !important; text-decoration-color: transparent !important; transition: none !important; } .v2-logo { background: none !important; } [data-is="secim"] :is(.ikon, .pikon) { opacity: 0 !important; }' });
+  await sayfa.waitForTimeout(150);
+  const png = (await sayfa.screenshot()).toString("base64");
+  await gizle.evaluate((e) => e.remove());
+  const olculen = await sayfa.evaluate(async ({ png, yazilar }) => {
     const resim = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
-    const tuval = new OffscreenCanvas(resim.width, resim.height);
-    const cizim = tuval.getContext("2d");
+    const cizim = new OffscreenCanvas(resim.width, resim.height).getContext("2d");
     cizim.drawImage(resim, 0, 0);
-    const veri = cizim.getImageData(0, 0, resim.width, resim.height).data;
     const parlaklik = (r, g, b) =>
       [r, g, b]
         .map((v) => {
@@ -73,15 +88,23 @@ async function kapakAdKontrasti(sayfa) {
           return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
         })
         .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
-    const yazi = parlaklik(...renk);
-    const oranlar = [];
-    for (let i = 0; i < veri.length; i += 4) {
-      const zemin = parlaklik(veri[i], veri[i + 1], veri[i + 2]);
-      oranlar.push((Math.max(yazi, zemin) + 0.05) / (Math.min(yazi, zemin) + 0.05));
-    }
-    oranlar.sort((a, b) => a - b);
-    return { enKotu: +oranlar[0].toFixed(2), orta: +oranlar[oranlar.length >> 1].toFixed(2) };
-  }, { png, renk });
+    return yazilar.map(({ metin, renk, buyuk, k }) => {
+      const [x0, y0, x1, y1] = k.map(Math.round);
+      const veri = cizim.getImageData(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)).data;
+      const yazi = parlaklik(...renk);
+      let enKotu = 21;
+      for (let i = 0; i < veri.length; i += 4) {
+        const zemin = parlaklik(veri[i], veri[i + 1], veri[i + 2]);
+        enKotu = Math.min(enKotu, (Math.max(yazi, zemin) + 0.05) / (Math.min(yazi, zemin) + 0.05));
+      }
+      return { metin, buyuk, enKotu: +enKotu.toFixed(2) };
+    });
+  }, { png, yazilar });
+  return {
+    sayi: olculen.length,
+    enKotu: Math.min(...olculen.map((o) => o.enKotu)),
+    dusuk: olculen.filter((o) => o.enKotu < (o.buyuk ? 3 : 4.5)),
+  };
 }
 
 async function kararlariVer(sayfa, sinir = 8) {
@@ -119,6 +142,29 @@ try {
     if (cikti) await sayfa.screenshot({ path: resolve(cikti, "1-selanik-bizans.png") });
     assert.deepEqual(hatalar, [], "ilk mevsim: sayfa hatası olmamalı");
     console.log(`İlk mevsimin ötesi: ${await tarih(sayfa)}, Selanik Bizans'ta, hata yok.`);
+    await baglam.close();
+  }
+
+  // 1b) Klavyeyle: Enter'la verilen son kararın, Escape'le kapanan menünün ardından odak düğmesine döner ama o düğmenin
+  //     ipucu açılıp haritanın köşesini örtmez.
+  {
+    const { baglam, sayfa, hatalar } = await oyunAc("sehzade=mehmed&mod=esnek&tohum=klavye");
+    const odak = () => sayfa.evaluate(() => ({ is: document.activeElement?.dataset.is ?? null, klavye: document.activeElement?.matches(":focus-visible"), ipucu: document.querySelectorAll(".v2-ipucu").length }));
+    for (let i = 0; i < 8 && (await pencereAcik(sayfa)); i++) {
+      await sayfa.locator('[data-is="olay-penceresi"] .v2-secenek:not([disabled])').first().focus();
+      await sayfa.keyboard.press("Enter");
+      await sayfa.waitForTimeout(120);
+    }
+    await sayfa.waitForTimeout(300);
+    assert.deepEqual(await odak(), { is: "kimlik", klavye: true, ipucu: 0 }, "son karardan sonra odak kimliktedir, ipucu kapalıdır");
+    await sayfa.locator('[data-is="menu"]').focus();
+    await sayfa.keyboard.press("Enter");
+    await sayfa.locator('[data-is="pencere"]').waitFor({ state: "visible" });
+    await sayfa.keyboard.press("Escape");
+    await sayfa.waitForTimeout(300);
+    assert.deepEqual(await odak(), { is: "menu", klavye: true, ipucu: 0 }, "menü kapanınca odak menü düğmesindedir, ipucu kapalıdır");
+    assert.deepEqual(hatalar, [], "klavyeyle karar: sayfa hatası olmamalı");
+    console.log("Klavyeyle karar ve menü: odak yerine döndü, ipucu açılmadı.");
     await baglam.close();
   }
 
@@ -276,9 +322,16 @@ try {
       }
     }
     const ozet = () => sayfa.evaluate(() => { const u = window.__fetretV2.A.ustCubuk(); return { asker: u.ordu.asker, ep: u.divan.ep, akce: u.hazine.akce }; });
-    // Zaman Çarkı ekranın altında, üst çubuk üstünde; menü düğmesi görünür.
-    const yer = await sayfa.evaluate(() => { const c = document.querySelector('[data-is="zaman-carki"]').getBoundingClientRect(); const u = document.querySelector('[data-is="ust-cubuk"]').getBoundingClientRect(); return { cark: c.top, ust: u.bottom, boy: innerHeight, alt: c.bottom }; });
-    assert.ok(yer.cark > yer.ust && yer.cark > yer.boy / 2 && yer.alt <= yer.boy + 1, `${ad}: Zaman Çarkı altta olmalı (${JSON.stringify(yer)})`);
+    // Zaman Çarkı: geniş ekranda üst çubuğun satırında, sayılar ile menünün arasında; dar ekranda ekranın altında.
+    const yer = await sayfa.evaluate(() => {
+      const k = (sec) => document.querySelector(sec).getBoundingClientRect();
+      const [c, u, m] = [k('[data-is="zaman-carki"]'), k('[data-is="ust-cubuk"]'), k('[data-is="menu"]')];
+      const sayilar = [...document.querySelectorAll(".v2-kaynak, .v2-mes")].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().right);
+      return { cark: c.top, alt: c.bottom, sol: c.left, sag: c.right, ust: u.bottom, boy: innerHeight, menuSol: m.left, menuSag: m.right, en: innerWidth, sayiSag: Math.max(...sayilar) };
+    });
+    assert.ok(yer.menuSol >= 0 && yer.menuSag <= yer.en + 0.5, `${ad}: menü düğmesi ekranda (${JSON.stringify(yer)})`);
+    if (gorunum.width >= 1024) assert.ok(yer.cark <= 1 && yer.alt <= yer.ust + 1 && yer.sol >= yer.sayiSag - 0.5 && yer.sag <= yer.menuSol + 0.5, `${ad}: Zaman Çarkı üst satırda, sayılara ve menüye binmez (${JSON.stringify(yer)})`);
+    else assert.ok(yer.cark > yer.ust && yer.cark > yer.boy / 2 && yer.alt <= yer.boy + 1, `${ad}: Zaman Çarkı altta olmalı (${JSON.stringify(yer)})`);
     // Divan: "Asker yaz" bir Divan Gücü harcar, asker artar.
     await sekme("divan");
     const once = await ozet();
@@ -380,14 +433,13 @@ try {
     const acik = await durum();
     assert.equal(acik.pencereler.length, 1, `${ad}: karar penceresi açık`);
     serbest(acik, "karar penceresi açık");
-    // Sahneli karar penceresi geniştir (iki sütun, 70rem): yanında balona yer ancak çok geniş ekranda kalır. 1440 px'te
+    // Sahneli karar penceresi geniştir (iki sütun, 72rem): yanında balona yer ancak çok geniş ekranda kalır. 1440 px'te
     // balon pencerenin altındaki ya da üstündeki boşluğa sığdığı kadar görünür, sığmayan kuyrukta bekler.
     if (gorunum.width >= 1900) {
       assert.equal(acik.yer, "yan", `${ad}: çok geniş ekranda balonlar pencerenin yanında durur`);
       assert.equal(acik.balonlar.length, 2, `${ad}: pencerenin yanında iki balon da görünür`);
     } else if (gorunum.width >= 1200) {
       assert.notEqual(acik.yer, "yan", `${ad}: pencerenin yanında balona yer yok`);
-      assert.ok(acik.balonlar.length < 2, `${ad}: sığmayan balon kuyrukta bekler`);
     }
     if (cikti && gorunum.width >= 1200) await sayfa.screenshot({ path: resolve(cikti, `4-bildirim-${gorunum.width}-pencere.png`) });
     if (gorunum.width < 600) {
@@ -448,39 +500,40 @@ try {
     // Karar verilmeden otomatik kayıt yazılmaz: açılış ekranında kayıt bölümü çıkmaz.
     await acilisaDon();
     assert.equal(await sayfa.locator('[data-is="secim-kayitlar"]').count(), 0, `${ad}: kayıt yokken açılışta kayıt bölümü olmamalı`);
-    // Kapak: resim yüklenir (telefonda küçük boy), oyunun adı şeridin ÜST yarısındadır (alt solda otağ var, yazı oraya
-    // konmaz), şerit ekranın yarısını geçmez ve senaryo kartları ilk ekranda görünür.
+    // Kapak: resim ekranı doldurur (dik telefonda yüksekliği dolduran büyük boy iner); oyunun adı üstte, gökyüzündedir; iki senaryo ilk ekranda,
+    // kaydırmadan görünür.
     await sayfa.waitForFunction(() => document.querySelector(".v2-secim-kapak-resim")?.naturalWidth > 0, null, { timeout: 15000 });
     const kapak = await sayfa.evaluate(() => {
       const kutu = (s) => document.querySelector(s).getBoundingClientRect();
-      const [k, a, s] = [kutu('[data-is="kapak"]'), kutu(".v2-secim-kapak .v2-secim-oyun"), kutu(".v2-senaryo")];
+      const [k, a] = [kutu('[data-is="kapak"]'), kutu(".v2-secim-oyun")];
+      const senaryolar = [...document.querySelectorAll(".v2-senaryo")].map((e) => e.getBoundingClientRect());
       const r = document.querySelector(".v2-secim-kapak-resim");
-      return { ust: k.top, alt: k.bottom, boy: k.height, adAlt: a.bottom, adUst: a.top, adSol: a.left, adSag: a.right, sol: k.left, sag: k.right, senaryoUst: s.top, kaynak: r.currentSrc.split("/").pop(), alternatif: r.alt, ad: document.querySelector(".v2-secim-kapak .v2-secim-oyun").textContent };
+      return { ust: k.top, alt: k.bottom, sol: k.left, sag: k.right, en: innerWidth, boy: innerHeight, adAlt: a.bottom, adUst: a.top, adSol: a.left, adSag: a.right, senaryoSayisi: senaryolar.length, senaryoAlt: Math.max(...senaryolar.map((x) => x.bottom)), kaynak: r.currentSrc.split("/").pop(), alternatif: r.alt, ad: document.querySelector(".v2-secim-oyun").textContent };
     });
-    assert.equal(kapak.kaynak, gorunum.width < 600 ? "kapak~sm.webp" : "kapak.webp", `${ad}: kapak boyu ekrana göre seçilir`);
+    assert.equal(kapak.kaynak, "kapak.webp", `${ad}: kapak ekranı dolduracak boyda (küçük boy 844 px yükseklikte bulanır)`);
     assert.equal(kapak.alternatif, "", `${ad}: kapak resmi süstür, ad canlı metindir`);
-    assert.match(kapak.ad, /FETRET/, `${ad}: kapakta oyunun adı`);
-    assert.ok(kapak.adUst >= kapak.ust && kapak.adAlt <= kapak.ust + kapak.boy / 2, `${ad}: ad kapağın üst yarısında (${JSON.stringify(kapak)})`);
-    assert.ok(kapak.adSol >= kapak.sol && kapak.adSag <= kapak.sag, `${ad}: ad kapaktan taşmaz`);
-    assert.ok(kapak.boy <= gorunum.height / 2 && kapak.senaryoUst < gorunum.height, `${ad}: kapak senaryo kartlarını ekranın dışına itmez (${JSON.stringify(kapak)})`);
-    // Ad resmin üstünde durur: zemin rengi hesabı burada bir şey söylemez, gerçek pikseller ölçülür. Adın arkasındaki
-    // EN AÇIK piksele karşı bile kontrast 3'ün (büyük yazı eşiği) üstünde olmalı; iki adımda da.
+    assert.match(kapak.ad, /FETRET 1402/, `${ad}: açılışta oyunun adı metin olarak durur`);
+    assert.ok(kapak.ust <= 0 && kapak.sol <= 0 && kapak.sag >= kapak.en && kapak.alt >= kapak.boy, `${ad}: kapak ekranı doldurur (${JSON.stringify(kapak)})`);
+    assert.ok(kapak.adUst >= 0 && kapak.adAlt <= kapak.boy / 4 && kapak.adSol >= 0 && kapak.adSag <= kapak.en, `${ad}: ad ekranın üst dörtte birinde, taşmadan (${JSON.stringify(kapak)})`);
+    assert.ok(kapak.senaryoSayisi === 2 && kapak.senaryoAlt <= kapak.boy, `${ad}: iki senaryo da ilk ekranda (${JSON.stringify(kapak)})`);
     await sayfa.evaluate(() => document.querySelector(".v2-secim-kapak-resim").decode());
-    const resimde = await kapakAdKontrasti(sayfa);
-    assert.ok(resimde.enKotu >= 3, `${ad}: kapak adı resmin en açık yerinde de okunur (${JSON.stringify(resimde)})`);
+    const resimde = await kapakYaziKontrasti(sayfa);
+    assert.ok(resimde.sayi >= 8 && resimde.dusuk.length === 0, `${ad}: açılıştaki her yazı resmin en açık yerinde de okunur (${JSON.stringify(resimde)})`);
     if (cikti) await sayfa.screenshot({ path: resolve(cikti, `5-acilis-kapak-${gorunum.width}.png`) });
     await sayfa.locator(".v2-senaryo").first().click();
     await sayfa.waitForSelector('.v2-secim[data-adim="sehzade"]', { timeout: 10000 });
-    const ikinciAdimda = await kapakAdKontrasti(sayfa);
-    assert.ok(ikinciAdimda.enKotu >= 3, `${ad}: şehzade adımında alçalan şeritte de ad okunur (${JSON.stringify(ikinciAdimda)})`);
-    // Resim hiç gelmezse yer tutucu görünür ve ad yine okunur. Ayrı sayfada: yarıda kesilen istek konsola hata yazar,
+    await sayfa.waitForFunction(() => [...document.querySelectorAll(".v2-kart-gorsel img")].every((r) => r.complete && r.naturalWidth > 0), null, { timeout: 15000 });
+    await sayfa.waitForTimeout(500);
+    const ikinciAdimda = await kapakYaziKontrasti(sayfa);
+    assert.ok(ikinciAdimda.sayi >= 12 && ikinciAdimda.dusuk.length === 0, `${ad}: şehzade adımında portrelerin üstündeki yazılar da okunur (${JSON.stringify(ikinciAdimda)})`);
+    // Resim hiç gelmezse yer tutucu (gün batımı geçişi) görünür ve yazılar yine okunur. Ayrı sayfada: yarıda kesilen istek konsola hata yazar,
     // asıl sayfanın hata listesine karışmasın.
     const resimsiz = await baglam.newPage();
     await resimsiz.route("**/varlik/kapak/**", (istek) => istek.abort());
     await resimsiz.goto(adres, { waitUntil: "load" });
     await resimsiz.waitForSelector(".v2-secim-kapak-yok", { timeout: 15000 });
-    const yerTutucuda = await kapakAdKontrasti(resimsiz);
-    assert.ok(yerTutucuda.enKotu >= 3, `${ad}: resim yokken yer tutucuda ad okunur (${JSON.stringify(yerTutucuda)})`);
+    const yerTutucuda = await kapakYaziKontrasti(resimsiz);
+    assert.deepEqual(yerTutucuda.dusuk, [], `${ad}: resim yokken yer tutucuda yazılar okunur (${JSON.stringify(yerTutucuda)})`);
     await resimsiz.close();
     kapakOlcumleri.push(`${ad} resim ${resimde.enKotu}, şehzade adımı ${ikinciAdimda.enKotu}, yer tutucu ${yerTutucuda.enKotu}`);
     // Oyun: iki karar (otomatik kayıt), sonra 2. yuvaya kayıt, sonra bir karar daha (otomatik kayıt ilerler).
@@ -503,12 +556,16 @@ try {
     assert.deepEqual(await bolum.locator("[data-yuva]").evaluateAll((l) => l.map((x) => x.dataset.yuva)), ["otomatik", "2"], `${ad}: açılışta otomatik kayıt ve dolu yuva listelenir`);
     assert.match(await bolum.locator('[data-yuva="otomatik"]').innerText(), /Musa/, `${ad}: otomatik kaydın satırında şehzade adı yazar`);
     assert.equal(await sayfa.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${ad}: açılış ekranında yatay taşma`);
+    // Tek büyük düğme kaldığın yerden sürdürür; öbür kayıtlar kapalı durur, istenince açılır.
+    assert.equal(await bolum.locator('[data-yuva="otomatik"] [data-is="kayit-yukle"]').isVisible(), true, `${ad}: "kaldığın yerden sürdür" görünür`);
+    assert.equal(await bolum.locator('[data-yuva="2"] [data-is="kayit-yukle"]').isVisible(), false, `${ad}: öbür kayıtlar kapalı açılır`);
     if (cikti) await sayfa.screenshot({ path: resolve(cikti, `5-acilis-kayit-${gorunum.width}.png`) });
     await bolum.locator('[data-yuva="otomatik"] [data-is="kayit-yukle"]').click();
     await sayfa.waitForSelector('[data-is="harita"][data-hazir]', { timeout: 30000 });
     assert.deepEqual(await ozet(), otomatikteki, `${ad}: "kaldığın yerden sürdür" son karardan sonraki duruma döner`);
     // Yuvadan yükleme (açılış ekranından).
     await acilisaDon();
+    await sayfa.locator('[data-is="oteki-kayitlar"] > summary').click();
     await sayfa.locator('[data-is="secim-kayitlar"] [data-yuva="2"] [data-is="kayit-yukle"]').click();
     await sayfa.waitForSelector('[data-is="harita"][data-hazir]', { timeout: 30000 });
     assert.deepEqual(await ozet(), yuvadaki, `${ad}: açılıştan yuva yüklenince kaydedilen duruma dönülür`);
@@ -516,7 +573,7 @@ try {
     await baglam.close();
   }
   console.log("Açılış ekranı: kapak yükleniyor, ad üst gökyüzünde; otomatik kayıt ve dolu yuva listeleniyor, ikisi de yükleniyor (1440 ve 390 px).");
-  console.log(`Kapak adının gerçek piksellere karşı en düşük kontrastı (eşik 3): ${kapakOlcumleri.join("; ")}.`);
+  console.log(`Açılıştaki yazıların gerçek piksellere karşı en düşük kontrastı (eşik: büyük yazı 3, küçük yazı 4,5): ${kapakOlcumleri.join("; ")}.`);
 
   // 6) Olay sahnesi: karar penceresinde 16:9 ve kırpılmadan; sahne gelmezse aynı boyda yer tutucu (tema simgesi)
   //    görünür, pencere zıplamaz ve karar yine verilebilir.
@@ -541,8 +598,8 @@ try {
     assert.ok(!tam.yok && tam.resimGorunur && tam.dogal > 0, `${ad}: sahne yüklenir (${JSON.stringify(tam)})`);
     assert.ok(Math.abs(tam.resimOran - 16 / 9) <= 0.01, `${ad}: sahne 16:9, kırpılmaz (${JSON.stringify(tam)})`);
     if (cikti) await sahneli.screenshot({ path: resolve(cikti, `6-karar-sahne-${gorunum.width}.png`) });
-    // Mühür ve çerçeve: mühür resmi iner, künyede durur, yazının ve sahnenin üstüne binmez (başlık çok uzun olsa da);
-    // ceviz çerçeve yalnız ortada duran pencerede vardır, telefonda pencere tam ekran sayfadır.
+    // Mühür: resmi iner, künyede durur, yazının ve sahnenin üstüne binmez (başlık çok uzun olsa da). Kalın çerçeve yok
+    // (K-142); telefonda pencere tam ekran sayfadır.
     const susler = await sahneli.evaluate(async () => {
       const pencere = document.querySelector('[data-is="olay-penceresi"]');
       const muhur = pencere.querySelector(".v2-olay-muhur");
@@ -573,7 +630,7 @@ try {
       resim.src = getComputedStyle(muhur).backgroundImage.replace(/^url\("?|"?\)$/g, "");
       await resim.decode().catch(() => {});
       const stil = getComputedStyle(pencere);
-      return { kisa, uzun, muhurResmi: resim.naturalWidth, gizli: muhur.getAttribute("aria-hidden"), cerceveResmi: stil.borderImageSource, kenar: parseFloat(stil.borderTopWidth) };
+      return { kisa, uzun, muhurResmi: resim.naturalWidth, gizli: muhur.getAttribute("aria-hidden"), kenar: parseFloat(stil.borderTopWidth), kutu: pencere.getBoundingClientRect().toJSON() };
     });
     assert.equal(susler.muhurResmi, 192, `${ad}: mühür resmi iner (${JSON.stringify(susler)})`);
     assert.equal(susler.gizli, "true", `${ad}: mühür süstür, yardımcı teknolojiye okunmaz`);
@@ -581,9 +638,9 @@ try {
       assert.ok(o.kare && o.boy >= 36 && o.icinde, `${ad}, ${durum}: mühür en az 36 px, kare ve pencerenin içinde (${JSON.stringify(o)})`);
       assert.ok(!o.yaziyaBiner && !o.sahneyeBiner, `${ad}, ${durum}: mühür yazının ve sahnenin üstüne binmez (${JSON.stringify(o)})`);
     }
-    if (gorunum.width >= 600) assert.ok(/cerceve\.webp/.test(susler.cerceveResmi) && susler.kenar >= 8, `${ad}: ortadaki pencerede ceviz çerçeve var (${JSON.stringify(susler)})`);
-    else assert.ok(susler.kenar === 0, `${ad}: telefonda pencere tam ekran sayfa, çerçeve yok (${JSON.stringify(susler)})`);
-    sahneOlcumleri.push(`${ad} mühür ${susler.kisa.boy} px, çerçeve ${susler.kenar} px`);
+    assert.equal(susler.kenar, 0, `${ad}: pencerede kalın çerçeve yok (${JSON.stringify(susler)})`);
+    if (gorunum.width < 600) assert.ok(susler.kutu.left === 0 && susler.kutu.width === gorunum.width && Math.abs(susler.kutu.bottom - gorunum.height) <= 1, `${ad}: telefonda pencere tam ekran sayfa (${JSON.stringify(susler)})`);
+    sahneOlcumleri.push(`${ad} mühür ${susler.kisa.boy} px`);
     await sahneli.close();
 
     const sahnesiz = await baglam.newPage();

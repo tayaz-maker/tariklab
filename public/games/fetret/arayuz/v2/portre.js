@@ -13,7 +13,7 @@ const PORTRE_KOK = new URL("../../varlik/portre/", import.meta.url).href;
 const BOYLAR = {
   hud: { genislik: 40, sizes: "40px" },
   panel: { genislik: 96, sizes: "96px" },
-  kart: { genislik: 192, sizes: "(max-width: 1023px) 128px, 240px" },
+  kart: { genislik: 192, sizes: "(max-width: 599px) 32vw, (max-width: 1023px) 40vw, 36vw" },
   bant: { genislik: 160, sizes: "160px" },
 };
 
