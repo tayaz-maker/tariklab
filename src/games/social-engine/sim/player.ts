@@ -12,6 +12,7 @@ import { storyChoose, storyOptions } from "./story.ts";
 import { openingAfter, openingChoose, openingTalk } from "./opening.ts";
 import { charm, grit as willGrit, payRate, tireRate, train, trainTalk, wageRate } from "./rpg.ts";
 import { earn } from "./finance.ts";
+import { apply, lacks, postAt, workDo, workOver, workStop } from "./career.ts";
 import { hold, wired } from "./vice.ts";
 import { coldNight, hasFlu, heated, heatingSeason, winterAwake } from "./winter.ts";
 import { buyGroceries, canHelpAtMarket, cook, groceryPrice, helpAtMarket, GROCERY_MEALS, GROCERY_PRICE, MARKET_HAND } from "./selvili.ts";
@@ -21,7 +22,7 @@ import { ITEMS } from "../world/people.ts";
 import * as L from "../world/lines.ts";
 import { isRaining, moving, say, visible } from "./npc.ts";
 import { nextFerry } from "./ferry.ts";
-import { gigDo, gigStop, meetTalk, numberOption, shiftOver, takeNumber, text as sms } from "./phone.ts";
+import { gigDo, gigStop, glut, meetTalk, oddDone, numberOption, shiftOver, takeNumber, text as sms } from "./phone.ts";
 import { dismount, mount, nameOf, rideOf, rideTick, roadChoose, wheelsNear } from "./wheels.ts";
 import { guestChoose, guestOptions, homeComfort, houseDone, packUp, thingNear, doThing } from "./house.ts";
 import { clothesRemark, coldRate, firstLook, wearMinute } from "./wear.ts";
@@ -38,7 +39,14 @@ export const BUCKET = 8;
  * kilo, and he has to sell them on. Measured over a game year (tests/economy.ts), ₺2,50 let a rod outearn the
  * minimum wage twice over. */
 export const FISH_PRICE = 1;
-export const JOBS_PER_DAY = 5;
+export const JOBS_PER_DAY = 4;
+/** How often one shopkeeper has something to send in a week. */
+export const RUNS_PER_WEEK = 2;
+const week = (m: number): number => Math.floor((dayOf(m) + 1) / 7);
+const runs = (w: World, n: Npc): number => {
+  const v = w.player.phone.f[`em:${n.id}`] ?? 0;
+  return Math.floor(v / 10) === week(minuteOf(w)) ? v % 10 : 0;
+};
 export const LANDLORD = "sukran";
 const LANDLORD_TITLE = "Şükran Hanım";
 const CATCH = ["Bir istavrit", "Bir çinekop", "Bir izmarit", "Bir kefal", "Bir istavrit"];
@@ -220,6 +228,12 @@ export function playerMinute(w: World, m: number): void {
       w.toast = { text: how(w), tick: w.tick };
       return;
     }
+    if (m >= p.sleepUntil && p.held === "mesai") {
+      p.sleepUntil = 0;
+      p.held = null;
+      w.toast = { text: workOver(w), tick: w.tick };
+      return;
+    }
     if (m >= p.sleepUntil && p.held === "vardiya") {
       p.sleepUntil = 0;
       p.held = null;
@@ -390,6 +404,7 @@ export function findTarget(w: World): Target | null {
   if (p.seat) return { kind: "stand", id: p.seat, label: SPOTS[p.seat].t === "fish" ? `Oltayı topla · kovada ${p.fish} balık` : "Kalk", x: p.x, y: p.y };
   const room = roomAt(Math.floor(p.x), Math.floor(p.y)),
     stop = gigStop(w),
+    work = workStop(w),
     at = stop ? Math.hypot(stop.x - p.x, stop.y - p.y) : 99,
     on = rideOf(w);
   // at the wheel there are two things to do: the job, without getting off, and getting off
@@ -407,6 +422,7 @@ export function findTarget(w: World): Target | null {
   };
   const bell = room === 0 ? doorTrade(w) : null;
   if (bell) offer({ kind: "zil", ...bell }, Math.hypot(bell.x - p.x, bell.y - p.y) - 1.2, 0.2);
+  if (work && room === 0) offer({ kind: "job", id: "kariyer", label: `${work.label} · ${work.name}`, x: work.x, y: work.y }, Math.hypot(work.x - p.x, work.y - p.y) - 1.1, 0.7);
   if (stop && room === 0) offer({ kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y }, at - 1, 0.7);
   const wh = room === 0 ? wheelsNear(w, 1.15) : null;
   if (wh) {
@@ -478,7 +494,8 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "svc" || t.kind === "steal" || t.kind === "dolap") return false; // a counter: the interface opens its panel, the world does not change
   if (t.kind === "job") {
-    w.toast = { text: gigDo(w), tick: w.tick };
+    const said = t.id === "kariyer" ? workDo(w) : gigDo(w);
+    if (said) w.toast = { text: said, tick: w.tick };
     return true;
   }
   if (t.kind === "wheels") {
@@ -608,6 +625,8 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   // whoever has a great deal against somebody sells them nothing
   if (atWork(n) && n.job?.sells && heart(n, m) > -9)
     for (const id of n.job.sells) if (!ITEMS[id].cold || heatingSeason(m)) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ${tl(priceFor(n, id, w.player))}` });
+  const post = atWork(n) || n.hidden ? postAt(w, n.id) : undefined;
+  if (post && !p.career.seek && !lacks(w, post)) o.push({ id: "kadro", label: `Kadrolu eleman arıyormuşsun: ${post.rungs[0].title.toLocaleLowerCase("tr")}` });
   if (canShovel(w, n, m)) o.push({ id: "shovel", label: "Dükkânın önündeki karı küreyeyim mi?" });
   if (atWork(n) && canHelpAtMarket(n, m) && p.done.marketDay !== dayOf(m)) o.push({ id: "pazarIs", label: `Tezgâha yardım edeyim mi? · öğlene kadar, ${tl(MARKET_HAND.pay)}` });
   if (atWork(n) && groceryPrice(n)) o.push({ id: "erzak", label: `${groceryPrice(n) === GROCERY_PRICE.pazar ? "Haftalık pazar erzakı" : "Bir haftalık erzak"} (${GROCERY_MEALS} öğün) · ${tl(groceryPrice(n))}` });
@@ -636,7 +655,7 @@ export const priceFor = (n: Npc, item: string, p?: Player): number => {
 /** Whether there are still errands to be had today, and whether this shopkeeper is one who gives them. */
 export function wantsRunner(w: World, n?: Npc): boolean {
   if (w.player.jobDay === dayOf(minuteOf(w)) && w.player.jobs >= JOBS_PER_DAY) return false;
-  return !n || !!L.PARCEL[tillOf(n)];
+  return !n || (!!L.PARCEL[tillOf(n)] && runs(w, n) < RUNS_PER_WEEK);
 }
 function offerJob(w: World, n: Npc, m: number): string {
   const p = w.player,
@@ -647,6 +666,7 @@ function offerJob(w: World, n: Npc, m: number): string {
     p.jobs = 0;
   }
   if (p.jobs >= JOBS_PER_DAY) return pick(w, L.JOB_TIRED);
+  if (runs(w, n) >= RUNS_PER_WEEK) return "Bu hafta iki kere koştun bana, sağ olasın. Haftaya yine uğra.";
   // someone who will still be out and about for a while: at work, or settled somewhere
   const pool = w.npcs.filter((x) => {
     if (x.id === n.id || !visible(x) || moving(x) || x.goal) return false;
@@ -660,7 +680,8 @@ function offerJob(w: World, n: Npc, m: number): string {
   const to = pick(w, pool);
   const dist = Math.abs(to.x - n.x) + Math.abs(to.y - n.y);
   // a runner's tip in 2017: a few lira, more for a longer walk and for someone people trust
-  const pay = Math.round((4 + dist * 0.22 + rint(w, 0, 4)) * (p.stats.itibar >= 40 ? 1.15 : 1) * wageRate(p) * 2) / 2;
+  const pay = Math.round((4 + dist * 0.22 + rint(w, 0, 4)) * (p.stats.itibar >= 40 ? 1.15 : 1) * wageRate(p) * glut(w) * 2) / 2;
+  p.phone.f[`em:${n.id}`] = week(m) * 10 + runs(w, n) + 1;
   p.errand = { from: n.id, to: to.id, what: L.PARCEL[tillOf(n)], pay, due: m + 120 };
   p.jobs++;
   return pick(w, L.JOB_OFFER).replace("{what}", p.errand.what).replace("{to}", dative(to.title)).replace("{pay}", tl(pay)).replace("{where}", areaName(to.x, to.y));
@@ -913,6 +934,9 @@ function choose(w: World, optId: string): boolean {
     }
     if (heard || item || met.lore !== day) rel(1);
     if (!heard && !item) met.lore = day;
+  } else if (optId === "kadro") {
+    const post = postAt(w, n.id);
+    text = post ? `"${post.card}" ${apply(w, post.id)}` : `"Doldu" dedi ${n.title}.`;
   } else if (optId === "numara") {
     text = takeNumber(w, n);
     rel(1);
@@ -929,6 +953,7 @@ function choose(w: World, optId: string): boolean {
     text = loveAct(w, n, optId);
   } else if (optId === "job") {
     text = offerJob(w, n, m);
+    if (!p.errand && !wantsRunner(w, n)) answered(); // nothing more to be had here this week
   } else if (optId === "pazarIs") {
     const said = helpAtMarket(w, n);
     if (p.held === "pazar") {
@@ -946,11 +971,14 @@ function choose(w: World, optId: string): boolean {
       return true;
     }
     text = said;
+  } else if (optId === "give" && !p.errand) {
+    text = `"Ben de onu bekliyordum" dedi ${n.title}, "ama vakti geçti. Başkasıyla geldi."`; // it ran out while the two were talking
   } else if (optId === "give") {
     const e = p.errand!,
       from = w.npcs.find((x) => x.id === e.from)!;
     p.money = r2(p.money + earn(w, e.pay));
     p.errand = null;
+    oddDone(w);
     p.done.errand = (p.done.errand ?? 0) + 1;
     inch(p, "itibar", 1.5, 55);
     bump(p, "guc", 0.2);

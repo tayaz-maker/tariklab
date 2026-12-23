@@ -10,8 +10,8 @@ import { CLOTH, SCRAP, askFor, clothWhy, condWord, doorOf, eldenLead, goSee, kep
 import { GOODS } from "../world/goods.ts";
 import { areaName } from "../world/map.ts";
 import { good } from "../render/goods.ts";
+import { esc } from "./esc.ts";
 
-const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 const act = (id: string, label: string, off = "", cls = ""): string => `<button class="ph-act ${cls}" data-ph="${esc(id)}" ${off ? "disabled" : ""}>${esc(label)}${off ? `<small>${esc(off)}</small>` : ""}</button>`;
 const pics = new Map<string, string>();
 export const goodPic = (k: string, size = 2): string => {

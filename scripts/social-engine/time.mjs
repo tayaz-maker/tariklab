@@ -7,6 +7,8 @@ import { join } from "node:path";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 
+/** A stop that comes up under a finger is not answered by it (ui/app.ts: timeButton). */
+const REST = 320;
 const MORNING = () => {
   // the morning after the first day, before anything has been set
   const w = window.__se.world(),
@@ -40,6 +42,7 @@ export async function timeChecks(browser, base, out) {
       if (picture) await page.screenshot({ path: join(out, `time-${picture}.png`) });
     },
     press = async (code) => {
+      if (await page.locator("#panel > .gecis.dur, #panel > .gecis.bitti").count()) await page.waitForTimeout(REST);
       await page.locator(`#panel [data-t="${code}"]`).first().scrollIntoViewIfNeeded();
       await page.locator(`#panel [data-t="${code}"]`).first().tap();
     },
@@ -205,7 +208,7 @@ export async function timeChecks(browser, base, out) {
       });
       await clock(); // the landlady may be standing there, about the rent
       await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-      const sec = await se(async (how) => {
+      const sec = await se(async ([how, rest]) => {
         let flow = 0,
           from = performance.now();
         document.querySelector(`[data-t="gec:${how}"]`).click();
@@ -215,11 +218,12 @@ export async function timeChecks(browser, base, out) {
           const go = document.querySelector('.gecis.dur [data-t="surdur"]');
           if (!go) continue;
           flow += performance.now() - from;
+          await new Promise((ok) => setTimeout(ok, rest)); // read, and only then answered
           go.click();
           from = performance.now();
         }
         return (flow + performance.now() - from) / 1000;
-      }, how);
+      }, [how, REST]);
       await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
       await press("devral");
       return Math.round(sec * 100) / 100;
@@ -269,6 +273,7 @@ export async function timeChecks(browser, base, out) {
     await d.click('#panel [data-t="gec:hafta"]');
     for (let i = 0; i < 30; i++) {
       const c = await d.waitForSelector("#panel > .gecis.dur, #panel > .gecis.bitti", { timeout: 60000 }).then((e) => e.getAttribute("class"));
+      await d.waitForTimeout(REST);
       if (c.includes("bitti")) break;
       await d.keyboard.press("Enter"); // the button in gold has the keyboard
     }

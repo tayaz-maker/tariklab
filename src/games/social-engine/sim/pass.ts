@@ -11,25 +11,27 @@ import { OFFICES, sender } from "./phone.ts";
 import { handOver, watch } from "./routine.ts";
 import { heatingSeason, usesStove } from "./winter.ts";
 import { whenWord } from "./agenda.ts";
+import { momentView } from "./career.ts";
 import { turfDef } from "../world/turf.ts";
 import { areaName } from "../world/map.ts";
 import { step } from "./engine.ts";
 
 /** What stops the clock. The first of these weigh the most. */
-export const WEIGHT = ["son", "kavga", "polis", "hastane", "baskin", "mahkeme", "ev", "hal", "borc", "kira", "aile", "hastalik", "fatura", "davet", "mesaj", "is"] as const;
+export const WEIGHT = ["son", "kavga", "polis", "hastane", "baskin", "mahkeme", "ev", "isten", "hal", "borc", "kira", "aile", "hastalik", "fatura", "davet", "mesaj", "is"] as const;
 export type StopKind = (typeof WEIGHT)[number];
 /** Where to go about it: a page of the telephone, a counter, a neighbour, a corner of the street. */
 export type Go = { app?: string; arg?: string; svc?: string; npc?: string; at?: [number, number]; tab?: string };
-export type Stop = { k: StopKind; m: number; text: string; go?: Go; /** The message that can be answered on the spot. */ msg?: number };
+export type Stop = { k: StopKind; m: number; text: string; go?: Go; /** The message that can be answered on the spot. */ msg?: number; /** Something at work waits for an answer. */ ask?: true };
 
 /** What the eye had seen a minute ago. It is looked with once for every minute that goes by, so everything here is a plain
  * number or something already there: nothing is put together, and nothing thrown away. */
 type Eye = {
   msg: number; fight: boolean; over: boolean; held: string | null; owed: number; evicted: number; gas: number; coal: boolean; flu: boolean; ill: boolean;
   arrests: number; sabika: number; trial: number; hot: boolean; icra: number; stage: number; missed: number; late: number; kind: string; tier: number; prop: string | null | undefined; raid: number; kids: number; expecting: number; divorce: number; love: number; biz: boolean;
-  aclik: boolean; saglik: boolean; moral: boolean; para: boolean; items: number;
+  /** What waits for an answer at work, by its minute and step; and the wage. */
+  at: number; aclik: boolean; saglik: boolean; moral: boolean; para: boolean; items: number;
 };
-const blank = (): Eye => ({ msg: 0, fight: false, over: false, held: null, owed: 0, evicted: 0, gas: 0, coal: false, flu: false, ill: false, arrests: 0, sabika: 0, trial: 0, hot: false, icra: 0, stage: 0, missed: 0, late: 0, kind: "", tier: 0, prop: undefined, raid: 0, kids: 0, expecting: 0, divorce: 0, love: 0, biz: false, aclik: false, saglik: false, moral: false, para: false, items: 0 });
+const blank = (): Eye => ({ msg: 0, fight: false, over: false, held: null, owed: 0, evicted: 0, gas: 0, coal: false, flu: false, ill: false, arrests: 0, sabika: 0, trial: 0, hot: false, icra: 0, stage: 0, missed: 0, late: 0, kind: "", tier: 0, prop: undefined, raid: 0, kids: 0, expecting: 0, divorce: 0, love: 0, biz: false, at: 0, aclik: false, saglik: false, moral: false, para: false, items: 0 });
 /** Bad enough to say so; once said, not again until it has got clearly better. */
 const low = (was: boolean, v: number, at: number): boolean => v >= (was ? at - 12 : at);
 function look(w: World, m: number, was: Eye, e: Eye): Eye {
@@ -64,6 +66,7 @@ function look(w: World, m: number, was: Eye, e: Eye): Eye {
   e.divorce = p.love.divorce?.until ?? 0;
   e.love = p.love.stage;
   e.biz = p.biz !== null;
+  e.at = p.career.at ? p.career.at.m * 8 + (p.career.at.step ?? 0) + 1 : 0;
   e.aclik = low(was.aclik, p.hunger, 93);
   e.saglik = low(was.saglik, 100 - p.stats.saglik, 75);
   e.moral = low(was.moral, 100 - p.stats.moral, 88);
@@ -74,7 +77,7 @@ function look(w: World, m: number, was: Eye, e: Eye): Eye {
 
 /** Words that come from somebody but call for nobody. */
 const GREETING = new Set(["selam", "cuma"]),
-  MINOR = new Set(["hos", "tuzak"]);
+  MINOR = new Set(["hos", "tuzak", "maas"]);
 const short = (t: string): string => (t.length > 96 ? `${t.slice(0, 94).replace(/\s+\S*$/, "")}…` : t);
 /** What a message is, for whoever is letting time go by; null if it can wait in the telephone. */
 export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
@@ -98,6 +101,10 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.kind === "sinav") return s("is", "Ehliyet sınavına girme hakkın açıldı.");
   if (q.kind === "alici") return s("is", `Aracına alıcı çıktı: ${tl(q.n!)} veriyor.`);
   if (q.kind === "elden") return s("is", `${from} ilanındaki mal için yazdı.`);
+  if (q.kind === "iskolu") return s("isten", `${short(q.text)}`, { app: "is" });
+  if (q.kind === "ozlem") return s("aile", `${from} yazdı: “${short(q.text)}”`);
+  if (q.kind === "isteklif") return s("is", `${from} sana iş bulmuş: “${short(q.text)}”`);
+  if (q.from === "isyeri") return quiet.includes("is") ? null : s("is", `İş yerinden: “${short(q.text)}”`, { app: "is" });
   if (q.kind === "gece") return s("mesaj", "Gizli numaradan bir gece işi teklif edildi.");
   if (q.kind === "hikaye") return s("mesaj", `${from} seninle yüz yüze konuşmak istiyor.`, { npc: q.from, app: "konu", arg: q.from });
   if (q.kind === "tayfa" && q.ref?.startsWith("baskin")) return s("baskin", `Tayfadan haber: “${short(q.text)}”`);
@@ -112,7 +119,7 @@ function calmMinute(p: World["player"], a: Eye, b: Eye, m: number): boolean {
   return (
     a.msg === b.msg && a.held === b.held && a.fight === b.fight && a.over === b.over && a.owed === b.owed && a.gas === b.gas && a.coal === b.coal && a.flu === b.flu && a.ill === b.ill && a.hot === b.hot && a.evicted === b.evicted &&
     a.arrests === b.arrests && a.sabika === b.sabika && a.trial === b.trial && a.icra === b.icra && a.stage === b.stage && a.missed === b.missed && a.late === b.late && a.kind === b.kind && a.tier === b.tier && a.prop === b.prop && a.raid === b.raid &&
-    a.kids === b.kids && a.expecting === b.expecting && a.divorce === b.divorce && a.love === b.love && a.biz === b.biz && a.aclik === b.aclik && a.saglik === b.saglik && a.moral === b.moral && a.para === b.para && a.items === b.items &&
+    a.kids === b.kids && a.expecting === b.expecting && a.divorce === b.divorce && a.love === b.love && a.biz === b.biz && a.at === b.at && a.aclik === b.aclik && a.saglik === b.saglik && a.moral === b.moral && a.para === b.para && a.items === b.items &&
     b.trial - m !== 16 * 60 && b.raid - m !== 20
   );
 }
@@ -153,6 +160,11 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   if (b.divorce && !a.divorce) say("aile", "Eşin boşanma davası açtı.", { svc: "nikah" });
   if (b.love < a.love) say("aile", a.love === 4 ? "Evliliğin bitti." : "Aranızdaki şey bitti.");
   if (a.biz && !b.biz) say("borc", "İşin battı; kepengi indirdiler.", { app: "banka" });
+  if (b.at && b.at !== a.at && p.career.at) {
+    const v = momentView(w)!;
+    if (p.career.at.k !== "an") out.push({ k: "is", m, text: `${v.title}. ${v.text}`, ask: true });
+    else if (!quiet.includes("is")) out.push({ k: "is", m, text: v.text, ask: true });
+  }
   if (!quiet.includes("saglik")) {
     if (b.flu && !a.flu) say("hastalik", "Grip oldun; ilaç iki günde toparlar.", { svc: "eczane" });
     if (b.ill && !a.ill) say("hastalik", "Hastalandın; tedavi olmadan geçmeyecek.", { svc: "eczane" });
@@ -240,7 +252,7 @@ const mark = (pass: Pass, k: string, day: number): void => {
   const l = (pass.days[k] ??= []);
   if (l[l.length - 1] !== day) l.push(day);
 };
-const WORKS = new Set(["is", "sor", "teslim", "pazar", "olta", "sat"]);
+const WORKS = new Set(["mesai", "is", "sor", "teslim", "pazar", "olta", "sat"]);
 
 /** What passes through the player's own hands is written down under what it was for as it happens. */
 let noted: Pass | null = null,
@@ -266,7 +278,7 @@ export function passMinute(w: World, pass: Pass): Stop[] {
   // what came or went without the player's hand in it: a shift paid out, a rent received, a debt swept away
   if (Math.abs(rest) > 0.004) file(pass, (p.done.gig ?? 0) > gigs ? "vardiya" : rest > 0 ? "gelen" : "giden", rest);
   pass.seen = now;
-  const at = p.held === "vardiya" || p.held === "pazar" || p.held === "kurek" ? "is" : p.held === "idman" || p.held === "halisaha" ? "spor" : (p.routine.at?.k ?? "");
+  const at = p.held === "mesai" || p.held === "vardiya" || p.held === "pazar" || p.held === "kurek" ? "is" : p.held === "idman" || p.held === "halisaha" ? "spor" : (p.routine.at?.k ?? "");
   if (WORKS.has(at) && todOf(m) % 10 === 0) mark(pass, "is", day);
   if (at === "spor" || at === "kosu") mark(pass, "spor", day);
   if (at === "dost" || at === "soz") mark(pass, "dost", day);

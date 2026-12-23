@@ -6,8 +6,8 @@ import { tl } from "../core/money.ts";
 import { ABLE, HUY, JOBS, canLead, colourOf, faith, fit, handOf, income, keepers, letGo, mine, putKasa, raise, rename, room, setHow, setJob, takeKasa, wages } from "../sim/crew.ts";
 import { sender } from "../sim/phone.ts";
 import { TURFS, rivalDef, turfDef } from "../world/turf.ts";
+import { esc } from "./esc.ts";
 
-const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 const act = (id: string, label: string, off = "", cls = "", on?: boolean): string => `<button class="ph-act ${cls}${on ? " on" : ""}" data-ph="${esc(id)}" ${off ? "disabled" : ""} ${on === undefined ? "" : `aria-pressed="${on}"`}>${esc(label)}${off && off !== " " ? `<small>${esc(off)}</small>` : ""}</button>`;
 const bar = (v: number, cls = "", style = ""): string => `<span class="bar ${cls}" ${style ? `style="${style}"` : ""}><i style="transform:scaleX(${Math.max(0.02, Math.min(1, v / 100)).toFixed(2)})"></i></span>`;
 const holder = (who: string): string => (who === "sen" ? "Senin" : who ? rivalDef(who).name : "Sahipsiz");

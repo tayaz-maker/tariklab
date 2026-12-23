@@ -1,19 +1,22 @@
 // A second pair of eyes for the days that go by (sim/pass.ts). It was written from the list of what must stop the clock
-// (a message, an invitation, a raid, a bill, the rent, an illness, a court, a debt, a fight), knows nothing of how the
+// (a message, an invitation, a raid, a bill, the rent, an illness, a court, a debt, a fight, a question at work), knows nothing of how the
 // first pair looks, and asks the world itself after every minute. Whatever it sees that nothing was said about is a miss.
 //
 //   node --experimental-strip-types src/games/social-engine/tests/watcher.ts [seeds=200] [days=14] [first=1]
 //
-// Lives of eight kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
-// station, one with a crew and rivals, one in debt to the bank, one in debt to a neighbour, one in the snow, one married.
+// Lives of ten kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
+// station, one with a crew and rivals, one in debt to the bank, one in debt to a neighbour, one in the snow, one married,
+// one with a post, one looking for one.
 import type { World } from "../core/types.ts";
 import { DAY, START_MIN, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { beginPass, passMinute, resumePass, type Stop, type StopKind } from "../sim/pass.ts";
+import { apply, hire, vacancies } from "../sim/career.ts";
 import { ABLE } from "../sim/crew.ts";
 import { bringForward } from "../sim/save.ts";
+import { POSTS } from "../world/jobs.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -63,6 +66,21 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
     Object.assign(p.love, { who: "elif", stage: 4, since: m - 90 * DAY, huzur: 22 + (seed % 30), wantKids: true });
     know(["elif"], 60);
   }
+  if (kind === "maasli") {
+    // a hand anywhere: one the boss swears by and who has waited for the chair above, or one whose patience is at its end
+    const post = POSTS[Math.floor(seed / KINDS.length) % POSTS.length],
+      good = seed % 20 < 10;
+    hire(w, post, 0, false);
+    Object.assign(p.career.job!, { trial: m - DAY, m: m - 400 * DAY, note: good ? 92 : 3, miss: good ? 0 : 2 });
+    p.career.exp[post.way] = 200;
+    p.career.days = 340;
+    if (good) for (const k in p.rpg.attr) p.rpg.attr[k as keyof typeof p.rpg.attr] = 8;
+    else p.routine.wake = hm(11);
+  }
+  if (kind === "isarayan") {
+    const post = vacancies(w).find((q) => !q.rungs[0].need);
+    if (post) apply(w, post.id);
+  }
   p.routine.quiet = [];
   bringForward(w);
   return { w, kind };
@@ -105,6 +123,10 @@ function minutes(): (w: World) => Seen[] {
     if (b.love.divorce && !a.love.divorce) see("boşanma davası", "aile");
     if (b.love.stage < a.love.stage) see("ayrılık", "aile");
     if (b.house.items.length + b.house.box.length < a.house.items.length + a.house.box.length) see("hırsız", "ev");
+    const at = b.career.at,
+      asked = a.career.at;
+    if (at && (!asked || at.k !== asked.k || at.m !== asked.m || (at.step ?? 0) !== (asked.step ?? 0))) see(`işte: ${at.k} ${at.what ?? ""}`, "is");
+    if (a.career.job && !b.career.job) see("işini kaybetti", "isten");
     if (b.money + b.fin.bank < 5 && a.money + a.fin.bank >= 25) see("para bitti", "hal");
     return out;
   };

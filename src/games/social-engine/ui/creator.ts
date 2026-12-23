@@ -8,11 +8,11 @@ import { ATTRS, ATTR_LABELS, START_CAP, TRAITS, TRAIT_COUNT, freePoints, startAt
 import { DEFAULT_LOOK } from "../sim/create.ts";
 import { BOTTOMS, HAIR, SKIN, TOPS } from "../render/palette.ts";
 import { FH, FW, person } from "../render/folk.ts";
+import { esc } from "./esc.ts";
 
 export type Birth = { name: string; look: Look; origin?: string; faith: string; age?: number; traits: string[]; spend: Record<Attr, number> };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
-const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 const STEPS: [string, string][] = [["ad", "Adın ne?"], ["gorunus", "Nasıl görünüyorsun?"], ["gecmis", "Nereden geliyorsun?"], ["huy", "Nasıl birisin?"], ["nitelik", "Neyine güvenirsin?"], ["ozet", "İşte sen"]];
 const STYLE_NAMES: [number, string][] = [[0, "Kısa"], [1, "Yana taralı"], [5, "Kıvırcık"], [2, "Uzun"], [8, "At kuyruğu"], [3, "Topuz"], [9, "Bere"]];
 const SWATCH_NAMES: Record<string, string> = { skin: "Ten", hair: "Saç rengi", top: "Üst", bottom: "Alt" };

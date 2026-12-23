@@ -957,3 +957,25 @@ body:has(#panel > .gecis) #hud { display: none; }
   #game, #game *, #game *::before, #game *::after { animation: none !important; transition: none !important; }
   .banner.in { opacity: 1; }
 }
+
+/* ---- a post with a wage: what comes up at work, the interview, and the two pages of the telephone ---- */
+.sheet.an { width: min(560px, 100%); }
+.an .eyebrow { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.an-kisi { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: start; margin: 6px 0 10px; }
+.an-kisi .face { width: 84px; height: 84px; object-fit: contain; image-rendering: pixelated; background: var(--hole); }
+.an-kisi h2 { margin: 0 0 4px; }
+.an-kisi p, .an-son { margin: 0; color: var(--paper); font-size: 16.5px; line-height: 1.45; }
+.an-son { margin: 6px 0 12px; }
+.an-yol { display: grid; gap: 6px; }
+.an-yol button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; text-align: left; }
+.an-yol button span { min-width: 0; }
+.an-yol button .n { flex: none; color: var(--gold); font-style: normal; font-size: 13px; }
+body.touch .an-yol button .n { display: none; }
+.gecis .cevap .odds { display: block; font-style: normal; font-size: 12.5px; color: var(--gold); }
+.ph-job q { display: block; margin: 4px 0 6px; color: var(--paper); font-size: 13.5px; quotes: "“" "”"; }
+.note-bar { display: block; height: 10px; margin: 8px 0 4px; background: var(--hole); }
+.note-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff5d6c 0 25%, var(--gold) 45%, var(--cyan) 70%); background-size: 100% 100%; }
+/* up too late for the post */
+.zaman .gec-kal { color: var(--gold); font-weight: 700; }
+/* the site's band for a new day waits its turn: it never lies over a page or a conversation that has been opened */
+html:has(#panel:not([hidden]), #talk:not([hidden])) .cl-band { visibility: hidden; }

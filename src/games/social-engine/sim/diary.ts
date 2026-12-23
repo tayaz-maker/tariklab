@@ -16,7 +16,7 @@ const count = (n: number): string => NUM[n] ?? String(n);
 const join = (l: string[]): string => (l.length < 3 ? l.join(" ve ") : `${l.slice(0, -1).join(", ")} ve ${l[l.length - 1]}`);
 const cap = (s: string): string => s.charAt(0).toLocaleUpperCase("tr") + s.slice(1);
 /** Where the money came from, as part of a sentence: "çoğu emanetten". */
-const FROM: Record<string, string> = { emanet: "emanetten", paket: "paketten", vardiya: "vardiyadan", balık: "balıktan", pazar: "pazar tezgâhından", "kar küreme": "kar küremekten", tavla: "tavladan", gelen: "kendiliğinden gelenden", misafir: "misafirden" };
+const FROM: Record<string, string> = { emanet: "emanetten", paket: "paketten", vardiya: "vardiyadan", maaş: "maaştan", balık: "balıktan", pazar: "pazar tezgâhından", "kar küreme": "kar küremekten", tavla: "tavladan", gelen: "kendiliğinden gelenden", misafir: "misafirden" };
 /** And where it went: "₺96'sı yemeğe". */
 const TO: Record<string, string> = { yemek: "yemeğe", kira: "kiraya", kahve: "kıraathaneye", tavla: "tavlaya", spor: "halı sahaya", telefon: "telefona", kömür: "kömüre", gaz: "gaza", sağlık: "ilaca", ikram: "çay ısmarlamaya", sıcak: "sıcak bir şeylere", giden: "faturalara ve borçlara" };
 

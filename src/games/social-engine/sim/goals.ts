@@ -48,6 +48,7 @@ export const GOALS: Goal[] = [
   // the middle of the road: a steady living
   { id: "errands", chapter: "Ayakta", text: (w) => `Esnafın işini gör, emanetleri ulaştır ${count(w.player.done.errand ?? 0, 12)}`, done: (w) => (w.player.done.errand ?? 0) >= 12 },
   { id: "gig", chapter: "Ayakta", text: (w) => `Telefondaki İş Kapısı'ndan üç iş bitir ${count(w.player.done.gig ?? 0, 3)}`, done: (w) => (w.player.done.gig ?? 0) >= 3 },
+  { id: "kadro", chapter: "Ayakta", text: () => "Kadrolu bir işe gir: telefondaki İş Kapısı › Kadrolu, ya da dükkânların kendisi", done: (w) => !!w.player.done.isegiris },
   { id: "elden", chapter: "Ayakta", text: () => "Telefondaki Elden'den bir şey al, onar, alana götür", done: (w) => (w.player.done.elden ?? 0) >= 1 },
   { id: "drive", chapter: "Ayakta", text: () => "Bir tekerleğe bin: rıhtımdan günlük scooter kirala ya da kendininkini al", done: (w) => !!w.player.done.drive },
   { id: "bank", chapter: "Ayakta", text: () => `Bankada ${tl(1000)} biriktir (ATM ya da Sahaf Pasajı'ndaki şube)`, done: (w) => w.player.fin.bank + (w.player.fin.deposit?.amount ?? 0) >= 1000 },
