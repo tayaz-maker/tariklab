@@ -174,7 +174,7 @@ test("the guide has a place to send the player for every goal that is had somewh
     assert.ok(l!.text.length > 5 && l!.chapter === g.chapter);
     if (placeless.has(g.id)) continue;
     if (l!.app) {
-      assert.ok(["gig", "elden", "nest", "guest"].includes(g.id), g.id); // work, second-hand things, furniture and friends are on the telephone, wherever one stands
+      assert.ok(["gig", "kadro", "elden", "nest", "guest"].includes(g.id), g.id); // work, second-hand things, furniture and friends are on the telephone, wherever one stands
       continue;
     }
     assert.ok(l!.at, `${g.id} has a place`);

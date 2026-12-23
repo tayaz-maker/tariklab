@@ -11,7 +11,7 @@ import { hash } from "../core/rng.ts";
 import { SERVICES, SPOTS, STROLL, W, buildingById, homeOfTier, homeSpots } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
 import { findPath, wayTo } from "./path.ts";
-import { BUCKET, LANDLORD, findTarget, interact, priceFor, talkChoose, talkEnd, talkStart } from "./player.ts";
+import { BUCKET, LANDLORD, findTarget, interact, priceFor, talkChoose, talkEnd, talkStart, wantsRunner } from "./player.ts";
 import { clash } from "./agenda.ts";
 import { atWorkAt, bestWay, momentAct, nextShift, workDo, workStop } from "./career.ts";
 import { postOf } from "../world/jobs.ts";
@@ -345,7 +345,7 @@ function work(w: World, r: Routine, m: number): Chore | null {
   if (k === "cikar") {
     if (dowOf(m) === 1 && tod >= hm(7, 30) && tod < hm(9, 40) && p.done.marketDay !== day && p.energy >= 35 && freeUntil(w) - m > 290 && again(r, "pazar", m)) return chore("pazar", m, 70);
     if ((p.jobDay !== day || p.jobs < 5) && freeUntil(w) - m > 40 && again(r, "sor", m)) {
-      const n = near(p, w.npcs.filter((q) => atCounter(q) && q.job?.kind === "vendor" && !daily(r, `sor:${q.id}`, day)));
+      const n = near(p, w.npcs.filter((q) => atCounter(q) && q.job?.kind === "vendor" && !daily(r, `sor:${q.id}`, day) && wantsRunner(w, q)));
       if (n) return chore("sor", m, 40, { who: n.id });
       giveUp(r, "sor", m + 45);
     }
@@ -497,7 +497,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
   },
   sor: (w, c, r, m) => {
     const p = w.player;
-    if (w.convo) return say(w, c, "kar küreme", "shovel", !p.errand && "job");
+    if (w.convo) return say(w, c, "kar küreme", "shovel", !p.errand && (c.n = (c.n ?? 0) + 1) < 4 * BEAT && wantsRunner(w, npc(w, c.who!)) && "job");
     if (c.st) return true;
     const at = reach(w, c, npc(w, c.who!));
     if (at === 0) return false;

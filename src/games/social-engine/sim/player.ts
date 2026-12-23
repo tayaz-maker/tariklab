@@ -953,6 +953,7 @@ function choose(w: World, optId: string): boolean {
     text = loveAct(w, n, optId);
   } else if (optId === "job") {
     text = offerJob(w, n, m);
+    if (!p.errand && !wantsRunner(w, n)) answered(); // nothing more to be had here this week
   } else if (optId === "pazarIs") {
     const said = helpAtMarket(w, n);
     if (p.held === "pazar") {
@@ -970,6 +971,8 @@ function choose(w: World, optId: string): boolean {
       return true;
     }
     text = said;
+  } else if (optId === "give" && !p.errand) {
+    text = `"Ben de onu bekliyordum" dedi ${n.title}, "ama vakti geçti. Başkasıyla geldi."`; // it ran out while the two were talking
   } else if (optId === "give") {
     const e = p.errand!,
       from = w.npcs.find((x) => x.id === e.from)!;
