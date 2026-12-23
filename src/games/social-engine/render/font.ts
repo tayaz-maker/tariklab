@@ -53,3 +53,66 @@ export function word(text: string, ink: Ink, line: Ink = CLEAR, gap = 1): Pix {
   write(g, 1, 1, text, ink, gap);
   return line === CLEAR ? g : g.line(line, true);
 }
+
+// ---- small letters: for whatever is to be read rather than hung over a door ----------------------------------------------
+/** Ten rows each: one above the capitals for hats, seven of capital height, two below the line for tails. */
+const SMALL: Record<string, string> = {
+  a: "000C2EIE00", b: "0GGSIIIS00", c: "000CIGIC00", d: "022EIIIE00", e: "000CIUGE00", f: "0CGSGGGG00", g: "000EIIIE2C", h: "0GGSIIII00", ı: "000GGGGG00", i: "0G0GGGGG00", j: "04044444K8", k: "0GGIKOKI00", l: "0GGGGGG800", m: "000QLLLL00", n: "000SIIII00", o: "000CIIIC00", p: "000SIIISGG", q: "000EIIIE22", r: "000KOGGG00", s: "000EGC2S00", t: "088S888400", u: "000IIIIE00", v: "000HHAA400", w: "000HLLLA00", x: "000HA4AH00", y: "000IIIIE2C", z: "000U2CGU00", ğ: "IC0EIIIE2C", ö: "0I0CIIIC00", ü: "0I0IIIIE00", ç: "000CIGIC48", ş: "000EGC2S48", â: "CI0C2EIE00", û: "CI0IIIIE00", î: "8K08888800",
+  '"': "0KK0000000", '“': "0AK0000000", '”': "0KK0000000", '’': "0GG0000000", ';': "0000G00GG0", '…': "0000000L00", '₺': "08EOEO9600", '&': "0CIK8LID00", '–': "00000U0000", '—': "00000V0000", '=': "0000U0U000", '#': "00AVAVA000",
+};
+/** The height of a line in capitals and small letters, tails included. */
+export const ROW = 10;
+const small = new Map<string, Glyph | null>();
+function letter(ch: string): Glyph | null {
+  let g = small.get(ch);
+  if (g !== undefined) return g;
+  const code = SMALL[ch];
+  if (!code) {
+    // capitals, figures and signs are the ones over the doors; anything else has no letter here
+    g = glyph(ch) ?? null;
+  } else {
+    const rows = [...code].map((r) => D32.indexOf(r)),
+      all = rows.reduce((a, r) => a | r, 0);
+    let x0 = 0,
+      x1 = 4;
+    while (x0 < 4 && !(all & (16 >> x0))) x0++;
+    while (x1 > x0 && !(all & (16 >> x1))) x1--;
+    g = { x0, w: x1 - x0 + 1, rows, top: 0 };
+  }
+  small.set(ch, g);
+  return g;
+}
+/** Whether every sign in a text can be written: a name may hold anything a telephone can type. */
+export const writable = (text: string): boolean => [...text].every((ch) => ch === " " || !!letter(ch));
+/** The same text with whatever has no letter left out. */
+export const legible = (text: string): string => [...text.normalize("NFC")].filter((ch) => ch === " " || !!letter(ch)).join("").replace(/\s+/g, " ").trim();
+export function lineWidth(text: string, size = 1): number {
+  let w = 0;
+  for (const ch of text) w += (ch === " " ? 3 : (letter(ch)?.w ?? 0)) + 1;
+  return Math.max(0, w - 1) * size;
+}
+/** Write a line in capitals and small letters, each dot of a letter `size` pixels wide; y is the top of its ten rows. */
+export function print(g: Pix, x: number, y: number, text: string, ink: Ink, size = 1): number {
+  for (const ch of text) {
+    const q = ch === " " ? null : letter(ch);
+    if (q) q.rows.forEach((r, j) => {
+      for (let i = 0; i < q.w; i++) if (r & (16 >> (q.x0 + i))) g.r(x + i * size, y + (q.top + j) * size, size, size, ink);
+    });
+    x += ((q ? q.w : 3) + 1) * size;
+  }
+  return x;
+}
+/** Break a text into lines no wider than this. */
+export function wrap(text: string, width: number, size = 1): string[] {
+  const out: string[] = [];
+  let line = "";
+  for (const bit of text.split(" ")) {
+    const next = line ? `${line} ${bit}` : bit;
+    if (line && lineWidth(next, size) > width) {
+      out.push(line);
+      line = bit;
+    } else line = next;
+  }
+  if (line) out.push(line);
+  return out;
+}

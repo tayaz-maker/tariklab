@@ -50,6 +50,8 @@ export type Frame = {
   quiet?: boolean;
   /** The picture closed down to a hole round the player: 1 is wide open, 0 is shut. */
   iris?: number;
+  /** A picture set up for its own sake (ui/share.ts): no tram or ferry to jump about in it, and a lamp on whoever is posing. */
+  posed?: { x: number; y: number; r: number };
   /** The flat being arranged: which cells are free for the thing in hand, the thing itself where it would go, and the one picked up. */
   decor?: { cells: [number, number, boolean][]; ghost: { k: string; x: number; y: number; ok: boolean } | null; held: number | null };
 };
@@ -289,7 +291,8 @@ function riding(look: Look, k: string, col: number, a: number, winter: boolean, 
 const MIN = 1.5,
   MAX = 6;
 
-export function createRenderer(canvas: HTMLCanvasElement) {
+/** `studio`: a picture of so many of the game's own pixels, one to one, for whoever wants to frame it. */
+export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, number]) {
   const mc = canvas.getContext("2d")!,
     make = () => {
       const cv = document.createElement("canvas");
@@ -321,9 +324,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     treeFade: Record<number, number> = {};
 
   function resize(): void {
-    dpr = Math.min(3, window.devicePixelRatio || 1);
-    Wp = Math.max(320, Math.floor(canvas.clientWidth * dpr));
-    Hp = Math.max(240, Math.floor(canvas.clientHeight * dpr));
+    dpr = studio ? 1 : Math.min(3, window.devicePixelRatio || 1);
+    Wp = studio?.[0] ?? Math.max(320, Math.floor(canvas.clientWidth * dpr));
+    Hp = studio?.[1] ?? Math.max(240, Math.floor(canvas.clientHeight * dpr));
     canvas.width = Wp;
     canvas.height = Hp;
     aw = 0;
@@ -343,7 +346,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     lastT = t;
     fx.tick(t);
     // the zoom glides, and always comes to rest on a whole number
-    const goal = wanted(view.zoom);
+    const goal = studio ? 1 : wanted(view.zoom);
     if (!K || Math.abs(goal - K) > 6) K = goal;
     else if (K !== goal) {
       K += (goal - K) * (1 - Math.exp(-dt / 70));
@@ -972,7 +975,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
 
     // ---- the ferry and the tram ----
     const fer = ferryAt(tod % 1440);
-    if (fer.phase) {
+    if (fer.phase && !f.posed) {
       const ease = fer.phase === 1 ? 1 - (1 - fer.k) ** 2 : fer.phase === 3 ? 1 - fer.k ** 2 : 1,
         th = ferry(dark > 0.3),
         sx = Math.round((27.4 + (1 - ease) * 34) * CW) - ix,
@@ -989,7 +992,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         }
       }
     }
-    {
+    if (!f.posed) {
       const tx = tramCar(START_MIN + (w.tick + f.alpha) / TPM).x,
         th = tram(dark > 0.3),
         sx = Math.round(tx * CW) + th.ox - ix,
@@ -1226,6 +1229,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         shine(X(25), Y(18), 60, "#7fd8ff", dark * 0.5);
         // a little light of the player's own, so that the way ahead can always be made out
         if (f.showPlayer) shine(X(ppx), Y(ppy) - 12, 52, "#b8a4ff", dark * 0.55);
+        if (f.posed) shine(X(f.posed.x), Y(f.posed.y) - 14, f.posed.r, "#fff0d4", dark * 0.95);
         const guard = w.npcs.find((n) => n.id === "cemal");
         if (guard && !guard.hidden && (guard.act.type === "patrol" || guard.goal?.type === "patrol")) shine(X(guard.x + guard.fx * 1.6), Y(guard.y + guard.fy * 1.6), 36, "#dfe8ff", dark);
       }
