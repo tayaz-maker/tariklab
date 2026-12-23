@@ -503,7 +503,7 @@ export function askFamilyDebt(state) {
   pocket.familyDebt = { amount: 3000, dueWeek: state.time.absoluteWeek + 12, nagWeek: 0 };
   pay(state, 3000, "Aile içi borç");
   updateRelationship(state, "anne", -4);
-  addNpcMemory(state, "anne", "Faizsiz 3.000 verdim. Hatır işi.");
+  addNpcMemory(state, "anne", "Faizsiz ₺3.000 verdim. Hatır işi.");
   remember(state, "Annenden faizsiz ₺3.000 aldın. On iki hafta içinde kapanmazsa hatır azalır.", "important");
   return { ok: true };
 }
