@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {chromium} from 'playwright';
+import {startHouse,manualSave} from './hanedanian-page.mjs';
 import {checkedUrl} from './browser-guard.mjs';
 import {CANONICAL_WIDTHS,widthsFrom,languagesFrom,acceptedAssetPath,gamePathMatches,exactEntryPath,readSaveEvidence,assertPreparedSave,assertSavedProgress} from './master-acceptance-contract.mjs';
 
@@ -103,6 +104,7 @@ async function preparePlayable(page,game){
   await frame.getByRole('navigation',{name:'Oyun araçları'}).waitFor();
   assert.equal(await frame.locator('#hud-district').innerText(),'DARAMCIK');
   assert.equal(await frame.locator('#hud-name').innerText(),'Master QA');
+  await frame.getByRole('button',{name:'Kapıyı aç',exact:true}).click();
   await frame.locator('#menu-button').click();
   await frame.getByRole('button',{name:'Kaydet / Yükle',exact:true}).click();
   await frame.locator('[data-save="1"]').click();
@@ -122,12 +124,7 @@ async function preparePlayable(page,game){
   }
   await frame.locator('#confirm-start').click();
  }else if(game==='hanedanian'){
-  await frame.locator('[data-action="new"]').first().click();await frame.locator('#new-form input[name="seed"]').fill('MASTER-OFFLINE');
-  await frame.locator('#new-form button').click();await frame.locator('#welcome').waitFor({state:'hidden'});
-  await frame.locator('[data-speed="0"]').click();
-  if(await frame.locator('[data-guide="dismiss"]').isVisible())await frame.locator('[data-guide="dismiss"]').click();
-  await frame.locator('#menu-button').click();await frame.locator('[data-action="manual-save"]').click();
-  if(await frame.locator('[data-action="resume"]').isVisible())await frame.locator('[data-action="resume"]').click();
+  await startHouse(frame,{seed:'MASTER-OFFLINE'});await manualSave(frame);
  }else if(['veto-h','gett-oh'].includes(game)){
   const lang=await page.evaluate(()=>localStorage.getItem('tariklab.language'));
   await frame.getByRole('button',{name:{tr:'Devam Et',en:'Continue',pl:'Kontynuuj'}[lang],exact:true}).click();await frame.locator('.duel-table').waitFor();
@@ -146,7 +143,7 @@ async function saves(page,game){
  const entries=await surface.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(key=>[key,localStorage.getItem(key)])));
  if(game==='hanedanian'){
   entries['idb:hanedanian:manual']=await surface.evaluate(()=>new Promise((resolve,reject)=>{
-   const request=indexedDB.open('tariklab-hanedanian');request.onerror=()=>reject(request.error);
+   const request=indexedDB.open('tariklab-hanedanian-2');request.onerror=()=>reject(request.error);
    request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains('saves')){db.close();resolve(null);return;}
     const get=db.transaction('saves','readonly').objectStore('saves').get('manual');get.onerror=()=>{db.close();reject(get.error);};get.onsuccess=()=>{db.close();resolve(JSON.stringify(get.result??null));};};
   }));
@@ -216,7 +213,7 @@ try{
      await preparePlayable(page,route.id);proof.gameplayLanguage=await gameplayLanguageProof(page,route.id,lang);
      if(route.id==='hanedanian'){
       const frame=await gameSurface(page,route.id);
-      await frame.waitForFunction(()=>{const text=document.querySelector('#settlement-rail')?.textContent||'';return ['Çevrimdışı paket hazır','Offline package ready','Pakiet offline gotowy'].some(label=>text.includes(label));},null,{timeout:30000});
+      await frame.waitForFunction(()=>document.documentElement.dataset.offline==='true',null,{timeout:30000});
      }
      await page.waitForFunction(()=>Boolean(navigator.serviceWorker?.controller),null,{timeout:15000});
      await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));

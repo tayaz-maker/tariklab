@@ -3,139 +3,70 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#262d25" />
-    <meta
-      name="description"
-      content="HANEDANIAN: bir yerleşimden büyük bir hanedana. Özgün haritada ekonomi, keşif, sefer ve diplomasi. Tek oyunculu, çevrimdışı strateji."
-    />
-    <title>HANEDANIAN — TarikLab</title>
+    <meta name="theme-color" content="#18221d" />
+    <meta name="description" content="HANEDANIAN: bir aile, kırk iki il, yüz yıl. Çocuklarını yetiştir, evlendir, sefere yolla; Kurultay'da çoğunluğu topla ve Hakan ol." />
+    <title>HANEDANIAN | TarikLab</title>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="preload" href="./alegreya.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./alegreya-sans-regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./style.css" />
-    <link rel="stylesheet" href="../shared/canlilik/canlilik.css" />
-    <script src="../shared/canlilik/motor.js" defer></script>
-    <script src="../shared/canlilik/hanedanian.js" defer></script>
-  <script src="/i18n/pl-body.js" data-game="hanedanian" defer></script>
   </head>
   <body>
     <script>document.documentElement.classList.toggle("tlab-embedded", window.self !== window.top);</script>
-    <div id="game" class="game menu-mode">
-      <header class="topbar">
-        <div class="brandline">
-          <span class="wordmark"><span class="wordmark-full">HANEDANIAN</span><span class="wordmark-compact" aria-hidden="true">H.</span><span class="wordmark-tag">TOPRAK · YOL · HANEDAN</span></span>
-          <div class="top-actions">
-            <span id="save-status" role="status">Kayıt hazırlanıyor</span
-            ><button id="guide-button" class="icon-button" aria-label="Kısa oyun rehberi">?</button
-            ><button id="menu-button" aria-label="Kayıtlar ve oyun menüsü">Menü</button>
-          </div>
+    <div id="game" class="game" hidden>
+      <header id="topbar" class="topbar"></header>
+      <nav id="tabs" class="tabs" data-t-label="top.menu"></nav>
+      <main id="stage" class="stage">
+        <canvas id="world-map" tabindex="0" role="application"></canvas>
+        <div id="hover" class="hover" hidden></div>
+        <div id="map-tools" class="map-tools" role="group" data-t-label="map.tools">
+          <button type="button" class="round" data-action="map-in" data-t-label="map.in"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5V19M5 12H19" /></svg></button>
+          <button type="button" class="round" data-action="map-out" data-t-label="map.out"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12H19" /></svg></button>
+          <button type="button" class="round" data-action="map-home" data-t-label="map.home"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11.4 12 4.6 20 11.4M6.4 10V19.4H17.6V10M10.4 19.4V14.4H13.6V19.4" /></svg></button>
+          <button type="button" class="round" data-action="map-all" data-t-label="map.all"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15" /></svg></button>
         </div>
-        <div class="commandline">
-          <div id="resources" class="resources" aria-label="Aktif yerleşimin kaynakları"></div>
-          <div class="timebar">
-            <div class="time-state">
-              <strong id="game-date">Yeni bir çağ</strong
-              ><span id="clock-state">Zaman senin elinde.</span>
-            </div>
-            <div id="clock-controls" class="clock-controls" aria-label="Zaman kontrolü">
-              <button data-speed="0" aria-label="Zamanı duraklat">Ⅱ</button
-              ><button data-speed="1">1×</button><button data-speed="4">4×</button
-              ><button data-speed="12">12×</button>
-            </div>
-          </div>
-        </div>
-      </header>
-      <div id="campaign-strip" class="campaign-strip"></div>
-      <section id="period-summary" class="period-summary" aria-label="Dönem özeti" aria-live="polite" hidden></section>
-      <div class="workspace">
-        <aside
-          id="settlement-rail"
-          class="settlement-rail"
-          aria-label="Yerleşimler ve kampanya"
-        ></aside>
-        <main id="map-workspace" class="map-workspace">
-          <canvas
-            id="world-map"
-            tabindex="0"
-            aria-label="Strateji haritası. Sürükleyerek gezin, tekerlek veya iki parmakla yakınlaşın. Ok tuşlarıyla karo seçin, Escape ile seçimi kaldırın."
-          ></canvas>
-          <div class="map-tools" aria-label="Harita kontrolleri">
-            <button data-map="out" aria-label="Haritadan uzaklaş">−</button
-            ><button data-map="in" aria-label="Haritaya yaklaş">+</button
-            ><button data-map="home" aria-label="Aktif yerleşime dön">Merkez</button
-            ><button data-map="world">Dünya</button
-            ><button data-map="accessible" aria-pressed="false" aria-label="Erişilebilir harita defterini aç">Defter</button
-            ><button data-map="threat" class="threat-chip" hidden aria-live="polite"></button
-            ><button
-              data-map="rail"
-              class="rail-toggle"
-              aria-label="Yerleşim panelini daralt veya aç"
-            >
-              Panel
-            </button>
-          </div>
-          <div id="map-caption" class="map-caption">YERYÜZÜ DEFTERİ <span>49 × 49</span></div>
-          <div id="hover-info" class="hover-info" hidden></div>
-          <details id="map-legend" class="map-legend">
-            <summary>Katmanlar <span id="layer-count"></span></summary>
-            <div id="map-legend-list" class="layer-list"></div>
-          </details>
-          <section id="field-guide" class="field-guide" aria-label="İlk adımlar" hidden>
-            <div class="field-guide-head"><div><span>İLK OCAK</span><strong>Reis sensin. Hedefin bir Kurultay yolu tamamlamak.</strong></div><button data-guide="dismiss" aria-label="İlk adımlar panelini kapat">×</button></div>
-            <ol><li><b>Üret</b><span>Yerleşimden bir yapı geliştir.</span></li><li><b>Zamanı başlat</b><span>4× veya 12× ile kuyruğu ilerlet.</span></li><li><b>Keşfet</b><span>Bir karo seç; değerini oku ve gözcü gönder.</span></li></ol>
-            <div class="field-guide-actions"><button class="primary" data-view="settlement">İlk yapımı seç</button><button data-action="help">Tüm rehber</button></div>
-          </section>
-          <div id="map-empty" class="map-empty" hidden>Harita hazırlanıyor…</div>
-        </main>
-        <aside id="inspector" class="inspector" aria-label="Seçili bölge"></aside>
-        <main id="section-view" class="section-view" hidden></main>
-      </div>
-      <nav id="navigation" class="navigation" aria-label="Oyun bölümleri">
-        <button data-view="map" aria-current="page">Harita</button
-        ><button data-view="settlement">Yerleşim</button><button data-view="army">Ordu</button
-        ><button data-view="council">Divan</button><button data-view="dynasty">Hanedan</button>
-      </nav>
+        <div id="feed" class="feed" hidden></div>
+        <div id="map-note" class="map-note" role="status" hidden></div>
+        <section id="board" class="board" hidden></section>
+        <aside id="panel" class="panel"></aside>
+        <div id="banner" class="banner" aria-hidden="true" hidden></div>
+      </main>
+      <div id="hand" class="hand" role="group" data-t-label="nav.family"></div>
+      <div id="turn" class="turn"></div>
+      <span id="save-status" class="save-status" role="status"></span>
+      <span id="live" class="sr" aria-live="polite"></span>
     </div>
     <div id="welcome" class="welcome">
-      <div class="welcome-art" aria-hidden="true">
-        <span>YERYÜZÜ DEFTERİ / 01</span>
-        <div class="seal">H</div>
-        <p>Bir ocak yak.<br />Bir yol aç.<br />Bir iz bırak.</p>
-        <small>ANADOLU'DAN ESİNLENEN ÖZGÜN BİR DÜNYA</small>
-      </div>
-      <main class="welcome-content">
-        <p class="eyebrow">TARIKLAB · TEK OYUNCULU STRATEJİ</p>
+      <div id="welcome-art" class="welcome-art" aria-hidden="true"></div>
+      <main class="welcome-text">
+        <p class="kicker" data-t="welcome.kicker">TarikLab · tek oyunculu strateji</p>
         <h1>HANEDANIAN</h1>
-        <p class="intro">Toprak bir başlangıç.<br />Hanedan, verdiğin kararlar.</p>
-        <p>
-          Yerleşimini geliştir, yolları keşfet ve sınırlarını genişlet. Sekiz rakip hanedanın
-          arasında gücünü toprakla, ticaretle veya diplomasiyle kur.
-        </p>
-        <div class="welcome-facts">
-          <span>49 × 49 dünya</span><span>Çevrimdışı oyun</span><span>Zaman kontrolü sende</span>
-        </div>
-        <div id="welcome-actions"><p>Kayıtlar okunuyor…</p></div>
-        <details class="legacy-note">
-          <summary>Eski HANEDAN kayıtların mı var?</summary>
-          <p>
-            Yeni strateji kampanyası farklı kurallar kullanır. Eski oyunun ve kayıtların korunuyor;
-            oradan devam edebilir veya yedeğini alabilirsin.
-          </p>
-          <a href="/games/hanedan/legacy.html">Eski kayıtları aç →</a>
-        </details>
-        <p class="welcome-footer">
-          Tarık Halil Ayaz · TarikLab <a href="/" target="_top">Oyunlara dön</a>
-        </p>
+        <p class="slogan" data-t="slogan">Bir ocak yak. Bir yol aç. Bir iz bırak.</p>
+        <p class="intro" data-t="welcome.intro">Bir aile, kırk iki il, yüz yıl. Çocuklarını yetiştir, evlendir, sefere yolla. Kurultay'da çoğunluğu topla ve Hakan ol.</p>
+        <ul class="facts">
+          <li data-t="welcome.fact1">54 oyun 28'ini topla</li>
+          <li data-t="welcome.fact2">Her tur bir yıl</li>
+          <li data-t="welcome.fact3">Sen ölürsün, hanen sürer</li>
+        </ul>
+        <div id="welcome-actions" class="welcome-actions"></div>
+        <aside id="old-note" class="old-note" hidden>
+          <b data-t="welcome.oldTitle"></b>
+          <p data-t="welcome.oldText"></p>
+          <button type="button" data-action="old-save" data-t="welcome.oldButton"></button>
+        </aside>
+        <p class="welcome-foot"><span data-t="welcome.credit">Tarık Halil Ayaz · TarikLab</span><a href="/games/hanedan/legacy.html" data-t="welcome.legacy">İlk HANEDAN oyunu</a><a href="/" target="_top" data-t="welcome.back">Oyunlara dön</a></p>
       </main>
     </div>
     <dialog id="dialog" aria-labelledby="dialog-title">
       <div class="dialog-head">
-        <h2 id="dialog-title"></h2>
-        <button id="dialog-close" aria-label="Pencereyi kapat">×</button>
+        <h2 id="dialog-title" tabindex="-1"></h2>
+        <button type="button" id="dialog-close" class="round" data-t-label="dialog.close"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></button>
       </div>
-      <div id="dialog-notice" class="note" role="status" aria-live="polite" hidden></div>
-      <div id="dialog-body"></div>
+      <p id="dialog-notice" class="notice" role="status" aria-live="polite" hidden></p>
+      <div id="dialog-body" class="dialog-body"></div>
     </dialog>
-    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <noscript>HANEDANIAN için JavaScript açık olmalıdır. <a href="/">Oyunlara dön</a></noscript>
     <script type="module" src="./app.js"></script>
   </body>

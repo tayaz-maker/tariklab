@@ -6,10 +6,11 @@
 
 import { doldur, h, sayi } from "./dom.js";
 import { haritaModuluYukle } from "./durum-adaptoru.js";
-import { ipucu, ipucuAc, ipucuBirak, ipucuGoster, ipucuKapat, ipucuYenile } from "./ipucu.js";
+import { ipucu, ipucuAc, ipucuBirak, ipucuGoster, ipucuKapat, ipucuYenile, odagiGeriVer } from "./ipucu.js";
+import { portreCercevesi } from "./portre.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
-import { m, mVar, yerel } from "./metin.js";
+import { kisaAd, m, mVar, yerel } from "./metin.js";
 
 export { haritaModuluYukle };
 
@@ -18,14 +19,6 @@ export const GORUNUM = Object.freeze(["kabartma", "egim", "su", "mevsim", "maket
 
 /** Eski arayüzle aynı eşik: bundan dar ekranda açılışta iki payitahta ve oyuncunun yöresine yakınlaşılır. */
 const DAR_EKRAN = 900;
-
-/** Lejantta şehzadenin kısa adı (eski arayüzdeki gibi unvansız): `harita.unvanlar` sözlükte "|" ile ayrılmış unvanlardır. */
-const kisaAd = (ad) =>
-  m("harita.unvanlar")
-    .split("|")
-    .reduce((s, u) => (u ? s.replace(u, "") : s), ad)
-    .replace(/\s+/g, " ")
-    .trim();
 
 /**
  * Harita bölmesini kurar. Dönen: { kok, kur(), guncelle(), birak() }. `kur()` bölme sayfaya eklendikten sonra çağrılır:
@@ -105,7 +98,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     if (e.key !== "Escape") return;
     e.stopPropagation();
     gorunumAc(false);
-    gorunumDugmesi.focus();
+    odagiGeriVer(gorunumDugmesi);
   });
 
   // ---- Haritadan ordu emri: il ipucundaki düğmeler ve sağ tık. Ahdi bozan sefer ikinci onayı ister.
@@ -276,11 +269,17 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     );
   }
 
-  /** Kip düğmeleri yerinde güncellenir (yeniden kurulsa basılan düğme odağı yitirirdi); lejant yeniden yazılır. */
-  function araclariCiz() {
+  /**
+   * Kip düğmeleri yerinde güncellenir (yeniden kurulsa basılan düğme odağı yitirirdi); lejant yalnız kip ya da
+   * şehzadelerin hâli değişince yeniden yazılır (saat akarken harita her haberde yenilenir).
+   */
+  let aracImzasi = "";
+  function araclariCiz(g) {
+    const imza = `${kip}|${g ? g.sehzadeler.map((z) => (z.hayatta ? 1 : 0)).join("") : ""}`;
+    if (imza === aracImzasi) return;
+    aracImzasi = imza;
     for (const d of kipler.children) d.setAttribute("aria-pressed", String(d.dataset.mod === kip));
     kipDevami();
-    const g = A.haritaGirdisi();
     // v3 haritası güçleri kendi lejantında (adı, rengi, deseni, il sayısıyla) gösterir: şehzade listesi yinelenmez.
     if (kip === "siyasi" && kap.querySelector(".h3-lejant")) doldur(lejant);
     else if (kip === "siyasi" && g) {
@@ -322,7 +321,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
   const kartlar = new Map();
   function seridiCiz() {
     const liste = A.kardesSeridi();
-    serit.hidden = !liste.length;
+    if (serit.hidden !== !liste.length) serit.hidden = !liste.length;
     for (const k of liste) {
       let kart = kartlar.get(k.id);
       if (!kart) {
@@ -334,27 +333,42 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       }
       kart.veri = k;
       const { el } = kart;
+      // Kart yalnız gösterdiği değişince yeniden kurulur (saat akarken kardeşlerin çoğu günlerce aynı kalır).
+      const imza = JSON.stringify(k);
+      if (kart.imza === imza) continue;
+      kart.imza = imza;
       el.dataset.durum = k.hayatta ? (k.niyet?.sana ? "tehdit" : "sag") : "olu";
       el.style.setProperty("--renk", k.renk ?? "currentColor");
       const niyet = niyetYazisi(k.niyet);
       const ahit = k.ahit ? (k.ahit.kalan ? m("serit.ahit", { tur: k.ahit.turAd, n: sayi(k.ahit.kalan) }) : k.ahit.turAd) : null;
       const sayilar = k.hayatta ? [m("serit.ilAsker", { il: sayi(k.ilSayisi), asker: sayi(k.asker) }), m("serit.kin", { n: sayi(k.kin) })] : [];
       el.setAttribute("aria-label", [k.ad, ...sayilar, ahit, niyet, k.niyet?.sana ? m("serit.sana") : null].filter(Boolean).join(", "));
+      // Portre bir kez kurulur (resim titremesin), yazılar değişince yenilenir.
+      kart.portre ??= h("span", { class: "v2-serit-portre", "aria-hidden": "true" }, portreCercevesi(k.id, { boy: "hud" }));
       doldur(
         el,
+        kart.portre,
         h("span", { class: "v2-serit-ad" }, h("span", { class: "v2-harita-nokta", "aria-hidden": "true" }), kisaAd(k.ad)),
-        k.hayatta ? h("span", { class: "v2-serit-sayi" }, sayilar[0]) : null,
-        k.hayatta ? h("span", { class: "v2-serit-sayi", "data-kin": k.kin >= 30 ? "yuksek" : "" }, sayilar[1]) : null,
-        ahit ? h("span", { class: "v2-serit-ahit", "data-sallantida": k.ahit.sallantida ? "1" : null }, ahit) : null,
-        h("span", { class: "v2-serit-niyet" }, niyet),
+        h(
+          "span",
+          { class: "v2-serit-sayilar" },
+          k.hayatta ? h("span", { class: "v2-serit-sayi" }, ikon("kale-2"), sayi(k.ilSayisi)) : null,
+          k.hayatta ? h("span", { class: "v2-serit-sayi" }, ikon("asker"), sayi(k.asker)) : null,
+          k.hayatta ? h("span", { class: "v2-serit-sayi v2-serit-kin", "data-kin": k.kin >= 30 ? "yuksek" : "" }, sayilar[1]) : null,
+        ),
+        h("span", { class: "v2-serit-niyet" }, ahit ? h("span", { class: "v2-serit-ahit", "data-sallantida": k.ahit.sallantida ? "1" : null }, ahit) : null, h("span", {}, niyet)),
       );
     }
   }
 
   function rehineyiCiz() {
     const r = A.rehine();
-    rehine.hidden = !r;
-    if (!r) return doldur(rehine);
+    if (rehine.hidden !== !r) rehine.hidden = !r;
+    if (!r) {
+      if (rehine.childElementCount) doldur(rehine);
+      delete rehine.dataset.hal;
+      return;
+    }
     // Düğme yerinde kalır (odak yitmesin); yalnız durum değişince yeniden kurulur.
     const hal = r.karar ? "karar" : r.eylem ? "eylem" : r.yapildi ? "yapildi" : "dolu";
     if (rehine.dataset.hal === hal && rehine.dataset.asker === String(r.asker)) return;
@@ -391,7 +405,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     const g = A.haritaGirdisi();
     if (!g) return;
     nesne.guncelle(g.durum, { mod: kip, seciliIl, hedefler: g.hedefler, tehdit: g.tehdit });
-    araclariCiz();
+    araclariCiz(g);
   }
 
   async function kur() {
