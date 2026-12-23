@@ -140,6 +140,26 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Canlıda, ilk dakika:* yön okunun yeri ayrı bir hesaptır (`ui/way.ts`, `tests/way.test.ts`): kartlarla düğmeler arasında kalır, hedefin olmadığı
     yana çıkmaz; orada bir şey söylenirken üç saniye çekilir. Kendi kendine yürürken büyük düğme hep "Dur"dur, yanından geçilen scooter ya da
     komşu onu değiştirmez (`app.ts: inHand`). Bunlara ve eksik seçim uyarısının okunduğuna `phone.mjs` bakar.
+- **D1 bitti: zaman ve düzen (23 Aralık 2026).** Karakter kurulan düzeni kendi yaşar; "yarına", "haftaya", "aya" geçilir; önemli bir şey olunca
+  zaman durur, nedenini tek cümleyle söyler ve oyuncuyu olayın yerine götürür.
+  - *Tek kural:* ayrı bir hızlı hesap yoktur. Düzen (`sim/routine.ts`) her adımda ne yapılacağını seçer (`next`), işi `DO` tablosu yürütür ve dünyaya
+    **yalnız oyuncunun kapılarından** dokunur (`DOORS`: tezgâh, konuşma, telefon, iş). Zaman geçirme (`sim/pass.ts`) aynı `step`'i çağırır, üstünde
+    dakikada bir bakan bir göz taşır. `tests/time.test.ts` düzenin bir haftasını kapı kapı kaydeder, düzen kapalıyken elle yeniden basar: aynı dünya çıkar.
+  - *Durma:* `pass.ts: judge` neyin önemli olduğunu, `WEIGHT` hangisinin önce geldiğini söyler. **Yeni bir önemli olay ekleyen, onu buraya da yazar.**
+    `tests/watcher.ts` ayrı yazılmış ikinci bir gözdür: sekiz çeşit hayatta görülmesi gerekeni kendisi arar, duranla karşılaştırır.
+    `node --experimental-strip-types tests/watcher.ts 200 14 1` → 200 hayat, görülmesi gereken 3.954 şey, kaçan 0 (on dakika kadar).
+  - *Ajanda* (`sim/agenda.ts`): gelecek her şey (`agenda`), söz verme, saat önerme (`slots`, `nameTime`), erteleme, iptal, çakışma (`clash`: başka söz,
+    vardiya, tutulduğu yer). Söz bozmak ilişkiyi, tekrarı mahalledeki adı bozar (`wordOf`, `wordBroken`).
+  - *Hikâye* (`sim/diary.ts`): defterden, ilişkiden ve mahalle olaylarından seçilir; olmayan bir şeyi söylemez (`tell`).
+  - *Ekran* (`ui/time.ts`, `ui/app.ts: startRun, run, endRun`): saat kartına basınca ya da N ile açılır. Geçerken sokak arada bir görünür, çubuk ilerler,
+    "Dur" hep çalışır; bir seferde en çok 92 ms çalışılır. İlk gün kapalıdır, ikinci sabah kendini bir kez tanıtır. Tuşa, çubuğa ya da ekrana dokunan
+    direksiyonu geri alır (`letGo`).
+  - *Hız:* bir hafta 4 kat yavaş işlemcide 2–3,5 sn, ay 9–14,5 sn (`scripts/social-engine/time.mjs` ölçer, 5 saniyeyi aşan hafta düşürür). Kazanç
+    yinelenen işten geldi: her komşu kaydı aynı biçimde (`npc.ts: fitNpc, fitAct`; kayıt açılırken de), yol arama tek yığınlı ve hep en kısa yol
+    (`path.ts: search`), geçerken kamera sabit. Hiçbir kural kısaltılmadı.
+  - *Kayıt:* `player.routine` eski kayıtta yoktur, açılınca boş gelir; sürüm 11'de kaldı. Sürüm 9, 10 ve 11'in o günkü kodla yazılmış gerçek kayıtları
+    `tests/fixtures/`tedir.
+  - *Klavye:* açık sayfada Tab sayfanın içinde döner (`app.ts`, `keydown`); eskiden sayfayı kapatıyordu.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
@@ -169,10 +189,10 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 |---|---|
 | `core/` | Zaman (`time.ts`), para, rastgelelik, tipler, mevsim takvimi (`season.ts`) |
 | `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 49 kişi) |
-| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `crew.ts`, `gossip.ts`, `memory.ts`, `aims.ts`, `tales.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (hikâye motoru ve ilk altı zincir, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
+| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `routine.ts`, `pass.ts`, `agenda.ts`, `diary.ts` (D1: düzen, zaman geçirme, ajanda, hikâye), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `crew.ts`, `gossip.ts`, `memory.ts`, `aims.ts`, `tales.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (hikâye motoru ve ilk altı zincir, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
 | `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
-| `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `share.ts`, `send.ts`, `gif.ts` (ömür kartı, paylaşma, GIF), `keep.ts` (kayıtların durduğu yer ve dosya), `index.html`, `styles.css` |
-| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `balance.test.ts` (+ `lives.ts`: beş yol), `loops.test.ts` (bas bas kazan yok), `ties.test.ts` (altı sistemin bağları), `trade.test.ts`, `legend.test.ts`, `name.test.ts`, `save.test.ts`, `selvili.test.ts`, `mood.test.ts` |
+| `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `share.ts`, `send.ts`, `gif.ts` (ömür kartı, paylaşma, GIF), `keep.ts` (kayıtların durduğu yer ve dosya), `time.ts` (Zaman sayfası, geçiş, ajanda), `index.html`, `styles.css` |
+| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `balance.test.ts` (+ `lives.ts`: beş yol ve `duzen`), `loops.test.ts` (bas bas kazan yok), `ties.test.ts` (altı sistemin bağları), `trade.test.ts`, `legend.test.ts`, `name.test.ts`, `save.test.ts`, `selvili.test.ts`, `mood.test.ts`, `time.test.ts` (+ `watcher.ts`: ikinci göz) |
 
 Simülasyon deterministiktir: `World` düz JSON'dur, aynı tohum aynı sonucu verir. **Görünüme
 özgü şeyler (kuşlar, duman, düşen yapraklar) kurallara dokunmaz.** Kurala giren her şey `sim/`
@@ -189,7 +209,7 @@ node scripts/social-engine/build.mjs && node scripts/social-engine/build.mjs --c
 node scripts/social-engine/serve.mjs &                              # 127.0.0.1:8098
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome node scripts/social-engine/bot.mjs
 git diff --check origin/main...HEAD                                 # CI "changes" işi bunu ister
-node scripts/social-engine/balance.mjs all 200 180                  # beş yol × 200 hayat × 180 gün (saatler sürer, sürdürülebilir)
+node scripts/social-engine/balance.mjs all 200 180                  # altı yol × 200 hayat × 180 gün (saatler sürer, sürdürülebilir)
                                                                     # GitHub'da on makineyle yarım saat: Actions → SOCIAL ENGINE balance → Run workflow (elle)
 node scripts/social-engine/tour.mjs webkit,firefox                  # baştan sona geçiş, öteki iki tarayıcıda
 scripts/social-engine/ship.sh <pr>                                  # birleştir, bekle, canlı sayfayı karşılaştır, doğrula
@@ -208,7 +228,7 @@ Bilinmesi gerekenler:
 - **Aynı anda tek yayın.** Yayın iş akışı, commit artık `main`'in başı değilse reddeder. İki işi birlikte çıkarmak için ilkini birleştir, yayınlamadan ikincisini birleştir, sonuncuyu yayınla.
 - Force-push yapılmaz; rebase sonrası yeni dal adı kullanılır.
 - `scripts/social-engine-core.test.mjs` dosyasının özeti `scripts/ci-optimization.test.mjs` içinde sabitlenmiştir; sarmalayıcı değişirse o sabit de güncellenir. Aynı test ortak `unit` parçalarını `[0,1,2,3]` olarak sabitler; bunlar zorunlu kontrol olabilir, adları değiştirilmemelidir.
-- Oyunun kendi iş akışı (`social-engine-quality.yml`): 20 tekrar dört makineye bölünmüştür; `simulation` işi hepsi geçerse geçer.
+- Oyunun kendi iş akışı (`social-engine-quality.yml`): 20 tekrar beş makineye bölünmüştür; `simulation` işi hepsi geçerse geçer.
 - `npm audit --audit-level=high` CI'de zorunludur; yeni bir uyarı bütün PR'ları düşürür. Çözüm genelde `npm audit fix` (yalnızca kilit dosyası).
 
 ## 4. Sınama anahtarları (yalnızca `?qa=1` ile)

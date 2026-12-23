@@ -48,7 +48,7 @@ BALANCE (denge oynadıysa) ve `docs/WEB_APP_SYNC_LEDGER.md` aynı PR'da güncell
 
 ## D1 Zaman ve düzen
 
-**Durum (23 Aralık 2026):** kurallar `social-engine-d1` dalında yazıldı; ekranlar, testler ve ölçümler sırada.
+**Durum: yapıldı, canlıda (23 Aralık 2026, PR #511).** Aşağıdakiler böyle çalışır; kodun notları HANDOFF.md "D1" bölümündedir.
 
 **Oyuncu ne yaşar.** Bir kez "7'de kalkarım, 9–17 çalışırım, evde yerim, salı akşamı koşarım" der. Sonra "Haftaya" basar; karakteri
 kendi yaşar, sokak akar. Songül davet edince saat durur: "Songül seni cuma 19:00 için çayda görmek istiyor." Cevap verir, devam eder.

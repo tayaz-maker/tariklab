@@ -189,7 +189,7 @@ export type Gig = {
   until: number; due: number;
 };
 /** Somebody the player has agreed to meet: when, where, and whether they have set out, arrived or been met. */
-export type Meet = { who: string; m: number; place: string; x: number; y: number; st: "soz" | "yolda" | "bekliyor"; /** At the player's own flat. */ home?: boolean; /** The minute they sat down to wait. */ at?: number; /** They have written that they are running late. */ late?: boolean };
+export type Meet = { who: string; m: number; place: string; x: number; y: number; st: "soz" | "yolda" | "bekliyor"; /** At the player's own flat. */ home?: boolean; /** The minute they sat down to wait. */ at?: number; /** They have written that they are running late. */ late?: boolean; /** How often the player has put it off. */ put?: number };
 /** Money between the player and a neighbour: above zero they owe the player, below it the player owes them. */
 export type Iou = { who: string; v: number; due: number };
 export type Phone = {
@@ -263,6 +263,33 @@ export type Closet = {
   trim: number;
 };
 
+// ---- the day as the player would have it (sim/routine.ts) ---------------------------------------------
+/** What each day is made of, and whether the character is living by it just now. */
+export type Routine = {
+  /** The character goes by it; the player's own hand on the stick takes the wheel back. */
+  on: boolean;
+  /** Minutes of the day: when the alarm rings and when the light goes out. */
+  wake: number;
+  bed: number;
+  /** What for, between which hours, on which days (bit 0 = Monday). */
+  work: { k: "cikar" | "kapi" | "balik" | "yok"; from: number; to: number; days: number };
+  food: "ev" | "disari" | "ucuz";
+  sport: { k: "idman" | "mac" | "kosu" | "halter" | "yok"; days: number };
+  free: "dost" | "kahve" | "sahil" | "ev";
+  /** What is said to an invitation: the player is asked, the character goes if they can, or says it will not do. */
+  invite: "sor" | "git" | "yok";
+  /** Rent, bills, medicine and groceries are seen to without asking, as long as there is money. */
+  pays: boolean;
+  /** What does not stop the passing of time: "selam", "mesaj", "para" or "saglik". */
+  quiet: string[];
+  /** What they are at. */
+  at: Chore | null;
+  /** When things were last done or last failed, by a short key. */
+  f: Record<string, number>;
+};
+/** One thing being done: what, how far along, until when it is worth trying, and where or with whom. */
+export type Chore = { k: string; st: number; until: number; x?: number; y?: number; who?: string; n?: number; /** The tick to wait for before the next word or move. */ t?: number; /** Ticks without getting anywhere, and where that was. */ still?: number; lx?: number; ly?: number; /** What is left of the way there, and the cell it leads to. */ way?: number[]; to?: number };
+
 export type Player = {
   name: string;
   look: Look;
@@ -333,6 +360,7 @@ export type Player = {
   /** Buying and selling second hand. */
   elden: Elden;
   crew: Crew;
+  routine: Routine;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };

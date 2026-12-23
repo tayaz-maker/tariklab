@@ -2774,6 +2774,15 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the game itself; nothing in `public/` or `src/` is touched.
 - Native follow-up: no.
 
+## 2026-12-23 — SOCIAL ENGINE: time and order (package D1)
+
+- **What:** the player sets up a daily routine once (when to get up and go to bed, work, food, sport, free time, what to do about invitations) and the character lives it. "Yarına", "haftaya" and "aya" let the days go by for real; the page can be stopped at any time. When something matters (a message, an invitation, a raid, a bill, the rent, illness, a hearing, a debt, a fight) time stands still, says why in one sentence and takes the player there. A new agenda holds promises, which can be put off, bargained over, called off or broken, and each is remembered. A few sentences tell what the time that went by was like.
+- **Where:** a press on the clock, or N; "Ajanda" and "Zaman" on the telephone. Closed on the first day, offered by itself on the second morning.
+- **Rules:** nothing is reckoned in a shorter way. The routine uses the same doors as the player's hand, and a week it lived can be pressed again by hand and ends in the same world.
+- **Also:** neighbours find the shortest way, always, and faster; Tab goes round inside an open page instead of closing it; the goal's arrow keeps off the button at a desk; the water is still shown as the place to fish while Kaptan is away from his stall.
+- **Unchanged:** the look, the opening and the first day, the save version (11); saves of versions 9, 10 and 11 open and go on.
+- **Proof:** `tests/time.test.ts`, `tests/watcher.ts` (200 lives, nothing missed), `scripts/social-engine/time.mjs` (a week in under five seconds on a processor slowed down four times), `docs/social-engine/BALANCE.md`.
+
 ## 2026-12-23 — Apartman: a year as the building's manager
 
 - **Why:** the desk was a dashboard of three cards and a grid of boxes under a small 3D map. The game is about neighbours, so every screen is now a place in one expensive old block: a story at the door, a wall of portrait doorbells, a ledger on good paper, a group chat, a green marble hall for the meeting, a fashion magazine for a wall newspaper and a school report card.
