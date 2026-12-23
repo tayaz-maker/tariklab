@@ -87,7 +87,7 @@ if (of("duzen").length && last.length && span === 30) {
 if (of("kariyer").length && of("durust").length && span === 30) {
   const q = of("kariyer"),
     v = quantile(q.map((r) => at(r, marks.length - 1)), 0.5) / Math.max(1, quantile(of("durust").map((r) => at(r, marks.length - 1)), 0.5));
-  verdict.push(`Kadrolu işi olan ${days}. günde gündelik dürüst işin ${v.toFixed(2).replace(".", ",")} katında (istenen 0,8–1,3)${days >= 360 ? `; hayatların ${share(q, (r) => r.rose)}'inde en az bir basamak çıkıldı (istenen en az %70)` : ""}.`);
+  verdict.push(`Kadrolu işi olan ${days}. günde gündelik dürüst işin ${v.toFixed(2).replace(".", ",")} katında (istenen 0,8–1,3)${days >= 360 ? `; ilk yılda bir basamak çıkanların payı ${share(q, (r) => r.rose && r.rose <= 365)} (istenen en az %70)` : ""}.`);
 }
 if (last.length > 1 && span === 30) verdict.push(`${days}. günde en çok kazandıran yol ${NAMES[last[0].p]}, ikinci ${NAMES[last[1].p]}: ${(last[0].v / Math.max(1, last[1].v)).toFixed(2).replace(".", ",")} kat (istenen en çok 2).`);
 if (span === 7 && honest.length && of("suc").length) {

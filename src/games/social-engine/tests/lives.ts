@@ -63,8 +63,8 @@ export type Result = {
   moral: number;
   health: number;
   itibar: number;
-  /** Whether a rung was climbed in some post. */
-  rose: boolean;
+  /** The day on which a first rung was climbed in some post; 0: none was. */
+  rose: number;
   earned: Record<string, number>;
   spent: Record<string, number>;
 };
@@ -109,7 +109,7 @@ export class Life {
     this.path = path;
     this.start = minuteOf(this.w);
     this.end = this.start + days * DAY;
-    this.res = { path, seed, origin, days, over: null, worth: [], weeks: [this.worth()], first: false, onTime: false, rents: 0, owed: 0, inside: 0, arrests: 0, sabika: 0, moral: 0, health: 0, itibar: 0, rose: false, earned: {}, spent: {} };
+    this.res = { path, seed, origin, days, over: null, worth: [], weeks: [this.worth()], first: false, onTime: false, rents: 0, owed: 0, inside: 0, arrests: 0, sabika: 0, moral: 0, health: 0, itibar: 0, rose: 0, earned: {}, spent: {} };
   }
 
   // ---- the clock and the books ------------------------------------------------------------------------------------
@@ -131,6 +131,7 @@ export class Life {
     const { p, res } = this,
       gone = this.m - this.start;
     if (p.held === "cezaevi" || p.held === "tutuklu" || p.held === "nezaret") res.inside += 1 / DAY;
+    if (!res.rose && p.done.terfi) res.rose = Math.ceil(gone / DAY);
     if (gone > 0 && gone % (30 * DAY) === 0 && res.worth.length < gone / (30 * DAY)) res.worth.push(this.worth());
     if (gone % (7 * DAY) === 0 && res.weeks.length < Math.min(9, gone / (7 * DAY) + 1)) res.weeks.push(this.worth());
     const paid = p.done.rent ?? 0;
@@ -582,7 +583,6 @@ export class Life {
     res.moral = Math.round(p.stats.moral);
     res.health = Math.round(p.stats.saglik);
     res.itibar = Math.round(p.stats.itibar);
-    res.rose = (p.done.terfi ?? 0) > 0;
     res.inside = Math.round(res.inside * 10) / 10;
     while (res.worth.length < res.days / 30) res.worth.push(this.worth());
     return res;
