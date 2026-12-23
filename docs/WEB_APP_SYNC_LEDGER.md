@@ -2483,9 +2483,9 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/fetret-harita-kabartma-browser.mjs` (names against the interface boxes), `scripts/fetret-arayuz-v2-browser.mjs` (decision and menu with the keyboard only).
 - Native follow-up: no.
 
-### 2026-12-23 — FETRET publication note (#480)
+### 2026-12-23 — Publication note for #480, #476 and #483
 
-- Workers Builds refused main `529928c5` (#480, FETRET) and then `6fde9f69` (#476, SOCIAL ENGINE): several sessions' test runs shared the machines, and the exact-main `ci.yml` runs were still going when the build's 15-minute wait ended. The run of `529928c5` passed afterwards. This docs-only merge publishes the tree with both once the run of `6fde9f69` has passed too. No code changed; the release guard still requires this exact SHA's runs to pass.
+- Workers Builds refused main `529928c5` (#480, FETRET), `6fde9f69` (#476, SOCIAL ENGINE) and `e7e981c5` (#483, Racon Manager) one after another: several sessions' test runs shared the machines, and each exact-main `ci.yml` run was still going when the build's 15-minute wait ended. The runs of the first two passed afterwards. This docs-only merge publishes the tree with all three once the run of `e7e981c5` has passed too. No code changed; the release guard still requires this exact SHA's runs to pass.
 
 ## 2026-12-22 — ADDICTED v15.2: realism and consistency
 
