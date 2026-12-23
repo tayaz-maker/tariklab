@@ -151,7 +151,7 @@
 .oneri-simge .ikon { position: relative; width: 42px; height: 42px; padding: 9px; border-radius: 50%; background: rgb(10 16 21 / .72); color: var(--altin); box-shadow: 0 0 0 1px rgb(240 194 123 / .5), 0 4px 14px rgb(0 0 0 / .4); }
 .oneri-simge.s-dosya .ikon, .oneri-simge.s-risk .ikon { color: #ff9a8c; box-shadow: 0 0 0 1px rgb(255 138 122 / .6), 0 4px 14px rgb(0 0 0 / .4); }
 .oneri-ad { align-self: end; }
-.oneri-ad strong { display: block; font: 660 17px/1.25 var(--govde); text-wrap: balance; }
+.oneri-ad strong { display: block; overflow-wrap: anywhere; font: 660 17px/1.25 var(--govde); text-wrap: balance; }
 .oneri-ad small { display: block; margin-top: 1px; font-size: 14px; line-height: 1.35; color: var(--murekkep-2); }
 .oneri-etki { display: flex; flex-wrap: wrap; align-self: start; gap: 5px; }
 .oneri:active { transform: scale(.985); }
@@ -188,6 +188,12 @@
   .gecen:hover { background: rgb(255 236 208 / .1); }
   .igne:not(.acil):hover { border-color: var(--altin); }
 }
+/* one row of sums: what does not fit whole is left out from the end, never cut or pushed over the date */
+@media (min-width: 1000px) {
+  .life-status { flex: 1 1 0; min-width: 0; flex-wrap: wrap; align-content: flex-start; height: 56px; padding: 2px 0 0 2px; overflow: hidden; }
+  .life-status > div { height: 52px; align-content: end; }
+  .life-status > div:nth-child(2) dd { font-size: min(30px, calc(420px / var(--harf, 10))); }
+}
 @media (max-width: 1240px) {
   .ev { grid-template-columns: minmax(0, 1fr) 372px; }
   .life-status { gap: 6px 22px; }
@@ -202,6 +208,9 @@
 .game-frame[data-ekran="son"] .kimlik { cursor: default; }
 .game-frame[data-ekran="son"] { padding-left: 0; }
 .game-frame[data-ekran="son"] .side-nav:not(.is-expanded) { left: auto; right: 24px; top: 14px; bottom: auto; width: 72px; padding: 0; }
+
+/* a small laptop: the calendar already tells the date, the sum gets the room */
+@media (min-width: 1000px) and (max-width: 1240px) { .game-frame[data-ekran="dashboard"] .top-meta { display: none; } .game-frame[data-ekran="dashboard"] .life-status { margin-right: 176px; } }
 
 /* phones and small tablets: one hand, one screen */
 @media (max-width: 999px) {
