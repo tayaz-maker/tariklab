@@ -7682,7 +7682,7 @@
     },
     {
       "path": "public/games/racon/arayuz.css",
-      "sha256": "7f700aae6afcf6c8b8b6cab8375f99145f5e9eff416fbd8c78c645f3dc90010c"
+      "sha256": "f18deb92fbeda2d62dc540e50b2bdf15a19df99292b1bf7a6d5a85e6493dbb61"
     },
     {
       "path": "public/games/racon/cizim.js",
@@ -7694,7 +7694,7 @@
     },
     {
       "path": "public/games/racon/dil-en.json",
-      "sha256": "92ae7c0d9338ad8f61e7dc83612e1ed08332d20d7ee113c0903179f1ec954e21"
+      "sha256": "84824a7d902175e1999a82d930d4fc54a4b7978a80dccf203dd35e7a3334f390"
     },
     {
       "path": "public/games/racon/dil.js",
@@ -7702,7 +7702,7 @@
     },
     {
       "path": "public/games/racon/index.html",
-      "sha256": "75cef4523f657a84fd9cb81d1622245e92663ab6d24871b1c2a7c3c548af8e41"
+      "sha256": "cddba9c47575d1187e4a864ea0bde735f38dd5065c985fad935b42315a9567bb"
     },
     {
       "path": "public/games/racon/kopru.js",
