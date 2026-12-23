@@ -64,3 +64,7 @@ test('the calendar opens the next waiting entry and marks the dead with nothing 
  g.ev('S.men[0].kus=true;');assert.match(g.ev('drawAdamlar()'),/kuskun/);
  g.ev('S.men[0].durum="olu";');assert.doesNotMatch(g.ev('drawAdamlar()'),/kuskun/);
 });
+test('an empty desk says so and leads on',()=>{
+ const g=game();g.ev('S.inbox=[];UI.inboxId="";');const html=g.ev('drawOlaylar()');
+ assert.match(html,/Masa temiz\./);assert.match(html,/data-act="nav" data-id="isler"/);assert.match(html,/data-act="nav" data-id="harita"/);
+});

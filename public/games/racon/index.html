@@ -269,7 +269,7 @@
     { id: "siralama", label: "Sıralama", ico: "siralama" }
   ];
   var LOCKED_NAV = [
-    { id: "mahalleler", label: "Çoklu mahalle", stage: "Ağabey" },
+    { id: "mahalleler", label: "Semtler", stage: "Ağabey" },
     { id: "ekip", label: "Alt ekip", stage: "Ağabey" },
     { id: "aklama", label: "Aklama", stage: "Ağabey" },
     { id: "savci", label: "Savcı", stage: "Ağabey" },
@@ -4568,6 +4568,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     applyNavMode();
     el.classList.toggle("acik", acik);
     el.innerHTML = html;
+    el.classList.toggle("dolu", el.querySelectorAll(".navbtn[data-id]").length > 12); // districts, sub crew and the desk came in
     var perde = document.getElementById("nav-perde");
     if (perde) perde.hidden = !acik;
   }
@@ -4923,7 +4924,11 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
         '<div><p class="ttl">' + esc(kagitBaslik(it)) + '</p><div class="hr"></div><p>' + esc(raconText(it.body)) + "</p>" + (randevu ? "" : ipucu) + "</div>" +
         (randevu ? ipucu : "") + '<div class="acts">' + acts + "</div></div></article>";
     } else {
-      sheet = '<div class="kagit paper bos-kart"><span class="dim">' + (listSrc.length ? "Kâğıt seç." : "Kâğıt yok.") + "</span></div>";
+      sheet = listSrc.length ? '<div class="kagit paper bos-kart"><span class="dim">Kâğıt seç.</span></div>'
+        : '<div class="kagit paper bos-kart"><div><p class="ttl">' + esc(tx("Masa temiz.", "The desk is clear.", "Biurko jest puste.")) + "</p><p>" +
+          esc(tx("Bugün kapıyı çalan yok. Sokağı yokla ya da bir iş kur.", "Nobody knocked today. Look in on the streets or set up a job.", "Dziś nikt nie zapukał. Zajrzyj na ulice albo ustaw robotę.")) + '</p><div class="acts">' +
+          '<button type="button" class="btn" data-act="nav" data-id="isler">' + esc(tx("İş kur", "Set up a job", "Ustaw robotę")) + "</button>" +
+          '<button type="button" class="btn ghost" data-act="nav" data-id="harita">' + esc(tx("Haritaya bak", "Look at the map", "Zobacz mapę")) + "</button></div></div></div>";
     }
     var okun = okunmamis();
     return '<div class="masa-olay"><section class="list-kap"><p class="sirada"><span>' + esc(m0.gazete ? tx(m0.karar.length ? m0.karar.length + " karar bekliyor" : "Karar bekleyen yok", m0.karar.length ? m0.karar.length + " decisions waiting" : "Nothing to decide", m0.karar.length ? "Decyzje do podjęcia: " + m0.karar.length : "Brak decyzji") : tx(listSrc.length + " kâğıt", listSrc.length + " papers", "Dokumentów: " + listSrc.length)) + "</span><span>" +

@@ -3,7 +3,7 @@
   "sourceArchiveSha": "a31c85940f1fa5e54b68ca4887dfdc5631a072ff",
   "path": "public/games/racon/index.html",
   "originalSha256": "aa8e7fba1b2ce993a0d837b7c795f6b64e87e123c426f3f3d78b3f630ab0068b",
-  "currentSha256": "3b9a3b48cb4d4898c2f160ee439b7d5c9c3a4ac2636162f148e44783336bb4f1",
+  "currentSha256": "8b31b90568313264f6dcbd7e324f332db682f05ba551da2bbb00c2615a0981fb",
   "change": "Racon C: render-only language closure, original source and persisted canonical story unchanged. Then the shared liveliness layer (games/shared/canlilik) is loaded from <head>; game source, rules and saves unchanged. Since 2026-12-23: the living neighbourhood release (new screens, crew fit, balance, events, languages; docs/racon/YASAYAN-MAHALLE.md); save format and canonical stories unchanged.",
   "alsoChanged": [
     {
