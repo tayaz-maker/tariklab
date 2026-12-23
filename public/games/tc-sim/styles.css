@@ -287,16 +287,16 @@ summary::-webkit-details-marker { display: none; }
 .management-deck > summary { font: 700 16px/1.3 var(--govde) !important; }
 
 /* a story asks for an answer */
-.event-backdrop, .help-backdrop, .kagit-perde { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgb(28 27 25 / .58); }
+.event-backdrop, .olay-iz, .help-backdrop, .kagit-perde { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgb(28 27 25 / .58); }
 .event-card:focus, .help-card:focus, .kagit-kart:focus { outline: none; }
-.event-card { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); width: min(1080px, 100%); height: min(640px, calc(100dvh - 48px)); overflow: hidden; background: var(--zemin, var(--duvar)); border-radius: 6px; box-shadow: 0 20px 60px rgb(28 27 25 / .5); animation: olay-gel 320ms var(--cikis); }
+:is(.event-card, .olay-iz-kart) { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); width: min(1080px, 100%); height: min(640px, calc(100dvh - 48px)); overflow: hidden; background: var(--zemin, var(--duvar)); border-radius: 6px; box-shadow: 0 20px 60px rgb(28 27 25 / .5); animation: olay-gel 320ms var(--cikis); }
 .olay-sahne { position: relative; min-width: 0; min-height: 0; animation: olay-ac 420ms ease-out; }
 .olay-kagit { display: grid; align-content: safe center; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 26px 28px 28px; background: var(--kagit); box-shadow: 0 0 34px rgb(28 27 25 / .22); }
 .olay-kim { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding-bottom: 14px; border-bottom: 2px solid var(--murekkep); }
 .olay-kim .vesika { flex: none; width: 60px; height: 66px; }
 .olay-kim b { display: block; font: 800 18px/1.25 var(--baslik); overflow-wrap: anywhere; }
 .olay-kim small { display: block; font-size: 15px; line-height: 1.35; color: var(--murekkep-2); }
-.event-card h2 { font-size: 27px; font-weight: 900; line-height: 1.15; letter-spacing: -.01em; margin-bottom: 8px; }
+:is(.event-card, .olay-iz-kart) h2 { font-size: 27px; font-weight: 900; line-height: 1.15; letter-spacing: -.01em; margin-bottom: 8px; }
 .olay-metin p { font-size: 17px; line-height: 1.5; }
 .event-choices { display: grid; gap: 8px; margin-top: 18px; }
 .event-choice { display: grid; justify-items: start; justify-content: stretch; align-content: center; gap: 5px; min-height: 60px; padding: 11px 14px; text-align: left; }
@@ -311,17 +311,17 @@ summary::-webkit-details-marker { display: none; }
 .oda-kopya { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (max-width: 760px), (max-height: 480px) and (max-width: 860px) {
   .olay-perde { padding: 0; background: var(--zemin, var(--duvar)); }
-  .olay-perde .event-card { grid-template: minmax(30dvh, 1fr) auto / minmax(0, 1fr); width: 100%; height: 100dvh; max-height: none; border-radius: 0; box-shadow: none; animation: none; background: none; }
+  .olay-perde :is(.event-card, .olay-iz-kart) { grid-template: minmax(30dvh, 1fr) auto / minmax(0, 1fr); width: 100%; height: 100dvh; max-height: none; border-radius: 0; box-shadow: none; animation: none; background: none; }
   .olay-kagit { display: block; max-height: 66dvh; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; box-shadow: 0 -2px 10px rgb(28 27 25 / .16); animation: olay-yuksel 340ms var(--cikis); }
   .olay-kim { margin-bottom: 11px; padding-bottom: 10px; }
   .olay-kim .vesika { width: 46px; height: 50px; }
-  .event-card h2 { font-size: 23px; margin-bottom: 6px; }
+  :is(.event-card, .olay-iz-kart) h2 { font-size: 23px; margin-bottom: 6px; }
   .olay-metin p { font-size: 16px; line-height: 1.45; margin-bottom: 8px; }
   .event-choices { margin-top: 12px; gap: 7px; }
   .event-choice { min-height: 54px; padding: 9px 12px; }
 }
 @keyframes olay-yuksel { from { transform: translateY(40%); opacity: .4; } }
-@media (min-width: 480px) and (max-width: 860px) and (max-height: 480px) { .olay-perde .event-card { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.15fr); } .olay-kagit { max-height: none; height: 100dvh; border-radius: 0; } }
+@media (min-width: 480px) and (max-width: 860px) and (max-height: 480px) { .olay-perde :is(.event-card, .olay-iz-kart) { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.15fr); } .olay-kagit { max-height: none; height: 100dvh; border-radius: 0; } }
 .kagit-kart { width: min(460px, 100%); max-height: calc(100dvh - 48px); overflow-y: auto; padding: 0 22px 22px; background: var(--kagit); border-radius: 3px; box-shadow: 0 20px 60px rgb(28 27 25 / .5); }
 .kagit-kart header { display: flex; align-items: center; justify-content: space-between; margin: 0 -22px 14px; padding: 6px 8px 6px 22px; background: var(--kirmizi); color: #fff; font: 800 16px/1.2 var(--baslik); }
 .kapat { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: inherit; font: 400 28px/1 var(--govde); cursor: pointer; }
@@ -462,7 +462,9 @@ html.embedded .start-wrap .start-exit { display: none; }
   .workspace { padding: 14px 16px 26px; border-radius: 0; box-shadow: none; min-height: calc(100dvh - var(--serit, 52px) - var(--alt, 58px)); }
   .workspace:has(> .sekmeler) { margin-top: 0; padding-top: 58px; }
   .workspace > .sekmeler { left: 0; right: 0; top: 0; bottom: auto; background: var(--duvar); }
-  .workspace:not([data-screen="dashboard"]) > .workspace-head { align-items: center; gap: 12px; padding-bottom: 12px; }
+  .workspace:not([data-screen="dashboard"]) > .workspace-head { align-items: flex-start; gap: 12px; padding-bottom: 12px; }
+  /* the first line stands level with the calendar tab (46px), one line or two */
+  .workspace:not([data-screen="dashboard"]) > .workspace-head h1 { padding-top: calc((46px - 1.1em) / 2); }
   .workspace-head h1 { font-size: 25px; min-width: 0; overflow-wrap: break-word; }
   .tc-page-regions:has(> .management-inspector) { display: block; }
   .management-inspector { display: none; }

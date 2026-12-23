@@ -101,7 +101,8 @@ export function olayBagla(root, state, id) {
 export function olayKapanir(old, root) {
   if (!old?.animate || !root?.append || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const ghost = old.cloneNode(true);
-  ghost.removeAttribute("role"); ghost.setAttribute("aria-hidden", "true"); ghost.inert = true; ghost.classList.add("gidiyor");
+  ghost.removeAttribute("role"); ghost.setAttribute("aria-hidden", "true"); ghost.inert = true; ghost.classList.replace("event-backdrop", "olay-iz"); ghost.classList.add("gidiyor"); // a trace, no longer a window
+  ghost.querySelector(".event-card")?.classList.replace("event-card", "olay-iz-kart");
   ghost.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id")); ghost.querySelectorAll("button").forEach((el) => el.remove()); ghost.querySelector("[role=dialog]")?.removeAttribute("role");
   root.append(ghost);
   ghost.querySelector(".olay-kagit")?.animate([{ transform: "none" }, { transform: "translateY(26px)" }], { duration: 240, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });

@@ -248,6 +248,11 @@
 @media (max-width: 999px) and (min-height: 760px) { .workspace[data-screen="dashboard"] { --kagit-boy: 332px; } .workspace[data-screen="dashboard"] .yaprak { width: 108px; height: 128px; font-size: 14px; } .oneri { min-height: 54px; } }
 @media (max-width: 360px) { .game-frame:not([data-ekran="dashboard"]) .kimlik-ad { display: none; } .ev-alt .button { padding: 0 7px; font-size: 13px; } .oneri-etki .etki:nth-child(n + 2) { display: none; } .kimlik-ad b { max-width: 9ch; } }
 @media (min-width: 600px) and (max-width: 999px) { .ev-kagit { max-width: 620px; margin: 0 auto; } .workspace[data-screen="dashboard"] > .workspace-head { right: max(12px, calc(50% - 298px)); } .beden { left: max(14px, calc(50% - 300px)); } }
+/* the note about a new job lies on the room; it pushes nothing and never hides under the calendar */
+.workspace[data-screen="dashboard"] > .job-start-moment { position: absolute; z-index: 7; left: 0; top: 0; width: min(440px, calc(100% - 470px)); max-height: calc(100% - 12px); margin: 0; overflow-y: auto; box-shadow: 0 10px 28px rgb(28 27 25 / .28); }
+.workspace[data-screen="dashboard"] > .job-start-moment .job-start-moment__periods { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.workspace[data-screen="dashboard"]:has(> .job-start-moment) .ev-igneler { display: none; }
+@media (max-width: 999px) { .workspace[data-screen="dashboard"] > .job-start-moment { left: 10px; right: 10px; top: 4px; width: auto; max-height: calc(100% - var(--kagit-boy) - 34px); padding: 12px 14px; overscroll-behavior: contain; } }
 /* the question of the year needs a taller sheet and no calendar to tear */
 .workspace[data-screen="dashboard"]:has(.yil-acik) > .workspace-head { visibility: hidden; }
 .ev.yil-acik { grid-template-columns: minmax(0, 1fr) 500px; }

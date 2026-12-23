@@ -1,4 +1,4 @@
-import {navigateTc, revealTcNavigation} from './tc-sim-browser-navigation.mjs';
+import {navigateTc, openTcFolds, revealTcNavigation, saveTc} from './tc-sim-browser-navigation.mjs';
 import {syncGameDate} from "../public/games/tc-sim/js/game-date.js";
 import {openShop} from "../public/games/tc-sim/js/quarters.js";
 import {getMonthlyEmploymentIncome,getWeeklyLifeLoad} from '../public/games/tc-sim/js/life.js';
@@ -61,37 +61,43 @@ try {
   for (const {language, width, reduced, view} of cases) {
     const context = await browser.newContext({ viewport: { width, height: width === 1440 ? 900 : 844 }, reducedMotion: reduced ? "reduce" : "no-preference" });
     const page = await context.newPage(), errors = [], external = [], dashboardLayout = [], localizedControls = [];
+    // The calendar leaf ends the week on every screen; the week's free time is written
+    // on the home sheet and kept in the status list that every screen carries.
     const expectedControls = {
-      tr: { button: "Haftayı değerlendir", time: "Zaman / odak", heading: "Zamanını nasıl kullandın?" },
-      en: { button: "Review the week", time: "Time / focus", heading: "How did you use your time?" },
-      pl: { button: "Podsumuj tydzień", time: "Czas / uwaga", heading: "Jak wykorzystałeś swój czas?" },
+      tr: { button: "Haftayı bitir", time: "Kalan karar", heading: "Zamanını nasıl kullandın?", free: /^(\d+ işe vaktin var|Bu haftanın vakti doldu)$/ },
+      en: { button: "End the week", time: "Decisions left", heading: "How did you use your time?", free: /^(Time for \d+ more|This week is full)$/ },
+      pl: { button: "Zakończ tydzień", time: "Pozostałe decyzje", heading: "Jak wykorzystałeś swój czas?", free: /^(Czas na \d+ rzecz(y)?|Ten tydzień jest pełny)$/ },
     }[language];
     const inspectControls = async phase => {
       // The weekly form now has its own canonical screen; every locale is checked
       // there by the shared menu contract in the CI UX gate.
       const headingRequired = await page.locator('.workspace[data-screen="decisions"]').count() > 0;
       const capture = () => {
-        const time = document.querySelector(".week-control > span");
-        return { language: window.tlabI18n.getLang(), button: document.querySelector("#advance-week")?.textContent.trim(),
-          time: time && Array.from(time.childNodes).filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join("").trim(),
-          counter: time?.querySelector("b")?.textContent.trim(), heading: document.querySelector(".week-panel .panel-head h2")?.textContent.trim() ?? null };
+        const status = [...document.querySelectorAll(".life-status > div")].at(-1);
+        return { language: window.tlabI18n.getLang(), button: document.querySelector("#advance-week .yaprak-emir")?.textContent.trim(), name: document.querySelector("#advance-week")?.getAttribute("aria-label"),
+          time: status?.querySelector("dt")?.textContent.trim(), counter: status?.querySelector("dd")?.textContent.trim(),
+          free: document.querySelector(".zaman b")?.textContent.trim() ?? null, heading: document.querySelector(".week-panel .panel-head h2")?.textContent.trim() ?? null };
       };
       try {
         await page.waitForFunction(({ expected, language, headingRequired }) => {
-          const time = document.querySelector(".week-control > span");
-          const label = time && Array.from(time.childNodes).filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join("").trim();
-          return window.tlabI18n.getLang() === language && document.querySelector("#advance-week")?.textContent.trim() === expected.button && label === expected.time
+          const label = [...document.querySelectorAll(".life-status > div")].at(-1)?.querySelector("dt")?.textContent.trim();
+          return window.tlabI18n.getLang() === language && document.querySelector("#advance-week .yaprak-emir")?.textContent.trim() === expected.button && label === expected.time
             && (!headingRequired || document.querySelector(".week-panel .panel-head h2")?.textContent.trim() === expected.heading);
-        }, { expected: expectedControls, language, headingRequired }, { timeout: 5000 });
+        }, { expected: { ...expectedControls, free: undefined }, language, headingRequired }, { timeout: 5000 });
       } finally {
         const actual = await page.evaluate(capture);
         localizedControls.push({ phase, ...actual });
         controlMeasurements.push({ expectedLanguage: language, width, reduced, view, phase, ...actual });
       }
+      const latest = localizedControls.at(-1);
       assert.equal(await page.locator("#advance-week").isVisible(), true, "translated primary control is visible");
-      assert.equal(await page.locator(".week-control > span").isVisible(), true, "translated time/focus HUD is visible");
+      assert.equal(latest.name, expectedControls.button, "the leaf says the same thing to a screen reader");
+      if (await page.locator('.workspace[data-screen="dashboard"]').count()) {
+        assert.equal(await page.locator(".zaman b").isVisible(), true, "the week's free time is visible");
+        assert.match(latest.free, expectedControls.free, "the week's free time is translated");
+      }
       if (headingRequired) assert.equal(await page.locator(".week-panel .panel-head h2").isVisible(), true, "translated week heading is visible");
-      assert.match(localizedControls.at(-1).counter, /^\d+ \/ \d+$/, "localized HUD retains its actual usage counter");
+      assert.match(latest.counter, /^\d+$/, "the status list retains the actual count of free slots");
     };
     const cacheAssets = [...modules, `${origin}/games/tc-sim/js/bank-record.js?v=10`, `${origin}/games/tc-sim/js/banks-presentation.js?v=10`, `${origin}/i18n/expansion-en.js`, ...(language === "pl" ? [`${origin}/i18n/pl/tc-sim.json`] : [])];
     const inspectDashboard = async phase => {
@@ -155,7 +161,7 @@ try {
     assert.equal(await moment.evaluate(el => el.parentElement.classList.contains("workspace") && !el.closest(".management-inspector, .management-deck, [hidden], [inert]")), true, "result must stay outside hidden inspectors/ledgers");
     assert.equal(await moment.getAttribute("role"), "status");
     assert.equal(await page.evaluate(() => window.tlabI18n.getLang()), language, "actual UI language matches the matrix");
-    assert.equal(await moment.locator(".job-start-moment__head strong").textContent(), {tr:"İŞ BAŞLADI",en:"JOB STARTED",pl:"PRACA ROZPOCZĘTA"}[language], "actual outcome heading is translated");
+    assert.equal(await moment.locator(".job-start-moment__head strong").textContent(), {tr:"İşe başladın",en:"You started work",pl:"Zaczynasz pracę"}[language], "actual outcome heading is translated");
     await inspectControls("after-decision");
     await dimensions();
     const close = moment.locator("[data-outcome-close]");
@@ -172,7 +178,7 @@ try {
     await page.setViewportSize({ width: 320, height: 844 }); await dimensions();
     await inspectDashboard("resize-320");
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 }); await dimensions();
-    await page.locator("#save-game").click();
+    await saveTc(page);
     assert.equal(await page.locator("[data-job-start-moment][role=status]").count(), 0, "save does not reannounce");
     // Read-only bank history stays localized/reachable in the existing finance
     // panel, at each matrix width and language, without writing a save.
@@ -213,7 +219,7 @@ try {
     await inspectControls("offline-reload");
     await page.screenshot({ path: `${out}/${stem}-reloaded.png`, fullPage: true });
     await inspectDashboard("offline-reload");
-    await page.locator("#save-game").click();
+    await saveTc(page);
     const offlineSaved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
     assert.deepEqual(saveFacts(offlineSaved), saveFacts(saved), "offline loaded game retains actual saved values");
     await dimensions();
@@ -226,7 +232,7 @@ try {
       localStorage.setItem("tc-sim-save", JSON.stringify(saved));
     }, { saved, key });
     await page.reload({ waitUntil: "networkidle" }); assertTargetOrigin(); await page.locator("#continue-game").click();
-    await page.locator("#save-game").click();
+    await saveTc(page);
     const migrated = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
     assert.equal(migrated.meta.saveVersion, 6);
     assert.deepEqual(saveFacts(migrated), saveFacts(saved), "synthetic v1 retains job, money and body after explicit save");
@@ -238,7 +244,7 @@ try {
     assert.equal(await page.locator("[data-job-start-moment]").count(), 0);
     if (language === "tr" && !reduced && view === "dashboard") {
       const storageBefore = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([key]) => key !== "tariklab.tc-sim.ui.v2"))));
-      let shellBaseline;
+      let shellBaseline, shellHome;
       for (const menu of ["dashboard", "inbox", "character", "calendar", "finance", "banks", "market", "career", "education", "people", "relationships", "home", "body", "history", "yearbook"]) {
         await navigate(menu);
         await page.evaluate(() => window.scrollTo(0, 0));
@@ -247,16 +253,23 @@ try {
             const node = document.querySelector(selector), rect = node.getBoundingClientRect();
             return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
           };
-          return { header: box(".game-topbar"), sidebar: box(".side-nav"), workspace: box(".workspace"), heading: box(".workspace-head h1"), regions: box(".tc-page-regions"),
+          // On phones the screens of one area share a tab strip above the heading.
+          const strip = document.querySelector(".sekmeler"), tabs = strip?.getClientRects().length ? strip.getBoundingClientRect().height + parseFloat(getComputedStyle(strip).marginBottom || 0) : 0;
+          return { tabs, header: box(".game-topbar"), sidebar: box(".side-nav"), workspace: box(".workspace"), heading: box(".workspace-head h1"), regions: box(".tc-page-regions"),
             scrollbarGutter: getComputedStyle(document.documentElement).scrollbarGutter,
             headingFont: getComputedStyle(document.querySelector(".workspace-head h1")).fontSize,
             overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             inspector: document.querySelector(".management-inspector") ? box(".management-inspector") : null };
         });
         shellMeasurements.push({ width, menu, ...geometry });
-        shellBaseline ||= geometry;
+        // Home is a room without page margins; it shares the header and the menu with the
+        // other screens, which are compared with each other in full.
+        const home = menu === "dashboard";
+        if (home) shellHome = geometry; else shellBaseline ||= geometry;
+        if (home) { assert.ok(geometry.overflow <= 1, `${width}/${menu}: horizontal overflow`); await page.screenshot({ path: `${out}/shell-${width}-${menu}.png`, fullPage: false }); continue; }
+        for (const region of ["header", "sidebar"]) for (const dimension of ["x", "width"]) assert.ok(Math.abs(geometry[region][dimension] - shellHome[region][dimension]) <= 1, `${width}/${menu}: ${region}.${dimension} differs from home`);
         for (const [region, dimensions] of Object.entries({ header: ["x", "y", "width", "height"], sidebar: ["x", "width"], workspace: ["x", "y", "width"], heading: ["x", "y"], regions: ["x", "width"] }))
-          for (const dimension of dimensions) assert.ok(Math.abs(geometry[region][dimension] - shellBaseline[region][dimension]) <= 1, `${width}/${menu}: ${region}.${dimension} shifted`);
+          for (const dimension of dimensions) { const strip = (value) => (region === "heading" && dimension === "y" ? value.tabs : 0); assert.ok(Math.abs(geometry[region][dimension] - strip(geometry) - shellBaseline[region][dimension] + strip(shellBaseline)) <= 1, `${width}/${menu}: ${region}.${dimension} shifted`); }
         if (width === 1440) assert.equal(geometry.scrollbarGutter, "auto", "Reference shell uses the complete viewport width; common grid tracks keep navigation stable");
         assert.equal(geometry.headingFont, shellBaseline.headingFont, `${menu}: heading hierarchy shifted`);
         assert.ok(geometry.overflow <= 1, `${width}/${menu}: horizontal overflow`);
@@ -281,14 +294,16 @@ try {
           await page.screenshot({ path: `${out}/body-interaction-${width}.png`, fullPage: true });
         }
         if (width === 1440 && menu === "career") {
-          await page.locator(".desk-row").last().click();
-          const detailBox = await page.locator(".management-inspector").boundingBox();
-          // Sticky panels legitimately meet their parent's bottom boundary.
-          // Verify reachability of the real action, not an always-visible header.
-          assert.ok(detailBox && detailBox.y < 900 && detailBox.y + detailBox.height > 0, "Detail region remains reachable after selecting the last job");
-          const action = page.locator(".desk-record:not([hidden]) button").last();
+          // Every job is one row that opens in place; the last one must be readable and its action reachable.
+          const jobs = page.locator(".workspace .satirlar > li > details");
+          assert.ok(await jobs.count() > 5, "jobs are listed as rows");
+          await openTcFolds(page);
+          const last = jobs.last();
+          if (await last.getAttribute("open") === null) await last.locator("summary").click();
+          const action = last.locator("button").last();
           await action.scrollIntoViewIfNeeded();
-          const actionBox = await action.boundingBox();
+          const detailBox = await last.boundingBox(), actionBox = await action.boundingBox();
+          assert.ok(detailBox && detailBox.width >= 480, "the open row uses the page width");
           assert.ok(actionBox && actionBox.y >= 0 && actionBox.y + actionBox.height <= 901, "Selected job action is reachable within the viewport");
           shellMeasurements.at(-1).deepList = { detailBox, actionBox };
           await page.screenshot({ path: `${out}/shell-${width}-career-detail.png`, fullPage: false });
@@ -398,6 +413,7 @@ try {
     await careerNav.click();
     const insurance=page.locator('[data-social-insurance]');
     assert.equal(await insurance.count(),1);
+    await openTcFolds(page);
     assert.ok((await insurance.innerText()).includes(["SGK / gözlenen çalışma","Social insurance / observed work","Ubezpieczenie społeczne / zaobserwowana praca"][["tr","en","pl"].indexOf(language)]));
     const insuredSave=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
     assert.equal(insuredSave.flags.socialInsurance.coveredWeeks,1);
