@@ -113,9 +113,9 @@ function recentlyResolved(depth, prefix, week, cooldown) {
 
 function debtTotal(state) {
   const wealthDebt = Number(state.wealth?.debts?.reduce?.((sum, debt) => sum + debtBalance(debt), 0)) || 0;
-  const socialDebt = (state.openCases || []).filter((x) => x.status !== "resolved" && x.type === "personal-debt").reduce((sum, x) => sum + (x.payload?.amount || 0), 0);
+  // Money lent to a friend is owed to the player; it is not a debt of theirs.
   const arrears = Math.max(0, Number(state.finances?.arrears) || 0);
-  return Math.max(0, Math.round(wealthDebt + socialDebt + arrears + bankTotals(state).cardDebt));
+  return Math.max(0, Math.round(wealthDebt + arrears + bankTotals(state).cardDebt));
 }
 
 export function economyCausality(state) {

@@ -363,7 +363,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
       const film = createSinema(T, renderer, { samples: 4 }), out = new T.WebGLRenderTarget(w, h, { depthBuffer: false }); film.size(w, h);
       Object.assign(film.U.pos, { value: 1.16 }); film.U.bloom.value = 0.22; film.U.vig.value = 0.42; film.U.grain.value = 0; film.U.focus.value = [0.5, 0.5, 0.2, 0.2];
       if (tam) { // the whole figure stands on a pool of light
-        s.background = new T.Color(0x18242d); film.U.vig.value = 0.2; film.U.pos.value = 1.05;
+        s.background = new T.Color(0x141c21); film.U.vig.value = 0.2; film.U.pos.value = 1.05;
         const g = new T.CircleGeometry(0.9, 48), n = g.attributes.position.count, c = new Float32Array(n * 3), A = new T.Color(0x6a5c4a), B = s.background; for (let i = 0; i < n; i++) { const q = i ? B : A; c.set([q.r, q.g, q.b], i * 3); } g.setAttribute("color", new T.BufferAttribute(c, 3)); const m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true })); m.rotation.x = -RY; m.position.y = -0.002; s.add(m);
         const g2 = new T.CircleGeometry(0.3, 40), c2 = new Float32Array(g2.attributes.position.count * 4).fill(0); c2[3] = 0.62; g2.setAttribute("color", new T.BufferAttribute(c2, 4)); const m2 = new T.Mesh(g2, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })); m2.rotation.x = -RY; m2.scale.set(1.15, 0.7, 1); m2.position.y = 0.001; s.add(m2);
       }

@@ -21,6 +21,7 @@ export const ODA_THREE_EXPORTS = [
   "BackSide",
   "BufferAttribute",
   "BufferGeometry",
+  "CircleGeometry",
   "CanvasTexture",
   "Color",
   "DataTexture",

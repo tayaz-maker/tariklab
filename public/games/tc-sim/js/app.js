@@ -126,6 +126,7 @@ import {
   getPersonalDebt,
   getRelationship,
   getRelationshipStage,
+  resolvePersonalDebt,
 } from "./social.js?v=10";
 import { kardesiAyir } from "./life-echo-events.js?v=10";
 import { getRelationshipContext } from "./depth2-systems.js?v=10";
@@ -545,7 +546,7 @@ function renderRelationshipsOverview() {
     <section class="panel"><div class="panel-head"><h2>${soz("Ailen", "Your family", "Twoja rodzina")}</h2></div>${close.map((person) => personRow(person, "data-open-person")).join("")}</section>
     ${renderMarriagePlanning()}
     ${renderAdultChoices()}
-    <section class="panel"><div class="panel-head"><h2>Sözler ve borçlar</h2><span>${obligationCount}</span></div>${obligationCount ? `${knownCases.map((item) => `<p class="open-case"><b>${escapeText(openCaseLabel(item))}</b><span>${escapeText(weeksAheadLabel(item.dueWeek))}</span></p>`).join("")}${personalDebts.map(({ person, debt }) => `<p class="open-case"><b>${escapeText(person.name)}: ${money(debt.payload.amount)} borçlu</b><span>Bekleniyor</span></p>`).join("")}` : `<p class="empty">Şu anda açık bir sosyal mesele yok.</p>`}</section>
+    <section class="panel"><div class="panel-head"><h2>Sözler ve borçlar</h2><span>${obligationCount}</span></div>${obligationCount ? `${knownCases.map((item) => `<p class="open-case"><b>${escapeText(openCaseLabel(item))}</b><span>${escapeText(weeksAheadLabel(item.dueWeek))}</span></p>`).join("")}${personalDebts.map(alacakSatiri).join("")}` : `<p class="empty">Şu anda açık bir sosyal mesele yok.</p>`}</section>
     <section class="panel"><div class="panel-head"><h2>Yakın zamanda olanlar</h2></div><div class="history">${recentDevelopments.length ? recentDevelopments.map(({ person, memory }) => `<div class="memory"><strong>${escapeText(person.name)}</strong> · ${escapeText(gameplayText(memory.text))}</div>`).join("") : `<p class="empty">Henüz kayda değer bir gelişme yok.</p>`}</div></section>
     ${kat("Bildiklerin", knownSecrets.map((secret) => `<p class="open-case"><b>${escapeText(secret.summary)}</b><span>${secret.status === "exposed" ? "Paylaşıldı" : "Sende kaldı"}</span></p>`).join(""), { simge: "kilit", sayi: knownSecrets.length })}
     ${kat("Hayatındaki farklı bakışlar", Object.entries(circles).map(([circle, label]) => `<p class="open-case"><b>${label}</b><span>${escapeText(getReputationContext(state, circle).label)}</span></p>`).join(""), { simge: "yildiz" })}
@@ -614,7 +615,7 @@ function renderWeekPlan(activeCases, projectedBalance) {
   });
   const week = state.time.absoluteWeek;
   const goal = plan.goal
-    ? `<strong>${escapeText(plan.goal.label)}</strong><small>İlerleme ${plan.goal.progress}% · ${plan.goal.wait ? `taahhüt karşılığı ${plan.goal.wait} hafta sonra` : `taahhüt ${plan.goal.streak}/${STREAK_PAYOFF} hafta`}</small>`
+    ? `<strong>${escapeText(hedefAdi(plan.goal.label))}</strong><small>İlerleme ${plan.goal.progress}% · ${plan.goal.wait ? `taahhüt karşılığı ${plan.goal.wait} hafta sonra` : `taahhüt ${plan.goal.streak}/${STREAK_PAYOFF} hafta`}</small>`
     : `<strong>Açık bir orta vadeli hedef yok</strong><small>Bir hedef açılınca seçimler ona bağlanır.</small>`;
   const pressure = plan.pressure
     ? `<strong>${escapeText(plan.pressure.text)}</strong>${plan.pressures.slice(1).map((p) => `<small>${escapeText(p.text)}</small>`).join("")}`
@@ -674,6 +675,23 @@ function icraFileLine() {
   return text ? `<p class="context-note">${escapeText(text)}</p>` : "";
 }
 
+/** Goals with a sum in them are kept in the game's own unit; they are read in the money of the year. */
+function hedefAdi(label) {
+  const sum = /([\d.]+) TL/.exec(label)?.[1];
+  if (!sum) return label;
+  const para = money(Number(sum.replaceAll(".", "")));
+  if (label.startsWith("Depozito için")) return soz(`Depozito için ${para} biriktir`, `Save ${para} for a deposit`, `Odłóż ${para} na kaucję`);
+  if (label.startsWith("Borcu azalt")) return soz(`Borcu azalt ve kenarda ${para} tut`, `Reduce your debt and keep ${para} in hand`, `Zmniejsz dług i trzymaj ${para} pod ręką`);
+  return label.replace(`${sum} TL`, para);
+}
+const yuzde = (value) => soz(`%${value}`, `${value}%`, `${value}%`);
+
+/** Money a friend owes: once it is due the player can ask for it or let it go. */
+function alacakSatiri({ person, debt }) {
+  const left = debt.dueWeek - state.time.absoluteWeek;
+  return `<div class="alacak"><span class="vesika">${portre(gorunumOf(state, person.id))}</span><p><b>${escapeText(person.name)}</b><small>${left > 0 ? soz(`${left} hafta sonra ödeyecek`, left === 1 ? "Will pay in 1 week" : `Will pay in ${left} weeks`, `Odda za ${left} tyg.`) : soz("Günü geldi, sormanı bekliyor", "It is due; somebody has to ask", "Termin minął; trzeba zapytać")}</small></p><strong>${money(debt.payload.amount)}</strong><div><button class="button" data-alacak="${escapeText(person.id)}" data-iste="1" ${left > 0 || state.events.active ? "disabled" : ""}>${soz("Parayı iste", "Ask for it", "Poproś o zwrot")}</button><button class="button button-quiet" data-alacak="${escapeText(person.id)}" ${state.events.active ? "disabled" : ""}>${soz("Boş ver, sil", "Let it go", "Daruj dług")}</button></div></div>`;
+}
+
 function renderDashboard(surface = "dashboard") {
   const depth = refreshLifeArcs(state);
   const causalEconomy = economyCausality(state);
@@ -683,7 +701,7 @@ function renderDashboard(surface = "dashboard") {
   const projectedBalance = state.finances.balance + monthly.income - monthly.expenses;
   const weekPlanHtml = renderWeekPlan(activeCases, projectedBalance);
   if (surface === "goals") return screenHead("goals") + `<section class="life-depth-panel">${kunye({ simge: "hedef", baslik: depth.phase === "opening" ? soz("Hayatını kuruyorsun", "Building your life", "Budujesz swoje życie") : depth.phase === "midgame" ? soz("Hayatın ortası", "The middle of your life", "Środek życia") : soz("Geriye ne kalacak?", "What will you leave behind?", "Co po tobie zostanie?"), alt: soz("Hayatının uzun vadeli gidişatı", "Where your life is heading", "Dokąd zmierza twoje życie"), ic: olcer(soz("Para rahatlığı", "How safe your money is", "Zapas pieniędzy"), Math.round(causalEconomy.safety), { kotu: causalEconomy.safety < 30 }) + olcer(soz("Zaman darlığı", "How short you are of time", "Brak czasu"), Math.round(causalEconomy.timePressure), { kotu: causalEconomy.timePressure > 65 }) })}
-      <section class="panel"><div class="panel-head"><h2>Hedefler</h2><span>${depth.goals.length}</span></div>${depth.goals.map((goal) => olcer(`${goal.priority ? `${escapeText(PRIORITY_OPTIONS[goal.priority])}: ` : ""}${escapeText(goal.label)}`, Math.round(goal.progress), { yazi: `%${Math.round(goal.progress)}` }).replace("body-row", "body-row hedef-satiri")).join("") || `<p class="empty">Şu anda ayrı bir orta vadeli hedef yok.</p>`}</section>
+      <section class="panel"><div class="panel-head"><h2>Hedefler</h2><span>${depth.goals.length}</span></div>${depth.goals.map((goal) => olcer(`${goal.priority ? `${escapeText(PRIORITY_OPTIONS[goal.priority])}: ` : ""}${escapeText(hedefAdi(goal.label))}`, Math.round(goal.progress), { yazi: yuzde(Math.round(goal.progress)) }).replace("body-row", "body-row hedef-satiri")).join("") || `<p class="empty">Şu anda ayrı bir orta vadeli hedef yok.</p>`}</section>
       <section class="panel"><div class="panel-head"><h2>${soz("Hayatının kolları", "The strands of your life", "Wątki twojego życia")}</h2></div><div class="kollar">${Object.values(depth.arcs).filter((arc) => arc.stage !== "start" || arc.unresolvedIssue).slice(0, 8).map((arc) => `<article class="kol a-${arc.stage}">${ikon({ career: "is", education: "okul", relationship: "kalp", family: "aile", finance: "para", housing: "anahtar", social: "insanlar", status: "yildiz", health: "nabiz", crisis: "simsek" }[arc.id] || "hedef")}<div><h3>${escapeText(phraseText(LIFE_ARC_LABELS[arc.id][0]))}</h3><p>${escapeText(arc.unresolvedIssue || arc.opportunities[0] || "Süreç açık")}</p></div><b>${escapeText({ development: soz("ilerliyor", "moving on", "w toku"), tension: soz("gergin", "tense", "napięcie"), crisis: soz("zor günler", "hard days", "trudne dni"), turning: soz("dönüm noktası", "turning point", "punkt zwrotny"), outcome: soz("sonuçlandı", "settled", "zakończone"), start: soz("başlangıç", "beginning", "początek") }[arc.stage])}</b></article>`).join("") || `<p class="empty">${soz("Birkaç hafta yaşa, burası dolar.", "Live a few weeks and this fills up.", "Przeżyj kilka tygodni, a to się zapełni.")}</p>`}</div></section>
       ${depth.echoes.length ? `<p class="result">${soz("Peşini bırakmayan karar", "A decision that follows you", "Decyzja, która wraca")}: ${escapeText(yankiAdi(depth.echoes.at(-1)))}</p>` : ""}</section>`;
   if (surface === "decisions") return screenHead("decisions") + `<section class="panel week-panel"><div class="panel-head"><h2>Zamanını nasıl kullandın?</h2><span>${escapeText(bankText(window.tlabI18n?.getLang?.() || "tr", `${remaining} işe vaktin var`, `Time for ${remaining} more`, `Czas na ${remaining} więcej`))}</span></div>${partnerFileLine()}${workplaceFileNote()}${riskFileLine()}${askerFileLine()}${icraFileLine()}${weekPlanHtml.top}<div class="decisions">${kararlarHtml(getAvailableDecisions(state), { gorsel: (id, card) => kartGorseli(state, id, card),
@@ -850,7 +868,7 @@ function varlikPaneli(worth, lang) {
   const parts = [["nakit", "Nakit", worth.cash], ["banka", bankText(lang, "Banka", "Bank", "Bank"), worth.bank || 0], ["yatirim", "Yatırım", worth.investments], ["ev", "Gayrimenkul", worth.property], ["esya", "Araç/eşya", worth.vehicle + worth.durables], ["is", "İşletme (tasfiye)", worth.business]];
   const all = parts.reduce((sum, [, , value]) => sum + Math.max(0, value), 0) || 1;
   return `<section class="panel varlik"><div class="panel-head"><h2>Net servet</h2><strong>${money(worth.total)}</strong></div><div class="varlik-serit" aria-hidden="true">${parts.filter(([, , value]) => value > 0).map(([id, , value]) => `<i class="v-${id}" style="flex-grow:${(value / all).toFixed(4)}"></i>`).join("")}</div>
-    <div class="detail-summary wealth-summary">${parts.map(([id, label, value]) => `<div class="v-${id}${value ? "" : " yok"}"><span>${label}</span><strong>${money(value)}</strong></div>`).join("")}<div class="v-borc${worth.debt ? "" : " yok"}"><span>Borç</span><strong>${worth.debt ? "−" : ""}${money(worth.debt)}</strong></div></div></section>`;
+    <div class="detail-summary wealth-summary">${parts.filter(([id, , value]) => value || id === "nakit" || id === "banka").map(([id, label, value]) => `<div class="v-${id}"><span>${label}</span><strong>${money(value)}</strong></div>`).join("")}<div class="v-borc"><span>Borç</span><strong>${worth.debt ? "−" : ""}${money(worth.debt)}</strong></div></div></section>`;
 }
 
 function renderFinance() {
@@ -864,17 +882,13 @@ function renderFinance() {
   );
   const friendLoanAmount = getFriendLoanAmount();
   const owedToPlayer = [
-    ...personalDebts.map(({ person, debt }) => ({
-      name: person.name,
-      amount: debt.payload.amount,
-    })),
     ...(friendLoan && friendLoanAmount ? [{ name: "Mehmet", amount: friendLoanAmount }] : []),
   ];
   const ledger = [...state.finances.ledger].reverse().slice(0, 40), lang = document.documentElement?.lang || "tr";
   const shop = state.flags.business, valuations = state.finances.ledger.filter((row) => row.category === "valuation").slice(-11);
   return screenHead("finance") + kunye({ simge: "para", baslik: soz("Kasanda", "In your pocket", "W portfelu"), alt: `${soz("Ay sonu tahmini", "Expected at month end", "Prognoza na koniec miesiąca")}: <b>${money(projectedBalance)}</b>`, tutar: money(state.finances.balance), ic: gelirGider(monthly) }) + `<div class="para-iki"><div>
     ${varlikPaneli(worth, lang)}
-    <section class="panel"><div class="panel-head"><h2>Borçların</h2><span>${money(worth.debt)}</span></div>${state.wealth.debts.length ? state.wealth.debts.map((d) => `<p class="open-case"><b>${d.type === "mortgage" ? "Ev borcu" : d.type === "vehicle" ? "Araç borcu" : "Kişisel borç"}</b><span>${money(debtBalance(d))} · aylık ${money(mortgageDue(d))}</span></p>`).join("") : `<p class="empty">Açık varlık borcun yok.</p>`}${owedToPlayer.length ? `<h3 class="ara-baslik">Sana borçlu olanlar</h3>${owedToPlayer.map((item) => `<p class="open-case"><b>${escapeText(item.name)}</b><span>${money(item.amount)}</span></p>`).join("")}` : ""}</section>
+    <section class="panel"><div class="panel-head"><h2>Borçların</h2><span>${money(worth.debt)}</span></div>${state.wealth.debts.length ? state.wealth.debts.map((d) => `<p class="open-case"><b>${d.type === "mortgage" ? "Ev borcu" : d.type === "vehicle" ? "Araç borcu" : "Kişisel borç"}</b><span>${money(debtBalance(d))} · aylık ${money(mortgageDue(d))}</span></p>`).join("") : `<p class="empty">Açık varlık borcun yok.</p>`}${owedToPlayer.length || personalDebts.length ? `<h3 class="ara-baslik">Sana borçlu olanlar</h3>${personalDebts.map(alacakSatiri).join("")}${owedToPlayer.map((item) => `<p class="open-case"><b>${escapeText(item.name)}</b><span>${money(item.amount)}</span></p>`).join("")}` : ""}</section>
     ${kat(soz("Aylık gelir ve giderin", "Your month in detail", "Twój miesiąc dokładnie"), `<p class="open-case"><b>Maaş</b><span>${money(monthly.salary)}</span></p>${monthly.retirementIncome ? `<p class="open-case"><b>Emeklilik</b><span>${money(monthly.retirementIncome)}</span></p>` : ""}${monthly.wealth.income ? `<p class="open-case"><b>Kira</b><span>${money(monthly.wealth.income)}</span></p>` : ""}<p class="open-case"><b>Konut</b><span>−${money(monthly.housing)}</span></p><p class="open-case"><b>Yaşam/varlık</b><span>−${money(monthly.wealth.expenses)}</span></p><p class="open-case"><b>Ulaşım</b><span>−${money(monthly.transport)}</span></p><p class="open-case"><b>Diğer</b><span>−${money(monthly.otherExpenses)}</span></p>${monthly.parenting ? `<p class="open-case"><b>Çocuk</b><span>−${money(monthly.parenting)}</span></p>` : ""}${monthly.tuition ? `<p class="open-case"><b>Eğitim</b><span>−${money(monthly.tuition)}</span></p>` : ""}`, { simge: "hesap", sayi: `${monthly.income >= monthly.expenses ? "+" : "−"}${money(Math.abs(monthly.income - monthly.expenses))}` })}
     ${kat(soz("Son kapanan ay", "The last closed month", "Ostatni zamknięty miesiąc"), renderMonthlyCashCard(state.finances.lastMonthClose, (value, receipt) => paraDili(formatPeriodMoney(value, receipt.year, `${receipt.year}-${String(receipt.month).padStart(2, "0")}-01`)), Math.max(0, getWeeklyActivityLimit(state) - state.weekly.used), lang), { simge: "takvim" })}
     ${kat("Gündelik düzen", `<p class="context-note">Daha yüksek standart yalnız daha fazla seçenek ve düzenli gider sağlar; mutluluk satın alınmaz.</p><div class="wealth-grid">${Object.entries(LIFESTYLE_TIERS).map(([id, tier]) => wealthButton("lifestyle", id, tier.label, `Aylık ${money(tier.monthly)}`, state.wealth.lifestyle === id)).join("")}</div>`, { simge: "cay", sayi: escapeText(LIFESTYLE_TIERS[state.wealth.lifestyle].label) })}
@@ -1414,6 +1428,12 @@ function render() {
     notice = result.message || result.reason;
     persist();
     render();
+  }));
+  document.querySelectorAll("[data-alacak]").forEach((button) => button.addEventListener("click", () => {
+    const person = getPerson(state, button.dataset.alacak), collected = button.dataset.iste === "1";
+    presentDecision(() => resolvePersonalDebt(state, button.dataset.alacak, { collected }));
+    notice = collected ? soz(`${person.name} borcunu ödedi. Biraz bozuldu.`, `${person.name} paid you back. It stung a little.`, `${person.name} oddał(a) dług. Trochę to zabolało.`) : soz(`${person.name} için borcu sildin. Bunu unutmayacak.`, `You let ${person.name} off the debt. That will be remembered.`, `Darowujesz dług. ${person.name} to zapamięta.`);
+    persist(); render();
   }));
   document.querySelectorAll("[data-credit]").forEach((button) => button.addEventListener("click", () => { const result = presentDecision(() => takeCredit(state, button.dataset.credit)); notice = result.message || result.reason; persist(); render(); }));
   document.querySelector("[data-repay-credit]")?.addEventListener("click", () => { const result = presentDecision(() => repayCredit(state)); notice = result.message || result.reason; persist(); render(); });

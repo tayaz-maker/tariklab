@@ -4,6 +4,7 @@
  * somewhere else for a moment; without it a picture of that place stays.
  * Words, choices and effects come from the event files untouched.
  */
+import { bedel } from "./bedel.js?v=10";
 import { olayYeri, soylenenTutar } from "../js/olay-yeri.js?v=10";
 import { childAge } from "../js/parenthood.js?v=10";
 import { etkiHtml } from "./karar.js?v=10";
@@ -71,7 +72,7 @@ function etiketle(label) {
   return { ad, ek: ek.map((part) => { const n = SAYI[/^(\p{L}+) (?:aktivite|activit)/u.exec(part.toLowerCase())?.[1]]; return n ? soz(`${n} işlik vakit`, `${n} ${n === 1 ? "slot" : "slots"} of your week`, `${n} ${n === 1 ? "miejsce" : "miejsca"} w tygodniu`) : part; }) };
 }
 const SONRA = () => soz("Etkisi sonra çıkar", "You will see the effect later", "Skutek poznasz później");
-const kalan = (text) => String(text || "").split(" · ").map((part) => (part === "Bağlam değişir" ? SONRA() : part)).filter((part) => part && !/[+−]\d|^₺\d.* (?:al|öde)$/.test(part)).join(" · ");
+const kalan = (text) => String(text || "").split(" · ").map((part) => (part === "Bağlam değişir" ? SONRA() : part.startsWith("Risk: ") ? bedel(part.slice(6)) : part)).filter((part) => part && !/[+−]\d|^₺\d.* (?:al|öde)$/.test(part)).join(" · ");
 
 /**
  * `parts` holds what the page already worked out in the language on screen:
