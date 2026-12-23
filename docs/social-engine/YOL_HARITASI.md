@@ -2,7 +2,7 @@
 
 **Yeni sohbet önce bunu okur.** Oyunun nereye gittiği, bugün ne olduğu, ne eksik olduğu ve sıradaki iş burada yazar.
 Her işin ayrıntısı [PAKETLER.md](PAKETLER.md)'de, kodun nasıl çalıştığı [HANDOFF.md](HANDOFF.md)'dedir. Çelişirlerse: yön için bu
-belge, teknik gerçek için kod ve HANDOFF geçerlidir. Son güncelleme: 23 Aralık 2026.
+belge, teknik gerçek için kod ve HANDOFF geçerlidir. Son güncelleme: 24 Aralık 2026.
 
 İşaretler: **[Karar]** sahibinin sözüdür, değiştirilmez. **[Öneri]** geliştiricinin tasarımıdır; daha iyisi varsa
 gerekçesiyle değiştirilir ve buraya yazılır.
@@ -13,26 +13,27 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (23 Aralık 2026):** **D1 ve D2 bitti, canlıda** (PR #511, #512): günlük düzen, zaman geçirme, ajanda; on işyeri, görüşme,
-> maaş, terfi, kovulma, sigorta, emeklilik. Sıradaki iş **D3 Eğitim ve askerlik**. Yarım kalmış dal yoktur; D3'e main'den yeni dal açarak başla.
+> **Şu an neredeyiz (24 Aralık 2026):** **D1, D2 ve D3 bitti, canlıda** (PR #511, #512, #515): günlük düzen, zaman geçirme, ajanda; on işyeri, maaş, terfi,
+> emeklilik; on okul, sınav, diploma; askerlik ve bedelli. Sıradaki iş **D4 Esnaflık ve mülk**. D4'ün ilk yarısı (dükkân)
+> `social-engine-d4` dalında yazıldı, yayını bekliyor: **oradan sürdür**, baştan yazma.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
 | Aşama 0 | Büyük yükseltme (A–H) | **Bitti, canlıda** | hazır 51 mekanik |
 | D1 | Zaman ve düzen, ajanda | **Bitti, canlıda** | 2 var |
 | D2 | Kariyer | **Bitti, canlıda** | 4 var |
-| **D3** | Eğitim ve askerlik | **Sırada** | 2 yok |
-| D4 | Esnaflık ve mülk | Başlamadı | 2 yarım, 2 yok |
-| D5 | Aile ve kuşak | Başlamadı | 1 yarım, 6 yok |
-| D6 | Yıllar, zam, fatura, bayram | Başlamadı | 4 yok |
-| D7 | Suçun devamı | Başlamadı | 4 yarım, 6 yok |
-| D8 | Çevre ve ün | Başlamadı | 3 yarım, 3 yok |
-| D9 | Beden ve boş zaman | Başlamadı | 1 yarım, 3 yok |
+| D3 | Eğitim ve askerlik | **Bitti, canlıda** | 2 var |
+| **D4** | Esnaflık ve mülk | **Sırada** | 2 yarım, 5 yok |
+| D5 | Aile ve kuşak | Başlamadı | 2 yarım, 9 yok |
+| D6 | Yıllar, zam, fatura, bayram | Başlamadı | 1 yarım, 8 yok |
+| D7 | Suçun devamı | Başlamadı | 8 yarım, 10 yok |
+| D8 | D8a Bağımlılık (ADDICTED), D8b Çevre ve ün | Başlamadı | 8 yarım, 13 yok |
+| D9 | Beden ve boş zaman | Başlamadı | 4 yarım, 10 yok |
 | D10 | "Daramcık tamam" kapısı | Başlamadı | |
 | W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
-| W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | |
+| W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | 1 yok |
 
-**Sayıyla:** listedeki 99 mekaniğin 57'si çalışıyor, 11'i yarım, 31'i yok. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** listedeki 145 mekaniğin 59'u çalışıyor, 25'i yarım, 61'i yok. 24 Aralık'taki taramada listeye 46 satır eklendi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -95,9 +96,9 @@ taramasında izi çıkmadı demektir; işe başlarken bir kez daha doğrula.
 | Banka, piyasa, borç, icra | Var | `finance.ts`, `market.ts` | |
 | İkinci el ticaret | Var | `trade.ts`: Elden, onarım, pazarlık | |
 | İşletme | Kısmen | `life.ts: TRADES`: 5 iş türü, akşam kasası, vergi | İçine girilen dükkân, eleman, stok bulunamadı |
-| Çalışma | Var | Emanet, paket, kurye, nakliye, saatlik vardiya; `career.ts`, `world/jobs.ts`: 10 işyeri, 9 meslek yolu, görüşme, deneme, maaş, izin, terfi, kovulma, kıdem, işsizlik, emeklilik | Diploma isteyen üst basamaklar D3'ü bekler |
-| Eğitim | Kısmen | Ehliyet kursu, kitap | Lise, üniversite, meslek kursu, diploma bulunamadı |
-| Askerlik | Yok | | Bulunamadı |
+| Çalışma | Var | Emanet, paket, kurye, nakliye, saatlik vardiya; `career.ts`, `world/jobs.ts`: 10 işyeri, 9 meslek yolu, görüşme, deneme, maaş, izin, terfi, kovulma, kıdem, işsizlik, emeklilik | |
+| Eğitim | Var | `school.ts`, `world/schools.ts`: açık lise, üç kurs, ustalık, kamu sınavı, ön lisans, iki üniversite, açık öğretim; ders, evde çalışma, sınav, harç, burs, belge | Çocuğun okulu (D5) |
+| Askerlik | Var | `service.ts`, `world/barracks.ts`: yoklama, tecil, mazeret, sevk, on iki ya da altı ay, ayda bir an, bedelli, kaçaklık, dönüş | Yedek subaylık ayrı oynanmıyor |
 | Aşk, evlilik, boşanma | Var | `life.ts`: flört, nikâh, huzur, nafaka | |
 | Çocuk ve kuşak | Kısmen | Çocuk doğar, masrafı işler | Büyümesi, okulu, onunla devam etmek; anne baba |
 | Sağlık | Kısmen | Hastane, eczane, grip, soğuk | Sağlık güvencesi, uzun hastalık, yaşlanmanın etkisi |
@@ -108,7 +109,7 @@ taramasında izi çıkmadı demektir; işe başlarken bir kez daha doğrula.
 | Ajanda ve söz | Var | `agenda.ts`: söz, saat önerme, erteleme, iptal, gelmeme, çakışma uyarısı | Birlikte dışarı çıkma (D9) |
 | Dünya | Kısmen | Tek harita, üç mahalle | Başka ilçe ve şehir yok |
 | Ses, fotoğraf, kart, GIF | Var | `audio.ts`, `share.ts`, `gif.ts`, `send.ts` | |
-| Denge | Var | `lives.ts`, BALANCE.md: 6 yol ve "yalnız zaman geçirme" × 200 tohum × 180 gün, ayrıca 24 tohum × 2 yıl; GitHub'da elle başlatılan ölçüm | Esnaf yolu (D4) |
+| Denge | Var | `lives.ts`, BALANCE.md: 7 yol ve "yalnız zaman geçirme" × 200 tohum × 180 gün, ayrıca 24 tohum × 2 yıl; GitHub'da elle başlatılan ölçüm | Esnaf yolu (D4) |
 | Kayıt | Var | `save.ts`, `keep.ts`: sürüm 9, 10 ve 11 açılır; dolu, kapalı ve bozuk depo; dosyaya alma, dosyadan açma | |
 | Telefon ekranı ve tarayıcılar | Var | `phone.mjs` (8 boy), `worst.mjs` (en kötü veri), `tour.mjs` (WebKit, Firefox, Chromium) | Gerçek iPhone'da elle tur |
 | Dil | Türkçe | | İngilizce, Lehçe |
@@ -159,7 +160,7 @@ Her paket bir ya da iki PR'dır ve canlıya çıkar. **Ayrıntılı plan [PAKETL
 |---|---|---|
 | **D1 Zaman ve düzen** ✓ | Günlük düzen kur (iş, yemek, uyku, spor); "yarına", "haftaya", "aya" geç. Önemli bir şey olunca durur: mesaj, baskın, fatura, hastalık, davet. Geçen günler gerçekten simüle edilir | Aynı tohumda elle oynanan ve geçilen hafta aynı kurallara uyar; bir hafta telefonda 5 saniyeden kısa; hiçbir önemli olay atlanmaz |
 | **D2 Kariyer** ✓ | Kadrolu iş: ilan, görüşme, deneme süresi, maaş günü, izin, terfi, kovulma, kıdem, sigorta günü, emeklilik. En az 8 iş, 3 meslek yolu | Kariyer yolu denge tablosunda; işini ihmal eden kovulur, iyi çalışan yükselir; her işin haritada yeri var |
-| **D3 Eğitim ve askerlik** | Açık lise, meslek kursu, üniversite; ders, sınav, diploma, harç. Askerlik: yoklama, tecil, sevk, dönüş | Diploma gerçekten iş açar; askerlik kariyeri, aşkı ve borcu etkiler; yaş ve cinsiyete göre mantıklı |
+| **D3 Eğitim ve askerlik** ✓ | Açık lise, meslek kursu, üniversite; ders, sınav, diploma, harç. Askerlik: yoklama, tecil, sevk, dönüş | Diploma gerçekten iş açar; askerlik kariyeri, aşkı ve borcu etkiler; yaş ve cinsiyete göre mantıklı |
 | **D4 Esnaflık** | Dükkân haritada bir kapıdır: içine girilir, mal alınır, fiyat konur, eleman tutulur, komşular gerçekten alışveriş eder, zabıta gelir. Satılık mallar da haritadaki yerine kavuşur | Dükkânın cirosu gelen müşteriden çıkar; bırakılan dükkân batar; iki basışlık para döngüsü yok |
 | **D5 Aile ve kuşak** | Anne baba ve memleket, çocuğun büyümesi, okulu, huyu; yaşlanma; hayat bitince yetişkin çocukla devam | Üç kuşak art arda oynanır; miras, borç ve itibar mantıklı devrolur |
 | **D6 Yıllar** | Ücret, kira, fatura ve fiyat yıldan yıla artar; asgari ücret ve zam ayı; yılbaşı ve bayram | 2017–2025 fiyat düzeyi 7. bölümdeki tabloya uyar; hiçbir fiyat elle iki yerde yazılmaz |
@@ -340,7 +341,7 @@ Başlamadan bana en fazla 8 satır yaz: sırada ne var, ne yapacaksın, nasıl k
 "Bütün mekanikler" derken neyin kastedildiği burada tek tek yazar. Her satır bir pakete bağlıdır; **paket, kendi satırlarının
 hepsi "Var" olmadan bitmiş sayılmaz.** Durumlar 23 Aralık 2026'da kod taramasıyla çıkarıldı: "Yok", izi bulunamadı demektir.
 GTA 6 satırları oyunun 19 Kasım 2026 çıkışından sonraki listelerden alındı. Sims ve Sanalika satırları türün bilinen özelliklerinden
-yazıldı. 24 Aralık 2026'da yedi oyun bir daha tarandı (bizimkiler koddan, ötekiler etkinlik listelerinden) ve eksik kalan 45 satır eklendi. Vampir, büyü, uzay gibi
+yazıldı. 24 Aralık 2026'da yedi oyun bir daha tarandı (bizimkiler koddan, ötekiler etkinlik listelerinden) ve eksik kalan 46 satır eklendi. Vampir, büyü, uzay gibi
 gerçekçi olmayanlar bilerek alınmadı. Yalnız fikir alınır; ad, metin, resim ve harita alınmaz. Listede olmayan iyi bir fikir çıkarsa satır olarak eklenir.
 
 **Hazır olanlar (korunur, bozulmaz):** ihtiyaçlar, üst baş temizliği, kıyafet, ev yerleştirme, misafir, ev hırsızı, yemek pişirme,
@@ -356,8 +357,8 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | İlan, görüşme, deneme süresi, terfi, kovulma, tazminat | TC SIM | **Var** | D2 |
 | Sigorta günü, işsizlik, emeklilik | TC SIM | **Var** | D2 |
 | Tanıdık aracılığıyla iş bulma | TC SIM | **Var** | D2 |
-| Okul, kurs, sınav, diploma, harç | TC SIM | Yok | D3 |
-| Askerlik: yoklama, tecil, sevk, dönüş | TC SIM | Yok | D3 |
+| Okul, kurs, sınav, diploma, harç | TC SIM | **Var** | D3 |
+| Askerlik: yoklama, tecil, sevk, dönüş, bedelli | TC SIM | **Var** | D3 |
 | İçine girilen dükkân, stok, fiyat, eleman, reklam | Boardworld | Yok | D4 |
 | Mahalledeki arzın fiyatı ve seçenekleri değiştirmesi | Boardworld | Kısmen | D4 |
 | Mülkün haritada yeri; kiracı, bakım, arıza, tamir | TC SIM, Sims | Kısmen | D4 |
@@ -446,10 +447,13 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Başka yıldan başlama (1980'ler, 1999) | TC SIM | Yok | Dünya tamamlanınca |
 
 Eski ilhamlar da geçerlidir: Sleeping Dogs'un sokak havası ve Bully'nin sosyal grupları. Karşılığı bugün tayfa, dedikodu ve hafıza
-sistemleridir; okul grupları D3'e, semt havası W4'e girer.
+sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e girer.
 
 ## 13. Günlük
 
+- **24 Aralık 2026:** D3 bitti (PR #515). On okul, sınav, belge ve diploma; yoklamadan terhise askerlik, bedelli. Kurs, sonra iş yolu iki yılda düz işin 1,11 katı kazandırır; yüz kişinin bir yıllık askerliği ayrıca yaşandı (BALANCE.md).
+- **24 Aralık 2026:** Sahibi, ilham alınan yedi oyunun seçeneklerinin olabildiğince tamamını istedi; ADDICTED'ı örnek verdi ve sıranın bozulmamasını söyledi.
+  Yedi oyun tarandı, 46 satır eklendi (12. bölüm); D8 ikiye ayrıldı: D8a Bağımlılık, D8b Çevre ve ün.
 - **23 Aralık 2026:** D2 bitti (PR #512). On işyeri, dokuz meslek yolu, yirmi beş basamak; ilan, görüşme, deneme, ayın beşinde maaş, izin, terfi, kovulma,
   tazminat, işsizlik, emeklilik. Gündelik iş doyar. Kadrolu iş yarım yılda gündelik dürüst işin 0,90, iki yılda 1,18 katıdır; işini aksatmayanın %83'ü ilk
   yılda yükselir (BALANCE.md). İşi olan ve iş arayan hayatlarda da atlanan olay yok.

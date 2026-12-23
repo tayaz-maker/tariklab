@@ -81,8 +81,7 @@ ayrılan yerler:
   küçük esnaf selamını kısaltır.
 - Gündelik iş doyar: günün ilk dört işi tam, beşincisi 0,8, altıncısı 0,65, sonrakiler yarım öder; kışın hepsi 0,88. Bir esnaf haftada en çok iki
   emanet verir. Kadrolu bir gün üç işe sayılır.
-- Yalnız D3'ü bekleyenler: eczanenin sağlık kursu, muhasebecilik ve müdürlük için muhasebe diploması, memurluk için lise diploması; ilanda aranan
-  nitelik olarak görünürler. Emeklilik yaşı D3'te cinsiyet gelince kadında 58 olur; bugün herkese 60'tır.
+- Eczanenin sağlık kursu, muhasebecilik ve müdürlük için muhasebe belgesi ve diploma, memurluk için kamu sınavı D3 ile açıldı.
 
 **Oyuncu ne yaşar.** Lokantanın camında "Garson aranıyor" yazar. Girer, Rıza Usta'yla görüşür, iki ay denenir. Maaş ayın beşinde
 bankaya yatar, kira ayın birindedir. Geç kalır, izin ister, patronla kavga eder, şef olur ya da kapıya konur.
@@ -152,6 +151,21 @@ Bu hâliyle kadrolu iş ölü seçenek olur. D2 önce bunu çözer:
 
 ## D3 Eğitim ve askerlik
 
+**Durum: yapıldı, canlıda (24 Aralık 2026, PR #515).** Aşağıdakiler böyle çalışır; kodun notları HANDOFF.md "D3" bölümündedir. Yaparken plandan
+ayrılan yerler:
+- **On yol var** (tablodaki dokuzuna ek olarak üniversitenin gecesi). Kurslar ve memurluk hazırlığı Sahaf Pasajı'nın üst katında, akşam; lise, ön lisans ve
+  üniversite karşı yakadadır, iskeleden vapurla gidilir. Köşe Han'da yer açılmadı: pasajın üst katı boştu ve herkes orayı biliyor.
+- **Sınav çalışana göredir:** akşam okulunun sınavı ders saatinde, derssiz okulunki pazar 10:00'da. Hafta içi sabah olunca işi olan hiç giremiyordu.
+- **Belge işe yukarıdan başlatır:** muhasebe belgesi olan büroya elemandan girer; ustalık belgesi zanaatta, diploma her yerde beklenen haftaları kısaltır.
+- **Görüşme saati** işi ya da dersi olana göre verilir (akşam, sabah erken ya da boş gün). Yoksa işi olan başka işe hiç geçemiyordu.
+- Notu yüksek ve cebi boş olana **burs** çıkar; ders arkadaşından gelen "birlikte çalışalım" daveti hem dersi hem dostluğu ilerletir.
+- **Bedelli** gerçekte olduğu günlerde vardır: 3 Ağustos–3 Kasım 2018 (1994'ten önce doğan, ₺15.000, 21 gün) ve 26 Haziran 2019'dan sonra herkese (₺31.343'ten
+  başlar, altı ayda bir değişir, bir ay). Bedellide iş ücretsiz izne döner, kimse çıkarılamaz. On iki ay yaparken kanuna yakalanan, altı ayını doldurunca döner.
+- Yedek subaylık ayrı oynanmaz: üniversite bitiren altı ay yapar. Dükkânı birine emanet etmek D4'ü bekler.
+- Askerdeyken düzen işlemez, telefon yoktur; mektup ve ankesör an'ların içindedir. Ayda bir an, on dört ayrı an; bedellide üç.
+- Denge ölçümündeki botlar **kadındır**, kimse yarım yılda askere çağrılıp ölçüyü bozmasın diye. Askerlik ayrıca 100 hayatta ölçüldü.
+- Emeklilik yaşı kadında 58, erkekte 60 oldu.
+
 **Oyuncu ne yaşar.** Gündüz fırında, akşam kursta. Sınavdan önceki gece çalışır ya da kahveye gider. Diplomayı duvara asar; ertesi hafta
 bir kapı açılır. Yirmisinden sonra celp gelir: işi, sevgilisi ve borcu ne olacak?
 
@@ -189,6 +203,11 @@ bir kapı açılır. Yirmisinden sonra celp gelir: işi, sevgilisi ve borcu ne o
 **Yeni dosyalar:** `world/schools.ts`, `sim/school.ts`, `sim/service.ts`.
 **Kanıt:** diplomalı ve diplomasız kariyer botu iki yılda ölçülür; diploma masrafını iki yılda çıkarır ama ilk yıl geride bırakır.
 Askerlik 100 tohumda işi, borcu ve ilişkiyi mantıklı bırakır. Yaş ve cinsiyete göre yanlış mektup gelmez.
+**Sonuç:** Muhasebe kursuna giden, gitmeyenin 60. günde 0,83'ünde kalır, ilk yılın sonunda başa baştır (1,01), iki yılda 1,11 katına çıkar (24'er hayat, 730 gün). Yüz kişinin on iki ayı dakika dakika yaşandı: hepsi sağ salim ve aç kalmadan döndü. Sevgililerin 53'ü bekledi, 47'si ayrıldı; 51 kişi eski işine geri çağrıldı; on dört kışla an'ının hepsi görüldü. Kirasını düşünüp giden borçsuz döndü, düşünmeden giden borçlu.
+
+**Sonraki paketlere bıraktığı kancalar:** `world/schools.ts: SCHOOLS` ve `LEVELS` D5'te çocuğun okuluna, `sim/service.ts: depart / serviceOver` D7'de cezaevinin
+yaşanan günlerine ve D8a'da yatışa örnektir (harita dışında geçen, ayda bir soran zaman); `player.held` değerlerinden biri eklenince `pass.ts`, `phone.ts`, `ui/app.ts:
+AWAY` birlikte güncellenir.
 
 ---
 

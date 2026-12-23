@@ -146,8 +146,8 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
     **yalnız oyuncunun kapılarından** dokunur (`DOORS`: tezgâh, konuşma, telefon, iş). Zaman geçirme (`sim/pass.ts`) aynı `step`'i çağırır, üstünde
     dakikada bir bakan bir göz taşır. `tests/time.test.ts` düzenin bir haftasını kapı kapı kaydeder, düzen kapalıyken elle yeniden basar: aynı dünya çıkar.
   - *Durma:* `pass.ts: judge` neyin önemli olduğunu, `WEIGHT` hangisinin önce geldiğini söyler. **Yeni bir önemli olay ekleyen, onu buraya da yazar.**
-    `tests/watcher.ts` ayrı yazılmış ikinci bir gözdür: on çeşit hayatta görülmesi gerekeni kendisi arar, duranla karşılaştırır.
-    `node --experimental-strip-types tests/watcher.ts 200 14 1` → 200 hayat, görülmesi gereken 3.954 şey, kaçan 0 (on dakika kadar).
+    `tests/watcher.ts` ayrı yazılmış ikinci bir gözdür: on iki çeşit hayatta görülmesi gerekeni kendisi arar, duranla karşılaştırır.
+    `node --experimental-strip-types tests/watcher.ts 200 14 1` → 200 hayat, görülmesi gereken 3.907 şey, kaçan 0 (altı on dakika).
   - *Ajanda* (`sim/agenda.ts`): gelecek her şey (`agenda`), söz verme, saat önerme (`slots`, `nameTime`), erteleme, iptal, çakışma (`clash`: başka söz,
     vardiya, tutulduğu yer). Söz bozmak ilişkiyi, tekrarı mahalledeki adı bozar (`wordOf`, `wordBroken`).
   - *Hikâye* (`sim/diary.ts`): defterden, ilişkiden ve mahalle olaylarından seçilir; olmayan bir şeyi söylemez (`tell`).
@@ -181,6 +181,20 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
     ham fark var, 4 kat yavaş işlemci ve 9 Mbit hatta açılış ikisinde de 4–5 saniye.
   - *Kanıt:* `career.test.ts` (14 sınama), `career.mjs` (görüşmeye yürür, on işyerinde birer gün çalışır, 66 an'ı en küçük ekranlarda ölçer),
     `lives.ts`'te "kariyer" yolu.
+- **D3 bitti: eğitim ve askerlik (24 Aralık 2026).** On okul, altı belge, üç diploma; yoklama, tecil, sevk, bir yıl, dönüş, bedelli.
+  - *Veri ve kural ayrıdır:* `world/schools.ts` okulları (`School`: yer, gün, saat, dönem, gereken adım, harç, verdiği belge), `world/barracks.ts` kışlada olanları,
+    bedellinin üç an'ını (`PAID`) ve ücretini (`PRICE`: tarih, lira) tutar. `sim/school.ts` ve `sim/service.ts` okur. Yeni okul bir satırdır.
+  - *Tek liste:* saati ve kapısı olan her şey (mesai, görüşme, ders, sınav, sevk) `career.ts: nextCall`'dan çıkar; hedef kartı, sarı düğme, ajanda ve düzen aynı
+    yeri okur. İki şeyin çakışıp çakışmadığını `engaged` söyler: gündelik iş, davet, görüşme saati buna bakar.
+  - *Sınav ve sevk de birer an'dır:* `career.at.k` = `sinav` ya da `asker`; ekranı `ui/work.ts` ve geçiş kartı ortak çizer.
+  - *Adım:* derse gitmek, evde okumak ve birlikte çalışmak aynı sayacı doldurur (`school.at.steps`, gereken `per`); yorgun ve aç öğrenmez. Geçme olasılığı `ready`
+    ile ekranda yazar, sonuç `rng2`'den çekilir.
+  - *Belgenin karşılığı* `career.ts: papered, learnt, entryRung`: belge, istenen haftanın bir kısmı yerine geçer ve işe yukarıdan başlatır.
+  - *Askerlik:* durum `player.service.st` ("", cagri, tecil, sevk, gorevde, yapti, kacak, muaf). Giderken `depart`, dönerken `serviceOver`; arada `held = "asker"`, `player.fx`
+    dışında kimse yer değiştirmez, kira ve borç işler, sevgili `waiting` ile bekler ya da beklemez. Zaman sayfasında "Terhise geç" çıkar.
+  - *Cinsiyet* `bio.sex` ("k" | "e"): yaratıcıda sorulur, eski hayata bir kez sorulur (`kimlik` paneli); sorulana kadar şube kimseyi aramaz. Ad, yüz ve hitap buna uyar.
+  - *Kanıt:* `school.test.ts` (13 sınama; `SE_N=100` ile yüz kişinin bir yılı), `scripts/social-engine/school.mjs` (kayıt, ilk ders, sınav, on sekiz kışla an'ı, sevk ve
+    dönüş, eski hayatın sorusu), `watcher.ts` on iki çeşit hayat, `lives.ts`'te "diploma" yolu.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
@@ -209,7 +223,7 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 | Klasör | Ne var |
 |---|---|
 | `core/` | Zaman (`time.ts`), para, rastgelelik, tipler, mevsim takvimi (`season.ts`) |
-| `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 49 kişi), işyerleri (`jobs.ts`), işte olanlar (`moments.ts`) |
+| `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 49 kişi), işyerleri (`jobs.ts`), işte olanlar (`moments.ts`), okullar (`schools.ts`), kışla (`barracks.ts`) |
 | `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `routine.ts`, `pass.ts`, `agenda.ts`, `diary.ts` (D1: düzen, zaman geçirme, ajanda, hikâye), `career.ts` (D2: kadrolu iş), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `crew.ts`, `gossip.ts`, `memory.ts`, `aims.ts`, `tales.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (hikâye motoru ve ilk altı zincir, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
 | `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
 | `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `share.ts`, `send.ts`, `gif.ts` (ömür kartı, paylaşma, GIF), `keep.ts` (kayıtların durduğu yer ve dosya), `time.ts` (Zaman sayfası, geçiş, ajanda), `work.ts` (görüşme, işteki an'lar, İş Kapısı'nın iki sayfası), `index.html`, `styles.css` |
@@ -230,7 +244,7 @@ node scripts/social-engine/build.mjs && node scripts/social-engine/build.mjs --c
 node scripts/social-engine/serve.mjs &                              # 127.0.0.1:8098
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome node scripts/social-engine/bot.mjs
 git diff --check origin/main...HEAD                                 # CI "changes" işi bunu ister
-node scripts/social-engine/balance.mjs all 200 180                  # altı yol × 200 hayat × 180 gün (saatler sürer, sürdürülebilir)
+node scripts/social-engine/balance.mjs all 200 180                  # yedi yol ve "yalnız zaman" × 200 hayat × 180 gün (saatler sürer, sürdürülebilir)
                                                                     # GitHub'da on makineyle yarım saat: Actions → SOCIAL ENGINE balance → Run workflow (elle)
 node scripts/social-engine/tour.mjs webkit,firefox                  # baştan sona geçiş, öteki iki tarayıcıda
 scripts/social-engine/ship.sh <pr>                                  # birleştir, bekle, canlı sayfayı karşılaştır, doğrula
