@@ -35,7 +35,7 @@ function site(lang) {
 }
 
 /** What the page shows for a text in this language: site dictionary first, then the Racon tables. */
-async function reader(lang) {
+export async function reader(lang) {
   const I = site(lang);
   if (lang === "en") {
     const w = { tlabI18n: { getLang: () => "tr" } };

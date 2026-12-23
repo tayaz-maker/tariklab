@@ -303,6 +303,66 @@ try {
     assert.equal(open.kip, "harita");
     assert.ok(open.plates.every(([w, h]) => w >= 44 && h >= 44), JSON.stringify(open.plates));
     assert.equal(await page.locator(".rm-surface").getAttribute("data-renderer"), "3b");
+    if (width === 1440) {
+      // the title and its line of help stay readable: plates step aside, also when the block is turned
+      for (const turn of ["", "sag", "sol", "sol"]) {
+        if (turn) await page.locator(`[data-act="mh-kamera"][data-id="${turn}"]`).click();
+        await page.waitForTimeout(700);
+        const title = await page.evaluate(() => {
+          const range = document.createRange();
+          const lines = [...document.querySelectorAll("#stage .harita-bas > *")].map((e) => {
+            range.selectNodeContents(e);
+            return range.getBoundingClientRect();
+          });
+          const hides = (n) => {
+            const r = n.getBoundingClientRect();
+            return lines.some(
+              (t) => r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top,
+            );
+          };
+          return {
+            lines: lines.length,
+            covered: [...document.querySelectorAll("#mahalle .rm-node")].filter(hides).map((n) => n.dataset.id),
+          };
+        });
+        assert.deepEqual(title, { lines: 2, covered: [] });
+      }
+    }
+    // a real pointer reaches the block under the page: a plate opens its file, the ground can be
+    // dragged, and the buttons on the panels stay on top
+    const plates = () =>
+      page.locator("#mahalle .rm-node").evaluateAll((list) =>
+        list.map((n) => {
+          const r = n.getBoundingClientRect();
+          return Math.round(r.left) + Math.round(r.top) * 10000;
+        }),
+      );
+    const plate = page.locator('.rm-node[data-id="st_fener"]');
+    if (width < 500) await plate.tap();
+    else await plate.click();
+    await page.locator("#ag-h", { hasText: "Son Kepenk" }).waitFor();
+    await page.waitForTimeout(700);
+    const still = await plates();
+    const ground = await page.evaluate(() => {
+      for (let y = 120; y < innerHeight - 60; y += 12)
+        for (let x = 40; x < innerWidth - 40; x += 12) {
+          const free = [0, 40, 80].every(
+            (d) => document.elementFromPoint(x + d, y)?.className === "mh-tuval",
+          );
+          if (free) return { x, y };
+        }
+      return null;
+    });
+    assert.ok(ground, "some ground of the block is free to touch");
+    await page.mouse.move(ground.x, ground.y);
+    await page.mouse.down();
+    await page.mouse.move(ground.x + 30, ground.y, { steps: 3 });
+    await page.mouse.move(ground.x + 80, ground.y, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForTimeout(700);
+    assert.notDeepEqual(await plates(), still, "dragging the ground turns the block");
+    await page.locator('[data-act="rm-layer"][data-id="trust"]').click();
+    await page.locator('[data-act="ag-sec"][data-kind="yatirim"]').click();
     // a plate is an ordinary button: keyboard, focus and the street file work as on the plain map
     await page.locator('.rm-node[data-id="st_aksem"]').focus();
     await page.keyboard.press("Enter");

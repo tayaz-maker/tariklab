@@ -2558,3 +2558,18 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** rules, balance, save format, story choices.
 - **Proof:** `node --test scripts/racon-*.test.mjs`, `node scripts/racon-dil/kontrol.mjs`, `scripts/racon-language-browser.mjs` on source and build.
 - Native follow-up: no.
+
+## 2026-12-23 — Racon Manager: the living map under a real pointer, tablets and short laptop screens
+
+- **Map:** the page body lay over the living block and swallowed every click, drag and wheel on it; only the keyboard and the panels worked. The body now lets the pointer through and only the panels take it. A slow device no longer loses a tap, and losing the finger half-way no longer throws.
+- **Street plates:** they make room for the screen title, its line of help and for each other in every camera position, also the small plates of streets outside the frame.
+- **Sideways:** the page can no longer be pushed sideways by the panel that waits beside the screen.
+- **Tablets and narrow windows:** crew cards stand three or four in a row on an upright tablet, the save slot shows the whole face, the header parts never overlap between 901 and 1060 px, the side menu fits without scrolling on screens lower than 820 px, and a chosen map button stays visibly chosen under the mouse.
+- **Small things a robot player with a finger found:** last week's unused "Haftanın hazırlığı" paper now lapses with its week (it piled up and several could be used on one day); the calendar opens the next thing that waits; a stamp never covers a paper's title; a dead man is no longer marked as sulking; on a phone the street news waits for the new-week notice.
+- **Rank ceremony:** a rank won at the end of a job was swallowed by the job's own "Tamam"; it now waits and opens after the job's page. On phones the whole ceremony fits above its button.
+- **Job tickets:** a closed "İş günü" writes its reason on its own line instead of squeezing the crew's names into one word per line; pressure on the receipt is green only when it falls; job names are written in sentence case.
+- **Late game:** the side menu with its three extra screens fits as well; "Çoklu mahalle" is called "Semtler" (it did not fit the phone menu); an empty desk says so and offers a job or the map.
+- **English and Polish:** nine reasons and notices that only closed buttons show were still Turkish; an English count of one is singular ("1 job queued"). A test now reads every such sentence from the code.
+- **Unchanged:** other rules, balance, texts, saves.
+- **Proof:** `racon-map-browser.mjs` now uses a real pointer and touch on the living block; `racon-quality-browser.mjs` checks on every screen that nothing lies on top of a control, and the header at nine widths. Both fail on the previous version.
+- Native follow-up: no.
