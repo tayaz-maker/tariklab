@@ -68,7 +68,8 @@ export function tell(w: World, pass: Pass): string[] {
     cold = moved.find((q) => q.by <= -5),
     kept = (p.done.kept ?? 0) - (s.done.kept ?? 0),
     missed = (p.done.missed ?? 0) - (s.done.missed ?? 0),
-    met = Object.keys(p.met).length - s.met;
+    met = Object.keys(p.met).length - s.met,
+    calls = Math.min(p.phone.who.length, (p.done.number ?? 0) - (s.done.number ?? 0));
   if (warm) {
     const before = bondWord(s.rel[warm.n.id] ?? 0),
       after = bondWord(warm.n.rel.player ?? 0),
@@ -79,6 +80,10 @@ export function tell(w: World, pass: Pass): string[] {
   if (missed > 0) out.push(missed === 1 ? "Birini çay ocağında bekletip gitmedin; duyulur böyle şeyler." : `${cap(count(missed))} sözünü tutmadın; duyulur böyle şeyler.`);
   else if (kept > 0) out.push(kept === 1 ? "Verdiğin sözü tuttun." : `Verdiğin ${count(kept)} sözün hepsini tuttun.`);
   else if (met >= 3) out.push(`${cap(count(met))} yeni yüzle tanıştın.`);
+  if (calls > 0) {
+    const last = genitive(w.npcs.find((n) => n.id === p.phone.who.at(-1))?.title ?? "Biri");
+    out.push(calls === 1 ? `${last} numarası artık telefonunda.` : `${cap(count(calls))} numara aldın, sonuncusu ${last}; ararlar artık.`);
+  }
   // ---- body and spirits
   const mood = p.stats.moral - (s.stats.moral ?? 0),
     health = p.stats.saglik - (s.stats.saglik ?? 0);

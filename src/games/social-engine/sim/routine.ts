@@ -13,7 +13,7 @@ import { ITEMS } from "../world/people.ts";
 import { findPath, wayTo } from "./path.ts";
 import { BUCKET, LANDLORD, findTarget, interact, priceFor, talkChoose, talkEnd, talkStart } from "./player.ts";
 import { serviceAct } from "./services.ts";
-import { answer, canDo, gigStop, open, renewPlan, rentByPhone, takeGig, wayOf } from "./phone.ts";
+import { answer, canDo, gigStop, hasNumber, open, renewPlan, rentByPhone, takeGig, wayOf } from "./phone.ts";
 import { COAL_DAY, COAL_ORDERS, FLU_CURE, hasFlu, heatingSeason, usesStove } from "./winter.ts";
 import { DRILL, GROCERY_MAX, GROCERY_MEALS, PITCH, pitchOpen } from "./selvili.ts";
 import { KAHVE } from "./leisure.ts";
@@ -610,6 +610,11 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
   dost: (w, c, r, m) => {
     const p = w.player,
       day = dayOf(m);
+    // numbers are swapped once there is something between the two, and not with the whole street in one evening
+    if (w.convo && !hasNumber(w, c.who!) && (npc(w, c.who!)?.rel.player ?? 0) >= 15 && day - (r.f.numara ?? -9) >= 3 && w.tick >= (c.t ?? 0) && has(w.convo, "numara")) {
+      r.f.numara = day;
+      return say(w, c, "", "numara");
+    }
     if (w.convo) return say(w, c, "ikram", p.met[c.who!]?.small !== day && "small", npc(w, c.who!)?.act.type === "tea" && p.money > 25 && p.met[c.who!]?.treat !== day && "treat", c.n === undefined && ((c.n = 1), "about"));
     if (c.st) return true;
     const at = reach(w, c, npc(w, c.who!));

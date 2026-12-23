@@ -1420,6 +1420,7 @@ function openPanel(name: string, tab = "goals"): void {
     page = name === "svc" ? `svc:${svc.id}` : name === "zaman" ? `zaman:${zaman.tab}` : name === "journal" ? `journal:${tab}` : name,
     again = !el.hidden && el.dataset.page === page, // the same page drawn again after a press: it does not rise a second time, nor jump back to its top
     low = again ? (el.firstElementChild?.scrollTop ?? 0) : 0;
+  if (el.hidden) toastUntil = 0; // what was just called out in the street does not hang over the page
   el.dataset.page = page;
   el.toggleAttribute("data-again", again);
   el.hidden = false;
