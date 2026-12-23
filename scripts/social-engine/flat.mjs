@@ -123,6 +123,7 @@ export async function flatChecks(browser, base, out) {
     await page.waitForTimeout(200);
     await page.tap("#prompt");
     await page.waitForSelector("#talk:not([hidden])", { timeout: 3000 });
+    await page.waitForTimeout(900); // the goal card nods when somebody new has been met
     await look("a guest in the room");
     await page.screenshot({ path: join(out, "phone-guest.png") });
     const tea = page.locator('[data-opt="misafir:cay"]');
