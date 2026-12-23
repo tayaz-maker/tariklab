@@ -4,7 +4,7 @@ import test from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
 import { build, keys, rows } from "./racon-dil/build.mjs";
-import { leftovers, stripNames } from "./racon-dil/kontrol.mjs";
+import { leftovers, reader, stripNames } from "./racon-dil/kontrol.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
 const read = (p) => readFileSync(root + p, "utf8");
@@ -58,6 +58,33 @@ test("dil.js translates whole texts, parts and patterns, and leaves unknown text
   d.load({ exact: { "Kırık Avlu": "Kırık Avlu", para: "money" }, patterns: [["{0} {1#} lira istiyor.", "{0} wants {1#} lira."], ["{0} istiyor.", "{0} wants it."]] });
   assert.equal(d.translate("Rıza 700 lira istiyor."), "Rıza wants 700 lira.");
   assert.equal(d.translate("Rıza istiyor."), "Rıza wants it.");
+});
+
+test("every reason on a closed button and every notice is translated", async () => {
+  const page = read("public/games/racon/index.html");
+  const reasons = page.slice(page.indexOf("function jobReason"), page.indexOf('querySelectorAll(".action-reason")'));
+  const plan = read("public/games/racon/network.js").split("function reason")[1].slice(0, 2600);
+  const literals = (code) => [...code.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
+  const notices = [...page.matchAll(/(?:feedback\(|loadErr\s*=\s*)"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
+  const said = new Set([...literals(reasons), ...literals(plan), ...notices].filter((t) => /^\p{Lu}.* .*[.!?]$/u.test(t)));
+  assert.ok(said.size > 80, `only ${said.size} sentences were found`);
+  for (const lang of ["en", "pl"]) {
+    const { show } = await reader(lang);
+    const left = [...said].filter((t) => [null, t].includes(show(t)) || /[ğĞıİşŞ]/.test(stripNames(show(t))));
+    assert.deepEqual(left, [], lang);
+  }
+});
+
+test("an English count of one is singular, other counts stay plural", () => {
+  const d = dil();
+  assert.equal(d.one("1 jobs queued, 1 ready."), "1 job queued, 1 ready.");
+  assert.equal(d.one("1 commitments are waiting this week."), "1 commitment is waiting this week.");
+  assert.equal(d.one("1 men, 0 ready"), "1 man, 0 ready");
+  for (const same of ["11 jobs queued", "₺2.001 days", "21 weeks", "Week 1 · streets: 1", "1 less"]) assert.equal(d.one(same), same);
+  d.load({ exact: {}, patterns: [["Dönüş: {0#} gün", "Back in {0#} days"], ["Bu {0#} haftada bitir", "Finish it within these {0#} weeks"]] });
+  assert.equal(d.translate("Dönüş: 1 gün"), "Back in 1 day");
+  assert.equal(d.translate("Dönüş: 3 gün"), "Back in 3 days");
+  assert.equal(d.translate("Bu 1 haftada bitir"), "Finish it within this week");
 });
 
 test("Polish answers never show a raw placeholder", () => {

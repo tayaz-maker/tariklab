@@ -42,7 +42,8 @@ h1,h2,h3,h4,p{margin:0}
 .gizli-yazi{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rp{display:block;width:100%;height:100%}
 
-#app{height:100dvh;max-height:100dvh;position:relative;display:flex;flex-direction:column;min-width:0;isolation:isolate}
+/* clip, not hidden: the panel waiting beside the screen must never let anything push the page sideways */
+#app{height:100dvh;max-height:100dvh;position:relative;display:flex;flex-direction:column;min-width:0;isolation:isolate;overflow:hidden;overflow:clip}
 
 /* ------------------------------------------------ the living neighbourhood */
 .mahalle{position:absolute;inset:0;z-index:0;overflow:hidden;background:linear-gradient(180deg,#0d1220,#2a2130)}
@@ -186,6 +187,7 @@ h1,h2,h3,h4,p{margin:0}
 .uc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-items:stretch}
 .uc>.card,.iki>.card{margin:0}
 .bos-kart{display:grid;place-items:center;min-height:180px;color:var(--ink-dim);text-align:center}
+.bos-kart .acts{justify-content:center;margin-top:16px}.bos-kart .ttl+p{margin-top:8px}
 
 /* a person with a photograph */
 .kisi{display:flex;gap:14px;align-items:flex-start;min-width:0}
@@ -201,6 +203,10 @@ h1,h2,h3,h4,p{margin:0}
 .kagit::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 49.8%,rgba(90,66,30,.13) 50%,transparent 50.6%),linear-gradient(0deg,transparent 57.8%,rgba(90,66,30,.1) 58%,transparent 58.8%);border-radius:3px}
 .kagit>*{position:relative}
 .kagit h3{font:700 13px/1 var(--daktilo);letter-spacing:0;color:var(--muhur);margin:0 0 10px}
+.kagit h3:has(+.mektup){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.kagit h3+.mektup{margin-top:9px}
+/* the stamp has its own line, so no title can run under it */
+.kaset~.mektup>div:nth-child(2){padding-top:22px}
 .kagit .ttl{font:700 23px/1.22 var(--daktilo);letter-spacing:-.02em;color:var(--kagit-ink)}
 .kagit p{font-size:16px;line-height:1.55}
 .kagit .dim{color:var(--kagit-dim)}
@@ -298,6 +304,9 @@ h1,h2,h3,h4,p{margin:0}
 .kiyas-sira .hi{font-weight:700;color:#2f6a3a}.kiyas-sira .lo{color:var(--kagit-dim)}
 
 /* -------------------------------------------------------------------- map */
+/* the block lies under the page body: only the panels take the pointer, the rest falls through to the streets */
+#app[data-kip="harita"] .body{pointer-events:none}
+#app[data-kip="harita"] .body>:not(.stage){pointer-events:auto}
 #app[data-kip="harita"] .stage{pointer-events:none;padding:0;overflow:hidden}
 #app[data-kip="harita"] .side:not(.open){display:none}
 .harita{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 408px;max-width:none!important}
@@ -306,7 +315,7 @@ h1,h2,h3,h4,p{margin:0}
 .harita-arac{pointer-events:auto;align-self:flex-start;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;max-width:100%}
 .arac-grup{display:flex;background:rgba(20,17,28,.9);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:3px;gap:2px}
 .arac-grup .btn{min-height:44px;min-width:44px;padding:4px 12px;border:0;background:transparent;font-size:14px;font-weight:600;color:var(--ink-dim)}
-@media(hover:hover){.arac-grup .btn:hover:not([disabled]){background:rgba(255,255,255,.08);color:var(--ink)}}
+@media(hover:hover){.arac-grup .btn:hover:not([disabled],[aria-pressed="true"]){background:rgba(255,255,255,.08);color:var(--ink)}}
 .arac-grup .btn[aria-pressed="true"]{background:var(--ink);color:#1b1722}
 .arac-grup .btn .ico{display:block;margin:0 auto}
 .harita-bas{position:absolute;left:16px;top:6px;max-width:430px;pointer-events:none}
@@ -375,7 +384,7 @@ details.card[open]>summary{margin-bottom:8px}
 .is-turler{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:9px}
 .is-tur{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 10px;align-items:center;min-height:78px;padding:10px 12px;text-align:left;background:var(--yuzey-2);border:2px solid transparent;border-radius:8px;color:var(--ink)}
 .is-tur .ico{grid-row:1/3;width:30px;height:30px;color:var(--accent)}
-.is-tur b{font:400 21px/1 var(--afis);letter-spacing:.025em;text-transform:capitalize}
+.is-tur b{display:block;font:400 21px/1 var(--afis);letter-spacing:.025em}
 .is-tur span{font-size:12.5px;line-height:1.3;color:var(--ink-dim)}
 .is-tur[aria-pressed="true"]{border-color:var(--accent);background:#3b3020}
 .is-sokaklar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -386,9 +395,14 @@ details.card[open]>summary{margin-bottom:8px}
 .adim-no{display:inline-grid;place-items:center;width:26px;height:26px;margin-right:9px;border-radius:50%;background:var(--accent);color:var(--accent-koyu);font:700 14px/1 var(--font);vertical-align:3px}
 .plan{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .bilet{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;background:var(--kagit);color:var(--kagit-ink);border-radius:5px;padding:14px 16px;margin-bottom:10px;font-family:var(--daktilo);-webkit-mask:radial-gradient(circle 8px at 0 50%,transparent 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,transparent 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 8px at 0 50%,transparent 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,transparent 98%,#000) 100% 0/51% 100% no-repeat}
-.bilet b{display:block;font:400 24px/1 var(--afis);letter-spacing:.02em;text-transform:capitalize}
+.bilet b{display:block;font:400 24px/1 var(--afis);letter-spacing:.02em}
+/* a job's name starts with a capital, its other words do not (Polish and Turkish both write it so) */
+:is(.is-tur,.bilet,.igne) b::first-letter{text-transform:uppercase}
 .bilet .dim{color:var(--kagit-dim);font-size:13.5px}
 .bilet .btn{min-height:44px}
+/* a reason under "İş günü" gets a line of its own instead of squeezing the names */
+.bilet>.btn{max-width:150px}
+.bilet>.btn:has(.action-reason){grid-column:1/-1;max-width:none}
 .bilet .btn.primary{background:var(--muhur);border-color:var(--muhur);color:#fff}
 .bilet .btn.ghost{color:var(--kagit-ink);border-color:#a08d6c}
 .bilet .tam{grid-column:1/-1;margin:0}
@@ -465,7 +479,7 @@ details.card[open]>summary{margin-bottom:8px}
 .igne{position:relative;background:var(--kagit);color:var(--kagit-ink);padding:18px 14px 14px;font-family:var(--daktilo);box-shadow:0 6px 14px rgba(0,0,0,.4)}
 .igne:nth-child(odd){transform:rotate(-1.2deg)}.igne:nth-child(3n){transform:rotate(1.4deg)}
 .igne::before{content:"";position:absolute;left:50%;top:-7px;width:15px;height:15px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8d78,#a32519);box-shadow:0 3px 4px rgba(0,0,0,.4)}
-.igne b{display:block;font:400 22px/1 var(--afis);letter-spacing:.02em;margin-bottom:3px;text-transform:capitalize}
+.igne b{display:block;font:400 22px/1 var(--afis);letter-spacing:.02em;margin-bottom:3px}
 .igne.solgun{opacity:.6}
 .igne .btn{min-height:44px;font:700 13.5px/1.2 var(--daktilo);background:transparent;border:2px solid var(--kagit-ink);color:var(--kagit-ink);border-radius:4px;padding:5px 9px}
 .kasa-big{font:400 clamp(58px,8vw,92px)/.86 var(--afis);letter-spacing:-.005em;font-variant-numeric:tabular-nums}
@@ -546,7 +560,8 @@ details.card[open]>summary{margin-bottom:8px}
 .toren{min-height:100%;width:min(700px,100%);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:28px 60px;max-width:none!important;margin:0!important}
 .toren-kim{display:flex;align-items:center;gap:18px;margin-bottom:clamp(8px,2.4vh,26px)}
 .toren-kim b{display:block;font:400 32px/1 var(--afis);letter-spacing:.02em}
-.toren-kim span{display:block;margin-top:6px;color:var(--ink-dim);font-size:14px}
+.toren-kim span{display:block;margin-top:6px;color:#ddd6e4;font-size:14px}
+.toren-kim p,.toren-ust{text-shadow:0 1px 3px rgba(9,7,13,.9),0 0 14px rgba(9,7,13,.9)}
 .toren-ust{font:400 17px/1.3 var(--daktilo);color:#ffe0a3}
 .toren h1{margin:.2em 0 18px -3px;font:400 clamp(76px,min(9.6vw,15.5vh),150px)/.8 var(--afis);text-transform:uppercase;letter-spacing:-.004em;color:var(--accent);text-shadow:0 6px 40px rgba(0,0,0,.55);text-wrap:balance}
 .toren-soz{font:400 20px/1.5 var(--daktilo);max-width:34em;text-wrap:pretty}
@@ -597,6 +612,7 @@ details.card[open]>summary{margin-bottom:8px}
 .yer .yer-yazi{display:block;padding:9px 11px 11px}
 .yer b{display:block;font:400 23px/1 var(--afis);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yer small{display:block;margin-top:4px;font-size:12.5px;line-height:1.35;color:var(--ink-dim)}
+.tek{white-space:nowrap}
 .yer.pick{box-shadow:0 0 0 3px var(--accent)}
 .yer.bos{display:grid;place-items:center;align-content:center;text-align:center;background:rgba(29,25,37,.62)}
 .yer.bos .yer-foto{display:none}
@@ -663,6 +679,38 @@ details.card[open]>summary{margin-bottom:8px}
   #app:not(.nav-kisa){--nav:184px}
   .harita{grid-template-columns:minmax(0,1fr) 372px}
   .meta .tp-sokak{display:none}
+  .top .brand{font-size:21px}
+}
+@media(max-width:1060px){#save-status{display:none}}
+
+/* a short laptop screen or a tablet on its side: the whole side menu fits without scrolling */
+@media(min-width:901px) and (min-height:521px) and (max-height:820px){
+  #app:not(.nav-kisa) .nav{flex-flow:row wrap;align-content:flex-start;gap:0}
+  #app:not(.nav-kisa) .nav>.navbtn{flex:0 0 100%}
+  #app:not(.nav-kisa) .nav>.nav-bas{flex:0 0 calc(100% - 16px);margin:9px 8px 2px}
+  #app:not(.nav-kisa) .nav>.nav-bas:first-child{margin-top:2px}
+  #app:not(.nav-kisa) .nav>.nav-alt{flex:2 1 0;margin:0;padding-top:8px;grid-template-columns:1fr 1fr}
+  #app:not(.nav-kisa) .nav>.navtog{flex:1 1 0;width:auto;margin-top:8px}
+  #app:not(.nav-kisa) .nav :is(.nav-alt .navbtn,.navtog){justify-content:center;min-height:40px;padding:0}
+  #app:not(.nav-kisa) .nav :is(.nav-alt .navbtn,.navtog) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(min-width:901px) and (min-height:521px) and (max-height:760px) and (pointer:fine){
+  #app:not(.nav-kisa) .nav>.navbtn:not(.navtog){min-height:34px}
+}
+/* late in the game three more screens stand in the menu */
+@media(min-width:901px) and (min-height:821px) and (max-height:940px){
+  #app:not(.nav-kisa) .nav.dolu{flex-flow:row wrap;align-content:flex-start;gap:0}
+  #app:not(.nav-kisa) .nav.dolu>.navbtn{flex:0 0 100%}
+  #app:not(.nav-kisa) .nav.dolu>.nav-bas{flex:0 0 calc(100% - 16px);margin:9px 8px 2px}
+  #app:not(.nav-kisa) .nav.dolu>.nav-bas:first-child{margin-top:2px}
+  #app:not(.nav-kisa) .nav.dolu>.nav-alt{flex:2 1 0;margin:0;padding-top:8px;grid-template-columns:1fr 1fr}
+  #app:not(.nav-kisa) .nav.dolu>.navtog{flex:1 1 0;width:auto;margin-top:8px}
+  #app:not(.nav-kisa) .nav.dolu :is(.nav-alt .navbtn,.navtog){justify-content:center;min-height:40px;padding:0}
+  #app:not(.nav-kisa) .nav.dolu :is(.nav-alt .navbtn,.navtog) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(min-width:901px) and (min-height:521px) and (max-height:860px) and (pointer:fine){
+  #app:not(.nav-kisa) .nav.dolu>.navbtn:not(.navtog){min-height:34px}
+  #app:not(.nav-kisa) .nav.dolu>.nav-bas:not(:first-child){margin-top:6px}
 }
 
 /* ------------------------------------------------- phones and small tablets */
@@ -753,7 +801,7 @@ details.card[open]>summary{margin-bottom:8px}
   .scene .btn.emir .sayi{font-size:12px}
   .log{font-size:18px;max-height:21vh}
   #app:is([data-kip="toren"],[data-kip="son"]) .mh-perde{background:linear-gradient(180deg,rgba(13,11,18,.4) 0,transparent 16%,transparent 34%,rgba(13,11,18,.86) 50%,rgba(13,11,18,.97) 62%)}
-  .toren{justify-content:flex-end;padding:38vh 18px 0}
+  .toren{justify-content:flex-end;padding:31vh 18px 0}
   .toren .acts{position:sticky;bottom:0;margin:16px -18px 0;padding:14px 18px calc(18px + var(--safe-b));background:linear-gradient(180deg,transparent,#0d0b12 30%)}
   .toren-kim{gap:12px;margin-bottom:14px}.toren-kim .foto{width:76px;height:96px;flex-basis:76px}.toren-kim b{font-size:26px}
   .toren h1{font-size:clamp(66px,22vw,112px);margin:.2em 0 14px -2px}
@@ -796,6 +844,11 @@ details.card[open]>summary{margin-bottom:8px}
   .yardim-back .card{padding:22px 18px}
   .yardim-back .acts{margin:18px -18px -22px;padding:12px 18px;bottom:-22px}
 }
+/* a tablet held upright: more crew cards in a row, the whole face on a save slot */
+@media(min-width:561px) and (max-width:900px) and (min-height:521px){
+  .adamlar{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
+  .yer .yer-foto{height:150px}.yer .yer-foto .rp{height:200px}
+}
 .meta .kisa{display:none}
 @media(max-width:480px){
   .meta .kisa{display:inline}.meta .uzun{display:none}
@@ -806,6 +859,8 @@ details.card[open]>summary{margin-bottom:8px}
 }
 /* a short phone: the title starts right under the language switch */
 @media(max-width:480px) and (max-height:700px){
+  .toren{padding-top:20vh}
+  .toren-yol{display:none}
   #app[data-menu="home"] .menu-card{padding-top:66px}
   .menu-card .brand{font-size:min(29vw,104px);margin-bottom:8px}
   .menu-card .tag{margin-bottom:12px}
@@ -820,6 +875,7 @@ details.card[open]>summary{margin-bottom:8px}
   .gosterge b{font-size:24px}
 }
 @media(max-width:350px){
+  #app .nav:not(.acik) :is(.navbtn.ana,.navtog) span{font-size:11px;letter-spacing:-.02em}
   .meta .tp-dosya{display:none}
   .meta>span{padding:0 6px}
   .ust h1{font-size:46px}
@@ -881,7 +937,9 @@ details.card[open]>summary{margin-bottom:8px}
 /* nobody speaks through the page once it is scrolled over the block, or through a dialog */
 html:has(#app[data-kaydi]) .cl-bubble,html:has(#yardim:not([hidden])) :is(.cl-bubble,.cl-pulse),html:has(#modal:not([hidden])) :is(.cl-bubble,.cl-pulse),html:has(#app:is([data-kip="toren"],[data-kip="son"],[data-sinema])) :is(.cl-bubble,.cl-pulse){display:none}
 /* on a phone the street speaks in one line under the top bar, clear of the screen title */
-@media(max-width:900px){html .cl-pulse.at-top-right{padding:6px 12px;max-width:calc(100vw - 20px)}html .cl-pulse-kicker{display:none}html .cl-pulse-text{font-size:12.5px;line-height:1.35}}
+@media(max-width:900px){html .cl-pulse.at-top-right{padding:6px 12px;max-width:calc(100vw - 20px)}html .cl-pulse-kicker{display:none}html .cl-pulse-text{font-size:12.5px;line-height:1.35}
+  /* the new-week notice has the same place; street news waits until it is gone */
+  html:has(.cl-band:not(.is-out)) .cl-pulse{visibility:hidden}}
 /* crew fit: which man carries which skill of the job */
 .uyum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-top:14px;padding:12px 14px;background:rgba(0,0,0,.22);border-radius:8px;border-left:4px solid var(--heat)}
 .uyum[data-bant="tam"],.uyum[data-bant="uygun"]{border-left-color:var(--respect)}
