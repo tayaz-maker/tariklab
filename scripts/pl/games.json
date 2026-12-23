@@ -1,16 +1,4 @@
 {
- "hanedanian": [
-  "/games/hanedanian/app.js",
-  "/games/hanedanian/campaign.js",
-  "/games/hanedanian/data.js",
-  "/games/hanedanian/engine.js",
-  "/games/hanedanian/i18n.js",
-  "/games/hanedanian/map.js",
-  "/games/hanedanian/mapintel.js",
-  "/games/hanedanian/orders.js",
-  "/games/hanedanian/save.js",
-  "/games/hanedanian/world.js"
- ],
  "racon": [
   "/games/racon/content.js",
   "/games/racon/network.js",

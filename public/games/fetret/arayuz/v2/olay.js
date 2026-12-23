@@ -5,7 +5,7 @@
 
 import { h, isaretli, kimlik, odaklanabilirler, sayi } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
-import { ipucu } from "./ipucu.js";
+import { ipucu, odagiGeriVer } from "./ipucu.js";
 import { portreResmi } from "./portre.js";
 import { kucukHarf, m } from "./metin.js";
 
@@ -209,7 +209,7 @@ function kararIcerigi(karar, baslikId, metinId, sec, sakla) {
       // alta dururlar; geniş ya da alçak ekranda sahneli pencerede anlatı sahnenin altına, karar sağ sütuna geçer.
       h(
         "div",
-        { class: "v2-olay-anlati" },
+        { class: "v2-olay-anlati v2-kagit" },
         kunye(h("p", { class: "v2-olay-ust" }, karar.zaman ? h("span", {}, karar.zaman) : null, karar.kuyruk > 1 ? h("span", { class: "v2-olay-kuyruk" }, m("olay.kuyruk", { n: karar.kuyruk })) : null), h("h2", { class: "v2-olay-baslik", id: baslikId, tabindex: "-1" }, baslik)),
         metin ? h("p", { class: "v2-olay-metin", id: metinId }, metin) : null,
         ek,
@@ -217,6 +217,7 @@ function kararIcerigi(karar, baslikId, metinId, sec, sakla) {
       h(
         "div",
         { class: "v2-olay-karar" },
+        h("p", { class: "v2-olay-hukum", "aria-hidden": "true" }, m("olay.hukum")),
         h(
           "div",
           { class: "v2-secenekler", role: "group", "aria-labelledby": baslikId },
@@ -319,7 +320,7 @@ function sonIcerigi(son, baslikId, yeniOyun) {
     son.gorsel ? resimBandi(SON_KOK, son.gorsel, ikon("defter", { sinif: "v2-olay-bant-simge" })) : son.kazanan ? h("div", { class: "v2-olay-bant v2-olay-bant-portre", style: { "--sehzade": `var(--sehzade-${son.kazanan})` } }, h("span", { class: ["v2-desen-serit", `desen-${son.kazanan}`], "aria-hidden": "true" }), portreResmi(son.kazanan, { boy: "bant", ad: son.kazananAd ?? "" })) : h("div", { class: "v2-olay-bant v2-olay-bant-sus", "aria-hidden": "true" }, ikon("sure", { sinif: "v2-olay-bant-simge" })),
     h(
       "div",
-      { class: "v2-olay-govde" },
+      { class: "v2-olay-govde v2-kagit" },
       kunye(h("p", { class: "v2-olay-ust" }, son.durum ? m(`son.${son.durum}`) : null), h("h2", { class: "v2-olay-baslik", id: baslikId, tabindex: "-1" }, m("son.baslik"))),
       son.ozetTuru && son.ozet ? h("p", { class: "v2-olay-metin", "data-is": "son-ozet" }, m(`bitis.ozet.${son.ozetTuru}`, { ad: son.ozet.ad ?? "", zaman: son.ozet.zaman ?? "" })) : null,
       son.kazananAd && son.durum !== "zafer" ? h("p", { class: "v2-olay-metin" }, m("son.kazanan", { ad: son.kazananAd })) : null,
@@ -351,8 +352,8 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
     kapandi();
     // Odak penceredeydiyse (ya da boşa düştüyse) açılmadan önceki öğeye, o odak alamıyorsa kabuğun yedeğine döner.
     if (!odakIcerde && document.activeElement && document.activeElement !== document.body) return;
-    if (oncekiOdak?.isConnected) oncekiOdak.focus();
-    if (!oncekiOdak || oncekiOdak === document.body || document.activeElement !== oncekiOdak) yedekOdak()?.focus();
+    odagiGeriVer(oncekiOdak);
+    if (!oncekiOdak || oncekiOdak === document.body || document.activeElement !== oncekiOdak) odagiGeriVer(yedekOdak());
     oncekiOdak = null;
   }
 
@@ -382,7 +383,11 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
   }
   document.addEventListener("keydown", tusa);
 
-  function guncelle() {
+  /**
+   * Bekleyen karar ya da oyun sonu varsa pencereyi açar, yoksa kapatır. `odakSonra(odakla)`: saat akarken açılan
+   * pencerenin odağı sonraki kareye bırakılır (odaklanmak tarayıcıya sayfanın düzenini hemen, bir kez daha hesaplatır).
+   */
+  function guncelle({ odakSonra = null } = {}) {
     const son = A.oyunSonu();
     const karar = son ? null : A.bekleyenKarar();
     const goster = son ? { tip: "son" } : karar && !karar.sakli ? karar : null;
@@ -406,8 +411,9 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
     katman.append(pencere);
     document.documentElement.classList.add("v2-pencere-acik");
     acikAnahtar = anahtar;
-    pencere.scrollTop = 0;
-    pencere.querySelector(".v2-olay-baslik")?.focus({ preventScroll: true });
+    const odakla = () => pencere?.querySelector(".v2-olay-baslik")?.focus({ preventScroll: true });
+    if (odakSonra) odakSonra(odakla);
+    else odakla();
   }
 
   /** Oyun ekranı kaldırılınca belge dinleyicisini bırakır. */

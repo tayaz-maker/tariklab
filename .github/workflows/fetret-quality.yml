@@ -52,6 +52,8 @@ jobs:
         run: node scripts/fetret-anlati-browser.mjs --serve public --label source
       - name: Relief map drawn with software WebGL (desktop, phone, three languages, flat fallback, lost graphics context)
         run: node scripts/fetret-harita-kabartma-browser.mjs --serve public
+      - name: Smooth clock (game days computed in a worker match the page's own engine, panel patched in place)
+        run: node scripts/fetret-akicilik-browser.mjs --serve public
       - uses: actions/upload-artifact@v4
         if: always()
         with:

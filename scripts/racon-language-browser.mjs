@@ -19,8 +19,8 @@ if (server) await new Promise(r => server.listen(0, '127.0.0.1', r));
 const origin = checkedUrl(process.env.RACON_BASE || `http://127.0.0.1:${server.address().port}`);
 const copy = {
   tr: {empty: 'Boş.', cash: 'Haftada ₺800 kirli kasadan temiz kasaya geçer. Dosya artmaz.', saved: 'Kaydedildi', seated: 'oturuyor.', clear: 'Boşalt', story: 'Kırık Avlu ağzında durdun. Heat ince ince yürüdü.', title: 'Kepenk indi.', body: /İş durdu, .*2\.200.* gitti\. Baskın gelirse eli boş döner\./},
-  en: {empty: 'Empty.', cash: 'Each week ₺800 moves from dirty to clean cash. The dossier does not rise.', saved: 'Saved', seated: 'is seated.', clear: 'Clear', story: 'You stood at the mouth of Kırık Avlu. Heat crept up.', title: 'Shutters closed.', body: /Work stopped; cash change .*2\.200.*\. A raid this week finds nothing\./},
-  pl: {empty: 'Puste.', cash: 'Co tydzień ₺800 przechodzi z brudnej do czystej kasy. Teczka nie rośnie.', saved: 'Zapisano', seated: 'zajmuje miejsce.', clear: 'Zwolnij', story: 'Stanąłeś u wylotu Kırık Avlu. Presja powoli rosła.', title: 'Okiennice zamknięte.', body: /Praca stanęła; zmiana gotówki .*2\.200.*\. Nalot w tym tygodniu nic nie znajdzie\./},
+  en: {empty: 'Empty.', cash: 'Each week ₺800 moves from dirty to clean cash. The file does not grow.', saved: 'Saved', seated: 'is seated.', clear: 'Clear', story: 'You stood at the mouth of Kırık Avlu. Pressure on the street crept up.', title: 'The shutters are down.', body: /Business stopped and .*2\.200.* went\. If a raid comes, it leaves empty-handed\./},
+  pl: {empty: 'Puste.', cash: 'Co tydzień ₺800 przechodzi z brudnej do czystej kasy. Teczka nie rośnie.', saved: 'Zapisano', seated: 'zajmuje miejsce.', clear: 'Zwolnij', story: 'Stanąłeś u wylotu ulicy: Kırık Avlu. Presja powoli rosła.', title: 'Rolety opuszczone.', body: /Interes stanął, poszło .*2\.200.*\. Jeśli będzie nalot, wyjdą z niczym\./},
 };
 const rows = [];
 const browser = await chromium.launch({headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ['--no-sandbox']});
@@ -41,9 +41,10 @@ try {
       page.on('console', m => {if (m.type() === 'error') errors.push(m.text());});
       await page.goto(origin + '/games/racon/index.html', {waitUntil: 'networkidle'});
       await page.locator('#btn-devam').click();
-      const propertyName = {tr: 'Emlak', en: 'Property', pl: 'Nieruchomości'}[lang];
+      const propertyName = {tr: 'Emlak', en: 'Property', pl: 'Lokale'}[lang];
       assert.equal(await page.locator('.navbtn[data-id="emlak"]').getAttribute('aria-label'), propertyName);
-      assert.equal(await page.locator('.navbtn[data-id="emlak"] span').innerText(), propertyName.toLocaleUpperCase(lang));
+      // letter case is the stylesheet's business; the word is ours
+      assert.equal((await page.locator('.navbtn[data-id="emlak"] span').innerText()).toLocaleUpperCase(lang), propertyName.toLocaleUpperCase(lang));
       const rivalryName = {tr: 'Husumet', en: 'Rivalry', pl: 'Rywalizacja'}[lang];
       assert.equal(await page.locator('.navbtn[data-id="husumet"]').getAttribute('aria-label'), rivalryName);
       const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('tariklab::racon:1')));
@@ -63,7 +64,7 @@ try {
       await page.getByRole('button', {name: copy[lang].clear, exact: true}).waitFor();
       await page.screenshot({path: `${out}/crew-${lang}-${width}.png`});
       await nav('olaylar');
-      const localizedWeather = {tr: weather, en: 'Fog rolled in from Haliç. Son Kepenk is out of sight.', pl: 'Od Haliç nadciągnęła mgła. Son Kepenk zniknął z pola widzenia.'}[lang];
+      const localizedWeather = {tr: weather, en: "Fog walked up from the Haliç. Son Kepenk can't be seen.", pl: 'Mgła przyszła znad Haliç. Son Kepenk nie widać.'}[lang];
       await page.getByText(localizedWeather, {exact: true}).waitFor();
       assert.equal((await saved()).flags.bugun, weather);
       await page.locator('[data-act="inbox"][data-id="language-story"]').click();
@@ -81,6 +82,8 @@ try {
       await page.getByRole('heading', {name: {tr:'Kâğıt',en:'Paper',pl:'Dokument'}[lang], exact:true}).waitFor();
       await page.getByRole('button', {name: {tr:'Okundu, kaldır',en:'Read; file away',pl:'Przeczytane, usuń'}[lang], exact:true}).waitFor();
       await page.getByRole('button', {name: {tr:'Ağza bırak',en:'Spread the word',pl:'Puść wieść w obieg'}[lang], exact:true}).waitFor();
+      // on a phone saving lives in the same sheet as the other screens
+      if (!await page.locator('[data-act="save"]').isVisible()) await page.locator('[data-act="navdetay"]').click();
       await page.locator('[data-act="save"]').click();
       assert.equal(await page.locator('#save-status').textContent(), copy[lang].saved);
       assert.ok((await page.locator('#feedback').innerText()).includes({tr:'Kayıt güncel',en:'Save up to date',pl:'Zapis aktualny'}[lang]));

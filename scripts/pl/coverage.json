@@ -1,18 +1,13 @@
 {
- "hanedanian": {
-  "strings": 233,
-  "translated": 225,
-  "screen": 184
- },
  "racon": {
   "strings": 2308,
   "translated": 2291,
-  "screen": 97
+  "screen": 3181
  },
  "tc-sim": {
   "strings": 3662,
   "translated": 3592,
-  "screen": 544
+  "screen": 955
  },
  "bukucu": {
   "strings": 2305,
