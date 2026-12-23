@@ -53,7 +53,7 @@
 //      BOYALI_KUCUK_ESIK) altındaysa küçük boy takım (ikonlar~kucuk.webp), değilse ana takım (ikonlar.webp)
 //
 // Harita açılışı (her boyda, oyun açılınca): Güçler listesi haritayı örtmez. Harita bölmesi eşikten (arayuz/
-// harita-tuval.js GUCLER_ACIK_EN_AZ) dar ya da basıksa liste kapalı başlar (dikey tablet, 1024 piksellik pencere, yatay
+// harita-tuval.js GUCLER_ACIK_EN_AZ) dar ya da basıksa liste kapalı başlar (tablet, dizüstü, yatay
 // telefon); açık başladığı yerde bölmenin eninin dörtte birinden azını tutar.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -293,8 +293,8 @@ function matrisDenetle({ oyun, simgeler, pikon, ustSatir = null }) {
       if (!kaydirilan.has(e)) kaydirilan.set(e, [e.scrollLeft, e.scrollTop]);
       const r = el.getBoundingClientRect();
       const k0 = sayfaKabi ? { top: 0, bottom: H, left: 0, right: W } : icKutu(e);
-      // scroll-padding tarayıcının kaydırmasındaki gibi sayılır (kabın yapışık başlığı satırı örtmesin diye bildirilir).
-      const k = { left: k0.left, right: k0.right, bottom: k0.bottom, top: k0.top + (parseFloat(cs.scrollPaddingTop) || 0) };
+      // scroll-padding tarayıcının kaydırmasındaki gibi sayılır (kabın yapışık başlığı ya da altta yapışık düğmesi satırı örtmesin diye bildirilir).
+      const k = { left: k0.left, right: k0.right, bottom: k0.bottom - (parseFloat(cs.scrollPaddingBottom) || 0), top: k0.top + (parseFloat(cs.scrollPaddingTop) || 0) };
       if (r.top < k.top) e.scrollTop -= k.top - r.top;
       else if (r.bottom > k.bottom) e.scrollTop += Math.min(r.bottom - k.bottom, r.top - k.top);
       if (r.left < k.left) e.scrollLeft -= k.left - r.left;
@@ -461,7 +461,9 @@ function matrisDenetle({ oyun, simgeler, pikon, ustSatir = null }) {
     if (boy < 14 - 0.01) sorunlar.push(`14 px altı simge ${boy.toFixed(1)} px: ${yer}`);
     if (boyali) {
       const ic = r.width * (x.classList.contains("pikon-madalyon") ? pikon.oran : 1);
-      const kucukTakim = getComputedStyle(x).backgroundImage.includes("ikonlar~kucuk");
+      // Gece temasında takım maske olarak çizilir (altın kakma), kâğıtta ve eski sayfalarda zemin resmi olarak.
+      const stil = getComputedStyle(x);
+      const kucukTakim = `${stil.maskImage} ${stil.webkitMaskImage} ${stil.backgroundImage}`.includes("ikonlar~kucuk");
       if (ic < pikon.esik - 0.5 && !kucukTakim) sorunlar.push(`küçük simge ana takımdan (${ic.toFixed(1)} px < ${pikon.esik}): ${yer}`);
       if (ic >= pikon.esik + 0.5 && kucukTakim) sorunlar.push(`büyük simge küçük boy takımdan (${ic.toFixed(1)} px >= ${pikon.esik}): ${yer}`);
     }
@@ -565,7 +567,9 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   assert.equal(await sayfa.isVisible("[data-is=zorluk-secimi]"), senaryo === "alternatif", `${g}x${y}: zorluk seçimi yalnız Alternatif tarihte görünür`);
   // Rozet motorun ölçümünden gelir (veri.senaryo, PR #393); ölçüm yoksa Tarihî senaryoda da rozet çizilmez (yer tutucu yok).
   const rozetVar = await sayfa.evaluate((s) => Boolean(window.__fetretV2.A.hamVeri().senaryo?.tarihi?.sehzadeler?.[s]?.rozet), sehzade);
-  assert.equal(await sayfa.isVisible(`[data-sehzade=${sehzade}] .v2-kart-zorluk`), senaryo === "tarihi" && rozetVar, `${g}x${y}: zorluk rozeti yalnız Tarihî senaryoda ve ölçüm varsa görünür`);
+  // Geniş ekranda rozet her portrededir (karşılaştırılır), telefonda yalnız seçilenin bilgisinde.
+  const rozetGorunur = (await Promise.all([`[data-sehzade=${sehzade}] .v2-kart-zorluk`, `[data-ayrinti=${sehzade}] .v2-kart-zorluk`].map((sec) => sayfa.isVisible(sec)))).some(Boolean);
+  assert.equal(rozetGorunur, senaryo === "tarihi" && rozetVar, `${g}x${y}: zorluk rozeti yalnız Tarihî senaryoda ve ölçüm varsa görünür`);
   assert.equal(await sayfa.isVisible(`[data-sehzade=${sehzade}] .v2-yer-tutucu`), false, `${g}x${y}: yer tutucu yok`);
 
   // 2) oyun: olay penceresi

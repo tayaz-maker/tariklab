@@ -700,6 +700,10 @@ try {
     await sayfa.keyboard.press("Escape");
 
     // Güçler listesi: bir güce basınca toprakları vurgulanır; ikinci basış kaldırır.
+    // Liste 1440 px'te kapalı başlar (harita-tuval.js GUCLER_ACIK_EN_AZ): başlığına dokununca açılır.
+    const gucler = sayfa.locator(".h3-gucler").first();
+    assert.equal(await gucler.evaluate((e) => e.open), false, "Güçler listesi dizüstünde kapalı başlar");
+    await gucler.locator("> summary").click();
     const dugme = sayfa.locator('.h3-guc-dugme[data-guc="suleyman"]');
     await dugme.click();
     await durul(sayfa);
@@ -849,7 +853,8 @@ try {
     const g3 = await cimdik(120, 60);
     assert.ok(Math.abs(g3.gorunum.w - g2.gorunum.w * 2) < 2, `çimdik kapanınca iki kat uzaklaşır (${g2.gorunum.w} → ${g3.gorunum.w})`);
     const g4 = await cimdik(50, 150);
-    assert.ok(Math.abs(g4.gorunum.w - g3.gorunum.w / 3) < 2, `çimdik açılınca üç kat yakınlaşır (${g3.gorunum.w} → ${g4.gorunum.w})`);
+    // En yakın görünüm haritanın altıda biridir (200 birim); üç kat ondan dara inerse orada durur.
+    assert.ok(Math.abs(g4.gorunum.w - Math.max(200, g3.gorunum.w / 3)) < 2, `çimdik açılınca üç kat yakınlaşır (${g3.gorunum.w} → ${g4.gorunum.w})`);
     assert.equal(g4.secili, hedef.il, "sürükleme ve çimdik seçimi değiştirmez");
     temizOlmali(yerlesimDenetle(g4).sorun, "çimdikten sonra");
     // Katmanlar: siyasi tuval parçalı (her parça 0,9 Mpx'in altında), kaba alt katman ve üst katman var.

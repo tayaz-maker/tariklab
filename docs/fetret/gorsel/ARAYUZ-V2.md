@@ -19,7 +19,7 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 
 | Dosya | Görev |
 |---|---|
-| `index.html` | Bağımsız sayfa: `tasarim/jetonlar.css`, `tasarim/temel.css`, `v2.css`; modül ön bildirimleri; `lang="tr"` |
+| `index.html` | Bağımsız sayfa: `tasarim/jetonlar.css`, `tasarim/temel.css`, `tasarim/gece.css` (gece teması, K-142), sonra bu klasörün beş biçem dosyası; modül ön bildirimleri; `lang="tr"` |
 | `giris.js` | `?v2=0` ise eski oyuna (`../../index.html`, sorgu ve çapa korunur) yönlendirir; değilse kabuğu yükler (sürüm 1'e dek tersiydi: yalnız `?v2=1` ile açılırdı) |
 | `kabuk.js` | Ekranları kurar (seçim, oyun), bağdaştırıcıya abone olur, saati karede yürütür, bildirimleri gösterir |
 | `durum-adaptoru.js` | **Durumu okuyan ve motoru çağıran tek dosya** (§3) |
@@ -34,7 +34,15 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 | `portre.js` | Portre resmi ve çerçevesi (renk + desen şeridi + sancak yedeği) |
 | `metin.js` | Sözlük köprüsü (sürüm 3): `m(anahtar)` oyunun tek sözlüğünden (`dil/tr|en|pl.json`, `v2.` önekli anahtarlar) okur; `eylemKarti(tip)` Divan karar kartının adı, imalı cümlesi ve etki satırı (§11); yerel biçimli sayı ve büyük/küçük harf. Metin içermez (§12) |
 | `dom.js` | Küçük DOM ve sayı yardımcıları |
-| `v2.css` | Yalnız jeton kullanır (ham renk ve ham z-index yok; testle denetlenir) |
+| `canli-kapak.js` | Açılış kapağının canlı katmanı (WebGL): sancak, bulut, fener, şafak; ekran kartı yoksa ya da "hareketi azalt" açıksa çalışmaz, ekrandan çıkınca kendini kapatır |
+| `baslangic-haritasi.js` | Şehzade seçimindeki küçük harita (`veri/harita-secim.json`): seçilen senaryoda kim nerede başlıyor |
+| `v2.css` | Temel: sıfırlama, desen, portre |
+| `acilis.css` | Başlangıç ekranları, dil seçici, segment düğmesi |
+| `oyun.css` | Oyun ekranının kabuğu: üst çubuk, saat, harita çerçevesi ve araçları, rakip şeridi, panel, sekme rayı |
+| `icerik.css` | Panellerin içi: iş satırları, listeler, ölçekler, tablolar |
+| `pencere.css` | Pencereler (karar, menü, kayıt, savaş raporu, soy ağacı, atlas…), ipuçları, haber balonları |
+
+Biçem dosyaları yalnız jeton kullanır (ham renk ve ham z-index yok) ve kodun üretmediği sınıf taşımaz; ikisi de testle denetlenir.
 
 Sınamalar: `scripts/fetret-arayuz-v2.test.mjs` (node --test), `scripts/fetret-mobil-matris.mjs` (Playwright) ve `scripts/fetret-arayuz-v2-browser.mjs` (Playwright: görünür düğmelerle ilk mevsimin ötesi; dört bot oyunu her mevsim arayüze yazılarak sonuna kadar, K-121).
 

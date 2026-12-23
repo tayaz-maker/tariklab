@@ -4,6 +4,10 @@ Tarih: 3 Aralık 2026 · Dayanak: brief Bölüm 7–11, `denetim/arayuz.md`, `de
 Bu belge Aşama 2–4'ün (harita, arayüz, portre, mobil) uygulama sözleşmesidir. Brief'teki ilkeler
 burada yinelenmez; yalnızca **kararlar, ölçülmüş değerler ve denetimden çıkan düzeltmeler** yazılıdır.
 
+> 23 Aralık 2026: arayüz v2 gece temasına geçti (`tasarim/gece.css`, K-142…K-145). Aşağıdaki parşömen renkleri ve kontrast
+> çiftleri eski arayüz (`?v2=0`) ile belgelerin (`.v2-kagit`) temelidir; gece çiftleri `scripts/fetret-tasarim.test.mjs`'tedir.
+> Dil, dokunma, ipucu ve erişilebilirlik kuralları aynen geçerlidir.
+
 ---
 
 ## 1. Dil
