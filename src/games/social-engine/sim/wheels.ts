@@ -16,7 +16,7 @@ import { train } from "./rpg.ts";
 import { arrest, record } from "./crime.ts";
 import { hold } from "./vice.ts";
 import { chanceOf, checkLabel, type Check } from "./story.ts";
-import { isRaining, release, say, visible } from "./npc.ts";
+import { isRaining, release, say, till, visible } from "./npc.ts";
 import { tramCar, tramRuns } from "./tram.ts";
 import type { Group, View } from "./finance.ts";
 import { text as sms } from "./phone.ts";
@@ -347,7 +347,7 @@ function hitSomebody(w: World, c: Wheels, n: Npc): void {
     hard = c.v > 5.4 && !KINDS[c.k].two;
   release(w, n);
   knock(w, c, 8);
-  Object.assign(n, { path: [], pi: 0, goal: null, act: { type: "idle", until: minuteOf(w) + 40 } });
+  Object.assign(n, { path: [], pi: 0, goal: null, act: till("idle", minuteOf(w) + 40) });
   n.rides = false;
   p.phone.f.hit = hard ? 2 : 1;
   c.v = 0;

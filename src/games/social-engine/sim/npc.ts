@@ -44,8 +44,20 @@ const MEALS: [number, number, number][] = [
 ];
 const mealSlot = (tod: number): number => MEALS.findIndex(([a, b]) => tod >= a && tod < b);
 
+/** What somebody is doing or means to do. Always the same four fields in the same order, whether there is anything in them
+ * or not: the browser keeps one shape of record for all of them, and a street of fifty people goes by in half the time. */
 const dur = (type: string, minutes: number, spot?: string): Act => ({ type, until: 0, data: minutes, spot });
-const till = (type: string, until: number, spot?: string): Act => ({ type, until, spot });
+export const till = (type: string, until: number, spot?: string): Act => ({ type, until, data: undefined, spot });
+/** The same for the people themselves: a place for everything that may ever be written about them. Nothing of it is saved
+ * while it is empty. */
+export const fitNpc = (n: Npc): Npc => ({
+  id: n.id, name: n.name, title: n.title, age: n.age, look: n.look, home: n.home,
+  job: n.job && { kind: n.job.kind, label: n.job.label, spot: n.job.spot, door: n.job.door, place: n.job.place, start: n.job.start, end: n.job.end, days: n.job.days, route: n.job.route, sells: n.job.sells, alt: n.job.alt },
+  wake: n.wake, bed: n.bed, hobbies: n.hobbies, social: n.social, x: n.x, y: n.y, fx: n.fx, fy: n.fy, hidden: n.hidden, path: n.path, pi: n.pi, speed: n.speed, ox: n.ox, oy: n.oy,
+  act: fitAct(n.act)!, goal: fitAct(n.goal), hunger: n.hunger, money: n.money, rel: n.rel, chatCd: n.chatCd, commuted: n.commuted, wp: n.wp, meals: n.meals, mealDay: n.mealDay, mealMask: n.mealMask,
+  aim: n.aim, tram: n.tram, deal: n.deal, custom: n.custom, rides: n.rides, dodge: n.dodge, mem: n.mem, knows: n.knows, flu: n.flu, fluSafe: n.fluSafe, hurt: n.hurt,
+});
+const fitAct = (a: Act | null): Act | null => a && { type: a.type, until: a.until, data: a.data, spot: a.spot };
 
 /** Give up whatever place they were holding or had claimed. */
 export function release(w: World, n: Npc): void {
@@ -100,7 +112,7 @@ function goTo(w: World, n: Npc, x: number, y: number, goal: Act, exact = false):
   n.path = path;
   n.pi = 0;
   n.goal = goal;
-  n.act = { type: "walk", until: 0 };
+  n.act = till("walk", 0);
   stir();
   return true;
 }
@@ -138,7 +150,7 @@ function tramLeg(w: World, n: Npc, x: number, y: number, goal: Act, exact: boole
   n.path = path;
   n.pi = 0;
   n.goal = till("waitTram", ride.m0 + TRAM_LAP + 4);
-  n.act = { type: "walk", until: 0 };
+  n.act = till("walk", 0);
   stir();
   return true;
 }
@@ -152,7 +164,7 @@ function tramStep(w: World, n: Npc, m: number): void {
       if (!ridesFree(n)) pay(w, n, "tramvay", TRAM_FARE);
       n.hidden = "tramvay";
       t.on = true;
-      n.act = { type: "ride", until: m + TRAM_LAP + 4 };
+      n.act = till("ride", m + TRAM_LAP + 4);
       return;
     }
     // the car never came (the last one had gone, or someone kept them talking): walk it after all
@@ -170,7 +182,7 @@ function finishTram(w: World, n: Npc, m: number, aboard: boolean): void {
     n.hidden = null;
   }
   n.tram = null;
-  if (!goTo(w, n, t.x, t.y, t.goal, t.exact)) n.act = { type: "idle", until: m + 2 };
+  if (!goTo(w, n, t.x, t.y, t.goal, t.exact)) n.act = till("idle", m + 2);
 }
 
 function goSpot(w: World, n: Npc, id: string, goal: Act): boolean {
@@ -185,7 +197,7 @@ function goHome(w: World, n: Npc, goal: Act): void {
     return;
   }
   const [x, y] = buildingById(n.home).res!;
-  if (!goTo(w, n, x + 0.5, y + 0.5, goal)) n.act = { type: "idle", until: 0 };
+  if (!goTo(w, n, x + 0.5, y + 0.5, goal)) n.act = till("idle", 0);
 }
 
 /** A free spot of a type; sociable people prefer the seat next to someone already there. */
@@ -210,10 +222,10 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
     n.goal = null;
     n.path = [];
     n.pi = 0;
-    n.act = { type: "idle", until: m };
+    n.act = till("idle", m);
     return;
   }
-  const a: Act = { type: act.type, until: act.data !== undefined && act.data >= 0 ? m + act.data : act.until, spot: act.spot };
+  const a = till(act.type, act.data !== undefined && act.data >= 0 ? m + act.data : act.until, act.spot);
   n.goal = null;
   n.path = [];
   n.pi = 0;
@@ -334,13 +346,13 @@ function goWork(w: World, n: Npc, m: number, left: number): void {
   const until = m + Math.min(left, 35 + rint(w, 0, 20));
   if (j.kind === "hidden") {
     if (n.hidden === j.place && n.act.type === "work") n.act.until = until;
-    else if (!goTo(w, n, j.door![0] + 0.5, j.door![1] + 0.5, till("workHidden", until))) n.act = { type: "idle", until: m + 5 };
+    else if (!goTo(w, n, j.door![0] + 0.5, j.door![1] + 0.5, till("workHidden", until))) n.act = till("idle", m + 5);
     return;
   }
   if (j.kind === "route") {
     const route = ROUTES[j.route!];
     const [x, y] = route[n.wp++ % route.length];
-    if (!goTo(w, n, x + 0.5, y + 0.5, dur(j.route === "sweep" ? "sweep" : "patrol", rint(w, 2, 5)))) n.act = { type: "idle", until: m + 3 };
+    if (!goTo(w, n, x + 0.5, y + 0.5, dur(j.route === "sweep" ? "sweep" : "patrol", rint(w, 2, 5)))) n.act = till("idle", m + 3);
     return;
   }
   if (j.kind === "waiter") {
@@ -348,7 +360,7 @@ function goWork(w: World, n: Npc, m: number, left: number): void {
       const id = `w.garson${rint(w, 0, 4)}`;
       if (!w.spots[id] && goSpot(w, n, id, dur("work", rint(w, 3, 8)))) return;
     }
-    n.act = { type: "idle", until: m + 3 };
+    n.act = till("idle", m + 3);
     return;
   }
   // vendors and the busker hold one station
@@ -360,7 +372,7 @@ function goWork(w: World, n: Npc, m: number, left: number): void {
     return;
   }
   if (w.spots[id] && w.spots[id] !== n.id) id = SPOTS[id + "2"] && !w.spots[id + "2"] ? id + "2" : "";
-  if (!id || !goSpot(w, n, id, till(type, until))) n.act = { type: "idle", until: m + 6 };
+  if (!id || !goSpot(w, n, id, till(type, until))) n.act = till("idle", m + 6);
 }
 
 function planLeisure(w: World, n: Npc, m: number): void {
@@ -445,7 +457,7 @@ function planCommute(w: World, n: Npc, m: number): boolean {
   if (wait > 34) {
     // too early for the pier: breakfast, a few more minutes at home, or head back there
     if (n.hunger >= 22 && !(n.mealMask & 1) && wait >= 58) planMeal(w, n, m);
-    else if (n.hidden === n.home) n.act = { type: "rest", until: m + wait - 32 };
+    else if (n.hidden === n.home) n.act = till("rest", m + wait - 32);
     else if (wait > 70) goHome(w, n, dur("rest", wait - 45));
     else return goPier(w, n, m, dock);
     return true;
@@ -574,7 +586,7 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   if (n.act.type === "play" && m < n.act.until && rnd(w) < 0.6) {
     const until = n.act.until;
     release(w, n); // the place they took at kick-off is free again; otherwise eight runs filled the pitch for good
-    if (goTo(w, n, 107.5 + rnd(w) * 9, 15.2 + rnd(w) * 5.6, { type: "play", until })) return;
+    if (goTo(w, n, 107.5 + rnd(w) * 9, 15.2 + rnd(w) * 5.6, till("play", until))) return;
   }
   // caught out by the rain: nobody sits it out on a bench, on the terrace or over a fishing line
   if (m < n.act.until - 2 && RAINED_OFF.has(n.act.type) && n.hidden === null && isRaining(w, m) && !isSheltered(n.x, n.y)) n.act.until = m + 2;

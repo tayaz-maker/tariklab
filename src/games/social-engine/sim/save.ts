@@ -1,3 +1,4 @@
+import { fitNpc } from "./npc.ts";
 import { emptyCrew, rivalsAtStart, turfAtStart } from "./crew.ts";
 import { emptyTalk } from "./gossip.ts";
 import { emptyElden } from "./trade.ts";
@@ -71,6 +72,7 @@ export function bringForward(w: World): World {
   w.rivals ??= rivalsAtStart();
   w.talk ??= emptyTalk();
   giveAims(w);
+  w.npcs = w.npcs.map(fitNpc);
   w.v = SAVE_VERSION;
   return w;
 }

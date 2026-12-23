@@ -2,7 +2,7 @@ import type { World } from "../core/types.ts";
 import { DAY, clockText, dayOf, todOf } from "../core/time.ts";
 import { rint } from "../core/rng.ts";
 import { GANGWAY } from "../world/map.ts";
-import { moving, say } from "./npc.ts";
+import { moving, say, till } from "./npc.ts";
 
 // The ferry is the neighbourhood's pulse. Its position is a pure function of the clock;
 // only who is on board lives in the world state.
@@ -37,7 +37,7 @@ export function ferryMinute(w: World, m: number): void {
       n.x = GANGWAY[0] - (i % 3) * 0.7;
       n.y = GANGWAY[1] - Math.floor(i / 3) * 0.8;
       n.hunger = 22 + rint(w, 0, 14);
-      n.act = { type: "idle", until: m + 1 + i };
+      n.act = till("idle", m + 1 + i);
     });
     say(w, m, back.length ? `${clockText(m)} vapuru yanaştı; ${names(back.map((n) => n.title))} karşıdan döndü.` : `${clockText(m)} vapuru iskeleye yanaştı.`);
   }
@@ -48,7 +48,7 @@ export function ferryMinute(w: World, m: number): void {
       if (n.act.spot) delete w.spots[n.act.spot];
       n.hidden = "away";
       n.commuted = dayOf(m);
-      n.act = { type: "away", until: dayOf(m) * DAY + returnFerry(n.job!.end) };
+      n.act = till("away", dayOf(m) * DAY + returnFerry(n.job!.end));
     }
     if (gone.length) say(w, m, `${clockText(m - DOCK + 1)} vapuru kalkıyor; ${names(gone.map((n) => n.title))} karşıya geçiyor.`);
   }

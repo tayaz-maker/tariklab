@@ -20,6 +20,7 @@ import { emptyTalk } from "./gossip.ts";
 import { emptyElden } from "./trade.ts";
 import { giveAims } from "./aims.ts";
 import { emptyRoutine } from "./routine.ts";
+import { fitNpc } from "./npc.ts";
 
 export const SAVE_VERSION = 11;
 /** Rent falls due at 20:00 on the 1st of every month; the game starts on 18 April 2017. */
@@ -33,14 +34,14 @@ export const DEFAULT_LOOK: Look = { skin: 2, hair: 1, style: 0, top: 4, bottom: 
  * player steps out into a street that is already in motion. */
 /** A neighbour as they are before their first morning: asleep at home. */
 export function makeNpc(w: World, d: (typeof PEOPLE)[number]): Npc {
-  return {
+  return fitNpc({
     id: d.id, name: d.name, title: d.title, age: d.age, look: { ...d.look }, home: d.home,
     job: d.job ? { ...d.job } : null, wake: d.wake, bed: d.bed, hobbies: [...d.hobbies], social: d.social,
     x: 0, y: 0, fx: 0, fy: 1, hidden: d.home, path: [], pi: 0,
     speed: (1.5 + rnd(w) * 0.45) / TPM, ox: (rnd(w) - 0.5) * 0.5, oy: (rnd(w) - 0.5) * 0.5,
     act: { type: "sleep", until: START_MIN + rint(w, 0, 6) }, goal: null,
     hunger: rint(w, 22, 36), money: rint(w, 150, 900), rel: {}, chatCd: 0, commuted: -1, wp: 0, meals: 0, mealDay: 0, mealMask: 0,
-  };
+  });
 }
 
 export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOOK, warm = true, start: Start = {}): World {

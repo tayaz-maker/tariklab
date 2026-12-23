@@ -29,9 +29,12 @@ import { BIO } from "../world/lines.ts";
 import { SPOTS, VENUES, homeSpots, isHome, isOpenAt } from "../world/map.ts";
 import { ITEMS, ORIGINS } from "../world/people.ts";
 import { learnPerk, perkBlock } from "../sim/rpg.ts";
+import { beginPass, passMinute, passTo, resumePass } from "../sim/pass.ts";
 
-export type Path = "durust" | "ticaret" | "suc" | "kumar" | "karisik";
+export type Path = "durust" | "ticaret" | "suc" | "kumar" | "karisik" | "duzen";
 export const PATHS: Path[] = ["durust", "ticaret", "suc", "kumar", "karisik"];
+/** Beside the five that are balanced against each other: a life in which nothing is done but to let time go by. */
+export const EXTRA: Path[] = ["duzen"];
 
 export type Result = {
   path: Path;
@@ -68,6 +71,7 @@ const TRAITS: Record<Path, [string[], Record<string, number>]> = {
   suc: [["kurnaz", "mahalleli"], { sokak: 1, maske: 2 }],
   kumar: [["dilbaz", "yatkin"], { zihin: 2, irade: 1 }],
   karisik: [["kurnaz", "tutumlu"], { maske: 1, sokak: 1, beden: 1 }],
+  duzen: [["sabirli", "tutumlu"], { beden: 1, karizma: 1, zihin: 1 }],
 };
 /** Which steps of the skill tree each path takes first. */
 const WANTS: Record<Path, string[]> = {
@@ -76,6 +80,7 @@ const WANTS: Record<Path, string[]> = {
   suc: ["pokeryuzu", "kulak", "inkar", "elcabuk", "raconcu", "golge", "nefes"],
   kumar: ["inat", "temiz", "hesap", "nefes"],
   karisik: ["nefes", "pokeryuzu", "kulak", "hesap", "inkar", "akil"],
+  duzen: ["nefes", "hesap", "pazarlik", "akil", "tatlidil", "inat"],
 };
 
 export class Life {
@@ -115,7 +120,7 @@ export class Life {
     for (let i = 0; i < TPM; i++) step(this.w);
     this.minute();
   }
-  private minute(): void {
+  minute(): void {
     const { p, res } = this,
       gone = this.m - this.start;
     if (p.held === "cezaevi" || p.held === "tutuklu" || p.held === "nezaret") res.inside += 1 / DAY;
@@ -917,12 +922,33 @@ export function karisik(l: Shady): void {
   }
 }
 
+/** Sets the day once, for as much work as fits into it, and lets the months go by; whatever stops them is waved on. */
+export function duzen(l: Life): void {
+  const { w, p } = l;
+  Object.assign(p.routine, { work: { k: "cikar", from: hm(8), to: hm(18), days: 127 }, food: "ucuz", sport: { k: "yok", days: 0 }, free: "ev", invite: "git", pays: true, quiet: ["selam", "mesaj", "para", "saglik"] });
+  while (!l.done) {
+    const pass = beginPass(w, Math.min(l.end, passTo(w, "ay")));
+    while (minuteOf(w) < pass.to && !w.over) {
+      const stops = passMinute(w, pass);
+      l.minute();
+      if (!stops.length) continue;
+      for (const s of stops) {
+        const q = p.phone.msgs.find((x) => x.id === s.msg);
+        if (q?.kind === "borc") answer(w, q.id, "yok");
+      }
+      if (p.rpg.points) for (const k of WANTS.duzen) if (!perkBlock(p, k)) learnPerk(w, k);
+      resumePass(w, pass);
+    }
+  }
+}
+
 export function live(path: Path, seed: number, days: number): { l: Life; res: Result } {
   const l = path === "ticaret" ? new Dealer(path, seed, days) : path === "suc" || path === "karisik" ? new Shady(path, seed, days) : path === "kumar" ? new Gambler(path, seed, days) : new Life(path, seed, days);
   if (path === "durust") durust(l);
   else if (path === "ticaret") ticaret(l as Dealer);
   else if (path === "suc") suc(l as Shady);
   else if (path === "kumar") kumar(l as Gambler);
+  else if (path === "duzen") duzen(l);
   else karisik(l as Shady);
   return { l, res: l.finish() };
 }
@@ -934,7 +960,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     many = Number(process.argv[5] ?? 4);
   void BIO;
   for (let s = from; s < from + many; s++)
-    for (const path of which === "all" ? PATHS : (which.split(",") as Path[])) {
+    for (const path of which === "all" ? [...PATHS, ...EXTRA] : (which.split(",") as Path[])) {
       const t0 = Date.now(),
         { res } = live(path, s, days);
       console.log(JSON.stringify({ ...res, sec: Math.round((Date.now() - t0) / 100) / 10 }));

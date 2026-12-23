@@ -4,13 +4,10 @@ import { W, H, isGround, canCross, solid, furnished } from "../world/map.ts";
 // a goal or a start but are never walked through, so nobody strolls across a chair.
 const N = W * H;
 const g = new Float32Array(N);
-const f = new Float32Array(N);
 const from = new Int32Array(N);
 const stamp = new Uint32Array(N);
 const closed = new Uint32Array(N);
-const heap = new Int32Array(N * 4);
-let run = 0,
-  size = 0;
+let run = 0;
 
 const DX = [1, -1, 0, 0, 1, 1, -1, -1],
   DY = [0, 0, 1, -1, 1, -1, 1, -1];
@@ -30,42 +27,6 @@ for (let y = 0; y < H; y++)
     }
   }
 
-function push(n: number): void {
-  let i = size++;
-  const v = f[n];
-  while (i > 0) {
-    const p = (i - 1) >> 1,
-      q = heap[p];
-    if (f[q] < v || (f[q] === v && q < n)) break;
-    heap[i] = q;
-    i = p;
-  }
-  heap[i] = n;
-}
-function pop(): number {
-  const top = heap[0],
-    last = heap[--size],
-    v = f[last];
-  let i = 0;
-  for (;;) {
-    let c = i * 2 + 1;
-    if (c >= size) break;
-    let q = heap[c];
-    if (c + 1 < size) {
-      const r = heap[c + 1];
-      if (f[r] < f[q] || (f[r] === f[q] && r < q)) {
-        c++;
-        q = r;
-      }
-    }
-    if (v < f[q] || (v === f[q] && last < q)) break;
-    heap[i] = q;
-    i = c;
-  }
-  heap[i] = last;
-  return top;
-}
-
 /** Ways already found, for as long as nobody moves the furniture: the same errand is walked over and over. */
 const known = new Map<number, number[]>();
 const KEEP = 6000;
@@ -84,7 +45,7 @@ export function findPath(sx: number, sy: number, gx: number, gy: number, no: ((x
   if (!isGround(gx, gy) || !isGround(sx, sy)) return [];
   const start = sy * W + sx,
     goal = gy * W + gx;
-  return start === goal ? [] : search(sx, sy, gx, gy, start, goal, no);
+  return start === goal ? [] : search(gx, gy, start, goal, no);
 }
 /** The same way as it is remembered, to be looked at and not touched: for whoever asks at every step. */
 export function wayTo(sx: number, sy: number, gx: number, gy: number): readonly number[] {
@@ -103,7 +64,7 @@ export function wayTo(sx: number, sy: number, gx: number, gy: number): readonly 
   const key = start * N + goal,
     had = known.get(key);
   if (had) return had;
-  const way = onFoot(gx, gy, start, goal);
+  const way = search(gx, gy, start, goal, null);
   if (known.size >= KEEP) known.delete(known.keys().next().value!);
   known.set(key, way);
   return way;
@@ -128,82 +89,68 @@ const FROM = new Uint32Array(N + 1),
   }
   FROM[N] = k;
 }
-/** The search for whoever goes on foot: the same as the one below, cell for cell, with everything that can be known
- * beforehand looked up instead of worked out (`tests/sim.test.ts` holds the two against each other). */
-function onFoot(gx: number, gy: number, start: number, goal: number): number[] {
+/** The heap of the search: how far a cell looks to be and which cell it is, in one whole number, so that one comparison
+ * settles both. The lowest thirteen bits are the cell; above them the distance in single precision, which from one step on
+ * is a whole number of 2⁻²⁴ths. Between two ways of one length the lower cell goes first, always and everywhere. */
+const heap = new Float64Array(N * 4),
+  CELL = 8192,
+  FAR = CELL * 2 ** 24;
+/** The shortest way over the grid. `no`: what else to keep out of (a car's narrow places). */
+function search(gx: number, gy: number, start: number, goal: number, no: ((x: number, y: number) => boolean) | null): number[] {
+  const fround = Math.fround,
+    away = (n: number): number => {
+      const dx = Math.abs(XS[n] - gx),
+        dy = Math.abs(YS[n] - gy);
+      return (dx > dy ? dx - dy : dy - dx) + (dx < dy ? dx : dy) * 1.4142;
+    };
   run++;
-  size = 0;
+  let many = 1;
   g[start] = 0;
-  const sdx = Math.abs(XS[start] - gx),
-    sdy = Math.abs(YS[start] - gy);
-  f[start] = (sdx > sdy ? sdx - sdy : sdy - sdx) + (sdx < sdy ? sdx : sdy) * 1.4142;
   from[start] = -1;
   stamp[start] = run;
-  push(start);
-  while (size) {
-    const cur = pop();
+  heap[0] = start;
+  while (many) {
+    // the nearest comes off the top, and the last takes its place
+    const top = heap[0],
+      cur = top - Math.floor(top / CELL) * CELL,
+      last = heap[--many];
+    let i = 0;
+    for (let c = 1; c < many; c = i * 2 + 1) {
+      if (c + 1 < many && heap[c + 1] < heap[c]) c++;
+      const q = heap[c];
+      if (last <= q) break;
+      heap[i] = q;
+      i = c;
+    }
+    heap[i] = last;
     if (cur === goal) break;
     if (closed[cur] === run) continue;
     closed[cur] = run;
     const so = g[cur];
     for (let k = FROM[cur], end = FROM[cur + 1]; k < end; k++) {
       const n = NEXT[k];
-      if (solid[n] && n !== goal) continue;
+      if (n !== goal && (solid[n] || (no && no(XS[n], YS[n])))) continue;
       const d = TURN[k];
       let cost = so + 1;
       if (d > 3) {
-        if (solid[cur + DX[d]] || solid[cur + DY[d] * W]) continue;
+        // a corner is not cut
+        if (solid[cur + DX[d]] || solid[cur + DY[d] * W] || (no && (no(XS[n], YS[cur]) || no(XS[cur], YS[n])))) continue;
         cost = so + 1.4142;
       }
       if (stamp[n] === run && cost >= g[n]) continue;
       stamp[n] = run;
       g[n] = cost;
-      const dx = Math.abs(XS[n] - gx),
-        dy = Math.abs(YS[n] - gy);
-      f[n] = cost + ((dx > dy ? dx - dy : dy - dx) + (dx < dy ? dx : dy) * 1.4142);
       from[n] = cur;
-      push(n);
-    }
-  }
-  return trace(start, goal);
-}
-/** The search that can be told what else to keep out of. */
-export function search(sx: number, sy: number, gx: number, gy: number, start: number, goal: number, no: ((x: number, y: number) => boolean) | null): number[] {
-  const h = (x: number, y: number) => {
-    const dx = Math.abs(x - gx),
-      dy = Math.abs(y - gy);
-    return (dx > dy ? dx - dy : dy - dx) + Math.min(dx, dy) * 1.4142;
-  };
-  run++;
-  size = 0;
-  g[start] = 0;
-  f[start] = h(sx, sy);
-  from[start] = -1;
-  stamp[start] = run;
-  push(start);
-  while (size) {
-    const cur = pop();
-    if (cur === goal) break;
-    if (closed[cur] === run) continue;
-    closed[cur] = run;
-    const open = ways[cur],
-      cx = cur % W,
-      cy = (cur - cx) / W;
-    for (let d = 0; d < 8; d++) {
-      if (!(open & (1 << d))) continue;
-      const n = cur + STEP[d];
-      if (n !== goal && solid[n]) continue;
-      const nx = cx + DX[d],
-        ny = cy + DY[d];
-      if (no && n !== goal && no(nx, ny)) continue;
-      if (d > 3 && (solid[cur + DX[d]] || solid[cur + DY[d] * W] || (no && (no(nx, cy) || no(cx, ny))))) continue;
-      const cost = g[cur] + (d > 3 ? 1.4142 : 1);
-      if (stamp[n] === run && cost >= g[n]) continue;
-      stamp[n] = run;
-      g[n] = cost;
-      f[n] = cost + h(nx, ny);
-      from[n] = cur;
-      push(n);
+      const v = fround(cost + away(n)) * FAR + n;
+      let j = many++;
+      while (j > 0) {
+        const p = (j - 1) >> 1,
+          q = heap[p];
+        if (q <= v) break;
+        heap[j] = q;
+        j = p;
+      }
+      heap[j] = v;
     }
   }
   return trace(start, goal);

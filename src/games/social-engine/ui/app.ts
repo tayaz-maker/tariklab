@@ -1447,6 +1447,7 @@ function openPanel(name: string, tab = "goals"): void {
     if (low && !svc.msg) el.firstElementChild!.scrollTop = low;
     return;
   } else if (name === "zaman") {
+    if (tab === "gec" || tab === "duzen" || tab === "ajanda") zaman.tab = tab;
     el.innerHTML = timePage(w);
     crossOut(el);
     el.firstElementChild!.scrollTop = low;

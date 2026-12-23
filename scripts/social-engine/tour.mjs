@@ -1,6 +1,6 @@
 // From the title page to the last card in all three browsers. The bot (bot.mjs) plays in Chromium; this takes the same
 // checks through WebKit, which is what every browser on an iPhone is, and through Firefox. Run it before a release:
-//   node scripts/social-engine/tour.mjs [webkit,firefox,chromium] [phone,firstDay,moments,road,flat,crew,elden,share,saves,worst]
+//   node scripts/social-engine/tour.mjs [webkit,firefox,chromium] [phone,firstDay,moments,road,flat,crew,elden,time,share,saves,worst]
 // It serves the committed build itself, or uses SE_URL. A line for every check; the exit code is 1 if one of them failed.
 import * as playwright from "playwright";
 import { spawn } from "node:child_process";
@@ -18,9 +18,10 @@ import { phoneChecks } from "./phone.mjs";
 import { roadChecks } from "./road.mjs";
 import { saveChecks } from "./saves.mjs";
 import { shareChecks } from "./share.mjs";
+import { timeChecks } from "./time.mjs";
 import { worstMust } from "./worst.mjs";
 
-const CHECKS = { phone: phoneChecks, firstDay: eyesOnly, moments: momentChecks, road: roadChecks, flat: flatChecks, crew: crewChecks, elden: eldenChecks, share: shareChecks, saves: saveChecks, worst: worstMust },
+const CHECKS = { phone: phoneChecks, firstDay: eyesOnly, moments: momentChecks, road: roadChecks, flat: flatChecks, crew: crewChecks, elden: eldenChecks, time: timeChecks, share: shareChecks, saves: saveChecks, worst: worstMust },
   [engines = "webkit,firefox,chromium", names = Object.keys(CHECKS).join()] = process.argv.slice(2),
   PORT = "8096",
   server = process.env.SE_URL ? null : spawn(process.execPath, [fileURLToPath(new URL("serve.mjs", import.meta.url))], { env: { ...process.env, SE_PORT: PORT }, stdio: "ignore" }),

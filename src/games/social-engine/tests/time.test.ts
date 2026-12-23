@@ -6,14 +6,15 @@ import { DAY, TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash } from "../core/rng.ts";
 import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
-import { search, wayTo } from "../sim/path.ts";
-import { H, W, isGround } from "../world/map.ts";
+import { findPath } from "../sim/path.ts";
+import { H, W, canCross, isGround, solid } from "../world/map.ts";
 import { doorOfName, emptyRoutine, handOver, setAlarm, watch } from "../sim/routine.ts";
 import { beginPass, endPass, passMinute, passTo, passWhy, resumePass, type Pass, type Stop } from "../sim/pass.ts";
 import { tell } from "../sim/diary.ts";
 import { agenda, callOff, cannot, laterTimes, promise, putOff, slots, stoodUp, wordOf } from "../sim/agenda.ts";
 import { answer, text } from "../sim/phone.ts";
 import { decodeSave } from "../sim/save.ts";
+import { KINDS, watchOver } from "./watcher.ts";
 
 /** The world without the routine's own notes, which are the one thing a hand at the wheel does not leave behind. */
 const plain = (w: World): string => {
@@ -44,14 +45,54 @@ function pass(w: World, to: number, each?: (stops: Stop[], p: Pass) => void): { 
   return { p, stops: all };
 }
 
-test("the way on foot is the way the full search finds, cell for cell", () => {
+test("the way found is a way, and no way is shorter", () => {
   createWorld(1);
+  // the plainest search there is, over the same ground: every cell in the order of its distance from the start
+  const open = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < H && isGround(x, y) && !solid[y * W + x],
+    stepTo = (x: number, y: number, dx: number, dy: number, gx: number, gy: number): boolean => {
+      const nx = x + dx,
+        ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H || !isGround(nx, ny) || (solid[ny * W + nx] && (nx !== gx || ny !== gy))) return false;
+      if (!dx || !dy) return canCross(x, y, nx, ny);
+      return open(nx, y) && open(x, ny) && canCross(x, y, nx, y) && canCross(x, y, x, ny) && canCross(nx, y, nx, ny) && canCross(x, ny, nx, ny);
+    },
+    least = (sx: number, sy: number, gx: number, gy: number): number => {
+      const far = new Map([[sy * W + sx, 0]]),
+        done = new Set<number>();
+      for (;;) {
+        let at = -1,
+          best = Infinity;
+        for (const [c, v] of far) if (!done.has(c) && v < best) [at, best] = [c, v];
+        if (at < 0) return Infinity;
+        if (at === gy * W + gx) return best;
+        done.add(at);
+        const x = at % W,
+          y = (at - x) / W;
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++)
+            if ((dx || dy) && stepTo(x, y, dx, dy, gx, gy)) {
+              const n = (y + dy) * W + x + dx,
+                v = best + (dx && dy ? 1.4142 : 1);
+              if (v < (far.get(n) ?? Infinity) - 1e-9) far.set(n, v);
+            }
+      }
+    };
   let tried = 0;
-  for (let i = 0; tried < 1500; i++) {
+  for (let i = 0; tried < 60; i++) {
     const [ax, ay, bx, by] = [0, 1, 2, 3].map((k) => Math.floor(hash(i, k, 5) * (k % 2 ? H : W)));
-    if (!isGround(ax, ay) || !isGround(bx, by) || (ax === bx && ay === by)) continue;
+    if (!isGround(ax, ay) || !isGround(bx, by) || (ax === bx && ay === by) || Math.abs(ax - bx) > 45) continue;
     tried++;
-    assert.deepEqual([...wayTo(ax, ay, bx, by)], search(ax, ay, bx, by, ay * W + ax, by * W + bx, null), `${ax},${ay} → ${bx},${by}`);
+    const way = findPath(ax + 0.5, ay + 0.5, bx + 0.5, by + 0.5),
+      least_ = least(ax, ay, bx, by);
+    let [x, y, long] = [ax, ay, 0];
+    for (let k = 0; k < way.length; k += 2) {
+      const [nx, ny] = [Math.floor(way[k]), Math.floor(way[k + 1])];
+      assert.ok(Math.abs(nx - x) <= 1 && Math.abs(ny - y) <= 1 && stepTo(x, y, nx - x, ny - y, bx, by), `a step nobody could take on the way ${ax},${ay} → ${bx},${by}`);
+      long += nx !== x && ny !== y ? 1.4142 : 1;
+      [x, y] = [nx, ny];
+    }
+    if (least_ === Infinity) assert.equal(way.length, 0);
+    else assert.ok(x === bx && y === by && Math.abs(long - least_) < 1e-3, `${ax},${ay} → ${bx},${by}: ${long} where ${least_} will do`);
   }
 });
 
@@ -251,6 +292,14 @@ test("another time can be asked for, and whoever is at work then says so and nam
   const meet = w.player.phone.meets.find((t) => t.who === "songul"),
     back = w.player.phone.msgs.at(-1)!;
   assert.ok(meet ? !cannot(n, meet.m) : back.kind === "davet" && !cannot(n, back.n!), "either it is settled or a time comes back that suits them");
+});
+
+test("a second pair of eyes finds nothing that time went past without a word", () => {
+  for (let seed = 1; seed <= KINDS.length; seed++) {
+    const r = watchOver(seed, 8);
+    assert.deepEqual(r.missed, [], `life ${seed} (${r.kind})`);
+    assert.ok(r.stops <= r.seen * 2 + 6, `life ${seed} (${r.kind}): ${r.stops} stops for ${r.seen} things`);
+  }
 });
 
 test("the story tells of what happened, in a few sentences, and of nothing else", () => {

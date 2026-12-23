@@ -5,7 +5,7 @@ import { bump, unwind } from "./stats.ts";
 import { train } from "./rpg.ts";
 import { checkLabel, roll, type Check } from "./story.ts";
 import { findPath } from "./path.ts";
-import { release, stir, visible } from "./npc.ts";
+import { release, stir, visible, till } from "./npc.ts";
 import { talkStart } from "./player.ts";
 import { SPOTS, isOpen, roomAt } from "../world/map.ts";
 
@@ -28,7 +28,7 @@ const who = (w: World, id: string): Npc => w.npcs.find((n) => n.id === id)!;
 function stage(w: World, id: string, x: number, y: number, until: number, spot?: string): void {
   const n = who(w, id);
   release(w, n);
-  Object.assign(n, { hidden: null, tram: null, x, y, path: [], pi: 0, goal: null, fx: 0, fy: 1, act: { type: spot ? "work" : "idle", until, ...(spot ? { spot } : {}) } });
+  Object.assign(n, { hidden: null, tram: null, x, y, path: [], pi: 0, goal: null, fx: 0, fy: 1, act: till(spot ? "work" : "idle", until, spot || undefined) });
   if (spot) w.spots[spot] = id;
 }
 /** Back to their own day. */
