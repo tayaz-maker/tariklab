@@ -7,7 +7,7 @@ import { renderBankAccounts, bindBankAccounts, bankActionMessage } from "./bank-
 
 import { captureMonthlyWealth, renderMonthlyCashCard } from "./monthly-cash.js?v=10";
 import {gameplayText,kardesinAdi,inboxCases,recentNotices,snapshotDecision,decisionFeedback} from './gameplay-language.js?v=10';
-import {DISTRICTS,PLAYABLE_REGIONS,CITIES,currentDistrict,districtProfile,locationCosts,locationJobDelay,locationMoveQuote,getDistrict,locationRiskCopy,socialTravel} from './locations.js?v=10';
+import {PLAYABLE_REGIONS,CITIES,currentDistrict,districtProfile,locationCosts,locationJobDelay,locationMoveQuote,getDistrict,locationRiskCopy,socialTravel} from './locations.js?v=10';
 import {moveLocation,locationMoveAvailability,returnToFamilyArea} from './life.js?v=10';
 import {renderRegionMap} from './region-map.js?v=10';
 import { renderSemtEmlak, buyHolding, rentToLive, moveIntoHolding, sellHolding, leaveHoldingEmpty, letHolding, renovateHolding, openShop, tendShop, manageRentals, closeShop, sellShop, hireKalfa, fireKalfa } from "./quarters.js?v=10";
@@ -32,7 +32,7 @@ import { sonBagla } from "../ekran/son.js?v=10";
 import { acilisBagla, acilisDurdur, acilisHtml, kurulumHtml } from "../ekran/acilis.js?v=10";
 import { kat, kunye, olcer, satir } from "../ekran/parca.js?v=10";
 import { omurCizgisi } from "../ekran/album.js?v=10";
-import { olayYeri, soylenenTutar } from "./olay-yeri.js?v=10";
+import { olayYeri } from "./olay-yeri.js?v=10";
 import { portre } from "../ekran/portre.js?v=10";
 import { gorunumOf, yasOf } from "../ekran/gorunum.js?v=10";
 import { paraDili, soz } from "../ekran/dil.js?v=10";
@@ -89,7 +89,6 @@ import {
   getJobById,
   getMonthlySummary,
   getMonthlyEmploymentIncome,
-  getMonthlyHousingBreakdown,
   getPlayerLifeStage,
   getRetirementEligibility,
   getRetirementIncomePreview,
@@ -117,7 +116,6 @@ import { getNavigationTarget, screenTitle, screenFromLocation } from "./navigati
 import { daramcikAct, localize as localizeDaramcik, processDaramcikWeek, renderDaramcikShelf } from "./daramcik-tc.js?v=10";
 import {
   RELATIONSHIP_STAGES,
-  SOCIAL_ROLE_LABELS,
   applySocialAction,
   getAvailableSocialActions,
   getOpenSocialCase,
@@ -133,7 +131,7 @@ import { renderHelpModal } from "./help.js?v=10";
 import { LIFE_ARC_LABELS, LIFE_DEPTH_EVENTS, economyCausality, refreshLifeArcs } from "./life-depth.js?v=10";
 import { DOMAIN_LABEL, STREAK_PAYOFF, decisionTags, weekPlan } from "./decision-network.js?v=10";
 import { actorVoiceLine } from "./life-content.js?v=10";
-import { chooseEightiesStartYear, HISTORICAL_STARTS, HISTORICAL_END_DATE, resolveScenarioChoice } from "./historical-scenarios.js?v=10";
+import { HISTORICAL_END_DATE, resolveScenarioChoice } from "./historical-scenarios.js?v=10";
 import { ECONOMY_SOURCE, economyYear, formatPeriodMoney, periodEconomyNote, periodContext, WAGE_HISTORY_SOURCE } from "./period-economy.js?v=10";
 
 const app = document.querySelector("#app");
@@ -194,7 +192,6 @@ let selectedPersonId = "mehmet";
 let personSheet = false;
 // Haftanın başındaki durum. Yalnız bu oturumda, bellekte tutulur; save'e yazılmaz.
 let weekStartSnapshot = null;
-let lastWeekFeedback = "";
 // The torn leaf: what the last week changed, for this visit only.
 let lastWeek = null;
 let openPaper = "";
@@ -401,7 +398,7 @@ function startScreen(loadResult) {
     notice = loadResult.source === "backup" || loadResult.migrated ? loadResult.message : "";
     saveStatus = loadResult.source === "backup" ? "Yedekten devam ediliyor." : "Kayıt hazır.";
     weekStartSnapshot = null;
-    lastWeekFeedback = ""; lastWeek = null; openPaper = "";
+    lastWeek = null; openPaper = "";
     render();
   });
   document.querySelector("#show-creation-form")?.addEventListener("click", () => {
@@ -436,7 +433,7 @@ function startScreen(loadResult) {
     acilisDurdur();
     notice = "Yeni hayat başladı.";
     weekStartSnapshot = null;
-    lastWeekFeedback = ""; lastWeek = null; openPaper = "";
+    lastWeek = null; openPaper = "";
     persist("İlk kayıt oluşturuldu.");
     render();
     // The form is long, so the player scrolls down to start; without this the
@@ -784,7 +781,6 @@ function renderHomes() {
   };
   const properties = [...state.wealth.properties.flatMap((p) => [wealthButton("property-sell", p.id, p.occupancy === "owner" ? "Evini sat" : "Aldığın evi sat", `Değer ${money(p.currentValue)}`), ...(p.occupancy === "owner" ? [] : [wealthButton(p.occupancy === "rental" ? "property-vacant" : "property-rent", p.id, p.occupancy === "rental" ? "Boş bırak" : "Kiraya ver", p.occupancy === "rental" ? "Kira kesilir" : "Aylık kira başlar")])]), wealthButton("property-owner", "cash", "Ev al", money(480000), state.finances.balance < 480000 || state.wealth.properties.some((p) => p.occupancy === "owner")), wealthButton("property-owner", "mortgage", "Ev al, borçla", mortgageQuote(480000), state.finances.balance < 144000 || state.wealth.properties.some((p) => p.occupancy === "owner")), wealthButton("property-rental", "cash", "Kiraya vereceğin evi al", money(420000), state.finances.balance < 420000 || state.wealth.properties.some((p) => p.occupancy === "rental")), wealthButton("property-rental", "mortgage", "Kiraya vereceğin evi borçla al", mortgageQuote(420000), state.finances.balance < 126000 || state.wealth.properties.some((p) => p.occupancy === "rental"))].join("");
 
-  const activeJob = getJobById(state.career.jobId);
   const activeCommute = currentCommuteExplanation();
   const housing = getMonthlySummary(state).housingBreakdown;
   const owned = state.wealth.properties.filter((property) => property.occupancy === "owner");
@@ -1231,7 +1227,6 @@ function endWeek({ keepRoutine = false } = {}) {
   const notes = [...banners, ...(daramcikNote ? [localizeDaramcik(daramcikNote, window.tlabI18n?.getLang?.() || "tr")] : [])];
   const lines = changes.map((change) => describeWeeklyChange(change)).filter(Boolean);
   notice = [...notes, lines.length ? lines.join(" · ") : "Sakin bir hafta geçti."].join(" ");
-  lastWeekFeedback = notice;
   lastWeek = { week, date, sayi: 1, changes, notes, lines: [...notes, ...lines] };
   openPaper = "";
   weekStartSnapshot = null;
@@ -1317,7 +1312,7 @@ function render() {
   document.querySelectorAll("[data-load-slot]").forEach(button => button.addEventListener("click", () => {
     persist(); const loaded = loadSlot(localStorage, Number(button.dataset.loadSlot));
     if (!loaded.ok) { notice = loaded.message; render(); return; }
-    state = kardesiAyir(loaded.state); selectedDistrictId = null; weekStartSnapshot = null; lastWeekFeedback = ""; lastWeek = null; openPaper = ""; clearScreenDrafts(); navigateScreen("dashboard");
+    state = kardesiAyir(loaded.state); selectedDistrictId = null; weekStartSnapshot = null; lastWeek = null; openPaper = ""; clearScreenDrafts(); navigateScreen("dashboard");
   }));
   document.querySelectorAll("[data-open-main]").forEach(button => button.addEventListener("click", () => document.querySelector("#main-menu")?.click()));
   document.querySelectorAll("[data-open-help]").forEach(button => button.addEventListener("click", () => document.querySelector("#help-open")?.click()));
@@ -1338,7 +1333,7 @@ function render() {
     if (!window.confirm(confirmText("Bu çocukla yeni kuşağa geçmek istiyor musun?", "Move on to this child's new generation?"))) return;
     const result = continueGeneration(state, button.dataset.successor);
     notice = result.message || result.reason;
-    if (result.ok) { clearScreenDrafts(); activeView = "dashboard"; weekStartSnapshot = null; lastWeekFeedback = ""; lastWeek = null; openPaper = ""; }
+    if (result.ok) { clearScreenDrafts(); activeView = "dashboard"; weekStartSnapshot = null; lastWeek = null; openPaper = ""; }
     persist();
     render();
   }));
@@ -1581,7 +1576,7 @@ function render() {
     notice = "";
     saveStatus = "";
     weekStartSnapshot = null;
-    lastWeekFeedback = ""; lastWeek = null; openPaper = "";
+    lastWeek = null; openPaper = "";
     render();
   });
   // The root screen, reached without discarding anything: the life is saved
@@ -1591,7 +1586,7 @@ function render() {
     state = null;
     notice = "";
     weekStartSnapshot = null;
-    lastWeekFeedback = ""; lastWeek = null; openPaper = "";
+    lastWeek = null; openPaper = "";
     render();
   });
 }

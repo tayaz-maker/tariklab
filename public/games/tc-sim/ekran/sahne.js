@@ -125,7 +125,7 @@ export function sahneBagla(frame, description, { onFrame = null } = {}) {
   if (resim.src !== src) resim.src = src;
   resim.style.setProperty("--gun", description.gun);
   if (oda) { oda.pause(false); oda.setState(description); oda.resize(); }
-  else if (durum === "yok") { const start = () => yukle(); "requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 900 }) : setTimeout(start, 250); }
+  else if (durum === "yok") { if ("requestIdleCallback" in window) requestIdleCallback(() => yukle(), { timeout: 900 }); else setTimeout(() => yukle(), 250); }
   return sahne;
 }
 /** A still copy of the home for the page behind a story window. */

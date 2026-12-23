@@ -8,7 +8,7 @@ export const TEN = [0xf0c8a4, 0xe2b48c, 0xd19f78, 0xb98260];
 export const SAC = { siyah: 0x231b18, kahve: 0x4a2f22, kumral: 0x7a5636, kizil: 0x8c4324, gri: 0x9c9892, beyaz: 0xdeded8 };
 /** Heights in metres; children keep big heads. */
 const BOY = { bebek: [0.62, 1.5], cocuk: [1.02, 1.3], ergen: [1.44, 1.1], yetiskin: [1.62, 1], yasli: [1.55, 1] };
-const LEG = 0.7, TORSO = 0.5;
+const LEG = 0.7;
 
 function build(T, material, look) {
   const skin = TEN[look.ten ?? 1], hair = SAC[look.sac] ?? look.sac ?? SAC.siyah, top = look.ust ?? 0x3f6277, low = look.alt ?? 0x37404d, shoe = look.ayak ?? 0x4a3227;

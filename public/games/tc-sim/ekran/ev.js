@@ -4,13 +4,12 @@
  * HTML; `evBagla` adds the room, the pins on it and the movement of the paper.
  */
 import { getWeeklyActivityLimit } from "../js/state.js?v=10";
-import { getJobById } from "../js/life.js?v=10";
 import { ikon } from "./ikon.js?v=10";
 import { etkiHtml, etkiler, kararKarti } from "./karar.js?v=10";
 import { firsat, oneriler } from "./oner.js?v=10";
 import { portre } from "./portre.js?v=10";
 import { gorunumOf } from "./gorunum.js?v=10";
-import { kacir, katalog, sec, soz, tarihParca } from "./dil.js?v=10";
+import { kacir, sec, soz, tarihParca } from "./dil.js?v=10";
 import { evDonemi, evinTarifi, sahne, sahneBagla, sahneDurdur } from "./sahne.js?v=10";
 
 export const ruhHali = (state) => (state.health.stress >= 65 ? "gergin" : state.health.energy < 35 || state.health.health < 35 ? "dusuk" : "iyi");

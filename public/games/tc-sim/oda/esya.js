@@ -5,7 +5,7 @@
  */
 const WOOD = { ceviz: 0x6b4228, kayin: 0xc39a66, mese: 0xb98a55, wenge: 0x3c2a22, beyaz: 0xf1eee6, maun: 0x7a3524, acik: 0xd8b98a, cam: 0xb77f48 };
 export const wood = (name) => WOOD[name] ?? WOOD.ceviz;
-const BRASS = 0xc9973f, STEEL = 0xb9bec2, CHAR = 0x23211f, CREAM = 0xf3ead8;
+const BRASS = 0xc9973f, STEEL = 0xb9bec2, CHAR = 0x23211f;
 
 const legs = (b, w, d, h, r, c, mat = "ahsap", splay = 0) => {
   for (const x of [-1, 1]) for (const z of [-1, 1]) b.bar(mat, c, [[x * (w / 2 - r * 2) + x * splay, 0, z * (d / 2 - r * 2) + z * splay], [x * (w / 2 - r * 2), h, z * (d / 2 - r * 2)]], r);
@@ -221,7 +221,7 @@ export function raflik(b, { frame, books = 3 }) {
   }
   return { shelf: 1.88 };
 }
-export function calismaMasasi(b, { frame, era, computer }) {
+export function calismaMasasi(b, { frame, computer }) {
   const c = wood(frame), w = 1.06, d = 0.56, h = 0.74;
   b.box("ahsap", c, [w, 0.03, d], [0, h - 0.03, 0], { r: 0.008 }); b.box("ahsap", c, [0.36, h - 0.06, d - 0.06], [w / 2 - 0.2, 0.03, 0]); b.box("ahsap", c, [0.03, h - 0.03, d - 0.04], [-w / 2 + 0.03, 0, 0]);
   for (let i = 0; i < 3; i++) { b.box("ahsap", c, [0.33, 0.19, 0.014], [w / 2 - 0.2, 0.07 + i * 0.21, d / 2 - 0.028], { r: 0.006 }); b.rod("metal", STEEL, 0.012, 0.012, [w / 2 - 0.2, 0.165 + i * 0.21, d / 2 - 0.02], { rot: [Math.PI / 2, 0, 0], sides: 8 }); }
