@@ -78,6 +78,9 @@ button:disabled { cursor: default; opacity: 0.42; }
 .me .row b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .me .row span { color: var(--gold); font: 800 18px/1.2 var(--num); white-space: nowrap; }
 .me .row span.long { font-size: 14px; }
+/* too many figures for the plate: the sum in words is shown, the sum itself stays in the page for whoever reads it */
+#money.brief { font-size: 0; }
+#money.brief::after { content: attr(data-brief); font-size: 15px; }
 #hud .lvl { display: block; width: 100%; margin: 4px 0 6px; padding: 2px 6px; min-height: 28px; border: 0; background: var(--hole); color: var(--cyan); font: 800 12px/1.2 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; text-align: left; }
 #hud .lvl.has { background: var(--pink); color: #fff; }
 .needs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -221,10 +224,12 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; background: #2a164
 .check i { width: 18px; height: 18px; background: var(--hole); box-shadow: inset 0 0 0 3px #6a4fc0; flex: none; }
 .check.done i { background: var(--green); box-shadow: inset 0 0 0 3px #2d7a46; }
 .check.done span { color: var(--muted); text-decoration: line-through; }
-.slot { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-.slot span { flex: 1 1 200px; }
+.slot { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px; margin-bottom: 6px; }
+.slot span { overflow-wrap: anywhere; line-height: 1.35; }
+.slot span:nth-last-child(2) { grid-column: 1 / 3; }
 .times { display: flex; flex-wrap: wrap; gap: 5px; }
 .times span { background: var(--hole); padding: 4px 9px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.warn { color: #ffb36b !important; font-weight: 700; }
 .said { background: #3a2a10; border-left: 4px solid var(--gold); color: var(--paper) !important; padding: 9px 12px; margin: 10px 0 !important; }
 .shut { color: #ffb36b !important; font-weight: 700; margin-top: 12px; }
 .note { color: var(--muted); font-size: 13.5px; }
@@ -395,6 +400,7 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .ph-bar .sig.off u { background: #4c3a8c; }
 .ph-bar .bat { width: 22px; height: 12px; box-shadow: inset 0 0 0 2px var(--muted); padding: 3px; }
 .ph-bar .bat u { display: block; width: 78%; height: 100%; background: var(--green); }
+.phone, .ph-screen, .ph-body, .ph-foot { min-width: 0; }
 .ph-screen { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: var(--hole); overflow: hidden; }
 .ph-screen.turn > * { animation: turnpage 0.16s ease-out; }
 @keyframes turnpage { from { opacity: 0; transform: translateX(18px); } }
@@ -493,7 +499,7 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .ph-rows { margin: 4px 2px; }
 .ph-rows div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 2px solid #241a48; font-size: 14px; }
 .ph-rows span { color: var(--muted); }
-.ph-rows b { text-align: right; font-variant-numeric: tabular-nums; }
+.ph-rows b { min-width: 0; overflow-wrap: anywhere; text-align: right; font-variant-numeric: tabular-nums; }
 .ph-card { text-align: center; }
 .ph-card .face { width: 108px; height: 108px; margin: 10px auto 6px; }
 .ph-card h3 { margin: 0; font-size: 20px; }
@@ -508,7 +514,7 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .ph-job .car { float: right; image-rendering: pixelated; margin: -4px -4px 0 6px; }
 .ph-sum { padding: 12px 10px; background: #1b1235; border-left: 4px solid var(--cyan); }
 .ph-sum small, .ph-sum span { display: block; color: var(--muted); font-size: 13px; }
-.ph-sum b { display: block; font: 800 30px/1.2 var(--num); }
+.ph-sum b { display: block; font: 800 clamp(20px, 7.4vw, 30px)/1.2 var(--num); overflow-wrap: anywhere; }
 .ph-call { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: center; padding: 18px 12px 12px; text-align: center; }
 .ph-call canvas { width: 144px; height: 144px; image-rendering: pixelated; background: #2a1d52; box-shadow: 0 0 0 4px var(--ink), 0 0 0 8px var(--cyan); }
 .ph-call h3 { margin: 18px 0 2px; font-size: 22px; }
@@ -573,9 +579,9 @@ body.in-photo:has(.sheet.send) .photo { visibility: hidden; }
 /* ---- a fight happens on the street: the panel steps aside so both can be seen ---- */
 #panel:has(> .fight) { place-items: center end; background: linear-gradient(90deg, rgba(10, 5, 22, 0) 45%, rgba(10, 5, 22, 0.5)); }
 #panel > .fight { width: min(470px, 100%); }
-.fight h2 { margin-right: 0; }
+.fight h2 { margin-right: 0; overflow-wrap: anywhere; }
 .fight h2 small { font: 800 12px var(--sans); text-transform: uppercase; color: var(--red); margin-left: 8px; }
-.fight .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0 10px; }
+.fight .vs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 8px 0 10px; }
 .fight .vs b { display: block; font-size: 14px; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fight .vs em { display: block; font-style: normal; font-size: 12.5px; color: var(--muted); margin: 2px 0 6px; }
 .fight .bar { position: relative; height: 14px; }
@@ -697,6 +703,7 @@ body[data-touch] .dash span { width: 56px; }
   .me .row { justify-content: flex-end; }
   .me .row span { font-size: 17px; }
   .me .row span.long { font-size: 12.5px; }
+  #money.brief::after { font-size: 14px; }
   #hud .lvl { margin: 1px 0 3px; font-size: 11.5px; letter-spacing: 0; padding: 0 5px; }
   .needs { gap: 3px; }
   .need .ico { width: 20px; height: 20px; }

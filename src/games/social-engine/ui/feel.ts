@@ -44,11 +44,20 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
 
   /** Big letters off a shop sign, across the picture for two seconds. */
   function banner(text: string, sub = "", ink = "#ffc93f"): void {
-    const l = word(text, hex(ink), OUT),
-      g = new Pix(l.w + 2, l.h + 3);
-    g.put(l, 1, 2).over(0, 0, g.w, g.h, (c) => (c === OUT ? OUT : hex("#7a2f0e")));
-    g.put(l, 1, 1);
-    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (g.at(x, y) === hex(ink) && y < 6) g.p(x, y, lt(hex(ink), 1.6));
+    const fits = (w: number): number => Math.max(1, Math.min(6, Math.floor((innerWidth * 0.86) / (w + 4)))),
+      whole = word(text, hex(ink), OUT),
+      parts = text.includes(" ") && fits(whole.w) < 4 ? text.split(" ").map((q) => word(q, hex(ink), OUT)) : [whole], // on a narrow screen the words stand on each other
+      g = new Pix(Math.max(...parts.map((l) => l.w)) + 2, parts.reduce((h, l) => h + l.h + 1, 2));
+    let top = 0;
+    for (const l of parts) {
+      const x0 = Math.floor((g.w - l.w) / 2),
+        one = new Pix(l.w, l.h + 1);
+      one.put(l, 0, 1).over(0, 0, one.w, one.h, (c) => (c === OUT ? OUT : hex("#7a2f0e")));
+      one.put(l, 0, 0);
+      for (let y = 0; y < 5; y++) for (let x = 0; x < one.w; x++) if (one.at(x, y) === hex(ink)) one.p(x, y, lt(hex(ink), 1.6));
+      g.put(one, x0, top + 1);
+      top += l.h + 1;
+    }
     g.line(OUT, true);
     const cv = g.canvas();
     o.banner.innerHTML = "";
@@ -56,7 +65,7 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
     pic.width = cv.width;
     pic.height = cv.height;
     pic.getContext("2d")!.drawImage(cv, 0, 0);
-    const k = Math.max(2, Math.min(6, Math.floor((innerWidth * 0.82) / cv.width)));
+    const k = fits(g.w - 4);
     pic.style.width = `${cv.width * k}px`;
     pic.style.height = `${cv.height * k}px`;
     o.banner.append(pic);

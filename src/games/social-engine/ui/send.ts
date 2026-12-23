@@ -2,6 +2,7 @@
 // it is a file. The picture is always made first and shown, so that the press that sends it does nothing but send it:
 // a browser only opens its sheet for a finger that has just come down.
 import type { World } from "../core/types.ts";
+import { asFile } from "../core/name.ts";
 import { legendOf } from "../sim/legend.ts";
 import { clip, lifeCard, lifeReel, type Clip } from "./share.ts";
 import { icon } from "./icons.ts";
@@ -14,9 +15,6 @@ const table: { of: "omur" | "foto"; kind: Kind; made: Partial<Record<Kind, Made>
   of: "omur", kind: "kart", made: {}, k: 0, busy: "", said: "", name: "", text: "", take: null, run: 0,
 };
 const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
-/** A file name a telephone, a desk and an old printer can all live with. */
-const plain = (t: string): string =>
-  t.toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, (c) => "cgiosuaiu"["çğıöşüâîû".indexOf(c)]).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "daramcik";
 const KINDS: Record<Kind, { tab: string; type: string; ext: string; wait: string }> = {
   kart: { tab: "Kart", type: "image/png", ext: "png", wait: "Kart basılıyor…" },
   film: { tab: "GIF", type: "image/gif", ext: "gif", wait: "Günler sayılıyor…" },
@@ -49,7 +47,7 @@ export function sendingOver(): void {
 export function sendLife(w: World): void {
   sendingOver();
   const L = legendOf(w);
-  Object.assign(table, { of: "omur", kind: "kart", name: `${plain(w.player.name)}-${L.days}-gun`, text: `${w.player.name}, ${L.title}. Daramcık'ta ${L.days} gün. ${PLACE}` });
+  Object.assign(table, { of: "omur", kind: "kart", name: `${asFile(w.player.name)}-${L.days}-gun`, text: `${w.player.name}, ${L.title}. Daramcık'ta ${L.days} gün. ${PLACE}` });
 }
 export function sendPhoto(still: Blob, take: Clip, kind: "foto" | "gif"): void {
   sendingOver();

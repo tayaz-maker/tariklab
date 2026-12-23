@@ -1,6 +1,7 @@
 // The picture. The street is composed on a small canvas, one of its pixels to a whole number of the screen's, and laid
 // on the page without smoothing: every pixel of every person, roof and paving stone keeps its edges. Light is a second
 // small canvas multiplied over the first. Speech and prices are lettered on top at the screen's own sharpness.
+import { calledBy } from "../core/name.ts";
 import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
 import type { Look, Npc, Wheels, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
@@ -1394,25 +1395,40 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       mc.fillText(text, bx, by + th / 2 + u * 0.5);
       mc.globalAlpha = 1;
     };
+    const named: [number, number, number][] = [];
+    /** A name under somebody's feet; when two stand close together the second goes a line lower, and a fourth goes without. */
     const tag = (x: number, y: number, up: number, text: string, ink: string): void => {
       mc.font = `800 ${11.5 * u}px system-ui, "Segoe UI", sans-serif`;
+      const half = mc.measureText(text).width / 2 + 3 * u,
+        line = 13 * u,
+        X = sx(x);
+      let Y = sy(y, up),
+        k = 0;
+      while (named.some(([a, b, h]) => Math.abs(a - X) < h + half && Math.abs(b - Y) < line - 1)) {
+        if (++k > 2) return;
+        Y += line;
+      }
+      named.push([X, Y, half]);
       mc.lineJoin = "round";
       mc.lineWidth = 3.5 * u;
       mc.strokeStyle = "#130b1b";
-      mc.strokeText(text, sx(x), sy(y, up));
+      mc.strokeText(text, X, Y);
       mc.fillStyle = ink;
-      mc.fillText(text, sx(x), sy(y, up));
+      mc.fillText(text, X, Y);
     };
     // whoever you could speak to now, and whoever you are looking for, by name
     if (f.showPlayer && !f.quiet) {
-      for (const n of w.npcs) {
-        if (n.hidden || !shown(n.x, n.y)) continue;
-        const [ax, ay] = f.at(n.id, n.x, n.y);
-        if (off(sx(ax), sy(ay))) continue;
-        const aim = (f.target?.kind === "npc" && f.target.id === n.id) || f.goal?.id === n.id;
-        if (f.marks?.[n.id]) tag(ax, ay, -8, n.title, "#ffc93f");
-        else if (w.convo?.npc !== n.id && (aim || w.player.met[n.id])) tag(ax, ay, -8, w.player.met[n.id] ? n.title : "?", aim ? "#ffc93f" : "#f6efff");
-      }
+      // whoever matters now is named first, so that nobody takes their line
+      for (const first of [true, false])
+        for (const n of w.npcs) {
+          if (n.hidden || !shown(n.x, n.y)) continue;
+          const [ax, ay] = f.at(n.id, n.x, n.y);
+          if (off(sx(ax), sy(ay))) continue;
+          const aim = (f.target?.kind === "npc" && f.target.id === n.id) || f.goal?.id === n.id;
+          if ((aim || !!f.marks?.[n.id]) !== first) continue;
+          if (f.marks?.[n.id]) tag(ax, ay, -8, n.title, "#ffc93f");
+          else if (w.convo?.npc !== n.id && (aim || w.player.met[n.id])) tag(ax, ay, -8, w.player.met[n.id] ? n.title : "?", aim ? "#ffc93f" : "#f6efff");
+        }
       const due = badge();
       for (const n of w.npcs) {
         if (n.hidden || w.convo?.npc === n.id || !shown(n.x, n.y) || !STORY_PEOPLE.includes(n.id) || !dueScene(w, n)) continue;
@@ -1458,7 +1474,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         last = greeted.get(n.id) ?? -1e9;
       if (d < 5.5 && t - last > 100000) greeted.set(n.id, t);
       const age = t - (greeted.get(n.id) ?? -1e9);
-      if (age < 2600) bubble(n.x, n.y, `${hello} ${w.player.name}!`, Math.min(1, age / 250, (2600 - age) / 400));
+      if (age < 2600) bubble(n.x, n.y, `${hello} ${calledBy(w.player.name)}!`, Math.min(1, age / 250, (2600 - age) / 400));
     }
     for (const fl of f.floats) {
       const k = (t - fl.born) / 1500;

@@ -4,6 +4,7 @@ import { emptyElden } from "./trade.ts";
 import { giveAims } from "./aims.ts";
 import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
+import { minuteOf } from "../core/time.ts";
 import { SAVE_VERSION, makeNpc } from "./create.ts";
 import { PEOPLE } from "../world/people.ts";
 import { fitPhone } from "./phone.ts";
@@ -73,26 +74,71 @@ export function bringForward(w: World): World {
 }
 export const OLD_SAVE = "Bu kayıt karakter güncellemesinden önceki bir hayata ait; o hayat bu sürümde açılmaz. Yeni bir hayat başlat.";
 
-/** Whether a stored slot holds a life this version can open. */
-export function slotOk(store: Storage, slot: string): boolean {
+/** What a slot holds: a life that opens, one from before a change it cannot cross, one from a later game than this,
+ * one that was damaged on the way to the disk, or nothing. */
+export type SlotState = "acilir" | "eski" | "yeni" | "bozuk" | "bos";
+export function slotState(store: Storage, slot: string): SlotState {
+  const text = store.getItem(KEY + slot);
+  if (!text) return "bos";
   try {
-    const text = store.getItem(KEY + slot);
-    const v = text ? JSON.parse(text).v : 0;
-    return OPENS.includes(v);
+    const q = JSON.parse(text) as { v?: unknown; sum?: unknown; body?: unknown };
+    if (typeof q.v === "number" && q.v < OPENS[0]) return "eski";
+    if (typeof q.v === "number" && q.v > SAVE_VERSION) return "yeni";
+    return OPENS.includes(q.v as number) && typeof q.body === "string" && hashStr(q.body) === q.sum ? "acilir" : "bozuk";
   } catch {
-    return false;
+    return "bozuk";
   }
 }
+/** Whether a stored slot holds a life this version can open. */
+export const slotOk = (store: Storage, slot: string): boolean => slotState(store, slot) === "acilir";
 
 export type SaveMeta = { slot: string; name: string; minute: number; savedAt: number };
-export type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void };
+/** Where lives are put. `setItem` says no by returning false; what cannot be put there can be held while the page is open. */
+export type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): boolean | void; removeItem(k: string): void; hold?(k: string, v: string): void };
 
 const KEY = "tariklab.social-engine.";
 export const SLOTS = ["auto", "1", "2", "3"];
 
-export function writeSlot(store: Storage, slot: string, w: World, minute: number, now: number): void {
-  store.setItem(KEY + slot, encodeSave(w));
-  store.setItem(KEY + slot + ".meta", JSON.stringify({ slot, name: w.player.name, minute, savedAt: now } satisfies SaveMeta));
+/** Put a life in a slot. False when there was no room for it: then its line in the list is only held as well, so that
+ * nobody is shown today's date over last week's life. */
+export function writeSlot(store: Storage, slot: string, w: World, minute: number, now: number): boolean {
+  const kept = store.setItem(KEY + slot, encodeSave(w)) !== false,
+    meta = JSON.stringify({ slot, name: w.player.name, minute, savedAt: now } satisfies SaveMeta);
+  if (kept || !store.hold) store.setItem(KEY + slot + ".meta", meta);
+  else store.hold(KEY + slot + ".meta", meta);
+  return kept;
+}
+/** Before a new life starts writing over the last one: that one moves to the first empty slot, if there is one. Returns
+ * the slot, "" when there was nothing to move, or null when every slot is taken. */
+export function setAside(store: Storage): string | null {
+  if (slotState(store, "auto") !== "acilir") return "";
+  const text = store.getItem(KEY + "auto")!,
+    free = SLOTS.slice(1).find((s) => slotState(store, s) === "bos");
+  if (SLOTS.slice(1).some((s) => store.getItem(KEY + s) === text)) return "";
+  if (!free) return decodeSave(text).over ? "" : null; // a life that is over makes way for the next
+  if (store.setItem(KEY + free, text) === false) {
+    store.removeItem(KEY + free);
+    return null;
+  }
+  const meta = listSlots(store).find((q) => q.slot === "auto")!;
+  store.setItem(KEY + free + ".meta", JSON.stringify({ ...meta, slot: free }));
+  return free;
+}
+
+// ---- a life in a file ----
+/** A file can come from anybody: nothing in it may be more than plain words and numbers by the time it reaches a page. */
+function plain(q: unknown): unknown {
+  if (typeof q === "string") {
+    let k = 0;
+    return q.replace(/[<>"`]/g, (c) => (c === "<" ? "‹" : c === ">" ? "›" : c === "`" ? "’" : k++ % 2 ? "”" : "“"));
+  }
+  if (Array.isArray(q)) return q.map(plain);
+  if (!q || typeof q !== "object") return q;
+  return Object.fromEntries(Object.entries(q).filter(([k]) => !/[<>"`]|^(__proto__|constructor|prototype)$/.test(k)).map(([k, v]) => [k, plain(v)]));
+}
+export function decodeFile(text: string): World {
+  if (text.length > 6e6) throw new Error("Bu dosya bir hayat için fazla büyük.");
+  return plain(decodeSave(text.replace(/^\uFEFF/, "").trim())) as World;
 }
 
 export function readSlot(store: Storage, slot: string): World | null {
@@ -119,16 +165,23 @@ function adopt(store: Storage): void {
   }
 }
 
+/** The line a slot has in the list. When the line itself is missing or damaged it is read from the life. */
+function metaOf(store: Storage, slot: string): SaveMeta | null {
+  if (!store.getItem(KEY + slot)) return null;
+  try {
+    const q = JSON.parse(store.getItem(KEY + slot + ".meta") ?? "null") as Partial<SaveMeta> | null;
+    if (q && typeof q === "object" && typeof q.name === "string" && Number.isFinite(q.minute)) return { slot, name: q.name, minute: q.minute!, savedAt: Number.isFinite(q.savedAt) ? q.savedAt! : 0 };
+  } catch {
+    /* damaged: ask the life itself */
+  }
+  try {
+    const w = readSlot(store, slot)!;
+    return { slot, name: w.player.name, minute: minuteOf(w), savedAt: 0 };
+  } catch {
+    return { slot, name: "", minute: 0, savedAt: 0 };
+  }
+}
 export function listSlots(store: Storage): SaveMeta[] {
   adopt(store);
-  const out: SaveMeta[] = [];
-  for (const slot of SLOTS) {
-    try {
-      const meta = store.getItem(KEY + slot + ".meta");
-      if (meta && store.getItem(KEY + slot)) out.push(JSON.parse(meta));
-    } catch {
-      /* an unreadable entry is simply not offered */
-    }
-  }
-  return out;
+  return SLOTS.flatMap((slot) => metaOf(store, slot) ?? []);
 }

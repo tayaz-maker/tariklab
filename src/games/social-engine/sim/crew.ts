@@ -7,7 +7,7 @@
 import type { ConvoOpt, Crew, Fight, Hand, Msg, Npc, Player, Raid, Rival, Turf, World } from "../core/types.ts";
 import { DAY, clockText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
-import { accusative, dative, genitive } from "../core/suffix.ts";
+import { accusative, dative, genitive, toTime } from "../core/suffix.ts";
 import { pick2, rint2, rnd2 } from "../core/rng.ts";
 import { bump } from "./stats.ts";
 import { hasPerk, train } from "./rpg.ts";
@@ -521,7 +521,7 @@ function raidOn(w: World, turf: string, by: string, at: number, m: number, silen
     from = guard?.id ?? (friend && rnd2(w) < 0.65 ? friend.id : null);
   if (!from || !planOn(w)) return;
   raid.told = true;
-  msg(w, from, guard ? pick2(w, [`${rivalDef(by).crew} ${d.to} iniyor. ${raid.men > 1 ? `${raid.men} kişiler` : "Biri önden geliyor"}. ${clockText(at)} gibi köşedeler.`, `Hareket var. ${rivalDef(by).of} adamları ${clockText(at)}'a doğru burada olur. Ne yapıyoruz?`]) : `Evladım haber vereyim dedim: ${rivalDef(by).of} adamları bu akşam ${d.to} gelecekmiş, ${clockText(at)} dediler.`, "baskin", [["gel", "Geliyorum"], ...(guard ? ([["tut", "Siz tutun"]] as [string, string][]) : []), ["cekil", "Çekilin, uğraşmayın"]], at);
+  msg(w, from, guard ? pick2(w, [`${rivalDef(by).crew} ${d.to} iniyor. ${raid.men > 1 ? `${raid.men} kişiler` : "Biri önden geliyor"}. ${clockText(at)} gibi köşedeler.`, `Hareket var. ${rivalDef(by).of} adamları ${toTime(clockText(at))} doğru burada olur. Ne yapıyoruz?`]) : `Evladım haber vereyim dedim: ${rivalDef(by).of} adamları bu akşam ${d.to} gelecekmiş, ${clockText(at)} dediler.`, "baskin", [["gel", "Geliyorum"], ...(guard ? ([["tut", "Siz tutun"]] as [string, string][]) : []), ["cekil", "Çekilin, uğraşmayın"]], at);
 }
 /** The men a raid has sent are met without the player. */
 function settle(w: World, m: number): void {
@@ -615,7 +615,7 @@ export function crewFightOver(w: World, f: Fight, how: string): string {
         return `${rivalDef(r).name} doğruldu, ceketini silkeledi. "Bir gün senin köşene de biri gelecek" dedi. Gitti. ${d.name} senin.`;
       }
       push(w, id, -(22 + (f.with?.length ?? 0) * 4), m, "sen", 22);
-      return w.turf[id].who === "sen" ? `Köşe boşaldı. ${d.name} artık senin.` : `Bu gece köşe boş. ${rivalDef(r).name} yarın duyar; tutuşu %${Math.round(w.turf[id].grip)}'e indi.`;
+      return w.turf[id].who === "sen" ? `Köşe boşaldı. ${d.name} artık senin.` : `Bu gece köşe boş. ${rivalDef(r).name} yarın duyar; tutuşu %${dative(String(Math.round(w.turf[id].grip)))} indi.`;
     }
     push(w, id, 5, m);
     return how === "yatisti" ? "İkiniz de bir adım geri çekildiniz. Köşe yerinde duruyor." : `Köşe hâlâ ${rivalDef(r).of}.`;

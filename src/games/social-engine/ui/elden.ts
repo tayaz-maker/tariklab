@@ -2,7 +2,7 @@
 // done with each of them. The rules are in sim/trade.ts, the things in world/goods.ts, their pictures in render/goods.ts.
 import type { Ad, Item, World } from "../core/types.ts";
 import { clockText, dayOf, minuteOf } from "../core/time.ts";
-import { tl } from "../core/money.ts";
+import { count, tl } from "../core/money.ts";
 import { dative, untilTime } from "../core/suffix.ts";
 import { checkLabel } from "../sim/story.ts";
 import { sender } from "../sim/phone.ts";
@@ -41,7 +41,7 @@ export function eldenPage(w: World, arg: string, head: Head): string {
     m = minuteOf(w),
     mine = arg === "bende";
   const ads = [...e.ads].sort((a, b) => b.id - a.id),
-    html = `${head("Elden", `${rankOf(e).name} · ${stars(starsOfDealer(e))} · ${e.n} satış`)}<div class="ph-tabs"><button data-ph="app:elden" class="${mine ? "" : "on"}">İlanlar${ads.length ? ` · ${ads.length}` : ""}</button><button data-ph="bende:1" class="${mine ? "on" : ""}">Bendekiler · ${kept(e)}/${roomFor(w)}</button></div><div class="ph-body">
+    html = `${head("Elden", `${rankOf(e).name} · ${stars(starsOfDealer(e))} · ${count(e.n)} satış`)}<div class="ph-tabs"><button data-ph="app:elden" class="${mine ? "" : "on"}">İlanlar${ads.length ? ` · ${ads.length}` : ""}</button><button data-ph="bende:1" class="${mine ? "on" : ""}">Bendekiler · ${kept(e)}/${roomFor(w)}</button></div><div class="ph-body">
     ${mine ? own(w, m) : ads.length ? ads.map((a) => `<button class="ph-line ware ${a.seen ? "" : "new"}" data-ph="ilanbak:${a.id}">${goodPic(a.k)}<span><b>${esc(GOODS[a.k].name)}</b><small>${esc(sender(w, a.who))} · “${esc(condWord(a.told))}”</small><small>${esc(whereabouts(w, a.who))}</small></span><em>${tl(a.ask)}${e.go === a.id ? "<i>yolda</i>" : ""}</em></button>`).join("") : `<p class="ph-none">Şu an satılık bir şey yok. Gün içinde düşer; iyisi çabuk gider.</p>`}
     ${mine || !ads.length ? "" : `<p class="ph-none">Yazıya değil kendisine bak: gidip gör, kusurunu bul, pazarlığını yap.</p>`}</div>`;
   if (!mine) lookThrough(w);

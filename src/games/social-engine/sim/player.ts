@@ -4,6 +4,7 @@ import { tramArrive, tramMinute } from "./tram.ts";
 import { isWinter } from "../core/season.ts";
 import type { Cat, ConvoOpt, Npc, Player, World } from "../core/types.ts";
 import { rnd, rint, rint2, pick } from "../core/rng.ts";
+import { calledBy } from "../core/name.ts";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
 import { q25, r2, tl } from "../core/money.ts";
 import { bump, inch, unwind, WEARY_DAYS } from "./stats.ts";
@@ -561,7 +562,7 @@ function pet(w: World, c: Cat): boolean {
 
 // ---- conversation -----------------------------------------------------------------------
 const fill = (s: string, w: World, n: Npc): string =>
-  s.replaceAll("{p}", w.player.name).replaceAll("{t}", n.title).replaceAll("{n}", n.name).replaceAll("{job}", n.job?.label ?? "");
+  s.replaceAll("{p}", calledBy(w.player.name)).replaceAll("{t}", n.title).replaceAll("{n}", n.name).replaceAll("{job}", n.job?.label ?? "");
 
 export function atWork(n: Npc): boolean {
   return (n.act.type === "work" || n.act.type === "busk") && !moving(n) && visible(n);

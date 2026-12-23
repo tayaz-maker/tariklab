@@ -1,6 +1,7 @@
 import type { Attr, ConvoOpt, Npc, Player, World } from "../core/types.ts";
 import { DAY, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { rnd } from "../core/rng.ts";
+import { calledBy } from "../core/name.ts";
 import { r2, tl } from "../core/money.ts";
 import { bump } from "./stats.ts";
 import { ATTR_LABELS, train } from "./rpg.ts";
@@ -598,7 +599,7 @@ export function attendMeeting(w: World): string {
   train(w, "irade", 8);
   rel(w, "hasan", 4);
   if (p.story.kaan?.f.hasan) rel(w, "kaan", 3);
-  return t.f.meets === 1 ? "Halka olmuş on iki sandalye, bir termos çay. Sıra sana geldiğinde sadece adını söyledin. Yetti." : `${t.f.meets}. toplantın. "Merhaba, ben ${p.name}." Herkes bir ağızdan: "Merhaba ${p.name}."`;
+  return t.f.meets === 1 ? "Halka olmuş on iki sandalye, bir termos çay. Sıra sana geldiğinde sadece adını söyledin. Yetti." : `${t.f.meets}. toplantın. "Merhaba, ben ${calledBy(p.name)}." Herkes bir ağızdan: "Merhaba ${calledBy(p.name)}."`;
 }
 
 /** Story endings told at the end of a life, one line a person the player knew. */

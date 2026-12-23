@@ -20,7 +20,7 @@ import { train, wageRate } from "./rpg.ts";
 import { callOver, isRaining, moving, say, visible, visitHome } from "./npc.ts";
 import { VISIT_AT, atHome, welcome } from "./house.ts";
 import { LANDLORD, talkStart } from "./player.ts";
-import { atTime, dative, genitive } from "../core/suffix.ts";
+import { ablative, atTime, dative, genitive } from "../core/suffix.ts";
 import { dueScene } from "./story.ts";
 import { record } from "./crime.ts";
 import { exam, nameOf, rideOf } from "./wheels.ts";
@@ -351,7 +351,7 @@ export function callChoose(w: World, opt: string): string {
     words = { genc: "aynı ya, koşturmaca. aradığın iyi oldu, bugün kimseyle doğru düzgün konuşmadım", orta: "Ne olsun, yuvarlanıp gidiyoruz. Sesini duymak iyi geldi.", yasli: "Şükür, ağrılar sızılar… Sen arayınca unuttum onları da." }[y];
   } else if (opt === "nerede") {
     ph.seen[n.id] = m + 60;
-    words = n.hidden === "away" ? "Karşıdayım, akşam vapuruyla dönerim." : n.hidden && n.hidden !== "tramvay" ? `${buildingById(n.hidden)?.name ?? "Ev"}'ndeyim, içerideyim.` : `${areaName(n.x, n.y)} taraflarındayım.${y === "genc" ? " konum attım" : ""}`;
+    words = n.hidden === "away" ? "Karşıdayım, akşam vapuruyla dönerim." : n.hidden && n.hidden !== "tramvay" ? buildingById(n.hidden) ? `${buildingById(n.hidden)!.name}. İçerideyim, gel istersen.` : "Evdeyim." : `${areaName(n.x, n.y)} taraflarındayım.${y === "genc" ? " konum attım" : ""}`;
   } else if (opt === "bulus" || opt === "misafir") {
     const at = Math.ceil((m + 45) / 30) * 30,
       t = todOf(at);
@@ -682,7 +682,7 @@ export function phoneMinute(w: World, m: number): void {
   if (tod === hm(22, 10) && p.law.racon >= 6 && !ph.gig && rnd2(w) < 0.16 + p.law.racon / 400) {
     const n = makeGig(w, m, "gece")!;
     ph.offers.push(n);
-    text(w, "gizli", `Bir paket var. ${n.stops[0].name}'tan ${n.stops[1].name}'a. ${tl(n.pay)}. Soru yok.`, { kind: "gece", n: n.id, opts: [{ id: "al", label: "Tamam" }, { id: "yok", label: "Yanlış numara" }], until: m + 60 });
+    text(w, "gizli", `Bir paket var. ${ablative(n.stops[0].name)} ${dative(n.stops[1].name)}. ${tl(n.pay)}. Soru yok.`, { kind: "gece", n: n.id, opts: [{ id: "al", label: "Tamam" }, { id: "yok", label: "Yanlış numara" }], until: m + 60 });
   }
   // ---- people ----
   if (tod >= hm(9, 30) && tod < hm(21) && tod % 10 === 0) chatter(w, m);

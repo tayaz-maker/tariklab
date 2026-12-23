@@ -7,7 +7,8 @@ import { DAY, START_MIN, TPM, dateText, dayOf, hm, minuteOf } from "../core/time
 import { legendOf, type Legend, type Place } from "../sim/legend.ts";
 import { createRenderer, type Frame } from "../render/renderer.ts";
 import { Pix, css, dk, hex, lt } from "../render/pix.ts";
-import { LINE, ROW, legible, lineWidth, print, word, wrap } from "../render/font.ts";
+import { LINE, ROW, legible, lineWidth, print, tellable, word, wrap } from "../render/font.ts";
+import { signs } from "../core/name.ts";
 import { CH } from "../render/buildings.ts";
 import type { Reel } from "./gif.ts";
 
@@ -57,9 +58,36 @@ function photographer(w: World, L: Legend, at = BEFORE[L.place]) {
 const short = (v: string): string => {
   const n = Number(v.replace(/[^\d−-]/g, "").replace("−", "-"));
   if (!v.includes("₺") || Math.abs(n) < 100000) return v;
-  return Math.abs(n) >= 1e6 ? `₺${(n / 1e6).toFixed(1).replace(".", ",")} mn` : `₺${Math.round(n / 1000)} bin`;
+  const say = (unit: number, word: string): string => `₺${(n / unit).toFixed(1).replace(".", ",")} ${word}`;
+  return Math.abs(n) >= 1e12 ? say(1e12, "tr") : Math.abs(n) >= 1e9 ? say(1e9, "mr") : Math.abs(n) >= 1e6 ? say(1e6, "mn") : `₺${Math.round(n / 1000)} bin`;
 };
-const nameOn = (t: string): string => legible(t) || "İsimsiz";
+/** A name these letters cannot write (another script, a fox) is written by the device itself and cut into the same dots. */
+const byHand = new Map<string, Pix>();
+function ownHand(name: string, room: number): Pix {
+  const key = `${room}|${name}`,
+    done = byHand.get(key);
+  if (done) return done;
+  const cv = document.createElement("canvas"),
+    c = cv.getContext("2d", { willReadFrequently: true })!,
+    font = '700 16px system-ui, "Segoe UI", "Noto Sans", sans-serif',
+    parts = signs(name);
+  c.font = font;
+  let text = name;
+  while (parts.length > 1 && c.measureText(text).width > room - 2) {
+    parts.pop();
+    text = `${parts.join("").trim()}…`;
+  }
+  cv.width = Math.min(room, Math.ceil(c.measureText(text).width) + 2);
+  cv.height = 21;
+  c.font = font;
+  c.fillStyle = css(INK.cream);
+  c.fillText(text, 1, 15);
+  const d = c.getImageData(0, 0, cv.width, cv.height).data,
+    g = new Pix(cv.width, cv.height);
+  for (let i = 0; i < cv.width * cv.height; i++) if (d[i * 4 + 3] > 118) g.p(i % cv.width, Math.floor(i / cv.width), (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2]);
+  byHand.set(key, g);
+  return g;
+}
 /** Everything written under the street. `lines` is how many of the sayings have been said so far. */
 function paper(L: Legend, day: number, date: string, lines: number, whole: boolean): Pix {
   const g = new Pix(CARD.w, CARD.h - CARD.street, INK.paper),
@@ -69,10 +97,12 @@ function paper(L: Legend, day: number, date: string, lines: number, whole: boole
   // the name, as large as it fits
   const days = String(day),
     room = g.w - 20 - lineWidth(days, 2) - 6;
-  let name = nameOn(L.name);
-  const size = lineWidth(name, 2) <= room ? 2 : 1;
-  while (lineWidth(name, size) > room) name = `${name.replace(/…$/, "").slice(0, -1)}…`;
-  print(g, 9, size === 2 ? 7 : 14, name, INK.cream, size);
+  if (tellable(L.name)) {
+    let name = legible(L.name) || "İsimsiz";
+    const size = lineWidth(name, 2) <= room ? 2 : 1;
+    while (lineWidth(name, size) > room) name = `${name.replace(/…$/, "").slice(0, -1).trimEnd()}…`;
+    print(g, 9, size === 2 ? 7 : 14, name, INK.cream, size);
+  } else g.put(ownHand(L.name, room), 9, 5);
   right(g.w - 9, 7, days, INK.gold, 2);
   right(g.w - 9, 28, "gün", INK.gold);
   print(g, 9, 28, whole ? L.title : date, INK.rose);

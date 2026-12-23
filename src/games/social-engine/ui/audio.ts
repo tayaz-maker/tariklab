@@ -97,6 +97,11 @@ export function createAudio() {
       ctx = null;
     }
   }
+  /** A telephone only lets sound start from inside a touch that has ended, and stops it when a call comes in: every press
+   * that finds it silent wakes it again. */
+  function wake(): void {
+    if (ctx && on && ctx.state !== "running" && ctx.state !== "closed") ctx.resume().catch(() => undefined);
+  }
   function bed(name: string, type: BiquadFilterType, freq: number, q: number): void {
     if (!ctx || !master || !noise) return;
     const src = ctx.createBufferSource();
@@ -455,7 +460,6 @@ export function createAudio() {
 
   function update(w: World, playing: boolean, now: number): void {
     if (!ctx || !master) return;
-    if (ctx.state === "suspended") void ctx.resume();
     const p = w.player,
       m = minuteOf(w),
       tod = todOf(m),
@@ -574,7 +578,7 @@ export function createAudio() {
     }
   }
   return {
-    boot, update, engine, ui, setOn, setMusic,
+    boot, wake, update, engine, ui, setOn, setMusic,
     isOn: () => on,
     musicOn: () => musicOn,
     mood: () => mood,

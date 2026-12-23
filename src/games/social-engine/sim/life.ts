@@ -4,6 +4,7 @@ import type { Love, Npc, Property, World } from "../core/types.ts";
 import { rint, rnd } from "../core/rng.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { pct, r2, tl } from "../core/money.ts";
+import { dative, genitive, locative } from "../core/suffix.ts";
 import type { Group, View } from "./finance.ts";
 import { instalmentOf, mortgageLeft, netWorth } from "./finance.ts";
 import { bump, inch } from "./stats.ts";
@@ -347,7 +348,7 @@ function endMarriage(w: World, m: number): void {
   Object.assign(l, { who: null, stage: 0, divorce: null, wantKids: false, expecting: 0, caught: false, huzur: 70 });
   bump(p, "moral", -12);
   bump(p, "itibar", d.fault ? -5 : -1);
-  w.feed.push({ m, text: `${p.name} ile ${ex.title} boşandı.${d.fault ? " Mahkeme kusuru " + p.name + "'de buldu." : ""}` });
+  w.feed.push({ m, text: `${p.name} ile ${ex.title} boşandı.${d.fault ? ` Mahkeme kusuru ${locative(p.name)} buldu.` : ""}` });
   w.toast = { text: `Boşandınız. Mal paylaşımı ${tl(share)}${damages ? `, tazminat ${tl(damages)}` : ""}${l.nafaka ? `; aylık nafaka ${tl(l.nafaka)}` : ""}.`, tick: w.tick };
 }
 
@@ -427,7 +428,7 @@ export function lifeMinute(w: World, m: number): void {
     if (rnd(w) < 0.004) {
       const sum = rint(w, 20, 120) * 1000;
       p.fin.bank = r2(p.fin.bank + sum);
-      w.feed.push({ m, text: `${p.name}'e memleketten miras kalmış.` });
+      w.feed.push({ m, text: `${dative(p.name)} memleketten miras kalmış.` });
       w.toast = { text: `Memleketteki bir büyüğün vefat etmiş. Veraset ilamı çıktı; payına ${tl(sum)} düştü, hesabına yattı.`, tick: w.tick };
     }
     const b = p.biz;
@@ -450,7 +451,7 @@ export function lifeMinute(w: World, m: number): void {
           else p.fin.icra = { debt, since: m, stage: 1 };
           bump(p, "itibar", -8);
           bump(p, "moral", -15);
-          w.feed.push({ m, text: `${p.name}'in işi batmış; kepenk indi, alacaklılar kapıda.` });
+          w.feed.push({ m, text: `${genitive(p.name)} işi batmış; kepenk indi, alacaklılar kapıda.` });
           w.toast = { text: `İş battı. Kalan ${tl(debt)} borç icraya düştü.`, tick: w.tick };
         }
       } else b.red = 0;
@@ -494,7 +495,7 @@ export function lifeMinute(w: World, m: number): void {
     l.wantKids = false;
     bump(p, "moral", 14);
     bump(p, "itibar", 1.5);
-    w.feed.push({ m, text: `${p.name}'in bir çocuğu olmuş; adını ${name} koymuşlar.` });
+    w.feed.push({ m, text: `${genitive(p.name)} bir çocuğu olmuş; adını ${name} koymuşlar.` });
     w.toast = { text: `${name} dünyaya geldi. Hayırlı olsun.`, tick: w.tick };
   }
   if (l.divorce && m >= l.divorce.until) endMarriage(w, m);
@@ -573,7 +574,7 @@ export function lifeView(w: World, svc: string): View {
         ...(l.expecting ? [["Bebek", `${dateText(l.expecting)} dolaylarında`] as [string, string]] : []),
         ...(l.divorce ? [["Boşanma davası", `${l.divorce.contested ? "çekişmeli" : "anlaşmalı"} · ${dateText(l.divorce.until)}`] as [string, string]] : []),
         ...(l.nafaka ? [["Aylık nafaka", tl(l.nafaka)] as [string, string]] : []),
-        ["Mülk", p.props.length ? p.props.map((x) => x.label).join(", ") : "yok"],
+        ["Mülk", [...new Set(p.props.map((x) => x.label))].map((label) => [label, p.props.filter((x) => x.label === label).length] as const).map(([label, n]) => (n > 1 ? `${label} (${n} tane)` : label)).join(", ") || "yok"],
         ["İş", p.biz ? TRADES[p.biz.kind].label : "yok"],
       ],
       groups: [heatGroup(w, m), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],

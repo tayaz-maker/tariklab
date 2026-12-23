@@ -1,7 +1,7 @@
 import type { World } from "../core/types.ts";
 import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/goals.ts";
 import { DAY, DAY_NAMES, START_MIN, TPM, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { tl } from "../core/money.ts";
+import { count, tl, tlShort } from "../core/money.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
 import { bodyLine } from "../sim/vice.ts";
@@ -32,7 +32,8 @@ import { ware } from "./wares.ts";
 import { closet, closetPage, closetPress } from "./closet.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./decor.ts";
 import { atHome, stepClear } from "../sim/house.ts";
-import { OLD_SAVE, listSlots, readSlot, slotOk, writeSlot, type Storage } from "../sim/save.ts";
+import { OLD_SAVE, listSlots, readSlot, setAside, slotState } from "../sim/save.ts";
+import { NO_ROOM, atStake, damaged, fromFile, heldOnly, keep, openable, store, toFile } from "./keep.ts";
 import { BIO } from "../world/lines.ts";
 import { brawlPose, createRenderer, type View } from "../render/renderer.ts";
 import { heatStars, heatWord } from "../sim/crime.ts";
@@ -53,42 +54,12 @@ const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${c
 const TICK_MS = 1000 / TPM;
 const qa = new URLSearchParams(location.search).get("qa") === "1";
 
-// ---- storage that never throws (private mode, blocked storage) -----------------------------
-const memory = new Map<string, string>();
-const store: Storage = {
-  getItem(k) {
-    try {
-      return localStorage.getItem(k);
-    } catch {
-      return memory.get(k) ?? null;
-    }
-  },
-  setItem(k, v) {
-    try {
-      localStorage.setItem(k, v);
-    } catch {
-      memory.set(k, v);
-    }
-  },
-  removeItem(k) {
-    try {
-      localStorage.removeItem(k);
-    } catch {
-      memory.delete(k);
-    }
-  },
-};
-
 // ---- state -------------------------------------------------------------------------------
 const canvas = $<HTMLCanvasElement>("view");
 // One picture: the painted 2D view. (A lit WebGL view was removed in December 2026: on the owner's Apple M2 it held
 // 29 frames a second with 100 ms stalls where this view holds 60.) The old graphics choice is forgotten.
 const renderer = createRenderer(canvas);
-try {
-  store.removeItem("tariklab.social-engine.gfx");
-} catch {
-  /* storage may be closed */
-}
+store.removeItem("tariklab.social-engine.gfx");
 const attract: World = createWorld(20261129, "", DEFAULT_LOOK);
 for (let i = 0; i < 10.4 * 60 * TPM; i++) step(attract); // the title plays over an early evening
 let world: World | null = null;
@@ -148,11 +119,7 @@ let fightSeen = { round: -1, hp: 0, foe: 0, dealt: 0, taken: 0 };
 let lastAutosaveHour = -1;
 /** Rough language (18+) is off unless the player turned it on. */
 const HARSH_KEY = "tariklab.social-engine.harsh";
-try {
-  setHarsh(localStorage.getItem(HARSH_KEY) === "1");
-} catch {
-  /* no storage: stays off */
-}
+setHarsh(store.getItem(HARSH_KEY) === "1");
 const errors: string[] = [];
 const drawMs: number[] = [];
 const floats: { text: string; x: number; y: number; born: number; col: string; size?: number }[] = [];
@@ -518,6 +485,7 @@ renderer.on.fall = () => audio.ui.fall();
 renderer.on.flash = () => audio.ui.thunder();
 // browsers only allow sound after the player has done something
 for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => audio.boot(), { passive: true });
+for (const ev of ["pointerup", "click", "keyup"]) window.addEventListener(ev, () => audio.wake(), { passive: true });
 
 function frame(now: number): void {
   const dt = Math.min(250, now - last);
@@ -733,8 +701,13 @@ function hud(w: World, now: number): void {
     $("hud-level").innerHTML = lvl;
     $("hud-level").classList.toggle("has", p.rpg.points > 0);
   }
-  $("money").textContent = tl(p.money);
-  $("money").classList.toggle("long", tl(p.money).length > 11);
+  // the sum itself is always there to be read; one too long for its box is shown in short (the site's own layer reads it too)
+  const sum = tl(p.money),
+    brief = tlShort(p.money);
+  $("money").textContent = sum;
+  $("money").dataset.brief = brief;
+  $("money").classList.toggle("brief", brief !== sum);
+  $("money").classList.toggle("long", brief.length > 11);
   const wanted = $("wanted");
   wanted.hidden = p.law.heat < 1 && !p.law.trial;
   if (!wanted.hidden) wanted.textContent = p.law.trial ? `Duruşma: ${dateText(p.law.trial)} 10:00` : `${heatStars(p.law.heat)} ${heatWord(p.law.heat)}`.trim();
@@ -788,10 +761,10 @@ function hud(w: World, now: number): void {
   const state = bodyLine(p, m);
   if (state) bag.push(`<span class="warn">${esc(state.charAt(0).toLocaleUpperCase("tr") + state.slice(1))}</span>`);
   if (p.fish) bag.push(`Kovada <b>${p.fish} balık</b>`);
-  if (p.fin.bank) bag.push(`Bankada <b>${tl(p.fin.bank)}</b>`);
-  if (p.fin.icra) bag.push(`<span class="warn">İcra borcu ${tl(p.fin.icra.debt)}</span>`);
-  else if (p.fin.loan) bag.push(`Kredi taksiti ${dateText(p.fin.loan.nextDue, false)} · ${tl(p.fin.loan.instalment)}`);
-  if (p.rent.owed) bag.push(`<span class="warn">Kira borcu ${tl(p.rent.owed)}</span>`);
+  if (p.fin.bank) bag.push(`Bankada <b>${tlShort(p.fin.bank)}</b>`);
+  if (p.fin.icra) bag.push(`<span class="warn">İcra borcu ${tlShort(p.fin.icra.debt)}</span>`);
+  else if (p.fin.loan) bag.push(`Kredi taksiti ${dateText(p.fin.loan.nextDue, false)} · ${tlShort(p.fin.loan.instalment)}`);
+  if (p.rent.owed) bag.push(`<span class="warn">Kira borcu ${tlShort(p.rent.owed)}</span>`);
   else if (p.rent.due - m <= DAY) bag.push(`Kira günü ${p.rent.due - m <= DAY - todOf(m) ? "bu akşam" : "yarın akşam"} · ${tl(p.home.rent)}`);
   $("bag").hidden = !bag.length;
   if ($("bag").dataset.h !== bag.join("|")) {
@@ -1104,15 +1077,23 @@ function closePanel(): void {
   $("panel").innerHTML = "";
 }
 
+/** A life in figures, for the page that closes it: what there was none of is said in words. */
+function balance(w: World): string {
+  const met = Object.keys(w.player.met).length,
+    errands = w.player.done.errand ?? 0,
+    left = netWorth(w);
+  return `${met ? `${count(met)} komşu tanıdı` : "Kimseyle tanışmadı"}, ${errands ? `${count(errands)} emanet taşıdı` : "kimsenin emanetini taşımadı"}. ${left > 0 ? `Geride ${tl(left)} bıraktı.` : left < 0 ? `Geride ${tl(-left)} borç bıraktı.` : "Geride beş kuruş bırakmadı."}`;
+}
+
 /** Who inherits, by the shares the civil code gives a spouse and children. */
 function heirs(w: World): string {
   const l = w.player.love,
     spouse = l.stage === 4 ? w.npcs.find((n) => n.id === l.who)!.title : "",
     kids = l.kids.map((k) => k.name).join(", ");
-  if (netWorth(w) <= 0) return "Geride bölüşülecek bir şey kalmadı; borçları mirasçıları reddetti.";
-  if (spouse && kids) return `Mirasın dörtte biri eşi ${spouse}'e, dörtte üçü çocuklarına (${kids}) kaldı.`;
+  if (netWorth(w) <= 0) return netWorth(w) < 0 ? "Bölüşülecek bir şey kalmadı; borcu mirasçıları reddetti." : "Geride bölüşülecek bir şey kalmadı.";
+  if (spouse && kids) return `Mirasın dörtte biri eşi ${dative(spouse)}, dörtte üçü çocuklarına (${kids}) kaldı.`;
   if (kids) return `Mirasın tamamı çocuklarına (${kids}) kaldı.`;
-  if (spouse) return `Çocuğu yoktu; mirasın yarısı eşi ${spouse}'e, yarısı memleketteki ailesine kaldı.`;
+  if (spouse) return `Çocuğu yoktu; mirasın yarısı eşi ${dative(spouse)}, yarısı memleketteki ailesine kaldı.`;
   return "Eşi ve çocuğu yoktu; mirası memleketteki ailesine kaldı.";
 }
 
@@ -1140,7 +1121,7 @@ function counterPage(w: World): [string, boolean] {
       ${table(v.lines)}
       ${v.closed ? `<p class="shut">${esc(v.closed)}</p>` : ""}
       ${needs ? `<label class="field amount">Tutar ya da miktar<input id="svc-amount" inputmode="decimal" autocomplete="off" placeholder="örn. 250" value="${esc(svc.amount)}" /></label>` : ""}
-      ${v.groups.map((g) => `<h3>${esc(g.title)}</h3>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${esc(a.label)}${a.amount ? ` <small>${esc(a.amount)}</small>` : ""}${a.off ? ` <small>· ${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
+      ${v.groups.map((g) => `${g.title ? `<h3>${esc(g.title)}</h3>` : ""}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${esc(a.label)}${a.amount ? ` <small>${esc(a.amount)}</small>` : ""}${a.off ? ` <small>· ${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
     needs,
   ];
 }
@@ -1172,7 +1153,7 @@ function book(w: World, tab: string): string {
       ${lead ? `<div class="now">${icon("hedef", 2)}<span><small>Sırada</small><b>${esc(lead.text)}</b></span>${lead.at || lead.app ? `<button class="btn primary" data-a="go">${lead.at ? "Git" : "Telefonu aç"}</button>` : ""}</div>` : ""}
       ${CHAPTERS.slice(Math.max(0, at - 1), at + 2).map((ch) => `<h3>${esc(ch)}</h3>${GOALS.filter((g) => g.chapter === ch).map((g) => `<div class="check ${goalMet(w, g) ? "done" : ""}"><i></i><span>${esc(g.text(w))}</span></div>`).join("")}`).join("")}
       ${at + 2 < CHAPTERS.length ? `<p class="note">Daha ileride ${CHAPTERS.length - at - 2} bölüm daha var.</p>` : ""}
-      <h3>Hesap</h3><div class="times"><span>Cüzdan ${tl(p.money)}</span><span>Banka ${tl(p.fin.bank)}</span><span>Net varlık ${tl(netWorth(w))}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${p.done.errand ?? 0}</span><span>${p.rent.owed ? `Kira borcu ${tl(p.rent.owed)}` : p.home.rent ? `Kiraya ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat` : "Kira yok"}</span></div>
+      <h3>Hesap</h3><div class="times"><span>Cüzdan ${tl(p.money)}</span><span>Banka ${tl(p.fin.bank)}</span><span>Net varlık ${tl(netWorth(w))}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${count(p.done.errand ?? 0)}</span><span>${p.rent.owed ? `Kira borcu ${tl(p.rent.owed)}` : p.home.rent ? `Kiraya ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat` : "Kira yok"}</span></div>
       <h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
   } else if (tab === "stories") {
     body = `<h2>Hikâyeler</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"]])}
@@ -1213,7 +1194,7 @@ function book(w: World, tab: string): string {
       ${said.length ? `<h3>Hakkında konuşulan</h3><div class="list">${said.map((q) => `<div class="item"><span>${reach(w, q)} kişi biliyor</span><q>${esc(q.text)}</q></div>`).join("")}</div><h3>Tanıdıkların</h3>` : ""}
       <div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına git, konuş.</p>"}</div>`;
   } else {
-    body = `<h2>Mahalle</h2>${seg([["people", "Tanıdıklar"], ["log", "Haberler"]])}<div class="list">${[...w.feed].reverse().slice(0, 14).map((f) => `<div class="item"><span>${clockText(f.m)} · ${dateText(f.m, false)}</span><q>${esc(f.text)}</q></div>`).join("")}</div>`;
+    body = `<h2>Mahalle</h2>${seg([["people", "Tanıdıklar"], ["log", "Haberler"]])}<div class="list">${[...w.feed].reverse().slice(0, 14).map((f) => `<div class="item"><span>${clockText(f.m)} · ${dateText(f.m, false)}</span><q>${esc(f.text)}</q></div>`).join("") || "<p>Mahallede bugün konuşulacak bir şey olmadı. Olunca buraya düşer.</p>"}</div>`;
   }
   return `<div class="sheet card book"><nav class="book-top" aria-label="Defterin sayfaları">${PAGES.map(([id, label, pic, tabs]) => `<button data-tab="${id}" class="${tabs.includes(tab) ? "on" : ""}" ${tabs.includes(tab) ? `aria-current="page"` : ""}>${icon(pic, 2)}<span>${label}</span>${id === "skills" && r.points ? `<b>${r.points}</b>` : ""}</button>`).join("")}</nav><div class="book-page"><button type="button" class="x" data-a="close" aria-label="Kapat">${icon("kapat", 1.5)}</button>${body}</div></div>`;
 }
@@ -1233,7 +1214,7 @@ function openPanel(name: string, tab = "goals"): void {
   el.hidden = false;
   if (name === "over") {
     el.innerHTML = `<div class="sheet card intro"><p class="eyebrow">Hayat bitti</p><h2>${esc(w.player.name)}</h2><p>${esc(w.over ?? "")}</p>
-      <p>${Object.keys(w.player.met).length} komşu tanıdı, ${w.player.done.errand ?? 0} emanet taşıdı. Geride ${tl(netWorth(w))} bıraktı.</p>
+      <p>${esc(balance(w))}</p>
       <p>${esc(heirs(w))}</p>
       ${epilogue(w.player).map(([who, line]) => `<p class="epi"><b>${esc(who)}</b> ${esc(line)}</p>`).join("")}
       ${/aşırı doz/.test(w.over ?? "") ? `<p class="note">Bu bir oyun. Gerçek hayatta yardım var ve işe yarıyor: acil durumda <b>112</b>, danışmak için <b>115 YEDAM</b> (Yeşilay).</p>` : ""}
@@ -1344,14 +1325,17 @@ function openPanel(name: string, tab = "goals"): void {
   } else if (name === "saves") {
     const metas = listSlots(store);
     const row = (slot: string, label: string) => {
-      const meta = metas.find((x) => x.slot === slot);
-      const ok = !!meta && slotOk(store, slot),
-        info = meta ? `${esc(meta.name)} · ${dateText(meta.minute)} ${clockText(meta.minute)}${ok ? "" : " · eski sürüm, açılmaz"}` : "boş";
-      return `<div class="slot"><span><b>${label}</b> · ${info}</span>${slot === "auto" ? "" : `<button data-save="${slot}">Kaydet</button>`}<button data-load="${slot}" ${ok ? "" : "disabled"}>Yükle</button></div>`;
+      const meta = metas.find((x) => x.slot === slot),
+        state = slotState(store, slot),
+        why = { acilir: "", bos: "", eski: " · eski sürüm, açılmaz", yeni: " · daha yeni bir sürümden, açılmaz", bozuk: " · bozulmuş, açılmaz" }[state],
+        info = meta ? `${meta.name ? `${esc(meta.name)} · ${dateText(meta.minute)} ${clockText(meta.minute)}` : "okunamadı"}${why}` : "boş";
+      return `<div class="slot"><span><b>${label}</b> · ${info}</span>${slot === "auto" ? "" : `<button data-save="${slot}">Kaydet</button>`}<button data-load="${slot}" ${state === "acilir" ? "" : "disabled"}>Yükle</button></div>`;
     };
-    el.innerHTML = `<div class="sheet card"><h2>Kayıtlar</h2><p>Oyun her saat başı kendiliğinden kaydedilir. Kayıtlar yalnız bu tarayıcıda durur.</p>
+    el.innerHTML = `<div class="sheet card"><h2>Kayıtlar</h2><p>Oyun her saat başı ve sayfadan ayrılırken kendiliğinden kaydedilir. Kayıtlar yalnız bu tarayıcıda durur; uzun süre uğramazsan tarayıcı silebilir. Dosyaya aldığın hayat senindir, başka telefonda da açılır.</p>
+      ${heldOnly() ? `<p class="warn">${esc(NO_ROOM)}</p>` : ""}${saveSaid ? `<p class="said" role="status">${esc(saveSaid)}</p>` : ""}
       ${row("auto", "Otomatik")}${row("1", "1. kayıt")}${row("2", "2. kayıt")}${row("3", "3. kayıt")}
-      <div class="menu"><button class="primary" data-a="pause">Geri</button></div></div>`;
+      <div class="menu"><button class="primary" data-a="pause">Geri</button><button data-a="tofile">Dosyaya al</button><button data-a="fromfile">Dosyadan aç</button></div></div>`;
+    saveSaid = "";
   } else {
     el.innerHTML = book(w, tab);
     if (!touching()) el.querySelector<HTMLButtonElement>(".book-top .on")?.focus({ preventScroll: true });
@@ -1426,16 +1410,20 @@ $("panel").addEventListener("click", (e) => {
     openPanel("pause");
   } else if (a === "harsh") {
     setHarsh(!isHarsh());
-    try {
-      localStorage.setItem(HARSH_KEY, isHarsh() ? "1" : "0");
-    } catch {
-      /* storage may be unavailable; the switch still holds for this visit */
-    }
+    store.setItem(HARSH_KEY, isHarsh() ? "1" : "0");
     openPanel("pause");
   } else if (a === "way") {
     showWay = !showWay;
     store.setItem(WAY_KEY, showWay ? "1" : "0");
     openPanel("pause");
+  } else if (a === "tofile" && world) {
+    saveSaid = `${toFile(world)} indirildi.`;
+    openPanel("saves");
+  } else if (a === "fromfile") {
+    openFile((why) => {
+      saveSaid = why;
+      if (panel === "saves") openPanel("saves");
+    });
   } else if (a === "quit") toTitle();
   else if (a === "go") {
     closePanel();
@@ -1479,15 +1467,23 @@ $("panel").addEventListener("click", (e) => {
     openPanel("journal", "skills");
   }
   else if (b.dataset.save) {
-    writeSlot(store, b.dataset.save, world, minuteOf(world), Date.now());
+    keep(world, b.dataset.save);
+    saveSaid = heldOnly() ? "" : `${b.dataset.save}. kayda yazıldı.`;
     openPanel("saves");
-  } else if (b.dataset.load) load(b.dataset.load);
+  } else if (b.dataset.load) {
+    if (!load(b.dataset.load)) {
+      saveSaid = "Bu kayıt açılamadı.";
+      openPanel("saves");
+    }
+  }
 });
+/** What the page of saves has to say about the last thing done there. */
+let saveSaid = "";
 
 function autosave(w: World): void {
   const hour = Math.floor(minuteOf(w) / 60);
   if (hour === lastAutosaveHour || w.convo) return;
-  if (lastAutosaveHour !== -1) writeSlot(store, "auto", w, minuteOf(w), Date.now());
+  if (lastAutosaveHour !== -1 && keep(w)) w.toast = { text: NO_ROOM, tick: w.tick };
   lastAutosaveHour = hour;
 }
 
@@ -1528,7 +1524,7 @@ function begin(w: World): void {
 }
 
 function toTitle(): void {
-  if (world) writeSlot(store, "auto", world, minuteOf(world), Date.now());
+  if (world) keep(world);
   mode = "title";
   world = null;
   paused = false;
@@ -1544,13 +1540,14 @@ function toTitle(): void {
   refreshContinue();
 }
 
-/** Lives this version can open, newest first. Older ones stay listed in the save panel but cannot be loaded. */
-const openable = () => listSlots(store).filter((m) => slotOk(store, m.slot)).sort((a, b) => b.savedAt - a.savedAt);
 function refreshContinue(): void {
   const ok = openable(),
-    old = listSlots(store).length - ok.length;
+    torn = damaged(),
+    old = listSlots(store).length - ok.length - torn.length;
   $<HTMLButtonElement>("continue").disabled = ok.length === 0;
-  if (old && !ok.length && mode === "title") $("boot").textContent = OLD_SAVE;
+  if (mode !== "title") return;
+  if (torn.length) $("boot").textContent = ok.length ? "Bir kaydın bozulmuş; Devam et, açılabilen en yeni hayatı açar." : "Kaydın bozulmuş, açılmıyor. Dosyaya aldığın bir hayat varsa oradan aç, yoksa yenisini başlat.";
+  else if (old && !ok.length) $("boot").textContent = OLD_SAVE;
 }
 
 const creator = mountCreator({
@@ -1561,20 +1558,33 @@ const creator = mountCreator({
   start: (b) => {
     const w = createWorld((Date.now() % 2147483000) + 1, b.name, b.look, true, { origin: b.origin, faith: b.faith, age: b.age, traits: b.traits, spend: b.spend });
     openingStart(w);
+    const moved = setAside(store);
     begin(w);
+    if (moved) w.toast = { text: `Önceki hayatın ${moved}. kayda alındı.`, tick: w.tick };
     caption(`Daramcık'ta ilk sabah`, `${dateText(minuteOf(w))} · ${DAY_NAMES[dowOf(minuteOf(w))]}`);
   },
 });
 $("new").onclick = () => {
   $("menu").hidden = true;
   $("creator").hidden = false;
+  const lost = atStake();
+  $("creator-risk").hidden = !lost;
+  if (lost) $("creator-risk").textContent = `Kayıt yerlerin dolu: yeni hayat, otomatik kayıttaki ${lost.name} (${dateText(lost.minute)}) üstüne yazılır. Saklamak istersen önce ona dön, Kayıtlar'dan dosyaya al.`;
   creator.open();
   if (!touching()) $<HTMLInputElement>("name").focus();
 };
 $("continue").onclick = () => {
-  const newest = openable()[0];
-  if (newest) load(newest.slot);
+  for (const m of openable()) if (load(m.slot)) return;
 };
+/** A life from a file takes the street at once and is written down like any other. */
+const openFile = (refuse: (why: string) => void): void =>
+  fromFile((w) => {
+    const moved = setAside(store);
+    begin(w);
+    keep(w);
+    w.toast = { text: `${w.player.name} kaldığı yerden devam ediyor.${moved ? ` Önceki hayat ${moved}. kayda alındı.` : ""}`, tick: w.tick };
+  }, refuse);
+$("open-file").onclick = () => openFile((why) => ($("boot").textContent = why));
 // ---- input ---------------------------------------------------------------------------------
 /** The game's own actions, by the key that does them: the keyboard, the bar's buttons and the prompt all come here. */
 function press(w: World, code: string): boolean {
@@ -1744,11 +1754,21 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("keyup", (e) => keys.delete(e.code));
 window.addEventListener("blur", () => keys.clear());
+/** A telephone may throw the page away once it is out of sight, without a word: the life is written down as it goes. */
+const leaving = (): void => {
+  if (mode === "play" && world && !world.over) keep(world);
+};
 document.addEventListener("visibilitychange", () => {
   keys.clear();
   last = performance.now();
+  if (document.hidden) leaving();
 });
-window.addEventListener("resize", () => renderer.resize());
+window.addEventListener("pagehide", leaving);
+window.addEventListener("resize", () => {
+  renderer.resize();
+  // a telephone turned on its side still shows the last thing somebody wrote
+  document.querySelectorAll<HTMLElement>("[data-end]").forEach((b) => (b.scrollTop = b.scrollHeight));
+});
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
   // a mouse wheel notch is about 100 pixels; a trackpad sends many small steps; a pinch arrives as a
@@ -1820,6 +1840,8 @@ if (qa) {
       world: () => world,
       /** Start a fight with a stranger, for the bot. */
       fight: (foe: { name: string; skill: number; armed?: number }) => world && startFight(world, foe, "darp", false),
+      /** Begin a conversation from wherever the player stands. */
+      talk: (id: string) => world && talkStart(world, id, true),
       mode: () => mode,
       errors: () => errors,
       /** Open the telephone on a page, for looking it over. */
@@ -1830,6 +1852,7 @@ if (qa) {
       },
       /** What leaves a mark for a moment (render/fx.ts), and where the player's bed stands: for looking at both. */
       fx: () => renderer.fx,
+      banner: (text: string, sub = "") => feel.banner(text, sub, "#7dffb0"),
       bed: () => (world ? Object.values(SPOTS).flatMap((q) => (q.t === "bed" && venueAt(q.x, q.y)?.id === homeOfTier(world!.player.home.tier) ? [[q.x, q.y]] : []))[0] : null),
       target: () => (world ? findTarget(world) : null),
       venue: () => (world ? (venueAt(world.player.x, world.player.y)?.id ?? null) : null),

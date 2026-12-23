@@ -1,5 +1,6 @@
 // Making a character, a small question at a time: a name, a face, a past, two traits, a few points. "Rastgele başla"
 // skips all of it: one tap and the player is in the street.
+import { isName, tidyName } from "../core/name.ts";
 import type { Attr, Look } from "../core/types.ts";
 import { tl } from "../core/money.ts";
 import { FAITHS, ORIGINS, PEOPLE } from "../world/people.ts";
@@ -92,7 +93,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
   function summary(): void {
     const o = ORIGINS.find((x) => x.id === originSel.value),
       base = startAttrs(originSel.value, picked);
-    $("creator-sum").innerHTML = `<p><b>${esc(nameBox.value.trim() || "İsimsiz")}</b>${ageBox.value ? `, ${esc(ageBox.value)} yaşında` : ""}</p>
+    $("creator-sum").innerHTML = `<p><b>${esc(tidyName(nameBox.value) || "İsimsiz")}</b>${ageBox.value ? `, ${esc(ageBox.value)} yaşında` : ""}</p>
       <p>${esc(o?.text ?? "Geçmişini kader belirleyecek.")}</p>
       <p>Huyların: <b>${picked.map((id) => esc(TRAITS.find((t) => t.id === id)!.label)).join(", ") || "—"}</b></p>
       <p>${ATTRS.map((a) => `${ATTR_LABELS[a][0]} <b>${base[a] + spend[a]}</b>`).join(" · ")}</p>`;
@@ -100,7 +101,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
 
   /** What is still missing on a step, or nothing. */
   function lacking(id: string): string {
-    if (id === "ad" && !/^[\p{L}\p{N} '-]{2,16}$/u.test(nameBox.value.trim())) return "Adın 2–16 harf ya da rakam olmalı.";
+    if (id === "ad" && !isName(nameBox.value)) return "Bir adın olsun; tek harf de olur.";
     if (id === "huy" && picked.length !== TRAIT_COUNT) return `${TRAIT_COUNT} huy seç (ya da ilk adımda "Rastgele doldur"a bas).`;
     if (id === "nitelik" && spent() < freePoints(picked)) return `${freePoints(picked) - spent()} nitelik puanın duruyor; dağıt.`;
     return "";
@@ -154,7 +155,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     }
     say("");
     const age = Number(ageBox.value);
-    on.start({ name: nameBox.value.trim(), look, origin: originSel.value || undefined, faith: faithSel.value, age: age >= 18 && age <= 70 ? age : undefined, traits: picked, spend });
+    on.start({ name: tidyName(nameBox.value), look, origin: originSel.value || undefined, faith: faithSel.value, age: age >= 18 && age <= 70 ? age : undefined, traits: picked, spend });
   }
 
   originSel.onchange = () => show(step);

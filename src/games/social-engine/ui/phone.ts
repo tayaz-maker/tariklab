@@ -146,7 +146,7 @@ function jobs(w: World): string {
       const why = canDo(w, o);
       return `<div class="ph-job"><b>${esc(o.what)}</b><small>${tl(o.pay)} · ${o.kind === "vardiya" ? `${dayOf(o.start!) > dayOf(m) ? "yarın " : ""}${clockText(o.start!)}, ${Math.round(o.mins / 60)} saat` : `${o.mins} dk · ${NEED[o.need]}`} · ilan ${Math.max(1, o.until - m)} dk daha durur</small>${act(`al:${o.id}`, "İşi al", why ?? "", "go")}</div>`;
     }).join("")}
-    ${!g && !ph.offers.length ? `<p class="ph-none">${planOn(w) ? "Şu an ilan yok. Sabah sekizden akşam dokuza kadar düşer." : `Paketin bitti; ilanlar gelmiyor.`}</p>` : ""}</div>`;
+    ${!g && !ph.offers.length ? `<p class="ph-none">${planOn(w) ? "Şu an ilan yok. Sabah sekizden akşam dokuza kadar düşer." : `Paketin bitti; ilanlar gelmiyor.`}</p>${planOn(w) ? "" : act("app:banka", "Paketi yenile")}` : ""}</div>`;
 }
 function bank(w: World): string {
   const p = w.player,

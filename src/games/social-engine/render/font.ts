@@ -84,8 +84,13 @@ function letter(ch: string): Glyph | null {
 }
 /** Whether every sign in a text can be written: a name may hold anything a telephone can type. */
 export const writable = (text: string): boolean => [...text].every((ch) => ch === " " || !!letter(ch));
-/** The same text with whatever has no letter left out. */
-export const legible = (text: string): string => [...text.normalize("NFC")].filter((ch) => ch === " " || !!letter(ch)).join("").replace(/\s+/g, " ").trim();
+/** Letters of other alphabets that have a near relation in this one. */
+const NEAR: Record<string, string> = { ł: "l", Ł: "L", ø: "ö", Ø: "Ö", đ: "d", Đ: "D", ð: "d", Ð: "D", ß: "ss", æ: "ae", Æ: "Ae", œ: "oe", Œ: "Oe", "‘": "’", "`": "’", "‹": '"', "›": '"', "«": '"', "»": '"', "−": "–", "×": "x" };
+const near = (ch: string): string => (ch === " " || letter(ch) ? ch : [...(NEAR[ch] ?? ch.normalize("NFD").replace(/\p{M}/gu, ""))].filter((q) => !!letter(q)).join(""));
+/** The same text in the letters there are: a foreign letter as its nearest relation, and whatever has none left out. */
+export const legible = (text: string): string => [...text.normalize("NFC")].map(near).join("").replace(/\s+/g, " ").trim();
+/** Whether nothing is lost when a text is written in these letters. */
+export const tellable = (text: string): boolean => [...text.normalize("NFC")].every((ch) => !!near(ch) || /\p{Cf}|\p{M}/u.test(ch));
 export function lineWidth(text: string, size = 1): number {
   let w = 0;
   for (const ch of text) w += (ch === " " ? 3 : (letter(ch)?.w ?? 0)) + 1;
