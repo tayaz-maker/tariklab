@@ -2517,3 +2517,29 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** balance, saves, texts, look on other screens (every element's box compared on fifteen screens at four sizes).
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15e.py`. What only a real phone can show is listed in `docs/addicted/README.md` and is not claimed here.
 - Native follow-up: no.
+
+## 2026-12-23 — Racon Manager: living neighbourhood, drawn crew, new screens, crew fit and ten new stories
+
+- **What:** `public/games/racon/` gets a new look on every screen. The six streets are one small 3D model that lives behind the whole page: people, traffic, boats, weather, dusk and night, street plates that name the owner. Each screen looks at its own corner of it; jobs and face-offs are played in the street where they happen; the start screens (menu, nickname on the shop sign, origin, first night) use the same block.
+- **People:** every crew member, rival, shopkeeper and visitor has a drawn portrait that shows tiredness, injury, prison and the player's own rank. Crew cards, a full file per man, comparison and the best-suited jobs.
+- **Rank ceremony and last page:** a new rank opens a full-screen moment with fireworks over the block and says what changed; victory and defeat have a proper closing page.
+- **Rules:** crew fit (two skills per job) moves pay and trouble; street prices and required jobs grow; evidence fades, raids use it up, quiet weeks cool the file; envelopes cost more with rank and are limited; heavy jobs rest two weeks; reputation slows near the top; rivals keep up. Rank thresholds sit in one table that both the engine and the screen read.
+- **Events and texts:** ten new story chains (34 in total), at most two new stories a week, readable echoes, sixteen petitions, more tea talk, orders and day lines; broken Turkish suffixes fixed; papers that need no decision fold into a neighbourhood newspaper; help rewritten.
+- **Languages:** menu, help, ranks and all new controls in Turkish, English and Polish through `scripts/racon-dil/`. The remaining story and log texts follow in the next change. A Polish page could freeze when the lone word "Dolar" bounced between two translation layers; fixed for every game and pinned by a test.
+- **Fallback:** without WebGL2 on a real graphics card, by choice, or after a lost context the plain street map is used (PixiJS or SVG, as before). The view choice is a local key, `tariklab::racon:gorunum`.
+- **Unchanged:** the game's idea, characters, save kind `racon_v1`, the three slots and their keys; a save made by the previous version is a test fixture and plays on. No sound.
+- **Third party:** three.js 0.187.0 and anime.js 5.1.0 (both MIT) as reproducible subsets built by `scripts/racon-vendor-build.mjs`; League Gothic and Courier Prime (SIL OFL 1.1). Register rows A047 to A050, `docs/ip/THIRD_PARTY_NOTICES.md`, credits page.
+- **Proof:** `node --test scripts/racon-*.test.mjs`, `scripts/racon-longrun.mjs`, `scripts/racon-qa.mjs` (clicks through a whole game), the `racon-*-browser.mjs` scripts on source and build (plain map with PixiJS and SVG, living block, context loss, three languages, 320 to 1440 px). Maintenance notes: `docs/racon/YASAYAN-MAHALLE.md`.
+- Native follow-up: yes, if Racon gets a standalone build (the living block needs WebGL2 in the web view, otherwise it shows the plain map).
+
+## 2026-12-23 — Racon Manager: every text in English and Polish
+
+- **What:** stories, papers, refusals, scene lines, tea talk, ledger lines, crew files, the plain map and the decision receipt are now translated; before, an English or Polish reader met Turkish in most papers. Names of people, streets and crews stay Turkish.
+- **How:** one table, `scripts/racon-dil/*.tsv` (about 2,500 rows), feeds `public/games/racon/dil-en.json` and the Polish pack. One row can cover every form of a Turkish case ending.
+- **Guard:** `scripts/racon-dil/kontrol.mjs` plays whole lives through every screen in both languages and lists what is left; a short version runs in `scripts/racon-dil.test.mjs`.
+- **Turkish texts:** raw story ids no longer show in a crew file or the blood feud list; a leftover real district name became the fictional street; the shopkeeper's mood, the police note and the weekly coffeehouse visit read naturally. Saves from before keep their old sentences, which are still translated.
+- **Phone:** the street news card is one line under the top bar and no longer covers the screen title.
+- **Shared files:** 28 Racon-only sentences left the site dictionary (`tlab-i18n.js`, `deep-en-final.js` and its portal copy); the Racon table answers for them now.
+- **Unchanged:** rules, balance, save format, story choices.
+- **Proof:** `node --test scripts/racon-*.test.mjs`, `node scripts/racon-dil/kontrol.mjs`, `scripts/racon-language-browser.mjs` on source and build.
+- Native follow-up: no.
