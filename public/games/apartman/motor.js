@@ -14,7 +14,7 @@ import { ISSUES, ISSUE_TEMPLATES } from "../next-wave/apartman-data.js";
 import {
   apartmanCandidates, applyApartmanEventChoice, openApartmanStory, resolveApartmanChainEffect, summarizeApartmanRun,
 } from "../next-wave/apartman-chains.js";
-import { BUTCE, cozumler, sablon, SABLON, sablonAnahtar, SOZLESME, TUR } from "./cozumler.js";
+import { BUTCE, cozumler, SABLON, sablonAnahtar, SOZLESME, TUR } from "./cozumler.js";
 import { KISILER } from "./kisiler.js";
 import { biliniyor, dosyali, endeks, fiyat, guvenOyu, HESAPCI, ilgililer, kisiAdi, oylama, sezgi, yuk } from "./oy.js";
 import { hava, HAVA_YIPRANMA, karma, MEVSIM_YIPRANMA, takvim, YIL_HAFTA } from "./takvim.js";
@@ -316,6 +316,8 @@ export function normalize(id, ham) {
   if (!s.apt.bu) s.apt.bu = bosHafta(s);
   if (!s.apt.yilBasi) s.apt.yilBasi = { hafta: s.week, kasa: Math.round(s.finance.cash), guven: Math.round(ortGuven(s)), bina: s.building.condition, borc: Math.round(toplamBorc(s)) };
   if (!s.apt.hedefAday.length && !s.apt.hedef.length) hedefSun(s);
+  // A year that ended under the earlier rules still gets its report card.
+  if (s.runSummary && !s.apt.yilSon) s.apt.yilSon = { ...karneYaz(s, false), yil: takvim(s.week).yil, goruldu: false };
   return s;
 }
 
@@ -1102,7 +1104,12 @@ export function applyAction(id, s, is) {
   else if (fiil === "kapi") kapi(s, ...gerisi.split(":"));
   else if (fiil === "tur") turIs(s, gerisi);
   else if (fiil === "toplanti") toplantiAc(s, odakMesele(s));
-  else if (fiil === "ikna") { if (s.apt.toplanti?.hafta !== s.week) toplantiAc(s, odakMesele(s)); ikna(s, ...gerisi.split(":")); }
+  else if (fiil === "ikna") {
+    const [kart, kim] = gerisi.split(":");
+    if (!kisi(s, kim) || !iknaGucu(s, kart, kisi(s, kim), odakMesele(s))) return s;
+    if (s.apt.toplanti?.hafta !== s.week) toplantiAc(s, odakMesele(s));
+    ikna(s, kart, kim);
+  }
   else if (fiil === "proposal") oyla(s, gerisi);
   else if (fiil === "acil") acil(s, gerisi);
   else if (fiil === "event-choice") { olayKarar(s, gerisi); siyaset(s); }

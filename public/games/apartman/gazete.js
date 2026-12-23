@@ -88,7 +88,11 @@ export const MANSET = {
   "rakip-cekildi": [[["{a} vazgeçti", "{a} Stands Down", "{a} rezygnuje"], ["“Bu işin çayı bile bedava değilmiş.”", "“Turns out not even the tea is free in that job.”", "„W tej robocie nawet herbata nie jest za darmo.”"]]],
   "secim-gecti": [
     [["Koltuk yerinde", "Still in the Chair", "Fotel zajęty"], ["{e}-{h}. Koltuk plastik ama yerinde.", "{e}-{h}. The chair is plastic, but it holds.", "{e}:{h}. Fotel jest plastikowy, ale stoi."]],
-    [["Güven oyu: {e} evet", "Confidence Vote: {e} in Favour", "Wotum zaufania: {e} za"], ["Kalan {h} kişi asansörde beklemede.", "The other {h} are waiting by the lift.", "Pozostałe {h} czeka przy windzie."]],
+    [["Güven oyu: {e} evet", "Confidence Vote: {e} in Favour", "Wotum zaufania: {e} za"], ["Kalan {h} kişi asansörde beklemede.", "Against: {h}. They're taking the stairs.", "Przeciw: {h}. Ci idą schodami."]],
+  ],
+  "secim-tam": [
+    [["Oybirliği", "Unanimous", "Jednogłośnie"], ["{e}-{h}. Tutanağı Nuran Hoca üç kez saydı, sonra oturdu.", "{e}-{h}. Nuran counted three times, then had to sit down.", "{e}:{h}. Nuran liczyła trzy razy, potem musiała usiąść."]],
+    [["Kimse itiraz etmedi", "Nobody Objected", "Nikt się nie sprzeciwił"], ["Bu bina 1987'den beri ilk kez aynı şeyi düşündü. Fotoğrafı panoda.", "The first time this building has agreed on anything since 1987. The photo is on the board.", "Pierwszy raz od 1987 roku budynek myśli to samo. Zdjęcie na tablicy."]],
   ],
   "secim-kaldi": [[["Güven yok, iki hafta var", "No Confidence. Two Weeks Left", "Bez zaufania. Zostały dwa tygodnie"], ["{e}-{h}. Yönetici kapı kapı dolaşmaya başladı. Geç mi, göreceğiz.", "{e}-{h}. The manager has started knocking on doors. Too late? We'll see.", "{e}:{h}. Zarząd ruszył od drzwi do drzwi. Czy za późno, zobaczymy."]]],
   son: [[["Anahtar el değiştirdi", "The Keys Changed Hands", "Klucze zmieniły właściciela"], ["Yeni yönetici ilk işini açıkladı: bir toplantı.", "The new manager's first act: a meeting.", "Pierwsza decyzja nowych władz: zebranie."]]],
@@ -160,6 +164,7 @@ export function haberAnahtar(o) {
   if (o.k === "oylama") return o.ok ? [`ok:${o.t}`, OYLAMA_AGIR[o.t] || 40] : ["ret", 52];
   if (o.k === "hikaye") return o.c === "mevsim" ? [`mevsim:${o.n}`, 72] : [`zincir:${o.c}`, 45];
   if (o.k === "kriz") return [`kriz:${o.sistem || "sosyal"}`, AGIR.kriz];
+  if (o.k === "secim-gecti" && !o.h) return ["secim-tam", AGIR["secim-gecti"]];
   if (o.k === "etiket") return [`etiket:${o.renk}`, AGIR.etiket];
   return AGIR[o.k] && MANSET[o.k] ? [o.k, AGIR[o.k]] : null;
 }
@@ -187,7 +192,7 @@ const YUZ = {
   "ok:spend": ["r4", 1], "ok:installments": ["r11", 2], "ok:interest": ["r4", 2], "ok:enforce": ["r11", 0], "ok:wait": ["r0", 2], "ok:raise-dues": ["r2", 0], "ok:lower-dues": ["r4", 2], ret: ["r4", 1], "toplanti-yok": ["r1", 1], acil: ["r7", 0],
   "kriz:asansor": ["r13", 0], "kriz:cati": ["r13", 0], "kriz:su": ["r2", 0], "kriz:elektrik": ["r10", 1], "kriz:isitma": ["r5", 0], "kriz:temizlik": ["r1", 0], "kriz:guvenlik": ["r9", 0], "kriz:otopark": ["r4", 0], "kriz:sosyal": ["r7", 0],
   "yama-patladi": ["r3", 0], "yama-tuttu": ["r6", 3], onlendi: ["r3", 2], "etiket:yesil": ["r13", 3], "etiket:mavi": ["r3", 1], "etiket:sari": ["r1", 1], "etiket:kirmizi": ["r13", 0], "sozlesme-bitti": ["r0", 3], "kural-delindi": ["r7", 0],
-  icra: ["r11", 0], "zam-tepki": ["r11", 0], olaganustu: ["r4", 2], "secim-gecti": ["r9", 3], "secim-kaldi": ["r9", 0], son: ["r4", 3], "hedef-oldu": ["r3", 3], "hedef-olmadi": ["r3", 1], tur: ["r1", 2],
+  icra: ["r11", 0], "zam-tepki": ["r11", 0], olaganustu: ["r4", 2], "secim-gecti": ["r9", 3], "secim-tam": ["r7", 3], "secim-kaldi": ["r9", 0], son: ["r4", 3], "hedef-oldu": ["r3", 3], "hedef-olmadi": ["r3", 1], tur: ["r1", 2],
   "mevsim:kalorifer": ["r5", 1], "mevsim:asure": ["r9", 3], "mevsim:yilbasi": ["r12", 3], "mevsim:ilk-kar": ["r6", 3], "mevsim:kazan-gece": ["r13", 1], "mevsim:asansor-denetim": ["r3", 2], "mevsim:fidan": ["r0", 3], "mevsim:tasinma-gunu": ["r3", 1],
   "mevsim:su-kesintisi": ["r4", 0], "mevsim:dugun": ["r8", 3], "mevsim:bos-bina": ["r9", 1], "mevsim:klima-sigorta": ["r10", 2], "mevsim:kesinti": ["r4", 0], "mevsim:sallanti": ["r5", 1], "mevsim:derbi": ["r6", 3], "mevsim:kira-kagidi": ["r5", 0], "mevsim:kapici-dairesi": ["r1", 2],
   "zincir:su-kolon": ["r2", 0], "zincir:gurultu-4": ["r7", 0], "zincir:aidat-leyla": ["r11", 1], "zincir:aidat-liste": ["r9", 2], "zincir:otopark-kemal": ["r8", 1], "zincir:kedi-sevim": ["r1", 2], "zincir:dukkan-baca": ["r10", 1], "zincir:donusum-hasan": ["r0", 0],

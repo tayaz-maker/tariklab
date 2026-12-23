@@ -185,7 +185,7 @@ export const GAMES: CatalogGame[] = [
   {
     slug: "apartman",
     title: "Apartman",
-    subtitle: "Gece avlusu, bakım kuyruğu, güven ve kasa. Masada üç karar.",
+    subtitle: "On altı komşu, bir asansör, haftada bir toplantı. Kapı çal, söz ver, oy topla.",
     status: "live",
     href: "/oyna/apartman",
     icon: "apartman",

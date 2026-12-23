@@ -585,7 +585,7 @@ export function kurSahne(THREE, layout, { BLOCK: B, adlar = ["Daramcık"], kalit
 
   // ---- live state
   const hedef = { saat: "gece", hava: "acik", mevsim: 0, fener: 0, merdiven: -1, kes: 400 };
-  let liftFaz = 0; let liftArizali = false; let simsek = 0; let sonraki = 6;
+  let liftFaz = 0; let sisTemel = 0.0034; let liftArizali = false; let simsek = 0; let sonraki = 6;
   const ton = (o) => { const c = SAAT[o]; return c; };
   function saatKur(ad) {
     const c = ton(ad); const h = hedef.hava; const kapali = { yagmur: 0.75, firtina: 1, kar: 0.7, sis: 0.8, bulut: 0.55, sicak: 0.12, acik: 0.2 }[h] ?? 0.2; const gun = ad === "gunduz";
@@ -594,7 +594,7 @@ export function kurSahne(THREE, layout, { BLOCK: B, adlar = ["Daramcık"], kalit
     U.uNight.value = c.gece; U.uZen.value.copy(kar(lin(c.zen), gri.clone().multiplyScalar(gun ? 0.9 : 0.55), kapali * 0.7)); U.uUfuk.value.copy(kar(lin(c.ufuk), gri, kapali * 0.75));
     U.uSun.value.set(...c.gunes).normalize(); U.uSunC.value.set(...c.gunesC).multiplyScalar(1 - kapali * 0.72); U.uSkyC.value.set(...c.gok).multiplyScalar(1 + kapali * 0.12); U.uGroundC.value.set(...c.yer);
     if (h === "sicak") { U.uSunC.value.multiply(v3(1.12, 1.02, 0.86)); U.uUfuk.value.lerp(lin(gun ? 0xf0d7a6 : 0x6b4a4c), 0.35); }
-    U.uFog.value.copy(kar(lin(c.sis), gri, kapali * 0.6)); U.uFogD.value = (h === "sis" ? 0.0135 : h === "firtina" ? 0.0062 : h === "yagmur" || h === "kar" ? 0.0054 : gun ? 0.0023 : 0.0034) * (90 / Math.max(90, layout.halfW * 1.2 + 60));
+    U.uFog.value.copy(kar(lin(c.sis), gri, kapali * 0.6)); sisTemel = (h === "sis" ? 0.0096 : h === "firtina" ? 0.0062 : h === "yagmur" || h === "kar" ? 0.0054 : gun ? 0.0023 : 0.0034) * (90 / Math.max(90, layout.halfW * 1.2 + 60)); U.uFogD.value = sisTemel;
     U.uBulut.value = kapali; U.uYildiz.value = c.yildiz * (1 - kapali); U.uAy.value.w = gun ? 0 : (1 - kapali * 0.9) * (ad === "aksam" ? 0.5 : 1);
     const karli = h === "kar" ? 1 : hedef.mevsim === 1 ? 0.32 : 0; U.uKar.value = karli; U.uIslak.value = h === "yagmur" ? 0.85 : h === "firtina" ? 1 : h === "sis" ? 0.3 : hedef.mevsim === 1 ? 0.22 : 0;
     U.uRuzgar.value = h === "firtina" ? 2.6 : h === "yagmur" ? 1.5 : h === "sicak" ? 0.3 : 0.9;
@@ -622,7 +622,7 @@ export function kurSahne(THREE, layout, { BLOCK: B, adlar = ["Daramcık"], kalit
     fener(acik, x = 0, yy = 0, r = 200) { hedef.fener = acik ? 1 : 0; if (acik) { U.uFener.value.x = x; U.uFener.value.y = yy; U.uFener.value.z = r; } },
     adim(dt, animasyon) {
       if (animasyon) U.uTime.value += dt;
-      const t = U.uTime.value; const kd = hedef.kes - U.uKes.value; if (Math.abs(kd) > 0.05) U.uKes.value += kd * Math.min(1, dt * 4.5); else U.uKes.value = hedef.kes; if (hedef.kes > 300 && U.uKes.value > 70) U.uKes.value = 400; U.uFener.value.w += (hedef.fener - U.uFener.value.w) * Math.min(1, dt * 5); U.uMerdiven.value += Math.sign(hedef.merdiven - U.uMerdiven.value) * Math.min(Math.abs(hedef.merdiven - U.uMerdiven.value), dt * 7);
+      const t = U.uTime.value; const kd = hedef.kes - U.uKes.value; if (Math.abs(kd) > 0.05) U.uKes.value += kd * Math.min(1, dt * 4.5); else U.uKes.value = hedef.kes; if (hedef.kes > 300 && U.uKes.value > 70) U.uKes.value = 400; U.uFener.value.w += (hedef.fener - U.uFener.value.w) * Math.min(1, dt * 5); U.uFogD.value = sisTemel * (1 - 0.64 * U.uFener.value.w); U.uMerdiven.value += Math.sign(hedef.merdiven - U.uMerdiven.value) * Math.min(Math.abs(hedef.merdiven - U.uMerdiven.value), dt * 7);
       if (animasyon) { liftFaz += dt * 0.32; const k = Math.sin(liftFaz) * 0.5 + 0.5; U.uLift.value = liftArizali ? 10.4 : Math.round(k * 7) * 3 + (k * 7 - Math.round(k * 7)) * 1.4; }
       if (animasyon && hedef.hava === "firtina") { sonraki -= dt; if (sonraki <= 0) { simsek = 1; sonraki = 5 + ((t * 7.3) % 7); } simsek = Math.max(0, simsek - dt * 2.6); U.uSimsek.value = simsek * (simsek > 0.72 || (simsek < 0.5 && simsek > 0.3) ? 1 : 0.25); } else U.uSimsek.value = 0;
       return Math.abs(hedef.kes - U.uKes.value) > 0.05 || Math.abs(hedef.fener - U.uFener.value.w) > 0.01 || Math.abs(hedef.merdiven - U.uMerdiven.value) > 0.01;

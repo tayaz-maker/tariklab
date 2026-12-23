@@ -367,8 +367,10 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     // Room at the top for the strip that sits over the picture.
     const roof = box && !demo && !touring ? Math.max(0.6, 1 - (stage.clientWidth < 620 ? 100 : 170) / stage.clientHeight) : 0.9;
     // The night round keeps its panel at the bottom of the picture.
-    const floor = touring ? -1 + (2 * (stage.clientWidth < 700 ? 262 : 150)) / stage.clientHeight : -0.96;
-    const xLimit = box ? 1 : aspect < 0.9 ? 1.18 : 0.96;
+    const yatik = stage.clientHeight < 480 && stage.clientWidth > stage.clientHeight;
+    const floor = touring && !yatik ? -1 + (2 * (stage.clientWidth < 700 ? 262 : 150)) / stage.clientHeight : -0.96;
+    const kay = touring && yatik ? 0.45 : 0;
+    const xLimit = kay ? 0.62 : box ? 1 : aspect < 0.9 ? 1.18 : 0.96;
     const v = new T.Vector3();
     const look = (r, tg) => {
       const sp = Math.sin(phi);
@@ -414,6 +416,13 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       const m = cam.matrixWorld.elements;
       tg = [tg[0] + m[0] * cx + m[4] * cy, tg[1] + m[1] * cx + m[5] * cy, tg[2] + m[2] * cx + m[6] * cy];
       radius = search(tg);
+    }
+    if (kay) {
+      // Held sideways, the panel takes the right half: the building moves to the left one.
+      look(radius, tg);
+      const m = cam.matrixWorld.elements;
+      const cx = kay * radius * Math.tan(((cam.fov * Math.PI) / 180) / 2) * aspect;
+      tg = [tg[0] + m[0] * cx, tg[1] + m[1] * cx, tg[2] + m[2] * cx];
     }
     return { radius, target: tg };
   }
@@ -741,7 +750,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       }
       pin.pos = anchor.pos;
       const sev = Math.max(1, Math.min(5, anchor.issue.severity || 1));
-      const title = label(anchor.issue.title || anchor.issue.type || "");
+      const title = label(anchor.issue.title || anchor.issue.type || "", anchor.issue);
       const key = `${sev}|${title}`;
       if (pin.el._key !== key) {
         pin.el._key = key;
@@ -763,6 +772,17 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     return focused;
   }
   const echoes = [];
+  // Lit windows somebody may call out from; the site's overlay hangs its bubbles here.
+  const pencereler = [[1, 2], [4, 3], [0, 5], [3, 5], [5, 6]].map(([slot, kat]) => {
+    const node = document.createElement("i");
+    node.className = "estate-pencere";
+    node.hidden = true;
+    node.setAttribute("aria-hidden", "true");
+    labelsEl.appendChild(node);
+    return { node, slot, kat };
+  });
+  /** Height of the strip that lies over the top of the picture. */
+  let ustSerit = 0;
   function torch(x, y) {
     if (!world || !touring) return;
     const dpr = renderer.getPixelRatio();
@@ -780,18 +800,29 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     // Pins first (they are the actionable layer), then system tags; a tag whose box
     // would overlap something already placed is hidden for this frame.
     const placed = [];
-    const place = (node, pos, avoid = false, shift = false) => {
+    const ust = (el.classList.contains("is-expanded") ? 0 : ustSerit) + 54;
+    const place = (node, pos, avoid = false, tut = false) => {
       if (node.hidden) return;
       v.set(pos[0], pos[1], pos[2]).project(world.camera);
-      let off = v.z > 1 || v.x < -1.2 || v.x > 1.2 || v.y < -1.2 || v.y > 1.2;
-      const x = Math.round((v.x * 0.5 + 0.5) * w);
+      const sinir = tut ? 1.9 : 1.2;
+      let off = v.z > 1 || v.x < -sinir || v.x > sinir || v.y < -sinir || v.y > sinir;
+      let x = Math.round((v.x * 0.5 + 0.5) * w);
       let y = Math.round((-v.y * 0.5 + 0.5) * h);
-      if (!off && shift) {
-        // Two sounds from the same corner: hear them one above the other.
-        node._w ||= node.offsetWidth || 80;
-        node._h ||= node.offsetHeight || 40;
-        for (let k = 0; k < 5 && placed.some((p) => x - node._w / 2 < p[2] && x + node._w / 2 > p[0] && y - node._h < p[3] && y > p[1]); k += 1) y -= Math.round(node._h * 0.72);
+      // A pin just out of view waits at the edge, clear of the strip along the top.
+      if (tut) {
+        x = Math.min(w - 30, Math.max(24, x));
+        y = Math.min(h - 58, Math.max(ust, y));
+        // Two matters at one door: the second pin steps aside instead of hiding the first.
+        const en = node.offsetWidth || 44;
+        const boy = node.offsetHeight || 44;
+        const carpar = (a, b) => placed.some((p) => a - en / 2 < p[2] - 7 && a + en / 2 > p[0] + 7 && b - boy < p[3] - 7 && b > p[1] + 7);
+        if (carpar(x, y)) for (const [dx, dy] of [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
+          const a = x + dx * en * 0.96;
+          const b = y + dy * boy * 0.96;
+          if (a > 24 && a < w - 30 && b >= ust && b <= h - 58 && !carpar(a, b)) { x = Math.round(a); y = Math.round(b); break; }
+        }
       }
+      else if (!off) { const yari = (node._w ||= node.offsetWidth || 80) / 2; x = Math.round(Math.min(w - yari - 6, Math.max(yari + 6, x))); }
       if (!off) {
         node._w ||= node.offsetWidth || 80;
         node._h ||= node.offsetHeight || 22;
@@ -813,11 +844,45 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       }
     };
     const ordered = [...pins.values()].sort((a, b) => (b.el.classList.contains("is-focus") ? 1 : 0) - (a.el.classList.contains("is-focus") ? 1 : 0));
-    for (const x of echoes) place(x.el, x.pos, false, true);
-    for (const pin of ordered) place(pin.el, pin.pos, false);
+    if (echoes.length) placeEchoes(v, w, h);
+    for (const { node, slot, kat } of pencereler) {
+      const a = layout.blocks[0];
+      v.set(a.x + windowX(slot), kat * BLOCK.floorHeight + 2.4, a.z + BLOCK.depth / 2).project(world.camera);
+      const x = (v.x * 0.5 + 0.5) * w;
+      const y = (-v.y * 0.5 + 0.5) * h;
+      const on = !touring && !demo && prefs.mode === "3d" && v.z < 1 && x > 90 && x < w - 90 && y > ustSerit + 60 && y < h - 70 && world.camera.position.z > a.z + BLOCK.depth / 2;
+      if (node.hidden === on) node.hidden = !on;
+      if (on) node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    }
+    for (const pin of ordered) place(pin.el, pin.pos, false, true);
     for (const [id, tag] of tags) {
       const a = layout.anchors[id];
       place(tag, [a[0], id === "cati" ? BLOCK.height + 4.4 : Math.max(0.4, a[1] - 2.4), a[2]], true);
+    }
+  }
+
+  /** Night sounds stay whole and readable: inside the stage, above the panel, never on top of each other. */
+  function placeEchoes(v, w, h) {
+    const SATIR = 34;
+    // On a phone held sideways the panel is at the right, not underneath.
+    const yatik = h < 480 && w > h;
+    const alt = h - (yatik ? 14 : w < 700 ? 266 : 150);
+    const sag = yatik ? w - Math.min(400, w * 0.47) - 14 : w;
+    const list = echoes.map(({ el: node, pos }) => {
+      v.set(pos[0], pos[1], pos[2]).project(world.camera);
+      const yari = (node.offsetWidth || 90) / 2;
+      return { node, yari, x: Math.min(sag - yari - 4, Math.max(yari + 4, (v.x * 0.5 + 0.5) * w)), y: Math.min(alt, Math.max(46, (-v.y * 0.5 + 0.5) * h)) };
+    }).sort((a, b) => a.y - b.y);
+    const yan = (a, b) => Math.abs(a.x - b.x) < a.yari + b.yari - 10;
+    for (let i = 0; i < list.length; i += 1) for (let j = 0; j < i; j += 1) if (yan(list[i], list[j])) list[i].y = Math.max(list[i].y, list[j].y + SATIR);
+    // Whatever was pushed under the panel climbs back, taking the others along.
+    for (let i = list.length - 1; i >= 0; i -= 1) {
+      list[i].y = Math.min(list[i].y, alt);
+      for (let j = i + 1; j < list.length; j += 1) if (yan(list[i], list[j])) list[i].y = Math.min(list[i].y, list[j].y - SATIR);
+    }
+    for (const { node, x, y } of list) {
+      node.classList.remove("is-off");
+      node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
     }
   }
 
@@ -1215,8 +1280,9 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   const api = {
     el,
     /** Called after every game redraw with the current state. */
-    update(next, { focus = null, open = [] } = {}) {
+    update(next, { focus = null, open = [], top = 0 } = {}) {
       if (destroyed) return;
+      ustSerit = Math.max(0, top);
       state = next;
       openIssues = open;
       const lang = t("tr", "en");

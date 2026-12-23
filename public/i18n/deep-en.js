@@ -345,7 +345,7 @@
   "Kira ve kartı ödeyip nakit yastık bırak": "Pay rent and the card and leave a cash cushion",
   "Kira yenileme dalgası": "Rent-renewal wave",
   "Kirada kal": "Stay renting",
-  "Klima gideri alt daireye akıyor": "AC drain leaking into the downstairs flat",
+  "Klima gideri yan balkona akıyor": "AC drain leaking onto the balcony next door",
   "Koli gecesi. Kaçırırsan uzaklaşır.": "Box night. Miss it and they drift.",
   "Komşu anahtar emanet": "Neighbor's spare-key ask",
   "Komşu hat / Kıbrıs dosyası": "Neighbor line / Cyprus file",

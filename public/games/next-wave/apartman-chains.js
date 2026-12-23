@@ -381,7 +381,7 @@ export const CHAINS = [
       {
         id: "kedi-2", minWeek: 5, cooldown: 8,
         title: "Kısırlaştırma aidatı",
-        body: "Belediye randevusu var, fatura 1.800. Sevim 'ben üç kediye bakıyorum, bina da baksın' diyor.",
+        body: "Belediye randevusu var, fatura kabarık. Sevim 'ben üç kediye bakıyorum, bina da baksın' diyor.",
         choices: [
           { id: "kasa", label: "Kasadan öde, kedi kalsın", effects: { cash: -1800, trust: { r1: 12, r5: 4, r4: -5, r3: -2 }, flags: { kediOdeme: 1 }, remember: [{ who: "r1", type: "kisir-odendi", sentiment: 2 }], schedule: { due: 4, next: 2 } } },
           { id: "sevim", label: "Fatura Sevim'de", effects: { trust: { r1: -8, r3: 4, r4: 3 }, schedule: { due: 3, next: 2 } } },
@@ -795,7 +795,7 @@ export const CHAINS = [
       {
         id: "yakit-1", minWeek: 6, maxWeek: 16, cooldown: 10,
         title: "Kış yakıt avansı",
-        body: "Kazan verimi düştü. Avans 1.800. Kırılgan haneler nefesini tutuyor. Kemal 'üşümeyelim' diyor.",
+        body: "Kazan verimi düştü. Avans ağır. Kırılgan haneler nefesini tutuyor. Kemal 'üşümeyelim' diyor.",
         choices: [
           { id: "avans", label: "Avansı böl, kış gelsin", effects: { cash: 1800, financeNote: "dues", trust: { r4: 6, r13: 4, r2: -8, r11: -8, r5: -6 }, flags: { yakitAvans: 1 }, remember: [{ who: "r2", type: "yakit-avans", sentiment: -1 }], schedule: { due: 3, next: 1 } } },
           { id: "kasa", label: "Kasadan yakıt, avans yok", effects: { cash: -2400, part: { id: "isitma", delta: 8 }, trust: { r2: 8, r11: 8, r5: 6, r4: -4 }, flags: { yakitKasa: 1 }, schedule: { due: 3, next: 1 } } },

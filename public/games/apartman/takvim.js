@@ -51,6 +51,8 @@ const OLASI = [
   [["sicak", 0.44], ["firtina", 0.05], ["bulut", 0.08]],
 ];
 export function hava(seed, hafta) {
+  // The first evening is always a clear one: that is how you fall for a building.
+  if (hafta <= 1) return "acik";
   const m = takvim(hafta).mevsim;
   let z = karma(seed, hafta * 7 + 3);
   for (const [tur, p] of OLASI[m]) {

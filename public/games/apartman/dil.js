@@ -3,6 +3,7 @@
 import { loc } from "../next-wave/shared/runtime.js";
 import { SABLON, sablonAnahtar } from "./cozumler.js";
 import { EN_ZINCIR } from "./zincir-en.js";
+import { BASLIK } from "./basliklar.js";
 
 export const dil = () => {
   const l = window.tlabI18n?.getLang?.();
@@ -24,7 +25,7 @@ const OZEL = {
 export function baslik(issue) {
   const ozel = OZEL[issue?.title];
   if (ozel) return L(ozel);
-  const b = SABLON[sablonAnahtar(issue)]?.b;
+  const b = SABLON[sablonAnahtar(issue)]?.b || BASLIK[String(issue?.id || "").split("@")[0]];
   return b ? L(b) : loc(issue?.title || issue?.type || "");
 }
 

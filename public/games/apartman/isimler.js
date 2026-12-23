@@ -25,3 +25,5 @@ export function blokAdlari(bina, adet) {
 export const tamAd = (bina) => [`${bina} Apartmanı`, `${bina} Apartments`, `Kamienica ${bina}`];
 /** Masthead of the wall newspaper. */
 export const gazeteAdi = (bina) => [`${bina} Postası`, `The ${bina} Post`, `Kurier ${bina}`];
+/** The same in capitals: the name keeps its Turkish İ, the rest follows its own language. */
+export const gazeteBasi = (bina) => [`${buyuk(bina)} POSTASI`, `THE ${buyuk(bina)} POST`, `KURIER ${buyuk(bina)}`];
