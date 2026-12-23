@@ -101,7 +101,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
 
   /** What is still missing on a step, or nothing. */
   function lacking(id: string): string {
-    if (id === "ad" && !isName(nameBox.value)) return "Bir adın olsun; tek harf de olur.";
+    if (id === "ad" && !isName(nameBox.value)) return "Adın boş kalmasın; tek harf de olur.";
     if (id === "huy" && picked.length !== TRAIT_COUNT) return `${TRAIT_COUNT} huy seç (ya da ilk adımda "Rastgele doldur"a bas).`;
     if (id === "nitelik" && spent() < freePoints(picked)) return `${freePoints(picked) - spent()} nitelik puanın duruyor; dağıt.`;
     return "";
