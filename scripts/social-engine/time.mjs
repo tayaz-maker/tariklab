@@ -243,7 +243,8 @@ export async function timeChecks(browser, base, out) {
   await page.tap("#continue");
   await page.waitForFunction(() => window.__se.world());
   const back = await se(() => window.__se.minute());
-  assert.ok(Math.abs(back - m) < 2 * 1440, `the life goes on from where it was (${back - m} minutes off)`);
+  // the days went on until the page was really gone, and were put away once more then: never behind, and not far ahead
+  assert.ok(back >= m && back - m < 10 * 1440, `the life goes on from where it was (${back - m} minutes on)`);
   assert.deepEqual([...errs, ...(await se(() => window.__se.errors()))], [], "no errors on a phone");
   await ctx.close();
 
