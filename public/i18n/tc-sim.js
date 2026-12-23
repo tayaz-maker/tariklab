@@ -1645,7 +1645,7 @@
     "Zapisy"
   ],
   [
-    "Üç ayrı kayıt yerin (Slot) var; başlangıç ekranından birini seçersin. Oyun seçili slota tarayıcının yerel deposunda otomatik kaydedilir, üstteki Kaydet ile elle de kaydedebilirsin. Yeni oyun, seçili slottaki mevcut hayatı tamamen siler ve onay ister; diğer slotlar etkilenmez.",
+    "Üç ayrı kayıt yerin (Slot) var; başlangıç ekranından birini seçersin. Oyun seçili slota tarayıcının yerel deposunda otomatik kaydedilir, Menü'deki Kaydet ile elle de kaydedebilirsin. Yeni oyun, seçili slottaki mevcut hayatı tamamen siler ve onay ister; diğer slotlar etkilenmez.",
     "You have three separate save slots, selected on the start screen. The game autosaves to the selected slot in browser storage; Save also writes manually. New Game deletes only the selected slot after confirmation. Other slots are unchanged.",
     "Masz trzy osobne miejsca zapisu, wybierane na ekranie startowym. Gra zapisuje automatycznie w wybranym miejscu w pamięci przeglądarki. Przycisk Zapisz umożliwia zapis ręczny. Nowa gra usuwa życie tylko z wybranego miejsca i wymaga potwierdzenia. Pozostałe zapisy nie zmieniają się."
   ],

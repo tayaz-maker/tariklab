@@ -71,7 +71,7 @@ export function acilisBagla(root, { life = null } = {}) {
   const leaf = root.querySelector("[data-yaprak]"), form = root.querySelector("#new-game-form");
   const goster = (state) => { const d = evinTarifi(state); d.gun = form ? 0.62 : 0.9; wrap.style.setProperty("--duvar", duvarRengi(d.donem)); leaf.innerHTML = yaprakIc(state.time.date || `${state.time.year}-01-01`); sahneBagla(frame, d, { pay: olc() }); };
   // Words on the left (or below, on a phone); the room is framed in the rest.
-  const olc = () => { const r = frame.getBoundingClientRect(), k = root.querySelector(".start-card").getBoundingClientRect(), h = root.querySelector(".acilis-ad").getBoundingClientRect(); return matchMedia("(min-width: 861px)").matches ? [Math.max(0, k.right - r.left - 30), 40, 0, 0] : [0, form ? 20 : Math.max(0, h.bottom - r.top - 26), 0, Math.max(0, r.bottom - k.top)]; };
+  const olc = () => { const r = frame.getBoundingClientRect(), k = root.querySelector(".start-card").getBoundingClientRect(), h = root.querySelector(".acilis-ad").getBoundingClientRect(); if (matchMedia("(min-width: 560px) and (max-width: 860px) and (max-height: 480px)").matches) return [0, 20, Math.max(0, r.right - k.left), 0]; return matchMedia("(min-width: 861px)").matches ? [Math.max(0, k.right - r.left - 30), 40, 0, 0] : [0, form ? 20 : Math.max(0, h.bottom - r.top - 26), 0, Math.max(0, r.bottom - k.top)]; };
   window.addEventListener("resize", () => { if (frame.isConnected) sahne.pay(...olc()); });
   if (!form) {
     if (life) { goster(life); return; }

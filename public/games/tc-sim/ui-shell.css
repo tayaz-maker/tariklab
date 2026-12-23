@@ -80,7 +80,7 @@
 /* neighbouring screens */
 .sekmeler { display: flex; gap: 4px; }
 .sekmeler button { position: relative; min-height: 46px; padding: 0 16px; border: 0; background: none; color: var(--murekkep-2); font: 580 16px/1 var(--govde); cursor: pointer; white-space: nowrap; transition: color 140ms; }
-.sekmeler button:first-child { padding-left: 0; }
+.sekmeler button:first-child { min-width: 48px; padding-left: 0; text-align: left; }
 .sekmeler button.is-on { color: var(--murekkep); font-weight: 680; }
 .sekmeler button.is-on::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 3px; height: 3px; border-radius: 2px; background: var(--altin); }
 .sekmeler button:first-child.is-on::after { left: 0; }
@@ -105,7 +105,7 @@
 .oda-kap[data-sahne="3b"] .oda-canvas { opacity: 1; }
 .ev-igneler { position: fixed; z-index: 1; inset: 0; pointer-events: none; overflow: hidden; }
 .igne { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px 0 10px; border: 1px solid rgb(255 236 208 / .26); border-radius: 19px; background: rgb(12 19 25 / .82); color: var(--murekkep); font: 620 14px/1 var(--govde); white-space: nowrap; cursor: pointer; box-shadow: 0 6px 20px rgb(0 0 0 / .4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.igne::before { content: ""; position: absolute; inset: -4px; }
+.igne::before { content: ""; position: absolute; inset: -5px; }
 .igne::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 16px; background: linear-gradient(rgb(255 236 208 / .7), rgb(255 236 208 / 0)); }
 .igne .ikon { width: 18px; height: 18px; color: var(--altin); }
 .igne.acil { background: var(--kirmizi); border-color: #ff8f86; color: #fff; }
@@ -298,6 +298,46 @@
 @media (max-width: 999px) and (min-height: 760px) { .workspace[data-screen="dashboard"] { --kagit-boy: 366px; } .workspace[data-screen="dashboard"] .yaprak { width: 112px; height: 138px; font-size: 14px; } .zaman { margin-right: 124px; } .oneri { min-height: 58px; } }
 @media (max-width: 360px) { .game-frame:not([data-ekran="dashboard"]) .kimlik-ad { display: none; } .ev-alt .button { padding: 0 6px; font-size: 13px; } .oneri-etki .etki:nth-child(n + 2) { display: none; } .kimlik-ad b { max-width: 9ch; } .zaman b { font-size: 15px; } }
 @media (min-width: 600px) and (max-width: 999px) { .ev-kagit { max-width: 640px; margin: 0 auto; } .workspace[data-screen="dashboard"] > .workspace-head { right: max(14px, calc(50% - 304px)); } .beden { left: max(14px, calc(50% - 308px)); } }
+/* a phone on its side: the rail of the wide screen, the room on the left, the hand of the week on the right */
+@media (min-width: 560px) and (max-width: 999px) and (max-height: 480px) {
+  .game-frame { --ray: calc(68px + env(safe-area-inset-left, 0px)); --alt: 0px; --el: min(400px, 50vw); padding-left: var(--ray); padding-bottom: 0; }
+  .game-topbar { padding: 8px 16px 2px; }
+  .alt-bar { inset: 0 auto 0 0; width: var(--ray); height: 100dvh; display: flex; flex-direction: column; justify-content: flex-start; padding: 6px 6px 70px calc(6px + env(safe-area-inset-left, 0px)); border: 0; border-right: 1px solid var(--cizgi); }
+  .alt-bar button { flex: 1; min-height: 44px; height: auto; font-size: 12px; }
+  .alt-bar .ikon, .nav-more .ikon { width: 22px; height: 22px; }
+  .alt-bar .is-on::before { left: -6px; right: auto; top: 20%; bottom: 20%; width: 3px; height: auto; border-radius: 0 3px 3px 0; }
+  .side-nav { inset: auto auto 0 0; width: var(--ray); height: 66px; padding: 0 0 0 env(safe-area-inset-left, 0px); }
+  .side-nav .nav-more { height: 62px; font-size: 12px; }
+  .side-nav.is-expanded { inset: 0 auto 0 0; width: min(420px, 60vw); height: auto; max-height: none; flex-direction: column; border: 0; border-right: 1px solid var(--cizgi); border-radius: 0; animation-name: cekmece; }
+  .side-nav.is-expanded .nav-more { justify-content: flex-start; height: 52px; padding: 0 18px; border: 0; }
+  .side-nav.is-expanded .nav-secondary { padding-top: 0; }
+  .nav-primary .nav-item { min-height: 62px; }
+  .fon { height: 100dvh; }
+  .workspace[data-screen="dashboard"] { height: calc(100dvh - var(--serit)); min-height: 0; }
+  .game-frame[data-ekran="dashboard"] .game-topbar { max-width: calc(100vw - var(--ray) - var(--el)); }
+  .game-frame:has(.yil-acik) { --el: min(480px, 60vw); }
+  .game-frame[data-ekran="dashboard"] .life-status > div:nth-child(2) dd { font-size: max(12px, min(22px, calc((100vw - var(--ray) - var(--el) - 150px) * 1.6 / var(--harf, 10)))); }
+  .ev-oda, .ev-igneler { inset: 0; }
+  .ev-oda::after { background: linear-gradient(180deg, rgb(7 11 15 / .78), rgb(7 11 15 / 0) 100px), linear-gradient(0deg, rgb(7 11 15 / .8), rgb(7 11 15 / 0) 120px); }
+  .ev-sahne:not(.canli) .ev-igneler { padding: 66px calc(var(--el) + 120px) 0 calc(var(--ray) + 14px); }
+  .ev-kagit, .yil-acik .ev-kagit { position: fixed; inset: 0 0 0 auto; width: var(--el); max-width: none; height: 100dvh; margin: 0; padding: 14px max(14px, env(safe-area-inset-right)) 12px 14px; display: flex; overflow-y: auto; overscroll-behavior: contain; border: 0; border-left: 1px solid rgb(255 236 208 / .2); border-radius: 0; }
+  .ev.yil-acik .ev-kagit { display: block; }
+  .zaman, .ilk-ipucu { margin-right: 2px; }
+  .zaman { justify-content: space-between; }
+  .zaman-noktalar { order: 2; }
+  .oneriler { flex: 1 0 auto; grid-auto-rows: minmax(58px, auto); align-content: start; }
+  .ev-alt { flex: none; }
+  .workspace[data-screen="dashboard"] > .workspace-head { position: fixed; top: auto; bottom: 14px; right: calc(var(--el) + 14px); }
+  .workspace[data-screen="dashboard"] .yaprak { width: 100px; height: 122px; font-size: 12.500px; }
+  .beden { position: fixed; left: calc(var(--ray) + 14px); bottom: 12px; }
+  .yil-acik .beden { display: none; }
+}
+/* a short phone keeps the name of a decision whole; its reason steps back when there is no room */
+@media (max-width: 999px) {
+  .oneri-ad { display: flex; flex-flow: column wrap; justify-content: center; height: 39px; overflow: hidden; }
+  .oneri-ad > * { width: 100%; }
+}
+@media (max-width: 374px) { .oneri { grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 9px; padding-right: 8px; } .oneri-ad strong { font-size: 14px; } .oneri-ad { height: 37px; } }
 /* the note about a new job lies on the room; it pushes nothing and never hides under the calendar */
 .workspace[data-screen="dashboard"] > .job-start-moment { position: absolute; z-index: 7; left: 0; top: 6px; width: min(440px, calc(100% - 470px)); max-height: calc(100% - 12px); margin: 0; overflow-y: auto; box-shadow: var(--golge); }
 .workspace[data-screen="dashboard"] > .job-start-moment .job-start-moment__periods { grid-template-columns: minmax(0, 1fr); gap: 6px; }

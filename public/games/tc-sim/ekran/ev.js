@@ -112,7 +112,7 @@ export function evBagla(root, state, { git }) {
     if (who) { const p = sahne.bas(who); if (!p || performance.now() > until) { who = ""; bubble.hidden = true; } else place(bubble, p); }
   };
   // The room is framed in what the header, the hand of the week and the dials leave free.
-  const bosluk = () => (kenar = (() => { const r = frame.getBoundingClientRect(), k = root.querySelector(".ev-kagit")?.getBoundingClientRect(), wide = matchMedia("(min-width: 1000px)").matches; return !k || !r.width ? [0, 0, 0, 0] : wide ? [92, 40, Math.max(0, r.right - k.left - 40), 0] : [0, 34, 0, Math.max(0, r.bottom - k.top - 6)]; })());
+  const bosluk = () => (kenar = (() => { const r = frame.getBoundingClientRect(), k = root.querySelector(".ev-kagit")?.getBoundingClientRect(), wide = matchMedia("(min-width: 1000px)").matches, yan = matchMedia("(min-width: 560px) and (max-width: 999px) and (max-height: 480px)").matches; return !k || !r.width ? [0, 0, 0, 0] : yan ? [60, 10, Math.max(0, r.right - k.left - 10), 0] : wide ? [92, 40, Math.max(0, r.right - k.left - 40), 0] : [0, 34, 0, Math.max(0, r.bottom - k.top - 6)]; })());
   sahneBagla(frame, d, { onFrame: frameStep, pay: bosluk() });
   const olc = () => sahne.pay(...bosluk()); window.addEventListener("resize", olc);
   const off = sahne.dinle(() => { sahneEl.classList.toggle("canli", sahne.canli); requestAnimationFrame(frameStep); });
