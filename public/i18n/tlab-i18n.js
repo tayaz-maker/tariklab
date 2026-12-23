@@ -103,32 +103,6 @@
     "BU HAFTA": "THIS WEEK",
     "Kuşanılan:": "Equipped:",
     "Kayıt güncel": "Save up to date",
-    "Hava kurşun. Kırık Avlu toz içinde.": "The sky is leaden. Dust covers Kırık Avlu.",
-    "Yağmur ince. Kepenkler erken indi.": "Light rain falls. The shutters closed early.",
-    "Pazar günü kalabalık. Çarşamba konuşuyor.": "It is crowded on Sunday. Çarşamba is talking.",
-    "İnönü'de düğün var. Mahalle boşaldı.": "There is a wedding in İnönü. The neighbourhood emptied out.",
-    "Düğün konvoyu geçti. Toz kaldı.": "The wedding convoy passed. Dust remained.",
-    "Cuma çıkışı. Cami önü kalabalık.": "Friday prayers are over. A crowd gathers outside the mosque.",
-    "Sis Haliç'ten yürüdü. Son Kepenk görünmüyor.": "Fog rolled in from Haliç. Son Kepenk is out of sight.",
-    "Karakol sivil iki kişi sordu, geçti.": "Two plainclothes officers asked around and moved on.",
-    "Kartallar kahve önünde durdu, konuşmadı.": "The Kartallar stopped outside the café without speaking.",
-    "Esnaf şikayet etti. Ses mahallede.": "The shopkeepers complained. Word is spreading through the neighbourhood.",
-    "Fırın erken açıldı. Ekmek kuyruğu uzadı.": "The bakery opened early. The bread queue grew.",
-    "Tramvay durdu. Bakır Eşik taşındı.": "The tram stopped. Bakır Eşik moved.",
-    "Balık kokusu Son Kepenk'den geldi. Rüzgâr ters.": "The smell of fish drifted in from Son Kepenk. The wind has turned.",
-    "Kahvede okey sesi yok. Masa boş.": "No okey tiles clatter in the café. The table is empty.",
-    "Sabri tespih çekti. Söz etmedi.": "Sabri counted his prayer beads. He said nothing.",
-    "Kül Merdiven'de kepenk yarım. İçerisi karanlık.": "A shutter is half down in Kül Merdiven. It is dark inside.",
-    "Çocuklar topu duvara vurdu. Kimse çıkmadı.": "Children kicked a ball against the wall. Nobody came out.",
-    "Gazete bayii geç geldi. Manşet suskun.": "The newsvendor arrived late. The headline says little.",
-    "Kömür dumanı evlerin üstünde duruyor.": "Coal smoke hangs over the houses.",
-    "İmam hoparlörü kıstı. Mahalle rahatladı.": "The imam turned the loudspeaker down. The neighbourhood relaxed.",
-    "Bekçi düdüğü uzak. Sokak kendi işini görüyor.": "The watchman's whistle is distant. The street tends to its own business.",
-    "Taksi şoförü sordu, cevap almadı, gitti.": "The taxi driver asked, got no answer, and left.",
-    "Çarşıda kavgaya yakın durdu, dağılmadı.": "Stayed close to the fight in the market; did not move away.",
-    "Gece lambası yandı. Dilsiz Çatı uzun göründü.": "The night lamp came on. Dilsiz Çatı looked taller.",
-    "Kırık Avlu ağzında durdun. Heat ince ince yürüdü.": "You stood at the mouth of Kırık Avlu. Heat crept up.",
-    "Kepenk indi.": "Shutters closed.",
     "Kayıt yazılamadı. Yedek ekranından metni kopyalayıp sakla; bu sayfayı kapatma.": "The save could not be written. Copy and keep the text from the backup screen; keep this page open.",
     "Etkin polis teması ve açık komiser kâğıdı gerekli.": "An active police contact and an open officer paper are required.",
     "Bu haftaya ait açık tüyo ve etkin polis teması gerekli.": "An open tip for this week and an active police contact are required.",
@@ -461,6 +435,10 @@
   // Deliberately short, global-safe DOM replacements only. Narrative game copy
   // remains Turkish until its own localization pass.
   const PHRASE_PL = {
+    // the same word in Turkish and Polish: without these two lines the page layer and
+    // the game packs would keep handing "Dolar" and "Dollar" back and forth
+    "Dolar": "Dolar",
+    "Pat": "Pat",
     "Kâğıt": "Dokument",
     "Kâğıt yok.": "Brak dokumentów.",
     "Kâğıt seç.": "Wybierz dokument.",
@@ -694,13 +672,13 @@
         lead: "Only rights with a verified record are shown here as licences.",
         items: [
           "Code-drawn visuals (game emblems, the T monogram, icons, seed-generated maps): TarikLab, all rights reserved.",
-          "No audio files are used. Two games ship font files, all four under the SIL Open Font License 1.1: FETRET 1402-1413 (Spectral, Cormorant Garamond) and HANEDANIAN (Alegreya, Alegreya Sans; designed by Juan Pablo del Peral, Huerta Tipográfica). Third-party map data appears only in the district boundaries of TC SIM: Boardworld (geoBoundaries; © OpenStreetMap contributors, ODbL 1.0).",
+          "No audio files are used. Three games ship font files, all six families under the SIL Open Font License 1.1: FETRET 1402-1413 (Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; designed by Juan Pablo del Peral, Huerta Tipográfica) and Racon Manager (League Gothic, Courier Prime). Third-party map data appears only in the district boundaries of TC SIM: Boardworld (geoBoundaries; © OpenStreetMap contributors, ODbL 1.0).",
           "Images redrawn from code: the portal share images are produced by scripts/ip/render-original-art.mjs and CSS; the older files whose creator was not recorded were removed. The home menu and Sources backgrounds are separate landscape pictures (desktop 16:9, phone 9:16).",
         ],
       },
       {
         h: "Third-party components",
-        lead: "Principal third-party components of the portal and Çete Savaşları application: React, TanStack Router, Zustand, Radix UI, Lucide and Zod. Rights in those components belong to their owners. Map render infrastructure: PixiJS (MIT, version 8.21.0) is used to draw the map in Racon Manager; a browser without WebGL falls back to the game's own 2D map, no player is excluded. 3D render infrastructure: three.js (MIT, version 0.187.0) draws Apartman's 3D estate map; without WebGL the game falls back to its own 2D plan, no player is excluded. The 56 packages shipped to the browser have verified licences: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD.",
+        lead: "Principal third-party components of the portal and Çete Savaşları application: React, TanStack Router, Zustand, Radix UI, Lucide and Zod. Rights in those components belong to their owners. Map render infrastructure: PixiJS (MIT, version 8.21.0) is used to draw Racon Manager's plain map; a browser without WebGL falls back to the game's own 2D map, no player is excluded. 3D render infrastructure: three.js (MIT, version 0.187.0) draws Apartman's 3D estate map and Racon Manager's living neighbourhood; without WebGL the games fall back to their own 2D plan, no player is excluded. Motion: anime.js (MIT, version 5.1.0) plays the transitions and scenes of Racon Manager. The 57 packages shipped to the browser have verified licences: 54 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD.",
       },
     ],
     legal:
@@ -726,10 +704,10 @@
       { h: "Autorstwo", note: "Tarık jest synem swojej matki." },
       { h: "Grafiki i łańcuch praw", lead: "Jako licencje pokazujemy tylko prawa z potwierdzonym zapisem.", items: [
         "Grafiki rysowane kodem (emblematy gier, monogram T, ikony, mapy generowane z ziarna): TarikLab, wszelkie prawa zastrzeżone.",
-        "Nie używamy plików dźwiękowych. Pliki czcionek są w dwóch grach, wszystkie cztery na licencji SIL Open Font License 1.1: FETRET 1402-1413 (Spectral, Cormorant Garamond) i HANEDANIAN (Alegreya, Alegreya Sans; projekt Juan Pablo del Peral, Huerta Tipográfica). Zewnętrzne dane map występują tylko w granicach dzielnic w TC SIM: Boardworld (geoBoundaries; © współtwórcy OpenStreetMap, ODbL 1.0).",
+        "Nie używamy plików dźwiękowych. Pliki czcionek są w trzech grach, wszystkie sześć rodzin na licencji SIL Open Font License 1.1: FETRET 1402-1413 (Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; projekt Juan Pablo del Peral, Huerta Tipográfica) i Racon Manager (League Gothic, Courier Prime). Zewnętrzne dane map występują tylko w granicach dzielnic w TC SIM: Boardworld (geoBoundaries; © współtwórcy OpenStreetMap, ODbL 1.0).",
         "Obrazy narysowane na nowo kodem: grafiki udostępniania portalu powstają w scripts/ip/render-original-art.mjs i CSS; starsze pliki bez zapisanego autora zostały usunięte. Tło menu i strony materiałów to osobne krajobrazy (komputer 16:9, telefon 9:16).",
       ]},
-      { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) służy do rysowania mapy w grze Racon Manager; przeglądarka bez WebGL wraca do własnej mapy 2D tej gry, żaden gracz nie jest wykluczony. Infrastruktura renderowania 3D: three.js (MIT, wersja 0.187.0) rysuje trójwymiarową mapę osiedla w grze Apartman; bez WebGL gra wraca do własnego planu 2D, żaden gracz nie jest wykluczony. 56 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },
+      { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) służy do rysowania prostej mapy Racon Manager; przeglądarka bez WebGL wraca do własnej mapy 2D tej gry, żaden gracz nie jest wykluczony. Infrastruktura renderowania 3D: three.js (MIT, wersja 0.187.0) rysuje trójwymiarową mapę osiedla w grze Apartman i żywą dzielnicę w Racon Manager; bez WebGL gry wracają do własnego planu 2D, żaden gracz nie jest wykluczony. Ruch: anime.js (MIT, wersja 5.1.0) odtwarza przejścia i sceny Racon Manager. 57 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 54 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },
     ],
     legal: "© 2026 TarikLab. Wszelkie prawa zastrzeżone. Nie zgłasza się roszczeń do klasycznych zasad gier z domeny publicznej.",
   };

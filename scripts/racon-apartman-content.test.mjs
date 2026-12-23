@@ -42,13 +42,25 @@ test("content coverage: unique ids, no filler-count cheat, targets met", () => {
   const game = loadGame();
   const cov = game.win.RaconContent.coverage();
   assert.equal(cov.npcs, 16);
-  assert.equal(cov.chains, 24);
-  assert.ok(cov.nodes >= 90, `racon nodes ${cov.nodes}`);
+  assert.equal(cov.chains, 34);
+  assert.ok(cov.nodes >= 120, `racon nodes ${cov.nodes}`);
   assert.ok(cov.delayed >= 35, `racon delayed ${cov.delayed}`);
   assert.ok(cov.memory >= 30, `racon memory ${cov.memory}`);
   assert.ok(cov.identity >= 20, `racon identity ${cov.identity}`);
   assert.ok(cov.exclusive >= 12, `racon exclusive chains ${cov.exclusive}`);
   assert.deepEqual(cov.duplicateIds, []);
+
+  // Every delayed consequence comes back in words, under a name the player knows.
+  const { CHAINS, chainName } = game.win.RaconContent;
+  const source = fs.readFileSync(new URL("../public/games/racon/content.js", import.meta.url), "utf8");
+  const echo = source.slice(source.indexOf("var ECHO = {"), source.indexOf("  };", source.indexOf("var ECHO = {")));
+  for (const chain of CHAINS) {
+    assert.notEqual(chainName(chain.id), chainName("yok"), `chain without a name: ${chain.id}`);
+    for (const ch of chain.stages.flatMap((n) => n.choices)) {
+      const e = ch.effects?.schedule?.echo;
+      if (e) assert.ok(echo.includes(`"${chain.id}:${e}":`) || echo.includes(`"${e}":`), `echo without a line: ${chain.id}/${e}`);
+    }
+  }
 });
 
 test("Apartman preserves the resident council while offering 2/4/10-block estates", () => {
@@ -318,7 +330,7 @@ test("Racon: exclusive sibling dies when a chain completes", () => {
   assert.equal(game.ev('S.flags.chains["cevdet-teklif"].status'), "dead");
 });
 
-test("Wave 1 closure: all 96 Racon nodes have satisfiable gates and valid callbacks", () => {
+test("Wave 1 closure: all 123 Racon nodes have satisfiable gates and valid callbacks", () => {
   const game = loadGame();
   const result = JSON.parse(game.ev(`(function(){
     var H=raconContentH(), chains=window.RaconContent.CHAINS, seen={}, callbacks={}, reached=[], errors=[];
@@ -329,14 +341,14 @@ test("Wave 1 closure: all 96 Racon nodes have satisfiable gates and valid callba
         if(node.requireMemory&&!prior.some(function(ch){return (ch.effects&&ch.effects.remember||[]).some(function(m){return m.who===node.requireMemory.who&&m.type===node.requireMemory.type})})) errors.push("missing memory producer "+node.id);
         if(node.requireFlag&&!prior.some(function(ch){return ch.effects&&ch.effects.flags&&ch.effects.flags[node.requireFlag]})) errors.push("missing flag producer "+node.id);
         (node.choices||[]).forEach(function(ch){var sc=ch.effects&&ch.effects.schedule||{},next=sc.next;if(next!=null&&next!=="done"&&next!=="dead"&&!(Number.isInteger(next)&&next>=0&&next<chain.stages.length))errors.push("bad next "+node.id+"/"+ch.id);if(sc.id){if(callbacks[sc.id])errors.push("duplicate callback "+sc.id);callbacks[sc.id]=1}});
-        blank("Reach");enterPlay();S.week=Math.max(node.minWeek||1,1);S.day=1;S.dosya=node.maxDosya!=null?node.maxDosya:Math.max(S.dosya,node.minDosya||0);S.kasa=Math.max(S.kasa,node.minKasa||0);S.rep.nam=Math.max(S.rep.nam,node.minNam||0);if(node.requireIdentity)S.depth.identity=[].concat(node.requireIdentity)[0];[node.requireMan,node.requireMemory&&node.requireMemory.who].filter(Boolean).forEach(function(id){if(!H.manBy(id)){var hire=HIRE.filter(function(x){return x.id===id})[0];if(hire)S.men.push(migrateMan(Object.assign({},hire,{stats:defaultStats(),gonul:60,durum:"hazir",yorgunluk:0,kus:false})))}});S.depth.eventDirector={history:[],cooldowns:{}};S.inbox=[];S.flags.chains={};chains.forEach(function(other){S.flags.chains[other.id]={stage:0,status:other.id===chain.id?"idle":"dead"}});S.flags.chains[chain.id].stage=stage;S.flags.chainFlags={};if(node.requireFlag)S.flags.chainFlags[node.requireFlag]=1;if(node.forbidFlag)S.flags.chainFlags[node.forbidFlag]=0;if(node.requireMemory){var man=H.manBy(node.requireMemory.who);if(man)H.D.remember(man,{id:"gate-"+node.id,type:node.requireMemory.type,turn:S.week})}UI.spawnLeft=2;window.RaconContent.tick(S,H,UI);var paper=S.inbox.filter(function(x){return x.kind==="chain"&&!x.kapali})[0];if(!paper||paper.nodeId!==node.id)errors.push("unreachable "+node.id);else reached.push(node.id);
+        blank("Reach");enterPlay();S.week=Math.max(node.minWeek||1,1);S.day=1;S.dosya=node.maxDosya!=null?node.maxDosya:Math.max(S.dosya,node.minDosya||0);S.kasa=Math.max(S.kasa,node.minKasa||0);S.rep.nam=Math.max(S.rep.nam,node.minNam||0);if(node.minStage)S.stage=node.minStage;if(node.requireIdentity)S.depth.identity=[].concat(node.requireIdentity)[0];[node.requireMan,node.requireMemory&&node.requireMemory.who].filter(Boolean).forEach(function(id){if(!H.manBy(id)){var hire=HIRE.filter(function(x){return x.id===id})[0];if(hire)S.men.push(migrateMan(Object.assign({},hire,{stats:defaultStats(),gonul:60,durum:"hazir",yorgunluk:0,kus:false})))}});S.depth.eventDirector={history:[],cooldowns:{}};S.inbox=[];S.flags.chains={};chains.forEach(function(other){S.flags.chains[other.id]={stage:0,status:other.id===chain.id?"idle":"dead"}});S.flags.chains[chain.id].stage=stage;S.flags.chainFlags={};if(node.requireFlag)S.flags.chainFlags[node.requireFlag]=1;if(node.forbidFlag)S.flags.chainFlags[node.forbidFlag]=0;if(node.requireMemory){var man=H.manBy(node.requireMemory.who);if(man)H.D.remember(man,{id:"gate-"+node.id,type:node.requireMemory.type,turn:S.week})}UI.spawnLeft=2;window.RaconContent.tick(S,H,UI);var paper=S.inbox.filter(function(x){return x.kind==="chain"&&!x.kapali})[0];if(!paper||paper.nodeId!==node.id)errors.push("unreachable "+node.id);else reached.push(node.id);
       })
     });
     return JSON.stringify({nodes:Object.keys(seen).length,reached:reached.length,errors:errors});
   })()`));
-  assert.equal(result.nodes, 96);
+  assert.equal(result.nodes, 123);
   assert.deepEqual(result.errors, []);
-  assert.equal(result.reached, 96);
+  assert.equal(result.reached, 123);
 });
 
 test("Wave 1 closure: Racon people consequences and crew memory survive save/load", () => {
@@ -369,7 +381,8 @@ test("Wave 1 closure: Racon save remains bounded and chain distribution has no d
     game.ev(`UI.spawnLeft=2;var p=S.inbox.filter(function(x){return x.kind==="chain"&&!x.kapali})[0];if(p){var c=(p.choices||[])[${day % 3}]||(p.choices||[]).slice(-1)[0];if(c)act("chain-choice",{id:p.id,cid:c.id})}if(!UI.sahne)act("ilerlet",{});if(UI.modal)act("threat-yes",{});`);
     if ([40, 80, 160].includes(day + 1)) sizes.push(game.ev("JSON.stringify(S).length"));
   }
-  assert.equal(game.ev("S.depth.decisions.length<=80&&S.depth.delayedEffects.length<=40&&S.depth.endHistory.length<=20&&S.depth.eventDirector.history.length<=80"), true);
+  // Resolved effects are trimmed to 40 when a week closes; the open week may add a few on top.
+  assert.equal(game.ev("S.depth.decisions.length<=80&&S.depth.delayedEffects.length<=46&&S.depth.endHistory.length<=20&&S.depth.eventDirector.history.length<=80"), true);
   assert.ok(sizes[2] < 300_000, `Racon save grew to ${sizes[2]} bytes`);
   assert.ok(sizes[2] < sizes[1] * 1.7, `Racon save growth accelerated: ${sizes.join(",")}`);
   const counts = JSON.parse(game.ev('JSON.stringify(S.depth.eventDirector.history.reduce(function(a,x){a[x.id]=(a[x.id]||0)+1;return a},{}))'));

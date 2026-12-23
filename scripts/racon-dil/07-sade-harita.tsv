@@ -1,0 +1,61 @@
+# The plain map and the decision receipt. Turkish <tab> English <tab> Polish
+◇ Fırsat var	◇ An opening	◇ Jest okazja
+— Emir yok	— No order	— Bez rozkazu
+G {0#}	T {0#}	Z {0#}
+B {0#}	P {0#}	P {0#}
+B+{0#}	P+{0#}	P+{0#}
+B-{0#}	P-{0#}	P-{0#}
+G+{0#}	T+{0#}	Z+{0#}
+G-{0#}	T-{0#}	Z-{0#}
+B+{0#} G+{1#}	P+{0#} T+{1#}	P+{0#} Z+{1#}
+B-{0#} G+{1#}	P-{0#} T+{1#}	P-{0#} Z+{1#}
+B+{0#} G-{1#}	P+{0#} T-{1#}	P+{0#} Z-{1#}
+B-{0#} G-{1#}	P-{0#} T-{1#}	P-{0#} Z-{1#}
+G+{0#} B+{1#}	T+{0#} P+{1#}	Z+{0#} P+{1#}
+G+{0#} B-{1#}	T+{0#} P-{1#}	Z+{0#} P-{1#}
+G-{0#} B+{1#}	T-{0#} P+{1#}	Z-{0#} P+{1#}
+G-{0#} B-{1#}	T-{0#} P-{1#}	Z-{0#} P-{1#}
+Güven {0#}	Trust {0#}	Zaufanie {0#}
+Güven {0}	Trust {0}	Zaufanie {0}
+Baskı {0#}	Pressure {0#}	Presja {0#}
+Baskı {0}	Pressure {0}	Presja {0}
+Risk {0#}	Risk {0#}	Ryzyko {0#}
+Yerel gerilim	Local tension	Lokalne napięcie
+Yerel gerilim {0}	Local tension {0}	Lokalne napięcie {0}
+Yatırım {0}	Investment {0}	Inwestycja {0}
+Esnaf ilişkisi {0}	Shopkeeper ties {0}	Więzi ze sklepikarzami {0}
+Saygı {0}	Respect {0}	Szacunek {0}
+Dosya {0}	File {0}	Teczka {0}
+İyilik {0}	Favour {0}	Przysługa {0}
+₺{0#}/hf	₺{0#}/wk	₺{0#}/tyg.
++{0#} hf	+{0#} wk	+{0#} tyg.
+{0#}/{1#} hf	{0#}/{1#} wk	{0#}/{1#} tyg.
+{0#} iz	{0#} on the way	w drodze: {0#}
+{0#} iz yolda	{0#} on the way	w drodze: {0#}
+−₺{0#} şimdi	−₺{0#} now	−₺{0#} teraz
++{0#} baskı/hf	+{0#} pressure/wk	+{0#} presji/tyg.
+-{0#} baskı/hf	-{0#} pressure/wk	-{0#} presji/tyg.
+{0}, {1}, güven {2#}, baskı {3#}, {4}, {5}	{0}, {1}, trust {2#}, pressure {3#}, {4}, {5}	{0}, {1}, zaufanie {2#}, presja {3#}, {4}, {5}
+Adsız Avlu	Nameless Avlu	Bezimienne Avlu
+Sende	Yours	Twoja
+Rakipte	Rival's	Rywala
+Boş	Open	Wolna
+{0#} kapanış kaldı	Sundays left: {0#}	niedziel do końca: {0#}
+sonuç bekliyor	result pending	wynik w toku
+sonuç bekliyor.	result pending.	wynik w toku.
+Koruma taahhüdü sürüyor; haftalık etkiler henüz işlenmedi.	Your protection stands; the weekly effects are still to come.	Ochrona trwa; tygodniowe skutki dopiero przyjdą.
+Yatırım tamamlanmadı; yeni yatırım geliri henüz oluşmadı.	The investment isn't finished; it brings no income yet.	Inwestycja niedokończona; nie daje jeszcze dochodu.
+Sokak bırakıldı; dosya etkisi kapanışta işlenecek.	The street is let go; the file will feel it on Sunday.	Ulica oddana; teczka odczuje to w niedzielę.
+Görüşmeler sürüyor; bitişteki iyilik henüz oluşmadı.	The talks go on; the favour comes at the end.	Rozmowy trwają; przysługa będzie na końcu.
+Kasa −₺{0#}	Cash −₺{0#}	Kasa −₺{0#}
+Kasa +₺{0#}	Cash +₺{0#}	Kasa +₺{0#}
+Kasa değişmedi	Cash unchanged	Kasa bez zmian
+MAHALLEYE SÖZ VERİLDİ	A PROMISE TO THE STREET	OBIETNICA DLA ULICY
+Mahalle karar makbuzu	Receipt for a street decision	Pokwitowanie decyzji o ulicy
+Karar makbuzunu kapat	Close the receipt	Zamknij pokwitowanie
+Yola çıktı: {0}	On its way: {0}	W drodze: {0}
+{0#} kapanış sonra / {1}	Sundays left {0#} / {1}	niedziel {0#} / {1}
+Komşu etkisi henüz sevk edilmedi.	Nothing has been sent to the neighbours yet.	Do sąsiadów nic jeszcze nie ruszyło.
+{0} kararı kabul edildi. {1}. {2}. {3#} kapanış kaldı	Decision taken: {0}. {1}. {2}. Sundays left: {3#}	Decyzja podjęta: {0}. {1}. {2}. Niedziel do końca: {3#}
+{0} kararı kabul edildi. {1}. {2}. {3}. {4#} kapanış kaldı	Decision taken: {0}. {1}. {2}. {3}. Sundays left: {4#}	Decyzja podjęta: {0}. {1}. {2}. {3}. Niedziel do końca: {4#}
+{0} kararı kabul edildi. {1}. {2}. {3}. {4}. {5#} kapanış kaldı	Decision taken: {0}. {1}. {2}. {3}. {4}. Sundays left: {5#}	Decyzja podjęta: {0}. {1}. {2}. {3}. {4}. Niedziel do końca: {5#}
