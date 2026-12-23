@@ -642,7 +642,7 @@
         lead: "TarikLab has 10 playable games in the live catalog.",
         items: [
           '<a href="/oyna/social-engine">SOCIAL ENGINE</a> · LIVE — Find work, get to know your neighbours and see how your choices change DARAMCIK. Game in Turkish.',
-          '<a href="/cete-savaslari">Çete Savaşları</a> · LIVE — Build a crew, run missions and hold turf under police and rival pressure.',
+          '<a href="/cete-savaslari">Çete Savaşları</a> · LIVE — Build a crew, run missions and hold turf under police and rival pressure. Map of İstanbul: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>; the map file simplified from that data is offered under ODbL 1.0 as well.',
           '<a href="/oyna/hanedanian">HANEDANIAN</a> · LIVE — A hundred years in forty-two provinces: raise your children, marry them off, send them to war and win the majority at the Kurultai; single-player and offline-first.',
           '<a href="/oyna/racon">Racon Manager</a> · LIVE — Narrative management shaped by relationships, decisions and delayed consequences.',
           '<a href="/oyna/fetret">FETRET 1402-1413</a> · LIVE — Turn-based strategy and court intrigue in the Ottoman Interregnum as one of four princes; historical and alternative modes, sourced event cards and a chronicle of your own game. Game in Turkish.',
@@ -672,9 +672,9 @@
         lead: "Only rights with a verified record are shown here as licences.",
         items: [
           "Code-drawn visuals (game emblems, the T monogram, icons, seed-generated maps): TarikLab, all rights reserved.",
-          "No audio files are used. Five games ship font files, all under the SIL Open Font License 1.1: TC SIM (Archivo, Besley), TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; designed by Juan Pablo del Peral, Huerta Tipográfica) and Racon Manager (League Gothic, Courier Prime).",
+          "No audio files are used. Eight games ship font files, all under the SIL Open Font License 1.1: TC SIM (Archivo, Besley), TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; designed by Juan Pablo del Peral, Huerta Tipográfica), Racon Manager (League Gothic, Courier Prime), SON KÖY MANAGER (Overpass), Apartman (Bodoni Moda, Hanken Grotesk) and Çete Savaşları (Mona Sans, Kolker Brush).",
           "The icons of TC SIM are Phosphor Icons drawings (MIT). The game's rooms, people and pictures come out of TarikLab's own code.",
-          "Two games use third-party map data: the city maps of TC SIM: Boardworld (© OpenStreetMap contributors, ODbL 1.0) and the map of FETRET 1402-1413 (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; its attributions are in the game's map note).",
+          "Three games use third-party map data: the city maps of TC SIM: Boardworld and the İstanbul map of Çete Savaşları (© OpenStreetMap contributors, ODbL 1.0) and the map of FETRET 1402-1413 (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; its attributions are in the game's map note).",
           "Images redrawn from code: the portal share images are produced by scripts/ip/render-original-art.mjs and CSS; the older files whose creator was not recorded were removed. The home menu and Sources backgrounds are separate landscape pictures (desktop 16:9, phone 9:16).",
         ],
       },
@@ -692,7 +692,7 @@
     sections: [
       { h: "Katalog", lead: "TarikLab ma 10 dostępnych gier.", items: [
         '<a href="/oyna/social-engine">SOCIAL ENGINE</a> · LIVE — Znajdź pracę, poznaj sąsiadów i zobacz, jak twoje decyzje zmieniają dzielnicę DARAMCIK. Gra po turecku.',
-        '<a href="/cete-savaslari">Çete Savaşları</a> · LIVE — Zbuduj ekipę, prowadź zadania i utrzymuj dzielnicę pod presją policji oraz rywali.',
+        '<a href="/cete-savaslari">Çete Savaşları</a> · LIVE — Zbuduj ekipę, prowadź zadania i utrzymuj dzielnicę pod presją policji oraz rywali. Mapa Stambułu: © <a href="https://www.openstreetmap.org/copyright">współtwórcy OpenStreetMap</a>; plik mapy uproszczony z tych danych również udostępniamy na licencji ODbL 1.0.',
         '<a href="/oyna/hanedanian">HANEDANIAN</a> · LIVE — Sto lat w czterdziestu dwóch prowincjach: wychowuj dzieci, wydawaj je za mąż i żeń, wysyłaj na wyprawy i zdobądź większość na kurułtaju.',
         '<a href="/oyna/racon">Racon Manager</a> · LIVE — Narracyjna gra menedżerska o relacjach, decyzjach i opóźnionych konsekwencjach.',
         '<a href="/oyna/fetret">FETRET 1402-1413</a> · LIVE — Turowa strategia i dworskie intrygi w osmańskim bezkrólewiu jako jeden z czterech książąt; tryb historyczny i alternatywny, karty wydarzeń ze źródłami i kronika twojej gry. Gra po turecku.',
@@ -706,8 +706,8 @@
       { h: "Autorstwo", note: "Tarık jest synem swojej matki." },
       { h: "Grafiki i łańcuch praw", lead: "Jako licencje pokazujemy tylko prawa z potwierdzonym zapisem.", items: [
         "Grafiki rysowane kodem (emblematy gier, monogram T, ikony, mapy generowane z ziarna): TarikLab, wszelkie prawa zastrzeżone.",
-        "Nie używamy plików dźwiękowych. Pliki czcionek są w pięciu grach, wszystkie na licencji SIL Open Font License 1.1: TC SIM (Archivo, Besley), TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; projekt Juan Pablo del Peral, Huerta Tipográfica) i Racon Manager (League Gothic, Courier Prime).", "Ikony w TC SIM to rysunki Phosphor Icons (MIT). Pokoje, postacie i obrazy tej gry powstają z własnego kodu TarikLab.",
-        "Zewnętrzne dane map mają dwie gry: mapy miast w TC SIM: Boardworld (© współtwórcy OpenStreetMap, ODbL 1.0) i mapa FETRET 1402-1413 (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; oznaczenia źródeł są w nocie mapy w grze).",
+        "Nie używamy plików dźwiękowych. Pliki czcionek są w ośmiu grach, wszystkie na licencji SIL Open Font License 1.1: TC SIM (Archivo, Besley), TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; projekt Juan Pablo del Peral, Huerta Tipográfica), Racon Manager (League Gothic, Courier Prime), SON KÖY MANAGER (Overpass), Apartman (Bodoni Moda, Hanken Grotesk) i Çete Savaşları (Mona Sans, Kolker Brush).", "Ikony w TC SIM to rysunki Phosphor Icons (MIT). Pokoje, postacie i obrazy tej gry powstają z własnego kodu TarikLab.",
+        "Zewnętrzne dane map mają trzy gry: mapy miast w TC SIM: Boardworld i mapa Stambułu w Çete Savaşları (© współtwórcy OpenStreetMap, ODbL 1.0) oraz mapa FETRET 1402-1413 (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; oznaczenia źródeł są w nocie mapy w grze).",
         "Obrazy narysowane na nowo kodem: grafiki udostępniania portalu powstają w scripts/ip/render-original-art.mjs i CSS; starsze pliki bez zapisanego autora zostały usunięte. Tło menu i strony materiałów to osobne krajobrazy (komputer 16:9, telefon 9:16).",
       ]},
       { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) służy do rysowania prostej mapy Racon Manager; przeglądarka bez WebGL wraca do własnej mapy 2D tej gry, żaden gracz nie jest wykluczony. Infrastruktura renderowania 3D: three.js (MIT, wersja 0.187.0) rysuje trójwymiarową mapę osiedla w grze Apartman, żywą dzielnicę w Racon Manager, dom w TC SIM i trójwymiarowy stół miasta w TC SIM: Boardworld; bez WebGL gry wracają do własnego planu 2D lub nieruchomego obrazu, żaden gracz nie jest wykluczony. Ruch: anime.js (MIT, wersja 5.1.0) odtwarza przejścia i sceny Racon Manager. 57 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 54 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },

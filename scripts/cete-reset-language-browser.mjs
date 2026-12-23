@@ -14,7 +14,8 @@ try{for(const lang of ['tr','en','pl'])for(const width of [320,1440]){
  try{
   const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto(`${origin}/cete-savaslari`,{waitUntil:'networkidle'});await page.locator('#cete-player-name').fill('Reset language QA');await page.getByRole('button',{name:copy[lang].start,exact:true}).click();await page.locator('.game-shell').waitFor();
-  if(width===320)await page.locator('.hud-header').getByRole('button',{name:copy[lang].details,exact:true}).click();
+  // The destructive button is one step away at every width, never beside the play buttons.
+  await page.locator('.hud-header').getByRole('button',{name:copy[lang].details,exact:true}).click();
   const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('tariklab::cete:1')));
   await page.locator('.hud-header').getByRole('button',{name:copy[lang].title,exact:true}).click();const dialog=page.getByRole('dialog');await dialog.waitFor();
   await dialog.getByRole('heading',{name:copy[lang].title,exact:true}).waitFor();assert.ok((await dialog.innerText()).includes(copy[lang].warning));await dialog.getByRole('button',{name:copy[lang].confirm,exact:true}).waitFor();

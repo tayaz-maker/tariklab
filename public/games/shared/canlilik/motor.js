@@ -928,7 +928,7 @@
         card.style.width = w + "px";
         return { w, h: card.offsetHeight };
       });
-    const busy = busyBoxes();
+    const busy = busyBoxes().concat(aroundRoom());
     // A profile may keep its card inside one part of the page (pulse.area): the rest counts as taken.
     const area = STATE.profile && STATE.profile.pulse && STATE.profile.pulse.area;
     const room = area && D.querySelector(area);
@@ -966,6 +966,20 @@
     card.style.setProperty("--cl-from", "0px");
     STATE.placed = { card, box: place };
     return true;
+  }
+
+  /** A profile may keep its news inside one part of the screen: everything around it counts as taken. */
+  function aroundRoom() {
+    const sel = STATE.profile && STATE.profile.pulse && STATE.profile.pulse.inside;
+    const el = sel && D.querySelector(sel);
+    if (!el) return [];
+    const r = el.getBoundingClientRect();
+    const w = W.innerWidth;
+    const h = W.innerHeight;
+    const side = (left, top, right, bottom) => ({ left, top, right, bottom });
+    return [side(0, 0, w, r.top), side(0, r.bottom, w, h), side(0, 0, r.left, h), side(r.right, 0, w, h)].filter(
+      (box) => box.right > box.left && box.bottom > box.top,
+    );
   }
 
   function pressedUnder(place) {

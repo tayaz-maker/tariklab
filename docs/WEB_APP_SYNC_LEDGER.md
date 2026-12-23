@@ -2824,12 +2824,25 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/apartman-yonetim.test.mjs` (rules, votes, names, three languages, every screen as markup, whole years at 2, 4 and 10 blocks), `wave1-decision-browser.mjs` (42 scenarios; it now puts the newspaper away), `canlilik-haber-browser.mjs`; design note in `docs/apartman/08_YEAR_OF_THE_MANAGER.md`.
 - Native follow-up: yes — rules, texts, portraits and the screen objects, when native work resumes.
 
-## 2026-12-23 — Apartman: a room behind every door (branch only, not released)
+## 2026-12-23 — Apartman: a room behind every door
 - Web change: each of the sixteen neighbours has a room of their own behind the door (built in code in `scripts/apartman-studyo/odalar.py`, rendered with Cycles, 326 KB together, only the opened one is fetched at once). Tea now tells a story: six short chapters per council member (`cay.js`), in order, with progress shown at the door.
 - Bug fixes: the ballot forecast ignored how tired people are of the same kind of answer, so a bar with green guesses could end 1–13; the bar now knows and the card says so. The unanimous headline claimed “first time since 1987” several times a year. The late charge on debts was a choice nobody could want: whoever trusts the manager now pays half and resumes paying. A second year's report card counted the first year's work again and its button always said “second year”. The roof carried a dark band by day. Escape closes the weekly paper and closed windows return the focus.
 - Content: 56 new group threads (small talk is not repeated within a year), 41 new headline sheets, picked so an unused one comes first.
 - Look: small Bodoni uses its text cut, night sounds sit on dark plates, unselected name plates are lacquer with brass letters, noon has a blue sky and brass gable letters, upright tablets get a two-page paper.
 - Saves: same version and namespace; optional fields added to `apt` (`sohbet`, `yilBasi.istat`, `yilBasi.yama`, `sonKapi.b`), group log kept to 120 lines. Older saves load unchanged.
+
+## 2026-12-23 — Çete Savaşları: the whole look, one screen, and an atlas of İstanbul
+
+- **One screen:** the page was up to 5.7 screens long on a phone. Now the bar with your figures, the map, the cards of the open tab and the seven tabs always stand on one screen; nothing scrolls but a card that has more to say, and it fades at its edge while it does. All seven tab names are written out at every width from 320 px.
+- **The map:** a political atlas of İstanbul in one flat style at every distance: districts of the city in quiet tones, the four districts of the game in strong colours, sea with depth lines, a few signs for places everybody knows. As many quarters of a district wear the player's colour as his share in the save; the rest is ruled in the rival's colour, the quarter in between wears both, and a bright line marks the front. The name of each district says the share in words and on a small coat of arms, so nothing depends on colour alone. A job shows its way through the city; pressing a district on any tab opens its card in the street. Plain 2D canvas, no library; a map that stands still costs nothing.
+- **Look:** blued steel for the bar and the tabs, dark metal cards, Mona Sans and Kolker Brush served from the site, drawn portraits for all people of the game and drawings for every weapon, vest, car, luxury item, building and pastime. Six colours to choose from; the choice is kept beside the save (`cete-renk:<slot>`), never in it.
+- **Sideways phones, tablets and wide screens** have layouts of their own; the ledger stands open on wide screens.
+- **English:** the ledger, crew names and roles, rivals' titles, three contracts and the investment hints were still Turkish in the English game. They are now put into English as they are shown (`src/game/cete-en-log.ts`, `src/lib/i18n-phrases.ts`), the way Polish already was; what the save holds stays as it was.
+- **Calm figures:** the income that trickles in every ten minutes no longer throws up a chip and coins; what an action brings or costs still does. Danger lies over the map alone and no longer greys the whole screen.
+- **Second round, screen by screen:** the city keeps room below the clock on phones 611 to 740 px high (a common Android with the bars of its browser), and the first steps are a slim band there; the clock is back on a phone held sideways and the cards fill their side; a player in a holding cell sees the cell on the map instead of the clinic; the season score has thousands separators; long windows fade out where there is more to read; the Polish names of the four gauges no longer wrap or touch.
+- **Unchanged:** jobs, rules, prices, people, events, Turkish and Polish texts, saves and slots. The engine in `src/game/` was not touched; only the generated map data, the English ledger and tests were added there.
+- **Data and rights:** the map is simplified from OpenStreetMap (ODbL 1.0), with the attribution on the map, under Detay and in the credits; `docs/ip/ASSET_REGISTER.csv` A064-A067. The offline copy now keeps the game's fonts as well.
+- **Proof:** `src/game/cete-atlas.test.ts` (every job has a place and a way, quarters add up to the share, a drawing for everything), `scripts/cete-map-browser.mjs` in Chromium, Firefox and WebKit (names never cover each other, a sign or a mark; pressing a district; no drawing while nothing happens), `scripts/cete-scroll-regression.mjs` rewritten for the one-screen frame, and the existing Çete browser checks on the built site.
 - Native follow-up: no.
 
 ## 2026-12-23 — SOCIAL ENGINE: a wage (package D2)
@@ -2861,3 +2874,10 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Third party:** three.js 0.187.0 subset (`scripts/tcsim-three-vendor.mjs`), Archivo and Besley (SIL OFL 1.1), Phosphor Icons (MIT); register rows A055 to A058, credits page in three languages.
 - **Proof:** `node --test scripts/tc-sim*.test.mjs`; `scripts/tc-sim-ev.test.mjs` is new. The browser suites follow the new menu, the folds and the full-page room; none of their checks was dropped. Overflow is measured on `/games/tc-sim/index.html` at 320, 390, 844x390, 1024 and 1440 px in three languages with a 40-letter name and the largest sums.
 - Native follow-up: yes, if TC SIM gets a standalone build (the home needs WebGL 2 in the web view, otherwise it shows the still pictures).
+
+## 2026-12-24 — Joint release of four waiting games
+
+- **What:** TC SIM (#513), Son Köy Manager (#510), Apartman (`feat/apartman-karar-gecesi`) and Çete Savaşları (`cete/opus-5-6-gece-istanbul`) go out in one pull request, on top of SOCIAL ENGINE's D2. Each game's own entry above is unchanged.
+- **Joined by hand:** only shared records met: the asset register (rows of the last three games renumbered to A059-A067; Son Köy Manager and Apartman share one gifenc row, A060), the third-party notices, the credits page in three languages, this ledger and the film-overlay exceptions in `src/styles.css`. `games/shared/canlilik/motor.js` keeps both new options, `pulse.area` (Apartman) and `pulse.inside` (Çete Savaşları); a profile that names neither behaves as before.
+- **Left out:** compiled Python caches of the Apartman studio scripts.
+- Native follow-up: see each game's entry.

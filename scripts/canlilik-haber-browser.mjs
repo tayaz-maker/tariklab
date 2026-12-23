@@ -73,6 +73,8 @@ const GAMES = {
   "cete-savaslari": {
     path: "/cete-savaslari?sekme=sokak",
     screens: "nav button, nav a",
+    // The city behind the screens flies to the place of the new screen; the card waits until it stands.
+    moving: ".cete-igneler[data-ucus]",
     start: async (page) => {
       await tap(page, "button", "18 yaşından", 1200);
       await page.locator("#cete-player-name").fill("Halil");
@@ -199,6 +201,7 @@ try {
       for (const part of room > 60 ? [0, 0.5, 1] : [0]) {
         await page.evaluate((y) => scrollTo(0, y), Math.round(room * part));
         await page.waitForTimeout(200);
+        if (game.moving) await page.locator(game.moving).waitFor({ state: "detached", timeout: 4000 });
         count.screens++;
         const box = await card(page);
         if (!box) continue;

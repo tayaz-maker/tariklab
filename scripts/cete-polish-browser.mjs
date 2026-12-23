@@ -20,14 +20,16 @@ try { for(const width of [390,1280]) {
   await page.goto(`${base}/cete-savaslari?sekme=${tab}`,{waitUntil:'networkidle'});
   await page.getByRole('heading',{name:title,exact:true}).first().waitFor();
   const main=page.locator('.game-shell main');await main.waitFor();
-  const text=await main.innerText();
+  // textContent: poster titles are set in capitals by the stylesheet, the words themselves are not.
+  const text=(await main.locator('h2,h3,p,li,span,button').allTextContents()).join('\n');
   const items=tab==='tezgah'?ALL_ITEMS:tab==='icraat'?ALL_MISSIONS:tab==='emlak'?ESTATES:[];
   const translations=tab==='tezgah'?PL_ITEMS:tab==='icraat'?PL_JOBS:PL_ESTATES;
   for(const item of items){assert.ok(text.includes(translations[item.id].name),`${tab}: name ${item.id}`);assert.ok(text.includes(translations[item.id].desc),`${tab}: description ${item.id}`)}
   if(tab==='icraat'){assert.match(text,/Szansa \d+%/);assert.ok(!/\d+ ekipa/.test(text));}
   if(tab==='klinik') await page.getByRole('spinbutton',{name:'Kwota funduszu łapówek'}).waitFor();
   const geometry=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(geometry.scroll<=width,JSON.stringify(geometry));
-  const clipped=await main.locator('button:visible').evaluateAll(buttons=>buttons.filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.innerText));
+  // The paint around a button is wider than the button; it is the words that have to fit.
+  const clipped=await main.locator('button:visible').evaluateAll(buttons=>buttons.filter(b=>{const r=document.createRange();r.selectNodeContents(b);const t=r.getBoundingClientRect(),k=b.getBoundingClientRect();return t.left<k.left-1||t.right>k.right+1;}).map(b=>b.innerText));
   assert.deepEqual(clipped,[],`${tab}/${width}: clipped buttons`);
   assert.equal(await page.evaluate(()=>document.documentElement.lang),'pl');assert.deepEqual(errors,[]);
   await page.screenshot({path:`${out}/pl-${width}-${tab}.png`,fullPage:true});rows.push({width,tab,items:items.length,overflow:false,errors:[]});
