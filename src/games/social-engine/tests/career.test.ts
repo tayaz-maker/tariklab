@@ -8,7 +8,7 @@ import { step, stepMany } from "../sim/engine.ts";
 import { beginPass, endPass, passMinute, resumePass } from "../sim/pass.ts";
 import { ANYWHERE, MOMENTS } from "../world/moments.ts";
 import { MIN_WAGE, POSTS, postOf } from "../world/jobs.ts";
-import { PENSION, apply, askDole, atWorkAt, bestWay, emptyCareer, hire, insured, lacks, mayRise, momentAct, momentView, nextShift, onPayroll, quietWay, resign, retire, severance, shiftAt, takeLeave, vacancies, vacant, workDo, workStop } from "../sim/career.ts";
+import { PENSION, apply, askBooks, askDole, atWorkAt, bestWay, emptyCareer, hire, insured, lacks, mayRise, momentAct, momentView, nextShift, onPayroll, quietWay, resign, retire, severance, shiftAt, takeLeave, tellOn, vacancies, vacant, workDo, workStop } from "../sim/career.ts";
 import { agenda, clash } from "../sim/agenda.ts";
 import { loanLimit } from "../sim/finance.ts";
 import { drugPrice } from "../sim/winter.ts";
@@ -324,4 +324,59 @@ test("the day is set by the post: up in time for it, side work in the hours it l
     assert.deepEqual([r.wake, r.bed, r.work.k], [was[0], was[1], "cikar"], `${post.id}: one's own hours again`);
   }
   zaman.said = "";
+});
+
+test("work off the books can be put right by asking, or reported: the days count after all, and the street has two minds about it", () => {
+  const post = postOf("firin");
+  let right = 0;
+  for (let seed = 1; seed <= 24; seed++) {
+    const w = createWorld(seed),
+      c = w.player.career;
+    hire(w, post, 0, true);
+    c.job!.note = 80;
+    assert.equal(insured(w.player), false);
+    const said = askBooks(w);
+    assert.ok(said.length > 20);
+    if (c.job!.off) assert.match(askBooks(w), /Konuştuk/, "once a month and no oftener");
+    else {
+      right++;
+      assert.ok(insured(w.player));
+    }
+  }
+  assert.ok(right >= 8 && right <= 23, `${right} of 24 bosses gave in`);
+
+  const w = createWorld(5),
+    c = w.player.career;
+  hire(w, post, 0, true);
+  w.tick += 200 * DAY * 20;
+  c.job!.trial = 0;
+  c.job!.worked = 10;
+  const money = w.player.money,
+    boss = w.npcs.find((n) => n.id === post.boss)!,
+    was = boss.rel.player ?? 0;
+  assert.match(tellOn(w), /197 günün işlendi/);
+  assert.equal(c.job, null);
+  assert.equal(c.days, 197 + Math.round((30 * 10 * 1.12) / 26), "the days of this month with them");
+  assert.ok(w.player.money > money + post.rungs[0].pay * 1.2, "what is owed, and the notice with it");
+  assert.ok((boss.rel.player ?? 0) <= was - 30, "the boss does not forget");
+  assert.ok(!vacant(w, post), "nor open the door again soon");
+  assert.match(tellOn(w), /Şikâyet edecek bir şey yok/);
+});
+
+test("where a clean record is asked for, one that is no longer clean ends it", () => {
+  const w = createWorld(9),
+    p = w.player,
+    ends = (id: string): boolean => {
+      hire(w, postOf(id), 0, false);
+      Object.assign(p.career.job!, { day: 1e6, trial: 0, tried: true });
+      p.law.sabika = 1;
+      until(w, hm(8));
+      until(w, hm(9, 1));
+      const out = !p.career.job;
+      p.career.job = null;
+      p.law.sabika = 0;
+      return out;
+    };
+  assert.equal(ends("kamu"), true);
+  assert.equal(ends("lokanta"), false, "a tray asks nothing");
 });

@@ -4,7 +4,7 @@ import type { World } from "../core/types.ts";
 import { clockText, dateText, dayOf, minuteOf } from "../core/time.ts";
 import { count, tl } from "../core/money.ts";
 import { ATTR_LABELS } from "../sim/rpg.ts";
-import { PENSION, ageOf, apply, askDole, bossOf, entryRung, insured, lacks, mateOf, momentAct, momentView, nextShift, resign, retire, rungOf, severance, takeLeave, terms, vacancies, withdraw, type WayOut } from "../sim/career.ts";
+import { PENSION, ageOf, apply, askBooks, askDole, bossOf, entryRung, insured, lacks, mateOf, momentAct, momentView, nextShift, resign, retire, rungOf, severance, takeLeave, tellOn, terms, vacancies, withdraw, type WayOut } from "../sim/career.ts";
 import { WAYS, postOf, type Post } from "../world/jobs.ts";
 import { whenWord } from "../sim/agenda.ts";
 import { faceLook, portrait } from "../render/folk.ts";
@@ -83,22 +83,24 @@ export function jobPage(w: World, act: Act, rows: (r: [string, string][]) => str
   return `<div class="ph-job on"><b>${esc(rungOf(c).title)} · ${esc(post.name)}</b><small>${esc(terms(post, j.rung).replace(/₺[\d.,]+/, tl(j.pay)))}${j.off ? " · elden, sigortasız" : ""}</small>${bar(j.note)}<small>${esc(bossOf(w, post).name)}: ${j.note >= 80 ? "sana güveniyor" : j.note >= 60 ? "senden memnun" : j.note >= 40 ? "seni izliyor" : j.note >= 20 ? "canı sıkkın" : "sabrı bitti"}${j.miss ? ` · bu ay ${j.miss} gün gelmedin` : ""}</small></div>
     ${rows([["Sıradaki mesai", next ? whenWord(w, next) : "—"], ...(m < j.trial ? [["Deneme", `${dateText(j.trial, false)} gününe dek`] as [string, string]] : []), ["Bu ay çalıştığın", `${Math.floor(j.worked)} gün`], ["Sıradaki basamak", up ? `${up.title} · ${tl(up.pay)}${why ? ` · ${why}` : j.note < 70 ? " · patron 70 puan bekliyor" : " · koltuk boşalınca"}` : "en üsttesin"], ["Yanındaki", mateOf(w, post).name], ...paid])}
     <h4>İzin</h4>${act("izin:1", j.leave ? "Bir gün izin kullan" : "Bir gün izin iste · ücretsiz", j.away > dayOf(m) ? "izindesin" : "")}${j.leave >= 7 ? act("izin:7", `Bir hafta yıllık izin · ${j.leave} gün hakkın var`, j.away > dayOf(m) ? "izindesin" : "") : ""}
-    <h4>Ayrılmak</h4><p class="ph-none">${sev.sum ? `Çıkarılırsan ${tl(sev.sum)} tazminat alırsın; kendin ayrılırsan almazsın.` : "Kendin ayrılırsan yalnız çalıştığın günlerin parasını alırsın."}</p>${old}${act(asking ? "istifa:evet" : "istifa:sor", asking ? "Eminim, istifa ediyorum" : "İstifa et", "", asking ? "hang" : "")}`;
+    ${j.off ? `<h4>Sigorta</h4><p class="ph-none">Sigortan yatmıyor: ilacın, hastanen senden; bu günler emekliliğe sayılmaz.</p>${act("sigorta", "Sigortamı yaptır de")}${act(asking === "sikayet" ? "sikayet:evet" : "sikayet:sor", asking === "sikayet" ? "Eminim, şikâyet ediyorum" : "Kuruma şikâyet et", "", asking === "sikayet" ? "hang" : "")}` : ""}
+    <h4>Ayrılmak</h4><p class="ph-none">${sev.sum ? `Çıkarılırsan ${tl(sev.sum)} tazminat alırsın; kendin ayrılırsan almazsın.` : "Kendin ayrılırsan yalnız çalıştığın günlerin parasını alırsın."}</p>${old}${act(asking === "istifa" ? "istifa:evet" : "istifa:sor", asking === "istifa" ? "Eminim, istifa ediyorum" : "İstifa et", "", asking === "istifa" ? "hang" : "")}`;
 }
-/** A resignation is asked about once. */
-let asking = false;
+/** What cannot be taken back is asked about once. */
+let asking: "" | "istifa" | "sikayet" = "";
 /** A press on either page; what is said about it, or null if it was none of theirs. */
 export function jobPress(w: World, verb: string, a: string): string | null {
   const was = asking;
-  asking = false;
+  asking = "";
   if (verb === "basvur") return apply(w, a);
   if (verb === "vazgecis") return withdraw(w);
   if (verb === "izin") return takeLeave(w, Number(a));
   if (verb === "odenek") return askDole(w);
   if (verb === "emekli") return retire(w);
-  if (verb === "istifa") {
-    if (a === "evet" && was) return resign(w);
-    asking = true;
+  if (verb === "sigorta") return askBooks(w);
+  if (verb === "istifa" || verb === "sikayet") {
+    if (a === "evet" && was === verb) return verb === "istifa" ? resign(w) : tellOn(w);
+    asking = verb;
     return "Bunu geri alamazsın. Bir kez daha bas.";
   }
   return null;

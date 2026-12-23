@@ -21,7 +21,7 @@ type How = keyof typeof PASSES;
 /** Where the page was left: which leaf, what it last said, and whose promise is being put off. */
 export const zaman = { tab: "gec" as "gec" | "duzen" | "ajanda", said: "", put: "", /** Where the last pass was broken off, to go on to. */ left: null as { to: number; how: How } | null };
 /** A pass under way: until when, what has stopped it, and what was said to that. */
-export type Run = { pass: Pass; how: How; stops: Stop[] | null; end: "" | "bitti" | "dur"; said: string };
+export type Run = { pass: Pass; how: How; stops: Stop[] | null; end: "" | "bitti" | "dur"; said: string; /** When the card that waits for an answer came up (ms). */ since: number };
 
 const SHORT = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const day = (m: number): string => `${dateText(m, false)} ${DAY_NAMES[dowOf(m)]}`;

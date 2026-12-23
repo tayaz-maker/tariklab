@@ -1197,6 +1197,7 @@ function letGo(w: World, r: Run): void {
   }
   if (stops.length) {
     r.stops = stops;
+    r.since = performance.now();
     r.said = "";
     settle(w);
     openPanel("gecis");
@@ -1226,6 +1227,7 @@ function settle(w: World): void {
 }
 function endRun(w: World, r: Run, end: "bitti" | "dur"): void {
   r.end = end;
+  r.since = performance.now();
   r.stops = null;
   endPass(w);
   settle(w);
@@ -1239,7 +1241,7 @@ function startRun(w: World, how: Run["how"], to: number): void {
   bench = door ? [door[0] + 0.5, door[1] + 2] : [w.player.x, w.player.y];
   jotted = performance.now();
   glimpsed = 0;
-  run = { pass: beginPass(w, to), how, stops: null, end: "", said: "" };
+  run = { pass: beginPass(w, to), how, stops: null, end: "", said: "", since: 0 };
   openPanel("gecis");
 }
 /** Out of the pass and back into the street; what was not lived through can be gone on with later. */
@@ -1276,6 +1278,8 @@ function timeButton(w: World, code: string): void {
     return openPanel("zaman");
   }
   if (!run) return closePanel();
+  // the card has only just come up, under a finger that was on its way to "Dur": that press was not an answer
+  if ((run.stops || run.end) && !run.said && performance.now() - run.since < 300) return;
   const r = run,
     did = runPress(w, r, code);
   if (did === "son") return endRun(w, r, "dur");

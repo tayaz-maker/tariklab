@@ -6,7 +6,7 @@
 import type { Attr, Career, Look, Npc, Player, World } from "../core/types.ts";
 import { DAY, clockText, dateOf, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
-import { r2, tl } from "../core/money.ts";
+import { count, r2, tl } from "../core/money.ts";
 import { ablative, atTime, dative } from "../core/suffix.ts";
 import { type Post, type Rung, POSTS, postOf } from "../world/jobs.ts";
 import { ANYWHERE, MOMENTS, type Moment } from "../world/moments.ts";
@@ -480,7 +480,7 @@ function close(w: World, why: "istifa" | "kovuldu" | "cikarildi" | "deneme" | "e
     like(w, post.boss, -10);
     bump(p, "itibar", -2);
     bump(p, "moral", -8);
-    rumour(w, "is", "sen", `${p.name} ${post.at} kovulmuş. "${j.miss >= 3 ? "Üç gün gelmemiş" : "Geçinememişler"}" diyorlar.`, -4);
+    rumour(w, "is", "sen", `${p.name} ${post.at} kovulmuş. "${j.miss >= 3 ? "Üç gün gelmemiş" : post.clean && p.law.sabika > 0 ? "Sabıkası çıkmış" : "Geçinememişler"}" diyorlar.`, -4);
   } else if (why === "istifa") like(w, post.boss, -3);
   const sum = r2(due + extra);
   if (sum > 0) {
@@ -490,6 +490,50 @@ function close(w: World, why: "istifa" | "kovuldu" | "cikarildi" | "deneme" | "e
   }
   return sum;
 }
+/** Work off the books made right by asking. The better one is thought of, the likelier. */
+export function askBooks(w: World): string {
+  const p = w.player,
+    c = p.career,
+    j = c.job,
+    m = minuteOf(w);
+  if (!j?.off) return "Sigortan zaten yatıyor.";
+  if ((c.f.sgk ?? 0) > m) return `"Konuştuk ya" dedi ${bossOf(w, postOf(j.post)).name}. Bu ay bir daha açılmaz bu konu.`;
+  c.f.sgk = m + 30 * DAY;
+  const ok = rnd2(w) < Math.min(0.92, chanceOf(p, { attr: "karizma", diff: 4 }) + (j.note >= 70 ? 0.25 : j.note < 40 ? -0.25 : 0)),
+    boss = bossOf(w, postOf(j.post)).name;
+  train(w, "karizma", ok ? 6 : 3);
+  if (!ok) {
+    rate(c, -3);
+    return `"Sigorta mı? Sen bana güvenmiyor musun?" dedi ${boss}, elini kalbine koydu. Kalp yerindeydi, sigorta yoktu.`;
+  }
+  j.worked = r2(j.worked * OFF_BOOK); // what has been earned so far keeps its worth
+  j.off = false;
+  if (!c.first) c.first = m;
+  return `"Tamam, tamam" dedi ${boss}, "yarın kimliğini getir." Artık sigortalısın; maaşın ${tl(j.pay)}, bankana yatar.`;
+}
+/** Work off the books reported: the days are written down after all, what is owed is paid, and nobody in the trade forgets it soon. */
+export function tellOn(w: World): string {
+  const p = w.player,
+    c = p.career,
+    j = c.job,
+    m = minuteOf(w);
+  if (!j?.off) return "Şikâyet edecek bir şey yok; sigortan yatıyor.";
+  const post = postOf(j.post),
+    boss = bossOf(w, post).name,
+    days = Math.min(720, Math.round(((m - j.m) / DAY) * (30 / 30.4)));
+  j.worked = r2(j.worked * OFF_BOOK);
+  j.off = false;
+  c.days += days;
+  if (!c.first) c.first = j.m;
+  const sum = close(w, "cikarildi");
+  c.f[`ret:${post.id}`] = m + 730 * DAY;
+  like(w, post.boss, -40);
+  like(w, post.mate, 4); // who says nothing, and is on the books from tomorrow
+  for (const q of POSTS) if (q.small && q.boss !== post.boss) like(w, q.boss, -5);
+  inch(p, "itibar", 1.5, 70);
+  rumour(w, "is", "sen", `${p.name} ${post.at} sigortasız çalışıyormuş, gitmiş şikâyet etmiş. "Hakkını almış" diyen de var, "ekmek yediği yeri" diyen de.`, -1);
+  return `Kurumdan iki kişi geldi, deftere baktı, çay da içmedi. ${count(days)} günün işlendi, ${tl(sum)} ödendi. ${boss} önlüğü elinden kendi aldı.`;
+}
 export function resign(w: World): string {
   const c = w.player.career;
   if (!c.job) return "İşin yok ki istifa edesin.";
@@ -497,14 +541,14 @@ export function resign(w: World): string {
     sum = close(w, "istifa");
   return `Dilekçeyi verdin. ${bossOf(w, post).name} okudu, katladı, cebine koydu.${sum ? ` İçerideki günlerin parası: ${tl(sum)}.` : ""} Kapıdan çıkınca hava başka geldi.`;
 }
-function letGo(w: World, why: "kovuldu" | "cikarildi" | "deneme"): void {
+function letGo(w: World, why: "kovuldu" | "cikarildi" | "deneme", because = ""): void {
   const c = w.player.career,
     post = postOf(c.job!.post),
     miss = c.job!.miss,
     sev = severance(w),
     sum = close(w, why);
   text(w, "isyeri", why === "kovuldu"
-    ? `${post.name}: ${miss >= 3 ? "Üç gündür yoksun, haber de yok." : "Bu iş yürümüyor."} Yollarımız ayrıldı.${sum ? ` Günlerin parası ${tl(sum)}.` : ""}`
+    ? `${post.name}: ${because || (miss >= 3 ? "Üç gündür yoksun, haber de yok." : "Bu iş yürümüyor.")} Yollarımız ayrıldı.${sum ? ` Günlerin parası ${tl(sum)}.` : ""}`
     : why === "deneme"
       ? `${post.name}: Deneme süren doldu; birbirimize uymadık. Emeğine sağlık.${sum ? ` ${tl(sum)} hazır.` : ""}`
       : `${post.name}: İşler durgun, kusur sende değil. ${sev.sum ? `İhbar${sev.years ? " ve kıdem" : ""} dahil ${tl(sum)} ödendi.` : `Günlerinin parası ${tl(sum)}.`}`, { kind: "iskolu", ref: why });
@@ -705,6 +749,7 @@ function jobMinute(w: World, j: NonNullable<Career["job"]>, m: number, tod: numb
     text(w, "isyeri", `${bossOf(w, post).name}: Denemen doldu. Kal. Bunu herkese demem.`, { kind: "bilgi", read: true });
   }
   if (j.tried && j.note < 14) return letGo(w, "kovuldu");
+  if (post.clean && p.law.sabika > 0 && !j.off) return letGo(w, "kovuldu", "Adli sicil kaydın geldi. Bizde kural bu.");
   // whoever shares the player's life sees less of them
   const love = p.love;
   if (love.stage >= 2 && love.who && d.d === 12 && hasNumber(w, love.who) && hash(w.seed, day, 29) < (post.id === "pavyon" ? 0.9 : 0.35))

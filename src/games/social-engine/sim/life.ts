@@ -3,12 +3,13 @@ import { homeComfort, packUp } from "./house.ts";
 import type { Love, Npc, Property, World } from "../core/types.ts";
 import { rint, rnd } from "../core/rng.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { pct, r2, tl } from "../core/money.ts";
+import { count, pct, r2, tl } from "../core/money.ts";
 import { dative, genitive, locative } from "../core/suffix.ts";
 import type { Group, View } from "./finance.ts";
 import { instalmentOf, mortgageLeft, netWorth } from "./finance.ts";
 import { bump, inch } from "./stats.ts";
-import { onPayroll } from "./career.ts";
+import { PENSION, onPayroll, rungOf } from "./career.ts";
+import { postOf } from "../world/jobs.ts";
 import { hold } from "./vice.ts";
 import { FAITHS } from "../world/people.ts";
 import { heatAct, heatGroup } from "./winter.ts";
@@ -590,7 +591,8 @@ export function lifeView(w: World, svc: string): View {
         ...(l.divorce ? [["Boşanma davası", `${l.divorce.contested ? "çekişmeli" : "anlaşmalı"} · ${dateText(l.divorce.until)}`] as [string, string]] : []),
         ...(l.nafaka ? [["Aylık nafaka", tl(l.nafaka)] as [string, string]] : []),
         ["Mülk", [...new Set(p.props.map((x) => x.label))].map((label) => [label, p.props.filter((x) => x.label === label).length] as const).map(([label, n]) => (n > 1 ? `${label} (${n} tane)` : label)).join(", ") || "yok"],
-        ["İş", p.biz ? TRADES[p.biz.kind].label : "yok"],
+        ["İş", [p.career.job ? `${rungOf(p.career).title}, ${postOf(p.career.job.post).name}` : "", p.biz ? TRADES[p.biz.kind].label : "", p.career.pension ? "emekli" : ""].filter(Boolean).join(" · ") || "yok"],
+        ...(p.career.first ? [["Sigorta günü", `${count(p.career.days)}${p.career.days < PENSION.days ? ` / ${count(PENSION.days)}` : ""}`] as [string, string]] : []),
       ],
       groups: [heatGroup(w, m), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
     };
