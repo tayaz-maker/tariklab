@@ -1,6 +1,6 @@
 {
   "game": "social-engine",
-  "sourceDigest": "9dd4af30713f130ef83f83bcd0e6fa155def370013494c0da927d7aca71921ff",
+  "sourceDigest": "a3cd89b474a530dced8c679416c73415585cfdc36f1f04580181ab5b33542e4f",
   "files": [
     {
       "file": "index.html",
@@ -29,8 +29,8 @@
     },
     {
       "file": "LICENSES.txt",
-      "bytes": 1568,
-      "sha256": "4a744169d557c1cab62b3e46221af6c5b641aaa62f455c8fe92527c9ba6ebf3c"
+      "bytes": 1560,
+      "sha256": "a146a18ec56e381c7f832afc27482e9f1ec9c5f230825854d507af1bf2496a04"
     }
   ]
 }

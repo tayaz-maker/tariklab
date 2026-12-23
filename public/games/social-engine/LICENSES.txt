@@ -2,7 +2,7 @@ SOCIAL ENGINE uses the work of others in one place. Everything else in this fold
 are drawn and its sounds are made by its own code.
 
 ----------------------------------------------------------------------------------------------------------------------------
-gifenc 1.0.3 - https://github.com/mattdesl/gifenc
+gifenc 1.0.3 - github.com/mattdesl/gifenc
 Winds the pictures of a life on to a GIF. Bundled unchanged into the file gif-*.js, which is fetched only when somebody
 asks for a GIF.
 
