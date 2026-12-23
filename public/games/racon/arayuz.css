@@ -612,6 +612,7 @@ details.card[open]>summary{margin-bottom:8px}
 .yer .yer-yazi{display:block;padding:9px 11px 11px}
 .yer b{display:block;font:400 23px/1 var(--afis);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yer small{display:block;margin-top:4px;font-size:12.5px;line-height:1.35;color:var(--ink-dim)}
+.tek{white-space:nowrap}
 .yer.pick{box-shadow:0 0 0 3px var(--accent)}
 .yer.bos{display:grid;place-items:center;align-content:center;text-align:center;background:rgba(29,25,37,.62)}
 .yer.bos .yer-foto{display:none}

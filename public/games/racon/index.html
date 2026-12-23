@@ -5981,7 +5981,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       btn.classList.toggle("bos", !o || !!o.bozuk);
       btn.setAttribute("aria-pressed", String(SLOT === n));
       btn.innerHTML = o && !o.bozuk
-        ? '<span class="yer-foto">' + yuz("sen", { koken: o.koken, kademe: o.kademe }) + '</span><span class="yer-yazi"><b>' + esc(o.lakap) + "</b><small>" + esc(kademeAd(o.kademe)) + " · " + esc(tx(o.hafta + ". hafta", "week " + o.hafta, "tydzień " + o.hafta)) + "<br>" + lira(o.kasa) + " · " + esc(o.bitti ? tx("defter kapandı", "ledger closed", "księga zamknięta") : tx(o.sokak + " sokak", o.sokak + " streets", "ulic: " + o.sokak)) + "</small></span>"
+        ? '<span class="yer-foto">' + yuz("sen", { koken: o.koken, kademe: o.kademe }) + '</span><span class="yer-yazi"><b>' + esc(o.lakap) + "</b><small>" + esc(kademeAd(o.kademe)) + ' · <span class="tek">' + esc(tx(o.hafta + ". hafta", "week " + o.hafta, "tydzień " + o.hafta)) + "</span><br>" + lira(o.kasa) + ' · <span class="tek">' + esc(o.bitti ? tx("defter kapandı", "ledger closed", "księga zamknięta") : tx(o.sokak + " sokak", o.sokak + " streets", "ulic: " + o.sokak)) + "</span></small></span>"
         : '<span class="yer-yazi"><b>' + esc(tx("Yer " + n, "Slot " + n, "Miejsce " + n)) + "</b><small>" + esc(o ? tx("okunamadı", "unreadable", "nie do odczytu") : tx("boş", "empty", "puste")) + "</small></span>";
     });
   }
