@@ -1,3 +1,5 @@
+import { capital } from "./i18n.mjs";
+
 /** One line-icon family for the whole game: 24 grid, 1.9 stroke, drawn here. */
 const P = {
   health: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>',
@@ -78,5 +80,5 @@ export function titleOf(label) {
   const parts = String(label).split(" · ").map((x) => x.trim()).filter(Boolean);
   if (parts.length < 2) return { title: parts[0] || "", verb: "" };
   const verb = parts.at(-1), title = parts.at(-2);
-  return { title: title.charAt(0).toLocaleUpperCase("tr") + title.slice(1), verb: verb.charAt(0).toLocaleUpperCase("tr") + verb.slice(1) };
+  return { title: capital(title), verb: capital(verb) };
 }

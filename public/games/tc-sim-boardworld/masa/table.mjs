@@ -584,7 +584,7 @@ export async function createTable({ host, labels, three, force = false, quality 
       const drop = l.n.kind === "simge" || l.n.kind === "kopru" ? l.h + 7 : l.h / 2;
       rows.push({ l, x, y: y + drop, w: l.w, h: l.h, weight: l.n.weight, distance: Math.hypot(x - f.x, y - f.y), quiet: true });
     }
-    const visible = placeLabels(rows, { left: box.left + 4, top: box.top + 2, right: box.w - box.right - 4, bottom: box.h - box.bottom - 4 }, { max: coarse ? 16 : 34 });
+    const visible = placeLabels(rows, { left: box.left + 4, top: box.top + 2, right: box.w - box.right - 4, bottom: box.h - box.bottom - 4 }, { max: coarse ? 16 : 34, covered: box.covered });
     for (const row of rows) {
       const on = visible.has(row), { el } = row.l;
       if (on !== row.l.on) { row.l.on = on; el.classList.toggle("is-on", on); }
@@ -793,7 +793,7 @@ export async function createTable({ host, labels, three, force = false, quality 
     setState, focus, travel, zoom,
     fit: () => { if (shown) { goal.x = goal.z = 0; goal.d = 9999; limit(); wake(); } },
     look: (x, z, d) => { Object.assign(goal, { x, z, d }); Object.assign(view, goal); wake(); },
-    insets: (next) => { if (["top", "right", "bottom", "left"].some((k) => Math.abs(box[k] - next[k]) > 1)) { Object.assign(box, next); limit(); wake(); } },
+    insets: (next) => { if (["top", "right", "bottom", "left"].some((k) => Math.abs(box[k] - next[k]) > 1) || String(box.covered) !== String(next.covered)) { Object.assign(box, next); limit(); wake(); } },
     pause: (on) => { if (paused === on) return; paused = on; if (on) { cancelAnimationFrame(raf); raf = 0; } else { last = performance.now(); wake(); } },
     render: (dt = 0) => draw(dt),
     info: () => ({ city, level, ratio: ratioCap, shadows: renderer.shadowMap.enabled, view: { ...view }, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }),

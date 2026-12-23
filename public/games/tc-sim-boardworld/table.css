@@ -324,6 +324,7 @@
 }
 
 .needs {
+  container-type: inline-size;
   grid-column: 1 / -1;
   grid-row: 2;
   display: grid;
@@ -353,6 +354,14 @@
 
 .needs .meter em {
   display: none;
+  font-style: normal;
+}
+
+/* The names of the four needs show up where all four fit; the icons carry them elsewhere. */
+@container (min-width: 440px) {
+  .needs .meter em {
+    display: inline;
+  }
 }
 
 .needs .meter b {
@@ -437,9 +446,7 @@
 .is-strip {
   align-self: stretch;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 10px;
+  gap: 2px;
   padding: 7px 10px 7px 12px;
   background: var(--paper);
   box-shadow: 0 2px 8px #0005;
@@ -469,10 +476,70 @@
   -webkit-line-clamp: 3;
 }
 
+/* The goal's move while it is locked: its name and what it waits for, never its whole description. */
 .life-path-move {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  min-width: 0;
+  padding-left: 29px;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.is-strip .action-card {
+  flex: 1 1 0;
+  display: block;
+  min-width: 0;
+  border: 0;
+}
+
+.is-strip .action-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+.is-strip .action-button .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.is-strip :is(.action-note, .action-copy small, .forecast-button) {
+  display: none;
+}
+
+.is-strip .action-copy {
+  min-width: 0;
+}
+
+.is-strip .action-copy strong {
+  display: block;
+  overflow: hidden;
+  font-size: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-strip .action-card > .action-reason {
+  display: -webkit-box;
+  overflow: hidden;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.is-strip .text-button {
+  flex: 0 1 auto;
+  max-width: 9.5rem;
+  font-size: inherit;
+  line-height: 1.2;
+  text-align: right;
 }
 
 .table-tools {
@@ -1058,6 +1125,18 @@
   hyphens: auto;
 }
 
+/* A word wider than its tile gets a narrower cut of the same type before it is broken (fitTiles). */
+.now-action strong.is-long {
+  font-size: 0.875rem;
+  font-stretch: 70%;
+}
+
+.now-action strong.is-longest {
+  font-size: 0.78125rem;
+  font-stretch: 62%;
+  letter-spacing: -0.025em;
+}
+
 .now-action small {
   display: flex;
   flex-wrap: wrap;
@@ -1300,12 +1379,6 @@
   -webkit-overflow-scrolling: touch;
 }
 
-/* The strip says the goal; its move already lies on the rack, marked with the same flag. */
-.is-strip .life-path-move > .action-card:not(.unavailable),
-.is-strip .life-path-move:not(:has(.unavailable, .text-button)) {
-  display: none;
-}
-
 /* Phone pages: the page has the room, the rack waits on the table. */
 @media (max-width: 959px) {
   .is-sheet .rack {
@@ -1314,6 +1387,12 @@
 
   .outcome-strip ~ .rack .now-warnings {
     display: none;
+  }
+}
+
+@media (max-width: 374px) {
+  .now-action {
+    padding-inline: 6px 5px;
   }
 }
 
@@ -1337,6 +1416,20 @@
 
   .strip-goal span {
     -webkit-line-clamp: 2;
+  }
+
+  /* Only what is missing; which move it holds up, and waiting for it, are on the goal's own page. */
+  .is-strip :is(.action-copy, .text-button) {
+    display: none;
+  }
+
+  .is-strip .action-card {
+    display: flex;
+    gap: 6px;
+  }
+
+  .is-strip .action-button {
+    width: auto;
   }
 
   .needs {
@@ -1368,6 +1461,19 @@
     height: 20px;
   }
 
+  .table-tools summary,
+  .tool {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Where the browser's own bars take their share of the height, three buttons in a column would reach the card below. */
+@media (max-width: 959px) and (max-height: 800px) {
+  .is-strip:has(.life-path-move) .strip-goal span {
+    -webkit-line-clamp: 1;
+  }
+
   .table-tools {
     grid-auto-flow: column;
     gap: 6px;
@@ -1378,11 +1484,12 @@
     top: 52px;
     right: 0;
   }
+}
 
-  .table-tools summary,
-  .tool {
-    width: 44px;
-    height: 44px;
+/* An opened card gets the whole map area there; the goal and the buttons wait behind it. */
+@media (max-width: 959px) and (max-height: 800px) and (orientation: portrait) {
+  .world-map:has(> .place-card.is-tall) > :is(.is-strip, .table-tools) {
+    visibility: hidden;
   }
 }
 
@@ -1416,17 +1523,15 @@
   }
 }
 
-@media (min-width: 560px) and (max-width: 959px) {
-  .needs .meter em {
-    display: inline;
-    font-style: normal;
-  }
-
+/* Language and save lie in the menu; the strip shows them where the needs keep their room. */
+@media (min-width: 700px) and (max-width: 959px) {
   .save-button,
   .topbar .language-field {
     display: grid;
   }
+}
 
+@media (min-width: 560px) and (max-width: 959px) {
   .is-table .place-card,
   .is-open > .event-card {
     right: auto;
@@ -1478,11 +1583,6 @@
     padding: 6px 10px 8px;
   }
 
-  .needs .meter em {
-    display: inline;
-    font-style: normal;
-  }
-
   .top-actions {
     grid-column: 3;
     gap: 6px;
@@ -1530,11 +1630,6 @@
 
   .strip-goal span {
     display: inline;
-  }
-
-  .life-path-move {
-    display: grid;
-    gap: 0;
   }
 
   .place-card {

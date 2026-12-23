@@ -41,7 +41,7 @@ export function lifePathStep(view, actions) {
   const wait = next?.disabled && (actions.find((a) => a.id === "calendar:next" && next.id === "district:shift" && !a.disabled) || actions.find((a) => a.id === "wait:60" && !a.disabled));
   return { first, next, wait };
 }
-export function renderLifePath(view, actions, actionCard, esc, { strip = false } = {}) {
+export function renderLifePath(view, actions, actionCard, esc, { strip = false, besides = "" } = {}) {
   const path = view.lifePath;
   if (!path) return "";
   const l = (tr, en, pl) => ({ tr, en, pl })[getLanguage()] || tr;
@@ -50,10 +50,13 @@ export function renderLifePath(view, actions, actionCard, esc, { strip = false }
   const steps = path.id === "businessperson" && !path.completed && first.some((action) => !action.disabled)
     ? first.map((action) => actionCard(action, true)).join("") : next ? actionCard(next, true) : "";
   const later = wait ? `<button class="text-button" data-action="${wait.id}">${esc(wait.id === "calendar:next" ? l("Vardiyaya veya önemli ana ilerle", "Advance to the shift or an important moment", "Przejdź do zmiany lub ważnego momentu") : tx(wait.label))}</button>` : "";
-  // On the table: one line that says what comes first, and the move that does it. Pressing it opens the whole goal.
+  // On the table: one line that says what comes first; pressing it opens the whole goal. The move that does it lies
+  // on the rack. While it is locked, a second line names it and says why. Waiting is offered only where time is what
+  // is missing, and not when the big button below already does it.
+  const locked = strip && next?.disabled, waits = locked && wait && wait.id !== besides && !/TL|bakiye|nakit/i.test(next.reason || "");
   if (strip) return `<section class="life-path is-strip" data-life-path="${esc(path.id)}" aria-labelledby="life-path-title">
     <button class="strip-goal" data-tab="goals" data-life-path-objective>${icon("goal")}<span><strong id="life-path-title">${path.completed ? l("Sıradaki adım", "Next step", "Następny krok") : esc(tx("İlk adım"))}</strong> ${esc(tx(path.completed ? copy.opportunities[0] || copy.goal : copy.objective))}</span></button>
-    <div class="life-path-move">${steps}${later}</div>
+    ${locked ? `<div class="life-path-move">${actionCard(next, true)}${waits ? later : ""}</div>` : ""}
   </section>`;
   return `<section class="reference life-path" data-life-path="${esc(path.id)}" aria-labelledby="life-path-title">
     <h3 id="life-path-title">${esc(tx(copy.title))}</h3>
@@ -176,11 +179,99 @@ export function translateExpansionAction(action, language) {
     ]),
   );
 }
+const FAMILY_MOVES = ["marry", "separate", "divorce", "reconcile", "plan", "adopt", "reserve", "arrears", "support", "care", "focus", "successor"],
+  FAMILY_REASONS = ["relationship", "space", "custody", "cooldown", "finances", "age"],
+  familyWords = {};
+/** The ledger and the journal keep only the Turkish name of a family move; its card knows all three. */
+function localizeFamilyText(text, language) {
+  const words = familyWords[language] ??= new Map([
+    ...FAMILY_MOVES.map((familyCopy) => ({ familyCopy })),
+    ...FAMILY_REASONS.map((familyReason) => ({ familyCopy: "marry", familyReason })),
+  ].flatMap((action) => {
+    const from = translateFamilyAction(action, "tr"), to = translateFamilyAction(action, language);
+    return ["label", "description", "reason"].filter((key) => from[key]).map((key) => [from[key], to[key]]);
+  }));
+  const whole = words.get(text);
+  if (whole) return whole;
+  const named = /^(.+) · (.+)$/.exec(text);
+  return named && words.has(named[2]) ? `${named[1]} · ${words.get(named[2])}` : text;
+}
+/** What the wider world writes into the ledger, the journal and its own history: [English, Polish]. */
+const RECORDS = {
+  "Konut için ödeme ve tapu durumu mülkiyet defterinde tutulur.": ["Payment and title are kept in the property ledger.", "Płatność i tytuł własności są w księdze nieruchomości."],
+  "Konut satış bedeli": ["Home sale price", "Cena sprzedaży mieszkania"],
+  "Konut satışından kalan net bedel": ["Net proceeds of the home sale", "Kwota netto ze sprzedaży mieszkania"],
+  "Konut tasfiyesi · karşılanmayan borç": ["Foreclosure · debt not covered", "Przejęcie mieszkania · niepokryty dług"],
+  "Konut satışı": ["Home sale", "Sprzedaż mieszkania"],
+  "Hane yeni bir sözleşme seçebilir.": ["The household can choose a new lease.", "Gospodarstwo może wybrać nową umowę."],
+  "Hane sahibi olduğu konuta taşındı.": ["The household moved into the home it owns.", "Gospodarstwo przeprowadziło się do własnego mieszkania."],
+  "Kiracı konutu teslim etti.": ["The tenant handed the home back.", "Najemca zwrócił mieszkanie."],
+  "İlk ay konut kirası": ["First month's rent", "Czynsz za pierwszy miesiąc"],
+  "Kiracı · ilk ay": ["Tenant · first month", "Najemca · pierwszy miesiąc"],
+  "Konut sözleşmesi · kira": ["Lease · rent", "Umowa najmu · czynsz"],
+  "Konut sözleşmesi · tahsilat": ["Lease · rent received", "Umowa najmu · wpływ z czynszu"],
+  "Konut kredisi · aylık ödeme": ["Mortgage · monthly payment", "Kredyt hipoteczny · rata miesięczna"],
+  "Borç baskısı nedeniyle satış gerçekleşti.": ["Debt pressure forced the sale.", "Sprzedaż z powodu zadłużenia."],
+  "Yerel emek piyasasında yeni sözleşme başladı.": ["A new contract began on the local job market.", "Na lokalnym rynku pracy zawarto nową umowę."],
+  "Sözleşme sonu ödemesi": ["End-of-contract payment", "Wypłata na koniec umowy"],
+  "Sözleşme sona erdi ve kıdem ödendi.": ["The contract ended and severance was paid.", "Umowa wygasła, a odprawę wypłacono."],
+  "Üç gün ödenmeyen ücret nedeniyle ekip ayrıldı.": ["The team left after three days without wages.", "Zespół odszedł po trzech dniach bez płacy."],
+  "Üç kaçan kredi vadesi nedeniyle üretim durdu.": ["Production stopped after three missed loan payments.", "Produkcja ustała po trzech niezapłaconych ratach."],
+  "Yerel talep yeni bir bağımsız işletme çekti.": ["Local demand brought a new independent business.", "Lokalny popyt przyciągnął nową niezależną firmę."],
+  "Giderlerini karşılayamayan işletme kapandı.": ["The business closed; it could not cover costs.", "Firma zamknięta: nie pokryła kosztów."],
+  "İşletme ve tedarik defteri açıldı.": ["Business and supply ledger opened.", "Otwarto firmę i księgę dostaw."],
+  "İşletme kredisi · sermaye değil yükümlülük": ["Business loan · a liability, not capital", "Kredyt firmowy · zobowiązanie, nie kapitał"],
+  "İşletme kasasına 3.000 TL kredi aktarıldı.": ["A loan of 3,000 TL reached the business account.", "Na konto firmy wpłynął kredyt 3000 TL."],
+  "İşletme kredisi · anapara ödemesi": ["Business loan · principal payment", "Kredyt firmowy · spłata kapitału"],
+  "İşletme kredisi · aylık ödeme": ["Business loan · monthly payment", "Kredyt firmowy · rata miesięczna"],
+  "Çalışanlara ücret ödemesi": ["Wages paid to staff", "Płace pracowników"],
+  "İşletme vergisi · tahsilat": ["Business tax · payment", "Podatek od firmy · wpłata"],
+  "Personel vardiyası · stoktan satış": ["Staff shift · sales from stock", "Zmiana pracowników · sprzedaż z zapasów"],
+  "İşletme stoğu · tedarikçi ödemesi": ["Business stock · paid to the supplier", "Zapasy firmy · płatność dla dostawcy"],
+  "Semt stoğu yetersiz.": ["Not enough stock in the district.", "Za mało zapasów w dzielnicy."],
+  "Tasfiye · son ücret, vergi ve kredi": ["Closing down · last wages, tax and loan", "Likwidacja · ostatnie płace, podatek i kredyt"],
+  "Tasfiye · kalan yükümlülük": ["Closing down · remaining liability", "Likwidacja · pozostałe zobowiązanie"],
+  "Aile birliği sona erdi": ["The union ended", "Związek się zakończył"],
+  "Eşler ayrıldı. Evlilik kaydı ve çocukların bağları korunuyor.": ["The couple separated. The marriage record and the children's ties remain.", "Małżonkowie się rozstali. Zapis małżeństwa i więzi dzieci pozostają."],
+  "Hanede kuşak değişti": ["A new generation leads the household", "W gospodarstwie nastąpiła zmiana pokoleń"],
+  "Boşalan haneye yeni bir yetişkin yerleşti.": ["An adult joined a vacant household.", "Do pustego gospodarstwa dołączyła dorosła osoba."],
+  "Hane taşınma giderini karşılayınca yeni bir yetişkin katıldı.": ["An adult joined after the household paid moving costs.", "Dorosła osoba dołączyła po opłaceniu przeprowadzki."],
+  "Maddi hazırlığı tamamlayan haneye bir çocuk katıldı.": ["A child joined a financially prepared household.", "Dziecko dołączyło do przygotowanego finansowo gospodarstwa."],
+  "Çocuk bakımı · aile bütçesi": ["Childcare · family budget", "Opieka nad dzieckiem · budżet rodziny"],
+  "Çocuk bakımı ve okul gideri": ["Childcare and school costs", "Opieka nad dzieckiem i szkoła"],
+  "Emekli aylığı": ["Pension", "Emerytura"],
+  "Belediye kira desteği": ["Municipal rent support", "Miejskie wsparcie czynszu"],
+  "Usulsüz ihale ödemesi": ["Payment from the improper contract", "Płatność z nieuczciwego kontraktu"],
+  "Atölye aletleri": ["Workshop tools", "Narzędzia warsztatowe"],
+};
+const RECORD_PATTERNS = [
+  [/^(.+) evlat edinildi ve aileye katıldı\.$/, "$1 was adopted into the family.", "$1 dołącza do rodziny przez adopcję."],
+  [/^(.+) doğdu ve aileye katıldı\.$/, "$1 was born and joined the family.", "$1 urodziło się i dołączyło do rodziny."],
+  [/^(.+) aile mirasını ve borçlarını devraldı\.$/, "$1 inherited the family estate and debts.", "$1 dziedziczy majątek i długi rodziny."],
+  [/^(.+) ve (.+) evlendi\.$/, "$1 and $2 married.", "$1 i $2 zawarli małżeństwo."],
+  [/^(.+) ve (.+) ayrı yaşamaya başladı\.$/, "$1 and $2 live apart now.", "$1 i $2 mieszkają osobno."],
+  [/^(.+) ve (.+) boşandı\.$/, "$1 and $2 divorced.", "$1 i $2 rozwiedli się."],
+  [/^(.+) ve (.+) barıştı\.$/, "$1 and $2 reconciled.", "$1 i $2 pogodzili się."],
+  [/^(.+) yetişkinliğe ulaştı\.$/, "$1 reached adulthood.", "$1 osiąga dorosłość."],
+  [/^(.+), (\d+) yaşında hayatını kaybetti\.$/, "$1 died aged $2.", "$1 umiera w wieku $2 lat."],
+  [/^(.+) hayatını kaybetti\.$/, "$1 died.", "$1 umiera."],
+  [/^Çocuk giderinden (\d+) TL aile borcuna eklendi\.$/, "$1 TL of childcare costs was added to the family's arrears.", "$1 TL kosztów opieki dopisano do zaległości rodziny."],
+  [/^(\d+) TL; peşinat (\d+) TL\.$/, "Price $1 TL; down payment $2 TL.", "Cena $1 TL; wpłata $2 TL."],
+  [/^Net sonuç: (-?\d+) TL\.$/, "Net result: $1 TL.", "Wynik netto: $1 TL."],
+  [/^Aylık (\d+) TL\.$/, "$1 TL a month.", "$1 TL miesięcznie."],
+  [/^Tasfiye sonrası kalan yükümlülük (\d+) TL\.$/, "Liability left after closing down: $1 TL.", "Zobowiązanie po likwidacji: $1 TL."],
+];
+function localizeRecord(text, language) {
+  const known = RECORDS[text], form = language === "pl" ? 1 : 0;
+  if (known) return known[form];
+  const pattern = RECORD_PATTERNS.find(([test]) => test.test(text));
+  return pattern ? text.replace(pattern[0], pattern[form + 1]) : text;
+}
 const localize = (text, language) =>
-  localizeLivingText(localizeEconomyText(
+  localizeRecord(localizeFamilyText(localizeLivingText(localizeEconomyText(
     localizeInstitutionText(localizeWorldText(text, language), language),
     language,
-  ), language);
+  ), language), language), language);
 const outcomePatterns = [
   [/^Yeni şehir: (.+)\.$/, "New city: $1.", "Nowe miasto: $1."],
   [
@@ -246,7 +337,12 @@ export function localizeExpansionOutcome(text, language) {
   const story = localizeStoryText(text, language);
   if (story !== text) return story;
   for (const [pattern, en, pl] of outcomePatterns)
-    if (pattern.test(text)) return text.replace(pattern, language === "pl" ? pl : en);
+    if (pattern.test(text)) {
+      const sentence = language === "pl" ? pl : en;
+      // The oldest relative has a role instead of a name.
+      const elder = language === "pl" ? (/^Czas z /.test(sentence) ? "seniorem rodziny" : "senior rodziny") : "the family elder";
+      return text.replace(pattern, (whole, name) => sentence.replace("$1", () => name === "Aile büyüğü" ? elder : name));
+    }
   return localize(text, language);
 }
 
@@ -467,81 +563,6 @@ export function renderExpansion({
         return esc(label(`İstihdam: ${text}`, `Employment: ${text}`, `Zatrudnienie: ${text}`));
       if (row.type === "property.npc-purchase" || row.type === "resident.migration")
         return esc(text);
-      const known = {
-        "Borç baskısı nedeniyle satış gerçekleşti.": [
-          "Debt pressure forced the sale.",
-          "Sprzedaż z powodu zadłużenia.",
-        ],
-        "Üç gün ödenmeyen ücret nedeniyle ekip ayrıldı.": [
-          "The team left after three days without wages.",
-          "Zespół odszedł po trzech dniach bez płacy.",
-        ],
-        "Üç kaçan kredi vadesi nedeniyle üretim durdu.": [
-          "Production stopped after three missed loan payments.",
-          "Produkcja ustała po trzech niezapłaconych ratach.",
-        ],
-        "Yerel talep yeni bir bağımsız işletme çekti.": [
-          "Local demand brought a new independent business.",
-          "Lokalny popyt przyciągnął nową niezależną firmę.",
-        ],
-        "Giderlerini karşılayamayan işletme kapandı.": [
-          "The business closed; it could not cover costs.",
-          "Firma zamknięta: nie pokryła kosztów.",
-        ],
-        "İşletme ve tedarik defteri açıldı.": [
-          "Business and supply ledger opened.",
-          "Otwarto firmę i księgę dostaw.",
-        ],
-      };
-      if (known[text]) return esc(known[text][language === "pl" ? 1 : 0]);
-      const templates = [
-        [
-          /^(.+) evlat edinildi ve aileye katıldı\.$/,
-          "$1 was adopted into the family.",
-          "$1 dołącza do rodziny przez adopcję.",
-        ],
-        [
-          /^(.+) doğdu ve aileye katıldı\.$/,
-          "$1 was born and joined the family.",
-          "$1 urodziło się i dołączyło do rodziny.",
-        ],
-        [
-          /^(.+) aile mirasını ve borçlarını devraldı\.$/,
-          "$1 inherited the family estate and debts.",
-          "$1 dziedziczy majątek i długi rodziny.",
-        ],
-        [/^(.+) ve (.+) evlendi\.$/, "$1 and $2 married.", "$1 i $2 zawarli małżeństwo."],
-        [/^(.+) ve (.+) barıştı\.$/, "$1 and $2 reconciled.", "$1 i $2 pogodzili się."],
-        [/^(.+) yetişkinliğe ulaştı\.$/, "$1 reached adulthood.", "$1 osiąga dorosłość."],
-        [
-          /^(.+), (\d+) yaşında hayatını kaybetti\.$/,
-          "$1 died aged $2.",
-          "$1 umiera w wieku $2 lat.",
-        ],
-        [/^(.+) hayatını kaybetti\.$/, "$1 died.", "$1 umiera."],
-        [
-          /^Maddi hazırlığı tamamlayan haneye bir çocuk katıldı\.$/,
-          "A child joined a financially prepared household.",
-          "Dziecko dołączyło do przygotowanego finansowo gospodarstwa.",
-        ],
-        [
-          /^Boşalan haneye yeni bir yetişkin yerleşti\.$/,
-          "An adult joined a vacant household.",
-          "Do pustego gospodarstwa dołączyła dorosła osoba.",
-        ],
-        [
-          /^Hane taşınma giderini karşılayınca yeni bir yetişkin katıldı\.$/,
-          "An adult joined after the household paid moving costs.",
-          "Dorosła osoba dołączyła po opłaceniu przeprowadzki.",
-        ],
-        [
-          /^(\d+) TL; peşinat (\d+) TL\.$/,
-          "Price $1 TL; down payment $2 TL.",
-          "Cena $1 TL; wpłata $2 TL.",
-        ],
-      ];
-      for (const [pattern, en, pl] of templates)
-        if (pattern.test(text)) return esc(text.replace(pattern, language === "pl" ? pl : en));
       return `${esc(label("Özgün kayıt", "Original-language record", "Zapis w języku oryginału"))}: <span data-original-record>${esc(text)}</span>`;
     };
     const historySubject = (id) => {

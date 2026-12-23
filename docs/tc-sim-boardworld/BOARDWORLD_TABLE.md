@@ -23,7 +23,9 @@ calm screen", and `scripts/boardworld-table.test.mjs`):
 - a move is one row: name, time, price. Its forecast is one tap away. A move that binds the player
   (an answer to an event or story, a loan, a lease, a purchase, a contract, a new business) also tells
   its terms in the row; a job offer tells its pay and a course its length;
-- moves that cannot be made now fold into one closed line with their reasons;
+- moves that cannot be made now fold into one closed line with their reasons; when the goal's own next
+  move is locked, the goal line names it and says why, never its whole description;
+- no button lies under another part of the screen, from 320×568 to a desktop, upright or sideways;
 - the result of a move lies on the slip above the rack; other messages show as a short note.
 
 `suggest.mjs` only orders moves the engine already offers. It never suggests leaving a job, never

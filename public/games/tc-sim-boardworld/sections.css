@@ -208,14 +208,6 @@
   column-gap: 28px;
 }
 
-.is-strip .action-card {
-  border-bottom: 0;
-}
-
-.is-strip .action-button {
-  min-height: 46px;
-}
-
 /* ---- Folds ---- */
 .sheet-body details > summary,
 .dialog-inner details > summary {

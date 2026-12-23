@@ -6,7 +6,7 @@
  * Text here is written in all three languages in place, so these parts carry
  * data-localized and the catalogue translator leaves them alone.
  */
-import { getLanguage, money, say, translateText as tx } from "./i18n.mjs";
+import { capital, getLanguage, money, say, translateText as tx } from "./i18n.mjs";
 import { faceOf, icon, titleOf, venueIcon, weatherIcon } from "./icons.mjs";
 import { needsOf } from "./suggest.mjs";
 
@@ -15,7 +15,6 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&
 const MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 export const monthOf = (clock) => Math.max(0, MONTHS.indexOf(String(clock.date).split(" ")[1]));
 const WEEKDAYS = { Pazartesi: ["Pzt", "Mon", "Pon"], Salı: ["Sal", "Tue", "Wt"], Çarşamba: ["Çar", "Wed", "Śr"], Perşembe: ["Per", "Thu", "Czw"], Cuma: ["Cum", "Fri", "Pt"], Cumartesi: ["Cmt", "Sat", "Sob"], Pazar: ["Paz", "Sun", "Nd"] };
-const capital = (text) => { const s = String(text || ""); return s.charAt(0).toLocaleUpperCase(getLanguage() === "tr" ? "tr" : "en") + s.slice(1); };
 
 /** "2 sa 15 dk": short everywhere, never wraps. */
 export function span(minutes) {

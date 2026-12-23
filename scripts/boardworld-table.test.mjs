@@ -6,7 +6,9 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { buildTableThree, tableVendorPath, TABLE_THREE_EXPORTS } from "./boardworld-three-vendor.mjs";
 import { sha256 } from "./three-vendor-build.mjs";
+import { EVENTS } from "../public/games/tc-sim-boardworld/content.mjs";
 import { DISTRICTS } from "../public/games/tc-sim-boardworld/expansion-geography.mjs";
+import { titleOf } from "../public/games/tc-sim-boardworld/icons.mjs";
 import { cityOf, readTablePrefs, saveTablePrefs } from "../public/games/tc-sim-boardworld/masa-scene.mjs";
 import { clampView, distanceFor, NEAREST, placeLabels } from "../public/games/tc-sim-boardworld/masa/view.mjs";
 import { advanceMove, openDecisions, suggestMoves } from "../public/games/tc-sim-boardworld/suggest.mjs";
@@ -178,6 +180,32 @@ test("a translated sentence never swallows the ones around it", async () => {
   }
 });
 
+test("answers, family moves, the ledger and save messages have words in every language", async () => {
+  const world = await import(new URL("expansion-ui.mjs", game).href);
+  const messages = [...read("persistence.mjs").matchAll(/"([^"\n]*[ıığşİĞŞ][^"\n]*\.)"/g)].map((m) => m[1]);
+  assert.ok(messages.length >= 9, "the save module's messages are found");
+  try {
+    for (const language of ["en", "pl"]) {
+      await chooseLanguage(language);
+      for (const event of EVENTS) for (const choice of event.choices) {
+        const told = translateText(`${event.name}: ${choice.label}.`);
+        assert.equal(told, `${translateText(event.name)}: ${translateText(choice.label)}.`, `${language}: ${event.name}`);
+        assert.notEqual(translateText(event.name), event.name);
+        assert.notEqual(translateText(choice.label), choice.label);
+      }
+      for (const message of messages) assert.notEqual(translateText(message), message, `${language}: ${message}`);
+      for (const line of ["Evlat edinme başvurusu", "Aile bütçesine 250 TL ayır", "Çocuk bakımı ve okul gideri", "Konut sözleşmesi · kira", "Emekli aylığı", "Ada ve Can boşandı.", "Kiracı konutu teslim etti."])
+        assert.notEqual(world.localizeExpansionOutcome(line, language), line, `${language}: ${line}`);
+      assert.doesNotMatch(world.localizeExpansionOutcome("Aile büyüğü ile zaman geçirip aile desteğini güçlendirdin.", language), /büyüğü/);
+      // A first sentence the catalogue knows together with its title is not torn apart.
+      assert.doesNotMatch(translateText("Bulundurma ruhsatı: 21 yaş, temiz sabıka, sağlık raporu ve 3.500 TL harç. Dairelerde tanıdığı olan daha kısa bekler."), /sabıka|bekler/);
+    }
+    assert.equal(titleOf("Beşiktaş · plac dzielnicy · idź").verb, "Idź", "Polish capitals carry no Turkish dot");
+  } finally {
+    await chooseLanguage("tr");
+  }
+  assert.equal(titleOf("Kadıköy · iş merkezi · git").title, "İş merkezi");
+});
 test("the page follows the phone: zoom allowed, no fixed heights, no sticky hover, no small print", () => {
   const html = read("index.html"), css = ["style.css", "table.css", "sections.css"].map(read).join("\n");
   assert.match(html, /viewport-fit=cover/);

@@ -65,3 +65,27 @@ export function measureBoardworldScreen(surface) {
     };
   });
 }
+
+/**
+ * Buttons of the table that lie under something else (by their middle and four corners),
+ * and needs whose words run into their neighbour.
+ */
+export function coveredBoardworldControls(surface) {
+  return surface.evaluate(async () => {
+    // The page measures itself on the frame after a resize.
+    for (let frame = 0; frame < 3; frame++) await new Promise(requestAnimationFrame);
+    const covered = [];
+    const buttons = ".topbar button, .table-tools > details > summary, .table-tools > .tool, .card-toggle, .now-action, .advance, .primary-nav button";
+    for (const el of document.querySelectorAll(buttons)) {
+      const box = el.getBoundingClientRect(), name = (el.getAttribute("aria-label") || el.textContent).trim().replace(/\s+/g, " ").slice(0, 40);
+      if (!box.width || !el.checkVisibility({ visibilityProperty: true })) continue;
+      for (const [x, y] of [[0.5, 0.5], [0.14, 0.14], [0.86, 0.14], [0.14, 0.86], [0.86, 0.86]]) {
+        const hit = document.elementFromPoint(box.left + box.width * x, box.top + box.height * y);
+        if (el !== hit && !el.contains(hit)) { covered.push(`${name} under ${hit?.closest("[class]")?.className || "the edge"}`); break; }
+      }
+    }
+    for (const el of document.querySelectorAll(".needs .meter > span"))
+      if (el.scrollWidth > el.clientWidth + 1) covered.push(`${el.textContent.trim()} wider than its place`);
+    return covered;
+  });
+}

@@ -16,9 +16,9 @@ export function clampView(view, { W, H }, free) {
   const spare = 1 - Math.min(1, d / far), x = (W / 2) * Math.min(1, spare * 1.25), z = (H / 2) * Math.min(1, spare * 1.25);
   return { d, x: Math.min(x, Math.max(-x, view.x)), z: Math.min(z, Math.max(-z, view.z)) };
 }
-/** Greedy: heavier labels first, then those near the middle; no two may touch. */
-export function placeLabels(rows, frame, { max = 14 } = {}) {
-  const taken = [], out = new Set();
+/** Greedy: heavier labels first, then those near the middle; no two may touch, and none may lie half under a button. */
+export function placeLabels(rows, frame, { max = 14, covered = [] } = {}) {
+  const taken = [...covered], out = new Set();
   const inside = rows.filter((r) => r.x - r.w / 2 >= frame.left && r.x + r.w / 2 <= frame.right && r.y - r.h >= frame.top && r.y <= frame.bottom);
   for (const row of inside.sort((a, b) => b.weight - a.weight || a.distance - b.distance)) {
     if (out.size >= max) break;

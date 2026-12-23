@@ -191,6 +191,16 @@ export function renderBusiness(view, actions, actionCard) {
     .map((a) => actionCard(a))
     .join("")}</div>`;
 }
+/** Who moves closer or further away; people with the same change share one entry. */
+function relationsLine(relations = []) {
+  const same = new Map();
+  for (const { name, trust, affinity } of relations) {
+    const change = [[say("güven", "trust", "zaufanie"), trust], [say("yakınlık", "closeness", "bliskość"), affinity]]
+      .filter(([, by]) => Math.round(by * 10)).map(([what, by]) => `${what} ${signed(by)}`).join(", ");
+    if (change) same.set(change, [...(same.get(change) || []), name]);
+  }
+  return same.size ? `<p class="tiny" data-localized>${say("İlişkiler", "Relationships", "Relacje")}: ${[...same].map(([change, names]) => `${esc(names.join(", "))} (${change})`).join(" · ")}</p>` : "";
+}
 export function renderPreview(forecast, action) {
   const metrics = [
     ["cash", "Nakit", cash],
@@ -211,5 +221,5 @@ export function renderPreview(forecast, action) {
     .map((x) => stat(x.name, signed(x.delta)))
     .join(
       "",
-    )}</div>${forecast.risk && !/deterministik/.test(forecast.risk) ? note("BELİRSİZLİK & RİSK", forecast.risk) : ""}${forecast.consequences?.length ? `<ul class="preview-consequences">${forecast.consequences.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}${forecast.relations?.length ? `<p class="tiny">İlişkiler: ${forecast.relations.map((r) => `${esc(r.name)} · güven ${signed(r.trust)}, yakınlık ${signed(r.affinity)}`).join(" / ")}</p>` : ""}<div class="menu-actions"><button class="primary" data-preview-commit="${esc(action.id)}" ${!forecast.ok || action.disabled ? "disabled" : ""}>Kararı uygula</button><button class="secondary" data-ui="close">Düşünmeye devam et</button></div>${!forecast.ok ? `<p class="action-reason">${esc(forecast.message)}</p>` : ""}`;
+    )}</div>${forecast.risk && !/deterministik/.test(forecast.risk) ? note("BELİRSİZLİK & RİSK", forecast.risk) : ""}${forecast.consequences?.length ? `<ul class="preview-consequences">${forecast.consequences.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}${relationsLine(forecast.relations)}<div class="menu-actions"><button class="primary" data-preview-commit="${esc(action.id)}" ${!forecast.ok || action.disabled ? "disabled" : ""}>Kararı uygula</button><button class="secondary" data-ui="close">Düşünmeye devam et</button></div>${!forecast.ok ? `<p class="action-reason">${esc(forecast.message)}</p>` : ""}`;
 }

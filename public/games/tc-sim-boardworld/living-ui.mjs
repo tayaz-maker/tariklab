@@ -198,7 +198,7 @@ export function renderCalendar({ view, state, actions, mode, stories, proposal =
                 view.entries
                   .filter((e) => Math.floor(e.start / 1440) + 1 === d.day)
                   .map((e) => renderCalendarEntry(e, actions))
-                  .join("") || '<p class="calendar-free">Henüz bir plan yok.</p>'
+                  .join("") || `<p class="calendar-free" data-localized>${say("Henüz bir plan yok.", "Nothing planned yet.", "Nic jeszcze nie zaplanowano.")}</p>`
               }</section>`,
           )
           .join("")

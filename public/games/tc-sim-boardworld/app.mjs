@@ -289,8 +289,10 @@ const option = (entry, selected) =>
   `<option value="${esc(entry.id)}" ${entry.id === selected ? "selected" : ""}>${esc(title(entry))}</option>`;
 
 const presentOutcome = message => expansionUi && state?.expansion ? expansionUi.localizeExpansionOutcome(message, getLanguage()) : message;
-const presentForecast = forecast => !forecast.ok && forecast.message ? { ...forecast, message: presentOutcome(forecast.message) } : forecast;
-const currentPlace = () => state?.expansion && expansionUi ? expansionPreview.placeLabel(cachedView("expansion", () => expansionUi.getExpansionView(state)), getLanguage()) : districtName(state.location);
+const presentForecast = forecast => ({ ...forecast, message: forecast.message && presentOutcome(forecast.message), consequences: forecast.consequences?.map(presentOutcome) });
+/** Moves of the wider world bring their own translations; the catalogue covers the rest. */
+const inWords = action => expansionUi && state?.expansion ? expansionUi.translateExpansionAction(action, getLanguage()) : action;
+const currentPlace = () => state?.expansion && expansionUi ? expansionPreview.placeLabel(cachedView("expansion", () => expansionUi.getExpansionView(state)), getLanguage(), expansionUi.localizeLivingText) : districtName(state.location);
 /**
  * A short note on top of everything, the open menu included. A finished move is `quiet`:
  * its result already lies on the slip above the rack, so only assistive tech hears it here.
@@ -359,7 +361,7 @@ function noteOf(a) {
 }
 /** One move, one row: what it is, how long and how much. The rest is one tap away. */
 function actionCard(a, compact = false, localized = false) {
-  if (!localized && state?.expansion && expansionUi) a = expansionUi.translateExpansionAction(a, getLanguage());
+  if (!localized) a = inWords(a);
   const aid = `reason-${a.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`, face = faceOf(a.id);
   const zeroCost = a.id.startsWith("business:")
     ? ({ tr: "Kişisel ödeme yok", en: "No personal payment", pl: "Brak płatności osobistej" })[getLanguage()] || "Kişisel ödeme yok"
@@ -427,13 +429,19 @@ function renderIntentPanel(world) {
   });
 }
 const expansionView = () => cachedView("expansion", () => expansionUi.getExpansionView(state));
+/** What the big button does now. Stories and city events stop the clock; it leads there instead of failing. */
+function bigMove() {
+  const waiting = waitingCount(), next = actions.find((a) => a.id === "calendar:next"), advance = advanceMove(actions, getClock(state).hour);
+  const blocked = waiting && (!next || next.disabled) ? waiting : 0;
+  return { blocked, advance, id: blocked ? "" : advance?.id || "" };
+}
 const waitingCount = () => { const open = openDecisions(state, { emergent: emergentView, stories: storyViews, actions }); return open.city + open.stories; };
 
 /** The table: goal, tools and the card of the chosen district lie on top of the living map. */
 function renderTable() {
   const view = expansionView(), { place, districts } = view.districts;
   const selected = districts.find((d) => d.id === selectedDistrict) || districts.find((d) => d.id === place.districtId);
-  const strip = state.pendingEvents.length ? "" : expansionUi.renderLifePath(view, actions, actionCard, esc, { strip: true });
+  const strip = state.pendingEvents.length ? "" : expansionUi.renderLifePath(view, actions, actionCard, esc, { strip: true, besides: bigMove().id });
   // The strip shows a move only while it is locked; the card then leaves that one out.
   const step = expansionUi.lifePathStep(view, actions).next, exclude = new Set(strip && step?.disabled ? [step.id] : []);
   return `<section class="world-map" data-localized aria-label="${esc(say("Dünya haritası", "World map", "Mapa świata"))}">${strip}${renderTools({ badges: { stories: waitingCount() }, list: renderDistrictList({ districts, place, selected, actions, regions: expansionUi.REGIONS }) })}${renderPlace({ view, actions: state.expansion ? actions.map((a) => (/^(district|world|visit|travel)/.test(a.id) ? expansionUi.translateExpansionAction(a, getLanguage()) : a)) : actions, selected, neighborhoodName: (n) => expansionUi.areaLabel(n, getLanguage()), localize: expansionUi.localizeLivingText, actionCard: (a, compact) => actionCard(a, compact, true), exclude, tall: cardTall })}</section>`;
@@ -531,7 +539,7 @@ function renderWallet() {
           .reverse()
           .map(
             (t) =>
-              `<div><span><strong>${esc(t.label)}</strong><small>${t.day}. gün · ${esc(t.account === "bank" ? "Banka" : t.account === "cash" ? "Nakit" : t.account === "debt" ? "Borç" : t.account === "arrears" ? "Gecikmiş kira" : t.account === "business" ? "İşletme kasası" : t.account === "household" ? "Ortak ev / emanet hesap" : "Hesap")}</small></span><b class="${t.amount >= 0 ? "income" : "expense"}">${t.amount > 0 ? "+" : ""}${money(t.amount)}</b></div>`,
+              `<div><span><strong>${esc(presentOutcome(t.label))}</strong><small>${t.day}. gün · ${esc(t.account === "bank" ? "Banka" : t.account === "cash" ? "Nakit" : t.account === "debt" ? "Borç" : t.account === "arrears" ? "Gecikmiş kira" : t.account === "business" ? "İşletme kasası" : t.account === "household" ? "Ortak ev / emanet hesap" : "Hesap")}</small></span><b class="${t.amount >= 0 ? "income" : "expense"}">${t.amount > 0 ? "+" : ""}${money(t.amount)}</b></div>`,
           )
           .join("")}</div>`
       : '<p class="empty-state">İlk hesap hareketin burada görünecek.</p>'
@@ -564,6 +572,7 @@ function renderBag() {
               a.category === "life" &&
               a.id === { groceries: "cook", snack: "snack", medicine: "medicine" }[id],
           )
+          .map(inWords)
           .map(
             (a) =>
               `<button class="secondary" data-action="${esc(a.id)}" ${a.disabled ? "disabled" : ""}>${esc(a.label)}</button>${a.disabled ? `<p class="tiny">${esc(a.reason)}</p>` : ""}`,
@@ -742,10 +751,8 @@ function renderGame() {
   // The goal's own move is marked on the rack until its first objective is done.
   const path = state.expansion && expansionUi ? expansionView().lifePath : null, step = path && !path.completed ? expansionUi.lifePathStep(expansionView(), actions).next : null, goal = step && !step.disabled ? step.id : "";
   const shown = (a) => (a && state.expansion && expansionUi ? expansionUi.translateExpansionAction(a, getLanguage()) : a);
-  // Stories and city events stop the clock; the big button leads there instead of failing.
-  const next = actions.find((a) => a.id === "calendar:next"), blocked = waiting && (!next || next.disabled) ? waiting : 0;
-  const advance = advanceMove(actions, hour);
-  const rack = event ? "" : renderRack({ state, hour, goal, home: homeDistrict(), work: workDistrict(), waiting: blocked, moves: suggestMoves(state, actions, { hour, goal, home: homeDistrict(), recent: recentMoves, besides: blocked ? "" : advance?.id }).map(shown), advance: shown(advance) });
+  const { blocked, advance } = bigMove();
+  const rack = event ? "" : renderRack({ state, hour, goal, home: homeDistrict(), work: workDistrict(), waiting: blocked, moves: suggestMoves(state, actions, { hour, goal, home: homeDistrict(), recent: recentMoves, besides: bigMove().id }).map(shown), advance: shown(advance) });
   const page = searching ? renderIntentPanel(expansionView()) : panels[tab]();
   const main = searching
     ? `<main id="main" class="play-main sheet"><div class="sheet-bar" data-localized><h2 tabindex="-1" id="panel-heading">${say("Hamle ara", "Find a move", "Znajdź ruch")}</h2><button class="icon-button sheet-close" data-intent-open aria-expanded="true" aria-label="${say("Haritaya dön", "Back to the map", "Wróć do mapy")}">${icon("close")}</button></div><div class="sheet-body" data-page="intent">${event}${page}</div></main>`
@@ -818,18 +825,34 @@ function updateScene() {
   requestAnimationFrame(measureScene);
 }
 /** Tells the table which part of the screen is free, so places are never framed behind a panel. */
+/** Measures the three tiles: a word that would have to break is set in a narrower cut instead, twice if needed. */
+function fitTiles() {
+  let titles = [...app.querySelectorAll(".now-action strong")];
+  for (const el of titles) { el.classList.remove("is-long", "is-longest"); el.style.overflowWrap = "normal"; }
+  for (const cut of ["is-long", "is-longest"]) {
+    titles = titles.filter((el) => el.scrollWidth > el.clientWidth);
+    for (const el of titles) el.classList.add(cut);
+  }
+  for (const el of app.querySelectorAll(".now-action strong")) el.style.overflowWrap = "";
+}
 function measureScene() {
+  fitTiles();
   const w = window.innerWidth, h = window.innerHeight, box = (el) => (el?.getClientRects().length ? el.getBoundingClientRect() : null);
-  const wide = w >= 960, frame = { top: 0, right: 0, bottom: 0, left: 0 };
-  const hud = box($(".topbar")), tray = box($(".tray")), sheet = box($(".sheet, .creation")), card = box($(".place-card")), event = box($(".is-open > .event-card")), strip = box($(".is-strip"));
+  const wide = w >= 960, frame = { top: 0, right: 0, bottom: 0, left: 0, covered: [] };
+  const hud = box($(".topbar")), tray = box($(".tray")), sheet = box($(".sheet, .creation")), event = box($(".is-open > .event-card")), strip = box($(".is-strip")), tools = box($(".table-tools"));
+  // On an upright phone the card ends below the buttons of the map and scrolls inside, so nothing lies half under it.
+  // Opened on a short one it takes the whole map area, and the buttons step back (table.css).
+  const place = $(".place-card"), whole = h <= 800 && place?.classList.contains("is-tall");
+  place?.style.setProperty("max-height", !wide && h > w && !whole && tray && tools ? `${Math.max(120, tray.top - tools.bottom - 16)}px` : "");
+  const card = box(place);
   if (hud) frame.top = hud.bottom;
   if (tray) frame.bottom = h - tray.top;
   if (wide) {
     const left = sheet || card;
     if (left && left.left < w / 2) frame.left = left.right;
+    if (tools) frame.covered.push([tools.left, tools.top, tools.right, tools.bottom]);
   } else if (state) {
     if (strip) frame.top = Math.max(frame.top, strip.bottom);
-    const tools = box($(".table-tools"));
     if (tools && tools.height > tools.width) frame.right = w - tools.left;
     else if (tools) frame.top = tools.bottom;
     // Held sideways, the card lies beside the free part of the map instead of below it.
@@ -1189,7 +1212,7 @@ function handleLivingControl(button) {
         description: `${payload.day}. gün ${clockText(payload.minute)} · ${payload.duration} dakika. Uygunluk ve yolculuk aynı takvimde kontrol edilir.`,
       };
     previewPayload = payload;
-    dialog.innerHTML = `<div class="dialog-inner forecast-dialog"><button class="dialog-close icon-button" data-ui="close" aria-label="Pencereyi kapat">${icon("close")}</button>${renderPreview(forecast, action)}</div>`;
+    dialog.innerHTML = `<div class="dialog-inner forecast-dialog"><button class="dialog-close icon-button" data-ui="close" aria-label="Pencereyi kapat">${icon("close")}</button>${renderPreview(forecast, inWords(action))}</div>`;
     showLocalizedDialog();
     return true;
   }
@@ -1246,7 +1269,7 @@ document.addEventListener("click", async (event) => {
     if (!action) return;
     previewPayload = null;
     const forecast = presentForecast(previewAction(state, action.id));
-    dialog.innerHTML = `<div class="dialog-inner forecast-dialog"><button class="dialog-close icon-button" data-ui="close" aria-label="Pencereyi kapat">${icon("close")}</button>${renderPreview(forecast, action)}</div>`;
+    dialog.innerHTML = `<div class="dialog-inner forecast-dialog"><button class="dialog-close icon-button" data-ui="close" aria-label="Pencereyi kapat">${icon("close")}</button>${renderPreview(forecast, inWords(action))}</div>`;
     showLocalizedDialog();
     return;
   }
@@ -1305,7 +1328,11 @@ document.addEventListener("click", async (event) => {
   }
   if (button.dataset.ui) handleUi(button.dataset.ui);
 });
+/** The small menus over the map close like any menu on a phone: with a tap somewhere else, or with Escape. */
+const closeMenus = (keep) => [...document.querySelectorAll(".table-tools details[open]")].filter((menu) => !menu.contains(keep)).map((menu) => { menu.open = false; return menu; });
+document.addEventListener("pointerdown", (event) => { closeMenus(event.target); });
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !dialog.open) closeMenus(null)[0]?.querySelector("summary").focus();
   if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-network-npc]")) {
     event.preventDefault();
     event.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));

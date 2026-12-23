@@ -21,6 +21,8 @@ const read = () => {
 const escapePattern = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // In a one-sentence pattern a gap stands for a name or an amount; one that swallows whole sentences is a wrong match.
 const severalSentences = (part) => /[.!?]\s+\p{Lu}| → /u.test(part);
+// "Title of the event: the answer given." The two halves are entries of their own.
+const TITLED = /^([^:.!?]{3,70}): (.+)$/;
 const locale = () => ({ tr: "tr-TR", en: "en-GB", pl: "pl-PL" })[language];
 export const getLanguage = () => language;
 /** Interface text written in place in all three languages; carry it in a data-localized element. */
@@ -36,6 +38,8 @@ export function number(value, digits = 0) {
 export const money = (value) => `${number(value)} ₺`;
 export const signed = (value, digits = 1) =>
   `${Math.round(Number(value) * 10 ** digits) > 0 ? "+" : ""}${number(value, digits)}`;
+/** First letter up, by the rules of the chosen language: "idź" is "Idź" in Polish, "iş" is "İş" in Turkish. */
+export const capital = (text) => { const s = String(text ?? ""); return s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1); };
 export function t(key, vars = {}) {
   let text = language === "tr" ? key : dictionary[key] || key;
   for (const [name, value] of Object.entries(vars))
@@ -80,11 +84,13 @@ function translate(value, depth = 0) {
       .match(/^(Nakit|Banka|Enerji|Tokluk|Stres|Sağlık)( [+−-]\d[\d.,\s]*(?:₺)?)$/);
     if (delta) translated = dictionary[delta[1]] + delta[2];
   }
+  const titled = !translated && depth < 5 ? TITLED.exec(text) : null, subject = titled && dictionary[titled[1]];
   if (!translated && depth < 6) {
     for (const p of patterns) {
       if (p.prefix && !text.startsWith(p.prefix)) continue;
       const match = p.regex.exec(text);
       if (!match || (!p.long && match.slice(1).some(severalSentences))) continue;
+      if (subject && match.slice(1).some((part) => part.startsWith(`${titled[1]}: `))) continue;
       translated = p.target;
       p.names.forEach((name, i) => {
         translated = translated.replaceAll(
@@ -96,6 +102,12 @@ function translate(value, depth = 0) {
       });
       break;
     }
+  }
+  if (!translated && subject) {
+    // A first sentence the catalogue knows together with its title stays in one piece; it is met below.
+    const first = text.split(/(?<=[.!?])\s+/)[0];
+    const whole = first !== text && (dictionary[first] || patterns.some((p) => p.prefix.startsWith(`${titled[1]}: `) && p.regex.test(first)));
+    if (!whole) translated = `${subject}: ${translateText(titled[2], depth + 1)}`;
   }
   if (!translated) {
     // Dates are composed by the unchanged engine; only their visible words change.

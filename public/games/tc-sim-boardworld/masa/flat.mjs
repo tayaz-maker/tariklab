@@ -124,7 +124,7 @@ export async function createFlat({ host, labels, still = false, onSelect = () =>
       const [x, y] = toScreen(...l.n.at);
       rows.push({ l, x, y: y + l.h / 2, w: l.w, h: l.h, weight: NAMES[l.n.kind][1], distance: Math.hypot(x - f.x, y - f.y) });
     }
-    const on = placeLabels(rows, { left: box.left + 4, top: box.top + 2, right: box.w - box.right - 4, bottom: box.h - box.bottom - 4 }, { max: 34 });
+    const on = placeLabels(rows, { left: box.left + 4, top: box.top + 2, right: box.w - box.right - 4, bottom: box.h - box.bottom - 4 }, { max: 34, covered: box.covered });
     for (const row of rows) {
       const show = on.has(row);
       if (show !== row.l.on) { row.l.on = show; row.l.el.classList.toggle("is-on", show); }
@@ -233,7 +233,7 @@ export async function createFlat({ host, labels, still = false, onSelect = () =>
     setState, focus, travel, zoom,
     fit: () => { if (shown) { goal.z = 0; limit(); wake(); } },
     look: (x, y, z) => { Object.assign(goal, { x, y, z }); Object.assign(view, goal); wake(); },
-    insets: (next) => { if (["top", "right", "bottom", "left"].some((k) => Math.abs(box[k] - next[k]) > 1)) { Object.assign(box, next); limit(); wake(); } },
+    insets: (next) => { if (["top", "right", "bottom", "left"].some((k) => Math.abs(box[k] - next[k]) > 1) || String(box.covered) !== String(next.covered)) { Object.assign(box, next); limit(); wake(); } },
     pause: (on) => { if (paused === on) return; paused = on; if (on) { cancelAnimationFrame(raf); raf = 0; } else wake(); },
     render: () => { Object.assign(view, goal); draw(); },
     info: () => ({ city: shown?.id, level: "flat", view: { ...view } }),

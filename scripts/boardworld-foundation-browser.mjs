@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 import { chromium } from 'playwright';
 import { createStaticGameServer } from './static-game-server.mjs';
 import { boardworldDestinations, chooseBoardworldDistrict, clickBoardworldControl, openBoardworldTab, revealBoardworldControl, saveBoardworldNow, selectBoardworldLanguage } from './boardworld-browser-navigation.mjs';
-import { measureBoardworldScreen } from './boardworld-browser-quality.mjs';
+import { coveredBoardworldControls, measureBoardworldScreen } from './boardworld-browser-quality.mjs';
 import { DISTRICTS, LOCATIONS } from '../public/games/tc-sim-boardworld/expansion-geography.mjs';
 
 let server, browser, base;
@@ -160,6 +160,41 @@ test('a phone shows one calm screen: few controls, readable text and no page scr
       assert.deepEqual(errors,[]);
     } finally {await context.close();}
   }
+});
+
+test('no button of the table lies under another part of the screen, upright or sideways', {timeout:120000}, async () => {
+  const {context,page,errors}=await setup({district:'istanbul:kartal'});
+  try {
+    // The tallest goal line: its move is locked and the line says why.
+    for (const id of ['district:visit:istanbul:kartal:work','district:apply','district:shift']) await action(page,id);
+    assert.equal(await page.locator('.is-strip .action-card.unavailable .action-reason').count(),1);
+    for (const language of ['tr','en','pl']) {
+      await page.setViewportSize({width:1280,height:844});
+      await selectBoardworldLanguage(page,language);
+      await page.waitForFunction(lang=>document.documentElement.lang===lang,language);
+      for (const [width,height] of [[320,568],[360,640],[390,664],[360,740],[430,739],[412,785],[390,844],[768,1024],[640,360],[667,375],[844,390],[1280,720]]) {
+        await page.setViewportSize({width,height});
+        const at=`${language}/${width}×${height}`, toggle=page.locator('.card-toggle');
+        assert.deepEqual(await coveredBoardworldControls(page),[],`${at}: card closed`);
+        if (!await toggle.isVisible()) continue;
+        await toggle.click();
+        assert.deepEqual(await coveredBoardworldControls(page),[],`${at}: card open`);
+        await page.locator('.card-toggle').click();
+      }
+    }
+    // The small menus close like menus: with a tap somewhere else, or with Escape.
+    await page.setViewportSize({width:390,height:844});
+    const menu=page.locator('.district-picker > summary');
+    await menu.click();
+    assert.equal(await page.locator('.district-picker[open]').count(),1);
+    await page.mouse.click(24,260);
+    assert.equal(await page.locator('.district-picker[open]').count(),0,'a tap elsewhere closes the list');
+    await menu.click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.district-picker[open]').count(),0,'Escape closes the list');
+    assert.equal(await menu.evaluate(el=>el===document.activeElement),true,'focus returns to its button');
+    assert.deepEqual(errors,[]);
+  } finally {await context.close();}
 });
 
 test('World intent actions synchronize clean v7 tabs and preserve stale-write protection', {timeout:60000}, async () => {
@@ -323,14 +358,17 @@ test('regional work guidance safely advances to the next shift through visible c
     await action(page,'district:apply');
     await action(page,'district:shift');
     const before=await inspect(page);
-    for (const [language,label] of [['en','Advance to the shift'],['pl','Przejdź do zmiany'],['tr','Vardiyaya veya önemli ana ilerle']]) {
+    // The big button moves time to the next event, here the next shift; the goal line does not repeat it.
+    for (const [language,label] of [['en','Advance\\s+to the next event'],['pl','Dalej\\s+do ważnej chwili'],['tr','İlerle\\s+sıradaki ana']]) {
       await selectBoardworldLanguage(page,language);
       await page.waitForFunction(lang=>document.documentElement.lang===lang,language);
-      const control=page.locator('[data-life-path] [data-action="calendar:next"]:visible');
-      assert.ok(await control.count(),'context offers safe advance');
+      const control=page.locator('.advance[data-now-action="calendar:next"]:visible');
+      assert.equal(await control.count(),1,'context offers safe advance');
       assert.match(await control.innerText(),new RegExp(label));
+      assert.equal(await page.locator('[data-life-path] [data-action="calendar:next"]:visible').count(),0,'and offers it once');
     }
-    await action(page,'calendar:next');
+    const advanced=await actionResult(page,page.locator('.advance'));
+    assert.ok(advanced?.ok && advanced.saved,'calendar:next: completed and saved');
     const after=await inspect(page);
     assert.equal(after.time,1440+360,'advance stops at the next workplace opening');
     assert.ok(after.player.hunger<before.player.hunger && after.player.energy<before.player.energy);
