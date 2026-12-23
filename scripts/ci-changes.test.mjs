@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
 import { classifyChanges } from "./ci-changes.mjs";
+import { plan } from "./ci-test-plan.mjs";
 
 test("docs and Markdown evidence do not select game suites", () => {
   const result = classifyChanges([
@@ -99,4 +101,20 @@ test('hosting-only changes retain common unit guards without unrelated game brow
   assert.equal(result.docs,'false');
   assert.equal(result.full,'false');
   assert.equal(result.browser,'false');
+});
+test("SOCIAL ENGINE's own folders select its own page; anything shared beside them still selects every game", () => {
+  const own = ["src/games/social-engine/ui/app.ts", "public/games/social-engine/index.html", "scripts/social-engine/bot.mjs", "scripts/social-engine-core.test.mjs", "docs/social-engine/HANDOFF.md"];
+  const result = classifyChanges(own);
+  assert.equal(result.routes, "social-engine");
+  assert.equal(result.browser, "true", "the responsive check still walks through its page");
+  for (const key of ["full", "docs", "tc", "devlet", "duel", "campaign", "balance"]) assert.equal(result[key], "false", key);
+  for (const shared of ["package-lock.json", "src/routes/oyna.social-engine.tsx", "public/games/shared/canlilik/social-engine.js", ".github/workflows/social-engine-quality.yml", "scripts/social-engine-other.mjs"])
+    assert.equal(classifyChanges([...own, shared]).full, "true", shared);
+});
+test("every unit test that reads SOCIAL ENGINE still runs when only SOCIAL ENGINE changes", () => {
+  const files = readdirSync("scripts").filter((f) => f.endsWith(".test.mjs"));
+  const selected = new Set(plan(files, { full: false, routes: ["social-engine"], shard: 0, shards: 1 }));
+  const readers = files.filter((f) => readFileSync(`scripts/${f}`, "utf8").includes("social-engine"));
+  assert.ok(readers.length > 3);
+  assert.deepEqual(readers.filter((f) => !selected.has(f)), []);
 });
