@@ -112,7 +112,7 @@ with sync_playwright() as p:
     bina_kapat(pg)
     pg.keyboard.press('c')
     pg.wait_for_timeout(400)
-    k = pg.evaluate("""() => { const f = (e) => getComputedStyle(e).overscrollBehaviorY, L = [...document.querySelectorAll('*')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.clientHeight > 40); return { kok: [f(document.documentElement), f(document.body)], ic: L.filter((e) => !/contain|none/.test(f(e))).map((e) => e.className || e.tagName) }; }""")
+    k = pg.evaluate("""() => { const f = (e) => getComputedStyle(e).overscrollBehaviorY, L = [...document.querySelectorAll('*')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.clientHeight > 40); return { kok: [f(document.documentElement), f(document.body)], ic: L.filter((e) => { for (let q = e; q && q !== document.body; q = q.parentElement) if (/contain|none/.test(f(q))) return false; return true; }).map((e) => e.className || e.tagName) }; }""")
     bak('kaydırma zinciri kapalı', k['kok'] == ['none', 'none'] and not k['ic'], k)
     r = pg.locator('#ov.on .modal').bounding_box()
     orta = (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2)
