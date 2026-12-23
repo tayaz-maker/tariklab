@@ -139,6 +139,7 @@ export function arrangeLifeDesk(view, text) {
   if (view === "finance") {
     managementDeck(layout, [...main.querySelectorAll(".panel")].filter((panel) => panel.querySelector(".history")), text("Hesap dökümü", "Account statement"));
     const deck = document.querySelector("details.management-deck");
-    if (deck) main.append(deck);
+    // Wide screens keep the account open beside the rest; a phone finds it folded at the end.
+    if (deck) { (main.querySelector(".para-iki > :last-child") || main).append(deck); deck.open = matchMedia("(min-width: 1100px)").matches; }
   }
 }

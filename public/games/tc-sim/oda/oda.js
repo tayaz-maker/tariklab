@@ -99,7 +99,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   { const t = tex("tul", () => D.tul(), [2, 1]); M.tul = quiet(new T.MeshStandardMaterial({ map: t, transparent: true, ...ORT.double, depthWrite: false, roughness: 1, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25 }), 3); }
   const insanM = { insan: insanMalzemesi(T), ten: M.ten, deri: M.deri, mat: M.mat, isik: M.isik, kumas: std({ roughness: 0.92 }), sac: std({ roughness: 0.55, ...ORT.double }), goz: std({ roughness: 0.12 }) };
   const windy = { value: 1 }, clock = { value: 0 };
-  M.vitrin = new T.MeshStandardMaterial({ color: 0xffffff, map: tex("vitrin", vitrinCami), roughness: 0.25, emissive: 0xffd9a0, emissiveIntensity: 0.12 });
+  M.vitrin = new T.MeshStandardMaterial({ color: 0xffffff, map: tex("vitrin", vitrinCami), roughness: 0.25, emissive: 0xffd9a0, emissiveMap: tex("vitrin", vitrinCami), emissiveIntensity: 0.12 }); M.yanan = std({ roughness: 0.3, emissive: 0xffb45c, emissiveIntensity: 0 });
   M.perde = std({ roughness: 0.96, ...ORT.double });
   // The curtains share the breeze of the window: still at the rail, loose at the hem.
   for (const [m, reach] of [[M.tul, 0.05], [M.perde, 0.014]]) m.onBeforeCompile = (sh) => {
@@ -289,7 +289,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
       kagit: (key, make) => { const name = `m-${key}`; M[name] ??= new T.MeshStandardMaterial({ roughness: 0.8, map: tex(name, make) }); return name; },
       zemin: (key, make, w, z, x, y, zz, rep) => { const m = new T.Mesh(plane(w, z), new T.MeshStandardMaterial({ map: tex(`z-${key}`, make, rep), roughness: 0.92 })); m.rotation.x = -RY; m.position.set(x, y + 0.002, zz); m.receiveShadow = true; g.add(m); },
     });
-    lampAt = [0.4, 2.0, 0.4]; tvAt = null; stove.intensity = 0; anchorsAt = { orta: [set.bak[0], set.bak[1], set.bak[2]] };
+    lampAt = set.acik ? [-0.2, 0.72, -1.62] : [0.4, 2.0, 0.4]; tvAt = null; stove.intensity = 0; anchorsAt = { orta: [set.bak[0], set.bak[1], set.bak[2]] };
     g.add(b.build(M)); scene.add(g);
   }
   function hands({ r }) {
@@ -383,7 +383,8 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   function applyLight(g) {
     light = isikAt(g, { grey: desc?.weather === "acik" ? 0 : desc?.weather === "bulut" ? 0.55 : 0.8, winter: mevsimOf(desc?.month || 1) === "kis" ? 1 : 0 });
     sun.color.set(light.sun); sun.intensity = light.si * (desc?.set?.acik ? 0.66 : 1); sun.position.set(...light.at); sky.color.set(light.sky); sky.groundColor.set(light.up); sky.intensity = light.ki; scene.environmentIntensity = light.en;
-    avize.intensity = desc?.set?.acik ? 0 : light.avize; scene.background = (gok ??= new T.Color()).copy(manzara.U.uLow.value).multiplyScalar(0.9 - light.night * 0.84); fill.intensity = light.fi * (desc?.set?.acik ? 1.6 : 1); avize.color.set(light.avizeRenk); lamp.intensity = light.lamp; lamp.position.set(...lampAt); M.abajur.emissiveIntensity = 0.06 + light.lamp * 0.16; manzara.light(light);
+    const disari = Boolean(desc?.set?.acik); avize.intensity = disari ? light.night * 46 : light.avize; // outside the same light is the street lamp
+    avize.position.set(...(disari ? [1.9, 3.3, 1.5] : [1.0, 2.86, 0.62])); avize.target.position.set(...(disari ? [0.1, 0.8, -1.15] : [0.75, 0, 0.4])); avize.target.updateMatrixWorld(); scene.background = (gok ??= new T.Color()).copy(manzara.U.uLow.value).multiplyScalar(0.9 - light.night * 0.84); fill.intensity = light.fi * (desc?.set?.acik ? 1.6 : 1); avize.color.set(light.avizeRenk); lamp.intensity = light.lamp * (disari ? 0.6 : 1); lamp.position.set(...lampAt); M.abajur.emissiveIntensity = 0.06 + light.lamp * 0.16; M.vitrin.emissiveIntensity = 0.12 + light.night * 1.15; M.yanan.emissiveIntensity = light.night * 0.95; manzara.light(light);
     { const clear = desc?.weather === "acik" ? 1 : 0.12, ic = desc && !desc.set?.acik ? 1 : 0, [x, y, z] = light.at, q = sun.target.position, l = Math.hypot(q.x - x, q.y - y, q.z - z); huzme.material.uniforms.dir.value = [(q.x - x) / l, (q.y - y) / l, (q.z - z) / l]; huzme.material.uniforms.tone.value.set(light.sun); huzme.material.uniforms.guc.value = light.si * 0.0028 * clear * ic * (1 - light.night); toz.material.uniforms.tone.value.set(light.sun); toz.material.uniforms.guc.value = (0.1 + light.si * 0.03 * clear) * ic * (1 - light.night * 0.6); huzme.visible = toz.visible = ic > 0; } M.tul.emissiveIntensity = 0.26 * (1 - light.night * 0.9);
     shadowsDirty = true;
   }
@@ -511,7 +512,18 @@ export async function createOda({ host, three, still = false, quality = "auto", 
 }
 
 const yunOrgu = () => D.canvas(256, 256, (g, w) => { const c = ["#c8332b", "#e9b44c", "#2f6f86", "#f2efe6", "#5c7a45", "#8a3b5c"], s = w / 4; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = "#2a211d"; g.fillRect(x * s, y * s, s, s); for (let k = 0; k < 4; k++) { const q = 4 + k * 7; g.fillStyle = c[(x * 3 + y * 5 + k) % c.length]; g.fillRect(x * s + q, y * s + q, s - q * 2, s - q * 2); } } });
-const vitrinCami = () => D.canvas(256, 128, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, "#f3dfb2"); q.addColorStop(1, "#8a6a48"); g.fillStyle = q; g.fillRect(0, 0, w, h); const c = ["#b5432f", "#2f6f86", "#e9b44c", "#5c7a45", "#f2efe6"]; for (let y = 0; y < 3; y++) { g.fillStyle = "#5a3a28"; g.fillRect(0, 38 + y * 38, w, 5); for (let i = 0; i < 17; i++) { g.fillStyle = c[(i * 3 + y) % 5]; const hh = 14 + ((i * 7 + y * 5) % 12); g.fillRect(6 + i * 15, 38 + y * 38 - hh, 10, hh); } } });
+const vitrinCami = () => D.canvas(512, 256, (g, w, h) => {
+  const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, "#fbe8bd"); q.addColorStop(1, "#a07b52"); g.fillStyle = q; g.fillRect(0, 0, w, h);
+  const c = ["#b5432f", "#2f6f86", "#e9b44c", "#5c7a45", "#f2efe6", "#8a3b5c", "#d97b3a"];
+  for (let y = 0; y < 3; y++) { const taban = 80 + y * 78; g.fillStyle = "rgba(60,34,20,.22)"; g.fillRect(0, taban - 66, w, 12);
+    for (let i = 0; i < 21; i++) { const k = Math.floor((i + y * 2) / 4), tur = (k * 3 + y) % 4, x = 12 + i * 24, renk = c[(k * 3 + y * 2) % 7]; if ((i * 7 + y * 5) % 19 === 4) continue; g.fillStyle = renk;
+      if (tur === 0) { g.fillRect(x, taban - 44, 20, 44); g.fillStyle = "rgba(255,255,255,.72)"; g.fillRect(x + 3, taban - 30, 14, 13); }
+      else if (tur === 1) { g.beginPath(); g.roundRect(x + 3, taban - 36, 14, 36, 4); g.fill(); g.fillRect(x + 7, taban - 54, 6, 20); g.fillStyle = "#f7f2e6"; g.fillRect(x + 3, taban - 24, 14, 11); }
+      else if (tur === 2) { g.beginPath(); g.roundRect(x + 1, taban - 27, 18, 27, 3); g.fill(); g.fillStyle = "#d9dcdc"; g.fillRect(x + 1, taban - 29, 18, 4); g.fillStyle = "rgba(255,255,255,.75)"; g.fillRect(x + 1, taban - 19, 18, 7); }
+      else { g.beginPath(); g.roundRect(x, taban - 38, 21, 38, 8); g.fill(); g.fillStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.arc(x + 10.5, taban - 18, 6, 0, 7); g.fill(); } }
+    g.fillStyle = "#5a3a28"; g.fillRect(0, taban, w, 8); g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(0, taban, w, 2); }
+  g.fillStyle = "rgba(255,255,255,.1)"; g.beginPath(); g.moveTo(60, 0); g.lineTo(150, 0); g.lineTo(40, h); g.lineTo(-50, h); g.fill();
+});
 const ciniTabak = () => D.canvas(128, 128, (g) => { g.fillStyle = "#f7f3ea"; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.strokeStyle = "#1f5d8c"; g.lineWidth = 7; g.beginPath(); g.arc(64, 64, 54, 0, 7); g.stroke(); for (let i = 0; i < 8; i++) { const a = i * 0.785; g.fillStyle = i % 2 ? "#b8322a" : "#1f6f78"; g.beginPath(); g.ellipse(64 + Math.cos(a) * 28, 64 + Math.sin(a) * 28, 15, 7, a, 0, 7); g.fill(); } g.fillStyle = "#1f5d8c"; g.beginPath(); g.arc(64, 64, 11, 0, 7); g.fill(); });
 const fayans = () => D.canvas(128, 128, (g) => { g.fillStyle = "#e9e4d8"; g.fillRect(0, 0, 128, 128); g.fillStyle = "#f8f5ec"; for (const [x, y] of [[2, 2], [66, 2], [2, 66], [66, 66]]) g.fillRect(x, y, 60, 60); });
 const gazeteKagidi = () => D.canvas(256, 192, (g, w, h) => { g.fillStyle = "#ece7da"; g.fillRect(0, 0, w, h); g.fillStyle = "#b81d1d"; g.fillRect(12, 10, 104, 20); g.fillRect(140, 10, 104, 9); g.fillStyle = "#2b2724"; for (const x of [12, 140]) { g.fillRect(x, 38, 104, 8); g.fillRect(x, 50, 78, 8); for (let i = 0; i < 15; i++) { g.fillStyle = "rgba(43,39,36,.5)"; g.fillRect(x, 70 + i * 8, 48, 3); if (i > 6) g.fillRect(x + 56, 70 + i * 8, 48, 3); } g.fillStyle = "#8f9aa0"; g.fillRect(x + 56, 68, 48, 50); g.fillStyle = "#2b2724"; } });

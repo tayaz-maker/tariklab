@@ -2,7 +2,7 @@
 import { ikon } from "./ikon.js?v=10";
 
 /** A fold: the title and a number stay visible, the rest waits. */
-export const kat = (title, body, { acik = false, sayi = "", cls = "" } = {}) => (body ? `<details class="kat${cls ? ` ${cls}` : ""}"${acik ? " open" : ""}><summary><span>${title}</span>${sayi === "" ? "" : `<b>${sayi}</b>`}</summary><div class="kat-ic">${body}</div></details>` : "");
+export const kat = (title, body, { acik = false, sayi = "", cls = "", simge = "" } = {}) => (body ? `<details class="kat${cls ? ` ${cls}` : ""}"${acik ? " open" : ""}><summary>${simge ? ikon(simge) : ""}<span>${title}</span>${sayi === "" ? "" : `<b>${sayi}</b>`}</summary><div class="kat-ic">${body}</div></details>` : "");
 /** One line of a list: picture, name, a line below, something at the end. */
 export const satir = ({ simge = "", resim = "", raf = "ev", ad, alt = "", son = "", sonAlt = "" }) => `${resim ? `<span class="satir-resim${simge ? " ikonlu" : ""}"><img src="${resim}" alt="" loading="lazy" decoding="async" draggable="false">${simge ? ikon(simge) : ""}</span>` : simge ? `<span class="oneri-simge s-${raf}">${ikon(simge)}</span>` : ""}<span class="satir-ad"><strong>${ad}</strong>${alt ? `<small>${alt}</small>` : ""}</span>${son || sonAlt ? `<span class="satir-son"><b>${son}</b>${sonAlt ? `<small>${sonAlt}</small>` : ""}</span>` : ""}`;
 /** A bar with its number; `kotu` marks a value that hurts. */
