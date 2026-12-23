@@ -11,6 +11,8 @@ import { flatChecks } from "./flat.mjs";
 import { crewChecks } from "./crew.mjs";
 import { eldenChecks } from "./elden.mjs";
 import { shareChecks } from "./share.mjs";
+import { saveChecks } from "./saves.mjs";
+import { worstMust } from "./worst.mjs";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -704,6 +706,9 @@ try {
   report.checks.elden = await eldenChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over
   report.checks.share = await shareChecks(browser, base, out);
+  // the worst a browser can do to a life, and the worst a life can hold: too much of everything, nothing, one of each
+  report.checks.saves = await saveChecks(browser, base, out);
+  report.checks.worst = await worstMust(browser, base, out);
 
   // ---- a player who once chose the old 3D view: the choice is forgotten and the game draws as usual ----
   {

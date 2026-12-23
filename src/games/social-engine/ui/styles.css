@@ -808,6 +808,16 @@ body[data-touch] .dash span { width: 56px; }
   .fight .log { max-height: 48px; }
   .title:has(#creator:not([hidden])) { padding: 6px calc(6px + var(--sar)) 6px calc(6px + var(--sal)); }
 }
+/* the first page on its side: the name on the left, and the way in beside it, not under the fold */
+@media (max-height: 480px) and (min-width: 600px) {
+  .brand { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 28px; max-width: none; }
+  .brand h1 { grid-area: 2 / 1 / 6 / 2; }
+  .brand .welcome { grid-area: 1 / 2; margin-top: 0; }
+  .brand .place { grid-area: 2 / 2; }
+  .brand .pitch { grid-area: 3 / 2; margin: 8px 0 4px; font-size: 14.5px; line-height: 1.4; }
+  .brand .menu { grid-area: 4 / 2; }
+  .brand #boot { grid-area: 5 / 2; margin: 6px 0 0; }
+}
 /* whoever asked their device for less motion: everything is simply there, at once. One rule for the whole game, so that
    nothing added later can forget it (the shared layer outside #game has its own) */
 @media (prefers-reduced-motion: reduce) {
