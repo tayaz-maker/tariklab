@@ -42,7 +42,8 @@ function bevelBox(w, h, d, r) {
   return { pos, nor, uv, idx };
 }
 /** A turned shape: profile rows are [radius, height]; `from`/`to` cut a slice of the turn. */
-function turned(profile, sides, from = 0, to = TAU) {
+function turned(rows0, sides, from = 0, to = TAU) {
+  const profile = rows0[0][1] > rows0[rows0.length - 1][1] ? [...rows0].reverse() : rows0; // always read upwards, or the skin faces inwards
   const pos = [], nor = [], uv = [], idx = [], rows = profile.length;
   for (let i = 0; i < rows; i++) {
     const [r, y] = profile[i], a = profile[Math.max(0, i - 1)], b = profile[Math.min(rows - 1, i + 1)];

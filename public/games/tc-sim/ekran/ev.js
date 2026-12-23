@@ -10,7 +10,7 @@ import { firsat, oneriler } from "./oner.js?v=10";
 import { portre } from "./portre.js?v=10";
 import { gorunumOf } from "./gorunum.js?v=10";
 import { kacir, sec, soz, tarihParca } from "./dil.js?v=10";
-import { evDonemi, evinTarifi, sahne, sahneBagla, sahneDurdur } from "./sahne.js?v=10";
+import { evDonemi, evinTarifi, kucukYol, sahne, sahneBagla, sahneDurdur } from "./sahne.js?v=10";
 
 export const ruhHali = (state) => (state.health.stress >= 65 ? "gergin" : state.health.energy < 35 || state.health.health < 35 ? "dusuk" : "iyi");
 export const kalanZaman = (state) => Math.max(0, getWeeklyActivityLimit(state) - state.weekly.used);
@@ -25,7 +25,7 @@ export function yaprak(state) {
 /** Name, age and face; opens the character page. */
 export function kimlik(state, active, ended = false) {
   const tag = ended ? "span" : "button";
-  return `<${tag} class="kimlik"${ended ? "" : ` type="button" data-view="character"${active ? ' aria-current="page"' : ""}`}><span class="kimlik-yuz">${portre(gorunumOf(state, "sen"), { ruh: ruhHali(state), zemin: "#fdfcf8" })}</span><span class="kimlik-ad"><b>${kacir(state.player.name)}</b><small>${soz(`${state.player.age} yaşında`, `${state.player.age} years old`, `${state.player.age} lat`)}</small></span></${tag}>`;
+  return `<${tag} class="kimlik"${ended ? "" : ` type="button" data-view="character"${active ? ' aria-current="page"' : ""}`}><span class="kimlik-yuz">${portre(gorunumOf(state, "sen"), { ruh: ruhHali(state), zemin: "#2b3a44" })}</span><span class="kimlik-ad"><b>${kacir(state.player.name)}</b><small>${soz(`${state.player.age} yaşında`, `${state.player.age} years old`, `${state.player.age} lat`)}</small></span></${tag}>`;
 }
 
 const BEDEN = [["enerji", "energy", ["Enerji", "Energy", "Energia"]], ["stres", "stress", ["Stres", "Stress", "Stres"]], ["saglik", "health", ["Sağlık", "Health", "Zdrowie"]]];
@@ -40,9 +40,9 @@ export function zamanHtml(state) {
   return `<div class="zaman"><span class="zaman-noktalar" aria-hidden="true">${Array.from({ length: limit }, (_, i) => `<i${i < state.weekly.used ? ' class="dolu"' : ""}></i>`).join("")}</span><b>${text}</b></div>`;
 }
 
-function oneriHtml(o, money) {
+function oneriHtml(state, o, money) {
   const kart = kararKarti(o.id);
-  return `<li><button type="button" class="oneri" data-decision="${o.id}"><span class="oneri-simge s-${kart.raf}">${ikon(kart.simge)}</span><span class="oneri-ad"><strong>${kacir(o.title)}</strong><small>${kacir(o.neden || kart.metin)}</small></span><span class="oneri-etki">${etkiHtml(etkiler(o.detail, o.id), money, 2)}</span></button></li>`;
+  return `<li><button type="button" class="oneri" data-decision="${o.id}"><span class="oneri-simge s-${kart.raf}" style="--yer:url('${kucukYol(state, kart)}')">${ikon(kart.simge)}</span><span class="oneri-ad"><strong>${kacir(o.title)}</strong><small>${kacir(o.neden || kart.metin)}</small></span><span class="oneri-etki">${etkiHtml(etkiler(o.detail, o.id), money, 2)}</span></button></li>`;
 }
 
 /** One line about the week that just ended; the whole leaf opens behind it. */
@@ -72,7 +72,7 @@ export const ESYA_YERI = { takvim: ["calendar", ["Takvim", "Calendar", "Kalendar
 export function evEkrani(state, { money, last = null, waiting = 0, rutin = [], ilk = false, bekleyen = "", yil = "" } = {}) {
   const list = oneriler(state, 3), left = kalanZaman(state), busy = Boolean(state.events.active);
   const hint = ilk && !last ? `<p class="ilk-ipucu">${soz("Bir iş seç. Bitince takvim yaprağını kopar, hafta geçsin.", "Pick something to do. Then tear off the leaf and the week goes by.", "Wybierz, co zrobisz. Potem oderwij kartkę, a tydzień minie.")}</p>` : "";
-  const body = busy ? "" : list.length ? `<ul class="oneriler">${list.map((o) => oneriHtml(o, money)).join("")}</ul>` : `<p class="hafta-doldu">${left ? soz("Bu hafta için özel bir önerim yok. Bütün kararlara bakabilir ya da haftayı bitirebilirsin.", "No special advice this week. Look through all decisions or end the week.", "W tym tygodniu bez szczególnych rad. Przejrzyj decyzje albo zakończ tydzień.") : soz("Hepsi bu kadar. Yaprağı kopar, yeni hafta başlasın.", "That is all for this week. Tear off the leaf and start a new one.", "To wszystko. Oderwij kartkę i zacznij nowy tydzień.")}</p>`;
+  const body = busy ? "" : list.length ? `<ul class="oneriler">${list.map((o) => oneriHtml(state, o, money)).join("")}</ul>` : `<p class="hafta-doldu">${left ? soz("Bu hafta için özel bir önerim yok. Bütün kararlara bakabilir ya da haftayı bitirebilirsin.", "No special advice this week. Look through all decisions or end the week.", "W tym tygodniu bez szczególnych rad. Przejrzyj decyzje albo zakończ tydzień.") : soz("Hepsi bu kadar. Yaprağı kopar, yeni hafta başlasın.", "That is all for this week. Tear off the leaf and start a new one.", "To wszystko. Oderwij kartkę i zacznij nowy tydzień.")}</p>`;
   const page = yil || `${zamanHtml(state)}${hint || gecenHaftaSeridi(last, money)}${body}
       <div class="ev-alt"><button type="button" class="button" data-view="decisions">${soz("Tüm kararlar", "All decisions", "Wszystkie decyzje")}</button>${rutin.length && left ? `<button type="button" class="button" id="rutin-uygula">${ikon("tekrar")}<span>${soz("Haftayı tekrarla", "Repeat the week", "Powtórz tydzień")}</span></button>` : ""}<button type="button" class="button" id="ay-ilerle" ${busy ? "disabled" : ""}>${ikon("hizli")}<span>${soz("Bir ay ilerle", "Skip a month", "Miesiąc dalej")}</span></button></div>
       ${bekleyen}`;
@@ -102,15 +102,19 @@ export function evBagla(root, state, { git }) {
   const d = evinTarifi(state), bubble = document.createElement("p"), tag = document.createElement("span");
   bubble.className = "balon"; bubble.hidden = true; tag.className = "esya-adi"; tag.hidden = true; box.append(bubble, tag);
   let who = "", until = 0, hover = "";
-  const place = (el, at) => { if (!at) return; const w = box.clientWidth, half = Math.min(el.offsetWidth / 2 + 6, w / 2); el.style.transform = `translate(${Math.round(Math.min(w - half, Math.max(half, at[0])))}px, ${Math.round(Math.max(26, at[1]))}px) translate(-50%, -100%)`; };
+  let kenar = [0, 0, 0, 0];
+  const place = (el, at) => { if (!at) return; const w = box.clientWidth, half = Math.min(el.offsetWidth / 2 + 8, w / 2); el.style.transform = `translate(${Math.round(Math.min(w - half - (kenar[2] ? kenar[2] + 44 : 0), Math.max(half + kenar[0], at[0])))}px, ${Math.round(Math.max(44 + kenar[1], at[1] - 8))}px) translate(-50%, -100%)`; };
   const frameStep = () => {
     const at = sahne.noktalar(); if (!at) return;
     const seen = {};
-    for (const pin of pins) { const p = at[pin.dataset.yer]; if (!p) { pin.hidden = true; continue; } const n = (seen[pin.dataset.yer] = (seen[pin.dataset.yer] || 0) + 1); place(pin, [p[0], p[1] - (n - 1) * 34]); }
+    for (const pin of pins) { const p = at[pin.dataset.yer]; if (!p) { pin.hidden = true; continue; } const n = (seen[pin.dataset.yer] = (seen[pin.dataset.yer] || 0) + 1); place(pin, [p[0], p[1] - (n - 1) * 44]); }
     if (hover && at[hover]) place(tag, at[hover]);
     if (who) { const p = sahne.bas(who); if (!p || performance.now() > until) { who = ""; bubble.hidden = true; } else place(bubble, p); }
   };
-  sahneBagla(frame, d, { onFrame: frameStep });
+  // The room is framed in what the header, the hand of the week and the dials leave free.
+  const bosluk = () => (kenar = (() => { const r = frame.getBoundingClientRect(), k = root.querySelector(".ev-kagit")?.getBoundingClientRect(), wide = matchMedia("(min-width: 1000px)").matches; return !k || !r.width ? [0, 0, 0, 0] : wide ? [92, 40, Math.max(0, r.right - k.left - 40), 0] : [0, 34, 0, Math.max(0, r.bottom - k.top - 6)]; })());
+  sahneBagla(frame, d, { onFrame: frameStep, pay: bosluk() });
+  const olc = () => sahne.pay(...bosluk()); window.addEventListener("resize", olc);
   const off = sahne.dinle(() => { sahneEl.classList.toggle("canli", sahne.canli); requestAnimationFrame(frameStep); });
   sahneEl.classList.toggle("canli", sahne.canli); requestAnimationFrame(frameStep);
   // Now and then somebody at home says something.
@@ -129,7 +133,7 @@ export function evBagla(root, state, { git }) {
   const move = (e) => { if (e.pointerType !== "mouse") return; const k = near(e); if (k === hover) return; hover = k; tag.hidden = !k; frame.style.cursor = k ? "pointer" : ""; if (k) { tag.textContent = sec(ESYA_YERI[k][1]); frameStep(); } };
   const leave = () => { hover = ""; tag.hidden = true; };
   frame.addEventListener("pointerdown", down); frame.addEventListener("pointerup", up); frame.addEventListener("pointermove", move); frame.addEventListener("pointerleave", leave);
-  temizle = () => { off(); clearInterval(baloncu); frame.removeEventListener("pointerdown", down); frame.removeEventListener("pointerup", up); frame.removeEventListener("pointermove", move); frame.removeEventListener("pointerleave", leave); };
+  temizle = () => { off(); window.removeEventListener("resize", olc); clearInterval(baloncu); frame.removeEventListener("pointerdown", down); frame.removeEventListener("pointerup", up); frame.removeEventListener("pointermove", move); frame.removeEventListener("pointerleave", leave); };
 }
 
 /** The old leaf comes off and falls; the new one was already underneath. */

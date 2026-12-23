@@ -1,5 +1,5 @@
 /**
- * The people of the room: small wooden-toy figures with real joints.
+ * The people of the room: sculpted figures with real joints, faces and hands.
  * A figure is told where to be and what to do; it walks there and does it.
  */
 import { Yapi } from "./yapi.js";
@@ -10,86 +10,129 @@ export const SAC = { siyah: 0x231b18, kahve: 0x4a2f22, kumral: 0x7a5636, kizil: 
 const BOY = { bebek: [0.62, 1.5], cocuk: [1.02, 1.3], ergen: [1.44, 1.1], yetiskin: [1.62, 1], yasli: [1.55, 1] };
 const LEG = 0.7;
 
+/** A smooth closed form given by a function of direction; normals are measured on the form itself. */
+function form(at, W, H, top = 0, bottom = () => Math.PI, light = 0) {
+  const pos = [], nor = [], uv = [], idx = [], e = 0.004;
+  const p = (a, t) => { const s = Math.sin(a); return at(s * Math.cos(t), Math.cos(a), s * Math.sin(t), t); };
+  for (let i = 0; i <= H; i++) for (let j = 0; j <= W; j++) {
+    const t = (j / W) * Math.PI * 2, end = bottom(t), from = typeof top === "function" ? top(t) : top, a = Math.max(0.0005, from + (end - from) * (i / H)), q = p(a, t), n = Math.min(Math.PI - 0.01, Math.max(0.01, a)), u = p(n + e, t), v = p(n, t + e), o = p(n, t);
+    const ax = u[0] - o[0], ay = u[1] - o[1], az = u[2] - o[2], bx = v[0] - o[0], by = v[1] - o[1], bz = v[2] - o[2]; let nx = by * az - bz * ay, ny = bz * ax - bx * az, nz = bx * ay - by * ax; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; if (nx * o[0] + ny * o[1] + nz * o[2] < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    pos.push(...q); nor.push(nx, ny + light, nz); uv.push(0, 0);
+  }
+  for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) { const a = i * (W + 1) + j, b = a + W + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  return { pos, nor, uv, idx };
+}
+const bell = (d, w) => Math.exp(-(d * d) / (2 * w * w)), ramp = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** The skull: brow, cheeks, jaw and a small nose in one skin. */
+function yuz(woman, child, wide) {
+  const jaw = child ? 0.13 : woman ? 0.25 : 0.15, nose = child ? 0.016 : woman ? 0.02 : 0.027, full = child ? 0.012 : 0.007;
+  return (dx, dy, dz) => {
+    const low = Math.max(0, -dy), rx = 0.121 * wide * (1 - jaw * low ** 1.4), x = dx * rx;
+    let y = dy * (dy > 0 ? 0.142 : child ? 0.132 : 0.146), z = dz * (dz > 0 ? 0.124 : 0.134) * (1 - 0.1 * low ** 2);
+    const front = Math.max(0, dz);
+    z += front * (nose * bell(x, 0.0155) * bell(y + 0.024, 0.019) + nose * 0.45 * bell(x, 0.012) * bell(y - 0.008, 0.024) + 0.005 * bell(y - 0.05, 0.022) - 0.011 * (bell(x - 0.046, 0.02) + bell(x + 0.046, 0.02)) * bell(y - 0.012, 0.019) + full * (bell(x - 0.062, 0.03) + bell(x + 0.062, 0.03)) * bell(y + 0.04, 0.03) + (child ? 0.004 : 0.01) * bell(x, 0.03) * bell(y + 0.118, 0.022) + 0.004 * bell(x, 0.02) * bell(y + 0.066, 0.01));
+    return [x, y, z];
+  };
+}
+
 function build(T, material, look) {
   const skin = TEN[look.ten ?? 1], hair = SAC[look.sac] ?? look.sac ?? SAC.siyah, top = look.ust ?? 0x3f6277, low = look.alt ?? 0x37404d, shoe = look.ayak ?? 0x4a3227;
-  const part = (draw) => { const b = new Yapi(T, 3); draw(b); const g = b.build({ ten: material }); g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g; };
-  const J = {}, root = new T.Group();
+  const part = (draw) => { const b = new Yapi(T, 3); draw(b); const g = b.build(material); g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g; };
+  const J = {}, root = new T.Group(), J0 = { jitter: 0 };
   J.hips = new T.Group(); J.hips.position.y = LEG; root.add(J.hips);
-  const woman = look.kadin, wide = look.genis ? 1.16 : 1, skirt = look.etek;
+  const woman = look.kadin, child = look.boy === "cocuk" || look.boy === "bebek", old = look.boy === "yasli", wide = look.genis ? 1.14 : 1, skirt = look.etek, outer = look.hirka ?? top, tint = (c, k) => { const f = (v) => Math.min(255, Math.max(0, Math.round(v * k))); return (f((c >> 16) & 255) << 16) | (f((c >> 8) & 255) << 8) | f(c & 255); };
   J.torso = part((b) => {
-    const s = woman ? [[0.001, -0.02], [0.118, -0.02], [0.128, 0.05], [0.105, 0.2], [0.125, 0.33], [0.12, 0.43], [0.075, 0.49], [0.04, 0.505]] : [[0.001, -0.02], [0.115, -0.02], [0.122, 0.06], [0.122, 0.2], [0.142, 0.35], [0.138, 0.44], [0.08, 0.495], [0.042, 0.51]];
-    b.turn("ten", top, s, [0, 0, 0], { sides: 18, scale: [1.22 * wide, 1, 0.8 * wide], shade: 0.12, jitter: 0 });
-    b.rod("ten", skin, 0.04, 0.07, [0, 0.49, 0], { jitter: 0 });
-    if (look.yaka) b.turn("ten", look.yaka, [[0.07, 0.47], [0.078, 0.49], [0.052, 0.515]], [0, 0, 0], { sides: 14, scale: [1.1, 1, 0.9], jitter: 0 });
-    if (look.hirka) b.turn("ten", look.hirka, s.slice(1, 7).map(([r, y]) => [r + 0.011, y]), [0, 0, 0], { sides: 18, from: 2.02, to: 7.4, scale: [1.22 * wide, 1, 0.8 * wide], shade: 0.12, jitter: 0 });
-    if (look.onluk) b.box("ten", look.onluk, [0.2, 0.34, 0.02], [0, -0.12, 0.112], { r: 0.008, jitter: 0 });
-    if (!skirt) b.turn("ten", low, [[0.001, -0.075], [0.09, -0.07], [0.125, -0.03], [0.122, 0.03]], [0, 0, 0], { sides: 16, scale: [1.2 * wide, 1, 0.82 * wide], jitter: 0 });
+    const s = woman ? [[0.001, -0.03], [0.112, -0.03], [0.122, 0.01], [0.118, 0.07], [0.101, 0.18], [0.112, 0.27], [0.128, 0.345], [0.124, 0.41], [0.104, 0.455], [0.066, 0.487], [0.046, 0.5]] : [[0.001, -0.03], [0.114, -0.03], [0.12, 0.02], [0.118, 0.1], [0.122, 0.2], [0.136, 0.3], [0.146, 0.38], [0.14, 0.435], [0.112, 0.472], [0.068, 0.498], [0.048, 0.508]];
+    const cut = [1.24 * wide, 1, 0.84 * wide];
+    b.turn("kumas", top, s, [0, 0, 0], { sides: 32, scale: cut, shade: 0.14, ...J0 });
+    b.turn("kumas", tint(top, 0.86), [[0.06, -0.034], [0.113, -0.034], [0.124, -0.026], [0.125, 0.0], [0.114, 0.01]], [0, 0, 0], { sides: 28, scale: cut, ...J0 });
+    b.turn("ten", skin, [[0.05, 0.44], [0.041, 0.5], [0.04, 0.57]], [0, 0, 0.004], { sides: 18, ...J0 });
+    if (look.yaka) b.turn("kumas", look.yaka, [[0.066, 0.478], [0.072, 0.505], [0.056, 0.532], [0.05, 0.53]], [0, 0, 0.002], { sides: 22, scale: [1.05, 1, 0.98], ...J0 }); else b.turn("kumas", tint(top, 0.84), [[0.062, 0.486], [0.062, 0.504], [0.05, 0.514], [0.046, 0.508]], [0, 0, 0.002], { sides: 22, ...J0 });
+    if (look.hirka) { b.turn("kumas", look.hirka, s.slice(1, 10).map(([r, y]) => [r + 0.011, y]), [0, 0, 0], { sides: 30, from: 1.98, to: 7.44, scale: cut, shade: 0.12, ...J0 }); for (let i = 0; i < 4; i++) b.ball("sac", tint(look.hirka, 0.55), 0.0075, [0.062, 0.05 + i * 0.085, (woman ? [0.103, 0.09, 0.098, 0.113] : [0.107, 0.11, 0.117, 0.128])[i] * wide], { w: 8, h: 6, scale: [1, 1, 0.5], ...J0 }); }
+    if (look.onluk) b.box("kumas", look.onluk, [0.2, 0.34, 0.02], [0, -0.12, 0.112], { r: 0.008, ...J0 });
+    if (!skirt) b.turn("kumas", low, [[0.001, -0.09], [0.08, -0.084], [0.118, -0.045], [0.12, 0.01]], [0, 0, 0], { sides: 26, scale: [1.2 * wide, 1, 0.86 * wide], ...J0 });
   });
   J.hips.add(J.torso);
   if (skirt) {
-    J.etek = part((b) => b.turn("ten", skirt, [[0.2, -0.42], [0.175, -0.2], [0.135, 0.0], [0.125, 0.05]], [0, 0, 0], { sides: 18, scale: [1.12, 1, 0.92], shade: 0.18, jitter: 0 }));
+    J.etek = part((b) => b.turn("kumas", skirt, [[0.196, -0.43], [0.2, -0.425], [0.172, -0.2], [0.134, -0.02], [0.12, 0.05]], [0, 0, 0], { sides: 30, scale: [1.12, 1, 0.92], shade: 0.18, ...J0 }));
     // Seated, the cloth lies over the lap and falls from the knees.
-    J.kucak = part((b) => { b.box("ten", skirt, [0.29, 0.13, 0.42], [0, -0.075, 0.15], { r: 0.055, jitter: 0 }); b.box("ten", skirt, [0.3, 0.26, 0.07], [0, -0.29, 0.335], { r: 0.03, jitter: 0, shade: 0.16 }); });
+    J.kucak = part((b) => { b.box("kumas", skirt, [0.29, 0.13, 0.42], [0, -0.075, 0.15], { r: 0.055, ...J0 }); b.box("kumas", skirt, [0.3, 0.26, 0.07], [0, -0.29, 0.335], { r: 0.03, shade: 0.16, ...J0 }); });
     J.kucak.visible = false; J.hips.add(J.etek, J.kucak);
   }
+  const face = yuz(woman, child, look.genis ? 1.05 : 1);
   J.head = part((b) => {
-    b.ball("ten", skin, 0.135, [0, 0.13, 0], { w: 20, h: 14, scale: [0.96, 1.06, 0.98], jitter: 0 });
-    b.ball("ten", skin, 0.022, [0, 0.115, 0.134], { w: 8, h: 6, jitter: 0 });
+    const C = [0, 0.142, 0], on = (x, y) => { const dy = Math.max(-1, Math.min(1, y / (y > 0 ? 0.142 : child ? 0.132 : 0.146))), dx = x / Math.max(0.02, face(1, dy, 0)[0]), dz = Math.sqrt(Math.max(0, 1 - dx * dx - dy * dy)); return face(dx, dy, dz)[2]; };
+    b.add(form(face, 44, 34), "ten", skin, C, J0);
+    { // Warmth on the cheeks, the nose and the ears, painted into the skin
+      const q = b.parts.get("ten"), warm = new T.Color(D(skin)); for (let i = 0; i < q.pos.length; i += 3) { const [x, y, z] = [q.pos[i], q.pos[i + 1] - C[1], q.pos[i + 2]], k = z > 0 ? 0.62 * bell(Math.abs(x) - 0.066, 0.024) * bell(y + 0.034, 0.021) + 0.3 * bell(x, 0.014) * bell(y + 0.026, 0.014) : 0; for (const [n, c] of [[0, warm.r], [1, warm.g], [2, warm.b]]) q.col[i + n] += (c - q.col[i + n]) * k; } }
+    const brow = look.kas ?? (old ? 0x8d8880 : hair), ey = child ? 0.004 : 0.012, ex = 0.046, er = child ? 0.0265 : woman ? 0.0245 : 0.0225;
     for (const x of [-1, 1]) {
-      b.ball("ten", 0x1f1916, 0.0135, [x * 0.047, 0.142, 0.122], { w: 8, h: 6, scale: [1, 1.25, 0.6], jitter: 0 });
-      b.box("ten", look.kas ?? hair, [0.044, 0.009, 0.012], [x * 0.048, 0.168, 0.119], { r: 0.003, rot: [0, x * 0.3, x * -0.03], jitter: 0, shade: 0 });
-      b.ball("ten", skin, 0.03, [x * 0.13, 0.125, 0], { w: 8, h: 6, scale: [0.45, 1, 0.8], jitter: 0 });
-      if (look.yanak !== false) b.ball("ten", 0xe39a86, 0.02, [x * 0.074, 0.1, 0.104], { w: 7, h: 5, scale: [1, 0.7, 0.3], jitter: 0 });
+      const ez = on(x * ex, ey) - er * 0.52, P = (dx, dy, dz) => [x * ex + dx, C[1] + ey + dy, ez + dz], look2 = -x * 0.0018;
+      b.ball("goz", 0xfbf7f0, er, P(0, 0, 0), { w: 18, h: 14, scale: [1, 1.04, 0.86], ...J0 });
+      b.ball("goz", look.goz ?? 0x4d2f1c, er * 0.7, P(look2, 0.0005, er * 0.5), { w: 16, h: 10, scale: [1, 1.05, 0.6], ...J0 });
+      b.ball("goz", 0x120c0a, er * 0.42, P(look2, 0.0005, er * 0.74), { w: 12, h: 8, scale: [1, 1.05, 0.5], ...J0 });
+      b.ball("isik", 0xffffff, er * 0.16, P(look2 + 0.0052, 0.0068, er * 0.87), { w: 8, h: 6, ...J0 });
+      // Lids: the upper one rests low, the lower one only carries the eye.
+      b.add(form((dx, dy, dz) => [dx * er * 1.1, dy * er * 1.14, dz * er * 0.98], 20, 8, 0, () => 1.12), "ten", tint(skin, 0.93), P(0, 0, 0), { rot: [old ? 0.3 : woman || child ? 0.0 : 0.1, 0, 0], ...J0 });
+      b.add(form((dx, dy, dz) => [dx * er * 1.08, dy * er * 1.12, dz * er * 0.95], 18, 6, 0, () => 0.9), "ten", tint(skin, 0.96), P(0, 0, 0), { rot: [Math.PI + 0.12, 0, 0], ...J0 });
+      { const L = []; for (let i = 0; i <= 6; i++) { const u = -0.95 + i * 0.317; L.push(P(Math.sin(u) * er * 1.09, Math.cos(u) * er * 0.3 + er * (old ? 0.22 : woman || child ? 0.46 : 0.38), Math.cos(u) * er * 0.97)); } b.bar("sac", woman ? 0x1b1311 : tint(brow, 0.6), L, woman ? 0.0032 : 0.0018, { sides: 5 }); }
+      const by = ey + er + (woman ? 0.017 : 0.014), B = (look.ruh === "gergin" ? [[-0.022, -0.0065], [-0.008, -0.001], [0.01, 0.0035], [0.026, 0.001]] : look.ruh === "dusuk" ? [[-0.022, 0.006], [-0.008, 0.0045], [0.01, 0.0], [0.026, -0.0085]] : [[-0.022, 0.001], [-0.008, 0.0045], [0.01, 0.0035], [0.026, -0.0055]]).map(([u, w]) => { const bx = x * (ex + u), yy = by + w; return [bx, C[1] + yy, on(bx, yy) + 0.001]; }); b.bar("sac", brow, B, woman ? 0.0042 : 0.0062, { sides: 6 });
+      b.ball("ten", skin, 0.031, [x * 0.12 * (look.genis ? 1.04 : 1), 0.135, -0.006], { w: 14, h: 10, scale: [0.42, 1, 0.72], ...J0 }); b.ball("ten", tint(skin, 0.82), 0.017, [x * 0.127 * (look.genis ? 1.04 : 1), 0.136, 0.004], { w: 10, h: 7, scale: [0.42, 1, 0.7], ...J0 });
+      if (woman && !child) b.ball("isik", 0xe9c46a, 0.0052, [x * 0.122, 0.1, 0.006], { w: 8, h: 6, ...J0 });
     }
-    if (look.biyik) b.ball("ten", look.biyik === true ? hair : look.biyik, 0.034, [0, 0.092, 0.127], { w: 10, h: 6, scale: [1.35, 0.42, 0.42], jitter: 0 });
-    else b.bar("ten", 0x9c4a3e, [[-0.026, 0.083, 0.119], [-0.012, 0.0745, 0.1245], [0.012, 0.0745, 0.1245], [0.026, 0.083, 0.119]], 0.0042, { sides: 5 });
-    if (look.sakal) b.ball("ten", hair, 0.115, [0, 0.075, 0.026], { w: 16, h: 9, scale: [1, 0.72, 0.98], jitter: 0 });
-    if (look.gozluk) for (const x of [-1, 1]) { const p = []; for (let i = 0; i <= 12; i++) { const a = (i / 12) * Math.PI * 2; p.push([x * 0.05 + Math.cos(a) * 0.031, 0.142 + Math.sin(a) * 0.028, 0.139]); } b.bar("ten", 0x241d1a, p, 0.0038, { sides: 5 }); }
-    const cap = (k = 1, back = 0) => b.add(hood(1.09 * k, back), "ten", hair, [0, 0.135, -0.004], { jitter: 0 });
-    const style = look.tarz || "kisa";
-    if (style === "kel") { for (const x of [-1, 1]) b.ball("ten", hair, 0.06, [x * 0.108, 0.12, -0.035], { w: 10, h: 7, scale: [0.5, 0.95, 1.1], jitter: 0 }); b.ball("ten", hair, 0.09, [0, 0.1, -0.075], { w: 12, h: 7, scale: [1.2, 0.72, 0.8], jitter: 0 }); }
-    else if (style === "yemeni") { const c = look.ortu ?? 0xb5432f; b.add(hood(1.13, 1), "ten", c, [0, 0.13, -0.004], { jitter: 0 }); b.turn("ten", c, [[0.15, -0.075], [0.125, 0.0], [0.105, 0.055]], [0, 0, -0.01], { sides: 16, jitter: 0 }); }
+    { const egri = look.ruh === "gergin" ? 0.0004 : look.ruh === "dusuk" ? -0.0056 : 0.0062, my = look.ruh === "dusuk" ? -0.064 : -0.068, W = woman ? 0.022 : 0.026, M = [-1, -0.5, 0, 0.5, 1].map((u) => [u * W, C[1] + my + egri * u * u, on(u * W, my + egri * u * u) + 0.0004]); if (look.biyik) { const c = look.biyik === true ? hair : look.biyik; for (const x of [-1, 1]) b.ball("sac", c, 0.022, [x * 0.016, C[1] - 0.052, on(0.016, -0.052) + 0.002], { w: 12, h: 8, scale: [1.25, 0.5, 0.5], rot: [0, x * 0.3, x * -0.22], ...J0 }); } b.bar("ten", woman ? 0xb8443f : 0x8f4a3e, M, woman ? 0.0044 : 0.0028, { sides: 6 }); if (woman) b.bar("ten", 0xc65a52, M.slice(1, 4).map(([x, y, z]) => [x, y - 0.0045, z]), 0.0036, { sides: 6 }); }
+    const over = (k, extra = 0, groove = 0, sweep = 0) => (dx, dy, dz, t) => {
+      // `sweep` lifts the front and combs it to one side; the grooves follow the comb.
+      const q = face(dx, dy, Math.min(dz, 0.5)), comb = ramp(0.25, 0.8, dy) * ramp(-0.35, 0.55, dz), side = 0.62 + 0.55 * dx, g = 1 + groove * Math.sin(t * 15 + dx * 13 * comb + dy * 7) * (0.5 + comb), up = sweep * comb * side;
+      return [q[0] * k * g + up * 0.25, q[1] * k + extra * Math.max(0, dy) + up * 0.7, dz * (dz > 0 ? 0.124 : 0.134) * k * g + up * 0.75 * Math.max(0, dz)];
+    };
+    const line = (front, back, side) => (t) => { const f = Math.max(0, Math.sin(t)), r = Math.max(0, -Math.sin(t)), c = Math.abs(Math.cos(t)); return Math.PI * (front * f ** 1.6 + back * r ** 1.2 + side * c ** 2.2) / Math.max(0.001, f ** 1.6 + r ** 1.2 + c ** 2.2); };
+    const cap = (k, extra, groove, l, sweep = 0) => b.add(form(over(k, extra, groove, sweep), 96, 26, 0, (t) => l(t) - (sweep ? 0.2 * ramp(0.2, 1, Math.sin(t)) * Math.sin(Math.cos(t) * 2.2 + 0.4) : 0)), "sac", hair, C, J0);
+    if (look.sakal) b.add(form((dx, dy, dz) => { const q = face(dx, dy, dz); return [q[0] * 1.045, q[1] * 1.045, q[2] * 1.028]; }, 60, 16, (t) => { const f = Math.max(0, Math.sin(t)), mouth = bell(Math.cos(t), 0.2) * f; return Math.PI * (0.52 + 0.1 * f ** 2 + 0.085 * mouth); }, () => Math.PI * 0.99), "sac", hair, C, J0);
+    if (look.gozluk) { for (const x of [-1, 1]) { const p = []; for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI * 2; p.push([x * ex + Math.cos(a) * 0.032, C[1] + ey - 0.002 + Math.sin(a) * 0.028, on(x * ex, ey) + 0.016]); } b.bar("goz", 0x241d1a, p, 0.0032, { sides: 6 }); b.bar("goz", 0x241d1a, [[x * 0.078, C[1] + ey + 0.004, on(0.07, ey) + 0.012], [x * 0.122, C[1] + 0.012, 0.0]], 0.0028, { sides: 5 }); } b.bar("goz", 0x241d1a, [[-0.015, C[1] + ey + 0.004, on(0.012, ey) + 0.018], [0.015, C[1] + ey + 0.004, on(0.012, ey) + 0.018]], 0.0028, { sides: 5 }); }
+    const style = look.sapka ? "sapkali" : look.tarz || "kisa";
+    if (style === "kel") b.add(form(over(1.035, 0, 0.004), 50, 8, Math.PI * 0.4, (t) => Math.PI * (0.4 + 0.27 * ramp(0.3, -0.15, Math.sin(t)))), "sac", hair, C, J0);
+    else if (style === "yemeni") { const c = look.ortu ?? 0xb5432f; b.add(form(over(1.1, 0.012), 44, 16, 0, line(0.34, 0.74, 0.66)), "kumas", c, C, J0); b.turn("kumas", c, [[0.1, -0.075], [0.136, -0.07], [0.14, -0.055], [0.116, -0.015], [0.104, 0.03], [0.1, 0.07]], [0, 0, -0.008], { sides: 32, scale: [1.02, 1, 0.94], ...J0 }); b.ball("kumas", tint(c, 0.92), 0.026, [0, -0.008, 0.108], { w: 14, h: 10, scale: [1.1, 0.8, 0.7], ...J0 }); for (const x of [-1, 1]) b.ball("kumas", c, 0.03, [x * 0.024, -0.046, 0.118], { w: 12, h: 10, scale: [0.6, 1.4, 0.4], rot: [0.2, 0, x * 0.35], ...J0 }); }
     else {
-      cap();
-      if (style === "kisa") b.ball("ten", hair, 0.06, [0.03, 0.235, 0.07], { w: 10, h: 6, scale: [1.6, 0.6, 0.8], jitter: 0 });
-      if (style === "uzun" || style === "kut") { const l = style === "uzun" ? 0.3 : 0.15; b.add(fall(l), "ten", hair, [0, 0.16, 0], { jitter: 0, shade: 0.1 }); b.ball("ten", hair, 0.07, [-0.035, 0.225, 0.075], { w: 10, h: 6, scale: [1.5, 0.55, 0.8], rot: [0, 0, 0.3], jitter: 0 }); }
-      if (style === "topuz") { b.ball("ten", hair, 0.062, [0, 0.235, -0.105], { w: 12, h: 8, jitter: 0 }); b.ball("ten", hair, 0.06, [0.02, 0.228, 0.07], { w: 10, h: 6, scale: [1.7, 0.5, 0.8], jitter: 0 }); }
-      if (style === "at") { b.bar("ten", hair, [[0, 0.21, -0.12], [0, 0.17, -0.2], [0, 0.02, -0.19]], 0.032, { sides: 9 }); b.ball("ten", hair, 0.06, [0.02, 0.228, 0.07], { w: 10, h: 6, scale: [1.7, 0.5, 0.8], jitter: 0 }); }
-      if (style === "kivircik") for (let i = 0; i < 22; i++) { const a = i * 2.4, h = 0.16 + ((i * 7) % 10) * 0.012, r = 0.125 * Math.sqrt(Math.max(0.1, 1 - ((h - 0.13) / 0.15) ** 2)); b.ball("ten", hair, 0.043, [Math.cos(a) * r, h, Math.sin(a) * r - 0.025], { w: 7, h: 5, jitter: 0.06 }); }
+      if (style === "sapkali") cap(1.045, 0, 0.006, line(0.4, 0.66, 0.5));
+      if (style === "kisa") { cap(1.075, 0.018, 0.013, line(0.35, 0.66, 0.5), 0.05); }
+      if (style === "uzun" || style === "kut") { cap(1.085, 0.018, 0.011, line(0.36, 0.7, 0.62), 0.036); b.add(fall(style === "uzun" ? 0.34 : 0.19), "sac", hair, [0, 0.176, -0.004], { shade: 0.1, ...J0 }); }
+      if (style === "topuz") { cap(1.07, 0.012, 0.012, line(0.35, 0.69, 0.56), 0.03); b.ball("sac", hair, 0.058, [0, 0.262, -0.112], { w: 18, h: 12, ...J0 }); b.turn("sac", tint(hair, 0.7), [[0.03, -0.01], [0.04, 0], [0.03, 0.01]], [0, 0.236, -0.082], { sides: 14, rot: [-0.9, 0, 0], ...J0 }); }
+      if (style === "at") { cap(1.07, 0.012, 0.012, line(0.35, 0.69, 0.56), 0.03); b.bar("sac", hair, [[0, 0.226, -0.128], [0, 0.206, -0.196], [0, 0.11, -0.212], [0, 0.03, -0.188]], 0.034, { sides: 12 }); b.ball("sac", hair, 0.032, [0, 0.022, -0.186], { w: 12, h: 9, scale: [0.9, 1.5, 0.9], ...J0 }); }
+      if (style === "kivircik") { cap(1.06, 0.01, 0, line(0.33, 0.66, 0.52)); for (let i = 0; i < 46; i++) { const h = 1 - (i + 0.5) / 46 * 1.12, a = i * 2.39996, w = Math.sqrt(Math.max(0, 1 - h * h)), fz = Math.sin(a) * w; if (fz > 0.35 && h < 0.52) continue; b.ball("sac", hair, 0.032 + ((i * 7) % 5) * 0.002, [Math.cos(a) * w * 0.128, C[1] + 0.012 + h * 0.148, fz * 0.134], { w: 10, h: 8, ...J0 }); } }
     }
-    if (look.sapka) { b.turn("ten", look.sapka, [[0.001, 0.115], [0.09, 0.1], [0.135, 0.03], [0.137, 0]], [0, 0.2, -0.01], { sides: 18, jitter: 0 }); b.box("ten", look.sapka, [0.17, 0.014, 0.09], [0, 0.198, 0.15], { r: 0.006, rot: [0.12, 0, 0], jitter: 0 }); }
+    if (look.sapka) { b.turn("kumas", look.sapka, [[0.001, 0.112], [0.07, 0.104], [0.122, 0.072], [0.144, 0.022], [0.143, 0]], [0, 0.196, -0.006], { sides: 30, ...J0 }); b.box("kumas", tint(look.sapka, 0.85), [0.17, 0.012, 0.1], [0, 0.206, 0.155], { r: 0.006, rot: [0.14, 0, 0], ...J0 }); }
   });
   J.head.position.set(0, 0.535, 0); J.torso.add(J.head);
-  const limb = (r0, r1, l, c, end) => part((b) => { b.turn("ten", c, [[0.001, 0.012], [r0 * 0.8, 0.008], [r0, -0.02], [r1, -l + 0.01], [r1 * 0.75, -l - 0.008], [0.001, -l - 0.01]], [0, 0, 0], { sides: 12, jitter: 0 }); end?.(b); });
+  const limb = (r0, r1, l, c, end, m = "kumas") => part((b) => { b.turn(m, c, [[0.001, r0 * 0.94], [r0 * 0.5, r0 * 0.8], [r0 * 0.88, r0 * 0.42], [r0, 0], [r0 * 0.99, -l * 0.3], [r1 * 1.04, -l * 0.8], [r1, -l], [r1 * 0.7, -l - r1 * 0.62], [0.001, -l - r1 * 0.9]], [0, 0, 0], { sides: 20, ...J0 }); end?.(b); });
   for (const s of [-1, 1]) {
-    const k = s < 0 ? "R" : "L", sleeve = look.kisaKol ? skin : top;
-    J["ust" + k] = limb(0.043, 0.036, 0.24, look.hirka ?? top); J["ust" + k].position.set(s * (woman ? 0.148 : 0.168) * wide, 0.43, 0);
-    J["on" + k] = limb(0.036, 0.029, 0.21, look.hirka ?? sleeve, (b) => b.ball("ten", skin, 0.036, [0, -0.235, 0.004], { w: 10, h: 7, scale: [0.85, 1.1, 0.95], jitter: 0 })); J["on" + k].position.y = -0.24;
+    const k = s < 0 ? "R" : "L", bareArm = look.kisaKol && !look.hirka;
+    J["ust" + k] = limb(0.052, 0.0425, 0.24, outer); J["ust" + k].position.set(s * (woman ? 0.142 : 0.165) * wide, 0.418, 0);
+    J["on" + k] = limb(0.0385, 0.03, 0.2, bareArm ? skin : outer, (b) => {
+      if (!bareArm) b.turn("kumas", tint(outer, 0.84), [[0.012, -0.21], [0.031, -0.21], [0.0355, -0.204], [0.036, -0.184], [0.031, -0.174]], [0, 0, 0], { sides: 18, ...J0 });
+      b.rod("ten", skin, 0.02, 0.05, [0, -0.236, 0], { sides: 12, ...J0 }); b.ball("ten", skin, 0.032, [0, -0.252, 0.004], { w: 16, h: 12, scale: [0.62, 1.05, 0.95], ...J0 });
+      for (let i = 0; i < 4; i++) b.bar("ten", skin, [[0, -0.262, -0.017 + i * 0.0135], [-s * 0.003, -0.292 + Math.abs(i - 1.4) * 0.004, -0.017 + i * 0.014], [-s * 0.012, -0.306 + Math.abs(i - 1.4) * 0.006, -0.015 + i * 0.013]], 0.0075, { sides: 8 });
+      b.bar("ten", skin, [[0, -0.24, 0.026], [-s * 0.006, -0.262, 0.042], [-s * 0.01, -0.278, 0.043]], 0.0082, { sides: 8 });
+    }, bareArm ? "ten" : "kumas"); J["on" + k].position.y = -0.24;
     J["ust" + k].add(J["on" + k]); J.torso.add(J["ust" + k]);
-    const bare = skirt ? skin : low;
-    J["but" + k] = limb(0.066, 0.052, 0.33, skirt ? skirt : low); J["but" + k].position.set(s * 0.068 * wide, -0.01, 0);
-    J["bal" + k] = limb(0.05, 0.036, 0.31, bare, (b) => b.box("ten", shoe, [0.078, 0.06, 0.17], [0, -0.362, 0.035], { r: 0.026, jitter: 0 })); J["bal" + k].position.y = -0.33;
+    J["but" + k] = limb(0.072, 0.054, 0.33, skirt ? skirt : low); J["but" + k].position.set(s * 0.066 * wide, -0.02, 0);
+    J["bal" + k] = limb(0.053, 0.04, 0.29, skirt ? skin : low, (b) => {
+      if (!skirt) b.turn("kumas", tint(low, 0.86), [[0.041, -0.312], [0.046, -0.31], [0.046, -0.285], [0.042, -0.28]], [0, 0, 0], { sides: 18, ...J0 });
+      b.rod("ten", skirt ? skin : 0x2b2a2e, 0.026, 0.06, [0, -0.35, 0], { sides: 12, ...J0 });
+      b.add(form((x, y, z) => [x * (0.04 + 0.006 * z), y > 0 ? y * (0.05 - 0.022 * ramp(-0.2, 0.9, z)) : y * 0.018, z * 0.092 + 0.03], 24, 14), "deri", shoe, [0, -0.337, 0], J0); b.box("mat", tint(shoe, 0.45), [0.076, 0.012, 0.178], [0, -0.363, 0.03], { r: 0.006, ...J0 });
+    }, skirt ? "ten" : "kumas"); J["bal" + k].position.y = -0.33;
     J["but" + k].add(J["bal" + k]); J.hips.add(J["but" + k]);
   }
   return { root, J };
 }
-/** Half ball that follows the skull, open towards the face. */
-function hood(k, back) {
-  const pos = [], nor = [], uv = [], idx = [], W = 20, H = 9, r = 0.135 * k;
-  for (let i = 0; i <= H; i++) for (let j = 0; j <= W; j++) {
-    const t = (j / W) * Math.PI * 2, front = Math.max(0, Math.sin(t)), low = Math.PI * (0.62 + 0.06 * back) - front * (0.27 + back * 0.02) * Math.PI, a = (i / H) * low;
-    const n = [Math.sin(a) * Math.cos(t), Math.cos(a), Math.sin(a) * Math.sin(t)];
-    pos.push(n[0] * r * 0.985, n[1] * r * 1.06, n[2] * r); nor.push(...n); uv.push(0, 0);
-  }
-  for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) { const p = i * (W + 1) + j, q = p + W + 1; idx.push(p, p + 1, q, p + 1, q + 1, q); }
-  return { pos, nor, uv, idx };
-}
+/** A cheek a little warmer than the skin around it. */
+const D = (c) => { const m = (v, w, k) => Math.round(v + (w - v) * k); return (m((c >> 16) & 255, 226, 0.5) << 16) | (m((c >> 8) & 255, 128, 0.4) << 8) | m(c & 255, 108, 0.4); };
 /** Hair falling behind the ears. */
 function fall(l) {
-  const pos = [], nor = [], uv = [], idx = [], W = 14, H = 5;
+  const pos = [], nor = [], uv = [], idx = [], W = 40, H = 10;
   for (let i = 0; i <= H; i++) for (let j = 0; j <= W; j++) {
-    const t = Math.PI * (0.94 + 1.12 * (j / W)), v = i / H, r = 0.145 * (1 + 0.1 * Math.sin(v * 2.2)) * (1 - 0.12 * v * v);
-    pos.push(Math.cos(t) * r, 0.03 - v * l, Math.sin(t) * r * 0.98); nor.push(Math.cos(t), 0.1, Math.sin(t)); uv.push(0, 0);
+    const u = j / W, t = Math.PI * (0.87 + 1.26 * u), v = i / H, edge = Math.abs(2 * u - 1) ** 5, wave = 1 + 0.02 * Math.sin(u * 46), r = 0.139 * (1 + 0.12 * Math.sin(v * 2.2)) * (1 - 0.1 * v * v) * wave * (1 - 0.2 * edge * (0.25 + v)), tip = 0.05 * Math.sin(u * Math.PI);
+    pos.push(Math.cos(t) * r, 0.03 - v * (l + tip), Math.sin(t) * r * 1.02); nor.push(Math.cos(t) - 0.2 * Math.cos(u * 46) * Math.sin(t), 0.12, Math.sin(t) + 0.2 * Math.cos(u * 46) * Math.cos(t)); uv.push(0, 0);
   }
   for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) { const p = i * (W + 1) + j, q = p + W + 1; idx.push(p, p + 1, q, p + 1, q + 1, q, p, q, p + 1, p + 1, q, q + 1); }
   return { pos, nor, uv, idx };

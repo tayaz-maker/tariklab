@@ -24,7 +24,7 @@ import { olayMetni } from "../ekran/metin.js?v=10";
 import { olayBagla, olayHtml, olayKapanir, secimEtkileri } from "../ekran/olay.js?v=10";
 import { arkaYuz, ayTakvimi } from "../ekran/arka-yuz.js?v=10";
 import { dur, rutinKalan, rutinOku, rutinUygula, rutinYaz } from "../ekran/oner.js?v=10";
-import { duvarRengi, evDonemi, sahne, sahneKopya, sahneTercihi, sahneTercihiYaz, sahneYenile } from "../ekran/sahne.js?v=10";
+import { duvarRengi, evDonemi, fonYolu, sahne, sahneTercihi, sahneTercihiYaz, sahneYenile } from "../ekran/sahne.js?v=10";
 import { etkiHtml, etkiler, kararKarti } from "../ekran/karar.js?v=10";
 import { ikon } from "../ekran/ikon.js?v=10";
 import { yasamOzeti, yilKarari, yilSeridi } from "../ekran/yil.js?v=10";
@@ -1262,6 +1262,7 @@ function render() {
   const waiting = terminal ? 0 : inboxCases(state).length;
   app.innerHTML = `
     <main class="game-frame" data-ekran="${terminal ? "son" : activeView}" data-donem="${home}" style="--duvar:${duvarRengi(home)}">
+      ${terminal || activeView === "dashboard" ? "" : `<div class="fon" aria-hidden="true" style="--fon:url('${fonYolu(state, activeView)}')"></div>`}
       <nav class="side-nav" aria-label="Oyun bölümleri">${renderNavigation(terminal ? "" : activeView, { ended: terminal, language, badges: { inbox: waiting }, slot: getActiveSlot(localStorage), saveStatus: escapeText(saveStatus) })}</nav>
       <header class="game-topbar">
         ${terminal ? "" : `<button type="button" class="geri" data-view="dashboard" aria-label="${escapeText(bankText(language, "Eve dön", "Back home", "Wróć do domu"))}">${ikon("geri")}</button>`}
@@ -1306,7 +1307,7 @@ function render() {
     document.querySelector(`[data-language="${button.dataset.language}"]`)?.focus?.({ preventScroll: true });
   }));
   if (terminal) sonBagla(app, state);
-  else if (state.events.active && !weekRunning) { sahneKopya(app.querySelector?.('[data-oda="ev"]')); olayBagla(app, state, state.events.active.eventId); }
+  else if (state.events.active && !weekRunning) { olayBagla(app, state, state.events.active.eventId); }
   else evBagla(app, state, { git: navigateScreen });
 
   document.querySelectorAll("[data-load-slot]").forEach(button => button.addEventListener("click", () => {

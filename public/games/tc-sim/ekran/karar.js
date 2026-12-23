@@ -65,7 +65,7 @@ const KART = {
   "icra-workaround": ["uyari", "dosya", "telefon", "Borç şişer, dosya kalınlaşır.", "The debt swells and the file grows.", "Dług puchnie, akta grubieją."],
 };
 const VARSAYILAN = ["yildiz", "ev", "ekran", "", "", ""];
-export const kararKarti = (id) => { const [simge, raf, sahne, ...metin] = KART[id] || VARSAYILAN; return { simge, raf, sahne, metin: sec(metin) }; };
+export const kararKarti = (id) => { const [simge, raf, sahne, ...metin] = KART[id] || VARSAYILAN; return { id, simge, raf, sahne, metin: sec(metin) }; };
 export const kararMetni = (id) => KART[id]?.slice(3) || null;
 export const KARAR_IDLERI = Object.keys(KART);
 

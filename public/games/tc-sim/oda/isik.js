@@ -4,14 +4,14 @@
  */
 const mixHex = (a, b, t) => { const p = (s) => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * t); return (p(16) << 16) | (p(8) << 8) | p(0); };
 const KEYS = [
-  // gun, sun colour, sun, fill, sky colour, sky, bounce, studio, lamp, set, view tint, view, night, [sun x, y, z]
-  { t: 0, sun: 0xffe3bd, si: 4.3, fi: 0.8, sky: 0xf3f7ff, ki: 0.42, up: 0xa8876a, en: 0.74, lamp: 0, view: 0xffffff, vi: 1, night: 0, at: [-7.4, 4.6, 2.6] },
-  { t: 0.4, sun: 0xffefd2, si: 4.7, fi: 0.86, sky: 0xffffff, ki: 0.46, up: 0xb08f70, en: 0.8, lamp: 0, view: 0xffffff, vi: 1.04, night: 0, at: [-7.2, 6.4, 1.2] },
-  { t: 0.72, sun: 0xffb877, si: 4.5, fi: 0.62, sky: 0xffe2c4, ki: 0.38, up: 0x9c7558, en: 0.62, lamp: 0.5, view: 0xffc48f, vi: 0.95, night: 0.12, at: [-8.2, 3.2, -0.2] },
-  { t: 0.88, sun: 0xb48fd0, si: 1.2, fi: 0.34, sky: 0x9c9fd6, ki: 0.4, up: 0x6a4f4c, en: 0.36, lamp: 4.6, view: 0x8478b4, vi: 0.7, night: 0.7, at: [-8, 3.6, -0.6] },
-  { t: 1, sun: 0x86a6ff, si: 0.7, fi: 0.24, sky: 0x7f92d8, ki: 0.36, up: 0x4c3a3c, en: 0.26, lamp: 6.6, view: 0x3d4f86, vi: 0.55, night: 1, at: [-7, 5, 0.6] },
+  // gun, sun colour, sun, fill, sky colour, sky, bounce, studio, lamp, ceiling light, its colour, view tint, view, night, [sun x, y, z]
+  { t: 0, sun: 0xffdcb0, si: 13, fi: 0.5, sky: 0xdfeaff, ki: 0.5, up: 0xa8876a, en: 0.5, lamp: 0, avize: 9, avizeRenk: 0xe8eeff, view: 0xffffff, vi: 1.5, night: 0, at: [-7.4, 4.4, 1.6] },
+  { t: 0.4, sun: 0xfff0d6, si: 14, fi: 0.6, sky: 0xffffff, ki: 0.6, up: 0xb08f70, en: 0.5, lamp: 0, avize: 9, avizeRenk: 0xf4f4ff, view: 0xffffff, vi: 1.6, night: 0, at: [-7.2, 5.2, 0.8] },
+  { t: 0.72, sun: 0xff9a4e, si: 15, fi: 0.3, sky: 0xffd4b0, ki: 0.34, up: 0x9c7558, en: 0.32, lamp: 1.4, avize: 6, avizeRenk: 0xffd0a0, view: 0xffb47a, vi: 1.35, night: 0.12, at: [-8.2, 2.7, -0.4] },
+  { t: 0.88, sun: 0x9a86d8, si: 2.2, fi: 0.14, sky: 0x8088c8, ki: 0.3, up: 0x4a3a44, en: 0.16, lamp: 4.2, avize: 20, avizeRenk: 0xffd0a0, view: 0x8478b4, vi: 0.9, night: 0.72, at: [-8, 3.6, -0.6] },
+  { t: 1, sun: 0x7fa0ff, si: 1.6, fi: 0.1, sky: 0x6078c8, ki: 0.26, up: 0x33282f, en: 0.11, lamp: 5.4, avize: 26, avizeRenk: 0xffcb98, view: 0x3d4f86, vi: 0.75, night: 1, at: [-7, 5, 0.6] },
 ];
-const COLOUR = ["sun", "sky", "up", "view"], VALUE = ["si", "fi", "ki", "en", "lamp", "vi", "night"];
+const COLOUR = ["sun", "sky", "up", "view", "avizeRenk"], VALUE = ["si", "fi", "ki", "en", "lamp", "avize", "vi", "night"];
 export function isikAt(gun, { grey = 0, winter = 0 } = {}) {
   const g = Math.min(1, Math.max(0, gun));
   let i = 0;

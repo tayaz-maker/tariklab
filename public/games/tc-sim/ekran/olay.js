@@ -92,7 +92,8 @@ export function olayBagla(root, state, id) {
   const frame = root?.querySelector?.('[data-oda="olay"]');
   if (!frame) return false;
   const s = olaySahnesi(state, id);
-  sahneBagla(frame, s.d);
+  const olc = () => { const r = frame.getBoundingClientRect(), k = root.querySelector(".olay-kagit"), wide = matchMedia("(min-width: 761px)").matches; return !k ? [0, 0, 0, 0] : wide ? [0, 0, Math.max(0, r.right - k.offsetLeft - 20), 0] : [0, 30, 0, Math.max(0, r.bottom - k.offsetTop - 10)]; };
+  sahneBagla(frame, s.d, { pay: olc() });
   if (s.who && s.yer !== "tel") setTimeout(() => { if (frame.isConnected) sahne.konus(s.who.id, 2.6); }, 900);
   return true;
 }

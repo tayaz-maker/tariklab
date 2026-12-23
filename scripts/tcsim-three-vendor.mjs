@@ -17,6 +17,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // Exactly the `T.Name` references in public/games/tc-sim/oda/*.js.
 export const ODA_THREE_EXPORTS = [
+  "AdditiveBlending",
   "BackSide",
   "BufferAttribute",
   "BufferGeometry",
@@ -27,6 +28,7 @@ export const ODA_THREE_EXPORTS = [
   "DoubleSide",
   "Euler",
   "Group",
+  "HalfFloatType",
   "HemisphereLight",
   "LinearFilter",
   "Matrix3",
@@ -34,13 +36,13 @@ export const ODA_THREE_EXPORTS = [
   "Mesh",
   "MeshBasicMaterial",
   "MeshStandardMaterial",
-  "NeutralToneMapping",
   "PCFShadowMap",
   "PMREMGenerator",
   "Path",
   "PerspectiveCamera",
   "PlaneGeometry",
   "PointLight",
+  "Points",
   "Quaternion",
   "RepeatWrapping",
   "SRGBColorSpace",
@@ -49,7 +51,9 @@ export const ODA_THREE_EXPORTS = [
   "Shape",
   "ShapeGeometry",
   "SphereGeometry",
+  "SpotLight",
   "Vector3",
+  "WebGLRenderTarget",
   "WebGLRenderer",
 ];
 

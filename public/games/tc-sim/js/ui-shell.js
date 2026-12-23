@@ -48,10 +48,10 @@ export function renderNavigation(view, { language = "tr", badges = {}, slot = 1,
         <div class="life-languages" role="group" aria-label="${l.language}">${["tr", "en", "pl"].map((id) => `<button type="button" class="${id === language ? "is-on" : ""}" data-language="${id}" aria-pressed="${id === language}">${id.toUpperCase()}</button>`).join("")}</div></div>
     </div>`;
 }
-/** Phone: four areas one thumb away. The fifth place belongs to the menu button. */
+/** Four areas one thumb away; a wide screen has room for the fifth. The last place belongs to the menu button. */
 export function renderAreaBar(view, language = "tr", badges = {}) {
-  const icons = ["ev", "is", "insanlar", "para"], names = { tr: ["Ev", "İş", "İnsanlar", "Para"], en: ["Home", "Work", "People", "Money"], pl: ["Dom", "Praca", "Ludzie", "Pieniądze"] }[language] || [];
-  return `<nav class="alt-bar" aria-label="${{ en: "Main areas", pl: "Główne obszary" }[language] || "Ana bölümler"}">${AREAS.slice(0, 4).map((list, i) => `<button type="button" data-view="${list[0]}" class="${list.includes(view) ? "is-on" : ""}"${view === list[0] ? ' aria-current="page"' : ""}>${ikon(icons[i])}<span>${names[i]}</span>${badges[list[0]] ? '<i class="nokta"></i>' : ""}</button>`).join("")}</nav>`;
+  const icons = ["ev", "is", "insanlar", "para", "kisi"], names = { tr: ["Ev", "İş", "İnsanlar", "Para", "Sen"], en: ["Home", "Work", "People", "Money", "You"], pl: ["Dom", "Praca", "Ludzie", "Pieniądze", "Ty"] }[language] || [];
+  return `<nav class="alt-bar" aria-label="${{ en: "Main areas", pl: "Główne obszary" }[language] || "Ana bölümler"}">${AREAS.map((list, i) => `<button type="button" data-view="${list[0]}" class="${i === 4 ? "genis " : ""}${list.includes(view) ? "is-on" : ""}"${view === list[0] ? ' aria-current="page"' : ""}>${ikon(icons[i])}<span>${names[i]}</span>${badges[list[0]] ? '<i class="nokta"></i>' : ""}</button>`).join("")}</nav>`;
 }
 /** Neighbouring screens of the same area, above the content. */
 export function renderTabs(view, language = "tr") {
@@ -80,7 +80,7 @@ export function bindLifeShell(root, view, language = "tr", storage = window.loca
   const element = (tag, className, text) => { const el = doc.createElement(tag); if (className) el.className = className; if (text) el.textContent = text; return el; };
   nav.classList.add("life-navigation");
   const breakpoint = window.matchMedia("(max-width: 999px)"), groups = [...nav.querySelectorAll(".nav-category")];
-  let mobile = breakpoint.matches, open = mobile ? false : !preferences.collapsed;
+  let mobile = breakpoint.matches, open = false;
   const startsOpen = (group, index) => preferences.panels?.[group.dataset.uiPanel] ?? (mobile || index === 0 || group.querySelector('[aria-current="page"]') !== null);
   groups.forEach((group, index) => { group.open = startsOpen(group, index); });
   const checkbox = root.querySelector("[data-remember-screen]");
@@ -89,19 +89,19 @@ export function bindLifeShell(root, view, language = "tr", storage = window.loca
   const behind = [...root.querySelectorAll(".game-topbar, .workspace, .management-deck, .alt-bar, .game-footer")];
   function setOpen(next) {
     open = next; nav.dataset.layout = mobile ? "mobile" : "desktop";
-    nav.classList.toggle("is-expanded", next); frame.classList.toggle("life-nav-collapsed", !next && !mobile);
-    doc.documentElement.classList.toggle("life-nav-open", mobile && next);
-    toggle.setAttribute("aria-expanded", String(next)); toggle.setAttribute("aria-label", mobile ? (next ? l.close : l.menu) : next ? l.collapse : l.expand);
-    content.hidden = mobile && !next; backdrop.hidden = !(mobile && next);
-    behind.forEach((el) => { el.inert = mobile && next; });
+    nav.classList.toggle("is-expanded", next);
+    doc.documentElement.classList.toggle("life-nav-open", next);
+    toggle.setAttribute("aria-expanded", String(next)); toggle.setAttribute("aria-label", next ? l.close : l.menu);
+    content.hidden = !next; backdrop.hidden = !next;
+    behind.forEach((el) => { el.inert = next; });
   }
   setOpen(open);
-  toggleShell = () => { setOpen(!open); if (!mobile) writePreference(storage, { collapsed: !open }); };
-  const resizeNavigation = (event) => { mobile = event.matches; setOpen(mobile ? false : !readPreferences(storage).collapsed); };
+  toggleShell = () => setOpen(!open);
+  const resizeNavigation = (event) => { mobile = event.matches; setOpen(false); };
   breakpoint.addEventListener("change", resizeNavigation);
   const onKey = (event) => {
-    if (event.key === "Escape" && open && (mobile || nav.contains(doc.activeElement)) && !doc.querySelector('[aria-modal="true"]')) { event.preventDefault(); setOpen(false); toggle.focus(); }
-    if (mobile && open && event.key === "Tab") {
+    if (event.key === "Escape" && open && !doc.querySelector('[aria-modal="true"]')) { event.preventDefault(); setOpen(false); toggle.focus(); }
+    if (open && event.key === "Tab") {
       const focusable = [...nav.querySelectorAll("button, input, summary")].filter((el) => el.getClientRects().length && !el.disabled);
       const first = focusable[0], last = focusable.at(-1);
       if (event.shiftKey && doc.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -111,9 +111,6 @@ export function bindLifeShell(root, view, language = "tr", storage = window.loca
   doc.addEventListener("keydown", onKey);
   disposeShell = () => { breakpoint.removeEventListener("change", resizeNavigation); doc.removeEventListener("keydown", onKey); doc.documentElement.classList.remove("life-nav-open"); toggleShell = () => {}; };
   backdrop.addEventListener("click", () => { setOpen(false); toggle.focus(); });
-  groups.forEach((group) => group.querySelector("summary").addEventListener("click", (event) => {
-    if (!mobile && !open) { event.preventDefault(); setOpen(true); group.open = true; writePreference(storage, { collapsed: false }); }
-  }));
   const search = nav.querySelector(".life-nav-search input"), empty = nav.querySelector("[data-nav-empty]"), primary = nav.querySelector(".nav-primary"), foot = nav.querySelector(".save-area");
   search?.addEventListener("input", () => {
     const query = search.value.trim().toLocaleLowerCase(language); let count = 0;

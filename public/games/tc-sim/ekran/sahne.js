@@ -14,6 +14,7 @@ import { currentDistrict } from "../js/locations.js?v=10";
 import { childAge } from "../js/parenthood.js?v=10";
 import { DONEM, donemOf } from "../oda/donem.js?v=10";
 import { cocukGorunumu, gorunumOf, oyuncuGorunumu } from "./gorunum.js?v=10";
+import { portreCizeni } from "./portre.js?v=10";
 import { tarihParca } from "./dil.js?v=10";
 
 /** Homes keep their furniture: a parents' flat lags behind the shops by years. */
@@ -87,7 +88,17 @@ const zorla = () => { try { return new URLSearchParams(window.location.search).g
 const POSTER = { family: "aile", shared: "ortak", studio: "studyo", own: "aile", cell: "hucre", barrack: "kogus" };
 export const posterYolu = (d) => new URL(`../assets/ev/${POSTER[d.home] ? `${POSTER[d.home]}${d.home === "cell" || d.home === "barrack" ? "" : `-${d.donem}`}` : d.home}.webp`, import.meta.url).href;
 
-let kap = null, resim = null, oda = null, durum = "yok", istek = null, bekleyen = [];
+// ---- the place behind every inner screen, and the small pictures on the cards ----
+const FON = { finance: "resmi", banks: "resmi", market: "carsi", emlak: "sokak", career: "is", education: "sinif", body: "hastane", city: "sokak", history: "durak", people: "kafe", relationships: "ev", home: "ev", inbox: "ev" };
+const asset = (name) => new URL(`../assets/ev/${name}.webp`, import.meta.url).href;
+export const fonYolu = (state, view) => { const yer = FON[view] || "ev"; return yer === "ev" ? posterYolu({ home: evTuru(state), donem: evDonemi(state) }) : asset(yer); };
+const KART_YERI = { "body-care": "hastane", exercise: "sokak", friend: "kafe", "reconnect-mehmet": "kafe", "help-friend": "kafe", "lend-friend": "kafe", overtime: "is", "peer-shift": "is", "march-overtime": "is", "job-search": "sokak", "practice-skill": "is", "march-move": "sokak", "hatir-full": "dugun", "hatir-small": "dugun" };
+export function kucukYol(state, kart) {
+  const yer = KART_YERI[kart.id] || (kart.raf === "dosya" ? "resmi" : kart.raf === "risk" ? "sokak" : "ev");
+  return yer === "ev" ? posterYolu({ home: evTuru(state), donem: evDonemi(state) }).replace("/ev/", "/ev/k-") : asset(`k-${yer}`);
+}
+
+let kapPay = [0, 0, 0, 0], kap = null, resim = null, oda = null, durum = "yok", istek = null, bekleyen = [];
 const dinleyen = new Set();
 function kur() {
   kap = document.createElement("div"); kap.className = "oda-kap"; kap.dataset.sahne = "resim";
@@ -103,9 +114,9 @@ async function yukle() {
     await document.fonts?.load("900 40px Besley").catch(() => {});
     const { createOda } = await import(new URL("../oda/oda.js?v=10", import.meta.url).href);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    oda = await createOda({ host: kap, still, force: choice === "3b", onLost: () => { oda?.destroy(); oda = null; durum = "resim"; kap.dataset.sahne = "resim"; haber(); }, onFrame: kare });
-    durum = "3b";
-    if (istek) oda.setState(istek);
+    oda = await createOda({ host: kap, still, force: choice === "3b", onLost: () => { portreCizeni(null); oda?.destroy(); oda = null; durum = "resim"; kap.dataset.sahne = "resim"; haber(); }, onFrame: kare });
+    durum = "3b"; portreCizeni((look) => oda?.yuz(look) || "");
+    oda.pay(...kapPay); if (istek) oda.setState(istek);
     oda.pause(!kap.isConnected);
     kap.dataset.sahne = "3b"; haber();
     for (const f of bekleyen.splice(0)) f();
@@ -116,7 +127,7 @@ let kareIsi = null;
 function kare() { kareIsi?.(); }
 
 /** Puts the room into its frame on the page and brings it up to date. */
-export function sahneBagla(frame, description, { onFrame = null } = {}) {
+export function sahneBagla(frame, description, { onFrame = null, pay = [0, 0, 0, 0] } = {}) {
   if (typeof document === "undefined" || !document.createElement || !frame?.append) return null;
   if (!kap) kur();
   istek = description; kareIsi = onFrame;
@@ -124,25 +135,17 @@ export function sahneBagla(frame, description, { onFrame = null } = {}) {
   const src = posterYolu(description);
   if (resim.src !== src) resim.src = src;
   resim.style.setProperty("--gun", description.gun);
-  if (oda) { oda.pause(false); oda.setState(description); oda.resize(); }
+  kapPay = pay;
+  if (oda) { oda.pause(false); oda.pay(...pay); oda.setState(description); oda.resize(); }
   else if (durum === "yok") { if ("requestIdleCallback" in window) requestIdleCallback(() => yukle(), { timeout: 900 }); else setTimeout(() => yukle(), 250); }
   return sahne;
 }
-/** A still copy of the home for the page behind a story window. */
-let kopya = null;
-export function sahneKopya(frame) {
-  if (!frame?.append) return;
-  if (kap?.parentElement?.dataset?.oda === "ev" && oda) {
-    try { oda.render(0); kopya = document.createElement("canvas"); kopya.width = oda.canvas.width; kopya.height = oda.canvas.height; kopya.className = "oda-kopya"; kopya.getContext("2d").drawImage(oda.canvas, 0, 0); } catch { kopya = null; }
-  }
-  if (kopya) frame.append(kopya);
-}
 export function sahneDurdur() { kareIsi = null; oda?.pause(true); if (kap?.isConnected) kap.remove(); }
 /** Forgets the current room so the next draw follows a new choice. */
-export function sahneYenile() { oda?.destroy(); oda = null; durum = "yok"; if (kap) kap.dataset.sahne = "resim"; haber(); }
+export function sahneYenile() { portreCizeni(null); oda?.destroy(); oda = null; durum = "yok"; if (kap) kap.dataset.sahne = "resim"; haber(); }
 export const sahne = {
   get canli() { return Boolean(oda); }, get tur() { return durum; },
   oyna: (kind, id) => (oda && kind ? oda.play(kind, id) : Promise.resolve()), hafta: (sec) => (oda ? oda.hafta(sec) : Promise.resolve()),
-  noktalar: () => (oda ? oda.anchors() : null), bas: (id) => oda?.headOf(id) || null, konus: (id, sec) => oda?.say(id, sec), bak: (key) => oda?.look(key), kaydir: (x, y) => oda?.shift(x, y),
+  noktalar: () => (oda ? oda.anchors() : null), bas: (id) => oda?.headOf(id) || null, konus: (id, sec) => oda?.say(id, sec), bak: (key) => oda?.look(key), pay: (...p) => { kapPay = p; oda?.pay(...p); },
   dinle: (f) => { dinleyen.add(f); return () => dinleyen.delete(f); }, bilgi: () => oda?.info() || null,
 };

@@ -6,8 +6,30 @@ const TEN = ["#f0c8a4", "#e2b48c", "#d19f78", "#b98260"], GOLGE = ["#dcae86", "#
 const SAC = { siyah: "#231b18", kahve: "#4a2f22", kumral: "#7a5636", kizil: "#8c4324", gri: "#9c9892", beyaz: "#dcdcd6" };
 const hex = (n) => `#${(n ?? 0x3f6277).toString(16).padStart(6, "0")}`;
 
+// Once the room can draw, the same people sit for a real portrait; the drawing stays for devices without it.
+const CEKIM = new Map(), sira = new Map();
+let cizen = null, saat = 0;
+const yuzAdi = (look, ruh) => JSON.stringify([ruh, look.ten, look.sac, look.tarz, look.boy, look.kadin, look.ust, look.hirka, look.yaka, look.onluk, look.sakal, look.biyik, look.gozluk, look.sapka, look.ortu, look.genis, look.etek && 1]);
+/** `draw(look)` returns a picture; the room hands it over when it is ready and takes it back when it goes. */
+export function portreCizeni(draw) { cizen = draw; if (cizen) cek(); }
+function cek() {
+  if (saat || !cizen || !sira.size) return;
+  const run = window.requestIdleCallback || ((f) => setTimeout(f, 60));
+  saat = run(() => {
+    saat = 0; if (!cizen) return;
+    const [key, look] = sira.entries().next().value || []; if (!key) return;
+    sira.delete(key);
+    let src = ""; try { src = cizen(look); } catch { /* the drawing stays */ }
+    if (src) { CEKIM.set(key, src); if (CEKIM.size > 160) CEKIM.delete(CEKIM.keys().next().value); document.querySelectorAll("svg[data-yuz]").forEach((el) => { if (el.dataset.yuz !== key) return; const img = document.createElement("img"); img.className = "portre"; img.alt = el.getAttribute("aria-label") || ""; img.src = src; img.draggable = false; if (!img.alt) img.setAttribute("aria-hidden", "true"); el.replaceWith(img); }); }
+    cek();
+  }, { timeout: 400 });
+}
+
 /** `ruh`: iyi, dusuk or gergin changes brows and mouth. */
-export function portre(look, { ruh = "iyi", zemin = "#dfe6dd", etiket = "" } = {}) {
+export function portre(look, { ruh = "iyi", zemin = "#263641", etiket = "" } = {}) {
+  const key = yuzAdi(look, ruh), done = CEKIM.get(key);
+  if (done) return `<img class="portre" src="${done}" alt="${etiket}"${etiket ? "" : ' aria-hidden="true"'} draggable="false">`;
+  if (typeof window !== "undefined" && typeof document !== "undefined") { sira.set(key, { ...look, ruh }); cek(); }
   const ten = TEN[look.ten ?? 1], golge = GOLGE[look.ten ?? 1], sac = SAC[look.sac] || "#231b18", ust = hex(look.ust), t = look.tarz || "kisa", kid = look.boy === "bebek" || look.boy === "cocuk";
   const back = [], front = [];
   if (look.boy === "bebek") { /* a baby has a curl, not a hairstyle */ }
@@ -43,5 +65,5 @@ export function portre(look, { ruh = "iyi", zemin = "#dfe6dd", etiket = "" } = {
   else front.push(`<path d="M28.500 46C27 29 35 17.500 48 17.500S69 29 67.500 46c-1-7-4-11.500-8-15-4 3.500-13 5-20 3.500-5 1.500-9.500 5.500-11 11.500z" fill="${sac}"/>`);
   if (look.sapka) front.push(`<path d="M27 33c0-11 9-17.500 21-17.500S69 22 69 33z" fill="${hex(look.sapka)}"/><path d="M27 31.500h42c4 0 6 1.500 6 4H27z" fill="${hex(look.sapka)}" style="filter:brightness(.78)"/>`);
   const scale = kid ? "translate(48 58) scale(1.05) translate(-48 -58)" : "";
-  return `<svg class="portre" viewBox="8 6 80 88" ${etiket ? `role="img" aria-label="${etiket}"` : 'aria-hidden="true"'} focusable="false"><rect x="8" y="6" width="80" height="88" fill="${zemin}"/><g${scale ? ` transform="${scale}"` : ""}>${back.join("")}${head}${front.join("")}</g></svg>`;
+  return `<svg class="portre" data-yuz="${key.replaceAll('"', "&quot;")}" viewBox="8 6 80 88" ${etiket ? `role="img" aria-label="${etiket}"` : 'aria-hidden="true"'} focusable="false"><rect x="8" y="6" width="80" height="88" fill="${zemin}"/><g${scale ? ` transform="${scale}"` : ""}>${back.join("")}${head}${front.join("")}</g></svg>`;
 }
