@@ -68,3 +68,8 @@ test('an empty desk says so and leads on',()=>{
  const g=game();g.ev('S.inbox=[];UI.inboxId="";');const html=g.ev('drawOlaylar()');
  assert.match(html,/Masa temiz\./);assert.match(html,/data-act="nav" data-id="isler"/);assert.match(html,/data-act="nav" data-id="harita"/);
 });
+test('used-up errands are said once at the top of the life screen',()=>{
+ const g=game();assert.match(g.ev('drawHayat()'),/class="hak">.*Bugün 2 kişisel işin kaldı/);
+ g.ev('S.flags.personalDay=today();S.flags.personalUsed=2;');const html=g.ev('drawHayat()');
+ assert.match(html,/class="hak bitti">/);assert.equal(html.split('Bugünün iki kişisel işi tamam').length,2);
+});

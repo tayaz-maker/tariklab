@@ -124,6 +124,12 @@ body:has(iframe[src="/games/tc-sim-boardworld/index.html"])::after {
   display: none;
 }
 
+/* Racon lights its own streets by day and night; the film overlays dimmed its corners and buttons. */
+body:has(iframe[src="/games/racon/index.html"])::before,
+body:has(iframe[src="/games/racon/index.html"])::after {
+  display: none;
+}
+
 /* Approved prism/spectrum brand. Cover + position; never stretch. */
 .tlab-prism {
   background-color: #080e17;
