@@ -6,7 +6,7 @@ import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../cor
 import { pct, r2, tl } from "../core/money.ts";
 import type { Group, View } from "./finance.ts";
 import { instalmentOf, mortgageLeft, netWorth } from "./finance.ts";
-import { bump } from "./stats.ts";
+import { bump, inch } from "./stats.ts";
 import { hold } from "./vice.ts";
 import { FAITHS } from "../world/people.ts";
 import { heatAct, heatGroup } from "./winter.ts";
@@ -163,7 +163,7 @@ function faithAct(w: World, id: string, amount: number): string {
     if (p.money < amount) return `Cebinde ${tl(p.money)} var.`;
     p.money = r2(p.money - amount);
     bump(p, "maneviyat", Math.min(3, 0.4 + amount / 60));
-    bump(p, "itibar", Math.min(2.5, amount / 120));
+    inch(p, "itibar", Math.min(2.5, amount / 120), 85);
     bump(p, "moral", Math.min(2, amount / 100));
     return `${tl(amount)} verdin. Kimse görmedi; sen biliyorsun.`;
   }
@@ -425,7 +425,7 @@ export function lifeMinute(w: World, m: number): void {
     if (l.stage === 4) p.money = r2(Math.max(0, p.money + HOUSE_GAIN - l.kids.length * KID_COST));
     // once in a long while, word comes from the home town
     if (rnd(w) < 0.004) {
-      const sum = rint(w, 3, 18) * 1000;
+      const sum = rint(w, 20, 120) * 1000;
       p.fin.bank = r2(p.fin.bank + sum);
       w.feed.push({ m, text: `${p.name}'e memleketten miras kalmış.` });
       w.toast = { text: `Memleketteki bir büyüğün vefat etmiş. Veraset ilamı çıktı; payına ${tl(sum)} düştü, hesabına yattı.`, tick: w.tick };
@@ -471,7 +471,7 @@ export function lifeMinute(w: World, m: number): void {
     b.cash = r2(b.cash + gain);
     b.month = r2(b.month + gain);
     b.total = r2(b.total + gain);
-    bump(p, "itibar", 0.02);
+    inch(p, "itibar", 0.02, 75);
   }
   if (l.stage === 4 && tod === hm(23)) {
     // a marriage is kept up daily: a word, a roof, a sober head

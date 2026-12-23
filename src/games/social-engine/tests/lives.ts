@@ -19,7 +19,7 @@ import { COAL_DAY, heatingSeason, usesStove } from "../sim/winter.ts";
 import { answer, canDo, gigStop, open as openMsg, renewPlan, rentByPhone, takeGig } from "../sim/phone.ts";
 import { CLOTH, PORTER, askFor, clothWhy, doorOf, goSee, kept, lookThrough, mend, mendCost, putUp, roomFor, scrap, spreadCloth, worth } from "../sim/trade.ts";
 import { GOODS } from "../world/goods.ts";
-import { LICENCE, enrol, exam, fillPrice, insure, repairPrice, rideOf, worthOf } from "../sim/wheels.ts";
+import { LICENCE, callTow, enrol, exam, fillPrice, insure, repairPrice, rideOf, worthOf } from "../sim/wheels.ts";
 import { fightAct, fightClose, fightMoves } from "../sim/fight.ts";
 import { LAWYER_FEE, WARY, witnesses } from "../sim/crime.ts";
 import { ABLE, canLead, mine, putKasa, room, setHow, setJob, takeKasa, wages } from "../sim/crew.ts";
@@ -519,13 +519,19 @@ export class Life {
       if (this.goTo(55.5, 20.2, 140, true)) this.book("araç", () => serviceAct(w, "karakol", "cekilen", 0));
       return true;
     }
+    // out of petrol half way: the tow truck takes it to the lot with enough in the tank to reach the pump
+    const far = Math.hypot(own.x - 66.7, own.y - 9.6) > 5;
+    if (own.fuel < 0.05 && far && p.money > 100 && !p.phone.gig) this.book("araç", () => callTow(w, own.id));
+    // both stops are made at the kerb: the rails run down the middle of the street
     if (own.fuel < 0.22 && p.money > fillPrice(own) + 5 && this.tod >= hm(6) && this.tod < hm(23) && !p.phone.gig) {
-      if (!this.travel(66.7, 10.6, 90) && Math.hypot(own.x - 66.7, own.y - 10.6) > 5) return false;
+      this.travel(66.7, 9.6, 90);
+      if (Math.hypot(own.x - 66.7, own.y - 9.6) > 5) return false;
       this.book("araç", () => serviceAct(w, "benzin", "doldur", 0));
       return true;
     }
     if (own.cond < 45 && p.money > repairPrice(own) + 100 && this.tod >= hm(9) && this.tod < hm(19) && !p.phone.gig && !own.sale) {
-      if (!this.travel(115.5, 11, 120) && Math.hypot(own.x - 115.5, own.y - 11) > 5) return false;
+      this.travel(115.5, 12, 120);
+      if (Math.hypot(own.x - 115.5, own.y - 12) > 5) return false;
       this.getOff();
       this.goTo(117.5, 10.2, 20);
       this.book("araç", () => serviceAct(w, "galeri", "tamir", 0));

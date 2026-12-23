@@ -70,7 +70,7 @@ export function adPage(w: World, id: number, head: Head, face: (w: World, id: st
     <div class="ph-line still">${face(w, a.who)}<span><b>${esc(sender(w, a.who))}</b><small>${esc(whereabouts(w, a.who))}</small></span></div>
     ${wants.length ? `<p class="ph-none tip">Tanıdıklarından arayan var: ${esc(wants.join(", "))}.</p>` : ""}
     ${g.big ? `<p class="ph-none">Büyük parça: araban yoksa hamal ister, evde iki yer tutar.</p>` : ""}
-    <p class="ph-none">Evde ${roomFor(w) - kept(e)} yer var.</p></div>
+    <p class="ph-none">${kept(e) + (g.big ? 2 : 1) > roomFor(w) ? "Evde yer yok; önce bir şey sat." : `Evde ${roomFor(w) - kept(e)} yer var.`}</p></div>
     <footer class="ph-foot">${act(`git:${a.id}`, e.go === a.id ? "Vazgeç" : "Git, gör", "", e.go === a.id ? "" : "go")}</footer>`;
 }
 /** Something of the player's own, and all that can be done with it. */

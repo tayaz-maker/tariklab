@@ -7,7 +7,7 @@ import { dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { dative, genitive } from "../core/suffix.ts";
 import { pick2, rint2, rnd2 } from "../core/rng.ts";
-import { bump } from "./stats.ts";
+import { bump, inch } from "./stats.ts";
 import { hasPerk, train } from "./rpg.ts";
 import { chanceOf, checkLabel, type Check } from "./story.ts";
 import { visible } from "./npc.ts";
@@ -71,7 +71,12 @@ export function makeAd(w: World, m: number): Ad | null {
     hot = e.n >= 4 && rnd2(w) < 0.09,
     pool = Object.keys(GOODS).filter((k) => GOODS[k].base <= top && GOODS[k].base * 6 >= Math.min(top, 1500) && !e.ads.some((a) => a.k === k) && !e.items.some((i) => i.k === k));
   if (!pool.length) return null;
-  const k = pick2(w, pool),
+  // the dearer a thing, the fewer of them come up
+  const odds = pool.map((q) => 1 / (1 + GOODS[q].base / 500));
+  let at = rnd2(w) * odds.reduce((a, b) => a + b, 0),
+    i = 0;
+  while (i < pool.length - 1 && (at -= odds[i]) > 0) i++;
+  const k = pool[i],
     g = GOODS[k],
     sellers = w.npcs.filter((n) => n.home && !g.want.includes(n.id) && !e.ads.some((a) => a.who === n.id) && SHADY.includes(n.id) === hot && (n.rel.player ?? 0) > -30);
   if (!sellers.length) return null;
@@ -81,7 +86,7 @@ export function makeAd(w: World, m: number): Ad | null {
     // what is written is a little kinder than what is
     told = Math.min(94, cond + rint2(w, 0, 24)),
     owner = hot ? pick2(w, w.npcs.filter((q) => q.home && !SHADY.includes(q.id) && !g.want.includes(q.id))).id : undefined;
-  return { id: e.next++, k, who: n.id, ask: r5(worth(k, told, false) * (hot ? 0.4 + rnd2(w) * 0.14 : 0.74 + rnd2(w) * 0.4)), cond, told, flaw, why: rint2(w, 0, 1), since: m, until: m + rint2(w, 14, 34) * 60, bak: 0, paz: false, ...(owner ? { hot: owner } : {}) };
+  return { id: e.next++, k, who: n.id, ask: r5(worth(k, told, false) * (hot ? 0.4 + rnd2(w) * 0.14 : 0.74 + rankOf(e).wise + rnd2(w) * 0.4)), cond, told, flaw, why: rint2(w, 0, 1), since: m, until: m + rint2(w, 14, 34) * 60, bak: 0, paz: false, ...(owner ? { hot: owner } : {}) };
 }
 /** The advertisements have been looked through: nothing on them is new any more. */
 export function lookThrough(w: World): void {
@@ -373,10 +378,10 @@ function sold(w: World, n: Npc, i: Item): string {
   e.made = r2(e.made + d.price - i.paid);
   p.done.elden = (p.done.elden ?? 0) + 1;
   bump(p, "sosyallik", 0.3);
-  bump(p, "taninirlik", 0.4);
+  inch(p, "taninirlik", 0.4, 70);
   if (!bad) {
     star(e, (i.cond >= 70 ? 5 : i.cond >= 45 ? 4 : 3) + (d.told ? 1 : 0));
-    bump(p, "itibar", 0.5);
+    inch(p, "itibar", 0.5, 65);
     if (keen) remember(w, n, "aradigi", 4);
   } else e.late.push({ who: n.id, k: i.k, m: m + rint2(w, 5, 30) * 60 });
   drop(w, i);
@@ -459,7 +464,7 @@ export function clothDone(w: World): string {
   }
   p.money = r2(p.money + sum);
   bump(p, "sosyallik", 1);
-  bump(p, "taninirlik", 0.8);
+  inch(p, "taninirlik", 0.8, 70);
   train(w, "karizma", 6);
   return gone.length ? `Örtüyü topladın: ${gone.join(", ")} gitti, ${tl(sum)} geldi. Sesin de gitti, o yarın gelir.` : "Örtüyü topladın. Soran çok, alan yok; bir teyze örtüyü istedi, onu vermedin.";
 }
@@ -513,7 +518,8 @@ export function eldenMinute(w: World, m: number): void {
   for (const i of e.items) {
     if (!i.ask || i.deal || p.phone.msgs.some((q) => q.kind === "elden" && q.ref === String(i.id) && open(w, q))) continue;
     const dear = i.ask / worth(i.k, i.cond, false);
-    if (rnd2(w) < 0.0125 * pull * clamp(3.2 - 2.2 * dear, 0.3, 1.9)) askAfter(w, i, m);
+    // and fewer people have the money for it
+    if (rnd2(w) < 0.0125 * pull * clamp(3.2 - 2.2 * dear, 0.3, 1.9) * Math.min(1, (300 / i.ask) ** 0.35)) askAfter(w, i, m);
   }
 }
 

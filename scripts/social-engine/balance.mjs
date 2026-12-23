@@ -1,0 +1,77 @@
+// How the five ways of living in Daramcık pay, over many lives: plays src/games/social-engine/tests/lives.ts on every core
+// and draws the table that docs/social-engine/BALANCE.md shows.
+//
+//   node scripts/social-engine/balance.mjs [paths=all] [seeds=200] [days=180] [out=/tmp/social-engine-lives.jsonl] [table.md]
+//
+// Lives already in the output file are not played again, so a long run can be stopped and taken up where it was left.
+import { spawn } from "node:child_process";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { availableParallelism, tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ALL = ["durust", "ticaret", "suc", "kumar", "karisik"],
+  NAMES = { durust: "Dürüst iş", ticaret: "Ticaret", suc: "Suç", kumar: "Kumar", karisik: "Karışık" },
+  [which = "all", seeds = "200", days = "180", out = join(tmpdir(), "social-engine-lives.jsonl"), table] = process.argv.slice(2),
+  paths = which === "all" ? ALL : which.split(","),
+  lives = fileURLToPath(new URL("../../src/games/social-engine/tests/lives.ts", import.meta.url));
+const read = () => (existsSync(out) ? readFileSync(out, "utf8").split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l)) : []).filter((r) => r.days === Number(days));
+
+/** What is still to be played, a few seeds of one path at a time, every path in step with the others. */
+const have = new Set(read().map((r) => `${r.path}:${r.seed}`)),
+  todo = [];
+for (let s = 1; s <= Number(seeds); s++) for (const p of paths) if (!have.has(`${p}:${s}`)) todo.push([p, s]);
+let done = 0;
+const started = Date.now();
+async function hand() {
+  for (let job = todo.shift(); job; job = todo.shift()) {
+    const [path, seed] = job;
+    await new Promise((ok, no) => {
+      const child = spawn(process.execPath, ["--experimental-strip-types", "--no-warnings", lives, path, days, String(seed), "1"], { stdio: ["ignore", "pipe", "inherit"] });
+      let said = "";
+      child.stdout.on("data", (d) => (said += d));
+      child.on("close", (code) => {
+        const line = said.split("\n").find((l) => l.startsWith("{"));
+        if (code || !line) return no(new Error(`${path} ${seed} ended with ${code}`));
+        appendFileSync(out, `${line}\n`);
+        done++;
+        if (done % 25 === 0) console.error(`${done} lives, ${todo.length} to go, ${Math.round((Date.now() - started) / 60000)} min`);
+        ok();
+      });
+    });
+  }
+}
+await Promise.all(Array.from({ length: Math.max(1, Math.min(availableParallelism(), todo.length || 1)) }, hand));
+
+const quantile = (v, q) => {
+    const s = [...v].sort((a, b) => a - b),
+      at = (s.length - 1) * q,
+      i = Math.floor(at);
+    return s[i] + ((s[i + 1] ?? s[i]) - s[i]) * (at - i);
+  },
+  mean = (v) => v.reduce((a, b) => a + b, 0) / Math.max(1, v.length),
+  lira = (v) => `${v < 0 ? "−" : ""}₺${Math.abs(Math.round(v)).toLocaleString("tr-TR")}`,
+  share = (rows, f) => `%${Math.round((100 * rows.filter(f).length) / rows.length)}`;
+const rows = read().filter((r) => paths.includes(r.path) && r.seed <= Number(seeds)),
+  of = (p) => rows.filter((r) => r.path === p),
+  marks = Array.from({ length: Number(days) / 30 }, (_, i) => i),
+  lines = [
+    `| Yol | Hayat | ${marks.map((i) => `${(i + 1) * 30}. gün`).join(" | ")} | En kötü onda biri | En iyi onda biri | İlk kira ödendi | Vaktinde | İçeride geçen gün | Tutuklanma | Moral | Sağlık |`,
+    `|---|---:|${marks.map(() => "---:").join("|")}|---:|---:|---:|---:|---:|---:|---:|---:|`,
+  ];
+for (const p of paths) {
+  const q = of(p);
+  if (!q.length) continue;
+  lines.push(
+    `| ${NAMES[p]} | ${q.length} | ${marks.map((i) => lira(quantile(q.map((r) => r.worth[i]), 0.5))).join(" | ")} | ${lira(quantile(q.map((r) => r.worth.at(-1)), 0.1))} | ${lira(quantile(q.map((r) => r.worth.at(-1)), 0.9))} | ${share(q, (r) => r.first)} | ${share(q, (r) => r.onTime)} | ${mean(q.map((r) => r.inside)).toFixed(0)} | ${mean(q.map((r) => r.arrests)).toFixed(1).replace(".", ",")} | ${quantile(q.map((r) => r.moral), 0.5).toFixed(0)} | ${quantile(q.map((r) => r.health), 0.5).toFixed(0)} |`,
+  );
+}
+// what has to hold, and whether it does
+const last = paths.filter((p) => of(p).length).map((p) => ({ p, v: quantile(of(p).map((r) => r.worth.at(-1)), 0.5) })).sort((a, b) => b.v - a.v),
+  honest = of("durust"),
+  verdict = [];
+if (honest.length) verdict.push(`Dürüst oyuncunun ilk kirasını ödediği hayatlar: ${share(honest, (r) => r.first)} (istenen en az %80).`);
+if (last.length > 1) verdict.push(`${days}. günde en çok kazandıran yol ${NAMES[last[0].p]}, ikinci ${NAMES[last[1].p]}: ${(last[0].v / Math.max(1, last[1].v)).toFixed(2).replace(".", ",")} kat (istenen en çok 2).`);
+const text = `${lines.join("\n")}\n\n${verdict.map((v) => `- ${v}`).join("\n")}\n`;
+console.log(text);
+if (table) writeFileSync(table, text);

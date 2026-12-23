@@ -26,10 +26,10 @@ export const CRIMES: Record<string, { label: string; days: [number, number]; fin
   yankesici: { label: "Hırsızlık (yankesicilik)", days: [8, 20], fine: 1500, weight: 1 },
   tezgah: { label: "Hırsızlık (tezgâhtan)", days: [4, 12], fine: 900, weight: 1 },
   darp: { label: "Kasten yaralama", days: [8, 18], fine: 2000, weight: 2 },
-  soygun: { label: "Gece vakti işyerinden hırsızlık", days: [18, 32], fine: 0, weight: 3 },
-  harac: { label: "Tehdit ve haraç", days: [18, 32], fine: 0, weight: 3 },
-  gasp: { label: "Yağma (gasp)", days: [28, 45], fine: 0, weight: 4 },
-  ticaret: { label: "Uyuşturucu ticareti", days: [28, 45], fine: 0, weight: 4 },
+  soygun: { label: "Gece vakti işyerinden hırsızlık", days: [14, 26], fine: 0, weight: 3 },
+  harac: { label: "Tehdit ve haraç", days: [14, 26], fine: 0, weight: 3 },
+  gasp: { label: "Yağma (gasp)", days: [24, 40], fine: 0, weight: 4 },
+  ticaret: { label: "Uyuşturucu ticareti", days: [24, 40], fine: 0, weight: 4 },
   madde: { label: "Kullanmak için madde bulundurma", days: [2, 6], fine: 600, weight: 1 },
   silah: { label: "Ruhsatsız silah taşıma", days: [10, 20], fine: 0, weight: 2 },
   rusvet: { label: "Rüşvet teklifi", days: [10, 20], fine: 3000, weight: 2 },
@@ -329,16 +329,20 @@ export function verdict(w: World): string {
     pull = 1 - p.stats.nufuz / 260;
   let days = 0,
     fine = 0;
-  const guilty: string[] = [],
+  const terms: number[] = [],
+    guilty: string[] = [],
     cleared: string[] = [];
   for (const c of l.charges) {
     const def = CRIMES[c.k];
     if (rnd(w) < c.proof * soft * pull) {
       guilty.push(def.label);
       if (def.weight <= 1 && l.sabika === 0) fine += def.fine;
-      else days += rint(w, def.days[0], def.days[1]);
+      else terms.push(rint(w, def.days[0], def.days[1]));
     } else cleared.push(def.label);
   }
+  // the heaviest term is served in full, the others by a third
+  terms.sort((a, b) => b - a).forEach((d, i) => (days += i ? d / 3 : d));
+  days = Math.round(days);
   if (l.sabika > 0) days = Math.round(days * 1.3);
   if (lawyer === 2) days = Math.round(days * 0.7);
   if (l.surrendered) days = Math.round(days * 0.75);
@@ -463,7 +467,7 @@ export function crimeMinute(w: World, m: number): void {
   l.heat = Math.max(0, l.heat - ((atHome ? 3.2 : 1.6) * coolRate(p) * (changed(p) ? 1.6 : 1)) / DAY);
   if (l.heat < 25 || l.trial || p.sleepUntil > 0 || !l.charges.length) return;
   // a patrol car answers a description; the watchman knows faces
-  const chance = (l.heat / 2600) * (watchman(w, 7) ? 4 : 1) * (atHome ? (l.heat >= 70 ? 0.35 : 0.08) : inside ? 0.6 : 1) * foundRate(p) * (changed(p) ? 0.6 : 1);
+  const chance = (l.heat / 2600) * (watchman(w, 7) ? 4 : 1) * (atHome ? (l.heat >= 70 ? 0.35 : 0.012) : inside ? 0.6 : 1) * foundRate(p) * (changed(p) ? 0.6 : 1);
   if (rnd(w) < chance) w.toast = { text: arrest(w, atHome ? "Sabaha karşı kapı çalındı: polis." : "Bir ekip otosu yanında durdu: “Kimlik!”"), tick: w.tick };
 }
 

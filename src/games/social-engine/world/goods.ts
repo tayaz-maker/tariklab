@@ -69,12 +69,13 @@ export const OWN_WHY: Record<string, string> = {
   "emre:plak": "Bir gün satacaktım bunları, dükkânın önünde. Bugün para lazım oldu. Anneme söyleme.",
 };
 
-/** What a dealer is called, by how many things have gone through their hands, and the dearest thing offered to one. */
-export const RANKS: { at: number; name: string; top: number }[] = [
-  { at: 0, name: "Acemi", top: 135 },
-  { at: 4, name: "Gözü alışmış", top: 265 },
-  { at: 12, name: "Eskici", top: 525 },
-  { at: 28, name: "Antikacı", top: 9999 },
+/** What a dealer is called, by how many things have gone through their hands; the dearest thing offered to one; and how much
+ *  more people ask of somebody they know to be buying to sell. */
+export const RANKS: { at: number; name: string; top: number; wise: number }[] = [
+  { at: 0, name: "Acemi", top: 135, wise: 0 },
+  { at: 4, name: "Gözü alışmış", top: 265, wise: 0.02 },
+  { at: 12, name: "Eskici", top: 525, wise: 0.05 },
+  { at: 28, name: "Antikacı", top: 9999, wise: 0.09 },
 ];
 /** Who now and then has something to sell that was never theirs. */
 export const SHADY = ["cemo", "ferhat"];

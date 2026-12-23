@@ -179,7 +179,7 @@ function end(w: World, how: string): true {
     if (f.why !== "hirsiz") feed(f.why === "soygun" ? `${p.name} gece yolunu kesen soyguncuyu yere sermiş.` : `${p.name}, ${f.name} ile kavga etmiş; ayakta kalan o olmuş.`);
   } else if (how === "yenildi") {
     bump(p, "moral", -8);
-    const dead = f.armed >= 2 && p.stats.saglik <= 4;
+    const dead = f.armed >= 2 && p.stats.saglik <= 4 && !f.early;
     if (dead) {
       w.over = `${dateText(m)} gecesi ${f.why === "soygun" ? "bir sokak soygununda" : "bir kavgada"} bıçaklanarak hayatını kaybetti.`;
       f.log.push("Kaldırım soğuktu. Sonra o da kalmadı.");
@@ -256,5 +256,6 @@ export function fightMinute(w: World, m: number): void {
   if (rnd(w) >= 0.02) return;
   p.done.muggedDay = dayOf(m);
   startFight(w, { name: "Kapüşonlu biri", skill: rint(w, 3, 5), armed: 2 }, "soygun", false);
+  if (dayOf(m) < 7) w.fight!.early = true; // nobody's life ends before they have learned which streets are dark
   w.fight!.log.push("Dar sokakta biri önünü kesti. Elinde bir bıçak parlıyor: \"Cüzdan.\"");
 }

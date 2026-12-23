@@ -3,7 +3,7 @@ import { DAY, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts"
 import { rint } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { isWinter } from "../core/season.ts";
-import { bump, unwind } from "./stats.ts";
+import { bump, inch, unwind } from "./stats.ts";
 import { hold } from "./vice.ts";
 import { payRate, train, wageRate } from "./rpg.ts";
 import { attendMeeting, meetingOpen } from "./story.ts";
@@ -144,7 +144,7 @@ function headman(w: World, id: string): string {
     if (p.done.muhtarWeek === weekKey(m)) return "Bu hafta oturdunuz; Muhtar Necdet'in önünde bekleyen var.";
     p.done.muhtarWeek = weekKey(m);
     bump(p, "nufuz", 0.8);
-    bump(p, "itibar", 0.3);
+    inch(p, "itibar", 0.3, 70);
     bump(p, "sosyallik", 0.3);
     const n = w.npcs.find((x) => x.id === "necdet");
     if (n) n.rel.player = Math.min(100, (n.rel.player ?? 0) + 3);

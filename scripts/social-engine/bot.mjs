@@ -9,6 +9,7 @@ import { momentChecks } from "./moments.mjs";
 import { roadChecks } from "./road.mjs";
 import { flatChecks } from "./flat.mjs";
 import { crewChecks } from "./crew.mjs";
+import { eldenChecks } from "./elden.mjs";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -698,6 +699,8 @@ try {
   report.checks.flat = await flatChecks(browser, base, out);
   // people of one's own, corners to hold, and what is being said
   report.checks.crew = await crewChecks(browser, base, out);
+  // the second-hand trade, from the advertisement to the money
+  report.checks.elden = await eldenChecks(browser, base, out);
 
   // ---- a player who once chose the old 3D view: the choice is forgotten and the game draws as usual ----
   {

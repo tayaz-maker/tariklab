@@ -6,7 +6,7 @@ import type { Cat, ConvoOpt, Npc, Player, World } from "../core/types.ts";
 import { rnd, rint, rint2, pick } from "../core/rng.ts";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
 import { q25, r2, tl } from "../core/money.ts";
-import { WEARY_DAYS, bump, unwind } from "./stats.ts";
+import { bump, inch, unwind, WEARY_DAYS } from "./stats.ts";
 import { storyChoose, storyOptions } from "./story.ts";
 import { openingAfter, openingChoose, openingTalk } from "./opening.ts";
 import { charm, grit as willGrit, payRate, tireRate, train, trainTalk, wageRate } from "./rpg.ts";
@@ -667,7 +667,7 @@ function shovel(w: World, n: Npc, m: number): string {
   p.done.shovel = (p.done.shovel ?? 0) + 1;
   p.done.shovelAt = m;
   bump(p, "guc", 0.6);
-  bump(p, "itibar", 0.8);
+  inch(p, "itibar", 0.8, 55);
   n.rel.player = Math.min(100, (n.rel.player ?? 0) + 4);
   say(w, m, `${p.name}, ${genitive(n.title)} dükkânının önündeki karı kürüyor.`);
   hold(w, "kurek", SHOVEL_MINUTES);
@@ -909,9 +909,9 @@ function choose(w: World, optId: string): boolean {
     p.money = r2(p.money + earn(w, e.pay));
     p.errand = null;
     p.done.errand = (p.done.errand ?? 0) + 1;
-    bump(p, "itibar", 1.5);
+    inch(p, "itibar", 1.5, 55);
     bump(p, "guc", 0.2);
-    bump(p, "taninirlik", 0.3);
+    inch(p, "taninirlik", 0.3, 60);
     rel(5);
     from.rel.player = Math.min(100, (from.rel.player ?? 0) + 3);
     text = pick(w, L.GIVE_OK).replace("{from}", from.title);
@@ -933,7 +933,7 @@ function choose(w: World, optId: string): boolean {
       met.treat = day;
       p.done.treat = (p.done.treat ?? 0) + 1;
       bump(p, "sosyallik", 1);
-      bump(p, "itibar", 0.5);
+      inch(p, "itibar", 0.5, 60);
       bump(p, "moral", 0.5);
       rel(6);
       text = pick(w, L.TREAT_OK);
