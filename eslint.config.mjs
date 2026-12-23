@@ -16,6 +16,8 @@ export default tseslint.config(
       "node_modules/**",
       "src/routeTree.gen.ts",
       "public/vendor/**",
+      // Vendored library, kept byte-for-byte (its SHA-256 is pinned in scripts/hanedanian-ui.test.mjs).
+      "public/games/hanedanian/gifenc-1.0.3.esm.js",
       // SOCIAL ENGINE source is linted; generated bundles and captured evidence are not source.
       "public/games/social-engine/**",
       "artifacts/social-engine/**",

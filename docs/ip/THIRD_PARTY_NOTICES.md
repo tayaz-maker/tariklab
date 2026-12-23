@@ -11,7 +11,10 @@ hash); three.js draws Apartman's 3D estate map from a reproducible tree-shaken b
 (`scripts/three-vendor-build.mjs`, checked byte-for-byte by `scripts/three-vendor.test.mjs`)
 and Racon Manager's living neighbourhood from its own subset; anime.js plays Racon Manager's motion (both built by
 `scripts/racon-vendor-build.mjs`, checked byte-for-byte by `scripts/racon-vendor.test.mjs`). FETRET's relief
-map also loads earcut 3.2.3 (ISC, Mapbox; `public/vendor/earcut/`, licence text beside it).
+map also loads earcut 3.2.3 (ISC, Mapbox; `public/vendor/earcut/`, licence text beside it). ADDICTED and HANEDANIAN
+write their shareable GIF pictures with gifenc 1.0.3 (MIT, Matt DesLauriers), unmodified and with its licence text:
+built into ADDICTED's page (`src/games/addicted/kutuphane/`), a file of its own in `public/games/hanedanian/` that is
+loaded when a player asks for the film.
 TarikLab ships no third-party fonts except six SIL Open Font License 1.1 families it hosts itself: two in FETRET
 (Spectral and Cormorant Garamond, subset WOFF2 files with their OFL texts under `public/games/fetret/varlik/yazi/`;
 see docs/fetret/LICENSES.md), two in HANEDANIAN (Alegreya and Alegreya Sans, subset WOFF2 files with their OFL text

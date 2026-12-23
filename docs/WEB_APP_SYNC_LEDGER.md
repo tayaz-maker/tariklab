@@ -2413,6 +2413,46 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 
 - Workers Builds refused main `c73ec8fc` (#473): several sessions' test runs shared the machines, and the exact-main `ci.yml` run finished a minute after the build's 15-minute wait. It passed afterwards, as did `tc-job-start-outcome` and `boardworld-quality`. `1e9d314d` (#478, ADDICTED) had been refused the same way before it. This docs-only merge publishes that verified tree with both. No code changed; the release guard still requires this exact SHA's runs to pass.
 
+## 2026-12-23 — Shared liveliness layer: the news card finds free ground on phones
+
+- **What:** on phones (up to 640 px wide, or a touch screen up to 500 px high) the small "right now" card looks for the free place nearest to its usual corner: nothing that is pressed (buttons, links, fields, tabs, menus, anything with a hand cursor) and no words under it. It may become narrower for that. Without room it is not shown and tries again a few seconds later.
+- **While it stands:** it fades in where it is instead of sliding over its neighbours, and leaves when the page scrolls, turns or opens something under it.
+- **Why:** at 390×844 the old corner covered a button or a menu on 76 of 155 screens of Racon, TC SIM, Boardworld, Apartman and Son Köy, and words on 130 (measured before Racon's new interface, which moved its own card under the top bar the same day).
+- **Unchanged:** every wider screen (same corner, size and look, compared point by point at 768, 1024, 1280 and 1920), the lines, how often they come at a desk, all game files.
+- **Files:** `public/games/shared/canlilik/motor.js`; new `scripts/canlilik-haber-browser.mjs` with its workflow `canlilik-haber`, two tests in `canlilik.test.mjs`.
+- **Proof:** 217 screens of the six games at 390×844, Racon with its new interface, and the same tour at 360×640, 320×568 and 844×390: no control, menu or word covered; card shown on 187 of the 217.
+
+## 2026-12-23 — HANEDANIAN: it feels right under a finger
+
+- **What:** only the way the game answers a finger; no rule, text or save changed.
+- **Tap:** no grey flash. Every hover look now lives in one `(hover: hover) and (pointer: fine)` block, so nothing stays lit after the finger is gone. In its place every button has a pressed look of its own, the same one everywhere.
+- **Long press:** button labels, the bar above the map, the tabs and the family row are not selected and open no callout. The words of the story stay selectable.
+- **Map:** a finger may tremble 12 px before a tap becomes a drag (a mouse 5 px), measured from the first touch. Phones without `roundRect` (iOS 15 and older) draw plain boxes behind the odds instead of stopping.
+- **Zoom:** never blocked; the text field for saves is 16 px so iOS does not zoom by itself.
+- **Proof:** `hanedanian-ui.test.mjs` (rules), `hanedanian-browser.mjs` (a real tap: nothing stays lit, a trembling finger still picks the province). Only a phone can confirm the grey flash, the long press and the feel of the press.
+- Native follow-up: no.
+
+## 2026-12-23 — HANEDANIAN: five short scenes
+
+- **What:** the year that passes (light goes over the country, the year is named), a province that changes hands (the new colour spreads from the side it was taken from to its town), a death (the card loses its colour and sinks, the family closes the gap), a crown that leaves the old head and lands on the new one, and the Kurultai (every vote travels to the Altın Otağ and is counted).
+- **Nobody waits:** the screen is final the moment a button is pressed and the scene plays over it; only the next window waits for the end. Any touch or key ends the scene and still does its work. If a window was due, that same touch presses nothing in it.
+- **Cost:** no library. On the page only `transform` and `opacity` move; on the map the new country is painted once, off screen, and uncovered. At a processor four times slower the middle frame stays at 16.7 ms.
+- **Reduced motion:** no scene at all, windows open at once.
+- **Unchanged:** rules, texts, saves. The old year banner is gone.
+- **Proof:** `hanedanian-ui.test.mjs` (kinds of movement), `hanedanian-browser.mjs` (each scene moves, costs at most three paintings of the map, ends at a touch; fast taps on "End the year" lose nothing; reduced motion).
+- Native follow-up: no.
+
+## 2026-12-23 — HANEDANIAN: a card and a film of the finished campaign
+
+- **What:** the last window opens "Share your story": a card (1080×1350 PNG: last map, ending, votes and provinces, every ruler with the years of the reign, the map code) and "A hundred years of my house" (480×600 GIF: one picture a year with that year's borders, the year, the ruler and a bar of votes that fills towards the crown; the last picture is the ending). For a win and for every way to lose.
+- **Out:** share menu where the device takes the file, download everywhere; a share menu that refuses the file ends in a download. Drawn on the device, nothing is uploaded, works offline.
+- **Save:** each yearly row of `history` now also keeps the owners (`o`, one letter per province) and the ruler (`r`); about 5 KB in a hundred years. Schema 2 stays: older rows remain valid, a film starts at the first year on record, and a campaign that ended before the record has a card and says why it has no film.
+- **Weight:** `share.js` and `gifenc-1.0.3.esm.js` are requested only when somebody asks; the installed copy keeps them for offline play. Films measured between 0.2 and 0.8 MB; above 2 MB the film would shrink.
+- **Third party:** gifenc 1.0.3 (MIT, Matt DesLauriers), unmodified, SHA-256 pinned in `hanedanian-ui.test.mjs`, licence beside it. Register row A051.
+- **Proof:** `hanedanian-share.test.mjs`, `hanedanian-browser.mjs` (card and film read by the browser's own decoder; share menu, refused menu, download, older save, offline, language), looked at in Chromium, WebKit and Firefox.
+
+- Native follow-up: no.
+
 ## 2026-12-22 — ADDICTED source added to the repository
 
 - **What:** the game source, build script, simulator, tests and audit tools now live in `src/games/addicted/`. Until now only the built file `public/games/addicted/index.html` was here.

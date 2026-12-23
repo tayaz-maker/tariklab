@@ -42,8 +42,8 @@ function field(values, x, y) {
   return mix(mix(values[c], values[c + 1], fx), mix(values[c + GRID_W], values[c + GRID_W + 1], fx), fy);
 }
 
-/** Painted ground: relief light, dry and green land, shallow water. */
-function paintBase(world, scale) {
+/** Painted ground: relief light, dry and green land, shallow water. grain: the grit of the paper. */
+function paintBase(world, scale, grain = 1) {
   const w = Math.round(WORLD_W * scale),
     h = Math.round(WORLD_H * scale);
   const canvas = document.createElement("canvas");
@@ -57,7 +57,7 @@ function paintBase(world, scale) {
     dry = [208, 187, 134],
     high = [176, 160, 138],
     peak = [214, 205, 190];
-  const grain = hashSeed(world.seed) | 0;
+  const salt = hashSeed(world.seed) | 0;
   let i = 0;
   for (let py = 0; py < h; py++) {
     const y = (py + 0.5) / scale;
@@ -66,7 +66,7 @@ function paintBase(world, scale) {
       const cell = Math.min(GRID_H - 1, (y / CELL) | 0) * GRID_W + Math.min(GRID_W - 1, (x / CELL) | 0),
         l = label[cell];
       let r, g, b;
-      const n = ((Math.imul(px * 374761393 + py * 668265263, 1274126177) ^ grain) >>> 24) / 255 - 0.5;
+      const n = ((Math.imul(px * 374761393 + py * 668265263, 1274126177) ^ salt) >>> 24) / 255 - 0.5;
       const off = field(offshore, x, y);
       if (off > 0.9 && (l === SEA || l === LAKE) && !islets[cell]) {
         // The painted sheet ends in plain deep water, so its edge never shows.
@@ -88,7 +88,7 @@ function paintBase(world, scale) {
         g = mix(mix(mix(dry[1], wet[1], m), high[1], rise), peak[1], top) * light;
         b = mix(mix(mix(dry[2], wet[2], m), high[2], rise), peak[2], top) * light;
       }
-      const grit = off > 0.9 ? 1.2 : 5;
+      const grit = (off > 0.9 ? 1.2 : 5) * grain;
       out[i] = r + n * grit;
       out[i + 1] = g + n * grit;
       out[i + 2] = b + n * grit;
@@ -98,6 +98,11 @@ function paintBase(world, scale) {
   ctx.putImageData(image, 0, 0);
   return canvas;
 }
+
+/** How long a colour needs to cross a province, and how votes travel: spread over the first figure, each on the road for the second. */
+export const CHANGE_MS = 460;
+export const VOTE_SPREAD_MS = 560;
+export const VOTE_FLIGHT_MS = 460;
 
 export class CountryMap {
   constructor(canvas, { onSelect = () => {}, onHover = () => {}, onMove = () => {} } = {}) {
@@ -116,7 +121,9 @@ export class CountryMap {
     this.world = null;
     this.selected = null;
     this.hover = null;
-    this.captures = [];
+    this.next = null; // the view that waits for the marching hosts
+    this.change = null; // provinces that are changing colour
+    this.ballot = null; // votes on their way to the tent
     this.marches = [];
     this.insets = { top: 0, right: 0, bottom: 0, left: 0 };
     this.pointers = new Map();
@@ -191,16 +198,113 @@ export class CountryMap {
   /**
    * view = { ils: [{ owner, fort, capital, special, unrest, building }], houses: { id: { name, color, tamga, player } },
    *          arrows: [{ from, to, color, mine }], targets: Set|null, targetTone, player }
+   * wait: milliseconds the old borders still stand, because hosts are on the road.
+   * by: Map(province → the province its new lord came from); the colour enters from that side.
    */
-  setView(view) {
-    const before = this.view;
+  setView(view, { wait = 0, by = null } = {}) {
+    const old = this.next?.view || this.view;
+    this.endChange();
+    const moved = old ? view.ils.flatMap((il, id) => (old.ils[id] && old.ils[id].owner !== il.owner ? [id] : [])) : [];
+    if (moved.length && this.w && !this.motion.matches && !document.hidden) {
+      this.next = { view, moved, by, at: performance.now() + wait };
+      return;
+    }
+    this.show(view);
+  }
+  show(view) {
+    this.next = null;
     this.view = view;
     this.realms = this.buildRealms(view);
-    if (before && !this.motion.matches)
-      view.ils.forEach((il, id) => {
-        if (before.ils[id] && before.ils[id].owner !== il.owner) this.captures.push({ id, from: before.ils[id].owner, start: performance.now() });
-      });
     this.invalidate();
+  }
+
+  /**
+   * The new country is painted once, on a sheet behind the screen. What moves is
+   * only a window onto that finished picture, growing over each province: a frame
+   * costs a few small copies, not a new map.
+   */
+  startChange(now) {
+    const { view, moved, by } = this.next,
+      before = this.view;
+    if (this.dirty) this.drawStatic();
+    const done = document.createElement("canvas");
+    done.width = this.canvas.width;
+    done.height = this.canvas.height;
+    this.show(view);
+    this.dirty = false;
+    this.drawStatic(done.getContext("2d", { alpha: false }));
+    const items = moved.map((id, i) => ({ id, ...this.entry(id, by?.get(id)), color: this.ownerColor(view.ils[id].owner), start: now + Math.min(i, 6) * 55, k: 0 }));
+    this.change = { before, items, done };
+  }
+  /** Where the new colour enters a province, and how far it has to go. */
+  entry(id, from) {
+    const il = this.world.ils[id],
+      gate = this.world.ils[from];
+    let x = il.x,
+      y = il.y;
+    if (gate) {
+      const inside = (u) => this.live.isPointInPath(this.paths.il[id], gate.x + (il.x - gate.x) * u, gate.y + (il.y - gate.y) * u);
+      this.live.setTransform(1, 0, 0, 1, 0, 0);
+      let u = 0;
+      while (u < 1 && !inside(u)) u += 0.04;
+      x = gate.x + (il.x - gate.x) * Math.min(1, u);
+      y = gate.y + (il.y - gate.y) * Math.min(1, u);
+    }
+    const box = [Infinity, Infinity, -Infinity, -Infinity];
+    let reach = 0;
+    for (const [px, py] of this.geo.rings[id].flat()) {
+      reach = Math.max(reach, Math.hypot(px - x, py - y));
+      box[0] = Math.min(box[0], px);
+      box[1] = Math.min(box[1], py);
+      box[2] = Math.max(box[2], px);
+      box[3] = Math.max(box[3], py);
+    }
+    return { x, y, reach: reach + 6, town: Math.hypot(il.x - x, il.y - y), box };
+  }
+  stepChange(now) {
+    const { ctx, change } = this;
+    let open = 0;
+    for (const item of change.items) {
+      const k = clamp((now - item.start) / CHANGE_MS, 0, 1);
+      item.k = k;
+      if (k < 1) open++;
+      if (k <= 0) continue;
+      const a = this.toScreen(item.box[0], item.box[1]),
+        b = this.toScreen(item.box[2], item.box[3]),
+        x = Math.max(0, Math.floor(a.x * this.dpr)),
+        y = Math.max(0, Math.floor(a.y * this.dpr)),
+        w = Math.min(this.canvas.width, Math.ceil(b.x * this.dpr)) - x,
+        h = Math.min(this.canvas.height, Math.ceil(b.y * this.dpr)) - y;
+      if (w <= 0 || h <= 0) continue;
+      ctx.save();
+      this.transform(ctx);
+      ctx.clip(this.paths.il[item.id]);
+      ctx.beginPath();
+      ctx.arc(item.x, item.y, item.reach * k * (2 - k), 0, TAU);
+      ctx.clip();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(change.done, x, y, w, h, x, y, w, h);
+      ctx.restore();
+    }
+    if (open) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(change.done, 0, 0);
+    this.change = null;
+  }
+  /** Jumps to the end: the last borders stand, whatever was still moving. */
+  endChange() {
+    if (this.next) this.show(this.next.view);
+    if (this.change) {
+      this.change = null;
+      this.invalidate();
+    }
+  }
+  /** Ends every scene at once; called when the player does anything. */
+  finish() {
+    this.endChange();
+    this.marches.length = 0;
+    this.ballot = null;
+    this.lastLive = 0;
   }
 
   buildRealms(view) {
@@ -356,6 +460,15 @@ export class CountryMap {
     this.onMove();
   }
 
+  /** Whether these provinces lie in the open, clear of the panels around the map. */
+  sees(ids) {
+    const i = this.insets;
+    return ids.every((id) => {
+      const p = this.toScreen(this.world.ils[id].x, this.world.ils[id].y);
+      return p.x > i.left + 34 && p.x < this.w - i.right - 34 && p.y > i.top + 48 && p.y < this.h - i.bottom - 34;
+    });
+  }
+
   /** Glide to a province; jumps when motion is reduced. */
   focus(id, { zoom } = {}) {
     if (!this.world || !this.w) return this.home(id);
@@ -368,13 +481,14 @@ export class CountryMap {
     this.glide = { from, to, start: performance.now(), time: 420 };
   }
 
-  showAll() {
+  showAll({ glide = true } = {}) {
     const from = { ...this.camera };
     const scale = this.fitScale();
     this.camera = { x: WORLD_W / 2 + (this.insets.right - this.insets.left) / 2 / scale, y: WORLD_H / 2, scale };
     this.settle();
     const to = { ...this.camera };
-    if (!this.motion.matches) {
+    this.glide = null;
+    if (glide && !this.motion.matches) {
       this.camera = from;
       this.glide = { from, to, start: performance.now(), time: 380 };
     }
@@ -441,11 +555,11 @@ export class CountryMap {
       if (event.button > 0) return;
       try { el.setPointerCapture(event.pointerId); } catch { /* A synthetic pointer has nothing to capture. */ }
       this.glide = null;
-      this.pointers.set(event.pointerId, { ...local(event), start: local(event), moved: 0 });
+      this.pointers.set(event.pointerId, { ...local(event), start: local(event), slop: event.pointerType === "mouse" ? 5 : 12, moved: false });
       if (this.pointers.size === 2) {
         const [a, b] = [...this.pointers.values()];
         this.pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y) };
-        for (const p of this.pointers.values()) p.moved = 99;
+        for (const p of this.pointers.values()) p.moved = true;
       }
     }, options);
     el.addEventListener("pointermove", (event) => {
@@ -455,9 +569,11 @@ export class CountryMap {
         if (event.pointerType === "mouse") this.setHover(this.pick(here.x, here.y), here);
         return;
       }
-      const dx = here.x - p.x,
-        dy = here.y - p.y;
-      p.moved += Math.abs(dx) + Math.abs(dy);
+      // A finger trembles: only a real move away from the first touch drags the map.
+      if (!p.moved && Math.hypot(here.x - p.start.x, here.y - p.start.y) < p.slop) return;
+      const dx = p.moved ? here.x - p.x : 0,
+        dy = p.moved ? here.y - p.y : 0;
+      p.moved = true;
       p.x = here.x;
       p.y = here.y;
       if (this.pointers.size === 2) {
@@ -468,7 +584,6 @@ export class CountryMap {
         this.pinch = { distance };
         return;
       }
-      if (p.moved < 7) return;
       el.classList.add("dragging");
       this.camera.x -= dx / this.camera.scale;
       this.camera.y -= dy / this.camera.scale;
@@ -481,7 +596,7 @@ export class CountryMap {
       this.pointers.delete(event.pointerId);
       if (this.pointers.size < 2) this.pinch = null;
       el.classList.remove("dragging");
-      if (event.type === "pointerup" && p && p.moved < 7) this.onSelect(this.pick(p.x, p.y));
+      if (event.type === "pointerup" && p && !p.moved) this.onSelect(this.pick(p.x, p.y));
     };
     el.addEventListener("pointerup", end, options);
     el.addEventListener("pointercancel", end, options);
@@ -530,13 +645,18 @@ export class CountryMap {
     this.onHover(id, point);
   }
 
-  /** A host walks from one province to another; resolves when it arrives. */
-  march(from, to, color, time = 900) {
-    if (this.motion.matches || document.hidden) return Promise.resolve();
-    return new Promise((resolve) => {
-      this.marches.push({ from, to, color, start: performance.now(), time, resolve });
-      setTimeout(resolve, time + 400);
-    });
+  /** A host walks from one province to another. */
+  march(from, to, color, time) {
+    if (!this.motion.matches && !document.hidden) this.marches.push({ from, to, color, start: performance.now(), time });
+  }
+  /** Every province that votes sends a token to the Golden Tent, the nearest first; the count over the tent rises with them. */
+  vote(tokens, { need, wait = 0 }) {
+    const tent = this.world.ils[this.world.centre],
+      far = (id) => Math.hypot(this.world.ils[id].x - tent.x, this.world.ils[id].y - tent.y),
+      row = tokens.map((token) => ({ ...token, far: far(token.from) })).sort((a, b) => a.far - b.far),
+      start = performance.now() + wait;
+    row.forEach((token, i) => (token.start = start + (i / Math.max(1, row.length)) * VOTE_SPREAD_MS));
+    this.ballot = { row, need, start };
   }
 
   frame(now) {
@@ -551,13 +671,18 @@ export class CountryMap {
       if (t >= 1) this.glide = null;
       this.onMove();
     }
-    if (this.captures.length) this.dirty = true;
+    if (this.next && now >= this.next.at && !this.glide) this.startChange(now);
     if (this.dirty) {
       this.dirty = false;
-      this.drawStatic(now);
+      this.change = null;
+      this.drawStatic();
       this.lastLive = 0;
     }
-    if (now - this.lastLive > (this.marches.length || this.targetsPulse() ? 16 : 40)) {
+    if (this.change) {
+      this.stepChange(now);
+      this.lastLive = 0;
+    }
+    if (now - this.lastLive > (this.marches.length || this.ballot || this.targetsPulse() ? 12 : 40)) {
       this.lastLive = now;
       this.drawLive(now);
     }
@@ -577,60 +702,18 @@ export class CountryMap {
     return id ? this.view.houses[id]?.color || "#777777" : null;
   }
 
-  drawStatic(now) {
+  drawStatic(ctx = this.ctx) {
     const started = performance.now(),
-      { ctx, camera, dpr, paths, view } = this,
+      { camera, dpr, paths, view } = this,
       px = 1 / camera.scale;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = `rgb(${SEA_DEEP.join(",")})`;
-    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    this.transform(ctx);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(this.base, 0, 0, WORLD_W, WORLD_H);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
-
-    // Wave lines hug the coast and fade outwards.
-    paths.waves.forEach((path, i) => {
-      ctx.strokeStyle = `rgba(214,236,232,${[0.3, 0.17, 0.09][i]})`;
-      ctx.lineWidth = px * 1.1;
-      ctx.stroke(path);
-    });
+    this.drawGround(ctx);
 
     // Land without a lord stays the colour of the land; every house is one flat, clear colour.
-    const moving = new Map(this.captures.map((c) => [c.id, c]));
     for (const realm of this.realms.values()) {
-      const color = this.ownerColor(realm.id);
-      ctx.fillStyle = alpha(color, 0.66);
-      if (![...moving.keys()].some((id) => realm.ils.includes(id))) ctx.fill(realm.fill, "nonzero");
-      else for (const id of realm.ils) if (!moving.has(id)) ctx.fill(paths.il[id]);
-    }
-    for (const c of [...this.captures]) {
-      const t = clamp((now - c.start) / 720, 0, 1),
-        il = this.world.ils[c.id],
-        to = this.ownerColor(view.ils[c.id].owner),
-        from = this.ownerColor(c.from);
-      if (from) {
-        ctx.fillStyle = alpha(from, 0.66 * (1 - t));
-        ctx.fill(paths.il[c.id]);
-      }
-      if (to) {
-        ctx.save();
-        ctx.clip(paths.il[c.id]);
-        ctx.fillStyle = alpha(to, 0.66);
-        ctx.beginPath();
-        ctx.arc(il.x, il.y, 8 + t * 130, 0, TAU);
-        ctx.fill();
-        ctx.restore();
-      }
-      if (t >= 1) this.captures.splice(this.captures.indexOf(c), 1);
-    }
-
-    for (const river of paths.rivers) {
-      ctx.strokeStyle = "rgba(52,96,112,.75)";
-      ctx.lineWidth = river.width;
-      ctx.stroke(river.path);
+      ctx.fillStyle = alpha(this.ownerColor(realm.id), 0.66);
+      ctx.fill(realm.fill, "nonzero");
     }
 
     this.drawRelief(ctx);
@@ -679,9 +762,82 @@ export class CountryMap {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  /** Mountains and trees in the tone of the ground: texture, not decoration. */
+  /**
+   * A sheet of its own with the whole land on it, for pictures that leave the game.
+   * It borrows the lines of this map; nothing drawn on it touches the screen.
+   */
+  sheet(w, h, dpr = 1) {
+    const canvas = document.createElement("canvas"),
+      still = Object.create(this),
+      [left, top, right, bottom] = this.geo.box,
+      room = 14,
+      scale = Math.min(w / (right - left + room * 2), h / (bottom - top + room * 2));
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const ctx = canvas.getContext("2d", { alpha: false });
+    // Without the grit equal ground stays equal, which keeps a film small.
+    Object.assign(still, { canvas, w, h, dpr, camera: { x: (left + right) / 2, y: (top + bottom) / 2, scale }, base: paintBase(this.world, scale * dpr, 0) });
+    // What never changes from year to year is painted once and laid down again.
+    for (const part of ["drawGround", "drawRelief"]) {
+      const layer = document.createElement("canvas"),
+        pen = layer.getContext("2d");
+      layer.width = canvas.width;
+      layer.height = canvas.height;
+      still.transform(pen);
+      pen.lineJoin = pen.lineCap = "round";
+      this[part].call(still, pen);
+      still[part] = (to) => {
+        to.setTransform(1, 0, 0, 1, 0, 0);
+        to.drawImage(layer, 0, 0);
+        still.transform(to);
+      };
+    }
+    still.show = (view) => {
+      still.view = view;
+      still.realms = still.buildRealms(view);
+      still.drawStatic(ctx);
+    };
+    /** Lights provinces up on a picture that has this sheet at the given height. */
+    still.light = (to, ids, y) => {
+      still.transform(to);
+      to.translate(0, y / dpr / scale);
+      to.fillStyle = "rgba(255,247,220,.55)";
+      to.strokeStyle = "#fffaf0";
+      to.lineWidth = 4;
+      to.lineJoin = "round";
+      for (const id of ids) {
+        to.fill(this.paths.il[id]);
+        to.stroke(this.paths.il[id]);
+      }
+    };
+    return still;
+  }
+
+  /** Sea and bare land. */
+  drawGround(ctx) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = `rgb(${SEA_DEEP.join(",")})`;
+    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    this.transform(ctx);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(this.base, 0, 0, WORLD_W, WORLD_H);
+    // Wave lines hug the coast and fade outwards.
+    this.paths.waves.forEach((path, i) => {
+      ctx.strokeStyle = `rgba(214,236,232,${[0.3, 0.17, 0.09][i]})`;
+      ctx.lineWidth = 1.1 / this.camera.scale;
+      ctx.stroke(path);
+    });
+  }
+
+  /** Rivers, mountains and trees in the tone of the ground: texture, not decoration. */
   drawRelief(ctx) {
     const { peaks, trees } = this.geo;
+    for (const river of this.paths.rivers) {
+      ctx.strokeStyle = "rgba(52,96,112,.75)";
+      ctx.lineWidth = river.width;
+      ctx.stroke(river.path);
+    }
     ctx.lineWidth = 1;
     for (const p of peaks) {
       const s = p.size,
@@ -977,7 +1133,21 @@ export class CountryMap {
       ctx.lineWidth = 2.6 / camera.scale + 0.6;
       ctx.stroke(path);
     }
-    for (const a of view.arrows || []) this.drawArrow(ctx, a, t);
+    // The bright front of a colour that is taking a province.
+    if (this.change)
+      for (const item of this.change.items) {
+        if (item.k <= 0 || item.k >= 1) continue;
+        ctx.save();
+        ctx.clip(this.paths.il[item.id]);
+        ctx.strokeStyle = `rgba(255,246,214,${0.85 * (1 - item.k)})`;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(item.x, item.y, item.reach * item.k * (2 - item.k), 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+    // What the neighbours plan next shows only after this year's borders stand.
+    else if (!this.next) for (const a of view.arrows || []) this.drawArrow(ctx, a, t);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // The bright outline must not run over the names beside it.
     const chosen = world.ils[this.selected];
@@ -987,8 +1157,10 @@ export class CountryMap {
       this.drawTown(ctx, p.x, p.y, size, chosen, view.ils[chosen.id]);
       this.drawName(ctx, chosen.id);
     }
+    // The flag of a town falls when the new colour reaches it, not before.
+    const unmoved = new Set((this.change?.items || []).filter((item) => item.reach * item.k * (2 - item.k) <= item.town).map((item) => item.id));
     for (const il of world.ils) {
-      const v = view.ils[il.id],
+      const v = unmoved.has(il.id) ? this.change.before.ils[il.id] : view.ils[il.id],
         p = this.toScreen(il.x, il.y);
       if (p.x < -50 || p.y < -50 || p.x > this.w + 50 || p.y > this.h + 50) continue;
       if (v.owner) this.drawBanner(ctx, p.x, p.y, size, v, t + il.id * 1.7);
@@ -1002,11 +1174,50 @@ export class CountryMap {
     for (const m of [...this.marches]) {
       const k = clamp((now - m.start) / m.time, 0, 1);
       this.drawMarch(ctx, m, k, t);
-      if (k >= 1) {
-        this.marches.splice(this.marches.indexOf(m), 1);
-        m.resolve();
-      }
+      if (k >= 1 && !this.next) this.marches.splice(this.marches.indexOf(m), 1);
     }
+    if (this.ballot) this.drawBallot(ctx, now, size);
+  }
+
+  drawBallot(ctx, now, size) {
+    const { row, need, start } = this.ballot,
+      tent = this.world.ils[this.world.centre],
+      e = this.toScreen(tent.x, tent.y),
+      r = clamp(size * 0.24, 5, 8.5);
+    let sum = 0,
+      last = start;
+    if (now < start) return;
+    for (const token of row) {
+      const k = clamp((now - token.start) / VOTE_FLIGHT_MS, 0, 1);
+      if (k >= 1) {
+        sum += token.n;
+        last = Math.max(last, token.start + VOTE_FLIGHT_MS);
+        continue;
+      }
+      if (k <= 0) continue;
+      const il = this.world.ils[token.from],
+        a = this.toScreen(il.x, il.y),
+        u = k * k * (3 - 2 * k),
+        lift = Math.min(90, Math.hypot(e.x - a.x, e.y - a.y) * 0.34);
+      ctx.beginPath();
+      ctx.arc(a.x + (e.x - a.x) * u, a.y + (e.y - a.y) * u - Math.sin(u * Math.PI) * lift, r * (token.n > 1 ? 1.35 : 1), 0, TAU);
+      ctx.fillStyle = token.color;
+      ctx.fill();
+      ctx.strokeStyle = "#fff3d6";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    // The tent answers each arrival with a ring.
+    const since = (now - last) / 260;
+    if (sum && since < 1) {
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, size * (0.5 + since * 0.7), 0, TAU);
+      ctx.strokeStyle = `rgba(255,232,160,${0.8 * (1 - since)})`;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    this.drawTag(ctx, e.x, e.y - size * 1.25, { text: `${sum} / ${need}`, tone: sum >= need ? "good" : "plain" });
+    if (now > start + VOTE_SPREAD_MS + VOTE_FLIGHT_MS + 1500) this.ballot = null;
   }
 
   drawBanner(ctx, x, y, size, v, t) {
@@ -1093,7 +1304,9 @@ export class CountryMap {
     const w = ctx.measureText(text).width + 16,
       h = 23;
     ctx.beginPath();
-    ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
+    // Phones from before 2022 have no rounded boxes on a canvas; a plain one reads as well.
+    if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
+    else ctx.rect(x - w / 2, y - h / 2, w, h);
     ctx.fillStyle = { good: "#3f6a2a", warn: "#9a6a12", bad: "#8f2b22" }[tone] || "#2c3b32";
     ctx.fill();
     ctx.strokeStyle = "#fff1c8";

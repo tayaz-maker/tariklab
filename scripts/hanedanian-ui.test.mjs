@@ -3,6 +3,7 @@
 // the canvas are checked in scripts/hanedanian-browser.mjs.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 
 let lang = "tr";
@@ -235,9 +236,52 @@ test("silent, self-contained and without borrowed scripts", () => {
   assert.doesNotMatch(css.replaceAll("http://www.w3.org/2000/svg", ""), /@import|https?:/);
   for (const [, file] of css.matchAll(/url\("?\.\/([^")]+)"?\)/g)) assert.ok(readdirSync(folder).includes(file), file);
   assert.match(read("OFL.txt"), /SIL OPEN FONT LICENSE Version 1\.1/);
+  // One library, exactly as its author published it, and only for whoever wants the film.
+  assert.equal(createHash("sha256").update(readFileSync(new URL("gifenc-1.0.3.esm.js", folder))).digest("hex"), "217761244379253ba5815510d3048a4fb1f4c4dbe9fb51a5cfbfe26f34eec093");
+  assert.match(read("gifenc-LICENSE.txt"), /MIT License[^]*Matt DesLauriers/);
+  for (const name of modules) {
+    const code = read(name);
+    if (!["share.js", "gifenc-1.0.3.esm.js"].includes(name)) assert.ok(!code.includes("gifenc"), `${name} loads the encoder`);
+    if (name !== "gallery.js") assert.ok(!code.includes('"./share.js"'), `${name} loads the pictures before anybody asked`);
+  }
+  assert.match(read("share.js"), /await import\("\.\/gifenc-1\.0\.3\.esm\.js"\)/);
+  assert.match(read("gallery.js"), /await import\("\.\/share\.js"\)/);
   const manifest = JSON.parse(read("manifest.webmanifest"));
   assert.equal(manifest.start_url, "/games/hanedanian/index.html");
   assert.ok(manifest.icons.length);
+});
+
+test("on a phone nothing stays lit, nothing flashes grey, no button text is selected and zooming is free", () => {
+  const mouse = [...css.matchAll(/@media \(hover: hover\) and \(pointer: fine\) \{\n([^]*?)\n\}/g)].map((m) => m[1]).join("\n"),
+    count = (text) => (text.match(/:hover/g) || []).length;
+  assert.ok(count(mouse) > 15);
+  assert.equal(count(css.replace(/\/\*[^]*?\*\//g, "")), count(mouse), "a hover rule outside the mouse block stays lit after a tap");
+  assert.match(css, /html \{[^}]*-webkit-tap-highlight-color: transparent/);
+  assert.match(css, /\nbutton,[^{}]*\{ user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; \}/);
+  assert.doesNotMatch(css, /\n(?:html|body|\*)[^{}]*\{[^}]*user-select: none/, "the texts of the story stay copyable");
+  assert.match(css, /button:active:not\(:disabled, \[aria-disabled="true"\]\)[^{}]*\{ transform: /, "without the grey flash the press needs its own look");
+  assert.match(app, /addEventListener\("touchstart", \(\) => \{\}, \{ passive: true \}\)/, "Safari needs a touch listener to show :active");
+  const viewport = html.match(/<meta name="viewport" content="([^"]+)"/)[1];
+  assert.match(viewport, /viewport-fit=cover/);
+  assert.doesNotMatch(viewport + app, /user-scalable|maximum-scale|gesturestart/, "zooming is never blocked");
+});
+
+test("everything that moves is something a slow phone keeps up with, and every scene can be ended", () => {
+  const motion = read("motion.js"),
+    names = (frames) => [...frames.matchAll(/(?:^|[{;,])\s*([a-zA-Z-]+):/g)].map((m) => m[1]);
+  const keyframes = [...css.matchAll(/@keyframes [\w-]+ \{((?:[^{}]*\{[^{}]*\})+)\s*\}/g)];
+  assert.equal(keyframes.length, css.match(/@keyframes/g).length);
+  for (const [whole, body] of keyframes) for (const name of names(body)) assert.ok(["transform", "opacity"].includes(name), `${name} in ${whole}`);
+  // Colours may fade on a button; sizes and places never run.
+  for (const [, list] of css.matchAll(/[;{]\s*transition: ([^;]+);/g))
+    for (const part of list.replace(/\([^)]*\)/g, "").split(",")) assert.ok(["transform", "opacity", "visibility", "background", "background-color", "border-color"].includes(part.trim().split(" ")[0]), part);
+  const scenes = [...motion.matchAll(/this\.play\([^[]+(\[[^]*?\]), \{ duration/g)];
+  assert.ok(scenes.length >= 9);
+  for (const [, frames] of scenes) for (const name of names(frames)) assert.ok(["transform", "opacity", "offset", "easing"].includes(name), `${name} in ${frames}`);
+  // One door for all of them, so that clear() ends every one.
+  assert.equal(motion.match(/\.animate\(/g).length, 1);
+  assert.doesNotMatch(app, /\.animate\(/);
+  assert.match(motion, /clear\(\) \{\s*for \(const a of this\.running\) a\.cancel\(\);/);
 });
 
 test("the style respects reduced motion, focus and the notch", () => {

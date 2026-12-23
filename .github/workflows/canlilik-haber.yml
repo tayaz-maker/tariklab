@@ -1,0 +1,34 @@
+name: canlilik-haber
+on:
+  pull_request:
+    paths:
+      - public/games/shared/canlilik/**
+      - scripts/canlilik*.mjs
+      - .github/workflows/canlilik-haber.yml
+  workflow_dispatch:
+jobs:
+  news-card:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --test scripts/canlilik.test.mjs
+      - name: Chromium
+        run: |
+          browser_path="$(command -v google-chrome || command -v chromium || true)"
+          if [ -n "$browser_path" ]; then
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$browser_path" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium --only-shell
+          fi
+      - run: node scripts/canlilik-haber-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canlilik-haber
+          path: ${{ runner.temp }}/screenshots/canlilik-haber
