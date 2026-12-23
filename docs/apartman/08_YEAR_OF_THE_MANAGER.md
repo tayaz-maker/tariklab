@@ -27,6 +27,24 @@ signatures, and five of them call an extraordinary assembly.
 **The forecast is the vote.** `oylama()` in `oy.js` is used by the screen and by the decision, so a hand
 the player has been shown never changes its mind. A test compares hundreds of them.
 
+**The stories keep the calendar.** The ones that talk about the ballot box wait until a vote is four weeks
+away at most, the ones about cold rooms wait for October to March. The two redevelopment stories
+(`donusum`, `muteahhit`) had never opened for anybody: they wait for the phase `yenileme baskısı`, and the
+estate's own label sat in its place. They open between weeks 8 and 19 now.
+
+**A cheaper-dues matter is answered by cheaper dues.** `lower-dues` is a budget motion and also one answer to
+the neighbouring estate's price; with that matter in front of the meeting the vote is about it and closes it.
+
+## Marks
+
+`izler.js`: fourteen decisions and choices leave something standing on the estate (scaffolding for five
+weeks and a clean front after it, solar panels, one dish instead of the forest, a cat house, goalposts, a
+parcel locker, a real or a fake camera, a charging point, a rug rail, one of three trees that grow with the
+weeks). New Year's lights and the snowman come with the calendar and the weather. The save holds only the
+week each went up (`s.apt.iz`); the scene keeps every object in the same draw call and switches it with one
+number per slot (`uIz`). The camera visits a new mark once, the ledger lists them all, the neighbours talk
+about them in the chat and the report card closes with what is left standing.
+
 ## The names over the door
 
 `isimler.js`: Daramcık, Otuzbirler, Döllük, Yaraklı, Dalıyarak, or a sign of the player's own. The chosen
@@ -42,6 +60,7 @@ ten-block estate needs five more and takes them from a short filler list.
 | `oy.js` | how a neighbour votes and why |
 | `cozumler.js`, `basliklar.js` | answers and titles of every matter |
 | `kisiler.js`, `yuzler.js` | sixteen neighbours: habits, words, promises; portraits drawn in SVG with four moods |
+| `izler.js` | what decisions leave standing on the estate |
 | `mevsim.js`, `tur.js`, `grup.js`, `gazete.js`, `karne.js`, `takvim.js` | seasons, night scenes, group chat, headlines and classifieds, goals and report card, calendar and weather |
 | `ekran.js`, `app.js`, `style.css` | the screens as pure markup, the controller, the look |
 | `map3d.js`, `bina3d.js` | camera, pins, picking and quality; the estate itself (procedural geometry and shaders, no image files) |

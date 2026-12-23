@@ -128,6 +128,10 @@ export const HELP_SECTIONS = [
         "Drag to rotate the map, zoom with the wheel or two fingers. Tap a flat to go to its door.",
       ],
       [
+        "Kabul edilen bazı kararlar siteye işler: iskele, güneş paneli, kedi evi, kale. Defterdeki listeden birine dokunursan kamera oraya gider.",
+        "Some accepted decisions go up on the estate: scaffolding, solar panels, a cat house, goalposts. Tap one in the ledger and the camera goes there.",
+      ],
+      [
         "Harita cihazını yorarsa dişli simgesinden kaliteyi düşür ya da 2D plana geç.",
         "If the map is heavy for your device, lower the quality under the gear or switch to the 2D plan.",
       ],

@@ -455,7 +455,7 @@ export function izBakisi(id, layout, B) {
   const p = n[yer];
   if (!p) return null;
   // Each angle keeps the trees, the pergola and the lamp posts out of the way.
-  const [boy, uzak, theta] = { kale: [0.6, 19, -0.16], kedievi: [1.4, 12.5, 1.1], dolap: [1.4, 12.5, 0.95], sarj: [1.4, 12.5, 0.9], aski: [1.4, 11.5, 0], kamera: [3.5, 11, 1.25], sahte: [3.5, 11, 1.25] }[id] || [1.6, 15, 0.5];
+  const [boy, uzak, theta] = { kale: [0.6, 19, -0.16], kedievi: [1.4, 12.5, 1.1], dolap: [1.4, 12.5, 0.95], sarj: [1.4, 12.5, 0.9], aski: [1.4, 11.5, layout.cols === 1 ? 0 : 0.9], kamera: [3.5, 11, 1.25], sahte: [3.5, 11, 1.25] }[id] || [1.6, 15, 0.5];
   return { hedef: [p[0], boy, p[1]], uzak, theta, phi: 1.2 };
 }
 

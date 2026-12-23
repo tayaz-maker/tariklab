@@ -12,7 +12,8 @@ const M = await al("motor.js");
 const E = await al("ekran.js");
 const { BINALAR, blokAdlari, gazeteAdi, tabelaTemizle, tamAd } = await al("isimler.js");
 const { KAT, KISILER, NEDEN } = await al("kisiler.js");
-const { TUR } = await al("cozumler.js");
+const { cozumler, SABLON, TUR } = await al("cozumler.js");
+const { HIKAYE_IZI, ISKELE_HAFTA, IZ_AD, cepheYeni, izDegerleri, izListesi, KARAR_IZI, YUVA } = await al("izler.js");
 const { SAHNELER } = await al("tur.js");
 const { MEVSIM_OLAY } = await al("mevsim.js");
 const { SOHBET, SORULAR } = await al("grup.js");
@@ -337,7 +338,7 @@ test("every new line exists in Turkish, English and Polish", async () => {
     }
     for (const [k, v] of Object.entries(x)) gez(v, `${yer}.${k}`);
   };
-  for (const ad of ["kisiler", "cozumler", "tur", "mevsim", "grup", "gazete", "karne", "takvim", "isimler", "ekran"]) {
+  for (const ad of ["kisiler", "cozumler", "tur", "mevsim", "grup", "gazete", "karne", "takvim", "isimler", "izler", "ekran"]) {
     for (const [k, v] of Object.entries(await al(`${ad}.js`))) gez(v, `${ad}.${k}`);
   }
   assert.ok(sayi > 1300, `${sayi} lines`);
@@ -417,6 +418,54 @@ test("every screen draws in every language without holes", () => {
       }
     }
   }
+});
+
+test("marks: what an accepted answer puts up stays on the estate", () => {
+  assert.equal(YUVA.length, 16);
+  for (const [k, iz] of Object.entries(KARAR_IZI)) {
+    const [sablon, tur] = k.split(":");
+    assert.ok(SABLON[sablon] && cozumler({ id: sablon }).some((c) => c.id === tur), k);
+    assert.ok(YUVA.includes(iz) && IZ_AD[iz], iz);
+  }
+  for (const [k, iz] of Object.entries(HIKAYE_IZI)) {
+    const [adim, secim] = k.split(":");
+    const x = CHAINS.flatMap((c) => c.stages).find((n) => n.id === adim)?.choices || MEVSIM_OLAY.find((o) => o.id === adim)?.sec;
+    assert.ok(x?.some((c) => c.id === secim), k);
+    assert.ok(YUVA.includes(iz) && IZ_AD[iz], iz);
+  }
+  const kur = (id, guven) => {
+    const s = yeni();
+    sinirsiz(s);
+    s.residents.forEach((r) => { r.trust = guven; });
+    s.issues.push({ id, type: "ortak", system: null, title: id, status: "acik", severity: 3, parties: [], acildi: 1 });
+    act(s, `focus:${id}`);
+    return s;
+  };
+  const a = kur("hayvan", 97);
+  act(a, "proposal:spend");
+  assert.ok(a.lastMeeting.accepted);
+  assert.deepEqual(a.apt.iz, { kedievi: 1 });
+  assert.equal(a.lastMeeting.etki.iz, "kedievi");
+  assert.equal(izDegerleri(a)[YUVA.indexOf("kedievi")], 1);
+  const b = kur("hayvan", 5);
+  act(b, "proposal:spend");
+  assert.equal(b.lastMeeting.accepted, false);
+  assert.deepEqual(b.apt.iz, {});
+  // The scaffold comes down; what is left is a clean front.
+  const c = kur("dis-cephe", 97);
+  act(c, "proposal:durable-maintenance");
+  assert.ok(c.lastMeeting.accepted);
+  assert.equal(izDegerleri(c)[0], 1);
+  assert.equal(cepheYeni(c), false);
+  c.week += ISKELE_HAFTA;
+  assert.equal(izDegerleri(c)[0], 0);
+  assert.equal(cepheYeni(c), true);
+  assert.equal(izListesi(c)[0].ad[1], "A renewed façade");
+  // Older saves have no marks and still draw.
+  const d = kopya(yeni());
+  delete d.apt.iz;
+  assert.deepEqual(M.normalize("apartman", d).apt.iz, {});
+  for (let w = 1; w < 60; w += 1) assert.ok(izDegerleri({ ...c, week: w }).every((x) => Number.isFinite(x) && x >= 0 && x <= 1));
 });
 
 test("the older stories open in their own time, the redevelopment ones included", () => {
