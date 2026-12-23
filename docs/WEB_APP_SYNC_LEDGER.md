@@ -2584,6 +2584,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15e.py`. What only a real phone can show is listed in `docs/addicted/README.md` and is not claimed here.
 - Native follow-up: no.
 
+## 2026-12-23 — Joint release of six waiting pull requests
+
+- **Why:** six sessions shared one queue. Every merge made the other pull requests start their checks again, so none of them reached production. The owner asked for one pull request, one round of checks and one release.
+- **What:** #497 (release guard), #496 (SOCIAL ENGINE check routing), #499 (Racon Manager street talk), #495 (SOCIAL ENGINE upgrade D), #489 (ADDICTED v15.5) and #486 (TC SIM: Boardworld table) merged unchanged. Each has its own entry in this ledger.
+- **Settled by hand:** only records. Both sides' ledger entries are kept; Boardworld's asset register rows are A052 to A054 because HANEDANIAN's GIF encoder already holds A051; the notices name every typeface, library and map source.
+- Native follow-up: no.
+
 ## 2026-12-23 — Release guard: a merge does not wait for checks its pull request already passed
 
 - **Why:** ten production builds in a row were refused after 01:57 UTC. Nothing had failed; with six sessions sharing the runners, main's own checks took 22 to 44 minutes and the guard waits 15.
