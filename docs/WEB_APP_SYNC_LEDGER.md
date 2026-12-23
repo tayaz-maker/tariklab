@@ -2454,30 +2454,23 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `araclar/gercek.js`, `araclar/tutarlilik.js` and `test/v15c.py`, `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
 - Native follow-up: no.
 
-## 2026-12-23 — SOCIAL ENGINE: made for a phone (upgrade, stage A)
+## 2026-12-23 — ADDICTED v15.3: the result card as a moving GIF
 
-- **What:** the interface of `/oyna/social-engine` is rebuilt for a finger; the simulation, its saves and the address are unchanged.
-- **Controls:** a thumb stick, one large button that names what it will do (talk, sit, enter), five icons along the bottom, a corner map that opens into the whole district. Tapping a neighbour, a bench or a shop front walks there and does it. Pinching zooms.
-- **Starting:** the character is made in six short steps, and "Rastgele başla" starts a life with one tap.
-- **Fit:** safe areas, dynamic viewport height, 16 px inputs, hover only for a mouse, no tap flash or pull-to-refresh; the page can still be zoomed. The way back in the page's own strip is 44 px on touch screens.
-- **Fixed:** W/A/S/D walked diagonally (a leftover of the old isometric view); walking to a cramped spot never ended; the Thursday meeting was held on Fridays; goods in the back room no longer carry quantities or methods in their names.
-- **Proof:** `scripts/social-engine/phone.mjs` (run by the bot) measures every screen at six phone sizes; `node scripts/social-engine/bot.mjs`.
+- **What:** the result card of `public/games/addicted/index.html` gains `GIF olarak paylaş / indir`: a 3.2 second seamless loop at 1080x1350 in which the ending tableau lives, the thirty night boxes light up in order, the numbers settle and the logo flickers a little. The PNG card is unchanged (compared pixel by pixel for all twelve endings).
+- **Endless night:** the same window and code make a card for a run or a record; no extra work is done unless the button is pressed.
+- **Phone:** frames are drawn in short slices, compression runs in a background worker; progress is visible and can be cancelled. Without file sharing the GIF is downloaded, and if it cannot be made the PNG stays.
+- **Size:** 0.9 to 1.5 MB for the endings, about 2.2 MB for the endless night.
+- **Third party:** gifenc 1.0.3 (MIT, Matt DesLauriers) is vendored unmodified in `src/games/addicted/kutuphane/` and embedded with its licence text; nothing is loaded from the network.
+- **Unchanged:** balance, save format, 18+ gate, support lines, silence. The card carries no dose, method or supply information.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15d.py` (window and files, in Chrome and in WebKit), `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
 - Native follow-up: no.
 
-## 2026-12-23 — SOCIAL ENGINE: a real pixel-art street (upgrade, stage B)
+## 2026-12-23 — ADDICTED v15.4: phone feel and worst-case data
 
-- **What:** the drawing layer of `/oyna/social-engine` is rewritten; rules, saves, controls and the address are unchanged.
-- **Look:** people, houses, trees, furniture, the tram and the ferry are drawn pixel by pixel with a dark outline, one light from the upper left and small palettes, made once and stamped from a cache. Every building has its own colour, one large sign in a Turkish pixel alphabet and a marked entrance; signs never overlap.
-- **Light:** warm days, violet nights with neon; shop windows and signs keep their own light. Indoors the street darkens and the room fills the screen. The player has a bright outline and an arrow in every light.
-- **Speed:** on a machine without a graphics card the desktop frame went from 39 to 17 ms, and from 170 to 35 ms with a four-times slower CPU.
-- **Proof:** `tests/picture.test.ts`; the bot checks that the page canvas really is whole pixels.
-- Native follow-up: no.
-
-## 2026-12-23 — SOCIAL ENGINE: a first day that is played, not read (upgrade, stage C)
-
-- **What:** the welcome page of `/oyna/social-engine` is gone. A new life opens with a knock at the door: the landlady speaks first, her pot goes to the tea house, a stranger offers an envelope, and the grocer's story follows. Each step is somebody to talk to and something to decide.
-- **Guidance:** the next thing to do is shown as lights on the pavement, an arrow over the person or place, an arrow at the edge of the screen and a mark on both maps. The card (or `G`) walks there. It can be switched off in the pause menu.
-- **Interface:** four needs as four small pictures; one that becomes critical turns into a red notice that leads to its remedy. Notebook, bag, life and skills are six pages of one book; three buttons along the bottom.
-- **Saves:** unchanged format; older lives open as before and simply have no first morning.
-- **Proof:** `tests/opening.test.ts` (every path through the morning, the guide for every goal), and `scripts/social-engine/eyes.mjs`, run by the bot: a player that reads no text finishes the first day's goals from the marks alone.
+- **Phone:** `public/games/addicted/index.html` no longer flashes grey on a tap; every control has its own pressed look instead. Hover styles apply only to a mouse, so a tapped button does not stay lit. Pulling down neither refreshes nor moves the page behind a window. The page can be zoomed with two fingers (`user-scalable=no` is gone), on the map too. Full heights follow the visible screen (`dvh`), and controls keep clear of the notch and the home bar.
+- **Fixed with worst-case data:** on phones the money box covered part of the day box whenever salary and debt were shown together; the bottom bar touched the screen edge and broke its label in two at 360 to 393 px; a long unbroken name, the tabs and the skill list pushed the character window sideways at 320 px; the small pixel font drew Ü as U.
+- **Street:** a vehicle that has passed its stop line now counts as inside the crossing, and vehicles see a crossing pedestrian in time. Twelve simulated hours without an overlap; before, a few seconds in every twenty minutes.
+- **Held up, not touched:** the name field (already 16 px), escaping of names, big sums, empty lists, ending titles, the card and its GIF.
+- **Unchanged:** balance, saves, texts, look on other screens (every element's box compared on fifteen screens at four sizes).
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15e.py`. What only a real phone can show is listed in `docs/addicted/README.md` and is not claimed here.
 - Native follow-up: no.

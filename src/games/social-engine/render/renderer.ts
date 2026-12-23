@@ -16,8 +16,9 @@ import type { Target } from "../sim/player.ts";
 import { TOPS, daylight } from "./palette.ts";
 import { BOARDS, CH, CW, DOORS, type House, ROOM, STYLES, mat, paintHouse, paintRoom, plate, roomWindows, strangerStyle } from "./buildings.ts";
 import { BX, BY, WAVE, isSea, paintBlock, quayWall, sea } from "./ground.ts";
-import { type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, halo, person, pigeon, sleeper } from "./folk.ts";
+import { type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
 import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
+import { type Fx, createFx } from "./fx.ts";
 import { OUT, Pix, css, dk, hex, lt } from "./pix.ts";
 
 export type View = { x: number; y: number; zoom: number };
@@ -29,7 +30,7 @@ export type Frame = {
   target: Target | null;
   showPlayer: boolean;
   /** Short texts that rise and fade over a spot in the world (prices paid, a new acquaintance). */
-  floats: { text: string; x: number; y: number; born: number; col: string }[];
+  floats: { text: string; x: number; y: number; born: number; col: string; size?: number }[];
   /** Neighbours the player is looking for right now (a parcel to hand over, rent to pay). */
   marks?: Record<string, string>;
   /** Where the player is walking to of their own accord. */
@@ -40,6 +41,8 @@ export type Frame = {
   trail?: [number, number][];
   /** No speech bubbles or street cries (the title menu covers a phone's screen). */
   quiet?: boolean;
+  /** The picture closed down to a hole round the player: 1 is wide open, 0 is shut. */
+  iris?: number;
 };
 
 const goalSpot = (f: Frame): [number, number] => (f.goal!.id ? f.at(f.goal!.id, f.goal!.x, f.goal!.y) : [f.goal!.x, f.goal!.y]);
@@ -49,26 +52,38 @@ type Node = { d: number; draw: () => void };
 type Ctx = CanvasRenderingContext2D;
 
 /** The fight as the street last showed it: which round, when it changed, and who landed a blow. */
-const brawl = { round: -1, at: 0, me: false, them: false, hp: 0, foe: 0, who: "" };
+const brawl = { round: -1, at: 0, me: 0, them: 0, hp: 0, foe: 0, who: "", told: 0 };
+/** A blow takes this long to arrive, and the answer to it this much longer. */
+const WIND = 90,
+  ANSWER = 470;
+export type Brawl = { fx: number; fy: number; foe: [number, number]; strike: number; reel: number; fStrike: number; fReel: number; spark: number; me: boolean; flash: number; fFlash: number; mine: number; theirs: number; k: number };
 /** Where a fight stands on the street: the player's feet, the foe's, and how each is moving now. */
-export function brawlPose(w: World, x: number, y: number, t: number): { fx: number; fy: number; foe: [number, number]; strike: number; reel: number; fStrike: number; fReel: number; spark: number; me: boolean } | null {
+export function brawlPose(w: World, x: number, y: number, t: number): Brawl | null {
   const f = w.fight;
   if (!f) {
     brawl.round = -1;
     return null;
   }
   const p = w.player;
-  if (brawl.who !== f.foe + f.name) Object.assign(brawl, { who: f.foe + f.name, round: f.round, at: -1e9, hp: p.stats.saglik, foe: f.hp });
-  if (f.round !== brawl.round) Object.assign(brawl, { round: f.round, at: t, me: f.hp < brawl.foe - 0.5, them: p.stats.saglik < brawl.hp - 0.5, hp: p.stats.saglik, foe: f.hp });
+  if (brawl.who !== f.foe + f.name) Object.assign(brawl, { who: f.foe + f.name, round: f.round, at: -1e9, hp: p.stats.saglik, foe: f.hp, me: 0, them: 0, told: 3 });
+  // how heavy each blow was, 0 (none) to 1: a fifth of the foe's strength, or twenty points of the player's health, is a heavy one
+  if (f.round !== brawl.round) Object.assign(brawl, { round: f.round, at: t, me: f.hp < brawl.foe - 0.5 ? Math.min(1, 0.25 + (brawl.foe - f.hp) / (f.max * 0.27)) : 0, them: p.stats.saglik < brawl.hp - 0.5 ? Math.min(1, 0.25 + (brawl.hp - p.stats.saglik) / 27) : 0, hp: p.stats.saglik, foe: f.hp, told: 0 });
   // the two square up side by side, so that both faces and every blow can be seen
   const fx = p.fx < -0.2 ? -1 : 1,
     fy = 0,
     k = t - brawl.at,
-    // the player's blow first, then the answer: each a quick throw and a slower return
-    bell = (from: number) => (k < from ? 0 : k < from + 110 ? (k - from) / 110 : Math.max(0, 1 - (k - from - 110) / 260)),
-    mine = brawl.me ? bell(0) : 0,
-    theirs = brawl.them ? bell(brawl.me ? 320 : 0) : 0;
-  return { fx, fy, foe: [x + fx * 1.3, y], strike: mine, reel: theirs, fStrike: theirs, fReel: mine, spark: Math.max(mine, theirs), me: brawl.me && k < 320 };
+    // the player's blow first, then the answer: a quick throw, a moment's stop as it lands (longer the heavier it was, and
+    // longest for the one that ends it), and a slower way back
+    stop = (h: number, last: boolean) => 40 + h * 110 + (last ? 240 : 0),
+    bell = (from: number, h: number, last: boolean) => (k < from ? 0 : k < from + WIND ? (k - from) / WIND : k < from + WIND + stop(h, last) ? 1 : Math.max(0, 1 - (k - from - WIND - stop(h, last)) / 260)),
+    second = brawl.me ? ANSWER : 0,
+    mine = brawl.me ? bell(0, brawl.me, f.done === "yendi") : 0,
+    theirs = brawl.them ? bell(second, brawl.them, f.done === "yenildi") : 0,
+    lit = (from: number, h: number) => (h && k >= from + WIND && k < from + WIND + 55 ? 1 : 0);
+  return {
+    fx, fy, foe: [x + fx * 1.3, y], strike: mine, reel: theirs, fStrike: theirs, fReel: mine, spark: Math.max(mine, theirs), me: !!brawl.me && k < ANSWER,
+    flash: lit(second, brawl.them), fFlash: lit(0, brawl.me), mine: brawl.me, theirs: brawl.them, k,
+  };
 }
 
 const SHOP_HOURS: Record<string, [number, number]> = {
@@ -230,11 +245,16 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     lastT = 0,
     seasonKey = "",
     pickX = 0,
-    pickY = 0;
+    pickY = 0,
+    lastFlash = -1,
+    still = false;
   const blocks = new Map<string, HTMLCanvasElement>(),
     houses = new Map<string, House>(),
     rooms = new Map<string, HTMLCanvasElement>(),
     greeted = new Map<string, number>(),
+    fx: Fx = createFx(),
+    /** Told when a blow lands (whose, and how heavy), when a body falls, when the sky lights up. */
+    on: { blow?: (mine: boolean, weight: number) => void; fall?: () => void; flash?: () => void } = {},
     cut: Record<string, number> = {},
     treeFade: Record<number, number> = {};
 
@@ -259,6 +279,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     if (!Wp) resize();
     const dt = Math.min(100, Math.max(0, t - lastT));
     lastT = t;
+    fx.tick(t);
     // the zoom glides, and always comes to rest on a whole number
     const goal = wanted(view.zoom);
     if (!K || Math.abs(goal - K) > 6) K = goal;
@@ -295,8 +316,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       blocks.clear();
     }
     // the camera moves by screen pixels, the picture by its own
-    const camX = view.x * CW,
-      camY = view.y * CH - 11,
+    const [knockX, knockY] = fx.shake(t),
+      camX = view.x * CW + knockX,
+      camY = view.y * CH - 11 + knockY,
       left = camX - Wp / K / 2,
       top = camY - Hp / K / 2,
       ix = Math.floor(left),
@@ -353,6 +375,48 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       c.fillRect(X(23), Y(34), 4 * CW, 4);
       for (let x = 23; x < 27; x++) c.fillRect(X(x) + 7, Y(34) + 4, 5, 5);
     }
+
+    // a wet street: the ground darkens, water stands in the low places and gives the lights back
+    const wet = snowing || season[3] > 0.5 ? 0 : raining ? Math.min(1, (m - w.weather.from) / 8 + 0.15) : w.weather.kind === "rain" && m >= w.weather.to && m < w.weather.to + 55 ? 1 - (m - w.weather.to) / 55 : 0;
+    if (wet > 0) {
+      const sky = dark > 0.4 ? ["#3a3f86", "#6f7bd0"] : ["#8fb0d8", "#dcecff"];
+      for (let cy = Math.max(8, y0); cy <= Math.min(H - 1, y1); cy++)
+        for (let cx = Math.max(0, x0); cx <= Math.min(W - 1, x1); cx++) {
+          const h = hash(cx, cy, 41);
+          if (h > 0.085) continue;
+          const k = tileAt(cx, cy);
+          if (k !== T.COBBLE && k !== T.PLAZA && k !== T.QUAY && k !== T.ALLEY) continue;
+          const px = X(cx) + 3 + Math.floor(h * 90),
+            py = Y(cy) + 5,
+            r = Math.round((5 + hash(cx, cy, 43) * 7) * Math.min(1, wet * 1.4));
+          if (r < 3) continue;
+          c.globalAlpha = 0.62;
+          c.fillStyle = sky[0];
+          for (let j = -2; j <= 2; j++) c.fillRect(px - Math.round(r * (1 - (j * j) / 7)), py + j, Math.round(r * (1 - (j * j) / 7)) * 2, 1);
+          c.fillStyle = sky[1];
+          c.fillRect(px - Math.round(r * 0.6), py - 1, Math.round(r * 0.7), 1);
+          c.fillRect(px + 1, py + 1, Math.round(r * 0.5), 1);
+        }
+      c.globalAlpha = 1;
+    }
+    /** Lights on the water and on wet stone: x, y, width, length, colour, strength. */
+    const mirrors: [number, number, number, number, string, number][] = [];
+    const reflect = (q: Ctx, much: number): void => {
+      const beatNow = Math.floor(t / 150);
+      for (const [x, y, ww, len, col, k] of mirrors) {
+        if (!seen(x - ww, y, ww * 2, len)) continue;
+        q.fillStyle = col;
+        // broken lines, long under the light and shorter further off, that shift as the drops fall
+        for (let j = 0; j < len; j += 2) {
+          const u = j / len,
+            n = hash(j, beatNow + (j >> 2), Math.abs(Math.round(x)) % 997),
+            w2 = Math.max(1, Math.round(ww * (1 - u * 0.55) * (0.5 + n * 0.5)));
+          q.globalAlpha = Math.min(0.9, k * (1 - u) * much);
+          q.fillRect(Math.round(x - w2 / 2 + (n - 0.5) * 4), Math.round(y) + j, w2, 1);
+        }
+      }
+      q.globalAlpha = 1;
+    };
 
     // rain leaves rings on the ground
     if (raining && !snowing) {
@@ -428,6 +492,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     c.globalAlpha = raining ? 0.2 : 0.34;
     c.drawImage(S.cv, 0, 0);
     c.globalAlpha = 1;
+    fx.draw(c, X, Y, t, true);
 
     // ---- marks on the ground: where you are going, what to do next, who you would speak to ----
     const beat = Math.floor(t / 240) % 2,
@@ -550,6 +615,10 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       if (!seen(X(b.x0) - 14, Y(b.y0) - 20, (b.x1 - b.x0) * CW + 28, (b.y1 - b.y0) * CH + 34)) continue;
       const h = houseOf(b, false, season[3]),
         a = b.venue ? cut[b.id] : 0;
+      if (wet > 0 && dark > 0.12 && h.neon && h.sign && a < 0.5) {
+        const hours = SHOP_HOURS[b.id];
+        if (b.venue || !hours || b.id === "eczane" || (now >= hours[0] && now < hours[1])) mirrors.push([h.x - ix + h.sign.x + h.sign.w / 2, Y(b.y1) + 5, h.sign.w * 0.9, 62, h.sign.ink, wet * Math.min(1, dark * 1.8)]);
+      }
       nodes.push({ d: b.y1 * CH, draw: () => {
         if (a >= 0.99) return;
         c.globalAlpha = 1 - a;
@@ -624,6 +693,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       if (on && p.k === "lamp") {
         bright.push([tx + 3, ty + 4, 7, 8]);
         glows.push([tx + 6, ty + 44, 62, "#ffb45a", dark], [tx + 6, ty + 8, 20, "#ffe0a0", dark]);
+        if (wet > 0) mirrors.push([tx + 6, ty + 46, 7, 34, "#ffd48a", wet * dark]);
+        // the lamps along the quay stand in the sea as well
+        if (p.y > 23.5) mirrors.push([tx + 6, Y(27) + 13, 8, 52, "#ffd48a", dark * 0.9]);
       } else if (on) {
         glows.push([tx + (th.cv.width >> 1), ty + 22, 30, "#8fd8ff", dark * 0.8]);
         bright.push([tx + 4, ty + 13, 14, 9]);
@@ -732,13 +804,32 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       [ppx, ppy] = f.at("player", w.player.x, w.player.y),
       bp = fight ? brawlPose(w, ppx, ppy, t) : null,
       facing = (fx: number, fy: number): [Dir, boolean] => (Math.abs(fx) > Math.abs(fy) * 0.85 ? [2, fx < 0] : [fy < 0 ? 1 : 0, false]);
-    const stand = (id: string, look: Look, x: number, y: number, fx: number, fy: number, o: { pose: Pose; step: number; me?: boolean; mark?: string; umb?: boolean; blink?: boolean; low?: number }): void => {
+    // a blow is told to whoever listens the moment it arrives, and the body the moment it falls
+    if (bp && fight) {
+      if (bp.mine && brawl.told < 1 && bp.k >= WIND) {
+        brawl.told = 1;
+        fx.blow(bp.foe[0] - bp.fx * 0.25, bp.foe[1], bp.fx, bp.mine);
+        on.blow?.(true, bp.mine);
+      }
+      if (bp.theirs && brawl.told < 2 && bp.k >= (bp.mine ? ANSWER : 0) + WIND) {
+        brawl.told = 2;
+        fx.blow(ppx + bp.fx * 0.25, ppy, -bp.fx, bp.theirs);
+        on.blow?.(false, bp.theirs);
+      }
+      if ((fight.done === "yendi" || fight.done === "yenildi") && brawl.told < 3 && bp.k >= (fight.done === "yenildi" && bp.mine ? ANSWER : 0) + WIND + 420) {
+        brawl.told = 3;
+        const [dx, dy] = fight.done === "yendi" ? bp.foe : [ppx, ppy];
+        fx.fall(dx, dy);
+        on.fall?.();
+      }
+    }
+    const stand = (id: string, look: Look, x: number, y: number, fx: number, fy: number, o: { pose: Pose; step: number; me?: boolean; mark?: string; umb?: boolean; blink?: boolean; low?: number; flare?: boolean }): void => {
       const [dir, flip] = facing(fx, fy),
         fig: Figure = { dir, pose: o.pose, step: o.step, winter: season[3] > 0.5 && !venueAt(x, y), blink: o.blink },
         sx = X(x) - (FW >> 1),
         sy = Y(y) - FEET + (o.low ?? 0);
       if (!seen(sx - 6, sy - 10, FW + 12, FH + 12)) return;
-      const cv = person(look, fig, flip);
+      const cv = o.flare ? flare(look, fig, flip) : person(look, fig, flip);
       (mine(x, y) ? within : nodes).push({ d: y * CH + (o.low ? 3 : 0.4), draw: () => {
         c.drawImage(cv, sx, sy);
         if (o.umb) c.drawImage(umbrella(TOPS[(look.top + 2) % TOPS.length]), sx - 1, sy - 10);
@@ -790,10 +881,11 @@ export function createRenderer(canvas: HTMLCanvasElement) {
           sy = Y(Math.floor(spot.y)) - 9;
         if (!p.held) within.push({ d: spot.y * CH + 9, draw: () => c.drawImage(sleeper(p.look), sx, sy) });
       } else if (bp) {
-        const down = fight!.done === "yenildi";
+        const down = fight!.done === "yenildi" && brawl.told > 2;
         if (down) nodes.push({ d: ppy * CH, draw: () => c.drawImage(fallen(p.look, season[3] > 0.5), X(ppx) - 21, Y(ppy) - 20) });
-        else stand("player", p.look, ppx, ppy, bp.fx, 0, { pose: bp.reel > 0.3 ? "hurt" : bp.strike > 0.3 ? "punch" : "guard", step: Math.floor(t / 260) % 2, me: true });
-      } else {
+        else stand("player", p.look, ppx + bp.fx * (bp.strike * 0.22 - bp.reel * (0.12 + bp.theirs * 0.3)), ppy, bp.fx, 0, { pose: bp.reel > 0.3 ? "hurt" : bp.strike > 0.3 ? "punch" : "guard", step: Math.floor(t / 260) % 2, me: true, flare: bp.flash > 0 });
+      } else if (w.over) (mine(ppx, ppy) ? within : nodes).push({ d: ppy * CH, draw: () => c.drawImage(fallen(p.look, season[3] > 0.5), X(ppx) - 21, Y(ppy) - 20) });
+      else {
         const sit = !!(p.seat && SPOTS[p.seat].sit),
           [pose, step] = poseOf(null, p.moving, sit, !!w.convo, 0.3);
         stand("player", p.look, ppx, ppy, p.fx, p.fy, { pose, step, me: true, umb: raining && !isSheltered(ppx, ppy) && !sit && pose !== "fish", blink: (t / 3300) % 1 < 0.045, low: sit ? 8 : 0 });
@@ -805,16 +897,21 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         h = hashStr(fg.foe + fg.name),
         look: Look = nb ? nb.look : { ...PEOPLE[h % PEOPLE.length].look, build: 2, top: 3 + (h % 3) },
         [ex, ey] = bp.foe;
-      if (fg.done === "yendi") nodes.push({ d: ey * CH, draw: () => c.drawImage(fallen(look, season[3] > 0.5), X(ex) - 21, Y(ey) - 20) });
+      if (fg.done === "yendi" && brawl.told > 2) nodes.push({ d: ey * CH, draw: () => c.drawImage(fallen(look, season[3] > 0.5), X(ex) - 21, Y(ey) - 20) });
       else if (fg.done !== "kacti" && fg.done !== "korkuttu" && fg.done !== "verdi") {
-        stand("foe", look, ex, ey, -bp.fx, 0, { pose: bp.fReel > 0.3 ? "hurt" : bp.fStrike > 0.3 ? "punch" : "guard", step: Math.floor(t / 240) % 2 });
+        stand("foe", look, ex - bp.fx * (bp.fStrike * 0.22 - bp.fReel * (0.12 + bp.mine * 0.3)), ey, -bp.fx, 0, { pose: bp.fReel > 0.3 ? "hurt" : bp.fStrike > 0.3 ? "punch" : "guard", step: Math.floor(t / 240) % 2, flare: bp.fFlash > 0 });
         if (fg.armed) nodes.push({ d: ey * CH + 1, draw: () => {
           c.fillStyle = fg.armed >= 2 ? "#eef4ff" : "#a8693c";
           c.fillRect(X(ex) - bp.fx * 12 - 3, Y(ey) - 22 - Math.round(bp.fStrike * 4), 6, 2);
         } });
         if (/iki adamı/.test(fg.name))
           for (const [u, q] of [[-0.7, 7], [0.7, 13]]) stand(`foe${q}`, { ...PEOPLE[(h + q) % PEOPLE.length].look, build: 2 }, ex + bp.fx * 0.8, ey + u, -bp.fx, 0, { pose: "guard", step: Math.floor(t / 260 + q) % 2 });
-        if (bp.spark > 0.25) late.push(() => c.drawImage(spark(), X((ppx + ex) / 2) - 11 + (bp.me ? 5 : -5) * bp.fx, Y(ey) - 34));
+        if (bp.spark > 0.55) late.push(() => {
+          // the star of a blow: the heavier, the bigger
+          const big = (bp.me ? bp.mine : bp.theirs) > 0.6 ? 2 : 1,
+            cv = spark();
+          c.drawImage(cv, X((ppx + ex) / 2) - 11 * big + (bp.me ? 5 : -5) * bp.fx, Y(ey) - 23 - 11 * big, cv.width * big, cv.height * big);
+        });
       }
     }
     for (const q of w.cats) {
@@ -828,6 +925,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
 
     // ---- draw it: the street; then, if the player is indoors, a veil over it and the room on top ----
+    if (mirrors.length) reflect(c, 0.85);
     nodes.sort((a, b) => a.d - b.d);
     for (const n of nodes) n.draw();
     if (inside > 0.01 && openRoom) {
@@ -873,6 +971,19 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         put(gull(Math.floor(t / 170 + i) % 2 === 0), X(gx), Y(gy) - 50);
       }
 
+    // ---- lightning, on the stormier of the wet days: two quick pulses, never a strobe ----
+    let flash = 0;
+    if (raining && !snowing && hash(dayOf(m), 31, 7) < 0.6) {
+      const slot = Math.floor(t / 11000),
+        u = t - slot * 11000 - hash(slot, 5, 2) * 8000;
+      if (hash(slot, 3, 9) < 0.45 && u >= 0 && u < 900) {
+        if (lastFlash !== slot) {
+          lastFlash = slot;
+          on.flash?.();
+        }
+        if (!still) flash = u < 90 ? 0.8 : u < 260 ? 0.12 : u < 340 ? 0.5 : 0.5 * (1 - (u - 340) / 560);
+      }
+    }
     // ---- light ----
     if (dark > 0.02 || light.r < 250 || light.b < 250) {
       const l = L.c;
@@ -880,7 +991,14 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       l.globalAlpha = 1;
       l.fillStyle = light.css;
       l.fillRect(0, 0, aw, ah);
+      if (flash > 0) {
+        l.globalAlpha = flash * 0.8;
+        l.fillStyle = "#e8eeff";
+        l.fillRect(0, 0, aw, ah);
+        l.globalAlpha = 1;
+      }
       l.globalCompositeOperation = "lighter";
+      if (mirrors.length) reflect(l, 0.9);
       const shine = (x: number, y: number, r: number, col: string, k: number): void => {
         if (k <= 0.03 || !seen(x - r, y - r, r * 2, r * 2)) return;
         const p = pool(r, col);
@@ -912,6 +1030,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
     for (const fn of late) fn();
     c.globalAlpha = 1;
+    fx.draw(c, X, Y, t, false);
 
     // ---- falling weather ----
     if (raining) {
@@ -944,6 +1063,23 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       }
     }
 
+    // ---- the picture closes down to a hole round the player: sleep, the first morning, the end ----
+    if (f.iris !== undefined && f.iris < 0.995) {
+      const r = Math.max(0, f.iris) ** 1.6 * Math.hypot(aw, ah) * 0.55,
+        mx = X(ppx),
+        my = Y(ppy) - 14;
+      c.fillStyle = "#0a0516";
+      for (let y = 0; y < ah; y += 2) {
+        const dy = y + 1 - my,
+          half = Math.abs(dy) < r ? Math.floor(Math.sqrt(r * r - dy * dy) / 2) * 2 : 0;
+        if (!half) c.fillRect(0, y, aw, 2);
+        else {
+          if (mx - half > 0) c.fillRect(0, y, mx - half, 2);
+          if (mx + half < aw) c.fillRect(mx + half, y, aw - mx - half, 2);
+        }
+      }
+    }
+
     // ---- onto the page, pixel for pixel ----
     mc.setTransform(1, 0, 0, 1, 0, 0);
     mc.imageSmoothingEnabled = false;
@@ -952,7 +1088,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     pickX = bx - ix * K;
     pickY = by - iy * K;
     mc.drawImage(A.cv, bx, by, aw * K, ah * K);
-    letters(w, t, f, tod, dark);
+    if (!w.over) letters(w, t, f, tod, dark); // nobody has anything to say to the dead
   }
 
   /** The pigeons mind their own business until someone walks into them. */
@@ -1095,7 +1231,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const k = (t - fl.born) / 1500;
       if (k < 0 || k > 1) continue;
       mc.globalAlpha = k < 0.1 ? k / 0.1 : k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
-      mc.font = `900 ${18 * u}px system-ui, "Segoe UI", sans-serif`;
+      mc.font = `900 ${Math.round((fl.size ?? 18) * u)}px system-ui, "Segoe UI", sans-serif`;
       mc.lineJoin = "round";
       mc.lineWidth = 5 * u;
       mc.strokeStyle = "#130b1b";
@@ -1136,6 +1272,13 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     resize,
     draw,
     pick,
+    fx,
+    on,
+    /** For whoever asked their device for less motion: no lightning, no knocks, no showers of sparks. */
+    setStill: (v: boolean): void => {
+      still = v;
+      fx.setCalm(v);
+    },
     /** How many CSS pixels a tile is wide and tall at this moment. */
     tile: (): [number, number] => [(CW * K) / dpr, (CH * K) / dpr],
     dpr: (): number => dpr,

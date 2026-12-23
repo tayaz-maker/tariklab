@@ -36,6 +36,17 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   büyük düğme "Git" olur. HUD sadeleşti: dört ihtiyaç dört ikon, kritik olan `#need` uyarısı olur. Defter, Hayat, Cep ve
   Yetenek tek defterde altı sayfa (`ui/app.ts: book`). `scripts/social-engine/eyes.mjs` okuma bilmeyen bir oyuncudur:
   yalnız sarı düğmeye, sarı seçeneğe ve bayraklı karta bakar; ilk günün dört hedefini bitirmesi şarttır.
+- **D bitti.** Oyuncunun başına gelen her şey aynı anda görülür ve duyulur; bunu tek yer yönetir: `ui/feel.ts` her karede
+  hayatı bir önceki anla karşılaştırır, fark varsa (adım, kapı, para, seviye, bölüm, uyku, ölüm) küçük resmini
+  (`render/fx.ts`: toz, su, kar izi, para, kıvılcım, ışık sütunu, kalp ve bulut, sarsıntı), sesini (`ui/audio.ts`) ve
+  gerekiyorsa ekranı kaplayan pikselli yazıyı (`#banner`) çıkarır. Zar atışı `ui/die.ts`'tedir: gerçekten dönen küp,
+  piksel piksel hesaplanır; altı "tuttu", kırmızı tek "olmadı". Kavgada darbe geri çekilip iner, vurulan savrulur ve
+  beyaz parlar, can çubuğu darbe değdiği an düşer. Konuşanın yüzü sözüne göre değişir (`folk.ts: Mood`), ağzı oynar,
+  sesi kişiye özgüdür. Yağmurda yerdeki su neonu ve lambaları yansıtır, şimşek çakar. Uyurken görüntü daralır, ölümde
+  renk çekilip kapanır; son sayfa ancak ondan sonra açılır. Konuşma kutusu baştan son boyundadır: yazı akarken
+  düğmeler yerinden oynamaz; dokununca ya da **Enter** ile yazı tamamlanır. `tests/feel.test.ts` ve
+  `scripts/social-engine/moments.mjs` (bot koşar) arayüzde yalnız `transform` ve `opacity` oynadığını, hareketi azalt
+  ayarında hiçbir şeyin oynamadığını sınar.
 - Bu aşamalarda düzeltilen hatalar: W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

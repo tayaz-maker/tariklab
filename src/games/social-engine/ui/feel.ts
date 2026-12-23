@@ -1,0 +1,168 @@
+// How the game feels: whatever happens to the player is seen and heard at the same moment, in one place. Every frame
+// the life is compared with how it was a moment ago; a difference that matters (a coin, a door, a level, the end) gets
+// its small picture (render/fx.ts), its sound (ui/audio.ts) and, for the few big ones, a line across the screen.
+import type { World } from "../core/types.ts";
+import { dateOf, minuteOf } from "../core/time.ts";
+import { seasonShown } from "../core/season.ts";
+import { homeOfTier, isSheltered, T, tileAt, venueAt } from "../world/map.ts";
+import { word } from "../render/font.ts";
+import { Pix, OUT, hex, lt } from "../render/pix.ts";
+import type { Fx, Ground } from "../render/fx.ts";
+import type { createAudio } from "./audio.ts";
+
+type Seen = { w: World; money: number; level: number; venue: string | null; over: boolean; toast: number };
+
+export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; banner: HTMLElement; still: (v: boolean) => void }) {
+  let was: Seen | null = null,
+    foot = 0,
+    stepAt = 0,
+    bannerOff = 0,
+    /** When the life on screen ended, in the page's own milliseconds; 0 while it goes on. */
+    overAt = 0,
+    /** When this life was first shown, for the picture to open on. */
+    openAt = 0,
+    /** Asleep: the picture closes to a small round of light and opens again in the morning. */
+    asleep = false,
+    lidAt = 0;
+  const less = matchMedia("(prefers-reduced-motion: reduce)"),
+    still = (): boolean => less.matches;
+
+  function ground(w: World, x: number, y: number): Ground {
+    const t = tileAt(Math.floor(x), Math.floor(y)),
+      m = minuteOf(w),
+      d = dateOf(m),
+      snow = seasonShown(d.mo, d.d)[3] > 0.5;
+    if (t === T.FLOOR || t === T.PIER || venueAt(x, y)) return "wood";
+    if (isSheltered(x, y)) return "stone";
+    if (snow) return "snow";
+    if (w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to + 30) return "wet";
+    return t === T.GRASS ? "grass" : "stone";
+  }
+
+  /** Big letters off a shop sign, across the picture for two seconds. */
+  function banner(text: string, sub = "", ink = "#ffc93f"): void {
+    const l = word(text, hex(ink), OUT),
+      g = new Pix(l.w + 2, l.h + 3);
+    g.put(l, 1, 2).over(0, 0, g.w, g.h, (c) => (c === OUT ? OUT : hex("#7a2f0e")));
+    g.put(l, 1, 1);
+    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (g.at(x, y) === hex(ink) && y < 6) g.p(x, y, lt(hex(ink), 1.6));
+    g.line(OUT, true);
+    const cv = g.canvas();
+    o.banner.innerHTML = "";
+    const pic = document.createElement("canvas");
+    pic.width = cv.width;
+    pic.height = cv.height;
+    pic.getContext("2d")!.drawImage(cv, 0, 0);
+    const k = Math.max(2, Math.min(6, Math.floor((innerWidth * 0.82) / cv.width)));
+    pic.style.width = `${cv.width * k}px`;
+    pic.style.height = `${cv.height * k}px`;
+    o.banner.append(pic);
+    if (sub) {
+      const p = document.createElement("span");
+      p.textContent = sub;
+      o.banner.append(p);
+    }
+    o.banner.hidden = false;
+    o.banner.classList.remove("in");
+    void o.banner.offsetWidth;
+    o.banner.classList.add("in");
+    clearTimeout(bannerOff);
+    bannerOff = window.setTimeout(() => (o.banner.hidden = true), 2600);
+  }
+
+  function watch(w: World, now: number): void {
+    const p = w.player,
+      venue = venueAt(p.x, p.y)?.id ?? null;
+    if (was?.w !== w) {
+      // a life just begun or just loaded: nothing has happened yet
+      was = { w, money: p.money, level: p.rpg.level, venue, over: !!w.over, toast: w.toast?.tick ?? -1 };
+      overAt = w.over ? now - 1e6 : 0;
+      openAt = now;
+      asleep = p.sleepUntil > 0 && !p.held;
+      lidAt = now - 1e6;
+      return;
+    }
+    o.still(still());
+
+    // ---- feet ----
+    if (p.moving && !p.sleepUntil && now - stepAt > (p.run ? 240 : 360)) {
+      stepAt = now;
+      foot ^= 1;
+      const g = ground(w, p.x, p.y);
+      o.audio.ui.step(g, foot, p.run);
+      o.fx.step(p.x, p.y, g, p.run, foot, p.fx, p.fy);
+    }
+
+    // ---- doors ----
+    if (venue !== was.venue) {
+      const id = venue ?? was.venue!;
+      o.audio.ui.door(id === homeOfTier(p.home.tier), !venue);
+      was.venue = venue;
+    }
+
+    // ---- money ----
+    if (Math.abs(p.money - was.money) > 0.004) {
+      const by = p.money - was.money;
+      o.fx.coins(p.x, p.y, by, by > 0);
+      if (by > 0) o.audio.ui.coin(1 + Math.round(Math.log2(by + 1.5)));
+      else o.audio.ui.spend();
+      was.money = p.money;
+    }
+
+    // ---- a level ----
+    if (p.rpg.level > was.level) {
+      o.fx.level(p.x, p.y);
+      o.audio.ui.level();
+      banner(`SEVİYE ${p.rpg.level}`, "Bir yetenek puanın var");
+    }
+    was.level = p.rpg.level;
+
+    // ---- a chapter behind you, and the knock at the door ----
+    if (w.toast && w.toast.tick !== was.toast) {
+      was.toast = w.toast.tick;
+      const done = /^«(.+?)» tamam/.exec(w.toast.text);
+      if (done) {
+        banner(done[1].toLocaleUpperCase("tr"), "Bölüm tamam", "#7dffb0");
+        o.audio.ui.chapter();
+      } else if (/^Tak tak/.test(w.toast.text)) o.audio.ui.knock();
+      else o.audio.ui.note();
+    }
+
+    // ---- eyes shut, eyes open ----
+    const lies = p.sleepUntil > 0 && !p.held;
+    if (lies !== asleep) {
+      asleep = lies;
+      lidAt = now;
+    }
+
+    // ---- the end ----
+    if (w.over && !was.over) {
+      was.over = true;
+      overAt = now;
+      o.audio.ui.death();
+      document.body.classList.add("dying");
+    }
+  }
+
+  return {
+    watch,
+    banner,
+    /** How long ago the life ended, in milliseconds (0 while it goes on): the last page waits for the picture to close. */
+    ended: (now: number): number => (overAt ? now - overAt : 0),
+    /** How far the picture is open: it opens on a new life, half closes on a sleeper, and closes on the dead. */
+    iris(w: World, now: number): number {
+      if (still()) return 1;
+      const ease = (k: number) => 1 - (1 - Math.max(0, Math.min(1, k))) ** 3,
+        open = ease((now - openAt) / 900);
+      if (overAt) return Math.min(open, 1 - 0.74 * ease((now - overAt) / 2600));
+      const lid = ease((now - lidAt) / (asleep ? 1200 : 700));
+      return Math.min(open, asleep ? 1 - 0.42 * lid : 0.58 + 0.42 * lid);
+    },
+    /** Leaving a life for the title. */
+    leave(): void {
+      was = null;
+      overAt = 0;
+      document.body.classList.remove("dying");
+    },
+  };
+}

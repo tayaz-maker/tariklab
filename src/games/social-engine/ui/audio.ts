@@ -5,7 +5,7 @@
 import type { World } from "../core/types.ts";
 import { hm, minuteOf, todOf } from "../core/time.ts";
 import { ferryAt } from "../sim/ferry.ts";
-import { T, CANAL, tileAt, venueAt } from "../world/map.ts";
+import { CANAL, venueAt } from "../world/map.ts";
 
 const STORE = "tariklab.social-engine.sound";
 const MUSIC = "tariklab.social-engine.music";
@@ -40,17 +40,12 @@ export function createAudio() {
     /* default: on */
   }
   const beds: Record<string, Bed> = {};
-  let lastStep = 0,
-    lastGull = 0,
+  let lastGull = 0,
     lastNote = 0,
     lastBeat = 0,
     lastCricket = 0,
-    lastMoney = NaN,
-    lastVenue: string | null | undefined,
     lastFerry = -1,
     lastHeld: string | null = null,
-    lastToast = 0,
-    stepFoot = 0,
     noteIdx = 0,
     musicOn = true,
     music: GainNode | null = null,
@@ -259,28 +254,99 @@ export function createAudio() {
     open: () => tone(520, 0.07, 0.05, "triangle", 1.5),
     close: () => tone(420, 0.06, 0.04, "triangle", 0.7),
     pick: () => tone(660, 0.05, 0.04, "triangle"),
-    /** A blow that lands, and one that is taken. */
-    hit: () => {
-      thud(180, 0.12, 0.5, "lowpass", 1);
-      thud(1400, 0.04, 0.14, "bandpass", 2.5, 0.01);
+    /** The air a fist moves on its way. */
+    swing: () => thud(900, 0.09, 0.09, "bandpass", 0.9),
+    /** A blow that lands, and one that is taken: the heavier (0..1), the lower and the longer. */
+    hit: (weight = 0.4) => {
+      thud(210 - weight * 90, 0.1 + weight * 0.12, 0.42 + weight * 0.4, "lowpass", 1);
+      thud(1500 - weight * 500, 0.04, 0.12 + weight * 0.12, "bandpass", 2.5, 0.01);
+      if (weight > 0.6) tone(70, 0.22, 0.16, "sine", 0.5);
     },
-    hurt: () => {
-      thud(90, 0.2, 0.6, "lowpass", 0.9);
-      tone(220, 0.16, 0.05, "sawtooth", -90);
+    hurt: (weight = 0.4) => {
+      thud(110 - weight * 40, 0.16 + weight * 0.14, 0.5 + weight * 0.3, "lowpass", 0.9);
+      tone(230 - weight * 50, 0.16, 0.05, "sawtooth", 0.6);
     },
-    /** The dice: a short rattle, then how it fell. */
+    /** A body on the pavement. */
+    fall: () => {
+      thud(70, 0.34, 0.8, "lowpass", 0.8);
+      thud(420, 0.12, 0.18, "bandpass", 1, 0.06);
+    },
+    /** The die: it knocks its way across the table, each bounce shorter than the last, and then how it fell. */
     dice: (ok: boolean) => {
-      for (let i = 0; i < 4; i++) thud(1800 + i * 260, 0.03, 0.1, "bandpass", 4, i * 0.045);
-      tone(ok ? 660 : 300, 0.12, 0.05, "triangle", ok ? 220 : -80, 0.22);
+      for (const [i, at] of [0, 0.17, 0.31, 0.42, 0.5].entries()) thud(1500 + i * 190, 0.035, 0.16 - i * 0.02, "bandpass", 5, at);
+      if (ok) for (const [i, f] of [523, 659, 784, 1047].entries()) tone(f, 0.16 + i * 0.05, 0.05, "triangle", 0, 0.6 + i * 0.06);
+      else {
+        tone(233, 0.2, 0.06, "sawtooth", 0.8, 0.6);
+        tone(175, 0.34, 0.06, "sawtooth", 0.7, 0.76);
+      }
     },
-    coin: () => {
-      tone(1320, 0.12, 0.06, "sine");
-      tone(1760, 0.2, 0.05, "sine", 0, 0.07);
+    /** Money coming in: a coin for every one that jumps. */
+    coin: (n = 2) => {
+      for (let i = 0; i < Math.max(2, Math.min(9, n)); i++) tone([1320, 1760, 1568, 2093][i % 4] * (1 + (i % 3) * 0.01), 0.1 + (i === n - 1 ? 0.12 : 0), 0.05, "sine", 0, i * 0.055);
     },
-    spend: () => tone(300, 0.14, 0.05, "triangle", 0.6),
-    door: () => {
-      thud(140, 0.22, 0.5, "lowpass", 0.8);
+    /** Money going out: a purse, not a till. */
+    spend: () => {
+      tone(620, 0.06, 0.04, "triangle", 0.7);
+      thud(2600, 0.07, 0.05, "highpass", 0.8, 0.05);
+    },
+    /** A shop's door has a bell over it; one's own has a latch. */
+    door: (own = false, out = false) => {
+      thud(own ? 170 : 140, 0.2, 0.42, "lowpass", 0.8);
       thud(900, 0.05, 0.12, "bandpass", 3, 0.03);
+      if (own) thud(2100, 0.025, 0.14, "bandpass", 6, out ? 0.12 : 0);
+      else for (const [i, f] of [1865, 2349].entries()) tone(f, 0.5 - i * 0.1, 0.028, "sine", 1, 0.05 + i * 0.09);
+    },
+    /** Knuckles on wood. */
+    knock: () => {
+      for (const at of [0, 0.19, 0.38]) {
+        thud(230, 0.07, 0.6, "lowpass", 2.2, at);
+        thud(780, 0.03, 0.16, "bandpass", 3, at);
+      }
+    },
+    /** A level gained: up the scale, and a shimmer left hanging. */
+    level: () => {
+      for (const [i, f] of [392, 494, 587, 784, 988, 1175].entries()) tone(f, 0.2 + i * 0.05, 0.06, "triangle", 0, i * 0.075);
+      for (const [i, f] of [1568, 1976, 2349].entries()) tone(f, 1.1, 0.02, "sine", 1, 0.5 + i * 0.05, (i - 1) * 0.6);
+    },
+    /** A chapter closed. */
+    chapter: () => {
+      for (const [i, f] of [294, 370, 440, 587].entries()) tone(f, 0.9 - i * 0.1, 0.05, "triangle", 0, i * 0.13);
+      tone(147, 1.2, 0.06, "sine");
+    },
+    /** The end: a heart that slows and stops. */
+    death: () => {
+      for (const [i, at] of [0, 0.85, 1.85, 3.1].entries()) {
+        const v = 0.6 - i * 0.12;
+        thud(62, 0.16, v, "lowpass", 1.4, at);
+        thud(54, 0.2, v * 0.7, "lowpass", 1.4, at + 0.24);
+      }
+      tone(98, 4.4, 0.07, "sine", 0.5, 0.2);
+      tone(147, 3.6, 0.03, "triangle", 0.5, 0.6);
+    },
+    /** Someone speaking: a syllable at a time, at their own pitch. */
+    voice: (pitch: number) => {
+      const f = pitch * (0.92 + Math.random() * 0.2);
+      tone(f, 0.055, 0.026, "triangle", 0.92);
+      tone(f * 2.4, 0.035, 0.008, "sine", 0.9);
+    },
+    /** Thunder rolls in some time after the light. */
+    thunder: () => {
+      const at = 0.7 + Math.random() * 1.4;
+      thud(90, 2.6, 0.55, "lowpass", 0.5, at);
+      thud(48, 3.2, 0.7, "lowpass", 0.7, at + 0.35);
+      thud(300, 0.5, 0.14, "lowpass", 0.6, at);
+    },
+    step: (ground: "stone" | "grass" | "snow" | "wet" | "wood", foot: number, run: boolean) => {
+      const v = run ? 1.3 : 1;
+      if (ground === "wood") thud(foot ? 190 : 230, 0.09, 0.28 * v, "lowpass", 2);
+      else if (ground === "grass") thud(foot ? 2400 : 2800, 0.06, 0.05 * v, "highpass", 0.6);
+      else if (ground === "snow") {
+        thud(foot ? 700 : 820, 0.11, 0.13 * v, "bandpass", 0.7);
+        thud(3200, 0.07, 0.04 * v, "highpass", 0.7, 0.03);
+      } else if (ground === "wet") {
+        thud(foot ? 1300 : 1500, 0.05, 0.1 * v, "bandpass", 2);
+        thud(3000, 0.09, 0.05 * v, "highpass", 0.6, 0.02);
+      } else thud(foot ? 1500 : 1750, 0.045, 0.11 * v, "bandpass", 2.2);
     },
     horn: () => {
       for (const f of [110, 138.6]) tone(f, 1.9, 0.09, "sawtooth");
@@ -289,6 +355,8 @@ export function createAudio() {
     siren: () => {
       for (let i = 0; i < 4; i++) tone(i % 2 ? 620 : 820, 0.42, 0.06, "square", 1, i * 0.42);
     },
+    /** Something to read. */
+    note: () => tone(880, 0.06, 0.025, "sine"),
     good: () => {
       tone(523, 0.12, 0.05, "triangle");
       tone(784, 0.22, 0.05, "triangle", 0, 0.1);
@@ -316,7 +384,7 @@ export function createAudio() {
         pavyon = (tod >= hm(20, 30) || tod < hm(2, 30)) && Math.hypot(54 - p.x, 8 - p.y) < 14,
         want: Mood = w.fight && !w.fight.done ? "fight" : tod >= hm(20) || tod < hm(5, 30) ? "night" : "day";
       // levels found by measuring the mix: the score sits a little under the street, never over it
-      score(want, (want === "fight" ? 3 : busk || pavyon ? 1 : (want === "night" ? 5 : 3.6) * (inside ? 0.72 : 1)) * (playing ? 1 : 0.7));
+      score(want, w.over ? 0 : (want === "fight" ? 3 : busk || pavyon ? 1 : (want === "night" ? 5 : 3.6) * (inside ? 0.72 : 1)) * (playing ? 1 : 0.7));
     }
     const set = (name: string, v: number) => {
       const b = beds[name];
@@ -330,33 +398,11 @@ export function createAudio() {
     set("crowd", Math.min(0.11, near * 0.012) * (night ? 0.4 : 1) * (inside ? 1.2 : 1) * (0.75 + 0.25 * Math.sin(now / 700)));
 
     if (playing) {
-      // footsteps: wood on the pier and the bridges, stone elsewhere, soft indoors
-      const speedMs = p.run ? 240 : 360;
-      if (p.moving && !p.sleepUntil && now - lastStep > speedMs) {
-        lastStep = now;
-        stepFoot ^= 1;
-        const t = tileAt(Math.floor(p.x), Math.floor(p.y));
-        if (t === T.PIER) thud(stepFoot ? 190 : 230, 0.09, 0.3, "lowpass", 2);
-        else if (t === T.FLOOR) thud(stepFoot ? 420 : 500, 0.05, 0.1, "bandpass", 1.5);
-        else if (t === T.GRASS) thud(stepFoot ? 2400 : 2800, 0.06, 0.05, "highpass", 0.6);
-        else thud(stepFoot ? 1500 : 1750, 0.045, 0.11, "bandpass", 2.2);
-      }
-      const v = inside?.id ?? null;
-      if (lastVenue !== undefined && v !== lastVenue) ui.door();
-      lastVenue = v;
-      if (!Number.isNaN(lastMoney) && Math.abs(p.money - lastMoney) > 0.004) (p.money > lastMoney ? ui.coin : ui.spend)();
-      lastMoney = p.money;
+      // (steps, doors, coins, blows and the rest are played by ui/feel.ts, together with what they look like)
       if (p.held !== lastHeld) {
         if (p.held === "nezaret" || p.held === "tutuklu") ui.siren();
         lastHeld = p.held;
       }
-      if (w.toast && w.toast.tick !== lastToast) {
-        lastToast = w.toast.tick;
-        tone(880, 0.06, 0.025, "sine");
-      }
-    } else {
-      lastMoney = NaN;
-      lastVenue = undefined;
     }
 
     // the ferry sounds its horn as it comes alongside
