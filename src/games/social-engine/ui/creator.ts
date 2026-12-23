@@ -81,12 +81,11 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     for (const a of ATTRS) spend[a] = Math.max(0, Math.min(spend[a], START_CAP - base[a]));
     while (spent() > free) spend[ATTRS.filter((x) => spend[x] > 0).pop()!]--;
     $("trait-left").textContent = `${picked.length}/${TRAIT_COUNT} seçildi`;
-    $("traits").innerHTML = TRAITS.map((t) => `<button type="button" data-trait="${t.id}" class="${picked.includes(t.id) ? "on" : ""}" aria-pressed="${picked.includes(t.id)}" title="${esc(t.text)}">${esc(t.label)}</button>`).join("");
-    $("trait-text").innerHTML = picked.length ? picked.map((id) => { const t = TRAITS.find((x) => x.id === id)!; return `<b>${esc(t.label)}:</b> ${esc(t.text)}`; }).join("<br>") : "İki huy seç. Her biri bir şey verir, bir şey alır.";
+    $("traits").innerHTML = TRAITS.map((t) => `<button type="button" data-trait="${t.id}" class="${picked.includes(t.id) ? "on" : ""}" aria-pressed="${picked.includes(t.id)}"><b>${esc(t.label)}</b><small>${esc(t.text)}</small></button>`).join("");
     $("free-left").textContent = `${free - spent()} puan kaldı${origin ? "" : " · rastgele geçmiş kendi puanını ekler"}`;
     $("attrs").innerHTML = ATTRS.map((a) => {
       const v = base[a] + spend[a];
-      return `<div class="attr-row"><b title="${esc(ATTR_LABELS[a][1])}">${ATTR_LABELS[a][0]}</b><span class="pips" aria-label="${v}/10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < base[a] ? "on" : i < v ? "add" : ""}"></i>`).join("")}</span><button type="button" data-attr="${a}" data-d="-1" aria-label="${ATTR_LABELS[a][0]} azalt" ${spend[a] ? "" : "disabled"}>−</button><button type="button" data-attr="${a}" data-d="1" aria-label="${ATTR_LABELS[a][0]} artır" ${spent() < free && v < START_CAP ? "" : "disabled"}>+</button></div>`;
+      return `<div class="attr-row"><b>${ATTR_LABELS[a][0]}</b><small>${esc(ATTR_LABELS[a][1].split(". ")[0])}</small><span class="pips" aria-label="${v}/10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < base[a] ? "on" : i < v ? "add" : ""}"></i>`).join("")}</span><button type="button" data-attr="${a}" data-d="-1" aria-label="${ATTR_LABELS[a][0]} azalt" ${spend[a] ? "" : "disabled"}>−</button><button type="button" data-attr="${a}" data-d="1" aria-label="${ATTR_LABELS[a][0]} artır" ${spent() < free && v < START_CAP ? "" : "disabled"}>+</button></div>`;
     }).join("");
   }
 

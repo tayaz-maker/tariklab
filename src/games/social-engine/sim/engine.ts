@@ -46,7 +46,7 @@ export function step(w: World): void {
   const winter = isWinter(minuteOf(w));
   furnish(w);
   playerTick(w);
-  for (const n of w.npcs) npcTick(w, n, rain, winter);
+  for (const n of w.npcs) if (n.pi < n.path.length && !n.hidden) npcTick(w, n, rain, winter); // most of them are standing still
   for (const c of w.cats) catTick(c);
   if (w.tick % TPM) return;
   const m = minuteOf(w),

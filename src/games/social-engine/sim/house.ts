@@ -196,9 +196,11 @@ export function unpackAll(w: World): number {
           back = y - b.y0,
           front = b.y1 - (y + f.h),
           crowd = h.items.filter((i) => !FURN[i.k].flat && Math.abs(i.x - x) <= 1 && Math.abs(i.y - y) <= 1).length,
+          // nothing tall in front of the bed, the stove or another piece: it would only be hidden behind it
+          hides = tall.has(k) && y > b.y0 && blockAt(x, y - 1) ? 8 : 0,
           v = f.flat
             ? Math.hypot(x + f.w / 2 - (b.x0 + b.x1) / 2, y + f.h / 2 - (b.y0 + b.y1) / 2)
-            : Math.min(side, back, front) * 5 + crowd * 1.4 + (tall.has(k) ? back * 1.3 : 0) + (front === 0 ? 1.5 : 0);
+            : Math.min(side, back, front) * 5 + crowd * 1.4 + hides + (tall.has(k) ? back * 1.3 : 0) + (front === 0 ? 1.5 : 0);
         if (v < cost - 1e-9) {
           cost = v;
           best = [x, y];

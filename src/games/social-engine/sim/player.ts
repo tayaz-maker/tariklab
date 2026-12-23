@@ -24,7 +24,7 @@ import { nextFerry } from "./ferry.ts";
 import { gigDo, gigStop, meetTalk, numberOption, shiftOver, takeNumber, text as sms } from "./phone.ts";
 import { dismount, mount, nameOf, rideOf, rideTick, roadChoose, wheelsNear } from "./wheels.ts";
 import { guestChoose, guestOptions, homeComfort, houseDone, packUp, thingNear, doThing } from "./house.ts";
-import { clothesRemark, coldRate, wearMinute } from "./wear.ts";
+import { clothesRemark, coldRate, firstLook, wearMinute } from "./wear.ts";
 import { crewOptions, crewTalk } from "./crew.ts";
 import { aimOptions, aimTalk } from "./aims.ts";
 import { gossipOptions, gossipTalk, hear } from "./gossip.ts";
@@ -547,15 +547,35 @@ export function interact(w: World): boolean {
   return true;
 }
 
+/** Food and hot drinks keep a body going, but not in place of sleep: this much in a day, and no more. */
+const PEP = 40;
+function pep(p: Player, v: number, day: number): number {
+  const had = p.done.pepDay === day ? (p.done.pep ?? 0) : 0,
+    give = Math.max(0, Math.min(v, PEP - had));
+  p.done.pepDay = day;
+  p.done.pep = had + give;
+  return give;
+}
+
+/** What stroking cats does for the spirits in a day. */
+const PURRS = 5;
 function pet(w: World, c: Cat): boolean {
-  unwind(w.player, dayOf(minuteOf(w)));
+  const p = w.player,
+    day = dayOf(minuteOf(w)),
+    had = p.done.purrDay === day ? (p.done.purrs ?? 0) : 0,
+    asleep = c.act === "purr" && c.until > minuteOf(w); // already as happy as a cat can be
+  unwind(p, day);
   c.act = "purr";
   c.until = minuteOf(w) + 4;
   c.path = [];
   c.pi = 0;
-  w.player.pets++;
-  w.player.done.pet = 1;
-  bump(w.player, "moral", 1);
+  p.pets++;
+  p.done.pet = 1;
+  if (!asleep && had < PURRS) {
+    bump(p, "moral", 1);
+    p.done.purrDay = day;
+    p.done.purrs = had + 1;
+  }
   w.toast = { text: `${c.name} mırlıyor.`, tick: w.tick };
   return true;
 }
@@ -570,12 +590,14 @@ export function atWork(n: Npc): boolean {
 
 function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   if (hurry) return [{ id: "bye", label: "İyi yolculuklar." }];
+  // a question that has had its answer is not on the list any more
+  const ask = (id: string, label: string): ConvoOpt[] => (w.convo?.npc === n.id && w.convo.asked?.includes(id) ? [] : [{ id, label }]);
   const o: ConvoOpt[] = [
-    { id: "small", label: "Nasılsın, ne var ne yok?" },
+    ...ask("small", "Nasılsın, ne var ne yok?"),
     ...aimOptions(w, n),
-    { id: "news", label: "Mahallede neler oluyor?" },
+    ...ask("news", "Mahallede neler oluyor?"),
     ...gossipOptions(w, n),
-    { id: "about", label: "Biraz kendinden bahsetsene." },
+    ...ask("about", "Biraz kendinden bahsetsene."),
     ...crewOptions(w, n),
     ...numberOption(w, n),
   ];
@@ -786,6 +808,7 @@ export function talkStart(w: World, id: string, acrossRoom = false): boolean {
   }
   if (n.job?.sells && atWork(n) && heart(n, m) <= -9) text = `"Sana satacak bir şeyim yok." ${n.title} tezgâhın üstündekileri kendine doğru çekti.`;
   if (id === LANDLORD && p.rent.owed && met.n > 0) text = pick(w, L.RENT_ASK).replace("{owed}", tl(p.rent.owed));
+  firstLook(w);
   met.n++;
   met.day = day;
   const d = Math.sqrt((p.x - n.x) ** 2 + (p.y - n.y) ** 2) || 1;
@@ -857,23 +880,38 @@ function choose(w: World, optId: string): boolean {
   let text = "";
   // talk for its own sake (not business), a glass of tea, a treat: that is a breather
   if (optId === "small" || optId === "news" || optId === "about" || optId === "treat" || optId.startsWith("love:") || (optId.startsWith("buy:") && ITEMS[optId.slice(4)]?.done === "tea")) unwind(p, day);
+  const answered = (): void => void (c.asked = [...(c.asked ?? []), optId]);
+  // custom is a kindness, a few times a day; a friend is not bought by the glass
+  const custom = (): void => {
+    met.buys = Math.floor((met.buys ?? 0) / 100) === day ? met.buys! + 1 : day * 100 + 1;
+    if (met.buys % 100 <= 5) rel(1);
+  };
   if (optId === "small") {
+    // people warm to whoever asks after them, not to being asked the same thing all morning
     text = smallTalk(w, n, m);
-    rel(met.small === day ? 0.5 : 3);
     if (met.small !== day) {
+      rel(3);
       bump(p, "sosyallik", 0.4);
       bump(p, "moral", 0.3);
+    } else if (met.again !== day) {
+      rel(0.5);
+      met.again = day;
     }
     met.small = day;
+    answered();
   } else if (optId === "news") {
-    const item = [...w.feed].reverse().find((f) => m - f.m < 240 && f.m !== met.news && !f.text.includes(n.title)),
+    const item = [...w.feed].reverse().find((f) => m - f.m < 240 && f.m > met.news && !f.text.includes(n.title)),
       heard = hear(w, n);
     if (heard) text = pick(w, L.NEWS_LEAD) + heard;
     else if (item) {
       text = pick(w, L.NEWS_LEAD) + item.text;
       met.news = item.m;
-    } else text = pick(w, L.LORE);
-    rel(1);
+    } else {
+      text = pick(w, L.LORE);
+      answered(); // nothing new to tell
+    }
+    if (heard || item || met.lore !== day) rel(1);
+    if (!heard && !item) met.lore = day;
   } else if (optId === "numara") {
     text = takeNumber(w, n);
     rel(1);
@@ -882,7 +920,10 @@ function choose(w: World, optId: string): boolean {
     if (met.facts < 3 && (n.rel.player ?? 0) >= need) {
       text = L.BIO[n.id][met.facts++];
       rel(2);
-    } else text = pick(w, L.NO_MORE);
+    } else {
+      text = pick(w, L.NO_MORE);
+      answered();
+    }
   } else if (optId.startsWith("love:")) {
     text = loveAct(w, n, optId);
   } else if (optId === "job") {
@@ -896,7 +937,7 @@ function choose(w: World, optId: string): boolean {
     text = said;
   } else if (optId === "erzak") {
     text = buyGroceries(w, n);
-    rel(1);
+    custom();
   } else if (optId === "shovel") {
     const said = shovel(w, n, m);
     if (p.held === "kurek") {
@@ -959,17 +1000,19 @@ function choose(w: World, optId: string): boolean {
     else {
       p.money -= item.price;
       p.hunger = Math.max(0, p.hunger + item.hunger);
-      p.energy = Math.min(100, p.energy + item.energy);
+      const woke = pep(p, item.energy, day);
+      p.energy = Math.min(100, p.energy + woke);
       p.done[item.done] = (p.done[item.done] ?? 0) + 1;
       w.tills[tillOf(n)] = (w.tills[tillOf(n)] ?? 0) + item.price;
       text = pick(w, L.BUY_OK);
+      if (item.done === "tea" && !woke) text += " Ama bugün içtiğin çay seni ayıltmıyor artık; uykunun yerini tutmaz.";
       // something hot takes the chill off
       if (item.warm && (p.cold ?? 0) > 0) {
         const was = p.cold!;
         p.cold = Math.max(0, was - item.warm);
         if (was >= 20) text += " Sıcacık; içine bir ateş düştü.";
       }
-      rel(1);
+      custom();
     }
   }
   c.text = fill(text, w, n);

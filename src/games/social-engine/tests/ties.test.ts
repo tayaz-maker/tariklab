@@ -1,0 +1,385 @@
+// What makes each of the six a system and not a page of buttons: it takes or gives money, it moves the player's name, it
+// needs time to pass, and at least two other parts of the life answer to it. Every tie is played, none is read off a list.
+import test from "node:test";
+import assert from "node:assert/strict";
+import type { Npc, World } from "../core/types.ts";
+import { DAY, TPM, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { createWorld } from "../sim/create.ts";
+import { step } from "../sim/engine.ts";
+import { crimeMinute, record } from "../sim/crime.ts";
+import { ABLE, setHow, setJob } from "../sim/crew.ts";
+import { fightAct, fightMoves } from "../sim/fight.ts";
+import { BETTER, FURN, burglarOdds, homeComfort, houseMinute, order, sumOf, unpackAll } from "../sim/house.ts";
+import { answer, callChoose, gigStop, hasNumber, makeGig, planOn, renewPlan, repay, ring, takeGig, text } from "../sim/phone.ts";
+import { interact, priceFor, talkChoose, talkStart } from "../sim/player.ts";
+import { serviceAct } from "../sim/services.ts";
+import { chanceOf } from "../sim/story.ts";
+import { MORE_ENDINGS, MORE_FIRST, MORE_SCENES } from "../sim/tales.ts";
+import { airs, changed, coldRate, railOf } from "../sim/wear.ts";
+import { FINES, KINDS, LICENCE, enrol, makeWheels, mount, roadChoose, roadNear } from "../sim/wheels.ts";
+import { walkTo } from "../sim/autopilot.ts";
+import { SERVICES, SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
+
+const by = (w: World, id: string): Npc => w.npcs.find((n) => n.id === id)!;
+const purse = (w: World): number => w.player.money + w.player.fin.bank;
+const keep = (w: World): void => void Object.assign(w.player, { hunger: 15, energy: 90 }, { stats: Object.assign(w.player.stats, { saglik: 92 }) });
+const run = (w: World, minutes: number): void => {
+  for (let i = 0; i < minutes * TPM; i++) {
+    step(w);
+    if (w.tick % TPM === 0) keep(w);
+  }
+};
+const until = (w: World, tod: number): void => {
+  do run(w, 1);
+  while (todOf(minuteOf(w)) !== tod);
+};
+const home = (w: World): void => {
+  const s = SPOTS[homeSpots(homeOfTier(w.player.home.tier)).cook];
+  Object.assign(w.player, { x: s.x, y: s.y });
+};
+const stand = (w: World, svc: string): void => {
+  const s = SERVICES.find((q) => q.id === svc)!;
+  Object.assign(w.player, { x: s.x, y: s.y });
+};
+/** Put a neighbour in front of the player and begin to talk. */
+const meet = (w: World, id: string): void => {
+  const p = w.player;
+  w.convo = null;
+  p.held = null;
+  p.sleepUntil = 0;
+  Object.assign(by(w, id), { x: p.x + 1, y: p.y, hidden: null, tram: null, path: [], pi: 0, goal: null, act: { type: "idle", until: minuteOf(w) + 60 } });
+  assert.ok(talkStart(w, id), id);
+};
+const friend = (w: World, id: string, rel: number): void => {
+  by(w, id).rel.player = rel;
+  if (!hasNumber(w, id)) w.player.phone.who.push(id);
+};
+
+test("the telephone: work that is paid and spoken of, a promise with an hour to it, the bank, friends and wheels", () => {
+  const w = createWorld(17),
+    p = w.player;
+  until(w, hm(10));
+  // work: money, a name, and a clock that runs
+  let g = null;
+  for (let k = 0; k < 40 && !g; k++) g = makeGig(w, minuteOf(w), "paket");
+  p.phone.offers = [g!];
+  takeGig(w, g!.id);
+  assert.ok(p.phone.gig!.until > minuteOf(w), "it has to be there by a certain minute");
+  const [money, name, from] = [purse(w), p.stats.itibar, minuteOf(w)];
+  for (let leg = 0; leg < 2; leg++) {
+    const s = gigStop(w)!;
+    assert.ok(walkTo(w, s.x, s.y, g!.mins * TPM));
+    keep(w);
+    interact(w);
+  }
+  assert.ok(purse(w) > money && p.stats.itibar > name && minuteOf(w) > from + 3);
+  // wheels: the runs that want them are not given to somebody on foot
+  let c = null;
+  for (let k = 0; k < 60 && !c; k++) c = makeGig(w, minuteOf(w), "kurye");
+  p.phone.offers = [c!];
+  assert.match(takeGig(w, c!.id), /scooter|motor|tekerlek|araç/i);
+  assert.equal(p.phone.gig, null);
+  p.cars.push(makeWheels(w, "scooter", ...roadNear("scooter", p.x, p.y), "own"));
+  p.licence = { st: 3, at: 0 };
+  assert.match(takeGig(w, c!.id), /İş sende/);
+  p.phone.gig = null;
+  // friends and the bank: a hundred lira goes from the account to somebody, and comes back or is remembered
+  friend(w, "songul", 45);
+  p.fin.bank = 400;
+  p.money = 0;
+  answer(w, text(w, "songul", "Bir yüzlük?", { kind: "borc", n: 100, opts: [{ id: "ver", label: "Gönder" }], until: minuteOf(w) + 500 }), "ver");
+  assert.equal(p.fin.bank, 300);
+  assert.equal(p.phone.ious[0].v, 100);
+  // the plan runs out by the calendar, and is paid from the account
+  p.phone.plan = minuteOf(w) + 30;
+  run(w, 31);
+  assert.ok(!planOn(w));
+  const bank = p.fin.bank;
+  renewPlan(w);
+  assert.ok(planOn(w) && p.fin.bank < bank);
+});
+
+test("wheels: bought and fined in lira, learned in days, and watched by the police, the weather and the street", () => {
+  const w = createWorld(7),
+    p = w.player;
+  until(w, hm(11));
+  p.money = 9000;
+  stand(w, "galeri");
+  // money and days: the course is paid for today and examined when the days are up
+  const cash = purse(w);
+  enrol(w);
+  assert.ok(purse(w) <= cash - LICENCE.course && p.licence.st > 0 && p.licence.st < 3);
+  run(w, DAY);
+  assert.ok(p.licence.st < 3, "a day is not enough");
+  p.licence = { st: 3, at: 0 };
+  // the name and the police: somebody is hit, and what is done next is what is spoken of
+  const after = (what: string): [number, number, number, number] => {
+    const v = createWorld(8),
+      q = v.player,
+      n = by(v, "ilyas");
+    until(v, hm(12));
+    Object.assign(q, { money: 1000, x: 30, y: 11.7 });
+    for (const id of ["hatice", "riza"]) Object.assign(by(v, id), { x: 28.5, y: 12.6, hidden: null, tram: null, path: [], pi: 0 }); // two who are standing there
+    q.stats.itibar = 30;
+    q.cars.push(makeWheels(v, "motor", 30, 11.7, "own", { tax: 1e9 }));
+    q.licence = { st: 3, at: 0 };
+    assert.equal(mount(v, q.cars[0].id), "");
+    q.phone.f.hit = 1;
+    v.convo = { npc: n.id, text: "", opts: [], turns: 0 } as unknown as World["convo"];
+    roadChoose(v, `yol:${what}`);
+    return [q.stats.itibar, q.law.charges.length, v.talk.list.length, q.money];
+  };
+  const [stay, clear, , same] = after("yardim"),
+    [ran, file, told] = after("kac"),
+    [, , , paid] = after("para");
+  assert.ok(stay > 30 && ran < 25, `${stay} for staying, ${ran} for running`);
+  assert.ok(clear === 0 && file > 0 && told > 0, "running away leaves a file and a story");
+  assert.ok(paid < same);
+  // the weather: the same corner on a wet road is taken wider
+  const wide = (kind: "clear" | "rain"): number => {
+    const v = createWorld(9, "Ada", undefined, false);
+    v.npcs.forEach((n) => (n.hidden = "away"));
+    v.weather = { kind, from: 0, to: 1e9 };
+    const c = makeWheels(v, "motor", 20, 11.6, "own", { tax: 1e9 });
+    v.player.cars.push(c);
+    v.player.licence = { st: 3, at: 0 };
+    mount(v, c.id);
+    v.player.mx = 1;
+    for (let i = 0; i < 50; i++) step(v);
+    v.player.mx = 0;
+    const x = c.x;
+    for (let i = 0; i < 120; i++) step(v);
+    return c.x - x;
+  };
+  assert.ok(wide("rain") > wide("clear") * 1.1, "and longer to stop on");
+  assert.ok(KINDS.motor.tank > 0 && FINES.ehliyet > 0);
+});
+
+test("a home: ordered today and carried up tomorrow, slept in better, asked about, and worth breaking into", () => {
+  const w = createWorld(31),
+    p = w.player,
+    n = by(w, "nuri");
+  until(w, hm(15));
+  p.money = 6000;
+  const cash = purse(w),
+    plain = homeComfort(p);
+  for (const k of ["pikap", "sovale", "akvaryum", "berjer", "hali", "tv"]) order(w, k);
+  assert.ok(purse(w) < cash - 1000);
+  assert.equal(p.house.box.length, 0, "nothing comes the same day");
+  home(w);
+  do {
+    run(w, 1);
+    home(w);
+  } while (todOf(minuteOf(w)) !== hm(10, 31));
+  assert.equal(p.house.box.length, 6);
+  assert.equal(burglarOdds(w), 0, "nobody breaks in for an empty room");
+  unpackAll(w);
+  // sleep, and thieves
+  assert.ok(homeComfort(p) > plain, "a bed is slept in better in a room that is lived in");
+  assert.ok(burglarOdds(w) > 0);
+  // the name, a neighbour and what is said about it
+  until(w, hm(15));
+  friend(w, "nuri", 30);
+  for (let k = 0; k < 60 && !p.phone.call; k++) {
+    ring(w, "nuri");
+    if (!p.phone.call) run(w, 1);
+  }
+  callChoose(w, "misafir");
+  p.phone.call = null;
+  const [name, rel, said] = [p.stats.itibar, n.rel.player!, w.talk.list.length];
+  for (let k = 0; k < 200 * TPM && !w.convo; k++) {
+    home(w);
+    keep(w);
+    step(w);
+  }
+  assert.equal(w.convo?.npc, "nuri");
+  assert.ok(sumOf(p, "zevk") >= 12 && p.stats.itibar > name && n.rel.player! > rel + 4 && w.talk.list.length > said);
+  // a night when it goes wrong: a fight in one's own hall, or an empty shelf in the morning
+  let fought = false,
+    robbed = false;
+  for (let seed = 1; seed < 80 && !(fought && robbed); seed++) {
+    const v = createWorld(seed, "Ada", undefined, false);
+    v.player.house.box = ["tv", "pikap", "sovale", "halter", "akvaryum", "hali", "camasir"];
+    home(v);
+    unpackAll(v);
+    v.player.sleepUntil = 1e9;
+    const had = v.player.house.items.length;
+    for (let d = 0; d < 40 && v.player.house.items.length === had && !v.fight; d++) houseMinute(v, d * DAY + hm(3, 40));
+    if (v.fight) {
+      fightAct(v, fightMoves(v)[0]);
+      fought = true;
+    } else if (v.player.house.items.length < had) robbed = true;
+  }
+  assert.ok(fought && robbed);
+  assert.ok(Object.values(FURN).every((f) => f.price > 0) && Object.values(BETTER).every((f) => f.price > 0));
+});
+
+test("clothes: paid for, worn into a name day by day, dirtied by the street, and read by neighbours, police and winter", () => {
+  const w = createWorld(27),
+    p = w.player;
+  until(w, hm(12));
+  p.money = 5000;
+  p.stats.itibar = 10;
+  // what one starts in is nobody's business
+  meet(w, "hatice");
+  assert.equal(p.stats.itibar, 10);
+  const odds = chanceOf(p, { attr: "karizma", diff: 5 }),
+    cash = purse(w);
+  assert.match(serviceAct(w, "terzi", "takim", 0), /Arif Usta/);
+  assert.ok(purse(w) < cash - 600);
+  // the first word of each day, once a day, and only so far
+  const day = (id: string): number => {
+    until(w, hm(12));
+    const was = p.stats.itibar;
+    meet(w, id);
+    w.convo = null;
+    return p.stats.itibar - was;
+  };
+  const first = day("riza");
+  assert.ok(first > 0.1, `${first}`);
+  const again = p.stats.itibar;
+  meet(w, "nuri");
+  assert.equal(p.stats.itibar, again, "measured once a day");
+  p.stats.itibar = 60;
+  assert.equal(day("riza"), 0, "a coat does not make an elder of anybody");
+  // people
+  assert.ok(chanceOf(p, { attr: "karizma", diff: 5 }) > odds + 0.05);
+  // days on the street, and then in rags
+  p.closet.kir = 0;
+  Object.assign(p, { x: 22.5, y: 14.5 });
+  run(w, 90);
+  assert.ok(p.closet.kir > 0.5, "the street gets on everything");
+  p.closet.kir = 85;
+  assert.ok(day("riza") < 0, "in rags a name goes nowhere");
+  // the police, who look for a coat as much as for a face
+  const cool = (change: boolean): number => {
+    const v = createWorld(21, "Ada", undefined, false),
+      q = v.player;
+    record(v, "yankesici", 0.6, 24);
+    q.law.charges = [];
+    if (change) {
+      q.money = 900;
+      v.tick = (DAY - hm(5) + hm(12)) * TPM;
+      serviceAct(v, "giyim", `giysi:mont:${railOf(v, "mont")[0]}`, 0);
+    }
+    assert.equal(changed(q), change);
+    const h = q.law.heat;
+    for (let m = 0; m < DAY; m++) crimeMinute(v, m);
+    if (change) assert.ok(coldRate(q) < 0.7 && airs(q).sicak >= 5, "and the winter stays outside it");
+    return h - q.law.heat;
+  };
+  assert.ok(cool(true) > cool(false) * 1.4);
+});
+
+test("a crew and its ground: a box that fills by the week, wages, a name made or lost, the shops, the police, the telephone", () => {
+  // twelve days: two Saturdays, a Friday, and no rent yet to muddle the sums
+  const weeks = (how: "koru" | "harac" | null): { kasa: number; name: number; heat: number; price: number; told: number; owed: number } => {
+    const w = createWorld(7, "Ada", undefined, false),
+      p = w.player;
+    p.law.racon = 46;
+    p.stats.nufuz = 26;
+    p.stats.itibar = 40;
+    for (const id of ["baris", "ferhat"]) {
+      by(w, id).rel.player = 60;
+      p.crew.hands.push({ id, sadik: 70, ucret: ABLE[id].ucret, job: "bos", turf: "carsi", since: 0, usta: 0, out: 0, why: "", borc: 0, goz: 0 });
+      p.phone.who.push(id);
+    }
+    Object.assign(p, { x: 10.5, y: 5.5 });
+    if (how) w.turf.carsi = { who: "sen", grip: 80 };
+    p.crew.how.carsi = "koru";
+    if (how === "harac") setHow(w, "carsi", "harac");
+    setJob(w, "baris", "nobet", "carsi");
+    setJob(w, "ferhat", "topla", "carsi");
+    for (const r of Object.values(w.rivals)) r.sulh = 1e9;
+    let kasa = 0,
+      heat = 0,
+      owed = 0,
+      before = 0;
+    for (let d = 0; d < 12; d++) {
+      before = p.crew.kasa;
+      run(w, DAY);
+      if (dowOf(minuteOf(w)) < 5) assert.ok(p.crew.kasa <= before, "it fills on collection day, not every day");
+      kasa += Math.max(0, p.crew.kasa - before);
+      owed += p.crew.hands.reduce((s, h) => s + h.borc, 0);
+      heat = Math.max(heat, p.law.heat);
+      for (const h of p.crew.hands) Object.assign(h, { borc: 0, sadik: 80 });
+    }
+    return { kasa, name: p.stats.itibar, heat, price: priceFor(by(w, "riza"), "cay", p), told: p.phone.msgs.length, owed };
+  };
+  const none = weeks(null),
+    kind = weeks("koru"),
+    hard = weeks("harac");
+  assert.ok(kind.kasa > 0 && hard.kasa > kind.kasa, `${hard.kasa} against ${kind.kasa}`);
+  assert.equal(none.kasa, 0);
+  assert.ok(kind.name > none.name + 0.8 && hard.name < none.name - 1, `${kind.name} looked after, ${none.name} without, ${hard.name} bled`);
+  assert.ok(hard.heat > kind.heat, "a file grows on the one that bleeds the shops");
+  assert.ok(kind.price <= hard.price && kind.told + hard.told > 0);
+});
+
+test("what happens by itself: a neighbour's want, helped with money, is remembered, priced and passed on for days", () => {
+  const w = createWorld(12),
+    p = w.player,
+    h = by(w, "ilyas");
+  until(w, hm(12));
+  Object.assign(p, { x: 22.5, y: 14.5, money: 2000 });
+  h.rel.player = 20;
+  h.aim!.p = 40;
+  const [money, name, price] = [purse(w), p.stats.itibar, priceFor(h, "simit", p)];
+  meet(w, "ilyas");
+  talkChoose(w, "dert:sor");
+  for (let k = 0; k < 3; k++) if (w.convo!.opts.some((o) => o.id === "dert:ver")) talkChoose(w, "dert:ver");
+  w.convo = null;
+  assert.equal(h.aim!.st, "oldu");
+  assert.ok(purse(w) < money && p.stats.itibar > name + 1.5);
+  assert.ok(priceFor(h, "simit", p) <= price, "and he does not forget it at the counter");
+  const story = w.talk.list.find((r) => r.who === "sen")!;
+  assert.ok(story);
+  const heard = (): number => w.npcs.filter((n) => n.knows?.includes(story.id)).length,
+    few = heard(),
+    liked = by(w, "hatice").rel.player ?? 0;
+  run(w, 3 * DAY);
+  assert.ok(heard() > few + 4, `${few} knew it, then ${heard()}`);
+  assert.ok((by(w, "hatice").rel.player ?? 0) >= liked);
+  // money owed to a neighbour and not given back is the same thing the other way round
+  const v = createWorld(5),
+    q = v.player,
+    n = by(v, "songul");
+  until(v, hm(12));
+  friend(v, "songul", 60);
+  n.money = 900;
+  for (let k = 0; k < 40 && ring(v, "songul"); k++) run(v, 1);
+  callChoose(v, "borc");
+  q.phone.ious[0].due = minuteOf(v) - 5 * DAY;
+  const good = q.stats.itibar;
+  until(v, hm(12, 16));
+  assert.ok(q.stats.itibar < good && n.rel.player! < 50);
+  q.money = 1000;
+  assert.match(repay(v, "songul"), /₺/);
+});
+
+test("at least twelve scenes were added to the stories, and every one of them is on the way from a beginning to an ending", () => {
+  assert.ok(MORE_SCENES.length >= 12, `${MORE_SCENES.length}`);
+  assert.equal(new Set(MORE_SCENES.map((s) => s.id)).size, MORE_SCENES.length);
+  // follow every choice, whether it comes off or not
+  const w = createWorld(3, "Ada", undefined, false),
+    seen = new Set<string>();
+  for (const [who, first] of Object.entries(MORE_FIRST)) {
+    const left = [first];
+    let ends = 0;
+    while (left.length) {
+      const scene = MORE_SCENES.find((s) => s.id === left[0]);
+      left.shift();
+      if (!scene || seen.has(scene.id)) continue;
+      seen.add(scene.id);
+      assert.equal(scene.who, who);
+      for (const c of scene.choices)
+        for (const ok of [true, false]) {
+          const next = c.next?.(w, ok, { k: who, s: scene.id, at: 0, f: {} } as never);
+          if (next && MORE_SCENES.some((s) => s.id === next)) left.push(next);
+          else ends++;
+        }
+    }
+    assert.ok(ends > 0 && Object.keys(MORE_ENDINGS[who]).length >= 2, `${who} can end in more than one way`);
+  }
+  assert.equal(seen.size, MORE_SCENES.length, `nobody can reach ${MORE_SCENES.filter((s) => !seen.has(s.id)).map((s) => s.id).join()}`);
+});

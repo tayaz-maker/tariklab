@@ -18,7 +18,7 @@ export function closetPage(w: World): string {
       const list = c.has.filter((g) => CLOTHES[g.k].slot === s);
       return list.length ? `<h3>${SLOT_NAME[s]}</h3><div class="menu">${list.map((g) => `<button class="ware ${c.on[s] === g.id ? "on" : ""}" data-wear="${g.id}" aria-pressed="${c.on[s] === g.id}">${clothPic(w, g)}${esc(CLOTHES[g.k].name)}</button>`).join("")}</div>` : "";
     }).join("")}
-    <p class="note">${closet.giving ? "Vermek istediğin parçaya dokun; muhtarlıktaki kutuya gider." : "Giymek ya da çıkarmak için dokun. Yenisi Değirmen Giyim'de; takım elbise Terzi Arif'te."}</p>
+    <p class="note">${closet.giving ? "Vermek istediğin parçaya dokun; muhtarlıktaki kutuya gider." : "Giymek ya da çıkarmak için dokun. Derli toplu gezenin sözü mahallede biraz daha geçer, kirli gezeninki geçmez. Yenisi Değirmen Giyim'de; takım elbise Terzi Arif'te."}</p>
     <div class="menu foot"><button class="primary" data-a="close">Kapat</button><button data-wear="yika" ${a.kir < 8 ? "disabled" : ""}>Elde yıka</button><button data-wear="ver" aria-pressed="${closet.giving}">${closet.giving ? "Vermekten vazgeç" : "Birini ver"}</button></div></div>`;
 }
 /** A press in the wardrobe. */

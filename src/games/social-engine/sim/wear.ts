@@ -5,7 +5,7 @@ import type { Attr, Closet, Garment, Look, Npc, Player, World } from "../core/ty
 import { dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { hash, pick2, rnd2 } from "../core/rng.ts";
-import { bump } from "./stats.ts";
+import { bump, inch } from "./stats.ts";
 import type { View } from "./finance.ts";
 
 export type Slot = "ust" | "dis" | "alt" | "bas";
@@ -161,6 +161,18 @@ export function clothesRemark(w: World, n: Npc): string | null {
   return null;
 }
 
+/** A name is worn too. Whoever speaks to the player first each day takes the day's measure of them: well turned out, their
+ *  word goes a little further, though only so far; in rags it goes nowhere. What one starts in is nobody's business. */
+export function firstLook(w: World): void {
+  const p = w.player,
+    m = minuteOf(w),
+    a = airs(p, m);
+  if (!p.closet.rev || p.done.lookDay === dayOf(m)) return;
+  p.done.lookDay = dayOf(m);
+  if (a.kir >= 70) bump(p, "itibar", -0.5);
+  else if (a.sik >= 4) inch(p, "itibar", a.sik >= 7 ? 0.4 : 0.2, a.sik >= 7 ? 40 : 30);
+}
+
 // ---- the counters: the clothes shop, the tailor, the barber --------------------------------------------------
 export const WEAR = new Set(["giyim", "terzi", "berber"]);
 const openAt = (svc: string, m: number): boolean => (svc === "giyim" ? todOf(m) >= hm(10) && todOf(m) < hm(21) : svc === "terzi" ? todOf(m) >= hm(9, 30) && todOf(m) < hm(18, 30) : todOf(m) >= hm(9) && todOf(m) < hm(19, 30));
@@ -268,11 +280,14 @@ export function wearAct(w: World, svc: string, id: string): string {
     return "Arif Usta anlamadı.";
   }
   const done = (text: string, v: number): string => {
+    // a new head lifts the spirits, not a second one the same day
+    if (m - c.trim > 1440 || !c.trim) {
+      bump(p, "moral", 2);
+      bump(p, "sosyallik", 0.3);
+    }
     c.trim = m;
     c.rev++;
     c.seen = {};
-    bump(p, "moral", 2);
-    bump(p, "sosyallik", 0.3);
     dress(p);
     return `${text} ${tl(v)}. "Sıhhatler olsun!"`;
   };

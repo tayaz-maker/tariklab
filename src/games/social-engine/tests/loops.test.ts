@@ -9,6 +9,7 @@ import { DAY, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
+import { findTarget, interact, talkChoose, talkStart } from "../sim/player.ts";
 import { loanLeft, mortgageLeft } from "../sim/finance.ts";
 import { KINDS, repairPrice, worthOf } from "../sim/wheels.ts";
 import { SCRAP, askFor, worth } from "../sim/trade.ts";
@@ -92,4 +93,83 @@ test("what is bought new is not sold for more: wheels, furniture, second-hand go
     }
     assert.ok(askFor({ k, cond: 97 } as never, 1.2) <= GOODS[k].base * 1.25, k);
   }
+});
+
+test("nothing grows by being pressed over and over: spirits, strength, skill, a name and friendship all have their limit for a day", () => {
+  const start = (tod: number): World => {
+      const w = createWorld(77, "Deniz", undefined, true, { origin: "ogrenci", age: 24, traits: [], spend: {} }),
+        p = w.player;
+      while (minuteOf(w) < 2 * DAY || todOf(minuteOf(w)) !== tod) {
+        p.hunger = 10;
+        step(w);
+      }
+      w.convo = null;
+      w.fight = null;
+      Object.assign(p, { money: 5000, hunger: 50, energy: 40, sleepUntil: 0, held: null, seat: null, inv: {}, fish: 0, on: null });
+      p.fin.bank = 5000;
+      Object.assign(p.stats, { itibar: 30, taninirlik: 20, nufuz: 20, saglik: 60, moral: 40, sosyallik: 20, maneviyat: 30, guc: 40 });
+      return w;
+    },
+    // what thirty presses may add at the very most; a dearer way (bets, bribes) has its own price and its own test
+    MOST: Record<string, number> = { itibar: 4, taninirlik: 4, sosyallik: 6, maneviyat: 6, moral: 12, saglik: 30, guc: 4, enerji: 41, xp: 60, dost: 12 },
+    look = (w: World): Record<string, number> => {
+      const { itibar, taninirlik, sosyallik, maneviyat, moral, saglik, guc } = w.player.stats;
+      return { itibar, taninirlik, sosyallik, maneviyat, moral, saglik, guc, enerji: w.player.energy, xp: w.player.rpg.xp + w.player.rpg.level * 1000, dost: w.npcs.reduce((s, n) => s + (n.rel.player ?? 0), 0) };
+    },
+    bad: string[] = [];
+  let tried = 0;
+  const weigh = (what: string, was: Record<string, number>, w: World): void => {
+    const now = look(w);
+    tried++;
+    for (const k in MOST) if (now[k] - was[k] > MOST[k]) bad.push(`${what}: ${k} +${(now[k] - was[k]).toFixed(1)}`);
+  };
+  for (const tod of [hm(12), hm(21, 30)]) {
+    const base = start(tod),
+      was = look(base);
+    // the counters where nothing is staked: the same press again for as long as it is offered
+    for (const id of [...COUNTERS, "kahve"].filter((c) => c !== "daire" && c !== "avukat"))
+      for (const a of serviceView(base, id).closed ? [] : serviceView(base, id).groups.flatMap((g) => g.actions).filter((q) => !q.off)) {
+        const w = structuredClone(base);
+        for (let i = 0; i < 30; i++) {
+          const v = serviceView(w, id);
+          if (v.closed || w.player.sleepUntil || w.player.held || w.over || !v.groups.some((g) => g.actions.some((q) => q.id === a.id && !q.off))) break;
+          serviceAct(w, id, a.id, a.amount === "TL" ? 50 : 2);
+        }
+        // three scooters for ten thousand lira are bought, not pressed
+        if (!w.player.sleepUntil && !w.player.held && !w.over && purse(base) - purse(w) < 3000) weigh(`${id} · ${a.label}`, was, w);
+      }
+    // everything one can say to anybody who is about, thirty times, leaving and coming back in between
+    const seen = new Set<string>();
+    for (const { id } of base.npcs.filter((n) => !n.hidden && n.act.type !== "sleep")) {
+      const near = structuredClone(base),
+        n = near.npcs.find((q) => q.id === id)!;
+      Object.assign(near.player, { x: n.x + 0.6, y: n.y });
+      n.rel.player = 30;
+      near.player.met[id] = { n: 3, day: -1, facts: 1, small: -1, news: -1 };
+      const before = look(near);
+      if (!talkStart(near, id)) continue;
+      for (const o of near.convo!.opts) {
+        const kind = o.id.split(":").slice(0, 2).join(":");
+        if (seen.has(kind) || o.id === "bye") continue;
+        seen.add(kind);
+        const w = structuredClone(near);
+        for (let i = 0; i < 30 && !w.player.held && !w.fight; i++) {
+          if (!w.convo?.opts.some((q) => q.id === o.id)) {
+            w.convo = null;
+            if (!talkStart(w, id) || !w.convo!.opts.some((q) => q.id === o.id)) break;
+          }
+          talkChoose(w, o.id);
+        }
+        weigh(`${id} · ${o.label}`, before, w);
+      }
+    }
+    // and the cat
+    const w = structuredClone(base);
+    w.npcs.forEach((n) => (n.hidden = "away"));
+    Object.assign(w.player, { x: w.cats[0].x + 0.4, y: w.cats[0].y });
+    for (let i = 0; i < 30; i++) if (findTarget(w)?.kind === "cat") interact(w);
+    weigh("the cat", was, w);
+  }
+  assert.ok(tried > 60, `${tried} things pressed`);
+  assert.deepEqual(bad, []);
 });

@@ -10,7 +10,7 @@ import { BUILDINGS, SERVICES, SPOTS, W, H, areaName, homeOfTier, isOpen, roomAt,
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/ferry.ts";
-import { LANDLORD, dative, findTarget, interact, talkChoose, talkEnd, talkStart, type Target } from "../sim/player.ts";
+import { BUCKET, LANDLORD, dative, findTarget, interact, talkChoose, talkEnd, talkStart, type Target } from "../sim/player.ts";
 import { FAITHS, ORIGINS, PEOPLE, RENT, WOMEN } from "../world/people.ts";
 import { type Lead, type Need, leadOf, leadOpts, needOf } from "../sim/guide.ts";
 import { openingStart } from "../sim/opening.ts";
@@ -25,7 +25,7 @@ import { KINDS, horn, rideOf, roadNear } from "../sim/wheels.ts";
 import { face as faceTag, phonePage, phonePress, tel } from "./phone.ts";
 import { goodPic } from "./elden.ts";
 import { aimShort } from "../sim/aims.ts";
-import { memoryShort } from "../sim/memory.ts";
+import { bondWord, memoryShort } from "../sim/memory.ts";
 import { reach } from "../sim/gossip.ts";
 import { handOf } from "../sim/crew.ts";
 import { ware } from "./wares.ts";
@@ -51,6 +51,8 @@ import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, learnPerk, levelNeed, perk
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+/** The same, with the die drawn as this game draws it and not as the device would. */
+const rich = (s: string): string => esc(s).replace(/🎲 ?/gu, `${icon("zar", 1)}<span class="vh">🎲</span> `);
 const TICK_MS = 1000 / TPM;
 const qa = new URLSearchParams(location.search).get("qa") === "1";
 
@@ -222,7 +224,7 @@ function applyInput(w: World): void {
 function lookAhead(w: World, now: number): void {
   if (now - leadSeen < 220) return;
   leadSeen = now;
-  lead = leadOf(w);
+  lead = leadOf(w, lead?.id);
   need = needOf(w);
   const p = w.player,
     to = showWay && !w.convo && !w.fight && !p.sleepUntil && !p.seat ? lead?.at : undefined;
@@ -823,19 +825,21 @@ function hud(w: World, now: number): void {
     busy = !!w.convo || !!panel || p.sleepUntil > 0;
   // under a thumb the button keeps its place and only dims when there is nothing to do; with a mouse it comes and goes
   pr.hidden = busy || (!target && !document.body.hasAttribute("data-touch"));
-  const does = target ? deed(target) : touching() && auto ? { icon: "kapat", verb: "Dur", of: "" } : touching() && lead?.at ? { icon: "git", verb: "Git", of: goWhere(w) } : null,
+  if (w.convo) spoke = { id: w.convo.npc, x: p.x, y: p.y };
+  const near = inHand(w, target),
+    does = near ? deed(near) : touching() && auto ? { icon: "kapat", verb: "Dur", of: "" } : touching() && lead?.at ? { icon: "git", verb: "Git", of: goWhere(w) } : null,
     face = does ? `<img class="ico" alt="" src="${iconUrl(does.icon)}" /><b>${esc(does.verb)}</b><span>${esc(does.of)}</span><kbd>E</kbd>` : `<img class="ico" alt="" src="${iconUrl("el")}" />`;
   if (pr.dataset.h !== face) {
     pr.dataset.h = face;
     pr.innerHTML = face;
     pr.classList.toggle("idle", !does);
-    pr.classList.toggle("way-on", !target && !!does);
-    pr.setAttribute("aria-label", target ? target.label : does ? `${does.verb} ${does.of}`.trim() : "Yakında bir şey yok");
+    pr.classList.toggle("way-on", !near && !!does);
+    pr.setAttribute("aria-label", near ? near.label : does ? `${does.verb} ${does.of}`.trim() : "Yakında bir şey yok");
   }
   if (w.toast && w.toast.tick !== toastTick) {
     toastTick = w.toast.tick;
     toastUntil = now + 3200;
-    $("toast").textContent = w.toast.text;
+    $("toast").innerHTML = rich(w.toast.text);
   }
   $("toast").hidden = now > toastUntil || !!w.convo;
   $("sleep").hidden = !(p.sleepUntil > 0);
@@ -851,6 +855,15 @@ const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
   tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…",
 };
+/** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
+ *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
+let spoke: { id: string; x: number; y: number } | null = null;
+const inHand = (w: World, t: Target | null): Target | null => {
+  if (!t || !touching() || !lead?.at || lead.npc === t.id) return t;
+  if (t.kind === "npc" && spoke?.id === t.id && Math.hypot(w.player.x - spoke.x, w.player.y - spoke.y) < 1.2) return null;
+  return t.kind === "fish" && w.player.fish >= BUCKET ? null : t; // the bucket is full: there is nothing more to do at the rail
+};
+
 /** What the action button says about a target: a picture, a verb and whom or what it is about. */
 function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "npc") return { icon: "konus", verb: "Konuş", of: touching() ? t.label.replace(/ ile konuş$/, "") : t.label };
@@ -946,8 +959,6 @@ function caption(text: string, over = ""): void {
   areaUntil = performance.now() + (over ? 4200 : 2600);
 }
 
-const relLabel = (v: number): string => (v >= 40 ? "dost" : v >= 20 ? "ahbap" : v >= 8 ? "selamlaşıyorsunuz" : "yeni tanıştınız");
-
 function talkUi(w: World, now: number): void {
   const box = $("talk"),
     c = w.convo;
@@ -960,9 +971,15 @@ function talkUi(w: World, now: number): void {
   const n = w.npcs.find((x) => x.id === c.npc)!;
   const key = `${c.npc}:${c.turns}:${c.text}`;
   if (typed.key !== key) {
-    typed = { text: c.text, shown: 0, at: now, key };
-    // a roll shows on the box itself, and is heard
-    const fell = /^🎲 [^:]+: tuttu/.test(c.text) ? "ok" : /^🎲 [^:]+: tutmadı/.test(c.text) ? "no" : "";
+    // a roll shows on the box itself, and is heard; what came of it stands before the words, on a plate of its own
+    const cast = /^🎲 ([^:]+): (tuttu|tutmadı)[.!]?\s*/u.exec(c.text),
+      fell = !cast ? "" : cast[2] === "tuttu" ? "ok" : "no",
+      plate = $("talk-cast");
+    typed = { text: cast ? c.text.slice(cast[0].length) : c.text, shown: 0, at: now, key };
+    plate.hidden = !cast;
+    plate.style.visibility = "hidden";
+    plate.className = fell;
+    if (cast) plate.textContent = `${cast[1]} ${cast[2]}`;
     box.dataset.roll = "";
     clearTimeout(rolled);
     if (fell) {
@@ -970,7 +987,10 @@ function talkUi(w: World, now: number): void {
       typed.at = now + ROLL_MS + 120;
       rollDie($("die"), fell === "ok");
       audio.ui.dice(fell === "ok");
-      rolled = window.setTimeout(() => (box.dataset.roll = fell), ROLL_MS);
+      rolled = window.setTimeout(() => {
+        box.dataset.roll = fell;
+        plate.style.visibility = "";
+      }, ROLL_MS);
     } else $("die").hidden = true;
     face = moodOf(c.text, fell);
     // the thing being talked about stands on the box
@@ -979,15 +999,20 @@ function talkUi(w: World, now: number): void {
     if (about) $("talk-thing").innerHTML = goodPic(about.k, 2);
     $("talk-name").textContent = n.title;
     $("talk-role").textContent = n.job ? n.job.label : "mahalleli";
-    $("talk-rel").textContent = relLabel(n.rel.player ?? 0);
-    const point = leadOpts(w, lead, need);
-    $("talk-opts").innerHTML = c.opts.map((o, i) => {
+    $("talk-rel").textContent = bondWord(n.rel.player ?? 0);
+    lead = leadOf(w, lead?.id); // what was just said or bought may have met it
+    need = needOf(w);
+    const point = leadOpts(w, lead, need),
       // a roll's odds stand at the end of the line, in a box of their own
-      const [, says, odds] = /^(?:📖\s*)?(.*?)(\s{2}🎲 .*)?$/su.exec(o.label)!;
-      // short ones stand two to a line, long ones and those with odds have a line to themselves (on a phone)
-      return `<button type="button" data-opt="${esc(o.id)}" class="${point.has(o.id) ? "lead" : o.id === "bye" ? "out" : ""}${odds || says.length > 21 ? " wide" : ""}">${icon(optIcon(o.id, o.label), 1.5)}<span>${esc(says)}${odds ? `<em class="odds">${esc(odds)}</em>` : ""}</span><i class="n">${i + 1}</i></button>`;
+      lines = c.opts.map((o) => /^(?:📖\s*)?(.*?)(?:\s{2}🎲 (.*))?$/su.exec(o.label)!),
+      // short ones stand two to a line, long ones and those with odds have a line to themselves (on a phone); so has the odd one out
+      long = lines.map(([, says, odds]) => !!odds || says.length > 16);
+    if (long.filter((x) => !x).length % 2) long[long.lastIndexOf(false)] = true;
+    $("talk-opts").innerHTML = c.opts.map((o, i) => {
+      const [, says, odds] = lines[i];
+      return `<button type="button" data-opt="${esc(o.id)}" class="${point.has(o.id) ? "lead" : o.id === "bye" ? "out" : ""}${long[i] ? " wide" : ""}">${icon(optIcon(o.id, o.label), 1.5)}<span>${esc(says)}${odds ? `<em class="odds"><span class="vh">🎲 </span>${esc(odds)}</em>` : ""}</span><i class="n">${i + 1}</i></button>`;
     }).join("");
-    spell(c.text, 0);
+    spell(typed.text, 0);
     if (fell) $("die").style.bottom = `${Math.round(innerHeight - box.getBoundingClientRect().top)}px`; // it lands on the box
   }
   const shown = Math.max(0, Math.min(typed.text.length, Math.floor((now - typed.at) / 16)));
@@ -1002,7 +1027,7 @@ function talkUi(w: World, now: number): void {
 }
 /** Show the first letters of what is being said; the rest is there, unseen, so the box has its full size from the start. */
 function spell(text: string, shown: number): void {
-  const [said, rest] = $("talk-text").children;
+  const [, said, rest] = $("talk-text").children;
   said.textContent = text.slice(0, shown);
   rest.textContent = text.slice(shown);
 }
@@ -1121,7 +1146,7 @@ function counterPage(w: World): [string, boolean] {
       ${table(v.lines)}
       ${v.closed ? `<p class="shut">${esc(v.closed)}</p>` : ""}
       ${needs ? `<label class="field amount">Tutar ya da miktar<input id="svc-amount" inputmode="decimal" autocomplete="off" placeholder="örn. 250" value="${esc(svc.amount)}" /></label>` : ""}
-      ${v.groups.map((g) => `${g.title ? `<h3>${esc(g.title)}</h3>` : ""}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${esc(a.label)}${a.amount ? ` <small>${esc(a.amount)}</small>` : ""}${a.off ? ` <small>· ${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
+      ${v.groups.map((g) => `${g.title ? `<h3>${esc(g.title)}</h3>` : ""}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${esc(a.label)}${a.amount ? ` <small>${esc(a.amount)}</small>` : ""}${a.off ? ` <small>${ware(w, svc.id, a.id) ? "" : "· "}${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
     needs,
   ];
 }
@@ -1148,7 +1173,7 @@ function book(w: World, tab: string): string {
     // chapters already behind you, the one you are in and the one after it; the rest stay a surprise
     const at = CHAPTERS.indexOf(nextGoal(w)?.chapter ?? CHAPTERS[CHAPTERS.length - 1]),
       left = p.rent.due - m0;
-    lead = leadOf(w);
+    lead = leadOf(w, lead?.id);
     body = `<h2>Defter</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"]])}
       ${lead ? `<div class="now">${icon("hedef", 2)}<span><small>Sırada</small><b>${esc(lead.text)}</b></span>${lead.at || lead.app ? `<button class="btn primary" data-a="go">${lead.at ? "Git" : "Telefonu aç"}</button>` : ""}</div>` : ""}
       ${CHAPTERS.slice(Math.max(0, at - 1), at + 2).map((ch) => `<h3>${esc(ch)}</h3>${GOALS.filter((g) => g.chapter === ch).map((g) => `<div class="check ${goalMet(w, g) ? "done" : ""}"><i></i><span>${esc(g.text(w))}</span></div>`).join("")}`).join("")}
@@ -1157,7 +1182,7 @@ function book(w: World, tab: string): string {
       <h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
   } else if (tab === "stories") {
     body = `<h2>Hikâyeler</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"]])}
-      <p class="note">Sırası gelenin başında sarı bir ünlem durur. 🎲 işaretli seçenekler bir niteliğe zar atar; şansı yanında yazar.</p>
+      <p class="note">Sırası gelenin başında sarı bir ünlem durur. ${icon("zar", 1)} işaretli seçenekler bir niteliğe zar atar; şansı yanında yazar.</p>
       <div class="list">${STORY_PEOPLE.map((id) => {
         const l = storyLine(w, id);
         return `<div class="row story"><b>${esc(STORY_NAMES[id])}</b><span><em>${l.head}</em> ${esc(l.text)}</span></div>`;
@@ -1186,7 +1211,7 @@ function book(w: World, tab: string): string {
         const after = aimShort(w, n),
           kept = memoryShort(n, minuteOf(w)),
           mine = handOf(p, n.id);
-        return `<div class="item who">${faceTag(w, n.id)}<div><b>${esc(n.title)}</b><em>${relLabel(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında${mine ? " · senin adamın" : ""}</span>${after || kept ? `<p class="tags">${after ? `<i>${esc(after)}</i>` : ""}${kept ? `<i class="${kept.good ? "good" : "bad"}">${esc(kept.text)}</i>` : ""}</p>` : ""}${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div></div>`;
+        return `<div class="item who">${faceTag(w, n.id)}<div><b>${esc(n.title)}</b><em>${bondWord(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında${mine ? " · senin adamın" : ""}</span>${after || kept ? `<p class="tags">${after ? `<i>${esc(after)}</i>` : ""}${kept ? `<i class="${kept.good ? "good" : "bad"}">${esc(kept.text)}</i>` : ""}</p>` : ""}${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div></div>`;
       })
       .join("");
     const said = w.talk.list.filter((q) => q.who === "sen" && w.talk.heard.includes(q.id) && !q.k.startsWith("akla")).slice(-3).reverse();
@@ -1311,7 +1336,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Karakter</h3><p>Altı niteliğin var: <b>İrade, Beden, Zihin, Karizma, Sokak, Maske</b>. Yaptığın işle büyürler: koşmak ve yük taşımak Bedeni, sohbet ve ısmarlamak Karizmayı, banka, evrak ve kitap Zihni, alışkanlığa direnmek, kirayı vaktinde ödemek ve yatağında uyumak İradeyi, arka kapılar ve karanlık işler Sokağı, kimse fark etmeden iş çevirmek Maskeyi geliştirir. Her nitelik oyunda bir şeyi değiştirir: güçlü beden az yorulur, güçlü irade alışkanlığa geç yakalanır, maske dosyandaki delili zayıflatır.</p>
       <p>Her şey deneyim de kazandırır; seviye atladıkça bir <b>yetenek puanı</b> alırsın. <b>K</b> tuşu ya da sağ üstteki seviye rozeti yetenek ağacını açar: her nitelikte üç basamak var, basamak için nitelik 3, 5 ya da 7 olmalı.</p>
       <p>İtibar, tanınırlık, sosyallik, bürokratik güç, moral, sağlık ve güç de yaptıklarınla değişir; Defter'in <b>Ben</b> sayfasında görürsün.</p>
-      <h3>Hikâyeler ve zar</h3><p>Mahallede altı kişinin hikâyesi var: Nuri amca, Kaan, Deniz, Cemo, Hasan abi ve Sedat Reis. Sırası gelenin başında sarı bir <b>!</b> görürsün; konuşunca sahne açılır. <b>🎲</b> işaretli seçenek bir niteliğe zar atar; şansın yanında yazar (ör. “Karizma 5 · %63”). Tutmasa da hikâye sürer, yalnız başka yöne gider. Tanıdığın herkese günde bir kez “gönlünü kazanmaya çalış” zarı atabilirsin. Hikâyelerin nasıl bittiğini mahalle hatırlar. Defter'in <b>Bugün</b> sayfasında, <b>Hikâyeler</b> altında hepsinin durumu yazar.</p>
+      <h3>Hikâyeler ve zar</h3><p>Mahallede ${STORY_PEOPLE.length} kişinin hikâyesi var; kimisi ilk günden, kimisi seni tanıyınca anlatır. Sırası gelenin başında sarı bir <b>!</b> görürsün; konuşunca sahne açılır. ${icon("zar", 1)} işaretli seçenek bir niteliğe zar atar; şansın yanında yazar (ör. “Karizma 5 · %63”). Tutmasa da hikâye sürer, yalnız başka yöne gider. Tanıdığın herkese günde bir kez “gönlünü kazanmaya çalış” zarı atabilirsin. Hikâyelerin nasıl bittiğini mahalle hatırlar. Defter'in <b>Bugün</b> sayfasında, <b>Hikâyeler</b> altında hepsinin durumu yazar.</p>
       <h3>Kavga</h3><p>Kavga tur tur oynanır: yumruk, ağır vuruş, gard, kirli oyun, yatıştırma, kaçma. Her hamlenin tutma şansı yanında yazar; düğmeye ya da <b>1–7</b> tuşlarına bas. Sağlığın 12'nin altına inerse yere serilirsin. Gece yarısından sonra arka sokaklarda cebinde parayla yalnız yürürsen önün kesilebilir; bıçaklıya parayı vermek çoğu zaman en akıllıcasıdır, çünkü bıçak hayatı bitirebilir.</p>
       <h3>Yeni yerler</h3><p><b>Değirmen Kıraathanesi</b> (Değirmenaltı): çay içip etrafı dinlersin, tavla ve okey oynarsın. <b>Halı saha</b>: gündüz idman yapıp Beden'i büyütürsün. <b>Muhtarlığın alt katı</b>: perşembe 20:00'de toplantı; bir alışkanlığı bırakmak isteyenler için.</p>
       <h3>Sert dil (18+)</h3><p>Mola menüsündeki <b>Sert dil</b> düğmesi kapalıyken kimse küfretmez. Açarsan Kaan, Cemo ve Sedat Reis sokakta konuşulduğu gibi konuşur.</p>
@@ -1622,7 +1647,7 @@ function press(w: World, code: string): boolean {
     return true;
   }
   if (code === "KeyG") {
-    lead = leadOf(w); // as things stand now, not as the card last had them
+    lead = leadOf(w, lead?.id); // as things stand now, not as the card last had them
     goThere(w, lead);
     return true;
   }
@@ -1659,7 +1684,7 @@ $("prompt").addEventListener("click", (e) => {
   const w = ready();
   if (!w) return;
   // with nothing in reach the button is the way to the next goal, and the brake once walking there
-  if (findTarget(w) || !touching()) press(w, "KeyE");
+  if (inHand(w, findTarget(w)) || !touching()) press(w, "KeyE");
   else if (auto) auto = null;
   else press(w, "KeyG");
 });

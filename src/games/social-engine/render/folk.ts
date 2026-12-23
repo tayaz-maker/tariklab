@@ -151,7 +151,7 @@ function head(g: Pix, L: Look, dir: Dir, y: number, o: { blink?: boolean; winter
       else if (!back) g.r(x + 5, y + 1, 7, 1, hex("#3c3848"));
       break;
     case 9: {
-      const c = TP[(L.top + 3) % TP.length];
+      const c = beanie(L);
       if (face) g.r(x, y + 3, 1, 3, h).r(x + 9, y + 3, 1, 3, hd);
       g.r(x + 2, y - 4, 6, 1, c).r(x + 1, y - 3, 8, 2, c).r(x, y - 1, 10, 2, c).r(x, y + 1, 10, 2, lt(c, 1.6)).r(x + 8, y - 2, 2, 5, dk(c)).r(x + 2, y - 3, 3, 1, lt(c, 1.4));
       if (back) g.r(x, y + 3, 10, 5, h).r(x + 1, y + 8, 8, 1, hd);
@@ -201,6 +201,8 @@ function garments(g: Pix, L: Look, dir: Dir, x: number, y: number, w: number, h:
 
 export type Figure = { dir: Dir; pose: Pose; step: number; winter?: boolean; blink?: boolean };
 
+/** A knitted hat of their own: it goes with the hair and does not change with the shirt. */
+const beanie = (L: Look): Ink => TP[(L.hair * 3 + L.skin * 2 + 4) % TP.length];
 /** One picture of a person. `step` is the frame of whatever they are doing. */
 export function figure(L: Look, o: Figure): Pix {
   const g = new Pix(FW, FH),
@@ -660,7 +662,7 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
       f.r(11, 2, 14, 2, hex("#6e6a78")).r(9, 4, 18, 4, hex("#6e6a78")).r(12, 3, 6, 1, hex("#918da0")).r(8, 8, 20, 2, hex("#3c3848"));
       break;
     case 9: {
-      const c = TP[(L.top + 3) % TP.length];
+      const c = beanie(L);
       f.r(9, 9, 2, 6, h).r(25, 9, 2, 6, hd).r(13, 1, 10, 1, c).r(11, 2, 14, 2, c).r(10, 4, 16, 3, c).r(9, 7, 18, 3, lt(c, 1.6)).r(23, 3, 3, 7, dk(c));
       for (let x = 10; x < 27; x += 2) f.p(x, 8, dk(c, 0.7));
       break;

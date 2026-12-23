@@ -2,12 +2,12 @@
 // player well enough; whoever has the player's writes, asks, invites, borrows and warns. Work comes over it, money goes
 // over it, and a promise made on it has to be kept: somebody will really be sitting there at seven. Nothing here is a
 // network: every message is written by the neighbourhood's own rules.
-import type { ConvoOpt, Gig, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
+import type { ConvoOpt, Gig, Meet, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
 import { remember } from "./memory.ts";
 import { rumour } from "./gossip.ts";
 import { eldenAnswer } from "./trade.ts";
 import { crewAnswer } from "./crew.ts";
-import { DAY, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, TPM, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { hash, pick2, rint2, rnd2 } from "../core/rng.ts";
 import { BUILDINGS, SPOTS, areaName, buildingById, homeOfTier } from "../world/map.ts";
@@ -97,6 +97,11 @@ const MISSED: Record<string, string[]> = {
   genc: ["yarım saat ağaç oldum. sağ ol ya 🙃", "bi daha senle plan yapanın"],
   orta: ["Yarım saat bekledim. Bir haber verseydin bari.", "Gelmedin. Olur öyle… de, olmasa iyiydi."],
   yasli: ["Bekledim gelmedin. Başına bir iş gelmedi inşallah", "Çayın soğudu evladım. Ben de kalktım"],
+};
+const LATE: Record<string, string[]> = {
+  genc: ["geç kaldım yoldayım, sakın gitme 🙏", "az kaldı az, yürüyorum"],
+  orta: ["Biraz geciktim, yoldayım. Geliyorum.", "Yoldayım. On dakikaya oradayım, inşallah."],
+  yasli: ["Evladım yoldayım, dizler ağır. Bekle beni", "Geciktim yavrum, geliyorum. Çay demlensin"],
 };
 const HERE: string[] = ["Geldin ya! Vallahi gelmezsin sanmıştım.", "Tam saatinde. Bu devirde söz tutan az.", "Otur otur, çayını söyledim bile."];
 const say1 = (w: World, n: Npc, bank: Record<string, string[]>): string => pick2(w, bank[voice(n)]);
@@ -401,6 +406,10 @@ export function callChoose(w: World, opt: string): string {
 }
 
 // ---- meeting ---------------------------------------------------------------------------------------------------------------------------
+/** How long somebody waits at a table, or in the player's flat, before they get up and go. */
+const PATIENCE = 35;
+/** Minutes the way takes them on foot: whoever is at the other end of the district does not set out a quarter of an hour before. */
+const wayOf = (n: Npc, t: Meet): number => Math.ceil((Math.abs(n.x - t.x) + Math.abs(n.y - t.y)) / (n.speed * TPM));
 function meetMinute(w: World, m: number): void {
   const ph = w.player.phone;
   for (const t of [...ph.meets]) {
@@ -409,7 +418,7 @@ function meetMinute(w: World, m: number): void {
       ph.meets = ph.meets.filter((x) => x !== t);
       continue;
     }
-    if (t.st === "soz" && m >= t.m - 14) {
+    if (t.st === "soz" && m >= t.m - Math.max(14, wayOf(n, t) + 4)) {
       const indoors = isRaining(w, m) || isWinter(m) || todOf(m) >= hm(21, 30);
       // they set out in time; whoever cannot come says so
       if (n.hidden === "away" || (n.flu ?? 0) > m || (n.hurt ?? 0) > m || !(t.home ? visitHome(w, n, homeOfTier(w.player.home.tier), 75) : callOver(w, n, indoors ? "teaIn" : "teaOut", "tea", 60) || callOver(w, n, indoors ? "teaOut" : "teaIn", "tea", 60))) {
@@ -422,13 +431,26 @@ function meetMinute(w: World, m: number): void {
       if (s && SPOTS[s]) [t.x, t.y] = [SPOTS[s].x, SPOTS[s].y];
       t.st = "yolda";
     }
-    if (t.st === "yolda" && !moving(n) && n.act.type === (t.home ? "visit" : "tea")) {
-      t.st = "bekliyor";
-      n.act.until = Math.max(n.act.until, t.m + 36);
+    if (t.st === "yolda") {
+      const what = t.home ? "visit" : "tea";
+      if (!moving(n) && n.act.type === what) {
+        t.st = "bekliyor";
+        t.at = m;
+        n.act.until = Math.max(n.act.until, Math.max(t.m, m) + PATIENCE + 1);
+      } else if (m >= t.m + 100 || (!moving(n) && !n.tram && n.goal?.type !== what)) {
+        // something came between: it is they who did not come, and they say so
+        ph.meets = ph.meets.filter((x) => x !== t);
+        text(w, t.who, "Yetişemedim, kusura bakma. Telafi ederiz.");
+        continue;
+      } else if (!t.late && m >= t.m + 6) {
+        t.late = true;
+        text(w, t.who, say1(w, n, LATE));
+      }
     }
     // whoever comes to the flat and finds somebody in speaks first
     if (t.home && t.st === "bekliyor" && atHome(w) && !w.convo && !w.fight && !w.player.sleepUntil && !w.player.held && talkStart(w, n.id, true)) return;
-    if (m >= t.m + 35) {
+    // the player is waited for from the moment they sit down, not while they are still on their own way
+    if (t.st === "bekliyor" && m >= Math.max(t.m, t.at ?? t.m) + PATIENCE) {
       ph.meets = ph.meets.filter((x) => x !== t);
       like(w, t.who, -7);
       remember(w, n, "ekti", -4);
@@ -798,6 +820,7 @@ export function phoneLead(w: World): { id: string; chapter: string; text: string
   const t = ph.meets.find((x) => x.m - m < 60);
   if (!t) return null;
   const n = who(w, t.who);
+  if (t.home) return { id: "bulusma", chapter: `Misafir · ${clockText(t.m)}`, text: `Evde ol: ${n?.title ?? "biri"} ${t.st === "bekliyor" ? "geldi, seni bekliyor" : "geliyor"}`, at: [t.x, t.y] };
   return { id: "bulusma", chapter: `Söz · ${clockText(t.m)}`, text: `${n ? genitive(n.title) : "Birinin"} yanına git: ${t.place}`, at: [t.x, t.y], ...(n && t.st !== "soz" ? { npc: n.id } : {}) };
 }
 

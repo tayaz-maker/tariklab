@@ -1,7 +1,7 @@
 // The telephone as the player holds it: a home screen, messages, numbers, a call, the job board, the bank, the garage
 // and the neighbourhood's group. What it can do is decided in sim/phone.ts; this lays it out and says which button was
 // pressed. Every page is a string of markup built from the world as it stands.
-import type { Gig, Msg, World } from "../core/types.ts";
+import type { Gig, Meet, Msg, World } from "../core/types.ts";
 import { clockText, dateText, dayOf, minuteOf, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { atTime } from "../core/suffix.ts";
@@ -10,6 +10,7 @@ import { PEOPLE } from "../world/people.ts";
 import { instalmentOf, loanLeft } from "../sim/finance.ts";
 import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hangUp, open, planOn, presence, quitGig, renewPlan, rentByPhone, repay, ring, sender, starsOf, takeGig, unread } from "../sim/phone.ts";
 import { groupChat } from "../sim/group.ts";
+import { bondWord } from "../sim/memory.ts";
 import { KINDS, LICENCE, advertise, callTow, enrol, insure, nameOf, worthOf } from "../sim/wheels.ts";
 import { faceLook, portrait } from "../render/folk.ts";
 import { Pix, hex, blend, type Ink } from "../render/pix.ts";
@@ -77,16 +78,19 @@ const act = (id: string, label: string, off = "", cls = ""): string => `<button 
 const rows = (list: [string, string][]): string => `<div class="ph-rows">${list.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>`;
 const starText = (v: number): string => "★★★★★".slice(0, Math.round(v)) + "☆☆☆☆☆".slice(0, 5 - Math.round(v));
 
+/** Where an appointment stands: at the tea house or at home, still to come or already there. */
+const meetWord = (t: Meet): string => (t.st === "bekliyor" ? (t.home ? "evinde bekliyor" : "çay ocağında bekliyor") : t.st === "yolda" ? "yolda" : t.home ? "sana geliyor" : "çay ocağı");
+
 const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["harita", "Harita", "harita"], ["arac", "Araç", "arac"], ["esya", "Eşya", "koltuk"], ["grup", "Mahalle", "konus"], ["tayfa", "Tayfa", "tayfa"], ["elden", "Elden", "elden"]];
 function home(w: World): string {
   const ph = w.player.phone,
     m = minuteOf(w),
     badge: Record<string, number> = { mesaj: unread(w), tayfa: crewBadge(w), elden: eldenBadge(w), is: ph.gig ? 0 : ph.offers.filter((g) => !canDo(w, g)).length },
-    next = ph.meets.filter((t) => t.m > m - 30).sort((a, b) => a.m - b.m)[0],
+    next = [...ph.meets].sort((a, b) => a.m - b.m)[0],
     stop = gigStop(w);
   return `<div class="ph-home" style="background-image:url(${wall(todOf(m))})">
     <div class="ph-clock"><b>${clockText(m)}</b><span>${dateText(m, false)}</span></div>
-    ${ph.gig && stop ? `<button class="ph-note" data-ph="app:is">${icon("is", 1.5)}<span><small>${ph.gig.kind === "vardiya" ? `Vardiya ${clockText(ph.gig.start!)}` : `${Math.max(0, ph.gig.due - m)} dk kaldı · ${tl(ph.gig.pay)}`}</small>${esc(stop.label)}: ${esc(stop.name)}</span></button>` : next ? `<button class="ph-note" data-ph="kisi:${next.who}">${icon("cay", 1.5)}<span><small>${clockText(next.m)}</small>${esc(sender(w, next.who))} · çay ocağı</span></button>` : ""}
+    ${ph.gig && stop ? `<button class="ph-note" data-ph="app:is">${icon("is", 1.5)}<span><small>${ph.gig.kind === "vardiya" ? `Vardiya ${clockText(ph.gig.start!)}` : `${Math.max(0, ph.gig.due - m)} dk kaldı · ${tl(ph.gig.pay)}`}</small>${esc(stop.label)}: ${esc(stop.name)}</span></button>` : next ? `<button class="ph-note" data-ph="kisi:${next.who}">${icon("cay", 1.5)}<span><small>${clockText(next.m)}</small>${esc(sender(w, next.who))} · ${meetWord(next)}</span></button>` : ""}
     <div class="ph-apps">${APPS.map(([id, label, pic]) => `<button data-ph="app:${id}"><i>${icon(pic)}</i>${badge[id] ? `<em>${badge[id]}</em>` : ""}<span>${label}</span></button>`).join("")}</div></div>`;
 }
 
@@ -109,7 +113,9 @@ function thread(w: World, id: string): string {
     <footer class="ph-foot">${ask ? ask.opts!.map((o) => act(`cevap:${ask.id}:${o.id}`, o.label.replace(/\s{2}🎲.*/, ""), "", "reply")).join("") : OFFICES[id] ? "" : act(`ara:${id}`, "Ara", "", "call")}</footer>`;
 }
 
-const hearts = (r: number): string => (r >= 60 ? "♥♥♥" : r >= 35 ? "♥♥" : r >= 15 ? "♥" : r < 0 ? "✕" : "·");
+const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
+/** Hearts as letters: without the last sign an iPhone would put its own picture there. */
+const hearts = (r: number): string => (r >= 15 ? "♥\uFE0E".repeat(r >= 60 ? 3 : r >= 35 ? 2 : 1) : r <= -8 ? "✕" : "");
 function contacts(w: World): string {
   const ids = [...w.player.phone.who].sort((a, b) => (w.npcs.find((n) => n.id === b)?.rel.player ?? 0) - (w.npcs.find((n) => n.id === a)?.rel.player ?? 0));
   return `${head("Rehber", `${ids.length} kişi`)}<div class="ph-body">${ids.map((id) => {
@@ -125,7 +131,7 @@ function card(w: World, id: string): string {
     iou = ph.ious.filter((x) => x.who === id),
     seen = (ph.seen[id] ?? 0) > m && n && !n.hidden;
   return `${head(sender(w, id), "", "rehber")}<div class="ph-body ph-card">${face(w, id)}<h3>${esc(sender(w, id))}</h3><p>${esc(n?.job?.label ?? "mahalleli")} · ${esc(presence(w, id))}</p>
-    ${rows([["Aranız", hearts(n?.rel.player ?? 0)], ...(meet ? ([["Buluşma", `${clockText(meet.m)} · çay ocağı`]] as [string, string][]) : []), ...iou.map((x): [string, string] => [x.v > 0 ? "Sana borcu" : "Ona borcun", `${tl(Math.abs(x.v))} · ${dateText(x.due, false)}`]), ...(seen ? ([["Konumu", areaName(n!.x, n!.y)]] as [string, string][]) : [])])}</div>
+    ${rows([["Aranız", `${hearts(n?.rel.player ?? 0)} ${bondWord(n?.rel.player ?? 0)}`.trim()], ...(meet ? ([["Buluşma", `${clockText(meet.m)} · ${meetWord(meet)}`]] as [string, string][]) : []), ...iou.map((x): [string, string] => [x.v > 0 ? "Sana borcu" : "Ona borcun", `${tl(Math.abs(x.v))} · ${dateText(x.due, false)}`]), ...(seen ? ([["Konumu", areaName(n!.x, n!.y)]] as [string, string][]) : [])])}</div>
     <footer class="ph-foot">${act(`ara:${id}`, "Ara", planOn(w) ? "" : "paket bitti", "call")}${act(`konu:${id}`, "Mesajlar")}${seen ? act(`yol:${n!.x.toFixed(1)}:${n!.y.toFixed(1)}`, "Yanına git") : ""}</footer>`;
 }
 function call(w: World): string {
@@ -141,10 +147,10 @@ function jobs(w: World): string {
     g = ph.gig,
     stop = gigStop(w);
   return `${head("İş Kapısı", `Puanın ${starText(starsOf(w))}`)}<div class="ph-body">
-    ${g ? `<div class="ph-job on"><b>${esc(g.what)}</b><small>${tl(g.pay)} · ${g.kind === "vardiya" ? `${atTime(clockText(g.start!))} başlar, ${Math.round(g.mins / 60)} saat` : `${Math.max(0, g.due - m)} dakika kaldı`}</small><ol>${g.stops.map((s, i) => `<li class="${i < g.at ? "done" : i === g.at ? "now" : ""}">${esc(s.name)}</li>`).join("")}</ol><div class="ph-two">${act(`yol:${stop!.x}:${stop!.y}`, "Yola çık", "", "go")}${act("isbirak", "İşi bırak")}</div></div>` : ""}
+    ${g ? `<div class="ph-job on"><b>${esc(cap(g.what))}</b><small>${tl(g.pay)} · ${g.kind === "vardiya" ? `${atTime(clockText(g.start!))} başlar, ${Math.round(g.mins / 60)} saat` : `${Math.max(0, g.due - m)} dakika kaldı`}</small><ol>${g.stops.map((s, i) => `<li class="${i < g.at ? "done" : i === g.at ? "now" : ""}">${esc(s.name)}</li>`).join("")}</ol><div class="ph-two">${act(`yol:${stop!.x}:${stop!.y}`, "Yola çık", "", "go")}${act("isbirak", "İşi bırak")}</div></div>` : ""}
     ${ph.offers.map((o) => {
       const why = canDo(w, o);
-      return `<div class="ph-job"><b>${esc(o.what)}</b><small>${tl(o.pay)} · ${o.kind === "vardiya" ? `${dayOf(o.start!) > dayOf(m) ? "yarın " : ""}${clockText(o.start!)}, ${Math.round(o.mins / 60)} saat` : `${o.mins} dk · ${NEED[o.need]}`} · ilan ${Math.max(1, o.until - m)} dk daha durur</small>${act(`al:${o.id}`, "İşi al", why ?? "", "go")}</div>`;
+      return `<div class="ph-job"><b>${esc(cap(o.what))}</b><small>${tl(o.pay)} · ${o.kind === "vardiya" ? `${dayOf(o.start!) > dayOf(m) ? "yarın " : ""}${clockText(o.start!)}, ${Math.round(o.mins / 60)} saat` : `${o.mins} dk · ${NEED[o.need]}`} · ilan ${Math.max(1, o.until - m)} dk daha durur</small>${act(`al:${o.id}`, "İşi al", why ?? "", "go")}</div>`;
     }).join("")}
     ${!g && !ph.offers.length ? `<p class="ph-none">${planOn(w) ? "Şu an ilan yok. Sabah sekizden akşam dokuza kadar düşer." : `Paketin bitti; ilanlar gelmiyor.`}</p>${planOn(w) ? "" : act("app:banka", "Paketi yenile")}` : ""}</div>`;
 }

@@ -1,11 +1,12 @@
 // The phone's own examination, run by bot.mjs: on every screen of the game, at every size of phone, held either way,
-// each thing a finger can press is at least 44 by 44, no box to type in is small enough to make the page zoom, and
-// nothing spills off the side. Then the stick, taps on people and shop fronts, the map and the one-tap start are used
+// each thing a finger can press is at least 44 by 44 and can be got to, no box to type in is small enough to make the page
+// zoom, and nothing spills off the side. Then the stick, taps on people and shop fronts, the map and the one-tap start are used
 // the way a hand uses them.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 
-export const SIZES = [[320, 568], [360, 740], [390, 844], [430, 932], [844, 390], [667, 375]];
+// the two in the middle are what Safari leaves of an SE and of an ordinary iPhone while its own bars are showing
+export const SIZES = [[320, 568], [360, 740], [375, 553], [390, 664], [390, 844], [430, 932], [844, 390], [667, 375]];
 const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber".split(" ");
 
 /** Everything wrong with the page as it stands, once whatever is sliding in has arrived. */
@@ -27,6 +28,13 @@ export const audit = async () => {
     if (!seen(e)) continue;
     const r = e.getBoundingClientRect();
     if (r.width < 43.9 || r.height < 43.9) bad.push(`${name(e)} is ${r.width.toFixed(1)}×${r.height.toFixed(1)}`);
+    // below or above the screen it has to be in something that scrolls, and that has to be on the screen itself
+    if (r.bottom > innerHeight + 1.5 || r.top < -1.5) {
+      let box = e.parentElement;
+      while (box && !(/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight + 1)) box = box.parentElement;
+      const b = box?.getBoundingClientRect();
+      if (!b || b.bottom > innerHeight + 1.5 || b.top < -1.5) bad.push(`${name(e)} cannot be reached (${Math.round(r.top)}…${Math.round(r.bottom)} of ${innerHeight})`);
+    }
     if (/^(INPUT|SELECT)$/.test(e.tagName) && e.type !== "range" && parseFloat(getComputedStyle(e).fontSize) < 16) bad.push(`${name(e)} has ${getComputedStyle(e).fontSize} type`);
   }
   const wide = document.documentElement.scrollWidth;

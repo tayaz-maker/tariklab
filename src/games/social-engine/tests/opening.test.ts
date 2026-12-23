@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
-import { DAY, START_MIN, TPM, hm, minuteOf } from "../core/time.ts";
+import { DAY, START_MIN, TPM, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
@@ -238,4 +238,31 @@ test("the guide leads through a whole evening: bed after dark, and it is slept i
   walkTo(w, l.at![0], l.at![1], 300);
   assert.ok(interact(w));
   assert.ok(p.sleepUntil > 0);
+});
+
+test("a goal the player is already walking to stays the goal while it can be had", () => {
+  let seen = 0;
+  for (let seed = 1; seed <= 8; seed++) {
+    const w = createWorld(seed),
+      p = w.player;
+    // the first day is behind them, and the morning is getting on
+    for (const g of GOALS.filter((q) => q.chapter === GOALS[0].chapter)) p.done[`g:${g.id}`] = 1;
+    p.money = 200;
+    p.done.errand = 1;
+    p.done["g:errand"] = 1;
+    while (todOf(minuteOf(w)) < 11 * 60) {
+      step(w);
+      Object.assign(p, { hunger: 10, energy: 90 });
+    }
+    const first = leadOf(w)!,
+      // another goal of the same chapter that could be had just as well
+      other = GOALS.filter((g) => g.chapter === first.chapter && g.id !== first.id).map((g) => leadOf(w, g.id)!).find((l) => l.id !== first.id);
+    if (!other) continue;
+    seen++;
+    assert.ok(other.at || other.app, `seed ${seed}: ${other.id} can be had`);
+    assert.equal(leadOf(w, other.id)!.id, other.id, "whoever is on the way there is not turned round");
+    p.done[`g:${other.id}`] = 1;
+    assert.equal(leadOf(w, other.id)!.id, first.id, "and once it is done, the next in order");
+  }
+  assert.ok(seen >= 4, `${seen} mornings with two things to do`);
 });

@@ -155,8 +155,9 @@ const WHERE: Record<string, (w: World) => Place | null> = {
 
 const place = (w: World, g: Goal): Place | null => WHERE[g.id]?.(w) ?? null;
 
-/** What to do next: the first morning, then something being carried, then the goals in their order. */
-export function leadOf(w: World): Lead | null {
+/** What to do next: the first morning, then something being carried, then the goals in their order. `held` is the goal the
+ *  player is already on the way to: as long as it can be had it stays, so that nobody is sent back and forth. */
+export function leadOf(w: World, held = ""): Lead | null {
   const p = w.player,
     m = minuteOf(w),
     morning = openingLead(w),
@@ -183,7 +184,7 @@ export function leadOf(w: World): Lead | null {
   if (!first) return null;
   // a goal that cannot be had just now (the bed at noon, a shut shop) gives way to the next one that can
   const from = GOALS.indexOf(first),
-    chapter = GOALS.slice(from).filter((g) => g.chapter === first.chapter && !goalMet(w, g));
+    chapter = GOALS.slice(from).filter((g) => g.chapter === first.chapter && !goalMet(w, g)).sort((a, b) => Number(b.id === held) - Number(a.id === held));
   for (const g of chapter) {
     const where = place(w, g);
     if (where) return { id: g.id, chapter: g.chapter, text: g.text(w), ...where };

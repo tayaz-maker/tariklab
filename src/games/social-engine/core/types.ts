@@ -113,7 +113,11 @@ export type Cat = {
   until: number;
 };
 
-export type Met = { n: number; day: number; facts: number; small: number; news: number; treat?: number; shovel?: number };
+export type Met = {
+  n: number; day: number; facts: number; small: number; news: number; treat?: number; shovel?: number;
+  /** The day small talk was made a second time, the day the player was told only what everybody knows, and what was bought today (day × 100 + times). */
+  again?: number; lore?: number; buys?: number;
+};
 
 /** Who the player was before the ferry: chosen or rolled when the game starts. */
 export type Bio = { age: number; origin: string; faith: string; converted: boolean };
@@ -183,7 +187,7 @@ export type Gig = {
   until: number; due: number;
 };
 /** Somebody the player has agreed to meet: when, where, and whether they have set out, arrived or been met. */
-export type Meet = { who: string; m: number; place: string; x: number; y: number; st: "soz" | "yolda" | "bekliyor"; /** At the player's own flat. */ home?: boolean };
+export type Meet = { who: string; m: number; place: string; x: number; y: number; st: "soz" | "yolda" | "bekliyor"; /** At the player's own flat. */ home?: boolean; /** The minute they sat down to wait. */ at?: number; /** They have written that they are running late. */ late?: boolean };
 /** Money between the player and a neighbour: above zero they owe the player, below it the player owes them. */
 export type Iou = { who: string; v: number; due: number };
 export type Phone = {
@@ -342,6 +346,8 @@ export type Convo = {
   turns: number;
   start: number;
   hurry: boolean;
+  /** What has been asked and answered in this conversation: it is not asked twice. */
+  asked?: string[];
   /** The second-hand thing being talked about, by its number. */
   ad?: number;
   /** At somebody's street door rather than wherever they stand. */

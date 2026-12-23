@@ -147,3 +147,45 @@ test("the street remarks on the life the player leads: a record, a fever, a cons
   for (let i = 0; i < 40; i++) heard.add(remark(w, n, 400)!);
   assert.ok([...heard].some((t) => REMARK.biz.includes(t)) && [...heard].some((t) => REMARK.respected.includes(t)));
 });
+
+test("a friend is not made by asking the same thing all morning, nor by the glass", () => {
+  const w = createWorld(5),
+    p = w.player,
+    n = someone(w),
+    rel = (): number => n.rel.player ?? 0,
+    ids = (): string[] => w.convo!.opts.map((o) => o.id);
+  n.rel.player = 0;
+  p.money = 500;
+  [p.x, p.y] = [n.x + 0.5, n.y];
+  assert.ok(talkStart(w, n.id));
+  assert.ok(talkChoose(w, "small"));
+  const once = rel();
+  assert.ok(once >= 3);
+  assert.ok(!ids().includes("small"), "asked and answered");
+  assert.equal(talkChoose(w, "small"), false);
+  for (let i = 0; i < 40 && ids().includes("news"); i++) talkChoose(w, "news");
+  assert.ok(!ids().includes("news"), "nothing more to tell");
+  for (let i = 0; i < 40 && ids().includes("about"); i++) talkChoose(w, "about");
+  assert.ok(!ids().includes("about"), "and no more about themselves for now");
+  const said = rel();
+  talkEnd(w);
+  // going away and coming back twenty times over
+  for (let i = 0; i < 20; i++) {
+    assert.ok(talkStart(w, n.id));
+    for (const q of ["small", "news", "about"]) if (ids().includes(q)) talkChoose(w, q);
+    talkEnd(w);
+  }
+  assert.ok(rel() <= said + 6, `${rel()} after a morning of it, ${said} after the first talk`);
+  assert.ok(rel() < 20, "that is an acquaintance, not a friend");
+  // twenty glasses over one counter
+  const v = createWorld(3);
+  stepMany(v, 2 * 60 * TPM);
+  const riza = v.npcs.find((q) => q.id === "riza")!;
+  [v.player.x, v.player.y] = [riza.x + 0.9, riza.y];
+  v.player.money = 500;
+  assert.ok(talkStart(v, "riza"));
+  const before = riza.rel.player ?? 0,
+    tea = v.convo!.opts.find((o) => o.id.startsWith("buy:"))!.id;
+  for (let i = 0; i < 20; i++) assert.ok(talkChoose(v, tea));
+  assert.ok((riza.rel.player ?? 0) <= before + 6, `${before} then ${riza.rel.player}`);
+});

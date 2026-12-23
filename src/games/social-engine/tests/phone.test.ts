@@ -11,6 +11,7 @@ import { findTarget, interact, talkChoose, talkStart } from "../sim/player.ts";
 import { groupChat } from "../sim/group.ts";
 import { PLAN, answer, callChoose, canDo, gigStop, hasNumber, makeGig, phoneLead, planOn, rentByPhone, renewPlan, repay, ring, starsOf, takeGig, text } from "../sim/phone.ts";
 import { callTow, makeWheels } from "../sim/wheels.ts";
+import { SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
 
 const run = (w: World, minutes: number): void => {
   for (let i = 0; i < minutes * TPM; i++) step(w);
@@ -87,6 +88,43 @@ test("a promise made on the telephone is kept by the other side: they go and wai
       assert.equal(w.player.phone.msgs.at(-1)!.from, "nuri");
     }
   }
+});
+
+test("whoever has a long way to come sets out in time, writes when late, and does not blame the one who waited", () => {
+  let late = 0,
+    met = 0;
+  for (let seed = 1; seed <= 14; seed++) {
+    const w = createWorld(seed),
+      p = w.player,
+      n = w.npcs.find((q) => q.id === "nuri")!;
+    goTo(w, hm(15));
+    friend(w, "nuri", 30);
+    // from the far end of the district, on an afternoon that began with something else
+    Object.assign(n, { x: 104.5, y: 9.6, hidden: null, tram: null, path: [], pi: 0, goal: null, act: { type: "idle", until: minuteOf(w) + (seed % 2 ? 2 : 30) } });
+    const at = minuteOf(w) + 45,
+      s = SPOTS[`${homeOfTier(p.home.tier)}.misafir`],
+      name = p.stats.itibar;
+    p.phone.meets.push({ who: "nuri", m: at, place: "Evin", x: s.x, y: s.y, st: "soz", home: true });
+    const cook = SPOTS[homeSpots(homeOfTier(p.home.tier)).cook];
+    for (let k = 0; k < 160 * TPM && !w.convo && p.phone.meets.length; k++) {
+      p.x = cook.x;
+      p.y = cook.y;
+      step(w);
+      fresh(w);
+    }
+    assert.equal(p.done.missed ?? 0, 0, `seed ${seed}: the player was at home all along`);
+    assert.ok(p.stats.itibar >= name - 0.01, `seed ${seed}`);
+    const wrote = p.phone.msgs.filter((q) => q.from === "nuri").map((q) => q.text).join(" ");
+    if (w.convo) {
+      met++;
+      assert.equal((w.convo as { npc: string }).npc, "nuri");
+      if (minuteOf(w) > at + 8) {
+        late++;
+        assert.ok(wrote.length > 5, `seed ${seed}: late, and says so`);
+      }
+    } else assert.match(wrote, /Çıkamıyorum|Yetişemedim/, `seed ${seed}: whoever does not come says so`);
+  }
+  assert.ok(met >= 9, `${met} of 14 came, ${late} of them late`);
 });
 
 test("money lent comes back from most, and money borrowed is remembered", () => {
