@@ -250,3 +250,9 @@ test("a month forward stops at an offer that would be gone afterwards", () => {
     advanceWeek(state);
   }
 });
+
+test("inside the site the game keeps its own light and its own language buttons", () => {
+  // The portal's dark edge and grain would lie over the frame and dim the room a second time.
+  assert.match(read("src/styles.css"), /body:has\(iframe\[src="\/games\/tc-sim\/index\.html"\]\)::before,\s*body:has\(iframe\[src="\/games\/tc-sim\/index\.html"\]\)::after \{\s*display: none;/);
+  assert.match(read("public/games/tc-sim/ui-shell.css"), /html\.tlab-embedded #tc-sim-language \.tlab-lang \{ display: inline-flex !important; \}/);
+});

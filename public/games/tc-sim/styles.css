@@ -296,7 +296,7 @@ summary::-webkit-details-marker { display: none; }
 
 /* a story asks for an answer: the place fills the page, the words lie on glass beside it */
 .event-backdrop, .olay-iz, .help-backdrop, .kagit-perde { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgb(5 8 11 / .72); }
-.event-card:focus, .help-card:focus, .kagit-kart:focus { outline: none; }
+.event-card:focus, .help-card:focus, .kagit-kart:focus, .person-detail:focus { outline: none; }
 .olay-perde { padding: 0; background: var(--gece); }
 :is(.event-card, .olay-iz-kart) { position: relative; width: 100%; height: 100dvh; overflow: hidden; }
 .olay-sahne { position: absolute; inset: 0; animation: olay-ac 520ms ease-out; }
@@ -452,7 +452,6 @@ html.embedded .start-wrap .start-exit { display: none; }
   .start-exit { left: 16px; top: 8px; }
   #tc-sim-language { right: 14px; top: 10px; }
   .acilis-ad { margin: 0; padding: 66px 18px 0; }
-  html.embedded .acilis-ad { padding-top: 18px; }
   .acilis-ad h1 { font-size: clamp(60px, 20.500vw, 104px); }
   .acilis-ad p { max-width: 19em; margin: 12px 0 0 2px; font-size: 17px; }
   .acilis-sahne { bottom: 190px; }
