@@ -8,8 +8,10 @@ import { join } from "node:path";
 export const SIZES = [[320, 568], [360, 740], [390, 844], [430, 932], [844, 390], [667, 375]];
 const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber".split(" ");
 
-/** Everything wrong with the page as it stands. */
-export const audit = () => {
+/** Everything wrong with the page as it stands, once whatever is sliding in has arrived. */
+export const audit = async () => {
+  const moving = document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime));
+  await Promise.race([Promise.all(moving.map((a) => a.finished.catch(() => 0))), new Promise((ok) => setTimeout(ok, 2500))]);
   const bad = [],
     seen = (e) => {
       const r = e.getBoundingClientRect(),

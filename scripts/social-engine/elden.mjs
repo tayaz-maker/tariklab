@@ -24,10 +24,17 @@ export async function eldenChecks(browser, base, out) {
   };
   /** A walk to a door ends either with the bell rung already, or with the round button saying that it can be. */
   const ring = async () => {
-    await page.waitForFunction(() => !document.querySelector("#talk").hidden || /Zili çal/.test(document.querySelector("#prompt")?.getAttribute("aria-label") ?? ""), null, { timeout: 40000 });
-    await page.waitForTimeout(400);
-    if (await se(() => document.querySelector("#talk").hidden)) await page.tap("#prompt");
-    await page.waitForSelector("#talk:not([hidden])");
+    for (let i = 0; i < 160; i++) {
+      const at = await se(() => {
+        if (!document.querySelector("#talk").hidden) return "open";
+        const b = document.querySelector("#prompt");
+        return b?.getClientRects().length && /Zili çal/.test(b.getAttribute("aria-label") ?? "") ? "bell" : "";
+      });
+      if (at === "open") return;
+      if (at) await page.tap("#prompt", { timeout: 1200 }).catch(() => undefined); // it may have been rung in the meantime
+      await page.waitForTimeout(250);
+    }
+    assert.fail("nobody came to the door");
   };
   const elden = () => se(() => JSON.parse(JSON.stringify(window.__se.world().player.elden)));
   // a morning on which nobody is parting with anything
