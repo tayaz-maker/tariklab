@@ -115,7 +115,13 @@ export function setAside(store: Storage): string | null {
   const text = store.getItem(KEY + "auto")!,
     free = SLOTS.slice(1).find((s) => slotState(store, s) === "bos");
   if (SLOTS.slice(1).some((s) => store.getItem(KEY + s) === text)) return "";
-  if (!free) return decodeSave(text).over ? "" : null; // a life that is over makes way for the next
+  if (!free) {
+    try {
+      return decodeSave(text).over ? "" : null; // a life that is over makes way for the next
+    } catch {
+      return "";
+    }
+  }
   if (store.setItem(KEY + free, text) === false) {
     store.removeItem(KEY + free);
     return null;

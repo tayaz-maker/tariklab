@@ -47,6 +47,7 @@ for (const engine of engines.split(",")) {
       failed++;
       line = `FAILED  ${stripVTControlCharacters(String(err.stack || err)).replace(/data:[^"\s]{200,}/g, "data:…").slice(0, 1800)}`;
     }
+    for (const left of browser.contexts()) await left.close(); // a check that failed leaves its page running
     console.log(`${engine.padEnd(8)} ${name.padEnd(9)} ${String(Math.round((Date.now() - from) / 1000)).padStart(4)} s  ${line}`);
   }
   await browser.close();
