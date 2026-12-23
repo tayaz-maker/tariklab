@@ -39,6 +39,7 @@ import { gorunumOf, yasOf } from "../ekran/gorunum.js?v=10";
 import { paraDili, soz } from "../ekran/dil.js?v=10";
 import { renderLifeStatus } from "./status-panel.js?v=10";
 import { arrangeLifeDesk } from "./desk.js?v=10";
+import { listeAra } from "../ekran/ara.js?v=10";
 import { adultChildSummary, adultEventContext, continueGeneration } from "./lifetime.js?v=10";
 import {
   LIFESTYLE_TIERS, SUBSCRIPTIONS, DURABLES, VEHICLES, INVESTMENTS, MARKET, MARKET_OWNERSHIP, MARKET_SHELVES, marketShelfId, marketAvailableInYear,
@@ -1302,6 +1303,7 @@ function render() {
   applyLangPhrases();
   if (!terminal) {
     arrangeLifeDesk(activeView, confirmText);
+    listeAra(activeView, app);
     applyLangPhrases();
   }
   const heading = app.querySelector?.(".workspace-head h1");
@@ -1635,10 +1637,12 @@ window.tlabI18n?.onLang?.(() => {
 
 window.addEventListener?.("keydown", (event) => {
   if (event.key === "Escape" && (helpOpen || openPaper || personSheet)) {
+    const back = personSheet ? selectedPersonId : "";
     personSheet = false;
     helpOpen = false;
     openPaper = "";
     render();
+    if (back) document.querySelector(`[data-person="${back}"]`)?.focus?.({ preventScroll: true });
   }
 });
 

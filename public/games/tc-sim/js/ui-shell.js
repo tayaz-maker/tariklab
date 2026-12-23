@@ -140,12 +140,13 @@ export function bindLifeShell(root, view, language = "tr", storage = window.loca
     });
   });
   root.querySelector("#help-open")?.addEventListener("click", () => { returnToHelp = true; });
-  const modal = root.querySelector(".help-card, .event-card, .kagit-kart");
+  const modal = root.querySelector(".help-card, .event-card, .kagit-kart, .person-detail.is-open");
   if (modal) {
     const modalButtons = () => [...modal.querySelectorAll("button:not(:disabled), a[href], input, select, summary")].filter((el) => el.getClientRects().length);
     if (!modal.contains(doc.activeElement)) queueMicrotask(() => { modal.tabIndex = -1; modal.focus({ preventScroll: true }); });
     modal.addEventListener("keydown", (event) => { const list = modalButtons(); if (event.key === "Tab") { if (event.shiftKey && (doc.activeElement === list[0] || doc.activeElement === modal)) { event.preventDefault(); list.at(-1)?.focus(); } else if (!event.shiftKey && doc.activeElement === list.at(-1)) { event.preventDefault(); list[0]?.focus(); } } });
-    root.querySelectorAll(".game-topbar, .workspace, .side-nav, .management-deck, .alt-bar").forEach((el) => { el.inert = true; });
+    // A person's sheet lies inside the page, so everything around it rests instead of the whole page.
+    root.querySelectorAll(modal.closest(".workspace") ? ".game-topbar, .side-nav, .alt-bar, .sekmeler, .workspace-head, .people-directory" : ".game-topbar, .workspace, .side-nav, .management-deck, .alt-bar").forEach((el) => { el.inert = true; });
   } else if (returnToHelp) { returnToHelp = false; queueMicrotask(() => (mobile ? toggle : doc.querySelector("#help-open"))?.focus({ preventScroll: true })); }
   if (navigator.onLine === false) { const offline = element("p", "life-offline", l.offline); offline.setAttribute("role", "status"); root.querySelector(".game-topbar")?.after(offline); }
 }

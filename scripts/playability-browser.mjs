@@ -1,4 +1,4 @@
-import {navigateTc, revealTcNavigation} from './tc-sim-browser-navigation.mjs';
+import {navigateTc, openTcFolds, revealTcNavigation} from './tc-sim-browser-navigation.mjs';
 import assert from "node:assert/strict";
 import { createNewGame } from "../public/games/tc-sim/js/state.js";
 import { saveGame } from "../public/games/tc-sim/js/save.js";
@@ -24,18 +24,20 @@ export async function revealDesk(frame, target) {
 async function act(frame, selector) {
   const target = frame.locator(selector);
   await revealDesk(frame, target);
+  if (await frame.locator(".life-navigation").count() && !(await target.isVisible())) await openTcFolds(frame);
   await target.click();
 }
 async function scrollNav(page,frame,screen,attribute) {
   await page.setViewportSize({width:1440,height:900});
   if(attribute === "data-view") await revealTcNavigation(frame,screen);
-  await frame.locator(`.compact-nav [${attribute}="${screen}"]`).click();
-  const actual=await frame.evaluate(()=>{
+  const bar=attribute === "data-view" ? ".side-nav" : ".compact-nav";
+  await frame.locator(`${bar} [${attribute}="${screen}"]`).click();
+  const actual=await frame.evaluate(bar=>{
     const owner=document.scrollingElement;owner.scrollTop=1100;
-    const nav=document.querySelector(".compact-nav"), r=nav.getBoundingClientRect();
+    const nav=document.querySelector(bar), r=nav.getBoundingClientRect();
     const active=nav.querySelector('[aria-current="page"]')?.getBoundingClientRect();
     return {scroll:owner.scrollTop,top:r.top,bottom:r.bottom,height:innerHeight,active:active?{top:active.top,bottom:active.bottom}:null,width:document.documentElement.scrollWidth-innerWidth};
-  });
+  },bar);
   assert.ok(actual.scroll>500,`long-content scroll not exercised: ${JSON.stringify(actual)}`);
   assert.ok(actual.top>=-1&&actual.bottom<=actual.height+1,`sticky navigation left viewport: ${JSON.stringify(actual)}`);
   assert.ok(actual.active.top>=0&&actual.active.bottom<=actual.height);
