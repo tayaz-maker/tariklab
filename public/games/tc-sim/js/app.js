@@ -24,7 +24,7 @@ import { kararlarHtml } from "../ekran/kararlar.js?v=10";
 import { olayMetni } from "../ekran/metin.js?v=10";
 import { olayBagla, olayHtml, olayKapanir, secimEtkileri } from "../ekran/olay.js?v=10";
 import { arkaYuz, ayTakvimi } from "../ekran/arka-yuz.js?v=10";
-import { dur, rutinKalan, rutinOku, rutinUygula, rutinYaz } from "../ekran/oner.js?v=10";
+import { dur, rutinKalan, rutinOku, rutinUygula, rutinYaz, sureliKararlar } from "../ekran/oner.js?v=10";
 import { duvarRengi, evDonemi, fonYolu, kucukYol, sahne, sahneTercihi, sahneTercihiYaz, sahneYenile } from "../ekran/sahne.js?v=10";
 import { etkiHtml, etkiler, kararKarti } from "../ekran/karar.js?v=10";
 import { ikon } from "../ekran/ikon.js?v=10";
@@ -1542,13 +1542,14 @@ function render() {
   });
   document.querySelector("#ay-ilerle")?.addEventListener("click", () => {
     const leaf = document.querySelector("#advance-week"), plan = rutinOku(getActiveSlot(localStorage));
-    const total = [], first = weekStartSnapshot || snapshotWeekState(state), from = state.time.absoluteWeek;
+    const total = [], first = weekStartSnapshot || snapshotWeekState(state), from = state.time.absoluteWeek, known = new Set(sureliKararlar(state));
     for (let turn = 0; turn < 4; turn += 1) {
       if (turn || !state.weekly.used) rutinUygula(state, plan);
       if (dur(state) === "olay" || dur(state) === "donem") break;
       endWeek({ keepRoutine: true });
       total.push(...(lastWeek?.notes || []));
-      if (dur(state)) break;
+      // A chance that closes again by itself is never passed over: the month stops where it opens.
+      if (dur(state) || sureliKararlar(state).some((id) => !known.has(id))) break;
     }
     if (lastWeek) {
       const changes = summarizeWeek(first, state);

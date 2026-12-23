@@ -96,6 +96,10 @@ export function rutinUygula(state, ids) {
   }
   return done;
 }
+// Doors that close again by themselves: a call-up, a wedding envelope, a debt file, a rent rise, a child, a body that asks for care.
+const SURELI = /^(?:asker-|hatir-|icra-|march-|parent-care$|partner-file$|body-care$)/;
+/** Decisions of that kind which are open now. The month button compares them week by week. */
+export const sureliKararlar = (state) => getAvailableDecisions(state).map((d) => d.id).filter((id) => SURELI.test(id) && canApplyDecision(state, id).ok);
 /** Why the calendar should stop turning by itself; an empty string means it may go on. */
 export function dur(state) {
   if (state.lifetime?.death) return "olum";
