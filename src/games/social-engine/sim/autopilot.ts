@@ -1,5 +1,5 @@
 import type { World } from "../core/types.ts";
-import { findPath } from "./path.ts";
+import { findPath, wayTo } from "./path.ts";
 import { step } from "./engine.ts";
 import { KINDS, fits, horn, onRails, rideOf, wrap } from "./wheels.ts";
 import { tramCar, tramRuns } from "./tram.ts";
@@ -16,7 +16,7 @@ export function steerTo(w: World, x: number, y: number, run = true): boolean {
     p.mx = p.my = 0;
     return true;
   }
-  const path = findPath(p.x, p.y, x, y);
+  const path = wayTo(p.x, p.y, x, y);
   let tx = x,
     ty = y;
   if (path.length > 2) {

@@ -128,7 +128,8 @@ const WHERE: Record<string, (w: World) => Place | null> = {
       kaptan = nearest(w, (n) => atWork(n) && tillOf(n) === "balik", ["sell"]);
     if (p.fish && (full || !p.seat) && kaptan) return kaptan;
     if (p.seat && SPOTS[p.seat].t === "fish") return {}; // at the rail already: wait for a bite
-    return kaptan ? spot(w, "fish") : null;
+    // Kaptan's tea break is no reason to send anybody away from the water: he is back before the bucket is full
+    return kaptan || (!full && todOf(minuteOf(w)) >= hm(6) && todOf(minuteOf(w)) < hm(16)) ? spot(w, "fish") : null;
   },
   treat: (w) => nearest(w, (n) => n.act.type === "tea" && !moving(n) && w.player.met[n.id]?.treat !== dayOf(minuteOf(w)), ["treat"]),
   slept: (w) => (isNight(w) ? at(homeSpots(homeId(w)).bed) : null),

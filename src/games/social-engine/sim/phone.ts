@@ -24,6 +24,7 @@ import { ablative, atTime, dative, genitive } from "../core/suffix.ts";
 import { dueScene } from "./story.ts";
 import { record } from "./crime.ts";
 import { exam, nameOf, rideOf } from "./wheels.ts";
+import { askWhen, nameTime, promise, slots, stoodUp, whenWord, wordBroken, wordKept, wordOf } from "./agenda.ts";
 
 export const PLAN = { price: 25, days: 30 };
 /** Who writes besides the neighbours. */
@@ -69,7 +70,7 @@ export function takeNumber(w: World, n: Npc): string {
 }
 
 // ---- how people write ------------------------------------------------------------------------------------------------
-const voice = (n: Npc): "genc" | "orta" | "yasli" => (n.age <= 32 ? "genc" : n.age >= 58 ? "yasli" : "orta");
+export const voice = (n: Npc): "genc" | "orta" | "yasli" => (n.age <= 32 ? "genc" : n.age >= 58 ? "yasli" : "orta");
 const HELLO: Record<string, [string, [string, string, number][]][]> = {
   genc: [
     ["naber", [["iyidir senden naber", "iyilik işte, takılıyoruz. bi ara görüşelim", 2], ["meşgulüm", "ok 👍", 0]]],
@@ -92,6 +93,12 @@ const INVITE: Record<string, string[]> = {
   genc: ["saat {t} gibi çay bahçesindeyim gelsene, sıkıldım", "{a} çay? sen ısmarlıyosun ama"],
   orta: ["{t} gibi çay ocağında olacağım. Gelirsen iki laf ederiz.", "Bugün {a} bir çay içelim mi? Anlatacaklarım var."],
   yasli: ["Evladım {a} çay ocağındayım. Yalnız içilmiyor bu meret. Gelirsen sevinirim", "Saat {t} çay. Geç kalma soğuyor"],
+};
+/** The same for another day. */
+const INVITE_DAY: Record<string, string[]> = {
+  genc: ["{w} çay bahçesi? şimdiden söylüyorum bahane yok", "{w} boş musun, bi oturalım"],
+  orta: ["{W} çay ocağında olacağım. Gelirsen uzun uzun konuşuruz.", "{W} bir çay içelim mi? Şimdiden söyleyeyim dedim."],
+  yasli: ["Evladım {w} çay içelim mi, takvime yazacağım", "{W} vaktin var mı yavrum? Bir çayımı iç"],
 };
 const MISSED: Record<string, string[]> = {
   genc: ["yarım saat ağaç oldum. sağ ol ya 🙃", "bi daha senle plan yapanın"],
@@ -136,13 +143,22 @@ export function answer(w: World, id: number, optId: string): string {
   if (q.kind === "davet") {
     close();
     if (optId === "gel") {
-      ph.meets.push({ who: q.from, m: q.n!, place: "Karabatak Çay Ocağı", x: 11.5, y: 16.5, st: "soz" });
+      const home = !!q.ref?.includes("ev");
+      if (n) promise(w, n, q.n!, home, Number(/\d+/.exec(q.ref ?? "")?.[0] ?? 0));
       like(w, q.from, 1);
-      text(w, q.from, n && voice(n) === "genc" ? "süper, görüşürüz" : "Güzel. Orada görüşürüz.", { read: true });
-      return `Sözleştiniz: ${clockText(q.n!)}, çay ocağı.`;
+      text(w, q.from, n && voice(n) === "genc" ? "süper, görüşürüz" : home ? "Güzel. Kapıyı açık bırak." : "Güzel. Orada görüşürüz.", { read: true });
+      return `Sözleştiniz: ${whenWord(w, q.n!)}, ${home ? "senin evin" : "çay ocağı"}.`;
+    }
+    if (optId === "karsi" && n) {
+      askWhen(w, n, q.n!, q.ref);
+      return `${n.title} sana ne zaman uyacağını sordu.`;
     }
     text(w, q.from, n && voice(n) === "genc" ? "tm başka zaman" : "Peki, başka sefere.", { read: true });
     return "";
+  }
+  if (q.kind === "zaman") {
+    close();
+    return n && optId.startsWith("t:") ? nameTime(w, n, Number(optId.slice(2)), q.ref) : "";
   }
   if (q.kind === "borc") {
     if (optId === "ver") {
@@ -252,7 +268,7 @@ export function rentByPhone(w: World): string {
   if (n) n.money += month;
   like(w, LANDLORD, 3);
   train(w, "irade", 5);
-  text(w, LANDLORD, "Kira hesabıma geçmiş evladım. Eline sağlık. Bu bankacılık işini torunum kurdu, ben bakamıyorum", { read: false });
+  text(w, LANDLORD, "Kira hesabıma geçmiş evladım. Eline sağlık. Bu bankacılık işini torunum kurdu, ben bakamıyorum", { read: false, kind: "hos" });
   return `Kira gönderildi: ${tl(month)}.`;
 }
 export function renewPlan(w: World): string {
@@ -273,7 +289,7 @@ export function repay(w: World, id: string): string {
   like(w, id, late ? 2 : 7);
   bump(p, "itibar", late ? 0.3 : 1.5);
   train(w, "irade", 4);
-  text(w, id, late ? "Geldi para. Geç olsun temiz olsun." : "Aldım, sağ ol. Sözünün eriymişsin.", { read: false });
+  text(w, id, late ? "Geldi para. Geç olsun temiz olsun." : "Aldım, sağ ol. Sözünün eriymişsin.", { read: false, kind: "hos" });
   return `${sender(w, id)} hesabına ${tl(v)} geçti.`;
 }
 
@@ -301,7 +317,7 @@ function callOpts(w: World, n: Npc): ConvoOpt[] {
   if (ph.rang[`${n.id}:hal`] !== day) out.push({ id: "hal", label: "Nasılsın, ne var ne yok?" });
   out.push({ id: "nerede", label: "Neredesin?" });
   if (!ph.meets.some((x) => x.who === n.id)) {
-    out.push({ id: "bulus", label: "Bir çay içelim mi?" });
+    out.push({ id: "bulus", label: "Bir çay içelim mi?" }, { id: "gun", label: "Bir gün buluşalım; ne zaman uyar?" });
     if (r >= VISIT_AT && !ph.meets.some((x) => x.home)) out.push({ id: "misafir", label: "Bana gelsene." });
   }
   if (n.job?.kind === "vendor" && !ph.gig) out.push({ id: "is", label: "Yapılacak bir iş var mı?" });
@@ -348,7 +364,20 @@ export function callChoose(w: World, opt: string): string {
   }
   const y = voice(n);
   let words = "";
-  if (opt === "hal") {
+  if (opt === "gun") {
+    // a day of the week, not the next half hour
+    if ((n.rel.player ?? 0) < 12) words = "Bakarız, ararım ben seni.";
+    else {
+      c.text = y === "genc" ? "olur ya, sen gün söyle" : y === "yasli" ? "Ne iyi edersin evladım. Hangi gün?" : "Olur tabii. Sana hangi gün uyar?";
+      c.n++;
+      c.opts = [...slots(w, null, Math.max(m + 120, (day + 1) * DAY + hm(9)) - DAY, 4).map((at) => ({ id: `t:${at}`, label: whenWord(w, at).replace(/^./, (q) => q.toLocaleUpperCase("tr")) })), { id: "kapat", label: "Sonra konuşuruz" }];
+      return "";
+    }
+  } else if (opt.startsWith("t:")) {
+    const at = Number(opt.slice(2)),
+      said = nameTime(w, n, at);
+    words = said ? `Tamam, ${whenWord(w, at)}. ${y === "genc" ? "yazdım" : "Beklerim."}` : "O gün olmuyor galiba. Yazdım sana, bir bak.";
+  } else if (opt === "hal") {
     ph.rang[`${n.id}:hal`] = day;
     like(w, n.id, 2);
     bump(p, "sosyallik", 0.3);
@@ -382,7 +411,8 @@ export function callChoose(w: World, opt: string): string {
       words = `Var aslında: ${g.what}. İş Kapısı'na yazdım, oradan al.`;
     } else words = "Şimdilik yok. Olursa ilk seni ararım.";
   } else if (opt === "borc") {
-    const v = Math.min(400, Math.floor(Math.min(n.money * 0.5, 40 + (n.rel.player ?? 0) * 4) / 10) * 10);
+    // a word that is kept is worth something here too
+    const v = Math.min(400, Math.floor((Math.min(n.money * 0.5, 40 + (n.rel.player ?? 0) * 4) * (1 + wordOf(p) * 0.4)) / 10) * 10);
     if (ph.ious.some((x) => x.v < 0)) words = "Birine daha borcun varmış diye duydum. Önce onu kapat.";
     else if (v < 30) words = "Olsa dükkân senin. Ben de sıkışığım bu ara.";
     else {
@@ -409,7 +439,7 @@ export function callChoose(w: World, opt: string): string {
 /** How long somebody waits at a table, or in the player's flat, before they get up and go. */
 const PATIENCE = 35;
 /** Minutes the way takes them on foot: whoever is at the other end of the district does not set out a quarter of an hour before. */
-const wayOf = (n: Npc, t: Meet): number => Math.ceil((Math.abs(n.x - t.x) + Math.abs(n.y - t.y)) / (n.speed * TPM));
+export const wayOf = (n: Npc, t: Meet): number => Math.ceil((Math.abs(n.x - t.x) + Math.abs(n.y - t.y)) / (n.speed * TPM));
 function meetMinute(w: World, m: number): void {
   const ph = w.player.phone;
   for (const t of [...ph.meets]) {
@@ -444,7 +474,7 @@ function meetMinute(w: World, m: number): void {
         continue;
       } else if (!t.late && m >= t.m + 6) {
         t.late = true;
-        text(w, t.who, say1(w, n, LATE));
+        text(w, t.who, say1(w, n, LATE), { kind: "hos" });
       }
     }
     // whoever comes to the flat and finds somebody in speaks first
@@ -457,6 +487,7 @@ function meetMinute(w: World, m: number): void {
       bump(w.player, "itibar", -0.6);
       w.player.done.missed = (w.player.done.missed ?? 0) + 1;
       text(w, t.who, say1(w, n, MISSED));
+      wordBroken(w, n, true);
     }
   }
 }
@@ -474,6 +505,7 @@ export function meetTalk(w: World, n: Npc): void {
   unwind(p, dayOf(minuteOf(w)));
   train(w, "karizma", 4);
   p.done.kept = (p.done.kept ?? 0) + 1;
+  wordKept(w);
   if (t.home) {
     w.convo.text = welcome(w, n);
     return;
@@ -750,12 +782,20 @@ function chatter(w: World, m: number): void {
     if (cop) ph.seen[cop.id] = m + 45;
     return;
   }
-  if (r >= 12 && roll < 0.55) {
-    const at = Math.ceil((m + 70 + rint2(w, 0, 90)) / 30) * 30,
-      t = todOf(at),
-      j = n.job;
-    if (dayOf(at) === dayOf(m) && t >= hm(10) && t <= hm(21, 30) && !(j && j.kind !== "commute" && t >= j.start - 30 && t < j.end) && !(j?.kind === "commute" && t < j.end + 40 && dowOf(m) < 5))
-      return void text(w, n.id, say1(w, n, INVITE).replace("{t}", clockText(at)).replace("{a}", atTime(clockText(at))), { kind: "davet", n: at, opts: [{ id: "gel", label: "Gelirim" }, { id: "yok", label: "Bugün olmaz" }], until: at - 20 });
+  if (r >= 12 && roll < 0.55 && !stoodUp(n, m) && (ph.f.invited ?? -9) < dayOf(m) - 1) {
+    // for later today, or for a day of the week: whoever works all day thinks of an evening ahead
+    const j = n.job,
+      soon = Math.ceil((m + 70 + rint2(w, 0, 90)) / 30) * 30,
+      t = todOf(soon),
+      today = dayOf(soon) === dayOf(m) && t >= hm(10) && t <= hm(21, 30) && !(j && j.kind !== "commute" && t >= j.start - 30 && t < j.end) && !(j?.kind === "commute" && t < j.end + 40 && dowOf(m) < 5),
+      at = today && rnd2(w) < 0.7 ? soon : (slots(w, n, (dayOf(m) + 1) * DAY + hm(9), 3)[rint2(w, 0, 2)] ?? (today ? soon : 0));
+    if (at) {
+      ph.f.invited = dayOf(m); // two invitations in a day would be one too many
+      const day = dayOf(at) > dayOf(m),
+        when_ = whenWord(w, at),
+        words = day ? pick2(w, INVITE_DAY[y]).replace("{w}", when_).replace("{W}", when_.replace(/^./, (c) => c.toLocaleUpperCase("tr"))) : say1(w, n, INVITE).replace("{t}", clockText(at)).replace("{a}", atTime(clockText(at)));
+      return void text(w, n.id, words, { kind: "davet", n: at, opts: [{ id: "gel", label: "Gelirim" }, { id: "karsi", label: "Başka zaman olsa?" }, { id: "yok", label: day ? "Bu hafta olmaz" : "Bugün olmaz" }], until: at - (day ? 120 : 20) });
+    }
   }
   if (r >= 20 && roll >= 0.55 && roll < 0.7 && !ph.ious.some((x) => x.who === n.id) && p.money + p.fin.bank > 200 && (ph.f.asked ?? -9) < dayOf(m) - 4) {
     const v = pick2(w, [40, 60, 80, 100, 150]);
@@ -786,7 +826,7 @@ function debts(w: World, m: number): void {
         ph.ious = ph.ious.filter((q) => q !== x);
         p.fin.bank = r2(p.fin.bank + x.v);
         n.money = Math.max(0, n.money - x.v);
-        text(w, n.id, voice(n) === "genc" ? "attım hesabına, sağ ol ya 🙏" : "Borcumu gönderdim. Allah razı olsun.");
+        text(w, n.id, voice(n) === "genc" ? "attım hesabına, sağ ol ya 🙏" : "Borcumu gönderdim. Allah razı olsun.", { kind: "hos" });
       } else if (late && m - x.due > 16 * DAY) {
         ph.ious = ph.ious.filter((q) => q !== x);
         like(w, n.id, -4);

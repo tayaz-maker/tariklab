@@ -1,0 +1,150 @@
+// A second pair of eyes for the days that go by (sim/pass.ts). It was written from the list of what must stop the clock
+// (a message, an invitation, a raid, a bill, the rent, an illness, a court, a debt, a fight), knows nothing of how the
+// first pair looks, and asks the world itself after every minute. Whatever it sees that nothing was said about is a miss.
+//
+//   node --experimental-strip-types src/games/social-engine/tests/watcher.ts [seeds=200] [days=14] [first=1]
+//
+// Lives of eight kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
+// station, one with a crew and rivals, one in debt to the bank, one in debt to a neighbour, one in the snow, one married.
+import type { World } from "../core/types.ts";
+import { DAY, START_MIN, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
+import { createWorld } from "../sim/create.ts";
+import { beginPass, passMinute, resumePass, type Stop, type StopKind } from "../sim/pass.ts";
+import { ABLE } from "../sim/crew.ts";
+import { bringForward } from "../sim/save.ts";
+
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli"] as const;
+export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
+  const kind = KINDS[seed % KINDS.length],
+    w = createWorld(seed, "Ada"),
+    p = w.player,
+    m = minuteOf(w),
+    know = (ids: string[], rel: number): void => {
+      for (const id of ids) {
+        p.phone.who.push(id);
+        w.npcs.find((n) => n.id === id)!.rel.player = rel;
+      }
+    };
+  if (kind === "dostlu") know(["songul", "halil", "deniz", "ilyas", "aylin"], 34);
+  if (kind === "dosyali") {
+    for (let k = 0; k < 4; k++) p.law.charges.push({ k: k % 2 ? "darp" : "yankesici", m: m - k * DAY, proof: 0.7 });
+    p.law.heat = 70;
+    p.law.racon = 20;
+  }
+  if (kind === "tayfali") {
+    p.law.racon = 46;
+    p.stats.nufuz = 26;
+    p.money = 3000;
+    know(["baris", "mahmut", "ferhat"], 60);
+    for (const id of ["baris", "mahmut", "ferhat"]) p.crew.hands.push({ id, sadik: 70, ucret: ABLE[id].ucret, job: "bos", turf: "carsi", since: 0, usta: 0, out: 0, why: "", borc: 0, goz: 0 });
+    w.turf.carsi = { ...w.turf.carsi, who: "sen", hold: 60 } as World["turf"][string];
+    w.turf.rihtim = { ...w.turf.rihtim, who: "sen", hold: 45 } as World["turf"][string];
+  }
+  if (kind === "kredili") {
+    p.fin.loan = { principal: 9000, rate: 0.016, months: 12, paid: 0, instalment: 830, nextDue: m + 2 * DAY, missed: 0 };
+    p.fin.bank = 40;
+    p.routine.work.k = "yok";
+  }
+  if (kind === "borclu") {
+    know(["halil", "songul"], 30);
+    p.phone.ious.push({ who: "halil", v: -180, due: m + 3 * DAY }, { who: "songul", v: -60, due: m + 6 * DAY + 95 });
+    p.money = 20;
+    p.routine.work.k = "yok";
+  }
+  if (kind === "karda") {
+    w.tick = ((250 + (seed % 60)) * DAY + hm(7) - START_MIN) * TPM; // from the last week of December on
+    p.rent.due = (dayOf(minuteOf(w)) + 5) * DAY + hm(20);
+    p.phone.plan = minuteOf(w) + 9 * DAY;
+    p.coal = 8;
+    p.routine.pays = seed % 16 < 8;
+    know(["halil", "deniz"], 30);
+  }
+  if (kind === "evli") {
+    Object.assign(p.love, { who: "elif", stage: 4, since: m - 90 * DAY, huzur: 22 + (seed % 30), wantKids: true });
+    know(["elif"], 60);
+  }
+  p.routine.quiet = [];
+  bringForward(w);
+  return { w, kind };
+}
+
+type Seen = { what: string; may: StopKind[]; msg?: number };
+/** What a careful reader of the world would want to have been told about this minute. */
+function minutes(): (w: World) => Seen[] {
+  let was: World | null = null;
+  const snap = (w: World): World => ({ ...w, player: structuredClone(w.player), npcs: [], cats: [] }) as World;
+  return (w) => {
+    const now = snap(w),
+      old = was;
+    was = now;
+    if (!old) return [];
+    const a = old.player,
+      b = now.player,
+      m = minuteOf(w),
+      out: Seen[] = [],
+      see = (what: string, ...may: StopKind[]): void => void out.push({ what, may });
+    const read = new Set(a.phone.msgs.map((q) => q.id));
+    for (const q of b.phone.msgs) if (!read.has(q.id) && !q.read && !["hos", "tuzak"].includes(q.kind)) out.push({ what: `mesaj ${q.from}/${q.kind}: ${q.text.slice(0, 50)}`, may: ["mesaj", "davet", "borc", "kira", "fatura", "ev", "is", "baskin", "polis", "mahkeme"], msg: q.id });
+    if (now.fight && !old.fight) see("kavga başladı", "kavga");
+    if (now.over && !old.over) see("hayat bitti", "son");
+    const taken = ["nezaret", "tutuklu", "cezaevi", "hastane", "kaldirim"];
+    if (b.held !== a.held && taken.includes(b.held ?? "")) see(`alındı: ${b.held}`, "polis", "mahkeme", "hastane", "hal");
+    if (!b.held && taken.slice(0, 3).includes(a.held ?? "")) see("serbest", "polis", "mahkeme");
+    if (b.law.trial && !a.law.trial) see("dava açıldı", "mahkeme", "polis");
+    if (b.rent.owed > a.rent.owed) see("kira günü", "kira");
+    if ((b.done.evicted ?? 0) > (a.done.evicted ?? 0)) see("evden çıkarıldı", "ev");
+    if ((b.gas ?? 0) > (a.gas ?? 0)) see("gaz kesildi", "fatura");
+    if ((b.body.flu ?? 0) > m && (a.body.flu ?? 0) <= m - 1) see("grip", "hastalik");
+    if (b.body.ill && !a.body.ill) see("hastalandı", "hastalik");
+    if (b.crew.raid && !a.crew.raid) see("baskın geliyor", "baskin");
+    if ((b.fin.loan?.missed ?? 0) > (a.fin.loan?.missed ?? 0)) see("taksit kaçtı", "borc");
+    if (b.fin.icra && !a.fin.icra) see("icra", "borc");
+    if ((b.fin.icra?.stage ?? 0) > (a.fin.icra?.stage ?? 0)) see("haciz", "borc");
+    for (const x of a.phone.ious) if (x.v < 0 && x.due > m - 1 && x.due <= m) see(`borç günü: ${x.who}`, "borc");
+    if (b.love.kids.length > a.love.kids.length || (b.love.expecting && !a.love.expecting)) see("bebek", "aile");
+    if (b.love.divorce && !a.love.divorce) see("boşanma davası", "aile");
+    if (b.love.stage < a.love.stage) see("ayrılık", "aile");
+    if (b.house.items.length + b.house.box.length < a.house.items.length + a.house.box.length) see("hırsız", "ev");
+    if (b.money + b.fin.bank < 5 && a.money + a.fin.bank >= 25) see("para bitti", "hal");
+    return out;
+  };
+}
+
+export type Report = { seed: number; kind: string; seen: number; stops: number; missed: string[]; idle: string[]; byKind: Record<string, number> };
+export function watchOver(seed: number, days: number): Report {
+  const { w, kind } = setUp(seed),
+    eye = minutes(),
+    p = beginPass(w, minuteOf(w) + days * DAY),
+    rep: Report = { seed, kind, seen: 0, stops: 0, missed: [], idle: [], byKind: {} };
+  eye(w);
+  while (minuteOf(w) < p.to && !w.over) {
+    const stops: Stop[] = passMinute(w, p),
+      seen = eye(w),
+      day = `gün ${dayOf(minuteOf(w))}`;
+    rep.seen += seen.length;
+    rep.stops += stops.length;
+    for (const s of stops) rep.byKind[s.k] = (rep.byKind[s.k] ?? 0) + 1;
+    for (const e of seen) if (!stops.some((s) => (e.msg !== undefined && s.msg === e.msg) || e.may.includes(s.k))) rep.missed.push(`${day} ${e.what}`);
+    if (stops.length) {
+      if (w.fight) w.fight = null; // walked away from
+      resumePass(w, p);
+    }
+  }
+  return rep;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const seeds = Number(process.argv[2] ?? 200),
+    days = Number(process.argv[3] ?? 14),
+    from = Number(process.argv[4] ?? 1),
+    all: Report[] = [];
+  for (let s = from; s < from + seeds; s++) {
+    const r = watchOver(s, days);
+    all.push(r);
+    for (const q of r.missed) console.log(`KAÇTI ${s} (${r.kind}) ${q}`);
+  }
+  const kinds: Record<string, number> = {};
+  for (const r of all) for (const k in r.byKind) kinds[k] = (kinds[k] ?? 0) + r.byKind[k];
+  console.log(`${all.length} hayat × ${days} gün · görülmesi gereken ${all.reduce((s, r) => s + r.seen, 0)} · durma ${all.reduce((s, r) => s + r.stops, 0)} · kaçan ${all.reduce((s, r) => s + r.missed.length, 0)}`);
+  console.log(JSON.stringify(kinds));
+}

@@ -1,4 +1,4 @@
-// How the five ways of living in Daramcık pay, over many lives: plays src/games/social-engine/tests/lives.ts on every core
+// How the five ways of living in Daramcık pay, and beside them a sixth that only lets time go by, over many lives: plays src/games/social-engine/tests/lives.ts on every core
 // and draws the table that docs/social-engine/BALANCE.md shows.
 //
 //   node scripts/social-engine/balance.mjs [paths=all] [seeds=200] [days=180] [out=/tmp/social-engine-lives.jsonl] [table.md]
@@ -14,8 +14,8 @@ import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ALL = ["durust", "ticaret", "suc", "kumar", "karisik"],
-  NAMES = { durust: "Dürüst iş", ticaret: "Ticaret", suc: "Suç", kumar: "Kumar", karisik: "Karışık" },
+const ALL = ["durust", "ticaret", "suc", "kumar", "karisik", "duzen"],
+  NAMES = { durust: "Dürüst iş", ticaret: "Ticaret", suc: "Suç", kumar: "Kumar", karisik: "Karışık", duzen: "Yalnız zaman geçirme" },
   [which = "all", seeds = "200", days = "180", out = join(tmpdir(), "social-engine-lives.jsonl"), table] = process.argv.slice(2),
   paths = which === "all" ? ALL : which.split(","),
   lives = fileURLToPath(new URL("../../src/games/social-engine/tests/lives.ts", import.meta.url));
@@ -76,10 +76,14 @@ for (const p of paths) {
   );
 }
 // what has to hold, and whether it does
-const last = paths.filter((p) => of(p).length).map((p) => ({ p, v: quantile(of(p).map((r) => at(r, marks.length - 1)), 0.5) })).sort((a, b) => b.v - a.v),
+const last = paths.filter((p) => p !== "duzen" && of(p).length).map((p) => ({ p, v: quantile(of(p).map((r) => at(r, marks.length - 1)), 0.5) })).sort((a, b) => b.v - a.v),
   honest = of("durust"),
   verdict = [];
 if (honest.length && span === 30) verdict.push(`Dürüst oyuncunun ilk kirasını ödediği hayatlar: ${share(honest, (r) => r.first)} (istenen en az %80).`);
+if (of("duzen").length && last.length && span === 30) {
+  const v = quantile(of("duzen").map((r) => at(r, marks.length - 1)), 0.5);
+  verdict.push(`Yalnız zaman geçiren hayat ${days}. günde ${lira(v)}: elle oynanan dürüst işin ${(v / Math.max(1, last.find((q) => q.p === "durust")?.v ?? last[0].v)).toFixed(2).replace(".", ",")} katı (istenen: en kârlı yol olmasın).`);
+}
 if (last.length > 1 && span === 30) verdict.push(`${days}. günde en çok kazandıran yol ${NAMES[last[0].p]}, ikinci ${NAMES[last[1].p]}: ${(last[0].v / Math.max(1, last[1].v)).toFixed(2).replace(".", ",")} kat (istenen en çok 2).`);
 if (span === 7 && honest.length && of("suc").length) {
   const gain = (p, i) => quantile(of(p).map((r) => at(r, i)), 0.5);

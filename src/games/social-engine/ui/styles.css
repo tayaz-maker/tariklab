@@ -56,7 +56,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 button:active:not(:disabled) { transform: translateY(2px); }
 button:disabled { cursor: default; opacity: 0.42; }
 @media (hover: hover) and (pointer: fine) {
-  .menu button:hover:not(:disabled), .tabs button:hover:not(.on), .book-top button:hover:not(.on), .slot button:hover:not(:disabled), .opts button:hover, .traits button:hover:not(.on), .attr-row button:hover:not(:disabled), .swatches.text button:hover:not(.on), .seg button:hover, .zoom button:hover, .keys button:hover, .perk:hover, .place-row button:hover, .x:hover { border-image-source: var(--f-hot); }
+  .menu button:hover:not(:disabled), .tabs button:hover:not(.on), .book-top button:hover:not(.on), .slot button:hover:not(:disabled), .opts button:hover, .traits button:hover:not(.on), .attr-row button:hover:not(:disabled), .swatches.text button:hover:not(.on), .seg button:hover:not(.on, [aria-pressed="true"]), .zoom button:hover, .keys button:hover, .perk:hover, .place-row button:hover, .x:hover { border-image-source: var(--f-hot); }
   .menu button.primary:hover:not(:disabled), .seg button.primary:hover { border-image-source: var(--f-goldhot); }
   .swatches button:hover { transform: translateY(-2px); }
 }
@@ -67,6 +67,8 @@ button:disabled { cursor: default; opacity: 0.42; }
 .leftcol { position: absolute; top: 14px; left: calc(14px + var(--sal)); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 300px; }
 .rightcol { position: absolute; top: 14px; right: calc(14px + var(--sar)); bottom: 84px; width: 232px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
 .clock { display: flex; gap: 10px; align-items: flex-start; padding: 2px 8px 2px 2px; }
+.clock span { display: block; }
+button.clock { margin: 0; background: none; color: var(--paper); text-align: left; min-height: 44px; }
 .clock .time { font: 800 30px/1 var(--num); letter-spacing: -0.02em; color: var(--paper); }
 .clock .sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
 .clock #weather { color: var(--gold); }
@@ -102,6 +104,10 @@ button:disabled { cursor: default; opacity: 0.42; }
 button.goal { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; background: none; color: var(--paper); text-align: left; line-height: 1.3; transition: transform 90ms ease-out; }
 button.goal em { display: flex; align-items: center; gap: 2px; font: 800 13px var(--num); font-style: normal; color: var(--gold); white-space: nowrap; }
 button.goal.still { cursor: default; }
+button.self { border-image-source: var(--f-cyan); }
+.self small { color: #c8fff8; }
+/* the clock can be opened: said once, on the second morning, by a slow glow */
+.clock.glow { border-image-source: var(--f-cyan); }
 .goal.fresh { animation: freshen 0.7s ease-out; }
 @keyframes freshen { 0% { transform: translateX(-16px); } 45% { transform: translateX(4px); } 100% { transform: none; } }
 .need-chip { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 10px 0 4px; background: none; border-image-source: var(--f-red); color: #ffe1e5; font-size: 14.5px; font-weight: 800; animation: urge 1.1s ease-in-out infinite; }
@@ -510,6 +516,7 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .ph-bub.me { align-self: flex-end; background: #1f5f74; border-left: 0; border-right: 4px solid var(--cyan); }
 .ph-foot { flex: none; display: grid; gap: 4px; padding: 6px 8px 8px; background: #1b1235; border-top: 3px solid var(--line); }
 .ph-foot:empty { display: none; }
+.ph-busy { flex: none; margin: 0; padding: 8px 12px; background: #2c2110; border-top: 3px solid var(--gold); font-size: 13.5px; line-height: 1.35; }
 .ph-act { display: block; width: 100%; min-height: 46px; margin: 0; padding: 0 8px; background: none; color: var(--paper); font-weight: 700; font-size: 15px; line-height: 1.2; text-align: center; border: calc(3 * var(--u)) solid transparent; border-image: var(--f-btn) 3 fill / calc(3 * var(--u)) stretch; }
 .ph-act small { display: block; font-weight: 600; font-size: 12px; }
 .ph-act.go, .ph-act.call { border-image-source: var(--f-gold); color: #2a1604; font-weight: 800; }
@@ -712,6 +719,79 @@ body[data-touch] .dash { bottom: calc(202px + var(--sab)); left: auto; right: ca
 body[data-touch] .dash b { min-width: 42px; font-size: 26px; }
 body[data-touch] .dash span { width: 56px; }
 
+/* ---- time: the page the clock opens, and the days going by ---- */
+.sheet.zaman { width: min(620px, 100%); }
+.zaman .new-day { color: var(--paper); font-size: 15.5px; }
+.zaman .shut { margin-top: 8px; }
+.gecir { display: grid; gap: 6px; margin: 10px 0 4px; }
+.gecir button, .ayar button, .gunler button, .saat button, .ajan-is button, .gecis .menu button.ince {
+  min-width: 44px; min-height: 44px; margin: 0; padding: 4px 10px; background: none; color: var(--paper); font-weight: 650;
+  border: calc(3 * var(--u)) solid transparent; border-image: var(--f-btn) 3 fill / calc(3 * var(--u)) stretch; border-radius: 0;
+}
+.gecir button { display: flex; align-items: center; gap: 12px; text-align: left; }
+.gecir button.primary { border-image-source: var(--f-gold); color: #2a1604; }
+.gecir b { display: block; font-size: 17px; font-weight: 800; }
+.gecir small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.gecir button.primary small { color: #5a3a10; }
+.gun { position: relative; display: flex; height: 34px; margin-top: 8px; background: var(--hole); box-shadow: inset 0 0 0 2px #0b0616; }
+.gun i { flex: 1 1 0; min-width: 0; display: grid; place-items: center; overflow: hidden; font: 800 12px var(--sans); font-style: normal; color: #0d0718; }
+.gun .g-uyku { background: #4a3f96; color: #dcd4ff; }
+.gun .g-is { background: var(--gold); }
+.gun .g-spor { background: var(--green); }
+.gun .g-bos { background: var(--pink-soft); }
+.gun b { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 2px var(--ink); }
+.gun-saat { display: flex; justify-content: space-between; font: 700 11.5px var(--num); color: var(--muted); margin-top: 3px; }
+.saatler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.saat { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 4px; }
+.saat span { color: var(--muted); font-size: 13.5px; }
+.saat b { font: 800 18px var(--num); min-width: 56px; text-align: center; }
+.zaman .seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.zaman .seg button { flex: 1 1 auto; font-size: 14px; }
+body:has(#panel > .gecis) #hud { display: none; }
+.gunler { display: grid; grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 3px; margin-top: 6px; }
+.gunler button { padding: 0; font-size: 13px; }
+.gunler button.on, .ayar button.on { border-image-source: var(--f-pink); color: #fff; }
+/* on or off is told by a mark as well, not by colour alone */
+.ayar button.on::before { content: "✓ "; }
+.gunler button.on::after { content: "✓"; display: block; font-size: 11px; line-height: 0.9; }
+.ayar { display: flex; flex-wrap: wrap; gap: 4px; }
+.ayar button { flex: 1 1 220px; font-size: 14px; }
+.ajan { display: grid; grid-template-columns: 52px auto minmax(0, 1fr); align-items: center; gap: 2px 8px; padding: 6px 0; border-top: 2px solid var(--line); }
+.ajan time { font: 800 14px var(--num); color: var(--gold); }
+.ajan b { display: block; font-size: 15px; }
+.ajan small { color: var(--muted); font-size: 12.5px; }
+.ajan.agir time, .ajan.agir b { color: #ff9aa5; }
+.ajan-is { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.ajan-is p { flex: 1 0 100%; margin: 0; }
+.ajan-is button { flex: 1 1 88px; font-size: 13.5px; padding: 2px 6px; }
+.soz b { color: var(--cyan); }
+.ph-ajanda h3 { font: 800 12.5px var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); margin: 12px 0 2px; }
+.sheet.gecis { width: min(520px, 100%); }
+.gecis .eyebrow { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.gecis.akar { text-align: center; }
+#gc-clock { display: block; font: 800 56px/1.05 var(--num); letter-spacing: -0.02em; margin-top: 8px; }
+.gecis.akar #gc-date { color: var(--paper); font-weight: 700; font-size: 16px; }
+.gecis.akar .menu { justify-content: center; }
+.gecis.akar .menu button { min-width: 160px; }
+.ufuk { position: relative; height: 72px; margin-top: 8px; overflow: hidden; background: linear-gradient(180deg, #120a2c, #40237a); container-type: inline-size; }
+.ufuk::after { content: ""; position: absolute; inset: auto 0 0; height: 14px; background: repeating-linear-gradient(90deg, #0d0718 0 18px, transparent 18px 22px, #0d0718 22px 46px, transparent 46px 50px), linear-gradient(#0d0718, #0d0718) bottom / 100% 6px no-repeat; }
+#gc-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #4aa8e8, #ffcf8a); }
+#gc-sun { position: absolute; left: -12px; top: 8px; width: 24px; height: 24px; background: var(--gold); box-shadow: 0 0 0 4px #ffe9a0; }
+#gc-sun.ay { background: #fff2d0; box-shadow: 0 0 0 4px #8d78c8; }
+.yol { height: 14px; margin: 10px 0 2px; background: var(--hole); box-shadow: inset 0 0 0 2px #0b0616; padding: 3px; }
+.yol i { display: block; height: 100%; background: linear-gradient(180deg, #a8fff6 0 34%, var(--cyan) 34%); transform-origin: 0 50%; transform: scaleX(0); }
+.olay { display: flex; align-items: center; gap: 12px; margin: 6px 0; }
+.olay h2 { margin: 0; }
+.gecis .olay p { color: var(--paper); font-size: 16.5px; }
+.gecis q { display: block; margin: 4px 0 8px; padding: 6px 10px; background: var(--hole); color: var(--paper); quotes: "“" "”"; }
+.gecis .ayrica { font-size: 13.5px; }
+.gecis .menu button { flex: 1 1 140px; }
+.gecis .menu.cevap button { border-image-source: var(--f-cyan); }
+.gecis .menu button.ince { flex: 1 0 100%; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.gecis.bitti p:not(.eyebrow) { color: var(--paper); font-size: 16px; line-height: 1.5; margin: 8px 0; animation: say 0.32s ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }
+@keyframes say { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .gecis.bitti p:not(.eyebrow) { animation: none; } }
+
 /* a narrow screen: the clock and the purse share the top, the goal sits under them */
 @media (max-width: 860px) {
   :root { --u: 2px; }
@@ -788,6 +868,10 @@ body[data-touch] .dash span { width: 56px; }
   .book-top button { font-size: 11px; min-height: 52px; }
   .book-top button .ico { width: 24px; height: 24px; }
   .attr-row { grid-template-columns: auto 1fr 44px 44px; }
+  .saatler { grid-template-columns: 1fr; gap: 4px; }
+  .zaman .seg.n4 button { flex-basis: 40%; }
+  .zaman .seg.n3 button, .zaman .seg.n5 button { flex-basis: 28%; }
+  .gunler { gap: 2px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 }
 /* a phone held upright has room under the fold of every question: the one being made stands larger in it */
 @media (max-width: 480px) and (min-height: 600px) {

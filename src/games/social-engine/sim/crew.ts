@@ -547,7 +547,7 @@ function settle(w: World, m: number): void {
     r.kin = clamp(r.kin - 8, 0, 100);
     if (rnd2(w) < 0.5) r.men = Math.max(0, r.men - 1);
     note(w, m, `${d.name}: ${there.map((h) => nameOf(w, h.id)).join(", ")} baskını tuttu.`);
-    text(w, there[0].id, pick2(w, ["Bitti. Geldikleri gibi gittiler. Benim gözlük kırıldı, onu da yazarım.", "Tuttuk. Köşe yerinde. Bir de çorba içtik, senin adına.", "Hallettik. Birinin ayakkabısının teki burada kaldı."]), { kind: "tayfa" });
+    text(w, there[0].id, pick2(w, ["Bitti. Geldikleri gibi gittiler. Benim gözlük kırıldı, onu da yazarım.", "Tuttuk. Köşe yerinde. Bir de çorba içtik, senin adına.", "Hallettik. Birinin ayakkabısının teki burada kaldı."]), { kind: "hos" });
     return;
   }
   const hurt = there.length ? there[rint2(w, 0, there.length - 1)] : null;
@@ -840,7 +840,7 @@ function rounds(w: World, m: number): void {
     note(w, m, `${turfDef(h.turf).name}: ${nameOf(w, h.id)} ${tl(got)} getirdi.`);
   }
   const from = all ? writer(w, m) : null;
-  if (from) text(w, from, `Zarflar tamam: ${tl(all)}. Kasada ${tl(c.kasa)}.`, { kind: "tayfa" });
+  if (from) text(w, from, `Zarflar tamam: ${tl(all)}. Kasada ${tl(c.kasa)}.`, { kind: "hos" });
 }
 /** Once a day, before dawn: grips loosen or tighten, loyalties move, somebody is tempted, somebody is taken in. */
 function crewDay(w: World, m: number): void {
