@@ -2483,6 +2483,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/fetret-harita-kabartma-browser.mjs` (names against the interface boxes), `scripts/fetret-arayuz-v2-browser.mjs` (decision and menu with the keyboard only).
 - Native follow-up: no.
 
+## 2026-12-23 — FETRET: phones held sideways
+
+- **What:** a phone held sideways now follows the same rules as an upright one: one news balloon at a time, no zoom buttons (pinch, double tap and keys stay), the border note opens from the map key, and the two list buttons sit side by side. A hint that fits neither above nor below its anchor opens beside it at full height, so the order button in a province hint is never cut. The alert box in the side panel puts its button under the text when the panel is narrow. Map names also avoid the map key button.
+- **Unchanged:** rules, saves, texts, art, and every layout wider than a phone.
+- **Proof:** `scripts/fetret-mobil-matris.mjs` (12 screen sizes, 750x342 is new), `scripts/fetret-arayuz-v2-browser.mjs` (one balloon, uncut province hint), `scripts/fetret-harita-kabartma-browser.mjs` (every box over the map is an obstacle). The opening and game screens were also looked at in WebKit 26.5 at Mac, iPhone (both ways) and iPad sizes.
+- Native follow-up: no.
+
 ## 2026-12-22 — ADDICTED v15.2: realism and consistency
 
 - **What:** a realism pass on `public/games/addicted/index.html` after the question "is it realistic enough?".

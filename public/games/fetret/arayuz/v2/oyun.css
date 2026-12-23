@@ -818,17 +818,41 @@ html[data-ekran="oyun"] body {
   }
 }
 
-/* "Sınırlar yaklaşıktır" notu geniş ekranda köşede hep görünür; dar ekranda (dik ya da yatay telefon) köşeyi Güçler ve
-   İşaretler doldurur, not İşaretler listesindeki düğmeden açılır. */
-@media (min-width: 600px) {
+/* "Sınırlar yaklaşıktır" notu geniş ekranda köşede hep görünür; telefonda (dik ya da yatay) köşeyi Güçler, İşaretler ve
+   harita araçları doldurur, not İşaretler listesindeki düğmeden açılır. İki sorgu birbirinin tam tersidir. */
+@media (min-width: 600px) and (min-height: 480.02px), (min-width: 600px) and (orientation: portrait) {
   .v2-harita .h3-isaret-not {
     display: none;
   }
 }
 
-@media (max-width: 599.98px) {
+@media (max-width: 599.98px), (max-height: 480px) and (orientation: landscape) {
   .v2-harita-kap .h3-not:not([open]) {
     display: none;
+  }
+
+  /* Telefonda yakınlaştırma çimdikle ve çift dokunuşla; yatayda beş düğme haritanın boyunu kaplardı. */
+  .v2-harita-yakinlik :is([data-is="yakinlas"], [data-is="uzaklas"]) {
+    display: none;
+  }
+
+  /* Güçler ve İşaretler yan yana. */
+  .v2-harita .h3-sol-alt {
+    left: max(var(--bosluk-2), var(--guvenli-sol));
+    bottom: var(--bosluk-2);
+    flex-flow: row wrap;
+    align-items: flex-end;
+    max-width: calc(100% - 16px);
+  }
+
+  .v2-harita .h3-sol-alt > :is(.h3-il-kart, .h3-kip-notu) {
+    order: -1;
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+
+  .v2-harita .h3-sol-alt > .h3-gucler {
+    max-width: 16rem;
   }
 }
 
@@ -1726,37 +1750,14 @@ html[data-ekran="oyun"] body {
     display: none;
   }
 
-  /* ---------- harita araçları: yakınlaştırma çimdikle ve çift dokunuşla ---------- */
+  /* ---------- harita araçları ---------- */
   .v2-harita-arac {
     inset: var(--bosluk-2) max(var(--bosluk-2), var(--guvenli-sag)) auto max(var(--bosluk-2), var(--guvenli-sol));
-  }
-
-  .v2-harita-yakinlik :is([data-is="yakinlas"], [data-is="uzaklas"]) {
-    display: none;
   }
 
   .v2-harita-kip {
     min-width: var(--dokunma);
     padding-inline: 0.55rem;
-  }
-
-  /* Güçler ve İşaretler yan yana. */
-  .v2-harita .h3-sol-alt {
-    left: max(var(--bosluk-2), var(--guvenli-sol));
-    bottom: var(--bosluk-2);
-    flex-flow: row wrap;
-    align-items: flex-end;
-    max-width: calc(100% - 16px);
-  }
-
-  .v2-harita .h3-sol-alt > :is(.h3-il-kart, .h3-kip-notu) {
-    order: -1;
-    flex: 0 1 auto;
-    max-width: 100%;
-  }
-
-  .v2-harita .h3-sol-alt > .h3-gucler {
-    max-width: 16rem;
   }
 
   /* Kipin açıklaması kip çubuğunun altında yazar; sol alttaki ikinci kopyası telefonda gizlenir. */
