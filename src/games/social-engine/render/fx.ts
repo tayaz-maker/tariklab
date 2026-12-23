@@ -70,6 +70,26 @@ export function createFx() {
       const cols = ground === "grass" ? ["#7ccf62", "#4c9b4c"] : ground === "wood" ? ["#e8c89a", "#c8a070"] : ["#fff0d0", "#d8c0a0"];
       for (let i = 0; i < 3; i++) add({ x: x - fx * 0.2 + rnd(-0.1, 0.1), y: y - fy * 0.2, vx: -fx * rnd(0.3, 1.2) + rnd(-0.3, 0.3), vy: -fy * 0.4, vz: rnd(6, 16), g: ground === "grass" ? 80 : 10, life: rnd(260, 460), col: cols[i % 2], w: i ? 2 : 1, h: i ? 2 : 1 });
     },
+    /** Tyres: tracks in the snow, spray off a wet road, dust off grass and sand, rubber left in a hard turn. */
+    wheel(x: number, y: number, ux: number, uy: number, v: number, ground: Ground, slide: boolean, half: number): void {
+      const bx = x - ux * 0.55,
+        by = y - uy * 0.5;
+      for (const s of half ? [-half, half] : [0]) {
+        const px = bx - uy * s,
+          py = by + ux * s * 0.8;
+        if (ground === "snow") add({ x: px, y: py, col: "#93a8d6", w: 2, h: 2, life: 9000, flat: true });
+        else if (slide && ground !== "grass") add({ x: px, y: py, col: "#241a3a", w: 2, h: 2, life: 4200, flat: true });
+        if (calm) continue;
+        if (ground === "wet" && v > 1.5) for (let i = 0; i < (slide ? 4 : 2); i++) add({ x: px, y: py, vx: -ux * rnd(0.6, 2) + rnd(-0.8, 0.8), vy: -uy * rnd(0.4, 1.4) + rnd(-0.3, 0.3), vz: rnd(14, 20 + v * 6), g: 190, life: rnd(260, 420), col: i % 2 ? "#d8ecff" : "#8fc0f0" });
+        else if (ground === "grass" && v > 1) add({ x: px, y: py, vx: -ux * rnd(0.4, 1.4) + rnd(-0.5, 0.5), vy: -uy * rnd(0.2, 1), vz: rnd(14, 34), g: 120, life: rnd(260, 460), col: rnd(0, 1) < 0.5 ? "#7ccf62" : "#8a6a48", w: 2, h: 2 });
+        else if (slide && ground !== "snow") add({ x: px, y: py, vx: -ux * 0.4 + rnd(-0.3, 0.3), vz: rnd(4, 12), life: rnd(360, 640), col: rnd(0, 1) < 0.5 ? "#e8e0f0" : "#b8b0cc", w: 3, h: 3 });
+      }
+    },
+    /** Metal meets something that does not give: sparks, glass and a hard knock. */
+    crash(x: number, y: number, ux: number, uy: number, weight: number): void {
+      for (let i = 0; i < 10 + weight * 16; i++) add({ x, y, z: rnd(4, 16), vx: -ux * rnd(0.2, 3) + rnd(-1.6, 1.6), vy: -uy * rnd(0.2, 2) + rnd(-1, 1), vz: rnd(12, 62), g: 210, hops: 1, life: rnd(380, 820), col: ["#ffe08a", "#ffffff", "#ff9a3a", "#bfe8ff"][i % 4], w: i % 4 ? 1 : 2, h: i % 4 ? 1 : 2 });
+      if (!calm) this.kick(2 + weight * 5, 180 + weight * 220, Math.abs(ux) > 0.3 ? Math.sign(ux) : 0.3, Math.abs(uy) > 0.3 ? Math.sign(uy) : 0.2);
+    },
     /** Money: coins jump out of the hand that pays and into the one that is paid. */
     coins(x: number, y: number, amount: number, gain: boolean): void {
       const n = Math.max(1, Math.min(10, Math.round(Math.log2(Math.abs(amount) + 1.5))));

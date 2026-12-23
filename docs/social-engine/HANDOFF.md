@@ -47,6 +47,18 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   düğmeler yerinden oynamaz; dokununca ya da **Enter** ile yazı tamamlanır. `tests/feel.test.ts` ve
   `scripts/social-engine/moments.mjs` (bot koşar) arayüzde yalnız `transform` ve `opacity` oynadığını, hareketi azalt
   ayarında hiçbir şeyin oynamadığını sınar.
+- **E1 bitti (telefon ve tekerlek).** `sim/phone.ts` telefonun kurallarıdır: numara konuşarak alınır, yazan herkes
+  oyunun kendi kurallarıyla yazar (selam, davet, borç, iş, kira, dolandırıcı, gece işi); verilen söz tutulur, çünkü karşıdaki
+  gerçekten çay ocağına gidip bekler. İş Kapısı'nda paket (yaya), kurye (tekerlek), nakliye (araba) ve vardiya vardır.
+  `sim/wheels.ts` araçtır: yön, hız, ağırlık, yakıt, hasar, sigorta, ehliyet, çevirme, kaza, çalma, ilan; rıhtımda kiralık,
+  Yokuş Han'da galeri, Tulumba Sokak'ta pompa (`ROAD`). `sim/group.ts` mahalle grubudur: hiçbir şey saklamaz, dünyayı
+  değiştirmez, konuşma tarihten çıkar. Ekran `ui/phone.ts`'tedir. Araçlar `render/wheels.ts`'te küçük bloklardan kurulur ve
+  24 yönde bir kez çizilir. Bu aşamadan sonra eklenen bütün şans **`w.rng2`** akışından çekilir (`core/rng.ts: rnd2, rint2,
+  pick2`): eski sistemlerin günü yeni özellik yüzünden değişmesin diye; yeni kod `rnd` kullanmamalı. Dokunarak sürüşü
+  `sim/autopilot.ts: driveTo` yapar: güney şeridi tutar, yayaya yavaşlar ve korna çalar, köprüde tramvaya yol verir.
+  Kayıt sürümü 11'dir; 9 ve 10 açılır (`sim/save.ts: bringForward` eksik ne varsa verir). `tests/fixtures/life-v10.json`
+  eski kodla üretilmiş gerçek bir sürüm 10 hayatıdır. `scripts/social-engine/road.mjs` telefonu ve yolu elle kullanır gibi sınar.
+  Ek ve saat ekleri tek yerdedir: `core/suffix.ts` ("Tarık'ı", "18:30'da").
 - Bu aşamalarda düzeltilen hatalar: W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
@@ -76,7 +88,7 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 |---|---|
 | `core/` | Zaman (`time.ts`), para, rastgelelik, tipler, mevsim takvimi (`season.ts`) |
 | `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 43 kişi) |
-| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 10`), `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (altı hikâye zinciri, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
+| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `phone.ts`, `group.ts`, `wheels.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (altı hikâye zinciri, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
 | `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
 | `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `index.html`, `styles.css` |
 | `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `selvili.test.ts`, `mood.test.ts` |

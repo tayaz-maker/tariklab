@@ -141,7 +141,7 @@ const BLOCK: Record<string, number> = {
   stall: 1, goal: 1, fence: 1, oven: 1,
   tree: 1, statue: 1, cart: 1, crate: 1, books: 1, table: 1, ttable: 1, counter: 1, shelf: 1, fridge: 1,
   bed: 1, sofa: 1, wardrobe: 1, stove: 1, booth: 1, barrier: 1, cathouse: 1, trays: 1, samovar: 1, planter: 1,
-  bikes: 1, kitchen: 1, atm: 1, chair: 2, stool: 2, bench: 2,
+  bikes: 1, kitchen: 1, atm: 1, pump: 1, rack: 1, chair: 2, stool: 2, bench: 2,
 };
 function prop(k: string, x: number, y: number, a = 0): void {
   PROPS.push({ k, x, y, a });
@@ -349,9 +349,11 @@ prop("stool", 43, 22);
 spot("w.kayik", "work", 43.5, 22.5, 1, 0, true);
 prop("booth", 26, 27);
 prop("atm", 30, 24);
+prop("rack", 34, 24, 0); // scooters for hire, under a bit of canvas
+prop("rack", 35, 24, 1);
 
 // ---- Değirmenaltı: street furniture, the park, the quay ------------------------------------
-[[54, 12], [61, 12], [70, 12], [79, 12]].forEach(([x, y], i) => prop("tree", x, y, i + 9));
+[[54, 13], [61, 13], [70, 13], [79, 13]].forEach(([x, y], i) => prop("tree", x, y, i + 9));
 [[62, 15], [66, 14], [69, 17], [61, 20], [65, 22], [69, 21], [64, 18]].forEach(([x, y], i) => prop("tree", x, y, i + 14));
 bench("bp1", 63, 16, "y");
 bench("bp2", 67, 19, "y");
@@ -367,6 +369,7 @@ prop("planter", 58, 20, 0);
 prop("planter", 82, 13, 0);
 prop("bikes", 59, 16);
 prop("atm", 58, 24);
+prop("pump", 67, 8); // the old kerb-side petrol pump at the mouth of Tulumba Sokak
 prop("cathouse", 71, 22);
 [[53, 26], [61, 26], [70, 26], [79, 26]].forEach(([x, y], i) => spot(`fish${i + 8}`, "fish", x + 0.5, y + 0.62, 0, 1));
 spot("meet4", "meet", 56.5, 22.5, 1, -1);
@@ -405,7 +408,7 @@ for (let x = 107; x < 117; x++) if (x !== 111 && x !== 112) {
   spot(`pitch${i}`, "pitch", x, y, i < 4 ? 1 : -1, 0),
 );
 // street furniture
-[[90, 12], [98, 12], [106, 12], [114, 12]].forEach(([x, y], i) => prop("tree", x, y, i + 21));
+[[90, 13], [98, 13], [106, 13], [114, 13]].forEach(([x, y], i) => prop("tree", x, y, i + 21));
 [[86, 22], [104, 22], [104, 14]].forEach(([x, y], i) => prop("tree", x, y, i + 25));
 bench("bs3", 85, 16, "x");
 bench("bs4", 85, 20, "x");
@@ -437,6 +440,9 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "hamam", label: "Çifte Hamam'a gir", x: 90.5, y: 9.5 },
   { id: "muhtar", label: "Muhtarlığa gir", x: 98.5, y: 9.5 },
   { id: "halisaha", label: "Halı sahaya git", x: 111.5, y: 13.5 },
+  { id: "kiralik", label: "Scooter kirala", x: 34.9, y: 25.45 },
+  { id: "benzin", label: "Pompaya yanaş", x: 66.7, y: 9.6 },
+  { id: "galeri", label: "Yokuş Oto Galeri'ye gir", x: 117.5, y: 9.6 },
   // the tram stops, on the north pavement of the street (sim/tram.ts keeps the same list)
   ...TRAM_XS.map((x) => ({ id: "tramvay", label: "Tramvaya bin", x, y: 9.5 })),
 ];

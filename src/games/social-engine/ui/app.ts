@@ -17,9 +17,12 @@ import { openingStart } from "../sim/opening.ts";
 import { findPath } from "../sim/path.ts";
 import { mountCreator } from "./creator.ts";
 import { cityAt, cityX, drawCity, drawMini, placeIcon, places, type Mark } from "./citymap.ts";
-import { icon, iconUrl, logo, paintIcons } from "./icons.ts";
+import { icon, iconCanvas, iconUrl, logo, paintIcons } from "./icons.ts";
 import { createStick, hostInsets, watchHand, watchPicture } from "./touch.ts";
-import { steerTo } from "../sim/autopilot.ts";
+import { driveTo, steerTo } from "../sim/autopilot.ts";
+import { hangUp, sender, unread } from "../sim/phone.ts";
+import { KINDS, ROAD, horn, rideOf, roadNear } from "../sim/wheels.ts";
+import { carPic, phonePage, phonePress, tel } from "./phone.ts";
 import { OLD_SAVE, listSlots, readSlot, slotOk, writeSlot, type Storage } from "../sim/save.ts";
 import { BIO } from "../world/lines.ts";
 import { brawlPose, createRenderer, type View } from "../render/renderer.ts";
@@ -99,7 +102,8 @@ function zoomTo(z: number): void {
   clearTimeout(zoomSaveAt);
   zoomSaveAt = window.setTimeout(() => store.setItem(ZOOM_KEY, zoomGoal.toFixed(3)), 300);
 }
-let zoomMood = 1;
+let zoomMood = 1,
+  zoomRide = 1;
 // photograph mode: the game stands still while the player picks the hour, the weather, the season and the frame
 let photo: { tod: number; weather: "clear" | "cloudy" | "rain"; season: number; x: number; y: number; zoom: number; save: boolean; people: boolean } | null = null;
 const PHOTO_SEASONS: [number, number][] = [[0, 0], [4, 22], [7, 15], [10, 28], [1, 15]];
@@ -154,7 +158,13 @@ function remember(w: World): void {
 
 /** Set the player walking to a spot; `aim` is what to do on getting there. */
 function walk(w: World, x: number, y: number, aim: Aim | null = null): void {
-  const p = w.player;
+  const p = w.player,
+    c = rideOf(w);
+  if (c) {
+    // at the wheel one drives as near as the road goes; the last steps are walked
+    [x, y] = roadNear(c.k, x, y);
+    aim = { kind: "at", x, y };
+  }
   auto = { x, y, aim, run: Math.hypot(x - p.x, y - p.y) > 5, still: 0, lx: p.x, ly: p.y };
 }
 
@@ -211,13 +221,13 @@ function applyInput(w: World): void {
       }
       if (auto) {
         if (p.moving && !p.done.adim && ++carried > 260) p.done.adim = 1; // happy to be walked: the lesson can go
-        const there = near || steerTo(w, a.x, a.y, a.run);
-        // half a second without getting anywhere is as close as it goes
+        const there = p.on !== null ? driveTo(w, a.x, a.y) : near || steerTo(w, a.x, a.y, a.run);
+        // half a second without getting anywhere is as close as it goes (a machine needs a moment longer to come round)
         if (Math.hypot(p.x - a.lx, p.y - a.ly) > 0.015) a.still = 0;
         else a.still++;
         a.lx = p.x;
         a.ly = p.y;
-        if (there || a.still > 10) {
+        if (there || a.still > (p.on !== null ? 34 : 10)) {
           arrived = a.aim;
           auto = null;
         }
@@ -245,6 +255,10 @@ function lookAhead(w: World, now: number): void {
 }
 /** Walk to what the card says, and do it on getting there. */
 function goThere(w: World, to: Lead | Need | null): void {
+  if (to && "app" in to && to.app && !to.at) {
+    tel.app = to.app;
+    return openPanel("phone");
+  }
   if (!to?.at) return;
   walk(w, to.at[0], to.at[1], to.npc ? { kind: "npc", id: to.npc } : { kind: "at", x: to.at[0], y: to.at[1] });
 }
@@ -284,6 +298,10 @@ function openNear(x: number, y: number, room: number): [number, number] | null {
 
 /** A finger or the mouse on the street: go there, or go up to whoever or whatever was touched and deal with it. */
 function tapWorld(w: World, tx: number, ty: number): void {
+  if (w.player.on !== null) {
+    // at the wheel a touch is only ever a place to drive to
+    return walk(w, tx, ty);
+  }
   const p = w.player,
     here = roomAt(Math.floor(p.x), Math.floor(p.y)),
     slack = document.body.hasAttribute("data-touch") ? 0.85 : 0.6;
@@ -464,10 +482,13 @@ function frame(now: number): void {
     return [p[0] + (x - p[0]) * alpha, p[1] + (y - p[1]) * alpha];
   };
   // a phone shows about ten cells across, a desk as many as its height allows
-  const base = Math.max(1, Math.min(2.4, window.innerHeight / 620, window.innerWidth / 390));
+  const wheel = mode === "play" ? rideOf(w) : null,
+    base = Math.max(1, Math.min(2.4, window.innerHeight / 620, window.innerWidth / 390));
+  // from the saddle one wants to see further
+  zoomRide += ((wheel ? (window.innerWidth < 700 ? 0.7 : 0.8) : 1) - zoomRide) * (1 - Math.exp(-dt / 500));
   zoomUser += (zoomGoal - zoomUser) * (1 - Math.exp(-dt / 90));
   if (Math.abs(zoomGoal - zoomUser) < 1e-3) zoomUser = zoomGoal;
-  view.zoom = base * zoomUser;
+  view.zoom = base * zoomUser * zoomRide;
   if (mode === "play") {
     let [x, y] = at("player", w.player.x, w.player.y);
     // the camera has a mind: it leans in on a conversation and frames both speakers, comes closer indoors,
@@ -507,11 +528,16 @@ function frame(now: number): void {
     } else if (talkTo) {
       x = (x + talkTo.x) / 2;
       y = (y + talkTo.y) / 2 + (innerWidth < 700 ? 3 : 1.4);
+    } else if (wheel) {
+      // the road ahead matters more than the road behind
+      const far = innerWidth < 700 ? 0.34 : 0.6;
+      x += Math.cos(wheel.a) * wheel.v * far;
+      y += Math.sin(wheel.a) * wheel.v * far * 0.9;
     } else if (w.player.moving && !inside) {
       x += w.player.fx * 0.55;
       y += w.player.fy * 0.55;
     }
-    const k = 1 - Math.exp(-dt / (onTram !== null ? 90 : talkTo ? 260 : 150));
+    const k = 1 - Math.exp(-dt / (onTram !== null ? 90 : talkTo ? 260 : wheel ? 210 : 150));
     view.x += (x - view.x) * k;
     view.y += (y - view.y) * k;
     target = w.fight ? null : findTarget(w);
@@ -565,6 +591,7 @@ function frame(now: number): void {
     if (drawMs.length > 240) drawMs.shift();
   }
   audio.update(w, mode === "play" && !paused, now);
+  audio.engine(wheel && !paused && !w.over ? wheel.k : null, wheel ? wheel.v / KINDS[wheel.k].top : 0, now);
   if (mode === "play") {
     if (now - lastHud > 120) {
       lastHud = now;
@@ -572,6 +599,14 @@ function frame(now: number): void {
     }
     feel.watch(w, now);
     talkUi(w, now);
+    if (panel === "phone" && w.player.phone.call) {
+      // the face on the line: it speaks for as long as its words take to say
+      const cv = document.getElementById("ph-face") as HTMLCanvasElement | null,
+        n = w.npcs.find((q) => q.id === w.player.phone.call!.who),
+        t = w.player.phone.call.text,
+        speaking = now - callAt < t.length * 34;
+      if (cv && n) drawFace(cv, n.look, moodOf(t, ""), speaking ? [1, 2, 1, 0][Math.floor(now / 85) % 4] : 0, !speaking && (now / 3100) % 1 < 0.05);
+    }
     pointWay(w);
     autosave(w);
   }
@@ -638,7 +673,7 @@ function hud(w: World, now: number): void {
     onIt = !!e && lead?.npc === e.to,
     steps = lead?.at ? Math.round(Math.hypot(lead.at[0] - p.x, lead.at[1] - p.y)) : 0,
     card = lead
-      ? `<span><small>${esc(lead.chapter)}${onIt ? ` · ${tl(e.pay)} · ${e.due - m} dk` : ""}</small>${esc(lead.text)}</span>${lead.at ? `<em>${icon("git", 1.5)}${steps > 3 ? `${steps} m` : ""}</em><kbd>G</kbd>` : ""}`
+      ? `<span><small>${esc(lead.chapter)}${onIt ? ` · ${tl(e.pay)} · ${e.due - m} dk` : ""}</small>${esc(lead.text)}</span>${lead.at ? `<em>${icon("git", 1.5)}${steps > 3 ? `${steps} m` : ""}</em><kbd>G</kbd>` : lead.app ? `<em>${icon("telefon", 1.5)}</em><kbd>G</kbd>` : ""}`
       : "<span><small>Mahallenin büyüğü</small>Daramcık senin mahallen.</span>";
   if (goal.dataset.h !== card) {
     // a new line on the card is worth a second look
@@ -646,7 +681,8 @@ function hud(w: World, now: number): void {
     goal.dataset.h = card;
     goal.dataset.t = lead?.text ?? "";
     goal.innerHTML = card;
-    goal.classList.toggle("still", !lead?.at);
+    goal.classList.toggle("still", !lead?.at && !lead?.app);
+    document.querySelector('.keys [data-key="KeyT"]')!.classList.toggle("lead", !!lead?.app);
     if (fresh) {
       goal.classList.remove("fresh");
       void goal.offsetWidth;
@@ -687,8 +723,40 @@ function hud(w: World, now: number): void {
     $("feed").innerHTML = html;
   }
   $("feed").hidden = !!w.convo;
+  // the telephone: what has not been read, and the last of it for a moment at the top of the street
+  const ph = p.phone,
+    fresh = unread(w),
+    badge = $("tel-badge"),
+    newest = ph.msgs[ph.msgs.length - 1];
+  badge.hidden = !fresh;
+  if (badge.textContent !== String(fresh)) badge.textContent = String(fresh);
+  if (pinged < 0) pinged = newest?.id ?? 0;
+  if (newest && newest.id > pinged && !p.sleepUntil) {
+    pinged = newest.id;
+    if (!newest.read) {
+      pingUntil = now + 6500;
+      pingFrom = newest.from;
+      $("ping").innerHTML = `${icon("mesaj", 1.5)}<span><b>${esc(sender(w, newest.from))}</b>${esc(newest.text)}</span>`;
+      $("ping").classList.remove("in");
+      void $("ping").offsetWidth;
+      $("ping").classList.add("in");
+      audio.ui.ping();
+    }
+  }
+  $("ping").hidden = now > pingUntil || !!w.convo || !!panel || !!w.fight;
+  // at the wheel
+  const c = rideOf(w);
+  $("dash").hidden = !c || !!w.convo;
+  $("horn").hidden = !c || !!w.convo || !touching();
+  if (c) {
+    $("dash-v").textContent = String(Math.round(c.v * 8.5));
+    $("dash-fuel").style.transform = `scaleX(${Math.max(0.02, c.fuel).toFixed(2)})`;
+    $("dash-fuel").classList.toggle("low", c.fuel < 0.15);
+    $("dash-cond").style.transform = `scaleX(${Math.max(0.02, c.cond / 100).toFixed(2)})`;
+    $("dash-cond").classList.toggle("low", c.cond < 35);
+  }
   // how to walk, shown until it has been done once
-  const teach = !p.done.adim && !w.convo && !panel && !p.sleepUntil && !w.fight && $("toast").hidden;
+  const teach = !p.done.adim && !c && !w.convo && !panel && !p.sleepUntil && !w.fight && $("toast").hidden;
   $("coach").hidden = !teach;
   $("coach-text").textContent = touching() ? "Çubuğu it, yürü" : "Yürü";
   $("stick").classList.toggle("teach", teach);
@@ -713,7 +781,7 @@ function hud(w: World, now: number): void {
   $("toast").hidden = now > toastUntil || !!w.convo;
   $("sleep").hidden = !(p.sleepUntil > 0);
   $("sleep").classList.toggle("ride", p.held === "tramvay");
-  $("sleep-label").textContent = p.held === "tramvay" && p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : p.held === "tramvay" ? `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}` : p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : p.held === "ibadet" ? "Huzur içinde…" : p.held === "dugun" ? "Düğün…" : p.held === "kurek" ? "Kar küreyorsun…" : p.held === "yemek" ? "Yemek pişiyor…" : p.held === "hamam" ? "Hamamdasın…" : p.held === "halisaha" ? "Maçtasın…" : p.held === "pazar" ? "Pazarda tezgâh başındasın…" : "Uyuyorsun…";
+  $("sleep-label").textContent = p.held === "tramvay" && p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : p.held === "tramvay" ? `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}` : p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : p.held === "ibadet" ? "Huzur içinde…" : p.held === "dugun" ? "Düğün…" : p.held === "kurek" ? "Kar küreyorsun…" : p.held === "yemek" ? "Yemek pişiyor…" : p.held === "hamam" ? "Hamamdasın…" : p.held === "halisaha" ? "Maçtasın…" : p.held === "pazar" ? "Pazarda tezgâh başındasın…" : p.held === "vardiya" ? "Vardiyadasın…" : "Uyuyorsun…";
   if (w.fight && panel !== "fight") openPanel("fight");
   else if (w.over && !w.fight && panel !== "over" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
@@ -728,11 +796,15 @@ function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "bed") return { icon: "uyu", verb: t.label.split(" · ")[0], of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "fish") return /^Kova/.test(t.label) ? { icon: "olta", verb: "Dolu", of: touching() ? "önce balığı sat" : t.label } : { icon: "olta", verb: "Olta at", of: touching() ? "" : t.label };
   if (t.kind === "cook") return { icon: "pisir", verb: "Pişir", of: touching() ? t.label.split(" · ")[1] : t.label };
-  const svcDeed: Record<string, [string, string]> = { atm: ["atm", "ATM"], tramvay: ["bin", "Bin"], keten: ["cal", "Çal"], halisaha: ["hedef", "Git"] };
+  if (t.kind === "job") return { icon: "is", verb: t.label.split(" · ")[0].replace(/^(Paketi |Eşyaları |Teslim )/, "").replace(/^./, (x) => x.toLocaleUpperCase("tr")), of: touching() ? t.label.split(" · ")[1] : t.label };
+  if (t.kind === "wheels") return { icon: "arac", verb: "Bin", of: touching() ? t.label.split(" · ")[1] : t.label };
+  if (t.kind === "steal") return { icon: "cal", verb: "Zorla", of: touching() ? t.label.split(" · ")[0] : t.label };
+  if (t.kind === "off") return { icon: "kalk", verb: "İn", of: touching() ? "" : t.label };
+  const svcDeed: Record<string, [string, string]> = { benzin: ["benzin", "Benzin"], kiralik: ["arac", "Kirala"], galeri: ["arac", "Gir"], atm: ["atm", "ATM"], tramvay: ["bin", "Bin"], keten: ["cal", "Çal"], halisaha: ["hedef", "Git"] };
   const [ic, verb] = svcDeed[t.id] ?? ["gir", "Gir"];
   return { icon: ic, verb, of: touching() ? (SVC_SHORT[t.id] ?? "") : t.label };
 }
-const SVC_SHORT: Record<string, string> = { pasaj: "Sahaf Pasajı", eczane: "Eczane", keten: "arka kapı", gece: "Yıldız Pavyon", kahve: "Kıraathane", karakol: "Karakol", ibadet: "Cami", hamam: "Çifte Hamam", muhtar: "Muhtarlık", halisaha: "halı saha", tramvay: "tramvaya" };
+const SVC_SHORT: Record<string, string> = { pasaj: "Sahaf Pasajı", eczane: "Eczane", keten: "arka kapı", gece: "Yıldız Pavyon", kahve: "Kıraathane", karakol: "Karakol", ibadet: "Cami", hamam: "Çifte Hamam", muhtar: "Muhtarlık", halisaha: "halı saha", tramvay: "tramvaya", kiralik: "scooter", galeri: "Oto Galeri", benzin: "pompa" };
 const touching = (): boolean => document.body.hasAttribute("data-touch");
 function setIcon(el: HTMLElement, name: string): void {
   if (el.dataset.n === name) return;
@@ -741,12 +813,22 @@ function setIcon(el: HTMLElement, name: string): void {
 }
 
 /** The neighbours being looked for, as marks for the maps. */
+const faces = new Map<string, HTMLCanvasElement>();
 const mapMarks = (w: World): Mark[] => {
   const marks = marksOf(w),
     out = Object.keys(marks).flatMap((id): Mark[] => {
       const n = w.npcs.find((x) => x.id === id)!;
       return n.hidden || id === lead?.npc ? [] : [{ x: n.x, y: n.y, col: marks[id] }];
     });
+  // whoever has said where they are, and what the player has parked
+  for (const [id, until] of Object.entries(w.player.phone.seen)) {
+    const n = w.npcs.find((q) => q.id === id);
+    if (!n || until <= minuteOf(w) || n.hidden) continue;
+    let pic = faces.get(id);
+    if (!pic) faces.set(id, (pic = portrait(n.look).canvas()));
+    out.push({ x: n.x, y: n.y, col: "#5fd07a", pic });
+  }
+  for (const c of w.player.cars) if (!c.towed && c.id !== w.player.on) out.push({ x: c.x, y: c.y, col: "#4fe3e0", pic: iconCanvas("arac") });
   if (lead?.at) out.push({ x: lead.at[0], y: lead.at[1], col: "#ffc93f", goal: true });
   return out;
 };
@@ -876,7 +958,7 @@ const pitchOf = (n: { id: string; age: number; look: { style: number } }): numbe
 function optIcon(id: string, label: string): string {
   if (label.includes("🎲")) return "zar";
   const kind = id.split(":")[0];
-  return ({ bye: "cik", small: "konus", about: "kisi", news: "haber", buy: "cep", erzak: "tokluk", job: "is", pazarIs: "is", shovel: "is", give: "is", sell: "para", rent: "para", treat: "cay", story: "yildiz", love: "saglik" } as Record<string, string>)[kind] ?? "konus";
+  return ({ bye: "cik", small: "konus", about: "kisi", news: "haber", buy: "cep", erzak: "tokluk", job: "is", pazarIs: "is", shovel: "is", give: "is", sell: "para", rent: "para", treat: "cay", story: "yildiz", love: "saglik", numara: "telefon", yol: "polis" } as Record<string, string>)[kind] ?? "konus";
 }
 
 /** Choose a conversation option and show what it changed as rising text in the world. */
@@ -911,6 +993,7 @@ $("talk-opts").addEventListener("click", (e) => {
 
 // ---- panels --------------------------------------------------------------------------------
 function closePanel(): void {
+  if (panel === "phone" && world) hangUp(world);
   panel = null;
   paused = false;
   $("panel").hidden = true;
@@ -953,7 +1036,7 @@ function counterPage(w: World): [string, boolean] {
       ${table(v.lines)}
       ${v.closed ? `<p class="shut">${esc(v.closed)}</p>` : ""}
       ${needs ? `<label class="field amount">Tutar ya da miktar<input id="svc-amount" inputmode="decimal" autocomplete="off" placeholder="örn. 250" value="${esc(svc.amount)}" /></label>` : ""}
-      ${v.groups.map((g) => `<h3>${esc(g.title)}</h3>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}>${esc(a.label)}${a.amount ? ` <small>${esc(a.amount)}</small>` : ""}${a.off ? ` <small>· ${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
+      ${v.groups.map((g) => `<h3>${esc(g.title)}</h3>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${/^(al|kirala):/.test(a.id) && ROAD.has(svc.id) ? ` class="ware"` : ""}>${/^(al|kirala):/.test(a.id) && ROAD.has(svc.id) ? carPic(a.id.split(":")[1], 1) : ""}${esc(a.label)}${a.amount ? ` <small>${esc(a.amount)}</small>` : ""}${a.off ? ` <small>· ${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
     needs,
   ];
 }
@@ -982,7 +1065,7 @@ function book(w: World, tab: string): string {
       left = p.rent.due - m0;
     lead = leadOf(w);
     body = `<h2>Defter</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"]])}
-      ${lead ? `<div class="now">${icon("hedef", 2)}<span><small>Sırada</small><b>${esc(lead.text)}</b></span>${lead.at ? `<button class="btn primary" data-a="go">Git</button>` : ""}</div>` : ""}
+      ${lead ? `<div class="now">${icon("hedef", 2)}<span><small>Sırada</small><b>${esc(lead.text)}</b></span>${lead.at || lead.app ? `<button class="btn primary" data-a="go">${lead.at ? "Git" : "Telefonu aç"}</button>` : ""}</div>` : ""}
       ${CHAPTERS.slice(Math.max(0, at - 1), at + 2).map((ch) => `<h3>${esc(ch)}</h3>${GOALS.filter((g) => g.chapter === ch).map((g) => `<div class="check ${goalMet(w, g) ? "done" : ""}"><i></i><span>${esc(g.text(w))}</span></div>`).join("")}`).join("")}
       ${at + 2 < CHAPTERS.length ? `<p class="note">Daha ileride ${CHAPTERS.length - at - 2} bölüm daha var.</p>` : ""}
       <h3>Hesap</h3><div class="times"><span>Cüzdan ${tl(p.money)}</span><span>Banka ${tl(p.fin.bank)}</span><span>Net varlık ${tl(netWorth(w))}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${p.done.errand ?? 0}</span><span>${p.rent.owed ? `Kira borcu ${tl(p.rent.owed)}` : p.home.rent ? `Kiraya ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat` : "Kira yok"}</span></div>
@@ -1047,6 +1130,15 @@ function openPanel(name: string, tab = "goals"): void {
     if (needs && !touching()) $<HTMLInputElement>("svc-amount").focus();
     crossOut(el);
     return;
+  } else if (name === "phone") {
+    const at = el.querySelector(".ph-body")?.scrollTop ?? 0,
+      same = el.querySelector<HTMLElement>(".ph-screen")?.dataset.app === (w.player.phone.call ? "call" : tel.app);
+    el.innerHTML = phonePage(w);
+    const body = el.querySelector<HTMLElement>(".ph-body");
+    if (body) body.scrollTop = "end" in body.dataset ? body.scrollHeight : same ? at : 0;
+    if (!same) el.querySelector(".ph-screen")!.classList.add("turn");
+    callAt = performance.now();
+    return;
   } else if (name === "fight") {
     const f = w.fight;
     if (!f) return closePanel();
@@ -1092,6 +1184,8 @@ function openPanel(name: string, tab = "goals"): void {
     el.innerHTML = `<div class="sheet card"><h2>Nasıl oynanır</h2>
       <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Telefonda sol alttaki çubukla yürürsün; sonuna kadar itersen koşar. Yere, bir insana ya da bir dükkâna dokunursan karakterin oraya kendisi gider.</p>
       <h3>Sıradaki iş</h3><p>Sol üstteki kart ne yapacağını söyler; yerdeki sarı ışıklar, sarı ok ve haritadaki işaret yerini gösterir. Karta dokun ya da <b>G</b>'ye bas: karakterin oraya yürür. Konuşurken sarı düğme o işi ilerletir. İşaretleri Mola menüsünden kapatabilirsin.</p>
+      <h3>Telefon</h3><p><b>T</b> ile açılır. Selamlaştığın insanlardan numara istersin; sonra arar, nerede olduklarını sorar, çaya çağırırsın. Verdiğin sözü tut: karşındaki gerçekten gidip bekler. <b>İş Kapısı</b>'na gün boyu iş düşer: yakın paketler yürüyerek, kurye işleri tekerlekle, nakliye arabayla. <b>Bankam</b>'dan kira gönderilir.</p>
+      <h3>Tekerlek</h3><p>Rıhtımda günlük scooter kiralanır; Yokuş Oto Galeri satar, tamir eder. Aracın yanında <b>E</b> bindirir, durunca <b>E</b> indirir; <b>WASD</b> ya da çubukla gideceğin yönü gösterirsin, <b>boşluk</b> kornadır. Yağmurda ve karda kayar, benzini biter (pompa Tulumba Sokak'ın ağzında), yayaya çarparsa hayat değişir. Ehliyetin yoksa polise görünme.</p>
       <h3>Harita</h3><p>Köşedeki küçük haritaya dokun ya da <b>M</b>'ye bas: bütün mahalle açılır. Bir yere dokununca oraya yürürsün.</p>
       <h3>Defter</h3><p><b>J</b> ile açılır; altı sayfası var: Bugün, Ben, Yetenek, Cep, Hayat, Mahalle. <b>C</b> doğrudan Cep'i, <b>H</b> Hayat'ı, <b>K</b> Yetenek'i açar.</p>
       <h3>Yakınlaştırma</h3><p>Fare tekerleği, iki parmakla sıkıştırma, <b>+</b> ve <b>−</b> tuşları ya da Mola menüsündeki düğmeler görüntüyü yaklaştırıp uzaklaştırır. <b>0</b> eski boyuna döndürür. Seçimin bu cihazda hatırlanır.</p>
@@ -1162,6 +1256,17 @@ $("panel").addEventListener("click", (e) => {
   const a = b.dataset.a;
   audio.ui.pick();
   if (b.dataset.z) return zoomBy(b.dataset.z);
+  if (b.dataset.ph) {
+    const ask = phonePress(world, b.dataset.ph);
+    if (ask?.close) return closePanel();
+    if (ask?.panel) return ask.panel === "journal" ? openPanel("journal", page) : openPanel(ask.panel);
+    if (ask?.walk) {
+      closePanel();
+      return walk(world, ask.walk[0], ask.walk[1], { kind: "at", x: ask.walk[0], y: ask.walk[1] });
+    }
+    if (world.player.phone.call && b.dataset.ph.startsWith("ara")) audio.ui.ring();
+    return openPanel("phone");
+  }
   if (b.dataset.place) {
     const q = places(world).find((x) => x.id === b.dataset.place)!;
     closePanel();
@@ -1263,6 +1368,9 @@ function begin(w: World): void {
   lastArea = "";
   lastAutosaveHour = -1;
   toastTick = w.toast ? w.toast.tick : -1;
+  pinged = -1;
+  pingUntil = 0;
+  tel.app = "home";
   view.x = w.player.x;
   view.y = w.player.y;
   $("title").hidden = true;
@@ -1324,7 +1432,17 @@ function press(w: World, code: string): boolean {
   if (code === "KeyE") {
     const t = findTarget(w);
     if (t?.kind === "svc") openService(t.id);
+    else if (t?.kind === "steal") openService("suc");
     else interact(w);
+    return true;
+  }
+  if (code === "KeyT") {
+    tel.app = "home";
+    openPanel("phone");
+    return true;
+  }
+  if (code === "Space" && w.player.on !== null) {
+    honk(w);
     return true;
   }
   if (code === "KeyJ") {
@@ -1351,6 +1469,27 @@ function press(w: World, code: string): boolean {
   }
   return false;
 }
+function honk(w: World): void {
+  const before = w.player.phone.f.horn ?? 0;
+  horn(w);
+  if (w.player.phone.f.horn !== before) audio.ui.beep();
+}
+/** The last message shown at the top of the street, until when, and who it was from; when the present call began. */
+let pinged = -1,
+  pingUntil = 0,
+  pingFrom = "",
+  callAt = 0;
+$("horn").addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  if (world) honk(world);
+});
+$("ping").addEventListener("click", () => {
+  if (!ready()) return;
+  pingUntil = 0;
+  tel.app = "konu";
+  tel.arg = pingFrom;
+  openPanel("phone");
+});
 const ready = (): World | null => (mode === "play" && world && !photo && !panel && !world.convo ? world : null);
 $("prompt").addEventListener("click", (e) => {
   (e.currentTarget as HTMLElement).blur(); // so that Enter afterwards is the game's, not the button's
@@ -1415,6 +1554,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (panel) {
+    if (panel === "phone" && e.code === "KeyT") return closePanel();
     if (panel !== "svc" && (e.code === "KeyJ" || e.code === "Tab" || (panel === "map" && e.code === "KeyM"))) {
       e.preventDefault();
       closePanel();
@@ -1513,6 +1653,12 @@ if (qa) {
       fight: (foe: { name: string; skill: number; armed?: number }) => world && startFight(world, foe, "darp", false),
       mode: () => mode,
       errors: () => errors,
+      /** Open the telephone on a page, for looking it over. */
+      phone: (app = "home", arg = "") => {
+        tel.app = app;
+        tel.arg = arg;
+        openPanel("phone");
+      },
       /** What leaves a mark for a moment (render/fx.ts), and where the player's bed stands: for looking at both. */
       fx: () => renderer.fx,
       bed: () => (world ? Object.values(SPOTS).flatMap((q) => (q.t === "bed" && venueAt(q.x, q.y)?.id === homeOfTier(world!.player.home.tier) ? [[q.x, q.y]] : []))[0] : null),

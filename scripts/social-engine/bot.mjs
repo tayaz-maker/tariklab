@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { phoneChecks } from "./phone.mjs";
 import { eyesOnly } from "./eyes.mjs";
 import { momentChecks } from "./moments.mjs";
+import { roadChecks } from "./road.mjs";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -684,6 +685,7 @@ try {
   report.checks.phone = await phoneChecks(browser, base, out);
   report.checks.firstDay = await eyesOnly(browser, base, out);
   report.checks.moments = await momentChecks(browser, base, out);
+  report.checks.road = await roadChecks(browser, base, out);
 
   // ---- a player who once chose the old 3D view: the choice is forgotten and the game draws as usual ----
   {

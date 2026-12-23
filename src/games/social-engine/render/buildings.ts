@@ -55,7 +55,7 @@ export const STYLES: Record<string, Style> = {
   lale: { wall: "#f58fa0", trim: "#fff2d0", roof: "flat", top: "#a84a7a", shutter: "#a8304f", balcony: true, sign: ["LALE APT", "#7a1f3f", "#ffd8e0"] },
   selvi: { wall: "#8fd08a", trim: "#ffffff", roof: "tile", top: "#2f8a6a", shutter: "#1f6f4a", sign: ["KIRTASİYE", "#ffc93f", "#3a1f6a"], awning: ["#ffb52a", "#fff6df"], goods: "paper" },
   cinar: { wall: "#e8d070", trim: "#fff6df", roof: "flat", top: "#8a9a3a", balcony: true, shutter: "#6a7a2a", sign: ["ÇINAR APT", "#4f5a1a", "#fff6c0"] },
-  han: { wall: "#c9a0e0", trim: "#f6eaff", roof: "flat", top: "#7a5ab0", sign: ["YOKUŞ HAN", "#43257a", "#ffe9a8"], awning: ["#7f4fd0", "#fff6df"], goods: "cloth" },
+  han: { wall: "#c9a0e0", trim: "#f6eaff", roof: "flat", top: "#7a5ab0", sign: ["OTO GALERİ", "#43257a", "#ffe9a8"], awning: ["#7f4fd0", "#fff6df"], goods: "tools" },
 };
 
 export type Lit = { x: number; y: number; w: number; h: number; shop: boolean };

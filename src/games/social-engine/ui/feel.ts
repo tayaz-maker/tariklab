@@ -5,17 +5,20 @@ import type { World } from "../core/types.ts";
 import { dateOf, minuteOf } from "../core/time.ts";
 import { seasonShown } from "../core/season.ts";
 import { homeOfTier, isSheltered, T, tileAt, venueAt } from "../world/map.ts";
+import { KINDS, rideOf } from "../sim/wheels.ts";
 import { word } from "../render/font.ts";
 import { Pix, OUT, hex, lt } from "../render/pix.ts";
 import type { Fx, Ground } from "../render/fx.ts";
 import type { createAudio } from "./audio.ts";
 
-type Seen = { w: World; money: number; level: number; venue: string | null; over: boolean; toast: number };
+type Seen = { w: World; money: number; level: number; venue: string | null; over: boolean; toast: number; on: number | null; crash: number; a: number };
 
 export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; banner: HTMLElement; still: (v: boolean) => void }) {
   let was: Seen | null = null,
     foot = 0,
     stepAt = 0,
+    trackAt = 0,
+    screechAt = 0,
     bannerOff = 0,
     /** When the life on screen ended, in the page's own milliseconds; 0 while it goes on. */
     overAt = 0,
@@ -75,7 +78,7 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
       venue = venueAt(p.x, p.y)?.id ?? null;
     if (was?.w !== w) {
       // a life just begun or just loaded: nothing has happened yet
-      was = { w, money: p.money, level: p.rpg.level, venue, over: !!w.over, toast: w.toast?.tick ?? -1 };
+      was = { w, money: p.money, level: p.rpg.level, venue, over: !!w.over, toast: w.toast?.tick ?? -1, on: p.on, crash: p.phone.f.crash ?? 0, a: 0 };
       overAt = w.over ? now - 1e6 : 0;
       openAt = now;
       asleep = p.sleepUntil > 0 && !p.held;
@@ -85,12 +88,41 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
     o.still(still());
 
     // ---- feet ----
-    if (p.moving && !p.sleepUntil && now - stepAt > (p.run ? 240 : 360)) {
+    if (p.moving && p.on === null && !p.sleepUntil && now - stepAt > (p.run ? 240 : 360)) {
       stepAt = now;
       foot ^= 1;
       const g = ground(w, p.x, p.y);
       o.audio.ui.step(g, foot, p.run);
       o.fx.step(p.x, p.y, g, p.run, foot, p.fx, p.fy);
+    }
+
+    // ---- wheels ----
+    const c = rideOf(w);
+    if (p.on !== was.on) {
+      const k = c?.k ?? "";
+      if (p.on !== null) o.audio.ui.start(k !== "" && KINDS[k].two);
+      else o.audio.ui.getoff();
+      was.on = p.on;
+      was.a = c?.a ?? 0;
+    }
+    if (c && now - trackAt > 46) {
+      const g = ground(w, c.x, c.y),
+        swing = Math.abs(Math.atan2(Math.sin(c.a - was.a), Math.cos(c.a - was.a))) / Math.max(0.016, (now - trackAt) / 1000),
+        slide = c.v > 2.6 && swing > 2.4;
+      trackAt = now;
+      was.a = c.a;
+      if (c.v > 0.4) o.fx.wheel(c.x, c.y, Math.cos(c.a), Math.sin(c.a), c.v, g, slide, KINDS[c.k].two ? 0 : 0.3);
+      if (slide && g !== "grass" && g !== "snow" && now - screechAt > 420) {
+        screechAt = now;
+        o.audio.ui.skid(g === "wet");
+      }
+    }
+    const crash = p.phone.f.crash ?? 0;
+    if (crash !== was.crash) {
+      was.crash = crash;
+      const heavy = Math.min(1, 0.35 + (p.phone.f.fast ?? 0) / 9);
+      o.fx.crash(p.x + p.fx * 0.6, p.y + p.fy * 0.6, p.fx, p.fy, heavy);
+      o.audio.ui.crash(heavy);
     }
 
     // ---- doors ----

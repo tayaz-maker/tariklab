@@ -147,6 +147,27 @@ const DRAW: Record<string, (g: Pix) => void> = {
   is: (g) => {
     g.r(3, 5, 10, 9, C.brown).r(3, 5, 10, 2, lt(C.brown)).r(7, 5, 2, 9, C.gold).r(3, 9, 10, 1, C.gold).r(6, 3, 2, 2, C.gold).r(9, 3, 2, 2, C.gold);
   },
+  telefon: (g) => {
+    g.r(4, 1, 8, 14, C.ink).r(5, 2, 6, 12, C.violet).r(5, 3, 6, 8, C.cyan).r(5, 3, 3, 3, lt(C.cyan, 2)).r(6, 8, 4, 1, C.cream).r(6, 6, 3, 1, C.cream).r(7, 12, 2, 1, C.cream);
+  },
+  mesaj: (g) => {
+    g.r(2, 3, 12, 8, C.green).r(3, 2, 10, 10, C.green).r(4, 12, 3, 1, C.green).r(4, 13, 1, 1, C.green).r(3, 2, 10, 1, lt(C.green, 2)).r(5, 5, 6, 1, C.cream).r(5, 8, 4, 1, C.cream);
+  },
+  ara: (g) => {
+    g.rows(3, 3, ["ww........", "www.......", "www.......", ".ww.......", ".www......", "..www..w..", "...wwwwww.", "....wwwwww", "......www.", "..........",], { w: C.green });
+  },
+  arac: (g) => {
+    g.e(4, 12, 2.6, 2.6, C.grey).e(12.5, 12, 2.6, 2.6, C.grey).r(3, 7, 6, 4, C.red).r(3, 6, 5, 1, C.ink).r(8, 9, 3, 2, dk(C.red)).r(10, 5, 2, 6, C.red).r(9, 3, 3, 1, C.cream).r(11, 3, 1, 2, C.cream);
+  },
+  benzin: (g) => {
+    g.r(3, 2, 7, 12, C.red).r(4, 3, 5, 4, C.cream).r(3, 14, 8, 1, C.grey).r(11, 5, 1, 7, C.grey).r(12, 6, 1, 3, C.grey).r(10, 11, 2, 1, C.grey);
+  },
+  korna: (g) => {
+    g.r(2, 6, 3, 4, C.cream).r(5, 5, 2, 6, C.gold).r(7, 4, 2, 8, C.gold).r(9, 3, 2, 10, C.gold).r(9, 3, 2, 1, lt(C.gold, 2)).p(13, 5, C.pink).p(13, 8, C.pink).p(13, 11, C.pink).r(12, 8, 3, 1, C.pink);
+  },
+  polis: (g) => {
+    g.r(3, 5, 10, 3, C.blue).r(2, 8, 12, 2, C.ink).r(4, 3, 8, 2, C.blue).r(7, 4, 2, 2, C.gold).r(4, 10, 8, 4, C.skin).r(5, 11, 1, 1, C.ink).r(10, 11, 1, 1, C.ink);
+  },
   haber: (g) => {
     g.r(2, 3, 11, 10, C.cream).r(13, 6, 1, 7, dk(C.cream)).r(4, 5, 7, 2, C.ink).r(4, 8, 3, 3, C.cyan).r(8, 8, 4, 1, C.grey).r(8, 10, 4, 1, C.grey);
   },
@@ -155,6 +176,17 @@ const DRAW: Record<string, (g: Pix) => void> = {
 export type IconName = keyof typeof DRAW & string;
 const urls = new Map<string, string>();
 
+/** An icon as a canvas, for stamping on a map. */
+const stamps = new Map<string, HTMLCanvasElement>();
+export function iconCanvas(name: string): HTMLCanvasElement {
+  let cv = stamps.get(name);
+  if (!cv) {
+    const g = new Pix(16, 16);
+    DRAW[name]?.(g);
+    stamps.set(name, (cv = g.line(hex("#130b1b")).canvas()));
+  }
+  return cv;
+}
 /** An icon as a picture address for CSS or an <img>. Unknown names give an empty square, never an error. */
 export function iconUrl(name: string, line: Ink = hex("#130b1b")): string {
   let u = urls.get(name);

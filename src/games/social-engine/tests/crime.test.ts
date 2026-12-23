@@ -206,7 +206,7 @@ test("the counters describe themselves, and the lawyer's office works through th
   const w = beside(2);
   const v = serviceView(w, "suc");
   assert.equal(v.title, "Karanlık işler");
-  assert.equal(v.groups.length, 5);
+  assert.equal(v.groups.length, 6);
   assert.ok(v.groups.flatMap((g) => g.actions).every((a) => a.label.length > 0));
   assert.match(serviceAct(w, "avukat", "baro", 0), /Açık bir davan yok/);
   w.player.law.charges = [{ k: "darp", m: 0, proof: 0.8 }];
@@ -227,7 +227,7 @@ test("a save from before the character update is refused with a clear word; a cu
   const body = JSON.stringify(old);
   // the owner chose a clean start for the role-playing update: older lives are not carried over
   assert.throws(() => decodeSave(JSON.stringify({ game: "social-engine", v: 6, sum: hashStr(body), body })), /karakter güncellemesinden önceki/);
-  assert.equal(SAVE_VERSION, 10);
+  assert.equal(SAVE_VERSION, 11);
   const back = decodeSave(encodeSave(w));
   assert.equal(back.player.law.racon, 0);
   assert.deepEqual(back.player.law.charges, []);

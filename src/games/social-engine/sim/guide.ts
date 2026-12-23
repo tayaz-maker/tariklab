@@ -8,6 +8,7 @@ import { openingLead } from "./opening.ts";
 import { BUCKET, LANDLORD, atWork, dative, homeId, priceFor, tillOf, wantsRunner } from "./player.ts";
 import { groceryPrice } from "./selvili.ts";
 import { dueScene } from "./story.ts";
+import { NUMBER_AT, hasNumber, phoneLead } from "./phone.ts";
 import { tramRuns } from "./tram.ts";
 
 // What to do next, and where. The goals say it in words; this says it as a place on the ground, a neighbour to walk up
@@ -21,6 +22,8 @@ export type Lead = {
   text: string;
   /** Where to go; missing when there is nowhere to be sent just now. */
   at?: [number, number];
+  /** Not a place but a page of the telephone. */
+  app?: string;
   /** The neighbour to talk to there, or the counter to open. */
   npc?: string;
   svc?: string;
@@ -28,7 +31,7 @@ export type Lead = {
   opts?: string[];
 };
 
-type Place = Pick<Lead, "at" | "npc" | "svc" | "opts">;
+type Place = Pick<Lead, "at" | "npc" | "svc" | "opts" | "app">;
 const far = (w: World, x: number, y: number): number => Math.abs(x - w.player.x) + Math.abs(y - w.player.y);
 /** The nearest neighbour out and about whom `fit` accepts. */
 function nearest(w: World, fit: (n: Npc) => boolean, opts: string[] = []): Place | null {
@@ -80,7 +83,23 @@ const isNight = (w: World): boolean => {
   return t >= hm(20) || t < hm(5);
 };
 const jobs = (w: World): Place | null => (w.player.errand || !wantsRunner(w) ? null : nearest(w, (n) => atWork(n) && !!wantsRunner(w, n), ["job"]));
-const scene = (w: World): Place | null => nearest(w, (n) => !!dueScene(w, n), ["story:"]);
+/** Whoever has something to tell; if none of them is out just now, the nearest door one of them is behind. */
+const scene = (w: World): Place | null => {
+  const out = nearest(w, (n) => !!dueScene(w, n), ["story:"]);
+  if (out) return out;
+  let best: Place | null = null,
+    bd = 1e9;
+  for (const n of w.npcs) {
+    const b = n.hidden && dueScene(w, n) ? BUILDINGS.find((q) => q.id === n.hidden) : undefined,
+      d = b?.door ?? null,
+      to: [number, number] | null = d ? [d.out[0] + 0.5, d.out[1] + 0.5] : b?.res ? [b.res[0] + 0.5, b.res[1] + 0.5] : null;
+    if (to && far(w, to[0], to[1]) < bd) {
+      bd = far(w, to[0], to[1]);
+      best = { at: to };
+    }
+  }
+  return best;
+};
 /** Someone met but not yet a friend, and not already spoken to today. */
 const friend = (w: World): Place | null => {
   const day = dayOf(minuteOf(w));
@@ -114,6 +133,9 @@ const WHERE: Record<string, (w: World) => Place | null> = {
   tram: (w) => (tramRuns(minuteOf(w)) ? counter(w, "tramvay") : null),
   friends: friend,
   friends8: friend,
+  number: (w) => nearest(w, (n) => !hasNumber(w, n.id) && (n.rel.player ?? 0) >= NUMBER_AT, ["numara"]) ?? friend(w),
+  gig: () => ({ app: "is" }),
+  drive: (w) => counter(w, "kiralik"),
   rent,
   rents: rent,
   story: scene,
@@ -141,6 +163,9 @@ export function leadOf(w: World): Lead | null {
     const now = carry();
     if (now) return now;
   }
+  // work taken on the telephone, or somebody waiting at a table
+  const told = phoneLead(w);
+  if (told) return told;
   if (morning) {
     const n = w.npcs.find((q) => q.id === morning.id)!;
     return { id: "sabah", chapter: GOALS[0].chapter, text: morning.text, ...(visible(n) ? { at: [n.x, n.y] as [number, number], npc: n.id } : {}), opts: ["give", "story:"] };

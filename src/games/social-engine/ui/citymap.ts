@@ -7,7 +7,7 @@ import { TRAM_STOPS } from "../sim/tram.ts";
 import { iconUrl } from "./icons.ts";
 
 /** `goal`: the next thing to do, marked with an arrow rather than a ring. */
-export type Mark = { x: number; y: number; col: string; goal?: boolean };
+export type Mark = { x: number; y: number; col: string; goal?: boolean; /** A small picture in a frame instead of a ring: a friend's face, one's own scooter. */ pic?: HTMLCanvasElement };
 const COL = { sea: "#2380d8", deep: "#4aa4ea", yard: "#5f9a5a", cobble: "#e0c79a", road: "#6a5f94", alley: "#8f80b4", plaza: "#e6b880", quay: "#a4b8e4", pier: "#c4864a", grass: "#5cc052", bridge: "#d8c6a0", tea: "#d8704a", rail: "#e8e4fa" };
 const MARGIN = 6;
 const TOP = 1; // the hills behind the street hold nothing to walk to
@@ -77,6 +77,14 @@ function dots(c: CanvasRenderingContext2D, w: World, marks: Mark[], k: number, a
   for (const m of marks) {
     const [X, Y] = at(m.x, m.y),
       r = (4 + beat) * s;
+    if (m.pic) {
+      const z = Math.round(7 * Math.max(1, Math.round(s)));
+      sq(X, Y, z + 2 * s, "#130b1b");
+      sq(X, Y, z + s, m.col);
+      sq(X, Y, z, "#2a1d52");
+      c.drawImage(m.pic, Math.round(X - z), Math.round(Y - z), z * 2, z * 2);
+      continue;
+    }
     c.strokeStyle = m.col;
     c.lineWidth = 2 * s;
     if (m.goal) {
@@ -188,6 +196,9 @@ export function places(w: World): Place[] {
     { id: "olta", name: "Olta yeri", icon: "olta", x: 20.5, y: 26.4 },
     s("tramvay", "Tramvay durağı", "bin"),
     s("atm", "ATM", "atm"),
+    s("kiralik", "Kiralık scooter", "arac"),
+    s("galeri", "Oto galeri", "arac"),
+    s("benzin", "Benzinci", "benzin"),
     s("pasaj", "Sahaf Pasajı", "kitap"),
     s("eczane", "Eczane", "saglik"),
     s("kahve", "Kıraathane", "zar"),

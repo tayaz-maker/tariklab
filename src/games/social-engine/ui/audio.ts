@@ -5,6 +5,8 @@
 import type { World } from "../core/types.ts";
 import { hm, minuteOf, todOf } from "../core/time.ts";
 import { ferryAt } from "../sim/ferry.ts";
+import { tramCar, tramRuns } from "../sim/tram.ts";
+import { rideOf } from "../sim/wheels.ts";
 import { CANAL, venueAt } from "../world/map.ts";
 
 const STORE = "tariklab.social-engine.sound";
@@ -45,6 +47,8 @@ export function createAudio() {
     lastBeat = 0,
     lastCricket = 0,
     lastFerry = -1,
+    lastStop = -1,
+    lastBell = 0,
     lastHeld: string | null = null,
     noteIdx = 0,
     musicOn = true,
@@ -250,7 +254,84 @@ export function createAudio() {
     }
   }
 
+  /** The engine: two rough tones through a filter that opens with the speed, running for as long as one is ridden. */
+  let motor: { a: OscillatorNode; b: OscillatorNode; f: BiquadFilterNode; g: GainNode } | null = null;
+  function engine(kind: string | null, speed: number, now: number): void {
+    if (!ctx || !master) return;
+    if (!kind) {
+      motor?.g.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+      return;
+    }
+    if (!motor) {
+      const a = ctx.createOscillator(),
+        b = ctx.createOscillator(),
+        f = ctx.createBiquadFilter(),
+        g = ctx.createGain();
+      a.type = "sawtooth";
+      b.type = "square";
+      f.type = "lowpass";
+      f.Q.value = 1.6;
+      g.gain.value = 0;
+      a.connect(f);
+      b.connect(f);
+      f.connect(g).connect(master);
+      a.start();
+      b.start();
+      motor = { a, b, f, g };
+    }
+    const [base, reach, gears, vol] = ({ scooter: [58, 74, 1, 0.055], motor: [46, 62, 4, 0.075], araba: [33, 40, 3, 0.07], panelvan: [27, 32, 3, 0.085] } as Record<string, number[]>)[kind] ?? [40, 50, 2, 0.06],
+      g = speed * gears,
+      hz = base + reach * ((g % 1) * 0.75 + (Math.floor(g) / gears) * 0.5) + (speed < 0.03 ? Math.sin(now / 70) * 2.5 : 0),
+      t = ctx.currentTime;
+    motor.a.frequency.setTargetAtTime(hz, t, 0.05);
+    motor.b.frequency.setTargetAtTime(hz * 0.5, t, 0.05);
+    motor.f.frequency.setTargetAtTime(260 + speed * 900, t, 0.08);
+    motor.g.gain.setTargetAtTime(vol * (0.6 + speed * 0.6), t, 0.08);
+  }
+
   const ui = {
+    /** A message, and somebody's telephone ringing. */
+    ping: () => {
+      for (const [i, f] of [1319, 1760, 2093].entries()) tone(f, 0.09, 0.045, "triangle", 0, i * 0.075);
+      thud(180, 0.12, 0.12, "lowpass", 3); // it buzzes on the table
+    },
+    ring: () => {
+      for (const at of [0, 0.42]) for (let i = 0; i < 8; i++) tone(i % 2 ? 1175 : 988, 0.04, 0.03, "square", 1, at + i * 0.04);
+    },
+    /** The tram's foot bell. */
+    bell: (vol = 1, pan = 0) => {
+      for (const at of [0, 0.2]) {
+        tone(1480, 0.5, 0.06 * vol, "sine", 1, at, pan);
+        tone(2217, 0.34, 0.03 * vol, "sine", 1, at, pan);
+        thud(3200, 0.02, 0.05 * vol, "bandpass", 4, at);
+      }
+    },
+    beep: () => {
+      for (const f of [415, 523]) tone(f, 0.26, 0.06, "sawtooth", 1);
+    },
+    /** A kick-start that catches at the second try; or a car's door and its starter. */
+    start: (two: boolean) => {
+      if (two) for (const at of [0, 0.22]) {
+        thud(130, 0.1, 0.32, "lowpass", 2, at);
+        tone(58, 0.16, 0.08, "sawtooth", 1.6, at + 0.03);
+      }
+      else {
+        thud(120, 0.14, 0.5, "lowpass", 1);
+        for (let i = 0; i < 5; i++) tone(84 + i * 3, 0.07, 0.05, "square", 0.9, 0.2 + i * 0.08);
+      }
+    },
+    getoff: () => {
+      thud(150, 0.1, 0.34, "lowpass", 1.4);
+      thud(1900, 0.03, 0.1, "bandpass", 5, 0.09); // the stand goes down
+    },
+    skid: (wet: boolean) => {
+      thud(wet ? 2600 : 1500, 0.34, wet ? 0.09 : 0.12, "bandpass", wet ? 1 : 7);
+    },
+    crash: (weight = 0.5) => {
+      thud(120, 0.25, 0.5 + weight * 0.4, "lowpass", 0.8);
+      thud(2600, 0.3, 0.14 + weight * 0.16, "highpass", 0.7, 0.02);
+      for (let i = 0; i < 4; i++) tone(2400 + Math.random() * 1800, 0.12, 0.018, "triangle", 0.8, 0.05 + i * 0.05);
+    },
     open: () => tone(520, 0.07, 0.05, "triangle", 1.5),
     close: () => tone(420, 0.06, 0.04, "triangle", 0.7),
     pick: () => tone(660, 0.05, 0.04, "triangle"),
@@ -411,6 +492,19 @@ export function createAudio() {
       if (fer === 1 && lastFerry !== -1 && toSea < 26) ui.horn();
       lastFerry = fer;
     }
+    // the tram rings as it leaves a stop, and does not stop ringing at whoever is on its rails
+    if (tramRuns(m)) {
+      const car = tramCar(m + (w.tick % 20) / 20),
+        off = car.x - p.x,
+        near2 = Math.abs(off) < 14 && !inside,
+        c = rideOf(w),
+        coming = c && c.y > 10 && c.y < 11.9 && Math.abs(off) < 11 && Math.sign(tramCar(m + 1).x - car.x) === -Math.sign(off);
+      if (near2 && ((lastStop >= 0 && car.stop < 0) || (coming && now - lastBell > 1100))) {
+        lastBell = now;
+        ui.bell(coming ? 1.5 : Math.max(0.15, 1 - Math.abs(off) / 15), Math.max(-0.8, Math.min(0.8, off / 9)));
+      }
+      lastStop = car.stop;
+    }
     // gulls over the water by day
     if (!night && !raining && !inside && now - lastGull > 9000 + Math.random() * 16000) {
       lastGull = now;
@@ -471,7 +565,7 @@ export function createAudio() {
     }
   }
   return {
-    boot, update, ui, setOn, setMusic,
+    boot, update, engine, ui, setOn, setMusic,
     isOn: () => on,
     musicOn: () => musicOn,
     mood: () => mood,

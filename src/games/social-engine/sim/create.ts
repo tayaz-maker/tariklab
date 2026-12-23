@@ -11,8 +11,10 @@ import { emptyLove } from "./life.ts";
 import { RENT } from "../world/people.ts";
 import { rollWeather, stepMany } from "./engine.ts";
 import { emptyRpg, makeRpg } from "./rpg.ts";
+import { emptyPhone } from "./phone.ts";
+import { streetAtStart } from "./wheels.ts";
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 /** Rent falls due at 20:00 on the 1st of every month; the game starts on 18 April 2017. */
 export const rentDueAfter = (day: number): number => nextMonthStart(day) * DAY + hm(20);
 /** How the player starts. Anything left out is rolled, so no two new lives need be alike. */
@@ -47,6 +49,7 @@ export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOO
       bio: { age: 27, origin: "tasra", faith: "inancsiz", converted: false }, stats: { ...DEFAULT_STATS }, fin: emptyFin(),
       inv: {}, body: emptyBody(), law: emptyLaw(), bets: [], bj: null, poker: null, held: null,
       home: { kind: "kira", tier: 1, rent: RENT, prop: null }, props: [], love: emptyLove(), biz: null, rpg: emptyRpg(), story: {}, dice: {},
+      phone: emptyPhone(START_MIN), cars: [], on: null, licence: { st: 0, at: 0 },
     },
     npcs: [],
     cats: [],
@@ -61,7 +64,10 @@ export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOO
     eco: createMarket(),
     over: null,
     fight: null,
+    rng2: (seed ^ 0x5ee0d1a) >>> 0,
+    street: [],
   };
+  w.street = streetAtStart(w);
   for (const d of PEOPLE) w.npcs.push(makeNpc(w, d));
   CATS.forEach(([id, catName, coat], i) => {
     const [x, y] = CAT_NAPS[i];

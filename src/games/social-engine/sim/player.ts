@@ -1,3 +1,5 @@
+import { accusative, atTime, dative, genitive } from "../core/suffix.ts";
+export { accusative, atTime, dative, genitive };
 import { tramArrive, tramMinute } from "./tram.ts";
 import { isWinter } from "../core/season.ts";
 import type { Cat, ConvoOpt, Npc, Player, World } from "../core/types.ts";
@@ -18,6 +20,8 @@ import { ITEMS } from "../world/people.ts";
 import * as L from "../world/lines.ts";
 import { isRaining, moving, say, visible } from "./npc.ts";
 import { nextFerry } from "./ferry.ts";
+import { gigDo, gigStop, meetTalk, numberOption, shiftOver, takeNumber } from "./phone.ts";
+import { dismount, mount, nameOf, rideOf, rideTick, roadChoose, wheelsNear } from "./wheels.ts";
 
 const R = 0.2;
 export const BUCKET = 8;
@@ -83,6 +87,7 @@ export function playerTick(w: World): void {
   const p = w.player;
   p.moving = false;
   if (p.sleepUntil || p.seat || w.convo || w.fight) return;
+  if (p.on !== null) return rideTick(w);
   let mx = p.mx,
     my = p.my;
   const len = Math.sqrt(mx * mx + my * my);
@@ -143,6 +148,12 @@ export function playerMinute(w: World, m: number): void {
       w.toast = { text: tramArrive(w), tick: w.tick };
       p.sleepUntil = 0;
       p.held = null;
+      return;
+    }
+    if (m >= p.sleepUntil && p.held === "vardiya") {
+      p.sleepUntil = 0;
+      p.held = null;
+      w.toast = { text: shiftOver(w), tick: w.tick };
       return;
     }
     if (m >= p.sleepUntil) {
@@ -252,7 +263,7 @@ export function playerMinute(w: World, m: number): void {
 }
 
 // ---- what the player can do right now ---------------------------------------------------
-export type Target = { kind: "npc" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook"; id: string; label: string; x: number; y: number };
+export type Target = { kind: "npc" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off"; id: string; label: string; x: number; y: number };
 
 const SEATS = new Set(["bench", "teaOut", "teaIn", "lok", "home"]);
 
@@ -260,7 +271,15 @@ export function findTarget(w: World): Target | null {
   const p = w.player;
   if (p.sleepUntil || w.convo) return null;
   if (p.seat) return { kind: "stand", id: p.seat, label: SPOTS[p.seat].t === "fish" ? `Oltayı topla · kovada ${p.fish} balık` : "Kalk", x: p.x, y: p.y };
-  const room = roomAt(Math.floor(p.x), Math.floor(p.y));
+  const room = roomAt(Math.floor(p.x), Math.floor(p.y)),
+    stop = gigStop(w),
+    at = stop ? Math.hypot(stop.x - p.x, stop.y - p.y) : 99,
+    on = rideOf(w);
+  // at the wheel there are two things to do: the job, without getting off, and getting off
+  if (on) {
+    if (stop && at < 2.1 && on.v < 2.4 && w.player.phone.gig!.kind !== "vardiya") return { kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y };
+    return on.v < 1.6 ? { kind: "off", id: String(on.id), label: `İn · ${nameOf(on)}`, x: p.x, y: p.y } : null;
+  }
   let best: Target | null = null,
     bestD = 99;
   const offer = (t: Target, d: number, reach: number) => {
@@ -269,6 +288,13 @@ export function findTarget(w: World): Target | null {
       bestD = d;
     }
   };
+  if (stop && room === 0) offer({ kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y }, at - 1, 0.7);
+  const wh = room === 0 ? wheelsNear(w, 1.15) : null;
+  if (wh) {
+    const mine = wh.how !== "other",
+      d = Math.hypot(wh.x - p.x, wh.y - p.y);
+    offer({ kind: mine ? "wheels" : "steal", id: String(wh.id), label: mine ? `Bin · ${nameOf(wh)}` : `${nameOf(wh)} · başkasının`, x: wh.x, y: wh.y }, mine ? d - 0.5 : d + 0.7, 2);
+  }
   for (const n of w.npcs) {
     if (!visible(n) || roomAt(Math.floor(n.x), Math.floor(n.y)) !== room) continue;
     const d = Math.sqrt((n.x - p.x) ** 2 + (n.y - p.y) ** 2);
@@ -321,7 +347,17 @@ export function interact(w: World): boolean {
     }
     return best ? talkStart(w, best) : false;
   }
-  if (t.kind === "svc") return false; // a counter: the interface opens its panel, the world does not change
+  if (t.kind === "svc" || t.kind === "steal") return false; // a counter: the interface opens its panel, the world does not change
+  if (t.kind === "job") {
+    w.toast = { text: gigDo(w), tick: w.tick };
+    return true;
+  }
+  if (t.kind === "wheels") {
+    const said = mount(w, Number(t.id));
+    if (said) w.toast = { text: said, tick: w.tick };
+    return p.on !== null;
+  }
+  if (t.kind === "off") return dismount(w);
   if (t.kind === "cook") {
     w.toast = { text: cook(w), tick: w.tick };
     return true;
@@ -399,6 +435,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
     { id: "small", label: "Nasılsın, ne var ne yok?" },
     { id: "news", label: "Mahallede neler oluyor?" },
     { id: "about", label: "Biraz kendinden bahsetsene." },
+    ...numberOption(w, n),
   ];
   const p = w.player;
   if (p.errand?.to === n.id) o.unshift({ id: "give", label: `${cap(p.errand.what)} teslim et` });
@@ -428,24 +465,6 @@ export const priceFor = (n: Npc, item: string, p?: Player): number => {
   const price = ITEMS[item].price * (p ? payRate(p) : 1);
   return (n.rel.player ?? 0) >= 20 ? Math.max(0.25, q25(price * 0.9)) : p ? q25(price) : price;
 };
-
-/** Dative ending for a title: "Rıza Usta'ya", "Songül'e", "Nurettin Bey'e". */
-export function dative(title: string): string {
-  const v = [...title.toLocaleLowerCase("tr")].filter((ch) => "aıoueiöü".includes(ch));
-  const last = v[v.length - 1] ?? "e",
-    back = "aıou".includes(last),
-    endsVowel = "aıoueiöü".includes(title.toLocaleLowerCase("tr").slice(-1));
-  return `${title}'${endsVowel ? "y" : ""}${back ? "a" : "e"}`;
-}
-
-/** Genitive ending for a title: "Rıza Usta'nın", "Songül'ün", "Nurettin Bey'in". */
-export function genitive(title: string): string {
-  const low = title.toLocaleLowerCase("tr"),
-    v = [...low].filter((ch) => "aıoueiöü".includes(ch)),
-    last = v[v.length - 1] ?? "e",
-    vowel = ({ a: "ı", ı: "ı", e: "i", i: "i", o: "u", u: "u", ö: "ü", ü: "ü" } as Record<string, string>)[last];
-  return `${title}'${"aıoueiöü".includes(low.slice(-1)) ? "n" : ""}${vowel}n`;
-}
 
 /** Whether there are still errands to be had today, and whether this shopkeeper is one who gives them. */
 export function wantsRunner(w: World, n?: Npc): boolean {
@@ -628,6 +647,7 @@ export function talkStart(w: World, id: string): boolean {
   p.fy = (n.y - p.y) / d;
   p.mx = p.my = 0;
   w.convo = { npc: id, text: fill(text, w, n), opts: options(w, n, hurry), turns: 0, start: m, hurry };
+  meetTalk(w, n);
   openingTalk(w, n);
   return true;
 }
@@ -646,6 +666,7 @@ function choose(w: World, optId: string): boolean {
   const c = w.convo;
   if (!c || !c.opts.some((o) => o.id === optId)) return false;
   if (optId.startsWith("acilis:")) return openingChoose(w, optId);
+  if (optId.startsWith("yol:")) return roadChoose(w, optId);
   if (optId !== "bye" && storyChoose(w, optId)) return true;
   const n = w.npcs.find((x) => x.id === c.npc)!,
     p = w.player,
@@ -676,6 +697,9 @@ function choose(w: World, optId: string): boolean {
       text = pick(w, L.NEWS_LEAD) + item.text;
       met.news = item.m;
     } else text = pick(w, L.LORE);
+    rel(1);
+  } else if (optId === "numara") {
+    text = takeNumber(w, n);
     rel(1);
   } else if (optId === "about") {
     const need = [0, 8, 20][met.facts];

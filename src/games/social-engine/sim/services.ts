@@ -7,6 +7,7 @@ import { tramAct, tramView } from "./tram.ts";
 import { SELVILI, selviliAct, selviliView } from "./selvili.ts";
 import { snap, trainService } from "./rpg.ts";
 import { LEISURE, leisureAct, leisureView } from "./leisure.ts";
+import { ROAD, roadAct, roadView } from "./wheels.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -21,6 +22,7 @@ export function serviceView(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
   if (SELVILI.has(id)) return selviliView(w, id);
   if (LEISURE.has(id)) return leisureView(w);
+  if (ROAD.has(id)) return roadView(w, id);
   return CRIME.has(id) ? crimeView(w, id) : MONEY.has(id) ? financeView(w, id) : LIFE.has(id) ? lifeView(w, id) : nightView(w, id);
 }
 
@@ -37,5 +39,6 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (id === "tramvay") return tramAct(w, action);
   if (SELVILI.has(id)) return selviliAct(w, id, action);
   if (LEISURE.has(id)) return leisureAct(w, action);
+  if (ROAD.has(id)) return roadAct(w, id, action);
   return CRIME.has(id) ? crimeAct(w, id, action) : MONEY.has(id) ? financeAct(w, id, action, amount) : LIFE.has(id) ? lifeAct(w, id, action, amount) : nightAct(w, id, action, amount);
 }

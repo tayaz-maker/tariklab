@@ -44,8 +44,11 @@ export const GOALS: Goal[] = [
   { id: "friends", chapter: "Mahalleli", text: (w) => `Üç komşuyla ahbap ol ${count(ahbap(w), 3)}`, done: (w) => ahbap(w) >= 3 },
   { id: "rent", chapter: "Mahalleli", text: () => `Ayın biri kira günü: Şükran Hanım'a ${tl(RENT)} öde`, done: (w) => !!w.player.done.rent || w.player.home.kind === "mulk" },
   { id: "story", chapter: "Mahalleli", text: () => "Başında sarı ünlem olan bir komşunun derdini dinle (Defter › Hikâyeler)", done: (w) => Object.values(w.player.story).some((t) => !!t.end || (!!t.at && !FIRST_SCENES.includes(t.at))) },
+  { id: "number", chapter: "Mahalleli", text: (w) => `Üç komşunun telefon numarasını al ${count(w.player.phone.who.length - 1, 3)}`, done: (w) => w.player.phone.who.length >= 4 },
   // the middle of the road: a steady living
   { id: "errands", chapter: "Ayakta", text: (w) => `Esnafın işini gör, emanetleri ulaştır ${count(w.player.done.errand ?? 0, 12)}`, done: (w) => (w.player.done.errand ?? 0) >= 12 },
+  { id: "gig", chapter: "Ayakta", text: (w) => `Telefondaki İş Kapısı'ndan üç iş bitir ${count(w.player.done.gig ?? 0, 3)}`, done: (w) => (w.player.done.gig ?? 0) >= 3 },
+  { id: "drive", chapter: "Ayakta", text: () => "Bir tekerleğe bin: rıhtımdan günlük scooter kirala ya da kendininkini al", done: (w) => !!w.player.done.drive },
   { id: "bank", chapter: "Ayakta", text: () => `Bankada ${tl(1000)} biriktir (ATM ya da Sahaf Pasajı'ndaki şube)`, done: (w) => w.player.fin.bank + (w.player.fin.deposit?.amount ?? 0) >= 1000 },
   { id: "rents", chapter: "Ayakta", text: (w) => `Kirayı üç ay aksatmadan öde ${count(w.player.done.rent ?? 0, 3)}`, done: (w) => (w.player.done.rent ?? 0) >= 3 || w.player.home.kind === "mulk" },
   { id: "word", chapter: "Ayakta", text: (w) => `Sözüne güvenilen biri ol: itibar 30 ${count(w.player.stats.itibar, 30)}`, done: (w) => w.player.stats.itibar >= 30 },

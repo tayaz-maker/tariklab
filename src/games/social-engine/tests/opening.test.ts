@@ -173,6 +173,10 @@ test("the guide has a place to send the player for every goal that is had somewh
     assert.equal(l?.id, g.id);
     assert.ok(l!.text.length > 5 && l!.chapter === g.chapter);
     if (placeless.has(g.id)) continue;
+    if (l!.app) {
+      assert.equal(g.id, "gig"); // work is found on the telephone, wherever one stands
+      continue;
+    }
     assert.ok(l!.at, `${g.id} has a place`);
     assert.ok(findPath(p.x, p.y, l!.at![0], l!.at![1]).length > 0 || Math.hypot(p.x - l!.at![0], p.y - l!.at![1]) < 1.5, `${g.id}: there is a way there`);
     if (l!.svc) assert.ok(SERVICES.some((s) => s.id === l!.svc && s.x === l!.at![0]), `${g.id}: a real counter`);

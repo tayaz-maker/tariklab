@@ -6,6 +6,7 @@
 import type { Npc, World } from "../core/types.ts";
 import { DAY, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
+import { accusative, genitive } from "../core/suffix.ts";
 import { rint, rnd } from "../core/rng.ts";
 import { bump } from "./stats.ts";
 import { STUFF, armed, has, hold } from "./vice.ts";
@@ -14,6 +15,7 @@ import { VENUES, isOpenAt, venueAt, isHome, homeOfTier } from "../world/map.ts";
 import type { View } from "./finance.ts";
 import { mettle, startFight } from "./fight.ts";
 import { brawn, coolRate, foundRate, noticeRate, proofRate, sleight } from "./rpg.ts";
+import { nameOf, reclaim, takeWheels, theftOdds, wheelsNear, TOW } from "./wheels.ts";
 
 export type Charge = { k: string; m: number; proof: number };
 export const CRIMES: Record<string, { label: string; days: [number, number]; fine: number; weight: number }> = {
@@ -27,6 +29,9 @@ export const CRIMES: Record<string, { label: string; days: [number, number]; fin
   madde: { label: "Kullanmak için madde bulundurma", days: [2, 6], fine: 600, weight: 1 },
   silah: { label: "Ruhsatsız silah taşıma", days: [10, 20], fine: 0, weight: 2 },
   rusvet: { label: "Rüşvet teklifi", days: [10, 20], fine: 3000, weight: 2 },
+  arac: { label: "Araç hırsızlığı", days: [15, 28], fine: 0, weight: 3 },
+  trafik: { label: "Taksirle yaralama, olay yerini terk", days: [6, 16], fine: 1800, weight: 2 },
+  kacak: { label: "Kaçak mal taşımak", days: [5, 12], fine: 1600, weight: 1 },
 };
 export const LAWYER_FEE = 2500;
 /** No sentence is played out for longer than this: the rest is served as probation. */
@@ -116,7 +121,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
     hurt(n, 35);
     bump(p, "itibar", -4);
     record(w, "yankesici", 0.85, 14);
-    say(w, m, `${n.title}, ${p.name}'i eli cebindeyken yakalamış. Çarşı bunu konuşuyor.`);
+    say(w, m, `${n.title}, ${accusative(p.name)} eli cebindeyken yakalamış. Çarşı bunu konuşuyor.`);
     return `${n.title} bileğini yakaladı: "Hırsız var!" Etraf sana bakıyor.`;
   }
   if (id === "tezgah") {
@@ -141,7 +146,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
     say(w, m, `${p.name}, ${n.title} ile kavgaya tutuşmuş. Araya girenler olmuş.`);
     startFight(w, { id: n.id, name: n.title, skill: mettle(n) }, "darp", seen > 0);
     w.fight!.charged = true;
-    w.fight!.log.push(`${n.title}'in yakasına yapıştın.`);
+    w.fight!.log.push(`${genitive(n.title)} yakasına yapıştın.`);
     return `${n.title} ile kavgaya tutuştun.`;
   }
   if (id === "gasp") {
@@ -175,7 +180,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
     hurt(n, 45);
     bump(p, "itibar", -5);
     record(w, "harac", 0.8, 22);
-    say(w, m, `${n.title}, ${p.name}'in kendisinden haraç istediğini anlatıyor.`);
+    say(w, m, `${n.title}, ${genitive(p.name)} kendisinden haraç istediğini anlatıyor.`);
     return `${n.title} kapıyı gösterdi: "Sen kimsin lan? Karakolu arıyorum."`;
   }
   if (id === "topla") {
@@ -218,6 +223,10 @@ export function crimeAct(w: World, svc: string, id: string): string {
     if (rnd(w) < 0.06 + seen * 0.02) record(w, "ticaret", 0.7, 12);
     else l.heat = clamp(l.heat + 2.5, 0, 100);
     return `${n.title} parayı avucuna sıkıştırdı: ${tl(price)}. ${STUFF[k].label} el değiştirdi.`;
+  }
+  if (id === "arac") {
+    const c = wheelsNear(w);
+    return c && c.how === "other" ? takeWheels(w, c, seen) : "Yanında başkasının aracı yok.";
   }
   if (id === "soygun") {
     const shop = shutShop(w);
@@ -366,6 +375,7 @@ function lawyerAct(w: World, id: string): string {
     p.money = r2(p.money - 15);
     return l.sabika ? `Belge çıktı: adli sicil kaydınız VARDIR (${l.sabika} kayıt). İşverenler bunu görür.` : "Belge çıktı: adli sicil kaydınız YOKTUR.";
   }
+  if (id === "cekilen") return reclaim(w);
   if (id === "teslim") {
     if (l.heat < 20 || l.trial) return "Teslim olmanı gerektiren bir durum yok.";
     l.surrendered = true;
@@ -416,6 +426,7 @@ export function crimeView(w: World, svc: string): View {
       lines: [["Durum", `${heatWord(l.heat)} ${heatStars(l.heat)}`.trim()], ["Sabıka", String(l.sabika)], ["Gözaltı sayısı", String(l.arrests)], ["İçeride geçen gün", String(l.served)], ["Duruşma", l.trial ? `${dateText(l.trial)} · 10:00` : "yok"], ...file],
       groups: [
         { title: "Danışma", note: "Aranıyorsan kapıdan girmen yeter; kendi gelen, getirilenden iyi karşılanır ve bu dosyana iyi hal olarak geçer.", actions: [{ id: "teslim", label: "Teslim ol", off: l.heat >= 20 && !l.trial ? undefined : "aranmıyorsun" }, { id: "belge", label: "Adli sicil belgesi al · ₺15" }] },
+        ...(p.cars.some((c) => c.towed) ? [{ title: "Yediemin otoparkı", note: "Çekilen araç burada bekler; bekledikçe sessizleşir.", actions: [{ id: "cekilen", label: `Aracını teslim al · ${tl(TOW)}` }] }] : []),
       ],
     };
   if (svc === "avukat") {
@@ -434,6 +445,8 @@ export function crimeView(w: World, svc: string): View {
     keeper = !!n && shopkeeper(n),
     none = n ? undefined : "yakınında kimse yok",
     seen = witnesses(w, n?.id ?? null),
+    park = wheelsNear(w),
+    other = park?.how === "other" ? park : null,
     carried = DRUGS.filter((k) => has(p, k) > 0);
   return {
     title: "Karanlık işler", sub: "Kimse bakmıyorken yapılanlar. Her biri iz bırakır: tanık, söylenti, dosya.",
@@ -443,6 +456,7 @@ export function crimeView(w: World, svc: string): View {
       { title: "Zor kullanmak", note: "Silah gösterirsen para gelir ama mağdur doğruca karakola gider.", actions: [{ id: "darp", label: "Yumruk at", off: none }, { id: "gasp", label: "Silah göster, soy", off: none ?? (armed(p) ? undefined : "silahın yok") }] },
       { title: "Haraç", note: "Racon, güç ve silah esnafı ikna eder. Haftada bir uğrayıp zarfı alırsın; biri konuşana kadar.", actions: [{ id: "harac", label: "Dükkânı korumana al", off: keeper ? (l.rackets[n!.id] ? "zaten ödüyor" : undefined) : "iş başında esnaf yok" }, { id: "topla", label: "Haftalığı topla", off: n && l.rackets[n.id] ? (m >= l.rackets[n.id] ? undefined : "bu hafta ödedi") : "sana ödeyen biri değil" }] },
       { title: "Mal satmak", note: "Herkes alıcı değildir; yanlış kişiye teklif edersen ihbar edilirsin. Üstünde çok malla yakalanırsan suç ticarete döner.", actions: carried.length ? carried.map((k) => ({ id: `sat:${k}`, label: `${STUFF[k].label} sat · ${tl(Math.round((STUFF[k].price * 1.7) / 5) * 5)} (${has(p, k)} var)`, off: none })) : [{ id: "sat:esrar", label: "Satacak malın yok", off: "önce mal bul" }] },
+      { title: "Tekerlek", note: "Kilit Sokak'a bakar; levye ve karanlık yardım eder. Çalıntı araçla polisin yanından geçmek ayrı bir cesaret.", actions: [{ id: "arac", label: other ? `${nameOf(other)}${other.from ? ` (${w.npcs.find((q) => q.id === other.from)?.title ?? "biri"})` : ""} çal · %${Math.round(theftOdds(w, other, seen) * 100)}` : "Araç çal", off: other ? undefined : "yanında park etmiş araç yok" }] },
       { title: "Gece işi", note: "Gece yarısından sonra kapalı bir dükkânın kapısında, levyeyle. Bekçi yakındaysa suçüstü.", actions: [{ id: "soygun", label: shop ? `${SHOP_NAME[shop]} kepengini aç` : "Dükkân soy", off: shop ? (has(p, "levye") ? undefined : "levyen yok") : "kapalı bir dükkânın kapısında değilsin" }] },
     ],
   };

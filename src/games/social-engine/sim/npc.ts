@@ -417,7 +417,8 @@ function planLeisure(w: World, n: Npc, m: number): void {
 function planCommute(w: World, n: Npc, m: number): boolean {
   const j = n.job!,
     tod = todOf(m);
-  if (n.commuted === dayOf(m) || !(j.days & (1 << dowOf(m))) || tod >= j.start + 125) return false;
+  // (somebody still up after midnight has a night's sleep before the morning ferry, not a very long wait for it)
+  if (n.commuted === dayOf(m) || !(j.days & (1 << dowOf(m))) || tod >= j.start + 125 || tod < n.wake) return false;
   // their own ferry while it can still be caught, otherwise the next one
   const dock = tod <= j.start + 4 ? j.start : nextFerry(tod);
   if (dock < 0) return false;
@@ -450,6 +451,16 @@ export function joinGame(w: World, n: Npc, minutes: number): boolean {
   return !!s && goSpot(w, n, s, dur("play", minutes));
 }
 
+/** Called over by a friend: drop what can be dropped, take a free place of that kind and settle there. */
+export function callOver(w: World, n: Npc, spotType: string, act: string, minutes: number): boolean {
+  const busy = ["sleep", "work", "workHidden", "waitFerry", "ride"];
+  if (n.hidden === "away" || n.tram || w.convo?.npc === n.id || busy.includes(n.act.type) || busy.includes(n.goal?.type ?? "")) return false;
+  const s = freeSpot(w, n, spotType);
+  if (!s) return false;
+  release(w, n);
+  return goSpot(w, n, s, dur(act, minutes));
+}
+
 export function decide(w: World, n: Npc, m: number): void {
   release(w, n);
   const tod = todOf(m),
@@ -459,8 +470,8 @@ export function decide(w: World, n: Npc, m: number): void {
     n.mealMask = 0;
   }
   if (inWindow(tod, n.bed, n.wake)) return goHome(w, n, till("sleep", m + ((n.wake - tod + DAY) % DAY || DAY)));
-  // down with the flu: at home, in bed or at the table, until it passes
-  if ((n.flu ?? 0) > m) return goHome(w, n, n.hunger >= 45 ? dur("homeMeal", 20) : dur("rest", 60));
+  // down with the flu, or knocked down: at home, in bed or at the table, until it passes
+  if ((n.flu ?? 0) > m || (n.hurt ?? 0) > m) return goHome(w, n, n.hunger >= 45 ? dur("homeMeal", 20) : dur("rest", 60));
   const j = n.job;
   let soon = 0;
   if (j && j.kind !== "commute") {
@@ -501,7 +512,7 @@ export function npcTick(w: World, n: Npc, rain: boolean, winter = false): void {
     dy = ty - n.y,
     d = Math.sqrt(dx * dx + dy * dy),
     // on the pitch they run after the ball, not stroll
-    step = n.speed * (rain && !isSheltered(n.x, n.y) ? 1.18 : 1) * (winter ? 1.07 : 1) * (n.goal?.type === "play" && n.x > 106 ? 2.3 : 1);
+    step = n.speed * (rain && !isSheltered(n.x, n.y) ? 1.18 : 1) * (winter ? 1.07 : 1) * (n.goal?.type === "play" && n.x > 106 ? 2.3 : 1) * (n.rides ? 2.1 : 1);
   if (d <= step) {
     n.x = tx;
     n.y = ty;
@@ -522,7 +533,7 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   if (w.convo && w.convo.npc === n.id) return;
   if (n.tram && (n.act.type === "waitTram" || n.act.type === "ride")) return tramStep(w, n, m);
   // feeling the flu coming on out of doors: whatever it was can wait, home
-  if ((n.flu ?? 0) > m && n.hidden === null && !n.tram) return decide(w, n, m);
+  if (((n.flu ?? 0) > m || (n.hurt ?? 0) > m) && n.hidden === null && !n.tram) return decide(w, n, m);
   // on the pitch nobody stands still: run to where the ball is going
   if (n.act.type === "play" && m < n.act.until && rnd(w) < 0.6) {
     const until = n.act.until;

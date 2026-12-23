@@ -67,7 +67,7 @@ test("finishing a chapter lifts the spirits and is announced; a long chapter get
   // the middle chapter, met by its numbers
   finish(w, GOALS.filter((g) => ["Geçim", "Mahalleli"].includes(g.chapter)).map((g) => g.id));
   const p = w.player;
-  Object.assign(p.done, { errand: 12, rent: 3, cooked: 1 });
+  Object.assign(p.done, { errand: 12, rent: 3, cooked: 1, gig: 3, drive: 1 });
   p.fin.bank = 1000;
   p.stats.itibar = 30;
   p.coal = 250;
@@ -76,7 +76,7 @@ test("finishing a chapter lifts the spirits and is announced; a long chapter get
   const known = p.stats.taninirlik,
     feed = w.feed.length;
   run(w, 6);
-  for (const id of ["errands", "bank", "rents", "word", "cook", "coal", "storyEnd"]) assert.ok(p.done[`g:${id}`], id);
+  for (const id of ["errands", "bank", "rents", "word", "cook", "coal", "storyEnd", "gig", "drive"]) assert.ok(p.done[`g:${id}`], id);
   assert.match(w.toast!.text, /«Ayakta» tamam/);
   assert.ok(p.stats.taninirlik >= known + 1.9);
   assert.ok(w.feed.length > feed && /Çay ocağında Ada'nın adı/.test(w.feed[w.feed.length - 1].text));

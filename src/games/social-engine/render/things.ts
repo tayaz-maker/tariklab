@@ -3,6 +3,7 @@
 import { hash } from "../core/rng.ts";
 import { CLEAR, OUT, Pix, blend, dk, hex, lt, type Ink } from "./pix.ts";
 import { word, wordWidth, write } from "./font.ts";
+import { still } from "./wheels.ts";
 
 /** A picture, where its top left corner goes from the corner of its cell, and the shadow it throws (x, y, rx, ry from there). */
 export type Thing = { cv: HTMLCanvasElement; g: Pix; ox: number; oy: number; sh?: [number, number, number, number]; lit?: HTMLCanvasElement };
@@ -358,21 +359,40 @@ const MAKE: Record<string, Make> = {
     g.r(2, 1, 12, 16, c.wood).r(3, 2, 10, 14, hex("#24344a")).r(4, 4, 8, 1, a ? c.gold : c.pink).r(4, 7, 6, 1, c.cream).r(4, 9, 7, 1, c.cream).r(4, 11, 5, 1, c.cream).r(4, 13, 6, 1, c.gold).r(2, 17, 2, 4, c.woodD).r(12, 17, 2, 4, c.woodD);
     return { g: g.line(OUT), ox: -7, oy: -18, sh: [2, 2, 7, 2] };
   },
-  scooter: (a) => {
-    const g = new Pix(32, 26),
-      k = [c.red, c.teal, c.gold, c.blue, c.pink][a % 5];
-    for (const x of [7, 24]) g.e(x, 19, 4, 4, c.dark).e(x, 19, 1.8, 1.8, c.steel);
-    g.r(5, 11, 10, 6, k).r(5, 11, 10, 1, lt(k, 2)).r(13, 15, 9, 3, dk(k)).r(20, 7, 3, 10, k).r(20, 7, 1, 10, lt(k, 2)).r(4, 8, 11, 3, c.dark).r(21, 4, 2, 4, c.steel).r(19, 3, 6, 2, c.dark).r(23, 8, 3, 3, hex("#fff6c0")).r(2, 10, 4, 5, hex("#c98d4e")).r(2, 10, 4, 1, c.cream);
-    return { g: g.line(OUT), ox: -15, oy: -20, sh: [2, 1, 15, 3] };
-  },
+  /** A car left standing beyond the edge of the map. */
   car: (a) => {
-    const g = new Pix(64, 34),
-      k = [c.red, c.teal, c.gold, c.blue, c.white, c.violet, c.orange, c.green, c.steel, c.pink, hex("#e8d8b8")][a % 11];
-    for (const x of [14, 49]) g.e(x, 26, 6, 6, c.dark).e(x, 26, 3, 3, c.steel);
-    g.r(3, 13, 58, 12, k).r(3, 13, 58, 1, lt(k, 2)).r(2, 16, 60, 7, k).r(3, 22, 58, 3, dk(k)).r(17, 3, 28, 10, k).r(15, 5, 32, 8, k).r(17, 3, 28, 1, lt(k, 2)).r(18, 5, 12, 8, hex("#4a8fc0")).r(32, 5, 12, 8, hex("#4a8fc0")).r(18, 5, 4, 8, c.glass).r(32, 5, 4, 8, c.glass);
-    g.r(59, 16, 3, 3, hex("#fff6c0")).r(2, 16, 2, 3, c.red).r(30, 16, 5, 1, c.steel).r(30, 13, 1, 11, dk(k));
-    for (const x of [14, 49]) g.e(x, 26, 5, 5, c.dark).e(x, 26, 2.4, 2.4, c.steel);
-    return { g: g.line(OUT), ox: -31, oy: -30, sh: [4, 1, 31, 4] };
+    const v = still("araba", a % 6, a % 2 ? 0 : Math.PI);
+    return { g: v.g, ox: v.ox, oy: v.oy, sh: [2, 2, 26, 7] };
+  },
+  /** Two scooters for hire under a bit of striped canvas. */
+  rack: () => {
+    const g = new Pix(62, 58);
+    for (const [x, col, a] of [[20, 1, 1.15], [41, 2, 1.15]]) {
+      const v = still("scooter", col, a);
+      g.put(v.g, x + v.ox, 46 + v.oy);
+    }
+    g.r(3, 14, 2, 38, c.iron).r(3, 14, 1, 38, lt(c.iron)).r(57, 14, 2, 38, c.iron).r(57, 14, 1, 38, lt(c.iron));
+    for (let i = 0; i < 10; i++) {
+      const k = i % 2 ? c.cream : c.gold;
+      g.r(1 + i * 6, 8, 6, 7, k).r(1 + i * 6, 8, 6, 1, lt(k, 2)).r(1 + i * 6, 14, 6, 2, dk(k)).r(2 + i * 6, 16, 4, 1, dk(k));
+    }
+    const t = word("KİRALIK", hex("#ffe9a8")),
+      x = Math.round((62 - t.w) / 2);
+    g.r(x - 3, 0, t.w + 6, 11, hex("#43257a")).r(x - 3, 0, t.w + 6, 1, hex("#7a5ad0")).put(t, x, 1);
+    return { g: g.line(OUT), ox: -10, oy: -40, sh: [20, 12, 28, 5] };
+  },
+  /** The old kerb-side pump, with its lit globe. */
+  pump: () => {
+    const draw = (on: boolean): Pix => {
+      const g = new Pix(20, 48),
+        ball = on ? hex("#fff0b0") : c.cream;
+      g.e(9, 7, 5.5, 5.5, ball).e(7.5, 5.5, 2, 2, c.white).r(7, 5, 4, 4, c.red).r(8, 6, 1, 2, c.cream).r(7, 13, 5, 2, c.steel);
+      g.r(3, 15, 13, 28, c.red).r(3, 15, 2, 28, lt(c.red, 1.3)).r(14, 15, 2, 28, dk(c.red)).r(3, 15, 13, 1, lt(c.red, 2));
+      g.r(5, 18, 9, 8, c.cream).r(6, 20, 3, 2, c.dark).r(10, 20, 3, 2, c.dark).r(6, 23, 7, 1, c.red).r(5, 29, 9, 1, c.cream).r(5, 31, 9, 1, c.cream).r(2, 43, 15, 3, c.iron).r(2, 43, 15, 1, lt(c.iron));
+      g.l(16, 20, 18, 24, c.dark).l(18, 24, 18, 36, c.dark).l(18, 36, 16, 40, c.dark).r(16, 18, 3, 3, c.steel);
+      return g.line(OUT);
+    };
+    return { g: draw(false), lit: draw(true), ox: 0, oy: -34, sh: [10, 12, 9, 3] };
   },
   flowers: (a) => {
     const g = new Pix(16, 22),

@@ -2,7 +2,7 @@
 // on the page without smoothing: every pixel of every person, roof and paving stone keeps its edges. Light is a second
 // small canvas multiplied over the first. Speech and prices are lettered on top at the screen's own sharpness.
 import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
-import type { Look, Npc, World } from "../core/types.ts";
+import type { Look, Npc, Wheels, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { START_MIN, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { seasonShown } from "../core/season.ts";
@@ -19,6 +19,8 @@ import { BX, BY, WAVE, isSea, paintBlock, quayWall, sea } from "./ground.ts";
 import { type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
 import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
 import { type Fx, createFx } from "./fx.ts";
+import { LAMPS, SEAT, SIZE, beam, sight, turnOf } from "./wheels.ts";
+import { ridden } from "../sim/wheels.ts";
 import { OUT, Pix, css, dk, hex, lt } from "./pix.ts";
 
 export type View = { x: number; y: number; zoom: number };
@@ -100,7 +102,6 @@ const DECOR: Decor[] = [
   { k: "pot", x: 73.6, y: 9.45, a: 1 }, { k: "pot", x: 82.4, y: 9.45, a: 3 }, { k: "pot", x: 100.6, y: 9.45, a: 5 }, { k: "pot", x: 105.4, y: 9.45, a: 0 }, { k: "pot", x: 111.6, y: 9.45, a: 2 },
   { k: "bin", x: 9.5, y: 12.8 }, { k: "bin", x: 27.4, y: 24.4 }, { k: "bin", x: 41.2, y: 13.4 }, { k: "bin", x: 20.4, y: 24.4 }, { k: "bin", x: 63.2, y: 12.8 }, { k: "bin", x: 98.8, y: 24.4 },
   { k: "board", x: 35.4, y: 9.8, a: 0 }, { k: "board", x: 9.15, y: 19.3, a: 1 }, { k: "board", x: 61.4, y: 9.8, a: 1 }, { k: "notice", x: 43.6, y: 10.2 }, { k: "notice", x: 86.4, y: 14.2 },
-  { k: "scooter", x: 15.2, y: 12.75, a: 0 }, { k: "scooter", x: 9.4, y: 12.1, a: 3 }, { k: "scooter", x: 67.2, y: 12.75, a: 4 }, { k: "scooter", x: 108.4, y: 12.75, a: 1 },
   { k: "car", x: -3.2, y: 25.4, a: 2 }, { k: "car", x: -8.4, y: 25.4, a: 6 }, { k: "car", x: 123.4, y: 25.4, a: 1 }, { k: "car", x: 128.6, y: 25.4, a: 3 },
   { k: "flowers", x: 34.4, y: 23.25, a: 0 }, { k: "flowers", x: 35.25, y: 23.6, a: 1 }, { k: "flowers", x: 34.95, y: 22.7, a: 2 }, { k: "flowers", x: 35.8, y: 22.95, a: 0 },
   ...TRAM_XS.map((x) => ({ k: "stop", x: x + 1.7, y: 9.84 })),
@@ -222,6 +223,59 @@ const gull = (up: boolean): HTMLCanvasElement =>
     else g.l(1, 7, 7, 5, k).l(2, 8, 7, 6, k).l(19, 7, 13, 5, k).l(18, 8, 13, 6, dk(k));
     return g.r(7, 5, 7, 3, k).r(14, 6, 2, 1, hex("#ffb03a")).line(OUT);
   });
+
+/** Somebody on two wheels, as one picture, with the bright line that goes round the player; the middle of the machine
+ * on the ground is at (`HX`, `HY`). */
+const HX = 38,
+  HY = 62;
+const riders = new Map<string, { cv: HTMLCanvasElement; ring: HTMLCanvasElement | null }>();
+function riding(look: Look, k: string, col: number, a: number, winter: boolean, load: boolean, me: boolean): { cv: HTMLCanvasElement; ring: HTMLCanvasElement | null } {
+  const turn = turnOf(a),
+    key = `${Object.values(look).join()}|${k}${col}|${turn}|${winter}${load}${me}`;
+  let r = riders.get(key);
+  if (r) return r;
+  if (riders.size > 160) riders.clear();
+  const cv = document.createElement("canvas"),
+    s = sight(k, col, a, load),
+    at = (turn / 24) * Math.PI * 2,
+    cos = Math.cos(at),
+    sin = Math.sin(at),
+    [along] = SEAT[k],
+    dir: Dir = Math.abs(cos) > 0.55 ? 2 : sin > 0 ? 0 : 1,
+    who = person(look, { dir, pose: "ride", step: 0, winter }, dir === 2 && cos < 0);
+  cv.width = HX * 2;
+  cv.height = HY + 26;
+  const g = cv.getContext("2d")!,
+    rear = () => g.drawImage(s.rear, HX + s.ox, HY + s.oy),
+    front = () => g.drawImage(s.front, HX + s.ox, HY + s.oy),
+    body = () => g.drawImage(who, HX - (FW >> 1) + Math.round(along * cos), HY - FEET - 7 + Math.round(along * sin * 0.75));
+  // whatever is further from us goes first
+  if (sin > 0.3) {
+    rear();
+    body();
+    front();
+  } else if (sin < -0.3) {
+    front();
+    body();
+    rear();
+  } else {
+    rear();
+    front();
+    body();
+  }
+  let ring: HTMLCanvasElement | null = null;
+  if (me) {
+    const im = g.getImageData(0, 0, cv.width, cv.height).data,
+      o = new Pix(cv.width, cv.height);
+    for (let i = 0; i < o.d.length; i++) if (im[i * 4 + 3] > 0) o.d[i] = 1;
+    o.line(hex("#ffffff"));
+    for (let i = 0; i < o.d.length; i++) if (o.d[i] === 1) o.d[i] = -1;
+    ring = o.canvas();
+  }
+  r = { cv, ring };
+  riders.set(key, r);
+  return r;
+}
 
 /** The largest and the smallest one picture pixel may be, in CSS pixels. */
 const MIN = 1.5,
@@ -470,7 +524,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       for (let i = 0; i < 12; i++) s.fillRect(bx + i, Y(b.y0) + i, 1, bh - i + 4 > 0 ? bh - i + 4 : 0);
     }
     const propAt = (p: { k: string; x: number; y: number; a?: number }): [Thing, number, number] | null => {
-      if (p.k === "rug" || (p.k === "statue" && p.a !== 3) || (p.k === "bed" && p.a) || (p.k === "sofa" && p.a) || (p.k === "oven" && p.a)) return null;
+      if (p.k === "rug" || (p.k === "statue" && p.a !== 3) || (p.a && (p.k === "bed" || p.k === "sofa" || p.k === "oven" || p.k === "rack"))) return null;
       const free = p.k === "lamp",
         th = p.k === "tree" ? treeFor((p.a ?? 0) + Math.floor(p.x) * 3, season) : p.k === "stall" && !marketOpen(m) ? thing("tarp") : thing(p.k === "chair" ? "stool" : p.k, p.a ?? 0);
       return [th, (free ? X(p.x) : X(Math.floor(p.x))) + th.ox, (free ? Y(p.y) : Y(Math.floor(p.y))) + th.oy];
@@ -486,9 +540,29 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const [ax, ay] = f.at(id, x, y);
       blob(X(ax) + 1, Y(ay), 8, 3);
     };
-    for (const n of w.npcs) if (!n.hidden) foot(n.id, n.x, n.y);
+    for (const n of w.npcs) if (!n.hidden && !n.rides) foot(n.id, n.x, n.y);
     for (const q of w.cats) blob(X(f.at(q.id, q.x, q.y)[0]), Y(f.at(q.id, q.x, q.y)[1]), 6, 2);
-    if (f.showPlayer && !w.player.sleepUntil) foot("player", w.player.x, w.player.y);
+    if (f.showPlayer && !w.player.sleepUntil && w.player.on === null) foot("player", w.player.x, w.player.y);
+    /** Every vehicle on the street and whoever is on it: where it is just now, and which way it points. */
+    const traffic: { c: Wheels; x: number; y: number; a: number; who: Look | null; me: boolean; load: boolean }[] = [];
+    for (const q of w.player.cars) {
+      if (q.towed) continue;
+      const me = f.showPlayer && w.player.on === q.id,
+        [qx, qy] = me ? f.at("player", q.x, q.y) : [q.x, q.y];
+      traffic.push({ c: q, x: qx, y: qy, a: q.a, who: me ? w.player.look : null, me, load: me && !!w.player.phone.gig && w.player.phone.gig.at > 0 });
+    }
+    for (const q of w.street) {
+      const n = ridden(w, q) ? w.npcs.find((o) => o.id === q.from) : undefined;
+      if (n?.hidden) continue;
+      const [qx, qy] = n ? f.at(n.id, n.x, n.y) : [q.x, q.y];
+      traffic.push({ c: q, x: qx, y: qy, a: n ? Math.atan2(n.fy, n.fx) : q.a, who: n ? n.look : null, me: false, load: !!q.from });
+    }
+    for (const q of traffic) {
+      const [l2, w2] = SIZE[q.c.k],
+        cos = Math.abs(Math.cos(q.a)),
+        sin = Math.abs(Math.sin(q.a));
+      blob(X(q.x) + 3, Y(q.y) + 1, l2 * cos + w2 * sin + 1, (l2 * sin + w2 * cos) * 0.75 + 1);
+    }
     c.globalAlpha = raining ? 0.2 : 0.34;
     c.drawImage(S.cv, 0, 0);
     c.globalAlpha = 1;
@@ -547,7 +621,40 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       glows: [number, number, number, string, number][] = [], // x, y, radius, colour, strength
       bright: [number, number, number, number][] = [], // what shines by itself: the night leaves it alone
       late: (() => void)[] = []; // drawn over the light
-    const mine = (x: number, y: number): boolean => !!openRoom && venueAt(x, y) === openRoom;
+    const mine = (x: number, y: number): boolean => !!openRoom && venueAt(x, y) === openRoom,
+      headlamps: [number, number, number, number, number][] = []; // x, y, heading, reach, strength
+    for (const q of traffic) {
+      const vx = X(q.x),
+        vy = Y(q.y),
+        two = q.c.k in SEAT,
+        s = sight(q.c.k, q.c.col, q.a, q.load);
+      if (!seen(vx - 170, vy - 170, 340, 340)) continue;
+      const r = q.who && two ? riding(q.who, q.c.k, q.c.col, q.a, season[3] > 0.5, q.load, q.me) : null,
+        shake = q.who && q.c.v < 0.2 && Math.floor(t / 90) % 2 ? 1 : 0, // an engine turning over
+        paint = (): void => c.drawImage(r ? r.cv : s.all, r ? vx - HX : vx + s.ox, (r ? vy - HY : vy + s.oy) - shake);
+      nodes.push({ d: q.y * CH + 2, draw: paint });
+      if (q.who && (dark > 0.22 || raining)) {
+        const [along, half, up] = LAMPS[q.c.k],
+          cos = Math.cos(q.a),
+          sin = Math.sin(q.a),
+          lx = vx + along * cos,
+          ly = vy + along * sin * 0.75;
+        headlamps.push([lx, ly, q.a, two ? 118 : 150, Math.max(dark, 0.35)]);
+        for (const h of half ? [-half, half] : [0]) if (sin > -0.6) bright.push([Math.round(lx - h * sin) - 1, Math.round(ly + h * cos * 0.75 - up) - 1, 3, 3]);
+        glows.push([lx, ly - up, 22, "#fff0c0", dark * 0.9]);
+        if (wet > 0) mirrors.push([lx, ly + 6, 9, 40, "#fff0c0", wet * Math.max(0.4, dark)]);
+      }
+      if (q.me) late.push(() => {
+        if (dark > 0.05) {
+          c.globalAlpha = 0.5 * dark;
+          paint();
+          c.globalAlpha = 1;
+        }
+        if (r?.ring) c.drawImage(r.ring, vx - HX, vy - HY - shake);
+        else c.drawImage(s.ring, vx + s.ox - 1, vy + s.oy - 1 - shake);
+        c.drawImage(arrow("#ff4fa3"), vx - 6, vy - (two ? 62 : 46) + (Math.floor(t / 320) % 2));
+      });
+    }
     const home: Record<string, number> = {};
     if (dark > 0.08) for (const n of w.npcs) if (n.hidden && n.hidden !== "away" && n.hidden !== "tramvay" && n.act.type !== "sleep") home[n.hidden] = (home[n.hidden] ?? 0) + 1;
     const evening = now >= hm(18) || now < hm(0, 30) ? 0.4 : now < hm(2) ? 0.14 : 0.05;
@@ -696,6 +803,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         if (wet > 0) mirrors.push([tx + 6, ty + 46, 7, 34, "#ffd48a", wet * dark]);
         // the lamps along the quay stand in the sea as well
         if (p.y > 23.5) mirrors.push([tx + 6, Y(27) + 13, 8, 52, "#ffd48a", dark * 0.9]);
+      } else if (on && p.k === "pump") {
+        bright.push([tx + 4, ty + 2, 11, 11]);
+        glows.push([tx + 9, ty + 8, 34, "#ffe0a0", dark], [tx + 9, ty + 42, 46, "#ffb45a", dark * 0.8]);
       } else if (on) {
         glows.push([tx + (th.cv.width >> 1), ty + 22, 30, "#8fd8ff", dark * 0.8]);
         bright.push([tx + 4, ty + 13, 14, 9]);
@@ -861,7 +971,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       return ["idle", Math.floor(t / 900 + ph * 7) % 2];
     };
     for (const n of w.npcs) {
-      if (n.hidden || (bp && n.id === fight!.foe)) continue;
+      if (n.hidden || n.rides || (bp && n.id === fight!.foe)) continue;
       const room = venueAt(n.x, n.y);
       if (room && room !== openRoom) continue;
       const [ax, ay] = f.at(n.id, n.x, n.y),
@@ -885,7 +995,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         if (down) nodes.push({ d: ppy * CH, draw: () => c.drawImage(fallen(p.look, season[3] > 0.5), X(ppx) - 21, Y(ppy) - 20) });
         else stand("player", p.look, ppx + bp.fx * (bp.strike * 0.22 - bp.reel * (0.12 + bp.theirs * 0.3)), ppy, bp.fx, 0, { pose: bp.reel > 0.3 ? "hurt" : bp.strike > 0.3 ? "punch" : "guard", step: Math.floor(t / 260) % 2, me: true, flare: bp.flash > 0 });
       } else if (w.over) (mine(ppx, ppy) ? within : nodes).push({ d: ppy * CH, draw: () => c.drawImage(fallen(p.look, season[3] > 0.5), X(ppx) - 21, Y(ppy) - 20) });
-      else {
+      else if (p.on === null) {
         const sit = !!(p.seat && SPOTS[p.seat].sit),
           [pose, step] = poseOf(null, p.moving, sit, !!w.convo, 0.3);
         stand("player", p.look, ppx, ppy, p.fx, p.fy, { pose, step, me: true, umb: raining && !isSheltered(ppx, ppy) && !sit && pose !== "fish", blink: (t / 3300) % 1 < 0.045, low: sit ? 8 : 0 });
@@ -1006,6 +1116,11 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         l.drawImage(p, Math.round(x - p.width / 2), Math.round(y - p.height / 2));
       };
       for (const [x, y, r, col, k] of glows) shine(x, y, r, col, k);
+      for (const [x, y, a, reach, k] of headlamps) {
+        const b = beam(a, reach);
+        l.globalAlpha = Math.min(1, k);
+        l.drawImage(b, Math.round(x - reach), Math.round(y - reach));
+      }
       if (dark > 0.05) {
         for (const b of VENUES) if (b.id !== "marti" && isOpenAt(b.id, now)) shine(X(b.door!.out[0] + 0.5), Y(b.door!.out[1] + 0.4), 46, "#ffb870", dark * 0.8);
         shine(X(25), Y(18), 60, "#7fd8ff", dark * 0.5);
@@ -1026,6 +1141,16 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       }
       c.globalCompositeOperation = "multiply";
       c.drawImage(L.cv, 0, 0);
+      c.globalCompositeOperation = "source-over";
+    }
+    if (headlamps.length && dark > 0.1) {
+      // the beam hangs in the air as well, and falling water catches it
+      c.globalCompositeOperation = "lighter";
+      for (const [x, y, a, reach, k] of headlamps) {
+        c.globalAlpha = Math.min(1, k) * dark * (raining ? 0.34 : 0.2);
+        c.drawImage(beam(a, reach), Math.round(x - reach), Math.round(y - reach));
+      }
+      c.globalAlpha = 1;
       c.globalCompositeOperation = "source-over";
     }
     for (const fn of late) fn();

@@ -76,6 +76,11 @@ export type Npc = {
   flu?: number;
   /** Just over a flu: not caught again before this minute. */
   fluSafe?: number;
+  /** Knocked down: laid up at home until this minute. */
+  hurt?: number;
+  /** Out on their scooter just now; and the tick until which they will not jump aside again. */
+  rides?: boolean;
+  dodge?: number;
   /** A tram journey under way: waiting at stop `a` (or aboard, once `on`), bound for stop `b`, and the walk to finish after. */
   tram?: { a: number; b: number; x: number; y: number; goal: Act; exact: boolean; on: boolean } | null;
 };
@@ -144,6 +149,71 @@ export type Rent = { due: number; owed: number; since: number };
 
 /** Where the first morning has got to: at the door, on the way to the tea house, with an envelope on offer, then Nuri amca. */
 export type Opening = { at: "kapi" | "cay" | "zarf" | "nuri" | ""; since: number; f: Record<string, number> };
+
+// ---- the telephone (sim/phone.ts) -----------------------------------------------------------------
+/** One message: who it is from (a neighbour's id, or an office's), what it says, what can be answered until when, and
+ * what was. `kind` and `ref`/`n` tell the rules what an answer does. */
+export type Msg = { id: number; from: string; m: number; text: string; kind: string; ref?: string; n?: number; opts?: ConvoOpt[]; until?: number; mine?: string; read?: boolean };
+/** A place to be on a job, and what it is called. */
+export type Stop = { x: number; y: number; name: string };
+/** Work offered on the telephone, and under way once taken: where to be, in order, and by when. */
+export type Gig = {
+  id: number; kind: string; from: string; what: string; pay: number;
+  /** What it takes: nothing, two wheels, or a car. */
+  need: "" | "teker" | "araba";
+  stops: Stop[]; at: number;
+  /** Minutes allowed once taken (deliveries), or how long the work itself lasts (shifts). */
+  mins: number;
+  /** A shift's starting minute. */
+  start?: number;
+  /** The offer lapses, and once taken the job is due. */
+  until: number; due: number;
+};
+/** Somebody the player has agreed to meet: when, where, and whether they have set out, arrived or been met. */
+export type Meet = { who: string; m: number; place: string; x: number; y: number; st: "soz" | "yolda" | "bekliyor" };
+/** Money between the player and a neighbour: above zero they owe the player, below it the player owes them. */
+export type Iou = { who: string; v: number; due: number };
+export type Phone = {
+  /** The plan is paid up to this minute; after it the telephone only receives. */
+  plan: number;
+  /** Neighbours whose numbers are in it, in the order they were given. */
+  who: string[];
+  msgs: Msg[];
+  next: number;
+  /** The day each was last rung, and until when each has said where they are. */
+  rang: Record<string, number>;
+  seen: Record<string, number>;
+  /** A call under way. */
+  call: { who: string; text: string; opts: ConvoOpt[]; n: number } | null;
+  offers: Gig[];
+  gig: Gig | null;
+  /** Marks for the last jobs, one to five. */
+  stars: number[];
+  meets: Meet[];
+  ious: Iou[];
+  /** Which story scene each person has already written about, and small counters the rules keep. */
+  told: Record<string, string>;
+  f: Record<string, number>;
+};
+
+// ---- wheels (sim/wheels.ts) --------------------------------------------------------------------------
+/** A vehicle: where it stands or goes, which way it points (radians, clockwise from east), what is left in its tank
+ * (0–1) and of it (0–100), and whose it is. */
+export type Wheels = {
+  id: number; k: string; x: number; y: number; a: number; v: number; fuel: number; cond: number; col: number;
+  how: "own" | "rent" | "stolen" | "other";
+  /** A hired one goes back at this minute. */
+  until?: number;
+  /** The neighbour it belongs to. */
+  from?: string;
+  /** Insured until this minute; a good lock; up for sale since, at this price. */
+  tax: number;
+  lock?: boolean;
+  sale?: { ask: number; since: number };
+  /** Taken away by the tow truck. */
+  towed?: boolean;
+};
+
 export type Player = {
   name: string;
   look: Look;
@@ -203,6 +273,12 @@ export type Player = {
   dice: Record<string, number>;
   /** The first morning (see sim/opening.ts); lives begun before it was written have none. */
   opening?: Opening;
+  phone: Phone;
+  /** The player's vehicles, and the one being driven. */
+  cars: Wheels[];
+  on: number | null;
+  /** Driving licence: 0 none, 1 on the course, 2 waiting for the exam, 3 held; the minute the present step ends. */
+  licence: { st: 0 | 1 | 2 | 3; at: number };
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
@@ -394,4 +470,8 @@ export type World = {
   /** Set when the life has ended; the world stops. */
   over: string | null;
   fight: Fight | null;
+  /** The second stream of dice: whatever came with the telephone rolls here, so that the street's own days fall as they did. */
+  rng2: number;
+  /** Other people's vehicles, standing about or ridden by their owners. */
+  street: Wheels[];
 };

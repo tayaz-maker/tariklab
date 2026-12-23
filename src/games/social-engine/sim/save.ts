@@ -2,6 +2,8 @@ import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
 import { SAVE_VERSION, makeNpc } from "./create.ts";
 import { PEOPLE } from "../world/people.ts";
+import { fitPhone } from "./phone.ts";
+import { streetAtStart } from "./wheels.ts";
 
 // A save is the whole world as JSON plus a checksum. Old SOCIAL ENGINE saves are a
 // different game and are deliberately not readable here.
@@ -24,7 +26,7 @@ export function decodeSave(text: string): World {
   // Version 9 made the player a role-playing character (attributes, traits, level, skills, a bag with a
   // limit). The owner chose a clean start: older lives are not carried over.
   if (typeof outer.v === "number" && outer.v < 9) throw new Error(OLD_SAVE);
-  if (outer.v !== SAVE_VERSION && outer.v !== 9) throw new Error("Kayıt başka bir sürüme ait.");
+  if (!OPENS.includes(outer.v ?? 0)) throw new Error("Kayıt başka bir sürüme ait.");
   if (hashStr(outer.body) !== outer.sum) throw new Error("Kayıt bozulmuş.");
   const w = JSON.parse(outer.body) as World;
   if (outer.v === 9) {
@@ -37,18 +39,32 @@ export function decodeSave(text: string): World {
       w.npcs.push(n);
       for (const o of w.npcs) if (o !== n) o.rel[n.id] ??= 0;
     }
-    w.v = SAVE_VERSION;
   }
+  return bringForward(w);
+}
+/** The versions this one can open: 9 (before the stories), 10 (before the telephone) and its own. */
+const OPENS = [9, 10, 11];
+/** Hand an older life whatever came after it was saved. Looks at what is missing rather than at the number, so a life
+ * saved between two updates of the same version is completed too. */
+export function bringForward(w: World): World {
+  const p = w.player;
+  w.rng2 ??= (w.seed ^ 0x5ee0d1a) >>> 0;
+  fitPhone(w);
+  p.cars ??= [];
+  p.on ??= null;
+  p.licence ??= { st: 0, at: 0 };
+  w.street ??= streetAtStart(w);
+  w.v = SAVE_VERSION;
   return w;
 }
 export const OLD_SAVE = "Bu kayıt karakter güncellemesinden önceki bir hayata ait; o hayat bu sürümde açılmaz. Yeni bir hayat başlat.";
 
-/** Whether a stored slot holds a life this version can open (this one, or version 9, which is brought forward). */
+/** Whether a stored slot holds a life this version can open. */
 export function slotOk(store: Storage, slot: string): boolean {
   try {
     const text = store.getItem(KEY + slot);
     const v = text ? JSON.parse(text).v : 0;
-    return v === SAVE_VERSION || v === 9;
+    return OPENS.includes(v);
   } catch {
     return false;
   }

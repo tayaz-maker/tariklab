@@ -13,14 +13,17 @@ let run = 0;
 
 const DIRS = [1, 0, -1, 0, 0, 1, 0, -1, 1, 1, 1, -1, -1, 1, -1, -1];
 
+/** What the present search may not enter besides walls (a car's narrow places, somebody's furniture). */
+let veto: ((x: number, y: number) => boolean) | null = null;
 function passable(x: number, y: number, goal: number): boolean {
-  if (!isGround(x, y)) return false;
+  if (!isGround(x, y) || (veto && y * W + x !== goal && veto(x, y))) return false;
   const b = blockAt(x, y);
   return b === 0 || y * W + x === goal;
 }
 
 /** Returns cell centres from (but excluding) the start cell to the goal, flattened; empty if unreachable. */
-export function findPath(sx: number, sy: number, gx: number, gy: number): number[] {
+export function findPath(sx: number, sy: number, gx: number, gy: number, no: ((x: number, y: number) => boolean) | null = null): number[] {
+  veto = no;
   sx = Math.floor(sx);
   sy = Math.floor(sy);
   gx = Math.floor(gx);

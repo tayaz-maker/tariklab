@@ -5,11 +5,11 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 
-const SIZES = [[320, 568], [360, 740], [390, 844], [430, 932], [844, 390], [667, 375]];
-const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay".split(" ");
+export const SIZES = [[320, 568], [360, 740], [390, 844], [430, 932], [844, 390], [667, 375]];
+const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin".split(" ");
 
 /** Everything wrong with the page as it stands. */
-const audit = () => {
+export const audit = () => {
   const bad = [],
     seen = (e) => {
       const r = e.getBoundingClientRect(),
