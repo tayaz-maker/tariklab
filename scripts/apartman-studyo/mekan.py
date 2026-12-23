@@ -96,7 +96,7 @@ def lobi(yol, w, h, ornek):
 
 def sahanlik(yol, w, h, ornek, oda=None):
     temizle(); yesil = mermer('verde', '0d2019', '1f4436', '9fb8a2', .8); A = ALTIN(); cila = mat('cila', '3a0d12', .14, coat=1); cila2 = mat('cila2', '2c090d', .18, coat=1); siva = mat('siva', 'b9a988', .8, bump=.08, olcek=40)
-    kup(0, 0, -.1, 9, 9, .1, terrazzo()); 
+    kup(0, 0, -.1, 9, 9, .1, terrazzo());
     for s in (-1, 1): kup(s * 3.05, 2, 0, 3.6, .3, 1.35, yesil); kup(s * 3.05, 2.02, 1.35, 3.6, .3, 4, siva); kup(s * 3.05, 1.83, 1.33, 3.6, .05, .06, A)
     kup(0, 2.02, 3.92, 2.5, .3, 1.6, siva)
     for s in (-1, 1): kup(s * 1.3, 1.9, 0, .2, .42, 3.96, cila2, .02); kup(s * 1.19, 1.8, 0, .03, .26, 3.8, A)
