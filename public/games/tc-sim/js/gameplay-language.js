@@ -5,6 +5,8 @@ import {EXCHANGE_ASSETS} from './exchange.js?v=10';
 
 export function gameplayText(value){
  return String(value??'')
+ .replace(/^H\d+\. (?=\p{Lu})/u,'')
+ .replace(/^(.+) konusunda [a-z-]+ seçimini yaptı\.$/u,'$1: konuştunuz.')
  .replace(/uzun dönem yaşam rotası/gi,'hayatının başladığı gün')
  .replace(/dönem kararı işlendi/g,'kararın hikâyene eklendi')
  .replace(/Nominal karşılık/g,'O yılın parasıyla')

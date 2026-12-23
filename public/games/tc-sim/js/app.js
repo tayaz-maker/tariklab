@@ -62,6 +62,7 @@ import { getKnownOpenCases, getPlayerVisibleOpenCases } from "./calendar.js?v=10
 import { snapshotWeekState, summarizeWeek } from "./weekly-feedback.js?v=10";
 import {
   getChoiceEffectSummary,
+  EVENT_DEFINITIONS,
   getEventDefinition,
   requestHouseholdConversation,
   getEventChoiceAvailability,
@@ -671,10 +672,10 @@ function renderDashboard(surface = "dashboard") {
   const monthly = getMonthlySummary(state);
   const projectedBalance = state.finances.balance + monthly.income - monthly.expenses;
   const weekPlanHtml = renderWeekPlan(activeCases, projectedBalance);
-  if (surface === "goals") return screenHead("goals") + `<section class="life-depth-panel">${kunye({ simge: "hedef", baslik: depth.phase === "opening" ? "Kuruluş dönemi" : depth.phase === "midgame" ? "Yön ve yük dönemi" : "Miras dönemi", alt: soz("Hayatının uzun vadeli gidişatı", "Where your life is heading", "Dokąd zmierza twoje życie"), ic: olcer("Nakit güvenliği", Math.round(causalEconomy.safety), { kotu: causalEconomy.safety < 30 }) + olcer("Zaman baskısı", Math.round(causalEconomy.timePressure), { kotu: causalEconomy.timePressure > 65 }) })}
+  if (surface === "goals") return screenHead("goals") + `<section class="life-depth-panel">${kunye({ simge: "hedef", baslik: depth.phase === "opening" ? soz("Hayatını kuruyorsun", "Building your life", "Budujesz swoje życie") : depth.phase === "midgame" ? soz("Hayatın ortası", "The middle of your life", "Środek życia") : soz("Geriye ne kalacak?", "What will you leave behind?", "Co po tobie zostanie?"), alt: soz("Hayatının uzun vadeli gidişatı", "Where your life is heading", "Dokąd zmierza twoje życie"), ic: olcer(soz("Para rahatlığı", "How safe your money is", "Zapas pieniędzy"), Math.round(causalEconomy.safety), { kotu: causalEconomy.safety < 30 }) + olcer(soz("Zaman darlığı", "How short you are of time", "Brak czasu"), Math.round(causalEconomy.timePressure), { kotu: causalEconomy.timePressure > 65 }) })}
       <section class="panel"><div class="panel-head"><h2>Hedefler</h2><span>${depth.goals.length}</span></div>${depth.goals.map((goal) => olcer(`${goal.priority ? `${escapeText(PRIORITY_OPTIONS[goal.priority])}: ` : ""}${escapeText(goal.label)}`, Math.round(goal.progress), { yazi: `%${Math.round(goal.progress)}` }).replace("body-row", "body-row hedef-satiri")).join("") || `<p class="empty">Şu anda ayrı bir orta vadeli hedef yok.</p>`}</section>
-      <section class="panel"><div class="panel-head"><h2>${soz("Hayatının kolları", "The strands of your life", "Wątki twojego życia")}</h2></div>${Object.values(depth.arcs).filter((arc) => arc.stage !== "start" || arc.unresolvedIssue).slice(0, 8).map((arc) => `<p class="open-case"><b>${escapeText(LIFE_ARC_LABELS[arc.id][0])}: ${escapeText({ development: "Gelişiyor", tension: "Gerilim", crisis: "Kriz", turning: "Kırılma", outcome: "Sonuç", start: "Başlangıç" }[arc.stage])}</b><span>${escapeText(arc.unresolvedIssue || arc.opportunities[0] || "Süreç açık")}</span></p>`).join("") || `<p class="empty">${soz("Birkaç hafta yaşa, burası dolar.", "Live a few weeks and this fills up.", "Przeżyj kilka tygodni, a to się zapełni.")}</p>`}</section>
-      ${depth.echoes.length ? `<p class="result">Son yankı: ${escapeText(depth.echoes.at(-1).text)}</p>` : ""}</section>`;
+      <section class="panel"><div class="panel-head"><h2>${soz("Hayatının kolları", "The strands of your life", "Wątki twojego życia")}</h2></div>${Object.values(depth.arcs).filter((arc) => arc.stage !== "start" || arc.unresolvedIssue).slice(0, 8).map((arc) => `<p class="open-case"><b>${escapeText(phraseText(LIFE_ARC_LABELS[arc.id][0]))}: ${escapeText({ development: soz("ilerliyor", "moving on", "w toku"), tension: soz("gergin", "tense", "napięcie"), crisis: soz("zor günler", "hard days", "trudne dni"), turning: soz("dönüm noktası", "turning point", "punkt zwrotny"), outcome: soz("sonuçlandı", "settled", "zakończone"), start: soz("başlangıç", "beginning", "początek") }[arc.stage])}</b><span>${escapeText(arc.unresolvedIssue || arc.opportunities[0] || "Süreç açık")}</span></p>`).join("") || `<p class="empty">${soz("Birkaç hafta yaşa, burası dolar.", "Live a few weeks and this fills up.", "Przeżyj kilka tygodni, a to się zapełni.")}</p>`}</section>
+      ${depth.echoes.length ? `<p class="result">${soz("Peşini bırakmayan karar", "A decision that follows you", "Decyzja, która wraca")}: ${escapeText(yankiAdi(depth.echoes.at(-1)))}</p>` : ""}</section>`;
   if (surface === "decisions") return screenHead("decisions") + `<section class="panel week-panel"><div class="panel-head"><h2>Zamanını nasıl kullandın?</h2><span>${escapeText(bankText(window.tlabI18n?.getLang?.() || "tr", `${remaining} işe vaktin var`, `Time for ${remaining} more`, `Czas na ${remaining} więcej`))}</span></div>${partnerFileLine()}${workplaceFileNote()}${riskFileLine()}${askerFileLine()}${icraFileLine()}${weekPlanHtml.top}<div class="decisions">${kararlarHtml(getAvailableDecisions(state), {
         check: (decision) => canApplyDecision(state, decision.id), text: escapeText, money, tags: (decision) => renderDecisionTags(decision.id),
       })}</div>${weekPlanHtml.more}${renderResult("Bu haftanın kararlarını ver veya zamanı ilerlet.")} </section>`;
@@ -701,7 +702,7 @@ function workplaceFileNote() {
     .filter((row) => row?.text)
     .sort((a, b) => (b.week || 0) - (a.week || 0))
     .slice(0, 2);
-  return lines.map((row) => `<p class="context-note">${escapeText(row.text)}</p>`).join("");
+  return lines.map((row) => `<p class="context-note">${escapeText(gameplayText(row.text))}</p>`).join("");
 }
 
 function partnerFileLine() {
@@ -815,7 +816,7 @@ function wealthButton(action, value, label, detail, disabled = false) {
   const availability = getWealthActionAvailability(state, action, value);
   const reason = disabled && availability.ok ? "Bu seçenek mevcut durumda kullanılamıyor." : availability.reason || "";
   // A price leads its row: it stands at the end of the line, the rest explains it.
-  const [first, ...rest] = String(detail).split(" · "), priced = rest.length > 0 && /^[−-]?(₺\s?)?[\d.,]+\s?(TL|YTL|₺|zł)?( \(eski\)| peşin)?$/.test(first);
+  const [first, ...rest] = String(detail).split(" · "), priced = rest.length > 0 && /^[−-]?(₺\s?)?[\d.,]+\s?(TL|YTL|₺|zł)?( \((?:eski|old|stare)\))?( peşin)?$/.test(first);
   const shortOfCash = /gerekiyor|Yeterli para/.test(reason);
   const lines = [priced ? rest.join(" · ") : detail, disabled || !availability.ok ? (shortOfCash && priced ? soz("Paran yetmiyor", "Not enough money", "Za mało pieniędzy") : reason) : ""].filter(Boolean);
   return `<button class="button wealth-action${priced ? " fiyatli" : ""}" data-wealth-action="${action}" data-wealth-value="${escapeText(value)}" ${disabled || !availability.ok ? "disabled" : ""} title="${escapeText(reason)}"><strong>${escapeText(label)}</strong>${priced ? `<b class="fiyat">${escapeText(first)}</b>` : ""}<small>${lines.map(escapeText).join(" · ")}</small></button>`;
@@ -851,7 +852,7 @@ function renderFinance() {
     ${renderSemtEmlak(state, {money, escapeText, regionId:(getDistrict(selectedDistrictId)||currentDistrict(state)||getDistrict("uskudar")).id, surface:"business"})}
     ${kat(economyText("Yatırım raporu", "Investment report"), valuations.map((row) => `<p>${economyText("Hafta", "Week")} ${row.week}: ${escapeText(row.reason)}</p>`).join("") || `<p class="empty">${economyText("İlk ay kapanışında gerçekleşmemiş değer değişimleri görünür.", "Unrealized value changes appear at the first month close.")}</p>`)}
     ${renderEconomyContext()}
-    <section class="panel" data-finance-ledger><div class="panel-head"><h2>Son işlemler</h2><span>${state.finances.ledger.length}</span></div><div class="history">${ledger.length ? ledger.map((entry) => `<div class="memory"><strong>${entry.amount >= 0 ? "+" : ""}${money(entry.amount)}</strong> · ${escapeText(entry.reason)} · <span>${escapeText(weeksAgoLabel(entry.week))}</span></div>`).join("") : `<p class="empty">Henüz bir işlem kaydı yok.</p>`}</div></section>
+    <section class="panel" data-finance-ledger><div class="panel-head"><h2>Son işlemler</h2><span>${state.finances.ledger.length}</span></div><div class="history">${ledger.length ? ledger.map((entry) => `<div class="memory"><strong>${entry.amount >= 0 ? "+" : ""}${money(entry.amount)}</strong> · ${escapeText(kalemAdi(entry.reason))} · <span>${escapeText(weeksAgoLabel(entry.week))}</span></div>`).join("") : `<p class="empty">Henüz bir işlem kaydı yok.</p>`}</div></section>
     ${renderResult("Varlıklar piyasa değeriyle, borçlar kalan anaparayla gösterilir.")}`;
 }
 
@@ -954,8 +955,8 @@ function renderBody() {
 function renderHistory() {
   const entries = [...state.events.history].reverse().slice(0, 60);
   return screenHead("history") + `<section class="panel"><div class="panel-head"><h2>Yaşananlar</h2><span>${state.events.history.length}</span></div><ul class="satirlar olaylar">${entries.length ? entries.map((entry) => {
-    const definition = getEventDefinition(entry.eventId), choice = definition?.choices.find((item) => item.id === entry.choiceId), kim = olayYeri(entry.eventId).kim, summary = choice ? getChoiceEffectSummary(choice) : "";
-    return `<li class="satir"><span class="vesika">${portre(gorunumOf(state, kim || "sen"))}</span><span class="satir-ad"><strong>${escapeText(definition ? eventTitle(definition) : "Bir olay")}</strong>${choice ? `<small>${escapeText(eventChoiceLabel(definition, choice))}${summary ? ` · ${escapeText(summary)}` : ""}</small>` : ""}</span><span class="satir-son"><small>${escapeText(weeksAgoLabel(entry.week))}</small></span></li>`;
+    const definition = getEventDefinition(entry.eventId), choice = definition?.choices.find((item) => item.id === entry.choiceId), kim = olayYeri(entry.eventId).kim;
+    return `<li class="satir"><span class="vesika">${portre(gorunumOf(state, kim || "sen"))}</span><span class="satir-ad"><strong>${escapeText(definition ? eventTitle(definition) : "Bir olay")}</strong>${choice ? `<small>${escapeText(eventChoiceLabel(definition, choice).split(" · ")[0])}</small>` : ""}</span><span class="satir-son"><small>${escapeText(weeksAgoLabel(entry.week))}</small></span></li>`;
   }).join("") : `<li class="empty">Henüz kayıtlı bir yaşam olayı yok.</li>`}</ul></section>`;
 }
 
@@ -1110,6 +1111,17 @@ function eventTitle(definition) {
   if (own) return own[0];
   if (window.tlabI18n?.contentLang?.() === "en" && definition.en?.title) return definition.en.title;
   return gameplayText(phraseText(definition.title));
+}
+/** A past choice that came back: the story's own title and what was chosen (older saves kept only the id). */
+function yankiAdi(echo) {
+  const [, story, picked] = /^lc-echo:([^:]+):([^:]+):/u.exec(echo.id || "") || [], id = story || /life_depth_\w+/u.exec(echo.text)?.[0];
+  const definition = id ? getEventDefinition(id) : LIFE_DEPTH_EVENTS.find((item) => item.title === echo.text), choice = definition?.choices.find((item) => item.id === picked);
+  return definition ? `${eventTitle(definition)}${choice ? `, ${eventChoiceLabel(definition, choice).split(" · ")[0]}` : ""}` : phraseText(echo.text);
+}
+/** Money that moved because of a story carries the story's title on the statement. */
+function kalemAdi(label) {
+  const title = /^(.+) işlemi$/u.exec(label)?.[1], definition = title && EVENT_DEFINITIONS.find((item) => item.title === title);
+  return definition ? eventTitle(definition) : label;
 }
 function eventBody(definition) {
   // A story that comes back is told another way the next time.

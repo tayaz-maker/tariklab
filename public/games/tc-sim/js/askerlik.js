@@ -62,19 +62,19 @@ function windowOpen(state, { tecil = false } = {}) {
 }
 
 function sitFamilyBed(state) {
-  if (state.household?.homeId === "family") return "Ucuz yatak aile evinde kaldı.";
-  if (state.household?.union?.cohabitingSince) return "Ortak ev duruyor. Aile yatağı ayrı duruyor.";
+  if (state.household?.homeId === "family") return "Aile evindeki yatağın seni bekliyor.";
+  if (state.household?.union?.cohabitingSince) return "Ortak eviniz duruyor.";
   clearSemtLive(state);
   if (state.household.location) state.household.location = null;
   state.household.homeId = "family";
   state.household.livingWithFamily = true;
-  return "Ucuz yatak aile evine çekildi.";
+  return "Eşyaların aile evine taşındı.";
 }
 
 function closeManagerFile(state) {
   const wp = normalizeWorkplace(state);
   wp.managerLog = [];
-  const text = "Selma defteri kapattı. Bant durmadı.";
+  const text = "Selma yerini kapattı. İş sensiz devam ediyor.";
   wp.notes.push({ week: state.time.absoluteWeek, year: state.time.year, kind: "sessizlik", text });
   wp.notes = wp.notes.slice(-12);
   addMemory(state, text, "important");
@@ -82,7 +82,7 @@ function closeManagerFile(state) {
 }
 
 export function askerGitme(state) {
-  if (!windowOpen(state)) return { ok: false, reason: "Askerlik penceresi kapalı." };
+  if (!windowOpen(state)) return { ok: false, reason: "Şu an çağrılmıyorsun." };
   const book = normalizeAskerlik(state);
   const bed = sitFamilyBed(state);
   const job = getJobById(state.career?.jobId);
@@ -91,25 +91,25 @@ export function askerGitme(state) {
   book.previousJobId = job?.id || "";
   adjustHealth(state, { energy: -4, stress: 6 });
   const partnerId = state.social?.currentPartnerNpcId;
-  if (partnerId) addNpcMemory(state, partnerId, "Gittin. Bu ayı ben tutuyorum.", "asker-gitme");
-  addNpcMemory(state, "anne", "Ucuz yatak burada kaldı.", "asker-gitme");
+  if (partnerId) addNpcMemory(state, partnerId, "Gittin. Evi şimdi ben çeviriyorum.", "asker-gitme");
+  addNpcMemory(state, "anne", "Gittin. Yatağın hazır duruyor.", "asker-gitme");
   const text = partnerId
-    ? `Gittin. Maaş yok. ${bed} Partner bunu yazdı.`
-    : `Gittin. Maaş yok. ${bed}`;
+    ? `Gittin, artık askersin. Maaş yok. ${bed} Partnerin seni bekliyor.`
+    : `Gittin, artık askersin. Maaş yok. ${bed}`;
   return { ok: true, message: remember(state, text) };
 }
 
 export function askerTecil(state) {
-  if (!windowOpen(state, { tecil: true })) return { ok: false, reason: "Tecil bu pencereye sığmıyor." };
+  if (!windowOpen(state, { tecil: true })) return { ok: false, reason: "Şimdi erteleyemezsin." };
   const book = normalizeAskerlik(state);
-  if (book.tecilUsed) return { ok: false, reason: "Tecil bir kez." };
-  if ((state.player?.age || 0) > 24) return { ok: false, reason: "Bu yaşta tecil tutmaz." };
+  if (book.tecilUsed) return { ok: false, reason: "Askerlik yalnız bir kez ertelenir." };
+  if ((state.player?.age || 0) > 24) return { ok: false, reason: "Bu yaşta askerlik ertelenmez." };
   if (state.finances.balance < TECIL_COST) return { ok: false, reason: `${TECIL_COST} TL yok.` };
   const before = state.finances.balance;
   transact(state, -TECIL_COST, "Tecil masrafı", "legal");
   book.tecilUsed = true;
   book.resumeWeek = state.time.absoluteWeek + TECIL_DELAY;
-  const text = `Tecil. ${TECIL_COST} TL gitti. Bir kez. Pencere sonra yine açılır.`;
+  const text = `Tecil edildi, ${TECIL_COST} TL ödedin. Sonra yine çağıracaklar.`;
   if (!Number.isInteger(state.finances.balance) || state.finances.balance !== before - TECIL_COST)
     return { ok: false, reason: "Tecil tam TL yazılmadı." };
   return { ok: true, message: remember(state, text) };
@@ -130,17 +130,17 @@ function openAskerDosya(state, text) {
 }
 
 export function askerKacirma(state) {
-  if (!windowOpen(state)) return { ok: false, reason: "Askerlik penceresi kapalı." };
+  if (!windowOpen(state)) return { ok: false, reason: "Şu an çağrılmıyorsun." };
   const book = normalizeAskerlik(state);
   book.mode = "avoided";
   book.troubleDue = state.time.absoluteWeek + 16;
   updateRelationship(state, "anne", -8);
   addNpcMemory(state, "anne", "Yoklamadan kaçtın. Dosyada adın var.", "asker-kacirma");
   const partnerId = state.social?.currentPartnerNpcId;
-  if (partnerId) addNpcMemory(state, partnerId, "Kaçtın. Bunu duymazdan gelemem.", "asker-kacirma");
-  openAskerDosya(state, "Yoklama kaçtı. Bu dosya mahkemeye gidebilir.");
+  if (partnerId) addNpcMemory(state, partnerId, "Yoklamadan kaçtın. Bunu görmezden gelemem.", "asker-kacirma");
+  openAskerDosya(state, "Yoklamaya gitmedin. Bu iş mahkemeye gidebilir.");
   adjustHealth(state, { stress: 6 });
-  return { ok: true, message: remember(state, "Yoklamadan kaçtın. Dosya açıldı. Anne bunu duydu.") };
+  return { ok: true, message: remember(state, "Yoklamadan kaçtın. Dosya açıldı, annen de duydu.") };
 }
 
 function finishService(state, book) {
@@ -153,7 +153,7 @@ function finishService(state, book) {
     addCareerHistory(state, {
       type: "interruption",
       jobId: job.id,
-      label: `${job.title} beklemedi. Askerlik bitince bant kapandı.`,
+      label: `${job.title} işin seni beklemedi.`,
     });
     state.career.jobId = null;
     state.career.weeksInRole = 0;
@@ -162,10 +162,10 @@ function finishService(state, book) {
     state.flags.jobSecurityRecovery = null;
   }
   closeManagerFile(state);
-  addNpcMemory(state, "anne", "Döndün. Eski iş beklemedi.", "asker-donus");
+  addNpcMemory(state, "anne", "Döndün. Eski işin beklemedi.", "asker-donus");
   const partnerId = state.social?.currentPartnerNpcId;
-  if (partnerId) addNpcMemory(state, partnerId, "Döndün. Aradaki haftalar duruyor.", "asker-donus");
-  return remember(state, "Döndün. Eski bant beklemedi. Selma defteri kapattı. İş yeniden aranacak.");
+  if (partnerId) addNpcMemory(state, partnerId, "Döndün. Haftalarca ayrı kaldık.", "asker-donus");
+  return remember(state, "Askerden döndün. Eski işin beklemedi, Selma yerini kapattı. Yeni bir iş araman gerek.");
 }
 
 function collectFine(state, book) {
@@ -197,7 +197,7 @@ export const ASKER_DECISIONS = [
   {
     id: "asker-gitme",
     title: "Askere git",
-    detail: "iş durur · ucuz yatak · dönüşte bant kapanır",
+    detail: "işin durur · yatacak yer bedava · dönüşte iş garanti değil",
     contextual: (state) => windowOpen(state),
     apply: askerGitme,
   },

@@ -23,7 +23,7 @@ async function load(language) {
 for (const language of ["tr", "en", "pl"]) test(`TC actual API translates authored labels/patterns/help in ${language} without changing numbers`, async () => {
   const context = await load(language);
   for (const row of context.tlabI18n.TCSIM_LANGUAGE_QA) {
-    const render = value => value.replace(/\{(\d+)#\}/g, (_, i) => ["1.840", "240", "2.400", "600"][i]);
+    const render = value => value.replace(/\{(\d+)#\}/g, (_, i) => ["1.840", "240", "2.400", "600", "31", "7"][i]);
     const raw = render(row[0]);
     const wanted = render(row[language === "tr" ? 0 : language === "en" ? 1 : 2]);
     assert.equal(context.tlabI18n.phrase(raw), wanted, raw);

@@ -16,9 +16,9 @@ export const LIFE_ARC_IDS = [
 export const LIFE_ARC_LABELS = {
   career: ["Kariyer", "Career"], education: ["Eğitim", "Education"],
   relationship: ["İlişki", "Relationship"], family: ["Aile", "Family"],
-  finance: ["Finans / borç", "Finance / debt"], housing: ["Konut", "Housing"],
-  social: ["Sosyal çevre", "Social circle"], status: ["Sosyal statü", "Social status"],
-  health: ["Sağlık / enerji", "Health / energy"], crisis: ["Kişisel kriz", "Personal crisis"],
+  finance: ["Para ve borç", "Money and debt"], housing: ["Konut", "Housing"],
+  social: ["Sosyal çevre", "Social circle"], status: ["Saygınlık", "Standing"],
+  health: ["Sağlık ve enerji", "Health and energy"], crisis: ["Zor günler", "Hard days"],
 };
 
 const STAGES = ["start", "development", "tension", "crisis", "turning", "outcome"];
@@ -219,7 +219,7 @@ export function processLifeDepthWeek(state) {
     if (effect.status !== "pending" || effect.dueWeek > state.time.absoluteWeek) continue;
     effect.status = "resolved"; d.resolvedEffects.push(effect.id); due.push(effect.eventId);
     if (String(effect.id).startsWith("education-leverage")) state.flags.lifeDepthEducationLeverage = true;
-    d.echoes = bounded(d.echoes.concat({ id: effect.id, week: state.time.absoluteWeek, text: `Geçmiş kararın geri döndü: ${effect.eventId}.` }), 12);
+    d.echoes = bounded(d.echoes.concat({ id: effect.id, week: state.time.absoluteWeek, text: LIFE_DEPTH_EVENTS.find((item) => item.id === effect.eventId)?.title || "Eski bir karar" }), 12);
   }
   d.pendingEffects = d.pendingEffects.filter((x) => x.status === "pending");
   d.resolvedEffects = [...new Set(bounded(d.resolvedEffects, 32))];
@@ -258,7 +258,7 @@ export function applyLifeDepthResolution(state, definition, choiceId) {
     const memoryId = `wave4:${definition.id}:${state.time.absoluteWeek}`;
     actor.memories = (actor.memories || []).some((x) => x?.id === memoryId)
       ? actor.memories
-      : bounded((actor.memories || []).concat({ id: memoryId, type: "life_arc", week: state.time.absoluteWeek, year: state.time.year, text: `${definition.title} konusunda ${choiceId} seçimini yaptı.` }), 50);
+      : bounded((actor.memories || []).concat({ id: memoryId, type: "life_arc", week: state.time.absoluteWeek, year: state.time.year, text: `${definition.title}: ${definition.choices.find((x) => x.id === choiceId)?.label || "konuştunuz"}` }), 50);
     actor.lifeState = { ...(actor.lifeState || {}), concern: definition.title };
   }
   if (definition.id === "life_depth_friend_return" && choiceId === "use-referral") { state.career.performance = cap(state.career.performance + 7); d.opportunities.push({ id: `referral:${state.time.absoluteWeek}`, arc: "career", label: "Mehmet'in iş bağlantısı", status: "used" }); }
