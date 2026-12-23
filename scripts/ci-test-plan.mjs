@@ -24,7 +24,9 @@ export function plan(files,{full=true,routes=[],shard=0,shards=4}={}) {
   if(selected.has('cete-savaslari'))selected.add('cete');
   return [...files].sort().filter(file => {
     const game=owner(file);
-    if (!full && game && !selected.has(game)) return false;
+    // This one also reads SOCIAL ENGINE's own page, so it belongs to both.
+    const shared=file==='duel-release.test.mjs'&&selected.has('social-engine');
+    if (!full && game && !selected.has(game) && !shared) return false;
     let hash=0;for(const c of file) hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
     return hash%shards===shard;
   });
