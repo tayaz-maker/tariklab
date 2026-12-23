@@ -170,7 +170,7 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; background: #2a164
 .opts button .ico { width: 24px; height: 24px; }
 .opts button span { flex: 1; min-width: 0; }
 .opts button i { font-style: normal; color: var(--gold); font-family: var(--num); font-weight: 800; opacity: 0.8; }
-.opts .odds { display: inline-block; margin-left: 6px; padding: 0 6px; background: #130b1b; color: var(--cyan); font: 800 12.5px/20px var(--num); font-style: normal; white-space: nowrap; }
+.odds { display: inline-block; margin-left: 6px; padding: 0 6px; background: #130b1b; color: var(--cyan); font: 800 12.5px/20px var(--num); font-style: normal; white-space: nowrap; }
 .opts button.lead { border-image-source: var(--f-gold); color: #2a1604; font-weight: 800; }
 .opts button.lead i { color: #7a4310; }
 .opts button.out { border-image-source: var(--f-soft); color: var(--muted); }

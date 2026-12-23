@@ -91,6 +91,8 @@ export type Npc = {
   aim?: Aim;
   /** What they ask of the player for a thing, against what they ask of others. */
   deal?: number;
+  /** Times the player has bought something from them today (day × 100 + times). */
+  custom?: number;
 };
 export type Mem = { k: string; m: number; v: number };
 /** Something being said: about whom ("sen" for the player), when it began, and what it does to their name. */
@@ -115,8 +117,8 @@ export type Cat = {
 
 export type Met = {
   n: number; day: number; facts: number; small: number; news: number; treat?: number; shovel?: number;
-  /** The day small talk was made a second time, the day the player was told only what everybody knows, and what was bought today (day × 100 + times). */
-  again?: number; lore?: number; buys?: number;
+  /** The day small talk was made a second time, and the day the player was told only what everybody knows. */
+  again?: number; lore?: number;
 };
 
 /** Who the player was before the ferry: chosen or rolled when the game starts. */

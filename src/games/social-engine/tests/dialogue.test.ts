@@ -186,6 +186,8 @@ test("a friend is not made by asking the same thing all morning, nor by the glas
   assert.ok(talkStart(v, "riza"));
   const before = riza.rel.player ?? 0,
     tea = v.convo!.opts.find((o) => o.id.startsWith("buy:"))!.id;
-  for (let i = 0; i < 20; i++) assert.ok(talkChoose(v, tea));
+  assert.ok(talkChoose(v, tea));
+  assert.ok((riza.rel.player ?? 0) > before + 0.9, "the first glass is a kindness, on the very first day too");
+  for (let i = 0; i < 19; i++) assert.ok(talkChoose(v, tea));
   assert.ok((riza.rel.player ?? 0) <= before + 6, `${before} then ${riza.rel.player}`);
 });

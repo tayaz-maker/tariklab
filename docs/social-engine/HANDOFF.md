@@ -119,6 +119,19 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   üstüne yazmaz. `scripts/social-engine/saves.mjs` dolu, kapalı ve yarım depoyu gerçek tarayıcıda dener.
   `scripts/social-engine/tour.mjs` aynı sınamaları WebKit, Firefox ve Chromium'da baştan sona koşar; yayından önce çalıştır.
   iPhone'da ses yalnız biten bir dokunuşun içinde uyanır (`audio.wake`).
+- **Baştan sona oynama turu (23 Aralık 2026, öğleden sonra).** Oyun masaüstünde ve telefon boyunda elle oynandı; çıkanlar kapandı:
+  - *Ekrandan taşan düğme:* karakter kutusu Safari'nin çubukları açıkken (390×664) büyüyüp "İleri"yi ekranın altında bırakıyordu. `phone.mjs`
+    artık her düğmenin **ulaşılabilir** olduğunu da ölçer (ekranda ya da ekranda duran, kayan bir kutunun içinde) ve sekiz boya bakar.
+  - *Bas bas kazan:* tek konuşmada aynı soruyla dost olunuyor, ATM'ye para yatırıp çekmek deneyim, kedi ve çay sınırsız moral ve enerji
+    veriyordu. Bir konuşmada her soru bir kez sorulur (`Convo.asked`); komşu, tezgâh, kedi, çay ve berberin günlük bir sınırı vardır (`player.ts:
+    pep, pet, custom`, `rpg.ts: lesson`). `tests/loops.test.ts` her basışı otuz kez dener. Yeni bir eylem eklerken bu sınama ona da bakar.
+  - *Geciken misafir:* çağrılan komşu yolun uzunluğuna göre erken çıkar (`phone.ts: wayOf`), gecikirse yazar; bekleme süresi oturduğu andan
+    sayılır. Eskiden kendi geciken komşu oyuncuyu "ekti" sayıyordu.
+  - *Büyük düğme:* konuşma bitince ya da kova dolunca aynı şeyi yeniden önermez, hedefe götürür (`app.ts: inHand`). Yürünen hedef, elde
+    edilebildiği sürece değişmez (`guide.ts: leadOf(w, held)`).
+  - *Kıyafet ve ad:* gün içinde ilk konuşulan kişi üst başa bakar (`wear.ts: firstLook`). Böylece altı sistemin altısı da paraya, ada, zamana ve
+    en az iki başka sisteme bağlıdır; bunu `tests/ties.test.ts` oynayarak sınar.
+  - Zarın sonucu ayrı bir levhada durur (`#talk-cast`); ekranda cihazın kendi zar resmi yerine oyununki çıkar.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
@@ -151,7 +164,7 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 | `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `crew.ts`, `gossip.ts`, `memory.ts`, `aims.ts`, `tales.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (hikâye motoru ve ilk altı zincir, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
 | `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
 | `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `share.ts`, `send.ts`, `gif.ts` (ömür kartı, paylaşma, GIF), `keep.ts` (kayıtların durduğu yer ve dosya), `index.html`, `styles.css` |
-| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `balance.test.ts` (+ `lives.ts`: beş yol), `loops.test.ts`, `trade.test.ts`, `legend.test.ts`, `name.test.ts`, `save.test.ts`, `selvili.test.ts`, `mood.test.ts` |
+| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `balance.test.ts` (+ `lives.ts`: beş yol), `loops.test.ts` (bas bas kazan yok), `ties.test.ts` (altı sistemin bağları), `trade.test.ts`, `legend.test.ts`, `name.test.ts`, `save.test.ts`, `selvili.test.ts`, `mood.test.ts` |
 
 Simülasyon deterministiktir: `World` düz JSON'dur, aynı tohum aynı sonucu verir. **Görünüme
 özgü şeyler (kuşlar, duman, düşen yapraklar) kurallara dokunmaz.** Kurala giren her şey `sim/`

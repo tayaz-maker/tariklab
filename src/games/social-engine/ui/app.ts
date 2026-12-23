@@ -53,6 +53,11 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getEl
 const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 /** The same, with the die drawn as this game draws it and not as the device would. */
 const rich = (s: string): string => esc(s).replace(/🎲 ?/gu, `${icon("zar", 1)}<span class="vh">🎲</span> `);
+/** A line one can press, with the odds of its roll in a box of their own at the end. */
+const withOdds = (label: string): string => {
+  const [, says, odds] = /^(.*?)(?:\s{2}🎲 (.*))?$/su.exec(label)!;
+  return esc(says) + (odds ? `<em class="odds"><span class="vh">🎲 </span>${esc(odds)}</em>` : "");
+};
 const TICK_MS = 1000 / TPM;
 const qa = new URLSearchParams(location.search).get("qa") === "1";
 
@@ -1010,7 +1015,7 @@ function talkUi(w: World, now: number): void {
     if (long.filter((x) => !x).length % 2) long[long.lastIndexOf(false)] = true;
     $("talk-opts").innerHTML = c.opts.map((o, i) => {
       const [, says, odds] = lines[i];
-      return `<button type="button" data-opt="${esc(o.id)}" class="${point.has(o.id) ? "lead" : o.id === "bye" ? "out" : ""}${long[i] ? " wide" : ""}">${icon(optIcon(o.id, o.label), 1.5)}<span>${esc(says)}${odds ? `<em class="odds"><span class="vh">🎲 </span>${esc(odds)}</em>` : ""}</span><i class="n">${i + 1}</i></button>`;
+      return `<button type="button" data-opt="${esc(o.id)}" class="${point.has(o.id) ? "lead" : o.id === "bye" ? "out" : ""}${long[i] ? " wide" : ""}">${icon(optIcon(o.id, o.label), 1.5)}<span>${withOdds(odds ? `${says}  🎲 ${odds}` : says)}</span><i class="n">${i + 1}</i></button>`;
     }).join("");
     spell(typed.text, 0);
     if (fell) $("die").style.bottom = `${Math.round(innerHeight - box.getBoundingClientRect().top)}px`; // it lands on the box
@@ -1146,7 +1151,7 @@ function counterPage(w: World): [string, boolean] {
       ${table(v.lines)}
       ${v.closed ? `<p class="shut">${esc(v.closed)}</p>` : ""}
       ${needs ? `<label class="field amount">Tutar ya da miktar<input id="svc-amount" inputmode="decimal" autocomplete="off" placeholder="örn. 250" value="${esc(svc.amount)}" /></label>` : ""}
-      ${v.groups.map((g) => `${g.title ? `<h3>${esc(g.title)}</h3>` : ""}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${esc(a.label)}${a.amount ? ` <small>${esc(a.amount)}</small>` : ""}${a.off ? ` <small>${ware(w, svc.id, a.id) ? "" : "· "}${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
+      ${v.groups.map((g) => `${g.title ? `<h3>${esc(g.title)}</h3>` : ""}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${withOdds(a.label)}${a.amount ? ` <small>${esc(a.amount)}</small>` : ""}${a.off ? ` <small>${ware(w, svc.id, a.id) ? "" : "· "}${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
     needs,
   ];
 }

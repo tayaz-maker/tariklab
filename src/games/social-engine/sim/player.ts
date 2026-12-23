@@ -883,8 +883,9 @@ function choose(w: World, optId: string): boolean {
   const answered = (): void => void (c.asked = [...(c.asked ?? []), optId]);
   // custom is a kindness, a few times a day; a friend is not bought by the glass
   const custom = (): void => {
-    met.buys = Math.floor((met.buys ?? 0) / 100) === day ? met.buys! + 1 : day * 100 + 1;
-    if (met.buys % 100 <= 5) rel(1);
+    const had = n.custom ?? 0;
+    n.custom = Math.floor(had / 100) === day ? had + 1 : day * 100 + 1;
+    if (n.custom % 100 <= 5) rel(1);
   };
   if (optId === "small") {
     // people warm to whoever asks after them, not to being asked the same thing all morning
