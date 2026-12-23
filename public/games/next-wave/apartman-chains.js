@@ -156,7 +156,7 @@ export const CHAINS = [
       {
         id: "su-kolon-2", minWeek: 4, cooldown: 8, requireFlag: null,
         title: "Sızıntı geri döndü",
-        body: "İki daire aşağı boya kabardı. Elif fotoğraf çekmiş, Murat çocuk odasını göstermeye geliyor.",
+        body: "İkinci katta boya yine kabardı. Elif fotoğraf çekmiş, Murat çocuk odasını göstermeye geliyor.",
         choices: [
           { id: "kalici", label: "Kolonu aç, kalıcı tamir", effects: { cash: -2200, part: { id: "su", delta: 12 }, trust: { r2: 6, r3: 8, r4: -2 }, flags: { kolonKapali: 1 }, remember: [{ who: "r3", type: "kalici-su", sentiment: 2 }], schedule: { id: "su-kolon-echo-end", due: 4, next: "done", echo: "kurudu" } } },
           { id: "yama", label: "Boya bas, üstünü kapat", effects: { cash: -400, flags: { kolonYama: 1 }, trust: { r3: -7, r2: -3, r0: 3 }, remember: [{ who: "r3", type: "boya-yama", sentiment: -2 }], schedule: { id: "su-kolon-echo-yama", due: 3, next: 2, echo: "tekrar" } } },
@@ -165,8 +165,8 @@ export const CHAINS = [
       },
       {
         id: "su-kolon-3", minWeek: 8, cooldown: 12,
-        title: "Alt kat da ıslandı",
-        body: "Ayşe'nin tavanı çatladı. Murat 'ben demiştim' diyor. Seçim yaklaşırken bu fotoğraf panoda durur.",
+        title: "Üst kat da kabardı",
+        body: "Kolon Ayşe'nin banyosundan geçiyor, onun da duvarı çatladı. Murat 'ben demiştim' diyor. Seçim yaklaşırken bu fotoğraf panoda durur.",
         choices: [
           { id: "hepsi", label: "Üç daireyi birden yap", effects: { cash: -3200, part: { id: "su", delta: 10 }, trust: { r5: 10, r2: 6, r4: -4 }, flags: { suMirasi: "kalici" }, remember: [{ who: "r5", type: "tavanini-yapti", sentiment: 2 }], schedule: { due: 5, next: 3, echo: "kuru" } } },
           { id: "ayse", label: "Yalnız Ayşe'yi kurtar", effects: { cash: -900, trust: { r5: 8, r2: -6 }, relations: { r5: { r2: -12 } }, flags: { suMirasi: "ayrim" }, remember: [{ who: "r2", type: "ayirim-yapti", sentiment: -2 }], schedule: { due: 3, next: 3, echo: "kini" } } },
@@ -1125,8 +1125,8 @@ export const CHAINS = [
     stages: [
       {
         id: "klima-1", minWeek: 4, maxWeek: 12, cooldown: 8,
-        title: "Klima gideri alt daireye",
-        body: "Kemal üst, Ayşe alt. Damlayan su çocuk odasının pervazı. Kemal 'servis yarın' diyor, yarın üç gündür yarın.",
+        title: "Klima gideri yan balkona",
+        body: "Kemal ile Ayşe duvar komşusu. Kemal'in kliması Ayşe'nin balkonuna akıyor, ıslanan yer çocuk odasının pervazı. Kemal 'servis yarın' diyor, yarın üç gündür yarın.",
         choices: [
           { id: "servis", label: "Servisi sen çağır, faturayı Kemal'e", effects: { cash: -200, trust: { r5: 10, r4: -4 }, flags: { klimaServis: 1 }, remember: [{ who: "r5", type: "klima-servis", sentiment: 2 }], schedule: { due: 3, next: 1 } } },
           { id: "uyari", label: "Yazılı süre ver", effects: { trust: { r5: 4, r4: -2 }, flags: { klimaUyari: 1 }, schedule: { due: 3, next: 1 } } },
@@ -1145,7 +1145,7 @@ export const CHAINS = [
       },
       {
         id: "klima-3", minWeek: 13, cooldown: 10,
-        title: "Alt-üst ittifakı",
+        title: "Duvar komşusu ittifakı",
         body: "Bu damlama ya iki daireyi düşman eder ya bir oya mal olur. Kemal etkisi büyük, Ayşe unutmaz.",
         choices: [
           { id: "sulh", label: "İkisini de masaya oturt", effects: { trust: { r4: 5, r5: 5 }, relations: { r4: { r5: 12 } }, flags: { klimaMirasi: "sulh" }, schedule: { due: 2, next: 3 } } },
@@ -1156,7 +1156,7 @@ export const CHAINS = [
       {
         id: "klima-4", minWeek: 16, cooldown: 12,
         title: "Yaz bitti, damlama bitmedi",
-        body: "Ayşe pervazı hâlâ şişik. Kemal servisi 'yaptırdım' diyor, fatura yok. Alt-üst ittifakı ya kalır ya da seçime gider.",
+        body: "Ayşe pervazı hâlâ şişik. Kemal servisi 'yaptırdım' diyor, fatura yok. Duvar komşuluğu ya kalır ya da seçime gider.",
         choices: [
           { id: "fatura", label: "Fatura iste, yoksa tutanak", effects: { trust: { r5: 8, r9: 4, r4: -8 }, flags: { klimaFatura: 1 }, remember: [{ who: "r5", type: "fatura-istendi", sentiment: 1 }], relations: { r4: { r5: -8 } }, schedule: { due: 3, next: "done" } } },
           { id: "kapat", label: "Pervazı kasadan kapat, barış", effects: { cash: -450, trust: { r4: 4, r5: 4, r0: -3 }, relations: { r4: { r5: 8 } }, schedule: { due: 3, next: "done" } } },
@@ -1297,16 +1297,14 @@ function settleApartmanLedger(s) {
   }
 }
 
-export function tickApartmanChains(s) {
+/** Stories whose gates are open this week, in chain order. */
+export function apartmanCandidates(s) {
   const D = globalThis.TarikLabDepth;
-  if (!D || s.runSummary) return;
+  const candidates = [];
+  if (!D) return candidates;
   s.flags = s.flags || {};
-  settleApartmanLedger(s);
   s.flags.chains = s.flags.chains || {};
   s.flags.chainFlags = s.flags.chainFlags || {};
-  if (s.activeEvent && !s.activeEvent.resolved) return;
-
-  const candidates = [];
   for (const chain of CHAINS) {
     const st = chainState(s, chain.id);
     if (st.status === "done" || st.status === "dead") continue;
@@ -1323,13 +1321,12 @@ export function tickApartmanChains(s) {
     if (!eligible(s, chain, node, D)) continue;
     candidates.push({ chain, node, st, order: chain.stages.length - st.stage });
   }
-  if (!candidates.length) return;
-  candidates.sort((a, b) => {
-    const fa = a.node.family === "politik" && s.week >= (s.politics?.electionDue || 99) - 3 ? -1 : 0;
-    const fb = b.node.family === "politik" && s.week >= (s.politics?.electionDue || 99) - 3 ? -1 : 0;
-    return fa - fb || a.node.minWeek - b.node.minWeek || a.chain.id.localeCompare(b.chain.id);
-  });
-  const pick = candidates[0];
+  return candidates;
+}
+
+/** Opens one story as this week's active event. */
+export function openApartmanStory(s, pick) {
+  const D = globalThis.TarikLabDepth;
   D.noteEvent(s, pick.node.id, s.week, pick.node.cooldown || 8);
   pick.st.status = "active";
   s.activeEvent = {
@@ -1342,6 +1339,25 @@ export function tickApartmanChains(s) {
     family: pick.chain.family,
     choices: pick.node.choices.map((c) => ({ id: c.id, label: c.label })),
   };
+}
+
+export function tickApartmanChains(s) {
+  const D = globalThis.TarikLabDepth;
+  if (!D || s.runSummary) return;
+  s.flags = s.flags || {};
+  settleApartmanLedger(s);
+  s.flags.chains = s.flags.chains || {};
+  s.flags.chainFlags = s.flags.chainFlags || {};
+  if (s.activeEvent && !s.activeEvent.resolved) return;
+
+  const candidates = apartmanCandidates(s);
+  if (!candidates.length) return;
+  candidates.sort((a, b) => {
+    const fa = a.node.family === "politik" && s.week >= (s.politics?.electionDue || 99) - 3 ? -1 : 0;
+    const fb = b.node.family === "politik" && s.week >= (s.politics?.electionDue || 99) - 3 ? -1 : 0;
+    return fa - fb || a.node.minWeek - b.node.minWeek || a.chain.id.localeCompare(b.chain.id);
+  });
+  openApartmanStory(s, candidates[0]);
 }
 
 export function applyApartmanEventChoice(s, token) {

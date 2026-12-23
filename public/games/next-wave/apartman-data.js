@@ -167,7 +167,7 @@ export const ISSUE_TEMPLATES = [
   { id: "cocuk-bahce", type: "ortak", title: "Bahçede top oynamak yasak mı", severity: 1, parties: ["r5", "r2"] },
   { id: "sigara-merdiven", type: "ortak", title: "Merdiven boşluğunda sigara", severity: 1 },
   { id: "komsu-borc", type: "aidat", title: "Eski yönetici defteri eksik", severity: 3, parties: ["r9"] },
-  { id: "klima-su", type: "su", title: "Klima gideri alt daireye akıyor", severity: 2, parties: ["r4", "r5"] },
+  { id: "klima-su", type: "su", title: "Klima gideri yan balkona akıyor", severity: 2, parties: ["r4", "r5"] },
   { id: "asansor-masraf", type: "bakım", system: "asansor", title: "Asansör yedek parça faturası", severity: 3 },
   { id: "cam-kirik", type: "hasar", title: "Merdiven camı çatladı", severity: 1 },
   { id: "jenerator", type: "elektrik", system: "elektrik", title: "Jeneratör bakımı gecikti", severity: 2 },
