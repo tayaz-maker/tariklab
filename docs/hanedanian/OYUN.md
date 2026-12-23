@@ -61,6 +61,8 @@ Hiçbir şey yapmayan bot hiçbir zorlukta kazanamaz.
 | `portrait.js`, `tamga.js`, `icons.js`, `scenes.js` | Yüzler, tamgalar, simgeler, sahneler (hepsi koddan) |
 | `app.js`, `panels.js`, `sheets.js`, `ui.js`, `describe.js` | Ekran |
 | `text-tr.js`, `text-en.js`, `text-pl.js` | Bütün yazılar, üç dilde elle yazıldı |
+| `gallery.js`, `share.js` | Bitmiş kampanyanın kartı ve yüz yılın filmi; istenince yüklenir |
+| `gifenc-1.0.3.esm.js` | GIF kodlayıcı (MIT, Matt DesLauriers); yalnız film istenince yüklenir |
 | `save.js`, `sw.js` | Kayıt ve çevrimdışı kopya |
 
 Oyun motoru saat, `Math.random` ve sayfa kullanmaz: aynı harita kodu ve aynı emirler hep aynı hikâyeyi verir.
@@ -74,16 +76,26 @@ Beş sahne vardır ve her biri bir şey anlatır: yıl geçer, il el değiştiri
 - Sayfada yalnız `transform` ve `opacity` oynar. Haritada yeni ülke bir kez çizilir, sonra daire daire açılır.
 - Hareketi azalt ayarında sahne yoktur, pencere hemen açılır.
 
+## Paylaşım
+
+Kampanya bitince (kazanç ya da kayıp) son pencereden açılır.
+
+- **Kart:** 1080×1350 PNG. Son harita, sonuç, oy ve il sayısı, bütün reisler yıllarıyla, harita kodu ve adres.
+- **Yüz yılda hanedanım:** 480×600 GIF. Her yıl bir kare: harita o yılki sahipleriyle, altta yıl, reis (dört yılda bir yaşlanır) ve taca doğru dolan oy çubuğu. El değiştiren il o yıl parlar. Son kare sonuçtur. En çok 120 kare; 2 MB aşılırsa film küçülür (400×500, sonra 320×400).
+- Telefonda paylaşma menüsü, masaüstünde indirme. Her şey cihazda çizilir, hiçbir yere gönderilmez, çevrimdışı da çalışır.
+- Dosyanın küçük kalması için film haritası kumlanmadan çizilir ve değişmeyen noktalar saydam yazılır.
+
 ## Kayıt
 
+- `history` her yıl bir satır tutar: `v` oylar, `o` illerin sahibi (il başına bir harf, haneler kuruluş sırasıyla, nokta sahipsiz), `r` reis. Yüz yıl yaklaşık 5 KB eder. `o` ve `r` olmayan eski satırlar geçerlidir; film kaydı olan ilk yıldan başlar.
 - Veri tabanı `tariklab-hanedanian-2`: son kayıt, bir önceki, elle kayıt. Kapanış kaydı `tariklab::hanedanian:emergency:v2`.
 - Eski sürümün kayıtları (`tariklab-hanedanian`) silinmez ve değiştirilmez. Yeni oyunda açılmaz; açılış ekranından dosya olarak indirilebilir.
 - Eski sürümü tarayıcısında kurulu olan oyuncuya yeni oyun ilk açılışta kendiliğinden gelir. Sonraki güncellemeler açık oyunu bölmez.
 
 ## Test
 
-- `node --test scripts/hanedanian-*.test.mjs`: harita, oyun, emirler, aile, yazılar, ekranlar, kayıt, çevrimdışı.
-- `node scripts/hanedanian-browser.mjs`: gerçek tarayıcı, dokunma, kayıt, çevrimdışı, bozuk kayıt.
+- `node --test scripts/hanedanian-*.test.mjs`: harita, oyun, emirler, aile, yazılar, ekranlar, kayıt, yıl kaydı, çevrimdışı.
+- `node scripts/hanedanian-browser.mjs`: gerçek tarayıcı, dokunma, sahneler, kayıt, çevrimdışı, bozuk kayıt, kart ve film (tarayıcının kendi GIF çözücüsüyle okunur).
 - `node scripts/hanedanian-quality-browser.mjs`: derlenmiş oyun, 14 ekran boyu, üç dil, okunurluk.
 - `SEEDS=24 LEVEL=normal node scripts/hanedanian-campaign-probe.mjs`: denge.
 

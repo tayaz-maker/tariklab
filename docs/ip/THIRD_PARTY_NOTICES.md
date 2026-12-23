@@ -9,10 +9,14 @@ Rollup bundle) and lazily loaded only by the games that use them. pixi.js draws 
 renderers (see docs/TARIKLAB_PIXIJS_MAP_STATUS.md for the vendored file's exact path, version and
 hash); three.js draws Apartman's 3D estate map from a reproducible tree-shaken build
 (`scripts/three-vendor-build.mjs`, checked byte-for-byte by `scripts/three-vendor.test.mjs`). FETRET's relief
-map also loads earcut 3.2.3 (ISC, Mapbox; `public/vendor/earcut/`, licence text beside it).
-TarikLab ships no third-party fonts except two SIL Open Font License 1.1 families self-hosted by FETRET
+map also loads earcut 3.2.3 (ISC, Mapbox; `public/vendor/earcut/`, licence text beside it). ADDICTED and HANEDANIAN
+write their shareable GIF pictures with gifenc 1.0.3 (MIT, Matt DesLauriers), unmodified and with its licence text:
+built into ADDICTED's page (`src/games/addicted/kutuphane/`), a file of its own in `public/games/hanedanian/` that is
+loaded when a player asks for the film.
+TarikLab ships no third-party fonts except four SIL Open Font License 1.1 families: two self-hosted by FETRET
 (Spectral and Cormorant Garamond, subset WOFF2 files with their OFL texts under `public/games/fetret/varlik/yazi/`;
-see docs/fetret/LICENSES.md); every other title uses system font stacks. No audio. Third-party map data is used
+see docs/fetret/LICENSES.md) and two by HANEDANIAN (Alegreya and Alegreya Sans, subset WOFF2 files with `OFL.txt`
+beside them); every other title uses system font stacks. No audio. Third-party map data is used
 only by FETRET: public-domain Natural Earth 1:10m physical vectors (map geometry, made with Natural Earth), AWS
 Terrain Tiles (elevation and bathymetry) and ESA WorldCover 2021 (land cover, CC BY 4.0). The map's terrain is
 painted from them; the required attributions are in docs/fetret/LICENSES.md and shown in the game under the map note.
