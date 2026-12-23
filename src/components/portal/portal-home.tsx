@@ -121,7 +121,7 @@ function GameCard({
 /** Turkish source lines for the header's "right now" line; EN/PL live in i18n.ts. */
 const NOW_LINES: Record<string, string> = {
   apartman: "Apartmanda toplantı gecesi; asansör yine ses yapıyor",
-  "son-kasaba": "Çınarlı'da muhtarlık defteri açıldı",
+  "son-kasaba": "Dalıyarak'ta muhtarlık defteri açıldı",
   racon: "Avlu semtinde kahve demlendi, masalar doldu",
   hanedanian: "Yazhisar'da kurultay ateşi yakıldı",
   "tc-sim": "Kadıköy'de vapur kalkıyor; yeni hafta başladı",

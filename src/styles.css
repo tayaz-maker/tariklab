@@ -130,6 +130,12 @@ body:has(iframe[src="/games/racon/index.html"])::after {
   display: none;
 }
 
+/* Son Köy Manager lights its village by the hour of the day; the film overlays greyed its papers. */
+body:has(iframe[src="/games/son-kasaba/index.html"])::before,
+body:has(iframe[src="/games/son-kasaba/index.html"])::after {
+  display: none;
+}
+
 /* Approved prism/spectrum brand. Cover + position; never stretch. */
 .tlab-prism {
   background-color: #080e17;

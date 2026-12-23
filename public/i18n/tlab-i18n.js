@@ -672,7 +672,7 @@
         lead: "Only rights with a verified record are shown here as licences.",
         items: [
           "Code-drawn visuals (game emblems, the T monogram, icons, seed-generated maps): TarikLab, all rights reserved.",
-          "No audio files are used. Four games ship font files, all under the SIL Open Font License 1.1: TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; designed by Juan Pablo del Peral, Huerta Tipográfica) and Racon Manager (League Gothic, Courier Prime).",
+          "No audio files are used. Five games ship font files, all under the SIL Open Font License 1.1: TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; designed by Juan Pablo del Peral, Huerta Tipográfica), Racon Manager (League Gothic, Courier Prime) and SON KÖY MANAGER (Overpass).",
           "Two games use third-party map data: the city maps of TC SIM: Boardworld (© OpenStreetMap contributors, ODbL 1.0) and the map of FETRET 1402-1413 (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; its attributions are in the game's map note).",
           "Images redrawn from code: the portal share images are produced by scripts/ip/render-original-art.mjs and CSS; the older files whose creator was not recorded were removed. The home menu and Sources backgrounds are separate landscape pictures (desktop 16:9, phone 9:16).",
         ],
@@ -705,7 +705,7 @@
       { h: "Autorstwo", note: "Tarık jest synem swojej matki." },
       { h: "Grafiki i łańcuch praw", lead: "Jako licencje pokazujemy tylko prawa z potwierdzonym zapisem.", items: [
         "Grafiki rysowane kodem (emblematy gier, monogram T, ikony, mapy generowane z ziarna): TarikLab, wszelkie prawa zastrzeżone.",
-        "Nie używamy plików dźwiękowych. Pliki czcionek są w czterech grach, wszystkie na licencji SIL Open Font License 1.1: TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; projekt Juan Pablo del Peral, Huerta Tipográfica) i Racon Manager (League Gothic, Courier Prime).",
+        "Nie używamy plików dźwiękowych. Pliki czcionek są w pięciu grach, wszystkie na licencji SIL Open Font License 1.1: TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; projekt Juan Pablo del Peral, Huerta Tipográfica), Racon Manager (League Gothic, Courier Prime) i SON KÖY MANAGER (Overpass).",
         "Zewnętrzne dane map mają dwie gry: mapy miast w TC SIM: Boardworld (© współtwórcy OpenStreetMap, ODbL 1.0) i mapa FETRET 1402-1413 (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; oznaczenia źródeł są w nocie mapy w grze).",
         "Obrazy narysowane na nowo kodem: grafiki udostępniania portalu powstają w scripts/ip/render-original-art.mjs i CSS; starsze pliki bez zapisanego autora zostały usunięte. Tło menu i strony materiałów to osobne krajobrazy (komputer 16:9, telefon 9:16).",
       ]},
