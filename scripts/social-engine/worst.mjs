@@ -172,8 +172,6 @@ export const cutShort = () =>
     .filter((e) => e.getClientRects().length && getComputedStyle(e).textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth + 1 && !e.title && !e.closest("[title]"))
     .map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(" ")[0]} “${e.textContent.trim().slice(0, 50)}”`);
 
-/** What is only there for a moment has come to rest. */
-const settled = () => Promise.all(document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => a.finished.catch(() => 0)));
 /** A tablet and a desk, besides the phones. */
 const WIDE = [[768, 1024], [1440, 810]];
 
@@ -191,7 +189,6 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
         for (const [width, height] of sizes) {
           await page.setViewportSize({ width, height });
           await page.waitForTimeout(60);
-          await se(settled);
           looked++;
           for (const b of [...(await se(audit)), ...(await se(misread))]) problems.add(`${label} at ${width}×${height}: ${b}`);
           for (const b of await se(cutShort)) short.add(`${label} at ${width}×${height}: ${b}`);

@@ -4,6 +4,7 @@ import type { Look } from "../core/types.ts";
 import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, type Ink } from "./pix.ts";
 import { BOTTOMS, COATS, HAIR, SKIN, TOPS } from "./palette.ts";
 import { BIT } from "../sim/wear.ts";
+import { WOMEN } from "../world/people.ts";
 
 /** A figure's frame, and where its feet stand in it. */
 export const FW = 30,
@@ -530,6 +531,10 @@ export function pigeon(pose: number, flip: boolean): HTMLCanvasElement {
 export const FACE = 36;
 /** What a face shows: at ease, glad, cross, sad, startled. */
 export type Mood = "calm" | "glad" | "cross" | "sad" | "startled";
+/** A bit of `Look.extra` that only a portrait knows: lashes, lips, a softer jaw. */
+const LADY = 1 << 20;
+/** The look a neighbour's portrait is drawn from. */
+export const faceLook = (id: string, L: Look): Look => (WOMEN.has(id) ? { ...L, extra: L.extra | LADY } : L);
 /** A neighbour's face for the conversation box: head and shoulders on a coloured ground. `mouth` opens as they speak. */
 export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false): Pix {
   const g = new Pix(FACE, FACE),
@@ -539,7 +544,9 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
     h = HR[L.hair],
     hd = dk(h),
     hl = lt(h, 1.4),
-    t = L.extra & BIT.deri ? LEATHER : L.extra & 64 ? CT[L.top % CT.length] : TP[L.top % TP.length];
+    t = L.extra & BIT.deri ? LEATHER : L.extra & 64 ? CT[L.top % CT.length] : TP[L.top % TP.length],
+    lady = (L.extra & LADY) !== 0,
+    gold = hex("#ffc93f");
   const sky = [hex("#3b2a78"), hex("#4a2f86"), hex("#2f3b86"), hex("#5a2a6e")][(L.top + L.hair) % 4];
   g.r(0, 0, FACE, FACE, sky);
   for (let y = 0; y < FACE; y += 2) for (let x = (y / 2) % 2; x < FACE; x += 2) if (y > 20 || (x + y) % 6 === 0) g.p(x, y, dk(sky, 0.7));
@@ -549,7 +556,7 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
   const w = [22, 26, 30][L.build];
   f.r(18 - w / 2 + 2, 29, w - 4, 1, t).r(18 - w / 2 + 1, 30, w - 2, 1, t).r(18 - w / 2, 31, w, 5, t).r(18 + w / 2 - 4, 30, 4, 6, dk(t)).r(18 - w / 2, 31, 1, 5, lt(t));
   f.r(15, 26, 6, 5, sd).r(15, 26, 6, 2, dk(s, 1.6)).r(16, 30, 4, 1, s);
-  if (L.extra & 64) f.l(14, 30, 17, 35, dk(t, 2)).l(21, 30, 18, 35, dk(t, 2)).r(16, 31, 4, 5, hex("#fff4de")).r(17, 32, 2, 4, TP[(L.top + 3) % TP.length]);
+  if (L.extra & 64) f.l(14, 30, 17, 35, dk(t, 2)).l(21, 30, 18, 35, dk(t, 2)).r(16, 31, 4, 5, hex("#fff4de")).r(17, lady ? 30 : 32, 2, lady ? 2 : 4, lady ? gold : TP[(L.top + 3) % TP.length]);
   if (L.extra & BIT.forma) for (let x = 18 - w / 2 + 2; x < 18 + w / 2 - 1; x += 4) f.r(x, 31, 2, 5, hex("#fff6ea"));
   if (L.extra & BIT.gomlek && !(L.extra & 64)) f.l(14, 30, 17, 33, lt(t, 2.4)).l(21, 30, 18, 33, lt(t, 2.4)).l(13, 30, 16, 33, lt(t, 2)).l(22, 30, 19, 33, lt(t, 1.6)).p(18, 34, dk(t, 1.6));
   if (L.extra & BIT.kapuson) f.r(10, 27, 4, 5, dk(t, 0.7)).r(22, 27, 4, 5, dk(t, 1.2)).r(12, 30, 12, 2, dk(t, 0.7)).r(15, 32, 1, 4, hex("#fff6ea")).r(20, 32, 1, 3, hex("#fff6ea"));
@@ -561,8 +568,11 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
   // long hair hangs behind the face
   if (L.style === 2) f.r(8, 10, 20, 20, h).r(25, 10, 3, 20, hd).r(9, 30, 4, 1, hd).r(23, 30, 4, 1, hd);
   if (L.style === 8) f.r(26, 9, 4, 5, h).r(27, 14, 3, 11, hd);
+  if (L.style === 3 && lady) f.e(28, 5.5, 4.2, 4.4, h).e(29.5, 7, 2.4, 2.6, hd).r(26, 2, 2, 1, hl).p(28, 1, hl); // a bun, gathered at the back
+  if (L.style === 6) f.r(10, 12, 16, 14, dk(TP[(L.top + 5) % TP.length], 1.7)); // the inside of a headscarf
   // the head
-  f.r(11, 7, 14, 18, s).r(10, 10, 16, 12, s).r(12, 25, 12, 1, s).r(13, 26, 10, 1, sd).r(24, 9, 2, 13, sd).r(22, 22, 3, 3, sd).r(11, 9, 2, 3, sl);
+  if (lady) f.r(11, 7, 14, 15, s).r(10, 10, 16, 10, s).r(12, 22, 12, 2, s).r(13, 24, 10, 1, s).r(14, 25, 8, 1, s).r(14, 26, 8, 1, sd).r(24, 9, 2, 11, sd).r(23, 20, 2, 2, sd).r(22, 22, 2, 2, sd).r(11, 9, 2, 3, sl);
+  else f.r(11, 7, 14, 18, s).r(10, 10, 16, 12, s).r(12, 25, 12, 1, s).r(13, 26, 10, 1, sd).r(24, 9, 2, 13, sd).r(22, 22, 3, 3, sd).r(11, 9, 2, 3, sl);
   f.r(9, 14, 1, 4, s).r(26, 14, 1, 4, sd); // ears
   // eyes, brows, nose, mouth
   const iris = hex(["#3a2414", "#2f5a86", "#3f6b3a"][(L.skin + L.hair) % 3]);
@@ -573,14 +583,22 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
     else if (mood === "startled") f.r(x, 13, 3, 4, hex("#fff8ee")).r(x + 1, 14, 1, 2, iris).r(x, 12, 3, 1, EYE);
     else f.r(x, 14, 3, 3, hex("#fff8ee")).r(x + 1, 14, 2, 3, iris).p(x + 1, 14, hex("#ffffff")).r(x, 13, 3, 1, EYE);
   }
+  if (lady) {
+    // lashes at the outer corners, and a breath of colour on the lid
+    const lid = blend(s, hex("#a8527a"), 0.45);
+    for (const x of [13, 20]) f.r(x, 12, 3, 1, lid);
+    f.p(12, 13, EYE).p(11, 12, EYE).p(23, 13, EYE).p(24, 12, EYE);
+  }
   // the brows say most of it
   if (mood === "glad") f.r(12, 11, 1, 1, hd).r(13, 10, 3, 1, hd).r(20, 10, 3, 1, hd).r(23, 11, 1, 1, hd);
   else if (mood === "cross") f.r(12, 10, 2, 1, hd).r(14, 11, 2, 1, hd).p(16, 12, hd).r(22, 10, 2, 1, hd).r(20, 11, 2, 1, hd).p(19, 12, hd);
   else if (mood === "sad") f.r(12, 12, 2, 1, hd).r(14, 11, 2, 1, hd).r(20, 11, 2, 1, hd).r(22, 12, 2, 1, hd);
   else if (mood === "startled") f.r(12, 9, 4, 1, hd).r(20, 9, 4, 1, hd);
+  else if (lady) f.r(12, 10, 3, 1, hd).p(15, 11, hd).p(20, 11, hd).r(21, 10, 3, 1, hd);
   else f.r(12, 11, 4, 1, hd).r(20, 11, 4, 1, hd);
-  f.r(17, 16, 2, 4, sd).p(16, 19, sd).p(17, 16, s);
-  const lip = hex("#9c3b3f"),
+  if (lady) f.r(18, 16, 1, 3, sd).r(17, 19, 2, 1, sd);
+  else f.r(17, 16, 2, 4, sd).p(16, 19, sd).p(17, 16, s);
+  const lip = lady ? hex("#c22f52") : hex("#9c3b3f"),
     gums = hex("#5a1f2c");
   const say = (): void => {
     if (mouth === 2) f.r(15, 21, 6, 4, lip).r(16, 22, 4, 2, gums).r(16, 21, 4, 1, hex("#fff8ee"));
@@ -589,10 +607,14 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
     else if (mood === "sad") f.p(15, 23, lip).r(16, 22, 4, 1, lip).p(20, 23, lip);
     else if (mood === "cross") f.r(15, 22, 6, 1, lip).p(14, 23, sd).p(21, 23, sd);
     else if (mood === "startled") f.r(16, 21, 4, 3, lip).r(17, 22, 2, 1, gums);
+    else if (lady) f.p(16, 21, lip).p(19, 21, lip).r(15, 22, 6, 1, lip).r(16, 23, 4, 1, hex("#e0688a"));
     else f.r(15, 22, 6, 1, lip).r(16, 23, 4, 1, blend(s, hex("#d8606a"), 0.5));
   };
   say();
-  f.r(11, 19, 2, 2, blend(s, hex("#e2566a"), 0.3)).r(23, 19, 2, 2, blend(s, hex("#e2566a"), 0.3));
+  const rouge = blend(s, hex("#e2566a"), lady ? 0.42 : 0.3),
+    cheek = lady ? 18 : 19;
+  f.r(11, cheek, 2, 2, rouge).r(23, cheek, 2, 2, rouge);
+  if (lady && ![2, 6].includes(L.style)) f.r(9, 18, 1, 2, gold).r(26, 18, 1, 2, dk(gold)); // earrings, where the ears are to be seen
   if (L.extra & 2) f.r(10, 18, 2, 6, h).r(24, 18, 2, 6, hd).r(11, 21, 14, 5, h).r(13, 26, 10, 2, hd).r(13, 20, 10, 1, h);
   if (L.extra & 2) say();
   if (L.extra & 1) f.r(13, 20, 10, 2, h).p(12, 21, h).p(23, 21, h).r(17, 20, 2, 1, hd);
@@ -615,7 +637,9 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
       break;
     case 3:
       crown(h, 7);
-      f.r(14, 0, 8, 4, h).r(15, 0, 3, 1, hl).r(20, 1, 2, 3, hd).r(11, 9, 4, 1, h).r(21, 9, 4, 1, h);
+      if (!lady) f.r(14, 0, 8, 4, h).r(15, 0, 3, 1, hl).r(20, 1, 2, 3, hd);
+      f.r(11, 9, 4, 1, h).r(21, 9, 4, 1, h);
+      if (lady) f.r(26, 5, 1, 3, TP[(L.top + 4) % TP.length]);
       break;
     case 4:
       f.r(12, 5, 12, 2, s).r(13, 4, 10, 1, s).r(14, 5, 4, 1, lt(s, 2)).r(9, 11, 2, 7, h).r(25, 11, 2, 7, hd);

@@ -11,7 +11,7 @@ import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/ferry.ts";
 import { LANDLORD, dative, findTarget, interact, talkChoose, talkEnd, talkStart, type Target } from "../sim/player.ts";
-import { FAITHS, ORIGINS, PEOPLE, RENT } from "../world/people.ts";
+import { FAITHS, ORIGINS, PEOPLE, RENT, WOMEN } from "../world/people.ts";
 import { type Lead, type Need, leadOf, leadOpts, needOf } from "../sim/guide.ts";
 import { openingStart } from "../sim/opening.ts";
 import { findPath } from "../sim/path.ts";
@@ -40,7 +40,7 @@ import { heatStars, heatWord } from "../sim/crime.ts";
 import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
 import { isWinter, showSeason } from "../core/season.ts";
 import { createAudio } from "./audio.ts";
-import { FACE, type Mood, drawFace, portrait } from "../render/folk.ts";
+import { FACE, type Mood, drawFace, faceLook, portrait } from "../render/folk.ts";
 import { ROLL_MS, rollDie } from "./die.ts";
 import { createFeel } from "./feel.ts";
 import { lifeCard, lifeReel } from "./share.ts";
@@ -655,7 +655,7 @@ function frame(now: number): void {
         n = w.npcs.find((q) => q.id === w.player.phone.call!.who),
         t = w.player.phone.call.text,
         speaking = now - callAt < t.length * 34;
-      if (cv && n) drawFace(cv, n.look, moodOf(t, ""), speaking ? [1, 2, 1, 0][Math.floor(now / 85) % 4] : 0, !speaking && (now / 3100) % 1 < 0.05);
+      if (cv && n) drawFace(cv, faceLook(n.id, n.look), moodOf(t, ""), speaking ? [1, 2, 1, 0][Math.floor(now / 85) % 4] : 0, !speaking && (now / 3100) % 1 < 0.05);
     }
     pointWay(w);
     autosave(w);
@@ -892,7 +892,7 @@ const mapMarks = (w: World): Mark[] => {
     const n = w.npcs.find((q) => q.id === id);
     if (!n || until <= minuteOf(w) || n.hidden) continue;
     let pic = faces.get(id);
-    if (!pic) faces.set(id, (pic = portrait(n.look).canvas()));
+    if (!pic) faces.set(id, (pic = portrait(faceLook(id, n.look)).canvas()));
     out.push({ x: n.x, y: n.y, col: "#5fd07a", pic });
   }
   for (const c of w.player.cars) if (!c.towed && c.id !== w.player.on) out.push({ x: c.x, y: c.y, col: "#4fe3e0", pic: iconCanvas("arac") });
@@ -998,7 +998,7 @@ function talkUi(w: World, now: number): void {
     spell(typed.text, shown);
   }
   const speaking = shown > 0 && shown < typed.text.length;
-  drawFace($<HTMLCanvasElement>("portrait"), n.look, now < typed.at ? "startled" : face, speaking ? [1, 2, 1, 0][Math.floor(now / 85) % 4] : 0, !speaking && (now / 3100 + n.age * 0.13) % 1 < 0.05);
+  drawFace($<HTMLCanvasElement>("portrait"), faceLook(n.id, n.look), now < typed.at ? "startled" : face, speaking ? [1, 2, 1, 0][Math.floor(now / 85) % 4] : 0, !speaking && (now / 3100 + n.age * 0.13) % 1 < 0.05);
 }
 /** Show the first letters of what is being said; the rest is there, unseen, so the box has its full size from the start. */
 function spell(text: string, shown: number): void {
@@ -1019,10 +1019,10 @@ function moodOf(text: string, fell: string): Mood {
   return fell === "no" ? "cross" : /\?!|!\?|aa!|ne\?!|vay/.test(t) ? "startled" : "calm";
 }
 /** Everyone has a voice: higher or lower by who they are, a little lower with the years. */
-const pitchOf = (n: { id: string; age: number; look: { style: number } }): number => {
+const pitchOf = (n: { id: string; age: number }): number => {
   let h = 0;
   for (const ch of n.id) h = (h * 31 + ch.charCodeAt(0)) % 97;
-  return ([2, 3, 6, 8, 9].includes(n.look.style) ? 330 : 190) * (0.86 + (h / 97) * 0.3) * (1.12 - Math.min(40, Math.max(0, n.age - 20)) * 0.004);
+  return (WOMEN.has(n.id) ? 330 : 190) * (0.86 + (h / 97) * 0.3) * (1.12 - Math.min(40, Math.max(0, n.age - 20)) * 0.004);
 };
 
 /** The picture beside something one can say. */
@@ -1898,7 +1898,7 @@ if (qa) {
         cv.height = Math.ceil(PEOPLE.length / cols) * px;
         const c2 = cv.getContext("2d")!;
         c2.imageSmoothingEnabled = false;
-        PEOPLE.forEach((q, i) => c2.drawImage(portrait(q.look).canvas(), (i % cols) * px, Math.floor(i / cols) * px, px, px));
+        PEOPLE.forEach((q, i) => c2.drawImage(portrait(faceLook(q.id, q.look)).canvas(), (i % cols) * px, Math.floor(i / cols) * px, px, px));
         return cv.toDataURL("image/png");
       },
       attractTo: (tod: number) => {

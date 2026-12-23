@@ -108,6 +108,17 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   dokunuşta açar. Mola menüsünde, hayat bittiğinde ve fotoğraf modunda ("GIF": gördüğünün iki buçuk saniyesi) vardır.
   `scripts/social-engine/share.mjs` dosyaların boyunu, kare sayısını, ağırlığını ve iki yolu da sınar. Derleme artık birkaç
   dosya çıkarır (`app-*`, `gif-*`, `chunk-*`): sesler yalnız `app-*` içinde kalmalı, `silence.test.mjs` bunu ister.
+- **H bitti (sağlamlık).** `scripts/social-engine/worst.mjs` üç hayatı her ekranda, yedi boyda ölçer: her şeyi olan (40 harfli ad,
+  milyarlar, dolu listeler), hiçbir şeyi olmayan (tek harf, sıfır lira, boş listeler) ve her şeyden birer tane olan (adında tilki,
+  bir kuruş, bir gün). Bozulan şey kaydın içine yazılan veriyle bozulur; sayfaya el sürülmez. Ad `core/name.ts`'ten geçer: 1–40
+  işaret, her alfabe; komşular uzun adın ilk sözcüğünü söyler (`calledBy`). Ekler `core/suffix.ts`'te adın okunuşuna uyar
+  ("J'nin", "Can 7'ye", "Halûk'un"); cümleye elle "'in" yazma. Dar yerde para sözle yazılır (`money.ts: tlShort`), sayılar
+  `count` ile. Kayıt: `sim/save.ts` her yuvanın ne olduğunu söyler (`slotState`: açılır, eski, yeni, bozuk, boş); `ui/keep.ts`
+  yer kalmayınca hayatı sayfada tutar ve bunu bir kez söyler, sayfa arka plana atılınca kaydeder, hayatı dosyaya alır ve
+  dosyadan açar (yabancı dosyadaki hiçbir işaret sayfaya kod olarak geçemez). Yeni hayat, eskisini boş bir yuvaya taşımadan
+  üstüne yazmaz. `scripts/social-engine/saves.mjs` dolu, kapalı ve yarım depoyu gerçek tarayıcıda dener.
+  `scripts/social-engine/tour.mjs` aynı sınamaları WebKit, Firefox ve Chromium'da baştan sona koşar; yayından önce çalıştır.
+  iPhone'da ses yalnız biten bir dokunuşun içinde uyanır (`audio.wake`).
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
@@ -136,11 +147,11 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 | Klasör | Ne var |
 |---|---|
 | `core/` | Zaman (`time.ts`), para, rastgelelik, tipler, mevsim takvimi (`season.ts`) |
-| `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 43 kişi) |
+| `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 49 kişi) |
 | `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `crew.ts`, `gossip.ts`, `memory.ts`, `aims.ts`, `tales.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (hikâye motoru ve ilk altı zincir, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
 | `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
-| `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `share.ts`, `send.ts`, `gif.ts` (ömür kartı, paylaşma, GIF), `index.html`, `styles.css` |
-| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `balance.test.ts` (+ `lives.ts`: beş yol), `loops.test.ts`, `trade.test.ts`, `legend.test.ts`, `selvili.test.ts`, `mood.test.ts` |
+| `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `share.ts`, `send.ts`, `gif.ts` (ömür kartı, paylaşma, GIF), `keep.ts` (kayıtların durduğu yer ve dosya), `index.html`, `styles.css` |
+| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `balance.test.ts` (+ `lives.ts`: beş yol), `loops.test.ts`, `trade.test.ts`, `legend.test.ts`, `name.test.ts`, `save.test.ts`, `selvili.test.ts`, `mood.test.ts` |
 
 Simülasyon deterministiktir: `World` düz JSON'dur, aynı tohum aynı sonucu verir. **Görünüme
 özgü şeyler (kuşlar, duman, düşen yapraklar) kurallara dokunmaz.** Kurala giren her şey `sim/`
@@ -158,6 +169,7 @@ node scripts/social-engine/serve.mjs &                              # 127.0.0.1:
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome node scripts/social-engine/bot.mjs
 git diff --check origin/main...HEAD                                 # CI "changes" işi bunu ister
 node scripts/social-engine/balance.mjs all 200 180                  # beş yol × 200 hayat × 180 gün (saatler sürer, sürdürülebilir)
+node scripts/social-engine/tour.mjs webkit,firefox                  # baştan sona geçiş, öteki iki tarayıcıda
 scripts/social-engine/ship.sh <pr>                                  # birleştir, bekle, canlı sayfayı karşılaştır, doğrula
 ```
 
@@ -186,7 +198,8 @@ Bilinmesi gerekenler:
 ## 5. Bilinen sınırlar ve doğrulanamayanlar
 
 - **Ölçüldü (18 Aralık 2026, sahibinin Apple M2 Retina makinesi, Chrome):** 3B görünüm saniyede 29 kare veriyordu, 100 ms'lik takılmalar oluyordu: kare başına ~22 ms betik (figürler her karede yeniden kuruluyordu, Retina'da figür başına ~3.650 üçgen) ve yarım çözünürlükte bile ~20 ms ekran kartı (en çok yansıma için şehrin ikinci kez çizilmesi ve son işleme). 2B görünüm sabit 60 kare (en kötü kare 17,7 ms, 9 ms betik). Sahibinin onayıyla 3B görünüm, "Görüntü" ayarı, 3B testi ve WebKit sınaması kaldırıldı; oyun betiği 474 KB'tan 339 KB'a indi. Eski kayıtlı "Görüntü" seçimi açılışta silinir.
-- **Safari ve Firefox elle denenmedi.** WebKit sınaması 3B görünümle birlikte kaldırıldı; 2B görünüm yalnızca canvas 2D kullanır.
+- **Gerçek iPhone'da denenmedi.** WebKit ve Firefox `tour.mjs` ile baştan sona koşulur, ama bu makinede gerçek telefon yok: çentik,
+  tarayıcı çubuğunun açılıp kapanması, paylaşma menüsünün kendisi ve sesin uyanışı telefonda gözle görülmeli.
 - **Renk düzeni resmin içindedir.** Sıcak-soğuk renk düzeni, film greni ve kararan köşeler çizimin sonunda resme işlenir (`renderer.ts: grade`). Tuvalin üstüne `mix-blend-mode` ile harmanlanan bir CSS katmanı eklenmemeli: WebKit bunu gri bir perde gibi gösterir. Fotoğraf modunda kaydedilen resim ekrandakiyle aynıdır.
 - Canlı site geliştirme ortamından açılabilir (`curl`, Playwright): her yayından sonra sayfa açılıp bakılır.
 - Görünümde tramvay ve mevsimler vardır (Aralık 2026): erguvanlar baharda pembe açar, ekimde yapraklar ağaç ağaç sararır, kasımda dökülür, kışın dallar çıplak ve karlıdır; çimen sararır, yere yaprak düşer, kar ayak basılmayan yerde kalın, sokakta ince ve çamurlu durur, damlar beyazlar; kar yağarken yağmur yerine kar taneleri düşer; açıkta mahalleli palto ve atkı giyer. Zemin parçaları mevsim değişince (onda bir adımla) yeniden boyanır (`renderer.ts: lastSeason`, `ground.ts: seasonTile`, `props.ts: setSeason`). Fotoğraf modunun mevsimi `core/season.ts: showSeason`'dadır.

@@ -11,7 +11,7 @@ import { instalmentOf, loanLeft } from "../sim/finance.ts";
 import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hangUp, open, planOn, presence, quitGig, renewPlan, rentByPhone, repay, ring, sender, starsOf, takeGig, unread } from "../sim/phone.ts";
 import { groupChat } from "../sim/group.ts";
 import { KINDS, LICENCE, advertise, callTow, enrol, insure, nameOf, worthOf } from "../sim/wheels.ts";
-import { portrait } from "../render/folk.ts";
+import { faceLook, portrait } from "../render/folk.ts";
 import { Pix, hex, blend, type Ink } from "../render/pix.ts";
 import { icon, iconUrl } from "./icons.ts";
 import { carPic, thingPic } from "./wares.ts";
@@ -29,7 +29,7 @@ const faceOf = (w: World, id: string): string => {
   const look = w.npcs.find((n) => n.id === id)?.look ?? PEOPLE.find((p) => p.id === id)?.look;
   if (!look) return iconUrl(OFFICES[id]?.pic ?? "kisi");
   let u = faces.get(id);
-  if (!u) faces.set(id, (u = portrait(look).canvas().toDataURL()));
+  if (!u) faces.set(id, (u = portrait(faceLook(id, look)).canvas().toDataURL()));
   return u;
 };
 /** A neighbour's portrait, or an office's sign. */
