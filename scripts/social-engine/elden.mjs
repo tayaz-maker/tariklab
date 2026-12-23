@@ -129,10 +129,12 @@ export async function eldenChecks(browser, base, out) {
   assert.equal((await elden()).items[0].deal?.who, "burak");
   await page.tap('.ph-nav [data-ph="kapa"]');
   await page.waitForFunction(() => /götür/.test(document.querySelector("#goal")?.textContent ?? ""), null, { timeout: 4000 });
-  await page.tap("#goal");
-  await page.waitForFunction(() => window.__se.target()?.kind === "zil", null, { timeout: 30000 });
   const before = await se(() => window.__se.world().player.money);
-  await page.tap("#prompt");
+  await page.tap("#goal");
+  // the card walks to the door; the bell is rung with the round button once it says so, if the walk has not ended in it already
+  await page.waitForFunction(() => !document.querySelector("#talk").hidden || /Zili çal/.test(document.querySelector("#prompt")?.getAttribute("aria-label") ?? ""), null, { timeout: 30000 });
+  await page.waitForTimeout(400);
+  if (await se(() => document.querySelector("#talk").hidden)) await page.tap("#prompt");
   await page.waitForSelector('[data-opt^="elden:ver:"]');
   await page.locator('[data-opt^="elden:ver:"]').tap();
   await page.waitForTimeout(300);
