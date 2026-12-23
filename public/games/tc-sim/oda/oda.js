@@ -10,7 +10,7 @@ import { Yapi } from "./yapi.js";
 import * as D from "./doku.js";
 import * as E from "./esya.js";
 import { DONEM } from "./donem.js";
-import { createInsan } from "./insan.js";
+import { createInsan, insanMalzemesi } from "./insan.js";
 import { createManzara } from "./manzara.js";
 import { havaOf, isikAt, mevsimOf } from "./isik.js";
 import { MEKAN, mekanZemin } from "./mekan.js";
@@ -54,7 +54,7 @@ const IS = {
   dinlen: ["uzan", "uzan", 6], ekran: ["sofa1", "ekran", 6], cay: ["masa0", "cay", 7, true], calis: ["calis", "yaz", 7], telefon: ["tel", "telefon", 5.5], temizlik: ["supur", "supur", 6], spor: ["spor", "spor", 5.5], cocuk: ["yer1", "yer", 6], hesap: ["masa1", "yaz", 6], gazete: ["berjer", "gazete", 6],
 };
 
-export async function createOda({ host, three, still = false, quality = "auto", force = false, onLost = () => {}, onFrame = () => {} }) {
+export async function createOda({ host, three, still = false, quality = "auto", force = false, onLost = () => {}, onFrame = () => {}, onSade = () => {}, sade = 0 }) {
   const T = three || (await import(THREE_URL));
   const canvas = document.createElement("canvas");
   canvas.className = "oda-canvas"; canvas.setAttribute("aria-hidden", "true");
@@ -63,7 +63,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   host.prepend(canvas);
   const level = quality === "auto" ? (coarse || (navigator.hardwareConcurrency || 4) < 4 ? "medium" : "high") : quality;
   let ratioCap = QUALITY[level].ratio;
-  const sinema = createSinema(T, renderer, { samples: QUALITY[level].samples });
+  const sinema = createSinema(T, renderer, { samples: QUALITY[level].samples }); renderer.info.autoReset = false;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(FOV, 1, 0.6, 60);
   const sun = new T.DirectionalLight(0xffffff, 4), fill = new T.DirectionalLight(0xdfe9ff, 0.8), sky = new T.HemisphereLight(0xffffff, 0x9b7b5e, 0.4), lamp = new T.PointLight(0xffc37a, 0, 7.5, 1.6), tube = new T.PointLight(0x9dbcff, 0, 3.2, 1.8), stove = new T.PointLight(0xff7a2e, 0, 2.6, 1.7), avize = new T.SpotLight(0xffc98a, 0, 9, 1.12, 0.85, 1.5);
@@ -97,7 +97,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     kitap: std({ map: tex("kitap", () => D.kitaplar(4)) }), tabak: std({ map: tex("tabak", ciniTabak), transparent: true, alphaTest: 0.4, roughness: 0.2 }), muSambaKare: std({ map: tex("kare", () => D.muSambaKare(0xb8322a, 0xf6f0e2), [1, 1]), roughness: 0.35 }), fayans: std({ map: tex("fayans", fayans, [1, 1]), roughness: 0.2 }), haber: std({ map: tex("haber", gazeteKagidi), ...ORT.double }), cerceve0: std({ map: tex("aile2", () => D.tablo("aile", 2)) }),
   };
   { const t = tex("tul", () => D.tul(), [2, 1]); M.tul = quiet(new T.MeshStandardMaterial({ map: t, transparent: true, ...ORT.double, depthWrite: false, roughness: 1, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25 }), 3); }
-  const insanM = { ten: M.ten, deri: M.deri, mat: M.mat, isik: M.isik, kumas: std({ roughness: 0.92 }), sac: std({ roughness: 0.55, ...ORT.double }), goz: std({ roughness: 0.12 }) };
+  const insanM = { insan: insanMalzemesi(T), ten: M.ten, deri: M.deri, mat: M.mat, isik: M.isik, kumas: std({ roughness: 0.92 }), sac: std({ roughness: 0.55, ...ORT.double }), goz: std({ roughness: 0.12 }) };
   const windy = { value: 1 }, clock = { value: 0 };
   M.vitrin = new T.MeshStandardMaterial({ color: 0xffffff, map: tex("vitrin", vitrinCami), roughness: 0.25, emissive: 0xffd9a0, emissiveIntensity: 0.12 });
   M.perde = std({ roughness: 0.96, ...ORT.double });
@@ -131,7 +131,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   })();
   scene.add(huzme, toz);
 
-  let room = null, roomKey = "", roomSet = false, saklanan = new Map(), moving = {}, desc = null, buildKey = "", light = isikAt(0), gunNow = 0, gunGoal = 0, sweep = null, people = new Map(), props = null, busy = null, lampAt = [0, 1.4, 0], tvAt = null, anchorsAt = {}, dead = false, paused = false, raf = 0, last = 0, awake = 0, heavy = 0, yaw = 0, yawGoal = 0, tilt = 0, tiltGoal = 0, zoom = null, focus = { x: 0, y: 0, k: 0 }, pay = { l: 0, t: 0, r: 0, b: 0 }, mid = [0.5, 0.5], gok = null, wander = 14, box = { w: 1, h: 1 };
+  let room = null, roomKey = "", roomSet = false, saklanan = new Map(), moving = {}, desc = null, buildKey = "", light = isikAt(0), gunNow = 0, gunGoal = 0, sweep = null, people = new Map(), props = null, busy = null, lampAt = [0, 1.4, 0], tvAt = null, anchorsAt = {}, dead = false, paused = false, raf = 0, last = 0, awake = 0, sadelik = 0, frameMs = 0, tur = 0, yaw = 0, yawGoal = 0, tilt = 0, tiltGoal = 0, zoom = null, focus = { x: 0, y: 0, k: 0 }, pay = { l: 0, t: 0, r: 0, b: 0 }, mid = [0.5, 0.5], gok = null, wander = 14, box = { w: 1, h: 1 };
   const v = new T.Vector3();
 
   const golge = (key, boxes, w, h) => { if (textures.has(key)) return textures.get(key); const s = D.golge(boxes, w, h), q = new T.DataTexture(s.data, s.w, s.h); q.magFilter = q.minFilter = T.LinearFilter; q.channel = 1; q.needsUpdate = true; textures.set(key, q); return q; };
@@ -411,31 +411,41 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   }
   function paint() {
     aim();
-    if (shadowsDirty || !still) { renderer.shadowMap.needsUpdate = true; shadowsDirty = false; }
+    renderer.info.reset();
+    tur += 1; if (shadowsDirty || (!still && (sadelik < 3 || tur % 3 === 0))) { renderer.shadowMap.needsUpdate = true; shadowsDirty = false; }
     const u = sinema.U, k = light.night; u.time.value = clock.value; u.pos.value = 1.22 - k * 0.04; u.bloom.value = 0.36 + k * 0.34; u.grain.value = 0.022; u.vig.value = 0.5 + k * 0.22;
     { const vw = Math.max(80, box.w - pay.l - pay.r) / box.w, vh = Math.max(80, box.h - pay.t - pay.b) / box.h; u.focus.value = [mid[0], 1 - mid[1], 1.18 / Math.max(vw, 0.3), 1.12 / Math.max(vh, 0.3)]; }
     sinema.draw(scene, camera);
     onFrame();
   }
-  function draw(dt) { if (!room || box.w < 4) return; tick(dt); paint(); }
+  function draw(dt) { if (!room || box.w < 4) return; const t0 = performance.now(); tick(dt); paint(); frameMs += (performance.now() - t0 - frameMs) * 0.1; }
   function step(now) {
     raf = 0;
     if (dead || paused) return;
     const lively = sweep || busy || now - awake < 1600 || Math.abs(yawGoal - yaw) > 0.002 || (zoom && Math.abs(zoom.goal - zoom.k) > 0.01), gap = now - last;
     if (!lively && coarse && now - awake > 90000) return; // a phone left alone rests until the next touch
     if (!lively && gap < 31) { raf = requestAnimationFrame(step); return; }
-    if (!force && !still) { heavy = last && gap > 220 ? heavy + 1 : Math.max(0, heavy - 0.5); if (heavy >= 7) return onLost("slow"); }
     const dt = Math.min(0.06, Math.max(0.001, gap / 1000 || 0.016)); last = now;
-    draw(dt); measure(dt, lively);
+    draw(dt); measure(gap / 1000, lively); if (dead) return;
     raf = requestAnimationFrame(step);
   }
-  let frames = 0, since = 0, slow = 0;
-  function measure(dt, lively) {
-    if (quality !== "auto" || still || !lively) return;
-    frames++; since += dt; if (frames < 40) return;
-    const average = since / frames; frames = 0; since = 0; slow = average > 1 / 32 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow < 2) return;
-    slow = 0; if (ratioCap > 1.05) ratioCap = Math.max(1, ratioCap - 0.35); resize();
+  // A device that cannot keep up is asked for less, one step at a time: fewer dots, a lighter lens,
+  // no lamp shadow. If that is not enough either, the page takes the still picture.
+  let frames = -8, since = 0, slow = 0; // the first pictures only warm up
+  function sadelestir() {
+    sadelik += 1;
+    if (sadelik === 1) ratioCap = Math.min(ratioCap, 1.15);
+    else if (sadelik === 2) sinema.hafif(true);
+    else if (sadelik === 3) { ratioCap = Math.min(ratioCap, 0.85); avize.castShadow = false; }
+    else { if (force) sadelik = 3; else onLost("slow"); return; }
+    resize(); since = 0; frames = -4; onSade(sadelik);
+  }
+  function measure(gap, lively) {
+    if (quality !== "auto" || still || !lively || gap > 1.5) return;
+    if (++frames <= 0) return;
+    since += gap; if (frames < 24 && since < 1.2) return;
+    const average = since / frames; frames = 0; since = 0; slow = average > 0.12 ? 2 : average > 1 / 28 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow >= 2) { slow = 0; sadelestir(); }
   }
   const wake = () => { if (still) { draw(0.016); return; } if (!raf && !dead && !paused) { last = performance.now(); raf = requestAnimationFrame(step); } };
   function resize() {
@@ -472,6 +482,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   const visibility = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else wake(); };
   document.addEventListener("visibilitychange", visibility);
   resize();
+  for (let i = 0; i < Math.min(3, sade); i++) sadelestir(); // this device already said how much it can carry
 
   const screen = (at) => { v.set(...at).project(camera); return [((v.x + 1) / 2) * box.w, ((1 - v.y) / 2) * box.h]; };
   return {
@@ -487,8 +498,8 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     pay(l, t, r, b) { pay = { l, t, r, b }; awake = performance.now(); wake(); },
     pause(on) { if (paused === on) return; paused = on; if (on) { cancelAnimationFrame(raf); raf = 0; } else { awake = performance.now(); wake(); } },
     render: (dt = 0.016) => draw(dt), tick: (dt) => room && tick(dt), resize, turn(y, e = 0) { yaw = yawGoal = y; tilt = tiltGoal = e; },
-    info: () => ({ level, ratio: ratioCap, people: people.size, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, gun: gunNow, weather: desc?.weather, donem: desc?.donem }),
-    destroy() { dead = true; for (const o of saklanan.values()) at(o.room); cancelAnimationFrame(raf); watcher.disconnect(); document.removeEventListener("visibilitychange", visibility); for (const p of people.values()) p.fig.dispose(); for (const t of textures.values()) t.dispose(); manzara.dispose(); sinema.dispose(); atolye?.film.dispose(); atolye?.out.dispose(); huzme.geometry.dispose(); toz.geometry.dispose(); renderer.dispose(); canvas.remove(); },
+    info: () => ({ level, ratio: ratioCap, people: people.size, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, frame: Math.round(frameMs * 10) / 10, sade: sadelik, gun: gunNow, weather: desc?.weather, donem: desc?.donem }),
+    destroy() { if (dead) return; dead = true; if (room) { scene.remove(room); at(room); } for (const o of saklanan.values()) at(o.room); cancelAnimationFrame(raf); watcher.disconnect(); document.removeEventListener("visibilitychange", visibility); for (const p of people.values()) p.fig.dispose(); for (const t of textures.values()) t.dispose(); manzara.dispose(); sinema.dispose(); atolye?.film.dispose(); atolye?.out.dispose(); huzme.geometry.dispose(); toz.geometry.dispose(); scene.environment?.dispose(); for (const m of [...Object.values(M), ...Object.values(insanM), huzme.material, toz.material, tavanM]) m.dispose?.(); for (const n of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) canvas.removeEventListener(n, { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up }[n]); canvas.removeEventListener("webglcontextlost", lost); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); },
   };
 }
 

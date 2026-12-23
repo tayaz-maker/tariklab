@@ -99,6 +99,7 @@ export function kucukYol(state, kart) {
   return yer === "ev" ? posterYolu({ home: evTuru(state), donem: evDonemi(state) }).replace("/ev/", "/ev/k-") : asset(`k-${yer}`);
 }
 
+let sadeKal = 0; // how much this device asked to leave out, kept for the visit
 let kapPay = [0, 0, 0, 0], kap = null, resim = null, oda = null, durum = "yok", istek = null, bekleyen = [];
 const dinleyen = new Set();
 function kur() {
@@ -115,7 +116,7 @@ async function yukle() {
     await Promise.all(["900 40px Besley", "800 40px Archivo"].map((f) => document.fonts?.load(f).catch(() => {})));
     const { createOda } = await import(new URL("../oda/oda.js?v=10", import.meta.url).href);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    oda = await createOda({ host: kap, still, force: choice === "3b", onLost: () => { portreCizeni(null); oda?.destroy(); oda = null; durum = "resim"; kap.dataset.sahne = "resim"; haber(); }, onFrame: kare });
+    oda = await createOda({ host: kap, still, force: choice === "3b", quality: zorla() === "3b" ? "high" : "auto", onLost: () => { portreCizeni(null); oda?.destroy(); oda = null; durum = "resim"; kap.dataset.sahne = "resim"; haber(); }, onFrame: kare, sade: sadeKal, onSade: (n) => { sadeKal = n; } });
     durum = "3b"; portreCizeni((look) => oda?.yuz(look) || "");
     oda.pay(...kapPay); if (istek) oda.setState(istek);
     oda.pause(!kap.isConnected);

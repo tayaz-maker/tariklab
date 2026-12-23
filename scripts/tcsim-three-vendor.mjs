@@ -50,6 +50,8 @@ export const ODA_THREE_EXPORTS = [
   "ShaderMaterial",
   "Shape",
   "ShapeGeometry",
+  "Skeleton",
+  "SkinnedMesh",
   "SphereGeometry",
   "SpotLight",
   "Vector3",

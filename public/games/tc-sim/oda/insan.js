@@ -123,7 +123,42 @@ function build(T, material, look) {
     }, skirt ? "ten" : "kumas"); J["bal" + k].position.y = -0.33;
     J["but" + k].add(J["bal" + k]); J.hips.add(J["but" + k]);
   }
-  return { root, J };
+  return { root, J, deri: ort(T, root, J, material) };
+}
+/** How each stuff of a figure takes the light: skin, cloth, hair, eyes, shoes. */
+const SERTLIK = { ten: 0.58, kumas: 0.92, sac: 0.55, goz: 0.12, deri: 0.45, mat: 0.82, isik: 0.2 };
+/**
+ * Joins the parts of a figure into one skin that follows the joints: a person is
+ * one thing to draw instead of fifty. The skirt and things in the hands stay
+ * apart, they come and go. Every vertex belongs to one joint and keeps its own shine.
+ */
+function ort(T, root, J, material) {
+  const joints = Object.values(J).filter((g) => g !== J.etek && g !== J.kucak), pos = [], nor = [], col = [], shine = [], skin = [], weight = [], idx = [];
+  joints.forEach((joint, n) => {
+    for (const mesh of [...joint.children]) {
+      if (!mesh.isMesh) continue;
+      const a = mesh.geometry.attributes, base = pos.length / 3, count = a.position.count, r = SERTLIK[mesh.name] ?? 0.8;
+      for (let i = 0; i < count * 3; i++) { pos.push(a.position.array[i]); nor.push(a.normal.array[i]); col.push(a.color.array[i]); }
+      for (let i = 0; i < count; i++) { shine.push(r); skin.push(n, 0, 0, 0); weight.push(1, 0, 0, 0); }
+      for (const i of mesh.geometry.index.array) idx.push(base + i);
+      mesh.geometry.dispose(); joint.remove(mesh);
+    }
+  });
+  const g = new T.BufferGeometry(), put = (name, list, size) => g.setAttribute(name, new T.BufferAttribute(new Float32Array(list), size));
+  put("position", pos, 3); put("normal", nor, 3); put("color", col, 3); put("shine", shine, 1); put("skinWeight", weight, 4); g.setAttribute("skinIndex", new T.BufferAttribute(new Uint16Array(skin), 4));
+  g.setIndex(pos.length / 3 > 65535 ? new T.BufferAttribute(new Uint32Array(idx), 1) : new T.BufferAttribute(new Uint16Array(idx), 1));
+  const body = new T.SkinnedMesh(g, material.insan), skeleton = new T.Skeleton(joints, joints.map(() => new T.Matrix4()));
+  body.frustumCulled = false; body.castShadow = body.receiveShadow = true; root.add(body); body.bind(skeleton, new T.Matrix4());
+  return body;
+}
+/** One material for all of them; the shine travels with the vertices. */
+export function insanMalzemesi(T) {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: T.DoubleSide });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float shine; varying float vShine;").replace("#include <begin_vertex>", "#include <begin_vertex>\n vShine = shine;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vShine;").replace("#include <roughnessmap_fragment>", "float roughnessFactor = vShine;");
+  };
+  return m;
 }
 /** A cheek a little warmer than the skin around it. */
 const D = (c) => { const m = (v, w, k) => Math.round(v + (w - v) * k); return (m((c >> 16) & 255, 226, 0.5) << 16) | (m((c >> 8) & 255, 128, 0.4) << 8) | m(c & 255, 108, 0.4); };
@@ -159,7 +194,7 @@ const KEYS = ["torso", "head", "ustL", "ustR", "onL", "onR", "butL", "butR", "ba
 const v3 = (a) => (Array.isArray(a) ? a : [a || 0, 0, 0]);
 
 export function createInsan(T, material, look, props = {}) {
-  const { root, J } = build(T, material, look), [tall, big] = BOY[look.boy || "yetiskin"], scale = (tall / 1.62) * (look.olcek || 1);
+  const { root, J, deri } = build(T, material, look), [tall, big] = BOY[look.boy || "yetiskin"], scale = (tall / 1.62) * (look.olcek || 1);
   root.scale.setScalar(scale); J.head.scale.setScalar(big);
   const now = Object.fromEntries(KEYS.map((k) => [k, [0, 0, 0]])), seed = String(look.ad || "a").charCodeAt(0) * 0.7 + (look.ad || "a").length;
   let y = LEG, lie = 0, pose = DURUS.ayakta, name = "ayakta", way = [], done = null, turn = 0, goal = 0, phase = 0, t = seed, held = null, speed = 1.15, talk = 0, base = 0;
@@ -212,6 +247,6 @@ export function createInsan(T, material, look, props = {}) {
     face(a) { goal = a; }, set, step,
     walk(points, then) { way = points.map((p) => [...p]); done = then; if (!way.length) { done = null; then?.(); } },
     say(sec = 3) { talk = sec; }, headAt(v) { return J.head.getWorldPosition(v).add({ x: 0, y: 0.34 * scale, z: 0 }); },
-    dispose() { root.traverse((o) => o.geometry?.dispose()); },
+    dispose() { root.traverse((o) => o.geometry?.dispose()); deri.skeleton.dispose(); },
   };
 }
