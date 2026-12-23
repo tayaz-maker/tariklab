@@ -1448,8 +1448,11 @@ function openPanel(name: string, tab = "goals"): void {
     return;
   } else if (name === "zaman") {
     if (tab === "gec" || tab === "duzen" || tab === "ajanda") zaman.tab = tab;
+    // drawn again after a press, the page gives the keyboard back to the button that was pressed
+    const held = again && !touching() ? (document.activeElement as HTMLElement | null)?.dataset?.t : undefined;
     el.innerHTML = timePage(w);
     crossOut(el);
+    if (!touching()) ((held && el.querySelector<HTMLElement>(`[data-t="${CSS.escape(held)}"]`)) || el.querySelector<HTMLElement>(".gecir button.primary:not(:disabled), .tabs .on"))?.focus({ preventScroll: true });
     el.firstElementChild!.scrollTop = low;
     if (dayOf(minuteOf(w)) >= 1) w.player.done.zaman = 1; // introduced
     return;
