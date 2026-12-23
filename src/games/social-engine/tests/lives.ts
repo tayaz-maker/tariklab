@@ -967,6 +967,12 @@ export class Clerk extends Life {
     if (q) apply(w, q.id);
     return false;
   }
+  /** Whether work or an interview begins within so many minutes. */
+  soon(mins: number): boolean {
+    const c = this.p.career,
+      shift = c.job ? nextShift(this.w) : 0;
+    return (!!shift && shift - this.m < mins) || (!!c.seek && c.seek.m - this.m < mins);
+  }
   /** To the door in good time, and in. */
   report(): boolean {
     const { w, p } = this,
@@ -974,13 +980,14 @@ export class Clerk extends Life {
       shift = c.job ? nextShift(w) : 0,
       at = c.seek && (!shift || c.seek.m < shift) ? c.seek.m : shift,
       post = c.seek && at === c.seek.m ? postOf(c.seek.post) : c.job ? postOf(c.job.post) : null;
-    if (!post || !at || at - this.m > 75) return false;
+    if (!post || !at || at - this.m > 85) return false;
     this.travel(post.x, post.y, 80);
     this.getOff();
     this.goTo(post.x, post.y, 20);
     while (!this.away && this.m < at - 12) this.tick();
     if (this.away || !workStop(w)) return this.tick(), true;
     this.book("maaş", () => workDo(w));
+    if (!p.held && !c.at) for (let i = 0; i < 5; i++) this.tick(); // turned back at the door: the next boat, a breath
     while ((p.held === "mesai" || c.at) && !this.done) if (!this.answer()) this.tick();
     return true;
   }
@@ -990,10 +997,13 @@ export function kariyer(l: Clerk): void {
     const j = l.p.career.job,
       from = j ? postOf(j.post).from : hm(9);
     l.bed = from >= hm(19) ? [hm(3, 20), hm(10)] : from < hm(7) ? [hm(21, 15), Math.max(hm(4, 30), from - 80)] : [hm(22, 30), hm(6)];
-    if (l.answer() || l.needs()) continue;
+    // the bell first: whoever is chilled or hungry warms up and eats at work
+    if (l.answer() || (l.soon(60) && l.p.energy >= 14 && !l.p.sleepUntil && !l.w.fight && !l.w.convo && l.report()) || l.needs()) continue;
     l.seek();
     if (l.report() || l.draw() || l.wash()) continue;
-    if (!l.wheels("scooter", 2600)) l.honestHour();
+    // nothing is begun that may not be over when the bell goes
+    if (l.soon(170)) l.tick();
+    else if (!l.wheels("scooter", 2600)) l.honestHour();
   }
 }
 

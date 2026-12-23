@@ -208,7 +208,9 @@ export function workOver(w: World): string {
   if (post.eats) p.hunger = Math.max(0, p.hunger - 40);
   else p.hunger = Math.min(100, p.hunger + 14);
   soil(p, post.way === "zanaat" || post.way === "kamu" || post.way === "depo" ? 8 : 3);
-  train(w, WORK_ATTR[post.way], 6);
+  // a day's work teaches what the chair above asks for, and after that what the trade itself teaches
+  const want = post.rungs[job.rung + 1]?.need;
+  train(w, want && p.rpg.attr[want[0]] < want[1] ? want[0] : WORK_ATTR[post.way], 6);
   bump(p, "moral", job.note >= 60 ? 0.6 : job.note < 35 ? -1.5 : -0.2);
   inch(p, "taninirlik", 0.12, 40);
   job.in = 0;
@@ -733,7 +735,7 @@ function jobMinute(w: World, j: NonNullable<Career["job"]>, m: number, tod: numb
   }
   if (tod !== hm(9)) return;
   const d = dateOf(m);
-  j.note += (50 - j.note) * 0.012; // yesterday's good work is yesterday's
+  j.note += (50 - j.note) * 0.008; // yesterday's good work is yesterday's
   if (d.d === 1) j.miss = 0;
   if (years(w) >= 1 && (c.f.izinYil ?? 0) < Math.floor(years(w)) && c.f.izinIs === j.m) {
     c.f.izinYil = Math.floor(years(w));

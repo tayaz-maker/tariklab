@@ -64,7 +64,7 @@ export const LIVES = {
     p.props = Array.from({ length: 6 }, (_, i) => ({ id: `daire${(i % 3) + 1}`, kind: "daire", label: "3+1 daire", base: 690000, paid: 690000, let: i % 2 === 0 }));
     for (const k of ["errand", "gig", "rent", "met", "fishSold", "meals", "treat", "wish", "guest", "elden", "tram", "cooked", "raidWon", "bets"]) p.done[k] = 12345;
     p.done.gambleNet = -987654321.5;
-    p.career.job = { post: "cagri", rung: 2, m: m - 90000, up: m - 9000, trial: 0, note: 100, off: false, pay: 1234567.89, day: 0, in: 0, miss: 0, worked: 31, since: 100, leave: 26, away: 0, mate: 60 };
+    p.career.job = { post: "cagri", rung: 1, m: m - 90000, up: m - 9000, trial: 0, note: 100, off: false, pay: 1234567.89, day: 0, in: 0, miss: 0, worked: 31, since: 100, leave: 26, away: 0, mate: 60 };
     p.career.days = 7300;
     p.pets = 99999;
     p.fish = 8;
