@@ -2759,3 +2759,10 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/social-engine/phone.mjs` looks for each of these and fails on the previous build.
 - **Unchanged:** rules, balance, saves.
 - Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: seven blocks with names behind the street
+
+- **What:** the row of houses behind the main street has seven named blocks now (names chosen by the owner). Each has its board over the door, lit at night, and a flat for sale at the estate agent's that can be bought, moved into, let and sold. One goes in through the house in front; the player's address reads as the block's own name.
+- **Unchanged:** rents, the flats that were for sale before, saves.
+- **Proof:** `tests/sim.test.ts` buys, moves into, sleeps in and sells every one; `tests/picture.test.ts` looks for the boards.
+- Native follow-up: no.

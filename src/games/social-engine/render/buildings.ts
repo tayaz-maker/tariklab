@@ -1,7 +1,7 @@
 // The houses and shops of Daramcık. Seen from straight above and a little in front: a roof, and under it the front with
 // its windows, one big sign and one plain door. Every house has a colour of its own, so a street is known at a glance.
 import { hash, hashStr } from "../core/rng.ts";
-import { BUILDINGS, SERVICES, type Building } from "../world/map.ts";
+import { BUILDINGS, REAR, SERVICES, type Building } from "../world/map.ts";
 import { LINE, wordWidth, write } from "./font.ts";
 import { CLEAR, OUT, Pix, blend, dk, hex, lt, type Ink } from "./pix.ts";
 
@@ -383,8 +383,15 @@ export function paintHouse(b: Building, st: Style, snow = 0): House {
   };
 }
 
-/** A house of the city beyond, nobody's in particular. */
-export function strangerStyle(seed: number): Style {
+/** The name boards of the blocks behind the street, by the house they hang on: ground and letters. */
+const BOARD: Record<string, [string, string]> = {
+  otuzbirler: ["#1f4fc0", "#fff2d0"], gotalti: ["#4a1f16", "#ffd98a"], domalan: ["#5a3018", "#ffe0a0"], daliyarak: ["#174a9c", "#9fe4f8"],
+  dolluk: ["#1f7a45", "#fff6c0"], yarakli: ["#8a1f2f", "#ffe9a8"], yarakalti: ["#43257a", "#ffd8e0"],
+};
+const NAMED: Record<string, Style["sign"]> = Object.fromEntries(Object.entries(REAR).map(([id, r]) => [r.at, [`${r.name.split(" ")[0].toLocaleUpperCase("tr")} APT`, ...BOARD[id]]]));
+/** A house of the city beyond: nobody's in particular, unless it is one of those with a name. */
+export const beyond = (b: Building, seed: number): Style => ({ ...strangerStyle(seed), sign: NAMED[b.id] });
+function strangerStyle(seed: number): Style {
   const walls = ["#e8b48a", "#9fc4e8", "#f0d48a", "#c8a8e0", "#a8d8b0", "#f0a8a8"],
     tops = ["#c4523f", "#7a5ab0", "#3f7fb8", "#a8688e", "#4f9a7a", "#b86a34"];
   return { wall: walls[seed % walls.length], trim: "#fff2d0", roof: seed % 3 ? "tile" : "flat", top: tops[(seed >>> 3) % tops.length], shutter: seed & 1 ? tops[(seed >>> 5) % tops.length] : undefined };

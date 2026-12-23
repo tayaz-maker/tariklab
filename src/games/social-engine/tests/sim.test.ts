@@ -7,7 +7,7 @@ import { DAY, DAY_NAMES, TPM, hm, minuteOf, todOf, dowOf, dayOf, dateOf, dateOfD
 import { q25, r2, tl } from "../core/money.ts";
 import { STOCKS, createMarket, marketMinute, priceOf } from "../sim/market.ts";
 import { bankOpen, earn, exchangeOpen, financeAct, financeView, instalmentOf, jewellerOpen, loanLeft, loanLimit, netWorth } from "../sim/finance.ts";
-import { BUILDINGS, SERVICES, SPOTS, STROLL, VENUES, ROUTES, isOpen, venueAt, roomAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
+import { BUILDINGS, REAR, SERVICES, SPOTS, STROLL, VENUES, ROUTES, homeName, isOpen, venueAt, roomAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { STUFF, armed, bodyLine, bust, carriesIllegal, drunkWord, consume, withdrawal } from "../sim/vice.ts";
 import { ROULETTE, blackjack, gambleMinute, handValue, poker, pokerRank, racesOf, roulette } from "../sim/gamble.ts";
 import { NIGHTS, backDoorOpen, dealerIn, nightAct, nightView, tekelOpen } from "../sim/night.ts";
@@ -1301,6 +1301,36 @@ test("a business earns by its owner's standing, pays its costs and tax, and can 
   assert.equal(fresh.eco.emlak, 1);
   stepMany(fresh, 20 * DAY * TPM);
   assert.ok(Object.keys(SALES).length >= 6);
+});
+
+test("the named blocks behind the street: every flat can be bought, moved into, lived in and sold", () => {
+  for (const [id, r] of Object.entries(REAR)) {
+    const w = createWorld(5),
+      p = w.player;
+    p.fin.bank = 2_000_000;
+    stepMany(w, (hm(10) - START_MIN) * TPM);
+    assert.ok(lifeView(w, "emlak").groups.some((g) => g.actions.some((a) => a.id === `al:${id}` && a.label.includes(r.name))), `${r.name} is on the list`);
+    const said = lifeAct(w, "emlak", `al:${id}`, 0);
+    assert.match(said, new RegExp(`Tapu senin: .*${r.name}`));
+    assert.match(said, /Nevzat/, "and Nevzat has a word to say about the name");
+    assert.match(w.feed.at(-1)!.text, new RegExp(`${r.name}'ndan .* almış`));
+    const front = BUILDINGS.find((b) => b.id === homeOfTier(r.tier))!;
+    assert.match(lifeAct(w, "emlak", `otur:${id}`, 0), new RegExp(`${r.name}.*${front.name}'nın kapısından`));
+    assert.equal(homeName(p.home), r.name);
+    assert.equal(p.home.rent, 0);
+    // home is a real place: in at the door of the house in front, and to one's own bed
+    [p.x, p.y] = [front.door!.out[0] + 0.5, front.door!.out[1] + 0.5];
+    assert.ok(walkTo(w, front.door!.in[0] + 0.5, front.door!.in[1] + 0.5, 400), `the door of ${r.name} opens`);
+    const bed = SPOTS[homeSpots(front.id).bed];
+    assert.ok(walkTo(w, bed.x + 0.6, bed.y + 1.0, 800));
+    assert.equal(findTarget(w)?.kind, "bed");
+    // it is kept in a save under its own name, and can be left and sold like any other
+    assert.equal(homeName(decodeSave(encodeSave(w)).player.home), r.name);
+    assert.match(lifeAct(w, "emlak", `sat:${id}`, 0), /taşın/);
+    assert.match(lifeAct(w, "emlak", "tasin:1", 0), /tutuldu/);
+    assert.match(lifeAct(w, "emlak", `sat:${id}`, 0), /satıldı/);
+    assert.equal(homeName(p.home), "Martı Apartmanı");
+  }
 });
 
 test("the rejected district name and foreign assets stay out of the new game", () => {
