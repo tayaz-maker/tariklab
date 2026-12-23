@@ -244,7 +244,7 @@ const CHAINS = [
         tags: ["career", "housing", "phase-open"],
         title: "Karşı yakaya kadro",
         text: "Burak yazmış: 'kadıköy tarafı açıldı. paket iyi. yol uzun.' Metro haritası cebinde, ev hâlâ bu yakada.",
-        enTitle: "A post on the other shore", enText: "Burak wrote: 'the kadıköy side opened up. good package. long way.' The metro map is in your pocket, home is still on this side.",
+        enTitle: "A post on the other shore", enText: "Burak wrote: 'the Kadıköy side opened up. good package. long way.' The metro map is in your pocket, home is still on this side.",
         choices: [
           choice("take", "Kabul et, yol uzasın", "Take it, let the road grow", "Ulaşım yükü artar; maaş kapısı açılır", { health: { energy: -6, stress: 4 }, memory: "Karşı yakadaki kadroyu kabul ettin." }, {
             lifeStage: 1, lifeLock: "metro",
