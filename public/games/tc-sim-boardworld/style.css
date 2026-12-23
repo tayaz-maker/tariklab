@@ -716,6 +716,19 @@ dialog::backdrop {
   gap: 10px;
 }
 
+.preview-lock {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.preview-lock .icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  transform: translateY(3px);
+}
+
 .preview-time {
   font-weight: 700;
 }

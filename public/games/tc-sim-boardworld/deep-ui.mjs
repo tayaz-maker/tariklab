@@ -1,5 +1,6 @@
 import { icon } from "./icons.mjs";
 import { money as formatMoney, number, say, signed } from "./i18n.mjs";
+import { span } from "./masa-ui.mjs";
 /** Presentation-only Boardworld 2.0 surfaces. All commands are resolved by engine.mjs. */
 const esc = (value) =>
   String(value ?? "").replace(
@@ -213,7 +214,7 @@ export function renderPreview(forecast, action) {
     ["health", "Sağlık", (n) => number(n, 1)],
   ];
   const delta = (n, format) => `${n > 0 ? "+" : ""}${format(n)}`;
-  return `<span class="eyebrow">HAMLEDEN ÖNCE</span><h2 id="dialog-title">${esc(action.label)}</h2><p class="preview-description">${esc(action.description)}</p><div class="preview-time">${forecast.ok ? `${forecast.minutes} dakika geçer` : "Önce eylemin koşullarını tamamla"}</div><div class="deep-stats">${metrics
+  return `<span class="eyebrow">HAMLEDEN ÖNCE</span><h2 id="dialog-title">${esc(action.label)}</h2><p class="preview-description">${esc(action.description)}</p>${forecast.ok ? `<div class="preview-time" data-localized>${forecast.minutes ? say(`${span(forecast.minutes)} sürer`, `Takes ${span(forecast.minutes)}`, `Zajmie ${span(forecast.minutes)}`) : say("Zaman almaz", "Takes no time", "Nie zajmuje czasu")}</div>` : `<p class="action-reason preview-lock">${icon("lock")}<span>${esc(forecast.message)}</span></p>`}<div class="deep-stats">${metrics
     .filter(([key]) => forecast[key])
     .map(([key, label, format]) => stat(label, delta(forecast[key], format)))
     .join("")}${(forecast.skills || [])
@@ -221,5 +222,5 @@ export function renderPreview(forecast, action) {
     .map((x) => stat(x.name, signed(x.delta)))
     .join(
       "",
-    )}</div>${forecast.risk && !/deterministik/.test(forecast.risk) ? note("BELİRSİZLİK & RİSK", forecast.risk) : ""}${forecast.consequences?.length ? `<ul class="preview-consequences">${forecast.consequences.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}${relationsLine(forecast.relations)}<div class="menu-actions"><button class="primary" data-preview-commit="${esc(action.id)}" ${!forecast.ok || action.disabled ? "disabled" : ""}>Kararı uygula</button><button class="secondary" data-ui="close">Düşünmeye devam et</button></div>${!forecast.ok ? `<p class="action-reason">${esc(forecast.message)}</p>` : ""}`;
+    )}</div>${forecast.risk && !/deterministik/.test(forecast.risk) ? note("BELİRSİZLİK & RİSK", forecast.risk) : ""}${forecast.consequences?.length ? `<ul class="preview-consequences">${forecast.consequences.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}${relationsLine(forecast.relations)}<div class="menu-actions"><button class="primary" data-preview-commit="${esc(action.id)}" ${!forecast.ok || action.disabled ? "disabled" : ""}>Kararı uygula</button><button class="secondary" data-ui="close">Düşünmeye devam et</button></div>`;
 }
