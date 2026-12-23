@@ -52,13 +52,24 @@ weeks, fourth usually 11 to 27, dynasty 25 to 72.
 
 ## Texts and languages
 
-The game is written and saved in Turkish. New text in code goes through `tx(tr, en, pl)`. Everything
-else is translated on screen from one table: add a row to `scripts/racon-dil/*.tsv`
-(Turkish, English, Polish; `{0}` any text, `{0#}` a number), then
+The game is written and saved in Turkish. New interface words can use `tx("tr", "en", "pl")` in
+`index.html`; everything else is translated on screen from one table, `scripts/racon-dil/*.tsv`
+(Turkish, English, Polish). To add or change a sentence, add or change its row, then build both packs:
 
 ```
 node scripts/racon-dil/build.mjs && node scripts/pl/build.mjs
+node scripts/racon-dil/kontrol.mjs        # plays six lives and lists what is still Turkish
 ```
+
+- `{0}` stands for any text, `{0#}` for a number, `{0'de}` for a name with a Turkish case ending
+  (one row covers `'de 'da 'te 'ta`; also `'den 'e 'i 'in 'le`). Answers use plain `{0}`.
+- Lines with ` · ` are translated part by part, so a part needs its own row.
+- When a Turkish sentence changes, keep the old row as well: papers in older saves still show it.
+- Names of people, streets and crews stay Turkish. A new name goes into `NAMES` in `kontrol.mjs`.
+- `scripts/racon-dil.test.mjs` plays three short lives in both languages; a new sentence without a
+  row fails there.
+- English is applied by `dil.js` + `dil-en.json`, Polish by `/i18n/pl-body.js` + `/i18n/pl/racon.json`.
+  Racon sentences do not belong in the site dictionary (`tlab-i18n.js`), which would answer first.
 
 ## Libraries
 

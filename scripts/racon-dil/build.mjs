@@ -1,7 +1,8 @@
 // Racon Manager · English and Polish from one hand-written table.
 //
 // scripts/racon-dil/*.tsv hold one row per text: Turkish <tab> English <tab> Polish.
-// {0} stands for any text (a name, a street), {0#} for a number. The game is
+// {0} stands for any text (a name, a street), {0#} for a number, {0'de} for a
+// name with a Turkish case ending (one row covers 'de 'da 'te 'ta). The game is
 // written in Turkish and saves stay Turkish; the page swaps text on screen only.
 //
 //   node scripts/racon-dil/build.mjs          write the two dictionaries
@@ -15,7 +16,29 @@ const HERE = new URL("./", import.meta.url);
 const EN_OUT = new URL("../../public/games/racon/dil-en.json", import.meta.url);
 const PL_OUT = new URL("../pl/screen/zz-racon.json", import.meta.url);
 
-const slots = (s) => [...s.matchAll(/\{(\d+)#?\}/g)].map((m) => m[1]).sort().join();
+const SHOWN_IN_ENGLISH = [
+  ...["index.html", "content.js", "network.js", "ai-voice.js", "kopru.js"].map((f) => `../../public/games/racon/${f}`),
+  ...["tlab-i18n.js", "deep-en.js", "deep-en-final.js"].map((f) => `../../public/i18n/${f}`),
+];
+
+const ENDINGS = {
+  de: ["de", "da", "te", "ta"],
+  den: ["den", "dan", "ten", "tan"],
+  e: ["e", "a", "ye", "ya"],
+  i: ["i", "ı", "u", "ü", "yi", "yı", "yu", "yü"],
+  in: ["in", "ın", "un", "ün", "nin", "nın", "nun", "nün"],
+  le: ["le", "la", "yle", "yla"],
+};
+const ENDED = /\{(\d+#?)'([a-z]+)\}/;
+const slots = (s) => [...s.matchAll(/\{(\d+)#?(?:'[a-z]+)?\}/g)].map((m) => m[1]).sort().join();
+
+/** Every plain key a row stands for: {0'de} becomes {0}'de, {0}'da, {0}'te, {0}'ta. */
+export function keys(tr) {
+  const m = ENDED.exec(tr);
+  if (!m) return [tr];
+  if (!ENDINGS[m[2]]) throw new Error(`unknown ending '${m[2]} in: ${tr}`);
+  return ENDINGS[m[2]].flatMap((ending) => keys(tr.replace(m[0], `{${m[1]}}'${ending}`)));
+}
 
 export function rows() {
   const out = [];
@@ -28,9 +51,11 @@ export function rows() {
       if (cells.length !== 3 || cells.some((c) => !c.trim() || c !== c.trim())) throw new Error(`${at}: a row needs three filled cells`);
       const [tr, en, pl] = cells;
       if (slots(tr) !== slots(en) || slots(tr) !== slots(pl)) throw new Error(`${at}: placeholders differ`);
-      if (seen.has(tr)) throw new Error(`${at}: already written at ${seen.get(tr)}: ${tr}`);
-      seen.set(tr, at);
-      out.push({ tr, en, pl, at });
+      for (const key of keys(tr)) {
+        if (seen.has(key)) throw new Error(`${at}: already written at ${seen.get(key)}: ${key}`);
+        seen.set(key, at);
+        out.push({ tr: key, en, pl, at });
+      }
     });
   }
   return out;
@@ -50,8 +75,10 @@ export function build() {
     else if (r.en !== r.tr) exact[r.tr] = r.en;
     pl[r.tr] = plain(r.pl);
   }
-  // Polish readers may meet the English form of a row; the Turkish key always wins.
-  for (const r of all) if (!(r.en in pl)) pl[r.en] = plain(r.pl);
+  // a few texts reach a Polish page in English already (raconText, the site dictionary); the Turkish key always wins
+  const english = SHOWN_IN_ENGLISH.map((f) => readFileSync(new URL(f, HERE), "utf8")).join("\n");
+  const words = (s) => s.split(/\{\d+#?\}/).map((x) => x.trim()).filter((x) => /[A-Za-z]{2}/.test(x));
+  for (const r of all) if (!(r.en in pl) && words(r.en).length && words(r.en).every((w) => english.includes(w))) pl[r.en] = plain(r.pl);
   // specific sentences before generic ones
   patterns.sort((a, b) => b[0].replace(/\{\d+#?\}/g, "").length - a[0].replace(/\{\d+#?\}/g, "").length);
   return {
