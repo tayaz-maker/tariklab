@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { World } from "../core/types.ts";
-import { DAY, TPM, hm, minuteOf, dowOf } from "../core/time.ts";
+import { DAY, DAY_NAMES, TPM, hm, minuteOf, dowOf } from "../core/time.ts";
 import { hashStr } from "../core/rng.ts";
 import { createWorld, SAVE_VERSION } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
@@ -11,6 +11,7 @@ import { serviceAct } from "../sim/services.ts";
 import { talkChoose, talkEnd, talkStart } from "../sim/player.ts";
 import { ENDINGS, MEETING, STORY_PEOPLE, chanceOf, dueScene, epilogue, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
 import { GOALS, goalMet } from "../sim/goals.ts";
+import { STUFF } from "../sim/vice.ts";
 import { PEOPLE } from "../world/people.ts";
 import { fightAct, fightClose } from "../sim/fight.ts";
 
@@ -316,6 +317,18 @@ test("no story text says how much of a substance, how it is taken, or where it i
   // the owner's 18+ line: scan every word the stories can show, scenes and endings alike
   const src = readFileSync(new URL("../sim/story.ts", import.meta.url), "utf8") + JSON.stringify(ENDINGS);
   assert.doesNotMatch(src, /\b(gram|miligram|doz|dozu|enjekte|şırınga|damar|burnundan|toz çek|nereden bulunur)\b/i);
+});
+
+test("what the back room sells carries a name and a price, never a measure or a method", () => {
+  for (const [id, s] of Object.entries(STUFF)) {
+    if (s.shop !== "torbaci") continue;
+    assert.doesNotMatch(s.label, /\d|gram|çizgi|sarım|kullanım|hap|paket/i, `${id}: the label gives no quantity or form`);
+    assert.equal(s.verb, "Kullan", `${id}: the button does not say how`);
+  }
+});
+
+test("the Thursday meeting is on a Thursday", () => {
+  assert.equal(DAY_NAMES[MEETING.dow], "Perşembe");
 });
 
 test("a version 9 life is brought forward: the stories begin, the six move in", () => {

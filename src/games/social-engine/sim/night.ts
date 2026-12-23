@@ -201,7 +201,7 @@ export function nightView(w: World, svc: string): View {
         : [],
     };
   if (svc === "canta") {
-    const lines: [string, string][] = Object.keys(p.inv).map((k) => [k === "erzak" ? "Erzak · evde ocakta pişer" : name(k), `${p.inv[k]} ${STUFF[k]?.verb ? "kullanımlık" : k === "erzak" ? "öğünlük" : "adet"}`]);
+    const lines: [string, string][] = Object.keys(p.inv).map((k) => [k === "erzak" ? "Erzak · evde ocakta pişer" : name(k), `${p.inv[k]} ${k === "erzak" ? "öğünlük" : STUFF[k]?.verb && !STUFF[k].illegal ? "kullanımlık" : "adet"}`]);
     const habits = Object.keys(p.body.dep).filter((k) => p.body.dep[k] >= 5).map((k): [string, string] => [`Alışkanlık · ${{ alkol: "içki", sigara: "sigara", esrar: "esrar", amfetamin: "hap", kokain: "kokain", eroin: "eroin", kumar: "kumar" }[k] ?? k}`, `${Math.round(p.body.dep[k])}/100${withdrawal(p, k, m) ? " · kriz" : ""}`]);
     const items = Object.keys(p.inv);
     return {
