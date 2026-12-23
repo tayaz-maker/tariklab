@@ -122,7 +122,7 @@ try {
       localStorage.setItem("tariklab.language", language);
     }, { state: view === "dashboard" ? readyJobStartState() : pendingJobStartState(), language, key, origin });
     const dimensions = async () => {
-      const d = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+      const d = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth, wide: [...document.querySelectorAll("body *")].filter(el => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1).slice(0, 6).map(el => `${el.tagName}.${el.getAttribute("class") || ""}`) }));
       assert.ok(d.scroll <= d.viewport, JSON.stringify(d));
     };
     await page.goto(url, { waitUntil: "networkidle" }); assertTargetOrigin();
@@ -428,7 +428,7 @@ try {
     loaded.finances.arrears=4000; openIcraNotice(loaded,{source:"temerrut",amount:4000});
     await page.evaluate(({state,key})=>localStorage.setItem(key,JSON.stringify(state)),{state:loaded,key});
     await page.reload({waitUntil:"networkidle"});await page.locator("#continue-game").click();
-    await navigateTc(page, 'decisions');
+    await navigateTc(page, 'decisions'); await openTcFolds(page);
     const wage=page.locator('[data-decision="icra-wage"]');
     assert.ok((await wage.innerText()).includes(["Maaştan tahsilata bağla","Arrange wage collection","Ustal potrącenia z pensji"][["tr","en","pl"].indexOf(language)]));
     await wage.click();
@@ -446,7 +446,7 @@ try {
     // Restore the original independent notice for the existing objection scenario.
     await page.evaluate(({state,key})=>localStorage.setItem(key,JSON.stringify(state)),{state:loaded,key});
     await page.reload({waitUntil:"networkidle"});await page.locator("#continue-game").click();
-    await navigateTc(page, 'decisions');
+    await navigateTc(page, 'decisions'); await openTcFolds(page);
     const automatic=structuredClone(loaded);
     automatic.openCases.find(c=>c.type==="icra"&&c.status==="pending").dueWeek=automatic.time.absoluteWeek+1;
     await page.evaluate(({state,key})=>localStorage.setItem(key,JSON.stringify(state)),{state:automatic,key});
@@ -463,7 +463,7 @@ try {
     await page.screenshot({path:`${out}/compulsory-wage-${language}-${width}.png`});
     await page.evaluate(({state,key})=>localStorage.setItem(key,JSON.stringify(state)),{state:loaded,key});
     await page.reload({waitUntil:"networkidle"});await page.locator("#continue-game").click();
-    await navigateTc(page, 'decisions');
+    await navigateTc(page, 'decisions'); await openTcFolds(page);
     const objection=page.locator('[data-decision="icra-object"]');
     assert.ok((await objection.innerText()).includes(["Borç dökümüne itiraz et","Dispute the debt statement","Zakwestionuj zestawienie długu"][["tr","en","pl"].indexOf(language)]));
     await objection.click();
@@ -487,7 +487,7 @@ try {
     assert.equal(afterEvent.events.history.at(-1).choiceId,"truth");
     assert.equal(afterEvent.finances.balance,reviewed.finances.balance);
     assert.equal(afterEvent.finances.arrears,4000);
-    await navigateTc(page, 'decisions');
+    await navigateTc(page, 'decisions'); await openTcFolds(page);
     assert.equal(await page.locator('[data-decision="icra-object"]').count(),0);
     await page.locator('[data-decision="icra-pay"]').click();
     const settled=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
@@ -497,7 +497,7 @@ try {
     assert.deepEqual(errors,[]);rows.push({view:"court-review",language,width,status:"PASS"});
     await page.evaluate(({state,key})=>localStorage.setItem(key,JSON.stringify(state)),{state:loaded,key});
     await page.reload({waitUntil:"networkidle"});await page.locator("#continue-game").click();
-    await navigateTc(page, 'decisions');
+    await navigateTc(page, 'decisions'); await openTcFolds(page);
     const inspect=page.locator('[data-decision="icra-evidence"]');
     assert.ok((await inspect.innerText()).includes(["Borç dosyasını incele","Inspect debt evidence","Sprawdź dokumentację długu"][["tr","en","pl"].indexOf(language)]));
     await inspect.click();
@@ -512,7 +512,7 @@ try {
     await navigateTc(page,'dashboard');
     assert.equal(await page.locator('[data-icra-evidence]').count(),1);
     assert.ok((await page.locator('[data-icra-evidence]').innerText()).includes(["Dosya delili","Case evidence","Dokumentacja sprawy"][["tr","en","pl"].indexOf(language)]));
-    await navigateTc(page,'decisions');
+    await navigateTc(page,'decisions'); await openTcFolds(page);
     await page.locator('[data-decision="icra-counsel"]').click();
     const counselSave=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
     assert.equal(counselSave.finances.balance,loaded.finances.balance-500);
@@ -662,12 +662,13 @@ try {
     const riskHome=page.locator('.side-nav [data-view="home"]');
     await revealTcNavigation(page, "home");
     await riskHome.click();
+    await openTcFolds(page);
     const riskCopy=await page.locator('[data-location-risk]').innerText();
     assert.ok(riskCopy.includes('+2'));
     assert.ok(riskCopy.includes({tr:"gerçek suç oranı değildir",en:"not a real crime rate",pl:"nie rzeczywisty wskaźnik przestępczości"}[language]));
     const districtRiskBounds=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
     assert.ok(districtRiskBounds.scroll<=districtRiskBounds.client+1);
-    await navigateTc(page, 'decisions');
+    await navigateTc(page, 'decisions'); await openTcFolds(page);
     await page.locator('[data-decision="risk-shortcut"]').click();
     const observedRisk=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
     assert.equal(observedRisk.flags.risk.heat,2);assert.equal(observedRisk.finances.balance,visibleRisk.finances.balance+1800);assert.equal(observedRisk.flags.criminalJustice,undefined);
@@ -717,6 +718,7 @@ try {
     const custodyHome=page.locator('.side-nav [data-view="finance"]');
     await revealTcNavigation(page, "finance");
     await custodyHome.click();
+    await openTcFolds(page);
     assert.equal(await page.locator('[data-semt-action="tend"]').isDisabled(),true);
     const released=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
     const serviceBefore=imprisoned.flags.socialInsurance?.coveredWeeks||0;
@@ -728,6 +730,7 @@ try {
     const releasedHome=page.locator('.side-nav [data-view="finance"]');
     await revealTcNavigation(page, "finance");
     await releasedHome.click();
+    await openTcFolds(page);
     assert.equal(await page.locator('[data-semt-action="tend"]').isEnabled(),true);
     await page.locator('[data-semt-action="tend"]').click();
     const attended=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
@@ -741,7 +744,7 @@ try {
     risk.flags.risk={...risk.flags.risk,heat:2};if(risk.world?.scenario)risk.world.scenario.pendingEvent=null;
     await page.evaluate(({state,key})=>localStorage.setItem(key,JSON.stringify(state)),{state:risk,key});
     await page.reload({waitUntil:"networkidle"});await page.locator("#continue-game").click();
-    await navigateTc(page,'decisions');
+    await navigateTc(page,'decisions'); await openTcFolds(page);
     const disengage=page.locator('[data-decision="risk-disengage"]');
     assert.ok((await disengage.innerText()).includes(["Riskli çevreden uzaklaş","Step away from risky circles","Odejdź od ryzykownego środowiska"][["tr","en","pl"].indexOf(language)]));
     await disengage.click();

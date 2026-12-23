@@ -65,7 +65,7 @@ try {
    await navigate(menu);
    await measure(menu);
    // Folded parts count too: a reader's open folds stay open, and are measured open.
-   if(await page.locator('.workspace details.kat:not([open])').count()){await openTcFolds(page);await measure(`${menu}-open`);}
+   if(await page.locator('.workspace details:is(.kat,.raf):not([open])').count()){await openTcFolds(page);await measure(`${menu}-open`);}
    if(await page.locator('.desk-row').count()){
     await page.locator('.desk-row').last().click();
     await measure(`${menu}-detail`);

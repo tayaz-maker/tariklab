@@ -531,7 +531,7 @@ html.embedded .start-wrap .start-exit { display: none; }
   .help-card, .kagit-kart { max-height: calc(100dvh - 24px); }
 }
 @media (max-width: 360px) { .detail-summary { gap: 12px; } .option-card dl > div, .edu-facts > div { grid-template-columns: 96px minmax(0, 1fr); } .workspace { padding-inline: 12px; } .workspace > .sekmeler { margin-inline: -12px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; } }
 
 /* folds, rows and the card at the top of a screen */
 .kat { margin-top: 10px; padding: 0 22px; border: 1px solid var(--cizgi); border-radius: 16px; background: var(--pano); }

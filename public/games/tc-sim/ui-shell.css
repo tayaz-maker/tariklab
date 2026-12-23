@@ -343,7 +343,15 @@
 .workspace[data-screen="dashboard"] > .job-start-moment { position: absolute; z-index: 7; left: 0; top: 6px; width: min(440px, calc(100% - 470px)); max-height: calc(100% - 12px); margin: 0; overflow-y: auto; box-shadow: var(--golge); }
 .workspace[data-screen="dashboard"] > .job-start-moment .job-start-moment__periods { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .workspace[data-screen="dashboard"]:has(> .job-start-moment) .ev-igneler { display: none; }
-@media (max-width: 999px) { .workspace[data-screen="dashboard"] > .job-start-moment { left: 10px; right: 10px; top: 4px; width: auto; max-height: calc(100% - var(--kagit-boy) - 34px); padding: 12px 14px; overscroll-behavior: contain; } }
+/* on a phone the note ends above the calendar leaf, its close button beside the title */
+@media (max-width: 999px) {
+  .workspace[data-screen="dashboard"] > .job-start-moment { left: 10px; right: 10px; top: 4px; width: auto; max-height: calc(100% - var(--kagit-boy) - 104px); padding: 10px 14px 6px; overscroll-behavior: contain; }
+  .workspace[data-screen="dashboard"] > .job-start-moment .job-start-moment__head { flex-wrap: nowrap; }
+  .workspace[data-screen="dashboard"] > .job-start-moment .job-start-moment__head p { margin: 2px 0 8px; }
+  .workspace[data-screen="dashboard"] > .job-start-moment [data-outcome-close] { padding: 0 12px; font-size: 14px; }
+  .workspace[data-screen="dashboard"] > .job-start-moment .job-start-moment__periods > div { padding-top: 8px; }
+  .workspace[data-screen="dashboard"] > .job-start-moment .job-start-moment__periods p { margin: 4px 0; line-height: 1.4; }
+}
 /* the question of the year needs a taller sheet and no calendar to tear */
 .workspace[data-screen="dashboard"]:has(.yil-acik) > .workspace-head { visibility: hidden; }
 .ev.yil-acik { grid-template-columns: minmax(0, 1fr) 520px; }

@@ -7,7 +7,10 @@ export async function captureDashboardLayout(page) {
     if(home){
       // The home screen: the room, the sheet of the week and the calendar leaf.
       const box=selector=>{const el=home.closest(".workspace").querySelector(selector);if(!el)return null;const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
-      return {layoutVersion:3,viewport:{width:innerWidth,height:innerHeight},scene:box(".ev-sahne"),sheet:box(".ev-kagit"),leaf:box("#advance-week"),story:Boolean(document.querySelector(".event-backdrop")),
+      // The room lies behind the whole page; what counts is the part that nothing covers.
+      const free=()=>{const room=box(".ev-oda"),sheet=box(".ev-kagit"),bar=document.querySelector(".game-topbar")?.getBoundingClientRect();if(!room||!sheet||!bar)return null;
+        const beside=sheet.x>innerWidth/3,right=beside?sheet.x:room.x+room.width,top=Math.max(room.y,bar.bottom),bottom=beside?room.y+room.height:sheet.y;return {x:room.x,y:top,width:right-room.x,height:bottom-top};};
+      return {layoutVersion:3,viewport:{width:innerWidth,height:innerHeight},scene:free(),sheet:box(".ev-kagit"),leaf:box("#advance-week"),story:Boolean(document.querySelector(".event-backdrop")),
         titles:[...home.querySelectorAll(".oneri strong, .ev-kagit h2")].filter(el=>el.getClientRects().length).map(el=>{const r=el.getBoundingClientRect(),style=getComputedStyle(el),lineHeight=style.lineHeight==="normal"?parseFloat(style.fontSize)*1.2:parseFloat(style.lineHeight);
           return {text:el.textContent.trim(),x:r.x,y:r.y,width:r.width,height:r.height,fontSize:parseFloat(style.fontSize),lineHeight,lineCount:r.height/lineHeight};})};
     }

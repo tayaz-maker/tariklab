@@ -20,9 +20,15 @@ export async function openTcHelp(page) {
   if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
   await page.locator('#help-open').click();
 }
+/** Changes the language with the buttons in the visible menu. */
+export async function chooseTcLanguage(page, language) {
+  const toggle = page.locator('.side-nav .nav-more');
+  if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
+  await page.locator(`.life-languages [data-language="${language}"]`).click();
+}
 /** Opens the folded parts of the current screen the way a reader does, by their summaries. */
 export async function openTcFolds(page) {
-  const folds = page.locator('.workspace details.kat');
+  const folds = page.locator('.workspace details:is(.kat, .raf)');
   for (let index = 0; index < await folds.count(); index += 1) {
     const fold = folds.nth(index), summary = fold.locator(':scope > summary');
     if (await fold.getAttribute('open') === null && await summary.isVisible()) await summary.click();
