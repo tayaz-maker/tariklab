@@ -4,19 +4,20 @@
 //
 //   node --experimental-strip-types src/games/social-engine/tests/watcher.ts [seeds=200] [days=14] [first=1]
 //
-// Lives of ten kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
+// Lives of twelve kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
 // station, one with a crew and rivals, one in debt to the bank, one in debt to a neighbour, one in the snow, one married,
-// one with a post, one looking for one.
+// one with a post, one looking for one, one at school, one called to the army.
 import type { World } from "../core/types.ts";
 import { DAY, START_MIN, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { beginPass, passMinute, resumePass, type Stop, type StopKind } from "../sim/pass.ts";
 import { apply, hire, vacancies } from "../sim/career.ts";
+import { enrol } from "../sim/school.ts";
 import { ABLE } from "../sim/crew.ts";
 import { bringForward } from "../sim/save.ts";
 import { POSTS } from "../world/jobs.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -81,6 +82,25 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
     const post = vacancies(w).find((q) => !q.rungs[0].need);
     if (post) apply(w, post.id);
   }
+  if (kind === "ogrenci") {
+    // the end of a term is near: ready for it, or not at all, or with nothing to pay the fee with
+    p.money = 2500;
+    enrol(w, seed % 24 < 12 ? "muhasebe" : "saglik");
+    const a = p.school.at!;
+    a.exam = (dayOf(m) + 6 + (seed % 5)) * DAY + hm(19);
+    a.since = m - 80 * DAY;
+    a.steps = seed % 3 ? 30 : 4;
+    if (seed % 36 < 12) Object.assign(p, { money: 3 });
+    a.paid -= 1;
+  }
+  if (kind === "askerlik") {
+    Object.assign(p.bio, { sex: "e", age: 22, origin: "tasra" });
+    p.money = 900;
+    const a = p.service;
+    if (seed % 36 < 12) Object.assign(a, { st: "", due: m + 3 * DAY });
+    else if (seed % 36 < 24) Object.assign(a, { st: "sevk", due: m + 2 * DAY + hm(3) });
+    else Object.assign(a, { st: "kacak", due: 0 });
+  } else if (p.bio.sex === "e" && kind !== "maasli") p.service.st = "yapti";
   p.routine.quiet = [];
   bringForward(w);
   return { w, kind };
@@ -102,7 +122,7 @@ function minutes(): (w: World) => Seen[] {
       out: Seen[] = [],
       see = (what: string, ...may: StopKind[]): void => void out.push({ what, may });
     const read = new Set(a.phone.msgs.map((q) => q.id));
-    for (const q of b.phone.msgs) if (!read.has(q.id) && !q.read && !["hos", "tuzak"].includes(q.kind)) out.push({ what: `mesaj ${q.from}/${q.kind}: ${q.text.slice(0, 50)}`, may: ["mesaj", "davet", "borc", "kira", "fatura", "ev", "is", "baskin", "polis", "mahkeme"], msg: q.id });
+    for (const q of b.phone.msgs) if (!read.has(q.id) && !q.read && !["hos", "tuzak"].includes(q.kind)) out.push({ what: `mesaj ${q.from}/${q.kind}: ${q.text.slice(0, 50)}`, may: ["mesaj", "davet", "borc", "kira", "fatura", "ev", "is", "baskin", "polis", "mahkeme", "okul", "asker", "aile"], msg: q.id });
     if (now.fight && !old.fight) see("kavga başladı", "kavga");
     if (now.over && !old.over) see("hayat bitti", "son");
     const taken = ["nezaret", "tutuklu", "cezaevi", "hastane", "kaldirim"];
@@ -125,7 +145,8 @@ function minutes(): (w: World) => Seen[] {
     if (b.house.items.length + b.house.box.length < a.house.items.length + a.house.box.length) see("hırsız", "ev");
     const at = b.career.at,
       asked = a.career.at;
-    if (at && (!asked || at.k !== asked.k || at.m !== asked.m || (at.step ?? 0) !== (asked.step ?? 0))) see(`işte: ${at.k} ${at.what ?? ""}`, "is");
+    if (at && (!asked || at.k !== asked.k || at.m !== asked.m || (at.step ?? 0) !== (asked.step ?? 0))) see(`soruldu: ${at.k} ${at.what ?? ""}`, at.k === "sinav" ? "okul" : at.k === "asker" ? "asker" : "is");
+    if (a.held === "asker" && b.held !== "asker") see("askerden döndü", "asker");
     if (a.career.job && !b.career.job) see("işini kaybetti", "isten");
     if (b.money + b.fin.bank < 5 && a.money + a.fin.bank >= 25) see("para bitti", "hal");
     return out;
