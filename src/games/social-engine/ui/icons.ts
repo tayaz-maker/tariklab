@@ -1,0 +1,184 @@
+// The game's icons, sixteen pixels square, drawn on the same grids as everything else in Daramcık.
+import { CLEAR, OUT, Pix, dk, hex, lt, type Ink } from "../render/pix.ts";
+import { word } from "../render/font.ts";
+
+const C = { cream: hex("#fff2d0"), gold: hex("#ffc93f"), pink: hex("#ff4fa3"), red: hex("#f2445a"), cyan: hex("#4fe3e0"), blue: hex("#4a8dff"), green: hex("#5fd07a"), violet: hex("#8d63ea"), brown: hex("#a8693c"), grey: hex("#a79fc4"), skin: hex("#eeb48a"), ink: hex("#241640") };
+
+const DRAW: Record<string, (g: Pix) => void> = {
+  defter: (g) => {
+    g.r(3, 2, 10, 12, C.violet).r(3, 2, 2, 12, dk(C.violet, 2)).r(6, 4, 6, 3, C.cream).r(7, 5, 4, 1, C.ink).r(6, 9, 6, 1, lt(C.violet)).r(6, 11, 4, 1, lt(C.violet)).r(11, 13, 2, 1, dk(C.violet));
+  },
+  cep: (g) => {
+    g.r(3, 6, 10, 8, C.brown).r(3, 6, 10, 2, lt(C.brown)).r(5, 3, 6, 1, dk(C.brown)).r(5, 3, 1, 3, dk(C.brown)).r(10, 3, 1, 3, dk(C.brown)).r(5, 10, 6, 3, dk(C.brown)).r(7, 9, 2, 2, C.gold);
+  },
+  hayat: (g) => {
+    g.r(3, 7, 10, 7, C.cream).l(2, 7, 7, 2, C.red).l(8, 2, 13, 7, C.red);
+    for (let i = 0; i < 5; i++) g.r(7 - i, 3 + i, 2 + i * 2, 1, C.red);
+    g.r(7, 10, 2, 4, C.brown).r(4, 9, 2, 2, C.cyan).r(10, 9, 2, 2, C.cyan).r(12, 8, 1, 6, dk(C.cream));
+  },
+  harita: (g) => {
+    g.r(2, 3, 4, 10, C.green).r(6, 4, 4, 10, C.cream).r(10, 3, 4, 10, C.green).r(3, 5, 2, 3, C.blue).r(11, 8, 3, 3, C.blue).r(7, 6, 2, 1, C.red).r(8, 7, 1, 4, C.red).r(12, 4, 1, 2, dk(C.green));
+  },
+  menu: (g) => {
+    for (const y of [3, 7, 11]) g.r(3, y, 10, 2, C.cream).r(3, y + 1, 10, 1, dk(C.cream));
+  },
+  konus: (g) => {
+    g.r(2, 3, 12, 7, C.cream).r(3, 2, 10, 9, C.cream).r(5, 11, 3, 1, C.cream).r(5, 12, 1, 1, C.cream);
+    for (const x of [5, 8, 11]) g.r(x - 1, 6, 1, 2, C.pink).r(x, 6, 1, 2, C.pink);
+  },
+  gir: (g) => {
+    g.r(4, 2, 8, 12, C.brown).r(5, 3, 6, 11, lt(C.brown)).r(6, 4, 4, 3, dk(C.brown)).r(6, 9, 4, 4, dk(C.brown)).r(10, 8, 1, 1, C.gold);
+  },
+  otur: (g) => {
+    g.r(4, 2, 2, 11, C.brown).r(4, 2, 7, 2, lt(C.brown)).r(4, 5, 7, 2, C.brown).r(4, 8, 8, 2, lt(C.brown)).r(10, 10, 2, 4, C.brown).r(4, 10, 2, 4, dk(C.brown));
+  },
+  kalk: (g) => {
+    g.r(7, 6, 2, 8, C.green);
+    for (let i = 0; i < 4; i++) g.r(7 - i, 3 + i, 2 + i * 2, 1, lt(C.green));
+  },
+  uyu: (g) => {
+    g.e(8, 8, 5.5, 5.5, C.gold).e(10.5, 6.5, 4.6, 4.6, -1);
+    g.r(10, 3, 3, 1, C.cyan).p(11, 4, C.cyan).r(10, 5, 3, 1, C.cyan);
+  },
+  olta: (g) => {
+    g.l(2, 13, 11, 3, C.brown).l(11, 3, 13, 9, C.cream).r(11, 10, 4, 3, C.cyan).p(10, 11, C.cyan).p(14, 11, C.ink);
+  },
+  pati: (g) => {
+    g.e(8, 10.5, 3.4, 2.9, C.pink).e(4, 7, 1.4, 1.8, C.pink).e(6.7, 4.6, 1.4, 1.8, C.pink).e(9.5, 4.6, 1.4, 1.8, C.pink).e(12.2, 7, 1.4, 1.8, C.pink);
+  },
+  pisir: (g) => {
+    g.r(3, 7, 10, 6, C.grey).r(3, 7, 10, 1, lt(C.grey)).r(1, 8, 2, 1, C.grey).r(13, 8, 2, 1, C.grey).r(4, 13, 8, 1, C.red).p(6, 4, C.cream).p(6, 3, C.cream).p(7, 5, C.cream).p(9, 4, C.cream).p(10, 3, C.cream).p(9, 5, C.cream);
+  },
+  bin: (g) => {
+    g.r(3, 3, 10, 9, C.red).r(3, 3, 10, 1, C.cream).r(4, 5, 3, 3, C.cyan).r(9, 5, 3, 3, C.cyan).r(3, 9, 10, 1, C.cream).r(4, 12, 2, 2, C.ink).r(10, 12, 2, 2, C.ink).r(7, 1, 2, 2, C.grey);
+  },
+  atm: (g) => {
+    g.r(2, 4, 12, 8, C.blue).r(2, 6, 12, 2, C.ink).r(4, 9, 3, 2, C.gold).r(9, 10, 4, 1, lt(C.blue));
+  },
+  cal: (g) => {
+    g.r(7, 3, 6, 6, C.skin).r(7, 5, 5, 1, dk(C.skin)).r(7, 7, 5, 1, dk(C.skin)).r(8, 9, 4, 4, C.violet).p(4, 3, C.gold).p(3, 6, C.gold).p(4, 9, C.gold).r(4, 6, 2, 1, C.gold);
+  },
+  el: (g) => {
+    g.r(5, 7, 6, 6, C.skin).r(5, 3, 1, 5, C.skin).r(7, 2, 1, 5, C.skin).r(9, 3, 1, 5, C.skin).r(11, 6, 2, 1, C.skin).r(11, 7, 1, 3, C.skin).r(6, 13, 4, 1, dk(C.skin));
+  },
+  git: (g) => {
+    g.r(4, 2, 1, 12, C.grey).r(5, 3, 7, 5, C.gold).r(5, 7, 7, 1, dk(C.gold)).p(12, 4, C.gold).p(12, 5, C.gold);
+  },
+  saat: (g) => {
+    g.e(8, 8, 6, 6, C.gold).e(8, 8, 4.6, 4.6, C.cream).r(8, 5, 1, 4, C.ink).r(8, 8, 3, 1, C.ink);
+  },
+  para: (g) => {
+    g.e(8, 8, 6, 6, C.gold).e(8, 8, 4.4, 4.4, lt(C.gold)).r(7, 4, 2, 7, dk(C.gold, 2)).r(6, 6, 4, 1, dk(C.gold, 2)).r(6, 8, 4, 1, dk(C.gold, 2)).r(9, 10, 2, 1, dk(C.gold, 2));
+  },
+  tokluk: (g) => {
+    g.e(8, 9, 6, 3.6, C.brown).e(8, 8, 5.4, 3, lt(C.brown, 2)).p(5, 7, dk(C.brown)).p(8, 6, dk(C.brown)).p(11, 7, dk(C.brown)).p(6, 9, dk(C.brown)).p(10, 9, dk(C.brown));
+  },
+  enerji: (g) => {
+    g.rows(4, 1, ["....yy", "...yyy", "..yyy.", ".yyy..", "yyyyyy", "yyyyyy", "..yyy.", ".yyy..", ".yy...", "yy....", "y....."], { y: C.gold });
+  },
+  saglik: (g) => {
+    g.rows(2, 3, [".rr...rr.", "rwrr.rrrr", "rrrrrrrrr", "rrrrrrrrr", ".rrrrrrr.", "..rrrrr..", "...rrr...", "....r...."].map((r) => r.replace(/^/, "")), { r: C.red, w: C.cream });
+  },
+  moral: (g) => {
+    g.e(8, 8, 6, 6, C.gold).r(5, 6, 1, 2, C.ink).r(10, 6, 1, 2, C.ink).r(5, 10, 6, 1, C.ink).p(4, 9, C.ink).p(11, 9, C.ink);
+  },
+  gunes: (g) => {
+    g.e(8, 8, 3.6, 3.6, C.gold);
+    for (const [x, y] of [[7, 1], [7, 13], [1, 7], [13, 7]]) g.r(x, y, 2, 2, C.gold);
+    for (const [x, y] of [[3, 3], [12, 3], [3, 12], [12, 12]]) g.p(x, y, C.gold);
+  },
+  bulut: (g) => {
+    g.e(6, 9, 4, 3.4, C.cream).e(10, 8, 4, 4, C.cream).r(3, 10, 11, 3, C.cream).r(3, 12, 11, 1, dk(C.cream));
+  },
+  yagmur: (g) => {
+    g.e(6, 6, 4, 3.2, C.grey).e(10, 5.5, 4, 3.6, C.grey).r(3, 7, 11, 2, C.grey);
+    for (const x of [4, 7, 10, 13]) g.r(x, 10, 1, 2, C.cyan).p(x - 1, 13, C.cyan);
+  },
+  kar: (g) => {
+    g.r(7, 2, 2, 12, C.cream).r(2, 7, 12, 2, C.cream).l(4, 4, 11, 11, C.cyan).l(11, 4, 4, 11, C.cyan);
+  },
+  ay: (g) => {
+    g.e(8, 8, 5.6, 5.6, C.cream).e(10.6, 6.4, 4.6, 4.6, -1).p(12, 4, C.gold).p(13, 9, C.gold);
+  },
+  kapat: (g) => {
+    for (let i = 0; i < 9; i++) g.r(3 + i, 3 + i, 2, 1, C.cream).r(11 - i, 3 + i, 2, 1, C.cream);
+  },
+  geri: (g) => {
+    g.r(6, 7, 8, 2, C.cream);
+    for (let i = 0; i < 5; i++) g.r(2 + i, 7 - i, 1, 2 + i * 2, C.cream);
+  },
+  hedef: (g) => {
+    g.e(8, 8, 6, 6, C.red).e(8, 8, 4, 4, C.cream).e(8, 8, 2, 2, C.red);
+  },
+  yildiz: (g) => {
+    g.rows(2, 2, [".....yy.....", ".....yy.....", "....yyyy....", "yyyyyyyyyyyy", ".yyyyyyyyyy.", "..yyyyyyyy..", "...yyyyyy...", "..yyyyyyyy..", "..yyy..yyy..", ".yy......yy."], { y: C.gold });
+  },
+  zar: (g) => {
+    g.r(3, 3, 10, 10, C.cream).r(3, 12, 10, 1, dk(C.cream)).r(5, 5, 2, 2, C.red).r(9, 5, 2, 2, C.red).r(7, 7, 2, 2, C.red).r(5, 9, 2, 2, C.red).r(9, 9, 2, 2, C.red);
+  },
+  gece: (g) => {
+    g.r(3, 5, 10, 8, C.ink).r(4, 3, 8, 3, C.ink).r(5, 7, 2, 1, C.red).r(9, 7, 2, 1, C.red).r(2, 5, 12, 1, dk(C.violet)).r(5, 10, 6, 1, C.grey);
+  },
+  yetenek: (g) => {
+    g.r(7, 9, 2, 5, C.brown).e(8, 6, 5, 4.4, C.green).p(6, 5, C.gold).p(9, 4, C.gold).p(10, 7, C.gold).p(7, 8, C.gold);
+  },
+  kisi: (g) => {
+    g.e(8, 5, 3, 3.2, C.skin).r(5, 2, 6, 2, C.brown).r(3, 9, 10, 5, C.pink).r(4, 9, 8, 1, lt(C.pink));
+  },
+  kitap: (g) => {
+    g.r(2, 4, 6, 9, C.cream).r(8, 4, 6, 9, C.cream).r(7, 4, 2, 9, dk(C.cream)).r(3, 6, 3, 1, C.grey).r(3, 8, 3, 1, C.grey).r(10, 6, 3, 1, C.grey).r(10, 8, 3, 1, C.grey).r(2, 12, 12, 1, C.violet);
+  },
+  haber: (g) => {
+    g.r(2, 3, 11, 10, C.cream).r(13, 6, 1, 7, dk(C.cream)).r(4, 5, 7, 2, C.ink).r(4, 8, 3, 3, C.cyan).r(8, 8, 4, 1, C.grey).r(8, 10, 4, 1, C.grey);
+  },
+};
+
+export type IconName = keyof typeof DRAW & string;
+const urls = new Map<string, string>();
+
+/** An icon as a picture address for CSS or an <img>. Unknown names give an empty square, never an error. */
+export function iconUrl(name: string, line: Ink = hex("#130b1b")): string {
+  let u = urls.get(name);
+  if (!u) {
+    const g = new Pix(16, 16);
+    DRAW[name]?.(g);
+    u = g.line(line).canvas().toDataURL();
+    urls.set(name, u);
+  }
+  return u;
+}
+/** The markup for an icon; `px` is how many screen pixels one of its own pixels takes. */
+export const icon = (name: string, px = 2): string => `<img class="ico" alt="" width="${16 * px}" height="${16 * px}" src="${iconUrl(name)}" />`;
+/** Fill in every `<i data-i="name">` placeholder under an element. */
+export function paintIcons(root: ParentNode): void {
+  root.querySelectorAll<HTMLElement>("i[data-i]").forEach((el) => {
+    el.classList.add("ico");
+    el.style.backgroundImage = `url(${iconUrl(el.dataset.i!)})`;
+    el.removeAttribute("data-i");
+  });
+}
+
+/** The game's name, in the lettering of its own shop signs: lit from above, burning pink at the foot. */
+export function logo(cv: HTMLCanvasElement): void {
+  const lines = ["SOCIAL", "ENGINE"].map((t) => word(t, 1, CLEAR, 1)),
+    w = Math.max(...lines.map((l) => l.w)) * 2,
+    g = new Pix(w, 46),
+    ramp = ["#ffffff", "#fff2d0", "#ffe08a", "#ffc93f", "#ffa23c", "#ff7a5a", "#ff5f8f", "#ff4fa3"].map(hex);
+  lines.forEach((l, i) => {
+    const y0 = 1 + i * 20;
+    for (const [dy, deep] of [[4, true], [3, true], [2, true], [1, true], [0, false]] as [number, boolean][])
+      for (let y = 0; y < l.h * 2; y++)
+        for (let x = 0; x < l.w * 2; x++) if (l.at(x >> 1, y >> 1) !== CLEAR) g.p(x - 1, y0 + y + dy, deep ? hex(dy > 2 ? "#5a1f6a" : "#a3225f") : ramp[Math.max(0, Math.min(ramp.length - 1, (y - 3) >> 1))]);
+  });
+  g.line(OUT, true);
+  cv.width = g.w;
+  cv.height = g.h;
+  cv.getContext("2d")!.drawImage(g.canvas(), 0, 0);
+  const fit = (): void => {
+    const k = Math.max(3, Math.min(8, Math.floor(Math.min(window.innerWidth * (window.innerWidth < 860 ? 0.8 : 0.42), window.innerHeight * 0.72) / g.w)));
+    cv.style.width = `${g.w * k}px`;
+    cv.style.height = `${g.h * k}px`;
+  };
+  fit();
+  window.addEventListener("resize", fit);
+}

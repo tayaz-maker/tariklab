@@ -17,6 +17,22 @@ async function layout(page,label){
  const m=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,stage:document.querySelector('#stage').scrollWidth,available:document.querySelector('#stage').clientWidth}));
  assert.ok(m.scroll<=m.width+1,`${label}: document ${JSON.stringify(m)}`);assert.ok(m.stage<=m.available+1,`${label}: stage ${JSON.stringify(m)}`);results.push({label,...m});
 }
+// Every visible control must be the thing under the finger at its own place: nothing may lie on top of it.
+async function reachable(page,label){
+ const covered=await page.evaluate(async()=>{
+  const out=[];
+  for(const e of document.querySelectorAll('.top button,.nav button,#stage :is(button,a[href],summary,input)')){
+   const style=getComputedStyle(e);let r=e.getBoundingClientRect();
+   if(!e.isConnected||r.width<2||r.height<2||style.visibility==='hidden'||e.closest('[hidden],.plan,.gizli-yazi'))continue;
+   if(e.closest('#stage')){e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});await new Promise(requestAnimationFrame);r=e.getBoundingClientRect();}
+   if(e.closest('.nav')&&r.bottom>innerHeight)continue;
+   const hits=[.25,.5,.75].filter(k=>{const top=document.elementFromPoint(r.left+r.width*k,r.top+r.height/2);return top&&(top===e||e.contains(top));}).length;
+   if(hits<2){const top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);out.push(`${e.textContent.trim().slice(0,30)||e.getAttribute('aria-label')} < ${top?.tagName}.${top?.getAttribute('class')}`);}
+  }
+  return out;
+ });
+ assert.deepEqual(covered,[],`${label}: covered controls`);
+}
 try {
  for(const width of [320,360,390,430,1440]){
   const context=await browser.newContext({viewport:{width,height:width<500?844:960},isMobile:width<500,hasTouch:width<500});
@@ -26,7 +42,7 @@ try {
   // Compact navigation exposes its remaining destinations through the existing toggle.
   const nav=async id=>{let b=page.locator(`.navbtn[data-id="${id}"]`);if(!await b.isVisible())await page.locator('[data-act="navdetay"]').click();await b.click();};
   for(const id of ['olaylar','takvim','adamlar','harita','isler','pazar','emlak','hayat','emniyet','husumet','kasa','siralama']){
-   await nav(id);await layout(page,`${width}:${id}`);
+   await nav(id);await layout(page,`${width}:${id}`);if(width===390||width===1440)await reachable(page,`${width}:${id}`);
    if(['adamlar','harita','kasa'].includes(id))await page.screenshot({path:`${out}/${id}-${width}.png`});
    if(id==='kasa')assert.match(await page.locator('.cash-outlook').innerText(),/Yatırım geliri ₺1.200/);
   }
@@ -36,6 +52,20 @@ try {
   await page.screenshot({path:`${out}/choice-${width}.png`});await choice.click();
   let saved=JSON.parse(await page.evaluate(()=>localStorage.getItem('tariklab::racon:1')));assert.equal(saved.kasa,47500);assert.equal(saved.flags.chainFlags.kuzenZarf,1);
   await page.reload();await page.locator('#btn-devam').click();saved=JSON.parse(await page.evaluate(()=>localStorage.getItem('tariklab::racon:1')));assert.equal(saved.kasa,47500);
+  await context.close();
+ }
+ // Between phone and desktop: tablets and narrow windows. Nothing in the header may stand on its neighbour.
+ {
+  const context=await browser.newContext({viewport:{width:1180,height:800}});
+  await context.addInitScript(f=>{localStorage.setItem('tariklab::racon:1',JSON.stringify(f));localStorage.setItem('tariklab::racon:active','1');},fixture);
+  const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));page.setDefaultTimeout(12000);
+  await page.goto(origin+'/games/racon/index.html');await page.locator('#btn-devam').click();
+  for(const width of [600,768,900,901,960,1024,1100,1180,1280]){
+   await page.setViewportSize({width,height:800});await layout(page,`${width}:tablet`);
+   const crowded=await page.evaluate(()=>{const range=document.createRange();const parts=[...document.querySelectorAll('.top .ust-dugme,.top .brand,.top .meta>*,#save-status,.top .btn')].map(e=>{if(e.matches('.brand,#save-status')){range.selectNodeContents(e);return [e,range.getBoundingClientRect()];}return [e,e.getBoundingClientRect()];}).filter(([,r])=>r.width>1&&r.height>1).sort((a,b)=>a[1].left-b[1].left);const out=[];for(let i=0;i+1<parts.length;i++){const [a,p]=parts[i],[b,q]=parts[i+1];if(!a.contains(b)&&!b.contains(a)&&p.right>q.left+1)out.push(`${a.textContent.trim()} / ${b.textContent.trim()}`);}return out;});
+   assert.deepEqual(crowded,[],`${width}: header parts overlap`);
+  }
+  await page.setViewportSize({width:820,height:1180});await page.locator('.navbtn[data-id="adamlar"]').click();await layout(page,'820:adamlar');await page.screenshot({path:`${out}/adamlar-820.png`});
   await context.close();
  }
  assert.deepEqual(errors,[]);writeFileSync(`${out}/results.json`,JSON.stringify({results,errors},null,2));console.log(JSON.stringify({viewports:5,screenChecks:results.length,errors}));

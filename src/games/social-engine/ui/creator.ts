@@ -1,0 +1,207 @@
+// Making a character, a small question at a time: a name, a face, a past, two traits, a few points. "Rastgele başla"
+// skips all of it: one tap and the player is in the street.
+import type { Attr, Look } from "../core/types.ts";
+import { tl } from "../core/money.ts";
+import { FAITHS, ORIGINS, PEOPLE } from "../world/people.ts";
+import { ATTRS, ATTR_LABELS, START_CAP, TRAITS, TRAIT_COUNT, freePoints, startAttrs } from "../sim/rpg.ts";
+import { DEFAULT_LOOK } from "../sim/create.ts";
+import { BOTTOMS, HAIR, SKIN, TOPS } from "../render/palette.ts";
+import { FH, FW, person } from "../render/folk.ts";
+
+export type Birth = { name: string; look: Look; origin?: string; faith: string; age?: number; traits: string[]; spend: Record<Attr, number> };
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
+const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+const STEPS: [string, string][] = [["ad", "Adın ne?"], ["gorunus", "Nasıl görünüyorsun?"], ["gecmis", "Nereden geliyorsun?"], ["huy", "Nasıl birisin?"], ["nitelik", "Neyine güvenirsin?"], ["ozet", "İşte sen"]];
+const STYLE_NAMES: [number, string][] = [[0, "Kısa"], [1, "Yana taralı"], [5, "Kıvırcık"], [2, "Uzun"], [8, "At kuyruğu"], [3, "Topuz"], [9, "Bere"]];
+const SWATCH_NAMES: Record<string, string> = { skin: "Ten", hair: "Saç rengi", top: "Üst", bottom: "Alt" };
+const NAMES = ["Umut", "Derya", "Kerem", "Elif", "Baran", "Selin", "Emre", "Zeynep", "Ozan", "Ece", "Mert", "Aslı", "Can", "Defne", "Onur", "Yasemin", "Tolga", "Melis", "Barış", "Naz"].filter((n) => !PEOPLE.some((p) => p.title.split(" ")[0] === n));
+const any = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
+
+export function mountCreator(on: { start: (b: Birth) => void; leave: () => void }): { open: () => void } {
+  let look: Look = { ...DEFAULT_LOOK };
+  let picked: string[] = [];
+  let spend: Record<Attr, number> = zero();
+  let step = 0;
+  const form = $<HTMLFormElement>("creator"),
+    originSel = $<HTMLSelectElement>("origin"),
+    faithSel = $<HTMLSelectElement>("faith"),
+    nameBox = $<HTMLInputElement>("name"),
+    ageBox = $<HTMLInputElement>("age");
+  function zero(): Record<Attr, number> {
+    return { irade: 0, beden: 0, zihin: 0, karizma: 0, sokak: 0, maske: 0 };
+  }
+  const spent = (): number => ATTRS.reduce((s, a) => s + spend[a], 0);
+  const say = (t: string): void => {
+    $("creator-error").textContent = t;
+  };
+  originSel.innerHTML = `<option value="">Rastgele · kader ne verirse</option>${ORIGINS.map((o) => `<option value="${o.id}">${esc(o.label)} · ${tl(o.money)}</option>`).join("")}`;
+  faithSel.innerHTML = FAITHS.map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("");
+
+  function portrait(): void {
+    const c = $<HTMLCanvasElement>("preview").getContext("2d")!;
+    c.fillStyle = "#4a2f86";
+    c.fillRect(0, 0, 40, 54);
+    c.fillStyle = "#3b2470";
+    for (let y = 0; y < 44; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < 40; x += 4) c.fillRect(x, y, 2, 2);
+    c.fillStyle = "#d9a86c";
+    c.fillRect(0, 43, 40, 11);
+    c.fillStyle = "#b98550";
+    for (let x = 0; x < 40; x += 10) c.fillRect(x, 43, 1, 11);
+    c.fillRect(0, 48, 40, 1);
+    c.fillStyle = "rgba(28,16,52,0.35)";
+    c.fillRect(11, 49, 18, 3);
+    c.drawImage(person(look, { dir: 0, pose: "idle", step: 0 }), 20 - FW / 2, 52 - FH + 1);
+  }
+
+  function swatches(): void {
+    const palettes: Record<string, string[]> = { skin: SKIN, hair: HAIR, top: TOPS, bottom: BOTTOMS };
+    form.querySelectorAll<HTMLElement>(".swatches").forEach((row) => {
+      const k = row.dataset.k as keyof Look;
+      row.innerHTML = k === "style"
+        ? STYLE_NAMES.map(([v, label]) => `<button type="button" data-v="${v}" class="${look.style === v ? "on" : ""}" aria-pressed="${look.style === v}">${label}</button>`).join("")
+        : palettes[k].map((col, v) => `<button type="button" data-v="${v}" style="background-color:${col}" class="${look[k] === v ? "on" : ""}" aria-pressed="${look[k] === v}" aria-label="${SWATCH_NAMES[k]} ${v + 1}"></button>`).join("");
+      row.onclick = (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+        if (!b) return;
+        look = { ...look, [k]: Number(b.dataset.v) };
+        swatches();
+        portrait();
+      };
+    });
+  }
+
+  /** Traits and points. A random background adds its own points when it is rolled. */
+  function rpg(): void {
+    const origin = originSel.value,
+      base = startAttrs(origin, picked),
+      free = freePoints(picked);
+    // a trait taken away can leave more points spent than there are, or an attribute over the cap
+    for (const a of ATTRS) spend[a] = Math.max(0, Math.min(spend[a], START_CAP - base[a]));
+    while (spent() > free) spend[ATTRS.filter((x) => spend[x] > 0).pop()!]--;
+    $("trait-left").textContent = `${picked.length}/${TRAIT_COUNT} seçildi`;
+    $("traits").innerHTML = TRAITS.map((t) => `<button type="button" data-trait="${t.id}" class="${picked.includes(t.id) ? "on" : ""}" aria-pressed="${picked.includes(t.id)}" title="${esc(t.text)}">${esc(t.label)}</button>`).join("");
+    $("trait-text").innerHTML = picked.length ? picked.map((id) => { const t = TRAITS.find((x) => x.id === id)!; return `<b>${esc(t.label)}:</b> ${esc(t.text)}`; }).join("<br>") : "İki huy seç. Her biri bir şey verir, bir şey alır.";
+    $("free-left").textContent = `${free - spent()} puan kaldı${origin ? "" : " · rastgele geçmiş kendi puanını ekler"}`;
+    $("attrs").innerHTML = ATTRS.map((a) => {
+      const v = base[a] + spend[a];
+      return `<div class="attr-row"><b title="${esc(ATTR_LABELS[a][1])}">${ATTR_LABELS[a][0]}</b><span class="pips" aria-label="${v}/10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < base[a] ? "on" : i < v ? "add" : ""}"></i>`).join("")}</span><button type="button" data-attr="${a}" data-d="-1" aria-label="${ATTR_LABELS[a][0]} azalt" ${spend[a] ? "" : "disabled"}>−</button><button type="button" data-attr="${a}" data-d="1" aria-label="${ATTR_LABELS[a][0]} artır" ${spent() < free && v < START_CAP ? "" : "disabled"}>+</button></div>`;
+    }).join("");
+  }
+
+  function summary(): void {
+    const o = ORIGINS.find((x) => x.id === originSel.value),
+      base = startAttrs(originSel.value, picked);
+    $("creator-sum").innerHTML = `<p><b>${esc(nameBox.value.trim() || "İsimsiz")}</b>${ageBox.value ? `, ${esc(ageBox.value)} yaşında` : ""}</p>
+      <p>${esc(o?.text ?? "Geçmişini kader belirleyecek.")}</p>
+      <p>Huyların: <b>${picked.map((id) => esc(TRAITS.find((t) => t.id === id)!.label)).join(", ") || "—"}</b></p>
+      <p>${ATTRS.map((a) => `${ATTR_LABELS[a][0]} <b>${base[a] + spend[a]}</b>`).join(" · ")}</p>`;
+  }
+
+  /** What is still missing on a step, or nothing. */
+  function lacking(id: string): string {
+    if (id === "ad" && !/^[\p{L}\p{N} '-]{2,16}$/u.test(nameBox.value.trim())) return "Adın 2–16 harf ya da rakam olmalı.";
+    if (id === "huy" && picked.length !== TRAIT_COUNT) return `${TRAIT_COUNT} huy seç (ya da ilk adımda "Rastgele doldur"a bas).`;
+    if (id === "nitelik" && spent() < freePoints(picked)) return `${freePoints(picked) - spent()} nitelik puanın duruyor; dağıt.`;
+    return "";
+  }
+
+  function show(to: number): void {
+    step = Math.max(0, Math.min(STEPS.length - 1, to));
+    const [id, title] = STEPS[step],
+      end = step === STEPS.length - 1;
+    form.dataset.step = id;
+    $("creator-title").textContent = title;
+    $("creator-steps").innerHTML = STEPS.map((_, i) => `<li class="${i <= step ? "on" : ""}"></li>`).join("");
+    form.querySelectorAll<HTMLElement>(".step").forEach((el) => (el.hidden = el.dataset.step !== id));
+    $("creator-next").hidden = end;
+    $("start").hidden = !end;
+    $("origin-text").textContent = ORIGINS.find((o) => o.id === originSel.value)?.text ?? "Geçmişini, yaşını ve cebindeki parayı kader belirler. Her yeni hayat başka başlar.";
+    swatches();
+    rpg();
+    portrait();
+    if (end) summary();
+    form.querySelector(".creator-body")!.scrollTop = 0;
+  }
+  const next = (): void => {
+    const why = lacking(STEPS[step][0]);
+    say(why);
+    if (!why) show(step + 1);
+  };
+
+  /** Everything but the name, by chance. */
+  function roll(face: boolean): void {
+    if (face) look = { ...look, skin: Math.floor(Math.random() * SKIN.length), hair: Math.floor(Math.random() * 5), style: any(STYLE_NAMES)[0], top: Math.floor(Math.random() * TOPS.length), bottom: Math.floor(Math.random() * BOTTOMS.length) };
+    const pool = [...TRAITS];
+    picked = [];
+    while (picked.length < TRAIT_COUNT) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
+    spend = zero();
+    const base = startAttrs(originSel.value, picked);
+    for (let left = freePoints(picked), guard = 0; left > 0 && guard < 99; guard++) {
+      const a = any(ATTRS);
+      if (base[a] + spend[a] < START_CAP) {
+        spend[a]++;
+        left--;
+      }
+    }
+  }
+  function start(): void {
+    const bad = STEPS.findIndex(([id]) => lacking(id));
+    if (bad >= 0) {
+      show(bad);
+      say(lacking(STEPS[bad][0]));
+      return;
+    }
+    say("");
+    const age = Number(ageBox.value);
+    on.start({ name: nameBox.value.trim(), look, origin: originSel.value || undefined, faith: faithSel.value, age: age >= 18 && age <= 70 ? age : undefined, traits: picked, spend });
+  }
+
+  originSel.onchange = () => show(step);
+  $("traits").onclick = (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-trait]");
+    if (!b) return;
+    const id = b.dataset.trait!;
+    picked = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id].slice(-TRAIT_COUNT);
+    say("");
+    rpg();
+  };
+  $("attrs").onclick = (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-attr]");
+    if (!b || b.disabled) return;
+    spend[b.dataset.attr as Attr] += Number(b.dataset.d);
+    say("");
+    rpg();
+  };
+  $("rpg-roll").onclick = () => {
+    if (!nameBox.value.trim()) nameBox.value = any(NAMES);
+    const why = lacking("ad");
+    if (why) return say(why);
+    say("");
+    roll(true);
+    show(STEPS.length - 1);
+  };
+  $("quick").onclick = () => {
+    if (lacking("ad")) nameBox.value = any(NAMES);
+    originSel.value = "";
+    roll(true);
+    start();
+  };
+  $("creator-next").onclick = next;
+  $("creator-back").onclick = () => {
+    say("");
+    if (step > 0) show(step - 1);
+    else on.leave();
+  };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (step < STEPS.length - 1) next();
+    else start();
+  };
+  return {
+    open: () => {
+      say("");
+      show(0);
+    },
+  };
+}

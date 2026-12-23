@@ -8,7 +8,7 @@ const origin=process.env.RACON_BASE,stage=process.env.RELEASE_STAGE;
 assert.ok(['https://www.tariklab.com','https://tariklab.tayaz29.workers.dev'].includes(origin));
 assert.ok(['a','b','c'].includes(stage));
 const out=`${process.env.RUNNER_TEMP||'work'}/screenshots/racon-production`;await mkdir(out,{recursive:true});
-const files=[...(await readdir('public/games/racon')).map(f=>'public/games/racon/'+f),'public/i18n/tlab-i18n.js','public/i18n/pl/racon.json','public/i18n/pl-body.js','public/i18n/boot.js','public/games/shared/depth-framework.js','public/games/shared/pixi-adapter.js','public/vendor/pixi/pixi-8.21.0.min.mjs'];
+const files=[...(await readdir('public/games/racon')).map(f=>'public/games/racon/'+f),'public/i18n/tlab-i18n.js','public/i18n/pl/racon.json','public/i18n/pl-body.js','public/i18n/boot.js','public/games/shared/depth-framework.js','public/games/shared/pixi-adapter.js','public/vendor/pixi/pixi-8.21.0.min.mjs','public/vendor/three/three-0.187.0-racon.min.mjs','public/vendor/anime/anime-5.1.0-racon.min.mjs'];
 // Public anonymous endpoint only: no credentials, cookies or user data.
 const anonymousResponse=await fetch(origin+'/api/auth/get-session');
 assert.equal(anonymousResponse.status,200,'SSR auth middleware is reachable');
