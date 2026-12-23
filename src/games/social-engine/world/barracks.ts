@@ -50,5 +50,7 @@ export const BARRACKS: Moment[] = [
     ["Bir çentik de onlara at", null, "Üç yüz altmış beş çentik uzun bir çizgi. Sonuna bir çay bardağı çizdin.", "m6 i2"],
     ["Botlarını yeniye ver", null, "Bir numara büyüktü. \"Ayağın büyür\" dedin.", "m5 k2"]),
 ];
+/** Months in which a thing can come up at all, where that matters. */
+export const IN_MONTHS: Record<string, number[]> = { kar: [12, 1, 2], bayram: [6, 8, 9], kaynak: [10, 11, 12, 1, 2, 3] };
 /** People one meets there and nowhere else. */
 export const BUNKS = ["Yozgatlı Selim", "Rizeli Hamza", "Urfalı Bekir", "Bursalı Cihan", "Vanlı Serhat", "Denizlili Koray", "Kırklarelili Tuna", "Sivaslı Gürkan"];

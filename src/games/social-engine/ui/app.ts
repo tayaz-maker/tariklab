@@ -3,6 +3,8 @@ import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/goals.ts";
 import { DAY, DAY_NAMES, START_MIN, TPM, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { count, tl, tlShort } from "../core/money.ts";
 import { PENSION } from "../sim/career.ts";
+import { LEVELS } from "../world/schools.ts";
+import { serviceAtStart } from "../sim/service.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
 import { bodyLine } from "../sim/vice.ts";
@@ -46,7 +48,7 @@ import { heatStars, heatWord } from "../sim/crime.ts";
 import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
 import { isWinter, showSeason } from "../core/season.ts";
 import { createAudio } from "./audio.ts";
-import { FACE, type Mood, drawFace, faceLook, portrait } from "../render/folk.ts";
+import { FACE, LADY, type Mood, drawFace, faceLook, portrait } from "../render/folk.ts";
 import { ROLL_MS, rollDie } from "./die.ts";
 import { createFeel } from "./feel.ts";
 import { lifeCard, lifeReel } from "./share.ts";
@@ -906,6 +908,7 @@ function hud(w: World, now: number): void {
   if (w.fight && panel !== "fight") openPanel("fight");
   // something has come up at work, or somebody is asking the questions; while the character lives by the routine, small things are theirs
   else if (p.career.at && !panel && !w.convo && !(p.routine.on && p.career.at.k === "an" && p.routine.quiet.includes("is"))) openPanel("mesai");
+  else if (!p.bio.sex && !w.over && !panel && !w.convo && !run && !photo) openPanel("kimlik");
   else if (w.over && !w.fight && panel !== "over" && panel !== "send" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
@@ -913,7 +916,7 @@ function hud(w: World, now: number): void {
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
-  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…",
+  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…",
 };
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
@@ -1297,10 +1300,21 @@ function timeButton(w: World, code: string): void {
   openPanel("gecis");
 }
 
-/** An answer given at work or across a desk. */
+/** An answer given at work, across a desk, in an examination hall or on a quay. */
 function deskPress(w: World, code: string): void {
   if (workPress(w, code)) openPanel("mesai");
-  else closePanel();
+  else {
+    closePanel();
+    // a year away is not sat out in front of a dark screen
+    if (w.player.held === "asker" && !run && !panel) openPanel("zaman", "gec");
+  }
+}
+/** A life from before anybody was asked: once, and then never again. */
+function whoIs(w: World, sex: "k" | "e"): void {
+  w.player.bio.sex = sex;
+  if (sex === "k") w.player.look.extra |= LADY;
+  serviceAtStart(w);
+  closePanel();
 }
 /** A life in figures, for the page that closes it: what there was none of is said in words. */
 function balance(w: World): string {
@@ -1389,10 +1403,11 @@ function book(w: World, tab: string): string {
       }).join("")}</div>`;
   } else if (tab === "self") {
     const origin = ORIGINS.find((o) => o.id === p.bio.origin)!,
+      left = p.bio.sex ? `${p.bio.sex === "k" ? "Kadın" : "Erkek"} · ` : "",
       faith = FAITHS.find(([id]) => id === p.bio.faith)![1],
       born = dateOf(m0).y - p.bio.age,
       traits = r.traits.map((id) => TRAITS.find((t) => t.id === id)?.label ?? id).join(", ");
-    body = `<h2>${esc(p.name)}</h2><p>${esc(origin.label)} · ${p.bio.age} yaşında (${born} doğumlu) · ${esc(faith)} · ${esc(traits || "huyu yok")}</p>
+    body = `<h2>${esc(p.name)}</h2><p>${left}${esc(origin.label)} · ${esc(LEVELS[p.school.level])} · ${p.bio.age} yaşında (${born} doğumlu) · ${esc(faith)} · ${esc(traits || "huyu yok")}</p>
       <div class="sheet-lvl"><b>Seviye ${r.level}</b><span class="bar"><i style="transform:scaleX(${((r.xp) / levelNeed(r.level)).toFixed(3)})"></i></span><em>${Math.floor(r.xp)}/${levelNeed(r.level)} deneyim${r.points ? ` · <button data-tab="skills" class="link">${r.points} yetenek puanın var</button>` : ""}</em></div>
       ${ATTRS.map((a) => `<div class="stat attr"><b>${ATTR_LABELS[a][0]}</b><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < r.attr[a] ? "on" : ""}"></i>`).join("")}</span><em>${r.attr[a]}/10${r.attr[a] < 10 ? ` · ${Math.floor(r.axp[a])}/${attrNeed(r.attr[a])}` : ""}</em><small>${esc(ATTR_LABELS[a][1])}</small></div>`).join("")}<h3>Hâl ve şan</h3>
       ${STAT_KEYS.map((k) => `<div class="stat"><b>${STAT_LABELS[k][0]}</b><span class="bar"><i style="transform:scaleX(${Math.max(0.02, p.stats[k] / 100).toFixed(3)})"></i></span><em>${Math.round(p.stats[k])} · ${grade(p.stats[k])}</em><small>${STAT_LABELS[k][1]}</small></div>`).join("")}`;
@@ -1471,6 +1486,10 @@ function openPanel(name: string, tab = "goals"): void {
     el.firstElementChild!.scrollTop = low;
     if (dayOf(minuteOf(w)) >= 1) w.player.done.zaman = 1; // introduced
     return;
+  } else if (name === "kimlik") {
+    el.innerHTML = `<div class="sheet card"><p class="eyebrow">Bir kez sorulur</p><h2>${esc(w.player.name)} kadın mı, erkek mi?</h2><p>Bu hayat, oyuna okul ve askerlik gelmeden önce başladı. Kaydında yazmıyor; bilinmesi gerekiyor.</p><div class="menu even"><button class="primary" data-sex="k">Kadın</button><button class="primary" data-sex="e">Erkek</button></div></div>`;
+    if (!touching()) el.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+    return;
   } else if (name === "mesai") {
     if (!w.player.career.at && !desk.over) return closePanel();
     el.innerHTML = workPage(w, withOdds, rich);
@@ -1491,7 +1510,8 @@ function openPanel(name: string, tab = "goals"): void {
       same = el.querySelector<HTMLElement>(".ph-screen")?.dataset.app === (w.player.phone.call ? "call" : tel.app);
     el.innerHTML = phonePage(w);
     const body = el.querySelector<HTMLElement>(".ph-body");
-    if (body) body.scrollTop = "end" in body.dataset ? body.scrollHeight : same ? at : 0;
+    if (body) body.scrollTop = "end" in body.dataset ? body.scrollHeight : same && !tel.top ? at : 0;
+    tel.top = false;
     if (!same) el.querySelector(".ph-screen")!.classList.add("turn");
     callAt = performance.now();
     return;
@@ -1623,6 +1643,7 @@ $("panel").addEventListener("click", (e) => {
   audio.ui.pick();
   if (b.dataset.z) return zoomBy(b.dataset.z);
   if (b.dataset.t) return timeButton(world, b.dataset.t);
+  if (b.dataset.sex) return whoIs(world, b.dataset.sex as "k" | "e");
   if (b.dataset.w) return deskPress(world, b.dataset.w);
   if (b.dataset.wear) {
     closetPress(world, b.dataset.wear);
@@ -1811,7 +1832,7 @@ const creator = mountCreator({
     $("menu").hidden = false;
   },
   start: (b) => {
-    const w = createWorld((Date.now() % 2147483000) + 1, b.name, b.look, true, { origin: b.origin, faith: b.faith, age: b.age, traits: b.traits, spend: b.spend });
+    const w = createWorld((Date.now() % 2147483000) + 1, b.name, b.look, true, { sex: b.sex, origin: b.origin, faith: b.faith, age: b.age, traits: b.traits, spend: b.spend });
     openingStart(w);
     const moved = setAside(store);
     begin(w);
@@ -1984,7 +2005,8 @@ document.addEventListener("keydown", (e) => {
     else if (panel === "gecis") leaveRun(w);
     else if (panel === "mesai") {
       if (desk.over) deskPress(w, "kapat"); // a question put to one's face does not go away by itself
-    } else if (panel) closePanel();
+    } else if (panel === "kimlik") return;
+    else if (panel) closePanel();
     else openPanel("pause");
     return;
   }

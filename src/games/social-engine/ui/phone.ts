@@ -17,6 +17,8 @@ import { Pix, hex, blend, type Ink } from "../render/pix.ts";
 import { icon, iconUrl } from "./icons.ts";
 import { clash } from "../sim/agenda.ts";
 import { jobPage, jobPress, postsPage, workTabs } from "./work.ts";
+import { schoolPage, schoolPress } from "./school.ts";
+import { choices } from "../sim/service.ts";
 import { agendaList, agendaPress, zaman } from "./time.ts";
 import { carPic, thingPic } from "./wares.ts";
 import { crewBadge, crewPage, crewPress, handPage, turfPage } from "./crew.ts";
@@ -26,7 +28,7 @@ import { BETTER, FURN, SECOND_HAND, atHome, nameOfThing, order, sellThing, sumOf
 import { esc } from "./esc.ts";
 
 /** Where the telephone was left: which page, about whom, and what it last said. */
-export const tel = { app: "home", arg: "", said: "" };
+export const tel = { app: "home", arg: "", said: "", /** What a press brought about is at the top of the page. */ top: false };
 
 const faces = new Map<string, string>();
 const faceOf = (w: World, id: string): string => {
@@ -84,11 +86,11 @@ const starText = (v: number): string => "★★★★★".slice(0, Math.round(v)
 /** Where an appointment stands: at the tea house or at home, still to come or already there. */
 const meetWord = (t: Meet): string => (t.st === "bekliyor" ? (t.home ? "evinde bekliyor" : "çay ocağında bekliyor") : t.st === "yolda" ? "yolda" : t.home ? "sana geliyor" : "çay ocağı");
 
-const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["harita", "Harita", "harita"], ["arac", "Araç", "arac"], ["esya", "Eşya", "koltuk"], ["grup", "Mahalle", "konus"], ["tayfa", "Tayfa", "tayfa"], ["elden", "Elden", "elden"], ["ajanda", "Ajanda", "takvim"], ["zaman", "Zaman", "saat"]];
+const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["harita", "Harita", "harita"], ["arac", "Araç", "arac"], ["esya", "Eşya", "koltuk"], ["grup", "Mahalle", "konus"], ["tayfa", "Tayfa", "tayfa"], ["elden", "Elden", "elden"], ["okul", "Okul", "defter"], ["ajanda", "Ajanda", "takvim"], ["zaman", "Zaman", "saat"]];
 function home(w: World): string {
   const ph = w.player.phone,
     m = minuteOf(w),
-    badge: Record<string, number> = { mesaj: unread(w), tayfa: crewBadge(w), elden: eldenBadge(w), is: ph.gig ? 0 : ph.offers.filter((g) => !canDo(w, g)).length },
+    badge: Record<string, number> = { mesaj: unread(w), tayfa: crewBadge(w), elden: eldenBadge(w), okul: choices(w).length ? 1 : 0, is: ph.gig ? 0 : ph.offers.filter((g) => !canDo(w, g)).length },
     next = [...ph.meets].sort((a, b) => a.m - b.m)[0],
     stop = gigStop(w);
   return `<div class="ph-home" style="background-image:url(${wall(todOf(m))})">
@@ -210,7 +212,7 @@ function group(w: World): string {
 export function phonePage(w: World): string {
   const p = w.player,
     m = minuteOf(w),
-    page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "esya" ? things(w) : tel.app === "tayfa" ? crewPage(w, head, face) : tel.app === "adam" ? handPage(w, tel.arg, head, face) : tel.app === "bolge" ? turfPage(w, tel.arg, head) : tel.app === "elden" || tel.app === "bende" ? eldenPage(w, tel.app, head) : tel.app === "ilanbak" ? adPage(w, Number(tel.arg), head, face) : tel.app === "mal" ? goodPage(w, Number(tel.arg), head) : tel.app === "grup" ? group(w) : tel.app === "ajanda" ? `${head("Ajanda", "sözlerin ve günlerin")}<div class="ph-body ph-ajanda">${agendaList(w, true)}</div>` : home(w);
+    page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "okul" ? schoolPage(w, (t, s) => head(t, s), act, rows) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "esya" ? things(w) : tel.app === "tayfa" ? crewPage(w, head, face) : tel.app === "adam" ? handPage(w, tel.arg, head, face) : tel.app === "bolge" ? turfPage(w, tel.arg, head) : tel.app === "elden" || tel.app === "bende" ? eldenPage(w, tel.app, head) : tel.app === "ilanbak" ? adPage(w, Number(tel.arg), head, face) : tel.app === "mal" ? goodPage(w, Number(tel.arg), head) : tel.app === "grup" ? group(w) : tel.app === "ajanda" ? `${head("Ajanda", "sözlerin ve günlerin")}<div class="ph-body ph-ajanda">${agendaList(w, true)}</div>` : home(w);
   return `<div class="phone" role="group" aria-label="Telefon"><div class="ph-bar"><b>${clockText(m)}</b><span>${planOn(w) ? "Daram Cell" : "servis yok"}</span><i class="sig ${planOn(w) ? "" : "off"}"><u></u><u></u><u></u><u></u></i><i class="bat"><u></u></i></div>
     <div class="ph-screen" data-app="${p.phone.call ? "call" : tel.app}">${page}</div>
     ${tel.said ? `<p class="ph-said" role="status">${esc(tel.said)}</p>` : ""}
@@ -261,7 +263,12 @@ export function phonePress(w: World, code: string): Ask {
   if (verb === "duzenle") return { decor: true };
   if (verb === "yol") return { walk: [Number(a), Number(b)] };
   if (verb === "kapi") return go("is", a);
-  const jobSaid = jobPress(w, verb, a);
+  if (verb === "oku") {
+    tel.said = schoolPress(w, verb, a) ?? "";
+    return w.player.held ? { close: true } : null;
+  }
+  const jobSaid = jobPress(w, verb, a) ?? schoolPress(w, verb, a);
+  if (jobSaid !== null && verb === "okul") tel.top = true;
   if (verb === "cevap") tel.said = answer(w, Number(a), b);
   else if (verb === "ara") {
     tel.said = ring(w, a);

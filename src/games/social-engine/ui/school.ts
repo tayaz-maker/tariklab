@@ -1,0 +1,73 @@
+// "Okul" on the telephone: where one is enrolled and how it goes, what the army's office wants, what hangs on the wall, and
+// the schools there are. What any of it means is decided in sim/school.ts and sim/service.ts.
+import type { World } from "../core/types.ts";
+import { clockText } from "../core/time.ts";
+import { tl } from "../core/money.ts";
+import { DOCS, LEVELS, SCHOOLS, schoolOf, type School } from "../world/schools.ts";
+import { postOf } from "../world/jobs.ts";
+import { BURS, cannot, enrol, how, leaveSchool, nextClass, readAtHome } from "../sim/school.ts";
+import { choices, office, serviceWord } from "../sim/service.ts";
+import { whenWord } from "../sim/agenda.ts";
+import { sender } from "../sim/phone.ts";
+import { esc } from "./esc.ts";
+
+type Act = (id: string, label: string, off?: string, cls?: string) => string;
+const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+const cap = (s: string): string => s.charAt(0).toLocaleUpperCase("tr") + s.slice(1);
+const length = (s: School): string => (s.terms > 1 ? (s.terms * (s.span + s.gap) >= 330 ? `${Math.round((s.terms * (s.span + s.gap)) / 340)} yıl` : `${s.terms} dönem`) : s.span >= 360 ? "1 yıl" : `${Math.round(s.span / 30)} ay`);
+const when = (s: School): string => (s.trade ? "ders işte" : s.days ? `${DAYS.filter((_, i) => s.days & (1 << i)).join(" ")} ${clockText(s.from)}–${clockText(s.to)}` : "dersi yok, evde okunur");
+/** Whether its hours are those of the post one has. */
+const meets = (w: World, s: School): boolean => {
+  const j = w.player.career.job;
+  if (!j || !s.days) return false;
+  const p = postOf(j.post),
+    to = p.to < p.from ? 1440 : p.to;
+  return !!(p.days & s.days) && s.from < to + (p.ferry || s.ferry ? 30 : 0) && s.to > p.from;
+};
+/** What is asked about once more before it is done. */
+let asking = "";
+
+export function schoolPage(w: World, head: (title: string, sub: string) => string, act: Act, rows: (r: [string, string][]) => string): string {
+  const p = w.player,
+    q = p.school,
+    a = q.at,
+    word = serviceWord(w),
+    ask = choices(w),
+    card = (s: School): string => `<div class="ph-job"><b>${esc(s.name)}</b><small>${esc(`${length(s)} · ${when(s)}${s.ferry ? " · karşı yakada" : ""}`)}</small><small>${tl(s.fee)} kayıt${s.month ? `, ayda ${tl(s.month)}` : ""}${meets(w, s) ? " · mesainle çakışıyor" : ""}</small><q>${esc(s.card)}</q>${act(`okul:${s.id}`, "Kaydol", cannot(w, s), "go")}</div>`;
+  let mine = "";
+  if (a) {
+    const s = schoolOf(a.id),
+      next = nextClass(w),
+      share = Math.min(100, Math.round((a.steps / s.per) * 100));
+    mine = `<div class="ph-job on"><b>${esc(s.name)}${s.terms > 1 ? ` · ${a.term + 1}. dönem / ${s.terms}` : ""}</b><small>${esc(how(w))}</small>
+      <span class="note-bar" role="img" aria-label="Sınava hazırlık yüzde ${share}"><i style="width:${share}%"></i></span><small>Sınava hazırlık %${share}${a.marks.length ? ` · notların ${a.marks.slice(-4).join(", ")}` : ""}</small></div>
+      ${rows([
+        ...(a.frozen ? [["Kayıt", `donuk · ${tl(s.month)} harç bekliyor`] as [string, string]] : [["Sıradaki ders", next ? whenWord(w, next) : s.trade ? "her mesai" : s.days ? "dersler bitti" : "kitap evde"] as [string, string]]),
+        [a.again ? "Bütünleme" : "Sınav", cap(whenWord(w, a.exam))],
+        ["Yer", s.ferry ? "iskeleden vapurla" : "Sahaf Pasajı, üst kat"],
+        ["Harç", a.burs ? `burslusun · ayda ${tl(BURS)}` : s.month ? `ayın onunda ${tl(s.month)}` : "yok"],
+        ...(a.pals.length ? [["Yan sıradakiler", a.pals.map((id) => sender(w, id)).join(", ")] as [string, string]] : []),
+      ])}
+      ${s.trade ? "" : act("oku", "Evde ders çalış · bir buçuk saat")}<div class="ph-two">${act(`yol:${s.x}:${s.y}`, "Okula git")}${act(asking === "sil" ? "okulsil:evet" : "okulsil:sor", asking === "sil" ? "Eminim, sil" : "Kaydımı sil", "", asking === "sil" ? "hang" : "")}</div>`;
+  }
+  return `${head("Okul", LEVELS[q.level])}<div class="ph-body">
+    ${word && word !== "yapıldı" ? `<div class="ph-job ${ask.length ? "on" : ""}"><b>Askerlik</b><small>${esc(cap(word))}</small>${ask.map(([id, label, off]) => act(`sube:${id}`, label, off, id === "sevk" ? "" : "go")).join("")}</div>` : ""}
+    ${mine}
+    ${q.docs.length || word === "yapıldı" ? `<h4>Duvarında</h4>${rows([...q.docs.map((d): [string, string] => [DOCS[d], "asılı"]), ...(q.level === 3 ? [["Üniversite diploması", "çerçeveli"] as [string, string]] : q.level === 2 ? [["Ön lisans diploması", "çerçeveli"] as [string, string]] : []), ...(word === "yapıldı" ? [["Terhis belgesi", "çekmecede"] as [string, string]] : [])])}` : ""}
+    <h4>${a ? "Öteki okullar" : "Okullar"}</h4>
+    ${SCHOOLS.filter((s) => s.id !== a?.id).map((s) => [s, cannot(w, s)] as const).sort((x, y) => Number(!!x[1]) - Number(!!y[1])).map(([s]) => card(s)).join("")}</div>`;
+}
+/** A press on it; what is said about it, or null if it was none of ours. */
+export function schoolPress(w: World, verb: string, a: string): string | null {
+  const was = asking;
+  asking = "";
+  if (verb === "okul") return enrol(w, a);
+  if (verb === "oku") return readAtHome(w);
+  if (verb === "sube") return office(w, a);
+  if (verb === "okulsil") {
+    if (a === "evet" && was === "sil") return leaveSchool(w);
+    asking = "sil";
+    return "Harcın geri gelmez. Bir kez daha bas.";
+  }
+  return null;
+}

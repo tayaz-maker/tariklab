@@ -6,7 +6,7 @@ import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf, clockText } f
 import { hash, pick2, rnd2 } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { atTime } from "../core/suffix.ts";
-import { BARRACKS, BUNKS } from "../world/barracks.ts";
+import { BARRACKS, BUNKS, IN_MONTHS } from "../world/barracks.ts";
 import { schoolOf } from "../world/schools.ts";
 import { POSTS } from "../world/jobs.ts";
 import { train } from "./rpg.ts";
@@ -33,7 +33,7 @@ export function serviceAtStart(w: World): void {
     a.due = 0;
     return;
   }
-  if (!CALLED.includes(p.bio.origin) || p.bio.age >= 30) a.st = "yapti";
+  if (!CALLED.includes(p.bio.origin) || ageNow(w) >= 30) a.st = "yapti";
   else {
     a.st = "";
     a.due = m + (40 + Math.floor(hash(w.seed, 1111, 41) * 70) + Math.max(0, 20 - p.bio.age) * 365) * DAY;
@@ -279,7 +279,7 @@ export function serviceMinute(w: World, m: number): void {
     if (m % 10 === 0) bump(p, "moral", (52 - p.stats.moral) * 0.0002);
     if (!p.career.at && m >= a.next && a.until - m > DAY) {
       const seen = a.f,
-        left = BARRACKS.filter((q) => !seen[`g:${q.id}`] && (q.id !== "sac" || !a.f.n) && (q.id !== "safak" || a.until - m < 40 * DAY) && (q.id !== "kar" || [12, 1, 2].includes(dateOf(m).mo))),
+        left = BARRACKS.filter((q) => !seen[`g:${q.id}`] && (q.id !== "sac" || !a.f.n) && (q.id !== "safak" || a.until - m < 40 * DAY) && (!IN_MONTHS[q.id] || IN_MONTHS[q.id].includes(dateOf(m).mo))),
         q = !a.f.n ? BARRACKS[0] : a.until - m < 40 * DAY && !seen["g:safak"] ? BARRACKS.at(-1)! : left[Math.floor(rnd2(w) * left.length)];
       a.next = m + (24 + Math.floor(rnd2(w) * 10)) * DAY;
       if (q) {

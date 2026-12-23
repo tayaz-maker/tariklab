@@ -1,6 +1,8 @@
 // What is told of the days that went by: a few sentences, as somebody would tell them over tea. Not an account: the two or
 // three things the money came from and went to, whom it went better or worse with, what the body made of it, and what
 // the street was talking about meanwhile. Everything in it happened; which words are used is decided by the date.
+import { LEVELS } from "../world/schools.ts";
+import { how } from "./school.ts";
 import type { World } from "../core/types.ts";
 import { DAY, DAY_NAMES, dayOf, dowOf, minuteOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
@@ -24,7 +26,7 @@ const TO: Record<string, string> = { yemek: "yemeğe", kira: "kiraya", kahve: "k
 export function span(from: number, to: number): string {
   const h = (to - from) / 60,
     d = Math.round(h / 24);
-  return h < 20 ? "birkaç saat" : d <= 1 ? "bir gün" : d === 7 ? "bir hafta" : d === 14 ? "iki hafta" : d >= 28 && d <= 31 ? "bir ay" : `${count(d)} gün`;
+  return h < 20 ? "birkaç saat" : d <= 1 ? "bir gün" : d === 7 ? "bir hafta" : d === 14 ? "iki hafta" : d >= 28 && d <= 31 ? "bir ay" : d >= 355 && d <= 370 ? "bir yıl" : d >= 176 && d <= 186 ? "altı ay" : `${count(d)} gün`;
 }
 
 /** The story of a pass so far, sentence by sentence: the first is always the money, the last what is waiting. */
@@ -62,6 +64,15 @@ export function tell(w: World, pass: Pass): string[] {
   if (bits.length) out.push(`${cap(bits.join(", "))}${beden.length ? `; ${grew}` : ""}.`);
   else if (beden.length) out.push(`${cap(grew)}.`);
   if (p.rpg.level > s.level) out.push(p.rpg.level - s.level > 1 ? `${count(p.rpg.level - s.level)} seviye atladın; yetenek puanların seni bekliyor.`.replace(/^./, (c) => c.toLocaleUpperCase("tr")) : "Seviye atladın; bir yetenek puanın var.");
+  // ---- school and service
+  const more = (k: string): number => (p.done[k] ?? 0) - (s.done[k] ?? 0),
+    lessons = more("ders");
+  if (more("asker")) out.push("Askerliğini yaptın, döndün. Botların kapının arkasında, bir numara büyük.");
+  else if (p.held === "asker") out.push(`Askerdesin; ${count(Math.max(1, Math.ceil((p.service.until - m) / DAY)))} gün kaldı.`);
+  if (more("diploma")) out.push(`Okulu bitirdin; ${LEVELS[p.school.level]}sın artık, duvarda yeni bir çerçeve var.`.replace("mezunusın", "mezunusun").replace("bitirmemişsın", "bitirmemişsin"));
+  else if (more("sinav")) out.push("Sınavını geçtin.");
+  else if (more("kaldi")) out.push("Sınavdan kaldın; bir daha girersin.");
+  if (lessons > 0 && !more("diploma")) out.push(lessons === 1 ? "Derse gittin." : `${cap(count(lessons))} derse gittin${p.school.at ? `. ${how(w)}` : "."}`.replace(/\.\.$/, "."));
   // ---- people
   const moved = w.npcs.map((n) => ({ n, by: (n.rel.player ?? 0) - (s.rel[n.id] ?? 0) })).sort((a, b) => Math.abs(b.by) - Math.abs(a.by)),
     warm = moved.find((q) => q.by >= 5),

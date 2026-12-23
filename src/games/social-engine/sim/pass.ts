@@ -159,8 +159,9 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   if (b.missed > a.missed || b.late > a.late) say("borc", "Kredi taksitin ödenemedi; hesapta yeterli para yoktu.", { app: "banka" });
   for (const x of p.phone.ious) if (x.v < 0 && m === x.due) say("borc", `Bugün ${dative(sender(w, x.who))} ${tl(-x.v)} borcunun günü.`, { app: "banka" });
   if (b.owed > a.owed && !quiet.includes("para")) say("kira", `Kira günü geldi: ${tl(b.owed)}.`, { app: "banka" });
-  if (b.gas > a.gas) say("fatura", `Doğalgaz faturası ödenemedi, gaz kesildi: ${tl(b.gas)}.`, { tab: "life" });
-  if (b.coal && !a.coal && !quiet.includes("para")) say("fatura", "Kömürün kalmadı; soba bu gece yanmayacak.", { tab: "life" });
+  const away = p.held === "asker"; // the stove and the gas are nobody's worry there
+  if (b.gas > a.gas && !away) say("fatura", `Doğalgaz faturası ödenemedi, gaz kesildi: ${tl(b.gas)}.`, { tab: "life" });
+  if (b.coal && !a.coal && !away && !quiet.includes("para")) say("fatura", "Kömürün kalmadı; soba bu gece yanmayacak.", { tab: "life" });
   if (b.kids > a.kids) say("aile", `${p.love.kids.at(-1)!.name} dünyaya geldi.`);
   if (b.expecting && !a.expecting) say("aile", "Bir bebeğiniz olacak.");
   if (b.divorce && !a.divorce) say("aile", "Eşin boşanma davası açtı.", { svc: "nikah" });
@@ -178,7 +179,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   if (b.aclik && !a.aclik) say("hal", p.money < 2 ? "Karnın aç, cebinde yemek parası yok." : `Açlıktan başın dönüyor; ${areaName(p.x, p.y)} civarındasın.`);
   if (b.saglik && !a.saglik) say("hal", "Sağlığın iyi değil; böyle giderse yığılıp kalacaksın.", { svc: "eczane" });
   if (b.moral && !a.moral) say("hal", "İçinden hiçbir şey yapmak gelmiyor; moralin dipte.");
-  if (b.para && !a.para && tod >= hm(7)) say("hal", `Paran bitti: ${tl(p.money + p.fin.bank)}.`);
+  if (b.para && !a.para && !away && tod >= hm(7)) say("hal", `Paran bitti: ${tl(p.money + p.fin.bank)}.`);
   // what has been written: whatever says the same thing as something above is not said twice
   if (b.msg > a.msg)
     for (const q of p.phone.msgs) {

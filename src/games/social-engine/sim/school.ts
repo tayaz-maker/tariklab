@@ -180,6 +180,8 @@ export function how(w: World): string {
     m = minuteOf(w),
     share = a.steps / s.per,
     gone = Math.max(0.05, Math.min(1, (m - a.since) / Math.max(DAY, a.exam - a.since)));
+  if (m < a.since) return `Dönem arası; ${dateText(a.since, false)} başlıyor.`;
+  if (!a.steps && gone < 0.12) return "Daha yolun başındasın.";
   return share >= 1 ? "Sınava hazırsın." : share >= gone * 0.85 ? "Sınava göre yolundasın." : share >= gone * 0.5 ? "Sınava göre biraz geridesin." : "Bu gidişle sınav seni şaşırtmaz, üzer.";
 }
 /** An hour and a half with the books, at home, once a day. */

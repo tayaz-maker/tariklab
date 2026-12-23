@@ -237,6 +237,9 @@ test("leave, the fund and old age go by the book", () => {
   assert.match(retire(w), /prim günün eksik/);
   c.days = PENSION.days;
   p.bio.age = 45;
+  p.bio.sex = "k";
+  assert.match(retire(w), /58 yaşını/);
+  p.bio.sex = "e";
   assert.match(retire(w), /60 yaşını/);
   p.bio.age = 60;
   assert.match(retire(w), /Kart çıktı/);

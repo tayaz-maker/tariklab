@@ -979,3 +979,6 @@ body.touch .an-yol button .n { display: none; }
 .zaman .gec-kal { color: var(--gold); font-weight: 700; }
 /* the site's band for a new day waits its turn: it never lies over a page or a conversation that has been opened */
 html:has(#panel:not([hidden]), #talk:not([hidden])) .cl-band { visibility: hidden; }
+/* woman or man, side by side */
+.swatches.sexes { display: grid; grid-template-columns: 1fr 1fr; }
+.swatches.sexes button { min-height: 44px; }
