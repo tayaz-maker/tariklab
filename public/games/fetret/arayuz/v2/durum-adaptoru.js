@@ -126,7 +126,7 @@ export async function yukle({ oku = agOkuyucu, motor = MOTOR, sorgu = "", depo =
   const cevrilmis = (kok) => (gorselKaynak?.dosyalar ? new Set(Object.keys(gorselKaynak.dosyalar).filter((d) => d.startsWith(`${kok}/`) && !d.includes("~")).map((d) => d.slice(kok.length + 1, -5))) : null);
   // Gün işçisi de aynı veriyi (çevirisi bindirilmiş hâliyle) kullanır: iki yerde hesaplanan gün aynı çıkar.
   const isci = cekirdek && isciAc ? gunIscisiKur(ham, isciAc) : null;
-  return adaptorKur({ veri, motor, cekirdek, depo, senaryo, olayGorselleri: cevrilmis("olay"), sonGorselleri: cevrilmis("son"), haritaAdlari, isci, ertele });
+  return adaptorKur({ veri, motor, cekirdek, depo, senaryo, olayGorselleri: cevrilmis("olay"), sonGorselleri: cevrilmis("son"), haritaAdlari, isci, ertele, oku });
 }
 
 /** Tarayıcıda gün işçisini açan işlev; Worker yoksa (Node sınamaları, eski tarayıcı) ya da `?isci=0` ile null. */
@@ -217,7 +217,7 @@ export const MESRUIYET_YUZU = Object.freeze({
  * bırakır (otomatik kayıt); verilmezse iş hemen yapılır.
  * Dönen nesnenin bütün okuma işlevleri düz nesne döndürür; yazma işlevleri {tamam, hata?, ...} döndürür.
  */
-export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, senaryo = null, olayGorselleri = null, sonGorselleri = null, haritaAdlari = null, isci = null, ertele = null }) {
+export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, senaryo = null, olayGorselleri = null, sonGorselleri = null, haritaAdlari = null, isci = null, ertele = null, oku = async () => null }) {
   const C = cekirdek;
   let durum = null;
   let saat = null;
@@ -889,6 +889,22 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     return null;
   }
 
+  /** Bir şehzadenin başlangıç paketinin özeti (açılış ekranı): iller, merkez, sığındığı saray, asker, akçe. */
+  const baslangicOzeti = (b) => ({
+    bolgeler: [...(b.bolgeler ?? [])],
+    ilSayisi: (b.bolgeler ?? []).length,
+    iller: (b.bolgeler ?? []).map(ilAdi),
+    konum: b.konum ?? null,
+    konumAd: b.konum ? (veri.bolge?.[b.konum]?.ad ?? b.konum) : null,
+    saray: b.saray ?? null,
+    sarayAd: b.saray ? ad(b.saray) : null,
+    emanet: Boolean(b.emanet),
+    asker: b.asker ?? null,
+    akce: b.akce ?? null,
+    mesruiyet: b.mesruiyet ?? null,
+  });
+  let secimHaritasi = null;
+
   // ---------------------------------------------------------------- dışa açılan yüz
   const A = {
     /** Motor yığınının gün saati ve sözlüğü yüklü mü. */
@@ -914,6 +930,9 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     },
 
     // ------------------------------------------------ şehzade seçimi ve yeni oyun
+    /** Açılış ekranının küçük başlangıç haritası (il sınırları); istenince bir kez okunur, okunamazsa null. */
+    secimHaritasi: () => (secimHaritasi ??= oku("veri/harita-secim.json").catch(() => null)),
+
     sehzadeler() {
       return veri.sehzadeSirasi.map((id) => {
         const z = veri.sehzade[id];
@@ -926,18 +945,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
           tanitim: z.sarayTanitimi ?? z.tanitim ?? null,
           beceri: z.beceri ?? null,
           ozellikler: (z.ozellikler ?? []).map((o) => ({ id: o, ad: veri.ozellik?.[o]?.ad ?? o, aciklama: veri.ozellik?.[o]?.aciklama ?? null })),
-          baslangic: {
-            ilSayisi: (b.bolgeler ?? []).length,
-            iller: (b.bolgeler ?? []).map(ilAdi),
-            konum: b.konum ?? null,
-            konumAd: b.konum ? (veri.bolge?.[b.konum]?.ad ?? b.konum) : null,
-            saray: b.saray ?? null,
-            sarayAd: b.saray ? ad(b.saray) : null,
-            emanet: Boolean(b.emanet),
-            asker: b.asker ?? null,
-            akce: b.akce ?? null,
-            mesruiyet: b.mesruiyet ?? null,
-          },
+          baslangic: baslangicOzeti(b),
         };
       });
     },
@@ -1006,6 +1014,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
           senaryo[id] = {
             zorluk: i < 0 ? null : { id: x.rozet, ad: seviye ? zorlukAdi(seviye.id) : x.rozet, sira: i + 1, enCok: rozetSirasi.length, oran: Number.isFinite(oran) ? oran : null, oyun: ms?.olcum?.oyun ?? null },
             ozet: doluMetin(x.ozet),
+            // Senaryonun kendi başlangıcı: Alternatif tarihte dört şehzadenin ili, askeri ve akçesi tarihtekinden başkadır.
+            baslangic: baslangicOzeti(x.baslangic ?? veri.sehzade[p]?.baslangic ?? {}),
           };
         }
         sehzade[p] = { tarihOzeti: doluMetin(veri.sehzade[p]?.tarihOzeti), senaryo };

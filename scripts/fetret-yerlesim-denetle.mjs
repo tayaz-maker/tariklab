@@ -19,7 +19,7 @@ const oku = (yol) => readFileSync(join(OYUN, yol), "utf8");
  * Kullanıcının "kullanma" listesi: ham adlarıyla. Yayındaki dosya adlarında bu kökler aranır.
  * Liste ilk partilerdeki asılları kasteder (ham5 madalyonu, ham7 arayüz parçaları). PARTİ 17'de (ham9) gelen yeniden
  * çizimlerden denetimi geçenler başka adla yayındadır ve kaynakları dönüşüm kayıtlarında yazılıdır: madalyon
- * `tahtta-3.webp` (YENIDEN-DENETIM.md), ceviz çerçeve `cerceve.webp` ve mühür `muhur.webp` (ARAYUZ-DENETIM.md §5).
+ * `tahtta-3.webp` (YENIDEN-DENETIM.md) ve mühür `muhur.webp` (ARAYUZ-DENETIM.md §5).
  */
 export const KULLANMA = ["minyatur.tahtta.3", "panel.cerceve.1", "dugme.1", "dugme.2", "doku.ipek_lacivert", "doku.ceviz", "muhur.2"];
 
@@ -64,13 +64,13 @@ export function yerlesimDenetle() {
 
   // 4) Arayüz resimleri: kodun istediği başlık resimleri
   const istenenBanner = new Set();
-  for (const f of ["paneller.js", "pencere.js"]) {
+  for (const f of ["sekme.js", "pencere.js"]) {
     const metin = oku(`arayuz/v2/${f}`);
-    for (const m of metin.matchAll(/banner\("([a-z]+)"\)/g)) istenenBanner.add(m[1]);
+    for (const m of metin.matchAll(/bant: "arayuz\/banner\.([a-z]+)"/g)) istenenBanner.add(m[1]);
     for (const m of metin.matchAll(/banner\.([a-z]+)~sm\.webp/g)) istenenBanner.add(m[1]);
   }
   for (const ad of istenenBanner) for (const ek of ["", "~sm"]) if (!var_(`varlik/arayuz/banner.${ad}${ek}.webp`)) sorunlar.push(`başlık resmi: varlik/arayuz/banner.${ad}${ek}.webp yok`);
-  for (const f of ["ikonlar.webp", "kose.webp", "ayrac.1.webp"]) if (!var_(`varlik/arayuz/${f}`)) sorunlar.push(`varlik/arayuz/${f} yok`);
+  for (const f of ["ikonlar.webp", "ikonlar~altin.webp", "ikonlar~kucuk~altin.webp", "muhur.webp"]) if (!var_(`varlik/arayuz/${f}`)) sorunlar.push(`varlik/arayuz/${f} yok`);
 
   // 5) "Kullanma" listesi yayında yok
   const hepsi = [];

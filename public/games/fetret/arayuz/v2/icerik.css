@@ -1,0 +1,940 @@
+/*
+ * FETRET arayüz v2 — panellerin içi ve pencerelerle ortak parçalar (K-142). Yalnız jetonları kullanır.
+ *
+ * Kural: kutu içinde kutu yok. Bölümler saç teli çizgiyle ayrılır, satırlar paneli boydan boya kullanır. Dolu zemin
+ * yalnız basılabilen işte (.v2-is) ve dikkat isteyen uyarıda (.v2-uyari-kutu) vardır: oyuncu neye basabileceğini
+ * zeminden anlar. Rakamlar solda simgesiyle, bedel sağda durur.
+ */
+
+.v2-gizli {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.v2-panel-govde > * + * {
+  margin-top: var(--bosluk-3);
+}
+
+/* ===================================================================== özet: panelin başındaki tek büyük sayı */
+.v2-divan-gucu {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--bosluk-3);
+  padding-block: var(--bosluk-1) var(--bosluk-2);
+}
+
+.v2-divan-gucu > div {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.v2-divan-gucu strong {
+  font: var(--kalinlik-kalin) 1.5rem / 1.1 var(--yazi-baslik);
+}
+
+.v2-panel-ozet-alt {
+  margin: 0;
+  font-size: var(--boy-kucuk);
+  font-weight: var(--kalinlik-normal);
+  line-height: 1.38;
+  color: var(--metin-ikincil);
+}
+
+.v2-noktalar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.v2-nokta {
+  display: block;
+  width: 1.75rem;
+  height: 0.375rem;
+  background: var(--zemin-girdi);
+}
+
+.v2-nokta-dolu {
+  background: var(--renk-yaldiz-acik);
+}
+
+/* ===================================================================== bölüm başlıkları: iki tür (bolum, grup), tek görünüş */
+.v2-panel-bolum,
+.v2-grup,
+.v2-yuvalar {
+  border-top: var(--cizgi-ince) solid var(--cizgi-soluk);
+}
+
+.v2-panel-bolum h3,
+.v2-yuvalar-baslik {
+  margin: 0;
+  font-size: var(--boy-ara-baslik);
+}
+
+.v2-panel-bolum > h3:not(:has(.v2-bolum-ac)),
+.v2-yuvalar-baslik {
+  padding-block: var(--bosluk-3) var(--bosluk-2);
+}
+
+.v2-bolum-ac,
+.v2-grup-baslik {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  width: 100%;
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--metin);
+  font: var(--kalinlik-kalin) var(--boy-ara-baslik) / 1.2 var(--yazi-baslik);
+  text-align: left;
+  list-style: none;
+  cursor: pointer;
+}
+
+.v2-grup-baslik::-webkit-details-marker {
+  display: none;
+}
+
+.v2-bolum-ac:hover,
+.v2-grup-baslik:hover {
+  color: var(--renk-varak);
+}
+
+.v2-bolum-ac:focus-visible,
+.v2-grup-baslik:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--odak-renk);
+}
+
+.v2-bolum-ac > span:last-child,
+.v2-grup-ad {
+  flex: 1;
+  min-width: 0;
+}
+
+.v2-grup-ozet {
+  flex: none;
+  font: 400 var(--boy-etiket) / 1.2 var(--yazi-govde);
+  color: var(--metin-ikincil);
+}
+
+/* Aç-kapa oku: 14 px kutuda ince bir köşeli çizgi (açıkken yukarı, kapalıyken aşağı). */
+.v2-bolum-ok,
+.v2-grup-ok {
+  flex: none;
+  order: 2;
+  width: 0.875rem;
+  height: 0.875rem;
+  background: var(--metin-ikincil);
+  clip-path: polygon(8% 34%, 20% 22%, 50% 53%, 80% 22%, 92% 34%, 50% 77%);
+  transform: rotate(180deg);
+  transition: transform var(--sure-kisa) var(--egri);
+}
+
+.v2-bolum-ok > *,
+.v2-grup-ok > * {
+  display: none;
+}
+
+.v2-panel-bolum[data-kapali] .v2-bolum-ok,
+.v2-grup:not([open]) > .v2-grup-baslik .v2-grup-ok {
+  transform: none;
+}
+
+.v2-bolum-govde,
+.v2-grup-govde {
+  padding-bottom: var(--bosluk-3);
+}
+
+.v2-bolum-govde > * + *,
+.v2-grup-govde > * + *,
+.v2-panel-bolum > :not(h3) + * {
+  margin-top: var(--bosluk-2);
+}
+
+/* Bölümler üst üste binen boşluk yerine çizgiyle ayrılır. */
+.v2-panel-govde > :is(.v2-panel-bolum, .v2-grup, .v2-yuvalar) + :is(.v2-panel-bolum, .v2-grup) {
+  margin-top: 0;
+}
+
+.v2-grup .v2-grup {
+  border-top: 0;
+}
+
+/* Satırın içindeki grup (makama atama): bölüm değil, küçük bir bağlantı gibi durur. */
+.v2-makam .v2-grup {
+  margin-top: calc(-1 * var(--bosluk-1));
+  border-top: 0;
+}
+
+.v2-makam .v2-grup-baslik {
+  min-height: var(--dokunma);
+  color: var(--metin-baglanti);
+  font: var(--kalinlik-kalin) var(--boy-kucuk) / 1.2 var(--yazi-govde);
+}
+
+.v2-makam .v2-grup-ad {
+  flex: none;
+}
+
+.v2-makam .v2-grup-govde {
+  padding-bottom: var(--bosluk-1);
+}
+
+/* ===================================================================== iş düğmesi (motor eylemi) */
+.v2-is {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--bosluk-3);
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--bosluk-2) var(--bosluk-3);
+  border: 0;
+  border-radius: var(--yaricap-1);
+  background: var(--zemin-kart);
+  color: var(--metin);
+  font-weight: var(--kalinlik-yari);
+  line-height: 1.25;
+  text-align: left;
+  transition: background-color var(--sure-kisa) var(--egri);
+}
+
+.v2-is:hover:enabled {
+  background: var(--zemin-girdi);
+}
+
+.v2-is:active:enabled {
+  background: color-mix(in srgb, var(--renk-yaldiz-acik) 24%, var(--zemin-girdi));
+}
+
+.v2-is:disabled {
+  color: var(--metin-ikincil);
+  background: none;
+  cursor: default;
+}
+
+.v2-is-metin {
+  grid-column: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.v2-is-bedel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: var(--kalinlik-kalin);
+  white-space: nowrap;
+}
+
+.v2-is + .v2-is {
+  margin-top: 3px;
+}
+
+/* Onay kipi: geri dönülmez iş ikinci tıkı bekler. */
+.v2-is[data-onay="1"] {
+  background: var(--renk-sangar);
+  color: var(--renk-kagit);
+}
+
+.v2-is-dizi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.v2-is-dizi > .v2-is {
+  margin-top: 0;
+}
+
+/* Bedeli olan işler alt alta, aynı ende: bedeller tek sütunda okunur. Bedelsizler yan yana durur. */
+.v2-is-dizi > .v2-is-kucuk:has(> .v2-is-bedel) {
+  display: grid;
+  flex: 1 1 100%;
+}
+
+.v2-is-dizi-baslik {
+  flex: 1 1 100%;
+  padding-block: var(--bosluk-1) 0.125rem;
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
+}
+
+.v2-is-dizi > .dgm {
+  flex: 1 1 100%;
+}
+
+/* Küçük iş: satırın içinde ya da yan yana; aynı zemin, aynı kural. */
+.v2-is-kucuk {
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: var(--bosluk-2);
+  width: auto;
+  max-width: 100%;
+  min-height: var(--dokunma);
+  padding: var(--bosluk-1) var(--bosluk-3);
+  font-size: var(--boy-kucuk);
+}
+
+/* ===================================================================== Divan işleri: hep açık üç yuva */
+.v2-yuva {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0 var(--bosluk-3);
+  padding-block: var(--bosluk-2);
+}
+
+.v2-yuva + .v2-yuva {
+  border-top: var(--cizgi-ince) solid var(--cizgi-soluk);
+}
+
+.v2-yuva-govde {
+  display: grid;
+  gap: var(--bosluk-1);
+  min-width: 0;
+}
+
+.v2-yuva-baslik {
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
+}
+
+/* Yuvanın simgesi solda durur; içindeki iş ikinci simge taşımaz. */
+.v2-yuva .v2-is > .pikon {
+  display: none;
+}
+
+.v2-yuva .v2-is {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.v2-yuva .v2-is-metin {
+  grid-column: 1;
+}
+
+.v2-yuva-not {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-2);
+  margin: 0;
+}
+
+.v2-yuva-dugme {
+  justify-self: start;
+}
+
+/* Divan Gücü dolu, yuva boş: iş yavaşça parlar (hareket azaltılmışsa yalnız altın kenar). */
+.v2-yuva[data-dikkat] .v2-is,
+.v2-yuva[data-dikkat] .v2-yuva-dugme {
+  box-shadow: 0 0 0 1px var(--renk-yaldiz-acik);
+  animation: v2-yuva-nabiz 1.8s ease-in-out infinite;
+}
+
+@keyframes v2-yuva-nabiz {
+  50% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--renk-yaldiz-acik) 60%, transparent);
+  }
+}
+
+/* ===================================================================== uyarı ve danışman */
+/* Dar panelde (yatay telefon, küçük tablet) düğme yazının altına iner ve satırı doldurur; yazı sütuna sıkışmaz. */
+.v2-uyari-kutu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-2) var(--bosluk-3);
+  padding: var(--bosluk-3);
+  border-left: 3px solid var(--renk-safran);
+  background: color-mix(in srgb, var(--renk-safran) 20%, var(--zemin-panel));
+}
+
+.v2-uyari-kutu .pikon {
+  flex: none;
+  color: var(--renk-safran-acik);
+}
+
+.v2-uyari-kutu > :not(.pikon, .dgm) {
+  flex: 999 1 10rem;
+  min-width: 0;
+}
+
+.v2-uyari-kutu > .dgm {
+  flex: 1 0 auto;
+}
+
+.v2-danisman {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-danisman .v2-uyari-kutu {
+  padding-block: var(--bosluk-2);
+}
+
+/* ===================================================================== çip: simge + yazı; zemin yalnız vurguda */
+.v2-cipler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-1) 0.875rem;
+  margin: 0;
+}
+
+.v2-cip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  width: fit-content;
+  max-width: 100%;
+  font-size: var(--boy-kucuk);
+  line-height: 1.3;
+  color: var(--metin);
+}
+
+.v2-cip > .ikon-kucuk {
+  color: var(--renk-yaldiz-acik);
+}
+
+.v2-cip-iyi {
+  color: var(--etki-arti);
+}
+
+.v2-cip-kotu {
+  color: var(--etki-eksi);
+}
+
+.v2-cip-vurgu {
+  padding: 0.0625rem var(--bosluk-2);
+  border-radius: var(--yaricap-1);
+  background: var(--zemin-girdi);
+  color: var(--renk-varak);
+  font-size: var(--boy-etiket);
+  font-weight: var(--kalinlik-yari);
+}
+
+/* ===================================================================== ölçek çubuğu */
+.v2-olcek {
+  display: block;
+  flex: 1 1 4rem;
+  min-width: 3rem;
+  height: 0.3125rem;
+  overflow: hidden;
+  background: var(--zemin-girdi);
+}
+
+.v2-olcek-dolgu {
+  display: block;
+  height: 100%;
+  background: var(--renk-yaldiz-acik);
+}
+
+.v2-olcek-iyi .v2-olcek-dolgu {
+  background: var(--etki-arti);
+}
+
+.v2-olcek-kotu .v2-olcek-dolgu {
+  background: var(--etki-eksi);
+}
+
+.v2-olcek-satir {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-3);
+  font-size: var(--boy-kucuk);
+}
+
+.v2-olcek-satir > :first-child {
+  flex: none;
+  min-width: 6rem;
+}
+
+.v2-olcek-buyuk {
+  font-size: var(--boy-govde);
+}
+
+.v2-olcek-buyuk .v2-olcek {
+  height: 0.5rem;
+}
+
+/* ===================================================================== satırlar: il, makam, kişi, kardeş, komşu, sefer, zümre */
+.v2-pano,
+.v2-satirlar,
+.v2-komplolar {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-pano > li,
+.v2-satirlar > li,
+.v2-komplolar > li,
+.v2-siyaset {
+  display: grid;
+  gap: var(--bosluk-2);
+  min-width: 0;
+  padding-block: var(--bosluk-3);
+}
+
+.v2-pano > li + li,
+.v2-satirlar > li + li,
+.v2-komplolar > li + li,
+.v2-siyaset + .v2-siyaset {
+  margin-top: 0;
+  border-top: var(--cizgi-ince) solid var(--cizgi-soluk);
+}
+
+.v2-pano > li:first-child,
+.v2-satirlar > li:first-child,
+.v2-komplolar > li:first-child,
+.v2-siyaset:first-child {
+  padding-top: var(--bosluk-1);
+}
+
+.v2-satirlar > li > .pikon {
+  margin-inline-end: var(--bosluk-2);
+}
+
+/* Simge + tek satır yazı taşıyan basit satır yan yana durur. */
+.v2-satirlar > li:has(> .pikon) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.v2-satirlar li > p,
+.v2-siyaset p {
+  margin: 0;
+  font-size: var(--boy-kucuk);
+  line-height: 1.4;
+  color: var(--metin-ikincil);
+}
+
+.v2-satir-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bosluk-1) var(--bosluk-3);
+  min-width: 0;
+}
+
+.v2-satir-ust > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.v2-siyaset-acik strong {
+  color: var(--renk-varak);
+}
+
+/* Portreli satırlar */
+.v2-pano > :is(.v2-kardes, .v2-guc),
+.v2-satirlar > .v2-kisi {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--bosluk-2) var(--bosluk-3);
+}
+
+.v2-guc > .v2-kisi-govde:first-child {
+  grid-column: 1 / -1;
+}
+
+.v2-kisi > .v2-is {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.v2-kisi-govde {
+  display: grid;
+  gap: var(--bosluk-1);
+  min-width: 0;
+}
+
+.v2-kisi-benden .v2-portre {
+  border-color: var(--renk-yaldiz-acik);
+}
+
+.v2-kardes .v2-portre-panel {
+  width: 5.25rem;
+}
+
+.v2-kardes strong {
+  font: var(--kalinlik-kalin) var(--boy-ara-baslik) / 1.2 var(--yazi-baslik);
+}
+
+.v2-kardes-olu {
+  color: var(--metin-ikincil);
+}
+
+.v2-kardes-olu .v2-portre-resim {
+  filter: grayscale(1) brightness(0.7);
+}
+
+/* Ad bağlantısı: kişi ya da il; altın yazı, üstüne gelince altı çizilir. Dokunma alanı 44 px. */
+.v2-il-ad,
+.v2-kisi-ad {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  min-width: min(100%, var(--dokunma));
+  min-height: var(--dokunma);
+  margin-block: -0.375rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--metin-baglanti);
+  font: var(--kalinlik-kalin) var(--boy-ara-baslik) / 1.2 var(--yazi-baslik);
+  text-align: left;
+}
+
+.v2-il-ad:hover,
+.v2-kisi-ad:hover {
+  color: var(--renk-varak);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Basılan satır: haritada göster */
+.v2-il-satir,
+.v2-tehdit-satir {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-3);
+  width: 100%;
+  min-height: var(--dokunma);
+  padding: var(--bosluk-1) var(--bosluk-3);
+  border: 0;
+  border-radius: var(--yaricap-1);
+  background: var(--zemin-kart);
+  color: var(--metin);
+  text-align: left;
+}
+
+.v2-satirlar > li:has(> :is(.v2-il-satir, .v2-tehdit-satir)) {
+  padding-block: 0;
+  border: 0;
+  margin-top: 3px;
+}
+
+.v2-il-satir:hover,
+.v2-tehdit-satir:hover {
+  background: var(--zemin-girdi);
+}
+
+.v2-il-satir-ad,
+.v2-tehdit-satir > span:not(.pikon, .v2-cip) {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--kalinlik-yari);
+}
+
+.v2-tehdit-satir .pikon {
+  color: var(--etki-eksi);
+}
+
+.v2-tehdit-yuksek {
+  background: color-mix(in srgb, var(--renk-sangar) 45%, var(--zemin-kart));
+}
+
+/* ===================================================================== ordunun duruşu, hız: bölmeli düğme */
+.v2-durus {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 2px;
+  border-radius: var(--yaricap-2);
+  background: var(--zemin-koyu);
+}
+
+.v2-durus-dugme {
+  flex: 1 1 4rem;
+  min-width: var(--dokunma);
+  min-height: var(--dokunma);
+  padding: 0 var(--bosluk-2);
+  border: 0;
+  border-radius: calc(var(--yaricap-2) - 2px);
+  background: none;
+  color: var(--metin-ikincil);
+  font-weight: var(--kalinlik-yari);
+}
+
+.v2-durus-dugme:hover:enabled {
+  color: var(--metin);
+}
+
+.v2-durus-dugme[aria-pressed="true"] {
+  background: var(--zemin-girdi);
+  color: var(--renk-varak);
+  font-weight: var(--kalinlik-kalin);
+}
+
+/* ===================================================================== döküm tablosu (ipucunda ve panelde) */
+.v2-dokum {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--boy-kucuk);
+}
+
+.v2-dokum caption {
+  padding: var(--bosluk-2) 0 var(--bosluk-1);
+  color: var(--metin-ikincil);
+  text-align: left;
+}
+
+.v2-dokum th {
+  padding: 0.125rem var(--bosluk-3) 0.125rem 0;
+  font-weight: var(--kalinlik-normal);
+  text-align: left;
+}
+
+.v2-dokum td {
+  padding-block: 0.125rem;
+  font-weight: var(--kalinlik-yari);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.v2-dokum-acik :is(th, td) {
+  padding-block: 0.3125rem;
+}
+
+.v2-dokum-acik tr + tr :is(th, td) {
+  border-top: var(--cizgi-ince) solid var(--cizgi-soluk);
+}
+
+.v2-dokum .v2-dokum-toplam :is(th, td) {
+  border-top: var(--cizgi-ince) solid var(--cizgi-varak);
+  font-weight: var(--kalinlik-kalin);
+}
+
+/* ===================================================================== etki satırları: işaret + sayı + renk */
+.v2-etkiler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--boy-kucuk);
+}
+
+.v2-etkiler .etki {
+  align-items: baseline;
+  font-weight: var(--kalinlik-yari);
+}
+
+/* Üçgen işaretler yazı tipinde yoktur; sistem yazısıyla çizilir ve boyu ona göre verilir. */
+.v2-isaret {
+  flex: none;
+  font: 400 max(0.75rem, 0.6875em) / 1 Arial, "Segoe UI Symbol", sans-serif;
+}
+
+.v2-etki-notr {
+  color: var(--metin-ikincil);
+}
+
+.v2-etki-daha,
+.v2-etki-yok {
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
+}
+
+/* ===================================================================== komplo, hedef, günlük */
+.v2-komplo-durum {
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
+}
+
+.v2-komplo[data-hazir] strong {
+  color: var(--renk-varak);
+}
+
+.v2-komplo-bilgi {
+  display: grid;
+  margin: 0;
+}
+
+.v2-komplo-satir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--bosluk-2);
+  min-height: 2.25rem;
+}
+
+.v2-komplo-satir > dt {
+  flex: 0 0 7.5rem;
+  color: var(--metin-ikincil);
+}
+
+.v2-komplo-satir > dd {
+  display: flex;
+  flex: 1 1 9rem;
+  flex-wrap: wrap;
+  gap: 0 var(--bosluk-3);
+  margin: 0;
+}
+
+.v2-hedef-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bosluk-1) var(--bosluk-3);
+}
+
+.v2-hedef-ust strong {
+  font: var(--kalinlik-kalin) var(--boy-ara-baslik) / 1.2 var(--yazi-baslik);
+}
+
+.v2-hedef-odul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--bosluk-3);
+}
+
+.v2-hedef-tamam .v2-cip {
+  color: var(--etki-arti);
+}
+
+.v2-hedef-kilitli strong {
+  color: var(--metin-ikincil);
+}
+
+.v2-satirlar > .v2-gunluk {
+  display: block;
+  padding-block: var(--bosluk-2);
+  line-height: 1.4;
+}
+
+.v2-gunluk-rapor {
+  display: inline-flex;
+  margin: var(--bosluk-1) 0 0 var(--bosluk-2);
+  padding: 0 var(--bosluk-3);
+  font-size: var(--boy-kucuk);
+}
+
+.v2-panel-bos,
+.v2-panel-not {
+  display: flex;
+  gap: var(--bosluk-2);
+  font-size: var(--boy-kucuk);
+  line-height: 1.4;
+  color: var(--metin-ikincil);
+}
+
+/* ===================================================================== Divan karar kartları (eylem sözlüğü) */
+.v2-panel-ozet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-1) var(--bosluk-2);
+  font-weight: var(--kalinlik-yari);
+}
+
+.v2-eylemler,
+.v2-eylem-bedel,
+.v2-eylem-secenekler {
+  display: grid;
+  gap: var(--bosluk-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-eylem {
+  display: grid;
+  gap: var(--bosluk-1);
+  padding-block: var(--bosluk-3);
+  border-top: var(--cizgi-ince) solid var(--cizgi-soluk);
+}
+
+.v2-eylem-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bosluk-1) var(--bosluk-2);
+}
+
+.v2-eylem-secenek {
+  min-width: var(--dokunma);
+  min-height: var(--dokunma);
+  padding: 0 var(--bosluk-3);
+  border: 0;
+  background: none;
+  color: var(--metin-baglanti);
+  font-size: var(--boy-kucuk);
+}
+
+.v2-eylem-ima {
+  font: italic 400 1.0625rem / 1.35 var(--yazi-baslik);
+}
+
+.v2-eylem-etki,
+.v2-eylem-eski {
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
+}
+
+.v2-eylem-bedel {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.v2-eylem-secenekler {
+  padding-left: var(--bosluk-4);
+  list-style: disc;
+}
+
+/* ===================================================================== tercihler */
+@media (max-width: 599.98px) {
+  .v2-olcek-satir > :first-child {
+    min-width: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-bolum-ok,
+  .v2-grup-ok,
+  .v2-is {
+    transition: none;
+  }
+
+  .v2-yuva[data-dikkat] .v2-is,
+  .v2-yuva[data-dikkat] .v2-yuva-dugme {
+    animation: none;
+  }
+}
+
+/* Ayarlar'daki "hareketi azalt" tercihi aygıtın tercihiyle aynı işi görür. */
+html[data-hareket="az"] *,
+html[data-hareket="az"] *::before,
+html[data-hareket="az"] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-contrast: more) {
+  .v2-is,
+  .v2-il-satir,
+  .v2-tehdit-satir {
+    box-shadow: inset 0 0 0 1px var(--cizgi);
+  }
+}

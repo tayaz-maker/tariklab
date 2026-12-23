@@ -1,357 +1,299 @@
+// What people walk on: the pavement and the tram street, the square's warm stone, the tea garden's brick, the quay, the
+// planks of the pier, grass, and the sea. It is painted cell by cell in whole pixels, a block of the map at a time.
 import { hash } from "../core/rng.ts";
-import { BUILDINGS, PROPS, SPOTS, T, W, H, tileAt } from "../world/map.ts";
-import { PAL } from "./palette.ts";
-import { type Ctx, GY, TS, px, py, poly, ellipse, rgba, shade } from "./iso.ts";
+import { CANAL, H, PROPS, T, TRAM_XS, W, inMap, tileAt } from "../world/map.ts";
+import { CH, CW } from "./buildings.ts";
+import { CLEAR, Pix, blend, dk, hex, lt, type Ink } from "./pix.ts";
+import { word } from "./font.ts";
 
-/** How far the seawall drops to the water, in pixels. */
-const WALL = 14;
-const solid = (t: number): boolean => t === T.SOLID || t === T.FLOOR;
-const inGarden = (x: number, y: number): boolean => x >= 9 && x < 16 && y >= 13 && y < 23;
+/** A painted block of ground is this many cells. */
+export const BX = 12,
+  BY = 16;
 
-function joints(c: Ctx, x: number, y: number, col: string, alpha: number, alongX: number[], alongY: number[], stagger = false): void {
-  c.beginPath();
-  for (const v of alongX) {
-    c.moveTo(px(x, y + v), py(x, y + v));
-    c.lineTo(px(x + 1, y + v), py(x + 1, y + v));
-  }
-  for (const u of alongY) {
-    if (!stagger) {
-      c.moveTo(px(x + u, y), py(x + u, y));
-      c.lineTo(px(x + u, y + 1), py(x + u, y + 1));
-      continue;
-    }
-    // running bond: short joints that shift by half a stone on every other course
-    const rows = alongX.length + 1;
-    for (let r = 0; r < rows; r++) {
-      const uu = (u + (r % 2) * 0.25) % 1;
-      c.moveTo(px(x + uu, y + r / rows), py(x + uu, y + r / rows));
-      c.lineTo(px(x + uu, y + (r + 1) / rows), py(x + uu, y + (r + 1) / rows));
-    }
-  }
-  c.strokeStyle = rgba(col, alpha);
-  c.lineWidth = 0.7;
-  c.stroke();
+const K = {
+  walk: ["#e8cda0", "#dfc292", "#f0d8ae"].map(hex),
+  walkJ: hex("#b8956a"),
+  road: hex("#6a5f94"),
+  roadD: hex("#5a5082"),
+  rail: hex("#d8dcf0"),
+  kerb: hex("#fff2d0"),
+  plaza: ["#ecc286", "#e4b474", "#f3cf98", "#deab6c"].map(hex),
+  plazaJ: hex("#bf8a52"),
+  rose: ["#3fb0a4", "#f7e6bc", "#e2694a"].map(hex),
+  brick: ["#d8704a", "#cc6340", "#e27e56"].map(hex),
+  brickJ: hex("#9a4430"),
+  quay: ["#a4b8e4", "#98acdb", "#b1c4ec"].map(hex),
+  quayJ: hex("#7488bd"),
+  cope: hex("#e4ecfb"),
+  plank: ["#cf9254", "#c4864a", "#d99e62"].map(hex),
+  plankJ: hex("#8a5530"),
+  alley: ["#8f80b4", "#8475aa", "#9a8cbe"].map(hex),
+  alleyJ: hex("#5f5288"),
+  grass: ["#5cc052", "#52b34a", "#68cc5c"].map(hex),
+  turf: ["#3fae5a", "#4bbc64"].map(hex),
+  bridge: ["#d8c6a0", "#ccb890"].map(hex),
+  yard: ["#7fae68", "#76a560"].map(hex),
+  snow: hex("#f2f9ff"),
+  snowD: hex("#cfe0f8"),
+  wall: hex("#6f7fb4"),
+};
+let marketName: Pix | null = null;
+/** "SELVİLİ PAZARI" twice the size of a sign, for the market's ground. */
+function market(): Pix {
+  if (marketName) return marketName;
+  const s = word("SELVİLİ PAZARI", 1),
+    g = new Pix(s.w * 2, s.h * 2);
+  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (s.at(x >> 1, y >> 1) !== CLEAR) g.p(x, y, 1);
+  return (marketName = g);
 }
+const seaAt = (x: number, y: number): boolean => (inMap(x, y) ? tileAt(x, y) === T.SEA : (y >= 27 && y < 90) || (x >= CANAL[0] && x < CANAL[1]));
+export const isSea = seaAt;
 
-const land = (t: number): boolean => t !== T.SEA && !solid(t);
-
-/** Lay a tile as n × m separate stones, each a shade of its own, so a pavement reads as
- * laid stone and not as a flat colour. */
-function slabs(c: Ctx, x: number, y: number, n: number, m: number, base: string, amt: number, seed: number): void {
-  for (let j = 0; j < m; j++)
-    for (let i = 0; i < n; i++) {
-      const u0 = i / n,
-        u1 = (i + 1) / n,
-        v0 = j / m,
-        v1 = (j + 1) / m,
-        h = hash(x * n + i, y * m + j, seed);
-      // one stone in fourteen was replaced at some point and never quite matched
-      const tone = h > 0.93 ? -amt * 2.2 : h < 0.06 ? amt * 1.8 : (h - 0.5) * 2 * amt;
-      poly(c, [px(x + u0, y + v0), py(x + u0, y + v0) - 0.3, px(x + u1, y + v0) + 0.5, py(x + u1, y + v0), px(x + u1, y + v1), py(x + u1, y + v1) + 0.3, px(x + u0, y + v1) - 0.5, py(x + u0, y + v1)], shade(base, tone));
+/** The colour of one pixel of stone, wood or grass; (px,py) are pixels of the whole map. */
+function dry(px: number, py: number, cx: number, cy: number, t: number, s: readonly number[]): Ink {
+  const i = px - cx * CW,
+    j = py - cy * CH;
+  if (t === T.COBBLE) {
+    if (cy === 9 || cy === 12) {
+      // the pavements, ten pixels by seven a slab, with a kerb on the road's side
+      if (cy === 9 && j >= 12) return j === 12 ? K.kerb : j === 13 ? dk(K.kerb, 1.2) : K.roadD;
+      if (cy === 12 && j <= 2) return j === 2 ? K.kerb : j === 1 ? dk(K.kerb, 0.8) : K.roadD;
+      const r = Math.floor(j / 7),
+        o = (px + (r % 2) * 5) % 10;
+      if (j % 7 === 6 || o === 9) return K.walkJ;
+      const k = K.walk[Math.floor(hash(Math.floor((px + (r % 2) * 5) / 10), cy * 3 + r, 4) * 3)];
+      return j % 7 === 0 || o === 0 ? lt(k, 0.6) : k;
     }
-}
-
-/** Marks of use: a faint stain, a hairline crack, a few fallen leaves. */
-function wear(c: Ctx, x: number, y: number, leaves: boolean): void {
-  const h = hash(x, y, 61);
-  if (h < 0.12) {
-    const u = 0.25 + hash(x, y, 62) * 0.5,
-      v = 0.25 + hash(x, y, 63) * 0.5;
-    ellipse(c, px(x + u, y + v), py(x + u, y + v), 9 + hash(x, y, 64) * 9, 4 + hash(x, y, 65) * 4, "rgba(70,58,40,0.07)");
-  } else if (h > 0.955) {
-    const u = hash(x, y, 66) * 0.6,
-      v = hash(x, y, 67) * 0.6;
-    c.beginPath();
-    c.moveTo(px(x + u, y + v), py(x + u, y + v));
-    c.lineTo(px(x + u + 0.14, y + v + 0.1), py(x + u + 0.14, y + v + 0.1));
-    c.lineTo(px(x + u + 0.2, y + v + 0.3), py(x + u + 0.2, y + v + 0.3));
-    c.lineTo(px(x + u + 0.36, y + v + 0.34), py(x + u + 0.36, y + v + 0.34));
-    c.strokeStyle = "rgba(60,50,38,0.2)";
-    c.lineWidth = 0.5;
-    c.stroke();
+    // the street: dark setts, two rails, and a crossing at every stop
+    const y = py - 10 * CH;
+    for (const X of TRAM_XS) if (Math.abs(px - X * CW) < 26 && y > 2 && y < 27 && Math.floor((px - X * CW + 60) / 5) % 2) return blend(K.road, hex("#ffffff"), 0.72);
+    if (y === 8 || y === 21) return K.rail;
+    if (y === 9 || y === 22) return dk(K.roadD, 1.6);
+    const r = Math.floor(y / 5),
+      o = (px + (r % 2) * 4) % 8;
+    if (y % 5 === 4 || o === 7) return K.roadD;
+    return hash(Math.floor((px + (r % 2) * 4) / 8), r, 6) > 0.7 ? lt(K.road, 0.5) : K.road;
   }
-  if (leaves)
-    for (let i = 0; i < 5; i++) {
-      const u = hash(x, y, 70 + i),
-        v = hash(x, y, 80 + i);
-      c.save();
-      c.translate(px(x + u, y + v), py(x + u, y + v));
-      c.rotate(hash(x, y, 90 + i) * 3.1);
-      ellipse(c, 0, 0, 2.1, 0.9, ["#7a9a3f", "#a8a23c", "#c98f3a", "#6f8f3a", "#b77a34"][i]);
-      c.restore();
+  if (t === T.PLAZA) {
+    if (cx >= 9 && cx < 16 && cy >= 13 && cy < 23) {
+      // the tea garden's brick, with a border
+      const e = (cx === 9 && i < 2) || (cx === 15 && i > 17) || (cy === 13 && j < 2) || (cy === 22 && j > 12);
+      if (e) return K.kerb;
+      const r = Math.floor(j / 5),
+        o = (px + (r % 2) * 5) % 10;
+      if (j % 5 === 4 || o === 9) return K.brickJ;
+      const k = K.brick[Math.floor(hash(Math.floor((px + (r % 2) * 5) / 10), cy * 3 + r, 5) * 3)];
+      return j % 5 === 0 ? lt(k, 0.5) : k;
     }
-}
-const TREES: [number, number][] = PROPS.filter((p) => p.k === "tree").map((p) => [Math.floor(p.x), Math.floor(p.y)]);
-const underTree = (x: number, y: number): boolean => TREES.some(([tx, ty]) => Math.abs(tx - x) <= 1 && Math.abs(ty - y) <= 1 && (tx !== x || ty !== y) && hash(x, y, tx) > 0.35);
-
-function tile(c: Ctx, x: number, y: number): void {
-  const t = tileAt(x, y);
-  if (t === T.SEA) return;
-  const X = px(x, y),
-    Y = py(x, y),
-    h = hash(x, y, 7),
-    vary = (base: string, amt = 0.03) => shade(base, (h - 0.5) * 2 * amt);
-  const diamond = [X - 0.3, Y - 0.3, X + TS + 0.3, Y - 0.3, X + TS + 0.3, Y + GY + 0.3, X - 0.3, Y + GY + 0.3];
-  if (solid(t)) {
-    // dark under a building, plain asphalt in the back lanes between blocks
-    const inside = BUILDINGS.some((b) => x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1);
-    poly(c, diamond, inside ? "#26222f" : vary(PAL.yard, 0.04));
-    if (!inside) joints(c, x, y, "#17151d", 0.35, [0.5], [0.5], true); // back yards: plain concrete flags
-    if (inside) {
-      // the rest of a house seen in section: plain masonry with a mason's hatch
-      c.beginPath();
-      for (const u of [0.25, 0.75]) {
-        c.moveTo(px(x + u, y), py(x + u, y));
-        c.lineTo(px(x, y + u), py(x, y + u));
-        c.moveTo(px(x + 1, y + u), py(x + 1, y + u));
-        c.lineTo(px(x + u, y + 1), py(x + u, y + 1));
-      }
-      c.strokeStyle = "rgba(10,8,16,0.3)";
-      c.lineWidth = 0.7;
-      c.stroke();
+    // a rose in stone round the statue
+    const dx = px - 25 * CW,
+      dy = (py - 18 * CH) / 0.75,
+      d = Math.sqrt(dx * dx + dy * dy);
+    if (cx < 45 && d < 92) {
+      const ring = Math.floor(d / 11.5);
+      if (d % 11.5 < 1.2) return K.plazaJ;
+      const a = Math.floor(((Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2)) * 24);
+      if (ring === 7) return K.rose[0];
+      if (ring === 5) return a % 2 ? K.rose[2] : K.rose[1];
+      if (ring === 3) return a % 3 ? K.rose[1] : K.rose[0];
+      return hash(ring, a, 9) > 0.5 ? K.plaza[0] : K.plaza[2];
     }
-    return;
+    // Selvili's market ground: the lanes are laid in colour, and its name is set in the stone
+    if (cx >= 86 && cx < 104 && cy >= 14 && cy < 22) {
+      const u = px - 86 * CW,
+        v = py - 14 * CH,
+        W2 = 18 * CW,
+        H2 = 8 * CH;
+      if (u < 3 || v < 3 || u >= W2 - 3 || v >= H2 - 3) return K.rose[0];
+      if (u < 6 || v < 6 || u >= W2 - 6 || v >= H2 - 6) return K.rose[1];
+      const word = market();
+      const wx = u - ((W2 - word.w) >> 1),
+        wv = v - 53;
+      if (word.at(wx, wv) >= 0) return K.rose[2];
+      const lane = Math.floor(v / 15) % 4,
+        o = (px + (lane % 2) * 10) % 20;
+      if (v % 15 === 0 || o === 19) return K.plazaJ;
+      const k2 = lane === 0 ? K.rose[1] : (Math.floor((px + (lane % 2) * 10) / 20) + lane) % 2 ? K.plaza[1] : K.plaza[2];
+      return v % 15 === 1 ? lt(k2, 0.5) : k2;
+    }
+    const r = Math.floor(py / 7.5),
+      wide = 20,
+      o = (px + (r % 2) * 10) % wide,
+      jj = Math.floor(py % 7.5);
+    if (jj === 0 || o === wide - 1) return K.plazaJ;
+    const n = hash(Math.floor((px + (r % 2) * 10) / wide), r, 8),
+      k = K.plaza[Math.floor(n * 4)];
+    if (n > 0.965) return K.rose[1];
+    return jj === 1 || o === 0 ? lt(k, 0.55) : hash(px, py, 3) > 0.985 ? dk(k, 0.5) : k;
   }
-  if (t === T.COBBLE || t === T.ALLEY) {
-    // granite setts in running bond, a little paler where feet have worn the middle of the street
-    const worn = t === T.COBBLE && (y === 10 || y === 11) ? 0.045 : 0;
-    poly(c, diamond, shade(vary(t === T.ALLEY ? PAL.alley[0] : PAL.cobble[0]), worn));
-    joints(c, x, y, PAL.cobbleJoint, 0.5, [0.25, 0.5, 0.75], [0.25, 0.75], true);
-    for (let i = 0; i < 2; i++) {
-      const u = Math.floor(hash(x, y, 20 + i) * 2) / 2 + (Math.floor(hash(x, y, 30 + i) * 4) % 2) * 0.25,
-        v = Math.floor(hash(x, y, 40 + i) * 4) / 4;
-      if (u > 0.5) continue;
-      poly(c, [px(x + u, y + v), py(x + u, y + v), px(x + u + 0.5, y + v), py(x + u + 0.5, y + v), px(x + u + 0.5, y + v + 0.25), py(x + u + 0.5, y + v + 0.25), px(x + u, y + v + 0.25), py(x + u, y + v + 0.25)], i ? "rgba(255,255,255,0.055)" : "rgba(30,24,18,0.06)");
-    }
-    if (t === T.COBBLE && hash(x, y, 3) > 0.985) ellipse(c, X + TS / 2, Y + GY / 2, 8, 6, "#25232c", "#17151d");
-  } else if (t === T.PLAZA) {
-    if (inGarden(x, y)) {
-      const edge = x === 9 || x === 15 || y === 13 || y === 22;
-      poly(c, diamond, shade(PAL.brick[0], edge ? -0.13 : 0));
-      if (edge) slabs(c, x, y, 4, 2, shade(PAL.brick[0], -0.13), 0.04, 14);
-      else slabs(c, x, y, 2, 3, PAL.brick[0], 0.05, 15);
-      joints(c, x, y, PAL.brickJoint, 0.45, edge ? [0.5] : [1 / 3, 2 / 3], [0.25, 0.75], true);
-      wear(c, x, y, underTree(x, y));
-    } else {
-      // limestone square: a rose of two stones around the statue, darker bands every six
-      // tiles and a border course where the square meets the street and the quay
-      const dx = x + 0.5 - 25,
-        dy = y + 0.5 - 18,
-        ring = Math.sqrt(dx * dx + dy * dy);
-      const border = [tileAt(x, y - 1), tileAt(x, y + 1), tileAt(x - 1, y), tileAt(x + 1, y)].some((n) => n === T.COBBLE || n === T.QUAY || solid(n));
-      let base: string = PAL.plaza[0],
-        fine = false;
-      if (ring < 1.9) base = PAL.plaza[1];
-      else if (ring < 3.4) base = Math.floor((Math.atan2(dy, dx) + Math.PI) / (Math.PI / 6)) % 2 ? PAL.plaza[2] : PAL.plaza[1];
-      else if (border) {
-        base = PAL.plaza[3];
-        fine = true;
-      } else if (x % 6 === 1 || y % 6 === 0) {
-        base = PAL.plaza[2];
-        fine = true;
-      }
-      poly(c, diamond, base);
-      if (fine) slabs(c, x, y, 3, 3, base, 0.035, 11);
-      else slabs(c, x, y, 2, 2, vary(base, 0.012), 0.026, 12);
-      joints(c, x, y, PAL.plazaJoint, fine ? 0.42 : 0.34, fine ? [1 / 3, 2 / 3] : [0.5], fine ? [1 / 3, 2 / 3] : [0.5]);
-      wear(c, x, y, underTree(x, y));
-    }
-  } else if (t === T.QUAY) {
-    poly(c, diamond, PAL.quay[0]);
-    slabs(c, x, y, 1, 2, vary(PAL.quay[0], 0.012), 0.03, 13);
-    joints(c, x, y, PAL.quayJoint, 0.4, [0.5], [y % 2 ? 0.5 : 0.02]);
-    wear(c, x, y, underTree(x, y));
-    // a fish stencilled on the flags marks each place the council lets people cast a line
-    for (const id in SPOTS) {
-      const sp = SPOTS[id];
-      if (sp.t !== "fish" || Math.floor(sp.x) !== x || Math.floor(sp.y) !== y) continue;
-      const ux = sp.x - sp.fx * 0.42,
-        uy = sp.y - sp.fy * 0.42;
-      c.save();
-      c.translate(px(ux, uy), py(ux, uy));
-      c.rotate(sp.fy ? Math.PI / 2 : 0);
-      c.fillStyle = "rgba(80,200,230,0.42)";
-      c.beginPath();
-      c.ellipse(0, 0, 6.5, 2.5, 0, 0, Math.PI * 2);
-      c.moveTo(5.5, 0);
-      c.lineTo(10, -2.8);
-      c.lineTo(10, 2.8);
-      c.closePath();
-      c.fill();
-      c.fillStyle = "rgba(240,236,220,0.8)";
-      c.fillRect(-4.2, -0.9, 1, 1);
-      c.restore();
-    }
-    // pale coping stones along the water's edge
-    if (tileAt(x, y + 1) === T.SEA) poly(c, [px(x, y + 0.78), py(x, y + 0.78), px(x + 1, y + 0.78), py(x + 1, y + 0.78), px(x + 1, y + 1), py(x + 1, y + 1), px(x, y + 1), py(x, y + 1)], PAL.coping, "rgba(10,12,20,0.5)", 0.6);
-    if (tileAt(x + 1, y) === T.SEA) poly(c, [px(x + 0.8, y), py(x + 0.8, y), px(x + 1, y), py(x + 1, y), px(x + 1, y + 1), py(x + 1, y + 1), px(x + 0.8, y + 1), py(x + 0.8, y + 1)], PAL.coping, "rgba(10,12,20,0.5)", 0.6);
-    if (tileAt(x - 1, y) === T.SEA) poly(c, [px(x, y), py(x, y), px(x + 0.2, y), py(x + 0.2, y), px(x + 0.2, y + 1), py(x + 0.2, y + 1), px(x, y + 1), py(x, y + 1)], PAL.coping, "rgba(10,12,20,0.5)", 0.6);
-  } else if (t === T.PIER) {
-    poly(c, diamond, vary(PAL.pier[0], 0.05));
-    joints(c, x, y, PAL.pierJoint, 0.6, [0.2, 0.4, 0.6, 0.8], []);
-    if (!land(tileAt(x - 1, y)) || !land(tileAt(x + 1, y))) {
-      const u = land(tileAt(x - 1, y)) ? 0.86 : 0;
-      poly(c, [px(x + u, y), py(x + u, y), px(x + u + 0.14, y), py(x + u + 0.14, y), px(x + u + 0.14, y + 1), py(x + u + 0.14, y + 1), px(x + u, y + 1), py(x + u, y + 1)], PAL.pierJoint);
-    }
-  } else if (t === T.BRIDGE) {
-    // a stone bridge: dressed deck slabs between two low parapets
-    poly(c, diamond, vary(PAL.bridge, 0.035));
-    joints(c, x, y, "#2c303b", 0.45, [0.5], [0.5], true);
-    for (const [v0, v1, col] of [[0, 0.16, "#5d6472"], [0.84, 1, "#6a7180"]] as [number, number, string][])
-      if (tileAt(x, y + (v0 ? 1 : -1)) === T.SEA) poly(c, [px(x, y + v0), py(x, y + v0), px(x + 1, y + v0), py(x + 1, y + v0), px(x + 1, y + v1), py(x + 1, y + v1), px(x, y + v1), py(x, y + v1)], col, "rgba(70,64,54,0.5)", 0.8);
-  } else {
-    // park lawn: mown in two tones, with a few daisies and a gravel edge where it meets paving
-    poly(c, diamond, vary((x + y) % 2 ? PAL.grass : PAL.grass2, 0.04));
-    for (let i = 0; i < 4; i++) {
-      const u = hash(x, y, i + 20),
-        v = hash(x, y, i + 30);
-      if (hash(x, y, i + 40) > 0.55) ellipse(c, px(x + u, y + v), py(x + u, y + v), 1.2, 1, i % 2 ? "#f4f1e4" : "#f0d35a");
-      else ellipse(c, px(x + u, y + v), py(x + u, y + v), 3.2, 2.2, "rgba(10,40,30,0.4)");
-    }
+  if (t === T.QUAY) {
+    const south = cy === 26;
+    if (south && j >= 10) return j === 14 ? dk(K.cope, 1.6) : j === 10 ? dk(K.cope, 1) : (px % 24 === 23 ? dk(K.cope, 1) : K.cope);
+    if (cx === 44 && i >= 15) return i === 19 ? dk(K.cope, 1.6) : i === 15 ? dk(K.cope, 1) : (py % 24 === 23 ? dk(K.cope, 1) : K.cope);
+    if (cx === 48 && i <= 4) return i === 0 ? dk(K.cope, 1.6) : i === 4 ? dk(K.cope, 1) : (py % 24 === 23 ? dk(K.cope, 1) : K.cope);
+    const r = Math.floor(j / 7.5),
+      o = (px + ((cy * 2 + r) % 2) * 12) % 24;
+    if (j === 0 || j === 7 || o === 23) return K.quayJ;
+    const k = K.quay[Math.floor(hash(Math.floor((px + ((cy * 2 + r) % 2) * 12) / 24), cy * 2 + r, 12) * 3)];
+    return j === 1 || j === 8 || o === 0 ? lt(k, 0.6) : k;
   }
-
-  // a soft shadow where the pavement meets a façade
-  for (const [nx, ny, ax, ay, bx, by, ox, oy] of [
-    [x, y - 1, x, y, x + 1, y, 0, 1],
-    [x - 1, y, x, y, x, y + 1, 1, 0],
-  ] as number[][]) {
-    if (!solid(tileAt(nx, ny))) continue;
-    for (let k = 0; k < 3; k++) {
-      const d = 0.12 * (k + 1);
-      poly(c, [px(ax, ay), py(ax, ay), px(bx, by), py(bx, by), px(bx + ox * d, by + oy * d), py(bx + ox * d, by + oy * d), px(ax + ox * d, ay + oy * d), py(ax + ox * d, ay + oy * d)], "rgba(6,4,14,0.16)");
-    }
+  if (t === T.PIER) {
+    if (cx === 23 && i < 3) return i === 0 ? dk(K.plankJ) : K.cope;
+    if (cx === 26 && i > 16) return i === 19 ? dk(K.plankJ) : K.cope;
+    const r = Math.floor(py / 5);
+    if (py % 5 === 4) return K.plankJ;
+    if ((px + r * 17) % 40 === 0) return K.plankJ;
+    const k = K.plank[Math.floor(hash(Math.floor((px + r * 17) / 40), r, 13) * 3)];
+    return py % 5 === 0 ? lt(k, 0.7) : k;
   }
-  // kerb line between the cobbled street and the square
-  if (t === T.PLAZA && tileAt(x, y - 1) === T.COBBLE) {
-    c.beginPath();
-    c.moveTo(px(x, y), py(x, y));
-    c.lineTo(px(x + 1, y), py(x + 1, y));
-    c.strokeStyle = PAL.kerb;
-    c.lineWidth = 2;
-    c.stroke();
+  if (t === T.BRIDGE) {
+    const top = cy < 20 ? 10 : 25,
+      end = cy < 20 ? 12 : 26,
+      y = py - top * CH,
+      h = (end - top) * CH;
+    if (y < 4 || y >= h - 4) return y === 0 || y === h - 1 ? dk(K.bridge[1], 2) : px % 16 < 2 ? dk(K.bridge[1]) : K.cope;
+    if (cy < 20 && (y === 8 || y === 21)) return K.rail;
+    const k = K.bridge[(Math.floor(px / 10) + Math.floor(py / 8)) % 2];
+    return px % 10 === 9 || py % 8 === 7 ? dk(k, 1.2) : k;
   }
-  // seawall and pier sides: only the faces towards the camera (south) show
-  const wood = t === T.PIER;
-  const face = wood ? PAL.pierJoint : PAL.quayWall;
-  if (tileAt(x, y + 1) === T.SEA) {
-    poly(c, [X, Y + GY, X + TS, Y + GY, X + TS, Y + GY + WALL, X, Y + GY + WALL], face);
-    poly(c, [X, Y + GY + WALL - 4, X + TS, Y + GY + WALL - 4, X + TS, Y + GY + WALL, X, Y + GY + WALL], "rgba(10,30,40,0.55)");
-    poly(c, [X, Y + GY, X + TS, Y + GY, X + TS, Y + GY + 2, X, Y + GY + 2], wood ? PAL.pier[1] : shade(PAL.quay[1], 0.12));
-    if (wood) for (let i = 1; i < 4; i++) poly(c, [X + i * 10, Y + GY, X + i * 10 + 1, Y + GY, X + i * 10 + 1, Y + GY + WALL, X + i * 10, Y + GY + WALL], "rgba(0,0,0,0.3)");
+  if (t === T.ALLEY) {
+    const r = Math.floor(py / 5),
+      o = (px + (r % 2) * 3) % 7;
+    if (py % 5 === 4 || o === 6) return K.alleyJ;
+    return K.alley[Math.floor(hash(Math.floor((px + (r % 2) * 3) / 7), r, 14) * 3)];
   }
-}
-
-/**
- * Paint every ground tile that touches the given world-pixel rectangle. `season` ([blossom, autumn, bare, snow], from
- * core/season.ts) lays the time of year over it.
- */
-export function paintGround(c: Ctx, x0: number, y0: number, w: number, h: number, season?: readonly number[]): void {
-  const shown: [number, number][] = [];
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      const X = px(x, y),
-        Y = py(x, y);
-      if (X + TS < x0 || X > x0 + w || Y + GY + WALL < y0 || Y > y0 + h) continue;
-      tile(c, x, y);
-      shown.push([x, y]);
-    }
-  pitchMarkings(c);
-  if (season) for (const [x, y] of shown) seasonTile(c, x, y, season);
-}
-
-const LEAF_FALL = ["#c8862a", "#a9541c", "#d9a441", "#8e5a2b", "#b96d22"];
-/** The time of year on one tile: turf that yellows and fades, fallen leaves, and snow that lies where nobody treads. */
-function seasonTile(c: Ctx, x: number, y: number, s: readonly number[]): void {
-  const t = tileAt(x, y);
-  if (t === T.SEA || solid(t)) return;
-  const [, autumn, bare, snow] = s,
-    d = [px(x, y), py(x, y), px(x + 1, y), py(x + 1, y), px(x + 1, y + 1), py(x + 1, y + 1), px(x, y + 1), py(x, y + 1)];
   if (t === T.GRASS) {
-    // the turf yellows in October and goes a tired straw colour in winter
-    if (autumn > 0.05) poly(c, d, `rgba(196,160,64,${0.32 * autumn})`);
-    if (bare > 0.05) poly(c, d, `rgba(168,156,120,${0.36 * bare * (1 - autumn * 0.5)})`);
-  }
-  // fallen leaves: thickest under the trees and on the grass, swept off the busy street
-  const fallen = Math.max(autumn, bare * 0.7) * (1 - 0.6 * snow);
-  if (fallen > 0.05) {
-    const near = underTree(x, y) || TREES.some(([tx, ty]) => Math.abs(tx - x) <= 1 && Math.abs(ty - y) <= 1);
-    const n = Math.round(fallen * (near ? 9 : t === T.GRASS ? 4 : t === T.COBBLE ? 0.6 : 1.5));
-    for (let i = 0; i < n; i++) {
-      const u = hash(x, y, 300 + i),
-        v = hash(x, y, 400 + i),
-        X = px(x + u, y + v),
-        Y = py(x + u, y + v);
-      ellipse(c, X, Y, 1.9, 1.5, LEAF_FALL[Math.floor(hash(x, y, 500 + i) * LEAF_FALL.length)]);
-    }
-  }
-  if (snow > 0.02) {
-    // snow lies thick on the grass and the quiet corners, thinner and grey where the street is trodden
-    const trodden = t === T.COBBLE || t === T.BRIDGE || t === T.PIER ? 0.55 : t === T.QUAY || t === T.PLAZA ? 0.78 : 0.95;
-    poly(c, d, `rgba(240,244,248,${(snow * trodden * (0.86 + hash(x, y, 600) * 0.14)).toFixed(3)})`);
-    if (trodden < 0.9)
-      for (let i = 0; i < 3; i++) {
-        // slush and footprints
-        const u = 0.15 + hash(x, y, 610 + i) * 0.7,
-          v = 0.15 + hash(x, y, 620 + i) * 0.7;
-        ellipse(c, px(x + u, y + v), py(x + u, y + v), 3.2, 2.2, `rgba(120,124,130,${0.18 * snow})`);
+    if (cx >= 106 && cx < 118) {
+      // the pitch: mown stripes and white lines
+      const k = K.turf[Math.floor(px / 30) % 2],
+        x = px - 107 * CW,
+        y = py - 15 * CH,
+        w = 10 * CW,
+        h = 6 * CH;
+      if (x >= 0 && y >= 0 && x <= w && y <= h) {
+        const c0 = Math.hypot(x - w / 2, (y - h / 2) / 0.75);
+        if (x < 2 || y < 2 || x > w - 2 || y > h - 2 || Math.abs(x - w / 2) < 1 || Math.abs(c0 - 26) < 1.1) return hex("#f4fff4");
+        if ((x < 34 || x > w - 34) && Math.abs(y - h / 2) < 24 && (Math.abs(Math.abs(y - h / 2) - 23) < 1 || Math.abs(x - 33) < 1 || Math.abs(x - w + 33) < 1)) return hex("#f4fff4");
       }
-    else if (hash(x, y, 630) > 0.7) ellipse(c, px(x + 0.5, y + 0.5), py(x + 0.5, y + 0.5), 6, 4, `rgba(255,255,255,${0.5 * snow})`);
+      return hash(px, py, 15) > 0.93 ? lt(k, 0.7) : k;
+    }
+    // the park: a path winds through the grass
+    const path = Math.abs(py - (18.6 * CH + Math.sin(px / 46) * 20)) < 9 && cx >= 60 && cx < 71;
+    if (path) {
+      const k = hash(px >> 1, py >> 1, 16);
+      return k > 0.85 ? hex("#f6deb0") : k < 0.12 ? hex("#c99a62") : hex("#e6c088");
+    }
+    const n = hash(px >> 2, py >> 1, 17),
+      k = K.grass[Math.floor(hash(px >> 3, py >> 2, 18) * 3)],
+      q = s[1] > 0.4 ? blend(k, hex("#c9b84a"), s[1] * 0.45) : k;
+    if (n > 0.93) return dk(q, 0.7);
+    if (n < 0.05) return lt(q, 0.8);
+    const f = hash(px >> 1, py >> 1, 19);
+    if (f > 0.993 && s[3] < 0.3 && s[1] < 0.5) return [hex("#ffffff"), hex("#ffd23f"), hex("#ff8fc0"), hex("#c79bff")][Math.floor(hash(px >> 1, py >> 1, 20) * 4)];
+    return q;
   }
+  // built-up land nobody walks on
+  const k = K.yard[(Math.floor(px / 14) + Math.floor(py / 14)) % 2];
+  return hash(px >> 1, py >> 1, 21) > 0.94 ? dk(k, 0.7) : k;
 }
 
-/** The five-a-side pitch in Selvili: mown stripes and white lines, painted over the turf. */
-const PITCH = { x0: 106.5, y0: 14.75, x1: 117.5, y1: 21.25 };
-function pitchMarkings(c: Ctx): void {
-  const { x0, y0, x1, y1 } = PITCH,
-    q = (pts: [number, number][], fill: string) => poly(c, pts.flatMap(([x, y]) => [px(x, y), py(x, y)]), fill);
-  // stripes across the pitch, every other one a shade lighter
-  for (let i = 0; i < 12; i++) if (i % 2 === 0) q([[106 + i, 14], [107 + i, 14], [107 + i, 22], [106 + i, 22]], "rgba(255,255,255,0.06)");
-  const white = "rgba(246,246,240,0.82)",
-    t = 0.07;
-  const band = (ax: number, ay: number, bx: number, by: number) => {
-    const dx = bx - ax,
-      dy = by - ay,
-      l = Math.hypot(dx, dy) || 1,
-      nx = (-dy / l) * t,
-      ny = (dx / l) * t;
-    q([[ax + nx, ay + ny], [bx + nx, by + ny], [bx - nx, by - ny], [ax - nx, ay - ny]], white);
-  };
-  band(x0, y0, x1, y0);
-  band(x1, y0, x1, y1);
-  band(x1, y1, x0, y1);
-  band(x0, y1, x0, y0);
-  const mx = (x0 + x1) / 2,
-    my = (y0 + y1) / 2;
-  band(mx, y0, mx, y1);
-  // the centre circle and spot
-  for (let i = 0; i < 28; i++) {
-    const a0 = (i / 28) * Math.PI * 2,
-      a1 = ((i + 1) / 28) * Math.PI * 2;
-    band(mx + Math.cos(a0) * 1.3, my + Math.sin(a0) * 1.3, mx + Math.cos(a1) * 1.3, my + Math.sin(a1) * 1.3);
+/** Paint the block whose first cell is (gx·BX, gy·BY). */
+export function paintBlock(gx: number, gy: number, s: readonly number[]): HTMLCanvasElement {
+  const g = new Pix(BX * CW, BY * CH),
+    ox = gx * BX * CW,
+    oy = gy * BY * CH,
+    snow = s[3];
+  for (let v = 0; v < BY; v++)
+    for (let u = 0; u < BX; u++) {
+      const cx = gx * BX + u,
+        cy = gy * BY + v;
+      if (seaAt(cx, cy)) continue;
+      const t = inMap(cx, cy) ? tileAt(cx, cy) : T.SOLID,
+        road = t === T.COBBLE && (cy === 10 || cy === 11);
+      for (let j = 0; j < CH; j++)
+        for (let i = 0; i < CW; i++) {
+          const px = ox + u * CW + i,
+            py = oy + v * CH + j;
+          let k = dry(px, py, cx, cy, t, s);
+          if (snow > 0.05 && t !== T.FLOOR) {
+            // snow settles in patches first and then lies over everything but the rails
+            const lies = hash(px >> 3, py >> 2, 22) * 0.55 + hash(px >> 1, py >> 1, 23) * 0.45;
+            if (lies < snow * (road ? 0.5 : 0.93)) k = hash(px >> 1, py, 24) > 0.88 ? K.snowD : K.snow;
+            else if (road) k = blend(k, K.snowD, snow * 0.25);
+          }
+          g.p(u * CW + i, v * CH + j, k);
+        }
+    }
+  // fallen petals and leaves lie round the trees
+  const litter = s[0] > 0.3 ? ["#ff8fc0", "#ffd0e4", "#ff6fae"] : s[1] > 0.3 ? ["#e8862a", "#ffc03f", "#c9502a"] : null;
+  if (litter && snow < 0.3)
+    for (let p = 0; p < PROPS.length; p++) {
+      const q = PROPS[p];
+      if (q.k !== "tree") continue;
+      const X = q.x * CW + 10 - ox,
+        Y = q.y * CH + 12 - oy;
+      if (X < -40 || Y < -30 || X > g.w + 40 || Y > g.h + 30) continue;
+      for (let i = 0; i < 34; i++) {
+        const a = hash(i, p, 30) * 6.283,
+          r = 8 + hash(i, p, 31) * 26,
+          x = Math.round(X + Math.cos(a) * r),
+          y = Math.round(Y + Math.sin(a) * r * 0.62);
+        if (g.at(x, y) >= 0) g.p(x, y, hex(litter[i % 3])).p(x + 1, y, hex(litter[i % 3]));
+      }
+    }
+  // a ring of earth where each tree stands
+  for (const q of PROPS) {
+    if (q.k !== "tree") continue;
+    const X = q.x * CW + 10 - ox,
+      Y = q.y * CH + 11 - oy;
+    if (X < -14 || Y < -10 || X > g.w + 14 || Y > g.h + 10 || (q.y >= 13 && q.x >= 60 && q.x < 71)) continue;
+    g.e(X, Y, 11, 6.5, snow > 0.5 ? K.snowD : hex("#a8693c")).e(X, Y, 9, 5, snow > 0.5 ? K.snow : hex("#7d4a2c"));
   }
-  q([[mx - 0.12, my - 0.12], [mx + 0.12, my - 0.12], [mx + 0.12, my + 0.12], [mx - 0.12, my + 0.12]], white);
-  // the goal areas: a box in front of each goal
-  for (const [gx, s] of [[x0, 1], [x1, -1]] as [number, number][]) {
-    band(gx, my - 1.9, gx + s * 1.7, my - 1.9);
-    band(gx + s * 1.7, my - 1.9, gx + s * 1.7, my + 1.9);
-    band(gx + s * 1.7, my + 1.9, gx, my + 1.9);
-    const sx = gx + s * 2.6;
-    q([[sx - 0.1, my - 0.1], [sx + 0.1, my - 0.1], [sx + 0.1, my + 0.1], [sx - 0.1, my + 0.1]], white);
-  }
+  return g.canvas();
 }
 
-/** The city beyond the playable slice: flat ground under the backdrop blocks, and the quay running on. */
-export function paintFarGround(c: Ctx): void {
-  const far = -26,
-    east = W + 24,
-    r = (x0: number, y0: number, x1: number, y1: number, col: string) => poly(c, [px(x0), py(0, y0), px(x1), py(0, y0), px(x1), py(0, y1), px(x0), py(0, y1)], col);
-  r(far, far, 45, 3, PAL.yard);
-  r(far, 3, 0, 24, PAL.yard);
-  r(48, far, east, 3, PAL.yard);
-  r(W, 3, east, 24, PAL.yard);
-  // the quay carries on to the west and to the east, with its seawall
-  for (const [x0, x1] of [[far, 0], [W, east]]) {
-    r(x0, 24, x1, 27, PAL.quay[0]);
-    poly(c, [px(x0), py(0, 27), px(x1), py(0, 27), px(x1), py(0, 27) + WALL, px(x0), py(0, 27) + WALL], PAL.quayWall);
-  }
+// ---- water -------------------------------------------------------------------------------------
+const water: HTMLCanvasElement[] = [];
+export const WAVE = 80;
+/** One of eight pictures of open water, tiling every WAVE by WAVE pixels. */
+export function sea(frame: number): HTMLCanvasElement {
+  if (!water.length)
+    for (let f = 0; f < 8; f++) {
+      const g = new Pix(WAVE, WAVE),
+        base = hex("#2380d8");
+      for (let y = 0; y < WAVE; y++)
+        for (let x = 0; x < WAVE; x++) {
+          const v = Math.sin((x + y * 0.6) * ((Math.PI * 2) / WAVE) * 2) + Math.sin((y * 3 - x) * ((Math.PI * 2) / WAVE));
+          g.p(x, y, v > 0.9 ? lt(base, 0.35) : v < -1 ? dk(base, 0.4) : base);
+        }
+      for (let i = 0; i < 26; i++) {
+        const x = Math.floor(hash(i, 1, 40) * WAVE),
+          y = Math.floor(hash(i, 2, 40) * WAVE),
+          p = (f / 8 + hash(i, 3, 40)) % 1,
+          n = Math.round(Math.sin(p * Math.PI) * 9),
+          c = p < 0.5 ? hex("#6fc4f4") : hex("#4aa4ea");
+        for (let k = 0; k < n; k++) g.p((x + k + f) % WAVE, (y + (k > n / 3 && k < (n * 2) / 3 ? 0 : 1)) % WAVE, c);
+        if (n > 7) g.p((x + (n >> 1) + f) % WAVE, y, hex("#d8f4ff"));
+      }
+      water.push(g.canvas());
+    }
+  return water[frame % 8];
 }
+
+/** The face of the quay wall above the water, `len` cells of it along the south shore. */
+export function quayWall(): HTMLCanvasElement {
+  if (!wallCv) {
+    const g = new Pix(48, 11);
+    for (let y = 0; y < 11; y++)
+      for (let x = 0; x < 48; x++) {
+        const r = Math.floor(y / 4),
+          o = (x + (r % 2) * 8) % 16;
+        g.p(x, y, y % 4 === 3 || o === 15 ? dk(K.wall, 1.4) : y > 7 ? blend(K.wall, hex("#2f7f6a"), 0.45) : r === 0 ? lt(K.wall, 0.4) : K.wall);
+      }
+    wallCv = g.canvas();
+  }
+  return wallCv;
+}
+let wallCv: HTMLCanvasElement | null = null;
+export const spanX: [number, number] = [-40, W + 40];
+export const spanY: [number, number] = [-24, H];

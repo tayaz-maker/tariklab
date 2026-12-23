@@ -71,7 +71,7 @@ export function sahneKur(KB, B) {
     const oran = KB.adOrani(metin, DENIZ_YAZI) + ek * ([...metin].length - 1);
     const L = Math.min(o.uzunluk * 1.3, oran * boy);
     const noktalar = Array.from({ length: 21 }, (_, i) => o.konum(o.uzunluk / 2 - L / 2 + (L * i) / 20).slice(0, 2));
-    return { metin, yazi: DENIZ_YAZI, boy, ek, noktalar, renk: [0.79, 0.9, 0.92, alfa], hale: [0.03, 0.12, 0.18, 0.4], enAz, enCok, tur: "deniz", id: ad };
+    return { metin, yazi: DENIZ_YAZI, boy, ek, noktalar, renk: [0.79, 0.9, 0.92, alfa], hale: [0.03, 0.12, 0.18, 0.4], enAz, enCok, tur: "deniz", id: ad, gor: adGoru(`deniz|${ad}`) };
   };
   const suAdlari = () => [
     ...H.denizler.map((d) => (d.ad === "Marmara" ? suAdi(d.ad, d.yol, 11, 0.1, { enAz: 9 }) : suAdi(d.ad, d.yol, { Karadeniz: 34, Akdeniz: 27, "Ege Denizi": 21, Adriyatik: 17 }[d.ad] ?? 18, 0.34))),
@@ -161,7 +161,7 @@ export function sahneKur(KB, B) {
     }
     const koy = () => {
       adlar = isler.flatMap(([g, metin, b]) =>
-        (adOnbellek.get(`${g}|${metin}|${b}`) ?? []).map((y) => {
+        (adOnbellek.get(`${g}|${metin}|${b}`) ?? []).map((y, i) => {
           const prens = Boolean(veri.sehzade[g]);
           return {
             ...y,
@@ -174,6 +174,7 @@ export function sahneKur(KB, B) {
             enCok: prens ? [56, 112] : [42, 86],
             tur: prens ? "guc" : "ulke",
             id: g,
+            gor: adGoru(`${g}|${metin}|${i}`),
           };
         }),
       );
@@ -424,10 +425,32 @@ export function sahneKur(KB, B) {
   let yerlesim = null;
   let yerlesimZamani = 0;
   let yerlesimImzasi = "";
+  /** Adın görünürlüğü: çoğu bir arayüz kutusunun (kip çubuğu, araçlar, açık liste) altındaysa silinir. */
+  const adGorleri = new Map(); // "güç|metin|parça" → { alfa, hedef, yeni }
+  const adGoru = (anahtar) => {
+    let g = adGorleri.get(anahtar);
+    if (!g) adGorleri.set(anahtar, (g = { alfa: 1, hedef: 1, yeni: true }));
+    return g;
+  };
+  /** Birkaç harfi çubuğun altında kalan ad ("CARİSTAN") okunmaz, yalnız kalabalık eder. Şehzadenin adı zor bırakılır. */
+  function ortulenAdlar(kutular) {
+    for (const a of [...(sular ?? []), ...adlar]) {
+      let altta = 0;
+      for (const [x, y] of a.noktalar) {
+        const [sx, sy, o] = KB.ekran(x, y);
+        const r = a.boy * 0.3 * o;
+        if (kutular.some((k) => sx > k[0] && sx < k[2] && sy + r > k[1] && sy - r < k[3])) altta++;
+      }
+      a.gor.hedef = altta / a.noktalar.length > (a.tur === "guc" ? 0.5 : 0.12) ? 0 : 1;
+      // Yeni ad doğrudan yerini alır; yalnız sonradan değişen solar.
+      if (a.gor.yeni) [a.gor.alfa, a.gor.yeni] = [a.gor.hedef, false];
+    }
+  }
   /** Ülke adlarının ekrandaki kutuları (harf dizisi boyunca küçük kareler): şehir adları üstlerine binmesin. */
   function adKutulari(olc) {
     const l = [];
     for (const a of adlar) {
+      if (!a.gor.hedef) continue;
       // Okunmayacak kadar küçük ya da yaklaştıkça solmuş ad şehir adlarını itmez.
       const solma = (a.boy * olc - a.enCok[0]) / (a.enCok[1] - a.enCok[0]);
       if (a.boy * olc < AD_EN_AZ || solma > 0.45) continue;
@@ -446,6 +469,7 @@ export function sahneKur(KB, B) {
     // Yerleşim: hareket sırasında 80 ms'de bir; durunca görünüm değiştiyse bir kez.
     if (!yerlesim || (hareketli ? t - yerlesimZamani > 80 : yerlesimImzasi !== imza)) {
       [yerlesimZamani, yerlesimImzasi] = [t, hareketli ? "" : imza];
+      ortulenAdlar(kutular);
       const adaylar = [];
       for (const k of kayitlar) {
         if (olc < k.bas || olc >= k.son) continue;
@@ -476,6 +500,11 @@ export function sahneKur(KB, B) {
     const suzul = 1 - Math.exp(-gecen / 0.055);
     sonT = t;
     let surer = false;
+    for (const g of adGorleri.values()) {
+      if (g.alfa === g.hedef) continue;
+      g.alfa = g.hedef ? Math.min(1, g.alfa + adim) : Math.max(0, g.alfa - adim);
+      surer = true;
+    }
     const canli = new Set();
     for (const y of yerlesim) {
       canli.add(y.k.anahtar);
@@ -587,7 +616,7 @@ export function sahneKur(KB, B) {
     },
     /** Testler için: ekranda ne var? */
     dokum: () => ({
-      adlar: adlar.map((a) => ({ tur: a.tur, id: a.id, metin: a.metin, boy: a.boy, noktalar: a.noktalar })),
+      adlar: adlar.map((a) => ({ tur: a.tur, id: a.id, metin: a.metin, boy: a.boy, noktalar: a.noktalar, gor: a.gor.alfa, ekran: a.noktalar.map(([x, y]) => KB.ekran(x, y).slice(0, 2)) })),
       tabelalar: [...gorunurluk.values()].map((g) => {
         const [x, y, z] = kayitYeri(g.k, KB.kamera().olc);
         const [sx, sy] = KB.ekran(x, y, null, z);

@@ -42,7 +42,7 @@ tetiklenir.
 
 Simülasyon çizimden habersizdir. Çizici (`render/`, 2B tuval) `World`'ü okur ve `resize()` / `draw(world, view, time, frame)` çiftini sunar; kamera ve ekran-kare eşlemesi `ui/app.ts` içindedir.
 
-18 Aralık 2026'ya kadar bunun yanında kütüphanesiz bir WebGL2 görünümü (`render3d/`) da vardı. Sahibinin bilgisayarında (Apple M2) saniyede 29 kare ve 100 ms'lik takılmalar verdiği için sahibinin onayıyla kaldırıldı; 2B görünüm aynı makinede sabit 60 kare verir. Aynı gün 2B görünüm düz üstten 3/4, piksel sanatı, koyu neon bir stile geçti: karo 40×30 piksel, sahne yarım çözünürlüklü bir sanat tuvaline çizilip yumuşatmasız büyütülür, yazılar tam çözünürlükte üstüne konur (`HANDOFF.md`, 6. bölüm, 10. madde).
+18 Aralık 2026'ya kadar bunun yanında kütüphanesiz bir WebGL2 görünümü (`render3d/`) da vardı. Sahibinin bilgisayarında (Apple M2) saniyede 29 kare ve 100 ms'lik takılmalar verdiği için sahibinin onayıyla kaldırıldı; 2B görünüm aynı makinede sabit 60 kare verir. Aynı gün 2B görünüm düz üstten, piksel sanatı, gece neon bir stile geçti; 23 Aralık 2026'da çizim katmanı gerçek piksel üretimiyle baştan yazıldı. Karo 20×15 resim pikselidir. Her şey (`pix.ts` ızgarasında) bir kez üretilip önbelleğe alınır, küçük bir sanat tuvaline bire bir basılır; sanat tuvali sayfaya cihaz pikselinin tam katıyla ve yumuşatmasız konur. Işık ikinci bir küçük tuvaldir ve çarpılarak uygulanır; konuşma balonları ve adlar en son, tam çözünürlükte yazılır.
 
 Tarayıcı botu bütün oyun oturumunu bu görünümde oynar; ayrıca eski "Görüntü" seçimini saklamış bir oyuncunun oyununun sorunsuz açıldığını denetler.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FETRET yazı tiplerini (Spectral + Cormorant Garamond, SIL OFL 1.1) kaynağından yeniden üretir.
+"""FETRET yazı tiplerini (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond; SIL OFL 1.1) kaynağından yeniden üretir.
 
 Çalıştırma (depo kökünden; fonttools ve brotli gerekir):
     python3 -m venv /tmp/fetret-yazi-venv
@@ -14,7 +14,7 @@ Betik ne yapar:
      her birinin SHA256 özetini doğrular; uymayan olursa durur.
   2. OFL.txt üst bilgisinde "Reserved Font Name" bildirimi olmadığını denetler (varsa durur: alt kümeye
      aynı ad verilemez).
-  3. Cormorant Garamond değişken yazı tipinden wght=600 ve 700 durağan örneklerini çıkarır.
+  3. Alegreya (dik ve italik) ve Cormorant Garamond değişken yazı tiplerinden durağan örnekleri çıkarır.
   4. pyftsubset ile Latin + Latin Extended-A (ve birkaç noktalama/simge) alt kümesini woff2 olarak yazar,
      ipuçlarını (hinting) düşürür.
   5. OFL.txt dosyalarını bayt bayt kopyalar ve çıktıların SHA256 özetini beklenenle karşılaştırır.
@@ -41,6 +41,13 @@ KAYNAKLAR = {
     "ofl/spectral/Spectral-SemiBold.ttf": "5f86915a744832ecf6e4a17ab04bea091b9fa992ef5164ff65ae34c1da2fe94b",
     "ofl/cormorantgaramond/OFL.txt": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
     "ofl/cormorantgaramond/CormorantGaramond[wght].ttf": "b20b7d9626dd956b2c5e558692ad328b1f19e3275e2782db4fa07670d83f35e0",
+    "ofl/alegreya/OFL.txt": "f6f60d5d4cf4f4b1fc4e41353c897a2f5a16e6396c0cd8fa8bdfd2f4586a9a68",
+    "ofl/alegreya/Alegreya[wght].ttf": "ba5564634b93a8f8ba57b48cd4f1ae7417d2b4656fbac779028679b00de3cf12",
+    "ofl/alegreya/Alegreya-Italic[wght].ttf": "fa915eec76227935dc5fb678953c94b71287c360928013cfdb441dfe52f5a391",
+    "ofl/alegreyasans/OFL.txt": "0677891e6a143f297350d260ad766ad33bfc18ed5fa4f213acf648d6b597ec1a",
+    "ofl/alegreyasans/AlegreyaSans-Regular.ttf": "8fab634196007afca839f1e5a6fb300976daff55d8528b590ef032f01b14ea10",
+    "ofl/alegreyasans/AlegreyaSans-Medium.ttf": "4b89fe7804fd1485ec2757795a53ffdb66e1206dd56f844c2d72b3c944815b43",
+    "ofl/alegreyasans/AlegreyaSans-Bold.ttf": "a3055a1893759bdbd7504bb22abc583769e7974c49353176eac0b03792c9fb8e",
 }
 
 # Alt küme: Latin, Latin-1 Ek, Latin Genişletilmiş-A, birleşik aksanlar, tipografik noktalama, üst/alt
@@ -61,6 +68,9 @@ CORMORANT_OZELLIK = (
     "numr,onum,ordn,sinf,smcp,subs,sups,tnum,zero,kern,mark,mkmk"
 )
 
+# Alegreya ve Alegreya Sans: arayüzde kullanılan özellikler yeter (üslup takımları ve süslü harfler düşer).
+ALEGREYA_OZELLIK = "calt,case,ccmp,liga,lnum,onum,pnum,tnum,locl,smcp,c2sc,sups,subs,ordn,kern,mark,mkmk"
+
 # Üretilecek woff2 dosyaları: (çıktı adı, kaynak yol, wght örneği ya da None, korunacak özellikler, SHA256)
 CIKTILAR = [
     ("spectral-400.woff2", "ofl/spectral/Spectral-Regular.ttf", None, SPECTRAL_OZELLIK,
@@ -73,12 +83,26 @@ CIKTILAR = [
      CORMORANT_OZELLIK, "a1558640790c9558b67c4529146ea4331c600a7b6b1f25ba9c6d164003695817"),
     ("cormorant-garamond-700.woff2", "ofl/cormorantgaramond/CormorantGaramond[wght].ttf", 700,
      CORMORANT_OZELLIK, "bfdc751292d0c721040c30052a0a7a666905642fb23e0c90f893e0e7ae12faca"),
+    ("alegreya-400.woff2", "ofl/alegreya/Alegreya[wght].ttf", 400, ALEGREYA_OZELLIK,
+     "77f8c44b73ed5643305da95f835ebcd8d9d44b9538c298b5b9ec11a33d65a44d"),
+    ("alegreya-400-italik.woff2", "ofl/alegreya/Alegreya-Italic[wght].ttf", 400, ALEGREYA_OZELLIK,
+     "2c3fee5416809a895c0a11f140ec5b9c9daa66911517afb055d7d88bac8f165c"),
+    ("alegreya-700.woff2", "ofl/alegreya/Alegreya[wght].ttf", 700, ALEGREYA_OZELLIK,
+     "87ef9bcd7e677e76446d670a2270fa0091a76657cb33b4a62080ff4697ae504a"),
+    ("alegreya-sans-400.woff2", "ofl/alegreyasans/AlegreyaSans-Regular.ttf", None, ALEGREYA_OZELLIK,
+     "d071ddb0127c76fbc7e1fc2e4ca2574d426b554b85598a2ebc756ee07e4baffb"),
+    ("alegreya-sans-500.woff2", "ofl/alegreyasans/AlegreyaSans-Medium.ttf", None, ALEGREYA_OZELLIK,
+     "17274bee9b233d4e46e66fb9642bd2af9ec96ba9eb11b1e223516c572e7fb56b"),
+    ("alegreya-sans-700.woff2", "ofl/alegreyasans/AlegreyaSans-Bold.ttf", None, ALEGREYA_OZELLIK,
+     "caa857a0c8a6eda1df2771e8aea58d9c0283e91c065141c2f128c405bcfc9db3"),
 ]
 
 # Lisans metinleri: çıktı adı -> kaynak yol (bayt bayt kopya).
 LISANSLAR = {
     "OFL-Spectral.txt": "ofl/spectral/OFL.txt",
     "OFL-CormorantGaramond.txt": "ofl/cormorantgaramond/OFL.txt",
+    "OFL-Alegreya.txt": "ofl/alegreya/OFL.txt",
+    "OFL-AlegreyaSans.txt": "ofl/alegreyasans/OFL.txt",
 }
 
 # Baytların birebir tutması için sınanan araç sürümleri.

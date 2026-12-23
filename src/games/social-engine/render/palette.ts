@@ -1,65 +1,21 @@
 import type { Weather } from "../core/types.ts";
 
-// One deliberate palette: a dark neon city. The ground is night-blue stone and slate, so that
-// lamplight, lit windows and the neon over the shop doors carry the picture; plaster, awnings,
-// clothes and fruit keep their own warm colours against it.
-export const PAL = {
-  seaDeep: "#07172b",
-  seaMid: "#0d2744",
-  seaLight: "#1b4a6b",
-  foam: "#bfe9f2",
-  cobble: ["#3b3647", "#403b4d", "#37323f"],
-  cobbleJoint: "#24202c",
-  alley: ["#34303d", "#383443", "#302c38"],
-  /** the square: field, inner rose, rose and banding, border course */
-  plaza: ["#4b4659", "#524c60", "#47425a", "#4e4960"],
-  plazaJoint: "#2b2735",
-  brick: ["#6b3d3e", "#743f40", "#613638"],
-  brickJoint: "#3e2226",
-  quay: ["#4a5160", "#525a6a", "#434a58"],
-  quayJoint: "#2c313c",
-  quayWall: "#2d3340",
-  coping: "#6c7586",
-  pier: ["#5e4636", "#664c3a", "#553f30"],
-  pierJoint: "#33261d",
-  yard: "#2b2835",
-  bridge: "#535a68",
-  grass: "#24503f",
-  grass2: "#204a3a",
-  kerb: "#8b84a6",
-  asphalt: "#2b2835",
-  under: "#3b3936",
-  leaf: ["#3f6f37", "#57893f", "#76a64c", "#98c05c"],
-  trunk: "#6b513b",
-  roofTile: "#a3473a",
-  roofFlat: "#8d8882",
-  trim: "#f4ecd9",
-  glass: "#1f2f45",
-  glassHi: "#6fa3c8",
-  lamp: "#ffd58a",
-  wood: "#7a5638",
-  woodDark: "#5a3f29",
-  iron: "#2f3238",
-  ink: "#111a2b",
-  paper: "#f6efdc",
-  accent: "#f0b445",
-  tea: "#b5351f",
-} as const;
-
-export const SKIN = ["#f2d2ae", "#e5ba90", "#d09d70", "#b27b52", "#8b5b3a"];
-export const HAIR = ["#1d1b1c", "#3b2b20", "#5e3f29", "#84472a", "#b38f55", "#9d9c98", "#e6e3dc"];
+// The colours people are made of, and the colour of the light through the day. Everything is clear and warm by day;
+// the night is violet, so that lamps, windows and neon carry it.
+export const SKIN = ["#ffd9b0", "#f2bd8e", "#d99a68", "#b4754a", "#8a5236"];
+export const HAIR = ["#2a2030", "#4a2f24", "#7a4a2a", "#b5522c", "#e0b050", "#a9a6b8", "#f0ecf4"];
 export const TOPS = [
-  "#ece5d2", "#2f4b6e", "#3d7393", "#c5452f", "#dc8c2e", "#6d513c", "#8f4d6e",
-  "#3f7f5c", "#e6bd3f", "#5c616e", "#d77092", "#a43f3f", "#4f9ca5", "#f3f1eb",
+  "#fff0d0", "#2f5fc0", "#3f9ad8", "#e2453a", "#ff9a2e", "#a5683c", "#a94fc0",
+  "#2fa866", "#ffcf3a", "#6f78a0", "#ff6fa8", "#c02f4a", "#25b0ae", "#ffffff",
 ];
-export const BOTTOMS = ["#2c3549", "#4b4139", "#6d7079", "#202025", "#a59476", "#5c3b50"];
-export const COATS = ["#8a7a5c", "#8e9096", "#d99a4a", "#2b2a2c", "#f1eee6", "#1c1c1f"];
+export const BOTTOMS = ["#33488a", "#6a4a3c", "#8088ac", "#352c4a", "#d0ae78", "#7f3f78"];
+export const COATS = ["#c09050", "#8f96b8", "#e08a34", "#3f3a5c", "#f2ead8", "#2c2540"];
 
-type Key = [number, number, number, number];
+type Key = [minute: number, r: number, g: number, b: number];
 const KEYS: Key[] = [
-  [0, 66, 82, 142], [300, 68, 84, 144], [345, 124, 112, 152], [390, 238, 188, 162], [450, 255, 238, 216],
-  [540, 255, 255, 255], [960, 255, 255, 255], [1080, 255, 228, 184], [1170, 240, 154, 124], [1215, 152, 112, 152],
-  [1260, 84, 92, 150], [1320, 66, 82, 142], [1440, 66, 82, 142],
+  [0, 82, 68, 164], [300, 88, 74, 168], [345, 158, 116, 178], [390, 255, 196, 168], [450, 255, 238, 218],
+  [540, 255, 255, 255], [1000, 255, 255, 255], [1090, 255, 234, 200], [1155, 255, 196, 158], [1205, 204, 126, 172],
+  [1260, 104, 82, 172], [1320, 82, 68, 164], [1440, 82, 68, 164],
 ];
 
 export type Light = { r: number; g: number; b: number; dark: number; css: string };
@@ -74,8 +30,8 @@ export function daylight(tod: number, weather: Weather, raining: boolean): Light
   let r = a[1] + (b[1] - a[1]) * t,
     g = a[2] + (b[2] - a[2]) * t,
     bl = a[3] + (b[3] - a[3]) * t;
-  const dark = Math.max(0, Math.min(1, (205 - (r + g + bl) / 3) / 105));
-  const k = raining ? [0.74, 0.8, 0.88] : weather.kind !== "clear" ? [0.9, 0.92, 0.96] : [1, 1, 1];
+  const dark = Math.max(0, Math.min(1, (208 - (r + g + bl) / 3) / 100));
+  const k = raining ? [0.74, 0.81, 0.95] : weather.kind !== "clear" ? [0.95, 0.96, 0.99] : [1, 1, 1];
   r *= k[0];
   g *= k[1];
   bl *= k[2];

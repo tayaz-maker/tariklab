@@ -107,14 +107,14 @@ export function decorate(ctx) {
   if (!man || !sheet) return;
   const said = lines.get(ctx.S.week, man.id);
   const text = said?.status === "loading" ? label("Dinleniyor…", "Listening…") : label("Dinle", "Listen");
-  const quote = said?.status === "done" ? `<p class="rm-ai-line" data-source="${esc(said.source)}" style="margin:8px 0 0;font-style:italic;line-height:1.5">“${esc(said.line)}”</p>` : "";
+  const quote = said?.status === "done" ? `<p class="rm-ai-line" data-source="${esc(said.source)}">“${esc(said.line)}”</p>` : "";
   const block = document.createElement("div");
-  block.className = "card rm-ai-listen";
-  block.innerHTML = `<div class="acts"><button type="button" class="btn" data-ai-listen="${esc(man.id)}" ${said ? "disabled" : ""}>${text}</button></div>${quote}`;
-  const file = sheet.firstElementChild;
+  block.className = "rm-ai-listen";
+  block.innerHTML = quote || `<button type="button" class="btn" data-ai-listen="${esc(man.id)}" ${said ? "disabled" : ""}>${text}</button>`;
+  const file = sheet.querySelector(".dosya-ust") || sheet.firstElementChild;
   if (file) file.after(block);
   else sheet.appendChild(block);
-  block.querySelector("[data-ai-listen]").addEventListener("click", (event) => {
+  block.querySelector("[data-ai-listen]")?.addEventListener("click", (event) => {
     event.stopPropagation();
     listen(man.id);
   });

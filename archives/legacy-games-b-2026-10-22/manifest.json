@@ -7677,16 +7677,68 @@
       "sha256": "72efbde3ac371cffc3e56ba041f8250c87e737585b22a93608280ccdc0f30fad"
     },
     {
+      "path": "public/games/racon/ai-voice.js",
+      "sha256": "9ff214918a3926c1e29ad7493848d8a9e9dd8077980be810eeee0ac35d989982"
+    },
+    {
+      "path": "public/games/racon/arayuz.css",
+      "sha256": "7f700aae6afcf6c8b8b6cab8375f99145f5e9eff416fbd8c78c645f3dc90010c"
+    },
+    {
+      "path": "public/games/racon/cizim.js",
+      "sha256": "8799e8b6e90464325ea4ec19326c31912a30cc6e99d538b11007986419bca867"
+    },
+    {
       "path": "public/games/racon/content.js",
-      "sha256": "b1ed9d8079d3b71b9f703d35b804fc9d576749a608953a2e9939b1979583485b"
+      "sha256": "4369b8d410409d47e0021720c52b5f44e17556deb2a1b4d5cd0a9c72f85df9cf"
+    },
+    {
+      "path": "public/games/racon/dil-en.json",
+      "sha256": "92ae7c0d9338ad8f61e7dc83612e1ed08332d20d7ee113c0903179f1ec954e21"
+    },
+    {
+      "path": "public/games/racon/dil.js",
+      "sha256": "4e71af9a049e1db0de337678ae6f88409c6444e5375809963014a923afc7857b"
     },
     {
       "path": "public/games/racon/index.html",
-      "sha256": "7b7af7ac5faf3a411cddbc68a118afccd96d8860cc182be252aed35cc5b936ae"
+      "sha256": "75cef4523f657a84fd9cb81d1622245e92663ab6d24871b1c2a7c3c548af8e41"
+    },
+    {
+      "path": "public/games/racon/kopru.js",
+      "sha256": "f3843a07b1481bee3fb9f909ee8c8bee50fb95710bf74278be168898c313ca38"
     },
     {
       "path": "public/games/racon/layout-check.html",
       "sha256": "014cd8cf7acee64195f8bc05bccb812fdfdef7cc24d4b871daff51b0477593a0"
+    },
+    {
+      "path": "public/games/racon/mahalle-canli.js",
+      "sha256": "d0f581a2cbaed6ecc6f5aaa3cd6a956b1e8b2ca67d97196d8023b8f1783c92f9"
+    },
+    {
+      "path": "public/games/racon/mahalle-gece.webp",
+      "sha256": "f3c6f9defe62ebab1c4ba61edaf70686cded70e2840e1fc34408e6be3d2c2b41"
+    },
+    {
+      "path": "public/games/racon/mahalle-isci.js",
+      "sha256": "41efed2232acfee0a3149e0b5760ba86bdfbf4c479bc090e1403e9ca68d91a3c"
+    },
+    {
+      "path": "public/games/racon/mahalle-malzeme.js",
+      "sha256": "7ee520ffcda882abaf63651cad52561ff459e6faf0e4d03d424f062583641334"
+    },
+    {
+      "path": "public/games/racon/mahalle-sahne.js",
+      "sha256": "60e13ce57aceb084e67ef5151b0148b59446fd920866498a1cb017e281d261c0"
+    },
+    {
+      "path": "public/games/racon/mahalle-yapi.js",
+      "sha256": "92ddff892cdfea1a30944c30f3fc3b825c122c34b321fa471a9c826d55af59e8"
+    },
+    {
+      "path": "public/games/racon/mahalle.js",
+      "sha256": "fd4485eeb667e56c1c4e0bd273f6444e69d03e1d1e87a1b7ef77558894f8e3f1"
     },
     {
       "path": "public/games/racon/map-model.js",
@@ -7698,11 +7750,51 @@
     },
     {
       "path": "public/games/racon/network.js",
-      "sha256": "51fb6c9cc5927e76eeb0c208e22c4ffa8591935d11f899af7f8be5a8a4e96f26"
+      "sha256": "974768da8dcdd48ff253510b006aae3307b15d539f9fa36aa2a5b6e714930c2b"
     },
     {
       "path": "public/games/racon/outcome-moment.js",
       "sha256": "8c3dd7dcd3109f6fbff55719cec255bb16294407f5400144c169c1a68604d484"
+    },
+    {
+      "path": "public/games/racon/portre.js",
+      "sha256": "564041e116297d9e116704a5553cc74901f988b2eb86e9a4da461454ef227fa1"
+    },
+    {
+      "path": "public/games/racon/racon-afis-latin-ext.woff2",
+      "sha256": "5ea3287205fe2f2c4ef2f5e7039b021172673441cb98e1497e755238ae87fa2b"
+    },
+    {
+      "path": "public/games/racon/racon-afis-latin.woff2",
+      "sha256": "44dceee4d918f5928d05ad0711d17e1edd421ce7fd7bed91d05642d8d693a8b1"
+    },
+    {
+      "path": "public/games/racon/racon-afis-lira.woff2",
+      "sha256": "edbacbffc3cb178118f581ef8688a2d42b5e67790d85aef7095b5433c92e5c45"
+    },
+    {
+      "path": "public/games/racon/racon-daktilo-400-latin-ext.woff2",
+      "sha256": "efbea074e3d87eecd5bcc05fc363853b68e703a45ecb896cd804c80c9918acd0"
+    },
+    {
+      "path": "public/games/racon/racon-daktilo-400-latin.woff2",
+      "sha256": "f09844e1f4fe9e67df2cc77474519e68756d559b4648278b9dd4f03c8ac9c31f"
+    },
+    {
+      "path": "public/games/racon/racon-daktilo-700-latin-ext.woff2",
+      "sha256": "b7ce6854b9082533919ab47566fc92e9dac95d9a9cc209f5ee1922faa6a19ea9"
+    },
+    {
+      "path": "public/games/racon/racon-daktilo-700-latin.woff2",
+      "sha256": "5c7ae1cc9aae183453565c836b74a1b988f5f2e52b65098decb909b3930957ec"
+    },
+    {
+      "path": "public/games/racon/racon-daktilo-lira.woff2",
+      "sha256": "9e6debb7bd04416759350f9e117fcce98b96581074bed20779a08906bbd11663"
+    },
+    {
+      "path": "public/games/racon/racon-yazi-OFL.txt",
+      "sha256": "ebec1e37b20d724114ed88f866f9ba35eb41679809992b1b537859823158cee5"
     },
     {
       "path": "public/games/shared/classics-ux.css",

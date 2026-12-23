@@ -576,7 +576,7 @@ export function storyChoose(w: World, optId: string): boolean {
 
 // ---- the meeting: Thursday evenings, the muhtarlık's lower floor ----------------------------------
 
-export const MEETING = { dow: 4, from: hm(20), to: hm(21, 30) };
+export const MEETING = { dow: 3, from: hm(20), to: hm(21, 30) };
 export const meetingOpen = (m: number): boolean => dowOf(m) === MEETING.dow && todOf(m) >= MEETING.from && todOf(m) < MEETING.to;
 /** Sit in on the meeting: cravings ease, the will grows, and Hasan abi notices. */
 export function attendMeeting(w: World): string {
