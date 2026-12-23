@@ -32,7 +32,7 @@ export const CAY_SOHBETI = {
     ["Köprü mühendisiymiş. “Köprü kolay,” dedi, “köprünün komşusu olmaz.”", "She builds bridges for a living. “Bridges are easy,” she says. “They have no neighbours.”", "Projektuje mosty. „Mosty są łatwe” – mówi. „Nie mają sąsiadów.”"],
     ["Çayı demlerken kronometre tutuyor. On dört dakika. Haklıymış.", "She times the tea. Fourteen minutes. She's right.", "Parzenie herbaty mierzy stoperem. Czternaście minut. Ma rację."],
     ["Su terazisini duvara dayadı: ev iki derece yatık. “Alıştım,” dedi, “misafirler fark ediyor.”", "She holds a spirit level to the wall: the flat leans two degrees. “I'm used to it. Guests notice.”", "Przykłada poziomicę do ściany: mieszkanie ma dwa stopnie przechyłu. „Ja przywykłam. Goście zauważają.”"],
-    ["Babası da apartman yöneticisiymiş. Defteri hâlâ onda. Hesap bir lira açık; o lirayı arıyor.", "Her father was a building manager too. She still has his books. They're one lira short, and she's still looking for it.", "Jej ojciec też był zarządcą. Ma jego księgi. Brakuje w nich jednej liry i ona jej szuka."],
+    ["Babası da bir binayı yönetmiş. Defteri hâlâ onda. Hesap bir lira açık; o lirayı arıyor.", "Her father was a building manager too. She still has his books. They're one lira short, and she's still looking for it.", "Jej ojciec też był zarządcą. Ma jego księgi. Brakuje w nich jednej liry i ona jej szuka."],
     ["Tabloya yeni bir sütun eklemiş: “Kimin derdi ne?” Arızalardan uzunmuş.", "She has added a column to the table: “Who's worried about what?” It is longer than the faults.", "Do tabeli doszła kolumna: „Kto się czym martwi?” Jest dłuższa niż lista usterek."],
   ],
   r4: [

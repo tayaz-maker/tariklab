@@ -2794,3 +2794,11 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the shared engine (`next-wave.js`), every other game, routes, no sound.
 - **Proof:** `scripts/apartman-yonetim.test.mjs` (rules, votes, names, three languages, every screen as markup, whole years at 2, 4 and 10 blocks), `wave1-decision-browser.mjs` (42 scenarios; it now puts the newspaper away), `canlilik-haber-browser.mjs`; design note in `docs/apartman/08_YEAR_OF_THE_MANAGER.md`.
 - Native follow-up: yes — rules, texts, portraits and the screen objects, when native work resumes.
+
+## 2026-12-23 — Apartman: a room behind every door (branch only, not released)
+- Web change: each of the sixteen neighbours has a room of their own behind the door (built in code in `scripts/apartman-studyo/odalar.py`, rendered with Cycles, 326 KB together, only the opened one is fetched at once). Tea now tells a story: six short chapters per council member (`cay.js`), in order, with progress shown at the door.
+- Bug fixes: the ballot forecast ignored how tired people are of the same kind of answer, so a bar with green guesses could end 1–13; the bar now knows and the card says so. The unanimous headline claimed “first time since 1987” several times a year. The late charge on debts was a choice nobody could want: whoever trusts the manager now pays half and resumes paying. A second year's report card counted the first year's work again and its button always said “second year”. The roof carried a dark band by day. Escape closes the weekly paper and closed windows return the focus.
+- Content: 56 new group threads (small talk is not repeated within a year), 41 new headline sheets, picked so an unused one comes first.
+- Look: small Bodoni uses its text cut, night sounds sit on dark plates, unselected name plates are lacquer with brass letters, noon has a blue sky and brass gable letters, upright tablets get a two-page paper.
+- Saves: same version and namespace; optional fields added to `apt` (`sohbet`, `yilBasi.istat`, `yilBasi.yama`, `sonKapi.b`), group log kept to 120 lines. Older saves load unchanged.
+- Native follow-up: no.

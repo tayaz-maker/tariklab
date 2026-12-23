@@ -258,7 +258,7 @@ function draw(session) {
     ${ustSerit(`<button type="button" class="simge-dugme" id="yardim" aria-label="${h(L(["Nasıl oynanır?", "How to play", "Jak grać?"]))}">${ikon("yardim")}</button>${savePanel(session)}`)}
     <h1 class="gizli">${h(L(tamAd(state.apt.bina)))}</h1><section class="sahne" aria-label="${h(L(["Site", "The estate", "Osiedle"]))}"><div data-map-slot></div>${turda ? E.turPaneli(state, ui) : ""}</section>
     ${turda ? "" : E.kunye(state)}
-    ${turda ? "" : `<section class="panel ${onceki[1] === pane ? "" : "sekme-yeni"}"><nav class="sekmeler" aria-label="${h(L(["Masa bölümleri", "Desk sections", "Sekcje biurka"]))}">${SEKME.map(([id, i, ad]) => `<button type="button" data-pane="${id}" aria-pressed="${pane === id}">${ikon(i)}<span>${h(L(ad))}</span>${id === "group" && state.apt.grupSoru && !state.apt.grupSoru.cevap ? "<i class=\"nokta\"></i>" : ""}${id === "queue" && state.activeEvent ? "<i class=\"nokta\"></i>" : ""}</button>`).join("")}</nav><div class="panel-ic" tabindex="0" role="region" aria-label="${h(L(SEKME.find((x) => x[0] === pane)[2]))}">${pane === "people" ? E.kapilar(state) : pane === "ledger" ? E.defter(state) : pane === "group" ? E.grup(state) : E.masa(state, ui, deskIssues(open, focus), open)}</div></section>
+    ${turda ? "" : `<section class="panel ${onceki[1] === pane ? "" : "sekme-yeni"}"><nav class="sekmeler" aria-label="${h(L(["Masa bölümleri", "Desk sections", "Sekcje biurka"]))}">${SEKME.map(([id, i, ad]) => `<button type="button" data-pane="${id}" aria-pressed="${pane === id}">${ikon(i)}<span>${h(L(ad))}</span>${id === "group" && state.apt.grupSoru && !state.apt.grupSoru.cevap ? "<i class=\"nokta\"></i>" : ""}${id === "queue" && state.activeEvent ? "<i class=\"nokta\"></i>" : ""}</button>`).join("")}</nav><div class="panel-ic" tabindex="0" role="region" aria-label="${h(L(SEKME.find((x) => x[0] === pane)[2]))}"><h2 class="gizli">${h(L(SEKME.find((x) => x[0] === pane)[2]))}</h2>${pane === "people" ? E.kapilar(state) : pane === "ledger" ? E.defter(state) : pane === "group" ? E.grup(state) : E.masa(state, ui, deskIssues(open, focus), open)}</div></section>
     ${eylemler(state)}`}
     <p class="notice gizli" aria-live="polite">${h(session.notice)}</p></main>${perde ? `<div class="perde-yuvasi ${onceki[2] === anahtar ? "" : "acilis"}">${perde}</div>` : ""}<div class="gece-perde" aria-hidden="true"></div>`;
   mountEstateMap(state, focus, open);
@@ -285,7 +285,7 @@ function odakIzi(el) {
   if (!el || el === document.body || !root.contains(el)) return null;
   if (el.id) return `#${CSS.escape(el.id)}`;
   const [k, v] = Object.entries(el.dataset || {})[0] || [];
-  return k ? `[data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${CSS.escape(v)}"]` : null;
+  return k ? `${el.closest(".sekmeler") ? ".sekmeler " : ""}[data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${CSS.escape(v)}"]` : null;
 }
 const odagaDon = (q) => { if (q) root.querySelector(q)?.focus({ preventScroll: true }); };
 

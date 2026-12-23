@@ -114,3 +114,9 @@ from the game's own earlier editions.
 `node --test scripts/apartman-*.test.mjs scripts/three-vendor.test.mjs scripts/canlilik.test.mjs
 scripts/depth-rework.test.mjs scripts/next-wave-refoundation.test.mjs scripts/wave1-decision-repair.test.mjs`,
 `node scripts/wave1-decision-browser.mjs` and `node scripts/canlilik-haber-browser.mjs`.
+
+## A room behind every door
+- `cay.js`: six chapters per council member, told in order, one per glass (`apt.sohbet[id]`). After the last one the ordinary tea lines return.
+- `gorsel/oda/r0…r15.webp`: the flat behind each door, built by `scripts/apartman-studyo/odalar.py`.
+- The forecast (`sezgi` in `oy.js`) includes everything the whole staircase could know, being tired of the same kind of answer among it.
+- Small talk in the group runs once a year; a story that returns takes a headline that has not hung yet.
