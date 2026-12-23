@@ -221,6 +221,8 @@ function next(w: World, r: Routine, m: number): Chore {
   const g = ph.gig;
   if (g && (g.kind !== "vardiya" || m >= freeUntil(w) - 8) && again(r, "is", m)) return chore("is", m, 170, { n: g.id });
   if (p.errand && again(r, "emanet", m)) return chore("teslim", m, 60, { who: p.errand.to });
+  // money in the bank feeds nobody: some of it is drawn before the pocket is empty
+  if (p.money < 30 && p.fin.bank >= 40 && !p.fin.icra && again(r, "atm", m)) return chore("atm", m, 80);
   // hungry: at mealtimes a little sooner
   const meal = inWindow(tod, hm(12), hm(14)) || inWindow(tod, hm(18, 30), hm(20, 30)) || inWindow(tod, hm(7), hm(9));
   if (p.hunger >= (meal ? 46 : 62) && again(r, "ye", m)) {
@@ -620,6 +622,16 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     giveUp(r, "ilac", m + 300);
     return true;
   },
+  /** A week's pocket money out of the wall. */
+  atm: (w, c, r, m) => {
+    const p = w.player,
+      s = service(p, "atm")!,
+      at = go(w, c, s.x, s.y);
+    if (at === 0) return false;
+    if (at === 1) door(w, "", "serviceAct", "atm", "cek", Math.min(p.fin.bank, 150));
+    giveUp(r, "atm", m + 30);
+    return true;
+  },
   idman: (w, c, r, m) => sport(w, c, r, m, "idman"),
   mac: (w, c, r, m) => sport(w, c, r, m, "mac"),
   /** Forty minutes at a run, along the water and back. */
@@ -881,7 +893,7 @@ export function setAlarm(w: World, wake: number): void {
 /** What they are at, in a few words, for whoever is watching. */
 const DOING: Record<string, string> = {
   laf: "Konuşuyor", uyku: "Yatmaya gidiyor", soz: "Sözüne gidiyor", mesai: "İşe gidiyor", is: "İşin yolunda", sor: "İş soruyor", teslim: "Emaneti götürüyor", pazar: "Pazara gidiyor", olta: "Rıhtımda balık tutuyor", sat: "Balıkları satıyor", ye: "Karnını doyuruyor", erzak: "Erzak alıyor",
-  pisir: "Yemek pişirmeye gidiyor", isin: "Isınıyor", kira: "Kirayı götürüyor", ilac: "Eczaneye gidiyor", idman: "İdmana gidiyor", mac: "Maça gidiyor", kosu: "Koşuyor", dost: "Bir komşusunun yanında", kahve: "Kıraathanede", bekle: "Oyalanıyor", bank: "Bankta soluklanıyor", gez: "Mahalleyi dolaşıyor", esya: "Evde", ev: "Evde dinleniyor",
+  pisir: "Yemek pişirmeye gidiyor", isin: "Isınıyor", kira: "Kirayı götürüyor", ilac: "Eczaneye gidiyor", atm: "Para çekmeye gidiyor", idman: "İdmana gidiyor", mac: "Maça gidiyor", kosu: "Koşuyor", dost: "Bir komşusunun yanında", kahve: "Kıraathanede", bekle: "Oyalanıyor", bank: "Bankta soluklanıyor", gez: "Mahalleyi dolaşıyor", esya: "Evde", ev: "Evde dinleniyor",
 };
 export const doing = (w: World): string => (w.player.held === "mesai" ? "Mesaide" : w.player.sleepUntil && !w.player.held ? "Uyuyor" : (DOING[w.player.routine.at?.k ?? ""] ?? "Düşünüyor"));
 export { answer, open, wayOf };

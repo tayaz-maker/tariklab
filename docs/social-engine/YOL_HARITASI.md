@@ -13,7 +13,7 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (23 Aralık 2026):** **D1 bitti ve canlıda** (PR #@@PR@@): günlük düzen, "yarına / haftaya / aya geç", ajanda, geçen sürenin
+> **Şu an neredeyiz (23 Aralık 2026):** **D1 bitti ve canlıda** (PR #511): günlük düzen, "yarına / haftaya / aya geç", ajanda, geçen sürenin
 > hikâyesi. Sıradaki iş **D2 Kariyer**. Yarım kalmış dal yoktur; D2'ye main'den yeni dal açarak başla.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
@@ -399,7 +399,7 @@ sistemleridir; okul grupları D3'e, semt havası W4'e girer.
 
 ## 13. Günlük
 
-- **23 Aralık 2026:** D1 bitti (PR #@@PR@@). Karakter kurulan düzeni kendi yaşar; gün, hafta ve ay gerçekten simüle edilerek geçer, önemli bir
+- **23 Aralık 2026:** D1 bitti (PR #511). Karakter kurulan düzeni kendi yaşar; gün, hafta ve ay gerçekten simüle edilerek geçer, önemli bir
   şey olunca durur ve nedenini söyler. 200 hayatta atlanan olay yok; hafta 4 kat yavaş işlemcide 2–3,5 sn, ay 9–14,5 sn. Yalnız zaman
   geçiren, elle dürüst oynayanın gerisinde kalır (BALANCE.md).
 - **23 Aralık 2026:** Sahibi yönü yineledi: oyun ilham aldığı oyunların harmanıdır, önce Daramcık eksiksiz, sonra ilçeler ve şehirler. Bütün
