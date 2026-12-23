@@ -13,7 +13,7 @@ import { ITEMS } from "../world/people.ts";
 import { findPath, wayTo } from "./path.ts";
 import { BUCKET, LANDLORD, findTarget, interact, priceFor, talkChoose, talkEnd, talkStart, wantsRunner } from "./player.ts";
 import { clash } from "./agenda.ts";
-import { atWorkAt, bestWay, momentAct, nextCall, workDo, workStop } from "./career.ts";
+import { bestWay, engaged, momentAct, nextCall, workDo, workStop } from "./career.ts";
 import { readAtHome } from "./school.ts";
 import { schoolOf } from "../world/schools.ts";
 import { serviceAct } from "./services.ts";
@@ -315,8 +315,8 @@ function offer(w: World, r: Routine, m: number): number | null {
       way = dist(p, g.stops[0].x, g.stops[0].y) + g.stops.slice(1).reduce((s, q, i) => s + Math.abs(q.x - g.stops[i].x) + Math.abs(q.y - g.stops[i].y), 0);
     // a shift must not eat into the night, nor stand a friend up
     if (g.kind === "vardiya" && (g.start! - m > 5 * 60 || p.energy < 45 || inWindow(todOf(end - 1), r.bed, r.wake) || inWindow(todOf(g.start!), r.bed, r.wake) || p.phone.meets.some((t) => t.m > g.start! - 60 && t.m < end + 20))) continue;
-    if (g.kind === "vardiya" && (atWorkAt(w, g.start!) || atWorkAt(w, end))) continue;
-    if (g.kind !== "vardiya" && way / 2.6 + 12 > g.mins) continue;
+    if (g.kind === "vardiya" && engaged(w, g.start!, end)) continue;
+    if (g.kind !== "vardiya" && (way / 2.6 + 12 > g.mins || m + way / 2.6 + 10 > freeUntil(w))) continue;
     const rate = g.pay / (g.kind === "vardiya" ? g.mins + 25 : way / 2.6 + 8);
     if (rate > top) {
       top = rate;

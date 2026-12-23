@@ -15,7 +15,7 @@ import { marketOpen } from "./selvili.ts";
 import { turfDef } from "../world/turf.ts";
 import { SPOTS, homeOfTier } from "../world/map.ts";
 import { text, voice } from "./phone.ts";
-import { atWorkAt } from "./career.ts";
+import { atWorkAt, engaged } from "./career.ts";
 import { nextClass, schoolAt } from "./school.ts";
 import { schoolOf } from "../world/schools.ts";
 import { postOf } from "../world/jobs.ts";
@@ -63,7 +63,7 @@ export function clash(w: World, at: number, but = ""): string {
 export function slots(w: World, n: Npc | null, after: number, count: number): number[] {
   const out: number[] = [],
     p = w.player,
-    taken = (at: number): boolean => (!!p.held && p.sleepUntil > at - 10) || !!atWorkAt(w, at) || p.phone.meets.some((t) => Math.abs(t.m - at) < 75) || (p.phone.gig?.kind === "vardiya" && at > p.phone.gig.start! - 40 && at < p.phone.gig.start! + p.phone.gig.mins + 20);
+    taken = (at: number): boolean => (!!p.held && p.sleepUntil > at - 10) || !!engaged(w, at) || p.phone.meets.some((t) => Math.abs(t.m - at) < 75) || (p.phone.gig?.kind === "vardiya" && at > p.phone.gig.start! - 40 && at < p.phone.gig.start! + p.phone.gig.mins + 20);
   for (let d = dayOf(after); d < dayOf(after) + 6 && out.length < count; d++)
     for (const t of [hm(19), hm(15), hm(12, 30), hm(20, 30), hm(17, 30), hm(10, 30)]) {
       const at = d * DAY + t;

@@ -17,7 +17,7 @@ import { bump, inch, unwind } from "./stats.ts";
 import { earn } from "./finance.ts";
 import { hold } from "./vice.ts";
 import { train, wageRate } from "./rpg.ts";
-import { apply, atWorkAt } from "./career.ts";
+import { apply, engaged } from "./career.ts";
 import { groupStudy } from "./school.ts";
 import { office } from "./service.ts";
 import { callOver, isRaining, moving, say, visible, visitHome } from "./npc.ts";
@@ -618,7 +618,8 @@ export function makeGig(w: World, m: number, kind: string, from = ""): Gig | nul
 export function canDo(w: World, g: Gig): string | null {
   const p = w.player;
   if (p.phone.gig) return "elinde bir iş var";
-  if (g.kind === "vardiya" && (atWorkAt(w, g.start!) || atWorkAt(w, g.start! + g.mins))) return "o saatte kendi işin var";
+  const other = g.kind === "vardiya" ? engaged(w, g.start!, g.start! + g.mins) : "";
+  if (other) return `o saatte ${other}`;
   const cars = p.cars.filter((c) => !c.towed);
   if (g.need === "teker" && !cars.length) return "scooter, motor ya da araba gerek";
   if (g.need === "araba" && !cars.some((c) => c.k === "araba" || c.k === "panelvan")) return "araba ya da panelvan gerek";

@@ -288,13 +288,14 @@ export function serviceMinute(w: World, m: number): void {
         p.career.at = { k: "asker", id: "", m, what: q.id };
       }
     }
+    // the standing order, on the evening the rent falls due
+    if (a.home === "ode" && p.rent.owed && p.fin.bank >= p.rent.owed && todOf(m) === hm(21)) {
+      p.fin.bank = r2(p.fin.bank - p.rent.owed);
+      p.rent.owed = 0;
+      p.done.rent = (p.done.rent ?? 0) + 1;
+    }
     if (dateOf(m).d === 1 && todOf(m) === hm(9)) {
       p.money = r2(p.money + 45); // what a private is paid
-      if (a.home === "ode" && p.home.rent && p.rent.owed && p.fin.bank >= p.rent.owed) {
-        p.fin.bank = r2(p.fin.bank - p.rent.owed);
-        p.rent.owed = 0;
-        p.done.rent = (p.done.rent ?? 0) + 1;
-      }
       waiting(w, m);
     }
     return;
@@ -342,9 +343,9 @@ function waiting(w: World, m: number): void {
     return;
   }
   if (!a.wait || !n || l.who !== a.wait) return;
-  a.f.wait = (a.f.wait ?? 0) - 1.2;
-  const held = (n.rel.player ?? 0) + a.f.wait * 2 + l.stage * 12;
-  if (held < 34 && rnd2(w) < 0.3) {
+  // a month is long; a voice on the telephone, a photograph, a line in a letter make it shorter
+  a.f.wait = (a.f.wait ?? 0) - 2.4;
+  if ((n.rel.player ?? 0) * 0.7 + a.f.wait * 1.6 + l.stage * 6 < 38 && rnd2(w) < 0.22) {
     text(w, n.id, "Bunu mektupla söylemek istemezdim. Bekleyemedim. Kendine iyi bak, lütfen.", { kind: "ayrilik" });
     Object.assign(l, { stage: 0, who: null, exes: [...l.exes, n.id] });
     a.wait = "";

@@ -10,7 +10,7 @@ import { count, r2, tl } from "../core/money.ts";
 import { ablative, atTime, dative } from "../core/suffix.ts";
 import { type Post, type Rung, POSTS, postOf } from "../world/jobs.ts";
 import { ANYWHERE, MOMENTS, type Moment } from "../world/moments.ts";
-import { classDo, examAct, examView, schoolCall, nextClass } from "./school.ts";
+import { classDo, examAct, examView, nextClass, schoolAt, schoolCall } from "./school.ts";
 import { serviceAct, serviceCall, serviceDo, serviceView } from "./service.ts";
 import { schoolOf } from "../world/schools.ts";
 import { ATTR_LABELS, train } from "./rpg.ts";
@@ -826,6 +826,16 @@ export function terms(post: Post, rung = 0): string {
   return `${clockText(post.from)}–${clockText(post.to)} · ${list[0]}–${list[list.length - 1]} · ${tl(post.rungs[rung].pay)}/ay`;
 }
 /** Whether an hour some day is spoken for by work, by the working days as they stand now. */
+/** What the player has undertaken to be at between two minutes: work, a lesson, an examination. Nothing: "". */
+export function engaged(w: World, from: number, to = from): string {
+  for (let at = from; ; at = Math.min(to, at + 30)) {
+    if (atWorkAt(w, at)) return "kendi işin var";
+    const s = schoolAt(w, at);
+    if (s) return s.startsWith("sınav") ? "sınavın var" : "dersin var";
+    if (w.player.service.st === "sevk" && at > w.player.service.due - 60) return "askerde olacaksın";
+    if (at >= to) return "";
+  }
+}
 export function atWorkAt(w: World, at: number): Post | null {
   const c = w.player.career;
   if (!c.job) return null;
