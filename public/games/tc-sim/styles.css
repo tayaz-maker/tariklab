@@ -673,7 +673,7 @@ html.embedded .start-wrap .start-exit { display: none; }
 .wealth-grid > .resimli:disabled { opacity: 1; } .wealth-grid > .resimli:disabled :is(.urun img) { filter: saturate(.35) brightness(.6); } .wealth-grid > .resimli:disabled .fiyat { color: #cfc6b8; }
 @media (hover: hover) and (pointer: fine) { .resimli .urun img, .satir-resim img, .hayat-kart img { transition: transform .5s cubic-bezier(.2, .7, .2, 1); } .resimli:not(:disabled):hover .urun img, details:not([open]) > summary:hover .satir-resim img, .hayat-kart:hover img { transform: scale(1.06); } .wealth-grid > .resimli:not(:disabled):hover { border-color: rgb(240 194 123 / .6); } }
 .carsi-raflar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 16px; align-items: start; } .carsi-raflar > .panel { margin: 0; }
-.arac-raf { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+.arac-raf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; }
 .arac-karti { overflow: hidden; border: 1px solid var(--cizgi); border-radius: 20px; background: linear-gradient(180deg, rgb(255 236 208 / .035), rgb(255 236 208 / .075)); }
 .arac-karti .urun { aspect-ratio: 16 / 10; }
 .arac-karti h3 { margin: 14px 18px 0; font: 740 19px/1.25 var(--baslik); font-stretch: 114%; }
