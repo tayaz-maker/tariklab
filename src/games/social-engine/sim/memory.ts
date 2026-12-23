@@ -76,4 +76,4 @@ export function memoryLine(w: World, n: Npc): string | null {
 }
 
 /** Where the player stands with somebody, in a word. */
-export const bondWord = (v: number): string => (v >= 40 ? "dost" : v >= 20 ? "ahbap" : v >= 8 ? "selamlaşıyorsunuz" : v > -8 ? "yeni tanıştınız" : v > -30 ? "aranız soğuk" : "küs");
+export const bondWord = (v: number): string => (v >= 40 ? "dost" : v >= 20 ? "ahbap" : v >= 8 ? "tanıdık" : v > -8 ? "yeni tanıştınız" : v > -30 ? "aranız soğuk" : "küs");

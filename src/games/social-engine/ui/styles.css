@@ -124,7 +124,7 @@ button.goal.still { cursor: default; }
 .feed div { background: rgba(13, 7, 24, 0.86); border-left: 4px solid var(--cyan); padding: 5px 10px; font-size: 13px; animation: slide 0.3s ease-out; }
 .feed div time { color: var(--muted); margin-right: 6px; font-family: var(--num); }
 @keyframes slide { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
-.toast { position: absolute; bottom: 152px; left: 50%; transform: translateX(-50%); border: calc(3 * var(--u)) solid transparent; border-image: var(--f-paper) 3 fill / calc(3 * var(--u)) stretch; color: #2a1640; padding: 0 8px; font-weight: 700; width: max-content; max-width: min(520px, calc(100vw - 32px)); text-align: center; }
+.toast { position: absolute; z-index: 2; bottom: 152px; left: 50%; transform: translateX(-50%); border: calc(3 * var(--u)) solid transparent; border-image: var(--f-paper) 3 fill / calc(3 * var(--u)) stretch; color: #2a1640; padding: 0 8px; font-weight: 700; width: max-content; max-width: min(520px, calc(100vw - 32px)); text-align: center; }
 .prompt { position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 10px 0 4px; border: calc(3 * var(--u)) solid transparent; border-image: var(--f-gold) 3 fill / calc(3 * var(--u)) stretch; background: none; color: #2a1604; font-weight: 800; white-space: nowrap; }
 .prompt b { display: none; }
 .prompt:active:not(:disabled) { transform: translateX(-50%) translateY(2px); }
@@ -309,7 +309,7 @@ body.in-decor #hud { display: none; }
 .field input, .field select { display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 0 8px; background: none; color: var(--paper); font: 700 17px var(--sans); border: calc(3 * var(--u)) solid transparent; border-image: var(--f-hole) 3 fill / calc(3 * var(--u)) stretch; border-radius: 0; -webkit-appearance: none; appearance: none; }
 .field input::placeholder { color: #75689e; }
 .field select option { background: #1b1235; }
-.error { color: #ff9aa5; min-height: 20px; margin: 4px 0 0; font-size: 14px; font-weight: 700; }
+.error { flex: none; color: #ff9aa5; min-height: 20px; margin: 4px 0 0; font-size: 14px; font-weight: 700; }
 
 /* ---- the title and the creator ---- */
 .title { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 5, 22, 0.9) 0%, rgba(10, 5, 22, 0.6) 40%, rgba(10, 5, 22, 0) 74%); display: flex; align-items: center; gap: 4vw; padding: 12px calc(5vw + var(--sar)) 12px calc(5vw + var(--sal)); }

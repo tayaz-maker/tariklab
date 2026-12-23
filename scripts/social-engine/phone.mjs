@@ -45,6 +45,31 @@ export const audit = async () => {
     if (r.left < -1 || r.right > innerWidth + 1) bad.push(`${name(e)} runs off the side (${Math.round(r.left)}…${Math.round(r.right)} of ${innerWidth})`);
   }
   for (const box of document.querySelectorAll(".sheet, .creator-body, .talk")) if (seen(box) && box.scrollWidth > box.clientWidth + 1) bad.push(`${name(box)} scrolls sideways`);
+  // what says that something is missing stands in full above the buttons
+  for (const e of document.querySelectorAll(".error")) {
+    const after = e.nextElementSibling;
+    if (!e.textContent.trim() || !after || !seen(e) || !seen(after)) continue;
+    const words = document.createRange();
+    words.selectNodeContents(e);
+    const low = words.getBoundingClientRect().bottom,
+      top = after.getBoundingClientRect().top;
+    if (low > top + 1) bad.push(`${name(e)} runs under what follows it (${Math.round(low)} of ${Math.round(top)})`);
+  }
+  // what comes and goes over the street: the arrow keeps clear of what is being said, the name of a street clear of the cards
+  if (document.body.hasAttribute("data-touch") && document.querySelector("#panel").hidden && document.querySelector("#talk").hidden) {
+    const there = (q) => {
+      const e = document.querySelector(q);
+      if (!e || e.closest("[hidden]")) return null;
+      const r = e.getBoundingClientRect(),
+        s = getComputedStyle(e);
+      return r.width > 0 && s.visibility !== "hidden" && Number(s.opacity) > 0.3 ? r : null;
+    };
+    for (const [a, b] of [["#way i", "#toast"], ["#way b", "#toast"], ["#way i", "#coach"], ["#way b", "#coach"], ...["#goal", "#job", "#need", "#ping", "#mini-open", "#hud .me", "#hud .clock"].map((q) => ["#area.show", q])]) {
+      const r = there(a),
+        s = there(b);
+      if (r && s && Math.min(r.right, s.right) - Math.max(r.left, s.left) > 2 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 2) bad.push(`${a} and ${b} lie on top of each other`);
+    }
+  }
   return bad;
 };
 
@@ -84,6 +109,13 @@ export async function phoneChecks(browser, base, out) {
   for (const step of ["points", "traits", "past", "face"]) {
     await page.tap("#creator-back");
     await look(`creator: ${step}`);
+    if (step !== "traits") continue;
+    // one trait too few: the page says so, in words that can be read
+    await page.locator('#traits [aria-pressed="true"]').first().tap();
+    await page.tap("#creator-next");
+    assert.ok((await page.textContent("#creator-error")).length > 5, "the creator says what is missing");
+    await look("creator: a trait is missing");
+    await page.locator('#traits [aria-pressed="false"]').first().tap();
   }
   await page.screenshot({ path: join(out, "phone-creator.png") });
   await page.tap("#creator-back");
@@ -92,6 +124,12 @@ export async function phoneChecks(browser, base, out) {
   await page.waitForFunction(() => window.__se.world());
   assert.equal(await se(() => window.__se.world().player.name), "Dokun", "the quick start keeps the name that was typed");
   await look("first steps");
+  // a goal out of sight below, and three lines being said right there
+  await se(() => {
+    const w = window.__se.world();
+    w.toast = { text: "Kapının kilidi değişmiş. Kira borcun icrada; eşyaların kutularla bodrum kata indi. Orası ayda yedi yüz elli.", tick: w.tick };
+  });
+  await look("something said on the way");
   // the landlady comes to the door by herself, and wants an answer
   await page.waitForSelector("#talk:not([hidden])", { timeout: 20000 });
   await page.waitForTimeout(3500);
@@ -229,7 +267,18 @@ export async function phoneChecks(browser, base, out) {
   await page.waitForSelector("#city");
   await page.locator('[data-place="cay"]').tap();
   await se(() => window.__se.speed(4));
+  // on the way there the big button stops the walk, whoever and whatever is walked past
+  await page.waitForTimeout(400);
+  const offered = await se(async () => {
+    const verbs = new Set();
+    for (let i = 0; i < 1200 && window.__se.venue() !== "cay"; i++) {
+      verbs.add(document.querySelector("#prompt b")?.textContent ?? "");
+      await new Promise((ok) => setTimeout(ok, 25));
+    }
+    return [...verbs];
+  });
   await page.waitForFunction(() => window.__se.venue() === "cay", null, { timeout: 30000 });
+  assert.deepEqual(offered, ["Dur"], "nothing takes the big button over during a walk");
   await se(() => window.__se.speed(1));
   assert.deepEqual([...errs, ...(await se(() => window.__se.errors()))], [], "no errors on a phone");
   await ctx.close();
