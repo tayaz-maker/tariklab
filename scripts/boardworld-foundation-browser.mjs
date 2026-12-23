@@ -178,12 +178,13 @@ test('the start page leaves a window for the map on every phone and cuts no word
         const seen=await page.evaluate(()=>{
           const box=(el)=>el.getBoundingClientRect(), panel=document.querySelector('.creation'), text=document.querySelector('#start-summary');
           return {lives:[...document.querySelectorAll('[name=lifePath]')].map(life=>{
-            life.click(); panel.scrollTop=0;
+            panel.scrollTop=0; life.click();
+            const moved=panel.scrollTop; panel.scrollTop=0;
             const go=box(document.querySelector('.start-go')), line=parseFloat(getComputedStyle(text).lineHeight), told=text.textContent.trim(), room=go.top-box(text).top;
             return {told,line,room,top:Math.round(box(panel).top),gap:box(panel).top-box(document.querySelector('.start-lead')).bottom,
               tiles:go.top-Math.max(...[...document.querySelectorAll('.path-tile')].map(el=>box(el).bottom)),
               button:innerHeight-box(document.querySelector('.start-button')).bottom,
-              rest:Math.max(0,text.scrollHeight-room)};
+              rest:Math.max(0,text.scrollHeight-room),moved};
           })};
         });
         const at=`${language}/${width}×${height}`;
@@ -194,6 +195,7 @@ test('the start page leaves a window for the map on every phone and cuts no word
           assert.ok(life.gap>=71,`${at}: ${Math.round(life.gap)} px of map stay free`);
           assert.ok(life.button>=0,`${at}: the start button is on the screen`);
           if (height>=600) assert.ok(life.tiles>=0,`${at}: all six lives can be seen at once`);
+          if (life.rest<=1) assert.ok(life.moved<=1,`${at}: a description that is in view scrolls nothing (${Math.round(life.moved)} px)`);
           if (height>=700) assert.ok(life.rest<=1,`${at}: the whole description can be read (${Math.round(life.rest)} px hidden)`);
           else if (life.room>0) assert.ok(Math.abs(life.room/life.line-Math.round(life.room/life.line))<0.12,`${at}: the edge falls between two lines`);
         }

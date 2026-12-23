@@ -2245,8 +2245,10 @@
     height: 21px;
   }
 
+  /* The margin is the height of the button below: a text that can be read whole moves nothing. */
   :is(#start-summary, .start-probe) {
     min-height: 0;
+    scroll-margin-bottom: calc(70px + var(--safe-bottom));
     font-size: 0.9375rem;
     line-height: 1.4;
   }
