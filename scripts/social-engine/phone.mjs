@@ -39,7 +39,7 @@ export const audit = async () => {
 export async function phoneChecks(browser, base, out) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
     page = await ctx.newPage(),
-    cdp = await ctx.newCDPSession(page),
+    cdp = await ctx.newCDPSession(page).catch(() => null), // only Chromium has one
     errs = [];
   page.on("pageerror", (e) => errs.push(String(e.message)));
   page.on("console", (m) => m.type() === "error" && !/favicon|404/.test(m.text()) && errs.push(m.text()));
@@ -140,7 +140,14 @@ export async function phoneChecks(browser, base, out) {
   const ring = await page.locator("#stick .ring").boundingBox(),
     cx = ring.x + ring.width / 2,
     cy = ring.y + ring.height / 2;
-  const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+  // a finger that stays down: the browser's own in Chromium, and elsewhere the events a browser makes of one
+  const touch = (type, x = 0, y = 0) =>
+    cdp
+      ? cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] })
+      : se(([type, x, y]) => {
+          if (type === "touchStart") window.__under = document.elementFromPoint(x, y);
+          window.__under.dispatchEvent(new PointerEvent({ touchStart: "pointerdown", touchMove: "pointermove", touchEnd: "pointerup" }[type], { pointerId: 9, pointerType: "touch", isPrimary: true, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+        }, [type, x, y]);
   let a = await at();
   await touch("touchStart", cx, cy);
   await touch("touchMove", cx + 24, cy);
