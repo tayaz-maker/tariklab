@@ -496,16 +496,21 @@ export const inMap = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < 
 export const tileAt = (x: number, y: number): number => (inMap(x, y) ? tiles[idx(x, y)] : T.SEA);
 export const roomAt = (x: number, y: number): number => (inMap(x, y) ? rooms[idx(x, y)] : 0);
 /** What the player has stood in their own flat, on top of what the map itself puts there (sim/house.ts). */
-const placed = new Uint8Array(W * H);
-let placedAt: number[] = [];
+let placedAt: number[] = [],
+  moves = 0;
+/** Every cell that something stands on: the map's own things and the player's. */
+export const solid = blocked.slice();
 export function setFurniture(cells: number[]): void {
-  for (const i of placedAt) placed[i] = 0;
-  for (const i of cells) placed[i] = 1;
+  for (const i of placedAt) solid[i] = blocked[i];
+  for (const i of cells) solid[i] ||= 1;
   placedAt = cells;
+  moves++;
 }
+/** Goes up whenever furniture is moved: whoever remembers a way asks this first. */
+export const furnished = (): number => moves;
 /** What the map itself stands on a cell. */
 export const fixedAt = (x: number, y: number): number => (inMap(x, y) ? blocked[idx(x, y)] : 1);
-export const blockAt = (x: number, y: number): number => (inMap(x, y) ? blocked[idx(x, y)] || placed[idx(x, y)] : 1);
+export const blockAt = (x: number, y: number): number => (inMap(x, y) ? solid[idx(x, y)] : 1);
 export const isGround = (x: number, y: number): boolean => {
   const t = tileAt(x, y);
   return t !== T.SEA && t !== T.SOLID;

@@ -166,7 +166,10 @@ test("Kaan: opened up and introduced to Hasan abi, he comes through clean; Thurs
   // the meeting is on Thursday evenings at the muhtarlık
   p.body.dep.sigara = 40;
   assert.match(serviceAct(w, "muhtar", "toplanti", 0), /perşembe/);
-  while (!(dowOf(minuteOf(w)) === MEETING.dow && minuteOf(w) % DAY >= hm(20, 15))) stepMany(w, 15 * TPM);
+  while (!(dowOf(minuteOf(w)) === MEETING.dow && minuteOf(w) % DAY >= hm(20, 15))) {
+    stepMany(w, 15 * TPM);
+    Object.assign(p, { hunger: 20, energy: 80 }); // the days in between are lived, not starved through
+  }
   const dep = p.body.dep.sigara;
   assert.match(serviceAct(w, "muhtar", "toplanti", 0), /sandalye/);
   assert.ok(p.body.dep.sigara < dep);

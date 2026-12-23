@@ -7,7 +7,7 @@ import { DAY, DAY_NAMES, TPM, hm, minuteOf, todOf, dowOf, dayOf, dateOf, dateOfD
 import { q25, r2, tl } from "../core/money.ts";
 import { STOCKS, createMarket, marketMinute, priceOf } from "../sim/market.ts";
 import { bankOpen, earn, exchangeOpen, financeAct, financeView, instalmentOf, jewellerOpen, loanLeft, loanLimit, netWorth } from "../sim/finance.ts";
-import { BUILDINGS, SERVICES, SPOTS, STROLL, ROUTES, isOpen, venueAt, roomAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
+import { BUILDINGS, SERVICES, SPOTS, STROLL, VENUES, ROUTES, isOpen, venueAt, roomAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { STUFF, armed, bodyLine, bust, carriesIllegal, drunkWord, consume, withdrawal } from "../sim/vice.ts";
 import { ROULETTE, blackjack, gambleMinute, handValue, poker, pokerRank, racesOf, roulette } from "../sim/gamble.ts";
 import { NIGHTS, backDoorOpen, dealerIn, nightAct, nightView, tekelOpen } from "../sim/night.ts";
@@ -581,6 +581,7 @@ test("a loan is repaid month by month, or ends in enforcement, seizure and a qua
   const w = createWorld(22, "Deniz", undefined, true, { origin: "memur" });
   const p = w.player,
     f = p.fin;
+  p.home.rent = 0; // a rent nobody pays ends at the enforcement office too (its own test, below); this one is about the bank alone
   toOfficeHours(w);
   const limit = loanLimit(w);
   assert.ok(limit >= 2000 && limit <= 40000, `a former clerk is offered a sensible limit (${limit})`);
@@ -1335,4 +1336,80 @@ test("whoever is let out, or wakes up inside something, can walk away", () => {
   Object.assign(p, { x: 24.5, y: 18, mx: 0, my: 1 });
   stepMany(w, 30);
   assert.ok(isOpen(Math.floor(p.x), Math.floor(p.y)) && Math.hypot(p.x - 24.5, p.y - 18) > 1, `${p.x},${p.y}`);
+});
+
+test("a body that is never fed gives up and wakes on a ward, fed and on its feet again", () => {
+  const w = createWorld(15),
+    p = w.player;
+  p.inv = {};
+  let h = 0;
+  while (p.held !== "hastane" && h++ < 10 * 24) {
+    stepMany(w, 60 * TPM);
+    p.energy = 50; // rested, but with nothing to eat
+    if (w.fight) w.fight = null;
+  }
+  assert.ok(h > 2 * 24 && h < 9 * 24, `it takes days: ${h} hours`);
+  assert.equal(p.done.fell, 1);
+  stepMany(w, 2 * DAY * TPM);
+  assert.equal(p.held, null);
+  assert.ok(isOpen(Math.floor(p.x), Math.floor(p.y)), "off the ferry, in the square");
+  assert.ok(p.stats.saglik > 30 && p.hunger < 60, `health ${p.stats.saglik}, hunger ${p.hunger}`);
+});
+
+test("three hours on nothing and the player is asleep where they stand", () => {
+  const w = createWorld(16),
+    p = w.player;
+  stepMany(w, 5 * 60 * TPM);
+  Object.assign(p, { x: 20.5, y: 14.5, energy: 0, hunger: 20, money: 200, sleepUntil: 0, seat: null });
+  let slept = 0;
+  for (let i = 0; i < 9 * 60; i++) {
+    stepMany(w, TPM);
+    if (p.held === "kaldirim") slept++;
+    else if (!slept) p.hunger = 20;
+  }
+  assert.ok(slept >= 290 && slept <= 310, `${slept} minutes`);
+  assert.equal(p.held, null);
+  assert.ok(p.energy > 25 && p.money <= 200 && p.money >= 150);
+});
+
+test("the first of the month finds the player in a cell too, and three unpaid rents change the lock", () => {
+  const w = createWorld(17),
+    p = w.player,
+    run = (day: number): void => {
+      while (minuteOf(w) < day * DAY + hm(21)) {
+        stepMany(w, 60 * TPM);
+        if (!p.held) Object.assign(p, { hunger: 20, energy: 80, sleepUntil: 0, seat: null });
+        w.convo = null;
+        if (w.fight) w.fight = null;
+      }
+    },
+    flat = homeOfTier(1);
+  run(12);
+  assert.equal(p.rent.owed, 0);
+  Object.assign(p, { held: "cezaevi", sleepUntil: minuteOf(w) + 20 * DAY });
+  run(13);
+  assert.equal(p.held, "cezaevi");
+  assert.equal(p.rent.owed, RENT, "1 May, from inside");
+  p.phone.msgs = [];
+  p.fin.icra = null;
+  run(44); // 1 June
+  assert.equal(p.rent.owed, 2 * RENT);
+  assert.ok(p.phone.msgs.some((q) => q.from === LANDLORD && /kilidi değiştiririm/.test(q.text)), "she says so first");
+  // at home on the evening the third falls due
+  const home = VENUES.find((b) => b.id === flat)!;
+  run(73);
+  [p.x, p.y] = [home.door!.in[0] + 0.5, home.door!.in[1] + 0.5];
+  assert.equal(venueAt(p.x, p.y)!.id, flat);
+  run(74); // 1 July
+  assert.equal(p.rent.owed, 0);
+  assert.equal(p.home.tier, 0);
+  assert.equal(p.home.rent, RENTALS[0].rent);
+  assert.ok((p.fin.icra as { debt: number } | null)!.debt >= 3 * RENT - 1, "the debt went to the enforcement office");
+  assert.equal(venueAt(p.x, p.y), null, "standing in the street");
+  assert.ok(w.feed.some((f) => /kilidini değiştirmiş/.test(f.text)));
+  // the cellar's door opens, and there is a bed behind it
+  const bed = SPOTS[homeSpots(homeOfTier(0)).bed];
+  assert.ok(findPath(p.x, p.y, bed.x + 0.6, bed.y + 1).length || findPath(p.x, p.y, bed.x - 1, bed.y).length || findPath(p.x, p.y, bed.x + 1, bed.y).length);
+  run(76);
+  assert.equal(p.done.evicted, 1, "once");
 });

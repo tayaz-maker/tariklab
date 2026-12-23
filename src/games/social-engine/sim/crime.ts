@@ -8,7 +8,7 @@ import { DAY, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { accusative, genitive } from "../core/suffix.ts";
 import { changed, described } from "./wear.ts";
-import { rint, rnd } from "../core/rng.ts";
+import { rint, rnd, rnd2 } from "../core/rng.ts";
 import { bump } from "./stats.ts";
 import { STUFF, armed, has, hold } from "./vice.ts";
 import { say, visible } from "./npc.ts";
@@ -94,6 +94,15 @@ function shutShop(w: World): string | null {
 }
 const SHOP_NAME: Record<string, string> = { bakkal: "Çarşı Bakkalı", lokanta: "Rıhtım Lokantası", cay: "Karabatak Çay Ocağı" };
 const DRUGS = ["esrar", "amfetamin", "kokain", "eroin"];
+/** How long a shop that has been broken into keeps its new lock and its empty till, in days. */
+export const WARY = 45;
+/** How long a buyer lasts on one purchase, in days. */
+const THIRST = 4;
+const wary = (w: World, shop: string): boolean => minuteOf(w) - (w.player.law.shops?.[shop] ?? -1e9) < WARY * DAY;
+/** Break-ins already on file from the last month: the more there are, the plainer the hand behind them. */
+const series = (w: World): number => w.player.law.charges.filter((c) => c.k === "soygun" && minuteOf(w) - c.m < 30 * DAY).length;
+/** What the police have to go on, all told: every charge by its weight and its proof. */
+export const fileWeight = (w: World): number => w.player.law.charges.reduce((s, c) => s + CRIMES[c.k].weight * c.proof, 0);
 /** A fixed trait: roughly one neighbour in four will buy. */
 const buys = (n: Npc): boolean => {
   let h = 0;
@@ -206,7 +215,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
   if (id === "topla") {
     if (!n || !l.rackets[n.id]) return "Yakınında sana ödeyen biri yok.";
     if (m < l.rackets[n.id]) return `${n.title} bu haftayı ödedi. ${dateText(l.rackets[n.id])} günü yine gel.`;
-    const got = rint(w, 150, 400);
+    const got = rint(w, 45, 120);
     l.rackets[n.id] = m + 7 * DAY;
     p.money = r2(p.money + got);
     hurt(n, 6);
@@ -233,7 +242,11 @@ export function crimeAct(w: World, svc: string, id: string): string {
       }
       return `${n.title}: "Benden uzak dur."`;
     }
+    if (m - (l.buyers?.[n.id] ?? -1e9) < THIRST * DAY) return `${n.title}: "Bende daha var. Birkaç güne konuşuruz."`;
     const price = Math.round((STUFF[k].price * 1.7) / 5) * 5;
+    if (n.money < price) return `${n.title} ceplerini yokladı, başını salladı: o kadar parası yok.`;
+    n.money = r2(n.money - price);
+    (l.buyers ??= {})[n.id] = m;
     p.inv[k] = has(p, k) - 1;
     if (p.inv[k] <= 0) delete p.inv[k];
     p.money = r2(p.money + price);
@@ -259,17 +272,22 @@ export function crimeAct(w: World, svc: string, id: string): string {
       return arrest(w, `Bekçi düdüğü çaldı: ${SHOP_NAME[shop]} kapısında suçüstü yakalandın.`);
     }
     p.energy = Math.max(0, p.energy - 12);
-    if (rnd(w) < clamp(0.5 + p.stats.guc / 220 + l.racon / 300, 0.3, 0.9)) {
-      const got = rint(w, 600, 2600);
+    // a shop learns from one night: a new lock, a lamp, a till emptied at closing
+    const again = wary(w, shop),
+      hand = series(w);
+    (l.shops ??= {})[shop] = m;
+    if (rnd(w) < clamp(0.5 + p.stats.guc / 220 + l.racon / 300 - (again ? 0.25 : 0), 0.2, 0.9)) {
+      const full = rint(w, 600, 2600),
+        got = again ? Math.round(full * 0.14) : full;
       p.money = r2(p.money + got);
-      l.racon = clamp(l.racon + 4, 0, 100);
+      l.racon = clamp(l.racon + (again ? 1 : 4), 0, 100);
       bump(p, "maneviyat", -3);
-      // found in the morning: prints, a neighbour who heard something
-      record(w, "soygun", seen ? 0.7 : 0.25, seen ? 22 : 9);
-      say(w, m + 1, `${SHOP_NAME[shop]} gece soyulmuş; kasa boşaltılmış. Polis parmak izi alıyor.`);
-      return `Kepenk gıcırdayarak açıldı. Kasadan ${tl(got)} aldın ve karanlığa karıştın.`;
+      // found in the morning: prints, a neighbour who heard something, and the same crowbar marks as last time
+      record(w, "soygun", Math.min(0.85, (seen ? 0.7 : 0.25) + hand * 0.08), (seen ? 22 : 9) + hand * 2);
+      say(w, m + 1, `${SHOP_NAME[shop]} gece soyulmuş; ${again ? "kasada bozukluktan başka bir şey yokmuş" : "kasa boşaltılmış"}. Polis parmak izi alıyor.`);
+      return again ? `Kepenk açıldı, kasa açıktı: içinde ${tl(got)} bozukluk ve "Bir daha gelme" yazan bir kâğıt.` : `Kepenk gıcırdayarak açıldı. Kasadan ${tl(got)} aldın ve karanlığa karıştın.`;
     }
-    record(w, "soygun", 0.5, 18);
+    record(w, "soygun", Math.min(0.9, 0.5 + hand * 0.08), 18);
     say(w, m + 1, `${SHOP_NAME[shop]} kepengini gece zorlamışlar; alarm çalınca kaçmışlar.`);
     return "Kepenk açılmadı, alarm ötmeye başladı. Kaç!";
   }
@@ -427,6 +445,16 @@ export function crimeMinute(w: World, m: number): void {
     }
     return;
   }
+  // in the morning the station goes through its files: what nobody can prove is shelved in time, and a thick one is read again
+  if (todOf(m) === hm(10) && l.charges.length && !l.trial) {
+    l.charges = l.charges.filter((c) => m - c.m < (c.proof < 0.5 ? 75 : 150) * DAY);
+    const file = fileWeight(w);
+    if (file > 1.2 && rnd2(w) < Math.min(0.16, (file - 1.2) * 0.04)) {
+      l.heat = clamp(l.heat + 17, 0, 100);
+      say(w, m, `Karakolda ${p.name} adına açılan dosyaları yan yana koymuşlar.`);
+      if (!w.convo) w.toast = { text: "Karakolda dosyaların yan yana konmuş; seni soruyorlar.", tick: w.tick };
+    }
+  }
   if (l.heat <= 0) return;
   // a quiet day takes the edge off; lying low at home helps more
   const inside = venueAt(p.x, p.y),
@@ -480,7 +508,7 @@ export function crimeView(w: World, svc: string): View {
       { title: "Haraç", note: "Racon, güç ve silah esnafı ikna eder. Haftada bir uğrayıp zarfı alırsın; biri konuşana kadar.", actions: [{ id: "harac", label: "Dükkânı korumana al", off: keeper ? (l.rackets[n!.id] ? "zaten ödüyor" : undefined) : "iş başında esnaf yok" }, { id: "topla", label: "Haftalığı topla", off: n && l.rackets[n.id] ? (m >= l.rackets[n.id] ? undefined : "bu hafta ödedi") : "sana ödeyen biri değil" }] },
       { title: "Mal satmak", note: "Herkes alıcı değildir; yanlış kişiye teklif edersen ihbar edilirsin. Üstünde çok malla yakalanırsan suç ticarete döner.", actions: carried.length ? carried.map((k) => ({ id: `sat:${k}`, label: `${STUFF[k].label} sat · ${tl(Math.round((STUFF[k].price * 1.7) / 5) * 5)} (${has(p, k)} var)`, off: none })) : [{ id: "sat:esrar", label: "Satacak malın yok", off: "önce mal bul" }] },
       { title: "Tekerlek", note: "Kilit Sokak'a bakar; levye ve karanlık yardım eder. Çalıntı araçla polisin yanından geçmek ayrı bir cesaret.", actions: [{ id: "arac", label: other ? `${nameOf(other)}${other.from ? ` (${w.npcs.find((q) => q.id === other.from)?.title ?? "biri"})` : ""} çal · %${Math.round(theftOdds(w, other, seen) * 100)}` : "Araç çal", off: other ? undefined : "yanında park etmiş araç yok" }] },
-      { title: "Gece işi", note: "Gece yarısından sonra kapalı bir dükkânın kapısında, levyeyle. Bekçi yakındaysa suçüstü.", actions: [{ id: "soygun", label: shop ? `${SHOP_NAME[shop]} kepengini aç` : "Dükkân soy", off: shop ? (has(p, "levye") ? undefined : "levyen yok") : "kapalı bir dükkânın kapısında değilsin" }] },
+      { title: "Gece işi", note: "Gece yarısından sonra kapalı bir dükkânın kapısında, levyeyle. Bekçi yakındaysa suçüstü.", actions: [{ id: "soygun", label: shop ? `${SHOP_NAME[shop]} kepengini aç${wary(w, shop) ? " · yeni kilit, boş kasa" : ""}` : "Dükkân soy", off: shop ? (has(p, "levye") ? undefined : "levyen yok") : "kapalı bir dükkânın kapısında değilsin" }] },
     ],
   };
 }

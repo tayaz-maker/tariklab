@@ -3,7 +3,7 @@ export { accusative, atTime, dative, genitive };
 import { tramArrive, tramMinute } from "./tram.ts";
 import { isWinter } from "../core/season.ts";
 import type { Cat, ConvoOpt, Npc, Player, World } from "../core/types.ts";
-import { rnd, rint, pick } from "../core/rng.ts";
+import { rnd, rint, rint2, pick } from "../core/rng.ts";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
 import { q25, r2, tl } from "../core/money.ts";
 import { WEARY_DAYS, bump, unwind } from "./stats.ts";
@@ -14,15 +14,15 @@ import { earn } from "./finance.ts";
 import { hold, wired } from "./vice.ts";
 import { coldNight, hasFlu, heated, heatingSeason, winterAwake } from "./winter.ts";
 import { buyGroceries, canHelpAtMarket, cook, groceryPrice, helpAtMarket, GROCERY_MEALS, GROCERY_PRICE, MARKET_HAND } from "./selvili.ts";
-import { loveAct, loveOptions } from "./life.ts";
-import { SERVICES, SPOTS, isOpen, canCross, roomAt, isGround, isSheltered, areaName, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
+import { RENTALS, loveAct, loveOptions } from "./life.ts";
+import { SERVICES, SPOTS, VENUES, isOpen, canCross, roomAt, isGround, isSheltered, areaName, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
 import * as L from "../world/lines.ts";
 import { isRaining, moving, say, visible } from "./npc.ts";
 import { nextFerry } from "./ferry.ts";
-import { gigDo, gigStop, meetTalk, numberOption, shiftOver, takeNumber } from "./phone.ts";
+import { gigDo, gigStop, meetTalk, numberOption, shiftOver, takeNumber, text as sms } from "./phone.ts";
 import { dismount, mount, nameOf, rideOf, rideTick, roadChoose, wheelsNear } from "./wheels.ts";
-import { guestChoose, guestOptions, homeComfort, houseDone, thingNear, doThing } from "./house.ts";
+import { guestChoose, guestOptions, homeComfort, houseDone, packUp, thingNear, doThing } from "./house.ts";
 import { clothesRemark, coldRate, wearMinute } from "./wear.ts";
 import { crewOptions, crewTalk } from "./crew.ts";
 import { aimOptions, aimTalk } from "./aims.ts";
@@ -94,6 +94,28 @@ function doorAssist(w: World, axis: "x" | "y", sign: number): void {
  * clear of the monument; the station lets them out at its own door. */
 const LET_OUT: Record<string, [number, number]> = { hastane: [24.5, 19.6], cezaevi: [24.5, 19.6], nezaret: [55.5, 20.6] };
 
+/** The body gives up before the player does: found where they fell, and woken on a ward two days later. */
+function collapse(w: World, m: number): void {
+  const p = w.player;
+  p.done.fell = (p.done.fell ?? 0) + 1;
+  bump(p, "saglik", 12);
+  hold(w, "hastane", 2 * DAY);
+  say(w, m, `${p.name} ${areaName(p.x, p.y)} civarında yığılıp kalmış; ambulans almış.`);
+  w.toast = { text: "Gözün karardı, yer yaklaştı. Gerisini siren hatırlıyor.", tick: w.tick };
+}
+/** Three hours on nothing: asleep on the spot, wherever that is. */
+function dropOff(w: World): void {
+  hold(w, "kaldirim", 300);
+  w.toast = { text: "Göz kapakların kepenk gibi indi. Olduğun yerde sızdın.", tick: w.tick };
+}
+function woken(w: World): void {
+  const p = w.player,
+    lost = venueAt(p.x, p.y) ? 0 : Math.min(Math.floor(p.money), rint2(w, 0, 45));
+  p.money = r2(p.money - lost);
+  bump(p, "moral", -5);
+  w.toast = { text: lost ? `Kaldırımda uyandın. Cebinden ${tl(lost)} eksilmiş; üstüne bir gazete örtmüşler, sağ olsunlar.` : "Boynun tutulmuş, yüzünde bir desen. Ama uyudun.", tick: w.tick };
+}
+
 /** Whoever finds themselves inside something (the ward used to let people out in the middle of the monument, and lives
  * saved there are stuck to this day) steps to the nearest clear place. */
 function stepClear(p: Player): void {
@@ -163,6 +185,7 @@ export function playerTick(w: World): void {
 
 export function playerMinute(w: World, m: number): void {
   const p = w.player;
+  rentMinute(w, m);
   if (p.sleepUntil && p.held) {
     // a cell feeds you badly and rests you worse; a ward mends you; a night out does neither
     if (p.held === "nezaret") {
@@ -173,7 +196,8 @@ export function playerMinute(w: World, m: number): void {
       p.energy = Math.min(100, p.energy + 0.2);
       p.hunger += (40 - p.hunger) * 0.01;
       bump(p, "saglik", 0.012);
-    } else if (p.held === "kurek") p.cold = Math.max(0, (p.cold ?? 0) - 2); // hard work keeps you warm
+    } else if (p.held === "kaldirim") p.energy = Math.min(60, p.energy + 0.17);
+    else if (p.held === "kurek") p.cold = Math.max(0, (p.cold ?? 0) - 2); // hard work keeps you warm
     if (p.held === "tramvay") tramMinute(w, m);
     if (m >= p.sleepUntil && p.held === "tramvay") {
       w.toast = { text: tramArrive(w), tick: w.tick };
@@ -196,6 +220,7 @@ export function playerMinute(w: World, m: number): void {
     if (m >= p.sleepUntil) {
       if (p.held === "cezaevi" || p.held === "nezaret") p.done.freedAt = m;
       w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun; hastane karşıda, vapurla döndün. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "idman" ? "İdman bitti. Ter içindesin; kolların ağır, kafan hafif." : p.held === "okey" ? "Masadan kalktın. Kulağında hâlâ taş sesi." : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : "Sokağa geri döndün.", tick: w.tick };
+      if (p.held === "kaldirim") woken(w);
       const out = LET_OUT[p.held!];
       if (out) {
         [p.x, p.y] = out;
@@ -255,6 +280,13 @@ export function playerMinute(w: World, m: number): void {
   } else if (p.cold) p.cold = 0;
   // the body and the mood keep their own accounts
   if (p.hunger >= 95) bump(p, "saglik", -0.02);
+  if (p.stats.saglik <= 3) return collapse(w, m);
+  if (p.energy > 0) {
+    if (p.done.drained) p.done.drained = 0;
+  } else if ((p.done.drained = (p.done.drained ?? 0) + 1) >= 180 && p.on === null) {
+    p.done.drained = 0;
+    return dropOff(w);
+  }
   // high spirits settle and low ones lift a little on their own; days on end with no moment for oneself wear them down
   bump(p, "moral", (65 - p.stats.moral) * 0.0001);
   const day = dayOf(m);
@@ -284,6 +316,11 @@ export function playerMinute(w: World, m: number): void {
     p.errand = null;
     w.toast = { text: `Geç kaldın: ${from.title} işi başkasına verdi.`, tick: w.tick };
   }
+}
+
+/** The first of the month comes whether the player is at home, on a ward or in a cell. */
+function rentMinute(w: World, m: number): void {
+  const p = w.player;
   if (m >= p.rent.due) {
     p.rent.due = nextMonthStart(dayOf(m)) * DAY + hm(20);
     // an owner-occupier owes nobody rent
@@ -291,6 +328,9 @@ export function playerMinute(w: World, m: number): void {
       if (!p.rent.owed) p.rent.since = m;
       p.rent.owed += p.home.rent;
       say(w, m, `Ayın biri, kira günü: ${LANDLORD_TITLE} aylık kirayı bekliyor (${tl(p.home.rent)}).`);
+      const months = Math.round(p.rent.owed / p.home.rent);
+      if (months === 2) sms(w, LANDLORD, "Evladım iki kira oldu. Ben de o parayla geçiniyorum. Üçüncüsü de böyle geçerse kilidi değiştiririm, kusura bakma.");
+      if (months >= 3) evict(w, m);
     }
   } else if (p.rent.owed && m - p.rent.since === 2 * DAY) {
     const lord = w.npcs.find((x) => x.id === LANDLORD)!;
@@ -298,6 +338,36 @@ export function playerMinute(w: World, m: number): void {
     bump(p, "itibar", -4);
     say(w, m, `${LANDLORD_TITLE} kirasını hâlâ alamamış; apartmanda konuşuluyor.`);
   }
+}
+/** Three rents behind: the lock is changed, the debt goes to the enforcement office, and there is a cellar for whoever has nowhere. */
+function evict(w: World, m: number): void {
+  const p = w.player,
+    lord = w.npcs.find((x) => x.id === LANDLORD)!,
+    inside = venueAt(p.x, p.y)?.id === homeId(w),
+    door = VENUES.find((v) => v.id === homeId(w))!.door!.out,
+    debt = p.rent.owed;
+  if (p.fin.icra) p.fin.icra.debt = r2(p.fin.icra.debt + debt);
+  else p.fin.icra = { debt, since: m, stage: 1 };
+  p.rent.owed = 0;
+  p.done.evicted = (p.done.evicted ?? 0) + 1;
+  lord.rel.player = Math.max(-100, (lord.rel.player ?? 0) - 30);
+  bump(p, "itibar", -10);
+  bump(p, "moral", -10);
+  if (p.home.tier !== 0) {
+    if (!p.held && p.seat) {
+      delete w.spots[p.seat];
+      p.seat = null;
+    }
+    packUp(w);
+    p.home = { kind: "kira", tier: 0, rent: RENTALS[0].rent, prop: null };
+    if (inside && !p.held) {
+      p.sleepUntil = 0;
+      [p.x, p.y] = [door[0] + 0.5, door[1] + 0.5];
+    }
+  }
+  say(w, m, `${LANDLORD_TITLE}, üç aydır kirasını alamadığı ${genitive(p.name)} kilidini değiştirmiş.`);
+  sms(w, LANDLORD, `Kilidi değiştirdim evladım. Eşyaların kutularda. Borcun ${tl(debt)}, icraya verdim; içim yanarak verdim.`);
+  w.toast = { text: `Kapının kilidi değişmiş. ${tl(debt)} kira borcun icrada; eşyaların kutularla bodrum kata indi. Orası ayda ${tl(RENTALS[0].rent)}.`, tick: w.tick };
 }
 
 // ---- what the player can do right now ---------------------------------------------------

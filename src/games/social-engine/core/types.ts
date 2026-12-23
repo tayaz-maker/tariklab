@@ -465,6 +465,10 @@ export type Law = {
   sold: number;
   /** What the player had on when they were last reported. */
   worn?: string;
+  /** When each shop was last broken into: it has a new lock since, and nothing is left in the till overnight. */
+  shops?: Record<string, number>;
+  /** When each buyer last bought: nobody buys twice in a row. */
+  buyers?: Record<string, number>;
 };
 export type Bet = { day: number; race: number; horse: number; stake: number };
 export type Blackjack = { stake: number; me: number[]; dealer: number[] };
