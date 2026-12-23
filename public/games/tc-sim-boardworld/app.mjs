@@ -859,9 +859,9 @@ function measureScene() {
     if (tools) frame.covered.push([tools.left, tools.top, tools.right, tools.bottom]);
   } else if (state) {
     if (strip) frame.top = Math.max(frame.top, strip.bottom);
-    // Held sideways, the card lies beside the free part of the map instead of below it.
+    // Held sideways, the card lies beside the free part of the map instead of below it: the larger part counts.
     const low = event || card;
-    if (low && low.right < w * 0.75) frame.left = low.right;
+    if (low && (w - low.right) * (h - frame.bottom - frame.top) > w * (low.top - frame.top)) frame.left = low.right;
     else if (low) frame.bottom = Math.max(frame.bottom, h - low.top);
     const slip = box($(".outcome-strip"));
     if (slip && tray && slip.bottom < tray.top) frame.bottom = h - slip.top;
