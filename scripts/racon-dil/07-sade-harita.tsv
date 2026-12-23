@@ -59,3 +59,5 @@ Komşu etkisi henüz sevk edilmedi.	Nothing has been sent to the neighbours yet.
 {0} kararı kabul edildi. {1}. {2}. {3#} kapanış kaldı	Decision taken: {0}. {1}. {2}. Sundays left: {3#}	Decyzja podjęta: {0}. {1}. {2}. Niedziel do końca: {3#}
 {0} kararı kabul edildi. {1}. {2}. {3}. {4#} kapanış kaldı	Decision taken: {0}. {1}. {2}. {3}. Sundays left: {4#}	Decyzja podjęta: {0}. {1}. {2}. {3}. Niedziel do końca: {4#}
 {0} kararı kabul edildi. {1}. {2}. {3}. {4}. {5#} kapanış kaldı	Decision taken: {0}. {1}. {2}. {3}. {4}. Sundays left: {5#}	Decyzja podjęta: {0}. {1}. {2}. {3}. {4}. Niedziel do końca: {5#}
+Bedelsiz	No cost	Bez kosztu
+Yatırım kademesi	Investment level	Poziom inwestycji
