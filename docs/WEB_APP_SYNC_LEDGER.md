@@ -2483,6 +2483,10 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/fetret-harita-kabartma-browser.mjs` (names against the interface boxes), `scripts/fetret-arayuz-v2-browser.mjs` (decision and menu with the keyboard only).
 - Native follow-up: no.
 
+### 2026-12-23 — FETRET publication note (#480)
+
+- Workers Builds refused main `529928c5` (#480): several sessions' test runs shared the machines, and the exact-main `ci.yml` run was still going when the build's 15-minute wait ended. This docs-only merge publishes that tree once the run has passed. No code changed; the release guard still requires this exact SHA's runs to pass.
+
 ## 2026-12-22 — ADDICTED v15.2: realism and consistency
 
 - **What:** a realism pass on `public/games/addicted/index.html` after the question "is it realistic enough?".
