@@ -375,14 +375,16 @@
     );
     var tehdit = tehditPuan >= 60 ? "yüksek" : tehditPuan >= 30 ? "orta" : "düşük";
     var firsat = [];
+    var sart = extra.sart || {};
+    var gerek = num(sart.is, 2);
     if (st.sahip === "bos")
-      firsat.push(num(extra.touch, 0) >= 2 ? "Tutulabilir · ₺4.500" : "İki iş sonrası tutulabilir");
+      firsat.push(num(extra.touch, 0) >= gerek ? "Tutulabilir · ₺" + num(sart.bedel, 4500).toLocaleString("tr-TR") : gerek === 2 ? "İki iş sonrası tutulabilir" : gerek + " iş sonrası tutulabilir");
     if (st.sahip === "rakip" && num(st.sadakatMahalle, 0) >= 45)
       firsat.push("İlişkiyle rakipten düşürülebilir");
     if (st.komsuYumusak) firsat.push("Komşular sende: sokak yumuşak");
     /* Haritada rozet yalnız gerçek fırsat için yanar; yatırım payı ayrıntıda kalır. */
     var rozet =
-      firsat.length > 0 && !(st.sahip === "bos" && num(extra.touch, 0) < 2 && firsat.length === 1);
+      firsat.length > 0 && !(st.sahip === "bos" && num(extra.touch, 0) < gerek && firsat.length === 1);
     if (st.sahip !== "rakip" && num(st.yatirim, 0) < YATIRIM_MAX) firsat.push("Yatırıma açık");
     var uyari = [];
     if (randevu) uyari.push("Rakip randevu verdi");

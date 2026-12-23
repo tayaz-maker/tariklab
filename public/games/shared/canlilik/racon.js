@@ -1,6 +1,6 @@
-/* Racon Manager — the block keeps talking while you count days. Cigarette smoke
- * at the edges, a buzzing sign over the café, rain on some days, headlights
- * through the window; street talk follows your cash, file, fear and name. */
+/* Racon Manager — the block keeps talking while you count days. The people of
+ * the 3D neighbourhood speak, and street talk follows your cash, file, fear and
+ * name; weather and light live in the block itself. */
 (function () {
   "use strict";
   const C = window.TarikCanlilik;
@@ -21,20 +21,11 @@
         c.m.kasa != null && c.m.kasa < 500 ? 0.4 : 0,
       ),
     thrive: (c) => (c.m.saygi >= 50 || c.m.nam >= 25 ? 0.6 : 0),
-    scenes: [
-      {
-        host: "#stage > .card:first-child",
-        speakZone: [0.55, 0.96],
-        type: "street",
-        minWidth: 600,
-        mask: "linear-gradient(to right, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.45) 35%, #000 70%)",
-        state: (c) => ({ wet: c.wet, heat: c.m.dosya || 0, night: true, neon: "#ff5a4f" }),
-      },
-    ],
     bubbles: {
       first: 9,
       every: [12, 22],
-      from: [{ scene: "street", tag: "scene" }],
+      // the 3D block marks where its people stand; see racon/mahalle.js
+      from: [{ sel: ".mh-agiz", tag: "scene" }],
       lines: [
         {
           tr: "Abi bir sigara var mı?",
@@ -122,7 +113,7 @@
       ],
     },
     accent: "#d6b07a",
-    bandBelow: ["header.top"],
+    bandBelow: [".top"],
     metrics: [{ sel: "#top-meta > span:nth-child(n+3)" }, { sel: "#side .barrow > .lbl" }],
     ids: {
       kasa: /^₺|₺\s?\d/,
@@ -155,8 +146,8 @@
               pl: "Ta sama kawiarnia, ale stoliki rozdaje się od nowa.",
             },
     },
-    enter: ["#stage > .card", "#stage .row", "#stage .split > *", "#side .card"],
-    flash: ["#stage > .card:first-child", "#feedback"],
+    // screens bring their own entrances (racon/kopru.js)
+    flash: ["#feedback"],
     breathe: [{ sel: "#btn-ilerlet", when: (ctx) => ctx.turn != null && ctx.unread === 0 }],
     read(ctx, $) {
       const stamp = $.text($.$("#top-meta > span:nth-child(2)"));
@@ -188,21 +179,24 @@
         ].findIndex((d) => stamp.toUpperCase().includes(d)) % 7,
       );
       ctx.wet = week > 0 && C.seeded(week * 7 + day) < 0.3;
-      ctx.unread = $.$$("#stage .row .unread").length;
+      ctx.unread = $.$$("#stage .zarf .unread").length;
     },
-    ambient: [
-      { kind: "smoke", count: 6, opacity: 0.85, color: "rgba(205, 198, 186, 0.16)" },
-      { kind: "neon", opacity: 0.9, color: "rgba(255, 92, 72, 0.12)" },
-      { kind: "sweep", every: [34, 72], color: "rgba(255, 228, 176, 0.08)" },
-      { kind: "rain", count: 34, opacity: 0.55, when: (c) => c.wet },
-      { kind: "vignette", opacity: 0.9, color: "rgba(0, 0, 0, 0.32)" },
-    ],
+    // rain, lamps and smoke belong to the block itself; the page only keeps a
+    // faint veil of cigarette smoke
+    ambient: [{ kind: "smoke", count: 3, opacity: 0.5, color: "rgba(205, 198, 186, 0.1)" }],
     pulse: {
       title: { tr: "MAHALLEDEN", en: "FROM THE BLOCK", pl: "Z DZIELNICY" },
       icon: "🚬",
-      where: "bottom-right",
-      offset: () => (window.innerWidth > 900 ? { right: 260 } : null),
-      quiet: "#menu.open, .menu-layer.open",
+      // on a phone the bottom belongs to buttons, so the street speaks from under the top bar
+      where: () => (window.innerWidth <= 900 ? "top-right" : "bottom-right"),
+      offset: () => {
+        if (window.innerWidth > 1280) return { right: 306 };
+        const bar = window.innerWidth <= 900 && document.querySelector("#app .top");
+        return bar ? { top: Math.round(bar.getBoundingClientRect().bottom + 8), right: 10 } : null;
+      },
+      above: ["#nav"],
+      quiet:
+        "#menu:not(.hide), #app[data-sinema], #app[data-kip=harita], #app[data-kip=toren], #app[data-kip=son], #nav.acik, .side.open",
       first: 5,
       every: [16, 30],
       lines: [
