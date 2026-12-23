@@ -65,10 +65,11 @@ export class Gallery {
     this.shots = {};
   }
 
-  /** Whether the device has a share menu that takes this very file. */
-  canSend(shot) {
+  /** Whether the device has a share menu that takes such a file; asked with an empty one while the picture is still drawn. */
+  canSend(kind) {
+    const type = kind === "card" ? "png" : "gif";
     try {
-      return !!(shot?.file && navigator.canShare?.({ files: [shot.file] }));
+      return !!navigator.canShare?.({ files: [this.shots[kind]?.file || new File([" "], `hanedanian.${type}`, { type: `image/${type}` })] });
     } catch {
       return false;
     }

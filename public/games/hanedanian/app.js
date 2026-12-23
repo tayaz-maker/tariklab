@@ -504,7 +504,7 @@ function pictureSheet(kind) {
     none = kind === "film" && years.length < 2;
   if (!none && !gallery.shot(s, kind)) queueMicrotask(() => void gallery.make(s, map, kind));
   const picture = gallery.shot(s, kind);
-  return shareSheet({ kind, picture, none, from: years[0]?.y, canSend: gallery.canSend(picture), touch: finger.matches });
+  return shareSheet({ kind, picture, none, from: years[0]?.y, canSend: gallery.canSend(kind), touch: finger.matches });
 }
 function renderDialog({ keep = false } = {}) {
   const sheet = currentSheet(),

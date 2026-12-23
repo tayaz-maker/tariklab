@@ -809,6 +809,13 @@ button:active:not(:disabled, [aria-disabled="true"]), .radio:active > span, .car
   .welcome-text { width: 60%; margin-top: 0; padding: 16px 20px; min-height: 100%; }
   .welcome h1 { font-size: 46px; }
   .kinds { grid-template-columns: repeat(4, 1fr); }
+  /* A low screen: the picture stands beside its buttons and is seen whole. */
+  .sharing .dialog-body { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) auto; gap: 10px 16px; padding-bottom: 14px; }
+  .sharing .kindrow { grid-template-columns: 1fr; }
+  .sharing .picture { --room: calc(100dvh - 116px); grid-area: 1 / 2 / 4 / 3; aspect-ratio: 0.8; padding: 0; }
+  .sharing .picture:not(:has(img)) { padding: 0 12px; }
+  .sharing .picture progress { width: 130px; }
+  .sharing .dialog-foot { grid-column: 1; align-self: end; position: static; margin: 0; padding: 0; background: none; justify-content: flex-start; }
 }
 /* Fingers need more room than a mouse. */
 @media (pointer: coarse) {
