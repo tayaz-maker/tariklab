@@ -2573,6 +2573,14 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15e.py`. What only a real phone can show is listed in `docs/addicted/README.md` and is not claimed here.
 - Native follow-up: no.
 
+## 2026-12-23 — Release guard: a merge does not wait for checks its pull request already passed
+
+- **Why:** ten production builds in a row were refused after 01:57 UTC. Nothing had failed; with six sessions sharing the runners, main's own checks took 22 to 44 minutes and the guard waits 15.
+- **What:** `scripts/release-wait.mjs` (`testedTwin`) looks for the pull request head with the same Git tree as main. If the newest `ci`, `tc-job-start-outcome` and `boardworld-quality` runs of that head all passed, the build publishes at once. Otherwise it waits for main's own checks as before.
+- **Still refused:** a moved main, a failed main check, another tree, a branch that was not up to date, a fork, a missing, failed or cancelled check. Main's own checks still run after every merge.
+- **For every session:** a separate "publication note" pull request is no longer needed to publish a merge.
+- Native follow-up: no.
+
 ## 2026-12-23 — Racon Manager: living neighbourhood, drawn crew, new screens, crew fit and ten new stories
 
 - **What:** `public/games/racon/` gets a new look on every screen. The six streets are one small 3D model that lives behind the whole page: people, traffic, boats, weather, dusk and night, street plates that name the owner. Each screen looks at its own corner of it; jobs and face-offs are played in the street where they happen; the start screens (menu, nickname on the shop sign, origin, first night) use the same block.
