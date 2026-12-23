@@ -43,6 +43,9 @@ import { EXPANSION_EVENTS, EXPANSION_CALLBACK_EVENTS, applyExpansionResolution }
 import { LIFE_ECHO_EVENTS, LIFE_ECHO_CALLBACK_EVENTS, applyLifeEchoResolution, ensureLifeEchoState } from "./life-echo-events.js?v=10";
 import { LIFE_DEPTH_EVENTS, applyLifeDepthResolution } from "./life-depth.js?v=10";
 import { LIFE_CONTENT_EVENTS, applyLifeContentResolution } from "./life-content.js?v=10";
+import { donemeUygun, olayYeri } from "./olay-yeri.js?v=10";
+import { isDetained } from "./risk-layer.js?v=10";
+import { isServing } from "./askerlik.js?v=10";
 
 // Reuse durable seen/cooldown memory: a story needs a new, player-known
 // development after its last resolution, not merely another elapsed cooldown.
@@ -1455,7 +1458,23 @@ export function getEventDefinition(eventId) {
   return EVENT_DEFINITIONS.find((event) => event.id === eventId) || null;
 }
 
+/** In the barracks or in custody, life at home and at work goes on without the player. */
+export const isAway = (state) => isServing(state) || isDetained(state);
+
+// A story the player already knows comes back less and less often: twice at its
+// own pace, then every return waits longer, up to eight times the first gap.
+// Chains, promises and due cases are queued directly and never pass through here.
+const ECHO_LIMIT = 8;
+function stillFresh(state, definition) {
+  const echo = state.flags.eventEcho?.[definition.id];
+  if (!echo || echo.count < 2) return true;
+  const gap = definition.cooldownWeeks || 12;
+  return state.time.absoluteWeek >= echo.week + Math.round(gap * Math.min(ECHO_LIMIT, 1 + (echo.count - 1) * 0.6));
+}
+
 function isEligible(state, definition) {
+  if (isAway(state) || !donemeUygun(definition.id, state.time.year)) return false;
+  if (!stillFresh(state, definition)) return false;
   if (definition.depth2 && state.flags.depth2Enabled !== true) return false;
   if (definition.depth3 && state.flags.depth3Enabled !== true) return false;
   if (definition.repeat === "once" && state.events.seen.includes(definition.id)) return false;
@@ -1710,6 +1729,10 @@ export function resolveEvent(state, choiceId) {
   if (definition.social3D) state.flags.lastSocial3DWeek = state.time.absoluteWeek;
   state.flags.lastEventResolvedWeek = state.time.absoluteWeek;
   if (!state.events.seen.includes(definition.id)) state.events.seen.push(definition.id);
+  if (definition.repeat !== "once") {
+    const echoes = (state.flags.eventEcho ||= {});
+    echoes[definition.id] = { count: (echoes[definition.id]?.count || 0) + 1, week: state.time.absoluteWeek };
+  }
   if (definition.repeat === "cooldown")
     state.events.cooldowns[definition.id] = state.time.absoluteWeek + definition.cooldownWeeks;
   if (active.sourceCaseId) {
@@ -1740,6 +1763,8 @@ export function processDueOpenCases(state) {
   const triggered = [];
   for (const openCase of state.openCases) {
     if (openCase.status === "pending" && openCase.dueWeek <= state.time.absoluteWeek) {
+      if (!donemeUygun(openCase.eventId, state.time.year)) { openCase.status = "resolved"; continue; }
+      if (isAway(state) && olayYeri(openCase.eventId).yer !== "resmi") continue; // it waits until the player is back
       if (enqueueEvent(state, openCase.eventId, openCase.id)) {
         openCase.status = "triggered";
         triggered.push(openCase.id);

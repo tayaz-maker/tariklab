@@ -50,6 +50,7 @@ function legacyTrack(state) {
 
 function windowOpen(state, { tecil = false } = {}) {
   if (state.lifetime?.death || legacyTrack(state) || isServing(state)) return false;
+  if (state.player?.gender === "woman") return false;
   const age = state.player?.age || 0;
   if (age < 18 || age > 25) return false;
   if ((state.time?.absoluteWeek || 1) < 8 || state.time?.weekOfMonth !== 1) return false;

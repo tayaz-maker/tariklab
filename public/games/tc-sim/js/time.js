@@ -41,7 +41,7 @@ import {
   updateRelationship,
 } from "./state.js?v=10";
 import { applyRelationshipDelta, markMeaningfulContact } from "./social.js?v=10";
-import { activateNextEvent, enqueueEvent, processDueOpenCases, hasEligiblePoolEvent } from "./events.js?v=10";
+import { activateNextEvent, enqueueEvent, isAway, processDueOpenCases, hasEligiblePoolEvent } from "./events.js?v=10";
 import { attachLifeDossier, processLifeDepthWeek, recordLifeDecision } from "./life-depth.js?v=10";
 import { processDecisionNetworkWeek } from "./decision-network.js?v=10";
 import { processScenarioWeek } from "./historical-scenarios.js?v=10";
@@ -666,7 +666,7 @@ export function advanceWeek(state) {
   expireMilitaryObligation(state);
   updatePerceivedIdentity(state);
   let contentId = null;
-  if (!state.events.queue.length && !state.events.active) {
+  if (!state.events.queue.length && !state.events.active && !isAway(state)) {
     contentId = takeDueLifeContent(state);
     if (!contentId && (shouldOfferLifeContent(state) || !hasEligiblePoolEvent(state))) contentId = pickLifeContentOrganic(state);
   }

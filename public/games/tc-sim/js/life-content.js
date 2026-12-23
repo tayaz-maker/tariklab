@@ -2,6 +2,7 @@
 import { economyCausality, ensureLifeDepthState, getLifePhase } from "./life-depth.js?v=10";
 import { addNpcMemory } from "./state.js?v=10";
 import { hasNpcMemory } from "./social.js?v=10";
+import { donemeUygun } from "./olay-yeri.js?v=10";
 
 const cap = (rows, n) => (Array.isArray(rows) ? rows.slice(-n) : []);
 const unique = (rows, key = (row) => row.id) => {
@@ -38,7 +39,7 @@ export const ACTOR_VOICES = {
     rhythm: "kısa cümle, soru yok",
     money: "hesabı yüksek sesle yapar",
     crisis: "önce yemek koyar, sonra konuşur",
-    line: ["Kızım bak, baban karışmaz ama ben karışırım.", "Listen: your father will not interfere, I will."],
+    line: ["Bak evladım, baban karışmaz ama ben karışırım.", "Listen: your father will not interfere, I will."],
   },
   baba: {
     rhythm: "tek satır, 'bak' ile başlar",
@@ -1357,7 +1358,7 @@ const CHAINS = [
         id: "lc_anne_ask", stage: 1, organic: true, minWeek: 14, needActor: "anne",
         tags: ["family", "finance"],
         title: "Annen, sayı, utanç yok",
-        text: "Kızım bak, baban karışmaz ama ben karışırım. Bu ay bir yer bağlanacak. Rakam söylemiyor, söylüyor.",
+        text: "Bak evladım, baban karışmaz ama ben karışırım. Bu ay bir yer bağlanacak. Rakam söylemiyor, söylüyor.",
         enTitle: "Mum, a number, no shame", enText: "Listen: your father will not interfere, I will. Something has to be tied this month. She is not saying the number, and she is.",
         choices: [
           choice("give", "Ver, sorma", "Give it, do not ask", "Nakit iner; hatıra kalır", { money: -2000, reason: "Aile desteği", relationships: { anne: 7, baba: 2 }, memory: "Annenin sıkışmasına sordurmadan destek oldun." }, {
@@ -3008,6 +3009,7 @@ export function pickLifeContentOrganic(state) {
     (row) =>
       row.organic &&
       !state.events.seen.includes(row.id) &&
+      donemeUygun(row.id, state.time?.year) &&
       typeof row.organicCheck === "function" &&
       row.organicCheck(state),
   );
@@ -3048,6 +3050,7 @@ export function takeDueLifeContent(state) {
     if (due.expectedHomeId && state.household?.homeId !== due.expectedHomeId) continue;
     if (due.requiresAdultChild && !hasAdultChild(state)) continue;
     if (!LIFE_CONTENT_EVENTS.some((row) => row.id === due.eventId)) continue;
+    if (!donemeUygun(due.eventId, state.time?.year)) continue;
     return due.eventId;
   }
 }

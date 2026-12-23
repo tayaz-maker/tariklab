@@ -1,0 +1,140 @@
+/**
+ * The other places of a life: one small set for every kind of story. Same kit,
+ * same light and same people as the living room; each set says where the player
+ * stands, where the other person stands and what the camera looks at.
+ */
+import { canvas, duvar, mix, parquet } from "./doku.js";
+import * as E from "./esya.js";
+
+const RY = Math.PI / 2, font = (size, weight = 800) => `${weight} ${size}px Besley, Georgia, serif`;
+// ---- printed things, numbers and pictures only: they read the same in every language ----
+const tahta = () => canvas(512, 256, (g, w, h) => { g.fillStyle = "#2f5647"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(255,255,255,.82)"; g.fillStyle = "rgba(255,255,255,.86)"; g.lineWidth = 5; g.font = font(52, 600); g.fillText("x² + 7x = 18", 40, 82); g.beginPath(); g.moveTo(330, 210); g.lineTo(330, 60); g.moveTo(320, 200); g.lineTo(480, 200); g.moveTo(334, 190); g.bezierCurveTo(390, 180, 400, 100, 470, 76); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(100, 170, 46, 0, 7); g.moveTo(100, 170); g.lineTo(146, 170); g.stroke(); g.fillStyle = "rgba(255,255,255,.07)"; for (let i = 0; i < 26; i++) g.fillRect((i * 67) % w, (i * 41) % h, 90, 14); });
+const harita = () => canvas(256, 160, (g, w, h) => { g.fillStyle = "#bfd9df"; g.fillRect(0, 0, w, h); g.fillStyle = "#e3cf98"; g.beginPath(); g.moveTo(22, 58); g.bezierCurveTo(60, 40, 96, 34, 140, 44); g.bezierCurveTo(180, 34, 220, 46, 238, 66); g.bezierCurveTo(240, 92, 222, 108, 190, 106); g.bezierCurveTo(170, 122, 140, 112, 120, 124); g.bezierCurveTo(84, 126, 62, 112, 34, 112); g.bezierCurveTo(16, 100, 14, 74, 22, 58); g.fill(); g.strokeStyle = "#9d7f45"; g.lineWidth = 2; g.stroke(); g.fillStyle = "#c8161d"; for (const [x, y] of [[62, 56], [112, 74], [34, 88]]) { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } });
+const siraNo = () => canvas(256, 128, (g, w, h) => { g.fillStyle = "#171416"; g.fillRect(0, 0, w, h); g.fillStyle = "#ff3b2f"; g.font = "700 92px 'Libre Franklin', sans-serif"; g.textAlign = "center"; g.fillText("184", w / 2, 98); });
+const grafik = () => canvas(192, 144, (g, w, h) => { g.fillStyle = "#fbfaf4"; g.fillRect(0, 0, w, h); g.fillStyle = "#cfd8dd"; for (let i = 1; i < 5; i++) g.fillRect(14, i * 27, w - 28, 2); [44, 62, 54, 86, 104].forEach((v, i) => { g.fillStyle = i === 4 ? "#c8161d" : "#3f6277"; g.fillRect(24 + i * 32, 130 - v, 20, v); }); });
+const menu = () => canvas(192, 256, (g, w, h) => { g.fillStyle = "#26302d"; g.fillRect(0, 0, w, h); g.fillStyle = "rgba(255,255,255,.85)"; for (let i = 0; i < 7; i++) { g.fillRect(20, 62 + i * 26, 60 + ((i * 37) % 44), 6); g.font = font(18, 700); g.fillText(`${15 + ((i * 13) % 60)}`, 146, 70 + i * 26); } g.beginPath(); g.arc(96, 30, 13, 0, 7); g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 4; g.stroke(); });
+const arti = () => canvas(96, 96, (g) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, 96, 96); g.fillStyle = "#1f8a5b"; g.fillRect(38, 14, 20, 68); g.fillRect(14, 38, 68, 20); });
+const tabela = (a, b) => canvas(384, 72, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; g.beginPath(); g.arc(44, 36, 20, 0, 7); g.fill(); g.fillRect(84, 22, 210, 12); g.fillRect(84, 42, 130, 9); });
+const durakLevha = () => canvas(96, 128, (g, w, h) => { g.fillStyle = "#1f4f8c"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.fillRect(16, 16, 64, 44); g.fillStyle = "#1f4f8c"; g.fillRect(22, 22, 22, 16); g.fillRect(52, 22, 22, 16); g.fillStyle = "#fff"; g.font = "800 38px 'Libre Franklin', sans-serif"; g.textAlign = "center"; g.fillText("15", w / 2, 108); });
+const asfalt = () => canvas(512, 512, (g, w, h) => { g.fillStyle = "#74736f"; g.fillRect(0, 0, w, h); for (let i = 0; i < 5200; i++) { g.fillStyle = `rgba(${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},.05)`; g.fillRect((i * 97) % w, (i * 57 + (i >> 5) * 13) % h, 2, 2); } });
+const kaldirim = () => canvas(256, 256, (g, w, h) => { g.fillStyle = "#b7b0a3"; g.fillRect(0, 0, w, h); for (let y = 0; y < 8; y++) for (let x = 0; x < 5; x++) { const v = ((x * 7 + y * 13) % 9) / 9; g.fillStyle = `rgb(${188 + v * 18},${181 + v * 16},${168 + v * 16})`; g.fillRect(x * 64 - (y % 2) * 32 + 2, y * 32 + 2, 60, 28); } });
+
+// ---- parts several places share ----
+const koltukSira = (b, n, colour) => { for (let i = 0; i < n; i++) b.at([0, 0, i * 0.52], 0, () => { b.box("parlak", colour, [0.44, 0.05, 0.42], [0, 0.42, 0], { r: 0.02 }); b.box("parlak", colour, [0.05, 0.42, 0.42], [-0.21, 0.46, 0], { r: 0.02, rot: [0, 0, 0.12] }); }); b.bar("metal", 0x8b9194, [[0, 0.38, -0.2], [0, 0.38, n * 0.52 - 0.32]], 0.02); for (const z of [0, (n - 1) * 0.52]) for (const x of [-0.16, 0.16]) b.bar("metal", 0x8b9194, [[0, 0.38, z], [x, 0, z]], 0.014); };
+const yuvarlakMasa = (b, top = 0x6b4a30, r = 0.36) => { b.rod("ahsap", top, r, 0.035, [0, 0.72, 0], { sides: 28 }); b.rod("metal", 0x2a2b2d, 0.026, 0.72, [0, 0, 0]); b.rod("metal", 0x2a2b2d, 0.2, 0.022, [0, 0, 0], { sides: 22 }); };
+const sarkit = (b, x, z, colour, y = 1.86) => { b.bar("metal", 0x2a2b2d, [[x, 2.58, z], [x, y + 0.14, z]], 0.006); b.turn("abajur", colour, [[0.03, 0.16], [0.06, 0.13], [0.17, 0]], [x, y, z], { sides: 20 }); b.ball("isik", 0xffe2a8, 0.05, [x, y + 0.03, z]); };
+const kirmizi = 0xb4322c, sehirCephe = (b, kit, { wall, dukkan = 0x2f6f53, x0 = -2.65, w = 5.3 }) => {
+  // An apartment block of three plastered floors with a shop at the bottom.
+  b.box("mat", wall, [w, 2.6, 0.16], [x0 + w / 2, 0, -2.33], { r: 0.004 }); b.box("mat", mix(wall, 0xffffff, 0.35), [w + 0.02, 0.07, 0.2], [x0 + w / 2, 1.42, -2.3], { r: 0.006 });
+  for (const x of [-2.1, -1.0, 0.1, 1.2, 2.2]) { b.box("emaye", 0xf4f1ea, [0.62, 0.78, 0.03], [x, 1.62, -2.24], { r: 0.008 }); b.box("cam", 0x7da0ad, [0.52, 0.68, 0.02], [x, 1.67, -2.225], { r: 0.004 }); b.box("mat", 0x5f86a0, [0.52, 0.66, 0.008], [x, 1.68, -2.236], { r: 0.002 }); b.box("mat", 0x8a8f8a, [0.7, 0.03, 0.12], [x, 1.58, -2.2], { r: 0.004 }); }
+  E.saksi(b, [-1.0, 1.61, -2.18], "sardunya", 0.7); E.saksi(b, [2.2, 1.61, -2.18], "sardunya", 0.7);
+  b.box("mat", 0x3a3f42, [2.3, 1.18, 0.05], [-1.2, 0, -2.23], { r: 0.004 }); b.sheet("vitrin", 0xffffff, 2.14, 1.0, [-1.2, 0.58, -2.2]); b.sheet(kit.kagit("tabela", () => tabela("#7c1d22", "#f4d9a4")), 0xffffff, 2.3, 0.3, [-1.2, 1.28, -2.195]);
+  for (let i = 0; i < 10; i++) b.box("kumas", i % 2 ? 0xf4efe4 : dukkan, [0.23, 0.02, 0.56], [-2.235 + i * 0.23, 1.1, -1.94], { r: 0.003, rot: [0.42, 0, 0] });
+  b.box("ahsap", 0x4d3323, [0.78, 1.26, 0.06], [1.2, 0, -2.23], { r: 0.008 }); b.box("cam", 0x8fb0bb, [0.3, 0.5, 0.02], [1.2, 0.62, -2.19], { r: 0.004 }); for (let i = 0; i < 8; i++) b.box("parlak", i === 3 ? kirmizi : 0xd9d2c0, [0.05, 0.03, 0.012], [1.72 + (i % 2) * 0.07, 0.72 + (i >> 1) * 0.05, -2.24], { r: 0.003 });
+};
+const agac = (b, x, z, s = 1) => b.at([x, 0, z], 0, () => { b.rod("mat", 0x6b4a33, 0.06, 1.1, [0, 0, 0], { r2: 0.04, sides: 9 }); for (const [dx, y, dz, r] of [[0, 1.5, 0, 0.46], [0.26, 1.3, 0.12, 0.32], [-0.24, 1.34, 0.1, 0.34], [0.04, 1.85, 0.02, 0.32]]) b.ball("yaprak", 0x5f8a4a, r, [dx, y, dz], { w: 14, h: 10, jitter: 0.05 }); b.rod("mat", 0x8f897c, 0.3, 0.05, [0, 0, 0], { sides: 18 }); }, s);
+const lamba = (b, x, z) => { b.bar("emaye", 0x2f3a36, [[x, 0, z], [x, 2.3, z], [x + 0.14, 2.46, z], [x + 0.42, 2.44, z]], 0.03); b.ball("isik", 0xffe2a8, 0.08, [x + 0.44, 2.38, z], { scale: [1.3, 0.6, 1] }); };
+const raf = (b, x, z, len, tones, turn = 0) => b.at([x, 0, z], turn, () => { b.box("mat", 0xe5e3dc, [len, 0.1, 0.4], [0, 0, 0]); for (const s of [-1, 1]) b.box("mat", 0xcfd3d2, [0.03, 1.5, 0.38], [s * (len / 2 - 0.015), 0, 0], { r: 0.006 }); for (let l = 0; l < 4; l++) { b.box("mat", 0xf3f1ea, [len, 0.025, 0.36], [0, 0.12 + l * 0.38, 0], { r: 0.004 }); b.box("parlak", 0xc8161d, [len, 0.05, 0.01], [0, 0.1 + l * 0.38, 0.185], { r: 0.002, shade: 0 }); const n = Math.floor(len / 0.15); for (let i = 0; i < n; i++) { const h = 0.16 + ((i * 7 + l * 5) % 5) * 0.024; b.box("mat", tones[(i + l * 2) % tones.length], [0.115, h, 0.2], [-len / 2 + 0.1 + i * 0.15, 0.145 + l * 0.38, 0.02], { r: 0.008, jitter: 0.05 }); } } });
+
+/** wall, wall2 and floor replace those of the home; `acik` means open air. */
+export const MEKAN = {
+  is: {
+    renk: { wall: 0xc3cdd2, wall2: 0xa9b6bd, paper: "duz", floor: "duz", floorTone: 0xa9875f, frame: "beyaz" }, sen: { x: 0.95, z: 0.62, face: -2.2, pose: "ayakta" }, kim: { x: -0.35, z: -0.92, face: 0.62, pose: "yaz", ayak: "ayakta" }, bak: [0.2, 1.0, -0.3, 0.34],
+    kur(b, kit) {
+      b.at([-0.1, 0, -0.52], 0.62 - Math.PI / 2 + RY, () => { b.box("ahsap", 0x5a3a28, [1.5, 0.045, 0.72], [0, 0.72, 0.1], { r: 0.012 }); for (const s of [-1, 1]) b.box("ahsap", 0x4d3222, [0.04, 0.72, 0.64], [s * 0.7, 0, 0.1], { r: 0.006 }); b.box("ahsap", 0x55372a, [1.38, 0.5, 0.02], [0, 0.2, 0.4], { r: 0.004 }); b.box("parlak", 0x25272b, [0.46, 0.3, 0.02], [-0.36, 0.86, 0.12], { r: 0.008, rot: [0, Math.PI, 0] }); b.box("parlak", 0x25272b, [0.05, 0.1, 0.05], [-0.36, 0.765, 0.12]); E.kitapYigini(b, [0.5, 0.765, 0.16], 3); E.cay(b, 0.2, 0.765, 0.0); b.box("mat", 0xfbfaf4, [0.21, 0.01, 0.29], [0.0, 0.765, 0.22], { r: 0.002, rot: [0, 0.2, 0] }); });
+      b.at([-0.62, 0, -1.24], 0.62, () => { b.box("deri", 0x26282c, [0.54, 0.1, 0.5], [0, 0.42, 0], { r: 0.04 }); b.box("deri", 0x26282c, [0.54, 0.74, 0.1], [0, 0.5, -0.24], { r: 0.045 }); b.rod("metal", 0x9aa0a3, 0.03, 0.42, [0, 0, 0]); });
+      b.at([0.5, 0, -2.06], 0, () => E.raflik(b, { frame: "beyaz", books: 4 })); b.at([1.72, 0, -2.02], 0, () => E.dolapMetal(b, { colour: 0x8f9a9c, n: 2 })); E.saksi(b, [-2.3, 0, -1.9], "deve", 1.35, 0x8c5a3c);
+      b.box("ahsap", 0xe9e4d6, [0.98, 0.74, 0.02], [-0.62, 1.42, -2.24], { r: 0.006 }); b.sheet(kit.kagit("grafik", grafik), 0xffffff, 0.9, 0.66, [-0.62, 1.79, -2.226]);
+      b.at([-2.2, 0, 1.45], RY, () => { b.box("ahsap", 0xe6dfd0, [1.2, 0.04, 0.6], [0, 0.72, 0]); for (const s of [-1, 1]) b.box("mat", 0xd9d5c8, [0.04, 0.72, 0.52], [s * 0.55, 0, 0]); b.box("parlak", 0x25272b, [0.5, 0.31, 0.02], [0, 0.86, -0.12]); b.sheet("bilgisayar", 0xffffff, 0.46, 0.27, [0, 1.015, -0.108]); b.box("parlak", 0x25272b, [0.34, 0.012, 0.12], [0, 0.762, 0.12]); });
+      b.at([-1.5, 0, 1.5], -RY, () => E.sandalye(b, { style: "metal", seat: 0x3f6277 }));
+    },
+  },
+  carsi: {
+    renk: { wall: 0xe6e3d8, wall2: 0xcfcabb, paper: "duz", floor: "kare", floorTone: 0xe9e4d8, frame: "beyaz" }, sen: { x: 0.95, z: 0.5, face: -2.35, pose: "ayakta" }, kim: { x: -0.55, z: -0.35, face: 0.85, pose: "ayakta" }, bak: [0.1, 1.0, 0, 0.3],
+    kur(b, kit) {
+      const mal = [0xc8332b, 0xe9b44c, 0x2f6f86, 0x5f8a4a, 0xf2efe6, 0xd97b3a, 0x7a4a86, 0x3f9a8a];
+      raf(b, -0.9, -2.02, 3.3, mal); raf(b, 1.75, -2.02, 1.6, [...mal].reverse()); raf(b, -2.42, 1.35, 1.6, mal, RY);
+      b.at([0.25, 0, 0.12], 0.4 - 0.6 + RY, () => { b.box("mat", 0x3f4a50, [1.5, 0.82, 0.62], [0, 0, 0], { r: 0.02 }); b.box("parlak", 0x1f2326, [1.46, 0.025, 0.4], [0, 0.82, 0], { r: 0.006 }); b.box("mat", 0xc8161d, [1.52, 0.09, 0.64], [0, 0.6, 0], { r: 0.012 }); b.box("parlak", 0x2a2d30, [0.34, 0.2, 0.3], [-0.5, 0.84, 0], { r: 0.02 }); b.sheet("bilgisayar", 0xffffff, 0.24, 0.13, [-0.5, 1.06, 0.155], { rot: [-0.3, 0, 0] }); for (let i = 0; i < 4; i++) b.box("mat", mal[i * 2 % 8], [0.1, 0.13 + i * 0.02, 0.09], [0.1 + i * 0.16, 0.845, 0.04 - (i % 2) * 0.08], { r: 0.01 }); });
+      for (const [x, z, c, n] of [[1.75, 1.35, 0xd9452b, 14], [2.28, 1.35, 0x7f9a3c, 12], [1.75, 1.85, 0xe58a2b, 13]]) b.at([x, 0, z], 0, () => { b.box("ahsap", 0xc39a66, [0.46, 0.24, 0.4], [0, 0, 0], { r: 0.01 }); for (let i = 0; i < n; i++) b.ball("mat", c, 0.056, [-0.16 + (i % 4) * 0.107, 0.27 + (i > 7 ? 0.06 : 0), -0.12 + (Math.floor(i / 4) % 3) * 0.12], { w: 10, h: 7, jitter: 0.08 }); });
+      b.sheet(kit.kagit("tabelam", () => tabela("#c8161d", "#ffffff")), 0xffffff, 1.9, 0.34, [-0.9, 2.1, -2.235]); sarkit(b, 0.2, 0.2, 0xf4f1ea, 2.05);
+    },
+  },
+  kafe: {
+    renk: { wall: 0x9c5f49, wall2: 0x84503d, paper: "duz", floor: "balik", floorTone: 0x8a5a38, frame: "ceviz" }, sen: { x: 0.92, z: 0.28, face: -RY + 0.25, pose: "cay" }, kim: { x: -0.34, z: 0.28, face: RY - 0.25, pose: "otur" }, bak: [0.28, 0.95, 0.28, 0.42],
+    kur(b, kit) {
+      b.at([0.29, 0, 0.28], 0, () => { yuvarlakMasa(b); E.cay(b, 0.12, 0.755, 0.1); E.cay(b, -0.14, 0.755, -0.06); b.turn("cini", 0xf4efe6, [[0.001, 0], [0.08, 0.004], [0.1, 0.02], [0.094, 0.02]], [0.0, 0.755, 0.16]); b.ball("mat", 0xc98a4b, 0.045, [0, 0.79, 0.16], { scale: [1.5, 0.6, 1] }); });
+      for (const [x, f] of [[0.92, -RY], [-0.34, RY]]) b.at([x, 0, 0.28], f, () => E.sandalye(b, { frame: "ceviz", seat: 0x7c2a22 }));
+      b.at([-1.55, 0, 1.5], 0.4, () => { yuvarlakMasa(b); for (const s of [-1, 1]) b.at([s * 0.62, 0, 0], s < 0 ? RY : -RY, () => E.sandalye(b, { frame: "ceviz", seat: 0x7c2a22 })); E.cay(b, 0, 0.755, 0); });
+      b.at([0.75, 0, -1.72], 0, () => { b.box("ahsap", 0x4d3222, [3.2, 1.0, 0.52], [0, 0, 0], { r: 0.012 }); b.box("ahsap", 0x7a5236, [3.3, 0.05, 0.62], [0, 1.0, 0], { r: 0.012 }); for (let i = 0; i < 7; i++) b.box("ahsap", 0x5f3f2a, [0.02, 0.86, 0.01], [-1.38 + i * 0.46, 0.07, 0.262], { r: 0.002 }); b.at([-1.0, 1.05, 0], 0, () => { b.rod("bakir", 0xc07a45, 0.15, 0.42, [0, 0, 0], { sides: 22 }); b.ball("bakir", 0xc07a45, 0.15, [0, 0.42, 0], { scale: [1, 0.5, 1] }); b.rod("cini", 0xf4efe6, 0.07, 0.12, [0, 0.49, 0]); b.bar("metal", 0xd6dadd, [[0.14, 0.12, 0], [0.24, 0.12, 0]], 0.014); }); for (let i = 0; i < 8; i++) E.cay(b, 0.1 + (i % 4) * 0.13, 1.05, -0.08 + (i >> 2) * 0.13); b.box("cam", 0xffffff, [0.8, 0.34, 0.4], [1.15, 1.05, 0], { r: 0.01 }); for (let i = 0; i < 6; i++) b.ball("mat", [0xd9a25a, 0xb5432f, 0x7a4a34][i % 3], 0.06, [0.9 + (i % 3) * 0.22, 1.1, -0.08 + (i > 2 ? 0.16 : 0)], { scale: [1.2, 0.7, 1] }); });
+      b.box("ahsap", 0x3a2a20, [0.76, 1.0, 0.02], [-1.55, 1.18, -2.24], { r: 0.006 }); b.sheet(kit.kagit("menu", menu), 0xffffff, 0.68, 0.92, [-1.55, 1.68, -2.226]);
+      for (const y of [1.55, 1.95]) { b.box("ahsap", 0x5a3a28, [2.5, 0.03, 0.22], [0.9, y, -2.13], { r: 0.004 }); for (let i = 0; i < 13; i++) b.rod(i % 3 ? "cini" : "bakir", [0xf4efe6, 0x2f6f53, 0xc8161d, 0xe9b44c][i % 4], 0.045, 0.13 + (i % 4) * 0.02, [-0.24 + i * 0.19, y + 0.03, -2.12], { sides: 12 }); }
+      sarkit(b, 0.29, 0.28, 0xb5432f, 1.8); sarkit(b, -1.55, 1.5, 0xb5432f, 1.8);
+    },
+  },
+  sokak: {
+    acik: true, renk: { wall: 0xd9b98c, wall2: 0xc8a878, paper: "duz", floor: "asfalt", floorTone: 0x74736f, frame: "ceviz" }, sen: { x: 0.7, z: 0.35, face: -2.0, pose: "ayakta" }, kim: { x: -0.35, z: -0.05, face: 0.95, pose: "ayakta" }, bak: [0.15, 1.05, 0, 0.36],
+    kur(b, kit) {
+      sehirCephe(b, kit, { wall: 0xd9b98c }); kit.zemin("kaldirim", kaldirim, 5.3, 1.7, 0, 0.055, -1.38, [4, 1.3]); b.box("mat", 0x9c968a, [5.3, 0.055, 1.7], [0, 0, -1.38], { r: 0.006 }); b.box("mat", 0xc4bdb0, [5.3, 0.075, 0.08], [0, 0, -0.5], { r: 0.01 });
+      agac(b, -2.0, -0.95); lamba(b, 2.2, -0.75);
+      b.at([-0.2, 0, 1.55], 0.02, () => { b.box("parlak", 0x2f6f86, [2.1, 0.36, 0.86], [0, 0.2, 0], { r: 0.11 }); b.box("parlak", 0x2f6f86, [1.14, 0.4, 0.78], [-0.08, 0.5, 0], { r: 0.13 }); b.box("mat", 0x26313a, [1.0, 0.27, 0.8], [-0.08, 0.57, 0], { r: 0.05 }); for (const x of [-0.66, 0.66]) for (const z of [-0.4, 0.4]) { b.add(tekerlek(), "mat", 0x1f1d1c, [x, 0.19, z]); b.add(tekerlek(0.55), "metal", 0xc9cdd0, [x, 0.19, z * 1.03]); } for (const z of [-0.28, 0.28]) { b.ball("isik", 0xffefc4, 0.05, [1.04, 0.4, z], { scale: [0.5, 1, 1] }); b.ball("parlak", 0xb8252c, 0.045, [-1.04, 0.42, z], { scale: [0.5, 1, 1] }); } b.box("metal", 0xc9cdd0, [0.04, 0.06, 0.8], [1.05, 0.24, 0], { r: 0.01 }); });
+      b.box("ahsap", 0x7a5236, [1.0, 0.04, 0.3], [1.5, 0.46, -1.0], { r: 0.01 }); for (const s of [-1, 1]) b.box("metal", 0x2a2b2d, [0.04, 0.42, 0.28], [1.5 + s * 0.42, 0.05, -1.0]);
+    },
+  },
+  durak: {
+    acik: true, renk: { wall: 0xb9c6cb, wall2: 0xa4b3b9, paper: "duz", floor: "asfalt", floorTone: 0x74736f, frame: "beyaz" }, sen: { x: 0.55, z: -0.55, face: 0.35, pose: "ayakta" }, kim: { x: -0.55, z: -0.78, face: 0.7, pose: "ayakta" }, bak: [0, 1.0, -0.5, 0.3],
+    kur(b, kit) {
+      sehirCephe(b, kit, { wall: 0xb9c6cb, dukkan: 0x8f1f3a }); kit.zemin("kaldirim", kaldirim, 5.3, 1.9, 0, 0.055, -1.28, [4, 1.5]); b.box("mat", 0x9c968a, [5.3, 0.055, 1.9], [0, 0, -1.28], { r: 0.006 }); b.box("mat", 0xc4bdb0, [5.3, 0.075, 0.08], [0, 0, -0.3], { r: 0.01 });
+      b.at([-0.2, 0.05, -1.25], 0, () => { for (const x of [-1.2, 1.2]) b.bar("metal", 0x3a4046, [[x, 0, -0.3], [x, 2.05, -0.3]], 0.028); b.box("metal", 0x3a4046, [2.6, 0.05, 0.9], [0, 2.05, 0.02], { r: 0.012 }); b.box("cam", 0xbfd6dd, [2.36, 1.5, 0.02], [0, 0.35, -0.3], { r: 0.004 }); b.box("ahsap", 0x9b7a5c, [1.7, 0.04, 0.32], [-0.2, 0.44, -0.08], { r: 0.01 }); for (const x of [-0.9, 0.5]) b.box("metal", 0x3a4046, [0.05, 0.44, 0.26], [x, 0, -0.08]); });
+      b.bar("metal", 0x3a4046, [[1.75, 0, -0.62], [1.75, 2.1, -0.62]], 0.025); b.box("parlak", 0x1f4f8c, [0.36, 0.48, 0.02], [1.75, 1.7, -0.6], { r: 0.008 }); b.sheet(kit.kagit("durak", durakLevha), 0xffffff, 0.34, 0.45, [1.75, 1.94, -0.587]);
+      b.at([-0.7, 0, 1.12], 0, () => { b.box("parlak", 0xc8332b, [3.6, 1.28, 1.02], [0, 0.26, 0], { r: 0.1 }); b.box("mat", 0xf2efe6, [3.62, 0.2, 1.04], [0, 0.72, 0], { r: 0.03 }); for (let i = 0; i < 5; i++) { b.box("mat", 0x2a3a44, [0.56, 0.42, 1.045], [-1.42 + i * 0.68, 0.96, 0], { r: 0.03 }); } b.box("mat", 0x2a3a44, [0.02, 0.6, 0.84], [1.8, 0.86, 0], { r: 0.01 }); for (const x of [-1.1, 1.1]) for (const z of [-0.48, 0.48]) { b.add(tekerlek(1.2), "mat", 0x1f1d1c, [x, 0.23, z]); b.add(tekerlek(0.62), "metal", 0xc9cdd0, [x, 0.23, z * 1.03]); } for (const z of [-0.34, 0.34]) b.ball("isik", 0xffefc4, 0.06, [1.8, 0.45, z], { scale: [0.5, 1, 1] }); });
+      agac(b, 2.35, -1.75, 0.8);
+    },
+  },
+  sinif: {
+    renk: { wall: 0xd8d6b8, wall2: 0x8fae9a, paper: "yagli", floor: "duz", floorTone: 0xb08a5c, frame: "acik" }, sen: { x: 0.42, z: 0.95, face: Math.PI - 0.5, pose: "yaz" }, kim: { x: -0.55, z: -1.35, face: 0.55, pose: "ayakta" }, bak: [0, 1.05, -0.3, 0.28],
+    kur(b, kit) {
+      b.box("ahsap", 0x9b7a4c, [2.5, 1.22, 0.04], [-0.2, 0.94, -2.23], { r: 0.01 }); b.sheet(kit.kagit("tahta", tahta), 0xffffff, 2.38, 1.1, [-0.2, 1.55, -2.205]); b.box("ahsap", 0x9b7a4c, [2.4, 0.03, 0.1], [-0.2, 0.92, -2.18]); b.box("mat", 0xf6f3ea, [0.16, 0.05, 0.07], [0.6, 0.95, -2.18]);
+      b.sheet(kit.kagit("harita", harita), 0xffffff, 1.0, 0.62, [1.9, 1.62, -2.235]);
+      b.at([-1.55, 0, -1.2], 0.2, () => { b.box("ahsap", 0x8a6a44, [1.15, 0.04, 0.56], [0, 0.73, 0]); b.box("ahsap", 0x7d5f3c, [1.05, 0.6, 0.03], [0, 0.12, 0.22]); for (const s of [-1, 1]) b.box("ahsap", 0x7d5f3c, [0.04, 0.73, 0.5], [s * 0.52, 0, 0]); E.kitapYigini(b, [0.3, 0.77, 0], 4); b.ball("mat", 0xc8332b, 0.045, [-0.2, 0.81, 0.05]); });
+      for (const [x, z] of [[0.42, 0.42], [1.62, 0.42], [-0.78, 0.42], [1.62, 1.72], [-0.78, 1.72], [0.42, 1.72]]) { b.at([x, 0, z], Math.PI, () => { b.box("ahsap", 0xc79b62, [0.92, 0.035, 0.42], [0, 0.68, 0]); for (const s of [-1, 1]) b.bar("emaye", 0x4f6b66, [[s * 0.4, 0, 0.16], [s * 0.4, 0.68, 0.14], [s * 0.4, 0.68, -0.14], [s * 0.4, 0, -0.16]], 0.014); b.box("mat", [0x3f6277, 0xc8332b, 0xe9b44c][Math.round(Math.abs(x * 3 + z)) % 3], [0.2, 0.02, 0.15], [0.16, 0.698, 0]); }); if (!(x === 0.42 && z === 0.42)) b.at([x, 0, z + 0.52], Math.PI, () => E.sandalye(b, { style: "ahsap", frame: "acik", seat: 0xc79b62 })); }
+      b.at([0.42, 0, 0.95], Math.PI, () => E.sandalye(b, { style: "ahsap", frame: "acik", seat: 0xc79b62 }));
+    },
+  },
+  hastane: {
+    renk: { wall: 0xe3ebe6, wall2: 0x9fc4b6, paper: "yagli", floor: "kare", floorTone: 0xdfe6e2, frame: "beyaz" }, sen: { x: 0.85, z: 0.45, face: -2.3, pose: "ayakta" }, kim: { x: -0.3, z: -0.3, face: 0.85, pose: "ayakta" }, bak: [0.2, 1.05, 0, 0.32],
+    kur(b, kit) {
+      b.at([-2.35, 0, 0.55], 0, () => koltukSira(b, 3, 0x3f8f8a));
+      b.box("mat", 0xf4f3ee, [1.0, 2.06, 0.04], [1.5, 0, -2.23], { r: 0.01 }); b.box("mat", 0x9fc4b6, [0.86, 1.98, 0.05], [1.5, 0, -2.21], { r: 0.01 }); b.box("cam", 0xcfe2e2, [0.3, 0.5, 0.02], [1.5, 1.25, -2.18]); b.ball("metal", 0xc9cdd0, 0.03, [1.84, 1.0, -2.16]); b.sheet(kit.kagit("arti", arti), 0xffffff, 0.3, 0.3, [1.5, 2.28, -2.235]);
+      b.at([-0.85, 0, -1.72], 0, () => { b.box("mat", 0xf4f3ee, [2.0, 0.98, 0.5], [0, 0, 0], { r: 0.03 }); b.box("mat", 0x3f8f8a, [2.02, 0.12, 0.52], [0, 0.74, 0], { r: 0.012 }); b.box("ahsap", 0xd9c3a0, [2.1, 0.04, 0.58], [0, 0.98, 0], { r: 0.012 }); b.box("parlak", 0x25272b, [0.42, 0.28, 0.02], [-0.5, 1.12, 0], { r: 0.008, rot: [0, Math.PI, 0] }); E.kitapYigini(b, [0.5, 1.02, 0], 2); });
+      b.sheet(kit.kagit("arti2", arti), 0xffffff, 0.44, 0.44, [-0.85, 1.9, -2.235]);
+      b.at([2.1, 0, 0.9], 0, () => { b.bar("metal", 0xc9cdd0, [[0, 0.06, 0], [0, 1.7, 0]], 0.014); b.bar("metal", 0xc9cdd0, [[-0.12, 1.66, 0], [0, 1.72, 0], [0.12, 1.66, 0]], 0.01); for (const a of [0, 2.1, 4.2]) b.bar("metal", 0xc9cdd0, [[0, 0.08, 0], [Math.cos(a) * 0.22, 0.03, Math.sin(a) * 0.22]], 0.012); b.box("cam", 0xd7eef0, [0.13, 0.22, 0.04], [0.12, 1.42, 0], { r: 0.02 }); b.bar("cam", 0xd7eef0, [[0.12, 1.42, 0], [0.1, 1.0, 0.04], [0.02, 0.8, 0.02]], 0.006); });
+      E.saksi(b, [-2.35, 0, -1.95], "kaucuk", 1.15, 0xf4f3ee);
+    },
+  },
+  resmi: {
+    renk: { wall: 0xd6cfbc, wall2: 0xb8ad93, paper: "yagli", floor: "kare", floorTone: 0xcfc6b2, frame: "ceviz" }, sen: { x: 0.62, z: 0.35, face: Math.PI + 0.35, pose: "ayakta" }, kim: { x: 0.25, z: -1.5, face: 0.22, pose: "ayakta" }, bak: [0.4, 1.05, -0.7, 0.34],
+    kur(b, kit) {
+      b.at([0.1, 0, -0.92], 0, () => { b.box("ahsap", 0x6b4a30, [4.4, 0.98, 0.5], [0, 0, 0], { r: 0.012 }); b.box("ahsap", 0x8a6240, [4.5, 0.05, 0.6], [0, 0.98, 0], { r: 0.012 }); for (let i = 0; i < 4; i++) b.box("ahsap", 0x5a3d28, [0.96, 0.7, 0.012], [-1.62 + i * 1.08, 0.14, 0.254], { r: 0.004 }); for (const x of [-1.6, -0.55]) { b.box("cam", 0xd7e6ea, [0.96, 0.62, 0.02], [x, 1.03, 0.0], { r: 0.004 }); } for (const x of [-2.1, -1.08, -0.04, 1.02, 2.1]) b.box("metal", 0xb9a36a, [0.03, 0.66, 0.03], [x, 1.03, 0]); E.kitapYigini(b, [1.4, 1.03, -0.02], 5); b.rod("ahsap", 0x4d3222, 0.022, 0.1, [0.72, 1.03, 0.12]); b.box("parlak", 0x25272b, [0.1, 0.03, 0.06], [0.72, 1.03, 0.12]); b.box("mat", 0xfbfaf4, [0.21, 0.01, 0.29], [0.4, 1.03, 0.1], { r: 0.002, rot: [0, 0.3, 0] }); });
+      b.box("parlak", 0x141213, [0.86, 0.44, 0.06], [0.5, 1.72, -2.2], { r: 0.012 }); b.sheet(kit.kagit("sira", siraNo), 0xffffff, 0.78, 0.38, [0.5, 1.94, -2.165]);
+      for (const x of [-1.9, -0.9]) b.at([x, 0, -2.02], 0, () => E.dolapMetal(b, { colour: 0x8f8a76, n: 2 }));
+      b.at([2.05, 0, -2.05], 0, () => { b.rod("metal", 0xb9a36a, 0.016, 1.95, [0, 0, 0]); b.rod("ahsap", 0x4d3222, 0.13, 0.05, [0, 0, 0]); b.sheet(kit.kagit("bayrak", bayrak), 0xffffff, 0.66, 0.44, [0.34, 1.68, 0.01], { rot: [0, 0.12, 0] }); });
+      for (const x of [-0.75, 0.2, 1.15]) { b.rod("bakir", 0xb9924e, 0.024, 0.86, [x, 0, 1.35]); b.rod("bakir", 0xb9924e, 0.12, 0.03, [x, 0, 1.35]); b.ball("bakir", 0xb9924e, 0.04, [x, 0.88, 1.35]); } for (const x of [-0.75, 0.2]) b.bar("kumas", 0x8f1015, [[x, 0.82, 1.35], [x + 0.48, 0.66, 1.35], [x + 0.95, 0.82, 1.35]], 0.018);
+      b.at([-2.35, 0, 0.35], 0, () => koltukSira(b, 3, 0x7a6a4a));
+    },
+  },
+  dugun: {
+    renk: { wall: 0xe7d3cf, wall2: 0xd4b5b2, paper: "duz", floor: "balik", floorTone: 0xb98a58, frame: "beyaz" }, sen: { x: 0.95, z: 0.45, face: -2.2, pose: "ayakta" }, kim: { x: -0.05, z: -0.05, face: 0.9, pose: "ayakta" }, bak: [0.3, 1.05, 0.1, 0.32],
+    kur(b) {
+      b.box("kumas", 0xb8252c, [2.4, 0.16, 1.1], [-0.3, 0, -1.62], { r: 0.02 }); for (const x of [-1.4, -0.95, 0.35, 0.8]) b.drape("kumas", 0xf6efe8, 0.5, 2.3, [x, 2.42, -2.16], { folds: 5, depth: 0.05, gather: 0.35 });
+      b.at([-0.3, 0.16, -1.72], 0, () => { b.box("kumas", 0xfbf6ee, [1.3, 0.26, 0.56], [0, 0.18, 0], { r: 0.1 }); b.box("kumas", 0xfbf6ee, [1.36, 0.74, 0.16], [0, 0.2, -0.26], { r: 0.08 }); for (const s of [-1, 1]) b.box("bakir", 0xc9a24e, [0.06, 0.5, 0.5], [s * 0.7, 0, 0], { r: 0.02 }); });
+      for (const [x, z] of [[-1.75, 0.75], [1.95, -0.85], [1.75, 1.6]]) b.at([x, 0, z], 0, () => { b.turn("kumas", 0xfbf8f2, [[0.5, 0], [0.47, 0.4], [0.44, 0.73], [0.001, 0.735]], [0, 0, 0], { sides: 28, shade: 0.12 }); b.rod("cam", 0xdfe9ea, 0.05, 0.2, [0, 0.74, 0]); for (let i = 0; i < 7; i++) b.ball("mat", [0xc8332b, 0xf4d9d4, 0xe7a3a0][i % 3], 0.06, [Math.cos(i * 0.9) * 0.08, 0.99 + (i % 2) * 0.05, Math.sin(i * 0.9) * 0.08], { w: 10, h: 7 }); for (let i = 0; i < 4; i++) b.turn("cini", 0xffffff, [[0.001, 0], [0.09, 0.004], [0.11, 0.018]], [Math.cos(i * 1.57) * 0.3, 0.74, Math.sin(i * 1.57) * 0.3]); });
+      for (const [x, y, z, c] of [[2.3, 1.95, -1.9, 0xc8332b], [2.05, 2.15, -1.95, 0xf4d9d4], [2.45, 2.25, -1.8, 0xc9a24e], [-2.2, 2.1, -1.95, 0xf4d9d4], [-2.4, 1.85, -1.85, 0xc9a24e], [-2.1, 1.75, -1.8, 0xc8332b]]) { b.ball("parlak", c, 0.17, [x, y, z], { w: 16, h: 12, scale: [1, 1.15, 1] }); b.bar("mat", 0xd9d2c6, [[x, y - 0.2, z], [x * 0.98, 0.6, z]], 0.003); }
+      for (let i = 0; i < 26; i++) { const t = i / 25, x = -2.6 + t * 5.2, y = 2.42 - Math.sin(t * Math.PI * 4) ** 2 * 0.16; b.ball("isik", i % 2 ? 0xffe2a8 : 0xfff3d8, 0.026, [x, y, -2.14], { w: 8, h: 6 }); }
+    },
+  },
+};
+const bayrak = () => canvas(192, 128, (g, w, h) => { g.fillStyle = "#e30a17"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.beginPath(); g.arc(66, 64, 32, 0, 7); g.fill(); g.fillStyle = "#e30a17"; g.beginPath(); g.arc(74, 64, 25.6, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); for (let i = 0; i < 10; i++) { const a = Math.PI + (i * Math.PI) / 5, r = i % 2 ? 6.1 : 16; g.lineTo(110 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.fill(); });
+/** A wheel lying on its axle. */
+function tekerlek(s = 1) { const pos = [], nor = [], uv = [], idx = [], N = 22, r = 0.19 * s, w = 0.075; for (const z of [-w, w]) for (let i = 0; i <= N; i++) { const a = (i / N) * Math.PI * 2; pos.push(Math.cos(a) * r, Math.sin(a) * r, z); nor.push(Math.cos(a), Math.sin(a), 0); uv.push(0, 0); } for (let i = 0; i < N; i++) idx.push(i, i + 1, N + 1 + i, i + 1, N + 2 + i, N + 1 + i); for (const s2 of [-1, 1]) { const c = pos.length / 3; pos.push(0, 0, s2 * w); nor.push(0, 0, s2); uv.push(0, 0); for (let i = 0; i <= N; i++) { const a = (i / N) * Math.PI * 2; pos.push(Math.cos(a) * r, Math.sin(a) * r, s2 * w); nor.push(0, 0, s2); uv.push(0, 0); } for (let i = 1; i <= N; i++) idx.push(...(s2 > 0 ? [c, c + i, c + i + 1] : [c, c + i + 1, c + i])); } return { pos, nor, uv, idx }; }
+export const mekanZemin = { asfalt, kare: (tone) => canvas(512, 512, (g, w, h) => { const a = mix(tone, 0xffffff, 0.18), k = mix(tone, 0x000000, 0.12), hex = (n) => `#${n.toString(16).padStart(6, "0")}`; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = hex((x + y) % 2 ? a : k); g.fillRect(x * 64, y * 64, 64, 64); } g.strokeStyle = "rgba(60,55,48,.22)"; g.lineWidth = 2; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); } }) };
+export { duvar, parquet };
