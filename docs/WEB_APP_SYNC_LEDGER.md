@@ -2576,3 +2576,11 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** other rules, balance, texts, saves.
 - **Proof:** `racon-map-browser.mjs` now uses a real pointer and touch on the living block; `racon-quality-browser.mjs` checks on every screen that nothing lies on top of a control, and the header at nine widths. Both fail on the previous version.
 - Native follow-up: no.
+
+## 2026-12-23 — Racon Manager: street talk keeps off the words and fits the day
+
+- **Speech bubbles:** on a phone most of them lay on the header or the screen title, and at the right edge they shrank to one word per line. The block now offers a place only where a bubble of the biggest size covers no word, header part or street plate; the bubble may step aside while its tail keeps pointing at the speaker. When the view moves, the talk ends.
+- **What they say:** "Yarın Cuma, alacaklılar kapıya dayanır" is said on Thursdays only; the two lines about rain follow the rain that is drawn on the block (`#app[data-hava]`) instead of their own dice. Twelve English and Polish lines are shorter, so every line fits two rows.
+- **Unchanged:** rules, balance, saves, and the shared street layer of the other games.
+- **Proof:** `racon-map-browser.mjs` lets people talk on three screens at two sizes and fails when a bubble covers something (it fails on the previous version); a unit test keeps the lines short, the weekday and the rain honest.
+- Native follow-up: no.

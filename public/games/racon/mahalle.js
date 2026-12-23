@@ -74,6 +74,8 @@ const BEKLEME = [
   [-38.9, 5.6, 0.9, 0],
   [-30.7, 2.6, 0.2, 4],
 ];
+// half the width and the height of the biggest speech bubble, without its tail: .cl-bubble in arayuz.css
+const BALON = { dar: [88, 45], genis: [125, 52] };
 const AVLU_Y = 3.52;
 
 const CEKETLER = [0x4b3a2c, 0x2d333a, 0x5b4632, 0x394149, 0x6b2f27, 0x3f4a3c, 0x54433f, 0x76603f, 0x27303c, 0x5c5146];
@@ -174,35 +176,74 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
   etiket.className = "mh-etiketler";
   s.el.appendChild(etiket);
 
-  // where people talk: the page hangs its speech bubbles on these
-  const agizlar = [0, 1, 2].map(() => {
-    const i = document.createElement("i");
-    i.className = "mh-agiz";
-    s.el.appendChild(i);
-    return { i, o: null };
-  });
+  // where somebody talks: the page hangs its speech bubble on this mark. The mark is the middle of
+  // the bubble and its tail points at the speaker; both are chosen so that the bubble covers no words.
+  const agiz = document.createElement("i");
+  agiz.className = "mh-agiz";
+  agiz.style.display = "none";
+  s.el.appendChild(agiz);
   let agizZaman = 0;
-  function agizYerlestir(now) {
-    const sus = !!sinema || durum.kip === "menu" || durum.kip === "son" || durum.kip === "toren" || kaydi;
+  let agizYurur = false;
+  const sustur = () => {
+    for (const b of document.querySelectorAll(".cl-bubble")) b.classList.add("is-out");
+  };
+  /** The page's own words over the block, and on the map the street plates. */
+  function balonEngelleri() {
+    const k0 = s.el.getBoundingClientRect();
+    const yazi = document.createRange();
+    const kutu = (r, p) => [r.left - k0.left - p, r.top - k0.top - p, r.right - k0.left + p, r.bottom - k0.top + p];
+    const L = [];
+    for (const e of document.querySelectorAll("#stage :is(.ust,.harita-bas) > *")) {
+      yazi.selectNodeContents(e);
+      const r = yazi.getBoundingClientRect();
+      if (r.width) L.push(kutu(r, 4 + parseFloat(getComputedStyle(e).fontSize) * 0.1)); // tall letters leave their line box
+    }
+    if (durum.kip === "harita") for (const o of etiketler.values()) L.push(kutu(o.b.getBoundingClientRect(), 10));
+    return L;
+  }
+  /** Middle of a bubble for a head at x, y, as near to the head as the words around it allow; or null. */
+  function balonOrtasi(x, y, engel) {
+    const [en, boy] = s.el.clientWidth <= 900 ? BALON.dar : BALON.genis;
+    const alt = y - 9; // the tail ends just above the head
+    const bos = (x0, x1, y0, y1) => engel.every((r) => x1 < r[0] || x0 > r[2] || y1 < r[1] || y0 > r[3]);
+    if (alt - boy < ustAlt + 3 || alt > yer.y + yer.h - 9 || !bos(x - 7, x + 7, alt, y)) return null;
+    for (let k = 0; k <= 56; k += 8)
+      for (const m of k ? [x - k, x + k] : [x]) {
+        if (m - en < yer.x + 4 || m + en > yer.x + yer.w - 4) continue;
+        if (bos(m - en, m + en, alt - boy, alt)) return m;
+      }
+    return null;
+  }
+  function agizYerlestir(now, yurur) {
+    const sus = !!sinema || kaydi || (durum.kip !== "bant" && durum.kip !== "harita");
+    if (sus || yurur) {
+      agiz.style.display = "none";
+      agizZaman = now + 700;
+      if (yurur && !agizYurur) sustur(); // the view moves away from under the speaker
+      agizYurur = yurur;
+      return;
+    }
+    agizYurur = false;
+    if (now < agizZaman) return;
+    agizZaman = now + 1800;
+    if (document.querySelector(".cl-bubble:not(.is-out)")) return; // somebody is talking
     const w = s.el.clientWidth;
     const h = s.el.clientHeight;
-    const gor = (o) => {
+    const engel = balonEngelleri();
+    const aday = [];
+    for (const o of c.oturanlar) {
       V.set(o.x, o.y + (o.poz === 1 ? 1.5 : 1.95), o.z).project(s.kamera);
+      if (V.z >= 1) continue;
       const x = (V.x * 0.5 + 0.5) * w;
       const y = (-V.y * 0.5 + 0.5) * h;
-      // on a phone the left half carries the screen title
-      return V.z < 1 && x > yer.x + (w <= 900 ? Math.max(90, yer.w * 0.58) : 90) && x < yer.x + yer.w - (w <= 900 ? 30 : 90) && y > yer.y + 40 && y < yer.y + yer.h - 10 ? [x, y] : null;
-    };
-    if (now > agizZaman && !sus) {
-      agizZaman = now + 1800;
-      const aday = c.oturanlar.filter((o) => gor(o));
-      for (const a of agizlar) a.o = aday.length ? aday[Math.floor(Math.random() * aday.length)] : null;
+      const m = balonOrtasi(x, y, engel);
+      if (m != null) aday.push([m, y, x - m]);
     }
-    for (const a of agizlar) {
-      const q = !sus && a.o ? gor(a.o) : null;
-      a.i.style.display = q ? "" : "none";
-      if (q) a.i.style.transform = `translate3d(${q[0].toFixed(0)}px,${q[1].toFixed(0)}px,0)`;
-    }
+    const q = aday.length ? aday[Math.floor(Math.random() * aday.length)] : null;
+    agiz.style.display = q ? "" : "none";
+    if (!q) return;
+    agiz.style.transform = `translate3d(${q[0].toFixed(0)}px,${(q[1] - 5).toFixed(0)}px,0)`; // the page hangs the bubble 4 px above the mark
+    document.querySelector(".cl-root")?.style.setProperty("--agiz-kuyruk", q[2].toFixed(0) + "px");
   }
 
   let ani = 0; // hour the scene is easing towards
@@ -234,6 +275,7 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
   // the whole page, the lens is shifted so the subject sits in the open area
   let genel = 230;
   let yer = { x: 0, y: 0, w: 1, h: 1 };
+  let ustAlt = 0; // lower edge of the header
   let kesme = 0; // rows worth drawing when only a band is visible
   const pay = { ox: 0, oy: 0 };
   function cerceve() {
@@ -252,6 +294,7 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
     kesme = 0;
     const ust = kutu(".top");
     const y0 = ust ? ust.y + ust.h : 0;
+    ustAlt = y0;
     const nav = kutu("#nav");
     const x0 = nav && nav.h > nav.w * 1.5 && nav.x < 4 ? nav.w : 0;
     if (kip === "bant") {
@@ -646,6 +689,10 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
     durum = { ...durum, ...g };
     gorunur = durum.kip !== "yok";
     s.el.parentElement?.setAttribute("data-kip", durum.kip);
+    if (once.ekran !== durum.ekran) {
+      agizZaman = 0; // another page has other words over the block
+      agiz.style.display = "none";
+    }
     const m = durum.model;
     if (m) {
       s.tabelaYaz(m.lakap || "");
@@ -1008,6 +1055,7 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
     if (!sinema && !serbest) hedefKam.uzak = genel / yakin;
     if (durum.kip === "menu" && canli) hedefKam.yaw = temelYaw + Math.sin(now / 9000) * (durum.ekran === "home" ? 0.16 : 0.045);
     const oynadi = kameraYurut(dt);
+    agizYerlestir(now, oynadi);
     const odak = durum.kip === "harita" && durum.secili && durum.odaklan ? 0.62 : 0;
     if (Math.abs(u.uOdak.value - odak) > 0.005) {
       u.uOdak.value += (odak - u.uOdak.value) * Math.min(1, dt * 5);
@@ -1036,7 +1084,6 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
     const t0 = performance.now();
     s.cizKare();
     etiketYerlestir();
-    agizYerlestir(now);
     const gecen = now - sonCizim;
     if (oynadi || canli) olc(Math.max(performance.now() - t0, oynadi && gecen < 400 ? gecen : gecen - 14));
     sonCizim = now;
