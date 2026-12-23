@@ -250,6 +250,7 @@ html[data-canlilik="apartman"] .cl-pulse { font-family: var(--ui); border-radius
 .sahanlik { transition: none; }
 .defter-sayfa .bos-not { color: #5d5344; padding: 8px 0 4px; }
 @media (min-width: 640px) and (max-width: 860px) and (orientation: portrait) { .gazete:not(.yalniz) { grid-template-columns: 46% minmax(0, 1fr); } .gazete:not(.yalniz) .kapak { aspect-ratio: auto; min-height: 560px; } .gazete-kutu { min-height: 100dvh; align-content: center; } }
+.kunye .plaka { padding-block: max(.34em, 8px) max(.42em, 9px); } /* a long name is set small; its accents stay inside the frame */
 /* ---- optical sizes: a poster cut of Bodoni has hairlines that vanish at reading size ---- */
 .ses, .bos-not, .plaket, .tarih b, .dilekce strong, .cevap strong, .kararlar i, .kararlar b, .ilk-hafta li::before, .arsiv b, .defter-sayfa h4, .estate-ses, .estate-pin__title, .koltuk em, .iz-haber, .kapi-no, .sesler b, .manset p, html[data-canlilik="apartman"] .cl-bubble { font-variation-settings: "opsz" 9; }
 .panel h3, .kapida h2, .gundem h2, .kapi-ic h2, .ikna h3, .kurulum legend, .gazete-alt h3, .karne-ekrani h2, .karne-ekrani h3, .secim-serit h3, .yardim-ic h3 { font-variation-settings: "opsz" 15; }

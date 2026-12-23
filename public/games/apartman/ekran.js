@@ -341,7 +341,7 @@ export function defter(s) {
   const taksit = Object.values(s.apt.taksit).reduce((n, x) => n + x.h, 0);
   const net = aidat + taksit - g.isletme - g.yakit - g.sozlesme;
   const satir = (a, v) => (v ? `<li><span>${h(L(a))}</span><b class="${v > 0 ? "arti" : "eksi"}">${paraFark(v)}</b></li>` : "");
-  const borclu = M.borclular(s);
+  const borclu = [...M.borclular(s)].sort((a, b) => s.apt.borc[b.id] - s.apt.borc[a.id]);
   const izler = izListesi(s);
   const kararlar = s.history.filter((x) => x.type === "meeting" || x.type === "acil").slice(-10).reverse();
   return `<section class="defter"><h3>${ikon("defter")}${h(L(["Yönetim defteri", "Manager's ledger", "Księga zarządcy"]))}</h3>
