@@ -153,6 +153,114 @@ export const MANSET = {
   ],
 };
 
+/** More sheets for the weeks that come round most often. */
+const DAHA = {
+  "secim-tam": [
+    [["{e}-{h}, tek çatlak ses yok", "{e}-{h}, Not One Dissent", "{e}:{h}, bez głosu sprzeciwu"], ["Rıza Bey bile “şimdilik” demeden kaldırdı elini.", "Even Rıza raised his hand without adding “for now”.", "Nawet Rıza podniósł rękę i nie dodał „na razie”."]],
+    [["Sandık sıkıldı", "The Ballot Box Got Bored", "Urna się nudziła"], ["Hepsi aynı renk pusula. Sayım çaydan önce bitti.", "Every slip the same colour. The count ended before the tea did.", "Wszystkie kartki tego samego koloru. Liczenie skończyło się przed herbatą."]],
+    [["Koltuk sağlam, şüphe yerinde", "Chair Safe, Suspicions Intact", "Fotel pewny, podejrzenia też"], ["{e}-{h}. Kemal Bey sonucu beğendi ama saymayı da bırakmadı.", "{e}-{h}. Kemal likes the result. He is still counting.", "{e}:{h}. Kemalowi wynik się podoba. Nadal liczy."]],
+  ],
+  "secim-gecti": [
+    [["{e} evet, {h} homurtu", "{e} Yes, {h} Grumbles", "{e} za, {h} pomruków"], ["Homurdananlar da çaya kaldı. Demokrasi budur.", "The grumblers stayed for tea too. That's democracy.", "Niezadowoleni też zostali na herbacie. Na tym polega demokracja."]],
+  ],
+  "ok:durable-maintenance": [
+    [["Fatura geldi, çatlak gitti", "The Bill Arrived, the Crack Left", "Rachunek przyszedł, usterka wyszła"], ["Usta garanti belgesi bıraktı. Nuran Hoca çerçeveletmeyi önerdi.", "The builder left a written warranty. Nuran suggests framing it.", "Fachowiec zostawił gwarancję na piśmie. Nuran proponuje ją oprawić."]],
+    [["İki günlük gürültü, on yıllık sessizlik", "Two Days of Noise, Ten Years of Quiet", "Dwa dni hałasu, dziesięć lat ciszy"], ["{e}-{h} geçti. Gürültüye tek itiraz Okan'dan: “Ben niye çağrılmadım?”", "Passed {e}-{h}. Only Okan minded the noise: “Why wasn't I invited?”", "Przeszło {e}:{h}. Na hałas skarżył się tylko Okan: „Czemu beze mnie?”"]],
+  ],
+  "ok:rule": [
+    [["Panoya bir madde daha", "One More Line on the Board", "Kolejny punkt na tablicy"], ["Panoda yer kalmadı. Sıradaki kural: panoya az kural asılsın.", "The board is full. The next rule will be about fewer rules.", "Na tablicy brak miejsca. Następna zasada: mniej zasad."]],
+    [["Kural kondu, herkes başkasına baktı", "A Rule Was Made. Everyone Looked at Someone Else", "Jest zasada. Każdy spojrzał na sąsiada"], ["{e} kişi “tam da onun için” diyerek oy verdi.", "{e} people voted for it, each with somebody in mind.", "{e} osób było za, każda z myślą o kimś innym."]],
+  ],
+  "ok:mediate": [
+    [["İki sandalye, bir demlik", "Two Chairs, One Teapot", "Dwa krzesła, jeden dzbanek"], ["Üçüncü bardakta özür, dördüncüde şeker geldi.", "The apology came with the third glass, the sugar with the fourth.", "Przeprosiny przy trzeciej szklance, cukier przy czwartej."]],
+    [["Küslük bitti, dedikodu işsiz", "Feud Over, Gossip Out of Work", "Koniec kłótni, plotki bez pracy"], ["Merdivende yeniden selam var. Biraz resmî ama var.", "People greet each other on the stairs again. Stiffly, but they do.", "Na schodach znów „dzień dobry”. Sztywne, ale jest."]],
+  ],
+  "ok:service": [
+    [["İmza atıldı, takvim asıldı", "Signed, Dated, Hung on the Wall", "Podpisane i wywieszone"], ["Firma her ay gelecek. Hakan Usta dükkândan uzun uzun baktı.", "The firm will come every month. Hakan watched from his shop for a long time.", "Firma przyjdzie co miesiąc. Hakan długo patrzył ze sklepu."]],
+  ],
+  "borc-bitti": [
+    [["{a} için son makbuz", "The Last Receipt for {a}", "Ostatnie pokwitowanie, {a}"], ["Sekiz hafta, sekiz makbuz. Dokuzuncu hafta tatlı geldi.", "Eight weeks, eight receipts. In the ninth week there was dessert.", "Osiem tygodni, osiem pokwitowań. W dziewiątym był deser."]],
+  ],
+  "rakip": [
+    [["Merdivende seçim havası", "Election Weather on the Stairs", "Na schodach pachnie wyborami"], ["{a} herkese hâl hatır soruyor. İsimleri kâğıttan okuyor.", "{a} is asking after everyone's health, reading the names off a list.", "{a} pyta wszystkich o zdrowie. Imiona czyta z kartki."]],
+  ],
+  "yama-patladi": [
+    [["Bant emekli oldu", "The Tape Has Retired", "Taśma przeszła na emeryturę"], ["Görev süresi üç hafta. Kendisine başarılar dileriz.", "It served for three weeks. We wish it well.", "Służyła trzy tygodnie. Życzymy powodzenia."]],
+  ],
+  "tur": [
+    [["Merdivende ışık, kapıda terlik", "A Light on the Stairs, Slippers at the Door", "Światło na schodach, kapcie pod drzwiami"], ["Yönetici gece dolaştı. Kedi peşindeydi, raporu o yazacakmış.", "The manager did the rounds. The cat came along and will write the report.", "Nocny obchód. Kot szedł z tyłu i ma napisać raport."]],
+    [["Bina uyurken biri uyanıktı", "Someone Was Awake While the Building Slept", "Budynek spał, ktoś czuwał"], ["Kazan homurdandı, fener yaklaştı, kazan sustu.", "The boiler grumbled, the torch came closer, the boiler stopped.", "Kocioł mruczał, latarka podeszła, kocioł umilkł."]],
+    [["Saat iki, dördüncü kat", "Two O'Clock, Fourth Floor", "Druga w nocy, czwarte piętro"], ["Işık yandı, bir kapı açıldı, biri “sen miydin” dedi, kapı kapandı.", "A light went on, a door opened, a voice said “oh, it's you”, and the door closed.", "Zapaliło się światło, ktoś uchylił drzwi, rzucił „a, to zarząd” i zamknął."]],
+  ],
+  "onlendi": [
+    [["Arıza randevusuna gelmedi", "The Breakdown Missed Its Appointment", "Awaria nie przyszła na spotkanie"], ["Bir vida gece sıkıldı. Kimse fark etmedi, biz ettik.", "A screw was tightened in the night. Nobody noticed. We did.", "W nocy ktoś dokręcił śrubę. Nikt nie zauważył, my tak."]],
+  ],
+  "toplanti-yok": [
+    [["Karar defteri dinlendi", "The Minute Book Had a Rest", "Księga uchwał odpoczywa"], ["Toplantı yoktu. Dedikodu gündemi olduğu gibi devraldı.", "There was no meeting. Gossip took over the agenda unchanged.", "Zebrania nie było. Porządek obrad przejęły plotki."]],
+  ],
+  "soz-tuttu": [
+    [["Söz defterinde bir çizik", "One Line Crossed Off", "Jedna obietnica skreślona"], ["{a} “not almıştım zaten” dedi. Notu gösterdi. Tarihi de vardı.", "{a} had written it down and showed us the note. It was dated.", "{a} ma to zapisane. Widzieliśmy kartkę. Z datą."]],
+  ],
+  "zincir:site-karsilat": [
+    [["Yan sitede de asansör bozukmuş", "The Lift Next Door Is Broken Too", "Obok winda też nie działa"], ["Haber sevinçle karşılandı. Dayanışma mesajı yarın gönderilecek.", "The news was received with joy. A message of sympathy goes out tomorrow.", "Wiadomość przyjęto z radością. Wyrazy współczucia wyślemy jutro."]],
+  ],
+  "zincir:temizlik-nobet": [
+    [["Bezin izi üçüncü katta kayboldu", "Trail of the Mop Lost on the Third Floor", "Ślad mopa urywa się na trzecim"], ["İkinci kat parlıyor, üçüncü kat “sıra bizde değildi” diyor.", "The second floor shines. The third says it wasn't their turn.", "Drugie piętro lśni. Trzecie twierdzi, że to nie jego kolej."]],
+  ],
+  "zincir:dis-cephe": [
+    [["İskele kurulmadan kavga kuruldu", "The Argument Went Up Before the Scaffolding", "Kłótnia stanęła przed rusztowaniem"], ["Renk kartelası elden ele dolaştı, geri geldiğinde bir rengi eksikti.", "The colour chart went round the building and came back one colour short.", "Wzornik kolorów obszedł budynek i wrócił bez jednego koloru."]],
+  ],
+  "zincir:otopark-kemal": [
+    [["Otoparkta diplomatik kriz", "Diplomatic Crisis in the Car Park", "Kryzys dyplomatyczny na parkingu"], ["Taraflar kornayla görüştü. Tutanak kısa sürdü.", "Talks were held by horn. The minutes are brief.", "Rozmowy prowadzono klaksonem. Protokół jest krótki."]],
+  ],
+  "zincir:asansor-gece": [
+    [["İki kat arası, iki saat", "Two Floors, Two Hours", "Między piętrami, dwie godziny"], ["Kabinde mahsur kalan Sevim Teyze bulmacayı bitirdi, bizi sordu.", "Stuck in the cabin, Sevim finished her crossword and asked how we were.", "Sevim utknęła w kabinie, skończyła krzyżówkę i spytała, co u nas."]],
+  ],
+  "zincir:cati-riza": [
+    [["Yedinci katta bulut var", "Cloud Reported on the Seventh Floor", "Na siódmym chmura"], ["Rıza Bey hava durumunu tavana bakarak veriyor.", "Rıza now gives the forecast by looking at his ceiling.", "Rıza podaje prognozę, patrząc na sufit."]],
+  ],
+  "zincir:kedi-sevim": [
+    [["Mama kabı büyüdü", "The Food Bowl Has Grown", "Miska urosła"], ["Kedi sayısı açıklanmadı. Elif'in tablosunda soru işareti var.", "The number of cats was not disclosed. Elif's table has a question mark.", "Liczby kotów nie podano. W tabeli Elif jest znak zapytania."]],
+  ],
+  "zincir:defter-usb": [
+    [["Eski defter yeniden açıldı", "The Old Books Were Opened Again", "Stare księgi znów otwarte"], ["Bir makbuzda “muhtelif” yazıyor. Muhtelif kim, araştırılıyor.", "One receipt reads “Miscellaneous”. We are trying to find out who that is.", "Na jednym pokwitowaniu stoi „Różne”. Ustalamy, kto to."]],
+  ],
+  "mevsim:kalorifer": [
+    [["Petekler tıkırdadı", "The Radiators Are Ticking", "Kaloryfery stukają"], ["İlk sıcaklık üçüncü katta görüldü. Yedinci kat beklemede.", "The first warmth was sighted on the third floor. The seventh is waiting.", "Pierwsze ciepło widziano na trzecim. Siódme czeka."]],
+  ],
+  "mevsim:dugun": [
+    [["Halay otoparka taştı", "The Dance Spilled into the Car Park", "Taniec wylał się na parking"], ["Mendil Fatma Teyze'nin. Damat hâlâ iade etmedi.", "The handkerchief is Fatma's. The groom has yet to return it.", "Chusteczka jest Fatmy. Pan młody jeszcze nie oddał."]],
+  ],
+  "mevsim:bos-bina": [
+    [["On altı kapı, dört ışık", "Sixteen Doors, Four Lights", "Szesnaście drzwi, cztery światła"], ["Çiçekleri Sevim Teyze suluyor. Plastik olanları da.", "Sevim is watering the plants. The plastic ones too.", "Sevim podlewa kwiaty. Sztuczne też."]],
+  ],
+  "mevsim:ilk-kar": [
+    [["Avlu bir geceliğine tertemiz", "For One Night the Yard Is Spotless", "Na jedną noc podwórko jest czyste"], ["İlk ayak izi kedinin. İkincisi kediyi arayan Sevim Teyze'nin.", "The first footprints are the cat's. The second are Sevim's, looking for it.", "Pierwsze ślady zostawił kot. Drugie Sevim, która go szukała."]],
+  ],
+  "mevsim:fidan": [
+    [["Kürek, su, on altı uzman", "One Spade, Some Water, Sixteen Experts", "Łopata, woda, szesnastu ekspertów"], ["Ağaç dikildi. Çukuru kazan bir kişiydi, anlatan on beş.", "The tree is in. One person dug. Fifteen explained.", "Drzewo posadzone. Kopała jedna osoba, tłumaczyło piętnaście."]],
+  ],
+  "mevsim:klima-sigorta": [
+    [["Serinlik yedi dakika sürdü", "Seven Minutes of Cool", "Chłód trwał siedem minut"], ["Sonra pano “ben de insanım” dedi.", "Then the fuse box asked to be treated as a person.", "Potem rozdzielnia poprosiła o ludzkie traktowanie."]],
+  ],
+  "mevsim:asure": [
+    [["Kepçe Fatma Teyze'de", "Fatma Holds the Ladle", "Chochlę trzyma Fatma"], ["Her kapıya bir kâse. Boş dönen kâse defteri tutuluyor.", "One bowl per door. A record is kept of bowls that come back empty.", "Miska pod każde drzwi. Prowadzi się rejestr misek, które wróciły puste."]],
+  ],
+  "mevsim:tasinma-gunu": [
+    [["Koltuk merdivende yaşıyor", "The Sofa Lives on the Stairs Now", "Kanapa mieszka na schodach"], ["Üçüncü katla dördüncü kat arasında. Oturan memnun.", "Between the third and fourth floors. Those sitting on it are pleased.", "Między trzecim a czwartym. Kto usiadł, nie narzeka."]],
+  ],
+  "mevsim:su-kesintisi": [
+    [["Bidon sırası altıncı kata uzadı", "The Queue for Water Reached the Sixth Floor", "Kolejka po wodę sięga szóstego piętra"], ["Sırada tanışanlar oldu. On yıldır komşularmış.", "Some people met in the queue. They have been neighbours for ten years.", "W kolejce poznali się ludzie. Od dziesięciu lat są sąsiadami."]],
+  ],
+  "mevsim:kazan-gece": [
+    [["Battaniyeler birleşti", "The Blankets Joined Forces", "Koce połączyły siły"], ["Kazan dairesinde on bir kişi, bir termos, sıfır bilgi.", "Eleven people in the boiler room, one flask, no expertise.", "W kotłowni jedenaście osób, jeden termos, zero wiedzy."]],
+  ],
+  "sakin": [
+    [["Hafta geçti, bina durdu", "The Week Passed. The Building Stayed", "Tydzień minął, budynek stoi"], ["Muhabirimiz üç gün bekledi. Bir ampul değişti.", "Our reporter waited three days. One light bulb was changed.", "Nasz reporter czekał trzy dni. Wymieniono jedną żarówkę."]],
+  ],
+};
+for (const [k, v] of Object.entries(DAHA)) MANSET[k].push(...v);
+
 const AGIR = {
   son: 200, "secim-kaldi": 150, "secim-gecti": 110, olaganustu: 120, kriz: 88, rakip: 80, etiket: 76, "yama-patladi": 66, "soz-bozdu": 64, icra: 62, acil: 58, "rakip-cekildi": 60,
   "zam-tepki": 56, odemiyor: 48, "hedef-oldu": 52, "hedef-olmadi": 34, "soz-tuttu": 50, "borc-bitti": 46, imza: 54, "imza-geri": 40, "yama-tuttu": 38, onlendi: 34, "kural-delindi": 40, "sozlesme-bitti": 26, "toplanti-yok": 22, tur: 18,
@@ -180,9 +288,18 @@ export function mansetSec(s, rapor, z) {
     const w = a[1] - (tekrar >= 0 ? 34 + tekrar * 3 : 0) + (karistir(o) % 9);
     if (!en || w > en.w) en = { w, id: a[0], o };
   }
-  if (!en || en.w < 6) return { id: "sakin", v: Math.floor(z * MANSET.sakin.length), d: {} };
+  if (!en || en.w < 6) return { id: "sakin", v: yeniSayi(s, "sakin", z), d: {} };
   const { k: _k, ...d } = en.o;
-  return { id: en.id, v: Math.floor(z * MANSET[en.id].length), d };
+  return { id: en.id, v: yeniSayi(s, en.id, z), d };
+}
+/** The same story twice in a year gets a sheet that has not hung on the wall yet. */
+function yeniSayi(s, id, z) {
+  const n = MANSET[id].length;
+  const asili = Array(n).fill(0);
+  for (const k of s.apt?.kapaklar || []) if (k.id === id) asili[k.v % n] += 1;
+  const az = Math.min(...asili);
+  const bos = asili.flatMap((x, i) => (x === az ? [i] : []));
+  return bos[Math.floor(z * bos.length)];
 }
 const karistir = (o) => [...JSON.stringify(o)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 

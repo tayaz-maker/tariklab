@@ -25,7 +25,7 @@ export function yuz(id, m = 2, { sade = false, sinif = "", etiket = "", buyuk = 
 export function yuzleriIsit() {
   const ag = navigator.connection;
   if (ag?.saveData || /2g|3g/.test(ag?.effectiveType || "")) return;
-  const sira = [2, 3, 1, 0].flatMap((m) => YUZLER.map((id) => yuzDosya(id, m)));
+  const sira = [2, 3, 1, 0].flatMap((m) => YUZLER.map((id) => yuzDosya(id, m))).concat(YUZLER.map((id) => `./gorsel/oda/${id}.webp`));
   const bosta = window.requestIdleCallback || ((f) => setTimeout(f, 60));
   const sonraki = () => { const src = sira.shift(); if (!src) return; const i = new Image(); i.decoding = "async"; i.fetchPriority = "low"; i.onload = i.onerror = () => bosta(sonraki); i.src = src; };
   bosta(sonraki); bosta(sonraki);

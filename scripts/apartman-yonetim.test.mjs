@@ -17,7 +17,9 @@ const { HIKAYE_IZI, ISKELE_HAFTA, IZ_AD, cepheYeni, izDegerleri, izListesi, KARA
 const { SAHNELER } = await al("tur.js");
 const { MEVSIM_OLAY } = await al("mevsim.js");
 const { SOHBET, SORULAR } = await al("grup.js");
-const { HEDEFLER } = await al("karne.js");
+const { HEDEFLER, karneYaz } = await al("karne.js");
+const { CAY_SOHBETI } = await al("cay.js");
+const { biliniyor, sezgi } = await al("oy.js");
 const { MANSET, mansetMetni } = await al("gazete.js");
 const { takvim, YIL_HAFTA } = await al("takvim.js");
 const { EN_ZINCIR } = await al("zincir-en.js");
@@ -339,7 +341,7 @@ test("every new line exists in Turkish, English and Polish", async () => {
     }
     for (const [k, v] of Object.entries(x)) gez(v, `${yer}.${k}`);
   };
-  for (const ad of ["kisiler", "cozumler", "tur", "mevsim", "grup", "gazete", "karne", "takvim", "isimler", "izler", "ekran"]) {
+  for (const ad of ["kisiler", "cay", "cozumler", "tur", "mevsim", "grup", "gazete", "karne", "takvim", "isimler", "izler", "ekran"]) {
     for (const [k, v] of Object.entries(await al(`${ad}.js`))) gez(v, `${ad}.${k}`);
   }
   assert.ok(sayi > 1300, `${sayi} lines`);
@@ -500,4 +502,75 @@ test("the calendar starts in October and turns over after forty-eight weeks", ()
   assert.equal(takvim(YIL_HAFTA).yil, 1);
   assert.equal(takvim(YIL_HAFTA + 1).yil, 2);
   assert.equal(takvim(YIL_HAFTA + 1).ay, takvim(1).ay);
+});
+
+test("tea is told in chapters: six each, in order, never the same one twice", () => {
+  const s = yeni();
+  assert.deepEqual(Object.keys(CAY_SOHBETI).sort(), s.residents.map((r) => r.id).sort());
+  for (const [id, liste] of Object.entries(CAY_SOHBETI)) {
+    assert.equal(liste.length, 6, id);
+    for (const satir of liste) assert.ok(satir.length === 3 && satir.every((x) => typeof x === "string" && x.length > 12 && x.length < 230), `${id}: ${satir[0]}`);
+  }
+  const sinir = yeni({ tohum: 77 });
+  const duyulan = [];
+  for (let n = 0; n < 8; n += 1) {
+    sinir.week = 1 + n * 2;
+    sinir.apt.aksam = 3;
+    act(sinir, "kapi:r7:cay");
+    duyulan.push(sinir.apt.sonKapi.b);
+    sinir.apt.aksam = 3;
+    act(sinir, "kapi:r7:cay"); // a second glass the same week is one too many and tells nothing
+    assert.equal(sinir.apt.sonKapi.is, "cay-");
+  }
+  assert.deepEqual(duyulan, [0, 1, 2, 3, 4, 5, undefined, undefined]);
+  // A save from before the stories simply starts at the first one.
+  const eski = kopya(yeni());
+  delete eski.apt.sohbet;
+  act(eski, "kapi:r0:cay");
+  assert.equal(eski.apt.sonKapi.b, 0);
+});
+
+test("the guess on the ballot bar knows when people are tired of an answer", () => {
+  const s = yeni();
+  sinirsiz(s);
+  s.residents.forEach((r) => { r.trust = 60; });
+  const issue = M.acikMeseleler(s)[0];
+  const tur = cozumler(issue)[0].id;
+  const tahmin = () => s.residents.filter((r) => !biliniyor(s, r, issue)).reduce((n, r) => n + sezgi(s, r, tur, issue), 0);
+  const once = tahmin();
+  s.flags.proposalCounts = { [tur]: 7 };
+  assert.ok(tahmin() < once - 4, `${once} -> ${tahmin()}`);
+  assert.ok(E.toplantiEkrani(s, { ekran: "toplanti", koltuk: null, taslak: tur, butce: false }).includes('class="uyar"'));
+});
+
+test("small talk is not repeated within a year and a story gets a fresh headline first", () => {
+  const s = yeni({ tohum: 4242 });
+  const z = zarci(5);
+  const laf = new Set(SOHBET.filter((x) => !x.w && !x.sart && !x.ozel).map((x) => x.id));
+  const gorulen = [];
+  const basliklar = {};
+  for (let i = 0; i < 46 && !s.runSummary; i += 1) {
+    s.residents.forEach((r) => { r.trust = Math.max(r.trust, 62); });
+    s.finance.cash = Math.max(s.finance.cash, 9000);
+    hafta(s, z);
+    act(s, "advance");
+    gorulen.push(...s.apt.grup.filter((x) => x.w === s.week && laf.has(x.id)).map((x) => x.id));
+    const m = s.apt.rapor.manset;
+    (basliklar[m.id] ||= []).push(m.v);
+  }
+  assert.ok(gorulen.length > 20);
+  assert.equal(new Set(gorulen).size, gorulen.length, "the same small talk twice in a year");
+  for (const [id, liste] of Object.entries(basliklar)) assert.equal(new Set(liste.slice(0, MANSET[id].length)).size, Math.min(liste.length, MANSET[id].length), id);
+});
+
+test("a second year is marked on its own work", () => {
+  const s = yeni();
+  Object.assign(s.apt.istat, { cay: 40, tur: 20, toplanti: 45, kabul: 44 });
+  s.week = 49;
+  s.apt.yilSon = { goruldu: false };
+  act(s, "yil:devam");
+  s.apt.istat.cay += 7;
+  s.week = 97;
+  const k = karneYaz(s, true);
+  assert.deepEqual([k.istat.cay, k.istat.tur, k.hafta], [7, 0, 48]);
 });

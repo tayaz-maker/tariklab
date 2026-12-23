@@ -5,6 +5,7 @@ import { CHAINS } from "../next-wave/apartman-chains.js";
 import { baslik, hikayeMetni, L, para, paraFark, secimMetni } from "./dil.js";
 import { ikon } from "./cizim.js";
 import { yuz, yuzZemin } from "./yuzler.js";
+import { CAY_SOHBETI } from "./cay.js";
 import { bant, KAPI_NO, KAPI_SONUC, KISILER, NEDEN } from "./kisiler.js";
 import { BUTCE, ETKI, SOZLESME, TUR } from "./cozumler.js";
 import { ETIKET, MEVSIM_OLAY } from "./mevsim.js";
@@ -159,7 +160,7 @@ export function kapilar(s) {
   const t = M.guvenOyu(s);
   const oy = Object.fromEntries(t.oylar.map((o) => [o.id, o]));
   const rakip = s.apt.rakip && !s.apt.rakip.bitti ? s.apt.rakip : null;
-  return `<section class="zil-paneli"><h3>${ikon("zil")}${h(L(["Zil paneli", "Doorbells", "Domofon"]))}<small>${h(L(["Bugün oylansa: {e} evet, {h} hayır", "If the vote were today: {e} for, {h} against", "Gdyby głosowano dziś: {e} za, {h} przeciw"]).replace("{e}", t.evet).replace("{h}", t.hayir))}</small></h3>
+  return `<section class="zil-paneli"><h3>${ikon("zil")}${h(L(["Zil paneli", "Doorbells", "Domofon"]))}<small>${h(L(["Güven oyu bugün olsa: {e} evet, {h} hayır", "Confidence vote today: {e} for, {h} against", "Gdyby głosowano dziś: {e} za, {h} przeciw"]).replace("{e}", t.evet).replace("{h}", t.hayir))}</small></h3>
     <div class="ziller">${sira.map((id) => {
       const r = M.kisi(s, id);
       const rozet = [];
@@ -194,7 +195,8 @@ export function kapiEkrani(s, id, ui, konus) {
   const m = r ? bant(r.trust) : 1;
   const issue = M.odakMesele(s);
   const son = s.apt.sonKapi && s.apt.sonKapi.kim === id && s.apt.sonKapi.hafta === s.week ? s.apt.sonKapi : null;
-  const sonuc = son ? KAPI_SONUC[son.is] : null;
+  const sonuc = son ? (son.b != null && CAY_SOHBETI[id]?.[son.b] ? [CAY_SOHBETI[id][son.b]] : KAPI_SONUC[son.is]) : null;
+  const duyulan = s.apt.sohbet?.[id] || 0;
   const borc = s.apt.borc[id] || 0;
   const taksit = s.apt.taksit[id];
   const soz = s.apt.sozler.find((x) => x.kim === id);
@@ -204,11 +206,12 @@ export function kapiEkrani(s, id, ui, konus) {
   const yok = !M.aksamVar(s);
   const biliyor = r && M.biliniyor(s, r, issue);
   return `<div class="perde kapi-ekrani" role="dialog" aria-modal="true" aria-labelledby="kapi-ad"><section class="kapi-sahne m${m}">
-    <div class="sahanlik"><div class="kapidaki">${yuz(id, m, { sade: true, buyuk: true })}</div><b class="kapi-no">${no}</b></div>
+    <div class="sahanlik" style="background-image:url(./gorsel/oda/${id}.webp)"><div class="kapidaki">${yuz(id, m, { sade: true, buyuk: true })}</div><b class="kapi-no">${no}</b></div>
     <div class="kapi-ic"><button type="button" class="kapat" data-kapat aria-label="${h(L(["Kapat", "Close", "Zamknij"]))}">${ikon("kapat")}</button>
       <p class="ust-yazi">${h(L(["Kapı", "Door", "Drzwi"]))} ${no}${r ? ` · ${h(r.owner ? L(["ev sahibi", "owner", "właściciel"]) : L(["kiracı", "tenant", "najemca"]))}` : ""}</p><h2 id="kapi-ad">${h(ad(id))}</h2>
       ${r ? `<div class="guven-cizgi g${m}"><i class="cubuk"><u style="width:${Math.round(r.trust)}%"></u></i><span>${h(L(BANT_AD[m]))} · ${Math.round(r.trust)}</span></div>` : ""}
       <p class="ses">${h(sonuc ? L(sonuc[son.n % sonuc.length]) : r ? L(k.kapi[m]) : L(k.mazeret))}</p>
+      ${CAY_SOHBETI[id] ? `<p class="bolumler ${son?.b != null ? "yeni" : ""}">${ikon("cay")}<span>${h(duyulan ? L(["Anlattıkları: {n}/{k}", "Stories heard: {n}/{k}", "Opowieści: {n}/{k}"]).replace("{n}", duyulan).replace("{k}", CAY_SOHBETI[id].length) : L(["Henüz kendinden bahsetmedi.", "Hasn't told you anything yet.", "Jeszcze nic o sobie nie mówi."]))}</span><i aria-hidden="true">${CAY_SOHBETI[id].map((_, i) => `<u class="${i < duyulan ? "d" : ""}"></u>`).join("")}</i></p>` : ""}
       ${soz ? `<p class="soz-notu">${ikon("soz")}${h(sozMetni(s, soz))}</p>` : ""}
       ${r ? `<div class="kapi-isler">
         ${dgm(`data-is="cay"`, `${ikon("cay")}<span>${h(L(["Çayını iç, derdini dinle", "Have tea and listen", "Napij się herbaty i posłuchaj"]))}<small>${h(s.week - (s.apt.cay[id] ?? -9) <= 4 ? L(["Daha yeni uğradın, etkisi az", "You were here recently; less effect", "Wizyta była niedawno, efekt słabszy"]) : L(["Güven artar", "Trust goes up", "Zaufanie rośnie"]))}</small></span>${aksamUcreti()}`, "is", yok || s.apt.cay[id] === s.week)}
@@ -285,8 +288,9 @@ function cevapKarti(s, c, issue, secili) {
   const t = tahmin(s, c.id, issue);
   const yeter = M.yeter(s, c.id, issue) && !(c.id === "lower-dues" && s.finance.dues <= 1200);
   const arabul = c.id === "mediate" && issue && !M.arabulOlur(s, issue);
+  const bik = (s.flags.proposalCounts?.[c.id] || 0) > 3;
   const kac = c.id === "raise-dues" ? paraFark(350 * M.yuk(s)) : c.id === "lower-dues" ? paraFark(-250 * M.yuk(s)) : t.bedel ? para(t.bedel) : L(["bedava", "free", "za darmo"]);
-  return `<article class="cevap ${secili ? "secili" : ""}"><button type="button" class="cevap-ust" data-taslak="${h(c.id)}" aria-pressed="${secili}"><span class="cevap-simge">${ikon(SIMGE[c.id] || "dosya")}</span><span><strong>${h(L(c.ad))}</strong><small>${h(arabul ? L(["Taraflar sana güvenmiyor, masa dağılır.", "They don't trust you enough; the talks would collapse.", "Nie ufają ci na tyle, rozmowy się rozpadną."]) : L(ETKI[c.id]))}</small></span><b class="fiyat">${kac}</b></button>
+  return `<article class="cevap ${secili ? "secili" : ""}"><button type="button" class="cevap-ust" data-taslak="${h(c.id)}" aria-pressed="${secili}"><span class="cevap-simge">${ikon(SIMGE[c.id] || "dosya")}</span><span><strong>${h(L(c.ad))}</strong><small${bik ? ' class="uyar"' : ""}>${h(bik ? L(["Aynı tür karar üst üste geldi, komşular bıktı. Başka yol dene.", "Too many decisions of this kind lately; they're tired of it. Try another way.", "Za dużo takich decyzji ostatnio, sąsiedzi mają dość. Spróbuj inaczej."]) : arabul ? L(["Taraflar sana güvenmiyor, masa dağılır.", "They don't trust you enough; the talks would collapse.", "Nie ufają ci na tyle, rozmowy się rozpadną."]) : L(ETKI[c.id]))}</small></span><b class="fiyat">${kac}</b></button>
     <div class="cevap-alt"><span class="tahmin" title="${h(L(["Yeşil evet, kırmızı hayır. Soru işaretli renkler tahmin: huyundan belli.", "Green is yes, red is no. Colours with a question mark are guesses from habit.", "Zielony za, czerwony przeciw. Kolory ze znakiem zapytania to domysły."]))}" aria-label="${t.e} ${h(L(["evet", "for", "za"]))}, ${t.h} ${h(L(["hayır", "against", "przeciw"]))}, ${t.b + t.me + t.mh} ?">${[["e", t.e, ""], ["me", t.me, "?"], ["b", t.b, "?"], ["mh", t.mh, "?"], ["h", t.h, ""]].filter(([, n]) => n).map(([k, n, q]) => `<u class="${k}" style="flex:${n}">${n}${q}</u>`).join("")}</span>${dgm(`data-proposal="${h(c.id)}"`, `${ikon("muhur")}${h(yeter ? L(["Oya sun", "Call the vote", "Głosujmy"]) : L(["Kasa yetmez", "Can't afford it", "Brak środków"]))}`, "oyla", !yeter)}</div></article>`;
 }
 const SIMGE = { "durable-maintenance": "hedef", "cheap-patch": "taksit", service: "imza", shutdown: "kilit", rule: "dosya", mediate: "cay", fine: "para", ban: "uyari", free: "acik", spend: "para", installments: "taksit", interest: "saat", enforce: "muhur", wait: "saat", "raise-dues": "para", "lower-dues": "para" };
@@ -391,10 +395,10 @@ export function kisaHaber(s, o) {
     odemiyor: ["{a} artık ödemiyor.", "{a} has stopped paying.", "{a} przestaje płacić."], imza: ["{a} imza verdi.", "{a} signed the petition.", "{a} składa podpis."], rakip: ["{a} yerine göz dikti.", "{a} wants your job.", "{a} chce twojej posady."], "yama-tuttu": ["{s}: yama tuttu.", "{s}: the patch held.", "{s}: łata trzyma."],
     "yama-patladi": ["{s}: yama patladı.", "{s}: the patch failed.", "{s}: łata puściła."], yatirim: ["{s}: kalıcı onarım meyvesini verdi.", "{s}: the proper repair is paying off.", "{s}: porządna naprawa się opłaca."], ihmal: ["{m}: ertelendikçe büyüdü.", "{m}: grew while it waited.", "{m}: rośnie od czekania."],
     "sozlesme-bitti": ["{s}: sözleşme bitti.", "{s}: contract ended.", "{s}: umowa wygasła."], acildi: ["{s}: yeniden açıldı.", "{s}: open again.", "{s}: znów działa."], icra: ["İcradan {v} geldi.", "{v} recovered by the bailiff.", "Komornik odzyskał {v}."], "kural-delindi": ["Kural delindi: {m}", "Rule broken: {m}", "Zasada złamana: {m}"],
-    "hedef-oldu": ["Dönem ödevi tamam.", "Season homework done.", "Zadanie na sezon zaliczone."], "hedef-olmadi": ["Dönem ödevi eksik kaldı.", "Season homework not finished.", "Zadanie na sezon niezaliczone."], oylama: ["{m}: {e}–{h}", "{m}: {e}–{h}", "{m}: {e}–{h}"],
+    "hedef-oldu": ["Ödev tamam: {g}", "Homework done: {g}", "Zadanie zaliczone: {g}"], "hedef-olmadi": ["Ödev kaldı: {g}", "Homework missed: {g}", "Zadanie niezaliczone: {g}"], oylama: ["{m}: {e}–{h}", "{m}: {e}–{h}", "{m}: {e}–{h}"],
   }[o.k];
   if (!T) return null;
-  const t = L(T).replace("{m}", o.i ? m(o.i) : L(["Aidat", "Dues", "Opłaty"])).replace("{s}", S).replace("{a}", o.kim ? ad(o.kim) : "").replace("{v}", o.v ? para(o.v) : "").replace("{e}", o.e ?? "").replace("{h}", o.h ?? "");
+  const t = L(T).replace("{g}", L(HEDEFLER.find((x) => x.id === o.h)?.ad || "")).replace("{m}", o.i ? m(o.i) : L(["Aidat", "Dues", "Opłaty"])).replace("{s}", S).replace("{a}", o.kim ? ad(o.kim) : "").replace("{v}", o.v ? para(o.v) : "").replace("{e}", o.e ?? "").replace("{h}", o.h ?? "");
   const iyi = ["onlendi", "soz-tuttu", "borc-bitti", "yama-tuttu", "yatirim", "acildi", "icra", "hedef-oldu"].includes(o.k) || (o.k === "oylama" && o.ok);
   return { t, iyi, kim: o.kim };
 }
@@ -459,7 +463,7 @@ export function karneEkrani(s) {
     <section class="sonra"><h2>${h(L(["Sonra ne oldu?", "What happened next?", "Co było dalej?"]))}</h2><ul>${Object.entries(k.sonra).map(([id, n]) => `<li>${yuz(id, n ? 0 : 3)}<p><b>${h(ad(id))}</b>${h(L(SONRASI[id][n]))}</p></li>`).join("")}</ul></section>
     ${izListesi(s).length ? `<section class="sonra"><h2>${h(L(["Binada senden kalanlar", "What you leave standing", "Co po tobie stoi"]))}</h2><p class="kalanlar">${izListesi(s).reverse().map((x) => `<span>${h(L(x.ad))}</span>`).join("")}</p></section>` : ""}
     ${s.apt.kapaklar.length > 3 ? `<section class="sonra"><h2>${h(L(["Yılın manşetleri", "Headlines of the year", "Nagłówki roku"]))}</h2><ol class="mansetler">${enIyiler(s).map((x) => `<li><b>${x.w}</b>${h(L(mansetMetni(x, ad)[0]))}</li>`).join("")}</ol></section>` : ""}
-    <div class="gazete-isler">${dgm('data-paylas="karne"', `${ikon("paylas")}${h(L(["Karneyi paylaş", "Share the report card", "Udostępnij świadectwo"]))}`, "is-kucuk")}${s.apt.kapaklar.length > 3 ? dgm('data-paylas="yil"', `${ikon("gazete")}${h(L(["Yılın kapakları (GIF)", "Covers of the year (GIF)", "Okładki roku (GIF)"]))}`, "is-kucuk") : ""}${bitti ? dgm('id="yeni-oyun"', h(L(["Başka bir apartman", "Another building", "Inny budynek"])), "ana") : dgm('data-yil="devam"', h(L(["İkinci yıla devam", "On to the next year", "Dalej, kolejny rok"])), "ana")}</div></div></div>`;
+    <div class="gazete-isler">${dgm('data-paylas="karne"', `${ikon("paylas")}${h(L(["Karneyi paylaş", "Share the report card", "Udostępnij świadectwo"]))}`, "is-kucuk")}${s.apt.kapaklar.length > 3 ? dgm('data-paylas="yil"', `${ikon("gazete")}${h(L(["Yılın kapakları (GIF)", "Covers of the year (GIF)", "Okładki roku (GIF)"]))}`, "is-kucuk") : ""}${bitti ? dgm('id="yeni-oyun"', h(L(["Başka bir apartman", "Another building", "Inny budynek"])), "ana") : dgm('data-yil="devam"', h(L(["{n}. yıla devam", "On to year {n}", "Dalej, rok {n}"]).replace("{n}", (k.yil || 1) + 1)), "ana")}</div></div></div>`;
 }
 const enIyiler = (s) => s.apt.kapaklar.filter((k) => k.id !== "sakin").slice(-48).filter((_, i, a) => i % Math.max(1, Math.floor(a.length / 7)) === 0).slice(0, 8);
 export const mevsimAdi = (s) => L(MEVSIMLER[takvim(s.week).mevsim]);

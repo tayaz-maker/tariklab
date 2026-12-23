@@ -94,7 +94,7 @@ def lobi(yol, w, h, ornek):
     nokta((0, cy, cz), 330, (1, .78, .5), .8); isikk((-6.5, -6, 5.6), (0, 3, 1), 4, 420, (1, .85, .66)); isikk((6.5, -5, 4.6), (0, 4, 1), 4, 170, (.6, .76, 1)); isikk((-7.4, 1.6, 4.6), (-7, 5, 1.4), 1.2, 90, (1, .86, .62)); isikk((7.4, 1.6, 4.6), (7, 5, 1.4), 1.2, 90, (1, .86, .62)); isikk((0, -7, 4.4), (0, 6, 2), 7, 160, (1, .8, .55), 1.2, True); isikk((x1, 5.4, 2.2), (x1 - 1.4, 0, 0), 2, 90, (1, .72, .4)); dunya()
     cek2(yol, w, h, (0, -8.4, 2.3), (0, 5, 2.75), 29, ornek, poz=.32)
 
-def sahanlik(yol, w, h, ornek):
+def sahanlik(yol, w, h, ornek, oda=None):
     temizle(); yesil = mermer('verde', '0d2019', '1f4436', '9fb8a2', .8); A = ALTIN(); cila = mat('cila', '3a0d12', .14, coat=1); cila2 = mat('cila2', '2c090d', .18, coat=1); siva = mat('siva', 'b9a988', .8, bump=.08, olcek=40)
     kup(0, 0, -.1, 9, 9, .1, terrazzo()); 
     for s in (-1, 1): kup(s * 3.05, 2, 0, 3.6, .3, 1.35, yesil); kup(s * 3.05, 2.02, 1.35, 3.6, .3, 4, siva); kup(s * 3.05, 1.83, 1.33, 3.6, .05, .06, A)
@@ -110,11 +110,13 @@ def sahanlik(yol, w, h, ornek):
     par.append(silindir('tokmak', 2.08, -.16, 1.86, .1, .1, .1, A, (PI / 2, 0, 0)))
     for p in par: p.parent = k
     k.rotation_euler = (0, 0, math.radians(77))
-    # the flat behind it, a warm room out of focus
-    kup(0, 7.5, 0, 9, .2, 6, mat('kagit', '7a3f26', .8, ikinci='8f5230', desen='cizgi', dolcek=1.6, desik=.5)); kup(0, 5, -.05, 9, 5.6, .06, mat('parke', '4a2a18', .3, coat=.4)); kup(-1.2, 7.3, 1.9, 1.4, .06, 1.7, A, .02); kup(-1.2, 7.26, 1.98, 1.24, .05, 1.54, mat('tablo', '28453f', .6, ikinci='b98a4e', desen='mix', dolcek=1.4))
-    kup(1.5, 7, 0, 1.9, .6, .95, mat('konsol', '2c170d', .25, coat=.6), .02); silindir('abajur', 1.7, 6.9, 2.05, .46, .26, .62, mat('abajur', 'ffcf8a', .6, emis=2.6)); silindir('ayak', 1.7, 6.9, 1.35, .09, .05, .8, A); nokta((1.7, 6.6, 2.1), 210, (1, .7, .38), .3); isikk((0, 4.6, 5.4), (0, 4.6, 0), 2.6, 170, (1, .78, .5)); kup(0, 5, 5.6, 9, 6, .1, siva)
+    if oda: oda()
+    else:
+        # the flat behind it, a warm room out of focus
+        kup(0, 7.5, 0, 9, .2, 6, mat('kagit', '7a3f26', .8, ikinci='8f5230', desen='cizgi', dolcek=1.6, desik=.5)); kup(0, 5, -.05, 9, 5.6, .06, mat('parke', '4a2a18', .3, coat=.4)); kup(-1.2, 7.3, 1.9, 1.4, .06, 1.7, A, .02); kup(-1.2, 7.26, 1.98, 1.24, .05, 1.54, mat('tablo', '28453f', .6, ikinci='b98a4e', desen='mix', dolcek=1.4))
+        kup(1.5, 7, 0, 1.9, .6, .95, mat('konsol', '2c170d', .25, coat=.6), .02); silindir('abajur', 1.7, 6.9, 2.05, .46, .26, .62, mat('abajur', 'ffcf8a', .6, emis=2.6)); silindir('ayak', 1.7, 6.9, 1.35, .09, .05, .8, A); nokta((1.7, 6.6, 2.1), 210, (1, .7, .38), .3); isikk((0, 4.6, 5.4), (0, 4.6, 0), 2.6, 170, (1, .78, .5)); kup(0, 5, 5.6, 9, 6, .1, siva)
     isikk((-3.4, -3.6, 4.6), (0, 2, 1.6), 2, 210, (1, .84, .64)); isikk((3.6, -3, 3), (0, 2, 1.4), 3, 46, (.6, .76, 1)); nokta((2.1, 1.2, 3.55), 34, (1, .75, .42)); kup(2.1, 1.8, 3.1, .1, .12, .5, A, .02); silindir('aplik', 2.1, 1.66, 3.5, .12, .18, .46, mat('opal', 'ffe3b4', .3, emis=5)); dunya()
-    cek2(yol, w, h, (0, -6.4, 2.5), (.02, 2, 2.62), 79, ornek, poz=.25, dof=(8.2, 1.4))
+    cek2(yol, w, h, (0, -6.4, 2.5), (.02, 2, 2.62), 79, ornek, poz=.25, dof=(8.2, 3.4 if oda else 1.4))
 
 def koltuk(yol, w, h, ornek):
     temizle(); kad = mat('kadife', '56141d', .85, sheen=1, bump=.25, olcek=60, tur='noise'); A = ALTIN(); hamur('sirt', [(x, .62, z, .75, .34, .62) for x in (-1.25, -.5, .5, 1.25) for z in (-.35, -1.1, -1.9)] + [(0, .62, -.2, 1.5, .32, .5)], kad, .06, 8); boru('pirinc', [[(-2.0, .5, -2.4, .04), (-2.04, .55, -.9, .04), (-1.9, .55, .05, .04), (-1.0, .58, .36, .04), (0, .58, .42, .04), (1.0, .58, .36, .04), (1.9, .55, .05, .04), (2.04, .55, -.9, .04), (2.0, .5, -2.4, .04)]], A)

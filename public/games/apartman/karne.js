@@ -61,14 +61,14 @@ export const NOTLAR = [
 export const notu = (puan) => (puan >= 80 ? 5 : puan >= 62 ? 4 : puan >= 45 ? 3 : puan >= 28 ? 2 : 1);
 
 const UNVAN = [
+  { id: "efsane", bak: (_i, _s, p) => p >= 82, ad: ["Apartman Efsanesi", "Legend of the Building", "Legenda kamienicy"], alt: ["Bir gün bu merdivene adın verilecek.", "One day they'll name the staircase after you.", "Kiedyś nazwą tak klatkę schodową."] },
   { id: "sandiksiz", bak: (i) => i.acil >= 5, ad: ["Sandıksız Yönetici", "Manager Without a Ballot", "Zarządzanie bez głosowania"], alt: ["Yarın oylarız, dedi. Beş kere dedi.", "“We'll vote tomorrow.” Five times.", "„Jutro zagłosujemy.” Pięć razy."] },
-  { id: "bant", bak: (i, s) => (s.flags?.cheapCount || 0) >= 8, ad: ["Bant Kralı", "Duct Tape Royalty", "Mistrzostwo taśmy klejącej"], alt: ["Bu bina ayakta, çünkü bant da ayakta.", "The building stands because the tape does.", "Budynek stoi, bo taśma trzyma."] },
+  { id: "bant", bak: (_i, _s, _p, yama) => yama >= 8, ad: ["Bant Kralı", "Duct Tape Royalty", "Mistrzostwo taśmy klejącej"], alt: ["Bu bina ayakta, çünkü bant da ayakta.", "The building stands because the tape does.", "Budynek stoi, bo taśma trzyma."] },
   { id: "zam", bak: (i) => i.zam >= 5, ad: ["Zam Şampiyonu", "Champion of Rises", "Rekord podwyżek"], alt: ["Aidat çıktı, yönetici inmedi.", "The dues went up; the manager didn't come down.", "Opłaty w górę, zarządca w miejscu."] },
   { id: "soz", bak: (i) => i.sozTuttu >= 8 && i.sozBozdu <= 1, ad: ["Sözü Senet", "Word Like a Contract", "Słowo jak umowa"], alt: ["Bu apartmanda noter işsiz kaldı.", "The notary went out of business.", "Notariusz stracił pracę."] },
   { id: "fener", bak: (i) => i.tur >= 16, ad: ["El Fenerli", "Keeper of the Torch", "Z latarką przez noc"], alt: ["Kediler bile bu ayak sesini tanıyor.", "Even the cats know those footsteps.", "Nawet koty znają te kroki."] },
   { id: "cay", bak: (i) => i.cay >= 22, ad: ["Demli Yönetici", "Strongly Brewed", "Mocno zaparzona władza"], alt: ["Yılda 22 kapı, 44 bardak, bir mide.", "22 doors, 44 glasses, one stomach.", "22 drzwi, 44 szklanki, jeden żołądek."] },
   { id: "onlem", bak: (i) => i.onlenen >= 7, ad: ["Olmadan Önce", "Before It Happens", "Zanim się stanie"], alt: ["En iyi arıza, kimsenin duymadığıdır.", "The best breakdown is one nobody hears about.", "Najlepsza awaria to ta, o której nikt nie słyszał."] },
-  { id: "efsane", bak: (_i, _s, p) => p >= 82, ad: ["Apartman Efsanesi", "Legend of the Building", "Legenda kamienicy"], alt: ["Bir gün bu merdivene adın verilecek.", "One day they'll name the staircase after you.", "Kiedyś nazwą tak klatkę schodową."] },
   { id: "sevilen", bak: (_i, _s, p) => p >= 68, ad: ["Kapıcıdan Sonra En Sevilen", "Second Only to the Caretaker", "Tuż za dozorcą w rankingu"], alt: ["Kapıcı on yıldır yok. Yine de ikinci oldun.", "There's been no caretaker for ten years. You still came second.", "Dozorcy nie ma od dziesięciu lat. I tak drugie miejsce."] },
   { id: "idare", bak: (_i, _s, p) => p >= 52, ad: ["İdareci", "The One Who Gets By", "Jakoś to będzie"], alt: ["Bina ayakta, sen ayakta. Buna yönetim denir.", "The building's standing and so are you. That's management.", "Budynek stoi, ty też. To się nazywa zarządzanie."] },
   { id: "aidat", bak: (_i, _s, p) => p >= 36, ad: ["Aidatı Topladı, Sevgiyi Toplayamadı", "Collected Dues, Not Love", "Opłaty zebrane, sympatia nie"], alt: ["Makbuzlar tam. Selamlar eksik.", "All receipts accounted for. Greetings missing.", "Pokwitowania się zgadzają. Pozdrowień brak."] },
@@ -106,7 +106,10 @@ export const SONRASI = {
 
 /** Everything the card needs, computed once when the year closes. */
 export function karneYaz(s, gecti) {
-  const i = s.apt.istat;
+  // A later year is marked on its own work, not on everything since the first October.
+  const bas = s.apt.yilBasi || {};
+  const i = Object.fromEntries(Object.entries(s.apt.istat).map(([k, n]) => [k, n - (bas.istat?.[k] || 0)]));
+  const yama = (s.flags?.cheapCount || 0) - (bas.yama || 0);
   const y = yuk(s);
   const kasaNot = s.finance.cash <= 0 ? 8 : 22 + (s.finance.cash / (19000 * y)) * 78;
   const soz = i.sozTuttu + i.sozBozdu;
@@ -121,10 +124,10 @@ export function karneYaz(s, gecti) {
   };
   const toplam = Math.round(DERSLER.reduce((n, d) => n + puanlar[d.id] * d.agir, 0) / 100) - (gecti ? 0 : 8);
   const puan = Math.max(0, toplam);
-  const u = gecti || puan >= 52 ? UNVAN.find((x) => x.bak(i, s, puan)) : UNVAN.at(-1);
+  const u = gecti || puan >= 52 ? UNVAN.find((x) => x.bak(i, s, puan, yama)) : UNVAN.at(-1);
   return {
-    hafta: s.week - 1, gecti, puan, puanlar, unvan: u.id, kasa: Math.round(s.finance.cash), borc: Math.round(borc(s)), bina: s.building.condition, guven: Math.round(guven(s)),
-    istat: { ...i }, yama: s.flags?.cheapCount || 0,
-    sonra: Object.fromEntries([...s.residents.map((r) => [r.id, r.trust >= 52 ? 0 : 1]), ["r14", puan >= 60 ? 0 : 1], ["r15", (s.flags?.cheapCount || 0) >= 6 ? 1 : 0]]),
+    hafta: s.week - Math.max(1, bas.hafta || 1), gecti, puan, puanlar, unvan: u.id, kasa: Math.round(s.finance.cash), borc: Math.round(borc(s)), bina: s.building.condition, guven: Math.round(guven(s)),
+    istat: i, yama,
+    sonra: Object.fromEntries([...s.residents.map((r) => [r.id, r.trust >= 52 ? 0 : 1]), ["r14", puan >= 60 ? 0 : 1], ["r15", yama >= 6 ? 1 : 0]]),
   };
 }

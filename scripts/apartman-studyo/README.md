@@ -9,9 +9,10 @@ pip install bpy pillow            # Blender 5.3 as a Python module
 python kisiler3d.py r3:2 1.5 40   # neighbour r3, mood 2 (0 angry, 1 cold, 2 fair, 3 warm), 720 x 804, 40 samples
 python mekan.py koltuk 480 536 48 son/koltuk.png
 python mekan.py sahanlik 720 940 110 son/sahanlik.png
+python odalar.py hepsi 720 940 44      # the sixteen flats behind the sixteen doors
 python mekan.py lobi 1540 1320 120 son/lobi.png
 python paket.py                   # son/*.png -> public/games/apartman/gorsel/*.webp
 ```
 
 `kafa.py` holds the materials, the face builder, the lights and the camera; `kisiler3d.py` the people;
-`mekan.py` the rooms. All 64 portraits take about forty minutes on two processor cores.
+`mekan.py` the hall and the landing, `odalar.py` each neighbour's own room. All 64 portraits take about forty minutes on two processor cores.

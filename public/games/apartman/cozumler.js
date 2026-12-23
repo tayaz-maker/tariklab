@@ -44,7 +44,7 @@ export const ETKI = {
   free: ["Özgürlük kazanır, şikâyetçi kaybeder.", "Freedom wins, the complainer loses.", "Wygrywa wolność, przegrywa skarżący."],
   spend: ["Para sorunu çözer. Kasadan.", "Money solves it. The building's money.", "Pieniądze załatwiają sprawę. Te z kasy."],
   installments: ["Borç sekiz haftada kasaya döner.", "The debt comes back to the cash box over eight weeks.", "Dług wraca do kasy w osiem tygodni."],
-  interest: ["Ayda yüzde 5 gecikme tazminatı. Yasal ve sevimsiz.", "The statutory 5% a month late charge. Legal and unloved.", "Ustawowe 5% miesięcznie za zwłokę. Legalne i nielubiane."],
+  interest: ["Sana güvenen borcun yarısını hemen öder. Yasal ve sevimsiz.", "Those who trust you pay half at once. Legal and unloved.", "Kto ci ufa, od razu płaci połowę. Legalne i nielubiane."],
   enforce: ["Borcun çoğu gelir, komşuluk gider.", "Most of the debt comes in; neighbourliness goes out.", "Większość długu wraca, sąsiedztwo znika."],
   wait: ["Bedava. İki hafta sonra daha pahalı.", "Free. More expensive in two weeks.", "Za darmo. Za dwa tygodnie drożej."],
   "raise-dues": ["Her hafta kasaya daha çok girer.", "More money comes in every week.", "Co tydzień wpływa więcej."],

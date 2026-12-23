@@ -12,7 +12,7 @@ import { baslik, dil, L, para } from "./dil.js";
 import { ikon, logo } from "./cizim.js";
 import { yuz, yuzleriIsit } from "./yuzler.js";
 import { KAT } from "./kisiler.js";
-import { AD_SINIR, BINALAR, tabelaTemizle } from "./isimler.js";
+import { AD_SINIR, BINALAR, tabelaTemizle, tamAd } from "./isimler.js";
 import { hava } from "./takvim.js";
 import { IZ_AD } from "./izler.js";
 import * as E from "./ekran.js";
@@ -256,9 +256,9 @@ function draw(session) {
   root.dataset.ekran = "oyun";
   root.innerHTML = `<main class="game-root apt ${sonAnahtar === tam ? "" : "yeni"} ${turda ? "turda" : ""}" data-sekme="${pane}" data-hafta="${state.week}" data-hava="${hava(state.meta.seed, state.week)}" data-acik="${open.length}" data-borclu="${motor.borclular(state).length}" data-adlar="${h(state.residents.map((r) => E.ad(r.id)).join(","))}">
     ${ustSerit(`<button type="button" class="simge-dugme" id="yardim" aria-label="${h(L(["Nasıl oynanır?", "How to play", "Jak grać?"]))}">${ikon("yardim")}</button>${savePanel(session)}`)}
-    <section class="sahne" aria-label="${h(L(["Site", "The estate", "Osiedle"]))}"><div data-map-slot></div>${turda ? E.turPaneli(state, ui) : ""}</section>
+    <h1 class="gizli">${h(L(tamAd(state.apt.bina)))}</h1><section class="sahne" aria-label="${h(L(["Site", "The estate", "Osiedle"]))}"><div data-map-slot></div>${turda ? E.turPaneli(state, ui) : ""}</section>
     ${turda ? "" : E.kunye(state)}
-    ${turda ? "" : `<section class="panel ${onceki[1] === pane ? "" : "sekme-yeni"}"><nav class="sekmeler" aria-label="${h(L(["Masa bölümleri", "Desk sections", "Sekcje biurka"]))}">${SEKME.map(([id, i, ad]) => `<button type="button" data-pane="${id}" aria-pressed="${pane === id}">${ikon(i)}<span>${h(L(ad))}</span>${id === "group" && state.apt.grupSoru && !state.apt.grupSoru.cevap ? "<i class=\"nokta\"></i>" : ""}${id === "queue" && state.activeEvent ? "<i class=\"nokta\"></i>" : ""}</button>`).join("")}</nav><div class="panel-ic">${pane === "people" ? E.kapilar(state) : pane === "ledger" ? E.defter(state) : pane === "group" ? E.grup(state) : E.masa(state, ui, deskIssues(open, focus), open)}</div></section>
+    ${turda ? "" : `<section class="panel ${onceki[1] === pane ? "" : "sekme-yeni"}"><nav class="sekmeler" aria-label="${h(L(["Masa bölümleri", "Desk sections", "Sekcje biurka"]))}">${SEKME.map(([id, i, ad]) => `<button type="button" data-pane="${id}" aria-pressed="${pane === id}">${ikon(i)}<span>${h(L(ad))}</span>${id === "group" && state.apt.grupSoru && !state.apt.grupSoru.cevap ? "<i class=\"nokta\"></i>" : ""}${id === "queue" && state.activeEvent ? "<i class=\"nokta\"></i>" : ""}</button>`).join("")}</nav><div class="panel-ic" tabindex="0" role="region" aria-label="${h(L(SEKME.find((x) => x[0] === pane)[2]))}">${pane === "people" ? E.kapilar(state) : pane === "ledger" ? E.defter(state) : pane === "group" ? E.grup(state) : E.masa(state, ui, deskIssues(open, focus), open)}</div></section>
     ${eylemler(state)}`}
     <p class="notice gizli" aria-live="polite">${h(session.notice)}</p></main>${perde ? `<div class="perde-yuvasi ${onceki[2] === anahtar ? "" : "acilis"}">${perde}</div>` : ""}<div class="gece-perde" aria-hidden="true"></div>`;
   mountEstateMap(state, focus, open);
@@ -289,8 +289,11 @@ function odakIzi(el) {
 }
 const odagaDon = (q) => { if (q) root.querySelector(q)?.focus({ preventScroll: true }); };
 
-function ac(ekran) { ui.ekran = ekran; ui.koltuk = null; cizilen.render(); }
-function kapat() { ui.ekran = null; ui.koltuk = null; ui.taslak = null; ui.butce = false; cizilen.render(); }
+/** A closed window hands the keyboard back to whatever opened it. */
+let acan = null;
+function ac(ekran) { if (!ui.ekran) acan = odakIzi(document.activeElement); ui.ekran = ekran; ui.koltuk = null; cizilen.render(); }
+function kapat() { ui.ekran = null; ui.koltuk = null; ui.taslak = null; ui.butce = false; cizilen.render(); odagaDon(acan); acan = null; }
+function raporKapat() { cizilen.act("rapor:kapat"); odagaDon(`.sekmeler [data-pane="${pane}"]`); }
 function tur(session, is) {
   if (is === "devam") { ui.turSon = null; if (session.state.apt.tur.kalan <= 0) session.act("tur:bitir"); else session.render(); return; }
   if (is.startsWith("sec:")) ui.turSon = is.split(":")[1];
@@ -329,15 +332,15 @@ function oyunBagla(session, s) {
   hepsi("[data-tur]", (b) => tur(session, b.dataset.tur));
   hepsi("#gece-turu", () => { ui.turSon = null; session.act("tur:basla"); });
   hepsi("#yardim", () => ac("yardim"));
-  root.querySelector("#meeting")?.addEventListener("click", () => { ui.ekran = "toplanti"; ui.butce = false; ui.taslak = null; if (!s.flags.focusIssue) { const ilk = motor.acikMeseleler(s).sort((a, b) => b.severity - a.severity)[0]; if (ilk) { session.act(`focus:${ilk.id}`); return; } } session.render(); });
-  hepsi("[data-butce]", () => { ui.ekran = "toplanti"; ui.butce = true; ui.taslak = "raise-dues"; session.act("focus:"); });
+  root.querySelector("#meeting")?.addEventListener("click", () => { acan = "#meeting"; ui.ekran = "toplanti"; ui.butce = false; ui.taslak = null; if (!s.flags.focusIssue) { const ilk = motor.acikMeseleler(s).sort((a, b) => b.severity - a.severity)[0]; if (ilk) { session.act(`focus:${ilk.id}`); return; } } session.render(); });
+  hepsi("[data-butce]", () => { acan = "[data-butce]"; ui.ekran = "toplanti"; ui.butce = true; ui.taslak = "raise-dues"; session.act("focus:"); });
   hepsi("[data-gundem]", (b) => { ui.taslak = null; ui.koltuk = null; ui.butce = b.dataset.gundem === "butce"; session.act(`focus:${ui.butce ? "" : b.dataset.gundem}`); });
   hepsi("[data-taslak]", (b) => { ui.taslak = b.dataset.taslak; session.render(); });
   hepsi("[data-koltuk]", (b) => { ui.koltuk = ui.koltuk === b.dataset.koltuk ? null : b.dataset.koltuk; session.render(); });
   hepsi("[data-ikna]", (b) => session.act(`ikna:${b.dataset.ikna}:${ui.koltuk}`));
   root.querySelectorAll("[data-proposal]").forEach((button) => button.addEventListener("click", () => { ui.koltuk = null; session.act(`proposal:${button.dataset.proposal}`); }));
   root.querySelector("#advance")?.addEventListener("click", () => haftayiKapat(session));
-  hepsi("[data-rapor]", () => session.act("rapor:kapat"));
+  hepsi("[data-rapor]", () => raporKapat());
 }
 function ortakBagla(session) {
   hepsi("[data-kapat]", () => kapat());
@@ -348,7 +351,7 @@ function ortakBagla(session) {
 }
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || !cizilen?.state || document.body.matches(".estate-map-open, .estate-settings-open")) return;
-  if (ui.koltuk) { ui.koltuk = null; cizilen.render(); } else if (ui.ekran) kapat();
+  if (ui.koltuk) { ui.koltuk = null; cizilen.render(); } else if (ui.ekran) kapat(); else if (root.querySelector("#rapor-kapat")) raporKapat();
 });
 
 setTimeout(yuzleriIsit, 4000);

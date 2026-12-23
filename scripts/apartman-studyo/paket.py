@@ -12,3 +12,6 @@ for i in range(16):
         im.resize((256, 286), Image.LANCZOS).save(f'{HEDEF}/yuz/k/r{i}-{m}.webp', quality=84, method=6)
 for ad, q in (('lobi', 80), ('sahanlik', 82), ('koltuk', 84)):
     Image.open(f'{KAYNAK}/{ad}.png').save(f'{HEDEF}/{ad}.webp', quality=q, method=6)
+os.makedirs(os.path.join(HEDEF, 'oda'), exist_ok=True)
+for i in range(16):
+    if os.path.exists(f'{KAYNAK}/oda-r{i}.png'): Image.open(f'{KAYNAK}/oda-r{i}.png').save(f'{HEDEF}/oda/r{i}.webp', quality=80, method=6)

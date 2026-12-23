@@ -31,6 +31,7 @@ float golge(vec3 p, vec3 n){
   if(uGolge<.5) return 1.;
   vec3 o=p+n*.12; float s=1.;
   for(int i=0;i<10;i++){ if(i>=uKutuN) break; vec4 k=uKutu[i]; if(k.y>uKes) continue;
+    if(o.y>uYuk-2.2&&abs(o.x-k.x)<k.z+.8&&abs(o.z-k.y)<k.w+.8) continue; // a block's own roof is not inside its shadow
     vec3 t1=(vec3(k.x-k.z,0.,k.y-k.w)-o)/uSun, t2=(vec3(k.x+k.z,uYuk,k.y+k.w)-o)/uSun;
     vec3 a=min(t1,t2), b=max(t1,t2); float tn=max(max(a.x,a.y),a.z), tf=min(min(b.x,b.y),b.z);
     if(tf>max(tn,.03)) s=min(s,1.-clamp((tf-max(tn,0.))*1.6/(1.+.09*max(tn,0.)),0.,1.)); }
@@ -269,7 +270,7 @@ void main(){ vec3 d=normalize(vD); vec3 c=gok(d); float y=max(d.y,0.);
   gl_FragColor=vec4(uHam>.5?kodla(c):film(c),1.); }`;
 const YAZI_V = /* glsl */ `uniform float uAyna; attribute vec3 aN; attribute float aE; varying vec3 vP, vN2; varying vec2 vUv; varying float vE; void main(){ vP=position; vN2=aN; vUv=uv; vE=aE; gl_Position=projectionMatrix*viewMatrix*vec4(position.x,position.y*uAyna,position.z,1.); }`;
 const YAZI_F = /* glsl */ `${ORTAK}${SON} varying vec3 vP, vN2; varying vec2 vUv; varying float vE; uniform sampler2D uYazi; uniform float uGuc;
-void main(){ if(vP.z>uKes) discard; vec4 t=texture2D(uYazi,vUv); if(t.a<.04) discard; vec3 r=pow(t.rgb,vec3(2.2)); float ndl=max(dot(vN2,uSun),0.); float g=ndl>0.?golge(vP,vN2):0.; vec3 isik=uSunC*ndl*g+mix(uGroundC,uSkyC,.55)+lambalar(vP,vN2);
+void main(){ if(vP.z>uKes) discard; vec4 t=texture2D(uYazi,vUv); if(t.a<.04) discard; vec3 r=pow(t.rgb,vec3(2.2)); if(abs(vN2.x)>.5) r*=mix(vec3(1.),vec3(.36,.215,.075),(1.-uNight)*smoothstep(.3,.7,r.r)); float ndl=max(dot(vN2,uSun),0.); float g=ndl>0.?golge(vP,vN2):0.; vec3 isik=uSunC*ndl*g+mix(uGroundC,uSkyC,.55)+lambalar(vP,vN2);
   float neon=vE*(vE>1.&&uGuc<.5?step(.35,h11(floor(uTime*8.))):1.); vec3 o=r*isik+r*neon*uNight; gl_FragColor=vec4(son(o,vP),t.a); }`;
 const HALE_V = /* glsl */ `attribute vec4 aH; attribute vec3 aC; varying vec3 vC; varying float vA; uniform float uBoy, uNight, uTime, uGuc;
 float h11(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }
@@ -459,7 +460,7 @@ function agac(y, x, z, boy, r, mevsimsiz = false, sokak = false) {
   if (mevsimsiz) { y.boya(0x1f3f2c); for (let k = 0; k < 6; k += 1) y.boru(x, boy * (0.35 + k * 0.44), z, boy * (0.64 - k * 0.095), boy * 0.07, boy * 0.74, 10, false); return; }
   const o = [4, x, boy * 2.1, z];
   const top = [[0, 0.1, 0, 0.86], [0.72, -0.22, 0.2, 0.6], [-0.66, -0.16, -0.3, 0.64], [0.1, 0.58, -0.4, 0.56], [-0.2, -0.26, 0.72, 0.56], [0.52, 0.4, 0.42, 0.46], [-0.5, 0.42, 0.3, 0.48], [0.42, -0.1, -0.72, 0.5], [-0.05, 0.86, 0.12, 0.42]];
-  const kaba = sokak && y.sade; for (const [dx, dy, dz, k] of sokak ? top.slice(0, kaba ? 3 : 5) : top) y.boya([1, 1, 1], 0, o).kure(x + dx * r, boy * 2.1 + dy * r, z + dz * r, r * k * (kaba ? 1.3 : sokak ? 1.16 : 1), kaba ? 5 : sokak ? 6 : 8, kaba ? 3 : sokak ? 4 : 6, 0.88);
+  const kaba = sokak && y.sade && Math.hypot(x, z) > 58; for (const [dx, dy, dz, k] of sokak ? top.slice(0, kaba ? 3 : 5) : top) y.boya([1, 1, 1], 0, o).kure(x + dx * r, boy * 2.1 + dy * r, z + dz * r, r * k * (kaba ? 1.3 : sokak ? 1.16 : 1), kaba ? 5 : sokak ? 6 : 8, kaba ? 3 : sokak ? 4 : 6, 0.88);
   if (kaba) return;
   y.boya(0x4a3526); for (let k = 0; k < (sokak ? 3 : 5); k += 1) { const a = k * 1.3 + x; const ux = x + Math.cos(a) * r * 0.85; const uz = z + Math.sin(a) * r * 0.85; for (const [ka, kb] of [[0.16, 0], [0, 0.16]]) { y.dort([x - ka, boy * 1.36, z - kb], [x + ka, boy * 1.36, z + kb], [ux + ka * 0.2, boy * 2.5, uz + kb * 0.2], [ux - ka * 0.2, boy * 2.5, uz - kb * 0.2]); if (!sokak) y.dort([(x + ux) / 2 - ka * 0.5, boy * 1.9, (z + uz) / 2 - kb * 0.5], [(x + ux) / 2 + ka * 0.5, boy * 1.9, (z + uz) / 2 + kb * 0.5], [(x + ux) / 2 - Math.sin(a) * r * 0.5, boy * 2.6, (z + uz) / 2 + Math.cos(a) * r * 0.5], [(x + ux) / 2 - Math.sin(a) * r * 0.5 - 0.04, boy * 2.58, (z + uz) / 2 + Math.cos(a) * r * 0.5]); } }
 }
@@ -546,7 +547,7 @@ const SAAT = {
   aksam: { gece: 0.8, zen: 0x18233c, ufuk: 0xd98f5c, gunes: [-0.62, 0.2, 0.55], gunesC: [1.05, 0.52, 0.26], gok: [0.105, 0.115, 0.155], yer: [0.065, 0.055, 0.05], sis: 0x574b47, yildiz: 0.12 },
   gece: { gece: 1, zen: 0x060a12, ufuk: 0x20283a, gunes: [0.52, 0.72, 0.42], gunesC: [0.125, 0.165, 0.27], gok: [0.05, 0.066, 0.105], yer: [0.032, 0.028, 0.026], sis: 0x131a29, yildiz: 0.8 },
   derin: { gece: 1, zen: 0x03060e, ufuk: 0x131c30, gunes: [0.3, 0.8, 0.5], gunesC: [0.095, 0.13, 0.225], gok: [0.036, 0.048, 0.08], yer: [0.022, 0.02, 0.02], sis: 0x0b101c, yildiz: 1 },
-  gunduz: { gece: 0, zen: 0x35699a, ufuk: 0xc2ced2, gunes: [0.58, 0.62, 0.52], gunesC: [1.32, 1.12, 0.86], gok: [0.21, 0.26, 0.33], yer: [0.13, 0.115, 0.09], sis: 0xb4c0c4, yildiz: 0 },
+  gunduz: { gece: 0, zen: 0x2a66a4, ufuk: 0x8ec4e6, gunes: [0.58, 0.62, 0.52], gunesC: [1.72, 1.42, 1.04], gok: [0.19, 0.25, 0.335], yer: [0.13, 0.115, 0.09], sis: 0xb0c9d6, yildiz: 0 },
 };
 const YAPRAK = [[0xa85f28, 0xc48c34, 1], [0x5d4f3e, 0x76644c, 0], [0x6f9448, 0xe0b3bf, 0.92], [0x33602f, 0x527f3b, 1.06]];
 const CIM = [0x59602f, 0x4b5139, 0x4c7534, 0x5f7636];

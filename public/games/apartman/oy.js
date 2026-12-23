@@ -123,10 +123,11 @@ function parcalar(s, r, tur, issue, ctx) {
 /**
  * What everybody in the building could guess about a neighbour whose mind you
  * have not asked: habits, purse, stake in the matter and how they look at you.
+ * Being tired of the same kind of answer is public too: they all say it on the stairs.
  * Not their mood, their memories or who whispered to them last night.
  * 1 leans yes, -1 leans no, 0 is anyone's guess.
  */
-const ACIK = new Set(["egi", "taraf+", "taraf-", "pahali", "guven+", "guven-", "aciliyet"]);
+const ACIK = new Set(["egi", "taraf+", "taraf-", "pahali", "guven+", "guven-", "aciliyet", "bikkin"]);
 export function sezgi(s, r, tur, issue) {
   const sb = issue ? sablon(issue) : { konu: ["aidat"] };
   const ctx = { konu: sb.konu || [], bedel: fiyat(s, tur, issue), dosya: false, kim: issue ? ilgililer(s, issue) : { sucu: [], magdur: [], borclu: [] } };

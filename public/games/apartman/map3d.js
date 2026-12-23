@@ -839,7 +839,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       let y = Math.round((-v.y * 0.5 + 0.5) * h);
       // A pin just out of view waits at the edge, clear of the strip along the top.
       if (tut) {
-        x = Math.min(w - 30, Math.max(24, x));
+        x = Math.min(w - 40, Math.max(32, x));
         y = Math.min(h - 12, Math.max(ust, y));
         // Two matters at one door: the second pin steps aside instead of hiding the first.
         const en = node.offsetWidth || 44;
@@ -851,7 +851,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
         if (carpar(x, y)) for (const [dx, dy] of [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
           const a = x + dx * en * 0.96;
           const b = y + dy * boy * 0.96;
-          if (a > 24 && a < w - 30 && b >= ust && b <= h - 12 && !carpar(a, b)) { x = Math.round(a); y = Math.round(b); break; }
+          if (a >= 32 && a <= w - 40 && b >= ust && b <= h - 12 && !carpar(a, b)) { x = Math.round(a); y = Math.round(b); break; }
         }
       }
       else if (!off) { const yari = (node._w ||= node.offsetWidth || 80) / 2; x = Math.round(Math.min(w - yari - 6, Math.max(yari + 6, x))); }
@@ -897,7 +897,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
 
   /** Night sounds stay whole and readable: inside the stage, above the panel, never on top of each other. */
   function placeEchoes(v, w, h) {
-    const SATIR = 34;
+    const SATIR = 38;
     // On a phone held sideways the panel is at the right, not underneath.
     const yatik = h < 480 && w > h;
     const panel = document.querySelector(".tur-panel, .tur-sahne")?.getBoundingClientRect();

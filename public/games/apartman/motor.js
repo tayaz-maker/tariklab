@@ -23,6 +23,7 @@ import { asansorEtiketi, MEVSIM_OLAY } from "./mevsim.js";
 import { BINALAR, tabelaTemizle } from "./isimler.js";
 import { HEDEFLER, karneYaz } from "./karne.js";
 import { mansetSec } from "./gazete.js";
+import { CAY_SOHBETI } from "./cay.js";
 import { grupHafta, SORULAR } from "./grup.js";
 import { HIKAYE_IZI, izBirak, KARAR_IZI } from "./izler.js";
 
@@ -483,10 +484,11 @@ function kapi(s, id, is) {
   if (!r || !aksamVar(s)) return;
   const a = s.apt;
   let sonuc = is;
+  let bolum = null;
   if (is === "cay") {
     const son = a.cay[id] ?? -9;
     if (son === s.week) { guvenEkle(s, id, -1); sonuc = "cay-"; }
-    else { guvenEkle(s, id, s.week - son <= 4 ? 2 : 5); sonuc = "cay+"; a.istat.cay += 1; }
+    else { guvenEkle(s, id, s.week - son <= 4 ? 2 : 5); sonuc = "cay+"; a.istat.cay += 1; bolum = cayBolumu(a, id); }
     a.cay[id] = s.week;
   } else if (is === "oy") {
     if (oyVerir(s, r)) { a.lobi[id] = { v: 0.95 }; sonuc = "oy+"; }
@@ -508,7 +510,14 @@ function kapi(s, id, is) {
     olay(s, "imza-geri", { kim: id });
   }
   olay(s, "kapi", { kim: id, is: sonuc });
-  a.sonKapi = { kim: id, is: sonuc, hafta: s.week, n: Math.floor(zar(s) * 97) };
+  a.sonKapi = { kim: id, is: sonuc, hafta: s.week, n: Math.floor(zar(s) * 97), ...(bolum === null ? {} : { b: bolum }) };
+}
+/** The next chapter of what they tell you over tea, or null once you have heard it all. */
+function cayBolumu(a, id) {
+  const n = (a.sohbet ||= {})[id] || 0;
+  if (n >= (CAY_SOHBETI[id]?.length || 0)) return null;
+  a.sohbet[id] = n + 1;
+  return n;
 }
 
 export function turSesleri(s) {
@@ -715,7 +724,8 @@ function kararUygula(s, tur, issue) {
     case "interest":
       for (const id of borclu) if (a.borc[id] > 0) {
         const r = kisi(s, id);
-        if (r.trust >= 48) { const v = Math.round(a.borc[id] * 0.5); a.borc[id] -= v; a.istat.tahsil += v; kasa(s, "tahsilat", v, { kim: id }); }
+        // Whoever still trusts the manager pays half on the spot and goes back to paying every week.
+        if (r.trust >= 48) { const v = Math.round(a.borc[id] * 0.5); a.borc[id] -= v; a.istat.tahsil += v; r.pays = true; kasa(s, "tahsilat", v, { kim: id }); }
         a.borc[id] = Math.round(a.borc[id] * 1.1);
         guvenEkle(s, id, -6);
         hatirla(s, r, tur, -2);
@@ -1018,7 +1028,7 @@ function donemKapat(s) {
 }
 
 function grupEkle(s, id) {
-  s.apt.grup = s.apt.grup.concat({ w: s.week, id }).slice(-60);
+  s.apt.grup = s.apt.grup.concat({ w: s.week, id }).slice(-120);
 }
 function grupYaz(s) {
   const { satir, soru } = grupHafta(s, () => zar(s));
@@ -1109,7 +1119,7 @@ export function applyAction(id, s, is) {
   if (!s || typeof is !== "string") return s;
   if (!s.apt) normalize(id, s);
   if (is === "rapor:kapat") { if (s.apt.rapor) s.apt.rapor.goruldu = true; return s; }
-  if (is === "yil:devam") { if (s.apt.yilSon) s.apt.yilSon.goruldu = true; if (!s.runSummary) s.apt.yilBasi = { hafta: s.week, kasa: Math.round(s.finance.cash), guven: Math.round(ortGuven(s)), bina: s.building.condition, borc: Math.round(toplamBorc(s)) }; return s; }
+  if (is === "yil:devam") { if (s.apt.yilSon) s.apt.yilSon.goruldu = true; if (!s.runSummary) s.apt.yilBasi = { istat: { ...s.apt.istat }, yama: s.flags.cheapCount || 0, hafta: s.week, kasa: Math.round(s.finance.cash), guven: Math.round(ortGuven(s)), bina: s.building.condition, borc: Math.round(toplamBorc(s)) }; return s; }
   if (s.runSummary) return s;
   const [fiil] = is.split(":");
   const gerisi = is.slice(fiil.length + 1);
