@@ -1,0 +1,33 @@
+# Only on this side branch: two hundred seeds of five ways of living, half a year each, shared by ten machines.
+name: SOCIAL ENGINE measure
+on:
+  push:
+    branches: [social-engine-measure]
+permissions:
+  contents: read
+concurrency:
+  group: social-engine-measure
+  cancel-in-progress: true
+jobs:
+  lives:
+    name: lives (${{ matrix.part }} of 10)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The first five weeks, sixty seeds
+        run: node -v; SE_PART=${{ matrix.part }}/10 node scripts/social-engine/balance.mjs all 60 35 "$RUNNER_TEMP/weeks.jsonl"
+      - name: Half a year, two hundred seeds
+        run: SE_PART=${{ matrix.part }}/10 node scripts/social-engine/balance.mjs all 200 180 "$RUNNER_TEMP/lives.jsonl"
+      - name: What was measured
+        if: always()
+        run: |
+          sed 's/^/WEEK /' "$RUNNER_TEMP/weeks.jsonl"
+          sed 's/^/LIFE /' "$RUNNER_TEMP/lives.jsonl"
