@@ -6,7 +6,13 @@ import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
 import { generatedGameAssets } from "./boardworld-browser-assets.mjs";
 import { checkedUrl } from "./browser-guard.mjs";
-import { openBoardworldTab, boardworldDestinations, waitForBoardworldNavigation } from "./boardworld-browser-navigation.mjs";
+import {
+  boardworldDestinations,
+  chooseBoardworldDistrict,
+  clickBoardworldControl,
+  openBoardworldTab,
+  waitForBoardworldNavigation,
+} from "./boardworld-browser-navigation.mjs";
 const argv = process.argv.slice(2),
   arg = (name, fallback) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : fallback);
 const serving = arg("--serve", null),
@@ -84,7 +90,7 @@ try {
         const es = (await available()).filter((a) => a.category === "event");
         if (!es.length) return;
         const a = es.find((a) => a.cost === 0) || es[0];
-        await surface.locator(`[data-action="${a.id}"]`).first().click();
+        await clickBoardworldControl(surface.locator(`[data-action="${a.id}"]`));
       }
       throw new Error("event queue cannot drain");
     };
@@ -93,7 +99,7 @@ try {
       if (tab) await openBoardworldTab(surface, tab);
       const a = (await available()).find((a) => a.id === id);
       assert.ok(a, `action ${id} is unavailable at ${JSON.stringify((await inspect()).time)}`);
-      await surface.locator(`[data-action="${id}"]`).first().click();
+      await clickBoardworldControl(surface.locator(`[data-action="${id}"]`));
     };
     const initial = await inspect();
     assert.equal(initial.player.name, "Ada <test>");
@@ -108,10 +114,12 @@ try {
     await drain();
     await openBoardworldTab(surface, "work");
     assert.ok(await surface.locator('[data-action="resign"]').isEnabled(), "leaving the job remains an explicit Career choice");
+    assert.ok(await surface.locator('[data-action="career:review"]').isEnabled(), "the Career page offers actual career development after a shift");
     await openBoardworldTab(surface, "dashboard");
-    const recommendations = await surface.locator('.next-steps [data-action]').evaluateAll(buttons => buttons.map(button => button.dataset.action));
+    // The rack under every page is the one place that suggests moves.
+    const recommendations = await surface.locator(".now-actions [data-now-action]").evaluateAll(buttons => buttons.map(button => button.dataset.nowAction));
+    assert.ok(recommendations.length, "the rack always has something to suggest during the day");
     assert.ok(!recommendations.includes("resign") && !recommendations.includes("career:notice"), "a successful first shift must not recommend leaving a stable job");
-    assert.ok(recommendations.includes("career:review"), "the post-shift overview offers actual career development");
     assert.equal((await inspect()).job.id, worked.job.id, "viewing recommendations preserves employment");
     for (const tab of await boardworldDestinations(surface)) {
       await openBoardworldTab(surface, tab);
@@ -122,7 +130,7 @@ try {
       }
     }
     await openBoardworldTab(surface, "board");
-    await surface.locator("[data-world-district=besiktas]").click();
+    await chooseBoardworldDistrict(surface, "besiktas");
     await act("travel:besiktas");
     assert.equal((await inspect()).location, "besiktas");
     await drain();
@@ -203,25 +211,36 @@ try {
     "deep-life.mjs",
     "life-chains.mjs",
     "deep-ui.mjs",
-    "deep.css",
+    "icons.mjs",
+    "masa-scene.mjs",
+    "masa-ui.mjs",
+    "suggest.mjs",
+    "table.css",
+    "sections.css",
+    "masa/flat.mjs",
+    "masa/geo-ankara.mjs",
+    "masa/geo-istanbul.mjs",
+    "masa/geo-izmir.mjs",
+    "masa/light.mjs",
+    "masa/models.mjs",
+    "masa/shaders.mjs",
+    "masa/table.mjs",
+    "masa/view.mjs",
     "favicon.svg",
     "calendar.mjs",
     "city.mjs",
     "world-content.mjs",
     "world-life.mjs",
     "living-ui.mjs",
-    "living.css",
     "emergent-life.mjs",
     "emergent-content.mjs",
     "life-systems.mjs",
     "life-content.mjs",
     "emergent-ui.mjs",
-    "emergent.css",
     "daily-flow.mjs",
     "society-content.mjs",
     "society-systems.mjs",
     "society-ui.mjs",
-    "society.css",
     "i18n.mjs",
     "locale-keys.mjs",
     "locale-en.mjs",

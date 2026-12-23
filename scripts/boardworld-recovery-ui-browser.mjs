@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
-import { openBoardworldTab } from "./boardworld-browser-navigation.mjs";
+import { openBoardworldTab, revealBoardworldControl } from "./boardworld-browser-navigation.mjs";
 import {
   createGame,
   expandGame,
@@ -112,6 +112,7 @@ try {
           const card = page
             .locator(".action-card")
             .filter({ has: page.locator(`[data-action="${id}"]`) });
+          await revealBoardworldControl(page.locator(`[data-action="${id}"]`));
           await card.waitFor();
           const actual = await card.innerText();
           const cost = new Intl.NumberFormat(
@@ -143,8 +144,7 @@ try {
               `${language}/${id}: missing reason`,
             );
           const kind = id.split(":")[1];
-          // Locked cards show only their reason to keep the list short; the
-          // terms stay in the card markup and open with "Öngörüyü incele".
+          // A purchase or a contract tells its terms in the row itself, locked or not.
           const termsText = action.disabled ? await card.textContent() : actual;
           for (const term of terms[language][kind])
             assert.match(termsText, term, `${language}/${id}: missing ${term}`);

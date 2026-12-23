@@ -4,7 +4,7 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {resolve, join} from 'node:path';
 import {chromium} from 'playwright';
 import {createStaticGameServer} from './static-game-server.mjs';
-import {openBoardworldTab} from './boardworld-browser-navigation.mjs';
+import {chooseBoardworldDistrict, openBoardworldTab, revealBoardworldControl, selectBoardworldLanguage} from './boardworld-browser-navigation.mjs';
 
 const evidence = resolve(process.env.RUNNER_TEMP || 'work', 'screenshots/boardworld-lw2-city');
 mkdirSync(evidence,{recursive:true});
@@ -23,12 +23,8 @@ const page = await context.newPage();
 const errors=[]; page.on('pageerror',e=>errors.push(e.message));
 const inspect=()=>page.evaluate(()=>window.boardworldInspect());
 async function action(id) {
-  const button=page.locator(`[data-action="${id}"]`).first();
+  const button=await revealBoardworldControl(page.locator(`[data-action="${id}"]`));
   assert.equal(await button.count(),1,`action is rendered: ${id}`);
-  const ancestors=button.locator('xpath=ancestor::details');
-  for (let i=await ancestors.count()-1;i>=0;i--) {
-    const d=ancestors.nth(i); if (await d.getAttribute('open')===null) await d.locator(':scope > summary').click();
-  }
   assert.equal(await button.isEnabled(),true,`${id}: ${await button.locator('xpath=ancestor::article[1]').innerText().catch(()=> '')}`);
   await page.evaluate(expected=>{window.__journeyDone=null; const done=e=>{if(e.detail?.id===expected){removeEventListener('boardworld:action-complete',done);window.__journeyDone=e.detail;}}; addEventListener('boardworld:action-complete',done);},id);
   await button.click();
@@ -85,9 +81,8 @@ async function selectMapDestination(page, id) {
     id.startsWith('district:travel:') ? id.slice('district:travel:'.length) :
     id.startsWith('travel:') ? id.slice('travel:'.length) : null;
   if (target) {
-    const node=page.locator(`[data-world-district="${target}"]`).first();
-    assert.ok(await node.count(),`map exposes ${target}`);
-    await node.click();
+    assert.ok(await page.locator(`[data-world-district="${target}"]`).count(),`map exposes ${target}`);
+    await chooseBoardworldDistrict(page,target);
   }
 }
 async function waitUntilEnabled(id) {
@@ -189,7 +184,8 @@ try {
     const sleepAway=page.locator('[data-action="sleep"]').first();
     assert.equal(await sleepAway.isDisabled(),true,'sleep is blocked away from the rented home');
     const sleepCard=sleepAway.locator('xpath=ancestor::article[1]');
-    const whyDetail=sleepCard.locator('details > summary'); if(await whyDetail.count()) await whyDetail.click();
+    await revealBoardworldControl(sleepAway);
+    const whyDetail=sleepCard.locator('details:not([open]) > summary'); if(await whyDetail.count()) await whyDetail.first().click();
     const why=await sleepCard.innerText();
     assert.ok(why.includes('Üsküdar'),`sleep gives the real home destination: ${why}`);
     await waitUntilEnabled('district:travel:istanbul:uskudar'); await action('district:travel:istanbul:uskudar');
@@ -213,7 +209,7 @@ try {
         await waitUntilEnabled(work); await action(work);
         await waitUntilEnabled('district:apply');
         const applyCard=page.locator('[data-action="district:apply"]').first().locator('xpath=ancestor::article[1]');
-        const employer=(await applyCard.locator('p').first().innerText()).split(' · ücret ')[0];
+        const employer=(await applyCard.locator('.action-note').innerText()).split(' · ücret ')[0];
         await action('district:apply');
         const jobState=await inspect(); assert.ok(jobState.expansion.districts.job?.firmId,'local job recorded');
         await openBoardworldTab(page,'dashboard');
@@ -284,8 +280,8 @@ try {
     assert.ok(body.includes(dueText),`${selector} displays due day ${dueText}`);
     if(includesHome) assert.ok(body.includes(selectedLease.name),`${selector} identifies the property`);
   };
-  await openBoardworldTab(page,'dashboard'); await assertRent('.obligation-rail'); await assertRent('.daybook');
-  await assertRent('.life-overview',true);
+  // One place on the overview now names the home, its rent and its due day.
+  await openBoardworldTab(page,'dashboard'); await assertRent('.daybook',true);
   await openBoardworldTab(page,'life'); await assertRent('.status-sheet',true);
   assert.equal(await page.locator('[data-life="lease"]').count(),0,'old core lease panel hidden for expansion home');
   await openBoardworldTab(page,'wallet'); await assertRent('.finance-forecast',true);
@@ -297,7 +293,8 @@ try {
   const before=await inspect(); await page.reload(); await page.waitForFunction(()=>window.boardworldInspect?.()?.version===7);
   assert.deepEqual(await inspect(),before,'journey survives reload');
   for(const language of ['tr','en','pl']){
-    await page.locator('[data-game-language]').selectOption(language);
+    await selectBoardworldLanguage(page,language);
+    await page.waitForFunction(lang=>document.documentElement.lang===lang,language);
     await world(); assert.equal(await page.locator('.primary-nav [data-tab]').count(),4);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`${language}: no mobile overflow`);
     await page.screenshot({path:join(evidence,`${language}.png`)});
@@ -308,11 +305,11 @@ try {
   const board=page.locator('.primary-nav [data-tab="board"]');
   await board.focus(); await page.keyboard.press('Enter');
   assert.equal(await board.getAttribute('aria-current'),'page');
-  const destination=page.locator('.world-node').filter({hasText:'Konak'}).first();
+  const destination=await revealBoardworldControl(page.locator('.world-node').filter({hasText:'Konak'}));
   await destination.focus(); await page.keyboard.press('Enter');
   assert.match(await page.locator('.world-inspector > h3').innerText(), /Konak/, 'keyboard selects district');
   await life();
-  const waitButton=page.locator('[data-action="wait:60"]:enabled').first();
+  const waitButton=await revealBoardworldControl(page.locator('[data-action="wait:60"]:enabled'));
   const beforeKey=await inspect();
   await page.evaluate(()=>{window.__keyboardDone=null;const done=e=>{if(e.detail?.id==='wait:60'){removeEventListener('boardworld:action-complete',done);window.__keyboardDone=e.detail;}};addEventListener('boardworld:action-complete',done);});
   await waitButton.focus(); await page.keyboard.press('Enter');
@@ -320,7 +317,7 @@ try {
   assert.equal((await page.evaluate(()=>window.__keyboardDone)).saved,true,'keyboard action saved');
   const afterKey=await inspect(); assert.ok(afterKey.revision>beforeKey.revision && afterKey.time>beforeKey.time,'keyboard action changes revision and time');
   assert.deepEqual(errors,[]);
-  const report={visited, languages:['tr','en','pl'], reload:true, mobile:true, keyboard:['navigation','district selection','saved action'], paidShift:jobDone, regionalMealsDuringWait, lease:true, leaseLot:selectedLease.lot, unavailableLeaseOffers:selectedLease.unavailable, course:true, contractDisplay:["employer/daybook", "employer/career", "rent/dashboard", "rent/daybook", "rent/obligations", "rent/life", "rent/finance"], screenshots:evidence};
+  const report={visited, languages:['tr','en','pl'], reload:true, mobile:true, keyboard:['navigation','district selection','saved action'], paidShift:jobDone, regionalMealsDuringWait, lease:true, leaseLot:selectedLease.lot, unavailableLeaseOffers:selectedLease.unavailable, course:true, contractDisplay:["employer/daybook", "employer/career", "rent/daybook", "rent/life", "rent/finance"], screenshots:evidence};
   writeFileSync(join(evidence,'report.json'),JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(report));
   }

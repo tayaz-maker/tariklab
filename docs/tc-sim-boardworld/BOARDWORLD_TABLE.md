@@ -1,0 +1,58 @@
+# TC SIM: Boardworld — the city table (2026-12-23)
+
+The interface was rebuilt around one idea: a real city map lies on a table, and the player's
+next moves lie on a rack in front of it. Rules, balance, texts of events and saves did not change;
+`engine.mjs` and every simulation module are byte-identical to the release before.
+
+## What a screen holds
+
+| Part | Module | Holds |
+| --- | --- | --- |
+| Top strip | `masa-ui.mjs` `renderHud` | date, time, running day, weather, four needs, money, menu |
+| Map | `masa-scene.mjs`, `masa/*` | the city; district plates are buttons for a pointer, the list is the same for a keyboard |
+| Goal line | `expansion-ui.mjs` `renderLifePath({ strip: true })` | one sentence; opens the Goals page |
+| Place card | `masa-ui.mjs` `renderPlace` | the chosen district: how to get there, its places, what can be done |
+| Rack | `masa-ui.mjs` `renderRack`, `suggest.mjs` | at most three suggested moves and one big button that moves time on |
+| Areas | `masa-ui.mjs` `AREAS` | Life, City, People, Money; every older page lives under one of them |
+
+Rules that keep it calm (held by `scripts/boardworld-foundation-browser.mjs`, "a phone shows one
+calm screen", and `scripts/boardworld-table.test.mjs`):
+
+- the city screen of a phone is exactly one screen and offers at most 24 controls;
+- no text below 12px, no text below 4.5:1 contrast, no sideways scroll, in Turkish, English and Polish;
+- a move is one row: name, time, price. Its forecast is one tap away. A move that binds the player
+  (an answer to an event or story, a loan, a lease, a purchase, a contract, a new business) also tells
+  its terms in the row; a job offer tells its pay and a course its length;
+- moves that cannot be made now fold into one closed line with their reasons;
+- the result of a move lies on the slip above the rack; other messages show as a short note.
+
+`suggest.mjs` only orders moves the engine already offers. It never suggests leaving a job, never
+answers a story and never repeats the big button. A decision counts as waiting only when it can be
+answered where the player stands: city matters of Kadıköy, Beşiktaş and Şişli offer no choice elsewhere.
+
+## The map
+
+`masa/geo-<city>.mjs` is baked from OpenStreetMap by `scripts/boardworld-masa-geo.py`: shoreline, islands,
+lakes, district borders, main roads, rail, runways, ferry lines, woods, parks, cemeteries, built-up
+areas, stadiums, ports and named places. Every named place also has a position written by hand in
+`scripts/boardworld_masa_places.py`; the bake stops when the two disagree. Houses and trees are thinned
+out: it is a model of the city, not a navigation map.
+
+- 3D: `masa/table.mjs` with a vendored three.js subset, only on devices with real graphics hardware.
+- Flat: `masa/flat.mjs` draws the same data on a 2D canvas. Used without a graphics card, when the
+  graphics context is lost, when pictures take longer than a fifth of a second, or by choice.
+- The menu offers view (auto, 3D, flat), detail and motion. The choice stays in the browser under
+  `tariklab.boardworld.table`; it is not part of a save.
+- Nothing of the table is needed to play. It loads after the first paint and stops drawing while a
+  page covers it, while the tab is hidden and after a minute without input on a phone.
+
+To add a named place: add a row to `boardworld_masa_places.py`, run the bake, and commit the changed
+`geo-*.mjs`. Data © OpenStreetMap contributors, ODbL 1.0; the attribution must stay in the menu, in the
+help and on `/credits.html`.
+
+## Text in three languages
+
+Interface text written with `say(tr, en, pl)` sits inside `data-localized` elements and is left alone by
+the catalogue. Texts that come from the engine still go through the catalogue. New rows of the game go at
+the end of its own part of `locale-keys.mjs`, `locale-en.mjs` and `locale-pl.mjs`, before the
+`// daramcik-pack` mark; `scripts/daramcik-locale-apply.mjs` writes everything after the mark.

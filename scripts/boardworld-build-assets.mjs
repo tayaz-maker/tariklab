@@ -1,5 +1,5 @@
 /** Production-only packing. Readable game sources and public module URLs stay intact. */
-import { mkdir, readFile, readdir, writeFile, stat, unlink } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, writeFile, stat, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -8,7 +8,9 @@ import { transform as transformCss } from "lightningcss";
 import { packModules } from "./boardworld-pack-modules.mjs";
 
 const gamePath = "games/tc-sim-boardworld";
-const styles = ["style.css", "deep.css", "living.css", "emergent.css", "society.css", "world-map.css"];
+const styles = ["style.css", "table.css", "sections.css"];
+// The drawn city: loaded after the first paint, so it is minified but never bundled in.
+const tableFolder = "masa";
 const locales = ["locale-keys.mjs", "locale-en.mjs", "locale-pl.mjs"];
 const isAsset = (name) => /\.(mjs|css|html|svg)$/.test(name);
 const options = { minify: true, charset: "utf8", target: "es2022", legalComments: "none" };
@@ -116,6 +118,13 @@ export async function packGameAssets({ sourceDir = resolve("public", gamePath), 
     if (/^(?:bw|expansion)-runtime-[a-f0-9]{16}\.mjs$/.test(file) && !packed.has(file))
       await unlink(resolve(targetDir, file));
   await Promise.all([...packed].map(([file, text]) => writeFile(resolve(targetDir, file), text)));
+  await mkdir(resolve(targetDir, tableFolder), { recursive: true });
+  const table = await Promise.all((await readdir(resolve(sourceDir, tableFolder))).sort().map(async (file) => {
+    const from = resolve(sourceDir, tableFolder, file), to = resolve(targetDir, tableFolder, file);
+    if (!file.endsWith(".mjs")) await copyFile(from, to);
+    else await writeFile(to, (await transform(await readFile(from, "utf8"), { ...options, loader: "js" })).code);
+    return { file: `${tableFolder}/${file}`, gzipBytes: gzipSync(await readFile(to)).length };
+  }));
   const after = await assetMetrics(targetDir);
   return {
     sourceDir: resolve(sourceDir),
@@ -124,6 +133,7 @@ export async function packGameAssets({ sourceDir = resolve("public", gamePath), 
     after,
     localeEntries: keys.length,
     modules,
+    table,
   };
 }
 

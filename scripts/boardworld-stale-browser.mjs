@@ -70,6 +70,8 @@ try {
     offlineExport: true,
   });
   await b.reload();
+  // "load" fires before the save is read; until then the page does not take a file yet.
+  await b.waitForFunction(() => window.boardworldInspect?.());
   const importBytes = (await slots(b))[0];
   await b.evaluate(() => {
     const original = File.prototype.text;

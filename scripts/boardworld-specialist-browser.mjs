@@ -5,7 +5,7 @@ import {mkdirSync, writeFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {chromium} from "playwright";
 import {createStaticGameServer} from "./static-game-server.mjs";
-import {openBoardworldTab} from "./boardworld-browser-navigation.mjs";
+import {openBoardworldTab, revealBoardworldControl} from "./boardworld-browser-navigation.mjs";
 import {getActions, loadExpansionRuntime} from "../public/games/tc-sim-boardworld/engine.mjs";
 
 await loadExpansionRuntime();
@@ -64,10 +64,7 @@ async function findVisible(id) {
   for (const tab of [null, ...tabs]) {
     if (tab) await openBoardworldTab(page, tab);
     for (const button of await locator.all()) {
-      for (const fold of (await button.locator("xpath=ancestor::details[not(@open)]").all()).reverse()) {
-        const toggle = fold.locator(":scope > summary");
-        if (await toggle.isVisible()) await toggle.click();
-      }
+      await revealBoardworldControl(button);
       if (await button.isVisible() && await button.isEnabled()) return button;
     }
   }

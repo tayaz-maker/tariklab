@@ -5,7 +5,8 @@ import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import { chromium } from 'playwright';
 import { createStaticGameServer } from './static-game-server.mjs';
-import { openBoardworldTab } from './boardworld-browser-navigation.mjs';
+import { boardworldDestinations, chooseBoardworldDistrict, clickBoardworldControl, openBoardworldTab, revealBoardworldControl, saveBoardworldNow, selectBoardworldLanguage } from './boardworld-browser-navigation.mjs';
+import { measureBoardworldScreen } from './boardworld-browser-quality.mjs';
 import { DISTRICTS, LOCATIONS } from '../public/games/tc-sim-boardworld/expansion-geography.mjs';
 
 let server, browser, base;
@@ -40,6 +41,8 @@ async function actionResult(page, button) {
 }
 async function action(page,id) {
   const before = await inspect(page);
+  // On the page as it stands, or one tap away in a closed fold.
+  if(!await page.locator(`[data-action="${id}"]:visible`).count()) await revealBoardworldControl(page.locator(`[data-action="${id}"]`));
   const button=page.locator(`[data-action="${id}"]:visible`).first();
   assert.ok(await button.count(), `Action ${id} must be available in the player interface`);
   assert.ok(await button.isEnabled(), `Action ${id} must be enabled`);
@@ -55,7 +58,7 @@ async function saveAndReload(page) {
     const observer=new MutationObserver(() => { observer.disconnect(); resolve(); });
     observer.observe(notice,{childList:true,characterData:true,subtree:true});
   }); });
-  await page.locator('[data-ui=save]').first().click();
+  await saveBoardworldNow(page);
   await page.evaluate(() => window.__journeySave);
   await page.reload({waitUntil:'networkidle'});
   await page.locator('.primary-nav').waitFor();
@@ -90,7 +93,7 @@ test('all 31 districts support fresh starts, housing, work, transport and reload
       await action(page,'district:shift');
       assert.ok((await inspect(page)).bank>beforeShift.bank,`${district.id}: wages`);
       const destination=DISTRICTS.find(d=>d.cityId===district.cityId && d.id!==district.id);
-      await page.locator(`[data-world-district="${destination.id}"]`).first().click();
+      await chooseBoardworldDistrict(page,destination.id);
       const travel=page.locator('.world-inspector [data-action]:visible:enabled').first();
       assert.ok(await travel.count(),`${district.id}: transport to ${destination.id}`);
       const travelId=await travel.getAttribute('data-action');
@@ -118,8 +121,9 @@ test('world map exposes all districts at desktop and mobile in TR, EN and PL', {
       objectives.set(language,objective);
       for (const city of ['istanbul','ankara','izmir']) {
         const expected=DISTRICTS.filter(d=>d.cityId===city);
-        await page.locator(`[data-world-district="${expected[0].id}"]`).first().click();
+        await clickBoardworldControl(page.locator('.world-cities button').filter({hasText:{istanbul:'İstanbul',ankara:'Ankara',izmir:'İzmir'}[city]}));
         const nodes=page.locator('.world-node');
+        await revealBoardworldControl(nodes);
         assert.equal(await nodes.count(),expected.length,`${language}/${width}/${city}`);
         for (const d of expected) assert.ok(await nodes.filter({hasText:d.name}).isVisible(), `${language}/${city}/${d.name}`);
       }
@@ -130,12 +134,40 @@ test('world map exposes all districts at desktop and mobile in TR, EN and PL', {
   assert.equal(new Set(objectives.values()).size,3,'first objective is localized in each language');
 });
 
+test('a phone shows one calm screen: few controls, readable text and no page scroll', {timeout:180000}, async () => {
+  for (const [language,width,height] of [['tr',390,664],['en',390,664],['pl',320,568]]) {
+    const context=await browser.newContext({viewport:{width,height},hasTouch:true,isMobile:true}), page=await context.newPage(), errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.addInitScript(lang=>localStorage.setItem('tariklab.language',lang),language);
+    const check=async name=>{
+      const screen=await measureBoardworldScreen(page), at=`${language}/${width}/${name}`;
+      assert.deepEqual(screen.small,[],`${at}: no text below 12px`);
+      assert.deepEqual(screen.pale,[],`${at}: text stands out from what is behind it`);
+      assert.ok(screen.screens<=1.01,`${at}: the page itself does not scroll (${screen.screens.toFixed(2)} screens)`);
+      assert.ok(screen.overflow<=0,`${at}: nothing sticks out sideways`);
+      return screen;
+    };
+    try {
+      await page.goto(base,{waitUntil:'networkidle'});
+      const start=await check('start');
+      assert.ok(start.controls<=20,`${language}: the start screen offers ${start.controls} controls`);
+      await page.locator('[data-testid=create-game]').click();
+      await page.locator('.world-map').waitFor({timeout:30000});
+      const city=await check('city');
+      // This page once met a phone with 94 things to press. Everything else is one tap away.
+      assert.ok(city.controls<=24,`${language}: the city screen offers ${city.controls} controls`);
+      for (const tab of await boardworldDestinations(page)) { await openBoardworldTab(page,tab); await check(tab); }
+      assert.deepEqual(errors,[]);
+    } finally {await context.close();}
+  }
+});
+
 test('World intent actions synchronize clean v7 tabs and preserve stale-write protection', {timeout:60000}, async () => {
   const {context,page,errors}=await setup({width:390});
   async function search(tab, query, location) {
     const form=tab.locator('#intent-form');
     await form.locator('[name=query]').fill(query);
-    await form.locator('[name=location]').selectOption(location);
+    await (await revealBoardworldControl(form.locator('[name=location]'))).selectOption(location);
     await form.locator('button[type=submit]').click();
   }
   try {
@@ -147,7 +179,7 @@ test('World intent actions synchronize clean v7 tabs and preserve stale-write pr
       tab.waitForFunction(() => window.boardworldInspect?.()?.version === 7),
     ));
 
-    await page.locator('.secondary[data-intent-open]').click();
+    await clickBoardworldControl(page.locator('.secondary[data-intent-open]'));
     assert.equal(await page.locator('#intent-form [name=location] option').count(), DISTRICTS.length + 1);
     await search(page,'bekle','izmir:konak');
     assert.ok(await page.locator('.intent-results .empty-state').isVisible(), 'waiting only matches the current district');
@@ -162,7 +194,7 @@ test('World intent actions synchronize clean v7 tabs and preserve stale-write pr
 
     assert.equal((await inspect(stale)).time,start.time);
     await openBoardworldTab(stale,'board');
-    await stale.locator('.secondary[data-intent-open]').click();
+    await clickBoardworldControl(stale.locator('.secondary[data-intent-open]'));
     await search(stale,'bekle','ankara:mamak');
     const rejected=await actionResult(stale,stale.locator('.intent-results [data-action="wait:60"]'));
     assert.deepEqual([rejected.saved,rejected.conflict],[false,true]);
@@ -186,10 +218,13 @@ test('six ambitions lead to real actions and can be changed through the UI', {ti
         await action(page,'district:visit:ankara:mamak:work');
       } else {
         for(let i=0;i<25 && !(await inspect(page)).expansion.lifePath.completed[path];i++) {
-          const next=guide.locator('[data-action]:visible:enabled').first();
+          // The goal's move lies on the rack with the goal's own flag; while it is locked,
+          // the strip shows it with the reason and what to do meanwhile.
+          const next=page.locator('.now-action:has(.goal-mark), [data-life-path] [data-action]:visible:enabled').first();
           assert.ok(await next.count(),`${path}: actionable next step`);
-          const id=await next.getAttribute('data-action');
-          await action(page,id);
+          const before=await inspect(page), result=await actionResult(page,next);
+          assert.ok(result?.ok && result.saved,`${path}: completed and saved`);
+          assert.ok((await inspect(page)).revision>before.revision,`${path}: state advanced`);
         }
         assert.ok((await inspect(page)).expansion.lifePath.completed[path],`${path}: first objective completed by UI actions`);
       }
@@ -231,7 +266,7 @@ test('a player can find work, inspect housing, travel and socialize', {timeout:6
     const beforeContact=await inspect(page);
     await action(page,contactAction);
     assert.ok((await inspect(page)).time>beforeContact.time, 'meeting is a real interaction');
-    await page.locator('[data-world-district="ankara:altindag"]').first().click();
+    await chooseBoardworldDistrict(page,'ankara:altindag');
     await action(page,'district:travel:ankara:altindag');
     assert.equal((await inspect(page)).expansion.districts.place.districtId,'ankara:altindag');
     await saveAndReload(page);
@@ -289,7 +324,7 @@ test('regional work guidance safely advances to the next shift through visible c
     await action(page,'district:shift');
     const before=await inspect(page);
     for (const [language,label] of [['en','Advance to the shift'],['pl','Przejdź do zmiany'],['tr','Vardiyaya veya önemli ana ilerle']]) {
-      await page.locator('[data-game-language]').selectOption(language);
+      await selectBoardworldLanguage(page,language);
       await page.waitForFunction(lang=>document.documentElement.lang===lang,language);
       const control=page.locator('[data-life-path] [data-action="calendar:next"]:visible');
       assert.ok(await control.count(),'context offers safe advance');
@@ -314,9 +349,10 @@ test('local opportunities remain visible while detailed indicators expand in thr
   const {context,page,errors}=await setup({district:'istanbul:kartal',width:390});
   try {
     for (const [language,summary,opportunities] of [['tr','Semt göstergeleri','İş olanakları'],['en','District indicators','Job openings'],['pl','Wskaźniki dzielnicy','Oferty pracy']]) {
-      await page.locator('[data-game-language]').selectOption(language);
+      await selectBoardworldLanguage(page,language);
       await page.waitForFunction(lang=>document.documentElement.lang===lang,language);
-      const details=page.locator('details').filter({has:page.locator('summary').filter({hasText:summary})}).first();
+      const details=page.locator('details').filter({has:page.locator(':scope > summary').filter({hasText:summary})}).first();
+      await revealBoardworldControl(details.locator(':scope > summary'));
       assert.ok(await details.count(),`${language}: indicators`);
       assert.equal(await details.getAttribute('open'),null,`${language}: starts compact`);
       assert.ok((await page.locator('main').innerText()).includes(opportunities),`${language}: nearby work stays visible`);
