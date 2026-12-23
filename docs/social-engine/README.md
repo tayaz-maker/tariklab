@@ -6,6 +6,7 @@ eskisinin yerine geçti: `/oyna/social-engine` adresi bu oyunu açar, dosyaları
 
 | Belge | İçerik |
 |---|---|
+| **[YOL_HARITASI.md](YOL_HARITASI.md)** | **Önce bunu oku:** oyunun yönü, bugün ne var, ne eksik, sıradaki iş |
 | [GAME_DESIGN.md](GAME_DESIGN.md) | Oyunun ne olduğu, dünya, oyuncu ne yapar |
 | [SOCIETY_ENGINE.md](SOCIETY_ENGINE.md) | Mahallelinin nasıl yaşadığı |
 | [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md) | Klasörler, derleme, test, yayın |
