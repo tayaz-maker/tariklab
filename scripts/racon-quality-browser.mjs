@@ -33,6 +33,22 @@ async function reachable(page,label){
  });
  assert.deepEqual(covered,[],`${label}: covered controls`);
 }
+// A text may wrap between its words, never inside one: more lines than words means a column was squeezed.
+async function unbroken(page,label){
+ const broken=await page.evaluate(()=>{
+  const range=document.createRange(),out=[];
+  for(const e of document.querySelectorAll('#stage *')){
+   if(e.closest('svg,.gizli-yazi,.plan'))continue;
+   for(const n of e.childNodes)if(n.nodeType===3&&n.nodeValue.trim()){
+    range.selectNodeContents(n);
+    const lines=new Set([...range.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top))).size;
+    if(lines>n.nodeValue.trim().split(/\s+/).length)out.push(`${n.nodeValue.trim().slice(0,30)}: ${lines} lines`);
+   }
+  }
+  return out;
+ });
+ assert.deepEqual(broken,[],`${label}: squeezed text`);
+}
 try {
  for(const width of [320,360,390,430,1440]){
   const context=await browser.newContext({viewport:{width,height:width<500?844:960},isMobile:width<500,hasTouch:width<500});
@@ -52,6 +68,21 @@ try {
   await page.screenshot({path:`${out}/choice-${width}.png`});await choice.click();
   let saved=JSON.parse(await page.evaluate(()=>localStorage.getItem('tariklab::racon:1')));assert.equal(saved.kasa,47500);assert.equal(saved.flags.chainFlags.kuzenZarf,1);
   await page.reload();await page.locator('#btn-devam').click();saved=JSON.parse(await page.evaluate(()=>localStorage.getItem('tariklab::racon:1')));assert.equal(saved.kasa,47500);
+  await context.close();
+ }
+ // The worst day on a small phone: empty till, both errands used, nobody free. Every button carries its reason.
+ for(const width of [320,390]){
+  const worst=structuredClone(fixture);h.localStorage.setItem('worst',JSON.stringify(worst));
+  h.ev('S=parseSave(localStorage.getItem("worst"));S.kasa=0;cashNormalize(S);S.flags.personalDay=today();S.flags.personalUsed=2;S.flags.kahveHafta=S.week;S.flags.aramaHafta=S.week;S.jobs=[{id:"full",kind:"tahsilat",streetId:S.streetHome,prepLeft:0,assigned:S.men.map(function(m){return m.id;}),tags:[],phase:"idle",tickIndex:0}];S.men.forEach(function(m){m.durum="yarali";m.iyilesme=5;});writeSave();');
+  const seed=h.localStorage.getItem('tariklab::racon:1');
+  const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true});
+  await context.addInitScript(f=>{localStorage.setItem('tariklab::racon:1',f);localStorage.setItem('tariklab::racon:active','1');},seed);
+  const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));page.setDefaultTimeout(12000);
+  await page.goto(origin+'/games/racon/index.html');await page.locator('#btn-devam').click();
+  for(const id of ['olaylar','takvim','adamlar','harita','isler','pazar','emlak','hayat','emniyet','husumet','kasa','siralama']){
+   const b=page.locator(`.navbtn[data-id="${id}"]`);if(!await b.isVisible())await page.locator('[data-act="navdetay"]').click();await b.click();
+   await layout(page,`${width}:worst:${id}`);await unbroken(page,`${width}:worst:${id}`);
+  }
   await context.close();
  }
  // Between phone and desktop: tablets and narrow windows. Nothing in the header may stand on its neighbour.
