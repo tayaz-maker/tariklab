@@ -2,6 +2,8 @@
 
 ## 0. Büyük yükseltme: nerede kaldık (23 Aralık 2026)
 
+**Sıradaki iş ve oyunun yönü [YOL_HARITASI.md](YOL_HARITASI.md)'dedir; bu not kodun nasıl çalıştığını anlatır.**
+
 Sahibi oyunu "iyi prototip"ten tamamlanmış oyuna taşıyan sekiz aşamalı bir iş verdi. Her aşama ayrı
 PR'dır ve canlıya çıkar. Sıra: **A** telefon temeli, **B** görüntü (gerçek piksel üretimi), **C** ilk 10
 dakika ve arayüz, **D** his, **E** oynanış derinliği (telefon, araç, ev eşyası, kıyafet, tayfa ve bölge,
@@ -227,7 +229,9 @@ Bilinmesi gerekenler:
 - Canlandırmayı kare kare görmek için: sayfaya `requestAnimationFrame` ve `performance.now` yerine elle ilerleyen bir saat konur (Playwright `page.clock`), her karede ekran görüntüsü alınır. Gerçek zamanlı ekran görüntüsü kareleri atlar, yanıltır.
 - 3B motorun ayrıntılı notları (gerçekçilik, sarım ve NaN kuralları, yürüyüş, su) motorla birlikte kaldırıldı; gerekirse git geçmişinde `render3d/` silinmeden önceki commit'te durur.
 
-## 6. Sıradaki işler (içerik ve denge ağırlıklı)
+## 6. Yapılmış işlerin ayrıntısı
+
+Yeni iş buradan seçilmez: sıra [YOL_HARITASI.md](YOL_HARITASI.md)'dedir.
 
 Hiçbiri görüntü motoruna dokunmayı gerektirmez.
 
@@ -239,7 +243,7 @@ Hiçbiri görüntü motoruna dokunmayı gerektirmez.
 6. ~~**Yeni mahalle**~~ — yapıldı (Aralık 2026): **Selvili** (x 84–119). Has Fırın (girilebilir, fırıncı Kadir), Selvili Çifte Hamamı (yıkanma ₺30, kese köpük ₺55: üşümeyi alır, moral ve sağlık verir, gribi bir gün kısaltır), Selvili Muhtarlığı (haftalık çay → nüfuz; eli dara ayda ₺150 nakit yardım; sobalı fakir eve kışta bir kez 250 kg kömür), Lale/Selvi/Çınar apartmanları, Yokuş Han, Selvi Yokuşu. Salı Pazarı: sekiz tezgâh, üçü pazarcı (Bayram, Zeliha'nın gözlemesi, Kâmil), salı 07:30–18:00; alışverişi seven mahalleli o gün pazara gider. Erzak: pazardan ₺24, bakkaldan ₺35 (7 öğün, en çok 21); evde ocağın başında **E** ile pişer (açlık −62, 25 dk). Işıklı halı saha (akşam 18:00–23:30, karda kapalı, ₺15, 75 dk): güç, moral, birlikte oynayanlarla yakınlık; maç seven gençler akşamları sahada koşturur. Tramvay iki durak uzadı (Pazaryeri, Selvili; tur 70 dk). Dokuz yeni komşu (biyografi + kendi lafları). Polis devriyesi Selvili'yi de dolaşır, kurye Barış iki mahalleyi arşınlar.
    Selvili'de ev: Lale Apartmanı'nda kiralık 2+1 (₺1.450, kombili; emlakçıda 5. kiralık, `tier 4`). Ev sıraları kayıtlarda numara olarak durduğu için yeni ev sona eklendi; konfor sırası `map.ts: comfortOf` ile ayrı tutulur (Lale, deniz gören 2+1 ile aynı konforda). Salı sabahı 10:00'a kadar pazarcıya "Tezgâha yardım edeyim mi?" denebilir: öğlene kadar 4 saat, ₺40, haftada bir. Halı sahada oynayanlar koşar (2,3 kat hız). Pazar tezgâhlarındaki mallar yalnız salı pazar saatlerinde görünür (2B `props.ts: setMarket`, 3B hareketli katmanda `stallGoods`).
 7. ~~**Erişilebilirlik ve dokunmatik**~~ — yapıldı (Aralık 2026): oyun klavyesiz oynanır. Yere dokun/tıkla → oraya yürür; ekrandaki istem ("Rıza Usta ile konuş") bir düğmedir; alt çubuktaki etkileş/defter/cep/hayat/karanlık işler düğmeleri tuşlarla aynı işi yapar (`ui/app.ts: press`). Telefonda (≤860 px) çubuk tam genişlikte, akış tek satır, bölge adı ve istem üst üste binmez. Tarayıcı botu telefon görünümünde dokunarak yürür, konuşur, defteri ve Hayat'ı açar (`checks.touch`). Koşmak dokunmatikte yoktur (yere dokununca zaten koşarak gider).
-8. **Tarayıcı sınaması:** Açık kalan: gerçek Safari'de (Mac/iPhone) ve Firefox'ta elle bir tur.
+8. **Tarayıcı sınaması:** `tour.mjs` WebKit, Firefox ve Chromium'da baştan sona koşar. Açık kalan: gerçek iPhone'da elle bir tur (çentik, Safari çubukları, paylaşma menüsü, sesin uyanması).
 9. ~~**Gerçekçilik**~~ — vazgeçildi (18 Aralık 2026). Sahibi "GTA gerçekçiliği" yönünü bıraktı; 3B görünüm kaldırıldı.
 10. ~~**Yeni görsel yön**~~ — yapıldı (18 Aralık 2026). Sahibinin kararları: düz üstten 3/4 görünüm, **piksel sanatı** ("son kararım"), koyu neon gece paleti, cam HUD; mekân içleri **tamamen üstten** (arka duvar şeridi yok), duvar yazıları odanın içindeki tabela ve panolarda, girişte çatı **yavaşça** kaybolur. Bugün nasıl çalıştığı 0. bölümde (B aşaması)
    ve `TECHNICAL_SPEC.md`'de yazar; ilk çizim (eğrili, `iso.ts`/`props.ts`/`people.ts`) 23 Aralık 2026'da silindi. Değişmeyenler:

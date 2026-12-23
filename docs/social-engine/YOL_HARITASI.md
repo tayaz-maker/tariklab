@@ -15,8 +15,8 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 4. Oyunu masaüstünde ve 390×700 telefonda aç, yarım saat oyna. Sonra koda dokun.
 5. İşi bitirince bu belgedeki durum tablolarını **aynı PR'da** güncelle.
 
-> **Şu an neredeyiz:** Büyük yükseltmenin A–D aşamaları canlıda (PR #500). E–H aşamaları `social-engine-final` dalında,
-> son denemeleri sürüyor (Aşama 0). O iş canlıya çıkınca sıra **Aşama 1, paket D1**'dir.
+> **Şu an neredeyiz:** Aşama 0 bitti. Büyük yükseltmenin A–D aşamaları PR #500 ile, E–H aşamaları bu satırı yazan PR ile
+> canlıya çıktı. Sıra **Aşama 1, paket D1**'dedir.
 
 ## 1. Oyun nedir
 
@@ -41,8 +41,8 @@ Ankara'da memur, İzmir'de kafe sahibi, Ümraniye'de atölyeci olursun. Dünya s
 
 ## 2. Bugün oyunda ne var
 
-`social-engine-final` dalının koduna bakılarak yazıldı (a2475db2, 23 Aralık 2026). "Bulunamadı", kod taramasında izi
-çıkmadı demektir; işe başlarken bir kez daha doğrula.
+Yükseltmenin son koduna bakılarak yazıldı (23 Aralık 2026; sayılar E–H birleşirken yeniden sayıldı). "Bulunamadı", kod
+taramasında izi çıkmadı demektir; işe başlarken bir kez daha doğrula.
 
 | Alan | Durum | Nerede, ne var | Eksik |
 |---|---|---|---|
@@ -75,8 +75,8 @@ Ankara'da memur, İzmir'de kafe sahibi, Ümraniye'de atölyeci olursun. Dünya s
 | Dil | Türkçe | | İngilizce, Lehçe |
 
 **Ölçüler:** harita 120×36 karo, 25 bina (8'ine girilir), 49 komşu. Yeni kayıt 65 KB. Bir oyun günü gerçek zamanda 24
-dakika; aynı günü ekransız hesaplamak bu makinede yaklaşık 0,3 saniye. Oyun betiği 804 KB. Denge:
-`social-engine-final` dalındaki BALANCE.md.
+dakika; aynı günü ekransız hesaplamak bu makinede yaklaşık 0,3 saniye. Oyun betiği 807 KB. Denge:
+[BALANCE.md](BALANCE.md).
 
 ## 3. Hangi oyundan ne alınıyor
 
@@ -110,9 +110,9 @@ Dünya bu listenin **hepsi** işaretlenmeden büyümez.
 
 Her paket bir ya da iki PR'dır ve canlıya çıkar. Sırayı bozma: sonraki paketler öncekine yaslanır.
 
-### Aşama 0: yükseltmeyi bitir (sürüyor)
+### Aşama 0: yükseltmeyi bitir (bitti)
 - [x] A telefon, B görüntü, C ilk on dakika, D his: canlıda.
-- [ ] E derinlik, F denge, G paylaşım, H sağlamlık: `social-engine-final` dalından tek PR ile canlıya.
+- [x] E derinlik, F denge, G paylaşım, H sağlamlık: tek PR ile canlıda. Aşama aşama ne yapıldığı HANDOFF.md 0. bölümdedir.
 
 ### Aşama 1: Daramcık'ı tamamla [Öneri: paketler ve sıra]
 
@@ -293,3 +293,5 @@ Başlamadan bana en fazla 8 satır yaz: sırada ne var, ne yapacaksın, nasıl k
 ## 12. Günlük
 
 - **23 Aralık 2026:** Belge açıldı. Yön Türkiye simülasyonuna çevrildi; Daramcık, Kadıköy'ün hayalî mahallesi ve başlangıç yeri oldu.
+- **23 Aralık 2026:** Aşama 0 kapandı: E–H tek PR'da birleşti. Oyun baştan sona elle oynandı, çıkanlar düzeltildi (HANDOFF.md, "Baştan sona
+  oynama turu"); beş yol 200 tohum × 180 günde ölçüldü (BALANCE.md).
