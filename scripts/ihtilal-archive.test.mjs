@@ -53,16 +53,21 @@ test("archive retains original game, card engine, shared assets, localizations a
   for (const { path, sha256 } of manifest.retainedFiles) {
     const actual = createHash("sha256").update(readFileSync(new URL(`../${path}`, import.meta.url))).digest("hex");
     let expected = sha256;
-    if (path === "public/games/racon/index.html") {
+    if (path.startsWith("public/games/racon/")) {
       // The unrelated Racon baseline remains in the named archive. Its separately
-      // reviewed evolution keeps a strict current hash without rewriting that snapshot.
+      // reviewed evolution keeps a strict current hash, file by file, without rewriting
+      // that snapshot; a Racon file without a row must still equal the snapshot.
       const continuity = JSON.parse(read("docs/racon/IHTILAL_ARCHIVE_CONTINUITY_2026-10-20.json"));
       assert.equal(continuity.sourceArchiveRef, manifest.archiveRef);
       assert.equal(continuity.sourceArchiveSha, manifest.preRetirementSha);
-      assert.equal(continuity.path, path);
-      assert.equal(continuity.originalSha256, sha256);
-      assert.match(continuity.currentSha256, /^[a-f0-9]{64}$/);
-      expected = continuity.currentSha256;
+      assert.equal(continuity.path, "public/games/racon/index.html");
+      const row = [continuity, ...(continuity.alsoChanged || [])].find((r) => r.path === path);
+      if (row) {
+        assert.equal(row.originalSha256, sha256);
+        assert.match(row.currentSha256, /^[a-f0-9]{64}$/);
+        assert.ok(row.change);
+        expected = row.currentSha256;
+      }
     }
     if (path === "docs/ip/ASSET_REGISTER.csv") {
       // Same rule as Racon: the archived register stays in the named archive. FETRET's

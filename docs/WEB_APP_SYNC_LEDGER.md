@@ -2518,6 +2518,32 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15e.py`. What only a real phone can show is listed in `docs/addicted/README.md` and is not claimed here.
 - Native follow-up: no.
 
+## 2026-12-23 — Racon Manager: living neighbourhood, drawn crew, new screens, crew fit and ten new stories
+
+- **What:** `public/games/racon/` gets a new look on every screen. The six streets are one small 3D model that lives behind the whole page: people, traffic, boats, weather, dusk and night, street plates that name the owner. Each screen looks at its own corner of it; jobs and face-offs are played in the street where they happen; the start screens (menu, nickname on the shop sign, origin, first night) use the same block.
+- **People:** every crew member, rival, shopkeeper and visitor has a drawn portrait that shows tiredness, injury, prison and the player's own rank. Crew cards, a full file per man, comparison and the best-suited jobs.
+- **Rank ceremony and last page:** a new rank opens a full-screen moment with fireworks over the block and says what changed; victory and defeat have a proper closing page.
+- **Rules:** crew fit (two skills per job) moves pay and trouble; street prices and required jobs grow; evidence fades, raids use it up, quiet weeks cool the file; envelopes cost more with rank and are limited; heavy jobs rest two weeks; reputation slows near the top; rivals keep up. Rank thresholds sit in one table that both the engine and the screen read.
+- **Events and texts:** ten new story chains (34 in total), at most two new stories a week, readable echoes, sixteen petitions, more tea talk, orders and day lines; broken Turkish suffixes fixed; papers that need no decision fold into a neighbourhood newspaper; help rewritten.
+- **Languages:** menu, help, ranks and all new controls in Turkish, English and Polish through `scripts/racon-dil/`. The remaining story and log texts follow in the next change. A Polish page could freeze when the lone word "Dolar" bounced between two translation layers; fixed for every game and pinned by a test.
+- **Fallback:** without WebGL2 on a real graphics card, by choice, or after a lost context the plain street map is used (PixiJS or SVG, as before). The view choice is a local key, `tariklab::racon:gorunum`.
+- **Unchanged:** the game's idea, characters, save kind `racon_v1`, the three slots and their keys; a save made by the previous version is a test fixture and plays on. No sound.
+- **Third party:** three.js 0.187.0 and anime.js 5.1.0 (both MIT) as reproducible subsets built by `scripts/racon-vendor-build.mjs`; League Gothic and Courier Prime (SIL OFL 1.1). Register rows A047 to A050, `docs/ip/THIRD_PARTY_NOTICES.md`, credits page.
+- **Proof:** `node --test scripts/racon-*.test.mjs`, `scripts/racon-longrun.mjs`, `scripts/racon-qa.mjs` (clicks through a whole game), the `racon-*-browser.mjs` scripts on source and build (plain map with PixiJS and SVG, living block, context loss, three languages, 320 to 1440 px). Maintenance notes: `docs/racon/YASAYAN-MAHALLE.md`.
+- Native follow-up: yes, if Racon gets a standalone build (the living block needs WebGL2 in the web view, otherwise it shows the plain map).
+
+## 2026-12-23 — Racon Manager: every text in English and Polish
+
+- **What:** stories, papers, refusals, scene lines, tea talk, ledger lines, crew files, the plain map and the decision receipt are now translated; before, an English or Polish reader met Turkish in most papers. Names of people, streets and crews stay Turkish.
+- **How:** one table, `scripts/racon-dil/*.tsv` (about 2,500 rows), feeds `public/games/racon/dil-en.json` and the Polish pack. One row can cover every form of a Turkish case ending.
+- **Guard:** `scripts/racon-dil/kontrol.mjs` plays whole lives through every screen in both languages and lists what is left; a short version runs in `scripts/racon-dil.test.mjs`.
+- **Turkish texts:** raw story ids no longer show in a crew file or the blood feud list; a leftover real district name became the fictional street; the shopkeeper's mood, the police note and the weekly coffeehouse visit read naturally. Saves from before keep their old sentences, which are still translated.
+- **Phone:** the street news card is one line under the top bar and no longer covers the screen title.
+- **Shared files:** 28 Racon-only sentences left the site dictionary (`tlab-i18n.js`, `deep-en-final.js` and its portal copy); the Racon table answers for them now.
+- **Unchanged:** rules, balance, save format, story choices.
+- **Proof:** `node --test scripts/racon-*.test.mjs`, `node scripts/racon-dil/kontrol.mjs`, `scripts/racon-language-browser.mjs` on source and build.
+- Native follow-up: no.
+
 ## 2026-12-23 — TC SIM Boardworld: a calm table with a real city map
 
 - **What:** the whole interface of `public/games/tc-sim-boardworld/` is rebuilt after the finding "a showcase game, but it overwhelms". A map of the city lies on a table, the player's next moves lie on a rack in front of it, and everything else is one tap away under four areas (Life, City, People, Money). The start screen and all inner pages follow the same design: rows instead of cards, one goal sentence, moves that are impossible now folded into one line with their reasons. Phones held sideways get their own layout; on short phones an opened district card takes the whole map area.
@@ -2525,6 +2551,6 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Maps:** İstanbul, Ankara and İzmir are baked again from OpenStreetMap: shoreline, islands, 31 playable districts, main roads, rail, runways, ferry lines, woods, parks, reservoirs, stadiums, ports, bridges and named landmarks, each landmark checked against a position written by hand. Drawn in 3D on devices with a real graphics card (day and night, weather, seasons, ferries, traffic), as a flat map from the same data everywhere else.
 - **Fixes:** the suggested next step no longer jumps back and forth between two moves; a decision that cannot be answered where the player stands is no longer announced as waiting; English and Polish now cover the answers given to events, promotions, family moves, the account movements, the forecast window and every save message (residents' spoken lines stay Turkish by design); the message for a failed save names the menu button that exists; the falling leaves and the news box that covered the page are gone.
 - **Unchanged:** rules, balance, texts of events, save format and save keys; every simulation module is byte-identical. No sound. New optional local key: `tariklab.boardworld.table` (view, detail, motion).
-- **Art and data:** map data © OpenStreetMap contributors (ODbL 1.0), typeface Archivo (OFL 1.1), a subset of `three` 0.187.0 (MIT) in `public/vendor/three/`; buildings, landmarks, portraits and icons are drawn in code. Register rows A047 to A049, credits on `/credits.html` in three languages.
+- **Art and data:** map data © OpenStreetMap contributors (ODbL 1.0), typeface Archivo (OFL 1.1), a subset of `three` 0.187.0 (MIT) in `public/vendor/three/`; buildings, landmarks, portraits and icons are drawn in code. Register rows A051 to A053, credits on `/credits.html` in three languages.
 - **Proof:** `scripts/boardworld-table.test.mjs`, the new case "a phone shows one calm screen" in `scripts/boardworld-foundation-browser.mjs` (start and city screen in TR, EN and PL: number of controls, text size, contrast, no page scroll), the case "no button of the table lies under another part of the screen" (twelve sizes, upright and sideways, three languages), every existing Boardworld unit and browser suite. Notes for maintainers: `docs/tc-sim-boardworld/BOARDWORLD_TABLE.md`.
 - Native follow-up: yes, if Boardworld gets a standalone build (needs WebGL2 in the web view, or it shows the flat map).

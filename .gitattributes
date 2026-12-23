@@ -20,3 +20,5 @@ public/vendor/three/three-*-boardworld.min.mjs -whitespace
 public/games/fetret/varlik/yazi/harita/OFL.txt -whitespace
 # Upstream OFL licence text of the Boardworld font, kept byte-exact for the same reason.
 public/games/tc-sim-boardworld/masa/ARCHIVO-OFL.txt -whitespace
+# Racon Manager's three.js subset: same reason, verified by scripts/racon-vendor.test.mjs.
+public/vendor/three/three-*-racon.min.mjs -whitespace

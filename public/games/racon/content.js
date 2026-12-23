@@ -3,8 +3,8 @@
 
   var NPCS = [
     { id: "m_hasan", ad: "Hasan Kısa", rol: "ayakçı", yas: "kırkına yakın", motivasyon: "Kuzenini karakolda tutmak, kendini sokakta.", sadakat: "Korkudan değil, hesap defterinden.", korku: "Kuzeninin adı dosyaya yazılırsa", para: "orta — yevmiye aksamasın yeter", statu: "düşük; sözü kısa", aile: "karakol kuzeni Nedim'in yeğeni değil, başka bir Nedim", beklenti: "Sessiz iş, açık pay.", kirmizi: "Kuzenini muhbire çevirmek.", kirginlik: "Bir kez payı kesildi, unutmadı.", gizli: "Kuzeni aracılığıyla küçük ihbarları yumuşatmak.", yuz: "Az konuşur, tespih çevirir.", baski: "Sıkışınca kuzenine koşar, ekibe değil.", iliskiler: { m_sabri: "eski mahalle", m_cevdet: "çekinir", p_cavus: "kuzen kapısı" }, unutmaz: ["pay kesmek", "kuzeni satmak", "ateş emri"], yakin: ["kontrollu", "sadik"], uzak: ["fevri", "hain"] },
-    { id: "m_muharrem", ad: "Muharrem", rol: "şoför", yas: "otuz beş", motivasyon: "Son Kepenk'deki evin taksiti.", sadakat: "Direksiyon elindeyken durur; ateş duyunca kaçar.", korku: "Plaka deftere yazılır.", para: "yüksek — çocuklar okulda", statu: "yok; araba onun yüzü", aile: "eşi ve iki çocuk, Son Kepenk arka sokak", beklenti: "İş bitince evine bırakılsın.", kirmizi: "Çocukların önünde silah.", kirginlik: "Bir gece geç bırakıldı, kapı sürgülendi.", gizli: "Sessizler'e araba kiralamış, bir kez.", yuz: "Sigara içer, ayna ayarlar, susar.", baski: "Aile adı geçince direksiyonu bırakır.", iliskiler: { m_hasan: "iş", m_sabri: "selam", m_riza: "inşaat tanıdık" }, unutmaz: ["ates", "gec kalmak", "aile"], yakin: ["merhametli", "kontrollu"], uzak: ["fevri", "korkulan"] },
-    { id: "m_sabri", ad: "Sabri", rol: "gözcü", yas: "elliye yakın", motivasyon: "Çarşamba esnafının selamı.", sadakat: "Mahalle sözü; para ikinci.", korku: "Esnafın yüz çevirmesi.", para: "düşük — yevmiyesi yetiyor", statu: "eski göz, mahalle bilir", aile: "bekâr, kahvede yerı sabit", beklenti: "Söz tutulsun, gürültü olmasın.", kirmizi: "Esnafa hakaret, cami önünde kavga.", kirginlik: "Bir düğüne çağrılmadı.", gizli: "Kartallar'ın bir adamını tanır, söylemez.", yuz: "Tespih, kısa cümle, uzun bakış.", baski: "Sessizce çekilir, ihbar etmez.", iliskiler: { m_hasan: "eski", p_kahveci: "masa", p_esnaf_st_carsamba: "koruma" }, unutmaz: ["soz", "esnaf", "cekil"], yakin: ["merhametli", "sadik"], uzak: ["paraOdakli", "fevri"] },
+    { id: "m_muharrem", ad: "Muharrem", rol: "şoför", yas: "otuz beş", motivasyon: "Son Kepenk'teki evin taksiti.", sadakat: "Direksiyon elindeyken durur; ateş duyunca kaçar.", korku: "Plaka deftere yazılır.", para: "yüksek — çocuklar okulda", statu: "yok; araba onun yüzü", aile: "eşi ve iki çocuk, Son Kepenk arka sokak", beklenti: "İş bitince evine bırakılsın.", kirmizi: "Çocukların önünde silah.", kirginlik: "Bir gece geç bırakıldı, kapı sürgülendi.", gizli: "Sessizler'e araba kiralamış, bir kez.", yuz: "Sigara içer, ayna ayarlar, susar.", baski: "Aile adı geçince direksiyonu bırakır.", iliskiler: { m_hasan: "iş", m_sabri: "selam", m_riza: "inşaat tanıdık" }, unutmaz: ["ates", "gec kalmak", "aile"], yakin: ["merhametli", "kontrollu"], uzak: ["fevri", "korkulan"] },
+    { id: "m_sabri", ad: "Sabri", rol: "gözcü", yas: "elliye yakın", motivasyon: "Çift Kandil esnafının selamı.", sadakat: "Mahalle sözü; para ikinci.", korku: "Esnafın yüz çevirmesi.", para: "düşük — yevmiyesi yetiyor", statu: "eski göz, mahalle bilir", aile: "bekâr, kahvede yeri sabit", beklenti: "Söz tutulsun, gürültü olmasın.", kirmizi: "Esnafa hakaret, cami önünde kavga.", kirginlik: "Bir düğüne çağrılmadı.", gizli: "Kartallar'ın bir adamını tanır, söylemez.", yuz: "Tespih, kısa cümle, uzun bakış.", baski: "Sessizce çekilir, ihbar etmez.", iliskiler: { m_hasan: "eski", p_kahveci: "masa", p_esnaf_st_carsamba: "koruma" }, unutmaz: ["soz", "esnaf", "cekil"], yakin: ["merhametli", "sadik"], uzak: ["paraOdakli", "fevri"] },
     { id: "m_riza", ad: "Rıza", rol: "kırıcı", yas: "kırk", motivasyon: "İnşaat payı, kalfa hakkı.", sadakat: "Pay gelince durur.", korku: "Kol kırığı, işsiz kalmak.", para: "yüksek — hakkı yensin istemez", statu: "kalfa; Cevdet'i çekemez", aile: "kardeşleri Üsküdar'da", beklenti: "Ağır işte ekstra.", kirmizi: "Payı Cevdet'le bölüşmek.", kirginlik: "Bir inşaatta adı geçmedi.", gizli: "Kendi kalfalarını sokmak.", yuz: "Güler, sonra faturayı uzatır.", baski: "Gürültü çıkarır, ekibi böler.", iliskiler: { m_cevdet: "kıskançlık", m_muharrem: "tanıdık", m_fazil: "hesap" }, unutmaz: ["pay", "Cevdet kayırma"], yakin: ["pragmatik", "paraOdakli"], uzak: ["merhametli"] },
     { id: "m_cevdet", ad: "Cevdet Sivri", rol: "tetikçi", yas: "otuz", motivasyon: "Adı korkuyla ansın.", sadakat: "Güç kimdeyse.", korku: "Sönük ölmek.", para: "orta — nam daha pahalı", statu: "yüksek ister, şimdi yok", aile: "yok sayar", beklenti: "Ağır iş, açık emir.", kirmizi: "Geri çekil emri, alay.", kirginlik: "Hasan'ın kuzeni yüzünden bir iş durdu.", gizli: "Taht boşalırsa oturmak.", yuz: "İnce, hızlı, şaka gibi tehdit.", baski: "Ateş eder, sonra sorar.", iliskiler: { m_hasan: "hor görür", m_riza: "rakip pay", m_nuri: "kullanır" }, unutmaz: ["cekil", "alay", "kuzen"], yakin: ["fevri", "korkulan"], uzak: ["merhametli", "kontrollu"] },
     { id: "m_nuri", ad: "Nuri", rol: "ağız", yas: "yirmi beş", motivasyon: "İsmail'in masasında yer.", sadakat: "Kahve evlatlığı; İsmail söyler o gider.", korku: "Kapıdan kovulmak.", para: "düşük", statu: "yok; dili var", aile: "yok, kahve yatak", beklenti: "Sözü taşınsın, pay küçük olsun.", kirmizi: "İsmail'e hakaret.", kirginlik: "Bir haber için para almadı.", gizli: "Duyduğunu iki tarafa satmak.", yuz: "Güler, çay koyar, dinler.", baski: "Ağzı açılır, sonra pişman.", iliskiler: { p_kahveci: "baba yerinde", m_zeki: "kulak ortağı", m_cevdet: "korkar" }, unutmaz: ["kovulmak", "İsmail"], yakin: ["pragmatik"], uzak: ["sadik"] },
@@ -61,7 +61,7 @@
         var m = H.manBy(id);
         if (!m) return;
         m.gonul = H.clamp(m.gonul + effects.gonul[id], 0, 100);
-        if (effects.gonul[id] < 0 && H.nedenEkle) H.nedenEkle(m, cause || "zincir");
+        if (effects.gonul[id] < 0 && H.nedenEkle) H.nedenEkle(m, chainName(cause));
       });
     }
     if (effects.husumet && S.rivals && S.rivals[0]) {
@@ -88,6 +88,19 @@
         H.relModEkle(p, effects.rel[pid], cause || "zincir", 0);
       });
     }
+    /* Sokakta görünen sonuç: baskı iner ya da çıkar, haritadaki ışık bunu izler. */
+    if (effects.heat) {
+      Object.keys(effects.heat).forEach(function (id) {
+        var key = id === "ev" ? S.streetHome : id;
+        var st = (S.streets || []).filter(function (x) { return x.id === key; })[0];
+        if (st) st.heat = H.clamp((st.heat || 0) + effects.heat[id], 0, 100);
+      });
+    }
+    if (effects.herkes) {
+      (S.men || []).forEach(function (m) { if (m.durum !== "olu") m.gonul = H.clamp(m.gonul + effects.herkes, 0, 100); });
+    }
+    if (effects.scout && H.scoutYukselt) H.scoutYukselt("rival", effects.scout, 3);
+    if (effects.aday && H.adayGonder) H.adayGonder(effects.aday);
     if (effects.flags) {
       Object.keys(effects.flags).forEach(function (k) { setFlag(S, k, effects.flags[k]); });
     }
@@ -123,6 +136,7 @@
     if (node.maxDosya != null && (S.dosya || 0) > node.maxDosya) return false;
     if (node.minKasa != null && (S.kasa || 0) < node.minKasa) return false;
     if (node.minNam != null && ((S.rep && S.rep.nam) || 0) < node.minNam) return false;
+    if (node.minStage && !(H.stageAt && H.stageAt(node.minStage))) return false;
     if (!D.canShowEvent(S.depth, node.id, S.week)) return false;
     return true;
   }
@@ -185,7 +199,7 @@
         ] },
       { id: "ct-4", minWeek: 16, cooldown: 12, requireMan: "m_cevdet", title: "Sivri geri döndü",
         requireMemory: { who: "m_cevdet", type: "dur-denildi" },
-        body: "Cevdet bir kâğıt bıraktı. 'O gece durdugum için Kartallar bana güldü. Hesap duruyor.'",
+        body: "Cevdet bir kâğıt bıraktı. 'O gece durduğum için Kartallar bana güldü. Hesap duruyor.'",
         choices: [
           { id: "hesap", label: "Hesabı kapat, para ver", effects: { cash: -3000, gonul: { m_cevdet: 6 }, flags: { sivriHesap: 1 }, schedule: { due: 2, next: "done" } } },
           { id: "gül", label: "Gülsünler", effects: { gonul: { m_cevdet: -10 }, husumet: 4, schedule: { due: 2, next: "done" } } },
@@ -193,7 +207,7 @@
         ] }
     ]},
     { id: "sabri-esnaf", family: "mahalle", exclusive: ["riza-pay"], npc: "m_sabri", stages: [
-      { id: "se-1", minWeek: 1, maxWeek: 7, cooldown: 7, title: "Sabri Çarşamba'dan geldi",
+      { id: "se-1", minWeek: 1, maxWeek: 7, cooldown: 7, title: "Sabri Çift Kandil'den geldi",
         body: "Sabri tespihi cebine koydu. 'Kemal'in vitrini çizik. Kartallar değil, bizim çocuklar geçmiş. Esnaf yüzünü çeviriyor.'",
         idBody: { paraOdakli: "Sabri kısa kesti. 'Kemal ödemeyi kesti. Vitrin bahane.'", merhametli: "Sabri bakmadı. 'Kemal yaşlı. Vitrin onun yüzü. Bir selam yeter.'" },
         choices: [
@@ -265,7 +279,7 @@
           { id: "is", label: "İş bitmeden ev yok", effects: { flags: { muharremIs: 1 }, gonul: { m_muharrem: -8 }, remember: [{ who: "m_muharrem", type: "is-oncelik", sentiment: -2 }], schedule: { due: 2, next: 1, echo: "is" } } },
           { id: "bekle", label: "Sabah konuş", effects: { gonul: { m_muharrem: -2 }, schedule: { due: 2, next: 1 } } }
         ] },
-      { id: "ma-2", minWeek: 6, cooldown: 8, title: "Son Kepenk'de plaka",
+      { id: "ma-2", minWeek: 6, cooldown: 8, title: "Son Kepenk'te plaka",
         body: "Okul çıkışı bir sivil plaka sordu. Muharrem 'çocukların önünde' dedi, cümle bitti.",
         choices: [
           { id: "plaka", label: "Plakayı değiştir, para ver", effects: { cash: -2800, flags: { plaka: 1 }, gonul: { m_muharrem: 6 }, dosya: -2, schedule: { due: 3, next: 2, echo: "plaka" } } },
@@ -474,7 +488,7 @@
         ] }
     ]},
     { id: "kartal-provokasyon", family: "rakipler", exclusive: ["kartal-ateskes"], npc: "rival_kartallar", stages: [
-      { id: "kp-1", minWeek: 4, maxWeek: 11, cooldown: 8, title: "Kül Merdiven'da kepenk çizildi",
+      { id: "kp-1", minWeek: 4, maxWeek: 11, cooldown: 8, title: "Kül Merdiven'de kepenk çizildi",
         body: "Bizim sokak değil. Çizgi bize bakıyor. Cevdet 'cevap ver' diyor. Sabri 'yem' diyor.",
         idBody: { fevri: "Çizgi taze. Cevdet gülümsedi. Sen de gülüyorsun, mahalle görüyor.", kontrollu: "Sabri kısık. 'Yem bu. Ölçülü dur, çizgi onlarda kalsın.'" },
         choices: [
@@ -678,7 +692,7 @@
           { id: "bekle", label: "Yorum uçar", effects: { schedule: { due: 2, next: 2 } } }
         ] },
       { id: "me-3", minWeek: 12, cooldown: 10, title: "Oğul geri geldi",
-        body: "Borç değil, teşekkür de değil. Bir bilgi. 'Kartallar Son Kepenk'de araba arıyor.'",
+        body: "Borç değil, teşekkür de değil. Bir bilgi. 'Kartallar Son Kepenk'te araba arıyor.'",
         choices: [
           { id: "dinle", label: "Dinle, bırak", effects: { flags: { merhametMirasi: "bilgi" }, gonul: { m_muharrem: 4 }, schedule: { due: 3, next: "done" } } },
           { id: "kullan", label: "Kullan, oğula pay yok", effects: { flags: { merhametMirasi: "kullan" }, husumet: 3, schedule: { due: 3, next: "done" } } },
@@ -846,7 +860,7 @@
         ] }
     ]},
     { id: "fener-cenaze", family: "kisisel", exclusive: [], npc: "m_muharrem", stages: [
-      { id: "fc-1", minWeek: 8, maxWeek: 16, cooldown: 8, title: "Son Kepenk'de cenaze",
+      { id: "fc-1", minWeek: 8, maxWeek: 16, cooldown: 8, title: "Son Kepenk'te cenaze",
         body: "Muharrem'in mahallesi. 'Bugün iş yok. Cenaze var. Gelirsen sözün ağırlaşır, gelmezsen ev soğur.'",
         idBody: { merhametli: "Muharrem bekliyor. Gelmen yeter, çelenk ikinci.", fevri: "Muharrem kısık. 'Ateşli haftada cenazeye gelinmez sandım. Yanıldım mı?'" },
         choices: [
@@ -875,33 +889,377 @@
           { id: "yok", label: "Bir kez yeter", effects: { gonul: { m_muharrem: -6 }, schedule: { due: 2, next: "done" } } },
           { id: "bekle", label: "Uzak durur", effects: { schedule: { due: 2, next: "done" } } }
         ] }
+    ]},
+    /* ---- Mahallenin kendi hikâyeleri ---- */
+    { id: "top-sahasi", family: "mahalle", exclusive: [], npc: "cocuk", stages: [
+      { id: "ts-1", minWeek: 2, maxWeek: 10, cooldown: 8, title: "Top sahasına kazık çaktılar",
+        body: "Dilsiz Çatı'daki boş arsaya bir tabela dikilmiş: OTOPARK. Çocuklar topu kahveye getirdi. En küçüğü konuştu: 'Abi, sen söylersen olur.'",
+        idBody: { korkulan: "Tabela dikilmiş: OTOPARK. Çocuklar kapıda durdu, içeri girmedi. En küçüğü seslendi: 'Korkmuyorum ha. Saha gidiyor.'" },
+        choices: [
+          { id: "saha", label: "Arsayı kirala, saha kalsın", effects: { cash: -2400, rep: { saygi: 4 }, heat: { st_draman: -5 }, gonul: { m_sabri: 4 }, flags: { saha: 1 }, schedule: { due: 2, next: 1, echo: "saha" } } },
+          { id: "otopark", label: "Otoparka ortak ol", effects: { cash: 3000, rep: { saygi: -3 }, heat: { st_draman: 4 }, flags: { otopark: 1 }, schedule: { due: 2, next: "done", echo: "otopark" } } },
+          { id: "bekle", label: "Karışma, belediye bilir", effects: { rep: { saygi: -1 }, schedule: { due: 3, next: "done" } } }
+        ] },
+      { id: "ts-2", minWeek: 6, cooldown: 8, requireFlag: "saha", title: "Hakem aranıyor",
+        body: "Kül Merdiven'in çocuklarıyla maç var. Hakem hanesine senin adını yazmışlar. Karşı takımın kaptanı, Kartallar'dan birinin yeğeni.",
+        choices: [
+          { id: "adil", label: "Düdüğü düzgün çal", effects: { rep: { racon: 3, saygi: 1 }, husumet: -4, schedule: { due: 2, next: 2, echo: "hakem" } } },
+          { id: "kayir", label: "Bizimkilere bir penaltı", effects: { rep: { nam: 3, racon: -2 }, husumet: 5, heat: { st_macar: 3 }, schedule: { due: 2, next: 2, echo: "penalti" } } },
+          { id: "bekle", label: "Başka hakem bulsunlar", effects: { schedule: { due: 2, next: 2 } } }
+        ] },
+      { id: "ts-3", minWeek: 11, cooldown: 10, requireFlag: "saha", title: "Kaleci büyüdü",
+        body: "Sahanın kalecisi Umut on sekizine girdi. Kulüp seçmelerinden dönmüş, eldivenleri cebinde. 'Olmadı abi. Senin yanında bana iş var mı?'",
+        idBody: { merhametli: "Umut eldivenlerini masaya koydu. 'Olmadı abi.' Sonra ekledi: 'Annem sana sormamı istemedi.'" },
+        choices: [
+          { id: "kurs", label: "Kursunu öde, bizden uzak dursun", effects: { cash: -1800, rep: { saygi: 4, racon: 3 }, flags: { umutMirasi: "kurs" }, schedule: { due: 3, next: "done", echo: "umut-kurs" } } },
+          { id: "al", label: "Kapıda dursun, işi öğrensin", effects: { rep: { nam: 2, saygi: -3 }, flags: { umutMirasi: "kapi" }, aday: "Sahanın kalecisi.", schedule: { due: 3, next: "done", echo: "umut-is" } } },
+          { id: "bekle", label: "Sonra konuşuruz", effects: { schedule: { due: 2, next: "done" } } }
+        ] }
+    ]},
+    { id: "mudur", family: "mahalle", exclusive: [], npc: "mudur", stages: [
+      { id: "kk-1", minWeek: 1, maxWeek: 9, cooldown: 8, title: "Müdür kayıp",
+        body: "Kahvenin köpeği Müdür üç gündür yok. İsmail kapıya kâsesini koymuş; kâse dolu duruyor. Zabıta aracı dün Bakır Eşik'teydi.",
+        choices: [
+          { id: "barinak", label: "Barınağa git, geri al", effects: { cash: -600, rep: { saygi: 3 }, flags: { mudurDondu: 1 }, schedule: { due: 1, next: 1, echo: "mudur-dondu" } } },
+          { id: "ara", label: "İki adam çıksın, arasın", effects: { rep: { saygi: 1 }, gonul: { m_hasan: 3, m_sabri: 3 }, flags: { mudurDondu: 1 }, schedule: { due: 1, next: 1, echo: "mudur-ara" } } },
+          { id: "bekle", label: "Köpektir, döner", effects: { rep: { saygi: -1 }, schedule: { due: 2, next: 1 } } }
+        ] },
+      { id: "kk-2", minWeek: 5, cooldown: 8, title: "Müdür yalnız dönmedi",
+        body: "Odunlukta dört yavru var. İsmail 'burası kahve, kreş değil' diyor. Birini önlüğünün cebinde taşıyor.",
+        choices: [
+          { id: "dagit", label: "Adamlara birer tane ver", effects: { herkes: 3, flags: { yavru: "adam" }, schedule: { due: 2, next: 2, echo: "yavrular" } } },
+          { id: "onar", label: "Odunluğu onar, kalsınlar", effects: { cash: -500, rep: { saygi: 2 }, flags: { yavru: "odunluk" }, schedule: { due: 2, next: 2, echo: "odunluk" } } },
+          { id: "bekle", label: "İsmail bilir", effects: { schedule: { due: 2, next: 2 } } }
+        ] },
+      { id: "kk-3", minWeek: 12, cooldown: 10, title: "Kapının önünde bir kutu",
+        body: "Gece üçte Müdür havladı, susmadı. Kapıda ipli bir kutu duruyor. Kart yok. Kulağını yaklaştıran duyuyor: içinden saat sesi geliyor.",
+        choices: [
+          { id: "kendin", label: "Herkesi çıkar, kutuyu kendin aç", effects: { rep: { nam: 5, korku: 3 }, herkes: 3, flags: { kutuMirasi: "kendin" }, schedule: { due: 1, next: "done", echo: "kutu-kendin" } } },
+          { id: "karakol", label: "Sokağı boşalt, karakolu ara", effects: { rep: { saygi: 4, korku: -2 }, dosya: 2, flags: { kutuMirasi: "karakol" }, schedule: { due: 1, next: "done", echo: "kutu-karakol" } } },
+          { id: "bekle", label: "Kutu dursun, kimse dokunmasın", effects: { rep: { nam: -3 }, schedule: { due: 2, next: "done" } } }
+        ] }
+    ]},
+    { id: "derbi-gecesi", family: "mahalle", exclusive: [], npc: "p_kahveci", stages: [
+      { id: "dg-1", minWeek: 4, maxWeek: 13, cooldown: 8, title: "Derbi gecesi elektrik gitti",
+        body: "Dakika yetmiş, skor bir bir. Trafo patladı, altı sokak karanlık. Kahvede kırk kişi, ellerinde kırk telefon ışığı. Hepsi sana bakıyor.",
+        choices: [
+          { id: "jenerator", label: "Jeneratör bul, ekranı aç", effects: { cash: -1200, rep: { saygi: 4, nam: 2 }, flags: { derbi: 1 }, schedule: { due: 1, next: 1, echo: "jenerator" } } },
+          { id: "radyo", label: "Radyoyu aç, herkes sussun", effects: { rep: { racon: 3, saygi: 1 }, flags: { derbi: 1 }, schedule: { due: 1, next: 1, echo: "radyo" } } },
+          { id: "bekle", label: "Karanlık fırsattır, işe çık", effects: { cash: 3500, rep: { saygi: -4 }, dosya: 4, heat: { ev: 5 }, schedule: { due: 2, next: "done" } } }
+        ] },
+      { id: "dg-2", minWeek: 9, cooldown: 10, requireFlag: "derbi", title: "Konvoy vitrine girdi",
+        body: "Şampiyonluk konvoyu Bakır Eşik'te sıkıştı. Bir araba Necati'nin vitrinine çarptı, kaçmadı. Sürücü on dokuzunda, forması Kartallar'ın renginde.",
+        choices: [
+          { id: "ode", label: "Camı sen öde, çocuğu eve yolla", effects: { cash: -1500, rep: { saygi: 4, racon: 2 }, husumet: -6, schedule: { due: 2, next: "done", echo: "konvoy" } } },
+          { id: "ara", label: "Kartallar'ı ara, gelip alsınlar", effects: { rep: { nam: 2 }, husumet: 3, schedule: { due: 2, next: "done" } } },
+          { id: "bekle", label: "Arabayı rehin tut", effects: { cash: 2000, rep: { korku: 3, saygi: -2 }, husumet: 8, schedule: { due: 2, next: "done" } } }
+        ] }
+    ]},
+    { id: "demir-kapi", family: "kisisel", exclusive: [], npc: "mahpus", stages: [
+      { id: "dk-1", minWeek: 3, maxWeek: 12, cooldown: 8, title: "Demir Kapı'dan mektup",
+        body: "Zarf açılmış, yeniden yapıştırılmış. İçeriden eski bir arkadaş yazıyor: 'Çıkmama altı ay var. Anam yalnız. Bir gün uğrarsan yeter.'",
+        choices: [
+          { id: "ugra", label: "Annesine kendin uğra", effects: { cash: -900, rep: { saygi: 3, racon: 3 }, flags: { mektup: 1 }, schedule: { due: 2, next: 1, echo: "mektup-ugra" } } },
+          { id: "para", label: "Adam yolla, para bıraksın", effects: { cash: -1500, rep: { saygi: 1 }, flags: { mektup: 1 }, schedule: { due: 2, next: 1, echo: "mektup-para" } } },
+          { id: "bekle", label: "Mektup çekmecede dursun", effects: { rep: { racon: -2 }, schedule: { due: 3, next: "done" } } }
+        ] },
+      { id: "dk-2", minWeek: 8, cooldown: 8, requireFlag: "mektup", title: "İkinci mektup",
+        body: "'Anam seni anlatıyor, oğlu gibi. Bir borcum var sana. Kartallar'ın ağzı gevşek adamı bizim koğuşta. Ne soracaksam yaz.'",
+        choices: [
+          { id: "depo", label: "Depoyu sorsun", effects: { rep: { nam: 2 }, husumet: 4, scout: "rival_kartallar", flags: { depo: 1 }, schedule: { due: 2, next: 2, echo: "depo" } } },
+          { id: "saglik", label: "Soru yok, sağlığını yaz", effects: { rep: { racon: 5 }, schedule: { due: 2, next: 2, echo: "saglik" } } },
+          { id: "bekle", label: "Cevap yazma", effects: { schedule: { due: 2, next: 2 } } }
+        ] },
+      { id: "dk-3", minWeek: 15, cooldown: 10, requireFlag: "mektup", title: "Kapıda bir bavul",
+        body: "Altı ay dolmuş. Elinde bavul, üstünde içeri girerken giydiği mont. 'Geldim' dedi. Başka bir şey demedi.",
+        choices: [
+          { id: "yer", label: "Kahvede yer aç, işi sonra konuşuruz", effects: { cash: -600, rep: { saygi: 3, racon: 2 }, herkes: 2, flags: { bavulMirasi: "kahve" }, schedule: { due: 2, next: "done", echo: "bavul-kahve" } } },
+          { id: "is", label: "Yarın işe başlasın", effects: { flags: { bavulMirasi: "is" }, aday: "Demir Kapı'dan yeni çıktı.", schedule: { due: 2, next: "done" } } },
+          { id: "bekle", label: "Bir bilet al, başka şehirde başlasın", effects: { cash: -1200, rep: { racon: 5, nam: -1 }, flags: { bavulMirasi: "yol" }, schedule: { due: 2, next: "done", echo: "bavul-yol" } } }
+        ] }
+    ]},
+    { id: "dizi-ekibi", family: "itibar", exclusive: [], npc: "yapimci", stages: [
+      { id: "de-1", minWeek: 5, maxWeek: 14, cooldown: 8, title: "Sokağa kamera geldi",
+        body: "Bir dizi ekibi Kırık Avlu'daki kahveyi kiralamak istiyor. Yapımcı 'sahici mahalle arıyoruz' dedi. İsmail 'camı kim silecek' diye sordu.",
+        choices: [
+          { id: "izin", label: "İzin ver, kirasını al", effects: { cash: 6000, rep: { nam: 3 }, dosya: 4, heat: { ev: 4 }, flags: { dizi: 1 }, schedule: { due: 2, next: 1, echo: "dizi" } } },
+          { id: "sart", label: "Olur, ama yüzler görünmesin", effects: { cash: 2500, rep: { nam: 1 }, flags: { dizi: 1 }, schedule: { due: 2, next: 1, echo: "dizi-sart" } } },
+          { id: "bekle", label: "Başka mahalle bulsunlar", effects: { rep: { racon: 2 }, schedule: { due: 3, next: "done" } } }
+        ] },
+      { id: "de-2", minWeek: 9, cooldown: 8, requireFlag: "dizi", title: "Başrol seni taklit ediyor",
+        body: "Başrol oyuncusu iki gündür karşı masadan seni izliyor. Dün kameranın önünde senin gibi sustu. Mahalle güldü, sonra dönüp sana baktı.",
+        choices: [
+          { id: "ogret", label: "Otur, nasıl susulur öğret", effects: { rep: { nam: 5 }, dosya: 3, schedule: { due: 3, next: 2, echo: "basrol" } } },
+          { id: "kes", label: "Rolü değiştirsinler", effects: { rep: { korku: 3, saygi: -1 }, schedule: { due: 2, next: 2 } } },
+          { id: "bekle", label: "Bırak oynasın", effects: { rep: { nam: 1 }, schedule: { due: 2, next: 2 } } }
+        ] },
+      { id: "de-3", minWeek: 14, cooldown: 10, requireFlag: "dizi", title: "Final sahnesi",
+        body: "Finalde baba vuruluyor. Yapımcı sana sordu: 'Gerçekçi olur mu?' Kahvedekiler bardağını masaya bıraktı, cevabı bekliyor.",
+        choices: [
+          { id: "yasasin", label: "Yaşasın, kapıyı kapatıp gitsin", effects: { rep: { saygi: 3, racon: 3 }, flags: { finalMirasi: "yasadi" }, schedule: { due: 2, next: "done", echo: "final" } } },
+          { id: "vurulsun", label: "Vurulsun, herkes görsün", effects: { rep: { korku: 4, nam: 2 }, flags: { finalMirasi: "vuruldu" }, schedule: { due: 2, next: "done", echo: "final" } } },
+          { id: "bekle", label: "Dizi bu, karışmam", effects: { schedule: { due: 2, next: "done" } } }
+        ] }
+    ]},
+    { id: "muhtar-secim", family: "itibar", exclusive: [], npc: "p_muhtar", stages: [
+      { id: "ms-1", minWeek: 6, maxWeek: 14, cooldown: 8, title: "Muhtarlık kızıştı",
+        body: "Muhtar Fikret yine aday. Karşısında bakkalın kızı Elif var; ilk afişini kendi elleriyle asmış. İkisi de aynı saatte kahveye geldi, ikisi de çay söyledi.",
+        choices: [
+          { id: "elif", label: "Elif'in afişini kahveye as", effects: { rep: { saygi: 3 }, flags: { secim: "elif" }, schedule: { due: 2, next: 1, echo: "elif" } } },
+          { id: "fikret", label: "Fikret'in yanında otur", effects: { cash: -1000, rep: { nam: 2 }, rel: { p_muhtar: 10 }, flags: { secim: "fikret" }, schedule: { due: 2, next: 1, echo: "fikret" } } },
+          { id: "bekle", label: "Sandık kendi konuşsun", effects: { rep: { racon: 2 }, flags: { secim: "uzak" }, schedule: { due: 2, next: 1 } } }
+        ] },
+      { id: "ms-2", minWeek: 9, cooldown: 8, title: "Afişler yırtıldı",
+        body: "Gece Elif'in afişlerini yırtmışlar. Sabah herkes senin kapına baktı. Fikret 'benden değil' diyor. Eli tutkallı.",
+        choices: [
+          { id: "as", label: "Sabaha kadar yenisini astır", effects: { cash: -400, rep: { saygi: 4 }, gonul: { m_sabri: 3 }, schedule: { due: 1, next: 2, echo: "afis" } } },
+          { id: "bul", label: "Yırtanı bul, kahvede özür dilesin", effects: { rep: { korku: 4, racon: 2 }, dosya: 2, schedule: { due: 1, next: 2, echo: "ozur" } } },
+          { id: "bekle", label: "Seçim bu, karışma", effects: { rep: { saygi: -2 }, schedule: { due: 2, next: 2 } } }
+        ] },
+      { id: "ms-3", minWeek: 12, cooldown: 10, title: "Sandık açıldı",
+        body: "On bir oy fark. Kazanan kapına geldi, kaybeden de. İkisi de aynı soruyu sordu: 'Şimdi ne olacak?'",
+        choices: [
+          { id: "masa", label: "İkisini aynı masaya oturt", effects: { rep: { saygi: 5, racon: 3 }, flags: { secimMirasi: "masa" }, schedule: { due: 2, next: "done", echo: "sandik" } } },
+          { id: "kutla", label: "Kazananla kutla", effects: { cash: -800, rep: { nam: 4 }, flags: { secimMirasi: "kazanan" }, schedule: { due: 2, next: "done" } } },
+          { id: "bekle", label: "Herkes evine", effects: { schedule: { due: 2, next: "done" } } }
+        ] }
+    ]},
+    { id: "kentsel", family: "mahalle", exclusive: [], npc: "p_kapici", stages: [
+      { id: "kd-1", minWeek: 7, maxWeek: 16, cooldown: 8, title: "Dilsiz Çatı'ya mühendis geldi",
+        body: "Elinde ölçü aleti, arkasında müteahhit. 'Bu binalar ilk depremde iner' dedi. Rüstem duvara baktı. Kırk yıldır aynı duvar.",
+        choices: [
+          { id: "rapor", label: "Bağımsız rapor yaptır", effects: { cash: -3500, rep: { saygi: 5 }, heat: { st_draman: -4 }, flags: { bina: "rapor" }, schedule: { due: 2, next: 1, echo: "rapor" } } },
+          { id: "ortak", label: "Müteahhide ortak ol", effects: { cash: 8000, rep: { saygi: -5 }, dosya: 4, heat: { st_draman: 6 }, flags: { bina: "ortak" }, schedule: { due: 2, next: 1, echo: "ortak" } } },
+          { id: "bekle", label: "Kimse kapıyı açmasın", effects: { flags: { bina: "kapali" }, schedule: { due: 2, next: 1 } } }
+        ] },
+      { id: "kd-2", minWeek: 11, cooldown: 8, title: "Otuz günlük zarf",
+        body: "On iki aileye aynı zarf gelmiş: boşaltın. Zehra Nine zarfı açmadan sana getirdi. 'Oğlum, bu iyi bir şey mi?'",
+        choices: [
+          { id: "tasi", label: "Kamyon tut, kiralarını üstlen", effects: { cash: -4000, rep: { saygi: 6, racon: 2 }, flags: { zehra: 1 }, schedule: { due: 2, next: 2, echo: "tasindi" } } },
+          { id: "diren", label: "Kapıda dur, makine girmesin", effects: { rep: { korku: 3, saygi: 4 }, dosya: 5, heat: { st_draman: 8 }, flags: { zehra: 1 }, schedule: { due: 2, next: 2, echo: "makine" } } },
+          { id: "bekle", label: "Avukata danışsınlar", effects: { rep: { saygi: -3 }, schedule: { due: 2, next: 2 } } }
+        ] },
+      { id: "kd-3", minWeek: 17, cooldown: 10, requireFlag: "zehra", title: "Yeni kapı numaraları",
+        body: "İlk bina bitti. Daireler güzel, fiyatlar Dilsiz Çatı'nın değil. Müteahhit sana bir anahtar uzattı: 'Komşu olalım.'",
+        choices: [
+          { id: "nine", label: "Anahtarı Zehra Nine'ye ver", effects: { rep: { saygi: 7, racon: 4 }, herkes: 3, flags: { binaMirasi: "nine" }, schedule: { due: 2, next: "done", echo: "anahtar" } } },
+          { id: "al", label: "Al, kiraya ver", effects: { cash: 9000, rep: { saygi: -5 }, flags: { binaMirasi: "kira" }, schedule: { due: 2, next: "done" } } },
+          { id: "bekle", label: "Anahtar masada kalsın", effects: { rep: { racon: 1 }, schedule: { due: 2, next: "done" } } }
+        ] }
+    ]},
+    { id: "neriman", family: "para", exclusive: [], npc: "solist", stages: [
+      { id: "gs-1", minWeek: 8, maxWeek: 18, cooldown: 8, title: "Solist sahneye çıkmadı",
+        body: "Haliç gazinosunun solisti Neriman kulisten çıkmıyor. Eski bir senedi Kartallar'ın eline geçmiş; her gece ön masaya oturup kadehi ona kaldırıyorlar.",
+        choices: [
+          { id: "senet", label: "Senedi satın al", effects: { cash: -4500, rep: { saygi: 4, nam: 2 }, husumet: 2, flags: { solist: 1 }, schedule: { due: 2, next: 1, echo: "neriman-senet" } } },
+          { id: "kapi", label: "Ön masaya adam oturt", effects: { rep: { korku: 4 }, husumet: 7, gonul: { m_cevdet: 4 }, flags: { solist: 1 }, schedule: { due: 2, next: 1, echo: "neriman-kapi" } } },
+          { id: "bekle", label: "Gazinonun derdi", effects: { rep: { racon: -3 }, schedule: { due: 2, next: "done" } } }
+        ] },
+      { id: "gs-2", minWeek: 13, cooldown: 10, requireFlag: "solist", title: "İlk şarkıdan önce",
+        body: "Neriman yeniden sahnede. İlk şarkıdan önce sana baktı, adını söylemedi. Salon yine de anladı.",
+        choices: [
+          { id: "cicek", label: "Çiçek yolla, kart koyma", effects: { cash: -400, rep: { saygi: 3, racon: 2 }, schedule: { due: 2, next: "done", echo: "cicek" } } },
+          { id: "masa", label: "Bütün salona ısmarla", effects: { cash: -2200, rep: { nam: 6 }, schedule: { due: 2, next: "done" } } },
+          { id: "bekle", label: "Kalk, şarkı bitmeden çık", effects: { rep: { racon: 3 }, schedule: { due: 2, next: "done" } } }
+        ] }
+    ]},
+    { id: "gazete", family: "itibar", exclusive: [], npc: "deniz", stages: [
+      { id: "sg-1", minWeek: 13, cooldown: 8, minNam: 45, title: "Gazeteci kapıda",
+        body: "Sırt çantası, kayıt cihazı, ısırılmış bir kalem. 'Adım Deniz. Sizi zaten yazıyorum. Konuşursanız doğru yazarım.'",
+        choices: [
+          { id: "anlat", label: "Mahalleyi anlat, kendini anlatma", effects: { rep: { nam: 5, saygi: 2 }, dosya: 4, flags: { deniz: 1 }, schedule: { due: 2, next: 1, echo: "manset" } } },
+          { id: "cay", label: "Çay ikram et, konuşma", effects: { rep: { racon: 4 }, flags: { deniz: 1 }, schedule: { due: 2, next: 1, echo: "manset" } } },
+          { id: "bekle", label: "Kapıyı göster", effects: { rep: { korku: 3 }, dosya: 3, schedule: { due: 2, next: "done", echo: "kovuldu-gazete" } } }
+        ] },
+      { id: "sg-2", minWeek: 17, cooldown: 10, requireFlag: "deniz", title: "Altı Sokağın Sahibi Kim?",
+        body: "Yazı çıktı. Fotoğrafta sen yoksun, gölgen var. Necati gazeteyi çerçeveletmiş, aynanın yanına asacak. 'Assam mı?' diye sordu.",
+        choices: [
+          { id: "as", label: "As, herkes okusun", effects: { rep: { nam: 5 }, dosya: 4, flags: { gazeteMirasi: "asildi" }, schedule: { due: 2, next: "done" } } },
+          { id: "indir", label: "Ayna yeter, duvar boş kalsın", effects: { rep: { racon: 3, saygi: 1 }, flags: { gazeteMirasi: "indi" }, schedule: { due: 2, next: "done" } } },
+          { id: "bekle", label: "Necati bilir", effects: { schedule: { due: 2, next: "done" } } }
+        ] }
+    ]},
+    { id: "veliaht", family: "itibar", exclusive: [], npc: "p_kahveci", stages: [
+      { id: "vl-1", minWeek: 16, cooldown: 8, minStage: "baba", title: "Senden sonra kim?",
+        body: "Kahvede bu soru dolaşıyor, kimse yüzüne sormuyor. Sonunda İsmail sordu; çay koyarken, bardağa bakarak.",
+        choices: [
+          { id: "sirayla", label: "Tabure dursun, sırayla otursunlar", effects: { rep: { racon: 4 }, herkes: 3, flags: { tabure: 1 }, schedule: { due: 2, next: 1, echo: "sirayla" } } },
+          { id: "ben", label: "Ben buradayım", effects: { rep: { korku: 3, nam: 2 }, herkes: -2, flags: { tabure: 1 }, schedule: { due: 2, next: 1, echo: "ben" } } },
+          { id: "bekle", label: "Çayını iç, cevap verme", effects: { flags: { tabure: 1 }, schedule: { due: 2, next: 1 } } }
+        ] },
+      { id: "vl-2", minWeek: 20, cooldown: 8, minStage: "baba", title: "Tabureyi biri denemiş",
+        body: "Sen yokken Cevdet taburene oturmuş. Beş dakika. Kalkarken minderi düzeltmiş. Bunu sana üç ayrı kişi, üç ayrı süreyle anlattı.",
+        choices: [
+          { id: "gul", label: "Gül geç, çayı ondan iç", effects: { rep: { saygi: 3 }, gonul: { m_cevdet: 10 }, schedule: { due: 2, next: 2, echo: "minder" } } },
+          { id: "kaldir", label: "Tabureyi kahveden kaldır", effects: { rep: { korku: 4, nam: 2 }, gonul: { m_cevdet: -12, m_sabri: -3 }, schedule: { due: 2, next: 2 } } },
+          { id: "bekle", label: "Duymamış ol", effects: { rep: { korku: -2 }, schedule: { due: 2, next: 2 } } }
+        ] },
+      { id: "vl-3", minWeek: 25, cooldown: 10, minStage: "aile_reisi", title: "Sokağın yeni adı",
+        body: "Belediye sokağa yeni tabela asacak. Muhtar listeyi getirdi, üç isim var: senin lakabın, mahallede kırk yıl okutmuş Nermin Öğretmen ve Müdür. Üçüncüyü çocuklar yazmış.",
+        choices: [
+          { id: "ogretmen", label: "Nermin Öğretmen yaşasın", effects: { rep: { saygi: 7, racon: 4 }, flags: { tabelaMirasi: "ogretmen" }, schedule: { due: 2, next: "done", echo: "ogretmen" } } },
+          { id: "kendi", label: "Kendi adını yazdır", effects: { rep: { nam: 8 }, dosya: 5, flags: { tabelaMirasi: "sen" }, schedule: { due: 2, next: "done", echo: "kendi-adin" } } },
+          { id: "bekle", label: "Müdür Sokağı olsun", effects: { rep: { saygi: 5, nam: 2 }, flags: { tabelaMirasi: "mudur" }, schedule: { due: 2, next: "done", echo: "mudur-tabela" } } }
+        ] }
     ]}
   ];
 
+  /* Yankı kâğıtlarının başlığında görünen adlar. */
+  var CHAIN_AD = {
+    "hasan-kuzen": "Hasan'ın kuzeni", "cevdet-teklif": "Cevdet'in teklifi", "sabri-esnaf": "Sabri ve esnaf", "riza-pay": "Rıza'nın payı",
+    "muharrem-aile": "Muharrem'in evi", "necati-borc": "Necati'nin borcu", "ismail-masa": "İsmail'in masası", "rustem-anahtar": "Rüstem'in anahtarı",
+    "nedim-dosya": "Nedim'in dosyası", "ferit-zarf": "Ferit'in zarfı", "kartal-ateskes": "Kartallar'la ateşkes", "kartal-provokasyon": "Kartallar'ın oyunu",
+    "fazil-defter": "Fazıl'ın defteri", "nuri-agiz": "Nuri'nin ağzı", "zeki-kulak": "Zeki'nin kulağı", "cemil-adliye": "Cemil'in adliyesi",
+    "amca-golge": "Amcanın gölgesi", "merhamet-anne": "Kapıdaki anne", "korku-mahalle": "Korkan mahalle", "borc-kisa": "Kısa borç",
+    "sessizler-teklif": "Sessizler'in teklifi", "soz-agirligi": "Sözün ağırlığı", "yevmiye-kiskanclik": "Yevmiye kıskançlığı", "fener-cenaze": "Son Kepenk'te cenaze",
+    "top-sahasi": "Top sahası", "dizi-ekibi": "Dizi ekibi", "mudur": "Kahvenin köpeği Müdür", "kentsel": "Dilsiz Çatı'nın binaları",
+    "muhtar-secim": "Muhtarlık seçimi", "derbi-gecesi": "Derbi gecesi", "demir-kapi": "Demir Kapı'dan mektup", "neriman": "Neriman'ın sahnesi",
+    "veliaht": "Boş tabure", "gazete": "Gazeteci Deniz"
+  };
+  function chainName(id) { return CHAIN_AD[id] || "eski bir iş"; }
 
   var ECHO = {
     "zarf-tutti": "Kuzen zarfı aldı. Dosya inceldi, Hasan tespihi döndürdü.",
     "sus-soru": "Susmak soruyu büyüttü. Karakol yine sordu.",
-    "erte": "Yarın bitti. Kâğıt duruyor.",
-    "isim-yazildi": "İsim yazıldı. Cevdet bir şey demedi, demeyecek de değil.",
+    "erte": "Yarın geldi, geçti. Kâğıt masada duruyor.",
+    "isim-yazildi": "İsim yazıldı. Cevdet bir şey demedi; demeyecek de değil.",
     "bos-kagit": "Boş kâğıt kabul edilmedi. Dosya şişti.",
+    "isim-yok": "İsim verilmedi. Kuzen kâğıdı boş götürdü; karakol boşluğu sevmez.",
+    "dosya-indi": "İkinci zarf da yerini buldu. Dosyandan bir yaprak eksildi.",
+    "kapi-kapandi": "Kuzen artık aramıyor. Hasan konuyu açmıyor ama suratı asık.",
+    "hasan-haller": "Hasan kendi bildiği gibi halletti. Nasıl hallettiğini sormadın, o da söylemedi.",
+    "pay-verildi": "Hasan payını aldı. Kuzeni bayramda ilk kez aradı.",
+    "defter-acik": "Eski defter kapanmadı. Hasan o günü ara sıra anıyor, senin yanında değil.",
     "gece-is": "Gece işi bitti. Mahallede bir isim eksik.",
-    "dur-kirgin": "Cevdet durdu. Kıskançlık durmadı.",
-    "cam-yapildi": "Cam takıldı. Kemal selam verdi, kısa.",
-    "gozdagi": "Gözdağı tutuldu. Esnaf kepenk indirdi.",
-    "pay": "Rıza payı aldı. Cevdet saydı.",
-    "ev": "Muharrem eve yetişti. Kapı açıldı.",
-    "borc-silindi": "Necati borcu sildi, makas döndü.",
-    "kural": "Masa kuralı duruyor. Silah görünmedi.",
-    "komur": "Kömür geldi. Rüstem selam verdi.",
-    "zarf": "Zarf usulünce gitti. Nedim not aldı.",
-    "avukat": "Ferit kapıyı açtı. Saat durdu.",
-    "masa": "Ateşkes masası kuruldu. Çay soğumadı.",
+    "dur-kirgin": "Cevdet durdu. Kıskançlığı durmadı.",
+    "sabah": "Sabah oldu, Cevdet gelmedi. Geç kalan cevap onun için hayır demek.",
+    "ustlendi": "Üstlendin. Cevdet payını aldı; kahvede sesi biraz daha yüksek.",
+    "inkar": "İnkâr ettin. Mahalle inanmış gibi yaptı, Cevdet bunu not etti.",
+    "soru-yok": "Kimse sormadı, sen de anlatmadın. Ama herkes aynı ismi düşünüyor.",
+    "kovuldu": "Cevdet kapıdan çıktı, kapıyı çarpmadı. Rıza o akşam rahat uyudu.",
+    "tutuldu": "Cevdet kaldı. Senin gözün onda, onunki tabureninde.",
+    "cam-yapildi": "Cam takıldı. Kemal selam verdi, kısa ama gerçek.",
+    "gozdagi": "Gözdağı tuttu. Esnaf o gün kepengi erken indirdi.",
+    "vitrin": "Vitrin hâlâ çizik. Kemal her sabah siliyor, sanki çıkacakmış gibi.",
+    "tek-el": "Esnaf tek ele ödüyor. Rıza hesabı öğrendi, yüzü düştü.",
+    "iki-el": "Esnaf iki kere ödedi. Birincide sustu, ikincide yüzüne bakmadı.",
+    "cuma": "Cuma çıkışı seni gördüler. Selamlar bu hafta biraz uzun.",
+    "gorunmedi": "Cuma'da yoktun. Sabri yanındaki boşluğu kimseye vermedi.",
+    "pay": "Rıza payını aldı. Cevdet uzaktan saydı.",
+    "pay-yok": "Rıza pay alamadı. İşe geliyor ama kolu ağrıyormuş, öyle diyor.",
+    "kalfa": "Kalfalar girdi. İş hızlandı, kahvede oturacak yer kalmadı.",
+    "ev": "Muharrem eve yetişti. Kapı bu kez içeriden açıldı.",
+    "is": "İş bitti, ev bitmedi. Muharrem o gece arabada uyudu.",
+    "plaka": "Plaka değişti. Okul çıkışında kimse arabaya bakmadı.",
+    "izin": "Muharrem üç gün evdeydi. Dönünce aynayı düzeltti, ilk kez ıslık çaldı.",
+    "borc-silindi": "Borç silindi. Necati makası bir kez daha şaklattı, sebepsiz.",
+    "taksit": "Necati ilk taksiti ustura kutusunda getirdi. Saydırmadı.",
+    "kepenk": "Berber kepengi indi. Mahalle iki gün sakallı gezdi, adın bununla anıldı.",
+    "soyledi": "Necati duyduğunu söyledi. Kartallar berber değiştirdi.",
+    "lakap": "Lakap düzeldi. Çocuk seni görünce topu eline aldı, selam verdi.",
+    "kural": "Masa kuralı duruyor. O masada silah görülmedi.",
+    "gorme": "Görmedim dedin, oturdun. İsmail çayını getirdi, şekerini koymadı.",
+    "olcu": "Ölçü tutuldu. Boş masaya bu hafta da bir çay kondu.",
+    "komur": "Kömür geldi. Rüstem'in bodrumunda ilk kez pencere buğulandı.",
+    "oda": "Oda tutuldu. Anahtar Rüstem'de, soru kimsede yok.",
+    "rustem-anahtar:soz": "Müteahhit geldi, gitti. Rüstem konutunda; karısı perdeyi açtı.",
+    "zarf": "Zarf usulünce gitti. Nedim not aldı, kalemi kapattı.",
+    "diklen": "Nedim çayını bitirmeden kalktı. Dosyana bir sayfa daha girdi.",
+    "yanlis": "Yanlış isim işe yaradı. O ismin sahibi hâlâ neden çağrıldığını soruyor.",
+    "teftis": "Teftiş geçti. Nedim'in ceketi ütülü, dosyan ince.",
+    "avukat": "Ferit kapıyı açtı. Saatine bakmayı bıraktı, saymaya başladı.",
+    "kov": "Ferit çantasını aldı, saatini masada unuttu. Geri istemedi.",
+    "ode": "Ücret yattı. Ferit kapıyı açtı, gecikmeyi faturaya ayrıca yazdı.",
+    "borc-kisa:ode": "Borç bitti. Adam parayı saydı, gülmeyi unuttu.",
+    "borc-kisa:erte": "Erteledin. Adam gitti, faizi kaldı.",
+    "masa": "Ateşkes masası kuruldu. Çay soğumadan söz bitti.",
+    "sokak": "Sokakta durdun. Kartallar karşı kaldırımdan yürüdü, hızlanmadı.",
+    "hat": "Çizgi duruyor. Üç haftadır kimse geçmedi, herkes baktı.",
+    "dugun": "Düğünde takı taktın. Kartallar'ın büyüğü seni masasına çağırdı; iki dakika.",
     "cevap": "Cevap vitrine işlendi. Kartallar gördü.",
-    "cenaze": "Cenazeye gidildi. Son Kepenk sordu, Muharrem cevap vermedi.",
+    "soz-agirligi:cevap": "Cevabını kahvenin ortasında verdin. Gülenler bardağına baktı.",
+    "yem": "Yemi yemedin. Boya yağmurla aktı, Cevdet'in yüzü akmadı.",
+    "iceri": "Satılık adam konuştu. Söylediğinin yarısı doğru; hangi yarısı, onu söylemedi.",
+    "kan": "Kan davası açıldı. Kahvede sandalyeler sırtını duvara verdi.",
+    "ayir": "Kasalar ayrıldı. Fazıl artık iki kalem kullanıyor, biri kırmızı.",
+    "yuz": "Fazıl yüzleşti, payı kesildi. Rakamlar düzgün, selamı eksik.",
+    "yak": "Faturalar sobada yandı. Dükkân iki gün kâğıt koktu.",
+    "tek": "Nuri tek ağız konuşuyor. Kahvede ilk kez dinliyor da.",
+    "ver": "Nuri Cevdet'in yanında. Gülüyor ama çayı titriyor.",
+    "cay": "Zeki çay parasını aldı. O hafta iki cümle getirdi, biri işe yaradı.",
+    "cirak": "Zeki çırak oldu. Sabri yanında yürütüyor, konuşturmadan.",
+    "katip": "Kâtip kapıyı araladı. Kâğıt bir kat aşağı indi.",
+    "kes": "Cemil'in payı kesildi. Bilgi bu hafta geç geldi.",
+    "dosya": "Dosya indi. Boş masadaki çay bu kez içilmiş.",
+    "ben": "Ben dururum dedin. Kahve bir an sustu, sonra okey sesi geri geldi.",
+    "birak": "Oğul eve döndü. Annesi perdeyi araladı, sana uzun baktı.",
+    "ornek": "O kepenk hâlâ yamuk. Selamlar uzadı, gözler kısaldı.",
+    "borc-geldi": "Kısa borç geldi. Gelecek hafta iki kat kapıda.",
+    "sinir": "Sınır çizildi. Sessizler kendi kaldırımında; sesleri hiç çıkmadı.",
     "soz": "Söz tutuldu. Sabri tespihi döndürdü.",
-    "borc-geldi": "Kısa borç geldi. Gelecek hafta iki kat kapıda."
+    "esit": "Yevmiyeler eşitlendi. Hasan bir gün konuşmadı, ertesi gün kahveyi ısmarladı.",
+    "cenaze": "Cenazeye gidildi. Son Kepenk seni sordu, Muharrem başını salladı.",
+    "sil": "Borç tabutun başında silindi. Merhumun oğlu elini sıktı, uzun sıktı.",
+    /* yeni zincirler */
+    "saha": "Arsada kireçle çizilmiş bir ceza sahası var. Çizgi eğri, penaltı noktası tam ortada.",
+    "otopark": "Otopark açıldı. İlk hafta üç arabanın aynasında top izi çıktı.",
+    "hakem": "Düdüğü sen çaldın. Kaybeden taraf bile elini sıktı.",
+    "penalti": "O penaltı mahallede hâlâ konuşuluyor. En çok da karşı mahallede.",
+    "umut-kurs": "Umut kursa yazıldı. Sabah altıda koşarken seni görünce yavaşladı, selam verdi, yine hızlandı.",
+    "umut-is": "Umut kapıda duruyor. Ayakkabısı hâlâ kramponlu.",
+    "dizi": "Dizi ekibi yerleşti. İsmail artık çayı iki kez koyuyor: biri çekim için, biri içmek için.",
+    "dizi-sart": "Yüzler buzlandı. Yayında herkes yine de herkesi tanıdı.",
+    "basrol": "Başrol senden öğrendiği susmayla ödül aldı. Konuşmasında 'bir dosta' teşekkür etti.",
+    "final": "Final yayınlandı. Kahve ayakta izledi, reklam arasında kimse kalkmadı.",
+    "mudur-ara": "İki adam üç sokak dolaştı. Müdür'ü değil, bir düzine sahibini buldular; herkes 'bizim köpek' dedi.",
+    "mudur-dondu": "Müdür arabanın ön koltuğunda döndü. İnmeden önce kornaya bastı.",
+    "yavrular": "Yavrular dağıtıldı. Muharrem'inkinin adı Fren.",
+    "odunluk": "Odunluğun üstüne bir tabela asılmış: 'Müdüriyet'.",
+    "kutu-kendin": "Kutudan çalar saat çıktı. Kartallar gülmüş; mahalle elinin titremediğini anlattı.",
+    "kutu-karakol": "Karakol kutuyu açtı: çalar saat. Memur gülmedi, tutanağa 'bir adet' yazdı.",
+    "rapor": "Rapor geldi: bina sağlam, müteahhit çürük.",
+    "ortak": "Ortaklık kâğıdı imzalandı. Rüstem o gün selam vermedi, süpürgeye baktı.",
+    "tasindi": "On iki aile taşındı. Kamyonun arkasında son koltuk, üstünde Zehra Nine.",
+    "makine": "Makine girmedi. Kapının önünde üç gün çay içildi; dördüncü gün dozer gitti.",
+    "anahtar": "Zehra Nine yeni evinde. Balkona eski sokağın tabelasını astı.",
+    "elif": "Elif afişini senin kahvenin camına astı. İsmail camı ilk kez o gün sildi.",
+    "fikret": "Fikret mührü cebinde gezdiriyor. Seni görünce cebine dokunuyor.",
+    "afis": "Afişler sabaha yenilendi. Birini de Sabri asmış, ters.",
+    "ozur": "Yırtan bulundu, kahvede özür diledi. Fikret'in eli hâlâ boyalı.",
+    "sandik": "İki aday aynı masada çay içti. Mahalle seçim bitti sandı, sohbet yeni başladı.",
+    "jenerator": "Jeneratör çalıştı. Gol tekrarını altı sokak birden gördü, ses Kül Merdiven'den duyuldu.",
+    "radyo": "Kırk kişi bir radyoya eğildi. Golü duyan ilk İsmail'di, bardağı düşürdü.",
+    "konvoy": "Cam ödendi, çocuk eve yollandı. Forması Kartallar'ınki, teşekkürü sana.",
+    "mektup-ugra": "Kadın kapıyı açtı, seni içeri aldı, oğlunun odasını gösterdi. Yatak yapılı.",
+    "mektup-para": "Para gitti. Kadın zarfı geri yollamış, içine kurabiye koymuş.",
+    "depo": "Cevap geldi: Kartallar'ın deposu iskelenin üçüncü kepenginde.",
+    "saglik": "Kısa bir mektup daha: 'Herkes bir şey sordu, sen beni sordun.'",
+    "bavul-kahve": "Bavul kahvenin köşesinde duruyor. Üç gündür kimse 'ne zaman gidecek' demedi.",
+    "bavul-yol": "Otobüs kalktı. Muavin bir not getirdi: 'Yerleşince yazarım.'",
+    "neriman-kapi": "Neriman sahneye çıktı. Kapıdaki adamın bütün gece ayakta kaldı, ücret istemedi.",
+    "neriman-senet": "Senet yırtıldı. Parçaları Neriman'ın aynasında duruyor.",
+    "cicek": "Çiçeğin üstünde kart yoktu. Neriman kimden geldiğini orkestraya sormadı, sana baktı.",
+    "sirayla": "Taburede her akşam başkası oturuyor. Kimse uzun oturmuyor.",
+    "minder": "Cevdet o günü şakaya vurdu. Minderin yerini kimse değiştirmedi.",
+    "ogretmen": "Tabela asıldı: Öğretmen Nermin Sokağı. Altmış yaşındaki öğrencileri sıraya girdi.",
+    "kendi-adin": "Tabelada senin adın var. Postacı ilk hafta herkesin mektubunu sana getirdi.",
+    "mudur-tabela": "Müdür Sokağı. Belediye bir müdür sandı, itiraz etmedi.",
+    "manset": "Yazı çıktı. Berber gazeteyi çerçeveletti; aynadan bakınca başlık ters okunuyor.",
+    "kovuldu-gazete": "Kapıyı gösterdin. Yazıda bir cümle eklendi: 'Konuşmadı ama kapısı kalındı.'"
   };
+
+  /* Hikâye temposu: haftada en çok iki kâğıt. Sıra her hayatta başka; süren hikâye ve süresi dolan başlangıç öne geçer. */
+  var HAFTALIK = 2;
+  function yaziZari(yazi) {
+    var h = 2166136261;
+    for (var i = 0; i < yazi.length; i++) h = Math.imul(h ^ yazi.charCodeAt(i), 16777619);
+    h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  function sira(S, c) {
+    var son = c.node.maxWeek ? c.node.maxWeek - S.week : 99;
+    return yaziZari(S.flags.hikaye + ":" + c.chain.id + ":" + c.node.id) - (c.st.stage > 0 ? 0.35 : 0) - (son <= 1 ? 0.5 : son <= 3 ? 0.2 : 0);
+  }
 
   function autoBekleStale(S, H) {
     var papers = (S.inbox || []).filter(function (x) {
@@ -914,6 +1272,9 @@
     if (!S || !H || !H.D) return;
     ensure(S);
     autoBekleStale(S, H);
+    if (!S.flags.hikaye) S.flags.hikaye = "h" + Math.floor(yaziZari(String(S.lakap) + "|" + S.origin + "|" + S.seed) * 1e9);
+    if (S.flags.hikayeHafta !== S.week) { S.flags.hikayeHafta = S.week; S.flags.hikayeSay = 0; }
+    if (H.num(S.flags.hikayeSay, 0) >= HAFTALIK) return;
     if (UI && H.num(UI.spawnLeft, 1) <= 0) return;
     if ((S.inbox || []).some(function (x) { return x.kind === "chain" && !x.kapali; })) return;
     var candidates = [];
@@ -931,9 +1292,7 @@
       candidates.push({ chain: chain, node: node, st: st });
     });
     if (!candidates.length) return;
-    candidates.sort(function (a, b) {
-      return (a.node.minWeek || 0) - (b.node.minWeek || 0) || a.chain.id.localeCompare(b.chain.id);
-    });
+    candidates.sort(function (a, b) { return sira(S, a) - sira(S, b); });
     var pick = candidates[0];
     H.D.noteEvent(S.depth, pick.node.id, S.week, pick.node.cooldown || 8);
     pick.st.status = "active";
@@ -947,6 +1306,7 @@
       family: pick.chain.family,
       choices: pick.node.choices.map(function (c) { return { id: c.id, label: c.label }; })
     });
+    S.flags.hikayeSay = H.num(S.flags.hikayeSay, 0) + 1;
     if (UI) UI.spawnLeft = H.num(UI.spawnLeft, 1) - 1;
   }
 
@@ -1010,8 +1370,8 @@
       }
     }
     if (effect.echo && H && H.pushInbox) {
-      var text = ECHO[effect.echo] || (chain.id + " geri döndü.");
-      H.pushInbox("Yankı: " + chain.id, text, { kind: "echo", chainId: chain.id, echo: effect.echo });
+      var text = ECHO[chain.id + ":" + effect.echo] || ECHO[effect.echo] || "Mahalle bunu unutmadı.";
+      H.pushInbox("Yankı: " + chainName(chain.id), text, { kind: "echo", chainId: chain.id, echo: effect.echo });
     }
     return true;
   }
@@ -1061,6 +1421,17 @@
     if (f.korkuMirasi) traces.push("Korku: " + f.korkuMirasi);
     if (f.sozMirasi) traces.push("Söz: " + f.sozMirasi);
     if (f.fenerMirasi) traces.push("Son Kepenk: " + f.fenerMirasi);
+    var IZ = {
+      umutMirasi: { kurs: "Umut kulüpte antrenmanda", kapi: "Umut kapında duruyor" },
+      kutuMirasi: { kendin: "Saatli kutuyu kendin açtın", karakol: "Saatli kutuyu karakola açtırdın" },
+      bavulMirasi: { kahve: "Demir Kapı'dan çıkan, kahvede", is: "Demir Kapı'dan çıkan, yanında", yol: "Demir Kapı'dan çıkan, başka şehirde" },
+      finalMirasi: { yasadi: "Dizideki baba yaşadı", vuruldu: "Dizideki baba vuruldu" },
+      secimMirasi: { masa: "İki aday aynı masada", kazanan: "Muhtarlık kutlandı" },
+      binaMirasi: { nine: "Zehra Nine yeni evinde", kira: "Yeni bina kirada" },
+      gazeteMirasi: { asildi: "Gazete berberin duvarında", indi: "Berberin duvarı boş" },
+      tabelaMirasi: { ogretmen: "Sokağın adı: Nermin Öğretmen", sen: "Sokağın adı: seninki", mudur: "Sokağın adı: Müdür" }
+    };
+    Object.keys(IZ).forEach(function (k) { if (IZ[k][f[k]]) traces.push(IZ[k][f[k]]); });
     return traces;
   }
 
@@ -1073,6 +1444,7 @@
     resolve: resolve,
     coverage: coverage,
     summarize: summarize,
+    chainName: chainName,
     ident: ident,
     applyEffects: applyEffects
   };
