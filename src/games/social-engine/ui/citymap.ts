@@ -6,7 +6,8 @@ import { STYLES } from "../render/buildings.ts";
 import { TRAM_STOPS } from "../sim/tram.ts";
 import { iconUrl } from "./icons.ts";
 
-export type Mark = { x: number; y: number; col: string };
+/** `goal`: the next thing to do, marked with an arrow rather than a ring. */
+export type Mark = { x: number; y: number; col: string; goal?: boolean };
 const COL = { sea: "#2380d8", deep: "#4aa4ea", yard: "#5f9a5a", cobble: "#e0c79a", road: "#6a5f94", alley: "#8f80b4", plaza: "#e6b880", quay: "#a4b8e4", pier: "#c4864a", grass: "#5cc052", bridge: "#d8c6a0", tea: "#d8704a", rail: "#e8e4fa" };
 const MARGIN = 6;
 const TOP = 1; // the hills behind the street hold nothing to walk to
@@ -78,6 +79,14 @@ function dots(c: CanvasRenderingContext2D, w: World, marks: Mark[], k: number, a
       r = (4 + beat) * s;
     c.strokeStyle = m.col;
     c.lineWidth = 2 * s;
+    if (m.goal) {
+      // an arrow standing on its point, with a dark line round it
+      for (const [grow, col] of [[1.2 * s, "#130b1b"], [0, m.col]] as [number, string][]) {
+        c.fillStyle = col;
+        for (let j = 0; j < 6; j++) c.fillRect(Math.round(X - j * s - grow), Math.round(Y - (j + 1 + beat) * s - grow), Math.round((j * 2 + 1) * s + grow * 2), Math.ceil(s + grow * 2));
+      }
+      continue;
+    }
     c.strokeRect(Math.round(X - r), Math.round(Y - r), Math.round(r * 2), Math.round(r * 2));
   }
   const [X, Y] = at(w.player.x, w.player.y);

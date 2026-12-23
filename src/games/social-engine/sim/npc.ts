@@ -30,7 +30,8 @@ const mealSlot = (tod: number): number => MEALS.findIndex(([a, b]) => tod >= a &
 const dur = (type: string, minutes: number, spot?: string): Act => ({ type, until: 0, data: minutes, spot });
 const till = (type: string, until: number, spot?: string): Act => ({ type, until, spot });
 
-function release(w: World, n: Npc): void {
+/** Give up whatever place they were holding or had claimed. */
+export function release(w: World, n: Npc): void {
   for (const s of [n.act.spot, n.goal?.spot]) if (s && w.spots[s] === n.id) delete w.spots[s];
 }
 

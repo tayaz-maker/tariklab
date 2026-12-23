@@ -34,11 +34,15 @@ export type Frame = {
   marks?: Record<string, string>;
   /** Where the player is walking to of their own accord. */
   going?: [number, number] | null;
-  /** The next thing to do, on the ground. */
-  goal?: { x: number; y: number } | null;
+  /** The next thing to do, on the ground: a ring, and an arrow over it (`id` if it is a neighbour). */
+  goal?: { x: number; y: number; id?: string } | null;
+  /** The way there, a cell at a time. */
+  trail?: [number, number][];
   /** No speech bubbles or street cries (the title menu covers a phone's screen). */
   quiet?: boolean;
 };
+
+const goalSpot = (f: Frame): [number, number] => (f.goal!.id ? f.at(f.goal!.id, f.goal!.x, f.goal!.y) : [f.goal!.x, f.goal!.y]);
 
 /** Something to draw, and how far down the picture its foot stands: the scene is drawn from the back to the front. */
 type Node = { d: number; draw: () => void };
@@ -426,31 +430,51 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     c.globalAlpha = 1;
 
     // ---- marks on the ground: where you are going, what to do next, who you would speak to ----
-    const beat = Math.floor(t / 240) % 2;
-    if (f.goal) {
-      const gx = X(f.goal.x),
-        gy = Y(f.goal.y);
-      for (const [r, col] of [[13 + beat * 2, "#ffc93f"], [9 + beat, "#fff2d0"]] as [number, string][]) {
-        c.fillStyle = col;
-        for (let a = 0; a < 24; a++) c.fillRect(gx + Math.round(Math.cos(a * 0.2618) * r) - 1, gy + Math.round(Math.sin(a * 0.2618) * r * 0.6), 2, 1);
+    const beat = Math.floor(t / 240) % 2,
+      goalAt = f.goal ? goalSpot(f) : null,
+      indoors = inside > 0.01 && !!openRoom;
+    const marks = (): void => {
+      if (f.trail) {
+        // studs of light along the pavement, and one running ahead of the rest
+        const lead = Math.floor(t / 130) % 9;
+        f.trail.forEach(([x, y], i) => {
+          const hot = i === lead,
+            gx = X(x),
+            gy = Y(y);
+          c.fillStyle = "#130b1b";
+          c.fillRect(gx - 3, gy - 2, 7, 5);
+          c.fillRect(gx - 2, gy - 3, 5, 7);
+          c.fillStyle = hot ? "#fff6d8" : i < 5 ? "#ffc93f" : "#e0a03a";
+          c.fillRect(gx - 2, gy - 1, 5, 3);
+          c.fillRect(gx - 1, gy - 2, 3, 5);
+        });
       }
-    }
-    if (f.going) {
-      const gx = X(f.going[0]),
-        gy = Y(f.going[1]);
-      c.fillStyle = "#ffffff";
-      for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-        c.fillRect(gx + u * (6 + beat) - 1, gy + v * (4 + beat), 3, 1);
-        c.fillRect(gx + u * (6 + beat) + (u > 0 ? 1 : -1), gy + v * (3 + beat), 1, 2);
+      if (goalAt) {
+        const gx = X(goalAt[0]),
+          gy = Y(goalAt[1]);
+        for (const [r, col] of [[14 + beat * 2, "#130b1b"], [13 + beat * 2, "#ffc93f"], [9 + beat, "#fff2d0"]] as [number, string][]) {
+          c.fillStyle = col;
+          for (let a = 0; a < 28; a++) c.fillRect(gx + Math.round(Math.cos(a * 0.2244) * r) - 1, gy + Math.round(Math.sin(a * 0.2244) * r * 0.6), 2, 1);
+        }
       }
-    }
-    if (f.target && f.target.kind !== "stand") {
-      const [ax, ay] = f.target.kind === "npc" || f.target.kind === "cat" ? f.at(f.target.id, f.target.x, f.target.y) : [f.target.x, f.target.y],
-        gx = X(ax),
-        gy = Y(ay);
-      c.fillStyle = "#ffc93f";
-      for (let a = 0; a < 20; a++) if ((a + Math.floor(t / 140)) % 5) c.fillRect(gx + Math.round(Math.cos(a * 0.314) * 12), gy + Math.round(Math.sin(a * 0.314) * 7), 2, 1);
-    }
+      if (f.going) {
+        const gx = X(f.going[0]),
+          gy = Y(f.going[1]);
+        c.fillStyle = "#ffffff";
+        for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          c.fillRect(gx + u * (6 + beat) - 1, gy + v * (4 + beat), 3, 1);
+          c.fillRect(gx + u * (6 + beat) + (u > 0 ? 1 : -1), gy + v * (3 + beat), 1, 2);
+        }
+      }
+      if (f.target && f.target.kind !== "stand") {
+        const [ax, ay] = f.target.kind === "npc" || f.target.kind === "cat" ? f.at(f.target.id, f.target.x, f.target.y) : [f.target.x, f.target.y],
+          gx = X(ax),
+          gy = Y(ay);
+        c.fillStyle = "#ffc93f";
+        for (let a = 0; a < 20; a++) if ((a + Math.floor(t / 140)) % 5) c.fillRect(gx + Math.round(Math.cos(a * 0.314) * 12), gy + Math.round(Math.sin(a * 0.314) * 7), 2, 1);
+      }
+    };
+    if (!indoors) marks();
 
     // ---- everything that stands up ----
     const nodes: Node[] = [],
@@ -564,6 +588,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const n = w.npcs.find((q) => q.id === id);
       if (n && !n.hidden) watch.push([n.x, n.y]);
     }
+    if (goalAt) watch.push(goalAt);
     PROPS.forEach((p, i) => {
       const q = propAt(p);
       if (!q) return;
@@ -818,8 +843,15 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       if (!raining && dark < 0.5) {
         const lean = (now - hm(13)) / hm(8);
         c.fillStyle = `rgba(255,246,214,${(0.26 * a * (1 - dark * 2)).toFixed(3)})`;
-        for (const u of roomWindows(openRoom)) for (const half of [0, 9]) for (let j = 0; j < 34; j++) c.fillRect(X(openRoom.x0) + u + half + 1 + Math.round(j * lean), Y(openRoom.y0) + ROOM.y + 8 + j, 7, 1);
+        const left = X(openRoom.x0),
+          right = X(openRoom.x1);
+        for (const u of roomWindows(openRoom)) for (const half of [0, 9]) for (let j = 0; j < 34; j++) {
+          const x0 = Math.max(left, left + u + half + 1 + Math.round(j * lean)),
+            x1 = Math.min(right, left + u + half + 8 + Math.round(j * lean));
+          if (x1 > x0) c.fillRect(x0, Y(openRoom.y0) + ROOM.y + 8 + j, x1 - x0, 1);
+        }
       }
+      within.push({ d: -0.5, draw: marks }); // on the floor, over the rug, and on out through the door
       for (const q of BOARDS[openRoom.id] ?? []) {
         const text = q.text(dayOf(m)),
           cv = pic(`plate${text}`, () => plate(text, q.bg, q.fg));
@@ -1008,7 +1040,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         if (n.hidden || !shown(n.x, n.y)) continue;
         const [ax, ay] = f.at(n.id, n.x, n.y);
         if (off(sx(ax), sy(ay))) continue;
-        const aim = f.target?.kind === "npc" && f.target.id === n.id;
+        const aim = (f.target?.kind === "npc" && f.target.id === n.id) || f.goal?.id === n.id;
         if (f.marks?.[n.id]) tag(ax, ay, -8, n.title, "#ffc93f");
         else if (w.convo?.npc !== n.id && (aim || w.player.met[n.id])) tag(ax, ay, -8, w.player.met[n.id] ? n.title : "?", aim ? "#ffc93f" : "#f6efff");
       }
@@ -1016,7 +1048,15 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       for (const n of w.npcs) {
         if (n.hidden || w.convo?.npc === n.id || !shown(n.x, n.y) || !STORY_PEOPLE.includes(n.id) || !dueScene(w, n)) continue;
         const [ax, ay] = f.at(n.id, n.x, n.y);
-        mc.drawImage(due, Math.round(sx(ax) - (due.width / 2) * K), sy(ay, 56 - (Math.floor(t / 280) % 2)), due.width * K, due.height * K);
+        if (n.id !== f.goal?.id) mc.drawImage(due, Math.round(sx(ax) - (due.width / 2) * K), sy(ay, 56 - (Math.floor(t / 280) % 2)), due.width * K, due.height * K);
+      }
+      // the next thing to do has an arrow over it that nothing hides, day or night
+      const goalAt = f.goal ? goalSpot(f) : null;
+      if (goalAt && (!f.goal!.id || w.convo?.npc !== f.goal!.id) && shown(goalAt[0], goalAt[1])) {
+        const a = arrow("#ffc93f"),
+          up = (f.goal!.id ? 62 : 34) + [0, 1, 2, 2, 1, 0][Math.floor(t / 110) % 6];
+        mc.imageSmoothingEnabled = false;
+        mc.drawImage(a, Math.round(sx(goalAt[0]) - 13 * 0.75 * K), sy(goalAt[1], up), 13 * 1.5 * K, 11 * 1.5 * K);
       }
     }
     for (const ch of w.chats) {

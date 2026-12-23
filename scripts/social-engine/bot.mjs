@@ -4,6 +4,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { phoneChecks } from "./phone.mjs";
+import { eyesOnly } from "./eyes.mjs";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -53,7 +54,13 @@ async function newGame(page, name = "Deniz") {
   await page.click("#start");
   await page.waitForSelector("#hud:not([hidden])");
   await page.waitForFunction(() => window.__se.world());
-  await page.click('#panel [data-a="close"]'); // the welcome card
+  await ordinaryDay(page);
+}
+/** The first morning (somebody at the door, an errand, an envelope) has a player of its own in eyes.mjs; elsewhere it is
+ * sent on its way, so that everybody goes about an ordinary day. */
+async function ordinaryDay(page) {
+  await se(page, () => (window.__se.world().player.opening.since = -1e6));
+  await page.waitForFunction(() => window.__se.world().player.opening.at === "");
 }
 const se = (page, fn, arg) => page.evaluate(fn, arg);
 const state = (page) =>
@@ -264,7 +271,11 @@ try {
     if (!errand) await page.waitForTimeout(1500); // nobody is settled anywhere yet; ask again shortly
   }
   assert.ok(errand, "the tea man has an errand to give");
-  assert.equal(await page.locator("#job").isHidden(), false, "the errand is shown on the HUD");
+  // the errand takes the goal's place on the card (or a card of its own while its recipient is indoors), with its pay
+  await page.waitForFunction(() => /götür/.test(["goal", "job"].filter((id) => !document.getElementById(id).hidden).map((id) => document.getElementById(id).textContent).join(" ")), null, { timeout: 3000 });
+  const slip = await se(page, () => ["goal", "job"].filter((id) => !document.getElementById(id).hidden).map((id) => document.getElementById(id).textContent).join(" "));
+  assert.match(slip, /götür/, "the errand is shown on the HUD");
+  assert.ok(slip.includes("₺"), "with what it pays");
   await page.click('#talk-opts [data-opt="bye"]');
   await page.waitForSelector("#talk", { state: "hidden" });
   report.checks.tea = who;
@@ -615,8 +626,8 @@ try {
     await tp.screenshot({ path: join(out, "touch-creator.png"), fullPage: true });
     await tp.tap("#start");
     await tp.waitForSelector("#hud:not([hidden])");
-    await tp.tap('#panel [data-a="close"]');
-    await tp.waitForSelector("#panel", { state: "hidden" });
+    assert.equal(await tp.locator("#panel").isHidden(), true, "no page to read before the game begins");
+    await ordinaryDay(tp);
     // out in the square: tap a spot a little way off and the player walks there
     await se(tp, () => {
       const p = window.__se.world().player;
@@ -664,9 +675,10 @@ try {
     await tp.screenshot({ path: join(out, "touch-skills.png") });
     await tp.tap('#panel [data-a="close"]');
     await tp.waitForSelector("#panel", { state: "hidden" });
-    await tp.tap('.keys button[data-key="KeyH"]');
-    await tp.waitForSelector("#panel:not([hidden])");
+    await tp.tap('.keys button[data-key="KeyJ"]');
+    await tp.tap('#panel .book-top [data-tab="life"]');
     assert.match(await tp.textContent("#panel h2"), /Hayat/);
+    assert.equal(await tp.locator("#panel .book-top [data-tab]").count(), 6, "one row of pages for everything about the player");
     await tp.screenshot({ path: join(out, "touch-life.png") });
     const wide = await se(tp, () => document.documentElement.scrollWidth);
     assert.ok(wide <= 390, `nothing spills off a phone screen (${wide}px)`);
@@ -675,6 +687,7 @@ try {
     await ctx.close();
   }
   report.checks.phone = await phoneChecks(browser, base, out);
+  report.checks.firstDay = await eyesOnly(browser, base, out);
 
   // ---- a player who once chose the old 3D view: the choice is forgotten and the game draws as usual ----
   {
