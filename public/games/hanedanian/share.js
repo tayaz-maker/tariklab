@@ -86,19 +86,28 @@ function write(ctx, text, x, y, { size, weight = 800, family = TEXT, color = INK
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   return width;
 }
-/** Breaks a sentence into lines that fit. */
+/** Breaks a sentence into lines that fit, about equally long: no last word stands alone. */
 function lines(ctx, text, room, font) {
   ctx.font = font;
-  const out = [];
-  let line = "";
-  for (const word of text.split(" ")) {
-    const next = line ? `${line} ${word}` : word;
-    if (line && ctx.measureText(next).width > room) {
-      out.push(line);
-      line = word;
-    } else line = next;
+  const cut = (width) => {
+    const out = [];
+    let line = "";
+    for (const word of text.split(" ")) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(next).width > width) {
+        out.push(line);
+        line = word;
+      } else line = next;
+    }
+    return [...out, line];
+  };
+  let best = cut(room);
+  for (let width = room - 6; best.length > 1 && width > room / 2; width -= 6) {
+    const next = cut(width);
+    if (next.length > best.length) break;
+    best = next;
   }
-  return [...out, line];
+  return best;
 }
 function sign(ctx, name, x, y, size, color, width = 2) {
   ctx.save();
@@ -192,7 +201,10 @@ export async function makeCard(s, map) {
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.2;
     ctx.strokeRect(x, y, size, size * 1.22);
-    write(ctx, p.epithet ? epithetName(p) : p.name, middle, y + size * 1.22 + 14, { size: 13, align: "center", room: column - 5 });
+    // A byname that would have to be tiny is left out.
+    ctx.font = `800 11px ${TEXT}`;
+    const full = p.epithet ? epithetName(p) : p.name;
+    write(ctx, ctx.measureText(full).width > column - 5 ? p.name : full, middle, y + size * 1.22 + 14, { size: 13, align: "center", room: column - 5 });
     write(ctx, `${from}–${to}`, middle, y + size * 1.22 + 26.5, { size: 11.5, weight: 500, color: INK2, align: "center" });
   }
 
@@ -400,5 +412,5 @@ export async function makeFilm(s, map, { step = () => {}, signal = null, sizes =
 /** The words that travel with the picture. */
 export function shareText(s) {
   const words = endWords(s);
-  return `${words.title} ${words.line}\n${t("share.try", { code: s.seed })}: https://www.${ADDRESS}`;
+  return `${words.title} ${words.line}\n${t("share.try", { code: s.seed })}\n${new URL("/oyna/hanedanian", location.origin)}`;
 }

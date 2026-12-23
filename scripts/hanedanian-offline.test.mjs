@@ -123,7 +123,7 @@ test('standalone package contains the complete real HTML/module/CSS/manifest dep
   for (const path of worker.files) assert.ok(existsSync(localAsset(path)), `Cached asset missing on disk: ${path}`);
   assert.ok(!worker.files.includes(root + 'sw.js'), 'Worker must update through its own lifecycle, not cache itself');
   // The folder is the package: nothing in it is forgotten and nothing outside it is needed.
-  const shipped = readdirSync(gameDirectory).filter(name => !['sw.js', 'OFL.txt'].includes(name)).map(name => root + name).sort();
+  const shipped = readdirSync(gameDirectory).filter(name => !['sw.js', 'OFL.txt', 'gifenc-LICENSE.txt'].includes(name)).map(name => root + name).sort();
   assert.deepEqual([...worker.files].sort(), shipped);
 });
 

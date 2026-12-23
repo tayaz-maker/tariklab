@@ -5,7 +5,7 @@ import { getLang } from "./i18n.js";
 import { PLAYER } from "./state.js";
 
 /** A file name every system takes. */
-const plain = (name) => name.toLowerCase().replace(/ı/g, "i").replace(/ł/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "hane";
+export const plainName = (name) => name.toLowerCase().replace(/ı/g, "i").replace(/ł/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "hane";
 
 export class Gallery {
   /** changed(kind, ready): something about that picture is new. */
@@ -41,7 +41,7 @@ export class Gallery {
       const out = kind === "card" ? { blob: await makeCard(s, map), ...CARD } : await makeFilm(s, map, { step, signal: job.signal });
       if (job.signal.aborted) return;
       const [part, type] = kind === "card" ? ["kart", "png"] : ["100-yil", "gif"];
-      shot.file = new File([out.blob], `hanedanian-${plain(s.houses[PLAYER].name)}-${part}.${type}`, { type: out.blob.type });
+      shot.file = new File([out.blob], `hanedanian-${plainName(s.houses[PLAYER].name)}-${part}.${type}`, { type: out.blob.type });
       Object.assign(shot, { w: out.w, h: out.h, text: shareText(s), url: URL.createObjectURL(shot.file) });
     } catch (error) {
       if (job.signal.aborted) return;

@@ -297,7 +297,7 @@ export default {
 
   /* ---- sharing the story ---- */
   share: {
-    open: "Share your story", openHint: "A card, or the map of all hundred years in motion (GIF)", title: "Share your story", card: "Card", film: "The century as a film", filmTitle: "A hundred years of my house",
+    open: "Share your story", openHint: "A card, or a hundred years as a GIF", title: "Share your story", card: "Card", film: "A century on film", filmTitle: "A hundred years of my house",
     cardAlt: "Card of the campaign: the last map, the ending and the heads of the house", filmAlt: "Short film of the map changing colour year by year", making: "Drawing…", failed: "That did not work, the picture could not be drawn.", again: "Try again",
     send: "Share", save: "Download", hold: "You can also hold the picture to save it.", late: "This save keeps the map since year {year}, so the film starts there.", none: "This campaign ended before the maps of the years were kept. There is no film, but there is a card.",
     try: "Try the same country: {code}", score: "{votes} {votes?vote:votes} · {ils} {ils?province:provinces}", sum: "House {house}, year {year}",

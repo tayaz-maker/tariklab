@@ -3,6 +3,7 @@
 // the canvas are checked in scripts/hanedanian-browser.mjs.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 
 let lang = "tr";
@@ -235,6 +236,16 @@ test("silent, self-contained and without borrowed scripts", () => {
   assert.doesNotMatch(css.replaceAll("http://www.w3.org/2000/svg", ""), /@import|https?:/);
   for (const [, file] of css.matchAll(/url\("?\.\/([^")]+)"?\)/g)) assert.ok(readdirSync(folder).includes(file), file);
   assert.match(read("OFL.txt"), /SIL OPEN FONT LICENSE Version 1\.1/);
+  // One library, exactly as its author published it, and only for whoever wants the film.
+  assert.equal(createHash("sha256").update(readFileSync(new URL("gifenc-1.0.3.esm.js", folder))).digest("hex"), "217761244379253ba5815510d3048a4fb1f4c4dbe9fb51a5cfbfe26f34eec093");
+  assert.match(read("gifenc-LICENSE.txt"), /MIT License[^]*Matt DesLauriers/);
+  for (const name of modules) {
+    const code = read(name);
+    if (!["share.js", "gifenc-1.0.3.esm.js"].includes(name)) assert.ok(!code.includes("gifenc"), `${name} loads the encoder`);
+    if (name !== "gallery.js") assert.ok(!code.includes('"./share.js"'), `${name} loads the pictures before anybody asked`);
+  }
+  assert.match(read("share.js"), /await import\("\.\/gifenc-1\.0\.3\.esm\.js"\)/);
+  assert.match(read("gallery.js"), /await import\("\.\/share\.js"\)/);
   const manifest = JSON.parse(read("manifest.webmanifest"));
   assert.equal(manifest.start_url, "/games/hanedanian/index.html");
   assert.ok(manifest.icons.length);
