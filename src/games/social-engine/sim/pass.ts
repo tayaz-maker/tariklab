@@ -17,7 +17,7 @@ import { areaName } from "../world/map.ts";
 import { step } from "./engine.ts";
 
 /** What stops the clock. The first of these weigh the most. */
-export const WEIGHT = ["son", "kavga", "polis", "hastane", "baskin", "mahkeme", "ev", "isten", "hal", "borc", "kira", "aile", "hastalik", "fatura", "davet", "mesaj", "is"] as const;
+export const WEIGHT = ["son", "kavga", "polis", "hastane", "baskin", "mahkeme", "asker", "ev", "isten", "okul", "hal", "borc", "kira", "aile", "hastalik", "fatura", "davet", "mesaj", "is"] as const;
 export type StopKind = (typeof WEIGHT)[number];
 /** Where to go about it: a page of the telephone, a counter, a neighbour, a corner of the street. */
 export type Go = { app?: string; arg?: string; svc?: string; npc?: string; at?: [number, number]; tab?: string };
@@ -101,6 +101,11 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.kind === "sinav") return s("is", "Ehliyet sınavına girme hakkın açıldı.");
   if (q.kind === "alici") return s("is", `Aracına alıcı çıktı: ${tl(q.n!)} veriyor.`);
   if (q.kind === "elden") return s("is", `${from} ilanındaki mal için yazdı.`);
+  if (q.kind === "celp") return s("asker", short(q.text));
+  if (q.from === "sube") return s("asker", `Şubeden: “${short(q.text)}”`);
+  if (q.kind === "okulhaber") return s("okul", short(q.text), { app: "okul" });
+  if (q.kind === "calisma") return s("okul", `${from}, sınıftan: “${short(q.text)}”`);
+  if (q.kind === "ayrilik") return s("aile", `${from} yazdı: “${short(q.text)}”`);
   if (q.kind === "iskolu") return s("isten", `${short(q.text)}`, { app: "is" });
   if (q.kind === "ozlem") return s("aile", `${from} yazdı: “${short(q.text)}”`);
   if (q.kind === "isteklif") return s("is", `${from} sana iş bulmuş: “${short(q.text)}”`);
@@ -136,6 +141,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
     if (b.held === "nezaret" || b.held === "tutuklu") say("polis", b.held === "tutuklu" ? "Tutuklandın; duruşmayı içeride bekliyorsun." : "Polis seni aldı; bu gece nezarettesin.", { svc: "avukat" });
     if (b.held === "cezaevi") say("mahkeme", `Hapis cezası aldın; ${Math.ceil((p.sleepUntil - m) / DAY)} gün içeridesin.`);
     if (b.held === "hastane") say("hastane", "Yere yığıldın; gözünü hastanede açtın.");
+    if (a.held === "asker") say("asker", w.toast?.text ?? "Tezkereyi aldın, döndün.");
     if (b.held === "kaldirim") say("hal", "Uykusuzluktan olduğun yerde sızdın.");
     if (a.held === "cezaevi" || a.held === "nezaret" || a.held === "tutuklu") if (!b.held) say("polis", "Dışarıdasın. Mahalle bıraktığın yerde, sen biraz değiştin.");
   }
@@ -162,7 +168,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   if (a.biz && !b.biz) say("borc", "İşin battı; kepengi indirdiler.", { app: "banka" });
   if (b.at && b.at !== a.at && p.career.at) {
     const v = momentView(w)!;
-    if (p.career.at.k !== "an") out.push({ k: "is", m, text: `${v.title}. ${v.text}`, ask: true });
+    if (p.career.at.k !== "an") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
     else if (!quiet.includes("is")) out.push({ k: "is", m, text: v.text, ask: true });
   }
   if (!quiet.includes("saglik")) {

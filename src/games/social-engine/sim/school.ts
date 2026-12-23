@@ -11,6 +11,7 @@ import { bump, inch } from "./stats.ts";
 import { chanceOf } from "./story.ts";
 import { rumour } from "./gossip.ts";
 import { hold } from "./vice.ts";
+import { atHome } from "./house.ts";
 import { hasNumber, planOn, text } from "./phone.ts";
 import { whenWord } from "./agenda.ts";
 import type { View, WayOut } from "./career.ts";
@@ -182,7 +183,7 @@ export function how(w: World): string {
   return share >= 1 ? "Sınava hazırsın." : share >= gone * 0.85 ? "Sınava göre yolundasın." : share >= gone * 0.5 ? "Sınava göre biraz geridesin." : "Bu gidişle sınav seni şaşırtmaz, üzer.";
 }
 /** An hour and a half with the books, at home, once a day. */
-export function readAtHome(w: World, home: boolean): string {
+export function readAtHome(w: World): string {
   const p = w.player,
     a = p.school.at,
     m = minuteOf(w);
@@ -190,7 +191,7 @@ export function readAtHome(w: World, home: boolean): string {
   if (a.frozen) return "Kaydın donuk; önce harç.";
   if (schoolOf(a.id).trade) return "Bunun kitabı yok; tezgâhta öğreniliyor.";
   if (a.read === dayOf(m)) return "Bugünlük yeter; kalanı yarının aklına kalsın.";
-  if (!home) return "Kitapların evde.";
+  if (!atHome(w)) return "Kitapların evde.";
   if (p.held || p.sleepUntil) return "Şu an elin dolu.";
   if (p.energy < 15) return "Gözün satırda kalmıyor. Önce uyu.";
   a.read = dayOf(m);

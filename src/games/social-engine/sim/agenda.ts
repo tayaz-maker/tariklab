@@ -16,6 +16,8 @@ import { turfDef } from "../world/turf.ts";
 import { SPOTS, homeOfTier } from "../world/map.ts";
 import { text, voice } from "./phone.ts";
 import { atWorkAt } from "./career.ts";
+import { nextClass, schoolAt } from "./school.ts";
+import { schoolOf } from "../world/schools.ts";
 import { postOf } from "../world/jobs.ts";
 
 const who = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
@@ -49,6 +51,9 @@ export function clash(w: World, at: number, but = ""): string {
   if (p.held && p.sleepUntil > at - 10) return `O saatte ${p.held === "vardiya" ? "hâlâ vardiyadasın" : "hâlâ elin dolu"}; ${dayOf(p.sleepUntil) > dayOf(minuteOf(w)) ? `${dateText(p.sleepUntil, false)} ` : ""}${atTime(clockText(p.sleepUntil))} boşsun.`;
   const post = atWorkAt(w, at);
   if (post) return `O saatte iştesin: ${post.name}, ${clockText(post.from)}–${clockText(post.to)}.`;
+  const lesson = schoolAt(w, at);
+  if (lesson) return `O saatte ${lesson}.`;
+  if (p.service.st === "sevk" && at > p.service.due - 60) return `${dateText(p.service.due, false)} günü askere gidiyorsun.`;
   if (p.career.seek && Math.abs(p.career.seek.m - at) < 70) return `Aynı saatlerde iş görüşmen var: ${whenWord(w, p.career.seek.m)}.`;
   if (t) return `Aynı saatlerde ${who(w, t.who)?.title ?? "biri"} ile sözün var: ${whenWord(w, t.m)}.`;
   if (g?.kind === "vardiya" && at > g.start! - 60 && at < g.start! + g.mins + 30) return `${whenWord(w, g.start!).replace(/^./, (c) => c.toLocaleUpperCase("tr"))} ile ${clockText(g.start! + g.mins)} arası vardiyan var.`;
@@ -231,6 +236,17 @@ export function agenda(w: World, days = 31): Entry[] {
     add("maas", five, "para", "Maaş günü", postOf(c.job.post).name);
     if (c.job.away > day) add("izin", c.job.away * DAY + postOf(c.job.post).from, "is", "İzin bitiyor", "iş başı");
   }
+  const a = p.school.at;
+  if (a) {
+    const s = schoolOf(a.id),
+      next = nextClass(w);
+    if (next) add("ders", next, "defter", "Ders", `${s.name}${s.ferry ? ", iskelede" : ", Sahaf Pasajı üst kat"}`);
+    if (!a.frozen) add("sinav", a.exam, "defter", a.again ? "Bütünleme" : "Sınav", `${s.name}${s.ferry ? ", iskelede" : ", Sahaf Pasajı üst kat"}`, { heavy: true });
+    else add("harc", m, "para", "Harç bekliyor", `${tl(s.month)} · kaydın donuk`, { heavy: true });
+  }
+  if (p.service.st === "cagri") add("yoklama", p.service.due, "haber", "Yoklama için son gün", "Telefon › Okul", { heavy: true });
+  if (p.service.st === "tecil" && !p.service.f.okul) add("tecil", p.service.due, "haber", "Tecilin bitiyor", "şube yeniden soracak");
+  if (p.service.st === "sevk") add("sevk", p.service.due, "haber", "Askere gidiş", "iskele", { heavy: true });
   if (p.rent.owed) add("kiraborc", m, "para", "Kira borcu", `${tl(p.rent.owed)} · ${who(w, LANDLORD)?.title ?? ""} bekliyor`, { heavy: true });
   if (p.home.rent) add("kira", p.rent.due, "para", "Kira günü", tl(p.home.rent), { heavy: p.money + f.bank < p.home.rent });
   if (f.loan) add("kredi", f.loan.nextDue, "atm", "Kredi taksiti", `${tl(f.loan.instalment)} · bankadan çekilir`, { heavy: f.bank < f.loan.instalment });
