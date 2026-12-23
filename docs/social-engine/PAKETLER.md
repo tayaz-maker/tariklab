@@ -71,7 +71,7 @@ alır. Yeni bir önemli olay ekleyen paket onu `pass.ts: judge`'a da yazar.
 
 ## D2 Kariyer
 
-**Durum: yapıldı, canlıda (23 Aralık 2026, PR #NNN).** Aşağıdakiler böyle çalışır; kodun notları HANDOFF.md "D2" bölümündedir. Yaparken plandan
+**Durum: yapıldı, canlıda (23 Aralık 2026, PR #512).** Aşağıdakiler böyle çalışır; kodun notları HANDOFF.md "D2" bölümündedir. Yaparken plandan
 ayrılan yerler:
 - Bir "an" her gün değil, ortalama **dört beş günde bir** gelir. Her gün gelince ay geçirmek yirmi altı kez duruyor, bölüm bir soru yağmuruna dönüyordu.
 - "An"ların metni kuralda değil veridedir: `world/moments.ts` (yer başına en az 6, ayrıca her yerde olabilen 4).

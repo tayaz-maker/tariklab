@@ -13,7 +13,7 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (23 Aralık 2026):** **D1 ve D2 bitti, canlıda** (PR #511, #NNN): günlük düzen, zaman geçirme, ajanda; on işyeri, görüşme,
+> **Şu an neredeyiz (23 Aralık 2026):** **D1 ve D2 bitti, canlıda** (PR #511, #512): günlük düzen, zaman geçirme, ajanda; on işyeri, görüşme,
 > maaş, terfi, kovulma, sigorta, emeklilik. Sıradaki iş **D3 Eğitim ve askerlik**. Yarım kalmış dal yoktur; D3'e main'den yeni dal açarak başla.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
@@ -400,7 +400,7 @@ sistemleridir; okul grupları D3'e, semt havası W4'e girer.
 
 ## 13. Günlük
 
-- **23 Aralık 2026:** D2 bitti (PR #NNN). On işyeri, dokuz meslek yolu, yirmi beş basamak; ilan, görüşme, deneme, ayın beşinde maaş, izin, terfi, kovulma,
+- **23 Aralık 2026:** D2 bitti (PR #512). On işyeri, dokuz meslek yolu, yirmi beş basamak; ilan, görüşme, deneme, ayın beşinde maaş, izin, terfi, kovulma,
   tazminat, işsizlik, emeklilik. Gündelik iş doyar. Kadrolu iş yarım yılda gündelik dürüst işin 0,90, iki yılda 1,18 katıdır; işini aksatmayanın %83'ü ilk
   yılda yükselir (BALANCE.md). İşi olan ve iş arayan hayatlarda da atlanan olay yok.
 - **23 Aralık 2026:** D1 bitti (PR #511). Karakter kurulan düzeni kendi yaşar; gün, hafta ve ay gerçekten simüle edilerek geçer, önemli bir
