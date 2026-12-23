@@ -26,7 +26,17 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   her insanın dış hatlı ve sınırlı paletli olduğunu, çizimde eğri ve dosya bulunmadığını sınar; bot ekranın
   gerçekten tam piksel olduğunu ölçer. Ölçümler: öğle meydanı doygunluğu 38 → 118, masaüstü kare süresi (ekran
   kartsız makinede) 39 → 17 ms, 4 kat yavaş işlemcide 170 → 35 ms.
-- Bu aşamada düzeltilen hatalar: W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
+- **C bitti.** Karşılama metni kalktı; hayat kapının çalınmasıyla başlar (`sim/opening.ts`): Şükran Hanım kapıya gelir
+  ve kendisi konuşur, tencere Rıza Usta'ya gider (para, ilk çay), Cemo'nun zarfı bir seçim ve bir risktir (polise yakın
+  geçince Maske zarı), sonra Nuri Amca'nın hikâyesi. Durum `player.opening` alanındadır; eski kayıtlarda ve testlerin
+  kurduğu dünyalarda bu alan yoktur ve hiçbir şey değişmez. `sim/guide.ts` hedefleri yere çevirir: `leadOf` (sırada ne
+  var, nerede, konuşmada hangi seçenek), `needOf` (açlık, yorgunluk, hastalık, moral, soğuk: yalnız kritikse). Arayüz
+  aynı yeri dört biçimde gösterir: yerde sarı ışıklar ve halka (`Frame.trail`, `Frame.goal`), hedefin üstünde ok, ekran
+  kenarında yön oku (`#way`), iki haritada işaret. Karta dokununca ya da **G** ile oraya yürünür; telefonda boş kalan
+  büyük düğme "Git" olur. HUD sadeleşti: dört ihtiyaç dört ikon, kritik olan `#need` uyarısı olur. Defter, Hayat, Cep ve
+  Yetenek tek defterde altı sayfa (`ui/app.ts: book`). `scripts/social-engine/eyes.mjs` okuma bilmeyen bir oyuncudur:
+  yalnız sarı düğmeye, sarı seçeneğe ve bayraklı karta bakar; ilk günün dört hedefini bitirmesi şarttır.
+- Bu aşamalarda düzeltilen hatalar: W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
 

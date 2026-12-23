@@ -77,8 +77,17 @@ export async function phoneChecks(browser, base, out) {
   await page.tap("#quick");
   await page.waitForFunction(() => window.__se.world());
   assert.equal(await se(() => window.__se.world().player.name), "Dokun", "the quick start keeps the name that was typed");
-  await look("welcome");
-  await page.tap('#panel [data-a="close"]');
+  await look("first steps");
+  // the landlady comes to the door by herself, and wants an answer
+  await page.waitForSelector("#talk:not([hidden])", { timeout: 20000 });
+  await page.waitForTimeout(3500);
+  await look("the landlady at the door");
+  await page.locator("#talk-opts button").first().tap();
+  await page.locator("#talk-opts button").last().tap();
+  await page.waitForSelector("#talk", { state: "hidden" });
+  await look("an errand in hand");
+  await se(() => (window.__se.world().player.opening.since = -1e6));
+  await page.waitForFunction(() => window.__se.world().player.opening.at === "");
   await se(() => {
     const p = window.__se.world().player;
     p.x = 20.5;
@@ -93,7 +102,7 @@ export async function phoneChecks(browser, base, out) {
   await page.waitForTimeout(500);
   await look("street");
   await page.screenshot({ path: join(out, "phone-street.png") });
-  for (const tab of ["goals", "self", "skills", "stories", "people", "log"]) {
+  for (const tab of ["goals", "self", "skills", "stories", "bag", "life", "people", "log"]) {
     await se((t) => window.__se.open("journal", t), tab);
     await look(`notebook: ${tab}`);
   }

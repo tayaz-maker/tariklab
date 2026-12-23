@@ -128,6 +128,25 @@ const DRAW: Record<string, (g: Pix) => void> = {
   kitap: (g) => {
     g.r(2, 4, 6, 9, C.cream).r(8, 4, 6, 9, C.cream).r(7, 4, 2, 9, dk(C.cream)).r(3, 6, 3, 1, C.grey).r(3, 8, 3, 1, C.grey).r(10, 6, 3, 1, C.grey).r(10, 8, 3, 1, C.grey).r(2, 12, 12, 1, C.violet);
   },
+  // a pointing arrow, and the same at forty-five degrees: the edge of the screen turns them by quarters
+  ok: (g) => {
+    g.r(2, 6, 7, 4, C.gold).r(2, 9, 7, 1, dk(C.gold));
+    for (let i = 0; i < 6; i++) g.r(8 + i, 3 + i, 1, 10 - i * 2, i > 3 ? lt(C.gold) : C.gold);
+  },
+  okc: (g) => {
+    g.r(6, 11, 7, 2, C.gold).r(11, 6, 2, 7, C.gold).r(12, 6, 1, 7, lt(C.gold));
+    for (let i = 0; i < 9; i++) g.r(3 + i, 3 + i, 3, 2, C.gold);
+  },
+  cik: (g) => {
+    g.r(2, 2, 7, 12, C.brown).r(3, 3, 5, 11, dk(C.brown, 2)).r(7, 7, 5, 2, C.cream);
+    for (let i = 0; i < 3; i++) g.r(11 + i, 5 + i, 1, 6 - i * 2, C.cream);
+  },
+  cay: (g) => {
+    g.r(5, 3, 6, 3, C.cream).r(5, 4, 6, 2, C.red).r(6, 6, 4, 2, C.red).r(5, 8, 6, 4, C.red).r(5, 8, 1, 4, lt(C.red, 2)).r(6, 12, 4, 1, dk(C.red)).r(3, 13, 10, 1, C.cream).p(7, 1, C.grey).p(8, 2, C.grey);
+  },
+  is: (g) => {
+    g.r(3, 5, 10, 9, C.brown).r(3, 5, 10, 2, lt(C.brown)).r(7, 5, 2, 9, C.gold).r(3, 9, 10, 1, C.gold).r(6, 3, 2, 2, C.gold).r(9, 3, 2, 2, C.gold);
+  },
   haber: (g) => {
     g.r(2, 3, 11, 10, C.cream).r(13, 6, 1, 7, dk(C.cream)).r(4, 5, 7, 2, C.ink).r(4, 8, 3, 3, C.cyan).r(8, 8, 4, 1, C.grey).r(8, 10, 4, 1, C.grey);
   },

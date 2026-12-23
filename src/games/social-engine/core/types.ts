@@ -142,6 +142,8 @@ export type Errand = { from: string; to: string; what: string; pay: number; due:
 /** Monthly rent for the flat: when the next month falls due and what is still owed. */
 export type Rent = { due: number; owed: number; since: number };
 
+/** Where the first morning has got to: at the door, on the way to the tea house, with an envelope on offer, then Nuri amca. */
+export type Opening = { at: "kapi" | "cay" | "zarf" | "nuri" | ""; since: number; f: Record<string, number> };
 export type Player = {
   name: string;
   look: Look;
@@ -199,6 +201,8 @@ export type Player = {
   story: Record<string, { at: string; wait: number; end: string; f: Record<string, number> }>;
   /** The day the player last rolled to win each person over. */
   dice: Record<string, number>;
+  /** The first morning (see sim/opening.ts); lives begun before it was written have none. */
+  opening?: Opening;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };

@@ -147,7 +147,7 @@ export function train(w: World, a: Attr, xp: number): void {
     r.xp -= levelNeed(r.level);
     r.level++;
     r.points++;
-    tell(w, `Seviye ${r.level}! Bir yetenek puanın var; Defter'in Yetenekler sekmesine bak.`);
+    tell(w, `Seviye ${r.level}! Bir yetenek puanın var; Defter'in Yetenek sayfasına bak.`);
   }
 }
 function tell(w: World, text: string): void {
