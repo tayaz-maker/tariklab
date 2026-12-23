@@ -952,7 +952,10 @@ html:has(#app[data-kaydi]) .cl-bubble,html:has(#yardim:not([hidden])) :is(.cl-bu
 /* on a phone the street speaks in one line under the top bar, clear of the screen title */
 @media(max-width:900px){html .cl-pulse.at-top-right{padding:6px 12px;max-width:calc(100vw - 20px)}html .cl-pulse-kicker{display:none}html .cl-pulse-text{font-size:12.5px;line-height:1.35}
   /* the new-week notice has the same place; street news waits until it is gone */
-  html:has(.cl-band:not(.is-out)) .cl-pulse{visibility:hidden}}
+  html:has(.cl-band:not(.is-out)) .cl-pulse{visibility:hidden}
+  /* and nobody talks over the news line */
+  html:has(.cl-pulse:not(.is-out)) .cl-bubble{visibility:hidden}}
+html:has(.cl-band:not(.is-out)) .cl-bubble{visibility:hidden}
 /* crew fit: which man carries which skill of the job */
 .uyum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-top:14px;padding:12px 14px;background:rgba(0,0,0,.22);border-radius:8px;border-left:4px solid var(--heat)}
 .uyum[data-bant="tam"],.uyum[data-bant="uygun"]{border-left-color:var(--respect)}

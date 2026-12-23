@@ -67,6 +67,11 @@ try {
    if(['adamlar','harita','kasa'].includes(id))await page.screenshot({path:`${out}/${id}-${width}.png`});
    if(id==='kasa')assert.match(await page.locator('.cash-outlook').innerText(),/Yatırım geliri ₺1.200/);
   }
+  if(width===390){
+   // On a phone the news line and the speech bubbles share one strip under the header: nobody talks over the news.
+   const voices=await page.evaluate(()=>{document.querySelectorAll('.cl-pulse,.cl-band').forEach(e=>e.remove());const root=document.querySelector('.cl-root');const put=c=>{const e=document.createElement('div');e.className=c;root.append(e);return e;};const bubble=put('cl-bubble'),seen=()=>getComputedStyle(bubble).visibility;const alone=seen();const news=put('cl-pulse at-top-right');const withNews=seen();news.remove();const week=put('cl-band');const withWeek=seen();week.remove();bubble.remove();return [alone,withNews,withWeek];});
+   assert.deepEqual(voices,['visible','hidden','hidden'],'one voice at a time');
+  }
   await nav('olaylar');await page.locator('[data-act="inbox"][data-id="quality-paper"]').click();
   const choice=page.locator('[data-act="chain-choice"][data-cid="zarf"]');assert.match(await choice.innerText(),/2.500/);
   const box=await choice.boundingBox();assert.ok(box.height>=44&&box.width>=44);
