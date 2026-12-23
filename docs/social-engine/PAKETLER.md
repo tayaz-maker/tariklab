@@ -216,6 +216,13 @@ Askerlik 100 tohumda işi, borcu ve ilişkiyi mantıklı bırakır. Yaş ve cins
 - **Bakım:** çatı, kombi, boya. Ertelenen arıza büyür ve değeri düşürür. Tamiri usta yapar ya da zanaat bilen oyuncu.
 - **Tadilat:** duvar rengi, zemin, bir odayı bölmek. Değeri ve rahatlığı değiştirir, birkaç gün gürültü yapar; komşu duyar.
 
+**Taramada eklenenler (24 Aralık 2026)**
+- **Dükkân türleri** ayrı ayrı oynanır: bakkal, kahve ve lokanta (pişirme ve masa), kırtasiye, tamir atölyesi (gelen eşya, söz verilen gün), internet ve
+  oyun kafe, ders stüdyosu. Her türün bir ustalığı, bir derdi, bir müşterisi vardır (TC SIM `quarters.js`, `bank-business.js`; Boardworld `deep-content.mjs`).
+- **Evden serbest iş:** özel ders, tasarım, yazılım, dikiş, tamir siparişi. Müşteri telefondan gelir; söz verilen gün ajandaya yazılır; iş kötüyse geri
+  döner. D3'ün belgeleri ve D9'un hobileri fiyatı belirler.
+- **Eve hizmet:** yemek söylemek, usta ve temizlikçi çağırmak. Gelen bir komşudur; eve bakar, gördüğünü anlatır.
+
 **Bakılacak kod:** Boardworld `expansion-economy.mjs`, `expansion-districts.mjs` (arz ve fiyat); TC SIM `mortgage.js`, `bank-business.js`.
 **Yeni dosyalar:** `sim/shop.ts`, `world/shops.ts`, `sim/tenant.ts`, `ui/shop.ts`.
 **Kanıt:** cironun her lirası bir komşunun cebinden çıkar (toplam para sınanır); "esnaf" yolu denge tablosunda; açılmayan dükkân 60 günde
@@ -251,6 +258,13 @@ oyun "Elif, 24 yaşında" diye sürer.
 - Hayat bitince 18 yaşını doldurmuş çocukla devam edilir. **Miras:** mal ve borç birlikte geçer, reddedilebilir; veraset vergisi ve kardeş payı
   vardır. İtibarın yarısı, husumetin tamamı "sen onun çocuğusun" diye geçer.
 
+**Taramada eklenenler (24 Aralık 2026)**
+- **Evliliğe giden yol:** ailelerle tanışma, isteme, söz, nişan, kına, düğün. Salon, davetli, takı ve borç birlikte planlanır; kimin çağrılmadığı
+  unutulmaz. Nikâhla yetinmek de bir seçimdir (TC SIM `wedding-planning.js`, `household.js`).
+- **Aile parası:** anneden faizsiz borç, bozdurulan altın, gönderilen koli; ödenmeyen borç bayramda masaya gelir (`pocket-income.js`).
+- **Bakıcı ve velayet:** nine, kreş, bakıcı; ayrılıkta çocuğun hangi hafta kimde kaldığı.
+- **Bakım:** diş, kontrol muayenesi, terapi. Terapi konuşmadır: birkaç hafta sürer, moralin tabanını yükseltir, bir sırrı hafifletir.
+
 **Bakılacak kod:** TC SIM `parenthood.js` (15 olay zinciri), `lifetime.js` (`mortalityContext`, `continueGeneration`), `household.js`; Boardworld
 `expansion-family.mjs`. **Yeni dosyalar:** `sim/family.ts`, `sim/child.ts`, `sim/heir.ts`, `sim/comers.ts`.
 **Kanıt:** 30 tohumda üç kuşak art arda, hatasız; nüfus 49 ± 4'te kalır; kayıt 1 MB'ı geçmez; miras toplamı hayat sonundaki varlığa eşit.
@@ -275,6 +289,12 @@ herkes bunu konuşur.
 - **Takvim:** yılbaşı, Ramazan (oruç tutan ve tutmayan komşu), iki bayram (gerçek tarihleriyle), 23 Nisan, 29 Ekim, doğum günleri, düğün, cenaze.
   Her birinin sokakta görüntüsü ve en az bir yapılacak şeyi vardır.
 - **Kripto** 2017 sonunda uygulamada belirir; adı kurgudur, oynaklığı gerçektir.
+- **Kira sözleşmesi** iki taraftan da yaşanır: kiracıyken zam ve çıkma isteği, ev sahibiyken ödemeyen kiracı. Yazılı bildirim, görüşme, taksit, dava
+  (Boardworld `life-systems.mjs`).
+- **Abonelik ve birikim:** telefon hattı, internet, dizi ve müzik üyeliği (unutulan üyelik para yer); bireysel emeklilik; altın günü.
+- **Yıllık hedef ve yıl sonu hesabı:** ocakta bir ya da iki hedef seçilir, aralıkta mahalle ve defter karşılığını söyler (TC SIM `yearly-goals.js`).
+- **Dönem olayı:** 2018 yazının kur sıçraması fiyata, kiraya, döviz borcuna yansır.
+- **Mahalle şenliği:** yazın bir gün sokak kapanır; tezgâh, müzik, yarışma, eski dargınlar aynı masada.
 - Salgın ve deprem oyunda yoktur (yol haritası 10. bölüm, soru 2'nin varsayılanı).
 
 **Kanıt:** 2017–2025 her yılın sepeti katsayı tablosuna ±%3 uyar; ücretli karakterin alım gücü hiçbir yılda ölü sınırın altına inmez;
@@ -298,6 +318,17 @@ herkes bunu konuşur.
   de sürer. Dışarıda dükkân, kira ve ilişki işler.
 - **Yanına almak:** bir arkadaş seninle gezer; işte, kavgada ve arabada işe yarar, gördüğünü anlatır.
 
+**Taramada eklenenler (24 Aralık 2026)**
+- **Gündüz soygunu** (GTA 6): dükkâna girilir, kasiyerin huyuna göre zar atılır (donar, bağırır, tezgâhın altına uzanır); müşteriler tanıktır, süre akar,
+  dükkân hatırlar. Bugün yalnız gece kasası ve gasp var.
+- **Araç işleri:** boya, jant, motor, ses; garaj; ay sonu gecesi sahilde araç buluşması. Gösterişli araç hem davet hem dikkat çeker.
+- **Tanık** (Racon): konuşulur, borçlandırılır, korkutulur, şehir dışına yollanır; her birinin bedeli ve ağızdan kaçma ihtimali vardır.
+- **Ekip düzeni** (Racon): sağ kol, kâtip, şoför, gözcü; lakap takılır, zam istenir, kıdem kıskançlığı çıkar; kayırılan belli olur.
+- **Kapıya gelen rica** (Racon): alacaklı esnaf, kaçan kız, kavgalı kardeşler, kirasını ödeyemeyen. Kabul edilir, reddedilir, bekletilir; adın buradan yürür.
+- **Komiserle hat** (Racon): selam, bilgi, zarf, mesafe. Hat koptuğunda eski dosyalar açılır.
+- **Husumet** (Racon): peşine düşmek, bırakmak, kan bedeli ödemek; araya büyük girer.
+- **Karaborsa** (Racon, Boardworld): kasa kasa mal, depo, sevkiyat günü, çevirme. Bugünkü arka kapının büyüğüdür.
+
 **Bakılacak kod:** `public/games/racon/`; Boardworld `expansion-underworld.mjs`. **Yeni dosyalar:** `sim/heist.ts`, `sim/chase.ts`, `sim/jail.ts`.
 **Kanıt:** suç yolu ilk iki hafta hızlı, yarım yılda dürüst işin altında kalır (bugünkü tablo gibi); cezaevinde 30 gün sıkılmadan oynanır.
 
@@ -305,13 +336,77 @@ herkes bunu konuşur.
 
 ## D8 Çevre ve ün
 
+İki parçadır; her biri ayrı PR ve ayrı yayındır: **D8a Bağımlılık**, sonra **D8b Çevre ve ün**.
+
+### D8a Bağımlılık (ADDICTED'ın tamamı)
+
+**Sahibinin isteği (24 Aralık 2026):** "ADDICTED oyunu gibi, her madde ayrı ayrı, detaylı içerik". ADDICTED'ın kuralı ve verisi okunur, Social Engine'in
+dakikalık dünyasına göre yeniden yazılır; kod ve metin taşınmaz.
+
+**Oyuncu ne yaşar.** İlk seferde bir şey olmaz. Onuncuda akşamlar uzar. Bir gece içinden biri konuşur: "Bir tek bir şey yapmaz." Haklı gibidir. Bir
+sabah ceketinin cebinden bir borç kâğıdı çıkar. Bırakmak bir düğme değildir; bir akşam, sonra bir akşam daha.
+
+**Bugün ne var:** `vice.ts` alkol, sigara, esrar, amfetamin, kokain ve eroini aynı formülle işler (tolerans, bağımlılık, yoksunluk, aşırı doz). On bir yıldır
+temiz olan Hasan Abi ve muhtarlığın alt katındaki perşembe toplantısı vardır, toplantı alışkanlığı gevşetir. İç ses, tetik, temiz gün sayısı, tedavi ve
+bedende kalan iz yoktur.
+
+**On üç alışkanlık, her biri ayrı.** Kaynak: `src/games/addicted/src/icerik.js` (`MADDELER`, `etkilesim`, `DURUMLAR`). İlaçlar marka adıyla yazılmaz.
+
+| Alışkanlık | O an | Ertesi gün | Bırakınca (takvim) | Bedende ve hayatta kalan iz | Kendine özgü |
+|---|---|---|---|---|---|
+| Alkol | gevşeme, cesaret, dağılan adım | baş ağrısı, eksik sabah | ilk saatlerde başlar, 2–3. günde zirve, bir haftada çoğu geçer | karaciğer | birden kesmek tehlikelidir; doktorla bırakılır |
+| Sigara | kısa sakinlik | bir şey olmaz | üç gün sinir, haftalarca el alışkanlığı | nefes | her molada sorulur |
+| Esrar | ağırlaşan zaman, açlık, bazen kuşku | uyuşuk sabah | 2–6. günler zirve, uyku üç hafta | öksürük, hafıza | kokusu ele verir |
+| Bonzai | ne olacağı belli değil | boş gece, kum gibi ağız | saatler içinde, esrardan sert | böbrek | her seferi bir kumardır |
+| Amfetamin | uyanıklık, konuşkanlık | çöküş, açlık | bir hafta bitkinlik | kilo, uyku | işte bir gün iyi, bir hafta kötü |
+| Metamfetamin | uykusuz günler, yüz plan | kuşku, bitkinlik | bir hafta çöküş, haftalarca renksizlik | diş, kilo, yüz | herkesin bildiğini sanırsın |
+| Kokain | kendini dev sanmak | gri gün | çöküş ilk gün, istek haftalarca | kalp, cüzdan | en pahalısı |
+| Ekstazi | herkesi sevmek | iki gün sonra dipsiz hüzün | 2–4. günler | uyku, ısı çarpması | hafta sonuna bağlanır |
+| Ketamin | camın arkasından bakmak | kopuk parçalar | bir iki hafta istek ve kaygı | mesane, hafıza | düşer, eşya kaybeder |
+| Eroin | pamuk gibi sessizlik | ağır gözler | 8–24 saatte başlar, 2–3. günde zirve, 4–10 günde geçer | her şey | ara verenin dayanıklılığı düşer; dönmek öldürebilir |
+| Yeşil reçeteli sakinleştirici | silinen kaygı | silinen gece | iki hafta zirve, haftalarca sürer | hafıza | birden kesmek nöbet yapar; içkiyle nefesi keser |
+| Ağrı kapsülü | yere basmayan ayak | bulanık göz | bir hafta | denge | "ilaç bu" diye hafife alınır |
+| Bahis | kalbin dakika sayması | uykusuz, eksik cüzdan | iki üç hafta huzursuzluk | borç, güven | kaybı kovalatır |
+
+**Kurallar**
+- **Basamak:** denedi, arada bir, düzenli, bağımlı; oradan iki yol: gizleyerek işleyen ya da dibe vuran. Basamak sayfada bir cümledir, sayı değildir.
+- **İç ses:** alışkanlık 15'i geçince akşamları konuşur. On üç bahanesi vardır (yorgunluk, kutlama, yalnızlık, "son kez"…); o günün gerçeğinden seçer.
+  Oyuncu üç cevaptan birini verir; güçlü cevap **ancak o gün doğruysa** tutar (yemek yedin, işe gittin, birine söyledin), değilse geri teper.
+- **Gece:** diren, oyala, kullan. Diren İrade, oyala Zihin ister; 7., 14. ve 21. temiz gece sınav gecesidir ve sabahtan haber verilir.
+- **Tetik:** meyhanenin, arka sokağın, eski arkadaşın yanından geçmek isteği günde bir kez yükseltir; park, sahil ve grup indirir. Aç, öfkeli, yalnız, yorgun
+  olmak sesi yükseltir; dördü de sayfada görünür.
+- **Karışım** yalnız risk olarak anlatılır (nefesi keser, kalbi yorar, bilinci kapatır). **Yerine koymak** da vardır: bırakılanın boşluğuna bir başkası girer.
+- **Beden:** karaciğer, kalp, akciğer, böbrek, diş, kilo, uyku, mesane, hafıza. Önce belirti gelir, sonra hastanede adı konur; çoğu bırakınca düzelir, kalp
+  ve diş kalır.
+- **Gizlemek:** Maske ile yaşanır. Eşin, patronun, annenin şüphesi birikir; yalan tutulur ya da patlar. İşte ve denetimde test vardır.
+- **Para:** veresiye, satılan eşya, ödünç istenen dost. Satıcıya borç en tehlikeli borçtur.
+- **Destek:** anlatılan bir komşu, Hasan Abi ve perşembe toplantısı (bugünkü sahne kurala döner), hastanenin bağımlılık polikliniği (randevu, ilaç, yatış; yatış askerlik gibi yaşanır). Bir yılını
+  dolduran, yeni gelene kendisi destek olur.
+- **Temiz gün:** 1, 7, 30, 90, 365. Kayma sayacı sıfırlar ama kazanılanı silmez; ertesi sabah ne olduğu konuşulur.
+- **Komşular da bağımlı olabilir** (Kaan ve dışarıdan iyi görünen üç kişi). Yardım edilir, borç verilir, kaybedilir ya da bir gün çayı onlar ısmarlar.
+- **Bahis:** kaybı kovalamak, gece üçte bilinmeyen lig, kendini yasaklatmak.
+- **Hukuk:** kullanmak için bulundurmanın yolu tedavi ve denetimdir; soruşturmadan önce tedavi isteyen ceza almaz.
+
+**Sınır (değişmez):** doz, miktar, kullanma yöntemi ve nereden bulunacağı hiçbir metinde yazmaz; metin övmez, utandırmaz, özendirmez. Yetişkin olmayan
+kimse bu sahnelerde yoktur. Yardım satırları (112, 191, 115) yardım sayfasında ve bu yüzden biten hayatın sonunda durur.
+**Yeni dosyalar:** `world/habits.ts` (veri), `sim/habit.ts` (kural), `world/voice.ts` (iç sesin lafı), `ui/habit.ts`, `scripts/social-engine/habit.mjs`.
+**Kanıt:** her alışkanlığın yoksunluk eğrisi tablodaki takvime uyar; `lives.ts`'e "bağımlı" ve "bırakan" yolları: hiçbiri dürüst işi geçmez, destek alan
+yalnız başına bırakandan belirgin biçimde sık başarır; metin taraması doz, yöntem ve temin izi bulamaz; `ties.test.ts` iş, aşk, sağlık ve para bağını sınar.
+
+### D8b Çevre ve ün
+
 - **Sosyal akış** (telefonda; adı kurgu): gönderi olmuş bir olaydan doğar (yeni ceket, düğün, balık). Takipçi komşudan başlar, dışarıdan gelir.
   Ün kapı açar (iş teklifi, indirim) ve kapatır (polis tanır, eski sevgili görür). Canlı yayın bir an'dır; rezil de olunur.
 - **Sır ve iyilik borcu:** TC SIM `depth2-systems.js`'teki gibi her sırrın bir sahibi, bir bileni, bir sonucu vardır. Saklanır, takas edilir, ağızdan
   kaçar. İyilik borcu yazılmaz ama istenir.
-- **Bağımlılığın iç sesi** (ADDICTED'dan): alışkanlık 15'i geçince akşamları bir ses konuşur, pazarlık eder. Oyuncu cevap verir. Temiz günler sayılır,
-  tökezleme sıfırlamaz ama iz bırakır. Destek: bir komşu, bir grup, hastane. Metin utandırmaz, övmez.
-- **Ev partisi ve tarz yarışması:** çağrılır, hazırlanır, komşu polis çağırabilir.
+- **Kulak misafiri olmak, uzaktan bakmak** (GTA 6): fazla duran yakalanır; duyulan şey sır olur.
+- **Ev partisi ve tarz yarışması:** çağrılır, hazırlanır, komşu polis çağırabilir. Ev gezdirilir, puan verilir (Sanalika).
+- **Kulüp ve dernek** (Sims, Sanalika): kitap, bisiklet, satranç, olta; kurulur ya da girilir, haftalık günü ajandaya yazılır, kendi dostluğu ve kavgası olur.
+- **Rozet ve koleksiyon** (Sanalika): defterde bir raf; ilk balık, bir yıl aynı işte, bütün duraklarda inmek; plak, kartpostal, eski para, kıyıda define.
+- **Tanışma uygulaması** (TC SIM): adı kurgu; yazışma, buluşma, kendini olduğundan başka gösterenler.
+- **Mahalle gazetesi** (Racon): İsmet Bey'in iki yapraklık gazetesi haftada bir çıkar; hakkında yazar, düzeltme istenir, ilan verilir.
+- **Kararın yankısı** (TC SIM `life-echo-events.js`): aylar önceki bir iyilik, bir yalan, bir yardım geri döner ve kaynağını söyler.
+- **Hareketler** (Sanalika): el sallamak, alkışlamak, dans etmek, sarılmak; komşu karşılık verir ya da bakakalır.
 - **Hayvan:** sokak kedilerinden biri eve gelir; mama, veteriner, yalnız kalınca mutsuzluk.
 - **Mahalle siyaseti:** muhtarlık seçimi 31 Mart 2019'da (yerel seçim günü). Aday olunur ya da aday desteklenir; söz verilir, sözün hesabı sorulur. Gerçek
   parti, gerçek siyasetçi ve gerçek slogan yoktur.
@@ -327,6 +422,21 @@ herkes bunu konuşur.
 - **Hobi:** müzik, resim, tamir, bahçe (balkon). Her biri 0–5 basamak; bir şey üretir (hediye, satılık iş, sokakta çalmak) ve biriyle tanıştırır.
 - **Birlikte dışarı çıkmak:** yemek, sinema, konser, piknik, vapur turu. Kimi çağırdığın, ne giydiğin ve ne konuştuğun önemlidir; ajandadan yapılır.
 - **Oyunlar:** bilardo ve basketbol (küçük, dokunmatik), tavla ve halı saha turnuvası, yaz günü yüzme. Sokak yarışı D7'nin aranmasına bağlıdır.
+
+**Taramada eklenenler (24 Aralık 2026)**
+- **Duygu hâli** (Sims): tek moral sayısının yanında bir ad: neşeli, öfkeli, gergin, âşık, ilhamlı, yaslı. Nedeni yazar, saatlerce sürer, konuşmanın
+  seçeneklerini ve zarını değiştirir.
+- **Hayat hedefi, istek ve korku** (Sims): bir büyük hedef (kendi dükkânım, kalabalık aile, mahallenin ağabeyi, sahne, sakin bir ömür…) ve o hafta doğan
+  küçük istekler ile korkular; yaşanandan çıkar.
+- **Dövüş gecesi** (GTA 6): bodrumdaki yumruk ligi ve kıraathanede bilek güreşi; bahis döner, yara kalır.
+- **Gece kulübü** (GTA 6): karşı yakada; dans, kapıdaki adam, çalan arkadaş. **Atış poligonu:** ruhsat ister.
+- **Yaz ve kış** (GTA 6, Sanalika): sandal ve kürek, dalış, güneşlenmek, yazlık lunapark; kartopu, kardan adam.
+- **Oyun salonu ve ev oyunu:** iki küçük atari oyunu gerçekten oynanır; internet kafede vakit geçer.
+- **Dövme, sakal, tırnak:** görünüşe işler, anne görür.
+- **Küçük işler** (Sanalika): sabah gazete dağıtmak, şişe ve kâğıt toplamak; cebi boş olanın kapısı.
+- **Kaçamak** (TC SIM): hafta sonu ya da bir hafta; kiminle, neyle, ne kadara. Harita dışıdır, D3'teki kışla gibi yaşanır; W2 gelince gerçek yere döner.
+- **Sokakta kendiliğinden olanlar** (GTA 6): yankesiciyi kovalamak, kayıp çocuk, küçük kaza, kavgayı ayırmak, fenalaşan yaşlı. Kimse çağırmaz; görür, karışır ya
+  da geçer, mahalle hatırlar.
 
 **Kanıt:** hiçbiri yalnız menü değildir; "boş zaman" düzeni (D1) bunları kendi seçer.
 

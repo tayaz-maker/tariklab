@@ -66,6 +66,9 @@ Ankara'da memur, İzmir'de kafe sahibi, Ümraniye'de atölyeci olursun. Dünya s
 - **[Karar]** Oyun **2017'de** başlar. 1980'ler ya da 1999 gibi başka başlangıç yılları dünya tamamlanınca düşünülür.
 - **[Karar]** Görünüm aynı kalır: piksel sanatı, düz üstten, neon. Sahibi bu biçimi beğeniyor; ara geliştirmeler olabilir, yön değişmez.
 - **[Karar]** Haritalar da bu yöne göre kurulur: Türkiye → şehir → ilçe → mahalle (6. bölüm).
+- **[Karar]** İlham alınan yedi oyunun içindeki seçenekler **olabildiğince eksiksiz** alınır ve tek hayatta harmanlanır (24 Aralık 2026). ADDICTED buna örnektir: her
+  madde ayrı ayrı, ayrıntılı. Sıra bozulmaz: her seçenek kendi paketinde yapılır. 24 Aralık'ta yedi oyun tarandı; bulunanlar 12. bölüme ve PAKETLER.md'deki
+  "Taramada eklenenler" bölümlerine yazıldı.
 - **[Karar]** Canlı yapay zekâ yok; oyun içi akıllı sistem var. 18+ sınırları HANDOFF.md 1. bölümdedir.
 
 > **Eskiyen kural:** GAME_DESIGN.md "gerçek yer adı yoktur" der. Yeni yönle değişti: **şehir ve ilçe adları gerçek**, mahalle,
@@ -124,7 +127,7 @@ yeniden yazılır.
 | TC SIM | Kariyer, eğitim, askerlik, sigorta, aile, kuşak, yıl ekonomisi, ilçe katsayıları | `public/games/tc-sim/js/`: `catalog`, `education`, `askerlik`, `social-insurance`, `parenthood`, `lifetime`, `period-economy`, `locations`, `quarters`, `mortgage` |
 | Boardworld | Şehir, ilçe, yol süreleri, yerel iş piyasası, kurumlar, ajanda | `public/games/tc-sim-boardworld/`: `expansion-geography`, `expansion-economy`, `expansion-districts`, `expansion-institutions`, `calendar`, `masa/geo-*` |
 | Racon Manager | Adam, itibar, husumet, emlak, mahalle haritası | `public/games/racon/` |
-| ADDICTED | İç ses, akşam yüzleşmesi, yoksunluk takvimi, temiz gün | `src/games/addicted/src/` ve `docs/addicted/README.md` |
+| ADDICTED | On üç alışkanlığın ayrı ayrı etkisi ve yoksunluğu, iç ses, akşam yüzleşmesi, tetik, karışım riski, bedende kalan iz, gizlemek, temiz gün, destek (D8a) | `src/games/addicted/src/` (`icerik.js`, `engine.js`, `argo.js`) ve `docs/addicted/README.md` |
 | GTA tarzı | Serbest dolaşım, araç, aranma, planlı iş, farklı semt havası | Yalnız fikir |
 | The Sims tarzı | Ev kurma, ihtiyaç, ev halkı, kuşak | Yalnız fikir |
 | Sanalika tarzı | Tarz, ev gezme, sosyal çevre, ortak mekân | Yalnız fikir |
@@ -337,7 +340,8 @@ Başlamadan bana en fazla 8 satır yaz: sırada ne var, ne yapacaksın, nasıl k
 "Bütün mekanikler" derken neyin kastedildiği burada tek tek yazar. Her satır bir pakete bağlıdır; **paket, kendi satırlarının
 hepsi "Var" olmadan bitmiş sayılmaz.** Durumlar 23 Aralık 2026'da kod taramasıyla çıkarıldı: "Yok", izi bulunamadı demektir.
 GTA 6 satırları oyunun 19 Kasım 2026 çıkışından sonraki listelerden alındı. Sims ve Sanalika satırları türün bilinen özelliklerinden
-yazıldı. Yalnız fikir alınır; ad, metin, resim ve harita alınmaz. Listede olmayan iyi bir fikir çıkarsa satır olarak eklenir.
+yazıldı. 24 Aralık 2026'da yedi oyun bir daha tarandı (bizimkiler koddan, ötekiler etkinlik listelerinden) ve eksik kalan 45 satır eklendi. Vampir, büyü, uzay gibi
+gerçekçi olmayanlar bilerek alınmadı. Yalnız fikir alınır; ad, metin, resim ve harita alınmaz. Listede olmayan iyi bir fikir çıkarsa satır olarak eklenir.
 
 **Hazır olanlar (korunur, bozulmaz):** ihtiyaçlar, üst baş temizliği, kıyafet, ev yerleştirme, misafir, ev hırsızı, yemek pişirme,
 soba ve doğalgaz, flört, nikâh, boşanma, nafaka, dedikodu, komşu hafızası, komşunun kendi derdi, zarlı konuşma, hikâye zincirleri, telefon,
@@ -358,17 +362,29 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Mahalledeki arzın fiyatı ve seçenekleri değiştirmesi | Boardworld | Kısmen | D4 |
 | Mülkün haritada yeri; kiracı, bakım, arıza, tamir | TC SIM, Sims | Kısmen | D4 |
 | Ev tadilatı: duvar, zemin, oda | Sims | Yok | D4 |
+| Dükkân türleri ayrı ayrı: kahve, lokanta, kırtasiye, tamir, internet kafe, ders | TC SIM, Boardworld | Yok | D4 |
+| Evden serbest iş: özel ders, tasarım, yazılım, sipariş | TC SIM, Boardworld | Yok | D4 |
+| Eve yemek, usta ve temizlikçi çağırma | TC SIM, Sims | Yok | D4 |
 | Anne baba, kardeş, aile türü, memleket | TC SIM | Yok | D5 |
 | Çocuğun büyümesi, okulu, huyu; bakım yükü | TC SIM, Sims | Yok | D5 |
 | Eşin kendi işi, parası ve sırrı | TC SIM | Kısmen | D5 |
 | Ev arkadaşı | TC SIM, Sims | Yok | D5 |
 | Yaşlanma, uzun hastalık, tedavi, kontrol | TC SIM | Yok | D5 |
 | Miras ve yetişkin çocukla devam | TC SIM, Boardworld, Sims | Yok | D5 |
+| Ailelerle tanışma, isteme, nişan, kına, düğün planı, takı | TC SIM, Sims | Kısmen (nikâh) | D5 |
+| Aileden borç ve destek, altın bozdurma | TC SIM | Yok | D5 |
+| Bakıcı, kreş, velayet | TC SIM, Sims | Yok | D5 |
+| Diş, kontrol muayenesi, terapi | TC SIM | Yok | D5 |
 | Komşuların evlenmesi, taşınması, ölmesi, yerine yenisinin gelmesi | Boardworld, Sims | Yok | D5 |
 | Yıllık zam, asgari ücret, fiyat artışı | TC SIM | Yok | D6 |
 | Elektrik, su, internet faturası; kredi kartı | TC SIM | Yok | D6 |
 | Bayram, Ramazan, yılbaşı, doğum günü, düğün, cenaze | Türkiye | Yok | D6 |
 | Kripto (dönemi gelince) | TC SIM | Yok | D6 |
+| Kira sözleşmesi, zam görüşmesi, uyuşmazlık, tahliye (iki taraftan) | Boardworld, TC SIM | Kısmen (üç kira ödenmezse çıkılır) | D6 |
+| Abonelikler, bireysel emeklilik, altın günü | TC SIM | Yok | D6 |
+| Yıllık hedef ve yıl sonu hesabı | TC SIM, Boardworld | Yok | D6 |
+| Dönem olayı: 2018 kur sıçraması | TC SIM | Yok | D6 |
+| Mahalle şenliği | Sims, GTA 6 | Yok | D6 |
 | Hazırlıklı büyük iş: keşif, yaklaşma, temas, tepki, kaçış, iz; iş sırasında emir | Racon, GTA 6 | Yok | D7 |
 | Araçla kovalamaca, polisten saklanma | GTA 6 | Yok | D7 |
 | Çalıntı aracı boyatma, plaka değiştirme, parçacıya satma | GTA 6 | Yok | D7 |
@@ -379,19 +395,53 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Örgüte girme, yükselme, ayrılıp temiz hayata dönme | Boardworld | Kısmen (Cemo'nun hikâyesi) | D7 |
 | Cezaevinde yaşanan günler | Racon | Yok | D7 |
 | Arkadaşını yanına alıp gezme ve iş yapma | GTA 6 | Yok | D7 |
+| Gündüz dükkân soygunu: kasiyer, müşteri, süre | GTA 6 | Yok (gece kasası var) | D7 |
+| Araç modifiyesi, garaj, araç buluşması | GTA 6 | Yok | D7 |
+| Tanıkla konuşma, korkutma, uzaklaştırma | Racon | Yok (tanık var) | D7 |
+| Ekip düzeni: sağ kol, kâtip, lakap, zam isteği, kıskançlık | Racon | Kısmen (görev ve sadakat) | D7 |
+| Kapıya gelen rica ve dilekçe | Racon | Yok | D7 |
+| Komiserle hat: bilgi, zarf, mesafe | Racon | Kısmen (rüşvet) | D7 |
+| Husumet, peşine düşme, kan bedeli | Racon | Kısmen (rakipler) | D7 |
+| Karaborsa: depo ve sevkiyat | Racon, Boardworld | Kısmen (arka kapı) | D7 |
 | Sosyal akış, paylaşım, takipçi, canlı yayın, ün | GTA 6, Sanalika | Yok | D8 |
 | Sır, iyilik borcu, söz tutma | TC SIM | Kısmen | D8 |
-| Bağımlılığın iç sesi, akşam yüzleşmesi, temiz gün, destek | ADDICTED | Yok | D8 |
+| On üç alışkanlığın ayrı ayrı etkisi, ertesi günü ve yoksunluk takvimi | ADDICTED | Kısmen (altısı, tek formülle) | D8 |
+| İç ses: bahaneler, cevaplar, akşam yüzleşmesi, sınav geceleri | ADDICTED | Yok | D8 |
+| Tetikleyen yerler ve kişiler; aç, öfkeli, yalnız, yorgun | ADDICTED | Yok | D8 |
+| Karışım riski, yerine koyma, aşırı doz | ADDICTED | Kısmen (aşırı doz) | D8 |
+| Bedende kalan izler: belirti, teşhis, düzelme | ADDICTED | Yok | D8 |
+| Gizleyerek yaşamak: şüphe, yalan, test | ADDICTED | Yok | D8 |
+| Temiz gün, destekçi, grup, poliklinik, yatış | ADDICTED | Kısmen (perşembe toplantısı) | D8 |
+| Bağımlı komşular ve onlara el uzatmak | ADDICTED | Kısmen (Kaan'ın hikâyesi) | D8 |
+| Bahis bağımlılığı: kaybı kovalamak, kendini yasaklatmak | ADDICTED | Yok | D8 |
 | Ev partisi, ev gezdirme, tarz yarışması | Sanalika, Sims | Kısmen (misafir) | D8 |
 | Hayvan sahiplenme ve bakımı | Sims, TC SIM | Yok | D8 |
 | Muhtarlık seçimi, dernek, belediye | Boardworld | Kısmen | D8 |
+| Kulak misafiri olma, uzaktan bakma | GTA 6 | Yok | D8 |
+| Kulüp kurma ve üyelik | Sims, Sanalika | Yok | D8 |
+| Rozet, başarım, koleksiyon, define | Sanalika, GTA 6 | Yok | D8 |
+| Tanışma uygulaması | TC SIM | Yok | D8 |
+| Mahalle gazetesi, hakkında yazılanlar | Racon | Yok | D8 |
+| Kararın aylar sonra dönen yankısı | TC SIM | Kısmen (komşu hafızası) | D8 |
+| El sallama, alkış, dans, sarılma | Sanalika, Sims | Yok | D8 |
 | Spor salonu; kilo, kas ve uykunun görünüşe yansıması | GTA 6, Sims | Kısmen (idman) | D9 |
 | Hobi ve el becerisi: müzik, resim, tamir, bahçe | Sims | Yok | D9 |
 | Birlikte dışarı çıkma: yemek, sinema, konser | GTA 6, Sims | Yok | D9 |
 | Bilardo, basketbol, turnuva, sokak yarışı, yüzme, piknik | GTA 6, Sanalika | Yok | D9 |
+| Duygu hâli ve nedeni; konuşmayı değiştirmesi | Sims | Kısmen (moral) | D9 |
+| Hayat hedefi, istekler ve korkular | Sims | Yok | D9 |
+| Dövüş gecesi, bilek güreşi, atış poligonu | GTA 6 | Yok | D9 |
+| Gece kulübü: dans, kapı, müzik | GTA 6 | Kısmen (pavyon) | D9 |
+| Sandal, dalış, güneşlenme, lunapark; kartopu, kardan adam | GTA 6, Sanalika | Yok | D9 |
+| Oyun salonu, internet kafe, evde oyun | GTA 6, TC SIM | Yok | D9 |
+| Dövme, sakal, tırnak | GTA 6, Sanalika | Kısmen (berber) | D9 |
+| Gazete dağıtma, geri dönüşüm toplama | Sanalika | Yok | D9 |
+| Hafta sonu kaçamağı ve tatil | TC SIM | Yok | D9 |
+| Sokakta kendiliğinden olanlar: kovalamaca, kayıp çocuk, kaza | GTA 6 | Yok | D9 |
 | Bölgeye göre ayrı aranma ve ün | GTA 6, Boardworld | Yok | W3 |
 | Taksi, dolmuş, vapurla karşıya geçme | GTA 6, Türkiye | Yok | W2 |
 | Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
+| Avcılık, kamp, dağ, tekne ve su sporları (Daramcık'a uymaz, gerçek yeri gelince) | GTA 6 | Yok | W4 ve sonrası |
 | Başka ilçeye ve şehre taşınma, uzaktan mülk | TC SIM, Boardworld | Yok | W3 |
 | Başka yıldan başlama (1980'ler, 1999) | TC SIM | Yok | Dünya tamamlanınca |
 
