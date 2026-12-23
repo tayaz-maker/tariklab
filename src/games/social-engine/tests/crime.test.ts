@@ -7,7 +7,7 @@ import { createWorld, SAVE_VERSION } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { CRIMES, MAX_DAYS, arrest, crimeAct, heatStars, heatWord, mark, verdict } from "../sim/crime.ts";
+import { CRIMES, MAX_DAYS, WARY, arrest, crimeAct, heatStars, heatWord, mark, verdict } from "../sim/crime.ts";
 import { BUILDINGS } from "../world/map.ts";
 
 /** A world at mid-morning with the player standing next to somebody on the street. */
@@ -206,7 +206,7 @@ test("the counters describe themselves, and the lawyer's office works through th
   const w = beside(2);
   const v = serviceView(w, "suc");
   assert.equal(v.title, "Karanlık işler");
-  assert.equal(v.groups.length, 5);
+  assert.equal(v.groups.length, 6);
   assert.ok(v.groups.flatMap((g) => g.actions).every((a) => a.label.length > 0));
   assert.match(serviceAct(w, "avukat", "baro", 0), /Açık bir davan yok/);
   w.player.law.charges = [{ k: "darp", m: 0, proof: 0.8 }];
@@ -227,9 +227,109 @@ test("a save from before the character update is refused with a clear word; a cu
   const body = JSON.stringify(old);
   // the owner chose a clean start for the role-playing update: older lives are not carried over
   assert.throws(() => decodeSave(JSON.stringify({ game: "social-engine", v: 6, sum: hashStr(body), body })), /karakter güncellemesinden önceki/);
-  assert.equal(SAVE_VERSION, 10);
+  assert.equal(SAVE_VERSION, 11);
   const back = decodeSave(encodeSave(w));
   assert.equal(back.player.law.racon, 0);
   assert.deepEqual(back.player.law.charges, []);
   assert.equal(back.player.home.tier, w.player.home.tier);
+});
+
+/** At a shop's shut door, two in the morning, crowbar in hand, `days` after the start. */
+function atDoor(w: World, shop: string, day: number): void {
+  const b = BUILDINGS.find((q) => q.id === shop)!,
+    p = w.player;
+  while (minuteOf(w) < day * DAY + hm(2)) {
+    stepMany(w, 30 * TPM);
+    Object.assign(p, { hunger: 20, energy: 80, sleepUntil: 0, held: null });
+    p.law.heat = 0;
+    w.convo = null;
+    if (w.fight) w.fight = null;
+  }
+  p.x = b.door!.out[0] + 0.5;
+  p.y = b.door!.out[1] + 0.5;
+  p.inv.levye = 1;
+  for (const n of w.npcs) if (n.job?.route) n.x = 2; // the watchman is at the far end of the street
+}
+test("a shop learns from one night: the second time there is a new lock and small change", () => {
+  let first = 0,
+    second = 0,
+    open1 = 0,
+    open2 = 0;
+  const base = createWorld(8);
+  atDoor(base, "bakkal", 1);
+  for (let i = 0; i < 60; i++) {
+    const w = structuredClone(base),
+      p = w.player;
+    w.rng = (w.rng + i * 7919) >>> 0;
+    let had = p.money;
+    crimeAct(w, "suc", "soygun");
+    if (p.law.arrests) continue;
+    first += p.money - had;
+    if (p.money > had) open1++;
+    assert.match(serviceView(w, "suc").groups.flatMap((g) => g.actions).find((a) => a.id === "soygun")!.label, /yeni kilit, boş kasa/);
+    had = p.money;
+    const thin = p.law.charges[0].proof;
+    crimeAct(w, "suc", "soygun");
+    second += p.money - had;
+    if (p.money > had) open2++;
+    // (a break-in that fails leaves more behind than one that works; the one with company on file, more than the one without)
+    if (p.law.charges.length === 2) assert.ok(p.law.charges[1].proof > (p.money > had ? thin : 0.5) || thin >= 0.5, `the same marks twice are easier to read: ${thin} → ${p.law.charges[1].proof}`);
+  }
+  assert.ok(open1 > open2 + 5, `the new lock holds more often (${open1} / ${open2})`);
+  assert.ok(first > 0 && second < first * 0.2, `₺${first} the first time, ₺${second} the second`);
+  // and forgets in time
+  const later = structuredClone(base);
+  later.player.law.shops = { bakkal: minuteOf(later) - (WARY + 1) * DAY };
+  assert.doesNotMatch(serviceView(later, "suc").groups.flatMap((g) => g.actions).find((a) => a.id === "soygun")!.label, /yeni kilit/);
+});
+
+test("a thick file is read again and brings the police closer; a thin one is shelved in time", () => {
+  const run = (charges: { k: string; m: number; proof: number }[], days: number, calm = false): World => {
+    const w = createWorld(12);
+    w.player.law.charges = charges;
+    w.player.sleepUntil = minuteOf(w) + days * DAY; // out of the way; only the clock runs
+    let top = 0;
+    for (let d = 0; d < days * 24; d++) {
+      stepMany(w, 60 * TPM);
+      top = Math.max(top, w.player.law.heat);
+      if (calm) w.player.law.heat = 0; // nobody comes for them: only the files are looked at
+    }
+    w.player.done.top = top;
+    return w;
+  };
+  const m = minuteOf(createWorld(12)),
+    many = Array.from({ length: 5 }, () => ({ k: "soygun", m, proof: 0.4 }));
+  assert.ok(run(many, 40).player.done.top >= 16, "five break-ins side by side make somebody ask");
+  const one = run([{ k: "soygun", m, proof: 0.3 }], 80).player;
+  assert.equal(one.done.top, 0, "one that nobody can prove does not");
+  assert.equal(one.law.charges.length, 0, "and is shelved after two and a half months");
+  const sure = [{ k: "gasp", m, proof: 0.9 }];
+  assert.equal(run(structuredClone(sure), 80, true).player.law.charges.length, 1, "a sure one is not");
+  const found = run(structuredClone(sure), 80).player.law;
+  assert.ok(found.charges.length === 1 || found.arrests > 0, "it is answered for, or still waiting");
+});
+
+test("a buyer pays from their own pocket and does not buy again the same week", () => {
+  const w = createWorld(3);
+  stepMany(w, 5 * 60 * TPM);
+  let sold = 0;
+  for (const n of w.npcs) {
+    if (n.hidden !== null || n.act.type === "work") continue;
+    const p = w.player;
+    Object.assign(p, { x: n.x + 0.3, y: n.y, money: 0 });
+    if (mark(w) !== n) continue;
+    p.inv.esrar = 5;
+    n.money = 500;
+    crimeAct(w, "suc", "sat:esrar");
+    if (!p.money) continue;
+    sold++;
+    assert.equal(n.money, 500 - p.money, "out of their pocket");
+    const had = p.money;
+    assert.match(crimeAct(w, "suc", "sat:esrar"), /Bende daha var/);
+    assert.equal(p.money, had);
+    p.law.buyers![n.id] = minuteOf(w) - 5 * DAY;
+    n.money = 10;
+    assert.match(crimeAct(w, "suc", "sat:esrar"), /o kadar parası yok/);
+  }
+  assert.ok(sold >= 2, `${sold} buyers`);
 });

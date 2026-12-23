@@ -183,6 +183,7 @@ export function hold(w: World, why: string, minutes: number): void {
     delete w.spots[p.seat];
     p.seat = null;
   }
+  p.on = null; // whatever was being driven stays where it is
   p.held = why;
   p.sleepUntil = minuteOf(w) + minutes;
   p.mx = p.my = 0;

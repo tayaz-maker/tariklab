@@ -27,7 +27,11 @@ export function createStick(zone: HTMLElement, onTap: (x: number, y: number) => 
   zone.addEventListener("pointerdown", (e) => {
     if (id !== -1) return;
     id = e.pointerId;
-    zone.setPointerCapture(id);
+    try {
+      zone.setPointerCapture(id);
+    } catch {
+      /* the thumb was already gone again; its "up" is on the way */
+    }
     ring.style.transform = "";
     const z = zone.getBoundingClientRect(),
       r = ring.getBoundingClientRect(),

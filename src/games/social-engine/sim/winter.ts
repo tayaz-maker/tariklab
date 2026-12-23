@@ -161,7 +161,7 @@ export function heatGroup(w: World, m: number): Group {
     return {
       title: "Isınma · soba",
       note: `Soba kasımdan marta kadar yanar; günde ${COAL_DAY} kg kömür yakar. Kömür yoksa ev soğur: uykun kaçar, moralin düşer, grip kapabilirsin.`,
-      lines: [["Kömürlük", kg ? `${kg} kg · ${Math.floor(kg / COAL_DAY)} günlük` : "boş"], ["Mevsim", heatingSeason(m) ? "soba yanıyor" : "soba sönük, yaz"]],
+      lines: [["Kömürlük", kg ? `${kg} kg · ${kg < COAL_DAY ? "bir güne yetmez" : `${Math.floor(kg / COAL_DAY)} günlük`}` : "boş"], ["Mevsim", heatingSeason(m) ? "soba yanıyor" : "soba sönük, yaz"]],
       actions: COAL_ORDERS.map((o) => ({
         id: `komur:${o.kg}`,
         label: `Kömürcüyü ara: ${o.kg} kg · ${tl(o.price)}`,

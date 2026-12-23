@@ -2,6 +2,9 @@
 
 ## 0. Büyük yükseltme: nerede kaldık (23 Aralık 2026)
 
+**Sıradaki iş ve oyunun yönü [YOL_HARITASI.md](YOL_HARITASI.md)'de, her işin ayrıntılı planı [PAKETLER.md](PAKETLER.md)'dedir; bu not kodun nasıl
+çalıştığını anlatır.**
+
 Sahibi oyunu "iyi prototip"ten tamamlanmış oyuna taşıyan sekiz aşamalı bir iş verdi. Her aşama ayrı
 PR'dır ve canlıya çıkar. Sıra: **A** telefon temeli, **B** görüntü (gerçek piksel üretimi), **C** ilk 10
 dakika ve arayüz, **D** his, **E** oynanış derinliği (telefon, araç, ev eşyası, kıyafet, tayfa ve bölge,
@@ -47,7 +50,97 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   düğmeler yerinden oynamaz; dokununca ya da **Enter** ile yazı tamamlanır. `tests/feel.test.ts` ve
   `scripts/social-engine/moments.mjs` (bot koşar) arayüzde yalnız `transform` ve `opacity` oynadığını, hareketi azalt
   ayarında hiçbir şeyin oynamadığını sınar.
-- Bu aşamalarda düzeltilen hatalar: W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
+- **E1 bitti (telefon ve tekerlek).** `sim/phone.ts` telefonun kurallarıdır: numara konuşarak alınır, yazan herkes
+  oyunun kendi kurallarıyla yazar (selam, davet, borç, iş, kira, dolandırıcı, gece işi); verilen söz tutulur, çünkü karşıdaki
+  gerçekten çay ocağına gidip bekler. İş Kapısı'nda paket (yaya), kurye (tekerlek), nakliye (araba) ve vardiya vardır.
+  `sim/wheels.ts` araçtır: yön, hız, ağırlık, yakıt, hasar, sigorta, ehliyet, çevirme, kaza, çalma, ilan; rıhtımda kiralık,
+  Yokuş Han'da galeri, Tulumba Sokak'ta pompa (`ROAD`). `sim/group.ts` mahalle grubudur: hiçbir şey saklamaz, dünyayı
+  değiştirmez, konuşma tarihten çıkar. Ekran `ui/phone.ts`'tedir. Araçlar `render/wheels.ts`'te küçük bloklardan kurulur ve
+  24 yönde bir kez çizilir. Bu aşamadan sonra eklenen bütün şans **`w.rng2`** akışından çekilir (`core/rng.ts: rnd2, rint2,
+  pick2`): eski sistemlerin günü yeni özellik yüzünden değişmesin diye; yeni kod `rnd` kullanmamalı. Dokunarak sürüşü
+  `sim/autopilot.ts: driveTo` yapar: güney şeridi tutar, yayaya yavaşlar ve korna çalar, köprüde tramvaya yol verir.
+  Kayıt sürümü 11'dir; 9 ve 10 açılır (`sim/save.ts: bringForward` eksik ne varsa verir). `tests/fixtures/life-v10.json`
+  eski kodla üretilmiş gerçek bir sürüm 10 hayatıdır. `scripts/social-engine/road.mjs` telefonu ve yolu elle kullanır gibi sınar.
+  Ek ve saat ekleri tek yerdedir: `core/suffix.ts` ("Tarık'ı", "18:30'da").
+- **E2 bitti (ev ve kıyafet).** `sim/house.ts` evin eşyasıdır: 14 eşya (`FURN`) ve eskisinin yerine geçen dört şey (`BETTER`:
+  yatak, kanepe, kilit, alarm). Alınan ertesi sabah 10:30'da kutuyla gelir, oyuncu yerleştirir (`ui/decor.ts`; dünya o
+  sırada durur). Yere konan eşya yürümeyi gerçekten kapatır (`world/map.ts: setFurniture, blockAt`); `canPut` kapıya, yatağa,
+  ocağa, dolaba ve misafir yerine giden yolu kapatacak yeri kabul etmez. Rahatlık uykuyu ve günlük morali, zevk misafiri,
+  göz alıcılık hırsızı etkiler. Ahbap telefonla eve çağrılır, gelir ve sözü o açar; ev için ne düşündüğünü söyler, çay,
+  sofra, film ve plak ayrı ayrı işler. Hırsız gece ev boşken ya da uyurken girer (kilit, alarm ve sokaktaki ad caydırır);
+  evde yakalanırsa kavga olur, yenilen eşyayı bırakır. `sim/wear.ts` kıyafettir: 16 parça (`CLOTHES`), dört yer (üst, dış,
+  alt, baş). `player.look` artık dolaptan çıkar (`lookIn`); doğrudan `look` yazma, `closet.base`i değiştirip `dress` çağır.
+  Şıklık Karizma zarına, sokak Sokak zarına, kapüşon ve gözlük Maskeye işler; sıcaklık kışı keser; üst baş kirlenir ve
+  yıkanır. Suçtan sonra üstünü değiştiren, tarifteki kişi değildir (`law.worn`, `changed`): takip daha çabuk soğur. Dükkânlar
+  Değirmenaltı'nda: Değirmen Giyim, Tepe Mobilya, Berber Cemil; takım elbise Terzi Arif'te. `scripts/social-engine/flat.mjs`
+  yerleştirmeyi, dolabı ve misafiri elle kullanır gibi sınar.
+- **E3 bitti (tayfa, bölge, dedikodu, dertler, beş yeni hikâye).** `world/turf.ts` mahalleyi dörde böler; her bölgenin sokakta bir
+  köşesi vardır. `sim/crew.ts`: Keten Necmi Değirmenaltı'nı, Bulut Ferdi Selvili'yi tutar; Çarşı ve Rıhtım sahipsiz başlar.
+  Racon 10 ya da itibar 40 olunca ahbap komşular (`ABLE`, 11 kişi) işe alınır. Nöbetçi akşam gerçekten köşeye gidip durur
+  (`npc.ts: postAt`, act `nobet`), baskı başkasının tutuşunu gevşetir, tahsilat cumartesi zarf toplar, haftalık cuma kasadan
+  çıkar. Bölge kollanır (az para, itibar, %8 indirim) ya da haraca bağlanır (çok para, dosya, küskün esnaf). Baskın telefona
+  yazılır (paket bittiyse yazılmaz); gidilir, adamlara bırakılır ya da çekilinir. Sadakati düşeni öbür taraf ayartır: önce ihbar
+  gelir, yüzüne sorulabilir, yoksa kasayla gider, köşeyi açar ya da karakola konuşur. `sim/memory.ts` komşunun oyuncuyla
+  ilgili hatırladığıdır (`remember`, `heart`): selamda söylenir, fiyata yansır, çok ağırsa mal satılmaz. `sim/gossip.ts`
+  dedikodudur (`w.talk`): gören bilir, sohbeti biten çiftler birbirine aktarır, adı geçen kendi hakkında söyleneni duyar.
+  `sim/aims.ts` herkesin kendi derdidir (para, araya girecek biri, cesaret); oyuncu karışmasa da kendi kendine olur ya da
+  olmaz. `sim/tales.ts` beş yeni hikâyedir (Emre, Songül, Cansu, Feride Teyze, Yıldız Hanım: 16 sahne); `story.ts` ile aynı
+  biçimdedir ve onun içinden okunur. Küskün iki komşu yan yana gelince atışır (`feuding`); sohbet zarı yine ana akıştan
+  çekilir, böylece eski günler değişmez. Komşuların kendi ağzından bilgileri `world/lines.ts: BIO`dadır: yeni metin yazarken
+  önce oraya bak. `scripts/social-engine/crew.mjs` tayfayı, köşeyi, baskını ve uzun konuşma listesini telefonda sınar.
+- **F bitti (denge ve Elden).** Beş yol (dürüst iş, ticaret, suç, kumar, karışık) `tests/lives.ts`'teki botlarla oynanır: insanın
+  kullandığı kapılardan geçerler, dünyayı elle değiştirmezler. `scripts/social-engine/balance.mjs` binlerce hayatı bütün
+  çekirdeklerde oynatır, yarıda kalırsa kaldığı yerden sürer; sonuç tablosu `BALANCE.md`dedir. Ölçüm şunları değiştirdi:
+  soyulan dükkân 45 gün kilidini ve kasasını değiştirir (`WARY`), art arda soygun dosyayı kalınlaştırır, dosya her sabah
+  yeniden okunur; ispatlanamayan dosya düşer, evde durmak takibi gerçekten söndürür; cezaların en ağırı tam, ötekiler üçte bir
+  yatılır; uyuşturucu alıcısı kendi cebinden, dört günde bir öder; üçüncü kira ödenmezse evden çıkılır; açlık ve bakımsızlık
+  öldürmez, hastaneye düşürür; ilk hafta sokakta bıçaklanan ölmez (`Fight.early`); küçük iyilikler adı ancak bir yere kadar
+  taşır (`stats.ts: inch`). **Elden** (`sim/trade.ts`, `world/goods.ts`, `render/goods.ts`, `ui/elden.ts`) ikinci el alım
+  satımdır: ilan telefona düşer, eşya sahibinin kapısında ya da yanında görülür, kusuru zarla bulunur, pazarlık edilir, evde
+  onarılır, ilana konur, alana götürülür; kusuru saklanan mal geri konuşulur, üstünde isim kazılı olan çalıntıdır. Satıcı
+  tanındıkça pahalı mal gelir ama herkes fiyatı bilir (`RANKS`). `tests/loops.test.ts` bütün tezgâhlarda ikişerli bütün
+  basışları dener: hiçbiri zaman ya da emek harcamadan para bırakmaz. Yol bulucu aynı yolları 2,6 kat hızlı bulur.
+- **G bitti (paylaşım).** Bir hayat tek karta ve üç saniyelik filme sığar. Ne yazacağına `sim/legend.ts` karar verir: hayat
+  boyunca bir şey saklanmaz, her şey kayıtta zaten duranlardan okunur (unvan, en çok dört cümle, dört rakam, yanında duracak en
+  çok altı kişi, yer). Resmi `ui/share.ts` çizer: oyunun kendi pikselleriyle 216×270, her piksel beş nokta (1080×1350); sokak
+  oyundaki çizicinin ta kendisidir (`createRenderer(canvas, true)`), kurulmuş küçük bir dünyayı çizer ve oynanan hayata
+  dokunmaz. Film 648×810 ve 34 karedir: günler akar, mevsim döner, insanlar tek tek yanına gelir. Küçük harfler
+  `render/font.ts`'tedir (`print`). GIF'i `gifenc` 1.0.3 sarar (MIT, `LICENSES.txt`); `ui/gif.ts` ayrı dosyadır ve ancak GIF
+  istenince iner. 1,9 MB'ı geçerse renk sayısını düşürüp yeniden sarar. `ui/send.ts` kartı gösterir: telefonda sistemin
+  paylaşma menüsü (`navigator.share`), yoksa indirme. Resim menüden önce hazırlanır, çünkü tarayıcı menüyü yalnız taze bir
+  dokunuşta açar. Mola menüsünde, hayat bittiğinde ve fotoğraf modunda ("GIF": gördüğünün iki buçuk saniyesi) vardır.
+  `scripts/social-engine/share.mjs` dosyaların boyunu, kare sayısını, ağırlığını ve iki yolu da sınar. Derleme artık birkaç
+  dosya çıkarır (`app-*`, `gif-*`, `chunk-*`): sesler yalnız `app-*` içinde kalmalı, `silence.test.mjs` bunu ister.
+- **H bitti (sağlamlık).** `scripts/social-engine/worst.mjs` üç hayatı her ekranda, yedi boyda ölçer: her şeyi olan (40 harfli ad,
+  milyarlar, dolu listeler), hiçbir şeyi olmayan (tek harf, sıfır lira, boş listeler) ve her şeyden birer tane olan (adında tilki,
+  bir kuruş, bir gün). Bozulan şey kaydın içine yazılan veriyle bozulur; sayfaya el sürülmez. Ad `core/name.ts`'ten geçer: 1–40
+  işaret, her alfabe; komşular uzun adın ilk sözcüğünü söyler (`calledBy`). Ekler `core/suffix.ts`'te adın okunuşuna uyar
+  ("J'nin", "Can 7'ye", "Halûk'un"); cümleye elle "'in" yazma. Dar yerde para sözle yazılır (`money.ts: tlShort`), sayılar
+  `count` ile. Kayıt: `sim/save.ts` her yuvanın ne olduğunu söyler (`slotState`: açılır, eski, yeni, bozuk, boş); `ui/keep.ts`
+  yer kalmayınca hayatı sayfada tutar ve bunu bir kez söyler, sayfa arka plana atılınca kaydeder, hayatı dosyaya alır ve
+  dosyadan açar (yabancı dosyadaki hiçbir işaret sayfaya kod olarak geçemez). Yeni hayat, eskisini boş bir yuvaya taşımadan
+  üstüne yazmaz. `scripts/social-engine/saves.mjs` dolu, kapalı ve yarım depoyu gerçek tarayıcıda dener.
+  `scripts/social-engine/tour.mjs` aynı sınamaları WebKit, Firefox ve Chromium'da baştan sona koşar; yayından önce çalıştır.
+  iPhone'da ses yalnız biten bir dokunuşun içinde uyanır (`audio.wake`).
+- **Baştan sona oynama turu (23 Aralık 2026, öğleden sonra).** Oyun masaüstünde ve telefon boyunda elle oynandı; çıkanlar kapandı:
+  - *Ekrandan taşan düğme:* karakter kutusu Safari'nin çubukları açıkken (390×664) büyüyüp "İleri"yi ekranın altında bırakıyordu. `phone.mjs`
+    artık her düğmenin **ulaşılabilir** olduğunu da ölçer (ekranda ya da ekranda duran, kayan bir kutunun içinde) ve sekiz boya bakar.
+  - *Bas bas kazan:* tek konuşmada aynı soruyla dost olunuyor, ATM'ye para yatırıp çekmek deneyim, kedi ve çay sınırsız moral ve enerji
+    veriyordu. Bir konuşmada her soru bir kez sorulur (`Convo.asked`); komşu, tezgâh, kedi, çay ve berberin günlük bir sınırı vardır (`player.ts:
+    pep, pet, custom`, `rpg.ts: lesson`). `tests/loops.test.ts` her basışı otuz kez dener. Yeni bir eylem eklerken bu sınama ona da bakar.
+  - *Geciken misafir:* çağrılan komşu yolun uzunluğuna göre erken çıkar (`phone.ts: wayOf`), gecikirse yazar; bekleme süresi oturduğu andan
+    sayılır. Eskiden kendi geciken komşu oyuncuyu "ekti" sayıyordu.
+  - *Büyük düğme:* konuşma bitince ya da kova dolunca aynı şeyi yeniden önermez, hedefe götürür (`app.ts: inHand`). Yürünen hedef, elde
+    edilebildiği sürece değişmez (`guide.ts: leadOf(w, held)`).
+  - *Kıyafet ve ad:* gün içinde ilk konuşulan kişi üst başa bakar (`wear.ts: firstLook`). Böylece altı sistemin altısı da paraya, ada, zamana ve
+    en az iki başka sisteme bağlıdır; bunu `tests/ties.test.ts` oynayarak sınar.
+  - Zarın sonucu ayrı bir levhada durur (`#talk-cast`); ekranda cihazın kendi zar resmi yerine oyununki çıkar.
+  - Telefonda sokak adı ve yön oku kartların bittiği yerin altında durur (`app.ts: cardsEnd`); mola menüsü eş düğmelerden, tek sayıda kalmayan
+    sıralardan oluşur (`.menu.even`).
+  - *Canlıda, ilk dakika:* yön okunun yeri ayrı bir hesaptır (`ui/way.ts`, `tests/way.test.ts`): kartlarla düğmeler arasında kalır, hedefin olmadığı
+    yana çıkmaz; orada bir şey söylenirken üç saniye çekilir. Kendi kendine yürürken büyük düğme hep "Dur"dur, yanından geçilen scooter ya da
+    komşu onu değiştirmez (`app.ts: inHand`). Bunlara ve eksik seçim uyarısının okunduğuna `phone.mjs` bakar.
+- Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
 
@@ -75,11 +168,11 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 | Klasör | Ne var |
 |---|---|
 | `core/` | Zaman (`time.ts`), para, rastgelelik, tipler, mevsim takvimi (`season.ts`) |
-| `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 43 kişi) |
-| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 10`), `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (altı hikâye zinciri, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
+| `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 49 kişi) |
+| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `crew.ts`, `gossip.ts`, `memory.ts`, `aims.ts`, `tales.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (hikâye motoru ve ilk altı zincir, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
 | `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
-| `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `index.html`, `styles.css` |
-| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `selvili.test.ts`, `mood.test.ts` |
+| `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `share.ts`, `send.ts`, `gif.ts` (ömür kartı, paylaşma, GIF), `keep.ts` (kayıtların durduğu yer ve dosya), `index.html`, `styles.css` |
+| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `balance.test.ts` (+ `lives.ts`: beş yol), `loops.test.ts` (bas bas kazan yok), `ties.test.ts` (altı sistemin bağları), `trade.test.ts`, `legend.test.ts`, `name.test.ts`, `save.test.ts`, `selvili.test.ts`, `mood.test.ts` |
 
 Simülasyon deterministiktir: `World` düz JSON'dur, aynı tohum aynı sonucu verir. **Görünüme
 özgü şeyler (kuşlar, duman, düşen yapraklar) kurallara dokunmaz.** Kurala giren her şey `sim/`
@@ -96,14 +189,22 @@ node scripts/social-engine/build.mjs && node scripts/social-engine/build.mjs --c
 node scripts/social-engine/serve.mjs &                              # 127.0.0.1:8098
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome node scripts/social-engine/bot.mjs
 git diff --check origin/main...HEAD                                 # CI "changes" işi bunu ister
-scripts/social-engine/ship.sh <pr> <head-sha>                       # birleştir, bekle, yayınla, doğrula
+node scripts/social-engine/balance.mjs all 200 180                  # beş yol × 200 hayat × 180 gün (saatler sürer, sürdürülebilir)
+                                                                    # GitHub'da on makineyle yarım saat: Actions → SOCIAL ENGINE balance → Run workflow (elle)
+node scripts/social-engine/tour.mjs webkit,firefox                  # baştan sona geçiş, öteki iki tarayıcıda
+scripts/social-engine/ship.sh <pr>                                  # birleştir, bekle, canlı sayfayı karşılaştır, doğrula
 ```
 
 Bilinmesi gerekenler:
 
 - **Derleme çıktısı commit edilir.** Kaynak değişince `build.mjs` çalıştırılır; `public/games/social-engine/` altındaki dosyalar da commit'e girer. `--check` bunu denetler.
 - **Belgelerin sonunda boş satır kalmamalı**; `git diff --check` yoksa CI'yi düşürür.
-- **Yayın sırası:** PR → zorunlu kontroller → squash merge → merge commit'indeki *bütün* push iş akışları (yalnızca `ci` değil) → `cloudflare-production.yml` (`expected_sha` ile) → iki "production" işi. `ship.sh` bunu yapar.
+- **Yayın sırası:** PR → zorunlu kontroller → squash merge → Cloudflare'in kendi derlemesi (merge commit'indeki "Workers
+  Builds: tariklab" kontrolü). Siteyi canlıya çıkaran budur: main'in `ci`, TC ve Boardworld koşularını en çok 15 dakika bekler
+  (`scripts/release-wait.mjs`), bitmezse **derlemeyi reddeder** ve canlı sayfa eskide kalır. Makineler kalabalıkken bu olur;
+  reddedilen iş, kontrolleri vaktinde biten bir sonraki birleştirmeyle çıkar. `cloudflare-production.yml` yalnız kabul
+  sınamasıdır, eski sürüm canlıyken de geçer. Kanıt: canlı `build.json` ile main'inkinin `sourceDigest` alanı aynı olmalı.
+  `ship.sh` bunların hepsini yapar.
 - **Aynı anda tek yayın.** Yayın iş akışı, commit artık `main`'in başı değilse reddeder. İki işi birlikte çıkarmak için ilkini birleştir, yayınlamadan ikincisini birleştir, sonuncuyu yayınla.
 - Force-push yapılmaz; rebase sonrası yeni dal adı kullanılır.
 - `scripts/social-engine-core.test.mjs` dosyasının özeti `scripts/ci-optimization.test.mjs` içinde sabitlenmiştir; sarmalayıcı değişirse o sabit de güncellenir. Aynı test ortak `unit` parçalarını `[0,1,2,3]` olarak sabitler; bunlar zorunlu kontrol olabilir, adları değiştirilmemelidir.
@@ -112,16 +213,17 @@ Bilinmesi gerekenler:
 
 ## 4. Sınama anahtarları (yalnızca `?qa=1` ile)
 
-- `window.__se`: `world()`, `open(panel, sekme)` (`"svc:banka"` gibi tezgâhlar da), `toScreen(x, y)`, `minute()`, `look(x, y, zoom)`, `attractTo(dakika)`, `rain(true|false)`, `season(ay, gün)`, `portraits()`, `zoom()`, `perf()`.
+- `window.__se`: `world()`, `open(panel, sekme)` (`"svc:banka"` gibi tezgâhlar da), `toScreen(x, y)`, `minute()`, `look(x, y, zoom)`, `attractTo(dakika)`, `rain(true|false)`, `season(ay, gün)`, `portraits()`, `card()`, `film()`, `zoom()`, `perf()`.
 - Fotoğraf çekmek için en kolay yol oyunun kendi fotoğraf modudur (mola menüsü).
 - **Görüntünün değişmediğini kanıtlamak** için: Playwright'ta `page.clock.install()` ardından `page.clock.pauseAt()` ile saati durdur, `Math.random`'u tohumlu bir üreteçle değiştir (güvercinler rastgele uçar), oyunu başlat, fotoğraf modunda "İnsanlar"ı kapat; saat, hava ve mevsimi seç, tekerlekle uzaklaş ve `#view` tuvalinin görüntüsünü al. Aynı sürüm kendisiyle (birkaç kuş dışında) piksel piksel aynı çıkar; iki sürüm arasındaki fark gerçek bir değişikliktir. 18 Aralık'ta 3B silinirken altı sahne (gündüz, gece, uzak gece, yağmur, kış, yakın bahar) eski ve yeni sürümde 0 farklı pikselle aynı çıktı.
 
 ## 5. Bilinen sınırlar ve doğrulanamayanlar
 
 - **Ölçüldü (18 Aralık 2026, sahibinin Apple M2 Retina makinesi, Chrome):** 3B görünüm saniyede 29 kare veriyordu, 100 ms'lik takılmalar oluyordu: kare başına ~22 ms betik (figürler her karede yeniden kuruluyordu, Retina'da figür başına ~3.650 üçgen) ve yarım çözünürlükte bile ~20 ms ekran kartı (en çok yansıma için şehrin ikinci kez çizilmesi ve son işleme). 2B görünüm sabit 60 kare (en kötü kare 17,7 ms, 9 ms betik). Sahibinin onayıyla 3B görünüm, "Görüntü" ayarı, 3B testi ve WebKit sınaması kaldırıldı; oyun betiği 474 KB'tan 339 KB'a indi. Eski kayıtlı "Görüntü" seçimi açılışta silinir.
-- **Safari ve Firefox elle denenmedi.** WebKit sınaması 3B görünümle birlikte kaldırıldı; 2B görünüm yalnızca canvas 2D kullanır.
+- **Gerçek iPhone'da denenmedi.** WebKit ve Firefox `tour.mjs` ile baştan sona koşulur, ama bu makinede gerçek telefon yok: çentik,
+  tarayıcı çubuğunun açılıp kapanması, paylaşma menüsünün kendisi ve sesin uyanışı telefonda gözle görülmeli.
 - **Renk düzeni resmin içindedir.** Sıcak-soğuk renk düzeni, film greni ve kararan köşeler çizimin sonunda resme işlenir (`renderer.ts: grade`). Tuvalin üstüne `mix-blend-mode` ile harmanlanan bir CSS katmanı eklenmemeli: WebKit bunu gri bir perde gibi gösterir. Fotoğraf modunda kaydedilen resim ekrandakiyle aynıdır.
-- Canlı site geliştirme ortamından açılamıyordu; yayın, iş akışının kendi kabul sınamalarıyla doğrulandı.
+- Canlı site geliştirme ortamından açılabilir (`curl`, Playwright): her yayından sonra sayfa açılıp bakılır.
 - Görünümde tramvay ve mevsimler vardır (Aralık 2026): erguvanlar baharda pembe açar, ekimde yapraklar ağaç ağaç sararır, kasımda dökülür, kışın dallar çıplak ve karlıdır; çimen sararır, yere yaprak düşer, kar ayak basılmayan yerde kalın, sokakta ince ve çamurlu durur, damlar beyazlar; kar yağarken yağmur yerine kar taneleri düşer; açıkta mahalleli palto ve atkı giyer. Zemin parçaları mevsim değişince (onda bir adımla) yeniden boyanır (`renderer.ts: lastSeason`, `ground.ts: seasonTile`, `props.ts: setSeason`). Fotoğraf modunun mevsimi `core/season.ts: showSeason`'dadır.
 - Haritanın doğusundaki dekor bloklar sokağın güneyinde alçaktır (1–2 kat); eskiden yüksek oldukları için doğu ucu görünmüyordu. Selvili'nin doğusunda harita biter.
 - Yeni bir mekân (venue) eklenirse `render/buildings.ts` içindeki `FLOORS` ve `WALLS` kayıtları da eklenmelidir; mekânın içi (`drawInterior`) bunlarla boyanır (`selvili.test.ts` bunu denetler).
@@ -134,7 +236,9 @@ Bilinmesi gerekenler:
 - Canlandırmayı kare kare görmek için: sayfaya `requestAnimationFrame` ve `performance.now` yerine elle ilerleyen bir saat konur (Playwright `page.clock`), her karede ekran görüntüsü alınır. Gerçek zamanlı ekran görüntüsü kareleri atlar, yanıltır.
 - 3B motorun ayrıntılı notları (gerçekçilik, sarım ve NaN kuralları, yürüyüş, su) motorla birlikte kaldırıldı; gerekirse git geçmişinde `render3d/` silinmeden önceki commit'te durur.
 
-## 6. Sıradaki işler (içerik ve denge ağırlıklı)
+## 6. Yapılmış işlerin ayrıntısı
+
+Yeni iş buradan seçilmez: sıra [YOL_HARITASI.md](YOL_HARITASI.md)'dedir.
 
 Hiçbiri görüntü motoruna dokunmayı gerektirmez.
 
@@ -146,7 +250,7 @@ Hiçbiri görüntü motoruna dokunmayı gerektirmez.
 6. ~~**Yeni mahalle**~~ — yapıldı (Aralık 2026): **Selvili** (x 84–119). Has Fırın (girilebilir, fırıncı Kadir), Selvili Çifte Hamamı (yıkanma ₺30, kese köpük ₺55: üşümeyi alır, moral ve sağlık verir, gribi bir gün kısaltır), Selvili Muhtarlığı (haftalık çay → nüfuz; eli dara ayda ₺150 nakit yardım; sobalı fakir eve kışta bir kez 250 kg kömür), Lale/Selvi/Çınar apartmanları, Yokuş Han, Selvi Yokuşu. Salı Pazarı: sekiz tezgâh, üçü pazarcı (Bayram, Zeliha'nın gözlemesi, Kâmil), salı 07:30–18:00; alışverişi seven mahalleli o gün pazara gider. Erzak: pazardan ₺24, bakkaldan ₺35 (7 öğün, en çok 21); evde ocağın başında **E** ile pişer (açlık −62, 25 dk). Işıklı halı saha (akşam 18:00–23:30, karda kapalı, ₺15, 75 dk): güç, moral, birlikte oynayanlarla yakınlık; maç seven gençler akşamları sahada koşturur. Tramvay iki durak uzadı (Pazaryeri, Selvili; tur 70 dk). Dokuz yeni komşu (biyografi + kendi lafları). Polis devriyesi Selvili'yi de dolaşır, kurye Barış iki mahalleyi arşınlar.
    Selvili'de ev: Lale Apartmanı'nda kiralık 2+1 (₺1.450, kombili; emlakçıda 5. kiralık, `tier 4`). Ev sıraları kayıtlarda numara olarak durduğu için yeni ev sona eklendi; konfor sırası `map.ts: comfortOf` ile ayrı tutulur (Lale, deniz gören 2+1 ile aynı konforda). Salı sabahı 10:00'a kadar pazarcıya "Tezgâha yardım edeyim mi?" denebilir: öğlene kadar 4 saat, ₺40, haftada bir. Halı sahada oynayanlar koşar (2,3 kat hız). Pazar tezgâhlarındaki mallar yalnız salı pazar saatlerinde görünür (2B `props.ts: setMarket`, 3B hareketli katmanda `stallGoods`).
 7. ~~**Erişilebilirlik ve dokunmatik**~~ — yapıldı (Aralık 2026): oyun klavyesiz oynanır. Yere dokun/tıkla → oraya yürür; ekrandaki istem ("Rıza Usta ile konuş") bir düğmedir; alt çubuktaki etkileş/defter/cep/hayat/karanlık işler düğmeleri tuşlarla aynı işi yapar (`ui/app.ts: press`). Telefonda (≤860 px) çubuk tam genişlikte, akış tek satır, bölge adı ve istem üst üste binmez. Tarayıcı botu telefon görünümünde dokunarak yürür, konuşur, defteri ve Hayat'ı açar (`checks.touch`). Koşmak dokunmatikte yoktur (yere dokununca zaten koşarak gider).
-8. **Tarayıcı sınaması:** Açık kalan: gerçek Safari'de (Mac/iPhone) ve Firefox'ta elle bir tur.
+8. **Tarayıcı sınaması:** `tour.mjs` WebKit, Firefox ve Chromium'da baştan sona koşar. Açık kalan: gerçek iPhone'da elle bir tur (çentik, Safari çubukları, paylaşma menüsü, sesin uyanması).
 9. ~~**Gerçekçilik**~~ — vazgeçildi (18 Aralık 2026). Sahibi "GTA gerçekçiliği" yönünü bıraktı; 3B görünüm kaldırıldı.
 10. ~~**Yeni görsel yön**~~ — yapıldı (18 Aralık 2026). Sahibinin kararları: düz üstten 3/4 görünüm, **piksel sanatı** ("son kararım"), koyu neon gece paleti, cam HUD; mekân içleri **tamamen üstten** (arka duvar şeridi yok), duvar yazıları odanın içindeki tabela ve panolarda, girişte çatı **yavaşça** kaybolur. Bugün nasıl çalıştığı 0. bölümde (B aşaması)
    ve `TECHNICAL_SPEC.md`'de yazar; ilk çizim (eğrili, `iso.ts`/`props.ts`/`people.ts`) 23 Aralık 2026'da silindi. Değişmeyenler:
