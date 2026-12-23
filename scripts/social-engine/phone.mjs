@@ -10,8 +10,12 @@ const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar 
 
 /** Everything wrong with the page as it stands, once whatever is sliding in has arrived. */
 export const audit = async () => {
-  const moving = document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime));
-  await Promise.race([Promise.all(moving.map((a) => a.finished.catch(() => 0))), new Promise((ok) => setTimeout(ok, 2500))]);
+  for (let i = 0; i < 5; i++) {
+    void document.body.offsetWidth; // a class set a moment ago counts too: WebKit does not work its styles out by itself here
+    const moving = document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime));
+    if (!moving.length) break;
+    await Promise.race([Promise.all(moving.map((a) => a.finished.catch(() => 0))), new Promise((ok) => setTimeout(ok, 2500))]);
+  }
   const bad = [],
     seen = (e) => {
       const r = e.getBoundingClientRect(),
