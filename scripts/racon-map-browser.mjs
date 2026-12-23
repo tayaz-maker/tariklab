@@ -379,6 +379,43 @@ try {
     await nav("kasa");
     assert.equal((await wide("behind-a-screen")).kip, "bant");
     await page.screenshot({ path: `${out}/${scenario}-band.png` });
+    // people on the street may talk, but a bubble covers neither the header, nor the title, nor a street plate
+    let spoken = 0;
+    for (const id of width === 1440 ? ["olaylar", "hayat", "harita"] : ["olaylar", "adamlar", "hayat"]) {
+      await nav(id);
+      await page
+        .waitForFunction(() => document.querySelector(".mh-agiz").style.display !== "none", null, { timeout: 15000 })
+        .catch(() => {});
+      const talk = await page.evaluate(async () => {
+        // the title slides in when a screen opens; it is measured where it comes to rest
+        await Promise.all([...document.querySelectorAll("#stage h1")].flatMap((e) => e.getAnimations()).map((a) => a.finished));
+        document.querySelectorAll(".cl-pulse,.cl-band").forEach((e) => e.remove());
+        window.TarikCanlilik.talkNow();
+        const bubble = document.querySelector(".cl-bubble");
+        if (!bubble) return null;
+        bubble.style.animation = "none";
+        const range = document.createRange(),
+          r = bubble.getBoundingClientRect();
+        const words = [...document.querySelectorAll("#stage :is(.ust,.harita-bas) > *")].map((e) => {
+          range.selectNodeContents(e);
+          return range.getBoundingClientRect();
+        });
+        const parts = [...document.querySelectorAll(".top :is(.ust-dugme,.brand,.meta > *,.btn),#mahalle .rm-node")].map((e) =>
+          e.getBoundingClientRect(),
+        );
+        return {
+          inside: r.left >= 0 && r.right <= innerWidth,
+          covered: [...words, ...parts].filter(
+            (t) => t.width && r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top,
+          ).length,
+        };
+      });
+      if (!talk) continue;
+      spoken += 1;
+      assert.deepEqual(talk, { inside: true, covered: 0 }, `${scenario}: bubble on ${id}`);
+    }
+    assert.ok(spoken > 0, "somebody speaks on at least one screen");
+    results.push({ scenario, phase: "speech", spoken });
     // losing the graphics card must never cost the player the map
     await nav("harita");
     await page.evaluate(() => {

@@ -6036,6 +6036,8 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     app.dataset.kip = kip;
     app.dataset.menu = UI.mode === "play" ? "" : UI.menu || "home";
     if (kip === "sahne") app.dataset.sinema = "1"; else delete app.dataset.sinema;
+    var hava = S ? havaDurumu() : {};
+    app.dataset.hava = hava.yagmur ? "yagmur" : hava.karYagiyor ? "kar" : "";
     if (!window.RaconMahalle) return;
     var sel = S && (UI.streetId || S.streetHome);
     window.RaconMahalle.guncelle({

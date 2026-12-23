@@ -203,6 +203,36 @@ test("scene model: six streets with finite numbers on every map layer, and a sta
   for (const id of g.json("NAV.map(function(n){return n.id})").concat(["mahalleler", "ekip", "masa"])) assert.ok(EKRAN_DURAK[id], id);
 });
 
+test("street talk: lines that fit two rows, the real weekday, and the rain that is drawn", () => {
+  let profil = null;
+  const kopya = new Function("window", "document", read("public/games/shared/canlilik/racon.js"));
+  kopya({ TarikCanlilik: { start: (x) => (profil = x) }, innerWidth: 1440 }, {});
+  const sozler = profil.bubbles.lines;
+  // two rows of the phone's bubble: BALON in mahalle.js counts on it
+  for (const l of sozler)
+    for (const d of ["tr", "en", "pl"]) assert.ok(l[d] && l[d].length <= 42, `${d}: ${l[d]}`);
+  const oku = (damga, hava) => {
+    const ctx = { turn: 7, m: {} };
+    profil.read(ctx, { text: (x) => x, $: (q) => (q === "#app" ? { dataset: { hava } } : damga), $$: () => [] });
+    return ctx;
+  };
+  const cuma = sozler.find((l) => /Yarın Cuma/.test(l.tr));
+  for (const [damga, olur] of [["H7 · PER", true], ["W7 · THU", true], ["T7 · CZW", true], ["H7 · PZT", false], ["W7 · FRI", false], ["T7 · NIE", false]])
+    assert.equal(cuma.when(oku(damga, "")), olur, damga);
+  const islak = sozler.find((l) => /Islandık/.test(l.tr));
+  assert.deepEqual(["yagmur", "kar", ""].map((h) => islak.when(oku("H7 · SAL", h))), [true, false, false]);
+  const g = oyun();
+  const say = {};
+  for (let gun = 1; gun <= 7 * 20; gun++) {
+    g.ev(`S.week=${Math.ceil(gun / 7)};S.day=${((gun - 1) % 7) + 1};S.flags.bugun=${gun % 13 ? '"Hava açık."' : '"Yağmur başladı."'};mahalleyeSoyle();`);
+    const hava = g.ev('document.getElementById("app").dataset.hava');
+    const model = g.json("havaDurumu()");
+    assert.equal(hava, model.yagmur ? "yagmur" : model.karYagiyor ? "kar" : "");
+    say[hava] = (say[hava] || 0) + 1;
+  }
+  assert.ok(say.yagmur && say.kar && say[""], JSON.stringify(say));
+});
+
 test("a save written by the previous version opens, keeps its life and plays on", () => {
   const ham = gunzipSync(readFileSync(join(root, "scripts/fixtures/racon-v1-save.json.gz"))).toString("utf8");
   const eski = JSON.parse(ham.startsWith("{") ? ham : ham.slice(ham.indexOf("{")));
