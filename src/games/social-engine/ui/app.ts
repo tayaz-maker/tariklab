@@ -52,11 +52,11 @@ import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, learnPerk, levelNeed, perk
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 /** The same, with the die drawn as this game draws it and not as the device would. */
-const rich = (s: string): string => esc(s).replace(/🎲 ?/gu, `${icon("zar", 1)}<span class="vh">🎲</span> `);
+const rich = (s: string): string => esc(s).replace(/🎲 ?/gu, `${icon("zar", 1)}<span class="hush">🎲</span> `);
 /** A line one can press, with the odds of its roll in a box of their own at the end. */
 const withOdds = (label: string): string => {
   const [, says, odds] = /^(.*?)(?:\s{2}🎲 (.*))?$/su.exec(label)!;
-  return esc(says) + (odds ? `<em class="odds"><span class="vh">🎲 </span>${esc(odds)}</em>` : "");
+  return esc(says) + (odds ? `<em class="odds"><span class="hush">🎲 </span>${esc(odds)}</em>` : "");
 };
 const TICK_MS = 1000 / TPM;
 const qa = new URLSearchParams(location.search).get("qa") === "1";
@@ -664,7 +664,7 @@ function frame(now: number): void {
         speaking = now - callAt < t.length * 34;
       if (cv && n) drawFace(cv, faceLook(n.id, n.look), moodOf(t, ""), speaking ? [1, 2, 1, 0][Math.floor(now / 85) % 4] : 0, !speaking && (now / 3100) % 1 < 0.05);
     }
-    pointWay(w);
+    pointWay(w, now);
     autosave(w);
   }
   requestAnimationFrame(frame);
@@ -922,8 +922,17 @@ function goWhere(w: World): string {
   const n = lead?.npc ? w.npcs.find((q) => q.id === lead!.npc) : undefined;
   return n ? (w.player.met[n.id] ? n.title : "hedefe") : lead?.svc ? (SVC_SHORT[lead.svc] ?? "hedefe") : "hedefe";
 }
+/** How far down the cards reach on either side of a phone held upright: what is drawn over the street keeps clear of them. */
+let cards = { at: -1e9, left: 0, right: 0 };
+function cardsEnd(now: number): { left: number; right: number } {
+  if (now - cards.at > 300) {
+    const foot = (id: string): number => ($(id).hidden ? 0 : $(id).getBoundingClientRect().bottom);
+    cards = { at: now, left: Math.max(...["need", "goal", "job", "ping", "arrange", "feed"].map(foot)), right: foot("mini-open") };
+  }
+  return cards;
+}
 /** An arrow at the edge of the picture towards the next goal, while it is out of sight. */
-function pointWay(w: World): void {
+function pointWay(w: World, now: number): void {
   const el = $("way"),
     to = showWay && !panel && !photo && !w.convo && !w.fight && !w.player.sleepUntil ? lead?.at : undefined;
   if (!to) {
@@ -937,7 +946,7 @@ function pointWay(w: World): void {
     touch = touching(),
     low = innerHeight < 480,
     // the middle of the screen the cards and buttons leave free
-    [l, r, t, b] = touch ? (low ? [190, 130, 40, 70] : [34, 34, 190, 262]) : [60, 60, 70, 110],
+    [l, r, t, b] = touch ? (low ? [190, 130, 40, 70] : [34, 34, Math.max(190, 30 + cardsEnd(now)[dx > innerWidth * 0.1 ? "right" : "left"]), 262]) : [60, 60, 70, 110],
     x0 = l - innerWidth / 2,
     x1 = innerWidth / 2 - r,
     y0 = t - innerHeight / 2,
@@ -960,8 +969,12 @@ function pointWay(w: World): void {
 
 /** Words across the top of the picture for a moment: a new street, a first morning. */
 function caption(text: string, over = ""): void {
-  $("area").innerHTML = `${over ? `<small>${esc(over)}</small>` : ""}${esc(text)}`;
-  areaUntil = performance.now() + (over ? 4200 : 2600);
+  const el = $("area"),
+    now = performance.now(),
+    { left, right } = cardsEnd(now);
+  el.innerHTML = `${over ? `<small>${esc(over)}</small>` : ""}${esc(text)}`;
+  el.style.top = touching() && innerHeight >= 480 && right > 0 ? `${Math.round(Math.max(left, right)) + 12}px` : "";
+  areaUntil = now + (over ? 4200 : 2600);
 }
 
 function talkUi(w: World, now: number): void {
@@ -1308,8 +1321,8 @@ function openPanel(name: string, tab = "goals"): void {
     return;
   } else if (name === "pause") {
     el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
-      <div class="menu"><button class="primary" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="map">Harita</button><button data-a="photo">Fotoğraf modu</button><button data-a="share">Bir ömür Daramcık</button><button data-a="help">Nasıl oynanır</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="music" aria-pressed="${audio.musicOn()}">Müzik: ${audio.musicOn() ? "açık" : "kapalı"}</button><button data-a="way" aria-pressed="${showWay}">Yol işareti: ${showWay ? "açık" : "kapalı"}</button><button data-a="harsh" aria-pressed="${isHarsh()}" title="18+: Kaan, Cemo ve Sedat Reis küfürlü konuşur">Sert dil: ${isHarsh() ? "açık" : "kapalı"}</button><button data-a="quit">Ana menü</button></div>
-      <h3>Görüntünün boyu</h3><div class="menu"><button data-z="out" aria-label="Uzaklaş">−</button><button data-z="reset">Eski boyu</button><button data-z="in" aria-label="Yaklaş">+</button></div></div>`;
+      <div class="menu even"><button class="primary wide" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="map">Harita</button><button data-a="help">Nasıl oynanır</button><button class="half" data-a="photo">Fotoğraf modu</button><button class="half" data-a="share">Bir ömür Daramcık</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="music" aria-pressed="${audio.musicOn()}">Müzik: ${audio.musicOn() ? "açık" : "kapalı"}</button><button data-a="way" aria-pressed="${showWay}">Yol işareti: ${showWay ? "açık" : "kapalı"}</button><button data-a="harsh" aria-pressed="${isHarsh()}" title="18+: Kaan, Cemo ve Sedat Reis küfürlü konuşur">Sert dil: ${isHarsh() ? "açık" : "kapalı"}</button><button class="wide" data-a="quit">Ana menü</button></div>
+      <h3>Görüntünün boyu</h3><div class="menu even three"><button data-z="out" aria-label="Uzaklaş">−</button><button data-z="reset">Eski boyu</button><button data-z="in" aria-label="Yaklaş">+</button></div></div>`;
   } else if (name === "map") {
     el.innerHTML = `<div class="sheet card city"><h2>Harita</h2><p>Gitmek istediğin yere dokun; karakterin yürür.</p>
       <div class="city-scroll"><canvas id="city"></canvas></div>

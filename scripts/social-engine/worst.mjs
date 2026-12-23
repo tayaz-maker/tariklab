@@ -253,8 +253,8 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
 export async function worstMust(browser, base, out) {
   const r = await worstChecks(browser, base, out, undefined, [[320, 568], [667, 375], [1440, 810]]);
   for (const [name, q] of Object.entries(r)) {
-    assert.deepEqual(q.problems, [], `${name}: ${q.looked} looks`);
-    assert.deepEqual(q.errs, [], name);
+    assert.deepEqual(q.problems, [], `${name}, ${q.problems.length} things in ${q.looked} looks: ${q.problems.slice(0, 5).join(" | ")}`);
+    assert.deepEqual(q.errs, [], `${name}: ${q.errs.join(" | ")}`);
   }
   return Object.fromEntries(Object.entries(r).map(([k, q]) => [k, q.looked]));
 }

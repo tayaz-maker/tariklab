@@ -6,6 +6,8 @@
 // Under sixty days the table goes by the week and shows what was gained since the first morning: `balance.mjs all 60 35`
 // shows where quick money and slow money part.
 // Lives already in the output file are not played again, so a long run can be stopped and taken up where it was left.
+// SE_PART=2/10 plays only the third tenth and draws nothing: ten machines share the lives, their files are put one after
+// another, and the same command without SE_PART finds nothing left to play and draws the table.
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
@@ -23,6 +25,8 @@ const read = () => (existsSync(out) ? readFileSync(out, "utf8").split("\n").filt
 const have = new Set(read().map((r) => `${r.path}:${r.seed}`)),
   todo = [];
 for (let s = 1; s <= Number(seeds); s++) for (const p of paths) if (!have.has(`${p}:${s}`)) todo.push([p, s]);
+const [part, parts] = (process.env.SE_PART ?? "0/1").split("/").map(Number);
+if (parts > 1) todo.splice(0, todo.length, ...todo.filter((_, i) => i % parts === part));
 let done = 0;
 const started = Date.now();
 async function hand() {
@@ -44,6 +48,7 @@ async function hand() {
   }
 }
 await Promise.all(Array.from({ length: Math.max(1, Math.min(availableParallelism(), todo.length || 1)) }, hand));
+if (parts > 1) process.exit(0);
 
 const quantile = (v, q) => {
     const s = [...v].sort((a, b) => a - b),
