@@ -2,21 +2,6 @@
  "surum": 1,
  "aciklama": "FETRET arayüz takımı: çevrilmiş dosyaların ham kaynakları (ham dosyalar depoda değildir; ham7 PR #400, ham12 PR #410).",
  "dosyalar": {
-  "ayrac.1.webp": {
-   "kaynak": [
-    "ham7/ayrac.1.png"
-   ],
-   "kaynakSha256": [
-    "e5c429340eef85f1bd056eae645a2d0ed7066634b925aa65bdd89b449b95de90"
-   ],
-   "bayt": 24666,
-   "arac": "Grok Imagine",
-   "uretimTarihi": "2026-12-07",
-   "boyut": [
-    720,
-    104
-   ]
-  },
   "banner.aile.webp": {
    "kaynak": [
     "ham7/banner.aile.png"
@@ -439,21 +424,6 @@
     "piyade",
     "suvari",
     "ulak"
-   ]
-  },
-  "kose.webp": {
-   "kaynak": [
-    "ham7/kose.panel.1.png"
-   ],
-   "kaynakSha256": [
-    "84f4ea2b1d62e2c7831fd51e347dc7f60a8918d1b32fc026ba853e1d1349c568"
-   ],
-   "bayt": 19932,
-   "arac": "Grok Imagine",
-   "uretimTarihi": "2026-12-07",
-   "boyut": [
-    200,
-    223
    ]
   }
  }

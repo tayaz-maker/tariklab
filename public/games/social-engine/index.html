@@ -2,11 +2,12 @@
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#111a2b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d0718" />
+    <meta name="color-scheme" content="dark" />
     <meta name="robots" content="noindex" />
     <title>SOCIAL ENGINE · DARAMCIK</title>
-    <link rel="stylesheet" href="./styles-08a04c7189a6.css" />
+    <link rel="stylesheet" href="./styles-2472f89eab1c.css" />
     <link rel="stylesheet" href="../shared/canlilik/canlilik.css" />
     <script src="../shared/canlilik/motor.js" defer></script>
     <script src="../shared/canlilik/social-engine.js" defer></script>
@@ -17,40 +18,50 @@
 
       <section id="hud" hidden>
         <div class="leftcol">
-        <div class="card clock" aria-live="off">
-          <div class="sub district" id="hud-district">DARAMCIK</div>
-          <div class="time" id="clock">07:00</div>
-          <div class="sub" id="date">18 Nisan 2017 · Salı</div>
-          <div class="sub" id="weather">Açık</div>
-          <div class="sub ferry" id="ferry"></div>
+          <div class="card clock" aria-live="off">
+            <i data-i="gunes" id="sky"></i>
+            <div>
+              <div class="time" id="clock">07:00</div>
+              <div class="sub" id="date">18 Nisan 2017 · Salı</div>
+              <div class="sub" id="weather">Açık</div>
+              <div class="sub district" id="hud-district">DARAMCIK</div>
+              <div class="sub ferry" id="ferry"></div>
+            </div>
+          </div>
+          <div class="side"><div class="card goal" id="goal"></div><div class="card goal job" id="job" hidden></div></div>
+          <div id="feed" class="feed" aria-live="polite"></div>
         </div>
-        <div class="side"><div class="card goal" id="goal"></div><div class="card goal job" id="job" hidden></div></div>
-        </div>
-        <div class="card me">
-          <div class="row"><b id="hud-name">Deniz</b><span id="money">₺850</span></div>
-          <button type="button" class="lvl" id="hud-level" data-key="KeyK" title="Yetenekler (K)"></button>
-          <label>Tokluk<span class="bar"><i id="bar-food"></i></span></label>
-          <label>Enerji<span class="bar"><i id="bar-energy"></i></span></label>
-          <label>Sağlık<span class="bar"><i id="bar-health"></i></span></label>
-          <label>Moral<span class="bar"><i id="bar-mood"></i></span></label>
-          <div class="bag" id="bag" hidden></div>
-          <div class="wanted" id="wanted" role="status" hidden></div>
+        <div class="rightcol">
+          <div class="card me">
+            <div class="row"><b id="hud-name">Deniz</b><span id="money">₺850</span></div>
+            <button type="button" class="lvl" id="hud-level" data-key="KeyK" title="Yetenekler (K)"></button>
+            <div class="needs">
+              <label class="need" title="Tokluk"><i data-i="tokluk"></i><em>Tokluk</em><span class="bar"><i id="bar-food"></i></span></label>
+              <label class="need" title="Enerji"><i data-i="enerji"></i><em>Enerji</em><span class="bar"><i id="bar-energy"></i></span></label>
+              <label class="need" title="Sağlık"><i data-i="saglik"></i><em>Sağlık</em><span class="bar"><i id="bar-health"></i></span></label>
+              <label class="need" title="Moral"><i data-i="moral"></i><em>Moral</em><span class="bar"><i id="bar-mood"></i></span></label>
+            </div>
+            <div class="wanted" id="wanted" role="status" hidden></div>
+            <div class="bag" id="bag" hidden></div>
+          </div>
+          <button type="button" class="card mini" id="mini-open" data-key="KeyM" aria-label="Haritayı aç" title="Harita (M)"><canvas id="mini" aria-hidden="true"></canvas><span id="mini-label">İskele Meydanı</span></button>
         </div>
         <div id="area" class="area" aria-live="polite"></div>
-        <div id="feed" class="feed" aria-live="polite"></div>
-        <button type="button" id="prompt" class="prompt" hidden></button>
         <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-        <div class="card mini"><canvas id="mini" width="372" height="204" aria-hidden="true"></canvas><span id="mini-label">İskele Meydanı</span></div>
         <div class="zoom" id="zoom" role="group" aria-label="Yakınlaştırma"><button type="button" data-z="in" title="Yaklaş (+)" aria-label="Yaklaş">+</button><button type="button" data-z="reset" title="Eski boyu (0)" aria-label="Eski boyuna döndür">◎</button><button type="button" data-z="out" title="Uzaklaş (−)" aria-label="Uzaklaş">−</button></div>
+        <div id="stick" class="stick" aria-hidden="true"><div class="ring"><b></b></div></div>
+        <button type="button" id="prompt" class="prompt" hidden></button>
         <nav class="keys" aria-label="Oyun araçları">
-          <span><kbd>WASD</kbd> yürü</span><span><kbd>Shift</kbd> koş</span><span><kbd>+</kbd><kbd>−</kbd> yakınlaş</span><button type="button" data-key="KeyE"><kbd>E</kbd> etkileş</button>
-          <button type="button" data-key="KeyJ"><kbd>J</kbd> defter</button><button type="button" data-key="KeyC"><kbd>C</kbd> cep</button><button type="button" data-key="KeyH"><kbd>H</kbd> hayat</button><button type="button" data-key="KeyK"><kbd>K</kbd> yetenek</button><button type="button" data-key="KeyF"><kbd>F</kbd> karanlık işler</button>
-          <button type="button" id="menu-button" data-a="pause"><kbd>Esc</kbd> Menü</button>
+          <button type="button" data-key="KeyJ"><i data-i="defter"></i><span>Defter</span><kbd>J</kbd></button>
+          <button type="button" data-key="KeyC"><i data-i="cep"></i><span>Cep</span><kbd>C</kbd></button>
+          <button type="button" data-key="KeyH"><i data-i="hayat"></i><span>Hayat</span><kbd>H</kbd></button>
+          <button type="button" data-key="KeyM"><i data-i="harita"></i><span>Harita</span><kbd>M</kbd></button>
+          <button type="button" id="menu-button" data-a="pause"><i data-i="menu"></i><span>Menü</span><kbd>Esc</kbd></button>
         </nav>
       </section>
 
       <section id="talk" class="talk" hidden role="dialog" aria-label="Konuşma">
-        <canvas id="portrait" width="144" height="144" aria-hidden="true"></canvas>
+        <canvas id="portrait" width="36" height="36" aria-hidden="true"></canvas>
         <div class="talk-body">
           <div class="talk-head"><b id="talk-name"></b><span id="talk-role"></span><em id="talk-rel"></em></div>
           <p id="talk-text"></p>
@@ -65,12 +76,10 @@
 
       <section id="photo" class="photo" hidden aria-label="Fotoğraf modu">
         <label>Saat <input id="photo-tod" type="range" min="0" max="1435" step="5" aria-label="Günün saati" /><b id="photo-clock">12:00</b></label>
-        <div class="seg" id="photo-weather" role="group" aria-label="Hava"><button data-w="clear">Açık</button><button data-w="cloudy">Bulutlu</button><button data-w="rain">Yağış</button></div>
-        <div class="seg" id="photo-season" role="group" aria-label="Mevsim"><button data-s="0">Takvim</button><button data-s="1">İlkbahar</button><button data-s="2">Yaz</button><button data-s="3">Sonbahar</button><button data-s="4">Kış</button></div>
-        <button id="photo-people" aria-pressed="true" title="Mahalleliyi göster ya da gizle">İnsanlar</button>
-        <button id="photo-save" class="primary">Kaydet</button>
-        <button id="photo-exit">Çık</button>
-        <span class="hint">WASD ile gez · tekerlekle yaklaş · Esc ile çık</span>
+        <div class="seg" id="photo-weather" role="group" aria-label="Hava"><button type="button" data-w="clear">Açık</button><button type="button" data-w="cloudy">Bulutlu</button><button type="button" data-w="rain">Yağış</button></div>
+        <div class="seg" id="photo-season" role="group" aria-label="Mevsim"><button type="button" data-s="0">Takvim</button><button type="button" data-s="1">Bahar</button><button type="button" data-s="2">Yaz</button><button type="button" data-s="3">Güz</button><button type="button" data-s="4">Kış</button></div>
+        <div class="seg last"><button type="button" id="photo-people" aria-pressed="true" title="Mahalleliyi göster ya da gizle">İnsanlar</button><button type="button" id="photo-save" class="primary">Kaydet</button><button type="button" id="photo-exit">Çık</button></div>
+        <span class="hint"></span>
       </section>
 
       <section id="panel" class="panel" hidden role="dialog" aria-modal="true"></section>
@@ -78,52 +87,59 @@
       <section id="title" class="title">
         <div class="brand">
           <p class="eyebrow">TarikLab · yaşayan bir mahalle</p>
-          <h1 aria-label="SOCIAL ENGINE">SOCIAL<br />ENGINE</h1>
+          <h1><canvas id="logo" aria-hidden="true"></canvas><span class="vh">SOCIAL ENGINE</span></h1>
           <h2 class="welcome">Mahalleye hoş geldin.</h2>
           <p class="place">DARAMCIK <span>İskele Meydanı</span></p>
           <p class="pitch">18 Nisan 2017. Vapur yanaşır, çay demlenir, kediler tezgâhın önünde bekler. Mahalle sensiz de yaşıyor; iyi de olabilirsin kötü de, bu hayat senin.</p>
           <div class="menu" id="menu">
-            <button id="new" class="primary" disabled>Yeni hayat</button>
-            <button id="continue" disabled>Devam et</button>
+            <button type="button" id="new" class="primary" disabled>Yeni hayat</button>
+            <button type="button" id="continue" disabled>Devam et</button>
           </div>
           <p class="note" id="boot">Mahalle uyanıyor…</p>
         </div>
-        <form id="creator" class="creator card" hidden autocomplete="off">
-          <h2>Kimsin?</h2>
-          <div class="creator-grid">
-            <canvas id="preview" width="220" height="300" aria-hidden="true"></canvas>
-            <div class="fields">
-              <label class="field">Karakter adı<input id="name" name="name" maxlength="16" value="" placeholder="Adın" required /></label>
+        <form id="creator" class="creator card" hidden autocomplete="off" novalidate>
+          <header class="creator-head"><h2 id="creator-title">Adın ne?</h2><ol id="creator-steps" class="dots" aria-hidden="true"></ol></header>
+          <div class="creator-body">
+            <canvas id="preview" width="40" height="54" aria-hidden="true"></canvas>
+            <div class="step" data-step="ad">
+              <label class="field">Karakter adı<input id="name" name="name" maxlength="16" value="" placeholder="Adın" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" required /></label>
+              <button type="button" id="quick" class="primary big"><b>Rastgele başla</b><small>Kaderini mahalle seçsin, hemen sokağa çık</small></button>
+              <button type="button" id="rpg-roll" class="ghost">Rastgele doldur</button>
+            </div>
+            <div class="step" data-step="gorunus" hidden>
               <div class="field">Ten<div class="swatches" data-k="skin"></div></div>
               <div class="field">Saç<div class="swatches" data-k="hair"></div></div>
               <div class="field">Saç biçimi<div class="swatches text" data-k="style"></div></div>
               <div class="field">Üst<div class="swatches" data-k="top"></div></div>
               <div class="field">Alt<div class="swatches" data-k="bottom"></div></div>
             </div>
-          </div>
-          <div class="past">
-            <label class="field">Geçmişin<select id="origin"></select></label>
-            <label class="field">İnancın<select id="faith"></select></label>
-            <label class="field">Yaşın<input id="age" type="number" min="18" max="70" placeholder="rastgele" inputmode="numeric" /></label>
-          </div>
-          <p class="origin-text" id="origin-text"></p>
-          <div class="rpg-pick">
-            <h3>Huyların <small id="trait-left"></small></h3>
-            <div class="traits" id="traits" role="group" aria-label="Huylar"></div>
-            <p class="trait-text" id="trait-text"></p>
-            <h3>Niteliklerin <small id="free-left"></small></h3>
-            <div class="attrs" id="attrs"></div>
-            <button type="button" id="rpg-roll" class="ghost">Rastgele doldur</button>
+            <div class="step" data-step="gecmis" hidden>
+              <label class="field">Geçmişin<select id="origin"></select></label>
+              <p class="origin-text" id="origin-text"></p>
+              <label class="field">İnancın<select id="faith"></select></label>
+              <label class="field">Yaşın<input id="age" type="number" min="18" max="70" placeholder="rastgele" inputmode="numeric" enterkeyhint="done" /></label>
+            </div>
+            <div class="step" data-step="huy" hidden>
+              <h3>Huyların <small id="trait-left"></small></h3>
+              <div class="traits" id="traits" role="group" aria-label="Huylar"></div>
+              <p class="trait-text" id="trait-text"></p>
+            </div>
+            <div class="step" data-step="nitelik" hidden>
+              <h3>Niteliklerin <small id="free-left"></small></h3>
+              <div class="attrs" id="attrs"></div>
+            </div>
+            <div class="step" data-step="ozet" hidden><div id="creator-sum" class="sum"></div></div>
           </div>
           <p class="error" id="creator-error" role="alert"></p>
-          <div class="menu">
-            <button type="submit" class="primary" id="start">Hikâyene başla</button>
+          <div class="menu creator-foot">
             <button type="button" id="creator-back">Geri</button>
+            <button type="button" class="primary" id="creator-next">İleri</button>
+            <button type="submit" class="primary" id="start" hidden>Hikâyene başla</button>
           </div>
         </form>
         <footer>Yetişkin, kurgusal karakterler · Tek oyunculu · Kayıtlar bu tarayıcıda saklanır</footer>
       </section>
     </main>
-    <script type="module" src="./app-c11dd5448281.js"></script>
+    <script type="module" src="./app-6e6897936c09.js"></script>
   </body>
 </html>

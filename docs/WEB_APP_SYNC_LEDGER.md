@@ -2475,6 +2475,49 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/fetret-harita-kabartma.test.mjs`, `scripts/fetret-harita-kabartma-browser.mjs` (desktop, phone, three languages, flat fallback, context loss), `scripts/fetret-harita-tuval-browser.mjs`, the FETRET browser games and the phone matrix in TR, EN and PL.
 - Native follow-up: yes, if FETRET gets a standalone build (needs WebGL2 in the web view, or it shows the flat map).
 
+## 2026-12-23 — FETRET: the clock no longer freezes the map
+
+- **What:** game days are computed ahead in a web worker (`arayuz/gun-isci.js`, logic in `gun-zinciri.js`) and the page only adopts the finished day; the news, the map, the brother strip and the side panel refresh in separate frames (`arayuz/v2/is-kuyrugu.js`). The search for country name positions runs in its own worker (`arayuz/kabartma/ad-isci.js`).
+- **Panel:** patched in place (only changed rows), at most every 0.9 s while the clock runs, not drawn at all while the phone drawer is closed.
+- **Autosave:** written when the browser is idle; every reader and the page-hide handler write the pending save first.
+- **Measured on a MacBook with an M2, 3D map:** at clock speed 3 the longest frame went from 65 ms to 21 ms, at top speed from 194 ms to 75-99 ms (what is left are decision windows opening).
+- **Unchanged:** game rules and outcomes (day-by-day identical states are tested for all four princes), saves, save format, texts, sound (none). Without workers, or with `?isci=0`, the old path runs.
+- **Proof:** `scripts/fetret-gun-zinciri.test.mjs`, `scripts/fetret-akicilik-browser.mjs` (in CI).
+- Native follow-up: yes, if FETRET gets a standalone build (the web view must allow module workers, or the old path runs).
+
+## 2026-12-23 — FETRET: new opening screens and a new game interface
+
+- **What:** the default interface of `public/games/fetret/` has a new look and layout, in Turkish, English and Polish. The map is the brightest thing on the screen; everything around it is dark plum with thin gold lines, and parchment is kept for documents that are read (event text, chronicle, final report). Files: `tasarim/gece.css` and `arayuz/v2/{acilis,oyun,icerik,pencere}.css`.
+- **Opening:** the cover fills the screen and, with a graphics card, moves gently (banners, clouds, a lantern; it dawns over "Alternative History"). With a saved game one button continues it. The four princes share one screen with a small map of who starts where.
+- **Game:** one top row on wide screens (prince, seven numbers, clock, menu), ten tabs in a rail on the right, a side panel that can be closed, rivals with portraits under the map. At 1440x900 the map is 10% larger with the panel open and 55% larger with it closed. The decision window shows the uncropped scene, the text on paper and the choices beside it; phones get full-page windows.
+- **Fixed:** on "Alternative History" the prince screen showed the provinces, troops and money of the historical start; it now shows the start of the chosen scenario.
+- **Fonts and art:** Alegreya and Alegreya Sans (OFL 1.1, self-hosted) replace Spectral and Cormorant in the new interface; painted icons are drawn as gold inlay from the same drawings; the walnut window frame, the corner ornament and the divider were removed. Register rows A027, A039, A045, A046.
+- **Unchanged:** game rules, event texts, saves and save format, map, sound (none), the old interface at `?v2=0`, `?harita=v3` and `?harita=v2`.
+- **Proof:** `scripts/fetret-tasarim.test.mjs` (contrast of the night theme), `scripts/fetret-arayuz-v2.test.mjs`, `scripts/fetret-arayuz-v2-browser.mjs` (four full games, every text over the cover measured against real pixels), `scripts/fetret-mobil-matris.mjs` (11 screen sizes in TR, EN and PL).
+- Native follow-up: yes, if FETRET gets a standalone build (the web view must support CSS masks and container queries).
+
+## 2026-12-23 — FETRET: no half-hidden names, no stray hints
+
+- **What:** on the relief map a country or sea name fades out while a few of its letters (half of them for a prince) lie under an interface box (map modes, tools, an open list) and returns when the map moves. The boxes over the map are solid now, so letters no longer shine through. Closing a window with the keyboard gives the focus back to its button without opening that button's hint over the map.
+- **Unchanged:** rules, saves, texts, map data and art.
+- **Proof:** `scripts/fetret-harita-kabartma-browser.mjs` (names against the interface boxes), `scripts/fetret-arayuz-v2-browser.mjs` (decision and menu with the keyboard only).
+- Native follow-up: no.
+
+### 2026-12-23 — Publication note: FETRET (#480) and the merges after it
+
+- Workers Builds refused main `529928c5` (#480, FETRET), `6fde9f69` (#476, SOCIAL ENGINE) and `e7e981c5` (#483, Racon Manager) one after another: several sessions' test runs shared the machines, and each exact-main `ci.yml` run was still going when the build's 15-minute wait ended. All three runs passed afterwards. This docs-only merge publishes the verified tree. No code changed; the release guard still requires this exact SHA's runs to pass.
+
+## 2026-12-23 — FETRET: phones held sideways
+
+- **What:** a phone held sideways now follows the same rules as an upright one: one news balloon at a time, no zoom buttons (pinch, double tap and keys stay), the border note opens from the map key, and the two list buttons sit side by side. A hint that fits neither above nor below its anchor opens beside it at full height, so the order button in a province hint is never cut. The alert box in the side panel puts its button under the text when the panel is narrow. Map names also avoid the map key button.
+- **Unchanged:** rules, saves, texts, art, and every layout wider than a phone.
+- **Proof:** `scripts/fetret-mobil-matris.mjs` (12 screen sizes, 750x342 is new), `scripts/fetret-arayuz-v2-browser.mjs` (one balloon, uncut province hint), `scripts/fetret-harita-kabartma-browser.mjs` (every box over the map is an obstacle). The opening and game screens were also looked at in WebKit 26.5 at Mac, iPhone (both ways) and iPad sizes.
+- Native follow-up: no.
+
+### 2026-12-23 — Publication note: FETRET (#480, #484) and the merges around them
+
+- Workers Builds refused several main commits in a row, the last one `07454a45`: test runs of several sessions shared the machines and `ci.yml` runs of main wait for each other, so the exact-main run was still going when the build's 15-minute wait ended. Its `ci.yml`, `tc-job-start-outcome` and `boardworld-quality` runs passed afterwards. This docs-only merge publishes that verified tree. No code changed; the release guard still requires this exact SHA's runs to pass.
+
 ## 2026-12-22 — ADDICTED v15.2: realism and consistency
 
 - **What:** a realism pass on `public/games/addicted/index.html` after the question "is it realistic enough?".
@@ -2508,4 +2551,45 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Held up, not touched:** the name field (already 16 px), escaping of names, big sums, empty lists, ending titles, the card and its GIF.
 - **Unchanged:** balance, saves, texts, look on other screens (every element's box compared on fifteen screens at four sizes).
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15e.py`. What only a real phone can show is listed in `docs/addicted/README.md` and is not claimed here.
+- Native follow-up: no.
+
+## 2026-12-23 — Racon Manager: living neighbourhood, drawn crew, new screens, crew fit and ten new stories
+
+- **What:** `public/games/racon/` gets a new look on every screen. The six streets are one small 3D model that lives behind the whole page: people, traffic, boats, weather, dusk and night, street plates that name the owner. Each screen looks at its own corner of it; jobs and face-offs are played in the street where they happen; the start screens (menu, nickname on the shop sign, origin, first night) use the same block.
+- **People:** every crew member, rival, shopkeeper and visitor has a drawn portrait that shows tiredness, injury, prison and the player's own rank. Crew cards, a full file per man, comparison and the best-suited jobs.
+- **Rank ceremony and last page:** a new rank opens a full-screen moment with fireworks over the block and says what changed; victory and defeat have a proper closing page.
+- **Rules:** crew fit (two skills per job) moves pay and trouble; street prices and required jobs grow; evidence fades, raids use it up, quiet weeks cool the file; envelopes cost more with rank and are limited; heavy jobs rest two weeks; reputation slows near the top; rivals keep up. Rank thresholds sit in one table that both the engine and the screen read.
+- **Events and texts:** ten new story chains (34 in total), at most two new stories a week, readable echoes, sixteen petitions, more tea talk, orders and day lines; broken Turkish suffixes fixed; papers that need no decision fold into a neighbourhood newspaper; help rewritten.
+- **Languages:** menu, help, ranks and all new controls in Turkish, English and Polish through `scripts/racon-dil/`. The remaining story and log texts follow in the next change. A Polish page could freeze when the lone word "Dolar" bounced between two translation layers; fixed for every game and pinned by a test.
+- **Fallback:** without WebGL2 on a real graphics card, by choice, or after a lost context the plain street map is used (PixiJS or SVG, as before). The view choice is a local key, `tariklab::racon:gorunum`.
+- **Unchanged:** the game's idea, characters, save kind `racon_v1`, the three slots and their keys; a save made by the previous version is a test fixture and plays on. No sound.
+- **Third party:** three.js 0.187.0 and anime.js 5.1.0 (both MIT) as reproducible subsets built by `scripts/racon-vendor-build.mjs`; League Gothic and Courier Prime (SIL OFL 1.1). Register rows A047 to A050, `docs/ip/THIRD_PARTY_NOTICES.md`, credits page.
+- **Proof:** `node --test scripts/racon-*.test.mjs`, `scripts/racon-longrun.mjs`, `scripts/racon-qa.mjs` (clicks through a whole game), the `racon-*-browser.mjs` scripts on source and build (plain map with PixiJS and SVG, living block, context loss, three languages, 320 to 1440 px). Maintenance notes: `docs/racon/YASAYAN-MAHALLE.md`.
+- Native follow-up: yes, if Racon gets a standalone build (the living block needs WebGL2 in the web view, otherwise it shows the plain map).
+
+## 2026-12-23 — Racon Manager: every text in English and Polish
+
+- **What:** stories, papers, refusals, scene lines, tea talk, ledger lines, crew files, the plain map and the decision receipt are now translated; before, an English or Polish reader met Turkish in most papers. Names of people, streets and crews stay Turkish.
+- **How:** one table, `scripts/racon-dil/*.tsv` (about 2,500 rows), feeds `public/games/racon/dil-en.json` and the Polish pack. One row can cover every form of a Turkish case ending.
+- **Guard:** `scripts/racon-dil/kontrol.mjs` plays whole lives through every screen in both languages and lists what is left; a short version runs in `scripts/racon-dil.test.mjs`.
+- **Turkish texts:** raw story ids no longer show in a crew file or the blood feud list; a leftover real district name became the fictional street; the shopkeeper's mood, the police note and the weekly coffeehouse visit read naturally. Saves from before keep their old sentences, which are still translated.
+- **Phone:** the street news card is one line under the top bar and no longer covers the screen title.
+- **Shared files:** 28 Racon-only sentences left the site dictionary (`tlab-i18n.js`, `deep-en-final.js` and its portal copy); the Racon table answers for them now.
+- **Unchanged:** rules, balance, save format, story choices.
+- **Proof:** `node --test scripts/racon-*.test.mjs`, `node scripts/racon-dil/kontrol.mjs`, `scripts/racon-language-browser.mjs` on source and build.
+- Native follow-up: no.
+
+## 2026-12-23 — Racon Manager: the living map under a real pointer, tablets and short laptop screens
+
+- **Map:** the page body lay over the living block and swallowed every click, drag and wheel on it; only the keyboard and the panels worked. The body now lets the pointer through and only the panels take it. A slow device no longer loses a tap, and losing the finger half-way no longer throws.
+- **Street plates:** they make room for the screen title, its line of help and for each other in every camera position, also the small plates of streets outside the frame.
+- **Sideways:** the page can no longer be pushed sideways by the panel that waits beside the screen.
+- **Tablets and narrow windows:** crew cards stand three or four in a row on an upright tablet, the save slot shows the whole face, the header parts never overlap between 901 and 1060 px, the side menu fits without scrolling on screens lower than 820 px, and a chosen map button stays visibly chosen under the mouse.
+- **Small things a robot player with a finger found:** last week's unused "Haftanın hazırlığı" paper now lapses with its week (it piled up and several could be used on one day); the calendar opens the next thing that waits; a stamp never covers a paper's title; a dead man is no longer marked as sulking; on a phone the street news waits for the new-week notice.
+- **Rank ceremony:** a rank won at the end of a job was swallowed by the job's own "Tamam"; it now waits and opens after the job's page. On phones the whole ceremony fits above its button.
+- **Job tickets:** a closed "İş günü" writes its reason on its own line instead of squeezing the crew's names into one word per line; pressure on the receipt is green only when it falls; job names are written in sentence case.
+- **Late game:** the side menu with its three extra screens fits as well; "Çoklu mahalle" is called "Semtler" (it did not fit the phone menu); an empty desk says so and offers a job or the map.
+- **English and Polish:** nine reasons and notices that only closed buttons show were still Turkish; an English count of one is singular ("1 job queued"). A test now reads every such sentence from the code.
+- **Unchanged:** other rules, balance, texts, saves.
+- **Proof:** `racon-map-browser.mjs` now uses a real pointer and touch on the living block; `racon-quality-browser.mjs` checks on every screen that nothing lies on top of a control, and the header at nine widths. Both fail on the previous version.
 - Native follow-up: no.

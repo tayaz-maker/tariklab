@@ -48,7 +48,9 @@ function guvenliDepo() {
 const BILDIRIM_EN_COK = 3; // aynı anda görünen balon
 const BILDIRIM_EN_COK_DAR = 1; // telefonda tek balon: üst üste binen balonlar haritayı örtüyordu; fazlası kuyrukta bekler
 const BILDIRIM_SURESI_DAR = 3400; // telefonda balonlar sırayla görünür: kuyruk uzamasın diye daha kısa
-const bildirimEnCok = () => (window.innerWidth < 600 ? BILDIRIM_EN_COK_DAR : BILDIRIM_EN_COK);
+/** Telefon, dik ya da yatay (v2.css'teki koşullar). */
+const telefonMu = () => window.innerWidth < 600 || window.matchMedia("(max-height: 480px) and (orientation: landscape)").matches;
+const bildirimEnCok = () => (telefonMu() ? BILDIRIM_EN_COK_DAR : BILDIRIM_EN_COK);
 const BILDIRIM_KUYRUK = 6; // bekleyen balon; fazlası gelirse en eskisi düşer
 const BILDIRIM_KENAR = 12; // balon ile pencere ve ekran kenarı arasındaki boşluk (CSS pikseli)
 const BILDIRIM_EN_AZ_EN = 224; // pencerenin yanında balona yetecek en dar yer
@@ -170,7 +172,7 @@ function bildirimAlaniKur(kok, { simdi = () => performance.now() } = {}) {
       el.remove();
       return false;
     }
-    sureler.set(el, { b, zaman: setTimeout(() => kaldir(el), b.sure ?? (window.innerWidth < 600 ? BILDIRIM_SURESI_DAR : BILDIRIM_SURESI)) });
+    sureler.set(el, { b, zaman: setTimeout(() => kaldir(el), b.sure ?? (telefonMu() ? BILDIRIM_SURESI_DAR : BILDIRIM_SURESI)) });
     sonGosterim = simdi();
     return true;
   }
@@ -359,7 +361,8 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     document.documentElement.dataset.ekran = "secim";
     doldur(kok, s.kok);
     window.scrollTo(0, 0);
-    kok.querySelector("h1")?.focus?.();
+    // Her adımın kendi başlığı var; görünen adımınki odaklanır.
+    [...kok.querySelectorAll("h1")].find((x) => x.getClientRects().length)?.focus();
   }
 
   function oyunuKaldir() {
@@ -493,8 +496,10 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     // Üst çubuğun ve alt gezintinin boyu CSS'e: pencere ve çekmece bunların arasına oturur.
     const boyGozlem = new ResizeObserver(() => {
       const kokStil = document.documentElement.style;
-      kokStil.setProperty("--v2-ust-yukseklik", `${Math.ceil(ust.kok.getBoundingClientRect().height)}px`);
-      kokStil.setProperty("--v2-alt-yukseklik", `${Math.ceil(alt.getBoundingClientRect().height)}px`);
+      const [ustKutu, altKutu] = [ust.kok.getBoundingClientRect(), alt.getBoundingClientRect()];
+      kokStil.setProperty("--v2-ust-yukseklik", `${Math.ceil(ustKutu.height)}px`);
+      // Geniş ekranda Zaman Çarkı üst çubuğun sağındadır: ekranın altında şerit yoktur.
+      kokStil.setProperty("--v2-alt-yukseklik", `${altKutu.top < ustKutu.bottom - 1 ? 0 : Math.ceil(altKutu.height)}px`);
       // Çubukların boyu değişince pencere katmanı, onunla da açık pencere yer değiştirir (boyu değişmeden): balon
       // alanı eski yerinde kalıp pencereyi örtmesin diye yeniden ölçülür.
       bildir.yerlestir();

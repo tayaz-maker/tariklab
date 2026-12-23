@@ -19,7 +19,7 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 
 | Dosya | Görev |
 |---|---|
-| `index.html` | Bağımsız sayfa: `tasarim/jetonlar.css`, `tasarim/temel.css`, `v2.css`; modül ön bildirimleri; `lang="tr"` |
+| `index.html` | Bağımsız sayfa: `tasarim/jetonlar.css`, `tasarim/temel.css`, `tasarim/gece.css` (gece teması, K-142), sonra bu klasörün beş biçem dosyası; modül ön bildirimleri; `lang="tr"` |
 | `giris.js` | `?v2=0` ise eski oyuna (`../../index.html`, sorgu ve çapa korunur) yönlendirir; değilse kabuğu yükler (sürüm 1'e dek tersiydi: yalnız `?v2=1` ile açılırdı) |
 | `kabuk.js` | Ekranları kurar (seçim, oyun), bağdaştırıcıya abone olur, saati karede yürütür, bildirimleri gösterir |
 | `durum-adaptoru.js` | **Durumu okuyan ve motoru çağıran tek dosya** (§3) |
@@ -34,7 +34,15 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 | `portre.js` | Portre resmi ve çerçevesi (renk + desen şeridi + sancak yedeği) |
 | `metin.js` | Sözlük köprüsü (sürüm 3): `m(anahtar)` oyunun tek sözlüğünden (`dil/tr|en|pl.json`, `v2.` önekli anahtarlar) okur; `eylemKarti(tip)` Divan karar kartının adı, imalı cümlesi ve etki satırı (§11); yerel biçimli sayı ve büyük/küçük harf. Metin içermez (§12) |
 | `dom.js` | Küçük DOM ve sayı yardımcıları |
-| `v2.css` | Yalnız jeton kullanır (ham renk ve ham z-index yok; testle denetlenir) |
+| `canli-kapak.js` | Açılış kapağının canlı katmanı (WebGL): sancak, bulut, fener, şafak; ekran kartı yoksa ya da "hareketi azalt" açıksa çalışmaz, ekrandan çıkınca kendini kapatır |
+| `baslangic-haritasi.js` | Şehzade seçimindeki küçük harita (`veri/harita-secim.json`): seçilen senaryoda kim nerede başlıyor |
+| `v2.css` | Temel: sıfırlama, desen, portre |
+| `acilis.css` | Başlangıç ekranları, dil seçici, segment düğmesi |
+| `oyun.css` | Oyun ekranının kabuğu: üst çubuk, saat, harita çerçevesi ve araçları, rakip şeridi, panel, sekme rayı |
+| `icerik.css` | Panellerin içi: iş satırları, listeler, ölçekler, tablolar |
+| `pencere.css` | Pencereler (karar, menü, kayıt, savaş raporu, soy ağacı, atlas…), ipuçları, haber balonları |
+
+Biçem dosyaları yalnız jeton kullanır (ham renk ve ham z-index yok) ve kodun üretmediği sınıf taşımaz; ikisi de testle denetlenir.
 
 Sınamalar: `scripts/fetret-arayuz-v2.test.mjs` (node --test), `scripts/fetret-mobil-matris.mjs` (Playwright) ve `scripts/fetret-arayuz-v2-browser.mjs` (Playwright: görünür düğmelerle ilk mevsimin ötesi; dört bot oyunu her mevsim arayüze yazılarak sonuna kadar, K-121).
 
@@ -182,7 +190,7 @@ Motor alanı eklenir ya da adı değişirse yalnız bu dosya değişir.
   aynı biçimdedir; seçilenin açıklaması motorun sözlüğünden okunur. Zorluk rozeti renksizdir: yükselen dört çubuk (biçim) + yazı,
   altında düz yazıyla ölçülen zafer oranı. Rozet motorun ölçümünden gelir; yoksa hiç çizilmez (yer tutucu yok).
 - Çekmece telefonda kapalıyken `inert`; Escape ya da kapat düğmesi çekmeceyi kapatır ve odağı açan alt gezinti düğmesine verir.
-- İpucu: fareyle 220 ms sonra, dokunmatikte tık ya da 480 ms basılı tutma, klavye odağıyla; Escape ve sayfanın kapat düğmesi kapatır, odak kutudaysa çapaya döner; dikey telefon düzeninde (600 px altı, yatay telefon hariç) alt sayfa (`role="dialog"`, kapat düğmeli), öbür düzenlerde yüzen kutu. Yüzen kutu çapanın altına, sığmazsa üstüne konur; ikisine de sığmazsa (kısa yatay ekran) geniş tarafa konup boyu sınırlanır, içi kaydırılır (çapayı ve portreyi örtmez); çapa klavye odağındayken oklar, PageUp/PageDown, Home ve End kutuyu kaydırır, kırpılan satırlara klavyeyle de ulaşılır; kutu o yönde sona dayanınca tuş tarayıcıya kalır (olay penceresi kayar). Klavyeyle odaklanan çapayı görünür kılan kaydırma ipucunu kapatmaz, kutu yeniden konumlanır. Telefondaki her ipucu sayfasının adı ve görünür başlığı vardır (etiket verilmemişse çapanın adı). Açık ipucu saat akarken her işlenen günde güncel veriden yenilenir (içinde odak ya da üstünde iç içe ipucu varsa dokunulmaz); çapası kalkan ya da gizlenen ipucu (seçilip kapanan karar penceresi, biten tehdit) kapanır. En çok iki düzey.
+- İpucu: fareyle 220 ms sonra, dokunmatikte tık ya da 480 ms basılı tutma, klavye odağıyla; Escape ve sayfanın kapat düğmesi kapatır, odak kutudaysa çapaya döner; dikey telefon düzeninde (600 px altı, yatay telefon hariç) alt sayfa (`role="dialog"`, kapat düğmeli), öbür düzenlerde yüzen kutu. Yüzen kutu çapanın altına, sığmazsa üstüne konur; ikisine de sığmazsa (yatay telefon) çapanın yanında ekran boyunca açılır, yanda da yer yoksa geniş tarafa konup boyu sınırlanır, içi kaydırılır (çapayı ve portreyi örtmez); çapa klavye odağındayken oklar, PageUp/PageDown, Home ve End kutuyu kaydırır, kırpılan satırlara klavyeyle de ulaşılır; kutu o yönde sona dayanınca tuş tarayıcıya kalır (olay penceresi kayar). Klavyeyle odaklanan çapayı görünür kılan kaydırma ipucunu kapatmaz, kutu yeniden konumlanır. Telefondaki her ipucu sayfasının adı ve görünür başlığı vardır (etiket verilmemişse çapanın adı). Açık ipucu saat akarken her işlenen günde güncel veriden yenilenir (içinde odak ya da üstünde iç içe ipucu varsa dokunulmaz); çapası kalkan ya da gizlenen ipucu (seçilip kapanan karar penceresi, biten tehdit) kapanır. En çok iki düzey.
 - Saat akarken üst çubuk her gün güncellenir ama yazılar yerinde değişir, simgeler yalnız durum değişince kurulur: imlecin altındaki
   öğe her gün değişseydi tarih ipucu 4. ve 5. hızda fareyle hiç açılmıyordu (her yeni öğe 220 ms'lik bekleme süresini sıfırlıyordu).
 - Üst çubukta üzerine gelme ve açık ipucu yalnız çerçeveyle gösterilir, zemin değişmez: lacivert-orta zeminde ikincil yazı 4,46'ya,
@@ -230,10 +238,10 @@ motora eklenen yeni seçenek, kaynağı bildirilmemiş simge, değişkenle anaht
 
 ### 8.2 Mobil matris (`scripts/fetret-mobil-matris.mjs`)
 
-Kılavuz §8.3'teki dokuz boy, artı incelemeden eklenen iki dar yatay telefon (`EK_BOYLAR`: 568x320 Mehmed, 480x320 Süleyman; üst
-çubuğu en geniş şehzadeler) × altı durum (senaryo, seçim, olay penceresi, panel/çekmece, ipucu, Divan; seçim adımında senaryo boydan
+Kılavuz §8.3'teki dokuz boy, artı incelemeden eklenen üç yatay telefon (`EK_BOYLAR`: 568x320 Mehmed, 480x320 ve tarayıcı
+çubukları açık iPhone olarak 750x342 Süleyman; üst çubuğu en geniş şehzadeler) × altı durum (senaryo, seçim, olay penceresi, panel/çekmece, ipucu, Divan; seçim adımında senaryo boydan
 boya değişir: çift sırada Tarihî, tekte Alternatif; Divan durumunda bekleyen kararlar verilir, yoksa motor karar listesi
-vermez); bu iki boyda bir de yük durumu (karar
+vermez); bu boylarda bir de yük durumu (karar
 çipi, iki tehdit, ondalıklı meşruiyet; açılış tarihinde). `--sehzade` bütün boyları tek şehzadeyle koşturur. Olay penceresinde "Tarihte" notu açılıp kaynak bağlantıları da ölçülür. Her durumda: konsol ve istek hatası,
 yatay taşma (html ve body `overflow: hidden` olduğundan düzen kökleri, pencere katmanı ve ipucu kutusu ayrıca ölçülür), ekrandan
 taşan yazı (muafiyet yalnız `[data-yatay-kaydirma]` kapları için; dikey kaydırma kabı muaf değil), kırpılan yazı (muafiyet yalnız

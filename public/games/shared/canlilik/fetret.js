@@ -8,8 +8,8 @@
   if (!C) return;
   C.start({
     id: "fetret",
-    theme: "parchment",
-    accent: "#8a5a14",
+    theme: "dark",
+    accent: "#eccb7c",
     coins: ["hazine"],
     coinTone: "akce",
     vital: ["hanedan", "ulema", "gazi", "halk"],
