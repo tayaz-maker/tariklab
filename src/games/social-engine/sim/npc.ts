@@ -6,6 +6,7 @@ import { SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } fr
 import { findPath } from "./path.ts";
 import { nextFerry } from "./ferry.ts";
 import { marketOpen } from "./selvili.ts";
+import { pass } from "./gossip.ts";
 import { TRAM_FARE, TRAM_LAP, TRAM_STOPS, nextRide, tramCar, tramRuns, tramStopAt, tramWait } from "./tram.ts";
 
 // Each resident runs the same small loop: when the current activity ends, pick the next
@@ -469,6 +470,15 @@ export function visitHome(w: World, n: Npc, home: string, minutes: number): bool
   return goSpot(w, n, `${home}.misafir`, dur("visit", minutes));
 }
 
+/** Sent to stand somewhere in the evening by whoever they work for: only if nothing of their own is in the way. */
+export function postAt(w: World, n: Npc, x: number, y: number, minutes: number): boolean {
+  const busy = ["sleep", "work", "workHidden", "waitFerry", "ride", "visit", "nobet"],
+    m = minuteOf(w);
+  if (n.hidden === "away" || n.tram || w.convo?.npc === n.id || busy.includes(n.act.type) || busy.includes(n.goal?.type ?? "") || (n.flu ?? 0) > m || (n.hurt ?? 0) > m || n.hunger >= 62) return false;
+  release(w, n);
+  return goTo(w, n, x, y, dur("nobet", minutes), true);
+}
+
 export function decide(w: World, n: Npc, m: number): void {
   release(w, n);
   const tod = todOf(m),
@@ -566,8 +576,10 @@ export function npcMinute(w: World, n: Npc, m: number): void {
 
 /** What people give up when the rain comes on and they have no roof over them. */
 const RAINED_OFF = new Set(["sit", "tea", "fish", "feed", "watch"]);
-const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk", "pazar"]);
+const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk", "pazar", "nobet", "visit"]);
 
+/** Two who have fallen out: when they do stop beside each other it is not to chat. */
+export const feuding = (a: Npc, b: Npc): boolean => (a.rel[b.id] ?? 0) <= -20;
 export function chatMinute(w: World, m: number): void {
   for (let i = w.chats.length - 1; i >= 0; i--) {
     const c = w.chats[i];
@@ -579,9 +591,10 @@ export function chatMinute(w: World, m: number): void {
     }
     const broken = !visible(a) || !visible(b) || moving(a) || moving(b) || w.convo?.npc === a.id || w.convo?.npc === b.id;
     if (m < c.until && !broken) continue;
-    if (!broken) {
+    if (!broken && !feuding(a, b)) {
       a.rel[b.id] = Math.min(100, (a.rel[b.id] ?? 0) + 2);
       b.rel[a.id] = Math.min(100, (b.rel[a.id] ?? 0) + 2);
+      pass(w, a, b);
     }
     a.chatCd = m + rint(w, 15, 45);
     b.chatCd = m + rint(w, 15, 45);

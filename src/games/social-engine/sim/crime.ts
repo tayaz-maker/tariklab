@@ -16,6 +16,9 @@ import { VENUES, isOpenAt, venueAt, isHome, homeOfTier } from "../world/map.ts";
 import type { View } from "./finance.ts";
 import { mettle, startFight } from "./fight.ts";
 import { brawn, coolRate, foundRate, noticeRate, proofRate, sleight } from "./rpg.ts";
+import { remember } from "./memory.ts";
+import { rumour } from "./gossip.ts";
+import { turfAt } from "../world/turf.ts";
 import { nameOf, reclaim, takeWheels, theftOdds, wheelsNear, TOW } from "./wheels.ts";
 
 export type Charge = { k: string; m: number; proof: number };
@@ -69,7 +72,8 @@ export function record(w: World, k: string, proof: number, heat: number): void {
   const p = w.player,
     l = p.law;
   // a face that gives nothing away is harder to describe and harder to pin down
-  l.charges.push({ k, m: minuteOf(w), proof: clamp(proof * proofRate(p), 0.05, 0.97) });
+  // and on the player's own ground people have seen less
+  l.charges.push({ k, m: minuteOf(w), proof: clamp(proof * proofRate(p) * (w.turf[turfAt(p.x, p.y)].who === "sen" ? 0.85 : 1), 0.05, 0.97) });
   l.heat = clamp(l.heat + heat * noticeRate(p), 0, 100);
   l.worn = described(p); // what the witnesses will say the player had on
 }
@@ -121,6 +125,8 @@ export function crimeAct(w: World, svc: string, id: string): string {
       return `${n.title} fark etmedi. Cüzdanından ${tl(got)} çıktı.`;
     }
     hurt(n, 35);
+    remember(w, n, "caldi", -7);
+    rumour(w, "hirsiz", "sen", `${p.name}, ${genitive(n.title)} cebine el atmış, eli cebindeyken yakalanmış.`, -7);
     bump(p, "itibar", -4);
     record(w, "yankesici", 0.85, 14);
     say(w, m, `${n.title}, ${accusative(p.name)} eli cebindeyken yakalamış. Çarşı bunu konuşuyor.`);
@@ -136,6 +142,8 @@ export function crimeAct(w: World, svc: string, id: string): string {
       return `${n.title} arkasını dönmüşken tezgâhtan bir şeyler kaptın. Karnın doydu.`;
     }
     hurt(n, 25);
+    remember(w, n, "caldi", -5);
+    rumour(w, "hirsiz", "sen", `${p.name}, ${genitive(n.title)} tezgâhından bir şey aşırmaya kalkmış.`, -4);
     bump(p, "itibar", -3);
     record(w, "tezgah", 0.8, 9);
     return `${n.title} gördü: "Bırak onu! Bir daha dükkânıma gelme."`;
@@ -144,6 +152,8 @@ export function crimeAct(w: World, svc: string, id: string): string {
     if (!n) return "Yakınında kimse yok.";
     // the first blow is the assault; how it goes from there is fought out round by round
     hurt(n, 20);
+    remember(w, n, "dovdu", -7);
+    rumour(w, "kavga", "sen", `${p.name}, ${genitive(n.title)} üstüne yürümüş; araya zor girmişler.`, -5);
     record(w, "darp", seen ? 0.85 : 0.5, seen ? 14 : 8);
     say(w, m, `${p.name}, ${n.title} ile kavgaya tutuşmuş. Araya girenler olmuş.`);
     startFight(w, { id: n.id, name: n.title, skill: mettle(n) }, "darp", seen > 0);
@@ -157,6 +167,8 @@ export function crimeAct(w: World, svc: string, id: string): string {
     const got = r2(Math.min(purse(w, n) * (armed(p) >= 3 ? 3 : 2), Math.max(0, n.money)));
     n.money = r2(n.money - got);
     hurt(n, 80);
+    remember(w, n, "gasp", -10);
+    rumour(w, "gasp", "sen", `${accusative(n.title)} silahla soyan ${p.name} diyorlar.`, seen || !night ? -10 : -6);
     bump(p, "itibar", -9);
     bump(p, "maneviyat", -3);
     l.racon = clamp(l.racon + 3.5, 0, 100);
@@ -169,7 +181,13 @@ export function crimeAct(w: World, svc: string, id: string): string {
   if (id === "harac") {
     if (!n || !shopkeeper(n)) return "Yakınında işinin başında bir esnaf yok.";
     if (l.rackets[n.id]) return `${n.title} zaten sana ödüyor.`;
-    const power = l.racon + p.stats.guc * 0.4 + armed(p) * 12 + p.stats.nufuz * 0.3 + brawn(p) * 60;
+    // on one's own ground a shopkeeper has fewer places to turn; on somebody else's, there is an owner to answer to
+    const turf = turfAt(p.x, p.y),
+      holder = w.turf[turf].who,
+      power = l.racon + p.stats.guc * 0.4 + armed(p) * 12 + p.stats.nufuz * 0.3 + brawn(p) * 60 + (holder === "sen" ? 12 : holder ? -8 : 0);
+    if (holder && holder !== "sen") w.rivals[holder].kin = clamp(w.rivals[holder].kin + 10, 0, 100);
+    remember(w, n, "harac", -6);
+    rumour(w, "harac", "sen", `${p.name}, ${genitive(n.title)} dükkânına gidip para istemiş.`, -5);
     if (rnd(w) * 100 < power - 18) {
       l.rackets[n.id] = m;
       hurt(n, 40);
@@ -221,6 +239,8 @@ export function crimeAct(w: World, svc: string, id: string): string {
     p.money = r2(p.money + price);
     l.racon = clamp(l.racon + 0.8, 0, 100);
     l.sold++;
+    const holder = w.turf[turfAt(p.x, p.y)].who;
+    if (holder && holder !== "sen") w.rivals[holder].kin = clamp(w.rivals[holder].kin + 3, 0, 100);
     bump(p, "maneviyat", -1.2);
     if (rnd(w) < 0.06 + seen * 0.02) record(w, "ticaret", 0.7, 12);
     else l.heat = clamp(l.heat + 2.5, 0, 100);
@@ -276,6 +296,7 @@ export function arrest(w: World, how: string): string {
   l.remand = heavy;
   hold(w, heavy ? "tutuklu" : "nezaret", heavy ? l.trial - m : DAY);
   w.feed.push({ m, text: `${p.name} gözaltına alınmış; ekip otosu çarşıdan geçerken herkes baktı.` });
+  rumour(w, "gozalti", "sen", `${accusative(p.name)} ekip otosuyla götürmüşler.`, -5, ["kenan", "derya", "ismet", "cemil"]);
   return `${how} ${heavy ? `Savcılık tutuklama istedi: duruşmaya kadar içeridesin (${dateText(l.trial)}).` : `Bir gece nezarettesin; duruşman ${dateText(l.trial)} günü saat 10:00'da.`}`;
 }
 

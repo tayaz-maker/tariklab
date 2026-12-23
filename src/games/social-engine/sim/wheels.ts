@@ -3,6 +3,8 @@
 // slides on a wet road, it runs out of petrol, and it hits what is in front of it. What it changes is time (the far end
 // of the district is half as far away), work (the couriers' jobs want two wheels, the removals a car) and trouble: the
 // police stop a rider, a parked one can be gone in the morning, and somebody can step off the kerb.
+import { remember } from "./memory.ts";
+import { rumour } from "./gossip.ts";
 import type { Npc, Player, Wheels, World } from "../core/types.ts";
 import { DAY, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
@@ -469,6 +471,8 @@ export function roadChoose(w: World, optId: string): boolean {
       days = hard ? rint2(w, 6, 11) : rint2(w, 1, 3);
     p.phone.f.hit = 0;
     n.hurt = m + days * DAY;
+    remember(w, n, "carpti", what === "yardim" ? -3 : what === "para" ? -5 : -9);
+    if (what !== "yardim") rumour(w, "kaza", "sen", what === "para" ? `${p.name}, ${dative(n.title)} çarpmış, cebine para sıkıştırmış.` : `${dative(n.title)} çarpıp kaçan ${p.name} diyorlar.`, what === "para" ? -4 : -8);
     if (what === "yardim") {
       like(hard ? -14 : -5);
       bump(p, "itibar", hard ? -2 : 0.5);

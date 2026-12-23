@@ -133,6 +133,8 @@ export const INTRO = ["Ben {t}; {job} olarak çalışırım.", "{t} derler bana;
 export const INTRO_FREE = ["Ben {t}; bu mahallenin eskilerindenim.", "{t} derler; emekliyim, vaktim bol.", "Adım {n}; buralıyım."];
 
 /** Short lines neighbours trade with each other in speech bubbles. */
+/** Two who are not on speaking terms, speaking. */
+export const BICKER = ["Hıh.", "Onu ben demedim.", "Sen dedin!", "Selam yok, bil.", "Yıllardır aynı laf.", "Neyse!"];
 export const AMBIENT: string[][] = [
   ["Vapur yine rötarlı.", "Lodos var çünkü.", "Karşıda trafik fena.", "İyi ki buradayız.", "Sekiz çeyreğe yetiştin mi?", "Zor yetiştim."],
   ["Çay demli mi?", "Tavşan kanı.", "Bir çay daha?", "Koy bakalım.", "Akşam tavlaya var mısın?", "Şeş beş!", "Mars oldun yine!", "Zar tutuyorsun!"],

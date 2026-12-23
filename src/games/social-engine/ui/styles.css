@@ -392,9 +392,36 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .ph-clock span { font-weight: 700; }
 .ph-note { display: flex; align-items: center; gap: 8px; min-height: 52px; margin: 12px 0 0; padding: 0 6px 0 2px; background: none; color: var(--paper); text-align: left; font-size: 14px; font-weight: 700; line-height: 1.25; border: calc(3 * var(--u)) solid transparent; border-image: var(--f-soft) 3 fill / calc(3 * var(--u)) stretch; }
 .ph-note small { display: block; color: var(--gold); font-weight: 800; font-size: 12px; }
-.ph-apps { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 4px; }
+.ph-apps { margin-top: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 2px; }
 .ph-apps button { position: relative; display: grid; justify-items: center; gap: 2px; min-height: 78px; margin: 0; padding: 0; background: none; border: 0; color: #fff; font-size: 12.5px; font-weight: 700; text-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 -1px 0 var(--ink); }
 .ph-apps i { display: grid; place-items: center; width: 58px; height: 58px; border: 8px solid transparent; border-image: var(--f-btn) 3 fill / 8px stretch; }
+@media (max-width: 360px) { .ph-apps button { font-size: 11.5px; } .ph-apps i { width: 52px; height: 52px; } }
+.ph-turfs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 8px; }
+.ph-turfs button { display: grid; align-content: start; gap: 1px; min-height: 74px; margin: 0; padding: 6px 8px 8px; text-align: left; color: var(--paper); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 34%, #1b1235) 0 100%); border: 3px solid var(--c); }
+.ph-turfs b { font-size: 15.5px; }
+.ph-turfs small { color: #fff; opacity: 0.85; font-size: 12.5px; }
+.ph-turfs .bar { margin-top: 5px; }
+.ph-turfs .bar i, .ph-loyal.grip .bar i { background: linear-gradient(180deg, #fff 0 34%, var(--c) 34%); }
+.ph-turfs button.mine { box-shadow: inset 0 0 0 2px #fff; }
+.ph-raid { display: grid; gap: 2px; margin: 4px 0 8px; padding: 8px 10px; background: #4a0f2a; box-shadow: inset 0 0 0 3px var(--red); }
+.ph-raid b { color: #ffd6dc; font-size: 16px; }
+.ph-raid small { color: #ffc0cc; }
+.ph-line em .bar { display: block; width: 74px; height: 8px; margin: 4px 0 0 auto; }
+.ph-line em .bar i { width: 100%; min-width: 0; margin: 0; padding: 0; height: 100%; }
+.ph-four { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6px; }
+.bar.low i { background: linear-gradient(180deg, #ffb3bd 0 34%, var(--red) 34%); }
+.ph-man { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; margin: 8px 0; }
+.ph-man .face { width: 84px; height: 84px; }
+.ph-man b { font-size: 16px; color: var(--gold); }
+.ph-man small { display: block; color: var(--muted); font-size: 13px; }
+.ph-man .pips { margin-top: 4px; color: var(--paper); line-height: 1.5; letter-spacing: 0.02em; }
+.ph-loyal { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; margin: 6px 0; font-size: 13.5px; }
+.ph-loyal .bar { height: 12px; }
+.ph-loyal b { font-size: 13.5px; }
+.ph-act.on { border-image-source: var(--f-pink); color: #fff; }
+.ph-log { margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.ph-log li { display: grid; grid-template-columns: 64px 1fr; gap: 8px; padding: 5px 0; border-bottom: 2px solid #1f1540; }
+.ph-log time { color: var(--muted); font-size: 12.5px; }
 .ph-apps em, .keys em { position: absolute; top: -2px; right: 8px; min-width: 22px; padding: 0 5px; background: var(--red); color: #fff; font: 800 13px/20px var(--num); font-style: normal; text-align: center; text-shadow: none; }
 .keys button { position: relative; }
 .keys em { top: -6px; right: -2px; }
@@ -664,8 +691,8 @@ body[data-touch] .dash span { width: 56px; }
   body:has(#panel > .fight) #hud { visibility: hidden; }
 }
 @media (max-width: 480px) {
-  .opts.long button { grid-column: 1 / -1; }
-  .opts.long button[data-opt^="misafir:"] { grid-column: auto; }
+  .opts button.wide { grid-column: 1 / -1; }
+  .opts { grid-auto-flow: dense; }
   .tree, .row.story { grid-template-columns: 1fr; }
   .stat { grid-template-columns: 104px 1fr 96px; }
   .tabs button { flex: 1 1 28%; padding: 0 2px; font-size: 14px; }
@@ -696,7 +723,7 @@ body[data-touch] .dash span { width: 56px; }
   .phone { width: min(620px, 100%); }
   .ph-clock b { font-size: 30px; }
   .ph-clock span { display: none; }
-  .ph-apps { grid-template-columns: repeat(8, 1fr); }
+  .ph-apps { grid-template-columns: repeat(10, minmax(0, 1fr)); }
   .ph-home { padding: 4px 10px 6px; }
   .ph-note { margin-top: 4px; }
   .ph-bar { height: 20px; }

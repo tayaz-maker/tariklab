@@ -83,7 +83,20 @@ export type Npc = {
   dodge?: number;
   /** A tram journey under way: waiting at stop `a` (or aboard, once `on`), bound for stop `b`, and the walk to finish after. */
   tram?: { a: number; b: number; x: number; y: number; goal: Act; exact: boolean; on: boolean } | null;
+  /** What they remember of the player: what it was, when, and how it weighs (−10 to 10). */
+  mem?: Mem[];
+  /** The rumours that have reached them, by number. */
+  knows?: number[];
+  /** What they are after in their own life. */
+  aim?: Aim;
+  /** What they ask of the player for a thing, against what they ask of others. */
+  deal?: number;
 };
+export type Mem = { k: string; m: number; v: number };
+/** Something being said: about whom ("sen" for the player), when it began, and what it does to their name. */
+export type Rumour = { id: number; k: string; who: string; text: string; m: number; v: number; /** Who began it, if it was the player. */ mine?: boolean };
+/** A purpose: which (`aims.ts`), how near it is, and what has been done about it. */
+export type Aim = { k: string; p: number; st: "yolda" | "oldu" | "olmadi"; since: number; /** The player has been told; has given so many times; has offered to speak for them. */ told: number; given: number; spoke: number };
 
 export type Cat = {
   id: string;
@@ -311,6 +324,7 @@ export type Player = {
   licence: { st: 0 | 1 | 2 | 3; at: number };
   house: House;
   closet: Closet;
+  crew: Crew;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
@@ -460,6 +474,46 @@ export type Weather = { kind: "clear" | "cloudy" | "rain"; from: number; to: num
 
 /** A fight in progress (see sim/fight.ts): who it is with, what they have left, how it is going and, once
  * over, how it ended. */
+/** Somebody who works for the player on the street. */
+export type Hand = {
+  id: string;
+  /** How far they would go for the player, 0–100. */
+  sadik: number;
+  /** Lira a week. */
+  ucret: number;
+  job: "bos" | "nobet" | "topla" | "baski";
+  /** The quarter they work in. */
+  turf: string;
+  since: number;
+  /** What they have learnt at it, 0–10. */
+  usta: number;
+  /** Out of it until this minute: laid up or in a cell. */
+  out: number;
+  why: "" | "yara" | "icerde";
+  /** Weeks of pay owed. */
+  borc: number;
+  /** How far the other side has got with them, 0–100; and whether somebody has told the player. */
+  goz: number;
+  sezildi?: boolean;
+};
+/** Men on their way to take a quarter off the player. */
+export type Raid = { turf: string; by: string; m: number; men: number; st: "yolda" | "burada"; told: boolean; come: boolean };
+export type Crew = {
+  name: string;
+  hands: Hand[];
+  kasa: number;
+  raid: Raid | null;
+  /** How the player keeps each quarter: looks after it, or bleeds it. */
+  how: Record<string, "koru" | "harac">;
+  log: { m: number; text: string }[];
+  /** When things were last done, by a short key. */
+  f: Record<string, number>;
+};
+/** Whose a quarter is ("" nobody's, "sen" the player's, or a rival) and how firmly it is held, 0–100. */
+export type Turf = { who: string; grip: number };
+/** Another crew: how many there are, how angry they are with the player, and until when there is peace. */
+export type Rival = { men: number; kin: number; sulh: number };
+
 export type Fight = {
   foe: string;
   name: string;
@@ -470,7 +524,13 @@ export type Fight = {
   armed: number;
   round: number;
   log: string[];
-  why: "darp" | "cemo" | "soygun" | "hirsiz";
+  why: "darp" | "cemo" | "soygun" | "hirsiz" | "kose" | "baskin" | "hesap";
+  /** Which quarter it is over, and who stands with the player. */
+  turf?: string;
+  with?: string[];
+  /** Whose people they are, and how many have come. */
+  by?: string;
+  men?: number;
   seen: boolean;
   guard: boolean;
   dazed: boolean;
@@ -508,4 +568,9 @@ export type World = {
   rng2: number;
   /** Other people's vehicles, standing about or ridden by their owners. */
   street: Wheels[];
+  /** The four quarters and the crews that want them. */
+  turf: Record<string, Turf>;
+  rivals: Record<string, Rival>;
+  /** What is being said in the neighbourhood, the next number, what the player has heard, and what they have tried to set right with whom. */
+  talk: { list: Rumour[]; next: number; heard: number[]; tried: string[] };
 };

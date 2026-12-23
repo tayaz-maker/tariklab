@@ -21,6 +21,10 @@ import { selviliMinute } from "./selvili.ts";
 import { phoneMinute } from "./phone.ts";
 import { wheelsMinute } from "./wheels.ts";
 import { furnish, houseMinute } from "./house.ts";
+import { crewMinute } from "./crew.ts";
+import { aimsMinute } from "./aims.ts";
+import { talesMinute } from "./tales.ts";
+import { gossipMinute } from "./gossip.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -73,6 +77,10 @@ export function step(w: World): void {
   phoneMinute(w, m);
   wheelsMinute(w, m);
   houseMinute(w, m);
+  crewMinute(w, m);
+  aimsMinute(w, m);
+  talesMinute(w, m);
+  gossipMinute(w, m);
   goalsMinute(w, m);
 }
 

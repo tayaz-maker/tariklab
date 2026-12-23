@@ -12,7 +12,7 @@ import { usesStove } from "./winter.ts";
 // a home, a name). A goal, once met, stays met; finishing a chapter is noticed in the neighbourhood.
 
 /** The opening scene of each story: a story still on it has not begun. */
-const FIRST_SCENES = ["nuri1", "kaan1", "cemo1", "hasan1", "deniz1", "sedat1"];
+const FIRST_SCENES = ["nuri1", "kaan1", "cemo1", "hasan1", "deniz1", "sedat1", "emre1", "songul1", "cansu1", "feride1", "yildiz1"];
 export type Goal = { id: string; chapter: string; text: (w: World) => string; done: (w: World) => boolean };
 
 /** Neighbours who count the player a friend. */

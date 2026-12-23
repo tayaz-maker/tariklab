@@ -24,6 +24,11 @@ import { gigDo, gigStop, meetTalk, numberOption, shiftOver, takeNumber } from ".
 import { dismount, mount, nameOf, rideOf, rideTick, roadChoose, wheelsNear } from "./wheels.ts";
 import { guestChoose, guestOptions, homeComfort, houseDone, thingNear, doThing } from "./house.ts";
 import { clothesRemark, coldRate, wearMinute } from "./wear.ts";
+import { crewOptions, crewTalk } from "./crew.ts";
+import { aimOptions, aimTalk } from "./aims.ts";
+import { gossipOptions, gossipTalk, hear } from "./gossip.ts";
+import { heart, memoryLine } from "./memory.ts";
+import { TURFS, rivalDef } from "../world/turf.ts";
 
 const R = 0.2;
 export const BUCKET = 8;
@@ -332,6 +337,10 @@ export function findTarget(w: World): Target | null {
   }
   const thing = thingNear(w);
   if (thing) offer({ kind: "use", id: String(thing.i.id), label: thing.label, x: thing.i.x + 0.5, y: thing.i.y + 0.5 }, thing.d, 0.75);
+  if (room === 0) for (const t of TURFS) {
+    const held = w.turf[t.id].who;
+    offer({ kind: "svc", id: "kose", label: `${t.name} köşesi · ${held === "sen" ? "senin" : held ? rivalDef(held).name : "sahipsiz"}`, x: t.corner[0], y: t.corner[1] }, Math.hypot(t.corner[0] - p.x, t.corner[1] - p.y) + 0.15, 1.15);
+  }
   for (const s of SERVICES) {
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
     // standing right at a counter or a stop means that's what the player is there for: someone
@@ -454,15 +463,19 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   if (hurry) return [{ id: "bye", label: "İyi yolculuklar." }];
   const o: ConvoOpt[] = [
     { id: "small", label: "Nasılsın, ne var ne yok?" },
+    ...aimOptions(w, n),
     { id: "news", label: "Mahallede neler oluyor?" },
+    ...gossipOptions(w, n),
     { id: "about", label: "Biraz kendinden bahsetsene." },
+    ...crewOptions(w, n),
     ...numberOption(w, n),
   ];
   const p = w.player;
   if (p.errand?.to === n.id) o.unshift({ id: "give", label: `${cap(p.errand.what)} teslim et` });
   if (n.id === LANDLORD && p.rent.owed) o.unshift({ id: "rent", label: `Kirayı öde · ${tl(Math.min(p.rent.owed, p.home.rent || p.rent.owed))}` });
   const m = minuteOf(w);
-  if (atWork(n) && n.job?.sells)
+  // whoever has a great deal against somebody sells them nothing
+  if (atWork(n) && n.job?.sells && heart(n, m) > -9)
     for (const id of n.job.sells) if (!ITEMS[id].cold || heatingSeason(m)) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ${tl(priceFor(n, id, w.player))}` });
   if (canShovel(w, n, m)) o.push({ id: "shovel", label: "Dükkânın önündeki karı küreyeyim mi?" });
   if (atWork(n) && canHelpAtMarket(n, m) && p.done.marketDay !== dayOf(m)) o.push({ id: "pazarIs", label: `Tezgâha yardım edeyim mi? · öğlene kadar, ${tl(MARKET_HAND.pay)}` });
@@ -484,7 +497,7 @@ const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice
 export const tillOf = (n: Npc): string => (n.job?.kind === "waiter" ? "lokanta" : (n.job?.spot ?? "").replace("w.", "").replace(/2$/, ""));
 /** Friends of the house pay a tenth less. */
 export const priceFor = (n: Npc, item: string, p?: Player): number => {
-  const price = ITEMS[item].price * (p ? payRate(p) : 1);
+  const price = ITEMS[item].price * (p ? payRate(p) * (n.deal ?? 1) : 1);
   return (n.rel.player ?? 0) >= 20 ? Math.max(0.25, q25(price * 0.9)) : p ? q25(price) : price;
 };
 
@@ -658,7 +671,10 @@ export function talkStart(w: World, id: string, acrossRoom = false): boolean {
     if (said && rnd(w) < 0.5) text += ` ${said}`;
     const looks = clothesRemark(w, n);
     if (looks) text += ` ${looks}`;
+    const kept = met.day === day ? null : memoryLine(w, n);
+    if (kept) text = `${text} ${kept}`;
   }
+  if (n.job?.sells && atWork(n) && heart(n, m) <= -9) text = `"Sana satacak bir şeyim yok." ${n.title} tezgâhın üstündekileri kendine doğru çekti.`;
   if (id === LANDLORD && p.rent.owed && met.n > 0) text = pick(w, L.RENT_ASK).replace("{owed}", tl(p.rent.owed));
   met.n++;
   met.day = day;
@@ -692,6 +708,16 @@ function choose(w: World, optId: string): boolean {
   if (!c || !c.opts.some((o) => o.id === optId)) return false;
   if (optId.startsWith("acilis:")) return openingChoose(w, optId);
   if (optId.startsWith("yol:")) return roadChoose(w, optId);
+  if (optId.startsWith("tayfa:") || optId.startsWith("dert:") || optId.startsWith("laf:")) {
+    const o = w.npcs.find((x) => x.id === c.npc)!,
+      cut = optId.indexOf(":") + 1,
+      said = (optId.startsWith("tayfa:") ? crewTalk : optId.startsWith("dert:") ? aimTalk : gossipTalk)(w, o, optId.slice(cut));
+    if (!w.convo) return true; // it came to blows
+    c.text = said;
+    c.turns++;
+    c.opts = options(w, o, false);
+    return true;
+  }
   if (optId.startsWith("misafir:")) {
     const ok = guestChoose(w, optId.slice(8));
     if (ok && w.convo) w.convo.opts = options(w, w.npcs.find((x) => x.id === c.npc)!, false);
@@ -722,8 +748,10 @@ function choose(w: World, optId: string): boolean {
     }
     met.small = day;
   } else if (optId === "news") {
-    const item = [...w.feed].reverse().find((f) => m - f.m < 240 && f.m !== met.news && !f.text.includes(n.title));
-    if (item) {
+    const item = [...w.feed].reverse().find((f) => m - f.m < 240 && f.m !== met.news && !f.text.includes(n.title)),
+      heard = hear(w, n);
+    if (heard) text = pick(w, L.NEWS_LEAD) + heard;
+    else if (item) {
       text = pick(w, L.NEWS_LEAD) + item.text;
       met.news = item.m;
     } else text = pick(w, L.LORE);

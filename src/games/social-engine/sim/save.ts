@@ -1,3 +1,6 @@
+import { emptyCrew, rivalsAtStart, turfAtStart } from "./crew.ts";
+import { emptyTalk } from "./gossip.ts";
+import { giveAims } from "./aims.ts";
 import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
 import { SAVE_VERSION, makeNpc } from "./create.ts";
@@ -58,6 +61,11 @@ export function bringForward(w: World): World {
   w.street ??= streetAtStart(w);
   p.house ??= emptyHouse();
   p.closet ??= emptyCloset(p.look);
+  p.crew ??= emptyCrew();
+  w.turf ??= turfAtStart();
+  w.rivals ??= rivalsAtStart();
+  w.talk ??= emptyTalk();
+  giveAims(w);
   w.v = SAVE_VERSION;
   return w;
 }

@@ -7,6 +7,7 @@ import { ATTR_LABELS, train } from "./rpg.ts";
 import { record } from "./crime.ts";
 import { startFight } from "./fight.ts";
 import { dressBonus } from "./wear.ts";
+import { MORE_ENDINGS, MORE_FIRST, MORE_NAMES, MORE_SCENES, MORE_WAITS, MORE_WHERE } from "./tales.ts";
 
 // Stories and dice. Six people of Daramcık each carry a short chain of scenes (ADDICTED's Nuri amca,
 // Kaan, Deniz, Cemo and Hasan abi, and Sedat Reis, an old man of the neighbourhood). A scene is
@@ -38,7 +39,7 @@ type Choice = {
   after?: number;
   end?: (w: World, ok: boolean, t: Tale) => string;
 };
-type Scene = {
+export type Scene = {
   id: string;
   who: string;
   /** The line offered in an ordinary conversation when the scene is due. */
@@ -79,12 +80,12 @@ const dep = (p: Player): number => Math.max(0, ...Object.values(p.body.dep));
 const tale = (p: Player, id: string): Tale => (p.story[id] ??= { at: FIRST[id], wait: 0, end: "", f: {} });
 /** A story as it stands, without starting it: looking at somebody is not meeting them. */
 const peek = (p: Player, id: string): Tale => p.story[id] ?? { at: FIRST[id], wait: 0, end: "", f: {} };
-const rel = (w: World, id: string, by: number): void => {
+export const rel = (w: World, id: string, by: number): void => {
   const n = w.npcs.find((q) => q.id === id);
   if (n) n.rel.player = Math.max(-100, Math.min(100, (n.rel.player ?? 0) + by));
 };
-const rel0 = (w: World, id: string): number => w.npcs.find((q) => q.id === id)?.rel.player ?? 0;
-const pay = (p: Player, v: number): void => {
+export const rel0 = (w: World, id: string): number => w.npcs.find((q) => q.id === id)?.rel.player ?? 0;
+export const pay = (p: Player, v: number): void => {
   p.money = r2(p.money - v);
 };
 
@@ -437,10 +438,10 @@ const SCENES: Scene[] = [
     ],
   },
 ];
-const FIRST: Record<string, string> = { nuri: "nuri1", kaan: "kaan1", cemo: "cemo1", hasan: "hasan1", deniz: "deniz1", sedat: "sedat1" };
+const FIRST: Record<string, string> = { nuri: "nuri1", kaan: "kaan1", cemo: "cemo1", hasan: "hasan1", deniz: "deniz1", sedat: "sedat1", ...MORE_FIRST };
 export const STORY_PEOPLE = Object.keys(FIRST);
-const sceneOf = (id: string): Scene | undefined => SCENES.find((s) => s.id === id);
-export const STORY_NAMES: Record<string, string> = { nuri: "Nuri Amca ve kırk birinci yıl", kaan: "Kaan", cemo: "Cemo'nun işleri", hasan: "Perşembe akşamları", deniz: "Üst kattaki Deniz", sedat: "Sedat Reis'in masası" };
+const sceneOf = (id: string): Scene | undefined => SCENES.find((s) => s.id === id) ?? MORE_SCENES.find((s) => s.id === id);
+export const STORY_NAMES: Record<string, string> = { nuri: "Nuri Amca ve kırk birinci yıl", kaan: "Kaan", cemo: "Cemo'nun işleri", hasan: "Perşembe akşamları", deniz: "Üst kattaki Deniz", sedat: "Sedat Reis'in masası", ...MORE_NAMES };
 /** How each story can end, in a line for the journal and the epilogue. */
 export const ENDINGS: Record<string, Record<string, string>> = {
   nuri: { cirak: "Haftada üç sabah Çarşı Bakkalı'nın kepengini sen kaldırıyorsun. Nuri amca dokuzda gelir, ilk çayı sen koyarsın.", terazi: "Çarşı Bakkalı'nın yerinde turuncu bir tabela. Nuri amcanın pirinç terazisi senin pencerenin önünde.", kurtuldu: "Çarşı Bakkalı ayakta. Vitrinde el yazısıyla: \"Kırk birinci yılımız.\" Nuri amca her sabah sana bir simit ayırıyor.", kapandi: "Çarşı Bakkalı'nın yerinde zincir marketin turuncu tabelası. Nuri amcayı camide görüyorsun; seni tanıyor, el sallıyor." },
@@ -449,6 +450,7 @@ export const ENDINGS: Record<string, Record<string, string>> = {
   hasan: { otuz: "Hasan abinin verdiği \"30\" anahtarlığı anahtarlarının arasında.", dost: "\"30\" anahtarlığı anahtarlarının arasında. Hasan abinin telefonunda adın: \"(gece de)\"." },
   deniz: { kitap: "\"Daramcık Defteri\" iskeledeki kitapçının vitrininde. Son sayfadaki merdivende iki kişi; biri sensin.", yakın: "Deniz merdivenlerde. Bazı akşamlar rıhtımda birlikte çizim yapıyorsunuz.", gitti: "Deniz gitti. Anahtarı posta kutusuna bıraktı; üst kattaki saksılar kurudu." },
   sedat: { varis: "Sedat Reis'in tespihi senin cebinde; kıraathanede sana yer açılıyor.", sert: "Sedat Reis selamını kesmedi; ama masasına da çağırmıyor.", ders: "Sedat Reis'le arada bir çay içiyorsunuz. O da bir şey.", kovdu: "Sedat Reis'in masasından bir kez kalktın; bir daha çağrılmadın." },
+  ...MORE_ENDINGS,
 };
 
 // ---- the journal: where a story stands and where to look next ------------------------------------
@@ -461,6 +463,7 @@ const WHERE: Record<string, string> = {
   hasan: "Gündüz Değirmen Nalburiye'de, akşam Selvi tarafında.",
   deniz: "Senin apartmanda oturuyor; sabah akşam kapıda rastlarsın.",
   sedat: "Günü Değirmen Kıraathanesi'nin oralarda geçer.",
+  ...MORE_WHERE,
 };
 /** What a scene is waiting for, when it is not simply time. */
 const WAITS: Record<string, string> = {
@@ -475,6 +478,7 @@ const WAITS: Record<string, string> = {
   hasan1: "Hasan abi derdi olana kapısını açar: başın derde girince ya da birini ona yollayınca.",
   hasan2: "Önce bir perşembe toplantısına git: 20:00, muhtarlığın alt katı.",
   sedat1: "Sedat Reis adı duyulmuş birini masasına çağırır. Racon ya da Sokak gerek.",
+  ...MORE_WAITS,
 };
 /** One line for the journal: how far a story has come and what would move it on. */
 export function storyLine(w: World, id: string): { head: string; text: string } {

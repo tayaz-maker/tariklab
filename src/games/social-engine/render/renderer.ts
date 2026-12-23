@@ -7,7 +7,7 @@ import { hash, hashStr } from "../core/rng.ts";
 import { START_MIN, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { seasonShown } from "../core/season.ts";
 import { BUILDINGS, CANAL, PROPS, SPOTS, T, TRAM_XS, VENUES, W, H, type Building, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
-import { AMBIENT } from "../world/lines.ts";
+import { AMBIENT, BICKER } from "../world/lines.ts";
 import { PEOPLE } from "../world/people.ts";
 import { ferryAt } from "../sim/ferry.ts";
 import { tramCar } from "../sim/tram.ts";
@@ -22,6 +22,10 @@ import { type Fx, createFx } from "./fx.ts";
 import { LAMPS, SEAT, SIZE, beam, sight, turnOf } from "./wheels.ts";
 import { FURN, catOn, cellsOf } from "../sim/house.ts";
 import { ridden } from "../sim/wheels.ts";
+import { handOf, rivalLook, standers } from "../sim/crew.ts";
+import { TURFS, colourOf } from "../world/turf.ts";
+import { EMBLEM, emblem } from "./turf.ts";
+import { BIT } from "../sim/wear.ts";
 import { OUT, Pix, css, dk, hex, lt } from "./pix.ts";
 
 export type View = { x: number; y: number; zoom: number };
@@ -579,6 +583,15 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       goalAt = f.goal ? goalSpot(f) : null,
       indoors = inside > 0.01 && !!openRoom;
     const marks = (): void => {
+      // whose corner it is, sprayed on the ground
+      for (const q of TURFS) {
+        const ex = X(q.corner[0]) - (EMBLEM[0] >> 1),
+          ey = Y(q.corner[1]) - (EMBLEM[1] >> 1);
+        if (!seen(ex, ey, EMBLEM[0], EMBLEM[1])) continue;
+        c.globalAlpha = w.turf[q.id].who ? 0.85 : 0.5;
+        c.drawImage(emblem(w.turf[q.id].who), ex, ey);
+        c.globalAlpha = 1;
+      }
       if (f.trail) {
         // studs of light along the pavement, and one running ahead of the rest
         const lead = Math.floor(t / 130) % 9;
@@ -627,6 +640,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       glows: [number, number, number, string, number][] = [], // x, y, radius, colour, strength
       bright: [number, number, number, number][] = [], // what shines by itself: the night leaves it alone
       late: (() => void)[] = []; // drawn over the light
+    // paint like that takes the light at night
+    if (dark > 0.15) for (const q of TURFS) if (w.turf[q.id].who) glows.push([X(q.corner[0]), Y(q.corner[1]), 34, colourOf(w.turf[q.id].who), dark * 0.7]);
     const mine = (x: number, y: number): boolean => !!openRoom && venueAt(x, y) === openRoom,
       headlamps: [number, number, number, number, number][] = []; // x, y, heading, reach, strength
     for (const q of traffic) {
@@ -1060,8 +1075,11 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         sit = !!spot?.sit && !moving,
         talk = w.convo?.npc === n.id || w.chats.some((q) => q.a === n.id || q.b === n.id),
         [pose, step] = poseOf(n, moving, sit, talk, ph);
-      stand(n.id, n.look, ax, ay, n.fx, n.fy, { pose, step, mark: f.marks?.[n.id], umb: raining && !isSheltered(ax, ay) && !sit && pose !== "fish", blink: (t / 3300 + ph * 9) % 1 < 0.045, low: sit ? 8 : 0 });
+      // whoever stands at a corner for the player wears a red scarf, so that they are known from across the square
+      const look = n.act.type === "nobet" && handOf(w.player, n.id) ? { ...n.look, extra: n.look.extra | BIT.atki } : n.look;
+      stand(n.id, look, ax, ay, n.fx, n.fy, { pose, step, mark: f.marks?.[n.id], umb: raining && !isSheltered(ax, ay) && !sit && pose !== "fish", blink: (t / 3300 + ph * 9) % 1 < 0.045, low: sit ? 8 : 0 });
     }
+    if (!openRoom) for (const q of standers(w)) if (!(bp && q.id.startsWith(fight!.why === "kose" ? "kose" : "baskin") && q.id.endsWith(":0") && Math.hypot(q.x - w.player.x, q.y - w.player.y) < 6)) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: "idle", step: 0, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });
     if (f.showPlayer) {
       const p = w.player;
       if (p.sleepUntil > 0) {
@@ -1084,7 +1102,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       const fg = fight!,
         nb = w.npcs.find((q) => q.id === fg.foe),
         h = hashStr(fg.foe + fg.name),
-        look: Look = nb ? nb.look : { ...PEOPLE[h % PEOPLE.length].look, build: 2, top: 3 + (h % 3) },
+        look: Look = nb ? nb.look : fg.by ? rivalLook(fg.by) : /^(Maskeli|Kapüşonlu)/.test(fg.name) ? { skin: 2, hair: 0, style: 0, top: 1, bottom: 0, build: 1, extra: BIT.kapuson } : { ...PEOPLE[h % PEOPLE.length].look, build: 2, top: 3 + (h % 3) },
         [ex, ey] = bp.foe;
       if (fg.done === "yendi" && brawl.told > 2) nodes.push({ d: ey * CH, draw: () => c.drawImage(fallen(look, season[3] > 0.5), X(ex) - 21, Y(ey) - 20) });
       else if (fg.done !== "kacti" && fg.done !== "korkuttu" && fg.done !== "verdi") {
@@ -1093,6 +1111,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
           c.fillStyle = fg.armed >= 2 ? "#eef4ff" : "#a8693c";
           c.fillRect(X(ex) - bp.fx * 12 - 3, Y(ey) - 22 - Math.round(bp.fStrike * 4), 6, 2);
         } });
+        // whoever else has come with him, and whoever stands with the player, each a step behind their own
+        if (fg.by) for (let i = 1; i < Math.min(3, fg.men ?? 1); i++) stand(`foe${i}`, rivalLook(fg.by, i), ex + bp.fx * (0.7 + i * 0.35), ey + (i % 2 ? -0.7 : 0.7), -bp.fx, 0, { pose: "guard", step: Math.floor(t / 260 + i * 7) % 2 });
         if (/iki adamı/.test(fg.name))
           for (const [u, q] of [[-0.7, 7], [0.7, 13]]) stand(`foe${q}`, { ...PEOPLE[(h + q) % PEOPLE.length].look, build: 2 }, ex + bp.fx * 0.8, ey + u, -bp.fx, 0, { pose: "guard", step: Math.floor(t / 260 + q) % 2 });
         if (bp.spark > 0.55) late.push(() => {
@@ -1406,7 +1426,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       if (idx < 0 || frac > 0.82) continue;
       const who = w.npcs.find((n) => n.id === (idx % 2 ? ch.b : ch.a));
       if (!who || who.hidden || !shown(who.x, who.y)) continue;
-      const lines = AMBIENT[ch.topic % AMBIENT.length];
+      const lines = (who.rel[who.id === ch.a ? ch.b : ch.a] ?? 0) <= -20 ? BICKER : AMBIENT[ch.topic % AMBIENT.length];
       bubble(who.x, who.y, lines[Math.floor(hash(ch.seed, idx) * lines.length)], Math.min(1, frac * 8, (0.82 - frac) * 8));
     }
     // street cries, and neighbours who know the player saying hello as they pass

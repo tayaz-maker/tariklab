@@ -3,6 +3,9 @@
 // over it, and a promise made on it has to be kept: somebody will really be sitting there at seven. Nothing here is a
 // network: every message is written by the neighbourhood's own rules.
 import type { ConvoOpt, Gig, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
+import { remember } from "./memory.ts";
+import { rumour } from "./gossip.ts";
+import { crewAnswer } from "./crew.ts";
 import { DAY, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { hash, pick2, rint2, rnd2 } from "../core/rng.ts";
@@ -142,6 +145,10 @@ export function answer(w: World, id: number, optId: string): string {
       ph.ious.push({ who: q.from, v: q.n!, due: m + rint2(w, 7, 14) * DAY });
       if (n) n.money += q.n!;
       like(w, q.from, 7);
+      if (n) {
+        remember(w, n, "borc", 5);
+        rumour(w, "iyilik", "sen", `${dative(n.title)} para lazım olmuş; ${p.name} soru sormadan yollamış.`, 3, [n.id]);
+      }
       bump(p, "itibar", 0.5);
       text(w, q.from, n && voice(n) === "genc" ? "kralsın 🙏 haftaya sende" : "Çok sağ ol. Unutmam bunu.", { read: true });
       return `${tl(q.n!)} gönderildi.`;
@@ -201,6 +208,12 @@ export function answer(w: World, id: number, optId: string): string {
     if (optId !== "al") return "";
     const g = ph.offers.find((x) => x.id === q.n);
     return g ? takeGig(w, g.id) : "İş gitmiş.";
+  }
+  if (q.kind === "tayfa") {
+    const said = crewAnswer(w, q, optId);
+    // what could not be paid for stays open
+    if (!/paran yok/.test(said)) close();
+    return said;
   }
   close();
   return "";
@@ -263,6 +276,7 @@ export function presence(w: World, id: string): string {
   if (a === "sleep") return "uyuyor";
   if (n.hidden === "away") return "karşıda";
   if (a === "work" || a === "patrol" || a === "sweep" || a === "busk") return "işte";
+  if (a === "nobet") return "köşede";
   if (a === "homeMeal" || a === "eat") return "yemekte";
   if (n.hidden && n.hidden !== "tramvay") return "evde";
   return "dışarıda";
@@ -412,6 +426,7 @@ function meetMinute(w: World, m: number): void {
     if (m >= t.m + 35) {
       ph.meets = ph.meets.filter((x) => x !== t);
       like(w, t.who, -7);
+      remember(w, n, "ekti", -4);
       bump(w.player, "itibar", -0.6);
       w.player.done.missed = (w.player.done.missed ?? 0) + 1;
       text(w, t.who, say1(w, n, MISSED));
@@ -759,6 +774,8 @@ function debts(w: World, m: number): void {
       like(w, n.id, -18);
       bump(p, "itibar", -2.5);
       say(w, m, `${n.title}, ${dative(p.name)} verdiği borcu geri alamamış; sorana anlatıyor.`);
+      remember(w, n, "odemedi", -6);
+      rumour(w, "borclu", "sen", `${p.name}, ${genitive(n.title)} parasını vermiyormuş.`, -5, [n.id]);
     }
   }
 }

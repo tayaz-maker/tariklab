@@ -5,6 +5,7 @@ import { BUILDINGS, H, PROPS, SERVICES, T, W, homeOfTier, tileAt, venueAt, type 
 import { STYLES } from "../render/buildings.ts";
 import { TRAM_STOPS } from "../sim/tram.ts";
 import { iconUrl } from "./icons.ts";
+import { TURFS, colourOf, rivalDef } from "../world/turf.ts";
 
 /** `goal`: the next thing to do, marked with an arrow rather than a ring. */
 export type Mark = { x: number; y: number; col: string; goal?: boolean; /** A small picture in a frame instead of a ring: a friend's face, one's own scooter. */ pic?: HTMLCanvasElement };
@@ -122,9 +123,35 @@ export function drawMini(cv: HTMLCanvasElement, w: World, marks: Mark[], now: nu
   c.drawImage(b, sx, sy, cw, ch, 0, 0, cw, ch);
   // a mark outside the window waits at its edge
   const inside = marks.map((m) => ({ ...m, x: Math.max((sx + 7) / k - MARGIN, Math.min((sx + cw - 7) / k - MARGIN, m.x)), y: Math.max((sy + 7) / k - TOP, Math.min((sy + ch - 7) / k - TOP, m.y)) }));
+  wash(c, w, (x, y) => [(x + MARGIN) * k - sx, (y + TOP) * k - sy], Math.max(1, Math.round(k / 4)), 0.55);
   dots(c, w, inside, k, (x, y) => [(x + MARGIN) * k - sx, (y + TOP) * k - sy], now);
 }
 
+/** The four quarters in their holders' colours: a wash over the ground, stronger the firmer it is held, and a line where one ends. */
+const AREA: Record<string, [number, number, number, number]> = { carsi: [0, 2, 48, 20], rihtim: [0, 20, 48, 27], degirmen: [48, 2, 83, 27], selvili: [83, 2, 120, 27] };
+function wash(c: CanvasRenderingContext2D, w: World, at: (x: number, y: number) => [number, number], line: number, deep = 1): void {
+  for (const t of TURFS) {
+    const s = w.turf[t.id],
+      col = colourOf(s.who);
+    if (!col) continue;
+    const [x0, y0, x1, y1] = AREA[t.id],
+      [ax, ay] = at(x0, y0),
+      [bx, by] = at(x1, y1);
+    c.globalAlpha = (0.1 + s.grip / 420) * deep;
+    c.fillStyle = col;
+    c.fillRect(ax, ay, bx - ax, by - ay);
+    c.globalAlpha = 0.95;
+    for (let x = ax; x < bx; x += line * 4) {
+      c.fillRect(x, ay, line * 2, line);
+      c.fillRect(x, by - line, line * 2, line);
+    }
+    for (let y = ay; y < by; y += line * 4) {
+      c.fillRect(ax, y, line, line * 2);
+      c.fillRect(bx - line, y, line, line * 2);
+    }
+    c.globalAlpha = 1;
+  }
+}
 const SHORT: Record<string, string> = { marti: "Martı", sahaf: "Pasaj", bakkal: "Bakkal", balik: "Balıkçı", lokanta: "Lokanta", fener: "Fener", kose: "Köşe Han", eczane: "Eczane", cay: "Çay Ocağı", poyraz: "Poyraz", pavyon: "Pavyon", kahve: "Kıraathane", berber: "Berber", nalbur: "Nalbur", ruzgar: "Rüzgâr", tepe: "Tepe", karakol: "Karakol", cami: "Cami", firin: "Fırın", hamam: "Hamam", muhtar: "Muhtar", lale: "Lale", selvi: "Selvi", cinar: "Çınar", han: "Yokuş Han" };
 
 /** The whole district with its names. Returns how many CSS pixels a cell takes. */
@@ -139,6 +166,7 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
   c.imageSmoothingEnabled = false;
   c.drawImage(b, 0, 0);
   const at = (x: number, y: number): [number, number] => [(x + MARGIN) * k * dpr, (y + TOP) * k * dpr];
+  wash(c, w, at, Math.max(2, Math.round((k * dpr) / 5)));
   c.textAlign = "center";
   c.textBaseline = "middle";
   const own = homeOfTier(w.player.home.tier);
@@ -162,6 +190,10 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
     c.strokeText(t, X, Y);
     c.fillStyle = "#ffffff";
     c.fillText(t, X, Y);
+  }
+  for (const t of TURFS) {
+    const s = w.turf[t.id];
+    tag(t.corner[0], t.corner[1] + 1.5, `${t.name}: ${s.who === "sen" ? "senin" : s.who ? rivalDef(s.who).name : "sahipsiz"}${s.who ? ` %${Math.round(s.grip)}` : ""}`, s.who ? colourOf(s.who) : "#cfc4ec", s.who === "keten" ? "#ffffff" : "#1a0f2c", 11);
   }
   dots(c, w, marks, k * dpr, at, now);
 }
@@ -194,6 +226,7 @@ export function places(w: World): Place[] {
     { id: "balik", name: "Balıkçı", icon: "olta", x: 29.5, y: 10.5 },
     { id: "simit", name: "Simitçi", icon: "tokluk", x: 20.5, y: 23.3 },
     { id: "olta", name: "Olta yeri", icon: "olta", x: 20.5, y: 26.4 },
+    ...TURFS.map((t): Place => ({ id: `kose-${t.id}`, name: `${t.name} köşesi`, icon: "tayfa", x: t.corner[0], y: t.corner[1], act: true })),
     s("tramvay", "Tramvay durağı", "bin"),
     s("atm", "ATM", "atm"),
     s("kiralik", "Kiralık scooter", "arac"),

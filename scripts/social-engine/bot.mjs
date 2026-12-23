@@ -8,6 +8,7 @@ import { eyesOnly } from "./eyes.mjs";
 import { momentChecks } from "./moments.mjs";
 import { roadChecks } from "./road.mjs";
 import { flatChecks } from "./flat.mjs";
+import { crewChecks } from "./crew.mjs";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -689,6 +690,8 @@ try {
   report.checks.road = await roadChecks(browser, base, out);
   // a flat made into a home, and the clothes one goes about in
   report.checks.flat = await flatChecks(browser, base, out);
+  // people of one's own, corners to hold, and what is being said
+  report.checks.crew = await crewChecks(browser, base, out);
 
   // ---- a player who once chose the old 3D view: the choice is forgotten and the game draws as usual ----
   {
@@ -760,10 +763,10 @@ try {
     await p5.click('#talk-opts [data-opt="bye"]');
     await p5.waitForSelector("#talk", { state: "hidden" });
     assert.equal(await se(p5, () => window.__se.world().player.story.nuri.at), "nuri15");
-    // the journal lists the six stories
+    // the journal lists the stories
     await p5.keyboard.press("KeyJ");
     await p5.click('#panel [data-tab="stories"]');
-    assert.equal(await p5.locator("#panel .row.story").count(), 6);
+    assert.equal(await p5.locator("#panel .row.story").count(), 11);
     await p5.keyboard.press("Escape");
     await p5.waitForSelector("#panel", { state: "hidden" });
     // rough language is a switch in the pause menu, off by default

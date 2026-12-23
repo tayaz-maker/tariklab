@@ -171,6 +171,10 @@ const DRAW: Record<string, (g: Pix) => void> = {
   alarm: (g) => {
     g.r(4, 6, 8, 6, C.red).r(5, 4, 6, 2, C.red).r(5, 5, 2, 5, lt(C.red, 2)).r(3, 12, 10, 2, C.grey).p(2, 3, C.gold).p(13, 3, C.gold).p(8, 1, C.gold).p(1, 7, C.gold).p(14, 7, C.gold);
   },
+  tayfa: (g) => {
+    g.r(1, 8, 5, 6, C.violet).r(2, 4, 3, 4, C.skin).r(2, 3, 3, 1, C.ink).r(10, 8, 5, 6, C.cyan).r(11, 4, 3, 4, C.skin).r(11, 3, 3, 1, C.brown);
+    g.r(4, 8, 8, 7, C.pink).r(4, 8, 8, 1, lt(C.pink, 2)).r(6, 3, 4, 5, C.skin).r(6, 2, 4, 2, C.ink).p(7, 5, C.ink).p(9, 5, C.ink).r(6, 10, 4, 1, C.cream);
+  },
   film: (g) => {
     g.r(2, 4, 12, 9, C.ink).r(3, 5, 10, 7, C.blue).r(3, 5, 10, 1, lt(C.blue, 2)).r(6, 7, 1, 4, C.cream).r(7, 7, 1, 3, C.cream).r(8, 8, 1, 2, C.cream).r(4, 13, 2, 1, C.grey).r(10, 13, 2, 1, C.grey).l(8, 3, 5, 1, C.grey).l(8, 3, 11, 1, C.grey);
   },

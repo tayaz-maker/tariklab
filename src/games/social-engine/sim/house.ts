@@ -2,11 +2,15 @@
 // morning in boxes and are put where the player wants them: they take up the floor, so a flat can be made well or made
 // badly. What stands there changes the nights (comfort), what a guest makes of the place (taste), what there is to do
 // in the evening, and what somebody with a crowbar would like to carry down again.
+import { remember } from "./memory.ts";
+import { rumour } from "./gossip.ts";
+import { turfAt } from "../world/turf.ts";
 import type { ConvoOpt, House, Npc, Placed, Player, World } from "../core/types.ts";
 import { DAY, clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { pick2, rint2, rnd2 } from "../core/rng.ts";
 import { W, blockAt, buildingById, comfortOf, fixedAt, homeOfTier, homeSpots, isGround, roomAt, setFurniture, SPOTS, venueAt } from "../world/map.ts";
+import { accusative } from "../core/suffix.ts";
 import { bump, unwind } from "./stats.ts";
 import { hold } from "./vice.ts";
 import { train } from "./rpg.ts";
@@ -380,6 +384,8 @@ export function welcome(w: World, n: Npc): string {
   like(n, 5 + Math.min(6, z / 3));
   bump(p, "sosyallik", 1);
   if (z >= 12) bump(p, "itibar", 0.8);
+  remember(w, n, "misafir", z >= 12 ? 5 : 3);
+  rumour(w, "ev", "sen", z >= 12 ? `${p.name} evini öyle bir döşemiş ki, ${n.title} anlata anlata bitiremiyor.` : `${p.name}, ${accusative(n.title)} evinde ağırlamış.`, z >= 12 ? 3 : 2, [n.id]);
   const line = z >= 20 ? "Burada fotoğraf çekerler." : z >= 12 ? "Ne güzel yapmışsın evi." : z >= 5 ? "Derli toplu, sıcacık." : "Yeni mi taşındın? Yankı var da.";
   return `"${line}${best && z >= 5 ? ` Bu ${FURN[best.k].name.toLocaleLowerCase("tr")} yeni mi?` : ""}" ${n.title} ayakkabılarını kapının yanına dizdi.`;
 }
@@ -464,12 +470,16 @@ export function houseMinute(w: World, m: number): void {
   // the hours when somebody might try the door: the dead of night, and an afternoon when nobody is in
   if (tod === hm(3, 40) || tod === hm(15, 20)) burglar(w, m);
 }
+const homeDoor = (p: Player): [number, number] => {
+  const b = buildingById(homeOf(p));
+  return b.door ? b.door.out : [b.x0, b.y1];
+};
 /** The odds that somebody tries the door at one of the two hours. */
 export function burglarOdds(w: World): number {
   const p = w.player,
     v = sumOf(p, "goz");
   if (v < 3) return 0;
-  return Math.min(0.045, 0.004 + v * 0.0024) * (p.house.up.kilit ? 0.35 : 1) * (p.law.racon >= 40 ? 0.4 : 1);
+  return Math.min(0.045, 0.004 + v * 0.0024) * (p.house.up.kilit ? 0.35 : 1) * (p.law.racon >= 40 ? 0.4 : 1) * (w.turf[turfAt(...homeDoor(p))].who === "sen" ? 0.5 : 1);
 }
 function burglar(w: World, m: number): void {
   const p = w.player,
