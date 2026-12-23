@@ -5,6 +5,7 @@ Hedef his: mahalle oyuncu olmadan da yaşar; oyuncu o hayata karışır.
 
 ## Dünya: Kadıköy esintili Daramcık
 Gerçek yer adı ve gerçek marka yoktur; hepsi özgün karşılıklardır.
+(23 Aralık 2026'dan sonra: Daramcık, Kadıköy'ün hayalî bir mahallesidir; şehir ve ilçe adları gerçek olur. Yeni yön: [YOL_HARITASI.md](YOL_HARITASI.md).)
 
 | Daramcık'ta | Esin |
 |---|---|
