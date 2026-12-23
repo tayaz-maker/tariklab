@@ -126,10 +126,10 @@ export function notePromotion(state) {
   const recentOvertime = Number.isInteger(state.flags.overtimeLastWeek) && week - state.flags.overtimeLastWeek <= 4 && week - state.flags.overtimeLastWeek >= 0;
   const kind = recentShift ? "referans" : recentOvertime ? "vardiya" : "sessizlik";
   const text = kind === "referans"
-    ? `H${week}. Selma dosyaya referans yazdı. Kerem tuttuğun vardiyayı hatırlıyor.`
+    ? `H${week}. Terfi ettin. Selma senin için iyi bir referans yazdı, Kerem de tuttuğun vardiyayı unutmadı.`
     : kind === "vardiya"
-      ? `H${week}. Terfi dosyada vardiya notu. Sessiz alkış yok.`
-      : `H${week}. Terfi oldu. Dosyada sessizlik var.`;
+      ? `H${week}. Terfi ettin. Selma fazla mesailerini not etmiş.`
+      : `H${week}. Terfi ettin. İş yerinde kimse bir şey söylemedi, sessizlik oldu.`;
   wp.notes.push({ week, year: state.time.year, kind, text });
   addMemory(state, text, "important");
   return text;
@@ -152,7 +152,7 @@ export function logManagerOvertime(state) {
   if (state.flags?.overtimeLastWeek !== state.time?.absoluteWeek) return "";
   const wp = normalizeWorkplace(state);
   if (wp.managerLog.some((row) => row.week === state.time.absoluteWeek)) return "";
-  const text = `H${state.time.absoluteWeek}. Selma, sağlık uyarısından sonraki mesaiyi deftere geçirdi.`;
+  const text = `H${state.time.absoluteWeek}. Doktor sağlık için dinlen dedi, sen mesaiye kaldın. Selma bunu not etti.`;
   wp.managerLog.push({ week: state.time.absoluteWeek, year: state.time.year, kind: null, text });
   addMemory(state, text);
   return text;

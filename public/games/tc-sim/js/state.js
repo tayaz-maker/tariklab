@@ -1,3 +1,4 @@
+import { yiliDeftereYaz } from "./omur-defteri.js?v=10";
 import { normalizeInsurance, validInsurance } from "./social-insurance.js?v=10";
 import { normalizeBankRecord } from "./bank-record.js?v=10";
 import { normalizeBanking, validBanking } from "./bank-accounts.js?v=10";
@@ -414,6 +415,7 @@ export function addEventHistory(state, entry) {
 
 export function addYearHistory(state, entry) {
   appendCapped(state.yearlyHistory, entry, LIMITS.yearlyHistory);
+  yiliDeftereYaz(state, entry);
 }
 
 export function addCareerHistory(state, entry) {

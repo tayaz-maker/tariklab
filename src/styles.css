@@ -130,6 +130,12 @@ body:has(iframe[src="/games/racon/index.html"])::after {
   display: none;
 }
 
+/* TC SIM films its own room with its own light and lens; a second dark edge and grain only dimmed it. */
+body:has(iframe[src="/games/tc-sim/index.html"])::before,
+body:has(iframe[src="/games/tc-sim/index.html"])::after {
+  display: none;
+}
+
 /* Approved prism/spectrum brand. Cover + position; never stretch. */
 .tlab-prism {
   background-color: #080e17;

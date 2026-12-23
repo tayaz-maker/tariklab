@@ -62,9 +62,9 @@ test("all canonical UI screens render with routed controls; moving/saving/week a
   ui.click(ui.find("view", "dashboard"));
   ui.click(ui.document.querySelector("#advance-week"));
   assert.equal(ui.saved().time.absoluteWeek, state.time.absoluteWeek + 1);
-  assert.match(ui.root.innerHTML, /GEÇEN HAFTA/);
+  assert.match(ui.root.innerHTML, /Geçen hafta/);
   ui.click(ui.document.querySelector("#save-game"));
-  assert.match(ui.root.innerHTML, /GEÇEN HAFTA/);
+  assert.match(ui.root.innerHTML, /Geçen hafta/);
   console.log("UI_CONTROL_INVENTORY", JSON.stringify(inventory));
 });
 
@@ -215,7 +215,7 @@ test("wealth controls route through real domain state, persist, and stale clicks
   assert.match(ui.root.innerHTML, /Net servet/);
   assert.doesNotMatch(ui.root.innerHTML, /data-credit=|data-repay-credit=|data-exchange-buy=|data-wealth-action="invest-/);
   ui.click(ui.find("view", "banks"));
-  assert.match(ui.root.innerHTML, /YATIRIMLAR/);
+  assert.match(ui.root.innerHTML, /<h2>Yatırımlar<\/h2>/);
   ui.click(ui.find("view", "finance"));
   const subscription = ui.find("wealthAction", "subscription");
   ui.click(subscription);
@@ -290,7 +290,7 @@ test("Money/Banks own distinct controls; navigation is read-only and bank credit
   assert.equal(ui.saved().finances.balance, posted.finances.balance);
   assert.equal(ui.saved().wealth.debts.length, 1);
   ui.click(ui.find("view", "finance"));
-  assert.match(ui.root.innerHTML, /BORÇLAR/);
+  assert.match(ui.root.innerHTML, /<h2>Borçların<\/h2>/);
   assert.doesNotMatch(ui.root.innerHTML, /data-credit=|data-repay-credit=|data-wealth-action="invest-/);
 });
 
@@ -304,7 +304,7 @@ test("mortgage controls reuse real bank handlers and persist one extra payment i
  ui.click(button);assert.equal(ui.saved().wealth.debts[0].principal,331000);
  assert.equal(ui.saved().finances.balance,cash-5000);assert.equal(ui.saved().meta.saveVersion,6);
  button.listeners.click();assert.equal(ui.saved().finances.balance,cash-5000);
- ui.click(ui.find("view","finance"));assert.match(ui.root.innerHTML,/BORÇLAR/);
+ ui.click(ui.find("view","finance"));assert.match(ui.root.innerHTML,/<h2>Borçların<\/h2>/);
  assert.equal(ui.find("wealthAction","mortgage-extra"),undefined);
 });
 
