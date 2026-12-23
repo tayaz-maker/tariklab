@@ -37,7 +37,7 @@ YER = {
     "r106": (431.5, 436.0), "r102": (381.5, 414.0), "r107": (598.0, 440.0), "r103": (403.0, 458.5), "r104": (484.5, 396.0),
     "r201": (474.0, 489.5), "r202": (553.0, 482.0), "r108": (497.0, 284.5), "r203": (492.6, 377.8),
     # places with a name of their own
-    "klinik": (396.0, 447.0), "veliefendi": (341.5, 481.0), "pavyon": (408.5, 459.0),
+    "klinik": (396.0, 447.0), "nezaret": (429.0, 387.0), "veliefendi": (341.5, 481.0), "pavyon": (408.5, 459.0),
 }
 # The quarters of the four districts: names and places of the real ones.
 MAHALLE = {

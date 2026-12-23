@@ -509,6 +509,9 @@
   background: var(--cam);
   box-shadow: inset 0 0 0 1px var(--kenar);
 }
+.cete-detay .cete-dugme.is-duz::before {
+  background: rgb(217 226 242 / 0.05);
+}
 .cete-dugme.is-secili {
   color: var(--benim-soz);
 }
@@ -586,6 +589,15 @@
   }
   .cete-kabuk:has(.cete-uyari) {
     --sahne-en-az: 13.25rem;
+  }
+}
+@media (max-width: 767px) and (min-height: 611px) and (max-height: 740px) {
+  /* a common phone with the bars of its browser: the city keeps room below the clock */
+  .cete-kabuk {
+    --sahne-en-az: 9.75rem;
+  }
+  .cete-kabuk:has(.cete-ipucu) {
+    --sahne-en-az: 11rem;
   }
 }
 @media (max-height: 610px) {
@@ -2095,13 +2107,30 @@ button.cete-uyari {
     padding-block: 0.15rem 0.2rem;
   }
   .cete-hud-sira {
-    grid-template: "geri kimlik gos nakit detay" auto / auto minmax(6rem, 1fr) minmax(15rem, 1.6fr) auto auto;
+    grid-template: "geri kimlik gos nakit detay" auto / auto minmax(4.25rem, 1fr) minmax(15.75rem, 1.6fr) auto auto;
   }
   .cete-hud .yuz {
     display: none;
   }
+  /* the cards take the whole side of the city; an empty strip under them serves nobody */
+  .cete-serit {
+    height: 100%;
+  }
+  /* four words and the money in one row: the words stay whole, the little signs step aside */
   .cete-gosterge {
     margin-top: 0;
+    gap: 0.5rem;
+    grid-template-columns: repeat(4, auto);
+  }
+  .cete-gosterge .cete-simge {
+    display: none;
+  }
+  .cete-gosterge .ad {
+    white-space: nowrap;
+  }
+  .cete-foto.yuz {
+    width: 3.75rem;
+    height: 4.5rem;
   }
   .cete-kart {
     width: min(var(--en), calc(min(56vw, 30rem) - 1.25rem));
@@ -2113,11 +2142,93 @@ button.cete-uyari {
   .cete-zaman {
     margin-left: 0;
   }
-  .cete-saat {
-    display: none;
+  .cete-zaman button {
+    padding-inline: 0.55rem;
   }
   .cete-defter-sayfa {
     max-height: 78dvh;
+  }
+}
+
+@media (max-width: 374px) and (max-height: 740px) {
+  .cete-kart:not(.cete-kapak) :is(h2, h3) {
+    font-size: 1.0625rem;
+    letter-spacing: -0.022em;
+  }
+}
+/* Polish says two of the four in long words */
+@media (max-width: 440px) {
+  :lang(pl) .cete-gosterge .cete-simge {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (max-width: 739px) {
+  .cete-saat {
+    display: none;
+  }
+  .cete-saat + button {
+    border-left: 0;
+  }
+}
+
+/* More to read below: the last lines sink into the page until the end is reached. */
+@supports (animation-timeline: scroll()) {
+  .cete-pencere::after,
+  .cete-detay::after,
+  .cete-defter .liste::after {
+    content: "";
+    display: block;
+    position: sticky;
+    bottom: 0;
+    height: 2.75rem;
+    margin-top: -2.75rem;
+    pointer-events: none;
+    background: linear-gradient(transparent, #151d2e 92%);
+    opacity: 0;
+    animation: cete-devam linear both;
+    animation-timeline: scroll(nearest);
+  }
+  .cete-pencere::after {
+    bottom: -1.25rem;
+    margin: -3.75rem -1.25rem -1.25rem;
+  }
+  .cete-detay::after {
+    bottom: -1rem;
+    margin: -2.75rem -1rem -1rem;
+  }
+}
+@keyframes cete-devam {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 767px) and (min-height: 611px) and (max-height: 740px) {
+  /* the first steps: a slim band along the foot of the city, clear of the clock and of the man with the job */
+  .cete-ustu > .cete-haber:has(.cete-ipucu) {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+  .cete-haber-yazi.cete-ipucu {
+    flex: 1;
+    max-width: none;
+    min-height: 2.25rem;
+    padding-block: 0;
+    border-radius: 0;
+    box-shadow: 0 -1px 0 var(--kenar);
+  }
+  .cete-kabuk:has(.cete-ipucu) .cete-osm {
+    bottom: calc(var(--ipucu, 2.25rem) + 0.15rem);
+  }
+  /* the numbers of the job come before the advice about it */
+  .cete-ilave {
+    order: 1;
   }
 }
 

@@ -14,17 +14,18 @@ export function SeasonModal() {
     if (var_) dugme.current?.focus({ preventScroll: true });
   }, [var_]);
   if (!c) return null;
+  const skor = c.score.toLocaleString("tr-TR", { maximumFractionDigits: 0 });
   return (
     <div className="cete-sezon" role="dialog" aria-modal="true" aria-labelledby="cete-sezon-adi">
       <div className="cete-yafta">
         <p>{d("Sezon", "Season", "Sezon")}</p>
         <h1 id="cete-sezon-adi">{d("Sezon kapandı", "The season is over", "Sezon zakończony")}</h1>
-        <p className="buyuk">{c.score}</p>
+        <p className="buyuk">{skor}</p>
         <p>
           {d(
-            `Skor ${c.score}. Unvan: ${c.title}.`,
-            `Score ${c.score}. Title: ${c.title === "İstanbul'un babası" ? "Father of Istanbul" : c.title === "Sezon bitti" ? "Season over" : c.title}.`,
-            `Wynik ${c.score}. Tytuł: ${c.title === "İstanbul'un babası" ? "Ojciec Stambułu" : c.title === "Sezon bitti" ? "Koniec sezonu" : c.title}.`,
+            `Skor ${skor}. Unvan: ${c.title}.`,
+            `Score ${skor}. Title: ${c.title === "İstanbul'un babası" ? "Father of Istanbul" : c.title === "Sezon bitti" ? "Season over" : c.title}.`,
+            `Wynik ${skor}. Tytuł: ${c.title === "İstanbul'un babası" ? "Ojciec Stambułu" : c.title === "Sezon bitti" ? "Koniec sezonu" : c.title}.`,
           )}
         </p>
         <p>

@@ -135,13 +135,15 @@ export function SahneAlani({
       // the first steps of a new player stay up for long: what he is to look at stands clear of them
       const ipucu = document.querySelector(".cete-ipucu")?.getBoundingClientRect();
       const ustte = !!ipucu && ipucu.top < r.top + r.height / 2;
-      const ip = !ipucu || r.height < 190 ? 0 : ustte ? ipucu.bottom - r.top : r.bottom - ipucu.top;
+      const ip = !ipucu || r.height < 150 ? 0 : ustte ? ipucu.bottom - r.top : r.bottom - ipucu.top;
       const bas = basPayi || Math.max(asili ? asili.bottom - r.top : 0, ustte ? ip : 0);
+      // the credit of the map stands on top of a band along the foot
+      e.style.setProperty("--ipucu", `${ipucu ? Math.round(ipucu.height) : 0}px`);
       sahne.pay({
-        ust: Math.round(r.top + (yanda ? 24 : bol ? bas + 10 : Math.min(bas * 0.6, r.height * 0.3))),
+        ust: Math.round(r.top + (yanda ? 24 : bol ? bas + 10 : r.height > 150 ? bas + 2 : Math.min(bas * 0.6, r.height * 0.3))),
         sol: Math.round(r.left) + (yanda ? 520 : bol ? 30 : 16),
         sag: Math.round(window.innerWidth - r.right) + (bol ? 30 : 50),
-        alt: Math.round(window.innerHeight - r.bottom) + Math.max(bol ? 30 : 8, ustte || !ip ? 0 : ip + 22),
+        alt: Math.round(window.innerHeight - r.bottom) + Math.max(bol ? 30 : 8, ustte || !ip ? 0 : ip + (bol ? 40 : 30)),
         // in the game the shutter below is solid
         ortuk: document.querySelector(".cete-tezgah") ? Math.max(0, Math.round(window.innerHeight - r.bottom)) : 0,
       });

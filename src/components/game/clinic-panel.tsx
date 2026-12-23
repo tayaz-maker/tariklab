@@ -19,6 +19,7 @@ export function ClinicPanel({ player }: { player: Player }) {
   const depositBribe = useGame((s) => s.depositBribe);
   const skipHour = useGame((s) => s.skipHour);
   const payBribe = useGame((s) => s.payBribe);
+  const [kart, setKart] = useState("");
   const [deposit, setDeposit] = useState("2000");
   const fee = Math.round(player.cash * 0.15);
   const depositAmt = Math.floor(Number(deposit));
@@ -47,7 +48,10 @@ export function ClinicPanel({ player }: { player: Player }) {
         key={iceride ? "icerde" : "disarda"}
         ad={iceride ? "nezaret" : "klinik"}
         basliklar={basliklar}
-        onOdak={() => sahne.bak({ yer: "klinik", yakin: 90 })}
+        onOdak={(k) => {
+          setKart(k);
+          sahne.bak({ yer: k === "nezaret" ? "nezaret" : "klinik", yakin: 90 });
+        }}
       >
         {iceride ? (
           <Grup id="nezaret" ad={d("Nezarethane", "Holding cell", "Areszt")} gizli={false}>
@@ -170,11 +174,22 @@ export function ClinicPanel({ player }: { player: Player }) {
         </Grup>
       </Deste>
       <Haritaya>
-        <Igne id="mekan:klinik" yer="klinik" one>
-          <span className="cete-bina" data-benim="true">
-            <Cizim tur="an" id="klinik" renk={boya.hex} />
-          </span>
-        </Igne>
+        {iceride ? (
+          <Igne id="mekan:nezaret" yer="nezaret" one>
+            <span className="cete-bas" style={{ "--ton": "#5b86ff" } as CSSProperties} aria-hidden="true">
+              <i>
+                <Portre kim="amir" renk="#5b86ff" />
+              </i>
+            </span>
+          </Igne>
+        ) : null}
+        {iceride && kart === "nezaret" ? null : (
+          <Igne id="mekan:klinik" yer="klinik" one>
+            <span className="cete-bina" data-benim="true">
+              <Cizim tur="an" id="klinik" renk={boya.hex} />
+            </span>
+          </Igne>
+        )}
       </Haritaya>
     </>
   );
