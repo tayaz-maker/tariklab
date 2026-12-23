@@ -27,7 +27,9 @@ import { heatStars, heatWord } from "../sim/crime.ts";
 import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
 import { isWinter, showSeason } from "../core/season.ts";
 import { createAudio } from "./audio.ts";
-import { FACE, drawFace, portrait } from "../render/folk.ts";
+import { FACE, type Mood, drawFace, portrait } from "../render/folk.ts";
+import { ROLL_MS, rollDie } from "./die.ts";
+import { createFeel } from "./feel.ts";
 import { MOVE_LABELS, fightAct, fightClose, fightMoves, moveChance, startFight, type Move } from "../sim/fight.ts";
 import { STORY_NAMES, STORY_PEOPLE, epilogue, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
 import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, learnPerk, levelNeed, perkBlock } from "../sim/rpg.ts";
@@ -127,7 +129,7 @@ let leadSeen = 0;
 const WAY_KEY = "tariklab.social-engine.way";
 let showWay = store.getItem(WAY_KEY) !== "0";
 /** The fight as the panel last drew it. */
-let fightSeen = { round: -1, hp: 0, foe: 0 };
+let fightSeen = { round: -1, hp: 0, foe: 0, dealt: 0, taken: 0 };
 let lastAutosaveHour = -1;
 /** Rough language (18+) is off unless the player turned it on. */
 const HARSH_KEY = "tariklab.social-engine.harsh";
@@ -138,7 +140,7 @@ try {
 }
 const errors: string[] = [];
 const drawMs: number[] = [];
-const floats: { text: string; x: number; y: number; born: number; col: string }[] = [];
+const floats: { text: string; x: number; y: number; born: number; col: string; size?: number }[] = [];
 window.addEventListener("error", (e) => errors.push(String(e.message)));
 window.addEventListener("unhandledrejection", (e) => errors.push(String(e.reason)));
 
@@ -410,6 +412,25 @@ document.addEventListener("keyup", (e) => photoKeys.delete(e.code));
 
 // ---- main loop -----------------------------------------------------------------------------
 const audio = createAudio();
+const feel = createFeel({ fx: renderer.fx, audio, banner: $("banner"), still: (v) => renderer.setStill(v) });
+// a blow is heard, counted and (when it is the player's to take) felt round the edges, at the moment it lands
+renderer.on.blow = (mine, weight) => {
+  const w = world,
+    f = w?.fight;
+  if (!w || !f) return;
+  (mine ? audio.ui.hit : audio.ui.hurt)(weight);
+  const by = Math.round(mine ? fightSeen.dealt : fightSeen.taken);
+  if (by > 0) floats.push({ text: `−${by}`, x: w.player.x + (mine ? (w.player.fx < -0.2 ? -1.3 : 1.3) : 0), y: w.player.y, born: performance.now(), col: mine ? "#fff2d0" : "#ff6a78", size: 20 + weight * 14 });
+  if (!mine) {
+    const s = $("sting");
+    s.classList.remove("on");
+    void s.offsetWidth;
+    s.style.setProperty("--k", (0.35 + weight * 0.5).toFixed(2));
+    s.classList.add("on");
+  }
+};
+renderer.on.fall = () => audio.ui.fall();
+renderer.on.flash = () => audio.ui.thunder();
 // browsers only allow sound after the player has done something
 for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => audio.boot(), { passive: true });
 
@@ -504,10 +525,10 @@ function frame(now: number): void {
     target = null;
   }
   const t0 = qa ? performance.now() : 0;
-  const scene = { at, alpha, target: photo ? null : target, showPlayer: mode === "play" && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined, going: auto && !auto.aim ? ([auto.x, auto.y] as [number, number]) : null, goal: null as { x: number; y: number; id?: string } | null, trail: undefined as [number, number][] | undefined, quiet: mode !== "play" && innerWidth <= 860 };
+  const scene = { at, alpha, target: photo ? null : target, showPlayer: mode === "play" && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined, going: auto && !auto.aim ? ([auto.x, auto.y] as [number, number]) : null, iris: mode === "play" && !photo ? feel.iris(w, now) : 1, goal: null as { x: number; y: number; id?: string } | null, trail: undefined as [number, number][] | undefined, quiet: mode !== "play" && innerWidth <= 860 };
   if (mode === "play" && !photo) {
     lookAhead(w, now);
-    if (showWay && lead?.at) {
+    if (showWay && lead?.at && !w.over && !w.fight) {
       const n = lead.npc ? w.npcs.find((q) => q.id === lead!.npc) : undefined;
       if (!lead.npc || (n && !n.hidden)) scene.goal = { x: n ? n.x : lead.at[0], y: n ? n.y : lead.at[1], ...(n ? { id: n.id } : {}) };
       scene.trail = trail;
@@ -549,6 +570,7 @@ function frame(now: number): void {
       lastHud = now;
       hud(w, now);
     }
+    feel.watch(w, now);
     talkUi(w, now);
     pointWay(w);
     autosave(w);
@@ -693,7 +715,7 @@ function hud(w: World, now: number): void {
   $("sleep").classList.toggle("ride", p.held === "tramvay");
   $("sleep-label").textContent = p.held === "tramvay" && p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : p.held === "tramvay" ? `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}` : p.held === "nezaret" ? "İçeridesin…" : p.held === "hastane" ? "Hastanedesin…" : p.held === "gece" ? "Gece…" : p.held === "ibadet" ? "Huzur içinde…" : p.held === "dugun" ? "Düğün…" : p.held === "kurek" ? "Kar küreyorsun…" : p.held === "yemek" ? "Yemek pişiyor…" : p.held === "hamam" ? "Hamamdasın…" : p.held === "halisaha" ? "Maçtasın…" : p.held === "pazar" ? "Pazarda tezgâh başındasın…" : "Uyuyorsun…";
   if (w.fight && panel !== "fight") openPanel("fight");
-  else if (w.over && !w.fight && panel !== "over") openPanel("over");
+  else if (w.over && !w.fight && panel !== "over" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
 
@@ -782,6 +804,7 @@ function talkUi(w: World, now: number): void {
     c = w.convo;
   box.hidden = !c;
   if (!c) {
+    if (typed.key) $("die").hidden = true;
     typed.key = "";
     return;
   }
@@ -792,15 +815,18 @@ function talkUi(w: World, now: number): void {
     // a roll shows on the box itself, and is heard
     const fell = /^🎲 [^:]+: tuttu/.test(c.text) ? "ok" : /^🎲 [^:]+: tutmadı/.test(c.text) ? "no" : "";
     box.dataset.roll = "";
+    clearTimeout(rolled);
     if (fell) {
-      void box.offsetWidth;
-      box.dataset.roll = fell;
+      // the words wait for the die to come to rest
+      typed.at = now + ROLL_MS + 120;
+      rollDie($("die"), fell === "ok");
       audio.ui.dice(fell === "ok");
-    }
+      rolled = window.setTimeout(() => (box.dataset.roll = fell), ROLL_MS);
+    } else $("die").hidden = true;
+    face = moodOf(c.text, fell);
     $("talk-name").textContent = n.title;
     $("talk-role").textContent = n.job ? n.job.label : "mahalleli";
     $("talk-rel").textContent = relLabel(n.rel.player ?? 0);
-    drawFace($<HTMLCanvasElement>("portrait"), n.look);
     $("talk-opts").classList.toggle("long", c.opts.some((o) => o.label.length > 32));
     const point = leadOpts(w, lead, need);
     $("talk-opts").innerHTML = c.opts.map((o, i) => {
@@ -808,13 +834,43 @@ function talkUi(w: World, now: number): void {
       const [, says, odds] = /^(.*?)(\s{2}🎲 .*)?$/s.exec(o.label)!;
       return `<button type="button" data-opt="${esc(o.id)}" class="${point.has(o.id) ? "lead" : o.id === "bye" ? "out" : ""}">${icon(optIcon(o.id, o.label), 1.5)}<span>${esc(says)}${odds ? `<em class="odds">${esc(odds)}</em>` : ""}</span><i class="n">${i + 1}</i></button>`;
     }).join("");
+    spell(c.text, 0);
+    if (fell) $("die").style.bottom = `${Math.round(innerHeight - box.getBoundingClientRect().top)}px`; // it lands on the box
   }
-  const shown = Math.min(typed.text.length, Math.floor((now - typed.at) / 16));
+  const shown = Math.max(0, Math.min(typed.text.length, Math.floor((now - typed.at) / 16)));
   if (shown !== typed.shown) {
+    // a syllable every few letters, at this neighbour's own pitch; nothing for a pause
+    if (Math.floor(shown / 4) !== Math.floor(typed.shown / 4) && /[a-zçğıöşü]/i.test(typed.text[shown - 1] ?? "")) audio.ui.voice(pitchOf(n));
     typed.shown = shown;
-    $("talk-text").textContent = typed.text.slice(0, shown);
+    spell(typed.text, shown);
   }
+  const speaking = shown > 0 && shown < typed.text.length;
+  drawFace($<HTMLCanvasElement>("portrait"), n.look, now < typed.at ? "startled" : face, speaking ? [1, 2, 1, 0][Math.floor(now / 85) % 4] : 0, !speaking && (now / 3100 + n.age * 0.13) % 1 < 0.05);
 }
+/** Show the first letters of what is being said; the rest is there, unseen, so the box has its full size from the start. */
+function spell(text: string, shown: number): void {
+  const [said, rest] = $("talk-text").children;
+  said.textContent = text.slice(0, shown);
+  rest.textContent = text.slice(shown);
+}
+/** The timer that marks the box once a die has landed, and what the face over it shows. */
+let rolled = 0;
+let face: Mood = "calm";
+/** What the words do to the face that says them. */
+function moodOf(text: string, fell: string): Mood {
+  if (fell === "ok") return "glad";
+  const t = text.toLocaleLowerCase("tr");
+  if (/gözleri doldu|ağla|kırgın|dertli|üzgün|yalnız|ölü|öldü|hastane|mezar|özled|yorgun|kırk bir yıl|içini çekti|sesi titre/.test(t)) return "sad";
+  if (/kaşı kalktı|kaşlarını|kızdı|sinir|defol|polis|hesap ver|tehdit|bıçak|geç kald|borcun|sert|ters ters|kovdu|yasak|pahalıdır/.test(t)) return "cross";
+  if (/gülümse|güldü|gülüyor|sırıttı|aferin|eline sağlık|sağ ol|teşekkür|afiyet|hoş geldin|günaydın|sevindi|bravo|eyvallah|ne güzel|müesseseden/.test(t)) return "glad";
+  return fell === "no" ? "cross" : /\?!|!\?|aa!|ne\?!|vay/.test(t) ? "startled" : "calm";
+}
+/** Everyone has a voice: higher or lower by who they are, a little lower with the years. */
+const pitchOf = (n: { id: string; age: number; look: { style: number } }): number => {
+  let h = 0;
+  for (const ch of n.id) h = (h * 31 + ch.charCodeAt(0)) % 97;
+  return ([2, 3, 6, 8, 9].includes(n.look.style) ? 330 : 190) * (0.86 + (h / 97) * 0.3) * (1.12 - Math.min(40, Math.max(0, n.age - 20)) * 0.004);
+};
 
 /** The picture beside something one can say. */
 function optIcon(id: string, label: string): string {
@@ -835,9 +891,19 @@ function choose(w: World, opt: string): void {
   while (floats.length > 12) floats.shift();
   if (w.player.money < money) floats.push({ text: `−${tl(money - w.player.money)}`, x: w.player.x, y: w.player.y, born: now, col: "#ffd27a" });
   if (w.player.money > money) floats.push({ text: `+${tl(w.player.money - money)}`, x: w.player.x, y: w.player.y, born: now, col: "#9be7a8" });
-  if ((n.rel.player ?? 0) - rel >= 2) floats.push({ text: "♥", x: n.x, y: n.y, born: now + 150, col: "#ff8fa0" });
+  const warmer = (n.rel.player ?? 0) - rel;
+  if (Math.abs(warmer) >= 2) renderer.fx.feeling(n.x, n.y, warmer > 0);
 }
 
+/** Whoever reads faster than it is spelled out can have the whole sentence at once. */
+const spellOut = (): boolean => {
+  if (typed.shown >= typed.text.length) return false;
+  typed.at = -1e9;
+  return true;
+};
+$("talk").addEventListener("click", (e) => {
+  if (!(e.target as HTMLElement).closest("button")) spellOut();
+});
 $("talk-opts").addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-opt]");
   if (b && world) choose(world, b.dataset.opt!);
@@ -986,20 +1052,26 @@ function openPanel(name: string, tab = "goals"): void {
     if (!f) return closePanel();
     const p = w.player,
       moves = fightMoves(w),
-      bar = (v: number, max: number, cls: string) => `<span class="bar ${cls}"><i style="width:${Math.max(0, Math.min(100, Math.round((100 * v) / max)))}%"></i></span>`;
+      // a bar starts from where it stood before the round and is brought down when the blow lands; a pale one behind it
+      // lingers, so that what was lost can be seen going
+      size = (v: number, max: number) => `scaleX(${Math.max(0, Math.min(1, v / max)).toFixed(3)})`,
+      bar = (v: number, max: number, cls: string, from = v, late = 0) => `<span class="bar ${cls}" style="--late:${late}ms"><u data-to="${size(v, max)}" style="transform:${size(from, max)}"></u><i data-to="${size(v, max)}" style="transform:${size(from, max)}"></i></span>`;
     // what the last move did, so the panel can show the blow: the bars are compared with the round before
-    const feel = fightSeen.round === f.round || f.round === 0 ? "" : `${p.stats.saglik < fightSeen.hp - 0.5 ? " hurt" : ""}${f.hp < fightSeen.foe - 0.5 ? " land" : ""}`;
-    if (feel.includes("hurt")) audio.ui.hurt();
-    else if (feel.includes("land")) audio.ui.hit();
-    fightSeen = { round: f.round, hp: p.stats.saglik, foe: f.hp };
+    const hits = fightSeen.round === f.round || f.round === 0 ? "" : `${p.stats.saglik < fightSeen.hp - 0.5 ? " hurt" : ""}${f.hp < fightSeen.foe - 0.5 ? " land" : ""}`;
+    if (hits) audio.ui.swing();
+    const before = fightSeen.round === f.round || f.round === 0 || fightSeen.round < 0 ? { hp: p.stats.saglik, foe: f.hp } : { hp: fightSeen.hp, foe: fightSeen.foe },
+      answer = hits.includes("land") ? 560 : 90; // when the foe's blow arrives (render/renderer.ts: WIND, ANSWER)
+    if (fightSeen.round !== f.round) fightSeen = { round: f.round, hp: p.stats.saglik, foe: f.hp, dealt: f.round ? Math.max(0, fightSeen.foe - f.hp) : 0, taken: f.round ? Math.max(0, fightSeen.hp - p.stats.saglik) : 0 };
     const result: Record<string, string> = { yendi: "Kazandın.", yenildi: w.over ? "Hayat bitti." : "Yere serildin.", kacti: "Kaçtın.", yatisti: "Yatıştı.", korkuttu: "Geri çekildi.", verdi: "Canını kurtardın." };
-    el.innerHTML = `<div class="sheet card fight${feel}" role="dialog" aria-label="Kavga"><p class="eyebrow">Kavga · ${f.done ? f.round : f.round + 1}. tur</p><h2>${esc(f.name)}${f.armed >= 2 ? " <small>bıçaklı</small>" : f.armed ? " <small>sopalı</small>" : ""}</h2>
-      <div class="vs"><div><b>${esc(p.name)}</b>${bar(p.stats.saglik, 100, "hp")}<em>Sağlık ${Math.round(p.stats.saglik)}</em>${bar(p.energy, 100, "en")}<em>Nefes ${Math.round(p.energy)}</em></div>
-      <div><b>${esc(f.name)}</b>${bar(f.hp, f.max, "foe")}<em>${f.hp <= 0 ? "yerde" : f.hp < f.max * 0.35 ? "sendeliyor" : f.hp < f.max * 0.7 ? "yaralı" : "ayakta"}</em></div></div>
+    el.innerHTML = `<div class="sheet card fight${hits}" style="--late:${answer}ms" role="dialog" aria-label="Kavga"><p class="eyebrow">Kavga · ${f.done ? f.round : f.round + 1}. tur</p><h2>${esc(f.name)}${f.armed >= 2 ? " <small>bıçaklı</small>" : f.armed ? " <small>sopalı</small>" : ""}</h2>
+      <div class="vs"><div><b>${esc(p.name)}</b>${bar(p.stats.saglik, 100, "hp", before.hp, answer)}<em>Sağlık ${Math.round(p.stats.saglik)}</em>${bar(p.energy, 100, "en")}<em>Nefes ${Math.round(p.energy)}</em></div>
+      <div><b>${esc(f.name)}</b>${bar(f.hp, f.max, "foe", before.foe, 90)}<em>${f.hp <= 0 ? "yerde" : f.hp < f.max * 0.35 ? "sendeliyor" : f.hp < f.max * 0.7 ? "yaralı" : "ayakta"}</em></div></div>
       <div class="log" aria-live="polite">${f.log.map((l) => `<p>${esc(l)}</p>`).join("")}</div>
       ${f.done ? `<p class="said"><b>${result[f.done] ?? "Bitti."}</b>${f.hospital ? " Gözünü hastanede açacaksın." : ""}</p><div class="menu"><button class="primary" data-a="fightclose">Tamam</button></div>`
         : `<div class="menu moves">${moves.map((mv, i) => { const ch = moveChance(w, mv); return `<button data-move="${mv}" title="${esc(MOVE_LABELS[mv][1])}"><i>${i + 1}</i><b>${esc(MOVE_LABELS[mv][0])}</b>${ch === null ? "" : `<em>%${Math.round(ch * 100)}</em>`}<small>${esc(MOVE_LABELS[mv][1])}</small></button>`; }).join("")}</div>`}
       </div>`;
+    void el.offsetWidth; // the bars are in place: let them go
+    for (const i of el.querySelectorAll<HTMLElement>(".bar [data-to]")) i.style.transform = i.dataset.to!;
     const logEl = el.querySelector(".log");
     if (logEl) logEl.scrollTop = logEl.scrollHeight;
     return;
@@ -1184,6 +1256,7 @@ function begin(w: World): void {
   paused = false;
   panel = null;
   prev.clear();
+  feel.leave();
   auto = null;
   keys.clear();
   acc = 0;
@@ -1203,6 +1276,7 @@ function toTitle(): void {
   world = null;
   paused = false;
   panel = null;
+  feel.leave();
   $("panel").hidden = true;
   $("hud").hidden = true;
   $("talk").hidden = true;
@@ -1355,6 +1429,7 @@ document.addEventListener("keydown", (e) => {
   if (w.convo) {
     const n = Number(e.key);
     if (n >= 1 && n <= w.convo.opts.length) choose(w, w.convo.opts[n - 1].id);
+    else if ((e.code === "Enter" || e.code === "Space") && !e.repeat && !spellOut()) document.querySelector<HTMLButtonElement>("#talk-opts .lead")?.click(); // the way on, if one is marked
     e.preventDefault();
     return;
   }
@@ -1438,6 +1513,9 @@ if (qa) {
       fight: (foe: { name: string; skill: number; armed?: number }) => world && startFight(world, foe, "darp", false),
       mode: () => mode,
       errors: () => errors,
+      /** What leaves a mark for a moment (render/fx.ts), and where the player's bed stands: for looking at both. */
+      fx: () => renderer.fx,
+      bed: () => (world ? Object.values(SPOTS).flatMap((q) => (q.t === "bed" && venueAt(q.x, q.y)?.id === homeOfTier(world!.player.home.tier) ? [[q.x, q.y]] : []))[0] : null),
       target: () => (world ? findTarget(world) : null),
       venue: () => (world ? (venueAt(world.player.x, world.player.y)?.id ?? null) : null),
       goto: (x: number, y: number) => {

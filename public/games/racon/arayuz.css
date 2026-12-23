@@ -949,6 +949,10 @@ details.card[open]>summary{margin-bottom:8px}
 .rm-ai-line::before{content:"";position:absolute;left:46px;top:-10px;border:9px solid transparent;border-bottom-color:var(--kagit-ink);border-top:0}
 /* nobody speaks through the page once it is scrolled over the block, or through a dialog */
 html:has(#app[data-kaydi]) .cl-bubble,html:has(#yardim:not([hidden])) :is(.cl-bubble,.cl-pulse),html:has(#modal:not([hidden])) :is(.cl-bubble,.cl-pulse),html:has(#app:is([data-kip="toren"],[data-kip="son"],[data-sinema])) :is(.cl-bubble,.cl-pulse){display:none}
+/* the block gives a bubble the place, and its tail the direction of the speaker: BALON in mahalle.js */
+html .cl-bubble{width:max-content;max-width:250px;text-align:center;text-wrap:balance;transform-origin:calc(50% + var(--agiz-kuyruk,0px)) 100%}
+html .cl-bubble::before{left:clamp(18px,calc(50% + var(--agiz-kuyruk,0px)),calc(100% - 18px))}
+@media(max-width:900px){html .cl-bubble{max-width:176px;padding:5px 10px 6px;font-size:12px;line-height:1.3}}
 /* on a phone the street speaks in one line under the top bar, clear of the screen title */
 @media(max-width:900px){html .cl-pulse.at-top-right{padding:6px 12px;max-width:calc(100vw - 20px)}html .cl-pulse-kicker{display:none}html .cl-pulse-text{font-size:12.5px;line-height:1.35}
   /* the new-week notice has the same place; street news waits until it is gone */

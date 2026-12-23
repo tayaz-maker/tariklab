@@ -7,7 +7,14 @@ import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
 import { generatedGameAssets } from "./boardworld-browser-assets.mjs";
 import { checkedUrl } from "./browser-guard.mjs";
-import { openBoardworldTab } from "./boardworld-browser-navigation.mjs";
+import {
+  chooseBoardworldDistrict,
+  clickBoardworldControl,
+  openBoardworldPlanForm,
+  openBoardworldTab,
+  revealBoardworldControl,
+  saveBoardworldNow,
+} from "./boardworld-browser-navigation.mjs";
 const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const output = resolve(process.env.RUNNER_TEMP || "../qa-living", "screenshots/boardworld-living");
@@ -24,25 +31,27 @@ const assets = [
   "deep-content.mjs",
   "deep-life.mjs",
   "deep-ui.mjs",
-  "deep.css",
+  "table.css",
+  "sections.css",
+  "icons.mjs",
+  "masa-scene.mjs",
+  "masa-ui.mjs",
+  "suggest.mjs",
   "life-chains.mjs",
   "calendar.mjs",
   "city.mjs",
   "world-content.mjs",
   "world-life.mjs",
   "living-ui.mjs",
-  "living.css",
   "emergent-life.mjs",
   "emergent-content.mjs",
   "life-systems.mjs",
   "life-content.mjs",
   "emergent-ui.mjs",
-  "emergent.css",
   "daily-flow.mjs",
   "society-content.mjs",
   "society-systems.mjs",
   "society-ui.mjs",
-  "society.css",
   "i18n.mjs",
   "locale-keys.mjs",
   "locale-en.mjs",
@@ -206,7 +215,7 @@ try {
       if (action.category === "travel") {
         const district = action.destination || action.id.split(":")[1].split("-")[0];
         if (await surface.locator(`[data-world-district="${district}"], [data-district="${district}"]`).count())
-          await surface.locator(`[data-world-district="${district}"], [data-district="${district}"]`).first().click();
+          await chooseBoardworldDistrict(surface, district);
       }
       if (id.startsWith("project:start:")) {
         await surface.locator("#project-form [name=type]").selectOption(id.split(":")[2]);
@@ -225,7 +234,7 @@ try {
           await surface.locator('[data-calendar-week="1"]').click();
         await surface.locator(`[data-calendar-day="${day}"]`).first().click();
       }
-      const button = surface.locator(`[data-action="${id}"]`).first();
+      const button = await revealBoardworldControl(surface.locator(`[data-action="${id}"]`));
       assert.equal(await button.count(), 1, `${id} exposed in matching panel`);
       await button.click();
       const next = await inspect();
@@ -244,6 +253,7 @@ try {
     };
     const fillPlan = async (payload) => {
       await tab("plan");
+      await openBoardworldPlanForm(surface);
       for (const key of [
         "kind",
         "npcId",
@@ -281,6 +291,8 @@ try {
     await drain();
     assert.equal((await inspect()).version, 7);
     await tab("board");
+    // The district list waits behind one button; the map itself is the first choice.
+    await revealBoardworldControl(surface.locator(".world-node"));
     assert.equal(await surface.locator(".world-node").count(), 15);
     assert.equal(await surface.locator(".world-cities [data-world-district]").count(), 3);
     assert.ok((await surface.locator(".world-inspector li").count()) >= 4);
@@ -317,7 +329,7 @@ try {
       await layout(name);
     }
     await tab("board");
-    await surface.locator(".secondary[data-intent-open]").click();
+    await clickBoardworldControl(surface.locator(".secondary[data-intent-open]"));
     await surface.locator("#intent-form [name=query]").fill("olmayaneylem123");
     await surface.locator("#intent-form button[type=submit]").click();
     assert.ok(
@@ -533,7 +545,7 @@ try {
       const beforeSkip = await inspect();
       const skip = (await snapshot()).actions.find((a) => a.id === "calendar:next");
       if (skip && !skip.disabled) {
-        await surface.locator('[data-action="calendar:next"]').first().click();
+        await clickBoardworldControl(surface.locator('[data-action="calendar:next"]'));
         const afterSkip = await inspect();
         assert.ok(afterSkip.time - beforeSkip.time <= 1440, "safe skip is bounded to one day");
         if (
@@ -544,7 +556,7 @@ try {
       }
     }
     await drain();
-    await surface.locator('[data-ui="save"]').first().click();
+    await saveBoardworldNow(surface);
     const saved = await inspect();
     const samples = (await surface.evaluate(() => window.boardworldQaTimings)).sort(
       (a, b) => a - b,
@@ -636,7 +648,7 @@ try {
       };
       window.addEventListener("boardworld:action-complete", done);
     }, id);
-    await locator.click();
+    await clickBoardworldControl(locator);
     await page.waitForFunction(() => window.migrationActionComplete);
   };
   for (let i = 0; i < 60; i++) {

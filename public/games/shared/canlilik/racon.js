@@ -34,8 +34,8 @@
         },
         {
           tr: "Kahvede bugün masa yok, kalabalık.",
-          en: "No free tables at the café today, it's packed.",
-          pl: "W kawiarni dziś ani jednego wolnego stolika.",
+          en: "The café is packed. No free tables.",
+          pl: "W kawiarni dziś ani jednego stolika.",
         },
         {
           tr: "Köşedeki çocuklar kimin adamı?",
@@ -44,13 +44,14 @@
         },
         {
           tr: "Bu semtte iş bitmez, yeter ki iste.",
-          en: "There's always work here, if you want it.",
-          pl: "Tu zawsze jest robota, jeśli tylko chcesz.",
+          en: "There's always work here if you want it.",
+          pl: "Tu zawsze jest robota, jak chcesz.",
         },
         {
+          when: (c) => c.day === 3,
           tr: "Yarın Cuma, alacaklılar kapıya dayanır.",
-          en: "It's Friday tomorrow; the creditors will be at the door.",
-          pl: "Jutro piątek; wierzyciele staną pod drzwiami.",
+          en: "Tomorrow's Friday. Creditors at the door.",
+          pl: "Jutro piątek; przyjdą wierzyciele.",
         },
         {
           tr: "Çay ister misin? Demlik taze.",
@@ -65,20 +66,20 @@
         {
           when: (c) => c.m.dosya >= 40,
           tr: "Polis seni sordu, haberin olsun.",
-          en: "The police asked about you, just so you know.",
-          pl: "Policja o ciebie pytała, żebyś wiedział.",
+          en: "Police asked about you, just so you know.",
+          pl: "Policja o ciebie pytała, wiedz o tym.",
         },
         {
           when: (c) => c.m.dosya >= 70,
           tr: "Ortalık sıcak, bu gece sokağa çıkma.",
           en: "Things are hot; don't go out tonight.",
-          pl: "Gorąco się zrobiło; nie wychodź dziś wieczorem.",
+          pl: "Gorąco jest; nie wychodź dziś w nocy.",
         },
         {
           when: (c) => c.m.kasa > 30000,
           tr: "Paralar konuşuluyor, dikkat et.",
-          en: "People are talking about your money; be careful.",
-          pl: "Ludzie gadają o twoich pieniądzach; uważaj.",
+          en: "People talk about your money. Be careful.",
+          pl: "Gadają o twoich pieniądzach; uważaj.",
         },
         {
           when: (c) => c.m.nam >= 25,
@@ -101,7 +102,7 @@
         {
           when: (c) => c.m.racon != null && c.m.racon < 40,
           tr: "Raconun bozuldu, laf ediyorlar.",
-          en: "Your racon is slipping; people are talking.",
+          en: "Your racon is slipping; people talk.",
           pl: "Twój racon słabnie; ludzie gadają.",
         },
         {
@@ -178,7 +179,9 @@
           "NIE",
         ].findIndex((d) => stamp.toUpperCase().includes(d)) % 7,
       );
-      ctx.wet = week > 0 && C.seeded(week * 7 + day) < 0.3;
+      ctx.day = day; // 0 is Monday
+      // the same rain that falls on the drawn block
+      ctx.wet = week > 0 && ($.$("#app") || { dataset: {} }).dataset.hava === "yagmur";
       ctx.unread = $.$$("#stage .zarf .unread").length;
     },
     // rain, lamps and smoke belong to the block itself; the page only keeps a

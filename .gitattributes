@@ -11,9 +11,14 @@ docs/tc-sim-boardworld/recovery/concurrent-save/typecheck.log -whitespace
 # their upstream spacing); scripts/three-vendor.test.mjs verifies it against a fresh
 # build, so only the whitespace formatting check is skipped for this one file.
 public/vendor/three/three-*-apartman.min.mjs -whitespace
+# The same for the subset of TC SIM: Boardworld's city table; scripts/boardworld-table.test.mjs rebuilds it
+# and compares sha256.
+public/vendor/three/three-*-boardworld.min.mjs -whitespace
 # Upstream OFL licence text of the FETRET map font, kept byte-exact (its upstream lines end in spaces);
 # scripts/fetret-harita-v3.test.mjs and scripts/fetret-harita-yazi-uret.py verify its SHA-256, so only the
 # whitespace formatting check is skipped for this one file.
 public/games/fetret/varlik/yazi/harita/OFL.txt -whitespace
+# Upstream OFL licence text of the Boardworld font, kept byte-exact for the same reason.
+public/games/tc-sim-boardworld/masa/ARCHIVO-OFL.txt -whitespace
 # Racon Manager's three.js subset: same reason, verified by scripts/racon-vendor.test.mjs.
 public/vendor/three/three-*-racon.min.mjs -whitespace

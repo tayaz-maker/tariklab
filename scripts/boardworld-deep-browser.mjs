@@ -7,7 +7,14 @@ import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
 import { generatedGameAssets } from "./boardworld-browser-assets.mjs";
 import { checkedUrl } from "./browser-guard.mjs";
-import { openBoardworldTab, waitForBoardworldNavigation } from "./boardworld-browser-navigation.mjs";
+import {
+  chooseBoardworldDistrict,
+  clickBoardworldControl,
+  openBoardworldTab,
+  revealBoardworldControl,
+  saveBoardworldNow,
+  waitForBoardworldNavigation,
+} from "./boardworld-browser-navigation.mjs";
 const args = process.argv.slice(2),
   arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const serving = arg("--serve", null),
@@ -30,25 +37,27 @@ const assetFiles = [
   "deep-content.mjs",
   "deep-life.mjs",
   "deep-ui.mjs",
-  "deep.css",
+  "table.css",
+  "sections.css",
+  "icons.mjs",
+  "masa-scene.mjs",
+  "masa-ui.mjs",
+  "suggest.mjs",
   "life-chains.mjs",
   "calendar.mjs",
   "city.mjs",
   "world-content.mjs",
   "world-life.mjs",
   "living-ui.mjs",
-  "living.css",
   "emergent-life.mjs",
   "emergent-content.mjs",
   "life-systems.mjs",
   "life-content.mjs",
   "emergent-ui.mjs",
-  "emergent.css",
   "daily-flow.mjs",
   "society-content.mjs",
   "society-systems.mjs",
   "society-ui.mjs",
-  "society.css",
   "i18n.mjs",
   "locale-keys.mjs",
   "locale-en.mjs",
@@ -160,9 +169,7 @@ try {
       };
       if (action.category !== "event") await panel(tabs[action.category] || "board");
       if (action.category === "travel")
-        await surface
-          .locator(`[data-world-district="${action.destination || action.id.split(":")[1]}"], [data-district="${action.destination || action.id.split(":")[1]}"]`)
-          .first().click();
+        await chooseBoardworldDistrict(surface, action.destination || action.id.split(":")[1]);
       if (action.category === "social") {
         const info = await snapshot();
         const id = info.deep.npcs.find((n) => action.id.split(":").includes(n.id))?.id;
@@ -170,7 +177,7 @@ try {
         const selectedId = id || promise?.npcId;
         if (selectedId) await surface.locator(`.contact[data-npc="${selectedId}"]`).click();
       }
-      const button = surface.locator(`[data-action="${action.id}"]`).first();
+      const button = await revealBoardworldControl(surface.locator(`[data-action="${action.id}"]`));
       assert.equal(await button.count(), 1, `${action.id} reachable from UI`);
       assert.equal(await button.isEnabled(), true, `${action.id} available in UI`);
       const before = await inspect();
@@ -193,6 +200,8 @@ try {
     assert.equal((await inspect()).version, 7);
     assert.ok((await inspect()).deep);
     await panel("board");
+    // The district list waits behind one button; the map itself is the first choice.
+    await revealBoardworldControl(surface.locator(".world-node"));
     assert.equal(await surface.locator(".world-node").count(), 15);
     assert.equal(await surface.locator(".world-cities [data-world-district]").count(), 3);
     await layout("2.5D board");
@@ -202,10 +211,10 @@ try {
       application = initial.actions.find((a) => a.id === "apply:retail" && !a.disabled);
     assert.ok(application);
     await panel("work");
-    await surface.locator('[data-preview="apply:retail"]').click();
+    await clickBoardworldControl(surface.locator('[data-preview="apply:retail"]'));
     await surface.locator("dialog[open]").waitFor();
     assert.deepEqual(await inspect(), initial.state, "opening preview does not mutate simulation");
-    assert.match(await surface.locator("dialog").innerText(), /HAMLEDEN ÖNCE/);
+    assert.match(await surface.locator("dialog").innerText(), /hamleden önce/i);
     await surface.locator('[data-preview-commit="apply:retail"]').click();
     assert.equal((await inspect()).job.id, "retail");
     assert.equal(await surface.locator("dialog[open]").count(), 0, "confirmed preview closes");
@@ -215,7 +224,7 @@ try {
       (a) => a.category === "work" && a.disabled,
     );
     if (blockedPreview) {
-      await surface.locator(`[data-preview="${blockedPreview.id}"]`).click();
+      await clickBoardworldControl(surface.locator(`[data-preview="${blockedPreview.id}"]`));
       assert.ok(
         !(await surface.locator("dialog").innerText()).includes("undefined"),
         "disabled action forecast has a readable reason",
@@ -238,12 +247,13 @@ try {
       await layout(tab);
     }
     await panel("people");
+    await revealBoardworldControl(surface.locator('[data-network-npc="mert"]'));
     await surface.locator('[data-network-npc="mert"]').focus();
     await surface.locator('[data-network-npc="mert"]').press("Enter");
     assert.match(await surface.locator(".profile-head").innerText(), /Mert/);
     assert.equal(await surface.locator("[data-deep=npc-profile]").count(), 1);
     const beforeNav = await inspect();
-    await surface.locator(".knowledge-file summary").first().click();
+    await clickBoardworldControl(surface.locator(".knowledge-file summary"));
     assert.deepEqual(await inspect(), beforeNav, "profile inspection has no time cost");
     await panel("plan");
     const options = (await snapshot()).actions;
@@ -365,7 +375,7 @@ try {
     await page.screenshot({ path: `${output}/schedule-${width}.png`, fullPage: true });
     const preReloadTimings = await surface.evaluate(() => window.boardworldQaTimings);
     const beforeReload = await inspect();
-    await surface.locator("[data-ui=save]").first().click();
+    await saveBoardworldNow(surface);
     await surface.waitForFunction(() =>
       /kaydedildi/i.test(document.querySelector("#notice")?.textContent || ""),
     );
@@ -475,13 +485,13 @@ try {
         return choices.find((a) => a.cost === 0) || choices[0];
       });
       if (!choice) return;
-      await oldPage.locator(`[data-action="${choice.id}"]`).first().click();
+      await clickBoardworldControl(oldPage.locator(`[data-action="${choice.id}"]`));
     }
     throw new Error("Migration fixture event queue did not drain");
   };
   await migrationDrain();
   await openBoardworldTab(oldPage, "wallet");
-  await oldPage.locator('[data-action="finance:reserve:500"]').click();
+  await clickBoardworldControl(oldPage.locator('[data-action="finance:reserve:500"]'));
   const upgraded = await migrationInspect();
   assert.equal(upgraded.deep.finance.reserve, migrated.deep.finance.reserve + 500);
   const canonical = await oldPage.evaluate(async () => {
@@ -550,7 +560,7 @@ try {
     "old writer cannot overwrite immutable original migration backup",
   );
   await openBoardworldTab(oldPage, "wallet");
-  await oldPage.locator('[data-action="finance:reserve:500"]').click();
+  await clickBoardworldControl(oldPage.locator('[data-action="finance:reserve:500"]'));
   const afterLegacy = await migrationInspect();
   await legacyWriter.waitForFunction(
     (revision) => window.boardworldInspect()?.revision === revision,

@@ -266,10 +266,11 @@
         </li>
         <li data-game="tc-sim-boardworld" data-status="live" data-route="/oyna/tc-sim-boardworld">
           <a href="/oyna/tc-sim-boardworld">TC SIM: Boardworld</a><span class="status">LIVE</span>
-          <p>İstanbul'un üç bölgesinde zaman, ulaşım, iş, eğitim, ev ve ilişkileri aynı yaşamda yönet.
-            Türkçe oynanan bağımsız masa RPG'si; fiyatlar ve kişiler oyun kurgusudur.
-            İlçe sınırları: <a href="https://www.geoboundaries.org/">geoBoundaries</a> üzerinden
-            © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a>, ODbL 1.0.</p>
+          <p>İstanbul, Ankara ve İzmir'in 31 ilçesinde zaman, ulaşım, iş, eğitim, ev ve ilişkileri aynı yaşamda yönet.
+            Türkçe, İngilizce ve Lehçe oynanan bağımsız masa RPG'si; fiyatlar ve kişiler oyun kurgusudur.
+            Şehir haritaları: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a>;
+            bu veriden sadeleştirilen harita dosyaları da
+            ODbL 1.0 ile sunulur.</p>
         </li>
         <li data-game="apartman" data-status="live" data-route="/oyna/apartman">
           <a href="/oyna/apartman">Apartman</a><span class="status">LIVE</span>
@@ -297,7 +298,7 @@
           tutar; kayıt dosyası dışa ve içe aktarılabilir. Eski HANEDAN kayıtları eski oyun üzerinden
           erişilebilir kalır.
         </li>
-        <li>Portal ve mevcut altı oyun Türkçe ve İngilizce kullanılabilir; dil değişimi oyun durumunu veya rastgeleliği değiştirmez. TC SIM: Boardworld ve SOCIAL ENGINE Türkçe oynanır.</li>
+        <li>Portal ve mevcut altı oyun Türkçe ve İngilizce kullanılabilir; dil değişimi oyun durumunu veya rastgeleliği değiştirmez. TC SIM: Boardworld Türkçe, İngilizce ve Lehçe; SOCIAL ENGINE Türkçe oynanır.</li>
         <li>Lehçe, arayüzü ve bir çeviri katmanıyla oyun metnini (hikâye, olay, kart, yardım) kapsar; Lehçe çevirisi olmayan metin İngilizce gösterilir. Lehçe metinler henüz anadili Lehçe olan biri tarafından gözden geçirilmedi.</li>
         <li>
           Arayüzler telefon, tablet ve masaüstüne uyarlanır; her oyunun kendi görsel ve etkileşim
@@ -312,7 +313,8 @@
       <p>Yalnız kaydı doğrulanmış haklar burada lisans olarak gösterilir.</p>
       <ul data-chain="verified">
         <li>Kodla çizilmiş görseller (oyun amblemleri, T monogramı, ikonlar, tohumdan üretilen haritalar): TarikLab, tüm hakları saklıdır.</li>
-        <li>Ses dosyası kullanılmaz. Font dosyası üç oyunda vardır, altı aile de SIL Open Font License 1.1 ile: FETRET 1402-1413 (Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; tasarım Juan Pablo del Peral, Huerta Tipográfica) ve Racon Manager (League Gothic, Courier Prime). Üçüncü taraf harita verisi yalnız TC SIM: Boardworld'ün ilçe sınırlarında vardır (geoBoundaries; © OpenStreetMap katkıcıları, ODbL 1.0).</li>
+        <li>Ses dosyası kullanılmaz. Font dosyası dört oyunda vardır, hepsi SIL Open Font License 1.1 ile: TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; tasarım Juan Pablo del Peral, Huerta Tipográfica) ve Racon Manager (League Gothic, Courier Prime).</li>
+        <li>Üçüncü taraf harita verisi iki oyunda vardır: TC SIM: Boardworld'ün şehir haritaları (© OpenStreetMap katkıcıları, ODbL 1.0) ve FETRET 1402-1413'ün haritası (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; atıflar oyunun harita notundadır).</li>
       </ul>
       <ul data-chain="review">
         <li>Kodla yeniden çizilen görseller: portal paylaşım görselleri <code>scripts/ip/render-original-art.mjs</code> ve CSS ile üretildi; yaratıcısı kayda geçmemiş eski dosyalar kaldırıldı. Ana menü ve Kaynaklar arka planı ayrı manzara görselleridir (masaüstü 16:9, telefon 9:16).</li>
@@ -329,8 +331,9 @@
         döner, oyun dışlanmaz.
       </p>
       <p data-three="0.187.0">
-        3D render altyapısı: three.js (MIT, sürüm 0.187.0). Apartman'ın 3D site haritası ve Racon Manager'ın yaşayan
-        mahallesi bu kütüphaneyle çiziliyor; WebGL'i desteklemeyen bir tarayıcıda oyunlar kendi 2D planına döner, oyun dışlanmaz.
+        3D render altyapısı: three.js (MIT, sürüm 0.187.0). Apartman'ın 3D site haritası, Racon Manager'ın yaşayan
+        mahallesi ve TC SIM: Boardworld'ün 3D şehir masası bu kütüphaneyle çiziliyor; WebGL'i desteklemeyen bir
+        tarayıcıda oyunlar kendi 2D planına döner, oyun dışlanmaz.
       </p>
       <p data-anime="5.1.0">
         Hareket altyapısı: anime.js (MIT, sürüm 5.1.0). Racon Manager'ın geçişleri ve sahneleri bu kütüphaneyle oynuyor.

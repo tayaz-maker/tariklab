@@ -2552,6 +2552,17 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `araclar/gercek.js`, `araclar/tutarlilik.js` and `test/v15c.py`, `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
 - Native follow-up: no.
 
+## 2026-12-23 — TC SIM Boardworld: a calm table with a real city map
+
+- **What:** the whole interface of `public/games/tc-sim-boardworld/` is rebuilt after the finding "a showcase game, but it overwhelms". A map of the city lies on a table, the player's next moves lie on a rack in front of it, and everything else is one tap away under four areas (Life, City, People, Money). The start screen and all inner pages follow the same design: rows instead of cards, one goal sentence, moves that are impossible now folded into one line with their reasons. Phones held sideways get their own layout. On phones the browser's bars and the strip of the portal page leave 520 to 710 px: there the goal is one line, the chosen district one row and the result of a move two lines, so the map keeps its room; an opened district card takes the whole map area. The start form is as tall as its longest life description needs, and the map shows in the window above it.
+- **Measured on a 390×844 phone, same save, same script:** city screen from 108 controls and 6.0 screens to 21 controls and one screen without page scroll; journal from 11.5 to 3.7 screens, wallet from 7.1 to 1.5, stories from 7.3 to 3.4; text below 12px from a third of the page to none on any page. Desktop city screen from 111 to 26 controls.
+- **Maps:** İstanbul, Ankara and İzmir are baked again from OpenStreetMap: shoreline, islands, 31 playable districts, main roads, rail, runways, ferry lines, woods, parks, reservoirs, stadiums, ports, bridges and named landmarks, each landmark checked against a position written by hand. Drawn in 3D on devices with a real graphics card (day and night, weather, seasons, ferries, traffic), as a flat map from the same data everywhere else.
+- **Fixes:** the suggested next step no longer jumps back and forth between two moves; a decision that cannot be answered where the player stands is no longer announced as waiting; English and Polish now cover the answers given to events, promotions, family moves, the account movements, the forecast window and every save message (residents' spoken lines stay Turkish by design); contracts and certificates in the bag have English and Polish words; the message for a failed save names the menu button that exists; with "reduce motion" switched on the page no longer measures its own old layout; the falling leaves and the news box that covered the page are gone.
+- **Unchanged:** rules, balance, texts of events, save format and save keys; every simulation module is byte-identical. No sound. New optional local key: `tariklab.boardworld.table` (view, detail, motion).
+- **Art and data:** map data © OpenStreetMap contributors (ODbL 1.0), typeface Archivo (OFL 1.1), a subset of `three` 0.187.0 (MIT) in `public/vendor/three/`; buildings, landmarks, portraits and icons are drawn in code. Register rows A052 to A054, credits on `/credits.html` in three languages.
+- **Proof:** `scripts/boardworld-table.test.mjs`, the new case "a phone shows one calm screen" in `scripts/boardworld-foundation-browser.mjs` (start and city screen in TR, EN and PL: number of controls, text size, contrast, no page scroll), the case "the start page leaves a window for the map on every phone" (seven phone windows, three languages, all six lives), the case "no button of the table lies under another part of the screen" (fifteen sizes, upright and sideways, three languages), the same screens in WebKit, every existing Boardworld unit and browser suite. Notes for maintainers: `docs/tc-sim-boardworld/BOARDWORLD_TABLE.md`.
+- Native follow-up: yes, if Boardworld gets a standalone build (needs WebGL2 in the web view, or it shows the flat map).
+
 ## 2026-12-23 — ADDICTED v15.3: the result card as a moving GIF
 
 - **What:** the result card of `public/games/addicted/index.html` gains `GIF olarak paylaş / indir`: a 3.2 second seamless loop at 1080x1350 in which the ending tableau lives, the thirty night boxes light up in order, the numbers settle and the logo flickers a little. The PNG card is unchanged (compared pixel by pixel for all twelve endings).
@@ -2571,6 +2582,33 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Held up, not touched:** the name field (already 16 px), escaping of names, big sums, empty lists, ending titles, the card and its GIF.
 - **Unchanged:** balance, saves, texts, look on other screens (every element's box compared on fifteen screens at four sizes).
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15e.py`. What only a real phone can show is listed in `docs/addicted/README.md` and is not claimed here.
+- Native follow-up: no.
+
+## 2026-12-23 — Joint release of six waiting pull requests
+
+- **Why:** six sessions shared one queue. Every merge made the other pull requests start their checks again, so none of them reached production. The owner asked for one pull request, one round of checks and one release.
+- **What:** #497 (release guard), #496 (SOCIAL ENGINE check routing), #499 (Racon Manager street talk), #495 (SOCIAL ENGINE upgrade D), #489 (ADDICTED v15.5) and #486 (TC SIM: Boardworld table) merged unchanged. Each has its own entry in this ledger.
+- **Settled by hand:** only records. Both sides' ledger entries are kept; Boardworld's asset register rows are A052 to A054 because HANEDANIAN's GIF encoder already holds A051; the notices name every typeface, library and map source.
+- Native follow-up: no.
+
+## 2026-12-23 — Release guard: a merge does not wait for checks its pull request already passed
+
+- **Why:** ten production builds in a row were refused after 01:57 UTC. Nothing had failed; with six sessions sharing the runners, main's own checks took 22 to 44 minutes and the guard waits 15.
+- **What:** `scripts/release-wait.mjs` (`testedTwin`) looks for the pull request head with the same Git tree as main. If the newest `ci`, `tc-job-start-outcome` and `boardworld-quality` runs of that head all passed, the build publishes at once. Otherwise it waits for main's own checks as before.
+- **Still refused:** a moved main, a failed main check, another tree, a branch that was not up to date, a fork, a missing, failed or cancelled check. Main's own checks still run after every merge.
+- **For every session:** a separate "publication note" pull request is no longer needed to publish a merge.
+- Native follow-up: no.
+
+## 2026-12-23 — ADDICTED v15.5: the height a phone really shows
+
+- **Why:** the phone checks of v15.4 used the full screen (390x844). With Safari's bars and the portal header the game gets about 390x630, and about 844x300 sideways. Walking every screen at those sizes showed faults that the larger size had hidden.
+- **Evening:** `public/games/addicted/index.html` scrolls the evening and conversation windows until the answers or the three decisions show; before, only the top edge of "Diren" was visible at 393x626 and nothing hinted at the rest. A window that goes on below now shows a small arrow (touch screens only). Picking another substance no longer throws the window back to its top.
+- **Corrects v15.4:** `overscroll-behavior: contain` had also been set on inner lists. Chrome 144 and later apply it even when the list does not overflow, so a finger that started on a speech bubble could not scroll the window. It now sits only on the window itself.
+- **Fixed:** scrolled text showed through under the pinned "Güne başla"; the mirror cut off the character's head in character creation, after a slip and in one event; the lost-cat notice was half off screen; the first-day guide covered part of the "Karamcık Apt." board; sideways, the joystick lay over the status box and the task list over the GİR button; a two-line quote touched its frame; "Müzisyen", the energy count and the trait labels broke in two at 360 px.
+- **Notices:** a level-up notice waiting in the save came back after a reload.
+- **Unchanged:** balance, save format, texts, everything on a mouse screen (every element's box compared on fifteen screens).
+- **Publication of the earlier rounds:** v15.2 (#472) and v15.3 (#474) went live with #475 on 2026-12-23 at 00:04 UTC, v15.4 (#478) with #481 at 01:57 UTC; their own builds had been refused because the main checks ran past the 15-minute release budget.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15f.py` (in Chrome and in WebKit); thirteen of its fourteen checks fail on v15.4. All 70 event windows were opened at 360x607 and 393x626.
 - Native follow-up: no.
 
 ## 2026-12-23 — Racon Manager: living neighbourhood, drawn crew, new screens, crew fit and ten new stories
@@ -2615,4 +2653,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **English and Polish:** nine reasons and notices that only closed buttons show and two words on the plain map were still Turkish; an English count of one is singular ("1 job queued"). A test now reads every such sentence from the code.
 - **Unchanged:** other rules, balance, texts, saves.
 - **Proof:** `racon-map-browser.mjs` now uses a real pointer and touch on the living block; `racon-quality-browser.mjs` checks on every screen that nothing lies on top of a control, and the header at nine widths. Both fail on the previous version.
+- Native follow-up: no.
+
+## 2026-12-23 — Racon Manager: street talk keeps off the words and fits the day
+
+- **Speech bubbles:** on a phone most of them lay on the header or the screen title, and at the right edge they shrank to one word per line. The block now offers a place only where a bubble of the biggest size covers no word, header part or street plate; the bubble may step aside while its tail keeps pointing at the speaker. When the view moves, the talk ends.
+- **What they say:** "Yarın Cuma, alacaklılar kapıya dayanır" is said on Thursdays only; the two lines about rain follow the rain that is drawn on the block (`#app[data-hava]`) instead of their own dice. Twelve English and Polish lines are shorter, so every line fits two rows.
+- **Unchanged:** rules, balance, saves, and the shared street layer of the other games.
+- **Proof:** `racon-map-browser.mjs` lets people talk on three screens at two sizes and fails when a bubble covers something (it fails on the previous version); a unit test keeps the lines short, the weekday and the rain honest.
 - Native follow-up: no.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
-import { waitForRelease } from "./release-wait.mjs";
+import { testedTwin, waitForRelease } from "./release-wait.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -85,7 +85,13 @@ async function deploy() {
     github(`actions/runs?head_sha=${sha}&event=push&per_page=100`),
   ]);
   if (process.env.WORKERS_CI_BRANCH === "main") {
+    const twin = await testedTwin({ sha, read: github }).catch((error) => {
+      console.log(`No pull request proof (${error.message}); waiting for main's own checks`);
+      return null;
+    });
+    if (twin) console.log(`Same tree passed CI/TC/Boardworld as pull request head ${twin}`);
     await waitForRelease({
+      twin,
       sha,
       main: main.commit.sha,
       runs: runs.workflow_runs,

@@ -7,7 +7,7 @@ import {createHash} from "node:crypto";
 import {resolve} from "node:path";
 import {chromium} from "playwright";
 import {createStaticGameServer} from "./static-game-server.mjs";
-import {openBoardworldTab} from "./boardworld-browser-navigation.mjs";
+import {openBoardworldTab, revealBoardworldControl} from "./boardworld-browser-navigation.mjs";
 import {getActions, loadExpansionRuntime} from "../public/games/tc-sim-boardworld/engine.mjs";
 await loadExpansionRuntime();
 
@@ -45,9 +45,7 @@ async function locate(id, tabs) {
   for (const tab of [null, ...tabs]) {
     if (tab) await openBoardworldTab(page, tab);
     for (const button of await buttons.all()) {
-      for (const fold of (await button.locator("xpath=ancestor::details[not(@open)]").all()).reverse()) {
-        if (await fold.locator(":scope > summary").isVisible()) await fold.locator(":scope > summary").click();
-      }
+      await revealBoardworldControl(button);
       if (await button.isVisible() && await button.isEnabled()) return button;
     }
   }
