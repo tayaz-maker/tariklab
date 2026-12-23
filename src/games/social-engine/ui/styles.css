@@ -150,6 +150,10 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; background: #2a164
 .talk-head b { font-size: 19px; font-weight: 800; color: var(--gold); }
 .talk-head span { color: var(--muted); font-size: 13px; }
 .talk-head em { margin-left: auto; font-style: normal; font-size: 12.5px; color: var(--pink-soft); }
+.talk:has(#talk-thing:not([hidden])) { grid-template-columns: 108px 1fr 108px; }
+#talk-thing { display: grid; place-items: center; width: 108px; height: 108px; background: linear-gradient(180deg, #2a1d52 0 82%, #7c4526 82% 88%, #4d2a1b 88%); }
+#talk-thing[hidden] { display: none; }
+#talk-thing .pic { width: 84px; height: 84px; image-rendering: pixelated; }
 #talk-text { margin: 6px 0 10px; font-size: 16px; line-height: 1.5; min-height: 48px; }
 #talk-text i { font-style: normal; visibility: hidden; } /* the words still to come hold their place: nothing moves under a finger */
 .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
@@ -411,6 +415,20 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .ph-turfs .bar { margin-top: 5px; }
 .ph-turfs .bar i, .ph-loyal.grip .bar i { background: linear-gradient(180deg, #fff 0 34%, var(--c) 34%); }
 .ph-turfs button.mine { box-shadow: inset 0 0 0 2px #fff; }
+.ph-line.ware { grid-template-columns: 60px minmax(0, 1fr) auto; min-height: 76px; }
+.ph-line.ware .pic { width: 56px; height: 56px; image-rendering: pixelated; background: #1b1235; }
+.ph-line.ware em { align-self: center; color: var(--gold); font: 800 15px/1.3 var(--num); }
+.ph-line.ware em i { display: block; margin: 0; padding: 0 4px; min-width: 0; background: var(--pink); font: 700 12px/18px var(--sans); }
+.ph-line.ware .bar { display: block; width: 96px; height: 8px; margin-top: 5px; }
+.ph-line.ware .bar i, .ph-good .bar i { background: linear-gradient(180deg, #a8fff6 0 34%, var(--cyan) 34%); }
+.ph-line.ware .bar.low i, .ph-good .bar.low i { background: linear-gradient(180deg, #ffb3bd 0 34%, var(--red) 34%); }
+.ph-line.still { pointer-events: none; }
+.shelf { display: grid; place-items: center; height: 132px; margin: 4px 0 8px; background: linear-gradient(180deg, #2a1d52 0 104px, #7c4526 104px 110px, #4d2a1b 110px); }
+.shelf .pic { width: 112px; height: 112px; image-rendering: pixelated; }
+.ph-act small.v { display: block; color: var(--gold); font: 800 14px/1.2 var(--num); }
+.ph-act.on small.v { color: #fff; }
+.ph-good .says { margin: 0 0 8px; font-size: 16px; color: var(--paper); }
+.ph-good .tip { color: var(--gold); }
 .ph-raid { display: grid; gap: 2px; margin: 4px 0 8px; padding: 8px 10px; background: #4a0f2a; box-shadow: inset 0 0 0 3px var(--red); }
 .ph-raid b { color: #ffd6dc; font-size: 16px; }
 .ph-raid small { color: #ffc0cc; }
@@ -675,6 +693,10 @@ body[data-touch] .dash span { width: 56px; }
   #talk-text { margin: 4px 0 8px; min-height: 48px; }
   .talk-body { display: contents; }
   .talk canvas { grid-row: 1 / 3; }
+  .talk:has(#talk-thing:not([hidden])) { grid-template-columns: 72px 1fr 64px; }
+  #talk-thing { grid-column: 3; grid-row: 1 / 3; width: 64px; height: 72px; }
+  #talk-thing .pic { width: 56px; height: 56px; }
+  .talk:has(#talk-thing:not([hidden])) #talk-rel { display: none; }
   .talk-head, #talk-text { grid-column: 2; }
   .opts { grid-column: 1 / -1; }
   .opts button { font-size: 14px; }
@@ -748,6 +770,8 @@ body[data-touch] .dash span { width: 56px; }
   body[data-touch] .horn { right: calc(124px + var(--sar)); bottom: calc(10px + var(--sab)); }
   .talk { max-height: calc(100dvh - 12px); }
   .talk .opts { grid-template-columns: 1fr 1fr; }
+  .shelf { height: 76px; background: linear-gradient(180deg, #2a1d52 0 60px, #7c4526 60px 64px, #4d2a1b 64px); }
+  .shelf .pic { width: 56px; height: 56px; }
   #talk-text { min-height: 24px; }
   .creator-body { grid-template-columns: 120px 1fr; }
   #panel:has(> .fight) { place-items: center end; background: none; }

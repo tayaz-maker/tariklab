@@ -27,6 +27,7 @@ import { clothesRemark, coldRate, wearMinute } from "./wear.ts";
 import { crewOptions, crewTalk } from "./crew.ts";
 import { aimOptions, aimTalk } from "./aims.ts";
 import { gossipOptions, gossipTalk, hear } from "./gossip.ts";
+import { clothDone, doorTrade, eldenOptions, eldenTalk, mendDone, ringBell } from "./trade.ts";
 import { heart, memoryLine } from "./memory.ts";
 import { TURFS, rivalDef } from "../world/turf.ts";
 
@@ -211,6 +212,13 @@ export function playerMinute(w: World, m: number): void {
       w.toast = { text: houseDone(w), tick: w.tick };
       return;
     }
+    if (m >= p.sleepUntil && (p.held === "tamir" || p.held === "ortu")) {
+      const how = p.held === "tamir" ? mendDone : clothDone;
+      p.sleepUntil = 0;
+      p.held = null;
+      w.toast = { text: how(w), tick: w.tick };
+      return;
+    }
     if (m >= p.sleepUntil && p.held === "vardiya") {
       p.sleepUntil = 0;
       p.held = null;
@@ -371,7 +379,7 @@ function evict(w: World, m: number): void {
 }
 
 // ---- what the player can do right now ---------------------------------------------------
-export type Target = { kind: "npc" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap"; id: string; label: string; x: number; y: number };
+export type Target = { kind: "npc" | "zil" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap"; id: string; label: string; x: number; y: number };
 
 const SEATS = new Set(["bench", "teaOut", "teaIn", "lok", "home"]);
 
@@ -396,6 +404,8 @@ export function findTarget(w: World): Target | null {
       bestD = d;
     }
   };
+  const bell = room === 0 ? doorTrade(w) : null;
+  if (bell) offer({ kind: "zil", ...bell }, Math.hypot(bell.x - p.x, bell.y - p.y) - 1.2, 0.2);
   if (stop && room === 0) offer({ kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y }, at - 1, 0.7);
   const wh = room === 0 ? wheelsNear(w, 1.15) : null;
   if (wh) {
@@ -486,6 +496,11 @@ export function interact(w: World): boolean {
     return true;
   }
   if (t.kind === "npc") return talkStart(w, t.id);
+  if (t.kind === "zil") {
+    const said = ringBell(w, t.id);
+    if (said) w.toast = { text: said, tick: w.tick };
+    return !!w.convo;
+  }
   if (t.kind === "cat") return pet(w, w.cats.find((c) => c.id === t.id)!);
   if (t.kind === "stand") {
     const s = SPOTS[p.seat!];
@@ -578,6 +593,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   if (n.act.type === "tea" && !moving(n)) o.push({ id: "treat", label: `Bir çay ısmarla · ${tl(ITEMS.cay.price)}` });
   o.push(...loveOptions(w, n));
   o.unshift(...guestOptions(w, n));
+  o.unshift(...eldenOptions(w, n));
   // a story's scene goes first; the day's roll to win somebody over goes with the small talk
   const told = storyOptions(w, n);
   o.unshift(...told.filter((x) => x.id.startsWith("story:")));
@@ -801,6 +817,14 @@ function choose(w: World, optId: string): boolean {
   if (!c || !c.opts.some((o) => o.id === optId)) return false;
   if (optId.startsWith("acilis:")) return openingChoose(w, optId);
   if (optId.startsWith("yol:")) return roadChoose(w, optId);
+  if (optId.startsWith("elden:")) {
+    const o = w.npcs.find((x) => x.id === c.npc)!;
+    c.text = eldenTalk(w, o, optId.slice(6));
+    c.turns++;
+    // over the thing itself, or on the doorstep, that is all the talk is about
+    c.opts = c.ad || c.door ? [...eldenOptions(w, o), { id: "bye", label: c.ad ? "Düşüneyim." : "Görüşürüz." }] : options(w, o, false);
+    return true;
+  }
   if (optId.startsWith("tayfa:") || optId.startsWith("dert:") || optId.startsWith("laf:")) {
     const o = w.npcs.find((x) => x.id === c.npc)!,
       cut = optId.indexOf(":") + 1,

@@ -5,7 +5,7 @@
 //   node --experimental-strip-types src/games/social-engine/tests/lives.ts <path|all> [days=180] [first seed=1] [seeds=4]
 //
 // Prints one line of JSON a life; scripts/social-engine/balance.mjs runs many and draws the table.
-import type { Npc, Player, World } from "../core/types.ts";
+import type { Item, Npc, Player, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2 } from "../core/money.ts";
 import { createWorld } from "../sim/create.ts";
@@ -16,10 +16,14 @@ import { BUCKET, LANDLORD, findTarget, homeId, interact, talkChoose, talkEnd, ta
 import { serviceAct } from "../sim/services.ts";
 import { netWorth } from "../sim/finance.ts";
 import { COAL_DAY, heatingSeason, usesStove } from "../sim/winter.ts";
-import { canDo, gigStop, renewPlan, rentByPhone, takeGig } from "../sim/phone.ts";
+import { answer, canDo, gigStop, open as openMsg, renewPlan, rentByPhone, takeGig } from "../sim/phone.ts";
+import { CLOTH, PORTER, askFor, clothWhy, doorOf, goSee, kept, lookThrough, mend, mendCost, putUp, roomFor, scrap, spreadCloth, worth } from "../sim/trade.ts";
+import { GOODS } from "../world/goods.ts";
 import { LICENCE, enrol, exam, fillPrice, insure, repairPrice, rideOf, worthOf } from "../sim/wheels.ts";
 import { fightAct, fightClose, fightMoves } from "../sim/fight.ts";
-import { LAWYER_FEE, witnesses } from "../sim/crime.ts";
+import { LAWYER_FEE, WARY, witnesses } from "../sim/crime.ts";
+import { ABLE, canLead, mine, putKasa, room, setHow, setJob, takeKasa, wages } from "../sim/crew.ts";
+import { TURFS } from "../world/turf.ts";
 import { handValue, racesOf, RACE_TIMES } from "../sim/gamble.ts";
 import { BIO } from "../world/lines.ts";
 import { SPOTS, VENUES, homeSpots, isHome, isOpenAt } from "../world/map.ts";
@@ -509,6 +513,7 @@ export class Life {
       this.book("araç", () => serviceAct(w, "galeri", `al:${k}`, 0));
       return true;
     }
+    if (!own.lock && this.tod >= hm(9) && this.tod < hm(19) && p.money > 300 && Math.hypot(own.x - 114.5, own.y - 11) < 6) this.book("araç", () => serviceAct(w, "galeri", "kilit", 0));
     if (own.towed) {
       if (p.money < 200) return false;
       if (this.goTo(55.5, 20.2, 140, true)) this.book("araç", () => serviceAct(w, "karakol", "cekilen", 0));
@@ -572,8 +577,8 @@ export function durust(l: Life): void {
 const SHUT = (t: number): { id: string; x: number; y: number }[] => VENUES.filter((b) => !isHome(b.id) && !isOpenAt(b.id, t) && ["bakkal", "lokanta", "cay"].includes(b.id)).map((b) => ({ id: b.id, x: b.door!.out[0] + 0.5, y: b.door!.out[1] + 0.5 }));
 
 export class Shady extends Life {
-  /** How much attention is too much for one more job. */
-  bold = 13;
+  /** How much attention is too much for one more job: a job that goes wrong adds fourteen to eighteen, and at twenty-five they come. */
+  bold = 7;
   lastJob = -99;
 
   crowbar(): boolean {
@@ -588,7 +593,7 @@ export class Shady extends Life {
     const { w, p } = this;
     if (!p.inv.levye || this.tod >= hm(5) || this.tod < 5 || p.law.heat > this.bold || p.law.trial || this.lastJob === dayOf(this.m)) return false;
     const guard = (x: number, y: number): number => Math.min(99, ...w.npcs.filter((n) => (n.job?.route === "patrol" || n.job?.route === "devriye") && !n.hidden).map((n) => Math.hypot(n.x - x, n.y - y)));
-    const to = SHUT(this.tod).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+    const to = SHUT(this.tod).filter((q) => this.m - (p.law.shops?.[q.id] ?? -1e9) > WARY * DAY).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
     if (!to) return false;
     if (Math.hypot(to.x - p.x, to.y - p.y) > 1.2 && !this.goTo(to.x, to.y, 90, true)) return true;
     // wait in the dark for the watchman to go by
@@ -601,7 +606,7 @@ export class Shady extends Life {
   /** A hand in a pocket where there is a crowd to melt into. */
   pick(): boolean {
     const { w, p } = this;
-    if (p.law.heat > this.bold - 2 || p.law.trial) return false;
+    if (p.law.heat > this.bold - 1 || p.law.trial) return false;
     const out = w.npcs.filter((n) => !n.hidden && n.job?.route !== "patrol" && n.job?.route !== "devriye" && (n.rel.player ?? 0) < 30 && n.act.type !== "sleep"),
       crowd = (n: Npc): number => out.filter((q) => q !== n && Math.hypot(q.x - n.x, q.y - n.y) < 5).length,
       t = out.filter((n) => crowd(n) >= 3 && crowd(n) <= 7).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
@@ -643,6 +648,60 @@ export class Shady extends Life {
     }
     return false;
   }
+  /** People of one's own: made friends of first, then asked; a corner taken, somebody standing at it, the envelopes on Saturday. */
+  crew(how: "koru" | "harac"): boolean {
+    const { w, p } = this,
+      c = p.crew,
+      t = this.tod;
+    if (!canLead(p) || p.law.trial) return false;
+    const own = mine(w);
+    for (const q of own) if ((c.how[q] ?? "koru") !== how) setHow(w, q, how);
+    // whoever has nothing to do: one at each corner, then one for the envelopes, then a second at each corner
+    const at = (q: string, job: string): number => c.hands.filter((h) => h.job === job && h.turf === q).length;
+    for (const h of c.hands) {
+      if (h.out > this.m || h.job !== "bos") continue;
+      const bare = own.find((q) => !at(q, "nobet")),
+        free = TURFS.find((q) => !w.turf[q.id].who && !at(q.id, "nobet")),
+        till = own.find((q) => !at(q, "topla"));
+      if (bare) setJob(w, h.id, "nobet", bare);
+      else if (free) setJob(w, h.id, "nobet", free.id);
+      else if (till) setJob(w, h.id, "topla", till);
+      else if (own.length) setJob(w, h.id, "nobet", own.sort((a, b) => at(a, "nobet") - at(b, "nobet"))[0]);
+    }
+    const due = wages(p);
+    if (c.kasa > due * 1.3 + 60 && c.hands.length) this.book("tayfa", () => takeKasa(w));
+    // once a day each: the pay in the box, a corner, a friend
+    if (dowOf(this.m) === 4 && t >= hm(12) && t < hm(18) && c.kasa < due && p.money > due + 30) this.book("tayfa", () => putKasa(w, Math.ceil(due - c.kasa)));
+    if ((t >= hm(18) || t < hm(2)) && p.done.cornerDay !== dayOf(this.m - hm(4)) && c.hands.length) {
+      const q = TURFS.find((x) => !w.turf[x.id].who);
+      if (q) {
+        p.done.cornerDay = dayOf(this.m - hm(4));
+        if (this.goTo(q.corner[0], q.corner[1], 120, true)) serviceAct(w, "kose", "al", 0);
+        return true;
+      }
+    }
+    if (t >= hm(12) && t < hm(20) && dowOf(this.m) === 5) {
+      const q = TURFS.find((x) => w.turf[x.id].who === "sen" && !at(x.id, "topla") && (c.f[`zarf:${x.id}`] ?? -9) < dayOf(this.m));
+      if (q) {
+        if (this.goTo(q.corner[0], q.corner[1], 120, true)) this.book("tayfa", () => serviceAct(w, "kose", "zarf", 0));
+        return true;
+      }
+    }
+    if (c.hands.length < room(p) && t >= hm(12) && t < hm(21) && (p.done.asked ?? -1) !== dayOf(this.m) * 10 + 2) {
+      const n = w.npcs.filter((q) => ABLE[q.id] && !c.hands.some((h) => h.id === q.id) && !q.hidden && q.act.type !== "sleep" && p.met[q.id]?.small !== dayOf(this.m) && !c.f[`ihanet:${q.id}`] && this.m >= (c.f[`sor:${q.id}`] ?? 0) && (q.rel.player ?? 0) > -20).sort((a, b) => (b.rel.player ?? 0) - (a.rel.player ?? 0))[0];
+      if (!n) return false;
+      p.done.asked = Math.floor((p.done.asked ?? 0) / 10) === dayOf(this.m) ? p.done.asked! + 1 : dayOf(this.m) * 10 + 1;
+      if (this.reach(n, 60)) {
+        talkChoose(w, "small");
+        if (this.has("treat") && p.money > 20) this.book("ikram", () => talkChoose(w, "treat"));
+        if (this.has("about")) talkChoose(w, "about");
+        if (this.has("tayfa:sor")) talkChoose(w, "tayfa:sor");
+      }
+      talkEnd(w);
+      return true;
+    }
+    return false;
+  }
   lawyer(): void {
     const { w, p } = this;
     if (p.law.trial && p.law.lawyer < 2 && p.money >= LAWYER_FEE + 200) this.book("avukat", () => serviceAct(w, "avukat", "tut", 0));
@@ -660,10 +719,126 @@ export function suc(l: Shady): void {
   while (!l.done) {
     l.lawyer();
     if (l.needs()) continue;
-    if (l.racket() || l.crowbar() || l.burgle()) continue;
+    if (l.crew("harac") || l.racket() || l.crowbar() || l.burgle()) continue;
     if (l.tod >= hm(12) && l.tod < hm(21) && l.pick()) continue;
     if (l.p.law.heat < 20 && l.gig()) continue;
     l.lieLow();
+  }
+}
+
+/** Somebody who lives off Elden: looks, haggles, mends, sells; works by the hour when there is nothing to look at. */
+export class Dealer extends Life {
+  /** What may be spent on things: the rent comes first, and the nearer it is the more of it is kept back. */
+  spare(): number {
+    const { p } = this,
+      days = (p.rent.due - this.m) / DAY,
+      keep = p.rent.owed + p.home.rent * clamp01(1.15 - days / 20) + 40;
+    return p.money + p.fin.bank - keep;
+  }
+  letters(): void {
+    const { w, p } = this;
+    for (const q of [...p.phone.msgs]) {
+      if (q.kind !== "elden" || !openMsg(w, q)) continue;
+      const i = p.elden.items.find((x) => String(x.id) === q.ref);
+      if (!i) continue;
+      const fair = worth(i.k, i.cond, false);
+      answer(w, q.id, i.flaw && i.known && q.opts!.some((o) => o.id === "dogru") ? "dogru" : q.n! < fair * 0.9 && q.opts!.some((o) => o.id === "son") ? "son" : q.n! >= Math.min(fair * 0.72, i.paid * 1.1) ? "ok" : "yok");
+    }
+    for (const i of p.elden.items) if (!i.ask && !i.deal && (i.fixed || p.elden.f[`el:${i.id}`] !== undefined)) putUp(w, i.id, 1);
+    // what nobody wants goes cheaper after a week, and to the scrap man after three
+    for (const i of p.elden.items) if (i.ask && !i.deal) {
+      if (this.m - i.since > 21 * DAY) this.book("elden", () => scrap(w, i.id));
+      else if (this.m - i.since > 7 * DAY && i.ask > askFor(i, 0.85)) putUp(w, i.id, 0.85);
+    }
+  }
+  /** To wherever somebody is: up to them in the street, or to their bell. */
+  find(id: string): boolean {
+    const { w, p } = this,
+      n = this.npc(id);
+    if (n.hidden === null) return this.reach(n, 60);
+    if (n.hidden !== n.home || n.act.type === "sleep" || this.tod < hm(8, 30) || this.tod >= hm(21, 45)) return false;
+    const d = doorOf(n);
+    if (!this.travel(d.x, d.y + 0.2, 90)) return false;
+    this.getOff();
+    this.goTo(d.x, d.y + 0.2, 10);
+    return findTarget(w)?.kind === "zil" && interact(w) && p.met[id] !== undefined;
+  }
+  deliver(): boolean {
+    const { w, p } = this;
+    for (const i of p.elden.items) {
+      if (!i.deal || GOODS[i.k].big) continue;
+      const n = this.npc(i.deal.who);
+      if (n.hidden !== null && (n.hidden !== n.home || n.act.type === "sleep" || this.tod < hm(8, 30) || this.tod >= hm(21, 45))) continue;
+      if (this.find(n.id) && this.has(`elden:ver:${i.id}`)) this.book("elden", () => talkChoose(w, `elden:ver:${i.id}`));
+      talkEnd(w);
+      return true;
+    }
+    return false;
+  }
+  look(): boolean {
+    const { w, p } = this,
+      e = p.elden;
+    lookThrough(w);
+    const chance = (a: (typeof e.ads)[number]): number => {
+      const n = this.npc(a.who),
+        there = n.hidden === null || (n.hidden === n.home && n.act.type !== "sleep");
+      if (!there || a.ask > this.spare() || kept(e) + (GOODS[a.k].big ? 2 : 1) > roomFor(w)) return 0;
+      const after = worth(a.k, Math.min(95, a.told - 12 + 18), false) * 0.95 - mendCost({ k: a.k } as Item) - (GOODS[a.k].big ? PORTER : 0);
+      return after - a.ask * 0.93;
+    };
+    const a = [...e.ads].filter((q) => !p.done[`gecti:${q.id}`]).sort((x, y) => chance(y) - chance(x))[0];
+    if (!a || chance(a) < 9 || this.tod < hm(8, 30) || this.tod >= hm(21)) return false;
+    p.done[`gecti:${a.id}`] = 1;
+    if (e.go !== a.id) goSee(w, a.id);
+    if (!this.find(a.who)) {
+      talkEnd(w);
+      return true;
+    }
+    if (this.has(`elden:gel:${a.id}`)) talkChoose(w, `elden:gel:${a.id}`);
+    if (this.has(`elden:bak:${a.id}`)) talkChoose(w, `elden:bak:${a.id}`);
+    if (this.has(`elden:paz:${a.id}`)) talkChoose(w, `elden:paz:${a.id}`);
+    const cond = a.bak === 2 ? a.cond : a.told - 12,
+      after = worth(a.k, Math.min(95, cond + 18), false) * 0.95 - mendCost({ k: a.k } as Item) - (GOODS[a.k].big ? PORTER : 0);
+    if (after - a.ask >= 7 && !a.hot) this.book("mal", () => talkChoose(w, `elden:al:${a.id}`));
+    e.go = 0;
+    talkEnd(w);
+    return true;
+  }
+  bench(): boolean {
+    const { w, p } = this,
+      i = p.elden.items.find((q) => !q.fixed && !q.deal && p.elden.f[`el:${q.id}`] !== dayOf(this.m) && p.money >= mendCost(q) + 5);
+    if (!i || p.energy < 25) return false;
+    const b = VENUES.find((v) => v.id === homeId(w))!;
+    this.getOff();
+    if (!this.travel(b.door!.in[0] + 0.5, b.door!.in[1] + 0.5, 90)) return false;
+    this.getOff();
+    this.book("malzeme", () => mend(w, i.id));
+    while (p.held === "tamir" && !this.done) this.tick();
+    return true;
+  }
+  cloth(): boolean {
+    const { w, p } = this;
+    if (dowOf(this.m) !== 1 || this.tod < hm(8) || this.tod > hm(12) || p.elden.f.ortu === dayOf(this.m) || p.elden.items.filter((i) => !GOODS[i.k].big && !i.deal).length < 3 || p.energy < 40) return false;
+    if (!this.travel(CLOTH.x, CLOTH.y, 120)) return true;
+    this.getOff();
+    if (clothWhy(w)) {
+      this.goTo(CLOTH.x, CLOTH.y, 20);
+      if (clothWhy(w)) return false;
+    }
+    this.book("elden", () => {
+      spreadCloth(w);
+      while (p.held === "ortu" && !this.done) this.tick();
+    });
+    return true;
+  }
+}
+const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+export function ticaret(l: Dealer): void {
+  while (!l.done) {
+    l.letters();
+    if (l.needs()) continue;
+    if (l.deliver() || l.cloth() || l.look() || l.bench()) continue;
+    if (!l.wheels("scooter", 2600)) l.honestHour();
   }
 }
 
@@ -718,10 +893,10 @@ export function kumar(l: Gambler): void {
 }
 /** Honest by day; now and then, when the street has forgotten, a till after midnight. */
 export function karisik(l: Shady): void {
-  l.bold = 9;
+  l.bold = 5;
   while (!l.done) {
     l.lawyer();
-    const night = l.p.inv.levye && l.p.law.heat <= l.bold && !l.p.law.trial;
+    const night = l.p.inv.levye && l.p.law.heat <= l.bold && !l.p.law.trial && ["bakkal", "lokanta", "cay"].some((q) => l.m - (l.p.law.shops?.[q] ?? -1e9) > WARY * DAY);
     l.bed = night ? [hm(3), hm(8)] : [hm(22, 30), hm(6)];
     if (l.needs()) continue;
     if (l.crowbar() || (l.tod < hm(5) && l.burgle())) continue;
@@ -734,8 +909,9 @@ export function karisik(l: Shady): void {
 }
 
 export function live(path: Path, seed: number, days: number): { l: Life; res: Result } {
-  const l = path === "suc" || path === "karisik" ? new Shady(path, seed, days) : path === "kumar" ? new Gambler(path, seed, days) : new Life(path, seed, days);
-  if (path === "durust" || path === "ticaret") durust(l);
+  const l = path === "ticaret" ? new Dealer(path, seed, days) : path === "suc" || path === "karisik" ? new Shady(path, seed, days) : path === "kumar" ? new Gambler(path, seed, days) : new Life(path, seed, days);
+  if (path === "durust") durust(l);
+  else if (path === "ticaret") ticaret(l as Dealer);
   else if (path === "suc") suc(l as Shady);
   else if (path === "kumar") kumar(l as Gambler);
   else karisik(l as Shady);

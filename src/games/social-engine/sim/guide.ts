@@ -10,6 +10,7 @@ import { groceryPrice } from "./selvili.ts";
 import { dueScene } from "./story.ts";
 import { NUMBER_AT, hasNumber, phoneLead } from "./phone.ts";
 import { crewLead } from "./crew.ts";
+import { eldenLead } from "./trade.ts";
 import { tramRuns } from "./tram.ts";
 
 // What to do next, and where. The goals say it in words; this says it as a place on the ground, a neighbour to walk up
@@ -169,7 +170,7 @@ export function leadOf(w: World): Lead | null {
     if (now) return now;
   }
   // work taken on the telephone, or somebody waiting at a table
-  const told = crewLead(w) ?? phoneLead(w);
+  const told = crewLead(w) ?? phoneLead(w) ?? eldenLead(w);
   if (told) return told;
   if (morning) {
     const n = w.npcs.find((q) => q.id === morning.id)!;

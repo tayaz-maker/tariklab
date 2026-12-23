@@ -17,6 +17,7 @@ import { emptyCloset } from "./wear.ts";
 import { streetAtStart } from "./wheels.ts";
 import { emptyCrew, rivalsAtStart, turfAtStart } from "./crew.ts";
 import { emptyTalk } from "./gossip.ts";
+import { emptyElden } from "./trade.ts";
 import { giveAims } from "./aims.ts";
 
 export const SAVE_VERSION = 11;
@@ -54,7 +55,7 @@ export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOO
       bio: { age: 27, origin: "tasra", faith: "inancsiz", converted: false }, stats: { ...DEFAULT_STATS }, fin: emptyFin(),
       inv: {}, body: emptyBody(), law: emptyLaw(), bets: [], bj: null, poker: null, held: null,
       home: { kind: "kira", tier: 1, rent: RENT, prop: null }, props: [], love: emptyLove(), biz: null, rpg: emptyRpg(), story: {}, dice: {},
-      phone: emptyPhone(START_MIN), cars: [], on: null, licence: { st: 0, at: 0 }, house: emptyHouse(), closet: emptyCloset(look), crew: emptyCrew(),
+      phone: emptyPhone(START_MIN), cars: [], on: null, licence: { st: 0, at: 0 }, house: emptyHouse(), closet: emptyCloset(look), crew: emptyCrew(), elden: emptyElden(),
     },
     npcs: [],
     cats: [],

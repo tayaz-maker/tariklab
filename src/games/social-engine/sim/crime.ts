@@ -36,6 +36,7 @@ export const CRIMES: Record<string, { label: string; days: [number, number]; fin
   arac: { label: "Araç hırsızlığı", days: [15, 28], fine: 0, weight: 3 },
   trafik: { label: "Taksirle yaralama, olay yerini terk", days: [6, 16], fine: 1800, weight: 2 },
   kacak: { label: "Kaçak mal taşımak", days: [5, 12], fine: 1600, weight: 1 },
+  calinti: { label: "Çalıntı eşya satmak", days: [4, 10], fine: 1300, weight: 1 },
 };
 export const LAWYER_FEE = 2500;
 /** No sentence is played out for longer than this: the rest is served as probation. */

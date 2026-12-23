@@ -5,6 +5,7 @@
 import type { ConvoOpt, Gig, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
 import { remember } from "./memory.ts";
 import { rumour } from "./gossip.ts";
+import { eldenAnswer } from "./trade.ts";
 import { crewAnswer } from "./crew.ts";
 import { DAY, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
@@ -208,6 +209,10 @@ export function answer(w: World, id: number, optId: string): string {
     if (optId !== "al") return "";
     const g = ph.offers.find((x) => x.id === q.n);
     return g ? takeGig(w, g.id) : "İş gitmiş.";
+  }
+  if (q.kind === "elden") {
+    close();
+    return eldenAnswer(w, q, optId);
   }
   if (q.kind === "tayfa") {
     const said = crewAnswer(w, q, optId);

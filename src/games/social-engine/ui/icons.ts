@@ -32,6 +32,18 @@ const DRAW: Record<string, (g: Pix) => void> = {
   otur: (g) => {
     g.r(4, 2, 2, 11, C.brown).r(4, 2, 7, 2, lt(C.brown)).r(4, 5, 7, 2, C.brown).r(4, 8, 8, 2, lt(C.brown)).r(10, 10, 2, 4, C.brown).r(4, 10, 2, 4, dk(C.brown));
   },
+  elden: (g) => {
+    // a price tag on a string, with an arrow going round it
+    g.l(3, 2, 6, 5, C.pink).l(4, 1, 7, 4, C.pink);
+    g.r(5, 5, 8, 9, C.gold).r(5, 5, 8, 1, lt(C.gold)).r(5, 5, 1, 9, lt(C.gold)).r(12, 5, 1, 9, dk(C.gold)).r(5, 13, 8, 1, dk(C.gold)).r(6, 6, 2, 2, C.ink);
+    g.r(9, 7, 1, 5, C.brown).l(8, 9, 11, 8, C.brown).l(8, 11, 11, 10, C.brown).p(11, 11, C.brown).p(10, 12, C.brown);
+  },
+  zil: (g) => {
+    g.r(3, 1, 10, 14, C.brown).r(3, 1, 10, 1, lt(C.brown)).r(4, 2, 8, 12, dk(C.brown)).r(5, 3, 6, 4, C.cream).r(6, 4, 4, 1, C.ink).e(8, 10.6, 2.6, 2.6, C.gold).e(8, 10.6, 1.3, 1.3, C.red).p(13, 8, C.cream).p(14, 6, C.cream).p(14, 10, C.cream);
+  },
+  mercek: (g) => {
+    g.e(6.6, 6.6, 5, 5, C.gold).e(6.6, 6.6, 3.5, 3.5, C.cyan).e(5.4, 5.4, 1.2, 1.2, C.cream).l(10, 11, 13, 14, C.brown).l(11, 11, 14, 14, C.brown).l(10, 12, 12, 14, C.brown);
+  },
   kalk: (g) => {
     g.r(7, 6, 2, 8, C.green);
     for (let i = 0; i < 4; i++) g.r(7 - i, 3 + i, 2 + i * 2, 1, lt(C.green));

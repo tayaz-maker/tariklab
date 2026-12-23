@@ -16,6 +16,8 @@ import { Pix, hex, blend, type Ink } from "../render/pix.ts";
 import { icon, iconUrl } from "./icons.ts";
 import { carPic, thingPic } from "./wares.ts";
 import { crewBadge, crewPage, crewPress, handPage, turfPage } from "./crew.ts";
+import { adPage, eldenPage, eldenPress, goodPage } from "./elden.ts";
+import { eldenBadge } from "../sim/trade.ts";
 import { BETTER, FURN, SECOND_HAND, atHome, nameOfThing, order, sellThing, sumOf, tasteWord } from "../sim/house.ts";
 
 const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
@@ -75,11 +77,11 @@ const act = (id: string, label: string, off = "", cls = ""): string => `<button 
 const rows = (list: [string, string][]): string => `<div class="ph-rows">${list.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>`;
 const starText = (v: number): string => "★★★★★".slice(0, Math.round(v)) + "☆☆☆☆☆".slice(0, 5 - Math.round(v));
 
-const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["harita", "Harita", "harita"], ["arac", "Araç", "arac"], ["esya", "Eşya", "koltuk"], ["grup", "Mahalle", "konus"], ["tayfa", "Tayfa", "tayfa"], ["defter", "Defter", "defter"]];
+const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["harita", "Harita", "harita"], ["arac", "Araç", "arac"], ["esya", "Eşya", "koltuk"], ["grup", "Mahalle", "konus"], ["tayfa", "Tayfa", "tayfa"], ["elden", "Elden", "elden"]];
 function home(w: World): string {
   const ph = w.player.phone,
     m = minuteOf(w),
-    badge: Record<string, number> = { mesaj: unread(w), tayfa: crewBadge(w), is: ph.gig ? 0 : ph.offers.filter((g) => !canDo(w, g)).length },
+    badge: Record<string, number> = { mesaj: unread(w), tayfa: crewBadge(w), elden: eldenBadge(w), is: ph.gig ? 0 : ph.offers.filter((g) => !canDo(w, g)).length },
     next = ph.meets.filter((t) => t.m > m - 30).sort((a, b) => a.m - b.m)[0],
     stop = gigStop(w);
   return `<div class="ph-home" style="background-image:url(${wall(todOf(m))})">
@@ -195,7 +197,7 @@ function group(w: World): string {
 export function phonePage(w: World): string {
   const p = w.player,
     m = minuteOf(w),
-    page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "esya" ? things(w) : tel.app === "tayfa" ? crewPage(w, head, face) : tel.app === "adam" ? handPage(w, tel.arg, head, face) : tel.app === "bolge" ? turfPage(w, tel.arg, head) : tel.app === "grup" ? group(w) : home(w);
+    page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "esya" ? things(w) : tel.app === "tayfa" ? crewPage(w, head, face) : tel.app === "adam" ? handPage(w, tel.arg, head, face) : tel.app === "bolge" ? turfPage(w, tel.arg, head) : tel.app === "elden" || tel.app === "bende" ? eldenPage(w, tel.app, head) : tel.app === "ilanbak" ? adPage(w, Number(tel.arg), head, face) : tel.app === "mal" ? goodPage(w, Number(tel.arg), head) : tel.app === "grup" ? group(w) : home(w);
   return `<div class="phone" role="group" aria-label="Telefon"><div class="ph-bar"><b>${clockText(m)}</b><span>${planOn(w) ? "Daram Cell" : "servis yok"}</span><i class="sig ${planOn(w) ? "" : "off"}"><u></u><u></u><u></u><u></u></i><i class="bat"><u></u></i></div>
     <div class="ph-screen" data-app="${p.phone.call ? "call" : tel.app}">${page}</div>
     ${tel.said ? `<p class="ph-said" role="status">${esc(tel.said)}</p>` : ""}
@@ -220,10 +222,15 @@ export function phonePress(w: World, code: string): Ask {
   if (verb === "app") {
     hangUp(w);
     if (a === "harita") return { panel: "map" };
-    if (a === "defter") return { panel: "journal" };
     return go(a);
   }
-  if (verb === "konu" || verb === "kisi" || verb === "adam" || verb === "bolge") return go(verb, a);
+  if (["konu", "kisi", "adam", "bolge", "ilanbak", "mal", "bende"].includes(verb)) return go(verb, a);
+  const trade = eldenPress(w, verb, a, b);
+  if (trade) {
+    tel.said = trade.said ?? "";
+    if (verb === "hurda" && !w.player.elden.items.some((i) => String(i.id) === a)) tel.app = "bende";
+    return trade.close || trade.walk ? { close: trade.close, walk: trade.walk } : null;
+  }
   const crew = crewPress(w, verb, a, b);
   if (crew !== null) {
     tel.said = crew;

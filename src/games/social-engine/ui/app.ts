@@ -23,6 +23,7 @@ import { driveTo, steerTo } from "../sim/autopilot.ts";
 import { hangUp, sender, unread } from "../sim/phone.ts";
 import { KINDS, horn, rideOf, roadNear } from "../sim/wheels.ts";
 import { face as faceTag, phonePage, phonePress, tel } from "./phone.ts";
+import { goodPic } from "./elden.ts";
 import { aimShort } from "../sim/aims.ts";
 import { memoryShort } from "../sim/memory.ts";
 import { reach } from "../sim/gossip.ts";
@@ -860,11 +861,12 @@ function hud(w: World, now: number): void {
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
-  hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…",
+  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…",
 };
 /** What the action button says about a target: a picture, a verb and whom or what it is about. */
 function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "npc") return { icon: "konus", verb: "Konuş", of: touching() ? t.label.replace(/ ile konuş$/, "") : t.label };
+  if (t.kind === "zil") return { icon: "zil", verb: "Zili çal", of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "cat") return { icon: "pati", verb: "Sev", of: touching() ? t.label.split(" · ")[0] : t.label };
   if (t.kind === "seat") return { icon: "otur", verb: "Otur", of: touching() ? "" : t.label };
   if (t.kind === "stand") return t.label === "Kalk" ? { icon: "kalk", verb: "Kalk", of: touching() ? "" : t.label } : { icon: "olta", verb: "Topla", of: touching() ? t.label.split(" · ")[1] : t.label };
@@ -983,6 +985,10 @@ function talkUi(w: World, now: number): void {
       rolled = window.setTimeout(() => (box.dataset.roll = fell), ROLL_MS);
     } else $("die").hidden = true;
     face = moodOf(c.text, fell);
+    // the thing being talked about stands on the box
+    const about = c.ad ? w.player.elden.ads.find((a) => a.id === c.ad) : undefined;
+    $("talk-thing").hidden = !about;
+    if (about) $("talk-thing").innerHTML = goodPic(about.k, 2);
     $("talk-name").textContent = n.title;
     $("talk-role").textContent = n.job ? n.job.label : "mahalleli";
     $("talk-rel").textContent = relLabel(n.rel.player ?? 0);
@@ -1038,6 +1044,7 @@ function optIcon(id: string, label: string): string {
   if (kind === "dert") return what === "ver" ? "para" : what === "nasil" ? "konus" : "saglik";
   if (kind === "laf") return what === "yay" ? "haber" : "yildiz";
   if (kind === "tayfa") return "tayfa";
+  if (kind === "elden") return what === "bak" ? "mercek" : what === "gel" ? "elden" : what === "iade" ? "yildiz" : "para";
   if (kind === "misafir") return ({ cay: "cay", yemek: "pisir", film: "film", plak: "plak" } as Record<string, string>)[what] ?? "konus";
   return ({ bye: "cik", small: "konus", about: "kisi", news: "haber", buy: "cep", erzak: "tokluk", job: "is", pazarIs: "is", shovel: "is", give: "is", sell: "para", rent: "para", treat: "cay", story: "yildiz", love: "saglik", numara: "telefon", yol: "polis" } as Record<string, string>)[kind] ?? "konus";
 }

@@ -425,7 +425,7 @@ export function lifeMinute(w: World, m: number): void {
     if (l.stage === 4) p.money = r2(Math.max(0, p.money + HOUSE_GAIN - l.kids.length * KID_COST));
     // once in a long while, word comes from the home town
     if (rnd(w) < 0.004) {
-      const sum = rint(w, 20, 120) * 1000;
+      const sum = rint(w, 3, 18) * 1000;
       p.fin.bank = r2(p.fin.bank + sum);
       w.feed.push({ m, text: `${p.name}'e memleketten miras kalmış.` });
       w.toast = { text: `Memleketteki bir büyüğün vefat etmiş. Veraset ilamı çıktı; payına ${tl(sum)} düştü, hesabına yattı.`, tick: w.tick };

@@ -324,6 +324,8 @@ export type Player = {
   licence: { st: 0 | 1 | 2 | 3; at: number };
   house: House;
   closet: Closet;
+  /** Buying and selling second hand. */
+  elden: Elden;
   crew: Crew;
 };
 
@@ -340,6 +342,45 @@ export type Convo = {
   turns: number;
   start: number;
   hurry: boolean;
+  /** The second-hand thing being talked about, by its number. */
+  ad?: number;
+  /** At somebody's street door rather than wherever they stand. */
+  door?: boolean;
+};
+
+/** Something put up for sale by a neighbour (sim/trade.ts). */
+export type Ad = {
+  id: number; k: string; who: string; ask: number;
+  /** Its true state, what is written about it, and whether something is wrong with it. */
+  cond: number; told: number; flaw: boolean;
+  why: number; since: number; until: number;
+  /** Looked over: 0 not yet, 1 to no avail, 2 seen for what it is. */
+  bak: 0 | 1 | 2;
+  /** The price has been talked about. */
+  paz: boolean;
+  seen?: boolean;
+  /** Whose it really is, if it was never the seller's. */
+  hot?: string;
+};
+/** Something bought to be sold on: what went into it, its state, and what has been agreed about it. */
+export type Item = {
+  id: number; k: string; paid: number; cond: number; flaw: boolean;
+  /** Whether the player knows its state. */
+  known: boolean; fixed: boolean;
+  /** The asking price, or 0 while it is not up for sale. */
+  ask: number; since: number;
+  hot?: string;
+  deal?: { who: string; price: number; by: number; told: boolean };
+};
+export type Elden = {
+  ads: Ad[]; items: Item[]; next: number; stars: number[];
+  /** Things sold, and what was made on them all told. */
+  n: number; made: number;
+  /** The advertisement the player is on the way to see. */
+  go: number;
+  /** Things sold with something wrong that has not come out yet. */
+  late: { who: string; k: string; m: number }[];
+  f: Record<string, number>;
 };
 
 /** Prices that move once every trading day. Lira per unit, except `ons` (dollars per ounce of

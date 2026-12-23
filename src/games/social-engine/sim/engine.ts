@@ -25,6 +25,7 @@ import { crewMinute } from "./crew.ts";
 import { aimsMinute } from "./aims.ts";
 import { talesMinute } from "./tales.ts";
 import { gossipMinute } from "./gossip.ts";
+import { eldenMinute } from "./trade.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -81,6 +82,7 @@ export function step(w: World): void {
   aimsMinute(w, m);
   talesMinute(w, m);
   gossipMinute(w, m);
+  eldenMinute(w, m);
   goalsMinute(w, m);
 }
 

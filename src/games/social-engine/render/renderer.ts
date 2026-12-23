@@ -1065,7 +1065,8 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       return ["idle", Math.floor(t / 900 + ph * 7) % 2];
     };
     for (const n of w.npcs) {
-      if (n.hidden || n.rides || (bp && n.id === fight!.foe)) continue;
+      // whoever has opened their door to the player stands in it, though they are still at home
+      if ((n.hidden && !(w.convo?.door && w.convo.npc === n.id)) || n.rides || (bp && n.id === fight!.foe)) continue;
       const room = venueAt(n.x, n.y);
       if (room && room !== openRoom) continue;
       const [ax, ay] = f.at(n.id, n.x, n.y),

@@ -41,6 +41,9 @@ const SAY: Record<string, string[]> = {
   misafir: ["{when} evinde içtiğim çayın tadı damağımda.", "{when} ne güzel ağırladın. Sıra bizde aslında."],
   tuttu: ["{when} o adamlar kapımdan senin yüzünden gitti. Senin sayende yani."],
   affetti: ["Beni affettin ya… Kimse böyle yapmaz. Yapmazdı."],
+  aradigi: ["{when} bana getirdiğin şey var ya, her gün bakıyorum ona.", "Aradığımı sen buldun. Kaç dükkân gezmiştim ben onun için."],
+  buldu: ["{when} benim olanı bana getirdin. Bunu kimse yapmaz; ben de yapmazdım belki."],
+  kazik: ["{when} bana sattığın şey bozuktu. Biliyordun, bilmiyordun; bozuktu.", "Senden bir daha bir şey alırsam iki olsun."],
   sirt: ["Bana güvendin. Boşa çıkarmam."],
   baristirdi: ["{when} aramızı yaptın. Kaç yıllık yük kalktı sırtımdan."],
   caldi: ["{when} elin cebimdeydi. Şimdi de selam mı veriyorsun?", "Dur, cüzdanımı ön cebime alayım. {when} olanları unutmadım."],
@@ -54,7 +57,7 @@ const SAY: Record<string, string[]> = {
 };
 /** The same in half a line, for the player's own book. */
 const SHORT: Record<string, string> = {
-  yardim: "yardımını unutmadı", borc: "verdiğin borcu unutmadı", dilek: "sana minnettar", misafir: "evinde ağırlandı", tuttu: "kapısını sen tuttun", affetti: "affedildi", sirt: "ona güvendin", baristirdi: "barışmasını sana borçlu",
+  yardim: "yardımını unutmadı", borc: "verdiğin borcu unutmadı", dilek: "sana minnettar", misafir: "evinde ağırlandı", tuttu: "kapısını sen tuttun", affetti: "affedildi", sirt: "ona güvendin", baristirdi: "barışmasını sana borçlu", aradigi: "aradığını sen buldun", buldu: "çalınanı geri getirdin", kazik: "sattığın bozuk çıktı",
   caldi: "cebindeki elini unutmadı", dovdu: "yumruğunu unutmadı", gasp: "senden korkuyor", harac: "senden para istenmesini unutmadı", ekti: "seni boşuna bekledi", dedikodu: "arkasından konuştuğunu biliyor", carpti: "ona çarptığını unutmadı", odemedi: "parasını bekliyor",
 };
 export const memoryShort = (n: Npc, m: number): { text: string; good: boolean } | null => {
