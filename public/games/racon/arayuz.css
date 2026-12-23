@@ -888,6 +888,7 @@ details.card[open]>summary{margin-bottom:8px}
 }
 @media(max-width:350px){
   #app .nav:not(.acik) :is(.navbtn.ana,.navtog) span{font-size:11px;letter-spacing:-.02em}
+  .gosterge{padding-inline:2px}.gosterge span{font-size:11px;letter-spacing:-.02em}
   .meta .tp-dosya{display:none}
   .meta>span{padding:0 6px}
   .ust h1{font-size:46px}
