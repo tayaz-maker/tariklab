@@ -28,8 +28,10 @@ export const THREE_EXPORTS = [
   "BufferAttribute",
   "BufferGeometry",
   "CanvasTexture",
+  "CubeCamera",
   "DoubleSide",
   "LessEqualDepth",
+  "LinearMipmapLinearFilter",
   "Mesh",
   "PerspectiveCamera",
   "Points",
@@ -38,6 +40,8 @@ export const THREE_EXPORTS = [
   "Vector2",
   "Vector3",
   "Vector4",
+  "WebGLCubeRenderTarget",
+  "WebGLRenderTarget",
   "WebGLRenderer",
 ];
 

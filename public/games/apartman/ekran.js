@@ -2,10 +2,10 @@
 // view state; app.js mounts them and wires the buttons.
 import { escapeHtml as h } from "../next-wave/shared/runtime.js";
 import { CHAINS } from "../next-wave/apartman-chains.js";
-import { baslik, dil, hikayeMetni, L, para, paraFark, secimMetni } from "./dil.js";
+import { baslik, hikayeMetni, L, para, paraFark, secimMetni } from "./dil.js";
 import { ikon } from "./cizim.js";
 import { yuz, yuzZemin } from "./yuzler.js";
-import { bant, KAPI_NO, KAPI_SONUC, KAT, KISILER, NEDEN } from "./kisiler.js";
+import { bant, KAPI_NO, KAPI_SONUC, KISILER, NEDEN } from "./kisiler.js";
 import { BUTCE, ETKI, SOZLESME, TUR } from "./cozumler.js";
 import { ETIKET, MEVSIM_OLAY } from "./mevsim.js";
 import { AYLAR, hava, HAVA, MEVSIMLER, takvim } from "./takvim.js";
@@ -50,7 +50,7 @@ export function kunye(s) {
   const secim = M.secimHaftasi(s) - s.week;
   const tahmin = M.guvenOyu(s);
   return `<div class="kunye">
-    <div class="plaka plaket" title="${h(L(tamAd(s.apt.bina)))}"><b>${h(s.apt.bina)}</b><i>Apt.</i></div>
+    <div class="plaka plaket" style="--h:${Math.max(6, s.apt.bina.length)}" title="${h(L(tamAd(s.apt.bina)))}"><b>${h(s.apt.bina)}</b><i>Apt.</i></div>
     <div class="tarih"><b>${h(L(AYLAR[t.ay]))}</b><span>${h(L(["{n}. hafta", "week {n}", "tydzień {n}"]).replace("{n}", t.ayHafta))}</span><em title="${h(L(HAVA[h0]))}">${ikon(h0)}<span>${h(L(HAVA[h0]))}</span></em></div>
     <div class="gostergeler">
       <button type="button" class="gosterge ${s.finance.cash < 0 ? "kotu" : s.finance.cash < 2500 * M.yuk(s) ? "orta" : "iyi"}" data-pane="ledger"><small>${h(L(["Kasa", "Cash", "Kasa"]))}</small><b>${para(s.finance.cash)}</b><i>${paraFark(net)}/${h(L(["hf", "wk", "tydz."]))}</i></button>
@@ -270,7 +270,7 @@ export function toplantiEkrani(s, ui) {
     return `<button type="button" class="koltuk ${o ? (o.evet ? "evet" : "hayir") : "belirsiz"} ${ui.koltuk === id ? "secili" : ""}" style="--n:${n}" data-koltuk="${id}" aria-label="${h(ad(id))}: ${h(o ? (o.evet ? L(["evet", "for", "za"]) : L(["hayır", "against", "przeciw"])) : L(["bilinmiyor", "unknown", "nieznane"]))}"><span class="kol-el">${ikon(o && !o.evet ? "hayir" : "evet")}</span>${surat(s, id, { sade: true })}<b>${h(ad(id))}</b>${isaret && !oylar ? `<i class="isaret">${ikon(isaret)}</i>` : ""}${kart ? `<i class="isaret kart">${ikon(KART[kart][0])}</i>` : ""}${!o ? `<em class="${t?.sez[id] > 0 ? "me" : t?.sez[id] < 0 ? "mh" : ""}">?</em>` : ""}</button>`;
   };
   const etiket = s.apt.etiket ? ETIKET[s.apt.etiket.renk].renk : "#3d7fd1";
-  const sahne = `<div class="hol ${oylar ? "oylandi" : ""}" style="--etiket:${etiket}"><span class="hol-tabela plaket"><b>${h(s.apt.bina)}</b><i>Apt.</i></span>${s.apt.etiket ? `<i class="hol-etiket"></i>` : ""}${SIRALAR.map((x, i) => `<div class="sira s${i}">${x.map(koltuk).join("")}</div>`).join("")}</div>`;
+  const sahne = `<div class="hol ${oylar ? "oylandi" : ""}" style="--etiket:${etiket}"><span class="hol-tabela plaket" style="--h:${Math.max(6, s.apt.bina.length)}"><b>${h(s.apt.bina)}</b><i>Apt.</i></span>${s.apt.etiket ? `<i class="hol-etiket"></i>` : ""}${SIRALAR.map((x, i) => `<div class="sira s${i}">${x.map(koltuk).join("")}</div>`).join("")}</div>`;
   const ikna = ui.koltuk && !bitti && t ? iknaPaneli(s, ui.koltuk, issue, m, t) : "";
   const sag = bitti ? sonucPaneli(s, lm) : `<div class="gundem"><p class="ust-yazi">${ikon("dosya")}${h(L(["Gündem", "Agenda", "Porządek obrad"]))}</p>
       <div class="gundem-sec">${acik.slice(0, 6).map((i) => `<button type="button" data-gundem="${h(i.id)}" aria-pressed="${issue?.id === i.id}">${h(baslik(i))}</button>`).join("")}<button type="button" data-gundem="butce" aria-pressed="${Boolean(butce)}">${h(L(["Aidat bütçesi", "Dues budget", "Budżet opłat"]))}</button></div>

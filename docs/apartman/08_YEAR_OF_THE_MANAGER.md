@@ -59,16 +59,38 @@ ten-block estate needs five more and takes them from a short filler list.
 | `motor.js` | the rules on top of the shared engine: `create`, `normalize`, `kur`, `applyAction` |
 | `oy.js` | how a neighbour votes and why |
 | `cozumler.js`, `basliklar.js` | answers and titles of every matter |
-| `kisiler.js`, `yuzler.js` | sixteen neighbours: habits, words, promises; portraits drawn in SVG with four moods |
+| `kisiler.js`, `yuzler.js` | sixteen neighbours: habits, words, promises; four moods each; the portraits are sculpted, lit and rendered in code by `scripts/apartman-studyo/` and served as WebP (`gorsel/`) |
 | `izler.js` | what decisions leave standing on the estate |
 | `mevsim.js`, `tur.js`, `grup.js`, `gazete.js`, `karne.js`, `takvim.js` | seasons, night scenes, group chat, headlines and classifieds, goals and report card, calendar and weather |
 | `ekran.js`, `app.js`, `style.css` | the screens as pure markup, the controller, the look |
-| `map3d.js`, `bina3d.js` | camera, pins, picking and quality; the estate itself (procedural geometry and shaders, no image files) |
+| `map3d.js`, `bina3d.js`, `cevre3d.js` | camera, pins, picking and quality; the estate itself and its neighbourhood (procedural geometry and shaders, no image files) |
 | `paylas.js` | the shared pictures: front page, report card, the year's covers as a GIF |
 | `zincir-en.js` | English of the 95 stories; Polish is in `scripts/pl/screen/apartman-*.json` |
 
 New text is written as `[tr, en, pl]` and picked in `dil.js`. The state of the new rules is `s.apt`
 (version 3); older saves get it on reading, nothing they hold is changed.
+
+## The look
+
+An expensive Istanbul block of 1962 and the people who can hardly afford it any more: black lacquer, green
+marble, brass plates. Bodoni Moda speaks, Hanken Grotesk does the paperwork. The weekly paper is a fashion
+magazine with a neighbour on the cover, the meeting sits in the marble hall, a doorstep is a warm landing.
+Colour means something only twice: jade is a yes, coral a no.
+
+The 3D estate is built in the order form, material, light, glow:
+
+- **Form:** window reveals, a marble porch, cars with a profile, terraces with bay windows and shops, plane
+  trees and lamps along the streets around the estate.
+- **Material:** one number per vertex says matte, brass, lacquer, polished stone, glass or leaves. Polished
+  things mirror a cube picture taken from the court whenever the light changes; the ground gets a mirrored
+  pass, sharp in puddles, smeared on asphalt.
+- **Light:** lamplight on standing things is worked out once; street lamps follow a rule instead of being
+  light sources; floodlights wash the front; contact shadows hold cars and trees down.
+- **Glow:** last, and only where a lamp or a lit window wrote it into the alpha channel.
+
+Quality steps down by itself: high and medium mirror the ground and glow, low does neither, and below that
+the picture loses pixels and runs at thirty frames. "Automatic" remembers what the device managed.
+A pin never lies under a map button, and the news card stays inside the picture on a phone.
 
 ## Promises to keep
 
@@ -81,7 +103,7 @@ New text is written as `[tr, en, pl]` and picked in `dil.js`. The state of the n
 
 ## Originality
 
-Everything here was written and drawn for TarikLab: the texts, the sixteen portraits, the building and the
+Everything here was written, drawn or modelled in code for TarikLab: the texts, the sixteen portraits, the building and the
 interface objects. No screenshot, crop, colour pick, measurement, name or character of another product was
 used. The building is seen from outside, as a lit block among others; there is no cut-away of its rooms,
 no management grid of floors and no caretaker character on the stairs. The story chains and matters come

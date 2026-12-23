@@ -143,6 +143,8 @@
       title: { tr: "APARTMANDA ŞU AN", en: "IN THE BUILDING", pl: "W BUDYNKU" },
       icon: "🏢",
       above: [".estate-toolbar"],
+      // On a phone the card stays over the picture, never beside the decisions.
+      area: ".sahne",
       quiet: ".perde, .turda, .kapaniyor, .estate-map-open, .giris-ekrani, .karne-sayfasi",
       first: 16,
       every: [34, 62],

@@ -263,6 +263,7 @@ function draw(session) {
     <p class="notice gizli" aria-live="polite">${h(session.notice)}</p></main>${perde ? `<div class="perde-yuvasi ${onceki[2] === anahtar ? "" : "acilis"}">${perde}</div>` : ""}<div class="gece-perde" aria-hidden="true"></div>`;
   mountEstateMap(state, focus, open);
   for (const [q, y] of Object.entries(kaydir)) { const el = root.querySelector(q); if (el && (q === ".panel-ic" || q === ".grup-akis" ? onceki[1] === pane : onceki[2] === anahtar)) el.scrollTop = y; }
+  if (perde && anahtar !== onceki[2]) { const g = root.querySelector(".gundem-sec"); const d = g?.querySelector('[aria-pressed="true"]'); if (d) g.scrollLeft = d.offsetLeft - (g.clientWidth - d.offsetWidth) / 2; }
   if (pane === "group" && onceki[1] !== pane) { const g = root.querySelector(".panel-ic"); if (g) g.scrollTop = g.scrollHeight; }
   sonAnahtar = tam;
   document.body.dataset.pane = pane;
@@ -350,5 +351,5 @@ document.addEventListener("keydown", (e) => {
   if (ui.koltuk) { ui.koltuk = null; cizilen.render(); } else if (ui.ekran) kapat();
 });
 
-setTimeout(yuzleriIsit, 900);
+setTimeout(yuzleriIsit, 4000);
 bootGame("apartman", draw, { safe: true, create: motor.create, normalize: motor.normalize, applyAction: motor.applyAction });

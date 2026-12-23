@@ -238,9 +238,11 @@ function supportsWebGL() {
 
 function deviceEnv() {
   const coarse = window.matchMedia?.("(pointer: coarse)").matches;
+  // Safari keeps the memory to itself; a three-times screen marks the phones that can carry the reflections.
+  const apple = coarse && !navigator.deviceMemory && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && window.devicePixelRatio >= 2;
   return {
-    cores: navigator.hardwareConcurrency || 4,
-    memory: navigator.deviceMemory || (coarse ? 3 : 8),
+    cores: apple ? 8 : navigator.hardwareConcurrency || 4,
+    memory: navigator.deviceMemory || (apple ? 6 : coarse ? 3 : 8),
     mobile: Boolean(coarse && Math.min(screen.width, screen.height) < 820),
   };
 }
@@ -275,7 +277,13 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   const reducedMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   const prefs = readPrefs(storage, { reducedMotion });
   const env = deviceEnv();
-  let quality = resolveQuality(prefs.quality, env);
+  // "Automatic" starts from what this device managed last time.
+  const OGRENILEN = `${PREF_KEY}.oto`;
+  const ogren = (deger) => { try { storage?.setItem(OGRENILEN, deger); } catch { /* private mode */ } };
+  let kisik = false; // the last step down: fewer pixels, half the frames
+  const otomatik = () => { let bilinen = null; try { bilinen = storage?.getItem(OGRENILEN); } catch { /* private mode */ } kisik = bilinen === "kisik"; const ilk = resolveQuality("auto", env); return kisik ? "low" : QUALITY_ORDER.includes(bilinen) && QUALITY_ORDER.indexOf(bilinen) < QUALITY_ORDER.indexOf(ilk) ? bilinen : ilk; };
+  const kaliteSec = (pref) => { if (pref === "auto") return otomatik(); kisik = false; return resolveQuality(pref, env); };
+  let quality = kaliteSec(prefs.quality);
   let webgl = supportsWebGL();
 
   const el = document.createElement("div");
@@ -367,7 +375,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     const roof = box && !demo && !touring ? Math.max(0.6, 1 - (stage.clientWidth < 620 ? 100 : 170) / stage.clientHeight) : 0.9;
     // The night round keeps its panel at the bottom of the picture.
     const yatik = stage.clientHeight < 480 && stage.clientWidth > stage.clientHeight;
-    const floor = touring && !yatik ? -1 + (2 * (stage.clientWidth < 700 ? 262 : 150)) / stage.clientHeight : -0.96;
+    const floor = touring && !yatik ? -1 + (2 * ((document.querySelector(".tur-panel, .tur-sahne")?.offsetHeight || (stage.clientWidth < 700 ? 246 : 130)) + 18)) / stage.clientHeight : -0.96;
     const kay = touring && yatik ? 0.45 : 0;
     const xLimit = kay ? 0.62 : box ? 1 : aspect < 0.9 ? 1.18 : 0.96;
     const v = new T.Vector3();
@@ -513,7 +521,6 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   }
   function renderChrome() {
     const is3d = prefs.mode === "3d" && webgl;
-    toolbar._w = 0;
     toolbar.innerHTML = `
       ${is3d ? `<button type="button" data-cam="iso" title="${esc(t("Bütün site", "The whole estate"))}">${esc(t("Site", "Estate"))}</button>
       <button type="button" data-cam="bina" title="${esc(t("A bloğun önü", "Front of block A"))}">${esc(t("Bina", "Building"))}</button>
@@ -611,7 +618,8 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     savePrefs();
     if (name === "quality") {
       perf.slowFor = 0;
-      applyQuality(resolveQuality(value, env));
+      if (value === "auto") ogren("");
+      applyQuality(kaliteSec(value));
     }
     if (name === "mode") applyMode();
     if (name === "time" && world) applyTime();
@@ -634,14 +642,13 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       bindCanvas();
     }
     renderer = new THREE.WebGLRenderer({ canvas, antialias: q.antialias, powerPreference: quality === "low" ? "low-power" : "high-performance" });
-    renderer.setPixelRatio(q.pixelRatio);
-    renderer.info.autoReset = true;
+    renderer.setPixelRatio(q.pixelRatio * (kisik ? 0.72 : 1));
     canvas.addEventListener("webglcontextlost", (event) => {
       if (event.target !== canvas || destroyed) return; // an old canvas we let go of ourselves
       event.preventDefault();
       say(t("Grafik bağlamı kayboldu; tarayıcı geri getirince harita yeniden çizilecek.", "Graphics context lost; the map redraws when the browser restores it."));
     });
-    canvas.addEventListener("webglcontextrestored", () => invalidate());
+    canvas.addEventListener("webglcontextrestored", () => { world?.tazele(); invalidate(); });
   }
 
   const level3d = () => (quality === "low" ? 0 : quality === "medium" ? 1 : 2);
@@ -651,7 +658,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     if (!world) return;
     const q = qualitySettings(quality, window.devicePixelRatio);
     if (qualitySettings(before).antialias !== q.antialias) makeRenderer();
-    renderer.setPixelRatio(q.pixelRatio);
+    renderer.setPixelRatio(q.pixelRatio * (kisik ? 0.72 : 1));
     world.kalite(level3d());
     applyShadows();
     resize();
@@ -797,6 +804,19 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     world.fener(true, x * dpr, (stage.clientHeight - y) * dpr, Math.max(150, Math.min(stage.clientWidth, stage.clientHeight) * 0.38) * dpr);
     invalidate();
   }
+  /** What lies over the picture and must not hide a pin: the map's buttons, the page's own, the news card. */
+  let engel = [];
+  let engelAni = 0;
+  function engelleriOlc() {
+    const simdi = performance.now();
+    if (simdi - engelAni < 240) return engel;
+    engelAni = simdi;
+    const s = stage.getBoundingClientRect();
+    engel = [toolbar, ...document.querySelectorAll(".apt > .topbar .topbar__tools, .cl-pulse:not(.is-out), .iz-haber")].map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width > 4 && r.right > s.left && r.left < s.right && r.bottom > s.top && r.top < s.bottom)
+      .map((r) => [r.left - s.left - 5, r.top - s.top - 5, r.right - s.left + 5, r.bottom - s.top + 5]);
+    return engel;
+  }
   const projector = { v: null };
   function placeLabels() {
     if (!world) return;
@@ -809,6 +829,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     // would overlap something already placed is hidden for this frame.
     const placed = [];
     const ust = (el.classList.contains("is-expanded") ? 0 : ustSerit) + 54;
+    const engeller = engelleriOlc();
     const place = (node, pos, avoid = false, tut = false) => {
       if (node.hidden) return;
       v.set(pos[0], pos[1], pos[2]).project(world.camera);
@@ -819,15 +840,18 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       // A pin just out of view waits at the edge, clear of the strip along the top.
       if (tut) {
         x = Math.min(w - 30, Math.max(24, x));
-        y = Math.min(h - 58, Math.max(ust, y));
+        y = Math.min(h - 12, Math.max(ust, y));
         // Two matters at one door: the second pin steps aside instead of hiding the first.
         const en = node.offsetWidth || 44;
         const boy = node.offsetHeight || 44;
-        const carpar = (a, b) => placed.some((p) => a - en / 2 < p[2] - 7 && a + en / 2 > p[0] + 7 && b - boy < p[3] - 7 && b > p[1] + 7);
+        const dar = Math.min(en, 48); // the title may run under a button, the face may not
+        const altinda = (a, b) => engeller.find((p) => a - dar / 2 < p[2] && a + dar / 2 > p[0] && b - boy < p[3] && b > p[1]);
+        const carpar = (a, b) => altinda(a, b) || placed.some((p) => a - en / 2 < p[2] - 7 && a + en / 2 > p[0] + 7 && b - boy < p[3] - 7 && b > p[1] + 7);
+        for (let k = 0; k < 3; k += 1) { const o = altinda(x, y); if (!o) break; if (o[1] - 2 >= ust) y = Math.floor(o[1] - 2); else x = Math.ceil(o[2] + dar / 2 + 2); }
         if (carpar(x, y)) for (const [dx, dy] of [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
           const a = x + dx * en * 0.96;
           const b = y + dy * boy * 0.96;
-          if (a > 24 && a < w - 30 && b >= ust && b <= h - 58 && !carpar(a, b)) { x = Math.round(a); y = Math.round(b); break; }
+          if (a > 24 && a < w - 30 && b >= ust && b <= h - 12 && !carpar(a, b)) { x = Math.round(a); y = Math.round(b); break; }
         }
       }
       else if (!off) { const yari = (node._w ||= node.offsetWidth || 80) / 2; x = Math.round(Math.min(w - yari - 6, Math.max(yari + 6, x))); }
@@ -835,7 +859,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
         node._w ||= node.offsetWidth || 80;
         node._h ||= node.offsetHeight || 22;
         const box = [x - node._w / 2, y - node._h, x + node._w / 2, y];
-        if (avoid && box[3] > h - 50 && box[0] < (toolbar._w ||= toolbar.offsetWidth) + 24) off = true;
+        if (avoid && engeller.some((p) => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) off = true;
         else if (avoid && placed.some((p) => box[0] < p[2] + 2 && box[2] > p[0] - 2 && box[1] < p[3] + 2 && box[3] > p[1] - 2)) off = true;
         else placed.push(box);
       }
@@ -854,16 +878,17 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     };
     const ordered = [...pins.values()].sort((a, b) => (b.el.classList.contains("is-focus") ? 1 : 0) - (a.el.classList.contains("is-focus") ? 1 : 0));
     if (echoes.length) placeEchoes(v, w, h);
+    for (const pin of ordered) place(pin.el, pin.pos, false, true);
     for (const { node, slot, kat } of pencereler) {
       const a = layout.blocks[0];
       v.set(a.x + windowX(slot), kat * BLOCK.floorHeight + 2.4, a.z + BLOCK.depth / 2).project(world.camera);
       const x = (v.x * 0.5 + 0.5) * w;
       const y = (-v.y * 0.5 + 0.5) * h;
-      const on = !touring && !demo && prefs.mode === "3d" && v.z < 1 && x > 90 && x < w - 90 && y > ustSerit + 60 && y < h - 70 && world.camera.position.z > a.z + BLOCK.depth / 2;
+      const on = !touring && !demo && prefs.mode === "3d" && v.z < 1 && x > 90 && x < w - 90 && y > ustSerit + 60 && y < h - 70 && world.camera.position.z > a.z + BLOCK.depth / 2
+        && ![...placed, ...engeller].some((p) => x - 112 < p[2] && x + 112 > p[0] && y - 66 < p[3] && y > p[1]); // a voice never covers a face
       if (node.hidden === on) node.hidden = !on;
       if (on) node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
-    for (const pin of ordered) place(pin.el, pin.pos, false, true);
     for (const [id, tag] of tags) {
       const a = layout.anchors[id];
       place(tag, [a[0], id === "cati" ? BLOCK.height + 4.4 : Math.max(0.4, a[1] - 2.4), a[2]], true);
@@ -875,7 +900,8 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     const SATIR = 34;
     // On a phone held sideways the panel is at the right, not underneath.
     const yatik = h < 480 && w > h;
-    const alt = h - (yatik ? 14 : w < 700 ? 266 : 150);
+    const panel = document.querySelector(".tur-panel, .tur-sahne")?.getBoundingClientRect();
+    const alt = yatik ? h - 14 : panel ? panel.top - stage.getBoundingClientRect().top - 8 : h - 150;
     const sag = yatik ? w - Math.min(400, w * 0.47) - 14 : w;
     const list = echoes.map(({ el: node, pos }) => {
       v.set(pos[0], pos[1], pos[2]).project(world.camera);
@@ -1139,7 +1165,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     raf = 0;
     if (!running()) return;
     const continuous = prefs.animate || prefs.autoRotate;
-    const minGap = 1000 / prefs.fps - 2;
+    const minGap = 1000 / (kisik ? 30 : prefs.fps) - 2;
     if (continuous && lastFrame && now - lastFrame < minGap) {
       schedule();
       return;
@@ -1151,7 +1177,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     if (prefs.animate) clock += dt;
     const living = world.adim(dt, prefs.animate);
     applyCamera();
-    renderer.render(world.scene, world.camera);
+    world.ciz(renderer);
     placeLabels();
     measure(now, continuous || moving);
     if (moving || continuous || living) schedule();
@@ -1175,11 +1201,13 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       perf.since = now;
       perf.frames = 0;
       if (!settings.hidden) updatePerfText();
-      const floor = prefs.fps === 30 ? 22 : 38;
-      if (prefs.quality === "auto" && quality !== "low" && perf.fps < floor) {
+      const floor = quality === "low" ? 24 : prefs.fps === 30 ? 22 : 38;
+      if (prefs.quality === "auto" && !kisik && perf.fps < floor) {
         perf.slowFor += 1;
         if (perf.slowFor >= 3) {
           perf.slowFor = 0;
+          if (quality === "low") kisik = true;
+          ogren(kisik ? "kisik" : lowerQuality(quality));
           applyQuality(lowerQuality(quality));
           renderChrome();
           say(t("Akıcılık için harita kalitesi düşürüldü.", "Map quality lowered to keep it smooth."));
@@ -1190,6 +1218,9 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   // ------------------------------------------------------------- sizing / visibility
   const resizeObserver = new ResizeObserver(() => resize());
   resizeObserver.observe(stage);
+  // A still picture has to be told when a news card comes or goes.
+  let kartVar = false;
+  const kartBak = setInterval(() => { const v = Boolean(document.querySelector(".cl-pulse:not(.is-out)")); if (v !== kartVar) { kartVar = v; engelAni = 0; invalidate(); } }, 600);
   const io = new IntersectionObserver((entries) => {
     visible = entries.some((entry) => entry.isIntersecting);
     if (visible) invalidate();
@@ -1398,6 +1429,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       destroyed = true;
       cancelAnimationFrame(raf);
       clearTimeout(showTimer);
+      clearInterval(kartBak);
       resizeObserver.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);

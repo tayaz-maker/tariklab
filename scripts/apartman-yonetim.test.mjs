@@ -65,7 +65,7 @@ const sayilar = (x, yer = "s") => {
 
 // ---- the signs over the door -----------------------------------------------------
 
-test("the owner's four signs hang exactly as written, next to the old one", () => {
+test("the owner's signs hang exactly as written, next to the old one", () => {
   assert.deepEqual(BINALAR, ["Daramcık", "Otuzbirler", "Döllük", "Yaraklı", "Dalıyarak", "Domalan", "Yarakaltı", "Götaltı"]);
   for (const bina of BINALAR) {
     const s = yeni({ bina });
@@ -87,7 +87,8 @@ test("a custom sign is cleaned and never empty", () => {
   assert.equal(tabelaTemizle("<<<>>>"), BINALAR[0]);
   assert.equal(tabelaTemizle("Ç".repeat(80)).length, 16);
   const s = yeni({ bina: "<img src=x onerror=1>" });
-  assert.doesNotMatch(E.kunye(s) + E.grup(s), /<img/);
+  // The only pictures on these screens are the neighbours' own portraits.
+  assert.doesNotMatch((E.kunye(s) + E.grup(s)).replace(/<img src="\.\/gorsel\/yuz\/[bk]\/r\d+-[0-3]\.webp" alt="" width="120" height="134" decoding="\w+" draggable="false">/g, ""), /<img/);
 });
 
 // ---- rules -----------------------------------------------------------------------------

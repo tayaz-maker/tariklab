@@ -53,7 +53,7 @@ export function render(packages) {
     "TarikLab ships third-party fonts only under the SIL Open Font License 1.1, self-hosted as WOFF2 files with their OFL",
     "texts beside them, in five titles: FETRET (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond; see",
     "docs/fetret/LICENSES.md), HANEDANIAN (Alegreya, Alegreya Sans), Racon Manager (League Gothic, Courier Prime),",
-    "TC SIM: Boardworld (Archivo) and Apartman (Sofia Sans Semi Condensed, Shantell Sans). Every other title uses system",
+    "TC SIM: Boardworld (Archivo) and Apartman (Bodoni Moda, Hanken Grotesk). Every other title uses system",
     "font stacks. No audio. Third-party map data is used by",
     "two titles. TC SIM:",
     "Boardworld's city maps are simplified from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0; the derived files",

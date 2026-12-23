@@ -20,7 +20,13 @@ export function yuz(id, m = 2, { sade = false, sinif = "", etiket = "", buyuk = 
   const [a, b] = yuzZemin(id);
   return `<span class="yuz ${sade ? "sade" : ""} ${sinif}" style="--z1:${a};--z2:${b}"><img src="${yuzDosya(id, m, buyuk)}" alt="${etiket}" width="120" height="134" decoding="${buyuk ? "async" : "sync"}" draggable="false"></span>`;
 }
-/** Fetch the small prints early, so a change of mood never flashes. */
+/** Fetches the small prints one after another once the page is idle, so a change of mood never flashes.
+ *  A slow or metered connection is left alone: there each print comes when it is first needed. */
 export function yuzleriIsit() {
-  for (const m of [2, 3, 1, 0]) for (const id of YUZLER) { const i = new Image(); i.decoding = "async"; i.src = yuzDosya(id, m); }
+  const ag = navigator.connection;
+  if (ag?.saveData || /2g|3g/.test(ag?.effectiveType || "")) return;
+  const sira = [2, 3, 1, 0].flatMap((m) => YUZLER.map((id) => yuzDosya(id, m)));
+  const bosta = window.requestIdleCallback || ((f) => setTimeout(f, 60));
+  const sonraki = () => { const src = sira.shift(); if (!src) return; const i = new Image(); i.decoding = "async"; i.fetchPriority = "low"; i.onload = i.onerror = () => bosta(sonraki); i.src = src; };
+  bosta(sonraki); bosta(sonraki);
 }
