@@ -57,7 +57,8 @@ test("visual projection leaves exact saves intact, including a legacy save witho
 });
 
 test("actual app region selection is ephemeral and existing rest dispatch matches engine exactly", async () => {
-  const state = readyJobStartState();state.events.active=null;state.events.queue=[];
+  // Opening a life renames the sister of a player called Deniz (tc-sim-ev.test.mjs), so this life has another name.
+  const state = readyJobStartState();state.player.name="Derya";state.events.active=null;state.events.queue=[];
   const saved=storage();saveGame(saved,state);
   const root={elements:[],_html:"",set innerHTML(html){this._html=html;this.elements=[...html.matchAll(/<(button|form|path)\b([^>]*)>/g)].map(m=>{
     const attrs=Object.fromEntries([...m[2].matchAll(/([\w-]+)="([^"]*)"/g)].map(a=>[a[1],a[2]]));
