@@ -729,13 +729,6 @@ function hud(w: World, now: number): void {
     if (lastArea || now >= areaUntil) caption(area);
     lastArea = area;
   }
-  const named = now < areaUntil && !w.convo && !panel;
-  $("area").classList.toggle("show", named);
-  if (named) {
-    const { left, right } = cardsEnd(now),
-      foot = touching() && innerHeight >= 480 ? Math.round(Math.max(left, right)) : 0;
-    $("area").style.top = foot ? `${foot + 12}px` : "";
-  }
   const e = p.errand,
     job = $("job"),
     goal = $<HTMLButtonElement>("goal"),
@@ -855,6 +848,15 @@ function hud(w: World, now: number): void {
     cards.at = -1e9; // it may be one line or three
   }
   $("toast").hidden = now > toastUntil || !!w.convo;
+  // the name of a street, under whatever the cards have just become
+  const named = now < areaUntil && !w.convo && !panel;
+  $("area").classList.toggle("show", named);
+  if (named) {
+    cards.at = -1e9;
+    const { left, right } = cardsEnd(now),
+      foot = touching() && innerHeight >= 480 ? Math.round(Math.max(left, right)) : 0;
+    $("area").style.top = foot ? `${foot + 12}px` : "";
+  }
   $("sleep").hidden = !(p.sleepUntil > 0);
   $("sleep").classList.toggle("ride", p.held === "tramvay");
   $("sleep-label").textContent = p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}`) : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
@@ -940,7 +942,10 @@ function cardsEnd(now: number): { left: number; right: number; toast: number } {
   }
   return cards;
 }
-addEventListener("resize", () => (cards.at = -1e9));
+window.addEventListener("resize", () => {
+  cards.at = -1e9;
+  lastHud = 0; // the cards are drawn anew with the next picture, not in a tenth of a second
+});
 /** An arrow at the edge of the picture towards the next goal, while it is out of sight (ui/way.ts). */
 function pointWay(w: World, now: number): void {
   const el = $("way"),
