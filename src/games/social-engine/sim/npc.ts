@@ -1,7 +1,7 @@
 import { isWinter } from "../core/season.ts";
 import type { Act, Job, Npc, World } from "../core/types.ts";
 import { rnd, rint, pick } from "../core/rng.ts";
-import { DAY, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
+import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
 import { SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } from "../world/map.ts";
 import { findPath } from "./path.ts";
 import { nextFerry } from "./ferry.ts";
@@ -20,6 +20,22 @@ export const say = (w: World, m: number, text: string): void => {
   w.feed.push({ m, text });
   if (w.feed.length > 40) w.feed.shift();
 };
+
+/** Whoever is on their way somewhere. It is looked over once a minute, and again when somebody sets out in between and says
+ * so (`stir`): most of the neighbourhood is standing still at any moment, and need not be asked twenty times a minute. */
+let afoot: Npc[] = [],
+  afootIn: World | null = null;
+export const stir = (): void => void (afootIn = null);
+export function walkers(w: World): Npc[] {
+  if (afootIn !== w || w.tick % TPM === 1) {
+    afoot = w.npcs.filter((n) => n.pi < n.path.length && !n.hidden);
+    afootIn = w;
+  }
+  return afoot;
+}
+/** The places of each kind, in the order of the map. */
+const KIND: Record<string, string[]> = {};
+for (const id in SPOTS) (KIND[SPOTS[id].t] ??= []).push(id);
 
 const MEALS: [number, number, number][] = [
   [hm(6), hm(9, 45), 22],
@@ -85,6 +101,7 @@ function goTo(w: World, n: Npc, x: number, y: number, goal: Act, exact = false):
   n.pi = 0;
   n.goal = goal;
   n.act = { type: "walk", until: 0 };
+  stir();
   return true;
 }
 
@@ -122,6 +139,7 @@ function tramLeg(w: World, n: Npc, x: number, y: number, goal: Act, exact: boole
   n.pi = 0;
   n.goal = till("waitTram", ride.m0 + TRAM_LAP + 4);
   n.act = { type: "walk", until: 0 };
+  stir();
   return true;
 }
 
@@ -174,8 +192,8 @@ function goHome(w: World, n: Npc, goal: Act): void {
 function freeSpot(w: World, n: Npc, type: string): string | null {
   const free: string[] = [],
     paired: string[] = [];
-  for (const id in SPOTS) {
-    if (SPOTS[id].t !== type || w.spots[id]) continue;
+  for (const id of KIND[type] ?? []) {
+    if (w.spots[id]) continue;
     free.push(id);
     const last = id[id.length - 1];
     const partner = last === "a" ? id.slice(0, -1) + "b" : last === "b" ? id.slice(0, -1) + "a" : "";

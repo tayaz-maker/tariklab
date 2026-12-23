@@ -5,7 +5,7 @@ import { bump, unwind } from "./stats.ts";
 import { train } from "./rpg.ts";
 import { checkLabel, roll, type Check } from "./story.ts";
 import { findPath } from "./path.ts";
-import { release, visible } from "./npc.ts";
+import { release, stir, visible } from "./npc.ts";
 import { talkStart } from "./player.ts";
 import { SPOTS, isOpen, roomAt } from "../world/map.ts";
 
@@ -102,6 +102,7 @@ function come(w: World, n: Npc): void {
   }
   n.path = way;
   n.pi = 0;
+  stir();
 }
 /** Carrying Cemo's envelope past a policeman: once, he looks twice. */
 function patrol(w: World): void {

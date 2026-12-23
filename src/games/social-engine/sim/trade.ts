@@ -485,7 +485,7 @@ export function eldenMinute(w: World, m: number): void {
     const v = i.deal!.price;
     sold(w, n, i);
     p.fin.bank = r2(p.fin.bank + v);
-    text(w, n.id, voice(n) === 0 ? `aldık, ${tl(v)} hesabında. merdivende duvarı biraz çizdik söylemedim say` : `Aldık, ${tl(v)} hesabında. Kapıcıya selam söyledik.`);
+    text(w, n.id, voice(n) === 0 ? `aldık, ${tl(v)} hesabında. merdivende duvarı biraz çizdik söylemedim say` : `Aldık, ${tl(v)} hesabında. Kapıcıya selam söyledik.`, { kind: "hos" });
   }
   // a promise not kept
   for (const i of e.items) if (i.deal && m > i.deal.by) {

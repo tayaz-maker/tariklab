@@ -463,7 +463,7 @@ export function houseMinute(w: World, m: number): void {
     h.rev++;
     const names = come.map((o) => nameOfThing(o.k)),
       boxes = come.some((o) => FURN[o.k]);
-    sms(w, "mobilya", `Teslim edildi: ${names.join(", ")}.${boxes ? " Kutular kapının yanında; evdeyken “Evi düzenle” ile yerleştir." : " Usta takıp gitti."}`);
+    sms(w, "mobilya", `Teslim edildi: ${names.join(", ")}.${boxes ? " Kutular kapının yanında; evdeyken “Evi düzenle” ile yerleştir." : " Usta takıp gitti."}`, { kind: "hos" });
   }
   if (h.guest) {
     const n = w.npcs.find((q) => q.id === h.guest!.who);

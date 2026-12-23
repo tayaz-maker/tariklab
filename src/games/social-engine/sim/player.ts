@@ -251,7 +251,7 @@ export function playerMinute(w: World, m: number): void {
     bump(p, "moral", 0.0015 * homeComfort(p)); // a better home is a better night
     if (p.house.up.yatak) p.energy = Math.min(100, p.energy + 0.03);
     if (m >= p.sleepUntil) {
-      const night = p.sleepUntil % DAY === hm(7);
+      const night = p.sleepUntil % DAY === p.routine.wake; // the alarm, not the end of a nap
       p.sleepUntil = 0;
       if (night) p.done.slept = 1;
       w.toast = { text: night ? "Günaydın. Daramcık'ta yeni bir gün." : "Kısa bir şekerleme iyi geldi.", tick: w.tick };
@@ -526,7 +526,7 @@ export function interact(w: World): boolean {
       return false;
     }
     const tod = todOf(m);
-    p.sleepUntil = isNight(tod) ? (tod >= hm(20) ? dayOf(m) + 1 : dayOf(m)) * DAY + hm(7) : m + 90;
+    p.sleepUntil = isNight(tod) ? (tod >= hm(20) ? dayOf(m) + 1 : dayOf(m)) * DAY + p.routine.wake : m + 90;
     p.mx = p.my = 0;
     return true;
   }
