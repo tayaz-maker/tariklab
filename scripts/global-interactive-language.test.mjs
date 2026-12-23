@@ -34,14 +34,16 @@ test("current action-economy copy replaces retired hard caps", async () => {
 });
 
 test("HANEDANIAN language layer is presentational and preserves hidden information", async () => {
-  const [app, i18n] = await Promise.all([
-    read("public/games/hanedanian/app.js"),
-    read("public/games/hanedanian/i18n.js"),
-  ]);
-  assert.match(app, /installLanguage\(\)/);
+  const [app, i18n, panels, tr, en, pl] = await Promise.all(
+    ["app", "i18n", "panels", "text-tr", "text-en", "text-pl"].map((name) => read(`public/games/hanedanian/${name}.js`)),
+  );
+  assert.match(app, /installLanguage\(/);
   assert.doesNotMatch(i18n, /localStorage\.setItem|dispatch\(|Math\.random/);
-  assert.match(i18n, /"Gizli": "Unknown"/);
-  assert.match(i18n, /"Bilinmiyor": "Unknown"/);
+  // A rival treasury stays unknown until the house can really see it.
+  assert.match(panels, /sees \? num\(h\.gold\) : "\?"/);
+  assert.match(tr, /hidden: "Bilinmiyor"/);
+  assert.match(en, /hidden: "Unknown"/);
+  assert.match(pl, /hidden: "Nieznany"/);
 });
 
 test("Resources excludes retired JITEM and preserves the personal note in both languages", async () => {

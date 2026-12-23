@@ -72,10 +72,8 @@ test("existing translated games send untranslated Polish text to English content
     read("next-wave/shared/runtime.js"),
     /lang === "en" \|\| lang === "pl" \? "en" : "tr"/,
   );
-  assert.match(
-    read("hanedanian/i18n.js"),
-    /reader\(\) === "en" \|\| reader\(\) === "pl" \? "en" : "tr"/,
-  );
+  // HANEDANIAN answers Polish readers with its own Polish text file.
+  assert.match(read("hanedanian/i18n.js"), /import pl from "\.\/text-pl\.js"/);
   assert.match(
     read("ihtilal/solo-app.js"),
     /reader\(\) === "en" \|\| reader\(\) === "pl" \? "en" : "tr"/,
@@ -101,7 +99,7 @@ test("the coverage record lists every catalogue game with a PL state", () => {
   );
   for (const g of cov.games) {
     if (["tc-sim-boardworld", "social-engine"].includes(g.id)) assert.equal(g.pl, "turkish-only");
-    else assert.ok(["body", "interface", "english-fallback"].includes(g.pl), `${g.id}: ${g.pl}`);
+    else assert.ok(["native", "body", "interface", "english-fallback"].includes(g.pl), `${g.id}: ${g.pl}`);
     assert.ok(typeof g.plNote === "string" && g.plNote.length > 10, g.id);
   }
 });

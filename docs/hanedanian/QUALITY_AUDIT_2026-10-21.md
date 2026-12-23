@@ -1,3 +1,5 @@
+> First edition (until December 2026). The current game is described in [OYUN.md](OYUN.md).
+
 # HANEDANIAN current-main quality audit — 2026-10-21
 
 Verified source baseline: TarikLab `007ce1e310e6ce8feee49154fae18769d03928b6`. No game source, mechanics, economy, save schema, map or assets were changed by this audit.
