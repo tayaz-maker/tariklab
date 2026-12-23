@@ -79,10 +79,11 @@ function yerlesimDenetle(s, ad) {
     for (const b of isaret) assert.ok(!biner(a.kutu, b.kutu, 1.6), `${ad}: "${a.metin}" ${b.tur} işaretinin üstünde`);
     for (const b of kutular) assert.ok(!biner(a.kutu, b, 1), `${ad}: "${a.metin}" sayfadaki kutunun altında`);
   }
-  // Ülke adı araziye yatar, kaçamaz: çoğu bir kutunun altında kalıyorsa silinir, kutulardan uzaksa yazılır.
+  // Ülke adı araziye yatar, kaçamaz: birkaç harfi (şehzadenin adında yarısı) bir kutunun altındaysa silinir, kutulardan
+  // uzaksa yazılır.
   for (const a of s.kabartma.adlar) {
     const icinde = (pay) => a.ekran.filter(([x, y]) => kutular.some((k) => x > k[0] - pay && x < k[2] + pay && y > k[1] - pay && y < k[3] + pay)).length / a.ekran.length;
-    if (icinde(0) > 0.5) assert.equal(a.gor, 0, `${ad}: "${a.metin}" sayfadaki kutunun altından sarkıyor`);
+    if (icinde(0) > (a.tur === "guc" ? 0.5 : 0.2)) assert.equal(a.gor, 0, `${ad}: "${a.metin}" sayfadaki kutunun altından sarkıyor`);
     if (!icinde(40)) assert.equal(a.gor, 1, `${ad}: "${a.metin}" açıkta, yazılmalı`);
   }
   assert.equal(s.kabartma.hata, 0, `${ad}: WebGL hatası`);

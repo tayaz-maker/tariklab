@@ -2474,7 +2474,7 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 
 ## 2026-12-23 — FETRET: no half-hidden names, no stray hints
 
-- **What:** on the relief map a country name fades out while most of it lies under an interface box (map modes, tools, an open list) and returns when the map moves. Closing a window with the keyboard gives the focus back to its button without opening that button's hint over the map.
+- **What:** on the relief map a country or sea name fades out while a few of its letters (half of them for a prince) lie under an interface box (map modes, tools, an open list) and returns when the map moves. The boxes over the map are solid now, so letters no longer shine through. Closing a window with the keyboard gives the focus back to its button without opening that button's hint over the map.
 - **Unchanged:** rules, saves, texts, map data and art.
 - **Proof:** `scripts/fetret-harita-kabartma-browser.mjs` (names against the interface boxes), `scripts/fetret-arayuz-v2-browser.mjs` (decision and menu with the keyboard only).
 - Native follow-up: no.

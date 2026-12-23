@@ -484,7 +484,7 @@ html[data-ekran="oyun"] body {
 
 /* ---------- araçlar: kipler sol üstte, yakınlık sağ üstte ---------- */
 .v2-harita-arac {
-  --arac-zemin: color-mix(in srgb, var(--renk-murdum-derin) 92%, transparent);
+  --arac-zemin: var(--renk-murdum-derin); /* saydam değil: haritanın krem harfleri düğmelerin arasından sızıyordu */
 
   position: absolute;
   inset: var(--bosluk-3) max(var(--bosluk-3), var(--guvenli-sag)) auto max(var(--bosluk-3), var(--guvenli-sol));
@@ -664,7 +664,7 @@ html[data-ekran="oyun"] body {
 .v2-harita :is(.h3-gucler, .h3-il-kart, .h3-kip-notu, .h3-not) {
   border: 0;
   border-radius: var(--yaricap-1);
-  background: color-mix(in srgb, var(--renk-murdum-derin) 92%, transparent);
+  background: var(--arac-zemin, var(--renk-murdum-derin));
   color: var(--metin);
   font: 400 var(--boy-etiket) / 1.35 var(--yazi-govde);
 }
@@ -1046,7 +1046,7 @@ html[data-ekran="oyun"] body {
   width: min(27rem, calc(100% - 2 * var(--bosluk-3)));
   padding: var(--bosluk-4) var(--bosluk-5) var(--bosluk-5);
   border-top: 3px solid var(--renk-yaldiz-acik);
-  background: color-mix(in srgb, var(--renk-murdum-derin) 94%, transparent);
+  background: var(--renk-murdum-derin);
   box-shadow: var(--golge-pencere);
   color: var(--metin);
   text-align: center;

@@ -1393,7 +1393,7 @@ html:not([data-tarih-rozeti="goster"]) .v2-secenek .v2-secenek-etiket.guven {
   padding: var(--bosluk-2) var(--bosluk-3);
   border: 0;
   border-left: 3px solid var(--renk-yaldiz-acik);
-  background: color-mix(in srgb, var(--renk-murdum-derin) 95%, transparent);
+  background: var(--renk-murdum-derin);
   color: var(--metin);
   box-shadow: var(--golge-2);
   font-size: var(--boy-kucuk);
