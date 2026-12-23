@@ -85,7 +85,19 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   biçimdedir ve onun içinden okunur. Küskün iki komşu yan yana gelince atışır (`feuding`); sohbet zarı yine ana akıştan
   çekilir, böylece eski günler değişmez. Komşuların kendi ağzından bilgileri `world/lines.ts: BIO`dadır: yeni metin yazarken
   önce oraya bak. `scripts/social-engine/crew.mjs` tayfayı, köşeyi, baskını ve uzun konuşma listesini telefonda sınar.
-- Bu aşamalarda düzeltilen hatalar: W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
+- **F bitti (denge ve Elden).** Beş yol (dürüst iş, ticaret, suç, kumar, karışık) `tests/lives.ts`'teki botlarla oynanır: insanın
+  kullandığı kapılardan geçerler, dünyayı elle değiştirmezler. `scripts/social-engine/balance.mjs` binlerce hayatı bütün
+  çekirdeklerde oynatır, yarıda kalırsa kaldığı yerden sürer; sonuç tablosu `BALANCE.md`dedir. Ölçüm şunları değiştirdi:
+  soyulan dükkân 45 gün kilidini ve kasasını değiştirir (`WARY`), art arda soygun dosyayı kalınlaştırır, dosya her sabah
+  yeniden okunur; ispatlanamayan dosya düşer, evde durmak takibi gerçekten söndürür; cezaların en ağırı tam, ötekiler üçte bir
+  yatılır; uyuşturucu alıcısı kendi cebinden, dört günde bir öder; üçüncü kira ödenmezse evden çıkılır; açlık ve bakımsızlık
+  öldürmez, hastaneye düşürür; ilk hafta sokakta bıçaklanan ölmez (`Fight.early`); küçük iyilikler adı ancak bir yere kadar
+  taşır (`stats.ts: inch`). **Elden** (`sim/trade.ts`, `world/goods.ts`, `render/goods.ts`, `ui/elden.ts`) ikinci el alım
+  satımdır: ilan telefona düşer, eşya sahibinin kapısında ya da yanında görülür, kusuru zarla bulunur, pazarlık edilir, evde
+  onarılır, ilana konur, alana götürülür; kusuru saklanan mal geri konuşulur, üstünde isim kazılı olan çalıntıdır. Satıcı
+  tanındıkça pahalı mal gelir ama herkes fiyatı bilir (`RANKS`). `tests/loops.test.ts` bütün tezgâhlarda ikişerli bütün
+  basışları dener: hiçbiri zaman ya da emek harcamadan para bırakmaz. Yol bulucu aynı yolları 2,6 kat hızlı bulur.
+- Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
 
@@ -117,7 +129,7 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 | `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `crew.ts`, `gossip.ts`, `memory.ts`, `aims.ts`, `tales.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (hikâye motoru ve ilk altı zincir, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
 | `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
 | `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `index.html`, `styles.css` |
-| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `selvili.test.ts`, `mood.test.ts` |
+| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `balance.test.ts` (+ `lives.ts`: beş yol), `loops.test.ts`, `trade.test.ts`, `selvili.test.ts`, `mood.test.ts` |
 
 Simülasyon deterministiktir: `World` düz JSON'dur, aynı tohum aynı sonucu verir. **Görünüme
 özgü şeyler (kuşlar, duman, düşen yapraklar) kurallara dokunmaz.** Kurala giren her şey `sim/`
@@ -134,14 +146,20 @@ node scripts/social-engine/build.mjs && node scripts/social-engine/build.mjs --c
 node scripts/social-engine/serve.mjs &                              # 127.0.0.1:8098
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome node scripts/social-engine/bot.mjs
 git diff --check origin/main...HEAD                                 # CI "changes" işi bunu ister
-scripts/social-engine/ship.sh <pr> <head-sha>                       # birleştir, bekle, yayınla, doğrula
+node scripts/social-engine/balance.mjs all 200 180                  # beş yol × 200 hayat × 180 gün (saatler sürer, sürdürülebilir)
+scripts/social-engine/ship.sh <pr>                                  # birleştir, bekle, canlı sayfayı karşılaştır, doğrula
 ```
 
 Bilinmesi gerekenler:
 
 - **Derleme çıktısı commit edilir.** Kaynak değişince `build.mjs` çalıştırılır; `public/games/social-engine/` altındaki dosyalar da commit'e girer. `--check` bunu denetler.
 - **Belgelerin sonunda boş satır kalmamalı**; `git diff --check` yoksa CI'yi düşürür.
-- **Yayın sırası:** PR → zorunlu kontroller → squash merge → merge commit'indeki *bütün* push iş akışları (yalnızca `ci` değil) → `cloudflare-production.yml` (`expected_sha` ile) → iki "production" işi. `ship.sh` bunu yapar.
+- **Yayın sırası:** PR → zorunlu kontroller → squash merge → Cloudflare'in kendi derlemesi (merge commit'indeki "Workers
+  Builds: tariklab" kontrolü). Siteyi canlıya çıkaran budur: main'in `ci`, TC ve Boardworld koşularını en çok 15 dakika bekler
+  (`scripts/release-wait.mjs`), bitmezse **derlemeyi reddeder** ve canlı sayfa eskide kalır. Makineler kalabalıkken bu olur;
+  reddedilen iş, kontrolleri vaktinde biten bir sonraki birleştirmeyle çıkar. `cloudflare-production.yml` yalnız kabul
+  sınamasıdır, eski sürüm canlıyken de geçer. Kanıt: canlı `build.json` ile main'inkinin `sourceDigest` alanı aynı olmalı.
+  `ship.sh` bunların hepsini yapar.
 - **Aynı anda tek yayın.** Yayın iş akışı, commit artık `main`'in başı değilse reddeder. İki işi birlikte çıkarmak için ilkini birleştir, yayınlamadan ikincisini birleştir, sonuncuyu yayınla.
 - Force-push yapılmaz; rebase sonrası yeni dal adı kullanılır.
 - `scripts/social-engine-core.test.mjs` dosyasının özeti `scripts/ci-optimization.test.mjs` içinde sabitlenmiştir; sarmalayıcı değişirse o sabit de güncellenir. Aynı test ortak `unit` parçalarını `[0,1,2,3]` olarak sabitler; bunlar zorunlu kontrol olabilir, adları değiştirilmemelidir.
@@ -159,7 +177,7 @@ Bilinmesi gerekenler:
 - **Ölçüldü (18 Aralık 2026, sahibinin Apple M2 Retina makinesi, Chrome):** 3B görünüm saniyede 29 kare veriyordu, 100 ms'lik takılmalar oluyordu: kare başına ~22 ms betik (figürler her karede yeniden kuruluyordu, Retina'da figür başına ~3.650 üçgen) ve yarım çözünürlükte bile ~20 ms ekran kartı (en çok yansıma için şehrin ikinci kez çizilmesi ve son işleme). 2B görünüm sabit 60 kare (en kötü kare 17,7 ms, 9 ms betik). Sahibinin onayıyla 3B görünüm, "Görüntü" ayarı, 3B testi ve WebKit sınaması kaldırıldı; oyun betiği 474 KB'tan 339 KB'a indi. Eski kayıtlı "Görüntü" seçimi açılışta silinir.
 - **Safari ve Firefox elle denenmedi.** WebKit sınaması 3B görünümle birlikte kaldırıldı; 2B görünüm yalnızca canvas 2D kullanır.
 - **Renk düzeni resmin içindedir.** Sıcak-soğuk renk düzeni, film greni ve kararan köşeler çizimin sonunda resme işlenir (`renderer.ts: grade`). Tuvalin üstüne `mix-blend-mode` ile harmanlanan bir CSS katmanı eklenmemeli: WebKit bunu gri bir perde gibi gösterir. Fotoğraf modunda kaydedilen resim ekrandakiyle aynıdır.
-- Canlı site geliştirme ortamından açılamıyordu; yayın, iş akışının kendi kabul sınamalarıyla doğrulandı.
+- Canlı site geliştirme ortamından açılabilir (`curl`, Playwright): her yayından sonra sayfa açılıp bakılır.
 - Görünümde tramvay ve mevsimler vardır (Aralık 2026): erguvanlar baharda pembe açar, ekimde yapraklar ağaç ağaç sararır, kasımda dökülür, kışın dallar çıplak ve karlıdır; çimen sararır, yere yaprak düşer, kar ayak basılmayan yerde kalın, sokakta ince ve çamurlu durur, damlar beyazlar; kar yağarken yağmur yerine kar taneleri düşer; açıkta mahalleli palto ve atkı giyer. Zemin parçaları mevsim değişince (onda bir adımla) yeniden boyanır (`renderer.ts: lastSeason`, `ground.ts: seasonTile`, `props.ts: setSeason`). Fotoğraf modunun mevsimi `core/season.ts: showSeason`'dadır.
 - Haritanın doğusundaki dekor bloklar sokağın güneyinde alçaktır (1–2 kat); eskiden yüksek oldukları için doğu ucu görünmüyordu. Selvili'nin doğusunda harita biter.
 - Yeni bir mekân (venue) eklenirse `render/buildings.ts` içindeki `FLOORS` ve `WALLS` kayıtları da eklenmelidir; mekânın içi (`drawInterior`) bunlarla boyanır (`selvili.test.ts` bunu denetler).

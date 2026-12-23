@@ -22,6 +22,13 @@ export async function eldenChecks(browser, base, out) {
     }
     await page.setViewportSize({ width: 390, height: 844 });
   };
+  /** A walk to a door ends either with the bell rung already, or with the round button saying that it can be. */
+  const ring = async () => {
+    await page.waitForFunction(() => !document.querySelector("#talk").hidden || /Zili çal/.test(document.querySelector("#prompt")?.getAttribute("aria-label") ?? ""), null, { timeout: 40000 });
+    await page.waitForTimeout(400);
+    if (await se(() => document.querySelector("#talk").hidden)) await page.tap("#prompt");
+    await page.waitForSelector("#talk:not([hidden])");
+  };
   const elden = () => se(() => JSON.parse(JSON.stringify(window.__se.world().player.elden)));
   // a morning on which nobody is parting with anything
   await se(() => {
@@ -75,11 +82,8 @@ export async function eldenChecks(browser, base, out) {
   });
   await page.tap('[data-ph="ilanbak:7001"]');
   await page.tap('[data-ph="git:7001"]');
-  await page.waitForFunction(() => window.__se.target()?.kind === "zil", null, { timeout: 20000 });
-  assert.match(await page.textContent("#goal"), /Elden/, "the card says where the walk goes");
-  await page.waitForFunction(() => /Zili çal/.test(document.querySelector("#prompt")?.getAttribute("aria-label") ?? ""), null, { timeout: 4000 });
-  await page.tap("#prompt");
-  await page.waitForSelector("#talk:not([hidden])");
+  await page.waitForFunction(() => /Elden/.test(document.querySelector("#goal")?.textContent ?? ""), null, { timeout: 8000 }); // the card says where the walk goes
+  await ring();
   await page.waitForTimeout(900);
   assert.equal(await page.locator("#talk-thing img").count(), 1, "the thing itself is held up to be seen");
   await look("at the door, looking something over");
@@ -129,10 +133,9 @@ export async function eldenChecks(browser, base, out) {
   assert.equal((await elden()).items[0].deal?.who, "burak");
   await page.tap('.ph-nav [data-ph="kapa"]');
   await page.waitForFunction(() => /götür/.test(document.querySelector("#goal")?.textContent ?? ""), null, { timeout: 4000 });
-  await page.tap("#goal");
-  await page.waitForFunction(() => window.__se.target()?.kind === "zil", null, { timeout: 30000 });
   const before = await se(() => window.__se.world().player.money);
-  await page.tap("#prompt");
+  await page.tap("#goal");
+  await ring();
   await page.waitForSelector('[data-opt^="elden:ver:"]');
   await page.locator('[data-opt^="elden:ver:"]').tap();
   await page.waitForTimeout(300);
