@@ -130,7 +130,7 @@ export function estateLayout(blockCount = 2) {
   const east = halfW + 12;
   const anchors = {
     cati: [a.x, H + 3.2, a.z],
-    asansor: [a.x + BLOCK.width / 2 + 1.3, H + 4.2, a.z],
+    asansor: [a.x + BLOCK.width / 2 + 1.9, 14.5, a.z + 1.5],
     su: [west, 6.4, 8],
     elektrik: [west, 4, 0.5],
     isitma: [west - 1.5, 13, -8],
@@ -261,7 +261,9 @@ const esc = (value) =>
  * @param {(state: object) => string} options.plan         2D SVG plan markup (fallback / plan mode)
  * @param {(issueId: string) => void} options.onFocusIssue
  */
-export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onResident, pinFace, demo = null }) {
+export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onResident, pinFace, demo: firstDemo = null }) {
+  let demo = firstDemo; // menu backdrop: { hava?, view? } hides the pins and holds the sky still
+  let held = false;
   const storage = (() => {
     try {
       return window.localStorage;
@@ -362,6 +364,10 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     cam.updateProjectionMatrix();
     // Portrait phones: let the far ends of the service strip / car park crop a little
     // rather than shrinking the blocks to a sliver.
+    // Room at the top for the strip that sits over the picture.
+    const roof = box && !demo && !touring ? Math.max(0.6, 1 - (stage.clientWidth < 620 ? 100 : 170) / stage.clientHeight) : 0.9;
+    // The night round keeps its panel at the bottom of the picture.
+    const floor = touring ? -1 + (2 * (stage.clientWidth < 700 ? 262 : 150)) / stage.clientHeight : -0.96;
     const xLimit = box ? 1 : aspect < 0.9 ? 1.18 : 0.96;
     const v = new T.Vector3();
     const look = (r, tg) => {
@@ -389,7 +395,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
         const mid = (lo + hi) / 2;
         look(mid, tg);
         const b = bounds();
-        const ok = !b.behind && b.x0 >= -xLimit && b.x1 <= xLimit && b.y0 >= -0.96 && b.y1 <= 0.9;
+        const ok = !b.behind && b.x0 >= -xLimit && b.x1 <= xLimit && b.y0 >= floor && b.y1 <= roof;
         if (ok) hi = mid;
         else lo = mid;
       }
@@ -404,7 +410,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       const b = bounds();
       const half = radius * Math.tan(((cam.fov * Math.PI) / 180) / 2);
       const cx = ((b.x0 + b.x1) / 2) * half * aspect;
-      const cy = ((b.y0 + b.y1) / 2 - 0.03) * half;
+      const cy = ((b.y0 + b.y1) / 2 - (roof + floor) / 2) * half;
       const m = cam.matrixWorld.elements;
       tg = [tg[0] + m[0] * cx + m[4] * cy, tg[1] + m[1] * cx + m[5] * cy, tg[2] + m[2] * cx + m[6] * cy];
       radius = search(tg);
@@ -426,6 +432,8 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       iso: { theta: Math.PI * 0.25, phi: 1.2, target: center, close: tall ? 0.74 : 0.86 },
       // Blok A from across the court, name on the gable, neighbours in their windows.
       bina: { theta: Math.PI * 0.205, phi: 1.36, target: [a.x + 2, 11, front], box: [a.x - BLOCK.width / 2 - 1, 0, a.z - 4, a.x + BLOCK.width / 2 + (wide > 1.25 ? 7 : 2.6), BLOCK.height + 5, front + (wide > 1.25 ? 9 : 4)] },
+      // Night round: court, car park and the front of Blok A, close enough to hear.
+      tur: { theta: Math.PI * 0.25, phi: 1.17, target: [a.x + 6, 8, a.z + 8], box: [a.x - BLOCK.width / 2, 0, a.z - 4, wide > 1.1 ? e.maxX - 4 : a.x + BLOCK.width / 2 + 10, BLOCK.height, wide > 1.1 ? 12 : 4] },
       top: { theta: 0, phi: 0.1, target: [center[0], 0, center[2]] },
       court: { theta: Math.PI * 0.5, phi: 1.28, target: [0, 6, 0], radius: 44 },
     };
@@ -616,6 +624,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     renderer.setPixelRatio(q.pixelRatio);
     renderer.info.autoReset = true;
     canvas.addEventListener("webglcontextlost", (event) => {
+      if (event.target !== canvas || destroyed) return; // an old canvas we let go of ourselves
       event.preventDefault();
       say(t("Grafik bağlamı kayboldu; tarayıcı geri getirince harita yeniden çizilecek.", "Graphics context lost; the map redraws when the browser restores it."));
     });
@@ -695,7 +704,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       let tag = tags.get(id);
       if (!tag) {
         tag = document.createElement("span");
-        tag.className = "estate-tag";
+        tag.className = "estate-tag is-off";
         tag.dataset.system = id;
         labelsEl.appendChild(tag);
         tags.set(id, tag);
@@ -709,7 +718,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
         tag._w = 0;
       }
       // Healthy systems keep quiet; the ones that need somebody speak up.
-      tag.hidden = !prefs.labels || prefs.mode !== "3d" || touring || conditionBand(value) === "good";
+      tag.hidden = !prefs.labels || prefs.mode !== "3d" || touring || conditionBand(value) === "good" || (stage.clientWidth < 620 && conditionBand(value) !== "bad");
     }
   }
   function syncPins() {
@@ -721,7 +730,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       if (!pin) {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "estate-pin";
+        button.className = "estate-pin is-off"; // until the first frame puts it somewhere
         button.addEventListener("click", (event) => {
           event.stopPropagation();
           onFocusIssue?.(anchor.id);
@@ -757,7 +766,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   function torch(x, y) {
     if (!world || !touring) return;
     const dpr = renderer.getPixelRatio();
-    world.fener(true, x * dpr, (stage.clientHeight - y) * dpr, Math.min(stage.clientWidth, stage.clientHeight) * 0.36 * dpr);
+    world.fener(true, x * dpr, (stage.clientHeight - y) * dpr, Math.max(150, Math.min(stage.clientWidth, stage.clientHeight) * 0.38) * dpr);
     invalidate();
   }
   const projector = { v: null };
@@ -771,12 +780,18 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     // Pins first (they are the actionable layer), then system tags; a tag whose box
     // would overlap something already placed is hidden for this frame.
     const placed = [];
-    const place = (node, pos, avoid = false) => {
+    const place = (node, pos, avoid = false, shift = false) => {
       if (node.hidden) return;
       v.set(pos[0], pos[1], pos[2]).project(world.camera);
       let off = v.z > 1 || v.x < -1.2 || v.x > 1.2 || v.y < -1.2 || v.y > 1.2;
       const x = Math.round((v.x * 0.5 + 0.5) * w);
-      const y = Math.round((-v.y * 0.5 + 0.5) * h);
+      let y = Math.round((-v.y * 0.5 + 0.5) * h);
+      if (!off && shift) {
+        // Two sounds from the same corner: hear them one above the other.
+        node._w ||= node.offsetWidth || 80;
+        node._h ||= node.offsetHeight || 40;
+        for (let k = 0; k < 5 && placed.some((p) => x - node._w / 2 < p[2] && x + node._w / 2 > p[0] && y - node._h < p[3] && y > p[1]); k += 1) y -= Math.round(node._h * 0.72);
+      }
       if (!off) {
         node._w ||= node.offsetWidth || 80;
         node._h ||= node.offsetHeight || 22;
@@ -798,7 +813,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       }
     };
     const ordered = [...pins.values()].sort((a, b) => (b.el.classList.contains("is-focus") ? 1 : 0) - (a.el.classList.contains("is-focus") ? 1 : 0));
-    for (const x of echoes) place(x.el, x.pos, false);
+    for (const x of echoes) place(x.el, x.pos, false, true);
     for (const pin of ordered) place(pin.el, pin.pos, false);
     for (const [id, tag] of tags) {
       const a = layout.anchors[id];
@@ -1038,7 +1053,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
 
   // ------------------------------------------------------------- loop
   function running() {
-    return !destroyed && visible && !document.hidden && el.isConnected && prefs.mode === "3d" && world && stage.clientWidth > 0;
+    return !destroyed && visible && !held && !document.hidden && el.isConnected && prefs.mode === "3d" && world && stage.clientWidth > 0;
   }
   function invalidate() {
     schedule();
@@ -1057,7 +1072,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     }
     const dt = Math.min(0.1, lastFrame ? (now - lastFrame) / 1000 : 0.016);
     lastFrame = now;
-    if (prefs.autoRotate && !drag) rig.goal.theta += dt * 0.07;
+    if ((prefs.autoRotate || demo?.spin) && !drag && prefs.animate) rig.goal.theta += dt * (demo?.spin || 0.07);
     const moving = stepRig(dt);
     if (prefs.animate) clock += dt;
     const living = world.adim(dt, prefs.animate);
@@ -1156,7 +1171,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     try {
       await fontlar();
       if (destroyed) return;
-      makeRenderer();
+      if (!renderer) makeRenderer();
       layout ||= estateLayout(state?.site?.blocks || 2);
       layoutCount = layout.count;
       worldName = state?.apt?.bina || "";
@@ -1187,14 +1202,13 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     pins.clear();
   }
 
-  function followFocus(instant = false) {
+  /** Shows the selected matter: Blok A's own are already in view, the yard needs the wider shot. */
+  function followFocus() {
     const focused = issueAnchors(openIssues, state?.residents || [], layout).find((a) => a.id === focusId);
-    if (!focused) return;
-    rig.goal.target = [focused.pos[0], Math.min(focused.pos[1] * 0.6, BLOCK.height * 0.6), focused.pos[2]];
-    userMoved = true;
-    clampGoal();
-    if (instant) rig.target = [...rig.goal.target];
-    invalidate();
+    if (!focused || !world || userMoved || touring) return;
+    const yard = ["su", "elektrik", "isitma", "temizlik", "guvenlik", "otopark"].includes(focused.key);
+    const wanted = yard ? "iso" : "bina";
+    if (wanted !== lastPreset) preset(wanted);
   }
 
   // ------------------------------------------------------------- public API
@@ -1231,6 +1245,27 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       }
       invalidate();
     },
+    /** Backdrop mode for the menu; null hands the map back to the game. */
+    backdrop(next) {
+      if (!next && !demo) return;
+      if (next && demo && next.view === demo.view) return;
+      demo = next;
+      el.classList.toggle("is-demo", Boolean(next));
+      if (next?.view) lastPreset = next.view;
+      if (world) {
+        applyTime();
+        preset(next?.view || "bina");
+        syncPins();
+      }
+    },
+    /** Something opaque is in front: keep the last frame and stop drawing. */
+    hold(on) {
+      held = Boolean(on);
+      if (!held) {
+        lastFrame = 0;
+        invalidate();
+      }
+    },
     /** Stair light: highest lit landing, -1 dark. */
     stairs(floor) {
       world?.merdiven(floor);
@@ -1245,7 +1280,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       if (on !== touring) {
         touring = on;
         el.classList.toggle("is-tour", on);
-        preset(on ? "iso" : "bina");
+        preset(on ? "tur" : "bina");
       }
       for (const node of labelsEl.querySelectorAll(".estate-ses")) node.remove();
       echoes.length = 0;
@@ -1253,7 +1288,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
         for (const x of sounds) {
           const node = document.createElement("button");
           node.type = "button";
-          node.className = `estate-ses${x.done ? " is-done" : ""}`;
+          node.className = `estate-ses is-off${x.done ? " is-done" : ""}`;
           node.disabled = Boolean(x.done || x.locked);
           node.dataset.ses = x.id;
           node.innerHTML = `<span>${esc(x.text)}</span>`;

@@ -120,13 +120,27 @@ function parcalar(s, r, tur, issue, ctx) {
   return out;
 }
 
+/**
+ * What everybody in the building could guess about a neighbour whose mind you
+ * have not asked: habits, purse, stake in the matter and how they look at you.
+ * Not their mood, their memories or who whispered to them last night.
+ * 1 leans yes, -1 leans no, 0 is anyone's guess.
+ */
+const ACIK = new Set(["egi", "taraf+", "taraf-", "pahali", "guven+", "guven-", "aciliyet"]);
+export function sezgi(s, r, tur, issue) {
+  const sb = issue ? sablon(issue) : { konu: ["aidat"] };
+  const ctx = { konu: sb.konu || [], bedel: fiyat(s, tur, issue), dosya: false, kim: issue ? ilgililer(s, issue) : { sucu: [], magdur: [], borclu: [] } };
+  const n = parcalar(s, r, tur, issue, ctx).filter((p) => ACIK.has(p.k)).reduce((a, p) => a + p.v, 0) + (HAVA[tur] ?? 0);
+  return n >= 0.3 ? 1 : n <= -0.3 ? -1 : 0;
+}
+
 const topla = (liste) => liste.reduce((n, p) => n + p.v, 0);
 
 /** The part that best explains the hand: something said aloud beats "that's how they are". */
 export function nedenSec(liste, evet) {
   const yon = liste.filter((p) => (evet ? p.v > 0 : p.v < 0) && p.k !== "yapi" && !(evet && p.k === "ucuz"));
   if (!yon.length) return { k: evet ? "guven+" : "yapi" };
-  const agir = (p) => Math.abs(p.v) * (p.t ? 1.35 : p.k === "guven+" || p.k === "guven-" ? 0.8 : 1);
+  const agir = (p) => Math.abs(p.v) * (p.t ? 1.6 : p.k === "guven+" || p.k === "guven-" ? 0.8 : p.k === "dosya" ? 0.75 : 1);
   const p = yon.reduce((a, b) => (agir(b) > agir(a) ? b : a));
   const { v: _v, ...neden } = p;
   return neden;
@@ -150,8 +164,19 @@ export function oylama(s, tur, issue = null) {
     const hepsi = en ? [...liste, en] : liste;
     const puan = puan0 + (en?.v || 0);
     const evet = puan >= 0;
-    return { id: r.id, puan, evet, neden: nedenSec(hepsi, evet) };
+    return { id: r.id, puan, evet, neden: nedenSec(hepsi, evet), hepsi };
   });
+  // Fourteen people rarely give the same reason: after three, dig for the next one.
+  const sayac = {};
+  for (const o of oylar) {
+    const k = o.neden.k;
+    if (k !== "egi" && (sayac[k] || 0) >= 3) {
+      const baska = nedenSec(o.hepsi.filter((p) => p.k !== k), o.evet);
+      if (!["guven+", "yapi"].includes(baska.k) || (sayac[baska.k] || 0) < 3) o.neden = baska;
+    }
+    sayac[o.neden.k] = (sayac[o.neden.k] || 0) + 1;
+    delete o.hepsi;
+  }
   const evet = oylar.filter((o) => o.evet).length;
   return { oylar, evet, hayir: oylar.length - evet, kabul: evet > oylar.length - evet, bedel: ctx.bedel };
 }

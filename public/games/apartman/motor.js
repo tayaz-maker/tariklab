@@ -16,7 +16,7 @@ import {
 } from "../next-wave/apartman-chains.js";
 import { BUTCE, cozumler, sablon, SABLON, sablonAnahtar, SOZLESME, TUR } from "./cozumler.js";
 import { KISILER } from "./kisiler.js";
-import { biliniyor, dosyali, endeks, fiyat, guvenOyu, HESAPCI, ilgililer, kisiAdi, oylama, yuk } from "./oy.js";
+import { biliniyor, dosyali, endeks, fiyat, guvenOyu, HESAPCI, ilgililer, kisiAdi, oylama, sezgi, yuk } from "./oy.js";
 import { hava, HAVA_YIPRANMA, karma, MEVSIM_YIPRANMA, takvim, YIL_HAFTA } from "./takvim.js";
 import { SAHNELER } from "./tur.js";
 import { asansorEtiketi, MEVSIM_OLAY } from "./mevsim.js";
@@ -25,7 +25,7 @@ import { HEDEFLER, karneYaz } from "./karne.js";
 import { mansetSec } from "./gazete.js";
 import { grupHafta, SORULAR } from "./grup.js";
 
-export { cozumler, fiyat, oylama, guvenOyu, biliniyor, ilgililer, kisiAdi, yuk, dosyali, endeks };
+export { cozumler, fiyat, sezgi, oylama, guvenOyu, biliniyor, ilgililer, kisiAdi, yuk, dosyali, endeks };
 
 export const LIRA = 10;
 export const NEDENLER = ["kura", "kavga", "emekli"];

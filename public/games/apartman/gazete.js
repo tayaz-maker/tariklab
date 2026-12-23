@@ -31,7 +31,7 @@ export const MANSET = {
   ],
   "ok:lower-dues": [[["Aidat indi, inanan yok", "Dues Cut. Nobody Believes It", "Opłaty w dół. Nikt nie wierzy"], ["Kemal Bey makbuzu ışığa tuttu.", "Kemal held the receipt up to the light.", "Kemal obejrzał pokwitowanie pod światło."]]],
   ret: [
-    [["{h} el inmedi, karar çıkmadı", "{h} Said No", "{h} razy nie"], ["Toplantı 40 dakika sürdü. 35'i çay siparişiydi.", "The meeting took 40 minutes. 35 were spent ordering tea.", "Zebranie trwało 40 minut. Przez 35 zamawiano herbatę."]],
+    [["{h} el kalkmadı, karar çıkmadı", "{h} Said No", "{h} razy nie"], ["Toplantı 40 dakika sürdü. 35'i çay siparişiydi.", "The meeting took 40 minutes. 35 were spent ordering tea.", "Zebranie trwało 40 minut. Przez 35 zamawiano herbatę."]],
     [["Yönetici önerdi, bina güldü", "Manager Proposes, Building Laughs", "Zarząd proponuje, budynek się śmieje"], ["Öneri {e}-{h} reddedildi. Kapıda konuşulmamış.", "Voted down {e}-{h}. Nobody had been asked at their door.", "Odrzucono {e}:{h}. Nikogo wcześniej nie zapytano pod drzwiami."]],
     [["Ret", "Rejected", "Odrzucono"], ["Karar defteri bir sayfa daha boş kaldı. Güzel kâğıt, yazık.", "Another blank page in the minute book. Nice paper, too.", "Kolejna pusta strona w księdze. A taki ładny papier."]],
   ],
