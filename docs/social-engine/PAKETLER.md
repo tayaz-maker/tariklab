@@ -71,6 +71,19 @@ alır. Yeni bir önemli olay ekleyen paket onu `pass.ts: judge`'a da yazar.
 
 ## D2 Kariyer
 
+**Durum: yapıldı, canlıda (23 Aralık 2026, PR #NNN).** Aşağıdakiler böyle çalışır; kodun notları HANDOFF.md "D2" bölümündedir. Yaparken plandan
+ayrılan yerler:
+- Bir "an" her gün değil, ortalama **dört beş günde bir** gelir. Her gün gelince ay geçirmek yirmi altı kez duruyor, bölüm bir soru yağmuruna dönüyordu.
+- "An"ların metni kuralda değil veridedir: `world/moments.ts` (yer başına en az 6, ayrıca her yerde olabilen 4).
+- İş notu her gün yüzde 0,8 kadar 50'ye doğru kayar. Dünkü iyilik unutulmaz ama ömür boyu da yetmez.
+- Bir günlük iş, önce bir üst koltuğun istediği niteliği öğretir. Yoksa kapıda "Sokak 5" beklenen koltuk ömür boyu boş kalıyordu.
+- Sigortasız çalışan "sigortamı yaptır" diyebilir ya da Kuruma şikâyet edebilir: günleri işlenir, ihbar ve kıdemi ödenir, ama patron unutmaz ve
+  küçük esnaf selamını kısaltır.
+- Gündelik iş doyar: günün ilk dört işi tam, beşincisi 0,8, altıncısı 0,65, sonrakiler yarım öder; kışın hepsi 0,88. Bir esnaf haftada en çok iki
+  emanet verir. Kadrolu bir gün üç işe sayılır.
+- Yalnız D3'ü bekleyenler: eczanenin sağlık kursu, muhasebecilik ve müdürlük için muhasebe diploması, memurluk için lise diploması; ilanda aranan
+  nitelik olarak görünürler. Emeklilik yaşı D3'te cinsiyet gelince kadında 58 olur; bugün herkese 60'tır.
+
 **Oyuncu ne yaşar.** Lokantanın camında "Garson aranıyor" yazar. Girer, Rıza Usta'yla görüşür, iki ay denenir. Maaş ayın beşinde
 bankaya yatar, kira ayın birindedir. Geç kalır, izin ister, patronla kavga eder, şef olur ya da kapıya konur.
 
@@ -124,7 +137,10 @@ Bu hâliyle kadrolu iş ölü seçenek olur. D2 önce bunu çözer:
 **Bakılacak kod:** TC SIM `catalog.js` (58 iş, koşullar), `social-insurance.js`, `job-start-outcome.js`; Boardworld `deep-content.mjs: EMPLOYERS`
 (patron, beklenti, esneklik). Bizde: `phone.ts` (`vardiya`), `npc.ts: ferry` ile giden komşular, `life.ts`.
 
-**Yeni dosyalar:** `world/jobs.ts` (veri), `sim/career.ts` (kural), `sim/moments.ts` (an'lar), `ui/work.ts`.
+**Yeni dosyalar:** `world/jobs.ts` ve `world/moments.ts` (veri), `sim/career.ts` (kural), `ui/work.ts` (ekran), `scripts/social-engine/career.mjs` (tarayıcı).
+
+**Sonraki paketlere bıraktığı kancalar:** `Post.rungs[].school` D3'ün diplomalarını, `career.ts: wageNow` D6'nın yıl katsayısını bekler; `severance`,
+`hire` ve `close` D4'te oyuncunun kendi elemanı için de okunur.
 
 **Kanıt**
 - `lives.ts`'e "kariyer" yolu; beş yolla birlikte 200 tohum × 180 gün; bir de 24 tohum × 2 yıl.

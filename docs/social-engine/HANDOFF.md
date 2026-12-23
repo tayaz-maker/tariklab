@@ -146,7 +146,7 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
     **yalnız oyuncunun kapılarından** dokunur (`DOORS`: tezgâh, konuşma, telefon, iş). Zaman geçirme (`sim/pass.ts`) aynı `step`'i çağırır, üstünde
     dakikada bir bakan bir göz taşır. `tests/time.test.ts` düzenin bir haftasını kapı kapı kaydeder, düzen kapalıyken elle yeniden basar: aynı dünya çıkar.
   - *Durma:* `pass.ts: judge` neyin önemli olduğunu, `WEIGHT` hangisinin önce geldiğini söyler. **Yeni bir önemli olay ekleyen, onu buraya da yazar.**
-    `tests/watcher.ts` ayrı yazılmış ikinci bir gözdür: sekiz çeşit hayatta görülmesi gerekeni kendisi arar, duranla karşılaştırır.
+    `tests/watcher.ts` ayrı yazılmış ikinci bir gözdür: on çeşit hayatta görülmesi gerekeni kendisi arar, duranla karşılaştırır.
     `node --experimental-strip-types tests/watcher.ts 200 14 1` → 200 hayat, görülmesi gereken 3.954 şey, kaçan 0 (on dakika kadar).
   - *Ajanda* (`sim/agenda.ts`): gelecek her şey (`agenda`), söz verme, saat önerme (`slots`, `nameTime`), erteleme, iptal, çakışma (`clash`: başka söz,
     vardiya, tutulduğu yer). Söz bozmak ilişkiyi, tekrarı mahalledeki adı bozar (`wordOf`, `wordBroken`).
@@ -160,6 +160,27 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Kayıt:* `player.routine` eski kayıtta yoktur, açılınca boş gelir; sürüm 11'de kaldı. Sürüm 9, 10 ve 11'in o günkü kodla yazılmış gerçek kayıtları
     `tests/fixtures/`tedir.
   - *Klavye:* açık sayfada Tab sayfanın içinde döner (`app.ts`, `keydown`); eskiden sayfayı kapatıyordu.
+- **D2 bitti: kariyer (23 Aralık 2026).** On işyeri, dokuz meslek yolu. İlan, görüşme, iki aylık deneme, ayın beşinde maaş, izin, terfi, kovulma, tazminat,
+  işsizlik ödeneği, emeklilik.
+  - *Veri ve kural ayrıdır:* `world/jobs.ts` işyerlerini (`Post`: yer kimliği, saat, günler, basamaklar, patron, yanındaki), `world/moments.ts` işte
+    olanları tutar; `sim/career.ts` ikisini de okur. Yeni işyeri eklemek iki satır veridir; `career.test.ts` yürünüp gidildiğini, altı an'ı ve
+    ücretin asgariden aşağı olmadığını kendisi denetler.
+  - *An'ların dili:* her yol `[etiket, zar, olan, iz, tutmazsa, izi]`; iz harfleri `n` patronun notu, `b` patronla ilişki, `a` yanındaki, `m` moral,
+    `p` para, `e` enerji, `i` ad. `momentView` ekrana, `momentAct` dünyaya bakar; görüşme, terfi ve zam da aynı kapıdan geçer.
+  - *Bir gün:* `workStop` nereye ve ne zaman gidileceğini söyler (hedef kartı, sarı düğme ve düzen aynı şeyi okur); `workDo` içeri alır
+    (`held = "mesai"`), `workOver` akşam bırakır. Not `rate` ile oynar; yükseldikçe zor yükselir, her sabah 50'ye biraz yaklaşır.
+  - *Düzen:* işe girince gün mesaiye göre kurulur (`hoursFor`), işten ayrılınca eski saatler geri gelir (`c.f.kalk`, `c.f.yat`). Zaman › Düzenim'de
+    "Mesai dışında" ne yapılacağı ayrıca seçilir. Geç kalınacak kalkış saati sayfada söylenir.
+  - *Durma:* görüşme, terfi, zam ve işten çıkarılma her zaman, işteki an'lar istenirse zamanı durdurur (`quiet: "is"`). `tests/watcher.ts` artık on çeşit
+    hayat dener: işi olan ve iş arayan da var.
+  - *Denge:* gündelik iş doyar (`phone.ts: glut, oddDone`), maaşlının üstünlüğü bankada, eczanede ve depozitoda görünür (`onPayroll`, `insured`).
+  - *Ekran:* `ui/work.ts` görüşme ve an sayfasını (`mesai` paneli), İş Kapısı'nın Kadrolu ve İşim sayfalarını çizer. Geri alınamayan iki şey
+    (istifa, şikâyet) iki kez sorulur.
+  - *Durma kartı:* yeni açılan kart ilk 300 milisaniyede basışı saymaz (`app.ts: timeButton`): "Dur"a giden parmak davete cevap vermiş olmasın.
+  - *Betik:* `build.mjs` telefona giden boyu ölçer, 450 KB'ı aşınca derlemez. Ham boy sınırı kalktı, çünkü açılışı o belirlemiyor: D1 ile D2 arasında 68 KB
+    ham fark var, 4 kat yavaş işlemci ve 9 Mbit hatta açılış ikisinde de 4–5 saniye.
+  - *Kanıt:* `career.test.ts` (14 sınama), `career.mjs` (görüşmeye yürür, on işyerinde birer gün çalışır, 66 an'ı en küçük ekranlarda ölçer),
+    `lives.ts`'te "kariyer" yolu.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
@@ -188,11 +209,11 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 | Klasör | Ne var |
 |---|---|
 | `core/` | Zaman (`time.ts`), para, rastgelelik, tipler, mevsim takvimi (`season.ts`) |
-| `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 49 kişi) |
-| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `routine.ts`, `pass.ts`, `agenda.ts`, `diary.ts` (D1: düzen, zaman geçirme, ajanda, hikâye), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `crew.ts`, `gossip.ts`, `memory.ts`, `aims.ts`, `tales.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (hikâye motoru ve ilk altı zincir, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
+| `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 49 kişi), işyerleri (`jobs.ts`), işte olanlar (`moments.ts`) |
+| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `routine.ts`, `pass.ts`, `agenda.ts`, `diary.ts` (D1: düzen, zaman geçirme, ajanda, hikâye), `career.ts` (D2: kadrolu iş), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `crew.ts`, `gossip.ts`, `memory.ts`, `aims.ts`, `tales.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (hikâye motoru ve ilk altı zincir, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
 | `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
-| `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `share.ts`, `send.ts`, `gif.ts` (ömür kartı, paylaşma, GIF), `keep.ts` (kayıtların durduğu yer ve dosya), `time.ts` (Zaman sayfası, geçiş, ajanda), `index.html`, `styles.css` |
-| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `balance.test.ts` (+ `lives.ts`: beş yol ve `duzen`), `loops.test.ts` (bas bas kazan yok), `ties.test.ts` (altı sistemin bağları), `trade.test.ts`, `legend.test.ts`, `name.test.ts`, `save.test.ts`, `selvili.test.ts`, `mood.test.ts`, `time.test.ts` (+ `watcher.ts`: ikinci göz) |
+| `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `share.ts`, `send.ts`, `gif.ts` (ömür kartı, paylaşma, GIF), `keep.ts` (kayıtların durduğu yer ve dosya), `time.ts` (Zaman sayfası, geçiş, ajanda), `work.ts` (görüşme, işteki an'lar, İş Kapısı'nın iki sayfası), `index.html`, `styles.css` |
+| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `balance.test.ts` (+ `lives.ts`: beş yol, `kariyer` ve `duzen`), `loops.test.ts` (bas bas kazan yok), `ties.test.ts` (altı sistemin bağları), `trade.test.ts`, `legend.test.ts`, `name.test.ts`, `save.test.ts`, `selvili.test.ts`, `mood.test.ts`, `time.test.ts` (+ `watcher.ts`: ikinci göz), `career.test.ts` |
 
 Simülasyon deterministiktir: `World` düz JSON'dur, aynı tohum aynı sonucu verir. **Görünüme
 özgü şeyler (kuşlar, duman, düşen yapraklar) kurallara dokunmaz.** Kurala giren her şey `sim/`

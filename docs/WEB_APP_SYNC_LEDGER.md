@@ -2783,3 +2783,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the opening and the first day, the save version (11); saves of versions 9, 10 and 11 open and go on.
 - **Proof:** `tests/time.test.ts`, `tests/watcher.ts` (200 lives, nothing missed), `scripts/social-engine/time.mjs` (a week in under five seconds on a processor slowed down four times), `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: a wage (package D2)
+
+- **What:** ten posts one can be taken on at, in nine trades and with twenty-five rungs: the restaurant, the bakery, the hardware shop, an accountant's office, the grocer's, the night club's door, the municipality, the chemist's, and a warehouse and a call centre across the water that the ferry goes to. A post is found in a card in the window, on the telephone or through a friend; it is asked about in an interview that stands in the agenda; the first two months are a trial. Wages come on the fifth. Now and then something comes up at work and is answered with a roll. The boss's opinion decides who is let go and who is asked about the chair above. Leave, notice, severance, the unemployment fund and a pension go by the Turkish rules of 2017. Work off the books pays a little more and counts for nothing; it can be put right or reported.
+- **Where:** "İş Kapısı" on the telephone has three pages now (Günlük, Kadrolu, İşim); the card at the top left calls to work.
+- **Rules:** odd jobs fill up: after the fourth of a day they pay less, winter pays less, and one shopkeeper has two errands a week at most. A payslip counts at the bank, at the chemist's and with a landlord. The day's routine is set by the post and given back when it ends.
+- **Also:** a stop that comes up under a finger on its way to "Dur" is not answered by it; the site's band for a new day no longer lies over an open page; a talk is not broken by an errand that runs out in the middle of it.
+- **Unchanged:** the look, the first day, the save version (11); older saves open out of work with nothing paid in.
+- **Proof:** `tests/career.test.ts`, `tests/watcher.ts` (ten kinds of life), `scripts/social-engine/career.mjs` (a day in every post, every moment on the smallest screens), `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
