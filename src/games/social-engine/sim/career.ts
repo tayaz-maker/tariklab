@@ -17,7 +17,7 @@ import { airs, soil } from "./wear.ts";
 import { earn } from "./finance.ts";
 import { hold } from "./vice.ts";
 import { rumour } from "./gossip.ts";
-import { hasNumber, planOn, text } from "./phone.ts";
+import { hasNumber, oddDone, planOn, text } from "./phone.ts";
 import { whenWord } from "./agenda.ts";
 import { watch } from "./routine.ts";
 
@@ -183,7 +183,7 @@ export function workDo(w: World): string {
     rate(c, -3 - (late > 40 ? 3 : 0));
     said = `${late} dakika geç kaldın. ${bossOf(w, post).name} saate baktı, sana baktı, bir daha saate baktı.`;
     job.lates = (job.lates ?? 0) + 1;
-  } else rate(c, 1.4);
+  } else rate(c, 1);
   if (post.smart && a.kir >= 60) {
     rate(c, -1.5);
     said += " Üstün başın için bir şey demedi; demesine gerek yoktu.";
@@ -212,6 +212,7 @@ export function workOver(w: World): string {
   bump(p, "moral", job.note >= 60 ? 0.6 : job.note < 35 ? -1.5 : -0.2);
   inch(p, "taninirlik", 0.12, 40);
   job.in = 0;
+  oddDone(w, 3); // whoever has done a day's work does not do another beside it
   const tip = post.id === "lokanta" ? rint2(w, 4, 11) : post.id === "pavyon" ? rint2(w, 3, 9) : 0;
   if (tip) {
     p.money = r2(p.money + tip);
@@ -677,6 +678,7 @@ function jobMinute(w: World, j: NonNullable<Career["job"]>, m: number, tod: numb
   }
   if (tod !== hm(9)) return;
   const d = dateOf(m);
+  j.note += (50 - j.note) * 0.012; // yesterday's good work is yesterday's
   if (d.d === 1) j.miss = 0;
   if (years(w) >= 1 && (c.f.izinYil ?? 0) < Math.floor(years(w)) && c.f.izinIs === j.m) {
     c.f.izinYil = Math.floor(years(w));

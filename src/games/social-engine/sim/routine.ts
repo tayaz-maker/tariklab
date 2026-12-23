@@ -13,7 +13,7 @@ import { ITEMS } from "../world/people.ts";
 import { findPath, wayTo } from "./path.ts";
 import { BUCKET, LANDLORD, findTarget, interact, priceFor, talkChoose, talkEnd, talkStart } from "./player.ts";
 import { clash } from "./agenda.ts";
-import { bestWay, momentAct, nextShift, workDo, workStop } from "./career.ts";
+import { atWorkAt, bestWay, momentAct, nextShift, workDo, workStop } from "./career.ts";
 import { postOf } from "../world/jobs.ts";
 import { serviceAct } from "./services.ts";
 import { answer, canDo, gigStop, hasNumber, open, renewPlan, rentByPhone, takeGig, wayOf } from "./phone.ts";
@@ -23,6 +23,7 @@ import { KAHVE } from "./leisure.ts";
 import { FURN } from "./house.ts";
 import { wired } from "./vice.ts";
 import { rideOf } from "./wheels.ts";
+import { handWash } from "./wear.ts";
 import { isRaining, moving, visible } from "./npc.ts";
 import { isWinter } from "../core/season.ts";
 
@@ -33,7 +34,7 @@ export const emptyRoutine = (): Routine => ({
 });
 
 // ---- the doors ------------------------------------------------------------------------------------------------------
-const DOORS = { interact, talkStart, talkChoose, talkEnd, serviceAct, answer, takeGig, rentByPhone, renewPlan, workDo, momentAct };
+const DOORS = { interact, talkStart, talkChoose, talkEnd, serviceAct, answer, takeGig, rentByPhone, renewPlan, workDo, momentAct, handWash };
 type Door = keyof typeof DOORS;
 /** Whoever wants to know what the routine does as it does it: the story of the days, and the test that does it all again by hand. */
 export const watch: { door: ((w: World, k: Door, args: unknown[]) => void) | null; purse: ((heading: string, by: number) => void) | null } = { door: null, purse: null };
@@ -302,6 +303,7 @@ function seeTo(w: World, r: Routine, m: number): Chore | null {
     giveUp(r, "komur", m + (o ? 60 : 300));
   }
   if (((hasFlu(p, m) && !p.body.fluMed && p.money >= FLU_CURE) || (p.body.ill && p.money >= 60)) && tod >= hm(8, 30) && tod < hm(19) && again(r, "ilac", m)) return chore("ilac", m, 60);
+  if (p.closet.kir >= 40 && p.energy > 35 && !working(r, m) && again(r, "yika", m)) return chore("yika", m, 80);
   if (r.food === "ev" && (p.inv.erzak ?? 0) <= 1 && (p.inv.erzak ?? 0) + GROCERY_MEALS <= GROCERY_MAX && p.money >= 45 && tod >= hm(8) && tod < hm(22) && !working(r, m) && again(r, "erzak", m) && grocer(w)) return chore("erzak", m, 60);
   return null;
 }
@@ -317,6 +319,7 @@ function offer(w: World, r: Routine, m: number): number | null {
       way = dist(p, g.stops[0].x, g.stops[0].y) + g.stops.slice(1).reduce((s, q, i) => s + Math.abs(q.x - g.stops[i].x) + Math.abs(q.y - g.stops[i].y), 0);
     // a shift must not eat into the night, nor stand a friend up
     if (g.kind === "vardiya" && (g.start! - m > 5 * 60 || p.energy < 45 || inWindow(todOf(end - 1), r.bed, r.wake) || inWindow(todOf(g.start!), r.bed, r.wake) || p.phone.meets.some((t) => t.m > g.start! - 60 && t.m < end + 20))) continue;
+    if (g.kind === "vardiya" && (atWorkAt(w, g.start!) || atWorkAt(w, end))) continue;
     if (g.kind !== "vardiya" && way / 2.6 + 12 > g.mins) continue;
     const rate = g.pay / (g.kind === "vardiya" ? g.mins + 25 : way / 2.6 + 8);
     if (rate > top) {
@@ -622,6 +625,15 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     giveUp(r, "ilac", m + 300);
     return true;
   },
+  /** The washing, at home, by hand. */
+  yika: (w, c, r, m) => {
+    const s = SPOTS[`${homeOfTier(w.player.home.tier)}.dolap`] ?? SPOTS[homeSpots(homeOfTier(w.player.home.tier)).bed],
+      at = go(w, c, s.x, s.y);
+    if (at === 0 && dist(w.player, s.x, s.y) > 1) return false;
+    if (at !== -1) door(w, "", "handWash");
+    giveUp(r, "yika", m + 600);
+    return true;
+  },
   /** A week's pocket money out of the wall. */
   atm: (w, c, r, m) => {
     const p = w.player,
@@ -893,7 +905,7 @@ export function setAlarm(w: World, wake: number): void {
 /** What they are at, in a few words, for whoever is watching. */
 const DOING: Record<string, string> = {
   laf: "Konuşuyor", uyku: "Yatmaya gidiyor", soz: "Sözüne gidiyor", mesai: "İşe gidiyor", is: "İşin yolunda", sor: "İş soruyor", teslim: "Emaneti götürüyor", pazar: "Pazara gidiyor", olta: "Rıhtımda balık tutuyor", sat: "Balıkları satıyor", ye: "Karnını doyuruyor", erzak: "Erzak alıyor",
-  pisir: "Yemek pişirmeye gidiyor", isin: "Isınıyor", kira: "Kirayı götürüyor", ilac: "Eczaneye gidiyor", atm: "Para çekmeye gidiyor", idman: "İdmana gidiyor", mac: "Maça gidiyor", kosu: "Koşuyor", dost: "Bir komşusunun yanında", kahve: "Kıraathanede", bekle: "Oyalanıyor", bank: "Bankta soluklanıyor", gez: "Mahalleyi dolaşıyor", esya: "Evde", ev: "Evde dinleniyor",
+  pisir: "Yemek pişirmeye gidiyor", isin: "Isınıyor", kira: "Kirayı götürüyor", ilac: "Eczaneye gidiyor", atm: "Para çekmeye gidiyor", yika: "Çamaşır yıkamaya gidiyor", idman: "İdmana gidiyor", mac: "Maça gidiyor", kosu: "Koşuyor", dost: "Bir komşusunun yanında", kahve: "Kıraathanede", bekle: "Oyalanıyor", bank: "Bankta soluklanıyor", gez: "Mahalleyi dolaşıyor", esya: "Evde", ev: "Evde dinleniyor",
 };
 export const doing = (w: World): string => (w.player.held === "mesai" ? "Mesaide" : w.player.sleepUntil && !w.player.held ? "Uyuyor" : (DOING[w.player.routine.at?.k ?? ""] ?? "Düşünüyor"));
 export { answer, open, wayOf };

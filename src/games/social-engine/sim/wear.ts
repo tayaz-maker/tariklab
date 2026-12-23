@@ -104,6 +104,14 @@ export function soil(p: Player, by: number): void {
   p.closet.kir = Math.max(0, Math.min(100, p.closet.kir + by));
 }
 
+/** By hand in the bath: it costs the arms something, and is never quite the machine. */
+export function handWash(w: World): string {
+  const p = w.player;
+  if (p.energy < 10) return "Kolların kalkmıyor; bu hâlde çamaşır yıkanmaz.";
+  p.energy -= 8;
+  soil(p, -70);
+  return "Leğen, sabun, iki parmak köpük. Çamaşırlar ipte, sen ipin altında.";
+}
 /** Put something on, or take it off if it can be taken off. */
 export function wear(w: World, id: number): string {
   const p = w.player,

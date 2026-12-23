@@ -1,7 +1,7 @@
 // The wardrobe: the player in front of the mirror, what the clothes say, and everything on the hangers.
 import type { World } from "../core/types.ts";
 import { minuteOf } from "../core/time.ts";
-import { CLOTHES, SLOT_NAME, airs, airsWord, giveAway, soil, wear, type Slot } from "../sim/wear.ts";
+import { CLOTHES, SLOT_NAME, airs, airsWord, handWash, giveAway, wear, type Slot } from "../sim/wear.ts";
 import { clothPic, figurePic } from "./wares.ts";
 import { esc } from "./esc.ts";
 
@@ -25,15 +25,8 @@ export function closetPage(w: World): string {
 export function closetPress(w: World, id: string): void {
   closet.said = "";
   if (id === "ver") closet.giving = !closet.giving;
-  else if (id === "yika") {
-    // by hand in the bath: it costs the arms something, and is never quite the machine
-    if (w.player.energy < 10) closet.said = "Kolların kalkmıyor; bu hâlde çamaşır yıkanmaz.";
-    else {
-      w.player.energy -= 8;
-      soil(w.player, -70);
-      closet.said = "Leğen, sabun, iki parmak köpük. Çamaşırlar ipte, sen ipin altında.";
-    }
-  } else if (closet.giving) {
+  else if (id === "yika") closet.said = handWash(w);
+  else if (closet.giving) {
     closet.said = giveAway(w, Number(id));
     closet.giving = false;
   } else closet.said = wear(w, Number(id));

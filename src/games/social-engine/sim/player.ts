@@ -22,7 +22,7 @@ import { ITEMS } from "../world/people.ts";
 import * as L from "../world/lines.ts";
 import { isRaining, moving, say, visible } from "./npc.ts";
 import { nextFerry } from "./ferry.ts";
-import { gigDo, gigStop, meetTalk, numberOption, shiftOver, takeNumber, text as sms } from "./phone.ts";
+import { gigDo, gigStop, glut, meetTalk, oddDone, numberOption, shiftOver, takeNumber, text as sms } from "./phone.ts";
 import { dismount, mount, nameOf, rideOf, rideTick, roadChoose, wheelsNear } from "./wheels.ts";
 import { guestChoose, guestOptions, homeComfort, houseDone, packUp, thingNear, doThing } from "./house.ts";
 import { clothesRemark, coldRate, firstLook, wearMinute } from "./wear.ts";
@@ -39,7 +39,14 @@ export const BUCKET = 8;
  * kilo, and he has to sell them on. Measured over a game year (tests/economy.ts), ₺2,50 let a rod outearn the
  * minimum wage twice over. */
 export const FISH_PRICE = 1;
-export const JOBS_PER_DAY = 5;
+export const JOBS_PER_DAY = 4;
+/** How often one shopkeeper has something to send in a week. */
+export const RUNS_PER_WEEK = 2;
+const week = (m: number): number => Math.floor((dayOf(m) + 1) / 7);
+const runs = (w: World, n: Npc): number => {
+  const v = w.player.phone.f[`em:${n.id}`] ?? 0;
+  return Math.floor(v / 10) === week(minuteOf(w)) ? v % 10 : 0;
+};
 export const LANDLORD = "sukran";
 const LANDLORD_TITLE = "Şükran Hanım";
 const CATCH = ["Bir istavrit", "Bir çinekop", "Bir izmarit", "Bir kefal", "Bir istavrit"];
@@ -648,7 +655,7 @@ export const priceFor = (n: Npc, item: string, p?: Player): number => {
 /** Whether there are still errands to be had today, and whether this shopkeeper is one who gives them. */
 export function wantsRunner(w: World, n?: Npc): boolean {
   if (w.player.jobDay === dayOf(minuteOf(w)) && w.player.jobs >= JOBS_PER_DAY) return false;
-  return !n || !!L.PARCEL[tillOf(n)];
+  return !n || (!!L.PARCEL[tillOf(n)] && runs(w, n) < RUNS_PER_WEEK);
 }
 function offerJob(w: World, n: Npc, m: number): string {
   const p = w.player,
@@ -659,6 +666,7 @@ function offerJob(w: World, n: Npc, m: number): string {
     p.jobs = 0;
   }
   if (p.jobs >= JOBS_PER_DAY) return pick(w, L.JOB_TIRED);
+  if (runs(w, n) >= RUNS_PER_WEEK) return "Bu hafta iki kere koştun bana, sağ olasın. Haftaya yine uğra.";
   // someone who will still be out and about for a while: at work, or settled somewhere
   const pool = w.npcs.filter((x) => {
     if (x.id === n.id || !visible(x) || moving(x) || x.goal) return false;
@@ -672,7 +680,8 @@ function offerJob(w: World, n: Npc, m: number): string {
   const to = pick(w, pool);
   const dist = Math.abs(to.x - n.x) + Math.abs(to.y - n.y);
   // a runner's tip in 2017: a few lira, more for a longer walk and for someone people trust
-  const pay = Math.round((4 + dist * 0.22 + rint(w, 0, 4)) * (p.stats.itibar >= 40 ? 1.15 : 1) * wageRate(p) * 2) / 2;
+  const pay = Math.round((4 + dist * 0.22 + rint(w, 0, 4)) * (p.stats.itibar >= 40 ? 1.15 : 1) * wageRate(p) * glut(w) * 2) / 2;
+  p.phone.f[`em:${n.id}`] = week(m) * 10 + runs(w, n) + 1;
   p.errand = { from: n.id, to: to.id, what: L.PARCEL[tillOf(n)], pay, due: m + 120 };
   p.jobs++;
   return pick(w, L.JOB_OFFER).replace("{what}", p.errand.what).replace("{to}", dative(to.title)).replace("{pay}", tl(pay)).replace("{where}", areaName(to.x, to.y));
@@ -966,6 +975,7 @@ function choose(w: World, optId: string): boolean {
       from = w.npcs.find((x) => x.id === e.from)!;
     p.money = r2(p.money + earn(w, e.pay));
     p.errand = null;
+    oddDone(w);
     p.done.errand = (p.done.errand ?? 0) + 1;
     inch(p, "itibar", 1.5, 55);
     bump(p, "guc", 0.2);

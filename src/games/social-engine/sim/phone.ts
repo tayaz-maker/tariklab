@@ -17,7 +17,7 @@ import { bump, inch, unwind } from "./stats.ts";
 import { earn } from "./finance.ts";
 import { hold } from "./vice.ts";
 import { train, wageRate } from "./rpg.ts";
-import { apply } from "./career.ts";
+import { apply, atWorkAt } from "./career.ts";
 import { callOver, isRaining, moving, say, visible, visitHome } from "./npc.ts";
 import { VISIT_AT, atHome, welcome } from "./house.ts";
 import { LANDLORD, talkStart } from "./player.ts";
@@ -540,12 +540,22 @@ const SHIFTS: { id: string; from: string; what: string; x: number; y: number; st
   { id: "firin", from: "kadir", what: "Has Fırın'da gece hamuru", x: 87.5, y: 9.6, start: hm(4), mins: 150, pay: 28, attr: "beden", need: 3 },
 ];
 
+/** The street has only so much to be carried. The first four odd jobs of a day pay in full; whoever goes on asking is
+ *  offered less, and in winter there is less of everything. */
+const odd = (p: World["player"], day: number): number => (p.phone.f.oddDay === day ? p.phone.f.odd : 0);
+export function oddDone(w: World, n = 1): void {
+  const f = w.player.phone.f,
+    day = dayOf(minuteOf(w));
+  f.odd = odd(w.player, day) + n;
+  f.oddDay = day;
+}
+export const glut = (w: World): number => ([1, 1, 1, 1, 0.8, 0.65][odd(w.player, dayOf(minuteOf(w)))] ?? 0.5) * (isWinter(minuteOf(w)) ? 0.88 : 1);
 /** Put a job together. `kind` "paket" is within a walk, "kurye" wants wheels, "tasima" a car, "vardiya" is hours at one place, "gece" is not to be asked about. */
 export function makeGig(w: World, m: number, kind: string, from = ""): Gig | null {
   const p = w.player,
     ph = p.phone,
     tod = todOf(m),
-    rate = wageRate(p) * (0.82 + mark(ph) * 0.07) * (p.stats.itibar >= 40 ? 1.08 : 1),
+    rate = glut(w) * wageRate(p) * (0.82 + mark(ph) * 0.07) * (p.stats.itibar >= 40 ? 1.08 : 1),
     base = { id: ph.next++, at: 0, due: 0, need: "" as Gig["need"], until: m + rint2(w, 50, 110) };
   if (kind === "paket" || kind === "kurye") {
     const own = PICKUP.filter(([id]) => (who(w, from)?.home === id || !from) && !(id === "firin" && tod >= hm(13))),
@@ -586,6 +596,7 @@ export function makeGig(w: World, m: number, kind: string, from = ""): Gig | nul
 export function canDo(w: World, g: Gig): string | null {
   const p = w.player;
   if (p.phone.gig) return "elinde bir iş var";
+  if (g.kind === "vardiya" && (atWorkAt(w, g.start!) || atWorkAt(w, g.start! + g.mins))) return "o saatte kendi işin var";
   const cars = p.cars.filter((c) => !c.towed);
   if (g.need === "teker" && !cars.length) return "scooter, motor ya da araba gerek";
   if (g.need === "araba" && !cars.some((c) => c.k === "araba" || c.k === "panelvan")) return "araba ya da panelvan gerek";
@@ -670,6 +681,7 @@ function finish(w: World, g: Gig, m: number): string {
     train(w, "sokak", 8);
     return `Kapı aralandı, el uzandı, para düştü: ${tl(got)}. Kimse "sağ ol" demedi.`;
   }
+  oddDone(w, g.kind === "paket" ? 1 : 2);
   star(ph, v);
   inch(p, "itibar", 0.6, 60);
   inch(p, "taninirlik", 0.2, 60);
@@ -739,7 +751,7 @@ export function phoneMinute(w: World, m: number): void {
   if (!planOn(w)) return;
   // ---- work ----
   ph.offers = ph.offers.filter((x) => x.until > m);
-  if (tod >= hm(8) && tod < hm(21, 30) && ph.offers.length < 4 && rnd2(w) < 0.0125) offer(w, m);
+  if (tod >= hm(8) && tod < hm(21, 30) && ph.offers.length < 4 && rnd2(w) < (odd(p, day) > 4 ? 0.005 : 0.0125)) offer(w, m);
   if (tod === hm(22, 10) && p.law.racon >= 6 && !ph.gig && rnd2(w) < 0.16 + p.law.racon / 400) {
     const n = makeGig(w, m, "gece")!;
     ph.offers.push(n);
