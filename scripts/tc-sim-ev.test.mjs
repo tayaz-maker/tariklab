@@ -256,3 +256,35 @@ test("inside the site the game keeps its own light and its own language buttons"
   assert.match(read("src/styles.css"), /body:has\(iframe\[src="\/games\/tc-sim\/index\.html"\]\)::before,\s*body:has\(iframe\[src="\/games\/tc-sim\/index\.html"\]\)::after \{\s*display: none;/);
   assert.match(read("public/games/tc-sim/ui-shell.css"), /html\.tlab-embedded #tc-sim-language \.tlab-lang \{ display: inline-flex !important; \}/);
 });
+
+test("every job, school, home, car, shop item and weekly card has a picture that exists", async () => {
+  const R = await import("../public/games/tc-sim/ekran/resim.js?v=10"), { JOBS } = await import("../public/games/tc-sim/js/catalog.js?v=10"), { EDUCATION_PATHS } = await import("../public/games/tc-sim/js/education.js?v=10"), { DECISIONS } = await import("../public/games/tc-sim/js/time.js?v=10"), { MARKET, DURABLES } = await import("../public/games/tc-sim/js/wealth.js?v=10"), { BUSINESS_TYPES } = await import("../public/games/tc-sim/js/bank-business.js?v=10");
+  const there = (url, what) => assert.ok(statSync(new URL(url)).size > 900, `${what}: ${url}`);
+  assert.ok(JOBS.length > 50); for (const job of JOBS) there(R.isResmi(job.id), job.id);
+  for (const path of EDUCATION_PATHS) there(R.okulResmi(path.id), path.id);
+  for (const id of Object.keys(BUSINESS_TYPES)) there(R.dukkanResmi(id), id);
+  for (const tier of ["used", "standard", "premium"]) there(R.aracResmi(tier), tier);
+  for (const year of [1980, 1999, 2027]) for (const id of [...Object.keys(MARKET), ...Object.keys(DURABLES)]) { const url = R.urunResmi(id, year); if (url) there(url, id); }
+  const state = createNewGame({ seed: 4, now: "2027-01-01T00:00:00Z" });
+  for (const home of ["family", "shared", "studio"]) there(R.evResmi(state, home), home);
+  for (const { id } of DECISIONS) { const html = R.kartGorseli(state, id, { raf: "ev", simge: "ev", yer: "ev" }); assert.match(html, /class="oneri-simge /, id); const src = /src="([^"]+)"/.exec(html)?.[1]; if (src) there(src, id); }
+  const dir = new URL("public/games/tc-sim/assets/urun/", root), files = readdirSync(dir);
+  assert.ok(files.reduce((sum, name) => sum + statSync(new URL(name, dir)).size, 0) < 400_000, "the pictures of things stay light");
+});
+
+test("what a choice asks for is told in a readable line, in three languages", async () => {
+  const { BEDEL_NOTLARI, bedel } = await import("../public/games/tc-sim/ekran/bedel.js?v=10"), { EVENT_DEFINITIONS } = await import("../public/games/tc-sim/js/events.js?v=10");
+  for (const event of Object.values(EVENT_DEFINITIONS)) for (const choice of event.choices) if (choice.risk) { assert.ok(BEDEL_NOTLARI.has(choice.risk), `${event.id}: ${choice.risk}`); assert.ok(bedel(choice.risk).length > 2); }
+});
+
+test("money lent to a friend is not the player's debt, and it can be asked for once it is due", async () => {
+  const { createPersonalDebt, resolvePersonalDebt } = await import("../public/games/tc-sim/js/social.js?v=10"), { economyCausality } = await import("../public/games/tc-sim/js/life-depth.js?v=10");
+  const state = createNewGame({ seed: 6, eraId: "1980s", now: "2027-01-01T00:00:00Z" }), before = economyCausality(state).debt;
+  assert.equal(createPersonalDebt(state, "mehmet", 2500, 4), true);
+  assert.equal(economyCausality(state).debt, before);
+  const cash = state.finances.balance;
+  assert.equal(resolvePersonalDebt(state, "mehmet", { collected: true }), true);
+  assert.equal(state.finances.balance, cash + 2500);
+  assert.equal(resolvePersonalDebt(state, "mehmet", { collected: true }), false, "a loan is paid back once");
+  assert.match(read("public/games/tc-sim/js/app.js"), /data-alacak="[^"]+" data-iste="1" \$\{left > 0 \|\| state\.events\.active \? "disabled"/);
+});

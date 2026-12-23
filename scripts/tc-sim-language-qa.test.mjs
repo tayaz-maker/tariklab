@@ -86,3 +86,35 @@ test("the actual intro time-budget paragraph reaches EN and Polish readers", asy
     assert.match(translated, /7–8/u, "the existing weekly time budget stays intact");
   }
 });
+
+test("a lived life leaves no line in Turkish for English and Polish readers", async () => {
+  const J = "../public/games/tc-sim/js/";
+  const [S, T, E, H, G] = await Promise.all(["state", "time", "events", "historical-scenarios", "gameplay-language"].map(name => import(`${J}${name}.js?v=10`)));
+  const en = await load("en"), pl = await load("pl"), left = new Set(), seen = new Set();
+  const names = /İstanbul|Kadıköy|Üsküdar|Beşiktaş|Şişli|Kıyı|Sırt|Çeper|İzmir|Bağcılar/g;
+  const check = text => {
+    const raw = G.gameplayText(String(text)).replace(/₺\s?(-?\d+(?:[.,]\d+)*)/g, "$1 TL"), key = raw.replace(/\d[\d.,]*/g, "#");
+    if (seen.has(key)) return; seen.add(key);
+    for (const I of [en, pl]) { const read = I.tlabI18n.phrase(raw); if (/[ğışİĞŞ]/.test(read.replace(names, "")) || (read === raw && /[çöüâ]/.test(raw.replace(names, "")))) left.add(raw); }
+  };
+  for (const [seed, eraId] of [[3, "present_day"], [11, "1980s"]]) {
+    const state = S.createNewGame({ name: "Emir", gender: "man", seed, eraId, now: "2027-01-01T00:00:00Z" });
+    let turn = seed; const pick = list => list[(turn = (turn * 48271) % 2147483647) % list.length];
+    const settle = () => { for (let guard = 0; guard < 40; guard += 1) {
+      if (state.world?.scenario?.pendingEvent) { H.resolveScenarioChoice(state, pick(state.world.scenario.pendingEvent.choices).id); continue; }
+      if (!state.events.active) return;
+      const event = E.getEventDefinition(state.events.active.eventId), open = event.choices.filter(choice => E.getEventChoiceAvailability(state, choice.id).ok);
+      if (E.resolveEvent(state, pick(open.length ? open : event.choices).id)?.ok === false) state.events.active = null;
+    } };
+    for (let week = 0; week < 130; week += 1) {
+      settle();
+      for (let i = 0; i < 4; i += 1) { const id = pick(T.getAvailableDecisions(state)).id; if (T.canApplyDecision(state, id).ok) { check(T.applyDecision(state, id).message); settle(); } }
+      T.advanceWeek(state);
+      for (const memory of state.memories.slice(-6)) check(memory.text);
+      for (const row of state.finances.ledger.slice(-8)) check(row.reason);
+    }
+    for (const person of state.people) for (const memory of person.memories || []) check(memory.text);
+  }
+  assert.ok(seen.size > 60, `only ${seen.size} lines were written`);
+  assert.deepEqual([...left], []);
+});
