@@ -812,6 +812,8 @@ body.giris .ov.sah .modal{width:min(620px,100%);background:linear-gradient(180de
 @media (max-width:640px){body.giris .ov.sah .modal{max-height:52vh}.end.title .tanit{font-size:12.5px}}
 /* uzun pencerede ana düğme hep görünür kalsın */
 .ov.sah .modal>.primary{position:sticky;bottom:-2px;z-index:4;box-shadow:0 -8px 14px 4px #120c24}
+/* düğmenin altında kalan aralıktan kaydırılan yazı görünmesin */
+.ov.sah .modal>.primary:last-child{box-shadow:0 8px 0 4px #160e2a,0 -8px 14px 4px #120c24}
 .ov.sah .modal .end>.primary{position:static;box-shadow:none}
 /* kişi zaten sahnede görünüyor: portre pencerede yer kaplamasın */
 .ov.sah .evp{display:none!important}
@@ -872,7 +874,7 @@ body.giris .ov.sah .modal:has(.kapi){max-height:74vh}
 @media (max-width:640px){.end.kapi p{font-size:12.5px}.end.kapi .logo{font-size:34px!important}}
 .kn .seg10{margin:0;gap:1px}.kn .seg10 i{letter-spacing:0;height:7px}
 /* kadro penceresi uzun: düğmeler hep görünür kalır */
-.ov.sah .modal:has(.kadro)>.gmenu{position:sticky;bottom:-2px;z-index:4;background:#120c24;box-shadow:0 -6px 10px 4px #120c24}
+.ov.sah .modal:has(.kadro)>.gmenu{position:sticky;bottom:-2px;z-index:4;background:#120c24;box-shadow:0 8px 0 4px #120c24,0 -6px 10px 4px #120c24}
 @media (max-width:640px){.ov.sah .modal:has(.kadro){max-height:64vh}}
 /* karar: Diren tek başına, kullanma seçenekleri yan yana */
 .ov.sah .choices.karar{grid-template-columns:1fr 1fr!important}.choices.karar{gap:6px;margin-top:8px}.choices.karar .diren{grid-column:1/-1}.choices.karar .ch{height:100%}.choices.karar .diren b{font-size:16px;color:#b9f5d3}
@@ -985,9 +987,10 @@ body.giris .ov.sah .modal:has(.kapi){max-height:74vh}
 /* ---- v15.4: telefon hissi ---- */
 /* tarayıcının gri dokunma parlaması kapanır; yerine her düğmenin kendi basılma tepkisi vardır (aşağıdaki :active) */
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* aşağı çekince sayfa yenilenmez; pencere sonuna gelince arkadaki sayfa oynamaz */
+/* aşağı çekince sayfa yenilenmez; pencere sonuna gelince arkadaki sayfa oynamaz.
+   İçteki kutular (.chat, .alist, .log) bilerek yok: kural onlara da konursa parmak balonun üstündeyken pencere kaymaz */
 html,body{overscroll-behavior:none}
-.modal,.bina,.bina.icmekan .icsag,.tel-ic,.dr-ic,.chat,.alist,.log{overscroll-behavior:contain}
+.modal,.bina,.bina.icmekan .icsag,.tel-ic,.dr-ic{overscroll-behavior:contain}
 /* çift dokunuş beklemesi yok; uzun basınca düğme yazısı seçilmez. Metinler seçilebilir kalır */
 button,a,summary,label,#mini,.ov,.bina,.tel,.drawer{touch-action:manipulation}
 button,summary,.ksw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1008,6 +1011,38 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
 /* 351-400 piksel telefonlar: alt çubuk ekranın kenarına yapışmaz, "Günü bitir" tek satırda kalır */
 @media (min-width:351px) and (max-width:400px){.hud-br{right:8px;gap:5px}.hud-br .hb{padding:0 4px}.hud-br .hb.wide{white-space:nowrap;letter-spacing:0}}
 @media (min-width:351px) and (max-width:374px){.hud-br .hb{min-width:48px}.hud-br .hb.wide{font-size:12px}}
+
+/* ---- v15.5: telefonun gerçekten gören alanı (Safari çubukları ve portal başlığı düşünce 390x630 dolayı) ---- */
+/* altında devamı olan pencere: kenarda solma ve ok; en alta inince kaybolur */
+.modal.dahasi::after{content:'▾';position:sticky;bottom:calc(-1*var(--dip,14px));z-index:3;display:block;flex:none;height:34px;margin:-34px 0 0;overflow:hidden;background:linear-gradient(#160e2a00,#160e2a 72%);color:#cbbcf0;font:700 15px/46px system-ui;text-align:center;pointer-events:none}
+/* iki satırlık söz balonun kenarına yapışmasın */
+.modal>.big-ses{flex-shrink:0}
+/* dar ekranda bölünen küçük yazılar */
+.bh .ben{white-space:nowrap}.deltas div{gap:6px}.deltas div b{white-space:nowrap}.hz{white-space:nowrap}
+@media (max-width:389px){.deltas div{font-size:12px;padding:6px 8px}}
+@media (min-width:341px) and (max-width:379px){.kadro.bes .kd b{font-size:9.2px;letter-spacing:-.02em}}
+/* kısa telefonda ilk gün rehberi tek satır: binanın tabelasını örtmez */
+@media (max-width:640px) and (max-height:700px){
+  .gorev .rehber{flex-direction:row-reverse;align-items:center;gap:6px;padding:0 2px}
+  .rehber .rh b{font-size:0}.rehber .rh b em{font-size:11px;margin:0}
+}
+/* geniş telefon yatayken günlük satırları yürüme çubuğunun altında kalıyordu */
+@media (max-height:480px) and (pointer:coarse){.ticker{display:none}}
+/* yatay telefonda üç görev GİR düğmesinin üstüne iniyordu: dikeydeki gibi tek düğmede toplanır */
+@media (max-height:460px) and (orientation:landscape){
+  .gorev{width:auto;align-items:flex-end}
+  .gorev .gtog{display:block;padding:4px 9px;font-size:12px;font-weight:700;color:var(--tx);border:8px solid transparent;border-image:var(--cv-kart) 4 fill / 8px / 0 stretch;background:none}
+  .gorev:has(.rehber) .gtog,.gorev:not(.acik)>.gt{display:none}
+  /* açılınca liste düğmenin soluna dizilir, GİR'in altına girmez */
+  .gorev.acik{display:grid;grid-template-columns:max-content max-content;gap:1px 4px;justify-items:end;align-items:start}
+  .gorev.acik>*{grid-column:1}.gorev.acik>.gtog{grid-column:2;grid-row:1}.gorev.acik>.gh{display:block}
+}
+/* yatayda adres çubuğu da açıksa yer iyice azalır: yürüme çubuğu durum kutusunun altına iner, küçük harita gider */
+@media (max-height:360px) and (orientation:landscape){
+  .joy{bottom:10px;left:10px}
+  #mini{display:none!important}
+  .ov.duel .mg.dl .sub{display:none}
+}
 </style>
 </head>
 <body class="oyun">
@@ -6105,7 +6140,8 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     const vw = cw / kam.z, vh = ch / kam.z;
     let hx, hy;
     if (sinema) { hx = (0.5 + 0.5 * Math.sin(t * 0.035)) * (MW * T - vw); hy = 13.2 * T - vh / 2 + Math.sin(t * 0.05) * 60; }
-    else { hx = oyuncu.x - vw / 2; hy = oyuncu.y - vh / 2; }
+    // kısa telefonda (adres çubuğu açıkken) kişi biraz aşağıda durur ki binanın tabelası üstteki kutuların altında kalmasın
+    else { hx = oyuncu.x - vw / 2; hy = oyuncu.y - vh / 2 - (cw < 640 && cw < ch ? Math.max(0, Math.min(38, (700 - ch) * 0.2)) / kam.z : 0); }
     { const px = sinema ? 0 : PAYX * T, py = sinema ? 0 : PAYY * T; hx = Math.max(-px, Math.min(MW * T - vw + px, hx)); hy = Math.max(-py, Math.min(MH * T - vh + py, hy)); }
     const yum = sinema ? 0.8 : 6;
     kam.x += (hx - kam.x) * Math.min(1, dt * yum); kam.y += (hy - kam.y) * Math.min(1, dt * yum);
@@ -7585,7 +7621,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
       if (d.golge) { for (const [x, o] of [[cx + 30, 0], [cx + 48, 1.4]]) { g.globalAlpha = 0.9; kisi(g, { ten: '#0a0812', sac: '#0a0812', sacTip: 'kapson', kapson: '#0a0812', ust: '#0a0812', alt: '#0a0812', ayak: '#0a0812', aks: [], seed: o }, x, b + 2, 'yan0', true, 0.5); g.globalAlpha = 1; } kisi(g, giysi('sen'), cx - 24, b + 2, 'yan0', false, t); }
       else if (d.duzen === 'dus') { SH.yat(g, giysi('sen'), cx + 6, b + 4); kisi(g, insan(41, { sac: '#8a8a92', sacTip: 'topuz' }), cx - 46, b, 'yan0', false, t); }
       else ikili(g, P, c, d);
-      if (d.ilan) { P.kutu(cx + 4, b - 78, 16, 19, '#f6f0e0'); PX.yaz(g, 'KAYIP', cx + 5, b - 76, '#c0392b', true); g.drawImage(PX.hayvan('kedi', 'otur', '#f4f0f0', 'duz'), cx + 5, b - 71); }
+      if (d.ilan) { const [x, y] = b < 80 ? [cx - 58, b - 62] : [cx + 2, b - 78]; P.kutu(x, y, 21, 19, '#f6f0e0'); PX.yaz(g, 'KAYIP', x + 1, y + 2, '#c0392b', true); g.drawImage(PX.hayvan('kedi', 'otur', '#f4f0f0', 'duz'), x + 3, y + 7); } // alçak sahnede ilan kapıya asılır
       isiklandir(g, w, h, '6,8,18', on ? 0.42 : 0.86, [[cx, b - 104, 66, '#ffe6a8', on ? 0.9 : 0.05, 70, on ? 0.26 : 0], [cx, b - 8, 66, on ? '#ffe6a8' : null, on ? 0.8 : 0.28, 26, on ? 0.12 : 0], [cx + 30, b - 45, 9, '#ff5a4a', 0.4, 9, 0.3]]);
     },
     sokak(g, P, c, d) {
@@ -7706,8 +7742,9 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
       const { w, h, b, cx, t } = c;
       katman(g, 'ayna', w, h, b, cx, (Q, W2, H2) => { const B = UST; for (let y = 0; y < H2; y += 9) for (let x = (Math.round(W2 / 2) % 11) - 11; x < W2; x += 11) { Q.r(x, y, 10, 8, R(x * 3 + y) > 0.85 ? '#9fc4c8' : '#a9ccd0'); Q.r(x, y, 10, 1, '#c4e0e2'); Q.r(x, y + 8, 11, 1, '#7a9a9e'); Q.r(x + 10, y, 1, 9, '#7a9a9e'); } });
       const mw = 74, mh = Math.min(94, b - 26), mx = cx - mw / 2, my = b - 20 - mh; P.kutu(mx - 4, my - 4, mw + 8, mh + 8, '#e8dcc4', '#5a4a3a'); P.gec(mx, my, mw, mh, d.iyi ? '#a8c8d8' : '#3a4458', d.iyi ? '#dcecf0' : '#5a6478');
-      const o = giysi('sen'), s = PX.kisiSayfa(o), m = s.meta.on0, k = 3; g.save(); g.beginPath(); g.rect(mx, my, mw, mh); g.clip(); g.drawImage(s.c, m.i * PX.KW, 0, PX.KW, PX.KH, cx - 27, my + mh - 74 + Math.round(Math.sin(t * 1.2)), PX.KW * k, PX.KH * k);
-      if (!d.iyi) { g.globalAlpha = 0.45; const f = SH.fig(), cc = f.ciz({ t, renk: d.renk || [166, 120, 255], olcek: 0.9, poz: 'fisilda', agiz: 0.2 + 0.2 * Math.sin(t * 5) }); g.drawImage(cc, mx + mw - 78, my + mh - f.h + 22); g.globalAlpha = 1; } else parla(g, cx, my + 24, 40, '#fff2d0', 0.3);
+      const o = giysi('sen'), s = PX.kisiSayfa(o), m = s.meta.on0, k = mh < 72 ? 2 : 3; g.save(); g.beginPath(); g.rect(mx, my, mw, mh); g.clip(); // kısa ekranda ayna alçalır: yansıma küçülür ki baş çerçevenin dışında kalmasın
+      g.drawImage(s.c, m.i * PX.KW, 0, PX.KW, PX.KH, cx - PX.KW * k / 2, Math.max(my - 1, my + mh - Math.round(74 * k / 3)) + Math.round(Math.sin(t * 1.2)), PX.KW * k, PX.KH * k);
+      if (!d.iyi) { g.globalAlpha = 0.45; const f = SH.fig(), cc = f.ciz({ t, renk: d.renk || [166, 120, 255], olcek: 0.3 * k, poz: 'fisilda', agiz: 0.2 + 0.2 * Math.sin(t * 5) }); g.drawImage(cc, mx + mw - (k < 3 ? 70 : 78), my + mh - f.h + (k < 3 ? 15 : 22)); g.globalAlpha = 1; } else parla(g, cx, my + 24, 40, '#fff2d0', 0.3);
       g.restore(); g.globalAlpha = 0.25; for (let j = 0; j < mh; j++) { P.r(mx + 6 + j * 0.3, my + mh - j, 7, 1, '#ffffff'); P.r(mx + 18 + j * 0.3, my + mh - j, 2, 1, '#ffffff'); } g.globalAlpha = 1; for (let i = 0; i < 5; i++) { const x = mx + 4 + i * 16; P.daire(x, my - 9, 2, '#fff8e0'); parla(g, x, my - 9, 12, '#ffe8b8', 0.3); }
       P.kutu(cx - 46, b - 13, 92, 9, '#f4f8f8', '#6a7a7e'); P.r(cx - 40, b - 4, 80, 40, '#dce8ea'); P.r(cx - 2, b - 22, 4, 9, '#b8c4cc'); P.r(cx - 2, b - 22, 10, 3, '#b8c4cc'); if (Math.sin(t * 2) > 0.4) P.p(cx + 6, b - 18 + ((t * 20) % 5), '#8fd0f0'); P.kutu(cx + 26, b - 21, 7, 8, '#ff9ac0'); P.r(cx + 28, b - 27, 1, 7, '#5ad0ff'); P.r(cx + 30, b - 26, 1, 6, '#ffd36a');
       isiklandir(g, w, h, '10,14,36', d.iyi ? 0.18 : 0.5, [[cx, my + 20, 80, '#fff2d0', 0.85, 74, 0.1]]);
@@ -8162,7 +8199,8 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
 
   /* ---------- kayıt ---------- */
   function kaydet() { try { localStorage.setItem(KAYIT, JSON.stringify(S)); } catch (e) { /* depolama yok */ } }
-  function yukle() { try { const t = localStorage.getItem(KAYIT); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+  // bekleyen bildirimler kayda da yazılır: sayfa yenilenince bir kez daha çıkmasın
+  function yukle() { try { const t = localStorage.getItem(KAYIT), s = t ? JSON.parse(t) : null; if (s) s.bildirim = []; return s; } catch (e) { return null; } }
   function sil() { try { localStorage.removeItem(KAYIT); } catch (e) { /* yok */ } }
 
   /* ---------- ikonlar ---------- */
@@ -8598,7 +8636,25 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     const gec = sahAcik && sah.gecik && !SH.azHareket(); ov.classList.toggle('gecik', !!gec); if (gec) { ov.style.setProperty('--gc', sah.gecik + 's'); const hz = (e) => { if (e.target.closest && e.target.closest('.modal')) return; ov.classList.remove('gecik'); ov.removeEventListener('pointerdown', hz); }; ov.addEventListener('pointerdown', hz); }
     $('#drawer').classList.remove('on'); $('#tel').classList.remove('on');
     setTimeout(kilitle, 0);
+    devamVar(ov.firstElementChild);
     return ov.firstElementChild;
+  }
+  // telefonda kaydırma çubuğu görünmez: altında devamı olan pencere küçük bir okla belli eder (style.css, .dahasi)
+  function devamVar(m) {
+    if (!dokunmatik()) return;
+    let bekle = 0, dip = '';
+    const bak = () => { bekle = 0; if (!m.isConnected || $('#ov').classList.contains('duel') || $('#ov').classList.contains('film')) return; const d = m.querySelector(':scope > .primary, :scope > .gmenu'), b = getComputedStyle(m).paddingBottom; if (b !== dip) m.style.setProperty('--dip', dip = b); m.classList.toggle('dahasi', m.scrollHeight - m.clientHeight - m.scrollTop > 16 && !(d && getComputedStyle(d).position === 'sticky')); };
+    const iste = () => { if (!bekle) bekle = requestAnimationFrame(bak); };
+    m.addEventListener('scroll', iste, { passive: true }); iste();
+    // sekme değişince, yazı dökülünce, bir bölüm açılınca yeniden bakar (okun kendi sınıfı sayılmaz)
+    if (window.MutationObserver) new MutationObserver((L) => { if (L.some((r) => r.target !== m || r.type !== 'attributes')) iste(); }).observe(m, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'open', 'hidden'] });
+    if (window.ResizeObserver) new ResizeObserver(iste).observe(m);
+  }
+  // kısa telefonda düğmeler pencerenin altında kalmasın: hepsi görünecek kadar kayar, ama cevap beklenen sözü (soz) geçmez
+  function gorunsun(m, dugme, soz) {
+    if (!dokunmatik() || !dugme) return;
+    m.scrollTop = 0; const k = m.getBoundingClientRect(), f = dugme.getBoundingClientRect().bottom + 14 - (k.bottom - 8);
+    if (f > 0) m.scrollTop = Math.min(f, (soz || dugme).getBoundingClientRect().top - k.top - 16);
   }
   function kapat() { $('#ov').classList.remove('on', 'sah', 'duel', 'gecik', 'film'); $('#ov').innerHTML = ''; if (SH) SH.kapat(); kilitle(); if (toastKuyruk.length) setTimeout(() => { if (!SH.acikMi()) toastKuyruk.splice(0).forEach((t, i) => setTimeout(() => toast(t), i * 2600)); }, 500); }
   // sahnelerin ortak durumu: hava, saat, istek, maddenin rengi, evin hâli
@@ -8871,11 +8927,14 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     // daktilo (yalnız ilk Ses cümlesi)
     const yz = m.querySelector('[data-yaz]');
     if (yz && sohbet[0].yaz) {
+      yz.parentNode.style.minHeight = yz.parentNode.offsetHeight + 'px'; // yazı dökülürken alttaki seçenekler zıplamaz
       const html = yz.innerHTML, duz = yz.textContent; let i = 0; sohbet[0].yaz = false;
       const tik = () => { if (!yz.isConnected) return; i += 2; if (SH) SH.veri({ konusT: performance.now() + 260 }); if (i >= duz.length) { yz.innerHTML = html; return; } yz.textContent = duz.slice(0, i); setTimeout(tik, 28); };
       tik();
     }
     const ch = m.querySelector('#chat'); ch.scrollTop = ch.scrollHeight;
+    gorunsun(m, m.querySelector('.choices.karar, .reps'), kararVar ? null : ch.lastElementChild);
+    if (aksamSec.acik) { const q = m.querySelector('.msec'); if (q) q.scrollIntoView({ block: 'nearest' }); }
     m.querySelectorAll('[data-s]').forEach((bt) => (bt.onclick = () => {
       const o = secenek.find((z) => z.id === bt.dataset.s);
       const r = A.sesKonus(S, tur + 1, o.id);
@@ -8887,7 +8946,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
       ciz(); kaydet(); aksamGoster();
       if (r.istek) { SH.veri({ tep: 1, tepIyi: r.istek < 0 }); if (r.istek < 0) { SH.flas('#ffe9a0', 0.35, 0.22); LV.titres('iyi'); } else { SH.sars(3); LV.titres('kotu'); } }
     }));
-    const nk = m.querySelector('[data-x=ne]'); if (nk) nk.onclick = () => { aksamSec.acik = !aksamSec.acik; LV.titres('tik'); aksamGoster(); if (aksamSec.acik) { const q = $('#ov .msec'); if (q) q.scrollIntoView({ block: 'nearest' }); } };
+    const nk = m.querySelector('[data-x=ne]'); if (nk) nk.onclick = () => { aksamSec.acik = !aksamSec.acik; LV.titres('tik'); aksamGoster(); };
     const at = m.querySelector('[data-x=atla]');
     if (at) at.onclick = () => { sohbet.atla = true; aksamGoster(); };
     m.querySelectorAll('[data-c]').forEach((bt) => (bt.onclick = () => {
@@ -9000,7 +9059,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     m.querySelector('[data-a=gb]').onclick = (ev) => geriBildirim(e, ev.currentTarget);
   }
   /* ---------- paylaşım kartı ---------- */
-  const KT = window.ADX_KART, SURUM = 'v15.4', ADRES = 'tariklab.com/oyna/addicted', buyukH = (t) => duzMetin(t).toLocaleUpperCase('tr-TR').replace(/[·’]/g, (x) => (x === '·' ? '.' : "'")), kartAdres = () => buyukH(ADRES).replace(/İ/g, 'I');
+  const KT = window.ADX_KART, SURUM = 'v15.5', ADRES = 'tariklab.com/oyna/addicted', buyukH = (t) => duzMetin(t).toLocaleUpperCase('tr-TR').replace(/[·’]/g, (x) => (x === '·' ? '.' : "'")), kartAdres = () => buyukH(ADRES).replace(/İ/g, 'I');
   // son tablosu, otuz gecenin izi, sayılar
   function sonucKarti(e) {
     const n = e.sayilar, ad = duzMetin(e.baslik);
@@ -9191,7 +9250,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
       m.innerHTML = `<div class="evp">${LV.portre(cid, c, 64)}</div><h2>${dil(baslik)}</h2><div class="sub">${c.ad} · ${c.rol}</div>
         <div class="chat">${gecmis.map((g, i) => `<div class="cb ${g.k} ${i >= gecmis.length - 2 ? 'nw' : ''}">${g.k === 'npc' ? `<i>${c.ad.toLocaleUpperCase('tr-TR')}</i>` : g.k === 'sen' ? '<i>SEN</i>' : ''}<span>${dil(g.t)}</span></div>`).join('')}</div>
         ${son ? `<div class="res">x${mult.toFixed(2)}</div><button class="primary">Devam</button>` : `<div class="reps big">${dugum.sec.map((o, i) => `<button class="rep" data-i="${i}">${dil(o.ad)}</button>`).join('')}</div>`}`;
-      const chEl = m.querySelector('.chat'); chEl.scrollTop = chEl.scrollHeight;
+      const chEl = m.querySelector('.chat'); chEl.scrollTop = chEl.scrollHeight; gorunsun(m, m.querySelector('.reps'), chEl.lastElementChild);
       if (son) { m.querySelector('.primary').onclick = () => bitti(mult); return; }
       m.querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => {
         const o = dugum.sec[+b.dataset.i];

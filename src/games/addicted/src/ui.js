@@ -33,7 +33,8 @@
 
   /* ---------- kayıt ---------- */
   function kaydet() { try { localStorage.setItem(KAYIT, JSON.stringify(S)); } catch (e) { /* depolama yok */ } }
-  function yukle() { try { const t = localStorage.getItem(KAYIT); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+  // bekleyen bildirimler kayda da yazılır: sayfa yenilenince bir kez daha çıkmasın
+  function yukle() { try { const t = localStorage.getItem(KAYIT), s = t ? JSON.parse(t) : null; if (s) s.bildirim = []; return s; } catch (e) { return null; } }
   function sil() { try { localStorage.removeItem(KAYIT); } catch (e) { /* yok */ } }
 
   /* ---------- ikonlar ---------- */
@@ -469,7 +470,25 @@
     const gec = sahAcik && sah.gecik && !SH.azHareket(); ov.classList.toggle('gecik', !!gec); if (gec) { ov.style.setProperty('--gc', sah.gecik + 's'); const hz = (e) => { if (e.target.closest && e.target.closest('.modal')) return; ov.classList.remove('gecik'); ov.removeEventListener('pointerdown', hz); }; ov.addEventListener('pointerdown', hz); }
     $('#drawer').classList.remove('on'); $('#tel').classList.remove('on');
     setTimeout(kilitle, 0);
+    devamVar(ov.firstElementChild);
     return ov.firstElementChild;
+  }
+  // telefonda kaydırma çubuğu görünmez: altında devamı olan pencere küçük bir okla belli eder (style.css, .dahasi)
+  function devamVar(m) {
+    if (!dokunmatik()) return;
+    let bekle = 0, dip = '';
+    const bak = () => { bekle = 0; if (!m.isConnected || $('#ov').classList.contains('duel') || $('#ov').classList.contains('film')) return; const d = m.querySelector(':scope > .primary, :scope > .gmenu'), b = getComputedStyle(m).paddingBottom; if (b !== dip) m.style.setProperty('--dip', dip = b); m.classList.toggle('dahasi', m.scrollHeight - m.clientHeight - m.scrollTop > 16 && !(d && getComputedStyle(d).position === 'sticky')); };
+    const iste = () => { if (!bekle) bekle = requestAnimationFrame(bak); };
+    m.addEventListener('scroll', iste, { passive: true }); iste();
+    // sekme değişince, yazı dökülünce, bir bölüm açılınca yeniden bakar (okun kendi sınıfı sayılmaz)
+    if (window.MutationObserver) new MutationObserver((L) => { if (L.some((r) => r.target !== m || r.type !== 'attributes')) iste(); }).observe(m, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'open', 'hidden'] });
+    if (window.ResizeObserver) new ResizeObserver(iste).observe(m);
+  }
+  // kısa telefonda düğmeler pencerenin altında kalmasın: hepsi görünecek kadar kayar, ama cevap beklenen sözü (soz) geçmez
+  function gorunsun(m, dugme, soz) {
+    if (!dokunmatik() || !dugme) return;
+    m.scrollTop = 0; const k = m.getBoundingClientRect(), f = dugme.getBoundingClientRect().bottom + 14 - (k.bottom - 8);
+    if (f > 0) m.scrollTop = Math.min(f, (soz || dugme).getBoundingClientRect().top - k.top - 16);
   }
   function kapat() { $('#ov').classList.remove('on', 'sah', 'duel', 'gecik', 'film'); $('#ov').innerHTML = ''; if (SH) SH.kapat(); kilitle(); if (toastKuyruk.length) setTimeout(() => { if (!SH.acikMi()) toastKuyruk.splice(0).forEach((t, i) => setTimeout(() => toast(t), i * 2600)); }, 500); }
   // sahnelerin ortak durumu: hava, saat, istek, maddenin rengi, evin hâli
@@ -742,11 +761,14 @@
     // daktilo (yalnız ilk Ses cümlesi)
     const yz = m.querySelector('[data-yaz]');
     if (yz && sohbet[0].yaz) {
+      yz.parentNode.style.minHeight = yz.parentNode.offsetHeight + 'px'; // yazı dökülürken alttaki seçenekler zıplamaz
       const html = yz.innerHTML, duz = yz.textContent; let i = 0; sohbet[0].yaz = false;
       const tik = () => { if (!yz.isConnected) return; i += 2; if (SH) SH.veri({ konusT: performance.now() + 260 }); if (i >= duz.length) { yz.innerHTML = html; return; } yz.textContent = duz.slice(0, i); setTimeout(tik, 28); };
       tik();
     }
     const ch = m.querySelector('#chat'); ch.scrollTop = ch.scrollHeight;
+    gorunsun(m, m.querySelector('.choices.karar, .reps'), kararVar ? null : ch.lastElementChild);
+    if (aksamSec.acik) { const q = m.querySelector('.msec'); if (q) q.scrollIntoView({ block: 'nearest' }); }
     m.querySelectorAll('[data-s]').forEach((bt) => (bt.onclick = () => {
       const o = secenek.find((z) => z.id === bt.dataset.s);
       const r = A.sesKonus(S, tur + 1, o.id);
@@ -758,7 +780,7 @@
       ciz(); kaydet(); aksamGoster();
       if (r.istek) { SH.veri({ tep: 1, tepIyi: r.istek < 0 }); if (r.istek < 0) { SH.flas('#ffe9a0', 0.35, 0.22); LV.titres('iyi'); } else { SH.sars(3); LV.titres('kotu'); } }
     }));
-    const nk = m.querySelector('[data-x=ne]'); if (nk) nk.onclick = () => { aksamSec.acik = !aksamSec.acik; LV.titres('tik'); aksamGoster(); if (aksamSec.acik) { const q = $('#ov .msec'); if (q) q.scrollIntoView({ block: 'nearest' }); } };
+    const nk = m.querySelector('[data-x=ne]'); if (nk) nk.onclick = () => { aksamSec.acik = !aksamSec.acik; LV.titres('tik'); aksamGoster(); };
     const at = m.querySelector('[data-x=atla]');
     if (at) at.onclick = () => { sohbet.atla = true; aksamGoster(); };
     m.querySelectorAll('[data-c]').forEach((bt) => (bt.onclick = () => {
@@ -871,7 +893,7 @@
     m.querySelector('[data-a=gb]').onclick = (ev) => geriBildirim(e, ev.currentTarget);
   }
   /* ---------- paylaşım kartı ---------- */
-  const KT = window.ADX_KART, SURUM = 'v15.4', ADRES = 'tariklab.com/oyna/addicted', buyukH = (t) => duzMetin(t).toLocaleUpperCase('tr-TR').replace(/[·’]/g, (x) => (x === '·' ? '.' : "'")), kartAdres = () => buyukH(ADRES).replace(/İ/g, 'I');
+  const KT = window.ADX_KART, SURUM = 'v15.5', ADRES = 'tariklab.com/oyna/addicted', buyukH = (t) => duzMetin(t).toLocaleUpperCase('tr-TR').replace(/[·’]/g, (x) => (x === '·' ? '.' : "'")), kartAdres = () => buyukH(ADRES).replace(/İ/g, 'I');
   // son tablosu, otuz gecenin izi, sayılar
   function sonucKarti(e) {
     const n = e.sayilar, ad = duzMetin(e.baslik);
@@ -1062,7 +1084,7 @@
       m.innerHTML = `<div class="evp">${LV.portre(cid, c, 64)}</div><h2>${dil(baslik)}</h2><div class="sub">${c.ad} · ${c.rol}</div>
         <div class="chat">${gecmis.map((g, i) => `<div class="cb ${g.k} ${i >= gecmis.length - 2 ? 'nw' : ''}">${g.k === 'npc' ? `<i>${c.ad.toLocaleUpperCase('tr-TR')}</i>` : g.k === 'sen' ? '<i>SEN</i>' : ''}<span>${dil(g.t)}</span></div>`).join('')}</div>
         ${son ? `<div class="res">x${mult.toFixed(2)}</div><button class="primary">Devam</button>` : `<div class="reps big">${dugum.sec.map((o, i) => `<button class="rep" data-i="${i}">${dil(o.ad)}</button>`).join('')}</div>`}`;
-      const chEl = m.querySelector('.chat'); chEl.scrollTop = chEl.scrollHeight;
+      const chEl = m.querySelector('.chat'); chEl.scrollTop = chEl.scrollHeight; gorunsun(m, m.querySelector('.reps'), chEl.lastElementChild);
       if (son) { m.querySelector('.primary').onclick = () => bitti(mult); return; }
       m.querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => {
         const o = dugum.sec[+b.dataset.i];

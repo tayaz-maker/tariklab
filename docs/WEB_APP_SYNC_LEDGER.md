@@ -2581,6 +2581,18 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **For every session:** a separate "publication note" pull request is no longer needed to publish a merge.
 - Native follow-up: no.
 
+## 2026-12-23 — ADDICTED v15.5: the height a phone really shows
+
+- **Why:** the phone checks of v15.4 used the full screen (390x844). With Safari's bars and the portal header the game gets about 390x630, and about 844x300 sideways. Walking every screen at those sizes showed faults that the larger size had hidden.
+- **Evening:** `public/games/addicted/index.html` scrolls the evening and conversation windows until the answers or the three decisions show; before, only the top edge of "Diren" was visible at 393x626 and nothing hinted at the rest. A window that goes on below now shows a small arrow (touch screens only). Picking another substance no longer throws the window back to its top.
+- **Corrects v15.4:** `overscroll-behavior: contain` had also been set on inner lists. Chrome 144 and later apply it even when the list does not overflow, so a finger that started on a speech bubble could not scroll the window. It now sits only on the window itself.
+- **Fixed:** scrolled text showed through under the pinned "Güne başla"; the mirror cut off the character's head in character creation, after a slip and in one event; the lost-cat notice was half off screen; the first-day guide covered part of the "Karamcık Apt." board; sideways, the joystick lay over the status box and the task list over the GİR button; a two-line quote touched its frame; "Müzisyen", the energy count and the trait labels broke in two at 360 px.
+- **Notices:** a level-up notice waiting in the save came back after a reload.
+- **Unchanged:** balance, save format, texts, everything on a mouse screen (every element's box compared on fifteen screens).
+- **Publication of the earlier rounds:** v15.2 (#472) and v15.3 (#474) went live with #475 on 2026-12-23 at 00:04 UTC, v15.4 (#478) with #481 at 01:57 UTC; their own builds had been refused because the main checks ran past the 15-minute release budget.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15f.py` (in Chrome and in WebKit); thirteen of its fourteen checks fail on v15.4. All 70 event windows were opened at 360x607 and 393x626.
+- Native follow-up: no.
+
 ## 2026-12-23 — Racon Manager: living neighbourhood, drawn crew, new screens, crew fit and ten new stories
 
 - **What:** `public/games/racon/` gets a new look on every screen. The six streets are one small 3D model that lives behind the whole page: people, traffic, boats, weather, dusk and night, street plates that name the owner. Each screen looks at its own corner of it; jobs and face-offs are played in the street where they happen; the start screens (menu, nickname on the shop sign, origin, first night) use the same block.

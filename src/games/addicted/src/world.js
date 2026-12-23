@@ -760,7 +760,8 @@
     const vw = cw / kam.z, vh = ch / kam.z;
     let hx, hy;
     if (sinema) { hx = (0.5 + 0.5 * Math.sin(t * 0.035)) * (MW * T - vw); hy = 13.2 * T - vh / 2 + Math.sin(t * 0.05) * 60; }
-    else { hx = oyuncu.x - vw / 2; hy = oyuncu.y - vh / 2; }
+    // kısa telefonda (adres çubuğu açıkken) kişi biraz aşağıda durur ki binanın tabelası üstteki kutuların altında kalmasın
+    else { hx = oyuncu.x - vw / 2; hy = oyuncu.y - vh / 2 - (cw < 640 && cw < ch ? Math.max(0, Math.min(38, (700 - ch) * 0.2)) / kam.z : 0); }
     { const px = sinema ? 0 : PAYX * T, py = sinema ? 0 : PAYY * T; hx = Math.max(-px, Math.min(MW * T - vw + px, hx)); hy = Math.max(-py, Math.min(MH * T - vh + py, hy)); }
     const yum = sinema ? 0.8 : 6;
     kam.x += (hx - kam.x) * Math.min(1, dt * yum); kam.y += (hy - kam.y) * Math.min(1, dt * yum);
