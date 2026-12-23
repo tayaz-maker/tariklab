@@ -29,11 +29,11 @@
 }
 .region-map-label:hover::before { background: #1b3442eb; border-color: var(--accent); }
 .region-map-label:hover { z-index: 1; }
-.region-map-label[aria-pressed="true"] { color: #fff; text-shadow: none; z-index: 2; }
+.region-map-label[aria-pressed="true"] { color: #211505; text-shadow: none; z-index: 2; }
 .region-map-label[aria-pressed="true"]::before { background: var(--accent); border: 1px solid #fff; box-shadow: 0 0 0 3px #0b171e99, 0 3px 10px #0008; }
 .region-map-label:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; z-index: 3; }
 .region-map-label small { display: block; font-size: 12px; line-height: 1; color: #ffd9a8; }
-.region-map-label[aria-pressed="true"] small { color: #fff; }
+.region-map-label[aria-pressed="true"] small { color: #3d2a0c; }
 .region-map-north { display: inline-block; padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--text); font-weight: 700; }
 .region-map figcaption { padding: 10px 0 8px; color: var(--muted); font-size: .8rem; line-height: 1.5; }
 .region-map-earlier-home { display: block; margin-top: 6px; }

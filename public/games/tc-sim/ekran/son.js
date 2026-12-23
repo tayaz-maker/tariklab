@@ -37,6 +37,6 @@ export function sonBagla(root, state) {
   const frame = root?.querySelector?.('[data-oda="son"]');
   if (!frame) return;
   const d = evinTarifi(state);
-  sahneBagla(frame, { ...d, people: d.people.filter((p) => p.id !== "sen"), gun: 0.82, tv: false });
+  sahneBagla(frame, { ...d, people: d.people.filter((p) => p.id !== "sen"), gun: 0.93, tv: false }, { pay: [0, 60, 0, Math.round(frame.clientHeight * 0.26)] });
 }
 export const sonRengi = (state) => duvarRengi(evDonemi(state));

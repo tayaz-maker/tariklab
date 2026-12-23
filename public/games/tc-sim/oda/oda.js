@@ -17,7 +17,7 @@ import { MEKAN, mekanZemin } from "./mekan.js";
 import { createSinema } from "./sinema.js";
 
 export const THREE_URL = "/vendor/three/three-0.187.0-tcsim.min.mjs";
-const W = 5.3, Z = 4.5, H = 4.4, TH = 0.16, EX = 6, EZ = 5.5, X = W / 2, Z0 = Z / 2, RY = Math.PI / 2;
+const W = 5.3, Z = 4.5, H = 6.2, TH = 0.16, EX = 6, EZ = 5.5, X = W / 2, Z0 = Z / 2, RY = Math.PI / 2;
 const WIN = { z: -0.2, w: 1.86, h: 1.4, y: 0.9 }, DOOR = 1.92, WIN2 = 3.95;
 const QUALITY = { low: { ratio: 1, shadow: 1024, samples: 0 }, medium: { ratio: 1.5, shadow: 1536, samples: 4 }, high: { ratio: 2, shadow: 2048, samples: 4 } };
 
@@ -285,6 +285,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     shell(g, b, own, d);
     if (!set.acik) { pencere(b, own, { ...d, home: "set" }, true); g.add(manzara.mesh); }
     set.kur(b, {
+      levha: d.levha || "",
       kagit: (key, make) => { const name = `m-${key}`; M[name] ??= new T.MeshStandardMaterial({ roughness: 0.8, map: tex(name, make) }); return name; },
       zemin: (key, make, w, z, x, y, zz, rep) => { const m = new T.Mesh(plane(w, z), new T.MeshStandardMaterial({ map: tex(`z-${key}`, make, rep), roughness: 0.92 })); m.rotation.x = -RY; m.position.set(x, y + 0.002, zz); m.receiveShadow = true; g.add(m); },
     });
@@ -374,7 +375,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   // ---- light and frame ----
   function applyLight(g) {
     light = isikAt(g, { grey: desc?.weather === "acik" ? 0 : desc?.weather === "bulut" ? 0.55 : 0.8, winter: mevsimOf(desc?.month || 1) === "kis" ? 1 : 0 });
-    sun.color.set(light.sun); sun.intensity = light.si; sun.position.set(...light.at); sky.color.set(light.sky); sky.groundColor.set(light.up); sky.intensity = light.ki; scene.environmentIntensity = light.en;
+    sun.color.set(light.sun); sun.intensity = light.si * (desc?.set?.acik ? 0.66 : 1); sun.position.set(...light.at); sky.color.set(light.sky); sky.groundColor.set(light.up); sky.intensity = light.ki; scene.environmentIntensity = light.en;
     avize.intensity = desc?.set?.acik ? 0 : light.avize; scene.background = (gok ??= new T.Color()).copy(manzara.U.uLow.value).multiplyScalar(0.9 - light.night * 0.84); fill.intensity = light.fi * (desc?.set?.acik ? 1.6 : 1); avize.color.set(light.avizeRenk); lamp.intensity = light.lamp; lamp.position.set(...lampAt); M.abajur.emissiveIntensity = 0.06 + light.lamp * 0.16; manzara.light(light);
     { const clear = desc?.weather === "acik" ? 1 : 0.12, ic = desc && !desc.set?.acik ? 1 : 0, [x, y, z] = light.at, q = sun.target.position, l = Math.hypot(q.x - x, q.y - y, q.z - z); huzme.material.uniforms.dir.value = [(q.x - x) / l, (q.y - y) / l, (q.z - z) / l]; huzme.material.uniforms.tone.value.set(light.sun); huzme.material.uniforms.guc.value = light.si * 0.0028 * clear * ic * (1 - light.night); toz.material.uniforms.tone.value.set(light.sun); toz.material.uniforms.guc.value = (0.1 + light.si * 0.03 * clear) * ic * (1 - light.night * 0.6); huzme.visible = toz.visible = ic > 0; } M.tul.emissiveIntensity = 0.26 * (1 - light.night * 0.9);
     shadowsDirty = true;
@@ -446,7 +447,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   function setState(d) {
     const first = !desc, moved = first || desc.home !== d.home; desc = { ...d, set: MEKAN[d.home] || null, weather: d.weather || havaOf(d.year, d.month, d.week, d.city), donem: d.donem };
     manzara.set({ city: desc.city, donem: desc.donem, season: mevsimOf(desc.month), weather: desc.weather });
-    const key = JSON.stringify([desc.donem, desc.home, desc.owned, desc.lifestyle, desc.bills, desc.icra, desc.diploma, desc.studying, Boolean(desc.job), desc.baby, desc.kids, desc.married, desc.boxes, desc.couple, desc.cat, desc.year < 1996, desc.year < 2004, desc.year < 2006, desc.year >= 2008]);
+    const key = JSON.stringify([desc.donem, desc.home, desc.levha, desc.owned, desc.lifestyle, desc.bills, desc.icra, desc.diploma, desc.studying, Boolean(desc.job), desc.baby, desc.kids, desc.married, desc.boxes, desc.couple, desc.cat, desc.year < 1996, desc.year < 2004, desc.year < 2006, desc.year >= 2008]);
     const leaf = tex(`yaprak|${desc.leaf.day}|${desc.leaf.month}`, () => D.takvim(desc.leaf.day, desc.leaf.month));
     if (key !== buildKey) { buildKey = key; kur(desc); roomKey = key; roomSet = Boolean(desc.set); shadowsDirty = true; }
     if (M.takvim) { M.takvim.map = leaf; M.takvim.needsUpdate = true; }

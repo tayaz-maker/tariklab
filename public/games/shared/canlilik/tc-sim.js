@@ -8,8 +8,8 @@
   if (!C) return;
   C.start({
     id: "tc-sim",
-    theme: "light",
-    accent: "#c8161d",
+    theme: "dark",
+    accent: "#f1c47e",
     metrics: [
       { sel: ".life-status > div:nth-child(2) dd", id: "kasa" },
       { sel: '.beden [data-olcu="enerji"]', id: "enerji" },

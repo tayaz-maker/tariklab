@@ -70,7 +70,8 @@ function etiketle(label) {
   const [ad, ...ek] = String(label).split(" · ");
   return { ad, ek: ek.map((part) => { const n = SAYI[/^(\p{L}+) (?:aktivite|activit)/u.exec(part.toLowerCase())?.[1]]; return n ? soz(`${n} işlik vakit`, `${n} ${n === 1 ? "slot" : "slots"} of your week`, `${n} ${n === 1 ? "miejsce" : "miejsca"} w tygodniu`) : part; }) };
 }
-const kalan = (text) => String(text || "").split(" · ").filter((part) => part && !/[+−]\d|^₺\d.* (?:al|öde)$/.test(part)).join(" · ");
+const SONRA = () => soz("Etkisi sonra çıkar", "You will see the effect later", "Skutek poznasz później");
+const kalan = (text) => String(text || "").split(" · ").map((part) => (part === "Bağlam değişir" ? SONRA() : part)).filter((part) => part && !/[+−]\d|^₺\d.* (?:al|öde)$/.test(part)).join(" · ");
 
 /**
  * `parts` holds what the page already worked out in the language on screen:

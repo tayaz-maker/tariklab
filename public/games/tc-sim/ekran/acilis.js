@@ -48,7 +48,7 @@ const secenek = (list) => list.map(([value, label]) => `<option value="${value}"
 export function kurulumHtml({ slots, active, seed }) {
   const full = slots.some((s) => !s.empty), free = slots.find((s) => s.empty)?.slot ?? active;
   return cerceve(`<form id="new-game-form" class="kurulum" autocomplete="off">
-      <div class="kurulum-kim"><span class="vesika" data-yuz></span><label>${soz("Adın", "Your name", "Twoje imię")}<input name="name" maxlength="40" value="Derya" required autocapitalize="words" enterkeyhint="done" /></label><button type="button" class="button zar" id="zar-at" aria-label="${soz("Rastgele biri", "Someone at random", "Losowa osoba")}">${ikon("zar")}</button></div>
+      <div class="kurulum-kim"><span class="vesika" data-kendin></span><label>${soz("Adın", "Your name", "Twoje imię")}<input name="name" maxlength="40" value="Derya" required autocapitalize="words" enterkeyhint="done" /></label><button type="button" class="button zar" id="zar-at" aria-label="${soz("Rastgele biri", "Someone at random", "Losowa osoba")}">${ikon("zar")}</button></div>
       <p class="adas" data-adas hidden></p>
       <fieldset class="secim"><legend class="gizli">${soz("Kimliğin", "Who you are", "Kim jesteś")}</legend>${KIMLIK.map(([value, label]) => `<label><input type="radio" name="gender" value="${value}"${value === "unspecified" ? " checked" : ""} /><span>${sec(label)}</span></label>`).join("")}</fieldset>
       <label>${soz("Hangi yılda başlasın?", "Which year does it start?", "W którym roku się zaczyna?")}<select name="eraId">${secenek(YILLAR)}</select></label>
@@ -69,7 +69,10 @@ export function acilisBagla(root, { life = null } = {}) {
   const frame = root?.querySelector?.('[data-oda="acilis"]'), wrap = root?.querySelector?.(".acilis");
   if (!frame || !wrap?.style) return;
   const leaf = root.querySelector("[data-yaprak]"), form = root.querySelector("#new-game-form");
-  const goster = (state) => { const d = evinTarifi(state); d.gun = Math.max(d.gun, 0.24); wrap.style.setProperty("--duvar", duvarRengi(d.donem)); document.querySelector('meta[name="theme-color"]')?.setAttribute("content", duvarRengi(d.donem)); leaf.innerHTML = yaprakIc(state.time.date || `${state.time.year}-01-01`); sahneBagla(frame, d); };
+  const goster = (state) => { const d = evinTarifi(state); d.gun = form ? 0.62 : 0.9; wrap.style.setProperty("--duvar", duvarRengi(d.donem)); leaf.innerHTML = yaprakIc(state.time.date || `${state.time.year}-01-01`); sahneBagla(frame, d, { pay: olc() }); };
+  // Words on the left (or below, on a phone); the room is framed in the rest.
+  const olc = () => { const r = frame.getBoundingClientRect(), k = root.querySelector(".start-card").getBoundingClientRect(), h = root.querySelector(".acilis-ad").getBoundingClientRect(); return matchMedia("(min-width: 861px)").matches ? [Math.max(0, k.right - r.left - 30), 40, 0, 0] : [0, form ? 20 : Math.max(0, h.bottom - r.top - 26), 0, Math.max(0, r.bottom - k.top)]; };
+  window.addEventListener("resize", () => { if (frame.isConnected) sahne.pay(...olc()); });
   if (!form) {
     if (life) { goster(life); return; }
     // Nobody lives here yet: the same room passes through the years.
@@ -79,7 +82,7 @@ export function acilisBagla(root, { life = null } = {}) {
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) donen = setInterval(() => { if (!frame.isConnected) return clearInterval(donen); if (!document.hidden && sahne.canli) next(); }, 7000);
     return;
   }
-  const alan = (name) => form.elements[name], face = root.querySelector("[data-yuz]"), adas = root.querySelector("[data-adas]"), note = root.querySelector("#scenario-preview"), seedBox = root.querySelector("#scenario-seed-wrap");
+  const alan = (name) => form.elements[name], face = root.querySelector("[data-kendin]"), adas = root.querySelector("[data-adas]"), note = root.querySelector("#scenario-preview"), seedBox = root.querySelector("#scenario-seed-wrap");
   let own = false, timer = 0;
   const guncelle = () => {
     const o = okunan(form), state = createNewGame({ ...o, now: "2027-01-01T00:00:00Z" }), known = ADASLAR[o.name.split(" ")[0]];

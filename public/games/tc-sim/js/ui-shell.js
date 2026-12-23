@@ -75,6 +75,7 @@ export function bindLifeShell(root, view, language = "tr", storage = window.loca
   writePreference(storage, { lastView: view });
   // The persistent language host is only used on the title and setup screens.
   const languageHost = doc.querySelector("#tc-sim-language"); if (languageHost) languageHost.hidden = true;
+  const tab = root.querySelector(".sekmeler .is-on"); if (tab?.parentElement) tab.parentElement.scrollLeft = tab.offsetLeft - (tab.parentElement.clientWidth - tab.offsetWidth) / 2; // the open tab is always in sight
   const nav = root.querySelector(".side-nav"), frame = root.querySelector(".game-frame"), content = nav?.querySelector(".nav-secondary"), toggle = nav?.querySelector(".nav-more");
   if (!nav || !frame || !content || !toggle) return;
   const element = (tag, className, text) => { const el = doc.createElement(tag); if (className) el.className = className; if (text) el.textContent = text; return el; };

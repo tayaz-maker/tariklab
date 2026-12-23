@@ -13,6 +13,7 @@ import { isServing } from "../js/askerlik.js?v=10";
 import { currentDistrict } from "../js/locations.js?v=10";
 import { childAge } from "../js/parenthood.js?v=10";
 import { DONEM, donemOf } from "../oda/donem.js?v=10";
+import { binaLevhasi, oturulanBina } from "./bina.js?v=10";
 import { cocukGorunumu, gorunumOf, oyuncuGorunumu } from "./gorunum.js?v=10";
 import { portreCizeni } from "./portre.js?v=10";
 import { tarihParca } from "./dil.js?v=10";
@@ -62,7 +63,7 @@ export function evinTarifi(state) {
   for (const p of people) { if (used.has(p.at)) p.at = ["masa1", "masa2", "sofa0", "pencere", "kapi"].find((k) => !used.has(k)) || "kapi"; if (p.at.startsWith("masa") && ["orgu", "gazete"].includes(p.pose)) p.pose = "cay"; used.add(p.at); }
   const debts = state.wealth?.debts?.length || 0, late = (state.finances?.arrears || 0) > 0, date = tarihParca(t.date || `${t.year}-01-01`);
   return {
-    donem, home, year: t.year, month: t.month, week: t.weekOfMonth, city: currentDistrict(state)?.city || "istanbul",
+    donem, home, levha: oturulanBina(state) < 0 ? "" : binaLevhasi(oturulanBina(state)), year: t.year, month: t.month, week: t.weekOfMonth, city: currentDistrict(state)?.city || "istanbul",
     lifestyle: YASAM[state.wealth?.lifestyle] ?? 0, owned: (state.wealth?.durables || []).map((d) => d.id || d), bills: late ? 4 : Math.min(3, 1 + debts), icra: (state.openCases || []).some((c) => c.type === "icra" && c.status !== "resolved"),
     diploma: Boolean(state.education?.fields?.length), studying: Boolean(state.education?.active), job: state.career?.jobId || "", baby: kids.some((k) => k.age < 2), kids: kids.some((k) => k.age >= 2 && k.age < 12),
     married: Boolean(state.household?.union?.marriedSince), couple: together, armchair: home === "family" || home === "own", boxes: (state.household?.history || []).some((h) => /move|home/.test(h.kind || "") && t.absoluteWeek - h.week < 3),
@@ -111,7 +112,7 @@ async function yukle() {
   if (choice === "resim" || (choice !== "3b" && !hasGraphicsCard())) { durum = "resim"; return; }
   durum = "yukleniyor";
   try {
-    await document.fonts?.load("900 40px Besley").catch(() => {});
+    await Promise.all(["900 40px Besley", "800 40px Archivo"].map((f) => document.fonts?.load(f).catch(() => {})));
     const { createOda } = await import(new URL("../oda/oda.js?v=10", import.meta.url).href);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     oda = await createOda({ host: kap, still, force: choice === "3b", onLost: () => { portreCizeni(null); oda?.destroy(); oda = null; durum = "resim"; kap.dataset.sahne = "resim"; haber(); }, onFrame: kare });

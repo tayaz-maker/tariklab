@@ -18,13 +18,14 @@ import { gameDateLabel } from "./game-date.js?v=10";
 import { snapshotJobStart, buildJobStartOutcome } from "./job-start-outcome.js?v=10";
 import { renderJobStartOutcome, bindJobStartOutcome, jobOutcomeText } from "./job-start-outcome-ui.js?v=10";
 import { bindLifeShell, renderAreaBar, renderNavigation, renderTabs, restoreLastView, resetLifeShell, toggleMenu } from "./ui-shell.js?v=10";
+import { binaAdi, ilanBinasi, mulkBinasi, oturulanBina } from "../ekran/bina.js?v=10";
 import { evBagla, evEkrani, kimlik, yapragiKopar, yaprak } from "../ekran/ev.js?v=10";
 import { kararlarHtml } from "../ekran/kararlar.js?v=10";
 import { olayMetni } from "../ekran/metin.js?v=10";
 import { olayBagla, olayHtml, olayKapanir, secimEtkileri } from "../ekran/olay.js?v=10";
 import { arkaYuz, ayTakvimi } from "../ekran/arka-yuz.js?v=10";
 import { dur, rutinKalan, rutinOku, rutinUygula, rutinYaz } from "../ekran/oner.js?v=10";
-import { duvarRengi, evDonemi, fonYolu, sahne, sahneTercihi, sahneTercihiYaz, sahneYenile } from "../ekran/sahne.js?v=10";
+import { duvarRengi, evDonemi, fonYolu, kucukYol, sahne, sahneTercihi, sahneTercihiYaz, sahneYenile } from "../ekran/sahne.js?v=10";
 import { etkiHtml, etkiler, kararKarti } from "../ekran/karar.js?v=10";
 import { ikon } from "../ekran/ikon.js?v=10";
 import { yasamOzeti, yilKarari, yilSeridi } from "../ekran/yil.js?v=10";
@@ -675,7 +676,7 @@ function renderDashboard(surface = "dashboard") {
       <section class="panel"><div class="panel-head"><h2>Hedefler</h2><span>${depth.goals.length}</span></div>${depth.goals.map((goal) => olcer(`${goal.priority ? `${escapeText(PRIORITY_OPTIONS[goal.priority])}: ` : ""}${escapeText(goal.label)}`, Math.round(goal.progress), { yazi: `%${Math.round(goal.progress)}` }).replace("body-row", "body-row hedef-satiri")).join("") || `<p class="empty">Şu anda ayrı bir orta vadeli hedef yok.</p>`}</section>
       <section class="panel"><div class="panel-head"><h2>${soz("Hayatının kolları", "The strands of your life", "Wątki twojego życia")}</h2></div>${Object.values(depth.arcs).filter((arc) => arc.stage !== "start" || arc.unresolvedIssue).slice(0, 8).map((arc) => `<p class="open-case"><b>${escapeText(phraseText(LIFE_ARC_LABELS[arc.id][0]))}: ${escapeText({ development: soz("ilerliyor", "moving on", "w toku"), tension: soz("gergin", "tense", "napięcie"), crisis: soz("zor günler", "hard days", "trudne dni"), turning: soz("dönüm noktası", "turning point", "punkt zwrotny"), outcome: soz("sonuçlandı", "settled", "zakończone"), start: soz("başlangıç", "beginning", "początek") }[arc.stage])}</b><span>${escapeText(arc.unresolvedIssue || arc.opportunities[0] || "Süreç açık")}</span></p>`).join("") || `<p class="empty">${soz("Birkaç hafta yaşa, burası dolar.", "Live a few weeks and this fills up.", "Przeżyj kilka tygodni, a to się zapełni.")}</p>`}</section>
       ${depth.echoes.length ? `<p class="result">${soz("Peşini bırakmayan karar", "A decision that follows you", "Decyzja, która wraca")}: ${escapeText(yankiAdi(depth.echoes.at(-1)))}</p>` : ""}</section>`;
-  if (surface === "decisions") return screenHead("decisions") + `<section class="panel week-panel"><div class="panel-head"><h2>Zamanını nasıl kullandın?</h2><span>${escapeText(bankText(window.tlabI18n?.getLang?.() || "tr", `${remaining} işe vaktin var`, `Time for ${remaining} more`, `Czas na ${remaining} więcej`))}</span></div>${partnerFileLine()}${workplaceFileNote()}${riskFileLine()}${askerFileLine()}${icraFileLine()}${weekPlanHtml.top}<div class="decisions">${kararlarHtml(getAvailableDecisions(state), {
+  if (surface === "decisions") return screenHead("decisions") + `<section class="panel week-panel"><div class="panel-head"><h2>Zamanını nasıl kullandın?</h2><span>${escapeText(bankText(window.tlabI18n?.getLang?.() || "tr", `${remaining} işe vaktin var`, `Time for ${remaining} more`, `Czas na ${remaining} więcej`))}</span></div>${partnerFileLine()}${workplaceFileNote()}${riskFileLine()}${askerFileLine()}${icraFileLine()}${weekPlanHtml.top}<div class="decisions">${kararlarHtml(getAvailableDecisions(state), { yer: (card) => kucukYol(state, card),
         check: (decision) => canApplyDecision(state, decision.id), text: escapeText, money, tags: (decision) => renderDecisionTags(decision.id),
       })}</div>${weekPlanHtml.more}${renderResult("Bu haftanın kararlarını ver veya zamanı ilerlet.")} </section>`;
   const waiting = inboxCases(state).length;
@@ -779,7 +780,8 @@ function renderHomes() {
     const payment = amortizedPayment(price - down, MORTGAGE_TERMS.rateBps, MORTGAGE_TERMS.months);
     return `${money(down)} · ${MORTGAGE_TERMS.months} × ${money(payment)} · ${mortgageText("note", lang)}`;
   };
-  const properties = [...state.wealth.properties.flatMap((p) => [wealthButton("property-sell", p.id, p.occupancy === "owner" ? "Evini sat" : "Aldığın evi sat", `Değer ${money(p.currentValue)}`), ...(p.occupancy === "owner" ? [] : [wealthButton(p.occupancy === "rental" ? "property-vacant" : "property-rent", p.id, p.occupancy === "rental" ? "Boş bırak" : "Kiraya ver", p.occupancy === "rental" ? "Kira kesilir" : "Aylık kira başlar")])]), wealthButton("property-owner", "cash", "Ev al", money(480000), state.finances.balance < 480000 || state.wealth.properties.some((p) => p.occupancy === "owner")), wealthButton("property-owner", "mortgage", "Ev al, borçla", mortgageQuote(480000), state.finances.balance < 144000 || state.wealth.properties.some((p) => p.occupancy === "owner")), wealthButton("property-rental", "cash", "Kiraya vereceğin evi al", money(420000), state.finances.balance < 420000 || state.wealth.properties.some((p) => p.occupancy === "rental")), wealthButton("property-rental", "mortgage", "Kiraya vereceğin evi borçla al", mortgageQuote(420000), state.finances.balance < 126000 || state.wealth.properties.some((p) => p.occupancy === "rental"))].join("");
+  const offer = (kind) => binaAdi(ilanBinasi(state.time.absoluteWeek, kind));
+  const properties = [...state.wealth.properties.flatMap((p) => [wealthButton("property-sell", p.id, p.occupancy === "owner" ? "Evini sat" : "Aldığın evi sat", `${binaAdi(mulkBinasi(p))} · Değer ${money(p.currentValue)}`), ...(p.occupancy === "owner" ? [] : [wealthButton(p.occupancy === "rental" ? "property-vacant" : "property-rent", p.id, p.occupancy === "rental" ? "Boş bırak" : "Kiraya ver", p.occupancy === "rental" ? "Kira kesilir" : "Aylık kira başlar")])]), wealthButton("property-owner", "cash", "Ev al", `${money(480000)} · ${offer("owner")}`, state.finances.balance < 480000 || state.wealth.properties.some((p) => p.occupancy === "owner")), wealthButton("property-owner", "mortgage", "Ev al, borçla", `${offer("owner")} · ${mortgageQuote(480000)}`, state.finances.balance < 144000 || state.wealth.properties.some((p) => p.occupancy === "owner")), wealthButton("property-rental", "cash", "Kiraya vereceğin evi al", `${money(420000)} · ${offer("rental")}`, state.finances.balance < 420000 || state.wealth.properties.some((p) => p.occupancy === "rental")), wealthButton("property-rental", "mortgage", "Kiraya vereceğin evi borçla al", `${offer("rental")} · ${mortgageQuote(420000)}`, state.finances.balance < 126000 || state.wealth.properties.some((p) => p.occupancy === "rental"))].join("");
 
   const activeCommute = currentCommuteExplanation();
   const housing = getMonthlySummary(state).housingBreakdown;
@@ -793,7 +795,8 @@ function renderHomes() {
     const commute = getCommuteExplanation(home.id, state.career.jobId, state);
     return `<li><details class="option-card ${current ? "is-current" : ""}"><summary>${satir({ simge: "kira", ad: escapeText(home.title), alt: escapeText(home.district), son: money(Math.round(home.monthlyCost * locationCosts(state).rent)), sonAlt: current ? "Burada yaşıyorsun" : soz("ayda", "a month", "miesięcznie") })}</summary><div><dl><div><dt>Mahremiyet</dt><dd>${lifeLabel(home.privacy)}</dd></div><div><dt>İşe ulaşım</dt><dd>${escapeText(commute.label)}</dd></div><div><dt>Haftalık ulaşım</dt><dd>${escapeText(commute.detail)}</dd></div><div><dt>Taşınma</dt><dd>${money(cost)}</dd></div></dl><button class="button" data-move-home="${home.id}" ${disabled ? "disabled" : ""}>${current ? "Burada yaşıyorsun" : affordable ? "Taşın" : "Para yetersiz"}</button></div></details></li>`;
   };
-  return screenHead("home") + kunye({ simge: owned.length ? "anahtar" : "kira", baslik: owned.length ? soz("Kendi evin", "Your own home", "Twój własny dom") : escapeText(here.title), alt: `${escapeText(activeCommute.label)}: ${escapeText(activeCommute.detail)}`, tutar: money(housing.total), tutarAlt: soz("ayda", "a month", "miesięcznie") }) + `
+  const flat = state.household?.semt?.holdings?.find((h) => h.occupancy === "live"); // a flat in one of the named buildings
+  return screenHead("home") + kunye({ simge: owned.length ? "anahtar" : "kira", baslik: owned.length || flat?.mode === "owned" ? soz("Kendi evin", "Your own home", "Twój własny dom") : flat ? soz("Kiralık evin", "Your rented flat", "Twoje wynajęte mieszkanie") : escapeText(here.title), alt: `${oturulanBina(state) < 0 ? "" : `<b>${escapeText(binaAdi(oturulanBina(state)))}</b><br>`}${escapeText(activeCommute.label)}: ${escapeText(activeCommute.detail)}`, tutar: money(housing.total), tutarAlt: soz("ayda", "a month", "miesięcznie") }) + `
     ${housing.partnerContribution || housing.familyContribution ? `<p class="context-note">${housing.partnerContribution ? `Ortak gider +${money(housing.householdExtra)} · Partner payı −${money(housing.partnerContribution)}` : ""}${housing.familyContribution ? ` Konut ${money(housing.base)} · Aile katkısı ${money(housing.familyContribution)}` : ""}</p>` : ""}
     ${renderHouseholdContext()}
     <p class="context-note">${escapeText(PRIVACY_CONTEXT)}</p>
@@ -816,8 +819,12 @@ function wealthButton(action, value, label, detail, disabled = false) {
   // A price leads its row: it stands at the end of the line, the rest explains it.
   const [first, ...rest] = String(detail).split(" · "), priced = rest.length > 0 && /^[−-]?(₺\s?)?[\d.,]+\s?(TL|YTL|₺|zł)?( \((?:eski|old|stare)\))?( peşin)?$/.test(first);
   const shortOfCash = /gerekiyor|Yeterli para/.test(reason);
-  const lines = [priced ? rest.join(" · ") : detail, disabled || !availability.ok ? (shortOfCash && priced ? soz("Paran yetmiyor", "Not enough money", "Za mało pieniędzy") : reason) : ""].filter(Boolean);
-  return `<button class="button wealth-action${priced ? " fiyatli" : ""}" data-wealth-action="${action}" data-wealth-value="${escapeText(value)}" ${disabled || !availability.ok ? "disabled" : ""} title="${escapeText(reason)}"><strong>${escapeText(label)}</strong>${priced ? `<b class="fiyat">${escapeText(first)}</b>` : ""}<small>${lines.map(escapeText).join(" · ")}</small></button>`;
+  // What it does to the body and how long it takes are labels, the same ones as on a decision.
+  const parts = (priced ? rest : String(detail).split(" · ")), time = parts.map((part) => /^Karar (\d+)$/.exec(part.trim())?.[1]).find(Boolean), effects = etkiler(parts.filter((part) => /^(?:enerji|stres|sağlık) [+−-]\d/i.test(part.trim())).join(" · "));
+  const chips = etkiHtml(effects, money, 4) + (time && effects.length ? `<span class="etki">${soz(`${time} işlik vakit`, `${time} ${time === "1" ? "slot" : "slots"} of your week`, `${time} ${time === "1" ? "miejsce" : "miejsca"} w tygodniu`)}</span>` : "");
+  const plain = chips ? parts.filter((part) => !/^Karar \d+$/.test(part.trim()) && !/^(?:enerji|stres|sağlık) [+−-]\d/i.test(part.trim())).join(" · ") : parts.join(" · ");
+  const lines = [plain, disabled || !availability.ok ? (shortOfCash && priced ? soz("Paran yetmiyor", "Not enough money", "Za mało pieniędzy") : reason) : ""].filter(Boolean);
+  return `<button class="button wealth-action${priced ? " fiyatli" : ""}" data-wealth-action="${action}" data-wealth-value="${escapeText(value)}" ${disabled || !availability.ok ? "disabled" : ""} title="${escapeText(reason)}"><strong>${escapeText(label)}</strong>${priced ? `<b class="fiyat">${escapeText(first)}</b>` : ""}${lines.length ? `<small>${lines.map(escapeText).join(" · ")}</small>` : ""}${chips ? `<span class="etkiler">${chips}</span>` : ""}</button>`;
 }
 
 function renderFinance() {
@@ -1268,7 +1275,7 @@ function render() {
         ${terminal ? "" : `<button type="button" class="geri" data-view="dashboard" aria-label="${escapeText(bankText(language, "Eve dön", "Back home", "Wróć do domu"))}">${ikon("geri")}</button>`}
         ${kimlik(state, activeView === "character", terminal)}
         ${renderLifeStatus(state, { worth: netWorth(state), remaining: Math.max(0, getWeeklyActivityLimit(state) - state.weekly.used), money, language })}
-        <div class="top-meta"><span data-meta="calendar">${escapeText(gameDateLabel(state))} · H${state.time.weekOfMonth}</span><span data-meta="location">${escapeText(currentDistrict(state) ? `${CITIES[currentDistrict(state).city]} / ${currentDistrict(state).name}` : state.player.city)}</span></div>
+        <div class="top-meta"><span data-meta="calendar">${escapeText(gameDateLabel(state))} · H${state.time.weekOfMonth}</span><span data-meta="location">${oturulanBina(state) < 0 || terminal ? "" : `${escapeText(binaAdi(oturulanBina(state)))}, `}${escapeText(currentDistrict(state) ? `${CITIES[currentDistrict(state).city]} / ${currentDistrict(state).name}` : state.player.city)}</span></div>
       </header>
       <div class="game-body"><section class="workspace" data-screen="${terminal ? "son" : activeView}">${workspace}</section></div>
       ${terminal ? "" : renderAreaBar(activeView, language, { finance: state.finances.arrears > 0 })}
