@@ -31,7 +31,9 @@ localStorage.setItem("tariklab::racon:gorunum", JSON.stringify({ kip: "canli" })
 ```
 
 A lost graphics context falls back to the plain map at once. Slow devices lower the resolution, then
-drop shadows, then redraw only on change. Motion follows two rules: page elements animate only
+drop shadows, then redraw only on change. Where the browser has no graphics card at all and the player
+still picks the 3D view, it starts in that last state (`tercih.yavas`): low resolution, no shadows, still
+people, and the camera arrives in one step. Browser checks run in this state too. Motion follows two rules: page elements animate only
 `transform` and `opacity`, and `prefers-reduced-motion` stops camera flights, fireworks and card motion.
 
 ## Rules worth knowing before changing numbers (`---- DENGE ----` in `index.html`)

@@ -20,6 +20,7 @@
   var an = null;
   var son = null;
   var tur = 0;
+  var yavas = false; // drawn by the processor, not by a graphics card
   var oynayan = null;
   var degisti = function () {};
   var secildi = function () {};
@@ -34,8 +35,9 @@
   function az() {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
-  /** Can this device draw the block at a sane speed? Software WebGL says no. */
+  /** Can this device draw the block at a sane speed? Software WebGL says no, unless the player asks for it. */
   function uygun() {
+    yavas = false;
     if (tercih.kip === "sade") return false;
     var n = window.navigator || {};
     var zorla = tercih.kip === "canli";
@@ -48,7 +50,8 @@
       var ad = d ? String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)) : "";
       var b = g.getExtension("WEBGL_lose_context");
       if (b) b.loseContext();
-      return zorla || !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(ad);
+      yavas = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(ad);
+      return zorla || !yavas;
     } catch {
       return false;
     }
@@ -94,7 +97,7 @@
       .then(function (mod) {
         return mod.ac({
           kap: document.getElementById("mh-kap"),
-          tercih: { saat: tercih.saat || "akar" },
+          tercih: { saat: tercih.saat || "akar", yavas: yavas },
           iptal: function () { return benim !== tur; },
           olay: function (ad, deger) {
             if (ad === "kayip") {

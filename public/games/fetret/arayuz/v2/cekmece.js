@@ -1,8 +1,11 @@
 // FETRET arayüz v2: panel kabuğu. Telefonda (< 600 px) alt çekmece: kapalı, yarım, tam; tutamakla sürüklenir.
 // Tablet ve masaüstünde aynı öğe sağda sabit paneldir; yatay telefonda sağda dar şerittir (05-ui-kilavuzu §8.1).
-// Çekmece durumu `data-cekmece` özniteliğindedir; boylar v2.css'te. Azaltılmış harekette geçişler kapanır.
+// Çekmece durumu `data-cekmece` özniteliğindedir; boylar oyun.css'te. Azaltılmış harekette geçişler kapanır.
+// Masaüstünde sekmeler panelin sağ kenarında dik bir raydır; panel başlığındaki düğmeyle içerik kapanır, yalnız ray kalır
+// ve harita genişler (`data-dar`). Raydan bir sekme seçince panel yeniden açılır.
 
 import { h } from "./dom.js";
+import { odagiGeriVer } from "./ipucu.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { DAHA, SEKMELER } from "./sekme.js";
 import { m } from "./metin.js";
@@ -19,18 +22,35 @@ export function cekmeceKur(sekmeler) {
     { type: "button", class: "v2-tutamak", "aria-label": m("cekmece.tutamak"), "aria-expanded": "false", "aria-controls": sekmeler.govde.id, "data-is": "tutamak" },
     h("span", { class: "v2-tutamak-cizgi", "aria-hidden": "true" }),
   );
+  const masaustu = () => window.matchMedia("(min-width: 1024px) and (min-height: 480.02px)").matches;
+  const dar = () => kok.dataset.dar === "1" && masaustu();
+  function darAyarla(evet) {
+    if (evet) kok.dataset.dar = "1";
+    else delete kok.dataset.dar;
+    if (!evet) sekmeler.tazele();
+  }
+  const daralt = h("button", {
+    type: "button",
+    class: "dgm dgm-simge v2-panel-daralt",
+    "aria-label": m("cekmece.daralt"),
+    "data-is": "panel-daralt",
+    onclick: () => {
+      darAyarla(true);
+      sekmeler.sekmeCubugu.querySelector('[aria-selected="true"]')?.focus();
+    },
+  }, ikon("ileri"));
   const kapat = h("button", { type: "button", class: "dgm dgm-simge v2-cekmece-kapat", "aria-label": m("cekmece.kapat"), "data-is": "cekmece-kapat", onclick: () => kapatVeDon() }, ikon("asagi"));
 
   const kok = h(
     "aside",
     { class: "v2-panel", "data-cekmece": durum, "aria-label": m("sekme.liste"), "data-is": "panel" },
-    h("div", { class: "v2-panel-ust" }, tutamak, sekmeler.baslik, kapat),
+    h("div", { class: "v2-panel-ust" }, sekmeler.bant, tutamak, sekmeler.baslik, daralt, kapat),
     sekmeler.sekmeCubugu,
     sekmeler.govde,
   );
 
-  /** Panel ekranda mı: telefonda çekmece kapalıyken içi görünmez. */
-  const gorunurMu = () => durum !== "kapali" || !telefon();
+  /** Panel ekranda mı: telefonda çekmece kapalıyken, masaüstünde yalnız ray dururken içi görünmez. */
+  const gorunurMu = () => (durum !== "kapali" || !telefon()) && !dar();
 
   function ayarla(yeni) {
     if (!DURUMLAR.includes(yeni)) return;
@@ -95,8 +115,12 @@ export function cekmeceKur(sekmeler) {
     if (!telefon() || !odakIcerde) return;
     const etkin = sekmeler.etkin();
     const hedef = SEKMELER.find((s) => s.id === etkin)?.telefon ? etkin : DAHA;
-    document.querySelector(`.v2-alt-dugme[data-sekme="${hedef}"]`)?.focus();
+    odagiGeriVer(document.querySelector(`.v2-alt-dugme[data-sekme="${hedef}"]`));
   }
+
+  sekmeler.sekmeCubugu.addEventListener("click", (e) => {
+    if (dar() && e.target.closest('[role="tab"]')) darAyarla(false);
+  });
 
   kok.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && telefon() && durum !== "kapali") kapatVeDon();
@@ -105,7 +129,7 @@ export function cekmeceKur(sekmeler) {
   // Ekran düzeni değişince (döndürme, pencere boyu) inert durumu yeniden değerlendirilir. Dinleyiciler pencereye
   // bağlıdır: oyun kaldırılınca `sorgulariBirak` ile çözülür, yoksa her yeni oyun eskisinin panelini bellekte tutar.
   const duzenDegisti = () => ayarla(durum);
-  const sorgular = ["(max-width: 599.98px)", "(max-height: 480px) and (orientation: landscape)"].map((s) => window.matchMedia(s));
+  const sorgular = ["(max-width: 599.98px)", "(max-width: 1023.98px)", "(max-height: 480px) and (orientation: landscape)"].map((s) => window.matchMedia(s));
   for (const q of sorgular) q.addEventListener("change", duzenDegisti);
   const sorgulariBirak = () => {
     for (const q of sorgular) q.removeEventListener("change", duzenDegisti);

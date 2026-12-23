@@ -118,7 +118,7 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
   if (document.fonts?.load) await Promise.race([Promise.all([document.fonts.load('60px "Racon Afis"', "ABC"), document.fonts.load('60px "Racon Afis"', "ĞŞİ")]), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
   if (iptal()) return null;
   const mobil = matchMedia("(pointer: coarse)").matches;
-  const s = sahneKur({ THREE, kap, G, kalite: { oran: mobil ? 1.6 : 2, golgeBoy: mobil ? 1024 : 2048, golge: tercih.golge !== false } });
+  const s = sahneKur({ THREE, kap, G, kalite: { oran: mobil ? 1.6 : 2, golgeBoy: mobil ? 1024 : 2048, golge: tercih.golge !== false && !tercih.yavas } });
   const { rig, u, sahipR, sokakV } = s;
   const c = canliKur({ THREE, sahne: s.sahne, u, G: s.G, sokakV });
   const farlar = new THREE.Points(c.farlar.geo, s.hale.material);
@@ -224,7 +224,7 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
   let son = 0;
   let sonCizim = 0;
   let sureler = [];
-  let durgun = false; // very slow device: no idle animation
+  let durgun = !!tercih.yavas; // very slow device: no idle animation
   let sinema = null;
   const azalt = matchMedia("(prefers-reduced-motion: reduce)");
   const etiketler = new Map();
@@ -929,6 +929,10 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
   const ORANLAR = [2, 1.6, 1.3, 1, 0.8, 0.62];
   let oranI = Math.max(0, ORANLAR.findIndex((o) => o <= Math.min(mobil ? 1.6 : 2, window.devicePixelRatio || 1)));
   if (oranI < 0) oranI = 3;
+  if (tercih.yavas) {
+    oranI = ORANLAR.length - 1;
+    kap.setAttribute("data-durgun", "1");
+  }
   s.ciz.setPixelRatio(Math.min(ORANLAR[oranI], window.devicePixelRatio || 1));
   function olc(ms) {
     if (ms > 1200) return;
@@ -959,7 +963,8 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
       son = now;
       return;
     }
-    const dt = Math.min(0.1, (now - son) / 1000 || 0.016);
+    // without a graphics card a frame can take a second: the camera then arrives in one step
+    const dt = tercih.yavas ? 1.5 : Math.min(0.1, (now - son) / 1000 || 0.016);
     son = now;
     const canli = !durgun && !azalt.matches && tercih.canli !== false;
     s.boyutla();

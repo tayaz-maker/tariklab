@@ -9,8 +9,6 @@
 //   ikonlar.webp      boyalı simge takımı, tek dosya (7 sütun, 96 px kare; saydam zemin)
 //   ikonlar.json      takımdaki simgelerin sırası (tasarim/boyali-ikon.js bunu kaynak koduna gömülü tutar; test karşılaştırır)
 //   banner.<ad>.webp  panel başlık resimleri (960x320) ve ~sm (480x160); ham12'dekilerde ayrıca ~2x (1920x640, ≤ 150 KB)
-//   ayrac.1.webp      ayraç süsü (saydam)
-//   kose.webp         panel köşe süsü (saydam)
 //   DONUSUM.json      her çıktının ham kaynağı ve SHA-256 özeti
 //
 // Simgelerin zemini düz değil, hafif geçişli krem kâğıttır. Zemin, görselin kenar şeridindeki piksellerden ikinci
@@ -300,27 +298,6 @@ try {
     if (veri.length > BANNER_2X_SINIR) throw new Error(`banner.${ad}~2x: ${veri.length} bayt, sınıra sığmadı`);
     kaydet(`banner.${ad}~2x.webp`, [k], veri, { boyut: [1920, 640], kalite });
   }
-
-  // ---------------------------------------------------------------- saydam süsler: ayraç, köşe, mühür
-  const saydamSus = async (hamDosya, dosya, { yukseklik = null, genislik = null, esik = 0.045, bosluk = 0.02, calisma = 1536 }) => {
-    const k = hamOku(hamDosya);
-    const r = await sayfa.evaluate(
-      async ({ veri, yukseklik, genislik, esik, bosluk, calisma }) => {
-        const F = window.__f;
-        const { tuval, kutu } = F.saydamlastir(F.tuvaleAl(await F.yukle(veri), calisma), { esik });
-        const pay = Math.round(Math.max(kutu[2] - kutu[0], kutu[3] - kutu[1]) * bosluk);
-        const k2 = [Math.max(0, kutu[0] - pay), Math.max(0, kutu[1] - pay), Math.min(tuval.width, kutu[2] + pay), Math.min(tuval.height, kutu[3] + pay)];
-        const oran = (k2[2] - k2[0]) / (k2[3] - k2[1]);
-        const g = genislik ?? Math.round(yukseklik * oran);
-        const y = yukseklik ?? Math.round(genislik / oran);
-        return { b64: await F.kodla(F.ciz(tuval, k2, g, y), 88), g, y };
-      },
-      { veri: k.veri, yukseklik, genislik, esik, bosluk, calisma },
-    );
-    kaydet(dosya, [k], tampon(r.b64), { boyut: [r.g, r.y] });
-  };
-  await saydamSus("ayrac.1.png", "ayrac.1.webp", { genislik: 720 });
-  await saydamSus("kose.panel.1.png", "kose.webp", { genislik: 200, calisma: 1024 });
 } finally {
   await tarayici.close();
 }

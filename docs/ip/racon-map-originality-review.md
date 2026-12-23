@@ -22,7 +22,7 @@ vector portrait. Same rules as above; additional points:
 | A real quarter, building or shop | Avoided | The block is invented: six fictional streets on one slope with a harbour. Houses, mosque, market, station and coffeehouse are generic forms placed by code (`mahalle-yapi.js`); shop signs carry invented or generic words, plus the player's own nickname on one sign. No map, satellite or street image was opened. |
 | Another game's models, textures or look | Avoided | Every shape is built from code at start-up (`mahalle-yapi.js`, `mahalle-canli.js`), colours and window light come from one shader (`mahalle-malzeme.js`). No model file, texture file or asset pack is shipped or was used as a reference. |
 | Likeness of a real person | Avoided | Portraits (`portre.js`) are assembled from parameters (cap, moustache, collar, colours) for the game's own fictional names. No photo or actor was used as a reference. |
-| Typeface rights | Cleared | League Gothic and Courier Prime under SIL OFL 1.1, unmodified, license text shipped; the lira sign is drawn in-house (register rows A046, A047). |
-| Library rights | Cleared | three.js and anime.js, both MIT, reproducible subsets with their notices (A045). |
+| Typeface rights | Cleared | League Gothic and Courier Prime under SIL OFL 1.1, unmodified, license text shipped; the lira sign is drawn in-house (register rows A048, A049). |
+| Library rights | Cleared | three.js and anime.js, both MIT, reproducible subsets with their notices (A047). |
 
 The schematic map described above stays in the game as the plain view for devices without WebGL.

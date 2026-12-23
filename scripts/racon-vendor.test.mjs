@@ -69,5 +69,5 @@ test("notices, credits and the asset register name both libraries and the two ty
     assert.ok(ofl.includes(`==== ${font} ====`));
     assert.ok(html.includes(font));
   }
-  assert.match(read("docs/ip/ASSET_REGISTER.csv"), /^A045,public\/vendor\/three\/three-[\d.]+-racon/m);
+  assert.match(read("docs/ip/ASSET_REGISTER.csv"), /^A\d{3},public\/vendor\/three\/three-[\d.]+-racon/m);
 });

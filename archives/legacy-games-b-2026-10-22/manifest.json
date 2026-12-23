@@ -7706,7 +7706,7 @@
     },
     {
       "path": "public/games/racon/kopru.js",
-      "sha256": "5d194708585b7d7c3aa593f371166a474a04663956149b8dec644a26ef3e95d9"
+      "sha256": "f3843a07b1481bee3fb9f909ee8c8bee50fb95710bf74278be168898c313ca38"
     },
     {
       "path": "public/games/racon/layout-check.html",
@@ -7738,7 +7738,7 @@
     },
     {
       "path": "public/games/racon/mahalle.js",
-      "sha256": "c5ced2b94a64c778a4bd1ff92805f1bf4f7786c7c7e800c1cd24c61d8820c265"
+      "sha256": "4705b4b8fb2983a43a22634bf8c391dcb0a76125630ad22d6ad26ca7e7edfab6"
     },
     {
       "path": "public/games/racon/map-model.js",

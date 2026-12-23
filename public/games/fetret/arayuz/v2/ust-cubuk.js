@@ -1,7 +1,8 @@
-// FETRET arayüz v2: üst çubuk (HUD). 05-ui-kilavuzu §6 "Üst çubuk".
-// Sol: seçili şehzadenin portresi (her zaman görünür) + adı ve durumu. Orta: tarih, oynat/duraklat, hız, ilerle.
-// Sağ: Hazine, Asker, Divan Gücü (simge + sayı; dokununca döküm). İkinci satırda dört meşruiyet: geniş ekranda
-// çubuk, telefonda halka. Erzak ve Prestij motorda yok: bağdaştırıcı null döndürür, burada çizilmez.
+// FETRET arayüz v2: üst çubuk (HUD). 05-ui-kilavuzu §6 "Üst çubuk"; K-142.
+// Masaüstünde tek satırdır: seçili şehzadenin portresi, adı ve durumu; Hazine (net geliriyle), Asker, Divan Gücü; dört
+// meşruiyet (altında çubuğuyla); en sağda tarih, oynat/duraklat, hız, bir gün ilerle ve menü. Zaman Çarkı kabukta ayrı
+// ögedir (`cark`): geniş ekranda bu satırın sağına, tablet ve telefonda ekranın altına oturur (oyun.css).
+// Erzak ve Prestij motorda yok: bağdaştırıcı null döndürür, burada çizilmez.
 // Bütün veriler durum-adaptoru.js üzerinden gelir.
 
 import { doldur, h, isaretli, oznitelik, sayi, yaz } from "./dom.js";
@@ -156,8 +157,9 @@ export function ustCubukKur(A, eylem) {
   el.tarih = h("button", { type: "button", class: "v2-tarih", "data-is": "tarih" }, (el.tarihAna = h("span", { class: "v2-tarih-ana" })), (el.tarihAlt = h("span", { class: "v2-tarih-alt" })));
   ipucu(el.tarih, tarihIpucu, { tetik: "tik", etiket: m("ust.zaman") });
   el.oynat = h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-oynat", "data-is": "oynat", onclick: () => eylem.oynat() });
+  // Hız: simgenin altında kademe sayısı kadar bölmeli çizgi (dolu bölme = hız), yanında sayısı.
   el.hizSayi = h("span", { class: "v2-hiz-sayi sayi" });
-  el.hiz = h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-hiz", "data-is": "hiz", onclick: () => eylem.hiz() }, ikon("hizli"), el.hizSayi);
+  el.hiz = h("button", { type: "button", class: "dgm dgm-koyu dgm-simge v2-hiz", "data-is": "hiz", onclick: () => eylem.hiz() }, ikon("hizli"), el.hizSayi, h("span", { class: "v2-hiz-kademe", "aria-hidden": "true" }));
   el.ilerle = h("button", { type: "button", class: "dgm dgm-birincil v2-ilerle", "data-is": "ilerle", onclick: () => eylem.ilerle() });
   // Zaman Çarkı (sürüm 2): tarih ve saat düğmeleri ekranın altındaki çarkta durur; kabuk `zaman` öğesini oraya koyar.
   // Solda mevsimin boyalı simgesi, altta oyunun ne kadarının geçtiğini gösteren ince şerit.
@@ -165,9 +167,11 @@ export function ustCubukKur(A, eylem) {
   el.zaman = h("div", { class: "v2-zaman", role: "group", "aria-label": m("ust.zaman") }, el.tarih, el.oynat, el.hiz, el.ilerle);
   el.cark = h("div", { class: "v2-cark", "data-is": "zaman-carki" }, h("div", { class: "v2-cark-govde" }, el.mevsim, el.zaman), (el.carkSerit = h("span", { class: "v2-cark-serit", "aria-hidden": "true" }, h("span", { class: "v2-cark-serit-dolgu" }))));
 
-  // Kaynak simgeleri boyalıdır (koyu zeminde krem madalyon); takımda yoksa çizgi simgeye düşer.
-  const kaynakDugmesi = (ad, simge, boyali, icerik, etiket) => ipucu(h("button", { type: "button", class: "v2-kaynak", "data-kaynak": ad }, boyaliIkon(boyali, { madalyon: true, kucuk: true }) ?? ikon(simge), h("span", { class: "v2-kaynak-ad" }, etiket), h("span", { class: "v2-kaynak-deger sayi" })), icerik, { tetik: "tik", etiket });
+  // Kaynak simgeleri altın kakmadır (boyalı takımın koyu zemin maskesi; boyu oyun.css'ten); takımda yoksa çizgi simge.
+  const kaynakDugmesi = (ad, simge, boyali, icerik, etiket) => ipucu(h("button", { type: "button", class: "v2-kaynak", "data-kaynak": ad }, boyaliIkon(boyali) ?? ikon(simge), h("span", { class: "v2-kaynak-deger sayi" }), h("span", { class: "v2-kaynak-ad" }, etiket)), icerik, { tetik: "tik", etiket });
   el.hazine = kaynakDugmesi("hazine", "hazine", "hazine", hazineIpucu, m("ust.hazine"));
+  // Net gelir hazinenin yanında durur: kesenin dolduğu mu boşaldığı mı ilk bakışta görünür.
+  el.hazine.append((el.net = h("span", { class: "v2-kaynak-net sayi", "aria-hidden": "true" })));
   el.asker = kaynakDugmesi("asker", "asker", "ordu", askerIpucu, m("ust.asker"));
   el.divan = kaynakDugmesi("divan", "divan-gucu", "divan_gucu", divanIpucu, m("ust.divan"));
   el.tehdit = ipucu(h("button", { type: "button", class: "v2-kaynak v2-tehdit", "data-kaynak": "tehdit" }, ikon("uyari"), h("span", { class: "v2-kaynak-deger sayi" })), tehditIpucu, { tetik: "tik", etiket: m("ust.tehdit", { n: "" }).trim() });
@@ -210,7 +214,7 @@ export function ustCubukKur(A, eylem) {
     const mevsimKodu = MEVSIM_SIMGESI[t.mevsim] ?? "zaman";
     if (el.mevsim.dataset.mevsim !== mevsimKodu) {
       el.mevsim.dataset.mevsim = mevsimKodu;
-      doldur(el.mevsim, boyaliIkon(mevsimKodu, { madalyon: true }));
+      doldur(el.mevsim, boyaliIkon(mevsimKodu));
     }
     degisken(el.carkSerit, "--ilerleme", Math.max(0, Math.min(1, t.gunluk && t.sonGun ? t.gun / t.sonGun : (t.turNo - 1) / Math.max(1, t.turSayisi))).toFixed(3));
     veriYaz(el.cark, "calisiyor", Boolean(saat.calisiyor));
@@ -227,6 +231,7 @@ export function ustCubukKur(A, eylem) {
       // Saat duruyor ve önünde engel yok: düğme hafifçe parlar (oyuncu zamanı akıtabileceğini görür).
       veriYaz(el.oynat, "bekliyor", !saat.calisiyor && !engelli);
       yaz(el.hizSayi, saat.hiz);
+      degisken(el.hiz, "--hiz", saat.hiz / Math.max(1, saat.enYuksekHiz ?? 5));
       oznitelik(el.hiz, "aria-label", m("ust.hiz", { n: saat.hiz }));
     }
     const ilerleEtiket = saat.ilerlemeBirimi === "gun" ? m("ust.ilerleGun") : m("ust.ilerleMevsim");
@@ -239,7 +244,10 @@ export function ustCubukKur(A, eylem) {
 
     // Kaynaklar
     yaz(deger(el.hazine), sayi(u.hazine.akce));
-    oznitelik(el.hazine, "aria-label", `${m("ust.hazine")}: ${m("ust.akce", { n: sayi(u.hazine.akce) })}`);
+    const net = Number.isFinite(u.hazine.net) ? u.hazine.net : 0;
+    yaz(el.net, net ? isaretli(net) : "");
+    veriYaz(el.net, "yon", net > 0 ? "arti" : net < 0 ? "eksi" : "");
+    oznitelik(el.hazine, "aria-label", `${m("ust.hazine")}: ${m("ust.akce", { n: sayi(u.hazine.akce) })}${net ? `, ${m("ust.net")} ${isaretli(net)}` : ""}`);
     el.hazine.classList.toggle("v2-eksi", u.hazine.akce < 0);
     yaz(deger(el.asker), sayi(u.ordu.asker));
     oznitelik(el.asker, "aria-label", `${m("ust.asker")}: ${m("ust.bolukBirim", { n: sayi(u.ordu.asker) })}`);
@@ -258,10 +266,10 @@ export function ustCubukKur(A, eylem) {
         d = h(
           "button",
           { type: "button", class: "v2-mes", "data-mesruiyet": x.id },
-          h("span", { class: "v2-mes-halka", "aria-hidden": "true" }, boyaliIkon(MESRUIYET_SIMGESI[x.id], { madalyon: true, kucuk: true }) ?? ikon(x.id)),
+          h("span", { class: "v2-mes-simge", "aria-hidden": "true" }, boyaliIkon(MESRUIYET_SIMGESI[x.id]) ?? ikon(x.id)),
+          h("span", { class: "v2-mes-deger sayi" }),
           h("span", { class: "v2-mes-ad" }, x.ad),
           h("span", { class: "v2-mes-cubuk", "aria-hidden": "true" }, h("span", { class: "v2-mes-dolgu" })),
-          h("span", { class: "v2-mes-deger sayi" }),
         );
         ipucu(d, () => mesruiyetIpucu(x.id), { tetik: "tik", etiket: x.ad });
         el.mesruiyetDugmeleri[x.id] = d;
@@ -270,6 +278,7 @@ export function ustCubukKur(A, eylem) {
       // Motor meşruiyeti kesirli tutar (60,2); oyuncuya hep tam sayı gösterilir (önce 50, sonra 60,2 tutarsız okunuyordu).
       const tam = sayi(Math.round(x.deger));
       degisken(d, "--deger", Math.max(0, Math.min(100, x.deger)));
+      veriYaz(d, "hal", x.deger < 40 ? "dusuk" : x.deger >= 60 ? "yuksek" : "orta");
       yaz(deger(d), tam);
       oznitelik(d, "aria-label", `${x.ad}: ${tam}/100`);
     }

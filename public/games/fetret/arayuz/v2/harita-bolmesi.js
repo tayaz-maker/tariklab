@@ -6,10 +6,11 @@
 
 import { doldur, h, sayi } from "./dom.js";
 import { haritaModuluYukle } from "./durum-adaptoru.js";
-import { ipucu, ipucuAc, ipucuBirak, ipucuGoster, ipucuKapat, ipucuYenile } from "./ipucu.js";
+import { ipucu, ipucuAc, ipucuBirak, ipucuGoster, ipucuKapat, ipucuYenile, odagiGeriVer } from "./ipucu.js";
+import { portreCercevesi } from "./portre.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
-import { m, mVar, yerel } from "./metin.js";
+import { kisaAd, m, mVar, yerel } from "./metin.js";
 
 export { haritaModuluYukle };
 
@@ -18,14 +19,6 @@ export const GORUNUM = Object.freeze(["kabartma", "egim", "su", "mevsim", "maket
 
 /** Eski arayüzle aynı eşik: bundan dar ekranda açılışta iki payitahta ve oyuncunun yöresine yakınlaşılır. */
 const DAR_EKRAN = 900;
-
-/** Lejantta şehzadenin kısa adı (eski arayüzdeki gibi unvansız): `harita.unvanlar` sözlükte "|" ile ayrılmış unvanlardır. */
-const kisaAd = (ad) =>
-  m("harita.unvanlar")
-    .split("|")
-    .reduce((s, u) => (u ? s.replace(u, "") : s), ad)
-    .replace(/\s+/g, " ")
-    .trim();
 
 /**
  * Harita bölmesini kurar. Dönen: { kok, kur(), guncelle(), birak() }. `kur()` bölme sayfaya eklendikten sonra çağrılır:
@@ -105,7 +98,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     if (e.key !== "Escape") return;
     e.stopPropagation();
     gorunumAc(false);
-    gorunumDugmesi.focus();
+    odagiGeriVer(gorunumDugmesi);
   });
 
   // ---- Haritadan ordu emri: il ipucundaki düğmeler ve sağ tık. Ahdi bozan sefer ikinci onayı ister.
@@ -350,13 +343,20 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       const ahit = k.ahit ? (k.ahit.kalan ? m("serit.ahit", { tur: k.ahit.turAd, n: sayi(k.ahit.kalan) }) : k.ahit.turAd) : null;
       const sayilar = k.hayatta ? [m("serit.ilAsker", { il: sayi(k.ilSayisi), asker: sayi(k.asker) }), m("serit.kin", { n: sayi(k.kin) })] : [];
       el.setAttribute("aria-label", [k.ad, ...sayilar, ahit, niyet, k.niyet?.sana ? m("serit.sana") : null].filter(Boolean).join(", "));
+      // Portre bir kez kurulur (resim titremesin), yazılar değişince yenilenir.
+      kart.portre ??= h("span", { class: "v2-serit-portre", "aria-hidden": "true" }, portreCercevesi(k.id, { boy: "hud" }));
       doldur(
         el,
+        kart.portre,
         h("span", { class: "v2-serit-ad" }, h("span", { class: "v2-harita-nokta", "aria-hidden": "true" }), kisaAd(k.ad)),
-        k.hayatta ? h("span", { class: "v2-serit-sayi" }, sayilar[0]) : null,
-        k.hayatta ? h("span", { class: "v2-serit-sayi", "data-kin": k.kin >= 30 ? "yuksek" : "" }, sayilar[1]) : null,
-        ahit ? h("span", { class: "v2-serit-ahit", "data-sallantida": k.ahit.sallantida ? "1" : null }, ahit) : null,
-        h("span", { class: "v2-serit-niyet" }, niyet),
+        h(
+          "span",
+          { class: "v2-serit-sayilar" },
+          k.hayatta ? h("span", { class: "v2-serit-sayi" }, ikon("kale-2"), sayi(k.ilSayisi)) : null,
+          k.hayatta ? h("span", { class: "v2-serit-sayi" }, ikon("asker"), sayi(k.asker)) : null,
+          k.hayatta ? h("span", { class: "v2-serit-sayi v2-serit-kin", "data-kin": k.kin >= 30 ? "yuksek" : "" }, sayilar[1]) : null,
+        ),
+        h("span", { class: "v2-serit-niyet" }, ahit ? h("span", { class: "v2-serit-ahit", "data-sallantida": k.ahit.sallantida ? "1" : null }, ahit) : null, h("span", {}, niyet)),
       );
     }
   }
