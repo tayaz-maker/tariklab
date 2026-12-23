@@ -2,6 +2,7 @@ import type { World } from "../core/types.ts";
 import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/goals.ts";
 import { DAY, DAY_NAMES, START_MIN, TPM, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { count, tl, tlShort } from "../core/money.ts";
+import { PENSION } from "../sim/career.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
 import { bodyLine } from "../sim/vice.ts";
@@ -1546,6 +1547,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Mahalle</h3><p>Birinin yanına gelip <b>E</b>'ye bas: konuşur, tanışır, esnaftan alışveriş edersin. Sen konuşurken karşındaki bekler. Dükkânlara kapısından yürüyerek girersin.</p>
       <h3>Gün</h3><p>Acıkırsın ve yorulursun; bir şey kritik olunca sol üstte kırmızı bir uyarı çıkar, dokununca çaresine yürürsün. Simit, çay, lokanta ya da bakkal işini görür. Banklara oturup dinlenebilir, akşam evindeki yatakta sabaha kadar uyuyabilirsin.</p>
       <h3>Geçim</h3><p>İş başındaki esnafa <b>“Yapılacak bir iş var mı?”</b> diye sor: sana bir emanet verir, iki saat içinde sahibine ulaştırırsan paranı alırsın. Aradığın kişinin başında sarı bir flama, haritada sarı bir halka olur. Rıhtımdaki boş olta yerlerinde <b>E</b> ile balık tut, kovan dolunca Kaptan'ın tezgâhına sat.</p>
+      <h3>Kadrolu iş</h3><p>Telefondaki <b>İş Kapısı</b>'nın <b>Kadrolu</b> sayfasında o hafta adam arayan yerler var; dükkânın sahibine yüz yüze de sorabilirsin. Görüşme iste, saatinde git, sorulara cevap ver. İşe girince mesai saati yaklaşınca sol üstteki kart seni çağırır. Maaş ayın beşinde yatar. Zamanında ve temiz git: patronun gözüne girersen, üstündeki koltuk boşalınca terfi edersin. Haber vermeden üç gün gelmezsen kovulursun. Sigortalıysan ilacın ucuzlar, banka sana daha çok borç verir, ${count(PENSION.days)} günün dolunca emekli olursun. İzin ve istifa <b>İşim</b> sayfasında.</p>
       <h3>Selvili</h3><p>Caminin ötesinde, tramvayın son iki durağında Selvili var: salı günleri pazar kurulur, Çifte Hamam her gün açıktır, muhtarlık hafta içi dertlere bakar, akşamları halı sahada maç olur. Pazardan ya da bakkaldan haftalık erzak alıp evde ocağın başında <b>E</b> ile yemek pişirirsen lokantanın yarı fiyatına doyarsın.</p>
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
       <h3>Komşular</h3><p>Herkesin bir derdi, bir niyeti var; ahbap olunca "Aklın bir yerde. Hayırdır?" diye sor. Para, araya girmek ya da bir çift laf işe yarar. Yaptığını görenler anlatır, duyanlar da anlatır: adın böyle yayılır. Hakkında kötü bir laf dolaşıyorsa birine doğrusunu anlat, o da başkasına anlatsın.</p>

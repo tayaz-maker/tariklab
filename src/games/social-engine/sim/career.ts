@@ -391,10 +391,16 @@ export function hire(w: World, post: Post, rung: number, off: boolean): string {
   bump(p, "moral", 6);
   like(w, post.boss, 4);
   // the day is set by it from now on
+  if (c.f.kalk === undefined) Object.assign(c.f, { kalk: p.routine.wake, yat: p.routine.bed });
   Object.assign(p.routine.work, { k: "isim", from: post.from, to: post.to, days: post.days });
-  if (post.from < p.routine.wake + 45 && post.from > hm(5)) p.routine.wake = Math.max(hm(4, 30), post.from - 75);
+  Object.assign(p.routine, hoursFor(post, p.routine));
   w.feed.push({ m, text: `${p.name} ${post.at} işe başlıyor.` });
   return `"${whenWord(w, nextShift(w)).replace(/^./, (q) => q.toLocaleUpperCase("tr"))}" dedi ${bossOf(w, post).name}, elini uzattı. Artık ${post.rungs[rung].title.toLocaleLowerCase("tr")}sın${off ? "; sigortan yok" : ""}.`.replace(/([aıoueiöü])([^aıoueiöü]*)sın([;.])/, (_q, v: string, s: string, e: string) => `${v}${s}${{ a: "sın", ı: "sın", o: "sun", u: "sun", e: "sin", i: "sin", ö: "sün", ü: "sün" }[v]}${e}`);
+}
+/** Up in time for the post, and in bed after it: the hours of somebody who has it. */
+export function hoursFor(post: Post, r: { wake: number; bed: number }): { wake: number; bed: number } {
+  if (post.to < post.from) return { wake: Math.max(r.wake, hm(10, 30)), bed: hm(3) }; // a night's work is slept off in the morning
+  return { wake: post.from < r.wake + 60 ? Math.max(hm(5), post.from - 75) : r.wake, bed: r.bed };
 }
 /** Whether the chair above is empty this month, and the player could sit in it. */
 export function mayRise(w: World): boolean {
@@ -465,6 +471,11 @@ function close(w: World, why: "istifa" | "kovuldu" | "cikarildi" | "deneme" | "e
     p.sleepUntil = 0;
   }
   if (p.routine.work.k === "isim") Object.assign(p.routine.work, { k: "cikar", from: hm(9), to: hm(17), days: 0b0111111 });
+  if (c.f.kalk !== undefined) {
+    Object.assign(p.routine, { wake: c.f.kalk, bed: c.f.yat });
+    delete c.f.kalk;
+    delete c.f.yat;
+  }
   if (why === "kovuldu") {
     like(w, post.boss, -10);
     bump(p, "itibar", -2);

@@ -233,7 +233,8 @@ areas: Record<string, AreaState>;           // uyuyan mahallelerin özeti
 
 | Bütçe | Sınır |
 |---|---|
-| Açılışta inen betik | 900 KB |
+| Açılışta inen betik, telefona giden sıkışık hâliyle | 450 KB (`build.mjs` aşınca derlemez) |
+| Açılış, 4 kat yavaş işlemci ve 9 Mbit hatta | 6 saniye |
 | Bir mahallenin dosyası | 80 KB |
 | Kayıt (10 yıl, 5 mahalle) | 1 MB |
 | Mahalle geçişi | 1,5 saniye, 4 kat yavaş işlemcide 3 saniye |

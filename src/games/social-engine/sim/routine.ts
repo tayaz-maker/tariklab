@@ -215,7 +215,7 @@ function next(w: World, r: Routine, m: number): Chore {
     if (m >= t.m - far - 8 && m < t.m + 95 && again(r, `soz:${t.who}`, m)) return chore("soz", m, 130, { who: t.who });
   }
   // then the post, or whoever has asked to see the player about one
-  if (r.work.k !== "yok" || p.career.seek) {
+  {
     const at = callAt(w);
     if (at && m >= at.m - at.far - 14 && m < at.m + 80 && again(r, "mesai", m)) return chore("mesai", m, 170);
   }
@@ -874,7 +874,7 @@ function pressing(w: World, r: Routine, m: number): boolean {
   const p = w.player;
   if (p.hunger >= 66 && again(r, "ye", m) && p.money >= 1.25) return true;
   if (abed(r, m) && again(r, "uyku", m) && !wired(p)) return true;
-  if (p.career.job && m >= freeUntil(w) && again(r, "mesai", m) && r.work.k !== "yok") return true;
+  if (p.career.job && m >= freeUntil(w) && again(r, "mesai", m)) return true;
   if ((p.phone.meets.length || p.phone.gig?.kind === "vardiya") && m >= freeUntil(w) && again(r, "is", m) && !p.phone.meets.some((t) => !again(r, `soz:${t.who}`, m))) return true;
   return r.at?.k !== "olta" && working(r, m) && p.energy >= 15 && again(r, "mola", m);
 }

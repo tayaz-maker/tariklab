@@ -19,6 +19,7 @@ import { findPath } from "../sim/path.ts";
 import { interact, findTarget } from "../sim/player.ts";
 import { decodeSave } from "../sim/save.ts";
 import { airs } from "../sim/wear.ts";
+import { timePress, zaman } from "../ui/time.ts";
 
 const minutes = (w: World, n: number): void => stepMany(w, n * 20);
 /** Let the clock run to an hour of the day. */
@@ -297,4 +298,30 @@ test("the same seed makes the same career, and a friend's word is worth somethin
   assert.match(answer(w, p.phone.next - 1, "ver"), /bekliyor/);
   assert.equal(p.career.seek?.ref, "halil");
   assert.ok(airs(p) && ORIGINS.length > 0 && !mayRise(w));
+});
+
+test("the day is set by the post: up in time for it, side work in the hours it leaves, and the old hours back when it is over", () => {
+  const w = fresh(31),
+    r = w.player.routine,
+    was = [r.wake, r.bed];
+  for (const post of POSTS) {
+    hire(w, post, 0, false);
+    assert.equal(r.work.k, "isim");
+    if (post.to > post.from) assert.ok(r.wake <= post.from - 45, `${post.id}: up in time`);
+    else assert.ok(r.wake >= hm(10) && r.bed === hm(3), `${post.id}: a night is slept off`);
+    // a ready-made day leaves the post where it is
+    timePress(w, "hazir:keyifli");
+    assert.equal(r.work.k, "isim", post.id);
+    if (post.to > post.from) assert.ok(r.wake <= post.from - 45, `${post.id}: still up in time`);
+    for (const k of ["cikar", "kapi", "balik"]) {
+      timePress(w, `is:${k}`);
+      assert.ok(r.work.to - r.work.from >= 60, `${post.id}: an hour at least beside it`);
+      assert.ok(post.to > post.from ? r.work.from >= post.to : r.work.to <= post.from, `${post.id}: beside it, not over it`);
+    }
+    timePress(w, "is:isim");
+    assert.deepEqual([r.work.from, r.work.to, r.work.days], [post.from, post.to, post.days]);
+    resign(w);
+    assert.deepEqual([r.wake, r.bed, r.work.k], [was[0], was[1], "cikar"], `${post.id}: one's own hours again`);
+  }
+  zaman.said = "";
 });

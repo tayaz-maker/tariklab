@@ -975,5 +975,7 @@ body.touch .an-yol button .n { display: none; }
 .ph-job q { display: block; margin: 4px 0 6px; color: var(--paper); font-size: 13.5px; quotes: "“" "”"; }
 .note-bar { display: block; height: 10px; margin: 8px 0 4px; background: var(--hole); }
 .note-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff5d6c 0 25%, var(--gold) 45%, var(--cyan) 70%); background-size: 100% 100%; }
+/* up too late for the post */
+.zaman .gec-kal { color: var(--gold); font-weight: 700; }
 /* the site's band for a new day waits its turn: it never lies over a page or a conversation that has been opened */
-body:has(#panel:not([hidden]), #talk:not([hidden])) .cl-band { visibility: hidden; }
+html:has(#panel:not([hidden]), #talk:not([hidden])) .cl-band { visibility: hidden; }

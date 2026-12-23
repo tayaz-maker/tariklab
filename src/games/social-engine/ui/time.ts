@@ -3,11 +3,13 @@
 // says which button was pressed. It also draws what is seen while time goes by, where it stopped, and the story at the end.
 import type { Routine, World } from "../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateText, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
+import { atTime } from "../core/suffix.ts";
 import { agenda, callOff, clash, laterTimes, putOff, whenWord, wordWord } from "../sim/agenda.ts";
 import { answer, open, sender } from "../sim/phone.ts";
 import { PASSES, passTo, passWhy, passed, type Go, type Pass, type Stop, type StopKind } from "../sim/pass.ts";
 import { tell, span } from "../sim/diary.ts";
-import { momentAct, momentView } from "../sim/career.ts";
+import { hoursFor, momentAct, momentView, rungOf, terms } from "../sim/career.ts";
+import { postOf, type Post } from "../world/jobs.ts";
 import { oddsOf } from "./work.ts";
 import { WAKES, doing, setAlarm } from "../sim/routine.ts";
 import { SERVICES } from "../world/map.ts";
@@ -28,8 +30,8 @@ const tabs = (on: string): string => `<div class="tabs seg-row">${([["gec", "Ge�
 
 // ---- the day at a glance -------------------------------------------------------------------------------------------------
 /** What each quarter of an hour is for, as a strip from midnight to midnight; `now` puts a mark on it. */
-function strip(r: Routine, now: number | null): string {
-  const kind = (t: number): string => (inWindow(t, r.bed, r.wake) ? "uyku" : r.work.k !== "yok" && inWindow(t, r.work.from, r.work.to) ? "is" : r.sport.k !== "yok" && inWindow(t, sportAt(r), sportAt(r) + 60) ? "spor" : "bos"),
+function strip(r: Routine, now: number | null, post: Post | null): string {
+  const kind = (t: number): string => (inWindow(t, r.bed, r.wake) ? "uyku" : (post && inWindow(t, post.from, post.to)) || (r.work.k !== "yok" && r.work.k !== "isim" && inWindow(t, r.work.from, r.work.to)) ? "is" : r.sport.k !== "yok" && inWindow(t, sportAt(r), sportAt(r) + 60) ? "spor" : "bos"),
     out: [string, number][] = [];
   for (let t = 0; t < DAY; t += 15) {
     const k = kind(t),
@@ -38,15 +40,16 @@ function strip(r: Routine, now: number | null): string {
     else out.push([k, 15]);
   }
   const NAME: Record<string, string> = { uyku: "Uyku", is: "İş", spor: "Spor", bos: "Boş" };
-  return `<div class="gun" role="img" aria-label="Günün: ${esc(says(r))}">${out.map(([k, v]) => `<i class="g-${k}" style="flex-grow:${v}">${v >= 150 ? NAME[k] : ""}</i>`).join("")}${now === null ? "" : `<b style="left:${((now / DAY) * 100).toFixed(1)}%"></b>`}</div><div class="gun-saat" aria-hidden="true">${[0, 6, 12, 18, 24].map((h) => `<span>${String(h).padStart(2, "0")}</span>`).join("")}</div>`;
+  return `<div class="gun" role="img" aria-label="Günün: ${esc(says(r, post))}">${out.map(([k, v]) => `<i class="g-${k}" style="flex-grow:${v}">${v >= 150 ? NAME[k] : ""}</i>`).join("")}${now === null ? "" : `<b style="left:${((now / DAY) * 100).toFixed(1)}%"></b>`}</div><div class="gun-saat" aria-hidden="true">${[0, 6, 12, 18, 24].map((h) => `<span>${String(h).padStart(2, "0")}</span>`).join("")}</div>`;
 }
 /** When sport comes in a day like this one: after work, or in the morning if there is none. */
-const sportAt = (r: Routine): number => (r.sport.k === "mac" ? hm(19) : r.work.k !== "yok" && r.sport.k !== "idman" ? Math.min(r.work.to, hm(20)) : hm(10));
+const sportAt = (r: Routine): number => (r.sport.k === "mac" ? hm(19) : r.work.k !== "yok" && r.sport.k !== "idman" && r.work.to > r.work.from ? Math.min(r.work.to, hm(20)) : hm(10));
 /** The routine in a sentence. */
-export function says(r: Routine): string {
+export function says(r: Routine, post: Post | null = null): string {
   const every = (days: number): string => (days === 127 ? "her gün" : days === 0b0011111 ? "hafta içi" : days === 0b0111111 ? "pazar hariç" : days === 0b1100000 ? "hafta sonu" : SHORT.filter((_, i) => days & (1 << i)).join(", ")),
     bits = [`${clockText(r.wake)} kalkış`];
-  if (r.work.k !== "yok" && r.work.days) bits.push(`${every(r.work.days)} ${clockText(r.work.from)}–${clockText(r.work.to)} ${{ cikar: "ne iş çıkarsa", kapi: "İş Kapısı'ndan iş", balik: "balık", isim: "işin", yok: "" }[r.work.k]}`);
+  if (post) bits.push(`${every(post.days)} ${clockText(post.from)}–${clockText(post.to)} ${post.name}`);
+  if (r.work.k !== "yok" && r.work.k !== "isim" && r.work.days) bits.push(`${every(r.work.days)} ${clockText(r.work.from)}–${clockText(r.work.to)} ${{ cikar: "ne iş çıkarsa", kapi: "İş Kapısı'ndan iş", balik: "balık" }[r.work.k]}`);
   if (r.sport.k !== "yok" && r.sport.days) bits.push(`${every(r.sport.days)} ${{ idman: "idman", mac: "halı saha", kosu: "koşu", halter: "halter", yok: "" }[r.sport.k]}`);
   bits.push(`akşam ${{ dost: "dostlarla", kahve: "kıraathanede", sahil: "sahilde", ev: "evde" }[r.free]}`, `${clockText(r.bed)} yatış`);
   return bits.join(" · ");
@@ -72,7 +75,7 @@ function passLeaf(w: World): string {
         what = wait(to);
       return btn(`gec:${k}`, `${icon(k === "yarin" ? "uyu" : k === "hafta" ? "ileri" : "takvim", 2)}<span><b>${PASSES[k]} geç</b><small>${esc(day(to))} ${clockText(to)}${what ? `<br>${esc(what)}` : ""}</small></span>`, k === "yarin" && !left ? "primary" : "", why ? "disabled" : "");
     }).join("")}</div>
-    <h3>Düzenin</h3>${strip(r, todOf(m))}<p>${esc(cap(says(r)))}</p>
+    <h3>Düzenin</h3>${strip(r, todOf(m), myPost(w))}<p>${esc(cap(says(r, myPost(w))))}</p>
     <div class="menu">${btn("yaprak:duzen", "Düzenimi değiştir")}${btn("canli", r.on ? "Direksiyona geç" : "Karakterim yaşasın, izleyeyim", "", why && !r.on ? "disabled" : "")}</div>`;
 }
 
@@ -88,15 +91,20 @@ const SETS: Record<string, { label: string; r: Partial<Routine> }> = {
   sporcu: { label: "Sporcu", r: { wake: hm(6, 30), bed: hm(22, 30), work: { k: "kapi", from: hm(12), to: hm(18), days: 0b0011111 }, food: "ev", sport: { k: "idman", days: 0b0111111 }, free: "sahil" } },
   keyifli: { label: "Keyfine göre", r: { wake: hm(9), bed: hm(0, 30), work: { k: "balik", from: hm(10), to: hm(15), days: 0b0011111 }, food: "disari", sport: { k: "yok", days: 0b0010101 }, free: "kahve" } },
 };
+/** The post one has, if any: its hours are not the player's to move. */
+const myPost = (w: World): Post | null => (w.player.career.job ? postOf(w.player.career.job.post) : null);
 const QUIET: [string, string][] = [["selam", "Hatır soran mesajlar"], ["mesaj", "Dostların mesajları"], ["para", "Kira ve faturalar"], ["saglik", "Hastalık"], ["is", "İşteki anlar"]];
 function routineLeaf(w: World): string {
   const r = w.player.routine,
-    halter = w.player.house.items.some((i) => i.k === "halter");
-  return `${strip(r, null)}
+    halter = w.player.house.items.some((i) => i.k === "halter"),
+    post = myPost(w),
+    late = post && post.to > post.from && r.wake > post.from - 45;
+  return `${strip(r, null, post)}
     <div class="seg n4 hazir" role="group" aria-label="Hazır düzenler">${Object.entries(SETS).map(([id, s]) => btn(`hazir:${id}`, s.label)).join("")}</div>
     <div class="saatler">${hour("kalk", "Kalkış", r.wake)}${hour("yat", "Yatış", r.bed)}</div>
-    <h3>İş</h3>${seg("is", r.work.k, [["cikar", "Ne çıkarsa"], ["kapi", "İş Kapısı"], ["balik", "Balık"], ["yok", "Çalışma"]])}
-    ${r.work.k === "yok" ? "" : `<div class="saatler">${hour("isbas", "Başlangıç", r.work.from)}${hour("isbit", "Bitiş", r.work.to)}</div>${daysRow("isgun", r.work.days)}`}
+    ${late ? `<p class="gec-kal" role="status">Mesai ${atTime(clockText(post.from))} başlıyor. ${clockText(r.wake)} kalkışla geç kalırsın.</p>` : ""}
+    <h3>İş</h3>${post ? `<p class="note post">${esc(rungOf(w.player.career).title)} · ${esc(post.name)}<br>${esc(terms(post).replace(/ · ₺.*/, ""))}</p><h3>Mesai dışında</h3>` : ""}${seg("is", r.work.k, [...(post ? ([["isim", "İş alma"]] as Seg) : []), ["cikar", "Ne çıkarsa"], ["kapi", "İş Kapısı"], ["balik", "Balık"], ...(post ? [] : ([["yok", "Çalışma"]] as Seg))])}
+    ${r.work.k === "yok" || r.work.k === "isim" ? "" : `<div class="saatler">${hour("isbas", "Başlangıç", r.work.from)}${hour("isbit", "Bitiş", r.work.to)}</div>${daysRow("isgun", r.work.days)}`}
     <h3>Yemek</h3>${seg("yemek", r.food, [["ev", "Evde pişir"], ["ucuz", "Ucuza doy"], ["disari", "Güzel ye"]])}
     <h3>Spor</h3>${seg("spor", r.sport.k, [["yok", "Yok"], ["kosu", "Koşu"], ["idman", "İdman"], ["mac", "Halı saha"], ...(halter ? ([["halter", "Halter"]] as Seg) : [])])}
     ${r.sport.k === "yok" ? "" : daysRow("sporgun", r.sport.days)}
@@ -149,15 +157,25 @@ export function timePress(w: World, code: string): TimeAsk {
   else if (verb === "hazir") {
     const s = SETS[a];
     if (!s) return null;
-    setAlarm(w, s.r.wake!);
-    Object.assign(r, structuredClone({ ...s.r, wake: r.wake }));
+    const post = myPost(w);
+    setAlarm(w, post ? hoursFor(post, { wake: s.r.wake!, bed: s.r.bed! }).wake : s.r.wake!);
+    Object.assign(r, structuredClone({ ...s.r, wake: r.wake }), post ? { work: r.work, bed: hoursFor(post, { wake: s.r.wake!, bed: s.r.bed! }).bed } : {});
     zaman.said = `Düzenin: ${s.label.toLocaleLowerCase("tr")}.`;
   } else if (verb === "kalk") setAlarm(w, a === "+" ? Math.min(WAKES[1], r.wake + 30) : Math.max(WAKES[0], r.wake - 30));
   else if (verb === "yat") {
     // to bed somewhere between nine in the evening and three in the morning
     const v = half(r.bed, a);
     if (v >= hm(21) || v <= hm(3)) r.bed = v;
-  } else if (verb === "is") r.work.k = a as Routine["work"]["k"];
+  } else if (verb === "is") {
+    const post = myPost(w);
+    r.work.k = a as Routine["work"]["k"];
+    if (post) {
+      // beside a post, other work has the hours that the post leaves: after it, or before one that begins late
+      const after = post.to > post.from,
+        [from, to] = a === "isim" ? [post.from, post.to] : after ? [post.to + 30, Math.min(hm(21), post.to + 270)] : [hm(10), post.from - 60];
+      Object.assign(r.work, { from, to, days: a === "isim" ? post.days : 0b0111111 });
+    }
+  }
   else if (verb === "isbas") r.work.from = Math.max(hm(6), Math.min(r.work.to - 60, r.work.from + (a === "+" ? 30 : -30)));
   else if (verb === "isbit") r.work.to = Math.max(r.work.from + 60, Math.min(hm(22), r.work.to + (a === "+" ? 30 : -30)));
   else if (verb === "isgun") r.work.days ^= 1 << Number(a);
