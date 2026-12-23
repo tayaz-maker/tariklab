@@ -110,6 +110,7 @@ test("a room is not had twice, without the money, by night, or by somebody the s
   assert.match(shopWhy(debtor, "selvi", "bakkal"), /icra/);
   const plain = structuredClone(w);
   plain.player.rpg.attr.zihin = 2;
+  Object.assign(plain.player.school, { level: 0, docs: [] });
   assert.match(shopWhy(plain, "selvi", "ders"), /belge|Zihin/);
   open(w, "bakkal");
   assert.match(shopWhy(w, "cinar", "kafe"), /dükkânın var/);
@@ -414,6 +415,7 @@ test("nothing bought for the shop is worth more on the way out", () => {
   // and the wholesaler's goods are not sold back at a gain
   const u = start(7);
   open(u, "bakkal");
+  u.player.shop!.stock = {};
   const before = netWorth(u);
   order(u, needs(u.player.shop!, minuteOf(u)));
   u.player.shop!.coming[0].m = minuteOf(u) + 5;

@@ -1,4 +1,4 @@
-// How the seven ways of living in Daramcık pay, and beside them an eighth that only lets time go by, over many lives: plays src/games/social-engine/tests/lives.ts on every core
+// How the eight ways of living in Daramcık pay, and beside them a ninth that only lets time go by, over many lives: plays src/games/social-engine/tests/lives.ts on every core
 // and draws the table that docs/social-engine/BALANCE.md shows.
 //
 //   node scripts/social-engine/balance.mjs [paths=all] [seeds=200] [days=180] [out=/tmp/social-engine-lives.jsonl] [table.md]
@@ -14,8 +14,8 @@ import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ALL = ["durust", "ticaret", "suc", "kumar", "karisik", "kariyer", "diploma", "duzen"],
-  NAMES = { durust: "Dürüst iş", ticaret: "Ticaret", suc: "Suç", kumar: "Kumar", karisik: "Karışık", kariyer: "Kadrolu iş", diploma: "Kurs, sonra iş", duzen: "Yalnız zaman geçirme" },
+const ALL = ["durust", "ticaret", "suc", "kumar", "karisik", "kariyer", "diploma", "esnaf", "duzen"],
+  NAMES = { durust: "Dürüst iş", ticaret: "Ticaret", suc: "Suç", kumar: "Kumar", karisik: "Karışık", kariyer: "Kadrolu iş", diploma: "Kurs, sonra iş", esnaf: "Esnaf", duzen: "Yalnız zaman geçirme" },
   [which = "all", seeds = "200", days = "180", out = join(tmpdir(), "social-engine-lives.jsonl"), table] = process.argv.slice(2),
   paths = which === "all" ? ALL : which.split(","),
   lives = fileURLToPath(new URL("../../src/games/social-engine/tests/lives.ts", import.meta.url));

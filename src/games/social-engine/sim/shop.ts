@@ -1311,7 +1311,7 @@ function hands(w: World, s: Shop, m: number, day: number): void {
       n = npcOf(w, h.who)!;
     h.note = Math.max(0, Math.min(100, h.note + (60 - h.note) * 0.01 + (h.ins ? 0 : -0.12) - (s.open[1] - s.open[0] > 660 && s.hands.length === 1 ? 0.35 : 0)));
     // a till that nobody else ever counts
-    if (q.duz < 0.6 && day - (s.f.sayim ?? day) > 4 && rnd2(w) < 0.25 * (1 - q.duz) && !s.up.kamera) {
+    if (q.duz < 0.6 && day - (s.f.sayim ?? dayOf(h.since)) > 4 && rnd2(w) < 0.25 * (1 - q.duz) && !s.up.kamera) {
       const by = r2(Math.min(s.till, 6 + rnd2(w) * 22));
       s.till = r2(s.till - by);
       s.f.eksik = r2((s.f.eksik ?? 0) + by);
