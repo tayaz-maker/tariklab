@@ -89,6 +89,21 @@ function yerlesimDenetle(s, ad) {
   assert.equal(s.kabartma.hata, 0, `${ad}: WebGL hatası`);
   return yazilar;
 }
+/** Haritanın üstünde duran her kutu yazılara engeldir: listede olmayanın altında yazı kalır (İşaretler düğmesi unutulmuştu). */
+async function engelleriDenetle(p, ad) {
+  const eksik = await p.evaluate(() => {
+    const harita = document.querySelector(".harita-tuval");
+    const r = harita.getBoundingClientRect();
+    const { engeller } = harita.__sahne();
+    return [...document.querySelectorAll(".h3-gucler, .h3-not, .v2-harita-kipler, .v2-harita-yakinlik")]
+      .filter((k) => {
+        const b = k.getBoundingClientRect();
+        return b.width && b.height && !engeller.some((e) => Math.abs(e.l - (b.left - r.left)) < 1.5 && Math.abs(e.t - (b.top - r.top)) < 1.5 && Math.abs(e.r - (b.right - r.left)) < 1.5);
+      })
+      .map((k) => k.dataset.is ?? k.className);
+  });
+  assert.deepEqual(eksik, [], `${ad}: haritanın üstündeki kutu engel listesinde yok`);
+}
 /** Haritanın bir noktasının ekrandaki yeri (sayfa pikseli). */
 const yeri = (p, x, y) =>
   p.evaluate(
@@ -128,6 +143,7 @@ try {
     await git(p, 600, 450, 1200);
     await durul(p);
     s = await sahne(p);
+    await engelleriDenetle(p, "masaüstü");
     const uzakta = yerlesimDenetle(s, "uzak").map((t) => t.metin);
     for (const ad of ["Edirne", "Bursa", "İstanbul"]) assert.ok(uzakta.includes(ad), `uzakta ${ad} yazmalı`);
     await p.screenshot({ path: join(cikti, "uzak-1440.png") });
@@ -271,6 +287,7 @@ try {
     const { baglam, p, hatalar } = await ac(390, 844, true);
     let s = await sahne(p);
     assert.equal(s.cizim, "kabartma");
+    await engelleriDenetle(p, "telefon");
     yerlesimDenetle(s, "telefon açılış");
     await p.screenshot({ path: join(cikti, "acilis-390.png") });
     const r = await p.locator(".harita-tuval").boundingBox();
