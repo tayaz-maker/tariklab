@@ -5,7 +5,7 @@
 
 import { h, isaretli, kimlik, odaklanabilirler, sayi } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
-import { ipucu } from "./ipucu.js";
+import { ipucu, odagiGeriVer } from "./ipucu.js";
 import { portreResmi } from "./portre.js";
 import { kucukHarf, m } from "./metin.js";
 
@@ -352,8 +352,8 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
     kapandi();
     // Odak penceredeydiyse (ya da boşa düştüyse) açılmadan önceki öğeye, o odak alamıyorsa kabuğun yedeğine döner.
     if (!odakIcerde && document.activeElement && document.activeElement !== document.body) return;
-    if (oncekiOdak?.isConnected) oncekiOdak.focus();
-    if (!oncekiOdak || oncekiOdak === document.body || document.activeElement !== oncekiOdak) yedekOdak()?.focus();
+    odagiGeriVer(oncekiOdak);
+    if (!oncekiOdak || oncekiOdak === document.body || document.activeElement !== oncekiOdak) odagiGeriVer(yedekOdak());
     oncekiOdak = null;
   }
 

@@ -5,6 +5,7 @@
 // ve harita genişler (`data-dar`). Raydan bir sekme seçince panel yeniden açılır.
 
 import { h } from "./dom.js";
+import { odagiGeriVer } from "./ipucu.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { DAHA, SEKMELER } from "./sekme.js";
 import { m } from "./metin.js";
@@ -114,7 +115,7 @@ export function cekmeceKur(sekmeler) {
     if (!telefon() || !odakIcerde) return;
     const etkin = sekmeler.etkin();
     const hedef = SEKMELER.find((s) => s.id === etkin)?.telefon ? etkin : DAHA;
-    document.querySelector(`.v2-alt-dugme[data-sekme="${hedef}"]`)?.focus();
+    odagiGeriVer(document.querySelector(`.v2-alt-dugme[data-sekme="${hedef}"]`));
   }
 
   sekmeler.sekmeCubugu.addEventListener("click", (e) => {

@@ -106,9 +106,12 @@ function kapatDuzeyden(duzey) {
   sayfaBoyuYaz();
 }
 
-/** Çapaya odağı geri verir; odaklanma ipucunu yeniden açmaz. Kaydırma yapılmaz (kaydırma açık ipuçlarını kapatırdı). */
-function odagiGeriVer(capa) {
-  if (!capa.isConnected) return;
+/**
+ * Odağı bir öğeye geri verir; odaklanma onun ipucunu açmaz (Esc'le kapanan pencerenin ardından haritanın köşesini kimlik
+ * ipucu örterdi). Kaydırma yapılmaz (kaydırma açık ipuçlarını kapatırdı).
+ */
+export function odagiGeriVer(capa) {
+  if (!capa?.isConnected) return;
   odakGeriDonuyor = true;
   try {
     capa.focus({ preventScroll: true });

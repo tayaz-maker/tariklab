@@ -6,7 +6,7 @@
 
 import { doldur, h, sayi } from "./dom.js";
 import { haritaModuluYukle } from "./durum-adaptoru.js";
-import { ipucu, ipucuAc, ipucuBirak, ipucuGoster, ipucuKapat, ipucuYenile } from "./ipucu.js";
+import { ipucu, ipucuAc, ipucuBirak, ipucuGoster, ipucuKapat, ipucuYenile, odagiGeriVer } from "./ipucu.js";
 import { portreCercevesi } from "./portre.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
@@ -98,7 +98,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     if (e.key !== "Escape") return;
     e.stopPropagation();
     gorunumAc(false);
-    gorunumDugmesi.focus();
+    odagiGeriVer(gorunumDugmesi);
   });
 
   // ---- Haritadan ordu emri: il ipucundaki düğmeler ve sağ tık. Ahdi bozan sefer ikinci onayı ister.

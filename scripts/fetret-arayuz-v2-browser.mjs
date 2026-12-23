@@ -145,6 +145,29 @@ try {
     await baglam.close();
   }
 
+  // 1b) Klavyeyle: Enter'la verilen son kararın, Escape'le kapanan menünün ardından odak düğmesine döner ama o düğmenin
+  //     ipucu açılıp haritanın köşesini örtmez.
+  {
+    const { baglam, sayfa, hatalar } = await oyunAc("sehzade=mehmed&mod=esnek&tohum=klavye");
+    const odak = () => sayfa.evaluate(() => ({ is: document.activeElement?.dataset.is ?? null, klavye: document.activeElement?.matches(":focus-visible"), ipucu: document.querySelectorAll(".v2-ipucu").length }));
+    for (let i = 0; i < 8 && (await pencereAcik(sayfa)); i++) {
+      await sayfa.locator('[data-is="olay-penceresi"] .v2-secenek:not([disabled])').first().focus();
+      await sayfa.keyboard.press("Enter");
+      await sayfa.waitForTimeout(120);
+    }
+    await sayfa.waitForTimeout(300);
+    assert.deepEqual(await odak(), { is: "kimlik", klavye: true, ipucu: 0 }, "son karardan sonra odak kimliktedir, ipucu kapalıdır");
+    await sayfa.locator('[data-is="menu"]').focus();
+    await sayfa.keyboard.press("Enter");
+    await sayfa.locator('[data-is="pencere"]').waitFor({ state: "visible" });
+    await sayfa.keyboard.press("Escape");
+    await sayfa.waitForTimeout(300);
+    assert.deepEqual(await odak(), { is: "menu", klavye: true, ipucu: 0 }, "menü kapanınca odak menü düğmesindedir, ipucu kapalıdır");
+    assert.deepEqual(hatalar, [], "klavyeyle karar: sayfa hatası olmamalı");
+    console.log("Klavyeyle karar ve menü: odak yerine döndü, ipucu açılmadı.");
+    await baglam.close();
+  }
+
   // 2) Dört şehzade, üç akış: bot oyunu sonuna kadar, her mevsim arayüze yazılır.
   const MODLAR = ["tarihi", "esnek", "alternatif"];
   const sonuclar = [];
