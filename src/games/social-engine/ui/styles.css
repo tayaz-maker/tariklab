@@ -56,7 +56,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 button:active:not(:disabled) { transform: translateY(2px); }
 button:disabled { cursor: default; opacity: 0.42; }
 @media (hover: hover) and (pointer: fine) {
-  .menu button:hover:not(:disabled), .tabs button:hover:not(.on), .book-top button:hover:not(.on), .slot button:hover:not(:disabled), .opts button:hover, .traits button:hover:not(.on), .attr-row button:hover:not(:disabled), .swatches.text button:hover:not(.on), .seg button:hover, .zoom button:hover, .keys button:hover, .perk:hover, .place-row button:hover, .x:hover { border-image-source: var(--f-hot); }
+  .menu button:hover:not(:disabled), .tabs button:hover:not(.on), .book-top button:hover:not(.on), .slot button:hover:not(:disabled), .opts button:hover, .traits button:hover:not(.on), .attr-row button:hover:not(:disabled), .swatches.text button:hover:not(.on), .seg button:hover:not(.on, [aria-pressed="true"]), .zoom button:hover, .keys button:hover, .perk:hover, .place-row button:hover, .x:hover { border-image-source: var(--f-hot); }
   .menu button.primary:hover:not(:disabled), .seg button.primary:hover { border-image-source: var(--f-goldhot); }
   .swatches button:hover { transform: translateY(-2px); }
 }
@@ -516,6 +516,7 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .ph-bub.me { align-self: flex-end; background: #1f5f74; border-left: 0; border-right: 4px solid var(--cyan); }
 .ph-foot { flex: none; display: grid; gap: 4px; padding: 6px 8px 8px; background: #1b1235; border-top: 3px solid var(--line); }
 .ph-foot:empty { display: none; }
+.ph-busy { flex: none; margin: 0; padding: 8px 12px; background: #2c2110; border-top: 3px solid var(--gold); font-size: 13.5px; line-height: 1.35; }
 .ph-act { display: block; width: 100%; min-height: 46px; margin: 0; padding: 0 8px; background: none; color: var(--paper); font-weight: 700; font-size: 15px; line-height: 1.2; text-align: center; border: calc(3 * var(--u)) solid transparent; border-image: var(--f-btn) 3 fill / calc(3 * var(--u)) stretch; }
 .ph-act small { display: block; font-weight: 600; font-size: 12px; }
 .ph-act.go, .ph-act.call { border-image-source: var(--f-gold); color: #2a1604; font-weight: 800; }

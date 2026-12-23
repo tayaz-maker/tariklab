@@ -15,6 +15,7 @@ import { KINDS, LICENCE, advertise, callTow, enrol, insure, nameOf, worthOf } fr
 import { faceLook, portrait } from "../render/folk.ts";
 import { Pix, hex, blend, type Ink } from "../render/pix.ts";
 import { icon, iconUrl } from "./icons.ts";
+import { clash } from "../sim/agenda.ts";
 import { agendaList, agendaPress, zaman } from "./time.ts";
 import { carPic, thingPic } from "./wares.ts";
 import { crewBadge, crewPage, crewPress, handPage, turfPage } from "./crew.ts";
@@ -108,10 +109,11 @@ function messages(w: World): string {
 }
 function thread(w: World, id: string): string {
   const list = w.player.phone.msgs.filter((q) => q.from === id),
-    ask = [...list].reverse().find((q) => open(w, q));
+    ask = [...list].reverse().find((q) => open(w, q)),
+    busy = ask?.kind === "davet" ? clash(w, ask.n!, id) : "";
   for (const q of list) q.read = true;
   return `${head(sender(w, id), OFFICES[id] ? "" : presence(w, id), "mesaj")}<div class="ph-body talk-thread" data-end>${list.map((q) => `<div class="ph-bub them"><p>${esc(q.text)}</p><small>${stamp(w, q.m)}</small></div>${q.mine ? `<div class="ph-bub me"><p>${esc(q.mine)}</p></div>` : ""}`).join("")}</div>
-    <footer class="ph-foot">${ask ? ask.opts!.map((o) => act(`cevap:${ask.id}:${o.id}`, o.label.replace(/\s{2}🎲.*/, ""), "", "reply")).join("") : OFFICES[id] ? "" : act(`ara:${id}`, "Ara", "", "call")}</footer>`;
+    ${busy ? `<p class="ph-busy">${esc(busy)}</p>` : ""}<footer class="ph-foot">${ask ? ask.opts!.map((o) => act(`cevap:${ask.id}:${o.id}`, o.label.replace(/\s{2}🎲.*/, ""), "", "reply")).join("") : OFFICES[id] ? "" : act(`ara:${id}`, "Ara", "", "call")}</footer>`;
 }
 
 const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);

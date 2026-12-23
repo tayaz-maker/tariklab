@@ -11,7 +11,7 @@ import { H, W, canCross, isGround, solid } from "../world/map.ts";
 import { doorOfName, emptyRoutine, handOver, setAlarm, watch } from "../sim/routine.ts";
 import { beginPass, endPass, passMinute, passTo, passWhy, resumePass, type Pass, type Stop } from "../sim/pass.ts";
 import { tell } from "../sim/diary.ts";
-import { agenda, callOff, cannot, laterTimes, promise, putOff, slots, stoodUp, wordOf } from "../sim/agenda.ts";
+import { agenda, callOff, cannot, clash, laterTimes, promise, putOff, slots, stoodUp, wordOf } from "../sim/agenda.ts";
 import { answer, text } from "../sim/phone.ts";
 import { decodeSave } from "../sim/save.ts";
 import { KINDS, watchOver } from "./watcher.ts";
@@ -294,6 +294,47 @@ test("another time can be asked for, and whoever is at work then says so and nam
   assert.ok(meet ? !cannot(n, meet.m) : back.kind === "davet" && !cannot(n, back.n!), "either it is settled or a time comes back that suits them");
 });
 
+test("the agenda says when an hour is spoken for; whoever minds it lets time go by and breaks no promise", () => {
+  let said = 0,
+    kept = 0;
+  for (let seed = 1; seed <= 4; seed++) {
+    const w = createWorld(seed),
+      p = w.player,
+      g = beginPass(w, passTo(w, "ay"));
+    p.routine.invite = "sor";
+    while (minuteOf(w) < g.to && !w.over) {
+      if (!passMinute(w, g).length) continue;
+      for (const q of [...p.phone.msgs]) {
+        if (q.mine || !q.opts || (q.until ?? 0) <= minuteOf(w)) continue;
+        if (q.kind === "davet") {
+          const why = clash(w, q.n!, q.from);
+          if (why) said++;
+          answer(w, q.id, why ? "yok" : "gel");
+        }
+      }
+      w.fight = null;
+      resumePass(w, g);
+    }
+    endPass(w);
+    assert.equal(p.done.missed ?? 0, 0, `seed ${seed}`);
+    kept += p.done.kept ?? 0;
+  }
+  assert.ok(said >= 3, `${said} clashes told`);
+  assert.ok(kept >= 20, `${kept} promises kept`);
+  // each kind of thing in the way is named
+  const w = createWorld(3),
+    p = w.player,
+    at = (dayOf(minuteOf(w)) + 1) * DAY + hm(19);
+  assert.equal(clash(w, at), "");
+  promise(w, w.npcs.find((n) => n.id === "riza")!, at);
+  assert.match(clash(w, at + 45), /Rıza Usta ile sözün var: yarın 19:00/);
+  assert.equal(clash(w, at, "riza"), "");
+  assert.equal(clash(w, at + 90), "");
+  p.held = "vardiya";
+  p.sleepUntil = minuteOf(w) + 180;
+  assert.match(clash(w, minuteOf(w) + 60), /hâlâ vardiyadasın; 1\d:\d\d'[dt][ae] boşsun/);
+  assert.equal(clash(w, minuteOf(w) + 240), "");
+});
 test("a second pair of eyes finds nothing that time went past without a word", () => {
   for (let seed = 1; seed <= KINDS.length; seed++) {
     const r = watchOver(seed, 8);
@@ -318,7 +359,7 @@ test("the story tells of what happened, in a few sentences, and of nothing else"
 });
 
 test("lives saved before there was a routine open, get one, and let time go by", () => {
-  for (const v of [10, 11]) {
+  for (const v of [9, 10, 11]) {
     const w = decodeSave(readFileSync(new URL(`fixtures/life-v${v}.json`, import.meta.url), "utf8"));
     assert.deepEqual(w.player.routine, emptyRoutine(), `version ${v}`);
     if (w.fight || w.over) continue;

@@ -3,7 +3,7 @@
 // says which button was pressed. It also draws what is seen while time goes by, where it stopped, and the story at the end.
 import type { Routine, World } from "../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateText, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
-import { agenda, callOff, laterTimes, putOff, whenWord, wordWord } from "../sim/agenda.ts";
+import { agenda, callOff, clash, laterTimes, putOff, whenWord, wordWord } from "../sim/agenda.ts";
 import { answer, open, sender } from "../sim/phone.ts";
 import { PASSES, passTo, passWhy, passed, type Go, type Pass, type Stop, type StopKind } from "../sim/pass.ts";
 import { tell, span } from "../sim/diary.ts";
@@ -123,7 +123,7 @@ export function agendaList(w: World, ph = false): string {
     return `${head}<div class="ajan ${e.heavy ? "agir" : ""}"><time>${e.m <= m ? "şimdi" : clockText(e.m)}</time>${icon(e.pic, 1.5)}<span><b>${esc(cap(e.title))}</b><small>${esc(e.note)}</small></span>
       ${t ? `<div class="ajan-is">${asking ? `<p>Ne zamana?</p>${laterTimes(w, t).map((at) => b(`ertele:${e.who}:${at}`, cap(whenWord(w, at)))).join("")}${b("vazgec", "Vazgeç")}` : `${b(`git:${t.x}:${t.y}`, "Yola çık")}${b(`hangi:${e.who}`, "Ertele")}${b(`iptal:${e.who}`, "Gelemem de")}`}</div>` : ""}</div>`;
   });
-  return `<p class="soz">Sözün: <b>${esc(wordWord(w.player))}</b></p>${rows.join("") || `<p class="note">Önünde bir şey yok. Birine “çaya gel” de ya da bir vardiya al; buraya yazılır.</p>`}`;
+  return `<p class="soz">Mahallede adın: <b>${esc(wordWord(w.player))}</b></p>${rows.join("") || `<p class="note">Önünde bir şey yok. Birine “çaya gel” de ya da bir vardiya al; buraya yazılır.</p>`}`;
 }
 
 export function timePage(w: World): string {
@@ -213,6 +213,7 @@ export function passPage(w: World, run: Run): string {
       <div class="olay">${icon(PIC[s.k], 2)}<div><h2>${HEAD[s.k]}</h2><p>${esc(s.text)}</p></div></div>
       ${q && !s.text.includes("“") && q.text.length > 12 ? `<q>${esc(q.text)}</q>` : ""}
       ${rest.slice(0, 3).map((x) => `<p class="ayrica">${icon(PIC[x.k], 1)} ${esc(x.text)}</p>`).join("")}
+      ${asks.length && q!.kind === "davet" && clash(w, q!.n!, q!.from) ? `<p class="ayrica">${icon("takvim", 1)} ${esc(clash(w, q!.n!, q!.from))}</p>` : ""}
       ${run.said ? `<p class="said" role="status">${esc(run.said)}</p>` : ""}
       ${asks.length ? `<div class="menu cevap">${asks.map((o) => btn(`cevap:${q!.id}:${o.id}`, esc(o.label.replace(/\s{2}🎲.*/u, "")))).join("")}</div>` : ""}
       <div class="menu">${btn("surdur", "Geçmeye devam", "primary")}${s.go ? btn("yerine", esc(goLabel(w, s.go))) : ""}${btn("devral", "Burada kalayım")}${quiet ? btn(quiet[0], quiet[1], "ince") : ""}</div></div>`;

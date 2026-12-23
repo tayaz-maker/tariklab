@@ -12,6 +12,7 @@ import { SERVICES, SPOTS, STROLL, W, buildingById, homeOfTier, homeSpots } from 
 import { ITEMS } from "../world/people.ts";
 import { findPath, wayTo } from "./path.ts";
 import { BUCKET, LANDLORD, findTarget, interact, priceFor, talkChoose, talkEnd, talkStart } from "./player.ts";
+import { clash } from "./agenda.ts";
 import { serviceAct } from "./services.ts";
 import { answer, canDo, gigStop, hasNumber, open, renewPlan, rentByPhone, takeGig, wayOf } from "./phone.ts";
 import { COAL_DAY, COAL_ORDERS, FLU_CURE, hasFlu, heatingSeason, usesStove } from "./winter.ts";
@@ -197,14 +198,13 @@ function next(w: World, r: Routine, m: number): Chore {
   const p = w.player,
     tod = todOf(m),
     day = dayOf(m),
-    ph = p.phone,
-    g0 = ph.gig?.kind === "vardiya" ? ph.gig : null;
+    ph = p.phone;
   if ((abed(r, m) || p.energy < 9) && again(r, "uyku", m) && !wired(p)) return chore("uyku", m, 150);
   if (r.invite !== "sor")
     for (const q of [...ph.msgs]) {
       if (q.kind !== "davet" || !open(w, q)) continue;
-      const clash = ph.meets.some((t) => t.who === q.from || Math.abs(t.m - q.n!) < 80) || (g0 && q.n! > g0.start! - 60 && q.n! < g0.start! + g0.mins + 30) || inWindow(todOf(q.n! + 45), r.bed, r.wake);
-      door(w, "", "answer", q.id, r.invite === "git" && !clash ? "gel" : "yok");
+      const no = ph.meets.some((t) => t.who === q.from) || clash(w, q.n!) || inWindow(todOf(q.n! + 45), r.bed, r.wake);
+      door(w, "", "answer", q.id, r.invite === "git" && !no ? "gel" : "yok");
     }
   // a promise goes before everything but sleep
   for (const t of ph.meets) {

@@ -1000,7 +1000,7 @@ function pointWay(w: World, now: number): void {
     dy = ((n ? n.y : to[1]) - view.y) * th - 14,
     end = cardsEnd(now),
     free = !touching()
-      ? { l: 60, r: 60, t: 70, b: 110 }
+      ? { l: 60, r: 60, t: 70, b: $("prompt").hidden ? 110 : 190 } // over what is being offered, not across it
       : innerHeight < 480
         ? { l: 190, r: 130, t: 40, b: 70 }
         : { l: 34, r: 34, t: Math.max(190, 30 + (dx > innerWidth * 0.1 ? end.right : end.left)), b: $("coach").hidden ? 262 : 300 },
@@ -1453,7 +1453,7 @@ function openPanel(name: string, tab = "goals"): void {
     const held = again && !touching() ? (document.activeElement as HTMLElement | null)?.dataset?.t : undefined;
     el.innerHTML = timePage(w);
     crossOut(el);
-    if (!touching()) ((held && el.querySelector<HTMLElement>(`[data-t="${CSS.escape(held)}"]`)) || el.querySelector<HTMLElement>(".gecir button.primary:not(:disabled), .tabs .on"))?.focus({ preventScroll: true });
+    if (!touching()) ((held && el.querySelector<HTMLElement>(`[data-t="${CSS.escape(held)}"]`)) || el.querySelector<HTMLElement>(".tabs .on"))?.focus({ preventScroll: true });
     el.firstElementChild!.scrollTop = low;
     if (dayOf(minuteOf(w)) >= 1) w.player.done.zaman = 1; // introduced
     return;
@@ -1976,6 +1976,14 @@ document.addEventListener("keydown", (e) => {
       openPanel("fight");
     }
     e.preventDefault();
+    return;
+  }
+  if (panel && e.code === "Tab" && panel !== "journal") {
+    // the page is all there is while it is open: Tab goes round inside it
+    const all = [...$("panel").querySelectorAll<HTMLElement>("button:not(:disabled), input, select, summary, a[href]")].filter((q) => q.getClientRects().length),
+      i = all.indexOf(document.activeElement as HTMLElement);
+    e.preventDefault();
+    all[(i + (e.shiftKey ? (i < 0 ? 0 : -1) : 1) + all.length) % all.length]?.focus();
     return;
   }
   if (panel) {

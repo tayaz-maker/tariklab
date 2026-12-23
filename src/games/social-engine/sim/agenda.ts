@@ -4,6 +4,7 @@
 import type { ConvoOpt, Meet, Npc, Player, World } from "../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateText, dayOf, dowOf, hm, inWindow, minuteOf, nextMonthStart, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
+import { atTime } from "../core/suffix.ts";
 import { pick2, rnd2 } from "../core/rng.ts";
 import { bump } from "./stats.ts";
 import { remember } from "./memory.ts";
@@ -37,11 +38,22 @@ export function cannot(n: Npc, at: number): "is" | "gec" | "hasta" | null {
   }
   return null;
 }
+/** What stands in the way of the player being somewhere at a time: a promise already given, a shift, or whatever has
+ *  hold of them now. Nothing in the way: "". */
+export function clash(w: World, at: number, but = ""): string {
+  const p = w.player,
+    t = p.phone.meets.find((q) => q.who !== but && Math.abs(q.m - at) < 80),
+    g = p.phone.gig;
+  if (p.held && p.sleepUntil > at - 10) return `O saatte ${p.held === "vardiya" ? "hâlâ vardiyadasın" : "hâlâ elin dolu"}; ${dayOf(p.sleepUntil) > dayOf(minuteOf(w)) ? `${dateText(p.sleepUntil, false)} ` : ""}${atTime(clockText(p.sleepUntil))} boşsun.`;
+  if (t) return `Aynı saatlerde ${who(w, t.who)?.title ?? "biri"} ile sözün var: ${whenWord(w, t.m)}.`;
+  if (g?.kind === "vardiya" && at > g.start! - 60 && at < g.start! + g.mins + 30) return `${whenWord(w, g.start!).replace(/^./, (c) => c.toLocaleUpperCase("tr"))} ile ${clockText(g.start! + g.mins)} arası vardiyan var.`;
+  return "";
+}
 /** Half-hours in the days ahead that suit somebody: the hours people meet at first, no two on the same part of a day. */
 export function slots(w: World, n: Npc | null, after: number, count: number): number[] {
   const out: number[] = [],
     p = w.player,
-    taken = (at: number): boolean => p.phone.meets.some((t) => Math.abs(t.m - at) < 75) || (p.phone.gig?.kind === "vardiya" && at > p.phone.gig.start! - 40 && at < p.phone.gig.start! + p.phone.gig.mins + 20);
+    taken = (at: number): boolean => (!!p.held && p.sleepUntil > at - 10) || p.phone.meets.some((t) => Math.abs(t.m - at) < 75) || (p.phone.gig?.kind === "vardiya" && at > p.phone.gig.start! - 40 && at < p.phone.gig.start! + p.phone.gig.mins + 20);
   for (let d = dayOf(after); d < dayOf(after) + 6 && out.length < count; d++)
     for (const t of [hm(19), hm(15), hm(12, 30), hm(20, 30), hm(17, 30), hm(10, 30)]) {
       const at = d * DAY + t;
@@ -61,7 +73,7 @@ export function wordOf(p: Player): number {
 }
 export const wordWord = (p: Player): string => {
   const v = wordOf(p);
-  return (p.done.kept ?? 0) + (p.done.missed ?? 0) + (p.done.calledOff ?? 0) === 0 ? "daha söz vermedin" : v > 0.45 ? "sözünün eri" : v > 0.1 ? "sözü tutulur" : v > -0.2 ? "bir gelir bir gelmez" : "sözü havada";
+  return (p.done.kept ?? 0) + (p.done.missed ?? 0) + (p.done.calledOff ?? 0) === 0 ? "sözün daha denenmedi" : v > 0.45 ? "sözünün eri" : v > 0.1 ? "sözü tutulur" : v > -0.2 ? "bir gelir bir gelmez" : "sözü havada";
 };
 /** Whether somebody has been left sitting there and has not got over it. */
 export const stoodUp = (n: Npc, m: number): boolean => (n.mem ?? []).some((q) => q.k === "ekti" && m - q.m < Math.min(21, 5 + Math.abs(q.v) * 2) * DAY);
