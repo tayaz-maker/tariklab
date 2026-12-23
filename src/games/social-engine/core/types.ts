@@ -586,6 +586,8 @@ export type Fight = {
   weapon?: number;
   charged?: boolean;
   hospital?: boolean;
+  /** The first week in the district: whatever happens in this one, the ambulance comes in time. */
+  early?: boolean;
 };
 
 export type World = {

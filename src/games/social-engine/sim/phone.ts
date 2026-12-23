@@ -13,7 +13,7 @@ import { hash, pick2, rint2, rnd2 } from "../core/rng.ts";
 import { BUILDINGS, SPOTS, areaName, buildingById, homeOfTier } from "../world/map.ts";
 import { PEOPLE } from "../world/people.ts";
 import { isWinter } from "../core/season.ts";
-import { bump, unwind } from "./stats.ts";
+import { bump, inch, unwind } from "./stats.ts";
 import { earn } from "./finance.ts";
 import { hold } from "./vice.ts";
 import { train, wageRate } from "./rpg.ts";
@@ -448,7 +448,7 @@ export function meetTalk(w: World, n: Npc): void {
   like(w, n.id, 7);
   bump(p, "moral", 3);
   bump(p, "sosyallik", 0.8);
-  bump(p, "itibar", 0.5);
+  inch(p, "itibar", 0.5, 60);
   unwind(p, dayOf(minuteOf(w)));
   train(w, "karizma", 4);
   p.done.kept = (p.done.kept ?? 0) + 1;
@@ -610,8 +610,8 @@ function finish(w: World, g: Gig, m: number): string {
     return `Kapı aralandı, el uzandı, para düştü: ${tl(got)}. Kimse "sağ ol" demedi.`;
   }
   star(ph, v);
-  bump(p, "itibar", 0.6);
-  bump(p, "taninirlik", 0.2);
+  inch(p, "itibar", 0.6, 60);
+  inch(p, "taninirlik", 0.2, 60);
   train(w, g.kind === "kurye" ? "zihin" : "beden", 4);
   if (who(w, g.from)) like(w, g.from, 3);
   return `${"★".repeat(v)} ${tl(got)}${tip ? ` (${tl(tip)} bahşiş)` : ""}. ${v === 5 ? "Müşteri kapıda gülümsedi." : v === 4 ? "Zamanında." : "Ucu ucuna; müşteri saatine baktı."}`;

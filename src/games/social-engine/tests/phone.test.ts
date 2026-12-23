@@ -32,7 +32,7 @@ const friend = (w: World, id: string, rel: number): void => {
   if (!hasNumber(w, id)) w.player.phone.who.push(id);
 };
 /** Walk somewhere, looking after the player on the way. */
-const walk = (w: World, x: number, y: number, minutes = 240): boolean => walkTo(w, x, y, minutes);
+const walk = (w: World, x: number, y: number, minutes = 12): boolean => walkTo(w, x, y, minutes * TPM);
 
 test("a number is asked for once somebody has taken to the player, and then it is in the telephone", () => {
   const w = createWorld(11);
@@ -179,7 +179,7 @@ test("a parcel job: taken, fetched, carried and paid, with a mark for it; late i
   for (let leg = 0; leg < 2; leg++) {
     const s = gigStop(w)!;
     assert.deepEqual(phoneLead(w)?.at, [s.x, s.y], "the guide points at the next door");
-    assert.ok(walk(w, s.x, s.y), `${s.name} can be walked to`);
+    assert.ok(walk(w, s.x, s.y, g.mins), `${s.name} can be walked to in the time the job gives`);
     fresh(w);
     const t = findTarget(w);
     assert.equal(t?.kind, "job", `the parcel is what the key does there (${t?.kind})`);
