@@ -97,6 +97,17 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   onarılır, ilana konur, alana götürülür; kusuru saklanan mal geri konuşulur, üstünde isim kazılı olan çalıntıdır. Satıcı
   tanındıkça pahalı mal gelir ama herkes fiyatı bilir (`RANKS`). `tests/loops.test.ts` bütün tezgâhlarda ikişerli bütün
   basışları dener: hiçbiri zaman ya da emek harcamadan para bırakmaz. Yol bulucu aynı yolları 2,6 kat hızlı bulur.
+- **G bitti (paylaşım).** Bir hayat tek karta ve üç saniyelik filme sığar. Ne yazacağına `sim/legend.ts` karar verir: hayat
+  boyunca bir şey saklanmaz, her şey kayıtta zaten duranlardan okunur (unvan, en çok dört cümle, dört rakam, yanında duracak en
+  çok altı kişi, yer). Resmi `ui/share.ts` çizer: oyunun kendi pikselleriyle 216×270, her piksel beş nokta (1080×1350); sokak
+  oyundaki çizicinin ta kendisidir (`createRenderer(canvas, true)`), kurulmuş küçük bir dünyayı çizer ve oynanan hayata
+  dokunmaz. Film 648×810 ve 34 karedir: günler akar, mevsim döner, insanlar tek tek yanına gelir. Küçük harfler
+  `render/font.ts`'tedir (`print`). GIF'i `gifenc` 1.0.3 sarar (MIT, `LICENSES.txt`); `ui/gif.ts` ayrı dosyadır ve ancak GIF
+  istenince iner. 1,9 MB'ı geçerse renk sayısını düşürüp yeniden sarar. `ui/send.ts` kartı gösterir: telefonda sistemin
+  paylaşma menüsü (`navigator.share`), yoksa indirme. Resim menüden önce hazırlanır, çünkü tarayıcı menüyü yalnız taze bir
+  dokunuşta açar. Mola menüsünde, hayat bittiğinde ve fotoğraf modunda ("GIF": gördüğünün iki buçuk saniyesi) vardır.
+  `scripts/social-engine/share.mjs` dosyaların boyunu, kare sayısını, ağırlığını ve iki yolu da sınar. Derleme artık birkaç
+  dosya çıkarır (`app-*`, `gif-*`, `chunk-*`): sesler yalnız `app-*` içinde kalmalı, `silence.test.mjs` bunu ister.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
@@ -128,8 +139,8 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 | `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 43 kişi) |
 | `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `crew.ts`, `gossip.ts`, `memory.ts`, `aims.ts`, `tales.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (hikâye motoru ve ilk altı zincir, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
 | `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
-| `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `index.html`, `styles.css` |
-| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `balance.test.ts` (+ `lives.ts`: beş yol), `loops.test.ts`, `trade.test.ts`, `selvili.test.ts`, `mood.test.ts` |
+| `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `share.ts`, `send.ts`, `gif.ts` (ömür kartı, paylaşma, GIF), `index.html`, `styles.css` |
+| `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `balance.test.ts` (+ `lives.ts`: beş yol), `loops.test.ts`, `trade.test.ts`, `legend.test.ts`, `selvili.test.ts`, `mood.test.ts` |
 
 Simülasyon deterministiktir: `World` düz JSON'dur, aynı tohum aynı sonucu verir. **Görünüme
 özgü şeyler (kuşlar, duman, düşen yapraklar) kurallara dokunmaz.** Kurala giren her şey `sim/`
@@ -168,7 +179,7 @@ Bilinmesi gerekenler:
 
 ## 4. Sınama anahtarları (yalnızca `?qa=1` ile)
 
-- `window.__se`: `world()`, `open(panel, sekme)` (`"svc:banka"` gibi tezgâhlar da), `toScreen(x, y)`, `minute()`, `look(x, y, zoom)`, `attractTo(dakika)`, `rain(true|false)`, `season(ay, gün)`, `portraits()`, `zoom()`, `perf()`.
+- `window.__se`: `world()`, `open(panel, sekme)` (`"svc:banka"` gibi tezgâhlar da), `toScreen(x, y)`, `minute()`, `look(x, y, zoom)`, `attractTo(dakika)`, `rain(true|false)`, `season(ay, gün)`, `portraits()`, `card()`, `film()`, `zoom()`, `perf()`.
 - Fotoğraf çekmek için en kolay yol oyunun kendi fotoğraf modudur (mola menüsü).
 - **Görüntünün değişmediğini kanıtlamak** için: Playwright'ta `page.clock.install()` ardından `page.clock.pauseAt()` ile saati durdur, `Math.random`'u tohumlu bir üreteçle değiştir (güvercinler rastgele uçar), oyunu başlat, fotoğraf modunda "İnsanlar"ı kapat; saat, hava ve mevsimi seç, tekerlekle uzaklaş ve `#view` tuvalinin görüntüsünü al. Aynı sürüm kendisiyle (birkaç kuş dışında) piksel piksel aynı çıkar; iki sürüm arasındaki fark gerçek bir değişikliktir. 18 Aralık'ta 3B silinirken altı sahne (gündüz, gece, uzak gece, yağmur, kış, yakın bahar) eski ve yeni sürümde 0 farklı pikselle aynı çıktı.
 
