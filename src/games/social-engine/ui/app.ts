@@ -6,7 +6,7 @@ import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
 import { bodyLine } from "../sim/vice.ts";
 import { netWorth } from "../sim/finance.ts";
-import { BUILDINGS, SERVICES, SPOTS, W, H, areaName, homeOfTier, isOpen, roomAt, venueAt } from "../world/map.ts";
+import { BUILDINGS, SERVICES, SPOTS, W, H, areaName, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/map.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/ferry.ts";
@@ -686,7 +686,7 @@ function hud(w: World, now: number): void {
   const m = minuteOf(w),
     p = w.player,
     inside = venueAt(p.x, p.y),
-    area = (inside && inside.id === homeOfTier(p.home.tier) ? "Evin · " : "") + areaName(p.x, p.y);
+    area = inside && inside.id === homeOfTier(p.home.tier) ? `Evin · ${homeName(p.home)}` : areaName(p.x, p.y);
   $("clock").textContent = clockText(m);
   $("date").textContent = `${dateText(m)} · ${DAY_NAMES[dowOf(m)]}`;
   const raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to;

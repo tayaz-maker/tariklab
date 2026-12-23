@@ -75,6 +75,20 @@ export const homeSpots = (id: string): { bed: string; seat: string; cook: string
   id === "marti" ? { bed: "home.bed", seat: "home.seat", cook: "home.cook" } : { bed: `${id}.bed`, seat: `${id}.seat`, cook: `${id}.cook` };
 export const buildingById = (id: string): Building => BUILDINGS.find((b) => b.id === id)!;
 
+/** The row behind the street: blocks with names of their own and flats for sale. One goes in through the house in front
+ * (`tier` says which, as for every home), and the name stands over the back door, on the house `at` of the city beyond. */
+export const REAR: Record<string, { name: string; tier: number; at: string }> = {
+  otuzbirler: { name: "Otuzbirler Apartmanı", tier: 1, at: "bn9_-4" },
+  gotalti: { name: "Götaltı Apartmanı", tier: 0, at: "bn2_-4" },
+  domalan: { name: "Domalan Apartmanı", tier: 2, at: "bn37_-4" },
+  daliyarak: { name: "Dalıyarak Apartmanı", tier: 2, at: "bn30_-4" },
+  dolluk: { name: "Döllük Apartmanı", tier: 3, at: "bw-5_18" },
+  yarakli: { name: "Yaraklı Apartmanı", tier: 4, at: "bn100_-4" },
+  yarakalti: { name: "Yarakaltı Apartmanı", tier: 4, at: "bn107_-4" },
+};
+/** What the player's own address is called: the block behind, if that is where the flat they bought is. */
+export const homeName = (home: { tier: number; prop: string | null }): string => REAR[home.prop ?? ""]?.name ?? buildingById(homeOfTier(home.tier)).name;
+
 export type Prop = { k: string; x: number; y: number; a?: number };
 export type Spot = {
   id: string;

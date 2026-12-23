@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { BUILDINGS, PROPS } from "../world/map.ts";
+import { BUILDINGS, PROPS, REAR } from "../world/map.ts";
 import { PEOPLE } from "../world/people.ts";
-import { CH, CW, STYLES, signSpot } from "../render/buildings.ts";
+import { CH, CW, STYLES, beyond, signSpot } from "../render/buildings.ts";
+import { BACKDROP } from "../render/renderer.ts";
 import { type Dir, FEET, FH, FW, type Pose, figure, portrait } from "../render/folk.ts";
 import { isThing } from "../render/things.ts";
 import { wordWidth, write } from "../render/font.ts";
@@ -26,6 +27,21 @@ test("every sign is big, on its own building, and touches no other", () => {
       const apart = p.s.x + p.s.w + 2 <= q.s.x || q.s.x + q.s.w + 2 <= p.s.x || p.s.y + p.s.h + 2 <= q.s.y || q.s.y + q.s.h + 2 <= p.s.y;
       assert.ok(apart, `${p.b.id} and ${q.b.id} hang clear of each other`);
     }
+});
+
+test("every block with flats for sale behind the street stands there with its name over the door", () => {
+  const seen = new Set<string>();
+  for (const [id, r] of Object.entries(REAR)) {
+    const b = BACKDROP.find((q) => q.id === r.at);
+    assert.ok(b, `${id} has a house`);
+    assert.ok(!seen.has(r.at), `${id} has it to itself`);
+    seen.add(r.at);
+    const st = beyond(b, 7),
+      s = signSpot(b, st)!;
+    assert.equal(st.sign![0], `${r.name.replace(" Apartmanı", "").toLocaleUpperCase("tr")} APT`);
+    assert.ok(s.x >= b.x0 * CW && s.x + s.w <= b.x1 * CW, `${id}: the board stays on its own front`);
+  }
+  assert.ok(BACKDROP.filter((b) => beyond(b, 7).sign).length === seen.size, "and no other house has one");
 });
 
 test("every house has a colour of its own", () => {

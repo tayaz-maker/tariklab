@@ -15,7 +15,7 @@ import { tramCar } from "../sim/tram.ts";
 import { marketOpen } from "../sim/selvili.ts";
 import type { Target } from "../sim/player.ts";
 import { TOPS, daylight } from "./palette.ts";
-import { BOARDS, CH, CW, DOORS, type House, ROOM, STYLES, mat, paintHouse, paintRoom, plate, roomWindows, strangerStyle } from "./buildings.ts";
+import { BOARDS, CH, CW, DOORS, type House, ROOM, STYLES, mat, paintHouse, paintRoom, plate, roomWindows, beyond } from "./buildings.ts";
 import { BX, BY, WAVE, isSea, paintBlock, quayWall, sea } from "./ground.ts";
 import { type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
 import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
@@ -134,7 +134,7 @@ const birdSpot = (): [number, number] => {
 };
 
 // The city beyond the slice: rows to the north, columns to the west and the east.
-const BACKDROP: Building[] = [];
+export const BACKDROP: Building[] = [];
 for (const gy of [-18, -11, -4]) for (let gx = -26; gx + 6 <= W + 18; gx += 7) if (gx + 6 <= CANAL[0] || gx >= CANAL[1]) BACKDROP.push({ id: `bn${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 6, floors: 3 });
 for (const gx of [-26, -19, -12, -5]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `bw${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
 for (const gx of [W + 1, W + 8, W + 15]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `be${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
@@ -340,7 +340,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
 
   function houseOf(b: Building, stranger: boolean, snow: number): House {
     let h = houses.get(b.id);
-    if (!h) houses.set(b.id, (h = paintHouse(b, stranger ? strangerStyle(hashStr(b.id)) : STYLES[b.id], snow)));
+    if (!h) houses.set(b.id, (h = paintHouse(b, stranger ? beyond(b, hashStr(b.id)) : STYLES[b.id], snow)));
     return h;
   }
 
