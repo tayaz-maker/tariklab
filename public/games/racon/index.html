@@ -213,7 +213,8 @@
   }
   function tx(tr, en, pl) {
     var d = dilKodu();
-    return d === "en" ? en : d === "pl" ? pl || en : tr;
+    if (d === "en") return window.RaconDil && RaconDil.one ? RaconDil.one(en) : en;
+    return d === "pl" ? pl || en : tr;
   }
   function lira(n) {
     return "₺" + Math.round(n || 0).toLocaleString("tr-TR");
@@ -611,7 +612,7 @@
       var c=S.calendar.find(function(x){return x.id===p.id;});
       if(!c||c.status!=="bekler") return "Bu takvim kaydı kapandı.";
       if(c.week*7+c.day < S.week*7+S.day) return "Tarihi geçti; bu işlem artık yapılamaz.";
-      if(c.week!==S.week||c.day!==S.day) return "Tarihi gelince açılır: H"+c.week+" · "+DAYS[c.day-1]+".";
+      if(c.week!==S.week||c.day!==S.day) return "Tarihi gelince açılır: H"+c.week+" · "+DAYS[c.day-1];
       if(code==="randevu-ertele"&&c.postponed) return "Bir kez ertelendi; yeniden ertelenemez.";
       if(code==="randevu-git"&&!randevuKadro().length) return S.men.some(function(m){return m.durum==="hazir";})&&!S.men.some(function(m){return availableMan(m);}) ? "Ekibin kuyruktaki işe yazılı ya da bugün çalıştı. Önce işi bitir veya planı iptal et." : "Randevu için hazır ekip yok.";
       if(code==="duty-go"&&c.ref&&c.ref.kind==="borc"&&S.kasa<S.debt) return "Borcun tamamı için para yetersiz.";
@@ -2904,7 +2905,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
         { k: "yara", v: yara, bad: yara !== "—" },
         { k: "tanık", v: String(tanik), bad: tanik > 0 },
         { k: "delil", v: delil, bad: delil !== "—" },
-        { k: "baskı", v: (heatD >= 0 ? "+" : "") + heatD, bad: heatD > 6, good: heatD <= 4 }
+        { k: "baskı", v: (heatD >= 0 ? "+" : "") + heatD, bad: heatD > 6, good: heatD <= 0 }
       ].concat(fled ? [] : [{ k: "ekip", v: UYUM_AD[uyum.bant] + " · para " + yuzdeYazi(uyum.para), good: uyum.fark >= 0, bad: uyum.fark < -2 }],
         aksadi ? [{ k: "aksama", v: "iş ağırlaştı, ses çıktı", bad: true }] : [])
     };
@@ -4398,6 +4399,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     UI.agKind = null;
     UI.agTarget = null;
     UI.calId = null;
+    UI.toren = null;
     if (S && !S.flags.bugun) writeBugun();
     if(S.scene){
       var scene=S.scene; UI.sahne=true;
@@ -6114,7 +6116,8 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     payload=payload||{};
     var reason=actionReason(code,payload);
     if(reason){feedback(reason);return;}
-    if (UI.toren && ["yardim-ac", "yardim-kapat", "save"].indexOf(code) < 0) {
+    // only a step taken while the ceremony is on screen closes it: a rank won inside a job waits for the scene to end
+    if (torenVar() && ["yardim-ac", "yardim-kapat", "save"].indexOf(code) < 0) {
       UI.toren = null;
       if (code === "toren-tamam") { render(); return; }
     }

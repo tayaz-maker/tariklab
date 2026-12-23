@@ -356,7 +356,7 @@ Süren sokak kararları {0#}/{1#}. Her sokakta bir karar sürer.	Running street 
 ₺{0#} yatırım geliri	₺{0#} from investments	₺{0#} z inwestycji
 · haftalık ₺{0#}	· ₺{0#} a week	· ₺{0#} tygodniowo
 haftalık ₺{0#}	₺{0#} a week	₺{0#} tygodniowo
-Ekip aynı anda en fazla {0#} sokak kararı taşır.	The crew can carry at most {0#} street decisions at once.	Ekipa uniesie naraz najwyżej tyle decyzji: {0#}.
+Ekip aynı anda en fazla {0#} sokak kararı taşır.	The crew carries at most {0#} street decisions at a time.	Ekipa udźwignie naraz najwyżej tyle decyzji ulicznych: {0#}.
 ilk varış {0#} kapanış sonra ·	first arrival, Sundays from now: {0#} ·	pierwszy skutek, niedziel: {0#} ·
 mesafeli {0}	distant {0}	z dystansem {0}
 yakın {0}	close {0}	blisko {0}

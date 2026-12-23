@@ -2562,6 +2562,9 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Sideways:** the page can no longer be pushed sideways by the panel that waits beside the screen.
 - **Tablets and narrow windows:** crew cards stand three or four in a row on an upright tablet, the save slot shows the whole face, the header parts never overlap between 901 and 1060 px, the side menu fits without scrolling on screens lower than 820 px, and a chosen map button stays visibly chosen under the mouse.
 - **Small things a robot player with a finger found:** last week's unused "Haftanın hazırlığı" paper now lapses with its week (it piled up and several could be used on one day); the calendar opens the next thing that waits; a stamp never covers a paper's title; a dead man is no longer marked as sulking; on a phone the street news waits for the new-week notice.
+- **Rank ceremony:** a rank won at the end of a job was swallowed by the job's own "Tamam"; it now waits and opens after the job's page. On phones the whole ceremony fits above its button.
+- **Job tickets:** a closed "İş günü" writes its reason on its own line instead of squeezing the crew's names into one word per line; pressure on the receipt is green only when it falls; job names are written in sentence case.
+- **English and Polish:** nine reasons and notices that only closed buttons show were still Turkish; an English count of one is singular ("1 job queued"). A test now reads every such sentence from the code.
 - **Unchanged:** other rules, balance, texts, saves.
 - **Proof:** `racon-map-browser.mjs` now uses a real pointer and touch on the living block; `racon-quality-browser.mjs` checks on every screen that nothing lies on top of a control, and the header at nine widths. Both fail on the previous version.
 - Native follow-up: no.
