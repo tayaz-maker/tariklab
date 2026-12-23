@@ -52,6 +52,11 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .workspace-head h1 { font-size: 34px; font-weight: 900; line-height: 1.1; letter-spacing: -.01em; }
 .workspace-head h1:focus { outline: none; }
 .workspace-head .context-note { margin: 6px 0 0; max-width: 62ch; }
+/* on inner screens the calendar is a small tab beside the title */
+.workspace:not([data-screen="dashboard"]) .yaprak { grid-template: auto / auto auto; align-items: center; width: auto; height: 46px; padding-right: 0; }
+.workspace:not([data-screen="dashboard"]) .yaprak-gun { order: -1; align-self: stretch; display: grid; place-items: center; min-width: 40px; padding: 0 6px; background: var(--kirmizi); color: #fff; font-size: 21px; }
+.workspace:not([data-screen="dashboard"]) :is(.yaprak-ust, .yaprak-ad, .yaprak-yil) { display: none; }
+.workspace:not([data-screen="dashboard"]) .yaprak-emir { padding: 0 12px; background: none; color: var(--murekkep); font-size: 14px; white-space: nowrap; }
 .eyebrow { display: none; }
 .panel-kicker { margin: 0 0 2px; font-size: 13px; line-height: 1.35; color: var(--murekkep-2); }
 .tc-page-main { min-width: 0; }
@@ -111,7 +116,7 @@ summary::-webkit-details-marker { display: none; }
 .wealth-grid > .button:disabled { background: none; color: var(--murekkep-2); }
 .wealth-actions, .social-actions, .edu-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
 .investment-pl { font-variant-numeric: tabular-nums; }
-.social-actions .button { display: grid; justify-items: start; gap: 1px; text-align: left; padding: 10px 14px; }
+.social-actions .button { display: grid; justify-content: start; justify-items: start; align-content: center; gap: 4px; text-align: left; padding: 10px 14px; }
 .social-actions small { font-weight: 400; color: var(--murekkep-2); }
 .market-shelves { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 6px; padding-bottom: 4px; scrollbar-width: none; }
 .market-shelves .button { flex: none; border-radius: 22px; }
@@ -302,6 +307,7 @@ summary::-webkit-details-marker { display: none; }
 .event-choice .neden { color: var(--kirmizi-koyu); }
 @keyframes olay-gel { from { opacity: 0; transform: translateY(14px); } }
 @keyframes olay-ac { from { opacity: 0; } }
+.olay-perde.bekliyor { visibility: hidden; }
 .oda-kopya { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (max-width: 760px), (max-height: 480px) and (max-width: 860px) {
   .olay-perde { padding: 0; background: var(--zemin, var(--duvar)); }
@@ -332,6 +338,31 @@ summary::-webkit-details-marker { display: none; }
 .help-section { padding: 14px 0; border-bottom: 1px solid var(--cizgi); }
 .help-section h3 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
 .help-body { font-size: 15px; }
+
+/* the last page */
+.workspace[data-screen="son"] { max-width: 980px; margin-inline: auto; padding-top: 0; overflow: clip; }
+.son-ust { position: relative; height: min(58dvh, 520px); margin: 0 -30px 24px; padding: 22px 30px; background: var(--duvar); overflow: hidden; }
+.son-ust h1 { font-size: clamp(56px, 9vw, 116px); font-weight: 900; line-height: .9; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.son-ust p { margin: 10px 0 0 4px; font: 800 22px/1.2 var(--baslik); }
+.son-sahne { position: absolute; inset: 14% 0 -8% 22%; }
+.son-hukum h2 { font-size: 32px; font-weight: 900; line-height: 1.12; }
+.son-hukum > p { margin: 6px 0 16px; font-size: 17px; color: var(--murekkep-2); }
+.son-yuzler { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 560px; margin: 0 0 22px; padding: 0; list-style: none; text-align: center; }
+.son-yuzler .vesika { width: 100%; height: auto; aspect-ratio: 11 / 12; }
+.son-yuzler b { display: block; margin-top: 6px; font: 800 20px/1.1 var(--baslik); }
+.son-yuzler small { color: var(--murekkep-2); }
+.son-varis { display: flex; flex-wrap: wrap; gap: 8px; }
+.son-varis .button { justify-content: flex-start; gap: 12px; padding: 8px 18px 8px 8px; text-align: left; }
+.son-varis b { display: block; font: 800 18px/1.2 var(--baslik); }
+.son-yakinlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px 24px; margin: 10px 0 0; padding: 0; list-style: none; }
+.son-yakinlar li { display: flex; align-items: center; gap: 12px; }
+.son-yakinlar li > span:last-child { flex: 1; min-width: 0; }
+.son-yakinlar .vesika { flex: none; width: 52px; height: 57px; }
+.son-yakinlar .gitti .vesika { filter: grayscale(1); }
+.son-yakinlar b { display: block; font: 700 16px/1.25 var(--govde); overflow-wrap: anywhere; }
+.son-yakinlar small { color: var(--murekkep-2); }
+.son-yakinlar .yakinlik { display: block; margin-top: 5px; }
+@media (max-width: 700px) { .son-ust { height: 44dvh; min-height: 290px; margin: 0 -16px 18px; padding: 14px 16px; } .son-sahne { inset: 20% -6% -6%; } .son-ust h1 { font-size: 52px; } .son-ust p { font-size: 18px; margin-top: 6px; } .son-hukum h2 { font-size: 26px; } .son-varis .button { width: 100%; } }
 
 /* title and setup: the same room, the same calendar and the same paper as the game */
 .start-wrap { min-height: 100dvh; display: grid; }
@@ -433,10 +464,6 @@ html.embedded .start-wrap .start-exit { display: none; }
   .workspace > .sekmeler { left: 0; right: 0; top: 0; bottom: auto; background: var(--duvar); }
   .workspace:not([data-screen="dashboard"]) > .workspace-head { align-items: center; gap: 12px; padding-bottom: 12px; }
   .workspace-head h1 { font-size: 25px; }
-  .workspace:not([data-screen="dashboard"]) .yaprak { grid-template: auto / auto auto; align-items: center; width: auto; height: 46px; padding-right: 0; }
-  .workspace:not([data-screen="dashboard"]) .yaprak-gun { order: -1; align-self: stretch; display: grid; place-items: center; min-width: 40px; padding: 0 6px; background: var(--kirmizi); color: #fff; font-size: 21px; }
-  .workspace:not([data-screen="dashboard"]) :is(.yaprak-ust, .yaprak-ad, .yaprak-yil) { display: none; }
-  .workspace:not([data-screen="dashboard"]) .yaprak-emir { padding: 0 12px; background: none; color: var(--murekkep); font-size: 14px; white-space: nowrap; }
   .tc-page-regions:has(> .management-inspector) { display: block; }
   .management-inspector { display: none; }
   .management-inspector.is-open { display: block; position: fixed; inset: auto 0 0; top: auto; z-index: 70; max-height: 88dvh; padding: 0 18px max(24px, env(safe-area-inset-bottom)); border: 0; border-radius: 16px 16px 0 0; box-shadow: 0 0 0 100vmax rgb(28 27 25 / .55); overscroll-behavior: contain; }

@@ -20,7 +20,7 @@ export const kalanZaman = (state) => Math.max(0, getWeeklyActivityLimit(state) -
 export function yaprak(state) {
   const t = tarihParca(state.time.date), closed = Boolean(state.events.active || state.world?.scenario?.pendingEvent || state.world?.scenario?.completed);
   return `<div class="week-control"><button class="yaprak" id="advance-week" ${closed ? "disabled" : ""} aria-label="${soz("Haftayı bitir", "End the week", "Zakończ tydzień")}">
-    <span class="yaprak-ust">${t.ay}</span><span class="yaprak-gun">${t.gun}</span><span class="yaprak-ad">${t.gunAdi}</span><span class="yaprak-yil">${t.yil}</span><span class="yaprak-emir">${soz("Haftayı bitir", "End the week", "Zakończ tydzień")}</span></button></div>`;
+    <span class="yaprak-ust"><span>${t.ay}</span><span>${t.ayKisa} ${t.yil}</span></span><span class="yaprak-gun">${t.gun}</span><span class="yaprak-ad">${t.gunAdi}</span><span class="yaprak-yil">${t.yil}</span><span class="yaprak-emir">${soz("Haftayı bitir", "End the week", "Zakończ tydzień")}</span></button></div>`;
 }
 
 /** Name, age and face; opens the character page. */
@@ -71,10 +71,10 @@ export const ESYA_YERI = { takvim: ["calendar", ["Takvim", "Calendar", "Kalendar
 
 export function evEkrani(state, { money, last = null, waiting = 0, rutin = [], ilk = false, bekleyen = "", yil = "" } = {}) {
   const list = oneriler(state, 3), left = kalanZaman(state), busy = Boolean(state.events.active);
-  const hint = ilk ? `<p class="ilk-ipucu">${soz("Bir iş seç. Bitince takvim yaprağını kopar, hafta geçsin.", "Pick something to do. Then tear off the leaf and the week goes by.", "Wybierz, co zrobisz. Potem oderwij kartkę, a tydzień minie.")}</p>` : "";
+  const hint = ilk && !last ? `<p class="ilk-ipucu">${soz("Bir iş seç. Bitince takvim yaprağını kopar, hafta geçsin.", "Pick something to do. Then tear off the leaf and the week goes by.", "Wybierz, co zrobisz. Potem oderwij kartkę, a tydzień minie.")}</p>` : "";
   const body = busy ? "" : list.length ? `<ul class="oneriler">${list.map((o) => oneriHtml(o, money)).join("")}</ul>` : `<p class="hafta-doldu">${left ? soz("Bu hafta için özel bir önerim yok. Bütün kararlara bakabilir ya da haftayı bitirebilirsin.", "No special advice this week. Look through all decisions or end the week.", "W tym tygodniu bez szczególnych rad. Przejrzyj decyzje albo zakończ tydzień.") : soz("Hepsi bu kadar. Yaprağı kopar, yeni hafta başlasın.", "That is all for this week. Tear off the leaf and start a new one.", "To wszystko. Oderwij kartkę i zacznij nowy tydzień.")}</p>`;
   const page = yil || `${zamanHtml(state)}${hint || gecenHaftaSeridi(last, money)}${body}
-      <div class="ev-alt"><button type="button" class="button" data-view="decisions">${soz("Tüm kararlar", "All decisions", "Wszystkie decyzje")}</button>${rutin.length && left ? `<button type="button" class="button" id="rutin-uygula">${ikon("tekrar")}<span>${soz("Geçen haftayı tekrarla", "Repeat last week", "Powtórz tydzień")}</span></button>` : ""}<button type="button" class="button" id="ay-ilerle" ${busy ? "disabled" : ""}>${ikon("hizli")}<span>${soz("Bir ay ilerle", "Skip a month", "Miesiąc dalej")}</span></button></div>
+      <div class="ev-alt"><button type="button" class="button" data-view="decisions">${soz("Tüm kararlar", "All decisions", "Wszystkie decyzje")}</button>${rutin.length && left ? `<button type="button" class="button" id="rutin-uygula">${ikon("tekrar")}<span>${soz("Haftayı tekrarla", "Repeat the week", "Powtórz tydzień")}</span></button>` : ""}<button type="button" class="button" id="ay-ilerle" ${busy ? "disabled" : ""}>${ikon("hizli")}<span>${soz("Bir ay ilerle", "Skip a month", "Miesiąc dalej")}</span></button></div>
       ${bekleyen}`;
   return `<div class="ev${yil ? " yil-acik" : ""}">
     <section class="ev-sahne" aria-label="${soz("Evin", "Your home", "Twój dom")}"><div class="ev-oda" data-oda="ev"></div><div class="ev-igneler" data-igneler>${igneler(state, waiting).map((p) => `<button type="button" class="igne${p.acil ? " acil" : ""}" data-view="${p.git}" data-yer="${p.yer}">${ikon(p.simge)}<span>${p.ad}</span></button>`).join("")}</div>${bedenHtml(state)}</section>

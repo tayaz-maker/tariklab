@@ -1,5 +1,6 @@
 // Küçük gelir, hafif ceza ve kısa haftalık duyuru. Yeni motor yok; kasa, hatır ve semt kaydı kullanılır.
 import { getJobById } from "./catalog.js?v=10";
+import { canliBag } from "./yas-alma.js?v=10";
 import { SHOPS, QUARTERS } from "./quarters.js?v=10";
 import {
   addMemory,
@@ -256,7 +257,7 @@ function grantCalendar(state, pocket) {
       return `Yıllık izin ücreti yattı. ${amount} TL.`;
     }
   }
-  if (slot === 1 && (month === 4 || month === 9) && (state.relationships?.anne || 0) >= 40 && cooled(pocket, `bayram:${year}-${month}`, week, 20)) {
+  if (slot === 1 && (month === 4 || month === 9) && canliBag(state, "anne") >= 40 && cooled(pocket, `bayram:${year}-${month}`, week, 20)) {
     const amount = payAuto(state, pocket, 150, "Bayram harçlığı");
     if (amount) {
       pocket.mark[`bayram:${year}-${month}`] = week;
@@ -271,7 +272,7 @@ function grantCalendar(state, pocket) {
       return `Performans primi yattı. ${amount} TL.`;
     }
   }
-  if (slot === 3 && (state.relationships?.anne || 0) >= 55 && state.finances.balance < 1000 && week >= 10 && cooled(pocket, "anne-zarf", week, 36)) {
+  if (slot === 3 && canliBag(state, "anne") >= 55 && state.finances.balance < 1000 && week >= 10 && cooled(pocket, "anne-zarf", week, 36)) {
     const amount = payAuto(state, pocket, 300, "Aile desteği");
     if (amount) {
       pocket.mark["anne-zarf"] = week;
@@ -498,7 +499,7 @@ export function sellOldGoods(state) {
 export function askFamilyDebt(state) {
   const pocket = normalizePocket(state);
   if (pocket.familyDebt) return { ok: false, reason: "Annenin faizsiz borcu hâlâ açık." };
-  if ((state.relationships?.anne || 0) < 45) return { ok: false, reason: "Annen bu ara borç konuşmaz." };
+  if (canliBag(state, "anne") < 45) return { ok: false, reason: "Annen bu ara borç konuşmaz." };
   pocket.familyDebt = { amount: 3000, dueWeek: state.time.absoluteWeek + 12, nagWeek: 0 };
   pay(state, 3000, "Aile içi borç");
   updateRelationship(state, "anne", -4);
@@ -560,7 +561,7 @@ export const POCKET_DECISIONS = [
     detail: "3.000 TL · on iki hafta · hatır iner",
     contextual: (state) =>
       !state.flags?.pocket?.familyDebt &&
-      (state.relationships?.anne || 0) >= 45 &&
+      canliBag(state, "anne") >= 45 &&
       state.finances.balance < 12000,
     apply: askFamilyDebt,
   },

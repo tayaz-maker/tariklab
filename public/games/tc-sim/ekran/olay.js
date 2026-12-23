@@ -64,20 +64,26 @@ export function secimEtkileri(state, choice) {
   return out;
 }
 /** What the numbers do not say: "Sonucu belirsiz", "Risk: …". */
+const SAYI = { bir: 1, iki: 2, "üç": 3, one: 1, two: 2, three: 3 };
+/** "Konuş · bir aktivite": the tail of a label becomes a small label of its own. */
+function etiketle(label) {
+  const [ad, ...ek] = String(label).split(" · ");
+  return { ad, ek: ek.map((part) => { const n = SAYI[/^(\p{L}+) (?:aktivite|activit)/u.exec(part.toLowerCase())?.[1]]; return n ? soz(`${n} işlik vakit`, `${n} ${n === 1 ? "slot" : "slots"} of your week`, `${n} ${n === 1 ? "miejsce" : "miejsca"} w tygodniu`) : part; }) };
+}
 const kalan = (text) => String(text || "").split(" · ").filter((part) => part && !/[+−]\d|^₺\d.* (?:al|öde)$/.test(part)).join(" · ");
 
 /**
  * `parts` holds what the page already worked out in the language on screen:
  * { id, title, body, extra, choices: [{ id, label, etki, summary, note, ok, reason }] }
  */
-export function olayHtml(state, parts, { money, text }) {
+export function olayHtml(state, parts, { money, text, bekle = false }) {
   const s = olaySahnesi(state, parts.id), me = state.player.name, name = s.who?.ad || me, para = (value) => kacir(soylenenTutar(parts.id, value, money));
   const place = sec(YERLER[s.yer]?.[0] || YERLER.ev[0]), tense = state.health.stress >= 70 && !s.who;
-  return `<div class="event-backdrop olay-perde" role="presentation"${s.zemin ? ` style="--zemin:${s.zemin}"` : ""}><section class="event-card olay" role="dialog" aria-modal="true" aria-labelledby="event-title">
+  return `<div class="event-backdrop olay-perde${bekle ? " bekliyor" : ""}" role="presentation"${s.zemin ? ` style="--zemin:${s.zemin}"` : ""}><section class="event-card olay" role="dialog" aria-modal="true" aria-labelledby="event-title">
     <div class="olay-sahne" data-oda="olay" aria-hidden="true"></div>
     <div class="olay-kagit"><p class="olay-kim"><span class="vesika">${portre(s.who?.look || gorunumOf(state, "sen"), { ruh: tense ? "gergin" : "iyi" })}</span><span><b>${kacir(name)}</b><small>${place}</small></span></p>
       <h2 id="event-title">${para(parts.title)}</h2><div class="olay-metin"><p>${para(parts.body)}</p>${parts.extra ? `<p>${para(parts.extra)}</p>` : ""}</div>
-      <div class="event-choices">${parts.choices.map((c) => { const chips = etkiHtml(c.etki, money, 6), rest = c.note || kalan(c.summary); return `<button class="button event-choice" data-event-choice="${c.id}" ${c.ok ? "" : "disabled"}><strong>${para(c.label)}</strong>${chips ? `<span class="etkiler">${chips}</span>` : ""}${c.ok ? (rest ? `<small>${kacir(text(rest))}</small>` : "") : `<small class="neden">${kacir(text(c.reason || ""))}</small>`}</button>`; }).join("")}</div>
+      <div class="event-choices">${parts.choices.map((c) => { const { ad, ek } = etiketle(c.label), chips = etkiHtml(c.etki, money, 6) + ek.map((part) => `<span class="etki">${para(part)}</span>`).join(""), rest = c.note || kalan(c.summary); return `<button class="button event-choice" data-event-choice="${c.id}" ${c.ok ? "" : "disabled"}><strong>${para(ad)}</strong>${chips ? `<span class="etkiler">${chips}</span>` : ""}${c.ok ? (rest ? `<small>${kacir(text(rest))}</small>` : "") : `<small class="neden">${kacir(text(c.reason || ""))}</small>`}</button>`; }).join("")}</div>
     </div></section></div>`;
 }
 

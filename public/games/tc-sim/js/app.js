@@ -24,16 +24,17 @@ import { olayBagla, olayHtml, olayKapanir, secimEtkileri } from "../ekran/olay.j
 import { arkaYuz, ayTakvimi } from "../ekran/arka-yuz.js?v=10";
 import { dur, rutinKalan, rutinOku, rutinUygula, rutinYaz } from "../ekran/oner.js?v=10";
 import { duvarRengi, evDonemi, sahne, sahneKopya, sahneTercihi, sahneTercihiYaz, sahneYenile } from "../ekran/sahne.js?v=10";
-import { kararKarti } from "../ekran/karar.js?v=10";
+import { etkiHtml, etkiler, kararKarti } from "../ekran/karar.js?v=10";
 import { ikon } from "../ekran/ikon.js?v=10";
 import { yasamOzeti, yilKarari, yilSeridi } from "../ekran/yil.js?v=10";
+import { sonBagla } from "../ekran/son.js?v=10";
 import { acilisBagla, acilisDurdur, acilisHtml, kurulumHtml } from "../ekran/acilis.js?v=10";
 import { kat, kunye, olcer, satir } from "../ekran/parca.js?v=10";
 import { omurCizgisi } from "../ekran/album.js?v=10";
 import { olayYeri, soylenenTutar } from "./olay-yeri.js?v=10";
 import { portre } from "../ekran/portre.js?v=10";
 import { gorunumOf, yasOf } from "../ekran/gorunum.js?v=10";
-import { soz } from "../ekran/dil.js?v=10";
+import { paraDili, soz } from "../ekran/dil.js?v=10";
 import { renderLifeStatus } from "./status-panel.js?v=10";
 import { arrangeLifeDesk } from "./desk.js?v=10";
 import { adultChildSummary, adultEventContext, continueGeneration } from "./lifetime.js?v=10";
@@ -209,7 +210,7 @@ function freshScenarioSeed() {
   return values[0] || (Date.now() >>> 0) || 1;
 }
 
-const money = (value) => formatPeriodMoney(value, economyYear(state), state?.time?.date);
+const money = (value) => paraDili(formatPeriodMoney(value, economyYear(state), state?.time?.date));
 function periodText(value) {
   const raw = String(value);
   if (!state) return raw;
@@ -394,7 +395,7 @@ function startScreen(loadResult) {
     acilisDurdur();
     state = loadResult.state;
     activeView = requestedScreen() || restoreLastView(localStorage, getNavigationTarget);
-    notice = loadResult.message;
+    notice = loadResult.source === "backup" || loadResult.migrated ? loadResult.message : "";
     saveStatus = loadResult.source === "backup" ? "Yedekten devam ediliyor." : "Kayıt hazır.";
     weekStartSnapshot = null;
     lastWeekFeedback = ""; lastWeek = null; openPaper = "";
@@ -477,9 +478,9 @@ function renderPeopleScreen() {
   const notes = [getSocialDistanceContext(state, selected.id), ...(milestone ? [`Bilinen gelişme: ${milestone.text}`] : []), ...getRelationshipContext(state, selected.id)];
   return screenHead("people") + `<div class="social-layout"><section class="people-directory" aria-label="Önemli kişiler">${[...state.people].sort((a, b) => Number(Boolean(a.deceased)) - Number(Boolean(b.deceased))).map((person) => personRow(person, "data-person")).join("")}</section>
     <section class="person-detail ${personSheet ? "is-open" : ""}"${personSheet ? ' role="dialog" aria-modal="true"' : ""} aria-label="${escapeText(selected.name)}"><button type="button" class="kapat" id="kisi-kapat" aria-label="${soz("Listeye dön", "Back to the list", "Wróć do listy")}">×</button>
-      <div class="kisi-ust"><span class="vesika">${portre(gorunumOf(state, selected.id), { ruh: selected.social.tension >= 45 ? "gergin" : "iyi" })}</span><div><h2>${escapeText(selected.name)}${age ? `, ${age}` : ""}</h2><p>${escapeText(personStageLabel(selected.id))}, ${escapeText(selected.relationType)}</p>${openCase ? `<p><b>${Math.max(0, openCase.dueWeek - state.time.absoluteWeek)} hafta içinde açık söz</b></p>` : ""}</div></div>
+      <div class="kisi-ust"><span class="vesika">${portre(gorunumOf(state, selected.id), { ruh: selected.social.tension >= 45 ? "gergin" : "iyi" })}</span><div><h2>${escapeText(selected.name)}${age ? `, ${age}` : ""}</h2><p>${escapeText([...new Set([personStageLabel(selected.id), selected.relationType])].filter(Boolean).join(", "))}</p>${openCase ? `<p><b>${Math.max(0, openCase.dueWeek - state.time.absoluteWeek)} hafta içinde açık söz</b></p>` : ""}</div></div>
       ${voice ? `<p class="person-voice">${escapeText(voice)}</p>` : ""}${renderRelationshipMetrics(selected)}
-      <div class="social-actions">${actions.map((action) => `<button class="button decision" data-social-action="${action.id}" data-person-id="${selected.id}" ${action.availability.ok ? "" : "disabled"} title="${escapeText(action.availability.reason || "")}"><strong>${escapeText(action.title)}</strong><small>${escapeText(action.availability.ok ? action.detail : action.availability.reason || action.detail)}</small></button>`).join("")}</div>${renderResult("Bir sosyal etkileşim haftalık zaman ve odak kullanır.")}
+      <div class="social-actions">${actions.map((action) => `<button class="button decision" data-social-action="${action.id}" data-person-id="${selected.id}" ${action.availability.ok ? "" : "disabled"} title="${escapeText(action.availability.reason || "")}"><strong>${escapeText(action.title)}</strong>${action.availability.ok ? `<span class="etkiler">${etkiHtml(etkiler(action.detail), money, 4)}</span>` : `<small>${escapeText(action.availability.reason || action.detail)}</small>`}</button>`).join("")}</div>${renderResult("Bir sosyal etkileşim haftalık zaman ve odak kullanır.")}
       ${selected.id === state.social.currentPartnerNpcId ? renderHouseholdContext() : ""}${kat(soz("Aranızda ne var?", "What is between you?", "Co jest między wami?"), notes.filter(Boolean).map((note) => `<p class="context-note">${escapeText(note)}</p>`).join(""))}
       ${kat(soz("Ortak anılar", "Shared memories", "Wspólne wspomnienia"), `<div class="person-memories">${memories.length ? memories.map((memory) => `<p><span>${memory.year}</span>${escapeText(gameplayText(memory.text))}</p>`).join("") : `<p class="empty">Henüz ortak bir anı yok.</p>`}</div>`, { sayi: selected.memories.length, acik: memories.length > 0 })}</section></div>`;
 }
@@ -1143,7 +1144,7 @@ function renderEvent() {
       const check = getEventChoiceAvailability(state, choice.id);
       return { id: choice.id, label: eventChoiceLabel(definition, choice), etki: secimEtkileri(state, choice), summary: getChoiceEffectSummary(choice), note: householdChoiceDescription(definition, choice), ok: check.ok, reason: check.reason };
     }),
-  }, { money, text: phraseText });
+  }, { money, text: phraseText, bekle: weekRunning });
 }
 
 /** The question of the year, the closing page of a finished life, or one line about where it began. */
@@ -1213,13 +1214,26 @@ function endWeek({ keepRoutine = false } = {}) {
   return true;
 }
 
+// While the days run through the room, a story that waits at the end stays closed.
+let weekRunning = false;
+function passWeek(leaf, seconds) {
+  const calm = !window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches, ended = Boolean(state.lifetime?.death);
+  weekRunning = !calm && !ended && activeView === "dashboard" && Boolean(state.events.active) && Boolean(leaf?.animate);
+  render();
+  yapragiKopar(leaf, app);
+  const days = ended ? null : sahne.hafta(seconds);
+  if (!weekRunning) return;
+  const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+  Promise.race([Promise.all([days, pause(560)]), pause(seconds * 1000 + 700)]).then(() => { if (!weekRunning) return; weekRunning = false; render(); });
+}
+
 function render() {
   if (!state) { jobStartOutcome = null; return startScreen(loadGame(localStorage)); }
   if (jobStartOutcome && notice !== jobOutcomeNotice) jobStartOutcome = null;
   if (!weekStartSnapshot) weekStartSnapshot = snapshotWeekState(state);
   const terminal = Boolean(state.lifetime?.death);
   let workspace = terminal
-    ? renderLifetimeTerminal(state)
+    ? renderLifetimeTerminal(state, money)
     : (activeView === "dashboard" ? "" : renderTabs(activeView, window.tlabI18n?.getLang?.() || "tr")) + (activeView === "dashboard" || (state.world?.scenario?.pendingEvent && activeView !== "decisions") ? "" : renderScenarioPanel()) + (VIEW_RENDERERS[activeView] || renderDashboard)() +
       (activeView === "character" ? renderLineage(state) : "");
   // Keep this one result outside person inspectors and collapsed finance ledgers.
@@ -1235,7 +1249,7 @@ function render() {
         ${renderLifeStatus(state, { worth: netWorth(state), remaining: Math.max(0, getWeeklyActivityLimit(state) - state.weekly.used), money, language })}
         <div class="top-meta"><span data-meta="calendar">${escapeText(gameDateLabel(state))} · H${state.time.weekOfMonth}</span><span data-meta="location">${escapeText(currentDistrict(state) ? `${CITIES[currentDistrict(state).city]} / ${currentDistrict(state).name}` : state.player.city)}</span></div>
       </header>
-      <div class="game-body"><section class="workspace" data-screen="${activeView}">${workspace}</section></div>
+      <div class="game-body"><section class="workspace" data-screen="${terminal ? "son" : activeView}">${workspace}</section></div>
       ${terminal ? "" : renderAreaBar(activeView, language, { finance: state.finances.arrears > 0 })}
       ${openPaper === "gecen" && lastWeek ? arkaYuz(lastWeek, { text: escapeText, money }) : ""}
       ${renderEvent()}
@@ -1271,8 +1285,9 @@ function render() {
     window.tlabI18n?.setLang?.(button.dataset.language);
     document.querySelector(`[data-language="${button.dataset.language}"]`)?.focus?.({ preventScroll: true });
   }));
-  if (!terminal && state.events.active) { sahneKopya(app.querySelector?.('[data-oda="ev"]')); olayBagla(app, state, state.events.active.eventId); }
-  else if (!terminal) evBagla(app, state, { git: navigateScreen });
+  if (terminal) sonBagla(app, state);
+  else if (state.events.active && !weekRunning) { sahneKopya(app.querySelector?.('[data-oda="ev"]')); olayBagla(app, state, state.events.active.eventId); }
+  else evBagla(app, state, { git: navigateScreen });
 
   document.querySelectorAll("[data-load-slot]").forEach(button => button.addEventListener("click", () => {
     persist(); const loaded = loadSlot(localStorage, Number(button.dataset.loadSlot));
@@ -1488,9 +1503,7 @@ function render() {
     const leaf = document.querySelector("#advance-week");
     endWeek();
     persist();
-    render();
-    yapragiKopar(leaf, app);
-    if (!state.lifetime?.death) sahne.hafta(1.5);
+    passWeek(leaf, 1.5);
   });
   document.querySelector("#rutin-uygula")?.addEventListener("click", () => {
     const done = rutinUygula(state, rutinOku(getActiveSlot(localStorage)));
@@ -1514,9 +1527,7 @@ function render() {
       lastWeek = { ...lastWeek, changes, sayi: Math.max(1, state.time.absoluteWeek - from), notes: total, lines: [...new Set([...total, ...changes.map(describeWeeklyChange)])].filter(Boolean).slice(0, 12) };
     }
     persist();
-    render();
-    yapragiKopar(leaf, app);
-    if (!state.lifetime?.death) sahne.hafta(2.2);
+    passWeek(leaf, 2.2);
   });
   document.querySelector("#gecen-hafta-ac")?.addEventListener("click", () => { openPaper = "gecen"; render(); });
   document.querySelector("#kagit-kapat")?.addEventListener("click", () => { openPaper = ""; render(); });

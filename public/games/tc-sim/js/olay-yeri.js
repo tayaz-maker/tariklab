@@ -61,6 +61,8 @@ hastane doktor health_warning body_pharmacy lc_clinic_result lc_manage_pain lc_m
 hastane baba fam_aging_clinic lc_father_clinic lc_father_hospital
 hastane partner parent_birth lc_partner_clinic
 hastane buyuk lc_aunt_call
+ev - veda_baba veda_anne veda_buyuk
+sokak - veda_yil
 resmi memur lc_id_queue military_letter
 resmi hakim criminal_hearing criminal_verdict
 resmi avukat child_other_parent_contact child_contact_followup
@@ -106,5 +108,9 @@ export function soylenenTutar(id, text, money) {
 
 /** `yer`: ev, tel, is, kafe, sokak, durak, sinif, hastane, resmi, dugun, carsi. `kim`: a person id or a role. */
 export const olayYeri = (id) => PLACE.get(id) || { yer: "ev", kim: "" };
+/** A warning heard three times waits longer before it is told again: up to five years. */
+export const yankiMolasi = (state, id, gap = 16) => { const echo = state.flags?.eventEcho?.[id]; return echo?.count > 2 ? echo.week + Math.min(240, gap * echo.count) : 0; };
+/** A story told by somebody who has died is never told. */
+export const konusanHayatta = (state, id) => { const { kim } = olayYeri(id), who = kim === "partner" ? state.social?.currentPartnerNpcId : kim; return !who || state.people?.find((p) => p.id === who)?.deceased !== true; };
 export const olayYeriVar = (id) => PLACE.has(id);
 export const OLAY_YERLERI = PLACE;

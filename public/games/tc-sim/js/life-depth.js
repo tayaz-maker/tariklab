@@ -1,3 +1,4 @@
+import { yankiMolasi } from "./olay-yeri.js?v=10";
 import { yearlyGoals } from "./yearly-goals.js?v=10";
 import { getEducationProgress } from "./education.js?v=10";
 import { bankTotals } from "./bank-accounts.js?v=10";
@@ -190,7 +191,7 @@ export function recordLifeDecision(state, decisionId) {
   if (row) { d.arcs[row[0]].momentum = cap(d.arcs[row[0]].momentum + row[1], -100, 100); rememberArc(state, row[0], decisionId, row[2]); }
   if (decisionId === "overtime" && (state.flags.overtimeStreak || 0) >= 3
     && !d.pendingEffects.some((x) => x.eventId === "life_depth_overwork_echo")
-    && !recentlyResolved(d, "overwork-echo:", week, 16))
+    && !recentlyResolved(d, "overwork-echo:", week, 16) && week >= yankiMolasi(state, "life_depth_overwork_echo"))
     schedule(state, { id: `overwork-echo:${week}`, eventId: "life_depth_overwork_echo", dueWeek: week + 8, actorId: "burak" });
   if (decisionId === "help-friend")
     schedule(state, { id: `friend-return:${week}`, eventId: "life_depth_friend_return", dueWeek: week + 12, actorId: "mehmet" });

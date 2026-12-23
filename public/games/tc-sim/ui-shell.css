@@ -72,9 +72,10 @@
 .ev-sahne { position: relative; min-width: 0; min-height: 420px; }
 .ev-oda { position: absolute; inset: -24px 0 0; touch-action: pan-y; }
 .oda-kap, .oda-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.oda-resim { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 42%; filter: brightness(calc(1 - .32 * var(--gun, 0))) saturate(calc(1 - .2 * var(--gun, 0))); }
-.oda-kap[data-sahne="3b"] .oda-resim { display: none; }
-.oda-canvas { opacity: 0; }
+.oda-resim { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(calc(1 - .32 * var(--gun, 0))) saturate(calc(1 - .2 * var(--gun, 0))); }
+.olay-sahne .oda-resim { object-fit: cover; }
+.oda-kap[data-sahne="3b"] .oda-resim { opacity: 0; transition: opacity 1ms 420ms; }
+.oda-canvas { opacity: 0; transition: opacity 380ms ease-out; }
 .oda-kap[data-sahne="3b"] .oda-canvas { opacity: 1; }
 .ev-igneler { position: absolute; inset: -24px 0 0; pointer-events: none; overflow: hidden; }
 .igne { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px 0 8px; border: 0; border-radius: 4px; background: var(--kagit); color: var(--murekkep); font: 700 13px/1 var(--govde); white-space: nowrap; cursor: pointer; box-shadow: 0 1px 4px rgb(28 27 25 / .34); }
@@ -115,7 +116,7 @@
 .oneri-simge.s-is { background: #dfe6ef; color: #27466b; }
 .oneri-simge.s-ev { background: #f2e7cb; color: #6b4a05; }
 .oneri-simge.s-dosya, .oneri-simge.s-risk { background: #f6d9d2; color: #8f1015; }
-.oneri-ad strong { display: block; font: 700 16px/1.25 var(--govde); }
+.oneri-ad strong { display: block; font: 700 16px/1.25 var(--govde); text-wrap: balance; }
 .oneri-ad small { display: block; font-size: 14px; line-height: 1.35; color: var(--murekkep-2); }
 .oneri-etki { display: grid; justify-items: end; gap: 4px; }
 .etki { display: inline-block; padding: 2px 7px; border-radius: 4px; background: #e9e6dd; font: 700 12.5px/1.4 var(--govde); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -131,6 +132,7 @@
 .week-control { position: relative; flex: none; }
 .yaprak { position: relative; display: grid; grid-template-rows: auto 1fr auto auto; justify-items: center; width: 116px; height: 140px; padding: 0; border: 0; border-radius: 3px; background: var(--kagit); color: var(--murekkep); font: 600 13px/1.2 var(--govde); cursor: pointer; overflow: hidden; box-shadow: 0 2px 0 #e4dfd2, 0 4px 0 #cfc9ba, 0 7px 14px rgb(28 27 25 / .3); transition: transform 140ms var(--cikis); transform-origin: 50% 0; }
 .yaprak-ust { justify-self: stretch; padding: .42em .3em .36em; background: var(--kirmizi); color: #fff; font: 800 1em/1.1 var(--baslik); text-align: center; }
+.yaprak-ust > span + span { display: none; }
 .yaprak-gun { align-self: center; font: 900 4.1em/.9 var(--baslik); letter-spacing: -.03em; font-variant-numeric: lining-nums; }
 .yaprak-ad { font: 700 .95em/1.15 var(--govde); padding-bottom: .35em; }
 .yaprak-yil { position: absolute; top: 2.6em; right: .6em; font: 700 .82em/1 var(--govde); color: var(--murekkep-2); }
@@ -154,7 +156,7 @@
 
 /* phones and small tablets: one hand, one screen */
 @media (max-width: 999px) {
-  .game-frame, .game-frame.life-nav-collapsed { --alt: calc(58px + env(safe-area-inset-bottom, 0px)); display: block; padding-bottom: var(--alt); }
+  .game-frame, .game-frame.life-nav-collapsed { --serit: 54px; --alt: calc(58px + env(safe-area-inset-bottom, 0px)); display: block; padding-bottom: var(--alt); }
   .game-topbar { min-height: var(--serit); padding: max(6px, env(safe-area-inset-top)) 12px 4px; gap: 10px; justify-content: space-between; }
   .game-body { padding: 0; }
   .game-footer { padding: 18px 16px 22px; }
@@ -209,6 +211,9 @@
   .workspace[data-screen="dashboard"] > .workspace-head { top: auto; right: 12px; bottom: calc(var(--kagit-boy) - 26px); }
   .workspace[data-screen="dashboard"] .yaprak { width: 96px; height: 112px; font-size: 12.500px; }
   .workspace[data-screen="dashboard"] .yaprak-gun { font-size: 3.500em; }
+  .yaprak-ust > span { display: none; }
+  .yaprak-ust > span + span { display: inline; }
+  .week-control .yaprak-yil { display: none; }
   .beden { left: 14px; bottom: 12px; width: 104px; gap: 7px; }
   .beden li { padding-bottom: 6px; font-size: 13px; }
   .beden b { font-size: 14px; }
@@ -228,7 +233,7 @@
   .oneri-etki { gap: 3px; }
   .etki { font-size: 12px; padding: 1px 6px; }
   .ev-alt { flex-wrap: nowrap; margin-top: 8px; gap: 6px; }
-  .ev-alt .button { min-height: 44px; padding: 0 10px; font-size: 14px; }
+  .ev-alt .button { min-height: 44px; padding: 0 7px; font-size: 14px; }
   .ev-alt .button .ikon { display: none; }
   .hafta-doldu { flex: 1; margin: 10px 0; }
   .ev-notlar { display: none; }

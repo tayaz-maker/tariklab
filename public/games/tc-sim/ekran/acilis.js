@@ -10,7 +10,7 @@ import { duvarRengi, evinTarifi, sahne, sahneBagla } from "./sahne.js?v=10";
 import { gorunumOf } from "./gorunum.js?v=10";
 import { ikon } from "./ikon.js?v=10";
 import { portre } from "./portre.js?v=10";
-import { kacir, sec, soz, tarihParca } from "./dil.js?v=10";
+import { kacir, paraDili, sec, soz, tarihParca } from "./dil.js?v=10";
 
 const yaprakIc = (iso) => { const t = tarihParca(iso); return `<span class="yaprak-ust">${t.ay}</span><span class="yaprak-gun">${t.gun}</span><span class="yaprak-ad">${t.gunAdi}</span><span class="yaprak-emir">${t.yil}</span>`; };
 const cerceve = (ic, { form = false, renk = "" } = {}) => `<main class="start-wrap"><div class="acilis${form ? " kuruluyor" : ""}"${renk ? ` style="--duvar:${renk}"` : ""}>
@@ -85,7 +85,7 @@ export function acilisBagla(root, { life = null } = {}) {
     const o = okunan(form), state = createNewGame({ ...o, now: "2027-01-01T00:00:00Z" }), known = ADASLAR[o.name.split(" ")[0]];
     face.innerHTML = portre(gorunumOf(state, "sen")); adas.hidden = !known; adas.textContent = known ? sec(known) : "";
     seedBox.hidden = o.eraId !== "1980s"; root.querySelector('[data-alan="militaryApplicable"]').hidden = o.gender === "woman";
-    const cash = formatPeriodMoney(state.finances.balance, economyYear(state), state.time.date), t = tarihParca(state.time.date);
+    const cash = paraDili(formatPeriodMoney(state.finances.balance, economyYear(state), state.time.date)), t = tarihParca(state.time.date);
     note.textContent = o.eraId === "present_day" ? soz(`Cebinde ${cash} var. Bu hayat, ömrün yettiği kadar sürer.`, `You have ${cash}. This life lasts as long as you do.`, `Masz ${cash}. To życie potrwa tyle, ile ty.`)
       : o.eraId === "1980s" ? soz(`${chooseEightiesStartYear(o.seed)} yılında, cebinde ${cash} ile başlarsın. Sayıyı değiştirirsen yıl da değişebilir. 2025'ten sonrası kurgudur.`, `You start in ${chooseEightiesStartYear(o.seed)} with ${cash}. Another number may give another year. Everything after 2025 is fiction.`, `Zaczynasz w ${chooseEightiesStartYear(o.seed)} roku, mając ${cash}. Inna liczba może dać inny rok. Wszystko po 2025 roku to fikcja.`)
         : soz(`${t.gun} ${t.ay} ${t.yil} sabahı, cebinde ${cash} var. 2025'ten sonrası kurgudur.`, `It is the morning of ${t.gun} ${t.ay} ${t.yil} and you have ${cash}. Everything after 2025 is fiction.`, `Jest ranek ${t.gun} ${t.ay} ${t.yil}, masz ${cash}. Wszystko po 2025 roku to fikcja.`);

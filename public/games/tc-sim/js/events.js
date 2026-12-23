@@ -43,7 +43,8 @@ import { EXPANSION_EVENTS, EXPANSION_CALLBACK_EVENTS, applyExpansionResolution }
 import { LIFE_ECHO_EVENTS, LIFE_ECHO_CALLBACK_EVENTS, applyLifeEchoResolution, ensureLifeEchoState } from "./life-echo-events.js?v=10";
 import { LIFE_DEPTH_EVENTS, applyLifeDepthResolution } from "./life-depth.js?v=10";
 import { LIFE_CONTENT_EVENTS, applyLifeContentResolution } from "./life-content.js?v=10";
-import { donemeUygun, olayYeri } from "./olay-yeri.js?v=10";
+import { donemeUygun, konusanHayatta, olayYeri } from "./olay-yeri.js?v=10";
+import { YAS_EVENTS } from "./yas-alma.js?v=10";
 import { isDetained } from "./risk-layer.js?v=10";
 import { isServing } from "./askerlik.js?v=10";
 
@@ -139,6 +140,7 @@ export function getChoiceEffectSummary(choice) {
 
 export const EVENT_DEFINITIONS = [
   ...LIFETIME_EVENTS,
+  ...YAS_EVENTS,
   {
     // Diploma ödülü haftalık tick'te verilir; bu tanım yalnız bildirimdir.
     id: "education_completed",
@@ -1472,8 +1474,11 @@ function stillFresh(state, definition) {
   return state.time.absoluteWeek >= echo.week + Math.round(gap * Math.min(ECHO_LIMIT, 1 + (echo.count - 1) * 0.6));
 }
 
+/** Nobody asks a pensioner why they have no job. */
+const EMEKLILIK_YASI = 63;
 function isEligible(state, definition) {
-  if (isAway(state) || !donemeUygun(definition.id, state.time.year)) return false;
+  if (isAway(state) || !donemeUygun(definition.id, state.time.year) || !konusanHayatta(state, definition.id)) return false;
+  if (state.player.age >= EMEKLILIK_YASI && /^(?:un(?:employed)|jobless|lc_jobless)/.test(definition.id)) return false;
   if (!stillFresh(state, definition)) return false;
   if (definition.depth2 && state.flags.depth2Enabled !== true) return false;
   if (definition.depth3 && state.flags.depth3Enabled !== true) return false;
@@ -1511,7 +1516,7 @@ export function requestHouseholdConversation(state, eventId) {
 
 export function enqueueEvent(state, eventId, sourceCaseId = null) {
   const definition = getEventDefinition(eventId);
-  if (!definition) return false;
+  if (!definition || !konusanHayatta(state, eventId)) return false;
   // History is intentionally capped; deriving identity from its length would
   // eventually reuse an old occurrence id in long games. A bounded scalar in
   // flags keeps each live occurrence unique without changing the save schema.
@@ -1763,7 +1768,7 @@ export function processDueOpenCases(state) {
   const triggered = [];
   for (const openCase of state.openCases) {
     if (openCase.status === "pending" && openCase.dueWeek <= state.time.absoluteWeek) {
-      if (!donemeUygun(openCase.eventId, state.time.year)) { openCase.status = "resolved"; continue; }
+      if (!donemeUygun(openCase.eventId, state.time.year) || !konusanHayatta(state, openCase.eventId)) { openCase.status = "resolved"; continue; }
       if (isAway(state) && olayYeri(openCase.eventId).yer !== "resmi") continue; // it waits until the player is back
       if (enqueueEvent(state, openCase.eventId, openCase.id)) {
         openCase.status = "triggered";
