@@ -5,7 +5,7 @@
 // shader, so a busy street costs a handful of draw calls.
 
 import { fisekMalzemesi, PATLAMA } from "./mahalle-malzeme.js";
-import { Kit, YOLLAR, ARABA_YOLU, zemin, kiyi, zar, bolge, SOKAKLAR, YOK, SINIR } from "./mahalle-yapi.js";
+import { Kit, YOLLAR, ARABA_YOLU, zemin, zar, bolge, SOKAKLAR, YOK, SINIR } from "./mahalle-yapi.js";
 
 const TAU = Math.PI * 2;
 const kis = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -667,7 +667,7 @@ export function canliKur({ THREE, sahne, u, G, sokakV }) {
   const HALKA = 2;
   /** Nobody walks or drives through a scene that is being played. */
   const sahnede = (x, z, r = 0) => durum.bos && Math.hypot(x - durum.bos[0], z - durum.bos[1]) < durum.bos[2] + r;
-  function adim(dt, t, saat) {
+  function adim(dt, t) {
     const gunduz = 1 - u.uGece.value;
     let i = 0;
     let g = 0;

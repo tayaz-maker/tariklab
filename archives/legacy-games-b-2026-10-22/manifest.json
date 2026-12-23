@@ -7686,7 +7686,7 @@
     },
     {
       "path": "public/games/racon/cizim.js",
-      "sha256": "a090a6b32162b7e1273963f39b4e6c600279b160ba36017c2fbc4d81a7b31c69"
+      "sha256": "8799e8b6e90464325ea4ec19326c31912a30cc6e99d538b11007986419bca867"
     },
     {
       "path": "public/games/racon/content.js",
@@ -7706,7 +7706,7 @@
     },
     {
       "path": "public/games/racon/kopru.js",
-      "sha256": "cf11d29dafb18fcd9ab56b82b3a51967dd8b1c593350311d54cdf126a0ccfc73"
+      "sha256": "5d194708585b7d7c3aa593f371166a474a04663956149b8dec644a26ef3e95d9"
     },
     {
       "path": "public/games/racon/layout-check.html",
@@ -7714,7 +7714,7 @@
     },
     {
       "path": "public/games/racon/mahalle-canli.js",
-      "sha256": "591c3fc998af2b5746009ba5e66852ef18964e364338e7cfd67c52142373e8a2"
+      "sha256": "d0f581a2cbaed6ecc6f5aaa3cd6a956b1e8b2ca67d97196d8023b8f1783c92f9"
     },
     {
       "path": "public/games/racon/mahalle-gece.webp",
@@ -7734,11 +7734,11 @@
     },
     {
       "path": "public/games/racon/mahalle-yapi.js",
-      "sha256": "62721d0ea44f8c3100766b5c98e008e52a77752ca736f286ed7849fa4e5a23d1"
+      "sha256": "92ddff892cdfea1a30944c30f3fc3b825c122c34b321fa471a9c826d55af59e8"
     },
     {
       "path": "public/games/racon/mahalle.js",
-      "sha256": "30ac80bfe353739d008ef614523aefb58f3bb095b6755ebfa4c8a5903489b60d"
+      "sha256": "c5ced2b94a64c778a4bd1ff92805f1bf4f7786c7c7e800c1cd24c61d8820c265"
     },
     {
       "path": "public/games/racon/map-model.js",

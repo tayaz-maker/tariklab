@@ -12,7 +12,7 @@
   var tercih = {};
   try {
     tercih = JSON.parse(localStorage.getItem(ANAHTAR) || "{}") || {};
-  } catch (e) {
+  } catch {
     tercih = {};
   }
   var durum = "bekliyor"; // bekliyor · yukleniyor · hazir · kapali
@@ -27,7 +27,9 @@
   function yaz() {
     try {
       localStorage.setItem(ANAHTAR, JSON.stringify(tercih));
-    } catch (e) {}
+    } catch {
+      // private window or full storage: the choice lasts for this visit
+    }
   }
   function az() {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -47,7 +49,7 @@
       var b = g.getExtension("WEBGL_lose_context");
       if (b) b.loseContext();
       return zorla || !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(ad);
-    } catch (e) {
+    } catch {
       return false;
     }
   }
@@ -61,7 +63,9 @@
       m = null;
       try {
         eski.kapat();
-      } catch (e) {}
+      } catch {
+        // a lost graphics context cannot be tidied up any further
+      }
     }
     oynayan = null;
     durum = sebep;

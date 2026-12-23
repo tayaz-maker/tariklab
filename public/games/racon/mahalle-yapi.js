@@ -383,22 +383,21 @@ export class Kit {
     const nx = -dz;
     const nz = dx;
     const pt = (u, y, o = 0) => [ax + dx * u + nx * o, y, az + dz * u + nz * o];
-    const self = this;
     return {
       L,
       pt,
       nx,
       nz,
-      dort(u0, y0, u1, y1, o, col, opt = {}) {
-        self.dort(pt(u0, y0, o), pt(u1, y0, o), pt(u1, y1, o), pt(u0, y1, o), col, { uv: opt.birim ? [[0, 0], [1, 0], [1, 1], [0, 1]] : null, ...opt });
+      dort: (u0, y0, u1, y1, o, col, opt = {}) => {
+        this.dort(pt(u0, y0, o), pt(u1, y0, o), pt(u1, y1, o), pt(u0, y1, o), col, { uv: opt.birim ? [[0, 0], [1, 0], [1, 1], [0, 1]] : null, ...opt });
       },
-      kutu(u0, y0, u1, y1, o0, o1, col, opt = {}) {
+      kutu: (u0, y0, u1, y1, o0, o1, col, opt = {}) => {
         const c = koyu(col, 0.8);
-        self.dort(pt(u0, y0, o1), pt(u1, y0, o1), pt(u1, y1, o1), pt(u0, y1, o1), col, opt);
-        self.dort(pt(u1, y0, o1), pt(u1, y0, o0), pt(u1, y1, o0), pt(u1, y1, o1), c, opt);
-        self.dort(pt(u0, y0, o0), pt(u0, y0, o1), pt(u0, y1, o1), pt(u0, y1, o0), c, opt);
-        self.dort(pt(u0, y1, o1), pt(u1, y1, o1), pt(u1, y1, o0), pt(u0, y1, o0), koyu(col, 1.08), { ...opt, m: opt.tm == null ? opt.m : opt.tm });
-        self.dort(pt(u0, y0, o0), pt(u1, y0, o0), pt(u1, y0, o1), pt(u0, y0, o1), koyu(col, 0.5), opt);
+        this.dort(pt(u0, y0, o1), pt(u1, y0, o1), pt(u1, y1, o1), pt(u0, y1, o1), col, opt);
+        this.dort(pt(u1, y0, o1), pt(u1, y0, o0), pt(u1, y1, o0), pt(u1, y1, o1), c, opt);
+        this.dort(pt(u0, y0, o0), pt(u0, y0, o1), pt(u0, y1, o1), pt(u0, y1, o0), c, opt);
+        this.dort(pt(u0, y1, o1), pt(u1, y1, o1), pt(u1, y1, o0), pt(u0, y1, o0), koyu(col, 1.08), { ...opt, m: opt.tm == null ? opt.m : opt.tm });
+        this.dort(pt(u0, y0, o0), pt(u1, y0, o0), pt(u1, y0, o1), pt(u0, y0, o1), koyu(col, 0.5), opt);
       },
     };
   }

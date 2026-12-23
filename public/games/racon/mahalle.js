@@ -15,7 +15,6 @@ export const ANIME_URL = "/vendor/anime/anime-5.1.0-racon.min.mjs";
 
 const ALTIN = 0xe3b04b;
 const KIRMIZI = 0xc8432f;
-const TAU = Math.PI * 2;
 
 /** Camera stands: target, compass, tilt and how much of the block fits. */
 const DURAK = {
@@ -979,7 +978,7 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
     if (now - sonCizim < 14 && !oynadi) return;
     const adimDt = Math.min(0.12, (now - sonCizim) / 1000 || 0.03);
     if (canli) u.uT.value += adimDt;
-    c.adim(canli ? adimDt : kirli > 0 ? 0.5 : 0, u.uT.value, s.saat);
+    c.adim(canli ? adimDt : kirli > 0 ? 0.5 : 0, u.uT.value);
     s.kameraKoy();
     if (sinema) {
       const q = sinema.randevu ? sinema : sinema.h;

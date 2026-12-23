@@ -79,7 +79,6 @@
     return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (o || "") + "/>";
   }
   var CELIK = "#c9ced6";
-  var KOYU = "#2a2430";
   var AHSAP = "#8a5a33";
   function tabanca(o) {
     return p("M22 30h92l6 5v11H74l-3 6H58l4 0 6 34H44L36 52H22z", o.g || "#4c4a56") + p("M22 30h92l6 5H22z", o.u || "#7d7b8a") + p("M44 86l-7-32h23l7 32z", o.k || AHSAP) + s("M62 52c2 8 10 9 14 1", o.g || "#4c4a56", 4) + p("M112 25h5v6h-5zM24 25h7v6h-7z", o.g || "#4c4a56") + (o.i ? s("M40 38c8-5 12 5 20 0s12 5 20 0 12 5 20 0M45 62c5 4 6 10 7 18", o.i, 2) : "") + s("M48 62l12-1M50 70l12-1M52 78l12-1", "rgba(0,0,0,.3)", 1.5);
