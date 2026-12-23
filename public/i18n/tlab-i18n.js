@@ -461,6 +461,10 @@
   // Deliberately short, global-safe DOM replacements only. Narrative game copy
   // remains Turkish until its own localization pass.
   const PHRASE_PL = {
+    // the same word in Turkish and Polish: without these two lines the page layer and
+    // the game packs would keep handing "Dolar" and "Dollar" back and forth
+    "Dolar": "Dolar",
+    "Pat": "Pat",
     "Kâğıt": "Dokument",
     "Kâğıt yok.": "Brak dokumentów.",
     "Kâğıt seç.": "Wybierz dokument.",
@@ -694,13 +698,13 @@
         lead: "Only rights with a verified record are shown here as licences.",
         items: [
           "Code-drawn visuals (game emblems, the T monogram, icons, seed-generated maps): TarikLab, all rights reserved.",
-          "No audio files are used. Two games ship font files, all four under the SIL Open Font License 1.1: FETRET 1402-1413 (Spectral, Cormorant Garamond) and HANEDANIAN (Alegreya, Alegreya Sans; designed by Juan Pablo del Peral, Huerta Tipográfica). Third-party map data appears only in the district boundaries of TC SIM: Boardworld (geoBoundaries; © OpenStreetMap contributors, ODbL 1.0).",
+          "No audio files are used. Three games ship font files, all six families under the SIL Open Font License 1.1: FETRET 1402-1413 (Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; designed by Juan Pablo del Peral, Huerta Tipográfica) and Racon Manager (League Gothic, Courier Prime). Third-party map data appears only in the district boundaries of TC SIM: Boardworld (geoBoundaries; © OpenStreetMap contributors, ODbL 1.0).",
           "Images redrawn from code: the portal share images are produced by scripts/ip/render-original-art.mjs and CSS; the older files whose creator was not recorded were removed. The home menu and Sources backgrounds are separate landscape pictures (desktop 16:9, phone 9:16).",
         ],
       },
       {
         h: "Third-party components",
-        lead: "Principal third-party components of the portal and Çete Savaşları application: React, TanStack Router, Zustand, Radix UI, Lucide and Zod. Rights in those components belong to their owners. Map render infrastructure: PixiJS (MIT, version 8.21.0) is used to draw the map in Racon Manager; a browser without WebGL falls back to the game's own 2D map, no player is excluded. 3D render infrastructure: three.js (MIT, version 0.187.0) draws Apartman's 3D estate map; without WebGL the game falls back to its own 2D plan, no player is excluded. The 56 packages shipped to the browser have verified licences: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD.",
+        lead: "Principal third-party components of the portal and Çete Savaşları application: React, TanStack Router, Zustand, Radix UI, Lucide and Zod. Rights in those components belong to their owners. Map render infrastructure: PixiJS (MIT, version 8.21.0) is used to draw Racon Manager's plain map; a browser without WebGL falls back to the game's own 2D map, no player is excluded. 3D render infrastructure: three.js (MIT, version 0.187.0) draws Apartman's 3D estate map and Racon Manager's living neighbourhood; without WebGL the games fall back to their own 2D plan, no player is excluded. Motion: anime.js (MIT, version 5.1.0) plays the transitions and scenes of Racon Manager. The 57 packages shipped to the browser have verified licences: 54 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD.",
       },
     ],
     legal:
@@ -726,10 +730,10 @@
       { h: "Autorstwo", note: "Tarık jest synem swojej matki." },
       { h: "Grafiki i łańcuch praw", lead: "Jako licencje pokazujemy tylko prawa z potwierdzonym zapisem.", items: [
         "Grafiki rysowane kodem (emblematy gier, monogram T, ikony, mapy generowane z ziarna): TarikLab, wszelkie prawa zastrzeżone.",
-        "Nie używamy plików dźwiękowych. Pliki czcionek są w dwóch grach, wszystkie cztery na licencji SIL Open Font License 1.1: FETRET 1402-1413 (Spectral, Cormorant Garamond) i HANEDANIAN (Alegreya, Alegreya Sans; projekt Juan Pablo del Peral, Huerta Tipográfica). Zewnętrzne dane map występują tylko w granicach dzielnic w TC SIM: Boardworld (geoBoundaries; © współtwórcy OpenStreetMap, ODbL 1.0).",
+        "Nie używamy plików dźwiękowych. Pliki czcionek są w trzech grach, wszystkie sześć rodzin na licencji SIL Open Font License 1.1: FETRET 1402-1413 (Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; projekt Juan Pablo del Peral, Huerta Tipográfica) i Racon Manager (League Gothic, Courier Prime). Zewnętrzne dane map występują tylko w granicach dzielnic w TC SIM: Boardworld (geoBoundaries; © współtwórcy OpenStreetMap, ODbL 1.0).",
         "Obrazy narysowane na nowo kodem: grafiki udostępniania portalu powstają w scripts/ip/render-original-art.mjs i CSS; starsze pliki bez zapisanego autora zostały usunięte. Tło menu i strony materiałów to osobne krajobrazy (komputer 16:9, telefon 9:16).",
       ]},
-      { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) służy do rysowania mapy w grze Racon Manager; przeglądarka bez WebGL wraca do własnej mapy 2D tej gry, żaden gracz nie jest wykluczony. Infrastruktura renderowania 3D: three.js (MIT, wersja 0.187.0) rysuje trójwymiarową mapę osiedla w grze Apartman; bez WebGL gra wraca do własnego planu 2D, żaden gracz nie jest wykluczony. 56 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },
+      { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) służy do rysowania prostej mapy Racon Manager; przeglądarka bez WebGL wraca do własnej mapy 2D tej gry, żaden gracz nie jest wykluczony. Infrastruktura renderowania 3D: three.js (MIT, wersja 0.187.0) rysuje trójwymiarową mapę osiedla w grze Apartman i żywą dzielnicę w Racon Manager; bez WebGL gry wracają do własnego planu 2D, żaden gracz nie jest wykluczony. Ruch: anime.js (MIT, wersja 5.1.0) odtwarza przejścia i sceny Racon Manager. 57 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 54 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },
     ],
     legal: "© 2026 TarikLab. Wszelkie prawa zastrzeżone. Nie zgłasza się roszczeń do klasycznych zasad gier z domeny publicznej.",
   };
