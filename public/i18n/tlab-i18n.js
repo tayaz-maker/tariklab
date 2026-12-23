@@ -665,7 +665,7 @@
         items: [
           '<a href="/oyna/social-engine">SOCIAL ENGINE</a> · LIVE — Find work, get to know your neighbours and see how your choices change DARAMCIK. Game in Turkish.',
           '<a href="/cete-savaslari">Çete Savaşları</a> · LIVE — Build a crew, run missions and hold turf under police and rival pressure.',
-          '<a href="/oyna/hanedanian">HANEDANIAN</a> · LIVE — Build settlements, secure resources and lead a dynasty across a seeded strategy map; single-player and offline-first.',
+          '<a href="/oyna/hanedanian">HANEDANIAN</a> · LIVE — A hundred years in forty-two provinces: raise your children, marry them off, send them to war and win the majority at the Kurultai; single-player and offline-first.',
           '<a href="/oyna/racon">Racon Manager</a> · LIVE — Narrative management shaped by relationships, decisions and delayed consequences.',
           '<a href="/oyna/fetret">FETRET 1402-1413</a> · LIVE — Turn-based strategy and court intrigue in the Ottoman Interregnum as one of four princes; historical and alternative modes, sourced event cards and a chronicle of your own game. Game in Turkish.',
           '<a href="/oyna/addicted">ADDICTED</a> · LIVE — 18+. A thirty-day addiction RPG in pixel art: resist each night or keep a functional mask; eleven addictions, character skills, story chains, interiors. No dosing, use or supply information. Game in Turkish.',
@@ -694,13 +694,13 @@
         lead: "Only rights with a verified record are shown here as licences.",
         items: [
           "Code-drawn visuals (game emblems, the T monogram, icons, seed-generated maps): TarikLab, all rights reserved.",
-          "No font files or audio files are used. Third-party map data appears only in the district boundaries of TC SIM: Boardworld (geoBoundaries; © OpenStreetMap contributors, ODbL 1.0).",
+          "No audio files are used. Two games ship font files, all four under the SIL Open Font License 1.1: FETRET 1402-1413 (Spectral, Cormorant Garamond) and HANEDANIAN (Alegreya, Alegreya Sans; designed by Juan Pablo del Peral, Huerta Tipográfica). Third-party map data appears only in the district boundaries of TC SIM: Boardworld (geoBoundaries; © OpenStreetMap contributors, ODbL 1.0).",
           "Images redrawn from code: the portal share images are produced by scripts/ip/render-original-art.mjs and CSS; the older files whose creator was not recorded were removed. The home menu and Sources backgrounds are separate landscape pictures (desktop 16:9, phone 9:16).",
         ],
       },
       {
         h: "Third-party components",
-        lead: "Principal third-party components of the portal and Çete Savaşları application: React, TanStack Router, Zustand, Radix UI, Lucide and Zod. Rights in those components belong to their owners. Map render infrastructure: PixiJS (MIT, version 8.21.0) is used to draw the maps in HANEDANIAN and Racon Manager; a browser without WebGL falls back to each game's own 2D map, no player is excluded. 3D render infrastructure: three.js (MIT, version 0.187.0) draws Apartman's 3D estate map; without WebGL the game falls back to its own 2D plan, no player is excluded. The 56 packages shipped to the browser have verified licences: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD.",
+        lead: "Principal third-party components of the portal and Çete Savaşları application: React, TanStack Router, Zustand, Radix UI, Lucide and Zod. Rights in those components belong to their owners. Map render infrastructure: PixiJS (MIT, version 8.21.0) is used to draw the map in Racon Manager; a browser without WebGL falls back to the game's own 2D map, no player is excluded. 3D render infrastructure: three.js (MIT, version 0.187.0) draws Apartman's 3D estate map; without WebGL the game falls back to its own 2D plan, no player is excluded. The 56 packages shipped to the browser have verified licences: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD.",
       },
     ],
     legal:
@@ -713,7 +713,7 @@
       { h: "Katalog", lead: "TarikLab ma 10 dostępnych gier.", items: [
         '<a href="/oyna/social-engine">SOCIAL ENGINE</a> · LIVE — Znajdź pracę, poznaj sąsiadów i zobacz, jak twoje decyzje zmieniają dzielnicę DARAMCIK. Gra po turecku.',
         '<a href="/cete-savaslari">Çete Savaşları</a> · LIVE — Zbuduj ekipę, prowadź zadania i utrzymuj dzielnicę pod presją policji oraz rywali.',
-        '<a href="/oyna/hanedanian">HANEDANIAN</a> · LIVE — Buduj osady, zabezpieczaj zasoby i prowadź dynastię na generowanej mapie strategii.',
+        '<a href="/oyna/hanedanian">HANEDANIAN</a> · LIVE — Sto lat w czterdziestu dwóch prowincjach: wychowuj dzieci, wydawaj je za mąż i żeń, wysyłaj na wyprawy i zdobądź większość na kurułtaju.',
         '<a href="/oyna/racon">Racon Manager</a> · LIVE — Narracyjna gra menedżerska o relacjach, decyzjach i opóźnionych konsekwencjach.',
         '<a href="/oyna/fetret">FETRET 1402-1413</a> · LIVE — Turowa strategia i dworskie intrygi w osmańskim bezkrólewiu jako jeden z czterech książąt; tryb historyczny i alternatywny, karty wydarzeń ze źródłami i kronika twojej gry. Gra po turecku.',
         '<a href="/oyna/addicted">ADDICTED</a> · LIVE — 18+. Trzydziestodniowe RPG o uzależnieniu w pixel arcie: opieraj się co noc albo noś maskę; jedenaście uzależnień, umiejętności, wątki fabularne, wnętrza. Bez informacji o dawkach, użyciu czy zdobywaniu. Gra po turecku.',
@@ -726,10 +726,10 @@
       { h: "Autorstwo", note: "Tarık jest synem swojej matki." },
       { h: "Grafiki i łańcuch praw", lead: "Jako licencje pokazujemy tylko prawa z potwierdzonym zapisem.", items: [
         "Grafiki rysowane kodem (emblematy gier, monogram T, ikony, mapy generowane z ziarna): TarikLab, wszelkie prawa zastrzeżone.",
-        "Nie używamy plików czcionek ani plików dźwiękowych. Zewnętrzne dane map występują tylko w granicach dzielnic w TC SIM: Boardworld (geoBoundaries; © współtwórcy OpenStreetMap, ODbL 1.0).",
+        "Nie używamy plików dźwiękowych. Pliki czcionek są w dwóch grach, wszystkie cztery na licencji SIL Open Font License 1.1: FETRET 1402-1413 (Spectral, Cormorant Garamond) i HANEDANIAN (Alegreya, Alegreya Sans; projekt Juan Pablo del Peral, Huerta Tipográfica). Zewnętrzne dane map występują tylko w granicach dzielnic w TC SIM: Boardworld (geoBoundaries; © współtwórcy OpenStreetMap, ODbL 1.0).",
         "Obrazy narysowane na nowo kodem: grafiki udostępniania portalu powstają w scripts/ip/render-original-art.mjs i CSS; starsze pliki bez zapisanego autora zostały usunięte. Tło menu i strony materiałów to osobne krajobrazy (komputer 16:9, telefon 9:16).",
       ]},
-      { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) służy do rysowania map w grach HANEDANIAN i Racon Manager; przeglądarka bez WebGL wraca do własnej mapy 2D każdej z gier, żaden gracz nie jest wykluczony. Infrastruktura renderowania 3D: three.js (MIT, wersja 0.187.0) rysuje trójwymiarową mapę osiedla w grze Apartman; bez WebGL gra wraca do własnego planu 2D, żaden gracz nie jest wykluczony. 56 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },
+      { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) służy do rysowania mapy w grze Racon Manager; przeglądarka bez WebGL wraca do własnej mapy 2D tej gry, żaden gracz nie jest wykluczony. Infrastruktura renderowania 3D: three.js (MIT, wersja 0.187.0) rysuje trójwymiarową mapę osiedla w grze Apartman; bez WebGL gra wraca do własnego planu 2D, żaden gracz nie jest wykluczony. 56 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },
     ],
     legal: "© 2026 TarikLab. Wszelkie prawa zastrzeżone. Nie zgłasza się roszczeń do klasycznych zasad gier z domeny publicznej.",
   };

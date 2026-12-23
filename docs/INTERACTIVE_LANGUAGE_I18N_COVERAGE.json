@@ -28,9 +28,9 @@
       "id": "hanedanian",
       "tr": "complete",
       "en": "complete",
-      "model": "semantic runtime translation + map/action previews",
-      "pl": "body",
-      "plNote": "PL: interface plus game text (onboarding, panels, army, regional development, reports) through the body-translation layer. Proper names stay as written."
+      "model": "shown odds are the real odds, consequences listed on every choice, yearly news",
+      "pl": "native",
+      "plNote": "PL: every sentence of the game in its own Polish text file (public/games/hanedanian/text-pl.js). Names of people and places stay as written."
     },
     {
       "id": "racon",

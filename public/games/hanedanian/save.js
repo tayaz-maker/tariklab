@@ -1,60 +1,58 @@
-import { validateState } from './engine.js';
+import { validateState } from "./engine.js";
+import { SCHEMA_VERSION } from "./rules.js";
+import { PLAYER } from "./state.js";
+import { t } from "./i18n.js";
 
 /**
- * HANEDANIAN persistence, first released schema (v1).
+ * Saves of the second edition (schema 2).
  *
- * IndexedDB owns the three durable slots. Updating auto and rotating its valid
- * predecessor is ONE transaction. No failed load deletes or resets data.
- * A bounded synchronous journal protects mobile pagehide; newer verified journal
- * snapshots win on the next load. Ordinary saves never block on localStorage.
+ * IndexedDB owns three slots. Writing "auto" moves its valid predecessor to
+ * "previous" in the same transaction, so a bad write never costs the last good
+ * save. A small journal in localStorage covers a page that is closed while a
+ * write is still on its way; the newer of the two wins on the next load.
+ * A failed load never deletes or overwrites anything.
  *
- * Migration policy: HANEDAN's older card/court simulation cannot represent this
- * game's world. Keep its keys untouched and offer an exact export + legacy game.
- * There is no fictitious v0 HANEDANIAN schema to migrate. Future migrations must
- * validate the original checksum, clone, migrate sequentially, then validate the
- * result, retaining the original until an atomic write commits. Unknown versions
- * currently fail explicitly, including on write, rather than silently resetting.
- *
- * The adapter is deliberately local and dependency-free. Its transactional API
- * also permits deterministic fault/concurrency tests without a browser package.
+ * The first edition of the game kept another kind of world under its own
+ * database name. That database is only ever read here (oldSaves), never written.
  */
-
-export const SAVE_FORMAT = 'tariklab-hanedanian';
-export const SAVE_VERSION = 1;
-export const SAVE_DB = 'tariklab-hanedanian';
-export const JOURNAL_KEY = 'tariklab::hanedanian:emergency:v1';
-const STORE = 'saves';
-const SLOTS = ['auto', 'previous', 'manual'];
+const SAVE_FORMAT = "tariklab-hanedanian";
+const SAVE_VERSION = SCHEMA_VERSION;
+export const SAVE_DB = "tariklab-hanedanian-2";
+export const JOURNAL_KEY = "tariklab::hanedanian:emergency:v2";
+const OLD_DB = "tariklab-hanedanian";
+const STORE = "saves";
+const SLOTS = ["auto", "previous", "manual"];
 const MAX_SAVE_LENGTH = 4 * 1024 * 1024;
 const MAX_JOURNAL_LENGTH = 1024 * 1024;
-const LEGACY_KEYS = [
-  ...[1, 2, 3].flatMap(n => [`tariklab::hanedan:${n}`, `tariklab::hanedan:${n}:bak`]),
-  'cete_hanedan_v2', 'cete_hanedan_v1', 'cete_hanedan_bak',
-];
 
-export class SaveError extends Error {
-  constructor(code, message) { super(message); this.name = 'SaveError'; this.code = code; }
+class SaveError extends Error {
+  constructor(code, message = t(`save.${code}`)) {
+    super(message);
+    this.name = "SaveError";
+    this.code = code;
+  }
 }
+const fail = (code) => {
+  throw new SaveError(code);
+};
+const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
-const fail = (code, message) => { throw new SaveError(code, message); };
-const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-
-// Reject data JSON would silently alter (NaN, Infinity, functions, class
-// instances), excessive nesting and prototype keys before cloning or loading.
+// Refuse what JSON would silently change (NaN, functions, class instances),
+// deep nesting and prototype keys before anything is cloned or loaded.
 function validateJSON(value) {
   const ancestors = new Set();
   let count = 0;
   function walk(item, depth) {
-    if (++count > 250000 || depth > 64) fail('invalid', 'Kayıt yapısı güvenli sınırı aşıyor.');
-    if (item === null || typeof item === 'boolean' || typeof item === 'string') return;
-    if (typeof item === 'number' && Number.isFinite(item)) return;
-    if (typeof item !== 'object' || ancestors.has(item)) fail('invalid', 'Kayıt geçersiz bir veri türü içeriyor.');
+    if (++count > 400000 || depth > 64) fail("invalid");
+    if (item === null || typeof item === "boolean" || typeof item === "string") return;
+    if (typeof item === "number" && Number.isFinite(item)) return;
+    if (typeof item !== "object" || ancestors.has(item)) fail("invalid");
     const proto = Object.getPrototypeOf(item);
-    if (!Array.isArray(item) && proto !== Object.prototype && proto !== null) fail('invalid', 'Kayıt yalnızca düz oyun verisi içermeli.');
-    if (Array.isArray(item) && Object.keys(item).length !== item.length) fail('invalid', 'Kayıt eksik bir veri listesi içeriyor.');
+    if (!Array.isArray(item) && proto !== Object.prototype && proto !== null) fail("invalid");
+    if (Array.isArray(item) && Object.keys(item).length !== item.length) fail("invalid");
     ancestors.add(item);
     for (const key of Object.keys(item)) {
-      if (key === '__proto__' || key === 'constructor' || key === 'prototype') fail('invalid', 'Kayıt güvenli olmayan bir alan içeriyor.');
+      if (key === "__proto__" || key === "constructor" || key === "prototype") fail("invalid");
       walk(item[key], depth + 1);
     }
     ancestors.delete(item);
@@ -63,53 +61,61 @@ function validateJSON(value) {
 }
 
 function checkState(state) {
-  if (!isObject(state) || !Number.isInteger(state.schemaVersion)) fail('invalid', 'Bu dosya bir HANEDANIAN kaydı değil.');
-  if (state.schemaVersion > SAVE_VERSION) fail('future-version', 'Bu kayıt daha yeni bir HANEDANIAN sürümüne ait. Oyunu güncelle; kayıt korundu.');
-  if (state.schemaVersion !== SAVE_VERSION) fail('unsupported-version', 'Bu kayıt sürümü desteklenmiyor. Orijinal kayıt korundu.');
-  const verdict = validateState(state);
-  if (verdict !== true && (!verdict || verdict.ok !== true)) fail('invalid', 'Kayıttaki dünya veya oyun değerleri geçersiz. Mevcut kayıt değiştirilmedi.');
+  if (!isObject(state) || !Number.isInteger(state.schemaVersion)) fail("invalid");
+  if (state.schemaVersion > SAVE_VERSION) fail("future-version");
+  if (state.schemaVersion !== SAVE_VERSION) fail("unsupported-version");
+  if (!validateState(state).ok) fail("invalid");
 }
 
 function canonical(value) {
-  if (value === null || typeof value !== 'object') return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
-  return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(",")}}`;
 }
 
-// CRC32 is an accidental-corruption guard, not authentication or anti-cheat.
+// CRC32 finds accidental damage. It is not a lock and not meant to be one.
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
-  for (let bit = 0; bit < 8; bit++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1;
+  for (let bit = 0; bit < 8; bit++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
   return n >>> 0;
 });
 function checksum(payload) {
   let crc = 0xffffffff;
-  for (const byte of new TextEncoder().encode(canonical(payload))) crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ crc >>> 8;
-  return `crc32:${((crc ^ 0xffffffff) >>> 0).toString(16).padStart(8, '0')}`;
+  for (const byte of new TextEncoder().encode(canonical(payload))) crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  return `crc32:${((crc ^ 0xffffffff) >>> 0).toString(16).padStart(8, "0")}`;
 }
 
+/** undefined fields do not survive JSON, so they are dropped before the checksum. */
+const plain = (state) => JSON.parse(JSON.stringify(state));
+
 export function encodeSave(state, savedAt = Date.now()) {
-  validateJSON(state);
-  checkState(state);
-  if (!Number.isSafeInteger(savedAt) || savedAt < 0) fail('invalid', 'Kayıt tarihi geçersiz.');
-  const envelope = { format: SAVE_FORMAT, formatVersion: SAVE_VERSION, schemaVersion: SAVE_VERSION, savedAt, state };
+  if (!isObject(state)) fail("invalid");
+  const clean = plain(state);
+  validateJSON(clean);
+  checkState(clean);
+  if (!Number.isSafeInteger(savedAt) || savedAt < 0) fail("invalid");
+  const envelope = { format: SAVE_FORMAT, formatVersion: SAVE_VERSION, schemaVersion: SAVE_VERSION, savedAt, state: clean };
   const raw = JSON.stringify({ ...envelope, checksum: checksum(envelope) });
-  if (raw.length > MAX_SAVE_LENGTH) fail('too-large', 'Kayıt dosyası boyut sınırını aşıyor.');
+  if (raw.length > MAX_SAVE_LENGTH) fail("too-large");
   return raw;
 }
 
 export function decodeSave(raw) {
-  if (typeof raw !== 'string' || !raw.length) fail('invalid', 'Kayıt dosyası boş veya geçersiz.');
-  if (raw.length > MAX_SAVE_LENGTH) fail('too-large', 'Kayıt dosyası boyut sınırını aşıyor.');
+  if (typeof raw !== "string" || !raw.length) fail("invalid");
+  if (raw.length > MAX_SAVE_LENGTH) fail("too-large");
   let envelope;
-  try { envelope = JSON.parse(raw); } catch { fail('corrupt', 'Kayıt dosyası okunamıyor. Orijinal veri korundu.'); }
+  try {
+    envelope = JSON.parse(raw);
+  } catch {
+    fail("corrupt");
+  }
   validateJSON(envelope);
-  if (!isObject(envelope) || envelope.format !== SAVE_FORMAT) fail('invalid', 'Bu dosya bir HANEDANIAN kaydı değil. Eski HANEDAN kayıtları eski oyunda açılır.');
-  if (!Number.isInteger(envelope.formatVersion) || !Number.isInteger(envelope.schemaVersion)) fail('invalid', 'Kayıt sürüm bilgisi eksik.');
-  if (envelope.formatVersion > SAVE_VERSION || envelope.schemaVersion > SAVE_VERSION) fail('future-version', 'Bu kayıt daha yeni bir HANEDANIAN sürümüne ait. Oyunu güncelle; kayıt korundu.');
-  if (envelope.formatVersion !== SAVE_VERSION || envelope.schemaVersion !== SAVE_VERSION) fail('unsupported-version', 'Bu kayıt sürümü desteklenmiyor. Orijinal kayıt korundu.');
-  const { checksum: storedChecksum, ...payload } = envelope;
-  if (typeof storedChecksum !== 'string' || storedChecksum !== checksum(payload)) fail('corrupt', 'Kayıt bütünlük kontrolünden geçemedi. Orijinal veri korundu.');
-  if (!Number.isSafeInteger(envelope.savedAt) || envelope.savedAt < 0) fail('invalid', 'Kayıt tarihi geçersiz.');
+  if (!isObject(envelope) || envelope.format !== SAVE_FORMAT) fail("invalid");
+  if (!Number.isInteger(envelope.formatVersion) || !Number.isInteger(envelope.schemaVersion)) fail("invalid");
+  if (envelope.formatVersion > SAVE_VERSION || envelope.schemaVersion > SAVE_VERSION) fail("future-version");
+  if (envelope.formatVersion !== SAVE_VERSION || envelope.schemaVersion !== SAVE_VERSION) fail("unsupported-version");
+  const { checksum: stored, ...payload } = envelope;
+  if (typeof stored !== "string" || stored !== checksum(payload)) fail("corrupt");
+  if (!Number.isSafeInteger(envelope.savedAt) || envelope.savedAt < 0) fail("invalid");
   checkState(envelope.state);
   return { state: envelope.state, savedAt: envelope.savedAt, schemaVersion: envelope.schemaVersion };
 }
@@ -117,90 +123,124 @@ export function decodeSave(raw) {
 function decodeRecord(record) {
   if (!record) return null;
   const decoded = decodeSave(record.raw);
-  if (decoded.savedAt !== record.savedAt) fail('corrupt', 'Kayıt üstbilgisi ile içeriği uyuşmuyor.');
+  if (decoded.savedAt !== record.savedAt) fail("corrupt");
   return decoded;
 }
+const preserveVersion = (error) => ["future-version", "unsupported-version"].includes(error?.code);
 
-function preserveVersion(error) { return ['future-version', 'unsupported-version'].includes(error?.code); }
-
-// This function runs within the adapter's atomic transaction, not before it.
+/** Runs inside the transaction of the adapter, not before it. */
 export function planSaveWrites(current, slot, record) {
   let previous = null;
   if (current) {
-    try { decodeRecord(current); previous = current; }
-    catch (error) { if (preserveVersion(error)) throw error; }
-    if (previous && previous.savedAt >= record.savedAt) fail('stale', 'Başka bir sekmede daha yeni kayıt var. Yeniden yükle veya mevcut oyunu dışa aktar.');
+    try {
+      decodeRecord(current);
+      previous = current;
+    } catch (error) {
+      if (preserveVersion(error)) throw error;
+    }
+    if (previous && previous.savedAt >= record.savedAt) fail("stale");
   }
-  return slot === 'auto' && previous ? [{ ...previous, slot: 'previous' }, record] : [record];
+  return slot === "auto" && previous ? [{ ...previous, slot: "previous" }, record] : [record];
 }
 
-function indexedDBDefault() { try { return globalThis.indexedDB; } catch { return null; } }
+const databases = () => {
+  try {
+    return globalThis.indexedDB;
+  } catch {
+    return null;
+  }
+};
 
 export class IndexedDBAdapter {
-  constructor(indexedDB = indexedDBDefault()) { this.indexedDB = indexedDB; this.db = null; this.opening = null; }
+  constructor(indexedDB = databases()) {
+    this.indexedDB = indexedDB;
+    this.db = null;
+    this.opening = null;
+  }
   async init() {
     if (this.db) return;
     if (this.opening) return this.opening;
-    if (!this.indexedDB) fail('unavailable', 'Tarayıcı kayıt alanına erişilemiyor. İlerlemeni dosya olarak dışa aktar.');
+    if (!this.indexedDB) fail("unavailable");
     this.opening = new Promise((resolve, reject) => {
       let finished = false;
       const finish = (error, db) => {
-        if (finished) { if (db) db.close(); return; }
+        if (finished) {
+          if (db) db.close();
+          return;
+        }
         finished = true;
         clearTimeout(timeout);
         if (error) reject(error);
         else {
           this.db = db;
-          db.onversionchange = () => { db.close(); this.db = null; };
+          db.onversionchange = () => {
+            db.close();
+            this.db = null;
+          };
           resolve();
         }
       };
-      const timeout = setTimeout(() => finish(new SaveError('blocked', 'Kayıt alanı yanıt vermedi. Diğer oyun sekmelerini kapatıp tekrar dene.')), 5000);
+      const timeout = setTimeout(() => finish(new SaveError("blocked")), 5000);
       let request;
-      try { request = this.indexedDB.open(SAVE_DB, 1); }
-      catch (error) { finish(error); return; }
+      try {
+        request = this.indexedDB.open(SAVE_DB, 1);
+      } catch (error) {
+        finish(error);
+        return;
+      }
       request.onupgradeneeded = () => {
-        if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE, { keyPath: 'slot' });
+        if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE, { keyPath: "slot" });
       };
       request.onsuccess = () => finish(null, request.result);
       request.onerror = () => finish(request.error);
-      request.onblocked = () => finish(new SaveError('blocked', 'Kayıt alanı başka bir sekmede açık. Diğer oyun sekmelerini kapatıp tekrar dene.'));
+      request.onblocked = () => finish(new SaveError("blocked"));
     });
-    try { await this.opening; } finally { this.opening = null; }
+    try {
+      await this.opening;
+    } finally {
+      this.opening = null;
+    }
   }
   async readAll() {
     await this.init();
     return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction(STORE, 'readonly');
-      const request = transaction.objectStore(STORE).getAll();
-      transaction.oncomplete = () => resolve(Object.fromEntries(request.result.map(record => [record.slot, record])));
-      transaction.onerror = transaction.onabort = () => reject(transaction.error || new SaveError('storage', 'Kayıt okunamadı.'));
+      const transaction = this.db.transaction(STORE, "readonly"),
+        request = transaction.objectStore(STORE).getAll();
+      transaction.oncomplete = () => resolve(Object.fromEntries(request.result.map((record) => [record.slot, record])));
+      transaction.onerror = transaction.onabort = () => reject(transaction.error || new SaveError("storage"));
     });
   }
   async commit(slot, record) {
     await this.init();
     return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction(STORE, 'readwrite');
-      const store = transaction.objectStore(STORE);
-      const request = store.get(slot);
+      const transaction = this.db.transaction(STORE, "readwrite"),
+        store = transaction.objectStore(STORE),
+        request = store.get(slot);
       let reason = null;
       request.onsuccess = () => {
-        try { for (const write of planSaveWrites(request.result, slot, record)) store.put(write); }
-        catch (error) { reason = error; transaction.abort(); }
+        try {
+          for (const write of planSaveWrites(request.result, slot, record)) store.put(write);
+        } catch (error) {
+          reason = error;
+          transaction.abort();
+        }
       };
       transaction.oncomplete = () => resolve();
-      transaction.onerror = transaction.onabort = () => reject(reason || transaction.error || new SaveError('storage', 'Kayıt işlemi tamamlanamadı.'));
+      transaction.onerror = transaction.onabort = () => reject(reason || transaction.error || new SaveError("storage"));
     });
   }
 }
 
-function storageDefault() { try { return globalThis.localStorage; } catch { return null; } }
+const storageDefault = () => {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return null;
+  }
+};
 function resultError(error) {
-  const code = typeof error?.code === 'string' ? error.code : error?.name === 'QuotaExceededError' ? 'quota' : 'storage';
-  const message = error instanceof SaveError ? error.message : code === 'quota'
-    ? 'Tarayıcının kayıt alanı dolu. İlerlemen henüz kaydedilmedi; dosya olarak dışa aktar.'
-    : 'Kayıt alanına erişilemedi. İlerlemen henüz kaydedilmedi; dosya olarak dışa aktar.';
-  return { ok: false, code, message };
+  const code = typeof error?.code === "string" ? error.code : error?.name === "QuotaExceededError" ? "quota" : "storage";
+  return { ok: false, code, message: error instanceof SaveError ? error.message : t(`save.${code === "quota" ? "quota" : "storage"}`) };
 }
 
 export class SaveManager {
@@ -213,31 +253,46 @@ export class SaveManager {
     this.timestamp = 0;
     this.info = { available: false, lastSavedAt: null, error: null, unsaved: false };
   }
-  status() { return { ...this.info }; }
-  async init() {
-    try { await this.adapter.init(); this.info.available = true; this.info.error = null; return { ok: true }; }
-    catch (error) { this.info.available = false; return this.error(error); }
+  status() {
+    return { ...this.info };
   }
-  error(error) { const result = resultError(error); this.info.error = result.message; return result; }
+  async init() {
+    try {
+      await this.adapter.init();
+      this.info.available = true;
+      this.info.error = null;
+      return { ok: true };
+    } catch (error) {
+      this.info.available = false;
+      return this.error(error);
+    }
+  }
+  error(error) {
+    const result = resultError(error);
+    this.info.error = result.message;
+    return result;
+  }
   serial(operation) {
     const next = this.queue.then(operation, operation);
     this.queue = next.catch(() => {});
     return next;
   }
   snapshot(state) {
-    const timestamp = Math.max(this.now(), this.timestamp + 1);
-    const raw = encodeSave(state, timestamp);
+    const timestamp = Math.max(this.now(), this.timestamp + 1),
+      raw = encodeSave(state, timestamp);
     this.timestamp = timestamp;
     this.lastRaw = raw;
     return { raw, savedAt: timestamp };
   }
-  save(state, slot = 'auto') {
+  save(state, slot = "auto") {
     let record;
     try {
-      if (!['auto', 'manual'].includes(slot)) fail('invalid-slot', 'Bu kayıt yuvasına yazılamaz.');
+      if (!["auto", "manual"].includes(slot)) fail("invalid-slot");
       record = { ...this.snapshot(state), slot };
       this.info.unsaved = true;
-    } catch (error) { return Promise.resolve(this.error(error)); }
+    } catch (error) {
+      return Promise.resolve(this.error(error));
+    }
     return this.serial(async () => {
       try {
         await this.adapter.commit(slot, record);
@@ -245,110 +300,163 @@ export class SaveManager {
         this.info.lastSavedAt = record.savedAt;
         this.info.unsaved = this.lastRaw !== record.raw;
         this.info.error = null;
-        if (slot === 'auto') this.clearOlderJournal(record.savedAt);
+        if (slot === "auto") this.clearOlderJournal(record.savedAt);
         return { ok: true, slot, savedAt: record.savedAt };
-      } catch (error) { return this.error(error); }
+      } catch (error) {
+        return this.error(error);
+      }
     });
   }
   checkpoint(state) {
     try {
       const record = this.snapshot(state);
       this.info.unsaved = true;
-      if (!this.storage) fail('unavailable', 'Kapanış kaydı alınamadı. İlerlemeni dosya olarak dışa aktar.');
-      if (record.raw.length > MAX_JOURNAL_LENGTH) fail('too-large', 'Kapanış kaydı büyük; normal kayıt işlemini tamamlamadan sayfayı kapatma.');
+      if (!this.storage) fail("unavailable");
+      if (record.raw.length > MAX_JOURNAL_LENGTH) fail("too-large");
       const existing = this.journal();
       if (existing.error && preserveVersion(existing.error)) throw existing.error;
-      if (existing.decoded && existing.decoded.savedAt >= record.savedAt) fail('stale', 'Başka bir sekmede daha yeni kapanış kaydı var.');
+      if (existing.decoded && existing.decoded.savedAt >= record.savedAt) fail("stale");
       this.storage.setItem(JOURNAL_KEY, record.raw);
-      return { ok: true, slot: 'journal', savedAt: record.savedAt };
-    } catch (error) { return this.error(error); }
+      return { ok: true, slot: "journal", savedAt: record.savedAt };
+    } catch (error) {
+      return this.error(error);
+    }
   }
   journal() {
     try {
       const raw = this.storage?.getItem(JOURNAL_KEY);
       return raw ? { raw, decoded: decodeSave(raw) } : {};
-    } catch (error) { return { error }; }
+    } catch (error) {
+      return { error };
+    }
   }
   clearOlderJournal(savedAt) {
     try {
       const journal = this.journal();
       if (journal.decoded && journal.decoded.savedAt <= savedAt) this.storage?.removeItem(JOURNAL_KEY);
-    } catch { /* The IDB commit succeeded; a stale journal cannot supersede it. */ }
+    } catch {
+      /* The save itself succeeded; an older journal cannot replace it. */
+    }
   }
   async list() {
     await this.queue;
     const result = { auto: null, previous: null, manual: null };
-    let records = {}, storageError = null;
+    let records = {},
+      storageError = null;
+    const row = (slot, { state, savedAt }) => ({ slot, valid: true, savedAt, seed: state.seed, year: state.year, house: state.houses[PLAYER].name, over: !!state.result });
     try {
       records = await this.adapter.readAll();
       this.info.available = true;
-    } catch (error) { storageError = this.error(error); this.info.available = false; }
+    } catch (error) {
+      storageError = this.error(error);
+      this.info.available = false;
+    }
     for (const slot of SLOTS) {
       if (!records[slot]) continue;
       try {
-        const { state, savedAt } = decodeRecord(records[slot]);
-        result[slot] = { slot, valid: true, savedAt, worldSeed: state.world.seed, gameTime: state.time };
-      } catch (error) { result[slot] = { slot, valid: false, ...resultError(error) }; }
+        result[slot] = row(slot, decodeRecord(records[slot]));
+      } catch (error) {
+        result[slot] = { slot, valid: false, ...resultError(error) };
+      }
     }
     const journal = this.journal();
-    if (journal.decoded && (!result.auto?.valid || journal.decoded.savedAt > result.auto.savedAt)) {
-      const { state, savedAt } = journal.decoded;
-      result.journal = { slot: 'journal', valid: true, savedAt, worldSeed: state.world.seed, gameTime: state.time };
-    }
+    if (journal.decoded && (!result.auto?.valid || journal.decoded.savedAt > result.auto.savedAt)) result.journal = row("journal", journal.decoded);
     return storageError ? { ...result, ...storageError } : result;
   }
-  load(slot = 'auto') {
+  load(slot = "auto") {
     return this.serial(async () => {
       try {
-        if (!SLOTS.includes(slot)) fail('invalid-slot', 'Bu kayıt yuvası bulunamadı.');
-        let records = {}, storageError = null;
-        try { records = await this.adapter.readAll(); this.info.available = true; }
-        catch (error) { storageError = error; this.info.available = false; }
-        const journal = slot === 'auto' ? this.journal() : {};
+        if (!SLOTS.includes(slot)) fail("invalid-slot");
+        let records = {},
+          storageError = null;
+        try {
+          records = await this.adapter.readAll();
+          this.info.available = true;
+        } catch (error) {
+          storageError = error;
+          this.info.available = false;
+        }
+        const journal = slot === "auto" ? this.journal() : {};
         if (journal.error && preserveVersion(journal.error)) throw journal.error;
-        let selected = null, currentError = null;
+        let selected = null,
+          currentError = null;
         if (records[slot]) {
-          try { selected = { ...decodeRecord(records[slot]), raw: records[slot].raw, slot }; }
-          catch (error) { if (preserveVersion(error)) throw error; currentError = error; }
+          try {
+            selected = { ...decodeRecord(records[slot]), raw: records[slot].raw, slot };
+          } catch (error) {
+            if (preserveVersion(error)) throw error;
+            currentError = error;
+          }
         }
-        if (!selected && slot === 'auto' && records.previous) {
-          try { selected = { ...decodeRecord(records.previous), raw: records.previous.raw, slot: 'previous' }; }
-          catch (error) { if (preserveVersion(error)) throw error; currentError ||= error; }
+        if (!selected && slot === "auto" && records.previous) {
+          try {
+            selected = { ...decodeRecord(records.previous), raw: records.previous.raw, slot: "previous" };
+          } catch (error) {
+            if (preserveVersion(error)) throw error;
+            currentError ||= error;
+          }
         }
-        if (journal.decoded && (!selected || journal.decoded.savedAt > selected.savedAt)) selected = { ...journal.decoded, raw: journal.raw, slot: 'journal' };
+        if (journal.decoded && (!selected || journal.decoded.savedAt > selected.savedAt)) selected = { ...journal.decoded, raw: journal.raw, slot: "journal" };
         if (!selected) {
           if (currentError || storageError || journal.error) throw currentError || storageError || journal.error;
-          return { ok: false, code: 'empty', message: 'Bu yuvada kayıt yok.' };
+          return { ok: false, code: "empty", message: t("save.empty") };
         }
         this.lastRaw = selected.raw;
         this.timestamp = Math.max(this.timestamp, selected.savedAt);
         this.info.lastSavedAt = selected.savedAt;
-        this.info.unsaved = selected.slot === 'journal';
-        const recovered = selected.slot !== slot;
-        const message = selected.slot === 'previous' ? 'Son kayıt okunamadı; önceki otomatik kayıt kurtarıldı. Asıl kayıt korundu.'
-          : selected.slot === 'journal' ? 'Son kapanış kaydın kurtarıldı. Kalıcı kayıt için yeniden kaydet.' : null;
+        this.info.unsaved = selected.slot === "journal";
+        const recovered = selected.slot !== slot,
+          message = selected.slot === "previous" ? t("save.recovered-previous") : selected.slot === "journal" ? t("save.recovered-journal") : null;
         this.info.error = storageError ? resultError(storageError).message : currentError ? message : null;
         return { ok: true, state: selected.state, slot: selected.slot, savedAt: selected.savedAt, recovered, message, ...(storageError ? { warning: resultError(storageError).message } : {}) };
-      } catch (error) { return this.error(error); }
+      } catch (error) {
+        return this.error(error);
+      }
     });
   }
   export(state) {
     if (state !== undefined) return encodeSave(state, Math.max(this.now(), this.timestamp));
-    if (!this.lastRaw) fail('empty', 'Dışa aktarılacak oyun kaydı yok.');
+    if (!this.lastRaw) fail("empty");
     return this.lastRaw;
   }
-  async import(raw, slot = 'manual') {
+  async import(raw, slot = "manual") {
     try {
-      const decoded = decodeSave(raw);
-      const result = await this.save(decoded.state, slot);
+      const decoded = decodeSave(raw),
+        result = await this.save(decoded.state, slot);
       return result.ok ? { ...result, state: decoded.state } : result;
-    } catch (error) { return this.error(error); }
+    } catch (error) {
+      return this.error(error);
+    }
   }
-  legacySaves() {
-    try { return LEGACY_KEYS.map(key => ({ key, raw: this.storage?.getItem(key) })).filter(entry => entry.raw !== null && entry.raw !== undefined); }
-    catch (error) { this.error(error); return []; }
-  }
-  exportLegacy() {
-    return JSON.stringify({ format: 'tariklab-hanedan-legacy-backup', exportedAt: this.now(), saves: this.legacySaves() }, null, 2);
+}
+
+/** Saves of the first edition, exactly as stored. Never creates or changes that database. */
+export async function oldSaves(indexedDB = databases()) {
+  try {
+    if (!indexedDB?.databases) return [];
+    if (!(await indexedDB.databases()).some((d) => d.name === OLD_DB)) return [];
+    return await new Promise((resolve) => {
+      const request = indexedDB.open(OLD_DB);
+      request.onerror = request.onblocked = () => resolve([]);
+      request.onupgradeneeded = () => request.transaction.abort();
+      request.onsuccess = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(STORE)) {
+          db.close();
+          return resolve([]);
+        }
+        const all = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
+        all.onsuccess = () => {
+          db.close();
+          resolve(all.result);
+        };
+        all.onerror = () => {
+          db.close();
+          resolve([]);
+        };
+      };
+    });
+  } catch {
+    return [];
   }
 }
