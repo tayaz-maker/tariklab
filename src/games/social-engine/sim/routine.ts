@@ -35,7 +35,7 @@ type Door = keyof typeof DOORS;
 /** Whoever wants to know what the routine does as it does it: the story of the days, and the test that does it all again by hand. */
 export const watch: { door: ((w: World, k: Door, args: unknown[]) => void) | null; purse: ((heading: string, by: number) => void) | null } = { door: null, purse: null };
 const purse = (p: Player): number => p.money + p.fin.bank;
-function use<K extends Door>(w: World, heading: string, k: K, ...args: Parameters<(typeof DOORS)[K]> extends [World, ...infer R] ? R : never): ReturnType<(typeof DOORS)[K]> {
+function door<K extends Door>(w: World, heading: string, k: K, ...args: Parameters<(typeof DOORS)[K]> extends [World, ...infer R] ? R : never): ReturnType<(typeof DOORS)[K]> {
   watch.door?.(w, k, args);
   const before = purse(w.player),
     out = (DOORS[k] as (...a: unknown[]) => unknown)(w, ...args),
@@ -65,11 +65,11 @@ function go(w: World, c: Chore, x: number, y: number): 1 | 0 | -1 {
   if (p.on !== null) {
     // whatever is being driven is stopped and left: the routine is walked
     p.mx = p.my = 0;
-    if ((rideOf(w)?.v ?? 0) < 1.5) use(w, "", "interact");
+    if ((rideOf(w)?.v ?? 0) < 1.5) door(w, "", "interact");
     return 0;
   }
   if (p.seat) {
-    use(w, "", "interact");
+    door(w, "", "interact");
     return 0;
   }
   const dx = x - p.x,
@@ -110,13 +110,13 @@ function reach(w: World, c: Chore, n: Npc | undefined): 1 | 0 | -1 {
   if (!n || n.hidden) return -1;
   if ((n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 1.6 && !p.seat && p.on === null) {
     p.mx = p.my = 0;
-    if (use(w, "", "talkStart", n.id)) {
+    if (door(w, "", "talkStart", n.id)) {
       c.t = w.tick + BEAT;
       return 1;
     }
   }
   const at = go(w, c, n.x, n.y);
-  return at === 1 ? (use(w, "", "talkStart", n.id) ? 1 : 0) : at;
+  return at === 1 ? (door(w, "", "talkStart", n.id) ? 1 : 0) : at;
 }
 const has = (o: Convo, id: string): boolean => o.opts.some((q) => q.id === id);
 /** Say the first of these that is on offer, or take leave. True once the conversation is over. */
@@ -126,8 +126,8 @@ function say(w: World, c: Chore, heading: string, ...ids: (string | false | unde
   if (w.tick < (c.t ?? 0)) return false;
   c.t = w.tick + BEAT;
   const id = ids.find((q): q is string => !!q && has(o, q));
-  use(w, id ? heading : "", "talkChoose", id ?? (has(o, "bye") ? "bye" : o.opts[0]?.id ?? "bye"));
-  if (w.convo && !id && !has(w.convo, "bye") && !w.convo.opts.length) use(w, "", "talkEnd");
+  door(w, id ? heading : "", "talkChoose", id ?? (has(o, "bye") ? "bye" : o.opts[0]?.id ?? "bye"));
+  if (w.convo && !id && !has(w.convo, "bye") && !w.convo.opts.length) door(w, "", "talkEnd");
   return !w.convo;
 }
 /** Somebody spoke first: a guest at the door, a policeman at the kerb. */
@@ -204,7 +204,7 @@ function next(w: World, r: Routine, m: number): Chore {
     for (const q of [...ph.msgs]) {
       if (q.kind !== "davet" || !open(w, q)) continue;
       const clash = ph.meets.some((t) => t.who === q.from || Math.abs(t.m - q.n!) < 80) || (g0 && q.n! > g0.start! - 60 && q.n! < g0.start! + g0.mins + 30) || inWindow(todOf(q.n! + 45), r.bed, r.wake);
-      use(w, "", "answer", q.id, r.invite === "git" && !clash ? "gel" : "yok");
+      door(w, "", "answer", q.id, r.invite === "git" && !clash ? "gel" : "yok");
     }
   // a promise goes before everything but sleep
   for (const t of ph.meets) {
@@ -256,13 +256,13 @@ function seeTo(w: World, r: Routine, m: number): Chore | null {
     tod = todOf(m),
     ph = p.phone;
   if (ph.plan <= m && purse(p) > 60 && again(r, "paket", m)) {
-    use(w, "telefon", "renewPlan");
+    door(w, "telefon", "renewPlan");
     giveUp(r, "paket", m + 600);
   }
   if (p.rent.owed && again(r, "kira", m)) {
     const month = Math.min(p.rent.owed, p.home.rent || p.rent.owed);
     if (p.fin.bank >= month) {
-      use(w, "kira", "rentByPhone");
+      door(w, "kira", "rentByPhone");
       giveUp(r, "kira", m + 30);
     } else if (p.money >= month && tod >= hm(9) && tod < hm(21)) {
       const lady = npc(w, LANDLORD);
@@ -271,13 +271,13 @@ function seeTo(w: World, r: Routine, m: number): Chore | null {
     }
   }
   if ((p.gas ?? 0) > 0 && purse(p) >= p.gas! + 20 && again(r, "gaz", m)) {
-    use(w, "gaz", "serviceAct", "hayat", "gaz", 0);
+    door(w, "gaz", "serviceAct", "hayat", "gaz", 0);
     giveUp(r, "gaz", m + 600);
   }
   if (usesStove(p) && tod >= hm(8) && tod < hm(20) && (p.coal ?? 0) < COAL_DAY * 3 && heatingSeason(m + 2 * DAY) && again(r, "komur", m)) {
     const keep = p.rent.owed ? p.rent.owed : 40,
       o = [...COAL_ORDERS].reverse().find((q) => q.kg <= 250 && p.money >= q.price + keep);
-    if (o) use(w, "kömür", "serviceAct", "hayat", `komur:${o.kg}`, 0);
+    if (o) door(w, "kömür", "serviceAct", "hayat", `komur:${o.kg}`, 0);
     giveUp(r, "komur", m + (o ? 60 : 300));
   }
   if (((hasFlu(p, m) && !p.body.fluMed && p.money >= FLU_CURE) || (p.body.ill && p.money >= 60)) && tod >= hm(8, 30) && tod < hm(19) && again(r, "ilac", m)) return chore("ilac", m, 60);
@@ -313,7 +313,7 @@ function work(w: World, r: Routine, m: number): Chore | null {
   if (k !== "balik" && !p.phone.gig) {
     const id = offer(w, r, m);
     if (id !== null) {
-      use(w, "", "takeGig", id);
+      door(w, "", "takeGig", id);
       const g = p.phone.gig as Player["phone"]["gig"];
       if (g && g.kind !== "vardiya") return chore("is", m, 170, { n: g.id });
     }
@@ -407,7 +407,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     }
     const at = go(w, c, c.x, c.y!);
     if (at === 0) return false;
-    if (findTarget(w)?.kind === "bed" && use(w, "", "interact")) return true;
+    if (findTarget(w)?.kind === "bed" && door(w, "", "interact")) return true;
     // a step nearer, or there is no sleeping tonight
     if (at === 1 && c.st++ < 3) {
       [c.x, c.y] = [bed.x + (c.st === 1 ? 0.6 : c.st === 2 ? 1.1 : 0), bed.y + 0.95];
@@ -451,7 +451,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     if (findTarget(w)?.kind === "job") {
       const was = g.at;
       p.mx = p.my = 0;
-      use(w, g.kind === "vardiya" ? "vardiya" : "paket", "interact");
+      door(w, g.kind === "vardiya" ? "vardiya" : "paket", "interact");
       return p.held !== null || p.phone.gig !== g || g.at === was;
     }
     if (at === 1 && c.st++ > 40) return giveUp(r, "is", m + 4), true;
@@ -492,7 +492,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
         // an eye on the telephone while the line is out
         if (w.tick % (TPM * 5) || r.work.k === "balik" || offer(w, r, m) === null) return false;
       }
-      use(w, "", "interact");
+      door(w, "", "interact");
       return true;
     }
     if (c.x === undefined) {
@@ -502,7 +502,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     }
     const at = go(w, c, c.x, c.y!);
     if (at === 0) return false;
-    if (at === 1 && findTarget(w)?.kind === "fish" && use(w, "", "interact")) return false;
+    if (at === 1 && findTarget(w)?.kind === "fish" && door(w, "", "interact")) return false;
     giveUp(r, "olta", m + 12);
     return true;
   },
@@ -552,7 +552,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     if (p.held) return true;
     const at = go(w, c, s.x, s.y);
     if (at === 0) return false;
-    if (findTarget(w)?.kind === "cook") return use(w, "", "interact"), true;
+    if (findTarget(w)?.kind === "cook") return door(w, "", "interact"), true;
     if (at === 1 && c.st++ < 2) return false;
     giveUp(r, "ye", m + 10);
     return true;
@@ -583,7 +583,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
       s = service(p, "eczane")!,
       at = go(w, c, s.x, s.y);
     if (at === 0) return false;
-    if (at === 1) use(w, "sağlık", "serviceAct", "eczane", hasFlu(p, m) && !p.body.fluMed ? "grip" : "cure", 0);
+    if (at === 1) door(w, "sağlık", "serviceAct", "eczane", hasFlu(p, m) && !p.body.fluMed ? "grip" : "cure", 0);
     giveUp(r, "ilac", m + 300);
     return true;
   },
@@ -639,9 +639,9 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     if (w.tick < c.t!) return false;
     c.t = w.tick + TPM * 9;
     c.st++;
-    if (c.st === 2) use(w, "kahve", "serviceAct", "kahve", "cay", 0);
-    else if (c.st === 3 && p.money >= 30 && whim(w, m, 7) < 0.6) use(w, "tavla", "serviceAct", "kahve", "tavla:10", 0);
-    else if (c.st === 4 && p.money >= KAHVE.okey + 10 && p.done.okeyDay !== dayOf(m)) use(w, "kahve", "serviceAct", "kahve", "okey", 0);
+    if (c.st === 2) door(w, "kahve", "serviceAct", "kahve", "cay", 0);
+    else if (c.st === 3 && p.money >= 30 && whim(w, m, 7) < 0.6) door(w, "tavla", "serviceAct", "kahve", "tavla:10", 0);
+    else if (c.st === 4 && p.money >= KAHVE.okey + 10 && p.done.okeyDay !== dayOf(m)) door(w, "kahve", "serviceAct", "kahve", "okey", 0);
     else if (c.st > 4) return true;
     return false;
   },
@@ -649,7 +649,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     const p = w.player;
     if (p.seat) {
       if (m < c.until && !isRaining(w, m)) return false;
-      use(w, "", "interact");
+      door(w, "", "interact");
       return true;
     }
     if (c.x === undefined) {
@@ -661,7 +661,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     }
     const at = go(w, c, c.x, c.y!);
     if (at === 0) return false;
-    if (at === 1 && findTarget(w)?.kind === "seat" && use(w, "", "interact")) {
+    if (at === 1 && findTarget(w)?.kind === "seat" && door(w, "", "interact")) {
       c.until = m + (c.n ?? 25);
       return false;
     }
@@ -686,7 +686,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
       if (findTarget(w)?.kind === "cat") {
         p.mx = p.my = 0;
         c.n = 1;
-        use(w, "", "interact");
+        door(w, "", "interact");
       } else if (go(w, c, cat.x, cat.y) !== 0) c.n = 1;
       return false;
     }
@@ -709,7 +709,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     if (at === 0) return false;
     const t = findTarget(w);
     if (t?.kind === "use" && Number(t.id) === i.id) {
-      use(w, "", "interact");
+      door(w, "", "interact");
       if (i.k === "halter") r.f.spor = dayOf(m);
     } else giveUp(r, "esya", m + 90);
     return true;
@@ -728,7 +728,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
       d = buildingById(home).door!.in;
     if (p.seat) {
       if (m < c.until && !(abed(r, m) && p.energy < 60)) return false;
-      use(w, "", "interact");
+      door(w, "", "interact");
       return true;
     }
     if (c.st === 0) {
@@ -741,7 +741,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
       if (at === 0) return false;
       c.st = 2;
       c.until = m + (c.n ?? 30);
-      if (at === 1 && findTarget(w)?.kind === "seat") use(w, "", "interact");
+      if (at === 1 && findTarget(w)?.kind === "seat") door(w, "", "interact");
       return false;
     }
     p.mx = p.my = 0;
@@ -755,7 +755,7 @@ function sport(w: World, c: Chore, r: Routine, m: number, what: string): boolean
   const at = go(w, c, s.x, s.y);
   if (at === 0) return false;
   if (at === 1) {
-    use(w, "spor", "serviceAct", "halisaha", what, 0);
+    door(w, "spor", "serviceAct", "halisaha", what, 0);
     if (p.held) r.f.spor = dayOf(m);
   }
   giveUp(r, "spor", m + 60);
@@ -792,7 +792,7 @@ export function routineTick(w: World): void {
   }
   // called to the table or to bed: what can be dropped is dropped
   if (w.tick % TPM === 0 && (c.st > 0 || p.seat) && (c.k === "ev" || c.k === "bank" || c.k === "olta" || c.k === "gez") && pressing(w, r, m)) {
-    if (p.seat) use(w, "", "interact");
+    if (p.seat) door(w, "", "interact");
     r.at = null;
     return;
   }

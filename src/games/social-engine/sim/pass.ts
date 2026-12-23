@@ -22,32 +22,54 @@ export type StopKind = (typeof WEIGHT)[number];
 export type Go = { app?: string; arg?: string; svc?: string; npc?: string; at?: [number, number]; tab?: string };
 export type Stop = { k: StopKind; m: number; text: string; go?: Go; /** The message that can be answered on the spot. */ msg?: number };
 
-/** What the eye had seen a minute ago. Everything here is plain numbers, so that looking costs next to nothing. */
+/** What the eye had seen a minute ago. It is looked with once for every minute that goes by, so everything here is a plain
+ * number or something already there: nothing is put together, and nothing thrown away. */
 type Eye = {
-  msg: number; fight: boolean; over: boolean; held: string | null; owed: number; evicted: number; gas: number; coal: boolean; plan: boolean; flu: boolean; ill: boolean;
-  arrests: number; sabika: number; trial: number; file: number; hot: boolean; icra: number; stage: number; missed: number; late: number; home: string; raid: string; kids: number; expecting: number; divorce: number; love: number; biz: boolean;
-  towed: number; cars: number; low: Record<string, boolean>; items: number;
+  msg: number; fight: boolean; over: boolean; held: string | null; owed: number; evicted: number; gas: number; coal: boolean; flu: boolean; ill: boolean;
+  arrests: number; sabika: number; trial: number; hot: boolean; icra: number; stage: number; missed: number; late: number; kind: string; tier: number; prop: string | null | undefined; raid: number; kids: number; expecting: number; divorce: number; love: number; biz: boolean;
+  aclik: boolean; saglik: boolean; moral: boolean; para: boolean; items: number;
 };
-const LOW: [string, (w: World) => number, number][] = [
-  // how bad it is, and at what point it can no longer be left to itself
-  ["aclik", (w) => w.player.hunger, 93],
-  ["saglik", (w) => 100 - w.player.stats.saglik, 75],
-  ["moral", (w) => 100 - w.player.stats.moral, 88],
-  ["para", (w) => (w.player.money + w.player.fin.bank < 5 ? 100 : 0), 50],
-];
-function look(w: World, was?: Eye): Eye {
+const blank = (): Eye => ({ msg: 0, fight: false, over: false, held: null, owed: 0, evicted: 0, gas: 0, coal: false, flu: false, ill: false, arrests: 0, sabika: 0, trial: 0, hot: false, icra: 0, stage: 0, missed: 0, late: 0, kind: "", tier: 0, prop: undefined, raid: 0, kids: 0, expecting: 0, divorce: 0, love: 0, biz: false, aclik: false, saglik: false, moral: false, para: false, items: 0 });
+/** Bad enough to say so; once said, not again until it has got clearly better. */
+const low = (was: boolean, v: number, at: number): boolean => v >= (was ? at - 12 : at);
+function look(w: World, m: number, was: Eye, e: Eye): Eye {
   const p = w.player,
     f = p.fin,
-    r = p.crew.raid,
-    m = minuteOf(w),
-    low: Record<string, boolean> = {};
-  // once said it is not said again until it has got clearly better
-  for (const [k, v, at] of LOW) low[k] = was?.low[k] ? v(w) > at - 12 : v(w) >= at;
-  return {
-    msg: p.phone.next, fight: !!w.fight, over: !!w.over, held: p.held, owed: p.rent.owed, evicted: p.done.evicted ?? 0, gas: p.gas ?? 0, coal: usesStove(p) && heatingSeason(m) && !(p.coal ?? 0), plan: p.phone.plan > m, flu: (p.body.flu ?? 0) > m, ill: p.body.ill,
-    arrests: p.law.arrests, sabika: p.law.sabika, trial: p.law.trial, file: p.law.charges.length, hot: p.law.heat >= (was?.hot ? 20 : 25), icra: f.icra?.debt ?? 0, stage: f.icra?.stage ?? 0, missed: f.loan?.missed ?? 0, late: f.mortgage?.missed ?? 0, home: `${p.home.kind}${p.home.tier}${p.home.prop}`,
-    raid: r ? `${r.turf}${r.m}` : "", kids: p.love.kids.length, expecting: p.love.expecting, divorce: p.love.divorce?.until ?? 0, love: p.love.stage, biz: !!p.biz, towed: p.cars.filter((c) => c.towed).length, cars: p.cars.length, low, items: p.house.items.length + p.house.box.length,
-  };
+    l = p.law,
+    r = p.crew.raid;
+  e.msg = p.phone.next;
+  e.fight = w.fight !== null;
+  e.over = !!w.over;
+  e.held = p.held;
+  e.owed = p.rent.owed;
+  e.evicted = p.done.evicted ?? 0;
+  e.gas = p.gas ?? 0;
+  e.coal = !(p.coal ?? 0) && usesStove(p) && heatingSeason(m);
+  e.flu = (p.body.flu ?? 0) > m;
+  e.ill = p.body.ill;
+  e.arrests = l.arrests;
+  e.sabika = l.sabika;
+  e.trial = l.trial;
+  e.hot = l.heat >= (was.hot ? 20 : 25);
+  e.icra = f.icra?.debt ?? 0;
+  e.stage = f.icra?.stage ?? 0;
+  e.missed = f.loan?.missed ?? 0;
+  e.late = f.mortgage?.missed ?? 0;
+  e.kind = p.home.kind;
+  e.tier = p.home.tier;
+  e.prop = p.home.prop;
+  e.raid = r ? r.m : 0;
+  e.kids = p.love.kids.length;
+  e.expecting = p.love.expecting;
+  e.divorce = p.love.divorce?.until ?? 0;
+  e.love = p.love.stage;
+  e.biz = p.biz !== null;
+  e.aclik = low(was.aclik, p.hunger, 93);
+  e.saglik = low(was.saglik, 100 - p.stats.saglik, 75);
+  e.moral = low(was.moral, 100 - p.stats.moral, 88);
+  e.para = p.money + f.bank < (was.para ? 25 : 5);
+  e.items = p.house.items.length + p.house.box.length;
+  return e;
 }
 
 /** Words that come from somebody but call for nobody. */
@@ -68,25 +90,37 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.kind === "davet") return s("davet", `${from} seni ${whenWord(w, q.n!)} için ${q.ref?.includes("ev") ? "evinde" : "çayda"} görmek istiyor.`);
   if (q.kind === "zaman") return s("davet", `${from} ne zaman buluşacağınızı soruyor.`);
   if (q.kind === "borc") return s("borc", `${from} senden ${tl(q.n!)} borç istiyor.`);
-  if (q.kind === "kira" || q.from === "sukran") return s("kira", `${from} kirayı yazdı: "${short(q.text)}"`);
+  if (q.kind === "kira" || q.from === "sukran") return s("kira", `${from} kirayı yazdı: “${short(q.text)}”`);
   if (q.kind === "paket") return s("fatura", "Telefon paketin bitti; yenilenmezse kimse sana ulaşamaz.");
-  if (q.from === "banka") return s("borc", `Banka yazdı: "${short(q.text)}"`);
-  if (q.from === "galeri" || q.from === "kiralik") return s("fatura", `${from}: "${short(q.text)}"`);
-  if (q.from === "karakol") return s("ev", `Polis Merkezi yazdı: "${short(q.text)}"`);
+  if (q.from === "banka") return s("borc", `Banka yazdı: “${short(q.text)}”`);
+  if (q.from === "galeri" || q.from === "kiralik") return s("fatura", `${from}: “${short(q.text)}”`);
+  if (q.from === "karakol") return s("ev", `Polis Merkezi yazdı: “${short(q.text)}”`);
   if (q.kind === "sinav") return s("is", "Ehliyet sınavına girme hakkın açıldı.");
   if (q.kind === "alici") return s("is", `Aracına alıcı çıktı: ${tl(q.n!)} veriyor.`);
   if (q.kind === "elden") return s("is", `${from} ilanındaki mal için yazdı.`);
   if (q.kind === "gece") return s("mesaj", "Gizli numaradan bir gece işi teklif edildi.");
   if (q.kind === "hikaye") return s("mesaj", `${from} seninle yüz yüze konuşmak istiyor.`, { npc: q.from, app: "konu", arg: q.from });
-  if (q.kind === "tayfa" && q.ref?.startsWith("baskin")) return s("baskin", `Tayfadan haber: "${short(q.text)}"`);
-  if (q.kind === "tayfa") return s("mesaj", `${from}, tayfadan: "${short(q.text)}"`);
-  return s("mesaj", `${from} yazdı: "${short(q.text)}"`);
+  if (q.kind === "tayfa" && q.ref?.startsWith("baskin")) return s("baskin", `Tayfadan haber: “${short(q.text)}”`);
+  if (q.kind === "tayfa") return s("mesaj", `${from}, tayfadan: “${short(q.text)}”`);
+  return s("mesaj", `${from} yazdı: “${short(q.text)}”`);
 }
 
+const NOTHING: Stop[] = [];
+/** Whether there is anything to be judged at all: nothing has changed under the eye, and nothing falls due this minute. */
+function calmMinute(p: World["player"], a: Eye, b: Eye, m: number): boolean {
+  for (const x of p.phone.ious) if (x.due === m) return false;
+  return (
+    a.msg === b.msg && a.held === b.held && a.fight === b.fight && a.over === b.over && a.owed === b.owed && a.gas === b.gas && a.coal === b.coal && a.flu === b.flu && a.ill === b.ill && a.hot === b.hot && a.evicted === b.evicted &&
+    a.arrests === b.arrests && a.sabika === b.sabika && a.trial === b.trial && a.icra === b.icra && a.stage === b.stage && a.missed === b.missed && a.late === b.late && a.kind === b.kind && a.tier === b.tier && a.prop === b.prop && a.raid === b.raid &&
+    a.kids === b.kids && a.expecting === b.expecting && a.divorce === b.divorce && a.love === b.love && a.biz === b.biz && a.aclik === b.aclik && a.saglik === b.saglik && a.moral === b.moral && a.para === b.para && a.items === b.items &&
+    b.trial - m !== 16 * 60 && b.raid - m !== 20
+  );
+}
 /** Everything that has come up in this minute, the weightiest first. */
 function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
-  const p = w.player,
-    out: Stop[] = [],
+  const p = w.player;
+  if (calmMinute(p, a, b, m)) return NOTHING;
+  const out: Stop[] = [],
     say = (k: StopKind, text: string, go?: Go): void => void out.push({ k, m, text, ...(go ? { go } : {}) }),
     tod = todOf(m);
   if (b.over && !a.over) say("son", "Hayatın burada bitti.");
@@ -104,7 +138,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   if (b.trial && b.trial - m === 16 * 60) say("mahkeme", `Yarın ${whenWord(w, b.trial).split(" ")[1]} saatinde duruşman var${p.law.lawyer ? "" : "; avukatın yok"}.`, { svc: "avukat" });
   if (b.hot && !a.hot) say("polis", "Polis adını sormaya başladı; bir süre ortalıkta görünmemek iyi olur.", { svc: "avukat" });
   if (b.evicted > a.evicted) say("ev", "Evden çıkarıldın; eşyaların bodrum kata indi.", { app: "banka" });
-  else if (b.home !== a.home) say("ev", "Banka evini sattırdı; yeni bir çatı bulman gerek.", { svc: "emlak" });
+  else if (b.kind !== a.kind || b.tier !== a.tier || b.prop !== a.prop) say("ev", "Banka evini sattırdı; yeni bir çatı bulman gerek.", { svc: "emlak" });
   if (b.items < a.items) say("ev", "Evine hırsız girdi.", { app: "konu", arg: "karakol" });
   if (b.raid && b.raid !== a.raid) say("baskin", `${turfDef(p.crew.raid!.turf).of} köşesine baskın geliyor: ${whenWord(w, p.crew.raid!.m)}.`, { app: "tayfa" });
   if (p.crew.raid?.come && m === Math.max(p.crew.raid.m - 20, 0)) say("baskin", `Baskına yirmi dakika var; ${turfDef(p.crew.raid.turf).of} köşesinde olacağını söylemiştin.`, { at: [...turfDef(p.crew.raid.turf).corner] });
@@ -123,10 +157,10 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
     if (b.flu && !a.flu) say("hastalik", "Grip oldun; ilaç iki günde toparlar.", { svc: "eczane" });
     if (b.ill && !a.ill) say("hastalik", "Hastalandın; tedavi olmadan geçmeyecek.", { svc: "eczane" });
   }
-  if (b.low.aclik && !a.low.aclik) say("hal", p.money < 2 ? "Karnın aç, cebinde yemek parası yok." : `Açlıktan başın dönüyor; ${areaName(p.x, p.y)} civarındasın.`);
-  if (b.low.saglik && !a.low.saglik) say("hal", "Sağlığın iyi değil; böyle giderse yığılıp kalacaksın.", { svc: "eczane" });
-  if (b.low.moral && !a.low.moral) say("hal", "İçinden hiçbir şey yapmak gelmiyor; moralin dipte.");
-  if (b.low.para && !a.low.para && tod >= hm(7)) say("hal", `Paran bitti: ${tl(p.money + p.fin.bank)}.`);
+  if (b.aclik && !a.aclik) say("hal", p.money < 2 ? "Karnın aç, cebinde yemek parası yok." : `Açlıktan başın dönüyor; ${areaName(p.x, p.y)} civarındasın.`);
+  if (b.saglik && !a.saglik) say("hal", "Sağlığın iyi değil; böyle giderse yığılıp kalacaksın.", { svc: "eczane" });
+  if (b.moral && !a.moral) say("hal", "İçinden hiçbir şey yapmak gelmiyor; moralin dipte.");
+  if (b.para && !a.para && tod >= hm(7)) say("hal", `Paran bitti: ${tl(p.money + p.fin.bank)}.`);
   // what has been written: whatever says the same thing as something above is not said twice
   if (b.msg > a.msg)
     for (const q of p.phone.msgs) {
@@ -147,6 +181,8 @@ export type Pass = {
   from: number;
   to: number;
   eye: Eye;
+  /** The other pair of glasses: the two are worn in turn. */
+  spare: Eye;
   start: Start;
   /** Lira in and out by what they were for. */
   purse: Record<string, number>;
@@ -180,16 +216,23 @@ const starting = (w: World): Start => {
   return { m: minuteOf(w), money: p.money + p.fin.bank, worth: netWorth(w), rel: Object.fromEntries(w.npcs.map((n) => [n.id, n.rel.player ?? 0])), attr: { ...p.rpg.attr }, level: p.rpg.level, stats: { ...p.stats }, done: { ...p.done }, met: Object.keys(p.met).length, rent: p.rent.owed };
 };
 export function beginPass(w: World, to: number): Pass {
-  const pass: Pass = { from: minuteOf(w), to, eye: look(w), start: starting(w), purse: {}, seen: w.player.money + w.player.fin.bank, news: [], feedAt: minuteOf(w), stops: [], days: {} };
+  const pass: Pass = { from: minuteOf(w), to, eye: look(w, minuteOf(w), blank(), blank()), spare: blank(), start: starting(w), purse: {}, seen: w.player.money + w.player.fin.bank, news: [], feedAt: minuteOf(w), stops: [], days: {} };
   handOver(w, true);
   return pass;
 }
 /** Go on after a stop: whatever was done about it by the player's own hand is not a surprise any more. */
 export function resumePass(w: World, pass: Pass): void {
-  pass.eye = { ...look(w, pass.eye) };
+  turn(w, pass, minuteOf(w));
   pass.seen = w.player.money + w.player.fin.bank;
   pass.feedAt = Math.max(pass.feedAt, minuteOf(w));
   handOver(w, true);
+}
+/** Look again; what was seen before is handed back. */
+function turn(w: World, pass: Pass, m: number): Eye {
+  const was = pass.eye;
+  pass.eye = look(w, m, was, pass.spare);
+  pass.spare = was;
+  return was;
 }
 const file = (pass: Pass, k: string, by: number): void => void (pass.purse[k] = (pass.purse[k] ?? 0) + by);
 /** Whether a day has seen something. */
@@ -199,15 +242,20 @@ const mark = (pass: Pass, k: string, day: number): void => {
 };
 const WORKS = new Set(["is", "sor", "teslim", "pazar", "olta", "sat"]);
 
+/** What passes through the player's own hands is written down under what it was for as it happens. */
+let noted: Pass | null = null,
+  told = 0;
+const note = (k: string, by: number): void => {
+  file(noted!, k || "diğer", by);
+  told += by;
+};
 /** One minute more. Returns what stops the clock, or nothing. */
 export function passMinute(w: World, pass: Pass): Stop[] {
   const p = w.player,
     gigs = p.done.gig ?? 0;
-  let told = 0;
-  watch.purse = (k, by) => {
-    file(pass, k || "diğer", by);
-    told += by;
-  };
+  noted = pass;
+  told = 0;
+  watch.purse = note;
   do step(w);
   while (w.tick % TPM && !w.over);
   watch.purse = null;
@@ -228,9 +276,8 @@ export function passMinute(w: World, pass: Pass): Stop[] {
     if (pass.news.length > 160) pass.news.splice(0, pass.news.length - 160);
     pass.feedAt = m;
   }
-  const eye = look(w, pass.eye),
-    stops = judge(w, pass.eye, eye, m, p.routine.quiet);
-  pass.eye = eye;
+  const was = turn(w, pass, m),
+    stops = judge(w, was, pass.eye, m, p.routine.quiet);
   if (stops.length) pass.stops.push(...stops);
   return stops;
 }

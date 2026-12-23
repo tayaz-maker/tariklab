@@ -584,7 +584,7 @@ export function npcMinute(w: World, n: Npc, m: number): void {
     const calm = n.act.type === "eat" || n.act.type === "homeMeal" || asleep || n.act.type === "waitFerry";
     if (n.hunger < 66 || calm) return;
   }
-  const chat = w.chats.find((c) => c.a === n.id || c.b === n.id);
+  const chat = inChat(w, n.id);
   if (chat && n.hunger < 66) {
     n.act.until = chat.until;
     return;
@@ -592,6 +592,11 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   decide(w, n, m);
 }
 
+/** The conversation somebody is in, if any. */
+function inChat(w: World, id: string): World["chats"][number] | undefined {
+  for (const c of w.chats) if (c.a === id || c.b === id) return c;
+  return undefined;
+}
 /** What people give up when the rain comes on and they have no roof over them. */
 const RAINED_OFF = new Set(["sit", "tea", "fish", "feed", "watch"]);
 const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk", "pazar", "nobet", "visit"]);
@@ -618,9 +623,9 @@ export function chatMinute(w: World, m: number): void {
     b.chatCd = m + rint(w, 15, 45);
     w.chats.splice(i, 1);
   }
-  const free = w.npcs.filter(
-    (n) => visible(n) && !moving(n) && CHATTY.has(n.act.type) && n.chatCd <= m && w.convo?.npc !== n.id && !w.chats.some((c) => c.a === n.id || c.b === n.id),
-  );
+  const free: Npc[] = [];
+  for (const n of w.npcs) if (n.chatCd <= m && !moving(n) && CHATTY.has(n.act.type) && visible(n) && w.convo?.npc !== n.id && !inChat(w, n.id)) free.push(n);
+  if (free.length < 2) return;
   const taken = new Set<string>();
   for (let i = 0; i < free.length; i++) {
     const a = free[i];

@@ -5,6 +5,9 @@ import { count, tl, tlShort } from "../core/money.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
 import { bodyLine } from "../sim/vice.ts";
+import { doing, handOver } from "../sim/routine.ts";
+import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop } from "../sim/pass.ts";
+import { type Run, passPage, passStep, runPress, spotOf, timePage, timePress, zaman } from "./time.ts";
 import { netWorth } from "../sim/finance.ts";
 import { BUILDINGS, SERVICES, SPOTS, W, H, areaName, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/map.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
@@ -104,6 +107,14 @@ const keys = new Set<string>();
 type Aim = { kind: "npc"; id: string } | { kind: "at"; x: number; y: number };
 type Walk = { x: number; y: number; aim: Aim | null; run: boolean; still: number; lx: number; ly: number };
 let auto: Walk | null = null;
+/** Days being let go by (ui/time.ts), when the street is to be glimpsed next and when the life was last written down meanwhile. */
+let run: Run | null = null,
+  /** From where the street is watched meanwhile: one spot, so that the houses are drawn once and only the people and the light go by. */
+  bench: [number, number] = [0, 0],
+  /** The next picture is taken from where the player is now, not on the way there. */
+  snap = false,
+  glimpsed = 0,
+  jotted = 0;
 let arrived: Aim | null = null;
 let cam: [number, number, number] | null = null; // QA: a fixed camera for screenshots
 let target: Target | null = null;
@@ -184,6 +195,11 @@ function applyInput(w: World): void {
     y = stick.y;
     run = stick.run;
   }
+  if (p.routine.on) {
+    // living by the routine: any hand on the stick, or a place touched, takes the wheel back
+    if (!x && !y && !auto) return;
+    handOver(w, false);
+  }
   if (x || y) {
     auto = null;
     if (p.moving && !p.done.adim && ++strides > 14) p.done.adim = 1;
@@ -233,7 +249,7 @@ function lookAhead(w: World, now: number): void {
   lead = leadOf(w, lead?.id);
   need = needOf(w);
   const p = w.player,
-    to = showWay && !w.convo && !w.fight && !p.sleepUntil && !p.seat ? lead?.at : undefined;
+    to = showWay && !w.convo && !w.fight && !p.sleepUntil && !p.seat && !p.routine.on ? lead?.at : undefined;
   trail = [];
   if (!to) return;
   const way = findPath(p.x, p.y, to[0], to[1]);
@@ -504,7 +520,14 @@ function frame(now: number): void {
     // waiting at the stop for the car: the clock runs on quickly, but not so fast the car is missed
     waiting = mode === "play" && w.player.held === "tramvay" && !riding,
     // a match is worth watching: it runs at ten times, not at the ninety of a night's sleep
-    playing = mode === "play" && w.player.held === "halisaha";
+    playing = mode === "play" && w.player.held === "halisaha",
+    flowing = !!run && !run.stops && !run.end && mode === "play";
+  if (flowing) {
+    // days going by: the sums come first, and the street is glimpsed now and then
+    letGo(w, run!);
+    if (run && !run.stops && !run.end && now < glimpsed) return void requestAnimationFrame(frame);
+    remember(w);
+  }
   if (!paused || mode === "title") {
     acc += dt * (riding ? 2 : waiting ? 20 : playing ? 10 : sleeping ? 90 : speed);
     let n = 0;
@@ -592,7 +615,9 @@ function frame(now: number): void {
       x += w.player.fx * 0.55;
       y += w.player.fy * 0.55;
     }
-    const k = 1 - Math.exp(-dt / (onTram !== null ? 90 : talkTo ? 260 : wheel ? 210 : 150));
+    const k = flowing || snap ? 1 : 1 - Math.exp(-dt / (onTram !== null ? 90 : talkTo ? 260 : wheel ? 210 : 150));
+    snap = false;
+    if (flowing) [x, y] = bench;
     view.x += (x - view.x) * k;
     view.y += (y - view.y) * k;
     target = w.fight ? null : findTarget(w);
@@ -605,12 +630,12 @@ function frame(now: number): void {
     view.y = 17.5 + Math.sin(now / 15000 + 1) * 5;
     target = null;
   }
-  const t0 = qa ? performance.now() : 0;
-  const scene = { plain: false, at, alpha, target: photo ? null : target, showPlayer: mode === "play" && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined, going: auto && !auto.aim ? ([auto.x, auto.y] as [number, number]) : null, iris: mode === "play" && !photo ? feel.iris(w, now) : 1, goal: null as { x: number; y: number; id?: string } | null, trail: undefined as [number, number][] | undefined, quiet: mode !== "play" && innerWidth <= 860 };
+  const t0 = performance.now();
+  const scene = { plain: false, at, alpha, target: photo ? null : target, showPlayer: mode === "play" && !flowing && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined, going: auto && !auto.aim ? ([auto.x, auto.y] as [number, number]) : null, iris: mode === "play" && !photo ? feel.iris(w, now) : 1, goal: null as { x: number; y: number; id?: string } | null, trail: undefined as [number, number][] | undefined, quiet: mode !== "play" && innerWidth <= 860 };
   if (decor.on && mode === "play") Object.assign(scene, { decor: decorFrame(w), target: null, showPlayer: false, floats: [], marks: undefined });
   if (mode === "play" && !photo && !decor.on) {
     lookAhead(w, now);
-    if (showWay && lead?.at && !w.over && !w.fight) {
+    if (showWay && lead?.at && !w.over && !w.fight && !w.player.routine.on) {
       const n = lead.npc ? w.npcs.find((q) => q.id === lead!.npc) : undefined;
       if (!lead.npc || (n && !n.hidden)) scene.goal = { x: n ? n.x : lead.at[0], y: n ? n.y : lead.at[1], ...(n ? { id: n.id } : {}) };
       scene.trail = trail;
@@ -648,12 +673,17 @@ function frame(now: number): void {
     drawMs.push(performance.now() - t0);
     if (drawMs.length > 240) drawMs.shift();
   }
+  if (flowing && run && !run.stops && !run.end) {
+    // the dearer a picture is on this device, the longer until the next: looking on takes no more than a twentieth of the time
+    glimpsed = performance.now() + Math.max(600, (performance.now() - t0) * 20);
+    return void requestAnimationFrame(frame);
+  }
   audio.update(w, mode === "play" && !paused, now);
   audio.engine(wheel && !paused && !w.over ? wheel.k : null, wheel ? wheel.v / KINDS[wheel.k].top : 0, now);
   if (mode === "play") {
     if (now - lastHud > 120) {
       lastHud = now;
-      hud(w, now);
+      if (!run || w.fight) hud(w, now); // while days go by the page says it all; the cards wait behind it
     }
     feel.watch(w, now);
     talkUi(w, now);
@@ -758,6 +788,16 @@ function hud(w: World, now: number): void {
     pressing.dataset.h = body;
     pressing.innerHTML = body;
   }
+  // who is living this day; and on the second morning, that days can be lived this way at all
+  const self = $("self"),
+    unmet = !p.routine.on && !p.done.zaman && !p.opening?.at && dayOf(m) >= 1 && dayOf(m) <= 3 && !passWhy(w) && !p.sleepUntil,
+    selfSays = p.routine.on ? `${icon("saat", 1.5)}<span><small>Düzenini yaşıyor</small>${esc(doing(w))}</span>` : unmet ? `${icon("saat", 1.5)}<span><small>Yeni</small>Günlerini kur, zamanı geçir</span>` : "";
+  self.hidden = !selfSays || !!w.convo;
+  $("time-open").classList.toggle("glow", unmet);
+  if (self.dataset.h !== selfSays) {
+    self.dataset.h = selfSays;
+    self.innerHTML = selfSays;
+  }
   job.hidden = !e || onIt;
   if (e) {
     const to = w.npcs.find((n) => n.id === e.to)!;
@@ -822,24 +862,24 @@ function hud(w: World, now: number): void {
     $("dash-cond").classList.toggle("low", c.cond < 35);
   }
   // how to walk, shown until it has been done once
-  const teach = !p.done.adim && !c && !w.convo && !panel && !p.sleepUntil && !w.fight && $("toast").hidden;
+  const teach = !p.done.adim && !p.routine.on && !c && !w.convo && !panel && !p.sleepUntil && !w.fight && $("toast").hidden;
   $("coach").hidden = !teach;
   $("coach-text").textContent = touching() ? "Çubuğu it, yürü" : "Yürü";
   $("stick").classList.toggle("teach", teach);
   const pr = $("prompt"),
     busy = !!w.convo || !!panel || p.sleepUntil > 0;
   // under a thumb the button keeps its place and only dims when there is nothing to do; with a mouse it comes and goes
-  pr.hidden = busy || (!target && !document.body.hasAttribute("data-touch"));
+  pr.hidden = busy || (!target && !p.routine.on && !document.body.hasAttribute("data-touch"));
   if (w.convo) spoke = { id: w.convo.npc, x: p.x, y: p.y };
   const near = inHand(w, target),
-    does = near ? deed(near) : touching() && auto ? { icon: "kapat", verb: "Dur", of: "" } : touching() && lead?.at ? { icon: "git", verb: "Git", of: goWhere(w) } : null,
+    does = p.routine.on ? { icon: "el", verb: "Devral", of: "direksiyon sende" } : near ? deed(near) : touching() && auto ? { icon: "kapat", verb: "Dur", of: "" } : touching() && lead?.at ? { icon: "git", verb: "Git", of: goWhere(w) } : null,
     face = does ? `<img class="ico" alt="" src="${iconUrl(does.icon)}" /><b>${esc(does.verb)}</b><span>${esc(does.of)}</span><kbd>E</kbd>` : `<img class="ico" alt="" src="${iconUrl("el")}" />`;
   if (pr.dataset.h !== face) {
     pr.dataset.h = face;
     pr.innerHTML = face;
     pr.classList.toggle("idle", !does);
-    pr.classList.toggle("way-on", !near && !!does);
-    pr.setAttribute("aria-label", near ? near.label : does ? `${does.verb} ${does.of}`.trim() : "Yakında bir şey yok");
+    pr.classList.toggle("way-on", !near && !!does && !p.routine.on);
+    pr.setAttribute("aria-label", p.routine.on ? "Direksiyonu devral" : near ? near.label : does ? `${does.verb} ${does.of}`.trim() : "Yakında bir şey yok");
   }
   if (w.toast && w.toast.tick !== toastTick) {
     toastTick = w.toast.tick;
@@ -938,7 +978,7 @@ let cards = { at: -1e9, left: 0, right: 0, toast: 0 };
 function cardsEnd(now: number): { left: number; right: number; toast: number } {
   if (now - cards.at > 300) {
     const foot = (id: string): number => ($(id).hidden ? 0 : $(id).getBoundingClientRect().bottom);
-    cards = { at: now, left: Math.max(...["need", "goal", "job", "ping", "arrange", "feed"].map(foot)), right: foot("mini-open"), toast: $("toast").offsetHeight };
+    cards = { at: now, left: Math.max(...["need", "goal", "job", "self", "ping", "arrange", "feed"].map(foot)), right: foot("mini-open"), toast: $("toast").offsetHeight };
   }
   return cards;
 }
@@ -949,7 +989,7 @@ window.addEventListener("resize", () => {
 /** An arrow at the edge of the picture towards the next goal, while it is out of sight (ui/way.ts). */
 function pointWay(w: World, now: number): void {
   const el = $("way"),
-    to = showWay && !panel && !photo && !w.convo && !w.fight && !w.player.sleepUntil ? lead?.at : undefined;
+    to = showWay && !panel && !photo && !w.convo && !w.fight && !w.player.sleepUntil && !w.player.routine.on ? lead?.at : undefined;
   if (!to) {
     el.hidden = true;
     return;
@@ -1096,6 +1136,7 @@ function choose(w: World, opt: string): void {
     money = w.player.money,
     rel = n.rel.player ?? 0,
     now = performance.now();
+  if (w.player.routine.on) handOver(w, false);
   talkChoose(w, opt);
   while (floats.length > 12) floats.shift();
   if (w.player.money < money) floats.push({ text: `−${tl(money - w.player.money)}`, x: w.player.x, y: w.player.y, born: now, col: "#ffd27a" });
@@ -1122,10 +1163,129 @@ $("talk-opts").addEventListener("click", (e) => {
 function closePanel(): void {
   if (panel === "phone" && world) hangUp(world);
   if (panel === "send") sendingOver();
+  // whatever was opened from a stop leads back to it; a fight that stopped the days is behind one now
+  if (run && world && !world.over && !world.fight && panel !== "gecis") {
+    if (panel === "fight" && run.stops) run.stops = [{ k: "kavga", m: minuteOf(world), text: "Kavga bitti; nefesini topla." }, ...run.stops.slice(1)];
+    return openPanel("gecis");
+  }
   panel = null;
   paused = !!photo; // a photograph is taken of a street that stands still
   $("panel").hidden = true;
   $("panel").innerHTML = "";
+}
+
+// ---- letting days go by --------------------------------------------------------------------------------------------------
+/** For measuring: how much of the time went into the days themselves. */
+const sums = { n: 0, ms: 0 };
+/** As many minutes as fit into a tenth of a second; then the page is brought up to date and may be pressed. */
+function letGo(w: World, r: Run): void {
+  const t0 = performance.now();
+  let stops: Stop[] = [];
+  if (qa) sums.n++;
+  do stops = passMinute(w, r.pass);
+  while (!stops.length && !w.over && minuteOf(w) < r.pass.to && performance.now() - t0 < 92);
+  if (qa) sums.ms += performance.now() - t0;
+  if (w.over) {
+    run = null;
+    endPass(w);
+    return closePanel();
+  }
+  if (stops.length) {
+    r.stops = stops;
+    r.said = "";
+    settle(w);
+    openPanel("gecis");
+  } else if (minuteOf(w) >= r.pass.to) endRun(w, r, "bitti");
+  else {
+    passStep(w, r);
+    if (t0 - jotted > 4000) {
+      jotted = t0;
+      keep(w);
+    }
+  }
+}
+/** What went by is not news any more: nothing of it chimes, floats up or slides in now. */
+function settle(w: World): void {
+  feel.leave();
+  prev.clear();
+  snap = true;
+  acc = 0;
+  arrived = null;
+  pinged = w.player.phone.msgs.at(-1)?.id ?? 0;
+  pingUntil = 0;
+  toastTick = w.toast?.tick ?? -1;
+  toastUntil = 0;
+  lastArea = "";
+  lastAutosaveHour = Math.floor(minuteOf(w) / 60);
+  keep(w);
+}
+function endRun(w: World, r: Run, end: "bitti" | "dur"): void {
+  r.end = end;
+  r.stops = null;
+  endPass(w);
+  settle(w);
+  openPanel("gecis");
+}
+function startRun(w: World, how: Run["how"], to: number): void {
+  auto = null;
+  keys.clear();
+  zaman.left = null;
+  const door = venueAt(w.player.x, w.player.y)?.door?.out;
+  bench = door ? [door[0] + 0.5, door[1] + 2] : [w.player.x, w.player.y];
+  jotted = performance.now();
+  glimpsed = 0;
+  run = { pass: beginPass(w, to), how, stops: null, end: "", said: "" };
+  openPanel("gecis");
+}
+/** Out of the pass and back into the street; what was not lived through can be gone on with later. */
+function leaveRun(w: World, live = false): void {
+  const r = run;
+  run = null;
+  if (r) zaman.left = r.pass.to > minuteOf(w) + 60 ? { to: r.pass.to, how: r.how } : null;
+  handOver(w, live);
+  closePanel();
+}
+/** To wherever a stop can be seen to. */
+function goSee(w: World, go: Go): void {
+  if (go.npc || go.at || go.svc) {
+    const spot = spotOf(w, go);
+    if (go.npc && spot) return walk(w, spot[0], spot[1], { kind: "npc", id: go.npc });
+    if (spot && PARENT[go.svc ?? ""] !== "hayat") return walk(w, spot[0], spot[1], go.svc ? { kind: "at", x: spot[0], y: spot[1] } : null);
+  }
+  if (go.tab || go.svc) return openPanel("journal", go.tab ?? "life");
+  tel.app = go.app ?? "home";
+  tel.arg = go.arg ?? "";
+  openPanel("phone");
+}
+/** A button on the page of time, or on the page of days going by. */
+function timeButton(w: World, code: string): void {
+  if (panel === "zaman") {
+    const ask = timePress(w, code);
+    if (ask?.pass) return startRun(w, ask.pass.how, ask.pass.to);
+    if (ask?.live !== undefined || ask?.walk) {
+      if (ask.live !== undefined) handOver(w, ask.live);
+      closePanel();
+      if (ask.walk) walk(w, ask.walk[0], ask.walk[1]);
+      return;
+    }
+    return openPanel("zaman");
+  }
+  if (!run) return closePanel();
+  const r = run,
+    did = runPress(w, r, code);
+  if (did === "son") return endRun(w, r, "dur");
+  if (did === "sur") {
+    r.stops = null;
+    r.end = "";
+    r.said = "";
+    resumePass(w, r.pass);
+  } else if (did === "tekrar") return startRun(w, r.how, minuteOf(w) + (r.how === "ay" ? 30 : r.how === "hafta" ? 7 : 1) * DAY);
+  else if (did === "devral" || did === "canli") return leaveRun(w, did === "canli");
+  else if (did) {
+    leaveRun(w);
+    return goSee(w, did.go);
+  }
+  openPanel("gecis");
 }
 
 /** A life in figures, for the page that closes it: what there was none of is said in words. */
@@ -1257,7 +1417,7 @@ function openPanel(name: string, tab = "goals"): void {
   paused = true;
   keys.clear();
   const el = $("panel"),
-    page = name === "svc" ? `svc:${svc.id}` : name === "journal" ? `journal:${tab}` : name,
+    page = name === "svc" ? `svc:${svc.id}` : name === "zaman" ? `zaman:${zaman.tab}` : name === "journal" ? `journal:${tab}` : name,
     again = !el.hidden && el.dataset.page === page, // the same page drawn again after a press: it does not rise a second time, nor jump back to its top
     low = again ? (el.firstElementChild?.scrollTop ?? 0) : 0;
   el.dataset.page = page;
@@ -1285,6 +1445,18 @@ function openPanel(name: string, tab = "goals"): void {
     crossOut(el);
     // what a press brought about is said at the top; only the wares further down keep their place
     if (low && !svc.msg) el.firstElementChild!.scrollTop = low;
+    return;
+  } else if (name === "zaman") {
+    el.innerHTML = timePage(w);
+    crossOut(el);
+    el.firstElementChild!.scrollTop = low;
+    if (dayOf(minuteOf(w)) >= 1) w.player.done.zaman = 1; // introduced
+    return;
+  } else if (name === "gecis") {
+    if (!run) return closePanel();
+    el.innerHTML = passPage(w, run);
+    if (!run.stops && !run.end) passStep(w, run);
+    if (!touching()) el.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true });
     return;
   } else if (name === "closet") {
     const top = el.querySelector(".closet")?.scrollTop ?? 0;
@@ -1350,6 +1522,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Ev ve üst baş</h3><p>Eşyayı telefondan ya da Tepe Mobilya'dan alırsın; ertesi sabah kutuyla gelir, evdeyken <b>Evi düzenle</b> ile yerleştirirsin. Güzel ev iyi uyku, mutlu misafir ve bazen hırsız demektir. Kıyafet Değirmen Giyim'de, takım elbise Terzi Arif'te, saç Berber Cemil'de; dolabın başında <b>E</b> üstünü değiştirir. Şık giyinene kapılar açılır, sokağın adamına sokak; işlediğin suçtan sonra üstünü değiştirmek de bir fikir.</p>
       <h3>Harita</h3><p>Köşedeki küçük haritaya dokun ya da <b>M</b>'ye bas: bütün mahalle açılır. Bir yere dokununca oraya yürürsün.</p>
       <h3>Defter</h3><p><b>J</b> ile açılır; altı sayfası var: Bugün, Ben, Yetenek, Cep, Hayat, Mahalle. <b>C</b> doğrudan Cep'i, <b>H</b> Hayat'ı, <b>K</b> Yetenek'i açar.</p>
+      <h3>Zaman ve düzen</h3><p>Saate dokun ya da <b>N</b>'ye bas. <b>Düzenim</b>'de kalkışını, işini, yemeğini, sporunu ve akşamını bir kez kurarsın; karakterin onu kendi yaşar. Ekrana ya da bir tuşa dokunduğun an direksiyon sendedir. <b>Geçir</b> yarına, haftaya ya da aya götürür: günler gerçekten yaşanır, önemli bir şey olunca durur ve sana sorar. <b>Ajanda</b>'da verdiğin sözler, kira ve duruşma günleri durur; sözünü erteleyebilir, geri alabilirsin ama karşındaki bunu unutmaz.</p>
       <h3>Yakınlaştırma</h3><p>Fare tekerleği, iki parmakla sıkıştırma, <b>+</b> ve <b>−</b> tuşları ya da Mola menüsündeki düğmeler görüntüyü yaklaştırıp uzaklaştırır. <b>0</b> eski boyuna döndürür. Seçimin bu cihazda hatırlanır.</p>
       <h3>Mahalle</h3><p>Birinin yanına gelip <b>E</b>'ye bas: konuşur, tanışır, esnaftan alışveriş edersin. Sen konuşurken karşındaki bekler. Dükkânlara kapısından yürüyerek girersin.</p>
       <h3>Gün</h3><p>Acıkırsın ve yorulursun; bir şey kritik olunca sol üstte kırmızı bir uyarı çıkar, dokununca çaresine yürürsün. Simit, çay, lokanta ya da bakkal işini görür. Banklara oturup dinlenebilir, akşam evindeki yatakta sabaha kadar uyuyabilirsin.</p>
@@ -1424,6 +1597,7 @@ $("panel").addEventListener("click", (e) => {
   const a = b.dataset.a;
   audio.ui.pick();
   if (b.dataset.z) return zoomBy(b.dataset.z);
+  if (b.dataset.t) return timeButton(world, b.dataset.t);
   if (b.dataset.wear) {
     closetPress(world, b.dataset.wear);
     if (/^\d+$/.test(b.dataset.wear)) audio.ui.cloth();
@@ -1559,6 +1733,9 @@ function begin(w: World): void {
   prev.clear();
   feel.leave();
   auto = null;
+  run = null;
+  zaman.left = null;
+  zaman.tab = "gec";
   keys.clear();
   acc = 0;
   lastArea = "";
@@ -1578,6 +1755,7 @@ function toTitle(): void {
   if (world) keep(world);
   mode = "title";
   world = null;
+  run = null;
   paused = false;
   panel = null;
   feel.leave();
@@ -1639,7 +1817,15 @@ $("open-file").onclick = () => openFile((why) => ($("boot").textContent = why));
 // ---- input ---------------------------------------------------------------------------------
 /** The game's own actions, by the key that does them: the keyboard, the bar's buttons and the prompt all come here. */
 function press(w: World, code: string): boolean {
+  if (code === "KeyN") {
+    openPanel("zaman");
+    return true;
+  }
   if (code === "KeyE") {
+    if (w.player.routine.on) {
+      handOver(w, false);
+      return true;
+    }
     const t = findTarget(w);
     if (t?.kind === "svc") openService(t.id);
     else if (t?.kind === "steal") openService("suc");
@@ -1710,7 +1896,7 @@ $("prompt").addEventListener("click", (e) => {
   const w = ready();
   if (!w) return;
   // with nothing in reach the button is the way to the next goal, and the brake once walking there
-  if (inHand(w, findTarget(w)) || !touching()) press(w, "KeyE");
+  if (w.player.routine.on || inHand(w, findTarget(w)) || !touching()) press(w, "KeyE");
   else if (auto) auto = null;
   else press(w, "KeyG");
 });
@@ -1718,6 +1904,16 @@ $("goal").addEventListener("click", (e) => {
   (e.currentTarget as HTMLElement).blur();
   const w = ready();
   if (w) press(w, "KeyG");
+});
+$("time-open").addEventListener("click", (e) => {
+  (e.currentTarget as HTMLElement).blur();
+  if (ready()) openPanel("zaman");
+});
+$("self").addEventListener("click", (e) => {
+  (e.currentTarget as HTMLElement).blur();
+  const w = ready();
+  if (w?.player.routine.on) handOver(w, false);
+  else if (w) openPanel("zaman");
 });
 $("need").addEventListener("click", (e) => {
   (e.currentTarget as HTMLElement).blur();
@@ -1757,7 +1953,9 @@ document.addEventListener("keydown", (e) => {
         fightClose(w);
         closePanel();
       }
-    } else if (w.convo) talkEnd(w);
+    } else if (w.convo && panel !== "gecis") talkEnd(w);
+    else if (panel === "gecis" && run && !run.stops && !run.end) endRun(w, run, "dur");
+    else if (panel === "gecis") leaveRun(w);
     else if (panel) closePanel();
     else openPanel("pause");
     return;
@@ -1776,6 +1974,8 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (panel) {
+    if (panel === "gecis") return;
+    if (panel === "zaman" && e.code === "KeyN") return closePanel();
     if (panel === "phone" && e.code === "KeyT") return closePanel();
     if (panel !== "svc" && (e.code === "KeyJ" || e.code === "Tab" || (panel === "map" && e.code === "KeyM"))) {
       e.preventDefault();
@@ -1970,6 +2170,7 @@ if (qa) {
       zoom: () => ({ goal: zoomGoal, user: zoomUser, view: view.zoom }),
       sound: () => ({ on: audio.isOn(), state: audio.state(), music: audio.musicOn(), mood: audio.mood() }),
       grid: () => renderer.grid(),
+      sums: () => ({ ...sums }),
       perf: () => {
         const sorted = [...drawMs].sort((a, b) => a - b);
         return { frames: sorted.length, median: sorted[Math.floor(sorted.length / 2)] ?? 0, p95: sorted[Math.floor(sorted.length * 0.95)] ?? 0 };
