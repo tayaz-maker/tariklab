@@ -627,8 +627,8 @@ export function renderStart({ app, esc, option, languageControl, embedded = fals
   const paths = LIFE_PATHS.map((id, i) => `<label class="scenario-option"><input type="radio" name="lifePath" value="${id}" ${i === 0 ? "checked" : ""}><span class="path-tile">${icon(PATH_ICONS[id])}<strong>${esc(getLifePathCopy(id, language).title)}</strong></span></label>`).join("");
   app.innerHTML = `<main class="onboarding" id="main"><section class="start-story" data-localized>${embedded ? "" : `<a href="/" target="_top" class="back-link">${icon("back")}TarikLab</a>`}<h1>${l("Bir hayat, üç şehir", "One life, three cities", "Jedno życie, trzy miasta")}</h1><p class="start-lead"><span class="start-more">${l("İstanbul, Ankara ve İzmir'in gerçek haritasında saat saat kendi hayatını kur.", "Build your own life, hour by hour, on the real map of İstanbul, Ankara and İzmir.", "Godzina po godzinie buduj własne życie na prawdziwej mapie Stambułu, Ankary i Izmiru.")}</span> <span>${l("Başlayacağın ilçeyi haritadan seç.", "Pick your first district on the map.", "Pierwszą dzielnicę wybierz na mapie.")}</span></p></section>
     <section class="creation" data-localized><form id="create-form"><h2 class="sr-only">${l("Yeni hayat", "New life", "Nowe życie")}</h2>
-      <label class="field">${tx("Karakter adı")}<input name="name" id="character-name" autocomplete="off" autocapitalize="words" enterkeyhint="done" minlength="2" maxlength="32" required value="Deniz"></label>
-      <div class="field-row"><label class="field">${tx("Şehir")}<select name="startCity">${cities}</select></label><label class="field">${l("İlçe", "District", "Dzielnica")}<select name="startingDistrict">${districts}</select></label></div>
+      <label class="field"><span>${tx("Karakter adı")}</span><input name="name" id="character-name" autocomplete="off" autocapitalize="words" enterkeyhint="done" minlength="2" maxlength="32" required value="Deniz"></label>
+      <div class="field-row"><label class="field"><span>${tx("Şehir")}</span><select name="startCity">${cities}</select></label><label class="field"><span>${l("İlçe", "District", "Dzielnica")}</span><select name="startingDistrict">${districts}</select></label></div>
       <fieldset class="scenario-list"><legend>${l("Nasıl bir hayat istiyorsun?", "What kind of life do you want?", "Jakiego życia chcesz?")}</legend><div class="path-tiles">${paths}</div></fieldset>
       <p id="start-summary" aria-live="polite"></p>
       <details><summary>${l("Geçmişini de seç", "Choose your past too", "Wybierz też przeszłość")}</summary><label class="field">${l("Başlangıç koşulları", "Starting circumstances", "Warunki początkowe")}<select name="scenario">${SCENARIOS.map((e) => option({ ...e, name: tx(e.name || e.title) }, SCENARIOS[0].id)).join("")}</select></label><div class="field-row"><label class="field">${l("Eğitim", "Education", "Edukacja")}<select name="education">${EDUCATIONS.map((e) => option({ ...e, name: tx(e.name || e.title) }, "highschool")).join("")}</select></label><label class="field">${tx("Kişilik")}<select name="trait">${TRAITS.map((e) => option({ ...e, name: tx(e.name || e.title) }, "balanced")).join("")}</select></label></div><p class="field-hint" id="trait-description">${esc(tx(TRAITS[0]?.description || ""))}</p></details>
@@ -636,8 +636,31 @@ export function renderStart({ app, esc, option, languageControl, embedded = fals
       <div class="start-foot">${canResume ? `<button class="text-button" data-ui="resume">${l("Vazgeç, hayatıma dön", "Go back to my life", "Wróć do mojego życia")}</button>` : ""}<button class="text-button" data-ui="import">${l("Kayıt dosyası yükle", "Import save", "Wczytaj zapis")}</button><button class="text-button" data-ui="help">${l("Nasıl oynanır?", "How to play", "Jak grać?")}</button>${languageControl()}</div></section></main>`;
   updateStartSummary();
 }
+const startText = (id) => { const copy = getLifePathCopy(id, getLanguage()); return `${tx(copy.description)} ${tx(copy.advantage)} ${tx(copy.drawback)}`; };
 export function updateStartSummary() {
   const form = document.querySelector("#create-form"); if (!form) return;
-  const copy = getLifePathCopy(new FormData(form).get("lifePath"), getLanguage());
-  document.querySelector("#start-summary").textContent = `${tx(copy.description)} ${tx(copy.advantage)} ${tx(copy.drawback)}`;
+  document.querySelector("#start-summary").textContent = startText(new FormData(form).get("lifePath"));
+}
+/**
+ * On an upright phone the form is as tall as its longest life description needs: no text is cut, nothing jumps
+ * when another life is picked, and the rest of the screen is map. A short screen keeps a strip of map and lets
+ * the text scroll; a tall one shows the whole form.
+ */
+export function fitStart() {
+  const panel = document.querySelector(".creation"), text = panel?.querySelector("#start-summary"), w = window.innerWidth, h = window.innerHeight;
+  if (!text) return;
+  panel.style.maxHeight = text.style.minHeight = "";
+  if (w >= 600 || w > h) return;
+  const probe = text.cloneNode();
+  probe.removeAttribute("id"); probe.removeAttribute("aria-live");
+  probe.className = "start-probe";
+  text.after(probe);
+  const longest = Math.max(...LIFE_PATHS.map((id) => { probe.textContent = startText(id); return probe.offsetHeight; }));
+  probe.remove();
+  text.style.minHeight = `${longest}px`;
+  const room = h - document.querySelector(".start-lead").getBoundingClientRect().bottom, most = room - Math.max(72, h * 0.16),
+    need = text.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + panel.scrollTop + panel.querySelector(".start-go").offsetHeight,
+    line = parseFloat(getComputedStyle(text).lineHeight), over = Math.min(Math.round(longest / line), Math.ceil(Math.max(0, need - most) / line));
+  // Where the text has to scroll, the edge falls between two lines, never through one.
+  panel.style.maxHeight = `${Math.round(room - panel.scrollHeight >= h * 0.22 ? panel.scrollHeight : Math.min(need - over * line, most))}px`;
 }

@@ -303,9 +303,12 @@ function announce(message, error = false, quiet = false) {
   hideNotice();
   el.textContent = translateText(presentOutcome(message));
   el.className = `notice visible${error ? " error" : seen ? "" : " quiet"}`;
-  // Just above the rack, so it never lies on the moves; over an open dialog, at its foot.
-  const tray = dialog.open ? null : $(".tray");
-  el.style.setProperty("--lift", `${Math.round(tray ? window.innerHeight - tray.getBoundingClientRect().top + 10 : 16)}px`);
+  // Just above the rack, on a phone above or beside the place card, so it hides no move; over an open dialog, at its foot.
+  const boxOf = (what) => { const it = dialog.open ? null : $(what); return it?.getClientRects().length ? it.getBoundingClientRect() : null; };
+  const card = window.innerWidth < 960 && boxOf(".is-table .place-card, .is-open > .event-card"), beside = card && card.right < window.innerWidth * 0.75,
+    floor = card && !beside && card.top > window.innerHeight * 0.4 ? card.top : boxOf(".tray")?.top;
+  el.style.setProperty("--lift", `${Math.round(floor ? window.innerHeight - floor + 10 : 16)}px`);
+  el.style.setProperty("--from", `${beside ? Math.round(card.right + 8) : 12}px`);
   if (seen && el.showPopover) {
     el.popover = "manual";
     el.showPopover();
@@ -836,7 +839,8 @@ function fitTiles() {
   for (const el of app.querySelectorAll(".now-action strong")) el.style.overflowWrap = "";
 }
 function measureScene() {
-  fitTiles();
+  if (state) fitTiles();
+  else creationUi?.fitStart();
   const w = window.innerWidth, h = window.innerHeight, box = (el) => (el?.getClientRects().length ? el.getBoundingClientRect() : null);
   const wide = w >= 960, frame = { top: 0, right: 0, bottom: 0, left: 0, covered: [] };
   const hud = box($(".topbar")), tray = box($(".tray")), sheet = box($(".sheet, .creation")), event = box($(".is-open > .event-card")), strip = box($(".is-strip")), tools = box($(".table-tools"));
@@ -853,17 +857,21 @@ function measureScene() {
     if (tools) frame.covered.push([tools.left, tools.top, tools.right, tools.bottom]);
   } else if (state) {
     if (strip) frame.top = Math.max(frame.top, strip.bottom);
-    if (tools && tools.height > tools.width) frame.right = w - tools.left;
-    else if (tools) frame.top = tools.bottom;
     // Held sideways, the card lies beside the free part of the map instead of below it.
     const low = event || card;
     if (low && low.right < w * 0.75) frame.left = low.right;
     else if (low) frame.bottom = Math.max(frame.bottom, h - low.top);
+    const slip = box($(".outcome-strip"));
+    if (slip && tray && slip.bottom < tray.top) frame.bottom = h - slip.top;
+    // The map starts below its buttons; where that leaves too little height, it lies to the left of them.
+    if (tools && tools.height < tools.width && h - frame.bottom - tools.bottom >= 130) frame.top = tools.bottom;
+    else if (tools) frame.right = w - tools.left;
   } else {
     const story = box($(".start-story"));
-    if (story) frame.top = story.bottom;
+    if (story) frame.top = story.bottom - 14;
     if (sheet && sheet.left > w * 0.3) frame.right = w - sheet.left;
-    else if (sheet) frame.bottom = h - sheet.top;
+    // Even on the shortest phone the chosen district stays in the gap between title and form.
+    else if (sheet) frame.bottom = Math.min(h - sheet.top, h - frame.top - 44);
   }
   // On a phone a page covers the whole table: nothing to draw until it closes.
   scene.pause(Boolean(state) && !wide && Boolean($(".sheet")));

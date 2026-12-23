@@ -162,6 +162,56 @@ test('a phone shows one calm screen: few controls, readable text and no page scr
   }
 });
 
+test('the start page leaves a window for the map on every phone and cuts no word and no line', {timeout:120000}, async () => {
+  // Phone windows as they really are: browser bars and the strip of the portal page taken off.
+  for (const [width,height] of [[320,536],[360,608],[375,635],[390,632],[412,700],[430,707],[390,812]]) {
+    const context=await browser.newContext({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'}), page=await context.newPage(), errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.addInitScript(()=>localStorage.setItem('tariklab.boardworld.table',JSON.stringify({map:'flat'})));
+    try {
+      await page.goto(base,{waitUntil:'networkidle'});
+      await page.locator('[data-testid=create-game]').waitFor();
+      for (const language of ['tr','en','pl']) {
+        await page.locator('.start-foot .language-field select').selectOption(language);
+        await page.waitForFunction(lang=>document.documentElement.lang===lang,language);
+        await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+        const seen=await page.evaluate(()=>{
+          const box=(el)=>el.getBoundingClientRect(), panel=document.querySelector('.creation'), text=document.querySelector('#start-summary'), range=document.createRange();
+          const broken=[...document.querySelectorAll('.path-tile strong')].flatMap(el=>{
+            let from=0;
+            return el.textContent.trim().split(/\s+/).filter(word=>{
+              const at=el.firstChild.data.indexOf(word,from); from=at+word.length;
+              range.setStart(el.firstChild,at); range.setEnd(el.firstChild,from);
+              return new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size>1;
+            });
+          });
+          return {broken,lives:[...document.querySelectorAll('[name=lifePath]')].map(life=>{
+            life.click(); panel.scrollTop=0;
+            const go=box(document.querySelector('.start-go')), line=parseFloat(getComputedStyle(text).lineHeight), told=text.textContent.trim(), room=go.top-box(text).top;
+            return {told,line,room,top:Math.round(box(panel).top),gap:box(panel).top-box(document.querySelector('.start-lead')).bottom,
+              tiles:go.top-Math.max(...[...document.querySelectorAll('.path-tile')].map(el=>box(el).bottom)),
+              button:innerHeight-box(document.querySelector('.start-button')).bottom,
+              rest:Math.max(0,text.scrollHeight-room)};
+          })};
+        });
+        const at=`${language}/${width}×${height}`;
+        assert.deepEqual(seen.broken,[],`${at}: no word of a tile is broken`);
+        assert.equal(new Set(seen.lives.map(l=>l.top)).size,1,`${at}: the form does not jump between two lives`);
+        assert.equal(new Set(seen.lives.map(l=>l.told)).size,6,`${at}: every life has its own description`);
+        for (const life of seen.lives) {
+          assert.ok(life.gap>=71,`${at}: ${Math.round(life.gap)} px of map stay free`);
+          assert.ok(life.button>=0,`${at}: the start button is on the screen`);
+          if (height>=600) assert.ok(life.tiles>=0,`${at}: all six lives can be seen at once`);
+          if (height>=700) assert.ok(life.rest<=1,`${at}: the whole description can be read (${Math.round(life.rest)} px hidden)`);
+          else if (life.room>0) assert.ok(Math.abs(life.room/life.line-Math.round(life.room/life.line))<0.12,`${at}: the edge falls between two lines`);
+        }
+      }
+      assert.equal(await page.locator('.plaka.is-here.is-on').count(),1,`${width}×${height}: the chosen district is named on the map`);
+      assert.deepEqual(errors,[]);
+    } finally {await context.close();}
+  }
+});
+
 test('no button of the table lies under another part of the screen, upright or sideways', {timeout:120000}, async () => {
   const {context,page,errors}=await setup({district:'istanbul:kartal'});
   try {
@@ -172,7 +222,7 @@ test('no button of the table lies under another part of the screen, upright or s
       await page.setViewportSize({width:1280,height:844});
       await selectBoardworldLanguage(page,language);
       await page.waitForFunction(lang=>document.documentElement.lang===lang,language);
-      for (const [width,height] of [[320,568],[360,640],[390,664],[360,740],[430,739],[412,785],[390,844],[768,1024],[640,360],[667,375],[844,390],[1280,720]]) {
+      for (const [width,height] of [[320,536],[375,521],[390,632],[320,568],[360,640],[360,740],[430,739],[412,785],[390,844],[768,1024],[800,272],[844,308],[667,375],[844,390],[1280,720]]) {
         await page.setViewportSize({width,height});
         const at=`${language}/${width}×${height}`, toggle=page.locator('.card-toggle');
         assert.deepEqual(await coveredBoardworldControls(page),[],`${at}: card closed`);

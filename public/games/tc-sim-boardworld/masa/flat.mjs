@@ -3,7 +3,7 @@
  * players who prefer it. Same data and the same controls as table.mjs, so the page
  * never needs to know which one is on screen.
  */
-import { placeLabels } from "./view.mjs";
+import { freePart, placeLabels } from "./view.mjs";
 
 const CITIES = { istanbul: () => import("./geo-istanbul.mjs"), ankara: () => import("./geo-ankara.mjs"), izmir: () => import("./geo-izmir.mjs") };
 const NAMES = { deniz: [0, 46], ilce: [1.15, 26], kopru: [2.6, 38], su: [1.3, 24], simge: [4.2, 34], yesil: [4, 16], semt: [5, 12] };
@@ -43,7 +43,7 @@ export async function createFlat({ host, labels, still = false, onSelect = () =>
   }
 
   // ---- View ----
-  const free = () => ({ x: (box.left + box.w - box.right) / 2, y: (box.top + box.h - box.bottom) / 2, w: Math.max(80, box.w - box.left - box.right), h: Math.max(80, box.h - box.top - box.bottom) });
+  const free = () => freePart(box);
   const least = () => { const f = free(); return shown ? Math.min(f.w / shown.W, f.h / shown.H) : 1; };
   function limit() {
     if (!shown) return;
@@ -116,7 +116,8 @@ export async function createFlat({ host, labels, still = false, onSelect = () =>
     place(f);
   }
   function place(f) {
-    const rows = [];
+    const rows = [], covered = [...(box.covered || [])], pin = shown.tiles.find((t) => t.id === state.here);
+    if (pin) { const [x, y] = toScreen(...pin.at); covered.push([x - 11, y - 9, x + 11, y + 12]); }
     for (const l of plates) { if (!l.w) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; } const [x, y] = toScreen(...l.t.at), here = l.t.id === state.here; rows.push({ l, x, y: y - (here ? 15 : 0) + (here ? 0 : l.h / 2), w: l.w, h: l.h, weight: l.weight, distance: Math.hypot(x - f.x, y - f.y) }); }
     for (const l of named) {
       if (view.z < NAMES[l.n.kind][0]) { if (l.on) { l.on = false; l.el.classList.remove("is-on"); } continue; }
@@ -124,7 +125,7 @@ export async function createFlat({ host, labels, still = false, onSelect = () =>
       const [x, y] = toScreen(...l.n.at);
       rows.push({ l, x, y: y + l.h / 2, w: l.w, h: l.h, weight: NAMES[l.n.kind][1], distance: Math.hypot(x - f.x, y - f.y) });
     }
-    const on = placeLabels(rows, { left: box.left + 4, top: box.top + 2, right: box.w - box.right - 4, bottom: box.h - box.bottom - 4 }, { max: 34, covered: box.covered });
+    const on = placeLabels(rows, { left: box.left + 4, top: box.top + 2, right: box.w - box.right - 4, bottom: box.h - box.bottom - 4 }, { max: 34, covered });
     for (const row of rows) {
       const show = on.has(row);
       if (show !== row.l.on) { row.l.on = show; row.l.el.classList.toggle("is-on", show); }

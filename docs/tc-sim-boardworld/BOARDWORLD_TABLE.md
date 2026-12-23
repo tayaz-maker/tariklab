@@ -25,7 +25,15 @@ calm screen", and `scripts/boardworld-table.test.mjs`):
   its terms in the row; a job offer tells its pay and a course its length;
 - moves that cannot be made now fold into one closed line with their reasons; when the goal's own next
   move is locked, the goal line names it and says why, never its whole description;
-- no button lies under another part of the screen, from 320×568 to a desktop, upright or sideways;
+- no button lies under another part of the screen, from 320×536 to a desktop, upright or sideways;
+- the size to design for is the window a phone really gives: 390×632 in Safari on an iPhone 14, not 390×844.
+  The browser's bars and the 32 px strip of the portal page are gone from it. Below 740 px of height the goal
+  is one line, the chosen district one row (its places and moves open with a tap on it) and the result of a
+  move two lines;
+- the start form is exactly as tall as its longest life description needs (`fitStart`), so nothing jumps when
+  another life is picked; at least 72 px of map stay free above it and name the chosen district;
+- the page measures itself (`measureScene`), so nothing it measures may be in a transition: with reduced
+  motion transitions are off, not short;
 - the result of a move lies on the slip above the rack; other messages show as a short note.
 
 `suggest.mjs` only orders moves the engine already offers. It never suggests leaving a job, never

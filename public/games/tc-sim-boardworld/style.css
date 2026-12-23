@@ -540,7 +540,7 @@ progress::-moz-progress-bar {
 
 .notice.visible:not(.quiet) {
   position: fixed;
-  inset: auto max(12px, var(--safe-right)) max(var(--lift, 16px), var(--safe-bottom)) max(12px, var(--safe-left));
+  inset: auto max(12px, var(--safe-right)) max(var(--lift, 16px), var(--safe-bottom)) max(var(--from, 12px), var(--safe-left));
   z-index: 40;
   width: fit-content;
   height: auto;
@@ -778,11 +778,12 @@ dialog::backdrop {
   }
 }
 
+/* No transitions at all: even one of a millisecond makes the page measure its own old layout. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 1ms !important;
-    transition-duration: 1ms !important;
+    transition: none !important;
   }
 }

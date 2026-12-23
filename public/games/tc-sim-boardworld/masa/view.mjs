@@ -16,6 +16,14 @@ export function clampView(view, { W, H }, free) {
   const spare = 1 - Math.min(1, d / far), x = (W / 2) * Math.min(1, spare * 1.25), z = (H / 2) * Math.min(1, spare * 1.25);
   return { d, x: Math.min(x, Math.max(-x, view.x)), z: Math.min(z, Math.max(-z, view.z)) };
 }
+/**
+ * The free part of the screen and its middle. In a low gap the middle sinks a little, because a district's
+ * name plate stands above its pin: the two together are centred, and the plate is never cut off.
+ */
+export function freePart(box, sink = 16) {
+  const w = Math.max(80, box.w - box.left - box.right), h = Math.max(80, box.h - box.top - box.bottom);
+  return { x: (box.left + box.w - box.right) / 2, y: (box.top + box.h - box.bottom) / 2 + Math.max(0, Math.min(sink, (170 - h) * sink / 64)), w, h };
+}
 /** Greedy: heavier labels first, then those near the middle; no two may touch, and none may lie half under a button. */
 export function placeLabels(rows, frame, { max = 14, covered = [] } = {}) {
   const taken = [...covered], out = new Set();

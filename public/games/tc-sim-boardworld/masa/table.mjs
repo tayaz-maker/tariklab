@@ -10,7 +10,7 @@
 import { lightAt, leavesOf } from "./light.mjs";
 import { Builder, LANDMARKS, bridge, ferry, rampart, smallMosque, stadium, PAWN } from "./models.mjs";
 import { patch, GROUND, GREENS, HOUSES, ROOFS, MODELS, LEAVES, STREETS, FRAME, FELT, WATER_VERTEX, WATER_FRAGMENT, NOISE } from "./shaders.mjs";
-import { clampView, distanceFor, placeLabels, tiltAt } from "./view.mjs";
+import { clampView, distanceFor, freePart, placeLabels, tiltAt } from "./view.mjs";
 
 export const THREE_URL = "/vendor/three/three-0.187.0-boardworld.min.mjs";
 const CITIES = {
@@ -426,7 +426,7 @@ export async function createTable({ host, labels, three, force = false, quality 
   }
 
   // ---- Camera ----
-  const free = () => ({ x: (box.left + box.w - box.right) / 2, y: (box.top + box.h - box.bottom) / 2, w: Math.max(80, box.w - box.left - box.right), h: Math.max(80, box.h - box.top - box.bottom) });
+  const free = () => freePart(box, 26);
   function aim() {
     const f = free(), tilt = tiltAt(view.d);
     camera.setViewOffset(box.w, box.h, box.w / 2 - f.x, box.h / 2 - f.y, box.w, box.h);
@@ -574,8 +574,11 @@ export async function createTable({ host, labels, three, force = false, quality 
       if (!l.near && l.on) { l.on = false; l.el.classList.remove("is-on"); }
       if (l.near && !l.w) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
     }
+    const covered = [...(box.covered || [])];
     const rows = listLabels.map((l) => {
       const lift = U.uLift.value[l.o.tile], here = l.o.id === state?.here, [x, y] = toScreen(l.o.center[0], TOP + lift + (here ? 10.5 : 2.2), l.o.center[1]);
+      // No other name is written across the pawn.
+      if (here) { const foot = toScreen(l.o.center[0], TOP + lift, l.o.center[1])[1], half = (foot - y) * 0.36; covered.push([x - half, y + 4, x + half, foot + 4]); }
       return { l, x, y, w: l.w, h: l.h, weight: l.weight || 0, distance: Math.hypot(x - f.x, y - f.y) };
     });
     for (const l of named) {
@@ -584,7 +587,7 @@ export async function createTable({ host, labels, three, force = false, quality 
       const drop = l.n.kind === "simge" || l.n.kind === "kopru" ? l.h + 7 : l.h / 2;
       rows.push({ l, x, y: y + drop, w: l.w, h: l.h, weight: l.n.weight, distance: Math.hypot(x - f.x, y - f.y), quiet: true });
     }
-    const visible = placeLabels(rows, { left: box.left + 4, top: box.top + 2, right: box.w - box.right - 4, bottom: box.h - box.bottom - 4 }, { max: coarse ? 16 : 34, covered: box.covered });
+    const visible = placeLabels(rows, { left: box.left + 4, top: box.top + 2, right: box.w - box.right - 4, bottom: box.h - box.bottom - 4 }, { max: coarse ? 16 : 34, covered });
     for (const row of rows) {
       const on = visible.has(row), { el } = row.l;
       if (on !== row.l.on) { row.l.on = on; el.classList.toggle("is-on", on); }

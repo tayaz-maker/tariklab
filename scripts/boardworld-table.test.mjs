@@ -10,7 +10,7 @@ import { EVENTS } from "../public/games/tc-sim-boardworld/content.mjs";
 import { DISTRICTS } from "../public/games/tc-sim-boardworld/expansion-geography.mjs";
 import { titleOf } from "../public/games/tc-sim-boardworld/icons.mjs";
 import { cityOf, readTablePrefs, saveTablePrefs } from "../public/games/tc-sim-boardworld/masa-scene.mjs";
-import { clampView, distanceFor, NEAREST, placeLabels } from "../public/games/tc-sim-boardworld/masa/view.mjs";
+import { clampView, distanceFor, freePart, NEAREST, placeLabels } from "../public/games/tc-sim-boardworld/masa/view.mjs";
 import { advanceMove, openDecisions, suggestMoves } from "../public/games/tc-sim-boardworld/suggest.mjs";
 import { chooseLanguage, translateText } from "../public/games/tc-sim-boardworld/i18n.mjs";
 import { createGame, getActions, getClock, loadExpansionRuntime, resolveAction } from "../public/games/tc-sim-boardworld/engine.mjs";
@@ -120,6 +120,18 @@ test("the camera stays over the table and labels never touch", () => {
   assert.ok(shown.length > 3 && shown.length <= 14);
   for (const a of shown) for (const b of shown) if (a !== b)
     assert.ok(Math.abs(a.x - b.x) >= 70 || Math.abs(a.y - b.y) >= 24, "two names share a spot");
+});
+
+test("in a low gap the pin sinks so that its name plate still fits above it", () => {
+  const phone = { w: 390, h: 632, left: 0, right: 0 };
+  for (const [top, bottom] of [[91, 434], [91, 456], [150, 300]]) {
+    const free = freePart({ ...phone, top, bottom }), middle = (top + phone.h - bottom) / 2;
+    assert.ok(free.y >= middle && free.y <= middle + 16 && free.x === 195);
+    // The plate is 27 px high and stands 15 px above the pin.
+    const plate = { x: free.x, y: free.y - 15, w: 90, h: 27, weight: 1, distance: 0 };
+    assert.equal(placeLabels([plate], { left: 4, top: top + 2, right: 386, bottom: phone.h - bottom - 4 }).size, 1, `${phone.h - bottom - top} px of map name the district`);
+  }
+  assert.equal(freePart({ ...phone, top: 100, bottom: 200 }).y, 266, "where there is room the pin stands in the middle");
 });
 
 test("a broken or unavailable browser store leaves the map on automatic", () => {
