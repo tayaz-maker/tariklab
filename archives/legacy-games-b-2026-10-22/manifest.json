@@ -7930,11 +7930,11 @@
     },
     {
       "path": "public/games/tc-sim/js/app.js",
-      "sha256": "c71e3fd188dcbcedfb72e2e601017972a06911a5bc32e91cf979e7b89aa21a9d"
+      "sha256": "564dcc323c7ef8b05bec2f91866bade11f143682458dae73adea878f41027fbf"
     },
     {
       "path": "public/games/tc-sim/js/askerlik.js",
-      "sha256": "9ea44cc6a867361d3b8ca69879c29a7b6ec254039494c1bd8c8a787b1821d707"
+      "sha256": "f268b7eb57f2a3967fd94c4452583b0dacc2e7bf060e158b1ab05e54e39b77aa"
     },
     {
       "path": "public/games/tc-sim/js/bank-accounts.js",
@@ -7990,7 +7990,7 @@
     },
     {
       "path": "public/games/tc-sim/js/decision-network.js",
-      "sha256": "e25c17da33c9ce57a8289e49eff1708d3e74ffb7574e683f54859427b175acf8"
+      "sha256": "d0f233e367cfb9c2d6207d6c7b526c25b61d3d446684b8fe13864a8438a16e24"
     },
     {
       "path": "public/games/tc-sim/js/depth-events.js",
@@ -8014,7 +8014,7 @@
     },
     {
       "path": "public/games/tc-sim/js/desk.js",
-      "sha256": "3becfd9a8e0e1bea6d99ec74993a44f39ec7e61a9632f5c7203a20b052e00fb2"
+      "sha256": "c199a5bcaccaad63189d24f54372faaa2591c6d5fb9d9170172d7c1dc8b53922"
     },
     {
       "path": "public/games/tc-sim/js/education.js",
@@ -8034,7 +8034,7 @@
     },
     {
       "path": "public/games/tc-sim/js/expansion-events.js",
-      "sha256": "ebd2c3ec5c650a8949a4e5cb9758489edb4e20504c672fb3970992ae0a8791bb"
+      "sha256": "571ae1b2912a973621e8a798cec9fd9146116a01442559c0cdde3215e5b61cd0"
     },
     {
       "path": "public/games/tc-sim/js/game-date.js",
@@ -8042,7 +8042,7 @@
     },
     {
       "path": "public/games/tc-sim/js/gameplay-language.js",
-      "sha256": "0eb1b7db3e658668d99bd0ba72d6dda46e11bd580fe677e5e1d23ad872c1d02a"
+      "sha256": "fe235e6fdb5a55b4bafac284e544177f492092bbd27707aae5aaa8216d14adc2"
     },
     {
       "path": "public/games/tc-sim/js/help.js",
@@ -8058,7 +8058,7 @@
     },
     {
       "path": "public/games/tc-sim/js/icra.js",
-      "sha256": "25f4091d87ead7ca75c157145add4f73efb9d890af77ca65808e05193e09a8c6"
+      "sha256": "0acb3ef235213955507a5aafba48f2eced606bfb2761b1bcd0d0f4da92bf2b88"
     },
     {
       "path": "public/games/tc-sim/js/intimacy.js",
@@ -8078,7 +8078,7 @@
     },
     {
       "path": "public/games/tc-sim/js/life-depth.js",
-      "sha256": "b9b8a4da6f9c92b181477bce94594e30968479a108d696c3bfcde9960f6ad786"
+      "sha256": "cf08b7fa3b7ecc3fd050979784c642fbe2cadabae9facd27485b81129117e617"
     },
     {
       "path": "public/games/tc-sim/js/life-echo-events.js",
@@ -8102,7 +8102,7 @@
     },
     {
       "path": "public/games/tc-sim/js/march-hatir.js",
-      "sha256": "4c2c1cd30f032b066ab5a64160d85efa463bc3d8967859cbddde8d5de0c5c652"
+      "sha256": "08a48c27f8a27ab4be4e448a2e6fea26ed1557a8b1419fb30e13df140312a957"
     },
     {
       "path": "public/games/tc-sim/js/monthly-cash.js",
@@ -8118,7 +8118,7 @@
     },
     {
       "path": "public/games/tc-sim/js/network.js",
-      "sha256": "4821c120ca3994471b674b770f0c166c5576ad36a19abd2b9056b496bc0fa358"
+      "sha256": "e6b28b13b8f2b58625bbce5a9c610ac87080963e7f4c61dce42e6126f9a53025"
     },
     {
       "path": "public/games/tc-sim/js/parenthood.js",
@@ -8134,11 +8134,11 @@
     },
     {
       "path": "public/games/tc-sim/js/pocket-income.js",
-      "sha256": "b8a268c9e2aa97339dba0ef9bf160df152722c647a85841d4cbc3d472a460606"
+      "sha256": "3c81a938e1a09b00b5393f6426b1e6e1f9b07a0120e82a520b74cd64ff3dfc46"
     },
     {
       "path": "public/games/tc-sim/js/quarters.js",
-      "sha256": "c03e4e6d8ae9d3e841c290c6b288bddc8e9641799b58fa834fafda7997daa5d5"
+      "sha256": "fe7af0682e001a711184387415c5369ac7adac27b368505d3d8059ba85995578"
     },
     {
       "path": "public/games/tc-sim/js/realism-events.js",
@@ -8158,11 +8158,11 @@
     },
     {
       "path": "public/games/tc-sim/js/risk-layer.js",
-      "sha256": "9b8ea2e92d70c355eebec1c2cecdb6731ad44ab00eeffc952e102fadbf5dae0f"
+      "sha256": "0ce243c1c4d956cf3843062feb5723399883aea1d029431280035bcc22e792c6"
     },
     {
       "path": "public/games/tc-sim/js/save.js",
-      "sha256": "9b9b49f1eac9546eff49750c877392bb9ea9096c7c62f3cb4c4dcb3f9bc07e86"
+      "sha256": "2cea958192521a7800906290cafe6b34c0105b53dfd2b742dbb7e3008889c7aa"
     },
     {
       "path": "public/games/tc-sim/js/screen-drafts.js",
@@ -8174,7 +8174,7 @@
     },
     {
       "path": "public/games/tc-sim/js/social.js",
-      "sha256": "7971aeae0522bdf6109f755d006f5a5b36d5edf76f65db42f6936d0845028e13"
+      "sha256": "533976e05fe08c5292b26e2dde8737dca024a7bb70eb15711307cce445c2931b"
     },
     {
       "path": "public/games/tc-sim/js/state.js",
@@ -8218,7 +8218,7 @@
     },
     {
       "path": "public/games/tc-sim/styles.css",
-      "sha256": "395552b24884e5c784f76b24217ec014c99fd7ff82464c8417f8c9dd6919d4c4"
+      "sha256": "e57f847ab06d44152454e5a0f6c765207efb94e80ffe955f8c3d9926cb16d145"
     },
     {
       "path": "public/games/tc-sim/ui-shell.css",

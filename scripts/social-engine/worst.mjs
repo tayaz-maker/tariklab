@@ -8,7 +8,7 @@ import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 
 const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber kose".split(" ");
-const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende"];
+const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda"];
 const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
 
 /** What each of the three has, written into the world. */
@@ -209,6 +209,26 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
     for (const c of ["pause", "help", "saves", "map", "over", ...COUNTERS.map((c) => `svc:${c}`)]) {
       await again();
       if (await se((n) => window.__se.open(n), c)) await look(c, c.replace(":", "-"));
+    }
+    // the page of time, a day that is let go by, and whatever stops it first
+    for (const leaf of ["gec", "duzen", "ajanda"]) {
+      await again();
+      if (await se((l) => window.__se.open("zaman", l), leaf)) await look(`time: ${leaf}`, `zaman-${leaf}`);
+    }
+    await again();
+    await se(() => window.__se.open("zaman", "gec"));
+    if (await page.locator('#panel [data-t="gec:hafta"]').isEnabled()) {
+      await page.locator('#panel [data-t="gec:hafta"]').tap();
+      await page.waitForSelector("#panel > .gecis.dur, #panel > .gecis.bitti, #panel > .fight, #panel > .intro", { timeout: 90000 });
+      await look("days going by, and what stopped them", "gecis");
+      if (await page.locator('#panel [data-t="surdur"]').count()) {
+        await page.locator('#panel [data-t="surdur"]').first().tap();
+        await page.waitForTimeout(150);
+        if (await page.locator('#panel [data-t="dur"]').count()) await page.locator('#panel [data-t="dur"]').tap({ timeout: 4000 }).catch(() => 0);
+        await page.waitForSelector("#panel > .gecis.dur, #panel > .gecis.bitti, #panel > .fight, #panel > .intro", { timeout: 90000 });
+        await look("the story of them", "gecis-son");
+      }
+      await page.keyboard.press("Escape");
     }
     for (const app of PAGES) {
       await again();

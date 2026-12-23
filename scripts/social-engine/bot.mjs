@@ -12,6 +12,7 @@ import { crewChecks } from "./crew.mjs";
 import { eldenChecks } from "./elden.mjs";
 import { shareChecks } from "./share.mjs";
 import { saveChecks } from "./saves.mjs";
+import { timeChecks } from "./time.mjs";
 import { worstMust } from "./worst.mjs";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -704,6 +705,8 @@ try {
   report.checks.crew = await crewChecks(browser, base, out);
   // the second-hand trade, from the advertisement to the money
   report.checks.elden = await eldenChecks(browser, base, out);
+  // days set once and let go by, stopped, answered, and lived by hand again
+  report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over
   report.checks.share = await shareChecks(browser, base, out);
   // the worst a browser can do to a life, and the worst a life can hold: too much of everything, nothing, one of each

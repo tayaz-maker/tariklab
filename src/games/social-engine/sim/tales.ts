@@ -335,7 +335,7 @@ export function talesMinute(w: World, m: number): void {
   if (s?.end === "ortak") {
     const v = rint2(w, 28, 52);
     p.fin.bank = r2(p.fin.bank + v);
-    if (hasNumber(w, "songul")) text(w, "songul", `Bu haftanın payı ${tl(v)}, hesabına yatırdım. ${["Çilek reçeli bitti, onu düştüm.", "Halil Amca iki kere geldi.", "Vapur gecikti, yumurta yetmedi.", "Ağabeyim yine \"bakmaya\" geldi, üç tabak."][rint2(w, 0, 3)]}`, { read: false });
+    if (hasNumber(w, "songul")) text(w, "songul", `Bu haftanın payı ${tl(v)}, hesabına yatırdım. ${["Çilek reçeli bitti, onu düştüm.", "Halil Amca iki kere geldi.", "Vapur gecikti, yumurta yetmedi.", "Ağabeyim yine \"bakmaya\" geldi, üç tabak."][rint2(w, 0, 3)]}`, { read: false, kind: "hos" });
   }
   if (e?.f.bizim && (e.f.odendi ?? 0) < 600 && e.end && e.end !== "pavyon") {
     e.f.odendi = (e.f.odendi ?? 0) + 20;
