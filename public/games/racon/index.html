@@ -3599,6 +3599,8 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     if (S.day !== 1) return;
     if (num(S.flags.hazirlikHafta, 0) === S.week) return;
     S.flags.hazirlikHafta = S.week;
+    // a week's plan lapses with its week: unused ones neither pile up nor can be saved for later
+    S.inbox = S.inbox.filter(function (x) { return x.kind !== "hazirlik" || x.kapali; });
     var f = fiksturBu(S.week);
     var e = f ? ekipBy(f.rakipId) : null;
     pushInbox("Haftanın hazırlığı.",
@@ -4556,10 +4558,10 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     var gizliEkran = dar && !acik && NAV_ANA.indexOf(S.screen) < 0;
     html += '<div class="nav-alt">' +
       '<button type="button" class="navbtn yalniz-dar" data-act="side">' + cizIkon("adamlar") + "<span>" + esc(tx("Künyen", "Your file", "Twoja teczka")) + "</span></button>" +
-      '<button type="button" class="navbtn" data-act="save">' + cizIkon("kaydet") + "<span>" + esc(tx("Kaydet", "Save", "Zapisz")) + "</span></button>" +
-      '<button type="button" class="navbtn" data-act="yardim-ac">' + cizIkon("yardim") + "<span>" + esc(tx("Nasıl oynanır?", "How to play", "Jak grać?")) + "</span></button>" +
+      '<button type="button" class="navbtn" data-act="save" title="' + esc(tx("Kaydet", "Save", "Zapisz")) + '">' + cizIkon("kaydet") + "<span>" + esc(tx("Kaydet", "Save", "Zapisz")) + "</span></button>" +
+      '<button type="button" class="navbtn" data-act="yardim-ac" title="' + esc(tx("Nasıl oynanır?", "How to play", "Jak grać?")) + '">' + cizIkon("yardim") + "<span>" + esc(tx("Nasıl oynanır?", "How to play", "Jak grać?")) + "</span></button>" +
       '<button type="button" class="navbtn yalniz-dar" data-act="menu" data-go="home">' + cizIkon("kapi") + "<span>" + esc(tx("Ana menü", "Main menu", "Menu główne")) + "</span></button></div>" +
-      '<button type="button" class="navbtn navtog" data-act="navdetay" aria-expanded="' + (dar ? acik : !kisa) + '"' + (gizliEkran ? ' aria-current="page"' : "") + ' aria-label="' + esc(togAd) + '"' + dis + ">" +
+      '<button type="button" class="navbtn navtog" data-act="navdetay" aria-expanded="' + (dar ? acik : !kisa) + '"' + (gizliEkran ? ' aria-current="page"' : "") + ' aria-label="' + esc(togAd) + '" title="' + esc(togAd) + '"' + dis + ">" +
       cizIkon(dar ? (acik ? "eksi" : "dahasi") : kisa ? "ac" : "kisa") + "<span>" + esc(gizliEkran ? raconNavLabel(navBul(S.screen)) : togAd) + "</span></button>";
     applyNavMode();
     el.classList.toggle("acik", acik);
@@ -4928,20 +4930,26 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
 
   /* ---- TAKVİM ---- */
   function drawTakvim() {
+    // nothing chosen: the next thing that waits this week lies open
+    var calId = S.calendar.some(function (x) { return x.id === UI.calId; }) ? UI.calId : null;
+    if (!calId) {
+      var ilk = S.calendar.filter(function (x) { return x.week === S.week && x.day >= S.day && x.status === "bekler"; }).sort(function (a, b) { return a.day - b.day; })[0];
+      if (ilk) calId = ilk.id;
+    }
     var cells = DAYS.map(function (_, i) {
       var day = i + 1;
       var items = S.calendar.filter(function (c) { return c.week === S.week && c.day === day; });
       var cls = "cell" + (day === S.day ? " today" : "") + (day < S.day ? " past" : "");
       var strips = items.map(function (c) {
         var k = c.strip === "tehdit" ? "teh" : c.strip === "yukumluluk" ? "yuk" : c.strip === "randevu" ? "ran" : "";
-        return '<button type="button" class="strip ' + k + '" data-act="cal" data-id="' + c.id + '" aria-pressed="' + (UI.calId === c.id) + '">' + esc(c.title) + "<small>" + esc(calTur(c)) + "</small></button>";
+        return '<button type="button" class="strip ' + k + '" data-act="cal" data-id="' + c.id + '" aria-pressed="' + (calId === c.id) + '">' + esc(c.title) + "<small>" + esc(calTur(c)) + "</small></button>";
       }).join("");
       return '<div class="' + cls + '" data-day="' + DAYS[i] + '"><div class="hd">' + DAYS[i] + "<small>" + (day === S.day ? esc(tx("bugün", "today", "dziś")) : "") + "</small></div>" +
         (strips || '<p class="bosgun">' + esc(day < S.day ? tx("geçti", "gone", "minął") : tx("boş", "free", "wolne")) + "</p>") + "</div>";
     }).join("");
     var paper = "";
-    if (UI.calId) {
-      var c = S.calendar.filter(function (x) { return x.id === UI.calId; })[0];
+    if (calId) {
+      var c = S.calendar.filter(function (x) { return x.id === calId; })[0];
       if (c) {
         var durum = { bekler: "bekler", kabul: "kabul", ertelendi: "ertelendi", bitti: "bitti", kacirildi: "kaçırıldı" }[c.status] || c.status;
         var git = "";
@@ -4970,7 +4978,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       return '<div class="led"><span>' + esc(c.title) + ' <span class="dim">' + esc(calTur(c)) + '</span></span><span class="amt">H' + c.week + " · " + DAYS[c.day - 1] + "</span></div>";
     }).join("") + "</div>" : "";
     var renkTxt = { ramazan: "Ramazan haftası.", derbi: "Derbi haftası.", pazar: "Pazar haftası.", cenaze: "Cenaze haftası." }[S.weekColor];
-    return (renkTxt ? '<p class="sirada">' + renkTxt + "</p>" : "") + '<div class="cal">' + cells + "</div>" + (paper || ileri ? '<div class="iki" style="margin-top:20px">' + (paper || "<div></div>") + ileri + "</div>" : "");
+    return (renkTxt ? '<p class="sirada">' + renkTxt + "</p>" : "") + '<div class="cal">' + cells + "</div>" + (paper || ileri ? '<div class="iki" style="margin-top:20px">' + paper + ileri + "</div>" : "");
   }
   function calTur(c) {
     return c.strip === "tehdit" ? "Tehdit" : c.strip === "yukumluluk" ? "Yükümlülük" : c.strip === "randevu" ? "Randevu" : "Plan";
@@ -5052,7 +5060,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
   }
   function manPaper(m) {
     if (!m) return '<div class="kagit paper bos-kart"><span class="dim">Adam seç.</span></div>';
-    var kus = m.kus ? ' <span class="pill warn">küs</span>' : "";
+    var kus = m.kus && m.durum !== "olu" ? ' <span class="pill warn">küs</span>' : "";
     var hizipHap = m.hizip && m.hizip !== "yok" ? ' <span class="pill">' + esc(HIZIP_TR[m.hizip]) + "</span>" : "";
     var uzmanHap = m.uzman ? ' <span class="pill ok">' + esc(UZMAN_TR[m.uzman] || m.uzman) + "</span>" : "";
     var donus = donusYazi(m);
@@ -5092,7 +5100,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     var on = UI.cmp.indexOf(m.id) >= 0;
     var kot = ["yarali", "hapis", "olu", "asker", "kacak"].indexOf(m.durum) >= 0;
     return '<div class="adam-kap"><button type="button" class="adam" data-act="man" data-id="' + m.id + '" aria-pressed="' + (!!UI.manAcik && m.id === UI.manId) + '">' +
-      '<span class="yuz">' + adamYuz(m) + (m.kus ? '<b class="kuskun">küs</b>' : "") + '<b class="damga ' + (kot ? "bad" : m.durum) + '">' + esc(durumAd(m.durum)) + "</b></span>" +
+      '<span class="yuz">' + adamYuz(m) + (m.kus && m.durum !== "olu" ? '<b class="kuskun">küs</b>' : "") + '<b class="damga ' + (kot ? "bad" : m.durum) + '">' + esc(durumAd(m.durum)) + "</b></span>" +
       '<span class="alt"><span class="ad who">' + esc(manName(m)) + '</span><span class="is">' + esc(rolAd(m.rol)) + '</span><span class="beceri"><b>' + num(m.stats[enIyiBeceri(m)], 0) + "</b> " + esc(beceriYaz(enIyiBeceri(m))) + "</span>" +
       '<span class="olcek"><span>' + esc(tx("Gönül", "Heart", "Serce")) + "</span>" + cubuk(m.gonul, m.gonul < 40 ? "red" : m.gonul >= 70 ? "green" : "") + "<span>" + esc(tx("Yorgun", "Tired", "Zmęcz.")) + "</span>" + cubuk(m.yorgunluk, m.yorgunluk >= 80 ? "red" : "heat") + "</span></span></button>" +
       '<button type="button" class="adam-sec" data-act="cmp" data-id="' + m.id + '" aria-pressed="' + on + '" aria-label="' + esc(tx("Karşılaştırmaya ekle: ", "Add to comparison: ", "Dodaj do porównania: ") + manName(m)) + '"><i>' + (on ? "✓" : "") + "</i></button></div>";

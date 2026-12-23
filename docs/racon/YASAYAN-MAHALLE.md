@@ -36,6 +36,8 @@ still picks the 3D view, it starts in that last state (`tercih.yavas`): low reso
 people, and the camera arrives in one step. Browser checks run in this state too. Motion follows two rules: page elements animate only
 `transform` and `opacity`, and `prefers-reduced-motion` stops camera flights, fireworks and card motion.
 
+The block lies *under* the page body. On the map screen `.body` has `pointer-events:none`, so the pointer falls through to the canvas and the street plates, and each panel switches it back on (`.nav`, `.side`, `.harita-sag`, `.harita-arac`). A new panel on that screen must do the same, or it cannot be clicked; test it with a real click, not with `element.click()`.
+
 ## Rules worth knowing before changing numbers (`---- DENGE ----` in `index.html`)
 
 - **Crew fit** (`IS_BECERI`, `isUyumu`): each job asks for two skills; the best man sent carries each.

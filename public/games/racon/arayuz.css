@@ -42,7 +42,8 @@ h1,h2,h3,h4,p{margin:0}
 .gizli-yazi{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rp{display:block;width:100%;height:100%}
 
-#app{height:100dvh;max-height:100dvh;position:relative;display:flex;flex-direction:column;min-width:0;isolation:isolate}
+/* clip, not hidden: the panel waiting beside the screen must never let anything push the page sideways */
+#app{height:100dvh;max-height:100dvh;position:relative;display:flex;flex-direction:column;min-width:0;isolation:isolate;overflow:hidden;overflow:clip}
 
 /* ------------------------------------------------ the living neighbourhood */
 .mahalle{position:absolute;inset:0;z-index:0;overflow:hidden;background:linear-gradient(180deg,#0d1220,#2a2130)}
@@ -201,6 +202,10 @@ h1,h2,h3,h4,p{margin:0}
 .kagit::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 49.8%,rgba(90,66,30,.13) 50%,transparent 50.6%),linear-gradient(0deg,transparent 57.8%,rgba(90,66,30,.1) 58%,transparent 58.8%);border-radius:3px}
 .kagit>*{position:relative}
 .kagit h3{font:700 13px/1 var(--daktilo);letter-spacing:0;color:var(--muhur);margin:0 0 10px}
+.kagit h3:has(+.mektup){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.kagit h3+.mektup{margin-top:9px}
+/* the stamp has its own line, so no title can run under it */
+.kaset~.mektup>div:nth-child(2){padding-top:22px}
 .kagit .ttl{font:700 23px/1.22 var(--daktilo);letter-spacing:-.02em;color:var(--kagit-ink)}
 .kagit p{font-size:16px;line-height:1.55}
 .kagit .dim{color:var(--kagit-dim)}
@@ -298,6 +303,9 @@ h1,h2,h3,h4,p{margin:0}
 .kiyas-sira .hi{font-weight:700;color:#2f6a3a}.kiyas-sira .lo{color:var(--kagit-dim)}
 
 /* -------------------------------------------------------------------- map */
+/* the block lies under the page body: only the panels take the pointer, the rest falls through to the streets */
+#app[data-kip="harita"] .body{pointer-events:none}
+#app[data-kip="harita"] .body>:not(.stage){pointer-events:auto}
 #app[data-kip="harita"] .stage{pointer-events:none;padding:0;overflow:hidden}
 #app[data-kip="harita"] .side:not(.open){display:none}
 .harita{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 408px;max-width:none!important}
@@ -306,7 +314,7 @@ h1,h2,h3,h4,p{margin:0}
 .harita-arac{pointer-events:auto;align-self:flex-start;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;max-width:100%}
 .arac-grup{display:flex;background:rgba(20,17,28,.9);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:3px;gap:2px}
 .arac-grup .btn{min-height:44px;min-width:44px;padding:4px 12px;border:0;background:transparent;font-size:14px;font-weight:600;color:var(--ink-dim)}
-@media(hover:hover){.arac-grup .btn:hover:not([disabled]){background:rgba(255,255,255,.08);color:var(--ink)}}
+@media(hover:hover){.arac-grup .btn:hover:not([disabled],[aria-pressed="true"]){background:rgba(255,255,255,.08);color:var(--ink)}}
 .arac-grup .btn[aria-pressed="true"]{background:var(--ink);color:#1b1722}
 .arac-grup .btn .ico{display:block;margin:0 auto}
 .harita-bas{position:absolute;left:16px;top:6px;max-width:430px;pointer-events:none}
@@ -663,6 +671,23 @@ details.card[open]>summary{margin-bottom:8px}
   #app:not(.nav-kisa){--nav:184px}
   .harita{grid-template-columns:minmax(0,1fr) 372px}
   .meta .tp-sokak{display:none}
+  .top .brand{font-size:21px}
+}
+@media(max-width:1060px){#save-status{display:none}}
+
+/* a short laptop screen or a tablet on its side: the whole side menu fits without scrolling */
+@media(min-width:901px) and (min-height:521px) and (max-height:820px){
+  #app:not(.nav-kisa) .nav{flex-flow:row wrap;align-content:flex-start;gap:0}
+  #app:not(.nav-kisa) .nav>.navbtn{flex:0 0 100%}
+  #app:not(.nav-kisa) .nav>.nav-bas{flex:0 0 calc(100% - 16px);margin:9px 8px 2px}
+  #app:not(.nav-kisa) .nav>.nav-bas:first-child{margin-top:2px}
+  #app:not(.nav-kisa) .nav>.nav-alt{flex:2 1 0;margin:0;padding-top:8px;grid-template-columns:1fr 1fr}
+  #app:not(.nav-kisa) .nav>.navtog{flex:1 1 0;width:auto;margin-top:8px}
+  #app:not(.nav-kisa) .nav :is(.nav-alt .navbtn,.navtog){justify-content:center;min-height:40px;padding:0}
+  #app:not(.nav-kisa) .nav :is(.nav-alt .navbtn,.navtog) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(min-width:901px) and (min-height:521px) and (max-height:760px) and (pointer:fine){
+  #app:not(.nav-kisa) .nav>.navbtn:not(.navtog){min-height:34px}
 }
 
 /* ------------------------------------------------- phones and small tablets */
@@ -796,6 +821,11 @@ details.card[open]>summary{margin-bottom:8px}
   .yardim-back .card{padding:22px 18px}
   .yardim-back .acts{margin:18px -18px -22px;padding:12px 18px;bottom:-22px}
 }
+/* a tablet held upright: more crew cards in a row, the whole face on a save slot */
+@media(min-width:561px) and (max-width:900px) and (min-height:521px){
+  .adamlar{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
+  .yer .yer-foto{height:150px}.yer .yer-foto .rp{height:200px}
+}
 .meta .kisa{display:none}
 @media(max-width:480px){
   .meta .kisa{display:inline}.meta .uzun{display:none}
@@ -881,7 +911,9 @@ details.card[open]>summary{margin-bottom:8px}
 /* nobody speaks through the page once it is scrolled over the block, or through a dialog */
 html:has(#app[data-kaydi]) .cl-bubble,html:has(#yardim:not([hidden])) :is(.cl-bubble,.cl-pulse),html:has(#modal:not([hidden])) :is(.cl-bubble,.cl-pulse),html:has(#app:is([data-kip="toren"],[data-kip="son"],[data-sinema])) :is(.cl-bubble,.cl-pulse){display:none}
 /* on a phone the street speaks in one line under the top bar, clear of the screen title */
-@media(max-width:900px){html .cl-pulse.at-top-right{padding:6px 12px;max-width:calc(100vw - 20px)}html .cl-pulse-kicker{display:none}html .cl-pulse-text{font-size:12.5px;line-height:1.35}}
+@media(max-width:900px){html .cl-pulse.at-top-right{padding:6px 12px;max-width:calc(100vw - 20px)}html .cl-pulse-kicker{display:none}html .cl-pulse-text{font-size:12.5px;line-height:1.35}
+  /* the new-week notice has the same place; street news waits until it is gone */
+  html:has(.cl-band:not(.is-out)) .cl-pulse{visibility:hidden}}
 /* crew fit: which man carries which skill of the job */
 .uyum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-top:14px;padding:12px 14px;background:rgba(0,0,0,.22);border-radius:8px;border-left:4px solid var(--heat)}
 .uyum[data-bant="tam"],.uyum[data-bant="uygun"]{border-left-color:var(--respect)}
