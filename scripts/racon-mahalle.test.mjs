@@ -221,6 +221,15 @@ test("street talk: lines that fit two rows, the real weekday, and the rain that 
     assert.equal(cuma.when(oku(damga, "")), olur, damga);
   const islak = sozler.find((l) => /Islandık/.test(l.tr));
   assert.deepEqual(["yagmur", "kar", ""].map((h) => islak.when(oku("H7 · SAL", h))), [true, false, false]);
+  // a hot file reddens the edges while a day is played, never on the start screen
+  const kenar = (kip) => {
+    const ctx = { turn: 7, m: {} };
+    profil.read(ctx, { text: (x) => x, $: (q) => (q === "#app" ? { dataset: { kip } } : "H7 · SAL"), $$: () => [] });
+    ctx.m = { dosya: 90, racon: 20, kasa: 100, saygi: 80 };
+    return [profil.danger(ctx) > 0, profil.thrive(ctx) > 0];
+  };
+  for (const kip of ["bant", "harita", "sahne"]) assert.deepEqual(kenar(kip), [true, true], kip);
+  for (const kip of ["menu", "toren", "son"]) assert.deepEqual(kenar(kip), [false, false], kip);
   const g = oyun();
   const say = {};
   for (let gun = 1; gun <= 7 * 20; gun++) {

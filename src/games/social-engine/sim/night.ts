@@ -205,11 +205,11 @@ export function nightView(w: World, svc: string): View {
     const habits = Object.keys(p.body.dep).filter((k) => p.body.dep[k] >= 5).map((k): [string, string] => [`Alışkanlık · ${{ alkol: "içki", sigara: "sigara", esrar: "esrar", amfetamin: "hap", kokain: "kokain", eroin: "eroin", kumar: "kumar" }[k] ?? k}`, `${Math.round(p.body.dep[k])}/100${withdrawal(p, k, m) ? " · kriz" : ""}`]);
     const items = Object.keys(p.inv);
     return {
-      title: "Üstündekiler", sub: bodyLine(p, m) || "Ayıksın, aklın başında.",
-      lines: [["Yük", `${loadText(p)}${p.rpg.canta ? " · sırt çantası" : ""}${hasPerk(p, "hamal") ? " · hamal sırtı" : ""}`], ...(lines.length ? lines : [["Cebin boş", "—"] as [string, string]])],
+      title: "Üstündekiler", sub: bodyLine(p, m).replace(/^./, (c) => c.toLocaleUpperCase("tr")) || "Ayıksın, aklın başında.",
+      lines: [["Yük", `${loadText(p)}${p.rpg.canta ? " · sırt çantası" : ""}${hasPerk(p, "hamal") ? " · hamal sırtı" : ""}`], ...(lines.length ? lines : [["Cebinde", "bir şey yok"] as [string, string]])],
       groups: [
         ...(habits.length ? [{ title: "Beden", note: "Alışkanlık kullandıkça artar, uzak durdukça yavaş yavaş azalır. Kriz moralini, gücünü, ağır olanlarda sağlığını yer.", lines: habits, actions: [] }] : []),
-        { title: "Kullan", actions: [...items.filter((k) => STUFF[k]?.verb).map((k) => ({ id: `use:${k}`, label: `${STUFF[k].label.split(" (")[0]}: ${STUFF[k].verb!.toLocaleLowerCase("tr")}` })), ...(has(p, "kitap") ? [{ id: "oku", label: "Kitap oku", off: p.rpg.readDay === dayOf(m) ? "bugün okudun" : undefined }] : [])] },
+        { title: items.some((k) => STUFF[k]?.verb) || has(p, "kitap") ? "Kullan" : "", actions: [...items.filter((k) => STUFF[k]?.verb).map((k) => ({ id: `use:${k}`, label: `${STUFF[k].label.split(" (")[0]}: ${STUFF[k].verb!.toLocaleLowerCase("tr")}` })), ...(has(p, "kitap") ? [{ id: "oku", label: "Kitap oku", off: p.rpg.readDay === dayOf(m) ? "bugün okudun" : undefined }] : [])] },
         ...(items.length ? [{ title: "Bırak", note: `Çantan Beden'e göre taşır; şu an ${loadText(p)}. Bıraktığın şey geri gelmez. Üstünde kaçak bir şey yoksa aramada da bir şey çıkmaz.`, actions: items.map((k) => ({ id: `at:${k}`, label: `${name(k)} · ${(Math.round(weightOf(k) * p.inv[k] * 10) / 10).toLocaleString("tr-TR")} kg` })) }] : []),
       ],
     };

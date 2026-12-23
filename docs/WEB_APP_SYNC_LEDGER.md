@@ -2663,6 +2663,117 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `racon-map-browser.mjs` lets people talk on three screens at two sizes and fails when a bubble covers something (it fails on the previous version); a unit test keeps the lines short, the weekday and the rain honest.
 - Native follow-up: no.
 
+## 2026-12-23 — Racon Manager: the coloured edge belongs to a day in play
+
+- **What:** the red pulse at the screen edges (hot file, broken racon, empty till) and the golden glow (respect, renown) also showed on the start screen, in a rank ceremony and on the last page. They now show only while a day is played.
+- **Unchanged:** rules, balance, texts, saves, how the edge looks during play, and the shared street layer of the other games.
+- **Proof:** a unit test reads the profile in all six screen states and fails on the previous version; the start screen, play, the ceremony and the last page were looked at in a browser at desktop and phone size, before and after.
+
+## 2026-12-23 — SOCIAL ENGINE: made for a phone (upgrade, stage A)
+
+- **What:** the interface of `/oyna/social-engine` is rebuilt for a finger; the simulation, its saves and the address are unchanged.
+- **Controls:** a thumb stick, one large button that names what it will do (talk, sit, enter), five icons along the bottom, a corner map that opens into the whole district. Tapping a neighbour, a bench or a shop front walks there and does it. Pinching zooms.
+- **Starting:** the character is made in six short steps, and "Rastgele başla" starts a life with one tap.
+- **Fit:** safe areas, dynamic viewport height, 16 px inputs, hover only for a mouse, no tap flash or pull-to-refresh; the page can still be zoomed. The way back in the page's own strip is 44 px on touch screens.
+- **Fixed:** W/A/S/D walked diagonally (a leftover of the old isometric view); walking to a cramped spot never ended; the Thursday meeting was held on Fridays; goods in the back room no longer carry quantities or methods in their names.
+- **Proof:** `scripts/social-engine/phone.mjs` (run by the bot) measures every screen at six phone sizes; `node scripts/social-engine/bot.mjs`.
+- Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: a real pixel-art street (upgrade, stage B)
+
+- **What:** the drawing layer of `/oyna/social-engine` is rewritten; rules, saves, controls and the address are unchanged.
+- **Look:** people, houses, trees, furniture, the tram and the ferry are drawn pixel by pixel with a dark outline, one light from the upper left and small palettes, made once and stamped from a cache. Every building has its own colour, one large sign in a Turkish pixel alphabet and a marked entrance; signs never overlap.
+- **Light:** warm days, violet nights with neon; shop windows and signs keep their own light. Indoors the street darkens and the room fills the screen. The player has a bright outline and an arrow in every light.
+- **Speed:** on a machine without a graphics card the desktop frame went from 39 to 17 ms, and from 170 to 35 ms with a four-times slower CPU.
+- **Proof:** `tests/picture.test.ts`; the bot checks that the page canvas really is whole pixels.
+- Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: a first day that is played, not read (upgrade, stage C)
+
+- **What:** the welcome page of `/oyna/social-engine` is gone. A new life opens with a knock at the door: the landlady speaks first, her pot goes to the tea house, a stranger offers an envelope, and the grocer's story follows. Each step is somebody to talk to and something to decide.
+- **Guidance:** the next thing to do is shown as lights on the pavement, an arrow over the person or place, an arrow at the edge of the screen and a mark on both maps. The card (or `G`) walks there. It can be switched off in the pause menu.
+- **Interface:** four needs as four small pictures; one that becomes critical turns into a red notice that leads to its remedy. Notebook, bag, life and skills are six pages of one book; three buttons along the bottom.
+- **Saves:** unchanged format; older lives open as before and simply have no first morning.
+- **Proof:** `tests/opening.test.ts` (every path through the morning, the guide for every goal), and `scripts/social-engine/eyes.mjs`, run by the bot: a player that reads no text finishes the first day's goals from the marks alone.
+- Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: everything that happens is seen and heard (upgrade, stage D)
+
+- **What:** steps, doors, coins, dice, blows, levels, sleep and death in `/oyna/social-engine` each have a small picture and a sound made in the browser, at the same moment (`ui/feel.ts`, `render/fx.ts`, `ui/die.ts`). Rules, saves and the address are unchanged.
+- **People:** whoever speaks changes expression with the words and has a voice of their own.
+- **Street:** wet ground mirrors neon and lamps; lightning in a storm; footprints in the snow.
+- **Motion:** menus and the HUD move only `transform` and `opacity`; "reduce motion" is respected everywhere.
+- **Proof:** `tests/feel.test.ts`; `scripts/social-engine/moments.mjs`, run by the bot.
+- Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: a telephone, wheels, a home, clothes, a crew and what the street says (upgrade, stage E)
+
+- **What:** six systems that lean on each other: a telephone (contacts, messages, calls, jobs, bank, map), vehicles that are really driven, furniture that is placed and matters, clothes that are noticed, a crew with corners to hold, neighbours with purposes and memories of their own. Five new stories in sixteen scenes.
+- **Saves:** version 11. Versions 9 and 10 open and are given whatever came later.
+- **Determinism:** everything new draws from a second stream (`w.rng2`); a seed lives the same days in the old systems as before.
+- **Proof:** `phone`, `wheels`, `home`, `crew` and `gossip` tests; `road.mjs`, `flat.mjs` and `crew.mjs`, run by the bot.
+- Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: five ways of living, measured (upgrade, stage F)
+
+- **What:** bots live 180 days as an honest worker, a trader, a thief, a gambler and a mixture; the numbers are in `docs/social-engine/BALANCE.md` and `scripts/social-engine/balance.mjs` draws them again.
+- **Changed:** crime earns about twice as fast in the first two weeks and is paid for afterwards; hunger and neglect lead to hospital and not to the grave; small kindnesses carry a name only so far.
+- **New:** Elden, a second-hand trade on the telephone: advertisements, faults, haggling, mending, selling again.
+- **Proof:** `tests/balance.test.ts`, `tests/loops.test.ts` (no money without risk, time or work), `scripts/social-engine/elden.mjs`.
+- Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: a life on one card, and in three seconds (upgrade, stage G)
+
+- **What:** "Bir ömür Daramcık", a picture of 1080 by 1350 with the street, the friends and what is told of a life, and a film of it as a GIF under 2 MB; photo mode can hand over a moving picture too. A telephone opens its own share sheet, a desk downloads.
+- **Package:** `gifenc` 1.0.3 (MIT), pinned, bundled into its own file and fetched only when a GIF is asked for; notice in `public/games/social-engine/LICENSES.txt`.
+- **Proof:** `tests/legend.test.ts`, `scripts/social-engine/share.mjs`.
+- Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: what cannot be lost, and what cannot be broken (upgrade, stage H)
+
+- **What:** names of 1 to 40 signs in any script, sums of any size, full and empty lists: every screen is measured with the worst of them at seven sizes. Turkish endings follow how a name is said.
+- **Saves:** a full, closed or damaged store is recognised and said in words; a life can be put in a file and opened on another device; a new life never writes over the last one while there is a slot to move it to; the life is written down when the page is put away.
+- **Browsers:** the same checks run from the title page to the last card in Chromium, WebKit and Firefox (`scripts/social-engine/tour.mjs`).
+- **Drawn again:** the portraits of the women of Daramcık; names over people's heads no longer cover each other.
+- Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: played from the title page to the last card, and what that turned up
+
+- **Out of reach:** with Safari's own bars showing, the character card outgrew an iPhone's screen and its "İleri" button lay below the fold. The card keeps to the screen now and its middle scrolls. `phone.mjs` measures two more sizes and fails when a button cannot be got to.
+- **Pressing for ever:** asking one neighbour the same thing made a friend of them in a morning; paying in and drawing out taught endlessly; cats, tea and food gave spirits and strength without limit. Each has its limit for a day, and `tests/loops.test.ts` presses everything thirty times.
+- **A late guest** is no longer the player's fault: whoever is asked round sets out in time for the way they have, writes when late, and is waited for from the moment they sit down.
+- **The big button** leads on to the goal after a talk or with a full bucket, instead of offering the same thing again; a goal in progress is not swapped for another.
+- **Clothes** carry a name: whoever speaks to the player first each day takes the measure of them. All six systems of stage E now touch money, a name, time and at least two others; `tests/ties.test.ts` plays every tie.
+- **Reads better:** traits and attributes say what they do, a roll's outcome stands on a plate of its own, a neighbour one has fallen out with is no longer "just met".
+- **Looks tidier:** the pause menu is made of equal buttons in even rows; on a phone the street's name and the arrow to the goal keep clear of the cards.
+- **Measured:** five ways of living, two hundred seeds each, half a year (`docs/social-engine/BALANCE.md`), on ten machines at once: `.github/workflows/social-engine-balance.yml`, started by hand only. 772 of the lives were played on a second machine as well and came out the same to the last kuruş.
+- **Saves:** unchanged format (version 11); versions 9 and 10 open.
+- Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: the first minute on a phone, seen on the live page
+
+- **Arrow:** the arrow to the goal no longer lies over what is being said or over the first hint; on a short screen with many cards it could come out on the side the goal is not on. Its place is worked out in `ui/way.ts` now, with a test on seven sizes of screen.
+- **Big button:** while the player walks by themselves it always says "Dur". Before, a scooter that was walked past turned it into "Zorla", and a thumb landed on the page of dark deeds.
+- **Creator:** the words that say a trait is missing are no longer half under the buttons when Safari's bars are showing.
+- **Names of streets** keep clear of the cards from the first morning on; "selamlaşıyorsunuz" became "tanıdık", which fits beside a name.
+- **Proof:** `scripts/social-engine/phone.mjs` looks for each of these and fails on the previous build.
+- **Unchanged:** rules, balance, saves.
+- Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: seven blocks with names behind the street
+
+- **What:** the row of houses behind the main street has seven named blocks now (names chosen by the owner). Each has its board over the door, lit at night, and a flat for sale at the estate agent's that can be bought, moved into, let and sold. One goes in through the house in front; the player's address reads as the block's own name.
+- **Unchanged:** rents, the flats that were for sale before, saves.
+- **Proof:** `tests/sim.test.ts` buys, moves into, sleeps in and sells every one; `tests/picture.test.ts` looks for the boards.
+- Native follow-up: no.
+
+## 2026-12-23 — SOCIAL ENGINE: the whole plan written down (documents only)
+
+- **What:** `docs/social-engine/YOL_HARITASI.md` opens with a one-look summary now: where the work stands, what each package still lacks, how a new session starts. The new `docs/social-engine/PAKETLER.md` holds the detailed plan of every package from D1 to W8: what the player lives through, rules, numbers, places on the map, which code of TC SIM and Boardworld to read, how it is proved, and the sources for Turkish law, wages and prices.
+- **Owner's decision recorded:** the game is a blend of the games that inspired it, TC SIM and Boardworld above all; Daramcık first, complete, then the districts of İstanbul, then other cities. The look stays.
+- **Unchanged:** the game itself; nothing in `public/` or `src/` is touched.
+- Native follow-up: no.
+
 ## 2026-12-23 — Apartman: a year as the building's manager
 
 - **Why:** the desk was a dashboard of three cards and a grid of boxes under a small 3D map. The game is about neighbours, so every screen is now a place in one expensive old block: a story at the door, a wall of portrait doorbells, a ledger on good paper, a group chat, a green marble hall for the meeting, a fashion magazine for a wall newspaper and a school report card.

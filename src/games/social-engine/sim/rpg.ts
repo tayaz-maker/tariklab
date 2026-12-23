@@ -1,5 +1,5 @@
 import type { Attr, Player, Rpg, World } from "../core/types.ts";
-import { minuteOf } from "../core/time.ts";
+import { dayOf, minuteOf } from "../core/time.ts";
 
 // The role-playing layer: six attributes that grow with use, a character level fed by everything
 // the attributes learn, a small skill tree bought with the points each level brings, the traits
@@ -260,6 +260,17 @@ export function trainTalk(w: World, opt: string): void {
   };
   for (const [a, xp] of map[kind] ?? []) train(w, a, xp);
 }
+/** The counters where one learns by dealing, and how many dealings a day still teach something: the thirtieth is a habit. */
+const DEALS = new Set(["atm", "banka", "kuyumcu", "emlak", "ticaret", "daire", "muhtar"]);
+const LESSONS = 3;
+function lesson(p: Player, svc: string, day: number): boolean {
+  const k = `ders:${svc}`,
+    had = p.done[k] ?? 0,
+    n = Math.floor(had / 100) === day ? had % 100 : 0;
+  if (n >= LESSONS) return false;
+  p.done[k] = day * 100 + n + 1;
+  return true;
+}
 /** After an action at a counter: what changed says what was learnt. */
 export type Snap = { money: number; bank: number; racon: number; charges: number; inv: number; done: number };
 export const snap = (p: Player): Snap => ({ money: p.money, bank: p.fin.bank, racon: p.law.racon, charges: p.law.charges.length, inv: Object.values(p.inv).reduce((s, v) => s + v, 0), done: Object.values(p.done).reduce((s, v) => s + v, 0) });
@@ -268,6 +279,8 @@ export function trainService(w: World, svc: string, before: Snap): void {
     now = snap(p),
     changed = now.money !== before.money || now.bank !== before.bank || now.inv !== before.inv || now.done !== before.done || now.racon !== before.racon || now.charges !== before.charges;
   if (!changed) return;
+  // one's own money from a pocket to an account and back again teaches nobody anything
+  if ((svc === "atm" || svc === "banka") && now.inv === before.inv && now.done === before.done && Math.abs(now.money + now.bank - before.money - before.bank) < 0.01) return;
   const racon = now.racon - before.racon;
   if (racon > 0) {
     // the street pays its own wages
@@ -276,7 +289,7 @@ export function trainService(w: World, svc: string, before: Snap): void {
     if (now.charges === before.charges) train(w, "maske", 4 + racon * 2);
   }
   if (svc === "suc" && racon <= 0 && now.charges > before.charges) train(w, "sokak", 1);
-  if (svc === "atm" || svc === "banka" || svc === "kuyumcu" || svc === "emlak" || svc === "ticaret" || svc === "avukat" || svc === "daire" || svc === "muhtar") train(w, "zihin", 3);
+  if (svc === "avukat" || (DEALS.has(svc) && lesson(p, svc, dayOf(minuteOf(w))))) train(w, "zihin", 3);
   if (svc === "kumar" || svc === "ganyan" || svc === "torbaci" || svc === "silah" || svc === "gece") train(w, "sokak", 1.5);
   if (svc === "ibadet") train(w, "irade", 4);
   if (svc === "hamam" || svc === "halisaha") train(w, "beden", 4);

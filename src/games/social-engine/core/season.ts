@@ -1,4 +1,4 @@
-import { dateOf } from "./time.ts";
+import { dateOf, dayOf } from "./time.ts";
 
 /**
  * What the time of year does to the district, from the date alone: Judas trees flower from late March to
@@ -18,9 +18,17 @@ export function seasonOf(mo: number, d: number): [number, number, number, number
 
 /** Deep winter at this game minute: snow on the ground, and whatever falls from the sky is snow. */
 export const isWinter = (m: number): boolean => {
-  const { mo, d } = dateOf(m);
-  return seasonOf(mo, d)[3] > 0.5;
+  const day = dayOf(m);
+  if (day !== asked) {
+    const { mo, d } = dateOf(m);
+    asked = day;
+    winter = seasonOf(mo, d)[3] > 0.5;
+  }
+  return winter;
 };
+// it is asked at every tick of the clock and the answer changes twice a year, so the last day's is kept
+let asked = -1,
+  winter = false;
 
 // Photograph mode can show another time of year than the game's own date; both views read it from here.
 let shown: [number, number] | null = null;

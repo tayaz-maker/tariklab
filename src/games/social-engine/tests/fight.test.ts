@@ -238,3 +238,25 @@ test("the neighbourhood remembers how the stories went", () => {
   }
   assert.ok([...said].some((s) => /Nuri amca|Bakkal/.test(s)), [...said].join(" | "));
 });
+
+test("in the first week the ambulance always comes in time; after it, not always", () => {
+  /** Stopped in a back street on this day, with no strength to fight and no sense to hand it over. */
+  const stopped = (seed: number, day: number): World => {
+    const w = fresh(seed);
+    setClock(w, day, hm(1));
+    Object.assign(w.player, { x: 15, y: 6, money: 900, sleepUntil: 0 });
+    for (let i = 0; i < 4000 && !w.fight; i++) fightMinute(w, minuteOf(w));
+    w.player.rpg.attr.beden = 1;
+    w.player.stats.saglik = 9;
+    slug(w);
+    return w;
+  };
+  let ends = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const w = stopped(seed, 3);
+    assert.equal(w.over, null);
+    if (w.fight?.done === "yenildi") assert.equal(w.fight.hospital, true);
+    if (stopped(seed, 9).over) ends++;
+  }
+  assert.ok(ends > 0, "a week later the same street is as dangerous as it looks");
+});

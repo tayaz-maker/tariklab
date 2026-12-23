@@ -5,6 +5,11 @@ import { r2, tl } from "../core/money.ts";
 import { bump } from "./stats.ts";
 import { brawn, train } from "./rpg.ts";
 import { hold } from "./vice.ts";
+import { burglarOver } from "./house.ts";
+import { crewFightOver } from "./crew.ts";
+import { rnd2, rint2 } from "../core/rng.ts";
+import { rumour } from "./gossip.ts";
+import { soil } from "./wear.ts";
 import { T, tileAt, venueAt } from "../world/map.ts";
 
 // A fight, round by round. The player picks a move; the other side answers. The body is the
@@ -133,6 +138,11 @@ export function fightAct(w: World, move: Move): boolean {
     }
     say("Kolundan yakaladı.");
   }
+  // whoever stands with the player gets a blow in now and then
+  for (const id of (f.with ?? []).slice(0, 2)) if (f.hp > 0 && rnd2(w) < 0.3) {
+    f.hp -= rint2(w, 5, 9);
+    say(`${w.npcs.find((q) => q.id === id)?.title ?? "Yanındaki"} yandan girdi.`);
+  }
   if (f.hp <= 0) return end(w, "yendi");
   // the other side
   if (foeActs && !f.dazed) {
@@ -159,17 +169,17 @@ function end(w: World, how: string): true {
   f.done = how;
   const feed = (text: string) => w.feed.push({ m, text });
   if (how === "yendi") {
-    l.racon = clamp(l.racon + (f.why === "soygun" ? 5 : f.why === "cemo" ? 10 : 2), 0, 100);
+    l.racon = clamp(l.racon + (f.why === "soygun" ? 5 : f.why === "cemo" ? 10 : f.why === "kose" || f.why === "baskin" ? 6 : 2), 0, 100);
     bump(p, "guc", 0.8);
     train(w, "beden", 8);
     if (n) n.rel.player = clamp((n.rel.player ?? 0) - 55, -100, 100);
     if (f.why === "darp") bump(p, "itibar", -5);
     if (f.why === "soygun") bump(p, "itibar", 2);
     f.log.push(f.why === "soygun" ? "Soyguncu yerde kaldı; bıçağı kaldırıma düştü." : `${f.name} yerde kaldı.`);
-    feed(f.why === "soygun" ? `${p.name} gece yolunu kesen soyguncuyu yere sermiş.` : `${p.name}, ${f.name} ile kavga etmiş; ayakta kalan o olmuş.`);
+    if (f.why !== "hirsiz") feed(f.why === "soygun" ? `${p.name} gece yolunu kesen soyguncuyu yere sermiş.` : `${p.name}, ${f.name} ile kavga etmiş; ayakta kalan o olmuş.`);
   } else if (how === "yenildi") {
     bump(p, "moral", -8);
-    const dead = f.armed >= 2 && p.stats.saglik <= 4;
+    const dead = f.armed >= 2 && p.stats.saglik <= 4 && !f.early;
     if (dead) {
       w.over = `${dateText(m)} gecesi ${f.why === "soygun" ? "bir sokak soygununda" : "bir kavgada"} bıçaklanarak hayatını kaybetti.`;
       f.log.push("Kaldırım soğuktu. Sonra o da kalmadı.");
@@ -181,7 +191,7 @@ function end(w: World, how: string): true {
       f.took = lost;
     }
     f.log.push(f.took ? `Yere yığıldın. Cebinden ${tl(f.took)} eksilmiş.` : "Yere yığıldın.");
-    feed(`${p.name} ${f.why === "soygun" ? "gece soyulmuş" : "kavgada fena dayak yemiş"}; ambulans gelmiş.`);
+    feed(`${p.name} ${f.why === "soygun" ? "gece soyulmuş" : f.why === "hirsiz" ? "evine giren hırsızdan dayak yemiş" : "kavgada fena dayak yemiş"}; ambulans gelmiş.`);
     f.hospital = true;
   } else if (how === "kacti") {
     bump(p, "moral", -2);
@@ -197,7 +207,16 @@ function end(w: World, how: string): true {
   // the file: an attack the player began is an assault from the first blow; a weapon shown is its own charge
   const proof = (f.seen ? 0.8 : 0.45) + (f.dirty ? 0.08 : 0);
   if (f.why === "darp" && !f.charged) charge(w, "darp", proof, f.seen ? 14 : 8);
+  // over a corner nobody calls the police; but if one is standing there, that is another matter
+  if (f.why === "kose" && f.seen) charge(w, "darp", 0.5, 9);
   if (f.weapon) charge(w, f.weapon >= 3 && !p.inv.ruhsatli ? "silah" : "darp", f.seen ? 0.85 : 0.5, 16);
+  soil(p, 12);
+  if (f.why === "hirsiz") f.log.push(burglarOver(w, how === "yendi" || how === "korkuttu"));
+  if (f.why === "soygun" && how === "yendi") rumour(w, "cesur", "sen", `${p.name} gece yolunu kesen soyguncuyu yere sermiş.`, 4, ["cemal", "derya", "cemil", "ismet"]);
+  if (f.why === "kose" || f.why === "baskin" || f.why === "hesap") {
+    const said = crewFightOver(w, f, how);
+    if (said) f.log.push(said);
+  }
   // how the stories that led here turn out
   if (f.why === "cemo") {
     const t = (p.story.cemo ??= { at: "", wait: 0, end: "", f: {} });
@@ -237,5 +256,6 @@ export function fightMinute(w: World, m: number): void {
   if (rnd(w) >= 0.02) return;
   p.done.muggedDay = dayOf(m);
   startFight(w, { name: "Kapüşonlu biri", skill: rint(w, 3, 5), armed: 2 }, "soygun", false);
+  if (dayOf(m) < 7) w.fight!.early = true; // nobody's life ends before they have learned which streets are dark
   w.fight!.log.push("Dar sokakta biri önünü kesti. Elinde bir bıçak parlıyor: \"Cüzdan.\"");
 }
