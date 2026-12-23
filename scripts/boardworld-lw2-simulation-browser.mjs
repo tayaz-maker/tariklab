@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
-import { openBoardworldTab } from "./boardworld-browser-navigation.mjs";
+import { chooseBoardworldDistrict, openBoardworldTab, revealBoardworldControl } from "./boardworld-browser-navigation.mjs";
 
 const server = createStaticGameServer(process.argv[2] ?? "public");
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -20,13 +20,8 @@ const enterprise = () => openBoardworldTab(page, "enterprise");
 const districtId = "istanbul:umraniye";
 
 async function click(id) {
-  const button = buttonFor(id);
+  const button = await revealBoardworldControl(buttonFor(id));
   assert.equal(await button.count(), 1, `missing action ${id}`);
-  const ancestors = button.locator("xpath=ancestor::details");
-  for (let i = (await ancestors.count()) - 1; i >= 0; i--) {
-    const outer = ancestors.nth(i);
-    if ((await outer.getAttribute("open")) === null) await outer.locator(":scope > summary").click();
-  }
   assert.equal(await button.isEnabled(), true,
     `${id}: ${await button.locator("xpath=ancestor::article[1]").innerText()}`);
   await page.evaluate((id) => {
@@ -58,9 +53,8 @@ async function selectMapDestination(page, id) {
     id.startsWith('district:travel:') ? id.slice('district:travel:'.length) :
     id.startsWith('travel:') ? id.slice('travel:'.length) : null;
   if (target) {
-    const node=page.locator(`[data-world-district="${target}"]`).first();
-    assert.ok(await node.count(),`map exposes ${target}`);
-    await node.click();
+    assert.ok(await page.locator(`[data-world-district="${target}"]`).count(),`map exposes ${target}`);
+    await chooseBoardworldDistrict(page,target);
   }
 }
 async function worldAction(id) {

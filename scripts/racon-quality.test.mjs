@@ -51,3 +51,25 @@ test('cash outlook includes investment, lawyer, front and succession wage multip
  assert.ok(g.ev('drawKasa()').includes('gider ₺'+expected));assert.match(g.ev('drawKasa()'),/Yatırım geliri ₺1.200/);
  paper(g);g.ev('UI.inboxId="quality-paper";');assert.match(g.ev('drawOlaylar()'),/choice-cost.*2.500/);
 });
+test('a weekly plan lapses with its week and cannot be saved up',()=>{
+ const g=game();const waiting=()=>g.ev('S.inbox.filter(function(x){return x.kind==="hazirlik"&&!x.kapali;}).map(function(x){return x.week;}).join()');
+ g.ev('S.week=2;S.day=1;S.flags.hazirlikHafta=0;haftalikHazirlik();');assert.equal(waiting(),'2');
+ g.ev('S.week=3;haftalikHazirlik();haftalikHazirlik();');assert.equal(waiting(),'3');
+ g.ev('var p=S.inbox.filter(function(x){return x.kind==="hazirlik";})[0];act("hazirlik",{id:p.id,tip:"kahve"});');assert.equal(waiting(),'');
+});
+test('the calendar opens the next waiting entry and marks the dead with nothing but their stamp',()=>{
+ const g=game();g.ev('S.calendar=[];S.day=3;UI.calId=null;pushCal({week:S.week,day:2,strip:"yukumluluk",title:"Dünkü söz",body:"geçti"});pushCal({week:S.week,day:6,strip:"randevu",title:"Cumartesi",body:"sonra"});pushCal({week:S.week,day:5,strip:"yukumluluk",title:"Cuma sözü",body:"önce"});');
+ assert.match(g.ev('drawTakvim()'),/id="takvim-kagit">.*Cuma sözü/);
+ g.ev('UI.calId=S.calendar[1].id;');assert.match(g.ev('drawTakvim()'),/id="takvim-kagit">.*Cumartesi/);
+ g.ev('S.men[0].kus=true;');assert.match(g.ev('drawAdamlar()'),/kuskun/);
+ g.ev('S.men[0].durum="olu";');assert.doesNotMatch(g.ev('drawAdamlar()'),/kuskun/);
+});
+test('an empty desk says so and leads on',()=>{
+ const g=game();g.ev('S.inbox=[];UI.inboxId="";');const html=g.ev('drawOlaylar()');
+ assert.match(html,/Masa temiz\./);assert.match(html,/data-act="nav" data-id="isler"/);assert.match(html,/data-act="nav" data-id="harita"/);
+});
+test('used-up errands are said once at the top of the life screen',()=>{
+ const g=game();assert.match(g.ev('drawHayat()'),/class="hak">.*Bugün 2 kişisel işin kaldı/);
+ g.ev('S.flags.personalDay=today();S.flags.personalUsed=2;');const html=g.ev('drawHayat()');
+ assert.match(html,/class="hak bitti">/);assert.equal(html.split('Bugünün iki kişisel işi tamam').length,2);
+});

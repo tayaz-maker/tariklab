@@ -4,7 +4,7 @@ import {mkdirSync} from 'node:fs';
 import {resolve, join} from 'node:path';
 import {chromium} from 'playwright';
 import {createStaticGameServer} from './static-game-server.mjs';
-import {openBoardworldTab} from './boardworld-browser-navigation.mjs';
+import {chooseBoardworldDistrict, openBoardworldTab, revealBoardworldControl, selectBoardworldLanguage} from './boardworld-browser-navigation.mjs';
 
 const evidence = resolve(process.env.RUNNER_TEMP || 'work', 'screenshots/boardworld-ds3-stories');
 mkdirSync(evidence,{recursive:true});
@@ -17,12 +17,8 @@ const page = await context.newPage();
 const errors=[]; page.on('pageerror',e=>errors.push(e.message));
 const inspect=()=>page.evaluate(()=>window.boardworldInspect());
 async function action(id) {
-  const button=page.locator(`[data-action="${id}"]`).first();
+  const button=await revealBoardworldControl(page.locator(`[data-action="${id}"]`));
   assert.equal(await button.count(),1,`action is rendered: ${id}`);
-  const ancestors=button.locator('xpath=ancestor::details');
-  for (let i=await ancestors.count()-1;i>=0;i--) {
-    const d=ancestors.nth(i); if (await d.getAttribute('open')===null) await d.locator(':scope > summary').click();
-  }
   assert.equal(await button.isEnabled(),true,`${id}: ${await button.locator('xpath=ancestor::article[1]').innerText().catch(()=> '')}`);
   await page.evaluate(expected=>{window.__journeyDone=null; const done=e=>{if(e.detail?.id===expected){removeEventListener('boardworld:action-complete',done);window.__journeyDone=e.detail;}}; addEventListener('boardworld:action-complete',done);},id);
   await button.click();
@@ -54,9 +50,8 @@ async function selectMapDestination(page, id) {
     id.startsWith('district:travel:') ? id.slice('district:travel:'.length) :
     id.startsWith('travel:') ? id.slice('travel:'.length) : null;
   if (target) {
-    const node=page.locator(`[data-world-district="${target}"]`).first();
-    assert.ok(await node.count(),`map exposes ${target}`);
-    await node.click();
+    assert.ok(await page.locator(`[data-world-district="${target}"]`).count(),`map exposes ${target}`);
+    await chooseBoardworldDistrict(page,target);
   }
 }
 async function waitUntilEnabled(id) {
@@ -90,7 +85,8 @@ try {
   const story=page.locator('details').filter({has:page.locator('[data-action="story:help:resident:ankara:0"]')}).last();
   assert.ok(await story.count());
   for(const language of ['tr','en','pl']) {
-    await page.locator('[data-game-language]').selectOption(language);
+    await selectBoardworldLanguage(page,language);
+    await page.waitForFunction(lang=>document.documentElement.lang===lang,language);
     await world();
     const detail=page.locator('details').filter({has:page.locator('[data-action="story:help:resident:ankara:0"]')}).last();
     if(await detail.getAttribute('open')===null) await detail.locator(':scope > summary').click();

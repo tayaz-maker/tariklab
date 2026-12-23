@@ -1,4 +1,5 @@
-// Bounded Racon map acceptance: real actions, actual WebGL loss, six viewports/modes.
+// Bounded Racon map acceptance: real actions, actual WebGL loss, six viewports/modes
+// for the plain map, then the living block (3D) on a desktop and a phone.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
@@ -22,6 +23,8 @@ const types = {
   ".json": "application/json",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
 };
 const server = createServer(async (req, res) => {
   try {
@@ -57,6 +60,22 @@ const go = async () => {
   await page.locator("#btn-devam").click();
   await page.locator(".rm-node").first().waitFor();
 };
+// Only the map's own surface counts: the page also carries small decorative canvases.
+const PLAIN = ".rm-gpu canvas",
+  LIVING = "canvas.mh-tuval";
+const nav = async (id) => {
+  const b = page.locator(`[data-act="nav"][data-id="${id}"]`).first();
+  if (!(await b.isVisible())) await page.locator('[data-act="navdetay"]').click();
+  await b.click();
+};
+/** How the player wants to see the block; the game itself decides when nothing is stored. */
+const view = (kip) => [
+  (kip) => {
+    if (!localStorage.getItem("tariklab::racon:gorunum"))
+      localStorage.setItem("tariklab::racon:gorunum", JSON.stringify({ kip }));
+  },
+  kip,
+];
 async function layout(scenario, phase) {
   const m = await page.evaluate(() => {
     const stage = document.querySelector("#stage"),
@@ -67,7 +86,7 @@ async function layout(scenario, phase) {
       stageWidth: stage.clientWidth,
       stageScroll: stage.scrollWidth,
       nodes: document.querySelectorAll(".rm-node").length,
-      canvas: document.querySelectorAll("canvas").length,
+      canvas: document.querySelectorAll(".rm-gpu canvas, canvas.mh-tuval").length,
       renderer: root?.dataset.renderer,
       renderMs: Number(root?.dataset.renderMs) || 0,
       small: [...document.querySelectorAll(".rm-node")].filter(
@@ -117,6 +136,7 @@ try {
         },
         { fixture, mode },
       );
+      await ctx.addInitScript(...view("sade"));
       page = await ctx.newPage();
       page.setDefaultTimeout(12000);
       page.on("pageerror", (e) => errors.push({ scenario, error: String(e) }));
@@ -125,7 +145,7 @@ try {
       });
       const start = performance.now();
       await page.goto(`${origin}/games/racon/index.html`);
-      assert.equal(await page.locator("canvas").count(), 0, "menu does not eagerly load Pixi");
+      assert.equal(await page.locator(PLAIN).count(), 0, "menu does not eagerly load Pixi");
       await go();
       await page.waitForFunction(
         (mode) => document.querySelector(".rm-surface")?.dataset.renderer === mode,
@@ -173,9 +193,9 @@ try {
       await page.setViewportSize({ width: 720, height: 390 });
       await layout(scenario, "landscape");
       await page.setViewportSize({ width, height: width === 1440 ? 960 : 844 });
-      await page.locator('[data-act="nav"][data-id="kasa"]').click();
-      assert.equal(await page.locator("canvas").count(), 0, "screen exit cleans up");
-      await page.locator('[data-act="nav"][data-id="harita"]').click();
+      await nav("kasa");
+      assert.equal(await page.locator(PLAIN).count(), 0, "screen exit cleans up");
+      await nav("harita");
       if (mode === "pixi") {
         await page.waitForFunction(
           () => document.querySelector(".rm-surface")?.dataset.renderer === "pixi",
@@ -205,19 +225,23 @@ try {
         await page.waitForFunction(
           () => document.querySelector(".rm-surface")?.dataset.renderer === "svg",
         );
-        assert.equal(await page.locator("canvas").count(), 0);
+        assert.equal(await page.locator(PLAIN).count(), 0);
         await layout(scenario, "actual-context-loss");
       }
-      await page.locator('[data-act="rm-light"]').click();
-      assert.equal(await page.locator("canvas").count(), 0);
-      await layout(scenario, "lightweight");
+      if (mode === "svg") {
+        // asking for the living block on a device without WebGL must leave the plain map standing
+        await page.locator('[data-act="rm-light"]').click();
+        await page.locator(".rm-node").first().waitFor();
+        assert.equal(await page.locator(LIVING).count(), 0);
+        await layout(scenario, "no-webgl-stays-plain");
+      }
       const current = (await saved()).ag;
       await page.locator('.top [data-act="menu"]').click();
-      assert.equal(await page.locator("canvas").count(), 0);
+      assert.equal(await page.locator(PLAIN).count(), 0);
       await go();
       assert.deepEqual((await saved()).ag, current);
       await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide")));
-      assert.equal(await page.locator("canvas").count(), 0);
+      assert.equal(await page.locator(PLAIN).count(), 0);
       await page.evaluate(() =>
         window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
       );
@@ -226,8 +250,199 @@ try {
       await page.screenshot({ path: `${out}/${scenario}-final.png` });
       await ctx.close();
     }
+  for (const width of [1440, 390]) {
+    const scenario = `living-${width}`;
+    if (only && only !== scenario) continue;
+    const ctx = await browser.newContext({
+      viewport: { width, height: width === 1440 ? 900 : 844 },
+      deviceScaleFactor: 1,
+      isMobile: width < 500,
+      hasTouch: width < 500,
+    });
+    await ctx.addInitScript((fixture) => {
+      if (localStorage.getItem("racon-test-initialized")) return;
+      localStorage.setItem("tariklab::racon:1", JSON.stringify(fixture));
+      localStorage.setItem("tariklab::racon:active", "1");
+      localStorage.setItem("racon-test-initialized", "1");
+    }, fixture);
+    await ctx.addInitScript(...view("canli"));
+    page = await ctx.newPage();
+    page.setDefaultTimeout(40000); // software WebGL draws a frame in a second or so
+    page.on("pageerror", (e) => errors.push({ scenario, error: String(e) }));
+    page.on("console", (m) => {
+      if (m.type() === "error") errors.push({ scenario, error: m.text() });
+    });
+    const ready = () => page.waitForFunction(() => document.querySelector("#mahalle")?.dataset.hazir === "1");
+    const wide = async (phase) => {
+      const m = await page.evaluate(() => {
+        const stage = document.querySelector("#stage");
+        return {
+          kip: document.querySelector("#app").dataset.kip,
+          scroll: document.documentElement.scrollWidth - innerWidth,
+          stageScroll: stage.scrollWidth - stage.clientWidth,
+          canvas: document.querySelectorAll("canvas.mh-tuval").length,
+          plates: [...document.querySelectorAll(".rm-node")].map((n) => {
+            const r = n.getBoundingClientRect();
+            return [Math.round(r.width), Math.round(r.height)];
+          }),
+        };
+      });
+      assert.ok(m.scroll <= 1 && m.stageScroll <= 1, JSON.stringify(m));
+      assert.equal(m.canvas, 1, "one living surface behind every screen");
+      results.push({ scenario, phase, ...m });
+      return m;
+    };
+    const start = performance.now();
+    await page.goto(`${origin}/games/racon/index.html`);
+    await ready();
+    results.push({ scenario, phase: "startup", ms: performance.now() - start });
+    assert.equal((await wide("menu")).kip, "menu");
+    await page.locator("#btn-devam").click();
+    await page.waitForFunction(() => document.querySelectorAll("#mahalle .rm-node").length === 6);
+    const open = await wide("open");
+    assert.equal(open.kip, "harita");
+    assert.ok(open.plates.every(([w, h]) => w >= 44 && h >= 44), JSON.stringify(open.plates));
+    assert.equal(await page.locator(".rm-surface").getAttribute("data-renderer"), "3b");
+    if (width === 1440) {
+      // the title and its line of help stay readable: plates step aside, also when the block is turned
+      for (const turn of ["", "sag", "sol", "sol"]) {
+        if (turn) await page.locator(`[data-act="mh-kamera"][data-id="${turn}"]`).click();
+        await page.waitForTimeout(700);
+        const title = await page.evaluate(() => {
+          const range = document.createRange();
+          const lines = [...document.querySelectorAll("#stage .harita-bas > *")].map((e) => {
+            range.selectNodeContents(e);
+            return range.getBoundingClientRect();
+          });
+          const hides = (n) => {
+            const r = n.getBoundingClientRect();
+            return lines.some(
+              (t) => r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top,
+            );
+          };
+          return {
+            lines: lines.length,
+            covered: [...document.querySelectorAll("#mahalle .rm-node")].filter(hides).map((n) => n.dataset.id),
+          };
+        });
+        assert.deepEqual(title, { lines: 2, covered: [] });
+      }
+    }
+    // a real pointer reaches the block under the page: a plate opens its file, the ground can be
+    // dragged, and the buttons on the panels stay on top
+    const plates = () =>
+      page.locator("#mahalle .rm-node").evaluateAll((list) =>
+        list.map((n) => {
+          const r = n.getBoundingClientRect();
+          return Math.round(r.left) + Math.round(r.top) * 10000;
+        }),
+      );
+    const plate = page.locator('.rm-node[data-id="st_fener"]');
+    if (width < 500) await plate.tap();
+    else await plate.click();
+    await page.locator("#ag-h", { hasText: "Son Kepenk" }).waitFor();
+    await page.waitForTimeout(700);
+    const still = await plates();
+    const ground = await page.evaluate(() => {
+      for (let y = 120; y < innerHeight - 60; y += 12)
+        for (let x = 40; x < innerWidth - 40; x += 12) {
+          const free = [0, 40, 80].every(
+            (d) => document.elementFromPoint(x + d, y)?.className === "mh-tuval",
+          );
+          if (free) return { x, y };
+        }
+      return null;
+    });
+    assert.ok(ground, "some ground of the block is free to touch");
+    await page.mouse.move(ground.x, ground.y);
+    await page.mouse.down();
+    await page.mouse.move(ground.x + 30, ground.y, { steps: 3 });
+    await page.mouse.move(ground.x + 80, ground.y, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForTimeout(700);
+    assert.notDeepEqual(await plates(), still, "dragging the ground turns the block");
+    await page.locator('[data-act="rm-layer"][data-id="trust"]').click();
+    await page.locator('[data-act="ag-sec"][data-kind="yatirim"]').click();
+    // a plate is an ordinary button: keyboard, focus and the street file work as on the plain map
+    await page.locator('.rm-node[data-id="st_aksem"]').focus();
+    await page.keyboard.press("Enter");
+    await page.locator("#ag-h", { hasText: "Bakır Eşik" }).waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.id), "st_aksem");
+    for (const layer of ["trust", "risk", "resource", "favor", "control"])
+      await page.locator(`[data-act="rm-layer"][data-id="${layer}"]`).evaluate((b) => b.click());
+    const before = await saved();
+    await page.locator('[data-act="ag-sec"][data-kind="yatirim"]').evaluate((b) => b.click());
+    await page.locator('[data-act="ag"][data-kind="yatirim"]').evaluate((b) => b.click());
+    const after = await saved();
+    assert.ok(after.kasa < before.kasa && after.ag.orders.length === 1, "the decision is taken from the living map");
+    await page.screenshot({ path: `${out}/${scenario}-map.png` });
+    await nav("kasa");
+    assert.equal((await wide("behind-a-screen")).kip, "bant");
+    await page.screenshot({ path: `${out}/${scenario}-band.png` });
+    // people on the street may talk, but a bubble covers neither the header, nor the title, nor a street plate
+    let spoken = 0;
+    for (const id of width === 1440 ? ["olaylar", "hayat", "harita"] : ["olaylar", "adamlar", "hayat"]) {
+      await nav(id);
+      await page
+        .waitForFunction(() => document.querySelector(".mh-agiz").style.display !== "none", null, { timeout: 15000 })
+        .catch(() => {});
+      const talk = await page.evaluate(async () => {
+        // the title slides in when a screen opens; it is measured where it comes to rest
+        await Promise.all([...document.querySelectorAll("#stage h1")].flatMap((e) => e.getAnimations()).map((a) => a.finished));
+        document.querySelectorAll(".cl-pulse,.cl-band").forEach((e) => e.remove());
+        window.TarikCanlilik.talkNow();
+        const bubble = document.querySelector(".cl-bubble");
+        if (!bubble) return null;
+        bubble.style.animation = "none";
+        const range = document.createRange(),
+          r = bubble.getBoundingClientRect();
+        const words = [...document.querySelectorAll("#stage :is(.ust,.harita-bas) > *")].map((e) => {
+          range.selectNodeContents(e);
+          return range.getBoundingClientRect();
+        });
+        const parts = [...document.querySelectorAll(".top :is(.ust-dugme,.brand,.meta > *,.btn),#mahalle .rm-node")].map((e) =>
+          e.getBoundingClientRect(),
+        );
+        return {
+          inside: r.left >= 0 && r.right <= innerWidth,
+          covered: [...words, ...parts].filter(
+            (t) => t.width && r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top,
+          ).length,
+        };
+      });
+      if (!talk) continue;
+      spoken += 1;
+      assert.deepEqual(talk, { inside: true, covered: 0 }, `${scenario}: bubble on ${id}`);
+    }
+    assert.ok(spoken > 0, "somebody speaks on at least one screen");
+    results.push({ scenario, phase: "speech", spoken });
+    // losing the graphics card must never cost the player the map
+    await nav("harita");
+    await page.evaluate(() => {
+      const gl = document.querySelector("canvas.mh-tuval").getContext("webgl2");
+      gl.getExtension("WEBGL_lose_context").loseContext();
+    });
+    await page.locator("#rm-map-host .rm-node").first().waitFor();
+    assert.equal(await page.locator(LIVING).count(), 0);
+    await layout(scenario, "context-loss-falls-back");
+    assert.deepEqual((await saved()).ag, after.ag);
+    // the plain map is also a choice, and the choice stays
+    await page.reload();
+    await ready();
+    await page.locator("#btn-devam").click();
+    await page.waitForFunction(() => document.querySelectorAll("#mahalle .rm-node").length === 6);
+    await page.locator('[data-act="rm-light"]').evaluate((b) => b.click());
+    await page.locator("#rm-map-host .rm-node").first().waitFor();
+    assert.equal(await page.locator(LIVING).count(), 0);
+    await page.reload();
+    await go();
+    assert.equal(await page.locator(LIVING).count(), 0, "plain view is remembered");
+    await layout(scenario, "plain-by-choice");
+    await ctx.close();
+  }
   if (!only) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(...view("sade"));
     page = await ctx.newPage();
     page.setDefaultTimeout(12000);
     page.on("pageerror", (e) => errors.push({ scenario: "new-game", error: String(e) }));
@@ -241,7 +456,7 @@ try {
     await page.locator('[data-act="origin"][data-id="koy"]').click();
     for (let i = 0; i < 5 && (await page.locator("#menu-night").isVisible()); i++)
       await page.locator("#menu-night button").first().click();
-    await page.locator('[data-act="nav"][data-id="harita"]').click();
+    await nav("harita");
     await page.locator(".rm-node").first().waitFor();
     assert.equal((await saved()).kind, "racon_v1");
     await layout("new-game", "first-map");
@@ -266,16 +481,16 @@ try {
     const request = page.waitForRequest((r) => r.url().includes("/vendor/pixi/"));
     await go();
     await request;
-    await page.locator('[data-act="nav"][data-id="kasa"]').click();
+    await nav("kasa");
     await page.waitForTimeout(350);
     assert.equal(vendorRequested, true);
     assert.equal(
-      await page.locator("canvas").count(),
+      await page.locator(PLAIN).count(),
       0,
       "cancelled lazy renderer never leaves a canvas",
     );
     await page.unroute("**/vendor/pixi/*.mjs");
-    await page.locator('[data-act="nav"][data-id="harita"]').click();
+    await nav("harita");
     await page.waitForFunction(
       () => document.querySelector(".rm-surface")?.dataset.renderer === "pixi",
     );

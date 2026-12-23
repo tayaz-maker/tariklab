@@ -7,7 +7,7 @@ import {createHash} from "node:crypto";
 import {resolve} from "node:path";
 import {chromium} from "playwright";
 import {createStaticGameServer} from "./static-game-server.mjs";
-import {openBoardworldTab} from "./boardworld-browser-navigation.mjs";
+import {openBoardworldTab, revealBoardworldControl} from "./boardworld-browser-navigation.mjs";
 import {getActions,loadExpansionRuntime} from "../public/games/tc-sim-boardworld/engine.mjs";
 await loadExpansionRuntime();
 const root=process.argv[2]||"public",out=resolve(process.env.RUNNER_TEMP||"../../work","screenshots/boardworld-professional");
@@ -21,10 +21,7 @@ const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion
 page.on("pageerror",e=>errors.push(e.message));
 const snap=()=>page.evaluate(()=>window.boardworldInspect());
 let skipRoutineAt=-1;
-async function reveal(control){
-  const folds=control.locator('xpath=ancestor::details[not(@open)]');
-  for(let i=await folds.count()-1;i>=0;i--)await folds.nth(i).locator(':scope > summary').click();
-}
+const reveal=revealBoardworldControl;
 async function choose(action,before){
   const id=action.id,policy=id.startsWith("policy:")&&!id.startsWith("policy:day:"),selector=policy?`[data-policy-field="${id.split(":")[1]}"]`:`[data-action="${id}"]`;
   let button=page.locator(selector).first();

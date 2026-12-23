@@ -830,7 +830,10 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     return adC.measureText(metin).width / 100;
   }
   const DILIM = 32;
-  /** adlar: [{ metin, yazi, boy (em, birim), ek (em), noktalar: [[x, y]...], renk [r,g,b,a], hale [r,g,b,a], enAz?, enCok? }] */
+  /**
+   * adlar: [{ metin, yazi, boy (em, birim), ek (em), noktalar: [[x, y]...], renk [r,g,b,a], hale [r,g,b,a], enAz?, enCok?,
+   * gor? }]. `gor.alfa` çağıranın elindedir (arayüz kutusunun altında kalan ad silinir) ve her karede okunur.
+   */
   function adlar(l) {
     for (const a of adListesi) {
       gl.deleteVertexArray(a.v);
@@ -878,7 +881,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     const gir = Math.min(1, Math.max(0, (px - (a.enAz ?? 7.5)) / 2.5));
     const [c0, c1] = a.enCok ?? [90, 170];
     const cik = 1 - Math.min(1, Math.max(0, (px - c0) / (c1 - c0)));
-    return gir * cik * (a.alfa ?? 1);
+    return gir * cik * (a.alfa ?? 1) * (a.gor?.alfa ?? 1);
   };
   function adlariCiz() {
     const u = kullan(PR.ad);

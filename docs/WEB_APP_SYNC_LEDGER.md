@@ -2398,6 +2398,61 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/fetret-kayit-tasi.test.mjs`, `scripts/fetret-kayit-tasi-browser.mjs` (Chromium in CI through `fetret-browser.mjs`; WebKit with `--motor webkit`), slow-browser case in `scripts/fetret-harita-tuval-browser.mjs`.
 - Native follow-up: yes, if FETRET gets a standalone build (code import and export).
 
+## 2026-12-23 — HANEDANIAN: a new game under the same name
+
+- **What:** the settlement and queue game is replaced by a turn-based dynasty game. One turn is a year, a campaign a hundred years. The aim is on the screen all the time: 28 of the 54 votes of the Kurultai, held for three years. Forty-two provinces with real borders on a generated country map, seven rival houses, a family that is born, marries, ages and dies (faces are inherited), marches with the true odds shown, envoys, secret work, 50 written events with their consequences listed, land for relatives, three levels, a saga that can be kept, an ending for the win and for each way to lose.
+- **Why:** the old map generator drew vertical stripes, a campaign was 1,700 to 2,400 orders with an hour of pure waiting, and it could not be lost.
+- **Texts:** Turkish, English and Polish, about 1,200 sentences each, written by hand in the game folder; the game left the body translation layer and the liveliness layer.
+- **Saves:** new database `tariklab-hanedanian-2`. Saves of the first edition are neither read into the game nor deleted; the first screen offers them as a file. A browser that has the first edition installed switches to the new game by itself on the next visit.
+- **Self-contained:** no shared runtime, no PixiJS; fonts Alegreya and Alegreya Sans (OFL 1.1) in the folder. Silent.
+- **Unchanged:** route, title, icon position and card text on the portal; the original HANEDAN (`legacy.html`) and its saves; all other games.
+- **Proof:** `node --test scripts/hanedanian-*.test.mjs`, `hanedanian-browser.mjs` (two desktops, two phones, languages, offline, damaged save), `hanedanian-quality-browser.mjs` (14 sizes on the built site), campaign probe on 24 countries and three levels, a real upgrade from the installed first edition.
+- Native follow-up: yes, if HANEDANIAN gets a standalone build (it is a different game now).
+
+### 2026-12-23 — HANEDANIAN publication note (#473)
+
+- Workers Builds refused main `c73ec8fc` (#473): several sessions' test runs shared the machines, and the exact-main `ci.yml` run finished a minute after the build's 15-minute wait. It passed afterwards, as did `tc-job-start-outcome` and `boardworld-quality`. `1e9d314d` (#478, ADDICTED) had been refused the same way before it. This docs-only merge publishes that verified tree with both. No code changed; the release guard still requires this exact SHA's runs to pass.
+
+## 2026-12-23 — Shared liveliness layer: the news card finds free ground on phones
+
+- **What:** on phones (up to 640 px wide, or a touch screen up to 500 px high) the small "right now" card looks for the free place nearest to its usual corner: nothing that is pressed (buttons, links, fields, tabs, menus, anything with a hand cursor) and no words under it. It may become narrower for that. Without room it is not shown and tries again a few seconds later.
+- **While it stands:** it fades in where it is instead of sliding over its neighbours, and leaves when the page scrolls, turns or opens something under it.
+- **Why:** at 390×844 the old corner covered a button or a menu on 76 of 155 screens of Racon, TC SIM, Boardworld, Apartman and Son Köy, and words on 130 (measured before Racon's new interface, which moved its own card under the top bar the same day).
+- **Unchanged:** every wider screen (same corner, size and look, compared point by point at 768, 1024, 1280 and 1920), the lines, how often they come at a desk, all game files.
+- **Files:** `public/games/shared/canlilik/motor.js`; new `scripts/canlilik-haber-browser.mjs` with its workflow `canlilik-haber`, two tests in `canlilik.test.mjs`.
+- **Proof:** 217 screens of the six games at 390×844, Racon with its new interface, and the same tour at 360×640, 320×568 and 844×390: no control, menu or word covered; card shown on 187 of the 217.
+
+## 2026-12-23 — HANEDANIAN: it feels right under a finger
+
+- **What:** only the way the game answers a finger; no rule, text or save changed.
+- **Tap:** no grey flash. Every hover look now lives in one `(hover: hover) and (pointer: fine)` block, so nothing stays lit after the finger is gone. In its place every button has a pressed look of its own, the same one everywhere.
+- **Long press:** button labels, the bar above the map, the tabs and the family row are not selected and open no callout. The words of the story stay selectable.
+- **Map:** a finger may tremble 12 px before a tap becomes a drag (a mouse 5 px), measured from the first touch. Phones without `roundRect` (iOS 15 and older) draw plain boxes behind the odds instead of stopping.
+- **Zoom:** never blocked; the text field for saves is 16 px so iOS does not zoom by itself.
+- **Proof:** `hanedanian-ui.test.mjs` (rules), `hanedanian-browser.mjs` (a real tap: nothing stays lit, a trembling finger still picks the province). Only a phone can confirm the grey flash, the long press and the feel of the press.
+- Native follow-up: no.
+
+## 2026-12-23 — HANEDANIAN: five short scenes
+
+- **What:** the year that passes (light goes over the country, the year is named), a province that changes hands (the new colour spreads from the side it was taken from to its town), a death (the card loses its colour and sinks, the family closes the gap), a crown that leaves the old head and lands on the new one, and the Kurultai (every vote travels to the Altın Otağ and is counted).
+- **Nobody waits:** the screen is final the moment a button is pressed and the scene plays over it; only the next window waits for the end. Any touch or key ends the scene and still does its work. If a window was due, that same touch presses nothing in it.
+- **Cost:** no library. On the page only `transform` and `opacity` move; on the map the new country is painted once, off screen, and uncovered. At a processor four times slower the middle frame stays at 16.7 ms.
+- **Reduced motion:** no scene at all, windows open at once.
+- **Unchanged:** rules, texts, saves. The old year banner is gone.
+- **Proof:** `hanedanian-ui.test.mjs` (kinds of movement), `hanedanian-browser.mjs` (each scene moves, costs at most three paintings of the map, ends at a touch; fast taps on "End the year" lose nothing; reduced motion).
+- Native follow-up: no.
+
+## 2026-12-23 — HANEDANIAN: a card and a film of the finished campaign
+
+- **What:** the last window opens "Share your story": a card (1080×1350 PNG: last map, ending, votes and provinces, every ruler with the years of the reign, the map code) and "A hundred years of my house" (480×600 GIF: one picture a year with that year's borders, the year, the ruler and a bar of votes that fills towards the crown; the last picture is the ending). For a win and for every way to lose.
+- **Out:** share menu where the device takes the file, download everywhere; a share menu that refuses the file ends in a download. Drawn on the device, nothing is uploaded, works offline.
+- **Save:** each yearly row of `history` now also keeps the owners (`o`, one letter per province) and the ruler (`r`); about 5 KB in a hundred years. Schema 2 stays: older rows remain valid, a film starts at the first year on record, and a campaign that ended before the record has a card and says why it has no film.
+- **Weight:** `share.js` and `gifenc-1.0.3.esm.js` are requested only when somebody asks; the installed copy keeps them for offline play. Films measured between 0.2 and 0.8 MB; above 2 MB the film would shrink.
+- **Third party:** gifenc 1.0.3 (MIT, Matt DesLauriers), unmodified, SHA-256 pinned in `hanedanian-ui.test.mjs`, licence beside it. Register row A051.
+- **Proof:** `hanedanian-share.test.mjs`, `hanedanian-browser.mjs` (card and film read by the browser's own decoder; share menu, refused menu, download, older save, offline, language), looked at in Chromium, WebKit and Firefox.
+
+- Native follow-up: no.
+
 ## 2026-12-22 — ADDICTED source added to the repository
 
 - **What:** the game source, build script, simulator, tests and audit tools now live in `src/games/addicted/`. Until now only the built file `public/games/addicted/index.html` was here.
@@ -2440,6 +2495,49 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/fetret-harita-kabartma.test.mjs`, `scripts/fetret-harita-kabartma-browser.mjs` (desktop, phone, three languages, flat fallback, context loss), `scripts/fetret-harita-tuval-browser.mjs`, the FETRET browser games and the phone matrix in TR, EN and PL.
 - Native follow-up: yes, if FETRET gets a standalone build (needs WebGL2 in the web view, or it shows the flat map).
 
+## 2026-12-23 — FETRET: the clock no longer freezes the map
+
+- **What:** game days are computed ahead in a web worker (`arayuz/gun-isci.js`, logic in `gun-zinciri.js`) and the page only adopts the finished day; the news, the map, the brother strip and the side panel refresh in separate frames (`arayuz/v2/is-kuyrugu.js`). The search for country name positions runs in its own worker (`arayuz/kabartma/ad-isci.js`).
+- **Panel:** patched in place (only changed rows), at most every 0.9 s while the clock runs, not drawn at all while the phone drawer is closed.
+- **Autosave:** written when the browser is idle; every reader and the page-hide handler write the pending save first.
+- **Measured on a MacBook with an M2, 3D map:** at clock speed 3 the longest frame went from 65 ms to 21 ms, at top speed from 194 ms to 75-99 ms (what is left are decision windows opening).
+- **Unchanged:** game rules and outcomes (day-by-day identical states are tested for all four princes), saves, save format, texts, sound (none). Without workers, or with `?isci=0`, the old path runs.
+- **Proof:** `scripts/fetret-gun-zinciri.test.mjs`, `scripts/fetret-akicilik-browser.mjs` (in CI).
+- Native follow-up: yes, if FETRET gets a standalone build (the web view must allow module workers, or the old path runs).
+
+## 2026-12-23 — FETRET: new opening screens and a new game interface
+
+- **What:** the default interface of `public/games/fetret/` has a new look and layout, in Turkish, English and Polish. The map is the brightest thing on the screen; everything around it is dark plum with thin gold lines, and parchment is kept for documents that are read (event text, chronicle, final report). Files: `tasarim/gece.css` and `arayuz/v2/{acilis,oyun,icerik,pencere}.css`.
+- **Opening:** the cover fills the screen and, with a graphics card, moves gently (banners, clouds, a lantern; it dawns over "Alternative History"). With a saved game one button continues it. The four princes share one screen with a small map of who starts where.
+- **Game:** one top row on wide screens (prince, seven numbers, clock, menu), ten tabs in a rail on the right, a side panel that can be closed, rivals with portraits under the map. At 1440x900 the map is 10% larger with the panel open and 55% larger with it closed. The decision window shows the uncropped scene, the text on paper and the choices beside it; phones get full-page windows.
+- **Fixed:** on "Alternative History" the prince screen showed the provinces, troops and money of the historical start; it now shows the start of the chosen scenario.
+- **Fonts and art:** Alegreya and Alegreya Sans (OFL 1.1, self-hosted) replace Spectral and Cormorant in the new interface; painted icons are drawn as gold inlay from the same drawings; the walnut window frame, the corner ornament and the divider were removed. Register rows A027, A039, A045, A046.
+- **Unchanged:** game rules, event texts, saves and save format, map, sound (none), the old interface at `?v2=0`, `?harita=v3` and `?harita=v2`.
+- **Proof:** `scripts/fetret-tasarim.test.mjs` (contrast of the night theme), `scripts/fetret-arayuz-v2.test.mjs`, `scripts/fetret-arayuz-v2-browser.mjs` (four full games, every text over the cover measured against real pixels), `scripts/fetret-mobil-matris.mjs` (11 screen sizes in TR, EN and PL).
+- Native follow-up: yes, if FETRET gets a standalone build (the web view must support CSS masks and container queries).
+
+## 2026-12-23 — FETRET: no half-hidden names, no stray hints
+
+- **What:** on the relief map a country or sea name fades out while a few of its letters (half of them for a prince) lie under an interface box (map modes, tools, an open list) and returns when the map moves. The boxes over the map are solid now, so letters no longer shine through. Closing a window with the keyboard gives the focus back to its button without opening that button's hint over the map.
+- **Unchanged:** rules, saves, texts, map data and art.
+- **Proof:** `scripts/fetret-harita-kabartma-browser.mjs` (names against the interface boxes), `scripts/fetret-arayuz-v2-browser.mjs` (decision and menu with the keyboard only).
+- Native follow-up: no.
+
+### 2026-12-23 — Publication note: FETRET (#480) and the merges after it
+
+- Workers Builds refused main `529928c5` (#480, FETRET), `6fde9f69` (#476, SOCIAL ENGINE) and `e7e981c5` (#483, Racon Manager) one after another: several sessions' test runs shared the machines, and each exact-main `ci.yml` run was still going when the build's 15-minute wait ended. All three runs passed afterwards. This docs-only merge publishes the verified tree. No code changed; the release guard still requires this exact SHA's runs to pass.
+
+## 2026-12-23 — FETRET: phones held sideways
+
+- **What:** a phone held sideways now follows the same rules as an upright one: one news balloon at a time, no zoom buttons (pinch, double tap and keys stay), the border note opens from the map key, and the two list buttons sit side by side. A hint that fits neither above nor below its anchor opens beside it at full height, so the order button in a province hint is never cut. The alert box in the side panel puts its button under the text when the panel is narrow. Map names also avoid the map key button.
+- **Unchanged:** rules, saves, texts, art, and every layout wider than a phone.
+- **Proof:** `scripts/fetret-mobil-matris.mjs` (12 screen sizes, 750x342 is new), `scripts/fetret-arayuz-v2-browser.mjs` (one balloon, uncut province hint), `scripts/fetret-harita-kabartma-browser.mjs` (every box over the map is an obstacle). The opening and game screens were also looked at in WebKit 26.5 at Mac, iPhone (both ways) and iPad sizes.
+- Native follow-up: no.
+
+### 2026-12-23 — Publication note: FETRET (#480, #484) and the merges around them
+
+- Workers Builds refused several main commits in a row, the last one `07454a45`: test runs of several sessions shared the machines and `ci.yml` runs of main wait for each other, so the exact-main run was still going when the build's 15-minute wait ended. Its `ci.yml`, `tc-job-start-outcome` and `boardworld-quality` runs passed afterwards. This docs-only merge publishes that verified tree. No code changed; the release guard still requires this exact SHA's runs to pass.
+
 ## 2026-12-22 — ADDICTED v15.2: realism and consistency
 
 - **What:** a realism pass on `public/games/addicted/index.html` after the question "is it realistic enough?".
@@ -2453,6 +2551,17 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Screen:** on short laptop screens the window sits beside the scene, so the three evening choices are never cut off, and a room shows its picture on the left and its actions on the right. A phone held sideways gets the same layout, and the whole map fits one screen there; a room panel always opens at its top. Phone and status tabs fit one row, the support line is visible on the title screen without scrolling, pedestrians wait at the kerb.
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `araclar/gercek.js`, `araclar/tutarlilik.js` and `test/v15c.py`, `node --test scripts/addicted.test.mjs scripts/silence.test.mjs`.
 - Native follow-up: no.
+
+## 2026-12-23 — TC SIM Boardworld: a calm table with a real city map
+
+- **What:** the whole interface of `public/games/tc-sim-boardworld/` is rebuilt after the finding "a showcase game, but it overwhelms". A map of the city lies on a table, the player's next moves lie on a rack in front of it, and everything else is one tap away under four areas (Life, City, People, Money). The start screen and all inner pages follow the same design: rows instead of cards, one goal sentence, moves that are impossible now folded into one line with their reasons. Phones held sideways get their own layout. On phones the browser's bars and the strip of the portal page leave 520 to 710 px: there the goal is one line, the chosen district one row and the result of a move two lines, so the map keeps its room; an opened district card takes the whole map area. The start form is as tall as its longest life description needs, and the map shows in the window above it.
+- **Measured on a 390×844 phone, same save, same script:** city screen from 108 controls and 6.0 screens to 21 controls and one screen without page scroll; journal from 11.5 to 3.7 screens, wallet from 7.1 to 1.5, stories from 7.3 to 3.4; text below 12px from a third of the page to none on any page. Desktop city screen from 111 to 26 controls.
+- **Maps:** İstanbul, Ankara and İzmir are baked again from OpenStreetMap: shoreline, islands, 31 playable districts, main roads, rail, runways, ferry lines, woods, parks, reservoirs, stadiums, ports, bridges and named landmarks, each landmark checked against a position written by hand. Drawn in 3D on devices with a real graphics card (day and night, weather, seasons, ferries, traffic), as a flat map from the same data everywhere else.
+- **Fixes:** the suggested next step no longer jumps back and forth between two moves; a decision that cannot be answered where the player stands is no longer announced as waiting; English and Polish now cover the answers given to events, promotions, family moves, the account movements, the forecast window and every save message (residents' spoken lines stay Turkish by design); contracts and certificates in the bag have English and Polish words; the message for a failed save names the menu button that exists; with "reduce motion" switched on the page no longer measures its own old layout; the falling leaves and the news box that covered the page are gone.
+- **Unchanged:** rules, balance, texts of events, save format and save keys; every simulation module is byte-identical. No sound. New optional local key: `tariklab.boardworld.table` (view, detail, motion).
+- **Art and data:** map data © OpenStreetMap contributors (ODbL 1.0), typeface Archivo (OFL 1.1), a subset of `three` 0.187.0 (MIT) in `public/vendor/three/`; buildings, landmarks, portraits and icons are drawn in code. Register rows A052 to A054, credits on `/credits.html` in three languages.
+- **Proof:** `scripts/boardworld-table.test.mjs`, the new case "a phone shows one calm screen" in `scripts/boardworld-foundation-browser.mjs` (start and city screen in TR, EN and PL: number of controls, text size, contrast, no page scroll), the case "the start page leaves a window for the map on every phone" (seven phone windows, three languages, all six lives), the case "no button of the table lies under another part of the screen" (fifteen sizes, upright and sideways, three languages), the same screens in WebKit, every existing Boardworld unit and browser suite. Notes for maintainers: `docs/tc-sim-boardworld/BOARDWORLD_TABLE.md`.
+- Native follow-up: yes, if Boardworld gets a standalone build (needs WebGL2 in the web view, or it shows the flat map).
 
 ## 2026-12-23 — ADDICTED v15.3: the result card as a moving GIF
 
@@ -2473,4 +2582,83 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Held up, not touched:** the name field (already 16 px), escaping of names, big sums, empty lists, ending titles, the card and its GIF.
 - **Unchanged:** balance, saves, texts, look on other screens (every element's box compared on fifteen screens at four sizes).
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15e.py`. What only a real phone can show is listed in `docs/addicted/README.md` and is not claimed here.
+- Native follow-up: no.
+
+## 2026-12-23 — Joint release of six waiting pull requests
+
+- **Why:** six sessions shared one queue. Every merge made the other pull requests start their checks again, so none of them reached production. The owner asked for one pull request, one round of checks and one release.
+- **What:** #497 (release guard), #496 (SOCIAL ENGINE check routing), #499 (Racon Manager street talk), #495 (SOCIAL ENGINE upgrade D), #489 (ADDICTED v15.5) and #486 (TC SIM: Boardworld table) merged unchanged. Each has its own entry in this ledger.
+- **Settled by hand:** only records. Both sides' ledger entries are kept; Boardworld's asset register rows are A052 to A054 because HANEDANIAN's GIF encoder already holds A051; the notices name every typeface, library and map source.
+- Native follow-up: no.
+
+## 2026-12-23 — Release guard: a merge does not wait for checks its pull request already passed
+
+- **Why:** ten production builds in a row were refused after 01:57 UTC. Nothing had failed; with six sessions sharing the runners, main's own checks took 22 to 44 minutes and the guard waits 15.
+- **What:** `scripts/release-wait.mjs` (`testedTwin`) looks for the pull request head with the same Git tree as main. If the newest `ci`, `tc-job-start-outcome` and `boardworld-quality` runs of that head all passed, the build publishes at once. Otherwise it waits for main's own checks as before.
+- **Still refused:** a moved main, a failed main check, another tree, a branch that was not up to date, a fork, a missing, failed or cancelled check. Main's own checks still run after every merge.
+- **For every session:** a separate "publication note" pull request is no longer needed to publish a merge.
+- Native follow-up: no.
+
+## 2026-12-23 — ADDICTED v15.5: the height a phone really shows
+
+- **Why:** the phone checks of v15.4 used the full screen (390x844). With Safari's bars and the portal header the game gets about 390x630, and about 844x300 sideways. Walking every screen at those sizes showed faults that the larger size had hidden.
+- **Evening:** `public/games/addicted/index.html` scrolls the evening and conversation windows until the answers or the three decisions show; before, only the top edge of "Diren" was visible at 393x626 and nothing hinted at the rest. A window that goes on below now shows a small arrow (touch screens only). Picking another substance no longer throws the window back to its top.
+- **Corrects v15.4:** `overscroll-behavior: contain` had also been set on inner lists. Chrome 144 and later apply it even when the list does not overflow, so a finger that started on a speech bubble could not scroll the window. It now sits only on the window itself.
+- **Fixed:** scrolled text showed through under the pinned "Güne başla"; the mirror cut off the character's head in character creation, after a slip and in one event; the lost-cat notice was half off screen; the first-day guide covered part of the "Karamcık Apt." board; sideways, the joystick lay over the status box and the task list over the GİR button; a two-line quote touched its frame; "Müzisyen", the energy count and the trait labels broke in two at 360 px.
+- **Notices:** a level-up notice waiting in the save came back after a reload.
+- **Unchanged:** balance, save format, texts, everything on a mouse screen (every element's box compared on fifteen screens).
+- **Publication of the earlier rounds:** v15.2 (#472) and v15.3 (#474) went live with #475 on 2026-12-23 at 00:04 UTC, v15.4 (#478) with #481 at 01:57 UTC; their own builds had been refused because the main checks ran past the 15-minute release budget.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v15f.py` (in Chrome and in WebKit); thirteen of its fourteen checks fail on v15.4. All 70 event windows were opened at 360x607 and 393x626.
+- Native follow-up: no.
+
+## 2026-12-23 — Racon Manager: living neighbourhood, drawn crew, new screens, crew fit and ten new stories
+
+- **What:** `public/games/racon/` gets a new look on every screen. The six streets are one small 3D model that lives behind the whole page: people, traffic, boats, weather, dusk and night, street plates that name the owner. Each screen looks at its own corner of it; jobs and face-offs are played in the street where they happen; the start screens (menu, nickname on the shop sign, origin, first night) use the same block.
+- **People:** every crew member, rival, shopkeeper and visitor has a drawn portrait that shows tiredness, injury, prison and the player's own rank. Crew cards, a full file per man, comparison and the best-suited jobs.
+- **Rank ceremony and last page:** a new rank opens a full-screen moment with fireworks over the block and says what changed; victory and defeat have a proper closing page.
+- **Rules:** crew fit (two skills per job) moves pay and trouble; street prices and required jobs grow; evidence fades, raids use it up, quiet weeks cool the file; envelopes cost more with rank and are limited; heavy jobs rest two weeks; reputation slows near the top; rivals keep up. Rank thresholds sit in one table that both the engine and the screen read.
+- **Events and texts:** ten new story chains (34 in total), at most two new stories a week, readable echoes, sixteen petitions, more tea talk, orders and day lines; broken Turkish suffixes fixed; papers that need no decision fold into a neighbourhood newspaper; help rewritten.
+- **Languages:** menu, help, ranks and all new controls in Turkish, English and Polish through `scripts/racon-dil/`. The remaining story and log texts follow in the next change. A Polish page could freeze when the lone word "Dolar" bounced between two translation layers; fixed for every game and pinned by a test.
+- **Fallback:** without WebGL2 on a real graphics card, by choice, or after a lost context the plain street map is used (PixiJS or SVG, as before). The view choice is a local key, `tariklab::racon:gorunum`.
+- **Unchanged:** the game's idea, characters, save kind `racon_v1`, the three slots and their keys; a save made by the previous version is a test fixture and plays on. No sound.
+- **Third party:** three.js 0.187.0 and anime.js 5.1.0 (both MIT) as reproducible subsets built by `scripts/racon-vendor-build.mjs`; League Gothic and Courier Prime (SIL OFL 1.1). Register rows A047 to A050, `docs/ip/THIRD_PARTY_NOTICES.md`, credits page.
+- **Proof:** `node --test scripts/racon-*.test.mjs`, `scripts/racon-longrun.mjs`, `scripts/racon-qa.mjs` (clicks through a whole game), the `racon-*-browser.mjs` scripts on source and build (plain map with PixiJS and SVG, living block, context loss, three languages, 320 to 1440 px). Maintenance notes: `docs/racon/YASAYAN-MAHALLE.md`.
+- Native follow-up: yes, if Racon gets a standalone build (the living block needs WebGL2 in the web view, otherwise it shows the plain map).
+
+## 2026-12-23 — Racon Manager: every text in English and Polish
+
+- **What:** stories, papers, refusals, scene lines, tea talk, ledger lines, crew files, the plain map and the decision receipt are now translated; before, an English or Polish reader met Turkish in most papers. Names of people, streets and crews stay Turkish.
+- **How:** one table, `scripts/racon-dil/*.tsv` (about 2,500 rows), feeds `public/games/racon/dil-en.json` and the Polish pack. One row can cover every form of a Turkish case ending.
+- **Guard:** `scripts/racon-dil/kontrol.mjs` plays whole lives through every screen in both languages and lists what is left; a short version runs in `scripts/racon-dil.test.mjs`.
+- **Turkish texts:** raw story ids no longer show in a crew file or the blood feud list; a leftover real district name became the fictional street; the shopkeeper's mood, the police note and the weekly coffeehouse visit read naturally. Saves from before keep their old sentences, which are still translated.
+- **Phone:** the street news card is one line under the top bar and no longer covers the screen title.
+- **Shared files:** 28 Racon-only sentences left the site dictionary (`tlab-i18n.js`, `deep-en-final.js` and its portal copy); the Racon table answers for them now.
+- **Unchanged:** rules, balance, save format, story choices.
+- **Proof:** `node --test scripts/racon-*.test.mjs`, `node scripts/racon-dil/kontrol.mjs`, `scripts/racon-language-browser.mjs` on source and build.
+- Native follow-up: no.
+
+## 2026-12-23 — Racon Manager: the living map under a real pointer, tablets and short laptop screens
+
+- **Map:** the page body lay over the living block and swallowed every click, drag and wheel on it; only the keyboard and the panels worked. The body now lets the pointer through and only the panels take it. A slow device no longer loses a tap, and losing the finger half-way no longer throws.
+- **Street plates:** they make room for the screen title, its line of help and for each other in every camera position, also the small plates of streets outside the frame.
+- **Sideways:** the page can no longer be pushed sideways by the panel that waits beside the screen.
+- **Tablets and narrow windows:** crew cards stand three or four in a row on an upright tablet, the save slot shows the whole face, the header parts never overlap between 901 and 1060 px, the side menu fits without scrolling on screens lower than 820 px, and a chosen map button stays visibly chosen under the mouse.
+- **Small things a robot player with a finger found:** last week's unused "Haftanın hazırlığı" paper now lapses with its week (it piled up and several could be used on one day); the calendar opens the next thing that waits; a stamp never covers a paper's title; a dead man is no longer marked as sulking; on a phone the street news waits for the new-week notice.
+- **Rank ceremony:** a rank won at the end of a job was swallowed by the job's own "Tamam"; it now waits and opens after the job's page. On phones the whole ceremony fits above its button.
+- **Job tickets:** a closed "İş günü" writes its reason on its own line instead of squeezing the crew's names into one word per line; pressure on the receipt is green only when it falls; job names are written in sentence case.
+- **Phone header:** six figures in the till, a full file and "Sahne sürüyor" no longer run under the "İlerlet" button on phones from 320 px up; the narrowest phones read "DOSYA 46%" instead of the ring. People on the street stay quiet while the news line or the new-week notice is up, so a speech bubble no longer covers it.
+- **In the portal:** the site's film overlays (dark edges and grain) no longer lie over Racon's frame; they dimmed its buttons in the corners. Same exception as Boardworld, in `src/styles.css`.
+- **Late game:** the side menu with its three extra screens fits as well; "Çoklu mahalle" is called "Semtler" (it did not fit the phone menu); an empty desk says so and offers a job or the map.
+- **Life screen:** when both errands were used, the long reason under every button left one letter per line for the errand's name; the reason now stands once at the top and a button never takes more than two fifths of a row.
+- **English and Polish:** nine reasons and notices that only closed buttons show and two words on the plain map were still Turkish; an English count of one is singular ("1 job queued"). A test now reads every such sentence from the code.
+- **Unchanged:** other rules, balance, texts, saves.
+- **Proof:** `racon-map-browser.mjs` now uses a real pointer and touch on the living block; `racon-quality-browser.mjs` checks on every screen that nothing lies on top of a control, and the header at nine widths. Both fail on the previous version.
+- Native follow-up: no.
+
+## 2026-12-23 — Racon Manager: street talk keeps off the words and fits the day
+
+- **Speech bubbles:** on a phone most of them lay on the header or the screen title, and at the right edge they shrank to one word per line. The block now offers a place only where a bubble of the biggest size covers no word, header part or street plate; the bubble may step aside while its tail keeps pointing at the speaker. When the view moves, the talk ends.
+- **What they say:** "Yarın Cuma, alacaklılar kapıya dayanır" is said on Thursdays only; the two lines about rain follow the rain that is drawn on the block (`#app[data-hava]`) instead of their own dice. Twelve English and Polish lines are shorter, so every line fits two rows.
+- **Unchanged:** rules, balance, saves, and the shared street layer of the other games.
+- **Proof:** `racon-map-browser.mjs` lets people talk on three screens at two sizes and fails when a bubble covers something (it fails on the previous version); a unit test keeps the lines short, the weekday and the rain honest.
 - Native follow-up: no.

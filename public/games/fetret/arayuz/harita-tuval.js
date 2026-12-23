@@ -282,10 +282,10 @@ document.addEventListener("visibilitychange", () => document.visibilityState ===
 const DAR_EKRAN = 900;
 /**
  * Güçler listesi, harita bölmesi bu ölçülerden küçükse kapalı başlar (başlığına dokununca açılır). Ölçü pencerenin
- * değil bölmenin ölçüsüdür: dikey tablette (bölme 408 piksel), 1024 piksellik pencerede (604 piksel) ve yatay telefonda
- * (bölme 273 piksel yüksek) açık liste haritanın dörtte birinden çoğunu, Ege kıyısındaki illeri örtüyordu.
+ * değil bölmenin ölçüsüdür. Güçlerin adı zaten toprağın üstünde yazar; liste yalnız Batı Anadolu'yu ve Mora'yı
+ * örtmeyeceği kadar geniş haritada (1920 piksellik pencerede 1360 piksel) açık başlar, dizüstünde kapalı durur (K-144).
  */
-const GUCLER_ACIK_EN_AZ = { en: 640, boy: 480 };
+const GUCLER_ACIK_EN_AZ = { en: 1200, boy: 640 };
 
 const ADAYLAR = [
   [0, 0],
@@ -1395,6 +1395,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     // bilgi alttaki il sayfasında yazar, kart küçük haritanın dörtte birini örtüyordu.
     // Sahipsiz il de sadedir (kontrol eden, kuşatma, iddia ve saray yoksa): sayfa "Sahipsiz" diye zaten yazar.
     ilKarti.toggleAttribute("data-sade", Boolean((!k || k === b.sahip) && !kus && !iddia.length && !saray.length));
+    // Olağan kart: sahibi belli, kuşatma ve hak iddiası yok; tek ek bilgisi saray olabilir (dar ekranda o da gizlenir).
+    ilKarti.toggleAttribute("data-olagan", Boolean((!k || k === b.sahip) && !kus && !iddia.length));
     if (imza === kartImzasi) return;
     kartImzasi = imza;
     ilKarti.replaceChildren(
@@ -3216,7 +3218,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   });
 
   // ---------------------------------------------------------------- ölçü ve engel kutuları (düzen yalnız burada okunur)
-  const engelOgeleri = [not, ilKarti, gucler, kipNotu, ...(kap.parentElement?.querySelectorAll(".harita-modlari, .harita-yakinlik, .v2-harita-kipler, .v2-harita-yakinlik") ?? [])];
+  const engelOgeleri = [not, ilKarti, gucler, isaretKutusu, kipNotu, ...(kap.parentElement?.querySelectorAll(".harita-modlari, .harita-yakinlik, .v2-harita-kipler, .v2-harita-yakinlik") ?? [])];
   let kutuImzasi = "";
   let darMi = darEkran();
   function olcuOku() {
@@ -3822,6 +3824,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       setTimeout(() => KB && (kok.dataset.kabartma = "acik"), 700);
       if (T.atlas) resim(T.atlas.dosya);
     } catch (hata) {
+      KS?.birak();
       yeni?.birak();
       kabartmaTuvali?.remove();
       KB = KS = kabartmaModeli = kabartmaTuvali = null;
@@ -3840,6 +3843,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   function kabartmaBirak() {
     kb.nesil++;
     const eski = KB;
+    KS?.birak();
     KB = KS = kabartmaModeli = null;
     kabartmaTuvali?.remove();
     kabartmaTuvali = null;
@@ -4062,6 +4066,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       kb.nesil++;
       gozlem.disconnect();
       cancelAnimationFrame(kareId);
+      KS?.birak();
       KB?.birak();
       KB = KS = kabartmaModeli = null;
       if (gorunurOlunca === uyan) gorunurOlunca = null;

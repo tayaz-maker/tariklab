@@ -17,6 +17,7 @@ export function classifyChanges(files) {
     }
     let game=[...games,...duel].find(id=>file.startsWith(`public/games/${id}/`));
     if(!game){const locale=file.match(/^public\/i18n\/pl\/([^/]+)\.json$/);if(locale&&[...games,...duel].includes(locale[1]))game=locale[1];}
+    if(!game&&/^(?:src\/games\/social-engine\/|public\/games\/social-engine\/|scripts\/social-engine\/|scripts\/social-engine-core\.test\.mjs$)/.test(file))game='social-engine';
     if(!game&&file.startsWith('scripts/')){
       const name=file.slice(8);
       if(/^wave4-tc-sim-/.test(name))game='tc-sim';

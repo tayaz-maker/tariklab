@@ -8,7 +8,14 @@ import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
 import { generatedGameAssets } from "./boardworld-browser-assets.mjs";
 import { checkedUrl } from "./browser-guard.mjs";
-import { openBoardworldTab, boardworldDestinations } from "./boardworld-browser-navigation.mjs";
+import {
+  boardworldDestinations,
+  chooseBoardworldDistrict,
+  clickBoardworldControl,
+  openBoardworldTab,
+  revealBoardworldControl,
+  saveBoardworldNow,
+} from "./boardworld-browser-navigation.mjs";
 const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const output = resolve(
@@ -28,23 +35,25 @@ const assets = [
   "deep-content.mjs",
   "deep-life.mjs",
   "deep-ui.mjs",
-  "deep.css",
+  "table.css",
+  "sections.css",
+  "icons.mjs",
+  "masa-scene.mjs",
+  "masa-ui.mjs",
+  "suggest.mjs",
   "life-chains.mjs",
   "calendar.mjs",
   "city.mjs",
   "world-content.mjs",
   "world-life.mjs",
   "living-ui.mjs",
-  "living.css",
   "emergent-content.mjs",
   "emergent-life.mjs",
   "emergent-ui.mjs",
-  "emergent.css",
   "daily-flow.mjs",
   "society-content.mjs",
   "society-systems.mjs",
   "society-ui.mjs",
-  "society.css",
   "i18n.mjs",
   "locale-keys.mjs",
   "locale-en.mjs",
@@ -137,12 +146,9 @@ try {
       assert.ok(a && !a.disabled, `${id} is a legal current action: ${a?.reason || "missing"}`);
       if (a.category !== "event") await tab(categories[a.category] || "board");
       if (a.category === "travel")
-        await surface
-          .locator(`[data-world-district="${a.destination || id.split(":")[1].split("-")[0]}"], [data-district="${a.destination || id.split(":")[1].split("-")[0]}"]`)
-          .first()
-          .click();
+        await chooseBoardworldDistrict(surface, a.destination || id.split(":")[1].split("-")[0]);
       if (id.startsWith("household:invite:"))
-        await surface.locator("[data-household-choice]").selectOption(id);
+        await (await revealBoardworldControl(surface.locator("[data-household-choice]"))).selectOption(id);
       if (a.category === "social") {
         const person =
           a.npcId ||
@@ -152,8 +158,10 @@ try {
         if (person) await surface.locator(`.contact[data-npc="${person}"]`).first().click();
       }
       if (a.category === "policy" && !id.startsWith("policy:day:"))
-        await surface.locator(`[data-policy-field="${id.split(":")[1]}"]`).selectOption(id);
-      else await surface.locator(`[data-action="${id}"]`).first().click();
+        await (
+          await revealBoardworldControl(surface.locator(`[data-policy-field="${id.split(":")[1]}"]`))
+        ).selectOption(id);
+      else await clickBoardworldControl(surface.locator(`[data-action="${id}"]`));
       const after = await inspect();
       assert.ok(after.revision > x.state.revision, `${id} committed through the visible UI`);
       return after;
@@ -231,13 +239,15 @@ try {
     await h.tab("board");
     if (await surface.locator('[data-ui="dismiss-outcome"]').count())
       await surface.locator('[data-ui="dismiss-outcome"]').click();
+    // The district list waits behind one button; the map itself is the first choice.
+    await revealBoardworldControl(surface.locator(".world-node"));
     assert.equal(await surface.locator(".world-node").count(), 15);
     assert.deepEqual(
       await boardworldDestinations(surface),
       [
-        "dashboard", "life", "daramcik", "plan", "work", "study", "projects", "goals",
+        "dashboard", "life", "work", "plan", "study", "goals", "projects", "daramcik", "bag",
         "board", "expansion-world", "stories", "log", "people", "expansion",
-        "wallet", "enterprise", "expansion-finance", "bag",
+        "wallet", "enterprise", "expansion-finance",
       ],
     );
     await h.layout("compact map");
@@ -288,7 +298,8 @@ try {
     await page.screenshot({ path: `${output}/board-${width}.png`, fullPage: true });
     const guide=surface.locator('[data-life-path]');
     assert.ok(await guide.locator('[data-life-path-objective]').innerText(), 'first objective is explained');
-    assert.ok(await guide.locator('[data-action]:enabled').count(), 'first objective has an actionable step');
+    // The goal's own move lies on the rack with the goal's flag on it.
+    assert.ok(await surface.locator('.now-action:has(.goal-mark):enabled').count(), 'first objective has an actionable step');
     await h.tab('work');
     assert.ok(await surface.locator(".career-context").count());
     await h.tab("board");
@@ -297,16 +308,21 @@ try {
       const e = await import("/games/tc-sim-boardworld/engine.mjs");
       return e.previewAction(window.boardworldInspect(), "travel:besiktas");
     });
-    await surface.locator('[data-world-district="besiktas"]').first().click();
-    await surface.locator('[data-action="travel:besiktas"]').first().click();
+    await chooseBoardworldDistrict(surface, "besiktas");
+    await clickBoardworldControl(surface.locator('[data-action="travel:besiktas"]'));
     assert.equal((await h.inspect()).location, "besiktas");
     assert.equal((await h.inspect()).time - before.time, forecast.minutes);
     assert.equal((await h.inspect()).cash - before.cash, forecast.cash);
     await h.drain();
     await h.tab("plan");
     assert.ok(await surface.locator('[data-emergent="policy"]').count());
+    assert.equal(
+      await surface.locator("#appointment-form").count(),
+      0,
+      "the detailed appointment form stays away until it is asked for",
+    );
     const beforeCalendarJump = await h.inspect();
-    await surface.locator("[data-calendar-new]").click();
+    await surface.locator("[data-calendar-new]").first().click();
     assert.equal(
       await surface
         .locator("#appointment-form [name=kind]")
@@ -318,7 +334,15 @@ try {
       beforeCalendarJump,
       "manual appointment shortcut consumes no game time",
     );
-    await surface.locator("[data-calendar-browse]").click();
+    const formPosition = await surface.evaluate(() => ({
+      calendar: document.querySelector(".calendar-board").getBoundingClientRect().top,
+      form: document.querySelector("#appointment-form").getBoundingClientRect().top,
+      policy: document.querySelector(".policy-desk").getBoundingClientRect().top,
+    }));
+    assert.ok(
+      formPosition.calendar < formPosition.form && formPosition.form < formPosition.policy,
+      "the form opens inside the calendar, before the routine settings",
+    );
     await surface.locator('[data-calendar-mode="week"]').focus();
     await surface.locator('[data-calendar-mode="week"]').press("Enter");
     assert.equal(
@@ -326,14 +350,6 @@ try {
       "true",
     );
     await surface.locator('[data-calendar-mode="day"]').press("Enter");
-    const policyPosition = await surface.evaluate(() => ({
-      policy: document.querySelector(".policy-desk").getBoundingClientRect().top,
-      form: document.querySelector("#appointment-form").getBoundingClientRect().top,
-    }));
-    assert.ok(
-      policyPosition.policy < policyPosition.form,
-      "routine policies precede detailed calendar form",
-    );
     // Twenty real, reversible policy changes establish per-width handler samples without advancing time.
     for (let i = 0; i < 20; i++) {
       const x = await h.snap(),
@@ -350,7 +366,9 @@ try {
     await h.choose(dayAction.id);
     const dayIndex = Number(dayAction.id.split(":").at(-1));
     assert.equal((await h.inspect()).emergent.policy.days[dayIndex], !priorDays[dayIndex]);
-    await surface.locator(`.policy-days [data-action="${dayAction.id}"]`).focus();
+    await (
+      await revealBoardworldControl(surface.locator(`.policy-days [data-action="${dayAction.id}"]`))
+    ).focus();
     await surface.locator(`.policy-days [data-action="${dayAction.id}"]`).press("Enter");
     assert.equal(
       (await h.inspect()).emergent.policy.days[dayIndex],
@@ -371,11 +389,6 @@ try {
     assert.ok(await surface.locator('[data-tab="expansion-finance"]').count(), 'housing links to lease details');
     await surface.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: `${output}/household-${width}.png`, fullPage: true });
-    const firstDetail = surface.locator(".need-details summary").first();
-    if (await firstDetail.count()) {
-      await firstDetail.click();
-      assert.ok(await surface.locator(".need-details[open] p").count());
-    }
     await surface.locator('[data-ui="menu"]').click();
     await surface.locator('[data-ui="character"]').click();
     assert.ok(
@@ -383,7 +396,7 @@ try {
     );
     await surface.locator('[data-ui="close"]').first().click();
     const saved = await h.inspect();
-    await surface.locator('[data-ui="save"]').first().click();
+    await saveBoardworldNow(surface);
     const samples = (await surface.evaluate(() => window.boardworldQaTimings)).sort(
       (a, b) => a - b,
     );
@@ -599,7 +612,7 @@ try {
   assert.ok(await card.locator(".causal-why").count());
   await h.layout("causal event");
   const beforePreview = await h.inspect();
-  await card.locator("[data-preview]").first().click();
+  await clickBoardworldControl(card.locator("[data-preview]"));
   assert.deepEqual(await h.inspect(), beforePreview, "causal forecast is read-only");
   assert.ok(await surface.locator(".forecast-dialog").count());
   await surface.locator('[data-ui="close"]').first().click();

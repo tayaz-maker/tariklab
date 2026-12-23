@@ -6,7 +6,7 @@
 //   FETRET_V2_KOK=/yol/public/games/fetret node --test scripts/fetret-arayuz-v2.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -77,7 +77,7 @@ const coz = (yol) => new URL(yol, "file:///k/arayuz/v2/").pathname;
 
 test("yalnız bağdaştırıcı motoru ve eski arayüz modüllerini içe alır", () => {
   // Harita modülleri (tuval varsayılan, ?harita=v3 SVG, ?harita=v2 eski) yalnız bağdaştırıcıdan yüklenir: motorun yapılarını okurlar.
-  const izinli = new Set(["/k/arayuz/anlati.js", "/k/motor/index.js", "/k/arayuz/parcalar.js", "/k/motor/cekirdek/gun.js", "/k/motor/cekirdek/mevsim-koprusu.js", "/k/motor/cekirdek/saat.js", "/k/arayuz/dil.js", "/k/arayuz/harita-tuval.js", "/k/arayuz/harita-v3.js", "/k/arayuz/harita-v2.js"]);
+  const izinli = new Set(["/k/arayuz/anlati.js", "/k/motor/index.js", "/k/arayuz/parcalar.js", "/k/motor/cekirdek/gun.js", "/k/motor/cekirdek/mevsim-koprusu.js", "/k/motor/cekirdek/saat.js", "/k/arayuz/gun-zinciri.js", "/k/arayuz/dil.js", "/k/arayuz/harita-tuval.js", "/k/arayuz/harita-v3.js", "/k/arayuz/harita-v2.js"]);
   let sayi = 0;
   for (const [ad, metin] of Object.entries(kaynak)) {
     for (const yol of iceAlmalar(metin)) {
@@ -261,6 +261,8 @@ test("arayuz/v2'de dil dışı Türkçe metin sabiti kalmadı (bütün metinler 
     const bulunan = [];
     const gez = (n, ata) => {
       if (!n || typeof n.type !== "string") return;
+      // Gölgelendirici kaynağı (GLSL; canlı kapak) koddur, metin değildir.
+      if (n.type === "TemplateLiteral" && n.quasis[0].value.raw.startsWith("precision highp float;")) return;
       const s = n.type === "Literal" && typeof n.value === "string" ? n.value : n.type === "TemplateElement" ? n.value.cooked : null;
       const yol = ata && ["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "ImportExpression"].includes(ata.type);
       const anahtar = ata?.type === "Property" && ata.key === n;
@@ -357,11 +359,30 @@ test("motorun yazısız karar seçenekleri ve oyun sonu durumları bağdaştır�
   assert.deepEqual([...sonuclar, ...yalnizObur].sort(), [...SONUC_DURUMLARI].sort(), "motorun oyun sonu durumları");
 });
 
-test("v2.css yalnız jeton kullanır: ham renk ve ham z-index yok", () => {
-  const css = readFileSync(join(V2, "v2.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/, "ham onaltılık renk");
-  assert.doesNotMatch(css, /\b(rgb|rgba|hsl|hsla)\(/, "ham rgb/hsl rengi");
-  for (const m of css.matchAll(/z-index:\s*([^;]+);/g)) assert.match(m[1], /var\(--katman-/, `z-index jetonsuz: ${m[1]}`);
+test("v2 biçemleri yalnız jeton kullanır (ham renk ve ham z-index yok); sayfa hepsini, jetonlardan sonra yükler", () => {
+  const dosyalar = readdirSync(V2).filter((f) => f.endsWith(".css"));
+  assert.deepEqual(dosyalar.sort(), ["acilis.css", "icerik.css", "oyun.css", "pencere.css", "v2.css"]);
+  for (const f of dosyalar) {
+    const css = readFileSync(join(V2, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/, `${f}: ham onaltılık renk`);
+    assert.doesNotMatch(css, /\b(rgb|rgba|hsl|hsla)\(/, `${f}: ham rgb/hsl rengi`);
+    for (const m of css.matchAll(/z-index:\s*([^;]+);/g)) assert.match(m[1], /^auto$|var\(--katman-/, `${f}: z-index jetonsuz: ${m[1]}`);
+    for (const m of css.matchAll(/url\("([^"]+)"\)/g)) assert.ok(existsSync(join(V2, m[1])), `${f}: ${m[1]} yok`);
+  }
+  // Sıra anlam taşır: jetonlar → temel → gece (jetonları ezer) → v2 (sıfırlama) → içerik, pencere, oyun, açılış.
+  const sayfa = readFileSync(join(V2, "index.html"), "utf8");
+  const yuklenen = [...sayfa.matchAll(/<link rel="stylesheet" href="([^"]+)" \/>/g)].map((m) => m[1]);
+  assert.deepEqual(yuklenen, ["../../tasarim/jetonlar.css", "../../tasarim/temel.css", "../../tasarim/gece.css", "./v2.css", "./icerik.css", "./pencere.css", "./oyun.css", "./acilis.css", "../../../shared/canlilik/canlilik.css"]);
+  // Kullanılmayan sınıf kalmasın: biçemdeki her .v2-* sınıfı kodda geçer.
+  const kod = Object.values(kaynak).join("\n") + sayfa + ["arayuz/harita-tuval.js", "arayuz/ipucu-kutu.js"].map((f) => (existsSync(join(OYUN, f)) ? readFileSync(join(OYUN, f), "utf8") : "")).join("\n");
+  const olu = new Set();
+  for (const f of dosyalar) for (const [, ad] of readFileSync(join(V2, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/\.(v2-[a-z0-9-]+)/g)) if (!kod.includes(ad)) olu.add(`${f} ${ad}`);
+  // Şablonla kurulan adlar (`v2-savas-sonuc-${ton}` gibi) kökleriyle aranır.
+  const kokten = (s) => {
+    const ad = s.split(" ")[1];
+    return kod.includes(ad.slice(0, ad.lastIndexOf("-") + 1) + "${");
+  };
+  assert.deepEqual([...olu].filter((s) => !kokten(s)), [], "biçemde kodun üretmediği sınıf");
 });
 
 test("v2 varsayılan: eski sayfa bayraksız ziyareti v2'ye yollar, ?v2=0 eski arayüzde kalır; giriş ?v2=0'ı eski oyuna yollar", async () => {
@@ -384,7 +405,7 @@ test("v2 varsayılan: eski sayfa bayraksız ziyareti v2'ye yollar, ?v2=0 eski ar
   assert.doesNotMatch(eski, /get\("v2"\) === "1"/);
   const sayfa = readFileSync(join(V2, "index.html"), "utf8");
   assert.match(sayfa, /<html lang="tr"/);
-  for (const dosya of ["../../tasarim/jetonlar.css", "../../tasarim/temel.css", "./v2.css", "./giris.js"]) assert.ok(sayfa.includes(dosya), `index.html ${dosya} yüklemiyor`);
+  for (const dosya of ["../../tasarim/jetonlar.css", "../../tasarim/temel.css", "../../tasarim/gece.css", "./v2.css", "./giris.js"]) assert.ok(sayfa.includes(dosya), `index.html ${dosya} yüklemiyor`);
 
   const eskiKonum = Object.getOwnPropertyDescriptor(globalThis, "location");
   let hedef = null;
@@ -442,6 +463,47 @@ test("yükleme ve şehzade seçimi verisi", async () => {
   assert.equal(carpan(1.15), "1,15");
   assert.equal(carpan(0.9), "0,9");
   assert.equal(carpan(1), "1");
+});
+
+test("şehzade seçimi: yazılan başlangıç, seçilen senaryoyla kurulan oyunun gerçek başlangıcıdır", async () => {
+  // Alternatif Tarih'te ekran bir ara tarihî başlangıcın illerini ve askerini gösteriyordu.
+  const A = await kur();
+  const S = A.senaryolar();
+  const ilIller = new Map();
+  for (const x of S.liste)
+    for (const p of A.hamVeri().sehzadeSirasi) {
+      const b = S.sehzade[p].senaryo[x.id].baslangic;
+      assert.equal(A.yeniOyun({ senaryo: x.id, akis: x.varsayilanAkis, seviye: "orta", sehzade: p, tohum: "baslangic" }).tamam, true);
+      const d = A.hamDurum();
+      const z = d.sehzadeler[p];
+      const etiket = `${x.id}/${p}`;
+      assert.deepEqual([...b.bolgeler].sort(), Object.keys(d.bolgeler).filter((i) => d.bolgeler[i].sahip === p).sort(), `${etiket}: iller`);
+      assert.equal(b.ilSayisi, b.bolgeler.length, etiket);
+      assert.equal(b.asker, z.asker, `${etiket}: asker`);
+      assert.equal(b.akce, z.akce, `${etiket}: akçe`);
+      ilIller.set(etiket, [...b.bolgeler].sort().join());
+    }
+  assert.ok(A.hamVeri().sehzadeSirasi.some((p) => ilIller.get(`tarihi/${p}`) !== ilIller.get(`alternatif/${p}`)), "iki senaryonun başlangıcı farklı");
+});
+
+test("seçim ekranının küçük haritası (harita-secim.json): oyunun bütün illeri, her merkez kendi ilinin içinde", async () => {
+  const A = await kur();
+  const h = await A.secimHaritasi();
+  const veri = A.hamVeri();
+  const iller = Object.keys(veri.bolge);
+  assert.deepEqual(Object.keys(h.iller).sort(), iller.sort(), "il kimlikleri oyununkiyle aynı (yeniden üret: python3 scripts/fetret-secim-harita-uret.py)");
+  const [x0, y0, en, boy] = h.gorunum;
+  const icinde = ([x, y]) => x >= x0 && x <= x0 + en && y >= y0 && y <= y0 + boy;
+  for (const id of iller) assert.ok(h.sehirler[id] && icinde(h.sehirler[id]), `${id} çerçevenin dışında`);
+  // İki senaryonun bütün başlangıç illeri, orduların yeri ve sığınılan saraylar haritada, çerçevenin içinde.
+  const S = A.senaryolar();
+  for (const p of veri.sehzadeSirasi)
+    for (const [ad, { baslangic: b }] of Object.entries(S.sehzade[p].senaryo)) {
+      for (const i of b.bolgeler) assert.ok(h.iller[i], `${ad}/${p}: ${i} haritada yok`);
+      const yer = b.konum ?? b.saray;
+      assert.ok(yer && h.sehirler[yer] && icinde(h.sehirler[yer]), `${ad}/${p}: ${yer} haritada yok`);
+    }
+  assert.ok(readFileSync(join(OYUN, "veri/harita-secim.json")).length <= 40 * 1024, "küçük harita 40 KB'ı geçmez");
 });
 
 test("senaryo ekranı: motorun senaryosu (varsa) ya da yedek; rozet ölçümden, yer tutucu yok", async () => {
@@ -777,14 +839,15 @@ test("canlılık: kabuk, karar ve pencereden sonra saati kendiliğinden sürdür
   // Saat olayında harita yalnız canlı katmanını uyandırır (paneller yenilenmez).
   assert.match(k, /\} else harita\.zaman\(\);/);
   // Duraklamış saatte Oynat parlar.
-  assert.match(kaynak["ust-cubuk.js"], /el\.oynat\.dataset\.bekliyor = String\(!saat\.calisiyor && !engelli\)/);
-  const css = readFileSync(join(V2, "v2-ek.css"), "utf8");
+  assert.match(kaynak["ust-cubuk.js"], /veriYaz\(el\.oynat, "bekliyor", !saat\.calisiyor && !engelli\)/);
+  const css = readFileSync(join(V2, "oyun.css"), "utf8");
   assert.match(css, /\.v2-oynat\[data-bekliyor="true"\] \{[^}]*animation: v2-oynat-nabiz/);
 });
 
 test("haber balonları: telefonda aynı anda tek balon görünür, fazlası kuyrukta bekler", () => {
   const kabuk = kaynak["kabuk.js"];
-  assert.match(kabuk, /const bildirimEnCok = \(\) => \(window\.innerWidth < 600 \? BILDIRIM_EN_COK_DAR : BILDIRIM_EN_COK\);/);
+  assert.match(kabuk, /const bildirimEnCok = \(\) => \(telefonMu\(\) \? BILDIRIM_EN_COK_DAR : BILDIRIM_EN_COK\);/);
+  assert.match(kabuk, /const telefonMu = \(\) => window\.innerWidth < 600 \|\| window\.matchMedia\("\(max-height: 480px\) and \(orientation: landscape\)"\)\.matches;/, "yatay telefon da telefondur");
   assert.match(kabuk, /const BILDIRIM_EN_COK_DAR = 1;/);
   assert.equal((kabuk.match(/bildirimEnCok\(\)/g) ?? []).length, 2, "hem kuyruk boşaltma hem anında gösterme sınırı kullanır");
 });
@@ -885,7 +948,7 @@ test("ilk oyun: karşılama balonu bir kez çıkar, Nasıl oynanır'ı açar; h�
   assert.match(k, /if \(!karsilamaBekliyor \|\| !oyun \|\| A\.bekleyenKarar\(\) \|\| A\.ustCubuk\(\)\?\.sonuc \|\| oyun\.olay\.acikMi\(\) \|\| oyun\.pencere\.acikMi\(\)\) return;/);
   assert.match(k, /depo\?\.setItem\(KARSILAMA_ANAHTARI, "1"\)/);
   assert.match(k, /sure: KARSILAMA_SURESI, etiket: m\("karsilama\.etiket"\), tikla: \(\) => oyun\?\.pencere\.ac\("nasil"\)/);
-  assert.match(k, /setTimeout\(\(\) => kaldir\(el\), b\.sure \?\? \(window\.innerWidth < 600 \? BILDIRIM_SURESI_DAR : BILDIRIM_SURESI\)\)/);
+  assert.match(k, /setTimeout\(\(\) => kaldir\(el\), b\.sure \?\? \(telefonMu\(\) \? BILDIRIM_SURESI_DAR : BILDIRIM_SURESI\)\)/);
   for (const d of ["tr", "en", "pl"]) {
     const sozluk = JSON.parse(readFileSync(join(OYUN, `dil/${d}.json`), "utf8"));
     assert.ok(sozluk["v2.karsilama.metin"].includes("▷") && sozluk["v2.karsilama.etiket"], `${d}: karşılama metni`);
@@ -893,10 +956,14 @@ test("ilk oyun: karşılama balonu bir kez çıkar, Nasıl oynanır'ı açar; h�
 });
 
 test("il kutusu haber balonlarının üstündedir; sahipsiz ilin kartı da sadedir (telefonda çift kart yok)", () => {
-  const css = readFileSync(join(V2, "v2.css"), "utf8");
+  const css = readFileSync(join(V2, "pencere.css"), "utf8");
   assert.match(css, /\.v2-ipucu-katmani \{[^}]*z-index: calc\(var\(--katman-bildirim\) \+ 1\);/);
   const tuval = readFileSync(join(OYUN, "arayuz/harita-tuval.js"), "utf8");
   assert.match(tuval, /toggleAttribute\("data-sade", Boolean\(\(!k \|\| k === b\.sahip\) && !kus && !iddia\.length && !saray\.length\)\)/);
+  assert.match(tuval, /toggleAttribute\("data-olagan", Boolean\(\(!k \|\| k === b\.sahip\) && !kus && !iddia\.length\)\)/);
+  const oyun = readFileSync(join(V2, "oyun.css"), "utf8");
+  assert.match(oyun, /\n\.v2-harita \.h3-il-kart\[data-sade\] \{\s*display: none;/, "sade kart hiçbir ekranda ikinci kez yazmaz");
+  assert.match(oyun, /@media \(max-width: 899px\) \{\s*\.v2-harita \.h3-il-kart\[data-olagan\] \{\s*display: none;/);
 });
 
 test("ortak canlılık katmanı (FETRET profili): rozet sayının üstünden çıkar, ekranda hiçbir şey uçuşmaz", () => {
@@ -1218,7 +1285,7 @@ test("harita yazılarının çevirisi (veri/ceviri/en|pl.json > harita.adlar): h
 test("oyun sonu, alçak ekran (yatay telefon): sahne üste yaslanır ve yazı kayarken yerinde durur", () => {
   // Oyun sonu dökümü ekrandan uzundur; sahne ortalanınca katın ortasına (ekranın çok altına) düşüyor, sol sütun boş
   // kalıyordu.
-  const css = readFileSync(join(V2, "v2-ek.css"), "utf8");
+  const css = readFileSync(join(V2, "pencere.css"), "utf8");
   const blok = css.slice(css.indexOf("  .v2-olay-son.v2-olay-sahneli {"), css.indexOf("/* Yatay telefon: sahne sütunu daralır"));
   assert.match(blok, /align-items: start;/);
   assert.match(blok, /\.v2-olay-son\.v2-olay-sahneli > \.v2-olay-bant \{\s*position: sticky;\s*top: 0;/);

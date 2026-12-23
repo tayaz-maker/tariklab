@@ -305,6 +305,9 @@ test("recovery preserves rendered expansion snapshots", async () => {
         if (name === "populated" && section === "finance") {
           assert.ok(html.includes("&lt;Shop&gt;"), "business names remain escaped");
           assert.ok(!html.includes("<Shop>"));
+          // Debt, arrears, repair, cash flow, instalment, then the shop's till, revenue, costs, dues and rates.
+          for (const amount of [23000, 800, 123, -456, 678, 5000, 8000, 6000, 300, 200, 220, 70])
+            assert.ok(html.includes(`[${amount}]`), `${language}: ${amount} stays on the property page`);
         }
         if (name === "populated" && section === "world") {
           assert.ok(html.includes("&lt;legacy&gt;"), "archived event text remains escaped");
@@ -314,36 +317,37 @@ test("recovery preserves rendered expansion snapshots", async () => {
         out[`${language}/${name}/${section}`] = createHash("sha256").update(html).digest("hex");
       }
   }
-  // World snapshots include the ambition guide and selectable transit map.
-  // Family, finance, full action fields and escaped records are still snapshotted.
+  // The city guide and the property page were rebuilt as rows of facts on 2026-12-23: every value
+  // shown before is still there, the transit diagram moved to the table and the ambition guide to
+  // the Goals page. Their hashes were renewed then; the family page is byte-for-byte the released one.
   const expected = {
     "tr/initial/family": "8a4a64b0ad91daf0cb8762dabef571f0de6b89f406f83af0b5701e6c44ec6007",
-    "tr/initial/finance": "593453d9ec9c4ed1fd4c1a36062f88ffaa27329484ea0e22e41bd0ec61c21248",
-    "tr/initial/world": "f4bc014a7b371f0ab97a6584c5f1d3eb4b131e4896b6716d26e4211fa01d87a5",
+    "tr/initial/finance": "4301994504633eb521fb27e4dc9dd43e7544be08005549ab0dac8bfe8f4e543e",
+    "tr/initial/world": "eb49cec368620cc925858cdf4a08295fd637d31e305ca7c0dae1252773ab5729",
     "tr/populated/family": "8d05f4bb0069161dfe559309d4847262d0ee88133a271cedd354b94f011717ce",
-    "tr/populated/finance": "6d9fccbedba05dee64eeba03e87a776f4b7bdc55449e4b30653175993d30812c",
-    "tr/populated/world": "9b399a1e5c71bd2a82c880092c741a0d4508293af2eadd2fe11f856c4239406a",
+    "tr/populated/finance": "463338a979b7c8b1fe1b86bce05f79edb873b727864ab6c8e82d1b029af070aa",
+    "tr/populated/world": "70ea8f67f4e3f2fea3e72c1d4b14875fad8c4d1526dd85e46ee7a2df22671324",
     "tr/heir/family": "f11eb8c0b90f31a933909e121d05e8216c7a84a29787812def084b811a506642",
-    "tr/heir/finance": "6d9fccbedba05dee64eeba03e87a776f4b7bdc55449e4b30653175993d30812c",
-    "tr/heir/world": "9b399a1e5c71bd2a82c880092c741a0d4508293af2eadd2fe11f856c4239406a",
+    "tr/heir/finance": "463338a979b7c8b1fe1b86bce05f79edb873b727864ab6c8e82d1b029af070aa",
+    "tr/heir/world": "70ea8f67f4e3f2fea3e72c1d4b14875fad8c4d1526dd85e46ee7a2df22671324",
     "en/initial/family": "754fed20538784efde0bc97846c4fe5d04ee5fd3e3bb81c98cdb834ad153fd29",
-    "en/initial/finance": "c36fd92520cd063ccf9dc61aaa5547d545520c1be196e6038b786b280902bb1a",
-    "en/initial/world": "164aa0b233069f3eb1830a5ee4d62d31439389392a06e24dd1d7f9e47a0ee5e3",
+    "en/initial/finance": "7910f66309ac2d587b1d2ee62a0d7c79fd70445be4a5e4aec6428450a5f856a3",
+    "en/initial/world": "a1af4729f20cb76711701821d1fe3953dd8fc4dfd527b3b6ebcfeb65c9063fcd",
     "en/populated/family": "3535f467513aa9b4eea9912f0203bfb291537c8814a3610eca843b50ec15c16a",
-    "en/populated/finance": "dc117a030df2e8284ad371502e5bc449d570f1a0504eec6d1e181193f84fba00",
-    "en/populated/world": "8e40ff4271dea8083a644e0fc928fe14a26a21a081f9eca98bc5f2b421449f9b",
+    "en/populated/finance": "7fff3faad8cc9664e6043a33b9fd4ae5e863940453957858458409566d0bdccf",
+    "en/populated/world": "5b90f5e5733eb383bdb38ed10d0e8241a155670c15520332313a25f664af9e01",
     "en/heir/family": "7e7554fd47a7b97a393c286b52352ee0a408f5fc7964b73306de155ca092b5ea",
-    "en/heir/finance": "dc117a030df2e8284ad371502e5bc449d570f1a0504eec6d1e181193f84fba00",
-    "en/heir/world": "8e40ff4271dea8083a644e0fc928fe14a26a21a081f9eca98bc5f2b421449f9b",
+    "en/heir/finance": "7fff3faad8cc9664e6043a33b9fd4ae5e863940453957858458409566d0bdccf",
+    "en/heir/world": "5b90f5e5733eb383bdb38ed10d0e8241a155670c15520332313a25f664af9e01",
     "pl/initial/family": "146f825c308b5e048a7bcead9fe1e641d777062063b6a9e675f879e557394217",
-    "pl/initial/finance": "083b45a89a6bbc0f3636cca48e8a66edfe11f88de00fa6c5bbb5f4ae35ab6e94",
-    "pl/initial/world": "273123011329dc6723c2266e73df6ffd73a4e148eacc4a01a940325edddb0fa7",
+    "pl/initial/finance": "576f512ff28668ec189f7df0e406052db2567c7b414e48876368aeb1392aaff6",
+    "pl/initial/world": "e5f1171e4610e3a3fdd684066460d2b0cbf72b8958ecbcfc74310576c3609a53",
     "pl/populated/family": "bd8145681ee28e0b41f18600ea70e9449260d69e965a4a61ba4aba0e0421db4a",
-    "pl/populated/finance": "a2700e0eb5024fe833a077e529afdaf8857ba38cbe30c1c1edcbf5fabf240284",
-    "pl/populated/world": "bb05e2ccfc98dbbccc2edee7b98dff5f82d015a7e62fd32192cd7703fe2177c0",
+    "pl/populated/finance": "19a047a0b5d081314406cb8da2def1d6f11c07cd7f015166baa15f00a56d807c",
+    "pl/populated/world": "b675b03a98d47fb125d21fb512eb69e9e981d9b5201fda26032fdc26be066fe1",
     "pl/heir/family": "00cfa7f37ca3d9113832b18e4fff775f48783e17057c0817e088eb39292513f2",
-    "pl/heir/finance": "a2700e0eb5024fe833a077e529afdaf8857ba38cbe30c1c1edcbf5fabf240284",
-    "pl/heir/world": "bb05e2ccfc98dbbccc2edee7b98dff5f82d015a7e62fd32192cd7703fe2177c0"
+    "pl/heir/finance": "19a047a0b5d081314406cb8da2def1d6f11c07cd7f015166baa15f00a56d807c",
+    "pl/heir/world": "b675b03a98d47fb125d21fb512eb69e9e981d9b5201fda26032fdc26be066fe1"
 };
   for (const [name, digest] of Object.entries(out)) assert.equal(digest, expected[name], name);
 });

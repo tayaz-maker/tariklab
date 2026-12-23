@@ -1,0 +1,214 @@
+/*
+ * FETRET 1402-1413 — gece teması (arayüz v2, K-142).
+ *
+ * Harita ekranın en aydınlık yeridir; çevresindeki arayüz kapaktaki otağın koyu mürdümüdür, çizgiler varak altınıdır.
+ * Parşömen yalnız belgelerde kalır (.v2-kagit: ferman, vakayiname, tarih notu). jetonlar.css temel sistemdir ve eski
+ * arayüz (?v2=0) onunla değişmeden çalışır; bu dosyayı yalnız arayuz/v2/index.html yükler ve anlamlı jetonları geceye
+ * çevirir. Ham renkler yalnız burada ve jetonlar.css'tedir. Kontrast çiftleri scripts/fetret-tasarim.test.mjs'te sınanır.
+ */
+
+/* ---------- Yazı: Alegreya (başlık ve anlatı) ile Alegreya Sans (arayüz), SIL OFL 1.1 (varlik/yazi/OFL-Alegreya*.txt) ---------- */
+@font-face {
+  font-family: "Alegreya";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../varlik/yazi/alegreya-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Alegreya";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../varlik/yazi/alegreya-400-italik.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Alegreya";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../varlik/yazi/alegreya-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Alegreya Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../varlik/yazi/alegreya-sans-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Alegreya Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../varlik/yazi/alegreya-sans-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Alegreya Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../varlik/yazi/alegreya-sans-700.woff2") format("woff2");
+}
+
+:root {
+  /* ===== Ham gece paleti ===== */
+  --renk-murdum-derin: #181015; /* çubuklar, perde */
+  --renk-murdum: #22171e; /* panel ve pencere */
+  --renk-murdum-orta: #2f2129; /* satır, kart */
+  --renk-murdum-acik: #40303a; /* girdi, üstüne gelinen satır */
+  --renk-murdum-cizgi: #8f746b; /* denetim sınırı: panel ve kart üstünde ≥ 3:1 */
+  --renk-varak: #eccb7c; /* üstüne gelinen altın */
+  --renk-safran-acik: #f0c577;
+  --renk-mor-acik: #d3b7dd;
+  --renk-gece-deniz: #14212c; /* küçük haritanın denizi */
+  --renk-gece-kara: #46353e; /* küçük haritada kimsenin olmayan kara */
+
+  /* Şehzade renklerinin koyu zeminde seçilen tonları: nokta, çizgi, küçük harita (≥ 3:1) */
+  --sehzade-suleyman-canli: #c4503f;
+  --sehzade-mehmed-canli: #4d87c4;
+  --sehzade-musa-canli: #4a9673;
+  --sehzade-isa-canli: #dba041;
+  --sehzade-suleyman-metin: var(--renk-sangar-acik);
+  --sehzade-mehmed-metin: var(--renk-cini-acik);
+  --sehzade-musa-metin: var(--renk-zumrut-acik);
+  --sehzade-isa-metin: var(--renk-safran-acik);
+
+  /* ===== Yazı ===== */
+  --yazi-baslik: "Alegreya", "EB Garamond", Georgia, "Times New Roman", serif;
+  --yazi-govde: "Alegreya Sans", "Gill Sans", Optima, "Segoe UI", sans-serif;
+  --kalinlik-yari: 500;
+  --boy-etiket: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem); /* 13-14 px: Alegreya Sans'ın küçük harfi alçaktır */
+  --boy-kucuk: clamp(0.9375rem, 0.92rem + 0.08vw, 1rem); /* 15-16 px */
+  --boy-govde: clamp(1rem, 0.97rem + 0.14vw, 1.125rem); /* 16-18 px */
+  --boy-ara-baslik: clamp(1.1875rem, 1.15rem + 0.2vw, 1.3125rem); /* 19-21 px */
+  --boy-baslik: clamp(1.5rem, 1.36rem + 0.7vw, 2rem); /* 24-32 px */
+
+  /* ===== Zemin ve metin ===== */
+  --zemin-sayfa: var(--renk-murdum-derin);
+  --zemin-panel: var(--renk-murdum);
+  --zemin-kart: var(--renk-murdum-orta);
+  --zemin-girdi: var(--renk-murdum-acik);
+  --zemin-koyu: var(--renk-murdum-derin);
+  --zemin-koyu-2: var(--renk-murdum-orta);
+  --zemin-vurgu: var(--renk-murdum-acik);
+  --doku-parsomen-acik: none;
+  --doku-parsomen-orta: none;
+  --doku-parsomen-koyu: none;
+  --doku-deniz: none;
+
+  --metin: var(--renk-kagit);
+  --metin-ikincil: var(--renk-kagit-soluk);
+  --metin-baslik: var(--renk-kagit);
+  --metin-baglanti: var(--renk-yaldiz-acik);
+  --metin-alternatif: var(--renk-mor-acik);
+
+  /* ===== Çizgi, odak ===== */
+  --cizgi: var(--renk-murdum-cizgi);
+  --cizgi-soluk: rgb(217 182 94 / 0.2); /* varak saç teli: yalnız ayraç, bilgi taşımaz */
+  --cizgi-varak: rgb(217 182 94 / 0.42);
+  --odak-renk: var(--renk-varak);
+  --odak-halka: 0 0 0 2px var(--renk-murdum-derin), 0 0 0 4px var(--odak-renk);
+  --odak-halka-koyu-zemin: 0 0 0 2px var(--renk-murdum-derin), 0 0 0 4px var(--odak-renk);
+  --odak-renk-koyu-zemin: var(--renk-varak);
+
+  /* Masaüstünde panel sekme rayını da içerir. */
+  --panel-genislik: clamp(27.5rem, 33vw, 35rem);
+
+  /* ===== Düğmeler ===== */
+  --dugme-birincil-zemin: var(--renk-yaldiz-acik);
+  --dugme-birincil-metin: var(--renk-murdum-derin);
+  --dugme-birincil-kenar: var(--renk-yaldiz-acik);
+  --dugme-ikincil-metin: var(--renk-kagit);
+  --dugme-ikincil-kenar: var(--renk-murdum-cizgi);
+  --dugme-koyu-zemin: var(--renk-murdum-orta);
+
+  /* ===== Etki, uyarı, ipucu ===== */
+  --etki-arti: var(--renk-zumrut-acik);
+  --etki-eksi: var(--renk-sangar-acik);
+  --etki-olasilik: var(--renk-cini-acik);
+  --uyari-zemin: var(--renk-safran);
+  --uyari-metin: var(--renk-murdum-derin);
+  --ipucu-zemin: var(--renk-murdum-derin);
+
+  --golge-1: 0 1px 2px rgb(10 5 8 / 0.4);
+  --golge-2: 0 6px 20px rgb(10 5 8 / 0.5);
+  --golge-pencere: 0 24px 80px rgb(10 5 8 / 0.7);
+
+  /* Kapak resmi gelene dek (ya da gelmezse) görünen gün batımı */
+  --kapak-yer-tutucu: linear-gradient(180deg, #4b3550 0%, #a0684a 36%, #4a4038 50%, #241b1c 100%);
+
+  color-scheme: dark;
+}
+
+/* ---------- Kâğıt: belge okunan yer (ferman, vakayiname, tarih notu) parşömen kalır ---------- */
+.v2-kagit {
+  --zemin-panel: var(--renk-parsomen-acik);
+  --zemin-kart: var(--renk-parsomen-orta);
+  --zemin-girdi: var(--renk-kagit);
+  --zemin-vurgu: var(--renk-parsomen-koyu);
+  --metin: var(--renk-murekkep);
+  --metin-ikincil: var(--renk-sepya);
+  --metin-baslik: var(--renk-murekkep);
+  --metin-baglanti: var(--renk-cini-metin);
+  --metin-alternatif: var(--renk-mor-metin);
+  --cizgi: var(--renk-sepya);
+  --cizgi-soluk: var(--renk-parsomen-koyu);
+  --odak-renk: var(--renk-yaldiz-koyu);
+  --odak-halka: 0 0 0 2px var(--renk-kagit), 0 0 0 4px var(--odak-renk);
+  --dugme-ikincil-metin: var(--renk-murekkep);
+  --dugme-ikincil-kenar: var(--renk-sepya);
+  --etki-arti: var(--renk-zumrut-metin);
+  --etki-eksi: var(--renk-sangar-metin);
+  --etki-olasilik: var(--renk-cini-metin);
+
+  background: var(--zemin-panel) url("../varlik/doku/parsomen-acik.webp");
+  background-size: 512px;
+  color: var(--metin);
+  color-scheme: light;
+}
+
+/* ---------- Boyalı simgeler koyu zeminde altın kakma: aynı çizimin maskesi, rengi `color` ----------
+   Madalyon (krem yuvarlak) burada yoktur; simge kutusunun tamamını kullanır. */
+.pikon,
+.pikon-madalyon {
+  --pikon-ic: var(--pikon-boy);
+
+  padding: 0;
+  border-radius: 0;
+  background: currentColor;
+  box-shadow: none;
+  color: var(--renk-yaldiz-acik);
+  mask-image: url("../varlik/arayuz/ikonlar~altin.webp");
+  mask-position: calc(var(--sx) * -1 * var(--pikon-boy)) calc(var(--sy) * -1 * var(--pikon-boy));
+  mask-repeat: no-repeat;
+  mask-size: calc(7 * var(--pikon-boy)) auto;
+}
+
+.pikon-kucuk,
+.pikon-madalyon.pikon-kucuk {
+  background-image: none;
+  mask-image: url("../varlik/arayuz/ikonlar~kucuk~altin.webp");
+}
+
+.v2-kagit .pikon {
+  color: var(--renk-yaldiz-koyu);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --metin-ikincil: var(--renk-kagit);
+    --cizgi-soluk: var(--renk-murdum-cizgi);
+    --cizgi-varak: var(--renk-yaldiz-acik);
+  }
+
+  .v2-kagit {
+    --metin-ikincil: var(--renk-murekkep);
+    --cizgi-soluk: var(--renk-sepya);
+  }
+}

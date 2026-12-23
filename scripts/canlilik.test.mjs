@@ -1,5 +1,5 @@
 // Shared liveliness layer (public/games/shared/canlilik): parsing helpers, the
-// nine game profiles, their page wiring and the TR/EN/PL completeness of every
+// eight game profiles, their page wiring and the TR/EN/PL completeness of every
 // line a player can read. The layer is presentation-only; this keeps it so.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -16,7 +16,6 @@ const PAGES = {
   apartman: ["../public/games/apartman/index.html", "../shared/canlilik/"],
   "son-kasaba": ["../public/games/son-kasaba/index.html", "../shared/canlilik/"],
   racon: ["../public/games/racon/index.html", "../shared/canlilik/"],
-  hanedanian: ["../public/games/hanedanian/index.html", "../shared/canlilik/"],
   "tc-sim": ["../public/games/tc-sim/index.html", "../shared/canlilik/"],
   "tc-sim-boardworld": ["../public/games/tc-sim-boardworld/index.html", "../shared/canlilik/"],
   fetret: ["../public/games/fetret/arayuz/v2/index.html", "../../../shared/canlilik/"],
@@ -124,7 +123,8 @@ const profileFiles = readdirSync(DIR).filter(
   (name) => name.endsWith(".js") && name !== "motor.js" && name !== "sahne.js",
 );
 
-test("nine game profiles, one per active game", () => {
+// ADDICTED and HANEDANIAN draw and animate everything themselves.
+test("eight game profiles, one per game that uses the layer", () => {
   assert.deepEqual(
     profileFiles.map((name) => name.replace(/\.js$/, "")).sort(),
     [...Object.keys(PAGES), "cete-savaslari"].sort(),
@@ -277,6 +277,70 @@ test("the layer stays out of the way: no input, no text in the page, no storage 
     "scenes only paint their own canvas",
   );
   assert.match(sceneSource, /registerScene\(/);
+});
+
+test("on a phone the news card takes the nearest free ground, narrower if it must, or none", () => {
+  const { window } = load("racon.js");
+  const { freePlace } = window.TarikCanlilik;
+  const screen = { w: 390, h: 844 };
+  const sizes = [
+    { w: 300, h: 54 },
+    { w: 160, h: 90 },
+  ];
+  const home = { left: 74, top: 774 };
+  const box = (left, top, right, bottom) => ({ left, top, right, bottom });
+  const clear = (place, busy) =>
+    busy.every(
+      (b) =>
+        b.right <= place.left - 4 ||
+        b.left >= place.left + place.w + 4 ||
+        b.bottom <= place.top - 4 ||
+        b.top >= place.top + place.h + 4,
+    );
+  const at = (busy) => {
+    const place = freePlace(sizes, home, busy, screen);
+    if (place) {
+      assert.ok(clear(place, busy), JSON.stringify(place));
+      assert.ok(place.left >= 12 && place.top >= 12);
+      assert.ok(place.left + place.w <= 378 && place.top + place.h <= 832);
+    }
+    return place && { left: place.left, top: place.top, w: place.w };
+  };
+  assert.deepEqual(at([]), { left: 74, top: 774, w: 300 }, "an empty screen keeps the corner");
+  // A menu along the bottom edge: the card stands right above it.
+  assert.deepEqual(at([box(0, 786, 390, 844)]), { left: 74, top: 728, w: 300 });
+  // Everything full but a gap on the left that only the narrow card fits.
+  const full = [box(0, 0, 390, 500), box(190, 500, 390, 844), box(0, 620, 190, 844)];
+  assert.deepEqual(at(full).w, 160);
+  // No gap at all: no card.
+  assert.equal(at([box(0, 0, 390, 844)]), null);
+  assert.equal(at([box(0, 60, 390, 844)]), null, "a strip lower than the card is no room");
+  // Many small boxes, spread as a page spreads them: whatever is found is really free.
+  let seed = 7;
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let found = 0;
+  for (let round = 0; round < 200; round++) {
+    const busy = Array.from({ length: 24 }, () => {
+      const left = next() * 330;
+      const top = next() * 820;
+      return box(left, top, left + 20 + next() * 120, top + 14 + next() * 30);
+    });
+    if (at(busy)) found++;
+  }
+  assert.ok(found > 60, `${found} of 200`);
+});
+
+test("the search for free ground is for phones only; a placed card leaves when the page moves", () => {
+  assert.match(
+    motorSource,
+    /const PHONE = "\(max-width: 640px\), \(pointer: coarse\) and \(max-height: 500px\)";/,
+  );
+  assert.match(
+    motorSource,
+    /if \(onPhone\(\) && !settlePulse\(card\)\) \{\s*card\.remove\(\);\s*return false;/,
+  );
+  assert.match(motorSource, /listen\(W, "scroll", [^;]*dropPulse\(\)/);
+  assert.match(motorSource, /listen\(W, "resize", [^;]*dropPulse\(\)/);
 });
 
 test("entrances only fade: no transform that would move a measured box", () => {

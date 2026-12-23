@@ -1,5 +1,6 @@
 // Mahalle & Gece sekmesi: Daramcık paketinin tezgâhları kompakt kartlar olarak.
 // Düğmeler ortak data-action akışını kullanır; süre, takvim çakışması ve kapalılık nedeni motordan gelir.
+import { say } from "./i18n.mjs";
 const ORDER = [
   ["icerisi"],
   [
@@ -28,7 +29,7 @@ const GROUPS = [
   "Para ve yatırım",
 ];
 // Açılan kartlar yeniden çizimde açık kalır.
-const OPEN = new Set(["icerisi", "canta", "komsu", "kumar", "suc"]);
+const OPEN = new Set(["icerisi"]);
 if (typeof globalThis.document?.addEventListener === "function")
   globalThis.document.addEventListener(
     "toggle",
@@ -75,5 +76,5 @@ export function renderDaramcikPanel({ view, actions, esc, sectionHeader }) {
         .map((x) => `<li>${esc(x.text)}</li>`)
         .join("")}</ul></section>`
     : "";
-  return `${sectionHeader("DARAMCIK", "Mahalle & Gece", "Tekel, eczane, pazar, hamam, halı saha, tramvay; gece Keten Sokak'ın arka kapısı. Her şeyin bir saati, bir bedeli ve bir izi var.")}${groups}${feed}`;
+  return `${sectionHeader(say("Mahalle & Gece", "Neighborhood & Night", "Dzielnica i noc"))}${groups}${feed}`;
 }

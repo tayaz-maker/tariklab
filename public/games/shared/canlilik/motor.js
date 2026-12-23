@@ -833,6 +833,155 @@
     }
   }
 
+  // On a phone nearly everything on the screen is pressed or read, so there the
+  // card only ever stands on free ground; without any it stays away. Wider
+  // screens keep the fixed corner of each profile.
+  const PHONE = "(max-width: 640px), (pointer: coarse) and (max-height: 500px)";
+  const EDGE = 12;
+  const PRESSED =
+    'a[href],button,input,select,textarea,summary,label,nav,[onclick],[data-act],[data-action],[data-command],[contenteditable="true"],' +
+    ["button", "link", "tab", "tablist", "menu", "menubar", "menuitem", "navigation", "toolbar"]
+      .concat(["option", "switch", "checkbox", "radio", "slider", "spinbutton", "combobox"])
+      .map((role) => '[role="' + role + '"]')
+      .join(",");
+
+  function onPhone() {
+    return Boolean(W.matchMedia && W.matchMedia(PHONE).matches);
+  }
+
+  // Cards that are just fading in count too: they are readable a moment later.
+  function shown(el) {
+    return !el.checkVisibility || el.checkVisibility({ visibilityProperty: true });
+  }
+
+  /** Boxes of everything on the screen a player may press or read. */
+  function busyBoxes() {
+    const out = [];
+    const add = (box) => {
+      if (box.width < 1 || box.height < 1 || box.right <= 0 || box.bottom <= 0) return;
+      if (box.left < W.innerWidth && box.top < W.innerHeight) out.push(box);
+    };
+    D.body.querySelectorAll(PRESSED).forEach((el) => {
+      if (visible(el) && shown(el)) add(el.getBoundingClientRect());
+    });
+    const range = D.createRange();
+    const words = D.createTreeWalker(D.body, W.NodeFilter.SHOW_TEXT);
+    const near = new Map();
+    while (words.nextNode()) {
+      const node = words.currentNode;
+      const parent = node.parentElement;
+      if (!parent || !node.nodeValue.trim()) continue;
+      if (!near.has(parent)) near.set(parent, visible(parent) && shown(parent));
+      if (!near.get(parent)) continue;
+      range.selectNodeContents(node);
+      Array.from(range.getClientRects()).forEach(add);
+    }
+    return out;
+  }
+
+  const covers = (box, busy) =>
+    busy.some(
+      (b) =>
+        b.left < box.left + box.w + 4 &&
+        b.right > box.left - 4 &&
+        b.top < box.top + box.h + 4 &&
+        b.bottom > box.top - 4,
+    );
+
+  /**
+   * The free place nearest to home for a card in one of the given sizes, best size first.
+   * busy: boxes to keep clear of. Null when the screen has no room.
+   */
+  function freePlace(sizes, home, busy, screen) {
+    for (const { w, h } of sizes) {
+      const right = screen.w - EDGE - w;
+      const low = screen.h - EDGE - h;
+      if (right < EDGE || low < EDGE) continue;
+      const columns = [clamp(home.left, EDGE, right), EDGE, right, (EDGE + right) / 2];
+      for (let x = EDGE + 12; x < right; x += 12) columns.push(x);
+      let best = null;
+      for (const left of columns) {
+        // Going down one column, the card can stand at home, on the lower edge of the screen or against a box.
+        const beside = busy.filter((b) => b.left < left + w + 4 && b.right > left - 4);
+        const rows = [clamp(home.top, EDGE, low), EDGE, low];
+        for (const b of beside) rows.push(b.top - 4 - h, b.bottom + 4);
+        for (const top of rows) {
+          if (top < EDGE || top > low) continue;
+          const far = Math.abs(top - home.top) + Math.abs(left - home.left) / 2;
+          if (best && far >= best.far) continue;
+          if (!covers({ left, top, w, h }, beside)) best = { left, top, w, h, far };
+        }
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+
+  /** Moves a card that is already on the page to free ground. False: there is none. */
+  function settlePulse(card) {
+    const home = { left: card.offsetLeft, top: card.offsetTop };
+    // Its own width first (rounded up, or the last word would wrap), then narrower and taller.
+    const natural = Math.ceil(card.getBoundingClientRect().width);
+    const sizes = [natural, 250, 200, 160]
+      .filter((w, i) => !i || w < natural)
+      .map((w) => {
+        card.style.width = w + "px";
+        return { w, h: card.offsetHeight };
+      });
+    const busy = busyBoxes();
+    let place = null;
+    // Some games press on plain boxes; the hand cursor gives those away.
+    for (let round = 0; round < 6; round++) {
+      place = freePlace(sizes, home, busy, { w: W.innerWidth, h: W.innerHeight });
+      if (!place) return false;
+      const hidden = pressedUnder(place);
+      if (!hidden) break;
+      busy.push(hidden);
+      place = null;
+    }
+    if (!place) return false;
+    Object.assign(card.style, {
+      width: place.w + "px",
+      left: place.left + "px",
+      top: place.top + "px",
+      right: "auto",
+      bottom: "auto",
+      translate: "none",
+    });
+    // It appears where it stands: sliding in would brush over the neighbours.
+    card.style.setProperty("--cl-from", "0px");
+    STATE.placed = { card, box: place };
+    return true;
+  }
+
+  function pressedUnder(place) {
+    for (let i = 0; i <= 4; i++)
+      for (let j = 0; j <= 2; j++) {
+        const el = D.elementFromPoint(
+          clamp(place.left + (place.w * i) / 4, 0, W.innerWidth - 1),
+          clamp(place.top + (place.h * j) / 2, 0, W.innerHeight - 1),
+        );
+        if (!el || el === D.body || el === D.documentElement) continue;
+        if (W.getComputedStyle(el).cursor === "pointer") return el.getBoundingClientRect();
+      }
+    return null;
+  }
+
+  /** A placed card leaves as soon as the page moves under it. */
+  function dropPulse() {
+    const { card } = STATE.placed || {};
+    STATE.placed = null;
+    if (!card) return;
+    card.classList.add("is-out");
+    W.setTimeout(() => card.remove(), 400);
+  }
+  function checkPulse() {
+    if (!STATE.placed) return;
+    if (!STATE.placed.card.isConnected) STATE.placed = null;
+    else if (covers(STATE.placed.box, busyBoxes())) dropPulse();
+  }
+
+  /** Shows one line. False: a phone screen without room for it. */
   function showPulse(profile) {
     const spec = profile.pulse;
     const ctx = STATE.ctx;
@@ -859,9 +1008,6 @@
         break;
       }
     }
-    STATE.recentLines.push(chosen.index);
-    const memory = Math.min(8, Math.max(2, Math.floor(spec.lines.length / 2)));
-    while (STATE.recentLines.length > memory) STATE.recentLines.shift();
     const vars = {
       name: ctx.names && ctx.names.length ? pickOne(ctx.names) : "",
       ...(ctx.vars || {}),
@@ -888,8 +1034,16 @@
     setText(body, text);
     card.append(kicker, body);
     STATE.fx.appendChild(card);
+    if (onPhone() && !settlePulse(card)) {
+      card.remove();
+      return false;
+    }
+    STATE.recentLines.push(chosen.index);
+    const memory = Math.min(8, Math.max(2, Math.floor(spec.lines.length / 2)));
+    while (STATE.recentLines.length > memory) STATE.recentLines.shift();
     W.setTimeout(() => card.classList.add("is-out"), spec.stay || 7000);
     W.setTimeout(() => card.remove(), (spec.stay || 7000) + 700);
+    return true;
   }
 
   /** Distance from the viewport bottom to the top of a sticky bar, plus a gap. */
@@ -930,17 +1084,15 @@
     return null;
   }
 
-  function schedulePulse(profile, first) {
+  function schedulePulse(profile, first, crowded) {
     const spec = profile.pulse;
     if (!spec) return;
     W.clearTimeout(STATE.pulseTimer);
-    const [a, b] = spec.every || [28, 46];
+    // Without room on a phone the next look comes sooner: the page may have moved by then.
+    const [a, b] = crowded ? [6, 10] : spec.every || [28, 46];
     const wait = first ? (spec.first || 9) * 1000 : rand(a, b) * 1000;
     STATE.pulseTimer = W.setTimeout(
-      safe(() => {
-        showPulse(profile);
-        schedulePulse(profile, false);
-      }),
+      safe(() => schedulePulse(profile, false, showPulse(profile) === false)),
       wait,
     );
   }
@@ -1475,6 +1627,7 @@
     ensureScenes();
     updateScenes(ctx);
     mood(profile, ctx);
+    checkPulse();
   });
 
   function requestScan() {
@@ -1526,7 +1679,7 @@
     STATE.regions = [];
     while (listeners.length) listeners.pop()();
     if (STATE.root) STATE.root.remove();
-    STATE.root = STATE.amb = STATE.fx = null;
+    STATE.root = STATE.amb = STATE.fx = STATE.placed = null;
     STATE.base.clear();
     STATE.turn = null;
     STATE.pendingTurn = null;
@@ -1567,8 +1720,8 @@
     });
     observer.observe(D.documentElement, { childList: true, subtree: true, characterData: true });
     STATE.observer = observer;
-    listen(W, "resize", requestScan, { passive: true });
-    listen(W, "scroll", () => syncRegions(), { passive: true, capture: true });
+    listen(W, "resize", () => (dropPulse(), requestScan()), { passive: true });
+    listen(W, "scroll", () => (syncRegions(), dropPulse()), { passive: true, capture: true });
     listen(D, "visibilitychange", requestScan);
     listen(D, "tlab-language", () => {
       STATE.recentLines = [];
@@ -1696,8 +1849,9 @@
     },
     /** For QA: show one pulse line right away. */
     pulseNow() {
-      if (STATE.profile) showPulse(STATE.profile);
+      return STATE.profile ? showPulse(STATE.profile) : undefined;
     },
+    freePlace,
     /** For QA: one speech bubble right away. */
     talkNow() {
       if (STATE.profile && STATE.profile.bubbles) showBubble(STATE.profile);

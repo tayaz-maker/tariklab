@@ -302,6 +302,7 @@
     let tekT = 0;
     cv.addEventListener('wheel', (e) => { if (W.kilit || sinema || e.ctrlKey) return; e.preventDefault(); const n = performance.now(); if (n - tekT < 140 || !e.deltaY) return; tekT = n; W.yaklas(e.deltaY < 0 ? 1 : -1); }, { passive: false });
     cv.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) { oyuncu.yol = []; oyuncu.hedefCb = null; return; } // ikinci parmak: sayfa büyütülüyor, yürüme emri değil
       if (W.kilit || sinema) return;
       const r = cv.getBoundingClientRect();
       const wx = (e.clientX - r.left) / kam.z + kam.x, wy = (e.clientY - r.top) / kam.z + kam.y;
@@ -358,7 +359,8 @@
   // denetim için: bir mekânın tabelası ekranda nerede, yoldaki araçlar nerede (dünya birimi)
   W.tabelaEkran = (yer) => { const tb = [...TABELALAR, parkTabela].find((q) => q.yer === yer); if (!tb) return null; const c = tabelaTuval(tb, false), a = W.ekranKonum(tb.x * 2 - c.width, tb.y * 2 - c.height); return { x: a.x, y: a.y, w: c.width * 2 * kam.z, h: c.height * 2 * kam.z }; };
   W.yayalar = () => yayalar.filter((y) => y.alfa > 0.5 && y.x != null).map((y) => ({ x: y.x, y: y.y, yatay: y.yatay }));
-  W.trafik = () => araclar.filter((a) => a.x != null && !(a.bos > 0)).map((a) => { const b = PX.ARAC_BOY[a.tip] || PX.ARAC_BOY.sedan; return { x: a.x, y: a.y, w: (a.yatay ? b[0] : b[2]) * 2, h: a.yatay ? 20 : b[3] * 2, yatay: a.yatay, tip: a.tip }; });
+  W.sar = (sn, dt, f) => { for (let q = 0; q < sn; q += dt) { npcGuncelle(dt); aracGuncelle(dt); if (f) f(); } }; // sokağı çizmeden ileri sarar
+  W.trafik = () => araclar.map((a, id) => ({ a, id })).filter(({ a }) => a.x != null && !(a.bos > 0)).map(({ a, id }) => { const b = PX.ARAC_BOY[a.tip] || PX.ARAC_BOY.sedan; return { id, x: a.x, y: a.y, w: (a.yatay ? b[0] : b[2]) * 2, h: a.yatay ? 20 : b[3] * 2, yatay: a.yatay, tip: a.tip }; });
   // ayakucunda durur: tabelayı ve yüzleri örtmez; önceki fısıltının üstüne binmez
   W.fisilti = (metin) => { let y = oyuncu.y + 50 + Math.random() * 14; while (fis.some((f) => Math.abs(f.y - y) < 24)) y += 26; fis.push({ t: metin, x: oyuncu.x + (Math.random() * 120 - 60), y, b: performance.now() }); };
 
@@ -449,10 +451,17 @@
     }
   }
   const KAVSAK = [12, 33].map((x) => ({ x0: x * T, x1: (x + 2) * T, y0: 13 * T, y1: 15 * T, yon: null, bos: 0 }));
+  // ön tamponun kavşağa uzaklığı; yaklaşmıyorsa ya da kavşağı bitirdiyse null
+  function kavsakUzak(a, K) {
+    if (a.bos > 0 || a.x == null || (!a.yatay && !(a.sabit > K.x0 && a.sabit < K.x1))) return null;
+    const L = aracBoy(a.tip, !a.yatay), u = ((a.yatay ? (a.dir > 0 ? K.x0 : K.x1) : a.dir > 0 ? K.y0 : K.y1) - (a.pos + (a.dir * L) / 2)) * a.dir; return u > 112 || u < -(L + 2 * T) ? null : u;
+  }
+  const donulmez = (a, u) => u <= 30 + a.hiz * 0.3; // durma çizgisini geçti ya da artık duramaz: önünden yaya geçse bile kavşak onundur
   function aracGuncelle(dt) {
     for (const K of KAVSAK) {
-      const ic = araclar.filter((a) => { if (a.bos > 0 || a.x == null) return false; const h = aracBoy(a.tip, !a.yatay) / 2; return a.yatay ? a.pos + h > K.x0 && a.pos - h < K.x1 : a.sabit > K.x0 && a.sabit < K.x1 && a.pos + h > K.y0 && a.pos - h < K.y1; });
-      if (ic.length) { K.bos = 0; if (K.yon == null || !ic.some((a) => a.yatay === K.yon)) K.yon = ic[0].yatay; } else { K.bos += dt; if (K.bos > 0.6) K.yon = null; }
+      const L = araclar.map((a) => [a, kavsakUzak(a, K)]).filter((q) => q[1] != null), ic = L.filter(([a, u]) => donulmez(a, u));
+      if (ic.length) { K.bos = 0; if (K.yon == null || !ic.some(([a]) => a.yatay === K.yon)) K.yon = ic[0][0].yatay; } else { K.bos += dt; if (K.bos > 0.6) K.yon = null; }
+      if (K.yon == null) { const s = L.filter(([a, u]) => u < 60 || a.hiz > 12).sort((p, q) => (q[0].sira || 0) - (p[0].sira || 0) || p[1] - q[1])[0]; if (s) { K.yon = s[0].yatay; K.bos = 0; } } // en çok bekleyen önce geçer
     }
     const gece = karanlik() > 0.45, s = W.durum.saat || 8;
     const insanlar = [oyuncu, ...yayalar.filter((y) => y.alfa > 0.3)];
@@ -460,11 +469,9 @@
       const boy = (a.yatay ? MW : MH) * T, L = aracBoy(a.tip, !a.yatay);
       let hedef = a.max;
       for (const b of araclar) { if (b === a || b.yatay !== a.yatay || b.sabit !== a.sabit) continue; const d = (b.pos - a.pos) * a.dir; const min = (L + aracBoy(b.tip, !b.yatay)) / 2 + 10; if (d > 0 && d < min + 40) hedef = Math.min(hedef, Math.max(0, (d - min) * 2.2)); }
-      for (const p of insanlar) { const along = a.yatay ? p.x : p.y, perp = a.yatay ? p.y : p.x; if (Math.abs(perp - a.sabit) > 15) continue; const d = (along - a.pos) * a.dir; if (d > 0 && d < L / 2 + 44) hedef = Math.min(hedef, Math.max(0, (d - L / 2 - 14) * 2)); }
-      for (const K of KAVSAK) {
-        if (!a.yatay && !(a.sabit > K.x0 && a.sabit < K.x1)) continue; const g0 = a.yatay ? (a.dir > 0 ? K.x0 : K.x1) : a.dir > 0 ? K.y0 : K.y1, d = (g0 - (a.pos + a.dir * L / 2)) * a.dir;
-        if (d < -2 || d > 112) continue; if (K.yon == null && d < 60) { K.yon = a.yatay; K.bos = 0; } if (K.yon != null && K.yon !== a.yatay && d > 30) hedef = Math.min(hedef, Math.max(0, (d - 44) * 1.8));
-      }
+      for (const p of insanlar) { const along = a.yatay ? p.x : p.y, perp = a.yatay ? p.y : p.x; const gecen = p.hareket && p.yatay === !a.yatay, u = (a.sabit - perp) * (p.dir || 1); /* şeride doğru yürüyen yaya */ if (gecen ? u < -15 || u > 36 : Math.abs(u) > 15) continue; const d = (along - a.pos) * a.dir; if (d > 0 && d < L / 2 + 44 + a.hiz * 0.4) hedef = Math.min(hedef, Math.max(0, (d - L / 2 - 14) * 2)); }
+      let bekler = false; for (const K of KAVSAK) { const u = kavsakUzak(a, K); if (u == null || K.yon == null || K.yon === a.yatay || donulmez(a, u)) continue; hedef = Math.min(hedef, Math.max(0, (u - 44) * 1.8)); bekler = true; }
+      a.sira = bekler ? (a.sira || 0) + dt : 0;
       if (a.tip === 'otobus' && a.yatay && a.dir < 0 && !gece) { const dur = 29.6 * T, d = (dur - a.pos) * a.dir; if (!a.durdu && d > -6 && d < 90) { hedef = Math.min(hedef, Math.max(0, d * 1.6)); if (Math.abs(d) < 8 && a.hiz < 6) { a.durT += dt; if (a.durT > 4) { a.durdu = true; a.durT = 0; } } } }
       a.hiz += (hedef - a.hiz) * Math.min(1, dt * (hedef < a.hiz ? 4 : 1.4));
       a.pos += a.dir * a.hiz * dt;
@@ -753,7 +760,8 @@
     const vw = cw / kam.z, vh = ch / kam.z;
     let hx, hy;
     if (sinema) { hx = (0.5 + 0.5 * Math.sin(t * 0.035)) * (MW * T - vw); hy = 13.2 * T - vh / 2 + Math.sin(t * 0.05) * 60; }
-    else { hx = oyuncu.x - vw / 2; hy = oyuncu.y - vh / 2; }
+    // kısa telefonda (adres çubuğu açıkken) kişi biraz aşağıda durur ki binanın tabelası üstteki kutuların altında kalmasın
+    else { hx = oyuncu.x - vw / 2; hy = oyuncu.y - vh / 2 - (cw < 640 && cw < ch ? Math.max(0, Math.min(38, (700 - ch) * 0.2)) / kam.z : 0); }
     { const px = sinema ? 0 : PAYX * T, py = sinema ? 0 : PAYY * T; hx = Math.max(-px, Math.min(MW * T - vw + px, hx)); hy = Math.max(-py, Math.min(MH * T - vh + py, hy)); }
     const yum = sinema ? 0.8 : 6;
     kam.x += (hx - kam.x) * Math.min(1, dt * yum); kam.y += (hy - kam.y) * Math.min(1, dt * yum);

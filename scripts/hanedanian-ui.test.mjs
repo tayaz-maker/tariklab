@@ -1,392 +1,307 @@
-// Runtime contract tests of the real app.js + real simulation in a VM.
-// The DOM, map renderer and storage are minimal fakes: these are NOT browser,
-// layout, touch, IndexedDB, service-worker or offline-reload verification.
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
-import * as campaign from '../public/games/hanedanian/campaign.js';
-import * as engine from '../public/games/hanedanian/engine.js';
-import * as data from '../public/games/hanedanian/data.js';
-import * as world from '../public/games/hanedanian/world.js';
-import * as orders from '../public/games/hanedanian/orders.js';
-import * as mapintel from '../public/games/hanedanian/mapintel.js';
-import * as outcomes from '../public/games/hanedanian/outcome-moment.js';
-import { MAP_LAYERS } from '../public/games/hanedanian/map.js';
-import { encodeSave, decodeSave } from '../public/games/hanedanian/save.js';
+// The screens without a browser: every panel, board and window is drawn for
+// many different moments of a campaign and read as markup. Layout, touch and
+// the canvas are checked in scripts/hanedanian-browser.mjs.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
 
-const html = readFileSync(new URL('../public/games/hanedanian/index.html', import.meta.url), 'utf8');
-const app = readFileSync(new URL('../public/games/hanedanian/app.js', import.meta.url), 'utf8');
-const clone = value => JSON.parse(JSON.stringify(value));
+let lang = "tr";
+globalThis.localStorage = { getItem: () => lang, setItem() {}, removeItem() {} };
+const base = "../public/games/hanedanian/";
+const { createGame, dispatch, optionsOf, check, free, PLAYER } = await import(`${base}engine.js`);
+const { ilsOf, person } = await import(`${base}state.js`);
+const { allTexts, num } = await import(`${base}i18n.js`);
+const { RAID_SURPRISE } = await import(`${base}rules.js`);
+const panels = await import(`${base}panels.js`);
+const sheets = await import(`${base}sheets.js`);
+const { heroSVG } = await import(`${base}scenes.js`);
+const { stream } = await import(`${base}world.js`);
+const { randomGenes } = await import(`${base}portrait.js`);
+const { playYear } = await import("./hanedanian-campaign-probe.mjs");
 
-function createHarness() {
-  const nodes = new Map(), documentListeners = {}, windowListeners = {};
-  let sequence = 1000;
-  class Node {
-    constructor(id = '') {
-      this.id = id; this.dataset = {}; this.style = {}; this.attributes = {};
-      this.hidden = false; this.open = false; this.disabled = false; this.value = '';
-      this.textContent = ''; this.tagName = 'DIV'; this.clientWidth = 1000; this.clientHeight = 700;
-      this.listeners = {}; this.classes = new Set(); this._html = '';
-      this.classList = {
-        add: (...values) => values.forEach(value => this.classes.add(value)),
-        remove: (...values) => values.forEach(value => this.classes.delete(value)),
-        toggle: (value, force) => { const on = force ?? !this.classes.has(value); if (on) this.classes.add(value); else this.classes.delete(value); return on; },
-        contains: value => this.classes.has(value),
-      };
+const folder = new URL(base, import.meta.url);
+const read = (name) => readFileSync(new URL(name, folder), "utf8");
+const modules = readdirSync(folder).filter((n) => n.endsWith(".js") && n !== "sw.js");
+const html = read("index.html"),
+  css = read("style.css"),
+  app = read("app.js");
+const LANGS = ["tr", "en", "pl"];
+const VOID = new Set(["area", "br", "col", "hr", "img", "input", "link", "meta", "wbr"]);
+
+/** A small strict reader: tags must close in order, attributes must be quoted. */
+function parse(markup, where) {
+  const nodes = [],
+    stack = [];
+  let at = 0;
+  const token = /<(\/?)([a-zA-Z][\w:-]*)((?:\s+[\w:-]+(?:="[^"]*")?)*)\s*(\/?)>/y;
+  while (at < markup.length) {
+    const next = markup.indexOf("<", at);
+    const text = markup.slice(at, next < 0 ? markup.length : next);
+    assert.doesNotMatch(text, />/, `${where}: loose > near "${text.slice(0, 60)}"`);
+    if (stack.length) stack.at(-1).text += text;
+    if (next < 0) break;
+    token.lastIndex = next;
+    const m = token.exec(markup);
+    assert.ok(m, `${where}: broken tag at "${markup.slice(next, next + 90)}"`);
+    at = token.lastIndex;
+    const [, close, tag, raw, self] = m;
+    if (close) {
+      const open = stack.pop();
+      assert.equal(open?.tag, tag, `${where}: </${tag}> closes <${open?.tag}>`);
+      if (stack.length) stack.at(-1).text += open.text;
+      continue;
     }
-    set innerHTML(value) {
-      this._html = String(value);
-      for (const match of this._html.matchAll(/\bid="([^"]+)"/g)) if (!nodes.has(match[1])) nodes.set(match[1], new Node(match[1]));
-    }
-    get innerHTML() { return this._html; }
-    setAttribute(key, value) { this.attributes[key] = value; }
-    getAttribute(key) { return this.attributes[key] ?? null; }
-    hasAttribute(key) { return Object.hasOwn(this.attributes,key); }
-    addEventListener(name, callback) { (this.listeners[name] ||= []).push(callback); }
-    removeEventListener(name, callback) { this.listeners[name]=(this.listeners[name]||[]).filter(fn=>fn!==callback); }
-    contains(target) { return target === this; }
-    closest(selector) { return selector === 'button' && this.tagName === 'BUTTON' ? this : selector === 'form' ? this.form ?? null : null; }
-    showModal() { this.open = true; }
-    close() { this.open = false; }
-    append() {}
-    remove() {}
-    click() {}
-    insertAdjacentHTML(position, value) { this.innerHTML = position === 'afterbegin' ? value + this.innerHTML : this.innerHTML + value; }
+    const attrs = Object.fromEntries([...raw.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map((a) => [a[1], a[2] ?? ""]));
+    const node = { tag, attrs, text: "", inside: stack.map((n) => n.tag) };
+    nodes.push(node);
+    if (!self && !VOID.has(tag)) stack.push(node);
   }
-  for (const match of html.matchAll(/\bid="([^"]+)"/g)) nodes.set(match[1], new Node(match[1]));
-  const views = [...html.matchAll(/data-view="([^"]+)"/g)].map(match => { const node = new Node(); node.dataset.view = match[1]; return node; });
-  const speeds = [...html.matchAll(/data-speed="([^"]+)"/g)].map(match => { const node = new Node(); node.dataset.speed = match[1]; return node; });
-  const document = {
-    hidden: false, activeElement: null, body: new Node('body'),
-    getElementById: id => nodes.get(id) ?? null,
-    createElement: () => new Node(),
-    querySelectorAll: selector => selector === '[data-view]' ? views : selector === '[data-speed]' ? speeds : [],
-    addEventListener(name, callback) { (documentListeners[name] ||= []).push(callback); },
-    removeEventListener(name, callback) { documentListeners[name]=(documentListeners[name]||[]).filter(fn=>fn!==callback); },
-  };
-  class FakeSaveManager {
-    constructor() { this.slots = {}; this.error = null; this.saveCalls = []; this.loaded = null; this.journal = null; this.lastSavedAt = null; this.available = true; }
-    async init() { return { ok: true }; }
-    status() { return { available: this.available, lastSavedAt: this.lastSavedAt, error: this.error, unsaved: false }; }
-    async save(state, slot = 'auto') {
-      this.saveCalls.push(slot);
-      if (this.error) return { ok: false, message: this.error, code: 'storage' };
-      if (slot === 'auto' && this.slots.auto) this.slots.previous = this.slots.auto;
-      this.slots[slot] = { state: clone(state), savedAt: ++sequence };
-      this.lastSavedAt = sequence;
-      return { ok: true, slot, savedAt: sequence };
+  assert.deepEqual(stack.map((n) => n.tag), [], `${where}: tags left open`);
+  return nodes;
+}
+const actions = new Set([...app.slice(app.indexOf("const ACTIONS = {"), app.indexOf('document.addEventListener("click"')).matchAll(/^ {2}(?:"([\w-]+)"|(\w+))(?=[:,])/gm)].map((m) => m[1] || m[2]));
+
+function inspect(markup, where) {
+  assert.doesNotMatch(markup, /undefined|NaN|\[object|\bnull\b/, `${where}: ${markup.match(/.{0,60}(?:undefined|NaN|\[object|\bnull\b).{0,60}/)?.[0]}`);
+  const nodes = parse(markup, where),
+    ids = nodes.map((n) => n.attrs.id).filter(Boolean),
+    keys = nodes.map((n) => n.attrs["data-key"]).filter(Boolean);
+  assert.equal(new Set(ids).size, ids.length, `${where}: repeated id ${ids.find((id, i) => ids.indexOf(id) !== i)}`);
+  assert.equal(new Set(keys).size, keys.length, `${where}: repeated key ${keys.find((k, i) => keys.indexOf(k) !== i)}`);
+  for (const n of nodes) {
+    for (const name of Object.keys(n.attrs)) assert.doesNotMatch(name, /^on/, `${where}: inline handler`);
+    if (n.tag === "button") {
+      assert.ok(["button", "submit"].includes(n.attrs.type), `${where}: button without a type`);
+      assert.ok(n.text.trim() || n.attrs["aria-label"], `${where}: button without a name (${n.attrs["data-action"]})`);
+      assert.ok(!n.inside.includes("button"), `${where}: button inside a button`);
+      assert.ok(n.attrs["data-action"] || n.attrs["data-load"] || n.attrs.type === "submit", `${where}: button that does nothing`);
     }
-    async list() {
-      return Object.fromEntries(['auto', 'previous', 'manual'].map(slot => {
-        const entry = this.slots[slot];
-        return [slot, entry ? { valid: true, savedAt: entry.savedAt, worldSeed: entry.state.world.seed, gameTime: entry.state.time } : null];
-      }));
-    }
-    async load(slot = 'auto') {
-      const entry = this.slots[slot];
-      return entry ? { ok: true, state: clone(entry.state), slot, savedAt: entry.savedAt } : { ok: false, code: 'empty', message: 'Kayıt yok.' };
-    }
-    export(state) { return encodeSave(clone(state), ++sequence); }
-    async import(raw, slot = 'manual') {
-      try { const { state } = decodeSave(raw); const saved = await this.save(state, slot); return saved.ok ? { ...saved, state } : saved; }
-      catch (error) { return { ok: false, message: error.message, code: error.code }; }
-    }
-    checkpoint(state) { this.journal = clone(state); return { ok: true }; }
-    legacySaves() { return []; }
-    exportLegacy() { return '{}'; }
+    if (n.attrs["data-action"]) assert.ok(actions.has(n.attrs["data-action"]), `${where}: no handler for ${n.attrs["data-action"]}`);
+    if (n.tag === "img") assert.ok("alt" in n.attrs, `${where}: picture without a description`);
+    if (n.tag === "svg") assert.ok(n.attrs["aria-hidden"] || n.attrs["aria-label"] || n.attrs.role, `${where}: drawing neither hidden nor named`);
+    if (["input", "textarea"].includes(n.tag) && n.attrs.type !== "hidden") assert.ok(n.attrs["aria-label"] || n.inside.includes("label"), `${where}: field without a name`);
   }
-  let map;
-  const createMap = (_canvas, callbacks) => {
-    map = {
-      state: null, focusPoint: null, zoom: 'near', callbacks,
-      setState(state) { this.state = state; },
-      focus(x, y) { this.focusPoint = { x, y }; },
-      setZoom(zoom) { this.zoom = zoom; callbacks.onViewChange({ mode: zoom }); },
-      resize() {}, zoomBy() {},
-      getView() { return { mode: this.zoom }; },
-      getRenderer() { return this.renderer || 'canvas'; },
-      setRenderer(renderer) { this.renderer = renderer; },
-      select(x, y) { callbacks.onSelect(x === null || !this.state ? null : world.getTile(this.state.world, x, y)); },
-    };
-    return map;
-  };
-  class FakeFormData { constructor(form) { this.values = form.values; } get(key) { return this.values[key] ?? null; } }
-  const window = { addEventListener(name, callback) { (windowListeners[name] ||= []).push(callback); },
-    matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}}),setTimeout:()=>1,clearTimeout(){} };
-  const context = vm.createContext({
-    ...engine, ...campaign, ...data, ...world, ...orders, ...mapintel, ...outcomes, MAP_LAYERS, SaveManager: FakeSaveManager, createMap,
-    getLang: () => 'tr', translate: value => String(value ?? ''), installLanguage: () => {},
-    document, window, navigator: {}, console, FormData: FakeFormData,
-    requestAnimationFrame: () => 0, setTimeout: (fn, ms) => { if (typeof fn === "function" && !ms) queueMicrotask(fn); return 1; }, clearTimeout: () => {},
-    Blob, URL, MessageChannel, structuredClone, queueMicrotask, performance,
-  });
-  vm.runInContext(readFileSync(new URL('../public/games/shared/outcome-runtime.js',import.meta.url),'utf8'),context);
-  let source = app.replace(/^import\s+["'][^"']+["'];\s*/gm, '').replace(/^import\s+[\s\S]*?\s+from\s+["'][^"']+["'];\s*/gm, '');
-  const bootCall = source.lastIndexOf('\nboot().catch(');
-  assert.ok(bootCall > 0, 'real app must retain its final boot invocation');
-  source = source.slice(0, bootCall);
-  assert.equal(/^import /m.test(source), false, 'test must inject all module imports');
-  assert.equal(/^boot\(\)/m.test(source), false, 'test must not start a browser lifecycle');
-  vm.runInContext(source + '\n;globalThis.__ui = { enterGame, render, setView, menu, help, newCampaign, showExport, showImport, expansionDialog, armyDialog, trainDialog, tradeDialog, diplomacyDialog, renderWelcome, continueGame, checkpoint, frame, boot, get state(){return state}, get saves(){return saves}, get view(){return view} };', context, { filename: 'hanedanian/app.js' });
-  async function emit(name, target) { for (const callback of documentListeners[name] || []) await callback({ target, preventDefault() {} }); }
-  async function click(dataset) { const target = new Node(); target.tagName = 'BUTTON'; target.dataset = dataset; await emit('click', target); }
-  async function submit(id, values, dataset = {}) {
-    assert.ok(nodes.has(id), `form ${id} must have been rendered by app.js`);
-    const target = nodes.get(id); target.values = values; target.dataset = dataset; target.tagName = 'FORM';
-    await emit('submit', target);
-  }
-  const state = engine.createGame({ seed: 'TL-UI-VM', size: 49, aiCount: 8, dynastyName: 'Sedir Hanedanı' });
-  return { ui: context.__ui, nodes, document, documentListeners, windowListeners, map, state, click, submit, emit };
+  for (const [, key] of markup.matchAll(/>((?:news|saga|council|il|house|person|family|houses|realm|sheet|event|end|menu|create|help|actions|skills|traits|fx|no|did|top|nav|dialog|map)\.[\w.]+)</g)) assert.fail(`${where}: text key on the screen: ${key}`);
+  return nodes;
 }
 
-test('VM UI contract: real campaign enters and renders all five sections without runtime errors', async () => {
-  const h = createHarness();
-  await h.ui.enterGame(h.state);
-  assert.equal(h.nodes.get('welcome').hidden, true);
-  assert.match(h.nodes.get('resources').innerHTML, /Erzak|ERZAK/);
-  assert.match(h.nodes.get('settlement-rail').innerHTML, /Başkent/);
-  for (const section of ['map', 'settlement', 'army', 'council', 'dynasty']) {
-    await h.click({ view: section });
-    assert.equal(h.ui.view, section);
-    if (section !== 'map') {
-      assert.ok(h.nodes.get('section-view').innerHTML.length > 100);
-      assert.doesNotMatch(h.nodes.get('section-view').innerHTML, /NaN|undefined|\[object Object\]/);
+const freshUi = () => ({ panel: { type: "council" }, open: false, board: null, window: null, mode: null, actor: null, battles: [], result: null, peek: false, last: null, feed: [], hideQuests: false, sortName: false });
+/** Everything a player could open at this moment. */
+function drawAll(s, where, step) {
+  const ui = freshUi(),
+    say = (name, make) => {
+      for (lang of LANGS) inspect(make(), `${where} ${lang} ${name}`);
+      lang = "tr";
+    };
+  say("council", () => panels.councilPanel(s, ui));
+  say("hand", () => panels.handCards(s, ui));
+  say("family", () => panels.familyBoard(s));
+  say("houses", () => panels.housesBoard(s));
+  say("realm", () => panels.realmBoard(s, ui));
+  say("saga", () => panels.sagaBoard(s));
+  for (let k = 0; k < 4; k++) say(`province ${(step * 5 + k * 11) % 42}`, () => panels.ilPanel(s, (step * 5 + k * 11) % 42));
+  for (const h of Object.values(s.houses).filter((o) => o.alive && o.id !== PLAYER).slice(step % 3, (step % 3) + 2)) say(`house ${h.id}`, () => panels.housePanel(s, h.id));
+  const kin = Object.values(s.people).filter((p) => p.house === PLAYER);
+  for (const p of [kin[step % kin.length], person(s, s.houses[PLAYER].ruler)].filter(Boolean)) say(`person ${p.name}`, () => panels.personPanel(s, p.id));
+  if (s.pending.length) say(`event ${s.pending[0].id}`, () => sheets.eventSheet(s).body);
+  if (s.battles.length) say("battle", () => sheets.battleSheet(s, s.battles[0]).body);
+  const grown = kin.find((p) => p.at === "home" && !p.died && s.year - p.born >= 16);
+  if (grown) say("marriage", () => sheets.marriageSheet(s, grown.id).body);
+  const home = ilsOf(s, PLAYER)[0]?.id ?? 0,
+    foe = Object.values(s.houses).find((h) => h.alive && h.id !== PLAYER);
+  if (!s.pending.length)
+    for (const [i, draft] of [{ type: "war", to: (step * 7) % 42 }, { type: "woo", il: (step * 3) % 42 }, { type: "build", il: home, what: "fort" }, { type: "calm", il: home }, { type: "teach" }, { type: "grant", who: kin.find((p) => p.at === "home" && !p.died && p.blood)?.id }, { type: "hire" }, { type: "call" }, ...(foe ? [...["gift", "peace", "ally", "vassal", "pledge", "break"].map((what) => ({ type: "envoy", house: foe.id, what })), ...["steal", "discord", "revolt", "kill"].map((what) => ({ type: "plot", house: foe.id, what }))] : [])].entries())
+      if (i % 3 === step % 3) say(`paper ${draft.type} ${draft.what || ""}`, () => sheets.orderSheet(s, { ...draft }).body);
+}
+
+test("every panel, board and window is sound markup in three languages, all campaign long", () => {
+  const kinds = new Set();
+  for (let k = 0; k < 3; k++) {
+    const s = createGame({ seed: `TL-SCREEN-${k}`, founder: ["akinci", "hatip", "golge"][k], difficulty: ["easy", "normal", "hard"][k], sex: k % 2 ? "f" : "m" }),
+      random = stream(`screen${k}`),
+      log = { orders: 0, choices: 0, refused: 0 };
+    let step = 0;
+    while (!s.result && s.year <= 100) {
+      if (s.pending.length) {
+        kinds.add(s.pending[0].id);
+        inspect(sheets.eventSheet(s).body, `event ${s.pending[0].id}`);
+        const o = optionsOf(s, s.pending[0]).filter((x) => x.ok),
+          out = dispatch(s, { type: "choose", option: o[Math.floor(random() * o.length)].id });
+        if (out.result) inspect(sheets.resultSheet(s, { ...out, title: "x" }).body, `result ${out.id}`);
+        continue;
+      }
+      if (s.year % 12 === 1) drawAll(s, `${s.seed} year ${s.year}`, step++);
+      playYear(s, k === 1 ? "random" : "human", random, log);
+      if (!s.pending.length && !s.result) dispatch(s, { type: "endYear" });
     }
+    assert.ok(s.result);
+    drawAll(s, `${s.seed} end`, step);
+    for (lang of LANGS) inspect(sheets.endSheet(s).body, `end ${s.result.type}`);
+    lang = "tr";
   }
-  assert.equal(engine.validateState(h.state).ok, true);
+  assert.ok(kinds.size >= 10, `only ${kinds.size} events drawn`);
 });
 
-test('VM UI contract: cold boot renders the actual new campaign entry without requiring a save', async () => {
-  const h = createHarness();
-  await h.ui.boot();
-  assert.equal(h.ui.state, null);
-  assert.match(h.nodes.get('welcome-actions').innerHTML, /Yeni hanedan kur/);
-  assert.doesNotMatch(h.nodes.get('welcome-actions').innerHTML, /Kampanyaya devam et/);
-  await h.click({ action: 'help' });
-  assert.match(h.nodes.get('dialog-body').innerHTML, /Sen bir hanedanın reisisin/);
-});
-
-test('VM UI contract: own, enemy, POI and empty map selections offer appropriate actions', async () => {
-  const h = createHarness(); await h.ui.enterGame(h.state);
-  const own = engine.getPlayerSettlements(h.state)[0], enemy = h.state.settlements.find(t => t.ownerId !== h.state.playerId);
-  h.map.select(own.x, own.y); assert.match(h.nodes.get('inspector').innerHTML, /Yerleşimi yönet/);
-  h.map.select(enemy.x, enemy.y); assert.match(h.nodes.get('inspector').innerHTML, /Garnizon ve depolar bilinmiyor/);
-  assert.match(h.nodes.get('inspector').innerHTML, /Sefer hazırla/);
-  const poi = h.state.world.tiles.find(tile => tile.poi && !tile.poi.ownerId);
-  h.map.select(poi.x, poi.y); assert.match(h.nodes.get('inspector').innerHTML, /Noktayı bağla/);
-  const empty = h.state.world.tiles.find(tile => !tile.poi && !engine.getSettlementAt(h.state, tile.x, tile.y));
-  h.map.select(empty.x, empty.y); assert.match(h.nodes.get('inspector').innerHTML, /Buraya yerleş/);
-  await h.click({ action: 'mark' }); assert.equal(h.state.settings.markers.length, 1);
-  await h.click({ action: 'mark' }); assert.equal(h.state.settings.markers.length, 0);
-  await h.click({ action: 'deselect' }); assert.match(h.nodes.get('inspector').innerHTML, /HARİTA REHBERİ/);
-});
-
-test('VM UI contract: actual build action pays costs, saves, renders queue and completes after time advances', async () => {
-  const h = createHarness(); await h.ui.enterGame(h.state);
-  const town = engine.getPlayerSettlements(h.state)[0], initial = town.buildings.farm;
-  await h.click({ view: 'settlement' });
-  assert.match(h.nodes.get('section-view').innerHTML, /data-build="farm"/);
-  await h.click({ build: 'farm' });
-  assert.equal(town.queue.length, 1);
-  assert.match(h.nodes.get('section-view').innerHTML, /queue-item/);
-  assert.ok(h.ui.saves.saveCalls.includes('auto'));
-  const until = town.queue[0].completeAt;
-  engine.dispatch(h.state, { type: 'setSpeed', speed: 12 });
-  engine.advance(h.state, until + 1);
-  h.ui.render();
-  assert.equal(town.buildings.farm, initial + 1);
-  assert.equal(engine.validateState(h.state).ok, true);
-});
-
-test('VM UI contract: expansion cost, troop training, diplomacy and trade forms use actual engine data', async () => {
-  const h = createHarness(); await h.ui.enterGame(h.state);
-  const town = engine.getPlayerSettlements(h.state)[0];
-  const tile = h.state.world.tiles.find(t => Math.abs(t.x-town.x) <= 4 && Math.abs(t.y-town.y) <= 4 && !t.poi && !engine.getSettlementAt(h.state,t.x,t.y));
-  h.map.select(tile.x, tile.y);
-  h.ui.expansionDialog();
-  const cost = engine.getExpansionCost(h.state);
-  for (const [key, value] of Object.entries(cost)) assert.ok(h.nodes.get('dialog-body').innerHTML.includes(`${value} ${data.RESOURCES[key]?.label || 'Nüfuz'}`), `expansion preview must show ${key} cost ${value}`);
-  h.ui.trainDialog('militia');
-  await h.submit('train-form', { count: '2' }, { unit: 'militia' });
-  assert.equal(town.queue.some(job => job.kind === 'train' && job.unit === 'militia' && job.count === 2), true);
-  const enemy = h.state.factions.find(f => f.id !== h.state.playerId);
-  h.ui.diplomacyDialog(enemy.id, 'gift');
-  assert.match(h.nodes.get('dialog-body').innerHTML, /Hediye gönder/);
-  h.ui.tradeDialog(); assert.match(h.nodes.get('dialog-body').innerHTML, /trade-form|uygun hedef yok/);
-  h.ui.armyDialog('attack'); assert.match(h.nodes.get('dialog-body').innerHTML, /army-form/);
-  assert.equal(engine.validateState(h.state).ok, true);
-});
-
-test('VM UI contract: real scout click creates a moving army and renders fresh intelligence after arrival', async () => {
-  const h = createHarness(); await h.ui.enterGame(h.state);
-  const enemy = h.state.settlements.find(town => town.ownerId !== h.state.playerId);
-  h.map.select(enemy.x, enemy.y);
-  await h.click({ action: 'scout' });
-  await h.submit('scout-form', { count: '1' });
-  const army = h.state.armies.find(a => a.ownerId === h.state.playerId && a.mission === 'scout');
-  assert.ok(army);
-  await h.click({ view: 'army' });
-  assert.match(h.nodes.get('section-view').innerHTML, /Keşif/);
-  engine.dispatch(h.state, { type: 'setSpeed', speed: 12 });
-  engine.advance(h.state, army.arriveAt);
-  await h.click({ view: 'map' }); h.map.select(enemy.x, enemy.y);
-  assert.match(h.nodes.get('inspector').innerHTML, /Son doğrulama/);
-  assert.doesNotMatch(h.nodes.get('inspector').innerHTML, /NaN|undefined/);
-  assert.equal(engine.validateState(h.state).ok, true);
-});
-
-test('VM UI contract: actual expansion form creates and settles a paid founder caravan', async () => {
-  const h = createHarness(); await h.ui.enterGame(h.state);
-  const home = engine.getPlayerSettlements(h.state)[0];
-  const tile = h.state.world.tiles.find(t => world.distance(home, t) <= 5 && !t.poi && h.state.settlements.every(town => world.distance(town, t) >= 3));
-  h.map.select(tile.x, tile.y);
-  await h.click({ action: 'expand' });
-  await h.submit('expand-form', { name: 'İkinci Ocak' });
-  const founders = h.state.armies.find(a => a.ownerId === h.state.playerId && a.mission === 'expand');
-  assert.ok(founders);
-  engine.dispatch(h.state, { type: 'setSpeed', speed: 12 });
-  engine.advance(h.state, founders.arriveAt);
-  h.ui.render();
-  assert.equal(engine.getPlayerSettlements(h.state).length, 2);
-  assert.match(h.nodes.get('settlement-rail').innerHTML, /İkinci Ocak/);
-  assert.equal(engine.validateState(h.state).ok, true);
-});
-
-test('VM UI contract: menu/manual save/export and import preserve a valid portable campaign', async () => {
-  const h = createHarness(); await h.ui.enterGame(h.state);
-  await h.ui.menu(); assert.equal(h.nodes.get('dialog').open, true);
-  assert.match(h.nodes.get('dialog-body').innerHTML, /Elle kayıt al/);
-  await h.click({ action: 'manual-save' });
-  assert.equal(h.ui.saves.slots.manual.state.world.seed, h.state.world.seed);
-  h.ui.showExport();
-  assert.match(h.nodes.get('dialog-body').innerHTML, /export-text/);
-  const exported = h.ui.saves.export(h.state);
-  assert.equal(decodeSave(exported).state.world.tiles.length, 2401);
-  h.ui.showImport();
-  await h.submit('import-form', { save: exported });
-  assert.equal(h.ui.state.world.seed, 'TL-UI-VM');
-  assert.equal(engine.validateState(h.ui.state).ok, true);
-  assert.equal(h.nodes.get('dialog').open, false);
-  h.ui.showImport();
-  const before = h.ui.state;
-  await h.submit('import-form', { save: '{corrupt' });
-  assert.equal(h.ui.state, before);
-  assert.equal(h.nodes.get('dialog').open, true);
-});
-
-test('VM UI contract: new campaign, quit, continue and mobile lifecycle hooks retain progress', async () => {
-  const h = createHarness();
-  h.ui.newCampaign();
-  await h.submit('new-form', { name: 'Yeni Sedir', seed: 'TL-NEW-VM' });
-  assert.equal(h.ui.state.world.seed, 'TL-NEW-VM');
-  assert.equal(h.ui.saves.slots.auto.state.dynasty.name, 'Yeni Sedir');
-  await h.click({ speed: '4' });
-  assert.equal(h.ui.state.paused, false);
-  h.document.hidden = true;
-  for (const callback of h.documentListeners.visibilitychange) callback();
-  assert.equal(h.ui.state.paused, true);
-  assert.ok(h.ui.saves.journal);
-  await h.click({ action: 'quit' });
-  assert.equal(h.ui.state, null);
-  assert.equal(h.nodes.get('welcome').hidden, false);
-  assert.match(h.nodes.get('welcome-actions').innerHTML, /Kampanyaya devam et/);
-  await h.click({ load: 'auto' });
-  assert.equal(h.ui.state.world.seed, 'TL-NEW-VM');
-  assert.equal(h.ui.state.paused, true);
-  assert.equal(h.nodes.get('welcome').hidden, true);
-});
-
-test('VM UI contract: failed save stays visible and quit does not discard an unsaved campaign', async () => {
-  const h = createHarness(); await h.ui.enterGame(h.state);
-  h.ui.saves.error = 'Kayıt alanı dolu; yedek al.';
-  await h.click({ action: 'quit' });
-  assert.equal(h.ui.state, h.state);
-  assert.match(h.nodes.get('toast').textContent, /Kayıt alanı dolu/);
-  assert.match(h.nodes.get('save-status').textContent, /Kayıt alanı dolu/);
-});
-
-test('VM UI contract: owned-point transfer previews the old-town loss and submits the selected receiving town', async () => {
-  const h = createHarness();
-  const state = engine.createGame({ seed: 'TL-UI-TRANSFER', size: 49, aiCount: 0 });
-  const home = engine.getPlayerSettlements(state)[0];
-  const advanceTo = target => {
-    for (let pass = 0; pass < 8 && state.time < target; pass++) {
-      engine.dispatch(state, { type: 'setSpeed', speed: 1 });
-      engine.advance(state, target - state.time);
+test("the odds paper adds up, and the province panel names the very same defence", () => {
+  const s = createGame({ seed: "TL-SUM", founder: "akinci" }),
+    random = stream("sum"),
+    log = { orders: 0, choices: 0, refused: 0 },
+    seen = { free: 0, rival: 0, raid: 0, help: 0, levy: 0 };
+  while (!s.result && s.year < 70) {
+    if (s.pending.length) {
+      dispatch(s, { type: "choose", option: optionsOf(s, s.pending[0]).find((o) => o.ok).id });
+      continue;
     }
-    assert.equal(state.time, target, 'fixture reaches the scheduled engine arrival');
-    engine.dispatch(state, { type: 'setSpeed', speed: 0 });
+    const who = free(s)[0]?.id;
+    if (who && s.year % 3 === 0)
+      for (const il of s.ils.filter((x) => x.owner !== PLAYER))
+        for (const raid of [false, true]) {
+          const order = check(s, { type: "war", who, to: il.id, share: 1, raid });
+          if (!order.ok) continue;
+          const { plan: p } = order,
+            body = sheets.orderSheet(s, { type: "war", who, to: il.id, share: 1, raid }).body;
+          assert.equal(p.attack, Math.round((p.men + p.levy) * (1 + p.command)));
+          assert.equal(p.defence, Math.round(Math.max(12, (p.guard + p.pool + p.help) * (1 + p.ground) * (raid ? RAID_SURPRISE : 1))));
+          for (const n of [p.men, p.levy, p.attack, p.guard, p.pool, p.help, p.defence]) if (n) assert.ok(body.includes(num(n)), `${num(n)} is not on the paper`);
+          assert.equal(body.includes("baskın"), raid);
+          if (!raid) assert.ok(panels.ilPanel(s, il.id).includes(`<b>${num(p.defence)}</b>`), "the panel shows another defence");
+          seen[il.owner ? "rival" : "free"]++;
+          if (raid) seen.raid++;
+          if (p.help) seen.help++;
+          if (p.levy) seen.levy++;
+        }
+    playYear(s, "human", random, log);
+    if (!s.pending.length && !s.result) dispatch(s, { type: "endYear" });
+  }
+  for (const [kind, n] of Object.entries(seen)) assert.ok(n > 0, `never seen: ${kind} ${JSON.stringify(seen)}`);
+});
+
+test("the windows outside a campaign: new house, help, menu, saves, texts to carry", () => {
+  const form = { name: "Yazhan", founderName: "Umay", sex: "f", founder: "hatip", tamga: "ocak", color: "#b3412f", difficulty: "normal", seed: "", genes: randomGenes(stream("form")) };
+  const s = createGame({ seed: "TL-WINDOWS" });
+  for (lang of LANGS) {
+    const create = inspect(sheets.createSheet(form, { replacing: true }).body, "create");
+    for (const name of ["name", "founderName", "seed"]) assert.ok(create.some((n) => n.tag === "input" && n.attrs.name === name), name);
+    for (const name of ["sex", "founder", "tamga", "color", "difficulty"]) assert.equal(create.filter((n) => n.attrs.name === name && "checked" in n.attrs).length, name === "color" ? create.filter((n) => n.attrs.name === "color" && n.attrs.value === form.color && "checked" in n.attrs).length : 1, name);
+    inspect(sheets.helpSheet().body, "help");
+    for (const playing of [true, false]) inspect(sheets.menuSheet({ playing, offline: playing }).body, "menu");
+    for (const step of [1, 2, 3]) inspect(sheets.introSheet(step, s).body, `intro ${step}`);
+    inspect(sheets.savesSheet(null).body, "saves loading");
+    inspect(sheets.savesSheet({}).body, "no saves");
+    inspect(sheets.savesSheet({ auto: { slot: "auto", valid: true, savedAt: 1e12, seed: "x", year: 4, house: "Yazhan", over: false }, previous: { slot: "previous", valid: false, code: "corrupt", message: "?" }, manual: null, journal: null }).body, "saves");
+    inspect(sheets.exportSheet('{"a":"<b>"}').body, "export");
+    inspect(sheets.importSheet().body, "import");
+    inspect(heroSVG(), "hero");
+  }
+  lang = "tr";
+});
+
+test("the page has every hook, one of each id, and works in the site frame", () => {
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ["game", "welcome", "world-map", "dialog", "dialog-notice", "panel", "board", "hand", "turn", "tabs", "topbar", "toast", "live"]) assert.ok(ids.includes(id), id);
+  assert.match(app, /id="menu-button"/);
+  for (const [, action] of html.matchAll(/data-action="([^"]+)"/g)) assert.ok(actions.has(action), action);
+  assert.match(html, /tlab-embedded", window\.self !== window\.top/);
+  assert.match(css, /html\.tlab-embedded a\[href="\/"\]/);
+  assert.match(html, /<a href="\/" target="_top"/);
+  assert.match(html, /<noscript>/);
+  assert.match(html, /Tarık Halil Ayaz/);
+  for (const [, key] of html.matchAll(/data-t(?:-label)?="([^"]+)"/g)) for (const l of LANGS) assert.ok(allTexts(l).has(key), `${l} ${key}`);
+  for (const [, key] of app.matchAll(/\bt(?:x)?\("([\w.]+)"/g)) assert.ok(allTexts("tr").has(key), key);
+});
+
+test("handlers and buttons match: nothing on the screen is dead and no handler is forgotten", () => {
+  const source = modules.map(read).join("\n") + html;
+  const used = new Set([...source.matchAll(/data-action="([\w-]+)"/g), ...source.matchAll(/\baction: "([\w-]+)"/g)].map((m) => m[1]));
+  // Chosen inside a template: the council tab and the other boards.
+  used.add("council").add("board");
+  for (const name of actions) assert.ok(used.has(name) || new RegExp(`action(?:=|: ).{0,60}["'\`]${name}["'\`]`).test(source) || source.includes(`"${name}"`), `handler without a button: ${name}`);
+});
+
+test("the simulation uses no clock, no chance of its own and no page", () => {
+  for (const name of ["engine.js", "state.js", "orders.js", "people.js", "war.js", "events.js", "rivals.js", "rules.js", "events-data.js", "world.js", "geometry.js", "portrait.js"]) {
+    const code = read(name).replace(/\/\*[^]*?\*\/|\/\/[^\n]*/g, "");
+    assert.doesNotMatch(code, /Math\.random|Date\b|performance\b|\bdocument\b|\bwindow\b|localStorage|\bfetch\b/, name);
+  }
+});
+
+test("silent, self-contained and without borrowed scripts", () => {
+  for (const name of modules) {
+    const code = read(name);
+    assert.doesNotMatch(code, /\bnew Audio\b|AudioContext|\.vibrate\(|\beval\(|new Function\(|document\.write/, name);
+    assert.doesNotMatch(code.replace(/http:\/\/www\.w3\.org\/\d+\/svg/g, ""), /https?:\/\//, `${name} reaches outside`);
+  }
+  assert.doesNotMatch(css.replaceAll("http://www.w3.org/2000/svg", ""), /@import|https?:/);
+  for (const [, file] of css.matchAll(/url\("?\.\/([^")]+)"?\)/g)) assert.ok(readdirSync(folder).includes(file), file);
+  assert.match(read("OFL.txt"), /SIL OPEN FONT LICENSE Version 1\.1/);
+  // One library, exactly as its author published it, and only for whoever wants the film.
+  assert.equal(createHash("sha256").update(readFileSync(new URL("gifenc-1.0.3.esm.js", folder))).digest("hex"), "217761244379253ba5815510d3048a4fb1f4c4dbe9fb51a5cfbfe26f34eec093");
+  assert.match(read("gifenc-LICENSE.txt"), /MIT License[^]*Matt DesLauriers/);
+  for (const name of modules) {
+    const code = read(name);
+    if (!["share.js", "gifenc-1.0.3.esm.js"].includes(name)) assert.ok(!code.includes("gifenc"), `${name} loads the encoder`);
+    if (name !== "gallery.js") assert.ok(!code.includes('"./share.js"'), `${name} loads the pictures before anybody asked`);
+  }
+  assert.match(read("share.js"), /await import\("\.\/gifenc-1\.0\.3\.esm\.js"\)/);
+  assert.match(read("gallery.js"), /await import\("\.\/share\.js"\)/);
+  const manifest = JSON.parse(read("manifest.webmanifest"));
+  assert.equal(manifest.start_url, "/games/hanedanian/index.html");
+  assert.ok(manifest.icons.length);
+});
+
+test("on a phone nothing stays lit, nothing flashes grey, no button text is selected and zooming is free", () => {
+  const mouse = [...css.matchAll(/@media \(hover: hover\) and \(pointer: fine\) \{\n([^]*?)\n\}/g)].map((m) => m[1]).join("\n"),
+    count = (text) => (text.match(/:hover/g) || []).length;
+  assert.ok(count(mouse) > 15);
+  assert.equal(count(css.replace(/\/\*[^]*?\*\//g, "")), count(mouse), "a hover rule outside the mouse block stays lit after a tap");
+  assert.match(css, /html \{[^}]*-webkit-tap-highlight-color: transparent/);
+  assert.match(css, /\nbutton,[^{}]*\{ user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; \}/);
+  assert.doesNotMatch(css, /\n(?:html|body|\*)[^{}]*\{[^}]*user-select: none/, "the texts of the story stay copyable");
+  assert.match(css, /button:active:not\(:disabled, \[aria-disabled="true"\]\)[^{}]*\{ transform: /, "without the grey flash the press needs its own look");
+  assert.match(app, /addEventListener\("touchstart", \(\) => \{\}, \{ passive: true \}\)/, "Safari needs a touch listener to show :active");
+  const viewport = html.match(/<meta name="viewport" content="([^"]+)"/)[1];
+  assert.match(viewport, /viewport-fit=cover/);
+  assert.doesNotMatch(viewport + app, /user-scalable|maximum-scale|gesturestart/, "zooming is never blocked");
+});
+
+test("everything that moves is something a slow phone keeps up with, and every scene can be ended", () => {
+  const motion = read("motion.js"),
+    names = (frames) => [...frames.matchAll(/(?:^|[{;,])\s*([a-zA-Z-]+):/g)].map((m) => m[1]);
+  const keyframes = [...css.matchAll(/@keyframes [\w-]+ \{((?:[^{}]*\{[^{}]*\})+)\s*\}/g)];
+  assert.equal(keyframes.length, css.match(/@keyframes/g).length);
+  for (const [whole, body] of keyframes) for (const name of names(body)) assert.ok(["transform", "opacity"].includes(name), `${name} in ${whole}`);
+  // Colours may fade on a button; sizes and places never run.
+  for (const [, list] of css.matchAll(/[;{]\s*transition: ([^;]+);/g))
+    for (const part of list.replace(/\([^)]*\)/g, "").split(",")) assert.ok(["transform", "opacity", "visibility", "background", "background-color", "border-color"].includes(part.trim().split(" ")[0]), part);
+  const scenes = [...motion.matchAll(/this\.play\([^[]+(\[[^]*?\]), \{ duration/g)];
+  assert.ok(scenes.length >= 9);
+  for (const [, frames] of scenes) for (const name of names(frames)) assert.ok(["transform", "opacity", "offset", "easing"].includes(name), `${name} in ${frames}`);
+  // One door for all of them, so that clear() ends every one.
+  assert.equal(motion.match(/\.animate\(/g).length, 1);
+  assert.doesNotMatch(app, /\.animate\(/);
+  assert.match(motion, /clear\(\) \{\s*for \(const a of this\.running\) a\.cancel\(\);/);
+});
+
+test("the style respects reduced motion, focus and the notch", () => {
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /safe-area-inset-bottom/);
+  // Text colours against the paper and against the dark frame, by the WCAG formula.
+  const token = (name) => css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, "i"))?.[1];
+  const light = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
-  // Build the second town and acquire its future resource point through actual orders.
-  assert.equal(engine.dispatch(state, { type: 'expand', settlementId: home.id, x: home.x - 3, y: home.y, name: 'Demir Yurdu' }).ok, true);
-  advanceTo(state.armies.at(-1).arriveAt);
-  const receiving = engine.getPlayerSettlements(state).find(t => t.id !== home.id);
-  const point = world.getTile(state.world, home.x - 2, home.y - 3);
-  assert.equal(engine.dispatch(state, { type: 'claim', settlementId: home.id, x: point.x, y: point.y, troops: { spear: 4 } }).ok, true);
-  advanceTo(state.armies.at(-1).arriveAt);
-  assert.equal(point.poi.ownerId, state.playerId);
-  assert.equal(point.poi.settlementId, home.id);
-  assert.equal(engine.validateState(state).ok, true);
-
-  await h.ui.enterGame(state);
-  await h.click({ town: home.id });
-  h.map.select(point.x, point.y);
-  assert.match(h.nodes.get('inspector').innerHTML, /data-action="reassign"/);
-  assert.match(h.nodes.get('inspector').innerHTML, /Bağlı yurdu değiştir/);
-  const beforePreview = JSON.stringify(state);
-  await h.click({ action: 'reassign' });
-  assert.equal(h.nodes.get('dialog').open, true);
-  const dialog = h.nodes.get('dialog-body').innerHTML;
-  const brief = mapintel.pointBrief(state, receiving, point.x, point.y);
-  assert.match(dialog, /id="reassign-form"/);
-  assert.ok(dialog.includes(`<option value="${receiving.id}" selected`));
-  assert.ok(dialog.includes(brief.benefit), 'visible brief includes receiver gain and old-town hourly loss');
-  assert.match(dialog, /katkıyı kaybeder/);
-  assert.match(dialog, /5 Nüfuz/);
-  assert.match(dialog, /Bağlantı kuryesi/);
-  assert.equal(JSON.stringify(state), beforePreview, 'opening and previewing does not charge or change campaign state');
-
-  const influence = engine.getFaction(state).influence;
-  const resources = clone(receiving.resources), troops = clone(receiving.troops);
-  await h.submit('reassign-form', { origin: receiving.id });
-  const courier = state.armies.find(a => a.rebind === true);
-  assert.ok(courier);
-  assert.equal(courier.fromId, receiving.id, 'form destination wins over the still-active capital');
-  assert.equal(courier.mission, 'claim');
-  assert.equal(courier.influenceCost, 5);
-  assert.equal(engine.getFaction(state).influence, influence - 5);
-  assert.deepEqual(receiving.resources, resources);
-  assert.deepEqual(receiving.troops, troops);
-  assert.equal(point.poi.settlementId, home.id, 'benefit remains with the old town until arrival');
-  assert.equal(h.nodes.get('dialog').open, false);
-  assert.match(h.nodes.get('inspector').innerHTML, /Zamanı başlat, sonucu izle/);
-  assert.ok(h.ui.saves.slots.auto.state.armies.some(a => a.rebind && a.fromId === receiving.id));
-  assert.equal(engine.validateState(state).ok, true);
-});
-
-test('VM UI contract: unselected inspector guidance follows the actual world and near zoom modes', async () => {
-  const h = createHarness();
-  await h.ui.enterGame(h.state);
-  await h.click({ action: 'deselect' });
-  h.map.setZoom('world');
-  assert.equal(h.map.getView().mode, 'world');
-  assert.match(h.nodes.get('inspector').innerHTML, /Dünya: bölge seç, tehdit ve yurt dağılımına bak/);
-  assert.doesNotMatch(h.nodes.get('inspector').innerHTML, /Yakın: seçili karonun/);
-  h.map.setZoom('near');
-  assert.equal(h.map.getView().mode, 'near');
-  assert.match(h.nodes.get('inspector').innerHTML, /Yakın: seçili karonun arazi, rota ve kuruluş kararı/);
-  assert.doesNotMatch(h.nodes.get('inspector').innerHTML, /Dünya: bölge seç/);
-});
-
-test('dynasty spending shows permanent effects and puts the affordable heir decision before regional goals', async () => {
- const h=createHarness();h.state.dynasty.pendingEvent={type:'heir',title:'Varis divana geliyor',text:'Görev seç'};
- h.state.dynasty.xp=0;h.state.settlements[0].resources.food=0;
- await h.ui.enterGame(h.state);await h.click({view:'dynasty'});
- let html=h.nodes.get('section-view').innerHTML;
- assert.ok(html.indexOf('heir-decision')<html.indexOf('BÖLGESEL GELİŞİM'));
- assert.match(html,/data-event="study" disabled/);assert.match(html,/data-dynasty="stewardship"[^>]*disabled/);
- assert.match(html,/Sonraki seviye/);assert.match(html,/brüt üretim/);assert.match(html,/otomatik taht devri yoktur/);
- await h.click({event:'mentor'});assert.equal(h.ui.state.dynasty.pendingEvent,null);
- assert.equal(h.ui.state.dynasty.xp,30);assert.equal(h.ui.saves.slots.auto.state.dynasty.xp,30);
+  const contrast = (a, b) => {
+    const [x, y] = [light(a), light(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  };
+  for (const [ground, words] of Object.entries({ paper: ["ink", "ink2", "good", "warn", "bad", "madder"], paper2: ["ink", "ink2", "good", "bad"], felt: ["cream", "cream-soft", "good-d", "bad-d", "saffron"], felt2: ["cream", "cream-soft", "good-d", "bad-d"], felt3: ["cream", "cream-soft"] }))
+    for (const word of words) {
+      assert.ok(token(ground) && token(word), `${word} on ${ground} is not a named colour`);
+      const ratio = contrast(token(ground), token(word));
+      assert.ok(ratio >= 4.5, `${word} on ${ground}: ${ratio.toFixed(2)}`);
+    }
 });

@@ -21,7 +21,7 @@ const expansionIntro = {
     "Kontynuuj z tego zapisu",
   ],
 };
-export function placeLabel(view, language) {
+export function placeLabel(view, language, localize = (text) => text) {
   const {place, districts, neighborhoods} = view.districts;
   const district = districts.find(d => d.id === place.districtId);
   const neighborhood = neighborhoods.find(n => n.id === place.neighborhoodId);
@@ -30,7 +30,7 @@ export function placeLabel(view, language) {
   const area = neighborhood?.fictional
     ? neighborhood?.[language] || (neighborhood?.en ? neighborhood.name : {tr:"Oyun Mahallesi",en:"Game Neighborhood",pl:"Dzielnica fikcyjna"}[language]) || "Oyun Mahallesi"
     : neighborhood?.name;
-  return [city, district?.name, venue?.name || area].filter(Boolean).join(" · ");
+  return [city, district?.name, venue ? localize(venue.name, language) : area].filter(Boolean).join(" · ");
 }
 export function renderGenerations(state, expansionUi, cachedView, actions, actionCard, sectionHeader, money, esc, language, expansionProblem, tab = "expansion", selectedDistrict) {
   const [name, headline, description, start] = expansionIntro[language] ?? expansionIntro.tr;

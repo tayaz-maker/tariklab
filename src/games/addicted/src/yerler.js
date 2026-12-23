@@ -113,7 +113,7 @@
       if (d.golge) { for (const [x, o] of [[cx + 30, 0], [cx + 48, 1.4]]) { g.globalAlpha = 0.9; kisi(g, { ten: '#0a0812', sac: '#0a0812', sacTip: 'kapson', kapson: '#0a0812', ust: '#0a0812', alt: '#0a0812', ayak: '#0a0812', aks: [], seed: o }, x, b + 2, 'yan0', true, 0.5); g.globalAlpha = 1; } kisi(g, giysi('sen'), cx - 24, b + 2, 'yan0', false, t); }
       else if (d.duzen === 'dus') { SH.yat(g, giysi('sen'), cx + 6, b + 4); kisi(g, insan(41, { sac: '#8a8a92', sacTip: 'topuz' }), cx - 46, b, 'yan0', false, t); }
       else ikili(g, P, c, d);
-      if (d.ilan) { P.kutu(cx + 4, b - 78, 16, 19, '#f6f0e0'); PX.yaz(g, 'KAYIP', cx + 5, b - 76, '#c0392b', true); g.drawImage(PX.hayvan('kedi', 'otur', '#f4f0f0', 'duz'), cx + 5, b - 71); }
+      if (d.ilan) { const [x, y] = b < 80 ? [cx - 58, b - 62] : [cx + 2, b - 78]; P.kutu(x, y, 21, 19, '#f6f0e0'); PX.yaz(g, 'KAYIP', x + 1, y + 2, '#c0392b', true); g.drawImage(PX.hayvan('kedi', 'otur', '#f4f0f0', 'duz'), x + 3, y + 7); } // alçak sahnede ilan kapıya asılır
       isiklandir(g, w, h, '6,8,18', on ? 0.42 : 0.86, [[cx, b - 104, 66, '#ffe6a8', on ? 0.9 : 0.05, 70, on ? 0.26 : 0], [cx, b - 8, 66, on ? '#ffe6a8' : null, on ? 0.8 : 0.28, 26, on ? 0.12 : 0], [cx + 30, b - 45, 9, '#ff5a4a', 0.4, 9, 0.3]]);
     },
     sokak(g, P, c, d) {
@@ -234,8 +234,9 @@
       const { w, h, b, cx, t } = c;
       katman(g, 'ayna', w, h, b, cx, (Q, W2, H2) => { const B = UST; for (let y = 0; y < H2; y += 9) for (let x = (Math.round(W2 / 2) % 11) - 11; x < W2; x += 11) { Q.r(x, y, 10, 8, R(x * 3 + y) > 0.85 ? '#9fc4c8' : '#a9ccd0'); Q.r(x, y, 10, 1, '#c4e0e2'); Q.r(x, y + 8, 11, 1, '#7a9a9e'); Q.r(x + 10, y, 1, 9, '#7a9a9e'); } });
       const mw = 74, mh = Math.min(94, b - 26), mx = cx - mw / 2, my = b - 20 - mh; P.kutu(mx - 4, my - 4, mw + 8, mh + 8, '#e8dcc4', '#5a4a3a'); P.gec(mx, my, mw, mh, d.iyi ? '#a8c8d8' : '#3a4458', d.iyi ? '#dcecf0' : '#5a6478');
-      const o = giysi('sen'), s = PX.kisiSayfa(o), m = s.meta.on0, k = 3; g.save(); g.beginPath(); g.rect(mx, my, mw, mh); g.clip(); g.drawImage(s.c, m.i * PX.KW, 0, PX.KW, PX.KH, cx - 27, my + mh - 74 + Math.round(Math.sin(t * 1.2)), PX.KW * k, PX.KH * k);
-      if (!d.iyi) { g.globalAlpha = 0.45; const f = SH.fig(), cc = f.ciz({ t, renk: d.renk || [166, 120, 255], olcek: 0.9, poz: 'fisilda', agiz: 0.2 + 0.2 * Math.sin(t * 5) }); g.drawImage(cc, mx + mw - 78, my + mh - f.h + 22); g.globalAlpha = 1; } else parla(g, cx, my + 24, 40, '#fff2d0', 0.3);
+      const o = giysi('sen'), s = PX.kisiSayfa(o), m = s.meta.on0, k = mh < 72 ? 2 : 3; g.save(); g.beginPath(); g.rect(mx, my, mw, mh); g.clip(); // kısa ekranda ayna alçalır: yansıma küçülür ki baş çerçevenin dışında kalmasın
+      g.drawImage(s.c, m.i * PX.KW, 0, PX.KW, PX.KH, cx - PX.KW * k / 2, Math.max(my - 1, my + mh - Math.round(74 * k / 3)) + Math.round(Math.sin(t * 1.2)), PX.KW * k, PX.KH * k);
+      if (!d.iyi) { g.globalAlpha = 0.45; const f = SH.fig(), cc = f.ciz({ t, renk: d.renk || [166, 120, 255], olcek: 0.3 * k, poz: 'fisilda', agiz: 0.2 + 0.2 * Math.sin(t * 5) }); g.drawImage(cc, mx + mw - (k < 3 ? 70 : 78), my + mh - f.h + (k < 3 ? 15 : 22)); g.globalAlpha = 1; } else parla(g, cx, my + 24, 40, '#fff2d0', 0.3);
       g.restore(); g.globalAlpha = 0.25; for (let j = 0; j < mh; j++) { P.r(mx + 6 + j * 0.3, my + mh - j, 7, 1, '#ffffff'); P.r(mx + 18 + j * 0.3, my + mh - j, 2, 1, '#ffffff'); } g.globalAlpha = 1; for (let i = 0; i < 5; i++) { const x = mx + 4 + i * 16; P.daire(x, my - 9, 2, '#fff8e0'); parla(g, x, my - 9, 12, '#ffe8b8', 0.3); }
       P.kutu(cx - 46, b - 13, 92, 9, '#f4f8f8', '#6a7a7e'); P.r(cx - 40, b - 4, 80, 40, '#dce8ea'); P.r(cx - 2, b - 22, 4, 9, '#b8c4cc'); P.r(cx - 2, b - 22, 10, 3, '#b8c4cc'); if (Math.sin(t * 2) > 0.4) P.p(cx + 6, b - 18 + ((t * 20) % 5), '#8fd0f0'); P.kutu(cx + 26, b - 21, 7, 8, '#ff9ac0'); P.r(cx + 28, b - 27, 1, 7, '#5ad0ff'); P.r(cx + 30, b - 26, 1, 6, '#ffd36a');
       isiklandir(g, w, h, '10,14,36', d.iyi ? 0.18 : 0.5, [[cx, my + 20, 80, '#fff2d0', 0.85, 74, 0.1]]);
