@@ -1021,7 +1021,7 @@ export function standers(w: World): Stander[] {
     out: Stander[] = [];
   if (cornerHours(m)) for (const t of TURFS) {
     const s = w.turf[t.id];
-    if (!s.who || s.who === "sen" || !w.rivals[s.who].men || w.player.crew.f[`kose:${t.id}`] === dayOf(m - hm(4)) && w.player.done.raidWon !== undefined && s.grip < 1) continue;
+    if (!s.who || s.who === "sen" || !w.rivals[s.who].men) continue;
     const n = Math.min(2, 1 + (w.rivals[s.who].men >= 4 ? 1 : 0));
     for (let i = 0; i < n; i++) out.push({ id: `kose:${t.id}:${i}`, look: LOOKS[s.who][i], x: t.corner[0] + (i ? 0.9 : -0.3), y: t.corner[1] + (i ? 0.35 : -0.1), fx: i ? -1 : 0, fy: i ? 0 : 1 });
   }

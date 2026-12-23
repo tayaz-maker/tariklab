@@ -22,7 +22,11 @@ import { createStick, hostInsets, watchHand, watchPicture } from "./touch.ts";
 import { driveTo, steerTo } from "../sim/autopilot.ts";
 import { hangUp, sender, unread } from "../sim/phone.ts";
 import { KINDS, horn, rideOf, roadNear } from "../sim/wheels.ts";
-import { phonePage, phonePress, tel } from "./phone.ts";
+import { face as faceTag, phonePage, phonePress, tel } from "./phone.ts";
+import { aimShort } from "../sim/aims.ts";
+import { memoryShort } from "../sim/memory.ts";
+import { reach } from "../sim/gossip.ts";
+import { handOf } from "../sim/crew.ts";
 import { ware } from "./wares.ts";
 import { closet, closetPage, closetPress } from "./closet.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./decor.ts";
@@ -264,6 +268,8 @@ function goThere(w: World, to: Lead | Need | null): void {
     return openPanel("phone");
   }
   if (!to?.at) return;
+  // to a corner that is about to be raided one goes and stands: there is no counter to open
+  if ("id" in to && to.id === "baskin") return walk(w, to.at[0], to.at[1]);
   walk(w, to.at[0], to.at[1], to.npc ? { kind: "npc", id: to.npc } : { kind: "at", x: to.at[0], y: to.at[1] });
 }
 
@@ -1167,9 +1173,16 @@ function book(w: World, tab: string): string {
     const people = w.npcs
       .filter((n) => p.met[n.id])
       .sort((a, b) => (b.rel.player ?? 0) - (a.rel.player ?? 0))
-      .map((n) => `<div class="item"><b>${esc(n.title)}</b><em>${relLabel(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında</span>${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div>`)
+      .map((n) => {
+        const after = aimShort(w, n),
+          kept = memoryShort(n, minuteOf(w)),
+          mine = handOf(p, n.id);
+        return `<div class="item who">${faceTag(w, n.id)}<div><b>${esc(n.title)}</b><em>${relLabel(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında${mine ? " · senin adamın" : ""}</span>${after || kept ? `<p class="tags">${after ? `<i>${esc(after)}</i>` : ""}${kept ? `<i class="${kept.good ? "good" : "bad"}">${esc(kept.text)}</i>` : ""}</p>` : ""}${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div></div>`;
+      })
       .join("");
+    const said = w.talk.list.filter((q) => q.who === "sen" && w.talk.heard.includes(q.id) && !q.k.startsWith("akla")).slice(-3).reverse();
     body = `<h2>Mahalle</h2>${seg([["people", "Tanıdıklar"], ["log", "Haberler"]])}<p>${esc(BUILDINGS.find((b) => b.id === homeOfTier(p.home.tier))!.name)} · ${Object.keys(p.met).length}/${PEOPLE.length} komşuyla tanıştın</p>
+      ${said.length ? `<h3>Hakkında konuşulan</h3><div class="list">${said.map((q) => `<div class="item"><span>${reach(w, q)} kişi biliyor</span><q>${esc(q.text)}</q></div>`).join("")}</div><h3>Tanıdıkların</h3>` : ""}
       <div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına git, konuş.</p>"}</div>`;
   } else {
     body = `<h2>Mahalle</h2>${seg([["people", "Tanıdıklar"], ["log", "Haberler"]])}<div class="list">${[...w.feed].reverse().slice(0, 14).map((f) => `<div class="item"><span>${clockText(f.m)} · ${dateText(f.m, false)}</span><q>${esc(f.text)}</q></div>`).join("")}</div>`;
@@ -1183,7 +1196,12 @@ function openPanel(name: string, tab = "goals"): void {
   panel = name;
   paused = true;
   keys.clear();
-  const el = $("panel");
+  const el = $("panel"),
+    page = name === "svc" ? `svc:${svc.id}` : name === "journal" ? `journal:${tab}` : name,
+    again = !el.hidden && el.dataset.page === page, // the same page drawn again after a press: it does not rise a second time, nor jump back to its top
+    low = again ? (el.firstElementChild?.scrollTop ?? 0) : 0;
+  el.dataset.page = page;
+  el.toggleAttribute("data-again", again);
   el.hidden = false;
   if (name === "over") {
     el.innerHTML = `<div class="sheet card intro"><p class="eyebrow">Hayat bitti</p><h2>${esc(w.player.name)}</h2><p>${esc(w.over ?? "")}</p>
@@ -1199,6 +1217,8 @@ function openPanel(name: string, tab = "goals"): void {
       <div class="menu foot">${PARENT[svc.id] ? `<button data-svc="go:${PARENT[svc.id]}">← Geri</button>` : ""}<button class="primary" data-a="close">Çık</button></div></div>`;
     if (needs && !touching()) $<HTMLInputElement>("svc-amount").focus();
     crossOut(el);
+    // what a press brought about is said at the top; only the wares further down keep their place
+    if (low && !svc.msg) el.firstElementChild!.scrollTop = low;
     return;
   } else if (name === "closet") {
     const top = el.querySelector(".closet")?.scrollTop ?? 0;
@@ -1269,6 +1289,8 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Geçim</h3><p>İş başındaki esnafa <b>“Yapılacak bir iş var mı?”</b> diye sor: sana bir emanet verir, iki saat içinde sahibine ulaştırırsan paranı alırsın. Aradığın kişinin başında sarı bir flama, haritada sarı bir halka olur. Rıhtımdaki boş olta yerlerinde <b>E</b> ile balık tut, kovan dolunca Kaptan'ın tezgâhına sat.</p>
       <h3>Selvili</h3><p>Caminin ötesinde, tramvayın son iki durağında Selvili var: salı günleri pazar kurulur, Çifte Hamam her gün açıktır, muhtarlık hafta içi dertlere bakar, akşamları halı sahada maç olur. Pazardan ya da bakkaldan haftalık erzak alıp evde ocağın başında <b>E</b> ile yemek pişirirsen lokantanın yarı fiyatına doyarsın.</p>
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
+      <h3>Komşular</h3><p>Herkesin bir derdi, bir niyeti var; ahbap olunca "Aklın bir yerde. Hayırdır?" diye sor. Para, araya girmek ya da bir çift laf işe yarar. Yaptığını görenler anlatır, duyanlar da anlatır: adın böyle yayılır. Hakkında kötü bir laf dolaşıyorsa birine doğrusunu anlat, o da başkasına anlatsın.</p>
+      <h3>Tayfa ve bölgeler</h3><p>Mahalle dört bölge: Çarşı, Rıhtım, Değirmenaltı, Selvili. Hangisinin kimde olduğu haritada renkle, sokakta köşedeki işaretle belli olur. Racon 10 ya da itibar 40 olunca ahbabın olan birine "Benimle çalışır mısın?" diyebilirsin. Telefondaki <b>Tayfa</b> uygulamasından nöbet, tahsilat ya da baskı görevi verirsin. Cuma haftalık, cumartesi zarf günüdür. Bölgeni kollamak az kazandırır ama seni sevdirir; haraca bağlamak çok kazandırır, dosyanı kabartır.</p>
       <h3>Karanlık işler</h3><p><b>F</b> tuşu kimse bakmıyorken yapılanları açar: yankesicilik, tezgâhtan aşırma, kavga, gasp, haraç, mal satmak, gece dükkân soymak. Her biri iz bırakır. Tanık varsa aranırsın; yakalanırsan nezaret, duruşma ve belki hapis seni bekler. Sahaf Pasajı'ndaki avukat dosyana bakar.</p>
       <h3>Karakter</h3><p>Altı niteliğin var: <b>İrade, Beden, Zihin, Karizma, Sokak, Maske</b>. Yaptığın işle büyürler: koşmak ve yük taşımak Bedeni, sohbet ve ısmarlamak Karizmayı, banka, evrak ve kitap Zihni, alışkanlığa direnmek, kirayı vaktinde ödemek ve yatağında uyumak İradeyi, arka kapılar ve karanlık işler Sokağı, kimse fark etmeden iş çevirmek Maskeyi geliştirir. Her nitelik oyunda bir şeyi değiştirir: güçlü beden az yorulur, güçlü irade alışkanlığa geç yakalanır, maske dosyandaki delili zayıflatır.</p>
       <p>Her şey deneyim de kazandırır; seviye atladıkça bir <b>yetenek puanı</b> alırsın. <b>K</b> tuşu ya da sağ üstteki seviye rozeti yetenek ağacını açar: her nitelikte üç basamak var, basamak için nitelik 3, 5 ya da 7 olmalı.</p>

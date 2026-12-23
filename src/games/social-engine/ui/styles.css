@@ -199,6 +199,14 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; background: #2a164
 .menu button small { font-weight: 500; color: var(--muted); font-size: 12px; }
 .menu button.primary small { color: #5a3a10; }
 .list { display: grid; gap: 6px; }
+.list .item.who { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: start; justify-content: stretch; }
+.item.who .face { width: 52px; height: 52px; image-rendering: pixelated; }
+.item.who > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 8px; align-items: baseline; }
+.item.who span, .item.who q, .item.who .tags { grid-column: 1 / -1; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 2px; }
+.tags i { padding: 1px 8px; background: #2a1d52; color: var(--cyan); font-style: normal; font-weight: 700; font-size: 12.5px; line-height: 1.6; }
+.tags i.good { color: #a6f2b4; }
+.tags i.bad { color: #ffb3bd; background: #4a0f2a; }
 .list .item, .slot, .row.story { background: var(--hole); padding: 9px 12px; }
 .list .item { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; }
 .list .item b { font-size: 15.5px; }
@@ -407,7 +415,8 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .ph-raid b { color: #ffd6dc; font-size: 16px; }
 .ph-raid small { color: #ffc0cc; }
 .ph-line em .bar { display: block; width: 74px; height: 8px; margin: 4px 0 0 auto; }
-.ph-line em .bar i { width: 100%; min-width: 0; margin: 0; padding: 0; height: 100%; }
+.ph-line em .bar i { width: 100%; min-width: 0; margin: 0; padding: 0; height: 100%; background: linear-gradient(180deg, #a8fff6 0 34%, var(--cyan) 34%); }
+.ph-line em .bar.low i { background: linear-gradient(180deg, #ffb3bd 0 34%, var(--red) 34%); }
 .ph-four { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6px; }
 .bar.low i { background: linear-gradient(180deg, #ffb3bd 0 34%, var(--red) 34%); }
 .ph-man { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; margin: 8px 0; }
@@ -575,6 +584,7 @@ body.dying #hud { opacity: 0; transition: opacity 0.8s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes pop { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%); } }
 #panel > * { animation: rise 0.18s ease-out; }
+#panel[data-again] > * { animation: none; }
 .talk, .toast { animation: pop 0.18s ease-out; }
 @keyframes rollno { 0%, 100% { transform: translateX(-50%); } 25% { transform: translateX(calc(-50% - 7px)); } 50% { transform: translateX(calc(-50% + 6px)); } 75% { transform: translateX(calc(-50% - 3px)); } }
 @keyframes rollok { 0% { transform: translateX(-50%) scale(1); } 35% { transform: translateX(-50%) scale(1.025); } 100% { transform: translateX(-50%) scale(1); } }

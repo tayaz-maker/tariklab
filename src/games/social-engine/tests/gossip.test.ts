@@ -143,14 +143,25 @@ test("a story passed on by the player travels, and the one it is about may hear 
   meet(w, "burak");
   talkChoose(w, "laf:yay");
   assert.ok(knows(by(w, "burak"), r) && r.mine);
-  let told = 0;
-  for (let i = 0; i < 40; i++) {
-    const v = structuredClone(w);
-    v.rng2 = (v.rng2 + i * 7919) >>> 0;
-    pass(v, by(v, "burak"), by(v, "okan"));
-    if (recall(by(v, "okan"), minuteOf(v))?.k === "dedikodu") told++;
-  }
-  assert.ok(told >= 0);
+  // forty different ends to the same evening: Burak and Okan stand talking
+  const hears = (from: World): number => {
+    let n = 0;
+    for (let i = 0; i < 40; i++) {
+      const v = structuredClone(from);
+      v.rng2 = (v.rng2 + i * 7919) >>> 0;
+      pass(v, by(v, "burak"), by(v, "okan"));
+      if (recall(by(v, "okan"), minuteOf(v))?.k === "dedikodu") n++;
+    }
+    return n;
+  };
+  assert.equal(hears(w), 0, "a harmless word is not carried back to him");
+  const hard = rumour(w, "iftira:okan", "okan", "Okan Bey patronun masasından para almış.", -6, ["aylin"])!;
+  w.talk.heard.push(hard.id);
+  meet(w, "burak");
+  talkChoose(w, "laf:yay");
+  assert.ok(knows(by(w, "burak"), hard) && hard.mine);
+  const told = hears(w);
+  assert.ok(told >= 6 && told <= 34, `${told} of 40 evenings`);
 });
 
 test("everybody is after something of their own; left alone some of it comes off and some does not", () => {

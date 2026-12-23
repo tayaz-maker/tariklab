@@ -5,7 +5,7 @@
 import type { Aim, ConvoOpt, Npc, World } from "../core/types.ts";
 import { DAY, dayOf, minuteOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
-import { dative } from "../core/suffix.ts";
+import { dative, genitive } from "../core/suffix.ts";
 import { rint2, rnd2 } from "../core/rng.ts";
 import { bump } from "./stats.ts";
 import { train } from "./rpg.ts";
@@ -122,7 +122,7 @@ export function aimOptions(w: World, n: Npc): ConvoOpt[] {
   }
   if (!a.told) o.push({ id: "dert:sor", label: "Aklın bir yerde. Hayırdır?" });
   else if (d.way === "para") {
-    if (a.given < 3 && a.given * 1 < 3) o.push({ id: "dert:ver", label: `Şu ${tl(share(d))} sende kalsın.` });
+    if (a.given < 3) o.push({ id: "dert:ver", label: `Şu ${tl(share(d))} sende kalsın.` });
   } else if (d.way === "laf") {
     if (!a.spoke) o.push({ id: "dert:araci", label: "İstersen ben konuşayım." });
   } else if ((p.dice[`dert:${n.id}`] ?? -9) < dayOf(minuteOf(w)) - 2) o.push({ id: "dert:cesaret", label: `Yaparsın. Yapmazsan aklın kalır.  ${checkLabel(p, push(n))}` });
@@ -237,4 +237,15 @@ export function aimsMinute(w: World, m: number): void {
     // the longer it hangs, the likelier it is to come to nothing
     else if (m - a.since > 45 * DAY && rnd2(w) < 0.011) finish(w, n, false, m);
   }
+}
+/** What somebody is after, in half a line: only what the player has been told. */
+export function aimShort(w: World, n: Npc): string {
+  const a = n.aim,
+    d = defOf(n),
+    o = d?.who ? w.npcs.find((q) => q.id === d.who)?.title : "";
+  if (!a || !d || !a.told) return "";
+  if (a.st !== "yolda") return a.st === "oldu" ? "dileği oldu" : "dileği olmadı";
+  if (d.way === "para") return `${tl(d.cost!)} biriktiriyor · %${Math.round(a.p)}`;
+  if (d.way === "cesaret") return "cesaretini topluyor";
+  return a.spoke === 1 ? `${dative(o!)} bir çift lafın var` : d.feud ? `${o} ile küs` : d.pair ? `${dative(o!)} söyleyemediği bir şey var` : `işi ${genitive(o!)} ağzında`;
 }

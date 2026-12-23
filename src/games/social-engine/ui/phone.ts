@@ -30,7 +30,8 @@ const faceOf = (w: World, id: string): string => {
   if (!u) faces.set(id, (u = portrait(look).canvas().toDataURL()));
   return u;
 };
-const face = (w: World, id: string): string => `<img class="${OFFICES[id] ? "face office" : "face"}" alt="" src="${faceOf(w, id)}" />`;
+/** A neighbour's portrait, or an office's sign. */
+export const face = (w: World, id: string): string => `<img class="${OFFICES[id] ? "face office" : "face"}" alt="" src="${faceOf(w, id)}" />`;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 /** The picture behind the home screen: the ferry crossing, by day, at sunset and under the moon. */
 const walls = new Map<string, string>();

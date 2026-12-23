@@ -71,6 +71,20 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   yıkanır. Suçtan sonra üstünü değiştiren, tarifteki kişi değildir (`law.worn`, `changed`): takip daha çabuk soğur. Dükkânlar
   Değirmenaltı'nda: Değirmen Giyim, Tepe Mobilya, Berber Cemil; takım elbise Terzi Arif'te. `scripts/social-engine/flat.mjs`
   yerleştirmeyi, dolabı ve misafiri elle kullanır gibi sınar.
+- **E3 bitti (tayfa, bölge, dedikodu, dertler, beş yeni hikâye).** `world/turf.ts` mahalleyi dörde böler; her bölgenin sokakta bir
+  köşesi vardır. `sim/crew.ts`: Keten Necmi Değirmenaltı'nı, Bulut Ferdi Selvili'yi tutar; Çarşı ve Rıhtım sahipsiz başlar.
+  Racon 10 ya da itibar 40 olunca ahbap komşular (`ABLE`, 11 kişi) işe alınır. Nöbetçi akşam gerçekten köşeye gidip durur
+  (`npc.ts: postAt`, act `nobet`), baskı başkasının tutuşunu gevşetir, tahsilat cumartesi zarf toplar, haftalık cuma kasadan
+  çıkar. Bölge kollanır (az para, itibar, %8 indirim) ya da haraca bağlanır (çok para, dosya, küskün esnaf). Baskın telefona
+  yazılır (paket bittiyse yazılmaz); gidilir, adamlara bırakılır ya da çekilinir. Sadakati düşeni öbür taraf ayartır: önce ihbar
+  gelir, yüzüne sorulabilir, yoksa kasayla gider, köşeyi açar ya da karakola konuşur. `sim/memory.ts` komşunun oyuncuyla
+  ilgili hatırladığıdır (`remember`, `heart`): selamda söylenir, fiyata yansır, çok ağırsa mal satılmaz. `sim/gossip.ts`
+  dedikodudur (`w.talk`): gören bilir, sohbeti biten çiftler birbirine aktarır, adı geçen kendi hakkında söyleneni duyar.
+  `sim/aims.ts` herkesin kendi derdidir (para, araya girecek biri, cesaret); oyuncu karışmasa da kendi kendine olur ya da
+  olmaz. `sim/tales.ts` beş yeni hikâyedir (Emre, Songül, Cansu, Feride Teyze, Yıldız Hanım: 16 sahne); `story.ts` ile aynı
+  biçimdedir ve onun içinden okunur. Küskün iki komşu yan yana gelince atışır (`feuding`); sohbet zarı yine ana akıştan
+  çekilir, böylece eski günler değişmez. Komşuların kendi ağzından bilgileri `world/lines.ts: BIO`dadır: yeni metin yazarken
+  önce oraya bak. `scripts/social-engine/crew.mjs` tayfayı, köşeyi, baskını ve uzun konuşma listesini telefonda sınar.
 - Bu aşamalarda düzeltilen hatalar: W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
@@ -100,7 +114,7 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 |---|---|
 | `core/` | Zaman (`time.ts`), para, rastgelelik, tipler, mevsim takvimi (`season.ts`) |
 | `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 43 kişi) |
-| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (altı hikâye zinciri, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
+| `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `crew.ts`, `gossip.ts`, `memory.ts`, `aims.ts`, `tales.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (hikâye motoru ve ilk altı zincir, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
 | `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
 | `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `index.html`, `styles.css` |
 | `tests/` | `sim.test.ts`, `crime.test.ts`, `district.test.ts`, `winter.test.ts`, `tram.test.ts`, `goals.test.ts`, `dialogue.test.ts`, `economy.test.ts` (+ `economy.ts`: bir yıllık ölçüm), `selvili.test.ts`, `mood.test.ts` |

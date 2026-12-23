@@ -52,6 +52,15 @@ const SAY: Record<string, string[]> = {
   carpti: ["{when} az kalsın beni eziyordun. Şu sokakta yavaş git."],
   odemedi: ["{when} aldığın parayı hâlâ bekliyorum. Beklemek de bir iş oldu."],
 };
+/** The same in half a line, for the player's own book. */
+const SHORT: Record<string, string> = {
+  yardim: "yardımını unutmadı", borc: "verdiğin borcu unutmadı", dilek: "sana minnettar", misafir: "evinde ağırlandı", tuttu: "kapısını sen tuttun", affetti: "affedildi", sirt: "ona güvendin", baristirdi: "barışmasını sana borçlu",
+  caldi: "cebindeki elini unutmadı", dovdu: "yumruğunu unutmadı", gasp: "senden korkuyor", harac: "senden para istenmesini unutmadı", ekti: "seni boşuna bekledi", dedikodu: "arkasından konuştuğunu biliyor", carpti: "ona çarptığını unutmadı", odemedi: "parasını bekliyor",
+};
+export const memoryShort = (n: Npc, m: number): { text: string; good: boolean } | null => {
+  const q = recall(n, m);
+  return q && SHORT[q.k] ? { text: SHORT[q.k], good: q.v > 0 } : null;
+};
 export const KINDS = Object.keys(SAY);
 /** A word about it, now and then: at most once in three days from any one neighbour. */
 export function memoryLine(w: World, n: Npc): string | null {
