@@ -328,7 +328,7 @@
         note(S, st.ad + " · mahalle rakipten yüz çevirdi; sokak boş.");
       }
       note(S, st.ad + " · " + o.ad + " tamamlandı.");
-      if (api && api.inbox) api.inbox(st.ad + ": " + o.ad.toLowerCase() + " tamam.", o.niyet);
+      if (api && api.inbox) api.inbox(st.ad + ": " + o.ad.toLocaleLowerCase("tr-TR") + " tamam.", o.niyet);
     });
     ag.orders = ag.orders.filter(function (o) {
       return o.left > 0;

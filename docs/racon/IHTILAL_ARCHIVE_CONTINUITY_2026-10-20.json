@@ -3,19 +3,19 @@
   "sourceArchiveSha": "a31c85940f1fa5e54b68ca4887dfdc5631a072ff",
   "path": "public/games/racon/index.html",
   "originalSha256": "aa8e7fba1b2ce993a0d837b7c795f6b64e87e123c426f3f3d78b3f630ab0068b",
-  "currentSha256": "0782807d022bbbb2a854eb46da2c17cff9059937cf9203d56223e8f8dc206675",
+  "currentSha256": "55039a7ba0c37a5e80131a472e7bdb7df1b1b2ae00610e0d599fb52a001b1708",
   "change": "Racon C: render-only language closure, original source and persisted canonical story unchanged. Then the shared liveliness layer (games/shared/canlilik) is loaded from <head>; game source, rules and saves unchanged. Since 2026-12-23: the living neighbourhood release (new screens, crew fit, balance, events, languages; docs/racon/YASAYAN-MAHALLE.md); save format and canonical stories unchanged.",
   "alsoChanged": [
     {
       "path": "public/games/racon/content.js",
       "originalSha256": "b1ed9d8079d3b71b9f703d35b804fc9d576749a608953a2e9939b1979583485b",
-      "currentSha256": "c8fffb268d3548101574f3eb4d05fbbdde03c4e04af7317b647a952f915c07b1",
+      "currentSha256": "4369b8d410409d47e0021720c52b5f44e17556deb2a1b4d5cd0a9c72f85df9cf",
       "change": "Ten new story chains, readable echoes and pacing of two new stories a week; the ids and effects of the original chains are unchanged."
     },
     {
       "path": "public/games/racon/network.js",
       "originalSha256": "51fb6c9cc5927e76eeb0c208e22c4ffa8591935d11f899af7f8be5a8a4e96f26",
-      "currentSha256": "12d34fd948c0603c303a8c2e19980fa3d6672c9ff2dc4626bf83895c5872e72b",
+      "currentSha256": "974768da8dcdd48ff253510b006aae3307b15d539f9fa36aa2a5b6e714930c2b",
       "change": "Street signals read the price and the jobs needed from the growing street table."
     }
   ]

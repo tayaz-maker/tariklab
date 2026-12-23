@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
-import { build, rows } from "./racon-dil/build.mjs";
+import { build, keys, rows } from "./racon-dil/build.mjs";
+import { leftovers, stripNames } from "./racon-dil/kontrol.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
 const read = (p) => readFileSync(root + p, "utf8");
@@ -20,17 +21,33 @@ test("both dictionaries are built from the table as it stands", () => {
   const b = build();
   assert.equal(read("public/games/racon/dil-en.json"), b.en, "run node scripts/racon-dil/build.mjs && node scripts/pl/build.mjs");
   assert.equal(read("scripts/pl/screen/zz-racon.json"), b.pl, "run node scripts/racon-dil/build.mjs && node scripts/pl/build.mjs");
-  const pl = JSON.stringify(JSON.parse(read("public/i18n/pl/racon.json")));
-  for (const r of rows().filter((_, i) => i % 25 === 0)) assert.ok(pl.includes(JSON.stringify(r.pl).slice(1, -1)), `${r.at} is not in the Polish pack`);
+  const pack = JSON.parse(read("public/i18n/pl/racon.json"));
+  const answers = new Set([...Object.values(pack.exact), ...pack.patterns.map((p) => p[1])]);
+  for (const r of rows()) assert.ok(answers.has(r.pl.replace(/\{(\d+)#\}/g, "{$1}")), `${r.at} is not in the Polish pack`);
 });
 
 test("rows keep their Turkish letters out of English and Polish", () => {
   for (const r of rows()) {
-    const ozel = (s) => s.replace(/\{\d+#?\}/g, "").replace(/\b(?:Kırık Avlu|Bakır Eşik|Çift Kandil|Dilsiz Çatı|Avlu|Hacılar|Dökmeciler|Bıçakçılar|Rıza|Fazıl|Kahveci|Tarık|Ağabey|Müdür|Neriman|Şükrü|İlyas|Ergün|Yaşar|Sadık|Çeşme|Esnaf|Süleyman|Hüseyin|Çınar|Çarşı|Kâzım|Güner|Gülizar|Münir|Şeref|Eşik|Mümtaz|Halis Ayaz)\b/g, "");
-    assert.doesNotMatch(ozel(r.en), /[ğĞıİşŞ]/, `${r.at}: English still has Turkish letters: ${r.en}`);
-    assert.doesNotMatch(ozel(r.pl), /[ğĞıİşŞçÇöÖüÜ]/, `${r.at}: Polish still has Turkish letters: ${r.pl}`);
+    assert.doesNotMatch(stripNames(r.en), /[ğĞıİşŞ]/, `${r.at}: English still has Turkish letters: ${r.en}`);
+    assert.doesNotMatch(stripNames(r.pl), /[ğĞıİşŞçÇöÖüÜ]/, `${r.at}: Polish still has Turkish letters: ${r.pl}`);
   }
 });
+
+test("one row covers every form of a Turkish case ending", () => {
+  assert.deepEqual(keys("Kartallar {0'de} göründü."), ["de", "da", "te", "ta"].map((e) => `Kartallar {0}'${e} göründü.`));
+  assert.equal(keys("{0'i} {1#'in}").length, 64);
+  assert.throws(() => keys("{0'lik} iş"), /unknown ending/);
+  const d = dil();
+  assert.equal(d.translate("Kartallar Son Kepenk'te göründü."), d.translate("Kartallar Kırık Avlu'da göründü.").replace("Kırık Avlu", "Son Kepenk"));
+});
+
+// Plays three lives through every screen; a new Turkish sentence without a row shows up here.
+for (const [lang, name] of [["en", "English"], ["pl", "Polish"]])
+  test(`${name} readers meet no Turkish text while playing`, async () => {
+    const { count, found } = await leftovers(lang, 5, 3);
+    assert.ok(count > 2500, `only ${count} texts were seen`);
+    assert.deepEqual([...found].map(([text, { screen, out }]) => `[${screen}] ${text} → ${out}`), []);
+  });
 
 test("dil.js translates whole texts, parts and patterns, and leaves unknown text alone", () => {
   const d = dil();
