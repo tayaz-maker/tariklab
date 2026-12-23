@@ -7,7 +7,15 @@ import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
 import { checkedUrl } from "./browser-guard.mjs";
-import { openBoardworldTab, boardworldDestinations, boardworldTabControl } from "./boardworld-browser-navigation.mjs";
+import {
+  boardworldDestinations,
+  boardworldTabControl,
+  chooseBoardworldDistrict,
+  clickBoardworldControl,
+  openBoardworldTab,
+  revealBoardworldControl,
+  saveBoardworldNow,
+} from "./boardworld-browser-navigation.mjs";
 const args = process.argv.slice(2),
   arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const output = resolve(
@@ -106,10 +114,6 @@ try {
         };
       });
     const tab = (id) => openBoardworldTab(surface, id);
-    const expose = async (button) => {
-      const ancestors = await button.locator("xpath=ancestor::details[not(@open)]").all();
-      for (const el of ancestors.reverse()) await el.locator(":scope > summary").click();
-    };
     const choose = async (id) => {
       const before = await snap(),
         a = before.actions.find((a) => a.id === id);
@@ -118,7 +122,7 @@ try {
       if (a.category === "travel") {
         const d = a.destination || id.split(":")[1].split("-")[0];
         if (await surface.locator(`[data-world-district="${d}"], [data-district="${d}"]`).count())
-          await surface.locator(`[data-world-district="${d}"], [data-district="${d}"]`).first().click();
+          await chooseBoardworldDistrict(surface, d);
       }
       if (a.category === "social") {
         const npc =
@@ -141,17 +145,16 @@ try {
         await surface.locator(`[data-calendar-day="${day}"]`).first().click();
       }
       if (id.startsWith("policy:") && !id.startsWith("policy:day:"))
-        await surface.locator(`[data-policy-field="${id.split(":")[1]}"]`).selectOption(id);
+        await (
+          await revealBoardworldControl(surface.locator(`[data-policy-field="${id.split(":")[1]}"]`))
+        ).selectOption(id);
       else if (id === "flow:payments:authorized") {
-        const b = surface.locator(`[data-preview="${id}"]`).first();
-        await expose(b);
-        await b.click();
+        await clickBoardworldControl(surface.locator(`[data-preview="${id}"]`));
         assert.deepEqual(await inspect(), before.state, "consent preview does not mutate");
         await surface.locator(`[data-preview-commit="${id}"]`).click();
       } else {
-        const b = surface.locator(`[data-action="${id}"]`).first();
+        const b = await revealBoardworldControl(surface.locator(`[data-action="${id}"]`));
         assert.equal(await b.count(), 1, `${id} is reachable`);
-        await expose(b);
         await b.click();
       }
       const after = await inspect();
@@ -242,12 +245,12 @@ try {
       assert.ok(!bankLabel.startsWith("Banka"));
     }
     if (args.includes("--portal") && width < 600) {
-      const brand = await surface.locator(".topbar .game-brand").boundingBox(),
+      const clock = await surface.locator(".topbar .clock-block").boundingBox(),
         toolbar = await surface.locator(".topbar .top-actions").boundingBox();
-      assert.ok(brand && toolbar, "embedded mobile brand and save/menu remain visible");
+      assert.ok(clock && toolbar, "embedded mobile clock, money and menu remain visible");
       assert.ok(
-        toolbar.y < brand.y + brand.height && brand.y < toolbar.y + toolbar.height,
-        "embedded mobile controls share the brand row in every selected language",
+        toolbar.y < clock.y + clock.height && clock.y < toolbar.y + toolbar.height,
+        "embedded mobile controls share the clock's row in every selected language",
       );
     }
     // Career morning: an explicit day-off is visible and cannot be blindly rerun.
@@ -263,6 +266,7 @@ try {
     const recovery = surface.locator(
       `[data-society="routine-recovery"] [data-action="policy:day:${weekday}"]`,
     );
+    await revealBoardworldControl(recovery);
     const touch = await recovery.boundingBox();
     assert.ok(touch.height >= 44 && touch.width >= 44, "direct recovery has a touch target");
     await recovery.click();
@@ -364,7 +368,7 @@ try {
     assert.ok(social.society.chronology.some((e) => e.parentId === offer.id));
     await h.tab("people");
     await surface.locator(`.contact[data-npc="${offer.npcId}"]`).click();
-    await surface.locator('[data-society="profile"] > summary').click();
+    await clickBoardworldControl(surface.locator('[data-society="profile"] > summary'));
     assert.ok(
       (await surface.locator('[data-society="profile"]').innerText()).includes(
         String(Math.floor(fact.learnedAt / 1440) + 1),
@@ -373,7 +377,7 @@ try {
     await h.layout("social profile");
     await page.screenshot({ path: resolve(output, `social-${width}.png`), fullPage: true });
     await h.tab("log");
-    await surface.locator(".society-episode > summary").first().click();
+    await clickBoardworldControl(surface.locator(".society-episode > summary"));
     await h.layout("causal chronology");
     await page.screenshot({ path: resolve(output, `chronology-${width}.png`), fullPage: true });
     // Entrepreneur: actual material stock and business capital settle together, then voluntary debt repayment.
@@ -384,7 +388,7 @@ try {
     const indicators = surface.locator("summary").filter({
       hasText: /^(Semt göstergeleri|District indicators|Wskaźniki dzielnicy)$/,
     });
-    await indicators.click();
+    await clickBoardworldControl(indicators);
     assert.match(
       await indicators.locator("..").innerText(),
       new RegExp(`Malzeme stoğu\\s*${stock}|Material stock\\s*${stock}|Zapas materiałów\\s*${stock}`),
@@ -408,7 +412,7 @@ try {
     const actionTimes = await surface.evaluate(() => window.boardworldQaTimings);
     assert.ok(actionTimes.length >= 20, "at least 20 real action samples");
     const saved = await h.inspect();
-    await surface.locator('.top-actions [data-ui="save"]').click();
+    await saveBoardworldNow(surface);
     await page.reload({ waitUntil: "networkidle" });
     surface = args.includes("--portal")
       ? await (await page.locator("iframe").elementHandle()).contentFrame()
@@ -426,7 +430,7 @@ try {
       await m.chooseLanguage("en");
     });
     assert.deepEqual(await h.inspect(), beforeLanguage);
-    assert.match(await (await boardworldTabControl(surface, "plan")).innerText(), /Planner|Agenda/);
+    assert.match(await (await boardworldTabControl(surface, "plan")).innerText(), /Schedule/);
     await surface.evaluate(async () => {
       const m = await import("/games/tc-sim-boardworld/i18n.mjs");
       await m.chooseLanguage("pl");

@@ -2,28 +2,27 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#172d32" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#0b2a26" />
+    <meta name="color-scheme" content="light" />
     <meta
       name="description"
-      content="İstanbul'da bir hayat kur. Semtler, insanlar ve kararlarla ilerleyen tek oyunculu yaşam ve masa oyunu."
+      content="Gerçek İstanbul, Ankara ve İzmir haritasında bir hayat kur. İnsanlar, işler ve kararlarla saat saat ilerleyen tek oyunculu yaşam oyunu."
     />
-    <title>TC SIM: Boardworld 7.0 Gold · TarikLab</title>
+    <title>TC SIM: Boardworld · TarikLab</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="./masa/archivo-masa.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./style.css" />
-    <link rel="stylesheet" href="./deep.css" />
-    <link rel="stylesheet" href="./living.css" />
-    <link rel="stylesheet" href="./emergent.css" />
-    <link rel="stylesheet" href="./society.css" />
-  <link rel="stylesheet" href="./world-map.css" />
+    <link rel="stylesheet" href="./table.css" />
+    <link rel="stylesheet" href="./sections.css" />
     <script src="../shared/canlilik/motor.js" defer></script>
     <script src="../shared/canlilik/tc-sim-boardworld.js" defer></script>
-</head>
+  </head>
   <body>
     <a class="skip-link" href="#main">Oyuna geç</a>
+    <div id="stage" aria-hidden="true"><div class="masa-labels"></div></div>
     <div id="app">
       <main class="loading" id="main">
-        <span class="brand-seal">TC</span>
         <h1>TC SIM: Boardworld</h1>
         <p>Şehir tahtası hazırlanıyor…</p>
       </main>

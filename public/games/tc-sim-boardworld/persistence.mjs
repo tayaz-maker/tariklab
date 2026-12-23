@@ -358,7 +358,7 @@ export function saveGame(state, storage, expectedToken) {
     return {
       ok: false,
       message:
-        "Otomatik kayıt yazılamadı. İlerlemeni korumak için Kayıt → Dosyaya aktar seçeneğini kullan.",
+        "Otomatik kayıt yazılamadı. İlerlemeni korumak için menüden kayıt dosyanı indir.",
     };
   }
 }

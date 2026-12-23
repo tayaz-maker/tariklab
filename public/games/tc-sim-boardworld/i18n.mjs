@@ -19,8 +19,14 @@ const read = () => {
   }
 };
 const escapePattern = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// In a one-sentence pattern a gap stands for a name or an amount; one that swallows whole sentences is a wrong match.
+const severalSentences = (part) => /[.!?]\s+\p{Lu}| → /u.test(part);
+// "Title of the event: the answer given." The two halves are entries of their own.
+const TITLED = /^([^:.!?]{3,70}): (.+)$/;
 const locale = () => ({ tr: "tr-TR", en: "en-GB", pl: "pl-PL" })[language];
 export const getLanguage = () => language;
+/** Interface text written in place in all three languages; carry it in a data-localized element. */
+export const say = (tr, en, pl) => ({ tr, en, pl })[language] || tr;
 export function number(value, digits = 0) {
   const n = Number(value) || 0,
     rounded = Math.round((n + Number.EPSILON) * 10 ** digits) / 10 ** digits;
@@ -32,6 +38,8 @@ export function number(value, digits = 0) {
 export const money = (value) => `${number(value)} ₺`;
 export const signed = (value, digits = 1) =>
   `${Math.round(Number(value) * 10 ** digits) > 0 ? "+" : ""}${number(value, digits)}`;
+/** First letter up, by the rules of the chosen language: "idź" is "Idź" in Polish, "iş" is "İş" in Turkish. */
+export const capital = (text) => { const s = String(text ?? ""); return s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1); };
 export function t(key, vars = {}) {
   let text = language === "tr" ? key : dictionary[key] || key;
   for (const [name, value] of Object.entries(vars))
@@ -67,6 +75,8 @@ function translate(value, depth = 0) {
   let translated = dictionary[text];
   if (!translated && dictionary[text + "."]?.endsWith("."))
     translated = dictionary[text + "."].slice(0, -1);
+  // Buttons no longer end in an arrow; the catalogue still holds some of them that way.
+  if (!translated && dictionary[`${text} ↗`]) translated = dictionary[`${text} ↗`].replace(/\s*↗$/, "");
   // Outcome amounts already use the selected locale; translate only their label.
   if (!translated) {
     const delta = raw
@@ -74,11 +84,13 @@ function translate(value, depth = 0) {
       .match(/^(Nakit|Banka|Enerji|Tokluk|Stres|Sağlık)( [+−-]\d[\d.,\s]*(?:₺)?)$/);
     if (delta) translated = dictionary[delta[1]] + delta[2];
   }
+  const titled = !translated && depth < 5 ? TITLED.exec(text) : null, subject = titled && dictionary[titled[1]];
   if (!translated && depth < 6) {
     for (const p of patterns) {
       if (p.prefix && !text.startsWith(p.prefix)) continue;
       const match = p.regex.exec(text);
-      if (!match) continue;
+      if (!match || (!p.long && match.slice(1).some(severalSentences))) continue;
+      if (subject && match.slice(1).some((part) => part.startsWith(`${titled[1]}: `))) continue;
       translated = p.target;
       p.names.forEach((name, i) => {
         translated = translated.replaceAll(
@@ -90,6 +102,12 @@ function translate(value, depth = 0) {
       });
       break;
     }
+  }
+  if (!translated && subject) {
+    // A first sentence the catalogue knows together with its title stays in one piece; it is met below.
+    const first = text.split(/(?<=[.!?])\s+/)[0];
+    const whole = first !== text && (dictionary[first] || patterns.some((p) => p.prefix.startsWith(`${titled[1]}: `) && p.regex.test(first)));
+    if (!whole) translated = `${subject}: ${translateText(titled[2], depth + 1)}`;
   }
   if (!translated) {
     // Dates are composed by the unchanged engine; only their visible words change.
@@ -110,10 +128,16 @@ function translate(value, depth = 0) {
         : translateText(decorated[3], depth + 1) + decorated[4];
     if (!translated) {
       const parts = text.split(/( · | → | \/ |(?<=[.!?])\s+)/);
-      if (parts.length > 1)
-        translated = parts
-          .map((part, i) => (i % 2 ? part : translateText(part, depth + 1)))
-          .join("");
+      if (parts.length > 1) {
+        // The catalogue holds some descriptions of several sentences: take the longest run it knows.
+        translated = "";
+        for (let i = 0; i < parts.length; i++) {
+          let last = i % 2 ? i : parts.length - 1;
+          while (last > i && !dictionary[parts.slice(i, last + 1).join("")]) last -= 2;
+          translated += last > i ? dictionary[parts.slice(i, last + 1).join("")] : i % 2 ? parts[i] : translateText(parts[i], depth + 1);
+          i = last;
+        }
+      }
     }
   }
   if (!translated) {
@@ -125,16 +149,19 @@ function translate(value, depth = 0) {
 }
 export function localizeTree(root) {
   if (!root || language === "tr") return;
-  const excluded = "script,style,textarea,[data-society],[data-person-name],[data-original-record]";
+  // data-localized parts are written in the chosen language already; a data-catalogue
+  // part inside one of them (a move from the engine) still goes through the catalogue.
+  const borders = "script,style,textarea,[data-society],[data-person-name],[data-original-record],[data-localized],[data-catalogue]";
+  const settled = (el) => { const near = el?.closest(borders); return Boolean(near) && !near.matches("[data-catalogue]"); };
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let node;
   while ((node = walk.nextNode())) {
-    if (node.parentElement?.closest(excluded)) continue;
+    if (settled(node.parentElement)) continue;
     const next = translateText(node.nodeValue);
     if (next !== node.nodeValue) node.nodeValue = next;
   }
   for (const el of root.querySelectorAll("[aria-label],[title],[placeholder],[alt]")) {
-    if (el.closest(excluded)) continue;
+    if (settled(el)) continue;
     for (const attr of ["aria-label", "title", "placeholder", "alt"]) {
       if (el.hasAttribute(attr)) el.setAttribute(attr, translateText(el.getAttribute(attr)));
     }
@@ -206,6 +233,7 @@ async function setLanguage(next, notify = true) {
         numericFields,
         target: targetTemplate,
         prefix: parts[0],
+        long: severalSentences(key),
         size: key.replace(/\{\w+\}/g, "").length,
       };
     })

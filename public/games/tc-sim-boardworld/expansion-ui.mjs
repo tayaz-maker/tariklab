@@ -8,8 +8,14 @@ import { REGIONS, localizeWorldText } from "./expansion-world.mjs";
 import { translateFamilyAction } from "./expansion-family.mjs";
 import { localizeInstitutionText } from "./expansion-institutions.mjs";
 import { localizeEconomyText } from "./expansion-economy.mjs";
+import { icon } from "./icons.mjs";
 
 // Publish only a wake-up signal. Reads and writes remain in the locked IDB store.
+// The table needs these three once the full world is open; they load with it.
+export { areaLabel } from "./expansion-world-map.mjs";
+export { localizeLivingText } from "./expansion-living-ui.mjs";
+export { REGIONS } from "./expansion-world.mjs";
+
 export function observeExpansionSaves(refresh) {
   if (typeof BroadcastChannel !== "function") return null;
   try {
@@ -21,10 +27,10 @@ export function observeExpansionSaves(refresh) {
   }
 }
 
-export function renderLifePath(view, actions, actionCard, esc) {
+/** The move that brings the chosen goal closer now, and what to wait for when it is not open yet. */
+export function lifePathStep(view, actions) {
   const path = view.lifePath;
-  if (!path) return "";
-  const copy = getLifePathCopy(path.id, getLanguage());
+  if (!path) return {};
   const first = actions.filter((action) => path.firstActionIds.includes(action.id));
   const target = path.target;
   const local = target?.districtId === view.districts.place.districtId;
@@ -33,19 +39,35 @@ export function renderLifePath(view, actions, actionCard, esc) {
     : action.id === `district:travel:${target.districtId}` || (action.destination === target.districtId && !action.venue) || action.id === `world:move:${view.districts.districts.find(d => d.id === target.districtId)?.cityId}`);
   const next = first.find((action) => !action.disabled) || travel || first[0];
   const wait = next?.disabled && (actions.find((a) => a.id === "calendar:next" && next.id === "district:shift" && !a.disabled) || actions.find((a) => a.id === "wait:60" && !a.disabled));
+  return { first, next, wait };
+}
+export function renderLifePath(view, actions, actionCard, esc, { strip = false, besides = "" } = {}) {
+  const path = view.lifePath;
+  if (!path) return "";
+  const l = (tr, en, pl) => ({ tr, en, pl })[getLanguage()] || tr;
+  const copy = getLifePathCopy(path.id, getLanguage()), { first, next, wait } = lifePathStep(view, actions);
   const choices = actions.filter((action) => action.id.startsWith("life-path:choose:"));
-  return `<section class="reference" data-life-path="${esc(path.id)}" aria-labelledby="life-path-title">
+  const steps = path.id === "businessperson" && !path.completed && first.some((action) => !action.disabled)
+    ? first.map((action) => actionCard(action, true)).join("") : next ? actionCard(next, true) : "";
+  const later = wait ? `<button class="text-button" data-action="${wait.id}">${esc(wait.id === "calendar:next" ? l("Vardiyaya veya önemli ana ilerle", "Advance to the shift or an important moment", "Przejdź do zmiany lub ważnego momentu") : tx(wait.label))}</button>` : "";
+  // On the table: one line that says what comes first; pressing it opens the whole goal. The move that does it lies
+  // on the rack. While it is locked, a second line names it and says why. Waiting is offered only where time is what
+  // is missing, and not when the big button below already does it.
+  const locked = strip && next?.disabled, waits = locked && wait && wait.id !== besides && !/TL|bakiye|nakit/i.test(next.reason || "");
+  if (strip) return `<section class="life-path is-strip" data-life-path="${esc(path.id)}" aria-labelledby="life-path-title">
+    <button class="strip-goal" data-tab="goals" data-life-path-objective>${icon("goal")}<span><strong id="life-path-title">${path.completed ? l("Sıradaki adım", "Next step", "Następny krok") : esc(tx("İlk adım"))}</strong> ${esc(tx(path.completed ? copy.opportunities[0] || copy.goal : copy.objective))}</span></button>
+    ${locked ? `<div class="life-path-move">${actionCard(next, true)}${waits ? later : ""}</div>` : ""}
+  </section>`;
+  return `<section class="reference life-path" data-life-path="${esc(path.id)}" aria-labelledby="life-path-title">
     <h3 id="life-path-title">${esc(tx(copy.title))}</h3>
-    <p data-life-path-objective><strong>${esc(tx(path.completed ? "Tamamlandı" : "İlk adım"))}</strong> · ${esc(tx(copy.objective))}</p>
-    ${path.contact ? `<p>${esc(tx("Tanıdık"))} · ${esc(path.contact.name)}</p>` : ""}
-    ${path.completed && next ? `<p><strong>${({tr:"Sıradaki adım",en:"Next step",pl:"Następny krok"})[getLanguage()] || "Sıradaki adım"}</strong></p>` : ""}
-    ${path.id === "businessperson" && !path.completed && first.some((action) => !action.disabled)
-      ? first.map((action) => actionCard(action, true)).join("") : next ? actionCard(next, true) : ""}
-    ${wait ? `<button class="text-button" data-action="${wait.id}">${esc(wait.id === "calendar:next" ? ({tr:"Vardiyaya veya önemli ana ilerle",en:"Advance to the shift or an important moment",pl:"Przejdź do zmiany lub ważnego momentu"})[getLanguage()] : tx(wait.label))}</button>` : ""}
+    <p data-life-path-objective><strong>${esc(tx(path.completed ? "Tamamlandı" : "İlk adım"))}</strong> ${esc(tx(copy.objective))}</p>
+    ${path.contact ? `<p>${esc(tx("Tanıdık"))}: ${esc(path.contact.name)}</p>` : ""}
+    ${path.completed ? `<p><strong>${l("Sıradaki adım", "Next step", "Następny krok")}</strong> ${esc(tx(copy.opportunities[0] || copy.goal))}</p>` : ""}
+    ${steps}${later}
     <details><summary>${esc(tx("Yaşam hedefi"))}</summary>
       <p>${esc(tx(copy.description))}</p><p>${esc(tx(copy.advantage))} ${esc(tx(copy.drawback))}</p>
-      ${copy.opportunities.map((line) => `<p>${esc(tx(line))}</p>`).join("")}<p>${esc(tx(copy.goal))}</p>
-      ${choices.length ? `<div class="action-grid" aria-label="${esc(tx("Hedefi değiştir"))}">${choices.map((a) =>
+      ${copy.opportunities.slice(path.completed ? 1 : 0).map((line) => `<p>${esc(tx(line))}</p>`).join("")}<p>${esc(tx(copy.goal))}</p>
+      ${choices.length ? `<div class="choice-row" aria-label="${esc(tx("Hedefi değiştir"))}">${choices.map((a) =>
         `<button class="secondary" data-action="${esc(a.id)}" aria-pressed="${a.disabled}"${a.disabled ? " disabled" : ""}>${esc(tx(a.label))}</button>`,
       ).join("")}</div>` : ""}
     </details>
@@ -157,11 +179,99 @@ export function translateExpansionAction(action, language) {
     ]),
   );
 }
+const FAMILY_MOVES = ["marry", "separate", "divorce", "reconcile", "plan", "adopt", "reserve", "arrears", "support", "care", "focus", "successor"],
+  FAMILY_REASONS = ["relationship", "space", "custody", "cooldown", "finances", "age"],
+  familyWords = {};
+/** The ledger and the journal keep only the Turkish name of a family move; its card knows all three. */
+function localizeFamilyText(text, language) {
+  const words = familyWords[language] ??= new Map([
+    ...FAMILY_MOVES.map((familyCopy) => ({ familyCopy })),
+    ...FAMILY_REASONS.map((familyReason) => ({ familyCopy: "marry", familyReason })),
+  ].flatMap((action) => {
+    const from = translateFamilyAction(action, "tr"), to = translateFamilyAction(action, language);
+    return ["label", "description", "reason"].filter((key) => from[key]).map((key) => [from[key], to[key]]);
+  }));
+  const whole = words.get(text);
+  if (whole) return whole;
+  const named = /^(.+) · (.+)$/.exec(text);
+  return named && words.has(named[2]) ? `${named[1]} · ${words.get(named[2])}` : text;
+}
+/** What the wider world writes into the ledger, the journal and its own history: [English, Polish]. */
+const RECORDS = {
+  "Konut için ödeme ve tapu durumu mülkiyet defterinde tutulur.": ["Payment and title are kept in the property ledger.", "Płatność i tytuł własności są w księdze nieruchomości."],
+  "Konut satış bedeli": ["Home sale price", "Cena sprzedaży mieszkania"],
+  "Konut satışından kalan net bedel": ["Net proceeds of the home sale", "Kwota netto ze sprzedaży mieszkania"],
+  "Konut tasfiyesi · karşılanmayan borç": ["Foreclosure · debt not covered", "Przejęcie mieszkania · niepokryty dług"],
+  "Konut satışı": ["Home sale", "Sprzedaż mieszkania"],
+  "Hane yeni bir sözleşme seçebilir.": ["The household can choose a new lease.", "Gospodarstwo może wybrać nową umowę."],
+  "Hane sahibi olduğu konuta taşındı.": ["The household moved into the home it owns.", "Gospodarstwo przeprowadziło się do własnego mieszkania."],
+  "Kiracı konutu teslim etti.": ["The tenant handed the home back.", "Najemca zwrócił mieszkanie."],
+  "İlk ay konut kirası": ["First month's rent", "Czynsz za pierwszy miesiąc"],
+  "Kiracı · ilk ay": ["Tenant · first month", "Najemca · pierwszy miesiąc"],
+  "Konut sözleşmesi · kira": ["Lease · rent", "Umowa najmu · czynsz"],
+  "Konut sözleşmesi · tahsilat": ["Lease · rent received", "Umowa najmu · wpływ z czynszu"],
+  "Konut kredisi · aylık ödeme": ["Mortgage · monthly payment", "Kredyt hipoteczny · rata miesięczna"],
+  "Borç baskısı nedeniyle satış gerçekleşti.": ["Debt pressure forced the sale.", "Sprzedaż z powodu zadłużenia."],
+  "Yerel emek piyasasında yeni sözleşme başladı.": ["A new contract began on the local job market.", "Na lokalnym rynku pracy zawarto nową umowę."],
+  "Sözleşme sonu ödemesi": ["End-of-contract payment", "Wypłata na koniec umowy"],
+  "Sözleşme sona erdi ve kıdem ödendi.": ["The contract ended and severance was paid.", "Umowa wygasła, a odprawę wypłacono."],
+  "Üç gün ödenmeyen ücret nedeniyle ekip ayrıldı.": ["The team left after three days without wages.", "Zespół odszedł po trzech dniach bez płacy."],
+  "Üç kaçan kredi vadesi nedeniyle üretim durdu.": ["Production stopped after three missed loan payments.", "Produkcja ustała po trzech niezapłaconych ratach."],
+  "Yerel talep yeni bir bağımsız işletme çekti.": ["Local demand brought a new independent business.", "Lokalny popyt przyciągnął nową niezależną firmę."],
+  "Giderlerini karşılayamayan işletme kapandı.": ["The business closed; it could not cover costs.", "Firma zamknięta: nie pokryła kosztów."],
+  "İşletme ve tedarik defteri açıldı.": ["Business and supply ledger opened.", "Otwarto firmę i księgę dostaw."],
+  "İşletme kredisi · sermaye değil yükümlülük": ["Business loan · a liability, not capital", "Kredyt firmowy · zobowiązanie, nie kapitał"],
+  "İşletme kasasına 3.000 TL kredi aktarıldı.": ["A loan of 3,000 TL reached the business account.", "Na konto firmy wpłynął kredyt 3000 TL."],
+  "İşletme kredisi · anapara ödemesi": ["Business loan · principal payment", "Kredyt firmowy · spłata kapitału"],
+  "İşletme kredisi · aylık ödeme": ["Business loan · monthly payment", "Kredyt firmowy · rata miesięczna"],
+  "Çalışanlara ücret ödemesi": ["Wages paid to staff", "Płace pracowników"],
+  "İşletme vergisi · tahsilat": ["Business tax · payment", "Podatek od firmy · wpłata"],
+  "Personel vardiyası · stoktan satış": ["Staff shift · sales from stock", "Zmiana pracowników · sprzedaż z zapasów"],
+  "İşletme stoğu · tedarikçi ödemesi": ["Business stock · paid to the supplier", "Zapasy firmy · płatność dla dostawcy"],
+  "Semt stoğu yetersiz.": ["Not enough stock in the district.", "Za mało zapasów w dzielnicy."],
+  "Tasfiye · son ücret, vergi ve kredi": ["Closing down · last wages, tax and loan", "Likwidacja · ostatnie płace, podatek i kredyt"],
+  "Tasfiye · kalan yükümlülük": ["Closing down · remaining liability", "Likwidacja · pozostałe zobowiązanie"],
+  "Aile birliği sona erdi": ["The union ended", "Związek się zakończył"],
+  "Eşler ayrıldı. Evlilik kaydı ve çocukların bağları korunuyor.": ["The couple separated. The marriage record and the children's ties remain.", "Małżonkowie się rozstali. Zapis małżeństwa i więzi dzieci pozostają."],
+  "Hanede kuşak değişti": ["A new generation leads the household", "W gospodarstwie nastąpiła zmiana pokoleń"],
+  "Boşalan haneye yeni bir yetişkin yerleşti.": ["An adult joined a vacant household.", "Do pustego gospodarstwa dołączyła dorosła osoba."],
+  "Hane taşınma giderini karşılayınca yeni bir yetişkin katıldı.": ["An adult joined after the household paid moving costs.", "Dorosła osoba dołączyła po opłaceniu przeprowadzki."],
+  "Maddi hazırlığı tamamlayan haneye bir çocuk katıldı.": ["A child joined a financially prepared household.", "Dziecko dołączyło do przygotowanego finansowo gospodarstwa."],
+  "Çocuk bakımı · aile bütçesi": ["Childcare · family budget", "Opieka nad dzieckiem · budżet rodziny"],
+  "Çocuk bakımı ve okul gideri": ["Childcare and school costs", "Opieka nad dzieckiem i szkoła"],
+  "Emekli aylığı": ["Pension", "Emerytura"],
+  "Belediye kira desteği": ["Municipal rent support", "Miejskie wsparcie czynszu"],
+  "Usulsüz ihale ödemesi": ["Payment from the improper contract", "Płatność z nieuczciwego kontraktu"],
+  "Atölye aletleri": ["Workshop tools", "Narzędzia warsztatowe"],
+};
+const RECORD_PATTERNS = [
+  [/^(.+) evlat edinildi ve aileye katıldı\.$/, "$1 was adopted into the family.", "$1 dołącza do rodziny przez adopcję."],
+  [/^(.+) doğdu ve aileye katıldı\.$/, "$1 was born and joined the family.", "$1 urodziło się i dołączyło do rodziny."],
+  [/^(.+) aile mirasını ve borçlarını devraldı\.$/, "$1 inherited the family estate and debts.", "$1 dziedziczy majątek i długi rodziny."],
+  [/^(.+) ve (.+) evlendi\.$/, "$1 and $2 married.", "$1 i $2 zawarli małżeństwo."],
+  [/^(.+) ve (.+) ayrı yaşamaya başladı\.$/, "$1 and $2 live apart now.", "$1 i $2 mieszkają osobno."],
+  [/^(.+) ve (.+) boşandı\.$/, "$1 and $2 divorced.", "$1 i $2 rozwiedli się."],
+  [/^(.+) ve (.+) barıştı\.$/, "$1 and $2 reconciled.", "$1 i $2 pogodzili się."],
+  [/^(.+) yetişkinliğe ulaştı\.$/, "$1 reached adulthood.", "$1 osiąga dorosłość."],
+  [/^(.+), (\d+) yaşında hayatını kaybetti\.$/, "$1 died aged $2.", "$1 umiera w wieku $2 lat."],
+  [/^(.+) hayatını kaybetti\.$/, "$1 died.", "$1 umiera."],
+  [/^Çocuk giderinden (\d+) TL aile borcuna eklendi\.$/, "$1 TL of childcare costs was added to the family's arrears.", "$1 TL kosztów opieki dopisano do zaległości rodziny."],
+  [/^(\d+) TL; peşinat (\d+) TL\.$/, "Price $1 TL; down payment $2 TL.", "Cena $1 TL; wpłata $2 TL."],
+  [/^Net sonuç: (-?\d+) TL\.$/, "Net result: $1 TL.", "Wynik netto: $1 TL."],
+  [/^Aylık (\d+) TL\.$/, "$1 TL a month.", "$1 TL miesięcznie."],
+  [/^Tasfiye sonrası kalan yükümlülük (\d+) TL\.$/, "Liability left after closing down: $1 TL.", "Zobowiązanie po likwidacji: $1 TL."],
+];
+function localizeRecord(text, language) {
+  const known = RECORDS[text], form = language === "pl" ? 1 : 0;
+  if (known) return known[form];
+  const pattern = RECORD_PATTERNS.find(([test]) => test.test(text));
+  return pattern ? text.replace(pattern[0], pattern[form + 1]) : text;
+}
 const localize = (text, language) =>
-  localizeLivingText(localizeEconomyText(
+  localizeRecord(localizeFamilyText(localizeLivingText(localizeEconomyText(
     localizeInstitutionText(localizeWorldText(text, language), language),
     language,
-  ), language);
+  ), language), language), language);
 const outcomePatterns = [
   [/^Yeni şehir: (.+)\.$/, "New city: $1.", "Nowe miasto: $1."],
   [
@@ -227,7 +337,12 @@ export function localizeExpansionOutcome(text, language) {
   const story = localizeStoryText(text, language);
   if (story !== text) return story;
   for (const [pattern, en, pl] of outcomePatterns)
-    if (pattern.test(text)) return text.replace(pattern, language === "pl" ? pl : en);
+    if (pattern.test(text)) {
+      const sentence = language === "pl" ? pl : en;
+      // The oldest relative has a role instead of a name.
+      const elder = language === "pl" ? (/^Czas z /.test(sentence) ? "seniorem rodziny" : "senior rodziny") : "the family elder";
+      return text.replace(pattern, (whole, name) => sentence.replace("$1", () => name === "Aile büyüğü" ? elder : name));
+    }
   return localize(text, language);
 }
 
@@ -280,6 +395,7 @@ export function renderExpansion({
         : /^(firm:|business:)/.test(id)
           ? tx("İşletme")
           : id);
+  const facts = (rows) => `<dl class="facts">${rows.filter(Boolean).map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
   const header = sectionHeader(REGIONS[world.region].name);
   if (section === "family") {
     const generation = (person, seen = new Set()) => {
@@ -337,8 +453,21 @@ export function renderExpansion({
     );
   }
   if (section === "finance") {
+    // One figure per row; a figure that is zero and cannot matter yet is left out.
+    const rent = tx("Kira"), credit = label("Kredi", "Mortgage", "Hipoteka"), late = label("Gecikme", "Arrears", "Zaległości");
     const propertyCard = (p) =>
-          `<li class="property-card"><strong>${esc(localizeEconomyText(p.name, language))}</strong> · ${esc(REGIONS[p.region]?.name)}<br>${label("Sahiplik", "Owner", "Własność")}: ${esc(stateLabel(p.ownership))} · ${label("Değer", "Value", "Wartość")}: ${money(p.value)} · ${label("Durum", "Condition", "Stan")}: ${esc(p.condition)}%<br>${tx("Kira")}: ${money(p.rent)} · ${label("Kredi", "Mortgage", "Hipoteka")}: ${money(p.mortgage)} · ${label("Gecikme", "Arrears", "Zaległości")}: ${money(p.arrears)}${p.repairCost != null ? `<br>${label("Onarım maliyeti", "Repair cost", "Koszt naprawy")}: ${money(p.repairCost)} · ${label("Sözleşmeye göre kira akışı", "Contractual rent cash flow", "Przepływ czynszu według umowy")}: ${money(p.rentCashFlow)}${p.leaseDueDay ? ` · ${label("Kira günü", "Rent due day", "Termin czynszu")}: ${p.leaseDueDay}` : ""}${p.mortgageDueDay ? ` · ${label("Kredi taksiti", "Mortgage payment", "Rata hipoteki")}: ${money(p.mortgagePayment)} / ${p.mortgageDueDay}` : ""}` : ""}</li>`;
+      `<li class="property-card"><h4>${esc(localizeEconomyText(p.name, language))}</h4>${facts([
+        [label("Sahiplik", "Owner", "Własność"), esc(stateLabel(p.ownership))],
+        [rent, money(p.rent)],
+        [label("Değer", "Value", "Wartość"), money(p.value)],
+        [label("Durum", "Condition", "Stan"), `${esc(p.condition)}%`],
+        p.mortgage && [credit, money(p.mortgage)],
+        p.arrears && [late, money(p.arrears)],
+        p.repairCost != null && [label("Onarım maliyeti", "Repair cost", "Koszt naprawy"), money(p.repairCost)],
+        p.repairCost != null && [label("Sözleşmeye göre kira akışı", "Contractual rent cash flow", "Przepływ czynszu według umowy"), money(p.rentCashFlow)],
+        p.leaseDueDay && [label("Kira günü", "Rent due day", "Termin czynszu"), p.leaseDueDay],
+        p.mortgageDueDay && [label("Kredi taksiti", "Mortgage payment", "Rata hipoteki"), `${money(p.mortgagePayment)} / ${p.mortgageDueDay}`],
+      ])}</li>`;
     const localProperty = (p) => p.districtId === view.districts?.place?.districtId || p.ownership === "household" || p.tenancy === "household" || p.id === economy.home;
     const localProperties = economy.properties.filter(localProperty);
     const remoteProperties = economy.properties.filter((p) => !localProperty(p));
@@ -352,7 +481,22 @@ export function renderExpansion({
     return (
       header +
       `${renderBusinessStories({view, actions, actionCard, esc, language})}<section class="reference"><h3>${esc(t[1])}</h3><ul class="property-grid">${localProperties.map(propertyCard).join("")}</ul>${propertyOptions(localProperties)}${remoteProperties.length ? `<details><summary>${label("Diğer bölgeler", "Other districts", "Inne dzielnice")}</summary><ul class="property-grid">${remoteProperties.map(propertyCard).join("")}</ul>${propertyOptions(remoteProperties)}</details>` : ""}
-    ${company ? `<p>${esc(localizeEconomyText(company.name, language))} · ${tx("İşletme kasası")} ${money(company.capital)} · ${label("Stok", "Stock", "Zapasy")} ${esc(company.stock)} · ${label("Çalışan", "Employees", "Pracownicy")} ${esc(company.workers)}<br>${label("Gelir", "Revenue", "Przychód")} ${money(company.revenue)} · ${label("Gider", "Costs", "Koszty")} ${money(company.costs)} · ${label("Kâr", "Profit", "Zysk")} ${money(company.revenue - company.costs)}<br>${label("Maaş borcu", "Wages due", "Zaległe płace")} ${money(company.wageDue)} · ${label("Vergi borcu", "Tax due", "Zaległy podatek")} ${money(company.taxDue)}${company.clients != null ? `<br>${tx("Müşteri")}: ${esc(company.clients)} · ${label("İtibar", "Reputation", "Reputacja")}: ${esc(company.reputation)} · ${label("Çalışan vardiya ücreti", "Wage per worker shift", "Płaca za zmianę pracownika")}: ${money(company.wageRate)} · ${label("Birikmiş sabit gider borcu", "Accrued overhead arrears", "Zaległe koszty stałe")}: ${money(company.overhead)}` : ""}</p>` : ""}${extras}</section>`
+    ${company ? `<h4>${esc(localizeEconomyText(company.name, language))}</h4>${facts([
+      [tx("İşletme kasası"), money(company.capital)],
+      [label("Stok", "Stock", "Zapasy"), esc(company.stock)],
+      [label("Çalışan", "Employees", "Pracownicy"), esc(company.workers)],
+      [label("Gelir", "Revenue", "Przychód"), money(company.revenue)],
+      [label("Gider", "Costs", "Koszty"), money(company.costs)],
+      [label("Kâr", "Profit", "Zysk"), money(company.revenue - company.costs)],
+      [label("Maaş borcu", "Wages due", "Zaległe płace"), money(company.wageDue)],
+      [label("Vergi borcu", "Tax due", "Zaległy podatek"), money(company.taxDue)],
+      ...(company.clients != null ? [
+        [tx("Müşteri"), esc(company.clients)],
+        [label("İtibar", "Reputation", "Reputacja"), esc(company.reputation)],
+        [label("Çalışan vardiya ücreti", "Wage per worker shift", "Płaca za zmianę pracownika"), money(company.wageRate)],
+        [label("Birikmiş sabit gider borcu", "Accrued overhead arrears", "Zaległe koszty stałe"), money(company.overhead)],
+      ] : []),
+    ])}` : ""}${extras}</section>`
     );
   }
   if (section === "world") {
@@ -419,81 +563,6 @@ export function renderExpansion({
         return esc(label(`İstihdam: ${text}`, `Employment: ${text}`, `Zatrudnienie: ${text}`));
       if (row.type === "property.npc-purchase" || row.type === "resident.migration")
         return esc(text);
-      const known = {
-        "Borç baskısı nedeniyle satış gerçekleşti.": [
-          "Debt pressure forced the sale.",
-          "Sprzedaż z powodu zadłużenia.",
-        ],
-        "Üç gün ödenmeyen ücret nedeniyle ekip ayrıldı.": [
-          "The team left after three days without wages.",
-          "Zespół odszedł po trzech dniach bez płacy.",
-        ],
-        "Üç kaçan kredi vadesi nedeniyle üretim durdu.": [
-          "Production stopped after three missed loan payments.",
-          "Produkcja ustała po trzech niezapłaconych ratach.",
-        ],
-        "Yerel talep yeni bir bağımsız işletme çekti.": [
-          "Local demand brought a new independent business.",
-          "Lokalny popyt przyciągnął nową niezależną firmę.",
-        ],
-        "Giderlerini karşılayamayan işletme kapandı.": [
-          "The business closed; it could not cover costs.",
-          "Firma zamknięta: nie pokryła kosztów.",
-        ],
-        "İşletme ve tedarik defteri açıldı.": [
-          "Business and supply ledger opened.",
-          "Otwarto firmę i księgę dostaw.",
-        ],
-      };
-      if (known[text]) return esc(known[text][language === "pl" ? 1 : 0]);
-      const templates = [
-        [
-          /^(.+) evlat edinildi ve aileye katıldı\.$/,
-          "$1 was adopted into the family.",
-          "$1 dołącza do rodziny przez adopcję.",
-        ],
-        [
-          /^(.+) doğdu ve aileye katıldı\.$/,
-          "$1 was born and joined the family.",
-          "$1 urodziło się i dołączyło do rodziny.",
-        ],
-        [
-          /^(.+) aile mirasını ve borçlarını devraldı\.$/,
-          "$1 inherited the family estate and debts.",
-          "$1 dziedziczy majątek i długi rodziny.",
-        ],
-        [/^(.+) ve (.+) evlendi\.$/, "$1 and $2 married.", "$1 i $2 zawarli małżeństwo."],
-        [/^(.+) ve (.+) barıştı\.$/, "$1 and $2 reconciled.", "$1 i $2 pogodzili się."],
-        [/^(.+) yetişkinliğe ulaştı\.$/, "$1 reached adulthood.", "$1 osiąga dorosłość."],
-        [
-          /^(.+), (\d+) yaşında hayatını kaybetti\.$/,
-          "$1 died aged $2.",
-          "$1 umiera w wieku $2 lat.",
-        ],
-        [/^(.+) hayatını kaybetti\.$/, "$1 died.", "$1 umiera."],
-        [
-          /^Maddi hazırlığı tamamlayan haneye bir çocuk katıldı\.$/,
-          "A child joined a financially prepared household.",
-          "Dziecko dołączyło do przygotowanego finansowo gospodarstwa.",
-        ],
-        [
-          /^Boşalan haneye yeni bir yetişkin yerleşti\.$/,
-          "An adult joined a vacant household.",
-          "Do pustego gospodarstwa dołączyła dorosła osoba.",
-        ],
-        [
-          /^Hane taşınma giderini karşılayınca yeni bir yetişkin katıldı\.$/,
-          "An adult joined after the household paid moving costs.",
-          "Dorosła osoba dołączyła po opłaceniu przeprowadzki.",
-        ],
-        [
-          /^(\d+) TL; peşinat (\d+) TL\.$/,
-          "Price $1 TL; down payment $2 TL.",
-          "Cena $1 TL; wpłata $2 TL.",
-        ],
-      ];
-      for (const [pattern, en, pl] of templates)
-        if (pattern.test(text)) return esc(text.replace(pattern, language === "pl" ? pl : en));
       return `${esc(label("Özgün kayıt", "Original-language record", "Zapis w języku oryginału"))}: <span data-original-record>${esc(text)}</span>`;
     };
     const historySubject = (id) => {
@@ -522,40 +591,76 @@ export function renderExpansion({
     const course =
       institutions.program && COURSES.find((c) => c.id === institutions.program.course);
     const office = institutions.regions.find((r) => r.region === world.region);
+    const services = `<section class="reference"><h3>${esc(tx("Kurumlar"))}</h3>${facts([
+      [label("Kredi durumu", "Credit score", "Ocena kredytowa"), esc(institutions.credit)],
+      [label("Kamu güveni", "Public trust", "Zaufanie publiczne"), `${office.trust}%`],
+      [label("Yerel bütçe", "Local budget", "Budżet lokalny"), money(office.treasury)],
+      ...(institutions.program ? [
+        [tx("Eğitim"), `${esc(institutions.program.name ? localizeInstitutionText(institutions.program.name, language) : tx(course?.name || "Eğitim"))} · ${institutions.program.sessions}/${institutions.program.requiredSessions}`],
+        [label("Burs", "Grant", "Stypendium"), money(institutions.program.grant)],
+      ] : []),
+      ...(institutions.illness ? [
+        [label("Sağlık takibi", "Active health issue", "Aktualny problem zdrowotny"), `${label("Şiddet", "Severity", "Nasilenie")} ${institutions.illness.severity} · ${label("Başlangıç günü", "Since day", "Od dnia")} ${institutions.illness.since}`],
+      ] : []),
+      ...(office.policy ? [
+        [label("Güncel politika", "Active policy", "Aktywna polityka"), esc({ skills: tx("Eğitim"), health: tx("Sağlık"), housing: label("Konut", "Housing", "Mieszkalnictwo") }[office.policy])],
+        [label("Bitiş günü", "Until day", "Do dnia"), office.policyUntil],
+      ] : []),
+      institutions.investigation && [label("Açık dosya", "Open case", "Otwarta sprawa"), money(institutions.investigation.total)],
+    ])}${options("institution")}</section>`;
     return (
-      header + renderLiving({
-        view, actions, actionCard, esc, language, selectedDistrict,
-        afterMap: renderLifePath(view, actions, actionCard, esc),
-      }) + renderStories({ view, actions, actionCard, esc, language }) + renderSociety({ view, esc, language }) +
-      `<section class="reference"><h3>${esc(tx("Kurumlar"))}</h3>
-    <p>${label("Kredi durumu", "Credit score", "Ocena kredytowa")} ${esc(institutions.credit)} · ${label("Kamu güveni", "Public trust", "Zaufanie publiczne")} ${office.trust}% · ${label("Yerel bütçe", "Local budget", "Budżet lokalny")} ${money(office.treasury)}</p>
-    ${institutions.program ? `<p>${tx("Eğitim")}: ${esc(institutions.program.name ? localizeInstitutionText(institutions.program.name, language) : tx(course?.name || "Eğitim"))} · ${institutions.program.sessions}/${institutions.program.requiredSessions} · ${label("Burs", "Grant", "Stypendium")} ${money(institutions.program.grant)}</p>` : ""}
-    ${institutions.illness ? `<p>${label("Sağlık takibi", "Active health issue", "Aktualny problem zdrowotny")}: ${label("Şiddet", "Severity", "Nasilenie")} ${institutions.illness.severity} · ${label("Başlangıç günü", "Since day", "Od dnia")} ${institutions.illness.since}</p>` : ""}
-    ${office.policy ? `<p>${label("Güncel politika", "Active policy", "Aktywna polityka")}: ${esc({ skills: tx("Eğitim"), health: tx("Sağlık"), housing: label("Konut", "Housing", "Mieszkalnictwo") }[office.policy])} · ${label("Bitiş günü", "Until day", "Do dnia")} ${office.policyUntil}</p>` : ""}
-    ${institutions.investigation ? `<p>${label("Açık dosya", "Open case", "Otwarta sprawa")} · ${money(institutions.investigation.total)}</p>` : ""}
-    <details><summary>${label("Kurum işlemleri", "Institution services", "Usługi instytucji")}</summary>${options("institution")}</details></section>
-    <section><h3>${esc(t[2])}</h3><div class="reference-grid">${cities}</div></section>
+      header + renderLiving({ view, actions, actionCard, esc, language, selectedDistrict, afterMap: services })
+      + renderStories({ view, actions, actionCard, esc, language }) + renderSociety({ view, esc, language })
+      + `<details class="reference"><summary>${esc(t[2])}</summary><div class="reference-grid">${cities}</div></details>
     <details class="reference"><summary>${esc(t[3])}</summary><ol>${history}</ol></details>`
     );
   }
   return header;
 }
 
-export function renderStart({app, esc, option, languageControl}) {
-  const language = getLanguage();
-  const l = (tr,en,pl) => ({tr,en,pl}[language] || tr);
-  const header = `<main class="onboarding" id="main"><section class="start-story"><a href="/" target="_top" class="back-link">← TarikLab</a><div class="edition">BOARDWORLD / 31</div><div class="brand-lockup"><span class="brand-seal">TC</span><span>SIM<span class="brand-small">BOARDWORLD</span></span></div><h1>${l("Bir hayat, üç şehir.","One life, three cities.","Jedno życie, trzy miasta.")}</h1><p class="start-lead">${l("İş bul, insanları tanı ve kendi yolunu çiz.","Find work, meet people and make your own way.","Znajdź pracę, poznaj ludzi i wybierz własną drogę.")}</p><p class="start-note">İstanbul · Ankara · İzmir</p></section><section class="creation"><span class="eyebrow">${l("YENİ HAYAT","NEW LIFE","NOWE ŻYCIE")}</span><h2>${l("Başlangıcını seç.","Choose your beginning.","Wybierz swój początek.")}</h2><p class="muted">${l("Seçimlerin başlangıcını şekillendirir; geleceğini sınırlamaz.","Your choices shape your start, not your future.","Wybory kształtują początek, nie ograniczają przyszłości.")}</p>`;
-
-  app.innerHTML = `${header}<form id="create-form"><label class="field">1 · ${tx("Karakter adı")}<input name="name" id="character-name" autocomplete="off" minlength="2" maxlength="32" required value="Deniz"></label><div class="field-row"><label class="field">2 · ${tx("Şehir")}<select name="startCity">${Object.entries(REGIONS).map(([id,{name}])=>`<option value="${id}">${name}</option>`).join("")}</select></label><label class="field">3 · ${l("İlçe","District","Dzielnica")}<select name="startingDistrict">${DISTRICTS.map(d=>`<option value="${esc(d.id)}" data-city="${d.cityId}" ${d.cityId!=="istanbul"?"hidden disabled":""}>${esc(d.name)}</option>`).join("")}</select></label></div><fieldset class="scenario-list"><legend>4 · ${l("Başlangıç hedefi","Starting ambition","Początkowa ambicja")}</legend>${LIFE_PATHS.map((id, i) => {
-    const {title, description} = getLifePathCopy(id, language);
-    return `<label class="scenario-option"><input type="radio" name="lifePath" value="${id}" ${i===0?"checked":""}><span class="scenario-number">0${i+1}</span><span><strong>${esc(title)}</strong><small>${esc(description)}</small></span><span class="radio-dot"></span></label>`;
-  }).join("")}</fieldset><details><summary>5 · ${l("İsteğe bağlı arka plan","Optional background","Opcjonalne tło")}</summary><label class="field">${l("Başlangıç koşulları","Starting circumstances","Warunki początkowe")}<select name="scenario">${SCENARIOS.map((e)=>option(e,SCENARIOS[0].id)).join("")}</select></label><div class="field-row"><label class="field">${l("Eğitim","Education","Edukacja")}<select name="education">${EDUCATIONS.map(e=>option(e,"highschool")).join("")}</select></label><label class="field">${tx("Kişilik")}<select name="trait">${TRAITS.map(e=>option(e,"balanced")).join("")}</select></label></div><p class="creation-detail" id="trait-description">${esc(TRAITS[0]?.description || "")}</p></details><p id="start-summary" aria-live="polite"></p><button class="primary start-button" type="submit" data-testid="create-game">${tx("Hayatına başla")} →</button></form><div class="start-foot">${languageControl()}<button class="text-button" data-ui="import">${l("Kayıt dosyası yükle","Import save","Wczytaj zapis")}</button><button class="text-button" data-ui="help">${l("Nasıl oynanır?","How to play","Jak grać?")}</button></div></section></main>`;
+const PATH_ICONS = { ordinary: "home", businessperson: "shop", gangster: "night", professional: "growth", "social-climber": "people", freeform: "route" };
+/** The first screen: the city lies on the table behind, the form decides who sits down. */
+export function renderStart({ app, esc, option, languageControl, embedded = false, canResume = false }) {
+  const language = getLanguage(), l = (tr, en, pl) => ({ tr, en, pl })[language] || tr;
+  const cities = Object.entries(REGIONS).map(([id, { name }]) => `<option value="${id}">${name}</option>`).join("");
+  const districts = DISTRICTS.map((d) => `<option value="${esc(d.id)}" data-city="${d.cityId}" ${d.cityId !== "istanbul" ? "hidden disabled" : ""}>${esc(d.name)}</option>`).join("");
+  const paths = LIFE_PATHS.map((id, i) => `<label class="scenario-option"><input type="radio" name="lifePath" value="${id}" ${i === 0 ? "checked" : ""}><span class="path-tile">${icon(PATH_ICONS[id])}<strong>${esc(getLifePathCopy(id, language).title)}</strong></span></label>`).join("");
+  app.innerHTML = `<main class="onboarding" id="main"><section class="start-story" data-localized>${embedded ? "" : `<a href="/" target="_top" class="back-link">${icon("back")}TarikLab</a>`}<h1>${l("Bir hayat, üç şehir", "One life, three cities", "Jedno życie, trzy miasta")}</h1><p class="start-lead"><span class="start-more">${l("İstanbul, Ankara ve İzmir'in gerçek haritasında saat saat kendi hayatını kur.", "Build your own life, hour by hour, on the real map of İstanbul, Ankara and İzmir.", "Godzina po godzinie buduj własne życie na prawdziwej mapie Stambułu, Ankary i Izmiru.")}</span> <span>${l("Başlayacağın ilçeyi haritadan seç.", "Pick your first district on the map.", "Pierwszą dzielnicę wybierz na mapie.")}</span></p></section>
+    <section class="creation" data-localized><form id="create-form"><h2 class="sr-only">${l("Yeni hayat", "New life", "Nowe życie")}</h2>
+      <label class="field"><span>${tx("Karakter adı")}</span><input name="name" id="character-name" autocomplete="off" autocapitalize="words" enterkeyhint="done" minlength="2" maxlength="32" required value="Deniz"></label>
+      <div class="field-row"><label class="field"><span>${tx("Şehir")}</span><select name="startCity">${cities}</select></label><label class="field"><span>${l("İlçe", "District", "Dzielnica")}</span><select name="startingDistrict">${districts}</select></label></div>
+      <fieldset class="scenario-list"><legend>${l("Nasıl bir hayat istiyorsun?", "What kind of life do you want?", "Jakiego życia chcesz?")}</legend><div class="path-tiles">${paths}</div></fieldset>
+      <p id="start-summary" aria-live="polite"></p>
+      <details><summary>${l("Geçmişini de seç", "Choose your past too", "Wybierz też przeszłość")}</summary><label class="field">${l("Başlangıç koşulları", "Starting circumstances", "Warunki początkowe")}<select name="scenario">${SCENARIOS.map((e) => option({ ...e, name: tx(e.name || e.title) }, SCENARIOS[0].id)).join("")}</select></label><div class="field-row"><label class="field">${l("Eğitim", "Education", "Edukacja")}<select name="education">${EDUCATIONS.map((e) => option({ ...e, name: tx(e.name || e.title) }, "highschool")).join("")}</select></label><label class="field">${tx("Kişilik")}<select name="trait">${TRAITS.map((e) => option({ ...e, name: tx(e.name || e.title) }, "balanced")).join("")}</select></label></div><p class="field-hint" id="trait-description">${esc(tx(TRAITS[0]?.description || ""))}</p></details>
+      <div class="start-go"><button class="primary start-button" type="submit" data-testid="create-game">${tx("Hayatına başla")}</button></div></form>
+      <div class="start-foot">${canResume ? `<button class="text-button" data-ui="resume">${l("Vazgeç, hayatıma dön", "Go back to my life", "Wróć do mojego życia")}</button>` : ""}<button class="text-button" data-ui="import">${l("Kayıt dosyası yükle", "Import save", "Wczytaj zapis")}</button><button class="text-button" data-ui="help">${l("Nasıl oynanır?", "How to play", "Jak grać?")}</button>${languageControl()}</div></section></main>`;
   updateStartSummary();
 }
+const startText = (id) => { const copy = getLifePathCopy(id, getLanguage()); return `${tx(copy.description)} ${tx(copy.advantage)} ${tx(copy.drawback)}`; };
 export function updateStartSummary() {
   const form = document.querySelector("#create-form"); if (!form) return;
-  const data = new FormData(form), district = DISTRICTS.find(d => d.id === data.get("startingDistrict"));
-  const path = getLifePathCopy(data.get("lifePath"), getLanguage()).title;
-  const city = REGIONS[district?.cityId]?.name;
-  document.querySelector("#start-summary").textContent = `${data.get("name")} · ${city} / ${district?.name} · ${path}`;
+  document.querySelector("#start-summary").textContent = startText(new FormData(form).get("lifePath"));
+}
+/**
+ * On an upright phone the form is as tall as its longest life description needs: no text is cut, nothing jumps
+ * when another life is picked, and the rest of the screen is map. A short screen keeps a strip of map and lets
+ * the text scroll; a tall one shows the whole form.
+ */
+export function fitStart() {
+  const panel = document.querySelector(".creation"), text = panel?.querySelector("#start-summary"), w = window.innerWidth, h = window.innerHeight;
+  if (!text) return;
+  panel.style.maxHeight = text.style.minHeight = "";
+  if (w >= 600 || w > h) return;
+  const probe = text.cloneNode();
+  probe.removeAttribute("id"); probe.removeAttribute("aria-live");
+  probe.className = "start-probe";
+  text.after(probe);
+  const longest = Math.max(...LIFE_PATHS.map((id) => { probe.textContent = startText(id); return probe.offsetHeight; }));
+  probe.remove();
+  text.style.minHeight = `${longest}px`;
+  const room = h - document.querySelector(".start-lead").getBoundingClientRect().bottom, most = room - Math.max(72, h * 0.16),
+    need = text.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + panel.scrollTop + panel.querySelector(".start-go").offsetHeight,
+    line = parseFloat(getComputedStyle(text).lineHeight), over = Math.min(Math.round(longest / line), Math.ceil(Math.max(0, need - most) / line));
+  // Where the text has to scroll, the edge falls between two lines, never through one.
+  panel.style.maxHeight = `${Math.round(room - panel.scrollHeight >= h * 0.22 ? panel.scrollHeight : Math.min(need - over * line, most))}px`;
 }
