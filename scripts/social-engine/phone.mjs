@@ -184,11 +184,6 @@ export async function phoneChecks(browser, base, out) {
   await page.screenshot({ path: join(out, "phone-map.png") });
   await page.tap("#panel .x");
   await page.waitForTimeout(300);
-  // (a tap on somebody walking past the window is a tap on them, as it should be: clear the pavement for this one)
-  await se(() => {
-    const w = window.__se.world();
-    for (const n of w.npcs) if (!n.hidden && n.y > 9 && Math.hypot(n.x - 23.2, n.y - 9.5) < 8) Object.assign(n, { x: n.x + 15, path: [], pi: 0, goal: null, act: { type: "idle", until: window.__se.minute() + 20 } });
-  });
   const front = await se(() => window.__se.toScreen(23.2, 8.7));
   await page.touchscreen.tap(front[0], front[1]);
   await page.waitForFunction(() => window.__se.venue() === "bakkal", null, { timeout: 9000 });

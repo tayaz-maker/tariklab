@@ -6,7 +6,7 @@ import { FAITHS, ORIGINS, PEOPLE } from "../world/people.ts";
 import { ATTRS, ATTR_LABELS, START_CAP, TRAITS, TRAIT_COUNT, freePoints, startAttrs } from "../sim/rpg.ts";
 import { DEFAULT_LOOK } from "../sim/create.ts";
 import { BOTTOMS, HAIR, SKIN, TOPS } from "../render/palette.ts";
-import { drawPerson } from "../render/people.ts";
+import { FH, FW, person } from "../render/folk.ts";
 
 export type Birth = { name: string; look: Look; origin?: string; faith: string; age?: number; traits: string[]; spend: Record<Attr, number> };
 
@@ -40,14 +40,18 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
 
   function portrait(): void {
     const c = $<HTMLCanvasElement>("preview").getContext("2d")!;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = "#2b1d52";
-    c.fillRect(0, 0, 220, 300);
-    c.fillStyle = "#1b1235";
-    c.fillRect(0, 230, 220, 70);
-    c.translate(110, 272);
-    c.scale(4.4, 4.4);
-    drawPerson(c, 0, 0, { look, fx: 1, fy: 0.5, moving: false, act: "idle", t: 0, phase: 0, sit: false });
+    c.fillStyle = "#4a2f86";
+    c.fillRect(0, 0, 40, 54);
+    c.fillStyle = "#3b2470";
+    for (let y = 0; y < 44; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < 40; x += 4) c.fillRect(x, y, 2, 2);
+    c.fillStyle = "#d9a86c";
+    c.fillRect(0, 43, 40, 11);
+    c.fillStyle = "#b98550";
+    for (let x = 0; x < 40; x += 10) c.fillRect(x, 43, 1, 11);
+    c.fillRect(0, 48, 40, 1);
+    c.fillStyle = "rgba(28,16,52,0.35)";
+    c.fillRect(11, 49, 18, 3);
+    c.drawImage(person(look, { dir: 0, pose: "idle", step: 0 }), 20 - FW / 2, 52 - FH + 1);
   }
 
   function swatches(): void {
