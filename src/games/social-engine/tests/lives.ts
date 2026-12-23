@@ -63,6 +63,8 @@ export type Result = {
   moral: number;
   health: number;
   itibar: number;
+  /** Whether a rung was climbed in some post. */
+  rose: boolean;
   earned: Record<string, number>;
   spent: Record<string, number>;
 };
@@ -107,7 +109,7 @@ export class Life {
     this.path = path;
     this.start = minuteOf(this.w);
     this.end = this.start + days * DAY;
-    this.res = { path, seed, origin, days, over: null, worth: [], weeks: [this.worth()], first: false, onTime: false, rents: 0, owed: 0, inside: 0, arrests: 0, sabika: 0, moral: 0, health: 0, itibar: 0, earned: {}, spent: {} };
+    this.res = { path, seed, origin, days, over: null, worth: [], weeks: [this.worth()], first: false, onTime: false, rents: 0, owed: 0, inside: 0, arrests: 0, sabika: 0, moral: 0, health: 0, itibar: 0, rose: false, earned: {}, spent: {} };
   }
 
   // ---- the clock and the books ------------------------------------------------------------------------------------
@@ -580,6 +582,7 @@ export class Life {
     res.moral = Math.round(p.stats.moral);
     res.health = Math.round(p.stats.saglik);
     res.itibar = Math.round(p.stats.itibar);
+    res.rose = (p.done.terfi ?? 0) > 0;
     res.inside = Math.round(res.inside * 10) / 10;
     while (res.worth.length < res.days / 30) res.worth.push(this.worth());
     return res;

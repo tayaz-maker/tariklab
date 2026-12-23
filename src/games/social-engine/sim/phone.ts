@@ -692,7 +692,7 @@ function finish(w: World, g: Gig, m: number): string {
     train(w, "sokak", 8);
     return `Kapı aralandı, el uzandı, para düştü: ${tl(got)}. Kimse "sağ ol" demedi.`;
   }
-  oddDone(w, g.kind === "paket" ? 1 : 2);
+  oddDone(w, g.kind === "vardiya" ? 2 : 1); // on wheels one gets round more of them
   star(ph, v);
   inch(p, "itibar", 0.6, 60);
   inch(p, "taninirlik", 0.2, 60);
