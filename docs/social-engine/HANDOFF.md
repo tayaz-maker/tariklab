@@ -2,7 +2,8 @@
 
 ## 0. Büyük yükseltme: nerede kaldık (23 Aralık 2026)
 
-**Sıradaki iş ve oyunun yönü [YOL_HARITASI.md](YOL_HARITASI.md)'dedir; bu not kodun nasıl çalıştığını anlatır.**
+**Sıradaki iş ve oyunun yönü [YOL_HARITASI.md](YOL_HARITASI.md)'de, her işin ayrıntılı planı [PAKETLER.md](PAKETLER.md)'dedir; bu not kodun nasıl
+çalıştığını anlatır.**
 
 Sahibi oyunu "iyi prototip"ten tamamlanmış oyuna taşıyan sekiz aşamalı bir iş verdi. Her aşama ayrı
 PR'dır ve canlıya çıkar. Sıra: **A** telefon temeli, **B** görüntü (gerçek piksel üretimi), **C** ilk 10
