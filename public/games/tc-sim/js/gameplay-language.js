@@ -3,8 +3,11 @@ import {getPlayerVisibleOpenCases} from './calendar.js?v=10';
 import {getMonthlySummary,getEffectiveCommuteLoad} from './life.js?v=10';
 import {EXCHANGE_ASSETS} from './exchange.js?v=10';
 
+let kardes='Deniz';
+/** The stories call the player's sister Deniz; when she has another name, they follow it. */
+export const kardesinAdi=name=>{kardes=name;};
 export function gameplayText(value){
- return String(value??'')
+ return (kardes==='Deniz'?String(value??''):String(value??'').replace(/Deniz(?! K\.)/gu,kardes))
  .replace(/^H\d+\. (?=\p{Lu})/u,'')
  .replace(/^(.+) konusunda [a-z-]+ seçimini yaptı\.$/u,'$1: konuştunuz.')
  .replace(/uzun dönem yaşam rotası/gi,'hayatının başladığı gün')

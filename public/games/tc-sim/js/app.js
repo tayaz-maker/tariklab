@@ -6,7 +6,7 @@ import { bankRecordText } from "./bank-record.js?v=10";
 import { renderBankAccounts, bindBankAccounts, bankActionMessage } from "./bank-ui.js?v=10";
 
 import { captureMonthlyWealth, renderMonthlyCashCard } from "./monthly-cash.js?v=10";
-import {gameplayText,inboxCases,recentNotices,snapshotDecision,decisionFeedback} from './gameplay-language.js?v=10';
+import {gameplayText,kardesinAdi,inboxCases,recentNotices,snapshotDecision,decisionFeedback} from './gameplay-language.js?v=10';
 import {DISTRICTS,PLAYABLE_REGIONS,CITIES,currentDistrict,districtProfile,locationCosts,locationJobDelay,locationMoveQuote,getDistrict,locationRiskCopy,socialTravel} from './locations.js?v=10';
 import {moveLocation,locationMoveAvailability,returnToFamilyArea} from './life.js?v=10';
 import {renderRegionMap} from './region-map.js?v=10';
@@ -126,6 +126,7 @@ import {
   getRelationship,
   getRelationshipStage,
 } from "./social.js?v=10";
+import { kardesiAyir } from "./life-echo-events.js?v=10";
 import { getRelationshipContext } from "./depth2-systems.js?v=10";
 import { getReputationContext, getSocialDistanceContext } from "./depth3-systems.js?v=10";
 import { renderHelpModal } from "./help.js?v=10";
@@ -395,7 +396,7 @@ function startScreen(loadResult) {
 
   document.querySelector("#continue-game")?.addEventListener("click", () => {
     acilisDurdur();
-    state = loadResult.state;
+    state = kardesiAyir(loadResult.state);
     activeView = requestedScreen() || restoreLastView(localStorage, getNavigationTarget);
     notice = loadResult.source === "backup" || loadResult.migrated ? loadResult.message : "";
     saveStatus = loadResult.source === "backup" ? "Yedekten devam ediliyor." : "Kayıt hazır.";
@@ -430,6 +431,7 @@ function startScreen(loadResult) {
       eraId,
       seed: eraId === "1980s" ? (Number(data.get("scenarioSeed")) || (Date.now() >>> 0)) : (Date.now() >>> 0),
     });
+    kardesiAyir(state);
     showCreationForm = false;
     acilisDurdur();
     notice = "Yeni hayat başladı.";
@@ -1109,7 +1111,7 @@ const withMoney = (text) => String(text).replace(/\{(\d+)\}/g, (_, amount) => mo
 function eventTitle(definition) {
   const own = olayMetni(definition.id);
   if (own) return own[0];
-  if (window.tlabI18n?.contentLang?.() === "en" && definition.en?.title) return definition.en.title;
+  if (window.tlabI18n?.contentLang?.() === "en" && definition.en?.title) return gameplayText(definition.en.title);
   return gameplayText(phraseText(definition.title));
 }
 /** A past choice that came back: the story's own title and what was chosen (older saves kept only the id). */
@@ -1127,7 +1129,7 @@ function eventBody(definition) {
   // A story that comes back is told another way the next time.
   const own = olayMetni(definition.id, state.events.history.filter((entry) => entry.eventId === definition.id).length);
   if (own) return withMoney(own[1]);
-  if (window.tlabI18n?.contentLang?.() === "en" && definition.en?.text) return definition.en.text;
+  if (window.tlabI18n?.contentLang?.() === "en" && definition.en?.text) return gameplayText(definition.en.text);
   return gameplayText(phraseText(definition.text));
 }
 function eventChoiceLabel(definition, choice) {
@@ -1251,6 +1253,7 @@ function passWeek(leaf, seconds) {
 
 function render() {
   if (!state) { jobStartOutcome = null; return startScreen(loadGame(localStorage)); }
+  kardesinAdi(state.people.find((person) => person.id === "kardes")?.name || "Deniz");
   if (jobStartOutcome && notice !== jobOutcomeNotice) jobStartOutcome = null;
   if (!weekStartSnapshot) weekStartSnapshot = snapshotWeekState(state);
   const terminal = Boolean(state.lifetime?.death);
@@ -1314,7 +1317,7 @@ function render() {
   document.querySelectorAll("[data-load-slot]").forEach(button => button.addEventListener("click", () => {
     persist(); const loaded = loadSlot(localStorage, Number(button.dataset.loadSlot));
     if (!loaded.ok) { notice = loaded.message; render(); return; }
-    state = loaded.state; selectedDistrictId = null; weekStartSnapshot = null; lastWeekFeedback = ""; lastWeek = null; openPaper = ""; clearScreenDrafts(); navigateScreen("dashboard");
+    state = kardesiAyir(loaded.state); selectedDistrictId = null; weekStartSnapshot = null; lastWeekFeedback = ""; lastWeek = null; openPaper = ""; clearScreenDrafts(); navigateScreen("dashboard");
   }));
   document.querySelectorAll("[data-open-main]").forEach(button => button.addEventListener("click", () => document.querySelector("#main-menu")?.click()));
   document.querySelectorAll("[data-open-help]").forEach(button => button.addEventListener("click", () => document.querySelector("#help-open")?.click()));
