@@ -7682,7 +7682,7 @@
     },
     {
       "path": "public/games/racon/arayuz.css",
-      "sha256": "70a06d89fc311f31a0c4dd9dd253a4e28894680593e12bceb866c159ab74afaf"
+      "sha256": "aae1139a88d5950e20a5523d5b2679c3fd18cc7ba424a1a0cda57012e453bfe7"
     },
     {
       "path": "public/games/racon/cizim.js",
@@ -7702,7 +7702,7 @@
     },
     {
       "path": "public/games/racon/index.html",
-      "sha256": "3e0c6c4c2f4d34a61159d8230092b4d5a9dd4ab70a62e7f6bda60f8d11885f0c"
+      "sha256": "cddba9c47575d1187e4a864ea0bde735f38dd5065c985fad935b42315a9567bb"
     },
     {
       "path": "public/games/racon/kopru.js",

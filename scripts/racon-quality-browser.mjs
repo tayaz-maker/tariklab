@@ -33,6 +33,11 @@ async function reachable(page,label){
  });
  assert.deepEqual(covered,[],`${label}: covered controls`);
 }
+/** No part of the header may stand on its neighbour. */
+async function header(page,label){
+ const crowded=await page.evaluate(()=>{const range=document.createRange();const parts=[...document.querySelectorAll('.top .ust-dugme,.top .brand,.top .meta>*,.top .side-toggle,#save-status,.top .btn')].map(e=>{if(e.matches('.brand,#save-status')){range.selectNodeContents(e);return [e,range.getBoundingClientRect()];}return [e,e.getBoundingClientRect()];}).filter(([,r])=>r.width>1&&r.height>1).sort((a,b)=>a[1].left-b[1].left);const out=[];for(let i=0;i+1<parts.length;i++){const [a,p]=parts[i],[b,q]=parts[i+1];if(!a.contains(b)&&!b.contains(a)&&p.right>q.left+1)out.push(`${a.textContent.trim()} / ${b.textContent.trim()}`);}return out;});
+ assert.deepEqual(crowded,[],`${label}: header parts overlap`);
+}
 // A text may wrap between its words, never inside one: more lines than words means a column was squeezed.
 async function unbroken(page,label){
  const broken=await page.evaluate(()=>{
@@ -85,6 +90,22 @@ try {
   }
   await context.close();
  }
+ // The fullest header: a hundred weeks in, a file at 100 percent, six and eight figures in the till, and a running job.
+ for(const kasa of [999999,87654321]){
+  h.localStorage.setItem('rich',JSON.stringify(fixture));
+  h.ev(`S=parseSave(localStorage.getItem("rich"));S.week=108;S.day=3;S.kasa=${kasa};S.cleanKasa=${kasa};S.dirtyKasa=0;cashNormalize(S);S.dosya=100;S.men.forEach(function(m){m.durum="hazir";m.lastWorkDay=0;});S.jobs=[{id:"go",kind:"tahsilat",streetId:S.streetHome,prepLeft:0,assigned:[S.men[0].id],tags:[],phase:"idle",tickIndex:0}];writeSave();`);
+  const seed=h.localStorage.getItem('tariklab::racon:1');
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  await context.addInitScript(f=>{localStorage.setItem('tariklab::racon:1',f);localStorage.setItem('tariklab::racon:active','1');},seed);
+  const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));page.setDefaultTimeout(12000);
+  await page.goto(origin+'/games/racon/index.html');await page.locator('#btn-devam').click();
+  const widths=[320,360,375,384,390,412,430,480,540,600];
+  for(const width of widths){await page.setViewportSize({width,height:844});await header(page,`${width}:rich`);}
+  await page.setViewportSize({width:390,height:844});await page.locator('.navbtn[data-id="isler"]').click();await page.locator('[data-act="sahne"]').first().click();
+  assert.equal(await page.locator('#btn-ilerlet').isDisabled(),true);
+  for(const width of widths){await page.setViewportSize({width,height:844});await header(page,`${width}:running job`);}
+  await context.close();
+ }
  // Between phone and desktop: tablets and narrow windows. Nothing in the header may stand on its neighbour.
  {
   const context=await browser.newContext({viewport:{width:1180,height:800}});
@@ -93,8 +114,7 @@ try {
   await page.goto(origin+'/games/racon/index.html');await page.locator('#btn-devam').click();
   for(const width of [600,768,900,901,960,1024,1100,1180,1280]){
    await page.setViewportSize({width,height:800});await layout(page,`${width}:tablet`);
-   const crowded=await page.evaluate(()=>{const range=document.createRange();const parts=[...document.querySelectorAll('.top .ust-dugme,.top .brand,.top .meta>*,#save-status,.top .btn')].map(e=>{if(e.matches('.brand,#save-status')){range.selectNodeContents(e);return [e,range.getBoundingClientRect()];}return [e,e.getBoundingClientRect()];}).filter(([,r])=>r.width>1&&r.height>1).sort((a,b)=>a[1].left-b[1].left);const out=[];for(let i=0;i+1<parts.length;i++){const [a,p]=parts[i],[b,q]=parts[i+1];if(!a.contains(b)&&!b.contains(a)&&p.right>q.left+1)out.push(`${a.textContent.trim()} / ${b.textContent.trim()}`);}return out;});
-   assert.deepEqual(crowded,[],`${width}: header parts overlap`);
+   await header(page,`${width}:tablet`);
   }
   await page.setViewportSize({width:820,height:1180});await page.locator('.navbtn[data-id="adamlar"]').click();await layout(page,'820:adamlar');await page.screenshot({path:`${out}/adamlar-820.png`});
   await context.close();

@@ -4587,7 +4587,9 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       '<span class="tp-sokak"><i>' + esc(tx("Sokak", "Streets", "Ulice")) + "</i> <b>" + ownN() + " / " + S.streets.length + "</b></span>";
     var b = document.getElementById("btn-ilerlet");
     b.disabled = !!S.busy || UI.sahne || !!UI.rnd || !!(S.flags && S.flags.oyunSonu);
-    b.textContent = UI.sahne || UI.rnd ? tx("Sahne sürüyor", "Scene running", "Scena trwa") : S.flags.oyunSonu ? tx("Defter kapandı", "Ledger closed", "Księga zamknięta") : "İLERLET";
+    var bekler = UI.sahne || UI.rnd ? [tx("Sahne sürüyor", "Scene running", "Scena trwa"), tx("Sahne", "Scene", "Scena")] : S.flags.oyunSonu ? [tx("Defter kapandı", "Ledger closed", "Księga zamknięta"), tx("Kapandı", "Closed", "Koniec")] : null;
+    if (bekler) b.innerHTML = '<span class="uzun">' + esc(bekler[0]) + '</span><span class="kisa">' + esc(bekler[1]) + "</span>";
+    else b.textContent = "İLERLET";
     var yp = document.querySelector(".side-toggle");
     if (yp && UI.yuzAnahtar !== S.origin + S.stage) {
       UI.yuzAnahtar = S.origin + S.stage;

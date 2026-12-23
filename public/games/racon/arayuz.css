@@ -307,11 +307,11 @@ h1,h2,h3,h4,p{margin:0}
 /* the block lies under the page body: only the panels take the pointer, the rest falls through to the streets */
 #app[data-kip="harita"] .body{pointer-events:none}
 #app[data-kip="harita"] .body>:not(.stage){pointer-events:auto}
-#app[data-kip="harita"] .stage{pointer-events:none;padding:0;overflow:hidden}
+#app[data-kip="harita"] .stage{pointer-events:none;padding:0;overflow:hidden;overflow:clip}
 #app[data-kip="harita"] .side:not(.open){display:none}
 .harita{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 408px;max-width:none!important}
 .harita-sol{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;padding:16px}
-.harita-sag{pointer-events:auto;overflow:auto;padding:4px 16px 30px 0;scrollbar-width:thin;scrollbar-color:var(--cizgi-2) transparent}
+.harita-sag{position:relative;pointer-events:auto;overflow:auto;padding:4px 16px 30px 0;scrollbar-width:thin;scrollbar-color:var(--cizgi-2) transparent}
 .harita-arac{pointer-events:auto;align-self:flex-start;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;max-width:100%}
 .arac-grup{display:flex;background:rgba(20,17,28,.9);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:3px;gap:2px}
 .arac-grup .btn{min-height:44px;min-width:44px;padding:4px 12px;border:0;background:transparent;font-size:14px;font-weight:600;color:var(--ink-dim)}
@@ -684,6 +684,7 @@ details.card[open]>summary{margin-bottom:8px}
   .top .brand{font-size:21px}
 }
 @media(max-width:1060px){#save-status{display:none}}
+@media(max-width:980px){.meta .tp-kademe{display:none}}
 
 /* a short laptop screen or a tablet on its side: the whole side menu fits without scrolling */
 @media(min-width:901px) and (min-height:521px) and (max-height:820px){
@@ -851,13 +852,22 @@ details.card[open]>summary{margin-bottom:8px}
   .adamlar{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
   .yer .yer-foto{height:150px}.yer .yer-foto .rp{height:200px}
 }
-.meta .kisa{display:none}
+.top .kisa{display:none}
+/* the crew chief's own page is in the "more" menu too; the till needs the room */
+@media(max-width:560px){.side-toggle{display:none!important}}
 @media(max-width:480px){
-  .meta .kisa{display:inline}.meta .uzun{display:none}
+  .top .kisa{display:inline}.top .uzun{display:none}
   #app[data-menu="origin"] .menu-card{padding-top:66px}
-  .side-toggle{display:none!important}
   .meta .tp-dosya{gap:6px}
   .meta .tp-dosya>i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+/* narrow phones: six figures in the till and a full file still stand side by side */
+@media(max-width:414px){.ilerlet::after{display:none}.top,.meta{gap:5px}.top .btn.primary.ilerlet{padding:0 10px}}
+@media(max-width:384px){
+  .tp-halka{display:none}
+  .meta .tp-dosya{flex-direction:column;align-items:flex-start;gap:0}
+  .meta .tp-dosya>i{position:static;width:auto;height:auto;clip-path:none;text-transform:none}
+  .tp-dosya>b{color:#9fd8ac}.tp-dosya.is-heat>b{color:#ffb977}.tp-dosya.is-danger>b{color:#ff9c86}
 }
 /* a short phone: the title starts right under the language switch */
 @media(max-width:480px) and (max-height:700px){
