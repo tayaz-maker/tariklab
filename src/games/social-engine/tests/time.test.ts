@@ -294,6 +294,19 @@ test("another time can be asked for, and whoever is at work then says so and nam
   assert.ok(meet ? !cannot(n, meet.m) : back.kind === "davet" && !cannot(n, back.n!), "either it is settled or a time comes back that suits them");
 });
 
+test("nobody goes hungry with money in the bank", () => {
+  for (const seed of [2, 6]) {
+    const w = createWorld(seed),
+      p = w.player;
+    p.routine.work.k = "yok";
+    p.fin.bank = 900;
+    p.money = 3;
+    let worst = 0;
+    pass(w, passTo(w, "hafta"), () => void (worst = Math.max(worst, p.hunger)));
+    assert.ok(worst < 93 && p.hunger < 90, `seed ${seed}: hunger ${worst}`);
+    assert.ok(p.fin.bank < 900 && p.fin.bank + p.money > 500, "some of it was drawn, and not all of it spent");
+  }
+});
 test("the agenda says when an hour is spoken for; whoever minds it lets time go by and breaks no promise", () => {
   let said = 0,
     kept = 0;
