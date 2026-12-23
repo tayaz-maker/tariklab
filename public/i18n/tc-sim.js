@@ -3,6 +3,62 @@
   const I = root.tlabI18n;
   if (!I || !I.PHRASE || !I.PHRASE_PL) return;
   const rows = [
+    ["Cüzdanın: {0#} TL · {1*}.", "Your wallet: {0#} TL ({1*}).", "Portfel: {0#} TL ({1*})."],
+    ["Cüzdanın: {0#} TL.", "Your wallet: {0#} TL.", "Portfel: {0#} TL."],
+    ["Aylık konut giderin {0#} TL → {1#} TL.", "Your monthly housing went from {0#} TL to {1#} TL.", "Miesięczny koszt mieszkania: {0#} TL → {1#} TL."],
+    ["Haftalık yol yükün {0#} → {1#}; enerji ve stresine yansır.", "Your weekly commute load went from {0#} to {1#}; you will feel it in energy and stress.", "Tygodniowe dojazdy: {0#} → {1#}; poczujesz to w energii i stresie."],
+    ["{0*}: {1#}; elinde {2#} var.", "{0*}: {1#}; you now hold {2#}.", "{0*}: {1#}; masz teraz {2#}."],
+    ["{0#} {1*} aldın.", "You bought {0#} {1*}.", "Zakup: {0#} {1*}."],
+    ["{0#} {1*} sattın.", "You sold {0#} {1*}.", "Sprzedaż: {0#} {1*}."],
+    ["{0*} ile güven arttı.", "{0*} trusts you more.", "Większe zaufanie: {0*}."],
+    ["{0*} ile güven azaldı.", "{0*} trusts you less.", "Mniejsze zaufanie: {0*}."],
+    ["{0*} ile yakınlık arttı.", "You and {0*} got closer.", "Bliższa relacja: {0*}."],
+    ["{0*} ile yakınlık azaldı.", "You and {0*} drifted apart.", "Dalsza relacja: {0*}."],
+    ["{0*} ile gerilim arttı.", "Things got tenser with {0*}.", "Większe napięcie: {0*}."],
+    ["{0*} ile gerilim azaldı.", "Things eased with {0*}.", "Mniejsze napięcie: {0*}."],
+    ["İşletmen: kapasite seviyesi {0#}, {1#} çalışan.", "Your business: level {0#}, {1#} staff.", "Twoja firma: poziom {0#}, pracownicy: {1#}."],
+    ["Ciro ve giderler ay sonunda belli olur; büyüme kâr garantisi değildir.", "Sales and costs show at the end of the month; growing does not guarantee a profit.", "Obrót i koszty poznasz na koniec miesiąca; wzrost nie gwarantuje zysku."],
+    ["{0*} uygulandı.", "{0*}: done.", "{0*}: gotowe."],
+    ["{0*} başlangıcı 0 hafta sonra.", "{0*}: you start this week.", "{0*}: początek w tym tygodniu."],
+    ["{0*} başlangıcı 1 hafta sonra.", "{0*}: you start in 1 week.", "{0*}: początek za tydzień."],
+    ["{0*} başlangıcı {1#} hafta sonra.", "{0*}: you start in {1#} weeks.", "{0*}: początek za {1#} tyg."],
+    ["{0*} senin.", "{0*} is yours.", "{0*} jest twoje."],
+    ["{0*} kiradasın.", "You are renting {0*}.", "Wynajem: {0*}."],
+    ["Aylık kira {0#} TL.", "The rent is {0#} TL a month.", "Czynsz: {0#} TL miesięcznie."],
+    ["Annenin ziyareti {0#} TL.", "Your mother's visits change by {0#} TL.", "Odwiedziny mamy: {0#} TL."],
+    ["Bir karar hakkı gitti; işin varken enerji de bölündü.", "It took one slot, and some of your energy on top of your job.", "Zajęło to jedno miejsce w tygodniu i trochę sił obok pracy."],
+    ["Evi aldın.", "You bought the flat.", "Mieszkanie kupione."],
+    ["Evi peşinatla aldın.", "You bought the flat with a down payment.", "Mieszkanie kupione na raty."],
+    ["Ev alımı", "Flat bought", "Zakup mieszkania"],
+    ["{0*}: {1*} düzenine taşındın.", "{0*}: you moved into the {1*}.", "{0*}: przeprowadzka do nowego domu ({1*})."],
+    ["Eski çevrenle bağın sürüyor.", "You keep in touch with your old circle.", "Kontakt ze starymi znajomymi trwa."],
+    ["Hayat düzenin: {0*}.", "How you live now: {0*}.", "Styl życia: {0*}."],
+    ["Altın bozdurma", "Gold sold", "Sprzedaż złota"],
+    ["Üniversite", "University", "Uniwersytet"],
+    ["Mesleki Eğitim Kursu", "Vocational course", "Kurs zawodowy"],
+    ["Kendi evin", "Your own home", "Własny dom"],
+    ["Önce açık olayda kararını ver.", "Settle what is open first.", "Najpierw zamknij otwartą sprawę."],
+    ["{0*} Para değişmedi.", "{0*} Your money did not change.", "{0*} Pieniądze bez zmian."],
+    ["Büfedeki kaset", "A tape from the kiosk", "Kaseta z kiosku"],
+    ["LC Waikiki sezonluk", "Season's clothes from LC Waikiki", "Ubrania sezonowe z LC Waikiki"],
+    ["Hotiç deri ayakkabı", "Hotiç leather shoes", "Skórzane buty Hotiç"],
+    ["Philips kasetçalar", "Philips cassette player", "Magnetofon Philips"],
+    ["Büfeden gazete", "A newspaper from the kiosk", "Gazeta z kiosku"],
+    ["İnternet kafede otur", "An hour at the internet café", "Godzina w kafejce internetowej"],
+    ["Lastikçiye uğra", "Stop at the tyre shop", "Wizyta u wulkanizatora"],
+    ["Dişçiye git", "See a dentist", "Wizyta u dentysty"],
+    ["Özel muayene", "Private check-up", "Prywatna wizyta lekarska"],
+    ["Terapi seansı", "A therapy session", "Sesja terapii"],
+    ["Bir kez spor", "One visit to the gym", "Jedno wejście na siłownię"],
+    ["Restoranda ye", "Eat at a restaurant", "Obiad w restauracji"],
+    ["Kulübe çık", "A night at the club", "Noc w klubie"],
+    ["Sert içki gecesi", "A night of hard drinks", "Noc z mocnym alkoholem"],
+    ["Kaçak bahse gir", "An illegal bet", "Nielegalny zakład"],
+    ["Kumar masasına otur", "Sit down at the card table", "Gra przy stole hazardowym"],
+    ["Parayla buluşma", "A paid date", "Płatne spotkanie"],
+    ["Ailene bir şey al", "Something for the family", "Coś dla rodziny"],
+    ["Partnerine hediye", "A gift for your partner", "Prezent dla partnera"],
+    ["Arkadaşına hediye", "A gift for a friend", "Prezent dla znajomego"],
     ["Semt işlemi tanınmadı.", "That is not possible in this district.", "W tej dzielnicy to niemożliwe."],
     ["Tecil masrafı", "Deferral costs", "Koszt odroczenia"],
     ["Tecil tam TL yazılmadı.", "The deferral cost must be a whole amount.", "Koszt odroczenia musi być pełną kwotą."],
@@ -243,6 +299,7 @@
     ["İş teklifi geçersiz.", "That job offer is not valid.", "Ta oferta pracy jest nieważna."],
     ["Zaten bu işte çalışıyorsun.", "You already have this job.", "Już masz tę pracę."],
     ["Önce bekleyen iş başlangıcı sonuçlanmalı.", "Your new job has to start first.", "Najpierw musi się zacząć nowa praca."],
+    ["{0*} teklifi kabul edildi. İş 1 hafta sonra başlayacak.", "You accepted the job: {0*}. It starts in 1 week.", "Oferta przyjęta: {0*}. Początek za tydzień."],
     ["{0*} teklifi kabul edildi. İş {1#} hafta sonra başlayacak.", "You accepted the job: {0*}. It starts in {1#} weeks.", "Oferta przyjęta: {0*}. Początek za {1#} tyg."],
     ["{0*} olarak başladın.", "You started as {0*}.", "Początek pracy: {0*}."],
     ["Bırakılacak aktif iş yok.", "You have no job to leave.", "Nie masz pracy, z której można odejść."],
@@ -278,7 +335,7 @@
     ["Aile evine döndün; yeni kiralama düzeni sona erdi.", "You are back in the family home; the rental ended.", "Powrót do domu rodzinnego; wynajem zakończony."],
     ["{0*}: yetişkinlik desteği", "{0*}: a start in adult life", "{0*}: wsparcie na dorosły start"],
     ["{0*} ile yeni kuşak başladı.", "A new generation began with {0*}.", "Nowe pokolenie: {0*}."],
-    ["Bayram evi", "Holiday visit", "Świąteczne odwiedziny"],
+    ["Bayram evi", "Holiday visit", "Wizyta świąteczna"],
     ["{0*} kirası Mart'ta {1#} TL arttı. Aylık kira {2#} TL. Maaş durdu.", "The rent for {0*} went up by {1#} TL in March. It is now {2#} TL a month. Your pay stayed the same.", "Czynsz ({0*}) wzrósł w marcu o {1#} TL. Teraz to {2#} TL miesięcznie. Pensja bez zmian."],
     ["Bu hafta karşılanacak bir kira adımı yok.", "There is no rent rise to meet this week.", "W tym tygodniu nie ma podwyżki do pokrycia."],
     ["Mesai için aktif bir iş gerekiyor.", "You need a job for overtime.", "Do nadgodzin potrzebna jest praca."],
@@ -2358,18 +2415,26 @@
   I.TCSIM_HELP_EN[7] = { ...I.TCSIM_HELP_EN[7], body: "You have three separate save slots, selected on the start screen. The game autosaves to the selected slot in browser storage; Save also writes manually. New Game deletes only the selected slot after confirmation. Other slots are unchanged." };
   // {0#} is a number, "{0#} TL" a sum of money that may carry the old-lira mark.
   const NUMBER = "([-+−]?\\d[\\d.,]*)", LIRA = "([-+−]?\\d[\\d.,]* (?:TL(?: \\((?:eski|old|stare)\\))?|YTL))";
-  const patterns = [];
+  const patterns = [], extra = [];
   const compile = text => {
     const tokens = [];
     // {0#} is a number, {0*} is a name or a title that is read in its own right.
     const escaped = text.replace(/\{(\d+)([#*])\}( TL(?!\p{L}))?/gu, (_, id, kind, lira) => { tokens.push(Number(id)); return kind === "*" ? `@@WORD@@${lira || ""}` : lira ? "@@LIRA@@" : "@@SLOT@@"; })
-      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/@@WORD@@/g, "(.+?)").replace(/@@SLOT@@/g, NUMBER).replace(/@@LIRA@@/g, LIRA);
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/@@WORD@@/g, "((?:(?!\\. ).)+?)").replace(/@@SLOT@@/g, NUMBER).replace(/@@LIRA@@/g, LIRA);
     return { regex: new RegExp(`^${escaped}$`, "u"), tokens, word: text.includes("*}") };
   };
-  for (const [tr, en, pl] of rows) {
+  // A longer row also teaches its sentences, so a reply made of several rows can be read one by one.
+  const cumleler = text => text.split(/(?<=[.!?]) (?=[\p{Lu}\d{"'])/u), known = new Set(rows.map(([tr]) => tr)), slots = text => (text.match(/\{\d+[#*]\}/g) || []).sort().join();
+  for (const [tr, en, pl] of [...rows]) {
+    const [a, b, c] = [tr, en, pl].map(cumleler);
+    if (a.length < 2 || a.length !== b.length || a.length !== c.length) continue;
+    a.forEach((line, i) => { if (known.has(line) || slots(line) !== slots(b[i]) || slots(line) !== slots(c[i]) || line.length < 8) return; known.add(line); extra.push([line, b[i], c[i]]); });
+  }
+  for (const [tr, en, pl] of [...rows, ...extra]) {
     if (/\{\d+[#*]\}/.test(tr)) patterns.push({ tr: compile(tr), en: compile(en), english: en, polish: pl });
     else { I.PHRASE[tr] = en; I.PHRASE_PL[tr] = pl; I.PHRASE_PL[en] = pl; }
   }
+  patterns.sort((a, b) => a.tr.word - b.tr.word); // a row that names the thing comes before one that takes any name
   const originalPhrase = I.phrase.bind(I);
   const one = text => {
     const polish = I.getLang() === "pl", exact = I.PHRASE[text] !== undefined || I.PHRASE_PL[text] !== undefined;
@@ -2378,23 +2443,29 @@
       for (const source of pattern.tr.word ? [pattern.tr] : [pattern.tr, pattern.en]) {
         const match = text.match(source.regex);
         if (!match) continue;
-        const values = Object.fromEntries(source.tokens.map((id, i) => [id, source.word && !/^[-+−]?\d[\d.,]*$/.test(match[i + 1]) ? joined(match[i + 1]) : match[i + 1].replace(/\((?:eski|old|stare)\)/u, polish ? "(stare)" : "(old)")]));
+        const values = Object.fromEntries(source.tokens.map((id, i) => [id, source.word && !/^[-+−]?\d[\d.,]*$/.test(match[i + 1]) ? joined(match[i + 1]).replace(/\((?:eski|old|stare)\)/u, polish ? "(stare)" : "(old)") : match[i + 1].replace(/\((?:eski|old|stare)\)/u, polish ? "(stare)" : "(old)")]));
         return (polish ? pattern.polish : pattern.english).replace(/\{(\d+)([#*])\}( TL(?!\p{L}))?/gu, (_, id, kind, lira) => values[id] + (kind === "*" && lira ? lira : ""));
       }
     }
-    return originalPhrase(text);
+    const read = originalPhrase(text);
+    return polish ? root.tlabPlBody?.translate?.(read) ?? read : read;
   };
+  // Shops and flats carry the name of their district in front.
+  const SEMT = /^(Kıyı|Sırt|Çeper|Şişli–Mecidiyeköy|Fatih|Beşiktaş|Beyoğlu|Kadıköy|Üsküdar|Ümraniye|Bebek|Yenimahalle|Etimesgut|Kızılay|Bahçelievler|Ulus|Keçiören|Çankaya|Mamak|Karşıyaka|Bornova|Alsancak|Konak|Buca|Göztepe|Balçova) (?=\p{Lu})/u;
   // Screens join facts with " · ", ": " and ", ". A joined line is read part by part.
   const joined = text => {
     const whole = one(text);
     if (whole !== text) return whole;
     const lead = text.startsWith("· ") ? "· " : "", tail = text.endsWith(" ·") && text.length > 2 ? " ·" : "", core = text.slice(lead.length, text.length - tail.length);
     if (lead || tail) return lead + joined(core) + tail;
-    if (text.includes(" · ")) return text.split(" · ").map(joined).join(" · ");
-    const colon = text.indexOf(": ");
-    if (colon > 0) { const right = text.slice(colon + 2), read = joined(right); if (read !== right) return `${one(text.slice(0, colon))}: ${read}`; }
+    const semt = SEMT.exec(text)?.[0];
+    if (semt) return semt + one(text.slice(semt.length));
     const lines = text.split(/(?<=[.!?]) (?=[\p{Lu}\d"'])/u);
     if (lines.length > 1) { const read = lines.map(joined); if (read.some((line, i) => line !== lines[i])) return read.join(" "); }
+    if (text.includes(" · ")) return text.split(" · ").map(joined).join(" · ");
+    if (text.includes(" / ")) return text.split(" / ").map(joined).join(" / ");
+    const colon = text.indexOf(": ");
+    if (colon > 0) { const right = text.slice(colon + 2), read = joined(right); if (read !== right) return `${one(text.slice(0, colon))}: ${read}`; }
     if (text.includes(", ")) { const parts = text.split(", "), read = parts.map(one); if (read.every((part, i) => part !== parts[i])) return read.join(", "); }
     return text;
   };
@@ -2402,8 +2473,11 @@
   I.phrase = text => {
     if (I.getLang() === "tr" || text == null) return originalPhrase(text);
     const key = `${I.getLang()} ${text}`;
-    if (!memo.has(key)) { if (memo.size > 6000) memo.clear(); memo.set(key, joined(String(text))); }
-    return memo.get(key);
+    if (memo.has(key)) return memo.get(key);
+    const read = joined(String(text));
+    if (memo.size > 6000) memo.clear();
+    if (I.getLang() !== "pl" || root.tlabPlBody?.translate?.("Home") != null) memo.set(key, read); // the Polish dictionary may still be on its way
+    return read;
   };
   const originalApply = I.applyPhrases.bind(I);
   I.applyPhrases = el => {

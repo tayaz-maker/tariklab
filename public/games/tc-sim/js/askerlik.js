@@ -104,12 +104,12 @@ export function askerTecil(state) {
   const book = normalizeAskerlik(state);
   if (book.tecilUsed) return { ok: false, reason: "Askerlik yalnız bir kez ertelenir." };
   if ((state.player?.age || 0) > 24) return { ok: false, reason: "Bu yaşta askerlik ertelenmez." };
-  if (state.finances.balance < TECIL_COST) return { ok: false, reason: `${TECIL_COST} TL yok.` };
+  if (state.finances.balance < TECIL_COST) return { ok: false, reason: `₺${TECIL_COST} yok.` };
   const before = state.finances.balance;
   transact(state, -TECIL_COST, "Tecil masrafı", "legal");
   book.tecilUsed = true;
   book.resumeWeek = state.time.absoluteWeek + TECIL_DELAY;
-  const text = `Tecil edildi, ${TECIL_COST} TL ödedin. Sonra yine çağıracaklar.`;
+  const text = `Tecil edildi, ₺${TECIL_COST} ödedin. Sonra yine çağıracaklar.`;
   if (!Number.isInteger(state.finances.balance) || state.finances.balance !== before - TECIL_COST)
     return { ok: false, reason: "Tecil tam TL yazılmadı." };
   return { ok: true, message: remember(state, text) };
@@ -175,7 +175,7 @@ function collectFine(state, book) {
   transact(state, -FINE, "Yoklama cezası", "legal");
   if (!Number.isInteger(state.finances.balance) || state.finances.balance !== before - FINE)
     return remember(state, "Yoklama cezası tam yazılamadı.");
-  return remember(state, `Yoklama cezası geldi. ${FINE} TL. Dosya duruyor.`);
+  return remember(state, `Yoklama cezası geldi. ₺${FINE}. Dosya duruyor.`);
 }
 
 export function processAskerlikWeek(state) {
@@ -204,7 +204,7 @@ export const ASKER_DECISIONS = [
   {
     id: "asker-tecil",
     title: "Tecil et",
-    detail: `${TECIL_COST} TL · bir kez · pencere geri gelir`,
+    detail: `₺${TECIL_COST} · bir kez · pencere geri gelir`,
     contextual: (state) => windowOpen(state, { tecil: true }),
     apply: askerTecil,
   },

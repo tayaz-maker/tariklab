@@ -97,3 +97,13 @@ export function etkiHtml(list, money, limit = 4) {
 }
 export const rafAdi = (raf) => sec(RAFLAR[raf] || RAFLAR.ev);
 export const bedava = () => soz("Ücretsiz", "Free", "Za darmo");
+
+// What the week remembers of a choice, said the way a person would say it.
+const YAPILDI = {
+  "parent-plan": ["Aile planını konuştunuz.", "You talked about having a family.", "Rozmowa o powiększeniu rodziny za wami."], "parent-budget": ["Bakım bütçesini konuştunuz.", "You went over the care budget.", "Budżet opieki omówiony."], "parent-care": ["Çocuğunla vakit geçirdin.", "You spent time with your child.", "Czas spędzony z dzieckiem."],
+  overtime: ["Ek mesaiye kaldın.", "You worked overtime.", "Nadgodziny zrobione."], family: ["Ailenle vakit geçirdin.", "You spent time with your family.", "Czas spędzony z rodziną."], friend: ["Mehmet'le buluştun.", "You met Mehmet.", "Spotkanie z Mehmetem."], rest: ["Dinlendin.", "You rested.", "Udało się odpocząć."], "body-care": ["Bedenine baktırdın.", "You had your body looked after.", "Wizyta u specjalisty za tobą."],
+  exercise: ["Spor yaptın.", "You exercised.", "Trening zaliczony."], "help-friend": ["Mehmet'in başvurusuna yardım ettin.", "You helped Mehmet with the application.", "Mehmet ma już gotowe podanie."], "lend-friend": ["Mehmet'e borç verdin.", "You lent Mehmet money.", "Pożyczka dla Mehmeta."], "quiet-evening": ["Sakin bir akşam geçirdin.", "You had a quiet evening.", "Spokojny wieczór za tobą."], "reset-routine": ["Düzenini toparladın.", "You put your routine back in order.", "Rytm dnia znów w porządku."],
+  "budget-check": ["Hesabını gözden geçirdin.", "You went over your money.", "Budżet przejrzany."], "job-search": ["İş aradın.", "You looked for a job.", "Szukanie pracy na dziś zrobione."], "call-anne": ["Anneni aradın.", "You called your mother.", "Telefon do mamy."], "reconnect-mehmet": ["Mehmet'e yazdın.", "You wrote to Mehmet.", "Wiadomość do Mehmeta wysłana."], "partner-evening": ["Akşamı birlikte geçirdiniz.", "You spent the evening together.", "Wspólny wieczór."], "home-routine": ["Evi toparladın.", "You sorted out the house.", "Dom ogarnięty."], "practice-skill": ["İşine çalıştın.", "You practised your trade.", "Praca nad umiejętnościami."],
+  "pocket-gold": ["Altın bozdurdun.", "You sold some gold.", "Złoto sprzedane."], "pocket-sell": ["Eski eşyalarını sattın.", "You sold your old things.", "Stare rzeczy sprzedane."], "pocket-volunteer": ["Gönüllü işe gittin.", "You volunteered.", "Dzień wolontariatu za tobą."], "partner-file": ["Partnerinin iş meselesine zaman ayırdın.", "You made time for your partner's trouble at work.", "Czas na sprawę partnera w pracy."],
+};
+export const yapildi = (id) => (YAPILDI[id] ? soz(...YAPILDI[id]) : "");

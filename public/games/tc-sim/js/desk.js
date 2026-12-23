@@ -115,7 +115,11 @@ export function deskEnglish(value) {
 }
 function translateDesk(root) {
   const walker = root.ownerDocument.createTreeWalker(root, 4);
-  while (walker.nextNode()) walker.currentNode.nodeValue = deskEnglish(walker.currentNode.nodeValue);
+  while (walker.nextNode()) {
+    // The game's own rows come first; the word rules below only fill what they leave.
+    const node = walker.currentNode, raw = node.nodeValue.trim(), read = raw && window.tlabI18n?.phrase?.(raw);
+    node.nodeValue = read && read !== raw ? node.nodeValue.replace(raw, () => read) : deskEnglish(node.nodeValue);
+  }
 }
 
 // Only public rendered nodes cross this boundary: no hidden people data,

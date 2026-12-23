@@ -20,7 +20,7 @@ export function gameplayText(value){
  .replace(/anlamlı temas yok/g,'görüşmediniz')
  .replace(/tek sahiplik/g,'bir kez alınabilir')
  .replace(/Bir haftalık aktivite/g,'Haftandan bir zaman')
- .replace(/sonuçlandır\./g,'kararını ver.');
+ .replace(/olayı sonuçlandır\./g,'olayda kararını ver.');
 }
 export function caseTiming(item,week){
  const due=Number.isInteger(item.dueWeek)?item.dueWeek:null;

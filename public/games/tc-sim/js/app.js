@@ -26,7 +26,7 @@ import { olayBagla, olayHtml, olayKapanir, secimEtkileri } from "../ekran/olay.j
 import { arkaYuz, ayTakvimi } from "../ekran/arka-yuz.js?v=10";
 import { dur, rutinKalan, rutinOku, rutinUygula, rutinYaz, sureliKararlar } from "../ekran/oner.js?v=10";
 import { duvarRengi, evDonemi, evinTarifi, evTuru, fonYolu, sahne, sahneTercihi, sahneTercihiYaz, sahneYenile } from "../ekran/sahne.js?v=10";
-import { etkiHtml, etkiler, kararKarti } from "../ekran/karar.js?v=10";
+import { etkiHtml, etkiler, kararKarti, yapildi } from "../ekran/karar.js?v=10";
 import { ikon } from "../ekran/ikon.js?v=10";
 import { yasamOzeti, yilKarari, yilSeridi } from "../ekran/yil.js?v=10";
 import { sonBagla } from "../ekran/son.js?v=10";
@@ -218,7 +218,7 @@ const money = (value) => paraDili(formatPeriodMoney(value, economyYear(state), s
 function periodText(value) {
   const raw = String(value);
   if (!state) return raw;
-  return raw.replace(/₺\s?(-?[\d.,]+)/g, (original, digits) => {
+  return raw.replace(/₺\s?(-?\d+(?:[.,]\d+)*)/g, (original, digits) => {
     const amount = Number(digits.replace(/\./g, "").replace(",", "."));
     return Number.isFinite(amount) ? formatPeriodMoney(amount, economyYear(state), state.time.date) : original;
   });
@@ -871,6 +871,17 @@ function varlikPaneli(worth, lang) {
     <div class="detail-summary wealth-summary">${parts.filter(([id, , value]) => value || id === "nakit" || id === "banka").map(([id, label, value]) => `<div class="v-${id}"><span>${label}</span><strong>${money(value)}</strong></div>`).join("")}<div class="v-borc"><span>Borç</span><strong>${worth.debt ? "−" : ""}${money(worth.debt)}</strong></div></div></section>`;
 }
 
+/** What shopping did, in one breath: the thing, how you feel after it, what it keeps doing. */
+function alisverisSozu(done, action, id) {
+  const label = phraseText((action === "durable" ? DURABLES[id] : MARKET[id])?.label || ""), signed = (value) => `${value > 0 ? "+" : "−"}${Math.abs(value)}`, e = done.effects || {}, lines = [`${label}.`];
+  if (Number.isFinite(done.payout)) lines.push(done.payout > 0 ? soz(`Geriye ${money(done.payout)} döndü.`, `You got ${money(done.payout)} back.`, `Wróciło ${money(done.payout)}.`) : soz("Hepsi gitti.", "All of it is gone.", "Wszystko przepadło."));
+  const felt = [[e.energy, "enerji", "energy", "energia"], [e.stress, "stres", "stress", "stres"], [e.health, "sağlık", "health", "zdrowie"]].filter(([value]) => value).map(([value, tr, en, pl]) => `${soz(tr, en, pl)} ${signed(value)}`).join(", ");
+  if (felt) lines.push(`${felt[0].toLocaleUpperCase(soz("tr", "en", "pl"))}${felt.slice(1)}.`);
+  const owned = action === "durable" ? id : MARKET_OWNERSHIP[id] || "", benefit = owned && durableBenefit(owned);
+  if (benefit) lines.push(`${soz("Bundan sonra", "From now on", "Od teraz")}: ${phraseText(benefit)}.`);
+  return lines.join(" ");
+}
+
 function renderFinance() {
   normalizeBusiness(state);
   const monthly = getMonthlySummary(state);
@@ -1424,7 +1435,8 @@ function render() {
     render();
   }));
   document.querySelectorAll("[data-wealth-action]").forEach((button) => button.addEventListener("click", () => {
-    const result = presentDecision(() => applyWealthAction(state, button.dataset.wealthAction, button.dataset.wealthValue));
+    const action = button.dataset.wealthAction, id = button.dataset.wealthValue;
+    const result = presentDecision(() => { const done = applyWealthAction(state, action, id); return done.ok && ["spend", "durable"].includes(action) ? { ...done, message: alisverisSozu(done, action, id) } : done; });
     notice = result.message || result.reason;
     persist();
     render();
@@ -1444,7 +1456,7 @@ function render() {
   document.querySelectorAll("[data-decision]").forEach((button) =>
     button.addEventListener("click", () => {
       const id = button.dataset.decision;
-      const result = presentDecision(() => applyDecision(state, id));
+      const result = presentDecision(() => { const done = applyDecision(state, id); return done.ok && / uygulandı\.$/u.test(done.message) ? { ...done, message: yapildi(id) || done.message } : done; });
       notice = result.reason || result.message;
       persist();
       render();

@@ -159,8 +159,8 @@ export function paySeverance(state) {
   const amount = Math.round(salary * Math.min(2, weeks / 48));
   if (amount <= 0) return "";
   pay(state, amount, "Kıdem");
-  remember(state, `İşten ayrılırken kıdemin yattı. ${amount} TL.`, "important");
-  return `Kıdem ${amount} TL yattı.`;
+  remember(state, `İşten ayrılırken kıdemin yattı. ₺${amount}.`, "important");
+  return `Kıdem ₺${amount} yattı.`;
 }
 
 export function payPromotionBonus(state) {
@@ -168,8 +168,8 @@ export function payPromotionBonus(state) {
   if (salary <= 0) return "";
   const amount = Math.min(800, Math.max(200, Math.round(salary * 0.04)));
   pay(state, amount, "Terfi primi");
-  remember(state, `Terfi primi yattı. ${amount} TL.`, "important");
-  return `Terfi primi ${amount} TL yattı.`;
+  remember(state, `Terfi primi yattı. ₺${amount}.`, "important");
+  return `Terfi primi ₺${amount} yattı.`;
 }
 
 function grantShift(state, pocket) {
@@ -179,15 +179,15 @@ function grantShift(state, pocket) {
   const job = jobOf(state);
   if (overtime && job) {
     const tip = payAuto(state, pocket, 100, "Fazla mesai gönüllü primi");
-    if (tip) lines.push(`Fazla mesai gönüllü primi: ${tip} TL.`);
+    if (tip) lines.push(`Fazla mesai gönüllü primi: ₺${tip}.`);
     const night = NIGHT_FAMILIES.has(job.family) || (state.flags.overtimeStreak || 0) >= 3;
     if (night) {
       const extra = payAuto(state, pocket, 150, "Gece vardiyası primi");
-      if (extra) lines.push(`Gece vardiyası primi: ${extra} TL.`);
+      if (extra) lines.push(`Gece vardiyası primi: ₺${extra}.`);
     }
   } else if (job && NIGHT_FAMILIES.has(job.family) && state.time.weekOfMonth === 4 && (state.career.weeksInRole || 0) >= 8) {
     const extra = payAuto(state, pocket, 150, "Gece vardiyası primi");
-    if (extra) lines.push(`Gece vardiyası primi: ${extra} TL.`);
+    if (extra) lines.push(`Gece vardiyası primi: ₺${extra}.`);
   }
   if (selected.includes("exercise")) {
     pocket.sport += 1;
@@ -212,21 +212,21 @@ function grantCalendar(state, pocket) {
   if (job && role > 0 && role % 48 === 0 && pocket.wagePct < 10 && cooled(pocket, "zam", week, 40)) {
     pocket.mark.zam = week;
     pocket.wagePct = Math.min(10, pocket.wagePct + 2);
-    lines.push(`İş yıldönümü. Maaş zammı tuttu. Aylık ücret ${raisedSalary(state)} TL.`);
+    lines.push(`İş yıldönümü. Maaş zammı tuttu. Aylık ücret ₺${raisedSalary(state)}.`);
   }
   if (pocket.referralReady && role === 1 && job && salary > 0 && !pocket.mark.referans) {
     const amount = payAuto(state, pocket, Math.max(250, Math.round(salary * 0.03)), "Referans bonusu");
     if (amount) {
       pocket.referralReady = false;
       pocket.mark.referans = week;
-      lines.push(`Referans bonusu yattı. ${amount} TL.`);
+      lines.push(`Referans bonusu yattı. ₺${amount}.`);
     }
   }
   if (!pocket.inheritance && week >= 80 && slot === 2) {
     const amount = payAuto(state, pocket, 600, "Küçük miras payı");
     if (amount) {
       pocket.inheritance = true;
-      lines.push(`Uzak bir pay çıktı. Küçük miras: ${amount} TL.`);
+      lines.push(`Uzak bir pay çıktı. Küçük miras: ₺${amount}.`);
     }
   }
   if (lines.length) return lines.join(" ");
@@ -238,7 +238,7 @@ function grantCalendar(state, pocket) {
       const amount = payAuto(state, pocket, Math.round(salary * 0.04), "İkramiye");
       if (amount) {
         pocket.mark[key] = week;
-        return `İkramiye yattı. ${amount} TL.`;
+        return `İkramiye yattı. ₺${amount}.`;
       }
     }
   }
@@ -247,14 +247,14 @@ function grantCalendar(state, pocket) {
     const amount = payAuto(state, pocket, Math.round(base * 0.03), "Vergi iadesi");
     if (amount) {
       pocket.taxYear = year;
-      return `Vergi iadesi yattı. ${amount} TL.`;
+      return `Vergi iadesi yattı. ₺${amount}.`;
     }
   }
   if (job && slot === 1 && month === 8 && role >= 20 && cooled(pocket, "izin", week, 40) && salary > 0) {
     const amount = payAuto(state, pocket, Math.round(salary * 0.03), "Yıllık izin ücreti");
     if (amount) {
       pocket.mark.izin = week;
-      return `Yıllık izin ücreti yattı. ${amount} TL.`;
+      return `Yıllık izin ücreti yattı. ₺${amount}.`;
     }
   }
   if (slot === 1 && (month === 4 || month === 9) && canliBag(state, "anne") >= 40 && cooled(pocket, `bayram:${year}-${month}`, week, 20)) {
@@ -262,14 +262,14 @@ function grantCalendar(state, pocket) {
     if (amount) {
       pocket.mark[`bayram:${year}-${month}`] = week;
       updateRelationship(state, "anne", 1);
-      return `Bayram harçlığı geldi. ${amount} TL.`;
+      return `Bayram harçlığı geldi. ₺${amount}.`;
     }
   }
   if (job && slot === 3 && month % 3 === 0 && role >= 12 && (state.career.performance || 0) >= 65 && cooled(pocket, "performans", week, 10) && salary > 0) {
     const amount = payAuto(state, pocket, Math.round(salary * 0.03), "Performans primi");
     if (amount) {
       pocket.mark.performans = week;
-      return `Performans primi yattı. ${amount} TL.`;
+      return `Performans primi yattı. ₺${amount}.`;
     }
   }
   if (slot === 3 && canliBag(state, "anne") >= 55 && state.finances.balance < 1000 && week >= 10 && cooled(pocket, "anne-zarf", week, 36)) {
@@ -278,7 +278,7 @@ function grantCalendar(state, pocket) {
       pocket.mark["anne-zarf"] = week;
       updateRelationship(state, "anne", 2);
       addNpcMemory(state, "anne", "Zarfı bıraktım, sorma.");
-      return `Annen bir zarf bırakmış. ${amount} TL.`;
+      return `Annen bir zarf bırakmış. ₺${amount}.`;
     }
   }
   if (slot === 2 && role >= 8 && cooled(pocket, "bahsis", week, 12)) {
@@ -288,7 +288,7 @@ function grantCalendar(state, pocket) {
       const amount = payAuto(state, pocket, shop && shop.attentionWeek === week - 1 ? 120 : 80, "Bahşiş");
       if (amount) {
         pocket.mark.bahsis = week;
-        return `Bahşiş: ${amount} TL.`;
+        return `Bahşiş: ₺${amount}.`;
       }
     }
   }
@@ -307,7 +307,7 @@ function grantPressure(state, pocket) {
       const fee = Math.max(50, Math.min(350, Math.round(base * 0.02)));
       pay(state, -fee, "Kredi kartı asgari gecikme");
       pocket.mark.asgari = week;
-      lines.push(`Kredi kartı asgarisi gecikti. ${fee} TL ceza.`);
+      lines.push(`Kredi kartı asgarisi gecikti. ₺${fee} ceza.`);
     }
   }
   const family = pocket.familyDebt;
@@ -330,7 +330,7 @@ function ambientCandidates(state, pocket) {
       const amount = payAuto(state, pocket, Math.round(salary * 0.03), "Beklenmedik ikramiye");
       if (!amount) return "";
       pocket.mark.beklenmedik = week;
-      return `Beklenmedik ikramiye. ${amount} TL.`;
+      return `Beklenmedik ikramiye. ₺${amount}.`;
     });
   }
   const loanOpen = (state.openCases || []).some((item) => item.type === "friend-loan" && item.status !== "resolved");
@@ -339,7 +339,7 @@ function ambientCandidates(state, pocket) {
       const amount = payAuto(state, pocket, 400, "Eski borçludan gelen");
       if (!amount) return "";
       pocket.mark["eski-borc"] = week;
-      return `Eski bir borçlu parasını getirdi. ${amount} TL.`;
+      return `Eski bir borçlu parasını getirdi. ₺${amount}.`;
     });
   }
   if (state.household?.homeId && state.household.homeId !== "family" && cooled(pocket, "komsu", week, 18)) {
@@ -348,7 +348,7 @@ function ambientCandidates(state, pocket) {
       if (!amount) return "";
       pocket.mark.komsu = week;
       adjustHealth(state, { stress: -2 });
-      return `Komşu ustayı savdı. ${amount} TL cebinde kaldı.`;
+      return `Komşu ustayı savdı. ₺${amount} cebinde kaldı.`;
     });
   }
   if (cooled(pocket, "ucuz", week, 16)) {
@@ -367,7 +367,7 @@ function ambientCandidates(state, pocket) {
         if (!amount) return "";
         pocket.mark["erken-kira"] = week;
         const name = QUARTERS[rented.quarterId]?.name || "Daire";
-        return `${name} kiracısı kirayı erken yatırdı. ${amount} TL.`;
+        return `${name} kiracısı kirayı erken yatırdı. ₺${amount}.`;
       },
     });
   }
@@ -380,7 +380,7 @@ function ambientCandidates(state, pocket) {
         const amount = payAuto(state, pocket, Math.min(200, Math.round(shopType.weeklyIn * 0.1)), "Tezgâhın iyi haftası");
         if (!amount) return "";
         pocket.mark["iyi-hafta"] = week;
-        return `${shopType.label} iyi hafta geçirdi. ${amount} TL fazla.`;
+        return `${shopType.label} iyi hafta geçirdi. ₺${amount} fazla.`;
       },
     });
   }
@@ -396,7 +396,7 @@ function ambientCandidates(state, pocket) {
         pocket.renoNoted = [...pocket.renoNoted, renovated.id].slice(-8);
         pocket.mark.tadilat = week;
         const name = QUARTERS[renovated.quarterId]?.name || "Ev";
-        return `${name} tadilatı dairenin değerini ${bump} TL oynattı.`;
+        return `${name} tadilatı dairenin değerini ₺${bump} oynattı.`;
       },
     });
   }
@@ -405,7 +405,7 @@ function ambientCandidates(state, pocket) {
       const amount = payAuto(state, pocket, 150, "Trafik cezası iptali");
       if (!amount) return "";
       pocket.mark["ceza-iptal"] = week;
-      return `Trafik cezası iptal oldu. ${amount} TL iade.`;
+      return `Trafik cezası iptal oldu. ₺${amount} iade.`;
     });
   }
   const live = liveHolding(state);
@@ -414,7 +414,7 @@ function ambientCandidates(state, pocket) {
       const amount = payAuto(state, pocket, Math.min(150, Math.max(80, Math.round((live.upkeep || live.monthly || 400) / 4))), "Aidat kolaylığı");
       if (!amount) return "";
       pocket.mark.aidat = week;
-      return `Site yöneticisi aidatta kolaylık tanıdı. ${amount} TL.`;
+      return `Site yöneticisi aidatta kolaylık tanıdı. ₺${amount}.`;
     });
   }
   if (pocket.exJobId && !pocket.referralGiven && week - pocket.leftWeek >= 6 && week - pocket.leftWeek <= 40) {
@@ -424,7 +424,7 @@ function ambientCandidates(state, pocket) {
       if (job) {
         state.career.performance = Math.min(100, (state.career.performance || 50) + 2);
         const amount = payAuto(state, pocket, Math.max(200, Math.round(salary * 0.02)), "Eski işveren referansı");
-        return amount ? `Eski işveren referans yazdı. ${amount} TL prim düştü.` : "Eski işveren referans yazdı. Sıradaki işte işe yarar.";
+        return amount ? `Eski işveren referans yazdı. ₺${amount} prim düştü.` : "Eski işveren referans yazdı. Sıradaki işte işe yarar.";
       }
       return "Eski işveren referans yazdı. Sıradaki işte işe yarar.";
     });
@@ -480,7 +480,7 @@ export function cashGold(state) {
   if (pocket.gold) return { ok: false, reason: "Bozduracak altın kalmadı." };
   pocket.gold = true;
   pay(state, 8500, "Altın bozdurma");
-  remember(state, "Bilezik bozduruldu. 8.500 TL hesaba geçti.", "important");
+  remember(state, "Bilezik bozduruldu. ₺8.500 hesaba geçti.", "important");
   return { ok: true };
 }
 
@@ -492,7 +492,7 @@ export function sellOldGoods(state) {
   const amount = pay(state, 1600 + bonus, "Eski eşya satışı");
   pocket.mark.esy = week;
   pocket.cheapUntil = 0;
-  remember(state, bonus ? `Eski telefon gitti. Tanıdık fiyatıyla ${amount} TL.` : `Eski telefon ve birkaç eşya gitti. ${amount} TL.`);
+  remember(state, bonus ? `Eski telefon gitti. Tanıdık fiyatıyla ₺${amount}.` : `Eski telefon ve birkaç eşya gitti. ₺${amount}.`);
   return { ok: true };
 }
 
@@ -504,7 +504,7 @@ export function askFamilyDebt(state) {
   pay(state, 3000, "Aile içi borç");
   updateRelationship(state, "anne", -4);
   addNpcMemory(state, "anne", "Faizsiz 3.000 verdim. Hatır işi.");
-  remember(state, "Annenden faizsiz 3.000 TL aldın. On iki hafta içinde kapanmazsa hatır azalır.", "important");
+  remember(state, "Annenden faizsiz ₺3.000 aldın. On iki hafta içinde kapanmazsa hatır azalır.", "important");
   return { ok: true };
 }
 
@@ -532,7 +532,7 @@ export function doVolunteer(state) {
   if (pocket.volunteer === 4) {
     pay(state, 500, "Gönüllü iş");
     updateRelationship(state, "mehmet", 2);
-    remember(state, "Gönüllü işin adı bir kapıda geçti. 500 TL.", "important");
+    remember(state, "Gönüllü işin adı bir kapıda geçti. ₺500.", "important");
   } else remember(state, "Gönüllü işe bir akşam ayırdın.");
   return { ok: true };
 }
@@ -541,14 +541,14 @@ export const POCKET_DECISIONS = [
   {
     id: "pocket-gold",
     title: "Altın bozdur",
-    detail: "bir kez · 8.500 TL",
+    detail: "bir kez · ₺8.500",
     contextual: (state) => state.flags?.pocket?.gold !== true,
     apply: cashGold,
   },
   {
     id: "pocket-sell",
     title: "Eski eşyayı sat",
-    detail: "telefon ve birkaç parça · 1.600 TL",
+    detail: "telefon ve birkaç parça · ₺1.600",
     contextual: (state) => {
       const last = state.flags?.pocket?.mark?.esy || 0;
       return !last || state.time.absoluteWeek - last >= 36;
@@ -558,7 +558,7 @@ export const POCKET_DECISIONS = [
   {
     id: "pocket-family-debt",
     title: "Anneden faizsiz borç iste",
-    detail: "3.000 TL · on iki hafta · hatır iner",
+    detail: "₺3.000 · on iki hafta · hatır iner",
     contextual: (state) =>
       !state.flags?.pocket?.familyDebt &&
       canliBag(state, "anne") >= 45 &&

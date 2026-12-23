@@ -377,9 +377,9 @@ export function rentToLive(state, quarterId, unitId, options = {}) {
   if (!options.freeWeek) spendWeek(state, "semt:move", quote.slots);
   const visit = offer.quarter.regional ? socialTravel(state, "anne") : {cost: offer.quarter.anneCost, slots: offer.quarter.anneSlots};
   const anne = visit.slots
-    ? `Annenin ziyareti +${visit.cost} TL ve +${visit.slots} karar.`
-    : `Annenin ziyareti +${visit.cost} TL.`;
-  return { ok: true, message: `${offer.quarter.name} ${unitId} kiradasın. Aylık kira ${monthly} TL. ${anne}` };
+    ? `Annenin ziyareti +₺${visit.cost} ve +${visit.slots} karar.`
+    : `Annenin ziyareti +₺${visit.cost}.`;
+  return { ok: true, message: `${offer.quarter.name} ${unitId} kiradasın. Aylık kira ₺${monthly}. ${anne}` };
 }
 
 export function moveIntoHolding(state, id) {
@@ -415,7 +415,7 @@ export function sellHolding(state, id) {
   transact(state, proceeds, `${QUARTERS[holding.quarterId].name} ${holding.unitId} satışı`, "semt");
   state.household.semt.holdings = state.household.semt.holdings.filter((item) => item !== holding);
   spendWeek(state, `semt:sell:${id}`);
-  return { ok: true, message: `Satış ${proceeds} TL. Tam lira, kesir yok.` };
+  return { ok: true, message: `Satış ₺${proceeds}. Tam lira, kesir yok.` };
 }
 
 export function leaveHoldingEmpty(state, id) {
@@ -442,7 +442,7 @@ export function letHolding(state, id) {
   holding.occupancy = "rentout";
   spendWeek(state, `semt:let:${id}`);
   const weekly = Math.round((holding.monthly * 7) / 40);
-  return { ok: true, message: `Kiracı aranıyor. Dolu haftada yaklaşık ${weekly} TL; boş hafta ve arıza payı var.` };
+  return { ok: true, message: `Kiracı aranıyor. Dolu haftada yaklaşık ₺${weekly}; boş hafta ve arıza payı var.` };
 }
 
 export function renovateHolding(state, id) {
@@ -459,7 +459,7 @@ export function renovateHolding(state, id) {
   holding.value = whole(holding.value + Math.round(holding.price * 0.06));
   holding.monthly = Math.round(holding.monthly * 1.08);
   spendWeek(state, `semt:reno:${id}`);
-  return { ok: true, message: `Tadilat ${cost} TL. Değeri ve kirası bir parça yükseldi.` };
+  return { ok: true, message: `Tadilat ₺${cost}. Değeri ve kirası bir parça yükseldi.` };
 }
 
 export function rentalWeekNet(holding, { managed, roll }) {
@@ -664,7 +664,7 @@ export function closeShop(state, key) {
   transact(state, proceeds, `${SHOPS[shop.id].label} kapanış`, "semt");
   dropShop(state, shop);
   spendWeek(state, `semt:close:${shopKey(shop)}`);
-  return { ok: true, message: `Tezgâh kapandı. Geri gelen ${proceeds} TL.` };
+  return { ok: true, message: `Tezgâh kapandı. Geri gelen ₺${proceeds}.` };
 }
 
 export function sellShop(state, key) {
@@ -678,7 +678,7 @@ export function sellShop(state, key) {
   transact(state, proceeds, `${SHOPS[shop.id].label} devri`, "semt");
   dropShop(state, shop);
   spendWeek(state, `semt:sell-shop:${shopKey(shop)}`);
-  return { ok: true, message: tended ? `Sattın. Bu hafta baktığın için ${proceeds} TL.` : `Sattın. Uğramadığın için ${proceeds} TL.` };
+  return { ok: true, message: tended ? `Sattın. Bu hafta baktığın için ₺${proceeds}.` : `Sattın. Uğramadığın için ₺${proceeds}.` };
 }
 
 function closeEsnafFiles(state) {
@@ -719,7 +719,7 @@ export function hireKalfa(state, key) {
   if (blocked) return { ok: false, reason: blocked };
   shop.kalfa = true;
   spendWeek(state, `semt:kalfa:${shopKey(shop)}`);
-  return { ok: true, message: `Kalfa tutuldu. Haftalık ${KALFA_WAGE} TL. Uğraman gerekmez; ciro biraz düşer. Ücret çıkmazsa o hafta boş sayılır.` };
+  return { ok: true, message: `Kalfa tutuldu. Haftalık ₺${KALFA_WAGE}. Uğraman gerekmez; ciro biraz düşer. Ücret çıkmazsa o hafta boş sayılır.` };
 }
 
 export function fireKalfa(state, key) {
@@ -749,7 +749,7 @@ export function processSemtWeek(state) {
       if (result.rent) transact(state, result.rent, `${QUARTERS[holding.quarterId].name} kira`, "semt");
       if (result.upkeep) transact(state, -result.upkeep, `${QUARTERS[holding.quarterId].name} bakım`, "semt");
       if (result.repair) transact(state, -result.repair, `${QUARTERS[holding.quarterId].name} kiracı arızası`, "semt");
-      notes.push(`${QUARTERS[holding.quarterId].name} ${holding.unitId}: ${result.note}, net ${result.net} TL`);
+      notes.push(`${QUARTERS[holding.quarterId].name} ${holding.unitId}: ${result.note}, net ₺${result.net}`);
     } else {
       const upkeep = Math.round(holding.upkeep / 4);
       if (upkeep) transact(state, -upkeep, `${QUARTERS[holding.quarterId].name} boş daire bakımı`, "semt");
@@ -796,7 +796,7 @@ export function processSemtWeek(state) {
       }
     }
     transact(state, net, `${QUARTERS[shop.quarterId].name} ${type.label}`, "semt");
-    notes.push(`${type.label}: ${note}, net ${net} TL`);
+    notes.push(`${type.label}: ${note}, net ₺${net}`);
   });
   return notes.join(" · ");
 }

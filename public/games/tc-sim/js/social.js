@@ -310,7 +310,7 @@ export function createPersonalDebt(
     status: "pending",
     payload: { personId, amount, memoryType },
   });
-  addNpcMemory(state, personId, `${amount.toLocaleString("tr-TR")} TL borç aldı.`, memoryType);
+  addNpcMemory(state, personId, `₺${amount.toLocaleString("tr-TR")} borç aldı.`, memoryType);
   return true;
 }
 

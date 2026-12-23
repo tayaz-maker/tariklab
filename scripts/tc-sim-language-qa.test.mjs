@@ -23,7 +23,8 @@ async function load(language) {
 for (const language of ["tr", "en", "pl"]) test(`TC actual API translates authored labels/patterns/help in ${language} without changing numbers`, async () => {
   const context = await load(language);
   for (const row of context.tlabI18n.TCSIM_LANGUAGE_QA) {
-    const render = value => value.replace(/\{(\d+)#\}/g, (_, i) => ["1.840", "240", "2.400", "600", "31", "7"][i]);
+    // {0#} is a number and {0*} a name; a name without a translation of its own stays as it is.
+    const render = value => value.replace(/\{(\d+)#\}/g, (_, i) => ["1.840", "240", "2.400", "600", "31", "7"][i]).replace(/\{(\d+)\*\}/g, (_, i) => ["Zeynep", "Kerem", "Hakan"][i]);
     const raw = render(row[0]);
     const wanted = render(row[language === "tr" ? 0 : language === "en" ? 1 : 2]);
     assert.equal(context.tlabI18n.phrase(raw), wanted, raw);
@@ -34,6 +35,7 @@ for (const language of ["tr", "en", "pl"]) test(`TC actual API translates author
     assert.equal(text.nodeValue, ` ${wanted} `, raw);
     assert.equal(counter.nodeValue, "2 / 7 · 285.000 TL");
     if (language === "pl") {
+      if (row[0].includes("*}")) continue; // rows with a name are read by the game file alone
       for (const key of [row[0], row[1]]) assert.equal(context.tlabPlBody.translate(render(key)), wanted, key);
     }
   }
@@ -45,7 +47,8 @@ test("every existing icra, risk and army decision title/detail uses the real EN/
   for (const language of ["en", "pl"]) {
     const { tlabI18n: I } = await load(language);
     for (const decision of [...ICRA_DECISIONS, ...RISK_DECISIONS, ...ASKER_DECISIONS]) {
-      for (const raw of [decision.title, decision.detail]) assert.notEqual(I.phrase(raw), raw, raw);
+      // The screen prints "₺500" as money of the year before the text is translated.
+      for (const raw of [decision.title, decision.detail].map(text => text.replace(/₺([\d.]+)/g, "$1 TL"))) assert.notEqual(I.phrase(raw), raw, raw);
     }
   }
 });
