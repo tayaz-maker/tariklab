@@ -71,22 +71,32 @@ test("no audio or video media files ship anywhere", () => {
 // contents), is exempted, and re-verified every run.
 const VENDORED_PIXI = /public[/\\]vendor[/\\]pixi[/\\].*\.min\.mjs$/;
 const KNOWN_VENDOR_AUTOPLAY_HITS_PER_COPY = 2;
+// anime.js (Racon Manager's motion, rebuilt and compared byte for byte in
+// scripts/racon-vendor.test.mjs) calls the option that lets an animation start
+// by itself `autoplay`. It moves elements and never touches media. Same rule:
+// the exact number of mentions is pinned, everything else stays forbidden.
+const VENDORED_ANIME = /public[/\\]vendor[/\\]anime[/\\].*\.min\.mjs$/;
+const KNOWN_ANIME_AUTOPLAY_HITS_PER_COPY = 7;
 test("no sound, voice, vibration or autoplay code in shipped source", () => {
   const hits = [];
   for (const tree of trees)
     for (const file of walk(tree)) {
       if (!TEXT.test(file)) continue;
-      const isVendoredPixi = VENDORED_PIXI.test(file);
+      const known = VENDORED_PIXI.test(file)
+        ? KNOWN_VENDOR_AUTOPLAY_HITS_PER_COPY
+        : VENDORED_ANIME.test(file)
+          ? KNOWN_ANIME_AUTOPLAY_HITS_PER_COPY
+          : 0;
       const text = readFileSync(file, "utf8");
       for (const re of NOISE) {
         if (SYNTHESIS.has(re.source) && SOCIAL_ENGINE_SOUND.test(file)) continue;
         const isAutoplayPattern = re.source === /\bautoplay\b/.source;
-        if (isVendoredPixi && isAutoplayPattern) {
+        if (known && isAutoplayPattern) {
           const count = (text.match(new RegExp(re.source, "g")) || []).length;
           assert.equal(
             count,
-            KNOWN_VENDOR_AUTOPLAY_HITS_PER_COPY,
-            `${relative(root, file)}: autoplay-reference count changed -- re-verify it is still the unused VideoSource feature, not a real use, before adjusting this number`,
+            known,
+            `${relative(root, file)}: autoplay-reference count changed -- re-verify it is still the library's own word (PixiJS VideoSource, anime.js animation start), not a real use, before adjusting this number`,
           );
           continue;
         }

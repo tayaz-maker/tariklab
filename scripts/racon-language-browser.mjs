@@ -43,7 +43,8 @@ try {
       await page.locator('#btn-devam').click();
       const propertyName = {tr: 'Emlak', en: 'Property', pl: 'Nieruchomości'}[lang];
       assert.equal(await page.locator('.navbtn[data-id="emlak"]').getAttribute('aria-label'), propertyName);
-      assert.equal(await page.locator('.navbtn[data-id="emlak"] span').innerText(), propertyName.toLocaleUpperCase(lang));
+      // letter case is the stylesheet's business; the word is ours
+      assert.equal((await page.locator('.navbtn[data-id="emlak"] span').innerText()).toLocaleUpperCase(lang), propertyName.toLocaleUpperCase(lang));
       const rivalryName = {tr: 'Husumet', en: 'Rivalry', pl: 'Rywalizacja'}[lang];
       assert.equal(await page.locator('.navbtn[data-id="husumet"]').getAttribute('aria-label'), rivalryName);
       const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('tariklab::racon:1')));
@@ -81,6 +82,8 @@ try {
       await page.getByRole('heading', {name: {tr:'Kâğıt',en:'Paper',pl:'Dokument'}[lang], exact:true}).waitFor();
       await page.getByRole('button', {name: {tr:'Okundu, kaldır',en:'Read; file away',pl:'Przeczytane, usuń'}[lang], exact:true}).waitFor();
       await page.getByRole('button', {name: {tr:'Ağza bırak',en:'Spread the word',pl:'Puść wieść w obieg'}[lang], exact:true}).waitFor();
+      // on a phone saving lives in the same sheet as the other screens
+      if (!await page.locator('[data-act="save"]').isVisible()) await page.locator('[data-act="navdetay"]').click();
       await page.locator('[data-act="save"]').click();
       assert.equal(await page.locator('#save-status').textContent(), copy[lang].saved);
       assert.ok((await page.locator('#feedback').innerText()).includes({tr:'Kayıt güncel',en:'Save up to date',pl:'Zapis aktualny'}[lang]));

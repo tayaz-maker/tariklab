@@ -15,3 +15,5 @@ public/vendor/three/three-*-apartman.min.mjs -whitespace
 # scripts/fetret-harita-v3.test.mjs and scripts/fetret-harita-yazi-uret.py verify its SHA-256, so only the
 # whitespace formatting check is skipped for this one file.
 public/games/fetret/varlik/yazi/harita/OFL.txt -whitespace
+# Racon Manager's three.js subset: same reason, verified by scripts/racon-vendor.test.mjs.
+public/vendor/three/three-*-racon.min.mjs -whitespace
