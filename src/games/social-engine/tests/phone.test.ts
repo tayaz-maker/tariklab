@@ -396,3 +396,14 @@ test("a real life saved by version 10 opens, has a telephone with its friends in
   const again = decodeSave(encodeSave(w));
   assert.equal(encodeSave(again), encodeSave(w), "and it is saved as a life of this version");
 });
+
+test("no button of a page is read by the telephone itself before the page has had its turn", () => {
+  // The keys to a flat and the keys to a life were once pressed under the same word: whoever wanted to hand a flat to a tenant got nothing.
+  const read = (f: string): string => readFileSync(new URL(`../ui/${f}.ts`, import.meta.url), "utf8"),
+    words = (t: string): string[] => [...[...t.matchAll(/verb === "([^"]+)"/g)].map((q) => q[1]), ...[...t.matchAll(/\[((?:"[^"]+",? ?)+)\]\.includes\(verb\)/g)].flatMap((q) => [...q[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]))],
+    phone = read("phone"),
+    from = phone.indexOf("export function phonePress"),
+    first = words(phone.slice(from, phone.indexOf('if (tel.app === "aile")', from)));
+  assert.ok(from > 0 && first.includes("app") && first.includes("konu"), first.join());
+  for (const f of ["family", "kids", "estate", "shop", "elden", "crew", "school", "work"]) for (const v of new Set(words(read(f)))) assert.ok(!first.includes(v), `${f}.ts waits for “${v}”, and ui/phone.ts takes it first`);
+});
