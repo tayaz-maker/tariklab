@@ -149,7 +149,7 @@ export function hostOf(w: World): string {
 }
 function invite(w: World, m: number): void {
   const p = w.player;
-  if (p.bills?.gun || (p.done.gunsor ?? -1e9) > dayOf(m) - 300 || dayOf(m) < 45) return;
+  if (p.bills?.gun || (p.done.gunsor ?? -1e9) > dayOf(m) - 400 || dayOf(m) < 45) return;
   const asker = ["muzeyyen", "sukran", "gulsum", "hacer"].map((id) => seat(w, id)).filter((n): n is Npc => !!n && (n.rel.player ?? 0) >= 24 && !!p.met[n.id]).sort((a, b) => (b.rel.player ?? 0) - (a.rel.player ?? 0))[0];
   if (!asker) return;
   p.done.gunsor = dayOf(m);

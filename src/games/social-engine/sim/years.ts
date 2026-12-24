@@ -12,6 +12,7 @@ import type { Pass, Stop } from "./pass.ts";
 import { moneyStop } from "./pass.ts";
 import { affairs, watch } from "./routine.ts";
 import { ageOf, momentAct, momentView, ownToAnswer, quietWay, risesOnPaper, shiftOnPaper } from "./career.ts";
+import { asBefore } from "./days.ts";
 import { lessonOnPaper } from "./school.ts";
 import { rentMinute } from "./player.ts";
 import { shopOnPaper } from "./shop.ts";
@@ -155,9 +156,11 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
   // the last lira has been spent: the days are lived again from here
   if (p.money + p.fin.bank < 5 && !out.length) out.push({ k: "hal", m, text: `Paran bitti: ${tl(p.money + p.fin.bank)}. Yılın gerisi böyle geçmez.` });
   if (!at) return out;
-  const own = at.k === "sinav" || at.k === "terfi" || at.k === "zam" || ownToAnswer(at),
-    // of the small things, one in a while: more would be the year itself
-    some = y.asked < 5 && m - y.from > (y.asked + 1) * 48 * DAY && hash(w.seed, dayOf(m), 6121) < 0.4 && !p.routine.quiet.includes(at.k === "takvim" ? "takvim" : "aile");
+  const own = at.k === "sinav" || at.k === "terfi" || at.k === "zam" || (ownToAnswer(at) && !(at.k === "takvim" && asBefore(w, at.id))),
+    // a seat at the gold day is offered once in more than a year, so it goes before the rest of the small things
+    seat = at.k === "para" && at.id === "gun",
+    // of those, one in a while: more would be the year itself
+    some = y.asked < 5 && !p.routine.quiet.includes(seat ? "para" : at.k === "takvim" ? "takvim" : "aile") && (seat || (m - y.from > (y.asked + 1) * 48 * DAY && hash(w.seed, dayOf(m), 6121) < 0.4));
   if (own || some) {
     if (!own) y.asked++;
     const v = momentView(w);
@@ -165,7 +168,7 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
   }
   const v = momentView(w),
     said = momentAct(w, quietWay(w));
-  if (v && said) y.said.push({ m, text: v.text, w: at.k === "para" ? 5 : at.id === "mahalle" ? 4 : at.id === "cocuk" ? 3 : at.id === "ara" || at.id === "es" ? 2 : 1 });
+  if (v && said) y.said.push({ m, text: v.text, w: at.k === "para" ? 5 : at.k === "takvim" ? (at.id === "hesap" ? 0 : 2) : at.id === "mahalle" ? 4 : at.id === "cocuk" ? 3 : at.id === "ara" || at.id === "es" ? 2 : 1 });
   if (y.said.length > 60) y.said.splice(0, 20);
   return out;
 }

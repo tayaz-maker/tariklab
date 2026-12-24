@@ -5,7 +5,8 @@
 import type { Cal, Kid, Kin, Look, Npc, World, YearBook } from "../core/types.ts";
 import { DAY, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
-import { level, r2, tl } from "../core/money.ts";
+import { r2, tl } from "../core/money.ts";
+import { level } from "../core/prices.ts";
 import { ablative, accusative, dative, genitive, locative } from "../core/suffix.ts";
 import { applesOn, dawn, feastFrom, feastOn, festsOn, muharremOn, ramadanOn, sunset } from "../core/season.ts";
 import { AIMS, AIM_ASK, AIM_MORE, CRIER, DAYS, TICKET, type Day } from "../world/days.ts";
@@ -271,7 +272,6 @@ export function dayAct(w: World, id: string, ok: boolean): string {
     else if (q[0] === "k") p.inv.erzak = (p.inv.erzak ?? 0) + v;
     else if (q[0] === "g") c.seker = v;
     else if (q[0] === "q") c.bilet += v;
-    else if (q[0] === "o") c.oruc = v;
     else if (q[0] === "t") {
       if (!w.paper) hold(w, "takvim", v);
     } else if (q[0] === "p") {
@@ -281,6 +281,7 @@ export function dayAct(w: World, id: string, ok: boolean): string {
       } else fromPurse(w, Math.min(-v, r2(p.money + p.fin.bank)), at.id === "bilet" ? "bahis" : "bayram");
     }
   }
+  if (at.id === "oruc" || at.id === "muharrem") Object.assign(c, { oruc: Number(/o(\d)/.exec(way[3])?.[1] ?? 0), tuttu: 0 }).f.karar = c.y;
   if (at.id === "ziyaret" && Number(id) === 0) for (const n of w.npcs) if (n.age >= 60 && p.met[n.id]) near(w, n.id, 3);
   if (at.id === "kapi") c.seker = 0;
   return said;
@@ -486,6 +487,8 @@ export function daysMinute(w: World, m: number): void {
 }
 /** Which of these is one's own to answer whatever else has been left to the character: what a year is for, and whether one fasts. */
 export const ownDay = (id: string): boolean => id === "hedef" || id === "oruc" || id === "hesap" || id === "muharrem";
+/** While a year is only told: whoever has said once whether they fast is not asked again, and the book of the year closes by itself. */
+export const asBefore = (w: World, id: string): boolean => id === "hesap" || ((id === "oruc" || id === "muharrem") && !!w.player.cal?.f.karar);
 /** What a calm person says to it: the fast as last year, and a year that is meant for the nearest thing. */
 export function calmDay(w: World): string | null {
   const at = w.player.career.at!;
