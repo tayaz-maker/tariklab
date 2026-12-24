@@ -109,7 +109,7 @@ function BookOnShelf({ game, index, open, after, near, drawn, last, pick }: { ga
   const { lang, t } = useLang();
   const { title, subtitle } = catalogEntry(lang, game.slug, game);
   return (
-    <li className="book" data-slug={game.slug} data-open={open || undefined} data-after={after || undefined} style={{ "--place": index } as CSSProperties}>
+    <li className="book" data-slug={game.slug} data-open={open || undefined} data-after={after || undefined} style={{ "--place": index, "--kitap": `kitap-${game.slug}` } as CSSProperties}>
       <GameLink game={game} open={open} pick={pick} label={t("portal.openGame", `${game.title} oyununu aç`, { title })}>
         <span className="book-body">
           <img className="book-spine" src={bookSpine(game.slug)} alt="" width={167} height={1100} draggable={false} decoding="async" />

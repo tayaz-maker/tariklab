@@ -30,8 +30,10 @@ import { makeKid } from "../sim/child.ts";
 import { POSTS } from "../world/jobs.ts";
 import { level } from "../core/prices.ts";
 import { board, walls } from "../sim/prices.ts";
+import { makeWheels } from "../sim/wheels.ts";
+import type { Wheels } from "../core/types.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -192,6 +194,34 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
     p.phone.plan = now + 12 * DAY;
     if (turn < 2) p.home = { kind: "kira", tier: 1, rent: 460, prop: null, since: now - Math.round((3 * 365.25 - 13) * DAY), f: turn ? { yil: 2, cik: now + 5 * DAY + 95 } : { yil: 2, ihtiyac: now + 8 * DAY } };
     else for (const id of ["hasan", "cemil"]) p.met[id] = { n: 1, day: 0, facts: 0, small: 0, news: 0 };
+  }
+  if (kind === "isli") {
+    // an envelope that is asked for, a drawer about to be opened, a hand who talks, and somebody who has been told to forget
+    const turn = Math.floor(seed / KINDS.length) % 3;
+    know(["nuri", "ferhat", "baris"], turn ? 20 : 66);
+    p.law.racon = 38;
+    p.law.charges = [{ k: "nitelikli", m: m - 5 * DAY, proof: 0.3 }, { k: "gasp", m: m - 9 * DAY, proof: 0.3, who: "nuri", sus: { how: turn ? "korku" : "rica", m: m - 9 * DAY, was: 0.85 } }];
+    p.law.arsiv = [{ k: "soygun", m: 0, proof: 0.6 }];
+    if (turn === 1) p.law.acil = m + 3 * DAY;
+    else p.law.hat = { since: m - 60 * DAY, paid: m + (turn ? 20 : 2) * DAY, said: 0, miss: 0 };
+    p.crew.hands.push({ id: "ferhat", sadik: 8, ucret: ABLE.ferhat.ucret, job: "bos", turf: "carsi", since: 0, usta: 0, out: 0, why: "", borc: 0, goz: 0 });
+    p.isler = { plan: null, now: null, sack: null, done: { pasaj: dayOf(m) - 5 }, last: dayOf(m) - 5, talk: { ids: ["ferhat"], until: dayOf(m) + 35, k: "nitelikli" }, news: { m: m + 60, text: "Pasajın kasası boşaltılmış." } };
+    p.money = 3000;
+  }
+  if (kind === "tekerlekli") {
+    // a letter about a number plate on its way, a car with the master, a door on the hill whose month is up, with or without the money for
+    // it; and one of them a week before the last Saturday of a month
+    const turn = Math.floor(seed / KINDS.length) % 3,
+      car = (id: number, more: Partial<Wheels>): void => void p.cars.push({ ...makeWheels(w, "araba", 60 + id, 11.6, "own", { tax: m + 200 * DAY }), id, ...more });
+    know(["baris"], 40);
+    car(1, turn === 2 ? { how: "stolen", iz: 0.6 } : {});
+    car(2, { usta: { k: ["boya:5", "tak:neon", "tak:ses"][turn], until: m + 5 * 60 }, towed: true });
+    car(3, { garaj: true, towed: true });
+    p.garaj = { until: m + (2 + turn) * DAY };
+    p.money = turn === 1 ? 40 : 2500;
+    p.fin.bank = turn === 1 ? 0 : 3000;
+    if (turn !== 2) p.law.plaka = { m: m + DAY + 140, id: 1, how: "own" };
+    if (turn === 0) p.cars.push({ ...makeWheels(w, "scooter", 40, 11.6, "rent", { until: m + 2 * DAY }), id: 4 });
   }
   if (kind === "bayramci") {
     // the days around a feast and the fair, the last nights of a year and the first of the next, or April and May; with friends to have a

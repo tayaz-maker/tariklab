@@ -40,8 +40,10 @@ class Blocks {
   }
 }
 
-function model(k: string, col: number, load: boolean): Blocks {
-  const paint = PAINT[col % PAINT.length];
+/** What has been done to a machine, as far as it can be seen: one letter each for bright rims, dark windows, a box of loudspeakers, short springs. */
+export const looksOf = (mod?: string[]): string => (mod?.length ? ["jant", "cam", "ses", "yay"].filter((q) => mod.includes(q)).map((q) => q[0]).join("") : "");
+function model(k: string, col: number, load: boolean, mod = ""): Blocks {
+  const paint = k === "ekip" ? c.white : PAINT[col % PAINT.length];
   if (k === "scooter") {
     const b = new Blocks(32, 11, 24);
     b.wheel(6, 5, 4, 2).wheel(26, 5, 4, 2);
@@ -64,8 +66,10 @@ function model(k: string, col: number, load: boolean): Blocks {
   const van = k === "panelvan",
     L = van ? 54 : 48,
     Wd = 23,
-    b = new Blocks(L, Wd, van ? 27 : 20),
-    body = van ? c.white : paint;
+    law = k === "ekip",
+    b = new Blocks(L, Wd, van ? 27 : law ? 23 : 20),
+    body = van ? c.white : paint,
+    glass = mod.includes("c") ? hex("#241c30") : c.glass;
   const sills = van ? 5 : 4;
   b.box(1, 1, sills, L - 2, Wd - 2, van ? 8 : 7, body).box(0, 2, sills + 1, L, Wd - 4, 4, dk(body, 0.5)).box(2, 0, sills, L - 4, Wd, 6, body);
   // rounded corners
@@ -74,22 +78,28 @@ function model(k: string, col: number, load: boolean): Blocks {
   if (van) {
     b.box(1, 1, 13, 37, Wd - 2, 12, body).box(2, 2, 25, 35, Wd - 4, 1, lt(body));
     b.box(38, 1, 13, 7, Wd - 2, 9, body).box(38, 2, 22, 5, Wd - 4, 1, body);
-    b.box(45, 2, 13, 2, Wd - 4, 6, c.glass).box(43, 2, 17, 2, Wd - 4, 5, c.glass).box(39, 1, 15, 5, 1, 6, c.glass).box(39, Wd - 2, 15, 5, 1, 6, c.glass);
+    b.box(45, 2, 13, 2, Wd - 4, 6, glass).box(43, 2, 17, 2, Wd - 4, 5, glass).box(39, 1, 15, 5, 1, 6, glass).box(39, Wd - 2, 15, 5, 1, 6, glass);
     // a stripe in the colour it was ordered in
     for (const v of [0, 1, Wd - 2, Wd - 1]) b.box(3, v, 11, 34, 1, 2, paint);
-    b.box(1, 3, 14, 1, Wd - 6, 6, c.glass);
+    b.box(1, 3, 14, 1, Wd - 6, 6, glass);
   } else {
     b.box(6, 2, 11, 26, Wd - 4, 8, body).box(7, 3, 19, 22, Wd - 6, 1, lt(body, 0.6));
     // windows all the way round, with the pillars left in
-    b.box(8, 2, 12, 10, 1, 5, c.glass).box(20, 2, 12, 10, 1, 5, c.glass).box(8, Wd - 3, 12, 10, 1, 5, c.glass).box(20, Wd - 3, 12, 10, 1, 5, c.glass);
-    b.box(32, 3, 11, 2, Wd - 6, 4, c.glass).box(30, 3, 14, 2, Wd - 6, 4, c.glass).box(5, 3, 12, 2, Wd - 6, 5, c.glass);
+    b.box(8, 2, 12, 10, 1, 5, glass).box(20, 2, 12, 10, 1, 5, glass).box(8, Wd - 3, 12, 10, 1, 5, glass).box(20, Wd - 3, 12, 10, 1, 5, glass);
+    b.box(32, 3, 11, 2, Wd - 6, 4, glass).box(30, 3, 14, 2, Wd - 6, 4, glass).box(5, 3, 12, 2, Wd - 6, 5, glass);
     b.box(19, 0, sills + 1, 1, 1, 6, dk(body, 1.4)).box(19, Wd - 1, sills + 1, 1, 1, 6, dk(body, 1.4)).box(16, 0, 9, 2, 1, 1, c.steel).box(16, Wd - 1, 9, 2, 1, 1, c.steel);
     b.box(28, 0, 12, 2, 2, 2, body).box(28, Wd - 2, 12, 2, 2, 2, body);
   }
   const lz = sills + 3;
   b.box(L - 1, 2, lz, 1, 4, 3, c.lamp).box(L - 1, Wd - 6, lz, 1, 4, 3, c.lamp).box(0, 2, lz, 1, 4, 3, c.rear).box(0, Wd - 6, lz, 1, 4, 3, c.rear);
   b.box(L - 1, 8, sills + 1, 1, Wd - 16, 3, c.white).box(0, 8, sills + 1, 1, Wd - 16, 3, c.white).box(L - 1, 7, lz, 1, Wd - 14, 1, c.dark);
-  for (const u of [10, L - 11]) b.wheel(u, 0, 4, 3).wheel(u, Wd - 3, 4, 3);
+  for (const u of [10, L - 11]) b.wheel(u, 0, 4, 3, mod.includes("j") ? hex("#ffd76a") : c.steel).wheel(u, Wd - 3, 4, 3, mod.includes("j") ? hex("#ffd76a") : c.steel);
+  if (law) {
+    // a blue band all the way round and two lights on the roof
+    for (const v of [0, Wd - 1]) b.box(2, v, sills + 3, L - 4, 1, 3, hex("#2f5fd0"));
+    b.box(0, 6, sills + 6, 1, Wd - 12, 1, hex("#2f5fd0")).box(15, 4, 20, 4, Wd - 8, 1, c.dark).box(15, 4, 21, 4, 6, 2, hex("#ff3a4a")).box(15, Wd - 10, 21, 4, 6, 2, hex("#3a7aff")).box(15, 10, 21, 4, Wd - 20, 2, c.white);
+  }
+  if (mod.includes("s") && !van) b.box(6, 5, 18, 5, Wd - 10, 2, c.dark).box(7, 7, 20, 2, 2, 1, hex("#ff4fa3")).box(7, Wd - 9, 20, 2, 2, 1, hex("#4fe3e0"));
   return b;
 }
 
@@ -144,12 +154,12 @@ export const turnOf = (a: number): number => ((Math.round((a / (Math.PI * 2)) * 
 const CUT: Record<string, number> = { scooter: 19, motor: 22 };
 
 /** A vehicle seen from this heading: whole, in two halves for a rider to sit between, and a bright line to go round it. */
-export function sight(k: string, col: number, a: number, load = false): Sight {
+export function sight(k: string, col: number, a: number, load = false, mod = ""): Sight {
   const turn = turnOf(a),
-    key = `${k}${col}${turn}${load}`;
+    key = `${k}${col}${turn}${load}${mod}`;
   let s = kept.get(key);
   if (!s) {
-    const b = model(k, col, load),
+    const b = model(k, col, load, mod),
       at = (turn / TURNS) * Math.PI * 2,
       all = view(b, at, 0, b.l),
       cut = CUT[k] ?? b.l,
@@ -183,11 +193,11 @@ export function still(k: string, col: number, a: number): { g: Pix; ox: number; 
 }
 
 /** How long and how wide it is on the ground, in picture pixels: for its shadow. */
-export const SIZE: Record<string, [number, number]> = { scooter: [16, 6], motor: [18, 6], araba: [25, 13], panelvan: [28, 13] };
+export const SIZE: Record<string, [number, number]> = { scooter: [16, 6], motor: [18, 6], araba: [25, 13], ekip: [25, 13], panelvan: [28, 13] };
 /** Where the rider sits, in pixels from the middle of the machine: along it, and up. */
 export const SEAT: Record<string, [number, number]> = { scooter: [-5, 9], motor: [-5, 8] };
 /** The headlamps, in pixels from the middle: along, half the distance between them, up. */
-export const LAMPS: Record<string, [number, number, number]> = { scooter: [9, 0, 14], motor: [12, 0, 14], araba: [23, 7, 8], panelvan: [26, 7, 9] };
+export const LAMPS: Record<string, [number, number, number]> = { scooter: [9, 0, 14], motor: [12, 0, 14], araba: [23, 7, 8], ekip: [23, 7, 8], panelvan: [26, 7, 9] };
 
 const beams = new Map<string, HTMLCanvasElement>();
 /** What a headlamp throws on the road: a wedge of light in bands with ragged edges, brightest near the lamp. */

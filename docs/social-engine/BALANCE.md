@@ -235,6 +235,53 @@ On iki tohum, ikişer yıl; aynı günler, dört ayrı huyla cevaplandı (2017 l
 
 Takvimden zengin olunmuyor, takvim yüzünden batılmıyor: en cömert yıl bir asgari ücret etmiyor. Yılbaşı bileti gerçek fiyatında (çeyrek ₺15, tam ₺60) ve uzun vadede kaybettiriyor. Bunlar `days.test.ts`'te sınanır: her sorunun bedava bir cevabı vardır, hiçbir cevap bir günde hayat değiştirmez, aynı tohum aynı günü getirir.
 
+## Kovalamaca (D7a)
+
+Öğleden sonra üçte, rastgele bir noktada başlayan 40'ar kovalamaca (aranma 20, Sokak 4). "Kör" rastgele kaçar, "akıllı" memurlardan uzaklaşır ve mahalleden çıkan yollara gider, "saklanan" gözden kaybolunca durur, "kurnaz" bir kez de ara sokağa dalar.
+
+| Neyle | Kör | Akıllı | Saklanan | Kurnaz | Ortanca süre |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Yaya | %30 | %30 | — | %40 | 14–17 sn |
+| Scooter | %48 | %70 | %45 | %70 | 13–22 sn |
+| Motor | %43 | %88 | %93 | %93 | 10–17 sn |
+| Araba | %15 | %55 | %57 | %68 | 12–18 sn |
+| Panelvan | %10 | %30 | %28 | %33 | 11–22 sn |
+
+Kaçıp yakalananın cezası 'Dur' diyeninkinin üç katına yakın, bir de dosya: kaçmak para kazandırmıyor, yalnız yakalanmamayı umduruyor.
+
+**Çalıntı araç ne getirir.** Parçacı iki haftada bir tane alır ve sağlam değerinin %8–12'sini verir. Gece yarısı sokakta duran araçlarla, levyeyle hesaplandı (12 tohum):
+
+| Sokak | Kilit tutar | Hep en pahalısını alırsa, ayda | Önüne geleni alırsa, ayda |
+| ---: | ---: | ---: | ---: |
+| 2 | %51 | ₺1.022 | ₺438 |
+| 4 | %62 | ₺1.242 | ₺532 |
+| 7 | %78 | ₺1.572 | ₺674 |
+| 10 | %92 | ₺1.843 | ₺790 |
+
+Asgari ücret o yıl ₺1.404. İlk yazılan fiyat (%15–22, haftada bir) usta bir hırsıza bunun dört beş katını veriyordu; yayından önce indirildi. Her tutmayan kilit bir dosya, her parçalanan aracın dörtte biri bir iz daha. Plaka ₺700'dür, araca olan ilgiyi üçte bire indirir ve parçacıda kendini ödemez.
+
+## Büyük iş (D7b)
+
+Yüz ellişer hayat; bütün nitelikler 4. "Hazırlıklı" üç saate de bakmış, iki adam ve üç alet almış, dolu geceyi beklemiş olandır; adamların payı (yüzde on yedişer) ve aletlerin ₺575'i düşülmüştür. "Kör" levyesini alıp gidendir. Peşine düşülenlerin yarısı kurtuluyor sayıldı; gün, dosyanın mahkemeye varma ve mahkûmiyet ihtimaliyle çarpılmıştır.
+
+| Yer | Yol | Hazırlıklı: eline geçen | içeride geçecek gün | peşine düşülen | Kör: eline geçen | gün | peşine düşülen |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pasajın kasası | gece, sessizce | ₺2.134 | 1,8 | %5 | ₺470 | 6,3 | %25 |
+| Pasajın kasası | gündüz, kılıkla | ₺1.954 | 2,5 | %5 | ₺437 | 10,0 | %47 |
+| Pasajın kasası | kapanışta, sesli | ₺2.613 | 7,9 | %40 | ₺656 | 12,1 | %57 |
+| Galerinin kasası | gece, sessizce | ₺3.162 | 1,8 | %5 | ₺728 | 6,3 | %25 |
+| Galerinin kasası | gündüz, kılıkla | ₺2.953 | 2,5 | %5 | ₺722 | 10,0 | %47 |
+| Galerinin kasası | kapanışta, sesli | ₺3.902 | 7,7 | %39 | ₺1.011 | 12,1 | %57 |
+| Ferdi'nin deposu | gece, sessizce | ₺2.435 | 0,0 | %0 | ₺537 | 0,0 | %0 |
+| Ferdi'nin deposu | gündüz, kılıkla | ₺2.313 | 0,0 | %0 | ₺493 | 0,0 | %0 |
+| Ferdi'nin deposu | kapanışta, sesli | ₺3.763 | 0,0 | %0 | ₺674 | 0,0 | %0 |
+
+Hazırlık parayı dört beş katına çıkarıyor, sessiz yollarda yatılacak günü üçte birin altına indiriyor. Sesli yol en çok kazandıran, en çok yatırandır. Ferdi polise gitmez; onun bedeli köşelere gelen baskındır (sesli girilirse öfkesi iki kat büyür).
+
+**Bir geçim yolu mu?** Hayır. İki iş arasında yirmi bir gün, aynı yere dört ay var. Üçünü de hazırlıklı ve sessiz yapan, dolu geceleri kaçırmayan biri dört ayda ₺7.700, yani ayda ₺1.930 alır ve dört gün yatar; hep sesli giren ayda ₺2.570 alır, on altı gün yatar. O yılın asgari ücreti ₺1.404.
+
+**Gündüz soygunu** hiçbir hesaba uymaz: sekiz esnafta otuz beş kasa denendi, ortalaması ₺188, onda dokuzu ₺300'ün altında. Yarısında kapıda siren var, her birinde adı olan bir tanık; beklenen ceza on iki gün.
+
 ## Askerlik
 
 Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):

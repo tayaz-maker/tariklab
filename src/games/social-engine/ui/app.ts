@@ -18,6 +18,9 @@ import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/ferry.ts";
 import { BUCKET, LANDLORD, dative, findTarget, interact, talkChoose, talkEnd, talkStart, type Target } from "../sim/player.ts";
 import { yearLines } from "../sim/days.ts";
+import { chaseNow, pullOver } from "../sim/chase.ts";
+import { tablePic } from "./caper.ts";
+import { meetNow } from "../sim/garage.ts";
 import { FAITHS, ORIGINS, PEOPLE, RENT, WOMEN } from "../world/people.ts";
 import { type Lead, type Need, leadOf, leadOpts, needOf } from "../sim/guide.ts";
 import { openingStart } from "../sim/opening.ts";
@@ -352,7 +355,7 @@ function tapWorld(w: World, tx: number, ty: number): void {
   const inside = venueAt(p.x, p.y),
     b = BUILDINGS.find((q) => tx >= q.x0 && tx < q.x1 && ty >= q.y0 - q.floors * 0.9 && ty < q.y1);
   if (!b || (inside && inside.id === b.id)) {
-    for (const s of SERVICES) offer(s.x, s.y);
+    for (const s of SERVICES) if (s.id !== "bulusma" || (allHere() && meetNow(minuteOf(w)))) offer(s.x, s.y);
     for (const id in SPOTS) if (/^(bench|teaOut|teaIn|lok|home|bed|cook|fish)$/.test(SPOTS[id].t) && !w.spots[id]) offer(SPOTS[id].x, SPOTS[id].y);
   }
   if (spot) {
@@ -691,7 +694,7 @@ function frame(now: number): void {
     return void requestAnimationFrame(frame);
   }
   audio.update(w, mode === "play" && !paused, now);
-  audio.engine(wheel && !paused && !w.over ? wheel.k : null, wheel ? wheel.v / KINDS[wheel.k].top : 0, now);
+  audio.engine(wheel && !paused && !w.over ? wheel.k : null, wheel ? wheel.v / KINDS[wheel.k].top : 0, now, wheel?.mod);
   if (mode === "play") {
     if (now - lastHud > 120) {
       lastHud = now;
@@ -875,6 +878,18 @@ function hud(w: World, now: number): void {
     $("dash-cond").style.transform = `scaleX(${Math.max(0.02, c.cond / 100).toFixed(2)})`;
     $("dash-cond").classList.toggle("low", c.cond < 35);
   }
+  // somebody in uniform behind one: how many, whether they see, and how long it will take them to forget
+  const after = allHere() ? chaseNow(w) : null;
+  $("chase").hidden = !after || !!w.convo;
+  document.body.toggleAttribute("data-chase", !!after);
+  if (after) {
+    $("chase").classList.toggle("seen", after.seen);
+    const said = after.hand > 0.12 ? "Yetişiyorlar" : after.seen ? "Görüyorlar" : "Arıyorlar";
+    if ($("chase-word").textContent !== said) $("chase-word").textContent = said;
+    const what = `${"★".repeat(after.stars)}${after.legs ? ` · ${after.legs} memur yaya` : ""}`;
+    if ($("chase-who").textContent !== what) $("chase-who").textContent = what;
+    $("chase-bar").style.transform = `scaleX(${Math.max(0.02, after.hand > 0.12 ? after.hand : after.part).toFixed(2)})`;
+  }
   // how to walk, shown until it has been done once
   const teach = !p.done.adim && !p.routine.on && !c && !w.convo && !panel && !p.sleepUntil && !w.fight && $("toast").hidden;
   $("coach").hidden = !teach;
@@ -975,7 +990,7 @@ const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
-  gun: "Altın günündesin…", takvim: "Kalabalığın içindesin…", hekim: "Köşe Han'dasın…", tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
+  kacis: "Yol seni götürüyor…", kesif: "Etrafa bakıyorsun, etraf da sana…", gun: "Altın günündesin…", takvim: "Kalabalığın içindesin…", hekim: "Köşe Han'dasın…", tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
 };
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
@@ -1000,6 +1015,9 @@ function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "cook") return { icon: "pisir", verb: "Pişir", of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "job") return { icon: "is", verb: t.label.split(" · ")[0].replace(/^(Paketi |Eşyaları |Teslim )/, "").replace(/^./, (x) => x.toLocaleUpperCase("tr")), of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "dolap") return { icon: "dolap", verb: "Giyin", of: touching() ? "dolap" : t.label };
+  if (t.id === "isbasi" || t.id === "kesif") return { icon: t.id === "kesif" ? "mercek" : "gece", verb: t.id === "kesif" ? "Bak" : "Gir", of: touching() ? (t.id === "kesif" ? "etrafa" : "işe başla") : t.label };
+  if (t.kind === "use" && t.id === "dal") return { icon: "git", verb: "Dal", of: touching() ? t.label.split(" · ")[1] : t.label };
+  if (t.kind === "use" && t.id === "garaj") return { icon: "kilit", verb: "Garaj", of: touching() ? "içeri" : t.label };
   if (t.kind === "use") return { icon: "koltuk", verb: touching() ? t.label.split(" ").pop()!.replace(/^./, (x) => x.toLocaleUpperCase("tr")) : "Kullan", of: touching() ? t.label.split(" ").slice(0, -1).join(" ") : t.label };
   if (t.kind === "wheels") return { icon: "arac", verb: "Bin", of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "steal") return { icon: "cal", verb: "Zorla", of: touching() ? t.label.split(" · ")[0] : t.label };
@@ -1008,11 +1026,11 @@ function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.id.startsWith("yer:")) return { icon: "dukkan", verb: "Bak", of: touching() ? "boş dükkân" : t.label };
   if (t.id.startsWith("mulk:")) return { icon: "hayat", verb: "Oku", of: touching() ? "satılık, kiralık" : t.label };
   if (t.id === "dukkan") return { icon: "defter", verb: "Defter", of: touching() ? "dükkânın" : t.label };
-  const svcDeed: Record<string, [string, string]> = { benzin: ["benzin", "Benzin"], kiralik: ["arac", "Kirala"], galeri: ["arac", "Gir"], giyim: ["dolap", "Gir"], mobilya: ["koltuk", "Gir"], terzi: ["dolap", "Gir"], berber: ["otur", "Otur"], atm: ["atm", "ATM"], tramvay: ["bin", "Bin"], keten: ["cal", "Çal"], halisaha: ["hedef", "Git"], kose: ["tayfa", "Köşe"] };
+  const svcDeed: Record<string, [string, string]> = { benzin: ["benzin", "Benzin"], kiralik: ["arac", "Kirala"], galeri: ["arac", "Gir"], kaporta: ["arac", "Gir"], garaj: ["kilit", "Garaj"], bulusma: ["arac", "Karış"], giyim: ["dolap", "Gir"], mobilya: ["koltuk", "Gir"], terzi: ["dolap", "Gir"], berber: ["otur", "Otur"], atm: ["atm", "ATM"], tramvay: ["bin", "Bin"], keten: ["cal", "Çal"], halisaha: ["hedef", "Git"], kose: ["tayfa", "Köşe"] };
   const [ic, verb] = svcDeed[t.id] ?? ["gir", "Gir"];
   return { icon: ic, verb, of: touching() ? (SVC_SHORT[t.id] ?? "") : t.label };
 }
-const SVC_SHORT: Record<string, string> = { pasaj: "Sahaf Pasajı", eczane: "Eczane", keten: "arka kapı", gece: "Yıldız Pavyon", kahve: "Kıraathane", karakol: "Karakol", ibadet: "Cami", hamam: "Çifte Hamam", muhtar: "Muhtarlık", halisaha: "halı saha", tramvay: "tramvaya", kiralik: "scooter", galeri: "Oto Galeri", benzin: "pompa", giyim: "Değirmen Giyim", mobilya: "Tepe Mobilya", terzi: "Terzi Arif", berber: "Berber Cemil", kose: "kimin?", "yer:selvi": "boş dükkân", "yer:cinar": "boş dükkân", "yer:kosk": "boş dükkân", dukkan: "dükkânın" };
+const SVC_SHORT: Record<string, string> = { pasaj: "Sahaf Pasajı", eczane: "Eczane", keten: "arka kapı", gece: "Yıldız Pavyon", kahve: "Kıraathane", karakol: "Karakol", ibadet: "Cami", hamam: "Çifte Hamam", muhtar: "Muhtarlık", halisaha: "halı saha", tramvay: "tramvaya", kiralik: "scooter", galeri: "Oto Galeri", kaporta: "kaportacı", garaj: "kepenk", bulusma: "buluşmaya", benzin: "pompa", giyim: "Değirmen Giyim", mobilya: "Tepe Mobilya", terzi: "Terzi Arif", berber: "Berber Cemil", kose: "kimin?", "yer:selvi": "boş dükkân", "yer:cinar": "boş dükkân", "yer:kosk": "boş dükkân", dukkan: "dükkânın" };
 const touching = (): boolean => document.body.hasAttribute("data-touch");
 function setIcon(el: HTMLElement, name: string): void {
   if (el.dataset.n === name) return;
@@ -1038,6 +1056,8 @@ const mapMarks = (w: World): Mark[] => {
     out.push({ x: n.x, y: n.y, col: "#5fd07a", pic });
   }
   for (const c of w.player.cars) if (!c.towed && c.id !== w.player.on) out.push({ x: c.x, y: c.y, col: "#4fe3e0", pic: iconCanvas("arac") });
+  // red and blue, turn about, wherever one of them is
+  w.chase?.units.forEach((u, i) => out.push({ x: u.x, y: u.y, col: (Math.floor(performance.now() / 180) + i) % 2 ? "#ff3a4a" : "#4a7aff" }));
   if (lead?.at) out.push({ x: lead.at[0], y: lead.at[1], col: "#ffc93f", goal: true });
   return out;
 };
@@ -1405,12 +1425,12 @@ function counterPage(w: World): [string, boolean] {
     needs = v.groups.some((g) => g.actions.some((a) => a.amount)),
     table = (rows: [string, string][]) => (rows.length ? `<div class="rows">${rows.map(([k, val]) => `<div><span>${esc(k)}</span><b>${esc(val)}</b></div>`).join("")}</div>` : "");
   return [
-    `<h2>${esc(v.title)}</h2><p>${esc(v.sub)}</p>
+    `<h2>${esc(v.title)}</h2><p>${esc(v.sub)}</p>${svc.id === "masa" ? `<img class="masa" alt="" src="${tablePic(w)}" />` : ""}
       ${svc.msg ? `<p class="said" role="status">${esc(svc.msg)}</p>` : ""}
       ${table(v.lines)}
       ${v.closed ? `<p class="shut">${esc(v.closed)}</p>` : ""}
       ${needs ? `<label class="field amount">Tutar ya da miktar<input id="svc-amount" inputmode="decimal" autocomplete="off" placeholder="örn. 250" value="${esc(svc.amount)}" /></label>` : ""}
-      ${v.groups.map((g) => `${g.title ? `<h3>${esc(g.title)}</h3>` : ""}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${withOdds(a.label)}${a.amount ? ` <small>${esc(a.amount)}</small>` : ""}${a.off ? ` <small>${ware(w, svc.id, a.id) ? "" : "· "}${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
+      ${v.groups.map((g) => `${g.title ? `<h3>${esc(g.title)}</h3>` : ""}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${withOdds(a.label)}${a.amount ?? a.not ? ` <small>${esc(a.amount ?? a.not ?? "")}</small>` : ""}${a.off ? ` <small>${ware(w, svc.id, a.id) ? "" : "· "}${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
     needs,
   ];
 }
@@ -1619,6 +1639,8 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Telefon</h3><p><b>T</b> ile açılır. Selamlaştığın insanlardan numara istersin; sonra arar, nerede olduklarını sorar, çaya çağırırsın. Verdiğin sözü tut: karşındaki gerçekten gidip bekler. <b>İş Kapısı</b>'na gün boyu iş düşer: yakın paketler yürüyerek, kurye işleri tekerlekle, nakliye arabayla. <b>Bankam</b>'dan kira gönderilir.</p>
       <h3>Elden</h3><p>Telefondaki <b>Elden</b>, komşuların elden çıkardıkları. Beğendiğine <b>Git, gör</b> de: sokaktaysa yanına, evdeyse zilini çalmaya gidersin. İyice bak, kusurunu bul, pazarlığını yap. Evde onar, ilana koy; alıcı mesaj atar, söz verdiğini götürürsün. Kusurunu saklarsan duyulur. Salı pazarında örtü de serebilirsin.</p>
       <h3>Tekerlek</h3><p>Rıhtımda günlük scooter kiralanır; Yokuş Oto Galeri satar, tamir eder. Aracın yanında <b>E</b> bindirir, durunca <b>E</b> indirir; <b>WASD</b> ya da çubukla gideceğin yönü gösterirsin, <b>boşluk</b> kornadır. Yağmurda ve karda kayar, benzini biter (pompa Tulumba Sokak'ın ağzında), yayaya çarparsa hayat değişir. Ehliyetin yoksa polise görünme.</p>
+      <h3>Peşindekiler, kaporta, garaj</h3><p>Gaza basıp kaçana ekip otosu takılır. Üstteki şerit seni görüp görmediklerini söyler: gözden kaybolduğun her an çubuk dolar, dolunca vazgeçerler. Köşe dön, kalabalığa karış, bir kapıdan gir, üstünü değiştir; tekerleğin varsa yokuştan, ana caddeden ya da sahilden çık git. Kimse bakmazken <b>Ara sokağa dal</b> bir kez denenir. <b>Dur</b> diyenin cezası üçte bire iner; okunan plaka ertesi sabah mektup olur. Tulumba Kaporta boyar, donatır. Han Garajları'nda aylık bir kapın olur: içerideki araç çalınmaz, çekilmez, aranmaz. Ayın son cumartesisi 22:00'de sahilin doğu ucunda araç buluşması var.</p>
+      <h3>Büyük iş, tanık, komiser</h3><p>Adın duyulunca (racon 12) Defter › Cep › <b>Karanlık işler</b>'den sofrayı kurarsın: bir yer seçilir, kapısına üç ayrı saatte gidilip <b>Etrafa bak</b> denir, yanına adam ve bir gecelik alet alınır. Bakmadan giden kör gider. İçeride her şey sırayla gelir; gürültü yükselirse siren de gelir, çanta ancak peşindekiler vazgeçince senindir. Gören varsa dosyada adı yazar: yanına git, konuş. Kimse sonsuza kadar susmaz. Suçun bedeli gün ile ödenir; en çok kazandıran iş, yapılmayandır.</p>
       <h3>Ev ve üst baş</h3><p>Eşyayı telefondan ya da Tepe Mobilya'dan alırsın; ertesi sabah kutuyla gelir, evdeyken <b>Evi düzenle</b> ile yerleştirirsin. Güzel ev iyi uyku, mutlu misafir ve bazen hırsız demektir. Kıyafet Değirmen Giyim'de, takım elbise Terzi Arif'te, saç Berber Cemil'de; dolabın başında <b>E</b> üstünü değiştirir. Şık giyinene kapılar açılır, sokağın adamına sokak; işlediğin suçtan sonra üstünü değiştirmek de bir fikir.</p>
       <h3>Harita</h3><p>Köşedeki küçük haritaya dokun ya da <b>M</b>'ye bas: bütün mahalle açılır. Bir yere dokununca oraya yürürsün.</p>
       <h3>Defter</h3><p><b>J</b> ile açılır; altı sayfası var: Bugün, Ben, Yetenek, Cep, Hayat, Mahalle. <b>C</b> doğrudan Cep'i, <b>H</b> Hayat'ı, <b>K</b> Yetenek'i açar.</p>
@@ -1810,7 +1832,7 @@ $("panel").addEventListener("click", (e) => {
       if (diff) floats.push({ text: `${diff > 0 ? "+" : "−"}${tl(Math.abs(diff))}`, x: world.player.x, y: world.player.y, born: now, col: diff > 0 ? "#9be7a8" : "#ffd27a" });
       // whatever takes the player away for a while (a tram ride, a match, the bath-house, a cell) happens out in the
       // world, not at a counter: close the panel and say what happened in a toast
-      if (world.fight) closePanel();
+      if (world.fight || world.player.career.at?.k === "isbasi") closePanel(); // what comes next has a page of its own
       else if (world.player.held && world.player.held !== away) {
         world.toast = { text: said, tick: world.tick };
         closePanel();
@@ -2023,6 +2045,11 @@ let pinged = -1,
   pingUntil = 0,
   pingFrom = "",
   callAt = 0;
+$("chase-stop").onclick = () => {
+  if (!world?.chase || world.convo) return;
+  const said = pullOver(world);
+  if (said) world.toast = { text: said, tick: world.tick };
+};
 $("horn").addEventListener("pointerdown", (e) => {
   e.preventDefault();
   if (world) honk(world);

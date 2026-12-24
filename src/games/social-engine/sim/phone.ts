@@ -34,12 +34,16 @@ import { spend } from "./purse.ts";
 import { owedFor, payBill } from "./bills.ts";
 import { payCard, takeCard } from "./card.ts";
 import { stopBes } from "./nest.ts";
+import { showpiece } from "./garage.ts";
+import { lineAnswer } from "./witness.ts";
+import { RIDE } from "../world/garage.ts";
+import { allHere } from "../core/late.ts";
 
 export const PLAN = { price: 25, days: 30 };
 /** Who writes besides the neighbours. */
 export const OFFICES: Record<string, { name: string; pic: string }> = {
   gsm: { name: "Daram Cell", pic: "telefon" }, banka: { name: "Daramcık Bankası", pic: "atm" }, is: { name: "İş Kapısı", pic: "is" }, galeri: { name: "Yokuş Oto Galeri", pic: "arac" },
-  kiralik: { name: "Rasim · Kiralık Scooter", pic: "arac" }, karakol: { name: "Polis Merkezi", pic: "polis" }, kurs: { name: "Selvili Sürücü Kursu", pic: "arac" }, alici: { name: "0532 ··· 41 17", pic: "kisi" },
+  kiralik: { name: "Rasim · Kiralık Scooter", pic: "arac" }, karakol: { name: "Polis Merkezi", pic: "polis" }, usta: { name: "Selami Usta · Kaporta", pic: "arac" }, garaj: { name: "Han Garajları", pic: "kilit" }, kurs: { name: "Selvili Sürücü Kursu", pic: "arac" }, alici: { name: "0532 ··· 41 17", pic: "kisi" },
   gazete: { name: "Daramcık Postası", pic: "haber" }, okul: { name: "Öğrenci İşleri", pic: "defter" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
   gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
   toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" }, kiraci: { name: "Kiracın", pic: "anahtar" }, memleket: { name: "Memleket", pic: "aile" },
@@ -148,6 +152,10 @@ export function answer(w: World, id: number, optId: string): string {
     if (got[2] > 0) bump(p, "sosyallik", 0.2);
     text(w, q.from, got[1], { read: true });
     return "";
+  }
+  if (q.kind === "hat") {
+    close();
+    return lineAnswer(w, q, optId);
   }
   if (q.kind === "cuma") {
     close();
@@ -843,7 +851,7 @@ function chatter(w: World, m: number): void {
     ph = p.phone,
     list = pals(w, 6).filter((n) => (ph.rang[`${n.id}:yaz`] ?? -9) < dayOf(m) - 1 && !ph.meets.some((t) => t.who === n.id));
   if (!list.length || ph.msgs.filter((q) => q.opts && !q.mine && (q.until ?? 0) > m).length >= 3) return;
-  if (rnd2(w) > 0.012 + Math.min(12, list.length) * 0.0022) return;
+  if (rnd2(w) > 0.012 + Math.min(12, list.length) * 0.0022 + (allHere() && showpiece(p) ? 0.005 : 0)) return;
   const n = pick2(w, list),
     r = n.rel.player ?? 0,
     roll = rnd2(w),
@@ -866,7 +874,7 @@ function chatter(w: World, m: number): void {
       ph.f.invited = dayOf(m); // two invitations in a day would be one too many
       const day = dayOf(at) > dayOf(m),
         when_ = whenWord(w, at),
-        words = day ? pick2(w, INVITE_DAY[y]).replace("{w}", when_).replace("{W}", when_.replace(/^./, (c) => c.toLocaleUpperCase("tr"))) : say1(w, n, INVITE).replace("{t}", clockText(at)).replace("{a}", atTime(clockText(at)));
+        words = !day && y === "genc" && allHere() && showpiece(p) && rnd2(w) < 0.6 ? pick2(w, RIDE).replace("{a}", atTime(clockText(at))) : day ? pick2(w, INVITE_DAY[y]).replace("{w}", when_).replace("{W}", when_.replace(/^./, (c) => c.toLocaleUpperCase("tr"))) : say1(w, n, INVITE).replace("{t}", clockText(at)).replace("{a}", atTime(clockText(at)));
       return void text(w, n.id, words, { kind: "davet", n: at, opts: [{ id: "gel", label: "Gelirim" }, { id: "karsi", label: "Başka zaman olsa?" }, { id: "yok", label: day ? "Bu hafta olmaz" : "Bugün olmaz" }], until: at - (day ? 120 : 20) });
     }
   }

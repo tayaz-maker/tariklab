@@ -3125,6 +3125,16 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **How:** all branches were merged into `yayin/toplu` with their history and sent once, so that ten pieces cost one build at Cloudflare. The pieces touch different games; what they share is this ledger, the asset register, the shelves of the home page and the list of pinned files (now `scripts/pinned-files.json`).
 - Native follow-up: as said in the single entries.
 
+## 2026-12-24 — SOCIAL ENGINE: somebody behind one (package D7a)
+
+- **What:** whoever drives off when told to stop is followed: a patrol car that keeps to the roads, officers on foot, a strip over the street that says whether they see one and how long they will look. Corners, crowds, doors, alleys, other clothes, a garage and three roads out of the district get one away; a number plate that was read is a letter in the morning. A workshop paints cars, fits seven things to them, changes plates and takes stolen ones apart, one a fortnight; three garage doors for rent; a car meet on the last Saturday of the month.
+- **Where:** the street; three new counters (Tulumba Kaporta, Han Garajları, the east end of the quay that one night); the telephone's page "Araç"; the agenda; a new paragraph on the help page.
+- **Also:** a loud exhaust at night wakes the neighbours; a car people turn round for is asked after by the young ones and looked at longer at the roadside.
+- **Unchanged:** the look, the save version (11); a life in which nobody runs goes as it did.
+- **Limits kept:** nothing here teaches a method; running costs more than stopping, and what was running is on file.
+- **Proof:** `tests/chase.test.ts`, `tests/garage.test.ts`, `scripts/social-engine/chase.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
+
 ## 2026-12-24 — A new mark: the golden T
 
 - **What:** the T cut from gold, drawn by the owner, takes the place of the T in the green box. It stands free in the bar of the home page and of Sources (30 px on a desk, 20 px on a phone, where a sturdier cut is used) and leads home; the word TARIKLAB beside it is gone there. The browser's tab, the app icons and the manifest show it on black.
@@ -3133,3 +3143,21 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** shelves, books, colours, texts, every game and save.
 - **Proof:** `scripts/brand-logo.test.mjs`, `scripts/portal-kitaplar.test.mjs`.
 - Native follow-up: yes (the icon and the mark of the app).
+
+## 2026-12-24 — The books walk to Sources and back
+
+- **What:** pressing Kaynaklar at the foot of the home page takes all ten books from their two shelves and gathers them on the one shelf of Sources; the cover that is out turns its back to the reader on the way. Oyunlar, the golden T and the browser's back button play it the other way round. It takes about one second.
+- **How:** `public/brand/gecis.css` is loaded by both pages; the browser itself carries the pictures (view transitions between two documents). No script draws anything. A browser that cannot do that lets the books slide into the shelf of Sources.
+- **Not over games:** a game opened from Sources starts at once, as before. Whoever asked the system for less motion sees no movement.
+- **Changed with it:** the row of spines on Sources is written in the page instead of being built by a script, in the order of the home shelves.
+- **Proof:** `scripts/portal-kitaplar.test.mjs`; both ways, back button, Turkish, English and Polish, at 1440x800, 390x664 and 844x340 in Chrome and in Safari's engine.
+- Native follow-up: optional (the same movement between the two screens).
+
+## 2026-12-24 — SOCIAL ENGINE: a job from the kitchen table on (package D7b)
+
+- **What:** three places and three ways in, looked at beforehand at three hours of the day; hands and things for one night; what happens inside comes one thing after another, against a clock, a noise and a bag; the bag is one's own only when nobody is behind one any more. A till in broad daylight, with six natures behind the counter. Whoever saw something is a name in the file and can be talked to in four ways. The commissioner: a word now and then, an envelope, a distance, and a drawer that opens when the line is cut.
+- **Where:** Defter › Cep › Karanlık işler ("Sofrayı kur"), the doors of the three places, any counter with goods on it, the conversations of whoever saw it and of Komiser Kenan; a new paragraph on the help page.
+- **Limits kept:** nothing tells how anything is opened, carried or hidden. Every job is on file, three weeks have to pass between two of them, and one that was not thought over is worth less than the days it costs.
+- **Unchanged:** the look, the save version (11); a life that never sits down at that table goes as it did.
+- **Proof:** `tests/caper.test.ts`, `tests/witness.test.ts`, `scripts/social-engine/caper.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.

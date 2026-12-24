@@ -99,6 +99,17 @@ button.clock { margin: 0; background: none; color: var(--paper); text-align: lef
 .bag b { color: var(--paper); }
 .bag .warn { color: #ffb36b; font-weight: 700; }
 .side { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+/* somebody in uniform behind one: the rest of what stands there can wait */
+body[data-chase] .side > :not(#chase), body[data-chase] .feed { display: none; }
+.chase { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; width: 236px; padding: 2px 6px 4px 8px; color: #ffd98a; }
+.chase span { display: grid; min-width: 0; }
+.chase b { font-size: 16px; line-height: 1.2; }
+.chase small { color: var(--gold); font-size: 12px; font-weight: 700; }
+.chase .gauge { grid-column: 1; }
+.chase .gauge u { background: linear-gradient(180deg, #ffe9a8 0 34%, var(--gold) 34%); transition: transform 0.15s linear; }
+.chase.seen { color: #ffd3d9; border-image-source: var(--f-red); }
+.chase.seen .gauge u { background: linear-gradient(180deg, #ffb3bd 0 34%, var(--red) 34%); }
+.chase .btn { grid-column: 2; grid-row: 1 / span 2; min-height: 44px; min-width: 62px; }
 .goal { padding: 1px 8px 3px; font-size: 14px; font-weight: 600; }
 .goal small { display: block; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; font-size: 11px; font-weight: 800; }
 button.goal { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; background: none; color: var(--paper); text-align: left; line-height: 1.3; transition: transform 90ms ease-out; }
@@ -1107,6 +1118,14 @@ body[data-touch] .tezgah { bottom: max(14px, var(--sab)); }
 .mirascilar b { display: block; font-size: 16.5px; font-weight: 800; }
 .mirascilar small { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
 .mirascilar button.primary small { color: #5a3a10; }
+.masa { display: block; width: 100%; aspect-ratio: 176 / 70; image-rendering: pixelated; margin: 2px 0 8px; }
+/* how loud it is, how long it has been, how full the bag */
+.an-cubuk { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 0 0 10px; }
+.an-cubuk span { display: grid; gap: 3px; min-width: 0; }
+.an-cubuk b { font-size: 12.5px; color: var(--muted); }
+.an-cubuk u { background: var(--cyan); }
+.an-cubuk .hot u { background: linear-gradient(180deg, #ffb3bd 0 34%, var(--red) 34%); }
+.an-cubuk .gold u { background: linear-gradient(180deg, #ffe9a8 0 34%, var(--gold) 34%); }
 .an-sahne { position: relative; overflow: hidden; margin: 4px 0 10px; aspect-ratio: 176 / 70; background: var(--hole); }
 /* four pictures cut from one strip, one upon the other, seen in turn */
 .an-sahne i { position: absolute; inset: 0; background-image: var(--kare); background-size: 400% 100%; image-rendering: pixelated; opacity: 0; animation: sahne 1.4s steps(1) infinite; }

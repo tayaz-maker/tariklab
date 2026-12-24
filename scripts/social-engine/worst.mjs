@@ -11,7 +11,7 @@ import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
-export const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han".split(" ");
+export const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han".split(" ");
 export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk"];
 export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
 
@@ -66,6 +66,17 @@ export const LIVES = {
     p.law.charges = "yankesici tezgah darp soygun harac gasp ticaret madde silah rusvet arac trafik kacak calinti".split(" ").map((k, i) => ({ k, m: m - i * 1000, proof: 0.9 }));
     for (const id of ids.slice(0, 12)) p.law.rackets[id] = m + 100;
     p.cars = ["scooter", "motor", "araba", "panelvan", "araba", "motor"].map((k, i) => ({ id: 70 + i, k, x: 20 + i * 3, y: 22, a: 0, v: 0, fuel: 1, cond: 100, col: i, how: ["own", "own", "own", "own", "stolen", "rent"][i], tax: m + 1000, until: m + 5000, lock: true, ...(i === 2 ? { sale: { ask: 1234567, since: m } } : {}), ...(i === 3 ? { towed: true } : {}) }));
+    // everything on one, one with the master, one behind a door, one before each of the three places where there is something to do with it
+    const all = ["jant", "yazilim", "egzoz", "yay", "cam", "ses", "neon", "plaka"];
+    Object.assign(p.cars[2], { x: 66.8, y: 7.6, mod: all });
+    Object.assign(p.cars[3], { towed: true, usta: { k: "tak:ses", until: m + 9000 } });
+    Object.assign(p.cars[4], { towed: true, garaj: true, mod: all, iz: 1 });
+    Object.assign(p.cars[0], { x: 84, y: 7.4 });
+    p.garaj = { until: m + 30 * 1440 };
+    // a table with everything on it, somebody who saw each thing, a drawer and a line
+    p.isler = { plan: { k: "ambar", since: 0, facts: ["giris", "saat", "icerisi"], kit: ["yelek", "telsiz", "minibus"], hands: [], style: "kilik", seen: 9, worn: "", day: 0 }, now: null, sack: null, done: {}, last: -1e9, talk: null, news: null };
+    p.law.charges = p.law.charges.map((c, i) => ({ ...c, who: ids[i], ...(i % 2 ? { sus: { how: ["rica", "borc", "korku", "yol"][(i >> 1) % 4], m, was: 0.9 } } : {}) }));
+    p.law.hat = { since: 0, paid: m + 90000, said: 0, miss: 0 };
     p.licence = { st: 3, at: 0 };
     p.house.box = ["tv", "kanepe", "akvaryum", "hali", "pikap", "bitki", "lamba"];
     p.house.orders = [{ k: "tv", m: m + 900 }, { k: "bitki", m: m + 900 }];
@@ -144,6 +155,9 @@ export const LIVES = {
     p.elden.ads = [];
     p.elden.items = [];
     p.cars = [];
+    delete p.garaj;
+    delete p.isler;
+    delete p.law.hat;
     p.inv = {};
     delete p.yil;
     delete p.cal;

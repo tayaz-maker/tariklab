@@ -7,6 +7,17 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/brand/yazi/kapi-a.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/brand/yazi/yazi.css" />
+    <link rel="stylesheet" href="/brand/gecis.css" />
+    <!-- The page is first drawn when its shelf is full, so that every book coming from the home page finds its place. -->
+    <link rel="expect" href="#raf" blocking="render" />
+    <script>
+      if (!("PageRevealEvent" in window) && document.referrer === location.origin + "/") document.documentElement.className = "gelis";
+      // The books go home, not into a game.
+      addEventListener("pageswap", function (event) {
+        var to = event.activation && event.activation.entry;
+        if (event.viewTransition && to && new URL(to.url).pathname !== "/") event.viewTransition.skipTransition();
+      });
+    </script>
     <style>
       /* The bookcase of the home page with all ten spines, and a quiet page under it for reading. */
       :root {
@@ -303,7 +314,18 @@
       <nav><a href="/" data-nav="back">Oyunlar</a></nav>
       <div id="dil"></div>
     </header>
-    <div class="case" aria-hidden="true"><div id="raf"></div></div>
+    <div class="case" aria-hidden="true"><div id="raf">
+      <img src="/brand/kitap/fetret-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-fetret" />
+      <img src="/brand/kitap/cete-savaslari-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-cete-savaslari" />
+      <img src="/brand/kitap/hanedanian-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-hanedanian" />
+      <img src="/brand/kitap/racon-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-racon" />
+      <img src="/brand/kitap/son-kasaba-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-son-kasaba" />
+      <img src="/brand/kitap/social-engine-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-social-engine" />
+      <img src="/brand/kitap/tc-sim-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-tc-sim" />
+      <img src="/brand/kitap/tc-sim-boardworld-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-tc-sim-boardworld" />
+      <img src="/brand/kitap/apartman-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-apartman" />
+      <img src="/brand/kitap/addicted-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-addicted" />
+    </div></div>
     <main>
       <h1>Kaynaklar</h1>
       <p class="kicker">TarikLab · oyunlar ve teknik yapı</p>
@@ -455,30 +477,22 @@
         if (!I) return;
         var main = document.querySelector("main");
         var BOOKS = { "son-koy-manager": "son-kasaba" };
-        function book(slug, view, width, height) {
-          var face = document.createElement("img");
-          face.src = "/brand/kitap/" + (BOOKS[slug] || slug) + view + ".webp";
-          face.alt = "";
-          face.width = width;
-          face.height = height;
-          face.decoding = "async";
-          return face;
-        }
         /** Every game in the catalogue gets its book. */
         function faces() {
           main.querySelectorAll('li > a:first-child[href^="/oyna/"], li > a:first-child[href="/cete-savaslari"]').forEach(function (link) {
             var slug = link.getAttribute("href").split("/").pop();
-            var face = book(slug, "-480", 480, 706);
+            var face = document.createElement("img");
+            face.src = "/brand/kitap/" + (BOOKS[slug] || slug) + "-480.webp";
+            face.alt = "";
+            face.width = 480;
+            face.height = 706;
+            face.decoding = "async";
             face.className = "face";
             face.loading = "lazy";
             link.parentNode.insertBefore(face, link);
             link.parentNode.className = "has-face";
           });
         }
-        var row = document.getElementById("raf");
-        main.querySelectorAll(".catalog > li").forEach(function (game) {
-          row.appendChild(book(game.getAttribute("data-game"), "-sirt", 167, 1100));
-        });
         faces();
         var original = main.innerHTML;
         var title = document.title;

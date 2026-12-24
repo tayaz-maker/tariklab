@@ -122,10 +122,27 @@ test("home and Sources share the cabinet, the letters and the golden T", () => {
   for (const source of [portalCss, read("public/brand/yazi/yazi.css")]) for (const [, file] of source.matchAll(/url\("(\/brand\/yazi\/[^"]+)"\)/g)) assert.ok(kb(`public${file}`) < 40, file);
   assert.match(credits, /href="\/brand\/yazi\/yazi\.css"/);
   // The catalogue on Sources shows the same books, in every language.
-  assert.match(credits, /"\/brand\/kitap\/" \+ \(BOOKS\[slug\] \|\| slug\) \+ view \+ "\.webp"/);
-  for (const view of ["-480", "-sirt"]) assert.match(credits, new RegExp(`book\\([^;]*"${view}", \\d+, \\d+\\)`));
+  assert.match(credits, /face\.src = "\/brand\/kitap\/" \+ \(BOOKS\[slug\] \|\| slug\) \+ "-480\.webp"/);
   for (const source of [portalCss, credits]) assert.match(source, /url\("\/brand\/kitap\/tac\.webp"\)/, "the bar is the crown of the cabinet");
   assert.match(credits, /\{ "son-koy-manager": "son-kasaba" \}/);
+});
+
+test("the books walk from the home page to the shelf of Sources and back", () => {
+  const css = read("public/brand/gecis.css");
+  const row = /<div id="raf">(.*?)<\/div>/s.exec(credits)[1];
+  // All ten stand there in the order of the two shelves, so that no book has to cross another's way.
+  const order = GAME_CATEGORIES.flatMap(({ slugs }) => slugs.filter((slug) => live.includes(slug)));
+  assert.deepEqual([...order].sort(), live);
+  assert.deepEqual([...row.matchAll(/<img src="([^"]+)" alt="" width="167" height="1100" style="--kitap: kitap-([^"]+)" \/>/g)].map(([, src, slug]) => [src, slug]), order.map((slug) => [bookSpine(slug), slug]));
+  assert.match(portal, /"--kitap": `kitap-\$\{game\.slug\}`/, "the same book has the same name on both pages");
+  assert.match(credits, /<link rel="stylesheet" href="\/brand\/gecis\.css" \/>/);
+  assert.match(read("src/routes/index.tsx"), /\{ rel: "stylesheet", href: "\/brand\/gecis\.css" \}/);
+  // Whoever asked for less motion gets the new page at once, and nobody waits longer than a second.
+  const calm = css.indexOf("@media (prefers-reduced-motion: no-preference) {"), end = css.indexOf("\n}\n", calm);
+  assert.ok(calm > 0 && [...css.matchAll(/@view-transition|animation:|view-transition-name/g)].every(({ index }) => index > calm && index < end));
+  for (const [, time] of css.matchAll(/([\d.]+)s\b/g)) assert.ok(Number(time) < 0.8, `${time}s`);
+  for (const [, slug] of css.matchAll(/group\(kitap-([a-z-]+)\)/g)) assert.ok(live.includes(slug), slug);
+  assert.match(credits, /pathname !== "\/"\) event\.viewTransition\.skipTransition\(\)/, "nothing of this lies over a game");
 });
 
 test("a book on its way keeps nobody waiting", () => {

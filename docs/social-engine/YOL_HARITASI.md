@@ -13,9 +13,9 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (24 Aralık 2026):** **D1–D6 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536): günlük düzen, zaman geçirme, ajanda; on işyeri,
+> **Şu an neredeyiz (24 Aralık 2026):** **D1–D6, D7a ve D7b bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541): günlük düzen, zaman geçirme, ajanda; on işyeri,
 > maaş, terfi, emeklilik; on okul, askerlik; dükkân; mülk, kiracı, tadilat, evden iş; memleketteki aile, ev arkadaşı, eşin kendi hayatı, düğün; çocuk; yaşlanma, uzun hastalık, "Seneye geç"; ömrün
-> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik. Sıradaki iş **D7a Araç ve kaçış**
+> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat. Sıradaki iş **D7c İçerisi ve kara para**
 > (PAKETLER.md, D7). Yarım kalmış dal yoktur; main'den yeni dal açarak başla.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
@@ -33,16 +33,17 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | D6a | Para: fiyat, maaş ve kira yıldan yıla; 2018 yazı | **Bitti, canlıda** | 3 var |
 | D6b | Faturalar, kredi kartı, üyelikler, bireysel emeklilik, altın günü, kripto | **Bitti, canlıda** | 3 var |
 | D6c | Takvim: yılbaşı, Ramazan, bayramlar, doğum günleri; yıllık hedef; mahalle şenliği | **Bitti, canlıda** | 3 var |
-| **D7a** | Araç ve kaçış: kovalamaca, boya ve plaka, parçacı, modifiye, buluşma | **Sırada** | 3 yok |
-| D7b | İş ve iz: büyük iş, gündüz soygunu, tanık, komiser, cezaevi, kara para, karaborsa | Başlamadı | 2 yarım, 5 yok |
-| D7c | Örgüt ve insan: unvan, adamlar, ekip düzeni, rakip, husumet, rica, yanına almak | Başlamadı | 6 yarım, 2 yok |
+| D7a | Araç ve kaçış: kovalamaca, boya ve plaka, parçacı, modifiye, buluşma | **Bitti, canlıda** | 3 var |
+| D7b | İş ve tanık: hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat | **Bitti, canlıda** | 4 var |
+| **D7c** | İçerisi ve kara para: cezaevinde günler, aklama, rehinci, tefeci, karaborsa | **Sırada** | 1 yarım, 2 yok |
+| D7d | Örgüt ve insan: unvan, adamlar, ekip düzeni, rakip, husumet, rica, yanına almak | Başlamadı | 6 yarım, 2 yok |
 | D8 | D8a Bağımlılık (ADDICTED), D8b Çevre ve ün | Başlamadı | 8 yarım, 13 yok |
 | D9 | Beden ve boş zaman | Başlamadı | 4 yarım, 10 yok |
 | D10 | "Daramcık tamam" kapısı | Başlamadı | |
 | W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
 | W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | 1 yok |
 
-**Sayıyla:** listedeki 145 mekaniğin 86'sı çalışıyor, 20'si yarım, 39'u yok. 24 Aralık'taki taramada listeye 46 satır eklendi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** listedeki 145 mekaniğin 93'ü çalışıyor, 19'u yarım, 33'ü yok. 24 Aralık'taki taramada listeye 46 satır eklendi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -402,24 +403,24 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Yıllık hedef ve yıl sonu hesabı | TC SIM, Boardworld | **Var** | D6c |
 | Dönem olayı: 2018 kur sıçraması | TC SIM | **Var** | D6a |
 | Mahalle şenliği | Sims, GTA 6 | **Var** | D6c |
-| Hazırlıklı büyük iş: keşif, yaklaşma, temas, tepki, kaçış, iz; iş sırasında emir | Racon, GTA 6 | Yok | D7b |
-| Araçla kovalamaca, polisten saklanma | GTA 6 | Yok | D7a |
-| Çalıntı aracı boyatma, plaka değiştirme, parçacıya satma | GTA 6 | Yok | D7a |
-| Suç unvanı ve basamak töreni | Racon, GTA 6 | Kısmen (racon puanı) | D7c |
-| Adamın yaralanması, içeri düşmesi, askere gitmesi, izni | Racon | Kısmen | D7c |
-| Rakiple masa, ittifak, bozulan söz | Racon | Kısmen (iki haftalık barış) | D7c |
-| Kara parayı aklama; rehinci ve tefeci | Racon | Yok | D7b |
-| Örgüte girme, yükselme, ayrılıp temiz hayata dönme | Boardworld | Kısmen (Cemo'nun hikâyesi) | D7c |
-| Cezaevinde yaşanan günler | Racon | Yok | D7b |
-| Arkadaşını yanına alıp gezme ve iş yapma | GTA 6 | Yok | D7c |
-| Gündüz dükkân soygunu: kasiyer, müşteri, süre | GTA 6 | Yok (gece kasası var) | D7b |
-| Araç modifiyesi, garaj, araç buluşması | GTA 6 | Yok | D7a |
-| Tanıkla konuşma, korkutma, uzaklaştırma | Racon | Yok (tanık var) | D7b |
-| Ekip düzeni: sağ kol, kâtip, lakap, zam isteği, kıskançlık | Racon | Kısmen (görev ve sadakat) | D7c |
-| Kapıya gelen rica ve dilekçe | Racon | Yok | D7c |
-| Komiserle hat: bilgi, zarf, mesafe | Racon | Kısmen (rüşvet) | D7b |
-| Husumet, peşine düşme, kan bedeli | Racon | Kısmen (rakipler) | D7c |
-| Karaborsa: depo ve sevkiyat | Racon, Boardworld | Kısmen (arka kapı) | D7b |
+| Hazırlıklı büyük iş: keşif, yaklaşma, temas, tepki, kaçış, iz; iş sırasında emir | Racon, GTA 6 | **Var** | D7b |
+| Araçla kovalamaca, polisten saklanma | GTA 6 | **Var** | D7a |
+| Çalıntı aracı boyatma, plaka değiştirme, parçacıya satma | GTA 6 | **Var** | D7a |
+| Suç unvanı ve basamak töreni | Racon, GTA 6 | Kısmen (racon puanı) | D7d |
+| Adamın yaralanması, içeri düşmesi, askere gitmesi, izni | Racon | Kısmen | D7d |
+| Rakiple masa, ittifak, bozulan söz | Racon | Kısmen (iki haftalık barış) | D7d |
+| Kara parayı aklama; rehinci ve tefeci | Racon | Yok | D7c |
+| Örgüte girme, yükselme, ayrılıp temiz hayata dönme | Boardworld | Kısmen (Cemo'nun hikâyesi) | D7d |
+| Cezaevinde yaşanan günler | Racon | Yok | D7c |
+| Arkadaşını yanına alıp gezme ve iş yapma | GTA 6 | Yok | D7d |
+| Gündüz dükkân soygunu: kasiyer, müşteri, süre | GTA 6 | **Var** | D7b |
+| Araç modifiyesi, garaj, araç buluşması | GTA 6 | **Var** | D7a |
+| Tanıkla konuşma, korkutma, uzaklaştırma | Racon | **Var** | D7b |
+| Ekip düzeni: sağ kol, kâtip, lakap, zam isteği, kıskançlık | Racon | Kısmen (görev ve sadakat) | D7d |
+| Kapıya gelen rica ve dilekçe | Racon | Yok | D7d |
+| Komiserle hat: bilgi, zarf, mesafe | Racon | **Var** | D7b |
+| Husumet, peşine düşme, kan bedeli | Racon | Kısmen (rakipler) | D7d |
+| Karaborsa: depo ve sevkiyat | Racon, Boardworld | Kısmen (arka kapı) | D7c |
 | Sosyal akış, paylaşım, takipçi, canlı yayın, ün | GTA 6, Sanalika | Yok | D8 |
 | Sır, iyilik borcu, söz tutma | TC SIM | Kısmen | D8 |
 | On üç alışkanlığın ayrı ayrı etkisi, ertesi günü ve yoksunluk takvimi | ADDICTED | Kısmen (altısı, tek formülle) | D8 |
@@ -467,6 +468,8 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **24 Aralık 2026:** D7b bitti (PR #541). Mutfak masasına üç yer, bir tuzluk, bir de kaşık kondu; kaşığın adı Ferhat. Pasajın kasasında on dört dükkânın aidatı, bir de yöneticinin kimseye söylemediği tost makinesi var. Tost makinesine kimse dokunmuyor.
+- **24 Aralık 2026:** D7a bitti (PR #539). Ekip otosu artık gerçekten sürülüyor; çarşıyı üç kere turladı, üçünde de simit almadı, çünkü gördüğü bendim. Kaporta neon takıyor, Han Garajları kepenk veriyor, ayın son cumartesisi sahilde motorlar ısınmadan anlatılıyor. Köşeyi keserken duvarın içinden geçen bir memur vardı; şimdi o da dolanıyor.
 - **24 Aralık 2026:** D6 bitti (D6c, PR #536). Meydana kırk kişilik masa kuruluyor, davulcu bahşişe geliyor, temmuzda sokak trafiğe kapanıyor; trafik zaten bir panelvandı. Ocakta yılın neye ayrılacağı soruluyor.
   Dokuzu beş geçe sirenle birlikte sokak duruyor; martı da durdu, onu kimse programlamamıştı. Eski kayıtlar yılın defterini ilk sabah kendiliğinden açıyor.
 - **24 Aralık 2026:** D6b bitti (PR #531). Elektrik okunuyor, su yazıyor, internet söz istiyor. Ödemeyen mum yakıyor. Kart cepte, altın günü pazar üçte, Mangır'ı kimse anlatamıyor.

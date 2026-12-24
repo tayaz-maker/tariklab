@@ -6,6 +6,8 @@ import { billsMinute } from "./bills.ts";
 import { cardMinute } from "./card.ts";
 import { nestMinute } from "./nest.ts";
 import { daysMinute } from "./days.ts";
+import { chaseMinute, chaseTick } from "./chase.ts";
+import { garageMinute } from "./garage.ts";
 import { layStreet } from "../world/fairs.ts";
 import { openingMinute } from "./opening.ts";
 import { isWinter, stillAt } from "../core/season.ts";
@@ -47,6 +49,8 @@ import { comersMinute } from "./comers.ts";
 import { heirMinute } from "./heir.ts";
 import { allHere } from "../core/late.ts";
 import { childMinute, kidTick } from "./child.ts";
+import { caperMinute } from "./caper.ts";
+import { witnessMinute } from "./witness.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -70,6 +74,7 @@ export function step(w: World): void {
   layStreet(w);
   const still = stillAt(minuteOf(w));
   if (!still) playerTick(w);
+  if (w.chase && !still) chaseTick(w);
   const afoot = still ? [] : walkers(w);
   if (afoot.length) {
     const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w)),
@@ -129,6 +134,10 @@ function minute(w: World): void {
   cardMinute(w, m);
   nestMinute(w, m);
   daysMinute(w, m);
+  chaseMinute(w, m);
+  garageMinute(w, m);
+  caperMinute(w, m);
+  witnessMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
   comersMinute(w, m);
@@ -167,6 +176,10 @@ export function paperMinute(w: World, m: number): void {
   cardMinute(w, m);
   nestMinute(w, m);
   daysMinute(w, m);
+  chaseMinute(w, m);
+  garageMinute(w, m);
+  caperMinute(w, m);
+  witnessMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
   comersMinute(w, m);
