@@ -68,7 +68,7 @@ function born(path, seed) {
   if (path === "esnaf") {
     p.fin.bank = 30000;
     for (let i = 0; i < 180 * TPM; i++) step(w);
-    openShop(w, ["cinar", "selvi", "kosk"][seed % 3], ["bakkal", "kahve", "kirtasiye"][seed % 3]);
+    openShop(w, ["cinar", "selvi", "kosk"][seed % 3], ["bakkal", "kafe", "kirtasiye"][seed % 3]);
     handOver(w, true);
     for (let i = 0; i < 2 * DAY * TPM; i++) {
       step(w);
