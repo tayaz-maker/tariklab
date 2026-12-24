@@ -48,8 +48,9 @@ export async function timeChecks(browser, base, out) {
     },
     /** The clock, pressed; whoever has just spoken to the player is seen off first. */
     clock = async () => {
-      for (let i = 0; i < 8 && (await page.locator("#talk").isVisible()); i++) {
-        await page.locator("#talk-opts button").last().tap({ timeout: 2000 }).catch(() => {});
+      // the box may still be on its way: whether anybody is speaking is asked of the world, not of the screen
+      for (let i = 0; i < 25 && (await se(() => !!window.__se.world().convo)); i++) {
+        if (await page.locator("#talk").isVisible()) await page.locator("#talk-opts button").last().tap({ timeout: 2000 }).catch(() => {});
         await page.waitForTimeout(200);
       }
       await page.tap("#time-open");
