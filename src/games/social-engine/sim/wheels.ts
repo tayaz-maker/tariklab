@@ -23,6 +23,7 @@ import { text as sms } from "./phone.ts";
 import { dative, genitive } from "../core/suffix.ts";
 import { airs, changed, soil } from "./wear.ts";
 import { withChild } from "./child.ts";
+import { spend } from "./purse.ts";
 
 export type Kind = {
   label: string;
@@ -658,10 +659,7 @@ export function enrol(w: World): string {
   const p = w.player;
   if (p.licence.st === 3) return "Ehliyetin var.";
   if (p.licence.st) return p.licence.st === 1 ? `Kurs sürüyor; ${dateText(p.licence.at)} günü biter.` : "Kurs bitti, sınav bekliyor. Mesajlara bak.";
-  if (p.money + p.fin.bank < LICENCE.course) return `Kurs ${tl(LICENCE.course)}; o kadar paran yok.`;
-  const cash = Math.min(p.money, LICENCE.course);
-  p.money = r2(p.money - cash);
-  p.fin.bank = r2(p.fin.bank - (LICENCE.course - cash));
+  if (spend(p, LICENCE.course, "ehliyet", "cash") === null) return `Kurs ${tl(LICENCE.course)}; o kadar paran yok.`;
   p.licence = { st: 1, at: minuteOf(w) + LICENCE.days * DAY };
   return `Kaydın yapıldı: ${LICENCE.days} gün ders, sonra sınav. Kitapçığı da verdiler; kapağında gülen bir kamyon var.`;
 }
@@ -734,13 +732,7 @@ export function roadView(w: World, svc: string): View {
   if (c && c.how === "own") groups.push({ title: "Atölye", note: "Usta motoru dinledi, dişini emdi. Bu iyi değil.", lines: facts(w, c), actions: [{ id: "tamir", label: `Tamir ettir · ${tl(repairPrice(c))}`, off: c.cond > 96 ? "bir şeyi yok" : undefined }, { id: "kilit", label: `Sağlam kilit tak · ${tl(LOCK)}`, off: c.lock ? "takılı" : undefined }, { id: "ver", label: `Galeriye sat · ${tl(Math.round(worthOf(c) * 0.8))}` }] });
   return { title: "Yokuş Oto Galeri", sub: "Yokuş Han'ın altı. Sahibi Tahsin: \"Doktordan, az kullanılmış.\" 09:00–20:00.", lines: [purse, ["Bankada", tl(p.fin.bank)], ["Ehliyet", ["yok", "kurstasın", "sınav bekliyor", "var"][p.licence.st]]], closed: lotOpen(m) ? undefined : "Kapalı", groups: lotOpen(m) ? groups : [] };
 }
-function payAny(p: Player, v: number): boolean {
-  if (p.money + p.fin.bank < v) return false;
-  const cash = Math.min(p.money, v);
-  p.money = r2(p.money - cash);
-  p.fin.bank = r2(p.fin.bank - (v - cash));
-  return true;
-}
+const payAny = (p: Player, v: number): boolean => spend(p, v, "araç", "cash") !== null;
 /** Where a vehicle handed over at a counter is left: by the kerb, wherever it fits. */
 function park(k: string, x: number, y: number): [number, number] {
   for (let r = 0; r < 7; r += 0.5) for (const [ox, oy] of [[r, 0], [-r, 0], [r, 1], [-r, 1], [r, 2.4], [-r, 2.4]]) if (fits(k, x + ox, y + oy) && !onRails(k, y + oy)) return [x + ox, y + oy];

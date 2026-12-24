@@ -29,7 +29,7 @@ export type Stop = { k: StopKind; m: number; text: string; go?: Go; /** The mess
 /** What the eye had seen a minute ago. It is looked with once for every minute that goes by, so everything here is a plain
  * number or something already there: nothing is put together, and nothing thrown away. */
 type Eye = {
-  msg: number; fight: boolean; over: boolean; held: string | null; owed: number; evicted: number; gas: number; coal: boolean; flu: boolean; ill: boolean;
+  msg: number; fight: boolean; over: boolean; held: string | null; owed: number; evicted: number; gas: number; /** How many of light, water and line have been cut. */ cut: number; coal: boolean; flu: boolean; ill: boolean;
   arrests: number; sabika: number; trial: number; hot: boolean; icra: number; stage: number; missed: number; late: number; kind: string; tier: number; prop: string | null | undefined; raid: number; kids: number; expecting: number; divorce: number; love: number; biz: boolean;
   /** What waits for an answer at work, by its minute and step; and the wage. */
   at: number;
@@ -37,7 +37,7 @@ type Eye = {
   visit: number; feast: number;
   aclik: boolean; saglik: boolean; moral: boolean; para: boolean; items: number;
 };
-const blank = (): Eye => ({ msg: 0, fight: false, over: false, held: null, owed: 0, evicted: 0, gas: 0, coal: false, flu: false, ill: false, arrests: 0, sabika: 0, trial: 0, hot: false, icra: 0, stage: 0, missed: 0, late: 0, kind: "", tier: 0, prop: undefined, raid: 0, kids: 0, expecting: 0, divorce: 0, love: 0, biz: false, at: 0, visit: 0, feast: 0, aclik: false, saglik: false, moral: false, para: false, items: 0 });
+const blank = (): Eye => ({ msg: 0, fight: false, over: false, held: null, owed: 0, evicted: 0, gas: 0, cut: 0, coal: false, flu: false, ill: false, arrests: 0, sabika: 0, trial: 0, hot: false, icra: 0, stage: 0, missed: 0, late: 0, kind: "", tier: 0, prop: undefined, raid: 0, kids: 0, expecting: 0, divorce: 0, love: 0, biz: false, at: 0, visit: 0, feast: 0, aclik: false, saglik: false, moral: false, para: false, items: 0 });
 /** Bad enough to say so; once said, not again until it has got clearly better. */
 const low = (was: boolean, v: number, at: number): boolean => v >= (was ? at - 12 : at);
 function look(w: World, m: number, was: Eye, e: Eye): Eye {
@@ -51,6 +51,7 @@ function look(w: World, m: number, was: Eye, e: Eye): Eye {
   e.held = p.held;
   e.owed = p.rent.owed;
   e.evicted = p.done.evicted ?? 0;
+  e.cut = p.bills ? Object.keys(p.bills.cut).length : 0;
   e.gas = p.gas ?? 0;
   e.coal = !(p.coal ?? 0) && usesStove(p) && heatingSeason(m);
   e.flu = (p.body.flu ?? 0) > m;
@@ -92,8 +93,8 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.read || MINOR.has(q.kind)) return null;
   const from = sender(w, q.from),
     greeting = GREETING.has(q.kind),
-    money = q.kind === "kira" || q.kind === "paket" || q.from === "sukran" || q.from === "gsm" || q.from === "banka" || q.from === "galeri" || q.from === "kiralik";
-  if (greeting ? quiet.includes("selam") : money ? quiet.includes("para") && q.from !== "banka" : false) return null;
+    money = q.kind === "kira" || q.kind === "paket" || q.kind === "fatura" || q.kind === "karthazir" || q.kind === "bes" || q.from === "sukran" || q.from === "gsm" || q.from === "banka" || q.from === "galeri" || q.from === "kiralik";
+  if (greeting ? quiet.includes("selam") : money ? quiet.includes("para") && (q.from !== "banka" || q.kind === "karthazir") : false) return null;
   // word from a friend can be left unread too, but not a debt, a warning, or word from the street
   if (!greeting && !money && !OFFICES[q.from] && ["davet", "zaman", "borc", "hikaye", "bilgi"].includes(q.kind) && quiet.includes("mesaj")) return null;
   const s = (k: StopKind, text: string, go: Go = { app: "konu", arg: q.from }): Stop => ({ k, m: q.m, text, go, msg: q.id });
@@ -105,6 +106,8 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.kind === "borc") return s("borc", `${from} senden ${tl(q.n!)} borç istiyor.`);
   if (q.kind === "kira" || q.from === "sukran") return s("kira", `${from} kirayı yazdı: “${short(q.text)}”`);
   if (q.kind === "paket") return s("fatura", "Telefon paketin bitti; yenilenmezse kimse sana ulaşamaz.");
+  if (q.kind === "fatura") return s("fatura", short(q.text), { app: "banka", arg: "fatura" });
+  if (q.kind === "karthazir" || q.kind === "bes") return quiet.includes("para") ? null : s("mesaj", `${from}: “${short(q.text)}”`);
   if (q.from === "banka") return s("borc", `Banka yazdı: “${short(q.text)}”`);
   if (q.from === "galeri" || q.from === "kiralik") return s("fatura", `${from}: “${short(q.text)}”`);
   if (q.from === "karakol") return s("ev", `Polis Merkezi yazdı: “${short(q.text)}”`);
@@ -132,12 +135,14 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   return s("mesaj", `${from} yazdı: “${short(q.text)}”`);
 }
 
+/** Under which heading a question about money stops the clock. */
+export const moneyStop = (id: string): StopKind => (id === "kur" ? "borc" : id === "gun" || id === "gunde" ? "davet" : "ev");
 const NOTHING: Stop[] = [];
 /** Whether there is anything to be judged at all: nothing has changed under the eye, and nothing falls due this minute. */
 function calmMinute(p: World["player"], a: Eye, b: Eye, m: number): boolean {
   for (const x of p.phone.ious) if (x.due === m) return false;
   return (
-    a.msg === b.msg && a.held === b.held && a.fight === b.fight && a.over === b.over && a.owed === b.owed && a.gas === b.gas && a.coal === b.coal && a.flu === b.flu && a.ill === b.ill && a.hot === b.hot && a.evicted === b.evicted &&
+    a.msg === b.msg && a.held === b.held && a.fight === b.fight && a.over === b.over && a.owed === b.owed && a.gas === b.gas && a.cut === b.cut && a.coal === b.coal && a.flu === b.flu && a.ill === b.ill && a.hot === b.hot && a.evicted === b.evicted &&
     a.arrests === b.arrests && a.sabika === b.sabika && a.trial === b.trial && a.icra === b.icra && a.stage === b.stage && a.missed === b.missed && a.late === b.late && a.kind === b.kind && a.tier === b.tier && a.prop === b.prop && a.raid === b.raid &&
     a.kids === b.kids && a.expecting === b.expecting && a.divorce === b.divorce && a.love === b.love && a.biz === b.biz && a.at === b.at && a.visit === b.visit && a.feast === b.feast && a.aclik === b.aclik && a.saglik === b.saglik && a.moral === b.moral && a.para === b.para && a.items === b.items &&
     b.trial - m !== 16 * 60 && b.raid - m !== 20
@@ -177,6 +182,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   if (b.owed > a.owed && !quiet.includes("para")) say("kira", `Kira günü geldi: ${tl(b.owed)}.`, { app: "banka" });
   const away = p.held === "asker"; // the stove and the gas are nobody's worry there
   if (b.gas > a.gas && !away) say("fatura", `Doğalgaz faturası ödenemedi, gaz kesildi: ${tl(b.gas)}.`, { tab: "life" });
+  if (b.cut > a.cut && !away) say("fatura", w.toast?.tick === w.tick ? w.toast.text : "Evde bir şey kesildi.", { app: "banka", arg: "fatura" });
   if (b.coal && !a.coal && !away && !quiet.includes("para")) say("fatura", "Kömürün kalmadı; soba bu gece yanmayacak.", { tab: "life" });
   if (b.kids > a.kids) say("aile", `${p.love.kids.at(-1)!.name} dünyaya geldi.`);
   if (b.expecting && !a.expecting) say("aile", "Bir bebeğiniz olacak.");
@@ -190,7 +196,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
     if (p.career.at.k === "aile") {
       if (!quiet.includes("aile") || ownToAnswer(p.career.at)) out.push({ k: "aile", m, text: p.career.at.id === "ara" ? `${v.who.name} arıyor. ${v.text}` : v.text, ask: true });
     } else if (p.career.at.k === "para") {
-      if (!quiet.includes("para") || ownToAnswer(p.career.at)) out.push({ k: p.career.at.id === "kur" ? "borc" : "ev", m, text: v.text, ask: true });
+      if (!quiet.includes("para") || ownToAnswer(p.career.at)) out.push({ k: moneyStop(p.career.at.id), m, text: v.text, ask: true });
     } else if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
       if (!quiet.includes("is")) out.push({ k: "mulk", m, text: v.text, ask: true });
     } else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });

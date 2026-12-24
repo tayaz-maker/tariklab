@@ -30,6 +30,7 @@ import { open } from "./family.ts";
 import { inLaw } from "./wedding.ts";
 import type { View, WayOut } from "./career.ts";
 import type { View as Sheet } from "./finance.ts";
+import { able } from "./purse.ts";
 
 const r4 = (v: number): number => Math.round(v * 1e4) / 1e4;
 const clamp = (v: number, a = 0, b = 100): number => Math.max(a, Math.min(b, v));
@@ -180,7 +181,7 @@ export function careWhy(w: World, k: Kid, c: Care, m = minuteOf(w)): string {
   if (age >= q.to + 1) return "Yaşı geçti.";
   if (c === "es" && !married(w)) return "Evde eşin yok.";
   if (c === "nine" && !married(w) && !(p.family?.kin.find((x) => x.id === "anne")?.alive && p.family.kin.find((x) => x.id === "anne")!.rel >= 45)) return "Gelecek bir nine yok.";
-  if (q.cost && r2(p.money + p.fin.bank) < q.cost) return `Ayda ${tl(q.cost)}; ilk ayı peşin.`;
+  if (q.cost && able(p, "çocuk") < q.cost) return `Ayda ${tl(q.cost)}; ilk ayı peşin.`;
   return "";
 }
 /** Whoever would be there if nobody had been asked. */

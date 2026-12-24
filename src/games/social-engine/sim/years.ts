@@ -9,6 +9,7 @@ import { DAY, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import type { Pass, Stop } from "./pass.ts";
+import { moneyStop } from "./pass.ts";
 import { affairs, watch } from "./routine.ts";
 import { ageOf, momentAct, momentView, ownToAnswer, quietWay, risesOnPaper, shiftOnPaper } from "./career.ts";
 import { lessonOnPaper } from "./school.ts";
@@ -155,12 +156,14 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
   if (p.money + p.fin.bank < 5 && !out.length) out.push({ k: "hal", m, text: `Paran bitti: ${tl(p.money + p.fin.bank)}. Yılın gerisi böyle geçmez.` });
   if (!at) return out;
   const own = at.k === "sinav" || at.k === "terfi" || at.k === "zam" || ownToAnswer(at),
-    // of the small things, one in a while: more would be the year itself
-    some = y.asked < 5 && m - y.from > (y.asked + 1) * 48 * DAY && hash(w.seed, dayOf(m), 6121) < 0.4 && !p.routine.quiet.includes("aile");
+    // a seat at the gold day is offered once in more than a year, so it goes before the rest of the small things
+    seat = at.k === "para" && at.id === "gun",
+    // of those, one in a while: more would be the year itself
+    some = y.asked < 5 && !p.routine.quiet.includes(seat ? "para" : "aile") && (seat || (m - y.from > (y.asked + 1) * 48 * DAY && hash(w.seed, dayOf(m), 6121) < 0.4));
   if (own || some) {
     if (!own) y.asked++;
     const v = momentView(w);
-    if (v) return [...out, { k: at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "para" ? (at.id === "kur" ? "borc" : "ev") : "aile", m, text: v.text, ask: true }];
+    if (v) return [...out, { k: at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "para" ? moneyStop(at.id) : "aile", m, text: v.text, ask: true }];
   }
   const v = momentView(w),
     said = momentAct(w, quietWay(w));

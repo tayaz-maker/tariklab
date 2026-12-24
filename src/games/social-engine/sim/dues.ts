@@ -18,6 +18,7 @@ import { rentCap } from "./prices.ts";
 import { LANDLORD, moveOver } from "./player.ts";
 import { chanceOf } from "./story.ts";
 import { bump } from "./stats.ts";
+import { gunAct, gunView } from "./nest.ts";
 
 const YEAR = 365.25 * DAY,
   /** Nearest ten lira of the day or so: a rent is a round number. */
@@ -111,8 +112,9 @@ function putOut(w: World, m: number): void {
 const cost = (fx: string): number => Number(/(?:^| )p-(\d+)/.exec(fx)?.[1] ?? 0);
 export function duesView(w: World): View | null {
   const p = w.player,
-    at = p.career.at,
-    n = at?.id === "kur" ? w.npcs.find((q) => q.id === at.what) : lady(w);
+    at = p.career.at;
+  if (at?.id === "gun" || at?.id === "gunde") return gunView(w);
+  const n = at?.id === "kur" ? w.npcs.find((q) => q.id === at.what) : lady(w);
   if (!at || at.k !== "para" || !n) return null;
   const who = { name: n.title, look: n.look };
   if (at.id === "kur")
@@ -142,8 +144,9 @@ export function duesView(w: World): View | null {
 }
 export function duesAct(w: World, id: string, ok: boolean): string {
   const p = w.player,
-    at = p.career.at!,
-    m = minuteOf(w),
+    at = p.career.at!;
+  if (at.id === "gun" || at.id === "gunde") return gunAct(w, id);
+  const m = minuteOf(w),
     h = p.home,
     n = at.id === "kur" ? w.npcs.find((q) => q.id === at.what)! : lady(w)!;
   p.career.at = null;
