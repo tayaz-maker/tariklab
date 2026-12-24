@@ -3133,3 +3133,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** shelves, books, colours, texts, every game and save.
 - **Proof:** `scripts/brand-logo.test.mjs`, `scripts/portal-kitaplar.test.mjs`.
 - Native follow-up: yes (the icon and the mark of the app).
+
+## 2026-12-24 — The books walk to Sources and back
+
+- **What:** pressing Kaynaklar at the foot of the home page takes all ten books from their two shelves and gathers them on the one shelf of Sources; the cover that is out turns its back to the reader on the way. Oyunlar, the golden T and the browser's back button play it the other way round. It takes about one second.
+- **How:** `public/brand/gecis.css` is loaded by both pages; the browser itself carries the pictures (view transitions between two documents). No script draws anything. A browser that cannot do that lets the books slide into the shelf of Sources.
+- **Not over games:** a game opened from Sources starts at once, as before. Whoever asked the system for less motion sees no movement.
+- **Changed with it:** the row of spines on Sources is written in the page instead of being built by a script, in the order of the home shelves.
+- **Proof:** `scripts/portal-kitaplar.test.mjs`; both ways, back button, Turkish, English and Polish, at 1440x800, 390x664 and 844x340 in Chrome and in Safari's engine.
+- Native follow-up: optional (the same movement between the two screens).
