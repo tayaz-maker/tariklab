@@ -2920,3 +2920,14 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** every game, its saves, slots and addresses; the logo; the language choice.
 - **Proof:** `scripts/portal-kapilar.test.mjs` (every live game has its door in both sizes, weights, openings where the picture shows them, words in three languages), `scripts/root-offline-navigation.test.mjs`, `scripts/tc-sim-ev.test.mjs`; the ten openings played on a phone and a desktop, in Chromium and in Safari's engine.
 - Native follow-up: no (the site only).
+
+## 2026-12-24 — The repository tidied: what nothing used any more is gone
+
+- **Gone:** the papers, screenshots and work folders of earlier builders and agents (`artifacts/`, `work/`, `outputs/`, `attachments/`, `.grok/`, 53 MB of ADDICTED test pictures, about 370 old plans and reports), sixty-odd scripts nothing ran, one dictionary and one check page no game loads. FILES_BEFORE files and SIZE_BEFORE MB became FILES_AFTER files and SIZE_AFTER MB; no game lost a picture, a sound or a line.
+- **Gone from the code:** a sign-in with a database, mail and rooms that no page has called since the site moved to Cloudflare, and the plug-ins of the builder the site was started with. 35 packages are no longer installed; the server part of the site fell from 6.0 to 3.5 MB. Çete Savaşları's list of best players always came from the built-in names, because that database was never there; it now says so in the code and looks the same.
+- **Papers:** `README.md`, `AGENTS.md`, `OPS.md`, `docs/README.md`, `scripts/README.md` and one guide per game say how things are today. Old names with dates and agent names are gone; the proofs of the archived games, the picture audit of FETRET and this ledger stay.
+- **Links:** a shared link shows the door, the name and the line of its game (`public/brand/paylas/`, `src/lib/share.ts`); every page names one address, `www.tariklab.com`; the site map lists what can be opened.
+- **Put right:** FETRET plays in Turkish, English and Polish and the catalogue says so now; HANEDANIAN's line describes the second edition; the record of what is translated follows the games; the licence count is 56 packages; route measuring compares with the version a change starts from.
+- **Checks:** none dropped for a part that lives; `npm test` and the pull request run the same list (`scripts/ci-test-plan.mjs`). New: `scripts/share-cards.test.mjs`.
+- **Unchanged:** every game, its rules, saves, slots and addresses; the two AI routes; the archived games' copies and their proofs.
+- Native follow-up: no (the site only).
