@@ -138,12 +138,12 @@ test("those who stand beside one have a life: something every week or so, and ne
       p = w.player;
     p.crew.hands = ["ferhat", "emre", "baris", "erkan", "burak"].slice(seed % 3).map((id, i) => hand(id, { since: at(41 - 100 + i * 20, 0), job: i % 2 ? "nobet" : "bos" }));
     p.crew.kasa = 5000;
-    nizamOf(w).rol.sag = p.crew.hands.at(-1)!.id;
+    if (seed % 5) nizamOf(w).rol.sag = p.crew.hands.at(-1)!.id;
     if (seed % 4 === 0) Object.assign(p.crew.hands[0], { out: minuteOf(w) + 9 * DAY, why: seed % 8 ? "yara" : "icerde" });
     const l = days(w, 90, seed % 2 ? quietWay : best, () => {
       for (const h of p.crew.hands) if (h.out && h.out <= minuteOf(w)) Object.assign(h, { out: 0, why: "" });
     }).filter((q) => q.startsWith("adam"));
-    assert.ok(l.length >= 8 && l.length <= 26, `${l.length} in three months`);
+    assert.ok(l.length >= 7 && l.length <= 18, `${l.length} in three months`);
     for (const q of l) met.add(q.slice(5));
   }
   assert.deepEqual(ADAM.map((t) => t.id).filter((id) => !met.has(id) && id !== "dogum"), []);

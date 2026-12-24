@@ -596,7 +596,7 @@ function evening(w: World, m: number): void {
     z.soz[r].cagri = m + 8 * DAY;
   }
   if (p.crew.hands.length && m >= z.adam.next) {
-    z.adam.next = m + rint2(w, p.crew.hands.length > 3 ? 4 : 6, p.crew.hands.length > 3 ? 7 : 10) * DAY;
+    z.adam.next = m + rint2(w, p.crew.hands.length > 3 ? 5 : 8, p.crew.hands.length > 3 ? 9 : 12) * DAY;
     const list: [Hand, Tale, string][] = [];
     for (const h of p.crew.hands) for (const t of ADAM) {
       const es = fitsHand(w, h, t, m);
@@ -683,7 +683,8 @@ function daily(w: World, m: number): void {
 /** Every five minutes, also of the months that are only told of. */
 export function nizamMinute(w: World, m: number): void {
   const p = w.player,
-    z = p.nizam;
+    // whoever has people beside them has a book of them, whatever they are called
+    z = p.nizam ?? (p.crew.hands.length ? nizamOf(w) : undefined);
   if (z?.yan) besideMinute(w, m);
   if (m % 5) return;
   const tod = todOf(m),
