@@ -4,6 +4,7 @@ import type { World } from "../core/types.ts";
 import { DAY, START_MIN, TPM, dateOfDay, hm, minuteOf } from "../core/time.ts";
 import { isWinter } from "../core/season.ts";
 import { level } from "../core/prices.ts";
+import { q25 } from "../core/money.ts";
 import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
@@ -234,7 +235,7 @@ test("salep is only sold in the cold months, and anything hot takes the chill of
   assert.ok(talkChoose(jan.w, "buy:salep"));
   assert.equal(p.cold, 60 - ITEMS.salep.warm!);
   assert.match(jan.w.convo!.text, /Sıcacık/);
-  assert.equal(p.money, 45);
+  assert.ok(Math.abs(p.money - (50 - q25(ITEMS.salep.price))) < 1e-9, "what stands on the counter that January is what is paid");
 });
 
 test("on a snowy morning a shopkeeper pays to have the pavement cleared, once a day each", () => {
@@ -399,6 +400,6 @@ test("in the cold months the simit seller roasts chestnuts too, and a cone of th
   jan.w.player.cold = 50;
   jan.w.player.money = 20;
   assert.ok(talkChoose(jan.w, "buy:kestane"));
-  assert.equal(jan.w.player.money, 20 - ITEMS.kestane.price);
+  assert.ok(Math.abs(jan.w.player.money - (20 - q25(ITEMS.kestane.price))) < 1e-9, "what stands on the counter that January is what is paid");
   assert.equal(jan.w.player.cold, 50 - ITEMS.kestane.warm!);
 });
