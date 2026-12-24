@@ -1,4 +1,5 @@
 import {navigateTc, openTcFolds, revealTcNavigation, saveTc} from './tc-sim-browser-navigation.mjs';
+import {PHONE_APPS} from '../public/games/tc-sim/js/navigation.js';
 import {syncGameDate} from "../public/games/tc-sim/js/game-date.js";
 import {openShop} from "../public/games/tc-sim/js/quarters.js";
 import {getMonthlyEmploymentIncome,getWeeklyLifeLoad} from '../public/games/tc-sim/js/life.js';
@@ -243,8 +244,8 @@ try {
     assert.equal(await page.locator("[data-job-start-moment]").count(), 0);
     if (language === "tr" && !reduced && view === "dashboard") {
       const storageBefore = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([key]) => key !== "tariklab.tc-sim.ui.v2"))));
-      let shellBaseline, shellHome;
-      for (const menu of ["dashboard", "inbox", "character", "calendar", "finance", "banks", "market", "career", "education", "people", "relationships", "home", "body", "history", "yearbook"]) {
+      const shellBaselines = {}; let shellHome;
+      for (const menu of ["dashboard", "inbox", "character", "calendar", "finance", "banks", "market", "esya", "emlak", "kumar", "career", "education", "people", "relationships", "home", "city", "saat", "body", "history", "yearbook"]) {
         await navigate(menu);
         await page.evaluate(() => window.scrollTo(0, 0));
         const geometry = await page.evaluate(() => {
@@ -252,8 +253,8 @@ try {
             const node = document.querySelector(selector), rect = node.getBoundingClientRect();
             return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
           };
-          // On phones the screens of one area share a tab strip above the heading.
-          const strip = document.querySelector(".sekmeler"), tabs = strip?.getClientRects().length ? strip.getBoundingClientRect().height + parseFloat(getComputedStyle(strip).marginBottom || 0) : 0;
+          // The screens of one area share a tab strip above the heading; a screen that stands alone keeps its place free.
+          const strip = document.querySelector(".sekmeler"), tabs = strip?.getClientRects().length ? strip.getBoundingClientRect().height + parseFloat(getComputedStyle(strip).marginBottom || 0) : parseFloat(getComputedStyle(document.querySelector(".workspace-head")).paddingTop) || 0;
           return { tabs, header: box(".game-topbar"), sidebar: box(".side-nav"), workspace: box(".workspace"), heading: box(".workspace-head h1"), regions: box(".tc-page-regions"),
             scrollbarGutter: getComputedStyle(document.documentElement).scrollbarGutter,
             headingFont: getComputedStyle(document.querySelector(".workspace-head h1")).fontSize,
@@ -264,7 +265,10 @@ try {
         // Home is a room without page margins; it shares the header and the menu with the
         // other screens, which are compared with each other in full.
         const home = menu === "dashboard";
-        if (home) shellHome = geometry; else shellBaseline ||= geometry;
+        // On wide screens the telephone has a body around its page, so its pages are compared with each other.
+        const kind = width >= 1000 && PHONE_APPS.includes(menu) ? "phone" : "page";
+        if (home) shellHome = geometry; else shellBaselines[kind] ||= geometry;
+        const shellBaseline = shellBaselines[kind];
         if (home) { assert.ok(geometry.overflow <= 1, `${width}/${menu}: horizontal overflow`); await page.screenshot({ path: `${out}/shell-${width}-${menu}.png`, fullPage: false }); continue; }
         for (const region of ["header", "sidebar"]) for (const dimension of ["x", "width"]) assert.ok(Math.abs(geometry[region][dimension] - shellHome[region][dimension]) <= 1, `${width}/${menu}: ${region}.${dimension} differs from home`);
         for (const [region, dimensions] of Object.entries({ header: ["x", "y", "width", "height"], sidebar: ["x", "width"], workspace: ["x", "y", "width"], heading: ["x", "y"], regions: ["x", "width"] }))

@@ -118,7 +118,7 @@
   .tel-govde .tc-page-regions { flex: 1; min-height: 0; padding: 4px 16px 24px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgb(255 236 208 / .28) transparent; }
   .tel-govde > .workspace > .sekmeler { flex: none; margin: 0; padding: 0 14px; overflow-x: auto; scrollbar-width: none; }
   .tel-govde .sekmeler button { flex: none; padding: 0 8px; font-size: 14.500px; } .tel-govde .sekmeler button:first-child { padding-left: 2px; } .tel-govde .sekmeler button.is-on::after { left: 8px; right: 8px; }
-  .tel-govde > .workspace:not([data-screen="telefon"]) > .workspace-head { flex: none; margin: 0 !important; align-items: flex-start; gap: 12px; padding: 12px 16px; }
+  .tel-govde > .workspace:not([data-screen="telefon"]) > .workspace-head { flex: none; margin: 0; align-items: flex-start; gap: 12px; padding: 12px 16px; }
   .tel-govde .workspace-head h1 { min-width: 0; font-size: 28px; font-stretch: 112%; overflow-wrap: anywhere; text-shadow: none; padding-top: 6px; } .tel-govde .workspace-head > :first-child { min-width: 0; }
   .tel-govde .workspace .yaprak-emir { width: min-content; min-width: 78px; padding: 0 11px; white-space: normal; text-align: left; line-height: 1.15; }
   .tel-govde > .workspace[data-screen="telefon"] > .workspace-head { top: 10px; right: 18px; }
