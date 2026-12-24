@@ -115,7 +115,12 @@ export async function familyChecks(browser, base, out) {
       await page.locator("#panel .an [data-w]").first().tap();
       await page.waitForTimeout(150);
       if (await page.locator('#panel [data-w="kapat"]').count()) await page.locator('#panel [data-w="kapat"]').tap();
-      await se(() => (window.__se.world().player.career.at = null));
+      await se(() => {
+        const p = window.__se.world().player;
+        p.career.at = null;
+        // whoever was asked to come at once, and went, is back for what follows
+        if (p.held === "memleket") Object.assign(p, { held: null, sleepUntil: 0 });
+      });
     };
   await se(() => {
     const p = window.__se.world().player;

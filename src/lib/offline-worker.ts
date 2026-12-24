@@ -1,8 +1,12 @@
-/** Reuse the existing root worker without mounting game-specific install UI. */
+/**
+ * The root worker keeps the site for offline use (public/sw.js). It starts once the page has loaded: what it stores
+ * ahead must not compete with the pictures and scripts the page is waiting for.
+ */
 export function registerOfflineWorker(): Promise<ServiceWorkerRegistration> | null {
-  if (!import.meta.env.PROD || typeof window === "undefined") return null;
-  const host = window.location.hostname;
-  if (host.endsWith(".grok-sandbox.com") || host.endsWith(".grok.me")) return null;
-  if (!("serviceWorker" in navigator)) return null;
-  return navigator.serviceWorker.register("/sw.js");
+  if (!import.meta.env.PROD || typeof window === "undefined" || !("serviceWorker" in navigator)) return null;
+  const register = () => navigator.serviceWorker.register("/sw.js");
+  if (document.readyState === "complete") return register();
+  return new Promise((resolve, reject) => {
+    window.addEventListener("load", () => register().then(resolve, reject), { once: true });
+  });
 }

@@ -4,7 +4,7 @@ import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { spawn, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { plan, EXTENDED_NAMES } from "./ci-test-plan.mjs";
+import { plan, EXTENDED_NAMES, SITE_TESTS } from "./ci-test-plan.mjs";
 import { splitBoardworldCases } from "./boardworld-ci-cases.mjs";
 
 const isolatedFile = "social-engine-core.test.mjs";
@@ -207,15 +207,7 @@ async function main() {
       "--import",
       "./scripts/ts-alias.mjs",
       "--test",
-      "src/lib/app-data/app-data.test.ts",
-      "src/lib/auth/broker-oauth.test.ts",
-      "src/lib/auth/gate-identity.test.ts",
-      "src/lib/auth/preview-secret.test.ts",
-      "src/game/formulas.test.ts",
-      "src/game/clock.test.ts",
-      "src/game/closure.test.ts",
-      "src/game/outcome-moment.test.ts",
-      "src/lib/save-slots.test.ts",
+      ...SITE_TESTS,
     ];
     await new Promise((done, reject) => {
       const child = spawn(process.execPath, args, { stdio: "inherit" });

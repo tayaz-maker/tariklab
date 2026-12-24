@@ -1,6 +1,6 @@
 # HANEDANIAN: oyun belgesi (ikinci sürüm, Aralık 2026)
 
-Oyun baştan yapıldı. Eski sürümün belgeleri bu klasörde duruyor ama yalnız geçmişi anlatır.
+Oyun baştan yapıldı. Eski sürümün belgeleri git geçmişinde.
 Kod: `public/games/hanedanian/`. Bütün kurallar `rules.js` içinde sayı olarak durur; ekrandaki yazılar aynı sayıları söyler (testli).
 
 ## Bir cümlede

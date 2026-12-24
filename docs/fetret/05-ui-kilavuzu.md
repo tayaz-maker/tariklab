@@ -1,6 +1,6 @@
 # FETRET — Arayüz Kılavuzu
 
-Tarih: 3 Aralık 2026 · Dayanak: brief Bölüm 7–11, `denetim/arayuz.md`, `denetim/ui-metinleri.md`.
+Tarih: 3 Aralık 2026 · Dayanak: brief Bölüm 7–11, eski arayüzün denetimi (git geçmişinde `docs/fetret/denetim/`).
 Bu belge Aşama 2–4'ün (harita, arayüz, portre, mobil) uygulama sözleşmesidir. Brief'teki ilkeler
 burada yinelenmez; yalnızca **kararlar, ölçülmüş değerler ve denetimden çıkan düzeltmeler** yazılıdır.
 

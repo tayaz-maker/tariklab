@@ -2909,6 +2909,30 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/kart-hazirligi.test.mjs`, `scripts/hanedanian-map.test.mjs` (ten names; fingerprints of four countries taken before the change), the map check above in Chromium.
 - Native follow-up: yes for games with a standalone build (same files).
 
+## 2026-12-24 — Home page and Sources: ten doors in one hall, and every game opens through its own
+
+- **Home page:** a dark hall of green marble and brass with ten lit doors, one for every game. Each door belongs to its game: FETRET's carved leaves in a stone portal, a torch burning and snow on the step; HANEDANIAN's tent curtain with ram's horns; the coffeehouse door of Racon Manager; the shutter of Çete Savaşları under red neon; SOCIAL ENGINE's tram to DARAMCIK; flat number 31 for TC SIM; a folding board with the Bosporus for Boardworld; the brass lift of Apartman; ADDICTED's padded door with an eye in it; the village gate of SON KÖY MANAGER. Under the hall every game has its door again with its name and one sentence.
+- **Openings:** a press opens the door of that game while the game is being fetched, so the way in is not longer than before: leaves swing, the lift and the tram part, the shutter goes up, the curtain is drawn aside, the board unfolds, the pupil widens. Another press, Escape or the back button cuts it short; whoever asked their device for less motion gets a plain change of page.
+- **Sources (`/credits.html`):** the same hall, bar and typefaces, one row per game with its door, headings beside the text instead of over it, Turkish, English and Polish as before.
+- **Pictures:** made for this site from code (`scripts/kapak-studyo`, Blender's Cycles); no game's own art, no stock picture and no picture service. A068 in the register. The share pictures are laid over the same hall (A013).
+- **First sight:** the page is written by the server, so the hall and the words are there before any script. It used to be empty until the script had run. The script every page loads fell from 465 to 332 KB (109 instead of 152 KB on the wire), its styles by 17 KB on the wire: Çete Savaşları keeps its own words and styles, and the bridge of the builder this site was once started with is gone.
+- **Offline:** an address the device never opened now shows the empty shell of the site and lets the app draw it, not the home page's own markup under another address.
+- **Unchanged:** every game, its saves, slots and addresses; the logo; the language choice.
+- **Proof:** `scripts/portal-kapilar.test.mjs` (every live game has its door in both sizes, weights, openings where the picture shows them, words in three languages), `scripts/root-offline-navigation.test.mjs`, `scripts/tc-sim-ev.test.mjs`; the ten openings played on a phone and a desktop, in Chromium and in Safari's engine.
+- Native follow-up: no (the site only).
+
+## 2026-12-24 — The repository tidied: what nothing used any more is gone
+
+- **Gone:** the papers, screenshots and work folders of earlier builders and agents (`artifacts/`, `work/`, `outputs/`, `attachments/`, `.grok/`, 53 MB of ADDICTED test pictures, about 370 old plans and reports), sixty-odd scripts nothing ran, one dictionary and one check page no game loads. 4,863 files and 229 MB became 3,474 files and 131 MB; no game lost a picture, a sound or a line.
+- **Gone from the code:** a sign-in with a database, mail and rooms that no page has called since the site moved to Cloudflare, and the plug-ins of the builder the site was started with. 35 packages are no longer installed; the server part of the site fell from 6.0 to 3.5 MB. Çete Savaşları's list of best players only ever showed its built-in names on the live site; it now says so in the code and looks the same.
+- **Papers:** `README.md`, `AGENTS.md`, `OPS.md`, `docs/README.md`, `scripts/README.md` and one guide per game say how things are today. Old names with dates and agent names are gone; the proofs of the archived games, the picture audit of FETRET and this ledger stay.
+- **Links:** a shared link shows the door, the name and the line of its game (`public/brand/paylas/`, `src/lib/share.ts`); every page names one address, `www.tariklab.com`; the site map lists what can be opened.
+- **First visit:** the offline worker, which stores the site's scripts for later, now starts after the page has loaded; until now its downloads ran beside the pictures and the game the visitor was waiting for.
+- **Put right:** FETRET plays in Turkish, English and Polish and the catalogue says so now; HANEDANIAN's line describes the second edition; the record of what is translated follows the games; the licence count is 56 packages; route measuring compares with the version a change starts from, reads the catalogue itself and leaves the offline worker out of the check on the home page.
+- **Checks:** none dropped for a part that lives; `npm test` and the pull request run the same list (`scripts/ci-test-plan.mjs`). New: `scripts/share-cards.test.mjs`.
+- **Unchanged:** every game, its rules, saves, slots and addresses; the two AI routes; the archived games' copies and their proofs.
+- Native follow-up: no (the site only).
+
 ## 2026-12-24 — SOCIAL ENGINE: a shop of one's own (package D4a)
 
 - **What:** three empty rooms on the map (under two of the blocks in Pazar Caddesi, and the old kiosk on the square) can be rented or bought and turned into one of eight shops: a kiosk, a grocer's, a café, a cook-shop, a stationer's, a repair shop, an internet café, a room for private lessons. One walks in, stands behind the counter and sees who comes. The customers are the neighbours who live there, with their own purses; what draws them is the shop's name, its prices, what is on the shelves, how it looks, how near it is and whether its owner is ever there. The wholesaler's lorry comes on Tuesdays and Fridays, bread and soup are made every morning, there is a book for those who pay later, a hand can be taken on (on the books or off them), and tax, inspectors and whoever holds the corner call in. A shop nobody opens is bust in sixty days; a hand left alone with it breaks even at best.
@@ -2925,4 +2949,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Also:** money that somebody else writes down is told once in the story of the days; dates before the first day of the game read as dates.
 - **Unchanged:** the look, the first day, the save version (11). A flat that was "let" in an older save gets a tenant with a name.
 - **Proof:** `tests/estate.test.ts`, `tests/watcher.ts` (fourteen kinds of life), `tests/loops.test.ts` (five doors more), `scripts/social-engine/estate.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
+
+## 2026-12-24 — SOCIAL ENGINE: people of one's own (package D5a)
+
+- **What:** a player comes from somewhere: two parents and a younger brother or sister in one of fourteen towns, in one of five kinds of house, chosen in the creator or drawn from the life's own seed. They ring of a Sunday evening and on the eve of the feasts, come to stay and sleep on the floor, lend money without interest and ask about it. A flat can be shared with somebody who pays half. A wife or a husband has work, a purse and something they have not said. A wedding is planned on the telephone and goes from the first table to the last dance.
+- **Where:** the telephone has a sixteenth page, "Aile"; the home screen is four by four. The registry office gives the day and keeps its ready-made packages.
+- **Unchanged:** the look, the first day, the save version (11). A life from before all this hears from an aunt the next morning; the same seed is otherwise the same life.
+- **Proof:** `tests/family.test.ts`, `tests/watcher.ts` (fifteen kinds of life), `scripts/social-engine/family.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.

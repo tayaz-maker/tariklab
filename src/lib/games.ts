@@ -91,7 +91,7 @@ export const GAMES: CatalogGame[] = [
   {
     slug: "hanedanian",
     title: "HANEDANIAN",
-    subtitle: "Bir yerleşimden büyük hanedana. Haritayı oku, geleceğini kur.",
+    subtitle: "Bir aile, yüz yıl, kırk iki il. Çocuklarını yetiştir, evlendir, sefere yolla; Kurultay'da çoğunluğu topla.",
     status: "live",
     href: "/oyna/hanedanian",
     icon: "hanedan",

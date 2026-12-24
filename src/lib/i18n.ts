@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { EXTRA_PHRASE } from "@/lib/i18n-phrases";
+import { useEffect, useSyncExternalStore } from "react";
 
 export const LANG_KEY = "tariklab.language";
 export const LOCALES = ["tr", "en", "pl"] as const;
@@ -29,6 +28,13 @@ const EN: Record<string, string> = {
   "portal.sources": "Resources",
   "portal.back": "← Games",
   "portal.openGame": "Open {title}",
+  "portal.opening": "Opening {title}",
+  "home.title": "What to play?",
+  "home.lead": "Ten games, all in your browser. No account needed; your saves stay on this device.",
+  "home.continue": "Continue",
+  "home.today": "Game of the day",
+  "home.any": "Open a random door",
+  "home.all": "All",
   "portal.now": "Right now",
   "portal.now.apartman": "Meeting night at the building; the lift is creaking again",
   "portal.now.son-kasaba": "The headman's ledger is open in Dalıyarak",
@@ -160,6 +166,13 @@ const PL: Record<string, string> = {
   "portal.sources": "Materiały źródłowe",
   "portal.back": "← Gry",
   "portal.openGame": "Otwórz: {title}",
+  "portal.opening": "Otwieranie: {title}",
+  "home.title": "W co zagrać?",
+  "home.lead": "Dziesięć gier, wszystkie w przeglądarce. Konto nie jest potrzebne, zapisy zostają na tym urządzeniu.",
+  "home.continue": "Graj dalej",
+  "home.today": "Gra dnia",
+  "home.any": "Otwórz losowe drzwi",
+  "home.all": "Wszystkie",
   "portal.now": "Teraz",
   "portal.now.apartman": "Noc zebrania w bloku; winda znów skrzypi",
   "portal.now.son-kasaba": "W Dalıyarak otwarto księgę sołtysa",
@@ -275,12 +288,12 @@ export const CATALOG_EN: Record<string, { title: string; subtitle: string }> = {
   "cete-savaslari": { title: "Çete Savaşları", subtitle: "Racon, district, cash in TL." },
   hanedanian: {
     title: "HANEDANIAN",
-    subtitle: "From one settlement to a great dynasty. Read the map, build your future.",
+    subtitle: "One family, a hundred years, forty-two provinces. Raise them, marry them off, send them to war; win the Kurultai.",
   },
   racon: { title: "Racon Manager", subtitle: "Men die. The name remains." },
   fetret: {
     title: "FETRET 1402-1413",
-    subtitle: "After Ankara the throne stands empty. Four princes, eleven years; one remains. Game in Turkish.",
+    subtitle: "After Ankara the throne stands empty. Four princes, eleven years; one remains.",
   },
   addicted: { title: "ADDICTED", subtitle: "18+ · Thirty days, one addiction. Resist, or keep the mask on? Nobody will know, until they do. Game in Turkish." },
   "tc-sim": { title: "TC SIM", subtitle: "Classic TC SIM: one life that starts at 18 in Istanbul. Weekly choices, years of fallout." },
@@ -328,9 +341,9 @@ CATALOG_EN.hanedan = CATALOG_EN.hanedanian;
 export const CATALOG_PL: Record<string, { title: string; subtitle: string }> = {
   "social-engine": { title: "SOCIAL ENGINE", subtitle: "Wybierz pracę, przyjaciół i przyszłość w dzielnicy DARAMCIK. Gra po turecku." },
   "cete-savaslari": { title: "Çete Savaşları", subtitle: "Racon, dzielnica, gotówka w TL." },
-  hanedanian: { title: "HANEDANIAN", subtitle: "Od jednej osady do wielkiej dynastii. Czytaj mapę, buduj przyszłość." },
+  hanedanian: { title: "HANEDANIAN", subtitle: "Jedna rodzina, sto lat, czterdzieści dwie prowincje. Wychowuj dzieci, żeń je, wysyłaj na wyprawy; zdobądź większość na kurułtaju." },
   racon: { title: "Racon Manager", subtitle: "Ludzie umierają. Imię zostaje." },
-  fetret: { title: "FETRET 1402-1413", subtitle: "Po Ankarze tron stoi pusty. Czterech książąt, jedenaście lat; zostaje jeden. Gra po turecku." },
+  fetret: { title: "FETRET 1402-1413", subtitle: "Po Ankarze tron stoi pusty. Czterech książąt, jedenaście lat; zostaje jeden." },
   addicted: { title: "ADDICTED", subtitle: "18+ · Trzydzieści dni, jedno uzależnienie. Opierać się czy nosić maskę? Nikt się nie dowie, dopóki się nie dowie. Gra po turecku." },
   "tc-sim": { title: "TC SIM", subtitle: "Klasyczny TC SIM: jedno życie od 18. roku życia w Stambule. Tygodniowe wybory, lata konsekwencji." },
   "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Trzy miasta, 31 prawdziwych dzielnic. Znajdź pracę, wynajmij dom, poznaj ludzi; buduj życie godzina po godzinie." },
@@ -395,8 +408,12 @@ export const CETE_HELP_EN = [
   },
 ];
 
+/** Chosen in this tab, but the browser would not keep it. */
+let unsaved: Lang | null = null;
+
 export function readLang(): Lang {
   if (typeof window === "undefined") return "tr";
+  if (unsaved) return unsaved;
   try {
     return normalizeLang(window.localStorage.getItem(LANG_KEY));
   } catch {
@@ -412,8 +429,9 @@ function setPageLang(lang: Lang) {
 export function writeLang(next: Lang) {
   try {
     window.localStorage.setItem(LANG_KEY, next);
+    unsaved = null;
   } catch {
-    /* ignore */
+    unsaved = next;
   }
   if (typeof document !== "undefined") {
     setPageLang(next);
@@ -435,38 +453,24 @@ export function translate(
   return out;
 }
 
-export function useLang() {
-  const [lang, setLangState] = useState<Lang>(() => readLang());
-  useEffect(() => {
-    setPageLang(lang);
-    const onChange = (ev: Event) => {
-      const next = normalizeLang((ev as CustomEvent).detail);
-      setLangState(next);
-      setPageLang(next);
-    };
-    document.addEventListener("tlab-language", onChange);
-    const onStorage = (ev: StorageEvent) => {
-      if (ev.key === LANG_KEY || ev.key === null) {
-        const next = readLang();
-        setLangState(next);
-        setPageLang(next);
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => {
-      document.removeEventListener("tlab-language", onChange);
-      window.removeEventListener("storage", onStorage);
-    };
-  }, [lang]);
-  const setLang = (next: Lang) => {
-    writeLang(next);
-    setLangState(next);
+function watchLang(tell: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === LANG_KEY || event.key === null) tell();
   };
+  document.addEventListener("tlab-language", tell);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    document.removeEventListener("tlab-language", tell);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+export function useLang() {
+  // The server does not know the choice and writes Turkish; the browser goes on in its own language.
+  const lang = useSyncExternalStore(watchLang, readLang, () => "tr" as const);
+  useEffect(() => setPageLang(lang), [lang]);
+  const setLang = writeLang;
   const t = (key: string, fallback: string, vars?: Record<string, string | number>) =>
     translate(lang, key, fallback, vars);
-  const phrase = (text: string) => {
-    if (lang === "tr" || text == null) return text;
-    return EXTRA_PHRASE[text] ?? text;
-  };
-  return { lang, setLang, t, phrase };
+  return { lang, setLang, t };
 }
