@@ -430,6 +430,8 @@
 
   /* ---------- Beden: kalıcı durumlar ---------- */
   // kos(s): oluşma koşulu; iyi(s): iyileşme koşulu (null = kalıcı); belirti: teşhisten önce görülen işaret
+  // Cinsel yolla bulaşanlar (bulas: tedavinin kaç gün sürdüğü) engine.js'teki s.bulas'tan doğar: gor = belirtinin geleceği gün, 0 ise hiç belirti vermez
+  const bulasti = (s, k) => !!s.bulas && s.bulas.k === k && !s.bulas.ted && !s.bulas.sakin && s.bulas.gor > 0 && s.gun >= s.bulas.gor;
   const DURUMLAR = {
     karaciger: { ad: 'Karaciğer yağlanması', ac: 'Uzun süreli ağır alkol kullanımında karaciğer yağlanır. Alkol bırakılınca çoğu zaman geri döner; devam edilirse kalıcı hasara gider.', etki: 'Alkolün sağlığa zararı +%25', belirti: 'Sağ üst karında dolgunluk, sürekli yorgunluk.', kos: (s) => (s.kumul.alkol || 0) >= 14, iyi: (s) => s.gun - (s.sonKul.alkol ?? -99) >= 10 },
     kalp: { ad: 'Kalp ritim bozukluğu', ac: 'Uyarıcılar kalbi zorlar; ritim bozukluğu ani kalp olaylarının zeminini hazırlar.', etki: 'Kalp acil riski ×1.6', belirti: 'Arada bir kalbin tekliyor, göğsünde çarpıntı.', kos: (s) => (s.kumul.kokain || 0) + (s.kumul.buz || 0) >= 10 || s.kalpAcil, iyi: null },
@@ -439,6 +441,10 @@
     kilo: { ad: 'Kilo kaybı ve yetersiz beslenme', ac: 'Uyarıcılar iştahı bastırır; beden kaynaklarını yemeye başlar.', etki: 'Yemek yemediğin günler sağlık toparlanmaz ve ek kayıp olur', belirti: 'Pantolonların bol geliyor.', kos: (s) => (s.kumul.kokain || 0) + (s.kumul.buz || 0) >= 8 && s.acGun >= 3, iyi: (s) => s.yemekSeri >= 5 },
     uyku: { ad: 'Uyku bozukluğu', ac: 'Uyarıcılar, alkol ve yoksunluk uyku düzenini bozar.', etki: 'Bazı sabahlar enerji −1', belirti: 'Gece üçte tavana bakıyorsun.', kos: (s) => s.uykusuzGece >= 5, iyi: (s) => s.uykusuzGece === 0 && s.seri >= 5 },
     mesane: { ad: 'Mesane hasarı', ac: 'Sık ketamin kullanımı mesane duvarını tahriş eder; ağrılı, sık idrara çıkma ile başlar. Erken bırakılırsa çoğu zaman düzelir.', etki: 'Her sabah mood −2', belirti: 'Sürekli tuvalete gidiyorsun, karnının altı sızlıyor.', kos: (s) => (s.kumul.ketamin || 0) >= 8, iyi: (s) => s.seri >= 10 && (s.sonKul.ketamin == null || s.gun - s.sonKul.ketamin >= 10) },
+    belsoguklugu: { ad: 'Belsoğukluğu', bulas: 4, ac: 'Cinsel yolla bulaşan bir bakteri enfeksiyonu. Kısa bir antibiyotik tedavisiyle geçer; bakılmazsa kısırlığa kadar gidebilir. Partner de tedavi olmalıdır.', etki: 'Tedavi başlamazsa sağlık yavaş yavaş düşer', belirti: 'Tuvalette yanma, iç çamaşırında akıntı.', kos: (s) => bulasti(s, 'belsoguklugu'), iyi: null },
+    klamidya: { ad: 'Klamidya', bulas: 7, ac: 'Cinsel yolla bulaşan en yaygın bakteri enfeksiyonlarından biri. Çoğu kişide hiç belirti vermez; yalnız tahlille bulunur, antibiyotikle geçer.', etki: 'Çoğu zaman sessiz; Deniz\'e bulaşabilir', belirti: 'Tuvalette hafif bir yanma. Belki de sana öyle geliyor.', kos: (s) => bulasti(s, 'klamidya'), iyi: null },
+    frengi: { ad: 'Frengi', bulas: 8, ac: 'Ağrısız bir yarayla başlar, yara kendiliğinden kapanır, hastalık ilerler. Kan tahliliyle bulunur; erken yakalanınca tedavisi kolaydır.', etki: 'Tedavi başlamazsa sağlık yavaş yavaş düşer', belirti: 'Ağrımayan küçük bir yara. Ağrımaması seni rahatlattı; rahatlatmamalıydı.', kos: (s) => bulasti(s, 'frengi'), iyi: null },
+    ucuk: { ad: 'Genital uçuk', bulas: 6, ac: 'Bir virüs. İlaç şikâyeti kısaltır ama virüs bedende kalır; yorgun, uykusuz, gergin dönemlerde geri gelebilir.', etki: 'Yatışır, geri gelebilir', belirti: 'Kasığında sızı, küçük su kabarcıkları.', kos: (s) => bulasti(s, 'ucuk'), iyi: null },
     depresyon: { ad: 'Depresif dönem', ac: 'Madde kullanımı ve yoksunluk beynin ödül sistemini bozar; depresyon sık eşlik eder ve tedavi edilebilir.', etki: 'Mood toparlanması yavaş', belirti: 'Hiçbir şey eskisi gibi tat vermiyor.', kos: (s) => s.dusukMoodGun >= 5, iyi: (s) => s.mood >= 50 && s.terapiSay >= 2 },
   };
 
