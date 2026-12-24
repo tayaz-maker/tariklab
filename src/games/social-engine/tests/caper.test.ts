@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
-import { AGAIN, GRUDGE, NAME, REST, begin, buyKit, caperAct, caperMinute, caperView, capersOf, goodNight, holdUp, kitFor, lookAround, lookNow, natureOf, prep, readyNow, tableAct, tableView, tillWhy } from "../sim/caper.ts";
+import { AGAIN, GRUDGE, LOUD, NAME, REST, begin, buyKit, caperAct, caperMinute, caperView, capersOf, goodNight, holdUp, kitFor, lookAround, lookNow, natureOf, prep, readyNow, tableAct, tableView, tillWhy } from "../sim/caper.ts";
 import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/career.ts";
 import { giveUp, pursue } from "../sim/chase.ts";
 import { createWorld } from "../sim/create.ts";
@@ -190,7 +190,7 @@ test("in there one thing happens after another, and it ends: every way in, every
     const had = has(w),
       { steps } = inside(w, pick),
       got = has(w) - had + (w.player.isler!.sack?.v ?? 0);
-    assert.ok(got >= -20 && got <= TARGETS[k].pay[0] * 1.15, `${k} ${s} ${name}: ₺${got}`);
+    assert.ok(got >= -20 && got <= TARGETS[k].pay[0] * 1.15 * (s === "sert" ? LOUD : 1), `${k} ${s} ${name}: ₺${got}`);
     assert.ok(steps >= 1 && steps <= 6);
     assert.equal(w.player.isler!.plan, null);
     assert.equal(w.player.isler!.last, dayOf(minuteOf(w)));

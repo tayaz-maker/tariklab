@@ -55,10 +55,10 @@ function outside(w: World, c: Wheels, [x, y]: [number, number]): void {
 const facts = (c: Wheels): [string, string][] => [["Araç", nameOf(c)], ["Renk", COLOURS[c.col % COLOURS.length]], ["Üstünde", (c.mod ?? []).filter((q) => WORK[q]).map((q) => WORK[q].name.toLocaleLowerCase("tr")).join(", ") || "fabrikadan ne geldiyse"], ["Gösteriş", String(showOf(c))]];
 
 // ---- the workshop ------------------------------------------------------------------------------------------------------------------------------------
-/** What a car somebody took fetches in pieces: a sixth or so of what it is worth whole, and less the harder it is being looked for. */
-export const partsPrice = (c: Wheels): number => q25(worthOf(c) * (0.22 - 0.07 * (c.iz ?? 1)));
-/** The shelves take one a week: whoever brings the next one sooner is sent away with it. */
-export const SHELF = 6 * DAY;
+/** What a car somebody took fetches in pieces: a tenth or so of what it is worth whole, and less the harder it is being looked for. */
+export const partsPrice = (c: Wheels): number => q25(worthOf(c) * (0.12 - 0.04 * (c.iz ?? 1)));
+/** The shelves take one a fortnight: whoever brings the next one sooner is sent away with it. */
+export const SHELF = 13 * DAY;
 const shelvesFull = (p: Player, m: number): boolean => m < (p.phone.f.parca ?? -SHELF) + SHELF;
 function shopView(w: World): View {
   const p = w.player,
@@ -77,7 +77,7 @@ function shopView(w: World): View {
     ];
   if (c.how === "stolen" || p.law.racon >= 10) groups.push({ title: "Arka oda", note: c.how === "stolen" ? "Usta kepengi yarıya indirdi, sesini de." : "Usta seni tanıyor. İyi mi, bilmiyor.", actions: [
     { id: "plaka", label: `Plakayı değiştir · ${tl(PLATE)}`, off: c.mod?.includes("plaka") && !(c.iz ?? 0) ? "yeni" : undefined },
-    ...(c.how === "stolen" ? [{ id: "parca", label: `Parçalat, sat · ${tl(partsPrice(c))} al`, off: shelvesFull(p, m) ? "raflar dolu, haftaya" : undefined }] : []),
+    ...(c.how === "stolen" ? [{ id: "parca", label: `Parçalat, sat · ${tl(partsPrice(c))} al`, off: shelvesFull(p, m) ? "raflar dolu" : undefined }] : []),
   ] });
   return { title: SHOP.title, sub: SHOP.sub, lines: [...lines, ...facts(c), ...(c.how === "stolen" ? [["Aranıyor", (c.iz ?? 1) > 0.6 ? "her durakta" : (c.iz ?? 1) > 0.2 ? "arada bir" : "pek değil"] as [string, string]] : [])], groups };
 }
@@ -135,7 +135,7 @@ function shopAct(w: World, id: string): string {
     p.done.parca = (p.done.parca ?? 0) + 1;
     bump(p, "maneviyat", -2);
     // a door with a number on it turns up somewhere, sooner or later
-    if (rnd2(w) < 0.16) record(w, "calinti", 0.3, 3);
+    if (rnd2(w) < 0.24) record(w, "calinti", 0.35, 4);
     return one(w, SHOP.parca).replace("{tl}", tl(v) + where);
   }
   return "Bu burada yapılmıyor.";

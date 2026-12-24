@@ -60,7 +60,7 @@ export const KIT: Record<string, { name: string; price: number; svc: string; lab
 export const STYLES: Record<Style, { name: string; not: string; when: string; attr: Attr }> = {
   sessiz: { name: "Gece, sessizce", not: "Levye ister. Az gürültü, çok sabır.", when: "gece 00:00 ile 04:30 arası", attr: "sokak" },
   kilik: { name: "Gündüz, bir kılıkla", not: "Yelek ister. Herkes görür, kimse bakmaz.", when: "gündüz 10:00 ile 17:00 arası", attr: "maske" },
-  sert: { name: "Kapanışta, sesli", not: "Elinde gösterecek bir şey ister. Hızlı biter, siren de hızlı gelir.", when: "akşam 18:30 ile 21:00 arası", attr: "karizma" },
+  sert: { name: "Kapanışta, sesli", not: "Elinde gösterecek bir şey ister. Günün parası da kasadadır, adın da duyulur; siren de hızlı gelir.", when: "akşam 18:30 ile 21:00 arası", attr: "karizma" },
 };
 
 /** Label; what it is rolled against; what comes of it and at what price; and, if it was rolled for, what comes of it otherwise. */

@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { POSTS } from "../../src/games/social-engine/world/jobs.ts";
 import { ANYWHERE, MOMENTS } from "../../src/games/social-engine/world/moments.ts";
+import { shutOn } from "../../src/games/social-engine/sim/career.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
@@ -118,24 +119,23 @@ export async function careerChecks(browser, base, out) {
   report.days = {};
   for (const q of POSTS) {
     await shut();
-    // taken on yesterday, and it is a working day
+    // taken on yesterday, and it is a day on which this post works: neither its day off nor a holiday on which it is shut
     await se(([id, days]) => {
       const w = window.__se.world(),
-        p = w.player,
-        dow = () => (Math.floor(window.__se.minute() / 1440) + 1) % 7; // the first morning is a Tuesday
+        p = w.player;
       p.career.at = null;
       p.career.seek = null;
       p.held = null;
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 12; i++) {
         w.convo = null;
         window.__se.skipTo(1439);
         window.__se.skipTo(300);
-        if (days[dow()]) break;
+        if (days[Math.floor(window.__se.minute() / 1440)]) break;
       }
       const m = window.__se.minute(),
         d = Math.floor(m / 1440);
       p.career.job = { post: id, rung: 0, m: m - 1440, up: m - 1440, trial: m + 80000, note: 50, off: false, pay: 1500, day: d - 1, in: 0, miss: 0, worked: 0, since: d - 1, leave: 0, away: 0, mate: 0 };
-    }, [q.id, Array.from({ length: 7 }, (_, i) => !!(q.days & (1 << i)))]);
+    }, [q.id, Array.from({ length: 400 }, (_, d) => !!(q.days & (1 << ((d + 1) % 7))) && !shutOn(q, d))]);
     await at(q.from - 8, q.x, q.y);
     const t0 = Date.now();
     let said = "";
