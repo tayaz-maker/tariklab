@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { Npc, World } from "../core/types.ts";
-import { DAY, TPM, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, TPM, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { crimeMinute, record } from "../sim/crime.ts";
@@ -18,6 +18,10 @@ import { MORE_ENDINGS, MORE_FIRST, MORE_SCENES } from "../sim/tales.ts";
 import { airs, changed, coldRate, railOf } from "../sim/wear.ts";
 import { FINES, KINDS, LICENCE, enrol, makeWheels, mount, roadChoose, roadNear } from "../sim/wheels.ts";
 import { walkTo } from "../sim/autopilot.ts";
+import { hire, momentAct } from "../sim/career.ts";
+import { habitMinute, huyOf } from "../sim/habit.ts";
+import { postOf } from "../world/jobs.ts";
+import { SUPHE } from "../world/mend.ts";
 import { SERVICES, SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
 
 const by = (w: World, id: string): Npc => w.npcs.find((n) => n.id === id)!;
@@ -382,4 +386,57 @@ test("at least twelve scenes were added to the stories, and every one of them is
     assert.ok(ends > 0 && Object.keys(MORE_ENDINGS[who]).length >= 2, `${who} can end in more than one way`);
   }
   assert.equal(seen.size, MORE_SCENES.length, `nobody can reach ${MORE_SCENES.filter((s) => !seen.has(s.id)).map((s) => s.id).join()}`);
+});
+
+test("what has a hold on one is not a page of its own: the house, the desk, the purse, the body, the street and the law all answer to it", () => {
+  const life = (): World => {
+    const w = createWorld(7, "Ada", undefined, true, {}),
+      p = w.player;
+    run(w, 5);
+    Object.assign(p, { money: 3000, held: null, sleepUntil: 0 });
+    p.fin.bank = 0;
+    hire(w, postOf("lokanta"), 0, false);
+    Object.assign(p.love, { who: "songul", stage: 4, huzur: 80 });
+    p.body.dep.alkol = 62;
+    p.body.last.alkol = minuteOf(w) - 900;
+    huyOf(w).k.alkol = { n: 90, since: 0, top: 62, days: [], birak: 0, slip: -99 };
+    p.huy!.kim = "alkol";
+    return w;
+  };
+  const all = (w: World): Record<string, number> => {
+    const p = w.player;
+    return { para: purse(w), moral: p.stats.moral, saglik: p.stats.saglik, vicdan: p.stats.maneviyat, huzur: p.love.huzur, is: p.career.job?.note ?? -1, aranma: p.law.heat, komsu: w.npcs.reduce((v, n) => v + (n.rel.player ?? 0), 0), guc: p.stats.guc };
+  };
+  const answered = (id: string, what: string, way: string, before?: (w: World) => void): string[] => {
+    const w = life();
+    before?.(w);
+    const was = all(w);
+    w.player.career.at = { k: "huy", id, m: minuteOf(w), what, step: 0 };
+    assert.ok(momentAct(w, way).length > 5, id);
+    const now = all(w);
+    return Object.keys(was).filter((k) => Math.abs(was[k] - now[k]) > 0.001);
+  };
+  // the evening goes on: money, and what a glass does
+  const more = answered("aksam:alkol", "alkol", "v");
+  assert.ok(more.includes("para") && more.length >= 2, `going on moves ${more.join()}`);
+  // the kitchen door is shut: harmony at home, and more than that
+  const wife = answered("suphe:es", "es1", "2");
+  assert.ok(wife.includes("huzur") && wife.length >= 2, `a wife moves ${wife.join()}`);
+  // the boss asks him in
+  const boss = SUPHE.patron[0].ways.map((_, i) => answered("suphe:patron", SUPHE.patron[0].id, String(i))).flat();
+  assert.ok(boss.includes("is"), `a boss moves ${boss.join()}`);
+  // the back door asks for its money, or for something else
+  const debt = answered("borc:", "borc", "0", (w) => (huyOf(w).borc = { sum: 400, since: 0, asked: 1 }));
+  assert.ok(debt.includes("para") || debt.length >= 2, `a debt moves ${debt.join()}`);
+  // and a season of it in a body
+  const w = life(),
+    top = w.player.stats.saglik;
+  for (let d = 0; d < 40; d++) {
+    w.player.huy!.k.alkol.days.push(Math.floor((minuteOf(w) - 300) / DAY));
+    w.player.huy!.k.alkol.n += 3;
+    w.tick += DAY * TPM;
+    habitMinute(w, dayOf(minuteOf(w)) * DAY + hm(5, 10));
+  }
+  assert.ok(Object.keys(w.player.huy!.iz).length >= 1, "a mark is left");
+  assert.ok(w.player.stats.moral < 55 || w.player.stats.saglik < top, "and it is felt");
 });
