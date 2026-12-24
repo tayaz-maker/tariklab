@@ -210,16 +210,23 @@ export function needs(s: Shop, m: number): Record<string, number> {
 export const wholesale = (w: World, s: Shop): number => ({ bakkal: arzOf(w, "gida"), bufe: arzOf(w, "gida"), lokanta: Math.max(arzOf(w, "gida"), arzOf(w, "yemek")), kafe: arzOf(w, "cay") }[s.kind as "bakkal"] ?? 1) * (s.f.ortak ? 0.94 : 1);
 export const billOf = (w: World, s: Shop, goods: Record<string, number>): number => r2(Object.entries(goods).reduce((v, [id, n]) => v + wareOf(s, id).cost * n, 0) * wholesale(w, s));
 export const tabLimit = (s: Shop): number => Math.round((250 + s.ad * 14) / 50) * 50;
-/** Ask for goods with the next lorry. */
+/** Ask for goods with the next lorry: no more than there is money for, since what cannot be paid at the door goes back. */
 export function order(w: World, goods: Record<string, number>): string {
   const s = w.player.shop!,
-    m = minuteOf(w),
-    list = Object.fromEntries(Object.entries(goods).filter(([id, n]) => n > 0 && !!wareOf(s, id)));
+    p = w.player,
+    m = minuteOf(w);
+  let list = Object.fromEntries(Object.entries(goods).filter(([id, n]) => n > 0 && !!wareOf(s, id)));
   if (!Object.keys(list).length) return "Eksik bir şey yok; raflar da öyle diyor.";
+  const all = billOf(w, s, list),
+    owed = s.coming.reduce((v, c) => v + c.sum, 0),
+    can = Math.max(s.till + p.fin.bank + p.money - owed, s.onTab ? tabLimit(s) - s.tab - owed : 0),
+    less = all > can;
+  if (less) list = Object.fromEntries(Object.entries(list).map(([id, n]): [string, number] => [id, Math.floor((n * Math.max(0, can) * 0.94) / all)]).filter(([, n]) => n > 0));
+  if (!Object.keys(list).length) return "Mal alacak para yok: ne kasada ne sende.";
   const sum = billOf(w, s, list),
     at = nextTruck(m);
   s.coming.push({ m: at, goods: list, sum });
-  return `Sipariş verildi: ${tl(sum)}. Kamyon ${dateText(at, false)} sabahı 07:30'da kapıda${s.onTab ? "; deftere yazılacak" : "; parası kapıda ödenir"}.`;
+  return `${less ? "Paran kadar sipariş verildi" : "Sipariş verildi"}: ${tl(sum)}. Kamyon ${dateText(at, false)} sabahı 07:30'da kapıda${s.onTab ? "; deftere yazılacak" : "; parası kapıda ödenir"}.`;
 }
 /** Money for the shop: out of its till, then the bank, then the purse. `told`: whether the story of the days hears of what
  *  comes out of the player's own; what is done through a door is written down there. */
@@ -442,9 +449,17 @@ export function shopShut(w: World): string {
   tire(w);
   inch(p, "taninirlik", 0.12, 60);
   inch(p, "itibar", s.ad >= 60 ? 0.1 : 0.03, 70);
+  // the day's takings do not sleep in the till: what two mornings do not need goes along
+  const out = s.owe ? 0 : Math.floor((s.till - Math.max(150, s.log.slice(-6).reduce((v, d) => v + d.cost, 0) / 3)) / 10) * 10;
+  if (out >= 50) {
+    s.till = r2(s.till - out);
+    if (p.fin.icra) p.money = r2(p.money + out);
+    else p.fin.bank = r2(p.fin.bank + out);
+    watch.purse?.("dükkân", out);
+  }
   const t = s.today,
     want = Object.entries(t.miss).sort((a, b) => b[1] - a[1])[0];
-  return `Kepenk indi: ${t.n ? `${t.n} müşteri, ${tl(t.sales)} satış` : "bugün kapıyı yalnız sen açtın"}${want && want[1] > 1 ? `. ${want[1]} kişi ${wareOf(s, want[0]).name.toLocaleLowerCase("tr")} sordu, yoktu` : ""}.`;
+  return `Kepenk indi: ${t.n ? `${t.n} müşteri, ${tl(t.sales)} satış` : "bugün kapıyı yalnız sen açtın"}${want && want[1] > 1 ? `. ${want[1]} kişi ${wareOf(s, want[0]).name.toLocaleLowerCase("tr")} sordu, yoktu` : ""}.${out >= 50 ? ` ${tl(out)} ${p.fin.icra ? "cebine girdi" : "bankaya yattı"}; kasada ${tl(s.till)} var.` : ""}`;
 }
 
 // ---- who comes, and why ------------------------------------------------------------------------------------------------------------------
@@ -580,7 +595,7 @@ export function serve(w: World, n: Npc, m: number, minutes: number, spot: string
       fetched.due = m + 2 * DAY;
       s.due[n.id] = fetched.due;
     }
-  } else if (t.mends && s.jobs.length < 9 && rnd2(w) < 0.8) {
+  } else if (t.mends && s.jobs.length < 13 && rnd2(w) < 0.8) {
     const q = t.mends[Math.floor(rnd2(w) * t.mends.length)],
       load = s.jobs.reduce((v, x) => v + x.left, 0),
       due = (dayOf(m) + 2 + Math.floor(load / 240)) * DAY + s.open[0] + 60 + rint2(w, 0, 300);

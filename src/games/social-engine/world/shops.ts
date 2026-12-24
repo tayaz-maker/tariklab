@@ -93,7 +93,7 @@ const ware = (id: string, name: string, cost: number, price: number, w: number, 
 export const SHOPS: Trade[] = [
   {
     id: "bufe", name: "Büfe", board: "BÜFE", text: "Tost, ayran, gazete. Az yer, çok ayak, her gün aynı yüzler.", paper: 900,
-    rate: [8.2, 6.9, 4], basket: [2, 3], hours: [hm(8), hm(20)], rival: "ilyas", attr: "sokak", goods: "food", awning: ["#e0303a", "#ffd23f"], ink: ["#b3202c", "#fff2d0"], power: 260, meal: 1,
+    rate: [10, 8.6, 5], basket: [2, 3], hours: [hm(8), hm(20)], rival: "ilyas", attr: "sokak", goods: "food", awning: ["#e0303a", "#ffd23f"], ink: ["#b3202c", "#fff2d0"], power: 260, meal: 1,
     set: { tezgah: 1, raf: 2, dolap: 1, tostcu: 1 },
     wares: [
       ware("tost", "Kaşarlı tost", 1.6, 4.5, 9, { make: 3, pot: 1, life: 1, up: 2 }), ware("sandvic", "Soğuk sandviç", 2.3, 6, 5, { pot: 1, life: 1 }), ware("portakal", "Portakal suyu", 1.7, 4.5, 4, { make: 2, life: 5 }), ware("ayran", "Ayran", 0.6, 1.5, 7, { life: 7, cold: 1, up: 2 }), ware("su", "Su", 0.3, 1, 6), ware("gazoz", "Gazoz", 1, 2.5, 4, { cold: 1 }),
@@ -102,7 +102,7 @@ export const SHOPS: Trade[] = [
   },
   {
     id: "bakkal", name: "Bakkal", board: "BAKKAL", text: "Ekmek, süt, veresiye defteri. Kimse zengin olmaz, kimse aç kalmaz.", paper: 1100,
-    rate: [4, 5.8, 5.8], basket: [2, 5], hours: [hm(7, 30), hm(21)], rival: "hatice", attr: "karizma", goods: "food", awning: ["#2f9f5a", "#fff6df"], ink: ["#1f7a45", "#ffffff"], power: 340,
+    rate: [5, 7.4, 7.4], basket: [2, 5], hours: [hm(7, 30), hm(21)], rival: "hatice", attr: "karizma", goods: "food", awning: ["#2f9f5a", "#fff6df"], ink: ["#1f7a45", "#ffffff"], power: 340,
     set: { tezgah: 1, raf: 4, dolap: 1 },
     wares: [
       ware("ekmek", "Ekmek", 0.95, 1.25, 9, { life: 1, up: 4 }), ware("sut", "Süt", 2.5, 3.5, 6, { life: 6, cold: 1, up: 2 }), ware("yumurta", "Yumurta (6'lı)", 2.4, 3.6, 5, { life: 18, up: 2 }), ware("peynir", "Beyaz peynir", 6.2, 9.5, 5, { life: 18, cold: 1 }),
@@ -137,7 +137,7 @@ export const SHOPS: Trade[] = [
   },
   {
     id: "tamir", name: "Tamir atölyesi", board: "TAMİRCİ", text: "Atılacak şey yoktur, bakılmamış şey vardır.", paper: 800,
-    rate: [2, 2.6, 3.1], basket: [0, 1], hours: [hm(9, 30), hm(18, 30)], rival: "hasan", attr: "zihin", goods: "tools", awning: ["#e07a2a", "#fff6df"], ink: ["#a8431a", "#fff0c8"], power: 200,
+    rate: [2.4, 3.1, 3.7], basket: [0, 1], hours: [hm(9, 30), hm(18, 30)], rival: "hasan", attr: "zihin", goods: "tools", awning: ["#e07a2a", "#fff6df"], ink: ["#a8431a", "#fff0c8"], power: 200,
     set: { tezgah: 1, isbasi: 1, raf: 2 },
     wares: [ware("pil", "Pil", 1.6, 3.5, 4), ware("ampul", "Ampul", 2.2, 4.5, 4), ware("kablo", "Kablo ve fiş", 3, 7, 3)],
     mends: [
@@ -146,10 +146,10 @@ export const SHOPS: Trade[] = [
     ],
   },
   {
-    id: "internet", name: "İnternet ve oyun kafe", board: "İNTERNET", text: "Sekiz ekran, bir çaydanlık. Saat burada başka işler.", paper: 1400,
-    rate: [10.5, 4, 0.7], basket: [1, 2], hours: [hm(11), hm(23)], rival: null, season: { 1: 1.2, 7: 1.3, 8: 1.3, 6: 1.15, 9: 0.85 }, attr: "sokak", goods: "plain", awning: ["#3b7be0", "#0d0718"], ink: ["#14224f", "#4fe3e0"], power: 480, sit: [80, 160],
-    set: { tezgah: 1, ekran: 5, raf: 1, dolap: 1 },
-    wares: [ware("saat", "Bir saat ekran", 0, 4, 12, { hour: 1 }), ware("caybardak", "Çay", 0.2, 1.5, 6), ware("gazoz", "Gazoz", 1, 2.5, 6, { cold: 1 }), ware("cips", "Cips", 1.3, 2.5, 6), ware("cikti", "Çıktı", 0.3, 1.5, 2)],
+    id: "internet", name: "İnternet ve oyun kafe", board: "İNTERNET", text: "Dört ekran, bir çaydanlık. Saat burada başka işler.", paper: 1400,
+    rate: [10.5, 4, 0.7], basket: [1, 3], hours: [hm(11), hm(23)], rival: null, season: { 1: 1.2, 7: 1.3, 8: 1.3, 6: 1.15, 9: 0.85 }, attr: "sokak", goods: "plain", awning: ["#3b7be0", "#0d0718"], ink: ["#14224f", "#4fe3e0"], power: 420, sit: [80, 160],
+    set: { tezgah: 1, ekran: 4, raf: 1, dolap: 1 },
+    wares: [ware("saat", "Bir saat ekran", 0, 5.5, 12, { hour: 1 }), ware("caybardak", "Çay", 0.2, 1.5, 6), ware("gazoz", "Gazoz", 1, 2.5, 6, { cold: 1 }), ware("cips", "Cips", 1.3, 2.5, 6), ware("cikti", "Çıktı", 0.3, 1.5, 2)],
   },
   {
     id: "ders", name: "Ders stüdyosu", board: "DERSHANE", text: "Dört sandalye, bir tahta. Anlatan iki kere öğrenir.", paper: 1200,
@@ -185,7 +185,7 @@ export const FIX: Record<string, Fix> = {
   dolap: { name: "Soğuk dolap", price: 980, w: 1, h: 1, soguk: 70, not: "Uğuldar. Uğuldamazsa telaşlan." },
   vitrin: { name: "Camlı vitrin", price: 540, w: 1, h: 1, raf: 25, zevk: 5, not: "Geçen bakar, bakan girer." },
   masa: { name: "Masa, iki sandalye", price: 240, w: 3, h: 1, seats: [[0, 0, 1, 0], [2, 0, -1, 0]], zevk: 1, not: "İki kişi oturur, biri uzun oturur.", only: ["kafe", "lokanta"] },
-  ekran: { name: "Bilgisayar masası", price: 1350, w: 1, h: 2, seats: [[0, 1, 0, -1]], not: "Biri kalkar, biri oturur.", only: ["internet"] },
+  ekran: { name: "Bilgisayar masası", price: 1150, w: 1, h: 2, seats: [[0, 1, 0, -1]], not: "Biri kalkar, biri oturur.", only: ["internet"] },
   sira: { name: "Okul sırası", price: 120, w: 1, h: 1, seats: [[0, 0, 0, -1]], not: "Üstünde eski bir kalp var, iki harf.", only: ["ders"] },
   tahta: { name: "Kara tahta", price: 160, w: 2, h: 1, zevk: 1, not: "Silinmez kalem ayrı satılır. Satılmasa da olurdu.", only: ["ders"] },
   isbasi: { name: "Tamir tezgâhı", price: 620, w: 2, h: 1, not: "Vidalar kutuda, kutu nerede?", only: ["tamir"] },

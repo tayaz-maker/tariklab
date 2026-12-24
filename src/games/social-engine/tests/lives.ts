@@ -29,6 +29,7 @@ import { BIO } from "../world/lines.ts";
 import { SERVICES, SPOTS, VENUES, buildingById, homeSpots, isHome, isOpenAt } from "../world/map.ts";
 import { advertise, buyFix, freeRoom, placeFor, setUpCost, shelfRoom, shopWhy } from "../sim/shop.ts";
 import { postOf } from "../world/jobs.ts";
+import { FIX } from "../world/shops.ts";
 import { schoolOf } from "../world/schools.ts";
 import { cannot, enrol as enrolAt } from "../sim/school.ts";
 import { apply, bestWay, entryRung, lacks, momentAct, nextCall, vacancies, vacant, workDo, workStop } from "../sim/career.ts";
@@ -1057,8 +1058,12 @@ export class Keeper extends Clerk {
     p.done.defterDay = dayOf(this.m);
     const spare = s.till + p.fin.bank - 900,
       miss = s.log.slice(-6).reduce((v, d) => v + Object.values(d.miss).reduce((a, b) => a + b, 0), 0),
-      room = shelfRoom(s);
-    if (spare > 250 && miss > 14 && room.raf && placeFor(s, "raf")) buyFix(w, "raf");
+      room = shelfRoom(s),
+      // people turned away at the door for want of a chair: one more, as long as there is a place for it
+      more = { kafe: "masa", lokanta: "masa", internet: "ekran" }[s.kind],
+      full = s.log.slice(-6).reduce((v, d) => v + d.lost, 0) / 6;
+    if (more && full > 3 && spare > FIX[more].price + 400 && placeFor(s, more)) buyFix(w, more);
+    else if (spare > 250 && miss > 14 && room.raf && placeFor(s, "raf")) buyFix(w, "raf");
     else if (spare > 1100 && miss > 14 && room.soguk && freeRoom(s, true) < 12 && placeFor(s, "dolap")) buyFix(w, "dolap");
     else if (spare > 900 && !s.up.tabela) buyFix(w, "tabela");
     else if (spare > 200 && s.ad < 62) advertise(w, "ilan");
