@@ -1164,7 +1164,7 @@ body[data-touch] #kol-alt { font-variant-numeric: tabular-nums; }
 .kol-iz { position: relative; width: 150px; height: 180px; background: #e0a578; box-shadow: inset 0 0 0 6px #c98a5c; opacity: 0.75; }
 .sheet .kol-saat { font: 800 52px/1 var(--num); color: #fff; text-align: center; letter-spacing: -0.03em; }
 .sheet .kol-gun { text-align: center; color: var(--cyan); font-weight: 700; margin: 4px 0 12px; }
-.kol-uc { display: flex; justify-content: space-around; gap: 6px; }
+.kol-uc { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
 .kol-uc span { display: inline-flex; align-items: center; gap: 4px; }
 .kol-uc b { font: 800 15px var(--num); color: var(--paper); font-variant-numeric: tabular-nums; }
 .kol-uc .atar .ico { animation: atar var(--atim, 0.85s) steps(2, jump-none) infinite; }
@@ -1211,7 +1211,10 @@ body[data-touch] #kol-alt { font-variant-numeric: tabular-nums; }
 }
 @media (max-height: 480px) {
   .kolsaat { padding: 12px 0; }
-  .kol-ekran { height: 204px; }
+  .kol-ekran { height: 204px; padding-block: 6px; }
+  .kol-buyuk b { font-size: 33px; }
+  .kol-ekran dl { margin-top: 5px; }
+  .sheet .kol-soz { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kol-mini i, .kol-uc .atar .ico, .kol-nefes.on i { animation: none; }
