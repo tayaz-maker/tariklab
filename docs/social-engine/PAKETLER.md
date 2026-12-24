@@ -423,7 +423,7 @@ kararlar, hepsi **[Öneri]**:
 - **Yılın hikâyesi** en çok sekiz cümledir; o yıl mahallede olan (ölüm, düğün, bebek) artık telefona alınan numaranın arkasında kalıp kesilmez.
 - Salgın, deprem, seçim, gerçek kişi ve kurum adı yoktur.
 
-**D6b Faturalar: yapıldı, canlıda (24 Aralık 2026, PR #527).** Aşağıdaki "Faturalar", "Kredi kartı", "Kripto" ve "Abonelik ve birikim" böyle çalışır; kodun notları HANDOFF.md "D6b" bölümündedir.
+**D6b Faturalar: yapıldı, canlıda (24 Aralık 2026, PR #531).** Aşağıdaki "Faturalar", "Kredi kartı", "Kripto" ve "Abonelik ve birikim" böyle çalışır; kodun notları HANDOFF.md "D6b" bölümündedir.
 Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Üç kâğıt:** elektrik ayın 8'inde, su 14'ünde, internet 20'sinde gelir; on iki gün süre vardır. Elektriği evdeki eşya ve kişi sayısı, suyu kişi sayısı yazar; uzakta geçen gün az yazar. Fiyat
   kendi yılının fiyatıdır (kaynaklar sayfanın sonunda). **Doğalgaz yok:** ev sobalı, kömür kendi hesabında durur.

@@ -13,7 +13,7 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (24 Aralık 2026):** **D1–D5, D6a ve D6b bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #527): günlük düzen, zaman geçirme, ajanda; on işyeri,
+> **Şu an neredeyiz (24 Aralık 2026):** **D1–D5, D6a ve D6b bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531): günlük düzen, zaman geçirme, ajanda; on işyeri,
 > maaş, terfi, emeklilik; on okul, askerlik; dükkân; mülk, kiracı, tadilat, evden iş; memleketteki aile, ev arkadaşı, eşin kendi hayatı, düğün; çocuk; yaşlanma, uzun hastalık, "Seneye geç"; ömrün
 > sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, üyelikler, birikim. Sıradaki iş **D6c Takvim** (PAKETLER.md, D6). Yarım kalmış dal yoktur;
 > main'den yeni dal açarak başla.
@@ -465,7 +465,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
-- **24 Aralık 2026:** D6b bitti (PR #527). Elektrik okunuyor, su yazıyor, internet söz istiyor. Ödemeyen mum yakıyor. Kart cepte, altın günü pazar üçte, Mangır'ı kimse anlatamıyor.
+- **24 Aralık 2026:** D6b bitti (PR #531). Elektrik okunuyor, su yazıyor, internet söz istiyor. Ödemeyen mum yakıyor. Kart cepte, altın günü pazar üçte, Mangır'ı kimse anlatamıyor.
   Şimdiye kadar bedava yanan ampul de sayaca yazılıyor; ilk yıl ayda kırk lira daha pahalı. Eski kayıtlar sayaçları sıfırda, faturaları bankaya bağlı açılıyor.
 - **24 Aralık 2026:** D6a bitti (PR #526). Çay artık bir buçuk lira değil. Maaş ocakta, kira nisanda konuşuluyor; hesapta duran para eriyor, duvar durduğu yerde pahalanıyor.
   Dokuz yıllık otuz iki hayat takılmadan geçti; çocuk için işini bırakan eş artık işine dönebiliyor. Bundan böyle dala tek seferde gönderiliyor: Cloudflare dakikası bütün siteyle ortak.
