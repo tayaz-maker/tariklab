@@ -10,8 +10,8 @@ import { createWorld } from "../../src/games/social-engine/sim/create.ts";
 import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 
-const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber kose yer:selvi yer:kosk".split(" ");
-const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan"];
+const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han".split(" ");
+const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk"];
 const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
 
 /** A shop with two hands in it, opened by the game's own rules; the worst of the three lives swells it afterwards. */
@@ -74,7 +74,17 @@ export const LIVES = {
     for (const t of Object.keys(w.turf)) w.turf[t] = { who: "sen", grip: 100 };
     p.love = { ...p.love, who: "songul", stage: 4, huzur: 100, kids: ["Muhammed Emirhan", "Zeynep Sudenaz", "Ömer Asaf Efe", "Elif Naz", "Alparslan"].map((name) => ({ name, born: m - 90000 })), exes: ["selin", "meltem"], nafaka: 1234567.89, expecting: m + 9000 };
     p.biz = { kind: "sirket", since: m - 90000, cash: 123456789.5, month: -98765432.1, red: 2, total: -987654321 };
-    p.props = Array.from({ length: 6 }, (_, i) => ({ id: `daire${(i % 3) + 1}`, kind: "daire", label: "3+1 daire", base: 690000, paid: 690000, let: i % 2 === 0 }));
+    // every deed on the map: people in most of them, who owe, sue and ring; one on the board, one with workmen, one of one's own
+    const deeds = { daire1: "Martı Apartmanı · 1+1", daire2: "Fener Apartmanı · 2+1", daire3: "Poyraz Apartmanı · 3+1", otuzbirler: "Otuzbirler Apartmanı · 1+1", gotalti: "Götaltı Apartmanı · bodrum", domalan: "Domalan Apartmanı · 2+1", daliyarak: "Dalıyarak Apartmanı · 2+1", dolluk: "Döllük Apartmanı · 3+1", yarakli: "Yaraklı Apartmanı · 2+1", yarakalti: "Yarakaltı Apartmanı · 2+1", "dk-selvi": "Dükkân · Selvi Yokuşu'nun başındaki boş dükkân", "dk-cinar": "Dükkân · Çınaraltı'nın karşısındaki dükkân", ofis: "Yokuş Han · üçüncü katta ofis", arsa: "Şile'de arsa" },
+      faults = ["cati", "priz", "musluk"].map((k) => ({ k, m: m - 90000 }));
+    p.props = Object.entries(deeds).map(([id, label], i) => ({
+      id, label, kind: id === "arsa" ? "arsa" : id === "ofis" ? "ofis" : id.startsWith("dk-") ? "dukkan" : "daire", base: 6900000, paid: 12345678, cond: 20 + ((i * 17) % 80), let: false, faults: i % 2 && id !== "arsa" ? structuredClone(faults) : [], done: i % 3 ? {} : { duvar: 1, zemin: 1, mutfak: 1, banyo: 1, cam: 1 },
+      ...(id === "arsa" ? {} : id === "gotalti" ? { ask: 130, offers: ["cihangir", "berkay", "rifat", "haydar"] } : id === "daire2" ? { work: { k: "banyo", arg: "", from: m, until: m + 9000 } } : id === "daire3" ? {} : { let: true, tenant: { id: ["berna", "rana", "berkay", "cihangir"][i % 4], rent: 1234560, since: m - 1440 * 390, dep: 1234567.89, mood: (i * 31) % 100, owed: i % 3 ? 9876543.21 : 0, f: { an: m + 1e6, ihtar: 9, ...(i % 4 === 1 ? { dava: m + 90000 } : {}), ...(i % 4 === 2 ? { out: m + 90000 } : {}) } } }),
+    }));
+    p.house.faults = structuredClone(faults);
+    p.house.dirt = 100;
+    p.house.call = { k: "yemek", what: "lahmacun", who: "baris", at: m + 1e5 };
+    Object.assign(p.free, { ad: 100, on: ["ders", "tasarim", "yazilim", "dikis", "tamir"], next: 99, list: ["ders", "tasarim", "yazilim", "dikis", "tamir"].map((craft, i) => ({ id: 60 + i, craft, who: ids[i * 3], what: i % 3, pay: 1234567, need: 5400, done: [0, 60, 5400, 2700, 5340][i], due: m + (i % 2 ? -1440 : 9000), st: i ? 1 : 0, polish: i % 3, back: i % 2 })) });
     for (const k of ["errand", "gig", "rent", "met", "fishSold", "meals", "treat", "wish", "guest", "elden", "tram", "cooked", "raidWon", "bets"]) p.done[k] = 12345;
     p.done.gambleNet = -987654321.5;
     p.career.job = { post: "cagri", rung: 1, m: m - 90000, up: m - 9000, trial: 0, note: 100, off: false, pay: 1234567.89, day: 0, in: 0, miss: 0, worked: 31, since: 100, leave: 26, away: 0, mate: 60 };
@@ -293,6 +303,13 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
       await look(`telephone: the shop, ${leaf}`, `phone-dukkan-${leaf}`);
     }
     await se(() => (window.__se.world().player.shop = null));
+    // walls of one's own, and what goes on inside them
+    for (const [app, arg] of [["mulkum", "daire1"], ["mulkum", "daire2"], ["mulkum", "daire3"], ["mulkum", "gotalti"], ["mulkum", "daliyarak"], ["mulkum", "dk-selvi"], ["mulkum", "ofis"], ["mulkum", "arsa"], ["is", "evden"], ["esya", "tadilat"], ["esya", "cagir"]]) {
+      await again();
+      if (app === "mulkum" && !(await se((id) => window.__se.world().player.props.some((q) => q.id === id), arg))) continue;
+      await se(([a, b]) => window.__se.phone(a, b), [app, arg]);
+      await look(`telephone: ${app} ${arg}`, `phone-${app}-${arg}`);
+    }
     // this life shown to others: the card and its film are drawn with the same name and the same sums
     await again();
     await se(() => window.__se.open("pause"));

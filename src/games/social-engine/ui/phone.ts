@@ -19,6 +19,8 @@ import { clash } from "../sim/agenda.ts";
 import { jobPage, jobPress, postsPage, workTabs } from "./work.ts";
 import { schoolPage, schoolPress } from "./school.ts";
 import { shopPage, shopPress } from "./shop.ts";
+import { estatePage, estatePress, homeCalls, homeWorks } from "./estate.ts";
+import { freePage, freePress } from "./orders.ts";
 import { shopCall } from "../sim/shop.ts";
 import { choices } from "../sim/service.ts";
 import { agendaList, agendaPress, zaman } from "./time.ts";
@@ -88,11 +90,11 @@ const starText = (v: number): string => "★★★★★".slice(0, Math.round(v)
 /** Where an appointment stands: at the tea house or at home, still to come or already there. */
 const meetWord = (t: Meet): string => (t.st === "bekliyor" ? (t.home ? "evinde bekliyor" : "çay ocağında bekliyor") : t.st === "yolda" ? "yolda" : t.home ? "sana geliyor" : "çay ocağı");
 
-const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["harita", "Harita", "harita"], ["arac", "Araç", "arac"], ["esya", "Eşya", "koltuk"], ["grup", "Mahalle", "konus"], ["tayfa", "Tayfa", "tayfa"], ["elden", "Elden", "elden"], ["okul", "Okul", "defter"], ["dukkan", "Dükkân", "dukkan"], ["ajanda", "Ajanda", "takvim"], ["zaman", "Zaman", "saat"]];
+const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["harita", "Harita", "harita"], ["arac", "Araç", "arac"], ["esya", "Ev", "koltuk"], ["grup", "Mahalle", "konus"], ["tayfa", "Tayfa", "tayfa"], ["elden", "Elden", "elden"], ["okul", "Okul", "defter"], ["dukkan", "Dükkân", "dukkan"], ["mulk", "Mülk", "anahtar"], ["ajanda", "Ajanda", "takvim"], ["zaman", "Zaman", "saat"]];
 function home(w: World): string {
   const ph = w.player.phone,
     m = minuteOf(w),
-    badge: Record<string, number> = { mesaj: unread(w), tayfa: crewBadge(w), elden: eldenBadge(w), okul: choices(w).length ? 1 : 0, dukkan: shopCall(w) ? 1 : 0, is: ph.gig ? 0 : ph.offers.filter((g) => !canDo(w, g)).length },
+    badge: Record<string, number> = { mesaj: unread(w), tayfa: crewBadge(w), elden: eldenBadge(w), okul: choices(w).length ? 1 : 0, dukkan: shopCall(w) ? 1 : 0, mulk: w.player.props.reduce((v, q) => v + (q.offers?.length ?? 0) + (q.faults ?? []).filter((x) => !x.by).length, 0), is: ph.gig ? 0 : ph.offers.filter((g) => !canDo(w, g)).length },
     next = [...ph.meets].sort((a, b) => a.m - b.m)[0],
     stop = gigStop(w);
   return `<div class="ph-home" style="background-image:url(${wall(todOf(m))})">
@@ -154,9 +156,9 @@ function jobs(w: World): string {
     m = minuteOf(w),
     g = ph.gig,
     stop = gigStop(w);
-  const tab = tel.arg === "kadro" || tel.arg === "isim" ? tel.arg : "gunluk",
+  const tab = ["kadro", "isim", "evden"].includes(tel.arg) ? tel.arg : "gunluk",
     top = `${head("İş Kapısı", `Puanın ${starText(starsOf(w))}`)}${workTabs(w, tab)}<div class="ph-body">`;
-  if (tab !== "gunluk") return `${top}${tab === "kadro" ? postsPage(w, act) : jobPage(w, act, rows)}</div>`;
+  if (tab !== "gunluk") return `${top}${tab === "kadro" ? postsPage(w, act) : tab === "evden" ? freePage(w, act, rows) : jobPage(w, act, rows)}</div>`;
   return `${top}
     ${g ? `<div class="ph-job on"><b>${esc(cap(g.what))}</b><small>${tl(g.pay)} · ${g.kind === "vardiya" ? `${atTime(clockText(g.start!))} başlar, ${Math.round(g.mins / 60)} saat` : `${Math.max(0, g.due - m)} dakika kaldı`}</small><ol>${g.stops.map((s, i) => `<li class="${i < g.at ? "done" : i === g.at ? "now" : ""}">${esc(s.name)}</li>`).join("")}</ol><div class="ph-two">${act(`yol:${stop!.x}:${stop!.y}`, "Yola çık", "", "go")}${act("isbirak", "İşi bırak")}</div></div>` : ""}
     ${ph.offers.map((o) => {
@@ -199,8 +201,8 @@ function things(w: World): string {
     mine = tel.arg === "ev",
     row = (k: string, f: { name: string; price: number; rahat: number; zevk: number; not: string }, off: string): string =>
       `<div class="ph-ware">${thingPic(k)}<div><b>${esc(f.name)}</b><small>${esc(f.not)}</small><small class="pips">${esc([pips(f.rahat, "Rahat"), pips(f.zevk, "Zevk")].filter(Boolean).join("  "))}</small></div>${act(`esya:${k}`, tl(f.price), off, "go")}</div>`;
-  return `${head("Tepe Mobilya", `Evin ${tasteWord(sumOf(p, "zevk"))} · cebin ve hesabın ${tl(p.money + p.fin.bank)}`)}<div class="ph-tabs"><button data-ph="app:esya" class="${mine ? "" : "on"}">Mağaza</button><button data-ph="esyam:ev" class="${mine ? "on" : ""}">Evdekiler${h.box.length ? ` · ${h.box.length} kutu` : ""}</button></div><div class="ph-body">
-    ${mine
+  return `${head(tel.arg === "tadilat" || tel.arg === "cagir" ? "Evin" : "Tepe Mobilya", `Evin ${tasteWord(sumOf(p, "zevk"))} · cebin ve hesabın ${tl(p.money + p.fin.bank)}`)}<div class="ph-tabs">${[["app:esya", "Mağaza", !tel.arg], ["esyam:ev", `Evdekiler${h.box.length ? ` ${h.box.length}` : ""}`, mine], ["esyam:tadilat", "Tadilat", tel.arg === "tadilat"], ["esyam:cagir", "Çağır", tel.arg === "cagir"]].map(([id, label, on]) => `<button data-ph="${id}" class="${on ? "on" : ""}">${label}</button>`).join("")}</div><div class="ph-body">
+    ${tel.arg === "tadilat" ? homeWorks(w, act, rows) : tel.arg === "cagir" ? homeCalls(w, act, rows) : mine
       ? `${h.orders.length ? `<p class="ph-none">Yolda: ${esc(h.orders.map((o) => nameOfThing(o.k)).join(", "))}. Yarın 10:30'da kapında.</p>` : ""}${atHome(w) ? act("duzenle", "Evi düzenle", "", "go") : `<p class="ph-none">Yerleştirmek için evde olman gerek.</p>`}
         ${Object.keys(h.up).length ? rows(Object.keys(h.up).map((k) => [nameOfThing(k), "takılı"])) : ""}
         ${[...h.items.map((i) => ({ k: i.k, id: i.id })), ...h.box.map((k) => ({ k, id: -1 }))].map((i) => `<div class="ph-ware">${thingPic(i.k)}<div><b>${esc(FURN[i.k].name)}</b><small>${i.id < 0 ? "kutusunda" : "yerinde"}</small></div>${act(`esyasat:${i.k}:${i.id}`, `Sat ${tl(Math.round(FURN[i.k].price * SECOND_HAND))}`)}</div>`).join("") || `<p class="ph-none">Ev çıplak. Yankı bile sıkılmış.</p>`}`
@@ -214,7 +216,7 @@ function group(w: World): string {
 export function phonePage(w: World): string {
   const p = w.player,
     m = minuteOf(w),
-    page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "okul" ? schoolPage(w, (t, s) => head(t, s), act, rows) : tel.app === "dukkan" ? shopPage(w, (t, s) => head(t, s), act, rows) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "esya" ? things(w) : tel.app === "tayfa" ? crewPage(w, head, face) : tel.app === "adam" ? handPage(w, tel.arg, head, face) : tel.app === "bolge" ? turfPage(w, tel.arg, head) : tel.app === "elden" || tel.app === "bende" ? eldenPage(w, tel.app, head) : tel.app === "ilanbak" ? adPage(w, Number(tel.arg), head, face) : tel.app === "mal" ? goodPage(w, Number(tel.arg), head) : tel.app === "grup" ? group(w) : tel.app === "ajanda" ? `${head("Ajanda", "sözlerin ve günlerin")}<div class="ph-body ph-ajanda">${agendaList(w, true)}</div>` : home(w);
+    page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "okul" ? schoolPage(w, (t, s) => head(t, s), act, rows) : tel.app === "mulk" || tel.app === "mulkum" ? estatePage(w, tel.app === "mulkum" ? tel.arg : "", head, act, rows) : tel.app === "dukkan" ? shopPage(w, (t, s) => head(t, s), act, rows) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "esya" ? things(w) : tel.app === "tayfa" ? crewPage(w, head, face) : tel.app === "adam" ? handPage(w, tel.arg, head, face) : tel.app === "bolge" ? turfPage(w, tel.arg, head) : tel.app === "elden" || tel.app === "bende" ? eldenPage(w, tel.app, head) : tel.app === "ilanbak" ? adPage(w, Number(tel.arg), head, face) : tel.app === "mal" ? goodPage(w, Number(tel.arg), head) : tel.app === "grup" ? group(w) : tel.app === "ajanda" ? `${head("Ajanda", "sözlerin ve günlerin")}<div class="ph-body ph-ajanda">${agendaList(w, true)}</div>` : home(w);
   return `<div class="phone" role="group" aria-label="Telefon"><div class="ph-bar"><b>${clockText(m)}</b><span>${planOn(w) ? "Daram Cell" : "servis yok"}</span><i class="sig ${planOn(w) ? "" : "off"}"><u></u><u></u><u></u><u></u></i><i class="bat"><u></u></i></div>
     <div class="ph-screen" data-app="${p.phone.call ? "call" : tel.app}">${page}</div>
     ${tel.said ? `<p class="ph-said" role="status">${esc(tel.said)}</p>` : ""}
@@ -242,7 +244,16 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     if (a === "zaman") return { panel: "zaman" };
     return go(a);
   }
-  if (["konu", "kisi", "adam", "bolge", "ilanbak", "mal", "bende"].includes(verb)) return go(verb, a);
+  if (["konu", "kisi", "adam", "bolge", "ilanbak", "mal", "bende", "mulkum"].includes(verb)) return go(verb, a);
+  if (tel.app === "mulk" || tel.app === "mulkum" || tel.app === "esya" || tel.app === "is") {
+    const q = estatePress(w, verb, a, b, code.split(":")[3] ?? "") ?? freePress(w, verb, a);
+    if (q) {
+      tel.said = q.said;
+      if (!q.close) return null;
+      if (q.said) w.toast = { text: q.said, tick: w.tick };
+      return { close: true };
+    }
+  }
   // the page one is on answers first: "zam" is a word on more than one of them
   if (tel.app === "dukkan") {
     const q = shopPress(w, verb, a, code.split(":").slice(2).join(":"), typed);
@@ -270,7 +281,7 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     zaman.said = "";
     return ask?.walk ? { walk: ask.walk } : null;
   }
-  if (verb === "esyam") return go("esya", "ev");
+  if (verb === "esyam") return go("esya", a);
   if (verb === "duzenle") return { decor: true };
   if (verb === "yol") return { walk: [Number(a), Number(b)] };
   if (verb === "kapi") return go("is", a);

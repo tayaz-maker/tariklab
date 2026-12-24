@@ -149,7 +149,12 @@ export async function timeChecks(browser, base, out) {
   await press("yerine");
   await page.waitForSelector("#panel .phone");
   assert.equal((await routine()).on, false, "going to see to it, the player is at the wheel");
+  // somebody may have begun to speak behind it: the key shuts what lies on top, and leaves the talk where it was
+  await se(() => window.__se.world().convo || window.__se.talk("nuri"));
+  const talking = await se(() => !!window.__se.world().convo);
   await page.keyboard.press("Escape");
+  await page.waitForSelector("#panel", { state: "hidden", timeout: 4000 });
+  assert.equal(await se(() => !!window.__se.world().convo), talking, "the telephone is put away before the talk is broken off");
   await clock();
   await page.waitForSelector('#panel [data-t="gec:kalan"]');
   await look("time: where it was left", "kalan");

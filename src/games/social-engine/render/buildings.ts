@@ -1,6 +1,7 @@
 // The houses and shops of Daramcık. Seen from straight above and a little in front: a roof, and under it the front with
 // its windows, one big sign and one plain door. Every house has a colour of its own, so a street is known at a glance.
 import { hash, hashStr } from "../core/rng.ts";
+import { FLOOR_INK, WALL_INK } from "../world/lease.ts";
 import { BUILDINGS, REAR, SERVICES, isShopRoom, type Building } from "../world/map.ts";
 import { SHOPS } from "../world/shops.ts";
 import { LINE, wordWidth, write } from "./font.ts";
@@ -488,21 +489,23 @@ const MOSAIC: Record<string, [number, number, string, string]> = {
 };
 
 /** A room with its roof off, seen straight from above: the floor from wall to wall, the tops of the walls, the doorway. */
-export function paintRoom(b: Building, kind = ""): Pix {
+export function paintRoom(b: Building, kind = "", look: { wall?: string; floor?: string } = {}): Pix {
   const W = (b.x1 - b.x0) * CW,
     D = (b.y1 - b.y0) * CH + REACH,
     [gw, gh] = roomSize(b),
     g = new Pix(gw, gh),
     own = isShopRoom(b.id) ? SHOP_LOOK[kind] : null, // an empty one is as the last shop left it
-    [f0, f1] = (own?.f ?? FLOORS[b.id]).map(hex),
-    [w0, w1] = (own?.w ?? WALLS[b.id]).map(hex),
+    laid = FLOOR_INK[look.floor ?? ""],
+    papered = WALL_INK[look.wall ?? ""],
+    [f0, f1] = (own?.f ?? (laid ? [laid[1], laid[2]] : FLOORS[b.id])).map(hex),
+    [w0, w1] = (own?.w ?? (papered ? [papered[1], papered[2]] : WALLS[b.id])).map(hex),
     x0 = WALL + 1,
     y0 = WALL + 1;
   for (let j = 0; j < D; j++)
     for (let x = 0; x < W; x++) {
       const y = j - REACH + 60; // so that the boards and tiles keep to the cells
       let k: Ink;
-      if (own ? own.boards : PLANKED.has(b.id)) {
+      if (own ? own.boards : laid ? laid[3] : PLANKED.has(b.id)) {
         const r = Math.floor(y / 5),
           e = y % 5;
         k = hash(Math.floor((x + r * 13) / 26), r, 3) > 0.5 ? f0 : f1;

@@ -22,6 +22,8 @@ import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
 import { type Fx, createFx } from "./fx.ts";
 import { LAMPS, SEAT, SIZE, beam, sight, turnOf } from "./wheels.ts";
 import { FURN, catOn, cellsOf } from "../sim/house.ts";
+import { lookAt } from "../sim/estate.ts";
+import { DEEDS, DOOR_OF } from "../world/lease.ts";
 import { ridden } from "../sim/wheels.ts";
 import { isOpenNow, shopFills, shopName } from "../sim/shop.ts";
 import { FIX, SAYS, SHOPS, kindOf } from "../world/shops.ts";
@@ -33,6 +35,8 @@ import { OUT, Pix, css, dk, hex, lt } from "./pix.ts";
 
 export type View = { x: number; y: number; zoom: number };
 /** The name over a shop's own back wall. */
+/** What stands behind each door, by its deed. */
+const FORSALE: Record<string, string[]> = Object.fromEntries(Object.keys(DEEDS).map((d) => [d, Object.keys(DOOR_OF).filter((k) => DOOR_OF[k] === d)]));
 const shopBoards = (w: World, b: Building): Board[] => {
   const s = w.player.shop,
     mid = (b.x1 - b.x0) / 2;
@@ -813,6 +817,15 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         nodes.push({ d: 0, draw: () => put(cv, side ? X(d[0]) + 7 : X(d[0] + 0.5) - (cv.width >> 1), side ? Y(d[1]) + 1 : Y(b.y1) + 2) });
       }
     }
+    // the agent's papers beside the doors behind which something is for sale, or is the player's and to let
+    for (const id in DEEDS) {
+      const q = DEEDS[id],
+        word = w.player.props.some((x) => x.ask && DOOR_OF[x.id] === id) ? "KİRALIK" : FORSALE[id].some((k) => !w.player.props.some((x) => x.id === k)) ? "SATILIK" : "";
+      if (!word || !seen(X(q.x) - 30, Y(q.y) - 40, 60, 40)) continue;
+      const cv = pic(`kagit${word}`, () => plate(word, word === "SATILIK" ? "#c22a2a" : "#ffc93f", word === "SATILIK" ? "#fff2d0" : "#3a1f14")),
+        side = !!STYLES[id].side;
+      nodes.push({ d: q.y * CH, draw: () => put(cv, X(q.x) - (cv.width >> 1) + (side ? 14 : 0), Y(q.y) - (side ? 12 : 27)) });
+    }
     const tables = new Set<string>();
     for (const ch of w.chats) {
       const a = w.npcs.find((n) => n.id === ch.a),
@@ -1262,9 +1275,10 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       c.fillStyle = `rgba(11,6,22,${0.8 * a})`;
       c.fillRect(0, 0, aw, ah);
       const trade = w.player.shop?.at === openRoom.id ? w.player.shop.kind : "",
-        roomKey = isShopRoom(openRoom.id) ? `${openRoom.id}|${trade}` : openRoom.id;
+        mine = openRoom.id === homeOfTier(w.player.home.tier) ? lookAt(w.player) : {},
+        roomKey = isShopRoom(openRoom.id) ? `${openRoom.id}|${trade}` : `${openRoom.id}|${mine.wall ?? ""}|${mine.floor ?? ""}`;
       let room = rooms.get(roomKey);
-      if (!room) rooms.set(roomKey, (room = paintRoom(openRoom, trade).canvas()));
+      if (!room) rooms.set(roomKey, (room = paintRoom(openRoom, trade, mine).canvas()));
       c.globalAlpha = a;
       c.drawImage(room, X(openRoom.x0) + ROOM.x, Y(openRoom.y0) + ROOM.y);
       c.globalAlpha = 1;

@@ -16,6 +16,9 @@ const DRAW: Record<string, (g: Pix) => void> = {
     for (let i = 0; i < 5; i++) g.r(7 - i, 3 + i, 2 + i * 2, 1, C.red);
     g.r(7, 10, 2, 4, C.brown).r(4, 9, 2, 2, C.cyan).r(10, 9, 2, 2, C.cyan).r(12, 8, 1, 6, dk(C.cream));
   },
+  anahtar: (g) => {
+    g.r(3, 3, 6, 6, C.gold).r(5, 5, 2, 2, C.ink).r(8, 8, 2, 2, C.gold).r(9, 9, 2, 2, C.gold).r(10, 10, 2, 2, C.gold).r(11, 11, 2, 2, C.gold).r(9, 12, 2, 1, dk(C.gold)).r(12, 9, 1, 2, dk(C.gold)).r(3, 3, 6, 1, lt(C.gold));
+  },
   harita: (g) => {
     g.r(2, 3, 4, 10, C.green).r(6, 4, 4, 10, C.cream).r(10, 3, 4, 10, C.green).r(3, 5, 2, 3, C.blue).r(11, 8, 3, 3, C.blue).r(7, 6, 2, 1, C.red).r(8, 7, 1, 4, C.red).r(12, 4, 1, 2, dk(C.green));
   },

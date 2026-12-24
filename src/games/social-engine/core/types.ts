@@ -294,7 +294,20 @@ export type House = {
   used: Record<string, number>;
   doing: string | null;
   guest: { who: string; until: number; did: string[] } | null;
+  /** The rented flat's own: what is broken in it, the works going on, the colour of its walls. (An owned one keeps these with its deed.) */
+  faults?: Broken[];
+  work?: Works | null;
+  look?: { wall?: string; floor?: string };
+  /** How long nobody has cleaned (0 to 100); who is on the way to the door; a bag on the handle, a dish just handed over; when who was last inside. */
+  dirt?: number;
+  call?: { k: "yemek" | "temizlik"; what: string; who: string; at: number } | null;
+  bag?: { m: number; what: string } | null;
+  meal?: string;
+  eyes?: Record<string, number>;
 };
+/** Work asked for by a neighbour: which craft and what, for how much, how many minutes it takes and how many are in it, and by when. `st`: 0 asked,
+ *  1 taken. `polish`: hours put in after it was finished; `back`: it has come back once. */
+export type Order = { id: number; craft: string; who: string; what: number; pay: number; need: number; done: number; due: number; st: 0 | 1; polish: number; back: number; took?: number };
 export type Garment = { id: number; k: string; col: number };
 /** The player's clothes (sim/wear.ts): all of them, what is on, how dirty it is; the person under them. */
 export type Closet = {
@@ -363,7 +376,7 @@ export type Career = {
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
    *  (sim/shop.ts), with the neighbour it is about for its id. */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -492,6 +505,8 @@ export type Player = {
   biz: Biz | null;
   /** A shop one can go into, if the player has one. */
   shop: Shop | null;
+  /** Work done at home for whoever asks: which crafts are open, the name one has for it (0 to 100), and what is on the table. */
+  free: { on: string[]; ad: number; list: Order[]; next: number; f: Record<string, number> };
   rpg: Rpg;
   /** Where each of the six stories stands (see sim/story.ts), keyed by the person who carries it. */
   story: Record<string, { at: string; wait: number; end: string; f: Record<string, number> }>;
@@ -617,7 +632,18 @@ export type Fin = {
 /** Where the player lives. A tenant pays `rent` on the 1st; an owner pays nothing. */
 export type Home = { kind: "kira" | "mulk"; tier: number; rent: number; prop: string | null };
 /** Real estate owned. `paid` is what it cost; its value today follows the property index. */
-export type Property = { id: string; kind: string; label: string; base: number; paid: number; let: boolean };
+/** Whoever rents one of the player's places: since when, for how much, what they gave as a deposit, how content they are, what they owe.
+ *  In `f`: when they next ring (an), notices sent (ihtar), the day of the court (dava), the day they leave (out). */
+export type Tenant = { id: string; rent: number; since: number; dep: number; mood: number; owed: number; f: Record<string, number> };
+/** Something broken: what, since when, and when somebody comes to mend it. */
+export type Broken = { k: string; m: number; by?: number };
+/** Works going on in a place: what, in which colour, from when until when; whether the stairs were told, and whether they have complained. */
+export type Works = { k: string; arg: string; from: number; until: number; said?: number; told?: number };
+/** `let` is so while somebody pays rent for it. `ask` is what is on the agent's board, in hundredths of the going rent. */
+export type Property = {
+  id: string; kind: string; label: string; base: number; paid: number; let: boolean;
+  cond?: number; faults?: Broken[]; tenant?: Tenant | null; ask?: number; offers?: string[]; work?: Works | null; done?: Record<string, number>; look?: { wall?: string; floor?: string }; f?: Record<string, number>;
+};
 export type Kid = { name: string; born: number };
 /** Courtship, marriage and what is left after one. Stage: 0 none, 1 flirting, 2 a couple, 3 engaged, 4 married. */
 export type Love = {

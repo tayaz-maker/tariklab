@@ -1,6 +1,8 @@
 // The agenda: what is coming, and what has been promised to whom. A promise is a time and a place where somebody will
 // really be sitting. It can be made for later in the week, put off, called off, bargained over; and each of those is
 // remembered by the person at the other end. What is said about the player's word comes from here.
+import { craftOf } from "../world/orders.ts";
+import { FAULTS, WORKS } from "../world/lease.ts";
 import type { ConvoOpt, Meet, Npc, Player, World } from "../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateOf, dateText, dayOf, dowOf, hm, inWindow, minuteOf, nextMonthStart, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
@@ -281,6 +283,16 @@ export function agenda(w: World, days = 31): Entry[] {
       due = p.crew.hands.reduce((s, h) => s + h.ucret, 0);
     add("haftalik", friday > m ? friday : friday + 7 * DAY, "tayfa", "Tayfanın haftalığı", `${tl(due)} · kasada ${tl(p.crew.kasa)}`, { heavy: p.crew.kasa < due });
   }
+  for (const o of p.free.list) if (o.st) add(`siparis:${o.id}`, Math.max(m, o.due), "is", `${craftOf(o.craft).name} teslimi`, `${who(w, o.who)?.title ?? "Biri"} · ${o.done >= o.need ? "bitti, teslim et" : `yüzde ${Math.round((o.done / o.need) * 100)}`}`, { heavy: o.done < o.need && o.due - m < DAY });
+  const h = p.house;
+  if (h.call) add("kapi", Math.max(m, h.call.at), h.call.k === "yemek" ? "pisir" : "hayat", h.call.k === "yemek" ? "Yemek kapıda" : "Şükran Hanım temizliğe geliyor", h.call.k === "yemek" ? "Kurye Barış" : "iki saat sürer");
+  for (const [id, q] of [["ev", { label: "evin", work: h.work, faults: h.faults, tenant: null }] as const, ...p.props.map((x) => [x.id, x] as const)]) {
+    if (q.work) add(`tadilat:${id}`, m < q.work.from ? q.work.from : q.work.until, "hayat", m < q.work.from ? `Ustalar başlıyor · ${WORKS[q.work.k].name}` : `${WORKS[q.work.k].name} bitiyor`, q.label);
+    for (const x of q.faults ?? []) if (x.by) add(`usta:${id}:${x.k}`, x.by, "hayat", "Usta geliyor", `${FAULTS[x.k].name} · ${q.label}`);
+    if (q.tenant?.f.out) add(`cikis:${id}`, q.tenant.f.out, "anahtar", "Kiracın çıkıyor", `${q.label} · depozito ${tl(q.tenant.dep)}`);
+  }
+  const rents = p.props.reduce((v, x) => v + (x.tenant?.rent ?? 0), 0);
+  if (rents) add("kiralar", first, "para", "Kiracıların kira günü", tl(rents));
   for (const i of p.elden.items) if (i.deal) add(`mal:${i.id}`, i.deal.by, "elden", `${who(w, i.deal.who)?.title ?? "Alıcı"} malını bekliyor`, tl(i.deal.price));
   if (f.deposit) add("vadeli", f.deposit.until, "atm", "Vadeli hesap doluyor", tl(f.deposit.amount));
   if (p.love.expecting) add("bebek", p.love.expecting, "saglik", "Bebek bekleniyor", "aşağı yukarı");

@@ -40,7 +40,7 @@ function P(
 }
 
 /** The women of Daramcık, for their portraits and their voices. */
-export const WOMEN: ReadonlySet<string> = new Set("hatice songul gulay selin aylin meltem elif nazli muzeyyen sukran cansu derya yildiz gulsum zeliha feride deniz".split(" "));
+export const WOMEN: ReadonlySet<string> = new Set("hatice songul gulay selin aylin meltem elif nazli muzeyyen sukran cansu derya yildiz gulsum zeliha feride deniz".split(" ").concat("Gülten Hanım|Aysun ile Kerem|Nermin|Mualla Hanım|Rana|Handan|Çiçekçi Dilek|Diş Teknisyeni Berna".split("|")));
 
 /** The people of the RPG's stories. They live only in Social Engine: the neighbourhood pack other games share keeps the 43 neighbours. */
 export const STORY_CAST = ["nuri", "kaan", "deniz", "cemo", "hasan", "sedat"];
