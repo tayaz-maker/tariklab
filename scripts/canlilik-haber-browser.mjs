@@ -54,7 +54,10 @@ const GAMES = {
   },
   apartman: {
     path: "/games/apartman/index.html",
-    screens: ".apt-tabs button",
+    // The card stands on the picture of the estate. A machine without a graphics card opens the 2D plan first,
+    // so the test plays as somebody who has asked for the 3D estate.
+    prefs: ["tariklab.apartman.map", JSON.stringify({ mode: "3d", anyway: true })],
+    screens: ".sekmeler button",
     start: async (page) => {
       await tap(page, "#menu-new");
       await tap(page, "button", "2 blok");
@@ -73,6 +76,8 @@ const GAMES = {
   "cete-savaslari": {
     path: "/cete-savaslari?sekme=sokak",
     screens: "nav button, nav a",
+    // The city behind the screens flies to the place of the new screen; the card waits until it stands.
+    moving: ".cete-igneler[data-ucus]",
     start: async (page) => {
       await tap(page, "button", "18 yaşından", 1200);
       await page.locator("#cete-player-name").fill("Halil");
@@ -152,6 +157,7 @@ const results = {},
 let browser, page;
 const open = async (game, options) => {
   const context = await browser.newContext({ serviceWorkers: "block", ...options });
+  if (game.prefs) await context.addInitScript(([key, value]) => localStorage.setItem(key, value), game.prefs);
   page = await context.newPage();
   page.setDefaultTimeout(15000);
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -199,6 +205,7 @@ try {
       for (const part of room > 60 ? [0, 0.5, 1] : [0]) {
         await page.evaluate((y) => scrollTo(0, y), Math.round(room * part));
         await page.waitForTimeout(200);
+        if (game.moving) await page.locator(game.moving).waitFor({ state: "detached", timeout: 4000 });
         count.screens++;
         const box = await card(page);
         if (!box) continue;

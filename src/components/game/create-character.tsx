@@ -1,84 +1,152 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Disclaimer } from "@/components/game/disclaimer";
+import { useDil } from "@/components/game/dil";
+import { Dugme } from "@/components/game/dugme";
 import { SaveSlotsPanel } from "@/components/game/save-slots-panel";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { NEIGHBORHOODS } from "@/game/data";
+import { BOYALAR, boyaSec, patronRenkleri, sayiRenk, useBoya } from "@/components/game/sahne/renk";
+import { sahne } from "@/components/game/sahne/sahne";
+import { SahneAlani } from "@/components/game/sahne/sehir-katmani";
+import { UstSerit } from "@/components/game/ust-serit";
+import { HOOD_IDS, NEIGHBORHOODS } from "@/game/data";
 import { useGame } from "@/game/store";
 import type { NeighborhoodId } from "@/game/types";
-import { useLang } from "@/lib/i18n";
-import { cn, unlockUi } from "@/lib/utils";
+import { unlockUi } from "@/lib/utils";
 import { PL_HOODS } from "@/game/cete-pl";
 
 export function CreateCharacter() {
   const [name, setName] = useState("");
   const [hood, setHood] = useState<NeighborhoodId>("eyup");
   const activeSlot = useGame((s) => s.activeSlot) || 1;
-  const { lang, t, phrase } = useLang();
+  const { d, lang, t, phrase, pl } = useDil();
+  const boya = useBoya(activeSlot);
 
   useEffect(() => {
     unlockUi();
   }, []);
 
+  // the chosen district lights up in the chosen colour before anything is signed
+  const sira = HOOD_IDS.indexOf(hood);
+  useEffect(() => {
+    sahne.durum({
+      kontrol: HOOD_IDS.map((id) => (id === hood ? 1 : 0)),
+      benim: sayiRenk(boya.hex),
+      patron: patronRenkleri(boya),
+      secili: sira + 1,
+    });
+  }, [hood, sira, boya]);
+  useEffect(() => {
+    sahne.bak({ semt: hood });
+    return () => sahne.durum({ secili: 0 });
+  }, [hood]);
+  // a district pressed on the map is chosen, just like in the list
+  useEffect(() => sahne.dokun(setHood), []);
+
+  const semtler = useMemo(
+    () =>
+      NEIGHBORHOODS.map((n) => ({
+        id: n.id,
+        ad: n.name,
+        blurb: pl ? PL_HOODS[n.id]?.blurb ?? phrase(n.blurb) : phrase(n.blurb),
+        perk: pl ? PL_HOODS[n.id]?.perk ?? phrase(n.perk) : phrase(n.perk),
+      })),
+    [pl, phrase],
+  );
+
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-2xl px-5 py-10">
-      <p className="text-[0.7rem] font-medium tracking-[0.28em] text-muted uppercase">
-        {t("cete.openFile", "Dosya aç")}
-      </p>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-4xl font-semibold tracking-tight">
-          {t("cete.createTitle", "İsmin, semtin, raconun")}
-        </h1>
+    <main className="cete-kurulus">
+      <UstSerit>
         <SaveSlotsPanel />
-      </div>
-      <p className="mt-3 max-w-md text-sm text-muted">
-        {t("cete.createBody", "Hesap gerekmez. Slot {n} bu cihazda tutulur. Cebin boş iner.", { n: activeSlot })}
-      </p>
-
-      <label htmlFor="cete-player-name" className="mt-8 block text-xs font-medium tracking-wide text-muted uppercase">
-        {t("cete.name", "Ad")}
-      </label>
-      <Input
-        id="cete-player-name"
-        className="mt-2"
-        value={name}
-        maxLength={24}
-        placeholder={lang === "pl" ? "Np. Halil" : "Örn. Halil"}
-        autoComplete="off"
-        autoFocus
-        onChange={(e) => setName(e.target.value)}
-      />
-
-      <p className="mt-8 text-xs font-medium tracking-wide text-muted uppercase">
-        {t("cete.hood", "Semt")}
-      </p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {NEIGHBORHOODS.map((n) => (
-          <button
-            key={n.id}
-            type="button"
-            onClick={() => setHood(n.id)}
-            className={cn(
-              "rounded-xl bg-surface p-4 text-left shadow-[0_0_0_1px_rgba(239,232,222,0.08)]",
-              hood === n.id && "shadow-[0_0_0_1px_var(--color-accent)]",
-            )}
-          >
-            <div className="font-display text-xl font-semibold">{n.name}</div>
-            <p className="mt-1 text-sm text-muted">{lang === "pl" ? PL_HOODS[n.id]?.blurb ?? phrase(n.blurb) : phrase(n.blurb)}</p>
-            <p className="mt-3 text-xs tracking-wide text-accent uppercase">
-              {lang === "pl" ? PL_HOODS[n.id]?.perk ?? phrase(n.perk) : phrase(n.perk)}
-            </p>
-          </button>
-        ))}
-      </div>
-
-      <Button
-        className="mt-8 h-12 w-full sm:w-auto"
-        onClick={() => useGame.getState().createPlayer(name, hood)}
+      </UstSerit>
+      <SahneAlani
+        basPayi={92}
       >
-        {t("cete.street", "Sokağa in")}
-      </Button>
-      <Disclaimer />
+        <div className="cete-baslik">
+          <p>{t("cete.openFile", "Dosya aç")}</p>
+          <h1>{t("cete.createTitle", "İsmin, semtin, raconun")}</h1>
+        </div>
+        {name.trim() ? (
+          <p className="cete-imza" aria-hidden="true" lang="tr">
+            {name.trim()}
+          </p>
+        ) : null}
+      </SahneAlani>
+      <div className="cete-kapi-alt">
+        <form
+          className="cete-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            useGame.getState().createPlayer(name, hood);
+          }}
+        >
+          <div className="ikili">
+            <label htmlFor="cete-player-name">
+              <span className="etiket">{t("cete.name", "Ad")}</span>
+              <input
+                id="cete-player-name"
+                className="ad-girdi"
+                value={name}
+                maxLength={24}
+                placeholder={pl ? "Np. Halil" : "Örn. Halil"}
+                autoComplete="off"
+                enterKeyHint="done"
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <div>
+              <span className="etiket" id="cete-renk-adi">
+                {d("Rengin", "Your colour", "Twój kolor")}
+              </span>
+              <div className="cete-boyalar" role="radiogroup" aria-labelledby="cete-renk-adi">
+                {BOYALAR.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={b.id === boya.id}
+                    aria-label={b.ad[lang]}
+                    title={b.ad[lang]}
+                    style={{ "--b": b.hex } as CSSProperties}
+                    onClick={() => boyaSec(activeSlot, b.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+          <div>
+            <span className="etiket">{t("cete.hood", "Semt")}</span>
+            <div className="cete-semtler">
+              {semtler.map((n) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  className="cete-semt-sec"
+                  aria-pressed={hood === n.id}
+                  onClick={() => setHood(n.id)}
+                >
+                  <span className="tabela" lang="tr">
+                    {n.ad}
+                  </span>
+                  <span className="yazi">{n.blurb}</span>
+                  <span className="fayda">{n.perk}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="cete-semt-bilgi" aria-live="polite">
+            {semtler[sira]!.blurb}
+            <b>{semtler[sira]!.perk}</b>
+          </p>
+          <div className="son">
+            <Dugme type="submit">{t("cete.street", "Sokağa in")}</Dugme>
+            <div>
+              <p className="ince">
+                {t("cete.createBody", "Hesap gerekmez. Slot {n} bu cihazda tutulur. Cebin boş iner.", { n: activeSlot })}
+              </p>
+              <Disclaimer />
+            </div>
+          </div>
+        </form>
+      </div>
     </main>
   );
 }

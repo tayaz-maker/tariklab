@@ -1,3 +1,4 @@
+import { yankiMolasi } from "./olay-yeri.js?v=10";
 import { appendCapped, addMemory, isCriticalHealth } from "./state.js?v=10";
 import { isDetained } from "./risk-layer.js?v=10";
 
@@ -119,7 +120,7 @@ export function processLongTermBody(state, { decisionIds, decisionId = null } = 
   if (warning && !state.body.warningAcknowledged) state.body.warningAvailable = true;
   const triggers = [exposure.overwork >= 45, exposure.underRecovery >= 45, exposure.inactivity >= 60];
   Object.values(HEALTH_CHAIN_REGISTRY).slice(0, 3).forEach((chain, index) => {
-    if (triggers[index] && week >= (state.events.cooldowns[chain.warning] || 0)) scheduleHealthChain(state, chain.id, chain.warning, 1);
+    if (triggers[index] && week >= Math.max(state.events.cooldowns[chain.warning] || 0, yankiMolasi(state, chain.warning))) scheduleHealthChain(state, chain.id, chain.warning, 1);
   });
   for (const condition of state.body.conditions) {
     if (condition.status !== "managed") continue;

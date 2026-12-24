@@ -1,6 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Cizim } from "@/components/game/cizim/esya";
+import { Portre } from "@/components/game/cizim/portre";
+import { Deste, Dolgu, Grup, Kart } from "@/components/game/deste";
+import { useDil } from "@/components/game/dil";
+import { Dugme } from "@/components/game/dugme";
+import { useSahne } from "@/components/game/sahne/baglam";
+import { sahne } from "@/components/game/sahne/sahne";
 import { useLang } from "@/lib/i18n";
-import { Button } from "@/components/ui/button";
 import {
   CREW_MAP,
   ESTATE_MAP,
@@ -26,10 +32,11 @@ import { ACHIEVEMENTS } from "@/game/meta";
 import { useGame } from "@/game/store";
 import type { NeighborhoodId, Player } from "@/game/types";
 import { track } from "@/lib/analytics";
-import { formatCeteMoney } from "@/game/cete-format";
 import { PL_CORNERS, PL_CREW_NAMES, PL_ESTATES, PL_ITEMS } from "@/game/cete-pl";
 
 const plAchievements: Record<string, string> = { ilk_milyon: "Pierwszy milion", is_100: "100 zleceń", semt_hepsi: "Cztery dzielnice", sezon_baba: "Ojciec Stambułu", seri_7: "Seria 7 dni" };
+
+const enAchievements: Record<string, string> = { ilk_milyon: "First million", is_100: "100 jobs", semt_hepsi: "Four districts", sezon_baba: "Father of Istanbul", seri_7: "7-day streak" };
 
 const HOOD: Record<NeighborhoodId, string> = {
   eyup: "Eyüp",
@@ -68,11 +75,9 @@ function loadBoard() {
 }
 
 export function MePanel({ player }: { player: Player }) {
-  const { lang, t } = useLang();
-  const formatTRY = (value: number) => formatCeteMoney(value, lang);
-  const pl = lang === "pl";
-  const itemName = (id: string) => pl ? PL_ITEMS[id]?.name ?? ITEM_MAP[id]?.name : ITEM_MAP[id]?.name;
-  const en = lang !== "tr";
+  const { d, pl, t, para, phrase } = useDil();
+  const { boya } = useSahne();
+  const itemName = (id: string) => pl ? PL_ITEMS[id]?.name ?? ITEM_MAP[id]?.name : phrase(ITEM_MAP[id]?.name ?? "");
   const market = useGame((s) => s.market) ?? MARKET_START;
   const logs = useGame((s) => s.logs);
   const savedAt = useGame((s) => s.savedAt);
@@ -83,11 +88,8 @@ export function MePanel({ player }: { player: Player }) {
     SEASON_DAYS,
     Math.max(1, player.gun - (player.seasonGun || 1) + 1),
   );
-  const loadout = [
-    player.equippedWeapon ? itemName(player.equippedWeapon) : null,
-    player.equippedArmor ? itemName(player.equippedArmor) : null,
-    player.equippedVehicle ? itemName(player.equippedVehicle) : null,
-  ].filter(Boolean) as string[];
+  const ustunde = [player.equippedWeapon, player.equippedArmor, player.equippedVehicle];
+  const loadout = ustunde.map((id) => (id ? itemName(id) : null)).filter(Boolean) as string[];
   const luxury = player.inventory
     .map((id) => ITEM_MAP[id])
     .filter((i) => i?.kind === "luxury")
@@ -131,239 +133,290 @@ export function MePanel({ player }: { player: Player }) {
     typeof window !== "undefined"
       ? `${window.location.origin}/cete-savaslari?ref=${encodeURIComponent(player.name)}`
       : "";
+  const yok = d("yok", "none", "brak");
+  const bos = d("boş", "empty", "brak");
+  const dk = d("dk", "min", "min");
+
+  const adlar = {
+    ben: d("Ben", "Me", "Ja"),
+    sira: d("Sıra", "Rank", "Ranking"),
+    maddi: d("Maddi", "Wealth", "Majątek"),
+    gelir: d("Gelir / gider", "Income / costs", "Dochody i wydatki"),
+    manevi: d("Manevi", "Standing", "Stan postaci"),
+    sahip: d("Sahiplik", "Belongings", "Posiadane"),
+    basari: d("Başarımlar", "Achievements", "Osiągnięcia"),
+    davet: d("Davet", "Invite", "Zaproś"),
+  };
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl bg-surface p-4 shadow-[0_0_0_1px_rgba(239,232,222,0.08)]">
-        <h2 className="font-display text-2xl font-semibold">{pl ? "Ja" : en ? "Me" : "Ben"}</h2>
-        <p className="mt-1 text-sm text-muted">
-          {player.name} · {pl ? t(`cete.rank.${lakap(player.level)}`, lakap(player.level)) : lakap(player.level)} · {HOOD[player.neighborhood]}
-        </p>
-        <p className="mt-2 text-sm text-fg">
-          {pl ? "Poziom" : en ? "Level" : "Kıdem"} {player.level} · {player.xp}/{xpToNext(player.level)} XP ·{" "}
-          {pl ? "sezon" : en ? "season" : "sezon"}{" "}
-          {dayInSeason}/{SEASON_DAYS} · {Math.round(player.seasonScore)} {pl ? "wynik" : en ? "score" : "skor"}
-        </p>
-        <p className="mt-2 text-sm text-fg">
-          {pl ? "Stan" : en ? "Status" : "Durum"}:{" "}
-          {player.durum === "serbest"
-            ? (pl ? "na wolności" : en ? "free" : "serbest")
-            : player.durum === "nezaret"
-              ? `${pl ? "areszt" : en ? "holding cell" : "nezaret"} (${player.durumTick * 10} ${en ? "min" : "dk"})`
-              : `${pl ? "klinika" : en ? "clinic" : "klinik"} (${player.durumTick * 10} ${en ? "min" : "dk"})`}
-        </p>
-        <p className="mt-2 text-sm text-muted">
-          {pl ? "Dzienna seria" : en ? "Daily streak" : "Günlük seri"} {player.streak || 0}
-          {player.streak >= 7 ? (pl ? " · osiągnięcie za 7 dni odblokowane" : en ? " · 7-day achievement unlocked" : " · 7 günlük başarım açık") : ""} ·{" "}
-          {pl ? "ostatni zapis" : en ? "last saved" : "son kayıt"}{" "}
-          {savedAt
-            ? new Date(savedAt).toLocaleTimeString("tr-TR", {
-                hour: "2-digit",
-                minute: "2-digit",
-              })
-            : (pl ? "nigdy" : en ? "never" : "yok")}
-        </p>
-        <p className="mt-2 text-sm text-fg md:hidden">
-          {loadout.join(" · ") || (pl ? "Brak wyposażenia" : en ? "Nothing equipped" : "Üst boş")}
-        </p>
-      </section>
-
-      <section>
-        <h3 className="font-display text-xl font-semibold">{pl ? "Ranking" : en ? "Rank" : "Sıra"}</h3>
-        <p className="mt-1 text-sm text-muted">
-          {pl
-            ? "Wynik sezonu. Tytuł za pierwsze miejsce: ojciec Stambułu."
-            : en
-            ? "Season score. First place's title: father of Istanbul."
-            : "Sezon skoru. Birinci unvanı: İstanbul'un babası."}
-          {rank ? ` ${pl ? "Ty:" : en ? "You:" : "Sen:"} ${rank}.` : ""}
-        </p>
-        <ol className="mt-3 space-y-1">
-          {rows.slice(0, 10).map((r, i) => (
-            <li
-              key={`${r.name}-${i}`}
-              className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm ${
-                r.name === player.name ? "bg-elevated text-fg" : "text-muted"
-              }`}
-            >
-              <span>
-                {i + 1}. {r.name}
-                {i === 0 ? (pl ? " · ojciec Stambułu" : en ? " · father of Istanbul" : " · İstanbul'un babası") : ""}
-              </span>
-              <span className="font-mono tabular-nums text-fg">
-                {Math.round(r.score)}
-              </span>
-            </li>
-          ))}
-        </ol>
-        <Sparkline points={spark} />
-      </section>
-
-      <section>
-        <h3 className="font-display text-xl font-semibold">{pl ? "Osiągnięcia" : en ? "Achievements" : "Başarımlar"}</h3>
-        <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {ACHIEVEMENTS.map((a) => (
-            <li
-              key={a.id}
-              className={`rounded-lg px-3 py-2 text-sm ${
-                have.has(a.id) ? "bg-elevated text-fg" : "text-muted"
-              }`}
-            >
-              {have.has(a.id) ? (pl ? plAchievements[a.id] ?? a.label : a.label) : `${pl ? plAchievements[a.id] ?? a.label : a.label} · ${pl ? "zablokowane" : en ? "locked" : "kilitli"}`}
-            </li>
-          ))}
-        </ul>
-        {have.size && typeof navigator !== "undefined" && "share" in navigator ? (
-          <Button
-            variant="ghost"
-            className="mt-3"
-            onClick={() => {
-              void navigator.share?.({
-                title: "Çete Savaşları",
-                text: `${player.name} · ${[...have].length} ${pl ? "osiągnięć" : en ? "achievements" : "başarım"} · ${pl ? "wynik" : en ? "score" : "skor"} ${Math.round(player.seasonScore)}`,
-                url: invite || window.location.href,
-              });
-            }}
-          >
-            {pl ? "Udostępnij" : en ? "Share" : "Paylaş"}
-          </Button>
-        ) : null}
-      </section>
-
-      <section>
-        <h3 className="font-display text-xl font-semibold">{pl ? "Zaproś" : en ? "Invite" : "Davet"}</h3>
-        <p className="mt-2 text-sm text-muted">
-          {pl
-            ? "Twoje imię jest kodem. Po pierwszym zleceniu oboje dostaniecie po 5 000 ₺, jednorazowo."
-            : en
-            ? "Your name is your code. After the first job, both of you get ₺5,000, once."
-            : "Kodun lakabın. İlk işten sonra ikinize 5.000 ₺, bir kez."}
-        </p>
-        <p className="mt-2 break-all font-mono text-xs text-fg">{invite}</p>
-      </section>
-
-      <section>
-        <h3 className="font-display text-xl font-semibold">{pl ? "Majątek" : "Maddi"}</h3>
-        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <Cell k="Nakit" v={formatTRY(L.nakit)} />
-          <Cell k="Kasa" v={formatTRY(L.kasa)} />
-          <Cell k="Rüşvet" v={formatTRY(L.rusvet)} />
-          <Cell k="Altın" v={`${player.altin.toLocaleString(pl ? "pl-PL" : "tr-TR")} g`} />
-          <Cell k="Dolar" v={`$${player.usd.toLocaleString(pl ? "pl-PL" : "tr-TR")}`} />
-          <Cell k="USDT" v={`${player.usdt.toLocaleString(pl ? "pl-PL" : "tr-TR")} ₮`} />
-          <Cell k="Portföy" v={formatTRY(L.port)} />
-          <Cell k="Emlak değeri" v={formatTRY(L.emlakDeger)} />
-          <Cell k="Köşe" v={formatTRY(L.koseDeger)} />
-          <Cell k="Toplam varlık" v={formatTRY(L.varlik)} accent />
-        </ul>
-      </section>
-
-      <section>
-        <h3 className="font-display text-xl font-semibold">{pl ? "Dochody i wydatki" : "Gelir / gider"}</h3>
-        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <Cell k="Emlak / saat" v={formatTRY(L.emlakSaat)} />
-          <Cell k="Haraç / saat" v={formatTRY(L.haracSaat)} />
-          <Cell k="Çete maaşı / saat" v={`−${formatTRY(L.ceteSaat)}`} />
-          <Cell k="Çocuk / saat" v={`−${formatTRY(L.cocukSaat)}`} />
-          <Cell k="Net / saat" v={formatTRY(L.netSaat)} accent />
-          <Cell
-            k="Köşe / hafta"
-            v={
-              player.kose
-                ? `${formatTRY(L.koseHafta)} · ${koseDaysLeft(player)} ${pl ? "dni" : "gün"}`
-                : pl ? "brak" : "yok"
-            }
-          />
-          <Cell k="Net / hafta" v={formatTRY(L.netHafta)} accent />
-        </ul>
-        {player.kose ? (
-          <p className="mt-3 text-sm text-muted">
-            {pl ? PL_CORNERS[player.kose]?.name ?? KOSE_TIERS[player.kose - 1].name : KOSE_TIERS[player.kose - 1].name}
-            {player.neighborhood === "tarlabasi" ? " · Tarlabaşı +20%" : ""}
+    <Deste
+      ad="ben"
+      basliklar={Object.entries(adlar).map(([id, ad]) => ({ id, ad }))}
+      onOdak={() => sahne.bak("sehir")}
+    >
+      <Grup id="ben" ad={adlar.ben}>
+        <Kart id="ben" tur="genis">
+          <div className="cete-kisi">
+            <span className="cete-foto yuz">
+              <Portre kim="" renk={boya.hex} />
+            </span>
+            <div>
+              <h3 lang="tr">{player.name}</h3>
+              <p>
+                <b>{t(`cete.rank.${lakap(player.level)}`, lakap(player.level))}</b> · {HOOD[player.neighborhood]}
+              </p>
+              <p className="kucuk">
+                {d("Kıdem", "Level", "Poziom")} {player.level} · {player.xp}/{xpToNext(player.level)} XP
+              </p>
+              <Dolgu oran={player.xp / xpToNext(player.level)} className="semt" />
+              <p className="kucuk">
+                {d("sezon", "season", "sezon")} {dayInSeason}/{SEASON_DAYS} · {Math.round(player.seasonScore)}{" "}
+                {d("skor", "score", "wynik")}
+              </p>
+            </div>
+          </div>
+          <ul className="cete-ustunde">
+            {ustunde.map((id, i) => (
+              <li key={i} className="cete-foto">
+                {id ? <Cizim tur="esya" id={id} renk={boya.hex} /> : null}
+              </li>
+            ))}
+          </ul>
+          <p>{loadout.join(" · ") || d("Üst boş", "Nothing equipped", "Brak wyposażenia")}</p>
+          <p className="kucuk">
+            {d("Durum", "Status", "Stan")}:{" "}
+            {player.durum === "serbest"
+              ? d("serbest", "free", "na wolności")
+              : player.durum === "nezaret"
+                ? `${d("nezaret", "holding cell", "areszt")} (${player.durumTick * 10} ${dk})`
+                : `${d("klinik", "clinic", "klinika")} (${player.durumTick * 10} ${dk})`}{" "}
+            · {d("Günlük seri", "Daily streak", "Dzienna seria")} {player.streak || 0}
+            {player.streak >= 7
+              ? d(" · 7 günlük başarım açık", " · 7-day achievement unlocked", " · osiągnięcie za 7 dni odblokowane")
+              : ""}{" "}
+            · {d("son kayıt", "last saved", "ostatni zapis")}{" "}
+            {savedAt
+              ? new Date(savedAt).toLocaleTimeString("tr-TR", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+              : d("yok", "never", "nigdy")}
           </p>
-        ) : null}
-      </section>
+        </Kart>
+      </Grup>
 
-      <section>
-        <h3 className="font-display text-xl font-semibold">{pl ? "Stan postaci" : "Manevi"}</h3>
-        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <Cell k="İtibar" v={`${Math.round(player.itibar)}`} />
-          <Cell k="Emniyet" v={`${Math.round(player.isi)} / 100`} />
-          <Cell
-            k="Sağlık izi"
-            v={player.saglikIzi > 0 ? `${player.saglikIzi * 10} ${pl ? "min" : "dk"}` : pl ? "brak" : "yok"}
-          />
-          <Cell k="Tefeci notu" v={`${tefeciKrediNotu(player)}`} />
-          <Cell k="Ortalıklık" v={`${toplamOrtalik(player)}`} />
-          <Cell k="İhanet" v={pl ? ({yok:"brak",düşük:"niskie",orta:"średnie",yüksek:"wysokie"}[ihanetSeviye(player)]) : ihanetSeviye(player)} />
-          <Cell k="Can" v={`${Math.round(player.health)} / 100`} />
-          <Cell k="Mermi" v={`${Math.round(player.energy)} / ${eMax}`} />
-          <Cell k="Racon" v={`${Math.round(player.stamina)} / ${sMax}`} />
-          <Cell
-            k="Aile"
-            v={
-              player.married
-                ? (pl ? `${player.spouse ?? "małżeństwo"} · dzieci: ${player.kids}` : `${player.spouse ?? "evli"} · ${player.kids} çocuk`)
-                : player.girlfriend
-                  ? PARTNER_MAP[player.girlfriend]?.name ?? (pl ? "partnerka" : "sevgili")
-                  : (pl ? "samotnie" : "yalnız")
-            }
-          />
-        </ul>
-        {rels.length ? (
-          <p className="mt-3 text-sm text-fg">{pl ? "Relacje" : "İlişki"}: {rels.join(" · ")}</p>
-        ) : null}
-        {player.horse ? (
-          <p className="mt-2 text-sm text-fg">
-            {pl ? "Koń" : "At"}: {player.horse.name} · {pl ? "prędkość" : "hız"} {Math.round(player.horse.speed)} · {pl ? "forma" : "form"}{" "}
-            {Math.round(player.horse.form)}
+      <Grup id="sira" ad={adlar.sira} gizli={false}>
+        <Kart id="sira" tur="genis">
+          <h2>{adlar.sira}</h2>
+          <p className="kucuk">
+            {d(
+              "Sezon skoru. Birinci unvanı: İstanbul'un babası.",
+              "Season score. First place's title: father of Istanbul.",
+              "Wynik sezonu. Tytuł za pierwsze miejsce: ojciec Stambułu.",
+            )}
+            {rank ? ` ${d("Sen:", "You:", "Ty:")} ${rank}.` : ""}
           </p>
-        ) : null}
-      </section>
+          <ol className="cete-siralama">
+            {rows.slice(0, 10).map((r, i) => (
+              <li key={`${r.name}-${i}`} className={r.name === player.name ? "ben" : undefined}>
+                <span>
+                  {i + 1}. <span lang="tr">{r.name}</span>
+                  {i === 0 ? d(" · İstanbul'un babası", " · father of Istanbul", " · ojciec Stambułu") : ""}
+                </span>
+                <b>{Math.round(r.score)}</b>
+              </li>
+            ))}
+          </ol>
+          <Sparkline points={spark} />
+        </Kart>
+      </Grup>
 
-      <section>
-        <h3 className="font-display text-xl font-semibold">{pl ? "Posiadane" : "Sahiplik"}</h3>
-        <p className="mt-2 text-sm text-fg">
-          {pl ? "Wyposażenie" : "Üst"}: {loadout.length ? loadout.join(" · ") : pl ? "brak" : "boş"}
-        </p>
-        <p className="mt-2 text-sm text-muted">
-          {pl ? "Torba" : "Çanta"}: {bag.length ? bag.join(" · ") : pl ? "brak" : "boş"}
-        </p>
-        {luxury.length ? (
-          <p className="mt-2 text-sm text-fg">{pl ? "Luksus" : "Lüks"}: {luxury.join(" · ")}</p>
-        ) : null}
-        <p className="mt-2 text-sm text-fg">
-          {pl ? "Lokale / mieszkania" : "İş / konut"}:{" "}
-          {player.properties.length
-            ? player.properties
-                .map((id) => pl ? PL_ESTATES[id]?.name ?? ESTATE_MAP[id]?.name : ESTATE_MAP[id]?.name)
-                .filter(Boolean)
-                .join(" · ")
-            : pl ? "brak" : "yok"}
-        </p>
-        <p className="mt-2 text-sm text-fg">
-          {pl ? "Ekipa" : "Çete"}:{" "}
-          {player.crew.length
-            ? player.crew.map((id) => pl ? PL_CREW_NAMES[id] ?? CREW_MAP[id]?.name : CREW_MAP[id]?.name).join(" · ")
-            : (pl ? "pracujesz samotnie" : "yalnız çalışıyorsun")}
-        </p>
-        <p className="mt-2 text-sm text-fg">
-          {pl ? "Dzielnice" : "Semt"}:{" "}
-          {HOOD_IDS.map(
-            (id) => `${hoodName(id)} ${Math.round(player.turf[id] ?? 0)}%`,
-          ).join(" · ")}
-        </p>
-        {player.senet ? (
-          <p className="mt-2 text-sm text-warn">
-            {pl ? "Weksel" : "Senet"} {player.senet.kind === "borc" ? (pl ? "dług" : "borç") : (pl ? "należność" : "alacak")} ·{" "}
-            {player.senet.name} · {formatTRY(player.senet.amount)} · {pl ? "dzień" : "gün"}{" "}
-            {player.senet.dueGun}
+      <Grup id="maddi" ad={adlar.maddi} gizli={false}>
+        <Kart id="maddi" tur="genis">
+          <h2>{adlar.maddi}</h2>
+          <ul className="cete-cizelge">
+            <Cell k="Nakit" v={para(L.nakit)} />
+            <Cell k="Kasa" v={para(L.kasa)} />
+            <Cell k="Rüşvet" v={para(L.rusvet)} />
+            <Cell k="Altın" v={`${player.altin.toLocaleString(pl ? "pl-PL" : "tr-TR")} g`} />
+            <Cell k="Dolar" v={`$${player.usd.toLocaleString(pl ? "pl-PL" : "tr-TR")}`} />
+            <Cell k="USDT" v={`${player.usdt.toLocaleString(pl ? "pl-PL" : "tr-TR")} ₮`} />
+            <Cell k="Portföy" v={para(L.port)} />
+            <Cell k="Emlak değeri" v={para(L.emlakDeger)} />
+            <Cell k="Köşe" v={para(L.koseDeger)} />
+            <Cell k="Toplam varlık" v={para(L.varlik)} accent />
+          </ul>
+        </Kart>
+      </Grup>
+
+      <Grup id="gelir" ad={adlar.gelir} gizli={false}>
+        <Kart id="gelir" tur="genis">
+          <h2>{adlar.gelir}</h2>
+          <ul className="cete-cizelge">
+            <Cell k="Emlak / saat" v={para(L.emlakSaat)} />
+            <Cell k="Haraç / saat" v={para(L.haracSaat)} />
+            <Cell k="Çete maaşı / saat" v={`−${para(L.ceteSaat)}`} />
+            <Cell k="Çocuk / saat" v={`−${para(L.cocukSaat)}`} />
+            <Cell k="Net / saat" v={para(L.netSaat)} accent />
+            <Cell
+              k="Köşe / hafta"
+              v={
+                player.kose
+                  ? `${para(L.koseHafta)} · ${koseDaysLeft(player)} ${d("gün", "days", "dni")}`
+                  : yok
+              }
+            />
+            <Cell k="Net / hafta" v={para(L.netHafta)} accent />
+          </ul>
+          {player.kose ? (
+            <p className="kucuk">
+              {pl ? PL_CORNERS[player.kose]?.name ?? KOSE_TIERS[player.kose - 1].name : phrase(KOSE_TIERS[player.kose - 1].name)}
+              {player.neighborhood === "tarlabasi" ? " · Tarlabaşı +20%" : ""}
+            </p>
+          ) : null}
+        </Kart>
+      </Grup>
+
+      <Grup id="manevi" ad={adlar.manevi} gizli={false}>
+        <Kart id="manevi" tur="genis">
+          <h2>{adlar.manevi}</h2>
+          <ul className="cete-cizelge">
+            <Cell k="İtibar" v={`${Math.round(player.itibar)}`} />
+            <Cell k="Emniyet" v={`${Math.round(player.isi)} / 100`} />
+            <Cell k="Sağlık izi" v={player.saglikIzi > 0 ? `${player.saglikIzi * 10} ${dk}` : yok} />
+            <Cell k="Tefeci notu" v={`${tefeciKrediNotu(player)}`} />
+            <Cell k="Ortalıklık" v={`${toplamOrtalik(player)}`} />
+            <Cell
+              k="İhanet"
+              v={d(
+                ihanetSeviye(player),
+                { yok: "none", düşük: "low", orta: "medium", yüksek: "high" }[ihanetSeviye(player)],
+                { yok: "brak", düşük: "niskie", orta: "średnie", yüksek: "wysokie" }[ihanetSeviye(player)],
+              )}
+            />
+            <Cell k="Can" v={`${Math.round(player.health)} / 100`} />
+            <Cell k="Mermi" v={`${Math.round(player.energy)} / ${eMax}`} />
+            <Cell k="Racon" v={`${Math.round(player.stamina)} / ${sMax}`} />
+            <Cell
+              k="Aile"
+              v={
+                player.married
+                  ? d(
+                      `${player.spouse ?? "evli"} · ${player.kids} çocuk`,
+                      `${player.spouse ?? "married"} · ${player.kids} children`,
+                      `${player.spouse ?? "małżeństwo"} · dzieci: ${player.kids}`,
+                    )
+                  : player.girlfriend
+                    ? PARTNER_MAP[player.girlfriend]?.name ?? d("sevgili", "girlfriend", "partnerka")
+                    : d("yalnız", "alone", "samotnie")
+              }
+            />
+          </ul>
+          {rels.length ? (
+            <p className="kucuk">
+              {d("İlişki", "Relationships", "Relacje")}: {rels.join(" · ")}
+            </p>
+          ) : null}
+          {player.horse ? (
+            <p className="kucuk">
+              {d("At", "Horse", "Koń")}: {player.horse.name} · {d("hız", "speed", "prędkość")}{" "}
+              {Math.round(player.horse.speed)} · {d("form", "form", "forma")} {Math.round(player.horse.form)}
+            </p>
+          ) : null}
+        </Kart>
+      </Grup>
+
+      <Grup id="sahip" ad={adlar.sahip} gizli={false}>
+        <Kart id="sahip" tur="genis">
+          <h2>{adlar.sahip}</h2>
+          <Kalem ad={d("Üst", "Equipped", "Wyposażenie")}>{loadout.length ? loadout.join(" · ") : bos}</Kalem>
+          <Kalem ad={d("Çanta", "Bag", "Torba")}>{bag.length ? bag.join(" · ") : bos}</Kalem>
+          {luxury.length ? <Kalem ad={d("Lüks", "Luxury", "Luksus")}>{luxury.join(" · ")}</Kalem> : null}
+          <Kalem ad={d("İş / konut", "Business / home", "Lokale / mieszkania")}>
+            {player.properties.length
+              ? player.properties
+                  .map((id) => pl ? PL_ESTATES[id]?.name ?? ESTATE_MAP[id]?.name : phrase(ESTATE_MAP[id]?.name ?? ""))
+                  .filter(Boolean)
+                  .join(" · ")
+              : yok}
+          </Kalem>
+          <Kalem ad={d("Çete", "Crew", "Ekipa")}>
+            {player.crew.length
+              ? player.crew.map((id) => pl ? PL_CREW_NAMES[id] ?? CREW_MAP[id]?.name : phrase(CREW_MAP[id]?.name ?? "")).join(" · ")
+              : d("yalnız çalışıyorsun", "you work alone", "pracujesz samotnie")}
+          </Kalem>
+          <Kalem ad={d("Semt", "Districts", "Dzielnice")}>
+            {HOOD_IDS.map(
+              (id) => `${hoodName(id)} ${Math.round(player.turf[id] ?? 0)}%`,
+            ).join(" · ")}
+          </Kalem>
+          {player.senet ? (
+            <p className="uyari">
+              {d("Senet", "Note", "Weksel")}{" "}
+              {player.senet.kind === "borc" ? d("borç", "debt", "dług") : d("alacak", "credit", "należność")} ·{" "}
+              {player.senet.name} · {para(player.senet.amount)} · {d("gün", "day", "dzień")} {player.senet.dueGun}
+            </p>
+          ) : null}
+        </Kart>
+      </Grup>
+
+      <Grup id="basari" ad={adlar.basari} gizli={false}>
+        <Kart
+          id="basari"
+          tur="kisi"
+          ayak={
+            have.size && typeof navigator !== "undefined" && "share" in navigator ? (
+              <Dugme
+                tur="cizgi"
+                onClick={() => {
+                  void navigator.share?.({
+                    title: "Çete Savaşları",
+                    text: `${player.name} · ${[...have].length} ${d("başarım", "achievements", "osiągnięć")} · ${d("skor", "score", "wynik")} ${Math.round(player.seasonScore)}`,
+                    url: invite || window.location.href,
+                  });
+                }}
+              >
+                {d("Paylaş", "Share", "Udostępnij")}
+              </Dugme>
+            ) : null
+          }
+        >
+          <h2>{adlar.basari}</h2>
+          <ul className="cete-basarilar">
+            {ACHIEVEMENTS.map((a) => {
+              const ad = d(a.label, enAchievements[a.id] ?? a.label, plAchievements[a.id] ?? a.label);
+              return (
+                <li key={a.id} data-var={have.has(a.id)}>
+                  {have.has(a.id) ? ad : `${ad} · ${d("kilitli", "locked", "zablokowane")}`}
+                </li>
+              );
+            })}
+          </ul>
+        </Kart>
+      </Grup>
+
+      <Grup id="davet" ad={adlar.davet} gizli={false}>
+        <Kart id="davet" tur="kisi">
+          <h2>{adlar.davet}</h2>
+          <p>
+            {d(
+              "Kodun lakabın. İlk işten sonra ikinize 5.000 ₺, bir kez.",
+              "Your name is your code. After the first job, both of you get ₺5,000, once.",
+              "Twoje imię jest kodem. Po pierwszym zleceniu oboje dostaniecie po 5 000 ₺, jednorazowo.",
+            )}
           </p>
-        ) : null}
-      </section>
-    </div>
+          <p className="cete-adres">{invite}</p>
+        </Kart>
+      </Grup>
+    </Deste>
   );
 }
+
+const Kalem = ({ ad, children }: { ad: string; children: ReactNode }) => (
+  <p className="kucuk">
+    <b>{ad}:</b> {children}
+  </p>
+);
 
 function Sparkline({ points }: { points: number[] }) {
   if (points.length < 2) return null;
@@ -379,11 +432,12 @@ function Sparkline({ points }: { points: number[] }) {
     .join(" ");
   return (
     <svg
-      className="mt-3 h-8 w-full text-accent"
+      className="cete-egri"
       viewBox="0 0 120 32"
+      preserveAspectRatio="none"
       aria-hidden
     >
-      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -407,6 +461,9 @@ function sparkFromLogs(
   return out;
 }
 
+const INGILIZCE: Record<string, string> = { "Nakit": "Cash", "Kasa": "Bank", "Rüşvet": "Bribe fund", "Altın": "Gold", "Dolar": "Dollar", "Portföy": "Portfolio", "Emlak değeri": "Property value", "Köşe": "Corner", "Toplam varlık": "Total worth", "Emlak / saat": "Property / hour", "Haraç / saat": "Haraç / hour", "Çete maaşı / saat": "Crew wages / hour", "Çocuk / saat": "Children / hour", "Net / saat": "Net / hour", "Köşe / hafta": "Corner / week", "Net / hafta": "Net / week", "İtibar": "Reputation", "Emniyet": "Heat", "Sağlık izi": "Lasting injury", "Tefeci notu": "Loan shark's score", "Ortalıklık": "Exposure", "İhanet": "Betrayal", "Can": "Health", "Mermi": "Energy", "Aile": "Family" };
+const LEHCE: Record<string, string> = { "Nakit":"Gotówka", "Kasa":"Kasa", "Rüşvet":"Łapówki", "Altın":"Złoto", "Dolar":"Dolar", "Portföy":"Portfel", "Emlak değeri":"Wartość nieruchomości", "Köşe":"Punkt", "Toplam varlık":"Majątek razem", "Emlak / saat":"Nieruchomości / godz.", "Haraç / saat":"Haracz / godz.", "Çete maaşı / saat":"Płace ekipy / godz.", "Çocuk / saat":"Dzieci / godz.", "Net / saat":"Netto / godz.", "Köşe / hafta":"Punkt / tydzień", "Net / hafta":"Netto / tydzień", "İtibar":"Reputacja", "Emniyet":"Presja policji", "Sağlık izi":"Ślad urazu", "Tefeci notu":"Ocena lichwiarza", "Ortalıklık":"Widoczność", "İhanet":"Ryzyko zdrady", "Can":"Zdrowie", "Mermi":"Energia", "Aile":"Rodzina" };
+
 function Cell({
   k,
   v,
@@ -417,15 +474,10 @@ function Cell({
   accent?: boolean;
 }) {
   const { lang } = useLang();
-  const labels: Record<string, string> = { "Nakit":"Gotówka", "Kasa":"Kasa", "Rüşvet":"Łapówki", "Altın":"Złoto", "Dolar":"Dolar", "Portföy":"Portfel", "Emlak değeri":"Wartość nieruchomości", "Köşe":"Punkt", "Toplam varlık":"Majątek razem", "Emlak / saat":"Nieruchomości / godz.", "Haraç / saat":"Haracz / godz.", "Çete maaşı / saat":"Płace ekipy / godz.", "Çocuk / saat":"Dzieci / godz.", "Net / saat":"Netto / godz.", "Köşe / hafta":"Punkt / tydzień", "Net / hafta":"Netto / tydzień", "İtibar":"Reputacja", "Emniyet":"Presja policji", "Sağlık izi":"Ślad urazu", "Tefeci notu":"Ocena lichwiarza", "Ortalıklık":"Widoczność", "İhanet":"Ryzyko zdrady", "Can":"Zdrowie", "Mermi":"Energia", "Aile":"Rodzina" };
   return (
-    <li className="rounded-lg bg-elevated px-3 py-2">
-      <p className="text-xs font-medium text-muted">{lang === "pl" ? labels[k] ?? k : k}</p>
-      <p
-        className={`mt-0.5 font-mono text-sm font-medium tabular-nums ${accent ? "text-accent" : "text-fg"}`}
-      >
-        {v}
-      </p>
+    <li className={accent ? "toplam" : undefined}>
+      <span className="k">{(lang === "pl" ? LEHCE[k] : lang === "en" ? INGILIZCE[k] : k) ?? k}</span>
+      <span className="v">{v}</span>
     </li>
   );
 }

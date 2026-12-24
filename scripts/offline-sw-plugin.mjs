@@ -48,7 +48,7 @@ export function offlineSwPlugin() {
       if (names.some((n) => n.includes("_ssr") || n.endsWith(".mjs"))) return;
       const assets = names
         .filter((n) => !n.endsWith(".map"))
-        .filter((n) => /\.(js|css|svg|png|webmanifest)$/.test(n))
+        .filter((n) => /\.(js|css|svg|png|webp|woff2|webmanifest)$/.test(n))
         .map((n) => `/${n.replace(/^\/+/, "")}`);
       const source = injectBuildAssets(readFileSync(SW_PATH, "utf8"), assets);
       this.emitFile({ type: "asset", fileName: "sw.js", source });

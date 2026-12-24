@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Dugme } from "@/components/game/dugme";
 import {
   Dialog,
   DialogContent,
@@ -59,63 +59,60 @@ export function SaveSlotsPanel() {
 
   return (
     <>
-      <Button variant="ghost" className="px-3 text-xs md:px-4 md:text-sm" onClick={() => setOpen(true)}>
+      <Dugme tur="duz" onClick={() => setOpen(true)}>
         {t("common.slot", "Kayıt")} {activeSlot}
-      </Button>
+      </Dugme>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="cete-pencere max-w-md">
           <DialogHeader>
             <DialogTitle>{t("cete.slotsTitle", "Üç kayıt yeri")}</DialogTitle>
             <DialogDescription>
               {t("cete.slotsBody", "Hesap gerekmez. Her slot bu cihazda ayrı durur. Dolu slota kayıt sormadan yazılmaz.")}
             </DialogDescription>
           </DialogHeader>
-          <ul className="mt-4 space-y-2">
+          <ul className="cete-kayitlar">
             {slots.map((item) => (
-              <li key={item.slot} className="rounded-xl bg-elevated px-3 py-3">
-                <p className="text-sm text-fg">
+              <li key={item.slot} data-acik={item.slot === activeSlot}>
+                <p className="ad">
                   {t("common.slot", "Slot")} {item.slot}
                   {item.slot === activeSlot ? ` · ${t("common.active", "açık")}` : ""}
                 </p>
-                <p className="text-xs text-muted">{item.label}</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <Button
-                    size="sm"
-                    variant="ghost"
+                <p className="kucuk">{item.label}</p>
+                <div className="cete-dugmeler">
+                  <Dugme
+                    tur="cizgi"
                     onClick={() => {
                       if (!item.empty && item.slot !== activeSlot) setConfirm({ slot: item.slot, mode: "load" });
                       else act(item.slot, "load");
                     }}
                   >
                     {lang === "pl" ? "Otwórz" : lang !== "tr" ? "Open" : "Aç"}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
+                  </Dugme>
+                  <Dugme
+                    tur="cizgi"
                     onClick={() => {
                       if (!item.empty && item.slot !== activeSlot) setConfirm({ slot: item.slot, mode: "save" });
                       else act(item.slot, "save");
                     }}
                   >
                     {t("common.save", "Kaydet")}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
+                  </Dugme>
+                  <Dugme
+                    tur="cizgi"
                     disabled={item.empty}
                     onClick={() => setConfirm({ slot: item.slot, mode: "clear" })}
                   >
                     {t("common.delete", "Sil")}
-                  </Button>
+                  </Dugme>
                 </div>
               </li>
             ))}
           </ul>
-          <p role="status" className="mt-3 text-xs text-muted">{message || (lang === "pl" ? "Dawny pojedynczy zapis zostanie przeniesiony do miejsca 1." : lang !== "tr" ? "A leftover single save is moved to Slot 1." : "Eski tek kayıt varsa Slot 1’e taşınır.")}</p>
+          <p role="status" className="cete-not">{message || (lang === "pl" ? "Dawny pojedynczy zapis zostanie przeniesiony do miejsca 1." : lang !== "tr" ? "A leftover single save is moved to Slot 1." : "Eski tek kayıt varsa Slot 1’e taşınır.")}</p>
         </DialogContent>
       </Dialog>
       <Dialog open={Boolean(confirm)} onOpenChange={(next) => !next && setConfirm(null)}>
-        <DialogContent>
+        <DialogContent className="cete-pencere">
           <DialogHeader>
             <DialogTitle>
               {confirm?.mode === "clear"
@@ -132,10 +129,10 @@ export function SaveSlotsPanel() {
                   : (lang === "pl" ? `Otwarcie miejsca ${confirm?.slot} zastąpi grę na ekranie. Niezapisane postępy przepadną.` : lang !== "tr" ? `Opening slot ${confirm?.slot} replaces the game on screen. Unsaved progress is lost.` : `Slot ${confirm?.slot} açılınca ekrandaki oyun değişir. Kaydetmediysen kaybolur.`)}
             </DialogDescription>
           </DialogHeader>
-          <div className="mt-4 flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setConfirm(null)}>{lang === "pl" ? "Anuluj" : lang !== "tr" ? "Never mind" : "Vazgeç"}</Button>
-            <Button
-              variant={confirm?.mode === "clear" ? "danger" : "default"}
+          <div className="cete-dugmeler son">
+            <Dugme tur="cizgi" onClick={() => setConfirm(null)}>{lang === "pl" ? "Anuluj" : lang !== "tr" ? "Never mind" : "Vazgeç"}</Dugme>
+            <Dugme
+              tur={confirm?.mode === "clear" ? "tehlike" : "boya"}
               onClick={() => {
                 if (!confirm) return;
                 act(confirm.slot, confirm.mode);
@@ -143,7 +140,7 @@ export function SaveSlotsPanel() {
               }}
             >
               {t("common.confirm", "Onayla")}
-            </Button>
+            </Dugme>
           </div>
         </DialogContent>
       </Dialog>

@@ -8,9 +8,12 @@ import {
   IDENTITIES,
   ENDINGS,
 } from "./data.js";
+import { ensureAlbum, newPage, newsOf, pageOf } from "./village/album.js";
 export const clamp = (n, a = 0, b = 100) => Math.max(a, Math.min(b, n));
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 const mean = (a) => sum(a) / Math.max(1, a.length);
+/** The village is called this until somebody writes another name on the sign. */
+export const VILLAGE_NAME = "Dalıyarak";
 export const population = (s) => sum(s.cohorts.map((c) => c.count));
 export const youngPopulation = (s) =>
   sum(s.cohorts.filter((c) => ["young", "educated"].includes(c.id)).map((c) => c.count));
@@ -39,6 +42,15 @@ export const TOWN_STAGES = [
     ],
   },
 ];
+/** Turkish, English, Polish. */
+export const INSTITUTION_NAMES = {
+  council: ["Konsey", "Council", "Rada"],
+  "service-board": ["Hizmet kurulu", "Service board", "Zarząd usług"],
+  "market-desk": ["Pazar masası", "Market desk", "Biuro targowe"],
+  "planning-office": ["Planlama ofisi", "Planning office", "Biuro planowania"],
+  "social-council": ["Sosyal konsey", "Social council", "Rada społeczna"],
+  "town-charter": ["Köy şartı", "Village charter", "Karta wsi"],
+};
 const STAGE_INDEX = Object.fromEntries(TOWN_STAGES.map((stage, index) => [stage.id, index]));
 const INVESTOR_STAGE = {
   hotel: "municipal",
@@ -108,6 +120,28 @@ export function investorTerms(s, id) {
     benefitFactor,
   };
 }
+/** What a signature changes the moment the ink dries; the offer on the table shows exactly this. */
+export function signingEffects(s, id) {
+  const terms = investorTerms(s, id),
+    definition = INVESTORS.find((item) => item.id === id);
+  if (!terms) return null;
+  const softened = s.investors.find((item) => item.id === id).negotiated ? 0.65 : 1;
+  return {
+    budget: terms.grant,
+    jobs: terms.jobs,
+    company: terms.control,
+    trust: -terms.trustCost,
+    localIdentity: -terms.identityCost,
+    ...Object.fromEntries(
+      Object.entries(definition.effects).map(([k, v]) => [
+        k,
+        v < 0 || ["pollution", "inequality", "rent"].includes(k)
+          ? Math.round(v * softened)
+          : Math.round(v * terms.benefitFactor),
+      ]),
+    ),
+  };
+}
 export const effective = (s, id) => {
   const b = s.buildings.find((b) => b.id === id);
   return b?.open ? b.condition : 0;
@@ -158,7 +192,7 @@ export function createTown(options = {}) {
   const s = {
     meta: { id: "son-kasaba", version: 2, seed: 12345 },
     name:
-      typeof options.name === "string" ? options.name.trim().slice(0, 30) || "Çınarlı" : "Çınarlı",
+      typeof options.name === "string" ? options.name.trim().slice(0, 30) || VILLAGE_NAME : VILLAGE_NAME,
     month: 1,
     completedMonths: 0,
     ended: false,
@@ -241,6 +275,8 @@ export function createTown(options = {}) {
     s.metrics.jobs -= 3;
   }
   refreshTown(s);
+  // The first picture of the album: the village on the day you take office.
+  s.album = [newPage(0, pageOf(s), "start")];
   return s;
 }
 export function validateTown(s) {
@@ -473,6 +509,7 @@ export function normalizeTown(_id, raw) {
     if (!validateTown(raw)) return null;
     if (raw.meta.version === 1) ensureTownDepth(raw);
     ensureMaintenance(raw);
+    ensureAlbum(raw);
     return validateTown(raw) ? raw : null;
   } catch {
     return null;
@@ -1043,25 +1080,11 @@ export function applyTownAction(s, command) {
       remember(s, "investors", "Teklif reddedildi.", "Offer rejected.", -6);
     }
     if (a.choice === "accept") {
-      const terms = investorTerms(s, o.id);
+      const terms = investorTerms(s, o.id),
+        changes = signingEffects(s, o.id);
       o.status = "accepted";
       o.acceptedMonth = s.month;
-      const f = o.negotiated ? 0.65 : 1;
-      effect(s, {
-        budget: terms.grant,
-        jobs: terms.jobs,
-        company: terms.control,
-        trust: -terms.trustCost,
-        localIdentity: -terms.identityCost,
-        ...Object.fromEntries(
-          Object.entries(d.effects).map(([k, v]) => [
-            k,
-            v < 0 || ["pollution", "inequality", "rent"].includes(k)
-              ? Math.round(v * f)
-              : Math.round(v * terms.benefitFactor),
-          ]),
-        ),
-      });
+      effect(s, changes);
       const b = s.buildings.find((b) => b.id === d.building);
       b.open = true;
       b.condition = Math.max(70, b.condition);
@@ -1183,6 +1206,10 @@ export function economy(s) {
     totalCosts: Math.round(sum(Object.values(costs))),
   };
 }
+const institutionList = (s, lang) =>
+  (s.progression.institutions || []).map((id) => INSTITUTION_NAMES[id]?.[lang] || id).join(", ");
+const groupList = (s, lang) =>
+  s.groups.map((g) => `${GROUPS.find((d) => d.id === g.id).name[lang]} ${Math.round(g.trust)}`).join(", ");
 export function endingFor(s) {
   const p = population(s),
     y = youngPopulation(s),
@@ -1220,16 +1247,16 @@ export function endingFor(s) {
         `${s.investors.filter((x) => x.status === "accepted").length} investments were signed; ${s.npcs.filter((x) => !x.present).length} key people left; governance stage ${stage[1]}.`,
       ],
       [
-        `Kurumlar: ${(s.progression.institutions || []).join(", ") || "yok"}. Kimlik: ${s.identity}.`,
-        `Institutions: ${(s.progression.institutions || []).join(", ") || "none"}. Identity: ${s.identity}.`,
+        `Kurumlar: ${institutionList(s, 0) || "yok"}. Kimlik: ${IDENTITIES[s.identity][0]}.`,
+        `Institutions: ${institutionList(s, 1) || "none"}. Identity: ${IDENTITIES[s.identity][1]}.`,
       ],
       [
-        `Göç defteri ${ (s.migrationLog || []).length } kayıt; net son ay ${(s.report && s.report.migration) || 0}.`,
-        `Migration log has ${(s.migrationLog || []).length} entries; last net ${(s.report && s.report.migration) || 0}.`,
+        `Son ay net göç: ${(s.report && s.report.migration) || 0} kişi.`,
+        `Net migration in the last month: ${(s.report && s.report.migration) || 0} people.`,
       ],
       [
-        `Grup güveni: ${s.groups.map((g) => g.id + " " + Math.round(g.trust)).join(", ")}.`,
-        `Group trust: ${s.groups.map((g) => g.id + " " + Math.round(g.trust)).join(", ")}.`,
+        `Grup güveni: ${groupList(s, 0)}.`,
+        `Group trust: ${groupList(s, 1)}.`,
       ],
     ],
   };
@@ -1242,6 +1269,12 @@ export function advanceTown(s) {
     debt: s.debt,
     trust: s.metrics.trust,
     identity: s.identity,
+  };
+  // What the album compares the closing month with.
+  const eve = {
+    present: s.npcs.filter((n) => n.present).map((n) => n.id),
+    stage: s.progression.stage,
+    lastBreak: s.maintenance?.lastBreak ?? 0,
   };
   const finance = economy(s),
     modifiers = townModifiers(s);
@@ -1468,6 +1501,7 @@ export function advanceTown(s) {
     `Month closed: income ${finance.totalIncome} TL, costs ${finance.totalCosts} TL, population ${population(s) - before.population >= 0 ? "+" : ""}${population(s) - before.population}.`,
     "month",
   );
+  s.album = [...(s.album || []), newPage(s.completedMonths, pageOf(s), newsOf(s, eve))].slice(-25);
   if (s.completedMonths === 24) {
     s.ended = true;
     s.ending = endingFor(s);

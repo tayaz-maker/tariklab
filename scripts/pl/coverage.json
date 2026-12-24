@@ -7,7 +7,7 @@
  "tc-sim": {
   "strings": 3662,
   "translated": 3592,
-  "screen": 955
+  "screen": 4542
  },
  "bukucu": {
   "strings": 2305,
@@ -37,7 +37,7 @@
  "apartman": {
   "strings": 4135,
   "translated": 4094,
-  "screen": 770
+  "screen": 811
  },
  "kayip-telefon": {
   "strings": 4122,
@@ -57,7 +57,7 @@
  "son-kasaba": {
   "strings": 3000,
   "translated": 2957,
-  "screen": 30
+  "screen": 147
  },
  "veto-h": {
   "strings": 1158,
