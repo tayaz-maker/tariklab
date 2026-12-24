@@ -1,5 +1,5 @@
 """v15.2 gerçekçilik ve tutarlılık ekranda: tutarlar gerçek ölçekte, destek hatları ilk bakışta görünür, nöbet uyarısı kararın yanında,
-giden, ölen ya da temizlenen kişiye göre harita ve konuşmalar değişir, telefon ve Durum sekmeleri tek satırda."""
+giden, ölen ya da temizlenen kişiye göre harita ve konuşmalar değişir, telefonun uygulamaları kaydırmadan görünür."""
 import json
 import re
 from ortak import *
@@ -54,20 +54,13 @@ with sync_playwright() as p:
         pg = sayfa(b, errs, mobil=m, w=w, h=h)
         kayitla_ac(pg, kayit(uret, 's.hakedis = 205;'))
         bak(f'{w}x{h}: başlangıç parası 12.000₺', '12.000₺' in pg.locator('#stats').inner_text(), pg.locator('#stats').inner_text().split('\n')[0])
-        pg.click('[data-a=phone]')
-        pg.wait_for_timeout(300)
-        bak(f'{w}x{h}: telefon sekmeleri tek satırda', tek_satir(pg, '#tel .tsek button'))
-        pg.click('#tel [data-ts=banka]')
-        pg.wait_for_timeout(200)
+        telefon(pg)
+        dz = pg.evaluate("() => { const T = document.querySelector('#telic').getBoundingClientRect(), L = [...document.querySelectorAll('#tel .tapp')].map((e) => e.getBoundingClientRect()); return [L.length, new Set(L.map((r) => Math.round(r.top))).size, L.every((r) => r.top >= T.top - 1 && r.bottom <= T.bottom + 1 && r.left >= T.left - 1 && r.right <= T.right + 1)]; }")
+        bak(f'{w}x{h}: 16 uygulama dört sırada, kaydırmadan görünür', dz == [16, 4, True], dz)
+        telefon(pg, 'banka')
         t = pg.locator('#tel').inner_text()
         bak(f'{w}x{h}: banka ve kredi gerçek ölçekte', '12.000₺' in t and '30.000₺' in t)
-        pg.keyboard.press('Escape')
-        pg.wait_for_timeout(200)
-        pg.click('[data-a=drawer]')
-        pg.wait_for_timeout(500)
-        bak(f'{w}x{h}: Durum sekmeleri tek satırda', tek_satir(pg, '#tabs button') and pg.evaluate("() => { const x = document.querySelector('.dr-ust .x, .dr-ust [data-x]'), s = [...document.querySelectorAll('#tabs button')].pop().getBoundingClientRect(); return !x || s.right <= x.getBoundingClientRect().left + 1; }"))
-        pg.click('#tabs [data-t=bag]')
-        pg.wait_for_timeout(200)
+        telefon(pg, 'saglik')
         t = pg.locator('#maddeler').inner_text()
         bak(f'{w}x{h}: yoksunluğun olağan seyri yazıyor', 'yoksunluğu' in t and 'nöbet' in t)
         pg.close()
@@ -102,7 +95,8 @@ with sync_playwright() as p:
             pg.evaluate("() => { const e = document.querySelector('#bina'); e.scrollTop = 0; document.querySelector('#bina .icsag').scrollTop = 0; }")
             pg.click('#bina [data-x=kapat]')
             pg.wait_for_timeout(200)
-            pg.click('[data-a=harita]')
+            telefon(pg, 'harita')
+            pg.click('#phone [data-a=harita]')
             pg.wait_for_timeout(700)
             r = pg.evaluate("() => { const r = document.querySelector('#bigmap').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), Math.round(r.width), innerHeight]; }")
             bak(f'{w}x{h}: harita tek ekrana sığıyor', r[0] >= 0 and r[1] <= r[3] and r[2] >= 380, r)

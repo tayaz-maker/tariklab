@@ -13,7 +13,7 @@ def bak(ad, kosul, ek=''):
         hata.append(ad)
 
 
-PANEL = """() => [...document.querySelectorAll('.hust,#hudl,#stats,#mini,#gorevler .gh,#gorevler .rehber,#gorevler .gtog,.hud-br,#prompt .pr,.mob-e.on,.joy')]
+PANEL = """() => [...document.querySelectorAll('#saat,#stats,#mini,#gorevler .gh,#gorevler .rehber,#gorevler .gtog,.hud-br,#prompt .pr,.mob-e.on,.joy')]
   .map((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 2 && r.height > 2 && c.visibility !== 'hidden' ? [r.x, r.y, r.width, r.height] : null; }).filter(Boolean)"""
 
 
@@ -108,7 +108,8 @@ with sync_playwright() as p:
     bak('apartmanın adı Karamcık', 'Karamcık Apartmanı' in pg.locator('#prompt').inner_text(), pg.locator('#prompt').inner_text().replace('\n', ' / '))
     kaynak = pg.content()
     bak('eski apartman adı hiçbir yerde yok', 'GÜNEŞ APT' not in kaynak and 'Güneş Apart' not in kaynak and 'KARAMCIK APT.' in kaynak)
-    pg.click('[data-a=harita]')
+    telefon(pg, 'harita')
+    pg.click('#phone [data-a=harita]')
     pg.wait_for_timeout(400)
     bak('haritada kapatma düğmesi ilk bakışta görünüyor', pg.evaluate("() => { const r = document.querySelector('#ov.on .hx').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; }"))
     pg.click('#ov.on .hx')

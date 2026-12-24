@@ -103,6 +103,28 @@ def bina_kapat(pg):
         pg.wait_for_timeout(150)
 
 
+UYGULAMALAR = ('mesaj', 'rehber', 'harita', 'arac', 'banka', 'siparis', 'ilan', 'bahis', 'is', 'saglik', 'gorev', 'akis', 'gunluk', 'ses', 'ben', 'ayar')
+
+
+def telefon(pg, app=None, bekle=250):
+    """Oyuncunun yaptığı gibi: telefonu düğmesinden açar, ana ekrana döner, uygulamaya dokunur."""
+    if not pg.locator('#tel.on').count():
+        pg.click('#phonebtn')
+        pg.wait_for_timeout(300)
+    while pg.locator('#tel').get_attribute('data-app') != 'ana':
+        pg.click('#tel [data-ts=geri]')
+        pg.wait_for_timeout(60)
+    if app:
+        pg.click(f'#tel .tapp[data-ts={app}]')
+        pg.wait_for_timeout(bekle)
+
+
+def telefon_kapat(pg):
+    if pg.locator('#tel.on').count():
+        pg.click('#tel .tel-bas .x')
+        pg.wait_for_timeout(300)
+
+
 def aksama_gec(pg, bekle=700):
     bina_kapat(pg)
     git(pg, 'ev')

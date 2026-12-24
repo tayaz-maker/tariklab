@@ -17,12 +17,18 @@ for (const md of Object.keys(A.IC.MADDELER)) for (let t = 1; t <= 40; t++) {
       while (s.puan > 0) { const L = A.yetenekListe(s).filter((y) => y.acik && !y.var); if (!L.length) break; const y = L[Math.floor(r() * L.length)]; A.yetenekAl(s, y.id); gorulen['p_' + y.id] = 1; }
       if (r() < 0.15) A.sabahKullan && A.sabahKullan(s);
       const yerler = ['ev', 'is', 'sosyal', 'destek', 'park', 'riskli', 'bakkal', 'tel', 'sosyal', 'park'];
+      // telefon: yaz, sat, taksi, skuter; saat hep sayı verir
+      for (const k of ['partner', 'aile', 'kaan', 'sponsor', 'emre', 'is', 'ece', 'nuri', 'satici']) if (r() < 0.2) { const L = A.yazListe(s, k).L; if (L.length) { const o = L[Math.floor(r() * L.length)], q = A.yazGonder(s, k, o.id); if (!q) throw new Error('mesaj gitmedi ' + k); if (A.yazListe(s, k).L.length) throw new Error('aynı gün ikinci mesaj ' + k); gorulen['yaz_' + k + '_' + o.id] = 1; } }
+      if (r() < 0.05 && s.esyalar.length) { const e = s.esyalar[Math.floor(r() * s.esyalar.length)], p0 = s.para; if (!A.esyaSat(s, e) || s.esyalar.includes(e) || s.para - p0 !== A.ESYA[e].fiyat) throw new Error('satış ' + e); gorulen['sat_' + e] = 1; }
+      if (r() < 0.2) A.taksi(s, ['ev', 'is', 'park', 'destek'][Math.floor(r() * 4)]); if (r() < 0.2) A.skuterKirala(s); A.adimEkle(s, Math.floor(r() * 3000));
+      { const V = A.saglikVeri(s); for (const k of ['nabiz', 'dinlenik', 'stres', 'uyku', 'oksijen', 'adim']) if (!Number.isFinite(V[k])) throw new Error('saat ' + k); if (V.nabiz < V.dinlenik || V.nabiz > 158 || V.oksijen > 99) throw new Error('saat aralık ' + JSON.stringify(V)); }
       let dene = 0;
       while (s.enerji > 0 && dene++ < 25) {
         const y = yerler[Math.floor(r() * yerler.length)]; const L = A.eylemler(s, y); if (!L.length) continue;
         const e = L[Math.floor(r() * L.length)]; gorulen['e_' + e.id] = (gorulen['e_' + e.id] || 0) + 1; A.eylemYap(s, e.id, 0.6 + r() * 0.7);
         for (const m of s.gelen) if (m.cevap == null) { const op = A.mesajSecenek(s, m); let i = Math.floor(r() * op.length); if (op[i] && op[i].kapali) i = op.findIndex((x) => !x.kapali); A.mesajCevapla(s, m.no, i); }
       }
+      for (const k of ['is', 'kaan']) { const L = A.yazListe(s, k).L; if (L.length && r() < 0.5) { A.yazGonder(s, k, L[0].id); gorulen['yaz_' + k + '_' + L[0].id] = 1; } }
       A.aksamBasla(s);
       for (const tur of [1, 2]) if (s.faz === 'aksam' && r() < 0.8) { const op = A.sesSecenek(s, tur); if (!op.length) throw new Error('ses seçeneği yok'); const o = op[Math.floor(r() * op.length)]; const rr = A.sesKonus(s, tur, o.id); if (!rr || typeof rr.ses !== 'string') throw new Error('ses cevabı bozuk ' + o.id + ' faz ' + s.faz + ' tur ' + s.sesTur + ' bah ' + s.bugunBahane + ' sinav ' + JSON.stringify(s.sinav) + ' rr ' + JSON.stringify(rr)); gorulen['ses_' + (tur === 1 ? (s.sinav && s.sinav.aktif ? 'sinav' : s.bugunBahane) + '_' : 't2_') + o.id] = 1; }
       const sc = ['d', 'k', 'u'][Math.floor(r() * 3)];
@@ -39,6 +45,7 @@ for (const md of Object.keys(A.IC.MADDELER)) for (let t = 1; t <= 40; t++) {
     const son = s.bitti ? (s.bitti.id || s.bitti.ad || 'bitti') : 'yarim'; seviyeler.push(s.sev); sonlar[md + ':' + son] = (sonlar[md + ':' + son] || 0) + 1;
   } catch (e) { hata++; if (hata < 6) console.log('HATA', md, t, 'gun', s.gun, e.stack.split('\n').slice(0, 3).join(' | ')); }
 }
+console.log('telefon', Object.keys(gorulen).filter((k) => /^(yaz|sat)_/.test(k)).sort().join(' '), 'kupon', gorulen.e_kupon, 'nefes', gorulen.e_saatnefes);
 console.log('oyun', oyun, 'hata', hata, 'ort seviye', (seviyeler.reduce((a, b) => a + b, 0) / seviyeler.length).toFixed(1), 'max', Math.max(...seviyeler));
 const rpg = ['m_kedi','m_toplanti','m_dugun','m_deprem','m_eski','m_cuzdan','m_ilan','m_ece_kriz','nuri_market', 'nuri_defter', 'nuri_ayakta', 'nuri_kapandi', 'kaan_ev', 'kaan_gece3', 'deniz_sergi', 'deniz_gece', 'deniz_ev', 'ece_after', 'ece_ekran', 'cemo_eleman', 'cemo_cocuk', 'gozalti', 'cemo_intikam', 'adim1', 'adim4', 'adim9', 'satasma', 'e_yemekyap', 'e_gunluk', 'e_oku', 'e_satranc', 'e_bilardo', 'e_ece', 'e_calgig', 'e_sunum', 'e_dedikodu', 'e_gonullu', 'e_nefesatolye', 'e_cemoIs', 'e_riza'];
 console.log(rpg.map((k) => k + ':' + (gorulen[k] || 0)).join(' '));

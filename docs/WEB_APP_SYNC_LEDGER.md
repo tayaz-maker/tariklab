@@ -3005,3 +3005,15 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **First screen:** 436 KB → 395 KB of script; the stories, the talk of the street and the wedding arrive after it.
 - **Proof:** `tests/prices.test.ts`, `tests/dues.test.ts`, `tests/late.test.ts`, `scripts/social-engine/dues.mjs`, `scripts/social-engine/slow.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-24 — ADDICTED v16: a phone and a smartwatch (ready, waiting for the owner's word)
+
+- **Why:** the owner found the menus crowded and asked for a phone and a watch that are used inside the game, so that the screen and the menus are freed.
+- **Phone:** `public/games/addicted/index.html` has a phone with sixteen apps: map, taxi and scooter, shop, selling, bank, betting, messages, contacts, jobs, health, quests, feed, diary, the Voice, character, settings. The side drawer is gone, the bottom bar has two buttons instead of five, the minimap is off unless wanted, goals fold into one chip, the lists at home and in the support centre are shorter.
+- **Watch:** the status box is a watch on the wrist with a live pulse. It opens on pulse, body and breathing. Values come from the state of the game; it warns, it never diagnoses.
+- **New rules:** taxi, scooter, choosing which belonging to sell, a coupon from the phone and blocking oneself for players whose addiction is something else, writing to people first, three breaths on the watch. Paying Kaan back costs no energy any more.
+- **Fixed on the way:** the feed showed the same headline twice.
+- **Unchanged:** the look of the neighbourhood, the evening, the duel, the endings, the save version. The five main players of `sim/sim.js` end exactly as before when they leave the phone alone.
+- **Limits kept:** no dose, method or supply; the phone adds no new way to buy anything illegal; betting always shows that the house wins and the 115 line.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v16.py`.
+- Native follow-up: no.
