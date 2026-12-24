@@ -6,7 +6,7 @@ import sys
 from PIL import Image, ImageChops, ImageFilter
 
 BRAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../public/brand")
-QUALITY = 80
+QUALITY = {640: 88, 1440: 90, "salon": 88}  # below this, dark walls show bands
 
 
 def glow(im, amount):
@@ -18,9 +18,9 @@ def glow(im, amount):
     return ImageChops.screen(im, halo)
 
 
-def save(im, name):
+def save(im, name, quality):
     path = os.path.join(BRAND, name + ".webp")
-    im.save(path, quality=QUALITY, method=6)
+    im.save(path, quality=quality, method=6)
     print(name, im.size, os.path.getsize(path) // 1024, "KB")
 
 
@@ -32,8 +32,8 @@ if __name__ == "__main__":
             continue
         im = Image.open(os.path.join(folder, file)).convert("RGB")
         if name.startswith("salon-"):
-            save(glow(im, 0.34), name)
+            save(glow(im, 0.34), name, QUALITY["salon"])
             continue
         im = glow(im, 0.28)
         for px in (640, 1440):
-            save(im.resize((px, px), Image.LANCZOS), f"kapi/{name}-{px}")
+            save(im.resize((px, px), Image.LANCZOS), f"kapi/{name}-{px}", QUALITY[px])
