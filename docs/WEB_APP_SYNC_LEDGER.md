@@ -2909,15 +2909,6 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/kart-hazirligi.test.mjs`, `scripts/hanedanian-map.test.mjs` (ten names; fingerprints of four countries taken before the change), the map check above in Chromium.
 - Native follow-up: yes for games with a standalone build (same files).
 
-## 2026-12-24 — SOCIAL ENGINE: a shop of one's own (package D4a)
-
-- **What:** three empty rooms on the map (under two of the blocks in Pazar Caddesi, and the old kiosk on the square) can be rented or bought and turned into one of eight shops: a kiosk, a grocer's, a café, a cook-shop, a stationer's, a repair shop, an internet café, a room for private lessons. One walks in, stands behind the counter and sees who comes. The customers are the neighbours who live there, with their own purses; what draws them is the shop's name, its prices, what is on the shelves, how it looks, how near it is and whether its owner is ever there. The wholesaler's lorry comes on Tuesdays and Fridays, bread and soup are made every morning, there is a book for those who pay later, a hand can be taken on (on the books or off them), and tax, inspectors and whoever holds the corner call in. A shop nobody opens is bust in sixty days; a hand left alone with it breaks even at best.
-- **Where:** the telephone's fourteenth page, "Dükkân" (today, shelves, hands, the room), and the strip at the bottom of the screen while standing at the counter. The shop's furniture is moved with the same tool as the flat's.
-- **Also:** a frost in the south or a lorry that is late shows in the prices and on the shelves of the whole neighbourhood. The game's script now comes in parcels: what a telephone has to fetch went from 440 to 374 KB, and the first of it is 113.
-- **Unchanged:** the look, the first day, the save version (11). A kiosk, grocer's or café that was a line on paper in an older save is moved into a fitted room, and the deed of the "shop on the avenue" is now the deed of a door.
-- **Proof:** `tests/shop.test.ts`, `tests/watcher.ts` (thirteen kinds of life), `scripts/social-engine/shop.mjs`, `docs/social-engine/BALANCE.md` (the shopkeeper's way).
-- Native follow-up: no.
-
 ## 2026-12-24 — Home page and Sources: ten doors in one hall, and every game opens through its own
 
 - **Home page:** a dark hall of green marble and brass with ten lit doors, one for every game. Each door belongs to its game: FETRET's carved leaves in a stone portal, a torch burning and snow on the step; HANEDANIAN's tent curtain with ram's horns; the coffeehouse door of Racon Manager; the shutter of Çete Savaşları under red neon; SOCIAL ENGINE's tram to DARAMCIK; flat number 31 for TC SIM; a folding board with the Bosporus for Boardworld; the brass lift of Apartman; ADDICTED's padded door with an eye in it; the village gate of SON KÖY MANAGER. Under the hall every game has its door again with its name and one sentence.
@@ -2929,3 +2920,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** every game, its saves, slots and addresses; the logo; the language choice.
 - **Proof:** `scripts/portal-kapilar.test.mjs` (every live game has its door in both sizes, weights, openings where the picture shows them, words in three languages), `scripts/root-offline-navigation.test.mjs`, `scripts/tc-sim-ev.test.mjs`; the ten openings played on a phone and a desktop, in Chromium and in Safari's engine.
 - Native follow-up: no (the site only).
+
+## 2026-12-24 — SOCIAL ENGINE: a shop of one's own (package D4a)
+
+- **What:** three empty rooms on the map (under two of the blocks in Pazar Caddesi, and the old kiosk on the square) can be rented or bought and turned into one of eight shops: a kiosk, a grocer's, a café, a cook-shop, a stationer's, a repair shop, an internet café, a room for private lessons. One walks in, stands behind the counter and sees who comes. The customers are the neighbours who live there, with their own purses; what draws them is the shop's name, its prices, what is on the shelves, how it looks, how near it is and whether its owner is ever there. The wholesaler's lorry comes on Tuesdays and Fridays, bread and soup are made every morning, there is a book for those who pay later, a hand can be taken on (on the books or off them), and tax, inspectors and whoever holds the corner call in. A shop nobody opens is bust in sixty days; a hand left alone with it breaks even at best.
+- **Where:** the telephone's fourteenth page, "Dükkân" (today, shelves, hands, the room), and the strip at the bottom of the screen while standing at the counter. The shop's furniture is moved with the same tool as the flat's.
+- **Also:** a frost in the south or a lorry that is late shows in the prices and on the shelves of the whole neighbourhood. The game's script now comes in parcels: what a telephone has to fetch went from 440 to 374 KB, and the first of it is 113.
+- **Unchanged:** the look, the first day, the save version (11). A kiosk, grocer's or café that was a line on paper in an older save is moved into a fitted room, and the deed of the "shop on the avenue" is now the deed of a door.
+- **Proof:** `tests/shop.test.ts`, `tests/watcher.ts` (thirteen kinds of life), `scripts/social-engine/shop.mjs`, `docs/social-engine/BALANCE.md` (the shopkeeper's way).
+- Native follow-up: no.
