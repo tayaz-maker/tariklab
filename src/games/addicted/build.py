@@ -4,7 +4,7 @@
 import os,re,pathlib
 sessiz=bool(os.environ.get('SESSIZ'))
 os.chdir(pathlib.Path(__file__).resolve().parent)
-MODULLER=['ic','sahne','duello','duello-ciz','yerler','sonlar','secim','kart']  # dünya modülünden sonra, arayüzden önce
+MODULLER=['ic','sahne','duello','duello-ciz','yerler','sonlar','secim','kart','telefon']  # dünya modülünden sonra, arayüzden önce
 def gifenc():
     # gifenc 1.0.3 (MIT) yayımlandığı hâliyle kutuphane/ altında durur; burada yalnız dışa aktarma satırı bir işlevin dönüşüne çevrilir ve lisans metni başına yazılır.
     # İşlev olarak gömülmesi bilinçli: aynı kaynak hem sayfada hem arka plandaki işçide çalışabilsin

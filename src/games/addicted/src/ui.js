@@ -59,17 +59,10 @@
   function cizStats() {
     const borcT = (S.borc ? S.borc.kaan + S.borc.satici : 0);
     let p = ''; for (let i = 0; i < 5; i++) p += `<i class="${i < S.enerji ? 'on' : ''}" style="${i >= S.enerjiMax ? 'opacity:.2' : ''}"></i>`;
-    $('#stats').innerHTML = `<div class="hs" data-k="para"><b class="${S.para < 0 ? 'neg' : ''}">${A.TL(S.para)}</b><small>${[S.hakedis ? A.gunJeton(S, 'Cum') + ' +' + A.TL(S.hakedis) : '', borcT ? 'borç ' + A.TL(borcT) : ''].filter(Boolean).map((x) => `<i>${x}</i>`).join('')}</small></div>
-      <div class="hs en" data-k="enerji"><span>Enerji</span><div class="pips">${p}</div></div>`;
+    $('#stats').innerHTML = `<button class="hs" data-k="para" data-tel="banka" title="Banka"><b class="${S.para < 0 ? 'neg' : ''}">${A.TL(S.para)}</b><small>${[S.hakedis ? A.gunJeton(S, 'Cum') + ' +' + A.TL(S.hakedis) : '', borcT ? 'borç ' + A.TL(borcT) : ''].filter(Boolean).map((x) => `<i>${x}</i>`).join('')}</small></button>`;
     const tv = A.saglikTavan(S);
-    const bar = (k, ad, v, cls, ek) => `<div class="hm ${cls || ''}" data-k="${k}"${k === 'saglik' && tv < 100 ? ` title="Beden tavanı ${tv}: bu haftaki kullanım toparlanmayı sınırlıyor."` : ''}><div class="hml"><span>${ad}</span><b>${Math.round(v)}${k === 'saglik' && tv < 100 ? `<small class="tvn">/${tv}</small>` : ''}</b></div><div class="bar"><b style="width:${Math.max(0, Math.min(100, v))}%"></b>${k === 'saglik' && tv < 100 ? `<i class="tavan" style="left:${tv}%"></i>` : ''}</div>${ek || ''}</div>`;
-    const yan = Object.entries(S.yanStok || {}).filter(([, n]) => n > 0).map(([k, n]) => `${A.madAd(k)} ${n}`).join(' · ');
-    $('#hudl').innerHTML = bar('istek', 'SES · istek', S.istek, 'istek' + (S.istek >= 60 ? ' hot' : '')) + bar('saglik', 'Sağlık', S.saglik, 'saglik') + bar('mood', 'Mood', S.mood, 'mood') + (S.gun >= 3 || S.tolerans >= 45 ? bar('tolerans', 'Tolerans', S.tolerans, 'tol') : '')
-      + (S.isVar ? bar('perf', 'İş', S.perf, 'perf') : '')
-      + (S.stok > 0 || yan || S.gun >= 2 ? `<div class="hm stok" data-k="stok"><div class="hml"><span>${S.madde === 'bahis' ? 'Bakiye · kupon' : 'Stok · ' + md().ad}</span><b>${S.stok}</b></div>${yan ? `<small>+ ${yan}</small>` : ''}</div>` : '')
-      + (S.gun < 2 && S.faz !== 'aksam' ? '' : `<div class="halt mini">${(() => { const H = S.faz === 'aksam' && S.halt ? S.halt : A.haltHesapla(S); return [['ac', 'Aç'], ['ofke', 'Öfke'], ['yalniz', 'Yalnız'], ['yorgun', 'Yorgun']].map(([k, a]) => `<span class="${H[k] ? 'on' : ''}">${a}</span>`).join(''); })()}</div>`);
     const mb = (ad, v, renk, k) => `<div data-k="${k}"><span>${ad}<b>${Math.round(v)}</b></span><div class="bar"><b style="width:${Math.max(0, Math.min(100, v))}%;background:${renk}"></b>${k === 'saglik' && tv < 100 ? `<i class="tavan" style="left:${tv}%"></i>` : ''}</div></div>`;
-    $('#mstrip').innerHTML = mb('SES', S.istek, 'linear-gradient(90deg,#a678ff,#ff5d7a)', 'istek') + mb('Sağlık', S.saglik, '#6fe0a0', 'saglik') + mb('Mood', S.mood, '#ffd36a', 'mood') + `<div><span>Enerji<b>${S.enerji}</b></span><div class="pips">${p}</div></div>`;
+    $('#mstrip').innerHTML = mb('SES', S.istek, 'linear-gradient(90deg,#a678ff,#ff5d7a)', 'istek') + mb('Sağlık', S.saglik, '#6fe0a0', 'saglik') + mb('Mood', S.mood, '#ffd36a', 'mood') + `<div data-k="enerji"><span>Enerji<b>${S.enerji}</b></span><div class="pips">${p}</div></div>`;
     const simdi = { para: S.para, saglik: S.saglik, istek: S.istek, mood: S.mood, tolerans: S.tolerans, perf: S.perf, stok: S.stok, gun: S.gun };
     if (onceki && onceki.gun === S.gun) {
       ['para', 'saglik', 'istek', 'mood', 'tolerans', 'perf', 'stok'].forEach((k) => {
@@ -89,12 +82,14 @@
   function cizUst() {
     document.body.dataset.faz = S.faz;
     const hv = HAVA[S.hava] || HAVA.acik;
-    $('#clock').innerHTML = `<b>${saatStr()}</b><span class="hg">${A.GUNLER[A.dow(S)]}</span><span class="hv" title="${hv[1]}">${hv[0]} ${hv[1]}</span>`;
+    $('#clock').textContent = saatStr();
+    $('#shava').innerHTML = `${A.GUNLER[A.dow(S)]} <i title="${hv[1]}">${hv[0]}</i>`;
     $('#mchip').innerHTML = `<span>${md().ad}</span>`;
     const sz = (S.sozluk || []).length;
     $('#szbtn').innerHTML = `Sözlük <b>${sz}</b>` + (yeniKelime ? '<i class="dot"></i>' : '');
     $('#day').innerHTML = `Gün ${Math.min(S.gun, A.MAX_GUN)}<span> / ${A.MAX_GUN}</span>`;
     document.body.classList.toggle('acemi', S.gun <= 2);
+    cizSaat();
   }
   function cizSol() {
     const r = A.rutbe(S.rutbe);
@@ -108,8 +103,6 @@
     $('#goal').innerHTML = `<h3>Haftalık hedef <span style="letter-spacing:0;text-transform:none">Pazar gecesi</span></h3><div class="t">${h.ad}</div><div class="p">Durum: ${h.ilerleme(S)} · ${h.ok(S) ? '<span class="up">tutuyor</span>' : '<span class="dn">henüz değil</span>'}</div>`;
     const hy = A.hayat(S);
     if (hy) $('#goal').innerHTML += `<h3 style="margin-top:14px">Hayat hedefi <span style="letter-spacing:0;text-transform:none">Ay sonu</span></h3><div class="t">${HEDEF_IKON[hy.id]} ${esc(hy.ad)}</div><div class="p">${esc(hy.ac)}</div><div class="p">Durum: ${esc(hy.ilerleme(S))} · ${hy.ok(S) ? '<span class="up">tutuyor</span>' : '<span class="dn">henüz değil</span>'}</div>`;
-    const ak = (S.gorevler || []).filter((g) => g.durum === 'aktif');
-    if (ak.length) $('#goal').innerHTML += `<h3 style="margin-top:14px">Açık işler</h3>` + ak.map((g) => { const G = A.GOREV[g.id], k = g.gun - S.gun; return `<div class="p">${YER_IKON[G.yer]} <b>${esc(G.ad)}</b> · ${k <= 0 ? 'bugün' : k + ' gün'}<br><small>${dil(G.ac)}</small></div>`; }).join('');
   }
   function cizBeden() {
     const H = S.faz === 'gun' || S.faz === 'sabah' ? A.haltHesapla(S) : S.halt || A.haltHesapla(S);
@@ -139,69 +132,268 @@
     if (S.degisimler && S.degisimler.length) h += `<div class="meta2 dn">Kayma: ${S.degisimler.map((x) => `${A.madAd(x.eski)} → ${A.madAd(x.yeni)} (${x.gun}. gün)`).join(', ')}</div>`;
     $('#maddeler').innerHTML = h;
   }
-  function cizKisiler() {
-    let h = '<h3>İnsanlar</h3>';
-    const ids = ['partner', 'aile', 'kaan', 'is', 'emre'].concat(S.sponsor ? ['sponsor'] : []).concat(S.borc && S.borc.satici > 0 ? ['satici'] : []).concat(S.hik && S.hik.ece ? ['ece'] : []).concat(S.atlas && S.atlas.bakkal ? ['nuri'] : []);
-    for (const id of ids) {
-      const c = S.kisiler[id];
-      if (!c) continue;
-      if (id === 'emre' && !S.isVar) continue;
-      const bilir = id === 'partner' && S.partnerGitti ? '<span class="badge kul">Gitti</span>' : id === 'kaan' ? (S.kaanOldu ? '<span class="badge kul">Kaybettik</span>' : S.kaanAyik ? '<span class="badge">Temiz</span>' : `<span class="badge kul">Kullanıyor${S.kaanMadde ? ' · bugün ' + A.madAd(S.kaanMadde).toLocaleLowerCase('tr') : ''}</span>`) : id === 'sponsor' ? '<span class="badge">11 yıl temiz</span>' : id === 'satici' ? `<span class="badge kul">Borç ${A.TL(S.borc.satici)}</span>` : c.biliyor ? '<span class="badge">Biliyor</span>' : '';
-      h += `<div class="person"><div class="hd">${LV.portre(id, c, 38)}<div><div class="nm">${c.ad}</div><div class="rl">${c.rol}${id === 'is' && !S.isVar ? ' · işten çıkarıldın' : ''}${id === 'is' && S.ihtar ? ` · ${S.ihtar} ihtar` : ''}</div></div>${bilir}</div>
-        <div class="row"><span>Bağ</span><div class="bar"><b class="bag" style="width:${c.bag}%"></b></div><span>${Math.round(c.bag)}</span></div>
-        ${['partner', 'aile', 'is'].includes(id) && !c.biliyor && !(id === 'partner' && S.partnerGitti) ? `<div class="row"><span>Şüphe</span><div class="bar"><b class="sup" style="width:${c.suphe}%"></b></div><span>${Math.round(c.suphe)}</span></div>` : ''}
-        ${c.yalan ? `<div class="lies">${c.yalan} yalan söyledin</div>` : ''}</div>`;
-    }
-    $('#people').innerHTML = h;
-    $('#atlas').innerHTML = '<h3>Atlas · yer ustalığı</h3><div class="atlas">' + Object.entries(A.ATLAS).map(([k, a]) => {
-      const n = S.atlas[k] || 0, on = n >= a.esik;
-      return `<div class="atl ${on ? 'on' : ''}" title="${a.ac}"><b>${a.ad}</b>${on ? a.ac : `${n}/${a.esik} ziyaret`}</div>`;
-    }).join('') + '</div>';
+  /* ---------- telefon: ana ekran ve uygulamalar ---------- */
+  const TL2 = window.ADX_TEL;
+  // [kimlik, ad, kutu rengi]. "Karakter"in simgesi oyuncunun kendi yüzüdür
+  const UYG = [['mesaj', 'Mesajlar', '#2f8f6a'], ['rehber', 'Rehber', '#3f5fc0'], ['harita', 'Harita', '#23405c'], ['arac', 'Araç', '#4a3a70'],
+    ['banka', 'Banka', '#6b45d6'], ['siparis', 'Alışveriş', '#c2448e'], ['ilan', 'Elden Sat', '#c0702a'], ['bahis', 'Bahis', '#2a7a45'],
+    ['is', 'İşler', '#3a2e5c'], ['saglik', 'Sağlık', '#c23a56'], ['gorev', 'Görevler', '#4f6fa8'], ['akis', 'Akış', '#54407a'],
+    ['gunluk', 'Günlük', '#8a5a2a'], ['ses', 'Ses', '#2a1458'], ['ben', 'Karakter', '#3d2f6b'], ['ayar', 'Ayarlar', '#4a4a5c']];
+  const UYG_AD = Object.fromEntries(UYG.map(([id, ad]) => [id, ad]));
+  UYG_AD.kisi = 'Rehber';
+  let telApp = 'ana', telKisi = null, telSor = null;
+  const kimAd = (id) => (S.kisiler[id] ? S.kisiler[id].ad : id);
+  const eylemBul = (id) => A.EYLEMLER.find((e) => e.id === id);
+  const eylemAcik = (id) => { const e = eylemBul(id); return S.faz === 'gun' && !!e && A.eylemler(S, e.yer).some((x) => x.id === id); };
+  // telefondan yapılan işler: hangi uygulamada hangi eylem
+  const TEL_EYLEM = { banka: ['kaanode', 'kredi', 'kilitD', 'kilitA'], bahis: ['kupon', 'bakiye', 'engel'], is: ['kurye'], saglik: ['mhrs'], akis: ['sosyalm'] };
+  // binaların listesinden telefona taşınanlar (odadaki eşyaya dokununca yine çalışırlar)
+  const TELEFONDA = { sat: 'ilan', yedam: 'rehber', aileara: 'rehber' };
+  const telefonda = (id) => !!TELEFONDA[id] && !(id === 'aileara' && A.evdeAnne(S));
+  const bekleyenMesaj = () => S.gelen.filter((m) => m.cevap == null).length;
+  function telEylemler(app) {
+    const ids = TEL_EYLEM[app] || []; if (!ids.length) return '';
+    const L = ids.filter(eylemAcik).map(eylemBul), yap = ids.filter((id) => S.bugun.includes(id)).map(eylemBul).filter(Boolean);
+    if (!L.length && !yap.length) return S.faz === 'gun' ? '' : '<div class="tnot">Telefondaki işler gündüz yapılır.</div>';
+    return `<div class="tacts">${L.map((e) => `<button class="act" data-e="${e.id}" ${e.enerji !== 0 && S.enerji < 1 ? 'disabled' : ''}><div class="n"><span>${dil(e.ad)}</span><em>${e.enerji === 0 ? 'ANINDA' : '⚡1'}</em></div><div class="d">${dil(typeof e.ac === 'function' ? e.ac(S) : e.ac)}</div></button>`).join('')}${yap.map((e) => `<div class="tyap">✓ ${dil(e.ad)}</div>`).join('')}</div>`;
   }
-  let telSekme = 'mesaj';
-  const TEL_SEKME = [['mesaj', '💬', 'Mesaj'], ['banka', '🏦', 'Banka'], ['is', '🛵', 'İşler'], ['siparis', '🛍', 'Sipariş'], ['akis', '📰', 'Akış']];
-  const TEL_EYLEM = { banka: ['bakiye', 'kredi', 'kilitD', 'kilitA', 'engel'], is: ['kurye', 'mhrs'], akis: ['sosyalm'] };
-  function telEylemler(sek) {
-    const ids = TEL_EYLEM[sek] || []; if (!ids.length) return '';
-    const L = S.faz === 'gun' ? A.eylemler(S, 'tel').filter((e) => ids.includes(e.id)) : [];
-    const yapilan = ids.filter((id) => S.bugun.includes(id)).map((id) => A.EYLEMLER.find((e) => e.id === id)).filter(Boolean);
-    if (!L.length && !yapilan.length) return S.faz === 'gun' ? '' : '<div class="tnot">Telefondaki işler gündüz yapılır.</div>';
-    return `<div class="tacts">${L.map((e) => `<button class="act" data-e="${e.id}" ${e.enerji !== 0 && S.enerji < 1 ? 'disabled' : ''}><div class="n"><span>${dil(e.ad)}</span><em>${e.enerji === 0 ? 'ANINDA' : '⚡1'}</em></div><div class="d">${dil(typeof e.ac === 'function' ? e.ac(S) : e.ac)}</div></button>`).join('')}${yapilan.map((e) => `<div class="tyap">✓ ${dil(e.ad)}</div>`).join('')}</div>`;
+  const saatYaz = (m) => `${m.gun === S.gun ? 'bugün' : m.gun + '. gün'} ${String(m.saat).padStart(2, '0')}:${String((m.no * 13) % 60).padStart(2, '0')}`;
+  function mesajKart(m, kisa) {
+    if (m.giden) return `<div class="msg gid"><div class="mb"><div class="mh"><b>Sen</b><span>${saatYaz(m)}</span></div><div class="me">${dil(m.metin)}</div>${m.sonuc ? `<div class="bub">${dil(m.sonuc)}</div>` : ''}</div></div>`;
+    const ops = m.cevap == null && S.faz === 'gun' ? A.mesajSecenek(S, m) : null;
+    return `<div class="msg ${m.cevap == null ? 'new' : ''}">${kisa ? '' : LV.portre(m.kim, S.kisiler[m.kim], 28)}<div class="mb"><div class="mh"><b>${dil(m.ad)}</b><span>${saatYaz(m)}</span></div>
+      <div class="bub">${dil(m.metin)}</div>
+      ${ops ? `<div class="reps">${ops.map((o, i) => `<button class="rep" data-m="${m.no}" data-i="${i}" ${o.kapali ? 'disabled' : ''}>${dil(o.ad)}</button>`).join('')}</div>` : m.cevap ? `<div class="me">Sen: ${dil(m.cevap)}</div>` : m.cevap === false ? '<div class="me dn">Cevapsız</div>' : ''}
+      ${m.sonuc && m.cevap ? `<div class="res2">${dil(m.sonuc)}</div>` : ''}</div></div>`;
   }
-  function cizTelefon() {
-    const bekleyen = S.gelen.filter((m) => m.cevap == null).length;
-    let h = `<div class="tsek">${TEL_SEKME.map(([id, ik, ad]) => `<button data-ts="${id}" class="${telSekme === id ? 'on' : ''}">${ik}<span>${ad}</span>${id === 'mesaj' && bekleyen ? `<i>${bekleyen}</i>` : ''}</button>`).join('')}</div>`;
-    if (telSekme === 'mesaj') {
-      const l = S.gelen.slice(-7).reverse();
-      if (S.sessizGun === S.gun) h += '<div class="tnot">🔕 Telefon sessizde. Bugün kimse ulaşamıyor; sen de kimseye.</div>';
-      if (!l.length) h += '<div class="hint" style="color:var(--tx3);font-size:13px">Sessiz. Şimdilik.</div>';
-      for (const m of l) {
-        const ops = m.cevap == null && S.faz === 'gun' ? A.mesajSecenek(S, m) : null;
-        h += `<div class="msg ${m.cevap == null ? 'new' : ''}">${LV.portre(m.kim, S.kisiler[m.kim], 28)}<div class="mb"><div class="mh"><b>${dil(m.ad)}</b><span>${m.gun === S.gun ? 'bugün' : m.gun + '. gün'} ${String(m.saat).padStart(2, '0')}:${String((m.no * 13) % 60).padStart(2, '0')}</span></div>
-          <div class="bub">${dil(m.metin)}</div>
-          ${ops ? `<div class="reps">${ops.map((o, i) => `<button class="rep" data-m="${m.no}" data-i="${i}" ${o.kapali ? 'disabled' : ''}>${dil(o.ad)}</button>`).join('')}</div>` : m.cevap ? `<div class="me">Sen: ${dil(m.cevap)}</div>` : m.cevap === false ? '<div class="me dn">Cevapsız</div>' : ''}
-          ${m.sonuc && m.cevap ? `<div class="res2">${dil(m.sonuc)}</div>` : ''}</div></div>`;
-      }
-    } else if (telSekme === 'banka') {
-      const B = A.banka(S), borc = B.nuri + B.satici + B.kaan;
-      h += `<div class="bkart ${B.para < 0 ? 'eksi' : ''}"><small>Vadesiz hesap</small><b>${A.TL(B.para)}</b>${B.para < 0 ? `<em>Kredi kartı borcu: ${A.TL(B.kart)} · faiz işliyor</em>` : ''}${B.kilit ? `<em class="kil">🔒 Kartın emanette · ${B.kilit} gün</em>` : ''}</div>
-        <div class="bsat"><span>Fiyatlar (oyun başından)</span><b class="${B.enf > 0 ? 'kir' : ''}">+%${B.enf}</b></div>
+  const kimKey = (m) => (m.kim === 'x' ? 'x:' + m.ad : m.kim);
+  // rehberde kim var: gidenler ve henüz tanışılmayanlar yoktur
+  function rehberKim() {
+    return ['partner', 'aile', 'kaan'].concat(S.isVar ? ['is', 'emre'] : []).concat(S.sponsor ? ['sponsor'] : []).concat(S.hik && S.hik.ece ? ['ece'] : []).concat(S.atlas && S.atlas.bakkal && !S.bakkalKapali ? ['nuri'] : []).concat(S.madde !== 'alkol' || (S.borc && S.borc.satici > 0) ? ['satici'] : []);
+  }
+  function kisiDurum(id) {
+    const c = S.kisiler[id];
+    return id === 'partner' && S.partnerGitti ? ['kul', 'Gitti'] : id === 'kaan' ? (S.kaanOldu ? ['kul', 'Kaybettik'] : S.kaanAyik ? ['', 'Temiz'] : ['kul', 'Kullanıyor']) : id === 'sponsor' ? ['', '11 yıl temiz'] : id === 'satici' ? (S.borc.satici > 0 ? ['kul', `Borç ${A.TL(S.borc.satici)}`] : null) : c.biliyor && ['partner', 'aile', 'is'].includes(id) ? ['', 'Biliyor'] : null;
+  }
+  const kisiRol = (id) => `${S.kisiler[id].rol}${id === 'is' && S.ihtar ? ` · ${S.ihtar} ihtar` : ''}`;
+  function kisiBag(id) {
+    const c = S.kisiler[id];
+    return `<div class="row"><span>Bağ</span><div class="bar"><b class="bag" style="width:${c.bag}%"></b></div><span>${Math.round(c.bag)}</span></div>
+      ${['partner', 'aile', 'is'].includes(id) && !c.biliyor && !(id === 'partner' && S.partnerGitti) ? `<div class="row"><span>Şüphe</span><div class="bar"><b class="sup" style="width:${c.suphe}%"></b></div><span>${Math.round(c.suphe)}</span></div>` : ''}
+      ${c.yalan ? `<div class="lies">${c.yalan} yalan söyledin</div>` : ''}`;
+  }
+  const enerjiYok = () => (S.enerji < 1 ? 'disabled' : '');
+  const UYGULAMA = {
+    ana() {
+      const b = bekleyenMesaj(), hv = HAVA[S.hava] || HAVA.acik, gv = (S.gorevler || []).filter((g) => g.durum === 'aktif' && g.gun <= S.gun);
+      const not = b ? ['mesaj', `${b} mesaj cevap bekliyor`, S.gelen.filter((m) => m.cevap == null).slice(-1)[0].ad] : S.randevu === S.gun ? ['harita', 'Aile hekimi randevun bugün', 'Destek Merkezi'] : gv.length ? ['gorev', A.GOREV[gv[0].id].ad, 'Bugün son gün'] : S.puan > 0 ? ['ben', `${S.puan} yetenek puanın var`, 'Karakter'] : S.sessizGun === S.gun ? ['mesaj', 'Telefon sessizde', 'Bugün kimse ulaşamıyor'] : null;
+      const rozet = { mesaj: b || '', gorev: gv.length ? '!' : '', ben: S.puan || '', saglik: A.saglikVeri(S).uyari.some((u) => u.tur === 'kotu') ? '!' : '' };
+      return `<div class="tana"><div class="tsaat"><b>${saatStr()}</b><span>${A.GUNLER[A.dow(S)]} · ${hv[0]} ${hv[1]}</span></div>
+        ${not ? `<button class="tbil" data-ts="${not[0]}"><b>${dil(not[1])}</b><small>${dil(not[2])}</small></button>` : ''}
+        <div class="tgrid">${UYG.map(([id, ad, r]) => `<button class="tapp" data-ts="${id}"><i class="tik" style="--k:${r}"><img src="${id === 'ben' ? WD.portre('sen', null, r, r) || '' : TL2.simge(id)}" alt=""></i><span>${ad}</span>${rozet[id] ? `<em>${rozet[id]}</em>` : ''}</button>`).join('')}</div></div>`;
+    },
+    mesaj() {
+      const bek = S.gelen.filter((m) => m.cevap == null).slice().reverse(), son = new Map();
+      S.gelen.filter((m) => m.cevap != null).reverse().forEach((m) => { const k = kimKey(m); if (!son.has(k)) son.set(k, m); });
+      return `${S.sessizGun === S.gun ? '<div class="tnot">🔕 Telefon sessizde. Bugün kimse ulaşamıyor; sen de kimseye.</div>' : ''}
+        ${bek.length ? `<h3>Cevap bekleyen</h3>${bek.slice(0, 7).map((m) => mesajKart(m)).join('')}` : ''}
+        ${son.size ? `<h3>Konuşmalar</h3>${[...son].slice(0, 12).map(([k, m]) => `<button class="tkisi" data-kisi="${esc(k)}">${LV.portre(m.kim, S.kisiler[m.kim], 28)}<span><b>${dil(m.ad)}</b><small>${esc(dilDuz(m.giden ? 'Sen: ' + m.metin : m.metin))}</small></span><i>${m.gun === S.gun ? 'bugün' : m.gun + '. gün'}</i></button>`).join('')}` : '<div class="tbos">Sessiz. Şimdilik.</div>'}
+        <button class="ghost" data-ts="rehber">Birine yaz ya da ara</button>`;
+    },
+    rehber() {
+      const L = rehberKim(), ye = eylemAcik('yedam');
+      return `${L.map((id) => { const c = S.kisiler[id], d = kisiDurum(id); return `<button class="tkisi" data-kisi="${id}">${LV.portre(id, c, 38)}<span><b>${esc(c.ad)}</b><small>${esc(kisiRol(id))}</small><span class="bar"><b class="bag" style="width:${c.bag}%"></b></span></span>${d ? `<em class="badge ${d[0]}">${d[1]}</em>` : ''}</button>`; }).join('')}
+        <h3>Destek hatları</h3>
+        <div class="tacts"><button class="act" data-e="yedam" ${ye && S.enerji > 0 ? '' : 'disabled'}><div class="n"><span>115 YEDAM'ı ara</span><em>${S.bugun.includes('yedam') ? 'BUGÜN ARADIN' : '⚡1'}</em></div><div class="d">Yeşilay'ın ücretsiz danışma hattı. Bir uzmanla konuşursun; istek düşer, yalnız kalmazsın.</div></button></div>
+        <div class="tnot">Gerçek hayatta da ücretsiz: <b>ALO 191</b> (7/24) · <b>115 YEDAM</b> (08.30–00.00) · acilde <b>112</b></div>`;
+    },
+    kisi() {
+      const id = telKisi, x = String(id).startsWith('x:'), c = x ? null : S.kisiler[id], ms = S.gelen.filter((m) => kimKey(m) === id).slice(-12).reverse();
+      if (x || !c) return `<h3>${esc(x ? id.slice(2) : '')}</h3>${ms.map((m) => mesajKart(m, true)).join('') || '<div class="tbos">Mesaj yok.</div>'}`;
+      const d = kisiDurum(id), Y = id === 'nuri' ? 'bakkal' : NPC_YER()[id], orada = id === 'nuri' ? !S.bakkalKapali : id === 'partner' ? eylemAcik('partner') : npcListe().some((n) => n.id === id), yz = A.yazListe(S, id);
+      const ara = id === 'aile' ? `<button class="act" data-e="aileara" ${eylemAcik('aileara') && S.enerji > 0 ? '' : 'disabled'}><div class="n"><span>${A.evdeAnne(S) ? 'Annene git' : 'Annenle konuş'}</span><em>${S.bugun.includes('aileara') ? 'BUGÜN KONUŞTUN' : '⚡1'}</em></div><div class="d">${A.evdeAnne(S) ? 'Bugün seni bekliyor. Telefonla geçiştirilecek gün değil.' : dil(eylemBul('aileara').ac(S))}</div></button>` : '';
+      const gt = Y && S.faz === 'gun' && !(id === 'partner' && S.partnerGitti) && !(id === 'kaan' && S.kaanOldu) ? (orada ? `<button class="act" data-git="${Y}"><div class="n"><span>${YER_IKON[Y]} Yanına git</span></div><div class="d">Şu an ${{ ev: 'evde', is: 'plazada', sosyal: 'meyhanede', destek: 'Destek Merkezi\'nde', riskli: 'arka sokakta', bakkal: 'dükkânda' }[Y]}.</div></button>` : `<div class="tnot">${S.bugun.includes(id) ? 'Bugün görüştünüz.' : 'Şu an mahallede değil. Yazabilirsin.'}</div>`) : '';
+      const ozel = id === 'nuri' ? 'Cep telefonu yok: "Dükkân belli evlat, kaçmıyorum."' : id === 'satici' ? 'Bu numaraya yazılmaz. O yazar.' : yz.not;
+      return `<div class="person tek"><div class="hd">${LV.portre(id, c, 48)}<div><div class="nm">${esc(c.ad)}</div><div class="rl">${esc(kisiRol(id))}</div></div>${d ? `<span class="badge ${d[0]}">${d[1]}</span>` : ''}</div>${kisiBag(id)}</div>
+        <div class="tacts">${ara}${gt}</div>
+        ${yz.L.length ? `<h3>Yaz</h3><div class="msg"><div class="mb"><div class="reps">${yz.L.map((o) => `<button class="yaz" data-yaz2="${o.id}">${dil(o.ad)}</button>`).join('')}</div></div></div>` : ozel ? `<div class="tnot">${ozel}</div>` : ''}
+        ${ms.length ? `<h3>Mesajlar</h3>${ms.map((m) => mesajKart(m, true)).join('')}` : ''}`;
+    },
+    harita() {
+      const kim = npcListe(), npcY = NPC_YER(), hed = gorevYerleri();
+      return `<canvas id="telmap" title="Dokun: oraya yürü"></canvas>
+        <div class="tyer">${YER_SIRA.map((y) => { const n = S.faz === 'gun' ? A.eylemler(S, y).filter((e) => !telefonda(e.id)).length : 0, k = kim.filter((q) => npcY[q.id] === y).map((q) => q.ad); return `<div class="ty ${hed.includes(y) ? 'gor' : ''}"><i>${YER_IKON[y]}</i><span><b>${BINA_AD[y][0]}${hed.includes(y) ? ' <u>görev</u>' : ''}</b><small>${n ? n + ' iş' : 'bugün iş yok'}${k.length ? ' · ' + esc(k.join(', ')) : ''}</small></span>${S.faz === 'gun' ? `<button class="go2" data-git="${y}">GİT</button>` : ''}</div>`; }).join('')}</div>
+        <button class="ghost" data-a="harita">Büyük harita ve Atlas</button>`;
+    },
+    arac() {
+      const f = A.taksiFiyat(S), sf = A.skuterFiyat(S), var_ = A.skuterVar(S), islak = S.hava === 'yagmur' || S.hava === 'kar', gun = S.faz === 'gun';
+      return `<div class="bkart taksi"><small>Taksi · nereye olsa</small><b>${A.TL(f)}</b><em class="iyi">Kapıdan kapıya. Meyhanenin, bakkalın, arka sokağın önünden geçmezsin.</em></div>
+        <div class="tyer iki">${YER_SIRA.map((y) => `<button class="ty" data-taksi="${y}" ${gun && S.para >= f ? '' : 'disabled'}><i>${YER_IKON[y]}</i><span><b>${BINA_AD[y][0].split(' · ')[0]}</b></span></button>`).join('')}</div>
+        ${gun && S.para < f ? '<div class="tnot">Taksiye paran yetmiyor. Yürümek bedava, adım da sayılır.</div>' : ''}
+        <h3>Elektrikli skuter</h3>
+        <div class="tacts"><button class="act" data-skuter="1" ${gun && !var_ && !islak && S.para >= sf ? '' : 'disabled'}><div class="n"><span>${var_ ? '✓ Bugün senin' : 'Bugünlük kirala'}</span><em>${var_ ? 'AKŞAMA KADAR' : A.TL(sf)}</em></div><div class="d">${islak && !var_ ? 'Yağmurda ve karda kiralanmıyor.' : 'Mahallede çok daha hızlı gidersin. Tetikleyen yerlerin önünden hızla geçtiğin için istek yarısı kadar artar. Adım sayılmaz.'}</div></button></div>`;
+    },
+    banka() {
+      const B = A.banka(S), borc = B.nuri + B.satici + B.kaan, H = (S.hareket || []).slice(-8).reverse();
+      return `<div class="bkart ${B.para < 0 ? 'eksi' : ''}"><small>Vadesiz hesap</small><b>${A.TL(B.para)}</b>${B.para < 0 ? `<em>Kredi kartı borcu: ${A.TL(B.kart)} · faiz işliyor</em>` : ''}${B.kilit ? `<em class="kil">🔒 Kartın emanette · ${B.kilit} gün</em>` : ''}</div>
+        ${S.hakedis ? `<div class="bsat"><span>Yatacak maaş (${A.gunJeton(S, 'cum')})</span><b class="yes">+${A.TL(S.hakedis)}</b></div>` : ''}
+        <div class="bsat"><span>Kira ve faturalar (pazar)</span><b>−${A.TL(S.kira)}</b></div>
         ${B.kredi ? `<div class="bsat"><span>İhtiyaç kredisi</span><b>${B.kredi.kalan} taksit × ${A.TL(B.kredi.taksit)} (pazar)</b></div>` : ''}
         ${B.haciz ? '<div class="bsat"><span>Maaş haczi</span><b class="kir">%25 kesinti</b></div>' : ''}
         ${borc ? `<div class="bsat"><span>Borçlar</span><b>${[B.nuri ? `Nuri amca ${A.TL(B.nuri)}` : '', B.kaan ? `Kaan ${A.TL(B.kaan)}` : '', B.satici ? `${S.kisiler.satici.ad} ${A.TL(B.satici)}` : ''].filter(Boolean).join(' · ')}</b></div>` : ''}
-        ${B.bahisNet != null ? `<div class="bsat"><span>Bahis hesabı (net)</span><b class="${B.bahisNet < 0 ? 'kir' : 'yes'}">${B.bahisNet > 0 ? '+' : ''}${A.TL(B.bahisNet)}</b></div>` : ''}
-        ${telEylemler('banka')}`;
-    } else if (telSekme === 'is') {
-      h += `<div class="tnot">${S.randevu >= S.gun ? `📅 Aile hekimi randevun: ${S.randevu === S.gun ? '<b>bugün</b>, Destek Merkezi' : A.GUNLER[(S.randevu - 1) % 7]}` : 'Kurye vardiyası 1 enerji ister; yağmurda kazanç ve risk artar.'}</div>${telEylemler('is')}`;
-    } else if (telSekme === 'siparis') {
-      h += `<div class="tnot">Kapıya teslim. Aldıkların çantana girer (🧍 Karakter → Çanta).</div><div class="dkl">${A.urunler(S, 'online').map((u) => `<div class="ck"><span class="cki">${u.ikon}</span><div><b>${esc(u.ad)}${u.var ? ' ✓' : ''}</b><small>${esc(u.ac)}</small></div><button class="go2" data-buy="${u.id}" data-yer="online" ${u.alinamaz || S.faz !== 'gun' ? 'disabled' : ''}>${A.TL(u.fiyat)}</button></div>`).join('')}</div>`;
-    } else {
-      h += `<div class="haber">${A.haberler(S).map((x) => `<div>📰 ${esc(x)}</div>`).join('')}</div>${telEylemler('akis')}`;
-    }
-    $('#phone').innerHTML = h;
-    $('#phonebadge').textContent = bekleyen || '';
-    $('#phonebadge').classList.toggle('on', !!bekleyen);
+        <div class="bsat"><span>Fiyatlar (oyun başından)</span><b class="${B.enf > 0 ? 'kir' : ''}">+%${B.enf}</b></div>
+        ${telEylemler('banka')}
+        <h3>Son hareketler</h3>${H.length ? H.map((h) => `<div class="bsat har"><span>${esc(h.t)}<small>${h.g === S.gun ? 'bugün' : h.g + '. gün'}</small></span><b class="${h.v > 0 ? 'yes' : ''}">${h.v > 0 ? '+' : ''}${A.TL(h.v)}</b></div>`).join('') : '<div class="tbos">Henüz hareket yok.</div>'}`;
+    },
+    siparis() {
+      const C = A.cantaListe(S), gun = S.faz === 'gun';
+      return `<div class="tnot">Bakiye <b>${A.TL(S.para)}</b> · kapıya teslim, aynı gün.</div><div class="dkl">${A.urunler(S, 'online').map((u) => `<div class="ck"><span class="cki">${u.ikon}</span><div><b>${esc(u.ad)}${u.var ? ' ✓' : ''}</b><small>${esc(u.ac)}</small></div><button class="go2" data-buy="${u.id}" data-yer="online" ${u.alinamaz || !gun ? 'disabled' : ''}>${A.TL(u.fiyat)}</button></div>`).join('')}</div>
+        <h3>Çantan</h3>${C.length ? `<div class="dkl">${C.map((c) => `<div class="ck"><span class="cki">${c.ikon}</span><div><b>${esc(c.ad)}${c.n > 1 ? ` ×${c.n}` : ''}</b><small>${esc(c.ac)}</small></div>${c.kalici ? '<em>kalıcı</em>' : `<button class="go2" data-use="${c.id}" ${c.kullanilir ? '' : 'disabled'}>KULLAN</button>`}</div>`).join('')}</div>` : '<div class="tbos">Boş. Simit, çikolata ve çiçek bakkalın rafında.</div>'}`;
+    },
+    ilan() {
+      const L = A.satilik(S), yap = S.bugun.includes('sat'), ok = eylemAcik('sat') && S.enerji > 0, SA = S.satilanlar || [];
+      return `<div class="tnot">${yap ? 'Bugün bir şey sattın. Günde bir ilan yeter.' : 'Alıcı aynı gün kapıda, nakit. 1 enerji ister. Satılan geri gelmez.'}</div>
+        <div class="dkl">${L.map((e) => `<div class="ck ${telSor === e.id ? 'sor' : ''}"><span class="cki">${e.ikon}</span><div><b>${esc(e.ad)}</b><small>${esc(telSor === e.id ? 'Emin misin? Geri alamazsın.' : e.ac)}</small></div>${telSor === e.id ? `<span class="iki"><button class="go2" data-sat="${e.id}">SAT</button><button class="go2 vaz" data-sor="">VAZGEÇ</button></span>` : `<button class="go2" data-sor="${e.id}" ${ok ? '' : 'disabled'}>${A.TL(e.fiyat)}</button>`}</div>`).join('') || '<div class="tbos">Satacak bir şeyin kalmadı.</div>'}</div>
+        ${SA.length ? `<h3>Sattıkların</h3>${SA.map((id) => `<div class="tyap">${A.ESYA[id].ikon} ${esc(A.ESYA[id].ad)} · ${A.TL(A.ESYA[id].fiyat)}</div>`).join('')}` : ''}`;
+    },
+    bahis() {
+      const n = Math.round(S.bahisNet || 0);
+      if (S.bahisEngel) return `<div class="bkart"><small>Bahis</small><b>Engelli</b><em class="iyi">Kumar ödemeleri bankandan kapalı. Uygulama silindi.</em></div>${n ? `<div class="bsat"><span>Bugüne kadar net</span><b class="${n < 0 ? 'kir' : 'yes'}">${n > 0 ? '+' : ''}${A.TL(n)}</b></div>` : ''}<div class="tnot">Gerçek hayatta da bankandan aynı engeli isteyebilirsin. Destek: <b>115 YEDAM</b>.</div>`;
+      const T = ['Karamcık Gücü', 'Çınar Spor', 'Liman İdman', 'Sanayi FK', 'Yokuş Gençlik', 'Tramvay SK', 'Bostan Yurdu', 'Kömürlük 34'], mac = [0, 1, 2].map((i) => { const a = (S.gun * 3 + i) % 8, b = (a + 4) % 8; return [T[a], T[b], ((S.gun * 17 + i * 29) % 140) / 100 + 1.35]; });
+      return `<div class="bkart ${n < 0 ? 'eksi' : ''}"><small>Bahis hesabı · net</small><b>${n > 0 ? '+' : ''}${A.TL(n)}</b>${S.madde === 'bahis' ? `<em>Bakiyede ${S.stok} kuponluk para</em>` : ''}${S.kovala ? '<em>Kaybı kovalıyorsun: akşam istek artar.</em>' : ''}</div>
+        ${mac.map(([a, b, o]) => `<div class="bsat"><span>${a} – ${b}</span><b>${o.toFixed(2).replace('.', ',')}</b></div>`).join('')}
+        ${telEylemler('bahis')}
+        <div class="tnot">Kasa uzun vadede hep kazanır. Bahis bağın: <b>${Math.round((S.bag && S.bag.bahis) || 0)}</b>/100 · Destek: <b>115 YEDAM</b></div>`;
+    },
+    is() {
+      return `${S.isVar ? `<div class="bkart"><small>Plaza, 7. kat</small><b>${Math.round(S.perf)}<small class="yz">/100 performans</small></b>${S.ihtar ? `<em>${S.ihtar} ihtar. Üçüncüsü işten çıkarılma.</em>` : `<em class="iyi">${A.haftaSonu(S) ? 'Hafta sonu, ofis kapalı.' : S.isGitti ? 'Bugün işe gittin.' : 'Bugün henüz işe gitmedin.'}</em>`}</div><div class="bsat"><span>Biriken maaş (${A.gunJeton(S, 'cum')})</span><b class="yes">${A.TL(S.hakedis || 0)}</b></div>` : '<div class="bkart"><small>Sabit iş</small><b>Yok</b><em>Plazanın girişindeki panoda günlük işler var.</em></div>'}
+        <div class="tnot">Kurye vardiyası 1 enerji ister; yağmurda kazanç ve risk artar.</div>${telEylemler('is')}`;
+    },
+    saglik() {
+      const V = A.saglikVeri(S);
+      return `<button class="tbil gen" data-a="saat"><b>⌚ Kolundaki saat</b><small>Nabız ${V.nabiz} · uyku ${Math.floor(V.uyku / 60)} sa ${V.uyku % 60} dk · ${fmt(V.adim)} adım</small></button>
+        ${V.uyari.map((u) => `<div class="tnot ${u.tur}">${esc(u.t)}</div>`).join('')}
+        ${S.randevu >= S.gun ? `<div class="tnot">📅 Aile hekimi randevun: ${S.randevu === S.gun ? '<b>bugün</b>, Destek Merkezi' : A.GUNLER[(S.randevu - 1) % 7]}</div>` : ''}${telEylemler('saglik')}`;
+    },
+    gorev: () => { const L = (S.gorevler || []).filter((g) => g.durum === 'aktif'); return L.length ? `<div class="tyer">${L.map((g) => { const G = A.GOREV[g.id], k = g.gun - S.gun; return `<div class="ty gor"><i>${YER_IKON[G.yer]}</i><span><b>${esc(G.ad)}</b><small>${k <= 0 ? 'bugün son gün' : k + ' gün var'} · ${dil(G.ac)}</small></span>${S.faz === 'gun' ? `<button class="go2" data-git="${G.yer}">GİT</button>` : ''}</div>`; }).join('')}</div>` : '<div class="tnot">Açık işin yok. İnsanlardan mesajla ya da yüz yüze gelir.</div>'; },
+    akis: () => `<div class="haber">${A.haberler(S).map((x) => `<div>📰 ${esc(x)}</div>`).join('')}</div>${telEylemler('akis')}`,
+    gunluk: () => '',
+    ses: () => '<div class="tnot">Bu uygulamayı sen yüklemedin. Silinmiyor da.</div>',
+    ben: () => { const K = A.karakter(S), C = A.cantaListe(S).reduce((a, c) => a + c.n, 0); return `<div class="tkar">${LV.portre('sen', null, 48)}<div><b>${esc(S.ad || 'Sen')}</b><small>${esc(K.gecmis || '')} · Seviye ${K.sev}</small></div></div>${S.puan ? `<div class="puan">✦ ${S.puan} yetenek puanın var.</div>` : ''}<div class="tuc"><button class="act" data-kar="nit"><div class="n">Nitelikler</div></button><button class="act" data-kar="yet"><div class="n">Yetenekler${S.puan ? ` ✦${S.puan}` : ''}</div></button><button class="act" data-kar="canta"><div class="n">Çanta${C ? ` (${C})` : ''}</div></button></div>`; },
+    ayar: () => '',
+  };
+  function telBaslik() { return telApp === 'kisi' && telKisi ? (String(telKisi).startsWith('x:') ? telKisi.slice(2) : kimAd(telKisi)) : UYG_AD[telApp] || ''; }
+  let telSon = '';
+  function cizTelefon() {
+    const tel = $('#tel'), ic = $('#telic'), kay = ic.scrollTop, anahtar = telApp + '|' + telKisi;
+    tel.dataset.app = telApp; $('#phone').innerHTML = (UYGULAMA[telApp] || UYGULAMA.ana)();
+    $('#telbas').textContent = telBaslik(); $('#telsaat').textContent = saatStr();
+    document.querySelectorAll('#telic > section').forEach((x) => x.classList.toggle('on', x.dataset.app === telApp));
+    ic.scrollTop = anahtar === telSon ? kay : 0; telSon = anahtar;
+    if (telApp === 'harita') telHarita();
+    const b = bekleyenMesaj(), pb = $('#phonebadge'); pb.textContent = b || (S.puan > 0 ? '✦' : ''); pb.classList.toggle('on', !!(b || S.puan > 0)); pb.classList.toggle('yet', !b && S.puan > 0);
   }
+  function telHarita() {
+    const cv = $('#telmap'); if (!cv) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), boy = () => { const w = cv.clientWidth || 300; cv.width = Math.round(w * dpr); cv.height = Math.round(w * 0.625 * dpr); };
+    let son = 0; const ciz2 = (now) => { if (!cv.isConnected || !$('#tel').classList.contains('on')) return; if (now - son > 90) { son = now; if (Math.abs(cv.width - (cv.clientWidth || 300) * dpr) > 2) boy(); haritaCiz(cv, true); } requestAnimationFrame(ciz2); };
+    requestAnimationFrame(ciz2);
+    cv.onclick = (e) => { if (S.faz !== 'gun') return; const r = cv.getBoundingClientRect(); haritadanGit((e.clientX - r.left) / r.width * 768, (e.clientY - r.top) / r.height * 480, 40); };
+  }
+  function haritadanGit(axp, ayp, yakin) {
+    const yer = Object.keys(YER_MERKEZ).find((k) => Math.hypot(YER_MERKEZ[k][0] - axp, YER_MERKEZ[k][1] - ayp) < yakin);
+    if (yer) return yolaCik(yer);
+    panelleriKapat(); toast(WD.gitDunya(axp * 2, ayp * 2) ? 'Yola çıktın…' : 'Oraya yürünmüyor.');
+  }
+  function yolaCik(yer) { panelleriKapat(); WD.git(yer, () => binaAc(yer)); toast(`${YER_IKON[yer]} Yola çıktın…`); }
+  function panelleriKapat() { if ($('#ov').classList.contains('on')) kapat(); telKapat(); saatKapat(); if (bina) binaKapat(); kilitle(); }
+  // telefon açılınca ana ekran gelir; cevap bekleyen mesaj varsa doğrudan mesajlar
+  function telAc(app, kisi) {
+    if (!S || $('#ov').classList.contains('on')) return;
+    saatKapat(); telApp = app || (bekleyenMesaj() ? 'mesaj' : 'ana'); telKisi = kisi || null; telSor = null; $('#tel').classList.add('on'); document.body.classList.add('telacik'); cizTelefon(); kilitle();
+  }
+  function telKapat() { $('#tel').classList.remove('on'); document.body.classList.remove('telacik'); }
+  function telDegis(app) { if ($('#tel').classList.contains('on') && (!app || telApp === app)) { telKapat(); kilitle(); } else telAc(app); }
+  function telGit(app, kisi) { LV.titres('tik'); telApp = app; telKisi = kisi || null; telSor = null; cizTelefon(); }
+  function telGeri() { if (telApp === 'ana') { telKapat(); kilitle(); } else telGit(telApp === 'kisi' ? (S.gelen.some((m) => kimKey(m) === telKisi) && String(telKisi).startsWith('x:') ? 'mesaj' : 'rehber') : 'ana'); }
+  function telTikla(e) {
+    const q = (s) => e.target.closest('#tel ' + s); let b;
+    if ((b = q('[data-ts]'))) { if (b.dataset.ts === 'geri') telGeri(); else telGit(b.dataset.ts); return true; }
+    if ((b = q('[data-kisi]'))) { telGit('kisi', b.dataset.kisi); return true; }
+    if ((b = q('[data-git]'))) { yolaCik(b.dataset.git); return true; }
+    if ((b = q('[data-kar]'))) { karSekme = b.dataset.kar; karakterAc(); return true; }
+    if ((b = q('[data-yaz2]'))) { const t = A.yazGonder(S, telKisi, b.dataset.yaz2); if (t) { toast(t); ciz(); kaydet(); } return true; }
+    if ((b = q('[data-taksi]'))) { if (!b.disabled) { const y = b.dataset.taksi, t = A.taksi(S, y); if (t) { panelleriKapat(); WD.kilit = true; ciz(); kaydet(); TL2.taksiGecis(SH.azHareket(), () => { WD.isinlan(y); toast('🚕 ' + t); binaAc(y); }); } } return true; }
+    if ((b = q('[data-skuter]'))) { if (!b.disabled) { const t = A.skuterKirala(S); if (t) { LV.titres('para'); toast('🛴 ' + t); ciz(); kaydet(); } } return true; }
+    if ((b = q('[data-sor]'))) { if (!b.disabled) { telSor = b.dataset.sor || null; cizTelefon(); } return true; }
+    if ((b = q('[data-sat]'))) { telSor = null; const t = A.esyaSat(S, b.dataset.sat); if (t) { LV.titres('para'); toast(t); } ciz(); kaydet(); return true; }
+    return false;
+  }
+
+  /* ---------- akıllı saat ---------- */
+  let ekgK = null, ekgB = null, nabizC = 72, saatSayfa = 'nabiz', nefesT = 0, sonGid = 0, nabizTepe = { g: 0, v: 0 };
+  function cizSaat() {
+    const V = A.saglikVeri(S), u = V.uyari.filter((x) => x.tur !== 'iyi');
+    $('#saatuy').className = 'suy' + (u.length ? ' on' + (u.some((x) => x.tur === 'kotu') ? ' kotu' : '') : '');
+    $('#saat').setAttribute('aria-label', `Akıllı saat. Saat ${saatStr()}, gün ${S.gun}, nabız ${V.nabiz}. Dokun: sağlık ayrıntıları`);
+    if ($('#saatb').classList.contains('on') && saatSayfa !== 'nefes') saatCiz();
+  }
+  function saatCiz() {
+    const V = A.saglikVeri(S), el = $('#saatic'), kay = el.scrollTop, tv = A.saglikTavan(S);
+    document.querySelectorAll('#saatb [data-sy]').forEach((b) => { const on = b.dataset.sy === saatSayfa; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    const cub = (ad, v, renk, ek) => `<div class="scub"><span>${ad}</span><div class="bar"><b style="width:${Math.max(0, Math.min(100, v))}%;background:${renk}"></b>${ek || ''}</div><b>${Math.round(v)}</b></div>`;
+    const uy = V.uyari.length ? V.uyari.map((x) => `<div class="tnot ${x.tur}">${esc(x.t)}</div>`).join('') : '<div class="tnot iyi">Uyarı yok.</div>';
+    if (saatSayfa === 'nabiz') {
+      el.innerHTML = `<div class="snb"><i class="skalp">♥</i><b id="nabizb">${Math.round(nabizC)}</b><small>vuruş/dk</small></div><canvas id="ekgb" width="136" height="34"></canvas>
+        <div class="sden"><div><b>${V.dinlenik}</b><span>dinlenik</span></div><div><b id="nabizt">${Math.round(nabizTepe.v)}</b><span>bugün en çok</span></div><div><b class="${V.ritim === 'düzenli' ? '' : 'dn'}">${V.ritim}</b><span>ritim</span></div></div>
+        ${cub('Stres', V.stres, 'linear-gradient(90deg,#7ad3f0,#ffd36a,#ff5d7a)')}${cub('İstek', S.istek, 'linear-gradient(90deg,#a678ff,#ff5d7a)')}<p class="sacik">İstek yükseldikçe kalbin de hızlanır. Dalga geçince ikisi birlikte iner.</p>${uy}`;
+      ekgB = TL2.ekg($('#ekgb'));
+    } else if (saatSayfa === 'beden') {
+      const H = V.halt, yan = Object.entries(S.yanStok || {}).filter(([, n]) => n > 0).map(([k, n]) => `${A.madAd(k)} ${n}`).join(' · ');
+      el.innerHTML = `<div class="sden"><div><b>${Math.floor(V.uyku / 60)}<small>sa</small> ${V.uyku % 60}<small>dk</small></b><span>uyku</span></div><div><b>${fmt(V.adim)}</b><span>adım / 8.000</span></div><div><b>%${V.oksijen}</b><span>oksijen</span></div></div>
+        ${cub('Sağlık', S.saglik, '#6fe0a0', tv < 100 ? `<i class="tavan" style="left:${tv}%"></i>` : '')}${tv < 100 ? `<p class="sacik">Beden tavanı ${tv}: bu haftaki kullanım toparlanmayı sınırlıyor.</p>` : ''}
+        ${cub('Mood', S.mood, '#ffd36a')}${cub('Tolerans', S.tolerans, '#a678ff')}${S.isVar ? cub('İş', S.perf, '#7ad3f0') : ''}
+        <div class="halt">${[['ac', 'Aç'], ['ofke', 'Öfkeli'], ['yalniz', 'Yalnız'], ['yorgun', 'Yorgun']].map(([k, a]) => `<span class="${H[k] ? 'on' : ''}">${a}</span>`).join('')}</div>
+        ${S.stok > 0 || yan ? `<div class="bsat"><span>${S.madde === 'bahis' ? 'Bakiye · kupon' : 'Stok · ' + md().ad}</span><b>${S.stok}${yan ? ' + ' + yan : ''}</b></div>` : ''}${uy}<button class="ghost" data-tel="saglik">Telefonda ayrıntılar</button>`;
+    } else {
+      const ok = eylemAcik('saatnefes'), yap = S.bugun.includes('saatnefes');
+      el.innerHTML = `<div class="snef"><i id="nefh"></i><b id="nefy">${yap ? 'Bugünlük tamam' : 'Hazır mısın?'}</b></div><p class="sacik">${yap ? 'Bugün bir kez saydı. İstersen yine de nefes al; o hep bedava.' : 'Halka büyürken al, küçülürken ver. Üç nefes. İstek −2.'}</p><button class="primary" data-nef="1" ${ok ? '' : 'disabled'}>${yap ? '✓ Yaptın' : 'Başla'}</button>`;
+    }
+    if (saatSayfa !== 'nefes') el.scrollTop = kay;
+  }
+  function saatAc(sayfa) {
+    if (!S || $('#ov').classList.contains('on') || document.body.classList.contains('giris')) return;
+    telKapat(); if (sayfa) saatSayfa = sayfa; $('#saatb').classList.add('on'); document.body.classList.add('saatacik'); saatCiz(); kilitle();
+  }
+  function saatKapat() { clearTimeout(nefesT); nefesT = 0; $('#saatb').classList.remove('on'); document.body.classList.remove('saatacik'); }
+  const saatDegis = () => { if ($('#saatb').classList.contains('on')) { saatKapat(); kilitle(); } else saatAc(); };
+  // üç nefes: al 3, tut 1, ver 4 saniye. Yarıda kapatılırsa sayılmaz
+  function nefesBasla(b) {
+    if (nefesT || !eylemAcik('saatnefes')) return; b.disabled = true; b.textContent = 'Nefes al';
+    const h = $('#nefh'), y = $('#nefy'), AD = [['al', 'Al', 3000], ['tut', 'Tut', 1000], ['ver', 'Ver', 4000]]; let n = 0;
+    const adim = () => { if (!h.isConnected || !$('#saatb').classList.contains('on')) { nefesT = 0; return; }
+      if (n >= 9) { nefesT = 0; const t = A.eylemYap(S, 'saatnefes'); if (t) { LV.titres('iyi'); toast(t); ciz(); kaydet(); } saatCiz(); return; }
+      const [c, ad, ms] = AD[n % 3]; h.className = c; y.textContent = ad; b.textContent = `${Math.floor(n / 3) + 1} / 3`; n++; nefesT = setTimeout(adim, ms); };
+    adim();
+  }
+  // nabız canlı akar: yürüyünce biraz çıkar, durunca iner; adım yürüdükçe sayılır
+  let sonEkg = 0;
+  function saatKare(now) {
+    requestAnimationFrame(saatKare);
+    if (!S || document.hidden || now - sonEkg < 50 || document.body.classList.contains('giris') || $('#ov').classList.contains('on')) return; // pencere açıkken saat görünmez, işlemciyi meşgul etmesin
+    const dt = Math.min(0.2, (now - sonEkg) / 1000); sonEkg = now;
+    const buyuk = $('#saatb').classList.contains('on'), V = saatVeri(now), hd = V.nabiz + (WD.yuruyor() && !A.skuterVar(S) ? 14 : 0) + (nefesT ? -6 : 0) + Math.sin(now / 2300) * 1.6;
+    nabizC += (hd - nabizC) * Math.min(1, dt * 0.7);
+    if (nabizTepe.g !== S.gun) nabizTepe = { g: S.gun, v: nabizC }; nabizTepe.v = Math.max(nabizTepe.v, nabizC);
+    const v = Math.round(nabizC), yz = $('#nabiz'); if (yz.textContent !== String(v)) yz.textContent = v;
+    const duz = V.ritim !== 'düzenli', kv = $('#ekg'); if (!ekgK) ekgK = TL2.ekg(kv); if (kv.offsetParent) ekgK.ilerlet(dt, nabizC, duz); else ekgK.vurdu = false;
+    if (buyuk && saatSayfa === 'nabiz' && ekgB) { ekgB.ilerlet(dt, nabizC, duz); const nb = $('#nabizb'), nt = $('#nabizt'); if (nb) nb.textContent = v; if (nt) nt.textContent = Math.round(nabizTepe.v); }
+    document.documentElement.style.setProperty('--vurus', (60 / Math.max(40, nabizC)).toFixed(2) + 's');
+    if (S.faz === 'gun' && WD.gidilen - sonGid > 1) { const f = WD.gidilen - sonGid; sonGid = WD.gidilen; A.adimEkle(S, Math.round(f * 14)); }
+  }
+  let sVeri = null, sVeriT = -1e9;
+  const saatVeri = (now) => { if (now - sVeriT > 900 || !sVeri) { sVeriT = now; sVeri = A.saglikVeri(S); } return sVeri; };
+
   function mesajGeldi(m) {
     if (!m) return;
     cizTelefon();
@@ -234,7 +426,7 @@
   let npcImza = '';
   function cizDunya() {
     WD.alkolTabela(S.madde === 'alkol');
-    WD.guncelle({ faz: S.faz, saat: S.saat, hava: S.hava, istek: S.istek, gun: S.gun, hs: A.haftaSonu(S), bakkalKapali: !!S.bakkalKapali, yerAd: { is: S.isVar ? '' : 'Plazaya gir', bakkal: S.bakkalKapali ? 'Markete gir' : '' }, yerAlt: { ev: S.partnerGitti ? 'Karamcık Apartmanı, 3. kat' : 'Karamcık Apartmanı, 3. kat · Deniz', is: S.isVar ? (A.haftaSonu(S) ? 'Plaza · hafta sonu kapalı' : 'Plaza, 7. kat · iş') : S.isCikis ? 'Eski iş yerin · gündelik iş panosu' : 'Girişte gündelik iş panosu', sosyal: S.kaanOldu ? 'Kaan\'ın masası boş' : S.kaanAyik ? 'İnsanlar, müzik, kadehler' : 'Kaan genelde burada', riskli: `${S.kisiler.satici.ad} burada takılır`, bakkal: S.bakkalKapali ? 'Zincir market' : 'Nuri amca · veresiye · iddaa', destek: A.haftaSonu(S) ? 'Gruplar açık · poliklinik kapalı' : '' }, sesRenk: SH ? SH.sesRenk(S.madde) : null, aura: SH ? SH.aura(S.madde) : null, gecmis: S.gecmis || 'plaza', saglik: S.saglik });
+    WD.guncelle({ faz: S.faz, saat: S.saat, hava: S.hava, istek: S.istek, gun: S.gun, hs: A.haftaSonu(S), bakkalKapali: !!S.bakkalKapali, yerAd: { is: S.isVar ? '' : 'Plazaya gir', bakkal: S.bakkalKapali ? 'Markete gir' : '' }, yerAlt: { ev: S.partnerGitti ? 'Karamcık Apartmanı, 3. kat' : 'Karamcık Apartmanı, 3. kat · Deniz', is: S.isVar ? (A.haftaSonu(S) ? 'Plaza · hafta sonu kapalı' : 'Plaza, 7. kat · iş') : S.isCikis ? 'Eski iş yerin · gündelik iş panosu' : 'Girişte gündelik iş panosu', sosyal: S.kaanOldu ? 'Kaan\'ın masası boş' : S.kaanAyik ? 'İnsanlar, müzik, kadehler' : 'Kaan genelde burada', riskli: `${S.kisiler.satici.ad} burada takılır`, bakkal: S.bakkalKapali ? 'Zincir market' : 'Nuri amca · veresiye · iddaa', destek: A.haftaSonu(S) ? 'Gruplar açık · poliklinik kapalı' : '' }, skuter: A.skuterVar(S), sesRenk: SH ? SH.sesRenk(S.madde) : null, aura: SH ? SH.aura(S.madde) : null, gecmis: S.gecmis || 'plaza', saglik: S.saglik });
     const L = S.faz === 'gun' || S.faz === 'sabah' ? npcListe() : [];
     const imza = JSON.stringify(L);
     if (imza !== npcImza) { npcImza = imza; WD.npcAyarla(L); }
@@ -275,9 +467,9 @@
       const ids = A.eylemler(S, yer).map((x) => x.id), sec2 = n.e.filter((x) => ids.includes(x));
       const enerjili = sec2.filter((x) => { const q = A.EYLEMLER.find((y) => y.id === x); return q.enerji === 0 || S.enerji > 0; });
       if (!enerjili.length) { LV.titres('tik'); return toast(S.enerji < 1 && sec2.length ? 'Enerjin bitti. Eve dön, günü bitir.' : `${n.ad}: ${yer === 'destek' && A.haftaSonu(S) && ['hekim', 'amatem'].includes(n.id) ? 'hafta sonu kapalı.' : 'bugün burada yapacak bir şey kalmadı.'}`); }
-      if (enerjili.length === 1) { LV.titres('tik'); return eylemTikla(enerjili[0]); }
+      if (enerjili.length === 1) { LV.titres('tik'); return enerjili[0] === 'sat' ? telAc('ilan') : eylemTikla(enerjili[0]); }
       const m = modal(`<h2>${esc(n.ad)}</h2><div class="choices">${enerjili.map((x) => { const q = A.EYLEMLER.find((y) => y.id === x); return `<button class="ch" data-ic="${x}"><b>${dil(q.ad)}</b><span>${dil(typeof q.ac === 'function' ? q.ac(S) : q.ac)}</span></button>`; }).join('')}</div><button class="ghost" data-x="vaz">Vazgeç</button>`);
-      m.querySelectorAll('[data-ic]').forEach((b) => (b.onclick = () => { kapat(); eylemTikla(b.dataset.ic); }));
+      m.querySelectorAll('[data-ic]').forEach((b) => (b.onclick = () => { kapat(); if (b.dataset.ic === 'sat') telAc('ilan'); else eylemTikla(b.dataset.ic); }));
       m.querySelector('[data-x=vaz]').onclick = kapat;
     };
     const tazele = setInterval(() => { if (id !== icDongu || !cv.isConnected) return clearInterval(tazele); d = icDurum(yer); }, 1000);
@@ -289,7 +481,7 @@
     go.classList.toggle('pulse', S.faz === 'gun' && S.enerji < 1);
     const el = $('#bina');
     if (!bina || S.faz !== 'gun') { el.classList.remove('on'); return; }
-    const l = A.eylemler(S, bina);
+    const hepsi = A.eylemler(S, bina), l = hepsi.filter((e) => !telefonda(e.id)), tasinan = hepsi.filter((e) => telefonda(e.id));
     const ad = bina === 'is' && !S.isVar ? 'Plaza' : BINA_AD[bina][0], alt = binaAlt(bina);
     const MINI = { dalga: 'DALGA', tempo: 'TEMPO', diyalog: 'DİYALOG' };
     const icv = IC && IC.var(bina);
@@ -297,6 +489,7 @@
     el.innerHTML = `${icv ? '<div class="icw"><canvas class="icv" width="192" height="112"></canvas><div class="icl" id="icl"></div></div>' : ''}<div class="icsag"><div class="bh">${icv ? '' : '<canvas class="bth" width="120" height="72"></canvas>'}<div><b>${bina === 'bakkal' && S.bakkalKapali ? 'Zincir market' : ad}</b><span>${bina === 'riskli' ? dil(md().dil.yerAlt) + ' · burada istek yükselir' : bina === 'bakkal' && S.bakkalKapali ? 'Nuri amcanın dükkânı kapandı. Turuncu tabela, soğuk ışık.' : alt}</span></div><div class="ben">⚡ ${S.enerji}/${S.enerjiMax}</div><button class="x" data-x="kapat">✕</button></div>
       ${sonSonuc && sonSonuc.gun === S.gun && sonSonuc.yer === bina ? `<div class="sonuc"><b>${dil(sonSonuc.ad)}</b><p>${dil(sonSonuc.t)}</p>${sonSonuc.fark ? `<div class="sf">${sonSonuc.fark}</div>` : ''}</div>` : ''}
       ${S.enerji < 1 ? '<div class="hint">Enerjin bitti. Eve dön ve günü bitir: Ses seni bekliyor.</div>' : l.length ? `<div class="acts">${l.map((e) => `<button class="act" data-e="${e.id}"><div class="n"><span>${dil(e.ad)}</span>${e.mini ? `<em>${MINI[e.mini]}</em>` : ''}</div><div class="d">${dil(typeof e.ac === 'function' ? e.ac(S) : e.ac)}${e.id === 'stok' ? ` (${A.TL(A.stokFiyat(S))})` : ''}</div></button>`).join('')}</div>` : `<div class="hint">${bina === 'is' && S.isVar && A.haftaSonu(S) ? 'Hafta sonu: ofis kapalı. Güvenlik bile telefona bakıyor.' : 'Burada bugün yapacak bir şey kalmadı.'}</div>`}
+      ${tasinan.length ? `<button class="telk" data-tel="${TELEFONDA[tasinan[0].id]}">📱 Telefonda: ${tasinan.map((e) => dil(e.ad)).join(' · ')}</button>` : ''}
       ${bina === 'destek' && A.haftaSonu(S) ? '<div class="hint">Hafta sonu: AMATEM polikliniği ve aile hekimi kapalı. Gruplar açık. ALO 191 günün her saati, 115 YEDAM 08.30–00.00 arası. Acilde 112.</div>' : ''}
       ${bina === 'bakkal' ? `<button class="ghost raf" data-x="raf">${S.bakkalKapali ? '🏪 Zincir markete gir' : '🛒 Rafa bak: simit, çikolata, çiçek, baklava, defter…'}</button>` : ''}
       ${bina === 'ev' ? '<button class="ghost" data-x="bitir">🌙 Günü bitir, akşama geç</button>' : ''}
@@ -323,7 +516,7 @@
     const sz = npcHavuz(id); toast(`${c.ad}: ${dilDuz(sz[Math.floor(Math.random() * sz.length)])}${S.enerji < 1 ? ' (Enerjin bitti.)' : S.bugun.includes(ey) ? ' (Bugün zaten görüştünüz.)' : ''}`);
   }
   function kilitle() {
-    const k = $('#ov').classList.contains('on') || $('#drawer').classList.contains('on') || $('#tel').classList.contains('on') || !!bina;
+    const k = $('#ov').classList.contains('on') || $('#tel').classList.contains('on') || $('#saatb').classList.contains('on') || !!bina;
     WD.kilit = k || !S || S.faz !== 'gun';
   }
   const YER_IKON = { ev: '🏠', is: '🏢', sosyal: '🍻', destek: '✚', park: '🌳', riskli: '⚠', bakkal: '🛒' };
@@ -342,7 +535,7 @@
     if (h) x += `<div class="gh" title="${esc(h.ac)}"><b>${HEDEF_IKON[h.id]} ${esc(h.ad)}</b><span>${esc(h.ilerleme(S))}${h.ok(S) ? (S.gun >= A.MAX_GUN ? ' ✓' : ' · ✓ şimdilik') : ''}</span></div>`;
     if (S.gun <= 2 && !S.rehberKapali && S.faz === 'gun') {
       const H = A.haltHesapla(S), para = S.isVar ? S.bugun.includes('calis') : S.bugun.some((q) => ['isara', 'kurye', 'calgig', 'cemoIs'].includes(q));
-      const R = [[!H.ac, '🍽', 'Bir şey ye', 'Ev ya da bakkal', 'ev'], [para, '💼', S.isVar ? 'İşe git, çalış' : 'Para kazan', S.isVar ? 'Plaza' : 'Günlük iş ya da kurye', 'is'], [!H.yalniz, '💬', 'Biriyle vakit geçir', 'Deniz, annen, Kaan…', 'ev'], [S.enerji < 1, '🌙', 'Enerjin bitince günü bitir', 'Akşam Ses gelecek', null]];
+      const R = [[!H.ac, '🍽', 'Bir şey ye', 'Ev ya da bakkal', 'ev'], [para, '💼', S.isVar ? 'İşe git, çalış' : 'Para kazan', S.isVar ? 'Plaza' : 'Günlük iş ya da kurye', 'is'], [!H.yalniz, '💬', 'Biriyle vakit geçir', 'Deniz, Kaan ya da telefonla annen', 'ev'], [S.enerji < 1, '🌙', 'Enerjin bitince günü bitir', 'Akşam Ses gelecek', null]];
       x += `<div class="rehber"><div class="rh"><b>${S.gun === 1 ? 'İlk gün' : 'İkinci gün'} <em>${R.filter(([ok]) => ok).length}/${R.length}</em></b><button data-x="rk" title="Rehberi kapat">✕</button></div>${R.map(([ok, ik, ad, alt, yer]) => `<button class="rs ${ok ? 'ok' : ''}" ${yer ? `data-gy="${yer}"` : 'data-x="rb"'}><i>${ok ? '✓' : ik}</i><span><b>${ad}</b><small>${alt}</small></span></button>`).join('')}</div>`;
     }
     for (const g of L) { const G = A.GOREV[g.id], kal = g.gun - S.gun; x += `<button class="gt" data-gy="${G.yer}" title="${esc(G.ac)}"><span>${YER_IKON[G.yer]}</span><b>${esc(G.ad)}</b><em class="${kal <= 0 ? 'dn' : kal === 1 ? 'sari' : ''}">${kal <= 0 ? 'bugün' : kal + ' gün'}</em></button>`; }
@@ -442,13 +635,10 @@
     cv.onclick = (e) => {
       if (S.faz !== 'gun') return;
       const r = cv.getBoundingClientRect(), axp = (e.clientX - r.left) / r.width * 768, ayp = (e.clientY - r.top) / r.height * 480;
-      const yer = Object.keys(YER_MERKEZ).find((k) => Math.hypot(YER_MERKEZ[k][0] - axp, YER_MERKEZ[k][1] - ayp) < 26);
-      kapat(); binaKapat();
-      if (yer) { WD.git(yer, () => binaAc(yer)); toast(`${YER_IKON[yer]} Yola çıktın…`); }
-      else if (WD.gitDunya(axp * 2, ayp * 2)) toast('Yola çıktın…'); else toast('Oraya yürünmüyor.');
+      haritadanGit(axp, ayp, 26);
     };
     m.querySelectorAll('[data-x=kapat],[data-x=carpi]').forEach((b) => (b.onclick = () => kapat()));
-    m.querySelectorAll('[data-git]').forEach((b) => (b.onclick = () => { kapat(); const y = b.dataset.git; binaKapat(); WD.git(y, () => binaAc(y)); toast(`${YER_IKON[y]} Yola çıktın…`); }));
+    m.querySelectorAll('[data-git]').forEach((b) => (b.onclick = () => yolaCik(b.dataset.git)));
   }
   function cizTicker() {
     $('#ticker').innerHTML = S.log.slice(-3).map((l, i, a) => `<div style="opacity:${0.45 + 0.55 * (i / Math.max(1, a.length - 1))}">${dil(l.t)}</div>`).join('');
@@ -456,7 +646,7 @@
   function cizLog() {
     $('#log').innerHTML = S.log.slice(-40).reverse().map((l) => `<div class="${l.tur}"><b>G${l.g}</b>${dil(l.t)}</div>`).join('') || '<div>Henüz bir şey olmadı.</div>';
   }
-  function ciz() { if (!S) return; A.rpgHazirla(S); { const kb = $('#karbadge'); if (kb) { kb.textContent = S.puan || ''; kb.classList.toggle('on', !!S.puan); } } setTimeout(bildirimGoster, 0); cizUst(); cizStats(); cizSol(); cizMaddeler(); cizBeden(); cizKisiler(); cizTelefon(); cizDunya(); cizEylemler(); cizLog(); cizTicker(); cizGorev(); kilitle(); $('#titbtn').textContent = LV.titresimYazi(); { const sb = $('#sertbtn'); if (sb) sb.textContent = `Dil: ${SERT ? 'Sert (18+)' : 'Yumuşak'}`; } }
+  function ciz() { if (!S) return; A.rpgHazirla(S); setTimeout(bildirimGoster, 0); cizUst(); cizStats(); cizSol(); cizMaddeler(); cizBeden(); cizTelefon(); cizDunya(); cizEylemler(); cizLog(); cizTicker(); cizGorev(); kilitle(); $('#titbtn').textContent = LV.titresimYazi(); { const sb = $('#sertbtn'); if (sb) sb.textContent = `Dil: ${SERT ? 'Sert (18+)' : 'Yumuşak'}`; } }
 
   /* ---------- modal ---------- */
   const SH = window.ADX_SAHNE, PXR = window.ADX_PIX;
@@ -468,7 +658,7 @@
     if (sahAcik || $('.kartw')) { const tt = $('#toast'); if (tt.classList.contains('on')) { tt.classList.remove('on'); if (toastSon) toastKuyruk.push(toastSon); } }
     ov.classList.remove('duel'); ov.classList.add('on'); ov.classList.toggle('sah', sahAcik); ov.classList.toggle('mid', !!wide);
     const gec = sahAcik && sah.gecik && !SH.azHareket(); ov.classList.toggle('gecik', !!gec); if (gec) { ov.style.setProperty('--gc', sah.gecik + 's'); const hz = (e) => { if (e.target.closest && e.target.closest('.modal')) return; ov.classList.remove('gecik'); ov.removeEventListener('pointerdown', hz); }; ov.addEventListener('pointerdown', hz); }
-    $('#drawer').classList.remove('on'); $('#tel').classList.remove('on');
+    telKapat(); saatKapat();
     setTimeout(kilitle, 0);
     devamVar(ov.firstElementChild);
     return ov.firstElementChild;
@@ -604,7 +794,7 @@
   function bildirimGoster() {
     if (!S || !S.bildirim || !S.bildirim.length) return;
     while (S.bildirim.length) bildirimKuyruk.push(S.bildirim.shift());
-    const kb = $('#karbtn'); if (kb) { kb.classList.remove('shake'); void kb.offsetWidth; kb.classList.add('shake'); }
+    const kb = $('#phonebtn'); if (kb) { kb.classList.remove('shake'); void kb.offsetWidth; kb.classList.add('shake'); }
     { const yb = basarimKontrol(); if (yb.length) bildirimKuyruk.push({ t: `🏆 Başarım: ${yb.join(', ')}`, tur: 'sev' }); }
     const tek = () => { const b = bildirimKuyruk.shift(); if (!b) return; toast(`${b.tur === 'sev' ? '✦' : '▲'} ${b.t}`); LV.titres(b.tur === 'sev' ? 'kazanc' : 'iyi'); if (bildirimKuyruk.length) setTimeout(tek, 1900); };
     setTimeout(tek, 1500);
@@ -634,11 +824,13 @@
     ['destek', (S) => S.yoksunluk >= 0.6 && !S.atlas.destek && !A.haftaSonu(S), 'Yoksunluk ağır. Destek Merkezi\'nde <b>AMATEM</b> bunu beş gün hafifletir; <b>grup</b> ve <b>terapi</b> Ses\'in bahanelerine cevap öğretir.'],
     ['ac', (S) => S.acGun >= 2, 'İki gündür düzgün yemedin. Açlık akşam isteği büyütür: evde yemek, bakkalda ekmek arası.'],
     ['maske', (S) => A.maxSuphe(S) >= 45, 'Şüphe yükseliyor. Evde <b>İzleri sil</b>, işte <b>Ortalığı toparla</b> maskenin bakımıdır. Yalan şüpheyi düşürür ama birikir.'],
-    ['para', (S) => S.para < 200 && S.gun > 2, 'Para azaldı. Telefonda <b>İşler</b> sekmesinden kurye vardiyası, evde <b>Bir şey sat</b>, bankadan kredi. Kartı emanet etmek gece harcamasını keser.'],
+    ['para', (S) => S.para < 200 && S.gun > 2, 'Para azaldı. Telefonda <b>İşler</b>\'den kurye vardiyası, <b>Elden Sat</b>\'tan eşya satışı, <b>Banka</b>\'dan kredi. Kartı emanet etmek gece harcamasını keser.'],
     ['saglik', (S) => S.saglik < 38, 'Sağlık düşük. Dinlen, düzgün ye; Destek Merkezi\'nde <b>aile hekimi</b> (hafta içi) teşhis koyar. Sağlık sıfıra inerse oyun biter.'],
     ['tavan', (S) => A.saglikTavan(S) <= 88, 'Sağlık çubuğundaki çentik <b>beden tavanı</b>: bu haftaki kullanım toparlanmayı sınırlıyor. Temiz geçen her gece tavanı yükseltir.'],
     ['yalniz', (S) => S.gun >= 4 && S.kisiler.partner.bag < 35 && !S.partnerGitti, 'Deniz uzaklaşıyor. Evde onunla vakit geçir; mesajlarını cevapsız bırakma.'],
-    ['yetenek', (S) => S.puan > 0 && S.gun >= 3, 'Harcanmamış yetenek puanın var. Karakter ekranından (🧍) bir yetenek seç.'],
+    ['yetenek', (S) => S.puan > 0 && S.gun >= 3, 'Harcanmamış yetenek puanın var. Telefonda <b>Karakter</b>\'i aç, bir yetenek seç.'],
+    ['saat', (S) => S.gun >= 2, 'Kolundaki <b>saate</b> dokun: nabzın, uykun, adımın ve bir dakikalık nefes orada. İstek yükselince nabzın da yükselir.'],
+    ['taksi', (S) => S.istek >= 55 && S.para >= 60, 'İstek yüksekken bazı kapıların önünden geçmek bile zor. Telefonda <b>Araç</b>\'tan taksi çağırırsan hiçbirinin önünden geçmezsin.'],
   ];
   function ipucuSec() {
     S.ipucu = S.ipucu || {};
@@ -657,7 +849,7 @@
       <div class="big-ses" style="font-size:17px">“${dil(S.sesSabah)}”</div>
       ${sinavNot ? `<div class="sinav"><b>Sınav gecesi yaklaşıyor</b><span>${dil(sinavNot.replace('Sınav gecesi: bu akşam', 'Bu akşam'))}</span></div>` : ''}
       ${(() => { const t = ipucuSec(); return t ? `<div class="ilk tip"><b>İpucu</b><p>${t}</p></div>` : ''; })()}
-      ${S.gun === 1 ? `<div class="ilk"><b>İlk gün</b><ol><li><b>Gündüz:</b> mahallede yürü, binalara gir. Her iş 1 enerji. Ye, çalış, birileriyle konuş.</li><li><b>Akşam:</b> içindeki Ses bir bahaneyle gelir. Direnir, kontrollü kullanır ya da kullanırsın.</li><li><b>30 gün:</b> ya temiz kalırsın ya maskeni ayakta tutarsın. İkisinin de bedeli var.</li></ol></div>` : ''}
+      ${S.gun === 1 ? `<div class="ilk"><b>İlk gün</b><ol><li><b>Gündüz:</b> mahallede yürü, binalara gir. Her iş 1 enerji. Ye, çalış, birileriyle konuş.</li><li><b>Telefon ve saat:</b> harita, banka, mesaj telefonda; nabzın ve bedenin kolundaki saatte.</li><li><b>Akşam:</b> içindeki Ses bir bahaneyle gelir. Direnir, kontrollü kullanır ya da kullanırsın.</li><li><b>30 gün:</b> ya temiz kalırsın ya maskeni ayakta tutarsın. İkisinin de bedeli var.</li></ol></div>` : ''}
       <ul class="notes">${notlar}<li>Bugün <b>${S.enerji}</b> enerjin var. İstek <b>${S.istek}</b>, mood <b>${S.mood}</b>.</li></ul>
       ${niyetHtml()}
       ${A.sabahSecenek(S) ? `<div class="uyari"><b>Yoksunluk ağır.</b> ${S.madde === 'bahis' ? 'Sabahtan küçük bir kupon yaparsan geçer' : `Biraz ${A.madAd(S.madde).toLocaleLowerCase('tr')} kullanırsan geçer`}: enerji +1, istek düşer. Ama bugün temiz sayılmaz, bağımlılık derinleşir ve gün içinde ${S.madde === 'bahis' ? 'telefona gömülmen' : 'kullanmak'} fark edilir.</div>
@@ -687,18 +879,18 @@
   }
   let sonSonuc = null;
   const SONUC_K = [['istek', 'istek', -1], ['saglik', 'sağlık', 1], ['mood', 'mood', 1], ['perf', 'iş', 1], ['para', '₺', 1]];
-  function eylemTikla(id) {
-    const e = A.EYLEMLER.find((x) => x.id === id);
+  function eylemTikla(id, uzak) {
+    const e = A.EYLEMLER.find((x) => x.id === id); uzak = uzak || e.yer === 'tel';
     const uygula = (m) => {
       const p0 = S.para, once = { istek: S.istek, saglik: S.saglik, mood: S.mood, perf: S.perf, para: S.para };
       const t = A.eylemYap(S, id, m);
       if (t) { const fark = SONUC_K.map(([k, ad, yon]) => { const f = Math.round(S[k] - once[k]); return f ? `<i class="${f * yon > 0 ? 'up' : 'dn'}">${k === 'para' ? (f > 0 ? '+' : '') + A.TL(f) : ad + ' ' + sgn(f)}</i>` : ''; }).join('');
-        sonSonuc = { t: t + (m !== 0.8 && e.mini ? `  (x${m.toFixed(2)})` : ''), fark, gun: S.gun, yer: bina, ad: e.ad };
-        if (!bina || e.yer === 'tel') toast(t + (m !== 0.8 && e.mini ? `  (x${m.toFixed(2)})` : '')); const dp = S.para - p0; if (['kazikazan', 'iddaa', 'kurye', 'bakiye', 'kredi', 'veresiye'].includes(id)) LV.titres(dp > 0 ? (id === 'kurye' || id === 'kredi' || id === 'veresiye' ? 'para' : 'kazanc') : 'kayip'); else if (e.yer === 'tel') LV.titres('kart'); }
+        if (!uzak) sonSonuc = { t: t + (m !== 0.8 && e.mini ? `  (x${m.toFixed(2)})` : ''), fark, gun: S.gun, yer: bina, ad: e.ad };
+        if (!bina || uzak) toast(t + (m !== 0.8 && e.mini ? `  (x${m.toFixed(2)})` : '')); const dp = S.para - p0; if (['kazikazan', 'iddaa', 'kupon', 'kurye', 'bakiye', 'kredi', 'veresiye'].includes(id)) LV.titres(dp > 0 ? (id === 'kurye' || id === 'kredi' || id === 'veresiye' ? 'para' : 'kazanc') : 'kayip'); else if (uzak) LV.titres('kart'); }
       kapat(); ciz(); kaydet();
       if (S.sonMesaj) { const mg = S.sonMesaj; S.sonMesaj = null; setTimeout(() => mesajGeldi(mg), 1400); }
     };
-    if (e.yer !== 'tel') S.konum = e.yer;
+    if (!uzak) S.konum = e.yer;
     if (!e.mini) return uygula(0.8);
     if (e.mini === 'dalga') return dalga({ baslik: e.ad, sure: 6, zor: S.istek }, uygula);
     if (e.mini === 'tempo') return tempo({ baslik: e.ad, id: e.id }, uygula);
@@ -893,7 +1085,7 @@
     m.querySelector('[data-a=gb]').onclick = (ev) => geriBildirim(e, ev.currentTarget);
   }
   /* ---------- paylaşım kartı ---------- */
-  const KT = window.ADX_KART, SURUM = 'v15.5', ADRES = 'tariklab.com/oyna/addicted', buyukH = (t) => duzMetin(t).toLocaleUpperCase('tr-TR').replace(/[·’]/g, (x) => (x === '·' ? '.' : "'")), kartAdres = () => buyukH(ADRES).replace(/İ/g, 'I');
+  const KT = window.ADX_KART, SURUM = 'v16', ADRES = 'tariklab.com/oyna/addicted', buyukH = (t) => duzMetin(t).toLocaleUpperCase('tr-TR').replace(/[·’]/g, (x) => (x === '·' ? '.' : "'")), kartAdres = () => buyukH(ADRES).replace(/İ/g, 'I');
   // son tablosu, otuz gecenin izi, sayılar
   function sonucKarti(e) {
     const n = e.sayilar, ad = duzMetin(e.baslik);
@@ -1136,11 +1328,11 @@
       <p class="kisa-not"><b style="color:var(--tx)">En önemli üç şey:</b> her gün ye, yalnız kalma, akşam Ses'le konuşmadan karar verme. Aç, öfkeli, yalnız ya da yorgunsan (HALT) kayma riski büyür. Sınav geceleri (7., 14. ve 21. temiz gece) sabahtan haber verilir; o gün hazırlan. Sağlık çubuğundaki çentik beden tavanıdır: bu haftaki kullanım toparlanmayı sınırlar. Meyhane, arka sokak ve bakkalın önünden geçmek isteği artırır, park yatıştırır; haritadan bir yere gönderdiğinde karakter bu kapılardan uzak durmaya çalışır.</p>
       <details class="yg"><summary>Gün, akşam, Ses ve kayma</summary><p><b style="color:var(--tx)">Gün:</b> Haritadan yer seç, enerjin kadar eylem yap. Hafta içi işe gitmezsen performans düşer. Mini-oyunlar sonucu ×0.6–×1.4 çarpar. Atlarsan ×0.8 alırsın.</p><p><b style="color:var(--tx)">Akşam:</b> İçindeki Ses bir bahane söyler. <b>Diren</b>, <b>Kontrollü kullan</b> ya da <b>Kullan</b>. Direnmek ilk gecelerde yoksunluk getirir. Kullanmak toleransı artırır: aynı rahatlama giderek pahalılaşır.</p><p><b style="color:var(--tx)">Ses:</b> Boyun eğdiğin bahaneler güçlenir. Grup ve terapide en güçlü bahaneye <b>cevap</b> öğrenirsin. Cevabın varsa direnmek kolaylaşır.</p><p><b style="color:var(--tx)">Konuşmalar:</b> Akşam Ses'le iki tur tartışırsın: iyi cevaplar isteği düşürür, kayma riskini azaltır. Deniz, annen ve Kaan'la konuşmalar duruma göre dallanır; ne dediğin bağı, şüpheyi, bazen her şeyi değiştirir.</p><p><b style="color:var(--tx)">HALT:</b> Aç, öfkeli, yalnız ya da yorgunsan akşam her biri isteği artırır ve kayma riskini büyütür. Ye, dinlen, birileriyle konuş.</p><p><b style="color:var(--tx)">Sabah niyeti:</b> Her sabah üç küçük seçenek çıkar (erken yürüyüş, telefonu sessize almak, kartı evde bırakmak, Deniz'le kahvaltı…). Seçmek zorunda değilsin; her biri günü ve akşamı biraz değiştirir.</p><p><b style="color:var(--tx)">Sabah:</b> Yoksunluk ağırsa sabah "biraz kullanıp ayılmak" seçeneği çıkar. Bu, bağımlılığın en net işaretlerinden biridir ve o gün temiz sayılmaz.</p></details>
       <details class="yg"><summary>Düello: Diren dediğinde ne olur</summary><p>Karanlık bir denizde küçük bir ışıksın. Parmağını kaydır, fareyi ya da ok tuşlarını kullan. Ses'in sözlerinden kaç, nefes topla; üç nefes bir cevap eder, cevabın sözleri dağıtır ve dalgayı kısaltır. İstek dalgası yükselir, tepe yapar ve kendiliğinden geçer. Senin işin o sırada ayakta kalmak.</p><p>Her bahanenin ayrı bir saldırısı var. <b style="color:var(--tx)">HALT:</b> açsan nefes azalır, öfkeliysen sözler hızlanır, yalnızsan önün kararır, yorgunsan ağırlaşırsın. <b style="color:var(--tx)">Yanındakiler:</b> Hasan abi bir darbeyi karşılar, Deniz biliyorsa elini tutar, grup seni bir nefesle başlatır, öğrendiğin cevap dalgayı daha çok kısaltır. Beden hızını, Zihin nefesleri, İrade toparlanmanı artırır.</p><p>Zorlanıyorsan <b style="color:var(--tx)">Sakin</b> düğmesi sözleri yavaşlatır, sonucu düşürmez. <b style="color:var(--tx)">Atla</b> ×0.8 verir. Menüdeki <b style="color:var(--tx)">Sonsuz gece</b> aynı düellonun dayanma oyunudur; hayatını etkilemez.</p></details>
-      <details class="yg"><summary>İki yol: kurtulma ve maske</summary><p><b style="color:var(--tx)">Kurtulma:</b> 14+ gece temiz bitir. Kaymak oyun sonu değildir: sayaç sıfırlanır ama öğrendiğin cevaplar kalır.</p><p><b style="color:var(--tx)">Maske (işlevsel bağımlılık):</b> Kullanmaya devam edip hayatı ayakta tutmak. Deniz, annen ve işyeri seni izler. Şüphe 100'e ulaşırsa ifşa olursun. Yalan şüpheyi düşürür ama birikir ve sonra geri teper. "İzleri sil" ve "Ortalığı toparla" maskenin bakımı içindir.</p><p><b style="color:var(--tx)">Sonlar:</b> Temiz Sayfa, Kırılgan Denge, Kusursuz Maske, Çatlak Maske, Döngü, Değişen Madde, Çoklu Bağımlılık, Yarı Yolda, Dip, Borç Batağı.</p><p><b style="color:var(--tx)">Hayat hedefi ve görevler:</b> Başta bir hedef seçersin (Deniz'le gelecek, terfi, annenin ameliyatı, Kaan'ı kurtarmak, sahne, bir ay temiz). İnsanlardan süreli görevler gelir; sağ üstteki listeye dokununca oraya yürürsün.</p></details>
+      <details class="yg"><summary>İki yol: kurtulma ve maske</summary><p><b style="color:var(--tx)">Kurtulma:</b> 14+ gece temiz bitir. Kaymak oyun sonu değildir: sayaç sıfırlanır ama öğrendiğin cevaplar kalır.</p><p><b style="color:var(--tx)">Maske (işlevsel bağımlılık):</b> Kullanmaya devam edip hayatı ayakta tutmak. Deniz, annen ve işyeri seni izler. Şüphe 100'e ulaşırsa ifşa olursun. Yalan şüpheyi düşürür ama birikir ve sonra geri teper. "İzleri sil" ve "Ortalığı toparla" maskenin bakımı içindir.</p><p><b style="color:var(--tx)">Sonlar:</b> Temiz Sayfa, Kırılgan Denge, Kusursuz Maske, Çatlak Maske, Döngü, Değişen Madde, Çoklu Bağımlılık, Yarı Yolda, Dip, Borç Batağı.</p><p><b style="color:var(--tx)">Hayat hedefi ve görevler:</b> Başta bir hedef seçersin (Deniz'le gelecek, terfi, annenin ameliyatı, Kaan'ı kurtarmak, sahne, bir ay temiz). İnsanlardan süreli görevler gelir; telefonda Görevler'den ya da sağ üstteki listeden oraya yürürsün.</p></details>
       <details class="yg"><summary>Maddeler, karışım, beden</summary><p><b style="color:var(--tx)">Maddeler ve karışım:</b> Her maddenin kendi bağımlılık düzeyi, toleransı ve yoksunluk takvimi var: alkol ve eroin ilk üç günde en ağırdır, esrar bir haftaya yayılır, sakinleştiriciler haftalarca sürer. Akşam ne kullanacağını seçersin: ana madden, alkol (her zaman ulaşılabilir), sakladığın ya da Kaan'ın ikram ettiği. İkisini birlikte kullanmak kısa vadede daha çok rahatlatır ama etkileşim riski taşır: baskılayıcılar birlikte nefesi yavaşlatır, uyarıcı + baskılayıcı kalbi zorlar ve birbirini maskeler, bonzai ile ne karışacağı bilinmez.</p><p><b style="color:var(--tx)">İkame ve kayma:</b> Ana maddeni bırakıp yerine başka bir şey kullanırsan istek ancak kısmen bastırılır; o maddeye bağımlılığın büyür ve bir noktada ana madden değişir. "Temiz" sayacı hiçbir şey kullanmadığın geceleri sayar.</p><p><b style="color:var(--tx)">Tıbbi destek:</b> AMATEM tıbbi destekli arınma sağlar (yoksunluk 5 gün çok hafifler). Uzun süreli ağır alkol kullanımında ani bırakmak nöbete yol açabilir; bu yüzden tıbbi destek önemlidir.</p><p><b style="color:var(--tx)">Beden:</b> Kullanım birikince karaciğer, kalp, akciğer, böbrek, diş, uyku, kilo ve ruh hali sorunları başlar. Önce belirti görürsün; teşhisi aile hekimi koyar. Bazıları madde bırakılınca geriler, bazıları kalıcıdır.</p><p><b style="color:var(--tx)">Bahis:</b> Madde yok ama bağımlılık var. Kaybettiğin geceden sonra kupon büyür (kayıp kovalama). Bahis sitelerinden kendini engellemek, kartı emanet etmek ve uygulamayı silmek gerçek hayatta da işe yarayan yollardır.</p></details>
-      <details class="yg"><summary>Karakter, zar, hikâyeler</summary><p><b style="color:var(--tx)">Karakter (C tuşu ya da 🧍):</b> İsim, geçmiş (plaza, kurye, işsiz mezun, bar müzisyeni, mahallenin çocuğu) ve iki huyla başlarsın. Altı niteliğin var: İrade, Beden, Zihin, Karizma, Sokak, Maske. Yaptıkça gelişirler. Deneyim topladıkça seviye atlarsın; her seviye bir yetenek puanı verir. 18 yetenek var.</p><p><b style="color:var(--tx)">Zarlar:</b> 🎲 işaretli seçeneklerde şansını o anki niteliğin belirler (ör. "Maske %62"). Başarı da başarısızlık da deneyim verir.</p><p><b style="color:var(--tx)">Hikâyeler:</b> Nuri amcanın dükkânı, Kaan'ın yalnız geceleri, Deniz'in sergisi ve ev teklifi, barmen Ece, Cemo'nun işi, Hasan abiyle 12 adım. Seçimlerin bu hikâyelerin sonunu değiştirir; bazıları geri dönülmez.</p><p><b style="color:var(--tx)">Çanta:</b> Bakkalın rafından ve telefondaki Sipariş sekmesinden alışveriş: simit, çikolata, enerji içeceği, çiçek, baklava, defter, kitap, kulaklık, koşu ayakkabısı…</p><p><b style="color:var(--tx)">İnsanlar:</b> İlk grup toplantısında bir sponsor (Hasan abi) edinirsin. Deniz bir noktada ültimatom verebilir. Kaan'ı gruba davet edebilirsin. İşte üç ihtar işten çıkarılma demektir.</p></details>
-      <details class="yg"><summary>Para, telefon, güncel hayat</summary><p><b style="color:var(--tx)">Para:</b> Oyun bir ayı haftalara böler: maaşın o haftaki payı cuma yatar, kira ve faturaların payı pazar çıkar. Kart eksiye düşerse faiz işler. Torbacı Cemo veresiye verir ama tahsilatı serttir. Eşya satabilirsin; bazılarının bedeli paradan ağırdır.</p><p><b style="color:var(--tx)">Telefon:</b> Mesaj, Banka, İşler ve Akış sekmeleri var. Banka'dan kredi çekebilir, kartını Deniz'e ya da annene emanet edebilirsin. İşler'den kurye vardiyasına çıkar, aile hekimine randevu alırsın. Akış'ta haberler ve sosyal medya. Telefondaki çoğu iş enerji harcamaz.</p><p><b style="color:var(--tx)">Güncel hayat:</b> Ofis, AMATEM polikliniği ve aile hekimi hafta sonu kapalıdır. Fiyatlar her pazar biraz artar. Faturalar, kargo dolandırıcıları, bahis SMS'leri, metrobüs arızası, ara zam, icra… Para eksiye düşerse kart faizi, sonra icra gelir. Bakkalda Nuri amca veresiye yazar; borcu cuma akşamı ödenir.</p><p><b style="color:var(--tx)">Hukuk:</b> Yasa dışı maddeyle yakalanırsan (TCK 191) dava 5 yıl ertelenir, denetimli serbestlik başlar: tedaviye gitmen ve habersiz idrar testlerine girmen gerekir. Bu sürede kullanırsan dava açılır. Soruşturma başlamadan kendisi tedaviye başvurana ise ceza verilmez (TCK 192/4).</p></details>
-      <details class="yg"><summary>Harita, sözlük, titreşim, 18+</summary><p><b style="color:var(--tx)">Harita ve Atlas:</b> Sağ üstteki küçük haritaya dokun ya da M'ye bas. Atlas her yerde bugün ne yapabileceğini, kimin orada olduğunu ve ustalık ödülünü gösterir.</p><p><b style="color:var(--tx)">Sözlük:</b> Altı noktalı kelimeler argo. Dokun, anlamını gör; Sözlük'te birikir.</p><p><b style="color:var(--tx)">Titreşim (ses yerine):</b> Mesaj, olay, kayma, yüksek istekte kalp atışı, kupon kazanma ya da kaybetme, para girişi, sabah niyeti ve telefon dokunuşlarında hafif titreşim. Durum menüsündeki düğmeyle Kapalı → Hafif → Güçlü arasında geçersin. Android'de tam çalışır. iPhone'da (iOS 18 ve sonrası) deneysel tek dokunuş denenir; çalışmazsa önemli anlarda ekran hafifçe sarsılır.</p><p><b style="color:var(--tx)">18+:</b> Kavga, gözaltı, aldatma, ölüm var. Aşırı doz yalnızken ölümcül olabilir. Sert dil Durum menüsünden kapatılır.</p></details>
+      <details class="yg"><summary>Karakter, zar, hikâyeler</summary><p><b style="color:var(--tx)">Karakter (C tuşu ya da telefonda Karakter):</b> İsim, geçmiş (plaza, kurye, işsiz mezun, bar müzisyeni, mahallenin çocuğu) ve iki huyla başlarsın. Altı niteliğin var: İrade, Beden, Zihin, Karizma, Sokak, Maske. Yaptıkça gelişirler. Deneyim topladıkça seviye atlarsın; her seviye bir yetenek puanı verir. 18 yetenek var.</p><p><b style="color:var(--tx)">Zarlar:</b> 🎲 işaretli seçeneklerde şansını o anki niteliğin belirler (ör. "Maske %62"). Başarı da başarısızlık da deneyim verir.</p><p><b style="color:var(--tx)">Hikâyeler:</b> Nuri amcanın dükkânı, Kaan'ın yalnız geceleri, Deniz'in sergisi ve ev teklifi, barmen Ece, Cemo'nun işi, Hasan abiyle 12 adım. Seçimlerin bu hikâyelerin sonunu değiştirir; bazıları geri dönülmez.</p><p><b style="color:var(--tx)">Çanta:</b> Bakkalın rafından ve telefondaki Alışveriş'ten: simit, çikolata, enerji içeceği, çiçek, baklava, defter, kitap, kulaklık, koşu ayakkabısı…</p><p><b style="color:var(--tx)">İnsanlar:</b> İlk grup toplantısında bir sponsor (Hasan abi) edinirsin. Deniz bir noktada ültimatom verebilir. Kaan'ı gruba davet edebilirsin. İşte üç ihtar işten çıkarılma demektir.</p></details>
+      <details class="yg"><summary>Para, telefon, güncel hayat</summary><p><b style="color:var(--tx)">Para:</b> Oyun bir ayı haftalara böler: maaşın o haftaki payı cuma yatar, kira ve faturaların payı pazar çıkar. Kart eksiye düşerse faiz işler. Torbacı Cemo veresiye verir ama tahsilatı serttir. Eşya satabilirsin; bazılarının bedeli paradan ağırdır.</p><p><b style="color:var(--tx)">Telefon (P tuşu):</b> Menünün çoğu burada. <b>Mesajlar</b> ve <b>Rehber</b>: cevap ver, kendin yaz (kişi başına günde bir), anneni ya da 115'i ara, birinin yanına git. <b>Harita</b> ve <b>Araç</b>: yürü, taksi çağır ya da skuter kirala; taksi seni tetikleyen kapıların önünden geçirmez. <b>Banka</b>: havale, kredi, kartını emanet etme, son hareketler. <b>Alışveriş</b> ve <b>Elden Sat</b>: al ve sat. <b>Bahis</b>: kupon da orada, kendini engellemek de. <b>İşler</b>, <b>Sağlık</b>, <b>Görevler</b>, <b>Akış</b>, <b>Günlük</b>, <b>Ses</b>, <b>Karakter</b> ve <b>Ayarlar</b> da birer uygulama. Çoğu iş enerji harcamaz; harcayanda ⚡1 yazar. Yazmak bağı tutar ama yalnızlığı gidermez.</p><p><b style="color:var(--tx)">Akıllı saat (K tuşu):</b> Saat, gün, istek, sağlık, mood ve enerji hep kolunda. Dokununca nabzın, ritmin, stresin, uykun, adımın ve oksijenin açılır; üç nefeslik egzersiz isteği biraz düşürür. Nabzın istekle birlikte yükselir. Saat teşhis koymaz: düzensiz ritim ya da titreme görürse hekime yollar.</p><p><b style="color:var(--tx)">Güncel hayat:</b> Ofis, AMATEM polikliniği ve aile hekimi hafta sonu kapalıdır. Fiyatlar her pazar biraz artar. Faturalar, kargo dolandırıcıları, bahis SMS'leri, metrobüs arızası, ara zam, icra… Para eksiye düşerse kart faizi, sonra icra gelir. Bakkalda Nuri amca veresiye yazar; borcu cuma akşamı ödenir.</p><p><b style="color:var(--tx)">Hukuk:</b> Yasa dışı maddeyle yakalanırsan (TCK 191) dava 5 yıl ertelenir, denetimli serbestlik başlar: tedaviye gitmen ve habersiz idrar testlerine girmen gerekir. Bu sürede kullanırsan dava açılır. Soruşturma başlamadan kendisi tedaviye başvurana ise ceza verilmez (TCK 192/4).</p></details>
+      <details class="yg"><summary>Harita, sözlük, titreşim, 18+</summary><p><b style="color:var(--tx)">Harita ve Atlas:</b> Telefonda Harita'yı aç ya da M'ye bas. Küçük haritayı hep ekranda istersen telefonda Ayarlar'dan aç. Atlas her yerde bugün ne yapabileceğini, kimin orada olduğunu ve ustalık ödülünü gösterir.</p><p><b style="color:var(--tx)">Sözlük:</b> Altı noktalı kelimeler argo. Dokun, anlamını gör; Sözlük'te birikir.</p><p><b style="color:var(--tx)">Titreşim (ses yerine):</b> Mesaj, olay, kayma, yüksek istekte kalp atışı, kupon kazanma ya da kaybetme, para girişi, sabah niyeti ve telefon dokunuşlarında hafif titreşim. Telefonda Ayarlar'daki düğmeyle Kapalı → Hafif → Güçlü arasında geçersin. Android'de tam çalışır. iPhone'da (iOS 18 ve sonrası) deneysel tek dokunuş denenir; çalışmazsa önemli anlarda ekran hafifçe sarsılır.</p><p><b style="color:var(--tx)">18+:</b> Kavga, gözaltı, aldatma, ölüm var. Aşırı doz yalnızken ölümcül olabilir. Sert dil telefonda Ayarlar'dan kapatılır.</p></details>
       <p style="font-size:13px">Bu bir oyundur. Gerçek madde adları ve argo geçer; doz, kullanım yöntemi ya da tedarik bilgisi yoktur. Ücretsiz destek: <b style="color:var(--tx)">ALO 191</b> (Sağlık Bakanlığı, 7/24) ve <b style="color:var(--tx)">115 YEDAM</b> (Yeşilay, 08.30–00.00). Acil durumda <b style="color:var(--tx)">112</b>.</p>
       <button class="primary">Tamam</button>`, true);
     m.querySelector('.primary').onclick = () => (geri ? geri() : devamEt());
@@ -1150,7 +1342,7 @@
     const m = modal(`<div class="end title kapi"><div class="sub">İçerik uyarısı</div><h1 class="logo" style="font-size:44px">18+</h1>
       <p>ADDICTED yetişkinler içindir. Bağımlılık, aşırı doz, ölüm, şiddet, suç, aldatma, ekran dışında kalan cinsellik ve ağır sokak dili içerir.</p>
       <p>Madde dozu, kullanım yöntemi ya da maddeye nereden ulaşılacağına dair bilgi <b>yoktur</b>. Oyun bir eğlence ve farkındalık deneyimidir; tavsiye değildir.</p>
-      <label class="ksw"><input type="checkbox" id="sertsec" ${SERT ? 'checked' : ''}> Sert dil (küfür ve argo açık). Sonradan Durum menüsünden değiştirebilirsin.</label>
+      <label class="ksw"><input type="checkbox" id="sertsec" ${SERT ? 'checked' : ''}> Sert dil (küfür ve argo açık). Sonradan oyundaki telefonda Ayarlar'dan değiştirebilirsin.</label>
       <button class="primary" data-x="evet">18 yaşından büyüğüm, devam</button><button class="ghost" data-x="hayir">Çık</button>
       <p style="font-size:12px;margin-top:12px">Ücretsiz danışmanlık: <b>ALO 191</b> (Sağlık Bakanlığı, 7/24) · <b>115 YEDAM</b> (Yeşilay) · Acil durumda: <b>112</b></p></div>`, false, { ad: 'giris', anahtar: 'giris', renk: SH.sesRenk(null), hex: '#a678ff' });
     m.querySelector('[data-x=evet]').onclick = () => { SERT = m.querySelector('#sertsec').checked; try { localStorage.setItem('addicted_18', '1'); localStorage.setItem('addicted_sert', SERT ? '1' : '0'); } catch (e) { /* yok */ } giris(); };
@@ -1271,24 +1463,24 @@
     if (by && !by.disabled && S) { const t = A.satinAl(S, by.dataset.buy); if (t) { LV.titres('para'); toast(t); ciz(); kaydet(); if ($('#ov').contains(by)) dukkan(by.dataset.yer); } return; }
     const us = e.target.closest('#phone [data-use]');
     if (us && S) { const t = A.esyaKullan(S, us.dataset.use); if (t) { toast(t); ciz(); kaydet(); } return; }
-    const ts = e.target.closest('[data-ts]');
-    if (ts) { telSekme = ts.dataset.ts; LV.titres('tik'); cizTelefon(); return; }
+    if (S && telTikla(e)) return;
+    const sy = e.target.closest('#saatb [data-sy]'); if (sy && S) { clearTimeout(nefesT); nefesT = 0; saatSayfa = sy.dataset.sy; $('#saatic').scrollTop = 0; saatCiz(); return; }
+    const nf = e.target.closest('#saatb [data-nef]'); if (nf && !nf.disabled && S) { nefesBasla(nf); return; }
+    const tk = e.target.closest('[data-tel]'); if (tk && S) { LV.titres('tik'); telAc(tk.dataset.tel); return; }
     const rp = e.target.closest('#phone .rep');
     if (rp && S && S.faz === 'gun') {
       const t = A.mesajCevapla(S, +rp.dataset.m, +rp.dataset.i);
       if (t) toast(t);
       ciz(); kaydet(); return;
     }
-    const tb = e.target.closest('[data-t]');
-    if (tb) { document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === tb)); document.querySelectorAll('.dr-ic section').forEach((x) => x.classList.toggle('on', x.dataset.p === tb.dataset.t)); return; }
     const a = e.target.closest('.act');
-    if (a && !a.disabled && S && S.faz === 'gun') return eylemTikla(a.dataset.e);
+    if (a && !a.disabled && S && S.faz === 'gun') return eylemTikla(a.dataset.e, !!a.closest('#tel'));
     const b = e.target.closest('[data-a]');
     if (!b || $('#ov').contains(b)) return;
-    if (b.dataset.a === 'phone') { $('#tel').classList.toggle('on'); $('#drawer').classList.remove('on'); cizTelefon(); kilitle(); return; }
-    if (b.dataset.a === 'drawer') { $('#drawer').classList.toggle('on'); $('#tel').classList.remove('on'); kilitle(); return; }
+    if (b.dataset.a === 'phone') { telDegis(); return; }
+    if (b.dataset.a === 'saat') { if ($('#saatb').contains(b)) { saatKapat(); kilitle(); } else saatDegis(); return; }
+    if (b.dataset.a === 'mini') { const v = depo('addicted_minik') !== '1'; depo('addicted_minik', v ? '1' : '0'); miniAyar(); return; }
     if (b.dataset.a === 'harita') { haritaAc(); return; }
-    if (b.dataset.a === 'karakter') { karakterAc(); return; }
     if (b.dataset.a === 'basarim') { basarimAc(); return; }
     if (b.dataset.a === 'sert') { SERT = !SERT; try { localStorage.setItem('addicted_sert', SERT ? '1' : '0'); } catch (er) { /* yok */ } b.textContent = `Dil: ${SERT ? 'Sert (18+)' : 'Yumuşak'}`; ciz(); return; }
     if (b.dataset.a === 'titresim') { LV.titresimDegis(); ciz(); return; }
@@ -1309,14 +1501,18 @@
       return;
     }
     if (!S || yazi) return;
-    if (e.key === 'Tab') { e.preventDefault(); $('#drawer').classList.toggle('on'); $('#tel').classList.remove('on'); kilitle(); return; }
+    if (e.key === 'Tab') { e.preventDefault(); telDegis('ben'); return; }
     if ((e.key === '+' || e.key === '=' || e.key === '-' || e.key === '0') && !e.ctrlKey && !e.metaKey && !WD.kilit) { WD.yaklas(e.key === '0' ? 0 : e.key === '-' ? -1 : 1); return; }
-    if (e.key === 'p' || e.key === 'P') { $('#tel').classList.toggle('on'); cizTelefon(); kilitle(); }
+    if (e.key === 'p' || e.key === 'P') { telDegis(); return; }
+    if ((e.key === 'k' || e.key === 'K') && S.faz === 'gun') { saatDegis(); return; }
     if ((e.key === 'm' || e.key === 'M') && S) haritaAc();
     if ((e.key === 'c' || e.key === 'C') && S && !$('#ov').classList.contains('on')) karakterAc();
-    if (e.key === 'Escape') { if (bina) binaKapat(); $('#drawer').classList.remove('on'); $('#tel').classList.remove('on'); kilitle(); }
+    if (e.key === 'Escape') { if ($('#tel').classList.contains('on') || $('#saatb').classList.contains('on')) { telKapat(); saatKapat(); } else if (bina) binaKapat(); kilitle(); }
   });
-  $('#go').onclick = () => { if (S.faz !== 'gun') return; binaKapat(); $('#drawer').classList.remove('on'); $('#tel').classList.remove('on'); kilitle(); WD.git('ev', () => aksamGec()); toast('Eve dönüyorsun…'); };
+  $('#go').onclick = () => { if (S.faz !== 'gun') return; panelleriKapat(); WD.git('ev', () => aksamGec()); toast('Eve dönüyorsun…'); };
+  // telefonun ve saatin dışına dokununca kapanırlar
+  $('#world').addEventListener('pointerdown', () => { if ($('#tel').classList.contains('on') || $('#saatb').classList.contains('on')) { telKapat(); saatKapat(); setTimeout(kilitle, 0); } });
+  const miniAyar = () => { const v = depo('addicted_minik') === '1'; document.body.classList.toggle('minik', v); $('#minibtn').textContent = `Ekranda küçük harita: ${v ? 'açık' : 'kapalı'}`; };
   $('#mobe').onclick = () => WD.etkiles();
   { const gm = $('#game'); gm.addEventListener('scroll', () => { if (gm.scrollTop || gm.scrollLeft) { gm.scrollTop = 0; gm.scrollLeft = 0; } }); }
   WD.init($('#world'), {
@@ -1390,6 +1586,8 @@
   }, 1000);
 
 
+  miniAyar(); requestAnimationFrame(saatKare);
+  document.querySelectorAll('[data-simge]').forEach((x) => { x.src = TL2.simge(x.dataset.simge); }); $('#tel').style.setProperty('--duvar', `url(${TL2.duvar()})`);
   S = null;
   // boş tabloyu göstermek için geçici durum
   document.addEventListener('touchstart', () => {}, { passive: true }); // iPhone basılma tepkisini (:active) ancak böyle bir dinleyici varken gösterir
