@@ -957,7 +957,7 @@ function once(w: World, m: number): void {
 
 // ---- days ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 /** How plainly an evening of it is seen on one the next day. */
-const SHOW: Record<string, number> = { alkol: 6, sigara: 0, esrar: 6, bonzai: 9, amfetamin: 5, buz: 9, kokain: 6, ekstazi: 4, ketamin: 7, eroin: 10, sakin: 5, kapsul: 4, kumar: 4 };
+const SHOW: Record<string, number> = { alkol: 6, sigara: 0, esrar: 8, bonzai: 9, amfetamin: 5, buz: 9, kokain: 6, ekstazi: 4, ketamin: 7, eroin: 10, sakin: 5, kapsul: 4, kumar: 4 };
 function day(w: World, h: Habit, m: number): void {
   const p = w.player,
     n = night(m) - 1, // the night that has just gone by

@@ -93,10 +93,13 @@ export function step(w: World): void {
 }
 /** What happens once a minute. It stands on its own because a tick is small and always the same, and this is neither: kept
  * together, the browser's compiler threw away its work on both every time something new happened in the street. */
+/** What the street has talked about, down to the last forty things: many write into it, and in a year that is told in a minute nobody forgets. */
+const forget = (w: World): void => void w.feed.splice(0, w.feed.length - 40);
 function minute(w: World): void {
   const m = minuteOf(w),
     tod = todOf(m);
   if (tod === 0) {
+    if (w.feed.length > 40) forget(w);
     rollWeather(w, m);
     for (const n of w.npcs) n.money = Math.min(2500, n.money + 45 + rint(w, 0, 30)); // a day's wage or pension in 2017 lira, abstracted for now
   }
@@ -166,6 +169,7 @@ export function paperMinute(w: World, m: number): void {
   const tod = todOf(m);
   pricesMinute(w, m);
   if (tod === 0) {
+    if (w.feed.length > 40) forget(w);
     rollWeather(w, m);
     w.player.law.heat = Math.max(0, w.player.law.heat - 1);
     w.player.body.alkol = 0;
