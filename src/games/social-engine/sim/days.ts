@@ -34,7 +34,14 @@ const busy = (w: World): boolean => {
   const p = w.player,
     m = minuteOf(w);
   // whoever has given somebody their word for this hour is not kept at a table
-  return !!(p.held || p.sleepUntil || p.career.at || w.convo || w.fight || w.over) || p.phone.meets.some((t) => t.m > m - 25 && t.m < m + 80);
+  return !!(p.held || p.sleepUntil || p.career.at || w.convo || w.fight || w.over) || p.phone.meets.some((t) => t.m > m - 25 && t.m < m + 45);
+};
+/** How long there is before the next promise, the way there taken off: one gets up from a tray of baklava in time for it. */
+const bosVakit = (w: World): number => {
+  const p = w.player,
+    m = minuteOf(w),
+    t = p.phone.meets.filter((q) => q.m > m).sort((a, b) => a.m - b.m)[0];
+  return t ? Math.max(12, t.m - m - Math.ceil(Math.hypot(t.x - p.x, t.y - p.y) / 3.2) - 10) : Infinity;
 };
 export function calOf(w: World): Cal {
   const y = dateOf(minuteOf(w)).y,
@@ -282,7 +289,7 @@ export function dayAct(w: World, id: string, ok: boolean): string {
     else if (q[0] === "g") c.seker = v;
     else if (q[0] === "q") c.bilet += v;
     else if (q[0] === "t") {
-      if (!w.paper) hold(w, "takvim", v);
+      if (!w.paper) hold(w, "takvim", Math.min(v, bosVakit(w)));
     } else if (q[0] === "p") {
       if (v > 0) {
         p.money = r2(p.money + v);

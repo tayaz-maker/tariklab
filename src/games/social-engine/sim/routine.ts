@@ -764,8 +764,8 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     c.t = w.tick + TPM * 9;
     c.st++;
     if (c.st === 2) door(w, "kahve", "serviceAct", "kahve", "cay", 0);
-    else if (c.st === 3 && p.money >= 30 && whim(w, m, 7) < 0.6) door(w, "tavla", "serviceAct", "kahve", "tavla:10", 0);
-    else if (c.st === 4 && p.money >= KAHVE.okey + 10 && p.done.okeyDay !== dayOf(m)) door(w, "kahve", "serviceAct", "kahve", "okey", 0);
+    else if (c.st === 3 && p.money >= 30 && whim(w, m, 7) < 0.6 && freeUntil(w) - m > 30) door(w, "tavla", "serviceAct", "kahve", "tavla:10", 0);
+    else if (c.st === 4 && p.money >= KAHVE.okey + 10 && p.done.okeyDay !== dayOf(m) && freeUntil(w) - m > 50) door(w, "kahve", "serviceAct", "kahve", "okey", 0);
     else if (c.st > 4) return true;
     return false;
   },
