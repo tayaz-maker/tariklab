@@ -157,6 +157,10 @@ export const TOOTH: Ache[] = [
     ["Baktır", null, "\"Zamanında gelmişsiniz,\" dedi dişçi. Bu cümleyi yılda iki kere söylermiş.", "p-90 t28 m2"],
     ["Gülümsemeyi soldan yap", null, "Fotoğraflarda gizemli çıkıyorsun. Mahalle bir şey biliyorsun sanıyor.", "t-5 i1"]),
 ];
+/** Left to itself for years, it leaves by itself. */
+export const LOST: Ache = A("dustu", "Elmayı ısırdın. Elmada bir diş kaldı. Senin.", {},
+  ["Mendile sar, dişçiye götür", null, "\"Bunu yerine koyamam,\" dedi, \"ama yerini boş bırakmam.\" Yenisi eskisinden beyaz; ötekiler rahatsız.", "p-260 t70 m-1"],
+  ["Elmayı bitir", null, "Bitirdin. Bir taraftan ıslık çalabiliyorsun artık; istemesen de.", "t46 m-6 i-2"]);
 export const CHAIR: Ache = A("koltukta", "Dişçi, ağzın açıkken soruyor: \"Nerede çalışıyorsunuz?\"", {},
   ["\"Aaı\"", null, "\"Güzel yer,\" dedi. Kuzeni de oradaymış.", "m3 i1"],
   ["Göz kırp: bir evet, iki hayır", null, "Sohbet on dakika sürdü. Evliymişsin, iki de çocuğun varmış. Dolgu bitti.", "m5"],
@@ -200,7 +204,7 @@ export const YEARS: Ache[] = [
     ["Bırak, gelsinler", null, "Berber Cemil \"Yakışır,\" dedi. Bunu herkese diyor; yine de iyi geldi.", "m4 i1"],
     ["Berbere koş", null, "Boya iki ay dayandı. Yedi tel yetmiş oldu; örgütlenmişler.", "p-45 m2"]),
   A("gozluk", "Menüyü okumak için uzağa tuttun. Kolun yetmedi. Garson menüyü senin için tuttu.", { from: 44, to: 58 },
-    ["Gözlük al", null, "Dünya geri geldi. Yanında toz da geldi; ev meğer böyleymiş.", "p-85 m4 d0"],
+    ["Gözlük al", null, "Dünya geri geldi. Yanında toz da geldi; ev meğer böyleymiş.", "p-85 m4"],
     ["\"Her zamankinden\"", null, "Her zamanki ne, garson da bilmiyordu. Güveç geldi.", "m2"]),
   A("kemer", "Kemere yeni bir delik açtın. Eski deliklerin yanlış tarafına.", { from: 40, to: 62 },
     ["Akşam yemeğini erkene al", null, "Yedide yedin. Dokuzda buzdolabı ışığı yandı; sen değildin, elin yaktı.", "s2 m-1"],

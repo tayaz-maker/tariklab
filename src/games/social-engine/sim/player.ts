@@ -41,6 +41,7 @@ import { homeAgain, thereMinute } from "./family.ts";
 import { mateRent, soulOf, speakTo } from "./household.ts";
 import { atHome } from "./house.ts";
 import { doWhy, isKid, near as nearSwings } from "./child.ts";
+import { legsOf, nightOf } from "./age.ts";
 
 const R = 0.2;
 export const BUCKET = 8;
@@ -168,7 +169,7 @@ export function playerTick(w: World): void {
   const weak = p.hunger >= 95 || p.energy <= 4;
   // drink slows the legs
   const legs = p.body.alkol >= 75 ? 0.7 : p.body.alkol >= 50 ? 0.85 : 1;
-  const speed = ((p.run && !weak ? 4.2 : 2.6) * (weak ? 0.7 : 1) * legs) / TPM;
+  const speed = ((p.run && !weak ? 4.2 : 2.6) * (weak ? 0.7 : 1) * legs * legsOf(p)) / TPM;
   const cx = Math.floor(p.x),
     cy = Math.floor(p.y);
   let moved = false;
@@ -269,7 +270,7 @@ export function playerMinute(w: World, m: number): void {
       w.toast = { text: homeAgain(w), tick: w.tick };
       return;
     }
-    if (m >= p.sleepUntil && p.held === "cocuk") {
+    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim")) {
       p.sleepUntil = 0;
       p.held = null;
       if (p.house.laf) w.toast = { text: p.house.laf, tick: w.tick };
@@ -300,12 +301,12 @@ export function playerMinute(w: World, m: number): void {
   if (p.sleepUntil) {
     // a cold flat is a poor bed: the night only half rests you
     const warm = heated(p, m);
-    p.energy = Math.min(100, p.energy + (warm ? 0.24 : 0.15));
+    p.energy = Math.max(p.energy, Math.min(nightOf(p), p.energy + (warm ? 0.24 : 0.15)));
     if (isWinter(m)) p.cold = warm ? 0 : Math.max(p.cold ?? 0, 40);
     p.hunger = Math.min(100, p.hunger + 0.02);
     if (p.hunger < 80) bump(p, "saglik", 0.004);
     bump(p, "moral", 0.0015 * homeComfort(p)); // a better home is a better night
-    if (p.house.up.yatak) p.energy = Math.min(100, p.energy + 0.03);
+    if (p.house.up.yatak) p.energy = Math.max(p.energy, Math.min(nightOf(p), p.energy + 0.03));
     if (m >= p.sleepUntil) {
       const night = p.sleepUntil % DAY === p.routine.wake; // the alarm, not the end of a nap
       p.sleepUntil = 0;
@@ -384,7 +385,7 @@ export function playerMinute(w: World, m: number): void {
 }
 
 /** The first of the month comes whether the player is at home, on a ward or in a cell. */
-function rentMinute(w: World, m: number): void {
+export function rentMinute(w: World, m: number): void {
   const p = w.player;
   if (m >= p.rent.due) {
     p.rent.due = nextMonthStart(dayOf(m)) * DAY + hm(20);

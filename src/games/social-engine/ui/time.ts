@@ -2,11 +2,11 @@
 // what is coming. What the days hold is decided in sim/pass.ts, sim/routine.ts and sim/agenda.ts; this lays it out and
 // says which button was pressed. It also draws what is seen while time goes by, where it stopped, and the story at the end.
 import type { Routine, World } from "../core/types.ts";
-import { DAY, DAY_NAMES, clockText, dateText, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
+import { DAY, DAY_NAMES, clockText, dateOf, dateText, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
 import { atTime } from "../core/suffix.ts";
 import { agenda, callOff, clash, laterTimes, putOff, whenWord, wordWord } from "../sim/agenda.ts";
 import { answer, open, sender } from "../sim/phone.ts";
-import { PASSES, passTo, passWhy, passed, type Go, type Pass, type Stop, type StopKind } from "../sim/pass.ts";
+import { PASSES, passTo, passWhy, passed, yearWhy, type Go, type Pass, type Stop, type StopKind } from "../sim/pass.ts";
 import { tell, span } from "../sim/diary.ts";
 import { hoursFor, momentAct, momentView, rungOf, terms } from "../sim/career.ts";
 import { shopName } from "../sim/shop.ts";
@@ -76,10 +76,11 @@ function passLeaf(w: World): string {
   return `${p.done.zaman || why ? "" : `<p class="new-day">Artık günlerini kurabilirsin. Karakterin düzenini kendi yaşar; sen istediğin an direksiyona geçersin. Önemli bir şey olunca zaman durur, sana sorar.</p>`}
     ${why ? `<p class="shut">${esc(why)}</p>` : ""}
     <div class="gecir">${home ? btn("gec:terhis", `${icon("hayat", 2)}<span><b>Terhise geç</b><small>${esc(day(home))}<br>ayda bir şey olur, sana sorulur</small></span>`, "primary") : ""}${left && !home && !why ? btn("gec:kalan", `${icon("ileri", 2)}<span><b>Kaldığın yerden</b><small>${esc(cap(day(left.to)))}, ${clockText(left.to)}'e kadar</small></span>`, "primary") : ""}
-    ${(["yarin", "hafta", "ay"] as How[]).map((k) => {
+    ${(["yarin", "hafta", "ay", ...(home ? [] : ["yil"])] as How[]).map((k) => {
       const to = passTo(w, k),
-        what = wait(to);
-      return btn(`gec:${k}`, `${icon(k === "yarin" ? "uyu" : k === "hafta" ? "ileri" : "takvim", 2)}<span><b>${PASSES[k]} geç</b><small>${esc(day(to))} ${clockText(to)}${what ? `<br>${esc(what)}` : ""}</small></span>`, k === "yarin" && !left && !home ? "primary" : "", why ? "disabled" : "");
+        no = k === "yil" && !why ? yearWhy(w) : "",
+        what = k === "yil" ? no || "ilk ayını yaşar, gerisini anlatırlar" : wait(to);
+      return btn(`gec:${k}`, `${icon(k === "yarin" ? "uyu" : k === "hafta" ? "ileri" : "takvim", 2)}<span><b>${PASSES[k]} geç</b><small>${esc(day(to))} ${clockText(to)}${what ? `<br>${esc(what)}` : ""}</small></span>`, k === "yarin" && !left && !home ? "primary" : "", why || no ? "disabled" : "");
     }).join("")}</div>
     ${home ? `<p class="note">Kışlada günü sen kurmazsın. Düzenin, dönünce kaldığın yerden sürer.</p>` : `<h3>Düzenin</h3>${strip(r, todOf(m), myHours(w), mySchool(w))}<p>${esc(cap(says(r, myHours(w), mySchool(w))))}</p>`}
     ${home ? "" : `<div class="menu">${btn("yaprak:duzen", "Düzenimi değiştir")}${btn("canli", r.on ? "Direksiyona geç" : "Karakterim yaşasın, izleyeyim", "", why && !r.on ? "disabled" : "")}</div>`}`;
@@ -242,7 +243,7 @@ export function passPage(w: World, run: Run): string {
       more = run.pass.to > m + 60;
     return `<div class="sheet card gecis bitti"><p class="eyebrow">${esc(dateText(m))} · ${esc(DAY_NAMES[dowOf(m)])} ${clockText(m)}</p><h2>${esc(cap(span(run.pass.from, m)))} sonra</h2>
       ${story.map((s, i) => `<p style="--i:${i}">${esc(s)}</p>`).join("")}
-      <div class="menu">${btn("devral", "Buradan ben sürdüreyim", "primary")}${more ? btn("surdur", "Geçmeye devam") : btn("tekrar", `${run.how === "ay" ? "Bir ay" : run.how === "hafta" ? "Bir hafta" : "Bir gün"} daha`)}${btn("canli", "Karakterim yaşasın")}</div></div>`;
+      <div class="menu">${btn("devral", "Buradan ben sürdüreyim", "primary")}${more ? btn("surdur", "Geçmeye devam") : btn("tekrar", `${{ yarin: "Bir gün", hafta: "Bir hafta", ay: "Bir ay", yil: "Bir yıl" }[run.how]} daha`)}${btn("canli", "Karakterim yaşasın")}</div></div>`;
   }
   if (run.stops) {
     const [s, ...rest] = run.stops,
@@ -265,6 +266,12 @@ export function passPage(w: World, run: Run): string {
     <div class="yol" role="progressbar" aria-label="Geçen süre" aria-valuemin="0" aria-valuemax="100"><i id="gc-bar"></i></div>
     <div class="menu">${btn("dur", "Dur", "primary")}</div></div>`;
 }
+/** What a month looks like from a year away. */
+const MONTHLY = [
+  "Ocak. Soba, soğan, sessizlik.", "Şubat. Kısa olmasına rağmen.", "Mart. Kapıdan baktırdı.", "Nisan. Erguvanlar; bir hafta, sonra bir yıl konuşulur.",
+  "Mayıs. Pencereler açıldı, komşular duyuldu.", "Haziran. Karneler, kirazlar.", "Temmuz. Balkonlar odalardan kalabalık.", "Ağustos. Mahallenin yarısı memlekette, yarısı iskelede.",
+  "Eylül. Palamut geldi, okul da.", "Ekim. Kömürcünün kamyonu, ilk hırka.", "Kasım. Lodos üç gün kaldı, izin istemedi.", "Aralık. Mandalina kabuğu, sobanın üstü.",
+];
 /** The moving parts, without drawing the page again. */
 export function passStep(w: World, run: Run): void {
   const el = (id: string): HTMLElement | null => document.getElementById(id),
@@ -278,7 +285,7 @@ export function passStep(w: World, run: Run): void {
   if (!el("gc-clock")) return;
   put("gc-clock", clockText(m));
   put("gc-date", cap(day(m)));
-  put("gc-do", doing(w));
+  put("gc-do", run.pass.paper?.on ? MONTHLY[dateOf(m).mo - 1] : doing(w));
   el("gc-bar")!.style.transform = `scaleX(${k.toFixed(3)})`;
   el("gc-bar")!.parentElement!.setAttribute("aria-valuenow", String(Math.round(k * 100)));
   // the sun by day, the moon by night, from one side of the strip to the other

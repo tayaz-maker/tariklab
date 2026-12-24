@@ -1379,6 +1379,38 @@ function hands(w: World, s: Shop, m: number, day: number): void {
     }
   }
 }
+/** Days of trade that are only told of (sim/years.ts): each is one of the days of the month that was lived; the bills and the wages are the shop's own. */
+export function shopOnPaper(w: World, m: number, lived: Shop["log"]): void {
+  const p = w.player,
+    s = p.shop;
+  if (!s || m < s.ready) return;
+  const tod = todOf(m),
+    day = dayOf(m),
+    { d } = dateOf(m);
+  if (tod === hm(9, 30) && d === 1 && dayOf(s.ready) < day) return bills(w, s, m);
+  if (tod === hm(10) && d === 5) return wages(w, s, m);
+  if (tod !== hm(21, 45)) return;
+  // what stands on the shelves is no older than it was, and nothing on order has gone past its day
+  for (const k in s.stock) for (const b of s.stock[k]) b[1]++;
+  for (const c of s.coming) c.m += DAY;
+  if (s.tabDue) s.tabDue += DAY;
+  if (!(s.days & (1 << dowOf(m))) || !lived.length) return;
+  const q = lived[Math.floor(hash(w.seed, day, 6151) * lived.length)];
+  s.till = r2(s.till + q.sales - q.cost);
+  s.month.sales = r2(s.month.sales + q.sales);
+  s.month.cost = r2(s.month.cost + q.cost);
+  s.last = day;
+  Object.assign(s.f, { acti: day, sabah: day });
+  s.log.push({ ...q, d: day });
+  while (s.log.length > 40) s.log.shift();
+  // of an evening most of it goes to the bank
+  if (s.till > 1200) {
+    const by = r2(s.till - 400);
+    s.till = 400;
+    p.fin.bank = r2(p.fin.bank + by);
+    watch.purse?.("dükkân", by);
+  }
+}
 /** What falls due on the first: the rent, and light, books and premiums for as long as the shop has been there. The first
  *  month's rent was paid with the key. */
 export function monthBill(w: World, s: Shop, m: number): number {

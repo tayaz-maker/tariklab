@@ -8,6 +8,7 @@
 import type { Chore, Convo, Npc, Player, Routine, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
 import { hash } from "../core/rng.ts";
+import { r2 } from "../core/money.ts";
 import { SERVICES, SPOTS, STROLL, W, buildingById, homeOfTier, homeSpots } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
 import { findPath, wayTo } from "./path.ts";
@@ -26,10 +27,11 @@ import { KAHVE } from "./leisure.ts";
 import { atHome, CRAFT_TOOLS, FURN } from "./house.ts";
 import { wired } from "./vice.ts";
 import { rideOf } from "./wheels.ts";
-import { handWash } from "./wear.ts";
+import { clean, handWash } from "./wear.ts";
 import { isRaining, moving, visible } from "./npc.ts";
 import { isWinter } from "../core/season.ts";
 import { doTonight, tonight } from "./child.ts";
+import { errandThere } from "./clinic.ts";
 
 export const emptyRoutine = (): Routine => ({
   on: false, wake: hm(7), bed: hm(23),
@@ -279,6 +281,27 @@ function freeUntil(w: World): number {
   if (g?.kind === "vardiya") t = Math.min(t, g.start! - Math.ceil(dist(p, g.stops[0].x, g.stops[0].y) / 3.2) - 12);
   return t;
 }
+/** The same for days that are only told of (sim/years.ts): what would take a walk is done at its own counter without one. */
+export function affairs(w: World, m: number): void {
+  const p = w.player,
+    r = p.routine;
+  // rent is paid out of whichever pocket has it
+  if (p.rent.owed && p.fin.bank < p.rent.owed && p.money + p.fin.bank >= p.rent.owed) {
+    const by = r2(p.rent.owed - p.fin.bank);
+    p.money = r2(p.money - by);
+    p.fin.bank = r2(p.fin.bank + by);
+  }
+  for (let i = 0; i < 4; i++) {
+    const c = seeTo(w, r, m);
+    if (!c) return;
+    if (c.k === "ilac") door(w, "sağlık", "serviceAct", "eczane", hasFlu(p, m) && !p.body.fluMed ? "grip" : "cure", 0);
+    if (c.k === "hekim") door(w, "sağlık", "serviceAct", "saglik", errandThere(w, m), 0);
+    if (c.k === "yika") clean(p);
+    if (c.k === "erzak") p.inv.erzak = Math.max(p.inv.erzak ?? 0, 4); // the shopping is in the month's own figures
+    giveUp(r, c.k, m + 600);
+    if (p.held === "hekim" || p.held === "cocuk") Object.assign(p, { held: null, sleepUntil: 0 });
+  }
+}
 /** Bills, rent, medicine, coal, the larder: what a careful person sees to in passing. */
 function seeTo(w: World, r: Routine, m: number): Chore | null {
   const p = w.player,
@@ -310,6 +333,10 @@ function seeTo(w: World, r: Routine, m: number): Chore | null {
     giveUp(r, "komur", m + (o ? 60 : 300));
   }
   if (((hasFlu(p, m) && !p.body.fluMed && p.money >= FLU_CURE) || (p.body.ill && p.money >= 60)) && tod >= hm(8, 30) && tod < hm(19) && again(r, "ilac", m)) return chore("ilac", m, 60);
+  if (!working(r, m) && tod >= hm(9) && tod < hm(18, 40) && again(r, "hekim", m)) {
+    if (errandThere(w, m)) return chore("hekim", m, 80);
+    giveUp(r, "hekim", m + 90);
+  }
   if (p.closet.kir >= 40 && p.energy > 35 && !working(r, m) && again(r, "yika", m)) return chore("yika", m, 80);
   if (r.food === "ev" && (p.inv.erzak ?? 0) <= 1 && (p.inv.erzak ?? 0) + GROCERY_MEALS <= GROCERY_MAX && p.money >= 45 && tod >= hm(8) && tod < hm(22) && !working(r, m) && again(r, "erzak", m) && grocer(w)) return chore("erzak", m, 60);
   return null;
@@ -644,6 +671,16 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     if (at === 0) return false;
     if (at === 1) door(w, "sağlık", "serviceAct", "eczane", hasFlu(p, m) && !p.body.fluMed ? "grip" : "cure", 0);
     giveUp(r, "ilac", m + 300);
+    return true;
+  },
+  /** To Köşe Han: a visit that is due, a tooth. */
+  hekim: (w, c, r, m) => {
+    const s = service(w.player, "saglik")!,
+      at = go(w, c, s.x, s.y);
+    if (at === 0) return false;
+    const what = at === 1 ? errandThere(w, m) : "";
+    if (what) door(w, "sağlık", "serviceAct", "saglik", what, 0);
+    giveUp(r, "hekim", m + (what ? 600 : 180));
     return true;
   },
   /** The washing, at home, by hand. */
@@ -984,7 +1021,7 @@ export function setAlarm(w: World, wake: number): void {
 /** What they are at, in a few words, for whoever is watching. */
 const DOING: Record<string, string> = {
   evis: "Siparişin başına gidiyor", kitap: "Ders çalışmaya gidiyor", laf: "Konuşuyor", uyku: "Yatmaya gidiyor", soz: "Sözüne gidiyor", mesai: "İşe gidiyor", is: "İşin yolunda", sor: "İş soruyor", teslim: "Emaneti götürüyor", pazar: "Pazara gidiyor", olta: "Rıhtımda balık tutuyor", sat: "Balıkları satıyor", ye: "Karnını doyuruyor", erzak: "Erzak alıyor",
-  pisir: "Yemek pişirmeye gidiyor", isin: "Isınıyor", kira: "Kirayı götürüyor", ilac: "Eczaneye gidiyor", atm: "Para çekmeye gidiyor", yika: "Çamaşır yıkamaya gidiyor", idman: "İdmana gidiyor", mac: "Maça gidiyor", kosu: "Koşuyor", dost: "Bir komşusunun yanında", kahve: "Kıraathanede", bekle: "Oyalanıyor", bank: "Bankta soluklanıyor", cocuk: "Çocuğun yanına gidiyor", gez: "Mahalleyi dolaşıyor", esya: "Evde", ev: "Evde dinleniyor",
+  pisir: "Yemek pişirmeye gidiyor", isin: "Isınıyor", kira: "Kirayı götürüyor", ilac: "Eczaneye gidiyor", hekim: "Doktora gidiyor", atm: "Para çekmeye gidiyor", yika: "Çamaşır yıkamaya gidiyor", idman: "İdmana gidiyor", mac: "Maça gidiyor", kosu: "Koşuyor", dost: "Bir komşusunun yanında", kahve: "Kıraathanede", bekle: "Oyalanıyor", bank: "Bankta soluklanıyor", cocuk: "Çocuğun yanına gidiyor", gez: "Mahalleyi dolaşıyor", esya: "Evde", ev: "Evde dinleniyor",
 };
 export const doing = (w: World): string => (w.player.held === "mesai" ? "Mesaide" : w.player.held === "dukkan" ? "Tezgâhının başında" : w.player.held === "ders" ? "Kitabın başında" : w.player.held === "evis" ? "Masanın başında" : w.player.held === "cocuk" ? "Çocukla" : w.player.held === "asker" ? "Askerde" : w.player.sleepUntil && !w.player.held ? "Uyuyor" : (DOING[w.player.routine.at?.k ?? ""] ?? "Düşünüyor"));
 export { answer, open, wayOf };

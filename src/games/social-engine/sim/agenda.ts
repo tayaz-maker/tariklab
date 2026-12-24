@@ -26,6 +26,7 @@ import { postOf } from "../world/jobs.ts";
 import { MEETINGS, placeOf } from "./wedding.ts";
 import { feastFrom } from "../core/season.ts";
 import { kidDates } from "./child.ts";
+import { visits } from "./clinic.ts";
 
 const who = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
 const like = (n: Npc, v: number): void => void (n.rel.player = Math.max(-100, Math.min(100, (n.rel.player ?? 0) + v)));
@@ -308,6 +309,8 @@ export function agenda(w: World, days = 31): Entry[] {
   add("bayram", feast.day * DAY + hm(8), "takvim", feast.name, `${feast.days} gün · memlekette sofra kurulur`);
   if (p.ortak?.f.cik) add("ortak", p.ortak.f.cik, "hayat", "Ev arkadaşın çıkıyor", p.ortak.owed ? `borcu ${tl(p.ortak.owed)}` : "bir raf boşalacak");
   for (const q of kidDates(w, days)) add(q.id, q.m, "aile", q.title, q.note);
+  for (const q of visits(w)) add(`kontrol:${q.k}`, Math.max(m, q.m), "saglik", `${q.name}: kontrol`, "Köşe Han, giriş kat");
+  if (p.care?.talk) add("persembe", p.care.talk.next, "konus", "Nilgün Hanım", `Köşe Han, üçüncü kat · ${p.care.talk.n + 1}. görüşme`);
   if (p.love.expecting) add("bebek", p.love.expecting, "saglik", "Bebek bekleniyor", "aşağı yukarı");
   if (p.love.divorce) add("bosanma", p.love.divorce.until, "polis", "Boşanma davası", "karar günü", { heavy: true });
   if ((p.story.hasan?.f.meets ?? 0) > 0) add("toplanti", (day + ((3 - dowOf(m) + 7) % 7)) * DAY + hm(20) + (dowOf(m) === 3 && todOf(m) > hm(21, 30) ? 7 * DAY : 0), "konus", "Perşembe toplantısı", "muhtarlığın alt katı");

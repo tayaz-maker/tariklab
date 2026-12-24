@@ -15,6 +15,8 @@ import { momentView } from "./career.ts";
 import { turfDef } from "../world/turf.ts";
 import { areaName } from "../world/map.ts";
 import { step } from "./engine.ts";
+import { ATTRS, learnt } from "./rpg.ts";
+import { TOLD, ofTheYear, paperFor, paperStep, sift, yearWhy, type Paper } from "./years.ts";
 
 /** What stops the clock. The first of these weigh the most. */
 export const WEIGHT = ["son", "kavga", "polis", "hastane", "baskin", "mahkeme", "asker", "ev", "isten", "okul", "hal", "borc", "kira", "aile", "hastalik", "fatura", "dukkan", "mulk", "davet", "mesaj", "is"] as const;
@@ -212,7 +214,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
 
 // ---- the passing itself ---------------------------------------------------------------------------------------------------------
 /** How things stood when the time began to pass: what the story is told against. */
-export type Start = { m: number; money: number; worth: number; rel: Record<string, number>; attr: Record<string, number>; level: number; stats: Record<string, number>; done: Record<string, number>; met: number; rent: number };
+export type Start = { m: number; money: number; worth: number; rel: Record<string, number>; attr: Record<string, number>; level: number; stats: Record<string, number>; done: Record<string, number>; met: number; rent: number; learnt: Record<string, number> };
 export type Pass = {
   from: number;
   to: number;
@@ -229,15 +231,21 @@ export type Pass = {
   stops: Stop[];
   /** Days on which something was done: work, sport, company. */
   days: Record<string, number[]>;
+  /** Of a year only the first month is lived (sim/years.ts). */
+  paper?: Paper;
 };
-export const PASSES = { yarin: "Yarına", hafta: "Haftaya", ay: "Aya" } as const;
+export const PASSES = { yarin: "Yarına", hafta: "Haftaya", ay: "Aya", yil: "Seneye" } as const;
 /** Until when: the next morning the alarm rings, that morning a week on, that morning a month on. */
 export function passTo(w: World, how: keyof typeof PASSES): number {
   const m = minuteOf(w),
     wake = w.player.routine.wake,
     next = (todOf(m) < wake - 30 ? dayOf(m) : dayOf(m) + 1) * DAY + wake;
-  return next + (how === "hafta" ? 6 : how === "ay" ? 29 : 0) * DAY;
+  return next + (how === "hafta" ? 6 : how === "ay" ? 29 : how === "yil" ? 29 + TOLD : 0) * DAY;
 }
+/** Why a year cannot go by at once just now, though a month could; "" if it can. */
+export { yearWhy };
+/** What of the year is worth a sentence at the end of it. */
+export const yearSaid = (w: World, pass: Pass): string[] => (pass.paper?.on ? ofTheYear(w, pass.paper) : []);
 /** Whether time can be let go by just now, and if not, why. */
 export function passWhy(w: World): string | null {
   const p = w.player;
@@ -249,10 +257,10 @@ export function passWhy(w: World): string | null {
 }
 const starting = (w: World): Start => {
   const p = w.player;
-  return { m: minuteOf(w), money: p.money + p.fin.bank, worth: netWorth(w), rel: Object.fromEntries(w.npcs.map((n) => [n.id, n.rel.player ?? 0])), attr: { ...p.rpg.attr }, level: p.rpg.level, stats: { ...p.stats }, done: { ...p.done }, met: Object.keys(p.met).length, rent: p.rent.owed };
+  return { m: minuteOf(w), money: p.money + p.fin.bank, worth: netWorth(w), rel: Object.fromEntries(w.npcs.map((n) => [n.id, n.rel.player ?? 0])), attr: { ...p.rpg.attr }, level: p.rpg.level, stats: { ...p.stats }, done: { ...p.done }, met: Object.keys(p.met).length, rent: p.rent.owed, learnt: Object.fromEntries(ATTRS.map((a) => [a, learnt(p, a)])) };
 };
-export function beginPass(w: World, to: number): Pass {
-  const pass: Pass = { from: minuteOf(w), to, eye: look(w, minuteOf(w), blank(), blank()), spare: blank(), start: starting(w), purse: {}, seen: w.player.money + w.player.fin.bank, news: [], feedAt: minuteOf(w), stops: [], days: {} };
+export function beginPass(w: World, to: number, year = false): Pass {
+  const pass: Pass = { from: minuteOf(w), to, eye: look(w, minuteOf(w), blank(), blank()), spare: blank(), start: starting(w), purse: {}, seen: w.player.money + w.player.fin.bank, news: [], feedAt: minuteOf(w), stops: [], days: {}, ...(year ? { paper: paperFor(Math.max(to - TOLD * DAY, minuteOf(w) + 14 * DAY)) } : {}) };
   handOver(w, true);
   return pass;
 }
@@ -292,8 +300,13 @@ export function passMinute(w: World, pass: Pass): Stop[] {
   noted = pass;
   told = 0;
   watch.purse = note;
-  do step(w);
-  while (w.tick % TPM && !w.over);
+  // from here on the year is told, not lived, unless somebody has been carried off in it: that is lived to its end
+  const told_ = pass.paper && minuteOf(w) >= pass.paper.from && !w.fight && !(p.held && p.held !== "hekim") ? pass.paper : null;
+  if (told_) paperStep(w, told_, pass);
+  else {
+    do step(w);
+    while (w.tick % TPM && !w.over);
+  }
   watch.purse = null;
   const m = minuteOf(w),
     day = dayOf(m),
@@ -312,12 +325,19 @@ export function passMinute(w: World, pass: Pass): Stop[] {
     if (pass.news.length > 160) pass.news.splice(0, pass.news.length - 160);
     pass.feedAt = m;
   }
-  const was = turn(w, pass, m),
-    stops = judge(w, was, pass.eye, m, p.routine.quiet);
+  const was = turn(w, pass, m);
+  let stops = judge(w, was, pass.eye, m, p.routine.quiet);
+  if (told_) stops = sift(w, told_, stops);
   if (stops.length) pass.stops.push(...stops);
   return stops;
 }
-export const passed = (w: World, pass: Pass): number => Math.max(0, Math.min(1, (minuteOf(w) - pass.from) / Math.max(1, pass.to - pass.from)));
+const share = (m: number, from: number, to: number): number => Math.max(0, Math.min(1, (m - from) / Math.max(1, to - from)));
+/** How far it has got. The month of a year that is lived takes longer to go by than the eleven that are told. */
+export function passed(w: World, pass: Pass): number {
+  const m = minuteOf(w),
+    y = pass.paper?.from;
+  return !y || y <= pass.from ? share(m, pass.from, pass.to) : 0.68 * share(m, pass.from, y) + 0.32 * share(m, y, pass.to);
+}
 /** The wheel back to the player. */
 export function endPass(w: World): void {
   handOver(w, false);

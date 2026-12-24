@@ -3,7 +3,7 @@ import type { Weather } from "../core/types.ts";
 // The colours people are made of, and the colour of the light through the day. Everything is clear and warm by day;
 // the night is violet, so that lamps, windows and neon carry it.
 export const SKIN = ["#ffd9b0", "#f2bd8e", "#d99a68", "#b4754a", "#8a5236"];
-export const HAIR = ["#2a2030", "#4a2f24", "#7a4a2a", "#b5522c", "#e0b050", "#a9a6b8", "#f0ecf4"];
+export const HAIR = ["#2a2030", "#4a2f24", "#7a4a2a", "#b5522c", "#e0b050", "#a9a6b8", "#f0ecf4", "#7b7486"];
 export const TOPS = [
   "#fff0d0", "#2f5fc0", "#3f9ad8", "#e2453a", "#ff9a2e", "#a5683c", "#a94fc0",
   "#2fa866", "#ffcf3a", "#6f78a0", "#ff6fa8", "#c02f4a", "#25b0ae", "#ffffff",

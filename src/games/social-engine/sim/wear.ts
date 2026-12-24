@@ -2,7 +2,7 @@
 // voices, a leather one is measured by other leather ones, a hood at night is remembered by policemen, and whoever has
 // changed since is not the person in the description. Clothes keep the cold out, get dirty, and are washed.
 import type { Attr, Closet, Garment, Look, Npc, Player, World } from "../core/types.ts";
-import { dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { hash, pick2, rnd2 } from "../core/rng.ts";
 import { bump, inch } from "./stats.ts";
@@ -59,7 +59,9 @@ export function lookIn(c: Closet, on: Closet["on"] = c.on): Look {
   // a jacket covers the shirt's pattern, and a hood is worn under no hat
   if (dis) extra &= ~(BIT.forma | (CLOTHES[dis.k].bit === BIT.ceket ? 0 : BIT.gomlek));
   if (bas && CLOTHES[bas.k].hat !== undefined) style = CLOTHES[bas.k].hat!;
-  return { ...c.base, style, extra, top: dis ? dis.col : (ust?.col ?? c.base.top), bottom: alt?.col ?? c.base.bottom };
+  // grey comes in over whatever one was born with, or had it dyed to; a dye holds for two months
+  const hair = c.gri && !c.boya ? [0, 7, 5, 6][c.gri] : c.base.hair;
+  return { ...c.base, hair, style, extra, top: dis ? dis.col : (ust?.col ?? c.base.top), bottom: alt?.col ?? c.base.bottom };
 }
 export function dress(p: Player): void {
   p.look = lookIn(p.closet);
@@ -221,7 +223,7 @@ export function wearView(w: World, svc: string): View {
       groups: open
         ? [
           { title: "Saç · ₺20", actions: STYLES_CUT.filter(([s]) => s !== p.closet.base.style).map(([s, t]) => ({ id: `kes:${s}`, label: t })) },
-          { title: "Renk · ₺45", actions: [0, 1, 2, 3, 4].filter((h) => h !== p.closet.base.hair).map((h) => ({ id: `boya:${h}`, label: ["siyah", "koyu kahve", "kestane", "kızıl", "sarı"][h] })) },
+          { title: "Renk · ₺45", actions: [0, 1, 2, 3, 4].filter((h) => h !== p.closet.base.hair || (p.closet.gri && !p.closet.boya)).map((h) => ({ id: `boya:${h}`, label: ["siyah", "koyu kahve", "kestane", "kızıl", "sarı"][h] })) },
           { title: "Yüz", actions: [{ id: "sakal", label: `${p.closet.base.extra & 2 ? "Sakalı kes" : "Sakal bırak, düzelt"} · ₺12` }, { id: "biyik", label: `${p.closet.base.extra & 1 ? "Bıyığı kes" : "Bıyık bırak"} · ₺12` }, { id: "tras", label: "Sinekkaydı tıraş, kolonya · ₺15" }] },
         ]
         : [],
@@ -309,6 +311,7 @@ export function wearAct(w: World, svc: string, id: string): string {
   if (verb === "boya") {
     if (!pay(p, 45)) return "Boya ₺45.";
     c.base.hair = Number(a);
+    if (c.gri) c.boya = minuteOf(w) + 60 * DAY;
     return done("Kırk dakika folyoyla oturdun; uzaylı gibiydin, insan çıktın.", 45);
   }
   if (verb === "sakal" || verb === "biyik") {

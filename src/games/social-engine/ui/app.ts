@@ -2,7 +2,7 @@ import type { World } from "../core/types.ts";
 import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/goals.ts";
 import { DAY, DAY_NAMES, START_MIN, TPM, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { count, r2, tl, tlShort } from "../core/money.ts";
-import { PENSION } from "../sim/career.ts";
+import { PENSION, ageOf } from "../sim/career.ts";
 import { LEVELS } from "../world/schools.ts";
 import { serviceAtStart } from "../sim/service.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
@@ -968,7 +968,7 @@ const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
-  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
+  hekim: "Köşe Han'dasın…", tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
 };
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
@@ -1301,7 +1301,7 @@ function startRun(w: World, how: Run["how"], to: number): void {
   bench = door ? [door[0] + 0.5, door[1] + 2] : [w.player.x, w.player.y];
   jotted = performance.now();
   glimpsed = 0;
-  run = { pass: beginPass(w, to), how, stops: null, end: "", said: "", since: 0 };
+  run = { pass: beginPass(w, to, how === "yil"), how, stops: null, end: "", said: "", since: 0 };
   openPanel("gecis");
 }
 /** Out of the pass and back into the street; what was not lived through can be gone on with later. */
@@ -1463,9 +1463,9 @@ function book(w: World, tab: string): string {
     const origin = ORIGINS.find((o) => o.id === p.bio.origin)!,
       left = p.bio.sex ? `${p.bio.sex === "k" ? "Kadın" : "Erkek"} · ` : "",
       faith = FAITHS.find(([id]) => id === p.bio.faith)![1],
-      born = dateOf(m0).y - p.bio.age,
+      born = dateOf(0).y - p.bio.age,
       traits = r.traits.map((id) => TRAITS.find((t) => t.id === id)?.label ?? id).join(", ");
-    body = `<h2>${esc(p.name)}</h2><p>${left}${esc(origin.label)} · ${esc(LEVELS[p.school.level])} · ${p.bio.age} yaşında (${born} doğumlu) · ${esc(faith)} · ${esc(traits || "huyu yok")}</p>
+    body = `<h2>${esc(p.name)}</h2><p>${left}${esc(origin.label)} · ${esc(LEVELS[p.school.level])} · ${ageOf(w)} yaşında (${born} doğumlu) · ${esc(faith)} · ${esc(traits || "huyu yok")}</p>
       <div class="sheet-lvl"><b>Seviye ${r.level}</b><span class="bar"><i style="transform:scaleX(${((r.xp) / levelNeed(r.level)).toFixed(3)})"></i></span><em>${Math.floor(r.xp)}/${levelNeed(r.level)} deneyim${r.points ? ` · <button data-tab="skills" class="link">${r.points} yetenek puanın var</button>` : ""}</em></div>
       ${ATTRS.map((a) => `<div class="stat attr"><b>${ATTR_LABELS[a][0]}</b><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < r.attr[a] ? "on" : ""}"></i>`).join("")}</span><em>${r.attr[a]}/10${r.attr[a] < 10 ? ` · ${Math.floor(r.axp[a])}/${attrNeed(r.attr[a])}` : ""}</em><small>${esc(ATTR_LABELS[a][1])}</small></div>`).join("")}<h3>Hâl ve şan</h3>
       ${STAT_KEYS.map((k) => `<div class="stat"><b>${STAT_LABELS[k][0]}</b><span class="bar"><i style="transform:scaleX(${Math.max(0.02, p.stats[k] / 100).toFixed(3)})"></i></span><em>${Math.round(p.stats[k])} · ${grade(p.stats[k])}</em><small>${STAT_LABELS[k][1]}</small></div>`).join("")}`;

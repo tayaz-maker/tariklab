@@ -332,6 +332,9 @@ export type Closet = {
   seen: Record<string, number>;
   rev: number;
   trim: number;
+  /** How grey the hair has become (sim/age.ts), and until when a dye covers it. */
+  gri?: number;
+  boya?: number;
 };
 
 // ---- the day as the player would have it (sim/routine.ts) ---------------------------------------------
@@ -542,6 +545,22 @@ export type Player = {
   /** Where one comes from (sim/family.ts), and whoever shares the flat (sim/household.ts). */
   family?: Family | null;
   ortak?: Flatmate | null;
+  /** The body over the years (sim/clinic.ts). */
+  care?: Care;
+};
+/** What the body has, and what is done about it. `ills`: how far each has gone (0–3), whether it has a name and is taken care of, and the last
+ *  visit; `teeth` out of a hundred; `talk`: the Thursdays on the third floor; `floor`: what they have left under one's spirits; `check`: the last
+ *  look from head to foot; `next`: when it may have something to say again; `legs` and `night`: what age leaves of a step and of a sleep. */
+export type Care = {
+  ills: { k: string; st: number; known: boolean; pill: boolean; since: number; seen: number }[];
+  teeth: number;
+  talk: { n: number; next: number; miss: number } | null;
+  floor: number;
+  check: number;
+  next: number;
+  legs?: number;
+  night?: number;
+  f: Record<string, number>;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
@@ -898,6 +917,8 @@ export type World = {
   eco: Market;
   /** Set when the life has ended; the world stops. */
   over: string | null;
+  /** Since when the days are only told of (sim/years.ts); the first step taken after that finds everybody at their own door. */
+  paper?: number;
   fight: Fight | null;
   /** The second stream of dice: whatever came with the telephone rolls here, so that the street's own days fall as they did. */
   rng2: number;

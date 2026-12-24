@@ -1,0 +1,172 @@
+// "Seneye geç". The first month of the year is lived, every step of it (sim/pass.ts); the other eleven are told. The calendar still goes
+// through every one of its days, and whatever has a day in it (rent, wages, instalments, a tenant, a birth, a birthday, a report, a box of
+// pills, a tooth, a parent on the telephone) happens on that day by its own rules. What is not walked is what one walks for: the errands
+// and the meals are put down as they were in the month that was lived, the neighbours stay as they were left, and nobody sets off for
+// anywhere. Of all that comes up, the few things that are nobody else's to answer are asked; the rest is answered as a calm person would,
+// and some of it is told afterwards.
+import type { Attr, Shop, World } from "../core/types.ts";
+import { DAY, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { hash } from "../core/rng.ts";
+import { r2, tl } from "../core/money.ts";
+import type { Pass, Stop } from "./pass.ts";
+import { affairs, watch } from "./routine.ts";
+import { ageOf, momentAct, momentView, quietWay, risesOnPaper, shiftOnPaper } from "./career.ts";
+import { lessonOnPaper } from "./school.ts";
+import { rentMinute } from "./player.ts";
+import { shopOnPaper } from "./shop.ts";
+import { paperMinute } from "./engine.ts";
+import { callOff } from "./agenda.ts";
+import { ATTRS, learnt, quick, train } from "./rpg.ts";
+import { topHealth } from "./age.ts";
+import { bump } from "./stats.ts";
+
+/** So many days are told, after the month that is lived. */
+export const TOLD = 335;
+/** What one goes out for, by its heading: put down day by day as it went in the month that was lived. */
+const OWN = ["emanet", "paket", "vardiya", "balık", "pazar", "tavla", "yemek", "kahve", "ikram", "spor", "temizlik", "evden iş"];
+export type Paper = {
+  /** From which minute on it is only told of. */
+  from: number;
+  on: boolean;
+  /** Lira a day under each heading, and how many days of the month saw work, sport, company and an evening with a child. */
+  day: [string, number][];
+  work: number;
+  sport: number;
+  kids: number;
+  /** What a day taught, and what it did between the player and each of the neighbours. */
+  taught: [Attr, number][];
+  warm: [string, number][];
+  /** The days of trade of that month, if there is a shop. */
+  shop: Shop["log"];
+  asked: number;
+  /** What was answered without being asked about, worth a sentence later. */
+  said: { m: number; text: string; w: number }[];
+};
+export const paperFor = (from: number): Paper => ({ from, on: false, day: [], work: 0, sport: 0, kids: 0, taught: [], warm: [], shop: [], asked: 0, said: [] });
+
+/** Why a year cannot be let go by at once, or "". */
+export function yearWhy(w: World): string {
+  const p = w.player,
+    m = minuteOf(w),
+    l = p.law;
+  if (p.held) return "Şu an kendi gününün sahibi değilsin.";
+  if (l.trial || l.charges.length || l.heat >= 25) return "Peşinde dosyalar var; bir yıl başını çeviremezsin.";
+  if (p.crew.hands.length) return "Adamların var. Bir yıl haber almazsan köşe de kalmaz, adam da.";
+  if (p.fin.icra) return "Kapıda icra var; önce onu çöz.";
+  if (p.rent.owed) return "Kira borcun duruyor; önce onu öde.";
+  if (p.service.st === "sevk" || p.service.st === "cagri" || (p.service.st === "tecil" && p.service.due < m + 370 * DAY) || (p.service.st === "" && p.service.due && p.service.due < m + 370 * DAY)) return "Bu yıl askerlik var; önce o.";
+  if (p.love.plan) return "Düğün defteri açık. Önce düğün.";
+  if (Object.values(p.body.dep).some((v) => v >= 60)) return "Bedenin bir yılı bekleyecek hâlde değil.";
+  if (p.money + p.fin.bank < p.home.rent + 400) return "Kenarda bir aylık para yok; yıl önce cebini bitirir.";
+  return "";
+}
+
+/** The month is over; what it was like is what the rest of the year is made of. */
+function begin(w: World, y: Paper, pass: Pass): void {
+  const p = w.player,
+    m = minuteOf(w),
+    days = Math.max(7, Math.round((m - pass.from) / DAY));
+  y.on = true;
+  y.day = OWN.filter((k) => Math.abs(pass.purse[k] ?? 0) >= 1).map((k) => [k, pass.purse[k] / days]);
+  y.work = (pass.days.is?.length ?? 0) / days;
+  y.sport = (pass.days.spor?.length ?? 0) / days;
+  y.kids = Math.min(1, ((p.done.cocukla ?? 0) - (pass.start.done.cocukla ?? 0)) / days);
+  y.taught = ATTRS.map((a): [Attr, number] => [a, ((learnt(p, a) - (pass.start.learnt[a] ?? 0)) / days / quick(p)) * (p.career.job ? 0.5 : 0.9)]).filter(([, v]) => v > 0.05);
+  y.warm = w.npcs.map((n): [string, number] => [n.id, ((n.rel.player ?? 0) - (pass.start.rel[n.id] ?? 0)) / days]).filter(([, v]) => v > 0.01);
+  y.shop = structuredClone((p.shop?.log ?? []).filter((q) => q.d >= dayOf(pass.from)));
+  for (const q of [...p.phone.meets]) callOff(w, q.who);
+  p.phone.gig = null;
+  p.errand = null;
+  w.convo = null;
+  w.chats = [];
+  w.paper = m;
+  Object.assign(p, { seat: null, on: null, mx: 0, my: 0, moving: false });
+}
+/** Five minutes of it. */
+export function paperStep(w: World, y: Paper, pass: Pass): void {
+  if (!y.on) begin(w, y, pass);
+  const p = w.player;
+  w.tick += 5 * TPM - (w.tick % (5 * TPM));
+  const m = minuteOf(w),
+    tod = todOf(m),
+    day = dayOf(m);
+  Object.assign(p, { hunger: 22, energy: Math.min(82, p.care?.night ?? 82), sleepUntil: 0, cold: 0 });
+  // whatever would have taken an hour has taken it; whoever has been carried off comes back to the days themselves
+  if (p.held && ["hekim", "cocuk", "mesai", "ders", "sinav", "ev"].includes(p.held)) p.held = null;
+  if (p.held) return;
+  paperMinute(w, m);
+  rentMinute(w, m);
+  if (tod === hm(10) || tod === hm(17)) affairs(w, m);
+  if (tod === hm(5)) shiftOnPaper(w);
+  if (tod === hm(18) && !p.career.at) risesOnPaper(w);
+  if (!p.career.at) lessonOnPaper(w, m);
+  shopOnPaper(w, m, y.shop);
+  if (tod === hm(21)) {
+    for (const [k, v] of y.day) {
+      const by = r2(v * (0.8 + hash(w.seed, day, 6101 + OWN.indexOf(k)) * 0.4));
+      if (by > 0) p.money = r2(p.money + by);
+      else {
+        const pay = Math.min(-by, r2(p.money + p.fin.bank)),
+          pocket = Math.min(p.money, pay);
+        p.money = r2(p.money - pocket);
+        p.fin.bank = r2(p.fin.bank - (pay - pocket));
+      }
+      watch.purse?.(k, by);
+    }
+    // nobody carries a year about in their pocket
+    if (p.money > 600 && !p.fin.icra) {
+      p.fin.bank = r2(p.fin.bank + p.money - 150);
+      p.money = 150;
+    }
+    if (hash(w.seed, day, 6111) < y.work) {
+      (pass.days.is ??= []).push(day);
+    }
+    if (hash(w.seed, day, 6112) < y.sport) (pass.days.spor ??= []).push(day);
+    for (const [a, v] of y.taught) train(w, a, v);
+    // the closer two people are, the less a glass of tea adds
+    for (const [id, v] of y.warm) {
+      const n = w.npcs.find((q) => q.id === id);
+      if (n) n.rel.player = Math.min(100, (n.rel.player ?? 0) + v * Math.max(0, 1 - (n.rel.player ?? 0) / 100));
+    }
+    if (p.stats.saglik < topHealth(ageOf(w)) - 4) bump(p, "saglik", 0.5);
+    p.done.restDay = day;
+    p.house.dirt = Math.min(p.house.dirt ?? 0, 30);
+    const love = p.love.who ? p.met[p.love.who] : undefined;
+    if (love) love.day = day;
+    if (hash(w.seed, day, 6113) < y.kids) for (const k of p.love.kids) k.f.gun = day;
+  }
+}
+
+/** What nobody else can answer for: a name, a school, a judge, a suitcase, a secret, a sign from the body, a chair that is empty, an examination. */
+const MUST = new Set(["isim", "okul", "yol", "velayet", "cubuk", "vasiyet", "dustu", "cenaze"]);
+const HEAVY = new Set(["son", "kavga", "polis", "hastane", "mahkeme", "asker", "ev", "isten", "borc", "okul", "hal"]);
+/** Of what has come up in these five minutes, what is put to the player; the rest is dealt with here. */
+export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
+  const p = w.player,
+    at = p.career.at,
+    m = minuteOf(w),
+    out = stops.filter((s) => !s.ask && HEAVY.has(s.k));
+  // the last lira has been spent: the days are lived again from here
+  if (p.money + p.fin.bank < 5 && !out.length) out.push({ k: "hal", m, text: `Paran bitti: ${tl(p.money + p.fin.bank)}. Yılın gerisi böyle geçmez.` });
+  if (!at) return out;
+  const id = (at.what ?? "").split(":"),
+    own = at.k === "sinav" || at.k === "terfi" || at.k === "zam" || at.id === "sir" || at.id === "dugun" || MUST.has(id.at(-1)!) || MUST.has(id[0]) || (at.id === "beden" && id[0] === "is"),
+    // of the small things, one in a while: more would be the year itself
+    some = y.asked < 5 && m - y.from > (y.asked + 1) * 48 * DAY && hash(w.seed, dayOf(m), 6121) < 0.4 && !p.routine.quiet.includes("aile");
+  if (own || some) {
+    if (!own) y.asked++;
+    const v = momentView(w);
+    if (v) return [...out, { k: at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : "aile", m, text: v.text, ask: true }];
+  }
+  const v = momentView(w),
+    said = momentAct(w, quietWay(w));
+  if (v && said) y.said.push({ m, text: v.text, w: at.id === "cocuk" ? 3 : at.id === "ara" || at.id === "es" ? 2 : 1 });
+  if (y.said.length > 60) y.said.splice(0, 20);
+  return out;
+}
+/** Two or three things of the year that nobody was asked about, for the telling: a month, and what came up in it. */
+export function ofTheYear(w: World, y: Paper): string[] {
+  const names = ["Ocakta", "Şubatta", "Martta", "Nisanda", "Mayısta", "Haziranda", "Temmuzda", "Ağustosta", "Eylülde", "Ekimde", "Kasımda", "Aralıkta"],
+    list = [...y.said].sort((a, b) => b.w - a.w || hash(w.seed, a.m, 6131) - hash(w.seed, b.m, 6131)).slice(0, 2).sort((a, b) => a.m - b.m);
+  return list.map((q) => `${names[dateOf(q.m).mo - 1]}: ${q.text}`);
+}

@@ -1,3 +1,4 @@
+import { bodyLines } from "./clinic.ts";
 import { REAR, buildingById, homeName, homeOfTier } from "../world/map.ts";
 import { homeComfort, packUp } from "./house.ts";
 import type { Love, Npc, World } from "../core/types.ts";
@@ -638,7 +639,7 @@ export function lifeView(w: World, svc: string): View {
         ["İş", [p.career.job ? `${rungOf(p.career).title}, ${postOf(p.career.job.post).name}` : "", p.shop ? shopName(p.shop) : "", p.biz ? TRADES[p.biz.kind].label : "", p.career.pension ? "emekli" : ""].filter(Boolean).join(" · ") || "yok"],
         ...(p.career.first ? [["Sigorta günü", `${count(p.career.days)}${p.career.days < PENSION.days ? ` / ${count(PENSION.days)}` : ""}`] as [string, string]] : []),
       ],
-      groups: [heatGroup(w, m), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
+      groups: [heatGroup(w, m), ...(p.care ? [{ title: "Beden", lines: bodyLines(w), actions: [] }] : []), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
     };
   }
   if (svc === "emlak") {

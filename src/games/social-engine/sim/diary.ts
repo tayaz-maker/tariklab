@@ -11,7 +11,7 @@ import { hash } from "../core/rng.ts";
 import { ATTR_LABELS } from "./rpg.ts";
 import { shopName } from "./shop.ts";
 import { bondWord } from "./memory.ts";
-import type { Pass } from "./pass.ts";
+import { yearSaid, type Pass } from "./pass.ts";
 import type { Attr } from "../core/types.ts";
 
 const NUM = ["sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on"];
@@ -110,11 +110,12 @@ export function tell(w: World, pass: Pass): string[] {
   if (health <= -10) out.push("Bedenin bu tempoyu sevmedi; sağlığın geriledi.");
   else if (mood <= -12) out.push(pick(6, ["Ama içindeki ışık biraz kısıldı; moralin düştü.", "Günler geçti geçmesine de keyfin kaçtı."]));
   else if (mood >= 12) out.push(pick(7, ["Moralin yerine geldi.", "Aynaya bakınca biraz daha az yabancı biri gördün."]));
+  if (pass.paper?.on) out.push(...yearSaid(w, pass));
   // ---- the street
   const dull = /tuttu\.$|vapuru|Seviye \d|: [^ ]+ \d+ oldu|yağmur|kar (başladı|dindi)|pazarı (kuruldu|toplanıyor)|kedilere mama|yine ortalarda|ulaştırdı|kürüyor|Kira günü|Ayın biri/i,
     own = pass.news.filter((q) => q.text.includes(p.name) && !dull.test(q.text)),
     others = pass.news.filter((q) => !q.text.includes(p.name) && !dull.test(q.text));
-  for (const f of [own.at(-1), others.at(-1), long >= 5 * DAY ? others[Math.floor(others.length / 2)] : undefined]) {
+  for (const f of pass.paper?.on ? [] : [own.at(-1), others.at(-1), long >= 5 * DAY ? others[Math.floor(others.length / 2)] : undefined]) {
     if (!f || out.some((q) => q.includes(f.text))) continue;
     out.push(`${long >= 2 * DAY ? `${DAY_NAMES[dowOf(f.m)]}: ` : "Mahallede: "}${f.text}`);
     if (out.length >= 7) break;

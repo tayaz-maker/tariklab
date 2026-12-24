@@ -4,8 +4,8 @@ import { openingMinute } from "./opening.ts";
 import { isWinter } from "../core/season.ts";
 import type { World } from "../core/types.ts";
 import { TPM, minuteOf, todOf, dayOf, hm } from "../core/time.ts";
-import { rnd, rint } from "../core/rng.ts";
-import { chatMinute, isRaining, npcMinute, npcTick, say, walkers } from "./npc.ts";
+import { hash, hashStr, rnd, rint } from "../core/rng.ts";
+import { chatMinute, isRaining, npcMinute, npcTick, say, till, walkers } from "./npc.ts";
 import { ferryMinute } from "./ferry.ts";
 import { playerMinute, playerTick } from "./player.ts";
 import { catMinute, catTick } from "./cats.ts";
@@ -36,6 +36,8 @@ import { doorMinute, ordersMinute } from "./orders.ts";
 import { familyMinute } from "./family.ts";
 import { folkTick, householdMinute } from "./household.ts";
 import { weddingMinute } from "./wedding.ts";
+import { careMinute } from "./clinic.ts";
+import { allHere } from "../core/late.ts";
 import { childMinute, kidTick } from "./child.ts";
 
 export function rollWeather(w: World, m: number): void {
@@ -52,6 +54,7 @@ export function rollWeather(w: World, m: number): void {
 /** Advance the world by one tick (50 ms at 1× speed, three seconds of game time). */
 export function step(w: World): void {
   if (w.over) return; // a life that has ended does not go on
+  if (w.paper) wakeStreet(w);
   if (w.player.routine.on) routineTick(w);
   w.tick++;
   furnish(w);
@@ -110,6 +113,7 @@ function minute(w: World): void {
   householdMinute(w, m);
   weddingMinute(w, m);
   childMinute(w, m);
+  if (allHere()) careMinute(w, m); // the street behind the title is nobody's body yet
   wheelsMinute(w, m);
   houseMinute(w, m);
   crewMinute(w, m);
@@ -120,6 +124,41 @@ function minute(w: World): void {
   goalsMinute(w, m);
 }
 
+/** The same for days that are only told of (sim/years.ts): everything with a date of its own, and nothing that walks. */
+export function paperMinute(w: World, m: number): void {
+  const tod = todOf(m);
+  if (tod === 0) {
+    rollWeather(w, m);
+    w.player.law.heat = Math.max(0, w.player.law.heat - 1);
+    w.player.body.alkol = 0;
+  }
+  marketMinute(w, m);
+  financeMinute(w, m);
+  lifeMinute(w, m);
+  winterMinute(w, m);
+  careerMinute(w, m);
+  schoolMinute(w, m);
+  serviceMinute(w, m);
+  estateMinute(w, m);
+  familyMinute(w, m);
+  householdMinute(w, m);
+  childMinute(w, m);
+  careMinute(w, m);
+  wheelsMinute(w, m);
+  houseMinute(w, m);
+}
+/** The morning after a year that was told: everybody at their own door, as on any other. */
+function wakeStreet(w: World): void {
+  const m = minuteOf(w);
+  delete w.paper;
+  Object.assign(w, { chats: [], convo: null, spots: {} });
+  for (const n of w.npcs) {
+    Object.assign(n, { x: 0, y: 0, hidden: n.home, path: [], pi: 0, goal: null, commuted: -1, mealDay: -1, mealMask: 0, hunger: 26 + (n.hunger % 9) });
+    n.act = till("sleep", m + 1 + Math.floor(hash(w.seed, hashStr(n.id), dayOf(m)) * 24));
+    n.tram = undefined;
+    n.rides = undefined;
+  }
+}
 export function stepMany(w: World, ticks: number): void {
   for (let i = 0; i < ticks; i++) step(w);
 }

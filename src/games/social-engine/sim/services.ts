@@ -14,6 +14,7 @@ import { cornerAct, cornerView } from "./crew.ts";
 import { minuteOf } from "../core/time.ts";
 import { yerAct, yerView } from "./shop.ts";
 import { childView, doWith, type Doing } from "./child.ts";
+import { clinicAct, clinicView } from "./clinic.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -33,6 +34,7 @@ export function serviceView(w: World, id: string): View {
   if (LEISURE.has(id)) return leisureView(w);
   if (ROAD.has(id)) return roadView(w, id);
   if (id === "kose") return cornerView(w);
+  if (id === "saglik") return clinicView(w);
   if (id === "mobilya") return houseView(w);
   if (WEAR.has(id)) return wearView(w, id);
   return CRIME.has(id) ? crimeView(w, id) : MONEY.has(id) ? financeView(w, id) : LIFE.has(id) ? lifeView(w, id) : nightView(w, id);
@@ -56,6 +58,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (LEISURE.has(id)) return leisureAct(w, action);
   if (ROAD.has(id)) return roadAct(w, id, action);
   if (id === "kose") return cornerAct(w, action);
+  if (id === "saglik") return clinicAct(w, action);
   if (id === "mobilya") return shopOpen(minuteOf(w)) ? order(w, action.replace("esya:", "")) : "Kapalı.";
   if (WEAR.has(id)) return wearAct(w, id, action);
   return CRIME.has(id) ? crimeAct(w, id, action) : MONEY.has(id) ? financeAct(w, id, action, amount) : LIFE.has(id) ? lifeAct(w, id, action, amount) : nightAct(w, id, action, amount);
