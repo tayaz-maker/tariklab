@@ -596,7 +596,7 @@ devam edebiliriz." D10 kapısı kapanmadan W1 başlamaz.
 
 **Yapıldı, canlıda (25 Aralık 2026, PR #545).** Aşağıda sahibinin sözü olduğu gibi durur; nasıl yapıldığı ve yaparken verilen kararlar her bölümün altındadır. Kodun notları HANDOFF.md "E1" bölümünde, sayılar BALANCE.md "Ömür" bölümünde.
 
-**Sonuç (E1):** 594 sınamanın hepsi geçti; üç tarayıcıda 942 bakışta sorun yok; en geniş harfle en kötü üç hayatta 4340 bakışta sorun yok; 312 izlenen hayatta kaçan haber yok. Dört yolun ömrü (200'er tohum): dikkatli 87,4, sıradan 77,8, bağımlı 49,1, suçlu 46,9; ülkenin ortalaması 79,9.
+**Sonuç (E1):** 594 sınamanın hepsi geçti; üç tarayıcıda 942 bakışta sorun yok; en geniş harfle en kötü üç hayatta 4330 bakışta sorun yok; 312 izlenen hayatta kaçan haber yok. Dört yolun ömrü (200'er tohum): dikkatli 87,4, sıradan 77,8, bağımlı 49,1, suçlu 46,9; ülkenin ortalaması 79,9.
 
 ### E1-A Ölmek için yaşlanmak gerekmez
 
