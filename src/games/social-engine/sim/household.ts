@@ -17,6 +17,7 @@ import { atHome } from "./house.ts";
 import { dirtOf } from "./orders.ts";
 import { rumour } from "./gossip.ts";
 import { fromPurse } from "./estate.ts";
+import { monthOf } from "./bills.ts";
 import { CARE, type Care } from "../world/kids.ts";
 import { ageOf, careWhy, homeForKids, isKid, kidAt, kidLook, kidsIn, minor, nameOfKid, setCare, speakToKid } from "./child.ts";
 import type { View } from "./career.ts";
@@ -205,9 +206,10 @@ export function speakTo(w: World, id: string): string {
 
 // ---- a flatmate ------------------------------------------------------------------------------------------------------------------------------
 const HALF = 0.5;
-/** Their share of the light, the water and the gas; and what an evening out for two comes to. */
-export const METERS = 35,
-  EVENING = 95;
+/** What an evening out for two comes to. */
+export const EVENING = 95;
+/** Their share of the light, the water and the line, as the meters turn just now. */
+export const metersOf = (w: World): number => r2((monthOf(w, "el") + monthOf(w, "su") + monthOf(w, "net")) * HALF);
 /** Why nobody can move in just now, or "". */
 export function mateWhy(w: World): string {
   const p = w.player;
@@ -261,7 +263,7 @@ export function mateRent(w: World): void {
     o = p.ortak;
   if (!o) return;
   const q = mateOfFlat(o.id);
-  o.owed = r2(o.owed + halfRent(w) + METERS);
+  o.owed = r2(o.owed + halfRent(w) + metersOf(w));
   if (rnd2(w) < q.pay) collect(w, o, o.owed);
   else if (rnd2(w) < 0.6) collect(w, o, Math.round(o.owed * 0.5));
 }

@@ -108,7 +108,7 @@ export const FALL: Record<number, number> = { 479: 0.15, 482: 0.07 };
 
 // ---- a month ------------------------------------------------------------------------------------------------------------------------------------------------------
 /** Still as many lira, and a little less for them. */
-function fade(w: World, k: number): void {
+export function fade(w: World, k: number): void {
   const p = w.player,
     f = p.fin,
     s = p.shop,
@@ -155,7 +155,7 @@ function fade(w: World, k: number): void {
     less(f.card, "limit", "open", "owed", "min");
     f.card.taksit.forEach((q) => less(q, "sum"));
   }
-  less(f.bes, "ay", "mine", "state", "fund");
+  less(f.bes, "mine", "state", "fund"); // what is put in every month goes up with prices: it says so in the contract
   less(f.coin, "cost");
   p.bills?.due.forEach((q) => less(q, "sum"));
   less(p.crew, "kasa");

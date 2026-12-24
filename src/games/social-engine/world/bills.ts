@@ -63,7 +63,7 @@ export const GUN = {
   davet: ["{n} çayını koydu, sesini alçalttı: \"Altın günü kuruyoruz. On kişiyiz, ayda bir çeyrek. Sırası gelen dokuz çeyreği alır. Sen de gir, elin para tutsun.\"", "\"Bankaya güven, bize de güven,\" dedi {n}. \"Ayda bir çeyrek getirirsin, bir ay dokuzunu birden alırsın. Böreği ben yapıyorum.\""],
   girdi: "Kura çekildi. Sana {k}. ay çıktı. {n} kâğıdı katlayıp tuzluğun altına koydu; resmî yer orası.",
   hayir: "\"Olsun,\" dedi {n}. \"Kapı açık. Börek kapalı.\"",
-  gunu: ["Bugün gün {n} evinde, saat üçte. Çeyreğini unutma.", "Gün {n} evinde. Üçte. Kısır var diyorlar, gelen çoğu ondan geliyor."],
+  gunu: ["Bugün gün {nin} evinde, saat üçte. Çeyreğini unutma.", "Gün {nin} evinde. Üçte. Kısır var diyorlar, gelenlerin çoğu ona geliyor."],
   oturdu: ["Dört tabak geldi, üçü boş gitti. {laf}", "Çay üç kere tazelendi, konu beş kere. {laf}", "Börek sıcaktı, laf daha sıcak. {laf}"],
   sira: ["Sıra sendeydi. Dokuz çeyrek bir keseye girdi, kese de çekmecene. Evin bir saat sekiz kişi gürültüsü çekti, sonra çok sessiz oldu.", "Senin günün. Kısır az tuzluydu, kimse söylemedi, herkes tuz istedi. Dokuz çeyrek masada bir yıldız gibi duruyordu."],
   yok: "Çeyreğini gönderemedin. {n} \"olur,\" dedi, defterine bir çizgi çekti.",

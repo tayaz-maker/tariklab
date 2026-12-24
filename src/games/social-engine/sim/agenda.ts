@@ -28,6 +28,8 @@ import { feastFrom } from "../core/season.ts";
 import { kidDates } from "./child.ts";
 import { visits } from "./clinic.ts";
 import { roofDates } from "./dues.ts";
+import { billDates } from "./bills.ts";
+import { gunDate } from "./nest.ts";
 
 const who = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
 const like = (n: Npc, v: number): void => void (n.rel.player = Math.max(-100, Math.min(100, (n.rel.player ?? 0) + v)));
@@ -271,6 +273,9 @@ export function agenda(w: World, days = 31): Entry[] {
   if (p.rent.owed) add("kiraborc", m, "para", "Kira borcu", `${tl(p.rent.owed)} · ${who(w, LANDLORD)?.title ?? ""} bekliyor`, { heavy: true });
   if (p.home.rent) add("kira", p.rent.due, "para", "Kira günü", tl(p.home.rent), { heavy: p.money + f.bank < p.home.rent });
   for (const q of roofDates(w)) add(q.id, Math.max(m, q.m), q.id === "yil" ? "koltuk" : "anahtar", q.title, q.note, { heavy: q.heavy });
+  for (const q of billDates(w)) add(q.id, Math.max(m, q.m), q.id === "ekstre" ? "atm" : "para", q.title, q.note, { heavy: q.heavy });
+  const gun = gunDate(w);
+  if (gun) add("gun", gun.m, "cay", "Altın günü", gun.note);
   if (f.loan) add("kredi", f.loan.nextDue, "atm", "Kredi taksiti", `${tl(f.loan.instalment)} · bankadan çekilir`, { heavy: f.bank < f.loan.instalment });
   if (f.mortgage) add("konut", f.mortgage.nextDue, "atm", "Konut kredisi taksiti", `${tl(f.mortgage.instalment)} · bankadan çekilir`, { heavy: f.bank < f.mortgage.instalment });
   for (const x of ph.ious) add(`borc:${x.who}`, Math.max(m, x.due), "para", x.v > 0 ? `${who(w, x.who)?.title ?? "Biri"} borcunu getirecek` : `${who(w, x.who)?.title ?? "Birine"} · borcun`, tl(Math.abs(x.v)), { heavy: x.v < 0 });

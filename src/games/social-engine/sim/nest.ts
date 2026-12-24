@@ -8,6 +8,7 @@ import { DAY, dateOf, dayOf, dowOf, hm, minuteOf, nextMonthStart, todOf } from "
 import { hash, hashStr } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { monthNo } from "../core/prices.ts";
+import { genitive } from "../core/suffix.ts";
 import { COIN, GUN, NEST } from "../world/bills.ts";
 import { WOMEN } from "../world/people.ts";
 import { billsOf } from "./bills.ts";
@@ -57,6 +58,7 @@ export function startBes(w: World, ay: number): string {
   const f = w.player.fin;
   if (f.bes) {
     f.bes.ay = ay;
+    if (ay && f.bes.geri !== undefined && minuteOf(w) >= f.bes.geri) delete f.bes.geri; // one's own sum from now on
     return ay ? `Artık ayda ${tl(ay)}. Emeklilik bunu duyunca bir adım yaklaştı, küçük bir adım.` : "Ödemeye ara verdin. İçindeki orada durur, büyür; sen de.";
   }
   f.bes = { ay, mine: 0, state: 0, fund: 0, since: minuteOf(w) };
@@ -87,6 +89,8 @@ function besMonth(w: World, m: number): void {
   }
   const q = f.bes;
   if (!q) return;
+  // what a workplace began is three per cent of the wage, whatever the wage is by now; without one it rests
+  if (q.geri !== undefined && q.ay) q.ay = onPayroll(w.player) ? r2(w.player.career.job!.pay * 0.03) : 0;
   // the fund: some of it lent, some of it in gold and shares; a little less than a deposit makes, and it goes up and down
   q.fund = r2(q.fund * (1 + (w.eco.faiz * 0.0092) / 12 + (hash(w.seed, dayOf(m), 7831) - 0.5) * 0.03));
   if (q.ay && f.bank + w.player.money >= q.ay + 40 && fromPurse(w, q.ay, "birikim")) {
@@ -132,6 +136,12 @@ const nextSunday = (m: number): number => {
   while (dowOf(d * DAY) !== 6) d++;
   return d * DAY + hm(15);
 };
+/** The next of them, for whoever keeps an agenda. */
+export function gunDate(w: World): { m: number; note: string } | null {
+  const g = w.player.bills?.gun,
+    host = hostOf(w);
+  return g ? { m: g.next, note: host === "sen" ? "bu ay sende" : `${genitive(sender(w, host))} evinde · bir çeyrek` } : null;
+}
 /** Whose turn it is this time. */
 export function hostOf(w: World): string {
   const g = w.player.bills?.gun;
@@ -160,7 +170,7 @@ function dayOfGold(w: World, m: number): void {
   if (m >= g.next - 6 * 60 && !p.done[`gun:${g.next}`]) {
     p.done[`gun:${g.next}`] = 1;
     const host = hostOf(w);
-    text(w, g.by, host === "sen" ? "Bugün gün sende, saat üçte. Kısırı tuzsuz yapma, sonra konuşuyorlar." : one(w, GUN.gunu, 1).replace("{n}", sender(w, host)), { read: true });
+    text(w, g.by, host === "sen" ? "Bugün gün sende, saat üçte. Kısırı tuzsuz yapma, sonra konuşuyorlar." : one(w, GUN.gunu, 1).replace("{nin}", genitive(sender(w, host))), { read: true });
   }
   if (m < g.next) return;
   delete p.done[`gun:${g.next}`];
@@ -262,8 +272,8 @@ export function leaveGun(w: World): string {
 
 // ---- the coin with no other side ------------------------------------------------------------------------------------------------------------------------
 /** The first of November 2017, and the morning the exchange did not open. */
-export const COIN_FROM = 197,
-  COIN_FELL = 1464;
+export const COIN_FROM = 197;
+export const COIN_FELL = 1464;
 /** What one of them costs in dollars. Between the ends of two months it goes from the one to the other and shakes on the way; after the last
  *  month anybody knows it goes on by itself, the same way for the same life. */
 export function coinUsd(w: World, m: number): number {

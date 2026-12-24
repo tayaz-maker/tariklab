@@ -8,7 +8,7 @@ import { faceLook, portrait } from "../render/folk.ts";
 import { houseOf, townOf, type KinWho } from "../world/kin.ts";
 import { LISTS, PLAN, PLAN_NAMES, type PlanKey } from "../world/wedding.ts";
 import { ageNow, askHome, coinOf, goHome, invite, inviteWhy, kinName, payHome, ringHome, said, sendHome, tripFare, tripWhy } from "../sim/family.ts";
-import { EVENING, eveningOut, halfRent, joinPurses, mateLook, mateOfFlat, mateOut, mateWhy, METERS, moveMateIn, seekers, workWord } from "../sim/household.ts";
+import { EVENING, eveningOut, halfRent, joinPurses, mateLook, mateOfFlat, mateOut, mateWhy, metersOf, moveMateIn, seekers, workWord } from "../sim/household.ts";
 import { MEETINGS, arrange, choose, hennaNight, inLaw, meetWhy, placeOf, planOf, reckon, type Meeting } from "../sim/wedding.ts";
 import { homePic } from "./scene.ts";
 import { esc } from "./esc.ts";
@@ -80,7 +80,7 @@ function inside(w: World, act: Act, rows: Rows): string {
   if (o) {
     const q = mateOfFlat(o.id);
     out.push(`<h4>Ev arkadaşın</h4><div class="ph-job on"><div class="mk-kisi">${face(q.id, mateLook(q))}<div><b>${esc(q.name)}</b><small>${q.age} yaşında · ${esc(q.job)}</small>${bar(o.mood)}<small>${o.mood >= 70 ? "aynı dizide ağlıyorsunuz" : o.mood >= 45 ? "geçiniyorsunuz" : o.mood >= 22 ? "kapılar biraz sert" : "raflar ayrılmış"}</small></div></div></div>
-      ${rows([["Payı", `${tl(halfRent(w))} + ${tl(METERS)} fatura`], ["Borcu", tl(o.owed)], ["Birlikte", `${ablative(dateText(o.since, false))} beri`]])}
+      ${rows([["Payı", `${tl(halfRent(w))} + ${tl(metersOf(w))} fatura`], ["Borcu", tl(o.owed)], ["Birlikte", `${ablative(dateText(o.since, false))} beri`]])}
       ${o.f.cik ? `<p class="ph-none">${esc(dateText(o.f.cik, false))} günü çıkıyor.</p>` : twice(act, "ortakcik", "Çıkmasını iste")}`);
   } else if (l.stage !== 4) {
     const why = mateWhy(w);

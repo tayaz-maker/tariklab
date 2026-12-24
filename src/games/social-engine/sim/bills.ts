@@ -189,6 +189,24 @@ function clubs(w: World, m: number): void {
   }
 }
 
+/** The last days there are, for whoever keeps an agenda: of each bill, of a cut that is coming, and of a statement. */
+export function billDates(w: World): { id: string; m: number; title: string; note: string; heavy: boolean }[] {
+  const p = w.player,
+    b = p.bills,
+    c = p.fin.card,
+    have = r2(p.money + p.fin.bank),
+    out: { id: string; m: number; title: string; note: string; heavy: boolean }[] = [];
+  for (const k of ["el", "su", "net"] as const) {
+    const q = b?.due.find((x) => x.k === k);
+    if (!b || !q) continue;
+    const sum = owedFor(w, k);
+    if (b.cut[k] !== undefined) out.push({ id: `fatura:${k}`, m: minuteOf(w), title: `${NAMES[k]} kesik`, note: `açılması ${tl(sum)}`, heavy: true });
+    else out.push({ id: `fatura:${k}`, m: q.late ? q.by + PATIENCE * DAY : q.by, title: q.late ? `${NAMES[k]} kesilecek` : `${NAMES[k]} faturası`, note: `${tl(sum)} · ${b.auto && !q.late ? "bankadan çekilir" : "Telefon › Bankam"}`, heavy: !!q.late || !b.auto || have < sum });
+  }
+  if (c?.by && c.owed) out.push({ id: "ekstre", m: c.by, title: "Kart ekstresi", note: `${tl(c.owed)} · en az ${tl(Math.min(c.min, c.owed))}`, heavy: b?.auto === false || have < c.min });
+  return out;
+}
+
 /** Once a minute; what it does is a few times a day. */
 export function billsMinute(w: World, m: number): void {
   const tod = todOf(m);
