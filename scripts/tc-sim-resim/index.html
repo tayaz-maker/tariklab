@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>TC SIM product pictures</title>
+<style>html,body{margin:0;background:#101920}canvas{display:block}</style>
+<script type="module">
+import { urunler, sahneKur } from "./urunler.js";
+const kok = new URLSearchParams(location.search).get("kok") || "/public";
+const T = await import(new URLSearchParams(location.search).get("three") || "/node_modules/three/build/three.module.js");
+const s = await sahneKur(T, kok); document.body.append(s.canvas);
+window.adlar = Object.keys(urunler); window.cek = (ad) => s.cek(ad); window.hazir = 1;
+</script>

@@ -21,9 +21,11 @@ try {for(const width of [390,1280]) {
  await page.locator('p:visible').filter({hasText:'31,5 → 32,7 ₺'}).first().waitFor();
  if(width===390)await page.getByRole('button',{name:'Dziennik',exact:true}).click();
  await page.reload({waitUntil:'networkidle'});await page.getByRole('heading',{name:'Kasa',exact:true}).waitFor();const after=await save();assert.equal(after.player.name,'Flow QA');assert.ok(after.player.bank>=2000);assert.ok(after.logs.some(l=>l.text==='Kasaya 2.000 ₺ indi. Sokak bunu gasp etmez.'));assert.ok(after.logs.some(l=>l.text===originalLog));assert.ok(after.logs.some(l=>l.text===decimalLog));
+ // Below 1180 px the save slots and the languages stand in the details panel.
+ if(width<1180)await page.getByRole('button',{name:'Szczegóły',exact:true}).click();
  const slots=page.getByRole('button',{name:/^Slot 1$/}).first();await slots.click();const dialog=page.getByRole('dialog');await dialog.getByRole('heading',{name:'Trzy miejsca zapisu'}).waitFor();assert.ok((await dialog.innerText()).includes('Puste miejsce'));await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
  for(const [lang,title] of [['TR','Kasa'],['EN','Bank'],['PL','Kasa']]){await page.getByRole('button',{name:lang,exact:true}).click();await page.getByRole('heading',{name:title,exact:true}).waitFor();assert.equal(await page.evaluate(()=>document.documentElement.lang),lang.toLowerCase());}
- await page.getByRole('button',{name:'Szczegóły',exact:true}).click();
+ if(width>=1180)await page.getByRole('button',{name:'Szczegóły',exact:true}).click();
  await page.getByRole('button',{name:'Jak grać',exact:true}).click();await page.getByRole('dialog').getByRole('heading',{name:'Cel',exact:true}).waitFor();await page.keyboard.press('Escape');
  assert.ok((await page.evaluate(()=>document.documentElement.scrollWidth))<=width);assert.deepEqual(errors,[]);await context.close();console.log(JSON.stringify({width,deposit:true,reload:true,slots:true,languageSwitch:true,help:true,errors}));
 }}finally{await browser.close()}

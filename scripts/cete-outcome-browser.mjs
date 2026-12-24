@@ -25,7 +25,13 @@ try {
     await waitForHttp(base, { timeoutMs: 90000, stopped: () => server.exitCode !== null || server.signalCode !== null });
   }
   browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ["--no-sandbox"] });
-  for (const lang of ["tr", "en", "pl"]) for (const width of [1440, 390, 320]) for (const reducedMotion of ["no-preference", "reduce"]) {
+  // Two pages side by side: most of the matrix is waiting for the receipt, and the workflow step has five minutes
+  // for the source and the built site together. Every cell still makes every check.
+  const cells = ["tr", "en", "pl"].flatMap((lang) => [1440, 390, 320].flatMap((width) => ["no-preference", "reduce"].map((reducedMotion) => ({ lang, width, reducedMotion }))));
+  const cellCount = cells.length;
+  let first = true;
+  const matrix = async () => { for (let cell = cells.shift(); cell; cell = cells.shift()) {
+    const { lang, width, reducedMotion } = cell;
     const tag = `${lang}-${width}-${reducedMotion}`;
     const context = await browser.newContext({ viewport: { width, height: width === 1440 ? 900 : 844 }, reducedMotion });
     const player = hydratePlayer({ name: "Outcome Test", neighborhood: "eyup", level: 20, energy: 150, cash: 10000, jobsDone: 0, contractId: "c101", contractGun: 1, tutorialStep: 4, streakDay: "2026-10-04" });
@@ -38,16 +44,29 @@ try {
         localStorage.setItem("tariklab.language", lang);
         sessionStorage.setItem("outcome-seeded", "1");
       }
+      // The game's clock ticks every two seconds and has income and losses of its own. Keep the save written
+      // just before the job and the one written by the job, so a tick can never stand between the two.
+      window.__saves = { last: null, job: null };
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === "tariklab::cete:1") {
+          const now = JSON.parse(value).state.player, saves = window.__saves;
+          if (saves.last && now.jobsDone === saves.last.jobsDone + 1) saves.job ??= { before: saves.last, after: now };
+          saves.last = now;
+        }
+        return write.call(this, key, value);
+      };
       let seed = 77;
       Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296) * 0.1;
     }, { fixture, lang });
     const page = await context.newPage();
     const errors = [];
-    if (!results.length) page.on("response", (response) => {
+    if (first) page.on("response", (response) => {
       if (/\/assets\/game-shell-[^/]+\.js$/.test(response.url())) {
         responseReads.push(response.body().then((bytes) => servedBundles.push({ url: response.url(), sha256: createHash("sha256").update(bytes).digest("hex") })));
       }
     });
+    first = false;
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     await page.goto(`${base}/cete-savaslari?sekme=icraat`, { waitUntil: "networkidle" });
@@ -62,12 +81,16 @@ try {
     const focusSteal = await page.evaluate(() => !!document.activeElement?.closest("[data-outcome-moment]"));
     assert.equal(focusSteal, false, "focus remains on decision");
     await moment.hover(); // Freeze auto-dismiss while inspecting the receipt.
-    const after = await readSave(page);
+    const job = await page.evaluate(() => window.__saves.job);
+    assert.ok(job, "the job is written to the save");
+    const { after } = job;
+    assert.equal(job.before.jobsDone, before.jobsDone);
     assert.equal(after.jobsDone, before.jobsDone + 1);
     assert.equal(after.contractId, null);
+    assert.equal((await readSave(page)).jobsDone, after.jobsDone, "the save keeps the job");
     const display = await moment.locator("dd").allTextContents();
     const signed = (n) => `${n > 0 ? "+" : ""}${new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(n)}`;
-    assert.deepEqual(display, [`${signed(after.cash - before.cash)} ₺`, signed(after.itibar - before.itibar), signed(after.isi - before.isi)]);
+    assert.deepEqual(display, [`${signed(after.cash - job.before.cash)} ₺`, signed(after.itibar - job.before.itibar), signed(after.isi - job.before.isi)]);
     const geometry = await moment.evaluate((el) => {
       const r = el.getBoundingClientRect();
       return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, docWidth: document.documentElement.scrollWidth, width: innerWidth, canvas: el.querySelectorAll("canvas, img, audio, video").length,
@@ -90,11 +113,19 @@ try {
     // Same ordinary job after the contract is closed: no milestone or repeat.
     await action.click();
     assert.equal(await moment.count(), 0, "ordinary repetition suppressed");
-    const saved = await readSave(page);
-    await page.reload({ waitUntil: "networkidle" });
-    await action.waitFor();
-    assert.equal(await moment.count(), 0, "reload does not replay");
-    const restored = await readSave(page);
+    // Compare the same minute of the game: on a slow machine its clock can go on before the page is read, so
+    // load again until it has not. The comparison itself stays exact.
+    const minute = (p) => `${p.gun}:${p.saat}:${p.dakika}`;
+    let saved, restored;
+    for (let i = 0; i < 6; i++) {
+      saved = await readSave(page);
+      await page.reload({ waitUntil: "networkidle" });
+      await action.waitFor();
+      assert.equal(await moment.count(), 0, "reload does not replay");
+      restored = await readSave(page);
+      if (minute(restored) === minute(saved)) break;
+    }
+    assert.equal(minute(restored), minute(saved), "a reload is read within the same minute");
     assert.equal(restored.jobsDone, saved.jobsDone);
     assert.equal(restored.contractId, null);
     assert.equal(restored.cash, saved.cash);
@@ -102,7 +133,9 @@ try {
     assert.deepEqual(errors, []);
     results.push({ tag, ok: true, deltas: display, geometry, saveReload: true, noReplay: true, focusRestored: true, errors });
     await context.close();
-  }
+  } };
+  await Promise.all([matrix(), matrix()]);
+  assert.equal(results.length, cellCount, "every language, width and motion setting was checked");
   // Unfocused normal motion exits in 2.2s; reduced motion stays until closed.
   for (const mode of ["no-preference", "reduce", "screen-switch", "keyboard"]) {
     const reducedMotion = (mode === "screen-switch" || mode === "keyboard") ? "reduce" : mode;
@@ -134,7 +167,7 @@ try {
       // synchronous node count in the click's first frame.
       await moment.waitFor({ state: "detached" });
       assert.equal(await moment.count(), 0, "switch disposes card");
-      await page.getByRole("button", { name: "İş", exact: true }).click();
+      await page.getByRole("button", { name: "İcraat", exact: true }).click();
       await action.waitFor();
       assert.equal(await moment.count(), 0, "return does not replay");
     } else if (reducedMotion === "reduce") {

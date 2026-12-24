@@ -106,7 +106,7 @@ test("taksit peşinat ve masrafı tam TL yazar, sonraki ay taksit düşer", () =
   const item = openIcraNotice(state, { source: "temerrut", amount: 4000 });
   const plan = applyDecision(state, "icra-installment");
   assert.equal(plan.ok, true);
-  assert.match(plan.message, /masraf 240 TL/);
+  assert.match(plan.message, /masraf ₺240/);
   assert.equal(state.finances.balance, 3160);
   assert.equal(Number.isInteger(state.finances.balance), true);
   assert.equal(item.payload.stage, "plan");

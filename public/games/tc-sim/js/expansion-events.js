@@ -361,7 +361,7 @@ export function applyExpansionResolution(state, definition, choiceId) {
   }
   if (definition.id === "child_budget_shock" && choiceId === "borrow_family" && (state.flags.familyMoneyTaken || 0) >= 3) {
     transact(state, -1200, "Aile çocuk desteği geri alındı", "family");
-    addMemory(state, "Aile kasasından para çifçiliği tutmadı.", "important");
+    addMemory(state, "Aile kasasına yaslanmak tutmadı.", "important");
   }
   if (definition.id === "child_budget_shock" && choiceId === "borrow_family") {
     state.flags.familyMoneyTaken = (state.flags.familyMoneyTaken || 0) + 1;

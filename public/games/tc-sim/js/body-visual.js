@@ -37,7 +37,7 @@ const shapes = {
 function silhouette(model) {
   const back = model.region.id === "back";
   return `<svg class="tc-body-figure" viewBox="0 0 240 550" role="group" aria-label="${back ? "Arkadan" : "Önden"} beden görünümü; bölge seçimi">
-    <defs><linearGradient id="tc-body-surface" x1="0" y1="0" x2="1" y2=".25"><stop stop-color="#354d43"/><stop offset=".48" stop-color="#82978a"/><stop offset="1" stop-color="#354d43"/></linearGradient><clipPath id="tc-body-contour"><path d="${contour}"/></clipPath></defs>
+    <defs><linearGradient id="tc-body-surface" x1="0" y1="0" x2="1" y2=".25"><stop stop-color="#cbbca4"/><stop offset=".48" stop-color="#efe6d5"/><stop offset="1" stop-color="#cbbca4"/></linearGradient><clipPath id="tc-body-contour"><path d="${contour}"/></clipPath></defs>
     <path d="${contour}" fill="url(#tc-body-surface)" stroke="#b7c9ba" stroke-opacity=".55" stroke-width="1"/>
     <g clip-path="url(#tc-body-contour)">${BODY_REGIONS.filter(item => back ? !["chest", "abdomen"].includes(item.id) : item.id !== "back").map(item => `<path class="tc-body-region${item.id === model.region.id ? " is-selected" : ""}" d="${shapes[item.id]}" data-body-region="${item.id}" role="button" tabindex="0" aria-label="${item.label}" aria-pressed="${item.id === model.region.id}" aria-controls="tc-body-detail"><title>${item.label}</title></path>`).join("")}</g>
     <g class="tc-body-surface-lines" aria-hidden="true">${back ? `<path d="M120 100 V277 M88 128 Q104 133 112 157 L104 177 M152 128 Q136 133 128 157 L136 177 M84 254 Q102 266 116 260 M124 260 Q138 266 156 254"/>` : `<path d="M109 102 L120 116 L131 102 M83 123 Q104 124 117 137 M157 123 Q136 124 123 137 M87 159 Q103 168 116 160 M153 159 Q137 168 124 160 M120 174 V219 M117 231 Q120 234 123 231 M83 259 L112 280 M157 259 L128 280"/>`}
@@ -53,7 +53,7 @@ export function renderBodyVisual(state, { selected = "chest", risk = "", care = 
       <div class="tc-body-facing" aria-label="Görünüm"><button type="button" data-body-region="chest" aria-pressed="${model.region.id !== "back"}">Ön</button><button type="button" data-body-region="back" aria-pressed="${model.region.id === "back"}">Arka</button></div>
       ${silhouette(model)}
       <p class="tc-body-map-hint">Bir bölge seç</p><div class="tc-body-region-list" aria-label="Vücut bölgeleri">${BODY_REGIONS.map(item => `<button type="button" id="body-region-${item.id}" data-body-region="${item.id}" aria-pressed="${item.id === model.region.id}" aria-controls="tc-body-detail">${item.label}</button>`).join("")}</div>
-      <p class="tc-body-legend"><span></span> Altın vurgu: seçili bölge</p>
+      <p class="tc-body-legend"><span></span> Seçili bölge</p>
     </div><div class="tc-body-information">
       <div class="tc-body-metrics">${model.metrics.map(item => `<div class="tc-body-metric ${item.tone}"><div><span>${item.label}</span><strong>${item.value ?? "—"}<small> / 100</small></strong></div><div class="tc-body-meter" role="meter" aria-label="${item.label}" aria-valuemin="0" aria-valuemax="100" ${item.value === null ? 'aria-valuetext="Bilgi yok"' : `aria-valuenow="${item.value}"`}><i style="width:${item.value ?? 0}%"></i></div><small>${item.id === "stress" ? "Düşük değer daha sakin bir durumu gösterir." : item.id === "energy" ? "Günlük tempo için mevcut enerjin." : "Genel sağlık durumun."}</small></div>`).join("")}</div>
       <p class="tc-body-risk">${escape(risk)}</p>

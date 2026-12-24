@@ -23,3 +23,12 @@ test("CSS-only cold-entry cost sums actual ResourceTiming observations without i
   assert.throws(()=>summarizeLayoutEntryCost({navigation:[{transferSize:invalid,encodedBodySize:250}],resources:[]}),/transferSize/);
  }
 });
+test("the home screen needs a readable room, sheet and leaf",()=>{
+ const home=width=>({layoutVersion:3,viewport:{width,height:844},scene:{x:0,y:54,width,height:320},sheet:{x:width<600?0:width-420,y:500,width:Math.min(width,400),height:300},leaf:{x:width-120,y:470,width:96,height:112},
+  titles:["Annenle vakit geçir","Dinlen"].map(text=>({text,x:70,y:520,width:160,height:20,fontSize:16,lineHeight:20,lineCount:1}))});
+ for(const width of [1440,390,320])assert.equal(assertReadableDashboardLayout(home(width)).titles.length,2);
+ assert.ok(assertReadableDashboardLayout({...home(390),story:true,titles:[]}),"behind a story window the sheet may be empty");
+ for(const [spoil,reason] of [[v=>{v.scene=null;},/must exist/],[v=>{v.scene.height=40;},/too small to read/],[v=>{v.sheet.width=90;},/too narrow/],[v=>{v.sheet.x=60;},/leaves the screen/],[v=>{v.leaf.height=20;},/too small to tap/],[v=>{v.titles=[];},/offer something/],[v=>{v.titles[0].lineCount=9;},/unreadable column/],[v=>{v.titles[0].width=10;},/too narrow/]]){
+  const value=home(390);spoil(value);assert.throws(()=>assertReadableDashboardLayout(value),reason);
+ }
+});

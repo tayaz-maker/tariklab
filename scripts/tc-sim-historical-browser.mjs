@@ -58,7 +58,8 @@ try {
             assert.equal(chooseEightiesStartYear(start.seed), start.year, "seed-to-cohort mapping is deterministic");
           }
           await page.locator("#new-game-form button[type=submit]").click();
-          await page.locator("#advance-week").waitFor();
+          // The calendar leaf steps aside while the question of the year is open.
+          await page.locator("#advance-week").waitFor({ state: start.id === "present_day" ? "visible" : "attached" });
 
           async function assertNoOverflow(stage) {
             const dimensions = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
@@ -126,7 +127,7 @@ try {
               assert.ok(await page.locator(".historical-citations").innerText().then((text) => /TCMB|Dünya Bankası/.test(text)), "source institution role is visible");
               assert.ok(await page.locator(".historical-citations").innerText().then((text) => /2026|2009|2020/.test(text)), "source date or access date is visible");
             } else {
-              assert.ok(await page.locator(".historical-citations").innerText().then((text) => /Kurgu yaşam kararı/.test(text)), "fictional life prompt is labeled");
+              assert.ok(await page.locator(".historical-citations").innerText().then((text) => text.includes({ tr: "Kurgu yaşam kararı", en: "Fictional life decision", pl: "Fikcyjna decyzja" }[language])), "fictional life prompt is labeled in the reader's language");
             }
             await resolveVisibleEvents();
             await page.locator('[data-scenario-choice="work"]').click();

@@ -3,8 +3,13 @@ import {getPlayerVisibleOpenCases} from './calendar.js?v=10';
 import {getMonthlySummary,getEffectiveCommuteLoad} from './life.js?v=10';
 import {EXCHANGE_ASSETS} from './exchange.js?v=10';
 
+let kardes='Deniz';
+/** The stories call the player's sister Deniz; when she has another name, they follow it. */
+export const kardesinAdi=name=>{kardes=name;};
 export function gameplayText(value){
- return String(value??'')
+ return (kardes==='Deniz'?String(value??''):String(value??'').replace(/Deniz(?! K\.)/gu,kardes))
+ .replace(/^H\d+\. (?=\p{Lu})/u,'')
+ .replace(/^(.+) konusunda [a-z-]+ seçimini yaptı\.$/u,'$1: konuştunuz.')
  .replace(/uzun dönem yaşam rotası/gi,'hayatının başladığı gün')
  .replace(/dönem kararı işlendi/g,'kararın hikâyene eklendi')
  .replace(/Nominal karşılık/g,'O yılın parasıyla')
@@ -15,7 +20,7 @@ export function gameplayText(value){
  .replace(/anlamlı temas yok/g,'görüşmediniz')
  .replace(/tek sahiplik/g,'bir kez alınabilir')
  .replace(/Bir haftalık aktivite/g,'Haftandan bir zaman')
- .replace(/sonuçlandır\./g,'kararını ver.');
+ .replace(/olayı sonuçlandır\./g,'olayda kararını ver.');
 }
 export function caseTiming(item,week){
  const due=Number.isInteger(item.dueWeek)?item.dueWeek:null;

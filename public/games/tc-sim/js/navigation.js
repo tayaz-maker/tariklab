@@ -31,9 +31,9 @@ export const NAVIGATION_GROUPS = [
   ["home", "city"], ["history", "yearbook"], ["settings"],
 ];
 const screenNames = {
-  tr: ["Hayatın", "Gelen kutusu", "Sen", "Hafta ve takvim", "Paran ve borcun", "Hesaplar, kredi ve yatırım", "Araç ve kalıcı eşya", "Çarşı", "İş ve kariyer", "Eğitim ve yeterlilik", "Sosyal çevre", "İlişkiler ve aile", "Ev ve konut", "Şehir Haritası", "Haftalık kararlar · Zaman / Odak", "Hedefler", "Kayıt yönetimi", "Ayarlar ve yardım", "Beden ve sağlık", "Olay geçmişi", "Yıl dosyası"],
-  en: ["Your life", "Inbox", "You", "Week and calendar", "Money and debts", "Accounts, credit and investments", "Vehicles and owned goods", "Market", "Work and career", "Education and qualifications", "Social circle", "Relationships and family", "Home and housing", "City map", "Weekly decisions · Time / Focus", "Goals", "Save management", "Settings and help", "Body and health", "Event history", "Yearbook"],
-  pl: ["Twoje życie", "Skrzynka odbiorcza", "Ty", "Tydzień i kalendarz", "Finanse i długi", "Rachunki, kredyty i inwestycje", "Pojazdy i trwałe przedmioty", "Sklep", "Praca i kariera", "Edukacja i kwalifikacje", "Krąg znajomych", "Relacje i rodzina", "Dom i mieszkanie", "Mapa miasta", "Decyzje tygodnia · Czas / Skupienie", "Cele", "Zarządzanie zapisami", "Ustawienia i pomoc", "Ciało i zdrowie", "Historia wydarzeń", "Rocznik"],
+  tr: ["Hayatın", "Gelen kutusu", "Sen", "Takvim", "Paran ve borcun", "Bankalar", "Araç ve eşya", "Çarşı", "İş ve kariyer", "Eğitim", "Çevren", "Yakınların", "Ev ve konut", "Şehir haritası", "Haftalık kararlar", "Hedefler", "Kayıtlar", "Ayarlar", "Beden ve sağlık", "Olay geçmişi", "Yıl dosyası"],
+  en: ["Your life", "Inbox", "You", "Calendar", "Money and debts", "Banks", "Vehicles and goods", "Market", "Work and career", "Education", "Your circle", "Loved ones", "Home and housing", "City map", "Weekly decisions", "Goals", "Saves", "Settings", "Body and health", "Event history", "Yearbook"],
+  pl: ["Twoje życie", "Skrzynka odbiorcza", "Ty", "Kalendarz", "Finanse i długi", "Banki", "Pojazdy i rzeczy", "Sklep", "Praca i kariera", "Edukacja", "Twój krąg", "Twoi bliscy", "Dom i mieszkanie", "Mapa miasta", "Decyzje tygodnia", "Cele", "Zapisy", "Ustawienia", "Ciało i zdrowie", "Historia wydarzeń", "Rocznik"],
 };
 export function screenTitle(view, language = "tr") {
   const index = NAVIGATION_ITEMS.findIndex(item => item.view === view);

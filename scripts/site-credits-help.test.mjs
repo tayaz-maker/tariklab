@@ -133,7 +133,9 @@ test("TC SIM footer'ı tam isim kullanır ve yardım kontrolü kabloludur", () =
   assert.match(app, /Tarık Halil Ayaz/);
   assert.equal(app.includes("Oyun tasarımı ve özgün içerik: Tarık.<"), false);
   assert.match(app, /import \{ renderHelpModal \} from "\.\/help\.js/);
-  assert.match(app, /id="help-open"/);
+  // The button sits in the shell; app.js opens and closes the window.
+  assert.match(read("public/games/tc-sim/js/ui-shell.js"), /id="help-open"/);
+  assert.match(app, /#help-open/);
   assert.match(app, /helpOpen = false/);
   const help = read("public/games/tc-sim/js/help.js");
   assert.match(help, /id="help-close"/);

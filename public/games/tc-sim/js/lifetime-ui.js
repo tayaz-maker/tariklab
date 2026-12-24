@@ -2,6 +2,8 @@ import { eligibleSuccessors } from "./lifetime.js?v=10";
 import { getHomeById, getJobById } from "./catalog.js?v=10";
 import { getEducationLevelLabel } from "./education.js?v=10";
 import { BACKGROUND_OPTIONS } from "./state.js?v=10";
+import { yasamSonu } from "../ekran/son.js?v=10";
+import { soz } from "../ekran/dil.js?v=10";
 const escape = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -41,15 +43,12 @@ export function renderLifeReport(report) {
     ${report.estate.shares.map((s) => `<p>${escape(s.name)}: ${money(s.amount)}</p>`).join("")}
   </article>`;
 }
-export function renderLifetimeTerminal(state) {
+/** The album of a finished life; the full record waits in a fold below it. */
+export function renderLifetimeTerminal(state, periodMoney = money) {
   const death = state.lifetime?.death;
   if (!death) return "";
   const report = state.lifetime.reports.find((r) => r.id === death.reportId);
-  const heirs = eligibleSuccessors(state);
-  return `<div class="workspace-head"><div><p class="eyebrow">TAMAMLANAN YAŞAM</p><h1>${escape(state.player.name)}</h1></div></div>
-    ${renderLifeReport(report)}<section class="panel"><h2>${heirs.length ? "Bir sonraki kuşak" : "Bu yaşamın kaydı tamamlandı"}</h2>
-    <p>${heirs.length ? "Seçtiğin yetişkin çocuk yeni oyuncu olur. Geçmiş yaşam raporu saklanır; bu seçim geri alınmaz." : "Uygun yetişkin çocuk yok. Raporunu kaydedebilir veya yeni oyun başlatabilirsin."}</p>
-    ${heirs.map((c) => `<button class="button" data-successor="${escape(c.id)}">${escape(c.name)} ile devam et</button>`).join("")}</section>`;
+  return `<div class="son">${yasamSonu(state, report, eligibleSuccessors(state), periodMoney)}<details class="kat"><summary><span>${soz("Bütün kayıt", "The full record", "Pełny zapis")}</span></summary><div class="kat-ic">${renderLifeReport(report)}</div></details></div>`;
 }
 export function renderLineage(state) {
   const life = state.lifetime;

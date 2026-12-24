@@ -1,13 +1,15 @@
-/* Çete Savaşları — Istanbul nights on the street. The HUD (cash, energy, racon,
- * health, police heat) answers every job with +/- chips; the game clock drives
- * the street: neon and rain after dark, smoke and passing headlights. The street
- * talk follows your cash, your heat and the hour. Loaded by the React route,
- * which stops and resumes the layer as the page mounts and unmounts. */
+/* Çete Savaşları — Istanbul nights on the street. The page draws the living city
+ * itself (light, traffic, rain, patrols), so this profile paints nothing: it
+ * answers cash and health with +/- chips, announces the new day and passes on the
+ * talk of the street, always over the city and never on a poster. The talk follows
+ * your cash, your heat and the hour. Loaded by the React route, which stops and
+ * resumes the layer as the page mounts and unmounts. */
 (function () {
   "use strict";
   const C = window.TarikCanlilik;
   if (!C) return;
   const HUD = "header.hud-header";
+  const CITY = ".game-shell .cete-alan";
   const profile = {
     id: "cete-savaslari",
     theme: "dark",
@@ -18,22 +20,8 @@
         c.m.can != null && c.m.can < 35 ? (35 - c.m.can) / 30 + 0.35 : 0,
         c.m.emniyet != null && c.m.emniyet >= 70 ? 0.7 : c.m.emniyet >= 45 ? 0.3 : 0,
       ),
-    thrive: (c) => (c.m.nakit > 20000 ? 0.6 : 0),
-    scenes: [
-      {
-        host: HUD,
-        type: "street",
-        opacity: 0.38,
-        mask: "linear-gradient(to right, rgba(0,0,0,0.25) 0%, #000 40%, #000 72%, rgba(0,0,0,0.3) 100%)",
-        state: (c) => ({
-          wet: c.wet && c.night,
-          heat: c.m.emniyet || 0,
-          night: c.night,
-          neon: "#ff3d7f",
-        }),
-      },
-    ],
-    accent: "#e0a458",
+    thrive: (c) => (c.m.nakit > 20000 ? 0.35 : 0),
+    accent: "#c9d4ea",
     bandBelow: [HUD],
     metrics: [
       { sel: HUD + ' [data-cl="cash"]', id: "nakit" },
@@ -46,6 +34,13 @@
       emniyet: /emniyet|heat|police|policj|presja/,
     },
     downGoodIds: ["emniyet"],
+    // These three move with every tick of the clock; a chip each time would only be noise.
+    // Neither is the income that trickles in with the clock; what an action brings or costs still shows.
+    get quietIds() {
+      const hud = document.querySelector(HUD);
+      const routine = !!hud && hud.getAttribute("data-cl-rutin") === "true";
+      return routine ? ["enerji", "racon", "emniyet", "nakit"] : ["enerji", "racon", "emniyet"];
+    },
     turn: {
       sel: HUD,
       attr: "data-cl-day",
@@ -74,18 +69,19 @@
       ctx.wet = ctx.turn != null && C.seeded(ctx.turn * 5 + 1) < 0.3;
       ctx.hood = hud ? hud.getAttribute("data-cl-hood") || "" : "";
     },
-    ambient: [
-      { kind: "smoke", count: 6, opacity: 0.8, color: "rgba(200, 192, 180, 0.14)" },
-      { kind: "neon", opacity: 0.9, color: "rgba(255, 66, 120, 0.12)", when: (c) => c.night },
-      { kind: "neon", opacity: 0.5, color: "rgba(255, 186, 90, 0.1)", when: (c) => !c.night },
-      { kind: "rain", count: 34, opacity: 0.55, when: (c) => c.wet && c.night },
-      { kind: "sweep", every: [30, 64], color: "rgba(255, 226, 170, 0.08)", when: (c) => c.night },
-      { kind: "vignette", opacity: 0.8, color: "rgba(0, 0, 0, 0.3)" },
-    ],
     pulse: {
       title: { tr: "SOKAKTAN", en: "FROM THE STREET", pl: "Z ULICY" },
       icon: "🌃",
-      where: "bottom-left",
+      where: "top-left",
+      inside: CITY,
+      // One voice at a time, and none while the city is in flight and its signs move. The first
+      // steps of a new player stay up for long: the talk goes on beside them.
+      quiet: ".cete-haber-yazi:not(.cete-ipucu), .cete-moment, .cete-detay, .cete-igneler[data-ucus]",
+      offset: () => {
+        const city = document.querySelector(CITY);
+        const box = city && city.getBoundingClientRect();
+        return box ? { top: Math.round(box.top + 14), left: Math.round(box.left + 14) } : null;
+      },
       first: 5,
       every: [16, 30],
       active: (c) => c.turn != null,

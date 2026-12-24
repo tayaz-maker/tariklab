@@ -257,7 +257,7 @@ export function runHaciz(state, item) {
   if (partnerId) addNpcMemory(state, partnerId, "İcra yazısı eve düştü.", "icra");
   adjustHealth(state, { stress: 6 });
   const text = owed > 0
-    ? `Haciz işledi. ${seized === "goods" ? "Eşya" : seized === "vehicle" ? "Araç" : "Nakit"} gitti. Kalan ${owed} TL temerrütte duruyor.`
+    ? `Haciz işledi. ${seized === "goods" ? "Eşya" : seized === "vehicle" ? "Araç" : "Nakit"} gitti. Kalan ₺${owed} temerrütte duruyor.`
     : `Haciz kapandı. ${seized === "goods" ? "Eşya iskontolu satıldı." : seized === "vehicle" ? "Araç iskontolu satıldı." : "Nakitten tahsil edildi."}`;
   closeCase(state, item, "enforced");
   if (!Number.isInteger(state.finances.balance)) return { ok: false, reason: "Haciz tam TL yazılmadı." };
@@ -269,14 +269,14 @@ export function payIcra(state) {
   const item = icraCase(state);
   if (!item) return { ok: false, reason: "Açık icra yazısı yok." };
   const owed = whole(item.payload.owed ?? item.payload.amount);
-  if (state.finances.balance < owed) return { ok: false, reason: `${owed} TL yok. Yazı duruyor.` };
+  if (state.finances.balance < owed) return { ok: false, reason: `₺${owed} yok. Yazı duruyor.` };
   const before = state.finances.balance;
   transact(state, -owed, "İcra kapanışı", "legal");
   recordIcraPayment(state, item, owed);
   closeCase(state, item, "paid");
   if (!Number.isInteger(state.finances.balance) || state.finances.balance !== before - owed)
     return { ok: false, reason: "İcra tam TL yazılmadı." };
-  return { ok: true, message: remember(state, `İcra kapandı. ${owed} TL gitti. Dosya durdu.`) };
+  return { ok: true, message: remember(state, `İcra kapandı. ₺${owed} gitti. Dosya durdu.`) };
 }
 
 // Recorded evidence is a bounded snapshot, never an invented receipt or debt waiver.
@@ -295,10 +295,10 @@ export function hireIcraCounsel(state) {
   const item = icraCase(state);
   if (!item || !["notice", "court"].includes(item.payload.stage) || item.payload.counsel || !item.payload.evidence)
     return { ok: false, reason: "Avukat için önce açık dosyayı incele; destek bir kez alınır." };
-  if (state.finances.balance < 500) return { ok: false, reason: "Avukat desteği için 500 TL oyun ücreti gerekiyor." };
+  if (state.finances.balance < 500) return { ok: false, reason: "Avukat desteği için ₺500 oyun ücreti gerekiyor." };
   transact(state, -500, "Avukat dosya desteği", "legal");
   item.payload.counsel = { version: 1, hiredWeek: state.time.absoluteWeek, fee: 500 };
-  return { ok: true, message: remember(state, "Avukat dosyaya katıldı. 500 TL oyun ücreti ödendi; geçerli borç silinmez. İlk karardan sonra bir ek inceleme istenebilir; bu, yasal istinaf modeli değildir.") };
+  return { ok: true, message: remember(state, "Avukat dosyaya katıldı. ₺500 oyun ücreti ödendi; geçerli borç silinmez. İlk karardan sonra bir ek inceleme istenebilir; bu, yasal istinaf modeli değildir.") };
 }
 export function appealIcra(state) {
   const item = icraCase(state);
@@ -320,12 +320,12 @@ export function objectIcra(state) {
   if (!item || item.payload.stage !== "notice" || item.payload.review || state.time.absoluteWeek >= item.dueWeek)
     return { ok: false, reason: "Bu dosya için yeni itiraz süresi yok." };
   if (state.finances.balance < REVIEW_COST)
-    return { ok: false, reason: "İnceleme için 300 TL oyun masrafı gerekiyor." };
+    return { ok: false, reason: "İnceleme için ₺300 oyun masrafı gerekiyor." };
   transact(state, -REVIEW_COST, "İcra inceleme masrafı", "legal");
   item.payload.review = { version: 1, status: "pending", filedWeek: state.time.absoluteWeek, cost: REVIEW_COST };
   item.payload.stage = "court";
   item.dueWeek = state.time.absoluteWeek + REVIEW_WEEKS;
-  return { ok: true, message: remember(state, "İtiraz kayda geçti. Mahkeme incelemesi 2 hafta sürer; haciz bekler, borç silinmez. Süre ve 300 TL masraf oyun kuralıdır.") };
+  return { ok: true, message: remember(state, "İtiraz kayda geçti. Mahkeme incelemesi 2 hafta sürer; haciz bekler, borç silinmez. Süre ve ₺300 masraf oyun kuralıdır.") };
 }
 
 function reviewIcra(state, item) {
@@ -341,7 +341,7 @@ function reviewIcra(state, item) {
   }
   item.payload.stage = "notice";
   item.dueWeek = state.time.absoluteWeek + GRACE;
-  return remember(state, `İnceleme bitti. Kayıtlardaki ödenmemiş ${owed} TL doğrulandı. Ödeme veya taksit için 4 oyun haftası var; ikinci itiraz yok.`);
+  return remember(state, `İnceleme bitti. Kayıtlardaki ödenmemiş ₺${owed} doğrulandı. Ödeme veya taksit için 4 oyun haftası var; ikinci itiraz yok.`);
 }
 
 // Voluntary game collection order, not a statutory Turkish wage attachment.
@@ -401,7 +401,7 @@ export function planIcra(state) {
   const fee = whole(rest * FEE_RATE);
   const dueNow = now + fee;
   if (rest < 400) return { ok: false, reason: "Kalan bu kadar küçükse tamamını öde." };
-  if (state.finances.balance < dueNow) return { ok: false, reason: `${dueNow} TL peşinat yok.` };
+  if (state.finances.balance < dueNow) return { ok: false, reason: `₺${dueNow} peşinat yok.` };
   const before = state.finances.balance;
   transact(state, -dueNow, "İcra peşinat ve masraf", "legal");
   recordIcraPayment(state, item, now);
@@ -414,7 +414,7 @@ export function planIcra(state) {
   item.dueWeek = state.time.absoluteWeek + 16;
   if (!Number.isInteger(state.finances.balance) || state.finances.balance !== before - dueNow)
     return { ok: false, reason: "Taksit tam TL yazılmadı." };
-  return { ok: true, message: remember(state, `Taksit. Peşin ${now} TL, masraf ${fee} TL. Kalan ${rest} TL, ayda ${installment} TL.`) };
+  return { ok: true, message: remember(state, `Taksit. Peşin ₺${now}, masraf ₺${fee}. Kalan ₺${rest}, ayda ₺${installment}.`) };
 }
 
 export function ignoreIcra(state) {
@@ -445,7 +445,7 @@ export function workaroundIcra(state) {
     });
   }
   adjustHealth(state, { stress: 4 });
-  return { ok: true, message: remember(state, `Kolay yol tutmadı. Borç ${bump} TL şişti. Dosya kalınlaştı.`) };
+  return { ok: true, message: remember(state, `Kolay yol tutmadı. Borç ₺${bump} şişti. Dosya kalınlaştı.`) };
 }
 
 function collectInstallment(state, item) {
@@ -467,7 +467,7 @@ function collectInstallment(state, item) {
     closeCase(state, item, "paid");
     return remember(state, "Son taksit yattı. İcra kapandı.");
   }
-  return remember(state, `Taksit yattı. ${pay} TL. Kalan ${item.payload.owed} TL.`);
+  return remember(state, `Taksit yattı. ₺${pay}. Kalan ₺${item.payload.owed}.`);
 }
 
 export function processIcraWeek(state) {
@@ -491,7 +491,7 @@ export function processIcraWeek(state) {
     if (!opened) return "";
     return remember(state, opened.payload.source === "mortgage"
       ? "Konut kredisi icra bildirimi geldi. Öde, itiraz et veya Bankalar üzerinden yapılandır. Ödenmezse bağlı konut yüzde 80 oyun değeriyle satılır; kalan borç silinmez."
-      : `İcra yazısı geldi. ${opened.payload.amount} TL. Öde, taksit bağla, ya da dosya yürür.`);
+      : `İcra yazısı geldi. ₺${opened.payload.amount}. Öde, taksit bağla, ya da dosya yürür.`);
   }
   if (item.payload.stage === "court" && state.time.absoluteWeek >= item.dueWeek)
     return reviewIcra(state, item);
@@ -510,7 +510,7 @@ function noticeOpen(state) {
 export const ICRA_DECISIONS = [
   { id: "icra-evidence", title: "Borç dosyasını incele", detail: "1 hak · kaynak kayıt ve kalan borç · ücret yok",
     contextual: state => { const f=icraCase(state); return Boolean(f && ["notice","court"].includes(f.payload.stage)); }, apply: inspectIcraEvidence },
-  { id: "icra-counsel", title: "Dosyaya avukat desteği al", detail: "500 TL oyun ücreti · bir ek inceleme · borç affı yok", minimumBalance: 500,
+  { id: "icra-counsel", title: "Dosyaya avukat desteği al", detail: "₺500 oyun ücreti · bir ek inceleme · borç affı yok", minimumBalance: 500,
     contextual: state => { const f=icraCase(state); return Boolean(f && ["notice","court"].includes(f.payload.stage) && f.payload.evidence && !f.payload.counsel); }, apply: hireIcraCounsel },
   { id: "icra-appeal", title: "Avukatla ek inceleme iste", detail: "1 hak · 2 oyun haftası · tek ek inceleme",
     contextual: state => { const f=icraCase(state); return Boolean(f && f.payload.stage==="notice" && f.payload.review?.status==="confirmed" && f.payload.counsel && !f.payload.review.appealed && state.time.absoluteWeek<f.dueWeek); }, apply: appealIcra },
@@ -524,7 +524,7 @@ export const ICRA_DECISIONS = [
   {
     id: "icra-object",
     title: "Borç dökümüne itiraz et",
-    detail: "300 TL oyun masrafı · 2 hafta inceleme · geçerli borç silinmez",
+    detail: "₺300 oyun masrafı · 2 hafta inceleme · geçerli borç silinmez",
     minimumBalance: REVIEW_COST,
     contextual: (state) => {
       const item = icraCase(state);

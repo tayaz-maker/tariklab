@@ -280,7 +280,7 @@ export function canRequestReferral(state, personId) {
   if ((state.relationships[personId] || 0) < 40 || (person.social?.trust || 0) < 40)
     return { ok: false, reason: "Bu kişi henüz referans verecek kadar güvenmiyor." };
   const used = state.flags.referrals?.[personId] || 0;
-  if (used >= 2) return { ok: false, reason: "Aynı kişiden referans çiftliği olmaz." };
+  if (used >= 2) return { ok: false, reason: "Aynı kişiden üst üste referans isteyemezsin." };
   return { ok: true, reason: "" };
 }
 

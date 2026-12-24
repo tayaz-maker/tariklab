@@ -65,7 +65,14 @@ Aynı botlar, 24'er hayat. Uzun yaşayınca sıralama oturur.
 
 ## Askerlik
 
-@ASKER@
+Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):
+
+- **Hepsi döndü.** On iki ayda ortalama ayda bir şey oldu; on dört ayrı kışla an'ının hepsi görüldü. Kimse aç kalmadı, sağlığı ya da morali dibe vurmadı.
+- **Sevgili:** 53'ü bekledi, 47'si ayrıldı. Yakın olan bekliyor, yeni olan beklemiyor.
+- **İş:** kıdem tazminatı giderken ödenir. Dönenlerin 51'i eski işine geri çağrıldı; ustasının memnun olduğu kişi yarısıydı.
+- **Ev:** odayı boşaltan borçsuz döner, kirayı bankadan ödeten de. Hiçbir şey yapmadan giden borçla, icrayla ya da evsiz döner.
+- **Bedelli** (Ağustos 2018 ve Haziran 2019'dan sonra): ₺15.000 ya da ₺31.343'ten başlayan para; yirmi bir gün ya da bir ay. İki yıllık birikimi götürür.
+
 
 ## İlk beş hafta
 

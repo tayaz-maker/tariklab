@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { HelpCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Dugme } from "@/components/game/dugme";
+import { Simge } from "@/components/game/simge";
 import {
   Dialog,
   DialogContent,
@@ -60,34 +60,27 @@ const SECTIONS_PL = [
   { title: "Ważna informacja", body: "To fikcja, która nie zachęca do prawdziwego hazardu, narkotyków ani przemocy. Hazard i wizyty w barze w zakładce Życie również są fikcyjnymi elementami gry." },
 ];
 
-export function HelpPanel({ triggerClassName }: { triggerClassName?: string }) {
+export function HelpPanel() {
   const [open, setOpen] = useState(false);
   const { lang, t } = useLang();
   const sections = lang === "pl" ? SECTIONS_PL : lang === "en" ? CETE_HELP_EN : SECTIONS;
   const how = t("common.howTo", "Nasıl Oynanır");
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        className={triggerClassName}
-        aria-haspopup="dialog"
-        aria-label={how}
-        onClick={() => setOpen(true)}
-      >
-        <HelpCircle className="size-4" />
-        <span className="hidden sm:inline">{how}</span>
-      </Button>
+      <Dugme tur="cizgi" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <Simge ad="soru" />
+        {how}
+      </Dugme>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[85dvh] overflow-y-auto">
+        <DialogContent className="cete-pencere">
           <DialogHeader>
             <DialogTitle>{how}</DialogTitle>
           </DialogHeader>
-          <div className="mt-2 grid gap-4">
+          <div className="cete-yardim">
             {sections.map((section) => (
               <section key={section.title}>
-                <h3 className="text-sm font-semibold text-accent">{section.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{section.body}</p>
+                <h3>{section.title}</h3>
+                <p>{section.body}</p>
               </section>
             ))}
           </div>

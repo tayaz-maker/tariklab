@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Dugme } from "@/components/game/dugme";
 import type { Player, Rival } from "@/game/types";
 import { requestRivalLine, rivalFacts, rivalFallbackLine, type VoiceLang } from "@/game/cete-voice";
 
@@ -28,17 +28,16 @@ export function RivalVoice({ rival, player, lang, hoodName }: { rival: Rival; pl
   };
 
   return (
-    <div className="mt-3" data-rival-voice={rival.id}>
-      <Button variant="ghost" disabled={!!entry} onClick={talk}>
-        {entry?.status === "loading"
-          ? pl ? "Słucham…" : en ? "Listening…" : "Dinleniyor…"
-          : pl ? "Zagadaj" : en ? "Talk" : "Laf at"}
-      </Button>
+    <div className="cete-laf" data-rival-voice={rival.id}>
       {entry?.status === "done" ? (
-        <p className="mt-2 text-sm italic leading-relaxed text-muted" data-source={entry.source}>
-          “{entry.line}”
-        </p>
-      ) : null}
+        <p data-source={entry.source}>“{entry.line}”</p>
+      ) : (
+        <Dugme tur="cizgi" disabled={!!entry} onClick={talk}>
+          {entry?.status === "loading"
+            ? pl ? "Słucham…" : en ? "Listening…" : "Dinleniyor…"
+            : pl ? "Zagadaj" : en ? "Talk" : "Laf at"}
+        </Dugme>
+      )}
     </div>
   );
 }

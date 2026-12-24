@@ -27,16 +27,27 @@ try {for(const language of ['tr','en','pl']) for(const width of [320,390,1280,14
   await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
   await toggle.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   await page.setViewportSize({width,height:900});
-  await page.waitForFunction(()=>document.querySelector('.side-nav .nav-more').getAttribute('aria-expanded')==='true');
+  await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  await page.setViewportSize({width:390,height:900});
+  await page.waitForFunction(()=>document.querySelector('.side-nav .nav-more').getAttribute('aria-expanded')==='false');
+  await page.setViewportSize({width,height:900});
  }
- if(width>820){const before=await page.locator('.workspace').boundingBox();await toggle.click();const after=await page.locator('.workspace').boundingBox();assert.ok(after.width>before.width);await toggle.click()}else await toggle.click();
+ // The menu is one drawer on every width: it lies over the game, never squeezes it,
+ // closes from the keyboard and hands the focus back to its button.
+ {const inert=()=>page.locator('.workspace').evaluate(node=>node.inert),before=await page.locator('.workspace').boundingBox();
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.equal(await inert(),false);
+  await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.equal(await inert(),true);
+  assert.deepEqual(await page.locator('.workspace').boundingBox(),before);
+  await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.equal(await inert(),false);
+  assert.equal(await toggle.evaluate(node=>node===document.activeElement),true);
+  await toggle.click();}
  const group=page.locator('[data-ui-panel="navigation:0"]');await group.locator('summary').click();assert.equal(await group.getAttribute('open'),null);await group.locator('summary').click();
  await page.locator('.life-nav-search input').fill(language==='pl'?'Banki':language==='en'?'Banks':'Bankalar');
  assert.equal(await page.locator('.nav-secondary [data-view]:visible').count(),1);
  await page.locator('.life-nav-search input').fill('');
  await navigateTc(page,'settings');
  await page.locator('[data-remember-screen]').check();
- if(width<=820)await page.locator('.nav-more').click();
+ await page.locator('.nav-more').click();
  if(await page.locator('[data-ui-panel="navigation:0"]').getAttribute('open')===null)await page.locator('[data-ui-panel="navigation:0"] > summary').click();
  await page.locator('.side-nav [data-view="banks"]').click();await page.locator('.workspace-head h1').waitFor();
  assert.equal(await page.evaluate(()=>document.activeElement===document.querySelector('.workspace-head h1')),true);

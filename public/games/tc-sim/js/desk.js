@@ -1,4 +1,4 @@
-import { managementDesk, managementDeck } from "../../shared/management-desk.js";
+import { managementDeck } from "../../shared/management-desk.js";
 
 // Display translations for labels exposed by the new compact desk. Canonical
 // event/catalog text and persisted records remain unchanged.
@@ -115,9 +115,12 @@ export function deskEnglish(value) {
 }
 function translateDesk(root) {
   const walker = root.ownerDocument.createTreeWalker(root, 4);
-  while (walker.nextNode()) walker.currentNode.nodeValue = deskEnglish(walker.currentNode.nodeValue);
+  while (walker.nextNode()) {
+    // The game's own rows come first; the word rules below only fill what they leave.
+    const node = walker.currentNode, raw = node.nodeValue.trim(), read = raw && window.tlabI18n?.phrase?.(raw);
+    node.nodeValue = read && read !== raw ? node.nodeValue.replace(raw, () => read) : deskEnglish(node.nodeValue);
+  }
 }
-let openPerson = false;
 
 // Only public rendered nodes cross this boundary: no hidden people data,
 // simulation state, action dispatch or save function is passed to the desk.
@@ -125,61 +128,22 @@ export function arrangeLifeDesk(view, text) {
   const layout = document.querySelector(".game-body");
   const workspace = layout?.querySelector(".workspace");
   if (!workspace) return;
-  // Install before app.js binds the original person action: the subsequent
-  // render opens the newly selected person's sheet, without a second tap.
-  workspace.querySelectorAll(".person-select, [data-open-person]").forEach(button => button.addEventListener("click", () => { openPerson = window.matchMedia("(max-width: 900px)").matches; }));
   if (document.documentElement.lang === "en" || window.tlabI18n?.contentLang?.() === "en") translateDesk(document.querySelector(".game-frame"));
-  const operations = document.querySelector(".game-topbar");
-  const week = workspace.querySelector(".week-control");
-  if (week && operations) operations.append(week);
-  const selectors = {
-    career: ".option-card",
-    education: ".option-card",
-    home: ".option-card",
-    market: ".wealth-grid > button",
-    emlak: ".wealth-grid > *",
-    finance: ".wealth-grid > *, .open-case",
-    banks: ".wealth-grid > *, .open-case",
-    people: ".person-detail",
-    relationships: ".panel",
-    dashboard: ".overview-grid > article, .agenda-panel, .people-panel, .cases-panel",
-    body: ".panel",
-    calendar: ".panel",
-    character: ".panel",
-    history: ".memory",
-    yearbook: ".open-case",
-  };
-  if (view === "dashboard") {
-    const priorities = workspace.querySelector(".week-panel");
-    const overview = workspace.querySelector(".overview-grid");
-    if (priorities && overview) overview.before(priorities);
-  }
-  const history = [...workspace.querySelectorAll(".history-panel, .career-history")];
-  if (view === "finance") {
-    const panels = [...workspace.querySelectorAll(".panel")];
-    // Existing transaction and investment reports keep their full entries,
-    // amounts and cost basis. No fictitious running balance is reconstructed.
-    history.push(...panels.filter(panel => panel.querySelector(".history")));
-  }
-  managementDeck(layout, history, text("KAYIT / HESAP DÖKÜMÜ", "RECORD / ACCOUNT LEDGER"));
-  // These surfaces are intentionally full-size, readable workspaces. A card
-  // index hid the body diagram and forced a second tap for banking or family.
-  const fullViews = new Set(["dashboard", "inbox", "body", "finance", "banks", "emlak", "home", "market", "relationships", "city", "decisions", "goals", "saves", "settings"]);
-  // The full-width header and scenario stay outside the optional detail split.
-  // Only rendered nodes move; original listeners, content and actions survive.
+  // The heading stays outside the page body, so it can hold its place while the
+  // body scrolls. Only rendered nodes move; listeners and actions survive.
   layout.classList.add("tc-page-shell");
-  const regions = document.createElement("div");
-  regions.className = "tc-page-regions";
-  const main = document.createElement("div");
+  const main = document.createElement("div"), regions = document.createElement("div"), nodes = [...workspace.childNodes];
   main.className = "tc-page-main";
-  const head = workspace.querySelector(".workspace-head");
-  const bodyNodes = head ? [...workspace.childNodes].slice([...workspace.childNodes].indexOf(head) + 1) : [...workspace.childNodes];
-  main.append(...bodyNodes);
+  regions.className = "tc-page-regions";
+  const head = workspace.querySelector(":scope > .workspace-head");
+  main.append(...(head ? nodes.slice(nodes.indexOf(head) + 1) : nodes));
   regions.append(main);
   workspace.append(regions);
-  if (!fullViews.has(view)) managementDesk({ workspace: main, layout: regions, key: `life:${view}`, selector: selectors[view] || ".panel", text, searchSelector: view === "people" ? ".person-select" : undefined, openInitially: view === "people" && openPerson, returnFocusSelector: view === "people" ? ".person-select.is-current" : undefined });
-  // Shared desk supplies selection/search/dialog behaviour, never TC's shell.
-  regions.classList.remove("management-layout");
-  main.classList.remove("management-workspace");
-  openPerson = false;
+  // Long money records keep every entry, folded at the end of the page.
+  if (view === "finance") {
+    managementDeck(layout, [...main.querySelectorAll(".panel")].filter((panel) => panel.querySelector(".history")), text("Hesap dökümü", "Account statement"));
+    const deck = document.querySelector("details.management-deck");
+    // Wide screens keep the account open beside the rest; a phone finds it folded at the end.
+    if (deck) { (main.querySelector(".para-iki > :last-child") || main).append(deck); deck.open = matchMedia("(min-width: 1100px)").matches; }
+  }
 }

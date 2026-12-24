@@ -13,10 +13,12 @@ import {
   estateLayout,
   issueAnchors,
   lowerQuality,
+  patience,
   qualitySettings,
   readPrefs,
   residentFlats,
   resolveQuality,
+  startMode,
   writePrefs,
 } from "../public/games/apartman/map3d.js";
 import { RESIDENTS, SYSTEMS } from "../public/games/next-wave/apartman-data.js";
@@ -114,6 +116,11 @@ test("map settings: defaults, saved values, invalid values ignored, reduced moti
   assert.equal(readPrefs(store).time, "night");
   assert.equal(writePrefs({ setItem() { throw new Error("quota"); } }, prefs), false);
   assert.equal(readPrefs(null).mode, "3d");
+  // No graphics card: the plan first, 3D for whoever asks for it, and that wish is remembered.
+  assert.equal(startMode(readPrefs(null), { software: true }), "plan");
+  assert.equal(startMode(readPrefs(null), {}), "3d");
+  assert.equal(startMode(readPrefs(memoryStorage({ [PREF_KEY]: '{"mode":"3d","anyway":true}' })), { software: true }), "3d");
+  assert.equal(startMode(readPrefs(memoryStorage({ [PREF_KEY]: '{"mode":"plan"}' })), {}), "plan");
 });
 
 test("automatic quality starts from the device and only ever steps down", () => {
@@ -121,6 +128,10 @@ test("automatic quality starts from the device and only ever steps down", () => 
   assert.equal(resolveQuality("auto", { mobile: true, cores: 4, memory: 3 }), "low");
   assert.equal(resolveQuality("auto", { cores: 8, memory: 8 }), "high");
   assert.equal(resolveQuality("auto", { cores: 4, memory: 8 }), "medium");
+  assert.equal(resolveQuality("auto", { cores: 16, memory: 32, software: true }), "low", "no graphics card, however many cores");
+  assert.equal(resolveQuality("high", { software: true }), "high", "an explicit choice still wins");
+  assert.equal(patience(30), 3, "a slow second alone changes nothing");
+  assert.equal(patience(2), 1, "a page that hangs is helped at once");
   assert.equal(lowerQuality("high"), "medium");
   assert.equal(lowerQuality("medium"), "low");
   assert.equal(lowerQuality("low"), "low");

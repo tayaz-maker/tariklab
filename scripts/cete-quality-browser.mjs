@@ -28,9 +28,9 @@ try{
   const after=await save(page);assert.ok(after.turf.eyup>before.turf.eyup);assert.ok(after.stamina<before.stamina);assert.ok(after.cash<before.cash);
   await page.reload({waitUntil:'networkidle'});assert.ok((await save(page)).turf.eyup>=after.turf.eyup-2);
   await page.screenshot({path:`${out}/${lang}-${width}-street.png`,fullPage:true});
-  const tabs=lang==='tr'?['Ben','İş','Tezg','Ev','Sok','Hay','Kln']:['Me','Job','Shop','Prop','St','Life','Cln'];
-  const desktop=lang==='tr'?['Ben','İcraat','Tezgâh','Emlak','Sokak','Hayat','Klinik']:['Me','Jobs','Shop','Property','Street','Life','Clinic'];
-  for(const label of width<768?tabs:desktop){
+  // Whole words at every width: the phone bar used to shorten them ("Tezg", "Hay").
+  const tabs=lang==='tr'?['Ben','İcraat','Tezgâh','Emlak','Sokak','Hayat','Klinik']:['Me','Jobs','Shop','Property','Street','Life','Clinic'];
+  for(const label of tabs){
    const nav=width<768?page.locator('nav.fixed'):page.locator('.game-shell aside nav');
    await nav.getByRole('button',{name:label,exact:true}).click();
    await page.waitForTimeout(150);

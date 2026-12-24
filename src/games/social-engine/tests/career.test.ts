@@ -69,6 +69,20 @@ test("every post is sound: a place one can walk to, somebody who runs it, a wage
   }
 });
 
+test("somebody is always looking for somebody: three cards in the thinnest week, and one of them for a beginner", () => {
+  let least = 99;
+  for (let seed = 1; seed <= 150; seed++) {
+    const w = createWorld(Math.imul(seed, 2654435761) >>> 0, "Ada");
+    for (let week = 0; week < 12; week++) {
+      const m = week * 7 * DAY + hm(11),
+        out = POSTS.filter((q) => vacant(w, q, m));
+      least = Math.min(least, out.length);
+      assert.ok(out.some((q) => !lacks(w, q)), `seed ${seed}, week ${week}: nothing a beginner could ask for among ${out.map((q) => q.id)}`);
+    }
+  }
+  assert.ok(least >= 3, `${least} cards in the thinnest week`);
+});
+
 test("from the card in the window to the first day: a time in the agenda, three questions, an offer", () => {
   let taken = 0;
   for (let seed = 1; seed <= 12; seed++) {
