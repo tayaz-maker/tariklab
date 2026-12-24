@@ -98,7 +98,8 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   // word from a friend can be left unread too, but not a debt, a warning, or word from the street
   if (!greeting && !money && !OFFICES[q.from] && ["davet", "zaman", "borc", "hikaye", "bilgi"].includes(q.kind) && quiet.includes("mesaj")) return null;
   const s = (k: StopKind, text: string, go: Go = { app: "konu", arg: q.from }): Stop => ({ k, m: q.m, text, go, msg: q.id });
-  if (q.from === "gazete") return null; // the front page can wait until one sits down
+  // the front page of the first of January says what a day's work is worth now: once a year that is worth looking up for
+  if (q.from === "gazete") return quiet.includes("mesaj") ? null : s("mesaj", `${from}: “${short(q.text)}”`);
   if (q.kind === "davet" && w.player.routine.invite !== "sor") return null; // the character answers those
   if (q.kind === "davet") return s("davet", `${from} seni ${whenWord(w, q.n!)} için ${q.ref?.includes("ev") ? "evinde" : "çayda"} görmek istiyor.`);
   if (q.kind === "zaman") return s("davet", `${from} ne zaman buluşacağınızı soruyor.`);
