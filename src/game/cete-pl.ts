@@ -120,6 +120,9 @@ export const PL_LIFE_ACTS: Record<string,{title:string;desc:string}> = {
  raki:{title:"Stolik z rakı",desc:"Białe i zimne. Stawia na nogi i rozwiązuje język."},
  esrar:{title:"Dym",desc:"Na zapleczu. Zdrowie i energia rosną, presja policji spada."},
  pavyon:{title:"Noc w lokalu",desc:"Światła sceny, hostessy i rachunek. Ludzie będą o tobie mówić; partnerka może się ochłodzić."},
+ amhane:{title:"Idź do Amhane",desc:"Dom, w którym świeci tylko pół szyldu. Racon i zdrowie rosną. Bez zabezpieczenia można coś złapać; partnerka wyczuje to po zapachu."},
+ korunma:{title:"Pudełko z apteki",desc:"Trzy prezerwatywy. Dopóki masz je w kieszeni, w Amhane używasz ich automatycznie."},
+ tahlil:{title:"Badanie i leki",desc:"Lekarz mafii bada po cichu. Większość tych chorób nie daje objawów. Badanie 1500 ₺, leki w razie potrzeby kolejne 2400 ₺."},
  okey:{title:"Okey / karty",desc:"Para siódemek albo brak odpowiedniego kamienia. Stawka zależy od poziomu."},
 };
 export const PL_PARTNERS: Record<string,{title:string;desc:string}> = {

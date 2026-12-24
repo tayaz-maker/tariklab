@@ -37,7 +37,7 @@ const variants: [string, (s: State) => void][] = [
   ["withdraw", (s) => s.bankMove(1000, "out")],
   ["borrow", (s) => s.writeSenet("borc")],
   ["lend", (s) => s.writeSenet("alacak", s.rivals[0].id)],
-  ...(["bira", "raki", "esrar", "pavyon", "okey", "evlen", "bosan", "cocuk"] as const).map(
+  ...(["bira", "raki", "esrar", "pavyon", "amhane", "korunma", "tahlil", "okey", "evlen", "bosan", "cocuk"] as const).map(
     (x): [string, (s: State) => void] => [`live-${x}`, (s) => s.live(x)],
   ),
   ...(["slot", "kazi", "blackjack", "rulet"] as const).map((x): [string, (s: State) => void] => [

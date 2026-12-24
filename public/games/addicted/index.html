@@ -1891,6 +1891,8 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
 
   /* ---------- Beden: kalıcı durumlar ---------- */
   // kos(s): oluşma koşulu; iyi(s): iyileşme koşulu (null = kalıcı); belirti: teşhisten önce görülen işaret
+  // Cinsel yolla bulaşanlar (bulas: tedavinin kaç gün sürdüğü) engine.js'teki s.bulas'tan doğar: gor = belirtinin geleceği gün, 0 ise hiç belirti vermez
+  const bulasti = (s, k) => !!s.bulas && s.bulas.k === k && !s.bulas.ted && !s.bulas.sakin && s.bulas.gor > 0 && s.gun >= s.bulas.gor;
   const DURUMLAR = {
     karaciger: { ad: 'Karaciğer yağlanması', ac: 'Uzun süreli ağır alkol kullanımında karaciğer yağlanır. Alkol bırakılınca çoğu zaman geri döner; devam edilirse kalıcı hasara gider.', etki: 'Alkolün sağlığa zararı +%25', belirti: 'Sağ üst karında dolgunluk, sürekli yorgunluk.', kos: (s) => (s.kumul.alkol || 0) >= 14, iyi: (s) => s.gun - (s.sonKul.alkol ?? -99) >= 10 },
     kalp: { ad: 'Kalp ritim bozukluğu', ac: 'Uyarıcılar kalbi zorlar; ritim bozukluğu ani kalp olaylarının zeminini hazırlar.', etki: 'Kalp acil riski ×1.6', belirti: 'Arada bir kalbin tekliyor, göğsünde çarpıntı.', kos: (s) => (s.kumul.kokain || 0) + (s.kumul.buz || 0) >= 10 || s.kalpAcil, iyi: null },
@@ -1900,6 +1902,10 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     kilo: { ad: 'Kilo kaybı ve yetersiz beslenme', ac: 'Uyarıcılar iştahı bastırır; beden kaynaklarını yemeye başlar.', etki: 'Yemek yemediğin günler sağlık toparlanmaz ve ek kayıp olur', belirti: 'Pantolonların bol geliyor.', kos: (s) => (s.kumul.kokain || 0) + (s.kumul.buz || 0) >= 8 && s.acGun >= 3, iyi: (s) => s.yemekSeri >= 5 },
     uyku: { ad: 'Uyku bozukluğu', ac: 'Uyarıcılar, alkol ve yoksunluk uyku düzenini bozar.', etki: 'Bazı sabahlar enerji −1', belirti: 'Gece üçte tavana bakıyorsun.', kos: (s) => s.uykusuzGece >= 5, iyi: (s) => s.uykusuzGece === 0 && s.seri >= 5 },
     mesane: { ad: 'Mesane hasarı', ac: 'Sık ketamin kullanımı mesane duvarını tahriş eder; ağrılı, sık idrara çıkma ile başlar. Erken bırakılırsa çoğu zaman düzelir.', etki: 'Her sabah mood −2', belirti: 'Sürekli tuvalete gidiyorsun, karnının altı sızlıyor.', kos: (s) => (s.kumul.ketamin || 0) >= 8, iyi: (s) => s.seri >= 10 && (s.sonKul.ketamin == null || s.gun - s.sonKul.ketamin >= 10) },
+    belsoguklugu: { ad: 'Belsoğukluğu', bulas: 4, ac: 'Cinsel yolla bulaşan bir bakteri enfeksiyonu. Kısa bir antibiyotik tedavisiyle geçer; bakılmazsa kısırlığa kadar gidebilir. Partner de tedavi olmalıdır.', etki: 'Tedavi başlamazsa sağlık yavaş yavaş düşer', belirti: 'Tuvalette yanma, iç çamaşırında akıntı.', kos: (s) => bulasti(s, 'belsoguklugu'), iyi: null },
+    klamidya: { ad: 'Klamidya', bulas: 7, ac: 'Cinsel yolla bulaşan en yaygın bakteri enfeksiyonlarından biri. Çoğu kişide hiç belirti vermez; yalnız tahlille bulunur, antibiyotikle geçer.', etki: 'Çoğu zaman sessiz; Deniz\'e bulaşabilir', belirti: 'Tuvalette hafif bir yanma. Belki de sana öyle geliyor.', kos: (s) => bulasti(s, 'klamidya'), iyi: null },
+    frengi: { ad: 'Frengi', bulas: 8, ac: 'Ağrısız bir yarayla başlar, yara kendiliğinden kapanır, hastalık ilerler. Kan tahliliyle bulunur; erken yakalanınca tedavisi kolaydır.', etki: 'Tedavi başlamazsa sağlık yavaş yavaş düşer', belirti: 'Ağrımayan küçük bir yara. Ağrımaması seni rahatlattı; rahatlatmamalıydı.', kos: (s) => bulasti(s, 'frengi'), iyi: null },
+    ucuk: { ad: 'Genital uçuk', bulas: 6, ac: 'Bir virüs. İlaç şikâyeti kısaltır ama virüs bedende kalır; yorgun, uykusuz, gergin dönemlerde geri gelebilir.', etki: 'Yatışır, geri gelebilir', belirti: 'Kasığında sızı, küçük su kabarcıkları.', kos: (s) => bulasti(s, 'ucuk'), iyi: null },
     depresyon: { ad: 'Depresif dönem', ac: 'Madde kullanımı ve yoksunluk beynin ödül sistemini bozar; depresyon sık eşlik eder ve tedavi edilebilir.', etki: 'Mood toparlanması yavaş', belirti: 'Hiçbir şey eskisi gibi tat vermiyor.', kos: (s) => s.dusukMoodGun >= 5, iyi: (s) => s.mood >= 50 && s.terapiSay >= 2 },
   };
 
@@ -2363,12 +2369,13 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
       f(s) { d(s, 'para', -250); d(s, 'istek', -13); d(s, 'mood', 6); s.haftaDestek++; s.terapiSay++; if (s.durumlar.depresyon) s.durumlar.depresyon.bilinen = true; const b = enGucluBahane(s, true); let t = 'Terapistinle bir saat konuştun.'; if (b) { s.ses[b].cevap = true; s.ses[b].guc = Math.max(4, s.ses[b].guc - 8); t += ` "${bahane(b, s).soz}" — artık buna ne diyeceğini biliyorsun.`; } return t; } },
     { id: 'yedam', yer: 'destek', ad: '115 YEDAM\'ı ara', ac: 'Yeşilay\'ın ücretsiz danışma hattı. Bir uzmanla konuşursun. (Sağlık Bakanlığı\'nın hattı: ALO 191, 7/24.)', mini: null,
       f(s) { d(s, 'istek', -6); d(s, 'mood', 3); s.yedamSay = (s.yedamSay || 0) + 1; let t = s.yedamSay === 1 ? 'Telefondaki psikolog acele etmeden dinledi, sana en yakın merkezden randevu ayarladı.' : degis(s, 'yedam', ['Hattaki psikolog önce adını sordu, sonra bugünü. Kimse sana bugünü sormamıştı.', 'On beş dakika konuştun. Karşıdaki ses hiç acele etmedi.', 'Bu sefer daha az açıkladın, daha çok anlattın. Psikolog: "Aramanız iyi oldu."']); if (rnd(s) < 0.35) { const b = enGucluBahane(s, true); if (b) { s.ses[b].cevap = true; t += ` "${bahane(b, s).soz}" için bir cümle verdi.`; } } return t; } },
-    { id: 'hekim', yer: 'destek', ad: 'Aile hekimine git', ac: 'Ücretsiz muayene. Bedeninde neler olup bittiğini öğrenirsin.', mini: null, kosul: (s) => !haftaSonu(s) && s.gun - s.sonHekim >= 5,
-      f(s) { s.sonHekim = s.gun; d(s, 'saglik', 3); const L = Object.keys(s.durumlar); L.forEach((k) => (s.durumlar[k].bilinen = true));
+    { id: 'hekim', yer: 'destek', ad: 'Aile hekimine git', ac: 'Ücretsiz muayene. Bedeninde neler olup bittiğini öğrenirsin.', mini: null, kosul: (s) => !haftaSonu(s) && (s.gun - s.sonHekim >= 5 || bulasSikayet(s)),
+      f(s) { s.sonHekim = s.gun; d(s, 'saglik', 3); const bl = bulasTahlil(s), L = Object.keys(s.durumlar).filter((k) => !IC.DURUMLAR[k].bulas); L.forEach((k) => (s.durumlar[k].bilinen = true));
+        if (!L.length && bl) return bl;
         if (!L.length) return degis(s, 'tahlil', ['Tahliller temiz çıktı. Doktor "Şimdilik" dedi, "şimdilik".', 'Tansiyon, kan, akciğer: temiz. Doktor gözünün içine baktı: "Böyle kalsın."']);
         let kontrolGun = s.gun + 5; while (!isGunu(kontrolGun)) kontrolGun++;
         if (!gorevAktif(s, 'hekim_kontrol') && !s.gorevler.some((g) => g.id === 'hekim_kontrol' && g.bas === s.gun)) gorevEkle(s, 'hekim_kontrol', kontrolGun);
-        return `Doktor tahlillere baktı: ${L.map((k) => IC.DURUMLAR[k].ad).join(', ')}. ${IC.MADDELER[s.madde].sinif === 'davranis' ? '"Sizi bu kadar yoran bir şey var mı? Borç, kumar, uykusuzluk?"' : '"Bunlar kendiliğinden olmaz. Kullandığınız bir şey var mı?"'} AMATEM\'e sevk yazdı, ${GUNLER[(kontrolGun - 1) % 7].toLocaleLowerCase('tr')} günü kontrole çağırdı.`; } },
+        return `Doktor tahlillere baktı: ${L.map((k) => IC.DURUMLAR[k].ad).join(', ')}. ${IC.MADDELER[s.madde].sinif === 'davranis' ? '"Sizi bu kadar yoran bir şey var mı? Borç, kumar, uykusuzluk?"' : '"Bunlar kendiliğinden olmaz. Kullandığınız bir şey var mı?"'} AMATEM\'e sevk yazdı, ${GUNLER[(kontrolGun - 1) % 7].toLocaleLowerCase('tr')} günü kontrole çağırdı.${bl ? ' ' + bl : ''}`; } },
     { id: 'amatem', yer: 'destek', ad: '[[AMATEM]]\'e başvur', ac: (s) => (IC.MADDELER[s.madde].sinif === 'davranis' ? 'Kumar bağımlılığı polikliniği: psikiyatrist, terapi ve borç planı. Bütün günü alır: güne bununla başlamalısın. 5 gün yoksunluk çok hafifler. 10 günde bir.' : 'Tıbbi destekli arınma ([[detoks]]). Bütün günü alır: güne bununla başlamalısın. 5 gün yoksunluk çok hafifler. 10 günde bir.'), mini: null,
       kosul: (s) => !haftaSonu(s) && s.bugun.length === 0 && s.gun - s.sonAmatem >= 10,
       f(s) {
@@ -3276,6 +3283,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     const uyusuz = s.dunMaddeler.includes('buz') || (s.hangover && s.dunMaddeler.some((x) => x === 'kokain' || x === 'alkol')) || s.yoksunluk >= 0.6;
     s.uykusuzGece = uyusuz ? s.uykusuzGece + 1 : Math.max(0, s.uykusuzGece - 1);
     s.dusukMoodGun = s.mood < 32 ? s.dusukMoodGun + 1 : Math.max(0, s.dusukMoodGun - 1);
+    amhaneSabah(s, satirlar);
     for (const [k, D] of Object.entries(IC.DURUMLAR)) {
       if (!s.durumlar[k] && D.kos(s)) { s.durumlar[k] = { gun: s.gun, bilinen: false }; satirlar.push(`Bedeninde bir şey değişti: ${D.belirti}`); }
       else if (s.durumlar[k] && D.iyi && D.iyi(s)) { satirlar.push(`${s.durumlar[k].bilinen ? D.ad : 'Bir şikâyetin'} geriledi.`); delete s.durumlar[k]; }
@@ -4362,9 +4370,78 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     if (uyku < 300) U.push({ tur: 'sari', t: `Dün gece ${Math.floor(uyku / 60)} saat ${uyku % 60} dakika uyudun. Bugün kolay yorulursun.` });
     if (H.ac && s.faz === 'gun' && s.saat >= 13) U.push({ tur: 'sari', t: 'Öğlen geçti, daha bir şey yemedin. Açlık akşam isteği büyütür.' });
     if (H.yalniz && s.faz === 'gun' && s.saat >= 15) U.push({ tur: 'sari', t: 'Bugün kimseyle konuşmadın. Birini ara.' });
+    if (bulasSikayet(s)) U.push({ tur: 'sari', t: 'Ateşin yarım derece yüksek, uykun bölük. Geçmeyen şikâyetini hekime göster.' });
     if (adim >= 8000) U.push({ tur: 'iyi', t: `${String(adim).replace(/\B(?=(\d{3})+$)/g, '.')} adım. Bugünkü hedefini geçtin.` });
     return { nabiz, dinlenik, stres, uyku, oksijen, adim, ritim: var_('kalp') ? 'düzensiz' : 'düzenli', halt: H, uyari: U };
   }
+
+  /* ---------- Amhane: arka sokakta bir kapı, ertesi sabah ve bulaşan hastalıklar ----------
+     Herkes yetişkin ve kendi isteğiyle orada; kapının ardı anlatılmaz. Yalnızlığı gidermez (HALT), parası ve sabahı vardır.
+     s.bulas = { k, gun, gor, ted, sakin }: kapıldığı gün, belirtinin geleceği gün (0: hiç), tedavinin biteceği gün, uçuğun yattığı gün */
+  const BULASAN = [['klamidya', 0.4], ['belsoguklugu', 0.25], ['ucuk', 0.22], ['frengi', 0.13]];
+  const KULUCKA = { belsoguklugu: [2, 5, 0.1], klamidya: [6, 11, 0.65], frengi: [9, 18, 0.15], ucuk: [3, 8, 0.2] }; // en erken, en geç, hiç belirti vermeme payı
+  const bulasSikayet = (s) => !!(s.bulas && !s.bulas.ted && s.durumlar[s.bulas.k]);
+  const bulasir = (s) => !!(s.bulas && !s.bulas.ted && !s.bulas.sakin);
+  const bilinir = (s) => !!(s.bulas && s.durumlar[s.bulas.k] && s.durumlar[s.bulas.k].bilinen);
+  function kondomVar(s) { if (!(s.canta.kondom > 0)) return false; s.canta.kondom--; return true; }
+  function bulasKap(s, olasilik) {
+    if (rnd(s) >= olasilik || s.bulas) return;
+    let r = rnd(s), k = 'klamidya'; for (const [id, w] of BULASAN) { k = id; if ((r -= w) < 0) break; }
+    const [a, b, sessiz] = KULUCKA[k]; s.bulas = { k, gun: s.gun, gor: rnd(s) < sessiz ? 0 : s.gun + a + Math.floor(rnd(s) * (b - a + 1)) };
+  }
+  // tahlil sonucu ve reçete: hekimde de, test merkezinde de aynı
+  function bulasTahlil(s) {
+    const b = s.bulas; if (!b || b.ted || b.sakin) return '';
+    if (s.gun - b.gun < 2) return 'Kan da verdin. Sonuç temiz, ama hemşire not düştü: "Çok yeniyse görünmez. Birkaç gün sonra bir daha gelin."';
+    const D = IC.DURUMLAR[b.k]; s.durumlar[b.k] = s.durumlar[b.k] || { gun: s.gun, bilinen: true }; s.durumlar[b.k].bilinen = true;
+    b.ted = s.gun + D.bulas; etiketli(s, 'Eczane, reçete farkı', () => d(s, 'para', -r1(25 * enf(s))));
+    return `Tahlilde çıktı: ${D.ad}. Doktor sesini hiç değiştirmeden reçeteyi yazdı: "Bunu günde kaç kişiye yazıyorum, bilseniz. ${D.bulas} gün aksatmayın. Birlikte olduğunuz kişi de baktırsın."`;
+  }
+  // Gece bitince: ertesi sabahın hesabı, tedavinin sonu, uçuğun geri gelişi, bakılmayan hastalığın bedeli
+  function amhaneSabah(s, satirlar) {
+    if (s.amhaneGun === s.gun) { const n = Math.min(4, s.amhaneSay - 1); d(s, 'mood', -(5 + n)); satirlar.push(degis(s, 'amhaneSabah', ['Amhane: dün akşam birinin yanındaydın, bu sabah yine yalnızsın. Aradaki fark cüzdanından çıkmış.', 'Amhane: ceketinde yabancı bir parfüm. Yıkadın. Sonra bir daha yıkadın.', 'Amhane: bir saatliğine susan yalnızlık, sabah biraz daha yüksek sesle konuştu.'])); }
+    const b = s.bulas; if (!b) return;
+    const D = IC.DURUMLAR[b.k];
+    if (b.ted && s.gun >= b.ted) { delete s.durumlar[b.k]; satirlar.push(b.k === 'ucuk' ? 'Genital uçuk yatıştı. Bedeninden gitmedi, yalnız sustu.' : `İlaç bitti, kontrol temiz: ${D.ad} geçti.`); s.bulas = b.k === 'ucuk' ? { k: 'ucuk', gun: b.gun, gor: 0, sakin: s.gun + 6 + Math.floor(rnd(s) * 7) } : null; return; }
+    if (b.sakin && s.gun >= b.sakin && (s.mood < 45 || s.uykusuzGece > 0 || s.yoksunluk >= 0.4)) { s.bulas = { k: 'ucuk', gun: b.gun, gor: s.gun }; return; }
+    if (!b.ted && !b.sakin && b.gor && s.gun - b.gor >= 4) d(s, 'saglik', -1);
+  }
+  URUN.kondom = { ad: 'Prezervatif (tekli)', ikon: '◍', fiyat: 4, yer: 'bakkal', ac: 'Çantada dursun yeter; gerektiğinde kendiliğinden kullanılır. Bulaşma riskini çok düşürür, sıfırlamaz.', kosul: () => false, kullan() { return ''; } };
+  EYLEMLER.push(
+    { id: 'amhane', yer: 'riskli', ad: 'Amhane\'ye git', ac: (s) => `Arka sokakta, tabelası yarım yanan ev. ${TL(r1(320 * enf(s)))}. Yalnızlık bir saat susar, sabah geri gelir.${s.canta.kondom > 0 ? '' : ' Çantanda prezervatif yok.'}`, mini: null, kosul: (s) => s.saat >= 12 && s.para >= r1(320 * enf(s)), xp: [['sokak', 1]],
+      f(s) {
+        if (bulasSikayet(s)) { d(s, 'mood', -2); return 'Kapıdaki kadın yüzüne, sonra yürüyüşüne baktı. "Sen önce bir doktora görün," dedi. Paranı almadı, kapıyı da yavaş kapattı.'; }
+        const f = r1(320 * enf(s)); etiketli(s, 'ATM, nakit çekim', () => d(s, 'para', -f));
+        s.amhaneSay = (s.amhaneSay || 0) + 1; s.amhaneGun = s.gun; d(s, 'mood', 8); d(s, 'istek', 4);
+        if (s.amhaneSay >= 3) s.ses.hissetme.guc += 1;
+        if (!s.partnerGitti) dc(s, 'partner', 'suphe', s.amhaneBiliyor ? 10 : 6);
+        const korundu = kondomVar(s); bulasKap(s, korundu ? 0.02 : 0.14);
+        if (s.amhaneSay === 1) s.bekleyen.push({ olay: 'amhane_donus' });
+        let t = degis(s, 'amhane', ['Zile bastın, kapı kendiliğinden açıldı. İçeride portakal kolonyası, kısık bir radyo, kimsenin kimseye soru sormadığı bir salon.', 'Kapıdaki kadın seni hatırladı, adını hatırlamadı. İkisi de iyi geldi.', 'Duvarda bir takvim vardı, geçen yılın. Çıkarken yine ona baktın.', 'Bir saat boyunca Ses konuşmadı. Belki o da utandı.']);
+        if (rnd(s) < 0.03) { d(s, 'mood', -6); t += ' Sonra iki memur geldi, kimliklere baktı, gitti. Yarım saat kimse konuşmadı.'; }
+        return `${t} −${TL(f)}${korundu ? '' : ' Korunmadın.'}`; } },
+    { id: 'amhanecay', yer: 'riskli', ad: 'Amhane\'de yalnız çay iç', ac: (s) => `Salonda otur, konuş, kalk. ${TL(r1(60 * enf(s)))}. Kimse bir şey beklemez; yalnızlığa iyi gelir.`, mini: null, kosul: (s) => (s.amhaneSay || 0) >= 1 && s.saat >= 12 && s.para >= r1(60 * enf(s)), xp: [['karizma', 1]],
+      f(s) { const f = r1(60 * enf(s)); etiketli(s, 'ATM, nakit çekim', () => d(s, 'para', -f)); s.sosyalTemas = true; d(s, 'mood', 4); d(s, 'istek', -2);
+        return `${degis(s, 'amhanecay', ['Mutfakta Nermin abla vardı, kırk sekiz yaşında, okey taşlarını diziyordu. "Konuşmak da aynı kapıdan," dedi. İki el oynadınız, ikisini de aldı.', 'Nermin abla oğlunun mezuniyet fotoğrafını gösterdi. Senin annenin de duvarında bir tane var. Bunu söyledin; ikiniz de güldünüz.', 'Yağmur yağıyormuş gibi yaptınız ki kalkmayasın. Nermin abla çayı tazeledi: "Buraya gelen herkes yalnız. Yalnız olduğunu söyleyen bir sen çıktın."'])} −${TL(f)}`; } },
+    { id: 'testmerkezi', yer: 'destek', ad: 'Anonim test merkezine git', ac: 'Kan ver, adını verme. Cinsel yolla bulaşan hastalıkların çoğu belirti vermez; tahlil gösterir. Ücretsiz.', mini: null, kosul: (s) => (s.amhaneSay || 0) >= 1 && !haftaSonu(s) && !(s.gun - (s.sonTest || -9) < 3) && !(s.bulas && s.bulas.ted), xp: [['irade', 1]],
+      f(s) { s.sonTest = s.gun; const t = bulasTahlil(s); d(s, 'mood', t ? -3 : 3); return t || degis(s, 'testmerkezi', ['Kapıda sana bir numara verdiler, adını sormadılar. Sonuç temiz. Merdivenden inerken üç gündür nefesini tuttuğunu fark ettin.', 'Danışman broşürü önüne itti: "Korunursanız buraya yalnız çay içmeye gelirsiniz." Sonuç temiz.']); } },
+    { id: 'amhanesoyle', yer: 'ev', ad: 'Deniz\'e Amhane\'yi anlat', ac: (s) => (bilinir(s) ? 'Ona da bulaşmış olabilir. Ağır bir konuşma; ama başkasından ya da tahlilden duymasından iyidir.' : 'Ağır bir konuşma. Sırrı taşımaktan hafif.'), mini: null, kosul: (s) => (s.amhaneSay || 0) >= 1 && !s.partnerGitti && !s.amhaneBiliyor, xp: [['irade', 2]],
+      f(s) { s.amhaneBiliyor = true; s.denizBulas = 0; dc(s, 'partner', 'bag', -16); dc(s, 'partner', 'suphe', -12); d(s, 'mood', -4); d(s, 'istek', -3); return bilinir(s) ? 'Tahlil kâğıdını masaya koydun, sonra gerisini anlattın. Deniz kâğıda uzun uzun baktı. "En azından bunu tahlilden öğrenmedim," dedi. Ertesi gün o da kan verdi.' : 'Anlattın. Deniz bir süre fırça gibi tuttuğu kalemi bırakmadı. "Neden söylüyorsun?" dedi. "Bilmeni istediğim için." Kapıyı çarpmadı; keşke çarpsaydı.'; } },
+  );
+  OLAYLAR.push(
+    { id: 'amhane_donus', baslik: 'Merdiven', metin: 'Apartmana girerken otomatiği yakmadın. Üçüncü kata karanlıkta çıktın; anahtar her zamankinden çok ses çıkardı. İçinden biri "kimse görmedi" dedi. Biri de "sen gördün".', tekSefer: true, kosul: () => 0,
+      sec: [
+        { ad: 'Yarın tahlil yaptır', ac: 'Aklında kalır, seni diri tutar.', f: (s) => { d(s, 'mood', 1); xpVer(s, 'irade', 2); return 'Telefona not düştün: "test merkezi, hafta içi." Yalnız bunu yazmak bile bir şeyi ciddiye almaktı.'; } },
+        { ad: 'Duş al, unut', ac: 'Su sıcak, soru aynı.', f: (s) => { d(s, 'mood', 2); d(s, 'istek', 4); return 'Yarım saat suyun altında durdun. Kazan bitti. Ses: "Bak, unutmak ne kolay. Bende daha iyisi var."'; } },
+      ] },
+    { id: 'deniz_tahlil', baslik: 'Deniz\'in tahlili', metin: 'Deniz kanepede oturuyordu, elinde bir kâğıt. Televizyon kapalıydı. "Bugün doktora gittim," dedi. "Bende bir şey çıkmış. Bu, birinden geçen bir şeymiş." Durdu. "Ben kimseyle olmadım."', tekSefer: true,
+      kosul: (s) => (s.denizBulas && s.gun >= s.denizBulas + 3 && !s.partnerGitti ? 9 : 0),
+      sec: [
+        { ad: '"Benden geçti."', ac: 'Bağ ağır yara alır. Ama yalan bitmiş olur.', f: (s) => { s.amhaneBiliyor = true; s.denizBulas = 0; dc(s, 'partner', 'bag', -26); dc(s, 'partner', 'suphe', -10); d(s, 'mood', -9); return 'Söyledin: nerede, kaç kere. Deniz kanepede uyudu. Sabah iki bardak su, iki kutu ilaç koydu masaya: "Önce ikimiz de iyileşeceğiz. Gerisini sonra konuşuruz. Konuşursak."'; } },
+        { ad: '"Doktor yanılmıştır."', ac: 'Maske zarı. Tutmazsa her şeyi birden öğrenir.', kontrol: ['maske', 7], f: (s, ok) => { s.denizBulas = 0; if (ok) { dc(s, 'partner', 'bag', -8); dc(s, 'partner', 'suphe', 22); d(s, 'mood', -6); return 'Deniz sana baktı, kâğıda baktı, sana baktı. "Olabilir," dedi. İkiniz de inanmadınız; ikiniz de yattınız.'; } s.amhaneBiliyor = true; dc(s, 'partner', 'bag', -40); d(s, 'mood', -14); return 'Cümle ağzından çıkarken düştü. Deniz güldü, sonra gülmedi. "Hastalık değil," dedi, "yüzüme bakıp söylemen."'; } },
+      ] },
+  );
+  { const pe = eylem('partner'), f0 = pe.f; pe.f = function (s, m) { const t = f0.call(this, s, m); if (bulasir(s) && !s.denizBulas && !s.amhaneBiliyor && rnd(s) < (kondomVar(s) ? 0.03 : 0.22)) s.denizBulas = s.gun; return t; }; }
 
   /* ---------- Dışa aktarım ---------- */
   const ADX = {
@@ -5685,6 +5762,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     { yer: 'destek', x: 96, y: 311, ikon: 'arti', yazi: 'DESTEK MERKEZİ', renk: '#8affcf' },
     { yer: 'bakkal', x: 104, y: 457, ikon: 'sepet', yazi: 'BAKKAL', renk: '#ffe6a0' },
     { x: 54, y: 457, yazi: 'İDDAA', renk: '#7ef0a0', titrek: true },
+    { x: 736, y: 285, yazi: 'AMHANE', renk: '#ff8a9a', titrek: true },
   ];
   const tekelTabela = { x: 608, y: 285, ikon: 'sise', yazi: 'TEKEL', renk: '#ffd36a', titrek: true };
   const parkTabela = { yer: 'park', x: 376, y: 256, ikon: 'agac', yazi: 'PARK', renk: '#d9ffc0', boya: true };
@@ -9145,6 +9223,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     nuri_market: { yer: 'bakkal', saat: 18 }, nuri_defter: { yer: 'bakkal', defter: 1, saat: 18 }, nuri_ayakta: { yer: 'bakkal', saat: 8 }, nuri_kapandi: { yer: 'bakkal', kapali: 1, saat: 9 }, kaan_ev: { yer: 'ev', kisi: 'kaan', duzen: 'kanepe', baskaEv: 1, saat: 22 }, kaan_gece3: tel('ses', 3), deniz_sergi: { yer: 'galeri', kisi: 'partner', saat: 20 },
     deniz_gece: evde('partner', { duzen: 'kanepe', saat: 23 }), deniz_ev: evde('partner', { duzen: 'kanepe', saat: 10 }), ece_after: { yer: 'meyhane', kisi: 'ece', saat: 2 }, ece_ekran: evde('partner', { saat: 21 }), cemo_eleman: { yer: 'sokak', kisi: 'satici', dukkan: 'DEPO', neon: '#ff5d7a', saat: 22 }, cemo_cocuk: { yer: 'sokak', kisi: 'satici', kisi2: 'baris', saat: 16 },
     gozalti: { yer: 'sokak', isik: 'polis', kelepce: 1, saat: 22 }, cemo_intikam: { yer: 'merdiven', golge: 1, sonuk: 1, saat: 1 }, adim1: { yer: 'destek', duzen: 'kursu', saat: 19 }, adim1b: { yer: 'destek', duzen: 'kursu', saat: 19 }, adim4: { yer: 'cay', kisi: 'sponsor', saat: 18 }, adim9: { yer: 'cay', kisi: 'sponsor', saat: 18 },
+    amhane_donus: { yer: 'merdiven', sonuk: 1, saat: 22 }, deniz_tahlil: evde('partner', { saat: 21 }),
     satasma: { yer: 'sokak', dukkan: 'kebap', kisi: 'sarhos', kisi2: 'sarhos2', saat: 23 }, m_kedi: { yer: 'merdiven', ilan: 1, saat: 10 }, m_toplanti: { yer: 'merdiven', kisi: 'cevdet', saat: 20 }, m_dugun: { yer: 'dugun', saat: 21 }, m_deprem: { yer: 'ev', sarsinti: 1, saat: 2.8 }, m_eski: { yer: 'durak', kisi: 'zeynep', saat: 18 }, m_cuzdan: { yer: 'sokak', cuzdan: 1, saat: 17 }, m_ilan: tel('is', 12), m_ece_kriz: tel('', 1, { arama: 1, kisi: 'ece' }),
   };
   const IFSA_SAHNE = { partner: evde('partner'), aile: evde('aile'), is: mudur, kaan: { yer: 'meyhane', kisi: 'kaan' }, emre: { yer: 'ofis', kisi: 'emre', saat: 13 } };

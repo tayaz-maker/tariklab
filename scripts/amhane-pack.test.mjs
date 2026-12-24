@@ -1,0 +1,178 @@
+/** Amhane and what one can catch there: the shared pack behind TC SIM and Boardworld. */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as P from "../src/games/daramcik-pack/daramcik-pack.mjs";
+import { DARAMCIK_LOCALE, DARAMCIK_MESSAGES } from "../src/games/daramcik-pack/daramcik-locale.mjs";
+import { createLocalizer } from "../src/games/daramcik-pack/daramcik-i18n.mjs";
+import * as NEIGHBOURHOOD from "../src/games/daramcik-pack/daramcik-lines.mjs";
+import { chooseIntimacy } from "../public/games/tc-sim/js/intimacy.js";
+import { getRelationship } from "../public/games/tc-sim/js/social.js";
+import { createNewGame } from "../public/games/tc-sim/js/state.js";
+
+const DAY = P.DAY;
+/** Always the same numbers; `dice` answers in turn, then the generator goes on. */
+function host({ seed = 7, dice = [], age = 30, lover = "", hour = 22 } = {}) {
+  const st = { cash: 1e6, stress: 30, health: 80, now: 122 * DAY + hour * 60, told: [] };
+  const h = {
+    timeless: false, now: () => st.now, tod: () => st.now % DAY, dow: () => Math.floor(st.now / DAY) % 7, date: () => ({ y: 2027, mo: 6, d: 10 }),
+    rand: () => (dice.length ? dice.shift() : (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296),
+    px: (b) => Math.round(b * 15), fmt: (n) => `${Math.round(n).toLocaleString("tr-TR")} TL`,
+    cash: () => st.cash, pay: (n) => ((st.cash -= n), true), gain: (n) => (st.cash += n),
+    mood: (d) => (st.stress = Math.min(100, Math.max(0, st.stress - d))), health: (d) => (st.health = Math.min(100, Math.max(0, st.health + d))), energy: () => {}, appetite: () => {},
+    healthValue: () => st.health, energyValue: () => 80, age: () => age, hold: () => {}, die: () => {}, news: () => {}, crowd: () => 2, patrol: () => false,
+    outdoors: () => false, atHome: () => true, stove: () => false, snowy: () => false, investments: true, lines: NEIGHBOURHOOD, playerName: () => "Deniz",
+    lover: () => lover, loverHears: (told) => st.told.push(told),
+  };
+  return { h, st };
+}
+const days = (pk, { h, st }, n) => {
+  const from = st.now;
+  st.now += n * DAY;
+  return P.elapse(pk, h, from, st.now);
+};
+const noon = (w) => (w.st.now = Math.floor(w.st.now / DAY) * DAY + 12 * 60 + (w.h.dow() === 6 ? DAY : 0));
+const catchIt = (k, more = {}) => ({ k, at: 122 * DAY, show: 125 * DAY, seen: false, known: false, med: 0, calm: false, ...more });
+
+test("Amhane is the second of four doors: dearer and safer than the back of the pavyon, for adults only", () => {
+  const { pavyon, amhane, daire, otel } = P.NIGHTS;
+  assert.deepEqual(Object.keys(P.NIGHTS), ["pavyon", "amhane", "daire", "otel"]);
+  assert.equal(amhane.label, "Amhane");
+  for (const risk of ["rob", "raid", "ill"]) assert.ok(amhane[risk] < pavyon[risk], risk);
+  assert.ok(pavyon.price < amhane.price && amhane.price < daire.price && daire.price < otel.price);
+  const child = host({ age: 17 });
+  assert.match(P.packAct(P.createPack(), child.h, "gece:amhane"), /on sekiz/);
+  assert.ok(!P.packMenu(P.createPack(), child.h).some((s) => s.id === "gece"));
+  const pk = P.createPack(), grown = host();
+  assert.match(P.packAct(pk, grown.h, "gece:amhane"), /Geceyi orada geçirdin|Kapı kırıldı/);
+});
+
+test("a condom stops most of it, and the house is safer than the corridor", () => {
+  const caught = (door, condom) => {
+    let n = 0;
+    for (let i = 0; i < 4000; i++) {
+      const pk = P.createPack(), w = host({ seed: i * 7919 + 13 });
+      if (condom) pk.inv.kondom = 1;
+      P.packAct(pk, w.h, `gece:${door}`);
+      if (pk.body.sti) n++;
+    }
+    return n / 4000;
+  };
+  const corridor = caught("pavyon"), house = caught("amhane");
+  assert.ok(corridor > 0.06 && corridor < 0.11, `pavyon ${corridor}`);
+  assert.ok(house > 0.02 && house < 0.05, `amhane ${house}`);
+  assert.ok(caught("pavyon", true) < corridor / 3);
+});
+
+test("it shows after days, is examined, treated and gone", () => {
+  for (const k of ["belsoguklugu", "klamidya", "frengi"]) {
+    const pk = P.createPack(), w = host();
+    pk.body.sti = catchIt(k);
+    assert.deepEqual(days(pk, w, 1), [], "nothing on the first day");
+    assert.ok(days(pk, w, 3).includes(P.STI[k].sign), k);
+    assert.match(P.bodyLine(pk, w.h), /muayene olman gerek/);
+    w.st.now += 14 * 60; noon(w);
+    assert.match(P.packAct(pk, w.h, "gece:amhane"), /kimse yok/);
+    assert.match(P.packAct(pk, w.h, "cure"), new RegExp(`Muayenede belli oldu: ${P.STI[k].label}`));
+    assert.equal(P.contagious(pk), true);
+    assert.match(P.packAct(pk, w.h, "cure"), /İlaca başladın/);
+    assert.equal(P.contagious(pk), false);
+    assert.ok(P.validatePack(JSON.parse(JSON.stringify(pk))));
+    assert.ok(days(pk, w, P.STI[k].heal + 1).some((n) => n.includes(`${P.STI[k].label} geçti`)));
+    assert.equal(pk.body.sti, null);
+  }
+});
+
+test("some of it never shows: only the test finds it, and it wears one down", () => {
+  const pk = P.createPack(), w = host();
+  pk.body.sti = catchIt("klamidya", { show: 0 });
+  assert.deepEqual(days(pk, w, 50), []);
+  const before = w.st.health;
+  days(pk, w, 40);
+  assert.ok(w.st.health < before, "two months later it costs health");
+  noon(w);
+  assert.match(P.packAct(pk, w.h, "tahlil"), /Sonuç yarın/);
+  assert.match(P.packAct(pk, w.h, "tahlil"), /laboratuvarda/);
+  assert.ok(days(pk, w, 2).some((n) => /Tahlil sonucun çıktı: Klamidya/.test(n)));
+  const clean = P.createPack(), other = host();
+  noon(other);
+  P.packAct(clean, other.h, "tahlil");
+  assert.ok(days(clean, other, 2).some((n) => /temiz çıktı/.test(n)));
+});
+
+test("herpes calms down and comes back", () => {
+  const pk = P.createPack(), w = host();
+  pk.body.sti = catchIt("ucuk", { seen: true, known: true });
+  noon(w);
+  P.packAct(pk, w.h, "cure");
+  assert.ok(days(pk, w, 11).some((n) => /Uçuk yatıştı/.test(n)));
+  assert.ok(pk.body.sti.calm && !P.contagious(pk));
+  assert.match(P.packAct(pk, (noon(w), w.h), "cure"), /şikâyetin yok/);
+  assert.ok(days(pk, w, 130).includes(P.STI.ucuk.sign));
+  assert.equal(P.contagious(pk), true);
+});
+
+test("one can tell the other, once", () => {
+  const pk = P.createPack(), w = host({ lover: "Elif" });
+  pk.body.sti = catchIt("frengi", { known: true });
+  noon(w);
+  const counter = () => P.packMenu(pk, w.h).find((s) => s.id === "eczane").actions.map((a) => a.id);
+  assert.ok(counter().includes("soyle"));
+  assert.match(P.packAct(pk, w.h, "soyle"), /Elif önce sustu/);
+  assert.deepEqual(w.st.told, [true]);
+  assert.ok(!counter().includes("soyle"));
+});
+
+test("a life saved before today opens and plays on", () => {
+  const pk = P.createPack(), w = host();
+  delete pk.body.sti;
+  delete pk.body.stiTest;
+  assert.ok(P.validatePack(pk));
+  days(pk, w, 3);
+  noon(w);
+  assert.ok(P.packMenu(pk, w.h).length > 5);
+  P.packAct(pk, w.h, "tahlil");
+  assert.ok(P.validatePack(pk));
+  for (const wrong of [{ k: "toString" }, { k: "frengi", at: "x" }, 5]) assert.equal(P.validatePack({ ...P.createPack(), body: { ...P.createPack().body, sti: wrong } }), false);
+});
+
+test("every new sentence is there in English and Polish", () => {
+  const tr = createLocalizer([...DARAMCIK_LOCALE, ...DARAMCIK_MESSAGES]);
+  const pk = P.createPack(), w = host({ lover: "Elif" }), said = [];
+  for (const k of Object.keys(P.STI)) said.push(P.STI[k].sign, `${P.STI[k].label} geçti; kontrol tahlilin temiz.`, `Tahlil sonucun çıktı: ${P.STI[k].label}. Tedavisi var; eczaneye uğra.`, `Muayenede belli oldu: ${P.STI[k].label}. Utanacak bir şey yok, ilacı var.`, `Tedavi (${P.STI[k].label}) · 1.350 TL`);
+  said.push("İlaca başladın. 7 gün aksatma; o zamana kadar kimseyle yatma.", "Elif önce sustu, sonra teşekkür etti. O da tahlil yaptıracak.", "Tahlil sonucun temiz çıktı. İçin rahatladı.", "Uçuk yatıştı. Bu virüs vücutta kalır; yorulunca geri gelebilir.", "Kan verdin, kimse soru sormadı. Sonuç yarın çıkar.", "Kapıdaki hemşire seni geri çevirdi: önce tedavi, sonra Amhane.");
+  pk.body.sti = catchIt("ucuk", { known: true, seen: true });
+  for (const hour of [12, 22]) for (const s of P.packMenu(pk, host({ lover: "Elif", hour }).h).filter((x) => ["eczane", "gece"].includes(x.id))) said.push(s.sub, ...(s.note ? [s.note] : []), ...s.actions.flatMap((a) => [a.label, ...(a.note ? [a.note] : []), ...(a.off ? [a.off] : [])]));
+  for (const text of said) for (const lang of ["en", "pl"]) {
+    const out = tr(text, lang);
+    assert.doesNotMatch(out, /[ğşıİ]|hastalı|eczane|Tahlil|Muayene|tedavi/, `${lang}: ${text} → ${out}`);
+  }
+});
+
+test("in TC SIM a partner catches it from silence, not from honesty", () => {
+  const start = () => {
+    const state = createNewGame({ seed: 77 });
+    state.events.active = null;
+    state.social.currentPartnerNpcId = "elif";
+    Object.assign(state.people.find((person) => person.id === "elif").social, { romanceStatus: "partner", trust: 80, tension: 0 });
+    state.flags.daramcik = P.createPack();
+    state.flags.daramcik.body.sti = catchIt("klamidya", { show: 0 });
+    return state;
+  };
+  let hurt = 0;
+  for (let i = 0; i < 40; i++) {
+    const state = start();
+    state.meta.rngState = 1 + i * 7919;
+    const trust = getRelationship(state, "elif").trust;
+    const result = chooseIntimacy(state, "without_condom");
+    assert.equal(result.ok, true, result.reason);
+    if (/hastalığı senden kaptı/.test(result.message)) {
+      hurt++;
+      assert.ok(getRelationship(state, "elif").trust < trust - 10);
+      assert.equal(state.flags.daramcik.body.sti.known, true);
+    }
+  }
+  assert.ok(hurt > 20 && hurt < 40, `${hurt} of 40`);
+  const honest = start();
+  honest.flags.daramcik.done.stiTold = 1;
+  assert.doesNotMatch(chooseIntimacy(honest, "without_condom").message, /senden kaptı/);
+});

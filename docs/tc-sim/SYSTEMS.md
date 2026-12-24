@@ -109,3 +109,12 @@ Bu ayrım aynı olayın dört yerde tam kopyasını tutmayı önlemelidir. Kayı
 - Yıl dosyası doğumları doğrudan kalıcı çocuk kayıtlarından türetir; kısa ortak geçmiş dönmüş olsa da doğum yılı kaybolmaz. İç kimlikler ve gizli kontrol tarihleri gösterilmez.
 - Çocuklar tam karakter değildir: cüzdan, kariyer veya beden motoru yoktur. Haftalık iş çocuk sayısı ve sınırlı açık dosyalar kadardır. Ortak geçmiş 24, kişi anısı 50 ve yıl dosyası 80 sınırını korur; haftalık çocuk günlüğü tutulmaz.
 - `node scripts/tc-sim-longrun.mjs parenthood` iki sıralı çocukla 520 haftayı; `no-child` niyet ayrılığıyla çocuksuz 520 haftayı gerçek kararlarla doğrular. Kayıt, doğum, bakım borcu, açıklama ve ayrılık devamlılığı davranış testlerindedir.
+
+## Amhane and what one can catch there
+
+The shared Daramcık pack (`src/games/daramcik-pack/`, copied to TC SIM and Boardworld by `scripts/daramcik-pack-sync.mjs`) has four
+addresses for a night: the back of the pavyon, Amhane, a private flat, a hotel. Dearer means safer. From 18 on only.
+`body.sti` is what may come of it: gonorrhoea, chlamydia, syphilis or herpes (`STI`), after days or without a sign. The pharmacy
+examines and treats, a test finds the silent ones, untreated illness costs health after two months, herpes comes back. A condom
+prevents about nine cases in ten. In TC SIM the partner can catch it too (`shareIllness` in `daramcik-tc.js`), unless told first.
+Saves from before have no `body.sti`; the pack fills it in. Checks: `scripts/amhane-pack.test.mjs`.

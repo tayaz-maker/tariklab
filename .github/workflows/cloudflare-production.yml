@@ -83,7 +83,7 @@ jobs:
   post-release:
     needs: production
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -91,7 +91,8 @@ jobs:
           - cete
           - wave1
           - campaign
-          - tc
+          - tc-www
+          - tc-workers
     env:
       BROWSER_ALLOW_EXTERNAL_HOST: "1"
     steps:
@@ -151,13 +152,12 @@ jobs:
             if [ "$label" = www ]; then origin=https://www.tariklab.com; else origin=https://tariklab.tayaz29.workers.dev; fi
             WAVE1_BASE="$origin" node scripts/wave1-outcome-browser.mjs --label "$label"
           done
-      - name: tc — both deployed hosts
-        if: matrix.suite == 'tc'
-        run: |-
-          for label in www workers; do
-            if [ "$label" = www ]; then origin=https://www.tariklab.com; else origin=https://tariklab.tayaz29.workers.dev; fi
-            TC_OUTCOME_ORIGIN="$origin" TC_OUTCOME_LABEL="$label" node scripts/tc-sim-job-start-outcome-browser.mjs --base-url "$origin" --production --expected-root .output/public --label "$label"
-          done
+      - name: tc — one deployed host each, the suite fills most of a quarter of an hour
+        if: startsWith(matrix.suite, 'tc-')
+        env:
+          TC_OUTCOME_ORIGIN: ${{ matrix.suite == 'tc-www' && 'https://www.tariklab.com' || 'https://tariklab.tayaz29.workers.dev' }}
+          TC_OUTCOME_LABEL: ${{ matrix.suite == 'tc-www' && 'www' || 'workers' }}
+        run: node scripts/tc-sim-job-start-outcome-browser.mjs --base-url "$TC_OUTCOME_ORIGIN" --production --expected-root .output/public --label "$TC_OUTCOME_LABEL"
       - name: campaign — exact files and Chromium
         if: matrix.suite == 'campaign'
         run: node scripts/campaign-production.mjs

@@ -3,7 +3,20 @@ import { PL_CONTRACTS, PL_CREW_NAMES, PL_ESTATES, PL_ITEMS, PL_JOBS } from "./ce
 import { PL_JOB_FLAVOR } from "./cete-pl-job-flavor";
 
 /** Translate known historic Turkish log messages at render time; stored log entries remain untouched. */
+const HASTALIK_ADI: Record<string, string> = {"Klamidya": "chlamydia", "Belsoğukluğu": "rzeżączka", "Uçuk": "opryszczka", "Frengi": "kiła"};
 const exact: Record<string,string> = {
+ "Amhane. Kapı sessiz açıldı, sessiz kapandı.":"Amhane. Drzwi cicho się otworzyły i cicho zamknęły.",
+ "Amhane. Kapı sessiz açıldı, sessiz kapandı. Korunmadın.":"Amhane. Drzwi cicho się otworzyły i cicho zamknęły. Bez zabezpieczenia.",
+ "Amhane'nin kapısındaki kadın yürüyüşüne baktı: \"Önce doktor, sonra biz.\" Paranı almadı.":"Kobieta w drzwiach Amhane spojrzała, jak chodzisz: „Najpierw lekarz, potem my”. Nie wzięła pieniędzy.",
+ "Eczaneden bir kutu. Kasiyer bakmadı, sen baktın.":"Pudełko z apteki. Kasjer nie patrzył, ty tak.",
+ "Mafya doktoru tahlile baktı: temiz. \"Şansına güvenme, kutuya güven.\"":"Lekarz mafii spojrzał na wynik: czysto. „Ufaj pudełku, nie szczęściu”.",
+ "Mafya doktoru tahlile baktı: temiz, ama erken. \"Birkaç gün sonra bir daha gel.\"":"Lekarz mafii spojrzał na wynik: czysto, ale jest wcześnie. „Wróć za kilka dni”.",
+ "Tuvalette hafif bir yanma. Üşüttüm dedin, kendin de inanmadın.":"Lekkie pieczenie w toalecie. Przeziębienie, powiedziałeś, i sam w to nie uwierzyłeś.",
+ "Sabah yürüyüşün değişti. Tayfa fark etti, kimse bir şey demedi.":"Rano chodzisz inaczej. Ekipa zauważyła, nikt nic nie powiedział.",
+ "Kasığında sızı, küçük kabarcıklar. Pantolon bile düşman.":"Ból w pachwinie, małe pęcherzyki. Nawet spodnie są wrogiem.",
+ "Ağrımayan bir yara. Ağrımadığı için bir hafta baktın, geçer dedin.":"Rana, która nie boli. Nie bolała, więc patrzyłeś na nią przez tydzień i mówiłeś, że przejdzie.",
+ "Telefonda ağlıyordu: tahlil kâğıdı onun da elinde. Nereden geldiğini sormadı, bildiğini söyledi. −3 itibar.":"Płakała przez telefon: też ma w ręku wynik badania. Nie pytała skąd, powiedziała, że wie. Reputacja −3.",
+ "Amhane basıldı. Kadınlara avukatı sen yolladın; mahalle bunu bir yere yazdı. −3.500 ₺ · +5 itibar":"Nalot na Amhane. Kobietom wysłałeś adwokata; dzielnica gdzieś to sobie zapisała. −3 500 ₺ · reputacja +5",
  "Bir saat geçti. Sokak kendi işini gördü.":"Minęła godzina. Ulica żyła swoim życiem.",
  "Devriye köşeyi dağıttı. Haftalık yandı.":"Patrol rozbił punkt. Tygodniowy przychód przepadł.",
  "Ortalıklık yüksek. Villanın ışığı, lounge'ın kapısı — devriye sordu. Emniyet +3.":"Zbytnio rzucasz się w oczy. Światła willi i wejście do lokalu zwróciły uwagę patrolu. Presja policji +3.",
@@ -111,6 +124,12 @@ const patterns: Array<[RegExp, (...parts:string[])=>string]> = [
  [/^(.+) gitti\. Avukat kesti, mahalle konuştu\.$/, name=>`${name} odeszła. Adwokat pobrał opłatę, a dzielnica plotkuje.`],
  [/^Ölüm listesi işledi: (.+) topuktan vuruldu, kliniğe kaldırıldı\.$/, name=>`Lista zadziałała: ${name} — postrzał w piętę i przewiezienie do kliniki.`],
  [/^Tefeci Nuri (.+) ₺ uzattı\. İki güne (.+) ₺\.$/, (principal,due)=>`Lichwiarz Nuri pożyczył ${principal} ₺. Za dwa dni do spłaty ${due} ₺.`],
+ [/^Amhane\. Kapı sessiz açıldı, sessiz kapandı\. Korunmadın\. (.+) kokudan anladı, bir şey demedi\.$/, name=>`Amhane. Drzwi cicho się otworzyły i cicho zamknęły. Bez zabezpieczenia. ${name} poznała po zapachu i nic nie powiedziała.`],
+ [/^Amhane\. Kapı sessiz açıldı, sessiz kapandı\. (.+) kokudan anladı, bir şey demedi\.$/, name=>`Amhane. Drzwi cicho się otworzyły i cicho zamknęły. ${name} poznała po zapachu i nic nie powiedziała.`],
+ [/^Tahlil: (.+)\. İlaca paran yetmedi\. Doktor reçeteyi yine de cebine koydu\.$/, name=>`Badanie: ${HASTALIK_ADI[name!] ?? name}. Na leki nie starczyło. Lekarz i tak włożył ci receptę do kieszeni.`],
+ [/^Tahlil: (.+)\. İlaca başladın, (\d+) gün\. "O zamana kadar kimseye dokunma," dedi doktor\.$/, (name,n)=>`Badanie: ${HASTALIK_ADI[name!] ?? name}. Bierzesz leki, dni: ${n}. „Do tego czasu nikogo nie dotykaj” – powiedział lekarz.`],
+ [/^İlaç bitti: (.+) geçti\. Doktor "bir daha görmeyeyim" dedi, gülmeden\.$/, name=>`Koniec leków: ${HASTALIK_ADI[name!] ?? name} wyleczona. „Żebym cię tu więcej nie widział” – powiedział lekarz bez uśmiechu.`],
+ [/^(.+) Amhane dönüşü yürüyemez oldu\. İlacını aldın, tayfaya ağzınızı kapalı tutun dedin\. −1\.200 ₺ · \+1 itibar$/, name=>`${entityName(name!)}: po powrocie z Amhane nie może chodzić. Zapłaciłeś za leki i kazałeś ekipie milczeć. −1 200 ₺ · reputacja +1`],
  [/^Pavyon gecesi: sahne ışığı, rakı, kasa eridi\. Adın masalarda döndü\.(?: (.+) (haber aldı, bitti|duydu)\.)?$/, (name,reaction)=>`Noc w lokalu: światła sceny, rakı i topniejąca gotówka. Przy stolikach mówią o tobie.${name ? ` ${name} się dowiedziała${reaction === 'haber aldı, bitti' ? ' — to koniec związku' : ''}.` : ''}`],
 ];
 export function polishLog(text:string):string {

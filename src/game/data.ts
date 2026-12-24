@@ -14,6 +14,7 @@ import type {
   InvestId,
   Market,
 } from "./types";
+import { bulasOku } from "./amhane.ts";
 
 export const NEIGHBORHOODS: Neighborhood[] = [
 	{
@@ -991,6 +992,8 @@ export function hydratePlayer(raw: Partial<Player> & Pick<Player, "name" | "neig
 		kose: Math.max(0, Math.min(3, Math.floor(raw.kose ?? 0))),
 		koseGun: raw.koseGun ?? raw.gun ?? 1,
 		saglikIzi: Math.max(0, raw.saglikIzi ?? 0),
+		kondom: Math.floor(finite(raw.kondom, 0, 9)),
+		bulas: bulasOku(raw.bulas),
 		senetPaid: Math.max(0, raw.senetPaid ?? 0),
 		senetDefaults: Math.max(0, raw.senetDefaults ?? 0),
 		pendingSeasonCeremony: raw.pendingSeasonCeremony ?? null,
