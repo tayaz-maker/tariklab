@@ -200,7 +200,7 @@ Grok'a gitmeyen iki not:
 
 Kaynak: `assets/fetret-gorseller-2` dalı, commit `4497f982`, `public/games/fetret/varlik/ham2/`: 17 görsel (1792x1008) ve `DOKUM.json` (17 kayıt, hepsi `parti: 9`, Grok Imagine, 2026-12-04). Ham dal yalnız okundu; o dala commit atılmadı. PR #379 birleşmez (ham dosyalar yayına girmez).
 
-Yöntem: tek geçiş, ajan yok. Her görsele 900 px genel görünümde, dört köşenin ve şüpheli bölgelerin tam çözünürlüklü kırpımında bakıldı. Ölçüt öncekiyle aynı: yazı ve harfe benzeyen işaret, çerçeve, leke, çağ dışı mimari (Çin, Gotik, Kuzey Avrupa). Tarih kuşkusu karara katılmadı, Fable'a soru olarak ayrıldı. Kontak sayfası (kararlar rozetli): `kontak/parti9.jpg`.
+Yöntem: tek geçiş, ajan yok. Her görsele 900 px genel görünümde, dört köşenin ve şüpheli bölgelerin tam çözünürlüklü kırpımında bakıldı. Ölçüt öncekiyle aynı: yazı ve harfe benzeyen işaret, çerçeve, leke, çağ dışı mimari (Çin, Gotik, Kuzey Avrupa). Tarih kuşkusu karara katılmadı, Fable'a soru olarak ayrıldı.
 
 | Tür | Geçti (dönüştürüldü) | PARTİ 10 (gidecek) | Fable bekliyor | Toplam |
 |---|---:|---:|---:|---:|
