@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 // the two in the middle are what Safari leaves of an SE and of an ordinary iPhone while its own bars are showing
 export const SIZES = [[320, 568], [360, 740], [375, 553], [390, 664], [390, 844], [430, 932], [844, 390], [667, 375]];
-const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa giyim mobilya terzi berber".split(" ");
+const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber".split(" ");
 
 /** Everything wrong with the page as it stands, once whatever is sliding in has arrived. */
 export const audit = async () => {

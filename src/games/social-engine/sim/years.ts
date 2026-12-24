@@ -58,6 +58,9 @@ export function yearWhy(w: World): string {
   if (l.trial || l.charges.length || l.heat >= 25) return "Peşinde dosyalar var; bir yıl başını çeviremezsin.";
   if (p.crew.hands.length) return "Adamların var. Bir yıl haber almazsan köşe de kalmaz, adam da.";
   if (p.fin.icra) return "Kapıda icra var; önce onu çöz.";
+  if (p.golge?.sabri) return "Faizciye borcun var; Sabri bir ay bile beklemez.";
+  if (p.golge?.rehin.length) return "Münir'de emanetin duruyor; bir ay bekler, bir yıl beklemez.";
+  if (p.golge?.depo) return "Köprünün altında deponda işin var; bir yıl bakılmayan kapının kilidi değişir.";
   if (p.rent.owed) return "Kira borcun duruyor; önce onu öde.";
   if (p.service.st === "sevk" || p.service.st === "cagri" || (p.service.st === "tecil" && p.service.due < m + 370 * DAY) || (p.service.st === "" && p.service.due && p.service.due < m + 370 * DAY)) return "Bu yıl askerlik var; önce o.";
   if (p.love.plan) return "Düğün defteri açık. Önce düğün.";

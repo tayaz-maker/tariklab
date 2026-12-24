@@ -244,7 +244,7 @@ function missed(w: World): void {
 
 // ---- under the bridge --------------------------------------------------------------------------------------------------------------------------------------
 export const STORE_AT: [number, number] = [43.5, 24.6];
-export const LANDING: [number, number] = [24.5, 25.6];
+export const LANDING: [number, number] = [18.4, 25.4];
 export const RENT = 190;
 export const SHELVES = 40;
 export const ORDER = 16;
