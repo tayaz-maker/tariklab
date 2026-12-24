@@ -154,7 +154,7 @@ export async function phoneChecks(browser, base, out) {
   await page.waitForTimeout(500);
   await look("street");
   await page.screenshot({ path: join(out, "phone-street.png") });
-  for (const tab of ["goals", "self", "skills", "stories", "bag", "life", "people", "log"]) {
+  for (const tab of ["goals", "self", "skills", "stories", "bag", "life", "people", "log", "gazete"]) {
     await se((t) => window.__se.open("journal", t), tab);
     await look(`notebook: ${tab}`);
   }
