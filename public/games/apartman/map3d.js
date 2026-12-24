@@ -22,6 +22,7 @@ import { izBakisi, kurSahne, yerNoktasi } from "./bina3d.js";
 import { cepheYeni, izDegerleri } from "./izler.js";
 import { hava, karma, takvim } from "./takvim.js";
 import { blokAdlari } from "./isimler.js";
+import { prepare } from "../shared/three-hazirla.mjs";
 
 export const THREE_URL = "/vendor/three/three-0.187.0-apartman.min.mjs";
 export const PREF_KEY = "tariklab.apartman.map";
@@ -575,7 +576,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       </div>
       <p class="estate-perf" data-perf></p>
       <p class="estate-hint">${esc(t("Sürükle: döndür · Sağ tık / iki parmak: kaydır · Tekerlek / sıkıştır: yakınlaş · Ok tuşları, + / −, 0: sıfırla", "Drag: rotate · Right-drag / two fingers: pan · Wheel / pinch: zoom · Arrow keys, + / −, 0: reset"))}</p>`;
-    loadingEl.textContent = world ? "" : t("3D harita yükleniyor…", "Loading the 3D map…");
+    loadingEl.textContent = world && (ready || world.acildi) ? "" : t("3D harita yükleniyor…", "Loading the 3D map…");
     canvas.setAttribute("aria-label", t("Sitenin 3D haritası. Ok tuşlarıyla döndür, artı ve eksiyle yakınlaş.", "3D map of the estate. Arrow keys rotate, plus and minus zoom."));
     updatePerfText();
   }
@@ -663,14 +664,15 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   // ------------------------------------------------------------- 3D world
   function makeRenderer() {
     const q = qualitySettings(quality, window.devicePixelRatio);
-    const next = canvas.cloneNode(false);
     if (renderer) {
+      const next = canvas.cloneNode(false);
       renderer.dispose();
       renderer.forceContextLoss?.();
       canvas.replaceWith(next);
       canvas = next;
       bindCanvas();
     }
+    seen = false;
     renderer = new THREE.WebGLRenderer({ canvas, antialias: q.antialias, powerPreference: quality === "low" ? "low-power" : "high-performance" });
     renderer.setPixelRatio(q.pixelRatio * (kisik ? 0.72 : 1));
     canvas.addEventListener("webglcontextlost", (event) => {
@@ -678,7 +680,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       event.preventDefault();
       say(t("Grafik bağlamı kayboldu; tarayıcı geri getirince harita yeniden çizilecek.", "Graphics context lost; the map redraws when the browser restores it."));
     });
-    canvas.addEventListener("webglcontextrestored", () => { world?.tazele(); invalidate(); });
+    canvas.addEventListener("webglcontextrestored", () => { seen = false; if (world) getReady(); });
   }
 
   const level3d = () => (quality === "low" ? 0 : quality === "medium" ? 1 : 2);
@@ -686,12 +688,48 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     const before = quality;
     quality = level;
     if (!world) return;
+    keepPicture();
     const q = qualitySettings(quality, window.devicePixelRatio);
     if (qualitySettings(before).antialias !== q.antialias) makeRenderer();
     renderer.setPixelRatio(q.pixelRatio * (kisik ? 0.72 : 1));
     world.kalite(level3d());
     applyShadows();
     resize();
+    if (world.acildi) getReady();
+  }
+  // The shaders of a new scene, or of another quality, are compiled in the background. Until they are done nothing is
+  // drawn: the last picture stays, and the page answers.
+  let ready = false;
+  let seen = false;
+  let turn = 0;
+  let still = null;
+  // Another quality empties the canvas, or needs a new one. Until it has its own picture, the last one stands in.
+  function keepPicture() {
+    if (still || !ready) return;
+    world.ciz(renderer);
+    still = document.createElement("canvas");
+    Object.assign(still, { className: "estate-canvas", width: canvas.width, height: canvas.height });
+    still.setAttribute("aria-hidden", "true");
+    still.style.cssText = "position: absolute; inset: 0; pointer-events: none;";
+    still.getContext("2d").drawImage(canvas, 0, 0);
+    canvas.before(still);
+  }
+  async function getReady() {
+    const mine = ++turn;
+    const scene = world;
+    ready = false;
+    if (still || !seen) canvas.style.opacity = "0";
+    const done = await prepare(renderer, () => scene.ciz(renderer), { root: scene.scene, covered: true, cancelled: () => destroyed || mine !== turn || world !== scene });
+    if (!done) return;
+    scene.tazele();
+    scene.ciz(renderer);
+    ready = seen = true;
+    canvas.style.opacity = "";
+    still?.remove();
+    still = null;
+    lastFrame = 0;
+    loadingEl.textContent = "";
+    invalidate();
   }
   function applyShadows() {
     world.golge(prefs.shadows && quality !== "low");
@@ -1183,7 +1221,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
 
   // ------------------------------------------------------------- loop
   function running() {
-    return !destroyed && visible && !held && !document.hidden && el.isConnected && prefs.mode === "3d" && world && stage.clientWidth > 0;
+    return !destroyed && visible && !held && !document.hidden && el.isConnected && prefs.mode === "3d" && world && ready && stage.clientWidth > 0;
   }
   function invalidate() {
     schedule();
@@ -1318,6 +1356,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       resize();
       // Arrive from across the street.
       if (!reducedMotion) { rig.radius = rig.goal.radius * 1.5; rig.phi = Math.min(1.36, rig.goal.phi + 0.14); rig.theta = rig.goal.theta + 0.42; }
+      getReady();
     } catch (error) {
       console.warn("[apartman] 3D map unavailable", error);
       world = null;
@@ -1471,7 +1510,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     },
     /** For QA: renderer stats and current settings. */
     debug() {
-      return { quality, prefs: { ...prefs }, webgl, ready: Boolean(world), calls: renderer?.info.render.calls ?? 0, triangles: renderer?.info.render.triangles ?? 0, fps: perf.fps, pins: pins.size, shadows: Boolean(world?.U.uGolge.value), saat: world ? world.U.uNight.value : null, touring };
+      return { quality, prefs: { ...prefs }, webgl, ready: Boolean(world) && ready, calls: renderer?.info.render.calls ?? 0, triangles: renderer?.info.render.triangles ?? 0, fps: perf.fps, pins: pins.size, shadows: Boolean(world?.U.uGolge.value), saat: world ? world.U.uNight.value : null, touring };
     },
   };
   api.pickAt = (x, y) => {

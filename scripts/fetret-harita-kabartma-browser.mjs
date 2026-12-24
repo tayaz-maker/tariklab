@@ -8,6 +8,7 @@
 //      sürükleme, çift dokunma, çimdik; klavye odağı
 //   4) durum: kuşatma, yürüyüş, isyan ve kış ekrana gelir; beş kip
 //   5) görünüm ayarları: eğim, maket, kabartma kapanıp açılır, saklanır; ekran kartı bağlamı yitince düz haritaya düşer ve döner
+//   6) akıcılık: son karelerde çizilmiş bir dokuya yeniden yazılmaz (yakınlaşma, kip, kuşatma ve durum değişirken de)
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -46,11 +47,60 @@ async function durul(p) {
     { timeout: 60000, polling: 200 },
   );
 }
+/**
+ * Ekran kartı bir dokuyu okurken o dokuya yazılırsa sürücü önceki karelerin bitmesini bekler: telefonda her yeni yazıda
+ * kare kaçıyordu. Bekçi, çizimde gerçekten okunan dokuları izler; son üç karede okunmuş dokuya yazan çağrıyı kaydeder.
+ */
+function dokuBekcisi() {
+  const G = WebGL2RenderingContext.prototype;
+  window.__bekleten = [];
+  let [kare, birim, program] = [0, G.TEXTURE0, null];
+  const bagli = new Map(); // doku birimi → doku
+  const okundu = new WeakMap(); // doku → son okunduğu kare
+  const yerler = new WeakMap(); // değişken yeri → [program, ad]
+  const okuyucular = new WeakMap(); // program → Map(okuyucu değişkenin adı → doku birimi)
+  const sar = (ad, once, sonra) => {
+    const f = G[ad];
+    G[ad] = function (...a) {
+      once?.(...a);
+      const r = f.apply(this, a);
+      sonra?.(r, ...a);
+      return r;
+    };
+  };
+  sar("activeTexture", (b) => (birim = b));
+  sar("bindTexture", (_tur, t) => bagli.set(birim, t));
+  sar("useProgram", (p) => (program = p));
+  sar("getActiveUniform", null, (r, p) => {
+    if (!okuyucular.has(p)) okuyucular.set(p, new Map());
+    if (r?.type === G.SAMPLER_2D) okuyucular.get(p).set(r.name, 0);
+  });
+  sar("getUniformLocation", null, (yer, p, ad) => yer && yerler.set(yer, [p, ad]));
+  sar("uniform1i", (yer, deger) => {
+    const [p, ad] = yerler.get(yer) ?? [];
+    if (okuyucular.get(p)?.has(ad)) okuyucular.get(p).set(ad, deger);
+  });
+  for (const ad of ["drawElements", "drawArrays", "drawArraysInstanced"])
+    sar(ad, () => {
+      for (const n of okuyucular.get(program)?.values() ?? []) if (bagli.get(G.TEXTURE0 + n)) okundu.set(bagli.get(G.TEXTURE0 + n), kare);
+    });
+  for (const ad of ["texImage2D", "texSubImage2D"])
+    sar(ad, () => {
+      const t = bagli.get(birim);
+      if (t && kare - (okundu.get(t) ?? -9) < 3) window.__bekleten.push(`${ad} (kare ${kare})`);
+    });
+  const say = () => {
+    kare++;
+    requestAnimationFrame(say);
+  };
+  requestAnimationFrame(say);
+}
 async function ac(genislik, yukseklik, dokunmatik, { sorgu = "harita=gl", dil = "tr", gorunum = { su: false } } = {}) {
   const baglam = await tarayici.newContext({ viewport: { width: genislik, height: yukseklik }, deviceScaleFactor: dokunmatik ? 2 : 1, hasTouch: dokunmatik, isMobile: dokunmatik, locale: "tr-TR" });
   await baglam.addInitScript((g) => {
     if (!localStorage.getItem("fetret.harita.gorunum")) localStorage.setItem("fetret.harita.gorunum", JSON.stringify(g));
   }, gorunum);
+  await baglam.addInitScript(dokuBekcisi);
   const p = await baglam.newPage();
   const hatalar = [];
   p.on("console", (m) => m.type() === "error" && hatalar.push(`konsol: ${m.text()}`));
@@ -264,6 +314,7 @@ try {
 
     // Ekran kartı bağlamı yiter: düz haritaya düşer, sonra kabartma geri gelir.
     await durul(p);
+    assert.deepEqual(await p.evaluate(() => window.__bekleten), [], "masaüstü: ekran kartının okuduğu dokuya yazılmamalı");
     await p.evaluate(() => {
       window.__cizimler = [];
       const k = document.querySelector(".harita-tuval");
@@ -329,6 +380,7 @@ try {
     assert.ok(Math.hypot(kx - ox, ky - oy) < 6, `çimdiğin ortası kaydı: ${Math.hypot(kx - ox, ky - oy).toFixed(1)} px`);
     yerlesimDenetle(cimdik, "telefon yakın");
     await p.screenshot({ path: join(cikti, "yakin-390.png") });
+    assert.deepEqual(await p.evaluate(() => window.__bekleten), [], "telefon: ekran kartının okuduğu dokuya yazılmamalı");
     assert.deepEqual(hatalar, [], "telefon hataları");
     await baglam.close();
     console.log("telefon: açılış, çift dokunma, çimdik");

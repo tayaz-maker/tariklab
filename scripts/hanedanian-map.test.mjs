@@ -7,6 +7,9 @@ import { generateWorld, hopsFrom, IL_COUNT, GRID_W, GRID_H, WORLD_W, WORLD_H, SE
 import { buildGeometry } from "../public/games/hanedanian/geometry.js";
 import { TAMGAS, HOUSE_COLORS } from "../public/games/hanedanian/tamga.js";
 import { LAND, PLACES, RIVALS } from "../public/games/hanedanian/rules.js";
+import tr from "../public/games/hanedanian/text-tr.js";
+import en from "../public/games/hanedanian/text-en.js";
+import pl from "../public/games/hanedanian/text-pl.js";
 
 const SEEDS = ["TL-A", "TL-B", "TL-YAZHISAR", "TL-1", "TL-2", "TL-3", "X", "ışık", "TL-MAP-9", "TL-MAP-10", "TL-MAP-11", "TL-MAP-12"];
 const digest = (world) => {
@@ -43,6 +46,30 @@ test("every country has 42 joined provinces, seats with room to grow and all nin
     const room = new Set([world.capitals[0], world.second[0]].flatMap((id) => world.ils[id].neighbors).filter((n) => !taken.has(n)));
     assert.ok(room.size >= 3, `${seed}: the player starts with only ${room.size} free neighbours`);
   }
+});
+
+test("the ten names are in every country, each where it belongs", () => {
+  const holds = { yayla: "Domalan", damar: "Yaraklı", sedir: "Dalıyarak", ocak: "Götaltı", han: "Amcıklı", gecit: "Sokkum", kule: "Yarakaltı", divan: "Otuzbirler" };
+  for (const seed of SEEDS) {
+    const world = generateWorld(seed),
+      named = (name) => world.ils.filter((il) => il.name === name);
+    for (const [special, name] of Object.entries(holds)) assert.equal(world.ils.find((il) => il.special === special).name, name, `${seed}: ${special}`);
+    for (const [name, terrain] of [["Döllük", "ova"], ["Daramcık", "kiyi"]]) {
+      assert.equal(named(name).length, 1, `${seed}: ${name}`);
+      assert.equal(named(name)[0].terrain, terrain);
+      assert.ok(!world.capitals.includes(named(name)[0].id));
+    }
+    for (const [lang, text] of Object.entries({ tr, en, pl })) for (const [special, name] of Object.entries(holds)) assert.ok(text.places[special].n.includes(name), `${lang}: ${special}`);
+  }
+});
+
+test("a running game keeps its country: names may change, land, seats and borders may not", () => {
+  const land = (world) => {
+    const ground = world.ils.map((il) => [il.terrain, il.special, il.neighbors, Math.round(il.x), Math.round(il.y)]);
+    return createHash("sha256").update(world.label).update(JSON.stringify([ground, world.capitals, world.second, world.centre])).digest("hex").slice(0, 16);
+  };
+  // Taken before the names were added. A save holds only its seed; another value here moves the towns of every running game.
+  for (const [seed, expected] of [["TL-YAZHISAR", "5033bf3ebf42771a"], ["TL-A", "ea57990f5b5204aa"], ["TL-1", "64bf0fabe011057c"], ["ışık", "cdd62771e588d379"]]) assert.equal(land(generateWorld(seed)), expected, seed);
 });
 
 test("terrain runs the same in both directions: the old vertical stripes cannot come back", () => {

@@ -322,30 +322,29 @@ void main() {
 
 // ---------------------------------------------------------------- tabelalar: ekrana dik duran yazı ve işaretler
 export const TABELA_VS = `${BAS}${YUKSEKLIK}
-layout(location = 0) in vec2 aK;    // köşe 0-1
-layout(location = 1) in vec4 aYer;  // harita x, y; ekran kayması (CSS pikseli)
-layout(location = 2) in vec4 aBoy;  // boy (CSS pikseli); saydamlık; yükseklik payı (birim)
-layout(location = 3) in vec4 aUV;   // atlas kutusu (0-1)
+layout(location = 0) in vec2 aK; // köşe 0-1
 uniform mat4 uPV;
 uniform vec3 uEkran; // W, Y (CSS pikseli), dpr
+uniform vec4 uYer;   // harita x, y; ekran kayması (CSS pikseli)
+uniform vec4 uBoy;   // boy (CSS pikseli); saydamlık; yükseklik payı (birim)
 out vec2 vU;
-out float vA;
+flat out float vA;
 void main() {
-  vec4 p = uPV * vec4(aYer.xy, yukseklik(aYer.xy) + aBoy.w, 1.0);
-  vec2 e = (p.xy / p.w * vec2(0.5, -0.5) + 0.5) * uEkran.xy + aYer.zw;
-  e = (floor(e * uEkran.z + 0.5)) / uEkran.z + aK * aBoy.xy;
-  vU = mix(aUV.xy, aUV.zw, aK);
-  vA = p.w > 0.0 ? aBoy.z : 0.0;
+  vec4 p = uPV * vec4(uYer.xy, yukseklik(uYer.xy) + uBoy.w, 1.0);
+  vec2 e = (p.xy / p.w * vec2(0.5, -0.5) + 0.5) * uEkran.xy + uYer.zw;
+  e = (floor(e * uEkran.z + 0.5)) / uEkran.z + aK * uBoy.xy;
+  vU = aK;
+  vA = p.w > 0.0 ? uBoy.z : 0.0;
   gl_Position = vec4(e / uEkran.xy * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
 }`;
 export const TABELA_FS = `${BAS}
 in vec2 vU;
-in float vA;
+flat in float vA;
 out vec4 o;
-uniform sampler2D uAtlas;
+uniform sampler2D uResim;
 void main() {
   if (vA < 0.004) discard;
-  o = texture(uAtlas, vU) * vA;
+  o = texture(uResim, vU) * vA;
 }`;
 
 // ---------------------------------------------------------------- yerleşim zemini: şehrin ve ordugâhın altındaki toprak leke

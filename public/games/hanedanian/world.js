@@ -171,6 +171,14 @@ const IL_NAMES = {
   kiyi: ["Limanköy", "Martıburnu", "Yelkenkaya", "Kumbağ", "İncesahil", "Fenerli", "Balıklıova", "Denizkapı", "Akburun", "Midyeli", "Poyraz", "Sığlık", "Yunuslu", "Mercanköy"],
 };
 
+/**
+ * Ten names that every country has. Eight belong to the province around a special place, and the place is called
+ * after it: Sokkum, Sokkum Geçidi. The other two go to the widest plain and to the narrowest bay.
+ */
+const PLACE_NAMES = { yayla: "Domalan", damar: "Yaraklı", sedir: "Dalıyarak", ocak: "Götaltı", han: "Amcıklı", gecit: "Sokkum", kule: "Yarakaltı", divan: "Otuzbirler" };
+const PLAIN_NAME = "Döllük",
+  BAY_NAME = "Daramcık";
+
 /** Nine places worth fighting for. Keys are resolved to text by the language layer. */
 export const SPECIALS = {
   otag: { terrain: null },
@@ -779,6 +787,13 @@ function build(seed, attempt) {
     neighbors: neighbors[il.id],
     area: il.cells,
   }));
+  // Names are written over at the end: the dice above fall as they always did, so running games keep their country.
+  for (const il of ils) if (PLACE_NAMES[il.special]) il.name = PLACE_NAMES[il.special];
+  const plain = (il) => il.id !== centre && !capitals.includes(il.id) && !il.special,
+    widest = ils.filter((il) => il.terrain === "ova" && plain(il)).sort((a, b) => b.area - a.area || a.id - b.id)[0],
+    narrowest = ils.filter((il) => il.terrain === "kiyi" && plain(il)).sort((a, b) => a.area - b.area || a.id - b.id)[0];
+  if (widest) widest.name = PLAIN_NAME;
+  if (narrowest) narrowest.name = BAY_NAME;
   return { seed, version: WORLD_VERSION, attempt, ils, capitals, second, centre, label, height, moist, shore, offshore, islets: tidy.islets, rivers };
 }
 

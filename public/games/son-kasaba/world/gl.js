@@ -1,5 +1,6 @@
 // The thin layer between the village and the graphics card (WebGL2): programs, meshes,
 // pictures and targets to draw into. No library; everything the village needs is here.
+import { inPortions } from "../../shared/kart-nefesi.mjs";
 
 /**
  * Keeps count of what a card was asked for, so that it can all be given back at once: the names
@@ -108,6 +109,35 @@ export function use(gl, prog, ...sets) {
     else if (type === gl.FLOAT_MAT4) gl.uniformMatrix4fv(at, false, v);
     else if (type === gl.INT || type === gl.BOOL) gl.uniform1i(at, v);
   }
+}
+
+const DRAWS = ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"];
+/**
+ * The first picture on a card, a few draws at a time with a pause for the page after them (see kart-nefesi.mjs).
+ * `picture` draws all of it; what was drawn before, or has to wait, is left out.
+ */
+export function firstDraws(gl, picture) {
+  const numbers = new Map(),
+    numberOf = (it) => numbers.get(it) ?? (numbers.set(it, numbers.size), numbers.size - 1),
+    now = {},
+    watch = (call, at) => {
+      gl[call] = (...a) => {
+        now[call] = a[at];
+        Object.getPrototypeOf(gl)[call].apply(gl, a);
+      };
+    };
+  return inPortions(gl, (may) => {
+    for (const [call, at] of [["useProgram", 0], ["bindVertexArray", 0], ["bindFramebuffer", 1]]) watch(call, at);
+    for (const call of DRAWS)
+      gl[call] = (...a) => {
+        if (may([now.useProgram, now.bindVertexArray, now.bindFramebuffer].map(numberOf).join())) Object.getPrototypeOf(gl)[call].apply(gl, a);
+      };
+    try {
+      picture();
+    } finally {
+      for (const call of ["useProgram", "bindVertexArray", "bindFramebuffer", ...DRAWS]) delete gl[call];
+    }
+  });
 }
 
 const KIND = (gl, data) =>

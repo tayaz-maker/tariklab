@@ -646,7 +646,9 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     return { olc, bx: (W - v.w * olc) / 2, by: (Y - v.h * olc) / 2 };
   };
   const lodOf = (olc) => (olc < LOD_ESIK[0] ? 0 : olc < LOD_ESIK[1] ? 1 : 2);
-  const darEkran = () => innerWidth < DAR_EKRAN;
+  // Pencerenin eni yalnız boyut değişince okunur (olcuOku): her okuma, bekleyen yerleşimi o anda hesaplatır.
+  let pencereEni = innerWidth;
+  const darEkran = () => pencereEni < DAR_EKRAN;
   let kutu = { left: 0, top: 0 };
   const kutuyuOku = () => (kutu = kok.getBoundingClientRect());
   const noktaya = (cx, cy, v = g) => {
@@ -3223,6 +3225,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   let darMi = darEkran();
   function olcuOku() {
     const r = kutuyuOku();
+    pencereEni = innerWidth;
     const yeniDpr = Math.min(window.devicePixelRatio || 1, EN_COK_DPR);
     if ((window.devicePixelRatio || 1) !== gdpr) {
       gdpr = window.devicePixelRatio || 1;
