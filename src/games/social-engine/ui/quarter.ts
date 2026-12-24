@@ -74,7 +74,7 @@ function mat(w: World, coat: number, night: boolean): string {
     g.r(68, 56, 40, 9, hex("#7a5a3a")).r(70, 58, 36, 5, hex("#96724c"));
     // the radiator inside, which is what it is about
     for (let k = 0; k < 6; k++) g.r(90 + k * 2, 32, 1, 12, hex("#ffffff"));
-    if (night) for (let k = 0; k < g.d.length; k++) if (Math.abs((k % W) - 88) > 46) g.d[k] = blend(g.d[k], hex("#2a1a5e"), 0.5);
+    if (night) for (let k = 0; k < g.d.length; k++) g.d[k] = blend(g.d[k], hex("#2a1a5e"), Math.max(0, Math.min(0.62, (Math.floor((Math.abs((k % W) - 88) - 34) / 6) * 6) / 62)));
     put();
     stamp(c, p.look, 82, 52, { dir: 0, pose: "idle", step: hop(0) });
     c.drawImage(cat(coat, "sit", i % 2, false), 82, 50);
@@ -210,14 +210,15 @@ function office(w: World, look: Look, name: string, night: boolean): string {
     for (let r = 0; r < 3; r++) for (let k = 0; k < 9; k++) g.r(10 + k * 5, 7 + r * 11, 4, 9, hex(["#2f6fc0", "#3a3450", "#c0344a", "#3f9a58"][(k + r) % 4])).r(11 + k * 5, 10 + r * 11, 2, 2, hex("#fff6ea"));
     nightWindow(g, 130, 8, night);
     g.r(52, 48, 72, 5, hex("#a86a3a")).r(54, 53, 68, 14, hex("#7a4426")).r(60, 56, 26, 8, hex("#6a3820")).r(92, 56, 26, 8, hex("#6a3820"));
-    g.r(62, 45, 16, 3, hex("#fff6ea")).r(64, 43, 14, 3, hex("#ffffff")).r(98, 42, 5, 6, hex("#5a3422")).r(97, 46, 7, 2, hex("#c0344a")).r(108, 46, 9, 2, hex("#2a1838")).r(109, 46, 7, 1, hex("#8d63ea"));
+    g.r(62, 45, 16, 3, hex("#fff6ea")).r(64, 43, 14, 3, hex("#ffffff")).r(108, 42, 5, 6, hex("#5a3422")).r(107, 46, 7, 2, hex("#c0344a")).r(116, 46, 7, 2, hex("#2a1838")).r(117, 46, 5, 1, hex("#8d63ea"));
     // the seal comes down
     if (hop(0)) g.r(70, 38, 4, 5, hex("#5a3422")).r(69, 42, 6, 2, hex("#c0344a"));
     else g.r(70, 34, 4, 5, hex("#5a3422")).r(69, 38, 6, 2, hex("#c0344a"));
     if (night) lampOf(g, 88, 34);
     put();
-    stamp(c, p.look, 78, 46, { dir: 0, pose: "idle", step: hop(1) });
-    c.drawImage(g.canvas(), 52, 34, 72, 34, 52, 34, 72, 34);
+    // whoever keeps it stands behind the desk; what lies on it lies before them
+    stamp(c, p.look, 91, 61, { dir: 0, pose: "idle", step: hop(1) });
+    c.drawImage(g.canvas(), 52, 48, 72, 20, 52, 48, 72, 20);
     stamp(c, look, 146, 66, { dir: 2, pose: i % 2 ? "talk" : "idle", step: i % 2, flip: true });
   });
 }

@@ -19,7 +19,7 @@ import { say } from "./npc.ts";
 import { text } from "./phone.ts";
 import { ask, mahOf, partsOf, type At } from "./quarter.ts";
 import { bump } from "./stats.ts";
-import { clamp, leave, who } from "./told.ts";
+import { clamp, leave, up, who } from "./told.ts";
 
 export const VOTERS = 612;
 type Run = NonNullable<Quarter["secim"]>;
@@ -84,7 +84,7 @@ export function promise(w: World, id: string): string {
   }
   if (s.soz.length >= 3) return "Üç söz verdin. Dördüncüsü yalan olur.";
   s.soz.push(id);
-  return `Söz verdin: ${sozOf(id)!.ad}. ${sozOf(id)!.not}.`;
+  return `Söz verdin: ${sozOf(id)!.ad} (${sozOf(id)!.not}).`;
 }
 
 // ---- what comes up ----------------------------------------------------------------------------------------------------------------------------------------------
@@ -280,7 +280,7 @@ export function voteSheet(w: World): Sheet {
       title: AD.kazanan, sub: `Mühür sende. Arkanda ${Math.round(z.oy)} kişilik bir memnuniyet, yüzde olarak.`, lines: [["Ödenek", `ayda ${tl(r2(MAAS * level()))}`], ["Sonraki seçim", dateText(z.until, true)]],
       groups: z.soz.map((x) => {
         const c = sozOf(x.id)!;
-        return { title: c.ad, note: x.st === 1 ? c.tuttu : x.st === 2 ? c.yok : `${c.not}. ${dateText(x.due * DAY, false)} gününe kadar.`, actions: x.st ? [] : [{ id: `kos:${x.id}`, label: x.emek > 0 ? `Peşinden koş · ${x.emek} gün` : "Ayak işi bitti", off: x.emek <= 0 ? "masrafı kaldı" : q.f.sozGun === dayOf(m) ? "yarın" : undefined }, ...(c.masraf ? [{ id: `ode:${x.id}`, label: w.player.stats.nufuz >= 22 ? "Masrafını belediyeye yaz" : `Masrafını karşıla · ${tl(c.masraf)}`, off: x.odendi ? "tamam" : undefined }] : [])] };
+        return { title: c.ad, note: x.st === 1 ? c.tuttu : x.st === 2 ? c.yok : `${up(c.not)}. ${dateText(x.due * DAY, false)} gününe kadar.`, actions: x.st ? [] : [{ id: `kos:${x.id}`, label: x.emek > 0 ? `Peşinden koş · ${x.emek} gün` : "Ayak işi bitti", off: x.emek <= 0 ? "masrafı kaldı" : q.f.sozGun === dayOf(m) ? "yarın" : undefined }, ...(c.masraf ? [{ id: `ode:${x.id}`, label: w.player.stats.nufuz >= 22 ? "Masrafını belediyeye yaz" : `Masrafını karşıla · ${tl(c.masraf)}`, off: x.odendi ? "tamam" : undefined }] : [])] };
       }),
     };
   if (!s || s.st === 3 || s.y !== y) return { title: AD.baslik, sub: `Muhtar: ${nameOf(w, headman(w))}. Sandık ${next} yılının mart ayının son pazarı kurulacak; ilan şubatta asılır.`, lines: s?.kazanan ? [[`${s.y}`, s.kazanan === "sen" ? "sen kazandın" : `${nameOf(w, s.kazanan)} kazandı`]] : [], groups: [] };

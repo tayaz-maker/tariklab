@@ -20,7 +20,7 @@ import { comeOver } from "./npc.ts";
 import { text } from "./phone.ts";
 import { ask, mahOf, partsOf, type At } from "./quarter.ts";
 import { bump } from "./stats.ts";
-import { clamp, leave, who } from "./told.ts";
+import { clamp, leave, up, who } from "./told.ts";
 import { hold } from "./vice.ts";
 import { CLOTHES, airs, worn } from "./wear.ts";
 
@@ -202,7 +202,7 @@ export function partyFace(w: World, at: At): Face {
 const COUNT = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"];
 export function partyFill(w: World, at: At, t: string): string {
   const l = pals(w, at);
-  return t.replaceAll("{uye}'nin elinden", `${l[0]?.title ?? "birinin"} ile el ele`).replaceAll("{uye}", l[0]?.title ?? "Biri").replaceAll("{obur}", l[1]?.title ?? "öbürü").replaceAll("{kisi}", COUNT[Math.min(9, l.length + 1)]).replaceAll("{sen}", w.player.name).replace(/^./, (c) => c.toLocaleUpperCase("tr"));
+  return t.replaceAll("{uye}'nin elinden", `${l[0]?.title ?? "birinin"} ile el ele`).replaceAll("{uye}", l[0]?.title ?? "Biri").replaceAll("{obur}", l[1]?.title ?? "öbürü").replace(/(\. )?\{kisi\}/g, (_, a?: string) => (a ?? "") + (a ? up(COUNT[Math.min(9, l.length + 1)]) : COUNT[Math.min(9, l.length + 1)])).replaceAll("{sen}", w.player.name).replace(/^./, up);
 }
 /** Three people look, each at something else. */
 export function verdict(w: World, tema: string, story: boolean, stitch: boolean): { good: boolean[]; fits: boolean; place: 0 | 1 | 2 } {

@@ -3,7 +3,7 @@
 // door. And in the margin of the first book read to its end stands the first of four lines that lead somewhere. The words are in world/shelf.ts.
 // It comes after the first screen (core/late.ts).
 import type { Quarter, World } from "../core/types.ts";
-import { DAY, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { hash, rnd2 } from "../core/rng.ts";
 import { postOf } from "../world/jobs.ts";
@@ -103,7 +103,8 @@ export function shelfMinute(w: World, m: number): void {
     const said = take(w, "kart", (x) => hash(x.seed, d, 9802)); // nobody has asked for it, so it costs no luck
     if (said) text(w, "not", `Kapının altında bir zarf; gönderen yok, içinde eski bir kart. ${said}`, { kind: "hos" });
   }
-  if (tod < hm(8) || tod > hm(23) || !unQuiet(w)) return;
+  // it waits for an hour in which nothing else is being said
+  if (tod < hm(8) || tod > hm(23) || !unQuiet(w) || (w.toast && w.tick - w.toast.tick < 8 * TPM)) return;
   const x = ROZETLER.find(([id]) => !q.rozet[id] && earned(w, id));
   if (!x) return;
   q.rozet[x[0]] = m;

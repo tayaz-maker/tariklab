@@ -241,10 +241,10 @@ export function clubSheet(w: World): Sheet {
   return {
     title: "Kulüpler", sub: "Kapısında bir gün yazan odalar. Saati gelince ajandana düşer; düzen açıksa ayakların bilir.", lines: [],
     groups: [
-      ...(own && q.kur ? [{ title: own.ad, note: `Senin kulübün · her ${DAY_NAMES[own.gun].toLocaleLowerCase("tr")} 20.00 · ${q.kur.n} toplantı · ${bond(q.kur.bag)}`, actions: [{ id: "kapat:kur", label: "Kulübü kapat" }] }] : []),
+      ...(own && q.kur ? [{ title: own.ad, note: `Senin kulübün · her ${DAY_NAMES[own.gun].toLocaleLowerCase("tr")} 20.00 · ${q.kur.n ? `${q.kur.n} toplantı · ${bond(q.kur.bag)}` : "ilk toplantı bekliyor"}`, actions: [{ id: "kapat:kur", label: "Kulübü kapat" }] }] : []),
       ...KULUPLER.map((k) => {
         const b = q.kulup[k.id];
-        return { title: k.ad, note: `${k.not}${b ? ` ${b.n} kere gittin; ${bond(b.bag)}${b.basi ? ", defter sende" : ""}.` : ""}`, actions: [b ? { id: `cik:${k.id}`, label: "Ayrıl" } : { id: `gir:${k.id}`, label: k.aidat ? `Katıl · ayda ${tl(k.aidat)}` : "Katıl", off: joinWhy(w, k.id) || undefined }] };
+        return { title: k.ad, note: `${k.not}${b ? (b.n ? ` ${b.n} kere gittin; ${bond(b.bag)}${b.basi ? ", defter sende" : ""}.` : " Daha hiç gitmedin; sandalyen hazır.") : ""}`, actions: [b ? { id: `cik:${k.id}`, label: "Ayrıl" } : { id: `gir:${k.id}`, label: k.aidat ? `Katıl · ayda ${tl(k.aidat)}` : "Katıl", off: joinWhy(w, k.id) || undefined }] };
       }),
       ...(own ? [] : [{ title: "Kendi kulübünü aç", note: "Üç dostun kurucu olur. Haftada bir akşam; gelmezsen dağılır.", actions: KUR.map((k) => ({ id: `kur:${k.id}`, label: `${k.ad} · ${DAY_NAMES[k.gun].toLocaleLowerCase("tr")}`, off: why || undefined })) }]),
     ],

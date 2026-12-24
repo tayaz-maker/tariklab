@@ -10,6 +10,8 @@ import { bump } from "./stats.ts";
 
 export const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 export const who = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
+/** With a capital, as the beginning of a sentence has. */
+export const up = (t: string): string => t.replace(/^./, (c) => c.toLocaleUpperCase("tr"));
 /** What a way costs, in the lira of 2017. */
 export const costOf = (fx: string): number => fx.split(" ").reduce((s, q) => s + (/^p-\d/.test(q) ? -Number(q.slice(1)) : 0), 0);
 /** Everything a way leaves behind; `n` is whoever it is about, `own` what the teller does for a word, `more` for a letter of its own. Says what came in. */

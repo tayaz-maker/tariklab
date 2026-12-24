@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 // the two in the middle are what Safari leaves of an SE and of an ordinary iPhone while its own bars are showing
 export const SIZES = [[320, 568], [360, 740], [375, 553], [390, 664], [390, 844], [430, 932], [844, 390], [667, 375]];
-const COUNTERS = "canta sir huy hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber".split(" ");
+const COUNTERS = "canta sir huy kedi kulup parti secim hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber".split(" ");
 
 /** Everything wrong with the page as it stands, once whatever is sliding in has arrived. */
 export const audit = async () => {
@@ -154,7 +154,7 @@ export async function phoneChecks(browser, base, out) {
   await page.waitForTimeout(500);
   await look("street");
   await page.screenshot({ path: join(out, "phone-street.png") });
-  for (const tab of ["goals", "self", "skills", "stories", "bag", "life", "people", "log"]) {
+  for (const tab of ["goals", "self", "skills", "stories", "bag", "life", "people", "log", "gazete", "raf"]) {
     await se((t) => window.__se.open("journal", t), tab);
     await look(`notebook: ${tab}`);
   }
