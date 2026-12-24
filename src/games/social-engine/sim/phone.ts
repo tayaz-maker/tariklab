@@ -38,7 +38,7 @@ export const OFFICES: Record<string, { name: string; pic: string }> = {
   kiralik: { name: "Rasim · Kiralık Scooter", pic: "arac" }, karakol: { name: "Polis Merkezi", pic: "polis" }, kurs: { name: "Selvili Sürücü Kursu", pic: "arac" }, alici: { name: "0532 ··· 41 17", pic: "kisi" },
   okul: { name: "Öğrenci İşleri", pic: "defter" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
   gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
-  toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" }, kiraci: { name: "Kiracın", pic: "anahtar" },
+  toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" }, kiraci: { name: "Kiracın", pic: "anahtar" }, memleket: { name: "Memleket", pic: "aile" },
 };
 const KEEP = 60;
 
@@ -775,7 +775,7 @@ export function phoneMinute(w: World, m: number): void {
     text(w, OFFICES[g.from] ? g.from : who(w, g.from) ? g.from : "is", g.kind === "vardiya" ? "Gelmedin, yerine başkasını aldık." : g.kind === "gece" ? "Geç kaldın. Bir daha arama." : "Süre doldu, sipariş iptal. Puanına işlendi.");
   }
   carrying(w);
-  if (p.held === "cezaevi" || p.held === "tutuklu" || p.held === "nezaret" || p.held === "hastane" || p.held === "asker") return;
+  if (p.held === "cezaevi" || p.held === "tutuklu" || p.held === "nezaret" || p.held === "hastane" || p.held === "asker" || p.held === "memleket") return;
   // ---- dates in the calendar ----
   if (m === ph.plan) text(w, "gsm", `Paketiniz bitti. ${tl(PLAN.price)} ile 30 gün konuş, yaz, mahalleden kopma.`, { kind: "paket", opts: [{ id: "yenile", label: `Yenile · ${tl(PLAN.price)}` }], until: m + 20 * DAY });
   if (tod === hm(18, 30) && p.home.rent && p.rent.due - m > DAY && p.rent.due - m <= DAY + 120) text(w, LANDLORD, `Evladım yarın kira günü, hatırlatayım dedim. ${tl(p.home.rent)}. Elden de olur EFT de olur`);

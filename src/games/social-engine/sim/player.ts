@@ -37,6 +37,9 @@ import { gossipOptions, gossipTalk, hear } from "./gossip.ts";
 import { clothDone, doorTrade, eldenOptions, eldenTalk, mendDone, ringBell } from "./trade.ts";
 import { heart, memoryLine } from "./memory.ts";
 import { TURFS, rivalDef } from "../world/turf.ts";
+import { homeAgain, thereMinute } from "./family.ts";
+import { mateRent, soulOf, speakTo } from "./household.ts";
+import { atHome } from "./house.ts";
 
 const R = 0.2;
 export const BUCKET = 8;
@@ -213,6 +216,7 @@ export function playerMinute(w: World, m: number): void {
       bump(p, "saglik", 0.012);
     } else if (p.held === "kaldirim") p.energy = Math.min(60, p.energy + 0.17);
     else if (p.held === "kurek") p.cold = Math.max(0, (p.cold ?? 0) - 2); // hard work keeps you warm
+    else if (p.held === "memleket") thereMinute(w, m);
     if (p.held === "tramvay") tramMinute(w, m);
     if (m >= p.sleepUntil && p.held === "tramvay") {
       w.toast = { text: tramArrive(w), tick: w.tick };
@@ -255,6 +259,13 @@ export function playerMinute(w: World, m: number): void {
       p.sleepUntil = 0;
       p.held = null;
       w.toast = { text: how(w), tick: w.tick };
+      return;
+    }
+    if (m >= p.sleepUntil && p.held === "memleket") {
+      p.sleepUntil = 0;
+      p.held = null;
+      [p.x, p.y, p.fx, p.fy] = [25.5, 28.5, 0, -1]; // off the coach, across the water, and home from the pier
+      w.toast = { text: homeAgain(w), tick: w.tick };
       return;
     }
     if (m >= p.sleepUntil && p.held === "vardiya") {
@@ -373,6 +384,7 @@ function rentMinute(w: World, m: number): void {
     if (p.home.rent > 0) {
       if (!p.rent.owed) p.rent.since = m;
       p.rent.owed += p.home.rent;
+      mateRent(w);
       say(w, m, `Ayın biri, kira günü: ${LANDLORD_TITLE} aylık kirayı bekliyor (${tl(p.home.rent)}).`);
       const months = Math.round(p.rent.owed / p.home.rent);
       if (months === 2) sms(w, LANDLORD, "Evladım iki kira oldu. Ben de o parayla geçiniyorum. Üçüncüsü de böyle geçerse kilidi değiştiririm, kusura bakma.");
@@ -417,7 +429,7 @@ function evict(w: World, m: number): void {
 }
 
 // ---- what the player can do right now ---------------------------------------------------
-export type Target = { kind: "npc" | "zil" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap"; id: string; label: string; x: number; y: number };
+export type Target = { kind: "npc" | "zil" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap" | "aile"; id: string; label: string; x: number; y: number };
 
 const SEATS = new Set(["bench", "teaOut", "teaIn", "lok", "home"]);
 
@@ -460,6 +472,11 @@ export function findTarget(w: World): Target | null {
     // and a guest across the room comes before the furniture between
     const guest = p.house.guest?.who === n.id;
     offer({ kind: "npc", id: n.id, label: `${n.title} ile konuş`, x: n.x, y: n.y }, d - (guest ? 1.4 : 0.25), moving(n) ? 2.0 : 1.45);
+  }
+  // whoever shares the flat, if this is the flat
+  if (p.house.folk?.length && atHome(w)) for (const q of p.house.folk) {
+    const who = soulOf(w, q.id);
+    if (who && !q.out) offer({ kind: "aile", id: q.id, label: q.pose === "uyku" && q.pi >= q.path.length ? `${who.name} · uyuyor` : `${who.name} ile konuş`, x: q.x, y: q.y }, Math.hypot(q.x - p.x, q.y - p.y) - 0.35, 1.3);
   }
   for (const c of w.cats) {
     const d = Math.sqrt((c.x - p.x) ** 2 + (c.y - p.y) ** 2);
@@ -545,6 +562,11 @@ export function interact(w: World): boolean {
     return true;
   }
   if (t.kind === "npc") return talkStart(w, t.id);
+  if (t.kind === "aile") {
+    const said = speakTo(w, t.id);
+    if (said) w.toast = { text: said, tick: w.tick };
+    return true;
+  }
   if (t.kind === "zil") {
     const said = ringBell(w, t.id);
     if (said) w.toast = { text: said, tick: w.tick };

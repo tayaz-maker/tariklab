@@ -9,8 +9,9 @@ import { DEFAULT_LOOK } from "../sim/create.ts";
 import { BOTTOMS, HAIR, SKIN, TOPS } from "../render/palette.ts";
 import { FH, FW, LADY, person } from "../render/folk.ts";
 import { esc } from "./esc.ts";
+import { HOUSES, TOWNS } from "../world/kin.ts";
 
-export type Birth = { name: string; sex: Sex; look: Look; origin?: string; faith: string; age?: number; traits: string[]; spend: Record<Attr, number> };
+export type Birth = { name: string; sex: Sex; look: Look; origin?: string; /** The house they grew up in, and where. */ ev?: string; town?: string; faith: string; age?: number; traits: string[]; spend: Record<Attr, number> };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 const STEPS: [string, string][] = [["ad", "Adın ne?"], ["gorunus", "Nasıl görünüyorsun?"], ["gecmis", "Nereden geliyorsun?"], ["huy", "Nasıl birisin?"], ["nitelik", "Neyine güvenirsin?"], ["ozet", "İşte sen"]];
@@ -32,6 +33,8 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
   const form = $<HTMLFormElement>("creator"),
     originSel = $<HTMLSelectElement>("origin"),
     faithSel = $<HTMLSelectElement>("faith"),
+    houseSel = $<HTMLSelectElement>("house"),
+    townSel = $<HTMLSelectElement>("town"),
     nameBox = $<HTMLInputElement>("name"),
     ageBox = $<HTMLInputElement>("age");
   function zero(): Record<Attr, number> {
@@ -42,6 +45,8 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     $("creator-error").textContent = t;
   };
   originSel.innerHTML = `<option value="">Rastgele · kader ne verirse</option>${ORIGINS.map((o) => `<option value="${o.id}">${esc(o.label)} · ${tl(o.money)}</option>`).join("")}`;
+  houseSel.innerHTML = `<option value="">Rastgele · kimin evinde doğulacağı seçilmez</option>${HOUSES.map((q) => `<option value="${q.id}">${esc(q.name)} ailesi</option>`).join("")}`;
+  townSel.innerHTML = `<option value="">Rastgele</option>${[...TOWNS].sort((a, b) => a.name.localeCompare(b.name, "tr")).map((q) => `<option value="${q.id}">${esc(q.name)}</option>`).join("")}`;
   faithSel.innerHTML = FAITHS.map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("");
 
   function portrait(): void {
@@ -111,6 +116,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
       base = startAttrs(originSel.value, picked);
     $("creator-sum").innerHTML = `<p><b>${esc(tidyName(nameBox.value) || "İsimsiz")}</b>${sex === "k" ? ", kadın" : ", erkek"}${ageBox.value ? `, ${esc(ageBox.value)} yaşında` : ""}</p>
       <p>${esc(o?.text ?? "Geçmişini kader belirleyecek.")}</p>
+      <p>Annen, baban, kardeşin: <b>${esc(TOWNS.find((q) => q.id === townSel.value)?.name ?? "memlekette")}</b>, ${esc(HOUSES.find((q) => q.id === houseSel.value)?.name.toLocaleLowerCase("tr") ?? "kaderin seçtiği")} evi. Pazar akşamları ararlar.</p>
       <p>Huyların: <b>${picked.map((id) => esc(TRAITS.find((t) => t.id === id)!.label)).join(", ") || "—"}</b></p>
       <p>${ATTRS.map((a) => `${ATTR_LABELS[a][0]} <b>${base[a] + spend[a]}</b>`).join(" · ")}</p>`;
   }
@@ -135,6 +141,9 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     $("creator-next").hidden = end;
     $("start").hidden = !end;
     $("origin-text").textContent = ORIGINS.find((o) => o.id === originSel.value)?.text ?? "Geçmişini, yaşını ve cebindeki parayı kader belirler. Her yeni hayat başka başlar.";
+    const ev = HOUSES.find((q) => q.id === houseSel.value),
+      town = TOWNS.find((q) => q.id === townSel.value);
+    $("house-text").textContent = ev || town ? [ev?.text, town && `${town.name}: ${town.hava}`].filter(Boolean).join(" ") : "Annen, baban ve kardeşin orada kalır; telefonla yaşar, bayramda beklerler.";
     swatches();
     rpg();
     portrait();
@@ -172,10 +181,14 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     }
     say("");
     const age = Number(ageBox.value);
-    on.start({ name: tidyName(nameBox.value), sex, look: { ...look, extra: sex === "k" ? look.extra | LADY : look.extra & ~LADY }, origin: originSel.value || undefined, faith: faithSel.value, age: age >= 18 && age <= 70 ? age : undefined, traits: picked, spend });
+    on.start({ name: tidyName(nameBox.value), sex, look: { ...look, extra: sex === "k" ? look.extra | LADY : look.extra & ~LADY }, origin: originSel.value || undefined, ev: houseSel.value || undefined, town: townSel.value || undefined, faith: faithSel.value, age: age >= 18 && age <= 70 ? age : undefined, traits: picked, spend });
   }
 
-  originSel.onchange = () => show(step);
+  originSel.onchange = houseSel.onchange = townSel.onchange = () => {
+    const at = form.querySelector(".creator-body")!.scrollTop;
+    show(step);
+    form.querySelector(".creator-body")!.scrollTop = at;
+  };
   $("traits").onclick = (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-trait]");
     if (!b) return;
@@ -201,7 +214,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
   };
   $("quick").onclick = () => {
     if (lacking("ad")) nameBox.value = any(NAMES[sex]);
-    originSel.value = "";
+    originSel.value = houseSel.value = townSel.value = "";
     roll(true);
     start();
   };

@@ -8,6 +8,7 @@ import { bump } from "./stats.ts";
 import { onPayroll } from "./career.ts";
 import { profitOf, shopWorth } from "./shop.ts";
 import { TRADES, valueOf } from "./life.ts";
+import { coinOf, sellCoin } from "./family.ts";
 
 // Banking as it worked for an ordinary customer in 2017: a current account and its ATM, a
 // 32-day time deposit or a participation account, a consumer loan with monthly instalments,
@@ -334,6 +335,7 @@ export function financeAct(w: World, svc: string, id: string, amount: number): s
   }
   if (svc === "kuyumcu") {
     if (!jewellerOpen(m)) return "Dükkân kapalı.";
+    if (id === "ceyrek") return sellCoin(w);
     if (id === "yuzuk") {
       if (p.inv.yuzuk) return "Cebinde bir yüzük var zaten.";
       if (p.money < 1450) return "Tektaş ₺1.450; o kadar paran yok.";
@@ -413,6 +415,7 @@ export function financeView(w: World, svc: string): View {
     title: "Sarraf Agop · Kuyumcu & Döviz", sub: "Sahaf Pasajı, zemin kat. Tahtadaki fiyat her iş günü sabah 10'da değişir.", lines,
     groups: [
       { title: "Döviz", lines: [row("usd", "Amerikan doları", FX_SPREAD), row("eur", "Euro", FX_SPREAD)], actions: [{ id: "al:usd", label: "Dolar al", amount: "$" }, { id: "sat:usd", label: "Dolar boz", amount: "$", off: f.usd ? undefined : "dolar yok" }, { id: "al:eur", label: "Euro al", amount: "€" }, { id: "sat:eur", label: "Euro boz", amount: "€", off: f.eur ? undefined : "euro yok" }] },
+      ...(p.family?.gold ? [{ title: "Çoraptaki çeyrek", note: "Annenin darda kalırsan diye verdiği. Agop bunları tanır; sesini çıkarmaz.", actions: [{ id: "ceyrek", label: `Bir çeyrek bozdur · ${tl(coinOf(w))}` }] }] : []),
       { title: "Yüzük", note: "Evlenme teklifi yüzükle yapılır.", actions: [{ id: "yuzuk", label: "Tektaş yüzük · ₺1.450", off: p.inv.yuzuk ? "cebinde var" : undefined }] },
       { title: "Altın", note: `Has altının gramı ${tl(r2(gram))}. Çeyrek altın yaklaşık ${tl(r2(gram * 1.75 * 0.916 * 1.03))}.`, lines: [row("altin", "Gram altın", GOLD_SPREAD)], actions: [{ id: "al:altin", label: "Gram altın al", amount: "gr" }, { id: "sat:altin", label: "Altın boz", amount: "gr", off: f.altin ? undefined : "altın yok" }] },
     ],

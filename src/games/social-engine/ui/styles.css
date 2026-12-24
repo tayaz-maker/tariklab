@@ -439,10 +439,12 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .ph-clock span { font-weight: 700; }
 .ph-note { display: flex; align-items: center; gap: 8px; min-height: 52px; margin: 12px 0 0; padding: 0 6px 0 2px; background: none; color: var(--paper); text-align: left; font-size: 14px; font-weight: 700; line-height: 1.25; border: calc(3 * var(--u)) solid transparent; border-image: var(--f-soft) 3 fill / calc(3 * var(--u)) stretch; }
 .ph-note small { display: block; color: var(--gold); font-weight: 800; font-size: 12px; }
-.ph-apps { margin-top: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 2px; }
+.ph-apps { margin-top: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 2px; }
 .ph-apps button { position: relative; display: grid; justify-items: center; gap: 2px; min-height: 78px; margin: 0; padding: 0; background: none; border: 0; color: #fff; font-size: 12.5px; font-weight: 700; text-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 -1px 0 var(--ink); }
 .ph-apps i { display: grid; place-items: center; width: 58px; height: 58px; border: 8px solid transparent; border-image: var(--f-btn) 3 fill / 8px stretch; }
 @media (max-width: 360px) { .ph-apps button { font-size: 11.5px; } .ph-apps i { width: 52px; height: 52px; } }
+/* sixteen of them stand in four rows; on a low screen each gives up a little */
+@media (max-height: 640px) { .ph-apps { gap: 4px 2px; } .ph-apps button { min-height: 66px; } .ph-apps i { width: 48px; height: 48px; } }
 .ph-turfs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 8px; }
 .ph-turfs button { display: grid; align-content: start; gap: 1px; min-height: 74px; margin: 0; padding: 6px 8px 8px; text-align: left; color: var(--paper); background: #33225a; border: 3px solid var(--c); }
 @supports (color: color-mix(in srgb, red 50%, blue)) { .ph-turfs button { background: color-mix(in srgb, var(--c) 34%, #1b1235); } }
@@ -918,7 +920,7 @@ body:has(#panel > .gecis) #hud { display: none; }
   .phone { width: min(620px, 100%); }
   .ph-clock b { font-size: 30px; }
   .ph-clock span { display: none; }
-  .ph-apps { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .ph-apps { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .ph-home { padding: 4px 10px 6px; }
   .ph-note { margin-top: 4px; }
   .ph-bar { height: 20px; }
@@ -1047,3 +1049,24 @@ body[data-touch] .tezgah { bottom: max(14px, var(--sab)); }
 .mk-renk button { min-height: 44px; border: 3px solid #1f1540; }
 .mk-renk button.on { border-color: var(--gold); }
 .mk-neden { color: var(--muted); }
+/* one's own people: the house at home, the way to a wedding, and the evenings of it */
+.aile-ev { display: block; width: 100%; height: auto; image-rendering: pixelated; background: var(--hole); margin: 0 0 6px; }
+.mk-kisi:has(.aile-ara) { grid-template-columns: 56px minmax(0, 1fr) auto; }
+.aile-ara { display: grid; place-items: center; width: 56px; height: 56px; min-height: 0; margin: 0; padding: 0; background: none; border: 8px solid transparent; border-image: var(--f-btn) 3 fill / 8px stretch; }
+.aile-yol { list-style: none; margin: 6px 0 10px; padding: 0; }
+.aile-yol li { margin: 0 0 6px; padding: 8px 10px; background: #1b1235; border-left: 4px solid #4c3a8c; font-size: 14px; }
+.aile-yol li small { display: block; color: var(--muted); }
+.aile-yol li.done { border-left-color: var(--green); color: var(--muted); }
+.aile-yol li.done b::after { content: " · tamam"; font-weight: 600; }
+.aile-yol li.now { border-left-color: var(--gold); background: #2c2110; }
+.aile-sec { display: grid; gap: 6px; margin: 4px 0 8px; }
+.aile-sec button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; min-height: 52px; margin: 0; padding: 7px 10px; background: #1b1235; border: 0; border-left: 4px solid #4c3a8c; color: var(--paper); font-size: 14.5px; text-align: left; }
+.aile-sec button span { color: var(--gold); font: 700 13.5px/1.4 var(--num); }
+.aile-sec button small { grid-column: 1 / -1; color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.35; }
+.aile-sec button.on { border-left-color: var(--pink); background: #35184a; }
+.aile-sec button:disabled:not(.on) { opacity: 0.5; }
+.an-sahne { overflow: hidden; margin: 4px 0 10px; aspect-ratio: 176 / 70; background: var(--hole); }
+/* four pictures side by side, one at a time */
+.an-sahne i { display: block; width: 100%; height: 100%; background-size: 400% 100%; image-rendering: pixelated; animation: sahne 1.4s steps(4, jump-none) infinite; }
+@keyframes sahne { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .an-sahne i { animation: none; } }

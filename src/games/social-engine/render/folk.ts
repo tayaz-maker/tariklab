@@ -486,6 +486,26 @@ export function sleeper(L: Look): HTMLCanvasElement {
   return cv;
 }
 
+/** Somebody asleep on a mattress on the floor, under a blanket of their own colour. */
+export function bedroll(L: Look, blanket: string): HTMLCanvasElement {
+  const key = `y${JSON.stringify(L)}${blanket}`;
+  let cv = kept.get(key);
+  if (!cv) {
+    const b = hex(blanket),
+      g = new Pix(26, 40);
+    g.r(2, 2, 22, 36, hex("#efe6f4")).r(2, 2, 22, 1, hex("#ffffff")).r(4, 3, 18, 11, hex("#ffffff")).r(4, 13, 18, 1, hex("#cfc2dc")).r(2, 36, 22, 2, hex("#b8a8c8"));
+    const top = new Pix(26, 40);
+    top.r(1, 18, 24, 20, b).r(1, 18, 24, 3, lt(b, 1.4)).r(1, 36, 24, 2, dk(b));
+    for (let y = 23; y < 36; y += 4) for (let x = 3 + ((y >> 2) % 2) * 3; x < 24; x += 6) top.r(x, y, 2, 2, lt(b, 0.8));
+    cv = g.line(OUT).canvas();
+    const c = cv.getContext("2d")!;
+    c.drawImage(sleeper(L), 3, 1);
+    c.drawImage(top.line(OUT).canvas(), 0, 0);
+    kept.set(key, cv);
+  }
+  return cv;
+}
+
 // ---- cats -------------------------------------------------------------------------------------
 const FUR = ["#a98d5e", "#a6a6b4", "#f0a040", "#3a3442", "#fbf4e6", "#2a2430"].map(hex);
 export function cat(coat: number, act: "walk" | "sit" | "nap" | "eat", step: number, flip: boolean): HTMLCanvasElement {

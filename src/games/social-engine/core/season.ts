@@ -36,3 +36,23 @@ let shown: [number, number] | null = null;
 export const showSeason = (mo: number, d: number): void => void (shown = mo ? [mo, d] : null);
 /** The time of year the views paint for the game's date `mo`/`d`, or the one photograph mode asked for. */
 export const seasonShown = (mo: number, d: number): [number, number, number, number] => (shown ? seasonOf(shown[0], shown[1]) : seasonOf(mo, d));
+
+// ---- the two feasts ------------------------------------------------------------------------------------------------------------
+// They go by the moon and so come ten or eleven days earlier every year. The days the calendar has already given are kept as
+// they were; from then on they are counted, a twelfth moon after a twelfth moon.
+const MOONS = 354.367,
+  FEASTS: [string, number, number[]][] = [["Ramazan Bayramı", 3, [68, 423, 777, 1132, 1486, 1840, 2194, 2549, 2903, 3258]], ["Kurban Bayramı", 4, [136, 490, 845, 1200, 1554, 1908, 2262, 2616, 2971, 3326]]];
+/** The feast that begins on this day or on the first day after it on which one does: its name, its first day and how long it lasts. */
+export function feastFrom(day: number): { name: string; day: number; days: number } {
+  let best = { name: "", day: Infinity, days: 0 };
+  for (const [name, days, known] of FEASTS) {
+    const last = known.length - 1;
+    for (let i = Math.max(0, Math.floor((day - known[0]) / MOONS) - 1); ; i++) {
+      const at = i <= last ? known[i] : Math.round(known[last] + (i - last) * MOONS);
+      if (at < day) continue;
+      if (at < best.day) best = { name, day: at, days };
+      break;
+    }
+  }
+  return best;
+}

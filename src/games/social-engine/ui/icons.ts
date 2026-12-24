@@ -16,6 +16,11 @@ const DRAW: Record<string, (g: Pix) => void> = {
     for (let i = 0; i < 5; i++) g.r(7 - i, 3 + i, 2 + i * 2, 1, C.red);
     g.r(7, 10, 2, 4, C.brown).r(4, 9, 2, 2, C.cyan).r(10, 9, 2, 2, C.cyan).r(12, 8, 1, 6, dk(C.cream));
   },
+  aile: (g) => {
+    // a house with two big ones and a small one at the door
+    for (let i = 0; i < 6; i++) g.r(7 - i, 1 + i, 2 + i * 2, 1, C.red);
+    g.r(3, 7, 10, 7, C.cream).r(3, 13, 10, 1, dk(C.cream)).r(4, 9, 2, 2, C.skin).r(4, 11, 2, 3, C.violet).r(10, 9, 2, 2, C.skin).r(10, 11, 2, 3, C.blue).r(7, 11, 2, 1, C.skin).r(7, 12, 2, 2, C.pink).r(4, 8, 2, 1, C.ink).r(10, 8, 2, 1, C.ink).r(7, 10, 2, 1, C.brown);
+  },
   anahtar: (g) => {
     g.r(3, 3, 6, 6, C.gold).r(5, 5, 2, 2, C.ink).r(8, 8, 2, 2, C.gold).r(9, 9, 2, 2, C.gold).r(10, 10, 2, 2, C.gold).r(11, 11, 2, 2, C.gold).r(9, 12, 2, 1, dk(C.gold)).r(12, 9, 1, 2, dk(C.gold)).r(3, 3, 6, 1, lt(C.gold));
   },

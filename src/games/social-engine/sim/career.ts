@@ -26,6 +26,9 @@ import { rumour } from "./gossip.ts";
 import { hasNumber, oddDone, planOn, text } from "./phone.ts";
 import { whenWord } from "./agenda.ts";
 import { watch } from "./routine.ts";
+import { familyAct, familyView, missed } from "./family.ts";
+import { homeAct, homeView } from "./household.ts";
+import { attend, callNow, stepAct, stepView, weddingCall } from "./wedding.ts";
 
 export const emptyCareer = (): Career => ({ job: null, at: null, next: 0, seek: null, exp: {}, days: 0, first: 0, past: [], dole: null, pension: 0, f: {} });
 
@@ -184,8 +187,10 @@ export function nextCall(w: World): { m: number; x: number; y: number } | null {
     put(nextClass(w), schoolOf(a.id));
   }
   if (p.service.st === "sevk") put(p.service.due, { x: 25.5, y: 28.5 });
-  const shop = nextOpening(w);
+  const shop = nextOpening(w),
+    feast = weddingCall(w);
   if (shop) put(shop.m, shop);
+  if (feast) put(feast.m, feast);
   return out.sort((x, y) => x.m - y.m)[0] ?? null;
 }
 /** Where work, school, the army or whoever hires wants the player just now. */
@@ -197,6 +202,7 @@ export function workStop(w: World): { x: number; y: number; name: string; label:
   const away = serviceCall(w),
     school = schoolCall(w);
   if (away) return away;
+  if (callNow(w)) return weddingCall(w);
   if (school?.k === "sinav") return school;
   if (c.seek && m >= c.seek.m - 45 && m <= c.seek.m + 25) {
     const post = postOf(c.seek.post);
@@ -216,6 +222,7 @@ export function workDo(w: World): string {
   if (!stop) return "";
   if (Math.hypot(p.x - stop.x, p.y - stop.y) > 2.2) return `${stop.name} burası değil.`;
   if (serviceCall(w)) return serviceDo(w);
+  if (callNow(w)) return attend(w);
   const school = schoolCall(w);
   if (school && stop.label === school.label) return classDo(w);
   if (stop.label === "Dükkânı aç") return tend(w);
@@ -314,6 +321,7 @@ export function momentView(w: World): View | null {
   if (at.k === "dukkan") return shopView(w);
   if (at.k === "kiraci") return leaseView(w);
   if (at.k === "kapi") return doorView(w);
+  if (at.k === "aile") return at.id === "ara" || at.id === "kal" ? familyView(w) : at.id === "dugun" ? stepView(w) : homeView(w);
   const post = postOf(at.id),
     boss = bossOf(w, post),
     way = (id: string, label: string, check?: [Attr, number]): WayOut => ({ id, label, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}) });
@@ -358,7 +366,7 @@ export function bestWay(w: World): string {
   const v = momentView(w);
   if (!v) return "";
   const c = w.player.career.at!,
-    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
+    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" || c.k === "aile" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
   if (v.k === "terfi") return v.ways.filter((q) => q.check).sort((a, b) => b.chance! - a.chance!)[0].id;
   return (sure ?? v.ways.find((q) => !q.check) ?? v.ways[0]).id;
 }
@@ -401,6 +409,7 @@ export function momentAct(w: World, id: string): string {
   if (at.k === "dukkan") return cast + shopAct(w, id, ok);
   if (at.k === "kiraci") return cast + leaseAct(w, id, ok);
   if (at.k === "kapi") return cast + doorAct(w, id);
+  if (at.k === "aile") return cast + (at.id === "ara" || at.id === "kal" ? familyAct(w, id, ok) : at.id === "dugun" ? stepAct(w, id, ok) : homeAct(w, id, ok));
   if (at.k === "gorusme") return cast + answerBoss(w, at, id, ok);
   c.at = null;
   if (at.k === "terfi") return cast + chair(w, id, ok);
@@ -746,7 +755,11 @@ export function careerMinute(w: World, m: number): void {
     c = p.career;
   // something comes up in the middle of the day; left alone, it is gone in three quarters of an hour
   if (c.at) {
-    if (m - c.at.m > 45 || ((c.at.k === "an" || c.at.k === "terfi" || c.at.k === "zam") && !c.job)) momentAct(w, quietWay(w));
+    if (m - c.at.m > 45 && c.at.k === "aile" && c.at.id === "ara") {
+      // it rang and rang
+      c.at = null;
+      missed(w);
+    } else if (m - c.at.m > 45 || ((c.at.k === "an" || c.at.k === "terfi" || c.at.k === "zam") && !c.job)) momentAct(w, quietWay(w));
     return;
   }
   if (p.held === "mesai" && c.next && m >= c.next && c.job) {
@@ -872,6 +885,8 @@ export function engaged(w: World, from: number, to = from): string {
   for (let at = from; ; at = Math.min(to, at + 30)) {
     if (atWorkAt(w, at)) return "kendi işin var";
     if (keepsShopAt(w, at)) return "dükkân açık olacak";
+    const on = w.player.love.stage === 3 ? w.player.love.plan?.on : null;
+    if (on && at > on.m - 60 && at < on.m + 170) return "aileler toplanıyor";
     const s = schoolAt(w, at);
     if (s) return s.startsWith("sınav") ? "sınavın var" : "dersin var";
     if (w.player.service.st === "sevk" && at > w.player.service.due - 60) return "askerde olacaksın";

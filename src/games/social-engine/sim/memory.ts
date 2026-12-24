@@ -54,11 +54,14 @@ const SAY: Record<string, string[]> = {
   dedikodu: ["{when} arkamdan ne dediğini duydum. Yüzüme de söylesene."],
   carpti: ["{when} az kalsın beni eziyordun. Şu sokakta yavaş git."],
   odemedi: ["{when} aldığın parayı hâlâ bekliyorum. Beklemek de bir iş oldu."],
+  dugun: ["{when} düğününde halayın sonundaydım. Dizim hâlâ hatırlıyor.", "Düğününün pilavını unutmadım. Evliliği sormuyorum, pilavı diyorum."],
+  cagrilmadi: ["{when} düğün yapmışsın. Fotoğraflardan öğrendim, güzel çıkmışsın.", "Davetiyem postada kaybolmuştur. Bizim postada çok şey kaybolur."],
 };
 /** The same in half a line, for the player's own book. */
 const SHORT: Record<string, string> = {
   yardim: "yardımını unutmadı", borc: "verdiğin borcu unutmadı", dilek: "sana minnettar", misafir: "evinde ağırlandı", tuttu: "kapısını sen tuttun", affetti: "affedildi", sirt: "ona güvendin", baristirdi: "barışmasını sana borçlu", aradigi: "aradığını sen buldun", buldu: "çalınanı geri getirdin", kazik: "sattığın bozuk çıktı",
   caldi: "cebindeki elini unutmadı", dovdu: "yumruğunu unutmadı", gasp: "senden korkuyor", harac: "senden para istenmesini unutmadı", ekti: "seni boşuna bekledi", dedikodu: "arkasından konuştuğunu biliyor", carpti: "ona çarptığını unutmadı", odemedi: "parasını bekliyor",
+  dugun: "düğününde oynadı", cagrilmadi: "düğününe çağrılmadı",
 };
 export const memoryShort = (n: Npc, m: number): { text: string; good: boolean } | null => {
   const q = recall(n, m);

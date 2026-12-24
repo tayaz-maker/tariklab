@@ -72,7 +72,11 @@ export const LIVES = {
     p.crew.hands = "baris mahmut ferhat kamil erkan".split(" ").map((id, i) => ({ id, sadik: 90 - i * 20, ucret: 1234, job: ["nobet", "topla", "baski", "bos", "nobet"][i], turf: "carsi", since: 100, usta: 10, out: i === 3 ? m + 9000 : 0, why: i === 3 ? "icerde" : "", borc: i, goz: 60 }));
     p.crew.log = Array.from({ length: 30 }, (_, i) => ({ m: m - i * 700, text: `Değirmenaltı: ${long(1)}` }));
     for (const t of Object.keys(w.turf)) w.turf[t] = { who: "sen", grip: 100 };
-    p.love = { ...p.love, who: "songul", stage: 4, huzur: 100, kids: ["Muhammed Emirhan", "Zeynep Sudenaz", "Ömer Asaf Efe", "Elif Naz", "Alparslan"].map((name) => ({ name, born: m - 90000 })), exes: ["selin", "meltem"], nafaka: 1234567.89, expecting: m + 9000 };
+    p.love = { ...p.love, who: "songul", stage: 4, huzur: 100, kids: ["Muhammed Emirhan", "Zeynep Sudenaz", "Ömer Asaf Efe", "Elif Naz", "Alparslan"].map((name) => ({ name, born: m - 90000 })), exes: ["selin", "meltem"], nafaka: 1234567.89, expecting: m + 9000, es: { pay: 1234567, purse: 1234567.89, joint: true, secret: "borc", hints: 2, next: 1e9, f: {} }, plan: null };
+    // everybody at home at once: a debt nobody forgets, a sock full of coins, two guests who stay, and a flatmate behind with the rent
+    Object.assign(p.family, { ev: "dagilmis", town: "kastamonu", debt: 1234567.89, due: m - 90000, gold: 12345, next: 1e9, visit: { from: m - 900, until: m + 90000 } });
+    for (const k of p.family.kin) Object.assign(k, { rel: 100, sag: 14, alive: true, age: 92 });
+    p.ortak = { id: "ege", since: m - 90000, mood: 100, owed: 1234567.89, next: 1e9, f: { cik: m + 9000 } };
     p.biz = { kind: "sirket", since: m - 90000, cash: 123456789.5, month: -98765432.1, red: 2, total: -987654321 };
     // every deed on the map: people in most of them, who owe, sue and ring; one on the board, one with workmen, one of one's own
     const deeds = { daire1: "Martı Apartmanı · 1+1", daire2: "Fener Apartmanı · 2+1", daire3: "Poyraz Apartmanı · 3+1", otuzbirler: "Otuzbirler Apartmanı · 1+1", gotalti: "Götaltı Apartmanı · bodrum", domalan: "Domalan Apartmanı · 2+1", daliyarak: "Dalıyarak Apartmanı · 2+1", dolluk: "Döllük Apartmanı · 3+1", yarakli: "Yaraklı Apartmanı · 2+1", yarakalti: "Yarakaltı Apartmanı · 2+1", "dk-selvi": "Dükkân · Selvi Yokuşu'nun başındaki boş dükkân", "dk-cinar": "Dükkân · Çınaraltı'nın karşısındaki dükkân", ofis: "Yokuş Han · üçüncü katta ofis", arsa: "Şile'de arsa" },
@@ -117,6 +121,10 @@ export const LIVES = {
     p.elden.items = [];
     p.cars = [];
     p.inv = {};
+    p.love.plan = null;
+    p.ortak = null;
+    Object.assign(p.family, { debt: 0, gold: 0, visit: null, next: 1e9 });
+    for (const k of p.family.kin) Object.assign(k, { rel: 0, sag: 14, alive: k.id === "kardes" });
     p.done = { adim: 1 };
     Object.assign(p.career, { job: null, at: null, seek: null, exp: {}, days: 0, past: [] });
     Object.assign(p.school, { level: 0, docs: [], at: null, left: {} });
@@ -309,6 +317,17 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
       if (app === "mulkum" && !(await se((id) => window.__se.world().player.props.some((q) => q.id === id), arg))) continue;
       await se(([a, b]) => window.__se.phone(a, b), [app, arg]);
       await look(`telephone: ${app} ${arg}`, `phone-${app}-${arg}`);
+    }
+    // one's own people, and a wedding: with everything at its dearest, and with nothing to pay it with
+    for (const arg of ["", "ev", "dugun"]) {
+      await again();
+      if (arg === "dugun") await se((big) => {
+        const p = window.__se.world().player,
+          m = window.__se.minute();
+        Object.assign(p.love, { who: "songul", stage: 3, since: m - 9000, divorce: null, es: null, plan: { hall: "kir", menu: "bufe", music: "saz", wear: "arif", photo: "usta", list: big ? "yakin" : "herkes", view: big ? 100 : 3, met: m - 5000, asked: big ? m - 4000 : 0, party: 0, henna: 0, date: big ? m + 1000 : 0, paid: big ? 1234567.89 : 0, on: big ? { k: "dugun", m: m + 1000 } : null, f: {} } });
+      }, name === "dolu");
+      await se((a) => window.__se.phone("aile", a), arg);
+      await look(`telephone: the family, ${arg || "home"}`, `phone-aile-${arg || "memleket"}`);
     }
     // this life shown to others: the card and its film are drawn with the same name and the same sums
     await again();
