@@ -3161,3 +3161,17 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the save version (11); a life that never sits down at that table goes as it did.
 - **Proof:** `tests/caper.test.ts`, `tests/witness.test.ts`, `scripts/social-engine/caper.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-24 — Amhane: one house, five games
+
+- **What the owner asked for:** a visit to such a house and the illnesses one can bring home, realistic, under the name Amhane in every game, fitted to each.
+- **The same everywhere:** adults who are there by choice, behind the 18+ question, and nothing told of what happens behind the door. Four illnesses with days until they show, or silence; protection that prevents most; a test; pills; whoever shares the bed can catch it. The numbers follow the pace of each game.
+- **TC SIM and Boardworld:** Amhane is the second of four addresses in the shared Daramcık pack; examination, test, treatment, herpes that returns, telling the partner.
+- **ADDICTED:** a neon sign in the back street, tea and talk in the salon, an anonymous test centre, two new scenes. It quiets loneliness for an hour and gives it back in the morning.
+- **Çete Savaşları:** three cards under Hayat (the house, the box from the pharmacy, test and pills) and two events of the street.
+- **Racon Manager:** the whole crew goes; a man who falls ill misses work for days. With a box for everybody hardly anyone does. The game asks for the age once, before the door.
+- **Not in here:** SOCIAL ENGINE, whose own work goes on in its own branch.
+- **Saves:** new fields are optional in every game; older lives open and go on.
+- **Also:** the check of TC SIM on the live site ran into its limit of fifteen minutes because it visited two addresses one after the other; now each has its own job.
+- **Proof:** `scripts/amhane-pack.test.mjs`, `src/games/addicted/test/amhane.js` and `amhane.py`, `src/game/amhane.test.ts`, `scripts/racon-amhane.test.mjs`.
+- Native follow-up: yes, where the app has these games.
