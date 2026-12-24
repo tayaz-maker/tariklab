@@ -360,6 +360,8 @@ export type Routine = {
   invite: "sor" | "git" | "yok";
   /** Rent, bills, medicine and groceries are seen to without asking, as long as there is money. */
   pays: boolean;
+  /** What becomes of whatever is left over at the bank: it stays, or goes to a time deposit, into gold or into dollars on the sixth of the month. */
+  save?: "dur" | "vadeli" | "altin" | "dolar";
   /** What does not stop the passing of time: "selam", "mesaj", "para" or "saglik". */
   quiet: string[];
   /** What they are at. */
@@ -555,6 +557,7 @@ export type Player = {
   ortak?: Flatmate | null;
   /** The body over the years (sim/clinic.ts). */
   care?: Care;
+  bills?: Bills;
 };
 /** What the body has, and what is done about it. `ills`: how far each has gone (0–3), whether it has a name and is taken care of, and the last
  *  visit; `teeth` out of a hundred; `talk`: the Thursdays on the third floor; `floor`: what they have left under one's spirits; `check`: the last
@@ -679,6 +682,28 @@ export type Fin = {
   icra: Icra | null;
   /** Lira paid for what is currently held, per asset, to show gain and loss. */
   cost: Record<string, number>;
+  /** A credit card (sim/card.ts), what has been put by for old age and the coin on the telephone (sim/nest.ts). */
+  card?: Card | null;
+  bes?: Bes | null;
+  coin?: { n: number; cold: number; cost: number };
+};
+/** A credit card: how much may be owed on it, what has been spent since the last statement, and what of that statement is still owed, the
+ *  least of it that has to be paid and the last day for that, the day the next one is printed, how many have not been paid at all, whether
+ *  it is for when there is nothing else (yok) or for everything (hep), and what is being paid off month by month. */
+export type Card = { limit: number; open: number; owed: number; min: number; by: number; next: number; miss: number; how: "yok" | "hep" | "dur"; taksit: { what: string; sum: number; left: number }[]; since: number; shut?: boolean };
+/** Put by for old age: how much a month, what one has paid in oneself and what the state has added, what the fund has made of the two, and since when. */
+export type Bes = { ay: number; mine: number; state: number; fund: number; since: number; /** Begun by the workplace: until then it can be given back. */ geri?: number };
+export type BillKind = "el" | "su" | "net";
+export type Bill = { k: BillKind; sum: number; m: number; by: number; late?: boolean };
+/** Paid for month by month (sim/bills.ts): what the meters show since they were last read, what lies unpaid, what has been cut off and since
+ *  when, whether the bank sees to it, the line into the house and the end of the promise given for it, and the memberships: since when, when
+ *  they are paid next, how often each was used this month and for how many months it was not. */
+export type Bills = {
+  el: number; su: number; due: Bill[]; cut: Partial<Record<BillKind, number>>; auto: boolean; net: string; soz: number;
+  uye: Record<string, { since: number; next: number; used: number; idle: number }>;
+  /** The gold day: who is in it, which month it is, which one is the player's, who asked. */
+  gun?: { who: string[]; k: number; turn: number; next: number; by: string; miss: number } | null;
+  f: Record<string, number>;
 };
 
 /** Where the player lives. A tenant pays `rent` on the 1st; an owner pays nothing. */

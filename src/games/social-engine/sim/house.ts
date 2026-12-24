@@ -22,6 +22,7 @@ import { madeOf } from "./estate.ts";
 import { nextOrder, sitDown } from "./orders.ts";
 import { CRAFTS, craftOf } from "../world/orders.ts";
 import type { View } from "./finance.ts";
+import { spend } from "./purse.ts";
 
 export type Furn = {
   name: string;
@@ -255,13 +256,7 @@ export function stepClear(w: World): void {
 const fitsHere = (x: number, y: number, room: number): boolean => [-0.2, 0.2].every((a) => [-0.2, 0.2].every((b) => roomAt(Math.floor(x + a), Math.floor(y + b)) === room && !blockAt(Math.floor(x + a), Math.floor(y + b))));
 
 // ---- buying and selling -----------------------------------------------------------------------------------
-function payAny(p: Player, v: number): boolean {
-  if (p.money + p.fin.bank < v) return false;
-  const bank = Math.min(p.fin.bank, v);
-  p.fin.bank = r2(p.fin.bank - bank);
-  p.money = r2(p.money - (v - bank));
-  return true;
-}
+const payAny = (p: Player, v: number): boolean => spend(p, v, "eşya") !== null;
 export const nameOfThing = (k: string): string => FURN[k]?.name ?? BETTER[k]?.name ?? k;
 /** Order something: paid now, carried up tomorrow morning. */
 export function order(w: World, k: string): string {

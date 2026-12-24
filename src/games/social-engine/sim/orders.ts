@@ -17,6 +17,7 @@ import { chanceOf } from "./story.ts";
 import { watch } from "./routine.ts";
 import { hasNumber, planOn, text } from "./phone.ts";
 import type { View, WayOut } from "./career.ts";
+import { spend } from "./purse.ts";
 
 const npcOf = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
 const like = (w: World, id: string, v: number): void => {
@@ -213,11 +214,9 @@ export function orderFood(w: World, id: string): string {
   if (h.call) return h.call.k === "yemek" ? "Bir sipariş yolda. İkincisi birincisini kıskanır." : "Bugün eve biri geliyor; önce o gelsin.";
   if (todOf(m) < hm(10, 30) || todOf(m) > hm(23, 15)) return "Mutfaklar kapalı. Mutfağın açık, orada sen varsın.";
   const sum = d[2] + 2;
-  if (p.money + p.fin.bank < sum) return `${d[1]} kapıya ${tl(sum)}.`;
-  const bank = Math.min(p.fin.bank, sum);
-  p.fin.bank = r2(p.fin.bank - bank);
-  p.money = r2(p.money - (sum - bank));
-  watch.purse?.("yemek", -sum);
+  const own = spend(p, sum, "yemek");
+  if (own === null) return `${d[1]} kapıya ${tl(sum)}.`;
+  watch.purse?.("yemek", -own);
   h.call = { k: "yemek", what: id, who: "baris", at: m + rint2(w, 22, 42) + (isRaining(w, m) ? 14 : 0) };
   return `${d[1]}, ${d[4]}'${/[ıaou][^ıiaeouöü]*$/i.test(d[4]) ? "dan" : "den"}: kapıya ${tl(sum)}. Kurye Barış ${clockText(h.call.at)} gibi kapıda.`;
 }
@@ -227,10 +226,7 @@ export function callCleaner(w: World): string {
     m = minuteOf(w);
   if (h.call) return "Bugün eve biri geliyor; önce o gelsin.";
   if (dirtOf(p) < 15) return "\"Ben tozu olan eve giderim,\" dedi Şükran Hanım.";
-  if (p.money + p.fin.bank < CLEANING) return `Şükran Hanım ${tl(CLEANING)} alır.`;
-  const bank = Math.min(p.fin.bank, CLEANING);
-  p.fin.bank = r2(p.fin.bank - bank);
-  p.money = r2(p.money - (CLEANING - bank));
+  if (spend(p, CLEANING) === null) return `Şükran Hanım ${tl(CLEANING)} alır.`;
   watch.purse?.("temizlik", -CLEANING);
   h.call = { k: "temizlik", what: "", who: "sukran", at: (dayOf(m) + (todOf(m) < hm(9) ? 0 : 1)) * DAY + hm(10) };
   return `Şükran Hanım ${whenWord(w, h.call.at)} geliyor, ${tl(CLEANING)}. Evde olmasan da olur; anahtarın yerini zaten biliyormuş.`;

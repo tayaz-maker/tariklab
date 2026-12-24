@@ -30,6 +30,7 @@ import { dueScene } from "./story.ts";
 import { record } from "./crime.ts";
 import { exam, nameOf, rideOf } from "./wheels.ts";
 import { askWhen, nameTime, promise, slots, stoodUp, whenWord, wordBroken, wordKept, wordOf } from "./agenda.ts";
+import { spend } from "./purse.ts";
 
 export const PLAN = { price: 25, days: 30 };
 /** Who writes besides the neighbours. */
@@ -39,6 +40,7 @@ export const OFFICES: Record<string, { name: string; pic: string }> = {
   gazete: { name: "Daramcık Postası", pic: "haber" }, okul: { name: "Öğrenci İşleri", pic: "defter" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
   gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
   toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" }, kiraci: { name: "Kiracın", pic: "anahtar" }, memleket: { name: "Memleket", pic: "aile" },
+  elektrik: { name: "Daram Elektrik", pic: "enerji" }, suidare: { name: "Daram Su", pic: "yagmur" }, net: { name: "Daram Net", pic: "bulut" }, uyelik: { name: "Üyeliklerin", pic: "film" }, birikim: { name: "Bireysel Emeklilik", pic: "yildiz" },
 };
 const KEEP = 60;
 
@@ -284,13 +286,7 @@ export function answer(w: World, id: number, optId: string): string {
   close();
   return "";
 }
-function payAny(p: Player, v: number): boolean {
-  if (p.money + p.fin.bank < v) return false;
-  const bank = Math.min(p.fin.bank, v);
-  p.fin.bank = r2(p.fin.bank - bank);
-  p.money = r2(p.money - (v - bank));
-  return true;
-}
+const payAny = (p: Player, v: number, what = ""): boolean => spend(p, v, what) !== null;
 
 // ---- the bank in one's pocket ------------------------------------------------------------------------------------------------
 export function rentByPhone(w: World): string {
@@ -313,7 +309,7 @@ export function rentByPhone(w: World): string {
 }
 export function renewPlan(w: World): string {
   const p = w.player;
-  if (!payAny(p, PLAN.price)) return `Paket ${tl(PLAN.price)}; hesabında ve cebinde o kadar yok.`;
+  if (!payAny(p, PLAN.price, "telefon")) return `Paket ${tl(PLAN.price)}; hesabında ve cebinde o kadar yok.`;
   p.phone.plan = Math.max(p.phone.plan, minuteOf(w)) + PLAN.days * DAY;
   return `Paket ${dateText(p.phone.plan)} gününe kadar uzadı.`;
 }
