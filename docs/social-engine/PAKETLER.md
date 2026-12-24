@@ -301,7 +301,23 @@ bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Evin parası:** aynı anda tek borç, faizsiz, 120 gün. Çoraptan çıkan çeyrek altın kuyumcuda bozdurulur; anne bunu bir gün sorar.
 - Anne ve baba D5c'ye kadar ölmez; hastalanır, iyileşir.
 
-**D5b Çocuk: sırada.** Aşağıdaki "Çocuk" ve "Bakıcı ve velayet" onundur.
+**D5b Çocuk: yapıldı, canlıda (24 Aralık 2026, PR #523).** Aşağıdaki "Çocuk" ve "Bakıcı ve velayet" böyle çalışır; kodun notları HANDOFF.md "D5b" bölümündedir. Yaparken
+verilen kararlar, hepsi **[Öneri]**:
+- **Zaman gerçektir:** iki çizgi dördüncü haftada görülür, bekleyiş 252 gün sürer; bir yaş 365 gündür. Büyüme "zaman geçir" ile yaşanır; çocuğun başına gelenler seçilen başlıkla durdurur (Aile).
+- **Kim:** yüzü, saçı, yetenekleri yarı yarıya iki ebeveynden gelir, gerisi hayatın tohumundandır. Üç huyu vardır: içe ya da dışa dönük, uysal ya da inatçı, meraklı ya da sakin. Adını hastanede üç
+  isimden sen seçersin.
+- **Altı boy:** beşikteki bebekten senin boyuna gelen gence kadar, evde ve sokakta yaşına göre çizilir. Evde oynar, uyur, okula gider, güzel havada parktaki salıncağın oraya iner.
+- **98 ayrı şey** başına gelir; yaşına, mevsime, evin huzuruna, kimin baktığına göre. Aynısı kolay kolay dönmez. Ergenin yanlışı (okulu asmak, sigara, gizli telefon) yalnız
+  konuşularak ele alınır; ceza ya da korku sahnesi yoktur.
+- **Ne büyütür:** yanında olduğun günler. Beş akşamdan biri bile sayılır; hiç görülmeyen çocuk içine kapanır, notu düşer, sana az anlatır. Bir sayı değil bir söz gösterilir ("sana anlatır").
+- **Elinden tutmak:** 1–12 yaş arası, gündüz ve kuru havada. Yanındayken arabaya binilmez, karanlık iş yapılmaz, kavga çıkarsa çocuk eve bırakılır.
+- **Gündüz kim bakar:** eş (maaşı durur), sen, nine, bakıcı ₺1.450, kreş ₺780, etüt ₺320, anahtar boynunda. Doğum izni kadına 8 hafta, erkeğe 5 gün; ilk dört ay bakıcı sorulmaz.
+- **Okul:** devlet ₺60, özel ₺1.650; servis köşeden 07.50'de kalkar. Yedi kurs. Ocakta ve haziranda karne, kasımda ve nisanda veli toplantısı.
+- **Velayet:** sende, bir hafta sende bir hafta onda ya da onda. Hâkim yakınlığa, kusura ve sicile bakar; çocuk el değiştirme günü cuma altıdır, ajandada yazar. Nafaka ayda ₺400 ya da ₺150.
+- **On sekizinde** üniversiteye ya da işe gider, başka eve çıkar; arar, gelir. Hayatın onunla sürmesi D5c'nin işidir.
+- **Dokunulmaz:** çocuk `w.npcs`'te değildir; suç, kavga, hastalık zinciri ve aşk ona uzanamaz.
+
+**D5c Kuşak: sırada.** Aşağıdaki "Yaşlanma ve sonraki hayat", komşuların yaşlanması ve "Bakım" onundur.
 
 **Oyuncu ne yaşar.** Pazar akşamı annesi arar. Oğlu yürür, okula başlar, bir gün camı kırar. Kendi saçı ağarır. Bir sabah hayat biter;
 oyun "Elif, 24 yaşında" diye sürer.

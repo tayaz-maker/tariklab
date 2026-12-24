@@ -237,6 +237,15 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Sorular* `career.at.k = "aile"` ile gelir (`id`: ara, kal, ortak, es, sir, dugun). `far` işaretli yol (gitmek, çağırmak) yalnız oyuncunun kendisinden çıkar; sakin cevap onu seçmez.
   - *Yola çıkan haber verir:* `ties` nelerin beklemeyeceğini söyler, kalan sözler geri alınır (`depart`). Askerlikten farkı budur; oradaki sözler silinir.
   - *Kanıt:* `family.test.ts` (19 sınama), `scripts/social-engine/family.mjs`, `watcher.ts`'te on beşinci hayat.
+- **D5b bitti: çocuk (24 Aralık 2026).**
+  - *Veri:* `world/kids.ts` (ayrı parçayla iner): `COMING` (bekleyiş), `KID_MOMENTS` (yaşa göre), `BIRTHDAY`, `REPORT` (karne), `VELI`, `CARE`, `SCHOOLING`, `CLUBS`, `DOES`, `SAYS`. Etki harfleri dosyanın
+    başında yazar: r yakınlık, n keyif, o okul, l dersin yükü, w arkadaşın yükü. `from`–`to` yaştır; tam sayı o yaşı içine alır.
+  - *Durum:* `love.kids[]` (`Kid`: `gen` doğuştan sınır, `attr` bugünkü yetenek, `rel`, `nese`, `okul`, `yuk`, `care`, `school`, `club`, `kimde`, `next`, `f`). `makeKid` şansını yalnız `hash`'ten alır. Eski
+    kayıttaki `{name, born}` ilk açılışta tamamlanır (`settleKids`).
+  - *Kod:* `sim/child.ts`. `whereIs` bir çocuğun o dakika nerede olduğunu söyler (ev, dışarı, okul, elde, onda, uzakta) ve yalnız saate bakar; çizim de oradan bilir. `ui/kids.ts` telefondaki "Çocuk" sekmesi.
+  - *Sorular* `career.at = {k: "aile", id: "cocuk", what: "<kaçıncı>:<olay>"}`; bekleyişte kaçıncı −1'dir. Beş ad ayrılmıştır, `KID_MOMENTS`'ta kullanılamaz: isim, izin, okul, yol, velayet.
+  - *Elinden tutulan* çocuk `house.yan`'dadır, `house.el` kaçıncı olduğudur (1'den başlar). `crime.ts` ve `wheels.ts` bunu sorar.
+  - *Kanıt:* `child.test.ts` (15 sınama), `scripts/social-engine/kids.mjs`, `watcher.ts`'te on altıncı hayat.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
