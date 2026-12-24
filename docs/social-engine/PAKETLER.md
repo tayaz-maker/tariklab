@@ -227,7 +227,20 @@ bölümündedir. Yaparken plandan ayrılan yerler:
 - **Denetim ve haraç** tezgâhtaki an'ların içindedir (zabıta, vergi, SGK, köşeyi tutan rakip ya da kendi tayfan). Yirmi dört an var.
 - Eski kayıtta kâğıt üstündeki büfe, bakkal ve kafe, içi hazır bir dükkâna **taşındı**; "cadde üstü dükkân" tapusu Çınar'ın altının tapusudur.
 
-**D4b Mülk: sırada.** Aşağıdaki "Mülk", "Evden serbest iş" ve "Eve hizmet" onundur.
+**D4b Mülk: yapıldı, canlıda (24 Aralık 2026, PR #518).** Aşağıdaki "Mülk", "Evden serbest iş" ve "Eve hizmet" böyle çalışır; kodun notları HANDOFF.md
+"D4b" bölümündedir. Yaparken plandan ayrılan yerler:
+- **Kapıdaki kâğıt:** satılık her yerin kapısında bir kâğıt durur (Martı, Fener, Poyraz, Lale apartmanları ve Yokuş Han). Yanında **Oku** dersin: kapının arkasındaki her
+  dairenin hâli, fiyatı ve aşağı yukarı kirası yazar. Yedi adlı apartman, girişleri oldukları kapıdadır. Şile'deki arsa kâğıtta değil, Nevzat'tadır.
+- **Kiracı** yirmi kişiden biridir: yaşı, işi, lafı, ödeme huyu, eve bakışı. İlanı asarsın, bakanlar gelir, anahtarı sen seçtiğine verirsin. Nevzat'ın her biri için bir sözü var;
+  sözler doğrudur ama dosdoğru değildir. Kiracı on altı ayrı şey için arar.
+- **Evini geri almak** üç yoldur: taşınma parası (iki kira, bir hafta), bir yıl dolunca kendi ihtiyacın (otuz gün), iki ihtardan sonra dava (üç dört ay).
+- **Kira tavanı** şimdilik yılda yüzde ondur; D6'da yıllara bağlanır.
+- **Bozulanlar** sekiz çeşittir, bekledikçe pahalanır. Usta (Nalbur Hasan) ertesi gün gelir, kendin yaparsan malzeme parası; kiralık evde ev sahibine de söylersin.
+- **Tadilat** beş çeşittir: boya (sekiz renk, istersen kendin), zemin (altı çeşit), mutfak, banyo, cam. Renk odada görünür. **Oda bölmek** ara duvarla olur: üç parça yan yana gelir,
+  içinden geçecek yer kalır; rahatlığa sayılır.
+- **Evden iş** beş zanaattır ve bir eşya ister (masa, bilgisayar, dikiş makinesi, tamir tezgâhı). Müşteri numarası sende olan komşudur. Hobiler (D9) ücreti sonra etkileyecek.
+- **Eve hizmet:** yemeği Kurye Barış getirir, temizliğe Şükran Hanım gelir. Gelen eve bakar ve merdivende anlatır; ortada suç eşyası varsa onu da.
+- **İthalat ofisi** Yokuş Han'ın üçüncü katındadır; ofisin tapusu sendeyse aylık giderinden kirası düşer.
 
 **Oyuncu ne yaşar.** Boş dükkânın kepengini açar, içini kendi düzer. Sabah toptancıdan mal alır, fiyatı yazar. Hatice Abla girer, bakar,
 "Bakkalda elli kuruş ucuz" der, çıkar. Akşam kasayı sayar.
@@ -262,6 +275,8 @@ bölümündedir. Yaparken plandan ayrılan yerler:
 **Yeni dosyalar:** `sim/shop.ts`, `world/shops.ts`, `sim/tenant.ts`, `ui/shop.ts`.
 **Kanıt:** cironun her lirası bir komşunun cebinden çıkar (toplam para sınanır); "esnaf" yolu denge tablosunda; açılmayan dükkân 60 günde
 batar; `loops.test.ts` al-sat döngüsü bulamaz.
+**D4b'nin sonucu:** alınıp baştan aşağı yenilenip hemen satılan hiçbir yer kazandırmaz (`tests/estate.test.ts`); bakılan yer yılda değerinin yüzde 4,6 kadarını kira
+olarak bırakır, bakılmayan aynı kirayı alır ama yılda değerinin yüzde altı kadarını kaybeder ve kiracısı kaçar (BALANCE.md).
 **D4a'nın sonucu:** dördü de sınanıyor (`tests/shop.test.ts`, `tests/loops.test.ts`). Esnaf 180. günde dürüst işin 1,61, iki yılda 1,51 katını kazanır; yedi dükkânın yedisi iki yılda dürüst işin en az 0,8 katındadır; hiç uğranmayan dükkân en iyi ihtimalle başa baş kalır (BALANCE.md).
 
 ---

@@ -89,12 +89,10 @@ export function said(w: World, f: Family, t: string, ill = "baba", alone = guest
       koli: place.koli, hava: place.hava, yer: place.name, ev: houseOf(f.ev).name.toLocaleLowerCase("tr"), hasta: ill === "anne" ? "annen" : "baban",
       konuk: alone ? kinName(alone).toLocaleLowerCase("tr") : "annen",
     };
-  // whatever opens a sentence is written with a capital
-  return t.replace(/\{(\w+)\}/g, (all, k: string, at: number) => {
-    const q = own[k];
-    return q === undefined ? all : /(^|[.!?]"? )$/.test(t.slice(0, at)) ? q.charAt(0).toLocaleUpperCase("tr") + q.slice(1) : q;
-  });
+  return t.replace(/\{(\w+)\}/g, (all, k: string, at: number) => (own[k] === undefined ? all : opening(t, at, own[k])));
 }
+/** Whatever opens a sentence is written with a capital. */
+export const opening = (t: string, at: number, q: string): string => (/(^"?|[.!?]"? "?|: ")$/.test(t.slice(0, at)) ? q.charAt(0).toLocaleUpperCase("tr") + q.slice(1) : q);
 
 // ---- when the telephone rings --------------------------------------------------------------------------------------------------------
 /** Whether this is something they could ring about just now. */

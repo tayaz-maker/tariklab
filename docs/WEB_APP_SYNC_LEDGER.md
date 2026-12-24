@@ -2917,3 +2917,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the first day, the save version (11). A kiosk, grocer's or café that was a line on paper in an older save is moved into a fitted room, and the deed of the "shop on the avenue" is now the deed of a door.
 - **Proof:** `tests/shop.test.ts`, `tests/watcher.ts` (thirteen kinds of life), `scripts/social-engine/shop.mjs`, `docs/social-engine/BALANCE.md` (the shopkeeper's way).
 - Native follow-up: no.
+
+## 2026-12-24 — SOCIAL ENGINE: walls of one's own (package D4b)
+
+- **What:** every flat, shop and office that is for sale has a door on the map and a paper beside it that says what state it is in and what it costs. A place can be lived in or let: people come to look, the owner chooses who gets the key, and the tenant pays on the first, or does not, and rings about sixteen different things. Pipes, roofs and boilers give way and cost more by the week. Walls are painted in one of eight colours, floors laid, kitchens and bathrooms done, a room divided; the stairs hear the drill. Work can be done at home (lessons, design, software, sewing, repairs) for neighbours who ring and ask. Dinner is brought to the door, a cleaner comes, and both see what the flat looks like.
+- **Where:** the telephone has a fifteenth page, "Mülk"; the furniture page is now "Ev" with two more leaves (Tadilat, Çağır); "İş Kapısı" has a fourth, "Evden".
+- **Also:** money that somebody else writes down is told once in the story of the days; dates before the first day of the game read as dates.
+- **Unchanged:** the look, the first day, the save version (11). A flat that was "let" in an older save gets a tenant with a name.
+- **Proof:** `tests/estate.test.ts`, `tests/watcher.ts` (fourteen kinds of life), `tests/loops.test.ts` (five doors more), `scripts/social-engine/estate.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.

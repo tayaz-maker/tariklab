@@ -4,8 +4,7 @@ import type { Look, World } from "../core/types.ts";
 import { minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { Pix, blend, dk, hex, lt, type Ink } from "../render/pix.ts";
-import { FH, FW, person, type Dir, type Pose } from "../render/folk.ts";
-import { faceLook } from "../render/folk.ts";
+import { FH, FW, LADY, faceLook, person, type Dir, type Pose } from "../render/folk.ts";
 import { inLaw, planOf } from "../sim/wedding.ts";
 
 const W = 176,
@@ -213,7 +212,7 @@ export function feastPic(w: World, what: string): string {
     mine = p.look,
     theirs = faceLook(n.id, n.look),
     crowd = w.npcs.filter((x) => x.id !== n.id && (x.rel.player ?? 0) > 5).sort((a, b) => (b.rel.player ?? 0) - (a.rel.player ?? 0)).slice(0, 5).map((x) => faceLook(x.id, x.look));
-  return keep(`${what}|${hall}|${n.id}|${w.seed}|${p.name}|${crowd.length}`, () => {
+  return keep(`${what}|${hall}|${q?.wear}|${n.id}|${w.seed}|${p.name}|${crowd.length}`, () => {
     const cv = document.createElement("canvas");
     cv.width = W * FRAMES;
     cv.height = H;
@@ -231,10 +230,16 @@ export function feastPic(w: World, what: string): string {
       c.drawImage(g.canvas(), 0, 0);
       const hop = (j: number): number => ((i + j) % 2 ? 1 : 0);
       if (k === "dugun") {
+        // the player on the left, whoever they marry on the right; one of the two in white
+        const she = p.bio.sex === "k",
+          fine = q?.wear ?? "kendi",
+          white = she ? 80 : 98,
+          low = 64 - hop(she ? 1 : 0);
         crowd.forEach((l, j) => stamp(c, l, 12 + j * 14 + (j > 1 ? 88 : 0) - (j > 1 ? 28 : 0), 66 - hop(j), { pose: "guard", step: (i + j) % 2, dir: 0 }));
-        stamp(c, mine, 80, 64 - hop(1), { pose: "talk", step: i % 2, dir: 0 });
-        stamp(c, theirs, 98, 64 - hop(0), { dir: 0 });
-        veil(c, w.player.bio.sex === "k" ? 80 : 98, 64 - (w.player.bio.sex === "k" ? hop(1) : hop(0)));
+        stamp(c, fine === "kendi" ? mine : inWhite(p.closet.base, she), 80, 64 - hop(1), { pose: "talk", step: i % 2, dir: 0 });
+        stamp(c, fine === "kendi" ? theirs : inWhite(theirs, !she), 98, 64 - hop(0), { dir: 0 });
+        if (fine !== "kendi") gown(c, white, low, fine === "arif" ? i : -1);
+        veil(c, white, low);
       } else if (k === "kina") {
         [kin("anne"), mum, ...crowd.slice(0, 2)].forEach((l, j) => stamp(c, l, [30, 56, 122, 148][j], 66 - hop(j)));
         stamp(c, w.player.bio.sex === "k" ? mine : theirs, 89, 66, { pose: "sit" });
@@ -261,6 +266,22 @@ export function feastPic(w: World, what: string): string {
     }
     return cv;
   });
+}
+/** Dressed for the day: a dark suit with a red tie, or white. */
+const inWhite = (l: Look, she: boolean): Look => (she ? { ...l, top: 13, bottom: 3, extra: l.extra & (4 | LADY) } : { ...l, top: 11, bottom: 3, extra: (l.extra & 7) | 64 });
+/** White down to the floor. What Arif has sewn catches the light. */
+function gown(c: CanvasRenderingContext2D, x: number, feet: number, glint: number): void {
+  for (let j = 0; j < 14; j++) {
+    const wide = 8 + Math.round(j * 0.9),
+      l = x - (wide >> 1);
+    c.fillStyle = j === 13 ? "#c9c2de" : "#ffffff";
+    c.fillRect(l, feet - 13 + j, wide, 1);
+    c.fillStyle = "#dcd6ec";
+    c.fillRect(l + wide - 2, feet - 13 + j, 2, 1);
+    if (j > 3 && j % 2) c.fillRect(l + 2 + (j % 3), feet - 13 + j, 1, 1);
+  }
+  c.fillStyle = "#ffd76a";
+  if (glint >= 0) for (let j = 0; j < 5; j++) c.fillRect(x - 5 + ((j * 7 + glint * 3) % 11), feet - 11 + j * 2, 1, 1);
 }
 function veil(c: CanvasRenderingContext2D, x: number, feet: number): void {
   c.fillStyle = "rgba(255,255,255,0.82)";

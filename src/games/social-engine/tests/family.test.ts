@@ -115,6 +115,8 @@ test("the feasts fall where the calendar has them, and go round the year after t
   }
 });
 
+/** What no line may have in it: a name left out, or a sentence that opens with a small letter. */
+const UNREAD = /[{}]|undefined|NaN|(^"?|[.!?]"? "?|: ")(annen|baban|teyzen|dayın|oğlum|kızım|abi|abla|kızı|oğlu)/;
 test("whatever comes up can be read, can be answered with an empty pocket, and leaves nothing undone", () => {
   type Case = [string, string, Way[]];
   const cases: Case[] = [
@@ -141,7 +143,7 @@ test("whatever comes up can be read, can be answered with an empty pocket, and l
     p.career.at = { k: "aile", id, m: minuteOf(base), what: what.replace("gelen:", "isteme:"), step: 0 };
     const v = momentView(base);
     assert.ok(v && v.ways.length >= 1, `${id}: ${what} with ₺${money}`);
-    for (const t of [v.text, v.title, v.who.name, ...v.ways.map((q) => q.label)]) assert.doesNotMatch(t, /[{}]|undefined|NaN|'(in|e|ya)\b.*Annen'/, t);
+    for (const t of [v.text, v.title, v.who.name, ...v.ways.map((q) => q.label)]) assert.doesNotMatch(t, UNREAD, t);
     assert.ok(v.text.length < 260, `${what}: ${v.text.length} letters`);
     assert.ok(v.ways.every((q) => q.label.length < 90), what);
     for (const o of v.ways) for (const luck of [0, 0.9999]) {
@@ -152,7 +154,7 @@ test("whatever comes up can be read, can be answered with an empty pocket, and l
         way = ways[Number(o.id)];
       read++;
       assert.ok(said_.length > 8, `${what}/${o.id} says something`);
-      assert.doesNotMatch(said_, /[{}]|undefined|NaN/, said_);
+      assert.doesNotMatch(said_, UNREAD, said_);
       assert.ok(q.money >= 0 && q.fin.bank >= 0 && Number.isFinite(purse(w)), `${what}/${o.id}: ₺${purse(w)}`);
       assert.ok(q.energy >= 0 && q.energy <= 100 && q.love.huzur >= 0 && q.love.huzur <= 100, what);
       assert.ok(q.family!.kin.every((k) => k.rel >= 0 && k.rel <= 100 && k.sag >= 0 && k.sag <= 100), what);

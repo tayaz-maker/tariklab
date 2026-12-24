@@ -6,7 +6,7 @@ import { DAY, clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { whenWord } from "./agenda.ts";
 import { r2, tl } from "../core/money.ts";
 import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
-import { CRAFTS, DISHES, craftOf, type Craft } from "../world/orders.ts";
+import { DISHES, craftOf, type Craft } from "../world/orders.ts";
 import { FURN, atHome, sumOf } from "./house.ts";
 import { bump, inch } from "./stats.ts";
 import { train } from "./rpg.ts";

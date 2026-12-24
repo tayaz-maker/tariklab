@@ -12,7 +12,7 @@ import { buildingById, homeOfTier } from "../world/map.ts";
 import { bump } from "./stats.ts";
 import { watch } from "./routine.ts";
 import { fromPurse } from "./estate.ts";
-import { kinOf, open, said, warmth } from "./family.ts";
+import { kinOf, open, opening, said, warmth } from "./family.ts";
 import { netWorth } from "./finance.ts";
 import { hold } from "./vice.ts";
 import { priceOf } from "./market.ts";
@@ -233,7 +233,7 @@ const words = (w: World, t: string): string => {
   const f = w.player.family,
     who = { anne: f && !kinOf(f, "anne").alive ? "teyzen" : "annen", baba: f && !kinOf(f, "baba").alive ? "dayın" : "baban" },
     end = (stem: string, q: string): string => stem + (stem === "annen" || stem === "teyzen" ? { in: "in", e: "e", i: "i" } : { in: "ın", e: "a", i: "ı" })[q as "in"],
-    mine = t.replace(/\{(anne|baba)\}(?:'(in|e|i|ya|a)\b)?/g, (_, a: "anne" | "baba", q?: string) => (q ? end(who[a], q === "ya" || q === "a" ? "e" : q) : who[a]));
+    mine = t.replace(/\{(anne|baba)\}(?:'(in|e|i|ya|a)\b)?/g, (_, a: "anne" | "baba", q: string | undefined, at: number) => opening(t, at, q ? end(who[a], q === "ya" || q === "a" ? "e" : q) : who[a]));
   return (f ? said(w, f, mine) : mine).replaceAll("{n}", other(w)?.title ?? "Nişanlın").replaceAll("{kayin}", `${inLaw(w).name} Hanım`);
 };
 export function stepView(w: World): View | null {
