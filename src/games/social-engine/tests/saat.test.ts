@@ -124,7 +124,7 @@ test("a pulse follows what one does: lying, sitting, walking, running, being cha
   assert.ok(with_(() => (p.body.alkol = 70), reset) > rest + 6);
   const each = Object.fromEntries(["kokain", "amfetamin", "esrar", "sigara", "eroin"].map((k) => [k, with_(() => (p.body.high[k] = 60), reset)]));
   assert.ok(each.kokain > each.amfetamin && each.amfetamin > each.esrar && each.esrar > each.sigara && each.sigara > rest && each.eroin < rest, JSON.stringify(each));
-  assert.ok(with_(() => { p.body.dep.eroin = 80; p.body.last.eroin = 0; }, reset) > rest + 8, "without it");
+  assert.ok(with_(() => { p.body.dep.eroin = 80; p.body.last.eroin = minuteOf(w) - 2 * DAY; }, reset) > rest + 8, "the second day without it");
   assert.ok(with_(() => (p.body.flu = minuteOf(w) + DAY), reset) > rest + 8 && olc(w).ates < 37, "a fever, while it lasts");
   const lying = with_(() => (p.sleepUntil = minuteOf(w) + 300), () => (p.sleepUntil = 0));
   assert.ok(lying < rest - 5, `asleep ${lying}`);
@@ -139,7 +139,7 @@ test("a pulse follows what one does: lying, sitting, walking, running, being cha
   assert.deepEqual(why(() => (p.body.high.kokain = 60), reset).slice(0, 1), ["kokain"]);
   assert.deepEqual(why(() => (p.body.high.sigara = 60), reset), ["sigara"]);
   assert.ok(why(() => (p.body.alkol = 70), reset).includes("içki"));
-  assert.ok(why(() => { p.body.dep.eroin = 80; p.body.last.eroin = 0; }, reset).includes("yoksunluk"));
+  assert.ok(why(() => { p.body.dep.eroin = 80; p.body.last.eroin = minuteOf(w) - 2 * DAY; }, reset).includes("yoksunluk"));
   assert.deepEqual(why(() => { w.chase = { units: [] } as never; p.body.alkol = 90; p.hunger = 90; }, () => { w.chase = null; p.hunger = 10; reset(); }), ["korku", "içki"]);
   // what would do one good, the most pressing thing first
   const good = (f: () => void, undo: () => void): string => {

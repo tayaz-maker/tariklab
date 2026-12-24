@@ -1,6 +1,6 @@
 import type { Body, Law, Player, World } from "../core/types.ts";
 import { rnd, rnd2 } from "../core/rng.ts";
-import { DAY, dateText, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { venueAt } from "../world/map.ts";
 import { WEARY_DAYS, bump } from "./stats.ts";

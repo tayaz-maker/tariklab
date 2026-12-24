@@ -442,8 +442,9 @@ test("a body that has been without it is not used to it any more: going back to 
         p = w.player;
       p.body.last.eroin = minuteOf(w) - gone * DAY;
       p.inv.eroin = 1;
-      consume(w, "eroin", true);
-      if (p.held === "hastane" || w.over) n++;
+      // whoever is told once and presses again has heard it
+      if (consume(w, "eroin", true).includes("bir daha bas")) consume(w, "eroin", true);
+      if (p.held === "hastane" || p.career.at?.k === "can") n++;
     }
     return n;
   };
