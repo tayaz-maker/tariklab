@@ -213,6 +213,10 @@ html:not([lang="tr"]) .home[lang="tr"] {
 }
 .hall-doors button {
   position: absolute;
+  left: var(--wide-left);
+  top: var(--wide-top);
+  width: var(--wide-width);
+  height: var(--wide-height);
   background: none;
   clip-path: none;
 }
@@ -257,8 +261,23 @@ html:not([lang="tr"]) .home[lang="tr"] {
     width: max(100%, calc(min(84svh, 960px) * 9 / 16));
     aspect-ratio: 9 / 16;
   }
-  .hall-doors {
+  .hall-doors button {
+    left: var(--tall-left);
+    top: var(--tall-top);
+    width: var(--tall-width);
+    height: var(--tall-height);
+  }
+  .hall-doors button[data-far] {
     display: none;
+  }
+  /* seen from the side a door has no outline worth lighting: the light falls where the finger is */
+  .hall-doors button::before {
+    clip-path: none;
+    background: radial-gradient(60% 42% at 50% 56%, var(--door-light), transparent);
+  }
+  .hall-doors button:active::before {
+    opacity: 0.9;
+    transition-duration: 0.08s;
   }
 }
 .hall-words {
