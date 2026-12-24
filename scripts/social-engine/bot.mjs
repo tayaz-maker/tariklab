@@ -14,6 +14,7 @@ import { estateChecks } from "./estate.mjs";
 import { familyChecks } from "./family.mjs";
 import { kidChecks } from "./kids.mjs";
 import { yearChecks } from "./years.mjs";
+import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
 import { eldenChecks } from "./elden.mjs";
@@ -730,6 +731,8 @@ try {
   report.checks.kids = await kidChecks(browser, base, out);
   // the body over the years, the three floors of Köşe Han, and a year at a time (years.mjs)
   report.checks.years = await yearChecks(browser, base, out);
+  // the neighbours' own years, the end of a long life and whoever has the keys after it (heir.mjs)
+  report.checks.heir = await heirChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

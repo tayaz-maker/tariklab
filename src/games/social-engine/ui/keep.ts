@@ -66,7 +66,7 @@ export function atStake(): SaveMeta | null {
 
 // ---- a life in a file ----
 export function toFile(w: World): string {
-  const name = `daramcik-${asFile(w.player.name)}-${dayOf(minuteOf(w)) - dayOf(START_MIN) + 1}-gun.json`,
+  const name = `daramcik-${asFile(w.player.name)}-${dayOf(minuteOf(w)) - (w.player.done.miras ?? dayOf(START_MIN)) + 1}-gun.json`,
     url = URL.createObjectURL(new Blob([encodeSave(w)], { type: "application/json" })),
     a = document.createElement("a");
   a.href = url;

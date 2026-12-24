@@ -2995,3 +2995,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Limits kept:** no medicine is named, no dose is given, nothing is cured by talking or by paying; nobody dies of anything in this package.
 - **Proof:** `tests/clinic.test.ts`, `tests/years.test.ts`, `tests/watcher.ts` (seventeen kinds of life), `scripts/social-engine/years.mjs`, `scripts/social-engine/lifetimes.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-24 — SOCIAL ENGINE: one life after another (package D5d)
+
+- **What:** a life can come to its own end, after seventy-four and with a season's notice, and be gone on with by any of its children: the same street, the same rooms, half of the good name and all of the bad blood. What is left is divided to the last kuruş, by the shares of the civil code and the inheritance tax of 2017; it can be kept as it stands, sold and shared, or refused. The keys can also be handed over by whoever is past fifty, who then goes home and is at the other end of the telephone. The forty-nine neighbours have years of their own: they turn grey, marry, move away, are carried down the stairs, and whoever comes after them is called by the name on the bell.
+- **Where:** the page a life ends on, the page "Çocuk" of a grown child, the group "Soyağacı" on the page Hayat.
+- **Unchanged:** the look, the first day, the save version (11). In an older save the neighbours catch up with their birthdays on the next morning.
+- **Limits kept:** nobody is hurt in any of it; it is the one page of the game that speaks softly. No child is ever in danger.
+- **Proof:** `tests/comers.test.ts`, `tests/heir.test.ts`, `scripts/social-engine/heir.mjs`, `scripts/social-engine/lifetimes.mjs` (path "kusak"), `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.

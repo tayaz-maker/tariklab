@@ -227,13 +227,13 @@ export async function lifeReel(w: World, on: (k: number) => void): Promise<Reel>
   let mark = performance.now();
   for (let i = 0; i < n; i++) {
     const k = i / (n - 1),
-      day = Math.round(last * Math.min(1, k / 0.86)),
+      day = L.first + Math.round((last - L.first) * Math.min(1, k / 0.86)),
       // one long day over the whole of it: morning at the pier, night under the signs
       tod = Math.round(hm(7, 30) + (DUSK - hm(7, 30)) * Math.min(1, ease(k) * 1.03)),
       mates = Math.min(L.mates.length, Math.floor(Math.max(0, k - 0.12) / (0.6 / Math.max(1, L.mates.length)))),
       gone = L.over && k > 0.9,
       street = take({ day, tod, mates, self: !gone, t: 1200 + i * FILM.delay }),
-      cv = compose(L, street, paper(L, day + 1, dateText(day * DAY + START_MIN), Math.floor(Math.max(0, k - 0.3) / (0.55 / Math.max(1, L.lines.length))), i === n - 1), gone ? i : -1);
+      cv = compose(L, street, paper(L, day + 1 - L.first, dateText(day * DAY + START_MIN), Math.floor(Math.max(0, k - 0.3) / (0.55 / Math.max(1, L.lines.length))), i === n - 1), gone ? i : -1);
     frames.push({ rgba: cv.getContext("2d")!.getImageData(0, 0, CARD.w, CARD.h).data, delay: i === n - 1 ? FILM.last : FILM.delay });
     on((i + 1) / n);
     if (performance.now() - mark > 40) {

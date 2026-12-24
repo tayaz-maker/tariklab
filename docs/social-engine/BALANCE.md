@@ -148,6 +148,23 @@ On iki hayat 26 yaşından 74 yaşına kadar "Seneye geç" ile yaşandı: her y�
 - **Hız:** bir yıl bilgisayarda 2–4 saniye, tarayıcıda on beş saniye kadar sürer. Yılda 8–15 şey sorulur (yaşanan ay dahil). Kırk sekiz yılın sonunda bir hayatın kaydı 171–187 bin harftir.
 - **İlk aylar değişmedi:** dokuz yolun ikişer hayatı (90 ve 120 gün) D5b'deki hâliyle yan yana koşuldu, kuruşu kuruşuna aynı çıktı. Yukarıdaki tablolar bu yüzden yeniden ölçülmedi.
 
+## Kuşak (D5d)
+
+Otuz dört sokakta üçer hayat arka arkaya yaşandı (`node --experimental-strip-types scripts/social-engine/lifetimes.mjs 34 45 kusak`): ilki 62 yaşında anahtarı çocuğuna verdi, ikincisi ve üçüncüsü kendi ömrünü bitirdi. Herkes kadrolu, evli, bir ile üç arasında çocuklu; miras olduğu gibi alındı. Fiyatlar 2017'dedir. Tamamlanan otuz sokağın ortancası (parantezde en azı ve en çoğu):
+
+| Kuşak | Başladığı yaş | Bittiği yaş | Geride kalan | Çocuk başına pay | Ödediği vergi |
+|---|---:|---:|---:|---:|---:|
+| Birinci (anahtarı verdi) | 26 | 62 | ₺1.215.994 (₺501.410 – ₺2.351.163) | ₺380.936 | ₺23.015 |
+| İkinci | 36 | 93 (89–96) | ₺1.791.804 (₺348.257 – ₺2.742.683) | ₺1.340.996 | ₺39.820 |
+| Üçüncü | 57 | 93 (85–95) | ₺1.989.100 (₺1.395.110 – ₺3.517.398) | ₺1.227.384 | ₺34.139 |
+
+- **Miras zenginlik makinesi değildir:** ortanca bir kuşaktan ötekine en çok bir buçuk kat artar; pay bölünür, vergi alınır, yeni aile yeniden harcar.
+- **Dört sokak zorda kaldı** (3, 18, 20, 30): tek maaş, küçük çocuk, evde kalan eş. Kenarda bir aylık para birikmediği için "Seneye geç" kapalı kaldı; seksen ay ay ay izlendi, hayat sürdü ama ölçüm orada bırakıldı. Oyuncunun elinde olan çareler (daha ucuz ev, ev arkadaşı, akşam işi, kreş) ölçümde kullanılmadı.
+- **Sokak:** 2140'larda hepsinde kırk dokuz kişi yaşıyor; en yaşlısı 93, ortalaması 48–62 yaşında. Yüz yirmi yılda kapıların ardında 32–47 kez başka biri oturdu, 1–8 düğün oldu.
+- **Hesap:** pay, vergi, eşin payı ve borçlar toplandığında hayatın sonundaki varlıktan en çok bir buçuk kuruş sapıyor (yuvarlama).
+- **Kayıt:** en uzunu 222 bin harf (sınır 1 milyon).
+- **İlk aylar değişmedi:** dokuz yolun ikişer hayatı (90 ve 120 gün) D5c'deki hâliyle yan yana koşuldu, kuruşu kuruşuna aynı çıktı. Yukarıdaki tablolar bu yüzden yeniden ölçülmedi.
+
 ## Askerlik
 
 Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):
