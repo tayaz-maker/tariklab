@@ -4,7 +4,7 @@
 import type { Npc, Order, Player, World } from "../core/types.ts";
 import { DAY, clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { whenWord } from "./agenda.ts";
-import { priced, r2, tl } from "../core/money.ts";
+import { r2, tl } from "../core/money.ts";
 import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
 import { DISHES, craftOf, type Craft } from "../world/orders.ts";
 import { FURN, atHome, sumOf } from "./house.ts";
@@ -267,10 +267,12 @@ export function lookRound(w: World, who: string): void {
     bump(p, "itibar", 0.6);
   }
 }
+/** What is left in the hand of whoever has climbed the stairs. */
+const TIP = 3;
 const DOOR: Record<string, { text: string[]; ways: [string, [("karizma" | "maske" | "irade"), number] | null, string, string?][] }> = {
   yemek: {
     text: ["Kapı çaldı. {n} elinde poşet, öbür elinde kask, ağzında cümle: \"Sıcakken ye. Dört kat koştum.\" Dört kat yok.", "{n} kapıda. Poşet dumanlı, kask yağmurlu, gülüş hazır.", "Zil. {n}: \"Abi sen miydin? Ben de bu sokakta kim aç diyordum.\""],
-    ways: [["Al, ₺3 bahşiş bırak", null, "\"Sağ ol abi\" dedi. Aşağı inerken ıslık çalıyordu; yukarı çıkarken çalmıyordu."], ["Al, teşekkür et", null, "\"Afiyet olsun.\" Merdivenleri ikişer indi."], ["\"Gel iki dakika soluklan\"", null, "Bir çay içti, etrafa baktı, iki kere \"güzel evmiş\" dedi. İkincisi daha uzundu."]],
+    ways: [["Al, {tl} bahşiş bırak", null, "\"Sağ ol abi\" dedi. Aşağı inerken ıslık çalıyordu; yukarı çıkarken çalmıyordu."], ["Al, teşekkür et", null, "\"Afiyet olsun.\" Merdivenleri ikişer indi."], ["\"Gel iki dakika soluklan\"", null, "Bir çay içti, etrafa baktı, iki kere \"güzel evmiş\" dedi. İkincisi daha uzundu."]],
   },
 };
 export function doorView(w: World): View | null {
@@ -281,7 +283,7 @@ export function doorView(w: World): View | null {
   if (!at || !q || !n) return null;
   return {
     k: "kapi", title: "Kapı", who: { name: n.title, look: n.look }, text: q.text[hashStr(`${dayOf(at.m)}${at.id}`) % q.text.length].replaceAll("{n}", n.title),
-    ways: q.ways.map((x, i): WayOut => ({ id: String(i), label: priced(x[0]), ...(x[1] ? { check: x[1], chance: chanceOf(p, { attr: x[1][0], diff: x[1][1] }) } : {}) })),
+    ways: q.ways.map((x, i): WayOut => ({ id: String(i), label: x[0].replace("{tl}", tl(TIP)), ...(x[1] ? { check: x[1], chance: chanceOf(p, { attr: x[1][0], diff: x[1][1] }) } : {}) })),
   };
 }
 export function doorAct(w: World, id: string): string {
@@ -291,7 +293,7 @@ export function doorAct(w: World, id: string): string {
     d = DISHES.find((x) => x[0] === p.house.meal);
   p.career.at = null;
   if (id === "0") {
-    const tip = Math.min(3, p.money);
+    const tip = Math.min(TIP, p.money);
     p.money = r2(p.money - tip);
     watch.purse?.("yemek", -tip);
     like(w, at.id, 3);

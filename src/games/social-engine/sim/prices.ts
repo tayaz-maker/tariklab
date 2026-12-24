@@ -52,8 +52,8 @@ export const raiseMonth = (m: number): boolean => {
 /** The ceiling as it was printed each month, in hundredths of a per cent: in 2018 the twelve-month average of producer prices, from 2019 on
  *  that of consumer prices. */
 const CAP = "1566 1550 1535 1536 1580 1657 1741 1878 2136 2373 2552 2701 1716 1793 1870 1939 1991 1988 1991 1962 1827 1681 1587 1518".split(" ").map(Number),
-  /** For a home it was a flat quarter from 11 June 2022 until 1 July 2024. */
-  QUARTER = [1880, 2631] as const;
+  /** For a home it was a flat quarter from 11 June 2022 to 1 July 2024, that day too. */
+  QUARTER = [1880, 2632] as const;
 export function rentCap(m: number, home = true): number {
   const i = monthNo(m) - 1, // the last one printed
     day = dayOf(m);

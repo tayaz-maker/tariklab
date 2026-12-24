@@ -5,7 +5,7 @@ import { homeComfort, packUp } from "./house.ts";
 import type { Love, Npc, World } from "../core/types.ts";
 import { rint, rnd } from "../core/rng.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { count, num, pct, priced, q25, r2, tl } from "../core/money.ts";
+import { count, num, pct, q25, r2, tl } from "../core/money.ts";
 import { level } from "../core/prices.ts";
 import { moneyLines, rentLevel, walls } from "./prices.ts";
 import { contractLines } from "./dues.ts";
@@ -435,7 +435,7 @@ function endMarriage(w: World, m: number): void {
 // is pocket money, and the import office a gamble on whom one knows (tests/business.test.ts).
 export const TRADES: Record<string, { label: string; cost: number; monthly: number; profit: [number, number]; text: string }> = {
   tezgah: { label: "Seyyar tezgâh", cost: 1800, monthly: 0, profit: [6, 18], text: "İzinsizdir; zabıta denk gelirse mala el koyar, ceza keser." },
-  sirket: { label: "Limited şirket · ithalat ofisi", cost: 12500, monthly: 4200, profit: [-350, 450], text: "Asgari sermaye ₺10.000, kuruluş masrafı ₺2.500. Yeri Yokuş Han'ın üçüncü katı. Kâr kura ve tanıdığına bakar." },
+  sirket: { label: "Limited şirket · ithalat ofisi", cost: 12500, monthly: 4200, profit: [-350, 450], text: "Paranın beşte dördü asgari sermaye, gerisi kuruluş masrafı. Yeri Yokuş Han'ın üçüncü katı. Kâr kura ve tanıdığına bakar." },
 };
 /** The company's desk stands on the third floor of Yokuş Han: rented, unless the deed is the player's and nobody else sits there. */
 export const DESK_RENT = 1300;
@@ -721,7 +721,7 @@ export function lifeView(w: World, svc: string): View {
             ...(p.shop
               ? [{ title: shopName(p.shop), note: "Defterini Saadet Hanım tutar; ayın birinde gelir, gider, vergi birlikte düşülür.", actions: [] }]
               : [{ title: "Dükkân aç", note: "Boş üç dükkânın anahtarı Nevzat'ta. Ne açacağına içini görünce karar verirsin.", lines: ROOMS.map((r): [string, string] => [r.name, `${tl(r.rent)}/ay`]), actions: ROOMS.map((r) => ({ id: `go:yer:${r.id}`, label: `${r.name}: bak` })) }]),
-            { title: "Dükkânsız iş", note: "Kazanç itibarına, tanınırlığına ve sosyalliğine bakar; şirkette bürokratik güç de sayılır.", lines: Object.keys(TRADES).map((k): [string, string] => [`${TRADES[k].label} · ${priced(TRADES[k].text)}`, `sermaye ${tl(TRADES[k].cost)}`]), actions: Object.keys(TRADES).map((k) => ({ id: `ac:${k}`, label: `${TRADES[k].label} aç`, off: p.fin.icra ? "icra dosyası var" : p.shop ? "dükkânın var" : undefined })) },
+            { title: "Dükkânsız iş", note: "Kazanç itibarına, tanınırlığına ve sosyalliğine bakar; şirkette bürokratik güç de sayılır.", lines: Object.keys(TRADES).map((k): [string, string] => [`${TRADES[k].label} · ${TRADES[k].text}`, `sermaye ${tl(TRADES[k].cost)}`]), actions: Object.keys(TRADES).map((k) => ({ id: `ac:${k}`, label: `${TRADES[k].label} aç`, off: p.fin.icra ? "icra dosyası var" : p.shop ? "dükkânın var" : undefined })) },
           ],
   };
 }

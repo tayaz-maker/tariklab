@@ -374,7 +374,7 @@ export function momentView(w: World): View | null {
       ways: [way("iste", "\"O koltuk benim işim\"", [up.need?.[0] ?? "karizma", 4 + c.job!.rung]), way("anlat", "Bugüne kadar yaptıklarını say", ["zihin", 5 + c.job!.rung]), way("cekil", `"Önce ${mateOf(w, post).name}"`)],
     };
   }
-  if (at.k === "zam") return { k: at.k, title: "Yeni yıl, eski maaş", who: boss, text: `Ocak. ${boss.name} takvimi değiştirirken seni gördü, takvimle ilgilenmeye devam etti.`, ways: [way("iste", "Zam iste", ["karizma", 4]), way("sus", "Yılbaşını kutla, çık")] };
+  if (at.k === "zam") return { k: at.k, title: level() === 1 ? "Yeni yıl, eski maaş" : "Yeni yıl, yeni rakam", who: boss, text: level() === 1 ? `Ocak. ${boss.name} takvimi değiştirirken seni gördü, takvimle ilgilenmeye devam etti.` : `Ocak. ${boss.name} yeni rakamı söylerken takvime baktı. "Düzeltme" dedi buna. Zam demedi; kelime de pahalı.`, ways: [way("iste", "Zam iste", ["karizma", 4]), way("sus", "Yılbaşını kutla, çık")] };
   const q = [...(MOMENTS[at.id] ?? []), ...ANYWHERE].find((x) => x.id === at.what)!;
   return { k: at.k, title: post.name, who: boss, text: q.text.replaceAll("{mate}", mateOf(w, post).name).replaceAll("Patron", boss.name), ways: q.ways.map((x, i) => way(String(i), x[0], x[1] ?? undefined)) };
 }
@@ -463,7 +463,7 @@ export function momentAct(w: World, id: string): string {
   c.at = null;
   if (at.k === "terfi") return cast + chair(w, id, ok);
   if (at.k === "zam") {
-    if (id !== "iste") return "Kutladın. Maaşın yıl boyu aynı kaldı; o da seni kutladı.";
+    if (id !== "iste") return level() === 1 ? "Kutladın. Maaşın yıl boyu aynı kaldı; o da seni kutladı." : "Kutladın. Rakam ocakta ne dediyse o kaldı; o da seni kutladı.";
     if (!ok) return `${cast}"Bir bakalım" dedi. Bakan olmadı.`;
     // six in a hundred; or, once wages have run away from it, half of the way to what the post is advertised at
     const j = c.job!,

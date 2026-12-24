@@ -208,6 +208,15 @@ export function duesAct(w: World, id: string, ok: boolean): string {
   else if (gap > 0.25 && h1 < 0.25 + gap * 0.4 - warm(w) / 200) f.ihtiyac = m + (25 + Math.floor(h1 * 60)) * DAY;
   return say(RENT_SAID.kanun);
 }
+/** What stands about the roof in the agenda: the day the year is talked about, and the day to be out by. */
+export function roofDates(w: World): { id: string; m: number; title: string; note: string; heavy: boolean }[] {
+  const h = w.player.home,
+    f = h.f ?? {},
+    m = minuteOf(w);
+  if (h.kind !== "kira" || level() === 1) return [];
+  const talk = (dayOf((h.since ?? 0) + ((f.yil ?? yearsOf(h, m)) + 1) * YEAR) - 10) * DAY + hm(9);
+  return [...(f.cik ? [{ id: "bosalt", m: f.cik, title: "Evi boşaltma günü", note: "kutular, bir de yeni bir kapı", heavy: true }] : []), ...(f.cik || talk < m ? [] : [{ id: "yil", m: talk, title: "Kiranın yılı doluyor", note: `şimdi ${tl(h.rent)}`, heavy: false }])];
+}
 /** What stands about the contract on the page on one's own life. */
 export function contractLines(w: World, m: number): [string, string][] {
   const h = w.player.home,
