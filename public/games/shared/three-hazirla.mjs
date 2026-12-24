@@ -1,0 +1,101 @@
+/**
+ * Gets a three.js picture ready without holding the page.
+ *
+ * A browser compiles a shader when something is first drawn with it, and nothing else on the page moves meanwhile: a
+ * room with twenty materials stopped a fast laptop for more than three seconds, and one new material in the middle of
+ * a game a quarter of a second. Browsers can compile many shaders side by side in the background as long as nobody
+ * asks for one before it is done. So the picture is first drawn "dry": every step runs, only the drawing itself is
+ * left out, and with it all shaders the picture needs are handed over at once (materials, shadows, light maps and
+ * film passes alike). When they are done, their tables and the textures are read in small portions, and the first
+ * real frame costs no more than the next one.
+ */
+const SKIP = Symbol("dry run");
+const rest = (ms = 0) => new Promise((done) => setTimeout(done, ms));
+/** Work between two pauses; well below one frame. */
+const SLICE_MS = 5;
+
+/** Runs `draw` without drawing. What is on the screen stays there. */
+export function dryRun(renderer, draw) {
+  const gl = renderer.getContext();
+  const { programs } = renderer.info;
+  const { renderBufferDirect } = renderer;
+  const wrapped = new Map();
+  const wrap = (program) => {
+    if (wrapped.has(program)) return;
+    wrapped.set(program, program.getUniforms);
+    // three.js asks for the uniforms right after it has started a program: far enough
+    program.getUniforms = () => {
+      throw SKIP;
+    };
+  };
+  const { needsUpdate } = renderer.shadowMap;
+  programs.forEach(wrap);
+  programs.push = (...list) => {
+    list.forEach(wrap);
+    return Array.prototype.push.apply(programs, list);
+  };
+  renderer.renderBufferDirect = (...args) => {
+    try {
+      renderBufferDirect.apply(renderer, args);
+    } catch (error) {
+      if (error !== SKIP) throw error;
+    }
+  };
+  gl.clear = () => {};
+  try {
+    draw();
+  } finally {
+    delete gl.clear;
+    delete programs.push;
+    renderer.renderBufferDirect = renderBufferDirect;
+    for (const [program, getUniforms] of wrapped) program.getUniforms = getUniforms;
+    // the shadows were not drawn either
+    renderer.shadowMap.needsUpdate ||= needsUpdate;
+  }
+}
+
+/** Whether a frame would have to wait for a shader. */
+export const isWaiting = (renderer) => renderer.info.programs.some((program) => !program.isReady());
+
+function texturesOf(root) {
+  const found = new Set();
+  root?.traverse((object) => {
+    for (const material of [object.material].flat()) {
+      if (!material) continue;
+      for (const value of Object.values(material)) if (value?.isTexture) found.add(value);
+      for (const { value } of Object.values(material.uniforms ?? {})) if (value?.isTexture) found.add(value);
+    }
+  });
+  return [...found].filter((texture) => texture.image && !texture.isRenderTargetTexture);
+}
+
+/**
+ * Resolves when `draw` can run without a wait; false when `cancelled` said so. `root` is the scene whose textures are
+ * uploaded beforehand. A browser that cannot compile in the background, or takes longer than `patience`, draws as it
+ * always did.
+ */
+export async function prepare(renderer, draw, { root = null, patience = 12000, cancelled = () => false } = {}) {
+  const known = new Set(renderer.info.programs);
+  dryRun(renderer, draw);
+  const start = performance.now();
+  while (isWaiting(renderer) && performance.now() - start < patience) {
+    await rest(16);
+    if (cancelled()) return false;
+  }
+  let since = performance.now();
+  const portion = async (work) => {
+    if (performance.now() - since > SLICE_MS) {
+      await rest();
+      since = performance.now();
+    }
+    if (!cancelled()) work();
+  };
+  for (const program of [...renderer.info.programs])
+    if (!known.has(program))
+      await portion(() => {
+        program.getUniforms();
+        program.getAttributes();
+      });
+  for (const texture of texturesOf(root)) await portion(() => renderer.initTexture(texture));
+  return !cancelled();
+}

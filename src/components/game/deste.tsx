@@ -167,11 +167,15 @@ export function Deste({
     let kare = 0;
     let fare = false;
     // a card that has more to read says so at its lower edge
-    const devam = (g: HTMLElement) =>
-      g.toggleAttribute("data-devam", g.scrollHeight - g.clientHeight - g.scrollTop > 6);
+    const suruyor = (g: HTMLElement) => g.scrollHeight - g.clientHeight - g.scrollTop > 6;
+    const devam = (l: HTMLElement[]) => {
+      // all are measured first and marked after: a mark between two measures lays the page out again
+      const evet = l.map(suruyor);
+      l.forEach((g, i) => g.toggleAttribute("data-devam", evet[i]));
+    };
     const okundu = (e: Event) => {
       const g = e.target as HTMLElement;
-      if (g !== s && g.classList.contains("cete-govde")) devam(g);
+      if (g !== s && g.classList.contains("cete-govde")) devam([g]);
     };
     const uclar = () => {
       const bas = s.scrollLeft < 8;
@@ -223,7 +227,7 @@ export function Deste({
     let en = s.clientWidth;
     const g = new ResizeObserver(() => {
       uclar();
-      s.querySelectorAll<HTMLElement>(".cete-govde").forEach(devam);
+      devam([...s.querySelectorAll<HTMLElement>(".cete-govde")]);
       if (s.clientWidth === en) return;
       en = s.clientWidth;
       boyla();

@@ -477,7 +477,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   // Boya paleti her yenilenişte sıradaki dokuya yazılır. Ekran kartının o an okuduğu dokuya yazmak, önceki karelerin
   // bitmesini bekletir (Safari'de boya geçişi boyunca her kare).
   const palet = new Uint8Array(256 * 2 * 4);
-  const paletler = Array.from({ length: 3 }, () => doku({ kaynak: palet, w: 256, h: 2, ic: gl.RGBA8, bicim: gl.RGBA, yakin: true }));
+  const paletler = Array.from({ length: 4 }, () => doku({ kaynak: palet, w: 256, h: 2, ic: gl.RGBA8, bicim: gl.RGBA, yakin: true }));
   let tPalet = paletler[0];
 
   // ---------------------------------------------------------------- durum

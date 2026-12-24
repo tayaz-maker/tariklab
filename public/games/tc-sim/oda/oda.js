@@ -15,6 +15,7 @@ import { createManzara } from "./manzara.js";
 import { havaOf, isikAt, mevsimOf } from "./isik.js";
 import { MEKAN, mekanZemin } from "./mekan.js";
 import { createSinema } from "./sinema.js";
+import { dryRun, isWaiting, prepare } from "../../shared/three-hazirla.mjs";
 
 export const THREE_URL = "/vendor/three/three-0.187.0-tcsim.min.mjs";
 const W = 5.3, Z = 4.5, H = 6.2, TH = 0.16, EX = 6, EZ = 5.5, X = W / 2, Z0 = Z / 2, RY = Math.PI / 2;
@@ -74,7 +75,9 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     const studio = new T.Scene(), g = new T.SphereGeometry(10, 24, 16), P = g.attributes.position, c = new Float32Array(P.count * 3);
     for (let i = 0; i < P.count; i++) { const y = P.getY(i) / 10, k = Math.max(0, y) * 0.75 + 0.42, side = Math.max(0, -P.getX(i) / 10 - 0.45) * 1.6; c[i * 3] = k * 1.04 + side; c[i * 3 + 1] = k + side * 0.95; c[i * 3 + 2] = k * (y > 0 ? 1 : 0.82) + side * 0.8; }
     g.setAttribute("color", new T.BufferAttribute(c, 3)); studio.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
-    const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(studio, 0.04).texture; pm.dispose(); g.dispose();
+    const pm = new T.PMREMGenerator(renderer), yay = () => pm.fromScene(studio, 0.04);
+    await prepare(renderer, () => yay().dispose());
+    scene.environment = yay().texture; pm.dispose(); g.dispose();
   }
 
   // ---- surfaces, kept between rebuilds ----
@@ -353,8 +356,8 @@ export async function createOda({ host, three, still = false, quality = "auto", 
 
   // ---- portraits: the same people, sitting for a picture ----
   const atolyeler = {};
-  /** `look.tam` asks for the whole figure instead of the face. */
-  function yuz(look) {
+  /** `look.tam` asks for the whole figure instead of the face. Resolves to the address of the finished picture. */
+  async function yuz(look) {
     if (dead) return "";
     const tam = Boolean(look.tam), [w, h] = tam ? [420, 640] : [208, 224]; let atolye = atolyeler[tam ? "boy" : "yuz"];
     if (!atolye) {
@@ -372,11 +375,14 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     const { s, cam, film, out } = atolye, f = createInsan(T, insanM, look, {}), k = f.scale;
     f.place(0, 0, tam ? -0.42 : -0.32, 0); f.set(tam && look.boy !== "bebek" && look.boy !== "cocuk" ? "bel" : "ayakta", true); s.add(f.root); f.root.updateMatrixWorld(true); f.headAt(v);
     const big = look.boy === "bebek" ? 1.5 : look.boy === "cocuk" ? 1.3 : look.boy === "ergen" ? 1.1 : 1, y = v.y - (0.34 - 0.15 * big) * k, d = 1.52 * k * big; cam.position.set(0.02, y + 0.04, d); cam.lookAt(0, y - 0.035 * k * big, 0); if (tam) { cam.position.set(0, 1.02 * k, 6.35 * k); cam.lookAt(0, 0.79 * k, 0); } cam.updateMatrixWorld();
-    const shadow = renderer.shadowMap.needsUpdate; renderer.shadowMap.needsUpdate = false; film.draw(s, cam, out);
-    const px = new Uint8Array(atolye.w * atolye.h * 4); renderer.readRenderTargetPixels(out, 0, 0, atolye.w, atolye.h, px); renderer.setRenderTarget(null); renderer.shadowMap.needsUpdate = shadow;
-    s.remove(f.root); f.dispose();
+    const cek = () => { const shadow = renderer.shadowMap.needsUpdate; renderer.shadowMap.needsUpdate = false; film.draw(s, cam, out); renderer.setRenderTarget(null); renderer.shadowMap.needsUpdate = shadow; };
+    const px = new Uint8Array(atolye.w * atolye.h * 4), tamam = await prepare(renderer, cek, { root: s, cancelled: () => dead });
+    // The picture is read when the graphics card has it ready; asking at once would hold the page.
+    if (tamam) { cek(); await renderer.readRenderTargetPixelsAsync(out, 0, 0, atolye.w, atolye.h, px); }
+    s.remove(f.root); f.dispose(); if (!tamam || dead) return "";
     const c = document.createElement("canvas"); c.width = atolye.w; c.height = atolye.h; const g = c.getContext("2d"), im = g.createImageData(atolye.w, atolye.h), row = atolye.w * 4; for (let i = 0; i < atolye.h; i++) im.data.set(px.subarray((atolye.h - 1 - i) * row, (atolye.h - i) * row), i * row); g.putImageData(im, 0, 0);
-    return c.toDataURL("image/webp", 0.9);
+    const dosya = await new Promise((done) => c.toBlob(done, "image/webp", 0.9));
+    return dosya ? URL.createObjectURL(dosya) : "";
   }
 
   // ---- light and frame ----
@@ -426,7 +432,17 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     sinema.draw(scene, camera);
     onFrame();
   }
-  function draw(dt) { if (!room || box.w < 4) return; const t0 = performance.now(); tick(dt); paint(); frameMs += (performance.now() - t0 - frameMs) * 0.1; }
+  // A picture with new shaders is prepared while the last one stays on the page (or the still one, before the first).
+  let hazir = false, hazirlik = 0, ilk;
+  const ilkKare = new Promise((done) => { ilk = done; });
+  async function hazirla() {
+    if (!room || box.w < 4) return;
+    if (hazir) { dryRun(renderer, paint); shadowsDirty = true; if (!isWaiting(renderer)) return; }
+    const no = ++hazirlik; hazir = false;
+    if (!(await prepare(renderer, paint, { root: scene, cancelled: () => dead || no !== hazirlik }))) return;
+    hazir = shadowsDirty = true; frames = Math.min(frames, -4); awake = performance.now(); ilk(); wake();
+  }
+  function draw(dt) { if (!room || box.w < 4 || !hazir) return; const t0 = performance.now(); tick(dt); paint(); frameMs += (performance.now() - t0 - frameMs) * 0.1; }
   function step(now) {
     raf = 0;
     if (dead || paused) return;
@@ -446,7 +462,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     else if (sadelik === 2) sinema.hafif(true);
     else if (sadelik === 3) { ratioCap = Math.min(ratioCap, 0.85); avize.castShadow = false; }
     else { if (force) sadelik = 3; else onLost("slow"); return; }
-    resize(); since = 0; frames = -4; onSade(sadelik);
+    resize(); hazirla(); since = 0; frames = -4; onSade(sadelik);
   }
   function measure(gap, lively) {
     if (quality !== "auto" || still || !lively || gap > 1.5) return;
@@ -458,7 +474,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   const wake = () => { if (still) { draw(0.016); return; } if (!raf && !dead && !paused) { last = performance.now(); raf = requestAnimationFrame(step); } };
   function resize() {
     const r = host.getBoundingClientRect(); box.w = Math.max(1, Math.round(r.width)); box.h = Math.max(1, Math.round(r.height));
-    renderer.setPixelRatio(Math.min(ratioCap, devicePixelRatio || 1)); renderer.setSize(box.w, box.h, false); sinema.size(canvas.width, canvas.height); toz.material.uniforms.px.value = renderer.getPixelRatio() * Math.max(1, box.h / 520); camera.aspect = box.w / box.h; camera.updateProjectionMatrix(); shadowsDirty = true; awake = performance.now(); wake();
+    renderer.setPixelRatio(Math.min(ratioCap, devicePixelRatio || 1)); renderer.setSize(box.w, box.h, false); sinema.size(canvas.width, canvas.height); toz.material.uniforms.px.value = renderer.getPixelRatio() * Math.max(1, box.h / 520); camera.aspect = box.w / box.h; camera.updateProjectionMatrix(); shadowsDirty = true; awake = performance.now(); if (!hazirlik) hazirla(); wake();
   }
 
   /** Everything the page knows, in one description. Rebuilds only when the furniture changes. */
@@ -467,7 +483,8 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     manzara.set({ city: desc.city, donem: desc.donem, season: mevsimOf(desc.month), weather: desc.weather });
     const key = JSON.stringify([desc.donem, desc.home, desc.levha, desc.arac, desc.owned, desc.lifestyle, desc.bills, desc.icra, desc.diploma, desc.studying, Boolean(desc.job), desc.baby, desc.kids, desc.married, desc.boxes, desc.couple, desc.cat, desc.year < 1996, desc.year < 2004, desc.year < 2006, desc.year >= 2008]);
     const leaf = tex(`yaprak|${desc.leaf.day}|${desc.leaf.month}`, () => D.takvim(desc.leaf.day, desc.leaf.month));
-    if (key !== buildKey) { buildKey = key; kur(desc); roomKey = key; roomSet = Boolean(desc.set); shadowsDirty = true; }
+    const yeni = key !== buildKey;
+    if (yeni) { buildKey = key; kur(desc); roomKey = key; roomSet = Boolean(desc.set); shadowsDirty = true; }
     if (M.takvim) { M.takvim.map = leaf; M.takvim.needsUpdate = true; }
     const show = desc.home === "cell" || desc.home === "barrack" ? "haber" : desc.show || "mac"; M.ekran.map = tex(`ekran|${show}|${DONEM[desc.donem].tv}`, () => D.ekran(show, DONEM[desc.donem].tv)); M.ekran.needsUpdate = true;
     const aimAt = desc.bak || desc.set?.bak;
@@ -476,6 +493,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     if (aimAt) { const [x, y, z, k] = aimAt; zoom = { at: [x, y, z], goal: k, held: true, k: moved || still ? k : zoom?.k || 0 }; } else if (zoom?.held) zoom = moved ? null : { ...zoom, goal: 0, held: false };
     insanlar(desc.people, moved);
     gunGoal = Math.min(1, Math.max(0, desc.gun || 0)); if (first || still) { gunNow = gunGoal; } applyLight(gunNow);
+    if (yeni) hazirla();
     awake = performance.now(); wake();
   }
 
@@ -495,6 +513,8 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   const screen = (at) => { v.set(...at).project(camera); return [((v.x + 1) / 2) * box.w, ((1 - v.y) / 2) * box.h]; };
   return {
     setState, play, canvas, yuz,
+    /** Resolves when the first picture can be drawn without holding the page. */
+    ilkKare,
     /** The week runs through the room: three soft days and the hands of the clock. */
     hafta(sec = 2.4) { if (still || dead || paused) return Promise.resolve(); return new Promise((done) => { sweep = { t: 0, len: sec, done }; awake = performance.now(); wake(); }); },
     anchors: () => Object.fromEntries(Object.entries(anchorsAt).map(([k, at]) => [k, screen(at)])),

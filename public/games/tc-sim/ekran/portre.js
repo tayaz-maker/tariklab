@@ -8,19 +8,21 @@ const hex = (n) => `#${(n ?? 0x3f6277).toString(16).padStart(6, "0")}`;
 
 // Once the room can draw, the same people sit for a real portrait; the drawing stays for devices without it.
 const CEKIM = new Map(), sira = new Map();
-let cizen = null, saat = 0;
+let cizen = null, saat = 0, cekiliyor = false;
 const yuzAdi = (look, ruh, tam) => JSON.stringify([tam ? "boy" : "", ruh, look.ten, look.sac, look.tarz, look.boy, look.kadin, look.ust, look.hirka, look.yaka, look.onluk, look.sakal, look.biyik, look.gozluk, look.sapka, look.ortu, look.genis, look.etek && 1]);
-/** `draw(look)` returns a picture; the room hands it over when it is ready and takes it back when it goes. */
+/** `draw(look)` resolves to a picture; the room hands it over when it is ready and takes it back when it goes. */
 export function portreCizeni(draw) { cizen = draw; if (cizen) cek(); }
 function cek() {
-  if (saat || !cizen || !sira.size) return;
+  if (saat || cekiliyor || !cizen || !sira.size) return;
   const run = window.requestIdleCallback || ((f) => setTimeout(f, 60));
-  saat = run(() => {
+  saat = run(async () => {
     saat = 0; if (!cizen) return;
     const [key, look] = sira.entries().next().value || []; if (!key) return;
     sira.delete(key);
-    let src = ""; try { src = cizen(look); } catch { /* the drawing stays */ }
-    if (src) { CEKIM.set(key, src); if (CEKIM.size > 160) CEKIM.delete(CEKIM.keys().next().value); document.querySelectorAll("svg[data-yuz]").forEach((el) => { if (el.dataset.yuz !== key) return; const img = document.createElement("img"); img.className = "portre"; img.alt = el.getAttribute("aria-label") || ""; img.src = src; img.draggable = false; if (!img.alt) img.setAttribute("aria-hidden", "true"); el.replaceWith(img); }); }
+    cekiliyor = true;
+    let src = ""; try { src = await cizen(look); } catch { /* the drawing stays */ }
+    cekiliyor = false;
+    if (src) { CEKIM.set(key, src); if (CEKIM.size > 160) { const [en, eski] = CEKIM.entries().next().value; URL.revokeObjectURL(eski); CEKIM.delete(en); } document.querySelectorAll("svg[data-yuz]").forEach((el) => { if (el.dataset.yuz !== key) return; const img = document.createElement("img"); img.className = "portre"; img.alt = el.getAttribute("aria-label") || ""; img.src = src; img.draggable = false; if (!img.alt) img.setAttribute("aria-hidden", "true"); el.replaceWith(img); }); }
     cek();
   }, { timeout: 400 });
 }
