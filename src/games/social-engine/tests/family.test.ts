@@ -15,6 +15,7 @@ import { agenda, clash, promise } from "../sim/agenda.ts";
 import { bringForward, decodeSave, encodeSave } from "../sim/save.ts";
 import { financeAct, jewellerOpen, bankOpen } from "../sim/finance.ts";
 import { findTarget, interact } from "../sim/player.ts";
+import { handOver } from "../sim/routine.ts";
 import { homeOfTier, isGround, roomAt, venueAt } from "../world/map.ts";
 import { HOUSES, KIN_NAMES, RINGS, TOWNS, houseOf, townOf } from "../world/kin.ts";
 import { STAY } from "../world/stay.ts";
@@ -444,6 +445,26 @@ test("they come to stay: seen in the flat, spoken to, fed at their table, gone o
   familyMinute(w, minuteOf(w));
   assert.equal(w.player.family!.visit, null);
   assert.ok(w.player.phone.msgs.some((q) => q.from === "memleket"));
+});
+
+test("two on the floor beside it keep nobody from their own bed", () => {
+  for (const seed of [3, 8]) {
+    const w = start(seed, { town: "ordu", ev: "memur" }, 9000),
+      p = w.player;
+    assert.match(invite(w), /./);
+    p.routine.quiet = ["selam", "mesaj", "para", "saglik", "is", "aile"];
+    handOver(w, true);
+    let nights = 0;
+    while (minuteOf(w) < 9 * DAY) {
+      step(w);
+      if (w.tick % TPM) continue;
+      if (!p.routine.on && !p.held && !w.convo && !w.fight) handOver(w, true);
+      if (w.fight) w.fight = null;
+      if (p.career.at) momentAct(w, quietWay(w));
+      if (todOf(minuteOf(w)) === hm(3) && p.sleepUntil && !p.held) nights++;
+    }
+    assert.equal(nights, 8, `seed ${seed}: every night in bed`);
+  }
 });
 
 test("whoever is in the flat can be walked up to, and the button says who it is", () => {

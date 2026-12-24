@@ -5,7 +5,7 @@ import { isWinter } from "../core/season.ts";
 import type { Cat, ConvoOpt, Npc, Player, World } from "../core/types.ts";
 import { rnd, rint, rint2, pick } from "../core/rng.ts";
 import { calledBy } from "../core/name.ts";
-import { DAY, TPM, dateOf, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
+import { inWindow, DAY, TPM, dateOf, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
 import { q25, r2, tl } from "../core/money.ts";
 import { bump, inch, unwind, WEARY_DAYS } from "./stats.ts";
 import { storyChoose, storyOptions } from "./story.ts";
@@ -486,7 +486,8 @@ export function findTarget(w: World): Target | null {
     const s = SPOTS[id];
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
     if (s.t === "bed") {
-      if (id === homeSpots(homeId(w)).bed) offer({ kind: "bed", id, label: bedLabel(todOf(minuteOf(w))), x: s.x, y: s.y }, d, 1.7);
+      // of an evening one's own bed comes before whoever is standing beside it
+      if (id === homeSpots(homeId(w)).bed && d < 1.7) offer({ kind: "bed", id, label: bedLabel(todOf(minuteOf(w))), x: s.x, y: s.y }, d - (p.house.folk?.length && inWindow(todOf(minuteOf(w)), hm(21, 30), hm(6)) ? 1.1 : 0), 1.7);
     } else if (s.t === "cook") {
       if (id === homeSpots(homeId(w)).cook && (p.inv.erzak ?? 0) > 0) offer({ kind: "cook", id, label: `Ocakta yemek pişir · ${p.inv.erzak} öğünlük erzak`, x: s.x, y: s.y }, d, 1.3);
     }
