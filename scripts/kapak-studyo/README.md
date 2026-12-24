@@ -22,6 +22,7 @@ python kapilar.py racon 320 24 /tmp/deneme        # one door as a quick look
 python salon.py genis 2240 1260 72 /tmp/kapak /tmp/kapak/salon-genis.png
 python salon.py dik 1080 1920 72 /tmp/kapak /tmp/kapak/salon-dik.png
 python paketle.py /tmp/kapak
+node ../ip/render-original-art.mjs                    # the pictures of shared links follow the doors
 ```
 
 ## A new game, a new door

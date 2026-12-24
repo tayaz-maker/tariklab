@@ -54,9 +54,10 @@ test("pages write their tags with the shared helper, for one address of the site
 });
 
 test("the site map lists the home page, every live game and Sources, and nothing that forwards", () => {
+  // Cloudflare serves credits.html as /credits and forwards the longer address.
   const map = readFileSync(url("public/sitemap.xml"), "utf8");
   const listed = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, address]) => address);
-  assert.deepEqual([...listed].sort(), [`${SITE}/`, `${SITE}/credits.html`, ...live.map((game) => SITE + game.href)].sort());
+  assert.deepEqual([...listed].sort(), [`${SITE}/`, `${SITE}/credits`, ...live.map((game) => SITE + game.href)].sort());
   for (const alias of Object.keys(PLAY_ALIASES)) assert.ok(!listed.includes(`${SITE}/oyna/${alias}`) || live.some((game) => game.href === `/oyna/${alias}`), alias);
   assert.match(readFileSync(url("public/robots.txt"), "utf8"), new RegExp(`Sitemap: ${SITE}/sitemap.xml`));
   assert.ok(existsSync(url("public/credits.html")));
