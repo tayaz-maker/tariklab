@@ -29,6 +29,7 @@ test("the doors are presentation only", () => {
   assert.match(portalCss, /\.hall-shade \{[^}]*pointer-events: none/);
   // Nothing that lies over the hall takes a press away from the doors, except what can be pressed itself.
   assert.match(portalCss, /\.hall-words \{[^}]*pointer-events: none/);
+  assert.match(portalCss, /\.hall-dust i \{[^}]*pointer-events: none/);
   assert.match(portalCss, /\.hall-words :is\(a, button\) \{\s*pointer-events: auto/);
 });
 

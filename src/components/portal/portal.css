@@ -395,6 +395,7 @@ html:not([lang="tr"]) .home[lang="tr"] {
 .hall-dust i {
   --t: calc(var(--n) * 1s);
   position: absolute;
+  pointer-events: none;
   bottom: 24%;
   left: calc(var(--x) * 1%);
   width: 3px;
