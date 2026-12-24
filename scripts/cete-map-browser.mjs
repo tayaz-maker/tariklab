@@ -16,7 +16,7 @@ const engine = process.argv[2] || "chromium";
 const browser = await playwright[engine].launch(
   engine === "chromium" ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ["--no-sandbox"] } : {},
 );
-const TABS = 7;
+const TABS = 5;
 
 async function open({ w, h, lang, less }) {
   const phone = w < 768 || h < 500;
@@ -57,7 +57,7 @@ const clashes = (page) =>
     const over = (a, b) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.5 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.5;
     const stage = box(document.querySelector(".cete-alan"));
     const names = window.__ceteSahne.adlar.gorunen().map((n) => [n.ad, [...n.govde, ...(n.pul ? [n.pul] : [])]]);
-    const things = [...document.querySelectorAll(".cete-hud-dizi > *, .cete-uyari, .cete-defter-dugme, .cete-osm, .cete-yaklas, .cete-orta-dugme, .cete-baslik > *, .cete-igne[data-yerinde] > *")]
+    const things = [...document.querySelectorAll(".cete-hud-dizi > *, .cete-uyari, .cete-tel, .cete-osm, .cete-yaklas, .cete-orta-dugme, .cete-baslik > *, .cete-igne[data-yerinde] > *")]
       .map((e) => [String(e.className), box(e)])
       .filter(([, b]) => b.x1 > b.x0);
     const bad = [];

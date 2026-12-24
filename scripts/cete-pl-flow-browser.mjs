@@ -16,16 +16,16 @@ try {for(const width of [390,1280]) {
  await page.getByRole('button',{name:'Wpłać',exact:true}).click();
  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tariklab::cete:1')).state);
  const before=await save();assert.equal(before.player.bank,2000);assert.equal(before.player.cash,98000);assert.ok(before.logs.some(l=>l.text==='Kasaya 2.000 ₺ indi. Sokak bunu gasp etmez.'));
- if(width===390)await page.getByRole('button',{name:'Dziennik',exact:true}).click();
+ // the ledger is an app of the telephone
+ await page.getByRole('button',{name:'Ekran główny',exact:true}).click();await page.getByRole('button',{name:'Dziennik',exact:true}).click();
  await page.locator('p:visible').filter({hasText:/Czujka Selim.*1\s*200 ₺/}).first().waitFor();
  await page.locator('p:visible').filter({hasText:'31,5 → 32,7 ₺'}).first().waitFor();
- if(width===390)await page.getByRole('button',{name:'Dziennik',exact:true}).click();
+ await page.getByRole('button',{name:'Ekran główny',exact:true}).click();await page.getByRole('button',{name:'Bank',exact:true}).click();
  await page.reload({waitUntil:'networkidle'});await page.getByRole('heading',{name:'Kasa',exact:true}).waitFor();const after=await save();assert.equal(after.player.name,'Flow QA');assert.ok(after.player.bank>=2000);assert.ok(after.logs.some(l=>l.text==='Kasaya 2.000 ₺ indi. Sokak bunu gasp etmez.'));assert.ok(after.logs.some(l=>l.text===originalLog));assert.ok(after.logs.some(l=>l.text===decimalLog));
- // Below 1180 px the save slots and the languages stand in the details panel.
- if(width<1180)await page.getByRole('button',{name:'Szczegóły',exact:true}).click();
+ // The save slots and the languages stand in the details panel at every width.
+ await page.getByRole('button',{name:'Szczegóły',exact:true}).click();
  const slots=page.getByRole('button',{name:/^Slot 1$/}).first();await slots.click();const dialog=page.getByRole('dialog');await dialog.getByRole('heading',{name:'Trzy miejsca zapisu'}).waitFor();assert.ok((await dialog.innerText()).includes('Puste miejsce'));await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
  for(const [lang,title] of [['TR','Kasa'],['EN','Bank'],['PL','Kasa']]){await page.getByRole('button',{name:lang,exact:true}).click();await page.getByRole('heading',{name:title,exact:true}).waitFor();assert.equal(await page.evaluate(()=>document.documentElement.lang),lang.toLowerCase());}
- if(width>=1180)await page.getByRole('button',{name:'Szczegóły',exact:true}).click();
  await page.getByRole('button',{name:'Jak grać',exact:true}).click();await page.getByRole('dialog').getByRole('heading',{name:'Cel',exact:true}).waitFor();await page.keyboard.press('Escape');
  assert.ok((await page.evaluate(()=>document.documentElement.scrollWidth))<=width);assert.deepEqual(errors,[]);await context.close();console.log(JSON.stringify({width,deposit:true,reload:true,slots:true,languageSwitch:true,help:true,errors}));
 }}finally{await browser.close()}

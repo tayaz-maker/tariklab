@@ -2984,3 +2984,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Limits kept:** no medicine is named, no dose is given, nothing is cured by talking or by paying; nobody dies of anything in this package.
 - **Proof:** `tests/clinic.test.ts`, `tests/years.test.ts`, `tests/watcher.ts` (seventeen kinds of life), `scripts/social-engine/years.mjs`, `scripts/social-engine/lifetimes.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-24 — Çete Savaşları: black, balanced, a telephone and a watch
+
+- **What:** the blue steel is gone: every surface is black or a small step from it, the map too. Thirteen sizes of letters became four, with one scale for small telephones and one for big screens. The boss has a telephone with ten apps (messages, contacts, map, banking, market, shop, cars, property, betting, ledger) and a smartwatch that shows his pulse, blood pressure, oxygen, stress, tiredness, drink and smoke.
+- **Where:** the bar has five rooms and the telephone instead of seven rooms: Tezgâh and Emlak are apps now, and so are the casino, the track, relationships, the crew, the wedding and the ledger. The dealer's corner moved to Sokak. Save slots and languages stand in Detay at every width. The watch lies beside the clock of the game.
+- **Unchanged:** rules, prices, texts of the cards, saves (version and keys). The watch reads the player and writes nothing. Old links `?sekme=tezgah` and `?sekme=emlak` open the telephone.
+- **Proof:** `scripts/cete-look.test.mjs`, `src/game/saat-olcum.test.ts`, `scripts/cete-telefon-browser.mjs`; the older browser checks follow the new bar.
+- Not released: waiting for the owner's word.
+- Native follow-up: no.
