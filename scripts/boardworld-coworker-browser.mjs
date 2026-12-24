@@ -7,7 +7,7 @@ import {createHash} from "node:crypto";
 import {resolve} from "node:path";
 import {chromium} from "playwright";
 import {createStaticGameServer} from "./static-game-server.mjs";
-import {openBoardworldTab, revealBoardworldControl} from "./boardworld-browser-navigation.mjs";
+import {openBoardworldTab, revealBoardworldControl, boardworldPagesFor } from "./boardworld-browser-navigation.mjs";
 import {getActions, loadExpansionRuntime} from "../public/games/tc-sim-boardworld/engine.mjs";
 await loadExpansionRuntime();
 
@@ -52,8 +52,7 @@ async function locate(id, tabs) {
   return null;
 }
 async function click(id, before) {
-  const tabs = id.startsWith("story:") ? ["stories", "expansion-world"] :
-    /^(district:|world:)/.test(id) ? ["expansion-world", "work", "life"] : ["life", "plan"];
+  const tabs = boardworldPagesFor(id);
   const button = await locate(id, tabs);
   assert.ok(button, `${id} legal but no visible enabled control at ${before.time}`);
   await page.evaluate(expected => {

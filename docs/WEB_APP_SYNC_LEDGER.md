@@ -3032,3 +3032,15 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the save version (11). An older save finds its meters at nought, its bills paid by the bank and, where there is a computer, a line without a promise.
 - **Proof:** `tests/bills.test.ts`, `scripts/social-engine/bills.mjs`, the worst lives with all of it at once, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+||||||| 51324f47
+
+## 2026-12-24 — TC SIM: Boardworld: a phone in the pocket and a watch on the wrist
+
+- **What:** the character has a phone that is really used. Map, transport, contacts, stories, bank, investments, shopping, property, schedule, gambling, underworld, local life, offices, journal and the search for a move are fifteen apps on it; every one of them does what it shows. Its home screen tells what waits: a decision, a payment within three days, a plan, an answer that is owed.
+- **Watch:** the strip of needs shows a pulse and opens a smart watch: a dial with the four needs, pulse with its reasons, sleep, illness, what is in the blood, the next appointment and up to two moves that help now. When the body cries out, the phone says so too. The pulse is read off the life as the engine knows it and changes nothing.
+- **Menus:** four buttons at the bottom are now City, Life, Work and Phone. Eighteen pages in rows that scrolled sideways became one map, five pages of life, four of work and the phone. The two menus over the map are gone. Nothing is listed twice: buying left the page Home, the counters of "Mahalle & Gece" went to the apps they belong to, the long page "Kurumlar & şehirler" was divided.
+- **Also:** free ways to another district and direct trips to a place, which only the search could find, have a page (Transport). A bet is one row with a button for each stake; blackjack and poker lie on tables of their own.
+- **Where:** `phone.mjs`, `watch.mjs`, `phone.css`, `docs/tc-sim-boardworld/TABLE.md`.
+- **Unchanged:** rules, prices, times, balance, the map, the rack, the save version. `engine.mjs` and every simulation module are byte-identical.
+- **Proof:** `scripts/boardworld-foundation-browser.mjs` (every move the engine offers has a page; all apps on one screen in three languages), `scripts/boardworld-table.test.mjs`, every browser journey of Boardworld on the packed build.
+- Native follow-up: yes (the phone, the watch and the four areas).

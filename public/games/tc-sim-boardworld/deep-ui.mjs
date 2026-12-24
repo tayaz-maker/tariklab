@@ -146,7 +146,7 @@ export function renderNetwork(npcs, state, selected) {
 }
 export function renderStoryCards(stories, actions, actionCard) {
   if (!stories.length)
-    return '<div class="empty-state">İlk bağlar henüz kurulmadı. Çevrendeki insanlarla konuş, çalış ve yaşamına yön ver; hikâyeler seçimlerinle açılacak.</div>';
+    return `<div class="empty-state" data-localized>${say("İlk bağlar henüz kurulmadı. Çevrendeki insanlarla konuş, çalış ve yaşamına yön ver; hikâyeler seçimlerinle açılacak.", "No ties have formed yet. Talk to the people around you, work and steer your life; stories open with your choices.", "Nie ma jeszcze żadnych więzi. Rozmawiaj z ludźmi wokół, pracuj i kieruj swoim życiem; historie otworzą twoje wybory.")}</div>`;
   // What waits for an answer comes first; finished stories fold away.
   const order = { active: 0, waiting: 1, complete: 2 }, rows = [...stories].sort((a, b) => (order[a.status] ?? 1) - (order[b.status] ?? 1));
   const progress = (s) => `<div class="story-progress" aria-label="${Math.min(s.stage + 1, s.totalStages)} / ${s.totalStages} aşama">${Array.from({ length: s.totalStages }, (_, i) => `<i class="${i < s.stage || s.status === "complete" ? "done" : i === s.stage ? "current" : ""}"></i>`).join("")}</div>`;

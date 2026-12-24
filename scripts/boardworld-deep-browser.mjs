@@ -14,6 +14,7 @@ import {
   revealBoardworldControl,
   saveBoardworldNow,
   waitForBoardworldNavigation,
+  openBoardworldDistrictList,
 } from "./boardworld-browser-navigation.mjs";
 const args = process.argv.slice(2),
   arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -39,6 +40,9 @@ const assetFiles = [
   "deep-ui.mjs",
   "table.css",
   "sections.css",
+  "phone.css",
+  "phone.mjs",
+  "watch.mjs",
   "icons.mjs",
   "masa-scene.mjs",
   "masa-ui.mjs",
@@ -167,7 +171,7 @@ try {
         business: "enterprise",
         story: "stories",
       };
-      if (action.category !== "event") await panel(tabs[action.category] || "board");
+      if (action.category !== "event") await panel(action.id.startsWith("buy:") ? "shop" : tabs[action.category] || "board");
       if (action.category === "travel")
         await chooseBoardworldDistrict(surface, action.destination || action.id.split(":")[1]);
       if (action.category === "social") {
@@ -200,9 +204,8 @@ try {
     assert.equal((await inspect()).version, 7);
     assert.ok((await inspect()).deep);
     await panel("board");
-    // The district list waits behind one button; the map itself is the first choice.
-    await revealBoardworldControl(surface.locator(".world-node"));
-    assert.equal(await surface.locator(".world-node").count(), 15);
+    // The district list is an app of the phone; the map itself is the first choice.
+    assert.equal(await (await openBoardworldDistrictList(surface)).count(), 15);
     assert.equal(await surface.locator(".world-cities [data-world-district]").count(), 3);
     await layout("2.5D board");
     await surface.evaluate(() => scrollTo(0, 0));
