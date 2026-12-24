@@ -92,7 +92,7 @@ export async function kidChecks(browser, base, out) {
   const at0 = await minute();
   await se((m) => (window.__se.world().player.love.expecting = m + 200 * 1440), at0);
   await open("aile", "cocuk");
-  assert.match(await page.textContent("#panel .ph-body"), /bekleniyor/);
+  assert.match(await page.textContent("#panel .ph-body"), /hafta.*Bekleniyor/s);
   await look("a child on the way", "yolda");
   let moments = 0;
   for (const q of COMING) {

@@ -34,7 +34,7 @@ const at = (a: Attr, n: number): [Attr, number] => [a, n];
 // ---- on the way ------------------------------------------------------------------------------------------------------------------------------
 /** In the months before, in this order: each at so many days to go. */
 export const COMING: KidMoment[] = [
-  K("cubuk", 262, 270, "Banyoda bir çubuk. İki çizgi. İkiniz de çizgileri iki kere saydınız; ikisinde de iki çıktı.", {},
+  K("cubuk", 244, 252, "Banyoda bir çubuk. İki çizgi. İkiniz de çizgileri iki kere saydınız; ikisinde de iki çıktı.", {},
     ["Sarıl", null, "Uzun sürdü. Sonra aynı anda \"kime söyleyelim\" dediniz. Yarım saat sonra kimseye söylenmemişti, herkes biliyordu.", "h9 m9"],
     ["\"Emin miyiz?\"", null, "Eczacı da emindi, alt kattaki de. Bir sen soruyordun.", "h-3 m4"],
     ["Memleketi ara", null, "Annen telefonu düşürdü. Baban \"Düşürdü,\" dedi, o da telefonu düşürdü.", "h5 m7 g9"]),
@@ -71,7 +71,7 @@ const BEBEK: KidMoment[] = [
   K("ates", 0.3, 3, "{c.in} ateşi var. Derece otuz sekiz buçuk diyor. İkinci derece de otuz sekiz buçuk diyor; anlaşmışlar.", { gap: 200, if: "kis", w: 1.4 },
     ["Acile götür", null, "Doktor ağzına baktı. \"Diş,\" dedi. Üç harf, kırk beş lira. Yine de ömrünün en iyi haberi.", "r5 n3 p-45 e-12 m2"],
     ["Ilık su, ince örtü, saat başı ölç", at("zihin", 4), "Sabaha karşı indi. {c} acıktı, sen ağladın; o sırayla.", "r8 n5 e-14 z1", "İnmedi, çıktı. Taksi, acil, diş. Yol boyunca kendine kızdın.", "r5 p-65 e-16 m-3"],
-    ["Müzeyyen Teyze'yi çağır", null, "Tülbent, sirke, üç dua. Ateş düştü. Hangisi düşürdü, o günden beri tartışılıyor.", "r3 n3 i1 e-6"]),
+    ["Müzeyyen Teyze'yi çağır", null, "Tülbent, ılık su, üç dua. Ateş düştü. Hangisi düşürdü, o günden beri tartışılıyor.", "r3 n3 i1 e-6"]),
   K("emek", 0.55, 0.95, "{c} emekliyor. Evdeki her şeyin alt kısmı artık onun.", {},
     ["Yere sen de in", null, "Dünya oradan başka görünüyor: kanepe bir dağ, sen bir dağın sahibi. Bir de altı aydır aradığın kumandayı buldun.", "r8 n9 e-5 m6"],
     ["Prizleri, köşeleri kapat", null, "Her şeye kapak taktın. Artık hiçbir çekmeceyi siz de açamıyorsunuz.", "n3 p-30 m1"],

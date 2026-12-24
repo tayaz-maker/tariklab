@@ -542,7 +542,7 @@ export function lifeMinute(w: World, m: number): void {
     l.huzur = Math.max(0, Math.min(100, l.huzur + (p.met[spouse.id]?.day === dayOf(m) ? 0.4 : -0.15) - (p.body.alkol >= 50 ? 1 : 0) - (p.fin.icra ? 0.5 : 0) + homeComfort(p) * 0.05));
     bump(p, "moral", l.huzur >= 60 ? 0.6 : l.huzur < 30 ? -0.8 : 0);
     if (l.wantKids && !l.expecting && l.huzur >= 50 && rnd(w) < 0.02) {
-      l.expecting = m + 270 * DAY;
+      l.expecting = m + 252 * DAY; // two lines show in the fourth week of forty
       w.toast = { text: "Müjde: bebek yolda.", tick: w.tick };
     }
     if (l.huzur < 10 && !l.divorce) {

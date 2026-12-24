@@ -524,7 +524,7 @@ export function bedroll(L: Look, blanket: string): HTMLCanvasElement {
 }
 
 /** A cot, and whoever is in it. */
-export function cot(L: Look, blanket: string): HTMLCanvasElement {
+export function cot(L: Look | null, blanket: string): HTMLCanvasElement {
   const key = `z${JSON.stringify(L)}${blanket}`;
   let cv = kept.get(key);
   if (!cv) {
@@ -542,7 +542,7 @@ export function cot(L: Look, blanket: string): HTMLCanvasElement {
     rail.r(2, 33, 22, 2, dk(w, 0.5));
     cv = g.line(OUT).canvas();
     const c = cv.getContext("2d")!;
-    c.drawImage(sleeper(L), 3, 4);
+    if (L) c.drawImage(sleeper(L), 3, 4);
     c.drawImage(rail.line(OUT).canvas(), 0, 0);
     kept.set(key, cv);
   }

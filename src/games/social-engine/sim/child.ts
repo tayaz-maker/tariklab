@@ -503,6 +503,8 @@ function aloneByDay(w: World, m: number): void {
     if (k.f.komsu % 12 === 0) rumour(w, "ev", "sen", tell(w, k, `${p.name} çocuğu komşuya bırakıp gidiyormuş. {c} apartmanın çocuğu olmuş.`), -3, ["muzeyyen"]);
   }
 }
+/** Of the forty weeks, the one it is. */
+export const weekOf = (w: World, m: number): number => Math.max(1, Math.min(40, 40 - Math.round((w.player.love.expecting - m) / (7 * DAY))));
 /** The bed, the form and the first cry. Called when the day has come (sim/life.ts). */
 export function birth(w: World, m: number): Kid {
   const p = w.player,
@@ -562,7 +564,7 @@ export function kidView(w: World): View | null {
   if (id === "yol" && k) return out("On sekiz", "{c} on sekiz oldu. Mumları üflemedi, ellerini yaktı biraz. \"Ne yapacaksın?\" dediler. Herkes sana baktı.", GROWN.filter(([x]) => x !== "1" || k.okul >= 46).map(([x, label]) => ({ id: x, label })));
   if (id === "velayet" && k) return out("Dava dosyası", COURT, [{ id: "sende", label: "\"Bende\"" }, { id: "sira", label: "\"Sırayla; hafta hafta\"" }, { id: "onda", label: tell(w, k, "\"{e.de} kalsın\"") }]);
   if (!q) return null;
-  const title = !k ? `Bebek yolda · ${Math.max(1, Math.round((w.player.love.expecting - m) / (7 * DAY)))} hafta` : `${nameOfKid(k)} · ${ageWordOf(k, m)}`;
+  const title = !k ? `Bebek yolda · ${weekOf(w, m)}. hafta` : `${nameOfKid(k)} · ${ageWordOf(k, m)}`;
   return out(title, q.text, says(w, k, q.ways));
 }
 /** What the judge will be told about each of them. */
