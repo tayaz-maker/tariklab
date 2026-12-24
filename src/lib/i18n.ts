@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { EXTRA_PHRASE } from "@/lib/i18n-phrases";
 
 export const LANG_KEY = "tariklab.language";
@@ -409,8 +409,12 @@ export const CETE_HELP_EN = [
   },
 ];
 
+/** Chosen in this tab, but the browser would not keep it. */
+let unsaved: Lang | null = null;
+
 export function readLang(): Lang {
   if (typeof window === "undefined") return "tr";
+  if (unsaved) return unsaved;
   try {
     return normalizeLang(window.localStorage.getItem(LANG_KEY));
   } catch {
@@ -426,8 +430,9 @@ function setPageLang(lang: Lang) {
 export function writeLang(next: Lang) {
   try {
     window.localStorage.setItem(LANG_KEY, next);
+    unsaved = null;
   } catch {
-    /* ignore */
+    unsaved = next;
   }
   if (typeof document !== "undefined") {
     setPageLang(next);
@@ -449,33 +454,23 @@ export function translate(
   return out;
 }
 
-export function useLang() {
-  const [lang, setLangState] = useState<Lang>(() => readLang());
-  useEffect(() => {
-    setPageLang(lang);
-    const onChange = (ev: Event) => {
-      const next = normalizeLang((ev as CustomEvent).detail);
-      setLangState(next);
-      setPageLang(next);
-    };
-    document.addEventListener("tlab-language", onChange);
-    const onStorage = (ev: StorageEvent) => {
-      if (ev.key === LANG_KEY || ev.key === null) {
-        const next = readLang();
-        setLangState(next);
-        setPageLang(next);
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => {
-      document.removeEventListener("tlab-language", onChange);
-      window.removeEventListener("storage", onStorage);
-    };
-  }, [lang]);
-  const setLang = (next: Lang) => {
-    writeLang(next);
-    setLangState(next);
+function watchLang(tell: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === LANG_KEY || event.key === null) tell();
   };
+  document.addEventListener("tlab-language", tell);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    document.removeEventListener("tlab-language", tell);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+export function useLang() {
+  // The server does not know the choice and writes Turkish; the browser goes on in its own language.
+  const lang = useSyncExternalStore(watchLang, readLang, () => "tr" as const);
+  useEffect(() => setPageLang(lang), [lang]);
+  const setLang = writeLang;
   const t = (key: string, fallback: string, vars?: Record<string, string | number>) =>
     translate(lang, key, fallback, vars);
   const phrase = (text: string) => {

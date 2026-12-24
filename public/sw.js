@@ -156,8 +156,10 @@ async function networkFirst(req) {
         const game = await cache.match(canonical.href);
         if (game) return navigationResponse(req, game);
       }
-      const home = await cache.match("/");
-      if (home) return navigationResponse(req, home);
+      // The home page is written out by the server for its own address. Any other
+      // address starts from the empty shell, which draws whatever page is asked for.
+      const shell = (await cache.match("/cete-savaslari")) || (await cache.match("/"));
+      if (shell) return navigationResponse(req, shell);
     }
     return new Response("Çevrimdışı", {
       status: 503,

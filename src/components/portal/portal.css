@@ -60,6 +60,10 @@
   font-variant-numeric: lining-nums;
   overflow-x: clip;
 }
+/* The server's Turkish waits behind the curtain while the page finds its own language. */
+html:not([lang="tr"]) .home[lang="tr"] {
+  visibility: hidden;
+}
 .home :is(a, button) {
   color: inherit;
   text-decoration: none;
@@ -283,6 +287,9 @@
   justify-content: center;
   gap: 10px;
   margin-top: clamp(16px, 2.6svh, 28px);
+}
+.hall-acts[data-wait] {
+  opacity: 0;
 }
 .hall-acts button {
   min-height: 52px;

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { GAME_CATEGORIES, GAMES, type CatalogGame, type GameCategory } from "@/lib/games";
 import { catalogEntry, useLang } from "@/lib/i18n";
 import { DOORS, LEAVES, doorPhoto, doorStyle, leafStyle } from "./doors";
@@ -84,25 +84,31 @@ function GameLink({
 }
 
 /** A photographed door. Under a hand it stands ajar, and the light of the game falls through the crack. */
-function DoorPicture({ slug, eager }: { slug: string; eager: boolean }) {
+function DoorPicture({ slug }: { slug: string }) {
   const door = DOORS[slug];
+  const image = useRef<HTMLImageElement>(null);
+  // The leaves are cut from the photograph, so they wait for it; that way only the doors in sight are fetched.
+  const [there, setThere] = useState(false);
+  useEffect(() => setThere(Boolean(image.current?.complete)), []);
   if (!door) return <span className="door-photo" />;
   const photo = doorPhoto(slug, 640);
   return (
     <span className="door-photo" data-kind={door.kind} style={doorStyle(door) as CSSProperties}>
       <span className="door-square">
-        <img src={photo} alt="" width={640} height={640} loading={eager ? "eager" : "lazy"} decoding="async" />
-        <span className="door-gap">
-          <span className="door-light" />
-          {LEAVES[door.kind].map(([x, width]) => (
-            <span key={x} className="door-leaf" style={leafStyle(door, photo, x, width)} />
-          ))}
-          {door.kind === "eye" ? (
-            <span className="door-iris" style={leafStyle(door, photo, 0, 1)}>
-              <span className="door-pupil" />
-            </span>
-          ) : null}
-        </span>
+        <img ref={image} src={photo} alt="" width={640} height={640} loading="lazy" decoding="async" onLoad={() => setThere(true)} />
+        {there ? (
+          <span className="door-gap">
+            <span className="door-light" />
+            {LEAVES[door.kind].map(([x, width]) => (
+              <span key={x} className="door-leaf" style={leafStyle(door, photo, x, width)} />
+            ))}
+            {door.kind === "eye" ? (
+              <span className="door-iris" style={leafStyle(door, photo, 0, 1)}>
+                <span className="door-pupil" />
+              </span>
+            ) : null}
+          </span>
+        ) : null}
       </span>
     </span>
   );
@@ -114,7 +120,7 @@ function GameDoor({ game, index, off }: { game: CatalogGame; index: number; off:
   return (
     <li className="door-card" data-off={off || undefined} style={{ "--i": index } as CSSProperties}>
       <GameLink game={game} className="door-link" label={t("portal.openGame", `${game.title} oyununu aç`, { title })}>
-        <DoorPicture slug={game.slug} eager={index < 2} />
+        <DoorPicture slug={game.slug} />
         <h3 className="door-title">{title}</h3>
         <p className="door-text">{subtitle}</p>
       </GameLink>
@@ -143,10 +149,10 @@ function calm() {
   }
 }
 
-function RightNow({ games }: { games: CatalogGame[] }) {
+function RightNow({ games, minute }: { games: CatalogGame[]; minute: number | null }) {
   const { t } = useLang();
   const lines = games.filter((game) => NOW_LINES[game.slug]);
-  const [index, setIndex] = useState(() => Math.floor(Date.now() / 60000) % Math.max(1, lines.length));
+  const [step, setStep] = useState(0);
   const [out, setOut] = useState(false);
   const [held, setHeld] = useState(false);
   useEffect(() => {
@@ -156,7 +162,7 @@ function RightNow({ games }: { games: CatalogGame[] }) {
       if (document.hidden) return;
       setOut(true);
       swap = window.setTimeout(() => {
-        setIndex((i) => (i + 1) % lines.length);
+        setStep((i) => i + 1);
         setOut(false);
       }, 420);
     }, 5600);
@@ -165,7 +171,7 @@ function RightNow({ games }: { games: CatalogGame[] }) {
       window.clearTimeout(swap);
     };
   }, [lines.length, held]);
-  const game = lines[index % Math.max(1, lines.length)];
+  const game = lines[((minute ?? 0) + step) % Math.max(1, lines.length)];
   if (!game) return null;
   const text = t(`portal.now.${game.slug}`, NOW_LINES[game.slug]);
   return (
@@ -178,7 +184,7 @@ function RightNow({ games }: { games: CatalogGame[] }) {
     >
       <span className="portal-now-dot" aria-hidden="true" />
       <span className="portal-now-kicker">{t("portal.now", "Şu an")}</span>
-      <GameLink game={game} label={text} className={`portal-now-text ${out ? "is-out" : ""}`}>
+      <GameLink game={game} label={text} className={`portal-now-text ${out || minute === null ? "is-out" : ""}`}>
         {text}
       </GameLink>
     </p>
@@ -248,14 +254,14 @@ export function PortalHome() {
   const doors = useDoorsInPassing();
   const [shelf, setShelf] = useState<GameCategory | null>(null);
   useReturn();
-  const live = GAMES.filter((game) => game.status === "live");
-  const soon = GAMES.filter((game) => game.status === "soon");
+  const active = GAMES.filter((g) => g.status === "live");
+  const soon = GAMES.filter((g) => g.status === "soon");
   const shelves = GAME_CATEGORIES.map(({ id, slugs }) => ({
     id,
-    games: slugs.flatMap((slug) => live.filter((game) => game.slug === slug)),
+    games: slugs.flatMap((slug) => active.filter((game) => game.slug === slug)),
   })).filter(({ games }) => games.length > 0);
   // A game that has no shelf yet stands at the end instead of missing.
-  const games = [...new Set([...shelves.flatMap((one) => one.games), ...live])];
+  const games = [...new Set([...shelves.flatMap((one) => one.games), ...active])];
   const shelfTitle = (id: GameCategory) =>
     t(
       `portal.category.${id}`,
@@ -266,16 +272,17 @@ export function PortalHome() {
         tabletop: "Kart & Masa",
       }[id],
     );
-  const [last] = useState(() => read("localStorage", LAST_KEY));
-  const lastGame = live.find((game) => game.slug === last);
-  const today = live[Math.floor(Date.now() / 86400000) % live.length];
-  const first = lastGame ?? today;
+  // Only the browser knows which game was played last and what time it is; the server leaves these places empty.
+  const [here, setHere] = useState<{ last: string | null; now: number } | null>(null);
+  useLayoutEffect(() => setHere({ last: read("localStorage", LAST_KEY), now: Date.now() }), []);
+  const lastGame = active.find((game) => game.slug === here?.last);
+  const first = lastGame ?? active[Math.floor((here?.now ?? 0) / 86400000) % active.length];
   const any = () => {
-    const others = live.filter((game) => game !== lastGame);
+    const others = active.filter((game) => game !== lastGame);
     enter(others[Math.floor(Math.random() * others.length)]);
   };
   return (
-    <div className="home">
+    <div className="home" lang={lang}>
       <header className="home-bar">
         <a className="home-logo" href="#top" aria-label="TarikLab">
           <img src="/brand/app-mark.svg" alt="" width={48} height={48} className="portal-mark" />
@@ -296,7 +303,7 @@ export function PortalHome() {
             </picture>
             <div className="hall-doors" aria-hidden="true">
               {HALL_DOORS.map(({ slug, box, shape }) => {
-                const game = live.find((one) => one.slug === slug);
+                const game = active.find((one) => one.slug === slug);
                 if (!game) return null;
                 return (
                   <button
@@ -322,7 +329,7 @@ export function PortalHome() {
           <div className="hall-words">
             <h1>{t("home.title", "Ne oynasam?")}</h1>
             <p>{t("home.lead", "On oyun, hepsi tarayıcıda. Üyelik gerekmez, kayıtların bu cihazda durur.")}</p>
-            <div className="hall-acts">
+            <div className="hall-acts" data-wait={!here || undefined}>
               <button type="button" className="hall-go" onPointerEnter={() => warmDoor(first.slug)} onClick={() => enter(first)}>
                 <small>{lastGame ? t("home.continue", "Devam et") : t("home.today", "Günün oyunu")}</small>
                 {catalogEntry(lang, first.slug, first).title}
@@ -331,7 +338,7 @@ export function PortalHome() {
                 {t("home.any", "Rastgele bir kapı aç")}
               </button>
             </div>
-            <RightNow games={live} />
+            <RightNow games={active} minute={here && Math.floor(here.now / 60000)} />
           </div>
         </section>
         <section className="shelf" aria-labelledby="active-games">

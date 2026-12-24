@@ -24,3 +24,6 @@ dist/
 # Historical QA captures and temporary image-generation outputs are not source.
 /screenshots/
 /artifacts/imagine_images/
+
+# Python leaves these beside every script it runs.
+__pycache__/
