@@ -109,7 +109,7 @@ export const FALLING = {
   ways: [
     ["\"Bir çay içelim\" de", null, "Çayı içtiniz. Dolar çayda da vardı ama kimse söylemedi.", "p-3 r5 m1"],
     ["Sözleşmeyi birlikte oku", ["zihin", 5] as [Attr, number], "Bankayı aradınız, borcu liraya çevirdiler; taksit uzadı, {a} biraz kısaldı. Yine de kepengi kaldırdı.", "r14 i2 m2", "Yedinci maddeyi üç kere okudunuz. Üçünde de aynı şeyi diyordu.", "r4"],
-    ["Bir taksitini sen öde", null, "Parayı eline koydun. Saymadı. Akşam saydığını bakkal söyledi; iki kere, ikisinde de ağlamış.", "p-600 r24 i4 m3"],
+    ["Farkın bir ucundan sen tut", null, "Parayı eline koydun. Saymadı. Akşam saydığını bakkal söyledi; iki kere, ikisinde de ağlamış.", "p-600 r24 i4 m3"],
     ["\"Dolarla ne alacaktın\" de", null, "\"Makineyi lirayla satmıyorlardı,\" dedi. Haklıydı. Haklı olduğunu duymak ona yaramadı.", "r-7 m-1"],
   ] as Way[],
 };

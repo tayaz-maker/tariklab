@@ -11,12 +11,11 @@ import { dative } from "../core/suffix.ts";
 import { COURT_SAID, FALLING, NEED_IT, RENT_SAID, RENT_TALK } from "../world/dues.ts";
 import type { View, WayOut } from "./career.ts";
 import { fromPurse } from "./estate.ts";
-import { packUp } from "./house.ts";
 import { homeName } from "../world/map.ts";
 import { rentalNow } from "./life.ts";
 import { text } from "./phone.ts";
 import { rentCap } from "./prices.ts";
-import { LANDLORD } from "./player.ts";
+import { LANDLORD, moveOver } from "./player.ts";
 import { chanceOf } from "./story.ts";
 import { bump } from "./stats.ts";
 
@@ -100,11 +99,8 @@ export function duesMinute(w: World, m: number): void {
 }
 /** The day has come and the boxes are not packed: somewhere else is found, and it is the cheapest there is. */
 function putOut(w: World, m: number): void {
-  const p = w.player,
-    was = p.home.tier,
-    tier = was === 0 ? 1 : 0;
-  packUp(w);
-  p.home = { kind: "kira", tier, rent: rentalNow(w, tier), prop: null, since: m };
+  const p = w.player;
+  moveOver(w, p.home.tier === 0 ? 1 : 0, m);
   bump(p, "moral", -10);
   const said = COURT_SAID.dolu.replace("{ev}", dative(homeName(p.home))).replace("{son}", tl(p.home.rent)).replace("{n}", lady(w)?.title ?? "Ev sahibin");
   w.toast = { text: said, tick: w.tick };

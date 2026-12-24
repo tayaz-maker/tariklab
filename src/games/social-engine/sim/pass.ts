@@ -166,7 +166,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   if (b.trial && b.trial - m === 16 * 60) say("mahkeme", `Yarın ${whenWord(w, b.trial).split(" ")[1]} saatinde duruşman var${p.law.lawyer ? "" : "; avukatın yok"}.`, { svc: "avukat" });
   if (b.hot && !a.hot) say("polis", "Polis adını sormaya başladı; bir süre ortalıkta görünmemek iyi olur.", { svc: "avukat" });
   if (b.evicted > a.evicted) say("ev", "Evden çıkarıldın; eşyaların bodrum kata indi.", { app: "banka" });
-  else if (b.kind !== a.kind || b.tier !== a.tier || b.prop !== a.prop) say("ev", "Banka evini sattırdı; yeni bir çatı bulman gerek.", { svc: "emlak" });
+  else if (b.kind !== a.kind || b.tier !== a.tier || b.prop !== a.prop) say("ev", w.toast?.tick === w.tick ? w.toast.text : "Banka evini sattırdı; yeni bir çatı bulman gerek.", { svc: "emlak" });
   if (b.items < a.items) say("ev", "Evine hırsız girdi.", { app: "konu", arg: "karakol" });
   if (b.raid && b.raid !== a.raid) say("baskin", `${turfDef(p.crew.raid!.turf).of} köşesine baskın geliyor: ${whenWord(w, p.crew.raid!.m)}.`, { app: "tayfa" });
   if (p.crew.raid?.come && m === Math.max(p.crew.raid.m - 20, 0)) say("baskin", `Baskına yirmi dakika var; ${turfDef(p.crew.raid.turf).of} köşesinde olacağını söylemiştin.`, { at: [...turfDef(p.crew.raid.turf).corner] });

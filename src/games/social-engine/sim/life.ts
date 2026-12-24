@@ -678,7 +678,7 @@ export function lifeView(w: World, svc: string): View {
         title: "Mülklerin", lines: p.props.map((x): [string, string] => [`${x.label}${x.let ? " · kirada" : p.home.prop === x.id ? " · oturuyorsun" : x.work ? " · tadilatta" : x.ask ? " · ilanda" : ""}`, `${tl(valueOf(w, x))} (alış ${tl(x.paid)})`]),
         actions: p.props.flatMap((x) => [...(x.kind === "daire" && p.home.prop !== x.id ? [{ id: `otur:${x.id}`, label: `${x.label}: taşın` }] : []), ...(x.kind !== "arsa" && p.home.prop !== x.id ? [{ id: `kirala:${x.id}`, label: `${x.label}: ${x.ask ? "ilanı indir" : "kiraya ver"}`, off: x.tenant ? "kiracın var" : undefined }] : []), { id: `sat:${x.id}`, label: `${x.label}: sat`, off: p.home.prop === x.id ? "içinde oturuyorsun" : undefined }]),
       });
-    return { title: "Emlakçı Nevzat", sub: `Sahaf Pasajı, birinci kat. Fiyat endeksi ${num(idx * level(), 3)} (18 Nisan 2017 = 1).`, lines: cash, closed: open ? undefined : "Kapalı · pazartesi–cumartesi 09:30–19:00", groups: open ? groups : [] };
+    return { title: "Emlakçı Nevzat", sub: `Sahaf Pasajı, birinci kat. Fiyat endeksi ${num(idx * level(), level() === 1 ? 3 : idx * level() < 10 ? 2 : 1)} (18 Nisan 2017 = 1).`, lines: cash, closed: open ? undefined : "Kapalı · pazartesi–cumartesi 09:30–19:00", groups: open ? groups : [] };
   }
   if (svc === "ibadet") {
     const t = TEMPLE[p.bio.faith],

@@ -14,10 +14,12 @@ import { step } from "../sim/engine.ts";
 import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/career.ts";
 import { rentalNow } from "../sim/life.ts";
 import { agenda } from "../sim/agenda.ts";
-import { LANDLORD } from "../sim/player.ts";
+import { LANDLORD, homeId } from "../sim/player.ts";
 import { offer, propOf, raiseRent, rentOf, sign, sueForRent, yearRent } from "../sim/estate.ts";
 import { answer } from "../sim/phone.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
+import { beginPass, passMinute, passTo } from "../sim/pass.ts";
+import { venueAt } from "../world/map.ts";
 
 /** Noon of the first day of a month. */
 const on = (y: number, mo: number, d = 1, tod = hm(12)): number => {
@@ -204,6 +206,21 @@ test("\"I need it myself\": a middle way, money for the boxes, or a court that t
     if (c.player.home.f!.cik) assert.ok(c.player.home.f!.cik! >= minuteOf(c) + 29 * DAY);
   }
   assert.ok(ends.cik > 8 && ends.kal > 8, JSON.stringify(ends));
+});
+
+test("the day the flat has to be empty stops the clock and is told for what it is, and nobody is left standing in somebody else's room", () => {
+  const w = tenant(on(2022, 11, 4, hm(6)), on(2020, 3), 420, 9);
+  w.player.home.f = { yil: 2, cik: on(2022, 11, 5, hm(4)) };
+  w.player.house.box = ["tv", "bitki"];
+  const pass = beginPass(w, passTo(w, "hafta"));
+  let said = "";
+  while (minuteOf(w) < pass.to && !said) said = passMinute(w, pass).find((q) => q.k === "ev")?.text ?? "";
+  assert.match(said, /Gün doldu\./);
+  assert.doesNotMatch(said, /Banka/);
+  assert.equal(w.player.home.tier, 0);
+  const room = venueAt(w.player.x, w.player.y)?.id;
+  assert.ok(!room || room === homeId(w), `standing in ${room}`);
+  assert.deepEqual([...w.player.house.box].sort(), ["bitki", "tv"], "what one has came along");
 });
 
 test("a judge sets the rent below what the street pays, never below what is paid, and for five years nobody may ask again", () => {

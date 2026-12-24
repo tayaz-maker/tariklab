@@ -408,12 +408,26 @@ export function rentMinute(w: World, m: number): void {
     say(w, m, `${LANDLORD_TITLE} kirasını hâlâ alamamış; apartmanda konuşuluyor.`);
   }
 }
+/** Out of the rooms one lived in and into others that are to let: the boxes go along, and whoever was inside stands at the door. */
+export function moveOver(w: World, tier: number, m: number): void {
+  const p = w.player,
+    inside = venueAt(p.x, p.y)?.id === homeId(w),
+    door = VENUES.find((v) => v.id === homeId(w))!.door!.out;
+  if (!p.held && p.seat) {
+    delete w.spots[p.seat];
+    p.seat = null;
+  }
+  packUp(w);
+  p.home = { kind: "kira", tier, rent: rentalNow(w, tier), prop: null, since: m };
+  if (inside && !p.held) {
+    p.sleepUntil = 0;
+    [p.x, p.y] = [door[0] + 0.5, door[1] + 0.5];
+  }
+}
 /** Three rents behind: the lock is changed, the debt goes to the enforcement office, and there is a cellar for whoever has nowhere. */
 function evict(w: World, m: number): void {
   const p = w.player,
     lord = w.npcs.find((x) => x.id === LANDLORD)!,
-    inside = venueAt(p.x, p.y)?.id === homeId(w),
-    door = VENUES.find((v) => v.id === homeId(w))!.door!.out,
     debt = p.rent.owed;
   if (p.fin.icra) p.fin.icra.debt = r2(p.fin.icra.debt + debt);
   else p.fin.icra = { debt, since: m, stage: 1 };
@@ -422,18 +436,7 @@ function evict(w: World, m: number): void {
   lord.rel.player = Math.max(-100, (lord.rel.player ?? 0) - 30);
   bump(p, "itibar", -10);
   bump(p, "moral", -10);
-  if (p.home.tier !== 0) {
-    if (!p.held && p.seat) {
-      delete w.spots[p.seat];
-      p.seat = null;
-    }
-    packUp(w);
-    p.home = { kind: "kira", tier: 0, rent: rentalNow(w, 0), prop: null, since: m };
-    if (inside && !p.held) {
-      p.sleepUntil = 0;
-      [p.x, p.y] = [door[0] + 0.5, door[1] + 0.5];
-    }
-  }
+  if (p.home.tier !== 0) moveOver(w, 0, m);
   say(w, m, `${LANDLORD_TITLE}, üç aydır kirasını alamadığı ${genitive(p.name)} kilidini değiştirmiş.`);
   sms(w, LANDLORD, `Kilidi değiştirdim evladım. Eşyaların kutularda. Borcun ${tl(debt)}, icraya verdim; içim yanarak verdim.`);
   w.toast = { text: `Kapının kilidi değişmiş. ${tl(debt)} kira borcun icrada; eşyaların kutularla bodrum kata indi. Orası ayda ${tl(rentalNow(w, 0))}.`, tick: w.tick };
