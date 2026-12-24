@@ -129,7 +129,6 @@ Grok dosyalarının tek tek kararı ve yeniden çizim istemleri: `HAM4-DENETIM.m
   olarak yazılır (SÜLEYMAN, İSA). Şerit kâğıt zeminli, mürekkep yazılı, kenarı gücün renginde; sahip değişince yazısı da
   değişir. Sahipsiz ya da isyandaki payitahtta şerit çıkmaz, il adı kalır. Yakınlaşınca (LOD ≥ 1) şerit söner, il adı
   döner. Geniş ekranda şerit yoktur.
-- **Durum görüntüleri.** `DURUM-1440x900.jpg` (Edirne'nin il kartı açık), `DURUM-390x844.jpg` (telefonda açılış, payitaht şeritleriyle).
 
 ### Oyun kuralı yedekleri
 
@@ -182,8 +181,7 @@ arayüzü sunar (`HARITA_MODLARI`, `karistir`, `haritaKur(kap, { harita, veri, o
 yükleyeceğini sorgudan seçer.
 
 **Neden.** SVG haritada yakınlaştırma ya da çimdik bitince yazılar yeniden ölçülüyor ve bütün SVG yeni ölçekte baştan
-boyanıyordu: 4 kat yavaşlatılmış telefonda 112-124 ms donma, 2329 DOM öğesi, ilk boyama 2,4 sn
-(`docs/fetret/gorsel/surum-2/faz0-olcum-svg.json`).
+boyanıyordu: 4 kat yavaşlatılmış telefonda 112-124 ms donma, 2329 DOM öğesi, ilk boyama 2,4 sn.
 
 **Nasıl çizer.**
 
@@ -233,7 +231,7 @@ sınırlarından, nehirlerden ve şehir noktalarından uzak durması üreticinin
   üretilip pişirme unutulursa birim testi kırılır.
 
 **Ölçüm kapısı** (`node scripts/fetret-harita-perf.mjs --kapi`; 390x844, DPR 2, dokunmatik, işlemci 4 kat yavaş; üç
-tekrar; sonuç `docs/fetret/gorsel/surum-2/faz1-olcum.json`):
+tekrar):
 
 | Ölçü | Hedef | SVG harita (Faz 0) | Tuval haritası (Faz 1) |
 |---|---|---|---|
@@ -270,9 +268,6 @@ derleme). Bu makinede kapı bu yüzden kabaca beş-altı koşuda bir kırılabil
 ikisi temiz, birinde kaydırmada tek 81 ms); kırılırsa `--tani` ile hangi karenin uzadığına bakılır. Üst katmanı
 parçalara bölmek denenmedi: 0,9 megapiksellik siyasi parça da aynı sıçramayı gösterdiği için kazandırmaz, yazıların
 ek yerinde iz bırakma riski vardır.
-
-Ekran görüntüleri (tuval haritası, tarayıcı testinin çekimleri): `docs/fetret/gorsel/surum-2/faz1-390x844.jpg`,
-`faz1-yakin-390x844.jpg`, `faz1-1440x900.jpg`, `faz1-kusatma-1440x900.jpg` (Bursa kuşatması ve Kocaeli isyanı).
 
 ## Testler
 
