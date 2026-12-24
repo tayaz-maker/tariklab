@@ -308,7 +308,7 @@ function choose(w: World): Moment {
     fresh = list.filter((q) => day - (c.f[`an:${c.job!.post}:${q.id}`] ?? -99) > 45);
   return pick2(w, fresh.length ? fresh : list);
 }
-export type WayOut = { id: string; label: string; check?: [Attr, number]; chance?: number };
+export type WayOut = { id: string; label: string; check?: [Attr, number]; chance?: number; /** It takes one away for days, or brings somebody to stay: nobody but the player says yes to that. */ far?: boolean };
 export type View = { k: string; title: string; who: Face; text: string; ways: WayOut[] };
 /** What has come up, laid out for whoever has to answer it. */
 export function momentView(w: World): View | null {
@@ -359,7 +359,7 @@ export const OFF_BOOK = 1.12;
 /** The way taken by whoever would rather have no trouble: the first that is not rolled for. */
 export function quietWay(w: World): string {
   const v = momentView(w);
-  return v ? (v.ways.find((q) => !q.check) ?? v.ways[v.ways.length - 1]).id : "";
+  return v ? (v.ways.find((q) => !q.check && !q.far) ?? v.ways[v.ways.length - 1]).id : "";
 }
 /** The way that suits the player best: a roll that will most likely come off, or else the quiet one. */
 export function bestWay(w: World): string {
@@ -368,7 +368,7 @@ export function bestWay(w: World): string {
   const c = w.player.career.at!,
     sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" || c.k === "aile" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
   if (v.k === "terfi") return v.ways.filter((q) => q.check).sort((a, b) => b.chance! - a.chance!)[0].id;
-  return (sure ?? v.ways.find((q) => !q.check) ?? v.ways[0]).id;
+  return (sure ?? v.ways.find((q) => !q.check && !q.far) ?? v.ways.find((q) => !q.check) ?? v.ways[0]).id;
 }
 /** Leave behind what a way out leaves behind. */
 function weigh(w: World, fx: string): void {

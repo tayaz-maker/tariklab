@@ -27,7 +27,7 @@ export const desk = { said: "", over: false, title: "", /** The picture that goe
 export function workPage(w: World, line: (label: string) => string, rich: (t: string) => string): string {
   const v = momentView(w),
     at = w.player.career.at,
-    pic = (): string => (desk.pic ? `<div class="an-sahne" aria-hidden="true"><i style="background-image:url(${desk.pic})"></i></div>` : "");
+    pic = (): string => (desk.pic ? `<div class="an-sahne" aria-hidden="true" style="--kare:url(${desk.pic})"><i></i><i></i><i></i><i></i></div>` : "");
   if (v && !desk.over) desk.pic = at?.k === "aile" && at.id === "dugun" ? feastPic(w, at.what!) : "";
   if (!v || desk.over) return `<div class="sheet card an"><p class="eyebrow">${esc(desk.title)}</p>${pic()}<p class="an-son" role="status">${rich(desk.said)}</p><div class="menu"><button class="primary" data-w="kapat">Devam</button></div></div>`;
   desk.title = v.title;

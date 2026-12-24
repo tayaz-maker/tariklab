@@ -11,7 +11,7 @@ import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { bestWay, momentAct, momentView, nextCall, quietWay, workDo, workStop } from "../sim/career.ts";
 import { lifeAct, loveAct } from "../sim/life.ts";
-import { agenda, clash } from "../sim/agenda.ts";
+import { agenda, clash, promise } from "../sim/agenda.ts";
 import { bringForward, decodeSave, encodeSave } from "../sim/save.ts";
 import { financeAct, jewellerOpen, bankOpen } from "../sim/finance.ts";
 import { findTarget, interact } from "../sim/player.ts";
@@ -335,8 +335,23 @@ test("a few days there: a ticket each way, days off work, a full plate, and home
   const had = purse(w),
     rel = warmth(f);
   assert.equal(tripWhy(w), "");
-  goHome(w, 2);
+  // what cannot be put off keeps one here; whoever can be told is told
+  p.school.at = { id: "lise", exam: minuteOf(w) + 2 * DAY, frozen: false } as unknown as World["player"]["school"]["at"];
+  assert.match(tripWhy(w), /^Sınav var: /);
+  assert.equal(goHome(w, 2), tripWhy(w));
+  assert.equal(p.held, null);
+  p.career.at = { k: "aile", id: "ara", m: minuteOf(w), what: "bayram" };
+  assert.ok(momentView(w)!.ways.every((q) => !/^Git/.test(q.label)), "and nobody is offered the coach");
+  p.school.at = null;
+  assert.match(momentView(w)!.ways[0].label, /^Git/);
+  assert.notEqual(quietWay(w), "0", "but nobody is put on it without having said so");
+  p.career.at = null;
+  const friend = w.npcs.find((n) => n.id === "cemil")!;
+  promise(w, friend, minuteOf(w) + DAY + 240);
+  promise(w, w.npcs.find((n) => n.id === "elif")!, minuteOf(w) + 6 * DAY);
+  assert.match(goHome(w, 2), /Cemil.* haber aldı/);
   assert.equal(p.held, "memleket");
+  assert.deepEqual([p.phone.meets.map((q) => q.who), p.done.calledOff, p.done.missed ?? 0], [["elif"], 1, 0]);
   assert.equal(purse(w), had - tripFare(f));
   assert.equal(p.career.job!.leave, 0, "one of the days was owed to them");
   assert.ok(p.career.job!.away > dayOf(minuteOf(w)) + 2 && p.career.job!.note < 60, "the other was not");

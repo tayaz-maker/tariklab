@@ -53,7 +53,8 @@ function away(w: World, act: Act, rows: Rows): string {
     t = townOf(f.town),
     v = f.visit,
     here = v && m >= v.from,
-    trip = tripWhy(w),
+    trip = tripWhy(w, 2),
+    long = tripWhy(w, 4),
     ask = inviteWhy(w);
   return `<img class="aile-ev" alt="${esc(t.name)}, evin önü" src="${homePic(w)}" />
     <p class="ph-none">${esc(houseOf(f.ev).text)}</p>
@@ -63,7 +64,7 @@ function away(w: World, act: Act, rows: Rows): string {
     <div class="ph-two">${act("ailepara:100", "₺100 yolla")}${act("ailepara:300", "₺300 yolla")}</div>
     ${f.debt ? `<div class="ph-two">${act(`aileode:${r2(f.debt / 2)}`, "Yarısını öde")}${act(`aileode:${f.debt}`, "Hepsini öde")}</div>` : act("ailebore", "Borç iste · faizsiz, sorulu")}
     <h4>Yol</h4><p class="ph-none">${esc(t.hava)} ${said(w, f, "{aracla}")} ${t.hours} saat.</p>
-    <div class="ph-two">${act("ailegit:2", `İki günlüğüne git · ${tl(tripFare(f))}`, trip)}${act("ailegit:4", `Dört günlüğüne git · ${tl(tripFare(f))}`, trip)}</div>${v ? "" : act("ailegel", "\"Siz gelin\"", ask)}`;
+    <div class="ph-two">${act("ailegit:2", `İki günlüğüne git · ${tl(tripFare(f))}`, trip)}${act("ailegit:4", `Dört günlüğüne git · ${tl(tripFare(f))}`, long)}</div>${v ? "" : act("ailegel", "\"Siz gelin\"", ask)}`;
 }
 function inside(w: World, act: Act, rows: Rows): string {
   const p = w.player,

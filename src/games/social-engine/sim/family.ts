@@ -15,6 +15,7 @@ import { carriesIllegal, hold } from "./vice.ts";
 import { chanceOf } from "./story.ts";
 import { watch } from "./routine.ts";
 import { planOn, text } from "./phone.ts";
+import { agenda, callOff, whenWord } from "./agenda.ts";
 import { fromPurse } from "./estate.ts";
 import { dirtOf } from "./orders.ts";
 import { atHome, homeComfort } from "./house.ts";
@@ -209,7 +210,7 @@ const wayOut = (w: World, q: Way, i: number, say: (t: string) => string): WayOut
     cost = costOf(fx),
     days = daysOf(fx),
     note = [cost && !q[0].includes("₺") ? tl(cost) : "", days && f ? `${days} gün, yol ${tl(tripFare(f))}` : ""].filter(Boolean).join(" · ");
-  return { id: String(i), label: say(q[0]) + (note ? ` · ${note}` : ""), ...(q[1] ? { check: q[1], chance: chanceOf(w.player, { attr: q[1][0], diff: q[1][1] }) } : {}) };
+  return { id: String(i), label: say(q[0]) + (note ? ` · ${note}` : ""), ...(/(?:^| )[zy]\d/.test(fx) ? { far: true } : {}), ...(q[1] ? { check: q[1], chance: chanceOf(w.player, { attr: q[1][0], diff: q[1][1] }) } : {}) };
 };
 const rich = (w: World): number => r2(w.player.money + w.player.fin.bank);
 export function familyView(w: World): View | null {
@@ -230,10 +231,10 @@ export function familyView(w: World): View | null {
     ill = illOne(f);
   return { k: "aile", title: `Telefon · ${townOf(f.town).name}`, who: { name: kinName(k), look: k.look }, text: said(w, f, r.text, ill), ways: open(w, r.ways, (t) => said(w, f, t, ill)) };
 }
-/** The ways that can be paid for; if none can, the first is left standing and takes what there is. */
+/** The ways that can be gone and paid for; if none can, the last is left standing and takes what there is. */
 export function open(w: World, ways: Way[], say: (t: string) => string): WayOut[] {
   const all = ways.map((q, i) => ({ q, o: wayOut(w, q, i, say) })),
-    can = all.filter(({ q }) => costOf(q[3]) <= rich(w));
+    can = all.filter(({ q }) => costOf(q[3]) <= rich(w) && !(daysOf(q[3]) && ties(w, daysOf(q[3]))));
   return (can.length ? can : all.slice(-1)).map((x) => x.o);
 }
 /** Whoever of the two is here, if the one a thing is about is not. */
@@ -307,18 +308,29 @@ function share(w: World, n: number): void {
 }
 
 // ---- there and here ----------------------------------------------------------------------------------------------------------------------
+/** What keeps one here for so many days: a day in court, an exam, a wedding of one's own. Word cannot be sent to those. */
+export function ties(w: World, days: number): string {
+  const p = w.player,
+    f = p.family;
+  if (!f?.kin.some((k) => k.alive)) return "Evde kimse kalmadı.";
+  if (f.visit) return "Onlar zaten sende.";
+  if (p.errand) return "Elinde birinin emaneti var; önce onu götür.";
+  const back = backFrom(w, f, days),
+    g = p.phone.gig;
+  if (g && (g.kind !== "vardiya" || g.start! < back)) return "Elinde bir iş var; önce onu bitir ya da bırak.";
+  const e = agenda(w, days + 3).find((x) => x.m < back && STAYS.has(x.id));
+  return e ? `${e.title} var: ${whenWord(w, e.m)}.` : "";
+}
+const STAYS = new Set(["dava", "bosanma", "sevk", "yoklama", "sinav", "gorusme", "dugun", "baskin"]);
+/** When somebody who leaves now for so many days is here again. */
+const backFrom = (w: World, f: Family, days: number): number => minuteOf(w) + days * DAY + townOf(f.town).hours * 120;
 /** Why one cannot go there just now, or "". */
-export function tripWhy(w: World): string {
+export function tripWhy(w: World, days = 2): string {
   const p = w.player,
     f = p.family;
   if (!f) return "Gidecek yer yok.";
-  if (!f.kin.some((k) => k.alive)) return "Evde kimse kalmadı.";
-  if (f.visit) return "Onlar zaten sende.";
   if (p.held || p.sleepUntil || w.convo || w.fight) return "Şimdi olmaz; elin dolu.";
-  if (p.service.st === "sevk") return "Sevkin var; önce asker.";
-  if (p.law.trial && p.law.trial - minuteOf(w) < 6 * DAY) return "Birkaç güne duruşman var.";
-  if (rich(w) < tripFare(f)) return `Bilet ${tl(tripFare(f))}.`;
-  return "";
+  return ties(w, days) || (rich(w) < tripFare(f) ? `Bilet ${tl(tripFare(f))}.` : "");
 }
 /** Off to the coach station. Whoever has a job asks for the days: the ones they have coming are paid, the rest are not. */
 function depart(w: World, days: number): string {
@@ -335,7 +347,11 @@ function depart(w: World, days: number): string {
     f.due ||= m + 120 * DAY;
     how = " Bileti baban aldı, deftere de yazdı.";
   }
-  const back = m + days * DAY + t.hours * 120;
+  const back = backFrom(w, f, days);
+  // whoever was promised a glass of tea in those days is told, not left sitting there
+  const told = p.phone.meets.filter((q) => q.m < back);
+  for (const q of told) callOff(w, q.who);
+  if (told.length) how += told.length === 1 ? ` ${w.npcs.find((n) => n.id === told[0].who)?.title ?? "Söz verdiğin"} haber aldı; çay dönüşe kaldı.` : ` ${told.length} kişiye "dönünce" yazdın.`;
   if (j) {
     // the road counts as well: back at work the morning after the coach
     const gone = dayOf(back) - dayOf(m),
@@ -355,7 +371,7 @@ function depart(w: World, days: number): string {
 /** Of one's own accord, from the telephone. */
 export function goHome(w: World, days: number): string {
   const f = w.player.family,
-    why = tripWhy(w);
+    why = tripWhy(w, days);
   if (!f || why) return why;
   const last = f.f.gitti ?? -99,
     since = dayOf(minuteOf(w)) - last,

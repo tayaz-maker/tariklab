@@ -380,8 +380,9 @@ export function weddingMinute(w: World, m: number): void {
     if (l.plan && l.stage !== 4) l.plan = null;
     return;
   }
-  const q = planOf(w)!,
-    on = q.on;
+  const q = planOf(w);
+  if (!q) return;
+  const on = q.on;
   if (on && m > on.m + 60 && !p.career.at) {
     // two families, one empty chair
     const paid = q.paid;
