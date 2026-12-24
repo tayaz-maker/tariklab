@@ -223,8 +223,14 @@ test("resources show only verified licences and record how the portal pictures a
   }
   assert.match(tr, /data-chain="verified"/);
   assert.match(tr, /data-chain="review"/);
-  // No AI card art is left to disclose, and nothing is left pending.
-  for (const text of [tr, i18n]) assert.doesNotMatch(text, /provenance pending|Yapay zekâ ile üretilmiş görseller|AI-generated images:|Obrazy wygenerowane przez AI:/);
+  // The covers' engravings are AI drawings, and every language says so, names the model and its licence.
+  for (const text of [tr, i18n]) assert.doesNotMatch(text, /provenance pending/);
+  assert.match(tr, /on gravürü yapay zekâ çizdi[^\n]*FLUX\.2 klein 4B[^\n]*Apache 2\.0[^\n]*gravur\.json/);
+  assert.match(i18n, /engravings on the covers were drawn by artificial intelligence[^"]*FLUX\.2 klein 4B[^"]*Apache 2\.0[^"]*gravur\.json/);
+  assert.match(i18n, /rycin na okładkach narysowała sztuczna inteligencja[^"]*FLUX\.2 klein 4B[^"]*Apache 2\.0[^"]*gravur\.json/);
+  const engravings = JSON.parse(read("scripts/kapak-studyo/gravur.json"));
+  assert.equal(engravings.model, "black-forest-labs/FLUX.2-klein-4B");
+  assert.equal(engravings.licence, "Apache-2.0");
   assert.match(tr, /Kodla yeniden çizilen görseller[^\n]*render-original-art/);
   assert.match(i18n, /Images redrawn from code[^"]*render-original-art/);
   assert.match(i18n, /Obrazy narysowane na nowo kodem[^"]*render-original-art/);

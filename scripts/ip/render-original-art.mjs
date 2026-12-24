@@ -1,6 +1,6 @@
-// Writes the pictures a shared link shows: the hall for the site itself, its own door for every game. The mark and
-// wordmark are the site's, unchanged; the photographs come from scripts/kapak-studyo, the letters from public/brand/yazi.
-// Run after a door or the hall was photographed again, or a game got a new name or line:
+// Writes the pictures a shared link shows: a shelf of the home page for the site itself, its own book for every game. The mark
+// and wordmark are the site's, unchanged; cabinet and bindings come from scripts/kapak-studyo, the letters from public/brand/yazi.
+// Run after a book was bound again, or a game got a new name or line:
 // `node scripts/ip/render-original-art.mjs` (needs Playwright + Chromium).
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -14,7 +14,7 @@ const letters = readFileSync(url("brand/yazi/yazi.css"), "utf8").replace(/url\("
 const WIDTH = 1200;
 const HEIGHT = 630;
 const page = (style, body) => `<!doctype html><html lang="tr"><head><style>${letters}
-  html, body { margin: 0; width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; background: #080706; color: #f4ecd6 }
+  html, body { margin: 0; width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; background: #0b0705; color: #f6ecd2 }
   div { box-sizing: border-box } .photo, .shade { position: absolute; inset: 0 }
   .logo { display: flex; align-items: center; gap: .3em; font: 600 1em/1 Inter, "Helvetica Neue", "Liberation Sans", Arial, sans-serif; letter-spacing: -.025em; color: #f1e9da }
   .logo svg { width: 1.16em; height: 1.16em }
@@ -22,19 +22,30 @@ const page = (style, body) => `<!doctype html><html lang="tr"><head><style>${let
   ${style}</style></head><body>${body}</body></html>`;
 const logo = `<div class="logo">${mark}TARIKLAB</div>`;
 
-const site = () => page(`
-  .photo { background: url(${data("brand/salon-genis.webp", "image/webp")}) 50% 30% / cover }
-  .shade { background: radial-gradient(70% 62% at 50% 56%, rgba(8, 7, 6, .74), rgba(8, 7, 6, .16) 70%, rgba(8, 7, 6, .5)) }
-  .words { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center }
-  .logo { font-size: 104px } p { margin-top: 20px; font-size: 40px; text-shadow: 0 2px 18px #000 }`,
-  `<div class="photo"></div><div class="shade"></div><div class="words">${logo}<p>On oyun, hepsi tarayıcıda.</p></div>`);
+/** One centimetre of the photographs in pixels; board and books meet as in src/components/portal/portal.css. */
+const cabinet = (cm, top) => `
+  .case { position: absolute; left: 0; right: 0; top: ${top}px; height: ${44.9 * cm}px; background: url(${data("brand/kitap/raf.webp", "image/webp")}) var(--lamp, 50%) 0 / ${39.1 * cm}px auto repeat-x }
+  .case img { position: absolute; top: ${11.2 * cm}px; width: ${17.95 * cm}px; height: ${26.4 * cm}px }`;
+const book = (slug, left) => `<img src="${data(`brand/kitap/${slug}-960.webp`, "image/webp")}" style="left: ${left}px">`;
 
-const game = ({ slug, title, subtitle }) => page(`
-  .photo { left: 486px; right: auto; top: -78px; width: 726px; height: 726px; background: url(${data(`brand/kapi/${slug}-1440.webp`, "image/webp")}) 0 0 / 100% 100% }
-  .shade { background: linear-gradient(90deg, #080706 480px, rgba(8, 7, 6, .8) 560px, rgba(8, 7, 6, 0) 720px) }
-  .words { position: absolute; inset: 0; width: 624px; padding: 56px 0 56px 64px; display: flex; flex-direction: column }
-  .logo { font-size: 32px } h1 { width: 500px; margin: auto 0 22px; font: 400 76px/1.04 "Tlab Kapi", serif; text-wrap: balance } p { width: 470px; font-size: 34px; margin-bottom: auto }`,
-  `<div class="photo"></div><div class="shade"></div><div class="words">${logo}<h1>${title}</h1><p>${subtitle}</p></div>`);
+const SHELF = ["racon", "fetret", "social-engine", "hanedanian", "addicted", "tc-sim", "son-kasaba"];
+const site = () => {
+  const cm = 11.9, step = 19.55 * cm;
+  return page(`${cabinet(cm, -48 + 160)}
+    .top { position: absolute; inset: 0 0 auto; height: 206px; background: linear-gradient(#0b0705 62%, rgba(11, 7, 5, 0)); display: flex; flex-direction: column; align-items: center; justify-content: center }
+    .logo { font-size: 84px } p { margin-top: 10px; font-size: 32px }`,
+    `<div class="case">${SHELF.map((slug, i) => book(slug, WIDTH / 2 + (i - (SHELF.length - 1) / 2) * step - 17.95 * cm / 2)).join("")}</div><div class="top">${logo}<p>On oyun, hepsi tarayıcıda.</p></div>`);
+};
+
+const game = ({ slug, title, subtitle }) => {
+  const cm = 17.6, middle = 905;
+  return page(`${cabinet(cm, -62)}
+    .case { background-position-x: ${middle - 39.1 * cm / 2}px }
+    .shade { background: linear-gradient(90deg, rgba(11, 7, 5, .97) 420px, rgba(11, 7, 5, .82) 560px, rgba(11, 7, 5, 0) 760px) }
+    .words { position: absolute; inset: 0; width: 660px; padding: 56px 0 56px 64px; display: flex; flex-direction: column }
+    .logo { font-size: 32px } h1 { width: 560px; margin: auto 0 22px; font: 400 76px/1.04 "Tlab Kapi", serif; text-wrap: balance } p { width: 520px; font-size: 34px; margin-bottom: auto }`,
+    `<div class="case">${book(slug, middle - 17.95 * cm / 2)}</div><div class="shade"></div><div class="words">${logo}<h1>${title}</h1><p>${subtitle}</p></div>`);
+};
 
 const live = GAMES.filter((entry) => entry.status === "live");
 mkdirSync(url("brand/paylas/"), { recursive: true });

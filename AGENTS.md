@@ -26,8 +26,18 @@ Commits, pull requests and code comments are in English, sentences a player can 
 5. One release at a time. `main` goes live by itself about four minutes later (Cloudflare Workers Builds, `OPS.md`). Look at the
    live page before saying it is done.
 
-A pushed branch gets a preview of its own at `https://<branch-with-dashes>-tariklab.tayaz29.workers.dev`. Try things there: the
-owner's own saves live on www.tariklab.com.
+### Cloudflare minutes are scarce
+
+All projects of the owner share 3,000 build minutes a month, and every push to any branch here costs about two of them. When they
+are gone, nothing goes live until the month turns. So:
+
+- Try things on your own machine: `npm run build`, then any static server on `.output/public` (`node scripts/ci-built-preview.mjs`
+  serves the whole site). Never push just to look at something.
+- Push a branch once, when the work is finished and your own checks are green. Collect small follow-ups into one push.
+- Bring `main` into your branch right before the merge, not after every release of somebody else.
+- One release for a finished piece, not one for every step.
+
+The owner's own saves live on www.tariklab.com: never play there in his browser.
 
 ## Where things are
 
@@ -46,5 +56,5 @@ owner's own saves live on www.tariklab.com.
 | `docs/ip/ASSET_REGISTER.csv` | `currentSha256` and `change` in `docs/fetret/IHTILAL_ARCHIVE_CONTINUITY_2026-10-20.json` |
 | Packages that reach the browser | `docs/ip/client-packages.json`, then `node scripts/ip/third-party-notices.mjs` |
 | A file listed in `archives/legacy-games-b-2026-10-22/manifest.json` under `protectedFiles` | its hash there; check with `python3 scripts/verify-legacy-games-b.py` |
-| A door, the hall, a game's name or its line | the pictures of shared links: `node scripts/ip/render-original-art.mjs` |
-| A live game | `src/lib/games.ts`, `docs/README.md`, `public/sitemap.xml`, and its door ([scripts/kapak-studyo](scripts/kapak-studyo/README.md)) |
+| A book, the cabinet, a game's name or its line | the pictures of shared links: `node scripts/ip/render-original-art.mjs` |
+| A live game | `src/lib/games.ts`, `docs/README.md`, `public/sitemap.xml`, and its book ([scripts/kapak-studyo](scripts/kapak-studyo/README.md)) |

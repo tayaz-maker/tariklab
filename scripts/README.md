@@ -20,7 +20,7 @@ Whatever they write is in the repository already; run one only to change its res
 
 | Tool | Writes |
 | --- | --- |
-| [`kapak-studyo/`](kapak-studyo/README.md) | The ten doors and the hall of the home page |
+| [`kapak-studyo/`](kapak-studyo/README.md) | The ten books of the home page and their cabinet |
 | `ip/render-original-art.mjs` | The pictures of a shared link |
 | [`apartman-studyo/`](apartman-studyo/README.md) | Apartman's neighbours, rooms, covers |
 | `tc-sim-resim/` | TC SIM's small photographs of things |

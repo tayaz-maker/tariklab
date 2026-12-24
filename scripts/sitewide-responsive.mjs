@@ -166,8 +166,7 @@ try {
         const entry = route.id === "social-engine" ? "/" : route.href;
         const response = await page.goto(`${origin}${entry}`, { waitUntil: "networkidle" });
         if (route.id === "social-engine") {
-          // The header's rotating "right now" line also links to a game; the cards are the catalogue.
-          const card = page.locator('a[href="/oyna/social-engine"]:not(.portal-now-text)');
+          const card = page.locator('a[href="/oyna/social-engine"]');
           await card.getByText(lang === "en" ? /Game in Turkish/ : /DARAMCIK’ta işini/).waitFor();
           await card.click();
           await page.waitForURL(`${origin}${route.href}`);
@@ -206,7 +205,7 @@ try {
         if (route.id === "portal") {
           const links = await page
             .locator(
-              'a[href^="/oyna/"]:not(.portal-now-text), a[href="/cete-savaslari"]:not(.portal-now-text), a[href="/games/bukucu/index.html"]',
+              'a[href^="/oyna/"], a[href="/cete-savaslari"], a[href="/games/bukucu/index.html"]',
             )
             .evaluateAll((anchors) => anchors.map((a) => a.getAttribute("href")));
           assert.deepEqual(links.sort(), routes.map((r) => r.href).sort());

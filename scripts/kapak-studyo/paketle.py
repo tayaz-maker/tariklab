@@ -1,39 +1,95 @@
-"""Photographs from the studio to pictures for the web. usage: python paketle.py <folder with the .png files>
-Each door in two sizes (shelf 640, opening 1440), the hall wide and tall."""
-import os
-import sys
+"""Photographs to web pictures: python paketle.py <folder with the photographs> [slug,slug] [--deneme]
 
-from PIL import Image, ImageChops, ImageFilter
+<slug>-yan.png  -> public/brand/kitap/<slug>-480.webp, -960.webp   (standing, transparent, with its shadow)
+<slug>-on.png   -> public/brand/kitap/<slug>-on.webp               (from the front)
+raf.png, plaka.png -> raf.webp, plaka.webp
 
-BRAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../public/brand")
-QUALITY = {640: 88, 1440: 90, "salon": 88}  # below this, dark walls show bands
+    python paketle.py deri <folder>    <folder>/on.pgm and sirt.pgm of grain.c -> <folder>/levha/deri-on.png, deri-sirt.png
+"""
+import json, sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parents[1] / "public/brand/kitap"
 
 
-def glow(im, amount):
-    """Bright parts glow a little, as through a lens."""
-    small = im.resize((im.width // 4, im.height // 4), Image.BOX).point(lambda v: max(0, v - 188) * 3)
-    r = max(4, small.width // 46)
-    near, far = (small.filter(ImageFilter.GaussianBlur(k)) for k in (r, r * 3))
-    halo = ImageChops.add(near, far).resize(im.size, Image.BICUBIC).point(lambda v: int(v * amount * 2))
-    return ImageChops.screen(im, halo)
+def grade(picture, rich=1.3, contrast=0.1, light=1.04):
+    """The film of the renderer keeps lights soft and takes colour out; this gives the colour back."""
+    c = picture[..., :3].astype(np.float32) / 65535
+    y = (c * np.array([0.0722, 0.7152, 0.2126], np.float32)).sum(-1, keepdims=True)
+    c = np.clip((y + (c - y) * rich) * light, 0, 1)
+    return np.clip(c + (c * c * (3 - 2 * c) - c) * contrast * 2, 0, 1)
 
 
-def save(im, name, quality):
-    path = os.path.join(BRAND, name + ".webp")
-    im.save(path, quality=quality, method=6)
-    print(name, im.size, os.path.getsize(path) // 1024, "KB")
+def small(colour, alpha, wide):
+    """Shrink with the transparency in mind, then a touch of sharpness for the fine lines."""
+    tall = round(colour.shape[0] * wide / colour.shape[1])
+    a = alpha[..., None]
+    both = np.concatenate([colour * a, a], axis=2)
+    if wide < colour.shape[1]:
+        both = cv2.resize(both, (wide, tall), interpolation=cv2.INTER_AREA)
+    a = np.clip(both[..., 3:], 0, 1)
+    c = np.where(a > 0.003, both[..., :3] / np.maximum(a, 0.003), 0)
+    soft = cv2.GaussianBlur(c, (0, 0), 0.8)
+    c = np.clip(c + (c - soft) * 0.45 * (a > 0.98), 0, 1)
+    return c, a[..., 0]
+
+
+def save(name, colour, alpha, quality):
+    c = (colour[..., ::-1] * 255 + 0.5).astype(np.uint8)
+    if alpha is None:
+        picture = Image.fromarray(c, "RGB")
+    else:
+        picture = Image.fromarray(np.dstack([c, (alpha * 255 + 0.5).astype(np.uint8)]), "RGBA")
+    OUT.mkdir(parents=True, exist_ok=True)
+    picture.save(OUT / f"{name}.webp", quality=quality, method=6, alpha_quality=92)
+    print(f"{name:28} {picture.width} x {picture.height}  {(OUT / f'{name}.webp').stat().st_size / 1024:6.1f} KB")
+
+
+def standing(slug, path):
+    p = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    colour, alpha = grade(p), p[..., 3].astype(np.float32) / 65535
+    h, w = alpha.shape
+    # the shadow on the board runs out before the picture ends
+    dark = colour.max(axis=2) < 0.02
+    x = np.minimum(np.arange(w), w - 1 - np.arange(w)) / (0.07 * w)
+    y = (h - 1 - np.arange(h)) / (0.035 * h)
+    fade = np.clip(np.minimum(x[None, :], y[:, None]), 0, 1)
+    fade = fade * fade * (3 - 2 * fade)
+    alpha = np.where(dark, alpha * fade, alpha)
+    for wide, quality in ((960, 84), (480, 86)):
+        save(f"{slug}-{wide}", *small(colour, alpha, min(wide, w)), quality)
+
+
+def front(slug, path):
+    p = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    save(f"{slug}-on", *small(grade(p), p[..., 3].astype(np.float32) / 65535, min(960, p.shape[1])), 82)
+
+
+def leather(folder):
+    for part in ("on", "sirt"):
+        sheet = cv2.imread(str(folder / f"{part}.pgm"), cv2.IMREAD_UNCHANGED)
+        h = sheet.shape[0] // 2
+        cv2.imwrite(str(folder / "levha" / f"deri-{part}.png"), np.dstack([np.full((h, sheet.shape[1]), 65535, np.uint16), sheet[h:], sheet[:h]]))
 
 
 if __name__ == "__main__":
-    folder = sys.argv[1]
-    for file in sorted(os.listdir(folder)):
-        name, kind = os.path.splitext(file)
-        if kind != ".png":
-            continue
-        im = Image.open(os.path.join(folder, file)).convert("RGB")
-        if name.startswith("salon-"):
-            save(glow(im, 0.34), name, QUALITY["salon"])
-            continue
-        im = glow(im, 0.28)
-        for px in (640, 1440):
-            save(im.resize((px, px), Image.LANCZOS), f"kapi/{name}-{px}", QUALITY[px])
+    if sys.argv[1] == "deri":
+        leather(Path(sys.argv[2]))
+        sys.exit()
+    folder = Path(sys.argv[1])
+    slugs = sys.argv[2].split(",") if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else list(json.loads((HERE / "kitaplar.json").read_text()))
+    for slug in slugs:
+        for view, pack in (("yan", standing), ("on", front)):
+            if (folder / f"{slug}-{view}.png").exists():
+                pack(slug, folder / f"{slug}-{view}.png")
+    if (folder / "raf.png").exists() and len(sys.argv) < 4:
+        p = cv2.imread(str(folder / "raf.png"), cv2.IMREAD_UNCHANGED)
+        save("raf", grade(p, 1.0, 0.04, 1.0), None, 82)
+    if (folder / "plaka.png").exists() and len(sys.argv) < 4:
+        p = cv2.imread(str(folder / "plaka.png"), cv2.IMREAD_UNCHANGED)
+        save("plaka", grade(p, 1.05, 0.05, 1.0), None, 90)

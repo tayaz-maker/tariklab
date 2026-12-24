@@ -25,9 +25,9 @@ test("portal category headings have TR fallbacks and EN/PL catalogue translation
     assert.equal(source.match(new RegExp(`"portal\\.category\\.${id}":`, "g"))?.length, 2, `${id}: EN and PL`);
     assert.match(portal, new RegExp(`\\b${id}: "`), `${id}: TR fallback`);
   }
-  assert.match(portal, /Strateji & Güç/);
-  assert.match(source, /Strategy & Power/);
-  assert.match(source, /Strategia i władza/);
+  assert.match(portal, /Strateji & Yönetim/);
+  assert.match(source, /Strategy & Management/);
+  assert.match(source, /Strategia i zarządzanie/);
 });
 
 test("portal categories stay balanced: at most 4, none a catch-all", () => {
@@ -35,6 +35,8 @@ test("portal categories stay balanced: at most 4, none a catch-all", () => {
   assert.ok(GAME_CATEGORIES.length <= 4);
   assert.ok(Math.min(...sizes) >= 2, `every shelf has at least 2 retained games (${sizes})`);
   assert.ok(Math.max(...sizes) <= 7, `no shelf holds more than 7 games (${sizes})`);
+  const live = new Set(GAMES.filter((game) => game.status === "live").map((game) => game.slug));
+  assert.deepEqual(GAME_CATEGORIES.map((category) => category.slugs.filter((slug) => live.has(slug)).length), [5, 5, 0, 0], "five books on each shelf that is shown: they stand under the lamps, and none is alone in its row");
   assert.ok(Math.max(...sizes) < 9, "the old 9-game strategy pile-up is gone");
 });
 

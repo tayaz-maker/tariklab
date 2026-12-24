@@ -100,7 +100,6 @@ test("the village is called Dalıyarak everywhere it is not named by the player"
     "src/lib/i18n.ts",
   ])
     assert.doesNotMatch(read(path), /Çınarlı/, path);
-  assert.match(read("src/components/portal/portal-home.tsx"), /Dalıyarak/);
 });
 
 test("every household has a plot of its own, clear of roads, water, square and buildings", () => {

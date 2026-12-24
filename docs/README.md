@@ -24,7 +24,7 @@ One row per game, one guide per row. The catalogue in `src/lib/games.ts` decides
 | --- | --- |
 | Release log, newest at the end | [WEB_APP_SYNC_LEDGER.md](WEB_APP_SYNC_LEDGER.md) |
 | Rights: asset register, notices, names | [ip/README.md](ip/README.md) |
-| Home page: doors, hall, openings | [scripts/kapak-studyo/README.md](../scripts/kapak-studyo/README.md) |
+| Home page: cabinet, books, engravings | [scripts/kapak-studyo/README.md](../scripts/kapak-studyo/README.md) |
 | Maps drawn with PixiJS | [TARIKLAB_PIXIJS_MAP_STATUS.md](TARIKLAB_PIXIJS_MAP_STATUS.md) |
 | Polish: what is translated and what is not | [TARIKLAB_PL_COVERAGE.md](TARIKLAB_PL_COVERAGE.md) |
 | Publishing | [OPS.md](../OPS.md) |

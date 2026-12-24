@@ -8,13 +8,13 @@
     <link rel="preload" href="/brand/yazi/kapi-a.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/brand/yazi/yazi.css" />
     <style>
-      /* The same hall as on the home page, with the light turned down for reading. */
+      /* The cabinet of the home page, seen from a little further away, and a quiet page under it for reading. */
       :root {
         color-scheme: dark;
-        --ink: #080706;
-        --bone: #f4ecd6;
-        --text: #ded4bf;
-        --quiet: #ab9f89;
+        --ink: #0b0705;
+        --bone: #f6ecd2;
+        --text: #dccfb6;
+        --quiet: #b0a088;
         --brass: #dcb871;
         --line: rgba(226, 194, 127, 0.2);
         --side: max(5vw, 16px, (100vw - 1220px) / 2);
@@ -53,17 +53,10 @@
         display: flex;
         align-items: center;
         gap: clamp(12px, 3vw, 40px);
-        height: 64px;
-        margin-bottom: -64px;
+        height: 60px;
         padding: 0 var(--side);
-      }
-      .bar::before {
-        content: "";
-        position: absolute;
-        inset: 0 0 -28px;
-        z-index: -1;
-        pointer-events: none;
-        background: linear-gradient(rgba(8, 7, 6, 0.94) 34%, transparent);
+        background: linear-gradient(#0b0705, #120b07);
+        box-shadow: 0 1px 0 rgba(220, 176, 98, 0.34), 0 14px 26px -10px rgba(0, 0, 0, 0.85);
       }
       .bar a {
         display: inline-flex;
@@ -114,17 +107,28 @@
         text-decoration-thickness: 2px;
         text-underline-offset: 7px;
       }
-      .hall {
-        height: clamp(240px, 46svh, 460px);
+      /* One centimetre of the photographs is --cm, as in portal.css; ten books stand close together. */
+      .case {
+        --cm: clamp(7px, 0.61vw, 10.5px);
+        position: relative;
+        height: calc(var(--cm) * 44);
+        overflow: hidden;
         background:
-          linear-gradient(rgba(8, 7, 6, 0.34), transparent 40%, var(--ink) 96%),
-          url("/brand/salon-genis.webp") 50% 34% / cover no-repeat;
-        animation: hall 1.1s ease-out both;
+          linear-gradient(transparent calc(var(--cm) * 39), var(--ink) calc(var(--cm) * 43.6)),
+          url("/brand/kitap/raf.webp") 50% 0 / calc(var(--cm) * 39.1) auto repeat-x;
       }
-      @keyframes hall {
-        from {
-          opacity: 0;
-        }
+      .case > div {
+        position: absolute;
+        top: calc(var(--cm) * 11.2);
+        left: 50%;
+        display: flex;
+        width: max-content;
+        transform: translateX(-50%);
+      }
+      .case img {
+        width: calc(var(--cm) * 17.95);
+        height: calc(var(--cm) * 26.4);
+        margin: 0 calc(var(--cm) * -1.3);
       }
       /* Headings stand on the left, what they are about on the right. */
       main {
@@ -132,8 +136,7 @@
         display: grid;
         grid-template-columns: minmax(12rem, 17rem) minmax(0, 46rem);
         column-gap: clamp(28px, 5vw, 80px);
-        margin-top: clamp(-96px, -9vw, -64px);
-        padding: 0 var(--side) clamp(48px, 7vw, 96px);
+        padding: 14px var(--side) clamp(48px, 7vw, 96px);
       }
       main > * {
         grid-column: 2;
@@ -152,7 +155,6 @@
         min-height: 44px;
         font-weight: 600;
         text-decoration: none;
-        text-shadow: 0 0 14px #000;
       }
       h1,
       h2 {
@@ -165,7 +167,6 @@
         line-height: 1;
         letter-spacing: -0.02em;
         overflow-wrap: anywhere;
-        text-shadow: 0 2px 40px rgba(0, 0, 0, 0.8);
       }
       .kicker {
         margin-top: 0.7rem;
@@ -208,21 +209,19 @@
         text-decoration-thickness: 1px;
         text-underline-offset: 3px;
       }
-      /* The catalogue: every game with its door. */
+      /* The catalogue: every game with its book. */
       li.has-face {
         display: grid;
-        grid-template-columns: 84px minmax(0, 1fr);
-        column-gap: 20px;
+        grid-template-columns: 104px minmax(0, 1fr);
+        column-gap: 18px;
         align-items: start;
         padding: 1rem 0;
       }
       li.has-face .face {
         grid-row: 1 / span 9;
-        width: 84px;
-        height: 112px;
-        object-fit: cover;
-        border-radius: 2px;
-        box-shadow: 0 0 0 1px var(--line);
+        width: 104px;
+        height: 153px;
+        margin: -4px 0;
       }
       li.has-face > * {
         grid-column: 2;
@@ -285,22 +284,18 @@
         .bar .tlab-lang-switch button {
           min-width: 34px;
         }
-        .hall {
-          background-image: linear-gradient(rgba(8, 7, 6, 0.34), transparent 40%, var(--ink) 96%), url("/brand/salon-dik.webp");
-          background-position: 50% 30%;
-        }
         li.has-face {
-          grid-template-columns: 66px minmax(0, 1fr);
-          column-gap: 14px;
+          grid-template-columns: 84px minmax(0, 1fr);
+          column-gap: 12px;
         }
         li.has-face .face {
-          width: 66px;
-          height: 88px;
+          width: 84px;
+          height: 124px;
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .hall {
-          animation: none;
+        * {
+          transition: none !important;
         }
       }
     </style>
@@ -311,7 +306,7 @@
       <nav><a href="/" data-nav="back">Oyunlar</a><a href="/credits.html" aria-current="page" data-nav="h1">Kaynaklar</a></nav>
       <div id="dil"></div>
     </header>
-    <div class="hall" aria-hidden="true"></div>
+    <div class="case" aria-hidden="true"><div id="raf"></div></div>
     <main>
       <h1>Kaynaklar</h1>
       <p class="kicker">TarikLab · oyunlar ve teknik yapı</p>
@@ -422,8 +417,9 @@
         <li>Üçüncü taraf harita verisi üç oyunda vardır: TC SIM: Boardworld'ün şehir haritaları ile Çete Savaşları'nın İstanbul haritası (© OpenStreetMap katkıcıları, ODbL 1.0) ve FETRET 1402-1413'ün haritası (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; atıflar oyunun harita notundadır).</li>
       </ul>
       <ul data-chain="review">
-        <li>Ana sayfadaki salon ve oyunların on kapısı TarikLab'ın kendi kodundan çıkar: her biri <code>scripts/kapak-studyo</code> içinde kodla kuruldu ve Blender ile fotoğraflandı. Dışarıdan alınmış görsel yoktur.</li>
-        <li>Kodla yeniden çizilen görseller: portal paylaşım görselleri <code>scripts/ip/render-original-art.mjs</code> ve CSS ile üretildi; yaratıcısı kayda geçmemiş eski dosyalar kaldırıldı.</li>
+        <li>Ana sayfadaki dolap ve on deri cilt TarikLab'ın kendi kodundan çıkar: <code>scripts/kapak-studyo</code> içinde kuruldu ve Blender ile fotoğraflandı.</li>
+        <li>Kapaklardaki on gravürü yapay zekâ çizdi: yazılı tariflerle, açık lisanslı FLUX.2 klein 4B modeliyle (Black Forest Labs, Apache 2.0). Dışarıdan örnek görsel verilmedi. Düzeltmeler, renk ayrımı, yaldız ve cilt TarikLab'ındır; tariflerin tamamı <code>gravur.json</code> dosyasındadır.</li>
+        <li>Kodla yeniden çizilen görseller: paylaşım görsellerini <code>scripts/ip/render-original-art.mjs</code> aynı dolaptan ve ciltlerden dizer; yaratıcısı kayda geçmemiş eski dosyalar kaldırıldı.</li>
       </ul>
 
       <h2>Üçüncü taraf bileşenler</h2>
@@ -461,22 +457,31 @@
         var I = window.tlabI18n;
         if (!I) return;
         var main = document.querySelector("main");
-        var DOORS = { "son-koy-manager": "son-kasaba" };
-        /** Every game in the catalogue gets its door. */
+        var BOOKS = { "son-koy-manager": "son-kasaba" };
+        function book(slug, name) {
+          var face = document.createElement("img");
+          if (name) face.className = name;
+          face.src = "/brand/kitap/" + (BOOKS[slug] || slug) + "-480.webp";
+          face.alt = "";
+          face.width = 480;
+          face.height = 706;
+          face.decoding = "async";
+          return face;
+        }
+        /** Every game in the catalogue gets its book. */
         function faces() {
           main.querySelectorAll('li > a:first-child[href^="/oyna/"], li > a:first-child[href="/cete-savaslari"]').forEach(function (link) {
             var slug = link.getAttribute("href").split("/").pop();
-            var face = document.createElement("img");
-            face.className = "face";
-            face.src = "/brand/kapi/" + (DOORS[slug] || slug) + "-640.webp";
-            face.alt = "";
-            face.width = face.height = 640;
+            var face = book(slug, "face");
             face.loading = "lazy";
-            face.decoding = "async";
             link.parentNode.insertBefore(face, link);
             link.parentNode.className = "has-face";
           });
         }
+        var row = document.getElementById("raf");
+        main.querySelectorAll(".catalog > li").forEach(function (game) {
+          row.appendChild(book(game.getAttribute("data-game")));
+        });
         faces();
         var original = main.innerHTML;
         var title = document.title;

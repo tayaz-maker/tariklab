@@ -20,14 +20,14 @@ export type GameCategory = "strategy" | "life" | "dossier" | "tabletop";
  * readable first choice without filtering or hiding any playable game.
  */
 export const GAME_CATEGORIES: ReadonlyArray<{ id: GameCategory; slugs: readonly string[] }> = [
-  // Territory, turf and state power: you grow and hold something on a map.
-  { id: "strategy", slugs: ["cete-savaslari", "hanedanian", "racon", "fetret", "bukucu", "tc-sim-devlet", "esik"] },
-  // One life, one building, one village, one hundred days: running people over time.
-  { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "addicted", "son-kasaba", "son-100-gun"] },
+  // A throne, a gang, a dynasty, a neighbourhood, a village: you hold something together and answer for it.
+  { id: "strategy", slugs: ["fetret", "cete-savaslari", "hanedanian", "racon", "son-kasaba", "bukucu", "tc-sim-devlet"] },
+  // One life among neighbours.
+  { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "addicted", "son-100-gun"] },
   // Read the record, connect the evidence, decide.
   { id: "dossier", slugs: ["kayip-telefon", "ihtilal"] },
-  // Short table sessions: the two card duels and the four classic board and puzzle games.
-  { id: "tabletop", slugs: ["veto-h", "gett-oh", "satranc", "amiral-batti", "peg-solitaire", "labirent"] },
+  // Short table sessions: card duels, board and puzzle games.
+  { id: "tabletop", slugs: ["veto-h", "gett-oh", "satranc", "amiral-batti", "peg-solitaire", "labirent", "esik"] },
 ];
 
 export const HTML5_SLUGS = [

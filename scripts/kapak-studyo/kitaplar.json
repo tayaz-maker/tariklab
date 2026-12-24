@@ -1,0 +1,12 @@
+{
+ "fetret": {"baslik": ["FETRET"], "alt": "1402–1413", "boy": 31, "deri": "5a0b25", "yazi": ["f9e7b4", "c98d36"], "altyazi": "e2b566", "cerceve": "cf9a48"},
+ "cete-savaslari": {"baslik": ["Çete", "Savaşları"], "alt": "İstanbul", "boy": 26, "deri": "0a1f42", "yazi": ["ffffff", "a9e6e4"], "altyazi": "2fe3cb", "cerceve": "1fc9b6"},
+ "hanedanian": {"baslik": ["HANEDANIAN"], "alt": "Kurultay", "boy": 17.4, "ust": 38.5, "deri": "561748", "yazi": ["fff3d2", "e9c481"], "altyazi": "f0a63a", "cerceve": "dd8a2c", "kilim": ["c8342c", "f0b23e", "fbeecb"]},
+ "racon": {"baslik": ["Racon"], "alt": "Manager", "boy": 34, "deri": "2f1b50", "yazi": ["fff4da", "f3cd86"], "altyazi": "f5b43f", "cerceve": "e0a03a"},
+ "son-kasaba": {"baslik": ["SON KÖY"], "alt": "Manager", "boy": 25.6, "deri": "114db0", "yazi": ["ffffff", "dbe7f7"], "altyazi": "ffffff", "cerceve": "f4f8ff"},
+ "social-engine": {"baslik": ["SOCIAL", "ENGINE"], "alt": "Daramcık", "boy": 24.5, "deri": "331f80", "yazi": ["ffd640", "ff9440", "ff4f8b", "b43a9c"], "altyazi": "3fd8c6", "cerceve": "ff7a5c"},
+ "tc-sim": {"baslik": ["TC SIM"], "alt": "Klasik", "boy": 32, "deri": "0c4f4c", "yazi": ["fde6b6", "dfa54c"], "altyazi": "ef4a4a", "cerceve": "e3b062"},
+ "tc-sim-boardworld": {"baslik": ["TC SIM"], "alt": "Boardworld", "boy": 32, "deri": "135a78", "yazi": ["fffaea", "f0dba8"], "altyazi": "f3ad42", "cerceve": "bfe6ea"},
+ "apartman": {"baslik": ["Apartman"], "alt": "No. 16", "boy": 24.6, "deri": "0d5238", "yazi": ["fff3d6", "d8ae60"], "altyazi": "e9c98a", "cerceve": "c99b4e"},
+ "addicted": {"baslik": ["ADDICTED"], "alt": "18+", "boy": 23.4, "deri": "2c1468", "yazi": ["f6f0ff", "a67cff"], "altyazi": "ff62b8", "cerceve": "8d62f2"}
+}
