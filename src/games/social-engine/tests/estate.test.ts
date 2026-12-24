@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
+import { rentCap } from "../sim/prices.ts";
 import { DAY, TPM, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2 } from "../core/money.ts";
 import { createWorld } from "../sim/create.ts";
@@ -21,7 +22,7 @@ import { LEASE, TENANTS } from "../world/tenancy.ts";
 import { CRAFTS, DISHES } from "../world/orders.ts";
 import { homeOfTier, venueAt } from "../world/map.ts";
 import {
-  RENT_CAP, YIELD, askLandlady, askedRent, begin, condOf, costNow, costOf, evict, faultsAt, letWhy, lookAt, mend, offer, propOf, raiseRent, rentOf, sign, stateOf, valueOf, warn, warnStairs, worthOf,
+  YIELD, askLandlady, askedRent, begin, condOf, costNow, costOf, evict, faultsAt, letWhy, lookAt, mend, offer, propOf, raiseRent, rentOf, sign, stateOf, valueOf, warn, warnStairs, worthOf,
 } from "../sim/estate.ts";
 import { answerOrder, callCleaner, cleanUp, dirtOf, handIn, openCraft, orderFood, pleases, sitDown } from "../sim/orders.ts";
 
@@ -250,8 +251,9 @@ test("the year is up: the ceiling holds, and whoever is spared thinks better of 
   let_(w, "daire1");
   const t = propOf(p, "daire1")!.tenant!,
     rent = t.rent;
+  const cap = rentCap(minuteOf(w));
   raiseRent(w, "daire1", 100);
-  assert.ok(t.rent > rent && t.rent <= Math.round((rent * (1 + RENT_CAP)) / 10) * 10);
+  assert.ok(t.rent > rent && t.rent <= Math.round((rent * (1 + cap)) / 10) * 10);
   const mood = t.mood;
   raiseRent(w, "daire1", 0);
   assert.ok(t.mood > mood);
@@ -263,7 +265,7 @@ test("the year is up: the ceiling holds, and whoever is spared thinks better of 
   assert.ok(q, "a question about the rent");
   const now = t.rent;
   assert.match(answer(w, q.id, "50"), /Kira/);
-  assert.ok(t.rent > now && t.rent < now * (1 + RENT_CAP));
+  assert.ok(t.rent > now && t.rent < now * (1 + cap));
 });
 
 test("what breaks costs more by the week, spoils the place, and is mended by a man or by hand", () => {

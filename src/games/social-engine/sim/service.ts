@@ -6,6 +6,7 @@ import type { Service, World } from "../core/types.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf, clockText } from "../core/time.ts";
 import { hash, hashStr, pick2, rnd2 } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
+import { levelIn, monthNo } from "../core/prices.ts";
 import { atTime } from "../core/suffix.ts";
 import { BARRACKS, BUNKS, IN_MONTHS, PAID, PRICE } from "../world/barracks.ts";
 import { schoolOf } from "../world/schools.ts";
@@ -40,17 +41,21 @@ export function serviceAtStart(w: World): void {
     a.due = m + (40 + Math.floor(hash(w.seed, 1111, 41) * 70) + Math.max(0, 20 - p.bio.age) * 365) * DAY;
   }
 }
-const ageNow = (w: World): number => w.player.bio.age + Math.floor(dayOf(minuteOf(w)) / 365);
+const ageNow = (w: World): number => (w.player.bio.born === undefined ? w.player.bio.age + Math.floor(dayOf(minuteOf(w)) / 365) : Math.floor((minuteOf(w) - w.player.bio.born) / (365 * DAY)));
 const ymd = (m: number): string => {
   const q = dateOf(m);
   return `${q.y}-${String(q.mo).padStart(2, "0")}-${String(q.d).padStart(2, "0")}`;
 };
 const NEW_LAW = "2019-06-26";
-/** What paying one's way costs on a day, or 0 if that cannot be done. */
+/** What paying one's way costs on a day, or 0 if that cannot be done. The table is in the lira of its own days; past its end the sum goes
+ *  up with everything else, twice a year. */
 export function price(w: World, at = minuteOf(w)): number {
   const day = ymd(at),
-    lira = PRICE.filter(([from]) => from <= day).at(-1)?.[1] ?? 0;
-  return lira && (day >= NEW_LAW || ageNow(w) >= 25) ? lira : 0;
+    [from, lira] = PRICE.filter(([q]) => q <= day).at(-1) ?? ["", 0],
+    half = (q: string): number => (Number(q.slice(0, 4)) - 2018) * 12 + (Number(q.slice(5, 7)) > 6 ? 6 : 0),
+    now = levelIn(monthNo(at));
+  if (!lira || (day < NEW_LAW && ageNow(w) < 25)) return 0;
+  return r2((lira * (day > PRICE.at(-1)![0] ? levelIn(half(day)) / levelIn(half(from)) : 1)) / now);
 }
 /** In words, as people say it. */
 const long = (days: number): string => (days > 200 ? "On iki ay" : days > 100 ? "Altı ay" : days > 25 ? "Bir ay" : "Yirmi bir gün");

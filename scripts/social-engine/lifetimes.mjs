@@ -4,6 +4,10 @@
 //   node --experimental-strip-types scripts/social-engine/lifetimes.mjs [seeds=4] [years=45] [paths=gunluk,maasli,esnaf,aile] [first=1] [out=lives.jsonl]
 //
 // One line a life: the path, the seed, and for every year [age, worth, health, spirits, names in the doctor's book, questions, days on a ward].
+//
+// The path "kusak" is three lives one after another in one street: the first hands the keys over at sixty-two, the second dies in their own
+// time, the third goes on to theirs; every estate is added up, and a month is lived once in ten years. One line a street: for each life the
+// age it ended at and how, what there was, and what became of it; at the end how many live there, how old they are, and how long the save is.
 import { appendFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -20,7 +24,11 @@ const { createWorld } = await at("sim/create.ts"),
   { netWorth } = await at("sim/finance.ts"),
   { handOver } = await at("sim/routine.ts"),
   { encodeSave } = await at("sim/save.ts"),
-  { POSTS } = await at("world/jobs.ts");
+  { POSTS } = await at("world/jobs.ts"),
+  { WOMEN } = await at("world/people.ts"),
+  { makeKid } = await at("sim/child.ts"),
+  { estateOf, handWhy, inherit, shareOf } = await at("sim/heir.ts"),
+  { decodeSave } = await at("sim/save.ts");
 
 const [seeds = 4, years = 45, paths = "gunluk,maasli,esnaf,aile", first = 1, out = "lives.jsonl"] = process.argv.slice(2);
 
@@ -80,7 +88,76 @@ function born(path, seed) {
   }
   return w;
 }
-for (const path of paths.split(",")) for (let seed = Number(first); seed < Number(first) + Number(seeds); seed++) {
+/** Three lives in one street, and what they leave each other. */
+function dynasty(seed) {
+  const t0 = Date.now(),
+    YEAR = 365 * DAY,
+    lives = [];
+  let w = born("aile", seed),
+    worst = 0;
+  for (let g = 0; g < 3; g++) {
+    const p = w.player,
+      she = p.bio.sex === "k";
+    if (g) {
+      // a post, somebody of about their age, and a child in the third year of it
+      p.routine.quiet = ["selam", "mesaj", "para", "saglik", "is", "aile"];
+      p.routine.invite = "git";
+      hire(w, POSTS[(seed + g) % 6], 0, false);
+      p.routine.work.k = "isim";
+      const mate = [...w.npcs].filter((n) => WOMEN.has(n.id) !== she).sort((a, b) => Math.abs(a.age - ageOf(w)) - Math.abs(b.age - ageOf(w)))[0];
+      Object.assign(p.love, { who: mate.id, stage: 4, since: minuteOf(w), huzur: 74, wantKids: false });
+      p.love.es = newSpouse(w, mate, minuteOf(w));
+    }
+    p.love.kids = [0, 1].slice(0, 1 + ((seed + g) % 2)).map((i) => Object.assign(makeKid(w, minuteOf(w) - Math.round((0.4 + i * 3) * YEAR), p.love.who, `${["Defne", "Ege", "Nehir", "Poyraz"][(g * 2 + i) % 4]}`), { care: "nine", next: minuteOf(w) + DAY }));
+    const from = ageOf(w);
+    let stuck = 0,
+      y = 0,
+      by = "";
+    while (!w.over && stuck < 80) {
+      if (g === 0 && ageOf(w) >= 62 && !handWhy(w, 0)) {
+        by = "devir";
+        break;
+      }
+      const no = passWhy(w) ?? yearWhy(w),
+        to = passTo(w, no ? "ay" : "yil"),
+        pass = beginPass(w, to, !no);
+      if (no) stuck++;
+      else if (y++ % 10) {
+        pass.paper.from = minuteOf(w);
+        pass.from = minuteOf(w) - 30 * DAY;
+        pass.purse = { emanet: 1500, paket: 700, yemek: -170, kahve: -160, ikram: -80 };
+      }
+      while (minuteOf(w) < to && !w.over) if (passMinute(w, pass).length) {
+        if (w.player.career.at) {
+          momentView(w);
+          momentAct(w, quietWay(w));
+        }
+        w.fight = null;
+        resumePass(w, pass);
+      }
+      endPass(w);
+    }
+    const e = estateOf(w),
+      how = by || (e.net > 0 ? "kalsin" : "ret"),
+      s = shareOf(w, how, e),
+      things = s.take.reduce((v, id) => v + e.goods.find((q) => q.id === id).v, 0);
+    if (how !== "ret") worst = Math.max(worst, Math.abs(s.share * e.kids + (e.mate ? e.net * 0.25 : 0) - e.net), Math.abs(things + s.cash + s.tax - s.share));
+    lives.push({ name: w.player.name, from, to: ageOf(w), how: w.over ? "öldü" : by || `kaldı: ${passWhy(w) ?? yearWhy(w)}`, net: Math.round(e.net), share: Math.round(s.share), tax: Math.round(s.tax), kids: e.kids });
+    if (!w.over && !by) break;
+    if (g === 2) break;
+    inherit(w, 0, how);
+    w = decodeSave(encodeSave(w));
+    for (let i = 0; i < DAY * TPM; i++) step(w);
+  }
+  const ages = w.npcs.map((n) => n.age);
+  return { path: "kusak", seed, secs: Math.round((Date.now() - t0) / 1000), lives, off: worst, people: w.npcs.length, oldest: Math.max(...ages), mean: Math.round(ages.reduce((a, b) => a + b, 0) / ages.length), changed: w.npcs.filter((n) => n.gen).length, wed: Object.keys(w.folk?.pairs ?? {}).length / 2, size: encodeSave(w).length, year: 2017 + Math.floor(minuteOf(w) / YEAR) };
+}
+if (paths.split(",").includes("kusak")) for (let seed = Number(first); seed < Number(first) + Number(seeds); seed++) {
+  const line = dynasty(seed);
+  appendFileSync(out, `${JSON.stringify(line)}\n`);
+  console.log(`kusak ${seed}: ${line.lives.map((q) => `${q.name} ${q.from}→${q.to} ${q.how} ₺${q.net}`).join(" · ")} · ${line.year}, ${line.people} kişi, ${line.changed} kapı değişti, ${line.secs} s`);
+}
+for (const path of paths.split(",").filter((q) => q !== "kusak")) for (let seed = Number(first); seed < Number(first) + Number(seeds); seed++) {
   const t0 = Date.now(),
     w = born(path, seed),
     p = w.player,

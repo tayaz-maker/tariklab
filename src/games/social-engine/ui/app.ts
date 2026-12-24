@@ -1,8 +1,8 @@
 import type { World } from "../core/types.ts";
 import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/goals.ts";
 import { DAY, DAY_NAMES, START_MIN, TPM, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { count, r2, tl, tlShort } from "../core/money.ts";
-import { PENSION, ageOf } from "../sim/career.ts";
+import { amountOf, count, r2, tl, tlShort, typed as ofToday } from "../core/money.ts";
+import { PENSION, ageOf, ownToAnswer } from "../sim/career.ts";
 import { LEVELS } from "../world/schools.ts";
 import { serviceAtStart } from "../sim/service.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
@@ -41,7 +41,9 @@ import { ware } from "./wares.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./decor.ts";
 import { atShop, handsOn, shopName, stepOut, tend } from "../sim/shop.ts";
 import { atHome, stepClear } from "../sim/house.ts";
-import { OLD_SAVE, listSlots, readSlot, setAside, slotState } from "../sim/save.ts";
+import { OLD_SAVE, decodeSave, encodeSave, listSlots, readSlot, setAside, slotState } from "../sim/save.ts";
+import { endPage, heirPress, tablePage } from "./heir.ts";
+import { bornAs } from "../sim/comers.ts";
 import { NO_ROOM, atStake, damaged, fromFile, heldOnly, keep, openable, store, toFile } from "./keep.ts";
 import { BIO } from "../world/lines.ts";
 import { brawlPose, createRenderer, type View } from "../render/renderer.ts";
@@ -52,7 +54,7 @@ import { createAudio } from "./audio.ts";
 import { FACE, LADY, type Mood, drawFace, faceLook, portrait } from "../render/folk.ts";
 import { createFeel } from "./feel.ts";
 import { MOVE_LABELS, fightAct, fightClose, fightMoves, moveChance, startFight, type Move } from "../sim/fight.ts";
-import { STORY_NAMES, STORY_PEOPLE, epilogue, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
+import { STORY_NAMES, STORY_PEOPLE, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
 import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, learnPerk, levelNeed, perkBlock } from "../sim/rpg.ts";
 import { esc } from "./esc.ts";
 
@@ -140,7 +142,11 @@ let fightSeen = { round: -1, hp: 0, foe: 0, dealt: 0, taken: 0 };
 let lastAutosaveHour = -1;
 /** Rough language (18+) is off unless the player turned it on. */
 const HARSH_KEY = "tariklab.social-engine.harsh";
-setHarsh(store.getItem(HARSH_KEY) === "1");
+whenHere(
+  () => setHarsh(store.getItem(HARSH_KEY) === "1"),
+  () => undefined,
+  () => undefined,
+);
 const errors: string[] = [];
 const drawMs: number[] = [];
 const floats: { text: string; x: number; y: number; born: number; col: string; size?: number }[] = [];
@@ -912,7 +918,7 @@ function hud(w: World, now: number): void {
   // something has come up at work, or somebody is asking the questions; while the character lives by the routine, small things are theirs
   else if (p.career.at && !panel && !w.convo && !(p.routine.on && leftToThem(p.routine.quiet, p.career.at))) openPanel("mesai");
   else if (!p.bio.sex && !w.over && !panel && !w.convo && !run && !photo) openPanel("kimlik");
-  else if (w.over && !w.fight && panel !== "over" && panel !== "send" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
+  else if (w.over && !w.fight && panel !== "over" && panel !== "send" && panel !== "miras" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
 
@@ -964,7 +970,7 @@ function openShopBook(): void {
 }
 
 /** Whether what has come up is one of those the character has been told to see to alone. */
-const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && at.id !== "dugun" && at.id !== "sir" && !/:(isim|izin|okul|yol|velayet)$/.test(at.what ?? "") : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
+const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && !ownToAnswer(at) : at.k === "para" ? quiet.includes("para") && !ownToAnswer(at) : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
@@ -1025,8 +1031,9 @@ const mapMarks = (w: World): Mark[] => {
   for (const [id, until] of Object.entries(w.player.phone.seen)) {
     const n = w.npcs.find((q) => q.id === id);
     if (!n || until <= minuteOf(w) || n.hidden) continue;
-    let pic = faces.get(id);
-    if (!pic) faces.set(id, (pic = portrait(faceLook(id, n.look)).canvas()));
+    const key = `${id}|${Object.values(n.look).join()}`;
+    let pic = faces.get(key);
+    if (!pic) faces.set(key, (pic = portrait(faceLook(id, n.look)).canvas()));
     out.push({ x: n.x, y: n.y, col: "#5fd07a", pic });
   }
   for (const c of w.player.cars) if (!c.towed && c.id !== w.player.on) out.push({ x: c.x, y: c.y, col: "#4fe3e0", pic: iconCanvas("arac") });
@@ -1374,23 +1381,10 @@ function whoIs(w: World, sex: "k" | "e"): void {
   closePanel();
 }
 /** A life in figures, for the page that closes it: what there was none of is said in words. */
-function balance(w: World): string {
+function balance(w: World, left: number): string {
   const met = Object.keys(w.player.met).length,
-    errands = w.player.done.errand ?? 0,
-    left = netWorth(w);
+    errands = w.player.done.errand ?? 0;
   return `${met ? `${count(met)} komşu tanıdı` : "Kimseyle tanışmadı"}, ${errands ? `${count(errands)} emanet taşıdı` : "kimsenin emanetini taşımadı"}. ${left > 0 ? `Geride ${tl(left)} bıraktı.` : left < 0 ? `Geride ${tl(-left)} borç bıraktı.` : "Geride beş kuruş bırakmadı."}`;
-}
-
-/** Who inherits, by the shares the civil code gives a spouse and children. */
-function heirs(w: World): string {
-  const l = w.player.love,
-    spouse = l.stage === 4 ? w.npcs.find((n) => n.id === l.who)!.title : "",
-    kids = l.kids.map((k) => k.name).join(", ");
-  if (netWorth(w) <= 0) return netWorth(w) < 0 ? "Bölüşülecek bir şey kalmadı; borcu mirasçıları reddetti." : "Geride bölüşülecek bir şey kalmadı.";
-  if (spouse && kids) return `Mirasın dörtte biri eşi ${dative(spouse)}, dörtte üçü çocuklarına (${kids}) kaldı.`;
-  if (kids) return `Mirasın tamamı çocuklarına (${kids}) kaldı.`;
-  if (spouse) return `Çocuğu yoktu; mirasın yarısı eşi ${dative(spouse)}, yarısı memleketteki ailesine kaldı.`;
-  return "Eşi ve çocuğu yoktu; mirası memleketteki ailesine kaldı.";
 }
 
 /** What the last try in the skill tree said. */
@@ -1404,9 +1398,6 @@ function openService(id: string, msg = ""): void {
   if (id === "canta" || id === "hayat") openPanel("journal", id === "canta" ? "bag" : "life");
   else openPanel("svc");
 }
-/** "1.250,50", "1250.5" and "1250,5" all mean the same amount. */
-const parseAmount = (text: string): number => Number(text.includes(",") ? text.replace(/\./g, "").replace(",", ".") : text);
-
 /** A counter laid out from its plain description, and whether it has a box to type an amount into. */
 function counterPage(w: World): [string, boolean] {
   const v = serviceView(w, svc.id),
@@ -1463,7 +1454,7 @@ function book(w: World, tab: string): string {
     const origin = ORIGINS.find((o) => o.id === p.bio.origin)!,
       left = p.bio.sex ? `${p.bio.sex === "k" ? "Kadın" : "Erkek"} · ` : "",
       faith = FAITHS.find(([id]) => id === p.bio.faith)![1],
-      born = dateOf(0).y - p.bio.age,
+      born = p.bio.born === undefined ? dateOf(0).y - p.bio.age : dateOf(p.bio.born).y,
       traits = r.traits.map((id) => TRAITS.find((t) => t.id === id)?.label ?? id).join(", ");
     body = `<h2>${esc(p.name)}</h2><p>${left}${esc(origin.label)} · ${esc(LEVELS[p.school.level])} · ${ageOf(w)} yaşında (${born} doğumlu) · ${esc(faith)} · ${esc(traits || "huyu yok")}</p>
       <div class="sheet-lvl"><b>Seviye ${r.level}</b><span class="bar"><i style="transform:scaleX(${((r.xp) / levelNeed(r.level)).toFixed(3)})"></i></span><em>${Math.floor(r.xp)}/${levelNeed(r.level)} deneyim${r.points ? ` · <button data-tab="skills" class="link">${r.points} yetenek puanın var</button>` : ""}</em></div>
@@ -1484,7 +1475,7 @@ function book(w: World, tab: string): string {
         const after = aimShort(w, n),
           kept = memoryShort(n, minuteOf(w)),
           mine = handOf(p, n.id);
-        return `<div class="item who">${faceTag(w, n.id)}<div><b>${esc(n.title)}</b><em>${bondWord(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında${mine ? " · senin adamın" : ""}</span>${after || kept ? `<p class="tags">${after ? `<i>${esc(after)}</i>` : ""}${kept ? `<i class="${kept.good ? "good" : "bad"}">${esc(kept.text)}</i>` : ""}</p>` : ""}${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div></div>`;
+        return `<div class="item who">${faceTag(w, n.id)}<div><b>${esc(n.title)}</b><em>${bondWord(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında${mine ? " · senin adamın" : ""}${n.gen ? ` · ${esc(bornAs(n))}` : ""}</span>${after || kept ? `<p class="tags">${after ? `<i>${esc(after)}</i>` : ""}${kept ? `<i class="${kept.good ? "good" : "bad"}">${esc(kept.text)}</i>` : ""}</p>` : ""}${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div></div>`;
       })
       .join("");
     const said = w.talk.list.filter((q) => q.who === "sen" && w.talk.heard.includes(q.id) && !q.k.startsWith("akla")).slice(-3).reverse();
@@ -1512,12 +1503,10 @@ function openPanel(name: string, tab = "goals"): void {
   el.toggleAttribute("data-again", again);
   el.hidden = false;
   if (name === "over") {
-    el.innerHTML = `<div class="sheet card intro"><p class="eyebrow">Hayat bitti</p><h2>${esc(w.player.name)}</h2><p>${esc(w.over ?? "")}</p>
-      <p>${esc(balance(w))}</p>
-      <p>${esc(heirs(w))}</p>
-      ${epilogue(w.player).map(([who, line]) => `<p class="epi"><b>${esc(who)}</b> ${esc(line)}</p>`).join("")}
-      ${/aşırı doz/.test(w.over ?? "") ? `<p class="note">Bu bir oyun. Gerçek hayatta yardım var ve işe yarıyor: acil durumda <b>112</b>, danışmak için <b>115 YEDAM</b> (Yeşilay).</p>` : ""}
-      <div class="menu"><button class="primary" data-a="share">${icon("paylas", 1.25)} Bu ömrü paylaş</button><button data-a="quit">Ana menü</button></div></div>`;
+    el.innerHTML = endPage(w, (left) => balance(w, left));
+    return;
+  } else if (name === "miras") {
+    el.innerHTML = tablePage(w);
     return;
   } else if (name === "send") {
     el.innerHTML = sendPage();
@@ -1637,9 +1626,11 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Aile, ev arkadaşı, düğün</h3><p>Geldiğin yerde annen, baban ve bir kardeşin var. Pazar akşamları ve bayram arifesinde telefon çalar; açmazsan geriye bir mesaj ve biraz kırgınlık kalır. Telefondaki <b>Aile</b> sayfasından sen ararsın, para yollarsın, birkaç günlüğüne memlekete gider ya da onları çağırırsın; evde gördüğünün yanına git, konuş. Kira ağır geliyorsa aynı sayfadan bir ev arkadaşı bulursun. Nişanlanınca düğün defteri açılır: aileler tanışır, kız istenir, nişan, kına, düğün; ya da kimseye söylemeden nikâh dairesine gidersin. Evlenince cüzdanlar birleşir ya da ayrı durur. Eşinin de işi, maaşı ve söylemediği bir şeyi vardır.</p>
       <h3>Çocuk</h3><p>Evlilikte iki çizgi görünürse dokuz ay sürer; hastanede bir form uzatırlar, adını sen koyarsın. Telefondaki <b>Aile</b>, <b>Çocuk</b> sayfasında keyfi, sana yakınlığı, okulu ve aylık masrafı durur; gündüz kimin bakacağını, okulunu ve kursunu oradan seçersin. Yanına git: konuş, oyna, kitap oku, ders çalıştır ya da elinden tutup parka çıkar. Elinden tutarken arabaya binilmez, karanlık iş yapılmaz. Yanında olduğun günler birikir: neşesi, notu ve sana ne anlattığı buna göre değişir. Ayrılırsanız hâkim kimde kalacağını yazar. On sekizinde bavulu kendisi hazırlar.</p>
       <h3>Beden ve yıllar</h3><p>Yaşın işler: kırkından sonra saçın ağarır, altmışından sonra bacakların yavaşlar. Bedenin bir akşam bir şey söylerse dinle; adı konmayan hastalık hızlı ilerler. Çarşı Sokağı'ndaki <b>Köşe Han</b>'ın girişinde doktor, ikinci katında dişçi, üçüncü katında Nilgün Hanım oturur; muayene bedavadır. Adı konan hastalık her ay ilaç, üç ayda bir kontrol ister: günü ajandanda yazar, düzenini yaşarken kontrole kendin gidersin. Hâlin Defter'in <b>Hayat</b> sayfasında, <b>Beden</b> altında durur.</p>
+      <h3>Para ve yıllar</h3><p>Fiyatlar yıl boyunca artar; asgari ücret ve maaşlar ocakta değişir. Cebinde ya da vadesiz hesapta duran para yerinde sayar, aldığı şey azalır: vadeli hesap, altın, döviz ve ev bunun için var. Kiranın yılı dolmadan on gün önce Şükran Hanım yeni kirayı söyler, kanunun tavanı yanında yazar. Ödersin, pazarlık edersin ya da kanunda durursun; kanunda durana "ev bana lazım" dendiği de, mahkemeye gidildiği de olur. Yılın ne zaman dolduğu ajandanda, fiyatların nereye gittiği Defter'in <b>Hayat</b> sayfasında, <b>Hayat pahalılığı</b> altında durur.</p>
+      <h3>Ömrün sonu ve sonrası</h3><p>Kimse yalnız yaşından yetmiş dördünden önce gitmez; bakılan beden doksanı görür. Son mevsim haber verir. Hayat bitince çocuklarından biriyle sürdürürsün: aynı sokak, aynı ev, senden kalan mal ve borç. Mirası olduğu gibi alır, sattırıp bölüştürür ya da reddedersin; iyi adının yarısı, dargınlığının tamamı geçer. Daha erken bırakmak istersen, ellinden sonra Telefon › Aile › Çocuk sayfasında <b>Anahtarı ona ver</b> dersin: sen memlekete dönersin, sıra ona geçer. Defter'in <b>Hayat</b> sayfasında soyağacın durur.</p>
       <h3>Selvili</h3><p>Caminin ötesinde, tramvayın son iki durağında Selvili var: salı günleri pazar kurulur, Çifte Hamam her gün açıktır, muhtarlık hafta içi dertlere bakar, akşamları halı sahada maç olur. Pazardan ya da bakkaldan haftalık erzak alıp evde ocağın başında <b>E</b> ile yemek pişirirsen lokantanın yarı fiyatına doyarsın.</p>
-      <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
-      <h3>Komşular</h3><p>Herkesin bir derdi, bir niyeti var; ahbap olunca "Aklın bir yerde. Hayırdır?" diye sor. Para, araya girmek ya da bir çift laf işe yarar. Yaptığını görenler anlatır, duyanlar da anlatır: adın böyle yayılır. Hakkında kötü bir laf dolaşıyorsa birine doğrusunu anlat, o da başkasına anlatsın.</p>
+      <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(w.player.home.rent || RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
+      <h3>Komşular</h3><p>Herkesin bir derdi, bir niyeti var; ahbap olunca "Aklın bir yerde. Hayırdır?" diye sor. Para, araya girmek ya da bir çift laf işe yarar. Yaptığını görenler anlatır, duyanlar da anlatır: adın böyle yayılır. Hakkında kötü bir laf dolaşıyorsa birine doğrusunu anlat, o da başkasına anlatsın. Onlar da yaşlanır, evlenir, taşınır, ölür; yerine gelenin adı ne olursa olsun mahalle dükkânın lakabını, zilin adını söylemeye devam eder.</p>
       <h3>Tayfa ve bölgeler</h3><p>Mahalle dört bölge: Çarşı, Rıhtım, Değirmenaltı, Selvili. Hangisinin kimde olduğu haritada renkle, sokakta köşedeki işaretle belli olur. Racon 10 ya da itibar 40 olunca ahbabın olan birine "Benimle çalışır mısın?" diyebilirsin. Telefondaki <b>Tayfa</b> uygulamasından nöbet, tahsilat ya da baskı görevi verirsin. Cuma haftalık, cumartesi zarf günüdür. Bölgeni kollamak az kazandırır ama seni sevdirir; haraca bağlamak çok kazandırır, dosyanı kabartır.</p>
       <h3>Karanlık işler</h3><p><b>F</b> tuşu kimse bakmıyorken yapılanları açar: yankesicilik, tezgâhtan aşırma, kavga, gasp, haraç, mal satmak, gece dükkân soymak. Her biri iz bırakır. Tanık varsa aranırsın; yakalanırsan nezaret, duruşma ve belki hapis seni bekler. Sahaf Pasajı'ndaki avukat dosyana bakar.</p>
       <h3>Karakter</h3><p>Altı niteliğin var: <b>İrade, Beden, Zihin, Karizma, Sokak, Maske</b>. Yaptığın işle büyürler: koşmak ve yük taşımak Bedeni, sohbet ve ısmarlamak Karizmayı, banka, evrak ve kitap Zihni, alışkanlığa direnmek, kirayı vaktinde ödemek ve yatağında uyumak İradeyi, arka kapılar ve karanlık işler Sokağı, kimse fark etmeden iş çevirmek Maskeyi geliştirir. Her nitelik oyunda bir şeyi değiştirir: güçlü beden az yorulur, güçlü irade alışkanlığa geç yakalanır, maske dosyandaki delili zayıflatır.</p>
@@ -1710,6 +1701,13 @@ $("panel").addEventListener("click", (e) => {
   if (b.dataset.t) return timeButton(world, b.dataset.t);
   if (b.dataset.sex) return whoIs(world, b.dataset.sex as "k" | "e");
   if (b.dataset.w) return deskPress(world, b.dataset.w);
+  if (b.dataset.heir) {
+    const next = heirPress(world, b.dataset.heir);
+    if (next !== "sokak") return openPanel(next);
+    // somebody else's life: taken up as one that has been put away and opened again, so that nothing on the page remembers the last one
+    keep(world);
+    return begin(decodeSave(encodeSave(world))!);
+  }
   if (b.dataset.wear) {
     closetPress(world, b.dataset.wear);
     if (/^\d+$/.test(b.dataset.wear)) audio.ui.cloth();
@@ -1793,7 +1791,9 @@ $("panel").addEventListener("click", (e) => {
     svc.amount = box?.value ?? "";
     if (id.startsWith("go:")) openService(id.slice(3));
     else {
-      const said = serviceAct(world, svc.id, id, parseAmount(svc.amount));
+      // lira are typed in the lira of the day; dollars, grams and shares are what they are
+      const inLira = serviceView(world, svc.id).groups.some((g) => g.actions.some((q) => q.id === id && q.amount === "TL")),
+        said = serviceAct(world, svc.id, id, inLira ? ofToday(amountOf(svc.amount)) : amountOf(svc.amount));
       const now = performance.now(),
         diff = world.player.money - money;
       if (diff) floats.push({ text: `${diff > 0 ? "+" : "−"}${tl(Math.abs(diff))}`, x: world.player.x, y: world.player.y, born: now, col: diff > 0 ? "#9be7a8" : "#ffd27a" });

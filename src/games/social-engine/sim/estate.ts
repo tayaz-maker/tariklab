@@ -2,7 +2,8 @@
 // about, what breaks and who mends it, and what can be made of it. The deeds themselves are bought and sold in life.ts.
 import type { Npc, Player, Property, World } from "../core/types.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { r2, tl } from "../core/money.ts";
+import { num, priced, q25, r2, tl } from "../core/money.ts";
+import { level } from "../core/prices.ts";
 import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
 import { genitive } from "../core/suffix.ts";
 import { DEEDS, DOOR_OF, FAULTS, WALL_INK, FLOOR_INK, WORKS } from "../world/lease.ts";
@@ -18,14 +19,18 @@ import { chanceOf } from "./story.ts";
 import { watch } from "./routine.ts";
 import { sender, text } from "./phone.ts";
 import type { View, WayOut } from "./career.ts";
+import { rentCap } from "./prices.ts";
 
 /** A month's rent on a place, as a share of what it is worth, when it is asked for at the going rate. */
 export const YIELD = 0.0042;
-/** How much a rent may be raised when a year is up: the law's ceiling. (D6 hangs it on the years.) */
-export const RENT_CAP = 0.1;
+/** A rent is a round number. */
+const whole = (n: number): number => (level() === 1 ? Math.round(n / 10) * 10 : q25(n)),
+  clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 /** Letting costs the agent's month; ending it out of turn costs the tenant's removal. */
-const NOTICE = 85,
-  COURT = 650;
+export const NOTICE = 85,
+  /** For the stairs, before the drill. */
+  CHOCOLATE = 35;
+const COURT = 650;
 
 const npcOf = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
 export const tenantKind = (id: string): TenantKind => TENANTS.find((q) => q.id === id) ?? TENANTS[0];
@@ -53,7 +58,7 @@ export const worthOf = (w: World, base: number, cond: number, done: Record<strin
   Math.round((base * w.eco.emlak * (0.84 + (0.16 * cond) / 100) * (1 + Object.keys(done).reduce((v, k) => v + (WORKS[k]?.worth ?? 0), 0) / 100)) / 500) * 500;
 export const valueOf = (w: World, p: Property): number => worthOf(w, p.base, condOf(p), p.done);
 /** What the street would pay for it by the month. */
-export const rentOf = (w: World, p: Property): number => Math.round((valueOf(w, p) * YIELD) / 10) * 10;
+export const rentOf = (w: World, p: Property): number => whole(valueOf(w, p) * YIELD);
 export const propOf = (p: Player, id: string): Property | undefined => p.props.find((q) => q.id === id);
 /** The larger the place, the more of everything it takes. */
 const sizeOf = (p: Property): number => (p.kind !== "daire" ? 1.25 : p.base < 250000 ? 0.85 : p.base < 330000 ? 1 : p.base < 500000 ? 1.35 : 1.8);
@@ -90,7 +95,7 @@ export function offer(w: World, id: string, ask: number): string {
   q.f = { ...q.f, ilan: dayOf(minuteOf(w)) };
   return `${was ? "İlan değişti" : "Nevzat ilanı cama astı"}: ayda ${tl(askedRent(w, q))}. ${q.ask > 112 ? "\"Bakan olur,\" dedi, \"tutan bilmem.\"" : q.ask < 90 ? "\"Bu fiyata akşama kapıda kuyruk olur,\" dedi." : "\"Olur,\" dedi."}`;
 }
-export const askedRent = (w: World, q: Property): number => Math.round((rentOf(w, q) * (q.ask || 100)) / 1000) * 10;
+export const askedRent = (w: World, q: Property): number => whole((rentOf(w, q) * (q.ask || 100)) / 100);
 /** Who might come and look today. */
 function viewer(w: World, q: Property): TenantKind | null {
   const busy = new Set([...w.player.props.flatMap((x) => [x.tenant?.id ?? "", ...(x.offers ?? [])]), ...Object.keys(q.f ?? {}).filter((k) => k.startsWith("yok:")).map((k) => k.slice(4))]),
@@ -178,20 +183,48 @@ export function warn(w: World, id: string): string {
   }
   return `İhtar gitti (${t.f.ihtar}.). İkincisi dava açar.`;
 }
-/** The year is up: how much more. `by` is in hundredths of the ceiling. */
+/** What the law leaves it at after a year, and what the same walls would be let for to somebody new. */
+export function yearRent(w: World, q: Property): { law: number; market: number } {
+  return { law: whole(q.tenant!.rent * (1 + rentCap(minuteOf(w), q.kind === "daire"))), market: rentOf(w, q) };
+}
+/** The year is up: how much more. `by` is in hundredths of the ceiling; past a hundred it is what the street pays that is asked for, and the
+ *  tenant has read the law as well. */
 export function raiseRent(w: World, id: string, by: number): string {
   const q = propOf(w.player, id),
     t = q?.tenant;
   if (!q || !t) return "";
-  t.f.zam = dayOf(minuteOf(w));
+  const m = minuteOf(w),
+    was = t.rent,
+    cap = rentCap(m, q.kind === "daire"),
+    { law, market } = yearRent(w, q),
+    kind = tenantKind(t.id);
+  t.f.zam = dayOf(m);
   if (!by) {
     t.mood = Math.min(100, t.mood + 12);
     return "Kira aynı kaldı. Kiracın bunu üç kişiye anlattı; üçü de ev sahibine kızdı, kendi ev sahibine.";
   }
-  const was = t.rent;
-  t.rent = Math.round((t.rent * (1 + (RENT_CAP * by) / 100)) / 10) * 10;
+  if (by > 100) {
+    const ask = whole(law + (market - law) * 0.7),
+      yes = rnd2(w) < clamp(0.32 + (t.mood - 50) / 160 + (kind.pay - 0.8) * 0.6 - (ask / law - 1) * 0.3, 0.05, 0.85);
+    t.rent = yes ? ask : law;
+    t.mood = Math.max(0, t.mood - (yes ? 14 : 18));
+    return yes ? `${kind.name} uzun uzun sustu, sonra "Tamam" dedi. Kira ${tl(was)} idi, artık ${tl(ask)}. Taşınmak daha pahalıymış; onu da söyledi.` : `${kind.name} telefonunu çıkardı, kanunu buldu, yüksek sesle okudu. Kira ${tl(law)}; tavan yüzde ${num(cap * 100, 1)}. Selam bu ay yok.`;
+  }
+  t.rent = whole(was * (1 + (cap * by) / 100));
   t.mood = Math.max(0, t.mood - (by > 60 ? 9 : 3));
-  return `Kira ${tl(was)} idi, artık ${tl(t.rent)}. Kanunun tavanı yüzde ${Math.round(RENT_CAP * 100)}.`;
+  return `Kira ${tl(was)} idi, artık ${tl(t.rent)}. Kanunun tavanı yüzde ${num(cap * 100, 1)}.`;
+}
+/** Five years on, a judge may be asked what the place is worth by the month. */
+export function sueForRent(w: World, id: string): string {
+  const q = propOf(w.player, id),
+    t = q?.tenant;
+  if (!q || !t) return "";
+  if (t.f.tespit) return "Dosya bilirkişide.";
+  if (!fromPurse(w, COURT, "mahkeme")) return `Kira davası ${tl(COURT)} tutuyor.`;
+  raiseRent(w, id, 100);
+  t.f.tespit = minuteOf(w) + rint2(w, 150, 260) * DAY;
+  t.mood = Math.max(0, t.mood - 12);
+  return "Kira davası açıldı. O gelene kadar kanunun dediği artış geçerli; bilirkişi eve gelecek, balkonu sayacak.";
 }
 
 // ---- what breaks, and who mends it -------------------------------------------------------------------------------------------------------
@@ -317,7 +350,7 @@ export function warnStairs(w: World, id: string): string {
   const work = id === "ev" ? w.player.house.work : propOf(w.player, id)?.work;
   if (!work) return "Haber verecek bir gürültün yok.";
   if (work.said) return "Söyledin. Bir daha söylersen gürültü o olur.";
-  if (!fromPurse(w, 35, "ikram")) return "Bir kutu çikolata ₺35.";
+  if (!fromPurse(w, CHOCOLATE, "ikram")) return `Bir kutu çikolata ${tl(CHOCOLATE)}.`;
   work.said = 1;
   return "Kapı kapı dolaştın, bir kutu çikolata bitti. \"Haber veren ilk sensin\" dediler; matkap artık biraz daha az ses çıkaracak.";
 }
@@ -374,7 +407,7 @@ const fitting = (w: World, q: Property): Lease[] => {
     mo = dateOf(minuteOf(w)).mo;
   return LEASE.filter((x) => (x.only !== "daire" || q.kind === "daire") && (x.only !== "is" || q.kind !== "daire") && (!x.months || x.months.includes(mo)) && (x.if !== "memnun" || t.mood >= 66) && !t.f[`an:${x.id}`]);
 };
-const said = (w: World, q: Property, t: string): string => t.replaceAll("{n}", q.tenant ? tenantKind(q.tenant.id).name : "Kiracın").replaceAll("{k}", stairs(w, q.id)?.title ?? "Bir komşu");
+const said = (w: World, q: Property, t: string): string => priced(t).replaceAll("{n}", q.tenant ? tenantKind(q.tenant.id).name : "Kiracın").replaceAll("{k}", stairs(w, q.id)?.title ?? "Bir komşu");
 export function leaseView(w: World): View | null {
   const p = w.player,
     at = p.career.at,
@@ -414,7 +447,7 @@ export function leaseAct(w: World, id: string, ok: boolean): string {
     else if (y[0] === "b") {
       const n = stairs(w, q.id);
       if (n) n.rel.player = Math.max(-100, Math.min(100, (n.rel.player ?? 0) + v));
-    } else if (y[0] === "k") t.rent = Math.round((t.rent * (1 + v / 100)) / 10) * 10;
+    } else if (y[0] === "k") t.rent = whole(t.rent * (1 + v / 100));
     else if (y[0] === "i") bump(p, "itibar", v * 0.5);
     else if (y[0] === "m") bump(p, "moral", v);
     else if (y[0] === "e") p.energy = Math.max(4, p.energy + v);
@@ -463,6 +496,11 @@ function daily(w: World, q: Property, m: number, day: number): void {
     t.owed = 0;
     toBank(w, sum);
   }
+  if (t.f.tespit && m >= t.f.tespit) {
+    t.f.tespit = 0;
+    t.rent = Math.max(t.rent, whole(rentOf(w, q) * 0.88));
+    text(w, "nevzat", `Dava bitti: ${q.label} için kira ayda ${tl(t.rent)}. Bilirkişi manzarayı yarım saymış, haklı.`, { kind: "bilgi", ref: `mulk:${q.id}` });
+  }
   if (t.f.out && m >= t.f.out) return leave(w, q, "Kapıyı çekti, anahtarı saksıya koydu.");
   if (t.f.dava && m >= t.f.dava) return leave(w, q, "Mahkeme bitti; icra memuru, çilingir ve bütün apartman oradaydı.");
   if (!t.f.out && !t.f.dava) {
@@ -473,10 +511,16 @@ function daily(w: World, q: Property, m: number, day: number): void {
     }
   }
   // a year is up: the owner is asked
-  if (day - dayOf(t.since) > 0 && (day - dayOf(t.since)) % 365 === 355)
-    text(w, "nevzat", `${kind.name} (${q.label}) on gün sonra bir yılı dolduruyor. Kanunun tavanı yüzde ${Math.round(RENT_CAP * 100)}. Kira ${tl(t.rent)}, ne yapalım?`, {
-      kind: "kirazam", ref: q.id, opts: [{ id: "100", label: "Tavandan artır" }, { id: "50", label: "Yarısı kadar" }, { id: "0", label: "Kalsın" }], until: m + 9 * DAY,
+  if (day - dayOf(t.since) > 0 && (day - dayOf(t.since)) % 365 === 355) {
+    const { law, market } = yearRent(w, q),
+      far = market > law * 1.2;
+    text(w, "nevzat", `${kind.name} (${q.label}) on gün sonra bir yılı dolduruyor. Kanunun tavanı yüzde ${num(rentCap(m, q.kind === "daire") * 100, 1)}. Kira ${tl(t.rent)}${far ? `, aynısı bugün ${tl(market)} ediyor` : ""}; ne yapalım?`, {
+      kind: "kirazam", ref: q.id, opts: [
+        { id: "100", label: "Tavandan artır" }, { id: "50", label: "Yarısı kadar" }, { id: "0", label: "Kalsın" }, ...(far ? [{ id: "150", label: "Rayicini iste" }] : []),
+        ...(far && day - dayOf(t.since) > 1800 && !t.f.tespit ? [{ id: "tespit", label: `Kira davası aç · ${tl(COURT)}` }] : []),
+      ], until: m + 9 * DAY,
     });
+  }
 }
 export function estateMinute(w: World, m: number): void {
   const p = w.player,

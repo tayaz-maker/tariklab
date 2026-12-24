@@ -40,6 +40,8 @@ export const CRIMES: Record<string, { label: string; days: [number, number]; fin
   calinti: { label: "Çalıntı eşya satmak", days: [4, 10], fine: 1300, weight: 1 },
 };
 export const LAWYER_FEE = 2500;
+/** For a paper that says what the police know. */
+const STAMP = 15;
 /** No sentence is played out for longer than this: the rest is served as probation. */
 export const MAX_DAYS = 45;
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
@@ -419,8 +421,8 @@ function lawyerAct(w: World, id: string): string {
     return `Para gitti (${tl(cost)}) ama dosya yerinde duruyor. "Yukarıdan soruyorlar" dediler.`;
   }
   if (id === "belge") {
-    if (p.money < 15) return "Adli sicil belgesi harcı ₺15.";
-    p.money = r2(p.money - 15);
+    if (p.money < STAMP) return `Adli sicil belgesi harcı ${tl(STAMP)}.`;
+    p.money = r2(p.money - STAMP);
     return l.sabika ? `Belge çıktı: adli sicil kaydınız VARDIR (${l.sabika} kayıt). İşverenler bunu görür.` : "Belge çıktı: adli sicil kaydınız YOKTUR.";
   }
   if (id === "cekilen") return reclaim(w);
@@ -483,7 +485,7 @@ export function crimeView(w: World, svc: string): View {
       title: "Daramcık Polis Merkezi", sub: "Karakol Meydanı, Değirmenaltı. Nöbetçi memur yirmi dört saat masada.",
       lines: [["Durum", `${heatWord(l.heat)} ${heatStars(l.heat)}`.trim()], ["Sabıka", String(l.sabika)], ["Gözaltı sayısı", String(l.arrests)], ["İçeride geçen gün", String(l.served)], ["Duruşma", l.trial ? `${dateText(l.trial)} · 10:00` : "yok"], ...file],
       groups: [
-        { title: "Danışma", note: "Aranıyorsan kapıdan girmen yeter; kendi gelen, getirilenden iyi karşılanır ve bu dosyana iyi hal olarak geçer.", actions: [{ id: "teslim", label: "Teslim ol", off: l.heat >= 20 && !l.trial ? undefined : "aranmıyorsun" }, { id: "belge", label: "Adli sicil belgesi al · ₺15" }] },
+        { title: "Danışma", note: "Aranıyorsan kapıdan girmen yeter; kendi gelen, getirilenden iyi karşılanır ve bu dosyana iyi hal olarak geçer.", actions: [{ id: "teslim", label: "Teslim ol", off: l.heat >= 20 && !l.trial ? undefined : "aranmıyorsun" }, { id: "belge", label: `Adli sicil belgesi al · ${tl(STAMP)}` }] },
         ...(p.cars.some((c) => c.towed) ? [{ title: "Yediemin otoparkı", note: "Çekilen araç burada bekler; bekledikçe sessizleşir.", actions: [{ id: "cekilen", label: `Aracını teslim al · ${tl(TOW)}` }] }] : []),
       ],
     };

@@ -16,7 +16,7 @@ import { findTarget } from "../sim/player.ts";
 import { mount } from "../sim/wheels.ts";
 import { agenda } from "../sim/agenda.ts";
 import { lifeMinute } from "../sim/life.ts";
-import { newSpouse, present, soulOf, spouseMonth } from "../sim/household.ts";
+import { householdMinute, newSpouse, present, soulOf, spouseMonth } from "../sim/household.ts";
 import {
   ATTRIBUTES, SIZE, SWINGS, ageOf, bill, birth, careWhy, childMinute, classOf, custody, custodyOdds, doWhy, doWith, homeForKids, kidLook, kidTick, letGo, makeKid, nameOfKid, setCare, setClub, setSchool, stageOf, support, tell, term, upkeep, whereIs, withChild, withMe,
 } from "../sim/child.ts";
@@ -195,6 +195,51 @@ test("born on the day, named at the bed, and days off that nobody has to ask for
     assert.equal(l.kids[0].care, "izin");
     assert.equal(p.career.job!.away - dayOf(l.kids[0].born), sex === "k" ? 57 : 6);
     assert.equal(purse(w) > had, sex === "k", "the state pays a mother for hers");
+  }
+});
+
+test("a wage given up for a child is taken up again once somebody else can be there by day, and never for one of a few months", () => {
+  /** Who is there by day after some months of being asked what comes up between two people, and what was asked about it. */
+  const after = (ages: number[], bank: number, answer = "0", days = 260): { care: string[]; asked: number; by: number; was: number } => {
+    const w = married(17, { sex: "k" }, bank),
+      p = w.player;
+    p.service.st = "muaf";
+    for (const [i, y] of ages.entries()) withKid(w, y, ["Defne", "Can"][i]).care = "es";
+    const was = spouseMonth(structuredClone(w));
+    let asked = 0;
+    for (let d = 1; d <= days; d++) {
+      clock(w, dayOf(minuteOf(w)) * DAY + DAY + hm(20, 30));
+      free(w);
+      inFlat(w);
+      p.love.es!.secret = "";
+      p.love.huzur = 74;
+      p.fin.bank = bank;
+      p.money = 0;
+      householdMinute(w, minuteOf(w));
+      const at = p.career.at;
+      if (!at) continue;
+      const mine = at.what === "donus";
+      if (mine) {
+        asked++;
+        assert.doesNotMatch(momentView(w)!.text, /\{n\}/);
+      }
+      momentAct(w, mine ? answer : quietWay(w));
+    }
+    return { care: p.love.kids.map((k) => k.care), asked, by: spouseMonth(structuredClone(w)), was };
+  };
+  const back = after([2.2], 6000);
+  assert.ok(back.asked >= 1, "it comes up");
+  assert.notEqual(back.care[0], "es");
+  assert.ok(back.by > back.was + 400, `a wage again: ₺${back.was} and then ₺${back.by}`);
+  assert.equal(after([0.2], 6000, "0", 200).asked, 0, "not for one who is not a year old");
+  const stay = after([2.2], 6000, "2");
+  assert.ok(stay.asked >= 1 && stay.asked <= 2, "and not every other week");
+  assert.equal(stay.care[0], "es", "whoever says not yet is taken at their word");
+  // two of them: nobody is left without somebody, whatever there is in the bank
+  for (const bank of [100, 900, 6000]) {
+    const two = after([2.2, 7.5], bank);
+    assert.ok(two.care.every((c) => c), two.care.join());
+    if (two.asked) assert.ok(two.care.every((c) => c !== "es"), two.care.join());
   }
 });
 

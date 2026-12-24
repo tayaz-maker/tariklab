@@ -24,6 +24,8 @@ import { SPOTS, isOpen, venueAt } from "../world/map.ts";
 import { RIVALS, TURFS, colourOf, rivalDef, turfAt, turfDef } from "../world/turf.ts";
 import type { Look } from "../core/types.ts";
 
+/** What a raise is, by the week. */
+export const MORE = 20;
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
 // ---- who would ------------------------------------------------------------------------------------------------------
@@ -250,9 +252,9 @@ export function crewTalk(w: World, n: Npc, what: string): string {
   if (ok) {
     h.goz = 0;
     h.sadik = clamp(h.sadik + 26, 0, 100);
-    h.ucret += 20;
+    h.ucret += MORE;
     remember(w, n, "sirt", 5);
-    return `${n.title} önce inkâr etti, sonra omuzları düştü. "${rivalDef(r).name} iki katını teklif etti. Gitmedim. Ama düşündüm; onu da saklamıyorum." Haftalığına ₺20 ekledin; elini sıktı ve bırakmadı.`;
+    return `${n.title} önce inkâr etti, sonra omuzları düştü. "${rivalDef(r).name} iki katını teklif etti. Gitmedim. Ama düşündüm; onu da saklamıyorum." Haftalığına ${tl(MORE)} ekledin; elini sıktı ve bırakmadı.`;
   }
   h.sadik = clamp(h.sadik - 8, 0, 100);
   h.goz = clamp(h.goz + 6, 0, 100);
@@ -297,7 +299,7 @@ export function setJob(w: World, id: string, job: Hand["job"], turf: string): st
 export function raise(w: World, id: string): string {
   const h = handOf(w.player, id);
   if (!h) return "";
-  h.ucret += 20;
+  h.ucret += MORE;
   h.sadik = clamp(h.sadik + (ABLE[id].huy === "acgozlu" ? 14 : 8), 0, 100);
   h.goz = Math.max(0, h.goz - 20);
   return `${genitive(nameOf(w, id))} haftalığı ${tl(h.ucret)} oldu.`;
