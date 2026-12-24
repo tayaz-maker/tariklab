@@ -137,7 +137,9 @@ test("frozen baseline: historical-start-agnostic content and simulation sources 
   // The same day the closed games left next-wave.js (closed-games.test.mjs) and Apartman got its phone; this is both together.
   // 2026-12-24 authorized Amhane (the owner's wish): the shared Daramcık pack gets one more address and four illnesses,
   // daramcik-tc.js and intimacy.js let the partner catch one. No price, wage or market of the engine changes.
-  assert.equal(hash.digest("hex"), "084c308e8faaae074654c92cbeade64dc0bd06df422c295411822b6e86f06c6e");
+  // 2026-12-25 the owner asked for the last small gaps: daramcik-tc.js no longer charges the week for an errand that was
+  // turned away (short of money, sent back at the door). No price, wage, chance or save field changes.
+  assert.equal(hash.digest("hex"), "0b60e07d51a4ca53daecd652bad38cac5c15b6a1504ebb1fbedaf2be77450136");
 });
 test("accepted content counts remain intact", () => {
   assert.equal(JOBS.length, 58);

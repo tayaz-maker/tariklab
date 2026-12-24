@@ -952,6 +952,9 @@ export const DARAMCIK_MESSAGES = [
     ["olta takımını", "the fishing tackle", "sprzęt wędkarski"], ["ekmek torbasını", "the bread bag", "torbę chleba"], ["sebze kasasını", "the vegetable crate", "skrzynkę warzyw"],
     ["gözleme sepetini", "the gozleme basket", "koszyk z gozleme"], ["meyve kasasını", "the fruit crate", "skrzynkę owoców"],
   ],
+  // A shopkeeper's no is also what stands on a button one cannot afford, so it needs its languages.
+  ["{name}: “Bu sefer olmadı; cebin dolunca bekleriz.”", "{name}: “Not this time; come back when your pocket is full.”", "{name}: „Tym razem nic z tego; zapraszamy z pełniejszą kieszenią.”"],
+  ["{name}: “Paran çıkışmıyor galiba; sonra gel, konuşuruz.”", "{name}: “Looks like you're short; come back later and we'll talk.”", "{name}: „Chyba ci brakuje; wróć później, pogadamy.”"],
   ["{what} → {name}", "{what} → {name}", "{what} → {name}"],
   ["satış", "sale", "sprzedaż"],
   ["gram altın", "g of gold", "g złota"],

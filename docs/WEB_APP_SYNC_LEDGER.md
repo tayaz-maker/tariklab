@@ -3185,6 +3185,18 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/amhane-pack.test.mjs`, `src/games/addicted/test/amhane.js` and `amhane.py`, `src/game/amhane.test.ts`, `scripts/racon-amhane.test.mjs`.
 - Native follow-up: yes, where the app has these games.
 
+## 2026-12-25 — The last small gaps: a closed door costs no time
+
+- **Boardworld:** an errand of the shared Daramcık pack that would be turned away (too little money, a nurse at the door, "come back tomorrow") used to stay open, take its hour and raise the pulse. Now such a button is closed from the start and carries the answer on it, like every other move of the game. All of the pack is covered, not only Amhane.
+- **TC SIM:** the same errands no longer use up hours of the week or its one place among the week's choices.
+- **How:** `packTry` in `src/games/daramcik-pack/daramcik-pack.mjs` tells an errand that did nothing from one that did. Asking for work still takes its minutes when there is none.
+- **Languages:** the shopkeepers' refusal is now read in English and Polish in Boardworld too.
+- **ADDICTED:** the game is unchanged. Its check of the card pressed "Vazgeç" when the GIF was sometimes finished already; the check now slows the background worker so that the cancel always happens in the middle of the work. Nothing is skipped.
+- **Old branches:** the owner's button stopped at a branch with a history of its own; it now keeps such a branch (unless its pull request holds it) and goes on.
+- **Saves:** no new field, no renamed key.
+- **Proof:** `scripts/amhane-pack.test.mjs`, `scripts/boardworld-engine.test.mjs`, `scripts/old-branches.test.mjs`, `src/games/addicted/test/v15d.py`.
+- Native follow-up: yes, where the app has Boardworld or TC SIM.
+
 ## 2026-12-25 — SOCIAL ENGINE: a life may end at any age, a watch, and twelve names (package E1)
 
 - **What:** nobody has to be old to die, and nearly nobody dies unannounced. Under it lies the country's own life table; on it how one lives. Thirty-two things a life can end of, each out of a system that was there: most show themselves first, ask, and ask again; then there is one last chance with its odds written beside every way out of it. Days that are being let go by stop for it. An end is read, sealed and not undone, and a child goes on or a new life begins. Neighbours, partners, parents and rivals go by the same rules. On the wrist a watch that works everything out from the state of the body, warns without a diagnosis, rings 112 when nobody answers, and is a witness when it should not be. Twelve places with a name of their own on the ground, on the map and in people's mouths; and four infections instead of one word for them.

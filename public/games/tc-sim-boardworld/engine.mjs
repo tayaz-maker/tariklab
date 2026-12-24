@@ -2152,6 +2152,8 @@ export function resolveAction(state, actionId, payload) {
   s.revision++;
   spend(s, action.cost, action.label, action.pay || "cash");
   let message = action.run(s) || action.label;
+  // Kapıdan dönen, parası yetmeyen oyuncunun saati de gitmez.
+  if (s._refused) return { state: original, ok: false, message };
   if (action.category === "travel") s._transit = true;
   if (action.calendarEntry) s._attendance = action.calendarEntry;
   advance(s, action.minutes, { sleeping: Boolean(action.sleeping) });

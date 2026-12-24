@@ -4090,6 +4090,8 @@ export default [
   "the vegetable crate",
   "the gozleme basket",
   "the fruit crate",
+  "{name}: “Not this time; come back when your pocket is full.”",
+  "{name}: “Looks like you're short; come back later and we'll talk.”",
   "{what} → {name}",
   "sale",
   "{catch} on the line.",

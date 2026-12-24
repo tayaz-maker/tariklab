@@ -4090,6 +4090,8 @@ export default [
   "sebze kasasını",
   "gözleme sepetini",
   "meyve kasasını",
+  "{name}: “Bu sefer olmadı; cebin dolunca bekleriz.”",
+  "{name}: “Paran çıkışmıyor galiba; sonra gel, konuşuruz.”",
   "{what} → {name}",
   "satış",
   "{catch} çektin.",

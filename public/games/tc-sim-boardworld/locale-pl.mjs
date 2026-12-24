@@ -4090,6 +4090,8 @@ export default [
   "skrzynkę warzyw",
   "koszyk z gozleme",
   "skrzynkę owoców",
+  "{name}: „Tym razem nic z tego; zapraszamy z pełniejszą kieszenią.”",
+  "{name}: „Chyba ci brakuje; wróć później, pogadamy.”",
   "{what} → {name}",
   "sprzedaż",
   "{catch} na haczyku.",
