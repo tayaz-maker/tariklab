@@ -114,7 +114,7 @@ function shopAct(w: World, id: string): string {
   }
   if (verb === "plaka") {
     if (c.how !== "stolen" && p.law.racon < 10) return SHOP.plakaYok;
-    if (!pay(PLATE)) return `Bu iş ${tl(PLATE)}. Veresiyesi de yok, faturası da.`;
+    if (spend(p, PLATE, "plaka", "cash") === null) return `Bu iş ${tl(PLATE)}. Veresiyesi de yok, faturası da.`;
     c.mod = [...new Set([...(c.mod ?? []), "plaka"])];
     c.iz = (c.iz ?? 1) * (c.how === "stolen" ? 0.35 : 0);
     if (c.iz < 0.2) c.iz = 0;
