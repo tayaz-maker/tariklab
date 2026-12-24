@@ -34,6 +34,18 @@ export interface PendingFamily {
 
 export type GambleKind = "rulet" | "blackjack" | "slot" | "kazi";
 
+export type BulasId = "klamidya" | "belsoguklugu" | "ucuk" | "frengi";
+
+/** An illness from a bed (amhane.ts). Times are minutes of the game's clock; belirti 0: it never shows. */
+export interface Bulas {
+  k: BulasId;
+  at: number;
+  belirti: number;
+  soylendi: boolean;
+  es: boolean;
+  ilac: number;
+}
+
 export type InvestId = "altin" | "usd" | "usdt";
 
 export interface Market {
@@ -47,6 +59,9 @@ export type LifeId =
   | "raki"
   | "esrar"
   | "pavyon"
+  | "amhane"
+  | "korunma"
+  | "tahlil"
   | "okey"
   | "evlen"
   | "bosan"
@@ -226,6 +241,8 @@ export interface Player {
   kose: number;
   koseGun: number;
   saglikIzi: number;
+  kondom: number;
+  bulas: Bulas | null;
   senetPaid: number;
   senetDefaults: number;
   pendingSeasonCeremony: {

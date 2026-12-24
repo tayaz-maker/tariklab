@@ -8,6 +8,7 @@ import { Dugme } from "@/components/game/dugme";
 import { Haritaya, useSahne } from "@/components/game/sahne/baglam";
 import { sahne, type Yer } from "@/components/game/sahne/sahne";
 import { Igne } from "@/components/game/sahne/sehir-katmani";
+import { AMHANE_UCRET, HASTALIK, KORUNMA_MAX, KORUNMA_UCRET, sikayet, TAHLIL_UCRET } from "@/game/amhane";
 import { canAct } from "@/game/clock";
 import { PARTNER_MAP } from "@/game/data";
 import { energyMax, staminaMax } from "@/game/formulas";
@@ -54,6 +55,30 @@ const ACTS: {
     en: { title: "Night at the club", desc: "Stage lights, hostesses, the bill. Your name gets around. If your girlfriend hears, she cools off." },
     cost: "4.200 ₺",
     minCash: 4200,
+  },
+  {
+    id: "amhane",
+    title: "Amhane'ye git",
+    desc: "Tabelası yarım yanan ev. Racon ve can açılır. Korunmadan giden hastalık kapabilir; sevgili kokudan anlar.",
+    en: { title: "Go to Amhane", desc: "The house with half its sign lit. Racon and health recover. Without protection you can catch something; your girlfriend smells it." },
+    cost: "2.800 ₺",
+    minCash: AMHANE_UCRET,
+  },
+  {
+    id: "korunma",
+    title: "Eczane kutusu",
+    desc: "Üçlü prezervatif. Cebinde durdukça Amhane'de kendiliğinden kullanılır.",
+    en: { title: "A box from the pharmacy", desc: "Three condoms. As long as they are in your pocket, they are used at Amhane by themselves." },
+    cost: "60 ₺",
+    minCash: KORUNMA_UCRET,
+  },
+  {
+    id: "tahlil",
+    title: "Tahlil ve ilaç",
+    desc: "Mafya doktoru sessizce bakar. Çoğu hastalık belirti vermez. Tahlil 1.500 ₺, ilaç gerekirse 2.400 ₺ daha.",
+    en: { title: "Test and pills", desc: "The mob doctor looks quietly. Most of these never show. The test is ₺1,500, pills another ₺2,400 if needed." },
+    cost: "1.500 ₺",
+    minCash: TAHLIL_UCRET,
   },
   {
     id: "okey",
@@ -146,7 +171,7 @@ export function LifePanel({ player }: { player: Player }) {
               tur="dar"
               ayak={
                 <Dugme
-                  disabled={blocked || player.cash < a.minCash}
+                  disabled={blocked || player.cash < a.minCash || (a.id === "korunma" && player.kondom >= KORUNMA_MAX) || (a.id === "tahlil" && Boolean(player.bulas?.ilac))}
                   onClick={() => (a.id === "okey" ? oyna(player.neighborhood, () => live(a.id)) : live(a.id))}
                 >
                   {d("Yap", "Do it", "Wykonaj")}
@@ -162,6 +187,12 @@ export function LifePanel({ player }: { player: Player }) {
                 <b>
                   {a.id === "okey" ? d("bahis", "stake", "stawka") : pl || en ? para(a.minCash) : a.cost}
                 </b>
+                {a.id === "korunma" ? <span className="kucuk"> · {d("cebinde", "in your pocket", "w kieszeni")} {player.kondom}</span> : null}
+                {a.id === "tahlil" && player.bulas?.ilac ? (
+                  <span className="kucuk"> · {d(`${HASTALIK[player.bulas.k].ad}: ilaç sürüyor`, "on pills", "w trakcie leczenia")}</span>
+                ) : a.id === "tahlil" && sikayet(player) ? (
+                  <span className="kucuk"> · {d("şikâyetin var", "something is wrong", "coś ci dolega")}</span>
+                ) : null}
               </p>
             </Kart>
           ))}

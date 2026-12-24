@@ -26,6 +26,19 @@ export function reasonToKeep(branch, pulls, { inMain, tipDate, now }) {
   return null;
 }
 
+/**
+ * Whether a tip is part of main. A few old branches began from a history of their own; GitHub answers 404 for those
+ * ("No common ancestor"), and such a branch is simply not part of main. Any other trouble is still an error.
+ */
+export async function partOfMain(sha, api) {
+  try {
+    return (await api(`compare/main...${sha}?per_page=1`)).ahead_by === 0;
+  } catch (error) {
+    if (error.status === 404 && /No common ancestor/.test(error.message)) return false;
+    throw error;
+  }
+}
+
 async function main() {
   const repo = process.env.GITHUB_REPOSITORY, onlyList = process.argv.includes("--list");
   const api = async (path, init) => {
@@ -33,7 +46,7 @@ async function main() {
       ...init,
       headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" },
     });
-    if (!answer.ok) throw new Error(`${path}: ${answer.status} ${await answer.text()}`);
+    if (!answer.ok) throw Object.assign(new Error(`${path}: ${answer.status} ${await answer.text()}`), { status: answer.status });
     return answer.status === 204 ? null : answer.json();
   };
   const all = async (path) => {
@@ -51,9 +64,9 @@ async function main() {
   const gone = [], kept = [];
   for (const row of await all("branches")) {
     const branch = { name: row.name, sha: row.commit.sha, protected: row.protected };
-    const compared = KEPT.test(branch.name) ? null : await api(`compare/main...${branch.sha}?per_page=1`);
+    const inMain = !KEPT.test(branch.name) && (await partOfMain(branch.sha, api));
     const tip = await api(`commits/${branch.sha}`);
-    const reason = reasonToKeep(branch, pulls, { inMain: compared?.ahead_by === 0, tipDate: tip.commit.committer.date, now: Date.now() });
+    const reason = reasonToKeep(branch, pulls, { inMain, tipDate: tip.commit.committer.date, now: Date.now() });
     if (reason) { kept.push([branch.name, reason]); continue; }
     if (!onlyList) {
       await api(`git/refs/heads/${branch.name.split("/").map(encodeURIComponent).join("/")}`, { method: "DELETE" });

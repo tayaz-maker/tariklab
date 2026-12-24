@@ -7,7 +7,7 @@
 //
 // Kurallar, oranlar ve metinler Social Engine'den (src/games/social-engine/sim/*.ts) gelir:
 // içki, sigara ve maddeler (bağımlılık, kriz, aşırı doz), tekel, torbacı, tezgâh altı silah,
-// av bayii ve ruhsat, eczane, pavyon/randevu dairesi/otel geceleri, kumar (rulet, blackjack,
+// av bayii ve ruhsat, eczane, pavyon/Amhane/randevu dairesi/otel geceleri ve bulaşan hastalıklar, kumar (rulet, blackjack,
 // beşli kapalı poker, ganyan), sokak suçları, aranma, gözaltı, duruşma, avukat, rüşvet, teslim,
 // hüküm; kış (soba, kömür, grip), hamam, halı saha, muhtarlık, salı pazarı, ibadethaneler,
 // kaymakamlık ve odalar, tramvay, sokak kedileri, sarraf/döviz/borsa/tahvil.
@@ -40,7 +40,7 @@ export function createPack() {
   return {
     v: PACK_VERSION,
     inv: {},
-    body: { alkol: 0, high: {}, dep: {}, last: {}, ill: false, flu: 0, fluMed: false, fluSafe: 0, hang: 0 },
+    body: { alkol: 0, high: {}, dep: {}, last: {}, ill: false, sti: null, stiTest: 0, flu: 0, fluMed: false, fluSafe: 0, hang: 0 },
     law: {
       sabika: 0, denetim: 0, ruhsat: 0, ruhsatAt: 0, heat: 0, charges: [], trial: 0, remand: false,
       lawyer: 0, surrendered: false, racon: 0, rackets: {}, arrests: 0, served: 0, sold: 0,
@@ -142,6 +142,9 @@ export function bodyLine(pk, h) {
   const names = { eroin: "eroin", kokain: "kokain", amfetamin: "hap", alkol: "içki", sigara: "sigara", esrar: "esrar" };
   for (const k of ["eroin", "kokain", "amfetamin", "alkol", "sigara", "esrar"]) if (withdrawal(pk, k, m)) parts.push(`${names[k]} krizi`);
   if (pk.body.ill) parts.push("ateşin var");
+  const sti = pk.body.sti;
+  if (sti?.med) parts.push("ilaç tedavisindesin");
+  else if (sti?.seen) parts.push(sti.known ? "tedavi olman gerek" : "muayene olman gerek");
   if (hasFlu(pk, m)) parts.push(pk.body.fluMed ? "gripsin, ilaç alıyorsun" : "gripsin");
   return parts.join(" · ");
 }
@@ -276,8 +279,103 @@ export function bust(pk, h, when) {
   return `Polis ${when} bastı. Üstündekilere el kondu; ${days} gün ${days > 1 ? "içeridesin" : "nezarettesin"}${drugs ? ", bir yıl denetimli serbestlik aldın" : ""}.`;
 }
 
+/**
+ * Cinsel yolla bulaşan hastalıklar. Kuluçka günlerle sayılır; "silent" ihtimalle hiç belirti vermez ve
+ * yalnız tahlilde çıkar. İlaç bitince geçer; uçuk yatışır ama arada bir geri gelir (back).
+ */
+export const STI = {
+  belsoguklugu: { label: "Bel soğukluğu", weight: 4, days: [3, 9], silent: 0.2, condom: 0.12, price: 90, heal: 7, sign: "Tuvalete her gidişin yanıyor. Bu grip değil." },
+  klamidya: { label: "Klamidya", weight: 4, days: [10, 21], silent: 0.6, condom: 0.12, price: 90, heal: 7, sign: "Kasığında bir sızı var, tuvalette yanma başladı." },
+  frengi: { label: "Frengi", weight: 2, days: [18, 30], silent: 0.35, condom: 0.4, price: 120, heal: 14, sign: "Ağrısız bir yara fark ettin. Geçer sandın, geçmedi." },
+  ucuk: { label: "Genital uçuk", weight: 2, days: [4, 12], silent: 0.3, condom: 0.4, price: 80, heal: 10, back: [45, 120], sign: "Kaşıntı, hafif ateş ve küçük kabarcıklar. Vücudun haber veriyor." },
+};
+/** Hastalık şu an başkasına geçebilir mi? */
+export const contagious = (pk) => Boolean(pk.body.sti && !pk.body.sti.med && !pk.body.sti.calm);
+const STI_TEST = 45;
+
+function catchSti(pk, h, chance, condom) {
+  if (pk.body.sti) return;
+  const kinds = Object.keys(STI);
+  let roll = h.rand() * kinds.reduce((sum, k) => sum + STI[k].weight, 0);
+  const k = kinds.find((id) => (roll -= STI[id].weight) < 0) ?? kinds[0];
+  if (h.rand() >= chance * (condom ? STI[k].condom : 1)) return;
+  const silent = h.rand() < STI[k].silent;
+  delete pk.done.stiTold;
+  pk.body.sti = { k, at: h.now(), show: silent ? 0 : h.now() + rint(h, ...STI[k].days) * DAY, seen: false, known: false, med: 0, calm: false };
+}
+
+/** Kuluçka, belirti, tahlil sonucu ve iyileşme: hepsi gece yarısı bir gün ilerler. */
+function stepSti(pk, h, t, notes) {
+  const b = pk.body;
+  if (b.stiTest && t >= b.stiTest) {
+    b.stiTest = 0;
+    if (b.sti) {
+      b.sti.known = true;
+      h.mood(-8);
+      notes.push(`Tahlil sonucun çıktı: ${STI[b.sti.k].label}. Tedavisi var; eczaneye uğra.`);
+    } else {
+      h.mood(4);
+      notes.push("Tahlil sonucun temiz çıktı. İçin rahatladı.");
+    }
+  }
+  const x = b.sti;
+  if (!x) return;
+  const kind = STI[x.k];
+  if (x.med) {
+    if (t < x.med) return;
+    if (kind.back) {
+      b.sti = { ...x, med: 0, seen: false, calm: true, show: t + rint(h, ...kind.back) * DAY };
+      notes.push("Uçuk yatıştı. Bu virüs vücutta kalır; yorulunca geri gelebilir.");
+    } else {
+      b.sti = null;
+      notes.push(`${kind.label} geçti; kontrol tahlilin temiz.`);
+    }
+    return;
+  }
+  if (!x.seen && x.show && t >= x.show) {
+    x.seen = true;
+    x.calm = false;
+    h.mood(-6);
+    notes.push(kind.sign);
+  }
+  // görmezden gelinen hastalık iki ay sonra bedeni yemeye başlar
+  if (!x.calm && t - x.at > 60 * DAY) h.health(-0.4);
+}
+
+function testSti(pk, h) {
+  if (pk.body.stiTest) return "Tahlilin laboratuvarda; sonucu bekliyorsun.";
+  if (h.cash() < money(h, STI_TEST)) return `Tahlil ${tl(h, STI_TEST)} tutuyor.`;
+  h.pay(money(h, STI_TEST), "Eczane · cinsel sağlık tahlili");
+  pk.body.stiTest = h.now() + DAY;
+  return "Kan verdin, kimse soru sormadı. Sonuç yarın çıkar.";
+}
+
+/** Sevgilisine söyler: canı yanar ama ikisi de tedavi olur, güven yalanla kırılmaz. */
+function tellLover(pk, h) {
+  const name = h.lover?.();
+  if (!name || !pk.body.sti?.known) return "Konuşacak bir şey yok.";
+  pk.done.stiTold = 1;
+  h.loverHears?.(true);
+  return `${name} önce sustu, sonra teşekkür etti. O da tahlil yaptıracak.`;
+}
+
 /** Eczane: gecenin bıraktığını tedavi eder. */
 export function cure(pk, h) {
+  const x = pk.body.sti;
+  if (x && !x.med && !x.calm && (x.seen || x.known)) {
+    const kind = STI[x.k];
+    if (!x.known) {
+      if (h.cash() < money(h, 60)) return `Muayene ${tl(h, 60)} tutuyor.`;
+      h.pay(money(h, 60), "Eczane · muayene ve tedavi");
+      x.known = true;
+      pk.body.stiTest = 0;
+      return `Muayenede belli oldu: ${kind.label}. Utanacak bir şey yok, ilacı var.`;
+    }
+    if (h.cash() < money(h, kind.price)) return `Tedavi ${tl(h, kind.price)} tutuyor.`;
+    h.pay(money(h, kind.price), "Eczane · muayene ve tedavi");
+    x.med = h.now() + kind.heal * DAY;
+    return `İlaca başladın. ${kind.heal} gün aksatma; o zamana kadar kimseyle yatma.`;
+  }
   if (!pk.body.ill) return "Bir şikâyetin yok.";
   if (h.cash() < money(h, 60)) return `Tedavi ${tl(h, 60)} tutuyor.`;
   h.pay(money(h, 60), "Eczane · muayene ve tedavi");
@@ -306,12 +404,13 @@ export const marketOpen = (h) => timeOk(h, () => h.dow() === MARKET_DAY && betwe
 const canHelpAtMarket = (h) => timeOk(h, () => h.dow() === MARKET_DAY && between(h, hm(7, 30), hm(10)));
 
 // ---------------------------------------------------------------------------------------------
-// Gece: üç adres, üç fiyat
+// Gece: dört adres, dört fiyat. "ill" hastalık kapma ihtimalidir; prezervatif onu çok düşürür.
 
 export const NIGHTS = {
-  pavyon: { label: "Pavyon arkası", text: "Loş bir koridor, ince duvarlar. Ucuzdur, tekin değildir.", price: 150, moral: 8, rob: 0.12, raid: 0.06, ill: 0.04 },
-  daire: { label: "Randevu dairesi", text: "Sessiz bir apartman katı; kapıda telefonla teyit alınır.", price: 400, moral: 12, rob: 0.03, raid: 0.02, ill: 0.02 },
-  otel: { label: "Lüks otel süiti", text: "Karşı yakada beş yıldızlı bir otel; kimse kimseye soru sormaz.", price: 1200, moral: 18, rob: 0.005, raid: 0.003, ill: 0.004 },
+  pavyon: { label: "Pavyon arkası", text: "Loş bir koridor, ince duvarlar. Ucuzdur, tekin değildir.", price: 150, moral: 8, rob: 0.12, raid: 0.06, ill: 0.09 },
+  amhane: { label: "Amhane", text: "Kapısında bekçi, duvarında haftalık muayene cetveli. Herkes bilir, kimse gitmez.", price: 250, moral: 10, rob: 0.02, raid: 0.01, ill: 0.035 },
+  daire: { label: "Randevu dairesi", text: "Sessiz bir apartman katı; kapıda telefonla teyit alınır.", price: 400, moral: 12, rob: 0.03, raid: 0.02, ill: 0.05 },
+  otel: { label: "Lüks otel süiti", text: "Karşı yakada beş yıldızlı bir otel; kimse kimseye soru sormaz.", price: 1200, moral: 18, rob: 0.005, raid: 0.003, ill: 0.015 },
 };
 const LICENCE_FEE = 1350;
 
@@ -319,6 +418,7 @@ function night(pk, h, tier) {
   const n = NIGHTS[tier];
   if (!n) return "Öyle bir yer yok.";
   if (h.age() < 18) return "Bu kapı on sekiz yaşından küçüklere açılmaz.";
+  if (tier === "amhane" && pk.body.sti?.seen) return "Kapıdaki hemşire seni geri çevirdi: önce tedavi, sonra Amhane.";
   if (h.cash() < money(h, n.price)) return `${n.label} ${tl(h, n.price)}; cebinde ${h.fmt(h.cash())} var.`;
   h.pay(money(h, n.price), n.label);
   pk.done.night = (pk.done.night ?? 0) + 1;
@@ -340,9 +440,9 @@ function night(pk, h, tier) {
     h.mood(-8);
     out.push(`Çıkarken cüzdanın hafiflemişti: ${h.fmt(lost)} yok.`);
   }
-  if (has(pk, "kondom")) {
-    if (--pk.inv.kondom <= 0) delete pk.inv.kondom;
-  } else if (h.rand() < n.ill) pk.body.ill = true; // sonraki günlerde kendini belli eder
+  const condom = has(pk, "kondom") > 0;
+  if (condom && --pk.inv.kondom <= 0) delete pk.inv.kondom;
+  catchSti(pk, h, n.ill, condom); // sonraki günlerde kendini belli eder, ya da hiç etmez
   if (h.rand() < 0.08) {
     bumpStat(pk, "itibar", -2);
     say(pk, h, "Biri gece yarısı oralarda görülmüş; mahallede fısıltı var.");
@@ -560,7 +660,8 @@ export function racesOf(day) {
     };
   });
 }
-const oddsText = (n) => n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ODDS = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const oddsText = (n) => ODDS.format(n);
 export function betHorse(pk, h, race, horse, tier) {
   const m = h.now(),
     card = racesOf(dayOf(m))[race],
@@ -1745,6 +1846,10 @@ function stepBody(pk, h, t, mins, notes) {
     h.energy(-0.00012 * d * hard * mins);
   }
   if (b.ill) h.health(-0.004 * mins);
+  if (b.sti?.seen && !b.sti.med) {
+    h.health(-0.0008 * mins);
+    h.mood(-0.0015 * mins);
+  }
   if (b.flu) {
     if (t + mins >= b.flu) {
       b.flu = 0;
@@ -1817,6 +1922,7 @@ function stepDay(pk, h, t, notes) {
       }
     }
   }
+  stepSti(pk, h, t, notes);
   pk.gm.bets = pk.gm.bets.filter((x) => x.day >= dayOf(t));
   if (pk.law.ruhsat === 1 && t >= pk.law.ruhsatAt) {
     pk.law.ruhsat = 2;
@@ -1875,6 +1981,7 @@ export function packMenu(pk, h) {
     lines: [...(inv.length ? inv : [["Cebin boş", "—"]]), ...habits],
     actions: Object.keys(pk.inv).filter((k) => STUFF[k]?.verb).map((k) => act(`use:${k}`, `${short(k)}: ${STUFF[k].verb.toLocaleLowerCase("tr")}`, k === "sigara" ? 5 : STUFF[k].alkol ? 15 : 10)),
   });
+  const sick = pk.body.sti;
   // Sahaf Pasajı tezgâhları
   const buy = (id, minutes = 5) => act(`buy:${id}`, `${STUFF[id].label} · ${tl(h, STUFF[id].price)}`, minutes, adult ? undefined : "18 yaş sınırı");
   sections.push({
@@ -1887,7 +1994,9 @@ export function packMenu(pk, h) {
     lines: [...cash], closed: pharmacyOpen(h) ? undefined : "Kapalı",
     actions: pharmacyOpen(h)
       ? [
-          act("cure", `Muayene ve tedavi · ${tl(h, 60)}`, 20, pk.body.ill ? undefined : "şikâyetin yok"),
+          act("cure", sick?.known ? `Tedavi (${STI[sick.k].label}) · ${tl(h, STI[sick.k].price)}` : `Muayene ve tedavi · ${tl(h, 60)}`, 20, sick?.med ? "ilacını alıyorsun" : pk.body.ill || (sick && !sick.calm && (sick.seen || sick.known)) ? undefined : "şikâyetin yok"),
+          ...(adult ? [act("tahlil", `Cinsel sağlık tahlili · ${tl(h, STI_TEST)}`, 15, pk.body.stiTest ? "sonuç bekleniyor" : sick?.known ? "ne olduğunu biliyorsun" : undefined, "Bazı hastalıklar hiç belirti vermez.")] : []),
+          ...(sick?.known && !pk.done.stiTold && h.lover?.() ? [act("soyle", `${h.lover()} ile açık açık konuş`, 30)] : []),
           act("grip", `Grip ilacı · ${tl(h, FLU_CURE)}`, 15, !hasFlu(pk, m) ? "grip değilsin" : pk.body.fluMed ? "ilacını aldın" : undefined),
           act("kondom", `Prezervatif (3'lü) · ${tl(h, 9)}`, 5, adult ? undefined : "18 yaş sınırı"),
         ]
@@ -1930,8 +2039,8 @@ export function packMenu(pk, h) {
       actions: shut ? [] : ["bicak", "levye", "tabanca"].map((k) => buy(k, 10)),
     });
     sections.push({
-      id: "gece", title: "Keten Sokak · Gece", sub: "Hayat kadınları; üç adres, üç fiyat. Yer ucuzladıkça başına iş gelme ihtimali artar.",
-      note: has(pk, "kondom") ? undefined : "Prezervatifin yok; eczaneden alınır.",
+      id: "gece", title: "Keten Sokak · Gece", sub: "Hayat kadınları; dört adres, dört fiyat. Herkes yetişkin, kimse zorla durmuyor. Yer ucuzladıkça başına iş gelme ihtimali artar.",
+      note: has(pk, "kondom") ? undefined : "Prezervatifin yok; hastalık kapma ihtimalin yüksek. Eczaneden alınır.",
       lines: cash, closed: shut ? "Bu saatte kimse yok" : undefined,
       actions: shut ? [] : Object.keys(NIGHTS).map((k) => act(`gece:${k}`, `${NIGHTS[k].label} · ${tl(h, NIGHTS[k].price)}`, 100, undefined, NIGHTS[k].text)),
     });
@@ -2133,6 +2242,22 @@ export function packMenu(pk, h) {
   return sections;
 }
 
+// Oyuncuya dokunan her şey; bunların hiçbiri olmadan ve paket değişmeden dönen eylem geri çevrilmiştir.
+const TOUCHES = ["pay", "gain", "mood", "health", "energy", "appetite", "hold", "die", "news", "loverHears"];
+
+/**
+ * packAct ile aynı, ama geri çevrilen eylemi ayırır: parası yetmeyen, kapıdan dönen, işi olmayan oyuncu
+ * o işe saat de harcamaz. İş sormak ("is:") cevabı "yok" olsa da sorulmuştur; saati gider.
+ */
+export function packTry(pk, h, id, before = JSON.stringify(pk)) {
+  let touched = false;
+  const host = { ...h };
+  for (const k of TOUCHES)
+    if (h[k]) host[k] = (...x) => ((touched = true), h[k](...x));
+  const message = packAct(pk, host, id);
+  return { message, refused: !touched && !/^(is:|bekle$)/.test(id) && JSON.stringify(pk) === before };
+}
+
 /** Bir menü eylemini uygular ve oyuncuya gösterilecek metni döndürür. */
 export function packAct(pk, h, id) {
   const m = h.now();
@@ -2154,6 +2279,8 @@ export function packAct(pk, h, id) {
     return buyStuff(pk, h, tail, "silah");
   }
   if (head === "cure") return pharmacyOpen(h) ? cure(pk, h) : "Eczane kapalı.";
+  if (head === "tahlil") return h.age() < 18 ? "18 yaş sınırı" : pharmacyOpen(h) ? testSti(pk, h) : "Eczane kapalı.";
+  if (head === "soyle") return tellLover(pk, h);
   if (head === "grip") return pharmacyOpen(h) ? cureFlu(pk, h) : "Eczane kapalı.";
   if (head === "kondom") {
     if (!pharmacyOpen(h)) return "Eczane kapalı.";
@@ -2236,6 +2363,10 @@ export function upgradePack(pk) {
     pk.fish ??= 0;
     pk.errand ??= null;
     pk.met ??= {};
+    if (pk.body && typeof pk.body === "object") {
+      pk.body.sti ??= null;
+      pk.body.stiTest ??= 0;
+    }
   }
   return pk;
 }
@@ -2246,6 +2377,8 @@ export function validatePack(pk) {
     const b = pk.body;
     if (!isObj(b) || !fin(b.alkol, 0, 100) || !isObj(b.high) || !isObj(b.dep) || !isObj(b.last) || typeof b.ill !== "boolean" || !fin(b.flu, 0) || typeof b.fluMed !== "boolean" || !fin(b.fluSafe, 0) || !fin(b.hang, 0, 120)) return false;
     if (!Object.values(b.high).every((v) => fin(v, -1e6, 1e6)) || !Object.values(b.dep).every((v) => fin(v, 0, 100)) || !Object.values(b.last).every((v) => fin(v))) return false;
+    const x = b.sti ?? null; // eski kayıtlarda bu iki alan yoktur
+    if (!fin(b.stiTest ?? 0, 0) || (x !== null && !(isObj(x) && Object.hasOwn(STI, x.k) && [x.at, x.show, x.med].every((v) => fin(v, 0)) && [x.seen, x.known, x.calm].every((v) => typeof v === "boolean")))) return false;
     const l = pk.law;
     if (!isObj(l) || !["sabika", "arrests", "served", "sold"].every((k) => Number.isInteger(l[k]) && l[k] >= 0 && l[k] <= 1e6)) return false;
     if (![0, 1, 2].includes(l.ruhsat) || ![0, 1, 2].includes(l.lawyer) || !fin(l.heat, 0, 100) || !fin(l.racon, 0, 100) || !fin(l.trial, 0) || !fin(l.denetim, 0) || !fin(l.ruhsatAt, 0)) return false;

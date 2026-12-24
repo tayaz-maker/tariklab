@@ -317,6 +317,16 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
     günlerini yürütür, `shadeDates` ajandaya yazar. Sözleri `world/shade.ts`.
   - *Sokakta:* `LANDING` (rıhtım), `STORE_AT` (yeşil kapı); görünüşleri `render/feast.ts: quayside`. Koğuşun ve görüş camının resmi `ui/caper.ts: wardPic`.
   - *Kanıt:* `jail.test.ts` (7), `shade.test.ts` (10), `scripts/social-engine/ward.mjs`, `watcher.ts` → "golgeli".
+- **E1 bitti: ömür, saat, adlar (25 Aralık 2026).** *Durum:* `player.omur` (`a`: aylara yayılan ortalamalar; `kilo`; `acik`: kendini göstermiş ya da yolda olan tehlikeler; `f`: en son ne zaman; `ihmal`: geçiştirilenler; `ayar`: "yasli"; `son`, `oldu`), `player.saat`, `player.bulas`.
+    Eski kayıtta hiçbiri yoktur; `omurOf(w)`, `saatOf(w)` ilk sorulduğunda kurar ve on dört gün kimseye dokunmaz.
+  - *Ömür:* `world/fate.ts` (tablo `TABLO`, sebepler `OLUM`: işaretler, son şans, sözler; etki harfleri dosyanın başında), `sim/fate.ts`. Yeni bir sebep: `Cause`'a adı, `OLUM`'a kaydı, `ALL`'a sırası, `fateMinute`'a ne zaman başlayacağı (`baslat(w, sebep, dakika)`), `fate.test.ts`'e bir test.
+    Oyuncunun önünde olan bir şey son şansı doğrudan açar: `an(w, sebep)`. İhtimal tek yerde hesaplanır: `sansOf`. Soru `career.at.k === "can"` olarak gelir ve hiçbir düzen onun yerine cevap vermez; geçen günlerde "hastalik", "polis" ya da "aile" başlığıyla durdurur (`pass.ts: judge`).
+  - *Kapanan hayat:* `ui/keep.ts: seal, sealed` (anahtar `tariklab.social-engine.bitti`). Kayıtlar silinmez.
+  - *Saat:* `sim/saat.ts: olc(w)` her değeri o anın durumundan hesaplar, zar yoktur; `saatMinute` adımı, uykuyu, şarjı ve uyarıyı yürütür, anlatılan yıllarda `saatPaper`. Suçun izi `iz`, çalınması `calinir`, 112 `arar`. Ekranı `ui/saat.ts`, düğmesi `#kol-open`.
+  - *Yerler:* `world/map.ts` (`SERVICES`, `areaName`), adres ve sözler `world/semt.ts`, tezgâhlar `sim/semt.ts`, görünüş `render/yer.ts`. Çınarın altındaki masaların türü `aga`'dır: çay ocağında verilen söz çay ocağında tutulsun diye ayrı.
+  - *Hastalıklar:* `world/bulas.ts`, `sim/bulas.ts` (`gece`, `kap`, `bulasMinute`, `tahlilGrup`). `body.ill` "bir şey hissediliyor" demektir.
+  - *Kanıt:* `fate.test.ts`, `saat.test.ts`, `bulas.test.ts`, `semt.test.ts`, `ties.test.ts`; ömürler `tests/omur.ts`; ekranda `scripts/social-engine/fate.mjs`; `watcher.ts` → "tehlikede"; en kötü hayatlarda saatin bütün sayfaları.
+  - *Bulunan eski hatalar:* büyük haritanın listesinde bir satır "undefined" yazıyordu (Köşk); tehdit edilen tanık dosyayı hafifletmek yerine bazen ağırlaştırabiliyordu; bir söze giderken gelen iftar sorusu sözü kaçırtabiliyordu; akşam yemeğine giden biri panayıra geri çağrılıyordu.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
