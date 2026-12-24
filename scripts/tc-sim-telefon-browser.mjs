@@ -18,6 +18,8 @@ try{for(const [era,kind] of [[undefined,'akilli'],['1999-04-18','tus'],['1980s',
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  await context.addInitScript(state=>{if(localStorage.getItem('seeded'))return;localStorage.setItem('seeded','1');localStorage.setItem('tariklab::tc-sim:1',JSON.stringify(state));localStorage.setItem('tariklab::tc-sim:active','1');},life(era));
  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tariklab::tc-sim:1'))),wide=width>=1000;
+ // Stories may answer an action, and one may follow another.
+ const stories=async()=>{for(let i=0;i<12&&(await read()).events.active;i++){await page.locator('.event-choice:enabled').first().click();await page.waitForTimeout(60);}await page.locator('.event-backdrop').waitFor({state:'detached'});};
  // On wide screens every app stays inside the body of the device and only its own page scrolls.
  const inside=async label=>{const g=await page.evaluate(()=>{const b=document.querySelector('.tel-govde').getBoundingClientRect(),w=document.querySelector('.workspace').getBoundingClientRect();return {in:w.left>=b.left&&w.right<=b.right&&w.top>=b.top&&w.bottom<=b.bottom+1,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,wide:[...document.querySelectorAll('.tel-govde .workspace :is(button,input,select,.panel)')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&!e.closest('.sekmeler,.market-shelves')&&(r.right>w.right+1||r.left<w.left-1);}).length};});assert.ok(g.in&&g.overflow<=0&&!g.wide,`${kind}/${width}/${label} ${JSON.stringify(g)}`);};
  await page.goto(`${origin}/games/tc-sim/index.html`);await page.locator('#continue-game').click();
@@ -41,7 +43,7 @@ try{for(const [era,kind] of [[undefined,'akilli'],['1999-04-18','tus'],['1980s',
  // a call from the speed dial opens the person inside the device; Escape routes and tabs stay out of the page behind
  await navigateTc(page,'telefon');await page.locator('.tel-hizli button').first().click();await page.locator('.person-detail.is-open').waitFor();
  const sheet=await page.evaluate(()=>{const s=document.querySelector('.person-detail.is-open').getBoundingClientRect(),b=document.querySelector('.tel-govde').getBoundingClientRect();return {left:s.left-b.left,right:b.right-s.right,h:s.height};});if(wide)assert.ok(sheet.left>=0&&sheet.right>=0&&sheet.h>200,JSON.stringify(sheet));
- const act=page.locator('.person-detail [data-social-action]:enabled').first();if(await act.count()){const used=(await read()).weekly.used;await act.click();const next=await read();assert.ok(next.weekly.used>used||next.events.active);if(next.events.active)await page.locator('.event-choice:enabled').first().click();}
+ const act=page.locator('.person-detail [data-social-action]:enabled').first();if(await act.count()){const used=(await read()).weekly.used;await act.click();const next=await read();assert.ok(next.weekly.used>used||next.events.active);await stories();}
  if(await page.locator('#kisi-kapat').isVisible())await page.locator('#kisi-kapat').click();
  if(wide){await page.locator('.tel-tus button').click();await page.locator('.workspace[data-screen="telefon"]').waitFor();await page.locator('.tel-tus button').click();await page.locator('.workspace[data-screen="dashboard"]').waitFor();}
  else {await page.locator('.geri').click();await page.locator('.workspace[data-screen="telefon"]').waitFor();}
@@ -52,7 +54,7 @@ try{for(const [era,kind] of [[undefined,'akilli'],['1999-04-18','tus'],['1980s',
  if(kind==='akilli'){for(const face of ['nabiz','uyku','hareket','oksijen','halka']){await page.locator('button.saat-dugme').click();await page.locator(`.s-kadran.f-${face}`).waitFor();}
   await page.locator('.s-satir[data-saat-yuz="uyku"]').click();await page.locator('.s-kadran.f-uyku').waitFor();}
  else assert.equal(await page.locator('[data-saat-yuz]').count(),0);
- {const used=(await read()).weekly.used,rest=page.locator('.saat-sag [data-decision="rest"]');if(await rest.count()){await rest.click();const next=await read();assert.equal(next.weekly.used,used+1);if(next.events.active)await page.locator('.event-choice:enabled').first().click();}}
+ {const used=(await read()).weekly.used,rest=page.locator('.saat-sag [data-decision="rest"]');if(await rest.count()){await rest.click();const next=await read();assert.equal(next.weekly.used,used+1);await stories();}}
  await navigateTc(page,'body');await page.locator('.tc-body-map').waitFor();
  assert.deepEqual(errors,[]);console.log(`${kind} ${width}x${height} PASS`);await context.close();
 }}finally{await browser.close();server.close();}
