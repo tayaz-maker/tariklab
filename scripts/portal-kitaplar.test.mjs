@@ -176,6 +176,9 @@ test("a book is taken out first and opened then: by hand, by finger and by keybo
   assert.match(portal, /void cover\(slug\)\.then\(/, "a book comes out when its cover can be drawn, never empty");
   assert.match(portal, /drawn=\{all \|\| index === place\}/, "the server's page asks for two covers, the others follow when it has settled");
   assert.match(portal, /near=\{near && index === place\}/, "without a mouse the book that is out comes to life");
+  // The link has the size and the place of its book: for a screen reader, a voice and a robot as for the eye.
+  assert.match(/\.book-link \{[^}]*\}/.exec(portalCss)[0], /width: calc\(var\(--cm\) \* var\(--spine\)\);\s*height: calc\(var\(--cm\) \* 26\.4\);/);
+  assert.match(portalCss, /\.book\[data-open\] \.book-link \{[^}]*width: calc\(var\(--cm\) \* var\(--cover\)\);/);
   // The way out of the shelf is a movement of the compositor alone.
   for (const [, moved] of portalCss.matchAll(/transition: ([^;]+);/g)) assert.doesNotMatch(moved, /\b(left|top|width|height|margin|filter|all)\b/, moved);
 });
@@ -194,7 +197,7 @@ test("the foot of the page is a formal imprint, and Sources is found there", () 
 
 test("whoever asked for less motion gets none", () => {
   const reduced = (css) => css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
-  assert.match(reduced(portalCss), /:is\(\.book-body, \.book-spine, \.book-photo, \.book-say\) \{\s*transition: none !important;\s*\}\s*\.book-link \.book-glint \{\s*display: none !important/);
+  assert.match(reduced(portalCss), /:is\(\.book-link, \.book-spine, \.book-photo, \.book-say\) \{\s*transition: none !important;\s*\}\s*\.book-link \.book-glint \{\s*display: none !important/);
   assert.match(reduced(lifeCss), /\.life-room \* \{\s*animation: none !important;\s*transition: none !important/);
   assert.match(credits, /@media \(prefers-reduced-motion: reduce\)/);
 });

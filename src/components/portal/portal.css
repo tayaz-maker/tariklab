@@ -210,15 +210,8 @@ html:not([lang="tr"]) .home[lang="tr"] {
   user-select: none;
   -webkit-user-select: none;
 }
+/* The link is the book itself, so that whoever does not see it still finds it where it stands. */
 .book-link {
-  display: block;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-touch-callout: none;
-}
-.home .book-link:focus-visible {
-  outline: 0;
-}
-.book-body {
   position: absolute;
   left: 0;
   top: 0;
@@ -228,11 +221,20 @@ html:not([lang="tr"]) .home[lang="tr"] {
   transition: transform var(--draw) var(--ease);
   --draw: 0.46s;
   --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
-.book[data-after] .book-body {
+.home .book-link:focus-visible {
+  outline: 0;
+}
+.book-body {
+  position: absolute;
+  inset: 0;
+}
+.book[data-after] .book-link {
   transform: translateX(calc(var(--cm) * (var(--place) * var(--spine) + var(--cover) - var(--spine))));
 }
-.book[data-open] .book-body {
+.book[data-open] .book-link {
   z-index: 1;
   width: calc(var(--cm) * var(--cover));
 }
@@ -353,7 +355,9 @@ html:not([lang="tr"]) .home[lang="tr"] {
   border: 17px solid transparent;
   border-image: url("/brand/kitap/cekmece.webp") 53 fill stretch;
 }
+/* From the book back to the middle of the shelf. */
 .book-say {
+  left: calc(var(--cm) * (((var(--books) - 1) * var(--spine) + var(--cover)) / 2 - var(--place) * var(--spine)));
   display: grid;
   align-content: center;
   padding: 0 26px;
@@ -364,7 +368,7 @@ html:not([lang="tr"]) .home[lang="tr"] {
 .book[data-open] .book-say {
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.3s linear 0.1s;
+  transition: opacity 0.26s linear 0.2s;
 }
 .book-name {
   margin: 0;
@@ -503,7 +507,7 @@ html:not([lang="tr"]) .home[lang="tr"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.book-body, .book-spine, .book-photo, .book-say) {
+  :is(.book-link, .book-spine, .book-photo, .book-say) {
     transition: none !important;
   }
   .book-link .book-glint {
