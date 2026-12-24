@@ -457,7 +457,8 @@ test("the gold day: ten months, nine quarters out and nine in; whoever takes the
   friend.rel.player = 60;
   p.met.muzeyyen = { day: 1, n: 5 } as unknown as World["player"]["met"][string];
   p.career.at = { k: "para", id: "gun", m: minuteOf(w), what: "muzeyyen" };
-  assert.ok(ownToAnswer(p.career.at), "nobody is put into one by the character");
+  assert.equal(ownToAnswer(p.career.at), false, "one of the small ones: whoever has asked for quiet is not asked");
+  assert.equal(quietWay(w), "yok", "and nobody is put into one by the character");
   assert.equal(gunView(w)!.ways.length, 2);
   assert.match(momentAct(w, "gir"), /Kura çekildi/);
   const g = p.bills!.gun!;
