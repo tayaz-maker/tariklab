@@ -964,11 +964,11 @@ function openShopBook(): void {
 }
 
 /** Whether what has come up is one of those the character has been told to see to alone. */
-const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && at.id !== "dugun" && at.id !== "sir" : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
+const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && at.id !== "dugun" && at.id !== "sir" && !/:(isim|izin|okul|yol|velayet)$/.test(at.what ?? "") : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
-  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
+  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
 };
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
@@ -997,6 +997,7 @@ function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "wheels") return { icon: "arac", verb: "Bin", of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "steal") return { icon: "cal", verb: "Zorla", of: touching() ? t.label.split(" · ")[0] : t.label };
   if (t.kind === "off") return { icon: "kalk", verb: "İn", of: touching() ? "" : t.label };
+  if (t.id.startsWith("cocuk:")) return / · uyuyor$/.test(t.label) ? { icon: "uyu", verb: "Uyuyor", of: t.label.split(" · ")[0] } : /^Salıncak/.test(t.label) ? { icon: "hayat", verb: "Salla", of: t.label.split(" · ")[1] } : { icon: "hayat", verb: "İlgilen", of: touching() ? t.label.replace(/ (ile ilgilen|yanında)$/, "") : t.label };
   if (t.id.startsWith("yer:")) return { icon: "dukkan", verb: "Bak", of: touching() ? "boş dükkân" : t.label };
   if (t.id.startsWith("mulk:")) return { icon: "hayat", verb: "Oku", of: touching() ? "satılık, kiralık" : t.label };
   if (t.id === "dukkan") return { icon: "defter", verb: "Defter", of: touching() ? "dükkânın" : t.label };

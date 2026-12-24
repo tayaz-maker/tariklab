@@ -17,6 +17,7 @@ import { atHome } from "./house.ts";
 import { dirtOf } from "./orders.ts";
 import { rumour } from "./gossip.ts";
 import { fromPurse } from "./estate.ts";
+import { ageOf, homeForKids, isKid, kidAt, kidLook, kidsIn, nameOfKid, speakToKid } from "./child.ts";
 import type { View } from "./career.ts";
 
 export type Soul = NonNullable<House["folk"]>[number];
@@ -41,7 +42,7 @@ export function present(w: World, m = minuteOf(w)): string[] {
     if (!gone) out.push(k.id);
   }
   if (p.ortak && !outNow(p.ortak.id, day, tod, w.seed)) out.push("ortak");
-  return out;
+  return p.love.kids.length ? [...out, ...kidsIn(w, m)] : out;
 }
 export const mateOfFlat = (id: string): Mate => MATES.find((q) => q.id === id) ?? MATES[0];
 /** How a flatmate looks: their number is in the bank, the rest is worked out from it. */
@@ -53,6 +54,8 @@ export function soulOf(w: World, id: string): { name: string; look: Look } | nul
     const q = mateOfFlat(p.ortak.id);
     return { name: q.name, look: mateLook(q) };
   }
+  const c = kidAt(w, id);
+  if (c) return { name: nameOfKid(c), look: kidLook(c, minuteOf(w)) };
   const k = p.family?.kin.find((q) => q.id === id);
   return k ? { name: kinName(k), look: k.look } : null;
 }
@@ -67,21 +70,29 @@ function place(w: World, id: string, m: number): { x: number; y: number; fx: num
     r = hash(w.seed, m, hashStr(id)),
     at = (k: string, pose: Soul["pose"], mins: number): ReturnType<typeof place> => ({ x: SPOTS[k].x, y: SPOTS[k].y, fx: SPOTS[k].fx, fy: SPOTS[k].fy, pose, mins }),
     free = (k: string): boolean => !w.spots[k] && !others.some((q) => q.id !== id && Math.abs(q.x - SPOTS[k].x) + Math.abs(q.y - SPOTS[k].y) < 0.6);
-  const night = id === "ortak" ? inWindow(tod, hm(0, 20), hm(7, 40)) : inWindow(tod, hm(23), hm(6, 20));
+  const kid = kidAt(w, id),
+    age = kid ? ageOf(kid, m) : 99;
+  // a baby is where it was put down; whoever is small is in bed long before anybody else
+  if (age < 1) {
+    const b = SPOTS[s.bed],
+      by = cells(home).filter(([x, y]) => isOpen(x, y)).sort((q, t) => Math.hypot(q[0] + 0.5 - b.x, q[1] + 0.5 - b.y) - Math.hypot(t[0] + 0.5 - b.x, t[1] + 0.5 - b.y))[1] ?? [b.x - 0.5, b.y - 0.5];
+    return { x: by[0] + 0.5, y: by[1] + 0.5, fx: 0, fy: 1, pose: "uyku", mins: 240 };
+  }
+  const night = kid ? inWindow(tod, age < 6 ? hm(20, 40) : age < 12 ? hm(21, 40) : hm(23, 20), age < 6 ? hm(6, 50) : hm(7)) || (age < 4 && inWindow(tod, hm(13, 10), hm(14, 40))) || kid.f.hasta > m : id === "ortak" ? inWindow(tod, hm(0, 20), hm(7, 40)) : inWindow(tod, hm(23), hm(6, 20));
   const floor = cells(home).filter(([x, y]) => isOpen(x, y) && !others.some((q) => q.id !== id && Math.abs(q.x - x - 0.5) + Math.abs(q.y - y - 0.5) < 1.2) && Math.abs(p.x - x - 0.5) + Math.abs(p.y - y - 0.5) > 0.9);
   if (night && floor.length) {
     // by the wall furthest from the door, where nobody steps on anybody
     const d = buildingById(home).door!.in,
-      far = [...floor].sort((a, b) => Math.hypot(b[0] - d[0], b[1] - d[1]) - Math.hypot(a[0] - d[0], a[1] - d[1]) || a[0] - b[0])[id === "baba" ? 1 : 0] ?? floor[0];
+      far = [...floor].sort((a, b) => Math.hypot(b[0] - d[0], b[1] - d[1]) - Math.hypot(a[0] - d[0], a[1] - d[1]) || a[0] - b[0])[id === "baba" ? 1 : kid ? 2 + Number(id.slice(5)) : 0] ?? floor[0];
     return { x: far[0] + 0.5, y: far[1] + 0.5, fx: 0, fy: 1, pose: "uyku", mins: 90 };
   }
   const meal = inWindow(tod, hm(11, 20), hm(12, 50)) || inWindow(tod, hm(17, 40), hm(19, 30));
   if (meal && (id === "anne" || (id === "ortak" && r < 0.6)) && free(s.cook)) return at(s.cook, "work", 45);
-  if (r < (id === "baba" ? 0.55 : 0.3) && free(s.seat)) return at(s.seat, "sit", 40 + Math.floor(r * 60));
+  if (r < (id === "baba" ? 0.55 : kid ? 0.22 : 0.3) && free(s.seat)) return at(s.seat, "sit", 40 + Math.floor(r * 60));
   if (r < 0.5 && free(`${home}.misafir`)) return at(`${home}.misafir`, "tea", 30);
   const c = floor[Math.floor(hash(w.seed, m, 5 + hashStr(id)) * floor.length)] ?? buildingById(home).door!.in,
     look = Math.floor(r * 97) % 4;
-  return { x: c[0] + 0.5, y: c[1] + 0.5, fx: [0, 0, 1, -1][look], fy: [1, -1, 0, 0][look], pose: "idle", mins: 14 + Math.floor(r * 26) };
+  return { x: c[0] + 0.5, y: c[1] + 0.5, fx: [0, 0, 1, -1][look], fy: [1, -1, 0, 0][look], pose: kid && age < 9 && r > 0.6 ? "sit" : "idle", mins: kid && age < 12 ? 3 + Math.floor(r * 9) : 14 + Math.floor(r * 26) };
 }
 const rooms: Record<string, [number, number][]> = {};
 /** The floor of a flat, cell by cell, whatever stands on it. */
@@ -165,6 +176,7 @@ export function speakTo(w: World, id: string): string {
     m = minuteOf(w),
     day = dayOf(m);
   if (!who) return "";
+  if (isKid(id)) return speakToKid(w, Number(id.slice(5)));
   const q = (p.house.folk ?? []).find((x) => x.id === id);
   if (q?.pose === "uyku" && q.pi >= q.path.length) return `${who.name} uyuyor. Üstü açılmış, örttün.`;
   if (id === "ortak") {
@@ -317,14 +329,15 @@ export function spouseMonth(w: World): number {
   const p = w.player,
     e = p.love.es;
   if (!e) return 0;
-  const hole = SECRETS.find((q) => q.id === e.secret)?.drain ?? 0,
-    own = r2(e.pay * 0.3),
-    left = Math.max(0, r2(e.pay - own - hole)),
+  const pay = homeForKids(w) ? 0 : e.pay, // whoever stays at home with a child has left the wage behind
+    hole = pay ? (SECRETS.find((q) => q.id === e.secret)?.drain ?? 0) : 0,
+    own = r2(pay * 0.3),
+    left = Math.max(0, r2(pay - own - hole)),
     share = e.joint ? left : Math.min(left, Math.round((p.home.rent || 500) * HALF) + TWO),
     by = r2(share - TWO);
-  e.purse = r2(Math.max(0, e.purse + e.pay - share - own * 0.7 - hole));
+  e.purse = r2(Math.max(0, e.purse + pay - share - own * 0.7 - hole));
   // whoever has no wage keeps the house: less is thrown away, and there is something in the larder
-  if (!e.pay) p.inv.erzak = (p.inv.erzak ?? 0) + 3;
+  if (!pay) p.inv.erzak = (p.inv.erzak ?? 0) + 3;
   if (by >= 0) {
     p.fin.bank = r2(p.fin.bank + by);
     watch.purse?.("eş", by);

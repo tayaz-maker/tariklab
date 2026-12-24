@@ -310,6 +310,10 @@ export type House = {
   /** Whoever is in the flat and is not a neighbour: where they stand, what they are at and until when, and which way they turn when
    *  they get there; `out`: they are leaving. */
   folk?: { id: string; x: number; y: number; fx: number; fy: number; path: number[]; pi: number; until: number; pose: "idle" | "sit" | "tea" | "work" | "uyku"; to: [number, number]; out?: 1 }[];
+  /** Children out of doors; the one the player leads by the hand (whose number it is, from one), and where they are. */
+  sokak?: House["folk"];
+  el?: number;
+  yan?: NonNullable<House["folk"]>[number];
 };
 /** Work asked for by a neighbour: which craft and what, for how much, how many minutes it takes and how many are in it, and by when. `st`: 0 asked,
  *  1 taken. `polish`: hours put in after it was finished; `back`: it has come back once. */
@@ -340,7 +344,7 @@ export type Routine = {
   work: { k: "cikar" | "kapi" | "balik" | "yok" | "isim"; from: number; to: number; days: number };
   food: "ev" | "disari" | "ucuz";
   sport: { k: "idman" | "mac" | "kosu" | "halter" | "yok"; days: number };
-  free: "dost" | "kahve" | "sahil" | "ev";
+  free: "dost" | "kahve" | "sahil" | "ev" | "cocuk";
   /** What is said to an invitation: the player is asked, the character goes if they can, or says it will not do. */
   invite: "sor" | "git" | "yok";
   /** Rent, bills, medicine and groceries are seen to without asking, as long as there is money. */
@@ -653,7 +657,32 @@ export type Property = {
   id: string; kind: string; label: string; base: number; paid: number; let: boolean;
   cond?: number; faults?: Broken[]; tenant?: Tenant | null; ask?: number; offers?: string[]; work?: Works | null; done?: Record<string, number>; look?: { wall?: string; floor?: string }; f?: Record<string, number>;
 };
-export type Kid = { name: string; born: number };
+/** A child of the player's (sim/child.ts). Out of a hundred: how close, how glad, how school goes, the weight of lessons and of
+ *  friends, and whether they are open, easy, curious. Abilities are out of ten: `gen` is what they were born with. */
+export type Kid = {
+  name: string;
+  born: number;
+  sex: "k" | "e";
+  look: Look;
+  /** The other parent, a neighbour. */
+  other: string;
+  rel: number;
+  nese: number;
+  okul: number;
+  gen: Record<Attr, number>;
+  attr: Record<Attr, number>;
+  huy: { a: number; u: number; k: number };
+  yuk: [number, number];
+  /** Who is there by day, which school, what else they go to. */
+  care: string;
+  school: string;
+  club: string;
+  /** Since a divorce: with the player, with the other one, by turns. */
+  kimde: "" | "sende" | "onda" | "sira";
+  /** Not before this minute does anything else come up. */
+  next: number;
+  f: Record<string, number>;
+};
 /** One of the people one comes from (sim/family.ts): how old on the day the game began, how close they feel and how well they
  *  are, both out of a hundred. */
 export type Kin = { id: "anne" | "baba" | "kardes"; name: string; sex: "k" | "e"; age: number; job: string; look: Look; rel: number; sag: number; alive: boolean };

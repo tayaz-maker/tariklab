@@ -239,6 +239,31 @@ const MAKE: Record<string, Make> = {
     g.e(12, 14, 3.4, 3.6, c.dark).r(9, 14, 7, 4, c.dark).r(2, 19, 5, 3, c.blue).r(3, 19, 3, 1, c.white).r(9, 19, 5, 3, c.orange).r(10, 19, 3, 1, hex("#8a4a1c"));
     return { g: g.line(OUT), ox: -2, oy: -7, sh: [12, 13, 11, 3] };
   },
+  salincak: () => {
+    // two ropes, two boards, and whoever is on one of them is drawn in front
+    const g = new Pix(62, 50),
+      bar = hex("#d8483a"),
+      leg = hex("#3a6ac0");
+    for (const x of [3, 56]) g.l(x, 47, x + 3, 5, leg).l(x + 1, 47, x + 4, 5, lt(leg, 0.8)).l(x + 6, 41, x + 3, 5, dk(leg)).l(x + 7, 41, x + 4, 5, dk(leg, 1.4));
+    g.r(4, 3, 55, 3, bar).r(4, 3, 55, 1, lt(bar, 1.6)).r(4, 5, 55, 1, dk(bar));
+    for (const [x, y] of [[13, 34], [35, 32]]) {
+      g.r(x, 6, 1, y - 6, c.steel).r(x + 11, 6, 1, y - 6, c.steel);
+      g.r(x - 1, y, 14, 3, c.gold).r(x - 1, y, 14, 1, lt(c.gold, 2)).r(x - 1, y + 2, 14, 1, dk(c.gold));
+    }
+    return { g: g.line(OUT), ox: -31, oy: -46, sh: [31, 2, 27, 3] };
+  },
+  kumluk: () => {
+    const g = new Pix(56, 34),
+      sand = hex("#e8c986");
+    g.e(28, 17, 27, 16, c.woodD).e(28, 16.5, 25.5, 14.6, c.wood).e(28, 17, 23.5, 13, sand);
+    for (let i = 0; i < 46; i++) {
+      const x = 8 + Math.floor(hash(i, 3) * 40),
+        y = 7 + Math.floor(hash(i, 5) * 20);
+      if (g.at(x, y) === sand) g.p(x, y, i % 2 ? dk(sand, 0.6) : lt(sand, 0.8));
+    }
+    g.r(16, 12, 6, 5, c.red).r(16, 12, 6, 1, lt(c.red, 2)).l(16, 11, 21, 11, c.steel).e(37, 19, 5, 3, dk(sand, 0.5)).e(37, 17, 3.4, 3, sand).r(36, 12, 1, 3, c.woodD).r(37, 12, 3, 2, c.teal);
+    return { g: g.line(OUT), ox: -28, oy: 0 };
+  },
   trays: (a) => {
     const g = new Pix(22, 22);
     g.r(1, 2, 20, 11, hex("#dff3ff")).r(1, 2, 20, 1, c.white);

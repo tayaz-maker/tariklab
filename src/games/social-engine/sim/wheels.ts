@@ -22,6 +22,7 @@ import type { Group, View } from "./finance.ts";
 import { text as sms } from "./phone.ts";
 import { dative, genitive } from "../core/suffix.ts";
 import { airs, changed, soil } from "./wear.ts";
+import { withChild } from "./child.ts";
 
 export type Kind = {
   label: string;
@@ -123,6 +124,7 @@ export function mount(w: World, id: number): string {
     c = p.cars.find((q) => q.id === id);
   if (!c || c.towed) return "O araç burada değil.";
   if (p.on !== null) return "Zaten direksiyondasın.";
+  if (withChild(w)) return "Elinde küçük bir el var. Önce onu eve bırak.";
   if (c.cond <= 8) return `${nameOf(c)} çalışmıyor; bu hâliyle tamirci ister.`;
   if (c.fuel <= 0) return "Depo kuru. Tulumba Sokak'ın ağzındaki pompaya kadar itmen gerekecek ya da telefondan çekici çağır.";
   delete c.sale; // somebody riding it about is not selling it

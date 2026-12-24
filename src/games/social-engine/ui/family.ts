@@ -12,6 +12,7 @@ import { eveningOut, halfRent, joinPurses, mateLook, mateOfFlat, mateOut, mateWh
 import { MEETINGS, arrange, choose, hennaNight, inLaw, meetWhy, placeOf, planOf, reckon, type Meeting } from "../sim/wedding.ts";
 import { homePic } from "./scene.ts";
 import { esc } from "./esc.ts";
+import { kidsPage, kidsPress } from "./kids.ts";
 import { icon } from "./icons.ts";
 
 type Act = (id: string, label: string, off?: string, cls?: string) => string;
@@ -28,10 +29,6 @@ const face = (key: string, look: Look): string => {
 const bar = (v: number): string => `<i class="mk-bar"><u style="width:${Math.round(Math.max(3, Math.min(100, v)))}%"></u></i>`;
 const closeWord = (v: number): string => (v >= 80 ? "gözü yolda" : v >= 62 ? "gönlü hoş" : v >= 45 ? "arar, sorar" : v >= 30 ? "biraz kırgın" : "küs, söylemiyor");
 const wellWord = (v: number): string => (v >= 72 ? "sapasağlam" : v >= 55 ? "tansiyonu oynuyor" : v >= 38 ? "ilaç kutusu büyüyor" : "yorgun");
-const ageWord = (w: World, born: number): string => {
-  const d = dayOf(minuteOf(w)) - dayOf(born);
-  return d < 60 ? `${Math.max(1, Math.floor(d / 7))} haftalık` : d < 730 ? `${Math.floor(d / 30.4)} aylık` : `${Math.floor(d / 365)} yaşında`;
-};
 /** What has been pressed once and cannot be taken back. */
 let sure = "";
 const twice = (act: Act, code: string, label: string, off = ""): string => act(sure === code ? `${code}:evet` : code, sure === code ? "Emin misin? Bir daha bas" : label, off, sure === code ? "hang" : "");
@@ -41,10 +38,10 @@ export function familyPage(w: World, tab: string, head: Head, act: Act, rows: Ro
     f = p.family,
     plan = planOf(w),
     on = tab === "dugun" && !plan ? "" : tab,
-    tabs: [string, string][] = [["", "Memleket"], ["ev", "Evdekiler"], ...(plan ? ([["dugun", "Düğün"]] as [string, string][]) : [])];
+    tabs: [string, string][] = [["", "Memleket"], ["ev", "Evdekiler"], ...(p.love.kids.length || p.love.expecting ? ([["cocuk", "Çocuk"]] as [string, string][]) : []), ...(plan ? ([["dugun", "Düğün"]] as [string, string][]) : [])];
   if (!f) return `${head("Aile", "daha kimse aramadı")}<div class="ph-body"><p class="ph-none">Bu numarayı bilen bir akraba vardır. Olmasa bile bulunur.</p></div>`;
   return `${head("Aile", `${townOf(f.town).name} · ${houseOf(f.ev).name.toLocaleLowerCase("tr")} evi`)}<div class="ph-tabs">${tabs.map(([id, label]) => `<button data-ph="aile:${id}" class="${on === id ? "on" : ""}">${label}</button>`).join("")}</div>
-    <div class="ph-body">${on === "ev" ? inside(w, act, rows) : on === "dugun" ? wedding(w, act, rows) : away(w, act, rows)}</div>`;
+    <div class="ph-body">${on === "ev" ? inside(w, act, rows) : on === "cocuk" ? kidsPage(w, act, rows) : on === "dugun" ? wedding(w, act, rows) : away(w, act, rows)}</div>`;
 }
 function away(w: World, act: Act, rows: Rows): string {
   const p = w.player,
@@ -80,7 +77,6 @@ function inside(w: World, act: Act, rows: Rows): string {
       <div class="ph-two">${act("esaksam", "Baş başa bir akşam · ₺95")}${e?.pay ? act(`eshesap:${e.joint ? "0" : "1"}`, e.joint ? "Hesapları ayır" : "Paraları birleştir") : ""}</div>`);
     if (l.expecting) out.push(`<p class="ph-none">Bebek ${esc(dateText(l.expecting, false))} dolaylarında bekleniyor.</p>`);
   }
-  if (l.kids.length) out.push(`<h4>Çocuklar</h4>${rows(l.kids.map((k): [string, string] => [k.name, ageWord(w, k.born)]))}`);
   if (o) {
     const q = mateOfFlat(o.id);
     out.push(`<h4>Ev arkadaşın</h4><div class="ph-job on"><div class="mk-kisi">${face(q.id, mateLook(q))}<div><b>${esc(q.name)}</b><small>${q.age} yaşında · ${esc(q.job)}</small>${bar(o.mood)}<small>${o.mood >= 70 ? "aynı dizide ağlıyorsunuz" : o.mood >= 45 ? "geçiniyorsunuz" : o.mood >= 22 ? "kapılar biraz sert" : "raflar ayrılmış"}</small></div></div></div>
@@ -143,6 +139,7 @@ export function familyPress(w: World, verb: string, a: string, b: string): { sai
   }
   if (verb === "toren") return say(a === "kina" ? hennaNight(w) : arrange(w, a as Exclude<Meeting, "dugun">));
   if (verb === "sec") return say(choose(w, a as PlanKey | "list", b));
-  if (verb === "svc") return { said: "", svc: a };
-  return null;
+  if (verb === "svc") return { said: "", svc: b ? `${a}:${b}` : a };
+  const said = kidsPress(w, verb, a, b);
+  return said === null ? null : say(said);
 }

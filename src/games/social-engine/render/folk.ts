@@ -203,6 +203,22 @@ export type Figure = { dir: Dir; pose: Pose; step: number; winter?: boolean; bli
 
 /** A knitted hat of their own: it goes with the hair and does not change with the shirt. */
 const beanie = (L: Look): Ink => TP[(L.hair * 3 + L.skin * 2 + 4) % TP.length];
+/** How tall somebody is stands above their clothes, in three bits: 0 grown, up to 6 for a babe in arms (sim/child.ts: SIZE). A child is the
+ *  same figure with rows left out of the trunk and of the legs; the head stays as it is, as heads do. */
+export const sizeOf = (L: Look): number => (L.extra >> 21) & 7;
+const ROWS: [number, number][] = [[0, 0], [1, 1], [2, 2], [3, 3], [4, 5], [5, 6], [5, 6]];
+function shorter(g: Pix, [a, b]: [number, number], low: number): Pix {
+  const out = new Pix(FW, FH),
+    trunk = FEET - 15 + low,
+    legs = FEET - 8 + low;
+  let to = FH - 1;
+  for (let y = FH - 1; y >= 0; y--) {
+    if ((y >= trunk && y < trunk + a) || (y >= legs && y < legs + b - (low >> 1))) continue;
+    for (let x = 0; x < FW; x++) out.p(x, to, g.at(x, y));
+    to--;
+  }
+  return out;
+}
 /** One picture of a person. `step` is the frame of whatever they are doing. */
 export function figure(L: Look, o: Figure): Pix {
   const g = new Pix(FW, FH),
@@ -400,7 +416,8 @@ export function figure(L: Look, o: Figure): Pix {
       arm(bx, R0[0], R0[1], right);
     }
   }
-  return g.line(OUT);
+  const size = sizeOf(L);
+  return (size ? shorter(g, ROWS[size], low) : g).line(OUT);
 }
 
 function parcel(g: Pix, x: number, y: number, w = 8): void {
@@ -501,6 +518,32 @@ export function bedroll(L: Look, blanket: string): HTMLCanvasElement {
     const c = cv.getContext("2d")!;
     c.drawImage(sleeper(L), 3, 1);
     c.drawImage(top.line(OUT).canvas(), 0, 0);
+    kept.set(key, cv);
+  }
+  return cv;
+}
+
+/** A cot, and whoever is in it. */
+export function cot(L: Look, blanket: string): HTMLCanvasElement {
+  const key = `z${JSON.stringify(L)}${blanket}`;
+  let cv = kept.get(key);
+  if (!cv) {
+    const w = hex("#e2b878"),
+      b = hex(blanket),
+      g = new Pix(26, 36),
+      rail = new Pix(26, 36);
+    g.r(2, 5, 22, 26, w).r(2, 5, 22, 2, lt(w, 1.4)).r(4, 8, 18, 22, hex("#fff6ea")).r(4, 8, 18, 9, hex("#ffffff"));
+    for (let x = 4; x < 23; x += 4) g.r(x, 3, 2, 5, dk(w, 0.6));
+    g.r(2, 2, 22, 2, lt(w, 1.2));
+    rail.r(4, 19, 18, 9, b).r(4, 19, 18, 2, lt(b, 1.4));
+    for (let x = 6; x < 21; x += 5) rail.r(x, 23, 2, 2, lt(b, 0.9));
+    rail.r(2, 26, 22, 2, lt(w, 1.4));
+    for (let x = 2; x < 25; x += 4) rail.r(x, 28, 2, 6, w).r(x + 1, 28, 1, 6, dk(w, 0.7));
+    rail.r(2, 33, 22, 2, dk(w, 0.5));
+    cv = g.line(OUT).canvas();
+    const c = cv.getContext("2d")!;
+    c.drawImage(sleeper(L), 3, 4);
+    c.drawImage(rail.line(OUT).canvas(), 0, 0);
     kept.set(key, cv);
   }
   return cv;

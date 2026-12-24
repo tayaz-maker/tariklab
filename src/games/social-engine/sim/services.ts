@@ -13,6 +13,7 @@ import { WEAR, wearAct, wearView } from "./wear.ts";
 import { cornerAct, cornerView } from "./crew.ts";
 import { minuteOf } from "../core/time.ts";
 import { yerAct, yerView } from "./shop.ts";
+import { childView, doWith, type Doing } from "./child.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -26,6 +27,7 @@ export const PARENT: Record<string, string> = { avukat: "pasaj", banka: "pasaj",
 export function serviceView(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
   if (id.startsWith("yer:")) return yerView(w, id.slice(4));
+  if (id.startsWith("cocuk:")) return childView(w, Number(id.slice(6)));
   if (id.startsWith("mulk:")) return doorView(w, id.slice(5));
   if (SELVILI.has(id)) return selviliView(w, id);
   if (LEISURE.has(id)) return leisureView(w);
@@ -48,6 +50,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (w.player.sleepUntil > 0) return "Şu an hiçbir şey yapacak hâlde değilsin.";
   if (id === "tramvay") return tramAct(w, action);
   if (id.startsWith("yer:")) return yerAct(w, id.slice(4), action);
+  if (id.startsWith("cocuk:")) return doWith(w, Number(id.slice(6)), action as Doing);
   if (id.startsWith("mulk:")) return lifeAct(w, "emlak", action, amount);
   if (SELVILI.has(id)) return selviliAct(w, id, action);
   if (LEISURE.has(id)) return leisureAct(w, action);

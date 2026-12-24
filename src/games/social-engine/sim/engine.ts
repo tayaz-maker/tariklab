@@ -36,6 +36,7 @@ import { doorMinute, ordersMinute } from "./orders.ts";
 import { familyMinute } from "./family.ts";
 import { folkTick, householdMinute } from "./household.ts";
 import { weddingMinute } from "./wedding.ts";
+import { childMinute, kidTick } from "./child.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -64,6 +65,7 @@ export function step(w: World): void {
   }
   for (const c of w.cats) catTick(c);
   if (w.player.house.folk?.length) folkTick(w);
+  if (w.player.house.sokak || w.player.house.yan) kidTick(w);
   if (w.tick % TPM === 0) minute(w);
 }
 /** What happens once a minute. It stands on its own because a tick is small and always the same, and this is neither: kept
@@ -107,6 +109,7 @@ function minute(w: World): void {
   familyMinute(w, m);
   householdMinute(w, m);
   weddingMinute(w, m);
+  childMinute(w, m);
   wheelsMinute(w, m);
   houseMinute(w, m);
   crewMinute(w, m);

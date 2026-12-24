@@ -23,12 +23,13 @@ import { answer, canDo, gigStop, hasNumber, open, renewPlan, rentByPhone, takeGi
 import { COAL_DAY, COAL_ORDERS, FLU_CURE, hasFlu, heatingSeason, usesStove } from "./winter.ts";
 import { DRILL, GROCERY_MAX, GROCERY_MEALS, PITCH, pitchOpen } from "./selvili.ts";
 import { KAHVE } from "./leisure.ts";
-import { CRAFT_TOOLS, FURN } from "./house.ts";
+import { atHome, CRAFT_TOOLS, FURN } from "./house.ts";
 import { wired } from "./vice.ts";
 import { rideOf } from "./wheels.ts";
 import { handWash } from "./wear.ts";
 import { isRaining, moving, visible } from "./npc.ts";
 import { isWinter } from "../core/season.ts";
+import { doTonight, tonight } from "./child.ts";
 
 export const emptyRoutine = (): Routine => ({
   on: false, wake: hm(7), bed: hm(23),
@@ -37,7 +38,7 @@ export const emptyRoutine = (): Routine => ({
 });
 
 // ---- the doors ------------------------------------------------------------------------------------------------------
-const DOORS = { interact, talkStart, talkChoose, talkEnd, serviceAct, answer, takeGig, rentByPhone, renewPlan, workDo, momentAct, handWash, readAtHome, sitDown, handIn };
+const DOORS = { doTonight, interact, talkStart, talkChoose, talkEnd, serviceAct, answer, takeGig, rentByPhone, renewPlan, workDo, momentAct, handWash, readAtHome, sitDown, handIn };
 type Door = keyof typeof DOORS;
 /** Whoever wants to know what the routine does as it does it: the story of the days, and the test that does it all again by hand. */
 export const watch: { door: ((w: World, k: Door, args: unknown[]) => void) | null; purse: ((heading: string, by: number) => void) | null } = { door: null, purse: null };
@@ -397,7 +398,12 @@ function leisure(w: World, r: Routine, m: number): Chore {
     },
     walk = (): Chore | null => (!isRaining(w, m) && !isWinter(m) && !late && again(r, "gez", m) ? chore("gez", m, 50) : null),
     home = (): Chore => (idle < 25 ? chore("bekle", m, 40) : chore("ev", m, 150, { n: Math.min(idle - 10, 45 + (turn % 50)) }));
-  const order: Record<Routine["free"], (() => Chore | null)[]> = { dost: [talk, turn < 45 ? shore : tea, thing, walk], kahve: [tea, talk, thing, shore], sahil: [turn < 50 ? shore : walk, turn < 60 ? talk : tea, thing], ev: [thing, turn < 25 ? talk : home] };
+  const child = (): Chore | null => {
+    if (!p.love.kids.length || idle < 60 || p.energy < 22 || r.f.cocuk === day || !again(r, "cocuk", m) || (r.free !== "cocuk" && turn > 45)) return null;
+    const i = tonight(w);
+    return i < 0 ? null : chore("cocuk", m, 100, { n: i });
+  };
+  const order: Record<Routine["free"], (() => Chore | null)[]> = { cocuk: [child, thing, talk, walk], dost: [talk, turn < 45 ? shore : tea, thing, walk], kahve: [tea, talk, thing, shore], sahil: [turn < 50 ? shore : walk, turn < 60 ? talk : tea, thing], ev: [thing, turn < 25 ? talk : home] };
   // an examination ahead, and the evening before one
   const a = p.school.at;
   // what somebody is waiting for: finished and handed over, or an hour or two at the table of an evening
@@ -407,7 +413,7 @@ function leisure(w: World, r: Routine, m: number): Chore {
     w.toast = { text: door(w, "", "handIn", o.id), tick: w.tick };
   } else if (o && hasTool(p, craftOf(o.craft)) && (tod >= hm(17) || !working(r, m)) && idle >= 75 && p.energy >= 28 && p.hunger < 80 && again(r, "evis", m)) return chore("evis", m, 90, { n: o.id });
   if (a && !a.frozen && a.read !== day && !schoolOf(a.id).trade && a.steps < schoolOf(a.id).per * 1.08 && m >= a.since && (tod >= hm(17) || !working(r, m)) && idle >= 115 && p.energy >= 25 && again(r, "kitap", m)) return chore("kitap", m, 150);
-  for (const f of order[r.free]) {
+  for (const f of [child, ...order[r.free]]) {
     const c = f();
     if (c) return c;
   }
@@ -833,6 +839,25 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     if (!p.held) giveUp(r, "kitap", m + 240);
     return true;
   },
+  /** Home, and half an hour with whoever is small there. */
+  cocuk: (w, c, r, m) => {
+    const p = w.player,
+      d = buildingById(homeOfTier(p.home.tier)).door!.in;
+    if (p.held) return true;
+    if (c.st === 0) {
+      const q = atHome(w) ? p.house.folk?.find((x) => x.id === `cocuk${c.n}`) : undefined,
+        at = q && beside(w, q.x, q.y);
+      [c.x, c.y] = at ?? [d[0] + 0.5, d[1] + 0.5];
+      c.st = 1;
+    }
+    if (go(w, c, c.x!, c.y!) === 0) return false;
+    p.mx = p.my = 0;
+    r.f.cocuk = dayOf(m);
+    const said = atHome(w) && p.love.kids[c.n!] ? door(w, "çocuk", "doTonight", c.n!) : "";
+    if (said) w.toast = { text: said, tick: w.tick };
+    else giveUp(r, "cocuk", m + 120);
+    return true;
+  },
   /** Home, a chair, nothing that has to be done. */
   ev: (w, c, r, m) => {
     const p = w.player,
@@ -959,7 +984,7 @@ export function setAlarm(w: World, wake: number): void {
 /** What they are at, in a few words, for whoever is watching. */
 const DOING: Record<string, string> = {
   evis: "Siparişin başına gidiyor", kitap: "Ders çalışmaya gidiyor", laf: "Konuşuyor", uyku: "Yatmaya gidiyor", soz: "Sözüne gidiyor", mesai: "İşe gidiyor", is: "İşin yolunda", sor: "İş soruyor", teslim: "Emaneti götürüyor", pazar: "Pazara gidiyor", olta: "Rıhtımda balık tutuyor", sat: "Balıkları satıyor", ye: "Karnını doyuruyor", erzak: "Erzak alıyor",
-  pisir: "Yemek pişirmeye gidiyor", isin: "Isınıyor", kira: "Kirayı götürüyor", ilac: "Eczaneye gidiyor", atm: "Para çekmeye gidiyor", yika: "Çamaşır yıkamaya gidiyor", idman: "İdmana gidiyor", mac: "Maça gidiyor", kosu: "Koşuyor", dost: "Bir komşusunun yanında", kahve: "Kıraathanede", bekle: "Oyalanıyor", bank: "Bankta soluklanıyor", gez: "Mahalleyi dolaşıyor", esya: "Evde", ev: "Evde dinleniyor",
+  pisir: "Yemek pişirmeye gidiyor", isin: "Isınıyor", kira: "Kirayı götürüyor", ilac: "Eczaneye gidiyor", atm: "Para çekmeye gidiyor", yika: "Çamaşır yıkamaya gidiyor", idman: "İdmana gidiyor", mac: "Maça gidiyor", kosu: "Koşuyor", dost: "Bir komşusunun yanında", kahve: "Kıraathanede", bekle: "Oyalanıyor", bank: "Bankta soluklanıyor", cocuk: "Çocuğun yanına gidiyor", gez: "Mahalleyi dolaşıyor", esya: "Evde", ev: "Evde dinleniyor",
 };
-export const doing = (w: World): string => (w.player.held === "mesai" ? "Mesaide" : w.player.held === "dukkan" ? "Tezgâhının başında" : w.player.held === "ders" ? "Kitabın başında" : w.player.held === "evis" ? "Masanın başında" : w.player.held === "asker" ? "Askerde" : w.player.sleepUntil && !w.player.held ? "Uyuyor" : (DOING[w.player.routine.at?.k ?? ""] ?? "Düşünüyor"));
+export const doing = (w: World): string => (w.player.held === "mesai" ? "Mesaide" : w.player.held === "dukkan" ? "Tezgâhının başında" : w.player.held === "ders" ? "Kitabın başında" : w.player.held === "evis" ? "Masanın başında" : w.player.held === "cocuk" ? "Çocukla" : w.player.held === "asker" ? "Askerde" : w.player.sleepUntil && !w.player.held ? "Uyuyor" : (DOING[w.player.routine.at?.k ?? ""] ?? "Düşünüyor"));
 export { answer, open, wayOf };
