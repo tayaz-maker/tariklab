@@ -357,7 +357,7 @@ Append after a meaningful website change to a game or shared brand/content. Skip
 - Native follow-up: no code shipped this pass; the GETT-OH! RCN-083 finding and the İHTİLAL balance-edge finding are both handed to Astra, not the native track.
 
 ### 2026-09-19 — Post-launch: PWA precache and İHTİLAL interaction repairs
-- Baseline: `e091644e70f5d257adb96591d0690d065416b701`; branch `astra/post-launch-upgrade-sweep`. Evidence and retained limitations: `POST_LAUNCH_UPGRADE_SWEEP.md` (git history).
+- Baseline: `e091644e70f5d257adb96591d0690d065416b701`; branch `astra/post-launch-upgrade-sweep`. Evidence and retained limitations: [POST_LAUNCH_UPGRADE_SWEEP.md](POST_LAUNCH_UPGRADE_SWEEP.md).
 - Web change: restore generated JS/CSS precache injection with an explicit build contract; retain the current static shell, cache name and network-first module policy. Production acceptance compares the emitted SW with the build output.
 - İHTİLAL: cancel stale AI callbacks on menu/new/load; modal keyboard containment, Escape and focus return; card/archetype focus preservation; screen-entry scroll reset; narrow mobile label/header repairs; visible terminal save/quota status in existing TR/EN copy.
 - Dependency: js-yaml 4.3.1→4.3.2, surgical lock-only advisory patch.
@@ -370,7 +370,7 @@ Append after a meaningful website change to a game or shared brand/content. Skip
 - Web change: rename the current catalog entry to **HANEDANIAN**, canonical slug `hanedanian`, route `/oyna/hanedanian`. Existing `/oyna/hanedan` canonicalizes to the same title and iframe through the play-route alias; the catalog still contains one entry for this game and 18 live games overall.
 - Discovery and copy: TR/EN portal catalog, credits, sitemap and current documentation index point to the new identity and its strategy-map premise. Credits now correctly distinguish the new game’s Turkish-only runtime from the bilingual portal and other games, and its auto/previous/manual archive from numbered independent campaign slots. Frozen historical records and unrelated authored content are not rewritten.
 - Artwork: retain the existing original crown/dynasty portal icon under the internal `hanedan` icon key. The site-wide TarikLab brand, OG cards and favicon are unchanged. Audio remains disabled.
-- Save namespaces: no other game's key or slot data is renamed by this catalog change. The new game and legacy compatibility are documented in [hanedanian/README.md](hanedanian/README.md).
+- Save namespaces: no other game's key or slot data is renamed by this catalog change. The new game and legacy compatibility are documented in [hanedan/README.md](hanedan/README.md).
 - Compatibility: the shared and React English catalog dictionaries retain `hanedan` as an alias of the current `hanedanian` translation, so cached callers do not revive stale branding. The i18n coverage gate now reads every current catalog slug instead of a frozen partial list, with a separate exercised legacy-alias translation check.
 - Verification for this surface: 42 docs/catalog/go-live/credits/i18n/sitewide checks pass; direct execution of the catalog resolver confirms both old/new names select the same unique entry and the SON KÖY MANAGER alias is unaffected. Whole-game/browser/offline acceptance is recorded in the upgrade's release report rather than inferred from catalog tests.
 - Shared-content source: no shared artwork or content bundle changed in this pass. Native follow-up: paused; any future standalone build should use HANEDANIAN as its product identity and retain the explicitly documented legacy access path.
@@ -379,7 +379,7 @@ Append after a meaningful website change to a game or shared brand/content. Skip
 - Web/gameplay: independent HANEDANIAN world, economy, settlement/army/scout/AI/trade/diplomacy/campaign modules replace the active old runtime. Original HANEDAN and save keys remain in the explicit legacy route. New art is procedural canvas/SVG; no borrowed game assets or new dependencies, audio stays disabled.
 - Persistence/offline: new IndexedDB auto/previous/manual archive and validated checksum envelope, export/import, journal recovery and stale-write protection; dedicated complete-package worker versioned from build content. No cloud save or cross-origin automatic transfer.
 - İHTİLAL: clear role/goal/legal-action/result, engine-derived preview, delayed queue, automatic continuation; legal-counter filtering and post-counter victory resolution repair the engine. Existing card values, AI policy, manual save schema and slots remain. User explicitly permits further engine redesign if real usability evidence requires it.
-- Validation: full suite 1,415 passed, 0 failed, one existing opt-in skip; typecheck/build passed, lint zero errors. Vercel preview READY. Actual browser/mobile/offline acceptance is blocked, campaign duration is below target, and production is not changed. See release candidate QA (git history) for evidence and remaining gates.
+- Validation: full suite 1,415 passed, 0 failed, one existing opt-in skip; typecheck/build passed, lint zero errors. Vercel preview READY. Actual browser/mobile/offline acceptance is blocked, campaign duration is below target, and production is not changed. See [release candidate QA](hanedanian/RELEASE_CANDIDATE_QA.md) for evidence and remaining gates.
 - Shared-content source: no. Other games' mechanics: unchanged. Native follow-up: paused; future ports need the new deterministic simulation and save/worker contract, and must retain old-save access rather than falsely converting campaign models.
 
 ## Release candidate campaign pacing and acceptance gates (in progress)
@@ -2909,15 +2909,6 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/kart-hazirligi.test.mjs`, `scripts/hanedanian-map.test.mjs` (ten names; fingerprints of four countries taken before the change), the map check above in Chromium.
 - Native follow-up: yes for games with a standalone build (same files).
 
-## 2026-12-24 — SOCIAL ENGINE: a shop of one's own (package D4a)
-
-- **What:** three empty rooms on the map (under two of the blocks in Pazar Caddesi, and the old kiosk on the square) can be rented or bought and turned into one of eight shops: a kiosk, a grocer's, a café, a cook-shop, a stationer's, a repair shop, an internet café, a room for private lessons. One walks in, stands behind the counter and sees who comes. The customers are the neighbours who live there, with their own purses; what draws them is the shop's name, its prices, what is on the shelves, how it looks, how near it is and whether its owner is ever there. The wholesaler's lorry comes on Tuesdays and Fridays, bread and soup are made every morning, there is a book for those who pay later, a hand can be taken on (on the books or off them), and tax, inspectors and whoever holds the corner call in. A shop nobody opens is bust in sixty days; a hand left alone with it breaks even at best.
-- **Where:** the telephone's fourteenth page, "Dükkân" (today, shelves, hands, the room), and the strip at the bottom of the screen while standing at the counter. The shop's furniture is moved with the same tool as the flat's.
-- **Also:** a frost in the south or a lorry that is late shows in the prices and on the shelves of the whole neighbourhood. The game's script now comes in parcels: what a telephone has to fetch went from 440 to 374 KB, and the first of it is 113.
-- **Unchanged:** the look, the first day, the save version (11). A kiosk, grocer's or café that was a line on paper in an older save is moved into a fitted room, and the deed of the "shop on the avenue" is now the deed of a door.
-- **Proof:** `tests/shop.test.ts`, `tests/watcher.ts` (thirteen kinds of life), `scripts/social-engine/shop.mjs`, `docs/social-engine/BALANCE.md` (the shopkeeper's way).
-- Native follow-up: no.
-
 ## 2026-12-24 — Home page and Sources: ten doors in one hall, and every game opens through its own
 
 - **Home page:** a dark hall of green marble and brass with ten lit doors, one for every game. Each door belongs to its game: FETRET's carved leaves in a stone portal, a torch burning and snow on the step; HANEDANIAN's tent curtain with ram's horns; the coffeehouse door of Racon Manager; the shutter of Çete Savaşları under red neon; SOCIAL ENGINE's tram to DARAMCIK; flat number 31 for TC SIM; a folding board with the Bosporus for Boardworld; the brass lift of Apartman; ADDICTED's padded door with an eye in it; the village gate of SON KÖY MANAGER. Under the hall every game has its door again with its name and one sentence.
@@ -2940,3 +2931,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Checks:** none dropped for a part that lives; `npm test` and the pull request run the same list (`scripts/ci-test-plan.mjs`). New: `scripts/share-cards.test.mjs`.
 - **Unchanged:** every game, its rules, saves, slots and addresses; the two AI routes; the archived games' copies and their proofs.
 - Native follow-up: no (the site only).
+
+## 2026-12-24 — SOCIAL ENGINE: a shop of one's own (package D4a)
+
+- **What:** three empty rooms on the map (under two of the blocks in Pazar Caddesi, and the old kiosk on the square) can be rented or bought and turned into one of eight shops: a kiosk, a grocer's, a café, a cook-shop, a stationer's, a repair shop, an internet café, a room for private lessons. One walks in, stands behind the counter and sees who comes. The customers are the neighbours who live there, with their own purses; what draws them is the shop's name, its prices, what is on the shelves, how it looks, how near it is and whether its owner is ever there. The wholesaler's lorry comes on Tuesdays and Fridays, bread and soup are made every morning, there is a book for those who pay later, a hand can be taken on (on the books or off them), and tax, inspectors and whoever holds the corner call in. A shop nobody opens is bust in sixty days; a hand left alone with it breaks even at best.
+- **Where:** the telephone's fourteenth page, "Dükkân" (today, shelves, hands, the room), and the strip at the bottom of the screen while standing at the counter. The shop's furniture is moved with the same tool as the flat's.
+- **Also:** a frost in the south or a lorry that is late shows in the prices and on the shelves of the whole neighbourhood. The game's script now comes in parcels: what a telephone has to fetch went from 440 to 374 KB, and the first of it is 113.
+- **Unchanged:** the look, the first day, the save version (11). A kiosk, grocer's or café that was a line on paper in an older save is moved into a fitted room, and the deed of the "shop on the avenue" is now the deed of a door.
+- **Proof:** `tests/shop.test.ts`, `tests/watcher.ts` (thirteen kinds of life), `scripts/social-engine/shop.mjs`, `docs/social-engine/BALANCE.md` (the shopkeeper's way).
+- Native follow-up: no.
