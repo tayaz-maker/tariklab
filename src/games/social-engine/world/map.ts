@@ -371,6 +371,12 @@ spot("w.busk", "work", 29.5, 21.5, 0, 1);
   spot(`aud${i}`, "aud", x, y, x < 29.5 ? 1 : -1, -1),
 );
 
+// where one sits, looks and walks on the few days a year on which something is put out here (world/fairs.ts)
+[20, 21, 22, 23, 24, 25, 26, 27].forEach((x, i) => spot(`ms${i}`, "masa", x + 0.5, 15.5, 0, -1, true));
+[20, 22, 23, 24, 25, 26, 27].forEach((x, i) => spot(`mk${i}`, "karsi", x + 0.5, 13.5, 0, 1, true));
+[16, 20, 29, 33].forEach((x, i) => [0, 1].forEach((k) => spot(`fu${i * 2 + k}`, "fuar", x + k * 0.9 + 0.1, (i < 2 ? 17 : 18) + 1.5, 0, -1)));
+Array.from({ length: 14 }, (_, i) => spot(`al${i}`, "alay", 12.5 + i * 2, 11.5 + (i % 2) * 0.4, 1, 0));
+
 // Rıhtım: anglers, a boatman and the pier
 [[5, 26], [9, 26], [15, 26], [20, 26], [33, 26], [39, 26]].forEach(([x, y], i) =>
   spot(`fish${i}`, "fish", x + 0.5, y + 0.62, 0, 1),

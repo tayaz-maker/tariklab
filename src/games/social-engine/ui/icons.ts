@@ -46,6 +46,14 @@ const DRAW: Record<string, (g: Pix) => void> = {
     g.r(5, 5, 8, 9, C.gold).r(5, 5, 8, 1, lt(C.gold)).r(5, 5, 1, 9, lt(C.gold)).r(12, 5, 1, 9, dk(C.gold)).r(5, 13, 8, 1, dk(C.gold)).r(6, 6, 2, 2, C.ink);
     g.r(9, 7, 1, 5, C.brown).l(8, 9, 11, 8, C.brown).l(8, 11, 11, 10, C.brown).p(11, 11, C.brown).p(10, 12, C.brown);
   },
+  pasta: (g) => {
+    g.r(3, 8, 10, 6, C.pink).r(3, 8, 10, 2, C.cream).r(5, 10, 1, 1, C.cream).r(9, 10, 2, 1, C.cream).r(3, 13, 10, 1, dk(C.pink, 1.6));
+    g.r(7, 4, 2, 4, C.cyan).r(7, 2, 2, 2, C.gold).p(7, 1, C.gold);
+  },
+  bayrak: (g) => {
+    g.r(3, 1, 1, 14, C.cream).r(4, 2, 10, 7, C.red).r(4, 2, 10, 1, lt(C.red)).r(4, 8, 10, 1, dk(C.red));
+    g.r(6, 4, 3, 3, C.cream).r(7, 5, 2, 1, C.red).p(10, 5, C.cream);
+  },
   takvim: (g) => {
     g.r(2, 3, 12, 11, C.cream).r(2, 3, 12, 3, C.red).r(2, 3, 12, 1, lt(C.red)).r(4, 1, 2, 3, C.violet).r(10, 1, 2, 3, C.violet);
     for (const y of [7, 10]) for (const x of [4, 7, 10]) g.r(x, y, 2, 2, y === 10 && x === 7 ? C.pink : dk(C.cream));

@@ -17,6 +17,7 @@ import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/ferry.ts";
 import { BUCKET, LANDLORD, dative, findTarget, interact, talkChoose, talkEnd, talkStart, type Target } from "../sim/player.ts";
+import { yearLines } from "../sim/days.ts";
 import { FAITHS, ORIGINS, PEOPLE, RENT, WOMEN } from "../world/people.ts";
 import { type Lead, type Need, leadOf, leadOpts, needOf } from "../sim/guide.ts";
 import { openingStart } from "../sim/opening.ts";
@@ -27,7 +28,7 @@ import { createStick, hostInsets, watchHand, watchPicture } from "./touch.ts";
 import { wayPoint } from "./way.ts";
 import { driveTo, steerTo } from "../sim/autopilot.ts";
 import { hangUp, sender, unread } from "../sim/phone.ts";
-import { whenHere } from "../core/late.ts";
+import { allHere, whenHere } from "../core/late.ts";
 import {
   ROLL_MS, cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, face as faceTag, goodPic, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, placeIcon, places, rollDie, runPress,
   sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, zaman,
@@ -970,11 +971,11 @@ function openShopBook(): void {
 }
 
 /** Whether what has come up is one of those the character has been told to see to alone. */
-const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && !ownToAnswer(at) : at.k === "para" ? quiet.includes("para") && !ownToAnswer(at) : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
+const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && !ownToAnswer(at) : at.k === "takvim" ? quiet.includes("takvim") && !ownToAnswer(at) : at.k === "para" ? quiet.includes("para") && !ownToAnswer(at) : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
-  gun: "Altın günündesin…", hekim: "Köşe Han'dasın…", tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
+  gun: "Altın günündesin…", takvim: "Kalabalığın içindesin…", hekim: "Köşe Han'dasın…", tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
 };
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
@@ -1414,6 +1415,13 @@ function counterPage(w: World): [string, boolean] {
   ];
 }
 
+/** What this year was meant for and how far it has come, and what became of the ones before it. */
+function aimsOf(w: World): string {
+  const y = allHere() ? yearLines(w) : null;
+  if (!y || (!y.now.length && !y.past.length)) return "";
+  return `<h3>Bu yıl</h3>${y.now.length ? `<div class="list">${y.now.map(([a, b, ok]) => `<div class="row yil ${ok ? "good" : ""}"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("")}</div>` : `<p class="note">Bu yılın sayfası boş. Boş sayfanın da hesabı olmuyor.</p>`}
+      ${y.past.length ? `<div class="times">${y.past.slice(0, 4).map(([a, b]) => `<span><b>${a}</b> ${esc(b)}</span>`).join("")}</div>` : ""}`;
+}
 /** The book: everything about one's own life in one place. A row of pictures across the top turns the pages. */
 const PAGES: [string, string, string, string[]][] = [
   // page, its name, its picture, and the tabs that belong to it
@@ -1439,6 +1447,7 @@ function book(w: World, tab: string): string {
     lead = leadOf(w, lead?.id);
     body = `<h2>Defter</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"]])}
       ${lead ? `<div class="now">${icon("hedef", 2)}<span><small>Sırada</small><b>${esc(lead.text)}</b></span>${lead.at || lead.app ? `<button class="btn primary" data-a="go">${lead.at ? "Git" : "Telefonu aç"}</button>` : ""}</div>` : ""}
+      ${aimsOf(w)}
       ${CHAPTERS.slice(Math.max(0, at - 1), at + 2).map((ch) => `<h3>${esc(ch)}</h3>${GOALS.filter((g) => g.chapter === ch).map((g) => `<div class="check ${goalMet(w, g) ? "done" : ""}"><i></i><span>${esc(g.text(w))}</span></div>`).join("")}`).join("")}
       ${at + 2 < CHAPTERS.length ? `<p class="note">Daha ileride ${CHAPTERS.length - at - 2} bölüm daha var.</p>` : ""}
       <h3>Hesap</h3><div class="times"><span>Cüzdan ${tl(p.money)}</span><span>Banka ${tl(p.fin.bank)}</span><span>Net varlık ${tl(netWorth(w))}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${count(p.done.errand ?? 0)}</span><span>${p.rent.owed ? `Kira borcu ${tl(p.rent.owed)}` : p.home.rent ? `Kiraya ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat` : "Kira yok"}</span></div>
@@ -1628,6 +1637,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Beden ve yıllar</h3><p>Yaşın işler: kırkından sonra saçın ağarır, altmışından sonra bacakların yavaşlar. Bedenin bir akşam bir şey söylerse dinle; adı konmayan hastalık hızlı ilerler. Çarşı Sokağı'ndaki <b>Köşe Han</b>'ın girişinde doktor, ikinci katında dişçi, üçüncü katında Nilgün Hanım oturur; muayene bedavadır. Adı konan hastalık her ay ilaç, üç ayda bir kontrol ister: günü ajandanda yazar, düzenini yaşarken kontrole kendin gidersin. Hâlin Defter'in <b>Hayat</b> sayfasında, <b>Beden</b> altında durur.</p>
       <h3>Para ve yıllar</h3><p>Fiyatlar yıl boyunca artar; asgari ücret ve maaşlar ocakta değişir. Cebinde ya da vadesiz hesapta duran para yerinde sayar, aldığı şey azalır: vadeli hesap, altın, döviz ve ev bunun için var. Kiranın yılı dolmadan on gün önce Şükran Hanım yeni kirayı söyler, kanunun tavanı yanında yazar. Ödersin, pazarlık edersin ya da kanunda durursun; kanunda durana "ev bana lazım" dendiği de, mahkemeye gidildiği de olur. Yılın ne zaman dolduğu ajandanda, fiyatların nereye gittiği Defter'in <b>Hayat</b> sayfasında, <b>Hayat pahalılığı</b> altında durur.</p>
       <h3>Faturalar, kart, birikim</h3><p>Elektrik, su ve internet her ay okunur, telefonda <b>Bankam › Fatura</b>'da durur; banka son gününde öder, istersen kendin ödersin. Ödenmeyen yirmi gün sonra kesilir, ödeyince aynı gün açılır. <b>Kredi kartı</b> maaşı, emekli aylığı ya da işleyen bir dükkânı olana verilir; ekstresi ayın 24'ünde gelir, hepsini ödeyen faiz ödemez. <b>Birikim</b>'de artan paranın nereye gideceği, bireysel emeklilik ve altın günü durur. Kasım 2017'den sonra bir de Mangır var; anlatan çok, anlayan az.</p>
+      <h3>Bayramlar, özel günler</h3><p>Yılın bazı günleri öbürlerine benzemez: bayramlar, 23 Nisan, temmuzdaki Çarşı Şenliği, yılın son akşamı, doğum günleri. Meydana bir şey kurulur, komşular bir şey sorar; hangisinin ne zaman geldiği <b>Ajanda</b>'da yazar. Resmî tatilde bürolar ve okullar kapalıdır; o gün fırında ya da tezgâhta duran iki yevmiye alır. Ocağın ilk günlerinde yılın neye ayrılacağı sorulur: yazdığın <b>Defter › Hedefler</b>'de durur, aralığın son günü hesabı görülür.</p>
       <h3>Ömrün sonu ve sonrası</h3><p>Kimse yalnız yaşından yetmiş dördünden önce gitmez; bakılan beden doksanı görür. Son mevsim haber verir. Hayat bitince çocuklarından biriyle sürdürürsün: aynı sokak, aynı ev, senden kalan mal ve borç. Mirası olduğu gibi alır, sattırıp bölüştürür ya da reddedersin; iyi adının yarısı, dargınlığının tamamı geçer. Daha erken bırakmak istersen, ellinden sonra Telefon › Aile › Çocuk sayfasında <b>Anahtarı ona ver</b> dersin: sen memlekete dönersin, sıra ona geçer. Defter'in <b>Hayat</b> sayfasında soyağacın durur.</p>
       <h3>Selvili</h3><p>Caminin ötesinde, tramvayın son iki durağında Selvili var: salı günleri pazar kurulur, Çifte Hamam her gün açıktır, muhtarlık hafta içi dertlere bakar, akşamları halı sahada maç olur. Pazardan ya da bakkaldan haftalık erzak alıp evde ocağın başında <b>E</b> ile yemek pişirirsen lokantanın yarı fiyatına doyarsın.</p>
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(w.player.home.rent || RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>

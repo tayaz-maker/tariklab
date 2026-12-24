@@ -111,7 +111,7 @@ const mySchool = (w: World): School | null => {
     s = a && !a.frozen ? schoolOf(a.id) : null;
   return s?.days ? s : null;
 };
-const QUIET: [string, string][] = [["selam", "Hatır soran mesajlar"], ["mesaj", "Dostların mesajları"], ["para", "Kira ve faturalar"], ["saglik", "Hastalık"], ["is", "İşteki anlar"], ["aile", "Aile ve ev halkı"]];
+const QUIET: [string, string][] = [["selam", "Hatır soran mesajlar"], ["mesaj", "Dostların mesajları"], ["para", "Kira ve faturalar"], ["saglik", "Hastalık"], ["is", "İşteki anlar"], ["aile", "Aile ve ev halkı"], ["takvim", "Bayramlar, özel günler"]];
 function routineLeaf(w: World): string {
   const r = w.player.routine,
     halter = w.player.house.items.some((i) => i.k === "halter"),

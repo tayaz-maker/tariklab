@@ -45,6 +45,7 @@ function until(w: World, m: number, each?: (m: number) => void): void {
     p.rent.owed = 0;
     if (w.convo) w.convo = null;
     if (w.fight) w.fight = null;
+    if (p.career.at?.k === "takvim") p.career.at = null; // a birthday is nobody's business here, and nobody's cake
     each?.(minuteOf(w));
   }
 }

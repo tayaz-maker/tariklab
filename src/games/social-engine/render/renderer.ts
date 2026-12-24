@@ -3,11 +3,13 @@
 // small canvas multiplied over the first. Speech and prices are lettered on top at the screen's own sharpness.
 import { calledBy } from "../core/name.ts";
 import { allHere } from "../core/late.ts";
+import { extrasAt, outAt } from "../world/fairs.ts";
+import { lantern, lanternInk, laidOut, strung } from "./feast.ts";
 import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
 import type { Look, Npc, Wheels, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { START_MIN, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { seasonShown } from "../core/season.ts";
+import { seasonShown, stillAt } from "../core/season.ts";
 import { BUILDINGS, CANAL, PROPS, SPOTS, T, TRAM_XS, VENUES, W, H, type Building, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots, isShopRoom, SHOP_ROOMS } from "../world/map.ts";
 import { AMBIENT, BICKER } from "../world/lines.ts";
 import { PEOPLE } from "../world/people.ts";
@@ -592,6 +594,10 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       casts(q[0], q[1] - q[0].ox, q[2] - q[0].oy);
     }
     for (const d of DECOR) casts(thing(d.k, d.a ?? 0), X(d.x), Y(d.y));
+    // what has been put out for the day, if it is one of those
+    const day = allHere() ? outAt(m) : null,
+      laid = day?.mid || day?.tree ? laidOut(day) : [];
+    for (const q of laid) casts(q.th, X(q.x), Y(q.y));
     const foot = (id: string, x: number, y: number): void => {
       if (venueAt(x, y)) return;
       const [ax, ay] = f.at(id, x, y);
@@ -1067,9 +1073,27 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         dy = Y(d.y) + th.oy;
       if (seen(dx, dy, th.cv.width, th.cv.height)) nodes.push({ d: d.y * CH, draw: () => c.drawImage(th.cv, dx, dy) });
     }
+    for (const q of laid) {
+      const dx = X(q.x) + q.th.ox,
+        dy = Y(q.y) + q.th.oy;
+      if (!seen(dx, dy, q.th.cv.width, q.th.cv.height)) continue;
+      nodes.push({ d: q.d * CH, draw: () => c.drawImage(q.th.cv, dx, dy) });
+      if (dark > 0.08) q.lights.forEach(([u, v, col], i) => {
+        if ((Math.floor(t / 600) + i) % 4 === 0) return; // they do not all burn at once
+        bright.push([dx + u - 1, dy + v - 1, 2, 2]);
+        glows.push([dx + u, dy + v, 13, col, dark]);
+      });
+    }
     for (const [bx, by, len] of FLAGS) {
-      const cv = bunting(Math.round(len * CW));
-      if (seen(X(bx), Y(by) - 44, cv.width, 16)) nodes.push({ d: by * CH + 1, draw: () => c.drawImage(cv, X(bx), Y(by) - 44) });
+      const hung = day?.over ? strung(day.over, Math.round(len * CW)) : null,
+        cv = hung?.cv ?? bunting(Math.round(len * CW));
+      if (!seen(X(bx), Y(by) - 44, cv.width, 20)) continue;
+      nodes.push({ d: by * CH + 1, draw: () => c.drawImage(cv, X(bx), Y(by) - 44) });
+      if (hung && dark > 0.08) hung.lights.forEach(([u, v, col], i) => {
+        const big = day!.over === "fener";
+        bright.push(big ? [X(bx) + u - 3, Y(by) - 47 + v, 7, 6] : [X(bx) + u - 1, Y(by) - 45 + v, 3, 3]);
+        if (big || i % 3 === 1) glows.push([X(bx) + u, Y(by) - 42 + v, 22, col, dark]);
+      });
     }
     // bulbs over the tea garden, lit while the tea house is open
     const bulbs = dark > 0.08 && isOpenAt("cay", now);
@@ -1190,9 +1214,11 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       else if (f.posed?.who === id) late.push(() => c.drawImage(halo(look, { ...fig, blink: false }, flip, hex("#ffffff")), sx - 1, sy - 1));
       else if (o.mark) late.push(() => c.drawImage(pennant(o.mark!), X(x) - 6, sy - 13 + (Math.floor(t / 260) % 2)));
     };
+    const hush = stillAt(m);
     const poseOf = (n: Npc | null, moving: boolean, sit: boolean, talk: boolean, ph: number): [Pose, number] => {
       const act = n ? n.act.type : w.player.seat && SPOTS[w.player.seat].t === "fish" ? "fish" : w.player.errand ? "carry" : "idle",
         slow = Math.floor(t / 520 + ph * 9) % 2;
+      if (hush) return [sit ? "sit" : "idle", 0]; // nobody takes a step just now
       if (moving) return ["walk", Math.floor(t / (n ? 135 : w.player.run ? 85 : 125) + ph * 4) % 4];
       if (act === "fish") return ["fish", slow];
       if (sit) return ["sit", 0];
@@ -1202,6 +1228,17 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       if (act === "work") return ["work", hash(Math.floor(t / 1400 + ph * 5), 3) > 0.55 ? 1 : 0];
       return ["idle", Math.floor(t / 900 + ph * 7) % 2];
     };
+    /** A paper lantern on a stick, held up beside whoever carries it. */
+    const carried = (x: number, y: number, i: number): void => {
+      const up = Math.round(Math.sin(t / 420 + i) * 0.8);
+      nodes.push({ d: y * CH + 1, draw: () => c.drawImage(lantern(i), X(x) + 5, Y(y) - 27 + up) });
+      bright.push([X(x) + 6, Y(y) - 24 + up, 7, 7]);
+      if (dark > 0.05) glows.push([X(x) + 9, Y(y) - 20 + up, 30, lanternInk(i), dark]);
+    };
+    if (day && !openRoom) extrasAt(m).forEach((q, i) => {
+      if (q.fener) carried(q.x, q.y, i);
+      stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: q.fener ? "talk" : hash(i, Math.floor(t / 1700), 9) > 0.6 ? "talk" : "idle", step: Math.floor(t / 480 + i) % 2, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });
+    });
     for (const n of w.npcs) {
       // whoever has opened their door to the player stands in it, though they are still at home
       if ((n.hidden && !(w.convo?.door && w.convo.npc === n.id)) || n.rides || (bp && n.id === fight!.foe)) continue;
@@ -1216,6 +1253,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         [pose, step] = poseOf(n, moving, sit, talk, ph);
       // whoever stands at a corner for the player wears a red scarf, so that they are known from across the square
       const look = n.act.type === "nobet" && handOf(w.player, n.id) ? { ...n.look, extra: n.look.extra | BIT.atki } : n.look;
+      if (day?.walk && spot?.t === "alay" && !moving) carried(ax, ay, Math.round(ph * 40));
       stand(n.id, look, ax, ay, n.fx, n.fy, { pose, step, mark: f.marks?.[n.id], umb: raining && !isSheltered(ax, ay) && !sit && pose !== "fish", blink: (t / 3300 + ph * 9) % 1 < 0.045, low: sit ? 8 : 0 });
     }
     // whoever shares the flat, or has come to stay in it

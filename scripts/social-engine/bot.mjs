@@ -16,6 +16,7 @@ import { kidChecks } from "./kids.mjs";
 import { yearChecks } from "./years.mjs";
 import { duesChecks } from "./dues.mjs";
 import { billChecks } from "./bills.mjs";
+import { dayChecks } from "./days.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
@@ -741,6 +742,7 @@ try {
   // what a lira is worth: the paper in January, a rent when its year is up, and every page in the dearest of the years (dues.mjs)
   report.checks.dues = await duesChecks(browser, base, out);
   report.checks.bills = await billChecks(browser, base, out);
+  report.checks.days = await dayChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

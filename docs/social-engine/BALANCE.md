@@ -223,6 +223,18 @@ Bir ayın faturası, her yılın ekiminde, o yılın lirasıyla (tek: bir kişi,
 
 Kartın yalnız asgarisini ödeyen biri bin liralık borcu bir yılda ₺1.053'e (2017), ₺1.062'ye (2019), ₺1.038'e (2023), ₺1.130'a (2024) kapatır: pahalı, ama tuzak değil. Tuzak hiç ödememektir; üçüncü ekstrede borç yüzde on fazlasıyla icraya gider. Bunlar `bills.test.ts`'te sınanır: hiçbir yol para üretmez, kart limitinden bir kuruş fazla vermez, altın gününde koyulan kadar alınır.
 
+## Takvim (D6c)
+
+On iki tohum, ikişer yıl; aynı günler, dört ayrı huyla cevaplandı (2017 lirasıyla, yıl başına).
+
+| Nasıl cevaplıyor | Soru | Harcanan | Kazanılan | Moral toplamı | Komşu puanı |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Karakterin sakin cevabı ("sessiz", "seneye geç") | 32 | ₺357 | ₺0 | 152 | 265 |
+| Hep ilk cevap | 32 | ₺1.220 | ₺87 | 154 | 286 |
+| Hep son cevap (geçiştirmek) | 31 | ₺7 | ₺0 | 18 | 8 |
+
+Takvimden zengin olunmuyor, takvim yüzünden batılmıyor: en cömert yıl bir asgari ücret etmiyor. Yılbaşı bileti gerçek fiyatında (çeyrek ₺15, tam ₺60) ve uzun vadede kaybettiriyor. Bunlar `days.test.ts`'te sınanır: her sorunun bedava bir cevabı vardır, hiçbir cevap bir günde hayat değiştirmez, aynı tohum aynı günü getirir.
+
 ## Askerlik
 
 Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):

@@ -36,6 +36,8 @@ import { duesAct, duesView } from "./dues.ts";
 import { raiseMonth, raised, wageLevel } from "./prices.ts";
 import { kidAct, kidView } from "./child.ts";
 import { attend, callNow, stepAct, stepView, weddingCall } from "./wedding.ts";
+import { calmDay, dayAct, dayView, ownDay } from "./days.ts";
+import { isHoliday } from "../core/season.ts";
 
 export const emptyCareer = (): Career => ({ job: null, at: null, next: 0, seek: null, exp: {}, days: 0, first: 0, past: [], dole: null, pension: 0, f: {} });
 
@@ -161,7 +163,9 @@ export function withdraw(w: World): string {
 }
 
 // ---- the working day --------------------------------------------------------------------------------------------------------------
-export const worksOn = (c: Career, day: number): boolean => !!c.job && !!(postOf(c.job.post).days & (1 << ((day + 1) % 7))) && day >= c.job.away;
+/** Desks are empty on a holiday; an oven, a chemist and a ferry are not, and pay double for it. */
+export const shutOn = (post: Post, day: number): boolean => (post.way === "buro" || post.way === "kamu" || post.way === "depo") && isHoliday(day);
+export const worksOn = (c: Career, day: number): boolean => !!c.job && !!(postOf(c.job.post).days & (1 << ((day + 1) % 7))) && day >= c.job.away && !shutOn(postOf(c.job.post), day);
 /** The start of the working day that is on now or comes next within `ahead` minutes, or 0. A night's work belongs to the evening it began. */
 export function shiftAt(w: World, ahead = 60): number {
   const c = w.player.career;
@@ -255,6 +259,7 @@ export function workDo(w: World): string {
   job.day = dayOf(stop.m);
   job.in = m;
   job.worked++;
+  if (isHoliday(job.day)) c.f.tatil = (c.f.tatil ?? 0) + 1; // paid once more on the fifth
   c.exp[post.way] = r2((c.exp[post.way] ?? 0) + 1 / bits(post.days) + 0.0001);
   p.done.mesai = (p.done.mesai ?? 0) + 1;
   hold(w, "mesai", Math.max(30, end - m));
@@ -315,6 +320,7 @@ export function shiftOnPaper(w: World): void {
   const post = postOf(j.post);
   j.day = day;
   j.worked++;
+  if (isHoliday(day)) c.f.tatil = (c.f.tatil ?? 0) + 1;
   c.exp[post.way] = r2((c.exp[post.way] ?? 0) + 1 / bits(post.days) + 0.0001);
   w.player.done.mesai = (w.player.done.mesai ?? 0) + 1;
   rate(c, 1.1);
@@ -361,6 +367,7 @@ export function momentView(w: World): View | null {
   if (at.k === "kiraci") return leaseView(w);
   if (at.k === "kapi") return doorView(w);
   if (at.k === "para") return duesView(w);
+  if (at.k === "takvim") return dayView(w);
   if (at.k === "aile") return at.id === "ara" || at.id === "kal" ? familyView(w) : at.id === "dugun" ? stepView(w) : at.id === "cocuk" ? kidView(w) : at.id === "beden" ? bodyView(w) : at.id === "mahalle" ? comersView(w) : at.id === "son" || at.id === "yas" ? heirView(w) : homeView(w);
   const post = postOf(at.id),
     boss = bossOf(w, post),
@@ -403,19 +410,22 @@ const OWN = new Set(["isim", "izin", "okul", "yol", "velayet", "cubuk", "vasiyet
 export const ownToAnswer = (at: NonNullable<Career["at"]>): boolean => {
   const l = (at.what ?? "").split(":");
   if (at.k === "para") return at.id === "ihtiyac";
+  if (at.k === "takvim") return ownDay(at.id);
   return at.k === "aile" && (at.id === "dugun" || at.id === "sir" || ((at.id === "cocuk" || at.id === "beden" || at.id === "mahalle" || at.id === "son" || at.id === "yas") && (OWN.has(l[0]) || (at.id === "cocuk" && OWN.has(l[1])))));
 };
 export function quietWay(w: World): string {
   const v = momentView(w);
-  return v ? (v.ways.find((q) => !q.check && !q.far) ?? v.ways[v.ways.length - 1]).id : "";
+  return v ? ((v.k === "takvim" ? calmDay(w) : null) ?? (v.ways.find((q) => !q.check && !q.far) ?? v.ways[v.ways.length - 1]).id) : "";
 }
 /** The way that suits the player best: a roll that will most likely come off, or else the quiet one. */
 export function bestWay(w: World): string {
   const v = momentView(w);
   if (!v) return "";
   const c = w.player.career.at!,
-    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" || c.k === "aile" || c.k === "para" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
+    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" || c.k === "aile" || c.k === "para" || c.k === "takvim" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
   if (v.k === "terfi") return v.ways.filter((q) => q.check).sort((a, b) => b.chance! - a.chance!)[0].id;
+  const calm = v.k === "takvim" ? calmDay(w) : null;
+  if (calm) return calm;
   return (sure ?? v.ways.find((q) => !q.check && !q.far) ?? v.ways.find((q) => !q.check) ?? v.ways[0]).id;
 }
 /** Leave behind what a way out leaves behind. */
@@ -458,6 +468,7 @@ export function momentAct(w: World, id: string): string {
   if (at.k === "kiraci") return cast + leaseAct(w, id, ok);
   if (at.k === "kapi") return cast + doorAct(w, id);
   if (at.k === "para") return cast + duesAct(w, id, ok);
+  if (at.k === "takvim") return cast + dayAct(w, id, ok);
   if (at.k === "aile") return cast + (at.id === "ara" || at.id === "kal" ? familyAct(w, id, ok) : at.id === "dugun" ? stepAct(w, id, ok) : at.id === "cocuk" ? kidAct(w, id, ok) : at.id === "beden" ? bodyAct(w, id, ok) : at.id === "mahalle" ? comersAct(w, id, ok) : at.id === "son" || at.id === "yas" ? heirAct(w, id) : homeAct(w, id, ok));
   if (at.k === "gorusme") return cast + answerBoss(w, at, id, ok);
   c.at = null;
@@ -706,11 +717,13 @@ function payFor(w: World): number {
     today = dayOf(minuteOf(w));
   let days = 0;
   // measured against a month's worth of working days, so that a first or last part of a month pays its part
-  for (let d = today - 30; d < today; d++) if (post.days & (1 << ((d + 36) % 7))) days++; // 36: the first weeks reach back before the first day
+  for (let d = today - 30; d < today; d++) if (post.days & (1 << ((d + 36) % 7)) && !shutOn(post, d)) days++; // 36: the first weeks reach back before the first day
   const full = Math.max(1, days),
-    due = j.pay * Math.min(1.08, j.worked / full) * (j.off ? OFF_BOOK : 1) - (c.f.avans ?? 0);
+    // whoever stood there on a holiday is paid for that day twice
+    due = (j.pay * Math.min(1.08, j.worked / full) + (j.pay / 30) * (c.f.tatil ?? 0)) * (j.off ? OFF_BOOK : 1) - (c.f.avans ?? 0);
   if (!j.off) c.days += Math.min(31, Math.round((30 * j.worked) / full));
   c.f.avans = 0;
+  c.f.tatil = 0;
   j.worked = 0;
   return Math.max(0, r2(due));
 }

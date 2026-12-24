@@ -31,7 +31,7 @@ import { POSTS } from "../world/jobs.ts";
 import { level } from "../core/prices.ts";
 import { board, walls } from "../sim/prices.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -193,6 +193,22 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
     if (turn < 2) p.home = { kind: "kira", tier: 1, rent: 460, prop: null, since: now - Math.round((3 * 365.25 - 13) * DAY), f: turn ? { yil: 2, cik: now + 5 * DAY + 95 } : { yil: 2, ihtiyac: now + 8 * DAY } };
     else for (const id of ["hasan", "cemil"]) p.met[id] = { n: 1, day: 0, facts: 0, small: 0, news: 0 };
   }
+  if (kind === "bayramci") {
+    // the days around a feast and the fair, the last nights of a year and the first of the next, or April and May; with friends to have a
+    // birthday, a mother to ring, and somebody one does not speak to
+    const turn = Math.floor(seed / KINDS.length) % 3,
+      now = ([64, 242, 368][turn] + (seed % 3)) * DAY + hm(8);
+    w.tick = (now - START_MIN) * TPM;
+    minuteOf(w);
+    Object.assign(w.eco, { lev: level(), emlak: walls(now), usd: board(now).usd });
+    know(["songul", "halil", "deniz", "ilyas", "aylin", "muzeyyen", "riza", "sami"], 44);
+    for (const id of p.phone.who) p.met[id] = { n: 1, day: 0, facts: 0, small: 0, news: 0 };
+    w.npcs.find((n) => n.id === "nurettin")!.rel.player = -35;
+    p.bio.faith = ["sunni", "alevi", "hristiyan", "yahudi", "inancsiz"][seed % 5];
+    p.fin.bank = 5000;
+    p.rent = { ...p.rent, due: now + 30 * DAY, owed: 0, since: 0 };
+    p.phone.plan = now + 90 * DAY;
+  }
   if (kind === "faturali") {
     // three papers on the table with a red one on its way; a bank that finds nothing to take and a card nobody has paid; a purse for a quarter
     // on Sunday, a workplace that begins something by itself, and a warning about where a coin is kept
@@ -264,7 +280,7 @@ function minutes(): (w: World) => Seen[] {
     if (b.house.items.length + b.house.box.length < a.house.items.length + a.house.box.length) see("hırsız", "ev");
     const at = b.career.at,
       asked = a.career.at;
-    if (at && (!asked || at.k !== asked.k || at.m !== asked.m || (at.step ?? 0) !== (asked.step ?? 0))) see(`soruldu: ${at.k} ${at.what ?? ""}`, at.k === "sinav" ? "okul" : at.k === "asker" ? "asker" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "para" ? (at.id === "kur" ? "borc" : at.id === "gun" || at.id === "gunde" ? "davet" : "ev") : at.k === "aile" ? "aile" : "is");
+    if (at && (!asked || at.k !== asked.k || at.m !== asked.m || (at.step ?? 0) !== (asked.step ?? 0))) see(`soruldu: ${at.k} ${at.what ?? ""}`, at.k === "sinav" ? "okul" : at.k === "asker" ? "asker" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "para" ? (at.id === "kur" ? "borc" : at.id === "gun" || at.id === "gunde" ? "davet" : "ev") : at.k === "takvim" ? "davet" : at.k === "aile" ? "aile" : "is");
     if (b.family?.visit && m >= b.family.visit.from && m - 1 < b.family.visit.from && !["cezaevi", "tutuklu", "nezaret", "asker", "hastane"].includes(b.held ?? "")) see("kapıda misafir", "aile");
     if (a.held === "memleket" && b.held !== "memleket") see("memleketten döndü", "aile");
     if (a.love.plan?.on && !b.love.plan?.on && a.love.stage === 3 && b.love.stage === 3 && !at && b.held !== "dugun") see("sandalye boş kaldı", "aile");
