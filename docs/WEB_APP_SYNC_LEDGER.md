@@ -3021,6 +3021,18 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the first day, the save version (11). In an older save the neighbours catch up with their birthdays on the next morning.
 - **Limits kept:** nobody is hurt in any of it; it is the one page of the game that speaks softly. No child is ever in danger.
 - **Proof:** `tests/comers.test.ts`, `tests/heir.test.ts`, `scripts/social-engine/heir.mjs`, `scripts/social-engine/lifetimes.mjs` (path "kusak"), `docs/social-engine/BALANCE.md`.
+## 2026-12-24 — TC SIM: a telephone in the hand, a watch on the wrist
+
+- **What:** eleven screens moved out of the menu into a telephone that is used in the game: messages, contacts, loved ones, calendar, banks, shops, buying and selling things, vehicles, gambling, the map, housing. On wide screens the device lies on the page and the work is done inside it; on phones an app fills the screen. It is a home telephone with a notebook before 1994, a keypad phone until 2008 and a smartphone after that. Its home page also shows notifications, four people worth a call and the weekly decisions that a call can settle.
+- **Room made:** the menu went from 21 entries in seven folds to 13 without a fold; its search still finds the apps. The home screen shows one sign on the telephone instead of up to three labels, and the list of waiting things left the sheet of the week. Loans, currency and investments are folds on the bank's page.
+- **New screens:** "Al-Sat" (own things, split from the vehicles) and "Kumar" (the two bets that stood on the shop shelf, the tables and races that stood on the neighbourhood shelf, and the odds as the rule has them: 82 of 100 come back).
+- **A watch on the wrist:** the three dials of the home screen became a watch with the same three numbers beside it. From 2015 it is a smartwatch with pulse, sleep, steps and blood oxygen, computed from the state of the life and never stored; a resting pulse over 100 warns on the telephone; rest, exercise and care start from the wrist. Before that it is a digital or a wind-up watch, and the pulse is counted with a finger. The body map opens from it.
+- **Moved, not doubled:** bicycle, scooter and the tyre shop stand with the vehicles. Case evidence is read among the messages.
+- **Bugs found by a random player on six sizes and fixed:** health points were shown with long decimals after a day in the neighbourhood; two notices ran together without a full stop; a long pulse line pushed the home screen sideways; about 200 lines still stood in Turkish on the English and Polish pages (district notes, bank and market texts, story titles in notices, what shopkeepers say over the counter).
+- **Known and left as it was:** what the neighbours say when you talk to them (biographies, small talk) is Turkish in every language, as in the shared Daramcık pack.
+- **Unchanged:** every rule, price, chance and weekly cost; save format 6; addresses of the old screens (`#screen=...`).
+- **Third party:** six more drawings of Phosphor Icons 2.1.1 (register row A056 covers them).
+- **Proof:** `scripts/tc-sim-telefon.test.mjs`, `scripts/tc-sim-saat.test.mjs`, `scripts/tc-sim-telefon-browser.mjs`; the menu, bank, map and outcome suites now pick up the telephone and tap the app.
 
 ## 2026-12-24 — Racon Manager: one text scale, and a phone of one's own
 
@@ -3098,9 +3110,8 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v16.py`.
 - Native follow-up: no.
 
-## 2026-12-24 — One release for nine finished pieces
+## 2026-12-24 — One release for ten finished pieces
 
-- **What:** Son Köy Manager (#528), TC SIM: Boardworld (#529), Racon Manager (#530), Çete Savaşları (#532), Apartman (#533), FETRET (#534), ADDICTED v16, the new home page and Sources (#535) and the cleaning of the repository (#527) go live together. Each has its own entry above; every piece was finished and checked on its own branch.
-- **How:** all branches were merged into `yayin/toplu` with their history and sent once, so that nine pieces cost one build at Cloudflare. The pieces touch different games; what they share is this ledger, the asset register, the shelves of the home page and the list of pinned files (now `scripts/pinned-files.json`).
-- **Not in it:** the telephone of the classic TC SIM, still in work.
+- **What:** Son Köy Manager (#528), TC SIM: Boardworld (#529), Racon Manager (#530), Çete Savaşları (#532), Apartman (#533), FETRET (#534), ADDICTED v16, TC SIM (#537), the new home page and Sources (#535) and the cleaning of the repository (#527) go live together. Each has its own entry above; every piece was finished and checked on its own branch.
+- **How:** all branches were merged into `yayin/toplu` with their history and sent once, so that ten pieces cost one build at Cloudflare. The pieces touch different games; what they share is this ledger, the asset register, the shelves of the home page and the list of pinned files (now `scripts/pinned-files.json`).
 - Native follow-up: as said in the single entries.

@@ -52,6 +52,8 @@ export function decisionFeedback(before,state,result,money){
  let message=gameplayText(result.reason||result.message||'Kararın kaydedildi.');
  if(result.ok===false)return message;
  if(EXCHANGE_ASSETS[result.id]&&['buy','sell'].includes(result.side))message=`${result.quantity} ${EXCHANGE_ASSETS[result.id].label} ${result.side==='buy'?'aldın':'sattın'}.`;
+ // What follows starts a sentence of its own, so the reply has to end one.
+ if(!/[.!?…"”’]$/u.test(message.trim()))message=`${message.trim()}.`;
  const after=snapshotDecision(state),parts=[message],delta=after.balance-before.balance;
  if(delta){
   let overlap=Math.min(before.ledger.length,after.ledger.length);

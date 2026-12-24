@@ -268,8 +268,8 @@ try {
           for (const destination of destinations) {
             await page.setViewportSize({ width: 390, height: 844 });
             if (route.id === "tc-sim") await surface.waitForFunction(() => document.querySelector(".life-navigation")?.dataset.layout === "mobile");
-            const target = nav.locator(`[${attribute}="${destination}"]`);
-            if (route.id === "tc-sim") await revealTcNavigation(surface, destination);
+            let target = nav.locator(`[${attribute}="${destination}"]`);
+            if (route.id === "tc-sim") target = await revealTcNavigation(surface, destination);
             else if (!(await target.isVisible())) await more.click();
             await target.click();
             if (route.id === "tc-sim")
