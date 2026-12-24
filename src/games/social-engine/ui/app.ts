@@ -1027,8 +1027,9 @@ const mapMarks = (w: World): Mark[] => {
   for (const [id, until] of Object.entries(w.player.phone.seen)) {
     const n = w.npcs.find((q) => q.id === id);
     if (!n || until <= minuteOf(w) || n.hidden) continue;
-    let pic = faces.get(id);
-    if (!pic) faces.set(id, (pic = portrait(faceLook(id, n.look)).canvas()));
+    const key = `${id}|${Object.values(n.look).join()}`;
+    let pic = faces.get(key);
+    if (!pic) faces.set(key, (pic = portrait(faceLook(id, n.look)).canvas()));
     out.push({ x: n.x, y: n.y, col: "#5fd07a", pic });
   }
   for (const c of w.player.cars) if (!c.towed && c.id !== w.player.on) out.push({ x: c.x, y: c.y, col: "#4fe3e0", pic: iconCanvas("arac") });

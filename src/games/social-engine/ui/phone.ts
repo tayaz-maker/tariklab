@@ -41,8 +41,10 @@ const faces = new Map<string, string>();
 const faceOf = (w: World, id: string): string => {
   const look = w.npcs.find((n) => n.id === id)?.look ?? PEOPLE.find((p) => p.id === id)?.look;
   if (!look) return iconUrl(OFFICES[id]?.pic ?? "kisi");
-  let u = faces.get(id);
-  if (!u) faces.set(id, (u = portrait(faceLook(id, look)).canvas().toDataURL()));
+  // by the face and not by the name: somebody else may be behind that bell by now
+  const key = `${id}|${Object.values(look).join()}`;
+  let u = faces.get(key);
+  if (!u) faces.set(key, (u = portrait(faceLook(id, look)).canvas().toDataURL()));
   return u;
 };
 /** A neighbour's portrait, or an office's sign. */

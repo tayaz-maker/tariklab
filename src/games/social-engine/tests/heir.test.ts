@@ -347,8 +347,9 @@ test("a funeral in the home town: three days away, and nothing funny is said off
 });
 
 test("three lives one after another in one street", () => {
-  for (const seed of [2, 5]) {
-    let w = life(seed, 30, seed % 2 ? "k" : "e");
+  // (thirty streets of three lives each: scripts/social-engine/lifetimes.mjs, path "kusak")
+  for (const seed of [5]) {
+    let w = life(seed, 52, seed % 2 ? "k" : "e");
     for (let g = 0; g < 3; g++) {
       const p = w.player;
       p.fin.bank += 9000;
@@ -356,8 +357,8 @@ test("three lives one after another in one street", () => {
       p.routine.invite = "git";
       hire(w, POSTS[(seed + g) % 6], 0, false);
       p.routine.work.k = "isim";
-      const k = makeKid(w, minuteOf(w) - YEAR, "aylin", ["Defne", "Ege", "Nehir"][g]);
-      Object.assign(k, { care: "nine", next: minuteOf(w) + DAY, kimde: "" });
+      const k = makeKid(w, minuteOf(w) - 20 * YEAR, "aylin", ["Defne", "Ege", "Nehir"][g]);
+      Object.assign(k, { care: "", next: minuteOf(w) + DAY, kimde: "", f: { yol: 1 } });
       p.love.kids = [k];
       // only the telling: the first months are lived elsewhere
       let stuck = 0;
@@ -386,8 +387,8 @@ test("three lives one after another in one street", () => {
       assert.ok(kidAge(p.love.kids[0], minuteOf(w)) > 40);
       inherit(w, 0, net > 0 ? "kalsin" : "ret");
       w = decodeSave(encodeSave(w))!;
-      // whoever comes next begins younger in this test than life would have it: three lives would take a hundred and eighty years
-      w.player.bio.born = minuteOf(w) - 30 * YEAR;
+      // each begins at fifty-two here: three whole lives would take the test an hour
+      w.player.bio.born = minuteOf(w) - 52 * YEAR;
       for (let i = 0; i < DAY * TPM; i++) step(w);
       assert.equal(w.npcs.length, 49);
     }

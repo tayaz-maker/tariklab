@@ -13,6 +13,7 @@ import { BOND, COMING, FAREWELL, FIRST, LAST, LEAVING, NEWS, WED, WHY, WIDOW, ty
 import type { View, WayOut } from "./career.ts";
 import { secondAim } from "./aims.ts";
 import { fromPurse } from "./estate.ts";
+import { greyAt } from "./age.ts";
 import { release, say as shout } from "./npc.ts";
 import { bump } from "./stats.ts";
 import { chanceOf } from "./story.ts";
@@ -50,6 +51,12 @@ function match(w: World, f: Folk, not: Set<string>): [string, string] | null {
     if (v > most) [best, most] = [[b.id, a.id], v];
   }
   return best;
+}
+/** Another birthday, or a few of them at once; and hair that shows it, each in a year of its own. */
+function older(n: Npc, years: number): void {
+  n.age += years;
+  const g = greyAt(hashStr(n.id) + (n.gen ?? 0), n.age);
+  if (g >= 2 && n.look.hair < g + 3) n.look = { ...n.look, hair: g + 3 };
 }
 /** What the year holds: at most two things, each on a day of its own. */
 function plan(w: World, f: Folk, m: number): Due[] {
@@ -206,7 +213,7 @@ export function yearsGoBy(w: World, to: number): void {
   const f = (w.folk ??= { y: dateOf(minuteOf(w)).y, plan: [], pairs: {}, log: [] });
   while (f.y < to) {
     f.y++;
-    for (const n of w.npcs) n.age++;
+    for (const n of w.npcs) older(n, 1);
     const m = (Math.floor((f.y - 2017) * 365.25) + 60) * DAY;
     for (const q of [...f.plan, ...(f.y - 2017 >= QUIET_YEARS ? plan(w, f, m) : [])]) if (q.k !== "yeni" && still(w, f, q)) happen(w, f, q, m);
     f.plan = [];
@@ -222,10 +229,10 @@ export function comersMinute(w: World, m: number): void {
     // a life from before anybody here had birthdays
     const gone = y - 2017;
     f = w.folk = { y, plan: [], pairs: {}, log: [] };
-    if (gone > 0) for (const n of w.npcs) n.age += gone;
+    if (gone > 0) for (const n of w.npcs) older(n, gone);
   }
   if (y > f.y) {
-    for (const n of w.npcs) n.age += y - f.y;
+    for (const n of w.npcs) older(n, y - f.y);
     f.y = y;
     if (y - 2017 >= QUIET_YEARS) f.plan = [...f.plan, ...plan(w, f, m)].sort((a, b) => a.m - b.m);
   }
