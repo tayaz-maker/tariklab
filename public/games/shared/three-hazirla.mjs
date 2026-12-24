@@ -10,6 +10,8 @@
  * the graphics card a second time when it first draws, so a picture that nobody sees yet is drawn a few materials at a
  * time as well, and the first real frame costs no more than the next one.
  */
+import { caughtUp, inPortions } from "./kart-nefesi.mjs";
+
 const SKIP = Symbol("dry run");
 const rest = (ms = 0) => new Promise((done) => setTimeout(done, ms));
 /** Work between two pauses; well below one frame. */
@@ -87,17 +89,6 @@ export function dryRun(renderer, draw, root = null) {
 /** Whether a frame would have to wait for a shader. */
 export const isWaiting = (renderer) => renderer.info.programs.some((program) => !program.isReady());
 
-/** Waits until the graphics card has done what it was given, so that the page's own frames fit in between. */
-async function caughtUp(gl) {
-  const start = performance.now();
-  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-  gl.flush();
-  do await rest(3);
-  while (fence && !gl.isContextLost() && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - start < 500);
-  gl.deleteSync(fence);
-  return performance.now() - start;
-}
-
 const layouts = new WeakMap();
 /** How the points of a model are laid out: another layout is another set-up for the graphics card. */
 function layoutOf(geometry) {
@@ -112,29 +103,16 @@ function layoutOf(geometry) {
 }
 
 /** Draws the picture bit by bit, each material once, with a pause for the page after every few. */
-async function drawInPortions(renderer, draw, root, cancelled) {
-  const gl = renderer.getContext();
+async function firstDraws(renderer, draw, root, cancelled) {
   const { renderBufferDirect, shadowMap } = renderer;
-  const drawn = new Set();
   const before = shadowMap.needsUpdate;
   let shadows = false;
-  let several = 2;
-  for (let left = true; left && !cancelled(); ) {
-    let now = several;
-    left = false;
+  const pass = (may) => {
     shadowMap.needsUpdate = true;
     renderer.renderBufferDirect = (...args) => {
       const [, , geometry, material, object] = args;
       const target = renderer.getRenderTarget();
-      const kind = `${material.id} ${target ? target.texture.id : ""} ${object.isInstancedMesh ? "i" : ""}${layoutOf(geometry)}`;
-      if (drawn.has(kind)) return;
-      if (now === 0) {
-        left = true;
-        return;
-      }
-      now -= 1;
-      drawn.add(kind);
-      renderBufferDirect.apply(renderer, args);
+      if (may(`${material.id} ${target ? target.texture.id : ""} ${object.isInstancedMesh ? "i" : ""}${layoutOf(geometry)}`)) renderBufferDirect.apply(renderer, args);
     };
     try {
       if (root) withEverything(root, draw);
@@ -143,10 +121,8 @@ async function drawInPortions(renderer, draw, root, cancelled) {
       renderer.renderBufferDirect = renderBufferDirect;
     }
     shadows ||= !shadowMap.needsUpdate;
-    const took = await caughtUp(gl);
-    if (took < 12) several = Math.min(several * 2, 24);
-    else if (took > 40) several = Math.max(several >> 1, 1);
-  }
+  };
+  await inPortions(renderer.getContext(), pass, cancelled);
   // what the shadows show is as unfinished as the rest
   shadowMap.needsUpdate = before || shadows;
 }
@@ -193,6 +169,6 @@ export async function prepare(renderer, draw, { root = null, covered = false, pa
         program.getAttributes();
       });
   for (const texture of texturesOf(root)) await portion(() => renderer.initTexture(texture));
-  if (covered && !cancelled()) await drawInPortions(renderer, draw, root, cancelled);
+  if (covered && !cancelled()) await firstDraws(renderer, draw, root, cancelled);
   return !cancelled();
 }

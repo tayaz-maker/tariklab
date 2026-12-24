@@ -365,15 +365,21 @@ function ruin(k, home) {
   for (let i = 0; i < 9; i++) k.dome((chance(id + i, 391) - 0.5) * w * 1.3, -0.4, (chance(id + i, 392) - 0.3) * d, 0.5 + chance(id + i, 393) * 0.7, "#5f7a3e", { n: 6, rings: 3, tall: 0.8, mat: MAT.hedge });
   void WHITE;
 }
-/** All plots in all guises, one mesh. */
-export function buildHomes(kit) {
-  for (const home of PLOTS)
+/** All plots in all guises, one mesh. Stops after every plot, so that the page can go on in between. */
+export function* homesOneByOne(kit) {
+  for (const home of PLOTS) {
     for (const [guise, draw] of [["house", lived], ["life", life], ["shell", shell], ["ruin", ruin]]) {
       kit.obj = homeId(home, guise);
       kit.seed = home.id % 251;
       const [x, y, z] = footOf(home);
       kit.at(x, y, z, (home.turn * Math.PI) / 180, (k) => draw(k, home));
     }
+    yield;
+  }
+}
+export function buildHomes(kit) {
+  const steps = homesOneByOne(kit);
+  while (!steps.next().done);
 }
 /** From the life of a house to what the shader needs: [light, how much of it stands, wear]. */
 export function homeStates({ is, months }) {
