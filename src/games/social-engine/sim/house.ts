@@ -364,7 +364,7 @@ export function houseDone(w: World): string {
     return pick2(w, ["Kırk sayfa. Kahraman hâlâ trende.", "Kenarına biri kurşunkalemle \"evet!\" yazmış. Sen de katıldın.", "Bölüm bitti; bir bölüm daha, dedin, uykun geldi."]);
   }
   if (k === "masa") {
-    const pay = 3 + Math.round(p.rpg.attr.zihin * 1.5) + rint2(w, 0, 4); // an hour of it is an hour of any other work at home
+    const pay = 6 + Math.round(p.rpg.attr.zihin * 1.4) + rint2(w, 0, 3); // an hour of it is an hour of any other work at home
     p.fin.bank = r2(p.fin.bank + pay);
     p.energy = Math.max(0, p.energy - 7);
     train(w, "zihin", 6);

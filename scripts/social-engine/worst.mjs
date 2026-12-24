@@ -220,7 +220,7 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
       problems = new Set(),
       short = new Set();
     let looked = 0;
-    const shot = (what) => page.screenshot({ path: join(out, `worst-${name}-${what}.png`) }),
+    const shot = (what) => page.screenshot({ path: join(out, `worst-${name}-${what.replace(/[^\w-]+/g, "-")}.png`) }),
       look = async (label, picture = label) => {
         await page.waitForTimeout(420); // the HUD looks at the world a few times a second, and may have something new to slide in
         for (const [width, height] of sizes) {

@@ -2075,7 +2075,7 @@ document.addEventListener("keydown", (e) => {
         fightClose(w);
         closePanel();
       }
-    } else if (w.convo && panel !== "gecis") talkEnd(w);
+    } else if (w.convo && !panel) talkEnd(w); // what lies on top goes first
     else if (panel === "gecis" && run && !run.stops && !run.end) endRun(w, run, "dur");
     else if (panel === "gecis") leaveRun(w);
     else if (panel === "mesai") {
