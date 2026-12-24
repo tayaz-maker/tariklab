@@ -155,6 +155,7 @@ function coinPage(w: World, act: Act, rows: Rows): string {
     have = !!c && c.n + c.cold > 0,
     sums = [100, 500, 2500].map(even),
     price = (v: number): string => `$${Math.round(v).toLocaleString("tr")}`;
+  if (d < COIN_FROM) return none("Bu sayfa daha açılmadı. Kahvede de kimse adını bilmiyor.");
   if (d >= COIN_FELL && !open) return `${none(COIN.batti)}${c?.cold ? none(COIN.kurtuldu) : ""}${none("Yeni bir borsa açılıyormuş. Aynı insanlar, başka bir logo.")}`;
   return `<div class="ph-sum"><small>1 ${COIN.code}</small><b>${tl(Math.round(now))}</b><span>${price(usd)} · ${d - COIN_FROM < 30 ? "daha yeni" : `otuz günde ${by >= 0 ? "artı" : "eksi"} yüzde ${Math.abs(by)}`}</span></div>
     <img class="mangir" alt="Son günlerin fiyatı, dolar olarak" src="${graph(w)}" />
