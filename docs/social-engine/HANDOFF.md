@@ -295,6 +295,14 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Sokak:* `world/fairs.ts: outAt(dakika)` ne kurulu olduğunu söyler; `layStreet(w)` haritaya basar (`setFurniture(..., "gun")`), `render/feast.ts` çizer, `sim/days.ts: gather` komşuları çağırır (`callOver`),
     `extrasAt` komşu olmayanları koyar (tezgâhtar, sınıf, bando). Yerler `map.ts`'te: "masa", "karsi", "fuar", "alay".
   - *Kanıt:* `days.test.ts` (14), `scripts/social-engine/days.mjs` (dokuz manzara, 60'tan çok soru, üç motorda), `watcher.ts` → "bayramci".
+- **D7a bitti: araç ve kaçış (24 Aralık 2026).** *Durum:* `w.chase` (peşindekiler, görüyorlar mı, kaç tiktir görmüyorlar, okunan plaka), `player.garaj`, araçta `mod` (üstündekiler, "plaka" dahil), `iz` (çalıntının
+    arandığı, 0–1), `usta` (kaportada, ne zamana kadar), `garaj` (kepengin arkasında); ustadaki ve garajdaki araç `towed`'dur, yediemindekini `wheels.ts: pound` ayırır. `law.plaka`: ertesi sabahki mektup.
+  - *Kovalamaca:* `sim/chase.ts`: `pursue(w, neden)` başlatır (nedenler `world/chase.ts: WHY`), `chaseTick` her tikte yürütür, `giveUp` / `pullOver` bitirir. Yol bulma: harita bir hücreye doğru bir kez taranır
+    (`field`), en son sorulan 24 tanesi saklanır. Araba `fits("araba")`, memur `isOpen` zemininde kalır. Konuşma, kavga, uyku ve "seneye geç" sırasında kimse kovalanmaz.
+  - *Kaporta, garaj, buluşma:* `sim/garage.ts` (`GARAGE` servisleri, `services.ts` üstünden), sözleri `world/garage.ts`; ne işe yaradıkları `sim/wheels.ts: MODS` ve `spec(araç)`. Hız, kalkış, dönüş her yerde
+    `KINDS[k]` yerine `spec(c)`'den okunur. Buluşma `meetNow(dakika)`; orada duranlar `SHOWN`, `STANDERS`.
+  - *Ekran:* `#chase` şeridi (`chaseNow`), `render/wheels.ts`: "ekip" modeli, jant, koyu cam, ses kutusu (`looksOf`), neon ve tepe ışığı `renderer.ts`'te ışık olarak; siren, egzoz ve bas `audio.ts`'te.
+  - *Kanıt:* `chase.test.ts` (13), `garage.test.ts` (11), `scripts/social-engine/chase.mjs`, `watcher.ts` → "tekerlekli".
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
