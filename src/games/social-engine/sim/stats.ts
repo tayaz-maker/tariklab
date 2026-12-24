@@ -19,7 +19,8 @@ export function bump(p: Player, key: keyof Stats, by: number): void {
   // one who inspires trust is forgiven a little; one with a name has their good deeds spoken of more
   if (key === "itibar" && by < 0 && hasPerk(p, "guven")) by *= 0.75;
   if ((key === "itibar" || key === "taninirlik") && by > 0 && hasPerk(p, "nam")) by *= 1.25;
-  p.stats[key] = Math.max(0, Math.min(100, p.stats[key] + by));
+  const least = key === "moral" && by < 0 ? Math.min(p.stats.moral, p.care?.floor ?? 0) : 0; // what eight Thursdays have left under it
+  p.stats[key] = Math.max(least, Math.min(100, p.stats[key] + by));
 }
 
 /** A small deed done again and again carries a name only so far, and less the nearer it comes to there: nobody becomes the

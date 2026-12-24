@@ -11,7 +11,7 @@ import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
-const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han".split(" ");
+const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han".split(" ");
 const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk"];
 const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
 
@@ -104,6 +104,8 @@ export const LIVES = {
     Object.assign(p.school, { level: 2, docs: ["lise", "teknik", "saglik", "ticaret", "usta", "kamu"], left: { uni: 6 } });
     p.school.at = { id: "uni2", term: 7, since: m - 1440 * 40, steps: 99, exam: m + 1440 * 80 + 37, again: 1, paid: 0, frozen: m - 1440 * 30, day: 0, read: -1, marks: [100, 100, 88, 100, 100], burs: false, pals: ids.slice(0, 2) };
     p.pets = 99999;
+    // a hundred years old, with everything a body can have and none of it looked after
+    p.care = { ills: ["nefes", "tansiyon", "kalp", "seker"].map((k) => ({ k, st: 3, known: true, pill: false, since: 0, seen: m - 200 * 1440 })), teeth: 1, talk: { n: 7, next: m + 9000, miss: 2 }, floor: 24, check: m, next: 1e9, legs: 0.6, night: 60, f: { muayene: Math.floor(m / 1440), koltuk: Math.floor(m / 1440) } };
     p.fish = 8;
     p.coal = 750;
     p.rent.owed = 123456.78;
@@ -138,6 +140,7 @@ export const LIVES = {
     p.rpg.perks = [];
     p.rpg.traits = [];
     p.story = {};
+    delete p.care;
     w.feed = [];
     for (const n of w.npcs) n.rel.player = 0;
   },
@@ -165,6 +168,7 @@ export const LIVES = {
     p.school.at = { id: "aof", term: 0, since: m - 1440, steps: 1, exam: m + 1440, again: 0, paid: 1e9, frozen: 0, day: 0, read: -1, marks: [1], burs: true, pals: ["nuri"] };
     p.fish = 1;
     p.coal = 1;
+    p.care = { ills: [{ k: "diz", st: 0.1, known: true, pill: true, since: 0, seen: m }], teeth: 60, talk: null, floor: 1, check: 0, next: 1e9, f: {} };
     p.rent.owed = 1;
     w.feed = [{ m, text: "Vapur yanaştı." }];
   },

@@ -126,12 +126,20 @@ const over = (p: Player, a: Attr): number => p.rpg.attr[a] - 3;
 export const attrNeed = (v: number): number => 40 + v * 30;
 export const levelNeed = (l: number): number => 60 + l * 40;
 
+/** How much more somebody quick makes of the same thing. */
+export const quick = (p: Player): number => 1 + (hasPerk(p, "hesap") ? 0.15 : 0) + Math.max(0, over(p, "zihin")) * 0.03;
+/** All that has ever been learnt of an attribute, in the small change it is counted in. */
+export function learnt(p: Player, a: Attr): number {
+  let sum = p.rpg.axp[a];
+  for (let v = 1; v < p.rpg.attr[a]; v++) sum += attrNeed(v);
+  return sum;
+}
 /** One thing done: the attribute it trained grows, and so does the character. */
 export function train(w: World, a: Attr, xp: number): void {
   const p = w.player,
     r = p.rpg;
   if (xp <= 0 || w.over) return;
-  const gain = xp * (1 + (hasPerk(p, "hesap") ? 0.15 : 0) + Math.max(0, over(p, "zihin")) * 0.03);
+  const gain = xp * quick(p);
   if (r.attr[a] < ATTR_MAX) {
     r.axp[a] += gain;
     while (r.attr[a] < ATTR_MAX && r.axp[a] >= attrNeed(r.attr[a])) {

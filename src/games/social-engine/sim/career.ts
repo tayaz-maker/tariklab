@@ -28,6 +28,7 @@ import { whenWord } from "./agenda.ts";
 import { watch } from "./routine.ts";
 import { familyAct, familyView, missed } from "./family.ts";
 import { homeAct, homeView } from "./household.ts";
+import { bodyAct, bodyView } from "./clinic.ts";
 import { kidAct, kidView } from "./child.ts";
 import { attend, callNow, stepAct, stepView, weddingCall } from "./wedding.ts";
 
@@ -294,6 +295,32 @@ export function workOver(w: World): string {
   }
   return `Mesai bitti${tip ? `; cebinde ${tl(tip)} bahşiş` : ""}. ${job.note >= 75 ? `${bossOf(w, post).name} çıkarken omzuna dokundu.` : job.note < 30 ? `${bossOf(w, post).name} selamını almadı.` : post.ferry ? "Dönüş vapurunda gözlerin kapandı." : "Kapı arkandan kapandı."}`;
 }
+/** A day at work that is only told of (sim/years.ts): in at the bell, out at the bell. */
+export function shiftOnPaper(w: World): void {
+  const c = w.player.career,
+    j = c.job,
+    day = dayOf(minuteOf(w));
+  if (!j || j.day >= day || !worksOn(c, day)) return;
+  const post = postOf(j.post);
+  j.day = day;
+  j.worked++;
+  c.exp[post.way] = r2((c.exp[post.way] ?? 0) + 1 / bits(post.days) + 0.0001);
+  w.player.done.mesai = (w.player.done.mesai ?? 0) + 1;
+  rate(c, 1.1);
+  workOver(w);
+}
+/** An empty chair, or the first month of a year: what is asked at work even of somebody who lets the year go by. */
+export function risesOnPaper(w: World): void {
+  const c = w.player.career,
+    m = minuteOf(w);
+  if (!c.job || c.job.day !== dayOf(m)) return;
+  if (hash(w.seed, dayOf(m), 6141) < 0.2 && mayRise(w)) c.at = { k: "terfi", id: c.job.post, m };
+  else if (c.f.zamYaz) {
+    c.f.zamYaz = 0;
+    c.f.zam = dateOf(m).y;
+    c.at = { k: "zam", id: c.job.post, m };
+  }
+}
 const WORK_ATTR: Record<Post["way"], Attr> = { hizmet: "karizma", zanaat: "beden", buro: "zihin", market: "karizma", guvenlik: "beden", kamu: "irade", saglik: "zihin", depo: "beden", cagri: "irade" };
 
 // ---- what comes up -------------------------------------------------------------------------------------------------------------------
@@ -322,7 +349,7 @@ export function momentView(w: World): View | null {
   if (at.k === "dukkan") return shopView(w);
   if (at.k === "kiraci") return leaseView(w);
   if (at.k === "kapi") return doorView(w);
-  if (at.k === "aile") return at.id === "ara" || at.id === "kal" ? familyView(w) : at.id === "dugun" ? stepView(w) : at.id === "cocuk" ? kidView(w) : homeView(w);
+  if (at.k === "aile") return at.id === "ara" || at.id === "kal" ? familyView(w) : at.id === "dugun" ? stepView(w) : at.id === "cocuk" ? kidView(w) : at.id === "beden" ? bodyView(w) : homeView(w);
   const post = postOf(at.id),
     boss = bossOf(w, post),
     way = (id: string, label: string, check?: [Attr, number]): WayOut => ({ id, label, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}) });
@@ -410,7 +437,7 @@ export function momentAct(w: World, id: string): string {
   if (at.k === "dukkan") return cast + shopAct(w, id, ok);
   if (at.k === "kiraci") return cast + leaseAct(w, id, ok);
   if (at.k === "kapi") return cast + doorAct(w, id);
-  if (at.k === "aile") return cast + (at.id === "ara" || at.id === "kal" ? familyAct(w, id, ok) : at.id === "dugun" ? stepAct(w, id, ok) : at.id === "cocuk" ? kidAct(w, id, ok) : homeAct(w, id, ok));
+  if (at.k === "aile") return cast + (at.id === "ara" || at.id === "kal" ? familyAct(w, id, ok) : at.id === "dugun" ? stepAct(w, id, ok) : at.id === "cocuk" ? kidAct(w, id, ok) : at.id === "beden" ? bodyAct(w, id, ok) : homeAct(w, id, ok));
   if (at.k === "gorusme") return cast + answerBoss(w, at, id, ok);
   c.at = null;
   if (at.k === "terfi") return cast + chair(w, id, ok);

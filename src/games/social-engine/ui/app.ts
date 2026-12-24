@@ -2,7 +2,7 @@ import type { World } from "../core/types.ts";
 import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/goals.ts";
 import { DAY, DAY_NAMES, START_MIN, TPM, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { count, r2, tl, tlShort } from "../core/money.ts";
-import { PENSION } from "../sim/career.ts";
+import { PENSION, ageOf } from "../sim/career.ts";
 import { LEVELS } from "../world/schools.ts";
 import { serviceAtStart } from "../sim/service.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
@@ -968,7 +968,7 @@ const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
-  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
+  hekim: "Köşe Han'dasın…", tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
 };
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
@@ -1301,7 +1301,7 @@ function startRun(w: World, how: Run["how"], to: number): void {
   bench = door ? [door[0] + 0.5, door[1] + 2] : [w.player.x, w.player.y];
   jotted = performance.now();
   glimpsed = 0;
-  run = { pass: beginPass(w, to), how, stops: null, end: "", said: "", since: 0 };
+  run = { pass: beginPass(w, to, how === "yil"), how, stops: null, end: "", said: "", since: 0 };
   openPanel("gecis");
 }
 /** Out of the pass and back into the street; what was not lived through can be gone on with later. */
@@ -1463,9 +1463,9 @@ function book(w: World, tab: string): string {
     const origin = ORIGINS.find((o) => o.id === p.bio.origin)!,
       left = p.bio.sex ? `${p.bio.sex === "k" ? "Kadın" : "Erkek"} · ` : "",
       faith = FAITHS.find(([id]) => id === p.bio.faith)![1],
-      born = dateOf(m0).y - p.bio.age,
+      born = dateOf(0).y - p.bio.age,
       traits = r.traits.map((id) => TRAITS.find((t) => t.id === id)?.label ?? id).join(", ");
-    body = `<h2>${esc(p.name)}</h2><p>${left}${esc(origin.label)} · ${esc(LEVELS[p.school.level])} · ${p.bio.age} yaşında (${born} doğumlu) · ${esc(faith)} · ${esc(traits || "huyu yok")}</p>
+    body = `<h2>${esc(p.name)}</h2><p>${left}${esc(origin.label)} · ${esc(LEVELS[p.school.level])} · ${ageOf(w)} yaşında (${born} doğumlu) · ${esc(faith)} · ${esc(traits || "huyu yok")}</p>
       <div class="sheet-lvl"><b>Seviye ${r.level}</b><span class="bar"><i style="transform:scaleX(${((r.xp) / levelNeed(r.level)).toFixed(3)})"></i></span><em>${Math.floor(r.xp)}/${levelNeed(r.level)} deneyim${r.points ? ` · <button data-tab="skills" class="link">${r.points} yetenek puanın var</button>` : ""}</em></div>
       ${ATTRS.map((a) => `<div class="stat attr"><b>${ATTR_LABELS[a][0]}</b><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < r.attr[a] ? "on" : ""}"></i>`).join("")}</span><em>${r.attr[a]}/10${r.attr[a] < 10 ? ` · ${Math.floor(r.axp[a])}/${attrNeed(r.attr[a])}` : ""}</em><small>${esc(ATTR_LABELS[a][1])}</small></div>`).join("")}<h3>Hâl ve şan</h3>
       ${STAT_KEYS.map((k) => `<div class="stat"><b>${STAT_LABELS[k][0]}</b><span class="bar"><i style="transform:scaleX(${Math.max(0.02, p.stats[k] / 100).toFixed(3)})"></i></span><em>${Math.round(p.stats[k])} · ${grade(p.stats[k])}</em><small>${STAT_LABELS[k][1]}</small></div>`).join("")}`;
@@ -1624,7 +1624,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Ev ve üst baş</h3><p>Eşyayı telefondan ya da Tepe Mobilya'dan alırsın; ertesi sabah kutuyla gelir, evdeyken <b>Evi düzenle</b> ile yerleştirirsin. Güzel ev iyi uyku, mutlu misafir ve bazen hırsız demektir. Kıyafet Değirmen Giyim'de, takım elbise Terzi Arif'te, saç Berber Cemil'de; dolabın başında <b>E</b> üstünü değiştirir. Şık giyinene kapılar açılır, sokağın adamına sokak; işlediğin suçtan sonra üstünü değiştirmek de bir fikir.</p>
       <h3>Harita</h3><p>Köşedeki küçük haritaya dokun ya da <b>M</b>'ye bas: bütün mahalle açılır. Bir yere dokununca oraya yürürsün.</p>
       <h3>Defter</h3><p><b>J</b> ile açılır; altı sayfası var: Bugün, Ben, Yetenek, Cep, Hayat, Mahalle. <b>C</b> doğrudan Cep'i, <b>H</b> Hayat'ı, <b>K</b> Yetenek'i açar.</p>
-      <h3>Zaman ve düzen</h3><p>Saate dokun ya da <b>N</b>'ye bas. <b>Düzenim</b>'de kalkışını, işini, yemeğini, sporunu ve akşamını bir kez kurarsın; karakterin onu kendi yaşar. Ekrana ya da bir tuşa dokunduğun an direksiyon sendedir. <b>Geçir</b> yarına, haftaya ya da aya götürür: günler gerçekten yaşanır, önemli bir şey olunca durur ve sana sorar. <b>Ajanda</b>'da verdiğin sözler, kira ve duruşma günleri durur; sözünü erteleyebilir, geri alabilirsin ama karşındaki bunu unutmaz.</p>
+      <h3>Zaman ve düzen</h3><p>Saate dokun ya da <b>N</b>'ye bas. <b>Düzenim</b>'de kalkışını, işini, yemeğini, sporunu ve akşamını bir kez kurarsın; karakterin onu kendi yaşar. Ekrana ya da bir tuşa dokunduğun an direksiyon sendedir. <b>Geçir</b> yarına, haftaya, aya ya da seneye götürür: günler gerçekten yaşanır, önemli bir şey olunca durur ve sana sorar. Senenin ilk ayı yaşanır, kalanı o aya bakılarak anlatılır; kira, maaş, okul, doğum yine kendi gününde olur, sana kalan kararlar sorulur. <b>Ajanda</b>'da verdiğin sözler, kira ve duruşma günleri durur; sözünü erteleyebilir, geri alabilirsin ama karşındaki bunu unutmaz.</p>
       <h3>Yakınlaştırma</h3><p>Fare tekerleği, iki parmakla sıkıştırma, <b>+</b> ve <b>−</b> tuşları ya da Mola menüsündeki düğmeler görüntüyü yaklaştırıp uzaklaştırır. <b>0</b> eski boyuna döndürür. Seçimin bu cihazda hatırlanır.</p>
       <h3>Mahalle</h3><p>Birinin yanına gelip <b>E</b>'ye bas: konuşur, tanışır, esnaftan alışveriş edersin. Sen konuşurken karşındaki bekler. Dükkânlara kapısından yürüyerek girersin.</p>
       <h3>Gün</h3><p>Acıkırsın ve yorulursun; bir şey kritik olunca sol üstte kırmızı bir uyarı çıkar, dokununca çaresine yürürsün. Simit, çay, lokanta ya da bakkal işini görür. Banklara oturup dinlenebilir, akşam evindeki yatakta sabaha kadar uyuyabilirsin.</p>
@@ -1636,6 +1636,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Mülk ve ev işleri</h3><p>Satılık yerlerin kapısında bir kâğıt durur: yanında <b>Oku</b> de, hâlini ve fiyatını gör. Aldığın yere taşınır ya da telefondaki <b>Mülk</b> sayfasından kiraya verirsin: Nevzat bakanları yollar, anahtarı kime vereceğini sen seçersin. Kiracı bir insandır; musluğu, kedisi ve bahanesi olur. Bozulanı usta da yapar, sen de. Telefondaki <b>Ev</b> sayfasından duvarını boyar, yemek söyler, temizlikçi çağırırsın. Masası, bilgisayarı ya da dikiş makinesi olana evde de iş var: <b>İş Kapısı</b>, <b>Evden</b>.</p>
       <h3>Aile, ev arkadaşı, düğün</h3><p>Geldiğin yerde annen, baban ve bir kardeşin var. Pazar akşamları ve bayram arifesinde telefon çalar; açmazsan geriye bir mesaj ve biraz kırgınlık kalır. Telefondaki <b>Aile</b> sayfasından sen ararsın, para yollarsın, birkaç günlüğüne memlekete gider ya da onları çağırırsın; evde gördüğünün yanına git, konuş. Kira ağır geliyorsa aynı sayfadan bir ev arkadaşı bulursun. Nişanlanınca düğün defteri açılır: aileler tanışır, kız istenir, nişan, kına, düğün; ya da kimseye söylemeden nikâh dairesine gidersin. Evlenince cüzdanlar birleşir ya da ayrı durur. Eşinin de işi, maaşı ve söylemediği bir şeyi vardır.</p>
       <h3>Çocuk</h3><p>Evlilikte iki çizgi görünürse dokuz ay sürer; hastanede bir form uzatırlar, adını sen koyarsın. Telefondaki <b>Aile</b>, <b>Çocuk</b> sayfasında keyfi, sana yakınlığı, okulu ve aylık masrafı durur; gündüz kimin bakacağını, okulunu ve kursunu oradan seçersin. Yanına git: konuş, oyna, kitap oku, ders çalıştır ya da elinden tutup parka çıkar. Elinden tutarken arabaya binilmez, karanlık iş yapılmaz. Yanında olduğun günler birikir: neşesi, notu ve sana ne anlattığı buna göre değişir. Ayrılırsanız hâkim kimde kalacağını yazar. On sekizinde bavulu kendisi hazırlar.</p>
+      <h3>Beden ve yıllar</h3><p>Yaşın işler: kırkından sonra saçın ağarır, altmışından sonra bacakların yavaşlar. Bedenin bir akşam bir şey söylerse dinle; adı konmayan hastalık hızlı ilerler. Çarşı Sokağı'ndaki <b>Köşe Han</b>'ın girişinde doktor, ikinci katında dişçi, üçüncü katında Nilgün Hanım oturur; muayene bedavadır. Adı konan hastalık her ay ilaç, üç ayda bir kontrol ister: günü ajandanda yazar, düzenini yaşarken kontrole kendin gidersin. Hâlin Defter'in <b>Hayat</b> sayfasında, <b>Beden</b> altında durur.</p>
       <h3>Selvili</h3><p>Caminin ötesinde, tramvayın son iki durağında Selvili var: salı günleri pazar kurulur, Çifte Hamam her gün açıktır, muhtarlık hafta içi dertlere bakar, akşamları halı sahada maç olur. Pazardan ya da bakkaldan haftalık erzak alıp evde ocağın başında <b>E</b> ile yemek pişirirsen lokantanın yarı fiyatına doyarsın.</p>
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
       <h3>Komşular</h3><p>Herkesin bir derdi, bir niyeti var; ahbap olunca "Aklın bir yerde. Hayırdır?" diye sor. Para, araya girmek ya da bir çift laf işe yarar. Yaptığını görenler anlatır, duyanlar da anlatır: adın böyle yayılır. Hakkında kötü bir laf dolaşıyorsa birine doğrusunu anlat, o da başkasına anlatsın.</p>
@@ -1787,7 +1788,8 @@ $("panel").addEventListener("click", (e) => {
   else if (b.dataset.svc) {
     const id = b.dataset.svc,
       box = document.getElementById("svc-amount") as HTMLInputElement | null,
-      money = world.player.money;
+      money = world.player.money,
+      away = world.player.held;
     svc.amount = box?.value ?? "";
     if (id.startsWith("go:")) openService(id.slice(3));
     else {
@@ -1798,7 +1800,7 @@ $("panel").addEventListener("click", (e) => {
       // whatever takes the player away for a while (a tram ride, a match, the bath-house, a cell) happens out in the
       // world, not at a counter: close the panel and say what happened in a toast
       if (world.fight) closePanel();
-      else if (world.player.held) {
+      else if (world.player.held && world.player.held !== away) {
         world.toast = { text: said, tick: world.tick };
         closePanel();
       } else openService(svc.id, said);

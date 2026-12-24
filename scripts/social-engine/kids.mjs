@@ -290,6 +290,11 @@ export async function kidChecks(browser, base, out) {
     await press(`kacinci:${j}`);
     await look(`grown up: ${j}`, `buyuk-${j}`);
   }
+  // whoever is sitting at the doctor's still has a telephone in their hand: turning a page of it is not walking out
+  await se(() => Object.assign(window.__se.world().player, { held: "muayene", sleepUntil: window.__se.minute() + 40 }));
+  await press("kacinci:0");
+  assert.equal(await page.locator('#panel [data-ph="kacinci:0"]').getAttribute("aria-pressed"), "true", "the page is still there, and has been turned");
+  await se(() => Object.assign(window.__se.world().player, { held: null, sleepUntil: 0 }));
   await shut();
 
   Object.assign(report, { looked, problems: [...new Set(problems)], errors: errs });

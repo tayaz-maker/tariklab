@@ -283,8 +283,8 @@ olarak bırakır, bakılmayan aynı kirayı alır ama yılda değerinin yüzde a
 
 ## D5 Aile ve kuşak
 
-**Üçe bölündü** [Öneri] ki her biri ayrı PR ve ayrı yayın olsun: **D5a Aile** (memleket, eş, ev arkadaşı, düğün), **D5b Çocuk** (büyüme, okul, huy, bakıcı, velayet), **D5c Kuşak**
-(yaşlanma, hastalık, bakım, ölüm, miras, komşuların değişmesi).
+**Dörde bölündü** [Öneri] ki her biri ayrı PR ve ayrı yayın olsun: **D5a Aile** (memleket, eş, ev arkadaşı, düğün), **D5b Çocuk** (büyüme, okul, huy, bakıcı, velayet), **D5c Yıllar**
+(yaşlanma, uzun hastalık, diş, kontrol, terapi, "Seneye geç"), **D5d Kuşak** (ömrün sonu, miras, çocukla devam, anahtarı devretmek, komşuların ve anne babanın yılları).
 
 **D5a Aile: yapıldı, canlıda (24 Aralık 2026, PR #521).** Aşağıdaki "Köken", eşle ev arkadaşı, "Evliliğe giden yol" ve "Aile parası" böyle çalışır; kodun notları HANDOFF.md "D5a"
 bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
@@ -299,7 +299,7 @@ bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Düğün** telefonda planlanır: dört salon, üç sofra, müzik, kıyafet, fotoğraf, davetli. Tanışma ve isteme şarttır, nişan ve kına isteğe bağlıdır; gün Evlendirme Dairesi'nde alınır. Hazır
   paketler orada durur: beklemek istemeyen, kimseye söylemeden de evlenir ve memleket bunu komşudan duyar. Kadın oyuncuyu istemeye gelirler, kahveyi o yapar.
 - **Evin parası:** aynı anda tek borç, faizsiz, 120 gün. Çoraptan çıkan çeyrek altın kuyumcuda bozdurulur; anne bunu bir gün sorar.
-- Anne ve baba D5c'ye kadar ölmez; hastalanır, iyileşir.
+- Anne ve baba D5d'ye kadar ölmez; hastalanır, iyileşir.
 
 **D5b Çocuk: yapıldı, canlıda (24 Aralık 2026, PR #523).** Aşağıdaki "Çocuk" ve "Bakıcı ve velayet" böyle çalışır; kodun notları HANDOFF.md "D5b" bölümündedir. Yaparken
 verilen kararlar, hepsi **[Öneri]**:
@@ -314,10 +314,25 @@ verilen kararlar, hepsi **[Öneri]**:
 - **Gündüz kim bakar:** eş (maaşı durur), sen, nine, bakıcı ₺1.450, kreş ₺780, etüt ₺320, anahtar boynunda. Doğum izni kadına 8 hafta, erkeğe 5 gün; ilk dört ay bakıcı sorulmaz.
 - **Okul:** devlet ₺60, özel ₺1.650; servis köşeden 07.50'de kalkar. Yedi kurs. Ocakta ve haziranda karne, kasımda ve nisanda veli toplantısı.
 - **Velayet:** sende, bir hafta sende bir hafta onda ya da onda. Hâkim yakınlığa, kusura ve sicile bakar; çocuk el değiştirme günü cuma altıdır, ajandada yazar. Nafaka ayda ₺400 ya da ₺150.
-- **On sekizinde** üniversiteye ya da işe gider, başka eve çıkar; arar, gelir. Hayatın onunla sürmesi D5c'nin işidir.
+- **On sekizinde** üniversiteye ya da işe gider, başka eve çıkar; arar, gelir. Hayatın onunla sürmesi D5d'nin işidir.
 - **Dokunulmaz:** çocuk `w.npcs`'te değildir; suç, kavga, hastalık zinciri ve aşk ona uzanamaz.
 
-**D5c Kuşak: sırada.** Aşağıdaki "Yaşlanma ve sonraki hayat", komşuların yaşlanması ve "Bakım" onundur.
+**D5c Yıllar: yapıldı, canlıda (24 Aralık 2026, PR #524).** Aşağıdaki "Bakım" ve yaşlanma böyle çalışır; kodun notları HANDOFF.md "D5c" bölümündedir. Yaparken verilen
+kararlar, hepsi **[Öneri]**:
+- **Yaş görünür:** saç 41 ile 54 arasında, herkeste ayrı bir yılda ağarmaya başlar; otuz yıl sonra bembeyazdır. Berberde boya iki ay dayanır. 45'ten sonra sağlığın, 50'den sonra gücün
+  tavanı iner; 55'ten sonra gece az dinlendirir; 60'tan sonra bacaklar yavaşlar. Hiçbiri bir günde olmaz.
+- **Altı uzun hastalık:** bel (36), tansiyon (42), şeker (45), nefes darlığı (48), kalp (52), diz (58 yaşından sonra); aynı anda en çok dördü. Sigara, içki, ağır iş, uzun süren mutsuzluk çağırır.
+- **Önce adı yoktur.** Beden akşamları bir şey söyler: gece dördüncü kez suya kalkmak gibi. Doktora giden adını öğrenir, geçiştirenin hastalığı hızlı ilerler. Adı konunca ayda ₺18–46 ilaç, üç
+  ayda bir kontrol ister. Bakılan hastalık olduğu yerde durur; bakılmayan bir gece ambulansla biter: üç gün hastane.
+- **Köşe Han** Çarşı Sokağı'ndadır: girişte Dr. Sibel (muayene bedava), ikinci katta dişçi (dolgu ₺120, temizlik ₺80), üçüncü katta Nilgün Hanım. Kontrol günü ajandaya yazılır; düzenini yaşayan
+  karakter kendi gider.
+- **Terapi** sekiz perşembedir, her biri ₺150. Konuşma oyuncunundur; sonunda moralin bir daha inemeyeceği bir taban kalır. Kapılar açılır, çare satılmaz.
+- **İlaç adı, doz, tedavi tarifi yoktur;** unutan eczacıya sorar.
+- **"Seneye geç":** ilk otuz gün gerçekten yaşanır, kalan 335 gün o aya bakılarak anlatılır. Kira, maaş, taksit, kiracı, sınav, doğum, karne, ilaç yine kendi gününde olur. Yılda birkaç şey
+  sorulur: yalnız oyuncunun karar verebileceği olanlar. Peşinde dosya, tayfa, icra, askerlik ya da düğün defteri varken yıl geçirilemez; neden geçirilemediği düğmenin üstünde yazar.
+- **Ölüm bu pakette yoktur;** ömrün sonu D5d'nin işidir.
+
+**D5d Kuşak: sırada.** Aşağıdaki "Yaşlanma ve sonraki hayat"ın ikinci maddesi ve "Komşular da yaşlanır" onundur.
 
 **Oyuncu ne yaşar.** Pazar akşamı annesi arar. Oğlu yürür, okula başlar, bir gün camı kırar. Kendi saçı ağarır. Bir sabah hayat biter;
 oyun "Elif, 24 yaşında" diye sürer.

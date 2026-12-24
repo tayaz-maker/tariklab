@@ -12,29 +12,18 @@ export const dowOf = (m: number): number => (dayOf(m) + 1) % 7;
 
 export const EPOCH = { y: 2017, mo: 4, d: 18 };
 export const MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-const leap = (y: number): boolean => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
-const monthLen = (y: number, mo: number): number => [31, leap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1];
-
-/** The calendar date of a game day counted from the epoch. */
+/** The calendar date of a game day counted from the epoch; days before the game began are as good as any other: somebody's lease, somebody's
+ *  first day at work, somebody's birthday. */
 export function dateOfDay(day: number): { y: number; mo: number; d: number } {
-  let { y, mo, d } = EPOCH;
-  d += day;
-  // before the game began: somebody's lease, somebody's first day at work
-  while (d < 1) {
-    if (--mo < 1) {
-      mo = 12;
-      y--;
-    }
-    d += monthLen(y, mo);
-  }
-  while (d > monthLen(y, mo)) {
-    d -= monthLen(y, mo);
-    if (++mo > 12) {
-      mo = 1;
-      y++;
-    }
-  }
-  return { y, mo, d };
+  // counted from 1 March of the year nought, so that the leap day is the last of its year
+  const n = day + 736742,
+    era = Math.floor(n / 146097),
+    e = n - era * 146097,
+    y = Math.floor((e - Math.floor(e / 1460) + Math.floor(e / 36524) - Math.floor(e / 146096)) / 365),
+    inYear = e - (365 * y + Math.floor(y / 4) - Math.floor(y / 100)),
+    q = Math.floor((5 * inYear + 2) / 153),
+    mo = q < 10 ? q + 3 : q - 9;
+  return { y: era * 400 + y + (mo <= 2 ? 1 : 0), mo, d: inYear - Math.floor((153 * q + 2) / 5) + 1 };
 }
 export const dateOf = (m: number): { y: number; mo: number; d: number } => dateOfDay(dayOf(m));
 export function dateText(m: number, year = true): string {

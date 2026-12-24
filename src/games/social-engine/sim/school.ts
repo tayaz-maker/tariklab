@@ -173,6 +173,29 @@ export function classOver(w: World): string {
   });
   return `Ders bitti. ${got < 0.6 ? "Yarısını uykunun içinden duydun" : pick2(w, ["Bir şey anladın, iki şey not aldın", "Hoca son beş dakikada asıl konuyu anlattı", "Kapıda kimse kimseyi beklemedi, herkes vapura koştu"])}. ${how(w)}`;
 }
+/** Lessons and examinations of days that are only told of (sim/years.ts): there on time, and awake; an examination is sat by the player. */
+export function lessonOnPaper(w: World, m: number): void {
+  const p = w.player,
+    a = p.school.at;
+  if (!a || a.frozen || m % 10) return;
+  if (m >= a.exam && m < a.exam + 30) {
+    p.career.at = { k: "sinav", id: a.id, m };
+    return;
+  }
+  const s = schoolOf(a.id);
+  if (!s.days) {
+    // an open course: an evening with the books, four days in the week
+    if (todOf(m) === hm(20, 30) && a.read !== dayOf(m) && m >= a.since && dayOf(m) % 7 < 4) {
+      a.read = dayOf(m);
+      classOver(w);
+    }
+    return;
+  }
+  const c = schoolCall(w);
+  if (c?.k !== "ders" || m < c.m) return;
+  a.day = dayOf(c.m);
+  classOver(w);
+}
 /** Where one stands, in a word. */
 export function how(w: World): string {
   const a = w.player.school.at;

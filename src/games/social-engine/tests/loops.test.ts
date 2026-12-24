@@ -18,7 +18,7 @@ import { FURN, SECOND_HAND } from "../sim/house.ts";
 
 /** Everywhere something is bought, sold, borrowed or paid. Left out: what turns on luck (the tables, the horses, a hand of
  *  cards) and what is taken rather than bought, both of which tests/lives.ts weighs over whole lives. */
-const COUNTERS = "canta hayat pasaj atm banka kuyumcu tekel av torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane hamam muhtar tramvay kiralik galeri benzin giyim mobilya terzi berber yer:selvi yer:cinar yer:kosk mulk:marti mulk:fener mulk:poyraz mulk:lale mulk:han".split(" ");
+const COUNTERS = "canta hayat pasaj atm banka kuyumcu tekel av torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik hamam muhtar tramvay kiralik galeri benzin giyim mobilya terzi berber yer:selvi yer:cinar yer:kosk mulk:marti mulk:fener mulk:poyraz mulk:lale mulk:han".split(" ");
 
 /** What the player could put on the table this minute, less all that is owed. */
 function purse(w: World): number {

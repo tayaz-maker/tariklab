@@ -234,6 +234,7 @@ export function places(w: World): Place[] {
     s("benzin", "Benzinci", "benzin"),
     s("pasaj", "Sahaf Pasajı", "kitap"),
     s("eczane", "Eczane", "saglik"),
+    s("saglik", "Doktor, dişçi", "saglik"),
     s("giyim", "Değirmen Giyim", "dolap"),
     s("mobilya", "Tepe Mobilya", "koltuk"),
     s("terzi", "Terzi Arif", "dolap"),
