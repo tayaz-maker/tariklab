@@ -17,6 +17,8 @@ import { classOver } from "./school.ts";
 import { shopShut, shopTarget, soldOut, street, tend } from "./shop.ts";
 import { serviceOver } from "./service.ts";
 import { hold, wired } from "./vice.ts";
+import { DEEDS } from "../world/lease.ts";
+import { satDown } from "./orders.ts";
 import { coldNight, hasFlu, heated, heatingSeason, winterAwake } from "./winter.ts";
 import { buyGroceries, canHelpAtMarket, cook, groceryPrice, helpAtMarket, GROCERY_MEALS, GROCERY_PRICE, MARKET_HAND } from "./selvili.ts";
 import { RENTALS, loveAct, loveOptions } from "./life.ts";
@@ -229,6 +231,13 @@ export function playerMinute(w: World, m: number): void {
       p.sleepUntil = 0;
       p.held = null;
       w.toast = { text: how(w), tick: w.tick };
+      return;
+    }
+    if (m >= p.sleepUntil && (p.held === "evis" || p.held === "boya" || p.held === "temizlik" || p.held === "onarim")) {
+      const was = p.held;
+      p.sleepUntil = 0;
+      p.held = null;
+      w.toast = { text: was === "evis" ? satDown(w) : was === "temizlik" ? "Ev nefes aldı. Sen de alacaksın, birazdan." : was === "boya" ? "Boya kuruyor. Kapı kollarına bir saat dokunma." : "Aletleri yıkadın, elin yıkanmadı.", tick: w.tick };
       return;
     }
     if (m >= p.sleepUntil && p.held === "mesai") {
@@ -471,6 +480,12 @@ export function findTarget(w: World): Target | null {
   }
   const shop = shopTarget(w);
   if (shop) offer(shop.t, shop.d, 1);
+  // the paper on the wall beside a door: read by whoever stands before it, and by nobody walking past
+  if (room === 0) for (const id in DEEDS) {
+    const q = DEEDS[id],
+      d = Math.hypot(q.x - p.x, q.y - p.y);
+    offer({ kind: "svc", id: `mulk:${id}`, label: `Satılık, kiralık · ${q.name}`, x: q.x, y: q.y }, d + 0.35, 1.15);
+  }
   const thing = thingNear(w);
   if (thing) offer({ kind: "use", id: String(thing.i.id), label: thing.label, x: thing.i.x + 0.5, y: thing.i.y + 0.5 }, thing.d, 0.75);
   if (room === 0) for (const t of TURFS) {

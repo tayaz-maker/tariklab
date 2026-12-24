@@ -6,6 +6,9 @@ import { emptyRoutine } from "./routine.ts";
 import { emptyCareer } from "./career.ts";
 import { schoolingOf } from "./school.ts";
 import { moveIn } from "./shop.ts";
+import { settleIn } from "./estate.ts";
+import { emptyFree } from "./orders.ts";
+import { SALES } from "./life.ts";
 import { emptyService } from "./service.ts";
 import { giveAims } from "./aims.ts";
 import type { World } from "../core/types.ts";
@@ -81,7 +84,10 @@ export function bringForward(w: World): World {
   giveAims(w);
   w.npcs = w.npcs.map(fitNpc);
   p.shop ??= null;
+  p.free ??= emptyFree();
   moveIn(w);
+  for (const q of p.props) q.label = SALES[q.id]?.label ?? q.label; // every deed has a door now, and the door a name
+  settleIn(w);
   w.v = SAVE_VERSION;
   return w;
 }

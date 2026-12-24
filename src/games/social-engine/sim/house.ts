@@ -18,6 +18,9 @@ import { say } from "./npc.ts";
 import { startFight } from "./fight.ts";
 import { sender, text as sms } from "./phone.ts";
 import { clean } from "./wear.ts";
+import { madeOf } from "./estate.ts";
+import { nextOrder, sitDown } from "./orders.ts";
+import { CRAFTS, craftOf } from "../world/orders.ts";
 import type { View } from "./finance.ts";
 
 export type Furn = {
@@ -50,8 +53,14 @@ export const FURN: Record<string, Furn> = {
   sovale: { name: "Şövalede tablo", price: 220, w: 1, h: 1, rahat: 0, zevk: 4, goz: 2, not: "Cansu'nun iskeledeki vapuru. İmzası ters." },
   halter: { name: "Ağırlık sehpası", price: 650, w: 2, h: 1, rahat: 0, zevk: 0, goz: 2, not: "Kaldırdıkça Beden büyür.", use: ["Ağırlık çalış", 40] },
   camasir: { name: "Çamaşır makinesi", price: 1100, w: 1, h: 1, rahat: 1, zevk: 0, goz: 2, not: "Bütün dolabı yıkar. Sıkarken yürür.", use: ["Çamaşır yıka", 60] },
+  bilgisayar: { name: "Masaüstü bilgisayar", price: 1450, w: 1, h: 1, rahat: 0, zevk: 1, goz: 4, not: "Tasarım ve yazılım siparişi bunda yapılır.", use: ["Bilgisayarı aç", 60] },
+  dikis: { name: "Dikiş makinesi", price: 620, w: 1, h: 1, rahat: 0, zevk: 1, goz: 2, not: "Dikiş siparişi bunda yapılır. Gece çalışmaz; komşu var.", use: ["Makinenin başına geç", 60] },
+  tezgahcik: { name: "Tamir tezgâhı", price: 380, w: 2, h: 1, rahat: 0, zevk: 0, goz: 1, not: "Tamir siparişi bunda yapılır. Vidalar kavanozda, kavanoz kapaksız.", use: ["Tezgâhın başına geç", 60] },
+  bolme: { name: "Ara duvar", price: 90, w: 1, h: 1, rahat: 0, zevk: 0, goz: 0, not: "Üçü yan yana bir oda eder. Kapı senin hayal gücün." },
   kedi: { name: "Kedi minderi", price: 45, w: 1, h: 1, flat: true, rahat: 1, zevk: 1, goz: 0, not: "Serersen gelen olur." },
 };
+/** What work comes to which of these: a desk, a computer, a sewing machine, a bench. */
+export const CRAFT_TOOLS: Record<string, string[]> = CRAFTS.reduce<Record<string, string[]>>((v, c) => ({ ...v, [c.tool]: [...(v[c.tool] ?? []), c.id] }), {});
 /** What takes the place of something already in the flat, or goes on the door. */
 export const BETTER: Record<string, { name: string; price: number; rahat: number; zevk: number; not: string }> = {
   yatak: { name: "Ortopedik yatak", price: 1400, rahat: 5, zevk: 1, not: "Eskisinin yerine; uyku uykuya benzer." },
@@ -72,9 +81,20 @@ export const cellsOf = (k: string, x: number, y: number): [number, number][] => 
   return out;
 };
 export const sumOf = (p: Player, what: "rahat" | "zevk" | "goz"): number =>
-  p.house.items.reduce((s, i) => s + FURN[i.k][what], 0) + (what === "goz" ? 0 : Object.keys(p.house.up).reduce((s, k) => s + (BETTER[k]?.[what] ?? 0), 0));
-/** How good a night the flat gives: the flat itself, and what has been made of it. */
-export const homeComfort = (p: Player): number => comfortOf(p.home.tier) + Math.min(3, sumOf(p, "rahat") / 5);
+  p.house.items.reduce((s, i) => s + FURN[i.k][what], 0) + (what === "goz" ? 0 : Object.keys(p.house.up).reduce((s, k) => s + (BETTER[k]?.[what] ?? 0), 0) + madeOf(p, what));
+/** Whether a corner of the flat has been walled off: three pieces side by side make a room. */
+export const divided = (p: Player): boolean => {
+  const at = new Set(p.house.items.filter((i) => i.k === "bolme").map((i) => i.y * W + i.x));
+  return [...at].some((q) => (at.has(q + 1) && at.has(q + 2)) || (at.has(q + W) && at.has(q + 2 * W)) || (at.has(q + 1) && at.has(q + 1 + W)) || (at.has(q + W) && at.has(q + W + 1)));
+};
+/** What spoils a night at home: whatever drips and rattles, dust sheets, and the floor nobody has seen for weeks. */
+export const homeTrouble = (p: Player): number => {
+  const own = p.props.find((q) => q.id === p.home.prop),
+    bad = (own ? own.faults : p.house.faults) ?? [];
+  return bad.length * 0.5 + ((own ? own.work : p.house.work) ? 1.5 : 0) + Math.max(0, ((p.house.dirt ?? 0) - 45) / 40);
+};
+/** How good a night the flat gives: the flat itself, what has been made of it, and what is wrong with it. */
+export const homeComfort = (p: Player): number => Math.max(0, comfortOf(p.home.tier) + Math.min(3, sumOf(p, "rahat") / 5) + (divided(p) ? 0.5 : 0) - homeTrouble(p));
 /** Bare, homely, a pleasure, a talking point. */
 export const tasteWord = (v: number): string => (v >= 20 ? "dergilik" : v >= 12 ? "zevkli" : v >= 5 ? "derli toplu" : "çıplak");
 
@@ -175,6 +195,8 @@ export function packUp(w: World): void {
   h.box.push(...h.items.map((i) => i.k));
   h.items = [];
   h.guest = null;
+  // the rented flat's own troubles, and the colour of its walls, stay with it
+  Object.assign(h, { faults: [], work: null, look: {}, dirt: 0, bag: null });
   h.rev++;
   furnish(w);
 }
@@ -294,7 +316,8 @@ export function thingNear(w: World): { i: Placed; label: string; d: number } | n
     const f = FURN[i.k];
     if (!f.use) continue;
     const d = Math.hypot(Math.max(i.x - p.x, 0, p.x - (i.x + f.w)), Math.max(i.y - p.y, 0, p.y - (i.y + f.h)));
-    if (d < 0.75 && (!best || d < best.d)) best = { i, label: f.use[0], d };
+    const o = i.k in CRAFT_TOOLS ? nextOrder(w, i.k) : undefined;
+    if (d < 0.75 && (!best || d < best.d)) best = { i, label: o ? `Siparişe otur · ${craftOf(o.craft).name}` : f.use[0], d };
   }
   return best;
 }
@@ -304,6 +327,11 @@ export function doThing(w: World, id: number): string {
     i = h.items.find((q) => q.id === id),
     f = i && FURN[i.k];
   if (!i || !f?.use) return "";
+  if (i.k in CRAFT_TOOLS) {
+    const o = nextOrder(w, i.k);
+    if (o) return sitDown(w, o.id);
+    if (i.k !== "masa") return CRAFT_TOOLS[i.k].some((k) => p.free.on.includes(k)) ? "Bekleyen sipariş yok. Telefon çalar; hep makarna suyu kaynarken çalar." : "Bununla para kazanılır: telefonunda İş Kapısı, Evden.";
+  }
   if (i.k === "masa" && h.used.masa === dayOf(minuteOf(w))) return "Bugünkü yazı gitti; gerisi yarın. Boş sayfa bekler.";
   if (i.k === "halter" && p.energy < 20) return "Demir seni kaldırır bu hâlde. Biraz dinlen.";
   h.doing = i.k;

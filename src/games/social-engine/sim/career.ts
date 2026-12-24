@@ -20,6 +20,8 @@ import { airs, soil } from "./wear.ts";
 import { earn } from "./finance.ts";
 import { hold } from "./vice.ts";
 import { keepsShopAt, nextOpening, shopAct, shopCall, shopView, tend } from "./shop.ts";
+import { leaseAct, leaseView } from "./estate.ts";
+import { doorAct, doorView } from "./orders.ts";
 import { rumour } from "./gossip.ts";
 import { hasNumber, oddDone, planOn, text } from "./phone.ts";
 import { whenWord } from "./agenda.ts";
@@ -298,6 +300,8 @@ export function momentView(w: World): View | null {
   if (at.k === "sinav") return examView(w);
   if (at.k === "asker") return serviceView(w);
   if (at.k === "dukkan") return shopView(w);
+  if (at.k === "kiraci") return leaseView(w);
+  if (at.k === "kapi") return doorView(w);
   const post = postOf(at.id),
     boss = bossOf(w, post),
     way = (id: string, label: string, check?: [Attr, number]): WayOut => ({ id, label, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}) });
@@ -342,7 +346,7 @@ export function bestWay(w: World): string {
   const v = momentView(w);
   if (!v) return "";
   const c = w.player.career.at!,
-    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
+    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
   if (v.k === "terfi") return v.ways.filter((q) => q.check).sort((a, b) => b.chance! - a.chance!)[0].id;
   return (sure ?? v.ways.find((q) => !q.check) ?? v.ways[0]).id;
 }
@@ -383,6 +387,8 @@ export function momentAct(w: World, id: string): string {
   if (at.k === "sinav") return cast + examAct(w, id, ok);
   if (at.k === "asker") return cast + serviceAct(w, id, ok);
   if (at.k === "dukkan") return cast + shopAct(w, id, ok);
+  if (at.k === "kiraci") return cast + leaseAct(w, id, ok);
+  if (at.k === "kapi") return cast + doorAct(w, id);
   if (at.k === "gorusme") return cast + answerBoss(w, at, id, ok);
   c.at = null;
   if (at.k === "terfi") return cast + chair(w, id, ok);

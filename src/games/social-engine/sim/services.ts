@@ -1,7 +1,7 @@
 import type { World } from "../core/types.ts";
 import { type View, financeAct, financeView } from "./finance.ts";
 import { nightAct, nightView } from "./night.ts";
-import { LIFE, lifeAct, lifeView } from "./life.ts";
+import { LIFE, doorView, lifeAct, lifeView } from "./life.ts";
 import { crimeAct, crimeView } from "./crime.ts";
 import { tramAct, tramView } from "./tram.ts";
 import { SELVILI, selviliAct, selviliView } from "./selvili.ts";
@@ -26,6 +26,7 @@ export const PARENT: Record<string, string> = { avukat: "pasaj", banka: "pasaj",
 export function serviceView(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
   if (id.startsWith("yer:")) return yerView(w, id.slice(4));
+  if (id.startsWith("mulk:")) return doorView(w, id.slice(5));
   if (SELVILI.has(id)) return selviliView(w, id);
   if (LEISURE.has(id)) return leisureView(w);
   if (ROAD.has(id)) return roadView(w, id);
@@ -47,6 +48,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (w.player.sleepUntil > 0) return "Şu an hiçbir şey yapacak hâlde değilsin.";
   if (id === "tramvay") return tramAct(w, action);
   if (id.startsWith("yer:")) return yerAct(w, id.slice(4), action);
+  if (id.startsWith("mulk:")) return lifeAct(w, "emlak", action, amount);
   if (SELVILI.has(id)) return selviliAct(w, id, action);
   if (LEISURE.has(id)) return leisureAct(w, action);
   if (ROAD.has(id)) return roadAct(w, id, action);
