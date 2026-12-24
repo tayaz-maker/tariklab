@@ -9,7 +9,7 @@ import {
   text as t,
 } from "../next-wave/shared/runtime.js";
 import { compactNavigation } from "../shared/compact-navigation.js";
-import { createTown, normalizeTown, applyTownAction, population, TOWN_STAGES, VILLAGE_NAME } from "./sim.js";
+import { actionInfo, createTown, normalizeTown, applyTownAction, population, TOWN_STAGES, VILLAGE_NAME } from "./sim.js";
 import { NPCS } from "./data.js";
 import { T, capacityCells, deedOf, endingTitle, goalLine, help, history, monthStrip, navButtons, lira, number, peopleChart, pinsFor, townPanel, tr } from "./presentation.js";
 import { createLineCache, requestLine } from "../shared/ai-line.js";
@@ -179,7 +179,7 @@ function setBare(on) {
   root.querySelector(".town-root")?.classList.toggle("is-bare", on);
   layout();
   if (live?.state) village.lookAt(on ? "watch" : placeOnScreen(live.state), 2.2);
-  root.querySelector(on ? "#watch-back" : "#town-watch")?.focus({ preventScroll: true });
+  root.querySelector(on ? "#watch-back" : "#phone-open")?.focus({ preventScroll: true });
 }
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && bare) setBare(false);
@@ -487,25 +487,48 @@ function drawSetup(session) {
 
 /* ---- the game ---- */
 // Which app is on the screen is not part of the save.
-let phone = { open: false, app: null };
+const PHONE_AWAY = { open: false, app: null, note: "" };
+let phone = PHONE_AWAY;
 /** Moving around inside the phone changes nothing in the village. */
+function showPhone(next) {
+  phone = { ...PHONE_AWAY, ...next };
+  live.render();
+  root.querySelector(phone.open ? "#town-phone button" : "#phone-open")?.focus({ preventScroll: true });
+}
 function bindPhone() {
   const shell = root.querySelector("#town-phone");
-  const go = (next) => {
-    phone = next;
-    live.render();
-    root.querySelector(next.open ? "#town-phone button" : "#phone-open")?.focus({ preventScroll: true });
-  };
   shell.addEventListener("click", (e) => {
     const app = e.target.closest("[data-app]");
-    if (app) return go({ open: true, app: app.dataset.app || null });
-    if (e.target.closest("[data-phone-close]") || e.target === shell) go({ open: false, app: null });
+    if (app) return showPhone({ open: true, app: app.dataset.app || null });
+    if (e.target.closest("[data-phone-close]") || e.target === shell) showPhone(PHONE_AWAY);
   });
-  shell.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    e.preventDefault();
-    go(phone.app ? { open: true, app: null } : { open: false, app: null });
-  });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !phone.open || !live?.state) return;
+  e.preventDefault();
+  const up = phone.app?.includes(":") ? phone.app.split(":")[0] : null;
+  showPhone(phone.app ? { open: true, app: up } : PHONE_AWAY);
+});
+/** Writes the phone anew where the reader was, and puts the village out of reach behind it. */
+function drawPhone(s) {
+  const shell = root.querySelector("#town-phone"),
+    old = shell.querySelector(".phone-screen"),
+    at = old?.dataset.at === (phone.app || "home") ? old.scrollTop : 0;
+  shell.innerHTML = phone.open ? phoneHtml(s, phone.app, phone.note) : "";
+  if (at) shell.querySelector(".phone-screen").scrollTop = at;
+  for (const el of shell.parentElement.children) if (el !== shell) el.inert = phone.open;
+}
+/** What a decision made on the phone brought, said on the phone: the village behind it is covered. */
+function phoneNews(command, spent, lines) {
+  const [kind, id] = command.split("@")[0].split(":");
+  if (kind === "ticket") {
+    const won = live.state.budget - spent.budget + spent.cost;
+    return won > 0 ? T(`Bilet kazandı: ${lira(won)} TL.`, `The ticket won ${lira(won)} TL.`, `Los wygrał ${lira(won)} TL.`) : T("Bilet boş çıktı.", "The ticket won nothing.", "Los był pusty.");
+  }
+  const money = live.state.budget - spent.budget,
+    said = lines.map((line) => line.text);
+  if (money) said.unshift(`${T("Kasa", "Purse", "Kasa")} ${money > 0 ? "+" : "−"}${lira(Math.abs(money))} TL`);
+  return said.join(", ") || T("Yapıldı.", "Done.", "Zrobione.");
 }
 function openPlace(id, request = null) {
   if (!live?.state) return;
@@ -605,11 +628,12 @@ function heldPlace() {
   const key = HOLDS.find((k) => at.dataset[k] !== undefined),
     name = key && `data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
     same = at.id ? `#${CSS.escape(at.id)}` : key ? `[${name}="${CSS.escape(at.dataset[key])}"]` : "",
-    onDesk = Boolean(at.closest("#town-scroll"));
+    onDesk = Boolean(at.closest("#town-scroll")),
+    onPhone = Boolean(at.closest("#town-phone"));
   return () => {
     if (document.activeElement && document.activeElement !== document.body) return;
-    const next = same && [...root.querySelectorAll(same)].find((el) => !el.disabled && el.checkVisibility?.() !== false);
-    (next || (onDesk ? root.querySelector("#town-scroll") : null))?.focus({ preventScroll: true });
+    const next = same && [...(onPhone ? root.querySelector("#town-phone") : root).querySelectorAll(same)].find((el) => !el.disabled && el.checkVisibility?.() !== false);
+    (next || (onDesk ? root.querySelector("#town-scroll") : onPhone ? root.querySelector(".phone-screen") : null))?.focus({ preventScroll: true });
   };
 }
 function drawGame(session) {
@@ -621,6 +645,7 @@ function drawGame(session) {
     moved = !fresh && screen !== lastScreen;
   preview++;
   if (fresh) {
+    phone = PHONE_AWAY;
     doorOpened = false;
     looking = null;
     seen = { key: "", done: -1, state: null };
@@ -672,7 +697,7 @@ function drawGame(session) {
   drawCoach(s);
   root.querySelector("#town-panel").innerHTML = townPanel(s);
   root.querySelector("#town-help").innerHTML = help();
-  root.querySelector("#town-phone").innerHTML = phone.open ? phoneHtml(s, phone.app) : "";
+  drawPhone(s);
   const feed = root.querySelector("#town-feed"),
     told = s.ui.screen === "history" ? "" : history(s);
   feed.hidden = !told;
@@ -690,7 +715,7 @@ function drawGame(session) {
     .forEach((b) =>
       b.addEventListener("click", () => {
         // A phone button that opens a page puts the phone away.
-        if (b.closest("#town-phone")) phone = { open: false, app: null };
+        if (b.closest("#town-phone")) phone = PHONE_AWAY;
         session.setUI("screen", b.dataset.screen);
       }),
     );
@@ -698,7 +723,7 @@ function drawGame(session) {
     .querySelectorAll("[data-place-card]")
     .forEach((b) =>
       b.addEventListener("click", () => {
-        if (b.closest("#town-phone")) phone = { open: false, app: null };
+        if (b.closest("#town-phone")) phone = PHONE_AWAY;
         openPlace(b.dataset.placeCard);
       }),
     );
@@ -707,20 +732,26 @@ function drawGame(session) {
     .forEach((b) =>
       b.addEventListener("click", (e) => {
         if (!meant(e)) return;
-        const answers = b.dataset.command.startsWith("event:"),
+        const onPhone = Boolean(b.closest("#town-phone")),
+          answers = b.dataset.command.startsWith("event:"),
           before = structuredClone(session.state),
           spent = session.state.used.length;
         session.act(`${b.dataset.command}@${month}`);
         changedAt = performance.now();
         if (session.state?.used.length > spent) {
           const { place, mood, lines } = deedOf(b.dataset.command, before, session.state);
+          if (onPhone) {
+            const cost = actionInfo(before, b.dataset.command).cost;
+            phone = { ...phone, note: phoneNews(b.dataset.command, { budget: before.budget, cost }, lines) };
+            drawGame(session);
+          }
           // Nobody talks into it.
           village.speak(null);
           hush = Math.max(hush, performance.now() + 5000);
           village.deed(place, mood, lines.map((line) => `<b class="${line.good ? "is-good" : "is-bad"}">${h(line.text)}</b>`).join(""));
         }
         // An answered request leaves the page; what is left starts at its top.
-        if (answers) reveal();
+        if (answers && !onPhone) reveal();
       }),
     );
   root.querySelector("#town-advance").addEventListener("click", (e) => {
@@ -732,15 +763,11 @@ function drawGame(session) {
     setSheet("half", "full");
   });
   root.querySelector("#town-watch")?.addEventListener("click", () => {
-    phone = { open: false, app: null };
-    root.querySelector("#town-phone").innerHTML = "";
+    phone = PHONE_AWAY;
+    drawPhone(s);
     setBare(true);
   });
-  root.querySelector("#phone-open").addEventListener("click", () => {
-    phone = { open: !phone.open, app: null };
-    live.render();
-    root.querySelector("#town-phone button")?.focus({ preventScroll: true });
-  });
+  root.querySelector("#phone-open").addEventListener("click", () => showPhone({ open: true }));
   root.querySelector("#town-again")?.addEventListener("click", () => root.querySelector("#town-menu").click());
   root.querySelector("#town-menu").addEventListener("click", () => {
     if (!session.save()) return;

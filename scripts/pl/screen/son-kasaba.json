@@ -130,7 +130,6 @@
     "Vehicle running costs": "Koszty pojazdów",
     "Village tractor": "Ciągnik wiejski",
     "Snow-plough pickup": "Pickup z pługiem",
-    "Water tanker": "Beczkowóz",
     "Shuttle minibus": "Bus dowozowy",
     "Village office": "Sołectwo",
     "Village staff": "Pracownicy sołectwa",
@@ -145,6 +144,10 @@
     "Direct village work": "Prace sołectwa",
     "Working village office": "Działające sołectwo",
     "The phone": "Telefon",
-    "The Phone at the top holds the map, bank, contacts, vehicle market, draw, album, month report and the view. Vehicles help but cost money every month; the draw loses money over time.": "Telefon u góry kryje mapę, bank, kontakty, targ pojazdów, losowanie, album, raport miesięczny i widok. Pojazdy pomagają, ale co miesiąc kosztują; losowanie z czasem przynosi straty."
+    "Flooded cellars": "Zalane piwnice",
+    "Ambulance protocol": "Umowa o karetkę",
+    "Vehicle income": "Dochód z pojazdów",
+    "Towed water tanker": "Beczkowóz na przyczepie",
+    "The Phone at the top holds messages, contacts, the map, bank, vehicle market, draw, album, month report and the view. Requests can be answered from the messages too. The tractor and the minibus also earn money; the pickup and the tanker only serve. The draw loses money over time.": "Telefon u góry kryje wiadomości, kontakty, mapę, bank, targ pojazdów, losowanie, album, raport miesięczny i widok. Na prośby możesz odpowiadać także w wiadomościach. Ciągnik i bus też zarabiają; pickup i beczkowóz tylko służą wsi. Losowanie z czasem przynosi straty."
   }
 }

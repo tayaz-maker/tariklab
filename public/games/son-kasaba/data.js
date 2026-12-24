@@ -1067,6 +1067,15 @@ export const EVENTS = [
   ),
   ...EXTRA_EVENTS,
 ];
+/** Some requests belong to a time of the year (January is 0); the others come in any month. */
+const SEASONS = {
+  festival: [3, 4, 5, 6, 7, 8, 9],
+  "harvest-workers": [5, 6, 7, 8],
+  "spring-market": [4, 5, 6, 7, 8, 9],
+  "heritage-tour": [3, 4, 5, 6, 7, 8, 9],
+  roof: [8, 9, 10, 11, 0, 1, 2, 3, 4, 5],
+};
+for (const e of EVENTS) if (SEASONS[e.id]) e.season = SEASONS[e.id];
 export const ENDINGS = {
   reborn: pair("Yeniden Doğan Köy", "Village Reborn"),
   soulless: pair("Zengin Ama Ruhsuz Köy", "Rich but Soulless Village"),

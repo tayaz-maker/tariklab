@@ -8,6 +8,7 @@ import {
   IDENTITIES,
   ENDINGS,
 } from "./data.js";
+import { calendarMonth } from "./village/light.js";
 import { ensureAlbum, newPage, newsOf, pageOf } from "./village/album.js";
 export const clamp = (n, a = 0, b = 100) => Math.max(a, Math.min(b, n));
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -605,6 +606,7 @@ function effect(s, changes) {
 }
 export function eventEligible(s, e) {
   if (s.month < e.month || s.seenEvents.includes(e.id)) return false;
+  if (e.season && !e.season.includes(calendarMonth(s.month))) return false;
   const m = s.metrics,
     i = indicators(s);
   const gates = {
@@ -874,17 +876,19 @@ export const CIVIC_ACTIONS = [
   },
 ];
 /* ---- the phone: the village's vehicles and the draw ---- */
-/** Second-hand vehicles, priced in units (see LIRA). Each pays for its own fuel and care. */
+/** Second-hand vehicles, priced in units (see LIRA) after December 2026 listings.
+ *  Each helps at once and every month and costs its fuel and care. The tractor ploughs for
+ *  a fee and the minibus carries pupils and shifts; the other two earn nothing. */
 export const VEHICLES = [
-  { id: "tractor", name: ["Köy traktörü", "Village tractor", "Ciągnik wiejski"], price: 95000, upkeep: 900, effects: { agriculture: 8, road: 2 } },
-  { id: "pickup", name: ["Kar bıçaklı kamyonet", "Snow-plough pickup", "Pickup z pługiem"], price: 90000, upkeep: 800, effects: { road: 8 } },
-  { id: "tanker", name: ["Su tankeri", "Water tanker", "Beczkowóz"], price: 85000, upkeep: 700, effects: { water: 8 } },
-  { id: "minibus", name: ["Servis minibüsü", "Shuttle minibus", "Bus dowozowy"], price: 150000, upkeep: 1600, effects: { social: 8, jobs: 4 } },
+  { id: "tractor", name: ["Köy traktörü", "Village tractor", "Ciągnik wiejski"], price: 59000, upkeep: 1000, income: 2600, effects: { agriculture: 6, production: 3 }, monthly: { agriculture: 1 } },
+  { id: "pickup", name: ["Kar bıçaklı kamyonet", "Snow-plough pickup", "Pickup z pługiem"], price: 69000, upkeep: 500, income: 0, effects: { road: 10 }, monthly: { road: 3 } },
+  { id: "tanker", name: ["Çekmeli su tankeri", "Towed water tanker", "Beczkowóz na przyczepie"], price: 13000, upkeep: 200, income: 0, effects: { water: 6 }, monthly: { water: 1 } },
+  { id: "minibus", name: ["Servis minibüsü", "Shuttle minibus", "Bus dowozowy"], price: 100000, upkeep: 2400, income: 5000, effects: { social: 8, jobs: 5 }, monthly: { social: 1, trust: 1 } },
 ];
 /** What the second-hand market pays back. */
 export const RESALE = 0.7;
 /** One ticket a month: most months nothing comes back, and the village talks. */
-export const TICKET = { cost: 500, trust: -2, prizes: [[1, 20000], [15, 1500]] };
+export const TICKET = { cost: 100, trust: -2, prizes: [[1, 2000], [15, 300]] };
 const owned = (s) => s.vehicles || [];
 /** The draw is fixed by village and month, so reloading a save cannot change it. */
 export function ticketPrize(s) {
@@ -989,7 +993,7 @@ export function actionInfo(s, command) {
     if (!n || !n.present) no("Kişi köyde değil", "Person is not in the village");
     else {
       label = [`${d.name[0]} ile görüş`, `Meet ${d.name[1]}`];
-      cost = 1000;
+      cost = 100;
     }
   } else if (kind === "coalition") {
     effort = 2;
@@ -1251,6 +1255,7 @@ export function economy(s) {
         (1 - m.pollution / 150),
     ),
     support: 14200,
+    vehicles: VEHICLES.filter((v) => owned(s).includes(v.id)).reduce((n, v) => n + v.income, 0),
     donations: Math.round(Math.max(0, m.localIdentity - 55) * Math.max(0, m.trust - 40) * 2),
   };
   const costs = {
@@ -1358,6 +1363,7 @@ export function advanceTown(s) {
       b.condition - (b.open ? 2 : 1) + (s.coalitions.some((c) => c.until >= s.month) ? 1 : 0),
     );
   effect(s, { road: -3, water: -2, energy: -2 });
+  for (const v of VEHICLES) if (owned(s).includes(v.id)) effect(s, v.monthly);
   maintenanceMonth(s);
   const blocked =
     m.road < 30 || effective(s, "fuel") < 20 || !s.buildings.find((b) => b.id === "market").open;

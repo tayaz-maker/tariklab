@@ -2987,7 +2987,7 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 
 ## 2026-12-24 — Son Köy: phone, balanced type, 2026 money
 
-- Web: a phone holds map, bank, contacts, vehicle market, draw, album, month report and view; the Budget, People, Album and Report tabs left the section bar. Fewer text sizes, smaller titles. Money shown at 2026 scale (old saves unchanged), interest 3% a month, village wording replaces municipality.
+- Web: a phone holds messages, contacts, map, bank, vehicle market, draw, album, month report and view; requests come in their season; the Budget, People, Album and Report tabs left the section bar. Fewer text sizes, smaller titles. Money shown at 2026 scale (old saves unchanged), interest 3% a month, village wording replaces municipality.
 - App: no app-only change needed; the game page is shared.
 
 ## 2026-12-24 — SOCIAL ENGINE: one life after another (package D5d)

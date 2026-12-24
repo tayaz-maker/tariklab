@@ -41,6 +41,7 @@ import { homesFor, readPage } from "./village/album.js";
 import { HOME_OF, HOST_AT, face } from "./village/faces.js";
 import { HOUSE, PART_ICONS, PLACE_ICONS } from "./village/icons.js";
 import { askerOf, placeOf } from "./village/where.js";
+export { askerOf };
 import { count, filmTitle, monthName, pageNews, reader, say } from "./village/words.js";
 
 /** New sentences carry their Polish with them; older ones are looked up by the site. */
@@ -152,7 +153,7 @@ const bar = (value, tone, label) =>
 function meter(label, value, inverse = false) {
   return `<div class="town-meter"><span>${h(label)}</span><strong>${number(value)} <em>${band(value, inverse)}</em></strong>${bar(value, toneOf(value, inverse), label)}</div>`;
 }
-const effects = (e) =>
+export const effects = (e) =>
   `<ul class="effects">${Object.entries(e)
     .filter(([, v]) => v)
     .map(([k, v]) => {
@@ -294,7 +295,7 @@ export function requestCard(s, e) {
     )
     .join("")}</div></article>`;
 }
-const openRequests = (s) => s.events.filter((e) => e.status === "open");
+export const openRequests = (s) => s.events.filter((e) => e.status === "open");
 function agenda(s) {
   return `<h2>${T("Kapına gelenler", "At your door", "Kto puka do drzwi")}</h2>${
     openRequests(s)
@@ -405,6 +406,7 @@ function pressureOf(s, i) {
 
 /* ---- money ---- */
 const INCOME = {
+  vehicles: ["Araç geliri", "Vehicle income"],
   local: ["Yerel vergi", "Local tax"],
   business: ["İşletme vergileri", "Business tax"],
   tourism: ["Turizm", "Tourism"],
@@ -435,11 +437,11 @@ function moneyRows(rows, labels, most, tone) {
     )
     .join("");
 }
-export function budget(s) {
+export function budget(s, deals = true) {
   const e = economy(s),
     left = e.totalIncome - e.totalCosts,
     most = Math.max(1, ...Object.values(e.income), ...Object.values(e.costs));
-  return `<h2>${t("Gelecek ayın hesabı", "Next month's accounts")}</h2><p class="balance ${left < 0 ? "is-bad" : "is-good"}"><strong>${signedLira(left)} TL</strong> ${left < 0 ? T("Böyle giderse kasa eksiye düşer; açık borca eklenir.", "At this rate the purse runs dry; the gap becomes debt.", "W tym tempie kasa się opróżni; brak przejdzie w dług.") : T("Ay sonunda kasada kalacak.", "Stays in the purse at month end.", "Zostanie w kasie na koniec miesiąca.")}</p><div class="town-grid"><article><h3>${t("Gelir", "Income")} <b>${lira(e.totalIncome)} TL</b></h3>${moneyRows(e.income, INCOME, most, "good")}</article><article><h3>${t("Gider", "Costs")} <b>${lira(e.totalCosts)} TL</b></h3>${moneyRows(e.costs, COSTS, most, "bad")}</article></div><p class="hint">${t("Tahmin mevcut hizmetlerden hesaplanır. Açık bina bakım gideri sürer. Altı aylık yatırım vergi indirimi işletme gelirini azaltır. Borç faizi aylık %3; nakit açığı borca eklenir.", "Forecasts use current services. Open buildings retain maintenance costs. Six months of investor tax relief reduce business income. Debt interest is 3% monthly; a cash shortfall becomes debt.")}</p>${civic(s, ["loan", "repay"])}`;
+  return `<h2>${t("Gelecek ayın hesabı", "Next month's accounts")}</h2><p class="balance ${left < 0 ? "is-bad" : "is-good"}"><strong>${signedLira(left)} TL</strong> ${left < 0 ? T("Böyle giderse kasa eksiye düşer; açık borca eklenir.", "At this rate the purse runs dry; the gap becomes debt.", "W tym tempie kasa się opróżni; brak przejdzie w dług.") : T("Ay sonunda kasada kalacak.", "Stays in the purse at month end.", "Zostanie w kasie na koniec miesiąca.")}</p><div class="town-grid"><article><h3>${t("Gelir", "Income")} <b>${lira(e.totalIncome)} TL</b></h3>${moneyRows(e.income, INCOME, most, "good")}</article><article><h3>${t("Gider", "Costs")} <b>${lira(e.totalCosts)} TL</b></h3>${moneyRows(e.costs, COSTS, most, "bad")}</article></div><p class="hint">${t("Tahmin mevcut hizmetlerden hesaplanır. Açık bina bakım gideri sürer. Altı aylık yatırım vergi indirimi işletme gelirini azaltır. Borç faizi aylık %3; nakit açığı borca eklenir.", "Forecasts use current services. Open buildings retain maintenance costs. Six months of investor tax relief reduce business income. Debt interest is 3% monthly; a cash shortfall becomes debt.")}</p>${deals ? civic(s, ["loan", "repay"]) : ""}`;
 }
 
 /* ---- twenty-four months in one row ---- */
@@ -586,7 +588,7 @@ export function townPanel(s) {
       [t("Nüfus", "Population"), number(population(s))],
       [t("Son ay net göç", "Last month's net migration"), signed(s.report?.migration ?? 0), "", (s.report?.migration ?? 0) < 0 ? "bad" : s.report?.migration ? "good" : ""],
       [t("Genç/eğitimli nüfus", "Young/educated population"), number(youngPopulation(s))],
-    ])}<p class="hint">${T("Her evde yaklaşık 12 kişi yaşar. Sönük evler, oyun başladığından beri boşalanlardır.", "About 12 people live behind each window. Dark houses have emptied since you took office.", "W każdym domu mieszka około 12 osób. Ciemne domy opustoszały, odkąd objęto urząd.")}</p><div class="town-grid">${COHORTS.map((c) => {
+    ])}<p class="hint">${T("Her ev simgesi 12 kişiyi, yani yaklaşık dört haneyi anlatır. Sönük evler, oyun başladığından beri boşalanlardır.", "Each house stands for 12 people, about four households. Dark houses have emptied since you took office.", "Każdy domek to 12 osób, czyli około czterech rodzin. Ciemne domy opustoszały, odkąd objęto urząd.")}</p><div class="town-grid">${COHORTS.map((c) => {
       const p = s.cohorts.find((x) => x.id === c.id),
         lit = homesFor(p.count),
         dark = Math.max(0, homesFor(c.count) - lit);

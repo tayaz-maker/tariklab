@@ -26,6 +26,7 @@ import {
   actionInfo,
 } from "../public/games/son-kasaba/sim.js";
 import { EVENTS as TOWN_EVENTS, INVESTORS } from "../public/games/son-kasaba/data.js";
+import { calendarMonth } from "../public/games/son-kasaba/village/light.js";
 
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
@@ -125,6 +126,7 @@ function makeTownEventReachable(event) {
   s.events = [];
   s.month = Math.max(event.month, event.gate === "late" ? 20 : 1);
   if (event.gate === "wet") while (s.month % 6 !== 3 && s.month < 24) s.month++;
+  if (event.season) while (!event.season.includes(calendarMonth(s.month)) && s.month < 24) s.month++;
   s.completedMonths = s.month - 1;
   const m = s.metrics;
   if (["road", "water", "supply", "energy", "jobs", "social"].includes(event.gate))
