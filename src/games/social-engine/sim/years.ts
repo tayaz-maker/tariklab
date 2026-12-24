@@ -158,11 +158,11 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
   if (own || some) {
     if (!own) y.asked++;
     const v = momentView(w);
-    if (v) return [...out, { k: at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : "aile", m, text: v.text, ask: true }];
+    if (v) return [...out, { k: at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "para" ? (at.id === "kur" ? "borc" : "ev") : "aile", m, text: v.text, ask: true }];
   }
   const v = momentView(w),
     said = momentAct(w, quietWay(w));
-  if (v && said) y.said.push({ m, text: v.text, w: at.id === "mahalle" ? 4 : at.id === "cocuk" ? 3 : at.id === "ara" || at.id === "es" ? 2 : 1 });
+  if (v && said) y.said.push({ m, text: v.text, w: at.k === "para" ? 5 : at.id === "mahalle" ? 4 : at.id === "cocuk" ? 3 : at.id === "ara" || at.id === "es" ? 2 : 1 });
   if (y.said.length > 60) y.said.splice(0, 20);
   return out;
 }

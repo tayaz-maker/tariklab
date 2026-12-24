@@ -1,5 +1,7 @@
 import { fightMinute } from "./fight.ts";
 import { storyMinute, talesMinute } from "./story.ts";
+import { pricesMinute } from "./prices.ts";
+import { duesMinute } from "./dues.ts";
 import { openingMinute } from "./opening.ts";
 import { isWinter } from "../core/season.ts";
 import type { World } from "../core/types.ts";
@@ -90,6 +92,7 @@ function minute(w: World): void {
   chatMinute(w, m);
   w.cats.forEach((c, i) => catMinute(w, c, i, m));
   if (!allHere()) return wheelsMinute(w, m); // the street behind the title is nobody's life yet
+  pricesMinute(w, m);
   playerMinute(w, m);
   storyMinute(w);
   openingMinute(w, m);
@@ -114,6 +117,7 @@ function minute(w: World): void {
   familyMinute(w, m);
   householdMinute(w, m);
   weddingMinute(w, m);
+  duesMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
   comersMinute(w, m);
@@ -131,6 +135,7 @@ function minute(w: World): void {
 /** The same for days that are only told of (sim/years.ts): everything with a date of its own, and nothing that walks. */
 export function paperMinute(w: World, m: number): void {
   const tod = todOf(m);
+  pricesMinute(w, m);
   if (tod === 0) {
     rollWeather(w, m);
     w.player.law.heat = Math.max(0, w.player.law.heat - 1);
@@ -146,6 +151,7 @@ export function paperMinute(w: World, m: number): void {
   estateMinute(w, m);
   familyMinute(w, m);
   householdMinute(w, m);
+  duesMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
   comersMinute(w, m);

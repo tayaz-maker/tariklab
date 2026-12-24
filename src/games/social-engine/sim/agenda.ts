@@ -16,7 +16,7 @@ import { heatingSeason, usesStove } from "./winter.ts";
 import { marketOpen } from "./selvili.ts";
 import { turfDef } from "../world/turf.ts";
 import { SPOTS, homeOfTier } from "../world/map.ts";
-import { text, voice } from "./phone.ts";
+import { PLAN, text, voice } from "./phone.ts";
 import { atWorkAt, engaged } from "./career.ts";
 import { nextClass, schoolAt } from "./school.ts";
 import { keepsShopAt, monthBill, shopName } from "./shop.ts";
@@ -275,7 +275,7 @@ export function agenda(w: World, days = 31): Entry[] {
   const first = nextMonthStart(day) * DAY + hm(9);
   if (!usesStove(p) && heatingSeason(first)) add("gaz", first, "para", "Doğalgaz faturası", "ayın biri, bankadan çekilir");
   if (p.gas) add("gazborc", m, "para", "Gaz kesik", `borç ${tl(p.gas)}`, { heavy: true });
-  if (ph.plan > m) add("paket", ph.plan, "telefon", "Telefon paketi bitiyor", "₺25 · 30 gün");
+  if (ph.plan > m) add("paket", ph.plan, "telefon", "Telefon paketi bitiyor", `${tl(PLAN.price)} · ${PLAN.days} gün`);
   for (const c of p.cars) {
     if (c.how === "rent" && c.until) add(`arac:${c.id}`, c.until, "arac", "Kiralık scooter dönüyor", "rıhtıma bırak");
     if (c.how === "own" && c.tax > m) add(`sigorta:${c.id}`, c.tax, "arac", "Araç sigortası bitiyor", "Araç uygulamasından yenilenir");

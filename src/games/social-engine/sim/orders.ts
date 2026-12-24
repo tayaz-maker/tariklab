@@ -4,7 +4,7 @@
 import type { Npc, Order, Player, World } from "../core/types.ts";
 import { DAY, clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { whenWord } from "./agenda.ts";
-import { r2, tl } from "../core/money.ts";
+import { priced, r2, tl } from "../core/money.ts";
 import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
 import { DISHES, craftOf, type Craft } from "../world/orders.ts";
 import { FURN, atHome, sumOf } from "./house.ts";
@@ -281,7 +281,7 @@ export function doorView(w: World): View | null {
   if (!at || !q || !n) return null;
   return {
     k: "kapi", title: "Kapı", who: { name: n.title, look: n.look }, text: q.text[hashStr(`${dayOf(at.m)}${at.id}`) % q.text.length].replaceAll("{n}", n.title),
-    ways: q.ways.map((x, i): WayOut => ({ id: String(i), label: x[0], ...(x[1] ? { check: x[1], chance: chanceOf(p, { attr: x[1][0], diff: x[1][1] }) } : {}) })),
+    ways: q.ways.map((x, i): WayOut => ({ id: String(i), label: priced(x[0]), ...(x[1] ? { check: x[1], chance: chanceOf(p, { attr: x[1][0], diff: x[1][1] }) } : {}) })),
   };
 }
 export function doorAct(w: World, id: string): string {

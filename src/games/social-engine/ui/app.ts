@@ -1,7 +1,7 @@
 import type { World } from "../core/types.ts";
 import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/goals.ts";
 import { DAY, DAY_NAMES, START_MIN, TPM, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { count, r2, tl, tlShort } from "../core/money.ts";
+import { count, r2, tl, tlShort, typed as ofToday } from "../core/money.ts";
 import { PENSION, ageOf, ownToAnswer } from "../sim/career.ts";
 import { LEVELS } from "../world/schools.ts";
 import { serviceAtStart } from "../sim/service.ts";
@@ -970,7 +970,7 @@ function openShopBook(): void {
 }
 
 /** Whether what has come up is one of those the character has been told to see to alone. */
-const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && !ownToAnswer(at) : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
+const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && !ownToAnswer(at) : at.k === "para" ? quiet.includes("para") && !ownToAnswer(at) : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
@@ -1793,7 +1793,9 @@ $("panel").addEventListener("click", (e) => {
     svc.amount = box?.value ?? "";
     if (id.startsWith("go:")) openService(id.slice(3));
     else {
-      const said = serviceAct(world, svc.id, id, parseAmount(svc.amount));
+      // lira are typed in the lira of the day; dollars, grams and shares are what they are
+      const inLira = serviceView(world, svc.id).groups.some((g) => g.actions.some((q) => q.id === id && q.amount === "TL")),
+        said = serviceAct(world, svc.id, id, inLira ? ofToday(parseAmount(svc.amount)) : parseAmount(svc.amount));
       const now = performance.now(),
         diff = world.player.money - money;
       if (diff) floats.push({ text: `${diff > 0 ? "+" : "−"}${tl(Math.abs(diff))}`, x: world.player.x, y: world.player.y, born: now, col: diff > 0 ? "#9be7a8" : "#ffd27a" });

@@ -21,7 +21,7 @@ import { DEEDS } from "../world/lease.ts";
 import { satDown } from "./orders.ts";
 import { coldNight, hasFlu, heated, heatingSeason, winterAwake } from "./winter.ts";
 import { buyGroceries, canHelpAtMarket, cook, groceryPrice, helpAtMarket, GROCERY_MEALS, GROCERY_PRICE, MARKET_HAND } from "./selvili.ts";
-import { RENTALS, loveAct, loveOptions } from "./life.ts";
+import { loveAct, loveOptions, rentalNow } from "./life.ts";
 import { SERVICES, SPOTS, VENUES, isOpen, canCross, roomAt, isGround, isSheltered, areaName, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
 import * as L from "../world/lines.ts";
@@ -426,7 +426,7 @@ function evict(w: World, m: number): void {
       p.seat = null;
     }
     packUp(w);
-    p.home = { kind: "kira", tier: 0, rent: RENTALS[0].rent, prop: null };
+    p.home = { kind: "kira", tier: 0, rent: rentalNow(w, 0), prop: null, since: m };
     if (inside && !p.held) {
       p.sleepUntil = 0;
       [p.x, p.y] = [door[0] + 0.5, door[1] + 0.5];
@@ -434,7 +434,7 @@ function evict(w: World, m: number): void {
   }
   say(w, m, `${LANDLORD_TITLE}, üç aydır kirasını alamadığı ${genitive(p.name)} kilidini değiştirmiş.`);
   sms(w, LANDLORD, `Kilidi değiştirdim evladım. Eşyaların kutularda. Borcun ${tl(debt)}, icraya verdim; içim yanarak verdim.`);
-  w.toast = { text: `Kapının kilidi değişmiş. ${tl(debt)} kira borcun icrada; eşyaların kutularla bodrum kata indi. Orası ayda ${tl(RENTALS[0].rent)}.`, tick: w.tick };
+  w.toast = { text: `Kapının kilidi değişmiş. ${tl(debt)} kira borcun icrada; eşyaların kutularla bodrum kata indi. Orası ayda ${tl(rentalNow(w, 0))}.`, tick: w.tick };
 }
 
 // ---- what the player can do right now ---------------------------------------------------

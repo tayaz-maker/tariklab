@@ -96,6 +96,7 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   // word from a friend can be left unread too, but not a debt, a warning, or word from the street
   if (!greeting && !money && !OFFICES[q.from] && ["davet", "zaman", "borc", "hikaye", "bilgi"].includes(q.kind) && quiet.includes("mesaj")) return null;
   const s = (k: StopKind, text: string, go: Go = { app: "konu", arg: q.from }): Stop => ({ k, m: q.m, text, go, msg: q.id });
+  if (q.from === "gazete") return null; // the front page can wait until one sits down
   if (q.kind === "davet" && w.player.routine.invite !== "sor") return null; // the character answers those
   if (q.kind === "davet") return s("davet", `${from} seni ${whenWord(w, q.n!)} için ${q.ref?.includes("ev") ? "evinde" : "çayda"} görmek istiyor.`);
   if (q.kind === "zaman") return s("davet", `${from} ne zaman buluşacağınızı soruyor.`);
@@ -186,6 +187,8 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
     const v = momentView(w)!;
     if (p.career.at.k === "aile") {
       if (!quiet.includes("aile") || ownToAnswer(p.career.at)) out.push({ k: "aile", m, text: p.career.at.id === "ara" ? `${v.who.name} arıyor. ${v.text}` : v.text, ask: true });
+    } else if (p.career.at.k === "para") {
+      if (!quiet.includes("para") || ownToAnswer(p.career.at)) out.push({ k: p.career.at.id === "kur" ? "borc" : "ev", m, text: v.text, ask: true });
     } else if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
       if (!quiet.includes("is")) out.push({ k: "mulk", m, text: v.text, ask: true });
     } else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });

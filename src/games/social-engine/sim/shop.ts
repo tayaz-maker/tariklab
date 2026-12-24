@@ -5,7 +5,7 @@
 import type { Npc, Player, Shop, World } from "../core/types.ts";
 import { DAY, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
-import { r2, tl } from "../core/money.ts";
+import { even, r2, tl } from "../core/money.ts";
 import { genitive, locative } from "../core/suffix.ts";
 import { isWinter } from "../core/season.ts";
 import { SHOP_ROOMS, SPOTS, W, buildingById, fixedAt, isGround, isShopRoom, roomAt, setFurniture, setSpots, venueAt, type Spot } from "../world/map.ts";
@@ -1048,10 +1048,12 @@ export function payTab(w: World): string {
   return `Toptancının defteri kapandı: ${tl(sum)}.`;
 }
 /** Money out of the till into the purse, or the other way. */
+/** Small change for the drawer. */
+export const FLOAT = 100;
 export function till(w: World, out: boolean): string {
   const p = w.player,
     s = p.shop!,
-    sum = r2(out ? Math.floor(s.till) : Math.min(100, Math.floor(p.money)));
+    sum = r2(out ? Math.floor(s.till) : Math.min(even(FLOAT), Math.floor(p.money)));
   if (!(sum > 0)) return out ? "Kasada alınacak bir şey yok." : "Cebinde koyacak bir şey yok.";
   s.till = r2(s.till + (out ? -sum : sum));
   p.money = r2(p.money + (out ? sum : -sum));

@@ -5,7 +5,7 @@
 import type { Flatmate, House, Look, Npc, Spouse, World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, rint2, rnd2 } from "../core/rng.ts";
-import { r2, tl } from "../core/money.ts";
+import { priced, r2, tl } from "../core/money.ts";
 import { BETWEEN, MATES, SECRETS, SHARED, type Between, type Mate, type MateMoment } from "../world/couple.ts";
 import { HERE } from "../world/stay.ts";
 import { SPOTS, buildingById, homeOfTier, homeSpots, isGround, isOpen, roomAt, venueAt } from "../world/map.ts";
@@ -203,9 +203,10 @@ export function speakTo(w: World, id: string): string {
 }
 
 // ---- a flatmate ------------------------------------------------------------------------------------------------------------------------------
-const HALF = 0.5,
-  /** Their share of the light, the water and the gas. */
-  METERS = 35;
+const HALF = 0.5;
+/** Their share of the light, the water and the gas; and what an evening out for two comes to. */
+export const METERS = 35,
+  EVENING = 95;
 /** Why nobody can move in just now, or "". */
 export function mateWhy(w: World): string {
   const p = w.player;
@@ -235,7 +236,7 @@ export function moveMateIn(w: World, id: string): string {
   p.done[`ortak:${id}`] = dayOf(m);
   bump(p, "sosyallik", 1);
   rumour(w, "ev", "sen", `${p.name} eve birini almış: ${q.name}, ${q.job}. Taşınırken merdiveni de saymışlar.`, 1);
-  return `${q.name} iki valiz, bir kutu, bir de "geçici" bir şeyle geldi. Anahtarı ₺8'e çoğalttınız. Kira gününde yarısı ondan: ${tl(halfRent(w))}.`;
+  return `${q.name} iki valiz, bir kutu, bir de "geçici" bir şeyle geldi. Anahtar çoğaltıldı, anahtarcı ${tl(8)} aldı, ismini de aldı. Kira gününde yarısı ondan: ${tl(halfRent(w))}.`;
 }
 /** Asked to go: a fortnight to find another room. */
 export function mateOut(w: World): string {
@@ -368,7 +369,7 @@ export function eveningOut(w: World): string {
     day = dayOf(minuteOf(w));
   if (!e || l.stage !== 4) return "";
   if (day - (e.f.aksam ?? -99) < 6) return "Daha bu hafta çıktınız. Garson adınızı öğrendi.";
-  if (!fromPurse(w, 95, "eş")) return "Baş başa akşam ₺95.";
+  if (!fromPurse(w, EVENING, "eş")) return `Baş başa akşam ${tl(EVENING)}.`;
   e.f.aksam = day;
   l.huzur = clamp(l.huzur + 8);
   bump(p, "moral", 4);
@@ -425,7 +426,7 @@ export function homeView(w: World): View | null {
 }
 /** Their name in place of {n}, with the ending that goes with it. */
 function named(t: string, name: string): string {
-  return t.replace(/\{n\}('in|'ın|'un|'ün)?/g, (_, q?: string) => (q ? `${name}'${owner(name)}` : name));
+  return priced(t).replace(/\{n\}('in|'ın|'un|'ün)?/g, (_, q?: string) => (q ? `${name}'${owner(name)}` : name));
 }
 const owner = (name: string): string => {
   const v = [...name.toLocaleLowerCase("tr")].filter((c) => "aıoueiöü".includes(c)).pop() ?? "e",

@@ -393,11 +393,13 @@ export type Career = {
     leave: number; away: number;
     /** How things stand with whoever works alongside. */
     mate?: number;
+    /** How high prices stood when the wage was last agreed on (core/prices.ts); left out, as in 2017. */
+    lev?: number;
   } | null;
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
    *  (sim/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -417,7 +419,7 @@ export type Career = {
 export type Batch = [n: number, day: number];
 /** Somebody who works for the player: the wage in the hand, on the books or not, how they get on (0..100), and the work and
  * the hours they had before. */
-export type ShopHand = { who: string; pay: number; ins: boolean; note: number; since: number; off: number; old: { job: Job | null; wake: number; bed: number } };
+export type ShopHand = { who: string; pay: number; ins: boolean; note: number; since: number; off: number; old: { job: Job | null; wake: number; bed: number }; /** How high prices stood when it was agreed on. */ lev?: number };
 /** Something left to be mended: what it is, for how much, how much work is still in it, and the day it was promised for. */
 export type Repair = { id: number; who: string; k: string; price: number; parts: number; left: number; due: number; st: "bekliyor" | "hazir" };
 /** A shop of the player's own (sim/shop.ts): where it is, what it sells, what stands in it and how it goes. */
@@ -642,8 +644,10 @@ export type Market = {
   ons: number;
   bist: number;
   faiz: number;
-  /** Property price index, 1 on 18 April 2017. */
+  /** Property price index, 1 on 18 April 2017; from 2018 on against what everything else costs. */
   emlak: number;
+  /** The level of prices (core/prices.ts) that the sums agreed on in lira were last brought to. */
+  lev?: number;
   stocks: Record<string, number>;
   /** What is scarce or plenty in the street just now (sim/shop.ts: street). */
   arz?: Partial<Record<"gida" | "cay" | "yemek", { k: number; until: number }>>;
@@ -678,7 +682,13 @@ export type Fin = {
 };
 
 /** Where the player lives. A tenant pays `rent` on the 1st; an owner pays nothing. */
-export type Home = { kind: "kira" | "mulk"; tier: number; rent: number; prop: string | null };
+export type Home = {
+  kind: "kira" | "mulk"; tier: number; rent: number; prop: string | null;
+  /** The minute the contract began, nought for the first one. In `f` (sim/dues.ts): the years that have been spoken of (yil), when the landlady may
+   *  need the flat herself (ihtiyac), when a court will have spoken (dava, tespit), the day to be out by (cik). */
+  since?: number;
+  f?: Record<string, number>;
+};
 /** Real estate owned. `paid` is what it cost; its value today follows the property index. */
 /** Whoever rents one of the player's places: since when, for how much, what they gave as a deposit, how content they are, what they owe.
  *  In `f`: when they next ring (an), notices sent (ihtar), the day of the court (dava), the day they leave (out). */
