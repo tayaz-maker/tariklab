@@ -5,7 +5,6 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-/** Flat ESLint config for the TanStack Start app-builder template. */
 export default tseslint.config(
   {
     ignores: [
@@ -18,13 +17,12 @@ export default tseslint.config(
       "public/vendor/**",
       // Vendored library, kept byte-for-byte (its SHA-256 is pinned in scripts/hanedanian-ui.test.mjs).
       "public/games/hanedanian/gifenc-1.0.3.esm.js",
-      // SOCIAL ENGINE source is linted; generated bundles and captured evidence are not source.
+      // SOCIAL ENGINE's source is linted; its built bundle is not source.
       "public/games/social-engine/**",
-      "artifacts/social-engine/**",
+      "artifacts/**",
       // ADDICTED source is kept byte-for-byte so its build.py output matches the published file.
       "src/games/addicted/**",
       "docs/addicted/cevrimdisi/**",
-      "public/atlas/3d/vendor/**",
     ],
   },
   js.configs.recommended,

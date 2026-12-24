@@ -1,6 +1,6 @@
 # FETRET — Sistem Tasarımı
 
-Tarih: 3 Aralık 2026 · Dayanak: brief Bölüm 6, `00-denetim.md`, `denetim/motor.md`.
+Tarih: 3 Aralık 2026 · Dayanak: brief Bölüm 6, eski sürümün denetimi (git geçmişinde `docs/fetret/denetim/`).
 Bu belge Aşama 1'in (PR-1a … PR-1f) uygulama sözleşmesidir. Buradaki sayılar **başlangıç
 değeridir**; kesin değerler toplu simülasyonla (§15) ayarlanır ve `DENGE_RAPORU.md` içine yazılır.
 Buradaki hiçbir sayı tarih iddiası değildir; tarih iddiaları yalnızca `data/` altındaki kaynaklı
@@ -19,7 +19,7 @@ kayıtlardan gelir.
 4. **Belirlenimci.** Aynı tohum + aynı girdi = aynı oyun. Rastgelelik adlandırılmış alt akışlardan gelir (§11.2).
 5. **Tarih ile oyun ayrı.** `tarihRef` alanı bir oyun öğesini `data/kronoloji.json` ya da
    `data/karakterler.json` kaydına bağlar; "Tarihte" notu, güven etiketi ve kaynak oradan okunur.
-6. **Kimlikler korunur.** 18 kök il, 4 şehzade, 31 aktör, 9 saray kimliği değişmez (`denetim/motor.md` §8). Aralık 2026'da
+6. **Kimlikler korunur.** 18 kök il, 4 şehzade, 31 aktör, 9 saray kimliği değişmez. Aralık 2026'da
    harita 43 ile çıktı: yeni iller bir kök ilden kesilir ve `ana` alanında kökünü taşır (K-122, K-123).
 
 ---
@@ -398,7 +398,7 @@ gecikmeli: [ { gun: 30, olasilik: 20, olay: olay.rast.salma_sikayeti } ]
 risk: { tr: "Halk desteği 30'un altındaysa isyan çıkabilir." }
 ```
 
-Mevcut 33 oyuncu eylemi (`denetim/motor.md` §7.1) bu biçime taşınır; yeni kararların listesi `04-icerik-plani.md` §4'tedir.
+Mevcut 33 oyuncu eylemi bu biçime taşınır; yeni kararların listesi `04-icerik-plani.md` §4'tedir.
 
 ### 9.2 Olaylar
 

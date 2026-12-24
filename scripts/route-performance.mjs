@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
 import {checkedUrl,checkedOutputPath} from './browser-guard.mjs';
 import {withDeadline} from './route-performance-deadline.mjs';
@@ -15,9 +16,9 @@ const routeFilter=arg('--route',null),widthFilter=arg('--width',null),focused=ro
 const label=arg('--label',focused?'repro':'after'),cwd=resolve(arg('--cwd','.'));
 const out=checkedOutputPath(resolve(process.env.RUNNER_TEMP||'/workspace','screenshots','map-performance'),[resolve(process.env.RUNNER_TEMP||'/workspace','screenshots')]);
 await mkdir(out,{recursive:true});
-const catalog=(await readFile(resolve(cwd,'src/lib/games.ts'),'utf8')).split('export const GAMES:')[1];
-const allRoutes=[{id:'portal',href:'/'},...[...catalog.matchAll(/slug: "([^"]+)"[\s\S]*?status: "live",\s*href: "([^"]+)"/g)].map(m=>({id:m[1],href:m[2]}))];
-assert.equal(allRoutes.length,21,'20 live games and portal; keep measurements complete');
+const {GAMES}=await import(pathToFileURL(resolve(cwd,'src/lib/games.ts')).href);
+const allRoutes=[{id:'portal',href:'/'},...GAMES.filter(g=>g.status==='live').map(g=>({id:g.slug,href:g.href}))];
+assert.ok(allRoutes.length>1&&allRoutes.every(r=>r.href?.startsWith('/')),'the portal and every live game; keep measurements complete');
 const routes=routeFilter===null?allRoutes:allRoutes.filter(r=>r.id===routeFilter||r.href===routeFilter);
 const widths=widthFilter===null?[1440,390,320]:[Number(widthFilter)];
 assert.ok(routes.length,'--route must be a live game id or route');
@@ -125,7 +126,8 @@ try {
    if(route.id==='hanedanian')assert.ok(network.some(r=>new URL(r.url).pathname==='/games/hanedanian/sw.js'),'worker bootstrap must be included in the network measurement');
    const geometry=await stage('geometry',()=>surface.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})));
    assert.ok(geometry.scroll<=geometry.width+1,`${route.id}/${width}: overflow ${JSON.stringify(geometry)}`);
-   const gameRequests=requests.filter(r=>/\/games\/|\/vendor\/pixi\/|\/assets\/(?:game-shell|store)-/.test(r.url));
+   // The offline worker stores the site's scripts in the background (root-offline tests); this is about the page itself.
+   const gameRequests=requests.filter(r=>!r.serviceWorker&&/\/games\/|\/vendor\/pixi\/|\/assets\/(?:game-shell|store)-/.test(r.url));
    if(route.id==='portal')assert.deepEqual(gameRequests,[],'portal must not fetch game assets, store or Pixi');
    assert.deepEqual(caseErrors,[],`${route.id}/${width}: console or measurement`);
    rows.push({route:route.id,width,firstReadableMs,transferBytes,requestCount,browserRequestCount:requests.length,pixiBodyBytes:network.filter(r=>/\/vendor\/pixi\//.test(r.url)).reduce((n,r)=>n+r.bodyBytes,0),network,workerMetadata,gameRequests:gameRequests.map(r=>r.url),overflow:geometry.scroll-geometry.width,errors:caseErrors});
@@ -149,7 +151,7 @@ if(label==='after'&&!focused){
  const before=JSON.parse(await readFile(resolve(out,'before.json'),'utf8'));
  assert.equal(before.measurement,'http-response-socket-bytes-v1','paired measurements must use the same method');assert.equal(before.complete,true);
  const lines=['# Cold built-route measurements','','Fresh browser contexts, no saves. Both versions use the same local HTTP forwarder: response bytes are the monotonic browser-facing socket.bytesWritten delta, including HTTP headers, encoded bodies and HTTP chunk framing; TCP/TLS overhead is excluded. Network requests count actual forwarder requests; logical browser/SW requests are recorded separately. Worker bootstrap traffic is included; cache hits with no network produce no wire bytes. Payload, status and cache/SW headers are passed through unchanged. Pixi reports encoded response-body bytes separately. These results supersede the incomplete Playwright sizes measurements and are not production HTTPS latency. First readable time ends at the game document (including iframe), through the same extra loopback hop for both versions. Map-opening/action costs are measured separately by wave1-outcome.','', '| Route / width | Before → after HTTP response bytes | Before → after network requests | Before → after readable ms | Pixi response-body bytes at entry |','| --- | ---: | ---: | ---: | ---: |'];
- for(const row of rows){const b=before.rows.find(r=>r.route===row.route&&r.width===row.width);assert.ok(b);lines.push(`| ${row.route} / ${row.width} | ${b.transferBytes} → ${row.transferBytes} | ${b.requestCount} → ${row.requestCount} | ${b.firstReadableMs} → ${row.firstReadableMs} | ${row.pixiBodyBytes} |`);}
+ for(const row of rows){const b=before.rows.find(r=>r.route===row.route&&r.width===row.width);assert.ok(b||!before.rows.some(r=>r.route===row.route),`${row.route}/${row.width}: measured before at this width`);const was=key=>b?b[key]:'new';lines.push(`| ${row.route} / ${row.width} | ${was('transferBytes')} → ${row.transferBytes} | ${was('requestCount')} → ${row.requestCount} | ${was('firstReadableMs')} → ${row.firstReadableMs} | ${row.pixiBodyBytes} |`);}
  await writeFile(resolve(out,'route-comparison.md'),lines.join('\n')+'\n');
 }
 console.log(JSON.stringify({label,coverage:focused?'focused':'full',scenarios:rows.length,errors}));

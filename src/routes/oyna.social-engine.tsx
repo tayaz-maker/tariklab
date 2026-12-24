@@ -1,5 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { GAMES } from "@/lib/games";
 import { useLang } from "@/lib/i18n";
+import { canonical, shareGame } from "@/lib/share";
+
+const GAME = GAMES.find((game) => game.slug === "social-engine")!;
 
 export const Route = createFileRoute("/oyna/social-engine")({
   ssr: false,
@@ -7,7 +11,9 @@ export const Route = createFileRoute("/oyna/social-engine")({
     meta: [
       { title: "SOCIAL ENGINE" },
       { name: "description", content: "DARAMCIK’ta çalış, komşularını tanı ve kararlarının sonuçlarını yaşa." },
+      ...shareGame(GAME),
     ],
+    links: [canonical("/oyna/social-engine")],
   }),
   component: SocialEngineRoute,
 });

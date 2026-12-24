@@ -41,6 +41,22 @@
       "plNote": "PL: interface plus story, event, order and street text through the body-translation layer."
     },
     {
+      "id": "fetret",
+      "tr": "complete",
+      "en": "complete",
+      "model": "consequences on every answer, sourced event cards, a chronicle of the player's own game",
+      "pl": "native",
+      "plNote": "PL: interface, cards and reports in the game's own Polish files (public/games/fetret/dil/pl.json, veri/ceviri/pl.json). Names stay as written."
+    },
+    {
+      "id": "addicted",
+      "tr": "complete",
+      "en": "turkish-only",
+      "model": "a real-time duel each evening, withdrawal by substance, consequences for people who leave",
+      "pl": "turkish-only",
+      "plNote": "The Polish catalog and Resources say that ADDICTED has Turkish game text."
+    },
+    {
       "id": "tc-sim",
       "tr": "complete",
       "en": "complete",
@@ -51,10 +67,10 @@
     {
       "id": "tc-sim-boardworld",
       "tr": "complete",
-      "en": "turkish-only",
+      "en": "complete",
       "model": "deterministic city board, action costs and persistent consequences",
-      "pl": "turkish-only",
-      "plNote": "Catalog and Resources explain in Polish that Boardworld has Turkish game text. The independent game has no Polish or English translation."
+      "pl": "native",
+      "plNote": "PL: every sentence of the game in its own Polish file (public/games/tc-sim-boardworld/locale-pl.mjs). Names stay as written."
     },
     {
       "id": "bukucu",

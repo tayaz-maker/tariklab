@@ -1,124 +1,134 @@
-import { Link } from "@tanstack/react-router";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { GAME_CATEGORIES, GAMES, type CatalogGame, type GameCategory } from "@/lib/games";
 import { catalogEntry, useLang } from "@/lib/i18n";
-import { GameIcon } from "./game-icons";
+import { DOORS, LEAVES, doorPhoto, doorStyle, leafStyle } from "./doors";
+import { HALL_DOORS } from "./hall";
 import { LanguageToggle } from "./language-toggle";
+import { LIGHTS_OUT, openDoor, warmDoor } from "./opening";
+import "./portal.css";
 
-/** One place for the game's route, shared by the cards and the "right now" line. */
+const LAST_KEY = "tariklab.portal.son";
+const PLACE_KEY = "tariklab.portal.yer";
+
+const read = (storage: "localStorage" | "sessionStorage", key: string) => {
+  try {
+    return window[storage].getItem(key);
+  } catch {
+    return null;
+  }
+};
+const write = (storage: "localStorage" | "sessionStorage", key: string, value: string) => {
+  try {
+    window[storage].setItem(key, value);
+  } catch {
+    /* private mode: nothing is remembered */
+  }
+};
+
+/** Remembers the shelf and lets the door of the game open over both pages; the page changes when the lights are out. */
+function useEnter() {
+  const navigate = useNavigate();
+  const { lang } = useLang();
+  return (game: CatalogGame, photo?: HTMLImageElement | null) => {
+    const href = game.href ?? "/";
+    write("localStorage", LAST_KEY, game.slug);
+    write("sessionStorage", PLACE_KEY, String(Math.round(window.scrollY)));
+    const dark = openDoor({ slug: game.slug, title: catalogEntry(lang, game.slug, game).title, href }, photo);
+    window.setTimeout(() => void navigate({ to: href }), dark ? LIGHTS_OUT : 0);
+  };
+}
+
+/** One place for the game's route, shared by the doors and the "right now" line. */
 function GameLink({
   game,
   label,
-  title,
   className,
-  style,
   children,
 }: {
   game: CatalogGame;
   label: string;
-  title?: string;
   className: string;
-  style?: CSSProperties;
   children: ReactNode;
 }) {
+  const enter = useEnter();
+  const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    enter(game, event.currentTarget.querySelector("img"));
+  };
+  const shared = {
+    "aria-label": label,
+    className,
+    onClick,
+    onPointerEnter: () => warmDoor(game.slug),
+    onFocus: () => warmDoor(game.slug),
+  };
   if (game.slug === "social-engine")
     return (
-      <Link
-        to="/oyna/social-engine"
-        aria-label={label}
-        title={title}
-        className={className}
-        style={style}
-      >
+      <Link to="/oyna/social-engine" {...shared}>
         {children}
       </Link>
     );
   if (game.slug === "cete-savaslari")
     return (
-      <Link
-        to="/cete-savaslari"
-        aria-label={label}
-        title={title}
-        className={className}
-        style={style}
-      >
+      <Link to="/cete-savaslari" {...shared}>
         {children}
       </Link>
     );
-  if (game.href?.startsWith("/games/"))
-    return (
-      <a href={game.href} aria-label={label} title={title} className={className} style={style}>
-        {children}
-      </a>
-    );
   return (
-    <Link
-      to="/oyna/$slug"
-      params={{
-        slug: game.href?.startsWith("/oyna/") ? game.href.slice("/oyna/".length) : game.slug,
-      }}
-      aria-label={label}
-      title={title}
-      className={className}
-      style={style}
-    >
+    <Link to="/oyna/$slug" params={{ slug: game.href?.startsWith("/oyna/") ? game.href.slice("/oyna/".length) : game.slug }} {...shared}>
       {children}
     </Link>
   );
 }
 
-function GameCard({
-  game,
-  featured = false,
-  index = 0,
-}: {
-  game: CatalogGame;
-  featured?: boolean;
-  index?: number;
-}) {
-  const { lang, t } = useLang();
-  const localized = catalogEntry(lang, game.slug, game);
-  const title = localized.title;
-  const subtitle = localized.subtitle;
-  const content = (
-    <>
-      <GameIcon name={game.icon} />
-      <div className="min-w-0 flex-1">
-        <h3 className="text-base font-semibold leading-snug sm:text-lg">{title}</h3>
-        <p className="mt-1 text-sm text-muted">{subtitle}</p>
-      </div>
-      <span
-        className="self-center text-xl text-subtle transition-transform group-hover:translate-x-1"
-        aria-hidden="true"
-      >
-        →
-      </span>
-    </>
-  );
-  const style = { "--i": index } as CSSProperties;
-  const classes = `portal-card group relative flex h-full overflow-hidden min-h-28 items-start gap-3 rounded-lg border border-border bg-surface/90 p-4 text-left wrap-anywhere shadow-sm backdrop-blur-sm transition-colors hover:border-danger/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger sm:min-h-32 sm:gap-4 sm:p-5 ${featured ? "border-danger/50 bg-elevated/95" : ""}`;
-  const label = t("portal.openGame", `${game.title} oyununu aç`, { title });
-  if (!game.href)
-    return (
-      <article
-        aria-disabled="true"
-        className={`${classes} cursor-default opacity-60 hover:border-border`}
-        style={style}
-      >
-        {content}
-        <span className="text-[0.65rem] uppercase tracking-[0.2em] text-subtle">
-          {t("portal.soon", "Yakında")}
-        </span>
-      </article>
-    );
+/** A photographed door. Under a hand it stands ajar, and the light of the game falls through the crack. */
+function DoorPicture({ slug }: { slug: string }) {
+  const door = DOORS[slug];
+  const image = useRef<HTMLImageElement>(null);
+  // The leaves are cut from the photograph, so they wait for it; that way only the doors in sight are fetched.
+  const [there, setThere] = useState(false);
+  useEffect(() => setThere(Boolean(image.current?.complete)), []);
+  if (!door) return <span className="door-photo" />;
+  const photo = doorPhoto(slug, 640);
   return (
-    <GameLink game={game} label={label} className={classes} style={style}>
-      {content}
-    </GameLink>
+    <span className="door-photo" data-kind={door.kind} style={doorStyle(door) as CSSProperties}>
+      <span className="door-square">
+        <img ref={image} src={photo} alt="" width={640} height={640} loading="lazy" decoding="async" onLoad={() => setThere(true)} />
+        {there ? (
+          <span className="door-gap">
+            <span className="door-light" />
+            {LEAVES[door.kind].map(([x, width]) => (
+              <span key={x} className="door-leaf" style={leafStyle(door, photo, x, width)} />
+            ))}
+            {door.kind === "eye" ? (
+              <span className="door-iris" style={leafStyle(door, photo, 0, 1)}>
+                <span className="door-pupil" />
+              </span>
+            ) : null}
+          </span>
+        ) : null}
+      </span>
+    </span>
   );
 }
 
-/** Turkish source lines for the header's "right now" line; EN/PL live in i18n.ts. */
+function GameDoor({ game, index, off }: { game: CatalogGame; index: number; off: boolean }) {
+  const { lang, t } = useLang();
+  const { title, subtitle } = catalogEntry(lang, game.slug, game);
+  return (
+    <li className="door-card" data-off={off || undefined} style={{ "--i": index } as CSSProperties}>
+      <GameLink game={game} className="door-link" label={t("portal.openGame", `${game.title} oyununu aç`, { title })}>
+        <DoorPicture slug={game.slug} />
+        <h3 className="door-title">{title}</h3>
+        <p className="door-text">{subtitle}</p>
+      </GameLink>
+    </li>
+  );
+}
+
+/** Turkish source lines for the "right now" line; EN/PL live in i18n.ts. */
 const NOW_LINES: Record<string, string> = {
   apartman: "Apartmanda toplantı gecesi; asansör yine ses yapıyor",
   "son-kasaba": "Dalıyarak'ta muhtarlık defteri açıldı",
@@ -139,49 +149,20 @@ function calm() {
   }
 }
 
-/** The painted cover comes alive (public/brand/manzara.js); the still cover stays underneath. */
-function useLivingLand() {
-  useEffect(() => {
-    const w = window as typeof window & { TarikManzara?: { mount(): void; unmount(): void } };
-    let gone = false;
-    const mount = () => {
-      if (!gone) w.TarikManzara?.mount();
-    };
-    if (w.TarikManzara) mount();
-    else {
-      const id = "tariklab-manzara";
-      let script = document.getElementById(id) as HTMLScriptElement | null;
-      if (!script) {
-        script = document.createElement("script");
-        script.id = id;
-        script.src = "/brand/manzara.js";
-        script.async = true;
-        document.head.appendChild(script);
-      }
-      script.addEventListener("load", mount, { once: true });
-    }
-    return () => {
-      gone = true;
-      w.TarikManzara?.unmount();
-    };
-  }, []);
-}
-
-function RightNow({ games }: { games: CatalogGame[] }) {
+function RightNow({ games, minute }: { games: CatalogGame[]; minute: number | null }) {
   const { t } = useLang();
   const lines = games.filter((game) => NOW_LINES[game.slug]);
-  const [index, setIndex] = useState(
-    () => Math.floor(Date.now() / 60000) % Math.max(1, lines.length),
-  );
+  const [step, setStep] = useState(0);
   const [out, setOut] = useState(false);
   const [held, setHeld] = useState(false);
   useEffect(() => {
     if (lines.length < 2 || held || calm()) return;
     let swap = 0;
     const timer = window.setInterval(() => {
+      if (document.hidden) return;
       setOut(true);
       swap = window.setTimeout(() => {
-        setIndex((i) => (i + 1) % lines.length);
+        setStep((i) => i + 1);
         setOut(false);
       }, 420);
     }, 5600);
@@ -190,7 +171,7 @@ function RightNow({ games }: { games: CatalogGame[] }) {
       window.clearTimeout(swap);
     };
   }, [lines.length, held]);
-  const game = lines[index % Math.max(1, lines.length)];
+  const game = lines[((minute ?? 0) + step) % Math.max(1, lines.length)];
   if (!game) return null;
   const text = t(`portal.now.${game.slug}`, NOW_LINES[game.slug]);
   return (
@@ -203,30 +184,85 @@ function RightNow({ games }: { games: CatalogGame[] }) {
     >
       <span className="portal-now-dot" aria-hidden="true" />
       <span className="portal-now-kicker">{t("portal.now", "Şu an")}</span>
-      <GameLink
-        game={game}
-        label={text}
-        title={text}
-        className={`portal-now-text ${out ? "is-out" : ""}`}
-      >
+      <GameLink game={game} label={text} className={`portal-now-text ${out || minute === null ? "is-out" : ""}`}>
         {text}
       </GameLink>
     </p>
   );
 }
 
+/** The hall leans a little towards the hand, and its lamps are never quite still. */
+function useHall() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const hall = ref.current;
+    if (!hall || calm() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let frame = 0;
+    let x = 0;
+    let y = 0;
+    const move = (event: PointerEvent) => {
+      x = event.clientX / window.innerWidth - 0.5;
+      y = event.clientY / window.innerHeight - 0.5;
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        hall.style.setProperty("--lean-x", x.toFixed(3));
+        hall.style.setProperty("--lean-y", y.toFixed(3));
+      });
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", move);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return ref;
+}
+
+/** Without a mouse the doors in the middle of the screen stand ajar while one scrolls past. */
+function useDoorsInPassing() {
+  const ref = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const list = ref.current;
+    if (!list || calm() || window.matchMedia("(hover: hover)").matches || !("IntersectionObserver" in window)) return;
+    const watcher = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => entry.target.toggleAttribute("data-near", entry.isIntersecting)),
+      { rootMargin: "-42% 0px -42% 0px" },
+    );
+    list.querySelectorAll(".door-photo").forEach((door) => watcher.observe(door));
+    return () => watcher.disconnect();
+  }, []);
+  return ref;
+}
+
+/** Back from a game one stands where one left. */
+function useReturn() {
+  useEffect(() => {
+    const place = Number(read("sessionStorage", PLACE_KEY));
+    if (place > 0) window.scrollTo(0, place);
+    try {
+      window.sessionStorage.removeItem(PLACE_KEY);
+    } catch {
+      /* nothing was remembered */
+    }
+  }, []);
+}
+
 export function PortalHome() {
-  const { t } = useLang();
-  useLivingLand();
+  const { lang, t } = useLang();
+  const enter = useEnter();
+  const hall = useHall();
+  const doors = useDoorsInPassing();
+  const [shelf, setShelf] = useState<GameCategory | null>(null);
+  useReturn();
   const active = GAMES.filter((g) => g.status === "live");
   const soon = GAMES.filter((g) => g.status === "soon");
-  // Cards rise in reading order, shelf after shelf.
-  const shelfStart = {} as Record<GameCategory, number>;
-  GAME_CATEGORIES.reduce((n, category) => {
-    shelfStart[category.id] = n;
-    return n + category.slugs.filter((slug) => active.some((game) => game.slug === slug)).length;
-  }, 0);
-  const categoryTitle = (id: GameCategory) =>
+  const shelves = GAME_CATEGORIES.map(({ id, slugs }) => ({
+    id,
+    games: slugs.flatMap((slug) => active.filter((game) => game.slug === slug)),
+  })).filter(({ games }) => games.length > 0);
+  // A game that has no shelf yet stands at the end instead of missing.
+  const games = [...new Set([...shelves.flatMap((one) => one.games), ...active])];
+  const shelfTitle = (id: GameCategory) =>
     t(
       `portal.category.${id}`,
       {
@@ -236,103 +272,112 @@ export function PortalHome() {
         tabletop: "Kart & Masa",
       }[id],
     );
+  // Only the browser knows which game was played last and what time it is; the server leaves these places empty.
+  const [here, setHere] = useState<{ last: string | null; now: number } | null>(null);
+  useLayoutEffect(() => setHere({ last: read("localStorage", LAST_KEY), now: Date.now() }), []);
+  const lastGame = active.find((game) => game.slug === here?.last);
+  const first = lastGame ?? active[Math.floor((here?.now ?? 0) / 86400000) % active.length];
+  const any = () => {
+    const others = active.filter((game) => game !== lastGame);
+    enter(others[Math.floor(Math.random() * others.length)]);
+  };
   return (
-    <>
-      <div className="menu-land" aria-hidden="true" />
-      <main className="relative z-[2] mx-auto min-h-dvh w-full max-w-6xl px-3 py-5 sm:px-8 sm:py-12">
-        <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4 sm:mb-12 sm:pb-6">
-          <div>
-            <p className="flex items-center gap-3 text-3xl font-semibold tracking-tight sm:gap-4 sm:text-5xl">
-              <img
-                src="/brand/app-mark.svg"
-                alt=""
-                aria-hidden="true"
-                width={48}
-                height={48}
-                className="portal-mark size-9 shrink-0 sm:size-12"
-              />
-              <span className="portal-wordmark">TARIKLAB</span>
-            </p>
-            <p className="mt-2 text-[0.65rem] font-medium tracking-[0.35em] text-muted uppercase">
-              {t("portal.lab", "Oyun Laboratuvarı")}
-            </p>
-            <RightNow games={active} />
-          </div>
-          <LanguageToggle />
-        </header>
-        <section aria-labelledby="active-games">
-          <div className="mb-5 flex items-end justify-between gap-3">
-            <h1
-              id="active-games"
-              className="text-sm font-medium uppercase tracking-[0.25em] text-muted"
-            >
-              {t("portal.games", "Oyunlar")}
-            </h1>
-            <span className="text-xs text-subtle">
-              {t("portal.playableCount", `${active.length} oynanabilir`, { n: active.length })}
-            </span>
-          </div>
-          <div className="space-y-10 sm:space-y-12">
-            {GAME_CATEGORIES.map((category) => {
-              const games = category.slugs
-                .map((slug) => active.find((game) => game.slug === slug))
-                .filter((game): game is CatalogGame => Boolean(game));
-              // Keep new catalogue entries visible until their category is assigned.
-              if (category.id === "strategy")
-                games.push(
-                  ...active.filter(
-                    (game) => !GAME_CATEGORIES.some((c) => c.slugs.includes(game.slug)),
-                  ),
-                );
-              if (games.length === 0) return null;
-              return (
-                <section key={category.id} aria-labelledby={`category-${category.id}`}>
-                  <h2
-                    id={`category-${category.id}`}
-                    className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-muted sm:mb-4"
+    <div className="home" lang={lang}>
+      <header className="home-bar">
+        <a className="home-logo" href="#top" aria-label="TarikLab">
+          <img src="/brand/app-mark.svg" alt="" width={48} height={48} className="portal-mark" />
+          <span className="portal-wordmark">TARIKLAB</span>
+        </a>
+        <nav className="home-nav">
+          <a href="#active-games">{t("portal.games", "Oyunlar")}</a>
+          <a href="/credits.html">{t("portal.sources", "Kaynaklar")}</a>
+        </nav>
+        <LanguageToggle className="home-lang" />
+      </header>
+      <main>
+        <section className="hall" ref={hall}>
+          <div className="hall-plane">
+            <picture>
+              <source media="(max-aspect-ratio: 4/5)" srcSet="/brand/salon-dik.webp" width={1080} height={1920} />
+              <img src="/brand/salon-genis.webp" alt="" width={2240} height={1260} fetchPriority="high" className="hall-photo" />
+            </picture>
+            <div className="hall-doors" aria-hidden="true">
+              {HALL_DOORS.map(({ slug, box, shape }) => {
+                const game = active.find((one) => one.slug === slug);
+                if (!game) return null;
+                return (
+                  <button
+                    key={slug}
+                    type="button"
+                    tabIndex={-1}
+                    style={{ ...box, "--door-light": DOORS[slug].light, "--door-shape": shape } as CSSProperties}
+                    onPointerEnter={() => warmDoor(slug)}
+                    onClick={() => enter(game)}
                   >
-                    {categoryTitle(category.id)}
-                  </h2>
-                  <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {games.map((game, index) => (
-                      <GameCard
-                        key={game.slug}
-                        game={game}
-                        index={shelfStart[category.id] + index}
-                        featured={category.id === "strategy" && index === 0}
-                      />
-                    ))}
-                  </div>
-                </section>
-              );
-            })}
+                    <span>{catalogEntry(lang, slug, game).title}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="hall-shade" aria-hidden="true" />
+          <div className="hall-dust" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, i) => (
+              <i key={i} />
+            ))}
+          </div>
+          <div className="hall-words">
+            <h1>{t("home.title", "Ne oynasam?")}</h1>
+            <p>{t("home.lead", "On oyun, hepsi tarayıcıda. Üyelik gerekmez, kayıtların bu cihazda durur.")}</p>
+            <div className="hall-acts" data-wait={!here || undefined}>
+              <button type="button" className="hall-go" onPointerEnter={() => warmDoor(first.slug)} onClick={() => enter(first)}>
+                <small>{lastGame ? t("home.continue", "Devam et") : t("home.today", "Günün oyunu")}</small>
+                {catalogEntry(lang, first.slug, first).title}
+              </button>
+              <button type="button" className="hall-any" onClick={any}>
+                {t("home.any", "Rastgele bir kapı aç")}
+              </button>
+            </div>
+            <RightNow games={active} minute={here && Math.floor(here.now / 60000)} />
           </div>
         </section>
-        {soon.length > 0 && (
-          <section aria-labelledby="coming-soon" className="mt-14">
-            <h2
-              id="coming-soon"
-              className="mb-5 text-sm font-medium uppercase tracking-[0.25em] text-muted"
-            >
-              {t("portal.soon", "Yakında")}
-            </h2>
-            <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {soon.map((game, index) => (
-                <GameCard key={game.slug} game={game} index={active.length + index} />
+        <section className="shelf" aria-labelledby="active-games">
+          <div className="shelf-head">
+            <h2 id="active-games">{t("portal.games", "Oyunlar")}</h2>
+            <div className="shelf-tabs" role="group" aria-label={t("portal.games", "Oyunlar")}>
+              <button type="button" aria-pressed={shelf === null} onClick={() => setShelf(null)}>
+                {t("home.all", "Hepsi")} <small>{games.length}</small>
+              </button>
+              {shelves.map(({ id, games: some }) => (
+                <button key={id} type="button" aria-pressed={shelf === id} onClick={() => setShelf(shelf === id ? null : id)}>
+                  {shelfTitle(id)} <small>{some.length}</small>
+                </button>
               ))}
             </div>
-          </section>
-        )}
-        <footer className="mt-14 text-center text-xs text-subtle">
-          <p>{t("footer.rights", "© 2026 TarikLab. Tüm hakları saklıdır.")}</p>
-          <a
-            href="/credits.html"
-            className="inline-flex min-h-11 items-center hover:text-fg focus-visible:outline-2 focus-visible:outline-danger"
-          >
-            {t("portal.sources", "Kaynaklar")}
-          </a>
-        </footer>
+          </div>
+          <ul className="doors" ref={doors}>
+            {games.map((game, index) => (
+              <GameDoor
+                key={game.slug}
+                game={game}
+                index={index}
+                off={shelf !== null && !shelves.some((one) => one.id === shelf && one.games.includes(game))}
+              />
+            ))}
+          </ul>
+          {soon.length > 0 && (
+            <p className="shelf-soon">
+              <b>{t("portal.soon", "Yakında")}</b> {soon.map((game) => catalogEntry(lang, game.slug, game).title).join(", ")}
+            </p>
+          )}
+        </section>
       </main>
-    </>
+      <footer className="home-foot">
+        <p>
+          {t("portal.lab", "Oyun Laboratuvarı")} · {t("footer.rights", "© 2026 TarikLab. Tüm hakları saklıdır.")}
+        </p>
+        <a href="/credits.html">{t("portal.sources", "Kaynaklar")}</a>
+      </footer>
+    </div>
   );
 }
