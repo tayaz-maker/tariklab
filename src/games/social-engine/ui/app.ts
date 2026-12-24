@@ -964,11 +964,11 @@ function openShopBook(): void {
 }
 
 /** Whether what has come up is one of those the character has been told to see to alone. */
-const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && at.id !== "dugun" && at.id !== "sir" : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
+const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && at.id !== "dugun" && at.id !== "sir" && !/:(isim|izin|okul|yol|velayet)$/.test(at.what ?? "") : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
-  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
+  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
 };
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
@@ -997,6 +997,7 @@ function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "wheels") return { icon: "arac", verb: "Bin", of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "steal") return { icon: "cal", verb: "Zorla", of: touching() ? t.label.split(" · ")[0] : t.label };
   if (t.kind === "off") return { icon: "kalk", verb: "İn", of: touching() ? "" : t.label };
+  if (t.id.startsWith("cocuk:")) return / · uyuyor$/.test(t.label) ? { icon: "uyu", verb: "Uyuyor", of: t.label.split(" · ")[0] } : /^Salıncak/.test(t.label) ? { icon: "hayat", verb: "Salla", of: t.label.split(" · ")[1] } : { icon: "hayat", verb: "İlgilen", of: touching() ? t.label.replace(/ (ile ilgilen|yanında)$/, "") : t.label };
   if (t.id.startsWith("yer:")) return { icon: "dukkan", verb: "Bak", of: touching() ? "boş dükkân" : t.label };
   if (t.id.startsWith("mulk:")) return { icon: "hayat", verb: "Oku", of: touching() ? "satılık, kiralık" : t.label };
   if (t.id === "dukkan") return { icon: "defter", verb: "Defter", of: touching() ? "dükkânın" : t.label };
@@ -1634,6 +1635,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Dükkân</h3><p>Mahallede üç boş dükkân var: ikisi Pazar Caddesi'nde, biri İskele Meydanı'nda. Kapısında <b>Bak</b> de; büfe, bakkal, kahve, lokanta, kırtasiye, tamirci, internet kafe ya da ders stüdyosu açarsın. Ertesi sabah kepengi sen kaldırırsın; tezgâhın arkasındayken gün önünden akar, <b>Hız</b> ile hızlanır. Gelen komşudur, parayı kendi cebinden verir: fiyata, çeşide, adına, yakınlığına bakar. Telefondaki <b>Dükkân</b> sayfasından fiyat koyar, mal ısmarlar, eleman alır, içini düzenlersin. Ayın birinde kira, fatura, prim ve vergi birlikte gelir. Açılmayan dükkânı mahalle unutur; altmış günde batar.</p>
       <h3>Mülk ve ev işleri</h3><p>Satılık yerlerin kapısında bir kâğıt durur: yanında <b>Oku</b> de, hâlini ve fiyatını gör. Aldığın yere taşınır ya da telefondaki <b>Mülk</b> sayfasından kiraya verirsin: Nevzat bakanları yollar, anahtarı kime vereceğini sen seçersin. Kiracı bir insandır; musluğu, kedisi ve bahanesi olur. Bozulanı usta da yapar, sen de. Telefondaki <b>Ev</b> sayfasından duvarını boyar, yemek söyler, temizlikçi çağırırsın. Masası, bilgisayarı ya da dikiş makinesi olana evde de iş var: <b>İş Kapısı</b>, <b>Evden</b>.</p>
       <h3>Aile, ev arkadaşı, düğün</h3><p>Geldiğin yerde annen, baban ve bir kardeşin var. Pazar akşamları ve bayram arifesinde telefon çalar; açmazsan geriye bir mesaj ve biraz kırgınlık kalır. Telefondaki <b>Aile</b> sayfasından sen ararsın, para yollarsın, birkaç günlüğüne memlekete gider ya da onları çağırırsın; evde gördüğünün yanına git, konuş. Kira ağır geliyorsa aynı sayfadan bir ev arkadaşı bulursun. Nişanlanınca düğün defteri açılır: aileler tanışır, kız istenir, nişan, kına, düğün; ya da kimseye söylemeden nikâh dairesine gidersin. Evlenince cüzdanlar birleşir ya da ayrı durur. Eşinin de işi, maaşı ve söylemediği bir şeyi vardır.</p>
+      <h3>Çocuk</h3><p>Evlilikte iki çizgi görünürse dokuz ay sürer; hastanede bir form uzatırlar, adını sen koyarsın. Telefondaki <b>Aile</b>, <b>Çocuk</b> sayfasında keyfi, sana yakınlığı, okulu ve aylık masrafı durur; gündüz kimin bakacağını, okulunu ve kursunu oradan seçersin. Yanına git: konuş, oyna, kitap oku, ders çalıştır ya da elinden tutup parka çıkar. Elinden tutarken arabaya binilmez, karanlık iş yapılmaz. Yanında olduğun günler birikir: neşesi, notu ve sana ne anlattığı buna göre değişir. Ayrılırsanız hâkim kimde kalacağını yazar. On sekizinde bavulu kendisi hazırlar.</p>
       <h3>Selvili</h3><p>Caminin ötesinde, tramvayın son iki durağında Selvili var: salı günleri pazar kurulur, Çifte Hamam her gün açıktır, muhtarlık hafta içi dertlere bakar, akşamları halı sahada maç olur. Pazardan ya da bakkaldan haftalık erzak alıp evde ocağın başında <b>E</b> ile yemek pişirirsen lokantanın yarı fiyatına doyarsın.</p>
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
       <h3>Komşular</h3><p>Herkesin bir derdi, bir niyeti var; ahbap olunca "Aklın bir yerde. Hayırdır?" diye sor. Para, araya girmek ya da bir çift laf işe yarar. Yaptığını görenler anlatır, duyanlar da anlatır: adın böyle yayılır. Hakkında kötü bir laf dolaşıyorsa birine doğrusunu anlat, o da başkasına anlatsın.</p>
@@ -1954,7 +1956,9 @@ function press(w: World, code: string): boolean {
       return true;
     }
     const t = findTarget(w);
-    if (t?.kind === "svc") openService(t.id);
+    // beside the swings there is nothing to look up first
+    if (t?.kind === "svc" && t.label.startsWith("Salıncak")) w.toast = { text: serviceAct(w, t.id, "salincak", 0), tick: w.tick };
+    else if (t?.kind === "svc") openService(t.id);
     else if (t?.kind === "steal") openService("suc");
     else if (t?.kind === "dolap") {
       closet.said = "";

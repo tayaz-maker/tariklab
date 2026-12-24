@@ -9,6 +9,7 @@ import { life } from "./road.mjs";
 import { createWorld } from "../../src/games/social-engine/sim/create.ts";
 import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
+import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
 const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han".split(" ");
 const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk"];
@@ -24,10 +25,15 @@ const SHOP = (() => {
   for (const id of ["elif", "cemo"]) takeOn(w, id, id === "elif");
   return w.player.shop;
 })();
+/** A houseful, with the longest names there are: every school and every course at its dearest, two of them in two houses. */
+const KIDS = [["Muhammed Emirhan", 0.4], ["Zeynep Sudenaz", 3.4], ["Ömer Asaf Efe", 8.4], ["Elif Naz", 13.4], ["Alparslan", 16.4]].map(([name, age], i) => ({
+  ...makeKid(createWorld(3, "Ada"), 0, "elif", name), ago: Math.round(age * 365 * 1440), nese: 100, rel: 100, okul: 100, yuk: [100, 100], kimde: i > 2 ? "sira" : "", club: age > 7 ? "satranc" : age > 3.5 ? "resim" : "",
+  school: age > 6 ? "ozel" : "", care: ["bakici", "kres", "etut", "etut", ""][i], next: 1e9, f: { gun: 0 },
+}));
 /** What each of the three has, written into the world. */
 export const LIVES = {
   // everything there is, and as much of it as the rules allow
-  dolu: () => {
+  dolu: (kids) => {
     const w = window.__se.world(),
       p = w.player;
     if (window.__se.minute() < 1440 * 300) w.tick += 1440 * 400 * 20; // more than a year in
@@ -72,7 +78,7 @@ export const LIVES = {
     p.crew.hands = "baris mahmut ferhat kamil erkan".split(" ").map((id, i) => ({ id, sadik: 90 - i * 20, ucret: 1234, job: ["nobet", "topla", "baski", "bos", "nobet"][i], turf: "carsi", since: 100, usta: 10, out: i === 3 ? m + 9000 : 0, why: i === 3 ? "icerde" : "", borc: i, goz: 60 }));
     p.crew.log = Array.from({ length: 30 }, (_, i) => ({ m: m - i * 700, text: `Değirmenaltı: ${long(1)}` }));
     for (const t of Object.keys(w.turf)) w.turf[t] = { who: "sen", grip: 100 };
-    p.love = { ...p.love, who: "songul", stage: 4, huzur: 100, kids: ["Muhammed Emirhan", "Zeynep Sudenaz", "Ömer Asaf Efe", "Elif Naz", "Alparslan"].map((name) => ({ name, born: m - 90000 })), exes: ["selin", "meltem"], nafaka: 1234567.89, expecting: m + 9000, es: { pay: 1234567, purse: 1234567.89, joint: true, secret: "borc", hints: 2, next: 1e9, f: {} }, plan: null };
+    p.love = { ...p.love, who: "songul", stage: 4, huzur: 100, kids: kids.map(({ ago, ...k }) => ({ ...k, born: m - ago, f: { gun: 0, hasta: m + 9000 } })), exes: ["selin", "meltem"], nafaka: 1234567.89, expecting: m + 9000, es: { pay: 1234567, purse: 1234567.89, joint: true, secret: "borc", hints: 2, next: 1e9, f: {} }, plan: null };
     // everybody at home at once: a debt nobody forgets, a sock full of coins, two guests who stay, and a flatmate behind with the rent
     Object.assign(p.family, { ev: "dagilmis", town: "kastamonu", debt: 1234567.89, due: m - 90000, gold: 12345, next: 1e9, visit: { from: m - 900, until: m + 90000 } });
     for (const k of p.family.kin) Object.assign(k, { rel: 100, sag: 14, alive: true, age: 92 });
@@ -242,7 +248,7 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
         await shot(picture);
       };
     // the change is made again before every look: a day in this life moves on, and its worst moment should not
-    const again = () => se(LIVES[name]);
+    const again = () => se(LIVES[name], KIDS);
     await again();
     await page.waitForTimeout(500);
     await look("street");
@@ -329,6 +335,25 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
       await se((a) => window.__se.phone("aile", a), arg);
       await look(`telephone: the family, ${arg || "home"}`, `phone-aile-${arg || "memleket"}`);
     }
+    // children: a houseful, or one who has nothing either
+    await again();
+    const many = await se((kid) => {
+      const w = window.__se.world(),
+        l = w.player.love;
+      if (l.kids.length) return l.kids.length;
+      l.kids = [{ ...kid, name: "U", born: window.__se.minute() - kid.ago, nese: 0, rel: 0, okul: 0, yuk: [0, 0], kimde: "", club: "", school: "devlet", care: "anahtar", f: { gun: -90 } }];
+      return 1;
+    }, KIDS[2]);
+    for (let i = 0; i < many; i++) {
+      await se(() => window.__se.phone("aile", "cocuk"));
+      if (many > 1) await page.locator(`#panel [data-ph="kacinci:${i}"]`).tap();
+      await look(`telephone: the family, child ${i}`, `phone-aile-cocuk-${i}`);
+      await page.evaluate(() => (document.querySelector("#panel .ph-body").scrollTop = 1e6));
+      await look(`telephone: the family, child ${i}, the end of the page`, `phone-aile-cocuk-${i}-son`);
+      await se((i) => window.__se.open(`svc:cocuk:${i}`), i);
+      await look(`a child's sheet, ${i}`, `svc-cocuk-${i}`);
+    }
+    await se(() => (window.__se.world().player.love.kids = []));
     // this life shown to others: the card and its film are drawn with the same name and the same sums
     await again();
     await se(() => window.__se.open("pause"));

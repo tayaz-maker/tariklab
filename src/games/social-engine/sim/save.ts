@@ -20,6 +20,7 @@ import { fitPhone } from "./phone.ts";
 import { streetAtStart } from "./wheels.ts";
 import { emptyHouse } from "./house.ts";
 import { emptyCloset } from "./wear.ts";
+import { settleKids } from "./child.ts";
 
 // A save is the whole world as JSON plus a checksum. Old SOCIAL ENGINE saves are a
 // different game and are deliberately not readable here.
@@ -75,6 +76,7 @@ export function bringForward(w: World): World {
   p.crew ??= emptyCrew();
   p.elden ??= emptyElden();
   p.routine ??= emptyRoutine();
+  if (p.love?.kids.some((k) => !k.look)) settleKids(w);
   p.career ??= emptyCareer(); // out of work, with nothing paid in
   p.school ??= schoolingOf(p.bio.origin); // what they came with
   p.service ??= emptyService(); // nobody is called before they have said whether they are a man or a woman (ui/app.ts)

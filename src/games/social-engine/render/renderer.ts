@@ -17,7 +17,7 @@ import type { Target } from "../sim/player.ts";
 import { TOPS, daylight } from "./palette.ts";
 import { BOARDS, type Board, CH, CW, DOORS, type Front, type House, ROOM, STYLES, frontOfShop, mat, paintHouse, paintRoom, plate, roomWindows, beyond } from "./buildings.ts";
 import { BX, BY, WAVE, isSea, paintBlock, quayWall, sea } from "./ground.ts";
-import { bedroll, type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
+import { bedroll, cot, sizeOf, type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
 import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
 import { type Fx, createFx } from "./fx.ts";
 import { LAMPS, SEAT, SIZE, beam, sight, turnOf } from "./wheels.ts";
@@ -136,6 +136,8 @@ const DECOR: Decor[] = [
   { k: "car", x: -3.2, y: 25.4, a: 2 }, { k: "car", x: -8.4, y: 25.4, a: 6 }, { k: "car", x: 123.4, y: 25.4, a: 1 }, { k: "car", x: 128.6, y: 25.4, a: 3 },
   { k: "flowers", x: 34.4, y: 23.25, a: 0 }, { k: "flowers", x: 35.25, y: 23.6, a: 1 }, { k: "flowers", x: 34.95, y: 22.7, a: 2 }, { k: "flowers", x: 35.8, y: 22.95, a: 0 },
   ...TRAM_XS.map((x) => ({ k: "stop", x: x + 1.7, y: 9.84 })),
+  // the park: two swings and a sandpit
+  { k: "kumluk", x: 64.9, y: 15.7 }, { k: "salincak", x: 67, y: 18.6 },
 ];
 const FLAGS: [number, number, number][] = [[10, 12.6, 8], [18, 12.6, 8], [26, 12.6, 8], [34, 12.6, 7.4], [86, 13.4, 9], [95, 13.4, 9]];
 
@@ -1222,9 +1224,22 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         moving = q.pi < q.path.length,
         slow = Math.floor(t / 520 + ph * 9) % 2;
       if (q.pose === "uyku" && !moving) {
-        const cv = bedroll(who.look, ["#c04a6a", "#3a7ac0", "#3f9a6a"][["anne", "baba", "ortak"].indexOf(q.id)] ?? "#8d63ea");
-        within.push({ d: ay * CH - 6, draw: () => c.drawImage(cv, X(ax) - 13, Y(ay) - 22) });
+        // the small ones have a cot, and it rocks a little
+        const small = sizeOf(who.look) >= 5,
+          cv = (small ? cot : bedroll)(who.look, ["#c04a6a", "#3a7ac0", "#3f9a6a"][["anne", "baba", "ortak"].indexOf(q.id)] ?? ["#8d63ea", "#ff9a5a", "#3fd6d6"][Number(q.id.slice(-1)) % 3] ?? "#8d63ea"),
+          rock = small && !f.plain ? Math.round(Math.sin(t / 620 + ph * 6) * 0.8) : 0;
+        within.push({ d: ay * CH - (small ? 0 : 6), draw: () => c.drawImage(cv, X(ax) - 13 + rock, Y(ay) - (small ? 24 : 22)) });
       } else stand(`ev:${q.id}`, who.look, ax, ay, q.fx, q.fy, { pose: moving ? "walk" : q.pose === "sit" ? "sit" : q.pose === "work" ? "work" : q.pose === "tea" ? "tea" : "idle", step: moving ? Math.floor(t / 135 + ph * 4) % 4 : q.pose === "sit" ? 0 : slow, blink: (t / 3300 + ph * 9) % 1 < 0.045, low: q.pose === "sit" && !moving ? 8 : 0 });
+    }
+    // children out of doors, and the one held by the hand
+    for (const q of [...(w.player.house.sokak ?? []), ...(w.player.house.yan ? [w.player.house.yan] : [])]) {
+      const who = soulOf(w, q.id),
+        room = venueAt(q.x, q.y);
+      if (!who || (room && room !== openRoom) || (q === w.player.house.yan && !f.showPlayer)) continue;
+      const [ax, ay] = f.at(`ev:${q.id}`, q.x, q.y),
+        ph = (hashStr(q.id) % 997) / 997,
+        moving = q.pi < q.path.length && (q !== w.player.house.yan || w.player.moving);
+      stand(`ev:${q.id}`, who.look, ax, ay, q.fx, q.fy, { pose: moving ? "walk" : "idle", step: moving ? Math.floor(t / 118 + ph * 4) % 4 : Math.floor(t / 700 + ph * 7) % 2, umb: raining && !isSheltered(ax, ay), blink: (t / 3000 + ph * 9) % 1 < 0.05 });
     }
     if (!openRoom) for (const q of standers(w)) if (!(bp && q.id.startsWith(fight!.why === "kose" ? "kose" : "baskin") && q.id.endsWith(":0") && Math.hypot(q.x - w.player.x, q.y - w.player.y) < 6)) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: "idle", step: 0, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });
     if (f.showPlayer) {

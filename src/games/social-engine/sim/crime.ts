@@ -20,6 +20,7 @@ import { remember } from "./memory.ts";
 import { rumour } from "./gossip.ts";
 import { turfAt } from "../world/turf.ts";
 import { nameOf, reclaim, takeWheels, theftOdds, wheelsNear, TOW } from "./wheels.ts";
+import { withChild } from "./child.ts";
 
 export type Charge = { k: string; m: number; proof: number };
 export const CRIMES: Record<string, { label: string; days: [number, number]; fine: number; weight: number }> = {
@@ -116,6 +117,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
     l = p.law,
     m = minuteOf(w);
   if (svc === "avukat" || svc === "karakol") return lawyerAct(w, id);
+  if (withChild(w)) return "Elinde küçük bir el var. Bunu o görmeyecek.";
   if (venueAt(p.x, p.y) && isHome(venueAt(p.x, p.y)!.id)) return "Evin içinde yapılacak bir iş değil bu.";
   const n = mark(w),
     seen = witnesses(w, n?.id ?? null),

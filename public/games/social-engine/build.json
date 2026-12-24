@@ -1,21 +1,26 @@
 {
   "game": "social-engine",
-  "sourceDigest": "b82210e8016ded547532f9cb5b3c43cf5f959a84b05f9003057af61e27e995cb",
+  "sourceDigest": "6d17fa2a883e6de60bebfee5b5968e863bad84cdc0aa2f0fa507ebf9bd9cd1dc",
   "files": [
     {
       "file": "index.html",
       "bytes": 12545,
-      "sha256": "a961f4ea1da1c281a0382042c2ea0addfca27877e0bdd4084a6faa1ea22bf852"
+      "sha256": "4eb0ee94320aa388e28b171d9ab25bd33f3758a8dc7a2b4ea34be35758824691"
     },
     {
-      "file": "app-025a1785777d.js",
-      "bytes": 115109,
-      "sha256": "025a1785777d9cd3aaf1427dc196faeb259f9a1ecd419ff69d42be96dd481919"
+      "file": "app-1d3b693c35e6.js",
+      "bytes": 116271,
+      "sha256": "1d3b693c35e6f4a093610ba78cc7ac739dad38d3ba09408117ec7f743ce4c4eb"
     },
     {
-      "file": "styles-7998c2663690.css",
-      "bytes": 79619,
-      "sha256": "7998c26636909878405e223f60afd64c448c6cb21f3dcf9a90f821927bfb5ffe"
+      "file": "styles-ed599e016a5c.css",
+      "bytes": 79959,
+      "sha256": "ed599e016a5c27bd4b51d6357e68e80ffb5d6c4f5036771276926212d9537a16"
+    },
+    {
+      "file": "kids-AWTQSYS2.js",
+      "bytes": 50412,
+      "sha256": "75653ac0d3bca24bfcbcb9b5ddecd65eb713059e430923f5af4a9f4268f7b299"
     },
     {
       "file": "couple-NPKCVMI5.js",
@@ -28,14 +33,14 @@
       "sha256": "b73bda6f4ee009b881ef8c7fdd3564027d18a6f662004dc51986e5803568abc9"
     },
     {
-      "file": "pages-5GENTJMQ.js",
-      "bytes": 165016,
-      "sha256": "19f1875063f5309075dabae1bed73482df13bbf1a2c8d14a08205e1a29a7493b"
+      "file": "pages-YZ2RRXGM.js",
+      "bytes": 169469,
+      "sha256": "52c146fcbf49b0dee4d9e8ca57bad30d0049ec42a202e7cfe95e4927d812cf7c"
     },
     {
-      "file": "chunk-IANA5GQG.js",
-      "bytes": 927089,
-      "sha256": "69a55516f9a2d8c66a82e002ed2afe868c72001ddfb27548010f4cede29847b5"
+      "file": "chunk-UBNHV474.js",
+      "bytes": 961256,
+      "sha256": "c3ae84abe268acb3a1fb9c6267fda8b37807199b644aee8011e79597db31372f"
     },
     {
       "file": "moments-656TGE3B.js",

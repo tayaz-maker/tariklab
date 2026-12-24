@@ -25,9 +25,10 @@ import { apply, hire, vacancies } from "../sim/career.ts";
 import { enrol } from "../sim/school.ts";
 import { ABLE } from "../sim/crew.ts";
 import { bringForward } from "../sim/save.ts";
+import { makeKid } from "../sim/child.ts";
 import { POSTS } from "../world/jobs.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -154,6 +155,14 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
       Object.assign(p.love, { who: "elif", stage: 3, since: m - 30 * DAY });
       arrange(w, "tanisma");
     }
+  }
+  if (kind === "cocuklu") {
+    // one at school, one on the way in a day or five, or two houses and a Friday every week; a birthday, a report, a fever
+    p.fin.bank = 6000;
+    know(["elif"], 80);
+    Object.assign(p.love, { who: seed % 3 ? "elif" : null, stage: seed % 3 ? 4 : 0, since: m - 900 * DAY, huzur: [70, 30][seed % 2], exes: seed % 3 ? [] : ["elif"] });
+    if (seed % 3) Object.assign(p.love, { expecting: m + (1 + (seed % 5)) * DAY, es: { ...newSpouse(w, w.npcs.find((n) => n.id === "elif")!, m), next: 1e9 } });
+    p.love.kids = [[6.7, 2], [9.99, 13.9], [15.2, 17.99]][seed % 3].map((y, i) => ({ ...makeKid(w, Math.round(m - y * 365 * DAY), "elif", ["Defne", "Ege"][i]), next: m + (1 + i) * DAY, kimde: seed % 3 ? ("" as const) : (["sira", "onda"] as const)[seed % 2] }));
   }
   if (kind === "evli") p.love.es = { ...newSpouse(w, w.npcs.find((n) => n.id === "elif")!, m), next: m + 2 * DAY, hints: seed % 2 ? 3 : 0 };
   p.routine.quiet = [];

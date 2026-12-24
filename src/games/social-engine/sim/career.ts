@@ -28,13 +28,14 @@ import { whenWord } from "./agenda.ts";
 import { watch } from "./routine.ts";
 import { familyAct, familyView, missed } from "./family.ts";
 import { homeAct, homeView } from "./household.ts";
+import { kidAct, kidView } from "./child.ts";
 import { attend, callNow, stepAct, stepView, weddingCall } from "./wedding.ts";
 
 export const emptyCareer = (): Career => ({ job: null, at: null, next: 0, seek: null, exp: {}, days: 0, first: 0, past: [], dole: null, pension: 0, f: {} });
 
 // ---- who and where --------------------------------------------------------------------------------------------------------------
 const npc = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
-export type Face = { name: string; look: Look };
+export type Face = { name: string; look: Look; /** A child: shown from head to foot. */ kid?: boolean };
 const face = (w: World, q: Post["boss"]): Face => {
   if (typeof q !== "string") return q;
   const n = npc(w, q)!;
@@ -321,7 +322,7 @@ export function momentView(w: World): View | null {
   if (at.k === "dukkan") return shopView(w);
   if (at.k === "kiraci") return leaseView(w);
   if (at.k === "kapi") return doorView(w);
-  if (at.k === "aile") return at.id === "ara" || at.id === "kal" ? familyView(w) : at.id === "dugun" ? stepView(w) : homeView(w);
+  if (at.k === "aile") return at.id === "ara" || at.id === "kal" ? familyView(w) : at.id === "dugun" ? stepView(w) : at.id === "cocuk" ? kidView(w) : homeView(w);
   const post = postOf(at.id),
     boss = bossOf(w, post),
     way = (id: string, label: string, check?: [Attr, number]): WayOut => ({ id, label, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}) });
@@ -409,7 +410,7 @@ export function momentAct(w: World, id: string): string {
   if (at.k === "dukkan") return cast + shopAct(w, id, ok);
   if (at.k === "kiraci") return cast + leaseAct(w, id, ok);
   if (at.k === "kapi") return cast + doorAct(w, id);
-  if (at.k === "aile") return cast + (at.id === "ara" || at.id === "kal" ? familyAct(w, id, ok) : at.id === "dugun" ? stepAct(w, id, ok) : homeAct(w, id, ok));
+  if (at.k === "aile") return cast + (at.id === "ara" || at.id === "kal" ? familyAct(w, id, ok) : at.id === "dugun" ? stepAct(w, id, ok) : at.id === "cocuk" ? kidAct(w, id, ok) : homeAct(w, id, ok));
   if (at.k === "gorusme") return cast + answerBoss(w, at, id, ok);
   c.at = null;
   if (at.k === "terfi") return cast + chair(w, id, ok);

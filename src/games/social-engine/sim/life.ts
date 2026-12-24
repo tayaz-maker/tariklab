@@ -21,6 +21,7 @@ import { shopName } from "./shop.ts";
 import { spouseMonth } from "./household.ts";
 import { text } from "./phone.ts";
 import { eloped, marry, planOf, takeDate } from "./wedding.ts";
+import { birth, custody, support } from "./child.ts";
 
 // A home, a faith, a marriage, children, a divorce, a business: the long arcs of a life, each
 // with its 2017 prices and its Turkish paperwork. Nothing here is scripted; every step is
@@ -260,9 +261,7 @@ const WEDDINGS: Record<string, { label: string; cost: number; gifts: [number, nu
   salon: { label: "Düğün salonu, 250 davetli", cost: 14000, gifts: [7000, 16000], itibar: 3 },
   kir: { label: "Boğaz'da kır düğünü", cost: 38000, gifts: [15000, 30000], itibar: 6 },
 };
-const KID_NAMES = ["Defne", "Ege", "Zeynep", "Yusuf", "Elif", "Mert", "Ada", "Kerem", "Nehir", "Emir"];
-const KID_COST = 450,
-  HOUSE_GAIN = 250; // what a working spouse adds to the household each month, net of what two cost
+const HOUSE_GAIN = 250; // what a working spouse adds to the household each month, net of what two cost
 
 /** What the player can say to this neighbour about the heart. */
 export function loveOptions(w: World, n: Npc): { id: string; label: string }[] {
@@ -401,14 +400,16 @@ function endMarriage(w: World, m: number): void {
     else p.fin.icra = { debt, since: m, stage: 1 };
   }
   // maintenance: for each child, and for the former spouse when the fault is the player's
-  l.nafaka = l.kids.length * 400 + (d.fault ? 500 : 0);
+  const with_ = custody(w);
+  p.done.kusur = d.fault ? 500 : 0;
+  l.nafaka = support(w) + p.done.kusur;
   ex.rel.player = d.contested ? 5 : 25;
   l.exes.push(ex.id);
-  Object.assign(l, { who: null, stage: 0, divorce: null, wantKids: false, expecting: 0, caught: false, huzur: 70, es: null, plan: null });
+  Object.assign(l, { who: null, stage: 0, divorce: null, wantKids: false, caught: false, huzur: 70, es: null, plan: null });
   bump(p, "moral", -12);
   bump(p, "itibar", d.fault ? -5 : -1);
   w.feed.push({ m, text: `${p.name} ile ${ex.title} boşandı.${d.fault ? ` Mahkeme kusuru ${locative(p.name)} buldu.` : ""}` });
-  w.toast = { text: `Boşandınız. Mal paylaşımı ${tl(share)}${damages ? `, tazminat ${tl(damages)}` : ""}${l.nafaka ? `; aylık nafaka ${tl(l.nafaka)}` : ""}.`, tick: w.tick };
+  w.toast = { text: `Boşandınız. Mal paylaşımı ${tl(share)}${damages ? `, tazminat ${tl(damages)}` : ""}${l.nafaka ? `; aylık nafaka ${tl(l.nafaka)}` : ""}.${with_ ? ` ${with_}.` : ""}`, tick: w.tick };
 }
 
 // ---- business ---------------------------------------------------------------------------------
@@ -476,6 +477,7 @@ export function lifeMinute(w: World, m: number): void {
   // property prices: a little up most months, down in some
   if (first && tod === hm(9)) {
     w.eco.emlak *= 1 + 0.009 + (rnd(w) - 0.5) * 0.012;
+    if (l.nafaka && p.done.kusur !== undefined) l.nafaka = support(w) + p.done.kusur; // whoever has turned eighteen is no longer on the paper
     if (l.nafaka && !pay(w, l.nafaka)) {
       bump(p, "itibar", -2);
       if (p.fin.icra) p.fin.icra.debt = r2(p.fin.icra.debt + l.nafaka);
@@ -484,8 +486,7 @@ export function lifeMinute(w: World, m: number): void {
     }
     if (l.stage === 4) {
       if (l.es) spouseMonth(w);
-      const kids = l.kids.length * KID_COST - (l.es ? 0 : HOUSE_GAIN);
-      p.money = r2(Math.max(0, p.money - kids));
+      else p.money = r2(p.money + HOUSE_GAIN);
     }
     // once in a long while, word comes from the home town
     if (rnd(w) < 0.004) {
@@ -541,7 +542,7 @@ export function lifeMinute(w: World, m: number): void {
     l.huzur = Math.max(0, Math.min(100, l.huzur + (p.met[spouse.id]?.day === dayOf(m) ? 0.4 : -0.15) - (p.body.alkol >= 50 ? 1 : 0) - (p.fin.icra ? 0.5 : 0) + homeComfort(p) * 0.05));
     bump(p, "moral", l.huzur >= 60 ? 0.6 : l.huzur < 30 ? -0.8 : 0);
     if (l.wantKids && !l.expecting && l.huzur >= 50 && rnd(w) < 0.02) {
-      l.expecting = m + 270 * DAY;
+      l.expecting = m + 252 * DAY; // two lines show in the fourth week of forty
       w.toast = { text: "Müjde: bebek yolda.", tick: w.tick };
     }
     if (l.huzur < 10 && !l.divorce) {
@@ -550,14 +551,12 @@ export function lifeMinute(w: World, m: number): void {
     }
   }
   if (l.expecting && m >= l.expecting) {
-    const name = KID_NAMES[(l.kids.length * 3 + dayOf(m)) % KID_NAMES.length];
-    l.kids.push({ name, born: m });
+    const k = birth(w, m);
     l.expecting = 0;
     l.wantKids = false;
     bump(p, "moral", 14);
     bump(p, "itibar", 1.5);
-    w.feed.push({ m, text: `${genitive(p.name)} bir çocuğu olmuş; adını ${name} koymuşlar.` });
-    w.toast = { text: `${name} dünyaya geldi. Hayırlı olsun.`, tick: w.tick };
+    w.toast = { text: `${k.sex === "k" ? "Bir kızın" : "Bir oğlun"} oldu. Üç kilo iki yüz, elli santim, bir çift yumruk.`, tick: w.tick };
   }
   if (l.divorce && m >= l.divorce.until) endMarriage(w, m);
   // inner strength fades when it is not tended

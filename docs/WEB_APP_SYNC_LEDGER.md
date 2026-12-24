@@ -2966,3 +2966,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the first day, the save version (11). A life from before all this hears from an aunt the next morning; the same seed is otherwise the same life.
 - **Proof:** `tests/family.test.ts`, `tests/watcher.ts` (fifteen kinds of life), `scripts/social-engine/family.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-24 — SOCIAL ENGINE: children (package D5b)
+
+- **What:** two lines on a stick, nine months, and a form held out at the bed: a child who has half of its face and half of its abilities from either parent, grows a year in a year, and is seen doing it: in a cot, on a mattress by the wall, at the swings of Değirmen Parkı, at the corner where the school bus stops, or by the player's hand. 98 different things come up on the way, by age, season and how things are at home. Somebody has to look after them by day, there are two schools and seven courses, reports and parents' evenings; a divorce has a judge who decides whose week it is; at eighteen they pack.
+- **Where:** the telephone's page "Aile" has a tab "Çocuk". The routine can keep the evening for them.
+- **Unchanged:** the look, the first day, the save version (11). A child in an older save keeps its name and its day and is somebody from then on.
+- **Limits kept:** nobody comes to harm in it, whatever a teenager gets wrong is talked about, and nothing in the game that hurts, robs or courts anybody can find a child.
+- **Proof:** `tests/child.test.ts`, `tests/watcher.ts` (sixteen kinds of life), `scripts/social-engine/kids.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.

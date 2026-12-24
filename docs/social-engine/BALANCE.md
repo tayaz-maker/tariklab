@@ -113,6 +113,23 @@ Aile gelir kapısı değildir. Aynı tohumlu 1.800 hayatta sıralama değişmedi
 - **Düğün para kazandırmaz.** Belediyede, yakınlarla ₺1.589 gider, takıdan ₺2.165 gelir; kır düğünü herkesle ₺26.580 gider, ₺8.563 gelir. En iyi fark ₺5.000'in altındadır ve hayatta bir kere olur.
 - **Kadrolu iş** 200 hayatla bir yıl ayrıca ölçüldü: misafirler ve telefonlar mesaiyi aksatmıyor, ilk yılda bir basamak çıkanların payı yine %83 (istenen en az %70).
 
+## Çocuk (D5b)
+
+Çocuk para kazandırmaz, vakit ve para ister. Aynı üç hayat, evli, düzeni kendi yaşayan biri; bir yılın sonunda cepte ve bankada kalan (ortanca, çocuksuz ₺20.954):
+
+| Çocuğun yaşı | Yıl sonunda | Çocuksuza göre | Yılda sorulan | Keyfi | Sana yakınlığı |
+|---|---:|---:|---:|---:|---:|
+| Yeni doğmuş | ₺17.159 | −₺3.795 | 22 | 86 | 87 |
+| 3 | ₺18.223 | −₺2.731 | 17 | 81 | 81 |
+| 7 | ₺15.890 | −₺5.064 | 12 | 77 | 77 |
+| 14 | ₺15.480 | −₺5.474 | 17 | 70 | 80 |
+
+- Ölçülen çocuklara evdeki ya da nine bakıyor. Kreş ayda ₺780, bakıcı ₺1.450, özel okul ₺1.650 ekler: özel okulla bakıcı birlikte bir kadrolu maaştan fazladır, iki maaşlı eve göredir.
+- **Yanında olmak ölçülür:** sekiz yıl boyunca akşamları görülen çocukla hiç görülmeyen arasında keyifte en az 25, yakınlıkta en az 30, okulda en az 10 puan fark vardır (`child.test.ts`).
+- Ödenemeyen kreş, kurs ve okul o ay durur; çocuk bedava bir yola geçer, kimse borca girmez.
+- Çocuğun başına gelenlerden hiçbiri para basmaz; en çok kazandıran cevap ₺60'tır, o da on sekiz yılda bir kere.
+- **Çocuğu olmayanın hayatı değişmedi:** dokuz yolun ikişer hayatı (90 ve 120 gün) D5a'daki hâliyle yan yana koşuldu, kuruşu kuruşuna aynı çıktı. Yukarıdaki tablolar bu yüzden yeniden ölçülmedi.
+
 ## Askerlik
 
 Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):

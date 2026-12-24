@@ -10,6 +10,7 @@ import { whenWord } from "../sim/agenda.ts";
 import { faceLook, portrait } from "../render/folk.ts";
 import { esc } from "./esc.ts";
 import { feastPic } from "./scene.ts";
+import { kidPic } from "./kids.ts";
 
 /** A portrait of somebody who may never be seen in the street. */
 const faces = new Map<string, string>();
@@ -33,7 +34,7 @@ export function workPage(w: World, line: (label: string) => string, rich: (t: st
   desk.title = v.title;
   return `<div class="sheet card an"><p class="eyebrow">${esc(v.title)} · ${clockText(minuteOf(w))}</p>${pic()}
     ${desk.said ? `<p class="said" role="status">${rich(desk.said)}</p>` : ""}
-    <div class="an-kisi">${faceOf(v.who)}<div><h2>${esc(v.who.name)}</h2><p>${esc(v.text)}</p></div></div>
+    <div class="an-kisi">${v.who.kid ? kidPic(v.who.look) : faceOf(v.who)}<div><h2>${esc(v.who.name)}</h2><p>${esc(v.text)}</p></div></div>
     <div class="menu an-yol">${v.ways.map((o, i) => `<button data-w="yol:${esc(o.id)}"><span>${line(o.label + oddsOf(o))}</span><i class="n">${i + 1}</i></button>`).join("")}</div></div>`;
 }
 /** A press on it. True: there is more to read. */
