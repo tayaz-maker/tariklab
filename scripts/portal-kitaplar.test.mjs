@@ -1,9 +1,9 @@
-/** The home page: two shelves, ten books, and how one goes into them. */
+/** The home page: a bookcase with ten books, how one takes them out and how one goes into them. */
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
-import { BOOKS, BOOK_RATIO, bookFront, bookPhoto, gateOnFront, onFront } from "../src/components/portal/books.ts";
-import { GAMES } from "../src/lib/games.ts";
+import { BOOKS, BOOK_RATIO, bookFront, bookPhoto, bookSpine, gateOnFront, onFront } from "../src/components/portal/books.ts";
+import { GAME_CATEGORIES, GAMES } from "../src/lib/games.ts";
 import { COVER, ENGRAVING, placement } from "./kapak-studyo/yer.mjs";
 
 const url = (path) => new URL(`../${path}`, import.meta.url);
@@ -32,19 +32,20 @@ test("the books are presentation only", () => {
   assert.match(portalCss, /\.book-glint \{[^}]*pointer-events: none/);
 });
 
-test("every live game has a book of its own in three photographs, and no book stands without a game", () => {
+test("every live game has a book of its own in all its photographs, and no book stands without a game", () => {
   assert.deepEqual(Object.keys(BOOKS).sort(), live);
   assert.deepEqual(Object.keys(bindings).sort(), live, "the studio binds the same ten");
-  for (const slug of live) for (const path of [bookPhoto(slug, 480), bookPhoto(slug, 960), bookFront(slug)]) assert.ok(kb(`public${path}`) > 12, path);
-  assert.equal(readdirSync(url("public/brand/kitap/")).length, live.length * 3 + 2, "nothing left over");
-  const shelf = live.reduce((sum, slug) => sum + kb(`public${bookPhoto(slug, 480)}`), 0);
-  assert.ok(shelf < 700, `ten books on the shelf weigh ${Math.round(shelf)} KB`);
+  for (const slug of live) for (const path of [bookPhoto(slug, 480), bookPhoto(slug, 740), bookSpine(slug), bookFront(slug)]) assert.ok(kb(`public${path}`) > 12, path);
+  assert.equal(readdirSync(url("public/brand/kitap/")).length, live.length * 4 + 4, "nothing left over");
+  const weigh = (photo) => live.reduce((sum, slug) => sum + kb(`public${photo(slug)}`), 0);
+  assert.ok(weigh(bookSpine) < 600, `ten spines weigh ${Math.round(weigh(bookSpine))} KB`);
+  assert.ok(weigh((slug) => bookPhoto(slug, 480)) < 950, "ten covers");
   for (const slug of live) {
-    assert.ok(kb(`public${bookPhoto(slug, 960)}`) < 260, `${slug}: sharp on a phone and still light`);
+    assert.ok(kb(`public${bookPhoto(slug, 740)}`) < 230, `${slug}: sharp on a phone and still light`);
     assert.ok(kb(`public${bookFront(slug)}`) < 330, `${slug}: the photograph from the front is there in time`);
   }
   assert.ok(kb("public/brand/kitap/raf.webp") < 330, "the cabinet");
-  assert.ok(kb("public/brand/kitap/plaka.webp") < 60, "the brass plate");
+  for (const part of ["plaka", "tac", "cekmece"]) assert.ok(kb(`public/brand/kitap/${part}.webp`) < 60, part);
 });
 
 test("the page knows where the studio put every engraving", () => {
@@ -83,13 +84,13 @@ test("the layer on a cover is turned by the same camera as the photograph", () =
   const middle = (W / 2) * Math.cos(a) + (T / 2) * Math.sin(a) - 0.75;
   const rule = (pattern) => Number(pattern.exec(portalCss)[1]);
   const close = (value, wanted, name) => assert.ok(Math.abs(value - wanted) < 0.001 * Math.max(1, Math.abs(wanted)), `${name}: ${value} ${wanted}`);
-  close(rule(/--cm: calc\(var\(--book\) \* ([\d.]+)\)/), 1 / BOOK_RATIO / field, "a centimetre");
+  close(rule(/--book: calc\(var\(--cm\) \* ([\d.]+)\)/), field * BOOK_RATIO, "the picture of a cover");
   close(rule(/perspective: calc\(var\(--cm\) \* ([\d.]+)\)/), near, "distance");
   close(rule(/perspective-origin: 50% ([\d.]+)%/), 50 - (1.2 / field) * 100, "height of the eye");
   close(rule(/\.life \{[^}]*left: calc\(50% - var\(--cm\) \* ([\d.]+)\)/), middle - x0, "left");
   close(rule(/\.life \{[^}]*top: calc\([\d.]+% - var\(--cm\) \* ([\d.]+)\)/), H - eye, "top");
   close(rule(/translateZ\(calc\(var\(--cm\) \* ([\d.]+)\)\)/), -(y0 + 1.5), "depth");
-  close(rule(/rotateY\(([\d.]+)deg\)/), turn, "turn");
+  close(rule(/\.life \{[^}]*rotateY\(([\d.]+)deg\)/), turn, "turn");
   assert.match(opening, new RegExp(`const TURN = ${turn};`));
 });
 
@@ -107,7 +108,7 @@ test("the picture of every cover comes to life under a hand, and ADDICTED's pupi
   const iris = (Math.max(...gate.map((p) => p[0])) - Math.min(...gate.map((p) => p[0]))) / 2;
   const centre = [0, 1].map((axis) => (Math.max(...gate.map((p) => p[axis])) + Math.min(...gate.map((p) => p[axis]))) / 2);
   assert.ok(Math.hypot(centre[0] - x, centre[1] - y) < 1, "the pupil stands in the middle of the iris");
-  const wide = Number(/:is\(\.book-link:hover, \.book-link:focus-visible, \.book-photo\[data-near\]\) \.life-pupil \{\s*transform: scale\(([\d.]+)\)/.exec(lifeCss)[1]);
+  const wide = Number(/:is\(\.book\[data-open\] \.book-link:is\(:hover, :focus-visible\), \.book-photo\[data-near\]\) \.life-pupil \{\s*transform: scale\(([\d.]+)\)/.exec(lifeCss)[1]);
   assert.ok(wide > 1.4 && r * wide < iris, `it widens to ${Math.round(r * wide)} of ${Math.round(iris)} pixels`);
 });
 
@@ -120,7 +121,9 @@ test("home and Sources share the cabinet, the letters and the unchanged mark", (
   for (const source of [portalCss, read("public/brand/yazi/yazi.css")]) for (const [, file] of source.matchAll(/url\("(\/brand\/yazi\/[^"]+)"\)/g)) assert.ok(kb(`public${file}`) < 40, file);
   assert.match(credits, /href="\/brand\/yazi\/yazi\.css"/);
   // The catalogue on Sources shows the same books, in every language.
-  assert.match(credits, /"\/brand\/kitap\/" \+ \(BOOKS\[slug\] \|\| slug\) \+ "-480\.webp"/);
+  assert.match(credits, /"\/brand\/kitap\/" \+ \(BOOKS\[slug\] \|\| slug\) \+ view \+ "\.webp"/);
+  for (const view of ["-480", "-sirt"]) assert.match(credits, new RegExp(`book\\([^;]*"${view}", \\d+, \\d+\\)`));
+  for (const source of [portalCss, credits]) assert.match(source, /url\("\/brand\/kitap\/tac\.webp"\)/, "the bar is the crown of the cabinet");
   assert.match(credits, /\{ "son-koy-manager": "son-kasaba" \}/);
 });
 
@@ -141,20 +144,57 @@ test("the shelves stand at the top of the page: no question, no hall before them
   assert.doesNotMatch(portal + i18n, /Ne oynasam|What to play|W co zagrać/);
   assert.doesNotMatch(portal, /className="hall|RightNow|Math\.random/);
   assert.match(portal, /<h1 className="home-say">/, "a heading for search and for whoever listens to the page");
-  for (const key of ["home.title", "home.count", "home.last", "portal.category.strategy", "portal.category.life"]) assert.equal(i18n.split(`"${key}":`).length - 1, 2, `${key}: EN and PL`);
+  for (const key of ["home.title", "home.count", "home.last", "home.play", "portal.category.strategy", "portal.category.life"]) assert.equal(i18n.split(`"${key}":`).length - 1, 2, `${key}: EN and PL`);
 });
 
-test("on a phone the shelf is drawn past the lamp, and the page itself never moves sideways", () => {
-  const narrow = portalCss.slice(portalCss.indexOf("@media (max-width: 1100px)"));
-  assert.match(narrow, /\.shelf \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory;/);
-  assert.match(narrow, /\.book \{\s*scroll-snap-align: center;/);
+test("all ten books stand in one or two rows, and none is hidden behind an edge", () => {
+  const rule = (pattern, css = portalCss) => Number(pattern.exec(css)[1]);
+  const upright = portalCss.slice(portalCss.indexOf("@media (orientation: portrait)"));
+  const spine = rule(/--spine: ([\d.]+);/), cover = rule(/--cover: ([\d.]+);/), bay = 39.1;
+  const studio = read("scripts/kapak-studyo/kitap.py");
+  const [, , T] = /^W, H, T = ([\d.]+), ([\d.]+), ([\d.]+)/m.exec(studio).slice(1).map(Number);
+  assert.ok(spine > T && spine < T + 0.5, "the spines stand close together and do not cut into each other");
+  assert.equal(GAME_CATEGORIES.map(({ slugs }) => slugs.filter((slug) => live.includes(slug)).length).filter(Boolean).length, 2, "two shelves");
+  const widest = Math.max(...GAME_CATEGORIES.map(({ slugs }) => slugs.filter((slug) => live.includes(slug)).length));
+  const wide = (widest - 1) * spine + cover;
+  assert.ok(wide < bay, "a shelf fits into its bay of the cabinet");
+  assert.ok(2 * wide + (bay - wide) <= rule(/--cm: min\(\(100vw - 24px\) \/ ([\d.]+),/), "side by side both fit the page");
+  assert.ok(wide <= rule(/--cm: min\(100vw \/ ([\d.]+),/, upright), "above each other each fits the page");
+  assert.ok((320 / rule(/--cm: min\(100vw \/ ([\d.]+),/, upright)) * spine > 38, "a spine is wide enough for a finger on the smallest phone");
+  for (const css of [portalCss, upright]) assert.doesNotMatch(css, /overflow-x: (auto|scroll)|scroll-snap/, "nothing has to be scrolled sideways to be found");
   assert.match(/\.home \{[^}]*\}/.exec(portalCss)[0], /overflow-x: clip;/);
-  assert.match(portal, /toggleAttribute\("data-near", entry\.isIntersecting\)/, "without a mouse the book under the lamp comes to life");
+});
+
+test("a book is taken out first and opened then: by hand, by finger and by keyboard", () => {
+  assert.match(portal, /if \(event\.detail > 0 && !ready\.current\) return;/, "the first touch only takes it out; the keyboard opens at once");
+  assert.match(portal, /ready\.current = open \|\| event\.pointerType === "mouse";/);
+  assert.match(portal, /onFocus: \(\) => \{[^}]*pick\(game\.slug\);/s, "whoever comes with the keyboard sees the cover too");
+  assert.match(portal, /onPointerMove=\{slide\}/, "a sliding finger takes out one after the other");
+  assert.match(/\.shelf \{[^}]*\}/.exec(portalCss)[0], /touch-action: pan-y;/, "and the page still scrolls under it");
+  assert.match(portal, /useState\(games\[0\]\.slug\)/, "one book of every shelf is always out");
+  assert.match(portal, /"aria-label": label/);
+  assert.match(portal, /void cover\(slug\)\.then\(/, "a book comes out when its cover can be drawn, never empty");
+  assert.match(portal, /drawn=\{all \|\| index === place\}/, "the server's page asks for two covers, the others follow when it has settled");
+  assert.match(portal, /near=\{near && index === place\}/, "without a mouse the book that is out comes to life");
+  // The way out of the shelf is a movement of the compositor alone.
+  for (const [, moved] of portalCss.matchAll(/transition: ([^;]+);/g)) assert.doesNotMatch(moved, /\b(left|top|width|height|margin|filter|all)\b/, moved);
+});
+
+test("the foot of the page is a formal imprint, and Sources is found there", () => {
+  const bar = /<header className="home-bar">.*?<\/header>/s.exec(portal)[0], foot = /<footer className="home-foot">.*?<\/footer>/s.exec(portal)[0];
+  assert.match(bar, /portal-wordmark.*TARIKLAB.*<LanguageToggle/s);
+  assert.doesNotMatch(bar, /credits\.html|<nav/, "the bar carries the mark and the languages only");
+  assert.match(foot, /© 2026 TarikLab\. Tüm hakları saklıdır\./);
+  assert.match(foot, /Oyun Laboratuvarı/);
+  assert.match(foot, /yazılı izin alınmadan kopyalanamaz.*Üçüncü taraf bileşenler kendi lisanslarına tabidir\./s);
+  assert.match(foot, /<a href="\/credits\.html">/);
+  assert.equal(portal.split("/credits.html").length - 1, 1, "one way to Sources, at the very end");
+  for (const key of ["footer.rights", "footer.terms", "portal.sources"]) assert.equal(i18n.split(`"${key}":`).length - 1, 2, `${key}: EN and PL`);
 });
 
 test("whoever asked for less motion gets none", () => {
   const reduced = (css) => css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
-  assert.match(reduced(portalCss), /\.book-photo \{\s*transition: none !important;\s*\}\s*\.book-link \.book-glint \{\s*display: none !important/);
+  assert.match(reduced(portalCss), /:is\(\.book-body, \.book-spine, \.book-photo, \.book-say\) \{\s*transition: none !important;\s*\}\s*\.book-link \.book-glint \{\s*display: none !important/);
   assert.match(reduced(lifeCss), /\.life-room \* \{\s*animation: none !important;\s*transition: none !important/);
   assert.match(credits, /@media \(prefers-reduced-motion: reduce\)/);
 });

@@ -1,8 +1,9 @@
 """Photographs to web pictures: python paketle.py <folder with the photographs> [slug,slug] [--deneme]
 
-<slug>-yan.png  -> public/brand/kitap/<slug>-480.webp, -960.webp   (standing, transparent, with its shadow)
+<slug>-yan.png  -> public/brand/kitap/<slug>-480.webp, -740.webp   (taken out of the shelf, transparent, with its shadow)
+<slug>-sirt.png -> public/brand/kitap/<slug>-sirt.webp             (its spine among the others)
 <slug>-on.png   -> public/brand/kitap/<slug>-on.webp               (from the front)
-raf.png, plaka.png -> raf.webp, plaka.webp
+raf.png, plaka.png, tac.png, cekmece.png -> the cabinet
 
     python paketle.py deri <folder>    <folder>/on.pgm and sirt.pgm of grain.c -> <folder>/levha/deri-on.png, deri-sirt.png
 """
@@ -17,11 +18,11 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "public/brand/kitap"
 
 
-def grade(picture, rich=1.3, contrast=0.1, light=1.04):
+def grade(picture, rich=1.24, contrast=0.12, light=0.95, green=1.0):
     """The film of the renderer keeps lights soft and takes colour out; this gives the colour back."""
     c = picture[..., :3].astype(np.float32) / 65535
     y = (c * np.array([0.0722, 0.7152, 0.2126], np.float32)).sum(-1, keepdims=True)
-    c = np.clip((y + (c - y) * rich) * light, 0, 1)
+    c = np.clip((y + (c - y) * rich) * light * np.array([1, green, 1], np.float32), 0, 1)
     return np.clip(c + (c * c * (3 - 2 * c) - c) * contrast * 2, 0, 1)
 
 
@@ -61,13 +62,32 @@ def standing(slug, path):
     fade = np.clip(np.minimum(x[None, :], y[:, None]), 0, 1)
     fade = fade * fade * (3 - 2 * fade)
     alpha = np.where(dark, alpha * fade, alpha)
-    for wide, quality in ((960, 84), (480, 86)):
+    for wide, quality in ((740, 85), (480, 86)):
         save(f"{slug}-{wide}", *small(colour, alpha, min(wide, w)), quality)
 
 
 def front(slug, path):
     p = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
-    save(f"{slug}-on", *small(grade(p), p[..., 3].astype(np.float32) / 65535, min(960, p.shape[1])), 82)
+    save(f"{slug}-on", *small(grade(p), p[..., 3].astype(np.float32) / 65535, min(960, p.shape[1])), 78)
+
+
+def spine(slug, path):
+    p = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    save(f"{slug}-sirt", *small(grade(p), p[..., 3].astype(np.float32) / 65535, p.shape[1]), 86)
+
+
+# the cabinet, its plate, its crown and the drawer under a shelf: dark walnut and old brass
+CABINET = (("raf", (0.95, 0.05, 1.12, 0.94), 94), ("plaka", (0.62, 0.1, 0.88), 90), ("tac", (1.0, 0.04, 0.8, 0.96), 93), ("cekmece", (1.0, 0.04, 0.8, 0.96), 93))
+
+
+def joined(picture):
+    """The crown was made a little wide: its ends are blended into each other, so that it can be repeated sideways."""
+    wide = round(picture.shape[1] * 39.1 / 46)
+    over = picture.shape[1] - wide
+    out = picture[:, :wide].copy()
+    k = np.linspace(0, 1, over, dtype=np.float32)[None, :, None]
+    out[:, :over] = picture[:, wide:] * (1 - k) + out[:, :over] * k
+    return out
 
 
 def leather(folder):
@@ -84,12 +104,11 @@ if __name__ == "__main__":
     folder = Path(sys.argv[1])
     slugs = sys.argv[2].split(",") if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else list(json.loads((HERE / "kitaplar.json").read_text()))
     for slug in slugs:
-        for view, pack in (("yan", standing), ("on", front)):
+        for view, pack in (("yan", standing), ("sirt", spine), ("on", front)):
             if (folder / f"{slug}-{view}.png").exists():
                 pack(slug, folder / f"{slug}-{view}.png")
-    if (folder / "raf.png").exists() and len(sys.argv) < 4:
-        p = cv2.imread(str(folder / "raf.png"), cv2.IMREAD_UNCHANGED)
-        save("raf", grade(p, 1.0, 0.04, 1.0), None, 82)
-    if (folder / "plaka.png").exists() and len(sys.argv) < 4:
-        p = cv2.imread(str(folder / "plaka.png"), cv2.IMREAD_UNCHANGED)
-        save("plaka", grade(p, 1.05, 0.05, 1.0), None, 90)
+    if len(sys.argv) < 4:
+        for name, look, quality in CABINET:
+            if (folder / f"{name}.png").exists():
+                p = grade(cv2.imread(str(folder / f"{name}.png"), cv2.IMREAD_UNCHANGED), *look)
+                save(name, joined(p) if name == "tac" else p, None, quality)

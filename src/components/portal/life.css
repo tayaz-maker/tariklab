@@ -6,7 +6,7 @@
 .life-room[data-kind="eye"] {
   mix-blend-mode: normal;
 }
-:is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .life-room {
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-room {
   visibility: visible;
 }
 /* What grows, grows round its own middle; everything else keeps the origin of the engraving. */
@@ -21,37 +21,37 @@
 :is(.life-swell, .life-lamp) {
   opacity: 0;
 }
-:is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .life-swell {
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-swell {
   animation: life-swell 3.4s ease-in-out var(--wait, 0s) infinite both;
 }
-:is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .life-lamp {
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-lamp {
   animation: life-lamp 2.6s ease-out var(--wait, 0s) both;
 }
-:is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .life-flash {
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-flash {
   animation: life-flash 2.8s linear both;
 }
-:is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .life-flicker {
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-flicker {
   animation: life-flicker 3.2s linear infinite both;
 }
-:is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .life-rays {
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-rays {
   animation: life-turn 26s linear infinite both;
 }
-:is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .life-gleam path {
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-gleam path {
   animation: life-gleam 1.9s ease-in-out var(--wait) infinite both;
 }
-:is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .life-steam path {
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-steam path {
   animation: life-steam 3.6s ease-out var(--wait) infinite both;
 }
-:is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .life-smoke circle {
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-smoke circle {
   animation: life-smoke 3.2s ease-out var(--wait) infinite both;
 }
-:is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .life-page {
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-page {
   animation: life-page 3.4s cubic-bezier(0.3, 0.1, 0.5, 1) var(--wait) infinite both;
 }
-:is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .life-ring ellipse {
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-ring ellipse {
   animation: life-ring 1.9s ease-out var(--wait) infinite both;
 }
-:is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .life-window {
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-window {
   animation: life-window 4.8s ease-in-out var(--wait) infinite both;
 }
 .life-rays {
@@ -69,7 +69,7 @@
   stroke-dasharray: 90 400;
 }
 /* The pupil widens with the hand and closes again without it. */
-.life-room[data-kind="eye"] {
+.book[data-open] .life-room[data-kind="eye"] {
   visibility: visible;
 }
 .life-pupil {
@@ -79,7 +79,7 @@
   opacity: 0.85;
   transition: transform 0.9s cubic-bezier(0.3, 0, 0.2, 1);
 }
-:is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .life-pupil {
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-pupil {
   transform: scale(1.72);
 }
 @keyframes life-swell {

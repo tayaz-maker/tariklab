@@ -1,7 +1,8 @@
 # Cover studio
 
 Every game on the home page is a leather-bound book. Its picture is drawn from a written description, printed in the colours of
-the game, pressed into the leather as coloured foil, and photographed. Change a word, a colour or a number here, go through the
+the game, pressed into the leather as coloured foil, and photographed. The look: deep leathers that keep the hue of the
+game, old gold and old silver as foil, inks a little faded, dark walnut. Change a word, a colour or a number here, go through the
 steps again, and the shelf has a new book.
 
 | Step | File | What it makes |
@@ -11,11 +12,11 @@ steps again, and the shelf has a new book.
 | 3 | `boya.py` | Two plates from a print: where the foil goes, and in which colour |
 | 4 | `levha.mjs`, `kitaplar.json`, `yer.mjs` | Front and spine with title, frame and engraving; leather and foil colours of every game |
 | 5 | `grain.c` | The skin of the leather, once for all books |
-| 6 | `kitap.py` | The binding in Blender's Cycles, photographed standing (`yan`) and from the front (`on`) |
-| 7 | `raf.py` | The walnut cabinet, its lamp and the brass plate |
+| 6 | `kitap.py` | The binding in Blender's Cycles, photographed taken out of the shelf (`yan`), as a spine among the others (`sirt`) and from the front (`on`) |
+| 7 | `raf.py` | The walnut cabinet with its lamp, its crown (the bar of the page), a drawer front and the brass plate |
 | 8 | `paketle.py` | Web pictures in `public/brand/kitap/` |
 
-The fourteen prints of step 1 are kept in the branch `assets/kapak-gravurleri`, so steps 2 to 8 need no image model.
+The seventeen prints of step 1 are kept in the branch `assets/kapak-gravurleri`, so steps 2 to 8 need no image model.
 
 ## From print to shelf
 
@@ -31,7 +32,9 @@ cc -O3 -march=native -ffast-math grain.c -lm -o /tmp/k/grain         # then: gra
 python paketle.py deri /tmp/k                                        # the two sheets become levha/deri-on.png and deri-sirt.png
 python kitap.py racon /tmp/k/foto/racon-yan.png 1412 40 yan /tmp/k/levha
 python kitap.py racon /tmp/k/foto/racon-on.png 1412 40 on /tmp/k/levha
+python kitap.py racon /tmp/k/foto/racon-sirt.png 1100 40 sirt /tmp/k/levha
 python raf.py raf /tmp/k/foto/raf.png 28 48 && python raf.py plaka /tmp/k/foto/plaka.png 30 48
+python raf.py tac /tmp/k/foto/tac.png 28 32 && python raf.py cekmece /tmp/k/foto/cekmece.png 28 32
 python paketle.py /tmp/k/foto
 node ../ip/render-original-art.mjs                                   # the pictures of shared links follow the books
 ```
@@ -44,5 +47,5 @@ node ../ip/render-original-art.mjs                                   # the pictu
 3. Give it an entry in `src/components/portal/books.ts` (where the light of the picture is, one enters there) and a scene in
    `src/components/portal/life.tsx` (what comes to life under a hand). Both count in pixels of the engraving, 768 x 896.
 
-`scripts/portal-kitaplar.test.mjs` checks that every live game has its three photographs, that they are light enough, and that
+`scripts/portal-kitaplar.test.mjs` checks that every live game has its photographs, that they are light enough, and that
 page and studio agree about camera, engraving and gate.

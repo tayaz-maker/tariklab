@@ -25,7 +25,10 @@ const EN: Record<string, string> = {
   "home.title": "TarikLab games",
   "home.count": "{n} games",
   "home.last": "Played last",
+  "home.play": "Play",
   "footer.rights": "© 2026 TarikLab. All rights reserved.",
+  "footer.terms":
+    "The games, texts and images on this site may not be copied, reproduced, distributed or published without written permission. Third-party components are subject to their own licences.",
   "lang.label": "Language",
   "common.save": "Save",
   "common.load": "Load",
@@ -143,7 +146,10 @@ const PL: Record<string, string> = {
   "home.title": "Gry TarikLab",
   "home.count": "{n} gier",
   "home.last": "Ostatnio grane",
+  "home.play": "Graj",
   "footer.rights": "© 2026 TarikLab. Wszelkie prawa zastrzeżone.",
+  "footer.terms":
+    "Gier, tekstów i grafik z tej strony nie wolno kopiować, powielać, rozpowszechniać ani publikować bez pisemnej zgody. Komponenty innych firm podlegają własnym licencjom.",
   "lang.label": "Język",
   "common.save": "Zapisz",
   "common.load": "Wczytaj",

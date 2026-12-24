@@ -1,13 +1,14 @@
-// Writes the pictures a shared link shows: a shelf of the home page for the site itself, its own book for every game. The mark
+// Writes the pictures a shared link shows: the bookcase of the home page for the site itself, its own book for every game. The mark
 // and wordmark are the site's, unchanged; cabinet and bindings come from scripts/kapak-studyo, the letters from public/brand/yazi.
 // Run after a book was bound again, or a game got a new name or line:
 // `node scripts/ip/render-original-art.mjs` (needs Playwright + Chromium).
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { GAMES } from "../../src/lib/games.ts";
+import { GAME_CATEGORIES, GAMES } from "../../src/lib/games.ts";
 
 const url = (path) => new URL(`../../public/${path}`, import.meta.url);
 const data = (path, type) => `data:${type};base64,${readFileSync(url(path)).toString("base64")}`;
+const live = GAMES.filter((entry) => entry.status === "live");
 const mark = readFileSync(url("brand/app-mark.svg"), "utf8");
 const letters = readFileSync(url("brand/yazi/yazi.css"), "utf8").replace(/url\("\/(brand\/yazi\/[^"]+)"\)/g, (_, path) => `url(${data(path, "font/woff2")})`);
 
@@ -26,15 +27,26 @@ const logo = `<div class="logo">${mark}TARIKLAB</div>`;
 const cabinet = (cm, top) => `
   .case { position: absolute; left: 0; right: 0; top: ${top}px; height: ${44.9 * cm}px; background: url(${data("brand/kitap/raf.webp", "image/webp")}) var(--lamp, 50%) 0 / ${39.1 * cm}px auto repeat-x }
   .case img { position: absolute; top: ${11.2 * cm}px; width: ${17.95 * cm}px; height: ${26.4 * cm}px }`;
-const book = (slug, left) => `<img src="${data(`brand/kitap/${slug}-960.webp`, "image/webp")}" style="left: ${left}px">`;
+const book = (slug, left) => `<img src="${data(`brand/kitap/${slug}-740.webp`, "image/webp")}" style="left: ${left}px">`;
+const spine = (slug, left, cm) => `<img src="${data(`brand/kitap/${slug}-sirt.webp`, "image/webp")}" style="left: ${left - 0.1 * cm}px; width: ${4 * cm}px">`;
 
-const SHELF = ["racon", "fetret", "social-engine", "hanedanian", "addicted", "tc-sim", "son-kasaba"];
+/** The two shelves with one book out on each; places as in portal.css. */
+const OUT = ["fetret", "addicted"];
 const site = () => {
-  const cm = 11.9, step = 19.55 * cm;
-  return page(`${cabinet(cm, -48 + 160)}
-    .top { position: absolute; inset: 0 0 auto; height: 206px; background: linear-gradient(#0b0705 62%, rgba(11, 7, 5, 0)); display: flex; flex-direction: column; align-items: center; justify-content: center }
-    .logo { font-size: 84px } p { margin-top: 10px; font-size: 32px }`,
-    `<div class="case">${SHELF.map((slug, i) => book(slug, WIDTH / 2 + (i - (SHELF.length - 1) / 2) * step - 17.95 * cm / 2)).join("")}</div><div class="top">${logo}<p>On oyun, hepsi tarayıcıda.</p></div>`);
+  const cm = 16.4, books = [];
+  GAME_CATEGORIES.map(({ slugs }) => slugs.filter((slug) => live.some((entry) => entry.slug === slug))).filter((slugs) => slugs.length).forEach((slugs, shelf) => {
+    let left = WIDTH / 2 + (shelf - 0.5) * 34.2 * cm - (((slugs.length - 1) * 3.8 + 15.1) / 2) * cm;
+    for (const slug of slugs) {
+      const out = OUT.includes(slug);
+      books.push(out ? book(slug, left - 1.43 * cm) : spine(slug, left, cm));
+      left += (out ? 15.1 : 3.8) * cm;
+    }
+  });
+  return page(`${cabinet(cm, 2)}
+    .case { background-position-x: calc(50% + ${19.55 * cm}px) }
+    .top { position: absolute; inset: 0 0 auto; height: 176px; background: linear-gradient(#0b0705 72%, rgba(11, 7, 5, 0)); display: flex; flex-direction: column; align-items: center; justify-content: center }
+    .logo { font-size: 78px } p { margin-top: 8px; font-size: 30px }`,
+    `<div class="case">${books.join("")}</div><div class="top">${logo}<p>On oyun, hepsi tarayıcıda.</p></div>`);
 };
 
 const game = ({ slug, title, subtitle }) => {
@@ -47,7 +59,6 @@ const game = ({ slug, title, subtitle }) => {
     `<div class="case">${book(slug, middle - 17.95 * cm / 2)}</div><div class="shade"></div><div class="words">${logo}<h1>${title}</h1><p>${subtitle}</p></div>`);
 };
 
-const live = GAMES.filter((entry) => entry.status === "live");
 mkdirSync(url("brand/paylas/"), { recursive: true });
 const jobs = [["og.jpg", site()], ...live.map((entry) => [`brand/paylas/${entry.slug}.jpg`, game(entry)])];
 

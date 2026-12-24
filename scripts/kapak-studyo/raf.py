@@ -2,6 +2,8 @@
 
     python raf.py raf <out.png> <px per cm> <samples>
     python raf.py plaka <out.png> <px per cm> <samples>
+    python raf.py tac <out.png> <px per cm> <samples>       the crown of the cabinet: the bar at the top of the page
+    python raf.py cekmece <out.png> <px per cm> <samples>   a drawer front, for the words under a shelf
 
 One bay is two books wide. Its camera is the camera of the books (kitap.py), so both stand in the same room.
 """
@@ -19,6 +21,8 @@ BAY = 39.1  # centimetres from lamp to lamp
 FOOT, HEAD = -9.0, 35.9  # what the picture shows, measured from the board
 BACK, FRONT = 11.0, -7.5  # the panel behind the books, the edge of the board
 RAIL = 29.5  # where the rail with the plate begins
+CROWN = (46.0, 4.2)  # width with the ends that are blended, height
+DRAWER = (39.1, 8.0)
 
 
 def wood(name, dark, light, along="x", gloss=0.34, scale=1.0, seed=0.0, coat=0.35):
@@ -51,13 +55,13 @@ def wood(name, dark, light, along="x", gloss=0.34, scale=1.0, seed=0.0, coat=0.3
     return g.m
 
 
-def brass(name="brass", rough=0.2, brushed=None, colour="d8a24a"):
+def brass(name="brass", rough=0.2, brushed=None, colour="b98f4e"):
     g = Nodes(name)
     p = g.add("ShaderNodeBsdfPrincipled")
     p.inputs["Metallic"].default_value = 1
     at = g.add("ShaderNodeTexCoord").outputs["Object"]
     cloud = g.noise(at, 0.5, 3).outputs[0]
-    g.wire(g.mix(g.ramp(cloud, 0.25, 0.85, 0.0, 0.45), lin(colour), lin("b98538")), p.inputs["Base Color"])
+    g.wire(g.mix(g.ramp(cloud, 0.25, 0.85, 0.0, 0.45), lin(colour), lin("8d6a35")), p.inputs["Base Color"])
     p.inputs["Roughness"].default_value = rough
     if brushed:
         m = g.add("ShaderNodeMapping")
@@ -145,10 +149,10 @@ def bay():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    panel = [wood(f"panel{i}", "24140b", "654226", "z", 0.38, 0.8, 5.0 + 11 * i) for i in range(3)]
-    stile = wood("stile", "1f110a", "54361f", "z", 0.34, 1.0, 31.0)
-    rail = wood("rail", "1a0d06", "3f2410", "x", 0.46, 1.0, 47.0, 0.15)
-    board = wood("board", "25150c", "624027", "x", 0.26, 1.0, 71.0)
+    panel = [wood(f"panel{i}", "0e0906", "33241a", "z", 0.38, 0.8, 5.0 + 11 * i) for i in range(3)]
+    stile = wood("stile", "0c0805", "291c13", "z", 0.34, 1.0, 31.0)
+    rail = wood("rail", "0a0705", "20160e", "x", 0.46, 1.0, 47.0, 0.15)
+    board = wood("board", "0e0906", "30221a", "x", 0.26, 1.0, 71.0)
     metal, polished = brass(rough=0.27), brass("polished", 0.16)
     white = Nodes("inside")
     p = white.add("ShaderNodeBsdfPrincipled")
@@ -174,7 +178,7 @@ def bay():
             ball((x + side * 7.85, FRONT + 1.2, RAIL - 2.0), 0.34, polished)
         # its light falls on the panel and the board; the polish shows only a soft sheen of it
         for to, power in (((x, BACK, RAIL - 9), 7200), ((x, 3, 4), 2600)):
-            lamp((x, FRONT + 1.5, RAIL - 2.4), to, 14, 1.0, power, "ffc68a").visible_glossy = False
+            lamp((x, FRONT + 1.5, RAIL - 2.4), to, 14, 1.0, power, "ffd6a8").visible_glossy = False
         lamp((x, FRONT + 4, RAIL - 1), (x, BACK, RAIL - 8), 22, 9, 420, "ffd3a0")
     wide = 2.2 * BAY
     bar(-wide, wide, FRONT, BACK, -2.5, 0, board, 0.42, 5)
@@ -210,7 +214,7 @@ def plate():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    metal, dark = brass("plate", 0.34, 0.3, "e3b768"), brass("line", 0.45, None, "4a3012")
+    metal, dark = brass("plate", 0.34, 0.3, "bd9a5c"), brass("line", 0.45, None, "2e1f0d")
     w, h = 30.0, 5.0
     bar(-w / 2 + 0.1, w / 2 - 0.1, -0.35, 0.0, 0.1, h - 0.1, metal, 0.12, 4)
     a, b = 0.62, 0.07
@@ -235,9 +239,59 @@ def plate():
     return sc, h
 
 
+def stage(tall, wide):
+    """A front seen straight on, without any perspective, lit from above like the bay."""
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    camera = link(bpy.data.objects.new("camera", bpy.data.cameras.new("camera")))
+    sc.camera = camera
+    camera.location, camera.rotation_euler = (0, -60, tall / 2), (PI / 2, 0, 0)
+    camera.data.type, camera.data.ortho_scale = "ORTHO", max(wide, tall)
+    world = bpy.data.worlds.new("world")
+    sc.world = world
+    world.use_nodes = True
+    back = world.node_tree.nodes["Background"]
+    back.inputs[0].default_value, back.inputs[1].default_value = lin("2a221b"), 0.45
+    lamp((0, -34, tall + 34), (0, 0, tall / 2), 200, 14, 90000, "ffe2bd")
+    lamp((0, -80, tall + 10), (0, 0, tall / 2), 120, 40, 22000, "ffe6c8").visible_glossy = False
+    card((0, -60, tall + 40), (0, 0, tall / 2), 260, 60, "ffeccd", "4a3018", 2.6)
+    return sc, tall
+
+
+def crown():
+    """A frieze to write on, below it a stepped moulding and a thread of brass. Made a little wide: the ends are blended."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    face = wood("face", "0c0805", "281b13", "x", 0.3, 0.8, 21.0, 0.3)
+    step = wood("step", "0a0604", "20160f", "x", 0.3, 1.0, 9.0, 0.3)
+    thread = brass("thread", 0.18)
+    w = CROWN[0]
+    bar(-w, w, 0, 3, 1.0, CROWN[1] + 2, face, 0.02)
+    bar(-w, w, -0.7, 2, 0.62, 1.12, step, 0.22, 5)
+    bar(-w, w, -0.45, 2, 0.3, 0.7, step, 0.1, 4)
+    bar(-w, w, -0.95, 2, -0.6, 0.34, step, 0.12, 4)
+    bar(-w, w, -1.02, 2, 0.02, 0.12, thread, 0.03, 3)
+    return stage(CROWN[1], CROWN[0])
+
+
+def drawer():
+    """A frame, a groove, and a field that rises from it; the middle may be stretched."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    w, h = DRAWER
+    frame = wood("frame", "0b0705", "231811", "x", 0.36, 0.9, 14.0, 0.25)
+    field = wood("field", "0d0805", "2a1d15", "x", 0.32, 0.8, 63.0, 0.3)
+    thread = brass("thread", 0.2)
+    bar(-w, w, 0.5, 2, -4, h + 4, frame, 0.02)
+    m = 0.75
+    bar(-w / 2 + m, w / 2 - m, -0.05, 2, m, h - m, field, 0.3, 5)
+    a = m + 0.95
+    for x0, x1, z0, z1 in ((-w / 2 + a, w / 2 - a, a, a + 0.07), (-w / 2 + a, w / 2 - a, h - a - 0.07, h - a), (-w / 2 + a, -w / 2 + a + 0.07, a, h - a), (w / 2 - a - 0.07, w / 2 - a, a, h - a)):
+        bar(x0, x1, -0.09, 0.2, z0, z1, thread, 0.02, 2)
+    return stage(h, w)
+
+
 if __name__ == "__main__":
     what, path, ppc, samples = sys.argv[1], Path(sys.argv[2]).resolve(), float(sys.argv[3]), int(sys.argv[4])
     random.seed(4)
-    scene, tall = bay() if what == "raf" else plate()
-    wide = BAY if what == "raf" else 30.0
+    scene, tall = {"raf": bay, "plaka": plate, "tac": crown, "cekmece": drawer}[what]()
+    wide = {"raf": BAY, "plaka": 30.0, "tac": CROWN[0], "cekmece": DRAWER[0]}[what]
     shoot(scene, path, round(wide * ppc), round(tall * ppc), samples)

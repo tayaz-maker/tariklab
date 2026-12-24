@@ -8,14 +8,14 @@
     <link rel="preload" href="/brand/yazi/kapi-a.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/brand/yazi/yazi.css" />
     <style>
-      /* The cabinet of the home page, seen from a little further away, and a quiet page under it for reading. */
+      /* The bookcase of the home page with all ten spines, and a quiet page under it for reading. */
       :root {
         color-scheme: dark;
         --ink: #0b0705;
-        --bone: #f6ecd2;
-        --text: #dccfb6;
-        --quiet: #b0a088;
-        --brass: #dcb871;
+        --bone: #f2e8d3;
+        --text: #d5c9b4;
+        --quiet: #a99c86;
+        --brass: #cfb07a;
         --line: rgba(226, 194, 127, 0.2);
         --side: max(5vw, 16px, (100vw - 1220px) / 2);
         --display: "Tlab Kapi", "Palatino Linotype", Palatino, Georgia, serif;
@@ -53,10 +53,10 @@
         display: flex;
         align-items: center;
         gap: clamp(12px, 3vw, 40px);
-        height: 60px;
-        padding: 0 var(--side);
-        background: linear-gradient(#0b0705, #120b07);
-        box-shadow: 0 1px 0 rgba(220, 176, 98, 0.34), 0 14px 26px -10px rgba(0, 0, 0, 0.85);
+        height: 64px;
+        padding: 0 var(--side) 6px;
+        background: var(--ink) url("/brand/kitap/tac.webp") 50% 100% / auto 100% repeat-x;
+        box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.9);
       }
       .bar a {
         display: inline-flex;
@@ -74,17 +74,13 @@
         display: flex;
         gap: clamp(6px, 2vw, 26px);
         margin-right: auto;
-        font-size: 1.125rem;
-        font-weight: 600;
+        font: 400 1.25rem/1 var(--display);
+        letter-spacing: 0.01em;
+        color: var(--brass);
+        text-shadow: 0 1px 2px #000;
       }
       .bar nav a {
         padding: 0 6px;
-      }
-      .bar nav a[aria-current] {
-        text-decoration: underline;
-        text-decoration-color: var(--brass);
-        text-decoration-thickness: 2px;
-        text-underline-offset: 7px;
       }
       .bar .tlab-lang-switch {
         border: 0;
@@ -95,40 +91,38 @@
         min-height: 44px;
         padding: 0;
         background: none;
-        font: 600 0.9375rem/1 var(--hand);
-        letter-spacing: 0.04em;
+        font: 400 1.0625rem/1 var(--display);
+        letter-spacing: 0.03em;
         color: var(--quiet);
+        text-shadow: 0 1px 2px #000;
       }
       .bar .tlab-lang-switch button.is-on {
         background: none;
         color: var(--bone);
         text-decoration: underline;
         text-decoration-color: var(--brass);
-        text-decoration-thickness: 2px;
+        text-decoration-thickness: 1px;
         text-underline-offset: 7px;
       }
-      /* One centimetre of the photographs is --cm, as in portal.css; ten books stand close together. */
+      /* One centimetre of the photographs is --cm, as in portal.css. All ten books stand side by side in one bay; the
+         photograph begins under its lamp. */
       .case {
-        --cm: clamp(7px, 0.61vw, 10.5px);
-        position: relative;
-        height: calc(var(--cm) * 44);
+        --cm: min(100vw / 39.2, 12.4px);
+        height: calc(var(--cm) * 31.2);
         overflow: hidden;
         background:
-          linear-gradient(transparent calc(var(--cm) * 39), var(--ink) calc(var(--cm) * 43.6)),
-          url("/brand/kitap/raf.webp") 50% 0 / calc(var(--cm) * 39.1) auto repeat-x;
+          linear-gradient(transparent calc(var(--cm) * 29.9), var(--ink) calc(var(--cm) * 31.2)),
+          url("/brand/kitap/raf.webp") 50% calc(var(--cm) * -8.7) / calc(var(--cm) * 39.1) auto repeat-x;
       }
       .case > div {
-        position: absolute;
-        top: calc(var(--cm) * 11.2);
-        left: 50%;
         display: flex;
-        width: max-content;
-        transform: translateX(-50%);
+        justify-content: center;
+        padding-top: calc(var(--cm) * 2.5);
       }
       .case img {
-        width: calc(var(--cm) * 17.95);
+        width: calc(var(--cm) * 4);
         height: calc(var(--cm) * 26.4);
-        margin: 0 calc(var(--cm) * -1.3);
+        margin: 0 calc(var(--cm) * -0.1);
       }
       /* Headings stand on the left, what they are about on the right. */
       main {
@@ -240,9 +234,11 @@
       }
       .legal {
         margin-top: clamp(38px, 5vw, 64px) !important;
-        padding-top: 1.1rem;
+        padding-top: 1.4rem;
         border-top: 1px solid var(--line);
-        font: 500 1rem/1.45 var(--hand) !important;
+        text-align: center;
+        text-wrap: balance;
+        font: 500 0.9375rem/1.45 var(--hand) !important;
         color: var(--quiet);
       }
       code {
@@ -268,11 +264,9 @@
           gap: 4px;
         }
         .bar nav {
+          font-size: 1.125rem;
           margin-left: auto;
           margin-right: 0;
-        }
-        .bar nav a[aria-current] {
-          display: none;
         }
         .logo {
           font-size: 1.25rem;
@@ -303,7 +297,7 @@
   <body>
     <header class="bar">
       <a class="logo" href="/" aria-label="TarikLab"><img src="/brand/app-mark.svg" alt="" width="36" height="36" />TARIKLAB</a>
-      <nav><a href="/" data-nav="back">Oyunlar</a><a href="/credits.html" aria-current="page" data-nav="h1">Kaynaklar</a></nav>
+      <nav><a href="/" data-nav="back">Oyunlar</a></nav>
       <div id="dil"></div>
     </header>
     <div class="case" aria-hidden="true"><div id="raf"></div></div>
@@ -458,13 +452,12 @@
         if (!I) return;
         var main = document.querySelector("main");
         var BOOKS = { "son-koy-manager": "son-kasaba" };
-        function book(slug, name) {
+        function book(slug, view, width, height) {
           var face = document.createElement("img");
-          if (name) face.className = name;
-          face.src = "/brand/kitap/" + (BOOKS[slug] || slug) + "-480.webp";
+          face.src = "/brand/kitap/" + (BOOKS[slug] || slug) + view + ".webp";
           face.alt = "";
-          face.width = 480;
-          face.height = 706;
+          face.width = width;
+          face.height = height;
           face.decoding = "async";
           return face;
         }
@@ -472,7 +465,8 @@
         function faces() {
           main.querySelectorAll('li > a:first-child[href^="/oyna/"], li > a:first-child[href="/cete-savaslari"]').forEach(function (link) {
             var slug = link.getAttribute("href").split("/").pop();
-            var face = book(slug, "face");
+            var face = book(slug, "-480", 480, 706);
+            face.className = "face";
             face.loading = "lazy";
             link.parentNode.insertBefore(face, link);
             link.parentNode.className = "has-face";
@@ -480,7 +474,7 @@
         }
         var row = document.getElementById("raf");
         main.querySelectorAll(".catalog > li").forEach(function (game) {
-          row.appendChild(book(game.getAttribute("data-game")));
+          row.appendChild(book(game.getAttribute("data-game"), "-sirt", 167, 1100));
         });
         faces();
         var original = main.innerHTML;
@@ -496,13 +490,11 @@
             main.removeAttribute("data-en");
             document.title = title;
             name("back", "Oyunlar");
-            name("h1", "Kaynaklar");
             return;
           }
           var C = locale === "pl" ? I.CREDITS_PL : I.CREDITS_EN;
           document.title = C.h1 + " | TLab";
           name("back", C.back.replace(/^\W+/, ""));
-          name("h1", C.h1);
           var html = "<h1>" + C.h1 + '</h1><p class="kicker">' + C.kicker + "</p>";
           C.sections.forEach(function (s) {
             html += "<h2>" + s.h + "</h2>";

@@ -78,12 +78,13 @@ def inks(picture, mask, spread=(1.1, 3, 9, 30, 90)):
     return out / np.maximum(filled, 1e-6)[..., None]
 
 
-def foil(colour, light=1.0, rich=1.0):
-    """Printed inks are duller than foil: every colour as bright as a foil of that hue can be."""
+def foil(colour, light=1.0, rich=1.0, old=0.0):
+    """The inks as foils: how bright, how pure, and how much of the old gold of the binding lies in all of them."""
     hsv = cv2.cvtColor(np.clip(colour, 0, 1).astype(np.float32), cv2.COLOR_BGR2HSV)
     hsv[..., 1] = np.clip(hsv[..., 1] * rich, 0, 1)
     hsv[..., 2] = np.clip(hsv[..., 2] * light, 0, 1)
-    return cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+    out = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+    return out * (1 - old) + hsv[..., 2:] * np.array([0.62, 0.84, 0.97], np.float32) * old
 
 
 if __name__ == "__main__":
@@ -91,7 +92,7 @@ if __name__ == "__main__":
     o = dict(a.split("=") for a in sys.argv[4:])
     picture = cv2.imread(source)
     mask = lines(picture, cut=float(o.get("cut", 0.54)), dark=float(o.get("dark", 0.17)))
-    colour = foil(inks(picture, mask), float(o.get("light", 1.12)), float(o.get("rich", 1.1)))
+    colour = foil(inks(picture, mask), float(o.get("light", 1.04)), float(o.get("rich", 0.72)), float(o.get("old", 0.16)))
     mask, rim = carve(mask, deep=float(o.get("deep", 24)), sides=o.get("sides"))
     cv2.imwrite(f"{folder}/{slug}.png", mask)
     cv2.imwrite(f"{folder}/{slug}-renk.png", (np.clip(colour, 0, 1) * 255).astype(np.uint8))

@@ -1,6 +1,6 @@
 /**
  * Every game is a book on the shelf. The bindings are built and photographed in scripts/kapak-studyo/kitap (Blender),
- * once as they stand on the shelf and once from the front. This file knows where things lie in those photographs.
+ * their spines, once turned to the side with the cover and once from the front. This file knows where things lie in those photographs.
  */
 
 /** Centimetres of cover in the height of the photograph from the front, and its width over its height (kitap.py: FIELD, FAR, shoot). */
@@ -43,8 +43,9 @@ export const BOOKS: Record<string, Book> = {
   "son-kasaba": { engraving: PLAIN, kind: "light", light: "#ffd37a", gate: [...round(442, 300, 156, 214, 328, 22), [450, 312]] },
 };
 
-/** On the shelf in two sizes, and from the front for the moment it is opened. */
-export const bookPhoto = (slug: string, size: 480 | 960) => `/brand/kitap/${slug}-${size}.webp`;
+/** Taken out of the shelf in two sizes, its spine among the others, and from the front for the moment it is opened. */
+export const bookPhoto = (slug: string, size: 480 | 740) => `/brand/kitap/${slug}-${size}.webp`;
+export const bookSpine = (slug: string) => `/brand/kitap/${slug}-sirt.webp`;
 export const bookFront = (slug: string) => `/brand/kitap/${slug}-on.webp`;
 export const BOOK_RATIO = RATIO;
 

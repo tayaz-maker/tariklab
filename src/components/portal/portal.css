@@ -1,5 +1,5 @@
-/* The home page: a cabinet with two shelves, and on them ten books, one for every game.
-   Pictures of the cabinet and the bindings: scripts/kapak-studyo/kitap. */
+/* The home page: a bookcase with ten books, one for every game. They stand with their spines to the reader; the one a
+   hand reaches for comes out and turns its cover. Pictures of the cabinet and the bindings: scripts/kapak-studyo/kitap. */
 @font-face {
   font-family: "Tlab Kapi";
   src: url("/brand/yazi/kapi-a.woff2") format("woff2");
@@ -41,22 +41,22 @@
   unicode-range: U+0104-0130, U+0141-017C, U+20BA;
 }
 
-/* All lengths of the cabinet are centimetres of its photographs: --book is the width of one book's picture, --cm one
-   centimetre in it. The cameras stand where kitap.py and raf.py put them, so books, board and light agree. */
+/* All lengths of the cabinet are centimetres of its photographs: --cm is one of them, --book the width of the picture of
+   a cover. The two shelves stand side by side; on an upright screen one above the other. The cameras stand where kitap.py and raf.py put them, so books, board and light agree. */
 .home {
   --ink: #0b0705;
-  --bone: #f6ecd2;
-  --text: #dccfb6;
-  --quiet: #b0a088;
-  --brass: #dcb871;
-  --brass-deep: #a47b3c;
-  --line: rgba(226, 194, 127, 0.2);
-  --side: max(4vw, 16px, (100vw - 1436px) / 2);
+  --bone: #f2e8d3;
+  --text: #d5c9b4;
+  --quiet: #a99c86;
+  --brass: #cfb07a;
+  --side: max(16px, (100vw - var(--cm) * 69.4) / 2);
+  --bar: 64px;
+  --say: 142px; /* the drawer with the words under a shelf */
   --display: "Tlab Kapi", "Palatino Linotype", Palatino, Georgia, serif;
   --read: "EB Garamond", Georgia, "Times New Roman", serif;
   --hand: "Ysabeau", "Gill Sans", "Segoe UI", system-ui, sans-serif;
-  --book: calc((100vw - 2 * var(--side)) / 5.356);
-  --cm: calc(var(--book) * 0.0557041);
+  --cm: min((100vw - 24px) / 71, max(8.4px, (100svh - var(--bar) - var(--say)) / 39.2));
+  --book: calc(var(--cm) * 17.952);
   min-height: 100dvh;
   background: var(--ink);
   color: var(--text);
@@ -98,12 +98,12 @@ html:not([lang="tr"]) .home[lang="tr"] {
   display: flex;
   align-items: center;
   gap: clamp(12px, 3vw, 40px);
-  height: 60px;
-  padding: 0 var(--side);
+  height: var(--bar);
+  padding: 0 var(--side) 6px;
   padding-left: max(var(--side), env(safe-area-inset-left));
   padding-right: max(var(--side), env(safe-area-inset-right));
-  background: linear-gradient(#0b0705, #120b07);
-  box-shadow: 0 1px 0 rgba(220, 176, 98, 0.34), 0 14px 26px -10px rgba(0, 0, 0, 0.85);
+  background: var(--ink) url("/brand/kitap/tac.webp") 50% 100% / auto 100% repeat-x;
+  box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.9);
 }
 .home-logo {
   display: inline-flex;
@@ -121,24 +121,8 @@ html:not([lang="tr"]) .home[lang="tr"] {
   letter-spacing: -0.025em;
   color: #f1e9da;
 }
-.home-nav {
-  display: flex;
-  gap: clamp(6px, 2vw, 26px);
-  margin-right: auto;
-}
-.home-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 6px;
-  font-size: 1.125rem;
-  font-weight: 600;
-  transition: color 0.2s;
-}
-.home-nav a:hover {
-  color: var(--bone);
-}
 .home-lang {
+  margin-left: auto;
   border: 0;
   border-radius: 0;
 }
@@ -146,29 +130,19 @@ html:not([lang="tr"]) .home[lang="tr"] {
   min-width: 40px;
   min-height: 44px;
   background: none;
-  font: 600 0.9375rem/1 var(--hand);
-  letter-spacing: 0.04em;
+  font: 400 1.0625rem/1 var(--display);
+  letter-spacing: 0.03em;
   color: var(--quiet);
-  text-shadow: 0 1px 10px #000;
+  text-shadow: 0 1px 2px #000;
 }
 .home-lang button[aria-pressed="true"] {
   color: var(--bone);
   text-decoration: underline;
   text-decoration-color: var(--brass);
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 7px;
 }
 @media (max-width: 560px) {
-  .home-nav {
-    margin-left: auto;
-    margin-right: 0;
-  }
-  .home-nav a:first-child {
-    display: none;
-  }
-  .home-bar {
-    gap: 4px;
-  }
   .portal-wordmark {
     font-size: 1.25rem;
   }
@@ -176,19 +150,24 @@ html:not([lang="tr"]) .home[lang="tr"] {
     width: 32px;
     height: 32px;
   }
-  .home-lang button {
-    min-width: 34px;
-  }
 }
 
 /* ------------------------------------------------------------- the cabinet */
-/* One bay of the photograph is two books wide (39.1 cm); the lamp in its middle hangs over the middle of the page. */
+/* One bay of the photograph is 39.1 cm wide; every shelf fills one, with the lamp over its middle. --up is how much of the
+   photograph is left away at the top. */
+.cabinet {
+  --up: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--shelves), calc(var(--cm) * 39.1));
+  justify-content: center;
+  background:
+    url("/brand/kitap/tac.webp") 50% calc(var(--cm) * (39.6 - var(--up))) / auto calc(var(--say) * 1.45) repeat-x,
+    linear-gradient(transparent calc(var(--cm) * (39 - var(--up))), var(--ink) calc(var(--cm) * (44.6 - var(--up)))),
+    url("/brand/kitap/raf.webp") calc(50% + var(--cm) * 19.55) calc(var(--cm) * -1 * var(--up)) / calc(var(--cm) * 39.1) auto repeat-x;
+}
 .case {
   position: relative;
-  padding: calc(var(--cm) * 11.2) 0 calc(var(--cm) * 2.6);
-  background:
-    linear-gradient(transparent calc(var(--cm) * 39.4), var(--ink) calc(var(--cm) * 44.6)),
-    url("/brand/kitap/raf.webp") 50% 0 / calc(var(--cm) * 39.1) auto repeat-x;
+  padding: calc(var(--cm) * (11.2 - var(--up))) 0 0;
 }
 .plate {
   position: absolute;
@@ -201,41 +180,103 @@ html:not([lang="tr"]) .home[lang="tr"] {
   height: calc(var(--cm) * 4.5);
   min-width: calc(var(--cm) * 24);
   margin: 0;
-  padding: 0 calc(var(--cm) * 3.2);
+  padding: 0 calc(var(--cm) * 1.6);
   transform: translateX(-50%);
   border: 0 solid transparent;
   border-width: 0 calc(var(--cm) * 3);
   border-image: url("/brand/kitap/plaka.webp") 0 100 fill / 0 calc(var(--cm) * 3) stretch;
-  font-size: calc(var(--cm) * 1.95);
+  font-size: calc(var(--cm) * 1.85);
   line-height: calc(var(--cm) * 4.35);
   white-space: nowrap;
-  color: #2b1906;
-  text-shadow: 0 0.045em 0 rgba(255, 236, 188, 0.62);
+  color: #160d04;
+  text-shadow: 0 0.04em 0 rgba(244, 226, 186, 0.42);
   filter: drop-shadow(0 calc(var(--cm) * 0.16) calc(var(--cm) * 0.3) rgba(0, 0, 0, 0.7));
 }
 .plate small {
   font: 600 0.62em/1 var(--hand);
 }
+/* A spine takes 3.8 cm, the book that is out 15.1. Only transforms move, so nothing else is laid out again. */
 .shelf {
-  display: grid;
-  grid-template-columns: repeat(var(--books), var(--book));
-  gap: 0 calc(var(--book) * 0.089);
-  justify-content: center;
-  margin: 0;
+  --spine: 3.8;
+  --cover: 15.1;
+  position: relative;
+  width: calc(var(--cm) * ((var(--books) - 1) * var(--spine) + var(--cover)));
+  height: calc(var(--cm) * 28.4 + var(--say));
+  isolation: isolate;
+  margin: 0 auto;
   padding: 0;
   list-style: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .book-link {
   display: block;
-  border-radius: 3px;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+.home .book-link:focus-visible {
+  outline: 0;
+}
+.book-body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--cm) * var(--spine));
+  height: calc(var(--cm) * 26.4);
+  transform: translateX(calc(var(--cm) * var(--place) * var(--spine)));
+  transition: transform var(--draw) var(--ease);
+  --draw: 0.46s;
+  --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.book[data-after] .book-body {
+  transform: translateX(calc(var(--cm) * (var(--place) * var(--spine) + var(--cover) - var(--spine))));
+}
+.book[data-open] .book-body {
+  z-index: 1;
+  width: calc(var(--cm) * var(--cover));
+}
+.book-link:focus-visible .book-body::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--cm) * 1.05) calc(var(--cm) * -0.1) calc(var(--cm) * 0.95);
+  border: 2px solid var(--brass);
+  border-radius: 4px;
+}
+/* Spine and cover meet at one edge; the book turns about it by a right angle. */
+.book-spine {
+  position: absolute;
+  left: calc(var(--cm) * -0.1);
+  top: 0;
+  width: calc(var(--cm) * 4);
+  max-width: none;
+  height: 100%;
+  transform-origin: 93% 45.4545%;
+  transition: transform var(--draw) var(--ease), opacity 0.09s linear 0.03s;
+}
+.book[data-open] .book-spine {
+  transform: perspective(calc(var(--cm) * 84.5)) translateX(calc(var(--cm) * -2.2)) rotateY(-66deg);
+  opacity: 0;
 }
 .book-photo {
-  position: relative;
-  display: block;
-  aspect-ratio: 0.68;
+  position: absolute;
+  left: calc(var(--cm) * -1.43);
+  top: 0;
+  width: var(--book);
+  height: 100%;
   isolation: isolate;
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform: perspective(calc(var(--cm) * 84.5)) translateX(calc(var(--cm) * 2.2)) rotateY(82deg);
+  transform-origin: 16.1% 45.4545%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform var(--draw) var(--ease), opacity 0.1s linear 0.12s, visibility 0s linear var(--draw);
+}
+.book[data-open] .book-photo {
+  transform: perspective(calc(var(--cm) * 84.5)) translateX(0) rotateY(0deg);
+  opacity: 1;
+  visibility: visible;
+  transition: transform var(--draw) var(--ease), opacity 0.05s linear;
 }
 .book-photo > img {
   display: block;
@@ -273,14 +314,14 @@ html:not([lang="tr"]) .home[lang="tr"] {
   pointer-events: none;
 }
 @supports (mask-mode: luminance) {
-  :is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .book-glint {
+  :is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .book-glint {
     display: block;
     mask: var(--photo) 0 0 / 100% 100% no-repeat luminance;
   }
 }
 @supports (mask-mode: luminance) {
   @media (min-resolution: 1.5dppx) {
-    :is(.book-link:hover, .book-link:focus-visible, .book-photo[data-near]) .book-glint {
+    :is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .book-glint {
       mask-image: var(--photo-large);
     }
   }
@@ -295,38 +336,60 @@ html:not([lang="tr"]) .home[lang="tr"] {
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
 }
-.book-name {
-  margin: calc(var(--cm) * 3.3) 0 0;
+/* What the book is about, on the drawer under its shelf. */
+.shelf::after,
+.book-say {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--cm) * 28.4);
+  box-sizing: border-box;
+  width: min(calc(var(--cm) * 39.1), 100vw);
+  height: var(--say);
+  transform: translateX(-50%);
+}
+.shelf::after {
+  content: "";
+  z-index: -1;
+  border: 17px solid transparent;
+  border-image: url("/brand/kitap/cekmece.webp") 53 fill stretch;
+}
+.book-say {
+  display: grid;
+  align-content: center;
+  padding: 0 26px;
   text-align: center;
-  font-size: clamp(1.125rem, 1.45vw, 1.5rem);
+  opacity: 0;
+  visibility: hidden;
+}
+.book[data-open] .book-say {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s linear 0.1s;
+}
+.book-name {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.6vw, 1.625rem);
   line-height: 1.15;
   color: var(--bone);
-  transition: color 0.25s;
 }
 .book-line {
-  max-width: 15.5rem;
-  margin: 6px auto 0;
-  text-align: center;
+  margin: 4px 0 0;
   text-wrap: balance;
-  line-height: 1.32;
-  color: var(--quiet);
+  line-height: 1.3;
+  color: var(--text);
 }
-.book-last {
-  margin: 6px 0 0;
-  text-align: center;
-  font-size: 0.9375rem;
-  font-weight: 650;
-  color: #e6707b;
+.book-go {
+  display: block;
+  margin-top: 5px;
+  font-weight: 700;
+  color: var(--brass);
 }
-@media (hover: hover) {
-  .book-link:hover .book-photo {
-    transform: translateY(calc(var(--cm) * -0.5)) scale(1.035);
-  }
-  .book-link:hover .book-name {
-    color: var(--brass);
-  }
+.book-go em {
+  font-style: normal;
+  font-weight: 600;
+  color: #cf8078;
 }
-.book-link:is(:hover, :focus-visible) .book-glint,
+.book[data-open] .book-link:is(:hover, :focus-visible) .book-glint,
 .book-photo[data-near] .book-glint {
   opacity: 1;
   animation: book-glint 1.4s cubic-bezier(0.3, 0.1, 0.3, 1) 0.1s both;
@@ -346,66 +409,101 @@ html:not([lang="tr"]) .home[lang="tr"] {
   color: var(--quiet);
 }
 
-/* Too narrow for five books: the shelf is drawn past the lamp by hand. */
-@media (max-width: 1100px) {
+/* An upright screen: one shelf above the other, each as wide as the page. */
+@media (orientation: portrait) {
   .home {
-    --book: 30vw;
+    --say: 160px;
+    --cm: min(100vw / 31.6, max(12.4px, (100svh - var(--bar) - 2 * var(--say)) / 60));
   }
-  .shelf {
-    justify-content: start;
-    padding: 0 calc(50vw - var(--book) / 2);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+  .cabinet {
+    display: block;
+    background: none;
   }
-  .shelf::-webkit-scrollbar {
-    display: none;
-  }
-  .book {
-    scroll-snap-align: center;
+  .case {
+    background:
+      linear-gradient(transparent calc(var(--cm) * (39 - var(--up))), var(--ink) calc(var(--cm) * (44.6 - var(--up)))),
+      url("/brand/kitap/raf.webp") 50% calc(var(--cm) * -1 * var(--up)) / calc(var(--cm) * 39.1) auto repeat-x;
   }
 }
-@media (max-width: 760px) {
-  .home {
-    --book: min(62vw, 52svh);
+/* Little height: the wall begins under the lamps, and the plate hangs there. */
+@media (orientation: portrait), (max-height: 520px) {
+  .cabinet {
+    --up: 8.7;
   }
   .plate {
-    min-width: calc(var(--cm) * 21);
-    padding: 0 calc(var(--cm) * 2.6);
-    font-size: calc(var(--cm) * 1.85);
+    top: calc(var(--cm) * 0.3);
+    height: calc(var(--cm) * 3);
+    min-width: calc(var(--cm) * 17);
+    padding: 0;
+    font-size: calc(var(--cm) * 1.5);
+    line-height: calc(var(--cm) * 2.9);
   }
-  .book-name {
-    font-size: 1.375rem;
+  .plate small {
+    font-size: 0.74em;
   }
 }
-@media (hover: hover) and (min-width: 761px) and (max-width: 1100px) {
-  .shelf {
-    scrollbar-width: thin;
-    scrollbar-color: var(--brass-deep) transparent;
+@media (max-width: 374px), (max-height: 520px) {
+  .home {
+    --say: 182px;
   }
 }
 /* ------------------------------------------------------------------ foot */
+/* The plinth of the cabinet, with the imprint. */
 .home-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 24px;
-  margin: 28px var(--side) 0;
-  padding: 18px 0 max(26px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-  font-size: 1rem;
+  display: grid;
+  justify-items: center;
+  padding: 26px max(20px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: url("/brand/kitap/tac.webp") 50% 0 / auto 150% repeat-x;
+  box-shadow: inset 0 1px 0 rgba(207, 176, 122, 0.5), inset 0 12px 18px -10px #000;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+}
+.home-foot p {
+  max-width: 40rem;
+  margin: 0;
+  text-wrap: balance;
+  font-size: 0.875rem;
+  line-height: 1.45;
   color: var(--quiet);
+}
+.home-foot .foot-lab {
+  font: 400 1.0625rem/1.3 var(--display);
+  letter-spacing: 0.015em;
+  color: var(--brass);
+}
+.home-foot .foot-lab::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 1px;
+  margin: 12px auto;
+  background: linear-gradient(90deg, transparent, var(--brass), transparent);
+}
+.home-foot .foot-rights {
+  margin-top: 8px;
+  color: var(--text);
 }
 .home-foot a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--quiet);
+  text-decoration: underline;
+  text-decoration-color: rgba(207, 176, 122, 0.45);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .home-foot a:hover {
+    color: var(--bone);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .book-photo {
+  :is(.book-body, .book-spine, .book-photo, .book-say) {
     transition: none !important;
   }
   .book-link .book-glint {

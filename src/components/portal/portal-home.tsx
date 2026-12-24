@@ -1,8 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { GAME_CATEGORIES, GAMES, type CatalogGame, type GameCategory } from "@/lib/games";
 import { catalogEntry, useLang } from "@/lib/i18n";
-import { bookPhoto } from "./books";
+import { bookPhoto, bookSpine } from "./books";
 import { LanguageToggle } from "./language-toggle";
 import { Life } from "./life";
 import { LIGHTS_OUT, openBook, warmBook } from "./opening";
@@ -10,6 +10,19 @@ import "./portal.css";
 
 const LAST_KEY = "tariklab.portal.son";
 const PLACE_KEY = "tariklab.portal.yer";
+/** So long a hand rests on a spine before the book comes out: whoever only passes by moves nothing. */
+const HAND = 45;
+/** As wide as portal.css draws the photograph (--book). */
+const PHOTO_SIZES = "(orientation: portrait) min(57vw, 44svh), min(25vw, 45svh)";
+const photoSet = (slug: string) => `${bookPhoto(slug, 480)} 480w, ${bookPhoto(slug, 740)} 740w`;
+
+/** Resolves when the cover can be drawn at once; a slow line does not hold the book back for long. */
+function cover(slug: string) {
+  const photo = new Image();
+  photo.sizes = PHOTO_SIZES;
+  photo.srcset = photoSet(slug);
+  return Promise.race([photo.decode().catch(() => {}), new Promise<void>((done) => window.setTimeout(done, 700))]);
+}
 
 const read = (storage: "localStorage" | "sessionStorage", key: string) => {
   try {
@@ -39,19 +52,38 @@ function useEnter() {
   };
 }
 
-function GameLink({ game, label, className, children }: { game: CatalogGame; label: string; className: string; children: ReactNode }) {
+type LinkProps = { game: CatalogGame; label: string; open: boolean; pick: (slug: string) => void; children: ReactNode };
+
+/** With a mouse a book comes off the shelf under the hand and one press opens it; with a finger the first touch takes it out. */
+function GameLink({ game, label, open, pick, children }: LinkProps) {
   const enter = useEnter();
+  const ready = useRef(true);
+  const soon = useRef(0);
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    enter(game, event.currentTarget.querySelector("img"));
+    if (event.detail > 0 && !ready.current) return;
+    enter(game, event.currentTarget.querySelector<HTMLImageElement>(".book-photo > img"));
   };
   const shared = {
     "aria-label": label,
-    className,
+    className: "book-link",
+    draggable: false,
     onClick,
-    onPointerEnter: () => warmBook(game.slug),
-    onFocus: () => warmBook(game.slug),
+    onPointerDown: (event: PointerEvent) => {
+      ready.current = open || event.pointerType === "mouse";
+      if (event.pointerType !== "mouse") warmBook(game.slug);
+    },
+    onPointerEnter: (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      warmBook(game.slug);
+      soon.current = window.setTimeout(() => pick(game.slug), HAND);
+    },
+    onPointerLeave: () => window.clearTimeout(soon.current),
+    onFocus: () => {
+      warmBook(game.slug);
+      pick(game.slug);
+    },
   };
   if (game.slug === "social-engine")
     return (
@@ -72,31 +104,42 @@ function GameLink({ game, label, className, children }: { game: CatalogGame; lab
   );
 }
 
-/** One binding on the shelf. Under a hand its foil catches the light and its picture comes to life. */
-function BookOnShelf({ game, eager, last }: { game: CatalogGame; eager: boolean; last: boolean }) {
+/** One binding: its spine among the others, or its cover when it is taken out. Then the foil catches the light and the picture lives. */
+function BookOnShelf({ game, index, open, after, near, drawn, last, pick }: { game: CatalogGame; index: number; open: boolean; after: boolean; near: boolean; drawn: boolean; last: boolean; pick: (slug: string) => void }) {
   const { lang, t } = useLang();
   const { title, subtitle } = catalogEntry(lang, game.slug, game);
   return (
-    <li className="book">
-      <GameLink game={game} className="book-link" label={t("portal.openGame", `${game.title} oyununu aç`, { title })}>
-        <span className="book-photo" style={{ "--photo": `url(${bookPhoto(game.slug, 480)})`, "--photo-large": `url(${bookPhoto(game.slug, 960)})` } as CSSProperties}>
-          <img
-            src={bookPhoto(game.slug, 480)}
-            srcSet={`${bookPhoto(game.slug, 480)} 480w, ${bookPhoto(game.slug, 960)} 960w`}
-            sizes="(max-width: 760px) 62vw, (max-width: 1100px) 30vw, 268px"
-            alt=""
-            width={480}
-            height={706}
-            loading={eager ? "eager" : "lazy"}
-            decoding="async"
-          />
-          <Life slug={game.slug} />
-          <span className="book-glint" />
-          {last ? <span className="book-ribbon" /> : null}
+    <li className="book" data-slug={game.slug} data-open={open || undefined} data-after={after || undefined} style={{ "--place": index } as CSSProperties}>
+      <GameLink game={game} open={open} pick={pick} label={t("portal.openGame", `${game.title} oyununu aç`, { title })}>
+        <span className="book-body">
+          <img className="book-spine" src={bookSpine(game.slug)} alt="" width={167} height={1100} draggable={false} decoding="async" />
+          <span className="book-photo" data-near={near || undefined} style={{ "--photo": `url(${bookPhoto(game.slug, 480)})`, "--photo-large": `url(${bookPhoto(game.slug, 740)})` } as CSSProperties}>
+            {drawn ? (
+              <img
+                src={bookPhoto(game.slug, 480)}
+                srcSet={photoSet(game.slug)}
+                sizes={PHOTO_SIZES}
+                alt=""
+                width={480}
+                height={706}
+                draggable={false}
+                fetchPriority={open ? "high" : "low"}
+                decoding="sync"
+              />
+            ) : null}
+            <Life slug={game.slug} />
+            <span className="book-glint" />
+            {last ? <span className="book-ribbon" /> : null}
+          </span>
         </span>
-        <h3 className="book-name">{title}</h3>
-        <p className="book-line">{subtitle}</p>
-        {last ? <p className="book-last">{t("home.last", "Son oynadığın")}</p> : null}
+        <div className="book-say">
+          <h3 className="book-name">{title}</h3>
+          <p className="book-line">{subtitle}</p>
+          <span className="book-go">
+            {t("home.play", "Oyna")}
+            {last ? <em> · {t("home.last", "Son oynadığın")}</em> : null}
+          </span>
+        </div>
       </GameLink>
     </li>
   );
@@ -110,20 +153,65 @@ function calm() {
   }
 }
 
-/** Without a mouse the book in the middle of the screen is the one under the lamp. */
-function useLamp() {
-  const ref = useRef<HTMLElement>(null);
+/** Five books side by side; one of them is always out and shows its cover. */
+function Shelf({ id, title, games, last }: { id: string; title: string; games: CatalogGame[]; last: string | null }) {
+  const { t } = useLang();
+  const [open, setOpen] = useState(games[0].slug);
+  const [near, setNear] = useState(false);
+  // The covers that wait inside are fetched when the page has settled.
+  const [all, setAll] = useState(false);
+  const wanted = useRef(open);
+  const take = (slug: string) => {
+    if (slug === wanted.current) return;
+    wanted.current = slug;
+    void cover(slug).then(() => {
+      if (wanted.current === slug) setOpen(slug);
+    });
+  };
   useEffect(() => {
-    const room = ref.current;
-    if (!room || calm() || window.matchMedia("(hover: hover)").matches || !("IntersectionObserver" in window)) return;
-    const watcher = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => entry.target.toggleAttribute("data-near", entry.isIntersecting)),
-      { rootMargin: "-38% -46% -38% -46%" },
-    );
-    room.querySelectorAll(".book-photo").forEach((book) => watcher.observe(book));
+    let timer = 0;
+    const settle = () => (timer = window.setTimeout(() => setAll(true), 400));
+    if (document.readyState === "complete") settle();
+    else window.addEventListener("load", settle, { once: true });
+    return () => {
+      window.removeEventListener("load", settle);
+      window.clearTimeout(timer);
+    };
+  }, []);
+  const ref = useRef<HTMLUListElement>(null);
+  // The book one played last lies ready.
+  useLayoutEffect(() => {
+    if (!last || !games.some((game) => game.slug === last)) return;
+    wanted.current = last;
+    setOpen(last);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when it becomes known
+  }, [last]);
+  // Without a mouse the book that is out lives by itself, as long as its shelf is on the screen.
+  useEffect(() => {
+    if (!ref.current || calm() || window.matchMedia("(hover: hover)").matches || !("IntersectionObserver" in window)) return;
+    const watcher = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { threshold: 0.6 });
+    watcher.observe(ref.current);
     return () => watcher.disconnect();
   }, []);
-  return ref;
+  // A finger that slides along the shelf takes out one book after the other.
+  const slide = (event: PointerEvent) => {
+    if (event.pointerType === "mouse" || !event.isPrimary) return;
+    const slug = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>(".book")?.dataset.slug;
+    if (slug && games.some((game) => game.slug === slug)) take(slug);
+  };
+  const place = games.findIndex((game) => game.slug === open);
+  return (
+    <section className="case" aria-labelledby={`shelf-${id}`}>
+      <h2 className="plate" id={`shelf-${id}`}>
+        <span>{title}</span> <small>{t("home.count", `${games.length} oyun`, { n: String(games.length) })}</small>
+      </h2>
+      <ul ref={ref} className="shelf" style={{ "--books": games.length } as CSSProperties} onPointerMove={slide}>
+        {games.map((game, index) => (
+          <BookOnShelf key={game.slug} game={game} index={index} open={index === place} after={index > place} near={near && index === place} drawn={all || index === place} last={game.slug === last} pick={take} />
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 /** Back from a game one stands where one left. */
@@ -141,7 +229,6 @@ function useReturn() {
 
 export function PortalHome() {
   const { lang, t } = useLang();
-  const room = useLamp();
   useReturn();
   const active = GAMES.filter((g) => g.status === "live");
   const soon = GAMES.filter((g) => g.status === "soon");
@@ -172,26 +259,15 @@ export function PortalHome() {
           <img src="/brand/app-mark.svg" alt="" width={48} height={48} className="portal-mark" />
           <span className="portal-wordmark">TARIKLAB</span>
         </a>
-        <nav className="home-nav">
-          <a href="#active-games">{t("portal.games", "Oyunlar")}</a>
-          <a href="/credits.html">{t("portal.sources", "Kaynaklar")}</a>
-        </nav>
         <LanguageToggle className="home-lang" />
       </header>
-      <main ref={room} id="active-games">
+      <main id="active-games">
         <h1 className="home-say">{t("home.title", "TarikLab oyunları")}</h1>
-        {shelves.map(({ id, games }, row) => (
-          <section key={id} className="case" aria-labelledby={`shelf-${id}`}>
-            <h2 className="plate" id={`shelf-${id}`}>
-              <span>{shelfTitle(id)}</span> <small>{t("home.count", `${games.length} oyun`, { n: String(games.length) })}</small>
-            </h2>
-            <ul className="shelf" style={{ "--books": games.length } as CSSProperties}>
-              {games.map((game, index) => (
-                <BookOnShelf key={game.slug} game={game} eager={row === 0 && index < 2} last={game.slug === last} />
-              ))}
-            </ul>
-          </section>
-        ))}
+        <div className="cabinet" style={{ "--shelves": shelves.length } as CSSProperties}>
+          {shelves.map(({ id, games }) => (
+            <Shelf key={id} id={id} title={shelfTitle(id)} games={games} last={last} />
+          ))}
+        </div>
         {soon.length > 0 && (
           <p className="home-soon">
             <b>{t("portal.soon", "Yakında")}</b> {soon.map((game) => catalogEntry(lang, game.slug, game).title).join(", ")}
@@ -199,9 +275,14 @@ export function PortalHome() {
         )}
       </main>
       <footer className="home-foot">
+        <p className="foot-lab">TarikLab · {t("portal.lab", "Oyun Laboratuvarı")}</p>
         <p>
-          {t("portal.lab", "Oyun Laboratuvarı")} · {t("footer.rights", "© 2026 TarikLab. Tüm hakları saklıdır.")}
+          {t(
+            "footer.terms",
+            "Bu sitedeki oyunlar, metinler ve görseller yazılı izin alınmadan kopyalanamaz, çoğaltılamaz, dağıtılamaz ve yayımlanamaz. Üçüncü taraf bileşenler kendi lisanslarına tabidir.",
+          )}
         </p>
+        <p className="foot-rights">{t("footer.rights", "© 2026 TarikLab. Tüm hakları saklıdır.")}</p>
         <a href="/credits.html">{t("portal.sources", "Kaynaklar")}</a>
       </footer>
     </div>

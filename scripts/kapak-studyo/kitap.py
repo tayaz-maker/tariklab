@@ -1,9 +1,10 @@
 """One leather binding, photographed.
 
-    python kitap.py <slug> <out.png> <height px> <samples> [yan|on]
+    python kitap.py <slug> <out.png> <height px> <samples> [yan|on|sirt]
 
 yan: standing on the shelf, turned a little, with its own shadow (transparent picture).
 on:  seen straight from the front, for the moment it is opened.
+sirt: only its spine, as it stands between the others on a narrow shelf.
 Reads kitaplar.json (leather), the four plates of the game that levha.mjs writes and the two sheets of leather
 (deri-on.png, deri-sirt.png) that grain.c makes.
 """
@@ -21,6 +22,7 @@ R, LIP = 0.14, 0.32  # rounded edges of the board, how far the cover reaches rou
 BANDS = [3.0, 6.2, 16.0, 19.2]  # raised bands of the spine, from the top
 TURN, FAR = 26.0, 86.0  # how far it is turned on the shelf, where the camera stands
 FIELD = 26.4  # centimetres of picture height at the book
+SPINE = 4.0  # centimetres of picture width for the spine
 
 
 def lin(code):
@@ -55,7 +57,8 @@ def outline(n_spine=56, n_groove=26, n_board=46):
     return out, n_spine
 
 
-def cover(material):
+def cover(material, side=0.0):
+    """side: how far the lettering of the spine moves to stand in its middle when it is seen straight on."""
     line, spine = outline()
     arc = [0]
     for a, b in zip(line, line[1:]):
@@ -76,7 +79,7 @@ def cover(material):
                         u += 0.17 * (1 - q * q) ** 1.5 * min(1, k * 2.2)
             v.append((x + nx * (u - d), y + ny * (u - d), z))
             front_uv.append((x / W, z / H))
-            spine_uv.append(((arc[i] - middle + 2.6) / 5.2 if i <= spine + 6 else 9, z / H))
+            spine_uv.append(((arc[i] - middle + side + 2.6) / 5.2 if i <= spine + 6 else 9, z / H))
         for a, b in fore:
             v.append((W + a, -T / 2 + max(b, d), z))
             front_uv.append((2, z / H))
@@ -274,14 +277,16 @@ def book(slug, plates, view):
     data = json.loads((HERE / "kitaplar.json").read_text())[slug]
     skin = leather(data, plates, slug)
     turn = link(bpy.data.objects.new("turn", None))
-    for part in (cover(skin), box(1.0, W - 0.3, -T / 2 + 0.62, T / 2 - 0.3, 0.3, H - 0.3, paper()), box(0.6, W + 0.12, T / 2 - 0.32, T / 2, 0, H, skin)):
+    for part in (cover(skin, 0.33 if view == "sirt" else 0.0), box(1.0, W - 0.3, -T / 2 + 0.62, T / 2 - 0.3, 0.3, H - 0.3, paper()), box(0.6, W + 0.12, T / 2 - 0.32, T / 2, 0, H, skin)):
         part.parent = turn
-    angle = math.radians(TURN if view == "yan" else 0)
+    angle = math.radians({"yan": TURN, "sirt": 90}.get(view, 0))
     turn.rotation_euler = (0, 0, angle)
     bpy.context.view_layer.update()
     at = lambda x, y, z: turn.matrix_world @ Vector((x, y, z))
-    front = at(W / 2, -T / 2, H / 2)
-    middle_x = front.x - 0.75 if view == "yan" else W / 2 - 0.1
+    front = at(W / 2, -T / 2, H / 2) if view != "sirt" else at(-0.2, 0, H / 2)
+    middle_x = {"yan": front.x - 0.75, "sirt": front.x}.get(view, W / 2 - 0.1)
+    if view == "sirt":
+        angle = 0.0  # the light comes to the spine as it comes to a cover that faces the reader
 
     camera = link(bpy.data.objects.new("camera", bpy.data.cameras.new("camera")))
     sc.camera = camera
@@ -340,6 +345,6 @@ if __name__ == "__main__":
     slug, path, tall, samples = sys.argv[1], Path(sys.argv[2]).resolve(), int(sys.argv[3]), int(sys.argv[4])
     view = sys.argv[5] if len(sys.argv) > 5 else "yan"
     scene, _ = book(slug, Path(sys.argv[6]) if len(sys.argv) > 6 else HERE / "levha", view)
-    if view == "yan":
+    if view != "on":
         floor(scene)
-    shoot(scene, path, int(tall * 0.68), tall, samples)
+    shoot(scene, path, round(tall * (SPINE / FIELD if view == "sirt" else 0.68)), tall, samples)

@@ -65,6 +65,20 @@ def flat(picture, outline, colour, soft=0.6):
     return (picture * (1 - a) + np.array([int(colour[i : i + 2], 16) for i in (4, 2, 0)], np.float32) * a).astype(np.uint8)
 
 
+def rings(picture, outline, centre, stops):
+    """Ink a print that came out in one colour: a colour for every distance from a point, the light of the print stays."""
+    y, x = np.mgrid[: picture.shape[0], : picture.shape[1]].astype(np.float32)
+    away = np.hypot(x - centre[0], y - centre[1])
+    at = [stop[0] for stop in stops]
+    inks = [[int(stop[1][i : i + 2], 16) for stop in stops] for i in (4, 2, 0)]
+    colour = np.dstack([np.interp(away, at, channel) for channel in inks])
+    light = picture.max(axis=2, keepdims=True).astype(np.float32) / 255
+    area = np.zeros(picture.shape[:2], np.uint8)
+    cv2.fillPoly(area, [np.array(outline or [[0, 0], [9999, 0], [9999, 9999], [0, 9999]], np.int32)], 255, cv2.LINE_AA)
+    a = cv2.GaussianBlur(area, (0, 0), 0.6).astype(np.float32)[..., None] / 255
+    return np.clip(picture * (1 - a) + np.clip(colour * light, 0, 255) * a, 0, 255).astype(np.uint8)
+
+
 if __name__ == "__main__":
     source, target = Path(sys.argv[1]), Path(sys.argv[2])
     steps = json.loads((Path(__file__).resolve().parent / "rotus.json").read_text())
@@ -72,6 +86,6 @@ if __name__ == "__main__":
     for slug in only:
         picture = cv2.imread(str(source / steps[slug]["print"]))
         for name, outline, *rest in steps[slug].get("steps", []):
-            picture = {"ink": ink, "turn": turn, "black": black, "flat": flat, "copy": copy}[name](picture, outline, *[tuple(r) if isinstance(r, list) else r for r in rest])
+            picture = {"ink": ink, "turn": turn, "black": black, "flat": flat, "copy": copy, "rings": rings}[name](picture, outline, *[tuple(r) if isinstance(r, list) and r and not isinstance(r[0], list) else r for r in rest])
         cv2.imwrite(str(target / f"{slug}.png"), picture)
         print(slug, len(steps[slug].get("steps", [])), "corrections")
