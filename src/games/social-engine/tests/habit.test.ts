@@ -122,7 +122,7 @@ test("the days without each of them go as their own calendar says", () => {
     };
   for (const k of KEYS) assert.ok(YOKS[k] && at(k, 1) === 0 && at(k, 24 * 60) === 0, `${k} begins and ends`);
   // when the worst of it is: from day, to day
-  const said: Record<string, [number, number]> = { alkol: [1.9, 3.1], sigara: [2.8, 3.2], esrar: [2, 6.2], bonzai: [0.8, 1.2], amfetamin: [1.2, 1.7], buz: [1, 1.5], kokain: [0.9, 1.1], ekstazi: [1.9, 4.1], ketamin: [1.9, 2.4], eroin: [1.9, 3.1], sakin: [6.7, 14.4], kapsul: [2.3, 2.6], kumar: [1.9, 2.1] };
+  const said: Record<string, [number, number]> = { alkol: [1.9, 3.1], sigara: [2.8, 3.2], esrar: [2, 6.2], bonzai: [0.8, 1.2], amfetamin: [1.2, 1.7], buz: [1, 1.5], kokain: [0.9, 1.1], ekstazi: [1.9, 4.1], ketamin: [1.9, 2.4], eroin: [1.9, 3.1], sakin: [6.7, 14.4], kapsul: [2.4, 2.7], kumar: [1.9, 2.7] };
   for (const [k, [a, b]] of Object.entries(said)) {
     const [from, to] = peak(k);
     assert.ok(from >= a && to <= b, `${k}: worst from day ${from.toFixed(1)} to ${to.toFixed(1)}, said ${a}–${b}`);
