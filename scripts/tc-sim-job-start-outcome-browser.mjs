@@ -1,4 +1,5 @@
 import {navigateTc, openTcFolds, revealTcNavigation, saveTc} from './tc-sim-browser-navigation.mjs';
+import {PHONE_APPS} from '../public/games/tc-sim/js/navigation.js';
 import {syncGameDate} from "../public/games/tc-sim/js/game-date.js";
 import {openShop} from "../public/games/tc-sim/js/quarters.js";
 import {getMonthlyEmploymentIncome,getWeeklyLifeLoad} from '../public/games/tc-sim/js/life.js';
@@ -183,7 +184,7 @@ try {
     // Read-only bank history stays localized/reachable in the existing finance
     // panel, at each matrix width and language, without writing a save.
     const bankStorageBefore = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([key]) => key !== "tariklab.tc-sim.ui.v2"))));
-    await navigate("banks");
+    await navigate("banks"); await openTcFolds(page);
     const bankStatus = page.locator("[data-bank-record]");
     await bankStatus.scrollIntoViewIfNeeded();
     assert.equal(await bankStatus.isVisible(), true);
@@ -203,8 +204,7 @@ try {
     await navigate("finance");
     assert.equal(await page.locator("[data-credit], [data-repay-credit], [data-exchange], [data-wealth-action^='invest-']").count(), 0, "bank transaction controls appear only in Banks");
     assert.ok(await page.locator(".wealth-summary").count() > 0, "accounting summary remains in Money");
-    await revealTcNavigation(page, "banks");
-    await page.locator('.side-nav [data-view="banks"]').focus();
+    await (await revealTcNavigation(page, "banks")).focus();
     await page.keyboard.press("Enter");
     assert.equal(await page.locator("[data-bank-account]").count(), 1, "bank navigation works by keyboard");
     await page.screenshot({ path: `${out}/${stem}-bank-history.png`, fullPage: true });
@@ -244,8 +244,8 @@ try {
     assert.equal(await page.locator("[data-job-start-moment]").count(), 0);
     if (language === "tr" && !reduced && view === "dashboard") {
       const storageBefore = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([key]) => key !== "tariklab.tc-sim.ui.v2"))));
-      let shellBaseline, shellHome;
-      for (const menu of ["dashboard", "inbox", "character", "calendar", "finance", "banks", "market", "career", "education", "people", "relationships", "home", "body", "history", "yearbook"]) {
+      const shellBaselines = {}; let shellHome;
+      for (const menu of ["dashboard", "inbox", "character", "calendar", "finance", "banks", "market", "esya", "emlak", "kumar", "career", "education", "people", "relationships", "home", "city", "saat", "body", "history", "yearbook"]) {
         await navigate(menu);
         await page.evaluate(() => window.scrollTo(0, 0));
         const geometry = await page.evaluate(() => {
@@ -253,8 +253,8 @@ try {
             const node = document.querySelector(selector), rect = node.getBoundingClientRect();
             return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
           };
-          // On phones the screens of one area share a tab strip above the heading.
-          const strip = document.querySelector(".sekmeler"), tabs = strip?.getClientRects().length ? strip.getBoundingClientRect().height + parseFloat(getComputedStyle(strip).marginBottom || 0) : 0;
+          // The screens of one area share a tab strip above the heading; a screen that stands alone keeps its place free.
+          const strip = document.querySelector(".sekmeler"), tabs = strip?.getClientRects().length ? strip.getBoundingClientRect().height + parseFloat(getComputedStyle(strip).marginBottom || 0) : parseFloat(getComputedStyle(document.querySelector(".workspace-head")).paddingTop) || 0;
           return { tabs, header: box(".game-topbar"), sidebar: box(".side-nav"), workspace: box(".workspace"), heading: box(".workspace-head h1"), regions: box(".tc-page-regions"),
             scrollbarGutter: getComputedStyle(document.documentElement).scrollbarGutter,
             headingFont: getComputedStyle(document.querySelector(".workspace-head h1")).fontSize,
@@ -265,7 +265,10 @@ try {
         // Home is a room without page margins; it shares the header and the menu with the
         // other screens, which are compared with each other in full.
         const home = menu === "dashboard";
-        if (home) shellHome = geometry; else shellBaseline ||= geometry;
+        // On wide screens the telephone has a body around its page, so its pages are compared with each other.
+        const kind = width >= 1000 && PHONE_APPS.includes(menu) ? "phone" : "page";
+        if (home) shellHome = geometry; else shellBaselines[kind] ||= geometry;
+        const shellBaseline = shellBaselines[kind];
         if (home) { assert.ok(geometry.overflow <= 1, `${width}/${menu}: horizontal overflow`); await page.screenshot({ path: `${out}/shell-${width}-${menu}.png`, fullPage: false }); continue; }
         for (const region of ["header", "sidebar"]) for (const dimension of ["x", "width"]) assert.ok(Math.abs(geometry[region][dimension] - shellHome[region][dimension]) <= 1, `${width}/${menu}: ${region}.${dimension} differs from home`);
         for (const [region, dimensions] of Object.entries({ header: ["x", "y", "width", "height"], sidebar: ["x", "width"], workspace: ["x", "y", "width"], heading: ["x", "y"], regions: ["x", "width"] }))
@@ -401,9 +404,7 @@ try {
     recordBankMonth(loaded,"default");
     await page.evaluate(({state,key})=>localStorage.setItem(key,JSON.stringify(state)),{state:loaded,key});
     await page.reload({waitUntil:"networkidle"});await page.locator("#continue-game").click();
-    const bankNav = page.locator('.side-nav [data-view="banks"]');
-    await revealTcNavigation(page, "banks");
-    await bankNav.click();
+    await navigateTc(page, "banks");
     const restricted = page.locator('[data-credit="medium"]');
     assert.equal(await restricted.isDisabled(),true);assert.match(await restricted.getAttribute("title"),/40/);
     assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).finances.balance,key),saved.finances.balance);
@@ -508,8 +509,8 @@ try {
       assert.equal(evidenceSave.events.active.eventId,"family_late_night");
       await page.locator('[data-event-choice="truth"]').click();
     }
-    // Read the single case-evidence summary on Today, then return to its action screen.
-    await navigateTc(page,'dashboard');
+    // Read the single case-evidence summary among the messages, then return to its action screen.
+    await navigateTc(page,'inbox');
     assert.equal(await page.locator('[data-icra-evidence]').count(),1);
     assert.ok((await page.locator('[data-icra-evidence]').innerText()).includes(["Dosya delili","Case evidence","Dokumentacja sprawy"][["tr","en","pl"].indexOf(language)]));
     await navigateTc(page,'decisions'); await openTcFolds(page);
@@ -576,9 +577,7 @@ try {
       localStorage.setItem("tariklab.language",language);localStorage.setItem("work-recovery-fixture","1");
     },{state,key,origin,language});
     await page.goto(url,{waitUntil:"networkidle"});await page.locator("#continue-game").click();
-    const body=page.locator('.side-nav [data-view="body"]');
-    await revealTcNavigation(page, "body");
-    await body.click();await page.locator('.tc-body-actions [data-decision="body-care"]').click();
+    await navigateTc(page, "body");await page.locator('.tc-body-actions [data-decision="body-care"]').click();
     const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
     assert.equal(saved.finances.balance,9700);assert.equal(saved.body.workRecovery.untilWeek,saved.body.workRecovery.startWeek+2);
     assert.equal(saved.meta.saveVersion,6);
@@ -591,7 +590,7 @@ try {
     const settled=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
     assert.equal(settled.events.active,null);assert.equal(settled.finances.balance,9450);
     await page.reload({waitUntil:"networkidle"});await page.locator("#continue-game").click();
-    await revealTcNavigation(page, "body");await body.click();
+    await navigateTc(page, "body");
     const copy=["Bu bir oyun toparlanma planıdır.","This is a game recovery plan.","To model regeneracji w grze."][["tr","en","pl"].indexOf(language)];
     assert.ok((await page.locator(".workspace").innerText()).includes(copy));
     const reloaded=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
@@ -607,9 +606,7 @@ try {
       await page.evaluate(({state,key})=>localStorage.setItem(key,JSON.stringify(state)),{state:promise,key});
       await page.reload({waitUntil:"networkidle"});await page.locator("#continue-game").click();
       if(kept){
-        const people=page.locator('.side-nav [data-view="people"]');
-        await revealTcNavigation(page, "people");
-        await people.click();await page.locator('[data-person="mehmet"]').click();
+        await navigateTc(page, "people");await page.locator('[data-person="mehmet"]').click();
         await page.locator('[data-social-action="fulfill_promise"][data-person-id="mehmet"]').click();
       } else await page.locator('[data-event-choice="acknowledge"]').click();
       const resolvedPromise=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
@@ -659,9 +656,7 @@ try {
     visibleRisk.household.homeId="studio";visibleRisk.household.location={districtId:"kadikoy",lastMoveWeek:0};
     await page.evaluate(({state,key})=>localStorage.setItem(key,JSON.stringify(state)),{state:visibleRisk,key});
     await page.reload({waitUntil:"networkidle"});await page.locator("#continue-game").click();
-    const riskHome=page.locator('.side-nav [data-view="home"]');
-    await revealTcNavigation(page, "home");
-    await riskHome.click();
+    await navigateTc(page, "home");
     await openTcFolds(page);
     const riskCopy=await page.locator('[data-location-risk]').innerText();
     assert.ok(riskCopy.includes('+2'));

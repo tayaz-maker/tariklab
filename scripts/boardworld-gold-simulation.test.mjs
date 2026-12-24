@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import {
   createGame,
   resolveAction,
@@ -37,6 +36,7 @@ import {
 } from "../public/games/tc-sim-boardworld/society-systems.mjs";
 import { travelMinutes } from "../public/games/tc-sim-boardworld/city.mjs";
 import { exportGame, importGame } from "../public/games/tc-sim-boardworld/persistence.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 const DAY = 1440;
 function fixture(at = 600, scenario = "restart") {
   const s = createGame({ scenario, seed: 2026 });
@@ -80,7 +80,7 @@ const a = (s, id) => getActions(s).find((a) => a.id === id);
 
 test("v5 to v6 upgrade preserves every stored society field without economic replay", () => {
   const envelope = JSON.parse(
-    readFileSync(new URL("./fixtures/boardworld/v5-fresh-restart.json", import.meta.url), "utf8"),
+    fixtureText("v5-fresh-restart.json"),
   );
   const old = JSON.parse(envelope.payload),
     before = structuredClone(old);

@@ -302,28 +302,14 @@ body.oyun{overflow:hidden;height:100vh;height:100dvh;background:#07050f}
 .hud{position:absolute;z-index:10;pointer-events:none}
 .hud>*{pointer-events:auto}
 .hud-tl{top:12px;left:14px;display:flex;flex-direction:column;gap:6px;padding:10px 14px;border-radius:14px;background:linear-gradient(180deg,#140d2acc,#0c0818cc);border:1px solid #3d2f6b;backdrop-filter:blur(6px)}
-.hud-tl .logo{font-size:15px;letter-spacing:.3em}
 .hgun{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
 .hgun span:first-child span{color:var(--tx3);font-weight:500}
-.hud-tl .phases{padding:2px}.hud-tl .phases i{font-size:11px;padding:3px 8px}
 .hud-tr{top:12px;right:14px}
 #stats{display:flex;gap:8px;grid-template-columns:none;margin:0}
 .hs{padding:8px 12px;border-radius:12px;background:linear-gradient(180deg,#140d2acc,#0c0818cc);border:1px solid #3d2f6b;backdrop-filter:blur(6px);min-width:96px}
 .hs b{font-size:18px;font-variant-numeric:tabular-nums}.hs small{display:block;font-size:11px;color:var(--tx3)}
 .hs span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)}
-.hs .pips{margin-top:5px}
-.hud-l{top:150px;left:14px;width:210px;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#140d2acc,#0c0818cc);border:1px solid #3d2f6b;backdrop-filter:blur(6px)}
-.hm .hml{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3);letter-spacing:.06em}
-.hm .hml b{color:var(--tx);font-size:12px;font-variant-numeric:tabular-nums}
-.hm .bar{margin-top:3px;height:6px}
-.hm.istek .bar b{background:linear-gradient(90deg,#a678ff,#f07acb,#ff5d7a)}
-.hm.istek .hml span{color:#ffc3e8;font-weight:700}
-.hm.istek.hot{animation:sicak 1.2s infinite}
-@keyframes sicak{50%{filter:drop-shadow(0 0 6px #ff5d7a)}}
-.hm.saglik .bar b{background:#6fe0a0}.hm.mood .bar b{background:#ffd36a}.hm.tol .bar b{background:#a678ff}.hm.perf .bar b{background:#7ad3f0}
-.hm small{font-size:11px;color:var(--tx3)}
 .hm.flash,.hs.flash{animation:sflash .7s}
-.halt.mini{margin-top:4px;gap:4px}.halt.mini span{font-size:10px;padding:2px 7px}
 .hud-bl{left:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;max-width:min(520px,60vw)}
 .prompt .pr{font-size:15px;font-weight:700;padding:10px 16px;border-radius:12px;background:linear-gradient(90deg,#6b45d6,#a678ff);color:#fff;box-shadow:0 6px 24px #6b45d688;animation:pulse 1.6s infinite}
 .ticker{font-size:13px;color:#d9cff2;text-shadow:0 1px 0 #0a0518,0 0 4px #0a0518,0 0 8px #0a0518;padding:4px 60px 4px 8px;margin-left:-8px;background:linear-gradient(90deg,rgba(10,5,24,.66),rgba(10,5,24,.5) 60%,rgba(10,5,24,0))}.ticker:empty{display:none}
@@ -347,24 +333,6 @@ body.oyun{overflow:hidden;height:100vh;height:100dvh;background:#07050f}
 .x{width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);color:var(--tx2)}
 .bina .hint{color:var(--tx2);font-size:14px;padding:6px 2px}
 /* telefon */
-.tel{position:absolute;z-index:25;right:14px;bottom:74px;width:min(360px,94vw);height:min(560px,72vh);border-radius:30px;padding:12px 12px 16px;background:#0c0818;border:2px solid #3d2f6b;box-shadow:0 20px 60px #000c,0 0 0 6px #17112b;transform:translateY(30px);opacity:0;pointer-events:none;transition:.25s;display:flex;flex-direction:column}
-.tel.on{transform:none;opacity:1;pointer-events:auto}
-.tel-ust{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 10px;font-weight:700}
-.tel-ust button{color:var(--tx3);font-size:16px}
-.tel-ic{flex:1;overflow:auto;padding:4px}
-.tel-ic h3{font-size:11px;letter-spacing:.16em;color:var(--tx3)}
-/* çekmece */
-.drawer{position:absolute;z-index:30;top:0;right:0;bottom:0;width:min(440px,100vw);background:linear-gradient(180deg,#140d2af7,#0b0816f7);border-left:1px solid #3d2f6b;box-shadow:-20px 0 60px #000a;transform:translateX(105%);transition:.28s;display:flex;flex-direction:column}
-.drawer.on{transform:none}
-.dr-ust{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
-.dr-ust>b{font-size:16px}
-.tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1}
-.tabs button{font-size:12px;padding:6px 10px;border-radius:999px;color:var(--tx3);border:1px solid transparent}
-.tabs button.on{background:#2b1f52;color:var(--tx);border-color:#5b3fb0}
-.dr-ic{flex:1;overflow:auto;padding:12px}
-.dr-ic section{display:none}.dr-ic section.on{display:block}
-.dr-alt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
-.dr-ic .log{max-height:none}
 /* görsel roman diyalog kutusu */
 .ov{background:linear-gradient(180deg,#0000 30%,#07050fcc 75%);backdrop-filter:none}
 .ov.mid{background:rgba(6,3,14,.72);backdrop-filter:blur(6px)}
@@ -382,9 +350,6 @@ body.oyun{overflow:hidden;height:100vh;height:100dvh;background:#07050f}
 @keyframes goz{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .sahne{font-size:11px;letter-spacing:.16em;color:var(--tx3);text-transform:uppercase;margin-bottom:12px}
 @media (max-width:860px){
-  .hud-l{top:auto;bottom:74px;left:10px;width:170px;padding:8px 10px;gap:4px}
-  .hud-l .hm:nth-child(n+4):not(.istek){display:none}
-  .hud-l .halt.mini{display:none}
   .hud-tl{top:8px;left:8px;padding:8px 10px}.hud-tl .phases{display:none}
   .hud-tr{top:8px;right:8px}.hs{min-width:0;padding:6px 9px}.hs b{font-size:15px}
   .hud-help{display:none}
@@ -439,11 +404,7 @@ body.oyun{overflow:hidden;height:100vh;height:100dvh;background:#07050f}
   .joy{display:block}
   .hud-help{display:none}
   .mob-e.on{display:block;right:22px;bottom:96px;width:74px;height:74px;border-radius:50%;font-size:24px}
-  .hud-l{display:none}
   .hud-tl{max-width:62vw}
-  .hud-tl .phases{display:none}
-  #stats .hs.en{display:none}
-  .hud-tl::after{content:'';display:none}
 }
 @media (max-width:860px){
   .hatlas{grid-template-columns:1fr}.alist{max-height:none}
@@ -455,7 +416,6 @@ body.oyun{overflow:hidden;height:100vh;height:100dvh;background:#07050f}
   .bina.on{transform:none}
   .bina .acts{grid-template-columns:1fr}
   .bina .act{padding:14px}
-  .tel{right:0;left:0;bottom:0;width:100%;height:auto;min-height:42vh;max-height:78vh;border-radius:24px 24px 0 0}
 }
 /* mobil üst şerit: istek/sağlık/mood */
 .mstrip{display:none}
@@ -482,8 +442,8 @@ body.giris .modal.vn{width:min(580px,100%);background:linear-gradient(180deg,rgb
 :root{--cv-panel:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23120c22e8%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%23120c22e8%22/%3E%3Crect%20x%3D%2210%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%23120c22e8%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%23120c22e8%22/%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%23120c22e8%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%2211%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2211%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%234a3a86%22/%3E%3Crect%20x%3D%222%22%20y%3D%2210%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%234a3a86%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%234a3a86%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%234a3a86%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%232a1f4e%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%225%22%20fill%3D%22%232a1f4e%22/%3E%3C/svg%3E");--cv-panelA:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23160f2cf2%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%23160f2cf2%22/%3E%3Crect%20x%3D%2210%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%23160f2cf2%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%23160f2cf2%22/%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%23160f2cf2%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%2211%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2211%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%238a6ae0%22/%3E%3Crect%20x%3D%222%22%20y%3D%2210%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%238a6ae0%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%238a6ae0%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%238a6ae0%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%232e2258%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%225%22%20fill%3D%22%232e2258%22/%3E%3C/svg%3E");--cv-buton:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%231a1232f0%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%231a1232f0%22/%3E%3Crect%20x%3D%2210%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%231a1232f0%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%231a1232f0%22/%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%231a1232f0%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%2211%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2211%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%235b45a8%22/%3E%3Crect%20x%3D%222%22%20y%3D%2210%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%235b45a8%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%235b45a8%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%235b45a8%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%2333275f%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%225%22%20fill%3D%22%2333275f%22/%3E%3C/svg%3E");--cv-birincil:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%237a55e0%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%237a55e0%22/%3E%3Crect%20x%3D%2210%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%237a55e0%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%237a55e0%22/%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%237a55e0%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%2211%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2211%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23c9b0ff%22/%3E%3Crect%20x%3D%222%22%20y%3D%2210%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23c9b0ff%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%23c9b0ff%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%23c9b0ff%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%239a7af0%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%225%22%20fill%3D%22%239a7af0%22/%3E%3C/svg%3E");--cv-birincilH:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%238a65f0%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%238a65f0%22/%3E%3Crect%20x%3D%2210%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%238a65f0%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%238a65f0%22/%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%238a65f0%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%2211%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2211%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23ffffff%22/%3E%3Crect%20x%3D%222%22%20y%3D%2210%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23ffffff%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%23ffffff%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%23ffffff%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%23b39aff%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%225%22%20fill%3D%22%23b39aff%22/%3E%3C/svg%3E");--cv-ikincil:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%2316102a%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%2316102a%22/%3E%3Crect%20x%3D%2210%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%2316102a%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%2316102a%22/%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%2316102a%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%2211%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2211%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%234a3a86%22/%3E%3Crect%20x%3D%222%22%20y%3D%2210%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%234a3a86%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%234a3a86%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%234a3a86%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%23241a44%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%225%22%20fill%3D%22%23241a44%22/%3E%3C/svg%3E");--cv-pembe:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23c2448e%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%23c2448e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%23c2448e%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%23c2448e%22/%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%23c2448e%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%2211%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2211%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23ffb0de%22/%3E%3Crect%20x%3D%222%22%20y%3D%2210%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23ffb0de%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%23ffb0de%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%23ffb0de%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%23e060a8%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%225%22%20fill%3D%22%23e060a8%22/%3E%3C/svg%3E");--cv-sari:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%232a2010%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%232a2010%22/%3E%3Crect%20x%3D%2210%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%232a2010%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%232a2010%22/%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%232a2010%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%2211%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2211%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23ffe7a0%22/%3E%3Crect%20x%3D%222%22%20y%3D%2210%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23ffe7a0%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%23ffe7a0%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%23ffe7a0%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%233a2e14%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%225%22%20fill%3D%22%233a2e14%22/%3E%3C/svg%3E");--cv-kart:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%231a1232%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%231a1232%22/%3E%3Crect%20x%3D%2210%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%231a1232%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%231a1232%22/%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%231a1232%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%2211%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2211%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%233d2f6b%22/%3E%3Crect%20x%3D%222%22%20y%3D%2210%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%233d2f6b%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%233d2f6b%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%233d2f6b%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%23261c48%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%225%22%20fill%3D%22%23261c48%22/%3E%3C/svg%3E");--cv-kartH:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%231d1438%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%231d1438%22/%3E%3Crect%20x%3D%2210%22%20y%3D%223%22%20width%3D%221%22%20height%3D%226%22%20fill%3D%22%231d1438%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%231d1438%22/%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%231d1438%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%2211%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2211%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23f07acb%22/%3E%3Crect%20x%3D%222%22%20y%3D%2210%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23f07acb%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%23f07acb%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%228%22%20fill%3D%22%23f07acb%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%232a1e50%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%225%22%20fill%3D%22%232a1e50%22/%3E%3C/svg%3E")}
 
 .pxf{border:8px solid transparent;border-image:var(--cv-panel) 4 fill / 8px / 0 stretch;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important}
-.hud-tl,.hud-l,.hs,.gorev .gh,.gorev .gt,.bina,.tel,.toast,.ak,.mk,.hb,.prompt .pr,.go2,.modal,.drawer .sec,.drawer .card{border:8px solid transparent!important;border-image:var(--cv-panel) 4 fill / 8px / 0 stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important}
-.hud-tl{padding:4px 8px}.hud-l{padding:4px 6px}.hs{padding:2px 6px}
+.hs,.gorev .gh,.gorev .gt,.bina,.toast,.ak,.mk,.hb,.prompt .pr,.go2,.modal{border:8px solid transparent!important;border-image:var(--cv-panel) 4 fill / 8px / 0 stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important}
+.hs{padding:2px 6px}
 .gorev .gh{border-image:var(--cv-sari) 4 fill / 8px / 0 stretch!important;padding:2px 4px}
 .gorev .gt{padding:2px 4px}@media (hover:hover) and (pointer:fine){.gorev .gt:hover{border-image:var(--cv-kartH) 4 fill / 8px / 0 stretch!important}}
 .hb{border-image:var(--cv-buton) 4 fill / 8px / 0 stretch!important;padding:0 6px;height:52px;min-width:52px}
@@ -493,7 +453,6 @@ body.giris .modal.vn{width:min(580px,100%);background:linear-gradient(180deg,rgb
 .prompt .pr{border-image:var(--cv-birincil) 4 fill / 8px / 0 stretch!important;padding:4px 10px;animation:pxnabiz 1.4s steps(2) infinite}
 @keyframes pxnabiz{50%{transform:translateY(-2px)}}
 .bina{border-image:var(--cv-panelA) 4 fill / 8px / 0 stretch!important;padding:6px}
-.tel{border-image:var(--cv-panelA) 4 fill / 8px / 0 stretch!important;padding:4px 6px 8px}
 .toast{border-image:var(--cv-panelA) 4 fill / 8px / 0 stretch!important;padding:4px 10px}
 .modal{border-image:var(--cv-panelA) 4 fill / 8px / 0 stretch!important;padding:14px}
 .modal.vn h2{border-radius:0;background:none;box-shadow:none;border:8px solid transparent;border-image:var(--cv-birincil) 4 fill / 8px / 0 stretch;padding:0 8px;margin:-40px 0 8px -8px}
@@ -503,9 +462,8 @@ body.giris .modal.vn{width:min(580px,100%);background:linear-gradient(180deg,rgb
 .ghost{border:8px solid transparent;border-image:var(--cv-ikincil) 4 fill / 8px / 0 stretch;border-radius:0;background:none;padding:3px;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;text-transform:uppercase;font-size:13px}
 @media (hover:hover) and (pointer:fine){.ghost:hover{border-image:var(--cv-panelA) 4 fill / 8px / 0 stretch;color:var(--tx)}}
 #mini{border:8px solid transparent;border-image:var(--cv-panelA) 4 / 8px / 0 stretch;border-radius:0;background:#0a0812;box-shadow:none;width:208px;height:136px;box-sizing:border-box;image-rendering:auto}
-.hud-tl .logo,.hs span,.gorev .gh b,.bina .bh b,.modal h2,.aku span,.hlej,.drawer h3{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em}
+.hs span,.gorev .gh b,.bina .bh b,.modal h2,.aku span,.hlej{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em}
 .bar,.bar b{border-radius:0!important}
-.hud-tl .phases,.hud-tl .phases i{border-radius:0}
 /* harita ve atlas */
 .modal.xwide{width:min(1220px,100%)}
 .hatlas{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
@@ -546,8 +504,6 @@ body.giris .modal.vn{width:min(580px,100%);background:linear-gradient(180deg,rgb
 .act,.tbtn{border:8px solid transparent!important;border-image:var(--cv-kart) 4 fill / 8px / 0 stretch!important;border-radius:0!important;background:none!important;padding:4px 6px!important}
 @media (hover:hover) and (pointer:fine){.act:hover:not(:disabled),.tbtn:hover{border-image:var(--cv-kartH) 4 fill / 8px / 0 stretch!important;transform:translateY(-2px)}}
 .act:disabled{opacity:.5}
-.tabs{flex-wrap:nowrap;gap:2px;min-width:0}.tabs button{border-radius:0;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;font-size:11px;letter-spacing:0;padding:6px 6px;white-space:nowrap}
-.tabs button.on{background:#2b1f52;box-shadow:0 0 0 2px #8a6ae0}
 .pill,.chip,.mchip,.halt i,.halt span{border-radius:0!important}
 .x{border-radius:0!important}
 .toast{pointer-events:none}
@@ -558,11 +514,6 @@ body.giris .modal.vn{width:min(580px,100%);background:linear-gradient(180deg,rgb
 .joy{border-radius:0;background:none;border:8px solid transparent;border-image:var(--cv-panel) 4 fill / 8px / 0 stretch}
 .joy i{border-radius:0;box-shadow:0 0 0 3px #07040e,inset 0 3px #b39aff,inset 0 -3px #4a2ea0}
 /* ---------- v10: telefon sekmeleri, banka, haber, niyet, kategori ---------- */
-.tsek{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 8px;position:sticky;top:0;z-index:2;background:#0c0818;padding-bottom:4px}
-.tsek button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;font-size:16px;color:var(--tx3);border:8px solid transparent;border-image:var(--cv-buton) 4 fill / 8px / 0 stretch;margin:-4px}
-.tsek button span{font-size:9.5px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
-.tsek button.on{color:#fff;border-image:var(--cv-birincil) 4 fill / 8px / 0 stretch}
-.tsek button i{position:absolute;top:-2px;right:2px;min-width:16px;height:16px;padding:0 4px;font-style:normal;font-size:10px;font-weight:900;line-height:16px;background:var(--pink);color:#140d26}
 .tnot{font-size:12px;color:var(--tx2);background:#1a1233;border-left:3px solid var(--vi3);padding:7px 9px;margin:4px 0 8px}
 .tacts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .tacts .act .n em{font-size:9px}
@@ -593,7 +544,7 @@ body.giris .modal.vn{width:min(580px,100%);background:linear-gradient(180deg,rgb
 .kseg button.on{color:#fff;border-image:var(--cv-birincil) 4 fill / 8px / 0 stretch}
 .kseg button i{font-style:normal;font-size:10px;margin-left:6px;opacity:.7}
 .ksub{font-size:12px;color:var(--tx3);margin:2px 0 4px}
-@media (max-width:600px){.nyl{grid-template-columns:1fr}.tsek button{font-size:14px}}
+@media (max-width:600px){.nyl{grid-template-columns:1fr}}
 .halt em .sl{padding:0!important;border:0!important;background:none!important;font-size:inherit!important;color:var(--cyan)!important;border-bottom:1px dotted currentColor!important}
 /* v10.1: piksel portreler ve piksel Ses */
 img.pt.pxp{image-rendering:pixelated;image-rendering:crisp-edges;border-radius:0!important;background:#140d26;box-shadow:0 0 0 2px #140d26,0 0 0 3px var(--r,#3d2f6b);flex:none}
@@ -763,7 +714,6 @@ details.yg p{margin:0;padding:6px 12px 8px;font-size:13.5px}
   .gorev .gtog b{color:#ffd36a;margin-left:2px}
   .gorev:not(.acik)>.gh,.gorev:not(.acik)>.gt{display:none}
   .gorev .rehber{max-width:56vw}
-  .hud-tl .clock span{display:none}
 }
 
 /* ================= v15: tam ekran piksel sahne ================= */
@@ -822,7 +772,6 @@ body.giris .ov.sah .modal{width:min(620px,100%);background:linear-gradient(180de
 @media (max-width:400px){.gifk .gmenu>*{padding-left:2px;padding-right:2px;letter-spacing:0;font-size:12.5px}}
 /* yatay telefon: resim solda, düğmeler sağda */
 @media (max-height:480px) and (orientation:landscape){.kartw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}.kartw img{width:auto;height:calc(100vh - 84px);height:calc((100dvh - var(--ust) - var(--alt)) - 84px);margin:0}.kartw .kipucu{margin:4px 0}}
-@media (max-width:600px){.dr-ust>b{display:none}}
 .gmenu .genis{grid-column:1/-1}@media (min-width:641px){.end.title .gmenu{grid-template-columns:repeat(3,1fr)}}
 .alb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}@media (max-width:760px){.alb{grid-template-columns:1fr 1fr}}
 .gk{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;padding:6px;background:#150d2b;border:1px solid #3a2a66;color:var(--tx)}.gk canvas{width:100%;height:auto;display:block;image-rendering:pixelated;margin-bottom:6px}.gk b{display:block;font-size:13px}.gk small{display:block;font-size:11px;color:var(--tx3);line-height:1.35;margin-top:2px}.gk.kapali{opacity:.75;cursor:default}
@@ -921,24 +870,12 @@ body.giris .ov.sah .modal:has(.kapi){max-height:74vh}
 /* ================= v15.1: derli toplu ekran ================= */
 .vig{position:absolute;z-index:5}
 .hud-tl{padding:0!important;border:0!important;border-image:none!important;gap:5px!important;top:8px;left:8px}
-.hust,.hud-tl .hud-l{border:8px solid transparent;border-image:var(--cv-panel) 4 fill / 8px / 0 stretch;padding:0 5px}
-.hud-tl .hud-l{position:static!important;width:auto!important;gap:4px;border-radius:0;background:none!important;backdrop-filter:none;pointer-events:auto}
-.hust{display:flex;flex-direction:column;gap:2px}
-.hust .clock{display:flex;align-items:baseline;gap:8px;flex-wrap:nowrap;white-space:nowrap}.hust .clock b{font-size:18px}.hust .clock span{font-size:12.5px;color:#cfc4ee}.hud-tl .clock .hg{display:inline!important}
-.hust .hgun{justify-content:space-between}.hust .mchip span{padding:2px 8px}.hust .mchip{margin:0}
 .hgun span:first-child span{color:#a99fc8}
-.hs span,.hm .hml{color:#b6abd4}
+
 .hud-help{display:none!important}
-#stats .hs.en{display:flex;align-items:center;gap:8px}#stats .hs.en .pips{margin:0}
 .rehber .rh b em{font-style:normal;color:#ffd36a;margin-left:4px}
 .prompt .pr{cursor:pointer}
 @media (min-width:861px) and (pointer:fine){
-  .hud-tl{width:228px;max-width:228px!important}
-  .hud-tl .mstrip{display:none!important}
-  .hm{display:grid;grid-template-columns:70px 1fr minmax(26px,auto);align-items:center;column-gap:7px}
-  .hm .hml{display:contents}.hm .hml span{order:1;font-size:11.5px;letter-spacing:.02em}.hm .bar{order:2;margin:0;height:8px}.hm .hml b{order:3;text-align:right;font-size:12.5px}
-  .hm.stok .hml span{grid-column:1 / 3}.hm>small{order:4;grid-column:1 / 4}
-  .halt.mini{margin-top:2px}
   .hud-tr{top:8px;right:8px;gap:6px}
   #stats{gap:6px}
   .hs{min-width:0;padding:0 5px}.hs b{font-size:17px}
@@ -960,11 +897,9 @@ body.giris .ov.sah .modal:has(.kapi){max-height:74vh}
   #mini{width:168px;height:110px}.gorev{width:168px}
 }
 @media (max-width:860px),(pointer:coarse){
-  .hud-tl .hud-l{display:none!important}
   .hud-tl .mstrip{display:grid!important;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:3px}
   .hud-tl .mstrip span{font-size:10px;color:#b6abd4;display:flex;justify-content:space-between}
   .hud-tl .mstrip .bar{height:5px;margin-top:2px}
-  #stats .hs.en{display:none}
 }
 /* dokunmatikte tek düğme: ne yapacağını ve nereye olduğunu kendi söyler */
 @media (pointer:coarse){
@@ -982,9 +917,9 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 /* aşağı çekince sayfa yenilenmez; pencere sonuna gelince arkadaki sayfa oynamaz.
    İçteki kutular (.chat, .alist, .log) bilerek yok: kural onlara da konursa parmak balonun üstündeyken pencere kaymaz */
 html,body{overscroll-behavior:none}
-.modal,.bina,.bina.icmekan .icsag,.tel-ic,.dr-ic{overscroll-behavior:contain}
+.modal,.bina,.bina.icmekan .icsag,.tel-ic,.saatic{overscroll-behavior:contain}
 /* çift dokunuş beklemesi yok; uzun basınca düğme yazısı seçilmez. Metinler seçilebilir kalır */
-button,a,summary,label,#mini,.ov,.bina,.tel,.drawer{touch-action:manipulation}
+button,a,summary,label,#mini,.ov,.bina,.tel,.saatb{touch-action:manipulation}
 button,summary,.ksw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* basılınca bir nokta aşağı iner ve parlar: parmak değdiği an, bırakınca değil */
 button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{filter:brightness(1.35);translate:0 1px;transition:none}
@@ -998,11 +933,11 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
 :root{--ust:env(safe-area-inset-top,0px);--sag:env(safe-area-inset-right,0px);--alt:env(safe-area-inset-bottom,0px);--sol:env(safe-area-inset-left,0px)}
 .hud-tl{margin:var(--ust) 0 0 var(--sol)}.hud-tr{margin:var(--ust) var(--sag) 0 0}.hud-bl,.joy{margin:0 0 var(--alt) var(--sol)}.hud-br,.mob-e{margin:0 var(--sag) var(--alt) 0}
 .ov{border:0 solid transparent;border-width:var(--ust) var(--sag) var(--alt) var(--sol)}
-.bina{padding-left:calc(6px + var(--sol));padding-right:calc(6px + var(--sag));padding-bottom:calc(6px + var(--alt))}.tel{padding-left:calc(6px + var(--sol));padding-right:calc(6px + var(--sag));padding-bottom:calc(8px + var(--alt))}
-.drawer{padding:var(--ust) var(--sag) var(--alt) 0}@media (min-width:641px){.toast{margin-top:var(--ust)}}
+.bina{padding-left:calc(6px + var(--sol));padding-right:calc(6px + var(--sag));padding-bottom:calc(6px + var(--alt))}
+@media (min-width:641px){.toast{margin-top:var(--ust)}}
 /* 351-400 piksel telefonlar: alt çubuk ekranın kenarına yapışmaz, "Günü bitir" tek satırda kalır */
 @media (min-width:351px) and (max-width:400px){.hud-br{right:8px;gap:5px}.hud-br .hb{padding:0 4px}.hud-br .hb.wide{white-space:nowrap;letter-spacing:0}}
-@media (min-width:351px) and (max-width:374px){.hud-br .hb{min-width:48px}.hud-br .hb.wide{font-size:12px}}
+@media (min-width:351px) and (max-width:374px){.hud-br .hb.wide{font-size:12px}}
 
 /* ---- v15.5: telefonun gerçekten gören alanı (Safari çubukları ve portal başlığı düşünce 390x630 dolayı) ---- */
 /* altında devamı olan pencere: kenarda solma ve ok; en alta inince kaybolur */
@@ -1035,3 +970,119 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
   #mini{display:none!important}
   .ov.duel .mg.dl .sub{display:none}
 }
+
+/* ================= v16: telefon ve akıllı saat ================= */
+:root{--cv-saat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%223%22%20y%3D%220%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%225%22%20height%3D%221%22%20fill%3D%22%23d9d3ea%22/%3E%3Crect%20x%3D%228%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238d86a8%22/%3E%3Crect%20x%3D%229%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9d3ea%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%2307050f%22/%3E%3Crect%20x%3D%229%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238d86a8%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9d3ea%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307050f%22/%3E%3Crect%20x%3D%2210%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238d86a8%22/%3E%3Crect%20x%3D%2211%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9d3ea%22/%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307050f%22/%3E%3Crect%20x%3D%2210%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9d3ea%22/%3E%3Crect%20x%3D%2211%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9d3ea%22/%3E%3Crect%20x%3D%222%22%20y%3D%225%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307050f%22/%3E%3Crect%20x%3D%2210%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23d9d3ea%22/%3E%3Crect%20x%3D%2211%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238d86a8%22/%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307050f%22/%3E%3Crect%20x%3D%2210%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238d86a8%22/%3E%3Crect%20x%3D%2211%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238d86a8%22/%3E%3Crect%20x%3D%222%22%20y%3D%227%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307050f%22/%3E%3Crect%20x%3D%2210%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238d86a8%22/%3E%3Crect%20x%3D%2211%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238d86a8%22/%3E%3Crect%20x%3D%222%22%20y%3D%228%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%2307050f%22/%3E%3Crect%20x%3D%2210%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238d86a8%22/%3E%3Crect%20x%3D%2211%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238d86a8%22/%3E%3Crect%20x%3D%223%22%20y%3D%229%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%2307050f%22/%3E%3Crect%20x%3D%229%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%238d86a8%22/%3E%3Crect%20x%3D%2210%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%238d86a8%22/%3E%3Crect%20x%3D%229%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%223%22%20y%3D%2211%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3C/svg%3E");--cv-tel:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%223%22%20y%3D%220%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%225%22%20height%3D%221%22%20fill%3D%22%236d62a0%22/%3E%3Crect%20x%3D%228%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233b3164%22/%3E%3Crect%20x%3D%229%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%236d62a0%22/%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%230c0818%22/%3E%3Crect%20x%3D%229%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233b3164%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%236d62a0%22/%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%230c0818%22/%3E%3Crect%20x%3D%2210%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233b3164%22/%3E%3Crect%20x%3D%2211%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%236d62a0%22/%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%230c0818%22/%3E%3Crect%20x%3D%2210%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%236d62a0%22/%3E%3Crect%20x%3D%2211%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%236d62a0%22/%3E%3Crect%20x%3D%222%22%20y%3D%225%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%230c0818%22/%3E%3Crect%20x%3D%2210%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%236d62a0%22/%3E%3Crect%20x%3D%2211%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233b3164%22/%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%230c0818%22/%3E%3Crect%20x%3D%2210%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233b3164%22/%3E%3Crect%20x%3D%2211%22%20y%3D%226%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233b3164%22/%3E%3Crect%20x%3D%222%22%20y%3D%227%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%230c0818%22/%3E%3Crect%20x%3D%2210%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233b3164%22/%3E%3Crect%20x%3D%2211%22%20y%3D%227%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%220%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233b3164%22/%3E%3Crect%20x%3D%222%22%20y%3D%228%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%230c0818%22/%3E%3Crect%20x%3D%2210%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233b3164%22/%3E%3Crect%20x%3D%2211%22%20y%3D%228%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%221%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233b3164%22/%3E%3Crect%20x%3D%223%22%20y%3D%229%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%230c0818%22/%3E%3Crect%20x%3D%229%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%233b3164%22/%3E%3Crect%20x%3D%2210%22%20y%3D%229%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%222%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%233b3164%22/%3E%3Crect%20x%3D%229%22%20y%3D%2210%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3Crect%20x%3D%223%22%20y%3D%2211%22%20width%3D%226%22%20height%3D%221%22%20fill%3D%22%2307040e%22/%3E%3C/svg%3E");--vurus:.8s}
+/* --- kolundaki saat: ekranın üstünden sarkan kayış, kasa, sağda düğme --- */
+.hud-tl{top:0;left:8px;z-index:11;background:none!important;backdrop-filter:none!important}body.saatacik .saat{visibility:hidden}
+.saat{display:block;width:192px;padding:0;text-align:left;color:#efe6ff}
+.kayis{position:relative;display:block;width:58%;height:12px;margin:0 auto -4px;background:repeating-linear-gradient(0deg,#5b3bc4 0 4px,#4a2ea0 4px 6px);box-shadow:inset 4px 0 #7b55e0,inset -4px 0 #35207a,0 0 0 2px #07040e}
+.kayis.alt{margin:-4px auto 0}
+.skasa{position:relative;z-index:1;display:block;padding:0 4px 1px;border:8px solid transparent;border-image:var(--cv-saat) 4 fill / 8px / 0 stretch}
+.skasa::after{content:'';position:absolute;right:-13px;top:26px;width:5px;height:20px;background:#a9a2c4;box-shadow:0 0 0 2px #07040e,inset 0 4px #dcd6ec}
+.saat .s1,.saat .s2{display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap}
+#clock{font:800 23px/1.15 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
+.snab{display:flex;align-items:center;gap:4px;color:#ff8aa0}.snab b{min-width:26px;font-size:16px;text-align:right;color:#ffd5de;font-variant-numeric:tabular-nums}
+.skalp{font-style:normal;color:#ff5d7a;animation:vurus var(--vurus) steps(4) infinite}
+@keyframes vurus{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.35)}35%{transform:scale(1.1)}}
+.saat .s2{font-size:12px;color:#cfc4ee;min-height:19px}.saat .s2 i{font-style:normal}.saat #day{font-weight:700;color:#fff}.saat #day span{color:#a99fc8;font-weight:500}
+.saat .mchip{margin:0}.saat .mchip span{padding:1px 7px;font-size:11.5px}
+#ekg{width:62px;height:13px;image-rendering:pixelated}
+.saat .mstrip{display:grid!important;grid-template-columns:1fr 1fr;gap:2px 10px;margin:3px 0 0}
+.saat .mstrip div{min-width:0}.saat .mstrip span{display:flex;justify-content:space-between;font-size:10.5px;line-height:1.3;color:#b6abd4}.saat .mstrip span b{color:#fff}
+.saat .mstrip .bar{height:5px;margin:1px 0 0}.saat .mstrip .pips{gap:3px;margin:1px 0 0}.saat .mstrip .pips i{width:auto;flex:1;max-width:14px;height:6px;border-radius:0}
+.suy{position:absolute;z-index:2;left:-13px;top:-10px;display:none;width:19px;height:19px;font:900 13px/19px system-ui;text-align:center;background:#ffb547;color:#140d26;box-shadow:0 0 0 2px #07040e}
+.suy.on{display:block}.suy.kotu{background:#ff5d7a;color:#fff;animation:pxnabiz 1s steps(2) infinite}
+@media (hover:hover) and (pointer:fine){.saat:hover .skasa,.telb:hover{filter:brightness(1.15)}}
+@media (max-width:640px){.saat{width:184px}.hud-tl{max-width:none!important}}
+@media (max-width:340px){.hud-tl .saat{width:150px}#clock{font-size:20px}.saat .mstrip{gap:2px 7px}#stats .hs{padding:0 3px}#stats .hs b{font-size:14px}}
+@media (max-width:374px){.saat{width:168px}.gorev .gtog{padding:3px 4px;font-size:11.5px}}
+/* kısa telefon: hava satırı ve alt kayış gider, bina tabelası açıkta kalır */
+@media (max-width:640px) and (max-height:700px),(max-height:480px){.saat .hv{display:none!important}.saat .kayis{height:8px}.saat .kayis.alt{display:none}}
+@media (prefers-reduced-motion:reduce){.skalp,.suy.kotu{animation:none}}
+/* --- büyütülmüş saat --- */
+.saatb{position:absolute;z-index:26;left:8px;top:0;width:min(344px,calc(100vw - 16px));visibility:hidden;opacity:0;transform:translateY(-24px);transition:transform .2s,opacity .2s,visibility 0s .2s;margin:var(--ust) 0 0 var(--sol)}
+.saatb:not(.on),.tel:not(.on){pointer-events:none}
+.saatb.on{visibility:visible;opacity:1;transform:none;transition:transform .2s,opacity .2s}
+.saatb .kayis{height:18px}.saatb .skasa{padding:0 4px 4px}.saatb .skasa::after{top:54px;height:34px}
+.ssek{display:flex;gap:4px;align-items:center;margin-bottom:6px}.ssek button{flex:1;min-width:0;min-height:44px;font-size:15px;color:#b6abd4;background:#171029;box-shadow:inset 0 0 0 2px #2e2350}.ssek button span{display:block;font-size:11px}
+.ssek button.on{color:#fff;background:#3b2a7a;box-shadow:inset 0 0 0 2px #a678ff}.ssek .x{flex:0 0 44px;height:44px;border:0}
+.saatic{max-height:calc(100vh - 150px);max-height:calc((100dvh - var(--ust) - var(--alt)) - 150px);overflow:auto;padding:0 2px}
+.snb{display:flex;align-items:baseline;justify-content:center;gap:8px}.snb .skalp{font-size:26px}.snb b{font:800 50px/1 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}.snb small{color:#b6abd4;font-size:12px}
+#ekgb{display:block;width:100%;height:auto;margin:6px 0;image-rendering:pixelated;background:#0f0a20;box-shadow:inset 0 0 0 2px #2a1d40}
+.sden{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0 8px}.sden div{padding:7px 4px;text-align:center;background:#171029;box-shadow:inset 0 0 0 2px #2e2350}
+.sden b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.sden b small{font-size:11px;font-weight:600}.sden span{font-size:11px;color:#b6abd4}
+.scub{display:grid;grid-template-columns:62px minmax(0,1fr) 28px;align-items:center;gap:7px;margin:5px 0;font-size:12.5px;color:#b6abd4}.scub .bar{height:8px;margin:0;overflow:visible}.scub>b{text-align:right;color:#fff}
+.sacik{margin:6px 0;font-size:12.5px;line-height:1.4;color:#b6abd4}.saatic .halt{margin:8px 0}
+.snef{position:relative;display:grid;place-items:center;height:172px}.snef i{position:absolute;width:148px;height:148px;transform:scale(.36);background:radial-gradient(#7ad3f0 0 30%,#3f7fb8 31% 62%,#234a7a 63%);clip-path:polygon(30% 0,70% 0,70% 6%,84% 6%,84% 16%,94% 16%,94% 30%,100% 30%,100% 70%,94% 70%,94% 84%,84% 84%,84% 94%,70% 94%,70% 100%,30% 100%,30% 94%,16% 94%,16% 84%,6% 84%,6% 70%,0 70%,0 30%,6% 30%,6% 16%,16% 16%,16% 6%,30% 6%)}
+.snef i.al{transform:scale(1);transition:transform 3s ease-in-out}.snef i.tut{transform:scale(1)}.snef i.ver{transform:scale(.36);transition:transform 4s ease-in-out}
+.snef b{position:relative;font-size:19px;text-shadow:0 2px 0 #07040e,0 0 6px #07040e}
+/* --- telefon --- */
+.tel{position:absolute;z-index:25;right:8px;bottom:70px;width:372px;height:min(656px,calc(100vh - 82px));height:min(656px,calc((100dvh - var(--ust) - var(--alt)) - 82px));display:flex;flex-direction:column;padding:0 3px 2px;border:8px solid transparent;border-image:var(--cv-tel) 4 fill / 8px / 0 stretch;margin:0 var(--sag) var(--alt) 0;visibility:hidden;opacity:0;transform:translateY(40px);transition:transform .22s,opacity .22s,visibility 0s .22s}
+.tel.on{visibility:visible;opacity:1;transform:none;transition:transform .22s,opacity .22s}
+.tel-ust{display:flex;justify-content:space-between;align-items:center;padding:0 6px 3px;font-size:12px;color:#d8cef2}.tkam{width:42px;height:7px;background:#07040e;box-shadow:inset 0 0 0 1px #2e2350}.tsin{font-size:10.5px;color:#a99fc8}
+.tel-bas{display:flex;align-items:center;gap:8px;padding:0 0 6px;border-bottom:2px solid #2e2350}.tel-bas>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.tel-bas button{flex:none;width:44px;height:40px;font-size:17px;color:#d8cef2;background:#1b1333;border:0;box-shadow:inset 0 0 0 2px #3d2f6b}
+.tel[data-app=ana] .tel-bas{border:0;padding:0;height:0}.tel[data-app=ana] .tel-bas>*:not(.x){display:none}.tel[data-app=ana] .tel-bas .x{position:absolute;z-index:3;right:6px;top:22px;background:#140d26cc}
+.tel-ic{flex:1;min-height:0;overflow:auto;padding:8px 4px}
+.tel[data-app=ana] .tel-ic{padding:0;background:var(--duvar) center bottom / cover no-repeat;image-rendering:pixelated}
+.tel-ic h3{margin:14px 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#b6abd4}
+.tel-ic>section{display:none}.tel-ic>section.on{display:block}
+.tel-ic .card{padding:10px 2px;margin:6px 0 0;border:0;border-radius:0;background:none}.tel-ic .card h3{margin:0 0 8px}.tel-ic .ses li span:first-child{white-space:normal}.tel-ic .log{max-height:none}
+.tel-alt{display:flex;justify-content:center;padding-top:3px}.tel-alt button{width:120px;height:30px;display:grid;place-items:center}.tel-alt i{width:86px;height:6px;background:#8a7ab8;box-shadow:0 0 0 2px #07040e}
+.tel[data-app=ana] #phone{height:100%}
+.tana{min-height:100%;display:flex;flex-direction:column;padding:12px 10px 10px}
+.tsaat{text-align:center;text-shadow:0 2px 0 #120a2c;margin:0 0 12px}.tsaat b{display:block;font:800 42px/1.05 ui-monospace,Menlo,Consolas,monospace}.tsaat span{font-size:13px;color:#f0e6ff}
+.tbil{display:block;width:100%;min-height:44px;margin:0 0 12px;padding:7px 11px;text-align:left;background:#140d26e6;box-shadow:inset 0 0 0 2px #6b4fae}.tbil b{display:block;font-size:13.5px}.tbil small{font-size:12px;color:#cfc4ee}.tbil.gen{margin:0 0 8px;background:#1b1333}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 2px;margin-top:auto}
+.tapp{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:2px 0}
+.tapp>span{max-width:100%;font-size:11.5px;font-weight:600;line-height:1.2;color:#fff;text-shadow:0 1px 0 #120a2c,0 0 4px #120a2c;white-space:nowrap}
+.tik{display:grid;place-items:center;width:54px;height:54px;background:linear-gradient(#fff3 0 3px,#0000 3px calc(100% - 4px),#0005 calc(100% - 4px)),var(--k);clip-path:polygon(6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px),0 6px,3px 6px,3px 3px,6px 3px)}
+.tik img{width:36px;height:36px;image-rendering:pixelated}
+.tapp em{position:absolute;top:-3px;left:calc(50% + 16px);min-width:20px;height:20px;padding:0 5px;font:900 12px/20px system-ui;text-align:center;background:var(--pink);color:#140d26;box-shadow:0 0 0 2px #140d26}
+.tkisi{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:7px 6px;text-align:left;border-bottom:1px solid #2a2050}.tkisi>span{flex:1;min-width:0;display:block}.tkisi b{display:block;font-size:14px}.tkisi small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#b6abd4}
+.tkisi>i{flex:none;font-style:normal;font-size:11px;color:#a99fc8}.tkisi .bar{display:block;height:4px;margin:4px 0 0;max-width:150px}.tkisi .bar .bag{background:var(--pink)}.tkisi .badge{flex:none;font-style:normal;font-size:11px}
+@media (hover:hover) and (pointer:fine){.tkisi:hover,.ty:hover:not(:disabled){background:#1f1640}.tapp:hover .tik{filter:brightness(1.2)}}
+.tbos{padding:10px 2px;font-size:13px;color:#a99fc8}.person.tek{padding:0 0 4px}
+.msg.gid .me{margin-top:3px;padding:6px 9px;text-align:left;font-size:13px;color:#fff;background:#5b3bc4}.msg.gid .bub{margin-top:5px}
+.msg .yaz,.tel .msg .rep{min-height:38px;padding:7px 12px;font-size:13px;text-align:left;color:#efe6ff;background:#2b1f52;border:1px solid var(--vi3);border-radius:0}
+#telmap{display:block;width:100%;height:auto;aspect-ratio:8/5;margin:0 0 6px;cursor:crosshair;image-rendering:pixelated;box-shadow:0 0 0 2px #3d2f6b}
+.tyer{display:grid;gap:2px}.tyer.iki{grid-template-columns:1fr 1fr;gap:6px}
+.ty{display:flex;align-items:center;gap:9px;min-height:48px;padding:5px 6px;text-align:left;border-bottom:1px solid #2a2050}.ty>i{flex:none;width:24px;font-style:normal;font-size:18px;text-align:center}.ty>span{flex:1;min-width:0}.ty b{display:block;font-size:13.5px}.ty small{display:block;font-size:12px;line-height:1.35;color:#b6abd4}.ty u{margin-left:4px;padding:0 5px;font-size:10.5px;text-decoration:none;background:#ffd36a;color:#140d26}
+.tyer.iki .ty{border:0;background:#1b1333;box-shadow:inset 0 0 0 2px #3d2f6b}.ty .go2,.ck .go2{min-height:42px}
+.tel .bkart{padding:4px 6px}.bkart em.iyi{color:#a8f0cc;font-size:12px}.bkart.taksi b{color:#ffd36a}.bkart .yz{display:inline;font-size:12px;letter-spacing:0;text-transform:none}
+.bsat span small{display:block;font-size:11px;color:#8f84b4}.bsat{font-size:12.5px;color:#b6abd4}.bsat b{white-space:normal}.bsat.har b{white-space:nowrap}
+.tnot.kotu{border-color:#ff5d7a;color:#ffd5de}.tnot.sari{border-color:#ffb547;color:#ffe2b0}.tnot.iyi{border-color:#6fe0a0;color:#c9f3dc}
+.ck.sor{background:#2d1220}.ck .iki{display:flex;flex-direction:column;gap:2px;margin-left:auto}.go2.vaz{border-image:var(--cv-ikincil) 4 fill / 8px / 0 stretch!important}
+.tkar{display:flex;align-items:center;gap:12px;margin:2px 0 8px}.tkar b{display:block;font-size:17px;overflow-wrap:anywhere}.tkar small{color:#b6abd4}
+.tuc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.tuc .n{justify-content:center;font-size:12px;min-height:26px;align-items:center;text-align:center}
+.tayar{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px}.tayar .tbtn{display:flex;align-items:center;justify-content:center;min-height:46px;text-align:center;text-decoration:none}.tayar .tbtn b{margin-left:4px}
+.telk{display:block;width:100%;min-height:44px;margin:8px 0 0;padding:6px 10px;text-align:left;font-size:13px;color:#cfc4ee;background:#140d26;box-shadow:inset 0 0 0 2px #3d2f6b}
+/* --- boşalan oyun ekranı: sağda para ve tek düğme, altta telefon ve günü bitir --- */
+#stats .hs{min-width:0;padding:0 7px;text-align:right;color:var(--tx)}#stats .hs b{font-size:17px}
+#mini{display:none}body.minik #mini{display:block}
+.gorev{width:auto!important;max-width:min(250px,56vw);align-items:flex-end}
+.gorev .gtog{display:block;padding:3px 9px;font-size:12.5px;font-weight:700;color:var(--tx);border:8px solid transparent;border-image:var(--cv-kart) 4 fill / 8px / 0 stretch;background:none}.gorev .gtog b{color:#ffd36a;margin-left:2px}
+.gorev:not(.acik)>.gh,.gorev:not(.acik)>.gt{display:none}
+.hud-br .telb{display:flex;align-items:center;gap:8px;padding:0 10px 0 8px;font-size:14px;font-weight:700}.telb img{width:36px;height:36px;margin:-2px 0;image-rendering:pixelated}
+.hb i.yet{background:#ffd36a}
+@media (max-width:350px){.hud-br .telb{padding:0 6px;font-size:13px!important}}
+/* telefonda telefon: ekranı kaplar, arkadaki kutular çekilir */
+@media (max-width:640px){
+  .tel{left:4px;right:4px;top:4px;bottom:4px;width:auto;height:auto;margin:var(--ust) var(--sag) var(--alt) var(--sol)}
+  .saatb{left:50%;margin-left:calc(min(344px,100vw - 16px) / -2)}
+  body.telacik .hud,body.telacik .joy,body.telacik .mob-e,body.saatacik .hud,body.saatacik .joy,body.saatacik .mob-e{opacity:0;pointer-events:none}body.telacik .hud *,body.saatacik .hud *{pointer-events:none}
+}
+/* yatay telefon: uygulamalar iki sıra, saat yan yana */
+@media (max-height:480px) and (orientation:landscape){
+  .tel{right:4px;top:4px;bottom:4px;width:min(640px,calc(100vw - 8px));height:auto;margin:var(--ust) var(--sag) var(--alt) var(--sol)}
+  .tel-alt{display:none}.tel[data-app=ana] .tel-ic{background:linear-gradient(#1a0f3a,#472263)}.tgrid{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px 0}.tik{width:46px;height:46px}.tsaat{margin:0 0 6px}.tsaat b{display:inline;font-size:24px;margin-right:8px}.tana{padding:6px 8px}.tbil{margin-bottom:6px;padding:3px 11px;min-height:40px}
+  .gorev.acik{max-width:none}
+  .tyer{grid-template-columns:1fr 1fr}.tel[data-app=harita] #phone{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:0 10px;align-items:start}.tel[data-app=harita] .tyer{grid-template-columns:1fr;grid-row:1 / 3;grid-column:2}
+  .saatb{width:min(520px,calc(100vw - 16px))}.saatb .kayis{display:none}.saatb{top:4px}.saatic{max-height:calc(100vh - 86px);max-height:calc((100dvh - var(--ust) - var(--alt)) - 86px)}
+  #ekgb{height:62px}.snef{height:118px}.snef i{width:104px;height:104px}
+  body.telacik .hud,body.telacik .joy,body.telacik .mob-e,body.saatacik .hud,body.saatacik .joy,body.saatacik .mob-e{opacity:0;pointer-events:none}body.telacik .hud *,body.saatacik .hud *{pointer-events:none}
+}
+/* taksi */
+.gecis{position:fixed;inset:0;z-index:47;display:grid;place-items:center;background:#07050f;animation:gecis .18s ease-out}.gecis canvas{width:min(640px,96vw);height:auto;image-rendering:pixelated}
+@keyframes gecis{from{opacity:0}to{opacity:1}}

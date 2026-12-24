@@ -5,14 +5,15 @@ import { localizeUnderworldText } from "./expansion-underworld.mjs";
 export function localizeLivingText(text, language) {
   return localizeUnderworldText(localizeDistrictText(text, language), language);
 }
-export function renderLiving({ view, actions, actionCard, esc, language, selectedDistrict, afterMap = "" }) {
+/** part: the map and the district you stand in, the organizations of the underworld, or papers with the authorities. */
+export function renderLiving({ view, actions, actionCard, esc, language, selectedDistrict, part = "map", services = "" }) {
   if (!view.districts) return "";
   const tr = language !== "en" && language !== "pl";
   const label = (a, b, c) => (tr ? a : language === "en" ? b : c);
   const { place, districts } = view.districts;
   const here = districts.find((d) => d.id === place.districtId);
   const localActions = actions.filter((a) => /^(district:|underworld:)/.test(a.id));
-  const other = localActions.filter((a) => !/^district:(travel|visit):/.test(a.id) && !a.id.startsWith("underworld:") && !afterMap.includes(`data-action="${a.id}"`));
+  const other = localActions.filter((a) => !/^district:(travel|visit):/.test(a.id) && !a.id.startsWith("underworld:"));
   const organizationActions = localActions.filter((a) => a.id.startsWith("underworld:"));
   const essentials = actions.filter((a) => ["world:meal", "world:rest"].includes(a.id));
   const nearest = view.districts.nearestInstitution;
@@ -77,10 +78,9 @@ export function renderLiving({ view, actions, actionCard, esc, language, selecte
     [label("Malzeme stoğu", "Material stock", "Zapas materiałów"), sim.materialStock],
     [label("Hizmet gecikmesi", "Service delay", "Opóźnienie usług"), `${sim.serviceDelay} ${label("dk", "min", "min")}`],
   ])}<p class="tiny">${label("Talep ve kirada 100, şehrin başlangıç düzeyidir.", "For demand and rent, 100 is where the city started.", "Dla popytu i czynszu 100 to poziom początkowy miasta.")}</p></details>` : "";
-  // What can be done here comes first; standing, contacts and records fold away below it.
-  return renderWorldMap({view, actions, actionCard, esc, language, selectedDistrict, localize:localizeLivingText}) + afterMap
-    + `<section class="reference"><h3>${label("Bu semtte", "In this district", "W tej dzielnicy")}</h3>${sim ? `<p class="place-facts"><span>${jobs} <b>${sim.jobOpenings}</b></span> <span>${meals} <b>${sim.foodStock}</b></span></p>` : ""}${moves.length ? `<div class="action-grid">${moves.map((action) => actionCard(action)).join("")}</div>` : ""}${publicHint}${housingLink}`
-    + (membership ? `<h4>${esc(membership.name)}</h4>${facts([
+  if (part === "night") {
+    const moves = organizationActions.length ? `<div class="action-grid">${organizationActions.map((action) => actionCard(action)).join("")}</div>` : "";
+    return `<section class="reference"><h3>${label("Yerel örgütler", "Local organizations", "Lokalne organizacje")}</h3>${(membership ? `<h4>${esc(membership.name)}</h4>${facts([
       [label("Konum", "Rank", "Pozycja"), esc(localizeLivingText(membership.rank, language))],
       [label("Güven", "Trust", "Zaufanie"), membership.trust],
       [label("Sorumluluk", "Responsibility", "Odpowiedzialność"), membership.responsibility],
@@ -90,12 +90,19 @@ export function renderLiving({ view, actions, actionCard, esc, language, selecte
         [label("Son gün", "Due day", "Termin"), Math.floor(membership.task.dueAt / 1440) + 1],
         [label("Ödül", "Reward", "Nagroda"), `${membership.task.reward} TL`],
       ] : []),
-    ])}` : "")
-    + `</section><section class="reference folds">${indicators}`
+    ])}` : "")}${moves}${chapters ? fold(label("Kim nerede söz sahibi", "Who has a say where", "Kto gdzie rządzi"), `<ul>${chapters}</ul>`) : ""}</section>`;
+  }
+  if (part === "civic")
+    return `${services}${publicHint}`
+      + (cases || estateCases || publicCases ? `<section class="reference folds">` : "")
+      + (cases ? `<h4>${label("Kişisel hukuki dosyalar", "Personal legal cases", "Osobiste sprawy prawne")}</h4><ul>${cases}</ul>` : "")
+      + (estateCases ? `<h4>${label("Tereke yükümlülükleri", "Estate obligations", "Zobowiązania spadkowe")}</h4><ul>${estateCases}</ul>` : "")
+      + (publicCases ? fold(label("Kamuya açık kararlar", "Public decisions", "Jawne orzeczenia"), `<ul>${publicCases}</ul>`, caseRows.filter((c) => c.scope === "public").length) : "")
+      + (cases || estateCases || publicCases ? `</section>` : "");
+  // What can be done here comes first; figures and contacts fold away below it.
+  return renderWorldMap({view, actions, actionCard, esc, language, selectedDistrict, localize:localizeLivingText})
+    + `<section class="reference"><h3>${label("Bu semtte", "In this district", "W tej dzielnicy")}</h3>${sim ? `<p class="place-facts"><span>${jobs} <b>${sim.jobOpenings}</b></span> <span>${meals} <b>${sim.foodStock}</b></span></p>` : ""}${moves.length ? `<div class="action-grid">${moves.map((action) => actionCard(action)).join("")}</div>` : ""}${housingLink}</section>`
+    + `<section class="reference folds">${indicators}`
     + (contacts ? fold(label("Yerel ilişkiler", "Local relationships", "Lokalne relacje"), `<ul>${contacts}</ul>`) : "")
-    + (chapters || organizationActions.length ? fold(label("Yerel örgütler", "Local organizations", "Lokalne organizacje"), `<div class="action-grid">${organizationActions.map((action) => actionCard(action)).join("")}</div><ul>${chapters}</ul>`) : "")
-    + (cases ? `<h4>${label("Kişisel hukuki dosyalar", "Personal legal cases", "Osobiste sprawy prawne")}</h4><ul>${cases}</ul>` : "")
-    + (estateCases ? `<h4>${label("Tereke yükümlülükleri", "Estate obligations", "Zobowiązania spadkowe")}</h4><ul>${estateCases}</ul>` : "")
-    + (publicCases ? fold(label("Kamuya açık kararlar", "Public decisions", "Jawne orzeczenia"), `<ul>${publicCases}</ul>`, caseRows.filter((c) => c.scope === "public").length) : "")
     + `</section>`;
 }

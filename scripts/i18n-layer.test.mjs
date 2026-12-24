@@ -39,9 +39,6 @@ test("EN dictionary covers required portal and common keys", () => {
     "common.howTo",
     "common.close",
     "nw.meetingNight",
-    "devlet.reported",
-    "devlet.known",
-    "devlet.impl",
   ];
   for (const key of required) {
     assert.ok(I.EN[key], `missing EN key ${key}`);
@@ -51,7 +48,7 @@ test("EN dictionary covers required portal and common keys", () => {
 
 test("catalog EN covers every current public game slug", () => {
   const slugs = [...read("src/lib/games.ts").matchAll(/slug: "([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(slugs.length, 22);
+  assert.equal(slugs.length, 11);
   for (const slug of slugs) {
     assert.ok(I.CATALOG_EN[slug], slug);
     assert.ok(I.CATALOG_EN[slug].subtitle.length > 8, slug);
@@ -64,7 +61,7 @@ test("catalog PL covers every current public game slug without changing brands",
     assert.ok(I.CATALOG_PL[slug], slug);
     assert.ok(I.CATALOG_PL[slug].subtitle.length > 8, slug);
   }
-  for (const brand of ["HANEDANIAN", "VETO-H!", "GETT-OH!", "İHTİLÂL", "TC SIM", "TC SIM: DEVLET", "Racon Manager", "SON KÖY MANAGER"]) {
+  for (const brand of ["HANEDANIAN", "İHTİLÂL", "TC SIM", "TC SIM: Boardworld", "Racon Manager", "SON KÖY MANAGER", "FETRET 1402-1413", "SOCIAL ENGINE"]) {
     assert.ok(JSON.stringify(I.CATALOG_PL).includes(brand), brand);
   }
 });
@@ -112,20 +109,13 @@ test("language switch does not invent a gameplay save key", () => {
   assert.doesNotMatch(src, /cete-save.*language/);
 });
 
-test("Next Wave and classics load the shared i18n script", () => {
+test("the games that borrow the site dictionary load it", () => {
   for (const file of [
     "public/games/apartman/index.html",
-    "public/games/son-100-gun/index.html",
-    "public/games/kayip-telefon/index.html",
-    "public/games/tc-sim-devlet/index.html",
-    "public/games/amiral-batti/index.html",
-    "public/games/labirent/index.html",
-    "public/games/peg-solitaire/index.html",
-    "public/games/satranc/index.html",
+    "public/games/son-kasaba/index.html",
     "public/games/tc-sim/index.html",
     "public/games/racon/index.html",
     "public/games/hanedan/legacy.html",
-    "public/games/bukucu/index.html",
     "public/credits.html",
   ]) {
     assert.match(read(file), /\/i18n\/tlab-i18n\.js/, file);
@@ -179,34 +169,6 @@ test("service worker versions i18n assets", () => {
   assert.match(sw, /\/i18n\/deep-en\.js/);
   assert.match(sw, /\/i18n\/deep-en-final\.js/);
   assert.match(sw, /\/i18n\//);
-});
-
-test("Son 100 Gün still has 18 scenario names for EN phrase coverage", () => {
-  const data = read("public/games/next-wave/son100-data.js");
-  const names = [
-    "Borç toparlanması",
-    "Aile bakımı",
-    "İş penceresi",
-    "Beden hesabı",
-    "Taşınma",
-    "İlişki onarımı",
-    "Yalnızlık / çevre",
-    "İşsiz toparlanma",
-    "Tezgâh denemesi",
-    "Sınav / başvuru",
-    "Düğün yükü",
-    "Aile borcu",
-    "Kira krizi",
-    "Bakım nöbeti",
-    "Tükenmişlik",
-    "Yeni şehir",
-    "Tebliğ / itiraz",
-    "Yan iş / proje",
-  ];
-  for (const name of names) {
-    assert.ok(data.includes(name), name);
-    assert.equal(I.PHRASE[name] && I.PHRASE[name].length > 2, true, `EN phrase for ${name}`);
-  }
 });
 
 test("i18n files exist on disk", () => {

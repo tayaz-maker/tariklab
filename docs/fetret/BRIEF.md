@@ -80,7 +80,7 @@ FETRET şu an çalışan ama basit bir prototip. Hedef: Paradox tarzı bir büy�
 - **Commit mesajları ve PR açıklamaları İngilizce** olacak. İş küçük, birleştirilebilir PR'lara bölünecek.
 - Birleştirme ve yayın: Kullanıcı "birleştir ve yayınla" derse ya da planı onaylarsa PR birleştirilir ve yayınlanır. Aksi halde PR açık kalır. `main`'e birleşince Cloudflare otomatik yayınlar. Ardından `cloudflare-production.yml` iş akışı `expected_sha` ile elle tetiklenir ve canlı site doğrulanır (tariklab.com/oyna/fetret).
 - **Testler açık onay olmadan atlanmaz ve devre dışı bırakılmaz.** Test edilmemiş iş "bitti" sayılmaz. Her aşama ölçülebilir kabul kriterleriyle biter.
-- Hash'i testlerle sabitlenmiş dosyalarda (örneğin `archives/legacy-games-b-2026-10-22/manifest.json`) gerekirse yalnızca `protectedFiles` güncellenir. Arşiv üyesi kayıtlarına dokunulmaz.
+- Hash'i testlerle sabitlenmiş dosyalarda (`scripts/pinned-files.json`) özet yenilenir: `node scripts/pinned-files.mjs --write`.
 - **Dokunulmayacaklar:** portal ana sayfası, diğer oyunlar. Cloudflare altyapısı korunur: yeni Worker açılmaz, Vercel tarafında değişiklik yapılmaz. Hiçbir yere şifre yazılmaz.
 - Yeni dosyaları repo yapısına uygun yere koy; mevcut kod stiline uy.
 

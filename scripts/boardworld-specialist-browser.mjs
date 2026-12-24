@@ -5,7 +5,7 @@ import {mkdirSync, writeFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {chromium} from "playwright";
 import {createStaticGameServer} from "./static-game-server.mjs";
-import {openBoardworldTab, revealBoardworldControl} from "./boardworld-browser-navigation.mjs";
+import {openBoardworldTab, revealBoardworldControl, boardworldPagesFor } from "./boardworld-browser-navigation.mjs";
 import {getActions, loadExpansionRuntime} from "../public/games/tc-sim-boardworld/engine.mjs";
 
 await loadExpansionRuntime();
@@ -60,7 +60,7 @@ function choose(s) {
 async function findVisible(id) {
   const locator = page.locator(`[data-action="${id}"]`);
   const tabs = /^(district:|world:|institution:)/.test(id)
-    ? ["expansion-world", "study", "work", "life"] : ["life", "plan"];
+    ? [...boardworldPagesFor(id), "study", "work", "life"] : ["life", "plan"];
   for (const tab of [null, ...tabs]) {
     if (tab) await openBoardworldTab(page, tab);
     for (const button of await locator.all()) {

@@ -34,6 +34,7 @@ import {
   LEGACY_V4_BACKUP_KEY,
   ORIGINAL_V4_BACKUP_KEY,
 } from "../public/games/tc-sim-boardworld/persistence.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 const storage = () => {
   const map = new Map([["tariklab::tc-sim:1", "legacy-do-not-touch"]]);
   return { map, getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
@@ -180,8 +181,7 @@ const fixtureFiles = [
   "v1-fresh-restart.json",
   "v1-progressed-restart-day46.json",
 ];
-const legacyFile = (file = fixtureFiles[3]) =>
-  readFileSync(new URL(`./fixtures/boardworld/${file}`, import.meta.url), "utf8");
+const legacyFile = (file = fixtureFiles[3]) => fixtureText(file);
 const originalState = (text) => JSON.parse(JSON.parse(text).payload);
 const legacyFields = (state) => {
   const result = structuredClone(state);
@@ -265,9 +265,7 @@ test("new exports and canonical slots use version 6 while old compatibility keys
 });
 
 test("frozen 1.0 persistence keeps its original writer, parser and checksum bytes", () => {
-  const provenance = JSON.parse(
-    readFileSync(new URL("./fixtures/boardworld/v1-provenance.json", import.meta.url), "utf8"),
-  );
+  const provenance = JSON.parse(fixtureText("v1-provenance.json"));
   const source = readFileSync(
     new URL("./fixtures/boardworld/v1-persistence.mjs", import.meta.url),
     "utf8",

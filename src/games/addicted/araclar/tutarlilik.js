@@ -5,7 +5,7 @@ const N = +process.argv[2] || 60;
 const KURAL = [
   // [ad, durum, aranan, sorun sayılmayan]
   ['Deniz gitti', (s) => s.partnerGitti, /Deniz/, /Deniz de gitti|Deniz giderken|Deniz'in kupası|Deniz'le bir fotoğraf|On iki sayfa/],
-  ['Kaan öldü', (s) => s.kaanOldu, /Kaan/, /Kaan'ın (annesi|numarası|eski numarası)|son giden mesaj|On iki sayfa/],
+  ['Kaan öldü', (s) => s.kaanOldu, /Kaan/, /Kaan'ın (annesi|numarası|eski numarası|mezarı)|son giden mesaj|On iki sayfa/],
   ['bakkal kapandı', (s) => s.bakkalKapali, /Nuri/, /Nuri amca kutuyu|son kez kepengin|On iki sayfa/],
   ['iş yok', (s) => !s.isVar, /Selin Hanım|Emre\b|patron|mesai(ye|den|de|n)\b|Toplantıdaydım|[Oo]fisten çıktık|aynı ofis|performans −|maaşla|Sunum geçti|sabah toplantısı/, /On iki sayfa/],
   ['hiç işi olmadı', (s) => !s.isVar && !s.isCikis, /[Ee]ski iş yeri|gidecek bir ofis|İşten çıkarıldın/, /xxxx/],
@@ -45,6 +45,10 @@ for (const md of Object.keys(A.IC.MADDELER)) for (let t = 1; t <= N; t++) {
     if (r() < 0.1) bak(s, A.sabahKullan(s), 'sabah kullanımı');
     A.gunBasla(s); mesajlar();
     for (const y of ['bakkal', 'online']) for (const u of A.urunler(s, y)) if (!u.alinamaz && r() < 0.1) { bak(s, A.satinAl(s, u.id), 'alışveriş'); if (r() < 0.7) bak(s, A.esyaKullan(s, u.id), 'eşya ' + u.id); }
+    // telefon: yazılan mesajlar, eşyalar, taksi, skuter ve saatin uyarıları da okunur
+    for (const k of ['partner', 'aile', 'kaan', 'sponsor', 'emre', 'is', 'ece']) { const Y = A.yazListe(s, k); bak(s, Y.not, 'yaz ' + k); Y.L.forEach((o) => bak(s, o.ad, 'yaz ' + k)); if (Y.L.length && r() < 0.35) bak(s, A.yazGonder(s, k, Y.L[Math.floor(r() * Y.L.length)].id), 'yaz sonucu ' + k); }
+    A.satilik(s).forEach((e) => { bak(s, e.ad, 'elden'); bak(s, e.ac, 'elden'); }); if (r() < 0.1) bak(s, A.taksi(s, 'park'), 'taksi'); if (r() < 0.1) bak(s, A.skuterKirala(s), 'skuter');
+    A.saglikVeri(s).uyari.forEach((u) => bak(s, u.t, 'saat uyarısı')); (s.hareket || []).forEach((h) => { if (!h.t || BOZUK.test(h.t)) ekle('bozuk metin', 'hesap hareketi', String(h.t)); }); // geçmiş hareket: giden kişinin adı kalabilir
     let dene = 0;
     while (s.enerji > 0 && dene++ < 25) {
       const y = ['ev', 'is', 'sosyal', 'destek', 'park', 'riskli', 'bakkal', 'tel'][Math.floor(r() * 8)], L = A.eylemler(s, y); L.forEach((e) => { bak(s, A.coz(s, e.ad), 'eylem ' + e.id); bak(s, A.coz(s, typeof e.ac === 'function' ? e.ac(s) : e.ac), 'eylem ' + e.id); }); if (!L.length) continue;

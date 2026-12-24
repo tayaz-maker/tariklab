@@ -29,7 +29,7 @@ try{
   await page.reload({waitUntil:'networkidle'});assert.ok((await save(page)).turf.eyup>=after.turf.eyup-2);
   await page.screenshot({path:`${out}/${lang}-${width}-street.png`,fullPage:true});
   // Whole words at every width: the phone bar used to shorten them ("Tezg", "Hay").
-  const tabs=lang==='tr'?['Ben','İcraat','Tezgâh','Emlak','Sokak','Hayat','Klinik']:['Me','Jobs','Shop','Property','Street','Life','Clinic'];
+  const tabs=lang==='tr'?['Ben','İcraat','Sokak','Hayat','Klinik','Telefon']:['Me','Jobs','Street','Life','Clinic','Phone'];
   for(const label of tabs){
    const nav=width<768?page.locator('nav.fixed'):page.locator('.game-shell aside nav');
    await nav.getByRole('button',{name:label,exact:true}).click();
@@ -44,7 +44,7 @@ try{
   const dialog=page.getByRole('dialog');await dialog.waitFor();
   const g=await dialog.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,height:r.height};});
   assert.ok(g.left>=0&&g.right<=width&&g.height<=900);await page.keyboard.press('Escape');
-  assert.deepEqual(errors,[]);results.push({lang,width,tabs:7,action:true,reload:true,help:true,errors});await context.close();
+  assert.deepEqual(errors,[]);results.push({lang,width,tabs:tabs.length,action:true,reload:true,help:true,errors});await context.close();
  }
  await writeFile(`${out}/results.json`,JSON.stringify(results,null,2));console.log(JSON.stringify(results));
 }finally{await browser?.close();if(server)try{process.kill(-server.pid,'SIGTERM');}catch{/* Server may already have exited. */}}

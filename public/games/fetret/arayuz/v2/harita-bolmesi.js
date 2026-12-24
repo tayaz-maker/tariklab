@@ -9,8 +9,8 @@ import { haritaModuluYukle } from "./durum-adaptoru.js";
 import { ipucu, ipucuAc, ipucuBirak, ipucuGoster, ipucuKapat, ipucuYenile, odagiGeriVer } from "./ipucu.js";
 import { portreCercevesi } from "./portre.js";
 import { ikon } from "../../tasarim/ikon.js";
-import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { kisaAd, m, mVar, yerel } from "./metin.js";
+import { HUKUM_TONU, seferHukmu } from "./paneller.js";
 
 export { haritaModuluYukle };
 
@@ -24,13 +24,20 @@ const DAR_EKRAN = 900;
  * Harita bölmesini kurar. Dönen: { kok, kur(), guncelle(), birak() }. `kur()` bölme sayfaya eklendikten sonra çağrılır:
  * harita yazıları ölçülerek yerleştirilir, ölçüm için öğe belgede olmalıdır.
  */
-export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
+export function haritaBolumuKur(A, { bildir = () => {}, ilPaneli = null, ilSecildi = () => {} } = {}) {
   const kap = h("div", { class: "v2-harita-kap", "data-is": "harita-kap" }, h("p", { class: "v2-harita-yer", role: "status" }, m("harita.yukleniyor")));
-  // Dar bölmede kip düğmeleri alt alta kırılıp haritayı örtmesin: tek satır, yatay kaydırılır.
-  const kipler = h("div", { class: "v2-harita-kipler", role: "group", "aria-label": m("harita.kipler"), "data-yatay-kaydirma": "" });
+  // Kipler tek düğmenin ardındadır: düğme etkin kipi söyler, açılan listede her kipin ne gösterdiği yazar.
+  const kipler = h("div", { class: "v2-harita-kipler", id: "v2-harita-kipler", role: "group", "aria-label": m("harita.kipler"), "data-is": "harita-kipler", hidden: true });
+  const kipDugmesi = h("button", { type: "button", class: "v2-harita-kip-ac", "aria-expanded": "false", "aria-controls": "v2-harita-kipler", "data-is": "harita-kip-ac", onclick: () => kipleriAc(kipler.hidden) }, ikon("katman"), h("span", { class: "v2-harita-kip-adi" }), ikon("asagi", { sinif: "ikon-kucuk" }));
+  function kipleriAc(acik) {
+    kipler.hidden = !acik;
+    // Liste harita bölmesinden taşmaz (yatay telefonda bölme 150 px olabilir): kalan boya sığar, içi kaydırılır.
+    if (acik) kipler.style.maxHeight = `${Math.max(88, Math.floor(sahne.getBoundingClientRect().bottom - kipler.getBoundingClientRect().top - 8))}px`;
+    kipDugmesi.setAttribute("aria-expanded", String(acik));
+  }
   const lejant = h("p", { class: "v2-harita-lejant", "data-is": "harita-lejant" });
   const yakinlik = h("div", { class: "v2-harita-yakinlik", hidden: true });
-  const arac = h("div", { class: "v2-harita-arac", hidden: true }, h("div", { class: "v2-harita-sol" }, kipler, lejant), yakinlik);
+  const arac = h("div", { class: "v2-harita-arac", hidden: true }, h("div", { class: "v2-harita-sol" }, kipDugmesi, kipler, lejant), yakinlik);
   // Kardeş şeridi haritayı örtmez: haritanın alt kenarında kendi satırıdır, her sekmede görünür. Kartlar sığmazsa
   // (yatay telefon) şerit yatay kaydırılır.
   const serit = h("div", { class: "v2-serit", role: "group", "aria-label": m("serit.ad"), "data-is": "kardes-seridi", "data-yatay-kaydirma": "", hidden: true });
@@ -92,7 +99,10 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     gorunumDugmesi.setAttribute("aria-expanded", String(acik));
   }
   // Dışına basınca ya da Esc ile kapanır; Esc odağı düğmeye verir.
-  const disaDokunma = (e) => !gorunumKutusu.hidden && !gorunumKutusu.contains(e.target) && !gorunumDugmesi.contains(e.target) && gorunumAc(false);
+  const disaDokunma = (e) => {
+    if (!gorunumKutusu.hidden && !gorunumKutusu.contains(e.target) && !gorunumDugmesi.contains(e.target)) gorunumAc(false);
+    if (!kipler.hidden && !kipler.contains(e.target) && !kipDugmesi.contains(e.target)) kipleriAc(false);
+  };
   document.addEventListener("pointerdown", disaDokunma, true);
   gorunumKutusu.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
@@ -100,6 +110,14 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     gorunumAc(false);
     odagiGeriVer(gorunumDugmesi);
   });
+  // Odak düğmede ya da listede olabilir.
+  const kiplerdenCik = (e) => {
+    if (e.key !== "Escape" || kipler.hidden) return;
+    e.stopPropagation();
+    kipleriAc(false);
+    odagiGeriVer(kipDugmesi);
+  };
+  for (const el of [kipDugmesi, kipler]) el.addEventListener("keydown", kiplerdenCik);
 
   // ---- Haritadan ordu emri: il ipucundaki düğmeler ve sağ tık. Ahdi bozan sefer ikinci onayı ister.
   const ONAY_SURESI = 5000;
@@ -125,9 +143,10 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       "div",
       { class: "v2-harita-emirler", "data-is": "harita-emirler" },
       emirler.map((e) => {
-        const ton = e.oran === null ? "" : e.oran >= 1.15 ? "iyi" : e.oran >= 0.9 ? "notr" : "kotu";
+        const hukum = e.oran === null ? null : seferHukmu(e.oran);
+        const ton = hukum ? HUKUM_TONU[hukum] : "";
         const ek = [
-          e.oran !== null ? m("panel.ordu.oran", { n: sayi(e.oran) }) : null,
+          hukum ? `${m(`hukum.${hukum}`)} (${m("panel.ordu.oran", { n: sayi(e.oran) })})` : null,
           e.kusatma ? m("panel.ordu.kusatmaGerekir") : null,
           e.gun ? m("harita.emir.gun", { n: sayi(e.gun) }) : null,
           e.yarim ? m("harita.emir.yarim") : null,
@@ -161,7 +180,6 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     const sayilar = [m("harita.il.sayilar", { gelir: sayi(b.gelir), insan: sayi(b.insan), kale: sayi(b.kale) })];
     if (b.huzursuzluk) sayilar.push(m("harita.il.huzursuzluk", { n: sayi(b.huzursuzluk) }));
     if (b.yikim) sayilar.push(m("harita.il.yikim", { n: sayi(b.yikim) }));
-    if (b.kucuk) sayilar.push(m("harita.il.yarimKonak"));
     return h(
       "div",
       { class: "v2-harita-ipucu" },
@@ -178,7 +196,16 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       b.benimdi ? h("p", { class: "v2-harita-ipucu-not" }, m("harita.il.benimdi")) : null,
       id === A.orduIli?.() ? h("p", { class: "v2-harita-ipucu-not" }, m("harita.emir.orduBurada")) : null,
       emirDugmeleri(id),
+      ilEki(id),
     );
+  }
+
+  /** İl kartının sonu: emir verilemiyorsa nedeni; kendi ilinde yapı işleri varsa İller panelindeki karta giden düğme. */
+  function ilEki(id) {
+    const engel = A.ilEngeli(id);
+    if (engel) return h("p", { class: "v2-harita-ipucu-not", "data-is": "il-engeli", "data-neden": engel.neden }, m(`harita.engel.${engel.neden}`, { il: engel.ad ?? "", kim: engel.ad ?? "", n: engel.n ?? 0 }));
+    const n = ilPaneli ? A.ilIsleri(id).length : 0;
+    return n ? h("button", { type: "button", class: "dgm v2-harita-imar", "data-is": "il-imar", onclick: () => (ipucuKapat(), ilPaneli(id)) }, m("harita.imar", { n })) : null;
   }
 
   function ulkeIpucu(id) {
@@ -202,6 +229,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       seciliIl = id;
       guncelle();
       ipucuAc(capaBul(`[data-il="${CSS.escape(id)}"]`));
+      ilSecildi(id);
     },
     /** Sağ tık (masaüstü): ordunun bu il için ilk emri doğrudan verilir; ahdi bozan sefer önce ipucunda onay ister. */
     ilEmir(id) {
@@ -231,39 +259,26 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
   const kipAdi = (md) => (mVar(`harita.kipAd.${md.id}`) ? m(`harita.kipAd.${md.id}`) : md.ad);
   const kipAciklamasi = (md) => (mVar(`harita.kipAciklama.${md.id}`) ? m(`harita.kipAciklama.${md.id}`) : md.aciklama);
 
-  /**
-   * Kip çubuğu sığmayıp kayıyorsa hangi yanda devamı olduğunu işaretler (`data-devam`: "sol", "sag", ikisi ya da boş):
-   * o kenar solar, oyuncu çubuğun kaydığını görür (dar telefonda son kip görünmüyor, kaydığı da belli olmuyordu).
-   */
-  function kipDevami() {
-    const sol = kipler.scrollLeft > 2;
-    const sag = kipler.scrollLeft + kipler.clientWidth < kipler.scrollWidth - 2;
-    kipler.dataset.devam = [sol && "sol", sag && "sag"].filter(Boolean).join(" ");
-  }
-  kipler.addEventListener("scroll", kipDevami, { passive: true });
-  if (typeof ResizeObserver === "function") new ResizeObserver(kipDevami).observe(kipler);
-
   function kipleriKur() {
     doldur(
       kipler,
       HM.HARITA_MODLARI.map((md) =>
-        ipucu(
-          h(
-            "button",
-            {
-              type: "button",
-              class: "v2-harita-kip",
-              "data-mod": md.id,
-              "aria-pressed": "false",
-              onclick: () => {
-                kip = md.id;
-                guncelle();
-              },
+        h(
+          "button",
+          {
+            type: "button",
+            class: "v2-harita-kip",
+            "data-mod": md.id,
+            "aria-pressed": "false",
+            onclick: () => {
+              kip = md.id;
+              kipleriAc(false);
+              odagiGeriVer(kipDugmesi);
+              guncelle();
             },
-            kipAdi(md),
-          ),
-          kipAciklamasi(md),
-          { etiket: kipAdi(md) },
+          },
+          h("strong", {}, kipAdi(md)),
+          h("span", {}, kipAciklamasi(md)),
         ),
       ),
     );
@@ -279,7 +294,8 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
     if (imza === aracImzasi) return;
     aracImzasi = imza;
     for (const d of kipler.children) d.setAttribute("aria-pressed", String(d.dataset.mod === kip));
-    kipDevami();
+    const etkin = HM.HARITA_MODLARI.find((x) => x.id === kip);
+    kipDugmesi.querySelector(".v2-harita-kip-adi").textContent = m("harita.kipDugme", { kip: etkin ? kipAdi(etkin) : "" });
     // v3 haritası güçleri kendi lejantında (adı, rengi, deseni, il sayısıyla) gösterir: şehzade listesi yinelenmez.
     if (kip === "siyasi" && kap.querySelector(".h3-lejant")) doldur(lejant);
     else if (kip === "siyasi" && g) {
@@ -430,7 +446,6 @@ export function haritaBolumuKur(A, { bildir = () => {}, atlasAc = null } = {}) {
       h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("harita.uzaklas"), "data-is": "uzaklas", onclick: () => nesne.yakinlas(1 / 1.4) }, ikon("eksi")),
       h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("harita.tamami"), "data-is": "tamami", onclick: () => nesne.sifirla() }, ikon("tamami")),
       gorunumDugmesi,
-      atlasAc ? ipucu(h("button", { type: "button", class: "dgm dgm-simge", "aria-label": m("atlas.baslik"), "data-is": "atlas-ac", onclick: atlasAc }, boyaliIkon("harita", { boy: 1.5 })), m("atlas.baslik")) : null,
     );
     yakinlik.append(gorunumKutusu);
     gorunumCiz();

@@ -3,13 +3,8 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync, existsSync} from 'node:fs';
 import {retiredWorkerPaths, retirementWorker} from './retired-products.mjs';
-import {SIBLING_THEMES} from '../public/games/duel-core/theme-meta.js';
-import {pools} from './duel-pools.mjs';
 
-test('only two complete card games remain reachable; removed applications are absent',()=>{
-  assert.deepEqual(SIBLING_THEMES,['veto-h','gett-oh']);
-  assert.deepEqual(Object.keys(pools),SIBLING_THEMES);
-  for(const pool of Object.values(pools))assert.equal(pool.length,300);
+test('removed applications are absent, what others share is still here',()=>{
   for(const path of ['public/atlas','public/games/darbe-h','assets/atlas-3d'])assert.equal(existsSync(path),false,path);
   const catalog=readFileSync('src/lib/games.ts','utf8');
   assert.doesNotMatch(catalog,/darbe-h|\/atlas\//);
@@ -27,7 +22,7 @@ test('old offline installations retire only their own scope, retaining caches an
       registration:{scope,unregister:async()=>{unregistered++;}},
       clients:{claim:async()=>{claimed++;},matchAll:async()=>[
         {url:scope+'index.html',navigate:async u=>navigated.push(u)},
-        {url:'https://www.tariklab.com/games/veto-h/',navigate:()=>assert.fail('other game must not move')},
+        {url:'https://www.tariklab.com/games/racon/',navigate:()=>assert.fail('other game must not move')},
       ]},
     }};
     vm.runInNewContext(retirementWorker,context);

@@ -1,6 +1,6 @@
 # TarikLab
 
-[![TarikLab'ın ana sayfasındaki salon ve oyunların on kapısı](public/brand/salon-genis.webp)](https://www.tariklab.com)
+[![TarikLab'ın ana sayfasındaki raf ve oyunların deri ciltleri](public/og.jpg)](https://www.tariklab.com)
 
 **[www.tariklab.com](https://www.tariklab.com)**: tarayıcıda oynanan on oyun. Üyelik gerekmez, kayıtlar oyuncunun kendi
 cihazında durur. Site sessizdir, reklam ve izleme yoktur. Türkçe, İngilizce ve Lehçe.
@@ -37,7 +37,7 @@ npm test           # hepsi uzun sürer; tek oyun için: node --test 'scripts/rac
 
 | Klasör | İçinde ne var |
 | --- | --- |
-| `src/routes`, `src/components/portal` | Ana sayfa, oyun sayfaları, kapı açılışları |
+| `src/routes`, `src/components/portal` | Ana sayfanın rafları, oyun sayfaları, kitapların açılışı |
 | `src/game`, `src/components/game` | Çete Savaşları |
 | `src/games` | Derlenerek yayına giren iki oyunun kaynağı (SOCIAL ENGINE, ADDICTED) |
 | `public` | Olduğu gibi yayına giden her şey: diğer oyunlar, resimler, yazı tipleri, çeviriler |

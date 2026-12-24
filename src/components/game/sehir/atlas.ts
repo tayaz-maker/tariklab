@@ -374,7 +374,7 @@ export class Atlas implements Gorunum {
     c.lineJoin = "round";
     cizgi(y.boy);
     c.lineWidth = 6;
-    c.strokeStyle = "rgba(6,9,16,.82)";
+    c.strokeStyle = "rgba(5,5,6,.85)";
     c.stroke();
     c.lineWidth = 2.6;
     c.strokeStyle = "#fff4dc";
@@ -387,7 +387,7 @@ export class Atlas implements Gorunum {
     c.fillStyle = "#fff4dc";
     c.fill();
     c.lineWidth = 2;
-    c.strokeStyle = "#080c14";
+    c.strokeStyle = "#060607";
     c.stroke();
     if (y.bekler) return false;
     const f = Math.max(0, simdi - y.t0) / y.sure;
@@ -407,7 +407,7 @@ export class Atlas implements Gorunum {
     c.fillStyle = "#fff";
     c.fill();
     c.lineWidth = 2.2;
-    c.strokeStyle = "#080c14";
+    c.strokeStyle = "#060607";
     c.stroke();
     c.restore();
     if (f >= 1 && y.bitti) {

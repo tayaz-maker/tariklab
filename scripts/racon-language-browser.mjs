@@ -4,6 +4,7 @@ import {chromium} from 'playwright';
 import {createStaticGameServer} from './static-game-server.mjs';
 import {loadGame} from './racon-harness.mjs';
 import {checkedUrl} from './browser-guard.mjs';
+import {walker} from './racon-nav.mjs';
 
 const source = process.argv.includes('--source');
 const label = process.env.RACON_LABEL || (source ? 'source' : 'built');
@@ -42,17 +43,14 @@ try {
       await page.goto(origin + '/games/racon/index.html', {waitUntil: 'networkidle'});
       await page.locator('#btn-devam').click();
       const propertyName = {tr: 'Emlak', en: 'Property', pl: 'Lokale'}[lang];
-      assert.equal(await page.locator('.navbtn[data-id="emlak"]').getAttribute('aria-label'), propertyName);
+      const nav = walker(page);
+      await nav('emlak');
+      assert.equal(await page.locator('#telefon').getAttribute('aria-label'), {tr: 'Telefon', en: 'Phone', pl: 'Telefon'}[lang]);
       // letter case is the stylesheet's business; the word is ours
-      assert.equal((await page.locator('.navbtn[data-id="emlak"] span').innerText()).toLocaleUpperCase(lang), propertyName.toLocaleUpperCase(lang));
+      assert.equal((await page.locator('#telefon .tel-bas').innerText()).toLocaleUpperCase(lang), propertyName.toLocaleUpperCase(lang));
       const rivalryName = {tr: 'Husumet', en: 'Rivalry', pl: 'Rywalizacja'}[lang];
       assert.equal(await page.locator('.navbtn[data-id="husumet"]').getAttribute('aria-label'), rivalryName);
       const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('tariklab::racon:1')));
-      const nav = async id => {
-        const button = page.locator(`.navbtn[data-id="${id}"]`);
-        if (!await button.isVisible()) await page.locator('[data-act="navdetay"]').click();
-        await button.click();
-      };
       await nav('ekip');
       await page.getByText(copy[lang].cash, {exact: true}).waitFor();
       assert.equal(await page.getByText(copy[lang].empty, {exact: true}).count(), 3);

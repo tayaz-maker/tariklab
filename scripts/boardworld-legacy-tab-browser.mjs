@@ -7,6 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 
 const args = process.argv.slice(2);
 const arg = (name, fallback) => {
@@ -110,10 +111,7 @@ try {
     return page;
   };
   const old = await open("/released6");
-  const seed = readFileSync(
-    join(repo, "scripts/fixtures/boardworld/v6-fresh-newcomer.json"),
-    "utf8",
-  );
+  const seed = fixtureText("v6-fresh-newcomer.json");
   report.seedSha256 = hash(seed);
   await old.evaluate((bytes) => {
     localStorage.setItem(window.persistence.SAVE_KEY, bytes);

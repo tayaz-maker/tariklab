@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright";
+import { kipSec } from "./fetret-sekme-yardimci.mjs";
 import { createStaticGameServer } from "./static-game-server.mjs";
 
 const arg = (ad, varsayilan) => {
@@ -145,7 +146,7 @@ async function engelleriDenetle(p, ad) {
     const harita = document.querySelector(".harita-tuval");
     const r = harita.getBoundingClientRect();
     const { engeller } = harita.__sahne();
-    return [...document.querySelectorAll(".h3-gucler, .h3-not, .v2-harita-kipler, .v2-harita-yakinlik")]
+    return [...document.querySelectorAll(".h3-gucler, .h3-not, .v2-harita-kip-ac, .v2-harita-kipler, .v2-harita-yakinlik")]
       .filter((k) => {
         const b = k.getBoundingClientRect();
         return b.width && b.height && !engeller.some((e) => Math.abs(e.l - (b.left - r.left)) < 1.5 && Math.abs(e.t - (b.top - r.top)) < 1.5 && Math.abs(e.r - (b.right - r.left)) < 1.5);
@@ -275,7 +276,7 @@ try {
 
     // Kipler ve kış.
     for (const mod of ["sadakat", "gelir", "kale", "arazi", "siyasi"]) {
-      await p.click(`[data-mod="${mod}"]`);
+      await kipSec(p, mod);
       await durul(p);
       s = await sahne(p);
       assert.equal(s.mod, mod);

@@ -6,8 +6,8 @@ older save stay; the rules, the screens and the 3D estate are new.
 ## The idea
 
 You are the elected manager of one block of flats for forty-eight weeks. Nothing on screen is a
-dashboard: the desk is a cork board with petitions, a panel of doorbells, a school-notebook ledger and
-the building's group chat; the vote is an entrance hall with plastic chairs; the turn report is the
+dashboard: the desk is a cork board with petitions, a panel of doorbells and the manager's own phone, which
+holds the books, the building's group chat and everything the manager does as a private person; the vote is an entrance hall with plastic chairs; the turn report is the
 newspaper the students of flat 12 pin up on Sunday; the end of the year is a school report card.
 
 ## A week
@@ -42,7 +42,7 @@ weeks and a clean front after it, solar panels, one dish instead of the forest, 
 parcel locker, a real or a fake camera, a charging point, a rug rail, one of three trees that grow with the
 weeks). New Year's lights and the snowman come with the calendar and the weather. The save holds only the
 week each went up (`s.apt.iz`); the scene keeps every object in the same draw call and switches it with one
-number per slot (`uIz`). The camera visits a new mark once, the ledger lists them all, the neighbours talk
+number per slot (`uIz`). The camera visits a new mark once, the phone's Building page lists them all, the neighbours talk
 about them in the chat and the report card closes with what is left standing.
 
 ## The names over the door
@@ -64,6 +64,8 @@ ten-block estate needs five more and takes them from a short filler list.
 | `mevsim.js`, `tur.js`, `grup.js`, `gazete.js`, `karne.js`, `takvim.js` | seasons, night scenes, group chat, headlines and classifieds, goals and report card, calendar and weather |
 | `ekran.js`, `app.js`, `style.css` | the screens as pure markup, the controller, the look |
 | `map3d.js`, `bina3d.js`, `cevre3d.js` | camera, pins, picking and quality; the estate itself and its neighbourhood (procedural geometry and shaders, no image files) |
+| `telefon.js`, `telefon-ekran.js` | the manager's phone: its rules, and its screens as markup |
+| `plan2d.js` | the 2D map: `planCiz()` is the sheet as pure SVG markup, `createPlan()` moves it and hangs the plates |
 | `paylas.js` | the shared pictures: front page, report card, the year's covers as a GIF |
 | `zincir-en.js` | English of the 95 stories; Polish is in `scripts/pl/screen/apartman-*.json` |
 
@@ -92,6 +94,65 @@ Quality steps down by itself: high and medium mirror the ground and glow, low do
 the picture loses pixels and runs at thirty frames. "Automatic" remembers what the device managed.
 A pin never lies under a map button, and the news card stays inside the picture on a phone.
 
+## The 2D map
+
+A site plan from the architect's drawer, on the same ground as the 3D estate (`estateLayout`, metres, north up): hipped
+roofs with their long shadows, green marble lawn, the yard with its pipes and cables, the car park, the streets around.
+
+- **It says what the 3D one says.** Every system wears the colour of its condition on the thing itself and on its pipes;
+  a leaking roof has its tarp, dirty weeks have their bags, everything in `izler.js` has its mark. Seasons, snow and the
+  hour set under the gear change the colours.
+- **Plates and faces** hang over the sheet at a size that can be read at any zoom. `planAyir()` gives each the nearest free
+  place; on a tiny frame the healthy systems give way to the ones in trouble. A click does what it does in 3D.
+- **It is what a weak device gets, so it stays light.** The sheet is drawn again only when something on it changed, moving
+  it is one transform, nothing runs while nobody touches it, and there are no filters and no endless animations. The
+  tests count its nodes; the browser check drags it on a processor slowed down six times.
+
+## The phone
+
+Three tabs instead of four: Board, Doors, Phone. The ledger and the group chat moved into the phone, and so did the guide.
+The map stays on the table: it is what the game is played on. On an upright phone the open phone takes the whole screen.
+
+| App | What it does |
+| --- | --- |
+| Messages | the group, with its polls |
+| Contacts | one call a week, a present every six weeks (everybody has one they really want), a word about a debt |
+| Bank | the building's week, a deposit of a quarter or half of the box for a month, debts, the manager's own account, a gift to the building once a month |
+| Building | the eight systems, promises, marks, the minute book |
+| Market | six second-hand goods whose price moves every week, seven presents |
+| Garage | three vehicles: fetching the parts yourself saves 2, 5 or 9 % on repairs and gives room for goods |
+| Luck | two dice and a scratch card, five goes a week; the screen prints what they give back (83 and 68 of 100) and the running total |
+
+**Two purses.** `s.finance.cash` is the building's and `s.apt.tel.cuzdan` the manager's own. Own money can be given to the
+building, never the other way round. None of it costs an evening. All chance is `karma(seed, counter)`, so a reload deals the
+same hand. Every five thousand lira lost at dice is overheard on the stairs. Money on deposit counts when the building is asked
+whether it is broke. Played hard over thirty seeds the phone is worth five to eight points of trust, not a year.
+
+## The figures of 2026
+
+One unit is ten lira. Checked in December 2026; what is an estimate says so.
+
+| In the game | Behind it |
+| --- | --- |
+| Dues of 6,840 lira a flat and month | Istanbul's average that autumn was 6,629 |
+| Prices up a tenth each season | consumer prices were 30.08 % up on the year in November |
+| Rent rise of 31 % at most | the twelve-month average that caps it, 31.13 % |
+| Dues change by vote only | the 2026 amendment of the Condominium Act |
+| Deposit: 38 % a year, 17.5 % withheld, 32 days | banks' 32-day offers with the policy rate at 36 %, and the withholding tax on them |
+| Lift contract, cleaning contract | the lift trade's own yearly tariff (3,000 a month, 500 for each extra stop, VAT on top); about 3,500 a month for a weekly clean of twelve flats |
+| Façade insulation, solar panels, risk survey | 450 to 850 lira a square metre; 90,000 to 130,000 for 3 kW; 25,000 to 50,000 |
+| Simit, lahmacun | 30 and about 140 lira |
+| Scooter 24,000, moped 49,000 | shop prices from about 25,000 to 90,000 |
+| Second-hand goods, presents, the 1998 hatchback, repairs by the hour | estimates in line with the above |
+
+The rule book: `cozumler.js` (`FIYAT_KAT`, `SOZLESME`), `telefon.js`, `mevsim.js`, `tur.js`. When a year is added, start there
+and in `help.js`.
+
+## Sizes
+
+Type comes in 12, 13, 14, 15, 16, 18, 20, 24, 28, 32, 36 and 40 px and in nothing between; only the masthead, the title and
+the cover lines follow the width. Twelve is the floor. Below 340 px the map keeps only its two buttons that matter there.
+
 ## Promises to keep
 
 - No sound and no vibration (`scripts/silence.test.mjs`).
@@ -99,7 +160,7 @@ A pin never lies under a map button, and the news card stays inside the picture 
   this site.
 - `public/vendor/three/three-0.187.0-apartman.min.mjs` is rebuilt by `node scripts/three-vendor-build.mjs`
   and compared byte for byte by its test.
-- The map falls back to a 2D plan without WebGL and is a player option.
+- The map falls back to the 2D plan without WebGL; it is a player option as well.
 
 ## Originality
 
@@ -113,7 +174,8 @@ from the game's own earlier editions.
 
 `node --test scripts/apartman-*.test.mjs scripts/three-vendor.test.mjs scripts/canlilik.test.mjs
 scripts/depth-rework.test.mjs scripts/next-wave-refoundation.test.mjs scripts/wave1-decision-repair.test.mjs`,
-`node scripts/wave1-decision-browser.mjs` and `node scripts/canlilik-haber-browser.mjs`.
+`node scripts/wave1-decision-browser.mjs`, `node scripts/canlilik-haber-browser.mjs` `node scripts/apartman-plan-browser.mjs`
+and `node scripts/apartman-telefon-browser.mjs`.
 
 ## A room behind every door
 - `cay.js`: six chapters per council member, told in order, one per glass (`apt.sohbet[id]`). After the last one the ordinary tea lines return.
