@@ -21,16 +21,18 @@ import { dress } from "./wear.ts";
 
 const clamp = (v: number, lo = 0, hi = 100): number => Math.max(lo, Math.min(hi, v));
 const r4 = (v: number): number => Math.round(v * 10000) / 10000;
-export const KINDS = Object.keys(ILLS) as Ill[];
+/** Written out, not read from the table: that table may not have arrived when this file is read. */
+export const KINDS: Ill[] = ["tansiyon", "seker", "kalp", "nefes", "bel", "diz"];
 /** So many days from one visit to the next. */
 export const EVERY = 90;
 const TOOTH_FEE = 120,
   POLISH_FEE = 80,
   TALK_FEE = 150;
 /** The three doors of Köşe Han. */
-const DOCTOR = { name: "Dr. Sibel", look: { skin: 1, hair: 1, style: 3, top: 14, bottom: 5, build: 0, extra: 0 } as Look },
+const LADY = 1 << 20,
+  DOCTOR = { name: "Dr. Sibel", look: { skin: 1, hair: 1, style: 3, top: 14, bottom: 5, build: 0, extra: LADY } as Look },
   DENTIST = { name: "Diş hekimi Orhan", look: { skin: 2, hair: 5, style: 4, top: 14, bottom: 5, build: 1, extra: 1 } as Look },
-  LISTENER = { name: "Nilgün Hanım", look: { skin: 1, hair: 2, style: 2, top: 7, bottom: 4, build: 0, extra: 1 } as Look };
+  LISTENER = { name: "Nilgün Hanım", look: { skin: 1, hair: 2, style: 2, top: 7, bottom: 4, build: 0, extra: LADY | 4 } as Look };
 export const HOUSE_FACES = { DOCTOR, DENTIST, LISTENER };
 
 // ---- what the years take ----------------------------------------------------------------------------------------------------------------------
@@ -103,8 +105,7 @@ function bodyDay(w: World, c: Care, m: number): void {
 /** What the boxes on the counter come to in a month. */
 export const pills = (c: Care | undefined): number => (c?.ills ?? []).reduce((s, q) => s + (q.known && q.pill ? ILLS[q.k as Ill].pill : 0), 0);
 function bodyMonth(w: World, c: Care, m: number): void {
-  const p = w.player,
-    age = ageOf(w),
+  const age = ageOf(w),
     { y, mo } = dateOf(m);
   for (const k of KINDS) if (!illOf(c, k) && c.ills.length < 4 && begins(w, k, age, y * 12 + mo)) c.ills.push({ k, st: 0.1, known: false, pill: false, since: m, seen: 0 });
   const due = pills(c);

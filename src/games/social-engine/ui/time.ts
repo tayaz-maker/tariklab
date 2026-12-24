@@ -80,7 +80,7 @@ function passLeaf(w: World): string {
       const to = passTo(w, k),
         no = k === "yil" && !why ? yearWhy(w) : "",
         what = k === "yil" ? no || "ilk ayını yaşar, gerisini anlatırlar" : wait(to);
-      return btn(`gec:${k}`, `${icon(k === "yarin" ? "uyu" : k === "hafta" ? "ileri" : "takvim", 2)}<span><b>${PASSES[k]} geç</b><small>${esc(day(to))} ${clockText(to)}${what ? `<br>${esc(what)}` : ""}</small></span>`, k === "yarin" && !left && !home ? "primary" : "", why || no ? "disabled" : "");
+      return btn(`gec:${k}`, `${icon(k === "yarin" ? "uyu" : k === "hafta" ? "ileri" : "takvim", 2)}<span><b>${PASSES[k]} geç</b><small>${esc(k === "yil" ? dateText(to) : day(to))} ${clockText(to)}${what ? `<br>${esc(what)}` : ""}</small></span>`, k === "yarin" && !left && !home ? "primary" : "", why || no ? "disabled" : "");
     }).join("")}</div>
     ${home ? `<p class="note">Kışlada günü sen kurmazsın. Düzenin, dönünce kaldığın yerden sürer.</p>` : `<h3>Düzenin</h3>${strip(r, todOf(m), myHours(w), mySchool(w))}<p>${esc(cap(says(r, myHours(w), mySchool(w))))}</p>`}
     ${home ? "" : `<div class="menu">${btn("yaprak:duzen", "Düzenimi değiştir")}${btn("canli", r.on ? "Direksiyona geç" : "Karakterim yaşasın, izleyeyim", "", why && !r.on ? "disabled" : "")}</div>`}`;

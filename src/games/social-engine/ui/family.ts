@@ -1,7 +1,7 @@
 // The telephone's page about one's own people: the house at home and whoever is in it, whoever shares the flat, and between a ring
 // and a wedding the plan of it. What any of it means is decided in sim/family.ts, sim/household.ts and sim/wedding.ts.
 import type { Look, World } from "../core/types.ts";
-import { DAY, clockText, dateText, dayOf, minuteOf } from "../core/time.ts";
+import { DAY, clockText, dateText, minuteOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { ablative } from "../core/suffix.ts";
 import { faceLook, portrait } from "../render/folk.ts";

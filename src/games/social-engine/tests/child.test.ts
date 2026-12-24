@@ -342,7 +342,6 @@ test("whoever stays at home with a child leaves the wage behind", () => {
 
 test("two houses: a week and a week, or two weekends in a month, as the court has said", () => {
   const w = married(26),
-    p = w.player,
     k = withKid(w, 8);
   // every other week, from a Friday at six
   k.kimde = "sira";
