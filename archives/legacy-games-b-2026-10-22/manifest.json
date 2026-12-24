@@ -7614,15 +7614,15 @@
     },
     {
       "path": "public/games/hanedanian/text-en.js",
-      "sha256": "b9fec72da6e2fac9f5ac5c1cc04857e26bbfef967975669c783f1140ad0e0cd5"
+      "sha256": "bc3966f5a96d97eba8acc4394e1819b13544c6808090518720f138e60c434959"
     },
     {
       "path": "public/games/hanedanian/text-pl.js",
-      "sha256": "719cc1416574ac1cb567be058aa71a9b2370209ef551fe256135d0936d8291e2"
+      "sha256": "eec3fa954cbb4243820103dc8ddbcd4351ef78ee80d94f3d29e4c2419a031dcf"
     },
     {
       "path": "public/games/hanedanian/text-tr.js",
-      "sha256": "c811750372fe0466cf31c7729ec7cffdf747fd98589206633c495906ae038308"
+      "sha256": "7bc16a7c478fb5ec4f4ea427d37fb5acccdd52754105d3f7a470ddfe18870339"
     },
     {
       "path": "public/games/hanedanian/ui.js",
@@ -7634,7 +7634,7 @@
     },
     {
       "path": "public/games/hanedanian/world.js",
-      "sha256": "8ba5a97e646f5aa5e6d8992eb9eafa284105c95dc3feb103663401141e47f30a"
+      "sha256": "2ad08a6cf393947eb4f90375eae687e08a34df0df2f6274ce8401e900f7f7e6e"
     },
     {
       "path": "public/games/next-wave/apartman-chains.js",
@@ -7758,7 +7758,7 @@
     },
     {
       "path": "public/games/racon/mahalle.js",
-      "sha256": "d46fffc4100098ec9d203b11b4f1242b2c16818c884e46e0ad107bf839c1b127"
+      "sha256": "82f4ef47f75df16e444107def65746bcd2552ae2c522d3b0d3f7eeff1c9072ed"
     },
     {
       "path": "public/games/racon/map-model.js",
