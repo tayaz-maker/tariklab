@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
-import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/career.ts";
+import { feastOn } from "../core/season.ts";
+import { hire, momentAct, momentView, ownToAnswer, quietWay } from "../sim/career.ts";
 import { canHang, fameMinute, gain, goLive, hang, hangable, lookers, pegs, stepOf, unOf } from "../sim/fame.ts";
 import { knownSecrets, listen, overheard, secretOptions, secretSay, sirOf, tail, tailWhy } from "../sim/secret.ts";
 import { join, onCard, strike, write } from "../sim/match.ts";
@@ -15,6 +16,7 @@ import { priceFor } from "../sim/player.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { BAKAN, CANLI, GOREN, KARELER, LINC, REKLAM, REKLAM_YOL, YORUM } from "../world/fame.ts";
 import { ANLAT, AGIZ, BILIYOR, DUYDU, ISTE, RICASI, SIRLAR } from "../world/secret.ts";
+import { postOf } from "../world/jobs.ts";
 import { ADAYLAR, KOMSU_YOL, YAKALANDI } from "../world/match.ts";
 import { FAL, HABERLER, KOSE, MEKTUP, SOKAK } from "../world/paper.ts";
 import { KOMSU, OLAY } from "../world/echo.ts";
@@ -118,6 +120,47 @@ test("only what the day had in it can be hung; the same thing twice is worth lit
   ends.sort((a, b) => a - b);
   assert.ok(ends[1] > 60 && ends[10] < 2600, `after a year: ${ends.join()}`);
   assert.ok(p.done.kare === 2);
+});
+
+test("there is a day on which each of the twenty-five can be hung", () => {
+  const w = life(11),
+    p = w.player,
+    un = unOf(w),
+    can = (id: string): void => assert.equal(canHang(w, id), "", id);
+  // where one stands, and what the sky does
+  Object.assign(p, { x: 25, y: 26.5 });
+  at(w, 30, hm(17, 32));
+  can("vapur");
+  at(w, 30, hm(18));
+  can("batim");
+  Object.assign(p, { x: w.cats[0].x + 1, y: w.cats[0].y });
+  can("kedi");
+  at(w, 258, hm(12)); // New Year's Day
+  w.weather = { kind: "rain", from: minuteOf(w) - 10, to: minuteOf(w) + 300 };
+  can("kar");
+  can("yagmur");
+  const feast = Array.from({ length: 365 }, (_, d) => d).find((d) => feastOn(d))!;
+  at(w, feast, hm(12));
+  can("bayram");
+  // what the life itself has just had in it: a count goes up, and an hour later it is known
+  at(w, 40, hm(10));
+  fameMinute(w, 40 * DAY + hm(10));
+  p.closet.has.push({ id: 99, k: "ceket", col: 1 });
+  p.closet.trim = minuteOf(w);
+  p.house.box.push("tv");
+  p.school.docs.push("ticaret");
+  p.love.stage = 4;
+  Object.assign(p.done, { halisaha: 1, kitapPage: 3, cooked: 2, night: 1, kavga: 1 });
+  p.fish = 5;
+  p.money = 4000;
+  p.shop = { kind: "bakkal" } as typeof p.shop;
+  p.love.kids.push({} as (typeof p.love.kids)[number]);
+  p.huy = { rozet: [1] } as unknown as typeof p.huy;
+  p.cars.push({ how: "own" } as (typeof p.cars)[number]);
+  hire(w, postOf("lokanta"), 0, false);
+  fameMinute(w, 40 * DAY + hm(11));
+  for (const id of ["giysi", "sac", "ev", "diploma", "dugun", "saha", "kitap", "tabak", "gece", "kavga", "balik", "para", "dukkan", "bebek", "temiz", "arac", "is", "cay", "ayna"]) can(id);
+  assert.ok(un.olay.kavga && KARELER.length === 25);
 });
 
 test("being looked at pays, but never what a wage pays; whoever stops is forgotten", () => {
