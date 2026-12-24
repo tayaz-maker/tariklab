@@ -269,7 +269,7 @@ export function secimEkraniKur(A, { basla, yukle = null, getir = null, onceki = 
     "section",
     { class: "v2-sehzade", "data-is": "sehzade-adim", hidden: true },
     grup,
-    h("div", { class: "v2-masa" }, ayrintilar, h("div", { class: "v2-masa-harita" }, harita.kok, h("p", { class: "v2-ayar-aciklama" }, m("secim.hayaliNot"))), h("section", { class: "v2-secim-ayarlar", "aria-label": m("secim.ayarlar") }, akis.el, zorluk.el, kodAyari, hataEl), baslaDugmesi),
+    h("div", { class: "v2-masa" }, ayrintilar, h("div", { class: "v2-masa-harita" }, harita.kok, h("p", { class: "v2-ayar-aciklama" }, m("secim.hayaliNot"))), h("section", { class: "v2-secim-ayarlar", "aria-label": m("secim.ayarlar") }, zorluk.el, h("details", { class: "v2-acilir v2-gelismis", "data-is": "gelismis-ayarlar" }, h("summary", {}, m("secim.gelismis")), akis.el, kodAyari), hataEl), baslaDugmesi),
   );
 
   // ================================================================== ortak çerçeve

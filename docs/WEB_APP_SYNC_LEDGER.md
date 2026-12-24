@@ -3047,6 +3047,15 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **What (figures):** dues, repairs, contracts, seasonal costs, rent cap, deposit rate and small prices are those of autumn 2026, with sources in `docs/apartman/README.md`. The amount a neighbour owes and the dues on the bank page are the same sum now.
 - **Unchanged:** the 3D estate, how a vote is counted, the save keys. The save has one more field (`apt.tel`); older saves get it on reading and keep everything else.
 - **Proof:** `scripts/apartman-telefon.test.mjs`, `scripts/apartman-plan2d.test.mjs`, `scripts/apartman-map3d.test.mjs`, `scripts/apartman-yonetim.test.mjs`, `scripts/apartman-plan-browser.mjs` (seven frames, three languages, processor slowed down six times), `scripts/apartman-telefon-browser.mjs` (five sizes, three languages, every app), `scripts/wave1-decision-browser.mjs`. `scripts/canlilik-haber-browser.mjs` asks Apartman for a card with a fixed draw and up to eight lines a screen: before, one random line on random pins found no room about one time in four.
+||||||| 51324f47
+
+## 2026-12-24 — FETRET: easier to read, easier to play
+
+- **What:** ten tabs became five sections, the same on a phone and on a desktop. The Divan opens with "Şimdi ne yapabilirsin" (up to three orders that can be given today, each with its button) and "Nasıl kazanırsın" (both ways to win, with today's numbers: the engine knew them, the screen never said them). A first game gets five first steps that tick themselves off. Orders have plain names and one line on what they do; a campaign says "Üstünsün / Başa baş / Zayıfsın"; a province that cannot be reached says why (siege, closed strait, too few troops, exile…) and a besieged one carries the storming button. Map modes sit behind one button, rivals' routine errands no longer pop up, the seven icons of the phone header have names.
+- **Where:** `public/games/fetret/arayuz/v2/` (new: `rehber.js`), `public/games/fetret/dil/`. Decisions K-149 to K-153 in `docs/fetret/KARAR_GUNLUGU.md`.
+- **Fixed on the way:** "Nasıl oynanır" promised a win for being the strongest in 1413 (there is none); an open panel could show a state a few days old while the clock stood still.
+- **Unchanged:** rules, numbers and difficulty (`motor/` and `veri/` are untouched), the save format and every storage key, the old interface behind `?v2=0`. One key is new: `tariklab.fetret.v2.rehber`.
+- **Proof:** `node --test 'scripts/fetret-*.test.mjs'`, `fetret-mobil-matris.mjs` in three languages (12 sizes), `fetret-arayuz-v2-browser.mjs` (four games to the end), `fetret-akicilik-browser.mjs`, `fetret-harita-sahip-browser.mjs`.
 - Native follow-up: no.
 
 ## 2026-12-24 — SOCIAL ENGINE: what comes through the letter box (package D6b)

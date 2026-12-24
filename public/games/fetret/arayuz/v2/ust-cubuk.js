@@ -168,7 +168,7 @@ export function ustCubukKur(A, eylem) {
   el.cark = h("div", { class: "v2-cark", "data-is": "zaman-carki" }, h("div", { class: "v2-cark-govde" }, el.mevsim, el.zaman), (el.carkSerit = h("span", { class: "v2-cark-serit", "aria-hidden": "true" }, h("span", { class: "v2-cark-serit-dolgu" }))));
 
   // Kaynak simgeleri altın kakmadır (boyalı takımın koyu zemin maskesi; boyu oyun.css'ten); takımda yoksa çizgi simge.
-  const kaynakDugmesi = (ad, simge, boyali, icerik, etiket) => ipucu(h("button", { type: "button", class: "v2-kaynak", "data-kaynak": ad }, boyaliIkon(boyali) ?? ikon(simge), h("span", { class: "v2-kaynak-deger sayi" }), h("span", { class: "v2-kaynak-ad" }, etiket)), icerik, { tetik: "tik", etiket });
+  const kaynakDugmesi = (ad, simge, boyali, icerik, etiket) => ipucu(h("button", { type: "button", class: "v2-kaynak", "data-kaynak": ad }, boyaliIkon(boyali) ?? ikon(simge), h("span", { class: "v2-kaynak-deger sayi" }), h("span", { class: "v2-kaynak-ad" }, etiket), h("span", { class: "v2-kisa-ad", "aria-hidden": "true" }, m(`ust.kisa.${ad}`))), icerik, { tetik: "tik", etiket });
   el.hazine = kaynakDugmesi("hazine", "hazine", "hazine", hazineIpucu, m("ust.hazine"));
   // Net gelir hazinenin yanında durur: kesenin dolduğu mu boşaldığı mı ilk bakışta görünür.
   el.hazine.append((el.net = h("span", { class: "v2-kaynak-net sayi", "aria-hidden": "true" })));
@@ -269,6 +269,7 @@ export function ustCubukKur(A, eylem) {
           h("span", { class: "v2-mes-simge", "aria-hidden": "true" }, boyaliIkon(MESRUIYET_SIMGESI[x.id]) ?? ikon(x.id)),
           h("span", { class: "v2-mes-deger sayi" }),
           h("span", { class: "v2-mes-ad" }, x.ad),
+          h("span", { class: "v2-kisa-ad", "aria-hidden": "true" }, m(`ust.kisa.${x.id}`)),
           h("span", { class: "v2-mes-cubuk", "aria-hidden": "true" }, h("span", { class: "v2-mes-dolgu" })),
         );
         ipucu(d, () => mesruiyetIpucu(x.id), { tetik: "tik", etiket: x.ad });

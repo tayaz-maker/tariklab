@@ -7,7 +7,6 @@
 import { h } from "./dom.js";
 import { odagiGeriVer } from "./ipucu.js";
 import { ikon } from "../../tasarim/ikon.js";
-import { DAHA, SEKMELER } from "./sekme.js";
 import { m } from "./metin.js";
 
 const DURUMLAR = ["kapali", "yarim", "tam"];
@@ -46,6 +45,7 @@ export function cekmeceKur(sekmeler) {
     { class: "v2-panel", "data-cekmece": durum, "aria-label": m("sekme.liste"), "data-is": "panel" },
     h("div", { class: "v2-panel-ust" }, sekmeler.bant, tutamak, sekmeler.baslik, daralt, kapat),
     sekmeler.sekmeCubugu,
+    sekmeler.altSekmeler,
     sekmeler.govde,
   );
 
@@ -113,9 +113,7 @@ export function cekmeceKur(sekmeler) {
     const odakIcerde = kok.contains(document.activeElement);
     ayarla("kapali");
     if (!telefon() || !odakIcerde) return;
-    const etkin = sekmeler.etkin();
-    const hedef = SEKMELER.find((s) => s.id === etkin)?.telefon ? etkin : DAHA;
-    odagiGeriVer(document.querySelector(`.v2-alt-dugme[data-sekme="${hedef}"]`));
+    odagiGeriVer(document.querySelector(`.v2-alt-dugme[data-bolum="${sekmeler.etkinBolum()}"]`));
   }
 
   sekmeler.sekmeCubugu.addEventListener("click", (e) => {
@@ -135,15 +133,20 @@ export function cekmeceKur(sekmeler) {
     for (const q of sorgular) q.removeEventListener("change", duzenDegisti);
   };
 
-  /** Alt gezintiden seçim: aynı sekmeye yeniden dokunmak çekmeceyi kapatır. */
-  function altSecildi(id) {
-    const ayni = sekmeler.etkin() === id;
-    if (ayni && durum !== "kapali") return ayarla("kapali");
-    if (id === DAHA) sekmeler.sec(null, { daha: true });
-    else sekmeler.sec(id);
+  /** Alt gezintiden seçim: açık bölümün düğmesine yeniden dokunmak çekmeceyi kapatır. */
+  function altSecildi(bolum) {
+    if (sekmeler.etkinBolum() === bolum && durum !== "kapali") return ayarla("kapali");
+    sekmeler.bolumSec(bolum);
     if (durum === "kapali") ayarla("yarim");
   }
 
+  /** Panelden ya da rehberden bir paneli açar; telefonda çekmece kapalıysa yarım açılır, masaüstünde daraltılmış panel genişler. */
+  function panelAc(id) {
+    sekmeler.sec(id);
+    if (telefon() && durum === "kapali") ayarla("yarim");
+    if (dar()) darAyarla(false);
+  }
+
   ayarla("kapali");
-  return { kok, ayarla, durum: () => durum, gorunurMu, altSecildi, birak: sorgulariBirak };
+  return { kok, ayarla, durum: () => durum, gorunurMu, altSecildi, panelAc, birak: sorgulariBirak };
 }
