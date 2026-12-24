@@ -6,6 +6,7 @@ import {
   DAY,
   HELD_TEXT,
   coldNight,
+  contagious,
   createPack,
   dative,
   elapse,
@@ -24,6 +25,7 @@ import {
   nextRandom,
   transact,
 } from "./state.js?v=10";
+import { applyRelationshipDelta, getPerson } from "./social.js?v=10";
 import { isDetained, normalizeRisk } from "./risk-layer.js?v=10";
 import { economyYear, formatPeriodMoney } from "./period-economy.js?v=10";
 
@@ -67,6 +69,7 @@ const COUNTER_TALK = [
   ["Elin dolu zaten; onu teslim et, gel.", "Your hands are full already; deliver that and come back.", "Masz już pełne ręce; oddaj to i wróć."],
   ["Bugün yeterince koşturdun; yarın yine bakarız.", "You've run enough today; we'll see again tomorrow.", "Dość już dziś biegania; jutro zobaczymy."],
   ["Bugünlük bu kadar. Yarın sabah gel.", "That's all for today. Come tomorrow morning.", "Na dziś tyle. Przyjdź jutro rano."],
+  ["{name} hastalığı senden kaptı. Tahlili masaya koydu; sorusu kısa, cevabın uzun oldu.", "{name} caught the illness from you, and put the test on the table: a short question, a long answer.", "{name}: choroba od ciebie. Wynik badania leży na stole; krótkie pytanie, długa odpowiedź."],
   ["{name}: “{said}”", "{name}: “{said}”", "{name}: „{said}”"],
   // A parcel goes to someone: "Ozan'a" is "Ozan" where the language needs no ending.
   ...RESIDENTS.map((r) => { const [, en, pl] = NAME_ROWS.find(([tr]) => tr === r.title) ?? [r.title, r.title, r.title]; return [dative(r.title), en, pl]; }),
@@ -90,6 +93,29 @@ const packOf = (state) => (validatePack(state.flags?.daramcik) ? state.flags.dar
 const weekStart = (state) => state.time.absoluteWeek * WEEK;
 function minutesIn(state, pk) {
   return pk && pk.done.wk === state.time.absoluteWeek ? (pk.done.wkMin ?? 0) : 0;
+}
+
+/** Oyuncunun sevgilisi ya da eşi; yoksa null. */
+function loverOf(state) {
+  const id = state.social?.currentPartnerNpcId;
+  return id ? (getPerson(state, id) ?? null) : null;
+}
+
+/**
+ * Tedavi edilmemiş bir hastalıkla yakınlık: korunmasızsa geçer, prezervatif çoğunu durdurur.
+ * Daha önce açıkça konuşulduysa karşı taraf tedbirlidir. Dönen metin olay cümlesine eklenir.
+ */
+export function shareIllness(state, protectedSex) {
+  const pk = packOf(state);
+  if (!pk || !contagious(pk) || pk.done.stiTold) return "";
+  const h = tcHost(state);
+  if (h.rand() >= (protectedSex ? 0.12 : 0.75)) return "";
+  pk.done.stiTold = 1;
+  pk.body.sti.known = true;
+  h.loverHears(false);
+  const text = `${h.lover()} hastalığı senden kaptı. Tahlili masaya koydu; sorusu kısa, cevabın uzun oldu.`;
+  addMemory(state, text);
+  return text;
 }
 
 export function tcHost(state, { view = false } = {}) {
@@ -128,6 +154,11 @@ export function tcHost(state, { view = false } = {}) {
     healthValue: () => state.health.health,
     energyValue: () => state.health.energy,
     age: () => state.player.age || 0,
+    lover: () => loverOf(state)?.name ?? "",
+    loverHears: (told) => {
+      const lover = !view && loverOf(state);
+      if (lover) applyRelationshipDelta(state, lover.id, told ? { trust: -5, tension: 6 } : { closeness: -12, trust: -22, tension: 24 });
+    },
     hold: (why, minutes) => {
       if (view) return;
       // Birkaç günden uzun kalışlar TC SIM'in kendi gözaltı haftalarına işlenir: iş ve kararlar durur.
