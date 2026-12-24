@@ -101,14 +101,14 @@ test("a car of somebody else's: a colour and a plate cool it down, a shelf takes
   garageAct(w, "kaporta", "plaka");
   assert.ok((c.iz ?? 1) < 0.5 && !faults(w, c).includes("calinti"), "nobody at the roadside knows it by its number any more");
   const cool = partsPrice(c);
-  assert.ok(cool > hot && cool < worthOf(c) * 0.25 && hot > worthOf(c) * 0.1, `₺${hot} then ₺${cool} of ₺${worthOf(c)}`);
+  assert.ok(cool > hot && cool <= worthOf(c) * 0.13 && hot > worthOf(c) * 0.06, `₺${hot} then ₺${cool} of ₺${worthOf(c)}`);
   assert.ok(cool - hot < PLATE, "a plate does not pay for itself on the shelf");
   const had = w.player.money;
   garageAct(w, "kaporta", "parca");
   assert.equal(w.player.money - had, cool);
   assert.equal(w.player.cars.length, 0);
   assert.equal(w.player.on, null);
-  // one a week
+  // one a fortnight
   w.player.cars.push(makeWheels(w, "motor", SHOPDOOR[0], SHOPDOOR[1], "stolen", { cond: 80 }));
   assert.equal(garageAct(w, "kaporta", "parca"), SHOP.dolu);
   assert.ok(acts(w, "kaporta").find((a) => a.id === "parca")!.off);

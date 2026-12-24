@@ -443,7 +443,7 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
   içinde kalan gider, cihaza alan kurtulur; önceki haftalarda üç kişi uyarır.
 - **"Seneye geç"** bu hesapların hepsini beş dakikalık adımlarla da işler; altın günü daveti küçük işlerden sayılır, "sessiz" diyene sorulmaz.
 
-**D6c Takvim: yapıldı, canlıda (24 Aralık 2026, PR #532).** Aşağıdaki "Takvim", "Yıllık hedef ve yıl sonu hesabı" ve "Mahalle şenliği" böyle çalışır; kodun notları HANDOFF.md "D6c" bölümündedir.
+**D6c Takvim: yapıldı, canlıda (24 Aralık 2026, PR #536).** Aşağıdaki "Takvim", "Yıllık hedef ve yıl sonu hesabı" ve "Mahalle şenliği" böyle çalışır; kodun notları HANDOFF.md "D6c" bölümündedir.
 Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Günler gerçek takvimin günleridir** (2017–2027 açıklanan tarihler; sonrası ayın hesabıyla): yılın son akşamı ve bileti, Ramazan (iftar, uzun masa, davulcu, fitre), arife, iki bayram, 23 Nisan, 19 Mayıs,
   30 Ağustos, 29 Ekim, 10 Kasım, Hıdırellez, aşure, 14 Şubat (biri varsa), Anneler Günü (annen varsa), kendi doğum günün, sevdiğin komşuların doğum günü.
@@ -486,6 +486,7 @@ herkes bunu konuşur.
 
 **Kanıt:** 2017–2025 her yılın sepeti katsayı tablosuna ±%3 uyar; ücretli karakterin alım gücü hiçbir yılda ölü sınırın altına inmez;
 9 yıllık 30 hayat takılmadan akar; eski kayıt kendi yılının fiyatıyla açılır.
+**Sonuç (D7a):** Beş taşıt, dört ayrı huy, kırkar hayat: 760 kovalamaca. Yaya kaçan üçte bir ihtimalle kurtuluyor, scooter'la yarı yarıya ile yüzde yetmiş arası, motorun başında ne yaptığını bilen onda dokuz; panelvanla kaçmak kötü fikir (yüzde otuz). Tekerlekle rastgele kaçan, memurdan uzaklaşmayı bilenden çok daha sık yakalanıyor. Ortancası 10–22 saniye. 'Dur' diyenin ödediği, kaçıp yakalananın üçte biri. Parçacı iki haftada bir araç alıyor, sağlamının onda birine: Sokak'ı 4 olan hırsıza ayda ₺530–1.240, en ustasına ₺1.840 (o yılın asgari ücreti ₺1.404); bir de dosya. 273 hayat × 14 gün izlendi: durulacak 6.560 şey, kaçan yok.
 **Sonuç (D6c):** Bir yılda otuz iki kadar gün bir şey soruyor; her birinde bedava bir cevap var. Hep sakin cevabı verenin takvime yılda ₺357'si gidiyor, morali toplam 152, komşularıyla arası 265 puan iyileşiyor. Hep ilk cevabı veren ₺1.220 harcıyor (şenlikte ₺87 kazanıyor); hep geçiştiren ₺7, ama yılın sonunda bir kapısı eksik. Oruç tutan aç kalmıyor: sahurda evde yiyor, akşam top atılınca sofraya oturuyor. Kimse bir günün hesabı yüzünden yarı yolda kalmıyor; 'seneye geç' bütün bunları tek satırda söylüyor.
 **Sonuç (D6b):** Tek başına oturanın elektriği ile suyu 2017'de ayda ₺42, dört eşyalı üç kişilik evin üç faturası ₺169; 2025'te ₺332 ve ₺1.548. Ödemeyen otuz ikinci günde karanlıkta kalıyor, ödediği gün ışık geliyor. Bir yıl yalnız asgarisi ödenen bin liralık kart borcu 2017'de ₺1.053'e, 2024'te ₺1.130'a kapanıyor. Mangır alıp hemen satan komisyonunu kaybediyor; elinde tutan o yılların gerçek inişini ve çıkışını yaşıyor, borsada bırakan 2021 nisanında hepsini yitiriyor. Bir yılı yaşayan ile "seneye geç" diyen aynı faturaları ödüyor.
 **Sonuç (D6a):** 2017–2025 yıl ortalamaları çizelgeye yüzde üç içinde uyuyor. Asgari ücretin alım gücü en kötü ayında (Aralık 2018) 2017'nin yüzde 89'u, en iyi yılında bir buçuk katı. Dokuz yıllık 32 hayat (günlük iş, maaş, esnaf, aile; sekizer tohum) takılmadan bitti. 2017'nin ilk dört ayı dokuz ayrı geçim yolunda kuruşu kuruşuna eskisi gibi (BALANCE.md, "Yıllar").
@@ -494,9 +495,24 @@ herkes bunu konuşur.
 
 ## D7 Suçun devamı
 
-**Üç parça, her biri ayrı PR ve yayın [Öneri]:** D7a **araç ve kaçış** (kovalamaca, saklanmak, boya ve plaka, parçacı, modifiye, garaj, araç buluşması) → D7b **iş ve iz** (hazırlıklı büyük iş, gündüz soygunu,
-tanık, komiserle hat, cezaevinde günler, kara para, rehinci ve tefeci, karaborsa) → D7c **örgüt ve insan** (unvan ve tören, girme ve ayrılma, adamın hayatı, ekip düzeni, rakiple masa, husumet, kapıya gelen
-rica, arkadaşını yanına almak). Kaçış önce gelir: büyük işin son adımı odur.
+**Dört parça, her biri ayrı PR ve yayın [Öneri]:** D7a **araç ve kaçış** ✓ → D7b **iş ve tanık** (hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat) → D7c **içerisi ve kara para** (cezaevinde
+günler, kara para, rehinci ve tefeci, karaborsa) → D7d **örgüt ve insan** (unvan ve tören, girme ve ayrılma, adamın hayatı, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, arkadaşını yanına
+almak). Kaçış önce geldi: büyük işin son adımı odur.
+
+**D7a Araç ve kaçış: yapıldı, canlıda (24 Aralık 2026, PR #537).** Aşağıdaki "Kovalamaca" ile "Araç işleri" böyle çalışır; kodun notları HANDOFF.md "D7a" bölümündedir.
+Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Kovalamaca gerçekten sürülür ve koşulur.** Ekip otosu yollardan gider, inen memur kaldırımdan koşar; ikisi de gördüğüne en kısa yoldan, görmediğinde son gördüğü yere gider, sonra çevreyi arar. Gazla
+  kaçınca, yayaya çarpıp memurun önünden gidince ve buluşma basılınca başlar; büyük iş (D7b) aynı kapıdan girecek.
+- **Kurtaran şey gözden kaybolmaktır:** on beş saniye görünmeyen bırakılır; arananda beş ile dokuz saniye daha. Duvar, gece, yağmur, kalabalık, değiştirilmiş kıyafet görüşü kısaltır. Görülen kapıya bakılır,
+  görülmeyen kapı kapıdır. Kimse bakmazken burnuna **bir kez** güvenirsin ("Ara sokağa dal", zar).
+- **Üç yol dışarı çıkar** (Selvi Yokuşu, ana cadde, sahil): tekerleği olan görülmeden geçerse bir buçuk saat sonra geri döner.
+- **"Dur" her an basılır:** ceza üçte bire iner, dosyaya bir şey yazılmaz. Yakalananın aracı çekilir. Çalıntı araçla ya da aranırken durmanın karşılığı ceza değil, nezarettir.
+- **Okunan plaka ertesi sabah mektup olur.** Çalıntıda ve plakası değişmişte aranan araçtır, sen değil. Kiralık scooter'ın sahibi Rasim kırk beş gün scooter vermez.
+- **Tulumba Kaporta** (Tulumba Sokak'ın dibi): altı renk, yedi parça (jant, motor ayarı, egzoz, yay, cam filmi, ses, neon). İş saat alır, araç o sırada ustadadır. Tanıdığına plaka da değiştirir; başkasının
+  aracını parçalar, **iki haftada bir taneyi** ve sağlam değerinin onda birine: geçim kapısı değil, elden çıkarma yolu.
+- **Han Garajları** (Selvi Yokuşu): ayda ₺140, üç araç. İçerideki çalınmaz, çekilmez, aranmaz; peşindekiler bakmıyorken kepengi çeken kovalamacayı bitirir.
+- **Ayın son cumartesisi 22:00–01:00 sahilin doğu ucunda araç buluşması:** beş şey, her biri gecede bir kez. Gecenin üçte birinde ışıklar gelir. Gösterişli araç tanınırlığı ve davetleri artırır; çevirmede de daha
+  çok göz çeker, gece sesi komşuyu uyandırır.
 
 18+ sınırları HANDOFF 1. bölümdekiyle aynıdır: yöntem öğretilmez, madde dozu ve temin yolu yazılmaz, suç hep bedellidir.
 

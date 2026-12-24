@@ -26,7 +26,7 @@ export const SHOP = {
   boya: ["{renk} kurudu. Bir yere dokunma, öbür yerlere bakabilirsin.", "Boya bitti: {renk}. Usta kapıyı kapattı, araba bir an durdu, sanki kendini yeni görüyordu."],
   plaka: "Plaka değişti. Yeni numara çok sıradan; ustanın en çok övündüğü tarafı bu.",
   plakaYok: "\"O iş için önce seni tanımam lazım,\" dedi usta. Tanımak istemediğini de belli etti.",
-  dolu: "Usta rafları gösterdi: iki kapı, bir direksiyon, yarım bagaj. \"Haftaya,\" dedi. \"Bunlar bir yer değiştirsin.\"",
+  dolu: "Usta rafları gösterdi: iki kapı, bir direksiyon, yarım bagaj. \"İki haftaya,\" dedi. \"Bunlar bir yer değiştirsin.\"",
   parca: ["Yarım saat sonra araba yoktu. Raflar biraz daha doluydu, cebin de. {tl}.", "Usta kapıyı söktü, kapı kapı diye bir rafa girdi. Gerisi de öyle. {tl}."],
 };
 export const DOORS = {
