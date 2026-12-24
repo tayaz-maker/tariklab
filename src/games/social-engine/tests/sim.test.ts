@@ -1043,8 +1043,8 @@ test("a home is rented, bought on a mortgage, let, sold, and lost when the insta
   assert.match(lifeAct(w, "emlak", "otur:daire1", 0), /Kendi evine/);
   assert.equal(p.home.rent, 0);
   assert.match(lifeAct(w, "emlak", "sat:daire1", 0), /taşın/);
-  lifeAct(w, "emlak", "al:dukkan", 0);
-  assert.match(lifeAct(w, "emlak", "kirala:dukkan", 0), /Kiracı bulundu/);
+  lifeAct(w, "emlak", "al:dk-cinar", 0);
+  assert.match(lifeAct(w, "emlak", "kirala:dk-cinar", 0), /Kiracı bulundu/);
   assert.ok(netWorth(w) > 1300000 && netWorth(w) < 1500000, "buying turns money into bricks, less the fees");
 
   // the first of the month: no rent owed by an owner, rent received from the tenant, the instalment taken
@@ -1063,7 +1063,7 @@ test("a home is rented, bought on a mortgage, let, sold, and lost when the insta
   assert.equal(f.bank, r2(bank + r2(land * 0.96)));
 
   // the account runs dry: three missed instalments and the bank sells the flat
-  lifeAct(w, "emlak", "kirala:dukkan", 0);
+  lifeAct(w, "emlak", "kirala:dk-cinar", 0);
   f.bank = 0;
   p.money = 0;
   stepMany(w, 95 * DAY * TPM);
@@ -1205,10 +1205,10 @@ test("a business earns by its owner's standing, pays its costs and tax, and can 
   const w = createWorld(75, "Deniz", undefined, true, { origin: "gurbetci" });
   const p = w.player;
   setClock(w, 1, hm(11));
-  assert.match(lifeAct(w, "ticaret", "ac:kafe", 0), /sermaye/);
+  assert.match(lifeAct(w, "ticaret", "ac:sirket", 0), /sermaye/);
   assert.match(lifeAct(w, "ticaret", "ac:tezgah", 0), /Hayırlı olsun/);
   assert.equal(p.money, 4200 - TRADES.tezgah.cost);
-  assert.match(lifeAct(w, "ticaret", "ac:bufe", 0), /Zaten/);
+  assert.match(lifeAct(w, "ticaret", "ac:sirket", 0), /Zaten/);
   for (let d = 2; d < 12; d++) lifeMinute(w, d * DAY + hm(21));
   const b = p.biz!;
   // a stall is pocket money, and the municipal police may take a day's goods: at most ₺200 in ten evenings, or a fine
@@ -1233,14 +1233,14 @@ test("a business earns by its owner's standing, pays its costs and tax, and can 
   const rich = createWorld(75),
     poor = createWorld(75);
   for (const [x, v] of [[rich, 90], [poor, 0]] as [World, number][]) {
-    x.player.biz = { kind: "bakkal", since: 0, cash: 0, month: 0, red: 0, total: 0 };
+    x.player.biz = { kind: "sirket", since: 0, cash: 0, month: 0, red: 0, total: 0 };
     Object.assign(x.player.stats, { itibar: v, taninirlik: v, sosyallik: v });
     for (let d = 2; d < 60; d++) if (dateOfDay(d).d !== 1) lifeMinute(x, d * DAY + hm(21));
   }
-  assert.ok(rich.player.biz!.total > poor.player.biz!.total * 1.3);
-  // a café its owner cannot carry goes under after two months in the red, and the debt follows him
+  assert.ok(rich.player.biz!.total > Math.max(0, poor.player.biz!.total) * 1.3 + 1000);
+  // an office its owner cannot carry goes under after two months in the red, and the debt follows him
   const c = createWorld(76);
-  c.player.biz = { kind: "kafe", since: 0, cash: -20000, month: 0, red: 0, total: 0 };
+  c.player.biz = { kind: "sirket", since: 0, cash: -20000, month: 0, red: 0, total: 0 };
   c.player.money = 0;
   lifeMinute(c, 13 * DAY + hm(9));
   assert.equal(c.player.biz!.red, 1);

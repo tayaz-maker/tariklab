@@ -77,8 +77,8 @@ export function driveTo(w: World, x: number, y: number): boolean {
   // aim at the furthest of the next few cells that can be driven to in a straight line
   let look = Math.min(path.length - 2, near + 2 * (2 + Math.round(c.v * 0.35)));
   while (look > near + 2 && !clear(c.k, c.x, c.y, path[look], path[look + 1])) look -= 2;
-  const tx = path[look];
-  let ty = path[look + 1],
+  let tx = path[look],
+    ty = path[look + 1],
     ease = 1;
   // the south side of the street is clear of the rails: keep to it while nothing stands there
   const lane = two ? 11.85 : 12,
@@ -108,17 +108,51 @@ export function driveTo(w: World, x: number, y: number): boolean {
       gap = t.x - c.x,
       speed = tramCar(at + 0.5).x - t.x,
       over = speed * 2 - ux * c.v,
-      eta = gap * over < 0 ? (Math.abs(gap) - 3.6) / Math.max(0.5, Math.abs(over)) : 99;
-    // over to whichever kerb is free just ahead; if neither is (the bridge), stand still where one is and let it cross first
-    const side = (two ? [lane, 11.72, 9.6] : [lane, 9.6]).find(free);
-    if (side !== undefined) {
-      if (Math.abs(gap) < 3.8 || eta < 3.2) ty = side;
-    } else if (!onRails(c.k, c.y)) {
-      // the timetable is known: would the two be on the bridge at once?
-      for (let s = 0; s <= 3.6; s += 0.2)
-        if (Math.abs(tramCar(at + s).x - (c.x + on * Math.min(13, s * Math.max(3.4, c.v)))) < 4.2) {
-          ease = 0;
-          ty = c.y;
+      eta = gap * over < 0 ? (Math.abs(gap) - 3.6) / Math.max(0.5, Math.abs(over)) : 99,
+      rails = onRails(c.k, c.y),
+      kerbs = two ? [lane, 11.72, 9.6] : [lane, 9.6],
+      // the one that is reached soonest: the nearer, unless the machine is pointing away from it
+      far = (q: number): number => Math.abs(q - c.y) + ((q - c.y) * uy < -0.2 ? 1.4 : 0),
+      nearest = (ok: (q: number) => boolean): number | undefined => kerbs.filter(ok).sort((a, b) => far(a) - far(b))[0];
+    if (Math.abs(gap) < (rails ? 4.2 : 5) || eta < 5.5) {
+      if (rails) {
+        // on them, and it is coming: off at once, to whichever side is there
+        const here = nearest((q) => fits(c.k, c.x, q));
+        if (here !== undefined) {
+          ty = here;
+          tx = c.x + on * 0.7;
+          if (c.v < 1.6) ease = Math.max(ease, 0.8);
+        }
+      } else {
+        // beside them: off the street if that is the way, along one's own kerb while it lasts, and no crossing in front of it
+        const north = c.y < 10.8,
+          own = nearest((q) => q < 10.8 === north && free(q)),
+          turn = ty < 10.8 !== north && Math.abs(tx - c.x) < 1.6 + (c.v * c.v) / 10;
+        if (north ? ty > 9.9 : ty < 11.6) {
+          if (own !== undefined && !turn) ty = own;
+          else if (nearest((q) => fits(c.k, c.x, q)) !== undefined) {
+            ty = c.y;
+            tx = c.x + on;
+            ease = 0;
+          }
+        }
+      }
+    }
+    // a place ahead that is only as wide as the tram, like the bridge: would the two be in it at once? The timetable is known
+    const kerbAt = (q: number): boolean => kerbs.some((y1) => fits(c.k, q, y1));
+    let a = 0;
+    while (a < 14 && kerbAt(c.x + on * a)) a += 0.5;
+    if (a > 0 && a < 1.8 + (c.v * c.v) / 6) {
+      let b = a;
+      while (b < a + 14 && !kerbAt(c.x + on * b)) b += 0.5;
+      const v = Math.max(3.6, c.v);
+      for (let s = 0; s <= (b + 1) / v + 0.6; s += 0.2)
+        if (Math.abs(tramCar(at + s).x - (c.x + on * Math.max(a, Math.min(b + 1, s * v)))) < 4.6) {
+          if (!rails) {
+            ease = 0;
+            ty = c.y;
+          }
+          break;
         }
     }
   }

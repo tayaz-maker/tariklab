@@ -1,0 +1,11 @@
+// Everything that opens over the street once a life has begun, as one parcel that comes after the first screen (core/late.ts).
+export { mountCreator } from "./creator.ts";
+export { closet, closetPage, closetPress } from "./closet.ts";
+export { cityAt, cityX, drawCity, drawMini, placeIcon, places } from "./citymap.ts";
+export { ROLL_MS, rollDie } from "./die.ts";
+export { goodPic } from "./elden.ts";
+export { face, phonePage, phonePress, tel } from "./phone.ts";
+export { lifeCard, lifeReel } from "./share.ts";
+export { sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork } from "./send.ts";
+export { passPage, passStep, runPress, spotOf, timePage, timePress, zaman } from "./time.ts";
+export { desk, workPage, workPress } from "./work.ts";

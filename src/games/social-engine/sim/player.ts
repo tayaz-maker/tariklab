@@ -14,6 +14,7 @@ import { charm, grit as willGrit, payRate, tireRate, train, trainTalk, wageRate 
 import { earn } from "./finance.ts";
 import { apply, lacks, postAt, workDo, workOver, workStop } from "./career.ts";
 import { classOver } from "./school.ts";
+import { shopShut, shopTarget, soldOut, street, tend } from "./shop.ts";
 import { serviceOver } from "./service.ts";
 import { hold, wired } from "./vice.ts";
 import { coldNight, hasFlu, heated, heatingSeason, winterAwake } from "./winter.ts";
@@ -234,6 +235,10 @@ export function playerMinute(w: World, m: number): void {
       p.sleepUntil = 0;
       p.held = null;
       w.toast = { text: workOver(w), tick: w.tick };
+      return;
+    }
+    if (m >= p.sleepUntil && p.held === "dukkan") {
+      w.toast = { text: shopShut(w), tick: w.tick };
       return;
     }
     if (m >= p.sleepUntil && (p.held === "ders" || p.held === "asker")) {
@@ -464,6 +469,8 @@ export function findTarget(w: World): Target | null {
     } else if (SEATS.has(s.t) && !w.spots[id]) offer({ kind: "seat", id, label: "Otur", x: s.x, y: s.y }, d + 0.1, 1.2);
     else if (s.t === "fish" && !w.spots[id]) offer({ kind: "fish", id, label: p.fish >= BUCKET ? "Kova dolu · önce balıkları sat" : "Olta at", x: s.x, y: s.y }, d + 0.25, 1.1);
   }
+  const shop = shopTarget(w);
+  if (shop) offer(shop.t, shop.d, 1);
   const thing = thingNear(w);
   if (thing) offer({ kind: "use", id: String(thing.i.id), label: thing.label, x: thing.i.x + 0.5, y: thing.i.y + 0.5 }, thing.d, 0.75);
   if (room === 0) for (const t of TURFS) {
@@ -503,7 +510,7 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "svc" || t.kind === "steal" || t.kind === "dolap") return false; // a counter: the interface opens its panel, the world does not change
   if (t.kind === "job") {
-    const said = t.id === "kariyer" ? workDo(w) : gigDo(w);
+    const said = t.id === "kariyer" ? workDo(w) : t.id === "dukkan" ? tend(w) : gigDo(w);
     if (said) w.toast = { text: said, tick: w.tick };
     return true;
   }
@@ -633,7 +640,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   const m = minuteOf(w);
   // whoever has a great deal against somebody sells them nothing
   if (atWork(n) && n.job?.sells && heart(n, m) > -9)
-    for (const id of n.job.sells) if (!ITEMS[id].cold || heatingSeason(m)) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ${tl(priceFor(n, id, w.player))}` });
+    for (const id of n.job.sells) if ((!ITEMS[id].cold || heatingSeason(m)) && !soldOut(w, n, id, KIND_OF[id] ?? "gida")) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ${tl(priceFor(n, id, w.player, w))}` });
   const post = atWork(n) || n.hidden ? postAt(w, n.id) : undefined;
   if (post && !p.career.seek && !lacks(w, post)) o.push({ id: "kadro", label: `Kadrolu eleman arıyormuşsun: ${post.rungs[0].title.toLocaleLowerCase("tr")}` });
   if (canShovel(w, n, m)) o.push({ id: "shovel", label: "Dükkânın önündeki karı küreyeyim mi?" });
@@ -656,8 +663,9 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
 const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
 export const tillOf = (n: Npc): string => (n.job?.kind === "waiter" ? "lokanta" : (n.job?.spot ?? "").replace("w.", "").replace(/2$/, ""));
 /** Friends of the house pay a tenth less. */
-export const priceFor = (n: Npc, item: string, p?: Player): number => {
-  const price = ITEMS[item].price * (p ? payRate(p) * (n.deal ?? 1) : 1);
+const KIND_OF: Record<string, "cay" | "yemek"> = { cay: "cay", salep: "cay", yemek: "yemek", corba: "yemek", balik: "yemek", tost: "yemek", sandvic: "yemek", gozleme: "yemek" };
+export const priceFor = (n: Npc, item: string, p?: Player, w?: World): number => {
+  const price = ITEMS[item].price * (p ? payRate(p) * (n.deal ?? 1) : 1) * (w ? street(w, KIND_OF[item] ?? "gida") : 1);
   return (n.rel.player ?? 0) >= 20 ? Math.max(0.25, q25(price * 0.9)) : p ? q25(price) : price;
 };
 
@@ -784,7 +792,7 @@ export function remark(w: World, n: Npc, m: number): string | null {
   if (p.rent.owed && m - p.rent.since > 2 * DAY && n.id !== LANDLORD) talk.push("rentLate");
   if (within(m, p.done.tramFineAt, 3)) talk.push("fine");
   if (within(m, p.done.shovelAt, 1) && p.met[n.id]?.shovel !== dayOf(m)) talk.push("shovel");
-  if (p.biz) talk.push("biz");
+  if (p.biz || p.shop) talk.push("biz");
   if (p.love.stage === 4 && n.id !== p.love.who) talk.push("married");
   if (p.stats.itibar >= 60) talk.push("respected");
   else if (p.stats.itibar < 10 && p.stats.taninirlik >= 20) talk.push("disliked");
@@ -1033,7 +1041,7 @@ function choose(w: World, optId: string): boolean {
       text = pick(w, L.RENT_PAID);
     }
   } else if (optId.startsWith("buy:")) {
-    const item = { ...ITEMS[optId.slice(4)], price: priceFor(n, optId.slice(4), p) };
+    const item = { ...ITEMS[optId.slice(4)], price: priceFor(n, optId.slice(4), p, w) };
     if (p.money < item.price) text = pick(w, L.BUY_POOR);
     else {
       p.money -= item.price;

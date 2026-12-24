@@ -11,7 +11,7 @@ import { GOALS } from "../sim/goals.ts";
 import { interact, talkChoose, talkStart } from "../sim/player.ts";
 import { walkTo } from "../sim/autopilot.ts";
 import { findPath } from "../sim/path.ts";
-import { SERVICES, SPOTS, venueAt } from "../world/map.ts";
+import { SERVICES, SPOTS, buildingById, venueAt } from "../world/map.ts";
 
 const run = (w: World, minutes: number): void => {
   for (let i = 0; i < minutes * TPM; i++) step(w);
@@ -179,7 +179,9 @@ test("the guide has a place to send the player for every goal that is had somewh
     }
     assert.ok(l!.at, `${g.id} has a place`);
     assert.ok(findPath(p.x, p.y, l!.at![0], l!.at![1]).length > 0 || Math.hypot(p.x - l!.at![0], p.y - l!.at![1]) < 1.5, `${g.id}: there is a way there`);
-    if (l!.svc) assert.ok(SERVICES.some((s) => s.id === l!.svc && s.x === l!.at![0]), `${g.id}: a real counter`);
+    // an empty shop has no counter yet: there it is the room's own door
+    if (l!.svc?.startsWith("yer:")) assert.equal(l!.at![0], buildingById(l!.svc.slice(4)).door!.out[0] + 0.5, `${g.id}: the door of a real room`);
+    else if (l!.svc) assert.ok(SERVICES.some((s) => s.id === l!.svc && s.x === l!.at![0]), `${g.id}: a real counter`);
   }
 });
 

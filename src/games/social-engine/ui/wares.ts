@@ -5,7 +5,7 @@ import { ROAD } from "../sim/wheels.ts";
 import { BETTER, FURN } from "../sim/house.ts";
 import { CLOTHES, WEAR, lookIn } from "../sim/wear.ts";
 import { FACE, FH, FW, figure, portrait } from "../render/folk.ts";
-import { thing } from "../render/things.ts";
+import { isThing, thing } from "../render/things.ts";
 import { sight } from "../render/wheels.ts";
 import { iconUrl } from "./icons.ts";
 
@@ -21,6 +21,8 @@ const img = (key: string, cls: string, make: () => HTMLCanvasElement, k = 2): st
 export const carPic = (k: string, col: number): string => img(`car${k}${col}`, "car", () => sight(k, col, 0.4).all);
 export const thingPic = (k: string, size = 2): string =>
   FURN[k] || k === "yatak" || k === "kanepe" ? img(`t${k}${size}`, "thing", () => thing(k === "yatak" ? "yatak2" : k === "kanepe" ? "kanepe2" : k, 0).cv, size) : `<img class="pic thing" alt="" width="48" height="48" src="${iconUrl(BETTER[k] ? (k === "alarm" ? "alarm" : "kilit") : "el")}" />`;
+/** What stands in a shop, or hangs in it: `kind` for the colours of a trade. */
+export const fixPic = (k: string, size = 1): string => img(`d${k}${size}`, "thing", () => thing(isThing(`dk.${k}`) ? `dk.${k}` : k, 3).cv, size);
 const lookKey = (L: Look): string => Object.values(L).join(",");
 export const figurePic = (L: Look, size = 2): string => img(`f${lookKey(L)}${size}`, "fig", () => {
   // the empty margin round a figure is for its umbrella; a card has no use for it

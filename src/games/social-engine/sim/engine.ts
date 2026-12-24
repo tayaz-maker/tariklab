@@ -30,6 +30,7 @@ import { routineTick } from "./routine.ts";
 import { careerMinute } from "./career.ts";
 import { schoolMinute } from "./school.ts";
 import { serviceMinute } from "./service.ts";
+import { fitShop, shopMinute, streetMinute } from "./shop.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -48,6 +49,7 @@ export function step(w: World): void {
   if (w.player.routine.on) routineTick(w);
   w.tick++;
   furnish(w);
+  fitShop(w);
   playerTick(w);
   const afoot = walkers(w);
   if (afoot.length) {
@@ -91,6 +93,8 @@ function minute(w: World): void {
   careerMinute(w, m);
   schoolMinute(w, m);
   serviceMinute(w, m);
+  shopMinute(w, m);
+  streetMinute(w, m);
   wheelsMinute(w, m);
   houseMinute(w, m);
   crewMinute(w, m);
