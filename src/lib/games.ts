@@ -25,9 +25,9 @@ export const GAME_CATEGORIES: ReadonlyArray<{ id: GameCategory; slugs: readonly 
   // One life among neighbours.
   { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "addicted", "son-100-gun"] },
   // Read the record, connect the evidence, decide.
-  { id: "dossier", slugs: ["kayip-telefon", "ihtilal"] },
+  { id: "dossier", slugs: ["kayip-telefon", "ihtilal", "esik"] },
   // Short table sessions: card duels, board and puzzle games.
-  { id: "tabletop", slugs: ["veto-h", "gett-oh", "satranc", "amiral-batti", "peg-solitaire", "labirent", "esik"] },
+  { id: "tabletop", slugs: ["veto-h", "gett-oh", "satranc", "amiral-batti", "peg-solitaire", "labirent"] },
 ];
 
 export const HTML5_SLUGS = [
