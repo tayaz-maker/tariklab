@@ -2,13 +2,14 @@
 // oyuncu mahalle/gece katmanına ilk kez dokunduğunda açılır; dokunmayan bir kayıt Gold
 // davranışını birebir korur (RNG tüketilmez, ihtiyaçlar ve takvim aynı işler).
 import {
-  DAY, HELD_TEXT, coldNight, createPack, elapse, findAction, isHeld, packAct, packMenu, validatePack,
+  DAY, HELD_TEXT, coldNight, createPack, elapse, findAction, isHeld, packMenu, packTry, validatePack,
 } from "./daramcik-pack.mjs";
 import { HOMES, NPCS } from "./content.mjs";
 import { ITEMS, LINES, RESIDENTS } from "./daramcik-lines.mjs";
 
 const NEIGHBOURHOOD = { RESIDENTS, ITEMS, LINES };
 
+const WHOLE = new Intl.NumberFormat("tr-TR");
 const START = Date.UTC(2026, 8, 7);
 const STOVE_HOMES = new Set(["room"]);
 const lookupHome = (s) => HOMES.find((h) => h.id === s.housing.id);
@@ -46,7 +47,7 @@ export function boardHost(s, api, { view = false } = {}) {
     },
     rand,
     px: (base) => Math.max(1, Math.round(base * 15 * (s.world?.priceIndex || 1))),
-    fmt: (n) => `${Math.round(n).toLocaleString("tr-TR")} TL`,
+    fmt: (n) => `${WHOLE.format(Math.round(n))} TL`,
     cash: () => s.cash,
     pay: (n, label) => {
       n = Math.max(0, Math.round(n));
@@ -110,7 +111,26 @@ function menuOf(s, api) {
   const key = `${s.time}|${s.revision}|${s.cash}|${s.location}|${s.housing.id}|${s.player.health}|${s.player.energy}`;
   const hit = menuCache.get(s);
   if (hit?.key === key && hit.pack === s.daramcik) return hit.sections;
-  const sections = packMenu(viewPack(s), boardHost(s, api, { view: true }));
+  const host = boardHost(s, api, { view: true });
+  const sections = packMenu(viewPack(s), host);
+  // Basılabilen her düğme bir iş yapar: geri çevrilecek olan (parası yetmeyen, kapıdan dönecek olan) baştan
+  // kapalıdır ve cevabını üstünde taşır. Kopya üstünde, yalnız bakan arabirimle denenir; oyunda iz bırakmaz.
+  const pack = JSON.stringify({ ...viewPack(s), last: viewPack(s).last || s.time });
+  let copy = null;
+  const bets = new Map(); // at ve rulette cevabı yalnız konan para değiştirir: her basamak bir kez sorulur
+  for (const section of sections)
+    for (const a of section.actions) {
+      if (a.off) continue;
+      const bet = /^(at|rulet):.*:(\d+)$/.exec(a.id), known = bet && `${bet[1]}:${bet[2]}`;
+      if (bets.has(known)) {
+        if (bets.get(known)) a.off = bets.get(known);
+        continue;
+      }
+      const { message, refused } = packTry((copy ??= JSON.parse(pack)), host, a.id, pack);
+      if (refused) a.off = message;
+      else copy = null; // denenen iş kopyayı değiştirmiş olabilir
+      if (known) bets.set(known, refused ? message : "");
+    }
   menuCache.set(s, { key, pack: s.daramcik, sections });
   return sections;
 }
@@ -134,7 +154,9 @@ export function daramcikActions(s, api) {
         run: (next) => {
           next.daramcik ??= createPack();
           next.daramcik.last ||= next.time;
-          return packAct(next.daramcik, boardHost(next, api), a.id);
+          const { message, refused } = packTry(next.daramcik, boardHost(next, api), a.id);
+          if (refused) next._refused = true;
+          return message;
         },
       });
     }

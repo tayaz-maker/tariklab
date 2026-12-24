@@ -176,3 +176,51 @@ test("in TC SIM a partner catches it from silence, not from honesty", () => {
   honest.flags.daramcik.done.stiTold = 1;
   assert.doesNotMatch(chooseIntimacy(honest, "without_condom").message, /senden kaptı/);
 });
+
+test("whoever is turned away at the door loses no time; whoever goes in does", async () => {
+  // nothing is touched when the money is short, and asking for work counts even when there is none
+  const poor = host();
+  poor.st.cash = 20;
+  const pk = P.createPack(), before = JSON.stringify([pk, poor.st]);
+  for (const id of ["gece:amhane", "gece:otel", "buy:eroin", "rulet:kirmizi:0"]) {
+    const out = P.packTry(pk, poor.h, id);
+    assert.equal(out.refused, true, `${id}: ${out.message}`);
+    assert.ok(out.message);
+  }
+  assert.equal(JSON.stringify([pk, poor.st]), before);
+  const sick = P.createPack(), rich = host();
+  sick.body.sti = catchIt("frengi", { seen: true });
+  assert.deepEqual(P.packTry(sick, rich.h, "gece:amhane"), { message: "Kapıdaki hemşire seni geri çevirdi: önce tedavi, sonra Amhane.", refused: true });
+  assert.equal(P.packTry(P.createPack(), rich.h, "gece:amhane").refused, false);
+  for (let i = 0; i < 60; i++) for (const r of ["emre", "kadir", "riza"]) {
+    const w = host({ seed: i * 7919 + 3, hour: 11 });
+    assert.equal(P.packTry(P.createPack(), w.h, `is:${r}`).refused, false);
+  }
+  // Boardworld: the clock stands still, the purse too
+  const B = await import("../public/games/tc-sim-boardworld/engine.mjs");
+  let s = B.createGame({ seed: 5 });
+  for (let i = 0; i < 60 && s.time % DAY < 21 * 60; i++) {
+    s = B.resolveAction(s, "wait:60").state;
+    s.pendingEvents = [];
+  }
+  const cash = s.cash;
+  s.cash = 100;
+  const no = B.resolveAction(s, "daramcik:gece:amhane");
+  assert.equal(no.ok, false);
+  assert.match(no.message, /Amhane .*cebinde/);
+  assert.equal(no.state, s);
+  s.cash = Math.max(cash, 1e5);
+  const yes = B.resolveAction(s, "daramcik:gece:amhane");
+  assert.equal(yes.ok, true);
+  assert.ok(yes.state.time >= s.time + 100 && yes.state.cash < s.cash && !("_refused" in yes.state));
+  // TC SIM: neither the hours of the week nor its one errand
+  const { daramcikAct } = await import("../public/games/tc-sim/js/daramcik-tc.js");
+  const t = createNewGame({ seed: 77 });
+  t.events.active = null;
+  t.finances.balance = 5;
+  const used = t.weekly.used, picked = [...t.weekly.selectedIds];
+  const out = daramcikAct(t, "gece:amhane");
+  assert.equal(out.ok, false);
+  assert.match(out.reason, /Amhane .*cebinde/);
+  assert.deepEqual([t.weekly.used, t.weekly.selectedIds, t.flags.daramcik.done.wkMin], [used, picked, 0]);
+});

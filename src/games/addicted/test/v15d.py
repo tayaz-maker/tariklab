@@ -15,10 +15,11 @@ def bak(ad, kosul, ek=''):
         hata.append(ad)
 
 
+# __agir: işçinin her adımı bu kadar ms uzar. İptal ancak iş gerçekten sürerken denenirse bir şey söyler; yoksa GIF, düğmeye varmadan bitebiliyor
 # sayaçlar: işçi ve adres (blob) açılıp kapanışı, en uzun donma, paylaşım çağrıları
 ISLE = """(() => {
   window.__s = { isci: 0, bitis: 0, blob: 0, birak: 0, donma: 0, pay: [], indir: 0 }; const W = window.Worker, a = URL.createObjectURL.bind(URL), r = URL.revokeObjectURL.bind(URL);
-  window.Worker = function (u) { __s.isci++; const w = new W(u), t = w.terminate.bind(w); w.terminate = () => { __s.bitis++; t(); }; return w; };
+  window.Worker = function (u) { __s.isci++; const w = new W(window.__agir ? a(new Blob([`const p = self.postMessage.bind(self); self.postMessage = (...x) => { const s = Date.now(); while (Date.now() - s < ${window.__agir}); p(...x); }; importScripts('${u}');`], { type: 'text/javascript' })) : u), t = w.terminate.bind(w); w.terminate = () => { __s.bitis++; t(); }; return w; };
   URL.createObjectURL = (b) => { __s.blob++; return a(b); }; URL.revokeObjectURL = (u) => { __s.birak++; r(u); };
   let son = 0; const f = (t) => { if (son && window.__olc) __s.donma = Math.max(__s.donma, t - son); son = t; requestAnimationFrame(f); }; requestAnimationFrame(f);
   window.__ilerle = []; new MutationObserver(() => { const b = document.querySelector('.gifb'); if (b) { const v = +b.getAttribute('aria-valuenow'), L = window.__ilerle; if (L[L.length - 1] !== v) L.push(v); } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-valuenow'] });
@@ -160,6 +161,7 @@ def dene(ad, b, yavas=None):
     pg = kart(b)
     if yavas:
         yavas(pg, 6)
+    pg.evaluate("window.__agir = 150")
     # ilki kodlama sürerken (işçi çalışıyor), ikincisi daha kareler çizilirken
     for nasil, esik in (('vazgec', 30), ('geri', 5)):
         pg.click('[data-x=gif]')
@@ -174,6 +176,7 @@ def dene(ad, b, yavas=None):
             bak(f'{ad}: resim yerinde kalır', pg.evaluate("document.querySelector('.kartw img').src.startsWith('data:image/png')"))
     if yavas:
         yavas(pg, 1)
+    pg.evaluate("window.__agir = 0")
     pg.click('[data-a=kart]')
     uret(pg)
     bak(f'{ad}: bırakıldıktan sonra yeniden üretilir', bayt(pg)[:6] == b'GIF89a')
