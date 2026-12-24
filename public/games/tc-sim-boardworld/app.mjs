@@ -22,6 +22,7 @@ import {
 } from "./engine.mjs";
 import { renderCounters, renderFeed } from "./daramcik-ui.mjs";
 import { renderPhoneBar, renderPhoneHome, renderRides, renderShop } from "./phone.mjs";
+import { careMoves, pulseOf, renderWatch, watchAlert } from "./watch.mjs";
 import { faceOf, icon } from "./icons.mjs";
 import { advanceMove, openDecisions, suggestMoves } from "./suggest.mjs";
 import { cityOf, createScene } from "./masa-scene.mjs";
@@ -494,6 +495,8 @@ function phoneNotices(waiting) {
   const plans = calendarView.entries.filter((e) => e.end >= state.time).sort((x, y) => x.start - y.start);
   if (jailed()) out.push({ tab: "daramcik", icon: "lock", urgent: true, title: say("İçeridesin", "You are locked up", "Jesteś w areszcie"), note: say("Çıkana kadar günler sayılır", "Until you are out, only the days pass", "Do wyjścia liczą się tylko dni") });
   if (waiting) out.push({ tab: "stories", icon: "story", urgent: true, title: say("Kararın bekleniyor", "Your decision is awaited", "Czekają na twoją decyzję"), note: say(waiting === 1 ? "Bir konu" : `${waiting} konu`, waiting === 1 ? "One matter" : `${waiting} matters`, `Sprawy: ${waiting}`) });
+  const body = watchAlert(state);
+  if (body) out.push({ tab: "watch", icon: "watch", urgent: true, title: say("Saatin uyarıyor", "Your watch warns you", "Zegarek ostrzega"), note: body });
   const due = moneyForecast().forecast?.find((f) => f.amount < 0 && f.day >= day && f.day <= day + 3);
   if (due) out.push({ tab: "wallet", icon: "bank", title: `${translateText(presentOutcome(due.label))}: ${money(-due.amount)}`, note: when(due.day) });
   for (const e of plans.filter((p) => ["counter", "confirmed"].includes(p.status)))
@@ -594,7 +597,9 @@ function renderBag() {
     inventory
       .map(([id, count]) => {
         const item = lookup(ITEMS, id);
-        return `<article class="inventory-card">${icon({ groceries: "basket", snack: "food", medicine: "health", book: "book", gift: "gift" }[id] || "bag")}<h3>${esc(title(item) || id)} <span class="badge">× ${count}</span></h3><p>${esc(item?.description || "Envanterindeki eşya.")}</p>${actions
+        // The phone is used, not consumed: its card opens it.
+        const use = id === "phone" ? `<button class="secondary" data-tab="phone" data-localized>${say("Telefonu aç", "Open the phone", "Otwórz telefon")}</button>` : "";
+        return `<article class="inventory-card">${icon({ groceries: "basket", snack: "food", medicine: "health", book: "book", gift: "gift", phone: "mobile" }[id] || "bag")}<h3>${esc(title(item) || id)} <span class="badge">× ${count}</span></h3><p>${esc(item?.description || "Envanterindeki eşya.")}</p>${use}${actions
           .filter(
             (a) =>
               a.category === "life" &&
@@ -609,7 +614,7 @@ function renderBag() {
       })
       .join("") ||
     `<p class="empty-state" data-localized>${say("Çantan boş. İhtiyaçlarını telefonundaki Alışveriş uygulamasından alabilirsin.", "Your bag is empty. The Shopping app on your phone has what you need.", "Torba jest pusta. Potrzebne rzeczy kupisz w aplikacji Zakupy.")}</p>`
-  }</div>${counters(["canta"])}<h3>Belge dosyan</h3><div class="documents">${state.documents.map((d) => `<details class="document"><summary><span><strong>${esc(d.title)}</strong><small>${d.day}. gün · Kişisel arşiv</small></span></summary><p>${esc(d.text)}</p></details>`).join("") || '<p class="empty-state">Sözleşme ve sertifikaların burada saklanacak.</p>'}</div>`;
+  }<article class="inventory-card" data-localized>${icon("watch")}<h3>${say("Akıllı saat", "Smart watch", "Inteligentny zegarek")}</h3><p>${say("Bileğinde. Nabzını, uykunu ve sağlığını izler.", "On your wrist. It follows your pulse, sleep and health.", "Na nadgarstku. Śledzi tętno, sen i zdrowie.")}</p><button class="secondary" data-tab="watch">${say("Saate bak", "Look at the watch", "Spójrz na zegarek")}</button></article></div>${counters(["canta"])}<h3>Belge dosyan</h3><div class="documents">${state.documents.map((d) => `<details class="document"><summary><span><strong>${esc(d.title)}</strong><small>${d.day}. gün · Kişisel arşiv</small></span></summary><p>${esc(d.text)}</p></details>`).join("") || '<p class="empty-state">Sözleşme ve sertifikaların burada saklanacak.</p>'}</div>`;
 }
 function renderGoals() {
   const guide = state.expansion && expansionUi ? expansionUi.renderLifePath(
@@ -719,6 +724,12 @@ function renderLog() {
     news.length ? newest(news, 4, "older-news") : '<p class="muted">Şehirde yeni bir gelişme olduğunda burada görünecek.</p>'
   }</section></div>${renderSocietyChronology(societyView, actions)}${renderCausalHistory(emergentView)}${widerWorld("log")}`;
 }
+const vitals = () => pulseOf(state, { hour: getClock(state).hour, last: recentMoves.at(-1) });
+const renderWatchPage = () => renderWatch({
+  state, clock: getClock(state), vitals: vitals(), slept: state.flags.lastSleepDay, illness: state.expansion && expansionUi ? expansionView().institutions.illness : null,
+  blood: daramcikView().sections.find((x) => x.id === "canta")?.sub || daramcikView().sections[0].sub, next: calendarView.nextEvent ? `${translateText(calendarView.nextEvent.timeLabel)} ${translateText(presentOutcome(calendarView.nextEvent.label))}` : "",
+  moves: careMoves(state, actions).map(inWords), home: "life", still: scene.prefs.motion === "still",
+});
 const pageHeader = () => sectionHeader(pageName(tab));
 /** Counters that open late, or to grown-ups only, say so themselves; an empty page never stays silent. */
 const nothingHere = () => `<p class="empty-state" data-localized>${say("Burada şimdilik sana açık bir şey yok.", "Nothing here is open to you for now.", "Na razie nic tu dla ciebie nie ma.")}</p>`;
@@ -773,6 +784,7 @@ function renderGame() {
       work: renderWork,
       life: renderLife,
       phone: () => renderPhoneHome({ notices: phoneNotices(waiting), badges }),
+      watch: renderWatchPage,
       rides: () => renderRides({ actions, card: actionCard, header: pageHeader(), counters, here: hereDistrict() }),
       shop: () => renderShop({ actions, card: actionCard, header: pageHeader(), counters }),
       invest: renderInvest,
@@ -791,18 +803,18 @@ function renderGame() {
       goals: renderGoals,
       log: renderLog,
     };
-  const event = renderEvent(), hour = clock.hour, waiting = waitingCount(), badges = phoneBadges(waiting), onPhone = areaOf(tab) === "phone";
+  const event = renderEvent(), hour = clock.hour, waiting = waitingCount(), badges = phoneBadges(waiting), onPhone = areaOf(tab) === "phone", onWrist = tab === "watch";
   const outcome = lastOutcome && { ...lastOutcome, message: presentOutcome(lastOutcome.message) };
   // The goal's own move is marked on the rack until its first objective is done.
   const path = state.expansion && expansionUi ? expansionView().lifePath : null, step = path && !path.completed ? expansionUi.lifePathStep(expansionView(), actions).next : null, goal = step && !step.disabled ? step.id : "";
   const shown = (a) => (a && state.expansion && expansionUi ? expansionUi.translateExpansionAction(a, getLanguage()) : a);
   const { blocked, advance } = bigMove();
   const rack = event ? "" : renderRack({ state, hour, goal, home: homeDistrict(), work: workDistrict(), waiting: blocked, moves: suggestMoves(state, actions, { hour, goal, home: homeDistrict(), recent: recentMoves, besides: bigMove().id }).map(shown), advance: shown(advance) });
-  const page = panels[tab](), quiet = tab === "stories" || tab === "phone" || event;
+  const page = panels[tab](), quiet = tab === "stories" || tab === "phone" || onWrist || event;
   const main = table
     ? `<main id="main" class="play-main is-open">${page}${event}</main>`
-    : `<main id="main" class="play-main sheet${onPhone ? " is-phone" : ""}">${onPhone ? renderPhoneBar(tab, clock) : `<div class="sheet-bar">${renderPages(tab)}<button class="icon-button sheet-close" data-tab="board" data-localized aria-label="${say("Haritaya dön", "Back to the map", "Wróć do mapy")}">${icon("close")}</button></div>`}<div class="sheet-body" data-page="${esc(tab)}">${event}${quiet ? "" : renderWaiting(waiting)}${page}</div></main>`;
-  app.innerHTML = `<div class="game-shell edition-four edition-five ${table ? "is-table" : "is-sheet"}${event ? " has-event" : ""}">${renderHud({ state, clock, embedded, languageControl: languageControl(), saveStatus })}${main}<footer class="tray">${renderOutcome(outcome)}${rack}${renderNav(tab, { phone: badges.stories + badges.plan })}<p class="save-state sr-only" role="status">${esc(saveStatus || "Her hamleden sonra otomatik kayıt")}</p></footer></div>`;
+    : `<main id="main" class="play-main sheet${onPhone ? " is-phone" : onWrist ? " is-watch" : ""}">${onPhone || onWrist ? renderPhoneBar(tab, clock) : `<div class="sheet-bar">${renderPages(tab)}<button class="icon-button sheet-close" data-tab="board" data-localized aria-label="${say("Haritaya dön", "Back to the map", "Wróć do mapy")}">${icon("close")}</button></div>`}<div class="sheet-body" data-page="${esc(tab)}">${event}${quiet ? "" : renderWaiting(waiting)}${page}</div></main>`;
+  app.innerHTML = `<div class="game-shell edition-four edition-five ${table ? "is-table" : "is-sheet"}${event ? " has-event" : ""}">${renderHud({ state, clock, pulse: vitals().pulse, embedded, languageControl: languageControl(), saveStatus })}${main}<footer class="tray">${renderOutcome(outcome)}${rack}${renderNav(tab, { phone: badges.stories + badges.plan })}<p class="save-state sr-only" role="status">${esc(saveStatus || "Her hamleden sonra otomatik kayıt")}</p></footer></div>`;
 }
 /** Locked moves step back into one closed line, so a page opens with what can be done now. */
 function foldLocked(root) {
@@ -1010,7 +1022,7 @@ function openDialog(kind) {
       <h3>${say("Harita", "Map", "Mapa")}</h3>${tableChoice("map", say("Görünüm", "View", "Widok"), [["auto", auto], ["3d", say("3 boyutlu", "3D", "3D")], ["flat", say("Düz", "Flat", "Płaska")]])}${tableChoice("quality", say("Ayrıntı", "Detail", "Szczegóły"), [["auto", auto], ["low", say("Az", "Low", "Mało")], ["medium", say("Orta", "Medium", "Średnio")], ["high", say("Çok", "High", "Dużo")]])}${tableChoice("motion", say("Hareket", "Motion", "Ruch"), [["auto", say("Açık", "On", "Włączony")], ["still", say("Kapalı", "Off", "Wyłączony")]])}
       <div class="menu-end"><button class="text-button danger" data-ui="restart">${say("Yeni bir hayat başlat", "Start a new life", "Zacznij nowe życie")}</button><a class="text-button" href="/" target="_top">${say("TarikLab'a dön", "Back to TarikLab", "Wróć do TarikLab")}</a></div><p class="tiny">${esc(translateText(saveStatus)) || say("Her hamleden sonra kendiliğinden kaydedilir. Kayıt yalnız bu tarayıcıdadır.", "Saved after every move, only in this browser.", "Zapis po każdym ruchu, tylko w tej przeglądarce.")}</p>${mapCredit()}</div>`,
     restart: `<div data-localized><h2 id="dialog-title">${say("Yeni bir hayat?", "A new life?", "Nowe życie?")}</h2><p>${say("Yeni karakterini oluşturduğunda bugünkü otomatik kaydın yerini alır. İstersen önce kayıt dosyanı indir.", "Creating a new character replaces your automatic save. Download your save file first if you want to keep it.", "Utworzenie nowej postaci zastąpi automatyczny zapis. Jeśli chcesz go zachować, najpierw pobierz plik.")}</p><div class="dialog-actions"><button class="primary" data-ui="confirm-restart">${say("Karakter oluştur", "Create character", "Utwórz postać")}</button><button class="secondary" data-ui="export">${say("Kaydı indir", "Download save", "Pobierz zapis")}</button><button class="text-button" data-ui="close">${say("Vazgeç", "Cancel", "Anuluj")}</button></div></div>`,
-    help: `<div data-localized><h2 id="dialog-title">${say("Nasıl oynanır?", "How to play", "Jak grać?")}</h2><ol class="help-steps"><li><strong>${say("Şehri tanı.", "Get to know the city.", "Poznaj miasto.")}</strong> ${say("Haritada bir ilçeye dokun. Kartında oraya kaç dakikada ve kaça gidileceği yazar; kartı açınca orada neler olduğunu görürsün.", "Tap a district on the map. Its card shows how long and how much it takes to get there; open the card to see what is there.", "Dotknij dzielnicy na mapie. Jej karta pokazuje, ile trwa i kosztuje dojazd; otwórz ją, by zobaczyć, co tam jest.")}</li><li><strong>${say("Taşlardan birini oyna.", "Play one of the tiles.", "Zagraj jedną z kostek.")}</strong> ${say("Alttaki üç taş, şu an en çok işine yarayacak hamlelerdir. İlerle düğmesi zamanı sıradaki önemli ana taşır.", "The three tiles below are the moves that help you most right now. Advance moves time on to the next event.", "Trzy kostki poniżej to ruchy, które teraz najbardziej pomogą. Dalej przesuwa czas do ważnej chwili.")}</li><li><strong>${say("Bir iş bul.", "Find a job.", "Znajdź pracę.")}</strong> ${say("Bir iş merkezine git ve başvur. Vardiyanı kaçırma; üç kaçan vardiya sözleşmeni bitirir.", "Go to a workplace and apply. Do not miss shifts; three missed shifts end your contract.", "Idź do miejsca pracy i złóż podanie. Nie opuszczaj zmian; trzy nieobecności kończą umowę.")}</li><li><strong>${say("Kendine bak.", "Look after yourself.", "Dbaj o siebie.")}</strong> ${say("Sağlık, enerji, tokluk ve stres üstte durur. Biri azalınca rengi değişir; dokununca ne yapabileceğini görürsün.", "Health, energy, fullness and stress are at the top. A colour change means one is running low; tap to see what helps.", "Zdrowie, energia, sytość i stres są u góry. Zmiana koloru oznacza, że coś się kończy; dotknij, by zobaczyć, co pomoże.")}</li><li><strong>${say("Sözünü tut.", "Keep your word.", "Dotrzymuj słowa.")}</strong> ${say("İnsanlar ne konuştuğunuzu hatırlar. Buluşmalar takvimine yazılır; yolu da hesaba kat.", "People remember what you said. Meetings go into your schedule; allow time to get there.", "Ludzie pamiętają rozmowy. Spotkania trafiają do planu; uwzględnij czas dojazdu.")}</li><li><strong>${say("Gerisi telefonunda.", "The rest is on your phone.", "Reszta jest w telefonie.")}</strong> ${say("Harita, ulaşım, kişiler, banka, alışveriş, emlak, ajanda ve kumar birer uygulama. Bekleyen bir şey varsa telefonunda sayısı yazar.", "Map, transport, contacts, bank, shopping, property, schedule and gambling are apps. A number on the phone says that something waits.", "Mapa, transport, kontakty, bank, zakupy, mieszkania, plan i hazard to aplikacje. Liczba na telefonie oznacza, że coś czeka.")}</li></ol><p class="tiny">${say("Gezinmek zaman harcamaz, yalnız hamleler harcar. Bir hamlenin yanındaki bilgi düğmesi sonucunu önceden gösterir. Fiyatlar oyun içindir; gerçek değildir. Ses kapalıdır.", "Looking around costs no time, only moves do. The info button beside a move shows its result in advance. Prices are made up for the game. There is no sound.", "Przeglądanie nie zajmuje czasu, tylko ruchy. Przycisk informacji przy ruchu pokazuje wynik z góry. Ceny są zmyślone na potrzeby gry. Gra jest bez dźwięku.")}</p>${mapCredit()}</div>`,
+    help: `<div data-localized><h2 id="dialog-title">${say("Nasıl oynanır?", "How to play", "Jak grać?")}</h2><ol class="help-steps"><li><strong>${say("Şehri tanı.", "Get to know the city.", "Poznaj miasto.")}</strong> ${say("Haritada bir ilçeye dokun. Kartında oraya kaç dakikada ve kaça gidileceği yazar; kartı açınca orada neler olduğunu görürsün.", "Tap a district on the map. Its card shows how long and how much it takes to get there; open the card to see what is there.", "Dotknij dzielnicy na mapie. Jej karta pokazuje, ile trwa i kosztuje dojazd; otwórz ją, by zobaczyć, co tam jest.")}</li><li><strong>${say("Taşlardan birini oyna.", "Play one of the tiles.", "Zagraj jedną z kostek.")}</strong> ${say("Alttaki üç taş, şu an en çok işine yarayacak hamlelerdir. İlerle düğmesi zamanı sıradaki önemli ana taşır.", "The three tiles below are the moves that help you most right now. Advance moves time on to the next event.", "Trzy kostki poniżej to ruchy, które teraz najbardziej pomogą. Dalej przesuwa czas do ważnej chwili.")}</li><li><strong>${say("Bir iş bul.", "Find a job.", "Znajdź pracę.")}</strong> ${say("Bir iş merkezine git ve başvur. Vardiyanı kaçırma; üç kaçan vardiya sözleşmeni bitirir.", "Go to a workplace and apply. Do not miss shifts; three missed shifts end your contract.", "Idź do miejsca pracy i złóż podanie. Nie opuszczaj zmian; trzy nieobecności kończą umowę.")}</li><li><strong>${say("Kendine bak.", "Look after yourself.", "Dbaj o siebie.")}</strong> ${say("Sağlık, enerji, tokluk ve stres üstte durur. Biri azalınca rengi değişir; dokununca akıllı saatin açılır; nabzını, uykunu ve neyin iyi geleceğini gösterir.", "Health, energy, fullness and stress are at the top. A colour change means one is running low; tap to open your watch, which shows your pulse, your sleep and what helps.", "Zdrowie, energia, sytość i stres są u góry. Zmiana koloru oznacza, że coś się kończy; dotknij, by otworzyć zegarek: pokaże tętno, sen i to, co pomoże.")}</li><li><strong>${say("Sözünü tut.", "Keep your word.", "Dotrzymuj słowa.")}</strong> ${say("İnsanlar ne konuştuğunuzu hatırlar. Buluşmalar takvimine yazılır; yolu da hesaba kat.", "People remember what you said. Meetings go into your schedule; allow time to get there.", "Ludzie pamiętają rozmowy. Spotkania trafiają do planu; uwzględnij czas dojazdu.")}</li><li><strong>${say("Gerisi telefonunda.", "The rest is on your phone.", "Reszta jest w telefonie.")}</strong> ${say("Harita, ulaşım, kişiler, banka, alışveriş, emlak, ajanda ve kumar birer uygulama. Bekleyen bir şey varsa telefonunda sayısı yazar.", "Map, transport, contacts, bank, shopping, property, schedule and gambling are apps. A number on the phone says that something waits.", "Mapa, transport, kontakty, bank, zakupy, mieszkania, plan i hazard to aplikacje. Liczba na telefonie oznacza, że coś czeka.")}</li></ol><p class="tiny">${say("Gezinmek zaman harcamaz, yalnız hamleler harcar. Bir hamlenin yanındaki bilgi düğmesi sonucunu önceden gösterir. Fiyatlar oyun içindir; gerçek değildir. Ses kapalıdır.", "Looking around costs no time, only moves do. The info button beside a move shows its result in advance. Prices are made up for the game. There is no sound.", "Przeglądanie nie zajmuje czasu, tylko ruchy. Przycisk informacji przy ruchu pokazuje wynik z góry. Ceny są zmyślone na potrzeby gry. Gra jest bez dźwięku.")}</p>${mapCredit()}</div>`,
   };
   const recovery =
     kind === "menu" && recoverySaves.length
@@ -1367,7 +1379,7 @@ document.addEventListener("click", async (event) => {
 });
 document.addEventListener("keydown", (event) => {
   // Escape works like the phone's own back button: from an app to the home screen, from there to the map.
-  if (event.key === "Escape" && !dialog.open && state) $(".is-phone :is(.phone-back, .sheet-close)")?.click();
+  if (event.key === "Escape" && !dialog.open && state) $(":is(.is-phone, .is-watch) :is(.phone-back, .sheet-close)")?.click();
   if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-network-npc]")) {
     event.preventDefault();
     event.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));

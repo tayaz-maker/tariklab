@@ -55,6 +55,8 @@ export async function boardworldTabControl(surface, id) {
     return menu.locator(`[data-tab="${id}"]`);
   }
   if (await hasPhone(surface)) {
+    // The watch belongs to no area: the strip of needs opens it from everywhere.
+    if (id === "watch") return surface.locator(".topbar .needs");
     const area = areaFor[id] ?? (id === "phone" || PHONE_APPS[id] ? "phone" : "");
     assert.ok(area, `known Boardworld destination: ${id}`);
     const button = surface.locator(`.primary-nav [data-tab="${area}"]`);
@@ -174,7 +176,7 @@ export async function boardworldDestinations(surface) {
   assert.deepEqual(apps, Object.keys(PHONE_APPS), "every app has its place on the phone");
   for (const app of apps)
     assert.equal((await surface.locator(`.phone-apps [data-tab="${app}"] > span`).innerText()).trim(), PHONE_APPS[app][language], `${app} names its actual destination`);
-  destinations.push("phone", ...apps);
+  destinations.push("phone", ...apps, "watch");
   await openBoardworldTab(surface, selected);
   assert.equal(new Set(destinations).size, destinations.length, "no page is listed twice");
   return destinations;

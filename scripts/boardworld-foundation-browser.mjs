@@ -192,6 +192,32 @@ test('the phone shows all its apps without scrolling and every page of an area w
   }
 });
 
+test('the watch opens from the strip of needs on every page and shows its whole dial at once', {timeout:120000}, async () => {
+  for (const [width,height] of [[320,536],[390,632],[844,390],[1280,720]]) {
+    const {context,page,errors}=await setup({district:'kadikoy',width});
+    try {
+      await page.setViewportSize({width,height});
+      for (const from of ['board','life','bag','shop']) {
+        await openBoardworldTab(page,from);
+        await page.locator('.topbar .needs').click();
+        assert.equal(await boardworldPageIsOpen(page,'watch'),true,`${width}×${height}: opens from ${from}`);
+      }
+      const seen=await page.evaluate(()=>{
+        const box=el=>el.getBoundingClientRect(), dial=box(document.querySelector('.watch-dial')), screen=box(document.querySelector('.watch-screen')), tray=box(document.querySelector('.tray'));
+        return {whole:dial.top>=screen.top-1&&dial.bottom<=Math.min(screen.bottom,tray.top)+1, pulse:document.querySelector('.watch-pulse b').textContent, strip:document.querySelector('.hud-watch b').textContent};
+      });
+      assert.ok(seen.whole,`${width}×${height}: the dial is whole`);
+      assert.equal(seen.pulse,seen.strip,'one pulse, on the strip and on the wrist');
+      const before=await inspect(page);
+      await page.locator('.watch-link').scrollIntoViewIfNeeded();
+      await page.locator('.watch-link').click();
+      assert.equal(await boardworldPageIsOpen(page,'life'),true,'the watch leads home');
+      assert.deepEqual(await inspect(page),before,'looking costs nothing');
+      assert.deepEqual(errors,[]);
+    } finally {await context.close();}
+  }
+});
+
 test('every move the engine offers lies on a page of the game, none only in the search', {timeout:180000}, async () => {
   for (const district of ['kadikoy','ankara:mamak']) {
     const {context,page,errors}=await setup({district});

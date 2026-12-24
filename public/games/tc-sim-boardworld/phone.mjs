@@ -20,7 +20,8 @@ const appOf = (id) => APPS.find(([page]) => page === id);
 
 /** Above every app: one step back, the name of the app, and the way to the map. */
 export function renderPhoneBar(tab, clock) {
-  const app = appOf(tab), [day, month] = String(clock.date).split(" "), close = `<button class="icon-button sheet-close" data-tab="board" aria-label="${say("Telefonu kapat", "Put the phone away", "Schowaj telefon")}">${icon("close")}</button>`;
+  const app = appOf(tab), [day, month] = String(clock.date).split(" "), close = `<button class="icon-button sheet-close" data-tab="board" aria-label="${tab === "watch" ? say("Haritaya dön", "Back to the map", "Wróć do mapy") : say("Telefonu kapat", "Put the phone away", "Schowaj telefon")}">${icon("close")}</button>`;
+  if (tab === "watch") return `<div class="sheet-bar phone-bar" data-localized><p class="phone-title" aria-hidden="true">${icon("watch")}${say("Akıllı saat", "Smart watch", "Zegarek")}</p>${close}</div>`;
   return `<div class="sheet-bar phone-bar" data-localized>${app
     ? `<button class="phone-back" data-tab="phone" aria-label="${say("Telefonun ana ekranı", "Home screen of the phone", "Ekran główny telefonu")}">${icon("back")}</button><p class="phone-title app-${app[2]}" aria-hidden="true"><i>${icon(app[1])}</i>${esc(pageName(tab))}</p>`
     : `<p class="phone-title">${esc(tx(clock.weekday))}, ${esc(day)} ${esc(tx(month))}</p>`}${close}</div>`;

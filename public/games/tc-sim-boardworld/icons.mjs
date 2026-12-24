@@ -53,6 +53,7 @@ const P = {
   mobile: '<rect x="7" y="3" width="10" height="18" rx="2.300"/><path d="M10.500 18h3"/>', map: '<path d="m4 6.500 5-2 6 2 5-2v13l-5 2-6-2-5 2zM9 4.500v13M15 6.500v13"/>',
   dice: '<rect x="4.500" y="4.500" width="15" height="15" rx="3"/><path d="M9 9v.01M15 9v.01M12 12v.01M9 15v.01M15 15v.01" stroke-width="2.600"/>',
   gear: '<path d="M4 7.500h7M16 7.500h4M4 16.500h4M13 16.500h7"/><circle cx="13.500" cy="7.500" r="2.500"/><circle cx="10.500" cy="16.500" r="2.500"/>', contact: '<rect x="5" y="4" width="14" height="16" rx="2"/><circle cx="12" cy="10" r="2.300"/><path d="M8.500 16.500c.4-2 1.700-3 3.500-3s3.100 1 3.500 3"/>',
+  watch: '<rect x="6.500" y="6.500" width="11" height="11" rx="3.200"/><path d="M9 6.500 9.500 3h5l.500 3.500M9 17.500l.500 3.500h5l.500-3.500M19 11v2M9 12.200h1.500l1-1.900 1.300 3.400.900-1.500H15"/>',
   menu: '<path d="M5 7.500h14M5 12h14M5 16.500h14"/>', search: '<circle cx="11" cy="11" r="5.500"/><path d="m15.500 15.500 4 4"/>',
   info: '<circle cx="12" cy="12" r="8"/><path d="M12 11.300V16M12 8.200v.01"/>', check: '<path d="m5.500 12.500 4.200 4.200 9-9.400"/>', warn: '<path d="M12 4.500 20.500 19h-17zM12 10.500v4M12 16.800v.01"/>',
   plus: '<path d="M12 6v12M6 12h12"/>', minus: '<path d="M6 12h12"/>', frame: '<path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4"/>', target: '<circle cx="12" cy="12" r="6"/><path d="M12 3.500v4M12 16.500v4M3.500 12h4M16.500 12h4"/>', list: '<path d="M9 7h10M9 12h10M9 17h10M5 7v.01M5 12v.01M5 17v.01"/>',

@@ -8,7 +8,7 @@ next moves lie on a rack in front of it. Rules, balance, texts of events and sav
 
 | Part | Module | Holds |
 | --- | --- | --- |
-| Top strip | `masa-ui.mjs` `renderHud` | date, time, running day, weather, four needs, money, menu |
+| Top strip | `masa-ui.mjs` `renderHud` | date, time, running day, weather, the watch with the pulse, four needs, money, menu |
 | Map | `masa-scene.mjs`, `masa/*` | the city; district plates are buttons for a pointer, the list is the same for a keyboard |
 | Goal line | `expansion-ui.mjs` `renderLifePath({ strip: true })` | one sentence; opens the Goals page |
 | Place card | `masa-ui.mjs` `renderPlace` | the chosen district: how to get there, its places, what can be done |
@@ -67,6 +67,17 @@ character's phone: it lies on the table on a wide screen and fills the screen of
 - Counters of the neighbourhood are given to an app by their section id (`renderCounters`); moves that differ only in
   their stake share one row (`rowsOf`).
 - A new app needs a row in `APPS`, its id in `PHONE_PAGES`, a name in `pageName` and a panel in `app.mjs`.
+
+## The watch (2026-12-24)
+
+`watch.mjs`. The strip of needs shows a pulse and opens the watch from every page: a dial with one quarter of the ring
+for each need, then pulse, sleep, illness, what is in the blood, the next appointment, and at most two moves that help now.
+
+- The engine has no pulse. `pulseOf` reads it off stress, energy, health, hunger, illness, the blood and the last move;
+  the same life has the same pulse. Nothing is saved and nothing in the game depends on it. It is a toy, not advice.
+- It names a reason only when that reason really moved the number.
+- `watchAlert` passes a cry of the body on to the phone as a notification.
+- The heart on the dial beats at the pulse it shows, unless motion is off in the menu or in the system.
 
 ## The map
 

@@ -40,6 +40,7 @@ const assets = [
   "sections.css",
   "phone.css",
   "phone.mjs",
+  "watch.mjs",
   "icons.mjs",
   "masa-scene.mjs",
   "masa-ui.mjs",
@@ -251,7 +252,7 @@ try {
         "board", "dashboard", "life", "goals", "expansion", "bag",
         "work", "enterprise", "study", "projects",
         "phone", "expansion-world", "rides", "people", "stories", "wallet", "invest", "shop", "expansion-finance",
-        "plan", "gamble", "night", "daramcik", "civic", "log", "search",
+        "plan", "gamble", "night", "daramcik", "civic", "log", "search", "watch",
       ],
     );
     await h.layout("compact map");

@@ -31,7 +31,8 @@ const NEEDS = [
   ["hunger", "food", () => say("Tokluk", "Fullness", "Sytość")],
   ["stress", "stress", () => say("Stres", "Stress", "Stres")],
 ];
-export function renderHud({ state, clock, languageControl, embedded, saveStatus = "" }) {
+/** pulse comes from the watch (watch.mjs), and so does the page behind this strip. */
+export function renderHud({ state, clock, pulse, languageControl, embedded, saveStatus = "" }) {
   const [day, month] = String(clock.date).split(" "), night = clock.hour >= 20 || clock.hour < 6;
   // Bills and stories count days from the start, so the running day is always in sight.
   const running = say(`${clock.day}. gün`, `Day ${clock.day}`, `Dzień ${clock.day}`);
@@ -44,7 +45,7 @@ export function renderHud({ state, clock, languageControl, embedded, saveStatus 
   return `<header class="topbar" data-localized>
     <div class="hud-time"><${embedded ? "span" : "a"} class="game-brand" ${embedded ? "" : `href="/" target="_top" aria-label="${say("TarikLab oyunlarına dön", "Back to TarikLab games", "Wróć do gier TarikLab")}"`}><b>TC</b><span>SIM</span></${embedded ? "span" : "a"}>
       <button class="clock-block" data-tab="plan" aria-label="${esc(when)}. ${say("Ajandayı aç", "Open your schedule", "Otwórz plan")}"><span class="leaf" aria-hidden="true"><i>${esc(tx(month)).slice(0, 3)}</i><b>${esc(day)}</b><em>${esc(say(...(WEEKDAYS[clock.weekday] || [clock.weekday])))}</em></span><span class="clock-text"><strong>${esc(clock.time)}</strong><small>${icon(weatherIcon(state.world.weather, night))}<span>${esc(running)}</span></small></span></button></div>
-    <button class="needs" data-tab="life" aria-label="${esc(spoken)}. ${say("Evi aç", "Open home", "Otwórz dom")}">${needs}</button>
+    <button class="needs" data-tab="watch" aria-label="${say("Nabız", "Pulse", "Tętno")} ${pulse}, ${esc(spoken)}. ${say("Akıllı saate bak", "Look at your watch", "Spójrz na zegarek")}"><span class="hud-watch">${icon("watch")}<b>${pulse}</b></span>${needs}</button>
     <div class="top-actions"><div class="cash-resource"><button data-tab="wallet" aria-label="${say("Banka", "Bank", "Bank")} ${esc(money(state.bank))}, ${say("cebinde", "cash", "gotówka")} ${esc(money(state.cash))}. ${say("Banka uygulamasını aç", "Open the bank app", "Otwórz aplikację banku")}"><small>${say("Banka", "Bank", "Bank")} ${money(state.bank)}</small><strong>${money(state.cash)}</strong></button></div>${languageControl}
       <button class="icon-button save-button" data-ui="save" aria-label="${say("Oyunu kaydet", "Save game", "Zapisz grę")}" title="${esc(tx(saveStatus)) || say("Her hamlede kaydedilir", "Saved after every move", "Zapis po każdym ruchu")}">${icon("save")}</button><button class="icon-button" data-ui="menu" aria-label="${say("Oyun menüsü", "Game menu", "Menu gry")}">${icon("menu")}</button></div>
   </header>`;
@@ -59,13 +60,14 @@ export const AREAS = [
   ["work", ["work", "enterprise", "study", "projects"], "work"],
   ["phone", PHONE_PAGES, "mobile"],
 ];
-export const areaOf = (tab) => (AREAS.find(([, ids]) => ids.includes(tab)) || AREAS[1])[0];
+/** The watch belongs to no area: the strip of needs on top opens it from everywhere. */
+export const areaOf = (tab) => tab === "watch" ? "watch" :  (AREAS.find(([, ids]) => ids.includes(tab)) || AREAS[1])[0];
 export const areaName = (id) => ({ dashboard: say("Hayat", "Life", "Życie"), board: say("Şehir", "City", "Miasto"), work: say("İş", "Work", "Praca"), phone: say("Telefon", "Phone", "Telefon") })[id];
 export const pageName = (id) => ({
   board: say("Masa", "Table", "Stół"),
   dashboard: say("Bugün", "Today", "Dzisiaj"), life: say("Ev", "Home", "Dom"), goals: say("Hedefler", "Goals", "Cele"), expansion: say("Nesiller", "Family", "Rodzina"), bag: say("Çanta", "Bag", "Torba"),
   work: say("Kariyer", "Career", "Kariera"), enterprise: say("İşletme", "Business", "Firma"), study: say("Gelişim", "Skills", "Rozwój"), projects: say("Projeler", "Projects", "Projekty"),
-  phone: say("Telefon", "Phone", "Telefon"), "expansion-world": say("Harita", "Map", "Mapa"), rides: say("Ulaşım", "Transport", "Transport"), people: say("Kişiler", "Contacts", "Kontakty"), stories: say("Hikâyeler", "Stories", "Historie"),
+  watch: say("Saat", "Watch", "Zegarek"), phone: say("Telefon", "Phone", "Telefon"), "expansion-world": say("Harita", "Map", "Mapa"), rides: say("Ulaşım", "Transport", "Transport"), people: say("Kişiler", "Contacts", "Kontakty"), stories: say("Hikâyeler", "Stories", "Historie"),
   wallet: say("Banka", "Bank", "Bank"), invest: say("Yatırım", "Invest", "Inwestycje"), shop: say("Alışveriş", "Shopping", "Zakupy"), "expansion-finance": say("Emlak", "Property", "Mieszkania"),
   plan: say("Ajanda", "Schedule", "Plan"), gamble: say("Kumar", "Gambling", "Hazard"), night: say("Yeraltı", "Underworld", "Podziemie"), daramcik: say("Mahalle", "Local life", "Okolica"),
   civic: say("Kurumlar", "Offices", "Urzędy"), log: say("Günlük", "Journal", "Dziennik"), search: say("Hamle ara", "Find a move", "Znajdź ruch"),

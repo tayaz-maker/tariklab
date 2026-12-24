@@ -219,6 +219,7 @@ try {
     "sections.css",
     "phone.css",
     "phone.mjs",
+    "watch.mjs",
     "masa/flat.mjs",
     "masa/geo-ankara.mjs",
     "masa/geo-istanbul.mjs",

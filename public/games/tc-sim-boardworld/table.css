@@ -328,11 +328,30 @@
   grid-column: 1 / -1;
   grid-row: 2;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0 10px;
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  gap: 0 clamp(6px, 2.4vw, 10px);
   min-height: 36px;
   padding: 2px 0 4px;
   border-radius: 6px;
+}
+
+/* The watch and the pulse it measures. */
+.hud-watch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px 3px 5px;
+  border-radius: 9px;
+  background: #ffffff1c;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.hud-watch .icon {
+  width: 21px;
+  height: 21px;
+  color: #ff9f92;
 }
 
 .needs .meter {
@@ -358,7 +377,7 @@
 }
 
 /* The names of the four needs show up where all four fit; the icons carry them elsewhere. */
-@container (min-width: 540px) {
+@container (min-width: 610px) {
   .needs .meter em {
     display: inline;
   }
@@ -1583,8 +1602,8 @@
     grid-row: 1;
     grid-column-start: 2;
     justify-self: center;
-    width: min(100%, 660px);
-    gap: 0 24px;
+    width: min(100%, 740px);
+    gap: 0 20px;
     padding: 6px 10px 8px;
   }
 

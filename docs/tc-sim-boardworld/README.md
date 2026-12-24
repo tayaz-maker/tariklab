@@ -7,7 +7,8 @@ player acts. Turkish, English and Polish; prices and people are fictional.
 ## The table
 
 A real city map lies on a table and the next moves lie on a rack in front of it. Everything that is not done with the body
-(map, transport, contacts, bank, shopping, property, gambling and more) is an app on the character's phone. What each screen holds, the rules that keep a
+(map, transport, contacts, bank, shopping, property, gambling and more) is an app on the character's phone; a watch on the
+wrist shows pulse and health. What each screen holds, the rules that keep a
 phone calm, and how the map is baked from OpenStreetMap: [TABLE.md](TABLE.md).
 
 ## Files (`public/games/tc-sim-boardworld/`)
@@ -20,6 +21,7 @@ phone calm, and how the map is baked from OpenStreetMap: [TABLE.md](TABLE.md).
 | `expansion*.mjs` | The wider world, loaded only when it is played; it uses the same engine, never a copy |
 | `masa*`, `masa/` | The table: 3D, the flat drawing, city data |
 | `phone.mjs`, `phone.css` | The character's phone: home screen, notifications, the pages made for it |
+| `watch.mjs` | The watch: pulse, sleep, illness, what helps now |
 | `persistence.mjs`, `save-codec.mjs` | Saves |
 | `locale-*.mjs`, `i18n.mjs` | English and Polish |
 

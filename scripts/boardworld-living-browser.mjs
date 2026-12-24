@@ -37,6 +37,7 @@ const assets = [
   "sections.css",
   "phone.css",
   "phone.mjs",
+  "watch.mjs",
   "icons.mjs",
   "masa-scene.mjs",
   "masa-ui.mjs",

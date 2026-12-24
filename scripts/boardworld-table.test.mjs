@@ -16,6 +16,7 @@ import { chooseLanguage, translateText } from "../public/games/tc-sim-boardworld
 import { rowsOf } from "../public/games/tc-sim-boardworld/daramcik-ui.mjs";
 import { AREAS, areaOf, PHONE_PAGES, pageName } from "../public/games/tc-sim-boardworld/masa-ui.mjs";
 import { APPS, renderPhoneHome } from "../public/games/tc-sim-boardworld/phone.mjs";
+import { careMoves, pulseOf, renderWatch, watchAlert } from "../public/games/tc-sim-boardworld/watch.mjs";
 import { createGame, getActions, getClock, loadExpansionRuntime, resolveAction } from "../public/games/tc-sim-boardworld/engine.mjs";
 
 const game = new URL("../public/games/tc-sim-boardworld/", import.meta.url);
@@ -272,4 +273,36 @@ test("bets and amounts share a row without losing or mixing a move", () => {
   assert.deepEqual(rows.map((r) => r.items.map((i) => i.action.id).join("")), ["ab", "c", "d", "e", "f", "g"]);
   assert.deepEqual(rows[0].items.map((i) => i.amount), ["75 TL", "1.500 TL"]);
   assert.equal(rows[2].items[0].label, "kart çek");
+});
+
+test("the watch reads the pulse off the life itself: steady, plausible and with honest reasons", async () => {
+  await loadExpansionRuntime();
+  const life = createGame({ name: "Deniz", scenario: "newcomer", seed: 11, expansion: true, startingDistrict: "kadikoy", lifePath: "ordinary" });
+  const before = structuredClone(life), change = (player, more = {}) => ({ ...life, ...more, player: { ...life.player, ...player } });
+  const calm = pulseOf(life);
+  assert.deepEqual(pulseOf(life), calm, "the same life has the same pulse");
+  assert.ok(calm.pulse >= 58 && calm.pulse < 85 && !calm.reasons.length, `a fresh start is normal: ${calm.pulse}`);
+  assert.ok(pulseOf(change({ stress: 90 })).pulse > calm.pulse + 15, "stress quickens it");
+  assert.ok(pulseOf(life, { last: "exercise" }).pulse > calm.pulse + 30, "so does exercise");
+  assert.ok(pulseOf(life, { last: "sleep", hour: 4 }).pulse < calm.pulse, "sleep slows it");
+  assert.match(pulseOf(change({ health: 20 })).reasons.join(), /Sağlığın düşük/);
+  assert.match(pulseOf(change({}, { daramcik: { body: { alkol: 60, high: {}, flu: 0 } } })).reasons.join(), /alkol/);
+  for (const stress of [0, 100]) for (const health of [0, 100]) for (const energy of [0, 100]) for (const hunger of [0, 100]) for (const last of ["", "exercise", "sleep"]) {
+    const { pulse } = pulseOf(change({ stress, health, energy, hunger }, { daramcik: { body: { alkol: 100, high: { kokain: 60 }, flu: 1e9 } } }), { last, hour: 3 });
+    assert.ok(Number.isInteger(pulse) && pulse >= 46 && pulse <= 170, String(pulse));
+  }
+  assert.deepEqual(life, before, "looking at the watch changes nothing");
+});
+
+test("the watch offers only moves the engine offers, and warns only when the body does", async () => {
+  await loadExpansionRuntime();
+  const life = createGame({ name: "Deniz", scenario: "newcomer", seed: 11, expansion: true, startingDistrict: "kadikoy", lifePath: "ordinary" });
+  assert.equal(watchAlert(life), "");
+  assert.deepEqual(careMoves(life, getActions(life)), [], "nothing to mend, nothing suggested");
+  const weary = { ...life, player: { ...life.player, hunger: 20, energy: 15, stress: 80 } }, offered = getActions(weary), moves = careMoves(weary, offered);
+  assert.equal(moves.length, 2, "food and rest");
+  for (const move of moves) assert.ok(offered.some((a) => a.id === move.id && !a.disabled), move.id);
+  assert.notEqual(watchAlert(weary), "");
+  const html = renderWatch({ state: weary, clock: getClock(weary), vitals: pulseOf(weary), slept: undefined, illness: { severity: 40, since: 3 }, blood: "<b>", next: "", moves, home: "life" });
+  assert.ok(html.includes("40/100") && html.includes("&lt;b&gt;") && !/undefined|NaN/.test(html));
 });
