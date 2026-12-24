@@ -15,6 +15,7 @@ import { answer } from "../sim/phone.ts";
 import { findTarget, talkChoose, talkStart } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { makeWheels, mount } from "../sim/wheels.ts";
+import { yearWhy } from "../sim/years.ts";
 import { isOpen } from "../world/map.ts";
 import { ADAM, HUSUMET, LAKAP, LAKAP_SAID, MASA, ORGUT, RANKS, RICA, ROLES, TEMIZ, TEMIZ_SAID, TOREN, YAN, type Tale } from "../world/nizam.ts";
 import { TURFS, turfDef } from "../world/turf.ts";
@@ -424,6 +425,22 @@ test("somebody comes along: a step or two behind, into the car and out of it, an
   nizamOf(w).yan = { id: "erkan", until: 1e9, m0: 0, said: 1e9, iz: [], ch: 0, gig: 0 };
   startFight(w, { name: "Biri", skill: 3 }, "soygun", false);
   assert.deepEqual(w.fight!.with, ["erkan"]);
+});
+
+test("a year is not let go by out of the middle of any of this", () => {
+  const why = (set: (w: World) => void): string => {
+    const w = life(20);
+    w.player.service = { ...w.player.service, st: "yapti" };
+    assert.equal(yearWhy(w), "", "nothing else is in the way");
+    set(w);
+    return yearWhy(w);
+  };
+  const m = at(41, hm(12));
+  assert.match(why((w) => (nizamOf(w).orgut = { by: "keten", rung: 0, m, guven: 20, n: 0, next: m + DAY, had: [] })), /ocağında/);
+  assert.match(why((w) => (nizamOf(w).temiz = { m0: m, n: 2, next: m + DAY, by: "", ch: 0 })), /sekiz hafta/);
+  assert.match(why((w) => nizamOf(w).husum.push({ who: "okan", yon: "aile", next: m + DAY, n: 0 })), /husumet/);
+  assert.match(why((w) => (nizamOf(w).masa = { by: "keten", m: m + DAY })), /masada/);
+  assert.equal(why((w) => (nizamOf(w).unvan = 2)), "", "a name alone holds nobody");
 });
 
 test("everything that is told has a way that costs nothing and is not rolled for, and says what it leaves behind", () => {
