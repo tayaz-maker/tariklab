@@ -395,7 +395,7 @@ test("Wave 1 closure: save namespaces and game ids are isolated", () => {
   assert.match(runtime, /tariklab\.nextwave\./);
   assert.match(racon, /tariklab::racon/);
   assert.doesNotMatch(racon, /next-wave\.apartman/);
-  assert.equal(normalize("apartman", { ...create("apartman"), meta: { version: 2, id: "son-100-gun" } }), null);
+  assert.equal(normalize("apartman", { ...create("apartman"), meta: { version: 2, id: "son-kasaba" } }), null);
 });
 
 test("Racon: 20 long runs stay finite, inbox bounded, stories diverge", () => {

@@ -1,19 +1,18 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Cizim } from "@/components/game/cizim/esya";
 import { Portre } from "@/components/game/cizim/portre";
 import { Deste, Dolgu, Grup, Kart } from "@/components/game/deste";
 import { useDil } from "@/components/game/dil";
 import { Dugme } from "@/components/game/dugme";
-import { RivalVoice } from "@/components/game/rival-voice";
+import { KoseCard } from "@/components/game/kose-card";
 import { Haritaya, useSahne } from "@/components/game/sahne/baglam";
 import { patronRenkleri } from "@/components/game/sahne/renk";
 import { sahne } from "@/components/game/sahne/sahne";
 import { Igne } from "@/components/game/sahne/sehir-katmani";
-import { Simge } from "@/components/game/simge";
 import { canAct } from "@/game/clock";
 import {
-  CREW,
   ESNAF_COST, ESNAF_STAMINA, IHBAR_STAMINA,
-  crewWageHourly, ihanetSeviye,
+  crewWageHourly,
   HOOD_IDS,
   NEIGHBORHOODS,
   PVP_STAMINA_COST,
@@ -22,9 +21,9 @@ import {
   turfHaraçHourly,
 } from "@/game/data";
 import { useGame } from "@/game/store";
-import { freeCrew, rivalPressure, turfDefense } from "@/game/formulas";
+import { rivalPressure, turfDefense } from "@/game/formulas";
 import type { NeighborhoodId, Player } from "@/game/types";
-import { PL_CREW, PL_CREW_NAMES, PL_RIVAL_TITLES } from "@/game/cete-pl";
+import { PL_RIVAL_TITLES } from "@/game/cete-pl";
 
 const KIRMIZI = [1, 0.16, 0.14] as const;
 const onda = (r: readonly number[]) =>
@@ -43,8 +42,6 @@ export function StreetPanel({ player }: { player: Player }) {
   const attackRival = useGame((s) => s.attackRival);
   const putBounty = useGame((s) => s.putBounty);
   const huntBounty = useGame((s) => s.huntBounty);
-  const hireCrew = useGame((s) => s.hireCrew);
-  const fireCrew = useGame((s) => s.fireCrew);
   const sitEsnafBar = useGame((s) => s.sitEsnafBar);
   const snitchHood = useGame((s) => s.snitchHood);
   const pressTurf = useGame((s) => s.pressTurf);
@@ -91,7 +88,6 @@ export function StreetPanel({ player }: { player: Player }) {
 
   const odakRakip = rivals.find((r) => r.id === odak);
   const racon = d("racon", "racon", "racon");
-  const itibarRiski = ihanetSeviye(player);
 
   return (
     <>
@@ -100,13 +96,18 @@ export function StreetPanel({ player }: { player: Player }) {
         ilk={player.neighborhood}
         basliklar={[
           { id: "semt", ad: d("Semt hâkimiyeti", "District control", "Kontrola dzielnic") },
-          { id: "cete", ad: d("Çete", "Crew", "Ekipa") },
+          { id: "kose", ad: d("Torbacı köşesi", "Dealer's corner", "Punkt dilerski") },
           { id: "sokak", ad: d("Sokak", "Street", "Ulica") },
         ]}
         komut={komut}
         onOdak={(kart, g) => {
           setOdak(kart);
           setGrup(g);
+          if (g === "kose") {
+            sahne.durum({ secili: 0 });
+            sahne.bak({ yer: player.neighborhood, yakin: 90 });
+            return;
+          }
           const r = rivals.find((x) => x.id === kart);
           semteBak(g === "semt" && !kart.startsWith("kapak") ? (kart as NeighborhoodId) : (r?.hood ?? null));
         }}
@@ -231,82 +232,8 @@ export function StreetPanel({ player }: { player: Player }) {
           })}
         </Grup>
 
-        <Grup id="cete" ad={d("Çete", "Crew", "Ekipa")} gizli={false}>
-          <Kart id="kapak-cete" kapak style={{ "--en": "13rem" } as CSSProperties}>
-            <h2>{d("Çete", "Crew", "Ekipa")}</h2>
-            <p>
-              {d(
-                "Uzmanlar zor işleri açar. Görevdeki üye ayrılamaz; gözcü veya tetikçiyi işe göndermek semt savunmasını da azaltır.",
-                "Specialists unlock harder jobs. Busy crew cannot be dismissed; assigning lookouts or gunmen also weakens district defence.",
-                "Specjaliści odblokowują trudniejsze zlecenia. Zajętej osoby nie można zwolnić; wysłanie czujki lub strzelca osłabia obronę dzielnicy.",
-              )}
-            </p>
-            <p>
-              <b>
-                {d("Serbest", "Available", "Dostępni")}: {freeCrew(player).length}/{player.crew.length} ·{" "}
-                {d("İhanet riski (itibar)", "Betrayal risk (reputation)", "Ryzyko zdrady (reputacja)")}:{" "}
-                {d(
-                  itibarRiski,
-                  { yok: "none", düşük: "low", orta: "medium", yüksek: "high" }[itibarRiski],
-                  { yok: "brak", düşük: "niskie", orta: "średnie", yüksek: "wysokie" }[itibarRiski],
-                )}
-              </b>
-            </p>
-          </Kart>
-          {CREW.map((c) => {
-            const mine = player.crew.includes(c.id);
-            const busy = (player.crewBusy[c.id] ?? 0) > 0;
-            return (
-              <Kart
-                key={c.id}
-                id={c.id}
-                tur="kisi"
-                ayak={
-                  mine ? (
-                    <Dugme tur="cizgi" disabled={busy} onClick={() => fireCrew(c.id)}>
-                      {busy
-                        ? `${d("Görevde", "On assignment", "Na zleceniu")} · ${minutes(player.crewBusy[c.id] ?? 0)}`
-                        : d("Defterden sil", "Cut loose", "Zwolnij")}
-                    </Dugme>
-                  ) : (
-                    <Dugme
-                      disabled={player.cash < c.hire || player.itibar < c.itibar}
-                      onClick={() => hireCrew(c.id)}
-                    >
-                      {d("Al", "Hire", "Zwerbuj")}
-                    </Dugme>
-                  )
-                }
-              >
-                <div className="cete-kisi">
-                  <span className="cete-foto yuz">
-                    <Portre kim={c.id} renk={mine ? boya.hex : "#c3cad6"} />
-                  </span>
-                  <div>
-                    <h3 lang={lang === "tr" ? "tr" : undefined}>{pl ? PL_CREW_NAMES[c.id] ?? c.name : phrase(c.name)}</h3>
-                    <p className="soluk">{pl ? PL_CREW[c.id]?.role ?? phrase(c.role) : phrase(c.role)}</p>
-                    {mine ? (
-                      <span className="cete-damgali" style={{ "--ton": "#82e5a8" } as CSSProperties}>
-                        {d("Çete", "Crew", "Ekipa")}
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
-                <p className="aciklama">{pl ? PL_CREW[c.id]?.perk ?? phrase(c.perk) : phrase(c.perk)}</p>
-                <div className="cete-olcu">
-                  <span className={!mine && player.cash < c.hire ? "az" : undefined}>
-                    {d("Giriş", "Hire", "Werbunek")} {para(c.hire)}
-                  </span>
-                  <span>
-                    {d("saat", "hour", "godz.")} {para(c.wage)}
-                  </span>
-                  <span className={!mine && player.itibar < c.itibar ? "az" : undefined}>
-                    {d("itibar", "reputation", "reputacja")} {c.itibar}
-                  </span>
-                </div>
-              </Kart>
-            );
-          })}
+        <Grup id="kose" ad={d("Torbacı köşesi", "Dealer's corner", "Punkt dilerski")} gizli={false}>
+          <KoseCard player={player} />
         </Grup>
 
         <Grup id="sokak" ad={d("Sokak", "Street", "Ulica")} gizli={false}>
@@ -416,7 +343,6 @@ export function StreetPanel({ player }: { player: Player }) {
                     </Dugme>
                   </div>
                 ) : null}
-                <RivalVoice rival={r} player={player} lang={lang} hoodName={hood} />
               </Kart>
             );
           })}
@@ -450,10 +376,10 @@ export function StreetPanel({ player }: { player: Player }) {
               });
             })
           : null}
-        {grup === "cete" && player.crew.length ? (
-          <Igne id="ekip" yer={player.neighborhood} dx={9} dz={6}>
-            <span className="cete-ekip">
-              <Simge ad="adam" /> {freeCrew(player).length}/{player.crew.length}
+        {grup === "kose" ? (
+          <Igne id="mekan:kose" yer={player.neighborhood} dz={-8} one>
+            <span className="cete-bina" data-benim={player.kose > 0}>
+              <Cizim tur="an" id="kose" renk={boya.hex} />
             </span>
           </Igne>
         ) : null}

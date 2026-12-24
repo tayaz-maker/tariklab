@@ -8,7 +8,7 @@ import { transform as transformCss } from "lightningcss";
 import { packModules } from "./boardworld-pack-modules.mjs";
 
 const gamePath = "games/tc-sim-boardworld";
-const styles = ["style.css", "table.css", "sections.css"];
+const styles = ["style.css", "table.css", "sections.css", "phone.css"];
 // The drawn city: loaded after the first paint, so it is minified but never bundled in.
 const tableFolder = "masa";
 const locales = ["locale-keys.mjs", "locale-en.mjs", "locale-pl.mjs"];

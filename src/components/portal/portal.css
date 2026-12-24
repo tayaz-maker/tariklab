@@ -1,5 +1,5 @@
-/* The home page: a hall with ten doors, and the ten doors one by one.
-   Colours come from the site's mark: near-black, bone, old brass. Each door brings its own light. */
+/* The home page: a bookcase with ten books, one for every game. They stand with their spines to the reader; the one a
+   hand reaches for comes out and turns its cover. Pictures of the cabinet and the bindings: scripts/kapak-studyo/kitap. */
 @font-face {
   font-family: "Tlab Kapi";
   src: url("/brand/yazi/kapi-a.woff2") format("woff2");
@@ -41,22 +41,26 @@
   unicode-range: U+0104-0130, U+0141-017C, U+20BA;
 }
 
+/* All lengths of the cabinet are centimetres of its photographs: --cm is one of them, --book the width of the picture of
+   a cover. The two shelves stand side by side; on an upright screen one above the other. The cameras stand where kitap.py and raf.py put them, so books, board and light agree. */
 .home {
-  --ink: #080706;
-  --bone: #f4ecd6;
-  --text: #ded4bf;
-  --quiet: #ab9f89;
-  --brass: #dcb871;
-  --brass-deep: #a47b3c;
-  --line: rgba(226, 194, 127, 0.2);
-  --side: max(5vw, 16px, (100vw - 1220px) / 2);
+  --ink: #0b0705;
+  --bone: #f2e8d3;
+  --text: #d5c9b4;
+  --quiet: #a99c86;
+  --brass: #cfb07a;
+  --side: max(16px, (100vw - var(--cm) * 69.4) / 2);
+  --bar: 64px;
+  --say: 142px; /* the drawer with the words under a shelf */
   --display: "Tlab Kapi", "Palatino Linotype", Palatino, Georgia, serif;
   --read: "EB Garamond", Georgia, "Times New Roman", serif;
   --hand: "Ysabeau", "Gill Sans", "Segoe UI", system-ui, sans-serif;
+  --cm: min((100vw - 24px) / 71, max(8.4px, (100svh - var(--bar) - var(--say)) / 39.2));
+  --book: calc(var(--cm) * 17.952);
   min-height: 100dvh;
   background: var(--ink);
   color: var(--text);
-  font: 500 1.0625rem/1.45 var(--hand);
+  font: 500 1.0625rem/1.4 var(--hand);
   font-variant-numeric: lining-nums;
   overflow-x: clip;
 }
@@ -75,7 +79,15 @@ html:not([lang="tr"]) .home[lang="tr"] {
 .home :is(h1, h2, h3) {
   font-family: var(--display);
   font-weight: 400;
-  color: var(--bone);
+}
+.home-say {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ------------------------------------------------------------------- bar */
@@ -86,52 +98,32 @@ html:not([lang="tr"]) .home[lang="tr"] {
   display: flex;
   align-items: center;
   gap: clamp(12px, 3vw, 40px);
-  height: 64px;
-  margin-bottom: -64px;
-  padding: 0 var(--side);
+  height: var(--bar);
+  padding: 0 var(--side) 6px;
   padding-left: max(var(--side), env(safe-area-inset-left));
   padding-right: max(var(--side), env(safe-area-inset-right));
-}
-.home-bar::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 -28px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(rgba(8, 7, 6, 0.92) 30%, transparent);
+  background: var(--ink) url("/brand/kitap/tac.webp") 50% 100% / auto 100% repeat-x;
+  box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.9);
 }
 .home-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 44px;
-}
-.portal-mark {
-  width: 36px;
-  height: 36px;
-}
-/* The wordmark is the site's own and stays as it is: same letters, same weight. */
-.portal-wordmark {
-  font: 600 1.5rem/1 var(--font-sans);
-  letter-spacing: -0.025em;
-  color: #f1e9da;
-}
-.home-nav {
-  display: flex;
-  gap: clamp(6px, 2vw, 26px);
-  margin-right: auto;
-}
-.home-nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 6px;
-  font-size: 1.125rem;
-  font-weight: 600;
-  text-shadow: 0 1px 12px #000;
-  transition: color 0.2s;
+}
+/* Room for a thumb round the small T. */
+.home-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+}
+.home-logo img {
+  display: block;
+  width: auto;
+  height: 30px;
 }
 .home-lang {
+  margin-left: auto;
   border: 0;
   border-radius: 0;
 }
@@ -139,600 +131,389 @@ html:not([lang="tr"]) .home[lang="tr"] {
   min-width: 40px;
   min-height: 44px;
   background: none;
-  font: 600 0.9375rem/1 var(--hand);
-  letter-spacing: 0.04em;
+  font: 400 1.0625rem/1 var(--display);
+  letter-spacing: 0.03em;
   color: var(--quiet);
-  text-shadow: 0 1px 10px #000;
+  text-shadow: 0 1px 2px #000;
 }
 .home-lang button[aria-pressed="true"] {
   color: var(--bone);
   text-decoration: underline;
   text-decoration-color: var(--brass);
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 7px;
 }
 @media (max-width: 560px) {
-  .home-nav {
-    margin-left: auto;
-    margin-right: 0;
-  }
-  .home-nav a:first-child {
-    display: none;
-  }
-  .home-bar {
-    gap: 4px;
-  }
-  .portal-wordmark {
-    font-size: 1.25rem;
-  }
-  .portal-mark {
-    width: 32px;
-    height: 32px;
-  }
-  .home-lang button {
-    min-width: 34px;
+  .home-logo img {
+    height: 20px;
   }
 }
 
-/* ------------------------------------------------------------------ hall */
-.hall {
-  --lean-x: 0;
-  --lean-y: 0;
-  position: relative;
-  display: flex;
-  align-items: flex-end;
+/* ------------------------------------------------------------- the cabinet */
+/* One bay of the photograph is 39.1 cm wide; every shelf fills one, with the lamp over its middle. --up is how much of the
+   photograph is left away at the top. */
+.cabinet {
+  --up: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--shelves), calc(var(--cm) * 39.1));
   justify-content: center;
-  height: min(88svh, 1040px);
-  min-height: 540px;
-  overflow: hidden;
-  isolation: isolate;
+  background:
+    url("/brand/kitap/tac.webp") 50% calc(var(--cm) * (39.6 - var(--up))) / auto calc(var(--say) * 1.45) repeat-x,
+    linear-gradient(transparent calc(var(--cm) * (39 - var(--up))), var(--ink) calc(var(--cm) * (44.6 - var(--up)))),
+    url("/brand/kitap/raf.webp") calc(50% + var(--cm) * 19.55) calc(var(--cm) * -1 * var(--up)) / calc(var(--cm) * 39.1) auto repeat-x;
 }
-.hall-plane {
+.case {
+  position: relative;
+  padding: calc(var(--cm) * (11.2 - var(--up))) 0 0;
+}
+.plate {
   position: absolute;
+  top: calc(var(--cm) * 0.95);
   left: 50%;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.6em;
+  height: calc(var(--cm) * 4.5);
+  min-width: calc(var(--cm) * 24);
+  margin: 0;
+  padding: 0 calc(var(--cm) * 1.6);
+  transform: translateX(-50%);
+  border: 0 solid transparent;
+  border-width: 0 calc(var(--cm) * 3);
+  border-image: url("/brand/kitap/plaka.webp") 0 100 fill / 0 calc(var(--cm) * 3) stretch;
+  font-size: calc(var(--cm) * 1.85);
+  line-height: calc(var(--cm) * 4.35);
+  white-space: nowrap;
+  color: #160d04;
+  text-shadow: 0 0.04em 0 rgba(244, 226, 186, 0.42);
+  filter: drop-shadow(0 calc(var(--cm) * 0.16) calc(var(--cm) * 0.3) rgba(0, 0, 0, 0.7));
+}
+.plate small {
+  font: 600 0.62em/1 var(--hand);
+}
+/* A spine takes 3.8 cm, the book that is out 15.1. Only transforms move, so nothing else is laid out again. */
+.shelf {
+  --spine: 3.8;
+  --cover: 15.1;
+  position: relative;
+  width: calc(var(--cm) * ((var(--books) - 1) * var(--spine) + var(--cover)));
+  height: calc(var(--cm) * 28.4 + var(--say));
+  isolation: isolate;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* The link is the book itself, so that whoever does not see it still finds it where it stands. */
+.book-link {
+  position: absolute;
+  left: 0;
   top: 0;
-  z-index: -1;
-  width: max(100%, calc(min(88svh, 1040px) * 16 / 9));
-  aspect-ratio: 16 / 9;
-  transform: translate3d(calc(-50% - var(--lean-x) * 14px), calc(var(--lean-y) * -8px), 0) scale(1.02);
-  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  width: calc(var(--cm) * var(--spine));
+  height: calc(var(--cm) * 26.4);
+  transform: translateX(calc(var(--cm) * var(--place) * var(--spine)));
+  transition: transform var(--draw) var(--ease);
+  --draw: 0.46s;
+  --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
-.hall-plane img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.home .book-link:focus-visible {
+  outline: 0;
 }
-.hall-shade {
+.book-body {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(transparent 58%, rgba(8, 7, 6, 0.72) 84%, var(--ink)),
-    radial-gradient(60% 46% at 50% 82%, rgba(8, 7, 6, 0.66), transparent);
 }
-.hall-doors button {
-  position: absolute;
-  left: var(--wide-left);
-  top: var(--wide-top);
-  width: var(--wide-width);
-  height: var(--wide-height);
-  background: none;
-  clip-path: none;
+.book[data-after] .book-link {
+  transform: translateX(calc(var(--cm) * (var(--place) * var(--spine) + var(--cover) - var(--spine))));
 }
-.hall-doors button::before {
+.book[data-open] .book-link {
+  z-index: 1;
+  width: calc(var(--cm) * var(--cover));
+}
+.book-link:focus-visible .book-body::after {
   content: "";
   position: absolute;
-  inset: 0;
-  clip-path: var(--door-shape);
-  background: radial-gradient(80% 60% at 50% 60%, color-mix(in srgb, var(--door-light) 70%, #fff), var(--door-light));
-  mix-blend-mode: soft-light;
-  opacity: 0;
-  transition: opacity 0.45s;
+  inset: calc(var(--cm) * 1.05) calc(var(--cm) * -0.1) calc(var(--cm) * 0.95);
+  border: 2px solid var(--brass);
+  border-radius: 4px;
 }
-.hall-doors span {
+/* Spine and cover meet at one edge; the book turns about it by a right angle. */
+.book-spine {
   position: absolute;
-  left: 50%;
-  bottom: 100%;
-  padding: 0 0 0.5rem;
-  transform: translate(-50%, 6px);
-  font: 400 1.0625rem/1.2 var(--display);
-  color: var(--bone);
-  white-space: nowrap;
-  text-shadow: 0 0 14px #000, 0 1px 3px #000;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s, transform 0.3s;
+  left: calc(var(--cm) * -0.1);
+  top: 0;
+  width: calc(var(--cm) * 4);
+  max-width: none;
+  height: 100%;
+  transform-origin: 93% 45.4545%;
+  transition: transform var(--draw) var(--ease), opacity 0.09s linear 0.03s;
 }
-@media (hover: hover) and (min-width: 900px) {
-  .hall-doors button:hover::before {
-    opacity: 1;
-  }
-  .hall-doors button:hover span {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-@media (max-aspect-ratio: 4/5) {
-  .hall {
-    height: min(84svh, 960px);
-  }
-  .hall-plane {
-    width: max(100%, calc(min(84svh, 960px) * 9 / 16));
-    aspect-ratio: 9 / 16;
-  }
-  .hall-doors button {
-    left: var(--tall-left);
-    top: var(--tall-top);
-    width: var(--tall-width);
-    height: var(--tall-height);
-  }
-  .hall-doors button[data-far] {
-    display: none;
-  }
-  /* seen from the side a door has no outline worth lighting: the light falls where the finger is */
-  .hall-doors button::before {
-    clip-path: none;
-    background: radial-gradient(60% 42% at 50% 56%, var(--door-light), transparent);
-  }
-  .hall-doors button:active::before {
-    opacity: 0.9;
-    transition-duration: 0.08s;
-  }
-}
-.hall-words {
-  position: relative;
-  width: min(100%, 64rem);
-  padding: 0 max(5vw, 16px) clamp(18px, 3.4svh, 40px);
-  text-align: center;
-  /* a press beside the words belongs to the door behind them */
-  pointer-events: none;
-}
-.hall-words :is(a, button) {
-  pointer-events: auto;
-}
-.hall-words h1 {
-  font-size: clamp(2.9rem, 13.4vw, 7rem);
-  line-height: 0.98;
-  white-space: nowrap;
-  letter-spacing: -0.02em;
-  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.7);
-}
-.hall-words > p:not(.portal-now) {
-  max-width: 30rem;
-  margin: clamp(10px, 1.6svh, 18px) auto 0;
-  font: 400 clamp(1.1875rem, 2.2vw, 1.4375rem) / 1.35 var(--read);
-  color: #efe5cf;
-  text-wrap: balance;
-}
-.hall-acts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: clamp(16px, 2.6svh, 28px);
-}
-.hall-acts[data-wait] {
+.book[data-open] .book-spine {
+  transform: perspective(calc(var(--cm) * 84.5)) translateX(calc(var(--cm) * -2.2)) rotateY(-66deg);
   opacity: 0;
 }
-.hall-acts button {
-  min-height: 52px;
-  padding: 0 1.25rem;
-  border-radius: 2px;
-  font: 600 1.125rem/1.1 var(--hand);
-  transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+.book-photo {
+  position: absolute;
+  left: calc(var(--cm) * -1.43);
+  top: 0;
+  width: var(--book);
+  height: 100%;
+  isolation: isolate;
+  transform: perspective(calc(var(--cm) * 84.5)) translateX(calc(var(--cm) * 2.2)) rotateY(82deg);
+  transform-origin: 16.1% 45.4545%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform var(--draw) var(--ease), opacity 0.1s linear 0.12s, visibility 0s linear var(--draw);
 }
-.hall-acts button:active {
-  transform: translateY(1px);
+.book[data-open] .book-photo {
+  transform: perspective(calc(var(--cm) * 84.5)) translateX(0) rotateY(0deg);
+  opacity: 1;
+  visibility: visible;
+  transition: transform var(--draw) var(--ease), opacity 0.05s linear;
 }
-.hall-go {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 1px;
-  background: linear-gradient(#e6c786, #c79a4f);
-  color: #17120a !important;
-}
-.hall-go small {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  opacity: 0.78;
-}
-.hall-go:hover {
-  background: linear-gradient(#f0d59a, #d4a85c);
-}
-.hall-any {
-  border: 1px solid var(--line);
-  background: rgba(8, 7, 6, 0.55);
-  color: var(--bone) !important;
-}
-.hall-any:hover {
-  border-color: var(--brass);
+.book-photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-/* "Right now": one line, two on a phone; its place is kept, so a new line never moves the page. */
-.portal-now {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  max-width: 100%;
-  min-height: 44px;
-  margin-top: clamp(6px, 1.4svh, 14px);
-  font-size: 1rem;
+/* The front of the cover as a layer of its own, laid over the photograph by the same camera: 15.2 x 23 cm, turned by 26 degrees. */
+.life-room {
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--cm) * 84.5);
+  perspective-origin: 50% 45.4545%;
+  pointer-events: none;
 }
-.portal-now-dot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--brass);
-  animation: portal-ping 2.4s ease-out infinite;
+.life {
+  position: absolute;
+  left: calc(50% - var(--cm) * 6.0808);
+  top: calc(45.4545% - var(--cm) * 10.3);
+  width: calc(var(--cm) * 15.2);
+  height: calc(var(--cm) * 23);
+  transform: translateZ(calc(var(--cm) * 0.0729)) rotateY(26deg);
+  transform-origin: 0 0;
+  overflow: hidden;
 }
-@keyframes portal-ping {
-  0% {
-    box-shadow: 0 0 0 0 rgba(220, 184, 113, 0.55);
+/* Light that runs over the foil. The photograph is its own mask: bright metal takes the light, dark leather does not. */
+.book-glint {
+  display: none;
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(21.8% 6.6%, 89.2% 9.3%, 89.2% 90.1%, 21.8% 93.3%);
+  background: linear-gradient(112deg, transparent 40%, rgba(255, 240, 206, 0.5) 47%, #fff6de 50%, rgba(255, 240, 206, 0.5) 53%, transparent 60%) 130% 0 / 320% 100% no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+}
+@supports (mask-mode: luminance) {
+  :is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .book-glint {
+    display: block;
+    mask: var(--photo) 0 0 / 100% 100% no-repeat luminance;
   }
-  70%,
-  100% {
-    box-shadow: 0 0 0 9px rgba(220, 184, 113, 0);
+}
+@supports (mask-mode: luminance) {
+  @media (min-resolution: 1.5dppx) {
+    :is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .book-glint {
+      mask-image: var(--photo-large);
+    }
   }
 }
-.portal-now-kicker {
-  flex: none;
+.book-ribbon {
+  position: absolute;
+  left: 73%;
+  top: 90.6%;
+  width: 3.6%;
+  height: 11%;
+  background: linear-gradient(90deg, #6d0f17, #c4293a 38%, #a11b2a 62%, #5f0c14);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
+}
+/* What the book is about, on the drawer under its shelf. */
+.shelf::after,
+.book-say {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--cm) * 28.4);
+  box-sizing: border-box;
+  width: min(calc(var(--cm) * 39.1), 100vw);
+  height: var(--say);
+  transform: translateX(-50%);
+}
+.shelf::after {
+  content: "";
+  z-index: -1;
+  border: 17px solid transparent;
+  border-image: url("/brand/kitap/cekmece.webp") 53 fill stretch;
+}
+/* From the book back to the middle of the shelf. */
+.book-say {
+  left: calc(var(--cm) * (((var(--books) - 1) * var(--spine) + var(--cover)) / 2 - var(--place) * var(--spine)));
+  display: grid;
+  align-content: center;
+  padding: 0 26px;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+}
+.book[data-open] .book-say {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.26s linear 0.2s;
+}
+.book-name {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.6vw, 1.625rem);
+  line-height: 1.15;
+  color: var(--bone);
+}
+.book-line {
+  margin: 4px 0 0;
+  text-wrap: balance;
+  line-height: 1.3;
+  color: var(--text);
+}
+.book-go {
+  display: block;
+  margin-top: 5px;
   font-weight: 700;
   color: var(--brass);
 }
-.portal-now-text {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  padding: 10px 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: opacity 0.4s, transform 0.4s, color 0.2s;
+.book-go em {
+  font-style: normal;
+  font-weight: 600;
+  color: #cf8078;
 }
-.portal-now-text.is-out {
-  opacity: 0;
-  transform: translateY(5px);
+.book[data-open] .book-link:is(:hover, :focus-visible) .book-glint,
+.book-photo[data-near] .book-glint {
+  opacity: 1;
+  animation: book-glint 1.4s cubic-bezier(0.3, 0.1, 0.3, 1) 0.1s both;
 }
-@media (max-width: 560px) {
-  .portal-now-text {
-    display: flex;
-    align-items: center;
-    height: 2.75rem;
+@keyframes book-glint {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+.home-soon {
+  margin: 0 var(--side);
+  padding: 20px 0;
+  text-align: center;
+  color: var(--quiet);
+}
+
+/* An upright screen: one shelf above the other, each as wide as the page. */
+@media (orientation: portrait) {
+  .home {
+    --say: 160px;
+    --cm: min(100vw / 31.6, max(12.4px, (100svh - var(--bar) - 2 * var(--say)) / 60));
+  }
+  .cabinet {
+    display: block;
+    background: none;
+  }
+  .case {
+    background:
+      linear-gradient(transparent calc(var(--cm) * (39 - var(--up))), var(--ink) calc(var(--cm) * (44.6 - var(--up)))),
+      url("/brand/kitap/raf.webp") 50% calc(var(--cm) * -1 * var(--up)) / calc(var(--cm) * 39.1) auto repeat-x;
+  }
+}
+/* Little height: the wall begins under the lamps, and the plate hangs there. */
+@media (orientation: portrait), (max-height: 520px) {
+  .cabinet {
+    --up: 8.7;
+  }
+  .plate {
+    top: calc(var(--cm) * 0.3);
+    height: calc(var(--cm) * 3);
+    min-width: calc(var(--cm) * 17);
     padding: 0;
-    line-height: 1.25;
-    text-align: left;
-    text-wrap: balance;
-    white-space: normal;
+    font-size: calc(var(--cm) * 1.5);
+    line-height: calc(var(--cm) * 2.9);
+  }
+  .plate small {
+    font-size: 0.74em;
   }
 }
-
-/* Dust in the lamplight. */
-.hall-dust i {
-  --t: calc(var(--n) * 1s);
-  position: absolute;
-  pointer-events: none;
-  bottom: 24%;
-  left: calc(var(--x) * 1%);
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #ffe2ad;
-  opacity: 0;
-  animation: hall-dust calc(13s + var(--n) * 0.9s) linear calc(var(--n) * -2.3s) infinite;
-}
-.hall-dust i:nth-child(1) { --n: 0; --x: 18; }
-.hall-dust i:nth-child(2) { --n: 1; --x: 81; }
-.hall-dust i:nth-child(3) { --n: 2; --x: 36; }
-.hall-dust i:nth-child(4) { --n: 3; --x: 63; }
-.hall-dust i:nth-child(5) { --n: 4; --x: 9; }
-.hall-dust i:nth-child(6) { --n: 5; --x: 92; }
-.hall-dust i:nth-child(7) { --n: 6; --x: 47; }
-.hall-dust i:nth-child(8) { --n: 7; --x: 27; }
-.hall-dust i:nth-child(9) { --n: 8; --x: 72; }
-.hall-dust i:nth-child(10) { --n: 9; --x: 55; }
-.hall-dust i:nth-child(11) { --n: 10; --x: 14; }
-.hall-dust i:nth-child(12) { --n: 11; --x: 87; }
-@keyframes hall-dust {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) scale(0.6);
-  }
-  20% {
-    opacity: 0.55;
-  }
-  55% {
-    transform: translate3d(18px, -24vh, 0) scale(1);
-  }
-  80% {
-    opacity: 0.35;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(-12px, -46vh, 0) scale(0.7);
+@media (max-width: 374px), (max-height: 520px) {
+  .home {
+    --say: 182px;
   }
 }
-
-/* ----------------------------------------------------------------- shelf */
-.shelf {
-  padding: clamp(28px, 4vw, 52px) var(--side) clamp(48px, 7vw, 96px);
-}
-.shelf-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 28px;
-  margin-bottom: clamp(18px, 2.4vw, 30px);
-}
-.shelf-head h2 {
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  scroll-margin-top: 84px;
-}
-.shelf-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 22px;
-}
-.shelf-tabs button {
-  min-height: 44px;
-  background: none;
-  font: 600 1.0625rem/1 var(--hand);
-  color: var(--quiet);
-  transition: color 0.2s;
-}
-.shelf-tabs small {
-  font-size: 0.875rem;
-  font-weight: 500;
-  opacity: 0.75;
-}
-.shelf-tabs button[aria-pressed="true"] {
-  color: var(--bone);
-  text-decoration: underline;
-  text-decoration-color: var(--brass);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 8px;
-}
-@media (hover: hover) {
-  .home-nav a:hover,
-  .home-foot a:hover,
-  .portal-now-text:hover,
-  .shelf-tabs button:hover,
-  .home-lang button:hover {
-    color: var(--brass);
-  }
-}
-
-.doors {
+/* ------------------------------------------------------------------ foot */
+/* The plinth of the cabinet, with the imprint. */
+.home-foot {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(26px, 3vw, 44px) clamp(12px, 1.6vw, 24px);
+  justify-items: center;
+  padding: 26px max(20px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: url("/brand/kitap/tac.webp") 50% 0 / auto 150% repeat-x;
+  box-shadow: inset 0 1px 0 rgba(207, 176, 122, 0.5), inset 0 12px 18px -10px #000;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+}
+.home-foot p {
+  max-width: 40rem;
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@media (max-width: 1020px) {
-  .doors {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-  .door-card {
-    grid-column: span 4;
-  }
-  /* ten doors in rows of three: the last four share the end in pairs */
-  .door-card:nth-last-child(-n + 4) {
-    grid-column: span 3;
-  }
-}
-@media (max-width: 700px) {
-  .doors {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 26px 12px;
-  }
-  .door-card,
-  .door-card:nth-last-child(-n + 4) {
-    grid-column: auto;
-  }
-}
-.door-card {
-  transition: opacity 0.5s, filter 0.5s;
-}
-.door-card[data-off] {
-  opacity: 0.34;
-  filter: brightness(0.6) saturate(0.4);
-}
-.door-link {
-  display: block;
-  border-radius: 3px;
-  -webkit-touch-callout: none;
-}
-.door-photo {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  aspect-ratio: 3 / 4;
-  border-radius: 3px;
-  background: #12100d;
-  box-shadow: 0 0 0 1px var(--line), 0 18px 40px -22px #000;
-  transition: box-shadow 0.35s;
-}
-.door-square {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  height: 100%;
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.door-square img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-}
-.door-gap {
-  position: absolute;
-  left: var(--gap-left);
-  top: var(--gap-top);
-  width: var(--gap-width);
-  height: var(--gap-height);
-  clip-path: var(--gap-shape, inset(0));
-  perspective: 460px;
-  visibility: hidden;
-  transition: visibility 0s 0.55s;
-}
-[data-kind="unfold"] .door-gap {
-  clip-path: none;
-}
-.door-light,
-.door-leaf,
-.door-iris {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-}
-.door-light {
-  inset: 0;
-  background: radial-gradient(75% 60% at 50% 60%, #fff, var(--gap-light) 45%, color-mix(in srgb, var(--gap-light) 55%, #080706));
-}
-[data-kind="eye"] .door-light {
-  display: none;
-}
-.door-leaf,
-.door-iris {
-  background-repeat: no-repeat;
-}
-.door-leaf {
-  transform-origin: 0 50%;
-  transition: transform 0.55s cubic-bezier(0.3, 0, 0.15, 1);
-}
-.door-leaf:last-child {
-  transform-origin: 100% 50%;
-}
-.door-pupil {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: #030104;
-  transform: scale(0.315);
-  transition: transform 0.6s cubic-bezier(0.3, 0, 0.15, 1);
-}
-.door-title {
-  margin-top: 0.85rem;
-  font-size: clamp(1.1875rem, 1.6vw, 1.4375rem);
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-.door-text {
-  margin-top: 0.3rem;
-  font-size: 1rem;
-  line-height: 1.36;
-  color: var(--quiet);
-  text-wrap: pretty;
-}
-@media (max-width: 1020px) and (min-width: 701px) {
-  .door-title {
-    font-size: 1.25rem;
-  }
-}
-
-.shelf-soon {
-  margin-top: clamp(28px, 4vw, 48px);
+  text-wrap: balance;
+  font-size: 0.875rem;
+  line-height: 1.45;
   color: var(--quiet);
 }
-.shelf-soon b {
+.home-foot .foot-lab {
+  font: 400 1.0625rem/1.3 var(--display);
+  letter-spacing: 0.015em;
   color: var(--brass);
 }
-
-/* Ajar. */
-@media (hover: hover) {
-  .door-link:hover .door-photo {
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--gap-light) 60%, transparent), 0 26px 60px -26px color-mix(in srgb, var(--gap-light) 70%, #000);
-  }
-  .door-link:hover .door-square {
-    transform: translateX(-50%) scale(1.045);
-  }
+.home-foot .foot-lab::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 1px;
+  margin: 12px auto;
+  background: linear-gradient(90deg, transparent, var(--brass), transparent);
 }
-:is(.door-photo[data-near], .door-link:is(:hover, :active, :focus-visible) .door-photo) .door-gap {
-  visibility: visible;
-  transition-delay: 0s;
-}
-:is(.door-photo[data-near], .door-link:is(:hover, :active, :focus-visible) .door-photo)[data-kind="swing"] .door-leaf {
-  transform: rotateY(17deg);
-}
-:is(.door-photo[data-near], .door-link:is(:hover, :active, :focus-visible) .door-photo)[data-kind="swing"] .door-leaf:last-child {
-  transform: rotateY(-17deg);
-}
-:is(.door-photo[data-near], .door-link:is(:hover, :active, :focus-visible) .door-photo)[data-kind="single"] .door-leaf {
-  transform: rotateY(-20deg);
-}
-:is(.door-photo[data-near], .door-link:is(:hover, :active, :focus-visible) .door-photo)[data-kind="unfold"] .door-leaf {
-  transform: rotateY(-13deg);
-}
-:is(.door-photo[data-near], .door-link:is(:hover, :active, :focus-visible) .door-photo)[data-kind="unfold"] .door-leaf:last-child {
-  transform: rotateY(13deg);
-}
-:is(.door-photo[data-near], .door-link:is(:hover, :active, :focus-visible) .door-photo)[data-kind="slide"] .door-leaf {
-  transform: translateX(-9%);
-}
-:is(.door-photo[data-near], .door-link:is(:hover, :active, :focus-visible) .door-photo)[data-kind="slide"] .door-leaf:last-child {
-  transform: translateX(9%);
-}
-:is(.door-photo[data-near], .door-link:is(:hover, :active, :focus-visible) .door-photo)[data-kind="shutter"] .door-leaf {
-  transform: translateY(-13%);
-}
-:is(.door-photo[data-near], .door-link:is(:hover, :active, :focus-visible) .door-photo)[data-kind="draw"] .door-leaf {
-  transform: scaleX(0.9);
-}
-:is(.door-photo[data-near], .door-link:is(:hover, :active, :focus-visible) .door-photo) .door-pupil {
-  transform: scale(0.62);
-}
-
-/* ------------------------------------------------------------------ foot */
-.home-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 24px;
-  margin: 0 var(--side);
-  padding: 18px 0 max(26px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-  font-size: 1rem;
-  color: var(--quiet);
+.home-foot .foot-rights {
+  margin-top: 8px;
+  color: var(--text);
 }
 .home-foot a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--quiet);
+  text-decoration: underline;
+  text-decoration-color: rgba(207, 176, 122, 0.45);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .home-foot a:hover {
+    color: var(--bone);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .portal-now-dot,
-  .hall-dust i {
-    animation: none;
+  :is(.book-link, .book-spine, .book-photo, .book-say) {
+    transition: none !important;
   }
-  .hall-plane,
-  .door-square,
-  .door-leaf,
-  .door-pupil,
-  .portal-now-text {
-    transition: none;
-  }
-  .door-link .door-photo .door-gap {
-    visibility: hidden;
-  }
-  .door-link:hover .door-square {
-    transform: translateX(-50%);
+  .book-link .book-glint {
+    display: none !important;
   }
 }
 @media (forced-colors: active) {
-  .hall-go {
-    border: 1px solid ButtonText;
+  .plate {
+    border: 1px solid CanvasText;
+    border-image: none;
   }
 }

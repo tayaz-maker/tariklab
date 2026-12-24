@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import {
   createGame,
   getActions,
@@ -12,6 +11,7 @@ import {
 } from "../public/games/tc-sim-boardworld/engine.mjs";
 import { importGame, exportGame } from "../public/games/tc-sim-boardworld/persistence.mjs";
 import { playLife } from "./boardworld-scenarios.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 
 const dayOf = (s) => Math.floor(s.time / 1440) + 1;
 const funds = (s) => s.cash + s.bank;
@@ -53,7 +53,7 @@ function advanceTo(s, target) {
   return s;
 }
 function fixture(file) {
-  return importGame(readFileSync(new URL(`./fixtures/boardworld/${file}`, import.meta.url), "utf8"))
+  return importGame(fixtureText(file))
     .state;
 }
 
@@ -266,10 +266,7 @@ test("business transfers conserve wealth, stock costs are paid once and liquidat
 test("fast-forward preserves input and stops at unpaid mandatory obligations instead of silently skipping them", () => {
   const legacy = JSON.parse(
     JSON.parse(
-      readFileSync(
-        new URL("./fixtures/boardworld/v2-fresh-newcomer.json", import.meta.url),
-        "utf8",
-      ),
+      fixtureText("v2-fresh-newcomer.json"),
     ).payload,
   );
   legacy.time = 29 * 1440 + 23 * 60 + 45;

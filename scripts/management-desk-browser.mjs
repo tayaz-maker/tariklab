@@ -70,7 +70,8 @@ async function lifeDeskFlows(page, surface, lang, out) {
       if (people) await rows.nth(1).click();
       else if (count) await rows.first().locator("summary").click();
       assert.ok(await surface.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `tc-sim/${screen}/${width}: overflow`);
-      if (people && width <= 900) {
+      // Contacts live in the telephone, so the sheet of a person opens inside the device on wide screens as well.
+      if (people) {
         const sheet = surface.locator('.person-detail[role="dialog"]'), name = (await rows.nth(1).locator("strong").textContent()).trim();
         assert.equal(await sheet.isVisible(), true, "A person tap must open their sheet immediately");
         assert.equal(await sheet.getAttribute("aria-modal"), "true");
@@ -90,52 +91,5 @@ async function lifeDeskFlows(page, surface, lang, out) {
 }
 
 export async function deskFlows(page, surface, id, lang, out) {
-  if (!["tc-sim", "tc-sim-devlet"].includes(id)) return;
-  if (id === "tc-sim") return lifeDeskFlows(page, surface, lang, out);
-  const attr = "data-screen";
-  const targets = ["policy", "institutions", "foreign", "regions", "society", "economy", "home"];
-  const before = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([key]) => key !== "tariklab.tc-sim.ui.v2"))));
-  for (const screen of targets) {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await surface.locator(`.compact-nav [${attr}="${screen}"]`).click();
-    const rows = surface.locator(".desk-row");
-    const count = await rows.count();
-    if (screen === "policy") assert.equal(count, 48);
-    if (!count) continue;
-    assert.equal(await surface.locator(".desk-record").count(), count);
-    await rows.last().click();
-    assert.equal(await rows.last().getAttribute("aria-expanded"), "true");
-    const detail = surface.locator(".desk-record:not([hidden])");
-    assert.ok((await detail.innerText()).trim().length > 5);
-    const search = surface.locator(".desk-search");
-    const searchable = ".desk-row";
-    const searchableCount = await surface.locator(searchable).count();
-    await search.fill("unmatched-qa-zzzz");
-    assert.equal(await surface.locator(`${searchable}:not([hidden])`).count(), 0);
-    assert.equal(await surface.locator(".desk-empty").isVisible(), true);
-    await search.fill("");
-    assert.equal(await surface.locator(`${searchable}:not([hidden])`).count(), searchableCount);
-    await rows.first().click();
-    await surface.evaluate(() => { document.scrollingElement.scrollTop = 0; });
-    await page.screenshot({ path: `${out}/desk-${id}-${screen}-${lang}.png`, fullPage: false });
-    for (const [width, height] of [[320,568],[360,800],[390,844],[430,932],[740,390],[768,1024],[820,1180],[1024,768],[1280,800],[1920,1080]]) {
-      await page.setViewportSize({ width, height });
-      await rows.first().click();
-      assert.ok(await surface.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${id}/${screen}/${width}: overflow`);
-      if (width <= 900) {
-        const sheet = surface.locator('.management-inspector[role="dialog"]');
-        assert.equal(await sheet.isVisible(), true);
-        assert.equal(await sheet.getAttribute("aria-modal"), "true");
-        assert.ok(await sheet.evaluate(node => node.scrollHeight >= node.clientHeight && node.getBoundingClientRect().height <= innerHeight + 1));
-        if (width === 390) await page.screenshot({ path: `${out}/desk-${id}-${screen}-${lang}-sheet.png`, fullPage: false });
-        await surface.locator(".inspector-close").press("Escape");
-        assert.equal(await sheet.count(), 0);
-        assert.equal(await rows.first().evaluate(node => node === document.activeElement), true);
-        assert.equal(await surface.locator("[inert]").count(), 0);
-      }
-    }
-  }
-  const after = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([key]) => key !== "tariklab.tc-sim.ui.v2"))));
-  assert.equal(after, before, `${id}: selecting/filtering/navigating/resizing changed save data`);
-  await deskLanguageSwitch(page, surface, lang);
+  if (id === "tc-sim") await lifeDeskFlows(page, surface, lang, out);
 }

@@ -284,66 +284,208 @@
   font-size: var(--boy-kucuk);
 }
 
-/* ===================================================================== Divan işleri: hep açık üç yuva */
-.v2-yuva {
-  display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
-  align-items: center;
-  gap: 0 var(--bosluk-3);
-  padding-block: var(--bosluk-2);
+/* İşin sade adı ve altında ne yaptığı. */
+.v2-is-ad,
+.v2-is-alt {
+  display: block;
 }
 
-.v2-yuva + .v2-yuva {
-  border-top: var(--cizgi-ince) solid var(--cizgi-soluk);
-}
-
-.v2-yuva-govde {
-  display: grid;
-  gap: var(--bosluk-1);
-  min-width: 0;
-}
-
-.v2-yuva-baslik {
-  font-size: var(--boy-kucuk);
+.v2-is-alt {
+  margin-top: 0.125rem;
   color: var(--metin-ikincil);
+  font-size: var(--boy-etiket);
+  font-weight: 400;
+  line-height: 1.35;
 }
 
-/* Yuvanın simgesi solda durur; içindeki iş ikinci simge taşımaz. */
-.v2-yuva .v2-is > .pikon {
-  display: none;
+.v2-is[data-onay="1"] .v2-is-alt {
+  color: inherit;
 }
 
-.v2-yuva .v2-is {
-  grid-template-columns: minmax(0, 1fr) auto auto;
+/* ===================================================================== öneriler: "Şimdi ne yapabilirsin" */
+.v2-oneriler {
+  padding: var(--bosluk-3);
+  border: 1px solid var(--cizgi-varak);
+  border-radius: var(--yaricap-1);
+  background: color-mix(in srgb, var(--renk-yaldiz-acik) 9%, var(--zemin-panel));
 }
 
-.v2-yuva .v2-is-metin {
-  grid-column: 1;
-}
-
-.v2-yuva-not {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--bosluk-2);
+.v2-oneriler h3,
+.v2-zafer h3 {
   margin: 0;
+  font-size: var(--boy-ara-baslik);
 }
 
-.v2-yuva-dugme {
+.v2-oneriler ul {
+  display: grid;
+  gap: 3px;
+  margin: var(--bosluk-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-oneri {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--bosluk-3);
+  padding: var(--bosluk-2) var(--bosluk-3);
+  border-radius: var(--yaricap-1);
+  background: var(--zemin-panel);
+}
+
+.v2-oneri-is {
+  display: block;
+  padding: 0;
+}
+
+.v2-oneri p {
+  margin: 0.125rem 0 0;
+}
+
+.v2-oneri strong {
+  line-height: 1.25;
+}
+
+.v2-divan-dolu {
+  color: var(--renk-safran-acik);
+}
+
+/* ===================================================================== nasıl kazanırsın */
+.v2-divan-zafer {
+  display: grid;
+  gap: var(--bosluk-2);
+  padding-block: var(--bosluk-3);
+}
+
+.v2-divan-hedefler {
   justify-self: start;
 }
 
-/* Divan Gücü dolu, yuva boş: iş yavaşça parlar (hareket azaltılmışsa yalnız altın kenar). */
-.v2-yuva[data-dikkat] .v2-is,
-.v2-yuva[data-dikkat] .v2-yuva-dugme {
-  box-shadow: 0 0 0 1px var(--renk-yaldiz-acik);
-  animation: v2-yuva-nabiz 1.8s ease-in-out infinite;
+.v2-zafer-yollar,
+.v2-zafer ul {
+  display: grid;
+  gap: var(--bosluk-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-@keyframes v2-yuva-nabiz {
-  50% {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--renk-yaldiz-acik) 60%, transparent);
-  }
+.v2-zafer-yollar {
+  gap: var(--bosluk-3);
+  margin-top: var(--bosluk-2);
+}
+
+.v2-zafer-yollar > li {
+  padding-left: var(--bosluk-3);
+  border-left: 2px solid var(--renk-yaldiz-acik);
+}
+
+.v2-zafer-yollar p,
+.v2-zafer > p {
+  margin: var(--bosluk-1) 0 0;
+}
+
+.v2-zafer > p {
+  margin-top: var(--bosluk-3);
+}
+
+.v2-zafer .v2-zafer-kardesler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem var(--bosluk-3);
+}
+
+.v2-zafer-kardesler > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.v2-zafer-olu {
+  color: var(--metin-ikincil);
+  text-decoration: line-through;
+}
+
+.v2-kosul {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--bosluk-2);
+}
+
+.v2-kosul > .ikon {
+  color: var(--metin-ikincil);
+}
+
+.v2-kosul-tamam > .ikon,
+.v2-kosul-tamam > strong {
+  color: var(--etki-arti);
+}
+
+.v2-ilerleme {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--bosluk-2);
+  font-size: var(--boy-kucuk);
+}
+
+.v2-ilerleme-cizgi {
+  height: 6px;
+  border-radius: var(--yaricap-tam);
+  background: var(--zemin-girdi);
+  overflow: hidden;
+}
+
+.v2-ilerleme-cizgi > span {
+  display: block;
+  height: 100%;
+  background: var(--renk-yaldiz-acik);
+}
+
+.v2-hedef-goster {
+  justify-self: start;
+}
+
+.v2-gunluk-suzgec {
+  margin-bottom: var(--bosluk-2);
+}
+
+.v2-gunluk-ben {
+  font-weight: var(--kalinlik-yari);
+}
+
+/* ===================================================================== nasıl oynanır ekleri */
+.v2-nasil-rehber {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bosluk-2) var(--bosluk-3);
+  margin-bottom: var(--bosluk-4);
+}
+
+.v2-nasil-rehber > p {
+  margin: 0;
+}
+
+.v2-sozluk,
+.v2-nasil-ayrinti {
+  display: grid;
+  gap: var(--bosluk-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-sozluk dt {
+  font-weight: var(--kalinlik-kalin);
+}
+
+.v2-sozluk dd {
+  margin: 0;
+  color: var(--metin-ikincil);
 }
 
 /* ===================================================================== uyarı ve danışman */
@@ -915,10 +1057,6 @@
     transition: none;
   }
 
-  .v2-yuva[data-dikkat] .v2-is,
-  .v2-yuva[data-dikkat] .v2-yuva-dugme {
-    animation: none;
-  }
 }
 
 /* Ayarlar'daki "hareketi azalt" tercihi aygıtın tercihiyle aynı işi görür. */

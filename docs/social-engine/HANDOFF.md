@@ -303,6 +303,13 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
     `KINDS[k]` yerine `spec(c)`'den okunur. Buluşma `meetNow(dakika)`; orada duranlar `SHOWN`, `STANDERS`.
   - *Ekran:* `#chase` şeridi (`chaseNow`), `render/wheels.ts`: "ekip" modeli, jant, koyu cam, ses kutusu (`looksOf`), neon ve tepe ışığı `renderer.ts`'te ışık olarak; siren, egzoz ve bas `audio.ts`'te.
   - *Kanıt:* `chase.test.ts` (13), `garage.test.ts` (11), `scripts/social-engine/chase.mjs`, `watcher.ts` → "tekerlekli".
+- **D7b bitti: iş ve tanık (24 Aralık 2026).** *Durum:* `player.isler` (`plan` sofradaki, `now` içeride olan, `sack` çanta, `done`/`last` günleri, `talk` kimin ağzı gevşek, `news` ertesi sabahın lafı); dosyada `law.charges[].who`
+    (gören), `sus` (nasıl susturuldu), `no` (hayır dediği güne kadar); `law.hat` (Kenan ile hat), `law.arsiv` (rafa kalkan dosyalar), `law.acil` (çekmecenin açılacağı an). Yeni suç: `CRIMES.nitelikli`.
+  - *Büyük iş ve gündüz soygunu:* `sim/caper.ts` (`tableView`, `lookAround`, `begin`, `holdUp`, `caperAct`, `settle`), anlatılan her şey `world/capers.ts`: bir an = `Beat`, bir yol = `[etiket, zar, tutarsa, etkisi, tutmazsa, etkisi]`;
+    etki harfleri dosyanın başında. An `career.at.k === "isbasi"` olarak gelir, cevabı hep oyuncunundur; "kendin seç" diyen yaşam `cik` der. Çubuklar `View.bars`.
+  - *Tanık ve komiser:* `sim/witness.ts` (`witnessOptions`, `witnessTalk`, `copOptions`, `copTalk`, `lineAnswer`), sözleri `world/witness.ts`; konuşma ekranına `ConvoOpt` olarak girer.
+  - *Resimler:* `ui/caper.ts` (`caperPic` içerisi, `tablePic` sofra), `ui/work.ts` üstünden.
+  - *Kanıt:* `caper.test.ts` (15), `witness.test.ts` (8), `scripts/social-engine/caper.mjs`, `watcher.ts` → "isli".
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

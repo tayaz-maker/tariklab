@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { classifyChanges } from "./ci-changes.mjs";
 import { plan } from "./ci-test-plan.mjs";
@@ -11,7 +10,7 @@ test("docs and Markdown evidence do not select game suites", () => {
     "docs/evidence/probes/proof.mjs",
     "outputs/noncard-waves/HANDOFF.md",
   ]);
-  for (const key of ["full", "browser", "tc", "devlet", "duel", "campaign", "balance"])
+  for (const key of ["full", "browser", "tc", "campaign", "balance"])
     assert.equal(result[key], "false", key);
   assert.equal(result.docs, "true");
 });
@@ -19,7 +18,7 @@ test("TC CSS keeps responsive and historical validation without unrelated campai
   const result = classifyChanges(["public/games/tc-sim/styles.css", "docs/WEB_APP_SYNC_LEDGER.md"]);
   assert.equal(result.routes, "tc-sim");
   for (const key of ["browser", "tc"]) assert.equal(result[key], "true");
-  for (const key of ["full", "docs", "devlet", "duel", "campaign", "balance"])
+  for (const key of ["full", "docs", "campaign", "balance"])
     assert.equal(result[key], "false", key);
 });
 test("shared CSS, workflows, dependencies, scripts, unknown output and empty diffs fail closed", () => {
@@ -41,38 +40,27 @@ test("mixed docs and runtime files cannot take docs fast path", () => {
   assert.equal(result.docs, "false");
   assert.equal(result.full, "true");
 });
-test("shared desk CSS selects the desk games and no campaign", () => {
+test("the shared desk sheet belongs to TC SIM", () => {
   const result = classifyChanges([
     "public/games/shared/management-desk.css",
     "public/games/tc-sim/styles.css",
   ]);
   assert.equal(result.full, "false");
   assert.equal(result.docs, "false");
-  assert.equal(result.routes, "tc-sim,tc-sim-devlet");
-  for (const key of ["tc", "devlet", "browser"]) assert.equal(result[key], "true");
-  for (const key of ["duel", "campaign", "balance"]) assert.equal(result[key], "false");
-  const consumers = execFileSync(
-    "git",
-    ["grep", "-l", "management-desk.css", "--", "public", "src"],
-    { encoding: "utf8" },
-  )
-    .trim()
-    .split("\n")
-    .sort();
-  // TC SIM brought its own screens (styles.css, ui-shell.css) and no longer links
-  // the shared desk sheet; its checks still run whenever the sheet changes.
-  assert.deepEqual(consumers, ["public/games/tc-sim-devlet/index.html"]);
+  assert.equal(result.routes, "tc-sim");
+  for (const key of ["tc", "browser"]) assert.equal(result[key], "true");
+  for (const key of ["campaign", "balance"]) assert.equal(result[key], "false");
 });
 
-test("owned TC PR scripts keep both relevant desk consumers without unrelated browsers", () => {
+test("owned TC PR scripts keep the TC checks without unrelated browsers", () => {
   const files = ["public/games/tc-sim/js/social.js", "scripts/tc-sim-promise-reputation.test.mjs",
     "scripts/management-desk.test.mjs", "scripts/tc-sim-job-start-outcome-browser.mjs", "public/i18n/pl/tc-sim.json"];
   const result = classifyChanges(files, { pullRequest: true });
   assert.equal(result.full, "false");
   assert.equal(result.docs, "false");
-  assert.equal(result.routes, "tc-sim,tc-sim-devlet");
-  for (const key of ["browser", "tc", "devlet"]) assert.equal(result[key], "true");
-  for (const key of ["duel", "campaign", "balance"]) assert.equal(result[key], "false");
+  assert.equal(result.routes, "tc-sim");
+  for (const key of ["browser", "tc"]) assert.equal(result[key], "true");
+  for (const key of ["campaign", "balance"]) assert.equal(result[key], "false");
   assert.equal(classifyChanges(files).full, "false", "main retains the same affected critical coverage");
 });
 
@@ -89,11 +77,9 @@ test('known multi-game changes select the union, unknown shared changes select a
   for(const key of ['browser','tc','campaign','balance'])assert.equal(result[key],'true');
   assert.equal(classifyChanges(['public/games/tc-sim/styles.css','scripts/new-shared.mjs']).full,'true');
 });
-test('duel routes use actual catalog slugs rather than an internal group id',()=>{
-  const result=classifyChanges(['public/games/duel-core/engine.js']);
-  assert.equal(result.full,'false');
-  assert.equal(result.duel,'true');
-  assert.equal(result.routes,'veto-h,gett-oh');
+test("a closed game's folder is unknown ground: a change there selects everything",()=>{
+  for(const file of ['public/games/veto-h/index.html','public/games/bukucu/index.html','scripts/esik.test.mjs'])
+    assert.equal(classifyChanges([file]).full,'true',file);
 });
 test('hosting-only changes retain common unit guards without unrelated game browsers',()=>{
   const result=classifyChanges(['wrangler.json','scripts/cloudflare-deploy.mjs']);
@@ -106,7 +92,7 @@ test("SOCIAL ENGINE's own folders select its own page; anything shared beside th
   const result = classifyChanges(own);
   assert.equal(result.routes, "social-engine");
   assert.equal(result.browser, "true", "the responsive check still walks through its page");
-  for (const key of ["full", "docs", "tc", "devlet", "duel", "campaign", "balance"]) assert.equal(result[key], "false", key);
+  for (const key of ["full", "docs", "tc", "campaign", "balance"]) assert.equal(result[key], "false", key);
   for (const shared of ["package-lock.json", "src/routes/oyna.social-engine.tsx", "public/games/shared/canlilik/social-engine.js", ".github/workflows/social-engine-quality.yml", "scripts/social-engine-other.mjs"])
     assert.equal(classifyChanges([...own, shared]).full, "true", shared);
 });

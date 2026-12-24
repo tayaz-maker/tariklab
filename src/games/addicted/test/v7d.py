@@ -10,8 +10,8 @@ with sync_playwright() as p:
     m.reload(); m.wait_for_timeout(600)
     m.click('[data-a=devam]'); m.wait_for_timeout(400); kapat(m)
     assert m.locator('#day').inner_text() == gun, 'kayıt aynı günden devam etmedi'
-    m.locator('.hb[data-a=drawer]').tap(); m.wait_for_timeout(400); m.screenshot(path='test/50_drawer2.png')
-    m.locator('#drawer .x').tap(); m.locator('#phonebtn').tap(); m.wait_for_timeout(400); m.screenshot(path='test/51_tel2.png')
+    telefon(m, 'ben'); m.screenshot(path='test/50_drawer2.png')
+    m.locator('#tel .tel-bas .x').tap(); m.wait_for_timeout(300); m.locator('#phonebtn').tap(); m.wait_for_timeout(400); m.screenshot(path='test/51_tel2.png')
     kayma = m.evaluate('[scrollY, document.documentElement.scrollTop, document.body.scrollTop, document.getElementById("game").scrollTop]')
     assert not any(kayma), f'sayfa kaydı: {kayma}'
     bitir(b, errs)

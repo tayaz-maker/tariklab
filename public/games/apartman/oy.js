@@ -6,7 +6,7 @@
 // changes the state, so the forecast on screen and the vote are the same maths.
 
 import { ADLAR, KISILER } from "./kisiler.js";
-import { TUR, sablon } from "./cozumler.js";
+import { fiyatKat, TUR, sablon } from "./cozumler.js";
 import { DONEM_HAFTA, karma } from "./takvim.js";
 
 export const kisiAdi = (id) => ADLAR[Number(String(id).slice(1))] || String(id);
@@ -33,14 +33,19 @@ export const endeks = (s) => 1 + 0.1 * Math.floor((Math.max(1, s.week) - 1) / DO
 /** A budget motion is prepared under the name "butce". */
 export const dosyali = (s, issue) => (s.flags?.prepared || []).includes(issue ? issue.id : "butce");
 
+/** Whoever has something to ride fetches the parts from the wholesaler, as long as there is fuel. */
+const INDIRIM = { scooter: 0.02, motor: 0.05, araba: 0.09 };
+export const aracIndirimi = (s) => (s.apt?.tel?.yatti ? 0 : INDIRIM[s.apt?.tel?.arac] || 0);
+
 /** Price of an answer. Three quotes in a prepared file bring it down. */
 export function fiyat(s, tur, issue) {
   const t = TUR[tur];
-  if (!t?.bedel) return 0;
+  const kat = fiyatKat(issue, tur);
+  if (!t?.bedel || !kat) return 0;
   const agir = 0.5 + (issue?.severity || 2) * 0.25;
   const teklif = dosyali(s, issue) ? 0.85 : 1;
   const erken = issue?.system && s.apt?.onlem?.[issue.system] ? 0.85 : 1;
-  return Math.max(5, Math.round((t.bedel * agir * yuk(s) * endeks(s) * teklif * erken) / 5) * 5);
+  return Math.max(5, Math.round((t.bedel * kat * agir * yuk(s) * endeks(s) * teklif * erken * (issue?.system ? 1 - aracIndirimi(s) : 1)) / 5) * 5);
 }
 
 const taraflar = (deger, issue, borclular) => (deger === true ? borclular : deger || (issue?.parties ?? []));
@@ -67,7 +72,8 @@ function parcalar(s, r, tur, issue, ctx) {
   ekle("yapi", (HAVA[tur] ?? 0) + 0.1 - Math.min(0.2, (endeks(s) - 1) * 0.5) + keyif(s, r, issue));
 
   // Price, felt against what the household already pays.
-  const oran = ctx.bedel / Math.max(1, (s.finance.dues || 1) * yuk(s));
+  // Past a week and a half of dues a sum is simply "a lot": a façade frightens, it does not make a yes impossible.
+  const oran = Math.min(1.5, ctx.bedel / Math.max(1, (s.finance.dues || 1) * yuk(s)));
   if (ctx.bedel > 0) ekle(oran > 0.5 ? "pahali" : "ucuz", -oran * (CEP[r.income] ?? 0.34));
 
   const egilim = KISILER[r.id]?.egilim || {};

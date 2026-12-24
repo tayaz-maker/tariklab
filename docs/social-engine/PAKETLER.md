@@ -486,6 +486,7 @@ herkes bunu konuşur.
 
 **Kanıt:** 2017–2025 her yılın sepeti katsayı tablosuna ±%3 uyar; ücretli karakterin alım gücü hiçbir yılda ölü sınırın altına inmez;
 9 yıllık 30 hayat takılmadan akar; eski kayıt kendi yılının fiyatıyla açılır.
+**Sonuç (D7b):** Hazırlıklı bir gece ₺1.950–3.900, kör bir gece ₺440–1.010 bırakıyor; sessiz yolda kör giden üç dört kat daha uzun yatıyor. Üç yerin üçünü de yapan ayda ₺1.930'a (sesli girerse ₺2.570'e) çıkıyor; asgari ücret ₺1.404'tü. Gündüz soyguncusunun eline ortalama ₺188 geçiyor, karşılığında on iki gün. Zaman geçirmede 286 hayat × 14 gün: görülmesi gereken 6.966 şeyin 6.966'sında durdu.
 **Sonuç (D7a):** Beş taşıt, dört ayrı huy, kırkar hayat: 760 kovalamaca. Yaya kaçan üçte bir ihtimalle kurtuluyor, scooter'la yarı yarıya ile yüzde yetmiş arası, motorun başında ne yaptığını bilen onda dokuz; panelvanla kaçmak kötü fikir (yüzde otuz). Tekerlekle rastgele kaçan, memurdan uzaklaşmayı bilenden çok daha sık yakalanıyor. Ortancası 10–22 saniye. 'Dur' diyenin ödediği, kaçıp yakalananın üçte biri. Parçacı iki haftada bir araç alıyor, sağlamının onda birine: Sokak'ı 4 olan hırsıza ayda ₺530–1.240, en ustasına ₺1.840 (o yılın asgari ücreti ₺1.404); bir de dosya. 273 hayat × 14 gün izlendi: durulacak 6.560 şey, kaçan yok.
 **Sonuç (D6c):** Bir yılda otuz iki kadar gün bir şey soruyor; her birinde bedava bir cevap var. Hep sakin cevabı verenin takvime yılda ₺357'si gidiyor, morali toplam 152, komşularıyla arası 265 puan iyileşiyor. Hep ilk cevabı veren ₺1.220 harcıyor (şenlikte ₺87 kazanıyor); hep geçiştiren ₺7, ama yılın sonunda bir kapısı eksik. Oruç tutan aç kalmıyor: sahurda evde yiyor, akşam top atılınca sofraya oturuyor. Kimse bir günün hesabı yüzünden yarı yolda kalmıyor; 'seneye geç' bütün bunları tek satırda söylüyor.
 **Sonuç (D6b):** Tek başına oturanın elektriği ile suyu 2017'de ayda ₺42, dört eşyalı üç kişilik evin üç faturası ₺169; 2025'te ₺332 ve ₺1.548. Ödemeyen otuz ikinci günde karanlıkta kalıyor, ödediği gün ışık geliyor. Bir yıl yalnız asgarisi ödenen bin liralık kart borcu 2017'de ₺1.053'e, 2024'te ₺1.130'a kapanıyor. Mangır alıp hemen satan komisyonunu kaybediyor; elinde tutan o yılların gerçek inişini ve çıkışını yaşıyor, borsada bırakan 2021 nisanında hepsini yitiriyor. Bir yılı yaşayan ile "seneye geç" diyen aynı faturaları ödüyor.
@@ -495,11 +496,11 @@ herkes bunu konuşur.
 
 ## D7 Suçun devamı
 
-**Dört parça, her biri ayrı PR ve yayın [Öneri]:** D7a **araç ve kaçış** ✓ → D7b **iş ve tanık** (hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat) → D7c **içerisi ve kara para** (cezaevinde
+**Dört parça, her biri ayrı PR ve yayın [Öneri]:** D7a **araç ve kaçış** ✓ → D7b **iş ve tanık** ✓ (hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat) → D7c **içerisi ve kara para** (cezaevinde
 günler, kara para, rehinci ve tefeci, karaborsa) → D7d **örgüt ve insan** (unvan ve tören, girme ve ayrılma, adamın hayatı, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, arkadaşını yanına
 almak). Kaçış önce geldi: büyük işin son adımı odur.
 
-**D7a Araç ve kaçış: yapıldı, canlıda (24 Aralık 2026, PR #537).** Aşağıdaki "Kovalamaca" ile "Araç işleri" böyle çalışır; kodun notları HANDOFF.md "D7a" bölümündedir.
+**D7a Araç ve kaçış: yapıldı, canlıda (24 Aralık 2026, PR #539).** Aşağıdaki "Kovalamaca" ile "Araç işleri" böyle çalışır; kodun notları HANDOFF.md "D7a" bölümündedir.
 Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Kovalamaca gerçekten sürülür ve koşulur.** Ekip otosu yollardan gider, inen memur kaldırımdan koşar; ikisi de gördüğüne en kısa yoldan, görmediğinde son gördüğü yere gider, sonra çevreyi arar. Gazla
   kaçınca, yayaya çarpıp memurun önünden gidince ve buluşma basılınca başlar; büyük iş (D7b) aynı kapıdan girecek.
@@ -513,6 +514,22 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Han Garajları** (Selvi Yokuşu): ayda ₺140, üç araç. İçerideki çalınmaz, çekilmez, aranmaz; peşindekiler bakmıyorken kepengi çeken kovalamacayı bitirir.
 - **Ayın son cumartesisi 22:00–01:00 sahilin doğu ucunda araç buluşması:** beş şey, her biri gecede bir kez. Gecenin üçte birinde ışıklar gelir. Gösterişli araç tanınırlığı ve davetleri artırır; çevirmede de daha
   çok göz çeker, gece sesi komşuyu uyandırır.
+
+**D7b İş ve tanık: yapıldı, canlıda (24 Aralık 2026, PR #541).** Aşağıdaki "Büyük iş", "Gündüz soygunu", "Tanık" ve "Komiserle hat" böyle çalışır; kodun notları HANDOFF.md "D7b" bölümündedir.
+Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Sofra bir yemek masasıdır.** Defter › Cep › Karanlık işler › "Sofrayı kur" (racon 12). Tuzluk kasa, bıçak merdiven olur. Bir yer seçilir, kapısına üç ayrı saatte gidilip "Etrafa bak" denir (yirmi beşer dakika), yanına
+  en çok iki adam ve bir gecelik alet alınır. Aynı montla üçüncü kez bakan tanınmaya başlar. Bakmadan giden kör gider: bilinmeyen her şey içeride gürültüdür.
+- **Üç yer:** Pasajın kasası (ayın beşi ile altısı gecesi dolu), Yokuş Oto Galeri'nin kasası (pazar gecesi), Bulut Ferdi'nin deposu (perşembe gecesi). Taramadaki "kuyumcu"nun yerine pasajın ortak kasası kondu: hedef
+  tek bir komşu olmasın diye. Ferdi polise gitmez; adam yollar.
+- **Üç yol:** gece sessizce (levye), gündüz bir kılıkla (kurye yeleği), kapanışta sesli (gösterecek bir şey). Sesli giden daha çok alır ve daha çok duyulur; ardından siren gelme ihtimali de sekiz kat.
+- **İçeride her şey sırayla gelir:** gürültü, saat ve çanta üç çubuktur. Her adımda zarsız bir yol vardır; "çık" hep basılır. Hiçbir metin bir şeyin nasıl açıldığını, taşındığını, saklandığını anlatmaz; kimin öksürdüğünü anlatır.
+- **Çanta ancak peşindekiler vazgeçince senindir** (D7a). Yakalananın çantası da gider, yanındakiler de yirmi gün içeride yatar. Adam başı yüzde on yedi; kırk gün boyunca biri ağzından kaçırabilir. Mahmut ile Yusuf hiçbir işe gelmez.
+- **Yirmi bir gün hiçbir işe kalkışılmaz, aynı yere dört ay dönülmez.** Bu iş bir maaş değildir (BALANCE.md, "Büyük iş").
+- **Gündüz soygunu:** tezgâhta mal olan her esnafta denenir. Esnafın altı huyundan biri çıkar (donar, bağırır, tezgâhın altına uzanır, pazarlık eder, tanır, anlatır); süre altmış iki ile doksan iki saniye, polis yakınsa kırktan az.
+  Dükkân seni üç ay hatırlar. Getirdiği, götürdüğü günün yanında azdır.
+- **Tanık bir isimdir.** Bir şey gören varsa dosyada adı yazar; gidip konuşulur: rica, bir kapatılmış borç, korkutmak, bir aylığına memlekete yollamak. Her birinin bedeli başka, dosyayı inceltmesi başka, ağızdan kaçma ihtimali
+  başkadır; korkutulan hem kırılır hem en geç konuşur. Seni seven (60 ve üstü) kendiliğinden görmemiştir.
+- **Komiser Kenan ile hat:** selam, dokuz günde bir haber, ayda ₺520 zarf (dosya daha çabuk soğur, kapıya gelmeden haber gelir), mesafe. İki zarf aksarsa ya da hat kopunca çekmecedeki eski dosya açılır.
 
 18+ sınırları HANDOFF 1. bölümdekiyle aynıdır: yöntem öğretilmez, madde dozu ve temin yolu yazılmaz, suç hep bedellidir.
 

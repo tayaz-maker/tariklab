@@ -19,7 +19,7 @@ test('one candidate build is reused with same-run and exact-SHA validation',()=>
   assert.match(runs(browser),/cat \.ci-build-sha/);
   assert.match(runs(browser),/git rev-parse HEAD/);
   assert.ok(ci.jobs['build-core'].steps.some(s=>s.run==='npm run build'&&!s.if),'even docs-only main needs an exact artifact for acceptance');
-  assert.deepEqual(browser.strategy.matrix.suite,['wave1-save','wave1-outcome','cete','duel','devlet','responsive','tc']);
+  assert.deepEqual(browser.strategy.matrix.suite,['wave1-save','wave1-outcome','cete','responsive','tc']);
 });
 test('every shard and browser suite remains mandatory with no allowed failures',()=>{
   assert.deepEqual(ci.jobs.unit.strategy.matrix.shard,[0,1,2,3]);
@@ -31,17 +31,16 @@ test('every shard and browser suite remains mandatory with no allowed failures',
     for(const step of job.steps)assert.equal(step['continue-on-error'],undefined,name);
   }
 });
-test('dependency reuse requires an exact lock and retains art unpacking on hits',()=>{
+test('dependency reuse requires an exact lock',()=>{
   const action=read('actions/ci-node/action.yml');
   const cache=action.runs.steps.find(s=>s.uses==='actions/cache@v4');
   assert.match(cache.with.key,/runner.os.*runner.arch.*ubuntu24-node22.*hashFiles\('package-lock.json'\)/);
   assert.equal(cache.with['restore-keys'],undefined);
   assert.ok(action.runs.steps.some(s=>s.run==='npm ci'&&s.if.includes('cache-hit')));
-  assert.ok(action.runs.steps.some(s=>s.run==='node scripts/duel-art-unpack.mjs'&&!s.if));
 });
 test('production checks move behind exact-main release verification and preserve both hosts',()=>{
   const source=runs(ci.jobs['browser-regression'])+runs(ci.jobs['campaign-browser']);
-  for(const script of ['duel-production.mjs','campaign-production.mjs'])assert.ok(!source.includes(script));
+  assert.ok(!source.includes('campaign-production.mjs'));
   assert.deepEqual(production.jobs.production.strategy.matrix.include.map(s=>s.origin),['https://www.tariklab.com','https://tariklab.tayaz29.workers.dev']);
   for(const job of Object.values(production.jobs)){
     assert.match(runs(job),/requireRelease\(/);
@@ -51,9 +50,7 @@ test('production checks move behind exact-main release verification and preserve
   }
   assert.equal(production.jobs['post-release'].needs,'production');
   const post=runs(production.jobs['post-release']);
-  for(const script of ['campaign-production.mjs','tc-sim-job-start-outcome-browser.mjs','esik-save-browser.mjs'])assert.ok(post.includes(script),script);
-  // VETO-H and GETT-OH are archived; production no longer serves their assets.
-  assert.ok(!post.includes('duel-production.mjs'));
+  for(const script of ['campaign-production.mjs','tc-sim-job-start-outcome-browser.mjs'])assert.ok(post.includes(script),script);
 });
 
 test('the complete nested suite retains Node22, its wrapper and every worker assertion',()=>{

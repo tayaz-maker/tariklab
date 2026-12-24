@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
+import { fixtureText } from "./boardworld-fixture.mjs";
 
 const args = process.argv.slice(2);
 const arg = (key, fallback) => (args.includes(key) ? args[args.indexOf(key) + 1] : fallback);
@@ -128,10 +129,7 @@ try {
           const [a, b] = await Promise.all([context.newPage(), context.newPage()]);
           for (const page of [a, b]) page.on("pageerror", (e) => errors.push(e.message));
           for (const page of [a, b]) await boot(page);
-          const bytes = readFileSync(
-            `scripts/fixtures/boardworld/v${version}-fresh-${scenario}.json`,
-            "utf8",
-          );
+          const bytes = fixtureText(`v${version}-fresh-${scenario}.json`);
           await a.evaluate(
             ({ version, bytes }) => localStorage.setItem(`tariklab.boardworld.v${version}`, bytes),
             { version, bytes },
@@ -224,7 +222,7 @@ try {
     page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   await boot(page);
-  const bytes = readFileSync("scripts/fixtures/boardworld/v5-fresh-newcomer.json", "utf8");
+  const bytes = fixtureText("v5-fresh-newcomer.json");
   await page.evaluate((bytes) => localStorage.setItem(window.p.LEGACY_V5_SAVE_KEY, bytes), bytes);
   await page.evaluate(async () => {
     const loaded = await window.p.loadGameLocked();
@@ -578,7 +576,7 @@ try {
       );
       const old = await context.newPage();
       await boot(old);
-      const native = readFileSync("scripts/fixtures/boardworld/v6-fresh-newcomer.json", "utf8");
+      const native = fixtureText("v6-fresh-newcomer.json");
       await old.evaluate(async (bytes) => {
         window.legacy = await import("/released6/persistence.mjs");
         window.legacyEngine = await import("/released6/engine.mjs");

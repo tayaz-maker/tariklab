@@ -50,8 +50,3 @@ test("retired games are not listed as live or coming soon", () => {
   assert.match(readme, /Hayat/);
   assert.ok(existsSync(join(root, "docs/archive/HAYAT_RETIREMENT.md")));
 });
-
-test("the shared duel engine has exactly one canonical doc location", () => {
-  assert.ok(existsSync(join(root, "docs/duel/DUEL_ENGINE.md")));
-  assert.ok(!existsSync(join(root, "docs/duel-implementation.md")));
-});

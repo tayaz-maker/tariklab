@@ -23,6 +23,15 @@ export interface DesteBasligi {
 /** The card a pile was left at, for as long as the page is open. */
 const kalinan = new Map<string, string>();
 
+/** The piles on the screen now. */
+const acik = new Map<string, (kart: string) => void>();
+/** Opens a pile at this card: now if it lies on the screen, or when it is opened next. */
+export function kartaGit(ad: string, kart: string) {
+  const git = acik.get(ad);
+  if (git) git(kart);
+  else kalinan.set(ad, kart);
+}
+
 const az = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const kartlari = (s: HTMLElement | null) => [...(s?.querySelectorAll<HTMLElement>("[data-kart]") ?? [])];
@@ -156,11 +165,14 @@ export function Deste({
   useLayoutEffect(boyla);
 
   useEffect(() => {
-    if (komut) komut.current = (id) => git(kartlari(serit.current).find((k) => k.dataset.kart === id));
+    const kart = (id: string) => git(kartlari(serit.current).find((k) => k.dataset.kart === id));
+    acik.set(ad, kart);
+    if (komut) komut.current = kart;
     return () => {
+      acik.delete(ad);
       if (komut) komut.current = null;
     };
-  }, [komut, git]);
+  }, [ad, komut, git]);
 
   useEffect(() => {
     const s = serit.current!;
@@ -330,18 +342,12 @@ export function Deste({
 
 /** A stage narrower than this shows one card at a time. */
 const DAR = 620;
-const ISLI = "[data-kart]:not(.cete-kapak), .cete-kapak.yapisik";
+const ISLI = "[data-kart]:not(.cete-kapak)";
 /** What a page of words is about, engraved into its corner. */
 const FILIGRAN: Record<string, SimgeAdi> = {
-  "kapak-tezgah": "tezgah",
-  "kapak-yatirim": "icraat",
-  "kapak-is": "tezgah",
-  "kapak-konut": "emlak",
   "kapak-semt": "sokak",
-  "kapak-cete": "adam",
   "kapak-sokak": "racon",
   "kapak-hayat": "hayat",
-  "kapak-iliski": "can",
 };
 
 /** One pile. Its name is read out; the eye sees it on the sign above. */
@@ -358,7 +364,6 @@ export function Kart({
   id,
   tur,
   kapak,
-  yapisik,
   ayak,
   className,
   style,
@@ -369,7 +374,6 @@ export function Kart({
   tur?: "is" | "semt" | "genis" | "kisi" | "mekan" | "dar";
   /** Painted on the shutter instead of printed on paper. */
   kapak?: boolean;
-  yapisik?: boolean;
   /** What to do here: stays at the foot of the poster however much is written above it. */
   ayak?: ReactNode;
   className?: string;
@@ -378,7 +382,7 @@ export function Kart({
 } & Record<`data-${string}`, string | boolean | number | undefined>) {
   return (
     <article
-      className={cn("cete-kart", kapak && "cete-kapak", yapisik && "yapisik", className)}
+      className={cn("cete-kart", kapak && "cete-kapak", className)}
       data-kart={id}
       data-tur={tur}
       style={style}

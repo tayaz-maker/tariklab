@@ -1,7 +1,20 @@
 /** Drive the real navigation controls in current and frozen released clients. */
 import assert from "node:assert/strict";
 
+// Where a page lies: three areas of their own, and the phone with everything else.
 const areaFor = {
+  board: "board",
+  dashboard: "dashboard", life: "dashboard", goals: "dashboard", expansion: "dashboard", bag: "dashboard",
+  work: "work", enterprise: "work", study: "work", projects: "work",
+};
+const PHONE_APPS = {
+  "expansion-world": ["Harita", "Map", "Mapa"], rides: ["Ulaşım", "Transport", "Transport"], people: ["Kişiler", "Contacts", "Kontakty"], stories: ["Hikâyeler", "Stories", "Historie"],
+  wallet: ["Banka", "Bank", "Bank"], invest: ["Yatırım", "Invest", "Inwestycje"], shop: ["Alışveriş", "Shopping", "Zakupy"], "expansion-finance": ["Emlak", "Property", "Mieszkania"],
+  plan: ["Ajanda", "Schedule", "Plan"], gamble: ["Kumar", "Gambling", "Hazard"], night: ["Yeraltı", "Underworld", "Podziemie"], daramcik: ["Mahalle", "Local life", "Okolica"],
+  civic: ["Kurumlar", "Offices", "Urzędy"], log: ["Günlük", "Journal", "Dziennik"], search: ["Hamle ara", "Find a move", "Znajdź ruch"],
+};
+// The city table before the phone (2026-12-23): four areas, each with its own row of pages.
+const tableAreaFor = {
   dashboard: "dashboard", life: "dashboard", plan: "dashboard", work: "dashboard",
   study: "dashboard", projects: "dashboard", goals: "dashboard", daramcik: "dashboard",
   bag: "dashboard",
@@ -9,6 +22,22 @@ const areaFor = {
   people: "people", expansion: "people",
   wallet: "wallet", enterprise: "wallet", "expansion-finance": "wallet",
 };
+const hasPhone = (surface) => surface.locator('.primary-nav [data-tab="phone"]').count();
+
+/** The page or pages of the current client on which a move is offered. */
+export function boardworldPagesFor(id) {
+  if (/^(buy:|household:buy:)/.test(id)) return ["shop"];
+  if (id.startsWith("story:")) return ["stories"];
+  if (id.startsWith("underworld:")) return ["night"];
+  if (id.startsWith("economy:")) return ["expansion-finance", "enterprise"];
+  if (id.startsWith("institution:school:")) return ["civic", "study"];
+  if (id.startsWith("institution:")) return ["civic", "life", "wallet"];
+  if (/^(district:|world:|travel:|visit:|walk:)/.test(id)) return ["expansion-world", "rides", "work", "life"];
+  return ["life", "plan"];
+}
+/** Whether a page is the one on the screen. */
+export const boardworldPageIsOpen = async (surface, id) =>
+  Boolean(await surface.locator(id === "board" ? ".game-shell.is-table" : `.sheet-body[data-page="${id}"]`).count());
 
 export async function waitForBoardworldNavigation(surface) {
   await surface.locator(".primary-nav, .game-tabs").waitFor();
@@ -25,8 +54,23 @@ export async function boardworldTabControl(surface, id) {
       await menu.locator("summary").click();
     return menu.locator(`[data-tab="${id}"]`);
   }
-  assert.ok(areaFor[id], `known Boardworld destination: ${id}`);
-  const primary = surface.locator(`.primary-nav [data-tab="${areaFor[id]}"]`);
+  if (await hasPhone(surface)) {
+    // The watch belongs to no area: the strip of needs opens it from everywhere.
+    if (id === "watch") return surface.locator(".topbar .needs");
+    const area = areaFor[id] ?? (id === "phone" || PHONE_APPS[id] ? "phone" : "");
+    assert.ok(area, `known Boardworld destination: ${id}`);
+    const button = surface.locator(`.primary-nav [data-tab="${area}"]`);
+    if (id === "board" || id === "phone") return button;
+    if (area === "phone") {
+      // From another app or another area alike: the nav button brings back the home screen.
+      if (!(await boardworldPageIsOpen(surface, "phone"))) await button.click();
+      return surface.locator(`.phone-apps [data-tab="${id}"]`);
+    }
+    if ((await button.getAttribute("aria-current")) !== "page") await button.click();
+    return surface.locator(`.section-nav > [data-tab="${id}"]`);
+  }
+  assert.ok(tableAreaFor[id], `known Boardworld destination: ${id}`);
+  const primary = surface.locator(`.primary-nav [data-tab="${tableAreaFor[id]}"]`);
   if ((await primary.getAttribute("aria-current")) !== "page") await primary.click();
   // The city area opens on the table: the area button is its own destination and the
   // other city pages are listed in the table's menu.
@@ -64,9 +108,26 @@ export async function revealBoardworldControl(locator) {
 export async function clickBoardworldControl(locator) {
   await (await revealBoardworldControl(locator)).click();
 }
-/** Shows a district on the table or in the city guide; nothing is spent by looking. */
+/** The list of all districts: an app of the phone; before the phone it lay on the table behind one button. */
+export async function openBoardworldDistrictList(surface) {
+  if ((await hasPhone(surface)) && !(await boardworldPageIsOpen(surface, "expansion-world"))) await openBoardworldTab(surface, "expansion-world");
+  await revealBoardworldControl(surface.locator(".world-node"));
+  return surface.locator(".world-node");
+}
+/** Shows a district in the city guide and on the table; nothing is spent by looking. */
 export async function chooseBoardworldDistrict(surface, id) {
+  if ((await hasPhone(surface)) && (await boardworldPageIsOpen(surface, "board"))) {
+    await openBoardworldDistrictList(surface);
+    await surface.locator(`[data-world-district="${id}"]`).first().click();
+    return openBoardworldTab(surface, "board");
+  }
   await clickBoardworldControl(surface.locator(`[data-world-district="${id}"], [data-district="${id}"]`));
+}
+/** The search for a move by words. */
+export async function openBoardworldSearch(surface) {
+  if (await hasPhone(surface)) await openBoardworldTab(surface, "search");
+  else await clickBoardworldControl(surface.locator(".secondary[data-intent-open]"));
+  await surface.locator("#intent-form").waitFor();
 }
 /** The appointment form opens from the calendar's own button. */
 export async function openBoardworldPlanForm(surface) {
@@ -101,34 +162,22 @@ export async function boardworldDestinations(surface) {
   const ids = locator => locator.evaluateAll(buttons => buttons.map(button => button.dataset.tab));
   if (await surface.locator(".game-tabs").count())
     return ids(surface.locator(".game-tabs [data-tab]"));
-  const primary = await ids(surface.locator(".primary-nav [data-tab]"));
-  assert.deepEqual(primary, ["dashboard", "board", "people", "wallet"], "four primary areas");
-  const current = surface.locator('.section-nav > [aria-current="page"]');
-  const table = await surface.locator(".game-shell.is-table").count();
-  const selected = await current.count() ? await current.getAttribute("data-tab") : table ? "board" : "bag";
-  const language = await surface.locator("html").getAttribute("lang");
-  const labels = {
-    tr: ["Kurumlar & şehirler", "Mülk & servet"],
-    en: ["Institutions & cities", "Property & wealth"],
-    pl: ["Instytucje i miasta", "Nieruchomości i majątek"],
-  }[language];
-  assert.ok(labels, `supported interface language: ${language}`);
-  const destinations = [];
-  for (const area of primary) {
+  assert.deepEqual(await ids(surface.locator(".primary-nav [data-tab]")), ["board", "dashboard", "work", "phone"], "four primary areas");
+  const selected = await surface.locator(".game-shell.is-table").count() ? "board" : await surface.locator(".sheet-body").getAttribute("data-page");
+  const language = ["tr", "en", "pl"].indexOf(await surface.locator("html").getAttribute("lang"));
+  assert.ok(language >= 0, "supported interface language");
+  const destinations = ["board"];
+  for (const area of ["dashboard", "work"]) {
     await surface.locator(`.primary-nav [data-tab="${area}"]`).click();
-    if (await surface.locator(".game-shell.is-table").count()) {
-      destinations.push("board");
-      await surface.locator(".city-menu > summary").click();
-    }
     destinations.push(...await ids(surface.locator(".section-nav > [data-tab]")));
-    if (area === "board" || area === "wallet") {
-      const destination = area === "board" ? "expansion-world" : "expansion-finance";
-      assert.equal(await surface.locator(`.section-nav > [data-tab="${destination}"]`).innerText(),
-        labels[area === "board" ? 0 : 1], `${destination} names its actual destination`);
-    }
   }
-  // Released clients before the table kept the bag here; now it is a page of the first area.
-  destinations.push(...await ids(surface.locator(".utility-nav [data-tab]")));
-  await openBoardworldTab(surface, selected || "dashboard");
-  return [...new Set(destinations)];
+  await surface.locator('.primary-nav [data-tab="phone"]').click();
+  const apps = await ids(surface.locator(".phone-apps [data-tab]"));
+  assert.deepEqual(apps, Object.keys(PHONE_APPS), "every app has its place on the phone");
+  for (const app of apps)
+    assert.equal((await surface.locator(`.phone-apps [data-tab="${app}"] > span`).innerText()).trim(), PHONE_APPS[app][language], `${app} names its actual destination`);
+  destinations.push("phone", ...apps, "watch");
+  await openBoardworldTab(surface, selected);
+  assert.equal(new Set(destinations).size, destinations.length, "no page is listed twice");
+  return destinations;
 }

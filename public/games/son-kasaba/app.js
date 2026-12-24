@@ -9,12 +9,13 @@ import {
   text as t,
 } from "../next-wave/shared/runtime.js";
 import { compactNavigation } from "../shared/compact-navigation.js";
-import { createTown, normalizeTown, applyTownAction, population, TOWN_STAGES, VILLAGE_NAME } from "./sim.js";
+import { actionInfo, createTown, normalizeTown, applyTownAction, population, TOWN_STAGES, VILLAGE_NAME } from "./sim.js";
 import { NPCS } from "./data.js";
-import { T, capacityCells, deedOf, endingTitle, goalLine, help, history, monthStrip, navButtons, number, peopleChart, pinsFor, townPanel, tr } from "./presentation.js";
+import { T, capacityCells, deedOf, endingTitle, goalLine, help, history, monthStrip, navButtons, lira, number, peopleChart, pinsFor, townPanel, tr } from "./presentation.js";
 import { createLineCache, requestLine } from "../shared/ai-line.js";
 import { factsFor, fallbackLine } from "./ai-voice.js";
 import { createVillage } from "./village/village.js";
+import { phoneButton, phoneHtml } from "./phone.js";
 import { pageOf, readPage, sceneOf } from "./village/album.js";
 import { futures } from "./village/futures.js";
 import { ALTITUDE, PLATE, boardsFor, count, monthName, pageNews, reader, say, seasonName, upper } from "./village/words.js";
@@ -178,7 +179,7 @@ function setBare(on) {
   root.querySelector(".town-root")?.classList.toggle("is-bare", on);
   layout();
   if (live?.state) village.lookAt(on ? "watch" : placeOnScreen(live.state), 2.2);
-  root.querySelector(on ? "#watch-back" : "#town-watch")?.focus({ preventScroll: true });
+  root.querySelector(on ? "#watch-back" : "#phone-open")?.focus({ preventScroll: true });
 }
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && bare) setBare(false);
@@ -452,7 +453,7 @@ function drawSetup(session) {
     village.show(pictureOf(s, { hour: "morning" }), { fade: 450, film: 1.4 });
     showCaption(monthLine(1));
   };
-  root.innerHTML = `<main class="game-root opening is-setup"><div class="opening-view" id="opening-view"></div><section class="setup-shell"><h1>${T("Köyü devral", "Take over the village", "Obejmij wieś")}</h1><label for="town-name">${t("Köyün adı", "Village name")}</label><input id="town-name" maxlength="30" autocomplete="off" value="${h(draft.name)}"><fieldset><legend>${t("Devraldığın miras", "The legacy you inherit")}</legend>${LEGACIES.map(([id, name, what]) => `<label class="legacy"><input type="radio" name="town-context" value="${id}" ${draft.context === id ? "checked" : ""}><span><strong>${h(say(name))}</strong><small>${h(say(what))}</small></span></label>`).join("")}</fieldset><p class="setup-summary">${T("900 kişi, 160.000 TL bütçe, 40.000 TL borç. 24 ayın ve her ay 10 birimlik saha kapasiten var.", "900 people, 160,000 TL in the purse, 40,000 TL of debt. You have 24 months and 10 points of field capacity in each.", "900 mieszkańców, 160 000 TL w kasie, 40 000 TL długu. Masz 24 miesiące i co miesiąc 10 punktów pracy.")}</p><div class="setup-actions"><button type="button" id="cancel-setup">${T("Geri", "Back", "Wstecz")}</button><button type="button" id="confirm-start" class="primary" ${draft.name.trim() ? "" : "disabled"}>${T("Yönetimi devral", "Take office", "Obejmij urząd")}</button></div></section></main>`;
+  root.innerHTML = `<main class="game-root opening is-setup"><div class="opening-view" id="opening-view"></div><section class="setup-shell"><h1>${T("Köyü devral", "Take over the village", "Obejmij wieś")}</h1><label for="town-name">${t("Köyün adı", "Village name")}</label><input id="town-name" maxlength="30" autocomplete="off" value="${h(draft.name)}"><fieldset><legend>${t("Devraldığın miras", "The legacy you inherit")}</legend>${LEGACIES.map(([id, name, what]) => `<label class="legacy"><input type="radio" name="town-context" value="${id}" ${draft.context === id ? "checked" : ""}><span><strong>${h(say(name))}</strong><small>${h(say(what))}</small></span></label>`).join("")}</fieldset><p class="setup-summary">${T("900 kişi, 1.600.000 TL bütçe, 400.000 TL borç. 24 ayın ve her ay 10 birimlik saha kapasiten var.", "900 people, 1,600,000 TL in the purse, 400,000 TL of debt. You have 24 months and 10 points of field capacity in each.", "900 mieszkańców, 1 600 000 TL w kasie, 400 000 TL długu. Masz 24 miesiące i co miesiąc 10 punktów pracy.")}</p><div class="setup-actions"><button type="button" id="cancel-setup">${T("Geri", "Back", "Wstecz")}</button><button type="button" id="confirm-start" class="primary" ${draft.name.trim() ? "" : "disabled"}>${T("Yönetimi devral", "Take office", "Obejmij urząd")}</button></div></section></main>`;
   mount(root.querySelector("#opening-view"));
   village.setPins([]);
   village.lookAt("setup", 2.4);
@@ -485,6 +486,50 @@ function drawSetup(session) {
 }
 
 /* ---- the game ---- */
+// Which app is on the screen is not part of the save.
+const PHONE_AWAY = { open: false, app: null, note: "" };
+let phone = PHONE_AWAY;
+/** Moving around inside the phone changes nothing in the village. */
+function showPhone(next) {
+  phone = { ...PHONE_AWAY, ...next };
+  live.render();
+  root.querySelector(phone.open ? "#town-phone button" : "#phone-open")?.focus({ preventScroll: true });
+}
+function bindPhone() {
+  const shell = root.querySelector("#town-phone");
+  shell.addEventListener("click", (e) => {
+    const app = e.target.closest("[data-app]");
+    if (app) return showPhone({ open: true, app: app.dataset.app || null });
+    if (e.target.closest("[data-phone-close]") || e.target === shell) showPhone(PHONE_AWAY);
+  });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !phone.open || !live?.state) return;
+  e.preventDefault();
+  const up = phone.app?.includes(":") ? phone.app.split(":")[0] : null;
+  showPhone(phone.app ? { open: true, app: up } : PHONE_AWAY);
+});
+/** Writes the phone anew where the reader was, and puts the village out of reach behind it. */
+function drawPhone(s) {
+  const shell = root.querySelector("#town-phone"),
+    old = shell.querySelector(".phone-screen"),
+    at = old?.dataset.at === (phone.app || "home") ? old.scrollTop : 0;
+  shell.innerHTML = phone.open ? phoneHtml(s, phone.app, phone.note) : "";
+  if (at) shell.querySelector(".phone-screen").scrollTop = at;
+  for (const el of shell.parentElement.children) if (el !== shell) el.inert = phone.open;
+}
+/** What a decision made on the phone brought, said on the phone: the village behind it is covered. */
+function phoneNews(command, spent, lines) {
+  const [kind, id] = command.split("@")[0].split(":");
+  if (kind === "ticket") {
+    const won = live.state.budget - spent.budget + spent.cost;
+    return won > 0 ? T(`Bilet kazandı: ${lira(won)} TL.`, `The ticket won ${lira(won)} TL.`, `Los wygrał ${lira(won)} TL.`) : T("Bilet boş çıktı.", "The ticket won nothing.", "Los był pusty.");
+  }
+  const money = live.state.budget - spent.budget,
+    said = lines.map((line) => line.text);
+  if (money) said.unshift(`${T("Kasa", "Purse", "Kasa")} ${money > 0 ? "+" : "−"}${lira(Math.abs(money))} TL`);
+  return said.join(", ") || T("Yapıldı.", "Done.", "Zrobione.");
+}
 function openPlace(id, request = null) {
   if (!live?.state) return;
   const s = live.state;
@@ -576,18 +621,19 @@ function drawCoach(s) {
 let lastState = null,
   lastScreen = "";
 /** The page is written anew after every decision; whoever works with the keyboard stays where they were. */
-const HOLDS = ["command", "screen", "placeCard", "listen", "look", "saveSlot", "loadSlot"];
+const HOLDS = ["app", "command", "screen", "placeCard", "listen", "look", "saveSlot", "loadSlot"];
 function heldPlace() {
   const at = document.activeElement;
   if (!at || at === document.body || !root.contains(at)) return () => {};
   const key = HOLDS.find((k) => at.dataset[k] !== undefined),
     name = key && `data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
     same = at.id ? `#${CSS.escape(at.id)}` : key ? `[${name}="${CSS.escape(at.dataset[key])}"]` : "",
-    onDesk = Boolean(at.closest("#town-scroll"));
+    onDesk = Boolean(at.closest("#town-scroll")),
+    onPhone = Boolean(at.closest("#town-phone"));
   return () => {
     if (document.activeElement && document.activeElement !== document.body) return;
-    const next = same && [...root.querySelectorAll(same)].find((el) => !el.disabled && el.checkVisibility?.() !== false);
-    (next || (onDesk ? root.querySelector("#town-scroll") : null))?.focus({ preventScroll: true });
+    const next = same && [...(onPhone ? root.querySelector("#town-phone") : root).querySelectorAll(same)].find((el) => !el.disabled && el.checkVisibility?.() !== false);
+    (next || (onDesk ? root.querySelector("#town-scroll") : onPhone ? root.querySelector(".phone-screen") : null))?.focus({ preventScroll: true });
   };
 }
 function drawGame(session) {
@@ -599,6 +645,7 @@ function drawGame(session) {
     moved = !fresh && screen !== lastScreen;
   preview++;
   if (fresh) {
+    phone = PHONE_AWAY;
     doorOpened = false;
     looking = null;
     seen = { key: "", done: -1, state: null };
@@ -609,8 +656,9 @@ function drawGame(session) {
   const stage = TOWN_STAGES.find((x) => x.id === s.progression.stage);
   if (!root.querySelector(".town-root")) {
     bare = false;
-    root.innerHTML = `<main class="game-root town-root" data-sheet="half"><div class="town-view" id="town-view"></div><div class="finale-title" id="finale-title" aria-hidden="true" hidden></div><div class="town-head" id="town-head"></div><div class="town-rail" id="town-rail"></div><div class="town-dock" id="town-dock"></div><aside class="town-desk" id="town-desk"><button type="button" class="desk-grip" id="desk-grip" aria-expanded="false" aria-label="${T("Paneli büyüt ya da küçült", "Make the panel larger or smaller", "Powiększ lub zmniejsz panel")}"></button><section class="town-content" id="town-scroll" tabindex="-1"><p class="notice" role="status"></p><div class="coach" id="town-coach" role="status" hidden></div><div id="town-panel"></div><div id="town-help"></div><details class="town-feed" id="town-feed" open></details><footer>© 2026 TarikLab, Tarık Halil Ayaz</footer></section><div class="desk-foot" id="desk-foot"></div></aside><button type="button" class="watch-back" id="watch-back">${TOOL_ICONS.back}<span>${T("Köy defterine dön", "Back to the desk", "Wróć do panelu")}</span></button></main>`;
+    root.innerHTML = `<main class="game-root town-root" data-sheet="half"><div class="town-view" id="town-view"></div><div class="finale-title" id="finale-title" aria-hidden="true" hidden></div><div class="town-head" id="town-head"></div><div class="town-rail" id="town-rail"></div><div class="town-dock" id="town-dock"></div><div class="town-phone" id="town-phone"></div><aside class="town-desk" id="town-desk"><button type="button" class="desk-grip" id="desk-grip" aria-expanded="false" aria-label="${T("Paneli büyüt ya da küçült", "Make the panel larger or smaller", "Powiększ lub zmniejsz panel")}"></button><section class="town-content" id="town-scroll" tabindex="-1"><p class="notice" role="status"></p><div class="coach" id="town-coach" role="status" hidden></div><div id="town-panel"></div><div id="town-help"></div><details class="town-feed" id="town-feed" open></details><footer>© 2026 TarikLab, Tarık Halil Ayaz</footer></section><div class="desk-foot" id="desk-foot"></div></aside><button type="button" class="watch-back" id="watch-back">${TOOL_ICONS.back}<span>${T("Köy defterine dön", "Back to the desk", "Wróć do panelu")}</span></button></main>`;
     bindSheet();
+    bindPhone();
     root.querySelector("#watch-back").addEventListener("click", () => setBare(false));
     root.querySelector("#town-dock").addEventListener("click", (e) => {
       const now = live?.state;
@@ -624,7 +672,7 @@ function drawGame(session) {
   const town = root.querySelector(".town-root");
   town.dataset.part = s.ui.screen;
   town.classList.toggle("is-ended", Boolean(s.ended));
-  root.querySelector("#town-head").innerHTML = `<header class="topbar town-command"><a class="town-command__back" href="/" aria-label="${t("Oyunlar", "Games")}">←<span> ${t("Oyunlar", "Games")}</span></a><div class="town-command__identity"><h1>${h(s.name)}</h1><span>${h(s.ended ? T("Görev bitti", "Term over", "Koniec kadencji") : monthName(s.month))}</span><b><i>${T("Ay", "Month", "Miesiąc")}</i> ${s.month}/24</b></div><dl class="town-command__metrics${Math.max(Math.abs(s.budget), s.debt) >= 1e6 ? " is-long" : ""}"><div class="is-budget"><dt>${T("Bütçe", "Budget", "Budżet")}</dt><dd>${number(s.budget)}<i> TL</i></dd></div><div class="is-people"><dt>${T("Nüfus", "People", "Ludność")}</dt><dd>${number(population(s))}</dd></div><div class="is-debt"><dt>${T("Borç", "Debt", "Dług")}</dt><dd>${number(s.debt)}<i> TL</i></dd></div><div class="is-capacity"><dt>${T("Kapasite", "Capacity", "Praca")}</dt><dd>${s.capacityUsed || 0}/${s.capacityMax || 10}${capacityCells(s)}</dd></div></dl><div class="topbar__tools">${savePanel(session)}<button type="button" class="tool" id="town-watch" title="${T("Yalnızca köyü göster", "Show only the village", "Pokaż tylko wieś")}">${TOOL_ICONS.watch}<span>${T("Manzara", "View", "Widok")}</span></button><button type="button" class="tool" id="town-menu" title="${t("Menü", "Menu")}">${TOOL_ICONS.menu}<span>${t("Menü", "Menu")}</span></button></div></header>`;
+  root.querySelector("#town-head").innerHTML = `<header class="topbar town-command"><a class="town-command__back" href="/" aria-label="${t("Oyunlar", "Games")}">←<span> ${t("Oyunlar", "Games")}</span></a><div class="town-command__identity"><h1>${h(s.name)}</h1><span>${h(s.ended ? T("Görev bitti", "Term over", "Koniec kadencji") : monthName(s.month))}</span><b><i>${T("Ay", "Month", "Miesiąc")}</i> ${s.month}/24</b></div><dl class="town-command__metrics${Math.max(Math.abs(s.budget), s.debt) >= 1e5 ? " is-long" : ""}"><div class="is-budget"><dt>${T("Bütçe", "Budget", "Budżet")}</dt><dd>${lira(s.budget)}<i> TL</i></dd></div><div class="is-people"><dt>${T("Nüfus", "People", "Ludność")}</dt><dd>${number(population(s))}</dd></div><div class="is-debt"><dt>${T("Borç", "Debt", "Dług")}</dt><dd>${lira(s.debt)}<i> TL</i></dd></div><div class="is-capacity"><dt>${T("Kapasite", "Capacity", "Praca")}</dt><dd>${s.capacityUsed || 0}/${s.capacityMax || 10}${capacityCells(s)}</dd></div></dl><div class="topbar__tools">${savePanel(session)}${phoneButton(s)}<button type="button" class="tool" id="town-menu" title="${t("Menü", "Menu")}">${TOOL_ICONS.menu}<span>${t("Menü", "Menu")}</span></button></div></header>`;
   // The save window names the village and its month, not only a number.
   for (const slot of root.querySelectorAll("#town-head [data-load-slot]")) {
     const kept = session.slotState(Number(slot.dataset.loadSlot));
@@ -649,13 +697,14 @@ function drawGame(session) {
   drawCoach(s);
   root.querySelector("#town-panel").innerHTML = townPanel(s);
   root.querySelector("#town-help").innerHTML = help();
+  drawPhone(s);
   const feed = root.querySelector("#town-feed"),
     told = s.ui.screen === "history" ? "" : history(s);
   feed.hidden = !told;
   feed.innerHTML = `<summary>${T("Son olanlar", "Latest", "Ostatnio")} <small>${h(tr(stage.label))}</small></summary>${told}`;
   mount(root.querySelector("#town-view"));
-  if (s.ui.screen === "people" || s.ui.screen === "place")
-    root.querySelectorAll('#town-panel [data-command^="talk:"]').forEach((talk) => {
+  if (s.ui.screen === "people" || s.ui.screen === "place" || phone.open)
+    root.querySelectorAll('#town-panel [data-command^="talk:"], #town-phone [data-command^="talk:"]').forEach((talk) => {
       const id = talk.dataset.command.slice(5);
       if (!NPCS.some((d) => d.id === id)) return;
       talk.insertAdjacentHTML("afterend", listenBlock(s, id));
@@ -663,29 +712,46 @@ function drawGame(session) {
   root.querySelectorAll("[data-listen]").forEach((b) => b.addEventListener("click", () => listenTo(session, b.dataset.listen)));
   root
     .querySelectorAll("[data-screen]")
-    .forEach((b) => b.addEventListener("click", () => session.setUI("screen", b.dataset.screen)));
+    .forEach((b) =>
+      b.addEventListener("click", () => {
+        // A phone button that opens a page puts the phone away.
+        if (b.closest("#town-phone")) phone = PHONE_AWAY;
+        session.setUI("screen", b.dataset.screen);
+      }),
+    );
   root
     .querySelectorAll("[data-place-card]")
-    .forEach((b) => b.addEventListener("click", () => openPlace(b.dataset.placeCard)));
+    .forEach((b) =>
+      b.addEventListener("click", () => {
+        if (b.closest("#town-phone")) phone = PHONE_AWAY;
+        openPlace(b.dataset.placeCard);
+      }),
+    );
   root
     .querySelectorAll("[data-command]")
     .forEach((b) =>
       b.addEventListener("click", (e) => {
         if (!meant(e)) return;
-        const answers = b.dataset.command.startsWith("event:"),
+        const onPhone = Boolean(b.closest("#town-phone")),
+          answers = b.dataset.command.startsWith("event:"),
           before = structuredClone(session.state),
           spent = session.state.used.length;
         session.act(`${b.dataset.command}@${month}`);
         changedAt = performance.now();
         if (session.state?.used.length > spent) {
           const { place, mood, lines } = deedOf(b.dataset.command, before, session.state);
+          if (onPhone) {
+            const cost = actionInfo(before, b.dataset.command).cost;
+            phone = { ...phone, note: phoneNews(b.dataset.command, { budget: before.budget, cost }, lines) };
+            drawGame(session);
+          }
           // Nobody talks into it.
           village.speak(null);
           hush = Math.max(hush, performance.now() + 5000);
           village.deed(place, mood, lines.map((line) => `<b class="${line.good ? "is-good" : "is-bad"}">${h(line.text)}</b>`).join(""));
         }
         // An answered request leaves the page; what is left starts at its top.
-        if (answers) reveal();
+        if (answers && !onPhone) reveal();
       }),
     );
   root.querySelector("#town-advance").addEventListener("click", (e) => {
@@ -696,7 +762,12 @@ function drawGame(session) {
     root.querySelector("#town-scroll").scrollTop = 0;
     setSheet("half", "full");
   });
-  root.querySelector("#town-watch").addEventListener("click", () => setBare(true));
+  root.querySelector("#town-watch")?.addEventListener("click", () => {
+    phone = PHONE_AWAY;
+    drawPhone(s);
+    setBare(true);
+  });
+  root.querySelector("#phone-open").addEventListener("click", () => showPhone({ open: true }));
   root.querySelector("#town-again")?.addEventListener("click", () => root.querySelector("#town-menu").click());
   root.querySelector("#town-menu").addEventListener("click", () => {
     if (!session.save()) return;

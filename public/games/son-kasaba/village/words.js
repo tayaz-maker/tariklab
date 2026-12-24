@@ -55,7 +55,7 @@ export const filmTitle = (months, lang = reader()) =>
 
 /* ---- signs ---- */
 const BOARDS = {
-  hall: ["BELEDİYE", "TOWN HALL", "URZĄD GMINY"],
+  hall: ["MUHTARLIK", "VILLAGE OFFICE", "SOŁECTWO"],
   market: ["MARKET", "GROCERY", "SKLEP"],
   fuel: ["AKARYAKIT", "FUEL", "PALIWO"],
   pharmacy: ["ECZANE", "PHARMACY", "APTEKA"],
@@ -98,7 +98,7 @@ export const ALTITUDE = 1040;
 
 /* ---- what a month is remembered for ---- */
 const PLACE_NAMES = {
-  hall: ["Belediye", "Town hall", "Urząd gminy"],
+  hall: ["Muhtarlık", "Village office", "Sołectwo"],
   market: ["Market", "Grocery", "Sklep"],
   fuel: ["Benzinlik", "Petrol station", "Stacja paliw"],
   pharmacy: ["Eczane", "Pharmacy", "Apteka"],

@@ -75,8 +75,12 @@
     s[k] = clamp(s[k] + v, a, b);
     const fark = s[k] - once;
     s.ozet[k] = (s.ozet[k] || 0) + fark;
+    if (k === 'para' && fark) hareketYaz(s, fark);
     return fark;
   }
+  // bankadaki "Son hareketler": her para değişimi kendi adıyla yazılır; adı veren işlem s._et'i kısa süre doldurur
+  function hareketYaz(s, v) { const L = (s.hareket = s.hareket || []); L.push({ g: s.gun, v, t: s._et || (v > 0 ? 'Gelen para' : 'Kart harcaması') }); if (L.length > 24) L.shift(); }
+  function etiketli(s, ad, f) { s._et = ad; try { return f(); } finally { delete s._et; } }
   function dc(s, cid, k, v) {
     const c = s.kisiler[cid];
     if (!v || !c) return 0;
@@ -258,6 +262,7 @@
     }
     if (!r) return null;
     s.bolgeGun[yer] = s.gun;
+    if (s.skuter === s.gun && r.istek > 0) { r.istek = Math.ceil(r.istek / 2); r.metin = r.metin.replace(/geçtin\./, 'skuterle hızla geçtin.'); }
     // arka sokak ve meyhane sağlam iradeyle daha az çeker
     if (r.istek > 0) r.istek = Math.max(1, r.istek - Math.max(0, att(s, 'irade') - 4));
     d(s, 'istek', r.istek);
@@ -376,6 +381,13 @@
   function perfCarpan(s) { return 0.55 + s.perf / 155; }
 
   const sofraGunu = (s) => { const g = gorevAktif(s, 'pazar_yemek'); return !!g && g.gun === s.gun; };
+  // satılabilen eşyalar: telefondaki Elden uygulaması ve "Bir şey sat" aynı listeyi kullanır
+  const ESYA = {
+    saat: { ad: 'Babandan kalan saat', ikon: '⌚', fiyat: 500, ac: 'Camı çizik, hâlâ çalışıyor. Çekmecede duruyor.', satis: 'Babandan kalan saati sattın. Çekmecede yuvarlak bir boşluk kaldı.' },
+    gitar: { ad: 'Akustik gitar', ikon: '🎸', fiyat: 700, ac: 'Satarsan evde ve sahnede çalamazsın.', satis: 'Gitarı sattın. Yıllardır çalmıyordun zaten, diyorsun kendine.' },
+    laptop: { ad: 'Laptop', ikon: '💻', fiyat: 1400, ac: (s) => (s.isVar ? 'İş için lazım: performans −10.' : 'Fotoğraflar içinde.'), satis: (s) => (s.isVar ? 'Laptopu sattın. İş için lazımdı (performans −10).' : 'Laptopu sattın. İçindeki fotoğrafların yarısı başka yerde yok.') },
+    bilezik: { ad: 'Annenin ince bileziği', ikon: '💍', fiyat: 2700, ac: 'Sana "zor günde" diye vermişti. Fark ederse sorar.', satis: 'Annenin düğününden kalan ince bileziği kuyumcuya bıraktın. Sana "zor günde" diye vermişti.' },
+  };
   const EYLEMLER = [
     { id: 'dinlen', yer: 'ev', ad: 'Dinlen', ac: 'Sağlık ve mood toparlanır.', mini: null,
       f(s) { d(s, 'saglik', 6 + (s.atlas.ev >= 5 ? 3 : 0)); d(s, 'mood', 4); return degis(s, 'dinlen', ['Perdeleri kapattın, biraz uyudun.', 'Telefonu başka odaya bıraktın. Kırk dakika tavan, sonra uyku.', 'Battaniyenin altında hiçbir şey yapmadın. Bazen iş bu.']); } },
@@ -384,8 +396,8 @@
     { id: 'yemek', yer: 'ev', ad: 'Düzgün bir yemek ye', ac: 'Yaklaşık 250₺. Aç kalmak kaymanın dört nedeninden biri ([[HALT]]).', mini: null,
       f(s) { const yf = r1(25 * enf(s)); d(s, 'para', -yf); const ist = s.dunMaddeler.some((x) => IC.MADDELER[x].sinif === 'uyarici'); d(s, 'saglik', ist ? 1 : 3); d(s, 'mood', 2); return ist ? `İştahın hiç yoktu; tabağın yarısını zorla yedin. −${TL(yf)}` : `${degis(s, 'yemek', ['Sıcak bir çorba, biraz pilav. Midene bir şey girdi.', 'İki yumurta, zeytin, taze ekmek. Basit, sıcak, yeter.', 'Dolapta ne varsa tavaya. Şaşırtıcı derecede iyi oldu.', 'Makarna, üstüne yoğurt. Tabağı sıyırdın.'])} −${TL(yf)}`; } },
     { id: 'sat', yer: 'ev', ad: 'Bir şey sat', ac: 'Para lazım. Neyi satacağın önemli.', mini: null, kosul: (s) => s.esyalar.length > 0,
-      f(s) { const e = s.esyalar.shift(); const E = { saat: [500, 'Babandan kalan saati sattın. Kolun çıplak kaldı.'], gitar: [700, 'Gitarı sattın. Yıllardır çalmıyordun zaten, diyorsun kendine.'], laptop: [1400, s.isVar ? 'Laptopu sattın. İş için lazımdı (performans −10).' : 'Laptopu sattın. İçindeki fotoğrafların yarısı başka yerde yok.'], bilezik: [2700, 'Annenin düğününden kalan ince bileziği kuyumcuya bıraktın. Sana "zor günde" diye vermişti.'] }[e];
-        d(s, 'para', E[0]); d(s, 'mood', -6); if (e === 'laptop' && s.isVar) d(s, 'perf', -10); if (e === 'bilezik') { d(s, 'mood', -6); s.bilezikSatildi = s.gun; } s.satilanlar.push(e); return `${E[1]} +${TL(E[0])}`; } },
+      f(s) { const e = s.esyalar.includes(s.satSec) ? s.satSec : s.esyalar[0], E = ESYA[e]; delete s.satSec; s.esyalar = s.esyalar.filter((x) => x !== e);
+        d(s, 'para', E.fiyat); d(s, 'mood', -6); if (e === 'laptop' && s.isVar) d(s, 'perf', -10); if (e === 'bilezik') { d(s, 'mood', -6); s.bilezikSatildi = s.gun; } s.satilanlar.push(e); return `${typeof E.satis === 'function' ? E.satis(s) : E.satis} +${TL(E.fiyat)}`; } },
     { id: 'gitar', yer: 'ev', ad: 'Gitar çal', ac: 'Eski parmak alışkanlıkları geri gelir. Mood yükselir, istek düşer.', mini: null, kosul: (s) => s.esyalar.includes('gitar'),
       f(s) { s.gitarPratik++; d(s, 'mood', 6); d(s, 'istek', -5); return sec(s, ['Tozlu gitarı akort ettin. Parmakların acıdı, ama bir şarkı çıktı.', 'Eski bir şarkıyı baştan sona çaldın. Ses bir süre sustu.', 'Yeni bir şey yazmaya çalıştın; iki satır, ama senin.']) + ` (pratik ${s.gitarPratik})`; } },
     { id: 'aileara', yer: 'ev', ad: 'Annenle konuş', ac: (s) => (sofraGunu(s) ? 'Bugün sofrası hazır, söz verdin: uğra, ye, otur.' : 'Aile bağı güçlenir. Kullandıysan sesin seni ele verebilir.'), mini: 'diyalog', kisi: 'aile',
@@ -410,7 +422,7 @@
       f(s) { d(s, 'mood', 6); const hes = r1(25 * enf(s)); d(s, 'para', -hes); const a = s.madde === 'alkol' || (s.bag.alkol || 0) >= 40; d(s, 'istek', a ? 14 : 7); if (a && !s.kaanSoz) { s.kaanSoz = true; if (s.kaanOldu || s.kaanAyik) { s.ikramci = 'Masadakiler'; s.kaanMadde = 'alkol'; } } if (!s.kaanMadde) s.kaanMadde = 'alkol'; return a ? `Bardaklar, kahkahalar. Elin kendiliğinden bardağa gitti; daha akşam olmadan. −${TL(hes)}` : `${degis(s, 'bar', ['Kalabalığa karıştın. İçki her yerdeydi; sen sodayı tuttun.', 'Köşede oturdun, maden suyu söyledin. Garson iki kez "emin misin?" der gibi baktı.', 'Müzik iyiydi, masalar doluydu. Sen dişini sıkıp bardağındaki limona baktın.'])} −${TL(hes)}`; } },
     { id: 'hediye', yer: 'sosyal', ad: 'Hediye al', ac: '1.200₺. Kafenin yanındaki dükkândan annene bir şey.', mini: null, kosul: (s) => { const g = gorevAktif(s, 'anne_dogum'); return g && !g.veri.hediye && s.para >= 120; },
       f(s) { d(s, 'para', -120); gorevAktif(s, 'anne_dogum').veri.hediye = true; return 'Annene yumuşak, mor bir şal aldın. Paketletirken içinde tuhaf bir sıcaklık.'; } },
-    { id: 'kaanode', yer: 'sosyal', ad: 'Kaan\'a borcunu öde', ac: 'Kaan\'a olan borcunu kapat.', mini: null, kosul: (s) => s.borc.kaan > 0 && s.para >= s.borc.kaan && !s.kaanOldu,
+    { id: 'kaanode', yer: 'sosyal', enerji: 0, ad: 'Kaan\'a borcunu öde', ac: 'Kaan\'a olan borcunu kapat. Telefondan havale de olur.', mini: null, kosul: (s) => s.borc.kaan > 0 && s.para >= s.borc.kaan && !s.kaanOldu,
       f(s) { const b = s.borc.kaan; d(s, 'para', -b); s.borc.kaan = 0; dc(s, 'kaan', 'bag', 6); return `Kaan\'a ${TL(b)} verdin. "Eyvallah kanka. Herkes ödemez."`; } },
     { id: 'sahne', yer: 'sosyal', ad: 'Açık mikrofona çık', ac: 'Cumartesi akşamüstü. Altı pratikten sonra, ayıkken.', mini: 'tempo', kosul: (s) => dow(s) === 5 && s.gitarPratik >= 6 && s.esyalar.includes('gitar') && !s.sahneBasari,
       f(s, m) {
@@ -491,7 +503,7 @@
     if (e.enerji !== 0) { s.enerji--; s.atlas[e.yer] = (s.atlas[e.yer] || 0) + 1; }
     s.bugun.push(id);
     if (id === 'partner') s.haftaPartner++;
-    const t0 = e.f(s, m);
+    const t0 = etiketli(s, /\{/.test(e.ad) ? 'ATM, nakit çekim' : e.ad.replace(/\[\[|\]\]/g, ''), () => e.f(s, m));
     for (const [k, v] of e.xp || XP_EYLEM[id] || []) xpVer(s, k, v);
     const gk = gorevEylem(s, id, m);
     const t = gk ? t0 + ' ' + gk : t0;
@@ -937,7 +949,7 @@
     if (!c || (c.kosul && !c.kosul(s))) return null;
     msg.cevap = cevAd(s, c);
     if (['partner', 'aile', 'kaan', 'sponsor', 'emre'].includes(msg.kim)) s.sosyalTemas = true;
-    const t = c.f(s);
+    const t = etiketli(s, msg.ad, () => c.f(s));
     msg.sonuc = t;
     log(s, t.startsWith(msg.ad) ? t : `${msg.ad}: ${t}`, 'olay');
     return t;
@@ -968,7 +980,7 @@
     anne_dogum: { ad: 'Annenin doğum günü', ac: 'O güne kadar kafeden hediye al; o gün annenle konuş.', kim: 'aile', yer: 'ev' },
     deniz_sergi: { ad: 'Deniz\'in karma sergisi', ac: 'O gün Deniz\'le vakit geçir ve önceki gece temiz kal.', kim: 'partner', yer: 'ev' },
     emre_sunum: { ad: 'Emre\'yle sunum', ac: 'O gün ofiste çalış ve tempoda iyi ol (×1.0 ya da üstü).', kim: 'emre', yer: 'is' },
-    kaan_borc: { ad: 'Kaan\'a borç', ac: 'Kaan\'a olan 6.000₺\'yi öde (meyhanede Kaan\'ın yanında).', kim: 'kaan', yer: 'sosyal' },
+    kaan_borc: { ad: 'Kaan\'a borç', ac: 'Kaan\'a olan 6.000₺\'yi öde: telefonda Banka\'dan ya da meyhanede elden.', kim: 'kaan', yer: 'sosyal' },
     cemo_kurye: { ad: 'Cemo\'nun paketi', ac: 'Arka sokakta paketi bırak: 15.000₺ ve hesabın sıfırlanır. Yakalanırsan TCK 188: uzun yıllar hapis.', kim: 'satici', yer: 'riskli' },
     pazar_yemek: { ad: 'Annene pazar yemeği', ac: 'Söz verdin: pazar günü evden "Annenle konuş" ile annene uğra.', kim: 'aile', yer: 'ev' },
     hekim_kontrol: { ad: 'Kontrol randevusu', ac: 'Aile hekimine kontrole git.', kim: null, yer: 'destek' },
@@ -1224,7 +1236,7 @@
     else {
       const f = geceFiyat(s, agir ? 'u' : 'k', M);
       if (!yasal(M) && s.para < f) { const b = r1(f * 1.3); s.borc.satici += b; if (!s.borcGun.satici) s.borcGun.satici = s.gun; satirlar.push(`Paran yetmedi; ${s.kisiler.satici.ad} [[veresiye]] verdi. Borç: ${TL(s.borc.satici)}. "${gunJeton(s, 'CumaK')} kadar."`); }
-      else { d(s, 'para', -f); satirlar.push(coz(s, `{gece}. −${TL(f)}`, M)); }
+      else { etiketli(s, M === 'bahis' ? 'Bahis sitesi' : 'ATM, nakit çekim', () => d(s, 'para', -f)); satirlar.push(coz(s, `{gece}. −${TL(f)}`, M)); }
     }
     s.kumul[M] = (s.kumul[M] || 0) + (agir ? 1 : 0.5);
     ozelKullanim(s, M, agir, satirlar);
@@ -1337,10 +1349,10 @@
     const mod = modlar(s);
     const satirlar = [];
     // yaşam masrafı, maaş, kira, faiz
-    d(s, 'para', -r1(45 * enf(s)));
-    if (dow(s) === 4 && s.hakedis > 0) { let h = s.hakedis; if (s.haciz) { const k = r1(h * 0.25); h -= k; satirlar.push(`Maaş haczi: −${TL(k)}`); } d(s, 'para', h); satirlar.push(`Maaşının bu haftaki payı yattı: +${TL(h)}`); s.hakedis = 0; }
+    etiketli(s, 'Market ve yol', () => d(s, 'para', -r1(45 * enf(s))));
+    if (dow(s) === 4 && s.hakedis > 0) { let h = s.hakedis; if (s.haciz) { const k = r1(h * 0.25); h -= k; satirlar.push(`Maaş haczi: −${TL(k)}`); } etiketli(s, 'Maaş, haftalık pay', () => d(s, 'para', h)); satirlar.push(`Maaşının bu haftaki payı yattı: +${TL(h)}`); s.hakedis = 0; }
     gunlukEkonomi(s, satirlar);
-    if (dow(s) === 6) { d(s, 'para', -s.kira); satirlar.push(`Kira ve faturaların bu haftaki payı: −${TL(s.kira)}`); if (s.para < 0) { const f = Math.min(-1, r1(s.para * 0.011)); d(s, 'para', f); satirlar.push(`Kredi kartı faizi: ${TL(f)}`); } }
+    if (dow(s) === 6) { etiketli(s, 'Kira ve faturalar', () => d(s, 'para', -s.kira)); satirlar.push(`Kira ve faturaların bu haftaki payı: −${TL(s.kira)}`); if (s.para < 0) { const f = Math.min(-1, r1(s.para * 0.011)); etiketli(s, 'Kart faizi', () => d(s, 'para', f)); satirlar.push(`Kredi kartı faizi: ${TL(f)}`); } }
     // beden takibi
     const uyusuz = s.dunMaddeler.includes('buz') || (s.hangover && s.dunMaddeler.some((x) => x === 'kokain' || x === 'alkol')) || s.yoksunluk >= 0.6;
     s.uykusuzGece = uyusuz ? s.uykusuzGece + 1 : Math.max(0, s.uykusuzGece - 1);
@@ -1475,8 +1487,8 @@
       if (b.olum) { s.bitti = sonHesapla(s, 'olum'); s.faz = 'son'; log(s, 'Sessizlik.', 'kotu'); return 'Ambulans geldiğinde çok geçti.'; }
       let c = o.sec[i];
       if (!c || (c.kosul && !c.kosul(s))) c = o.sec.find((x) => !x.kosul || x.kosul(s));
-      if (c.kontrol) { const ok = zar(s, c.kontrol[0], c.kontrol[1], c.kavga); t = `${ok ? '✓' : '✗'} ${NITELIK[c.kontrol[0]].ad} ${ok ? 'tuttu' : 'tutmadı'}. ` + c.f(s, ok); }
-      else t = c.f(s);
+      if (c.kontrol) { const ok = zar(s, c.kontrol[0], c.kontrol[1], c.kavga); t = `${ok ? '✓' : '✗'} ${NITELIK[c.kontrol[0]].ad} ${ok ? 'tuttu' : 'tutmadı'}. ` + etiketli(s, o.baslik, () => c.f(s, ok)); }
+      else t = etiketli(s, o.baslik, () => c.f(s));
     }
     log(s, t, 'olay');
     if (s.saglik <= 0 && !s.bitti) s.bitti = sonHesapla(s, 'saglik');
@@ -1693,7 +1705,7 @@
     const p = (agir ? 0.29 : 0.39) - Math.min(0.08, (s.kovala || 0) * 0.02);
     if (rnd(s) < p) {
       const surpriz = rnd(s) < 0.045, kat = surpriz ? 5 + Math.floor(rnd(s) * 6) : 1.4 + rnd(s) * 1.2;
-      const k = r1(stake * kat); d(s, 'para', k); s.kovala = 0; s.bahisNet = (s.bahisNet || 0) + k - stake;
+      const k = r1(stake * kat); etiketli(s, 'Bahis sitesi', () => d(s, 'para', k)); s.kovala = 0; s.bahisNet = (s.bahisNet || 0) + k - stake;
       bagEkle(s, 'bahis', surpriz ? 9 : 2); d(s, 'mood', surpriz ? 10 : 4);
       return surpriz ? `[[Sürpriz]] tuttu: +${TL(k)}! Ellerin titriyor. Ses: "Sistemi çözdün. Bir daha."` : `Kupon tuttu: +${TL(k)}. "Gördün mü, [[banko]]ydu."`;
     }
@@ -1739,10 +1751,10 @@
     if (dow(s) === 6) {
       const art = (0.018 + rnd(s) * 0.02) * (perk(s, 'hesapKitap') ? 0.5 : 1); s.enf = Math.round(enf(s) * (1 + art) * 1000) / 1000; s.sonZam = r1(art * 100 * 10) / 10;
       satirlar.push(`Haftalık zam: market, ulaşım ve sokaktaki her şey %${s.sonZam} pahalandı.`);
-      if (s.kredi) { if (perk(s, 'hesapKitap') && !s.kredi.indirim) { s.kredi.indirim = true; s.kredi.taksit = r1(s.kredi.taksit * 0.85); } d(s, 'para', -s.kredi.taksit); s.kredi.kalan--; satirlar.push(`Kredi taksiti: −${TL(s.kredi.taksit)} (kalan ${s.kredi.kalan})`); if (s.kredi.kalan <= 0) { s.kredi = null; satirlar.push('Kredi bitti. Bir yük kalktı.'); } }
-      if (s.yapilandirma) { d(s, 'para', -200); s.yapilandirma--; satirlar.push(`İcra yapılandırma taksiti: −${TL(200)}`); if (s.yapilandirma <= 0) { s.haciz = false; satirlar.push('İcra dosyası kapandı.'); } }
+      if (s.kredi) { if (perk(s, 'hesapKitap') && !s.kredi.indirim) { s.kredi.indirim = true; s.kredi.taksit = r1(s.kredi.taksit * 0.85); } etiketli(s, 'Kredi taksiti', () => d(s, 'para', -s.kredi.taksit)); s.kredi.kalan--; satirlar.push(`Kredi taksiti: −${TL(s.kredi.taksit)} (kalan ${s.kredi.kalan})`); if (s.kredi.kalan <= 0) { s.kredi = null; satirlar.push('Kredi bitti. Bir yük kalktı.'); } }
+      if (s.yapilandirma) { etiketli(s, 'İcra taksiti', () => d(s, 'para', -200)); s.yapilandirma--; satirlar.push(`İcra yapılandırma taksiti: −${TL(200)}`); if (s.yapilandirma <= 0) { s.haciz = false; satirlar.push('İcra dosyası kapandı.'); } }
     }
-    if (dow(s) === 4 && s.borc.nuri > 0) { if (s.para >= s.borc.nuri) { d(s, 'para', -s.borc.nuri); satirlar.push(`Nuri amcanın veresiyesini kapattın: −${TL(s.borc.nuri)}`); s.borc.nuri = 0; } else { d(s, 'mood', -3); satirlar.push('Nuri amcanın defteri hâlâ açık. "Olsun evlat, sonra." Utandın.'); } }
+    if (dow(s) === 4 && s.borc.nuri > 0) { if (s.para >= s.borc.nuri) { etiketli(s, 'Nuri amca, veresiye', () => d(s, 'para', -s.borc.nuri)); satirlar.push(`Nuri amcanın veresiyesini kapattın: −${TL(s.borc.nuri)}`); s.borc.nuri = 0; } else { d(s, 'mood', -3); satirlar.push('Nuri amcanın defteri hâlâ açık. "Olsun evlat, sonra." Utandın.'); } }
     if (s.paraKilit >= s.gun && s.dunKullandi && s.kilitKim) { const c = s.kisiler[s.kilitKim]; if (c && !c.biliyor) { dc(s, s.kilitKim, 'suphe', 7); satirlar.push(`Kartın ${c.ad === 'Annen' ? 'annende' : 'Deniz\'de'} olmasına rağmen bir yolunu buldun. Hesap soracaklar.`); } }
   }
   // ---- yeni eylemler ----
@@ -1755,7 +1767,7 @@
       f(s) { d(s, 'para', 200); s.borc.nuri = (s.borc.nuri || 0) + 200; d(s, 'mood', -2); return degis(s, 'veresiye', ['Nuri amca kalın, kareli defteri açtı, adının yanına yazdı: "İki bin. Acelesi yok evlat." [[Veresiye]] defterinde adın büyüyor.', 'Nuri amca kalemi kulağının arkasından aldı, sayfanı buldu. Artık çok kolay buluyor.', '"Yaz amca," dedin. "Yazdım evlat," dedi. İkiniz de deftere bakmadınız.']); } },
     { id: 'kazikazan', yer: 'bakkal', ad: 'Kazı kazan al', ac: '"Belki bu sefer." Ufak bir kumar; alışkanlık yapar.', mini: null, kosul: (s) => s.madde !== 'bahis',
       f(s) { const f = r1(10 * enf(s)); d(s, 'para', -f); bagEkle(s, 'bahis', 5); if (rnd(s) < 0.17) { const w = sec(s, [15, 30, 80]); d(s, 'para', w); d(s, 'mood', 5); bagEkle(s, 'bahis', 4); return `Kazandın: +${TL(w)}. İçinde tanıdık bir kıpırtı. Ses: "Bak, şanslısın."`; } d(s, 'mood', -1); return `Boş çıktı. −${TL(f)}. ${degis(s, 'kazi', ['İçinden bir ses "bir tane daha" dedi.', 'Tırnağında gümüş tozu kaldı.', 'İki aynı rakam, üçüncüsü yok. Bilerek yapıyorlar sanki.'])}`; } },
-    { id: 'iddaa', yer: 'bakkal', ad: 'Gündüz kuponu yap', ac: 'İstek düşer; ama kaybedersen akşam [[kayıp kovalama]] başlar.', mini: null, kosul: (s) => s.madde === 'bahis' && s.para > 0,
+    { id: 'iddaa', yer: 'bakkal', ad: 'Gündüz kuponu yap', ac: 'İstek düşer; ama kaybedersen akşam [[kayıp kovalama]] başlar.', mini: null, kosul: (s) => s.madde === 'bahis' && s.para > 0 && !s.bugun.includes('kupon'),
       f(s) { const st = r1(geceFiyat(s, 'k', 'bahis') * 0.6); d(s, 'para', -st); d(s, 'istek', -8); bagEkle(s, 'bahis', 2); return `Nuri amcanın tezgâhında [[iddaa]] kuponu: −${TL(st)}. ` + kumarSonuc(s, st, false); } },
     { id: 'kurye', yer: 'tel', ad: 'Kurye vardiyası', ac: '1 enerji. Motorla paket taşı: hızlı para, yağmurda daha çok para ve daha çok risk.', mini: null,
       f(s) { const y = s.hava === 'yagmur' || s.hava === 'kar'; const g = r1((170 + rnd(s) * 90) * (y ? 1.3 : 1) * enf(s)); d(s, 'para', g); d(s, 'saglik', -2); d(s, 'mood', -2);
@@ -1769,8 +1781,8 @@
       f(s) { s.paraKilit = s.gun + 2; s.kilitKim = 'partner'; dc(s, 'partner', 'bag', 3); if (!s.kisiler.partner.biliyor) dc(s, 'partner', 'suphe', 4); d(s, 'istek', -4); s.kilitSay = (s.kilitSay || 0) + 1; return s.kilitSay === 1 ? 'Deniz kartı aldı, cüzdanına koydu. "Neden?" diye sordu. "Kendimden korumak için," dedin. Sustu, sonra elini tuttu.' : degis(s, 'kilitD', ['Deniz elini uzattı, kartı verdin. Bu sefer sormadı; sadece "tamam" dedi.', 'Kartı masaya koydun. Deniz çantasına attı: "Üç gün." Üç gün.']); } },
     { id: 'kilitA', yer: 'tel', enerji: 0, ad: 'Kartını annene emanet et (3 gün)', ac: 'Para kilidi: gece satın almak %35 pahalı, akşam istek −4. Annen soru sorar.', mini: null, kosul: (s) => (s.partnerGitti || s.kisiler.partner.bag < 35) && s.kisiler.aile.bag >= 30 && !(s.paraKilit >= s.gun),
       f(s) { s.paraKilit = s.gun + 2; s.kilitKim = 'aile'; dc(s, 'aile', 'bag', 3); if (!s.kisiler.aile.biliyor) dc(s, 'aile', 'suphe', 5); d(s, 'istek', -4); return 'Annen kartı buzdolabının üstündeki kavanoza koydu. "Ne oluyor oğlum?" "Biriktirmek istiyorum anne."'; } },
-    { id: 'engel', yer: 'tel', enerji: 0, ad: 'Bahis sitelerinden kendini engelle', ac: 'Kalıcı: gece kupon %50 pahalı (yeni site, aracı hesap), istek artışı kalıcı −1.', mini: null, kosul: (s) => s.madde === 'bahis' && !s.bahisEngel,
-      f(s) { s.bahisEngel = true; s.kalici.istekTick -= 1; d(s, 'istek', -6); return 'Bankana "kumar sitelerine ödeme engeli" talimatı verdin, uygulamaları sildin. Ses güldü: "Yarın yenisini bulursun." Belki. Ama artık daha zor.'; } },
+    { id: 'engel', yer: 'tel', enerji: 0, ad: 'Bahis sitelerinden kendini engelle', ac: (s) => (s.madde === 'bahis' ? 'Kalıcı: gece kupon %50 pahalı (yeni site, aracı hesap), istek artışı kalıcı −1.' : 'Kalıcı: telefondan bir daha kupon yapamazsın. Bahis bağı geriler.'), mini: null, kosul: (s) => (s.madde === 'bahis' || (s.bag.bahis || 0) >= 10) && !s.bahisEngel,
+      f(s) { s.bahisEngel = true; if (s.madde !== 'bahis') { bagEkle(s, 'bahis', -8); d(s, 'mood', 2); return 'Bankana "kumar sitelerine ödeme engeli" talimatı verdin, uygulamayı sildin. Daha büyümeden bir kapı kapandı.'; } s.kalici.istekTick -= 1; d(s, 'istek', -6); return 'Bankana "kumar sitelerine ödeme engeli" talimatı verdin, uygulamaları sildin. Ses güldü: "Yarın yenisini bulursun." Belki. Ama artık daha zor.'; } },
     { id: 'mhrs', yer: 'tel', enerji: 0, ad: 'MHRS\'den randevu al', ac: 'En erken iki gün sonraya, hafta içine aile hekimi randevusu: o gün hekim ziyareti iki kat etkili.', mini: null, kosul: (s) => !(s.randevu >= s.gun),
       f(s) { s.randevu = s.gun + 2; while (!isGunu(s.randevu)) s.randevu++; return `[[MHRS]] randevusu alındı: ${GUNLER[(s.randevu - 1) % 7]}, 10:40, Aile Sağlığı Merkezi. SMS geldi: "Randevunuza 15 dk önce geliniz."`; } },
     { id: 'sosyalm', yer: 'tel', enerji: 0, ad: 'Sosyal medyada gezin', ac: 'Ne çıkacağı belli olmaz. Ekran yalnızlığı gidermez.', mini: null,
@@ -1811,7 +1823,7 @@
   }
   // ---- haberler ve banka ----
   const HABERLER = ['Ekmeğe yeni zam kapıda: fırıncılar maliyetleri gösterdi.', 'Metrobüs hattında arıza: Zincirlikuyu\'da uzun kuyruk.', 'Kira artışlarına yeni düzenleme tartışılıyor.', 'Asgari Ücret Tespit Komisyonu toplandı: gözler yeni rakamda.', 'Sahte bahis sitelerine yeni erişim engelleri.', 'Sentetik uyuşturucu operasyonu: 14 gözaltı.', 'Akaryakıta gece yarısı zam.', 'Kuvvetli yağış uyarısı: Avrupa yakasında sağanak.', 'Kredi kartı borçlarına yapılandırma imkânı.', 'Gençler arasında kumar bağımlılığı artıyor: uzmanlar uyarıyor.', 'Yeşilay: 115 YEDAM hattına başvurular arttı.', 'Kurye ücretlerine prim: yoğun saatlerde %30.', 'Derbi haftası: bahis reklamlarına ceza yağdı.', 'Dolar haftaya yükselişle başladı.', 'İstanbul\'da kiralık ev bulmak giderek zorlaşıyor.'];
-  function haberler(s) { const L = []; const t = Math.floor((s.gun - 1) / 1); for (let i = 0; i < 4; i++) L.push(HABERLER[(t * 3 + i * 5) % HABERLER.length]); if (s.sonZam) L.unshift(`Bu hafta fiyatlar %${s.sonZam} arttı.`); return L.slice(0, 4); }
+  function haberler(s) { const L = []; const t = Math.floor((s.gun - 1) / 1); for (let i = 0; i < 4; i++) L.push(HABERLER[(t * 3 + i * 4) % HABERLER.length]); if (s.sonZam) L.unshift(`Bu hafta fiyatlar %${s.sonZam} arttı.`); return L.slice(0, 4); }
   function banka(s) { return { para: r1(s.para), kart: Math.max(0, -r1(s.para)), kredi: s.kredi ? { ...s.kredi } : null, haciz: !!s.haciz, enf: r1((enf(s) - 1) * 1000) / 10, nuri: s.borc.nuri || 0, satici: s.borc.satici || 0, kaan: s.borc.kaan || 0, bahisNet: s.madde === 'bahis' || s.bahisNet ? r1(s.bahisNet || 0) : null, kilit: s.paraKilit >= s.gun ? s.paraKilit - s.gun + 1 : 0 }; }
   // ---- yeni olaylar ----
   OLAYLAR.push(
@@ -1868,7 +1880,7 @@
   // ---- yeni mesajlar ----
   MESAJLAR.push(
     { id: 'x_kurye', kim: 'x', adF: () => 'Kurye uygulaması', w: (s) => (s.para < 700 ? 1.2 : 0.4), metin: (s) => (s.hava === 'yagmur' ? '🌧 Yağmur primi: bugün paket başı ek ödeme var. Dikkatli sür.' : s.hava === 'kar' ? '❄️ Kar primi: bugün paket başı ek ödeme var. Yollar kaygan.' : ['⚡ Yoğun saat! Bugün teslimatlarda %30 prim. Vardiyaya katıl.', '⚡ Bölgende kurye az, sipariş çok. Vardiyaya katıl.', '🛵 Seni özledik! Bugün ilk pakette hoş geldin primi var.']),
-      cev: [{ ad: 'Tamam', f: () => 'Telefonun Kurye sekmesinden vardiyaya çıkabilirsin.' }] },
+      cev: [{ ad: 'Tamam', f: () => 'Telefondaki İşler uygulamasından vardiyaya çıkabilirsin.' }] },
     { id: 'x_banka', kim: 'x', adF: () => 'Bankan', w: (s) => (s.para < 0 ? 1.5 : 0), metin: 'Sayın müşterimiz, kredi kartı asgari ödeme tutarınız ödenmemiştir. Gecikme faizi uygulanacaktır.',
       cev: [{ ad: 'Gördüm', f: (s) => { d(s, 'mood', -2); return 'Ekrana baktın. Rakam büyüyor.'; } }] },
     { id: 'x_bahis', kim: 'x', adF: () => '0850…', w: (s) => (s.madde === 'bahis' ? 1.5 : (s.bag.bahis || 0) >= 20 ? 0.6 : 0), metin: ['Bu akşam DERBİ 🔥 Oranlar uçtu! Kayıp iadesi %25, VIP üyelere özel 💎', '⚽ Gecenin BANKO kuponu hazır! Son iki saat ⏰', '🎰 Bedava dönüş hakkın hesabında! Kaçırma 👑'],
@@ -2039,7 +2051,7 @@
     const u = URUN[id]; if (!u || s.faz !== 'gun') return null;
     const f = urunFiyat(s, id); if (s.para < f || (u.kalici && s.canta[id])) return null;
     if (id === 'cicek' && s.bakkalKapali) return null;
-    d(s, 'para', -f); s.canta[id] = (s.canta[id] || 0) + 1; log(s, `${u.ad} aldın. −${TL(f)}`, 'eylem');
+    etiketli(s, u.ad, () => d(s, 'para', -f)); s.canta[id] = (s.canta[id] || 0) + 1; log(s, `${u.ad} aldın. −${TL(f)}`, 'eylem');
     return `${u.ikon} ${u.ad} çantada. −${TL(f)}`;
   }
   function cantaListe(s) { return Object.entries(s.canta).filter(([id, n]) => n > 0 && URUN[id]).map(([id, n]) => { const u = URUN[id]; return { id, ad: u.ad, ikon: u.ikon, ac: u.ac, n, kalici: !!u.kalici, kullanilir: !u.kalici && (!u.kosul || u.kosul(s)) && (s.faz === 'gun' || s.faz === 'sabah') }; }); }
@@ -2316,6 +2328,125 @@
   { const o = OLAYLAR.find((x) => x.id === 'cemo_tahsilat'); if (o) { const k0 = o.kosul; o.kosul = (s) => (perk(s, 'tanidikVar') || s.cemoYok ? 0 : k0(s)); o.sec.push({ ad: 'Kapıyı aç, dövüş', ac: 'Cemo ve adamı.', kontrol: ['beden', 7], kavga: true, f: (s, ok) => { if (ok) { d(s, 'saglik', -8); dc(s, 'satici', 'bag', -10); s.borcGun.satici = s.gun; return 'Kapıyı açar açmaz adamın yakasına yapıştın. Cemo geri çekildi: "Tamam lan, tamam. ' + gunJeton(s, 'CumH') + '." Kapıyı kapattığında dizlerin titriyordu.'; } d(s, 'saglik', -20); s.borc.satici = r1(s.borc.satici * 1.4); return 'Cemo\'nun adamı seni duvara yapıştırdı. Cemo eğildi: "Faiz ikiye katlandı. Bir de dişçi parası."'; } }); } }
   // yalan ve itiraf deneyimi
 
+  /* ================= v16: telefon ve akıllı saat ================= */
+  // Yeni alanların hiçbiri zorunlu değildir: eski kayıtta yoksa boş sayılır (hareket, yazdi, skuter, adim, satSec).
+  // Anneni aramak telefondan yapılır; doğum günü ve sofra günü ise yanına gidilir, o gün evdeki listede de durur
+  const evdeAnne = (s) => ['anne_dogum', 'pazar_yemek'].some((id) => { const g = gorevAktif(s, id); return !!g && g.gun === s.gun; });
+
+  /* ---------- telefondan kupon ---------- */
+  const KUPON = 20;
+  EYLEMLER.push(
+    { id: 'kupon', yer: 'tel', ad: 'Maç arasında kupon yap', ac: (s) => (s.madde === 'bahis' ? 'Bir saat ekrana gömülürsün. İstek düşer; ama kaybedersen akşam [[kayıp kovalama]] başlar.' : `Eğlencesine, ${TL(r1(KUPON * enf(s)))}. Kasa uzun vadede hep kazanır; bahis bağı büyür.`), mini: null, xp: [['sokak', 1]],
+      kosul: (s) => !s.bahisEngel && !s.bugun.includes('iddaa') && s.para >= (s.madde === 'bahis' ? 1 : r1(KUPON * enf(s))),
+      f(s) {
+        if (s.madde === 'bahis') { const st = r1(geceFiyat(s, 'k', 'bahis') * 0.6); d(s, 'para', -st); d(s, 'istek', -8); bagEkle(s, 'bahis', 2); return `Telefonda bir saat [[canlı bahis]]: −${TL(st)}. ` + kumarSonuc(s, st, false); }
+        const st = r1(KUPON * enf(s)); d(s, 'para', -st); bagEkle(s, 'bahis', 5);
+        if (rnd(s) < 0.39) { const k = r1(st * (1.4 + rnd(s) * 1.2)); d(s, 'para', k); d(s, 'mood', 3); bagEkle(s, 'bahis', 3); s.bahisNet = (s.bahisNet || 0) + k - st; return `Kupon tuttu: +${TL(k)}. ${degis(s, 'kuponT', ['Ekranda konfeti patladı. Uygulama hemen sordu: "Bir tane daha?"', 'Kalbin iki kat attı. Saatin "Koşuyor musun?" diye sordu.', 'Kolay para gibi geldi. Bu his kuponun asıl ödülü, asıl tuzağı da o.'])}`; }
+        d(s, 'mood', -3); s.bahisNet = (s.bahisNet || 0) - st;
+        return `Kupon yattı: −${TL(st)}. ${degis(s, 'kuponK', ['Bir gol eksik kaldı. Uygulama teselli bonusu yolladı.', 'Doksan artı dörtte yedin golü. "Az kaldı" hissi bir saat gitmedi.', 'Adını bilmediğin bir takım, adını bilmediğin bir ligde seni yaktı.'])}`; } },
+    { id: 'saatnefes', yer: 'tel', enerji: 0, ad: 'Saatle nefes al', ac: 'Kolundaki saat ritmi verir, sen uyarsın. Bir dakika sürer. İstek −2, günde bir.', mini: null, xp: [['irade', 1]],
+      f(s) { d(s, 'istek', -2); if (s.mood < 50) d(s, 'mood', 1); return degis(s, 'saatnefes', ['Saat bileğine hafifçe dokundu: "Bitti." Omuzların inmişti.', 'Üç uzun nefes. Nabzın birkaç vuruş düştü.', 'Bir dakika hiçbir şey olmadı. İyi gelen de buydu.']); } },
+  );
+
+  /* ---------- eşya satışı ---------- */
+  const satilik = (s) => s.esyalar.filter((id) => ESYA[id]).map((id) => ({ id, ad: ESYA[id].ad, ikon: ESYA[id].ikon, fiyat: ESYA[id].fiyat, ac: typeof ESYA[id].ac === 'function' ? ESYA[id].ac(s) : ESYA[id].ac }));
+  function esyaSat(s, id) { if (!s.esyalar.includes(id)) return null; s.satSec = id; const t = eylemYap(s, 'sat'); delete s.satSec; return t; }
+
+  /* ---------- araç: taksi ve skuter ---------- */
+  // taksi kapıdan kapıya götürür: tetikleyen yerlerin önünden geçilmez. Skuter o gün için hız verir, tetikleri yarıya indirir; yağmurda ve karda kiralanmaz
+  const taksiFiyat = (s) => r1(22 * enf(s)), skuterFiyat = (s) => r1(12 * enf(s)), skuterVar = (s) => s.skuter === s.gun, islak = (s) => s.hava === 'yagmur' || s.hava === 'kar';
+  function taksi(s, yer) {
+    const f = taksiFiyat(s); if (s.faz !== 'gun' || s.para < f || !YERLER.some((y) => y.id === yer)) return null;
+    etiketli(s, 'Taksi', () => d(s, 'para', -f)); s.konum = yer;
+    const t = `${degis(s, 'taksi', ['Şoför radyoyu kıstı, konuşmadı. Bazen en iyi yol arkadaşı budur.', 'Şoför üç dakikada ekonomiyi, futbolu ve kayınbiraderini anlattı.', 'Camdan mahalleye baktın. Önünden geçmemen gereken kapılar arkada kaldı.', 'Taksimetre senden hızlıydı.'])} −${TL(f)}`;
+    log(s, t, 'eylem'); return t;
+  }
+  function skuterKirala(s) {
+    const f = skuterFiyat(s); if (s.faz !== 'gun' || skuterVar(s) || islak(s) || s.para < f) return null;
+    etiketli(s, 'Skuter kiralama', () => d(s, 'para', -f)); s.skuter = s.gun;
+    const t = `Skuterin kilidi açıldı, bugün senin. Kaldırımda yavaş. −${TL(f)}`; log(s, t, 'eylem'); return t;
+  }
+
+  /* ---------- sen yaz: kişi başına günde bir mesaj ---------- */
+  // Ekran yalnızlığı gidermez: yazmak bağı biraz tutar, HALT'taki "yalnız"ı kapatmaz. Onun için arar ya da görüşürsün
+// mesaj bağı 60'a kadar tutar; ötesi yan yana gelerek olur
+  const yazBag = (s, kim, v) => (s.kisiler[kim].bag < 60 ? dc(s, kim, 'bag', Math.min(v, 60 - s.kisiler[kim].bag)) : 0);
+  const YAZ = {
+    partner: [
+      { id: 'sev', ad: 'Seni düşünüyordum ❤️', f(s) { const c = s.kisiler.partner; if (!c.biliyor && c.suphe >= 55) { yazBag(s, 'partner', 1); return degis(s, 'yP0', ['Deniz: "Ben de seni düşünüyorum. Başka türlü."', 'Deniz: "Akşam konuşalım mı? Yüz yüze."']); } yazBag(s, 'partner', 2); return degis(s, 'yP1', ['Deniz: "Ben de ❤️"', 'Deniz: "Ne oldu, bir şey mi istiyorsun? 😄"', 'Deniz kalp attı. Sonra bir kalp daha.']); } },
+      { id: 'eve', ad: 'Eve bir şey lazım mı?', f(s) { yazBag(s, 'partner', 1); d(s, 'mood', 1); return degis(s, 'yP2', ['Deniz: "Ekmek. Bir de sen."', 'Deniz: "Kedi maması bitmiş, ben aldım. Sen kendini getir."', 'Deniz: "Limon. Üç tane. Neden diye sorma."']); } },
+      { id: 'zor', ad: 'Bugün zor geçiyor.', kosul: (s) => s.kisiler.partner.biliyor, f(s) { d(s, 'istek', -3); yazBag(s, 'partner', 1); return degis(s, 'yP3', ['Deniz: "Buradayım. Yaz, ara, gel; hangisi kolaysa."', 'Deniz: "Söylediğin iyi oldu. Akşama kadar beraber sayalım."']); } },
+    ],
+    aile: [
+      { id: 'nas', ad: 'Nasılsın anne?', f(s) { yazBag(s, 'aile', 2); return degis(s, 'yA1', ['Annen: "İyiyim oğlum, dizlerim biraz. Sen yedin mi?"', 'Annen: "Ay sen mi yazdın 😊 İyiyim iyiyim."', 'Annen bir cümleyi üç mesajda yazdı: "iyiyim" "oğlum" "sen"']); } },
+      { id: 'foto', ad: 'Eski bir fotoğraf gönder 📷', f(s) { yazBag(s, 'aile', 1); d(s, 'mood', 2); return degis(s, 'yA2', ['Annen: "O kazağı ben örmüştüm. Baban da ne gülmüştü o gün."', 'Annen: "Ne kadar küçükmüşsün. Hiç değişmemişsin."', 'Annen fotoğrafı kendi profiline koydu.']); } },
+    ],
+    kaan: [
+      { id: 'nab', ad: 'Naber kanka?', kosul: (s) => !s.kaanAyik, f(s) { yazBag(s, 'kaan', 2); d(s, 'istek', 2); return degis(s, 'yK1', ['Kaan: "Yaşıyoruz işte. Uğrasana bi ara."', 'Kaan: "Kafam bi dünya. Sen?"', 'Kaan ses kaydı attı. Kırk saniye rüzgâr, sonra bir kahkaha.']); } },
+      { id: 'iyi', ad: 'İyi misin gerçekten?', kosul: (s) => !s.kaanAyik, f(s) { yazBag(s, 'kaan', 1); return degis(s, 'yK2', ['Kaan gördü, yazmadı. On dakika sonra: "İyiyim lan. Sağ ol."', 'Kaan: "Bu nasıl soru oğlum." Sonra: "Değilim galiba."', 'Kaan: "Annem gibi konuşma 😂"']); } },
+      { id: 'say', ad: 'Bugün kaçıncı gün?', kosul: (s) => s.kaanAyik, f(s) { yazBag(s, 'kaan', 2); d(s, 'istek', -2); return degis(s, 'yK3', ['Kaan: "Saymıyorum desem yalan. Sayıyorum."', 'Kaan: "Bugünkü. Gerisi matematik."']); } },
+    ],
+    sponsor: [
+      { id: 'zor', ad: 'Abi zorlanıyorum.', kosul: (s) => s.istek >= 45, f(s) { d(s, 'istek', -4); yazBag(s, 'sponsor', 2); return degis(s, 'yS1', ['Hasan abi: "Zorlanıyorsan uğraşıyorsun demektir. Bir su iç, on dakika yürü, sonra yine yaz."', 'Hasan abi: "Dalga bu. Tepesindesin. Tepede kimse uzun kalmaz."', 'Hasan abi: "Telefon elinde olsun. Karar verme, sadece bekle."']); } },
+      { id: 'iyi', ad: 'Bugün iyi gidiyor abi.', f(s) { d(s, 'istek', -1); yazBag(s, 'sponsor', 1); return degis(s, 'yS2', ['Hasan abi: "Güzel. İyi günde yazanı daha çok severim."', 'Hasan abi: "👍 Akşam da öyle gitsin."']); } },
+    ],
+    emre: [
+      { id: 'dis', ad: 'Öğlen döner mi?', kosul: (s) => !haftaSonu(s), f(s) { yazBag(s, 'emre', 2); return degis(s, 'yE1', ['Emre: "Döner mi? Soru mu bu 😂"', 'Emre: "Bugün salata diyetindeyim. Yani evet, döner."']); } },
+      { id: 'haf', ad: 'Hafta sonu nasıl geçiyor?', kosul: (s) => haftaSonu(s), f(s) { yazBag(s, 'emre', 2); return degis(s, 'yE2', ['Emre: "Yatıyorum. Ekmek bile almadım."', 'Emre: "Halı saha. Dizim gitti, moralim yerinde."']); } },
+    ],
+    is: [
+      { id: 'hbr', ad: 'Bugünkü işleri toparladım, bilginize.', kosul: (s) => !haftaSonu(s) && s.bugun.includes('calis'), f(s) { yazBag(s, 'is', 2); if (!s.kisiler.is.biliyor) dc(s, 'is', 'suphe', -2); return degis(s, 'yI1', ['Selin Hanım: "Gördüm, teşekkürler."', 'Selin Hanım: "İyi iş."']); } },
+    ],
+    ece: [
+      { id: 'kal', ad: 'Akşam kalabalık mı?', f(s) { yazBag(s, 'ece', 1); return degis(s, 'yC1', ['Ece: "Her zamanki gibi. Sana limonata ayırırım."', 'Ece: "İki masa, bir kedi. Sakin yani."']); } },
+    ],
+  };
+  const YAZ_VAR = { partner: (s) => !s.partnerGitti, kaan: (s) => !s.kaanOldu, sponsor: (s) => s.sponsor, emre: (s) => s.isVar, is: (s) => s.isVar, ece: (s) => !!(s.hik && s.hik.ece) && !s.hik.eceSon };
+  // { L: seçenekler, not: yazılamıyorsa nedeni }
+  function yazListe(s, kim) {
+    if (!YAZ[kim] || (YAZ_VAR[kim] && !YAZ_VAR[kim](s))) return { L: [], not: '' };
+    if (s.faz !== 'gun') return { L: [], not: 'Mesajları gündüz yazarsın.' };
+    if (s.sessizGun === s.gun) return { L: [], not: 'Telefon bugün sessizde. Sen de kimseye yazmıyorsun.' };
+    if (s.yazdi && s.yazdi.g === s.gun && s.yazdi.k.includes(kim)) return { L: [], not: 'Bugün yazdın. Üst üste yazmak iyi durmaz.' };
+    return { L: YAZ[kim].filter((o) => !o.kosul || o.kosul(s)).map((o) => ({ id: o.id, ad: o.ad })), not: '' };
+  }
+  function yazGonder(s, kim, id) {
+    if (!yazListe(s, kim).L.some((o) => o.id === id)) return null;
+    const o = YAZ[kim].find((x) => x.id === id), t = o.f(s);
+    if (!s.yazdi || s.yazdi.g !== s.gun) s.yazdi = { g: s.gun, k: [] }; s.yazdi.k.push(kim);
+    s.gelen.push({ no: ++s.mesajNo, mid: 'giden', giden: true, kim, ad: s.kisiler[kim].ad, metin: o.ad, gun: s.gun, saat: s.saat, cevap: '', sonuc: t });
+    if (s.gelen.length > 40) s.gelen.shift();
+    log(s, t.startsWith(s.kisiler[kim].ad) ? t : `${s.kisiler[kim].ad}: ${t}`, 'olay');
+    return t;
+  }
+
+  /* ---------- akıllı saat: bedenden okunan değerler ---------- */
+  // Hepsi oyunun kendi durumundan hesaplanır, rastgele sayı tüketmez: aynı durum hep aynı değeri verir. Saat teşhis koymaz, yalnız haber verir
+  const ADIM_IS = { kos: 6200, yuruyus: 4300, kurye: 7800, calis: 1900, mesai: 700, isara: 3600, sokak: 2400, guvercin: 500, emre: 900, partner: 600, cemoIs: 3000 };
+  function adimEkle(s, n) { if (!s.adim || s.adim.g !== s.gun) s.adim = { g: s.gun, n: 0 }; s.adim.n += n; return s.adim.n; }
+  function saglikVeri(s) {
+    const H = haltHesapla(s), dun = s.dunMaddeler || [], sinif = (x) => IC.MADDELER[x] && IC.MADDELER[x].sinif, var_ = (k) => !!(s.durumlar && s.durumlar[k]);
+    const yok = Math.min(1.2, s.yoksunluk || 0), say = Object.values(H).filter(Boolean).length, dalga = ((s.gun * 37 + 11) % 13) / 13;
+    const uyarici = dun.some((x) => sinif(x) === 'uyarici'), depresan = dun.some((x) => ['depresan', 'opioid'].includes(sinif(x)));
+    const sakin = ['saatnefes', 'yuruyus', 'dalga', 'nefesatolye', 'dinlen'].filter((x) => s.bugun.includes(x)).length;
+    const dinlenik = Math.round(clamp(61 + (100 - s.saglik) * 0.14 - (att(s, 'beden') - 3) * 1.6 + yok * 9 + (uyarici ? 7 : 0) + (var_('kalp') ? 5 : 0) + (var_('kilo') ? 2 : 0), 48, 104));
+    const nabiz = Math.round(clamp(dinlenik + 6 + s.istek * 0.24 + yok * 9 + (s.hangover ? 6 : 0) + (H.ofke ? 5 : 0) - sakin * 2, 50, 158));
+    const stres = Math.round(clamp(s.istek * 0.55 + say * 7 + yok * 16 + (50 - s.mood) * 0.25 - sakin * 5, 4, 99));
+    const uyku = Math.round(clamp(7.4 + dalga * 0.8 - yok * 2.2 - (var_('uyku') ? 1.6 : 0) - (s.huylar && s.huylar.includes('uykusuz') ? 0.9 : 0) - (uyarici ? 2.3 : depresan ? 0.6 : s.dunKullandi ? 1 : 0), 1.8, 9) * 60);
+    const oksijen = Math.round(clamp(98 - (var_('akciger') ? 3 : 0) - (100 - s.saglik) / 45 - (dun.some((x) => sinif(x) === 'opioid') ? 1 : 0), 90, 99));
+    const adim = Math.round((s.adim && s.adim.g === s.gun ? s.adim.n : 0) + s.bugun.reduce((a, x) => a + (ADIM_IS[x] || 0), 0));
+    const U = [];
+    if (nobetRiski(s) && yok > 0.25) U.push({ tur: 'kotu', t: 'Elinde titreme algılandı. Uzun süreli ağır kullanımı birden kesmek tehlikelidir: AMATEM ya da 112.' });
+    if (var_('kalp') && !s.durumlar.kalp.bilinen) U.push({ tur: 'kotu', t: 'Düzensiz ritim işareti. Saat teşhis koymaz; aile hekimine göster.' });
+    if (nabiz >= 104) U.push({ tur: 'kotu', t: `Hareketsizken nabzın ${nabiz}. Otur, nefes al.` });
+    if (oksijen <= 94) U.push({ tur: 'sari', t: `Kan oksijeni %${oksijen}. Nefes darlığın varsa hekime görün.` });
+    if (uyku < 300) U.push({ tur: 'sari', t: `Dün gece ${Math.floor(uyku / 60)} saat ${uyku % 60} dakika uyudun. Bugün kolay yorulursun.` });
+    if (H.ac && s.faz === 'gun' && s.saat >= 13) U.push({ tur: 'sari', t: 'Öğlen geçti, daha bir şey yemedin. Açlık akşam isteği büyütür.' });
+    if (H.yalniz && s.faz === 'gun' && s.saat >= 15) U.push({ tur: 'sari', t: 'Bugün kimseyle konuşmadın. Birini ara.' });
+    if (adim >= 8000) U.push({ tur: 'iyi', t: `${String(adim).replace(/\B(?=(\d{3})+$)/g, '.')} adım. Bugünkü hedefini geçtin.` });
+    return { nabiz, dinlenik, stres, uyku, oksijen, adim, ritim: var_('kalp') ? 'düzensiz' : 'düzenli', halt: H, uyari: U };
+  }
+
   /* ---------- Dışa aktarım ---------- */
   const ADX = {
     MAX_GUN, GUNLER, GUN_JETON, gunJeton, YERLER, EYLEMLER, OLAYLAR, BAHANELER, RUTBELER, ATLAS, SON_METIN, HEDEFLER,
@@ -2324,7 +2455,7 @@
     MESAJLAR, mesajSecenek, mesajCevapla, mesajUret, IC, sesSecenek, sesKonus, sesIsrar, diyalogAgaci, etkiUygula,
     rutbe, bahane, hedef, modlar, maxSuphe, bilenSayisi, toplamYalan, enGucluBahane, stokFiyat, geceFiyat, dow, haftaSonu, rnd,
     NIYETLER, niyetSecenekleri, niyetUygula, haberler, banka, yasal, nobetRiski, TL, ayrildi, cemoGider,
-    NITELIK, GECMISLER, HUYLAR, YETENEKLER, URUN, karakter, yetenekListe, yetenekAl, urunler, satinAl, cantaListe, esyaKullan, rpgHazirla, att, perk, sans,
+    NITELIK, GECMISLER, HUYLAR, YETENEKLER, URUN, karakter, yetenekListe, yetenekAl, urunler, satinAl, ESYA, satilik, esyaSat, yazListe, yazGonder, taksiFiyat, taksi, skuterFiyat, skuterVar, skuterKirala, saglikVeri, adimEkle, evdeAnne, cantaListe, esyaKullan, rpgHazirla, att, perk, sans,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = ADX;
   else root.ADX = ADX;
