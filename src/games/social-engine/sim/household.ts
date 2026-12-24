@@ -300,6 +300,8 @@ function raise(w: World, o: Flatmate, m: number): void {
 export function wageOf(w: World, n: Npc): number {
   const h = hash(w.seed, hashStr(n.id), 1404);
   if (!n.job) return n.age >= 60 ? 1500 : 0;
+  // a grant, and Saturdays at a till
+  if (/öğrenci/i.test(n.job.label)) return Math.round((620 + h * 320) / 10) * 10;
   return Math.round((n.job.kind === "commute" ? 1750 + h * 1500 : 1404 + h * 900) / 10) * 10;
 }
 export function newSpouse(w: World, n: Npc, m: number): Spouse {

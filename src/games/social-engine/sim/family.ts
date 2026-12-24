@@ -88,6 +88,9 @@ export function said(w: World, f: Family, t: string, ill = "baba", alone = guest
       sen: son ? "oğlum" : "kızım", aday: son ? "kızı" : "oğlu", abi: son ? "abi" : "abla", kar: kinOf(f, "kardes").name, anne: kinOf(f, "anne").name, baba: kinOf(f, "baba").name,
       koli: place.koli, hava: place.hava, yer: place.name, ev: houseOf(f.ev).name.toLocaleLowerCase("tr"), hasta: ill === "anne" ? "annen" : "baban",
       konuk: alone ? kinName(alone).toLocaleLowerCase("tr") : "annen",
+      ...(place.air
+        ? { aracla: "uçakla", aracta: "uçakta", gara: "havaalanına", kalkti: "Kontrol kapısının ardından", poset: "Dönüşte annenin poşeti bavula sığmadı. Montunun ceplerinde üç kilo peynirle uçtun." }
+        : { aracla: "otobüsle", aracta: "otobüste", gara: "otogara", kalkti: "Otobüs kalktı. Camdan", poset: "Dönüşte annen otobüse bir poşet verdi. Muavin poşete ayrı bilet kesecekti." }),
     };
   return t.replace(/\{(\w+)\}/g, (all, k: string, at: number) => (own[k] === undefined ? all : opening(t, at, own[k])));
 }
@@ -347,7 +350,7 @@ function depart(w: World, days: number): string {
   p.done.memleket = (p.done.memleket ?? 0) + 1;
   p.career.f.memleket = 1;
   hold(w, "memleket", back - m);
-  return `${t.name}, otobüsle ${t.hours} saat.${how}`;
+  return `${t.name}, ${said(w, f, "{aracla}").toLocaleLowerCase("tr")} ${t.hours} saat.${how}`;
 }
 /** Of one's own accord, from the telephone. */
 export function goHome(w: World, days: number): string {
@@ -375,7 +378,7 @@ export function homeAgain(w: World): string {
   p.closet.kir = 0;
   if (!f) return "Döndün.";
   const list = [...BACK.hep, ...(BACK[f.ev] ?? [])],
-    line = list[Math.floor(hash(w.seed, dayOf(minuteOf(w)), 71) * list.length)];
+    line = said(w, f, list[Math.floor(hash(w.seed, dayOf(minuteOf(w)), 71) * list.length)]);
   p.inv.erzak = Math.min(12, (p.inv.erzak ?? 0) + 2);
   // the debt that was not to be hurried is on the table at every meal
   const due = f.debt > 0 && minuteOf(w) > f.due;

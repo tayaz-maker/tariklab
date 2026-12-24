@@ -17,6 +17,8 @@ export type Town = {
   koli: string;
   /** What they say about the place, always. */
   hava: string;
+  /** Too far for a coach. */
+  air?: boolean;
 };
 export const TOWNS: Town[] = [
   { id: "ordu", name: "Ordu", hours: 14, fare: 85, koli: "fındık, mısır unu ve kapağı bantlı turşu", hava: "Burada yağmur var. Burada hep yağmur var." },
@@ -32,7 +34,7 @@ export const TOWNS: Town[] = [
   { id: "mersin", name: "Mersin", hours: 13, fare: 80, koli: "limon, cezerye ve komşunun da bir şey katması", hava: "Deniz çarşaf. Çarşafı da astık." },
   { id: "manisa", name: "Manisa", hours: 8, fare: 55, koli: "zeytin, üzüm pekmezi ve kesme mesir macunu", hava: "Üzüm iyi bu yıl. Her yıl iyi derler." },
   { id: "edirne", name: "Edirne", hours: 3, fare: 30, koli: "beyaz peynir, badem ezmesi ve süpürge biçiminde bir mum", hava: "Rüzgâr var; iki ülkeden birden esiyor." },
-  { id: "duisburg", name: "Duisburg", hours: 6, fare: 330, koli: "çikolata, kahve ve üç litre deterjan; hepsi \"orada bulunmaz\"", hava: "Wetter grau. Ama düzenli gri." },
+  { id: "duisburg", name: "Duisburg", hours: 6, fare: 330, koli: "çikolata, kahve ve üç litre deterjan; hepsi \"orada bulunmaz\"", hava: "Wetter grau. Ama düzenli gri.", air: true },
 ];
 
 /** What kind of a house it was: the two of them, what they live on, and how the talk goes at table. */
@@ -192,7 +194,7 @@ export const RINGS: Ring[] = [
     ["\"Anne…\"", null, "\"Ben bir şey demedim,\" dedi. Patiği yarılamış.", "r1 m-1"],
     ["\"Konuşuyoruz\"", null, "O gün altı akraba haber almış; ikisi isim önerdi.", "r7 a4 m1"],
     ["\"Kediyle başlayalım dedik\"", null, "Uzun bir sessizlik. \"Kedinin adı ne?\"", "r3 m3"]),
-  R("bayram", "anne", 0, "Arife günü. \"Yarın bayram,\" dedi annen; takvimi yokmuşsun gibi. Otobüste yer varmış, baban sordurmuş.", { if: "bayram" },
+  R("bayram", "anne", 0, "Arife günü. \"Yarın bayram,\" dedi annen; takvimi yokmuşsun gibi. {aracta} yer varmış, baban sordurmuş.", { if: "bayram" },
     ["Git", null, "Kapıda üç kuşak ayakkabı vardı. El öptün, elin öpüldü; ikisine de alışamadın.", "z3 r11 a11 k6 m6"],
     ["\"Siz gelin\"", null, "\"Olur mu öyle,\" dedi. Olur muydu? Oldu; bileti çevirmişler.", "y4 r7 a5"],
     ["Telefonla kutla", null, "Telefon elden ele dolaştı. On bir kişiyle bayramlaştın, dokuzunu tanıdın.", "r1 a1 m-1"]),

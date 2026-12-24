@@ -7,7 +7,7 @@ import { ablative } from "../core/suffix.ts";
 import { faceLook, portrait } from "../render/folk.ts";
 import { houseOf, townOf, type KinWho } from "../world/kin.ts";
 import { LISTS, PLAN, PLAN_NAMES, type PlanKey } from "../world/wedding.ts";
-import { ageNow, askHome, coinOf, goHome, invite, inviteWhy, kinName, payHome, ringHome, sendHome, tripFare, tripWhy } from "../sim/family.ts";
+import { ageNow, askHome, coinOf, goHome, invite, inviteWhy, kinName, payHome, ringHome, said, sendHome, tripFare, tripWhy } from "../sim/family.ts";
 import { eveningOut, halfRent, joinPurses, mateLook, mateOfFlat, mateOut, mateWhy, moveMateIn, seekers, workWord } from "../sim/household.ts";
 import { MEETINGS, arrange, choose, hennaNight, inLaw, meetWhy, placeOf, planOf, reckon, type Meeting } from "../sim/wedding.ts";
 import { homePic } from "./scene.ts";
@@ -62,7 +62,7 @@ function away(w: World, act: Act, rows: Rows): string {
     <h4>Para</h4>${rows([...(f.debt ? ([["Eve borcun", `${tl(f.debt)} · ${m > f.due ? "günü geçti" : dateText(f.due, false)}`]] as [string, string][]) : []), ...(f.gold ? ([["Çoraptaki çeyrek", `${f.gold} tane · bugün ${tl(coinOf(w) * f.gold)}`]] as [string, string][]) : [])])}
     <div class="ph-two">${act("ailepara:100", "₺100 yolla")}${act("ailepara:300", "₺300 yolla")}</div>
     ${f.debt ? `<div class="ph-two">${act(`aileode:${r2(f.debt / 2)}`, "Yarısını öde")}${act(`aileode:${f.debt}`, "Hepsini öde")}</div>` : act("ailebore", "Borç iste · faizsiz, sorulu")}
-    <h4>Yol</h4><p class="ph-none">${esc(t.hava)} Otobüsle ${t.hours} saat.</p>
+    <h4>Yol</h4><p class="ph-none">${esc(t.hava)} ${said(w, f, "{aracla}")} ${t.hours} saat.</p>
     <div class="ph-two">${act("ailegit:2", `İki günlüğüne git · ${tl(tripFare(f))}`, trip)}${act("ailegit:4", `Dört günlüğüne git · ${tl(tripFare(f))}`, trip)}</div>${v ? "" : act("ailegel", "\"Siz gelin\"", ask)}`;
 }
 function inside(w: World, act: Act, rows: Rows): string {
@@ -108,11 +108,11 @@ function wedding(w: World, act: Act, rows: Rows): string {
       const x = MEETINGS[id],
         coming = q.on?.k === id,
         why = done[id] ? "" : meetWhy(w, id);
-      return `<li class="${done[id] ? "done" : coming ? "now" : ""}"><b>${x.name}</b>${done[id] ? "" : coming ? ` · ${esc(dateText(q.on!.m, false))} ${clockText(q.on!.m)}, ${esc(placeOf(w, id).name)}` : `<small>${esc(note)}</small>${more || (id === "dugun" ? "" : act(`toren:${id}`, `Ayarla · ${tl(x.cost)}`, why))}`}</li>`;
+      return `<li class="${done[id] ? "done" : coming ? "now" : ""}"><b>${x.name}</b>${done[id] ? "" : coming ? `<small>${esc(dateText(q.on!.m, false))} ${clockText(q.on!.m)}, ${esc(placeOf(w, id).name)}</small>` : `<small>${esc(note)}</small>${more || (id === "dugun" ? "" : act(`toren:${id}`, `Ayarla · ${tl(x.cost)}`, why))}`}</li>`;
     };
   const on = q.on ? placeOf(w, q.on.k) : null;
   return `<div class="ph-job on"><div class="mk-kisi">${face(k.name, k.look)}<div><b>${esc(k.name)} Hanım</b><small>${esc(n?.title ?? "")} · annesi</small>${bar(q.view)}<small>${familyWord(q.view)}</small></div></div></div>
-    <ol class="aile-yol">${step("tanisma", "Hafta sonu, Rıhtım Lokantası. Seninkiler otobüsle gelir.")}${step("isteme", "Kahve, tuz, sessizlik.")}${step("nisan", "İsteğe bağlı. Kurdele, makas, makası saklayan çocuk.")}${step("kina", "İsteğe bağlı. Düğünden önceki akşamlardan biri.")}${step("dugun", q.asked ? "Aşağıdan kur; günü Evlendirme Dairesi'nde al." : "Önce isteme.", q.asked && !q.date ? act("svc:nikah", "Evlendirme Dairesi", "", "go") : "")}</ol>
+    <ol class="aile-yol">${step("tanisma", p.family ? said(w, p.family, "Hafta sonu, Rıhtım Lokantası. Seninkiler {aracla} gelir.") : "Hafta sonu, Rıhtım Lokantası.")}${step("isteme", "Kahve, tuz, sessizlik.")}${step("nisan", "İsteğe bağlı. Kurdele, makas, makası saklayan çocuk.")}${step("kina", "İsteğe bağlı. Düğünden önceki akşamlardan biri.")}${step("dugun", q.asked ? "Aşağıdan kur; günü Evlendirme Dairesi'nde al." : "Önce isteme.", q.asked && !q.date ? act("svc:nikah", "Evlendirme Dairesi", "", "go") : "")}</ol>
     ${on && q.on!.m - m < 2 * DAY ? act(`yol:${on.x}:${on.y}`, `${MEETINGS[q.on!.k].name}: yola çık`, "", "go") : ""}
     ${(Object.keys(PLAN) as PlanKey[]).map((key) => `<h4>${PLAN_NAMES[key]}</h4><div class="aile-sec" role="group" aria-label="${PLAN_NAMES[key]}">${PLAN[key].map((x) => `<button type="button" data-ph="sec:${key}:${x.id}" aria-pressed="${q[key] === x.id}" class="${q[key] === x.id ? "on" : ""}" ${q.date ? "disabled" : ""}><b>${esc(x.name)}</b><span>${x.cost ? `${tl(x.cost)}${x.head ? " / kişi" : ""}` : "bedava"}</span><small>${esc(x.not)}</small></button>`).join("")}</div>`).join("")}
     <h4>Davetli</h4><div class="aile-sec" role="group" aria-label="Davetli">${LISTS.map((x) => `<button type="button" data-ph="sec:list:${x.id}" aria-pressed="${q.list === x.id}" class="${q.list === x.id ? "on" : ""}" ${q.date ? "disabled" : ""}><b>${esc(x.name)}</b><small>${esc(x.not)}</small></button>`).join("")}</div>

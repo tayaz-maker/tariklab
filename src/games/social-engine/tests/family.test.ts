@@ -129,7 +129,7 @@ test("whatever comes up can be read, can be answered with an empty pocket, and l
   let read = 0;
   for (const sex of ["e", "k"] as const) for (const money of [0, 3.5, 40000]) for (const [id, what, ways] of cases) {
     if (id === "dugun" && what.startsWith("gelen") !== (sex === "k") && /^(gelen|isteme)/.test(what)) continue;
-    const base = start(31, { sex }, 0),
+    const base = start(31, { sex, town: money === 3.5 ? "duisburg" : "van" }, 0),
       p = base.player;
     Object.assign(p, { money, energy: 70 });
     p.ortak = { id: "irem", since: 0, mood: 50, owed: 300, next: 1e9, f: {} };
