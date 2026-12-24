@@ -3,6 +3,7 @@ import { hash, rint, rnd } from "../core/rng.ts";
 import { dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { num, r2, tl } from "../core/money.ts";
 import { bump } from "./stats.ts";
+import { used } from "./habit.ts";
 
 // Games of chance. The dice are the world's own, so a saved game replays the same; the odds
 // are the real ones (a single-zero wheel, a dealer who stands on seventeen, a tote that keeps
@@ -11,9 +12,12 @@ import { bump } from "./stats.ts";
 const stake = (p: Player, amount: number, min: number): string | null =>
   !(amount >= min) ? `En az ${tl(min)} koyulur.` : p.money < amount ? `Cebinde ${tl(p.money)} var.` : null;
 /** Winning and losing both leave a mark; the habit grows either way. */
-function mood(p: Player, net: number, staked: number): void {
+function mood(w: World, net: number, staked: number): void {
+  const p = w.player;
   bump(p, "moral", net > 0 ? Math.min(8, 1 + (net / Math.max(20, staked)) * 2) : Math.max(-6, -1 - staked / 150));
   p.body.dep.kumar = Math.min(100, (p.body.dep.kumar ?? 0) + 0.6 + (net > 0 ? 0.6 : 0));
+  p.body.last.kumar = minuteOf(w);
+  used(w, "kumar");
   p.done.bets = (p.done.bets ?? 0) + 1;
   p.done.gambleNet = r2((p.done.gambleNet ?? 0) + net);
 }
@@ -43,7 +47,7 @@ export function roulette(w: World, bet: string, amount: number): string {
     win = b[2](n),
     net = win ? r2(amount * b[1]) : -amount;
   p.money = r2(p.money + net);
-  mood(p, net, amount);
+  mood(w, net, amount);
   return `Top döndü: ${n} ${colour}. ${win ? `${b[0]} tuttu, ${tl(net)} kazandın.` : `${b[0]} tutmadı, ${tl(amount)} gitti.`}`;
 }
 
@@ -102,7 +106,7 @@ function settle(w: World): string {
   const back = me > 21 ? 0 : natural ? g.stake * 2.5 : d > 21 || me > d ? g.stake * 2 : me === d ? g.stake : 0;
   p.money = r2(p.money + back);
   const net = r2(back - g.stake);
-  mood(p, net, g.stake);
+  mood(w, net, g.stake);
   p.bj = null;
   const head = `Sen: ${cardsText(g.me)}. Krupiye: ${cardsText(g.dealer)}. `;
   return head + (me > 21 ? `Battın; ${tl(g.stake)} gitti.` : natural ? `Blackjack! ${tl(net)} kazandın.` : net > 0 ? `Kazandın: ${tl(net)}.` : net === 0 ? "Berabere; paran geri geldi." : `Krupiye aldı; ${tl(g.stake)} gitti.`);
@@ -178,7 +182,7 @@ export function poker(w: World, act: string, amount: number): string {
     back = cmp > 0 ? r2(pot * 0.95) : cmp === 0 ? r2((pot * 0.95) / 2) : 0,
     net = r2(back - g.ante);
   p.money = r2(p.money + back);
-  mood(p, net, g.ante);
+  mood(w, net, g.ante);
   const text = `Elin: ${g.hand.map(cardName).join(" ")} — ${handName(g.hand)}. ${shown.join(", ")}. `;
   p.poker = null;
   return text + (cmp > 0 ? `Pot senin: ${tl(net)} kazandın.` : cmp === 0 ? "Pot bölüşüldü." : `Kaybettin; ${tl(g.ante)} gitti.`);
@@ -220,9 +224,7 @@ export function betHorse(w: World, race: number, horse: number, amount: number):
 /** Run any race whose post time has come and pay the tickets on it. */
 export function gambleMinute(w: World, m: number): void {
   const p = w.player;
-  // the itch of the habit when the tables are far
   const habit = p.body.dep.kumar ?? 0;
-  if (habit >= 30) bump(p, "moral", -0.00008 * habit);
   if (habit > 0 && todOf(m) === 0) p.body.dep.kumar = Math.max(0, habit - 0.8);
   const r = RACE_TIMES.indexOf(todOf(m));
   if (r < 0 || !p.bets.some((b) => b.day === dayOf(m) && b.race === r)) {
@@ -250,6 +252,6 @@ export function gambleMinute(w: World, m: number): void {
   back = r2(back);
   // winnings wait in the pocket: the ticket is cashed on the spot in this game
   p.money = r2(p.money + back);
-  mood(p, r2(back - staked), staked);
+  mood(w, r2(back - staked), staked);
   w.toast = { text: `${r + 1}. koşuyu ${card.horses[winner].name} kazandı. ${back > 0 ? `Biletin tuttu: ${tl(back)}.` : `Biletin yattı; ${tl(staked)} gitti.`}`, tick: w.tick };
 }

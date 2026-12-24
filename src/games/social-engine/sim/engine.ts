@@ -54,6 +54,7 @@ import { witnessMinute } from "./witness.ts";
 import { jailMinute } from "./jail.ts";
 import { shadeMinute } from "./shade.ts";
 import { besideTick, nizamMinute } from "./nizam.ts";
+import { habitMinute } from "./habit.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -144,6 +145,7 @@ function minute(w: World): void {
   jailMinute(w, m);
   shadeMinute(w, m);
   nizamMinute(w, m);
+  habitMinute(w, m);
   witnessMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
@@ -189,6 +191,7 @@ export function paperMinute(w: World, m: number): void {
   jailMinute(w, m);
   shadeMinute(w, m);
   nizamMinute(w, m);
+  habitMinute(w, m);
   witnessMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);

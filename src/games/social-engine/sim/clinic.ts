@@ -17,6 +17,7 @@ import { fromPurse } from "./estate.ts";
 import { text } from "./phone.ts";
 import { bump } from "./stats.ts";
 import { hold } from "./vice.ts";
+import { clinicDoor, tellDoctor } from "./habit.ts";
 import { dress } from "./wear.ts";
 import { able } from "./purse.ts";
 
@@ -309,6 +310,7 @@ export function clinicView(w: World): Sheet {
         actions: [
           { id: "muayene", label: "Bir baktır · kırk dakika", ...(dayOf(m) - (c.f.muayene ?? -99) < 7 ? { off: "Daha geçen gün baktı." } : {}) },
           ...known.map((q) => ({ id: `kontrol:${q.k}`, label: `Kontrol: ${ILLS[q.k as Ill].name.toLocaleLowerCase("tr")} · kırk dakika`, ...(m - q.seen < 45 * DAY ? { off: `${dateText(q.seen + EVERY * DAY, false)} günü gel.` } : {}) })),
+          ...clinicDoor(w),
           { id: "yillik", label: "Baştan aşağı, yılda bir · iki saat", ...(c.check && m - c.check < 330 * DAY ? { off: "Bu yılki yapıldı." } : {}) },
           ...known.filter((q) => !q.pill).map((q) => ({ id: `ilac:${q.k}`, label: `İlaca yeniden başla · ayda ${tl(ILLS[q.k as Ill].pill)}`, ...(able(p, "ilaç") < ILLS[q.k as Ill].pill ? { off: "Yetmiyor." } : {}) })),
         ],
@@ -343,6 +345,7 @@ export function clinicAct(w: World, id: string): string {
   const view = clinicView(w).groups.flatMap((g) => g.actions).find((q) => q.id === id);
   if (!view) return "Bugünlük bu kadar.";
   if (view.off) return view.off;
+  if (id === "huy") return sit(w, 30, tellDoctor(w));
   const pick = (l: string[]): string => l[Math.floor(hash(w.seed, day, 4401) * l.length)],
     [verb, k] = id.split(":"),
     q = illOf(c, k);

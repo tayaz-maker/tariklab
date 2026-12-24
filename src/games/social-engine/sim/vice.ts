@@ -1,11 +1,13 @@
 import type { Body, Law, Player, World } from "../core/types.ts";
-import { rnd } from "../core/rng.ts";
+import { rnd, rnd2 } from "../core/rng.ts";
 import { DAY, dateText, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { venueAt } from "../world/map.ts";
 import { WEARY_DAYS, bump } from "./stats.ts";
 import { crave, hook, payRate, room } from "./rpg.ts";
 import { drugPrice } from "./winter.ts";
+import { HUYLAR, karisim } from "../world/habits.ts";
+import { inCare, used } from "./habit.ts";
 
 // Drink, smoke and the harder things, with what they give and what they take. Nothing here is
 // a manual: amounts are "a glass", "a line", "a packet", and effects are the game's own
@@ -44,13 +46,52 @@ export const STUFF: Record<string, Stuff> = {
   amfetamin: { label: "Amfetamin", price: 35, uses: 1, shop: "torbaci", illegal: true, verb: "Kullan", mins: 360, dep: 5, onset: DAY, od: 0.008 },
   kokain: { label: "Kokain", price: 350, uses: 4, shop: "torbaci", illegal: true, verb: "Kullan", mins: 45, dep: 6, onset: DAY, od: 0.012 },
   eroin: { label: "Eroin", price: 80, uses: 2, shop: "torbaci", illegal: true, verb: "Kullan", mins: 240, dep: 14, onset: 10 * 60, od: 0.03 },
+  // the rest of what has a name on that street (sim/habit.ts)
+  bonzai: { label: "Bonzai", price: 20, uses: 2, shop: "torbaci", illegal: true, verb: "Kullan", mins: 90, dep: 6, onset: 6 * 60, od: 0.022 },
+  buz: { label: "Metamfetamin", price: 110, uses: 2, shop: "torbaci", illegal: true, verb: "Kullan", mins: 720, dep: 9, onset: 12 * 60, od: 0.014 },
+  ekstazi: { label: "Ekstazi", price: 40, uses: 1, shop: "torbaci", illegal: true, verb: "Kullan", mins: 240, dep: 3, onset: 30 * 60, od: 0.01 },
+  ketamin: { label: "Ketamin", price: 90, uses: 2, shop: "torbaci", illegal: true, verb: "Kullan", mins: 60, dep: 4.5, onset: DAY, od: 0.01 },
+  sakin: { label: "Yeşil reçeteli sakinleştirici", price: 45, uses: 3, shop: "torbaci", illegal: true, verb: "Kullan", mins: 360, dep: 5, onset: DAY, od: 0.006 },
+  kapsul: { label: "Ağrı kapsülü", price: 30, uses: 3, shop: "torbaci", illegal: true, verb: "Kullan", mins: 300, dep: 4, onset: DAY, od: 0.004 },
   bicak: { label: "Sustalı", price: 45, uses: 1, shop: "silah", weapon: 1 },
   levye: { label: "Levye", price: 60, uses: 1, shop: "silah" },
   tabanca: { label: "Kaçak tabanca", price: 1900, uses: 1, shop: "silah", illegal: true, weapon: 3 },
   ruhsatli: { label: "Ruhsatlı tabanca", price: 3400, uses: 1, shop: "av", weapon: 3 },
 };
 /** Substances that count as alcohol for dependence. */
-const drink = (id: string): string => (STUFF[id].alkol ? "alkol" : id);
+export const drink = (id: string): string => (STUFF[id].alkol ? "alkol" : id);
+/** What is taken for what it does to a head, and is against the law: the order in which they are named. */
+export const DRUGS = ["esrar", "bonzai", "amfetamin", "buz", "kokain", "ekstazi", "ketamin", "eroin", "sakin", "kapsul"];
+/** How the days without it go: hours since the last time, and how hard they are then (0–1). A calendar of its own for each of them. */
+export const YOKS: Record<string, [number, number][]> = {
+  alkol: [[10, 0], [24, 0.6], [48, 1], [72, 1], [120, 0.45], [168, 0.12], [240, 0]],
+  sigara: [[3, 0], [24, 0.8], [72, 1], [168, 0.5], [504, 0.12], [720, 0]],
+  esrar: [[24, 0], [48, 0.9], [144, 1], [240, 0.45], [504, 0.2], [560, 0]],
+  bonzai: [[5, 0], [24, 1], [72, 0.7], [168, 0.15], [240, 0]],
+  amfetamin: [[18, 0], [32, 1], [96, 0.75], [168, 0.25], [240, 0]],
+  buz: [[12, 0], [28, 1], [120, 0.7], [168, 0.4], [504, 0.2], [840, 0]],
+  kokain: [[6, 0], [24, 1], [96, 0.5], [336, 0.25], [672, 0]],
+  ekstazi: [[30, 0], [48, 1], [96, 0.9], [168, 0.2], [200, 0]],
+  ketamin: [[24, 0], [48, 1], [168, 0.7], [336, 0.2], [400, 0]],
+  eroin: [[8, 0], [24, 0.65], [48, 1], [72, 1], [120, 0.5], [240, 0.08], [300, 0]],
+  sakin: [[24, 0], [96, 0.75], [168, 1], [336, 1], [504, 0.5], [960, 0.12], [1200, 0]],
+  kapsul: [[20, 0], [60, 1], [120, 0.7], [168, 0.3], [240, 0]],
+  kumar: [[24, 0], [48, 0.85], [168, 0.7], [336, 0.35], [504, 0.12], [600, 0]],
+};
+/** How hard it is just now to be without it, 0–1. */
+export function without(key: string, m: number, last: number): number {
+  const l = YOKS[key],
+    h = (m - last) / 60;
+  if (!l || h <= l[0][0]) return 0;
+  for (let i = 1; i < l.length; i++) if (h < l[i][0]) return l[i - 1][1] + ((l[i][1] - l[i - 1][1]) * (h - l[i - 1][0])) / (l[i][0] - l[i - 1][0]);
+  return 0;
+}
+/** What each of them is called when there is little room, and how it looks from inside. */
+export const CALL: Record<string, string> = { alkol: "içki", sigara: "sigara", esrar: "esrar", bonzai: "bonzai", amfetamin: "amfetamin", buz: "metamfetamin", kokain: "kokain", ekstazi: "ekstazi", ketamin: "ketamin", eroin: "eroin", sakin: "sakinleştirici", kapsul: "ağrı kapsülü", kumar: "bahis" };
+const FEEL: Record<string, string> = {
+  esrar: "kafan dumanlı", bonzai: "nerede olduğundan emin değilsin", amfetamin: "gözün açık, çenen düşük", buz: "gözün kapanmıyor, herkes sana bakıyor", kokain: "kendini dev gibi hissediyorsun", ekstazi: "herkesi seviyorsun, yanıyorsun", ketamin: "elin uzakta",
+  eroin: "her şey pamuk gibi", sakin: "bir sisin içindesin", kapsul: "ayakların yere basmıyor",
+};
 
 export const has = (p: Player, id: string): number => p.inv[id] ?? 0;
 export const armed = (p: Player): number => Math.max(has(p, "tabanca") || has(p, "ruhsatli") ? 3 : 0, has(p, "bicak") ? 1 : 0);
@@ -64,17 +105,19 @@ export function drunkWord(a: number): string {
 }
 /** Dependence strong enough to bite, and gone without for long enough to feel it. */
 export function withdrawal(p: Player, key: string, m: number): number {
-  const d = p.body.dep[key] ?? 0,
-    onset = key === "alkol" ? 2 * DAY : (STUFF[key]?.onset ?? DAY);
-  return d >= 25 && m - (p.body.last[key] ?? -1e9) > onset ? d : 0;
+  const d = p.body.dep[key] ?? 0;
+  // whoever is looked after by a doctor has about a third of it to bear
+  return d < 25 ? 0 : d * without(key, m, p.body.last[key] ?? -1e9) * (p.huy?.tedavi && p.huy.tedavi.k !== "randevu" ? 0.35 : 1);
 }
 /** One line for the HUD about the state the player is in. */
 export function bodyLine(p: Player, m: number): string {
   const parts: string[] = [];
   const dw = drunkWord(p.body.alkol);
   if (dw) parts.push(dw);
-  for (const k of ["esrar", "amfetamin", "kokain", "eroin"]) if (isHigh(p, k)) parts.push({ esrar: "kafan dumanlı", amfetamin: "gözün açık, çenen düşük", kokain: "kendini dev gibi hissediyorsun", eroin: "her şey pamuk gibi" }[k]!);
-  for (const k of ["eroin", "kokain", "amfetamin", "alkol", "sigara", "esrar"]) if (withdrawal(p, k, m)) parts.push(`${{ eroin: "eroin", kokain: "kokain", amfetamin: "hap", alkol: "içki", sigara: "sigara", esrar: "esrar" }[k]} krizi`);
+  for (const k of DRUGS) if (isHigh(p, k)) parts.push(FEEL[k]);
+  for (const k of ["eroin", "sakin", "alkol", "buz", "kokain", "bonzai", "amfetamin", "ketamin", "kapsul", "ekstazi", "esrar", "sigara", "kumar"]) if (withdrawal(p, k, m) >= 12) parts.push(`${CALL[k]} krizi`);
+  const istek = p.huy?.istek ?? 0;
+  if (istek >= 50) parts.push(istek >= 75 ? "içinden biri hiç susmuyor" : "içinden biri konuşuyor");
   if (p.body.ill) parts.push("ateşin var");
   if ((p.body.flu ?? 0) > m) parts.push(p.body.fluMed ? "gripsin, ilaç alıyorsun" : "gripsin");
   if (p.done.restDay !== undefined && Math.floor(m / DAY) - p.done.restDay >= WEARY_DAYS) parts.push("bezgin; soluklanmaya ihtiyacın var");
@@ -97,74 +140,89 @@ export function buyStuff(w: World, id: string, shop: string): string {
   return `${s.label} aldın, ${tl(price)} ödedin.`;
 }
 
-/** Use one unit of something carried. Returns what happened, in the game's own words. */
-export function consume(w: World, id: string): string {
+/** What one use does there and then: spirits, strength, hunger, health. */
+const NOW: Record<string, [number, number, number, number]> = {
+  esrar: [6, -8, 12, 0], bonzai: [3, -14, 5, -2.2], amfetamin: [5, 45, -25, -1.2], buz: [9, 55, -35, -2.4], kokain: [14, 30, 0, -1.5], ekstazi: [13, 14, -12, -1.4], ketamin: [5, -14, 0, -1.1], eroin: [22, -25, 0, -2.5], sakin: [6, -16, 0, -0.5], kapsul: [4, -10, 3, -0.5],
+};
+/** What is left when it has worn off: spirits and strength. */
+const AFTER: Record<string, [number, number]> = { esrar: [-1, 0], bonzai: [-9, -18], amfetamin: [-9, -40], buz: [-14, -48], kokain: [-12, -15], ekstazi: [-5, -22], ketamin: [-6, -10], eroin: [-8, 0], sakin: [-3, -6], kapsul: [-2, -4] };
+/** How often it goes wrong in the head, and what that takes: spirits, health. */
+const BAD: Record<string, [number, number, number]> = { esrar: [0.12, -9, 0], bonzai: [0.3, -14, -6], buz: [0.16, -9, 0], ekstazi: [0.12, -8, -5], ketamin: [0.18, -8, -3] };
+/** Those that were on this street before the others came: their luck stays on the first dice. */
+const OLD = new Set(["esrar", "amfetamin", "kokain", "eroin"]);
+/** Whatever is still going on besides, and what the two do to each other: the worst of it. */
+function mixed(p: Player, key: string): { x: number; text: string } | null {
+  let worst: { x: number; text: string } | null = null;
+  for (const k of ["alkol", ...DRUGS]) {
+    if (k === key || !(k === "alkol" ? p.body.alkol >= 25 : isHigh(p, k))) continue;
+    const c = karisim(HUYLAR[key].kin, HUYLAR[k].kin);
+    if (c && c.x > (worst?.x ?? 1)) worst = c;
+  }
+  return worst;
+}
+/** Use one unit of something carried. Returns what happened, in the game's own words. `sat`: it does not matter whether one is sitting down. */
+export function consume(w: World, id: string, sat = false): string {
   const p = w.player,
     s = STUFF[id],
     b = p.body,
     m = minuteOf(w);
   if (!s || !s.verb) return "Bu kullanılacak bir şey değil.";
   if (!has(p, id)) return "Yanında yok.";
-  if (p.seat && id !== "sigara" && !s.alkol) return "Önce ayağa kalk.";
+  if (p.seat && id !== "sigara" && !s.alkol && !sat) return "Önce ayağa kalk.";
   if (--p.inv[id] <= 0) delete p.inv[id];
   const key = drink(id),
-    wd = withdrawal(p, key, m),
-    tol = 1 - Math.min(0.6, (b.dep[key] ?? 0) / 160); // the more used to it, the less it gives
-  b.dep[key] = Math.min(100, (b.dep[key] ?? 0) + (s.dep ?? 0) * hook(p));
+    was = b.dep[key] ?? 0,
+    wd = withdrawal(p, key, m) >= 8,
+    gone = m - (b.last[key] ?? m),
+    tol = 1 - Math.min(0.6, was / 160), // the more used to it, the less it gives
+    roll = OLD.has(id) || s.alkol || id === "sigara" ? rnd : rnd2;
+  b.dep[key] = Math.min(100, was + (s.dep ?? 0) * hook(p) * (1 - was / 112));
   b.last[key] = m;
-  // stacking on top of itself, on drink or on a weak body is what kills
-  if (s.od) {
-    const risk = s.od * (isHigh(p, id) ? 4 : 1) * (b.alkol >= 50 ? 2 : 1) * (id === "eroin" && isHigh(p, "kokain") ? 3 : 1) * (p.stats.saglik < 35 ? 2 : 1);
-    if (rnd(w) < risk) return overdose(w, id);
+  used(w, key);
+  const mix = mixed(p, key),
+    od = s.od ?? (mix && mix.x >= 3 ? 0.004 : 0);
+  // stacking on top of itself, on something else or on a weak body is what kills; and going back to what a body was once used to
+  if (od) {
+    // a body that is used to it bears it, for as long as it is used to it
+    const back = key === "eroin" && gone > 4 * DAY && (p.huy?.k.eroin?.top ?? was) >= 40;
+    if (roll(w) < od * (isHigh(p, id) ? 4 : 1) * (mix?.x ?? 1) * (p.stats.saglik < 35 ? 2 : 1) * (back ? 5 : 1 - Math.min(0.72, was / 125))) return overdose(w, id);
   }
   if (s.mins) b.high[id] = Math.max(b.high[id] ?? 0, s.mins);
+  const tail = mix ? ` ${mix.text}` : "";
   if (s.alkol) {
     b.alkol = Math.min(100, b.alkol + s.alkol);
     bump(p, "moral", 2.5 * tol);
     if (b.alkol < 60) bump(p, "sosyallik", 0.2);
     p.done.drank = (p.done.drank ?? 0) + 1;
-    return b.alkol >= 75 ? "Dünya dönüyor. Bu kadarı fazla." : b.alkol >= 50 ? "Kafan iyice güzelleşti; adımların dolaşıyor." : "İçin ısındı.";
+    return (b.alkol >= 75 ? "Dünya dönüyor. Bu kadarı fazla." : b.alkol >= 50 ? "Kafan iyice güzelleşti; adımların dolaşıyor." : tell(w, "alkol")) + tail;
   }
   if (id === "sigara") {
     bump(p, "moral", wd ? 3 : 0.6 * tol);
     bump(p, "saglik", -0.06);
-    return wd ? "Derin bir nefes; kriz geçti." : "Bir dal yaktın.";
+    return wd ? "Derin bir nefes; kriz geçti." : tell(w, "sigara");
   }
   p.done.used = (p.done.used ?? 0) + 1;
-  if (id === "esrar") {
-    bump(p, "moral", 6 * tol);
-    p.hunger = Math.min(100, p.hunger + 12);
-    p.energy = Math.max(0, p.energy - 8);
-    if (rnd(w) < 0.12) {
-      bump(p, "moral", -9);
-      return "Kafan güzel olacaktı; içine bir kuşku düştü, herkes sana bakıyor gibi.";
-    }
-    return "Omuzların gevşedi, her şey biraz yavaşladı. Karnın acıktı.";
+  const [mor, str, hun, hea] = NOW[id],
+    bad = BAD[id];
+  bump(p, "moral", id === "eroin" && wd ? 14 : mor * tol);
+  p.energy = Math.max(0, Math.min(100, p.energy + (str > 0 ? str * tol : str)));
+  p.hunger = Math.max(0, Math.min(100, p.hunger + hun));
+  if (hea) bump(p, "saglik", hea);
+  if (bad && roll(w) < bad[0] * (mix ? 1.6 : 1)) {
+    bump(p, "moral", bad[1]);
+    bump(p, "saglik", bad[2]);
+    if (id === "ketamin") p.money = r2(p.money * 0.88);
+    return (HUYLAR[id].kotu ?? tell(w, id)) + tail;
   }
-  if (id === "amfetamin") {
-    p.energy = Math.min(100, p.energy + 45 * tol);
-    p.hunger = Math.max(0, p.hunger - 25);
-    bump(p, "moral", 5 * tol);
-    bump(p, "saglik", -1.2);
-    return "Gözün açıldı, çenen düştü. Bu gece uyku yok.";
-  }
-  if (id === "kokain") {
-    p.energy = Math.min(100, p.energy + 30 * tol);
-    bump(p, "moral", 14 * tol);
-    bump(p, "saglik", -1.5);
-    return "Kırk beş dakikalığına dünyanın hâkimisin.";
-  }
-  // eroin
-  bump(p, "moral", wd ? 30 : 22 * tol);
-  p.energy = Math.max(0, p.energy - 25);
-  bump(p, "saglik", -2.5);
-  return wd ? "Kriz bir anda sustu. Bedeli sonra." : "Sıcak bir battaniye gibi sardı. Hiçbir şeyin önemi kalmadı.";
+  return (wd ? "Kriz bir anda sustu. Bedeli sonra." : tell(w, id)) + tail;
 }
+/** What it was like: never the same twice running. */
+const tell = (w: World, key: string): string => HUYLAR[key].an[((w.player.huy?.k[key]?.n ?? 0) + (w.player.huy?.k[key]?.since ?? 0)) % HUYLAR[key].an.length];
 
 function overdose(w: World, id: string): string {
   const p = w.player,
     m = minuteOf(w);
-  bump(p, "saglik", id === "eroin" ? -32 : -22);
+  bump(p, "saglik", id === "eroin" || id === "bonzai" ? -32 : -22);
   bump(p, "moral", -15);
   if (p.stats.saglik <= 4) {
     w.over = `${dateText(m)} gecesi aşırı dozdan hayatını kaybetti.`;
@@ -172,6 +230,7 @@ function overdose(w: World, id: string): string {
   }
   p.body.high = {};
   hold(w, "hastane", 2 * DAY);
+  if (p.huy) p.huy.f.od = 1; // somebody will want a word when the eyes are open again
   w.feed.push({ m, text: `${p.name} gece ambulansla hastaneye kaldırılmış.` });
   bump(p, "itibar", -3);
   return "Göğsün sıkıştı, yere yığıldın. Gözünü hastanede açacaksın.";
@@ -203,7 +262,15 @@ export function bust(w: World, when: string): string {
   const p = w.player,
     m = minuteOf(w),
     gun = has(p, "tabanca") > 0,
-    drugs = ["esrar", "amfetamin", "kokain", "eroin"].some((k) => has(p, k) > 0);
+    // what was written on one's own name by a doctor is nobody's business
+    drugs = DRUGS.some((k) => has(p, k) > 0 && !(k === "sakin" && (p.huy?.f.recete ?? 0) > m));
+  // whoever has asked for help before the law did is not punished for needing it
+  if (drugs && !gun && inCare(p)) {
+    for (const k of DRUGS) delete p.inv[k];
+    bump(p, "moral", -5);
+    hold(w, "nezaret", 180);
+    return `Polis ${when} bastı. Üstündekilere el kondu. Memur telefonla sordu, kâğıda baktı: tedavidesin. "Doktorun bekliyormuş," dedi. Üç saat sonra dışarıdaydın.`;
+  }
   for (const k in p.inv) if (STUFF[k]?.illegal) delete p.inv[k];
   p.law.sabika++;
   const repeat = p.law.denetim > m || p.law.sabika > 1;
@@ -219,6 +286,9 @@ export function bust(w: World, when: string): string {
   return `Polis ${when} bastı. Üstündekilere el kondu; ${days} gün ${days > 1 ? "içeridesin" : "nezarettesin"}${drugs ? ", bir yıl denetimli serbestlik aldın" : ""}.`;
 }
 
+const DOWN: Record<string, string> = { kokain: "Etki geçti. Yerinde kocaman bir boşluk var.", amfetamin: "Hap bıraktı; vücudun kurşun gibi.", buz: "Gözün hâlâ açık; arkasında kimse yok.", bonzai: "Yer yine yerinde. Sen de; ne kadar olduğunu bilmiyorsun.", ketamin: "Elin geri geldi. Üşümüş." };
+/** How much harder the days without it are than those without a cigarette. */
+const HARD: Record<string, number> = { eroin: 3, sakin: 1.7, buz: 1.7, alkol: 1.2, kokain: 1.4, amfetamin: 1.4, bonzai: 1.4, kapsul: 1, ekstazi: 1, ketamin: 0.9, kumar: 0.8 };
 /** The body's own clock, once a game minute. */
 export function viceMinute(w: World, m: number): void {
   const p = w.player,
@@ -247,30 +317,24 @@ export function viceMinute(w: World, m: number): void {
     if (--b.high[k] > 0) continue;
     delete b.high[k];
     // what goes up comes down
-    if (k === "kokain") {
-      bump(p, "moral", -12);
-      p.energy = Math.max(0, p.energy - 15);
-      if (!away) w.toast = { text: "Etki geçti. Yerinde kocaman bir boşluk var.", tick: w.tick };
-    } else if (k === "amfetamin") {
-      bump(p, "moral", -9);
-      p.energy = Math.max(0, p.energy - 40);
-      if (!away) w.toast = { text: "Hap bıraktı; vücudun kurşun gibi.", tick: w.tick };
-    } else if (k === "eroin") bump(p, "moral", -8);
-    else if (k === "esrar") bump(p, "moral", -1);
+    const [mor, str] = AFTER[k] ?? [0, 0];
+    bump(p, "moral", mor);
+    if (str) p.energy = Math.max(0, p.energy + str);
+    if (!away && DOWN[k]) w.toast = { text: DOWN[k], tick: w.tick };
   }
   if (isHigh(p, "esrar")) p.energy = Math.max(0, p.energy - 0.01);
-  if (isHigh(p, "amfetamin")) p.hunger = Math.max(0, p.hunger - 0.04);
+  if (isHigh(p, "amfetamin") || isHigh(p, "buz")) p.hunger = Math.max(0, p.hunger - 0.04);
   // withdrawal: the worse the habit, the worse the days without
   for (const k in b.dep) {
     const d = withdrawal(p, k, m);
     if (d) {
-      const hard = (k === "eroin" ? 3 : k === "alkol" || k === "kokain" || k === "amfetamin" ? 1.4 : 0.5) * crave(p);
+      const hard = (HARD[k] ?? 0.5) * crave(p);
       bump(p, "moral", -0.00016 * d * hard);
-      if (k === "eroin" || k === "alkol") bump(p, "saglik", -0.00004 * d * hard);
+      if (k === "eroin" || k === "alkol" || k === "sakin") bump(p, "saglik", -0.000025 * d * hard);
       p.energy = Math.max(0, p.energy - 0.00012 * d * hard);
     }
     // staying off it slowly loosens its grip
-    if (m - (b.last[k] ?? 0) > (k === "alkol" ? 2 * DAY : (STUFF[k]?.onset ?? DAY)) && todOf(m) === 0) {
+    if (k !== "kumar" && m - (b.last[k] ?? 0) > (k === "alkol" ? 2 * DAY : Math.max(DAY, STUFF[k]?.onset ?? DAY)) && todOf(m) === 0) {
       b.dep[k] = Math.max(0, b.dep[k] - (k === "eroin" ? 1.2 : 2) / hook(p));
       if (b.dep[k] <= 0) delete b.dep[k];
     }

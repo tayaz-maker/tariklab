@@ -35,7 +35,7 @@ export function endPage(w: World, sum: (left: number) => string): string {
     ${list.length ? `<h3>Anahtar kimde</h3><div class="mirascilar">${list.map((q) => `<button data-heir="kim:${q.i}">${kidPic(kidLook(kidAt(w, `cocuk${q.i}`)!, minuteOf(w)))}<span><b>${esc(q.name)} ile sürdür</b><small>${q.age} yaşında, ${esc(q.what)}${q.wait ? ` · ${q.wait} yıl sonra, on sekizinde` : ""}</small></span></button>`).join("")}</div>` : ""}
     ${epilogue(p).map(([name, text]) => `<p class="epi"><b>${esc(name)}</b> ${esc(text)}</p>`).join("")}
     ${line.length ? `<h3>Ondan öncekiler</h3>${rows(line.map(([a, b]) => row(a, b)))}` : ""}
-    ${/aşırı doz/.test(w.over ?? "") ? `<p class="note">Bu bir oyun. Gerçek hayatta yardım var ve işe yarıyor: acil durumda <b>112</b>, danışmak için <b>115 YEDAM</b> (Yeşilay).</p>` : ""}
+    ${/aşırı doz/.test(w.over ?? "") ? `<p class="note">Bu bir oyun. Gerçek hayatta yardım var ve işe yarıyor: acil durumda <b>112</b>, danışmak için <b>115 YEDAM</b> (Yeşilay) ve <b>191</b>.</p>` : ""}
     <div class="menu"><button ${list.length ? "" : `class="primary" `}data-a="share">${icon("paylas", 1.25)} Bu ömrü paylaş</button><button data-a="quit">Ana menü</button></div></div>`;
 }
 /** The long table and the short paper. */

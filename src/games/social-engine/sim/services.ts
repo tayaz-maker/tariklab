@@ -20,6 +20,7 @@ import { childView, doWith, type Doing } from "./child.ts";
 import { clinicAct, clinicView } from "./clinic.ts";
 import { CAPER, buyKit, kitFor, tableAct, tableView } from "./caper.ts";
 import { SHADE, shadeAct, shadeView } from "./shade.ts";
+import { HABIT, habitAct, habitView } from "./habit.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -28,7 +29,7 @@ import { SHADE, shadeAct, shadeView } from "./shade.ts";
 const MONEY = new Set(["atm", "banka", "kuyumcu"]);
 const CRIME = new Set(["suc", "avukat", "karakol"]);
 /** Which counter a counter's "back" button returns to. */
-export const PARENT: Record<string, string> = { masa: "suc", kutu: "suc", rehin: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
+export const PARENT: Record<string, string> = { huy: "canta", masa: "suc", kutu: "suc", rehin: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
 
 export function serviceView(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
@@ -40,6 +41,7 @@ export function serviceView(w: World, id: string): View {
   if (ROAD.has(id)) return roadView(w, id);
   if (CAPER.has(id)) return tableView(w);
   if (SHADE.has(id)) return shadeView(w, id);
+  if (HABIT.has(id)) return habitView(w);
   if (GARAGE.has(id)) return withKit(w, id, garageView(w, id));
   if (id === "kose") {
     const v = cornerView(w);
@@ -76,6 +78,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (action.startsWith("alet:")) return kitFor(w, id).some((a) => a.id === action) ? buyKit(w, action.slice(5)) : "";
   if (CAPER.has(id)) return tableAct(w, action);
   if (SHADE.has(id)) return shadeAct(w, id, action);
+  if (HABIT.has(id)) return habitAct(w, action);
   if (GARAGE.has(id)) return garageAct(w, id, action);
   if (id === "kose") return (allHere() ? cornerMoreAct(w, action) : null) ?? cornerAct(w, action);
   if (id === "saglik") return clinicAct(w, action);

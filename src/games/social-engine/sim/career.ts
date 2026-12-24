@@ -41,6 +41,7 @@ import { isHoliday } from "../core/season.ts";
 import { caperAct, caperView } from "./caper.ts";
 import { wardAct, wardView } from "./jail.ts";
 import { nizamAct, nizamOwn, nizamView } from "./nizam.ts";
+import { huyAct, huyCalm, huyOwn, huyView } from "./habit.ts";
 
 export const emptyCareer = (): Career => ({ job: null, at: null, next: 0, seek: null, exp: {}, days: 0, first: 0, past: [], dole: null, pension: 0, f: {} });
 
@@ -367,6 +368,7 @@ export function momentView(w: World): View | null {
   if (at.k === "isbasi") return caperView(w);
   if (at.k === "icerde") return wardView(w);
   if (at.k === "nizam") return nizamView(w);
+  if (at.k === "huy") return huyView(w);
   if (at.k === "sinav") return examView(w);
   if (at.k === "asker") return serviceView(w);
   if (at.k === "dukkan") return shopView(w);
@@ -419,20 +421,21 @@ export const ownToAnswer = (at: NonNullable<Career["at"]>): boolean => {
   if (at.k === "takvim") return ownDay(at.id);
   if (at.k === "isbasi") return true;
   if (at.k === "nizam") return nizamOwn(at);
+  if (at.k === "huy") return huyOwn(at);
   return at.k === "aile" && (at.id === "dugun" || at.id === "sir" || ((at.id === "cocuk" || at.id === "beden" || at.id === "mahalle" || at.id === "son" || at.id === "yas") && (OWN.has(l[0]) || (at.id === "cocuk" && OWN.has(l[1])))));
 };
 export function quietWay(w: World): string {
   const v = momentView(w);
-  return v ? ((v.k === "takvim" ? calmDay(w) : v.k === "isbasi" ? (v.ways.some((q) => q.id === "cik") ? "cik" : null) : null) ?? (v.ways.find((q) => !q.check && !q.far) ?? v.ways[v.ways.length - 1]).id) : "";
+  return v ? ((v.k === "takvim" ? calmDay(w) : v.k === "isbasi" ? (v.ways.some((q) => q.id === "cik") ? "cik" : null) : v.k === "huy" ? huyCalm(w) : null) ?? (v.ways.find((q) => !q.check && !q.far) ?? v.ways[v.ways.length - 1]).id) : "";
 }
 /** The way that suits the player best: a roll that will most likely come off, or else the quiet one. */
 export function bestWay(w: World): string {
   const v = momentView(w);
   if (!v) return "";
   const c = w.player.career.at!,
-    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" || c.k === "aile" || c.k === "para" || c.k === "takvim" || c.k === "nizam" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
+    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" || c.k === "aile" || c.k === "para" || c.k === "takvim" || c.k === "nizam" || c.k === "huy" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
   if (v.k === "terfi") return v.ways.filter((q) => q.check).sort((a, b) => b.chance! - a.chance!)[0].id;
-  const calm = v.k === "takvim" ? calmDay(w) : null;
+  const calm = v.k === "takvim" ? calmDay(w) : v.k === "huy" ? huyCalm(w) : null;
   if (calm) return calm;
   return (sure ?? v.ways.find((q) => !q.check && !q.far) ?? v.ways.find((q) => !q.check) ?? v.ways[0]).id;
 }
@@ -473,6 +476,7 @@ export function momentAct(w: World, id: string): string {
   const cast = o.check ? `🎲 ${ATTR_LABELS[o.check[0]][0]}: ${ok ? "tuttu" : "tutmadı"}. ` : "";
   if (at.k === "icerde") return cast + wardAct(w, id, ok);
   if (at.k === "nizam") return cast + nizamAct(w, id, ok);
+  if (at.k === "huy") return cast + huyAct(w, id, ok);
   if (at.k === "sinav") return cast + examAct(w, id, ok);
   if (at.k === "asker") return cast + serviceAct(w, id, ok);
   if (at.k === "dukkan") return cast + shopAct(w, id, ok);

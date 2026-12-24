@@ -727,12 +727,19 @@ test("drink and drugs give what they give and take what they take", () => {
   p.body.high = {};
   assert.equal(withdrawal(p, "eroin", minuteOf(w)), 0, "not yet");
   const clean = p.stats.moral;
-  stepMany(w, 30 * 60 * TPM);
+  // an evening that nobody answers goes the way the last ones went (sim/habit.ts): here every evening of it is turned away
+  const off = (minutes: number): void => {
+    for (let i = 0; i < minutes; i++) {
+      stepMany(w, TPM);
+      if (p.career.at?.k === "huy") p.career.at = null;
+    }
+  };
+  off(30 * 60);
   assert.ok(withdrawal(p, "eroin", minuteOf(w)) > 0);
   assert.match(bodyLine(p, minuteOf(w)), /eroin krizi/);
   assert.ok(p.stats.moral < clean - 3, "withdrawal eats morale");
   // weeks off it loosen the grip
-  stepMany(w, 20 * DAY * TPM);
+  off(20 * DAY);
   assert.ok((p.body.dep.eroin ?? 0) < 40);
 
   // stacking on a weak body ends in a ward or a grave, never in nothing

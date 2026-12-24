@@ -409,7 +409,7 @@ export type Career = {
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
    *  (sim/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "nizam"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "nizam" | "huy"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -575,6 +575,8 @@ export type Player = {
   isler?: Capers;
   /** What a name brings with it (sim/nizam.ts). */
   nizam?: Nizam;
+  /** What has a hold on one, and what one does about it (sim/habit.ts). */
+  huy?: Habit;
   /** A door on the hill to put vehicles behind, paid until this minute (sim/garage.ts). */
   garaj?: { until: number } | null;
   yil?: YearBook;
@@ -950,6 +952,26 @@ export type Nizam = {
   orgut?: { by: string; rung: number; m: number; guven: number; n: number; next: number; had: string[] } | null;
   temiz?: { m0: number; n: number; next: number; by: string; ch: number } | null;
   yan?: { id: string; until: number; m0: number; said: number; iz: number[]; ch: number; gig: number } | null;
+  f: Record<string, number>;
+};
+/** What has a hold on one (sim/habit.ts), by the keys of `body.dep`: how often it was in all and since when, how deep it ever went, the days of the
+ *  last month on which it was given in to, since when it has been put down (0: it has not), and the last day it was slipped back into.
+ *  `istek`: how much one wants it now, 0–100, and `kim`: which of them it is that speaks. `cevap`: the excuses one has learnt an answer to; `gece`: nights
+ *  held in all, `en`: the longest run of clean days; `iz`: what it has done to the body; who suspects, who has been told and when, and lies told;
+ *  what is owed at the back door; what is being done about it with a doctor; shut out of every counter until; and the neighbours who have one of their own. */
+export type Habit = {
+  k: Record<string, { n: number; since: number; top: number; days: number[]; birak: number; slip: number; hos?: number }>;
+  istek: number; kim: string;
+  next: number; son: number;
+  had: Record<string, number>;
+  cevap: string[]; gece: number; en: number; rozet: number[];
+  iz: Record<string, { st: number; known: boolean; since: number }>;
+  suphe: Record<string, number>; bilen: Record<string, number>; yalan: Record<string, number>;
+  borc?: { sum: number; since: number; asked: number } | null;
+  tedavi?: { k: "randevu" | "ilac" | "yatis"; m: number; until: number; n: number; miss: number } | null;
+  yasak?: number;
+  bu: { gun: number; is: number; adim: number; yer: Record<string, number> };
+  komsu: Record<string, { step: number; next: number; iyi: number }>;
   f: Record<string, number>;
 };
 /** What lies in the biscuit tin; how much of a week goes through the shop's till that nobody has bought, what has gone through it by day, and when
