@@ -67,7 +67,7 @@ export function witnessTalk(w: World, n: Npc, what: string): string {
       n.rel.player = clamp((n.rel.player ?? 0) - 35, -100, 100);
       remember(w, n, "tehdit", -8);
       rumour(w, "tehdit", "sen", `${p.name}, ${n.title} konuşmasın diye üstüne yürümüş.`, -5);
-      c.proof = Math.min(0.95, c.proof + 0.12);
+      c.proof = Math.min(0.99, c.proof + 0.12); // never less than it was: a wrist may have said a word as well (sim/saat.ts)
       record(w, "harac", 0.6, 12);
     } else n.rel.player = clamp((n.rel.player ?? 0) - 6, -100, 100);
     return say(ASK[how].no);

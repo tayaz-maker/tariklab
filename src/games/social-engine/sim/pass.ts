@@ -212,7 +212,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   }
   if (!quiet.includes("saglik")) {
     if (b.flu && !a.flu) say("hastalik", "Grip oldun; ilaç iki günde toparlar.", { svc: "eczane" });
-    if (b.ill && !a.ill) say("hastalik", "Hastalandın; tedavi olmadan geçmeyecek.", { svc: "eczane" });
+    if (b.ill && !a.ill) say("hastalik", "Bir şey kapmışsın; bakılmadan geçmeyecek. Köşe Han, giriş kat.", { svc: "saglik" });
   }
   if (b.aclik && !a.aclik) say("hal", p.money < 2 ? "Karnın aç, cebinde yemek parası yok." : `Açlıktan başın dönüyor; ${areaName(p.x, p.y)} civarındasın.`);
   if (b.saglik && !a.saglik) say("hal", "Sağlığın iyi değil; böyle giderse yığılıp kalacaksın.", { svc: "eczane" });

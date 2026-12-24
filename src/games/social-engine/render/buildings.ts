@@ -61,6 +61,8 @@ export const STYLES: Record<string, Style> = {
   selvi: { wall: "#8fd08a", trim: "#ffffff", roof: "tile", top: "#2f8a6a", shutter: "#1f6f4a" },
   cinar: { wall: "#e8d070", trim: "#fff6df", roof: "flat", top: "#8a9a3a", balcony: true, shutter: "#6a7a2a" },
   kosk: { wall: "#fbe6c4", trim: "#ffffff", roof: "tile", top: "#2f8fb8", chimney: true },
+  sokhane: { wall: "#33205c", trim: "#4fe3e0", roof: "flat", top: "#1f1440", sign: ["SOKHANE", "#0d0718", "#4fe3e0"], awning: ["#1f7fb8", "#1a0f33"], goods: "stars" },
+  amhane: { wall: "#a83a5a", trim: "#ffd8c0", roof: "tile", top: "#6a1f3f", shutter: "#4a1230", sign: ["AMHANE", "#3a0d1e", "#ffb3c8"], awning: ["#e0476f", "#3a0d1e"] },
   han: { wall: "#c9a0e0", trim: "#f6eaff", roof: "flat", top: "#7a5ab0", sign: ["OTO GALERİ", "#43257a", "#ffe9a8"], awning: ["#7f4fd0", "#fff6df"], goods: "tools" },
 };
 

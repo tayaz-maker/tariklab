@@ -6,7 +6,7 @@
 //
 // The idea is ADDICTED's, Boardworld's and TC SIM's; the figures and the words are this game's own. It comes after the first screen.
 import type { Saat, World } from "../core/types.ts";
-import { DAY, clockText, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, TPM, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import type { View as Sheet } from "./finance.ts";
@@ -73,7 +73,7 @@ export function sessiz(w: World): string {
 /** What each thing in the blood does to a pulse, for as long as it is there. */
 const KANDA: Record<string, number> = { sigara: 8, esrar: 18, amfetamin: 34, kokain: 42, eroin: -14, bonzai: 30, buz: 40, ekstazi: 34, ketamin: 16, sakin: -12, kapsul: -7 };
 /** Hours that ask something of a heart. */
-const EFOR: Record<string, number> = { idman: 78, halisaha: 82, deniz: 58, kurek: 62, gece: 56, dugun: 40, pazar: 34, vardiya: 32, mesai: 26, onarim: 28, boya: 30, temizlik: 30, kacis: 46, hamam: 22, ortu: 18 };
+const EFOR: Record<string, number> = { dans: 72, idman: 78, halisaha: 82, deniz: 58, kurek: 62, gece: 56, dugun: 40, pazar: 34, vardiya: 32, mesai: 26, onarim: 28, boya: 30, temizlik: 30, kacis: 46, hamam: 22, ortu: 18 };
 const OPEN = new Set(["kalp", "felc", "tansiyon"]);
 /** Somebody in a uniform a few steps off, while one's name is being asked after. */
 const gorulmek = (w: World): boolean => {
@@ -123,6 +123,12 @@ export function olc(w: World): Olcum {
 export const nabizSoz = (o: Olcum): string => (o.nabiz >= o.tavan * 0.85 ? "sınırda" : o.nabiz >= o.bolge[0] ? "çalışıyor" : o.nabiz >= o.dinlenik + 24 ? "hızlı" : o.nabiz <= o.dinlenik - 6 ? "yavaş" : "sakin");
 export const stresSoz = (v: number): string => (v >= 72 ? "çok yüksek" : v >= 50 ? "yüksek" : v >= 28 ? "orta" : "düşük");
 
+/** A small thing never talks over one that has only just been said. Says whether it was heard. */
+const kulagina = (w: World, words: string): boolean => {
+  if (w.toast && w.tick - w.toast.tick < 4 * TPM) return false;
+  w.toast = { text: words, tick: w.tick };
+  return true;
+};
 // ---- minute by minute --------------------------------------------------------------------------------------------------------------------------------------
 /** So many steps to a cell of the street. */
 const ADIM = 11;
@@ -171,13 +177,10 @@ export function saatMinute(w: World, m: number): void {
   }
   // water: the body's own, whatever is on the wrist
   const hot = kavurucu(w, dayOf(m)) && tod >= hm(11) && tod < hm(17) && !venueAt(p.x, p.y);
-  s.su = r2(clamp(s.su - 0.042 - s.efor * 0.0011 - (hot ? 0.07 : 0) - (p.body.alkol > 20 ? 0.03 : 0) + (home && !p.sleepUntil && s.su < 82 ? 0.9 : 0) + (p.held && !home && s.su < 70 ? 0.25 : 0)));
+  s.su = r2(clamp(s.su - 0.042 - s.efor * 0.0011 - (hot ? 0.07 : 0) - (p.body.alkol > 20 ? 0.03 : 0) + (home && !p.sleepUntil && s.su < 82 ? 0.9 : 0) + (p.held && s.su < 70 ? 0.25 : 0)));
   if (s.su < 22 && !p.sleepUntil && !p.held) {
     p.energy = Math.max(0, p.energy - 0.02);
-    if (s.f.susuz !== s.d) {
-      s.f.susuz = s.d;
-      w.toast = { text: "Dilin damağına yapıştı. Bir su, bir çay, bir çeşme.", tick: w.tick };
-    }
+    if (s.f.susuz !== s.d && kulagina(w, "Dilin damağına yapıştı. Bir su, bir çay, bir çeşme.")) s.f.susuz = s.d;
   }
   // the night lain down
   if (p.sleepUntil > 0 && !p.held) s.gecen++;
@@ -197,10 +200,7 @@ export function saatMinute(w: World, m: number): void {
     s.sarj = Math.min(100, Math.round((s.sarj + 100 / 130) * 100) / 100);
     if (!home) {
       // out of the door without it, as one does
-      if (!s.f.unuttu) {
-        s.f.unuttu = m;
-        w.toast = { text: "Bileğin hafif. Saat şarjda kaldı.", tick: w.tick };
-      }
+      if (!s.f.unuttu && !p.held && kulagina(w, "Bileğin hafif. Saat şarjda kaldı.")) s.f.unuttu = m;
     } else if (!p.sleepUntil && s.sarj >= 99 && (s.f.unuttu || hash(w.seed, dayOf(m), 7351) > 0.06)) {
       delete s.f.sarjda;
       delete s.f.unuttu;
@@ -227,7 +227,7 @@ function say(w: World, m: number, words: string): void {
   const s = saatOf(w);
   s.log.unshift({ m, text: words });
   if (s.log.length > 8) s.log.pop();
-  w.toast = { text: `Saatin titredi: ${words}`, tick: w.tick };
+  kulagina(w, `Saatin titredi: ${words}`);
 }
 /** Not even, and a doctor should look: said once for each thing, days before the body says it itself. What it is, only a doctor says. */
 function uyar(w: World, s: Saat, o: Olcum, m: number): void {
@@ -404,7 +404,7 @@ export function saatciView(w: World): Sheet {
   const p = w.player,
     s = saatOf(w),
     m = minuteOf(w),
-    open = todOf(m) >= hm(10) && todOf(m) < hm(19) && Math.floor(m / DAY) % 7 !== 5; // Sundays shut: day 0 is a Tuesday
+    open = todOf(m) >= hm(10) && todOf(m) < hm(19) && dowOf(m) !== 6;
   return {
     title: "Saatçi Nubar", sub: "Sahaf Pasajı, merdiven altı. Pazar hariç 10:00–19:00. Bir gözünde büyüteç, öbüründe siz.",
     lines: [["Bileğinde", s.k ? `${SAATLER[s.k as Kol].ad}, ${KAYISLAR[s.kayis]?.ad.toLocaleLowerCase("tr") ?? "siyah"} kayış` : "bir şey yok"], ["Cebinde", tl(p.money)], ["Bankada", tl(p.fin.bank)]],

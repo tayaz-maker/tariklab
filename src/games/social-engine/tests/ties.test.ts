@@ -19,6 +19,12 @@ import { airs, changed, coldRate, railOf } from "../sim/wear.ts";
 import { FINES, KINDS, LICENCE, enrol, makeWheels, mount, roadChoose, roadNear } from "../sim/wheels.ts";
 import { walkTo } from "../sim/autopilot.ts";
 import { SERVICES, SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
+import { baslat, omurOf, sansOf } from "../sim/fate.ts";
+import { errandThere, newCare } from "../sim/clinic.ts";
+import { olc, saatAct, saatOf, takili } from "../sim/saat.ts";
+import { kap } from "../sim/bulas.ts";
+import { agenda } from "../sim/agenda.ts";
+import { momentAct, momentView } from "../sim/career.ts";
 
 const by = (w: World, id: string): Npc => w.npcs.find((n) => n.id === id)!;
 const purse = (w: World): number => w.player.money + w.player.fin.bank;
@@ -355,6 +361,101 @@ test("what happens by itself: a neighbour's want, helped with money, is remember
   assert.ok(q.stats.itibar < good && n.rel.player! < 50);
   q.money = 1000;
   assert.match(repay(v, "songul"), /₺/);
+});
+
+test("a life that can end: money, the diary, the ward, work and the house all answer to a word about it", () => {
+  const w = createWorld(23, "Ada", undefined, false),
+    p = w.player;
+  until(w, hm(12));
+  p.care = newCare(w);
+  p.fin.bank = 3000;
+  p.stats.moral = 60;
+  omurOf(w).f.koru = 0;
+  // asked in the street, answered with a morning at the doctor's: it costs a day, gives it a name, a box a month and a date in the diary
+  baslat(w, "kalp", minuteOf(w));
+  run(w, 11);
+  assert.equal(p.career.at?.k, "can");
+  const [bank, spirits] = [purse(w), p.stats.moral];
+  assert.equal(serviceAct(w, "saglik", "muayene", 0) !== "", true);
+  p.career.at = { k: "can", id: "kalp", m: minuteOf(w), what: "isaret", step: 0 };
+  momentAct(w, "0");
+  assert.ok(p.care.ills.some((q) => q.known && q.pill), "it has a name now");
+  assert.ok(agenda(w, 120).some((q) => q.id.startsWith("kontrol:")), "and a day in the diary");
+  assert.ok(purse(w) <= bank && p.stats.moral <= spirits + 1);
+  // passed over until it comes by itself, it is a week in a bed away from work and the street
+  baslat(w, "felc", minuteOf(w), "an");
+  p.held = null;
+  p.sleepUntil = 0;
+  for (let i = 0; i < 40 * TPM && p.career.at?.what !== "an"; i++) step(w);
+  const best = momentView(w)!.ways.reduce((a, b) => ((b.sans ?? 0) > (a.sans ?? 0) ? b : a));
+  assert.ok(best.sans! > 0.5);
+  momentAct(w, best.id);
+  assert.ok(w.over || (p.held === "hastane" && w.feed.some((q) => /ambulansla/.test(q.text))));
+});
+
+test("the wrist: paid for, charged at home, read by a doctor, a court and a buyer, and worth something when one falls", () => {
+  const w = createWorld(29, "Ada", undefined, false),
+    p = w.player;
+  until(w, hm(12));
+  p.care = newCare(w);
+  Object.assign(p, { money: 3000 });
+  const cash = purse(w);
+  assert.match(serviceAct(w, "saatci", "al:usta", 0), /nabzınız/);
+  assert.ok(purse(w) === cash - 1850);
+  // the street: it counts what is walked and what is felt
+  const still = olc(w).nabiz;
+  Object.assign(p, { x: 20.5, y: 11.5, seat: null });
+  p.mx = 1;
+  p.run = true;
+  run(w, 6);
+  p.mx = 0;
+  p.run = false;
+  assert.ok(saatOf(w).adim > 40 && olc(w).nabiz > still);
+  // the doctor and the diary
+  baslat(w, "kalp", minuteOf(w) + 20 * DAY);
+  run(w, 2 * DAY);
+  const q = p.phone.msgs.find((x) => x.kind === "saat")!;
+  answer(w, q.id, "git");
+  assert.ok(agenda(w, 9).some((d) => d.id === "saathekim"));
+  while (!errandThere(w, minuteOf(w))) run(w, 30);
+  assert.equal(errandThere(w, minuteOf(w)), "muayene");
+  // the file: what was on the wrist was there as well
+  Object.assign(saatOf(w), { yer: "bilek", sarj: 90 });
+  assert.ok(takili(w));
+  record(w, "yankesici", 0.4, 5);
+  assert.ok(p.law.charges.at(-1)!.saat! > 40);
+  // a fall, alone
+  const own = sansOf(w, "dusme", 0);
+  home(w);
+  saatAct(w, "cikar");
+  assert.ok(sansOf(w, "dusme", 0) < own);
+  // and in the end a buyer: from the drawer to the telephone
+  saatOf(w).cekmece = ["kosu"];
+  assert.match(saatAct(w, "elden:0"), /Elden/);
+  assert.equal(p.elden.items.at(-1)!.k, "kolkosu");
+});
+
+test("what one catches: money, the clinic, the one at home, a child that does not come, and a word on the telephone that says nothing", () => {
+  const w = createWorld(37, "Ada", undefined, false),
+    p = w.player;
+  until(w, hm(12));
+  p.care = newCare(w);
+  p.fin.bank = 2000;
+  Object.assign(p.love, { who: "elif", stage: 4, huzur: 70, wantKids: true });
+  kap(w, "klamidya", 0.9);
+  Object.assign(p.bulas![0], { es: minuteOf(w), ad: 1 });
+  const [bank, peace] = [purse(w), p.love.huzur];
+  while (serviceAct(w, "saglik", "soyle", 0) === "Kapalı.") run(w, 60);
+  assert.ok(p.love.huzur < peace - 10);
+  assert.match(serviceAct(w, "saglik", "sag:klamidya", 0), /bir hafta/i);
+  assert.ok(purse(w) < bank);
+  run(w, 8 * DAY);
+  assert.equal(p.bulas!.length, 0);
+  // left alone for half a year it is the child that does not come as easily
+  kap(w, "belso", 0.1);
+  p.bulas![0].gun -= 179;
+  run(w, DAY);
+  assert.equal(p.done.bulasIz, 1);
 });
 
 test("at least twelve scenes were added to the stories, and every one of them is on the way from a beginning to an ending", () => {

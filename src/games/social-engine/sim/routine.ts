@@ -336,7 +336,7 @@ function seeTo(w: World, r: Routine, m: number): Chore | null {
     if (o) door(w, "kömür", "serviceAct", "hayat", `komur:${o.kg}`, 0);
     giveUp(r, "komur", m + (o ? 60 : 300));
   }
-  if (((hasFlu(p, m) && !p.body.fluMed && p.money >= FLU_CURE) || (p.body.ill && p.money >= 60)) && tod >= hm(8, 30) && tod < hm(19) && again(r, "ilac", m)) return chore("ilac", m, 60);
+  if (hasFlu(p, m) && !p.body.fluMed && p.money >= FLU_CURE && tod >= hm(8, 30) && tod < hm(19) && again(r, "ilac", m)) return chore("ilac", m, 60);
   if ((!working(r, m) || overdue(w, m)) && tod >= hm(9) && tod < hm(18, 40) && again(r, "hekim", m)) {
     if (errandThere(w, m)) return chore("hekim", m, 80);
     giveUp(r, "hekim", m + 90);

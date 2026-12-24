@@ -567,6 +567,9 @@ export type Player = {
   care?: Care;
   /** What the years have been made of, and what is on its way (sim/fate.ts). */
   omur?: Omur;
+  /** What one has caught from somebody: which, on what day, when it shows (0: never), how often it has, until when it can be felt; whether it has a
+   *  name, the minute it was treated and the one it went to whoever is at home, and whether they were told or not (sim/bulas.ts). */
+  bulas?: { k: string; gun: number; bas: number; hal?: number; sus?: number; ad?: number; ted?: number; es?: number; soyledi?: number; sustu?: number }[];
   /** What is on the wrist, and what it has counted (sim/saat.ts). */
   saat?: Saat;
   bills?: Bills;

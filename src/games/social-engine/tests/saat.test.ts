@@ -195,6 +195,10 @@ test("it runs flat in about as many days as is written on the box, goes to the c
   w.player.sleepUntil = 0;
   // out of the door before it is on again
   Object.assign(w.player, { x: 60, y: 11.5 });
+  // not over something that has only just been said
+  w.toast = { text: "Başka bir şey.", tick: w.tick };
+  minutes(w, 2);
+  assert.equal(w.toast.text, "Başka bir şey.");
   minutes(w, 5);
   assert.match(w.toast!.text, /Saat şarjda kaldı/);
   assert.ok(!takili(w));

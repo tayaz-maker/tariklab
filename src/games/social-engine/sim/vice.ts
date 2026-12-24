@@ -305,7 +305,7 @@ export function viceMinute(w: World, m: number): void {
       if (b.dep[k] <= 0) delete b.dep[k];
     }
   }
-  if (b.ill) bump(p, "saglik", -0.004);
+  if (b.ill) bump(p, "saglik", -0.0009);
   // a night patrol that comes close may stop and search; indoors nobody does
   if (!away && !venueAt(p.x, p.y) && carriesIllegal(p) && (todOf(m) >= hm(22) || todOf(m) < hm(6)) && m % 5 === 0) {
     const cop = w.npcs.find((n) => (n.job?.route === "patrol" || n.job?.route === "devriye") && !n.hidden && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 6.25);
@@ -321,6 +321,7 @@ export const CURE = 60;
 export function cure(w: World): string {
   const p = w.player;
   if (!p.body.ill) return "Bir şikâyetin yok.";
+  if (p.bulas?.length) return "Eczacı gözlüğünü indirdi. \"Bu tahlil ister,\" dedi. \"Köşe Han, giriş kat. Utanılacak bir şey yok; ben her gün üç kişiyi oraya yolluyorum.\"";
   const price = drugPrice(p, CURE);
   if (p.money < price) return `Tedavi ${tl(price)} tutuyor.`;
   p.money = r2(p.money - price);

@@ -54,6 +54,7 @@ import { copOptions, copTalk, witnessOptions, witnessTalk } from "./witness.ts";
 import { gate } from "./jail.ts";
 import { taburcu } from "./fate.ts";
 import { icti } from "./saat.ts";
+import { semtSoz } from "./semt.ts";
 import { inSeason } from "./sea.ts";
 import { load, loadNow } from "./shade.ts";
 
@@ -292,7 +293,7 @@ export function playerMinute(w: World, m: number): void {
       delete p.house.laf;
       return;
     }
-    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif" || p.held === "deniz")) {
+    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif" || p.held === "deniz" || p.held === "semt" || p.held === "dans")) {
       p.sleepUntil = 0;
       p.held = null;
       if (p.house.laf) w.toast = { text: p.house.laf, tick: w.tick };
@@ -688,7 +689,7 @@ export function interact(w: World): boolean {
 
 /** Food and hot drinks keep a body going, but not in place of sleep: this much in a day, and no more. */
 const PEP = 40;
-function pep(p: Player, v: number, day: number): number {
+export function pep(p: Player, v: number, day: number): number {
   const had = p.done.pepDay === day ? (p.done.pep ?? 0) : 0,
     give = Math.max(0, Math.min(v, PEP - had));
   p.done.pepDay = day;
@@ -871,6 +872,9 @@ function smallTalk(w: World, n: Npc, m: number): string {
   // from 2018 on there is always something about money
   if (level() !== 1 && rnd2(w) < 0.14) return talkOfTheDay(m, rnd2(w)) ?? pick(w, L.SEASON_TALK[seasonKey(m)]);
   if (key === "rain" && isWinter(m)) return pick(w, L.SEASON_TALK.snow);
+  // and always something about the street they stand in (world/semt.ts)
+  const here = key !== "rain" && allHere() ? semtSoz(w, n) : "";
+  if (here) return here;
   const roll = rnd(w),
     working = key.startsWith("work_");
   if ((n.rel.player ?? 0) >= 8 && roll < 0.3) return pick(w, L.OWN[n.id]);
