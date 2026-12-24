@@ -1788,7 +1788,8 @@ $("panel").addEventListener("click", (e) => {
   else if (b.dataset.svc) {
     const id = b.dataset.svc,
       box = document.getElementById("svc-amount") as HTMLInputElement | null,
-      money = world.player.money;
+      money = world.player.money,
+      away = world.player.held;
     svc.amount = box?.value ?? "";
     if (id.startsWith("go:")) openService(id.slice(3));
     else {
@@ -1799,7 +1800,7 @@ $("panel").addEventListener("click", (e) => {
       // whatever takes the player away for a while (a tram ride, a match, the bath-house, a cell) happens out in the
       // world, not at a counter: close the panel and say what happened in a toast
       if (world.fight) closePanel();
-      else if (world.player.held) {
+      else if (world.player.held && world.player.held !== away) {
         world.toast = { text: said, tick: world.tick };
         closePanel();
       } else openService(svc.id, said);

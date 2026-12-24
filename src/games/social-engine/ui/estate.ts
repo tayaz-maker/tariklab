@@ -128,7 +128,8 @@ export function homeCalls(w: World, act: Act, rows: Rows): string {
 /** A press on any of them: what is said, or null when it was none of these. `close`: the world goes on now. */
 export function estatePress(w: World, verb: string, a: string, b: string, c: string): { said: string; close?: boolean } | null {
   const was = mulk.sure,
-    say = (said: string): { said: string; close?: boolean } => ({ said, close: !!w.player.held });
+    away = w.player.held,
+    say = (said: string): { said: string; close?: boolean } => ({ said, close: !!w.player.held && w.player.held !== away });
   mulk.sure = "";
   if (verb === "renk") {
     if (a === "wall" || a === "floor") mulk[a] = b;
