@@ -286,13 +286,15 @@ test("SON KÖY MANAGER: well-war and workshop chains, exclusive lock, delayed on
 test("SON KÖY MANAGER: identity and institution gates are content-only", () => {
   const agri = TOWN_EVENTS.find((e) => e.id === "ident-agri-fair");
   const s = createTown();
-  s.month = 12;
-  s.completedMonths = 11;
+  s.month = 18; // August: the fair is a harvest fair
+  s.completedMonths = 17;
   s.metrics.agriculture = 80;
   s.identity = "crisis";
   assert.equal(eventEligible(s, agri), false);
   s.identity = "agriculture";
   assert.equal(eventEligible(s, agri), true);
+  s.month = 12; // February
+  assert.equal(eventEligible(s, agri), false, "no harvest fair in winter");
 
   const charter = TOWN_EVENTS.find((e) => e.id === "stage-charter-read");
   const t = createTown();
@@ -305,7 +307,7 @@ test("SON KÖY MANAGER: identity and institution gates are content-only", () => 
 
   const hotel = TOWN_EVENTS.find((e) => e.id === "hotel-beach");
   const h = createTown();
-  h.month = 8;
+  h.month = 16; // June: children swim
   h.metrics.tourism = 40;
   h.investors.find((i) => i.id === "hotel").status = "unseen";
   assert.equal(eventEligible(h, hotel), false);

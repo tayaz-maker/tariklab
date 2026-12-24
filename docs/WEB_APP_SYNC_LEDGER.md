@@ -2998,6 +2998,11 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `tests/clinic.test.ts`, `tests/years.test.ts`, `tests/watcher.ts` (seventeen kinds of life), `scripts/social-engine/years.mjs`, `scripts/social-engine/lifetimes.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
 
+## 2026-12-24 — Son Köy: phone, balanced type, 2026 money
+
+- Web: a phone holds messages, contacts, map, bank, vehicle market, draw, album, month report and view; requests come in their season; the Budget, People, Album and Report tabs left the section bar. Fewer text sizes, smaller titles. Money shown at 2026 scale (old saves unchanged), interest 3% a month, village wording replaces municipality.
+- App: no app-only change needed; the game page is shared.
+
 ## 2026-12-24 — SOCIAL ENGINE: one life after another (package D5d)
 
 - **What:** a life can come to its own end, after seventy-four and with a season's notice, and be gone on with by any of its children: the same street, the same rooms, half of the good name and all of the bad blood. What is left is divided to the last kuruş, by the shares of the civil code and the inheritance tax of 2017; it can be kept as it stands, sold and shared, or refused. The keys can also be handed over by whoever is past fifty, who then goes home and is at the other end of the telephone. The forty-nine neighbours have years of their own: they turn grey, marry, move away, are carried down the stairs, and whoever comes after them is called by the name on the bell.

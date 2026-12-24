@@ -104,7 +104,7 @@ test("the command bar is the only place budget, population, debt and month are s
   // The in-game screen only; the front menu's save-slot summary is a different screen.
   const app = source.slice(source.indexOf('class="game-root town-root"'));
   assert.doesNotMatch(app, /town-totals/, "masthead no longer repeats the numbers");
-  for (const re of [/number\(s\.budget\)/g, /number\(s\.debt\)/g, /number\(population\(s\)\)/g, /\$\{s\.month\}\/24/g])
+  for (const re of [/lira\(s\.budget\)/g, /lira\(s\.debt\)/g, /number\(population\(s\)\)/g, /\$\{s\.month\}\/24/g])
     assert.equal(app.match(re)?.length, 1, String(re));
   const pres = readFileSync(new URL("../public/games/son-kasaba/presentation.js", import.meta.url), "utf8");
   assert.doesNotMatch(pres, /1 karar/, "buttons state their real capacity cost");

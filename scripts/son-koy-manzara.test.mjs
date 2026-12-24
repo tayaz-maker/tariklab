@@ -21,6 +21,7 @@ const {
   VILLAGE_NAME,
   CIVIC_ACTIONS,
   PATCHES,
+  VEHICLES,
 } = await import(`${base}sim.js`);
 const data = await import(`${base}data.js`);
 const { BUILDINGS, EVENTS, INVESTORS, NPCS, ENDINGS } = data;
@@ -42,6 +43,7 @@ const { filmPlan, filmEnd, lookOf, FILM_SIZES, FILM_LIMIT, ADDRESS } = await imp
 const { futures } = await import(`${base}village/futures.js`);
 const { isWet } = await import(`${base}village/light.js`);
 const { NAV, deedOf, goalLine, monthStrip, pinsFor, townPanel } = await import(`${base}presentation.js`);
+const { phoneHtml } = await import(`${base}phone.js`);
 
 const copy = (value) => JSON.parse(JSON.stringify(value));
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -69,6 +71,8 @@ const orders = (s) => [
   ),
   "coalition:workers:green",
   "coalition:young:elders",
+  ...VEHICLES.flatMap((v) => [`buy:${v.id}`, `sell:${v.id}`]),
+  "ticket",
 ];
 /** A whole campaign with orders drawn from a seed; 0 gives no orders at all. */
 function campaign(seed, { months = 24, each = () => {} } = {}) {
@@ -600,6 +604,13 @@ test("no screen prints a code instead of a name, whatever became of the village"
       assert.doesNotMatch(words, codes, `${screen}: ${words.match(codes)?.[0]}`);
       assert.doesNotMatch(words, /undefined|NaN|\[object/, screen);
     }
+    for (const app of [null, "messages", "contacts", "contacts:cem", "map", "bank", "market", "luck"])
+      for (const month of [s, campaign(seed, { months: 3 })])
+        for (const lang of ["tr", "en", "pl"]) {
+          const words = reading(lang, () => phoneHtml({ ...month, vehicles: ["tractor"] }, app)).replace(/<[^>]*>/g, " ");
+          assert.doesNotMatch(words, /undefined|NaN|\[object/, `phone ${app}`);
+          if (lang === "tr") assert.doesNotMatch(words, codes, `phone ${app}`);
+        }
     assert.match(
       reading("tr", () => townPanel({ ...s, ui: { screen: "report" } })),
       /class="final-file"[\s\S]*class="epilogue"[\s\S]*id="film-open"/,

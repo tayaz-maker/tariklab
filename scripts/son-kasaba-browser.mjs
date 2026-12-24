@@ -137,7 +137,8 @@ async function villageBrowser(page, surface, read, lang) {
 /** Leafing back shows the village of that month and changes nothing. */
 async function albumBrowser(surface, read) {
   const saved = await read();
-  await surface.locator('.town-nav [data-screen="history"]').click();
+  await surface.locator("#phone-open").click();
+  await surface.locator('.phone-app[data-screen="history"]').click();
   const slide = (value) =>
     surface.locator("#album-month").evaluate((slider, v) => {
       slider.value = String(v);
@@ -295,9 +296,9 @@ async function worldBrowser(page, out) {
     await tab.locator("#town-advance").click();
     await settled(tab, 2, "morning");
     // Whoever plays with the keyboard stays where they were, although the page is written anew.
-    await tab.locator('.town-nav [data-screen="budget"]').focus();
+    await tab.locator('.town-nav [data-screen="services"]').focus();
     await tab.keyboard.press("Enter");
-    assert.equal(await tab.evaluate(() => document.activeElement?.dataset.screen), "budget");
+    assert.equal(await tab.evaluate(() => document.activeElement?.dataset.screen), "services");
     // The menu comes without loading the page again, and the way back leads to the same month.
     await tab.evaluate(() => (globalThis.samePage = true));
     await tab.locator("#town-menu").click();
@@ -308,6 +309,63 @@ async function worldBrowser(page, out) {
   } finally {
     await context.close();
   }
+}
+
+/** The phone: what is done on it is told on it, it stays where it was, and it can be left by keyboard. */
+async function phoneBrowser(page, surface, read) {
+  const open = () => surface.locator("#phone-open").click(),
+    app = (name) => surface.locator(`.phone-app[data-app="${name}"]`).click(),
+    note = () => surface.locator(".phone-note").innerText();
+  await open();
+  assert.ok(await surface.evaluate(() => document.querySelector("#town-desk").inert), "the desk is out of reach behind the phone");
+  assert.equal(await surface.locator(".phone-app").count(), 9);
+  await app("map");
+  assert.equal(await surface.locator(".phone-map .map-pin").count(), 13);
+  await surface.locator('.phone [data-app=""]').click();
+  // A request comes as a message and is answered from the pocket.
+  const asked = (await read()).events.filter((e) => e.status === "open");
+  await app("messages");
+  assert.equal(await surface.locator(".chat").count(), asked.length);
+  if (asked.length) {
+    await page.waitForTimeout(180);
+    await surface.locator(`.phone [data-command="event:${asked[0].id}:decline"]`).click();
+    assert.equal((await read()).events.find((e) => e.id === asked[0].id).status, "resolved");
+    const open = (await read()).events.filter((e) => e.status === "open").map((e) => e.id);
+    assert.equal(await surface.locator(".chat").count(), open.length);
+    assert.ok(!open.includes(asked[0].id), "an answered message is gone");
+  }
+  await surface.locator('.phone [data-app=""]').click();
+  await app("market");
+  const before = await read();
+  await surface.locator('.phone [data-command="buy:tanker"]').scrollIntoViewIfNeeded();
+  const at = await surface.locator(".phone-screen").evaluate((el) => el.scrollTop);
+  assert.ok(at > 0);
+  await page.waitForTimeout(180);
+  await surface.locator('.phone [data-command="buy:tanker"]').click();
+  const after = await read();
+  assert.deepEqual(after.vehicles, ["tanker"]);
+  assert.ok(after.budget < before.budget);
+  assert.match(await note(), /130[.,\s]000 TL/);
+  assert.ok(Math.abs((await surface.locator(".phone-screen").evaluate((el) => el.scrollTop)) - at) < 60, "the page stays where it was");
+  await surface.locator('.phone [data-app=""]').click();
+  await app("luck");
+  assert.equal(await note().catch(() => ""), "", "old news is gone");
+  await page.waitForTimeout(180);
+  await surface.locator('.phone [data-command="ticket"]').click();
+  assert.ok((await note()).length > 5, "the draw tells its result");
+  assert.ok(await surface.locator('.phone [data-command="ticket"]').isDisabled());
+  await page.keyboard.press("Escape");
+  assert.equal(await surface.locator(".phone-app").count(), 9);
+  await page.keyboard.press("Escape");
+  assert.equal(await surface.locator(".phone").count(), 0);
+  assert.equal(await surface.evaluate(() => document.querySelector("#town-desk").inert), false);
+  assert.equal(await surface.evaluate(() => document.activeElement?.id), "phone-open");
+  // The view, and back to where the phone is.
+  await open();
+  await surface.locator("#town-watch").click();
+  assert.ok(await surface.locator(".town-root.is-bare").count());
+  await surface.locator("#watch-back").click();
+  assert.equal(await surface.evaluate(() => document.activeElement?.id), "phone-open");
 }
 
 export async function townBrowser(page, surface, id, lang, out) {
@@ -364,10 +422,15 @@ export async function townBrowser(page, surface, id, lang, out) {
   assert.equal((await read()).month, 3);
   assert.equal((await read()).pending.length, 0);
   assert.equal((await read()).openCases.filter((c) => c.id === "event-road").length, 1);
-  await surface.locator('[data-screen="people"]').click();
+  // The village's people are in the phone's contacts.
+  await surface.locator("#phone-open").click();
+  await surface.locator('.phone-app[data-app="contacts"]').click();
+  await surface.locator('.phone [data-app="contacts:cem"]').click();
   await page.waitForTimeout(180);
-  await surface.locator('[data-command="talk:cem"]').click();
+  await surface.locator('.phone [data-command="talk:cem"]').click();
   assert.ok((await read()).npcs.find((n) => n.id === "cem").memory.length);
+  await surface.locator("[data-phone-close]").click();
+  await phoneBrowser(page, surface, read);
   await surface.locator('[data-screen="groups"]').click();
   await page.waitForTimeout(180);
   await surface.locator('[data-command="coalition:workers:green"]').click();
