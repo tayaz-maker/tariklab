@@ -244,7 +244,8 @@ try {
         const saved = await read(handle.page, handle.game);
         assert.equal(saved.lastMeeting.accepted, true, 'board accepts fixture proposal');
         assert.equal(saved.lastMeeting.proposal, proposal);
-        assert.equal(part(saved, system), part(fixture, system) + (proposal === 'cheap-patch' ? 5 : 12), 'selected system repaired');
+        // Both quick fixes here are next to free (a tarp, a rag), so they mend next to nothing: see yamaKazanci().
+        assert.equal(part(saved, system), part(fixture, system) + (proposal === 'cheap-patch' ? 2 : 12), 'selected system repaired');
         assert.equal(part(saved, 'asansor'), part(fixture, 'asansor'), 'unselected elevator unchanged');
         assert.equal(saved.issues.find(row => row.id === issue).status, 'kapali', 'selected issue resolved');
         assert.equal(saved.issues.find(row => row.id === 'i1').status, 'acik', 'unselected elevator issue remains open');

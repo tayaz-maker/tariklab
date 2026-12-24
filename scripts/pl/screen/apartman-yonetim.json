@@ -20,7 +20,8 @@
     "Emergency powers: you can fix a dangerous fault without a vote. It costs twenty per cent more and some neighbours will mind.": "Tryb awaryjny: groźną usterkę możesz naprawić bez głosowania. Kosztuje dwadzieścia procent więcej i część sąsiadów się obrazi.",
     "Money and the building": "Pieniądze i budynek",
     "Dues come in every week. Light, cleaning, contracts and winter fuel go out.": "Opłaty wpływają co tydzień. Światło, sprzątanie, umowy i zimowy opał wychodzą.",
-    "Prices rise ten per cent every season. Only a meeting can change the dues.": "Ceny rosną o dziesięć procent na sezon. Opłaty może zmienić tylko zebranie.",
+    "The figures are those of autumn 2026. Prices rise ten per cent every season, thirty per cent a year.": "Kwoty są z jesieni 2026. Ceny rosną o dziesięć procent na sezon, trzydzieści procent rocznie.",
+    "Only a meeting can change the dues. Since 2026 the law says so too.": "Opłaty może zmienić tylko zebranie. Od 2026 mówi to także ustawa.",
     "Eight systems wear out. The roof suffers in autumn, the boiler in winter, the electrics in summer.": "Zużywa się osiem instalacji. Dach cierpi jesienią, kocioł zimą, prąd latem.",
     "A cheap patch may come back in a few weeks. A matter whose tension reaches five turns into a crisis.": "Tania łata może wrócić po kilku tygodniach. Sprawa z napięciem pięć zamienia się w kryzys.",
     "Promises, rivals and votes": "Obietnice, rywale i głosowania",
@@ -29,7 +30,6 @@
     "There is a confidence vote every twelve weeks. Lose one and you get two weeks. Lose again and you are out.": "Co dwanaście tygodni jest wotum zaufania. Po pierwszej porażce masz dwa tygodnie, po drugiej tracisz stanowisko.",
     "Saving and the map": "Zapis i mapa",
     "The game saves itself. You have three separate slots.": "Gra zapisuje się sama. Masz trzy osobne miejsca.",
-    "Drag to rotate the map, zoom with the wheel or two fingers. Tap a flat to go to its door.": "Przeciągnij, by obrócić mapę, przybliżaj kółkiem lub dwoma palcami. Dotknij mieszkania, by stanąć pod drzwiami.",
     "If the map is heavy for your device, lower the quality under the gear or switch to the 2D plan.": "Jeśli mapa obciąża urządzenie, obniż jakość pod ikoną koła zębatego albo włącz plan 2D.",
     "The whole estate": "Całe osiedle",
     "Estate": "Osiedle",
@@ -39,6 +39,12 @@
     "How to play": "Jak grać?",
     "HOW TO PLAY?": "JAK GRAĆ?",
     "System labels": "Etykiety instalacji",
-    "Some accepted decisions go up on the estate: scaffolding, solar panels, a cat house, goalposts. Tap one in the ledger and the camera goes there.": "Niektóre przyjęte decyzje stają na osiedlu: rusztowanie, panele słoneczne, domek dla kotów, bramki. Dotknij jednej z nich w księdze, a kamera tam pojedzie."
+    "Your phone": "Twój telefon",
+    "Messages and Contacts: the group is here. Once a week you can call a neighbour; you can also give a present from the market or remind somebody of a debt. None of it costs an evening.": "Wiadomości i Kontakty: tu jest grupa. Raz w tygodniu możesz zadzwonić do sąsiada, dać prezent z bazaru albo przypomnieć o długu. Nic z tego nie zabiera wieczoru.",
+    "Bank and Building: the books, the systems, the dues and the decisions. Part of the cash can go on a deposit for a month.": "Bank i Budynek: rachunki, systemy, czynsz i decyzje. Część kasy możesz odłożyć na miesięczną lokatę.",
+    "Market and Garage: buy second-hand, sell when the price is up. With a vehicle the building's repairs get cheaper.": "Bazar i Garaż: kupuj z drugiej ręki, sprzedawaj, gdy cena wzrośnie. Z własnym pojazdem naprawy w budynku tanieją.",
+    "The market, the garage and the games of chance use your own wallet. You can give to the building from it. You can't take from the building.": "Na bazarze, w garażu i w grach losowych płacisz z własnego portfela. Możesz z niego dać budynkowi, ale z kasy budynku nic nie weźmiesz.",
+    "Drag the map, zoom with the wheel or two fingers. Tap a face for its matter, a system for its condition.": "Przeciągaj mapę, przybliżaj kółkiem lub dwoma palcami. Dotknij twarzy, by zobaczyć sprawę, a systemu, by zobaczyć jego stan.",
+    "Some accepted decisions go up on the estate: scaffolding, solar panels, a cat house, goalposts. Tap one on the phone's Building page and the camera goes there.": "Niektóre przyjęte decyzje stają na osiedlu: rusztowanie, panele słoneczne, domek dla kotów, bramki. Dotknij jednej z nich na stronie Budynek w telefonie, a kamera tam pojedzie."
   }
 }

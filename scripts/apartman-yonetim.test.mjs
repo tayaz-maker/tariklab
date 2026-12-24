@@ -12,7 +12,7 @@ const M = await al("motor.js");
 const E = await al("ekran.js");
 const { BINALAR, blokAdlari, gazeteAdi, tabelaTemizle, tamAd } = await al("isimler.js");
 const { KAT, KISILER, NEDEN } = await al("kisiler.js");
-const { cozumler, SABLON, TUR } = await al("cozumler.js");
+const { cozumler, FIYAT_KAT, KOD, SABLON, SOZLESME, TUR } = await al("cozumler.js");
 const { HIKAYE_IZI, ISKELE_HAFTA, IZ_AD, cepheYeni, izDegerleri, izListesi, KARAR_IZI, YUVA } = await al("izler.js");
 const { SAHNELER } = await al("tur.js");
 const { MEVSIM_OLAY } = await al("mevsim.js");
@@ -573,4 +573,33 @@ test("a second year is marked on its own work", () => {
   s.week = 97;
   const k = karneYaz(s, true);
   assert.deepEqual([k.istat.cay, k.istat.tur, k.hafta], [7, 0, 48]);
+});
+
+test("money: the figures are those of 2026 and agree with each other", () => {
+  const s = yeni();
+  const tl = (n) => n * 10;
+  // İstanbul's average dues were ₺6,629 a month; a cabin with eight stops costs ₺3,500 + VAT a month to look after.
+  const aylik = tl(M.pay(s)) * 4;
+  assert.ok(aylik > 5500 && aylik < 8000, `dues of ${aylik}`);
+  assert.ok(Math.abs(tl(SOZLESME.asansor.hafta) * 4 - 4200) < 200);
+  // Forty-eight weeks bring the thirty per cent a year brought (CPI, November 2026: 30.08 %).
+  const once = M.endeks(s);
+  s.week = 48;
+  assert.ok(Math.abs(M.endeks(s) / once - 1.3) < 0.001);
+  s.week = 1;
+  const fiyat = (id, tur) => tl(M.fiyat(s, tur, { id, severity: 2 }));
+  assert.ok(fiyat("cati-gunes", "durable-maintenance") >= 90000 && fiyat("cati-gunes", "durable-maintenance") <= 130000, "three kilowatts of panels");
+  assert.equal(fiyat("guvenlik-kapi", "cheap-patch"), 0, "one turn of a screwdriver is free");
+  assert.ok(fiyat("cati-akar", "cheap-patch") < 3000, "a tarp and two stones");
+  // Doing it properly always costs more than patching it, and every listed answer exists.
+  for (const [id, kat] of Object.entries(FIYAT_KAT)) {
+    const var_ = cozumler({ id }).map((c) => c.id);
+    for (const kod of Object.keys(kat)) assert.ok(var_.includes(KOD[kod]), `${id}: ${kod}`);
+    if (var_.includes("cheap-patch") && var_.includes("durable-maintenance")) assert.ok(fiyat(id, "durable-maintenance") > fiyat(id, "cheap-patch"), id);
+  }
+  // A household owes the same in every estate: what it is asked to pay, week after week.
+  for (const blok of [2, 4, 10]) {
+    const b = M.kur(M.create("apartman"), { tohum: 5, blok });
+    assert.ok(Math.abs(tl(M.daire(b, M.pay(b))) * 4 - aylik) <= 80, `${blok} blocks`);
+  }
 });

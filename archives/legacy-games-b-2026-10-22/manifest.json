@@ -7270,15 +7270,15 @@
   "protectedFiles": [
     {
       "path": "public/games/apartman/app.js",
-      "sha256": "4c5ca6389a90ebdb2bfe47967ea75086bcc23cda42f5abacf3c11ed199aa74b4"
+      "sha256": "1c8aff528c8c75b06d04cf2418ce9d6606a004801162cc2dcea9d38715abd08c"
     },
     {
       "path": "public/games/apartman/help.js",
-      "sha256": "9eb905e2828b0917d887fb491034f7cb31f32149cd619f8a9e20a20c92631c49"
+      "sha256": "fd22bb2f1f1d5e317056a53c4da191d38447e4cfa0fb8ef495ceaac5e222b7be"
     },
     {
       "path": "public/games/apartman/index.html",
-      "sha256": "74026f3ffaa7abf7f44bc854a05df100ffe5027b6c388a476742f874b2b93a60"
+      "sha256": "1799b3e77d266233f7250e71548b06df7c76333f7ec10b703bee72272d8b3527"
     },
     {
       "path": "public/games/apartman/layout-check.html",
@@ -7290,7 +7290,7 @@
     },
     {
       "path": "public/games/apartman/style.css",
-      "sha256": "c3e2afb1db4210c8db6c979704426717e8241f5e2d0fe609cd72a4d899c82b3a"
+      "sha256": "5ba32feb919b936f9663df80d15d9d1374cfbd097bec0aaaded9f778b7595d7c"
     },
     {
       "path": "public/games/duel-core/actions.js",
@@ -7638,7 +7638,7 @@
     },
     {
       "path": "public/games/next-wave/apartman-chains.js",
-      "sha256": "440a85cef82a1c4bf0cbc8a7f72fb9a68c203a9ba5e7c2f71b5bbca5ad608e57"
+      "sha256": "0b4bbb7de363a58d440372a0d61bf72f995fc9e825f714b42f835f21d7c28b26"
     },
     {
       "path": "public/games/next-wave/apartman-data.js",
