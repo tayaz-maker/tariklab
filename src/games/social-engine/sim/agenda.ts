@@ -17,7 +17,7 @@ import { SPOTS, homeOfTier } from "../world/map.ts";
 import { text, voice } from "./phone.ts";
 import { atWorkAt, engaged } from "./career.ts";
 import { nextClass, schoolAt } from "./school.ts";
-import { fixedCost, keepsShopAt, ownsRoom, shopName } from "./shop.ts";
+import { keepsShopAt, monthBill, shopName } from "./shop.ts";
 import { kindOf } from "../world/shops.ts";
 import { schoolOf } from "../world/schools.ts";
 import { postOf } from "../world/jobs.ts";
@@ -244,8 +244,9 @@ export function agenda(w: World, days = 31): Entry[] {
     if (m < s.ready) add("dukkan", s.ready, "is", "Dükkân açılıyor", shopName(s), { heavy: true });
     for (const c of s.coming) add(`kamyon:${c.m}`, Math.max(m, c.m), "arac", "Toptancının kamyonu", `${tl(c.sum)}${s.onTab ? " · deftere" : " · kapıda ödenir"}`);
     for (const j of s.jobs) add(`tamir:${j.id}`, Math.max(m, j.due), "is", `Söz verdiğin ${kindOf(s.kind).mends!.find((q) => q.id === j.k)!.name}`, `${who(w, j.who)?.title ?? "Biri"} · ${j.st === "hazir" ? "hazır" : "tezgâhta"}`, { heavy: j.st !== "hazir" && j.due - m < DAY });
-    const bill = r2(fixedCost(s, ownsRoom(p, s.at)) - s.hands.reduce((v, h) => v + h.pay * (h.ins ? 1.487 : 1), 0) + s.owe);
-    add("dukkanay", nextMonthStart(day) * DAY + hm(9, 30), "para", "Dükkânın kirası, faturası, primi", tl(bill), { heavy: s.till + f.bank + p.money < bill });
+    const due = nextMonthStart(day) * DAY + hm(9, 30),
+      bill = r2(monthBill(w, s, due) + s.owe);
+    if (bill) add("dukkanay", due, "para", "Dükkânın kirası, faturası, primi", tl(bill), { heavy: s.till + f.bank + p.money < bill });
     if (s.tab) add("defter", s.tabDue, "para", "Toptancının vadesi", tl(s.tab), { heavy: true });
   }
   const a = p.school.at;

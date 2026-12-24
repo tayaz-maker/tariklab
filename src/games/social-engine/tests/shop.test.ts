@@ -3,8 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { Npc, World } from "../core/types.ts";
-import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { r2 } from "../core/money.ts";
+import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, nextMonthStart, todOf } from "../core/time.ts";
+import { r2, tl } from "../core/money.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { findPath } from "../sim/path.ts";
@@ -19,7 +19,7 @@ import { SHOP_ROOMS, buildingById, furnished, solid, W, venueAt } from "../world
 import { FIX, HANDS, ROOMS, SHOPS, STEPS, kindOf } from "../world/shops.ts";
 import { COUNTER } from "../world/counter.ts";
 import {
-  EYE, ON_BOOKS, buyFix, canFit, choice, daily, fixedCost, fitShop, handOver, handsFor, handsOn, have, isOpenNow, needs, nextTruck, order, placeFor, profitOf, pulls, putFix, seatsOf, sellFix, sellable, sendOff, serve, setDay, setOpen, setPrice, setUpCost,
+  EYE, ON_BOOKS, buyFix, canFit, choice, daily, fixedCost, fitShop, handOver, handsFor, handsOn, have, isOpenNow, monthBill, needs, nextTruck, order, placeFor, profitOf, pulls, putFix, seatsOf, sellFix, sellable, sendOff, serve, setDay, setOpen, setPrice, setUpCost,
   shopWhy, shopWorth, soldOut, stepOut, street, takeOn, tend, wareOf, wishes,
 } from "../sim/shop.ts";
 
@@ -160,6 +160,34 @@ test("a month behind the counter: they come, they come back, and what is left ov
   const month = profitOf(s);
   assert.ok(month > 600 && month < 4200, `a month leaves ${month}`);
   assert.ok(Object.keys(s.habit).length > 20, "people get used to it");
+});
+
+test("the first bill counts the days, and what cannot be paid at once goes out of the till as it comes in", () => {
+  const w = start(9);
+  until(w, 8 * DAY + hm(11)); // the 26th of April
+  open(w, "bakkal");
+  const p = w.player,
+    s = p.shop!,
+    first = nextMonthStart(dayOf(minuteOf(w))) * DAY + hm(9, 30),
+    bill = monthBill(w, s, first);
+  assert.ok(bill > 50 && bill < fixedCost(s) * 0.2, `four days are not a month: ${bill} of ${fixedCost(s)}`);
+  assert.ok(monthBill(w, s, nextMonthStart(dayOf(first)) * DAY) === fixedCost(s), "and a month is one");
+  assert.ok(agenda(w, 14).some((q) => q.id === "dukkanay" && q.note === tl(bill)), "the agenda has the same sum");
+  // the last lira went into it, and the first of the month finds the till empty
+  Object.assign(p, { money: 40 });
+  p.fin.bank = 0;
+  until(w, first - 1, keeper(w));
+  Object.assign(p, { money: 0 });
+  Object.assign(p.fin, { bank: 0 });
+  s.till = 0;
+  until(w, first + 1, keeper(w));
+  assert.ok(near(s.owe, bill, 40) && s.red === 1, `it is written down: ${s.owe}`);
+  until(w, first + 10 * DAY, keeper(w));
+  assert.equal(s.owe, 0, "and paid as customers come");
+  assert.equal(s.red, 0);
+  // two bad months in a row that were made good in between are not two months in a row
+  until(w, nextMonthStart(dayOf(first)) * DAY + 3 * DAY, keeper(w));
+  assert.ok(p.shop, "a shop with money in the till is not bust");
 });
 
 test("a shop nobody opens is bust in sixty days, and what was owed stays owed", () => {
