@@ -1,5 +1,4 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { EXTRA_PHRASE } from "@/lib/i18n-phrases";
 
 export const LANG_KEY = "tariklab.language";
 export const LOCALES = ["tr", "en", "pl"] as const;
@@ -473,9 +472,5 @@ export function useLang() {
   const setLang = writeLang;
   const t = (key: string, fallback: string, vars?: Record<string, string | number>) =>
     translate(lang, key, fallback, vars);
-  const phrase = (text: string) => {
-    if (lang === "tr" || text == null) return text;
-    return EXTRA_PHRASE[text] ?? text;
-  };
-  return { lang, setLang, t, phrase };
+  return { lang, setLang, t };
 }

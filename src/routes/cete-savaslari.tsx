@@ -6,7 +6,6 @@ import { useBoya } from "@/components/game/sahne/renk";
 import { SehirKatmani } from "@/components/game/sahne/sehir-katmani";
 import { useGame } from "@/game/store";
 import type { TabId } from "@/game/types";
-import "@/components/game/cete.css";
 
 const TABS: TabId[] = ["ben", "icraat", "tezgah", "emlak", "sokak", "hayat", "klinik"];
 
