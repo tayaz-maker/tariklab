@@ -343,7 +343,15 @@ export function takeKasa(w: World): string {
   if (v <= 0) return "Kasada bir şey yok.";
   if (!c.hands.some((h) => fit(h, minuteOf(w)))) return "Kasayı getirecek kimse yok.";
   c.kasa = r2(c.kasa - v);
-  w.player.money = r2(w.player.money + v);
+  // what came out of the tin goes back into it: a box is not a way through
+  const g = w.player.golge,
+    back = Math.min(v, g?.ekip ?? 0);
+  if (g && back) {
+    g.kirli = r2(g.kirli + back);
+    g.ekip = 0;
+  }
+  w.player.money = r2(w.player.money + v - back);
+  if (back) return `${tl(back)} geldiği kutuya döndü${v > back ? `, ${tl(v - back)} cebinde` : ""}.`;
   if (wages(w.player) > c.kasa && dowOf(minuteOf(w)) >= 2 && dowOf(minuteOf(w)) <= 4) return `${tl(v)} cebinde. Cuma günü haftalık var; hatırlatmak bile ayıp.`;
   return `${tl(v)} cebinde.`;
 }
@@ -802,6 +810,8 @@ function payday(w: World, m: number): void {
   for (const h of [...c.hands].sort((a, b) => b.since - a.since).reverse()) {
     if (c.kasa >= h.ucret) {
       c.kasa = r2(c.kasa - h.ucret);
+      const g = w.player.golge;
+      if (g?.ekip) g.ekip = r2(Math.max(0, g.ekip - h.ucret));
       const n = who(w, h.id);
       if (n) n.money += h.ucret;
       if (h.borc) h.borc = Math.max(0, h.borc - 1);

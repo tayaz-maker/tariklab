@@ -935,7 +935,7 @@ export type Hand = {
  *  somebody comes to ask; what has been taken out of the tin and changed this week; what stands with Emanetçi Münir; what is owed to Sabri; and
  *  the store under the bridge: what is on its shelves, on its way, on the quay, and on the player's own back seat. */
 export type Shade = {
-  kirli: number; oran: number; gecti: [number, number][]; muf?: number; cep: [number, number]; boz: [number, number];
+  kirli: number; ekip?: number; oran: number; gecti: [number, number][]; muf?: number; cep: [number, number]; boz: [number, number];
   rehin: { id: number; k: string; name: string; sum: number; since: number; until: number; late?: number; item?: Placed }[];
   sabri: { left: number; miss: number; asked: number; gel?: number } | null;
   depo: { until: number; mal: Record<string, number>; yol: Record<string, number>; yuk: Record<string, number> | null; kiyi: Record<string, number> | null; sat: boolean } | null;

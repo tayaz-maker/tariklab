@@ -11,8 +11,8 @@ import { CRIMES, record } from "./crime.ts";
 import { rumour } from "./gossip.ts";
 import { remember } from "./memory.ts";
 import { hasNumber, text } from "./phone.ts";
-import { spend } from "./purse.ts";
 import { train } from "./rpg.ts";
+import { hush } from "./shade.ts";
 import { bump } from "./stats.ts";
 import { chanceOf } from "./story.ts";
 import { armed } from "./vice.ts";
@@ -56,7 +56,7 @@ export function witnessTalk(w: World, n: Npc, what: string): string {
   const say = (l: string[]): string => one(w, l).replaceAll("{t}", n.title);
   if (how === "borc" || how === "yol") {
     const v = how === "yol" ? FARE : price(c);
-    if (spend(p, v, "tanık", "cash") === null) return `${tl(v)} yok. ${n.title} cebine baktı, sonra yüzüne.`;
+    if (!hush(w, v, "tanık")) return `${tl(v)} yok. ${n.title} cebine baktı, sonra yüzüne.`;
     n.money += how === "borc" ? v : 0;
   }
   const ok = rnd2(w) < chance(w, n, how);
@@ -172,7 +172,7 @@ function envelope(w: World, n: Npc | undefined): string {
     h = p.law.hat,
     m = minuteOf(w);
   if (!h) return "";
-  if (spend(p, ENVELOPE, "zarf", "cash") === null) return `${tl(ENVELOPE)} yok. Boş zarf da zarftır, ama anlaşılır.`;
+  if (!hush(w, ENVELOPE, "zarf")) return `${tl(ENVELOPE)} yok. Boş zarf da zarftır, ama anlaşılır.`;
   h.paid = Math.max(m, h.paid) + 30 * DAY;
   h.miss = 0;
   if (n) n.rel.player = clamp((n.rel.player ?? 0) + 3, -100, 100);

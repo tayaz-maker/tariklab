@@ -6,6 +6,8 @@ export const TIN = {
   bos: "Kutuda iki düğme, bir makara, bir de umut var.",
   not: "Nereden geldiğini söyleyemediğin para bankaya yatmaz. Haftada biraz cebine alırsın, biraz dükkândan geçer, biraz da Münir keser.",
   cep: ["Birazını cebine koydun. Bakkalda bozduran çok, soran yok.", "Küçük küçük harcandıkça para da utanmıyor.", "Cebine attın. Kutunun kapağı eskisi gibi kapanmadı; çok açılıp kapanıyor."],
+  ekip: "Onlar kâğıdına bakmaz, sayısına bakar.",
+  ekipte: "Haftalıklar kutudan. Çocuklar para eskiymiş dedi; para eski değil, yolu uzun.",
   yeter: "Bu haftalık yeter. Bir anda zenginleşen adama mahalle bir ay bakar.",
   arama: "Arama var. Dolabın üstünü de aradılar. \"Dikişle mi uğraşıyorsun?\" dedi memur. Uğraşmıyorsun.",
 };

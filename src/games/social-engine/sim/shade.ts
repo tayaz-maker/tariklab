@@ -8,6 +8,7 @@ import { q25, r2, tl } from "../core/money.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { FURN } from "./house.ts";
 import { CRATES, PAWN, SHARK, STORE, TAX, TIN, WASH } from "../world/shade.ts";
+import { wages } from "./crew.ts";
 import { record } from "./crime.ts";
 import { pursue } from "./chase.ts";
 import { coinOf } from "./family.ts";
@@ -57,6 +58,8 @@ export function searched(w: World): string {
 /** What the shop took in the last seven days. */
 export const takings = (w: World): number => (w.player.shop?.log ?? []).filter((q) => q.d > dayOf(minuteOf(w)) - 7 && q.d <= dayOf(minuteOf(w))).reduce((s, q) => s + q.sales, 0);
 const cleaned = (g: Shade, m: number): number => g.gecti.filter(([d]) => d > dayOf(m) - 56).reduce((s, [, v]) => s + v, 0);
+/** Two weeks' wages, and what the box has already is taken off it. */
+const toCrew = (w: World): number => Math.max(0, Math.min(Math.floor(shadeOf(w).kirli), Math.ceil(2 * wages(w.player) - w.player.crew.kasa)));
 function tinView(w: World): View {
   const p = w.player,
     g = shadeOf(w),
@@ -65,7 +68,7 @@ function tinView(w: World): View {
   return {
     title: TIN.title, sub: TIN.sub, lines: [["Kutuda", tl(g.kirli)], ["Bu hafta cebine", `${tl(POCKET - left)} / ${tl(POCKET)}`], ...(p.shop ? ([["Dükkânın haftası", tl(takings(w))]] as [string, string][]) : [])],
     groups: [
-      { title: "Kutu", note: g.kirli > 0 ? TIN.not : TIN.bos, actions: g.kirli > 0 ? [{ id: "cep", label: `Cebine al · ${tl(Math.min(left, g.kirli))}`, off: left <= 0 ? "bu haftalık yeter" : undefined }] : [] },
+      { title: "Kutu", note: g.kirli > 0 ? TIN.not : TIN.bos, actions: g.kirli > 0 ? [{ id: "cep", label: `Cebine al · ${tl(Math.min(left, g.kirli))}`, off: left <= 0 ? "bu haftalık yeter" : undefined }, ...(p.crew.hands.length ? [{ id: "ekip", label: `Ekibin kasasına koy · ${tl(toCrew(w))}`, not: TIN.ekip, off: toCrew(w) <= 0 ? "iki haftalık var" : undefined }] : [])] : [] },
       ...(p.shop ? [{ title: "Dükkândan geçir", note: "Pazar gecesi kasaya karışır, vergisi kesilir, bankaya temiz iner. Çok karışırsa vergi dairesinin de ilgisi karışır.", actions: Object.entries(WASH).map(([k, q]): Action => ({ id: `oran:${k}`, label: `${q.label} · %${k}`, not: q.not, off: g.oran === Number(k) ? "seçili" : undefined })) }] : []),
     ],
   };
@@ -374,6 +377,14 @@ export function shadeAct(w: World, svc: string, id: string): string {
     g.kirli = r2(g.kirli - v);
     w.player.money = r2(w.player.money + v);
     return one(w, TIN.cep);
+  }
+  if (id === "ekip") {
+    const v = w.player.crew.hands.length ? toCrew(w) : 0;
+    if (v <= 0) return "";
+    g.kirli = r2(g.kirli - v);
+    w.player.crew.kasa = r2(w.player.crew.kasa + v);
+    g.ekip = r2((g.ekip ?? 0) + v);
+    return TIN.ekipte;
   }
   if (id.startsWith("oran:") && WASH[Number(id.slice(5))]) {
     g.oran = Number(id.slice(5));

@@ -19,13 +19,12 @@ import type { Action, Group, View } from "./finance.ts";
 import { rumour } from "./gossip.ts";
 import { remember } from "./memory.ts";
 import { say, visible } from "./npc.ts";
-import { spend } from "./purse.ts";
 import { train } from "./rpg.ts";
 import { bump } from "./stats.ts";
 import { chanceOf } from "./story.ts";
 import { armed, has, hold } from "./vice.ts";
 import { described } from "./wear.ts";
-import { intoTin } from "./shade.ts";
+import { hush, intoTin } from "./shade.ts";
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const one = <T>(w: World, l: readonly T[]): T => l[Math.floor(rnd2(w) * l.length)];
@@ -141,7 +140,7 @@ export function buyKit(w: World, id: string): string {
   const q = capersOf(w).plan,
     x = KIT[id];
   if (!q || !x || q.kit.includes(id)) return "";
-  if (spend(w.player, x.price, "alet", "cash") === null) return `${x.name} ${tl(x.price)}.`;
+  if (!hush(w, x.price, "alet")) return `${x.name} ${tl(x.price)}.`;
   q.kit.push(id);
   return x.al;
 }
