@@ -12,6 +12,8 @@ const KOYU = [0.075, 0.045, 0.03];
 /** Ülke adı ekranda bu boydan (em, piksel) küçükse yazılmaz; yerine gücün küçük arması durur. */
 const AD_EN_AZ = 8;
 const DILIM_MS = 9; // işçisiz ad aramasının dilimi: oyun akarken kare atlanmasın
+const AD_DILIMI_MS = 5; // ad dokularının dilimi (ad başına 2-10 ms)
+const RESIM_DILIMI_MS = 4; // karede yeni yazı ve işaret resmine ayrılan süre: gerisi sonraki karelerde belirir
 /** Ad işçisi bu kadar sürede yanıt vermezse adlar ana iş parçacığında aranır. */
 const AD_ISCISI_SABRI_MS = 4000;
 /** Şehir ve ordu maketleri bu ölçekten (piksel / birim) sonra görünür; altında nokta ve kalkan yeter. */
@@ -159,8 +161,9 @@ export function sahneKur(KB, B) {
       if (u.etiketler?.length > 1) for (const e of u.etiketler) isler.push([g, ad(e.ad), [g], { yer: e.nokta, oteki: u.etiketler.filter((o) => o !== e).map((o) => o.nokta) }]);
       else isler.push([g, ad(u.gorunenAd ?? u.ad), [g], g === "bizans" && u.sehir ? { oyuk: [...u.sehir.nokta, 17], enAz: 4 } : {}]);
     }
-    const koy = () => {
-      adlar = isler.flatMap(([g, metin, b]) =>
+    /** Adları haritaya koyar. Dokusu olmayan adlar önce dilim dilim çizilir (açılışta hepsi birden ekranı dondurmasın). */
+    const koy = async () => {
+      const yeni = isler.flatMap(([g, metin, b]) =>
         (adOnbellek.get(`${g}|${metin}|${b}`) ?? []).map((y, i) => {
           const prens = Boolean(veri.sehzade[g]);
           return {
@@ -179,27 +182,35 @@ export function sahneKur(KB, B) {
         }),
       );
       sular ??= suAdlari();
-      KB.adlar([...sular, ...adlar]);
+      const yazilacak = [...sular, ...yeni];
+      let t0 = performance.now();
+      for (const a of yazilacak) {
+        if (KB.adVar(a)) continue;
+        if (performance.now() - t0 > AD_DILIMI_MS) {
+          await nefes();
+          if (istek !== adIstegi) return;
+          t0 = performance.now();
+        }
+        KB.adHazirla(a);
+      }
+      adlar = yeni;
+      KB.adlar(yazilacak);
       yerlesim = null;
       B.uyandir();
     };
     const eksik = isler.filter(([g, metin, b]) => !adOnbellek.has(`${g}|${metin}|${b}`));
     if (adOnbellek.size > 160) for (const k of [...adOnbellek.keys()].slice(0, 80)) adOnbellek.delete(k);
-    koy();
-    if (!eksik.length) return;
     const yaz = ([g, metin, b], yerler) => adOnbellek.set(`${g}|${metin}|${b}`, yerler);
     const girdi = ([g, metin, b, secenek]) => adGirdisi(g, metin, b, secenek);
-    const arayan = isciyiAc();
-    if (arayan) {
-      try {
-        const yerler = await arayan.ara(eksik.map(girdi));
-        eksik.forEach((x, i) => yaz(x, yerler[i]));
-        if (istek === adIstegi) koy();
-        return;
-      } catch {
-        if (istek !== adIstegi) return;
-      }
-    }
+    // Arama işçide sürerken bilinen adlar yazılır.
+    const arayan = eksik.length ? isciyiAc() : false;
+    const arama = arayan ? arayan.ara(eksik.map(girdi)).catch(() => null) : null;
+    await koy();
+    if (!eksik.length) return;
+    const yerler = await arama;
+    if (yerler) eksik.forEach((x, i) => yaz(x, yerler[i]));
+    if (istek !== adIstegi) return;
+    if (yerler) return koy();
     let t0 = performance.now();
     for (const x of eksik) {
       if (performance.now() - t0 > DILIM_MS) {
@@ -209,7 +220,7 @@ export function sahneKur(KB, B) {
       }
       yaz(x, gucAdYerleri(alan, girdi(x)));
     }
-    koy();
+    await koy();
   }
 
   // ---------------------------------------------------------------- tabela resimleri
@@ -534,14 +545,24 @@ export function sahneKur(KB, B) {
     }
     // Kuzeydeki (uzaktaki) önce çizilir; kalkanlar yazıların üstünde.
     l.sort((p, q) => (p.k.kat ?? 0) - (q.k.kat ?? 0) || p.k.y - q.k.y);
-    const resimle = () =>
-      l.map((g) => {
-        const [x, y, z] = kayitYeri(g.k, olc);
-        return { x, y, z, dx: g.dx, dy: g.dy, alfa: g.alfa * (g.k.alfa ?? 1), resim: KB.resimYeri(g.k.anahtar, g.k.w, g.k.h, g.k.ciz) };
-      });
-    const { nesil } = KB.atlas();
-    let tabelalar = resimle();
-    if (KB.atlas().nesil !== nesil) tabelalar = resimle(); // atlas bu karede doldu, ilk konanların yeri değişti
+    // Yeni yazıların resimleri karelere bölünür: resmi henüz çizilmeyen yazı bir iki kare sonra belirmeye başlar.
+    const tabelalar = [];
+    const t0 = performance.now();
+    let cizilen = 0;
+    for (const g of l) {
+      let resim = KB.resimBul(g.k.anahtar);
+      if (!resim) {
+        if (cizilen && performance.now() - t0 > RESIM_DILIMI_MS) {
+          g.alfa = 0;
+          surer = true;
+          continue;
+        }
+        resim = KB.resimYeri(g.k.anahtar, g.k.w, g.k.h, g.k.ciz);
+        cizilen++;
+      }
+      const [x, y, z] = kayitYeri(g.k, olc);
+      tabelalar.push({ x, y, z, dx: g.dx, dy: g.dy, alfa: g.alfa * (g.k.alfa ?? 1), resim });
+    }
     KB.tabelalar(tabelalar);
     return surer;
   }
@@ -550,14 +571,14 @@ export function sahneKur(KB, B) {
     durum,
     /**
      * Boş zaman işi: sonraki yakınlıkların yazı ve işaret resimleri `ms` boyunca hazırlanır ki yakınlaştırırken kare
-     * atlanmasın. Atlasın bir payı oyun sürerken değişen kalkanlara kalır. Dönen: iş kaldı mı?
+     * atlanmasın. Resim belleğinin bir payı oyun sürerken değişen kalkanlara kalır. Dönen: iş kaldı mı?
      */
     onHazirla(ms) {
       const t0 = performance.now();
       for (; hazirlanan < kayitlar.length; hazirlanan++) {
         const k = kayitlar[hazirlanan];
         if (KB.resimVar(k.anahtar)) continue;
-        if (KB.atlas().dolu > 0.7) return false;
+        if (KB.resimDolu() > 0.7) return false;
         if (performance.now() - t0 > ms) return true;
         KB.resimYeri(k.anahtar, k.w, k.h, k.ciz);
       }

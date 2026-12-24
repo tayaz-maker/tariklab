@@ -43,13 +43,14 @@ export function SehirKatmani() {
       harita.basla();
       window.addEventListener("resize", boy);
       az.addEventListener("change", sakinlik);
-      setGorundu(true);
       sok = () => {
         window.removeEventListener("resize", boy);
         az.removeEventListener("change", sakinlik);
         sahne.sok(harita);
         harita.yikil();
       };
+      await harita.ilk;
+      if (!iptal) setGorundu(true);
     };
     // let the first screen paint before the map is drawn
     const bekle = window.setTimeout(() => void kur().catch(() => undefined), 30);

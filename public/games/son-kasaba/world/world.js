@@ -1,12 +1,12 @@
 // The village as a small film set: puts land, houses, trees and people on the card,
 // lights them for the hour and the month, and develops the picture. It knows nothing
 // about the page around it (see ../village/stage3d.js).
-import { closeCard, cost, draw, mesh, openCard, picture, plate, program, relist, repaint, shadowTarget, target, use } from "./gl.js";
+import { closeCard, cost, draw, firstDraws, mesh, openCard, picture, plate, program, relist, repaint, shadowTarget, target, use } from "./gl.js";
 import * as G from "./glsl.js";
 import { Kit, PLACE } from "./kit.js";
 import { bridge, crops, farLand, groundBox, lettersBox, nearLand, paintGround, paintLetters, pavings, square, water } from "./land.js";
-import { buildHomes, footOf, GUISES, homeId, homeStates, PLOTS } from "./homes.js";
-import { buildPlaces, PLACE_IDS, placeStates, paintSigns } from "./places.js";
+import { footOf, GUISES, homeId, homeStates, homesOneByOne, PLOTS } from "./homes.js";
+import { PLACE_IDS, placesOneByOne, placeStates, paintSigns } from "./places.js";
 import { buildLand } from "./props.js";
 import { forest, TREES } from "./green.js";
 import { createLife } from "./life.js";
@@ -23,6 +23,15 @@ export const LEVELS = {
   low: { points: 760_000, samples: 2, shadow: 1024, taps: 4, woods: 0.45, soft: false, bloom: 4 },
 };
 const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+/** Goes through long work step by step and lets the page go on whenever it has had the thread for a while. */
+async function inSteps(steps, slice = 11) {
+  for (let since = performance.now(); !steps.next().done; )
+    if (performance.now() - since > slice) {
+      await new Promise((done) => setTimeout(done, 0));
+      since = performance.now();
+    }
+}
 
 /**
  * Builds the village on a canvas, a piece at a time so that the page around it stays awake.
@@ -67,7 +76,7 @@ export async function createWorld(canvas, { force = false, level = "high", small
     M.crops = mesh(gl, { parts: [{ place: 0, data: c.p, size: 3 }, { place: 1, data: c.f, size: 4 }], index: c.index });
     await rest();
     const homes = new Kit();
-    buildHomes(homes);
+    await inSteps(homesOneByOne(homes));
     M.homes = sorted(gl, homes);
     await rest();
     const others = new Kit();
@@ -75,7 +84,7 @@ export async function createWorld(canvas, { force = false, level = "high", small
     others.obj = 0;
     square(others);
     bridge(others);
-    buildPlaces(others);
+    await inSteps(placesOneByOne(others));
     buildLand(others);
     M.places = sorted(gl, others);
     await rest();
@@ -465,6 +474,15 @@ export async function createWorld(canvas, { force = false, level = "high", small
     void p.uniforms;
     await rest();
   }
+  // The canvas is not on the page yet: a small first picture sets the card up for all of them.
+  resize(96, 54);
+  aim(cam);
+  setLight({ hour: "morning", month: 1 });
+  await firstDraws(gl, () => {
+    shadowDue = true;
+    render({ dt: 0, still: true });
+  });
+  shadowDue = true;
   return {
     size: () => size,
     camera: cam,

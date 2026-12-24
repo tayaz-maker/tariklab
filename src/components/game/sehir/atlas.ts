@@ -6,140 +6,30 @@
  */
 import { SEHIR } from "@/game/sehir-veri";
 import type { Adlar } from "./adlar";
-import { coz, icinde, kutusu, nokta, paylas, sehirKutusu, SEMT_SIRA, uzunluk, type Bakis, type Cizgi, type Kutu, type Pay, type Renk, type SehirDurum } from "./ortak";
+import { BASIK, css, DENIZ, SAYFA, type Kamera } from "./harita-cizim";
+import { birak, Ressam, type Resim } from "./harita-ressam";
+import { coz, icinde, nokta, sehirKutusu, SEMT_SIRA, uzunluk, type Bakis, type Cizgi, type Kutu, type Pay, type Renk, type SehirDurum } from "./ortak";
 
-/** The ground is seen a little from the south, so that it is lower than wide. */
-const BASIK = 0.9;
-/** The sheet and the pixels a map unit has on the copy that is moved about. */
-const SAYFA = { x: -40, z: 20, w: 960, h: 760 };
-const PX = 1.3;
 const EN_YAKIN = 7;
-/** Beyond these the map data has nothing more to say. */
-const SON = { x0: 88, x1: 856 };
 /** Where the middle of the view may go. */
 const SINIR = { x0: 100, x1: 760, z0: 150, z1: 640 };
 
-// ------------------------------------------------------------------ colours
-
-const DENIZ = "#0c2a3e";
-/** The water gets lighter towards the shore, in steps like the depth lines of a sea chart. */
-const SIG: readonly (readonly [en: number, renk: string])[] = [
-  [26, "#0e3044"],
-  [17, "#11384e"],
-  [10, "#15435a"],
-  [5, "#1b5068"],
-  [1.9, "#286379"],
-];
-/** Six quiet tones for the districts nobody plays in; neighbours never share one. */
-const SAKIN: readonly (readonly [number, number, number])[] = [
-  [83, 84, 99],
-  [82, 98, 90],
-  [103, 90, 82],
-  [74, 94, 107],
-  [98, 82, 94],
-  [96, 97, 78],
-];
-const VAPUR = "rgba(190,222,236,.2)";
-const SINIR_RENGI = "#10141f";
-/** The soft dark hem along a border: width in map units and strength. */
-const KENAR = [[7, 0.17], [3.4, 0.22], [1.6, 0.28]] as const;
-const SECIM = "#fff0c9";
-
-const css = (r: readonly number[], a = 1) => `rgba(${Math.round(r[0]!)},${Math.round(r[1]!)},${Math.round(r[2]!)},${a})`;
-/** Printing ink instead of neon: the same hue, deeper and a little greyer. */
-export const murekkep = (r: Renk, koyu = 0.7): [number, number, number] => {
-  const g = r[0] * 0.3 + r[1] * 0.55 + r[2] * 0.15;
-  return [0, 1, 2].map((i) => (g + (r[i as 0 | 1 | 2] - g) * 0.86) * koyu * 255) as [number, number, number];
-};
-
-// ------------------------------------------------------------------ shapes
-
-type Halka = readonly number[];
-const halkalar = (l: readonly Halka[]) => {
-  const p = new Path2D();
-  for (const h of l) {
-    const c = coz(h);
-    p.moveTo(c[0]!, c[1]!);
-    for (let i = 2; i < c.length; i += 2) p.lineTo(c[i]!, c[i + 1]!);
-    p.closePath();
-  }
-  return p;
-};
-/** A line in pieces that know where they are: only those in view are drawn. */
-interface Parca {
-  yol: Path2D;
-  k: Kutu;
-}
-const PARCA = 24;
-const parcala = (l: readonly Halka[], kapali: boolean, aralik = 0) =>
-  l.flatMap((h) => {
-    let c: ArrayLike<number> = coz(h);
-    if (kapali) c = [...(c as Cizgi), c[0]!, c[1]!];
-    if (aralik) {
-      // a wide soft line does not need every bend
-      const seyrek = [c[0]!, c[1]!];
-      for (let i = 2; i < c.length; i += 2) {
-        const n = seyrek.length;
-        if (i === c.length - 2 || Math.hypot(c[i]! - seyrek[n - 2]!, c[i + 1]! - seyrek[n - 1]!) > aralik) seyrek.push(c[i]!, c[i + 1]!);
-      }
-      c = seyrek;
-    }
-    const out: Parca[] = [];
-    for (let i = 0; i < c.length - 2; i += PARCA * 2) {
-      const d = Array.prototype.slice.call(c, i, i + PARCA * 2 + 2) as number[];
-      const yol = new Path2D();
-      yol.moveTo(d[0]!, d[1]!);
-      for (let n = 2; n < d.length; n += 2) yol.lineTo(d[n]!, d[n + 1]!);
-      out.push({ yol, k: kutusu(d) });
-    }
-    return out;
-  });
-const birlesik = (l: readonly Kutu[]): Kutu => ({ x0: Math.min(...l.map((k) => k.x0)), x1: Math.max(...l.map((k) => k.x1)), z0: Math.min(...l.map((k) => k.z0)), z1: Math.max(...l.map((k) => k.z1)) });
-
-function sekiller() {
-  const S = SEHIR;
-  const kara = S.kara.flat() as readonly Halka[];
-  const ilce = S.ilce.map(([, ton, l]) => ({ ton, halkalar: (l as readonly (readonly Halka[])[]).flat() }));
-  return {
-    kara: halkalar(kara),
-    kiyi: parcala(kara, true),
-    kabaKiyi: parcala(kara, true, 2.5),
-    ilce: ilce.map((q) => ({ ton: q.ton, yol: halkalar(q.halkalar), k: birlesik(q.halkalar.map((h) => kutusu(coz(h)))) })),
-    sinir: parcala(ilce.flatMap((q) => q.halkalar), true),
-    orman: S.orman.map((h) => ({ yol: halkalar([h]), k: kutusu(coz(h)) })),
-    yol: parcala(S.yol, false),
-    kopru: S.kopru.map(([, x0, z0, x1, z1]) => [x0, z0, x1, z1]),
-    vapur: parcala(S.vapur, false),
-    semt: SEMT_SIRA.map((id) => ({
-      halka: coz(S.semt[id]),
-      k: kutusu(coz(S.semt[id])),
-      yol: halkalar([S.semt[id]]),
-      mahalle: S.mahalle[id].map(([, pay, h]) => ({ pay: pay as number, yol: halkalar(h as readonly Halka[]) })),
-    })),
-  };
-}
-
-const degiyor = (a: Kutu, b: Kutu) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0;
 const yumusak = (f: number) => (f < 0.5 ? 4 * f * f * f : 1 - (-2 * f + 2) ** 3 / 2);
 
-interface Kamera {
-  x: number;
-  z: number;
-  /** Pixels a map unit has. */
-  s: number;
-}
 /** The view as somebody else has to know it: where a place is and how big a map unit is. */
 export interface Gorunum {
   yansit(x: number, z: number): [number, number];
   readonly birim: number;
 }
 interface Yaprak {
-  c: HTMLCanvasElement;
+  c: Resim;
   kam: Kamera;
   /** Middle of the view in pixels when it was drawn. */
   cx: number;
   cy: number;
   an: string;
+  /** The colours it was drawn with. */
+  boya: string;
 }
 
 export class Atlas implements Gorunum {
@@ -147,7 +37,8 @@ export class Atlas implements Gorunum {
   sakin = false;
   adlar: Adlar | null = null;
   private ctx: CanvasRenderingContext2D;
-  private sekil = sekiller();
+  private ressam = new Ressam();
+  private semtler = SEMT_SIRA.map((id) => coz(SEHIR.semt[id]));
   private d: SehirDurum = { kontrol: [0, 0, 0, 0], benim: [0.1, 0.88, 0.78], patron: [[0.66, 0.4, 1], [1, 0.24, 0.48], [0.22, 0.52, 1], [0.6, 0.86, 0.2]], secili: 0 };
   private kam: Kamera = { x: 422, z: 405, s: 1.4 };
   private ucus: { a: Kamera; b: Kamera; t0: number; sure: number } | null = null;
@@ -160,16 +51,20 @@ export class Atlas implements Gorunum {
   private bekle = 0;
   private durulma = 0;
   /** The whole sheet, for what a moving view uncovers. */
-  private genel: { c: HTMLCanvasElement; an: string };
+  private genel: { c: Resim; boya: string } | null = null;
   /** The view one leaves and the view one comes to, both drawn for exactly the pixels of this screen. */
   private yaprak: Yaprak[] = [];
   private igneler = new Map<string, { el: HTMLElement; x: number; z: number }>();
   private yol: { p: Cizgi; s: Float32Array; boy: number; t0: number; sure: number; renk: Renk; bitti?: () => void; bekler?: boolean } | null = null;
   private dalgalar: { x: number; z: number; r: number; t0: number; renk: Renk }[] = [];
 
+  /** Resolves when the first view has been drawn. */
+  readonly ilk: Promise<void>;
+  private ilkGeldi = () => {};
+
   constructor(private canvas: HTMLCanvasElement) {
+    this.ilk = new Promise((tamam) => (this.ilkGeldi = tamam));
     this.ctx = canvas.getContext("2d", { alpha: false })!;
-    this.genel = { c: Object.assign(document.createElement("canvas"), { width: SAYFA.w * PX, height: SAYFA.h * PX }), an: "" };
   }
 
   // ------------------------------------------------------------------ what the page says
@@ -191,7 +86,7 @@ export class Atlas implements Gorunum {
     this.dpr = dpr;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
-    this.yaprak = [];
+    this.at();
     if (ilk) this.kam = this.sigdir();
     this.uyandir();
   }
@@ -316,7 +211,7 @@ export class Atlas implements Gorunum {
   }
   /** 1–4: the district at a place, 0 outside. */
   semtNo(x: number, z: number) {
-    return this.sekil.semt.findIndex((q) => icinde(q.halka, x, z)) + 1;
+    return this.semtler.findIndex((halka) => icinde(halka, x, z)) + 1;
   }
   private yerlestir() {
     for (const n of this.igneler.values()) {
@@ -339,8 +234,11 @@ export class Atlas implements Gorunum {
     this.vardir();
     this.dur();
     this.igneler.clear();
-    this.yaprak = [];
-    for (const c of [this.genel.c, this.canvas]) c.width = c.height = 1;
+    this.ressam.kapat();
+    this.at();
+    if (this.genel) birak(this.genel.c);
+    this.genel = null;
+    this.canvas.width = this.canvas.height = 1;
   }
   private uyandir() {
     if (this.acik && !this.raf) this.raf = requestAnimationFrame(this.kare);
@@ -348,200 +246,21 @@ export class Atlas implements Gorunum {
 
   // ------------------------------------------------------------------ the map
 
-  /** Everything that lies still, in map units. `s`: pixels a map unit gets; `kutu`: what will be seen. */
-  private ciz(c: CanvasRenderingContext2D, s: number, kutu: Kutu) {
-    const { sekil: S, d } = this;
-    const ince = (px: number, en: number) => Math.max(px / s, en);
-    const gorunen = (l: readonly Parca[], pay = 1) => {
-      const g = { x0: kutu.x0 - pay, x1: kutu.x1 + pay, z0: kutu.z0 - pay, z1: kutu.z1 + pay };
-      return l.filter((q) => degiyor(q.k, g));
-    };
-    const cek = (l: readonly Parca[], en: number, renk: string) => {
-      c.lineWidth = en;
-      c.strokeStyle = renk;
-      for (const q of l) c.stroke(q.yol);
-    };
-    c.lineJoin = "round";
-    c.lineCap = "round";
-    c.fillStyle = DENIZ;
-    c.fillRect(kutu.x0, kutu.z0, kutu.x1 - kutu.x0, kutu.z1 - kutu.z0);
-    for (const [en, renk] of SIG) cek(gorunen(en > 6 ? S.kabaKiyi : S.kiyi, en), en * 2, renk);
-    c.setLineDash([2.4, 3.2]);
-    cek(gorunen(S.vapur), ince(0.9, 0.4), VAPUR);
-    c.setLineDash([]);
-
-    // the land lies on the water like a cut sheet: it throws a shadow to the south-east
-    c.translate(1.1, 1.5);
-    c.fillStyle = "rgba(3,12,22,.55)";
-    c.fill(S.kara, "evenodd");
-    c.translate(-1.1, -1.5);
-    c.save();
-    c.clip(S.kara, "evenodd");
-    c.fillStyle = SINIR_RENGI;
-    c.fillRect(kutu.x0, kutu.z0, kutu.x1 - kutu.x0, kutu.z1 - kutu.z0);
-    for (const q of S.ilce) {
-      if (!degiyor(q.k, kutu)) continue;
-      c.fillStyle = css(SAKIN[q.ton]!);
-      c.fill(q.yol, "evenodd");
-    }
-    c.fillStyle = "rgba(38,66,50,.2)";
-    for (const q of S.orman) if (degiyor(q.k, kutu)) c.fill(q.yol);
-    // a soft dark hem along every border
-    const sinir = gorunen(S.sinir, 4);
-    for (const [en, a] of KENAR) cek(sinir, en, `rgba(20,22,32,${a})`);
-    cek(sinir, ince(1.2, 0.55), SINIR_RENGI);
-    cek(gorunen(S.yol), ince(1, 0.55), "rgba(246,232,204,.28)");
-    c.translate(0.45, 0.6);
-    cek(gorunen(S.kiyi), 0.8, "rgba(255,246,226,.2)");
-    c.restore();
-
-    S.semt.forEach((q, i) => {
-      if (!degiyor(q.k, { x0: kutu.x0 - 3, x1: kutu.x1 + 3, z0: kutu.z0 - 3, z1: kutu.z1 + 3 })) return;
-      this.semtCiz(c, i, ince, kutu);
-    });
-
-    if (d.secili) {
-      const p = new Path2D();
-      p.rect(kutu.x0 - 9, kutu.z0 - 9, kutu.x1 - kutu.x0 + 18, kutu.z1 - kutu.z0 + 18);
-      p.addPath(S.semt[d.secili - 1]!.yol);
-      c.fillStyle = "rgba(6,10,20,.32)";
-      c.fill(p, "evenodd");
-    }
-    S.semt.forEach((q, i) => {
-      const sec = d.secili === i + 1;
-      c.lineWidth = ince(sec ? 6 : 4, sec ? 2.2 : 1.5);
-      c.strokeStyle = "#090d16";
-      c.stroke(q.yol);
-      c.lineWidth = ince(sec ? 3 : 1.6, sec ? 1.1 : 0.6);
-      const r = (d.kontrol[i] ?? 0) > 0.5 ? d.benim : d.patron[i]!;
-      c.strokeStyle = sec ? SECIM : css(r.map((v) => (v + (1 - v) * 0.35) * 255));
-      c.stroke(q.yol);
-    });
-    // east and west the sheet ends in the dark of the table
-    for (const [ic, dis] of [[SON.x0, SON.x0 - 44], [SON.x1, SON.x1 + 44]] as const) {
-      if (ic === SON.x0 ? kutu.x0 >= ic : kutu.x1 <= ic) continue;
-      const g = c.createLinearGradient(ic, 0, dis, 0);
-      g.addColorStop(0, "rgba(9,14,26,0)");
-      g.addColorStop(1, "rgba(9,14,26,1)");
-      c.fillStyle = g;
-      c.fillRect(ic === SON.x0 ? kutu.x0 - 1 : ic, kutu.z0 - 1, ic === SON.x0 ? ic - kutu.x0 + 1 : kutu.x1 - ic + 1, kutu.z1 - kutu.z0 + 2);
-    }
-    // bridges lie over the water and over every border
-    for (const [en, renk] of [[ince(4, 1.7), "#0a0f1a"], [ince(2, 0.85), "#e9dcc0"]] as const) {
-      c.lineWidth = en;
-      c.lineCap = "butt";
-      c.strokeStyle = renk;
-      c.beginPath();
-      for (const [x0, z0, x1, z1] of S.kopru) {
-        c.moveTo(x0!, z0!);
-        c.lineTo(x1!, z1!);
-      }
-      c.stroke();
-    }
+  private at() {
+    for (const y of this.yaprak) birak(y.c);
+    this.yaprak = [];
   }
-
-  /** One of the four districts: as many quarters in the player's colour as his share, the rest ruled in the rival's. */
-  private semtCiz(c: CanvasRenderingContext2D, i: number, ince: (px: number, en: number) => number, kutu: Kutu) {
-    const q = this.sekil.semt[i]!;
-    const { d } = this;
-    const ben = murekkep(d.benim, 0.74);
-    const o = murekkep(d.patron[i]!, 0.6);
-    c.translate(1, 1.5);
-    c.fillStyle = "rgba(4,6,12,.4)";
-    c.fill(q.yol);
-    c.translate(-1, -1.5);
-    const pay = paylas(
-      q.mahalle.map((m) => m.pay),
-      d.kontrol[i] ?? 0,
-    );
-    const benim = new Path2D();
-    for (const m of q.mahalle.slice(0, pay.dolu)) benim.addPath(m.yol);
-    c.save();
-    c.clip(q.yol);
-    c.fillStyle = css(o);
-    c.fill(q.yol);
-    this.taramali(c, q.k, kutu, 3, 0.62, css(o.map((v) => v * 0.62)));
-    if (pay.cekisen) {
-      // the quarter they fight over wears both colours
-      c.save();
-      c.clip(q.mahalle[pay.dolu]!.yol);
-      this.taramali(c, q.k, kutu, 3.6, 1.8, css(ben));
-      c.restore();
-    }
-    // the front: a bright line around what the player holds
-    for (const [en, renk] of [[ince(7, 2.6), "rgba(8,12,20,.75)"], [ince(4, 1.5), css(d.benim.map((v) => (v + (1 - v) * 0.45) * 255))]] as const) {
-      c.lineWidth = en;
-      c.strokeStyle = renk;
-      c.stroke(benim);
-    }
-    c.fillStyle = css(ben);
-    c.fill(benim);
-    // light from the north-west
-    const g = c.createLinearGradient(q.k.x0, q.k.z0, q.k.x0 + (q.k.x1 - q.k.x0) * 0.6, q.k.z1);
-    g.addColorStop(0, "rgba(255,255,255,.13)");
-    g.addColorStop(0.5, "rgba(255,255,255,0)");
-    g.addColorStop(1, "rgba(0,0,0,.18)");
-    c.fillStyle = g;
-    c.fill(q.yol);
-    c.lineWidth = ince(0.8, 0.3);
-    c.strokeStyle = "rgba(8,12,20,.42)";
-    for (const m of q.mahalle) c.stroke(m.yol);
-    const kenar = ((d.kontrol[i] ?? 0) > 0.5 ? ben : o).map((v) => v * 0.3);
-    for (const [en, a] of KENAR) {
-      c.lineWidth = en;
-      c.strokeStyle = css(kenar, a);
-      c.stroke(q.yol);
-    }
-    c.restore();
-  }
-
-  /** Slanting lines over a box. */
-  private taramali(c: CanvasRenderingContext2D, k: Kutu, kutu: Kutu, adim: number, en: number, renk: string) {
-    const x0 = Math.max(kutu.x0, k.x0);
-    const x1 = Math.min(kutu.x1, k.x1);
-    const z0 = Math.max(kutu.z0, k.z0);
-    const z1 = Math.min(kutu.z1, k.z1);
-    c.beginPath();
-    for (let t = Math.floor((x0 + z0) / adim) * adim; t < x1 + z1; t += adim) {
-      c.moveTo(t - z0, z0);
-      c.lineTo(t - z1, z1);
-    }
-    c.lineWidth = en;
-    c.strokeStyle = renk;
-    c.stroke();
-  }
-
-  /** Draws a view for exactly the pixels of this screen: nothing is stretched, so nothing is soft. */
-  private yaprakCiz(k: Kamera, an: string): Yaprak {
-    const eski = this.yaprak.length > 1 ? this.yaprak.shift()! : null;
-    const c = eski?.c ?? document.createElement("canvas");
-    const { width: w, height: h } = this.canvas;
-    if (c.width !== w || c.height !== h) {
-      c.width = w;
-      c.height = h;
-    }
+  /** Has a view drawn; the leaf comes when it is ready, until then the older ones are moved about. */
+  private yaprakIste(k: Kamera, an: string, boya: string) {
+    if (this.ressam.bekliyor("gorus", an)) return;
     const [cx, cy] = this.orta();
-    const x = c.getContext("2d", { alpha: false })!;
-    const alt = this.h - (this.payi.ortuk ?? 0);
-    x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    x.save();
-    x.beginPath();
-    x.rect(0, 0, this.w, alt);
-    x.clip();
-    x.translate(cx, cy);
-    x.scale(k.s, k.s * BASIK);
-    x.translate(-k.x, -k.z);
-    this.ciz(x, k.s, { x0: k.x - cx / k.s - 1, x1: k.x + (this.w - cx) / k.s + 1, z0: k.z - cy / (k.s * BASIK) - 1, z1: k.z + (alt - cy) / (k.s * BASIK) + 1 });
-    x.restore();
-    const y = { c, kam: { ...k }, cx, cy, an };
-    this.yaprak.push(y);
-    return y;
-  }
-  private genelCiz(an: string) {
-    const x = this.genel.c.getContext("2d", { alpha: false })!;
-    x.setTransform(PX, 0, 0, PX, -SAYFA.x * PX, -SAYFA.z * PX);
-    this.ciz(x, PX, { x0: SAYFA.x, x1: SAYFA.x + SAYFA.w, z0: SAYFA.z, z1: SAYFA.z + SAYFA.h });
-    this.genel.an = an;
+    const kam = { ...k };
+    this.ressam.iste("gorus", an, this.d, { kam, w: this.w, h: this.h, dpr: this.dpr, cx, cy, alt: this.h - (this.payi.ortuk ?? 0) }, (c) => {
+      if (this.yaprak.length > 1) birak(this.yaprak.shift()!.c);
+      this.yaprak.push({ c, kam, cx, cy, an, boya });
+      this.ilkGeldi();
+      this.uyandir();
+    });
   }
 
   private kare = (simdi: number) => {
@@ -568,13 +287,13 @@ export class Atlas implements Gorunum {
     const hedef = this.ucus?.b ?? this.kam;
     const an = imza(hedef);
     const surukle = !this.ucus && simdi < this.durulma;
-    let son = this.yaprak[this.yaprak.length - 1];
-    if (son?.an !== an) {
-      if (!surukle || !son) son = this.yaprakCiz(hedef, an);
-      else sur = true;
+    if (this.yaprak.at(-1)?.an !== an) {
+      if (surukle && this.yaprak.length) sur = true;
+      else this.yaprakIste(hedef, an, boya);
     }
 
-    const duz = son.an === an && !this.ucus;
+    const son = this.yaprak.at(-1);
+    const duz = son?.an === an && !this.ucus;
     const [cx, cy] = this.orta();
     if (duz) {
       c.setTransform(1, 0, 0, 1, 0, 0);
@@ -583,8 +302,9 @@ export class Atlas implements Gorunum {
       const { kam: k } = this;
       const alt = this.h - (p.ortuk ?? 0);
       // the sharp views, the one that is closer to the present size on top; under them the spare sheet
-      const serili = this.yaprak
-        .filter((q) => q.an.startsWith(boya))
+      // new colours take a moment: until then the old ones stay
+      const ayni = this.yaprak.filter((q) => q.boya === boya);
+      const serili = (ayni.length ? ayni : this.yaprak)
         .map((y) => {
           const b = k.s / y.kam.s;
           return { y, b, fark: Math.abs(Math.log(b)), sol: cx + (y.kam.x - k.x) * k.s - y.cx * b, ust: cy + (y.kam.z - k.z) * k.s * BASIK - y.cy * b };
@@ -597,7 +317,7 @@ export class Atlas implements Gorunum {
         c.fillStyle = DENIZ;
         c.fillRect(0, 0, this.w, this.h);
         const [gx, gy] = this.yansit(SAYFA.x, SAYFA.z);
-        if (this.genel.an) c.drawImage(this.genel.c, gx, gy, SAYFA.w * k.s, SAYFA.h * k.s * BASIK);
+        if (this.genel) c.drawImage(this.genel.c, gx, gy, SAYFA.w * k.s, SAYFA.h * k.s * BASIK);
       }
       for (const { y, b, sol, ust } of serili.slice(Math.max(0, dolu))) c.drawImage(y.c, 0, 0, y.c.width, alt * this.dpr, sol, ust, this.w * b, alt * b);
     }
@@ -625,7 +345,11 @@ export class Atlas implements Gorunum {
     }
     window.clearTimeout(this.bekle);
     // the spare sheet is made while nothing moves; for a few frames an old one does as well
-    if (!sur && this.genel.an !== boya) this.genelCiz(boya);
+    if (!sur && this.genel?.boya !== boya && !this.ressam.bekliyor("sayfa", boya))
+      this.ressam.iste("sayfa", boya, d, undefined, (c) => {
+        if (this.genel) birak(this.genel.c);
+        this.genel = { c, boya };
+      });
     if (sur) this.uyandir();
     // marks and news come and go without a word to the map: look again now and then
     else this.bekle = window.setTimeout(() => this.uyandir(), 600);

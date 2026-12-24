@@ -213,6 +213,22 @@ AWAY` birlikte güncellenir.
 
 ## D4 Esnaflık ve mülk
 
+**İkiye bölündü** ki her biri ayrı PR ve ayrı yayın olsun: **D4a Dükkân** ve **D4b Mülk**.
+
+**D4a Dükkân: yapıldı, canlıda (24 Aralık 2026, PR #517).** Aşağıdaki "Dükkân" ve "Dükkân türleri" böyle çalışır; kodun notları HANDOFF.md "D4a"
+bölümündedir. Yaparken plandan ayrılan yerler:
+- **Üç boş dükkân:** Selvi Apartmanı'nın altı (₺700/ay), Çınar Apartmanı'nın altı (₺850) ve meydandaki eski köşk (₺1.150). Üçü satılıktır da. Aynı anda bir dükkân açılır.
+- **Sekiz iş:** büfe, bakkal, kahve, ev yemekleri, kırtasiye, tamir atölyesi, internet kafe, ders stüdyosu. Seyyar tezgâh ve ithalat ofisi eskisi gibi kâğıt üstünde kaldı:
+  birinin dükkânı yok, öteki D4b'de handaki yerine kavuşur.
+- **Toptancı** salı ve cuma 07:30'da kamyonla gelir; peşin ya da deftere yazılır (defterin vadesi ve sınırı var). Ekmek, çorba, kek gibi günlük mal her sabah yapılır, satılmayan çöpe gider.
+- **Eleman** komşudan alınır (altı kişi). Tayfadan alma kaldı: tayfadaki adamın zaten işi var. Eleman 12 saat tezgâhtadır, arada yer; sigortasızı ucuz ve cezalıdır.
+- **Sahibin gözü:** dükkân sahibine bakar. Günde üç saat duranın dükkânı tam çalışır, kırk beş dakika uğrayanınki idare eder, hiç uğramayanınki iki haftada gevşer.
+  Yoksa eleman tutan hiç emek vermeden kazanıyordu.
+- **Denetim ve haraç** tezgâhtaki an'ların içindedir (zabıta, vergi, SGK, köşeyi tutan rakip ya da kendi tayfan). Yirmi dört an var.
+- Eski kayıtta kâğıt üstündeki büfe, bakkal ve kafe, içi hazır bir dükkâna **taşındı**; "cadde üstü dükkân" tapusu Çınar'ın altının tapusudur.
+
+**D4b Mülk: sırada.** Aşağıdaki "Mülk", "Evden serbest iş" ve "Eve hizmet" onundur.
+
 **Oyuncu ne yaşar.** Boş dükkânın kepengini açar, içini kendi düzer. Sabah toptancıdan mal alır, fiyatı yazar. Hatice Abla girer, bakar,
 "Bakkalda elli kuruş ucuz" der, çıkar. Akşam kasayı sayar.
 
@@ -246,6 +262,7 @@ AWAY` birlikte güncellenir.
 **Yeni dosyalar:** `sim/shop.ts`, `world/shops.ts`, `sim/tenant.ts`, `ui/shop.ts`.
 **Kanıt:** cironun her lirası bir komşunun cebinden çıkar (toplam para sınanır); "esnaf" yolu denge tablosunda; açılmayan dükkân 60 günde
 batar; `loops.test.ts` al-sat döngüsü bulamaz.
+**D4a'nın sonucu:** dördü de sınanıyor (`tests/shop.test.ts`, `tests/loops.test.ts`). Esnaf 180. günde dürüst işin 1,61, iki yılda 1,51 katını kazanır; yedi dükkânın yedisi iki yılda dürüst işin en az 0,8 katındadır; hiç uğranmayan dükkân en iyi ihtimalle başa baş kalır (BALANCE.md).
 
 ---
 

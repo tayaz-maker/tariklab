@@ -160,6 +160,7 @@ test("a month behind the counter: they come, they come back, and what is left ov
   const month = profitOf(s);
   assert.ok(month > 600 && month < 4200, `a month leaves ${month}`);
   assert.ok(Object.keys(s.habit).length > 20, "people get used to it");
+  assert.ok(s.till < 1500, `the takings do not sleep in the till (${s.till})`);
 });
 
 test("the first bill counts the days, and what cannot be paid at once goes out of the till as it comes in", () => {
@@ -280,6 +281,16 @@ test("the lorry comes on Tuesdays and Fridays, is paid at the door or on the tab
   assert.equal(s.coming.length, 0, "it came, a day late at the worst");
   assert.ok(near(before - purse(w) - s.till, bill, 1), "and was paid for at the door");
   for (const id in list) if (!wareOf(s, id).life) assert.equal(have(s, id), list[id], id);
+  // no more is asked for than can be paid at the door
+  const poor = structuredClone(w),
+    q = poor.player.shop!;
+  Object.assign(poor.player, { money: 25 });
+  Object.assign(poor.player.fin, { bank: 0 });
+  Object.assign(q, { till: 15, stock: {}, coming: [] });
+  assert.match(order(poor, list), /Paran kadar/);
+  assert.ok(q.coming[0].sum > 15 && q.coming[0].sum <= 40, `${q.coming[0].sum} out of forty`);
+  assert.match(order(poor, list), /para yok|Paran kadar/);
+  assert.ok(q.coming.reduce((v, c) => v + c.sum, 0) <= 40, "and not twice either");
   // on the tab: nothing is paid now, everything within thirty days
   s.onTab = true;
   order(w, { makarna: 40 });
