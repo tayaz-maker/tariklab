@@ -52,7 +52,8 @@ export async function slowChecks(browser, base, out) {
     await page.waitForTimeout(150);
     assert.equal(await page.locator("#boot").textContent(), "Mahalle toparlanıyor…");
     assert.ok(await page.locator("#creator").isHidden());
-    await page.screenshot({ path: join(out, "slow-waiting.png") });
+    // only a picture to look at: WebKit has its letters ready when the page is loaded, and this one is not yet
+    await page.screenshot({ path: join(out, "slow-waiting.png"), timeout: 4000 }).catch(() => undefined);
     go();
     await page.locator("#creator").waitFor({ state: "visible", timeout: 20000 });
     assert.equal(await page.locator("#boot").textContent(), "");
