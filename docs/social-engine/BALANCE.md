@@ -1,7 +1,8 @@
-# Denge ölçümü (23 Aralık 2026)
+# Denge ölçümü (24 Aralık 2026)
 
-Altı yol ve bir de "yalnız zaman geçirme" (D1); her biri 200 hayat ve 180 gün, toplam 1.400 hayat. Bir de 24'er hayat iki yıl yaşandı. Sayılar
-D2'nin (kariyer) kurallarıyladır: gündelik iş artık doyar, bu yüzden bütün yollar D1'deki tablodan aşağıdadır. Hayatları `src/games/social-engine/tests/lives.ts`'teki
+Yedi yol ve bir de "yalnız zaman geçirme" (D1); her biri 200 hayat ve 180 gün, toplam 1.600 hayat. Bir de 24'er hayat iki yıl yaşandı. Sayılar
+D3'ün (okul ve askerlik) kurallarıyladır; ilk beş yol D2'deki tabloyla kuruşu kuruşuna aynıdır, çünkü okul ve şube onlara dokunmaz. Ölçülen hayatların hepsi kadındır:
+kimse yarım yılda askere çağrılıp ölçüyü bozmasın diye (askerlik ayrı ölçülür, aşağıda). Hayatları `src/games/social-engine/tests/lives.ts`'teki
 botlar yaşar: insanın kullandığı kapılardan geçer, telefonu, tezgâhları ve konuşma seçeneklerini kullanırlar; dünyayı elle
 değiştirmezler. Aynı tohumda bütün yollar aynı kişi olarak, aynı günde ve aynı parayla başlar.
 
@@ -11,6 +12,7 @@ değiştirmezler. Aynı tohumda bütün yollar aynı kişi olarak, aynı günde 
 - **Kumar:** gündüz iş; kazandığının üçte birini gece masaya götürür, öğlen at yarışına oynar.
 - **Karışık:** gündüz dürüst iş; mahalle unuttuğunda gece yarısı bir kasa.
 - **Kadrolu iş** (D2): ilan görür, görüşmeye gider, işe girer, hiç aksatmaz; mesai dışında gündelik iş yapar.
+- **Kurs, sonra iş** (D3): aynı kişi, muhasebe programına yazılır (₺281 kayıt, ayda ₺117), üç akşam derse gider, sınavı geçince büroya elemandan girer.
 - **Yalnız zaman geçirme:** düzeni bir kez kurar ("Dengeli", davetlere karakter bakar), sonra hep "Aya geç" der; hiçbir şeye elle karışmaz.
 
 ## Altı ay
@@ -24,16 +26,18 @@ Varlık = cep, hesap, yatırım, araç, ev ve dükkândaki mal; borçlar düşü
 | Suç | 200 | ₺2.817 | ₺1.864 | ₺3.639 | ₺5.755 | ₺8.573 | ₺11.195 | ₺4.755 | ₺21.500 | %96 | %74 | 90 | 4,2 | 28 | 50 |
 | Kumar | 200 | −₺902 | −₺1.846 | −₺2.200 | −₺2.592 | −₺2.609 | −₺2.439 | −₺3.479 | −₺813 | %22 | %8 | 50 | 2,5 | 0 | 79 |
 | Karışık | 200 | ₺3.556 | ₺5.775 | ₺6.995 | ₺10.244 | ₺12.799 | ₺15.985 | ₺9.396 | ₺24.947 | %99 | %78 | 73 | 3,4 | 32 | 63 |
-| Kadrolu iş | 200 | ₺2.388 | ₺4.104 | ₺5.020 | ₺7.203 | ₺9.710 | ₺12.252 | ₺8.310 | ₺16.803 | %100 | %100 | 0 | 0,0 | 98 | 100 |
-| Yalnız zaman geçirme | 200 | ₺2.724 | ₺4.926 | ₺7.460 | ₺10.073 | ₺12.587 | ₺15.121 | ₺14.383 | ₺18.762 | %100 | %100 | 0 | 0,0 | 100 | 100 |
+| Kadrolu iş | 200 | ₺2.405 | ₺4.092 | ₺5.077 | ₺7.373 | ₺9.822 | ₺12.516 | ₺8.660 | ₺17.992 | %100 | %100 | 0 | 0,0 | 99 | 100 |
+| Kurs, sonra iş | 200 | ₺2.017 | ₺3.332 | ₺5.254 | ₺6.252 | ₺9.024 | ₺12.169 | ₺8.323 | ₺16.505 | %100 | %100 | 0 | 0,0 | 100 | 100 |
+| Yalnız zaman geçirme | 200 | ₺2.746 | ₺4.947 | ₺7.462 | ₺10.119 | ₺12.701 | ₺15.173 | ₺14.469 | ₺18.617 | %100 | %100 | 0 | 0,0 | 100 | 100 |
 
 - Dürüst oyuncunun ilk kirasını ödediği hayatlar: %100 (istenen en az %80).
 - 180. günde en çok kazandıran yol Ticaret, ikinci Karışık: 1,42 kat (istenen en çok 2).
-- Kadrolu işi olan 180. günde gündelik dürüst işin 0,90 katındadır (istenen 0,8–1,3). İlk aylarda geridedir, çünkü maaş ayın sonunda gelir ve
+- Kadrolu işi olan 180. günde gündelik dürüst işin 0,92 katındadır (istenen 0,8–1,3). İlk aylarda geridedir, çünkü maaş ayın sonunda gelir ve
   deneme süresinde herkes en alt basamaktadır.
-- Yalnız zaman geçiren hayat 180. günde ₺15.121: elle oynanan dürüst işin 1,11 katı, Ticaretin 0,67 katı. Elle oynayan bu yarım yılda
+- Kursa giden, gitmeyenin 60. günde 0,81, 180. günde 0,97 katındadır: harcı ve akşamları ilk aylarda ödenir, karşılığı sonra gelir.
+- Yalnız zaman geçiren hayat 180. günde ₺15.173: elle oynanan dürüst işin 1,12 katı, Ticaretin 0,67 katı. Elle oynayan bu yarım yılda
   ₺7.000 kadarını ehliyete ve scooter'a yatırır; beşinci aydan sonra her ay daha çok kazanır ve ilk yılın sonunda öne geçer (aşağıdaki tablo).
-  Yalnız 90. günde bir ara en öndedir (₺7.460'a karşı Ticaret ₺7.221), çünkü ötekiler tam o sırada araca ve mala para bağlar; ölçülen
+  Yalnız 90. günde bir ara en öndedir (₺7.462'ye karşı Ticaret ₺7.221), çünkü ötekiler tam o sırada araca ve mala para bağlar; ölçülen
   öteki günlerin hiçbirinde değildir. Teslimat işini tekerlekliye daha az saymak denendi (8 hayat); farkı kapatmadı, alınmadı.
 - Ayda binde dört olasılıkla memleketten miras kalır (₺20–120 bin). En yüksek varlıklar bunlardır, ortancaları değiştirmez.
 
@@ -48,17 +52,31 @@ Aynı botlar, 24'er hayat. Uzun yaşayınca sıralama oturur.
 | Suç | ₺12.540 | ₺24.690 | ₺38.921 | ₺53.515 | ₺42.137 | ₺123.935 |
 | Kumar | −₺2.229 | −₺1.875 | −₺387 | ₺209 | −₺1.617 | ₺43.509 |
 | Karışık | ₺15.298 | ₺33.936 | ₺58.287 | ₺75.076 | ₺58.702 | ₺91.287 |
-| Kadrolu iş | ₺12.027 | ₺27.532 | ₺50.258 | ₺69.013 | ₺57.973 | ₺106.079 |
-| Yalnız zaman geçirme | ₺15.239 | ₺28.262 | ₺43.495 | ₺56.533 | ₺55.638 | ₺59.701 |
+| Kadrolu iş | ₺12.236 | ₺29.063 | ₺50.174 | ₺67.775 | ₺58.097 | ₺76.047 |
+| Kurs, sonra iş | ₺12.810 | ₺29.278 | ₺53.948 | ₺75.298 | ₺68.297 | ₺101.972 |
+| Yalnız zaman geçirme | ₺15.229 | ₺28.347 | ₺43.885 | ₺57.140 | ₺56.122 | ₺60.911 |
 
-- Kadrolu iş on üçüncü ayda gündelik dürüst işi geçer, iki yılda 1,18 katına çıkar. İşini hiç aksatmayanların %83'ü ilk yılda bir basamak
+- Kadrolu iş ilk yılın sonunda gündelik dürüst işi yakalar, iki yılda 1,16 katına çıkar. İşini hiç aksatmayanların %88'i ilk yılda bir basamak
   yükselir (istenen en az %70).
-- Yalnız zaman geçiren hayat ilk yılın sonunda elle oynanan dürüst işin 0,99, ikinci yılın sonunda 0,96 katındadır.
-- Ticaret iki yılda ikincinin (Karışık) 1,46 katıdır (istenen en çok 2).
+- **Muhasebe kursu** (24'er hayat): 60. günde gitmeyenin 0,83 katında, ilk yılın sonunda başa baş (1,01), iki yılda 1,11 katında. Harcını iki yılda fazlasıyla çıkarır ama tek yol
+  değildir: fırında belgesiz ustalığa çıkan, belgeli muhasebeciyle aynı ücreti (₺2.933) alır.
+- Yalnız zaman geçiren hayat ilk yılın sonunda elle oynanan dürüst işin 0,99, ikinci yılın sonunda 0,97 katındadır.
+- Ticaret iki yılda ikincinin (Kurs, sonra iş) 1,45 katıdır (istenen en çok 2).
+
+## Askerlik
+
+Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):
+
+- **Hepsi döndü.** On iki ayda ortalama ayda bir şey oldu; on dört ayrı kışla an'ının hepsi görüldü. Kimse aç kalmadı, sağlığı ya da morali dibe vurmadı.
+- **Sevgili:** 53'ü bekledi, 47'si ayrıldı. Yakın olan bekliyor, yeni olan beklemiyor.
+- **İş:** kıdem tazminatı giderken ödenir. Dönenlerin 51'i eski işine geri çağrıldı; ustasının memnun olduğu kişi yarısıydı.
+- **Ev:** odayı boşaltan borçsuz döner, kirayı bankadan ödeten de. Hiçbir şey yapmadan giden borçla, icrayla ya da evsiz döner.
+- **Bedelli** (Ağustos 2018 ve Haziran 2019'dan sonra): ₺15.000 ya da ₺31.343'ten başlayan para; yirmi bir gün ya da bir ay. İki yıllık birikimi götürür.
+
 
 ## İlk beş hafta
 
-Aynı botlar, 60'ar hayat. Bu tabloda varlık değil, **ilk sabahtan beri kazanılan** yazar.
+Aynı botlar, 60'ar hayat. Bu tablo D2'dendir (D3 bu yollara dokunmadı). Varlık değil, **ilk sabahtan beri kazanılan** yazar.
 
 | Yol | Hayat | 7. gün | 14. gün | 21. gün | 28. gün | 35. gün | En kötü onda biri | En iyi onda biri | İlk kira ödendi | Vaktinde | İçeride geçen gün | Tutuklanma | Moral | Sağlık |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -77,9 +95,10 @@ Aynı botlar, 60'ar hayat. Bu tabloda varlık değil, **ilk sabahtan beri kazan�
 | İstenen | Sonuç |
 |---|---|
 | Dürüst oyuncu ilk ay kirasını tohumların en az %80'inde öder | %100'ünde öder |
-| Hiçbir yol ötekilerin hepsini iki kattan fazla ezmez | En çok kazandıran Ticaret, ikincinin (Karışık) 1,42 katı; iki yılda 1,46 |
+| Hiçbir yol ötekilerin hepsini iki kattan fazla ezmez | En çok kazandıran Ticaret, ikincinin 1,42 katı; iki yılda 1,45 |
 | Sürekli zaman geçirmek en kârlı yol olmaz (D1) | 180. günde Ticaretin 0,67, iki yılda 0,52 katı; yalnız 90. günde yüzde 3 önde |
-| Kadrolu iş ölü seçenek olmaz (D2) | 180. günde dürüst işin 0,90, iki yılda 1,18 katı; aksatmayanın %83'ü bir yılda yükselir |
+| Kadrolu iş ölü seçenek olmaz (D2) | 180. günde dürüst işin 0,92, iki yılda 1,16 katı; aksatmayanın %88'i bir yılda yükselir |
+| Belge masrafını iki yılda çıkarır, ilk aylarda geride bırakır (D3) | 60. günde 0,81, 180. günde 0,97, iki yılda 1,11 |
 | Suç hızlı ama bedelli | İlk üç hafta dürüst işin en az iki katını kazandırır, dördüncü haftada geride kalır; yarım yılın 90 günü içeride geçer |
 | Sonsuz para döngüsü yok | `tests/loops.test.ts` bütün tezgâhlarda ikişerli bütün basışları ve aynı şeye otuz kez basmayı dener; hiçbiri zaman ya da emek harcamadan para bırakmaz |
 

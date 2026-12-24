@@ -163,7 +163,7 @@ const place = (w: World, g: Goal): Place | null => WHERE[g.id]?.(w) ?? null;
 /** The post calls, or whoever hires. */
 function workLead(w: World): Lead | null {
   const s = workStop(w);
-  return s && { id: "mesai", chapter: `${w.player.career.seek && s.label.startsWith("Görüşme") ? "Görüşme" : "İş"} · ${clockText(s.m)}`, text: `${s.label}: ${s.name}`, at: [s.x, s.y] };
+  return s && { id: "mesai", chapter: `${s.label.startsWith("Görüşme") ? "Görüşme" : /ders|sınav/i.test(s.label) ? "Okul" : /asker/i.test(s.label) ? "Sevk" : "İş"} · ${clockText(s.m)}`, text: `${s.label}: ${s.name}`, at: [s.x, s.y] };
 }
 /** What to do next: the first morning, then something being carried, then the goals in their order. `held` is the goal the
  *  player is already on the way to: as long as it can be had it stays, so that nobody is sent back and forth. */

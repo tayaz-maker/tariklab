@@ -1,4 +1,4 @@
-// How the six ways of living in Daramcık pay, and beside them a seventh that only lets time go by, over many lives: plays src/games/social-engine/tests/lives.ts on every core
+// How the seven ways of living in Daramcık pay, and beside them an eighth that only lets time go by, over many lives: plays src/games/social-engine/tests/lives.ts on every core
 // and draws the table that docs/social-engine/BALANCE.md shows.
 //
 //   node scripts/social-engine/balance.mjs [paths=all] [seeds=200] [days=180] [out=/tmp/social-engine-lives.jsonl] [table.md]
@@ -14,8 +14,8 @@ import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ALL = ["durust", "ticaret", "suc", "kumar", "karisik", "kariyer", "duzen"],
-  NAMES = { durust: "Dürüst iş", ticaret: "Ticaret", suc: "Suç", kumar: "Kumar", karisik: "Karışık", kariyer: "Kadrolu iş", duzen: "Yalnız zaman geçirme" },
+const ALL = ["durust", "ticaret", "suc", "kumar", "karisik", "kariyer", "diploma", "duzen"],
+  NAMES = { durust: "Dürüst iş", ticaret: "Ticaret", suc: "Suç", kumar: "Kumar", karisik: "Karışık", kariyer: "Kadrolu iş", diploma: "Kurs, sonra iş", duzen: "Yalnız zaman geçirme" },
   [which = "all", seeds = "200", days = "180", out = join(tmpdir(), "social-engine-lives.jsonl"), table] = process.argv.slice(2),
   paths = which === "all" ? ALL : which.split(","),
   lives = fileURLToPath(new URL("../../src/games/social-engine/tests/lives.ts", import.meta.url));
@@ -88,6 +88,11 @@ if (of("kariyer").length && of("durust").length && span === 30) {
   const q = of("kariyer"),
     v = quantile(q.map((r) => at(r, marks.length - 1)), 0.5) / Math.max(1, quantile(of("durust").map((r) => at(r, marks.length - 1)), 0.5));
   verdict.push(`Kadrolu işi olan ${days}. günde gündelik dürüst işin ${v.toFixed(2).replace(".", ",")} katında (istenen 0,8–1,3)${days >= 360 ? `; ilk yılda bir basamak çıkanların payı ${share(q, (r) => r.rose && r.rose <= 365)} (istenen en az %70)` : ""}.`);
+}
+if (of("kariyer").length && of("diploma").length && span === 30) {
+  const at30 = (p, d) => quantile(of(p).map((r) => at(r, d / 30 - 1)), 0.5),
+    ratio = (d) => (at30("diploma", d) / Math.max(1, at30("kariyer", d))).toFixed(2).replace(".", ",");
+  verdict.push(`Muhasebe kursuna gidip işe giren, gitmeyenin ${days >= 360 ? `360. günde ${ratio(360)}, ` : ""}${marks.length * 30}. günde ${ratio(marks.length * 30)} katında (istenen: ilk yıl geride, iki yılda önde).`);
 }
 if (last.length > 1 && span === 30) verdict.push(`${days}. günde en çok kazandıran yol ${NAMES[last[0].p]}, ikinci ${NAMES[last[1].p]}: ${(last[0].v / Math.max(1, last[1].v)).toFixed(2).replace(".", ",")} kat (istenen en çok 2).`);
 if (span === 7 && honest.length && of("suc").length) {

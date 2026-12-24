@@ -69,6 +69,20 @@ test("every post is sound: a place one can walk to, somebody who runs it, a wage
   }
 });
 
+test("somebody is always looking for somebody: three cards in the thinnest week, and one of them for a beginner", () => {
+  let least = 99;
+  for (let seed = 1; seed <= 150; seed++) {
+    const w = createWorld(Math.imul(seed, 2654435761) >>> 0, "Ada");
+    for (let week = 0; week < 12; week++) {
+      const m = week * 7 * DAY + hm(11),
+        out = POSTS.filter((q) => vacant(w, q, m));
+      least = Math.min(least, out.length);
+      assert.ok(out.some((q) => !lacks(w, q)), `seed ${seed}, week ${week}: nothing a beginner could ask for among ${out.map((q) => q.id)}`);
+    }
+  }
+  assert.ok(least >= 3, `${least} cards in the thinnest week`);
+});
+
 test("from the card in the window to the first day: a time in the agenda, three questions, an offer", () => {
   let taken = 0;
   for (let seed = 1; seed <= 12; seed++) {
@@ -237,6 +251,9 @@ test("leave, the fund and old age go by the book", () => {
   assert.match(retire(w), /prim günün eksik/);
   c.days = PENSION.days;
   p.bio.age = 45;
+  p.bio.sex = "k";
+  assert.match(retire(w), /58 yaşını/);
+  p.bio.sex = "e";
   assert.match(retire(w), /60 yaşını/);
   p.bio.age = 60;
   assert.match(retire(w), /Kart çıktı/);
@@ -379,4 +396,21 @@ test("where a clean record is asked for, one that is no longer clean ends it", (
     };
   assert.equal(ends("kamu"), true);
   assert.equal(ends("lokanta"), false, "a tray asks nothing");
+});
+
+test("whoever has a post already is seen when they can come, and need not miss a day for it", () => {
+  for (const mine of POSTS) for (const other of POSTS) {
+    if (mine.id === other.id) continue;
+    const w = fresh(41),
+      p = w.player;
+    for (const k in p.rpg.attr) p.rpg.attr[k as keyof typeof p.rpg.attr] = 8;
+    p.school.docs.push("saglik");
+    hire(w, mine, 0, false);
+    p.career.job!.day = dayOf(minuteOf(w)) - 1;
+    apply(w, other.id, "nuri");
+    assert.ok(p.career.seek, `${mine.id} → ${other.id}`);
+    assert.equal(atWorkAt(w, p.career.seek!.m), null, `${mine.id} → ${other.id}: not in working hours`);
+    const t = todOf(p.career.seek!.m);
+    assert.ok(t >= hm(8) && t <= hm(20, 30));
+  }
 });

@@ -9,6 +9,7 @@ import { momentChecks } from "./moments.mjs";
 import { roadChecks } from "./road.mjs";
 import { flatChecks } from "./flat.mjs";
 import { careerChecks } from "./career.mjs";
+import { schoolChecks } from "./school.mjs";
 import { crewChecks } from "./crew.mjs";
 import { eldenChecks } from "./elden.mjs";
 import { shareChecks } from "./share.mjs";
@@ -42,6 +43,12 @@ async function newGame(page, name = "Deniz") {
   await page.click("#creator-next");
   assert.match(await page.textContent("#creator-error"), /Adın/);
   await page.fill("#name", name);
+  // …and who they are: asked, because the army will
+  const sex = page.locator('#sex button[data-sex="e"]');
+  await sex.click();
+  assert.equal(await sex.getAttribute("aria-pressed"), "true", "the answer shows");
+  await page.click('#sex button[data-sex="k"]');
+  assert.equal(await sex.getAttribute("aria-pressed"), "false", "and can be changed");
   await page.click("#creator-next"); // …a face…
   await page.click('.swatches[data-k="top"] button >> nth=3');
   await page.click("#creator-next"); // …a past…
@@ -708,6 +715,8 @@ try {
   report.checks.elden = await eldenChecks(browser, base, out);
   // a wage: the interview, a day in every post, whatever comes up, and the way out
   report.checks.career = await careerChecks(browser, base, out);
+  // the classroom and the barracks (school.mjs)
+  report.checks.school = await schoolChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

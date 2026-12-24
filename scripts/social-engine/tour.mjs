@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
 import { careerChecks } from "./career.mjs";
+import { schoolChecks } from "./school.mjs";
 import { crewChecks } from "./crew.mjs";
 import { eldenChecks } from "./elden.mjs";
 import { eyesOnly } from "./eyes.mjs";
@@ -22,7 +23,7 @@ import { shareChecks } from "./share.mjs";
 import { timeChecks } from "./time.mjs";
 import { worstMust } from "./worst.mjs";
 
-const CHECKS = { phone: phoneChecks, firstDay: eyesOnly, moments: momentChecks, road: roadChecks, flat: flatChecks, crew: crewChecks, elden: eldenChecks, career: careerChecks, time: timeChecks, share: shareChecks, saves: saveChecks, worst: worstMust },
+const CHECKS = { phone: phoneChecks, firstDay: eyesOnly, moments: momentChecks, road: roadChecks, flat: flatChecks, crew: crewChecks, elden: eldenChecks, career: careerChecks, school: schoolChecks, time: timeChecks, share: shareChecks, saves: saveChecks, worst: worstMust },
   [engines = "webkit,firefox,chromium", names = Object.keys(CHECKS).join()] = process.argv.slice(2),
   PORT = "8096",
   server = process.env.SE_URL ? null : spawn(process.execPath, [fileURLToPath(new URL("serve.mjs", import.meta.url))], { env: { ...process.env, SE_PORT: PORT }, stdio: "ignore" }),

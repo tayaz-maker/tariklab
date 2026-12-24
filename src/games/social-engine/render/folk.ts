@@ -534,7 +534,7 @@ export const FACE = 36;
 /** What a face shows: at ease, glad, cross, sad, startled. */
 export type Mood = "calm" | "glad" | "cross" | "sad" | "startled";
 /** A bit of `Look.extra` that only a portrait knows: lashes, lips, a softer jaw. */
-const LADY = 1 << 20;
+export const LADY = 1 << 20;
 /** The look a neighbour's portrait is drawn from. */
 export const faceLook = (id: string, L: Look): Look => (WOMEN.has(id) ? { ...L, extra: L.extra | LADY } : L);
 /** A neighbour's face for the conversation box: head and shoulders on a coloured ground. `mouth` opens as they speak. */

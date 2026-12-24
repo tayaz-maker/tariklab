@@ -454,7 +454,7 @@ export function houseMinute(w: World, m: number): void {
     h = p.house,
     tod = todOf(m);
   const come = h.orders.filter((o) => m >= o.m);
-  if (come.length && p.held !== "cezaevi" && p.held !== "tutuklu") {
+  if (come.length && p.held !== "cezaevi" && p.held !== "tutuklu" && p.held !== "asker") {
     h.orders = h.orders.filter((o) => m < o.m);
     for (const o of come) {
       if (BETTER[o.k]) h.up[o.k] = 1;
