@@ -8,6 +8,7 @@ import { step } from "../sim/engine.ts";
 import { DOOR_RENT, PLATE, ROOM, SHELF, garageAct, garageView, meetDay, meetNow, partsPrice } from "../sim/garage.ts";
 import { pursue } from "../sim/chase.ts";
 import { findTarget } from "../sim/player.ts";
+import { BIG } from "../sim/shade.ts";
 import { KINDS, MODS, dismount, faults, makeWheels, mount, reclaim, showOf, spec, worthOf } from "../sim/wheels.ts";
 import { SERVICES } from "../world/map.ts";
 import { COLOURS, DOORS, MEET, NOISE, RIDE, SHOP, SHOWN, STANDERS, TURNS, WORK } from "../world/garage.ts";
@@ -105,7 +106,9 @@ test("a car of somebody else's: a colour and a plate cool it down, a shelf takes
   assert.ok(cool - hot < PLATE, "a plate does not pay for itself on the shelf");
   const had = w.player.money;
   garageAct(w, "kaporta", "parca");
-  assert.equal(w.player.money - had, cool);
+  // a small sum is money, a large one goes into the tin (sim/shade.ts)
+  assert.equal(w.player.money - had + (w.player.golge?.kirli ?? 0), cool);
+  assert.equal(w.player.golge?.kirli ?? 0, cool > BIG ? cool : 0);
   assert.equal(w.player.cars.length, 0);
   assert.equal(w.player.on, null);
   // one a week

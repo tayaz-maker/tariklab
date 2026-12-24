@@ -13,6 +13,7 @@ import type { Group, View } from "./finance.ts";
 import { text } from "./phone.ts";
 import { spend } from "./purse.ts";
 import { train } from "./rpg.ts";
+import { hush, pocket } from "./shade.ts";
 import { bump, inch } from "./stats.ts";
 import { chanceOf } from "./story.ts";
 import { KINDS, MODS, dismount, nameOf, onRails, rideOf, showOf, worthOf, fits } from "./wheels.ts";
@@ -114,7 +115,7 @@ function shopAct(w: World, id: string): string {
   }
   if (verb === "plaka") {
     if (c.how !== "stolen" && p.law.racon < 10) return SHOP.plakaYok;
-    if (spend(p, PLATE, "plaka", "cash") === null) return `Bu iş ${tl(PLATE)}. Veresiyesi de yok, faturası da.`;
+    if (!hush(w, PLATE, "plaka")) return `Bu iş ${tl(PLATE)}. Veresiyesi de yok, faturası da.`;
     c.mod = [...new Set([...(c.mod ?? []), "plaka"])];
     c.iz = (c.iz ?? 1) * (c.how === "stolen" ? 0.35 : 0);
     if (c.iz < 0.2) c.iz = 0;
@@ -129,13 +130,13 @@ function shopAct(w: World, id: string): string {
     p.phone.f.parca = m;
     if (p.on === c.id) dismount(w, true);
     p.cars = p.cars.filter((q) => q !== c);
-    p.money = r2(p.money + v);
+    const where = pocket(w, v);
     p.law.racon = clamp(p.law.racon + 2, 0, 100);
     p.done.parca = (p.done.parca ?? 0) + 1;
     bump(p, "maneviyat", -2);
     // a door with a number on it turns up somewhere, sooner or later
     if (rnd2(w) < 0.16) record(w, "calinti", 0.3, 3);
-    return one(w, SHOP.parca).replace("{tl}", tl(v));
+    return one(w, SHOP.parca).replace("{tl}", tl(v) + where);
   }
   return "Bu burada yapılmıyor.";
 }

@@ -24,7 +24,7 @@ import { bump } from "./stats.ts";
 import { chanceOf } from "./story.ts";
 import { armed, has, hold } from "./vice.ts";
 import { described } from "./wear.ts";
-import { hush, intoTin } from "./shade.ts";
+import { hush, pocket } from "./shade.ts";
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const one = <T>(w: World, l: readonly T[]): T => l[Math.floor(rnd2(w) * l.length)];
@@ -415,11 +415,9 @@ export function settle(w: World, kept: boolean): string {
     h.sadik = clamp(h.sadik + 5, 0, 100);
     h.usta = Math.min(10, h.usta + 0.5);
   }
-  // small sums are money; a large one is a question nobody can answer (sim/shade.ts)
-  if (s.k !== "kasa" || mine > 600) intoTin(w, mine);
-  else p.money = r2(p.money + mine);
+  const where = pocket(w, mine);
   p.done.isparasi = (p.done.isparasi ?? 0) + mine;
-  return `${hands.length ? `${ENDS.pay.replace("{ad}", hands.map((h) => nameOfHand(w, h.id)).join(" ve ")).replace("{tl}", tl(each))} ` : ""}Sana kalan: ${tl(mine)}${s.k !== "kasa" || mine > 600 ? "; bisküvi kutusunda" : ""}.`;
+  return `${hands.length ? `${ENDS.pay.replace("{ad}", hands.map((h) => nameOfHand(w, h.id)).join(" ve ")).replace("{tl}", tl(each))} ` : ""}Sana kalan: ${tl(mine)}${where}.`;
 }
 /** Once a minute: the talk of the morning after, and whoever was there and cannot keep it to themselves. */
 export function caperMinute(w: World, m: number): void {

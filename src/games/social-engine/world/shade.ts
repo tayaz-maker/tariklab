@@ -8,6 +8,7 @@ export const TIN = {
   cep: ["Birazını cebine koydun. Bakkalda bozduran çok, soran yok.", "Küçük küçük harcandıkça para da utanmıyor.", "Cebine attın. Kutunun kapağı eskisi gibi kapanmadı; çok açılıp kapanıyor."],
   ekip: "Onlar kâğıdına bakmaz, sayısına bakar.",
   ekipte: "Haftalıklar kutudan. Çocuklar para eskiymiş dedi; para eski değil, yolu uzun.",
+  gitti: "; bisküvi kutusunda",
   yeter: "Bu haftalık yeter. Bir anda zenginleşen adama mahalle bir ay bakar.",
   arama: "Arama var. Dolabın üstünü de aradılar. \"Dikişle mi uğraşıyorsun?\" dedi memur. Uğraşmıyorsun.",
 };

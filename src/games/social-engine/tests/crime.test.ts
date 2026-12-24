@@ -91,8 +91,12 @@ test("an arrest seizes what is forbidden, holds a heavy case on remand and sets 
         assert.equal(w.player.held, "cezaevi");
         const days = (w.player.sleepUntil - minuteOf(w)) / DAY;
         assert.ok(days > 0 && days <= MAX_DAYS, `sentence within the cap (${days})`);
-        stepMany(w, (w.player.sleepUntil - minuteOf(w) + 2) * TPM);
+        // the time is served, or a quarter of it at most is let off for how one behaved (sim/jail.ts)
+        const from = minuteOf(w),
+          until = w.player.sleepUntil;
+        while (w.player.held && minuteOf(w) < until + 2) stepMany(w, 1);
         assert.equal(w.player.held, null, "released when the time is served");
+        assert.ok(minuteOf(w) - from >= days * DAY * 0.74, `not before (${((minuteOf(w) - from) / DAY).toFixed(1)} of ${days.toFixed(1)} days)`);
         assert.equal(w.player.sleepUntil, 0);
       }
     } else {

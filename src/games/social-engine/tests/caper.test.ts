@@ -10,6 +10,7 @@ import { CRIMES } from "../sim/crime.ts";
 import { step } from "../sim/engine.ts";
 import { findTarget, interact, talkStart } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
+import { shadeOf } from "../sim/shade.ts";
 import { makeWheels } from "../sim/wheels.ts";
 import { isOpen, venueAt } from "../world/map.ts";
 import { BOX, CROWD, DECK, DOOR, ENDS, EXTRA, GREED, KASA, KIT, NATURE, OWN_BEAT, STYLES, TARGETS, WAYOUT, type Beat, type Style } from "../world/capers.ts";
@@ -39,6 +40,8 @@ const jump = (w: World, m: number): void => {
 };
 const stand = (w: World, k: string): void => void Object.assign(w.player, { x: TARGETS[k].door[0], y: TARGETS[k].door[1] });
 const hand = (id: string, sadik = 70) => ({ id, sadik, ucret: 120, job: "bos" as const, turf: "carsi", since: 0, usta: 2, out: 0, why: "" as const, borc: 0, goz: 0 });
+/** What one has of it, in the pocket and in the tin. */
+const has = (w: World): number => w.player.money + (w.player.golge?.kirli ?? 0);
 /** At the table, with everything seen to or nothing at all. */
 function plan(w: World, k: string, style: Style, ready: boolean): void {
   assert.match(tableAct(w, `sec:${k}`), /Tuzluğu/);
@@ -184,9 +187,9 @@ test("in there one thing happens after another, and it ends: every way in, every
     stand(w, k);
     begin(w);
     for (const id of w.player.isler!.now!.deck) met.add(id);
-    const had = w.player.money,
+    const had = has(w),
       { steps } = inside(w, pick),
-      got = w.player.money - had + (w.player.isler!.sack?.v ?? 0);
+      got = has(w) - had + (w.player.isler!.sack?.v ?? 0);
     assert.ok(got >= -20 && got <= TARGETS[k].pay[0] * 1.15, `${k} ${s} ${name}: ₺${got}`);
     assert.ok(steps >= 1 && steps <= 6);
     assert.equal(w.player.isler!.plan, null);
@@ -221,13 +224,13 @@ test("looking first is what pays: a blind night is worth less than its days", ()
       plan(w, k, "sessiz", ready);
       stand(w, k);
       begin(w);
-      const had = w.player.money;
+      const had = has(w);
       inside(w, bold);
       // half of those who are followed do not get away (chase.test.ts, BALANCE.md)
       const sack = w.player.isler!.sack?.v ?? 0,
         c = w.player.law.charges.find((q) => q.k === "nitelikli")!;
       if (w.chase) chased++;
-      v += w.player.money - had + sack * 0.5;
+      v += has(w) - had + sack * 0.5;
       days += (w.chase ? 0.5 * 0.95 + 0.5 * c.proof * 0.3 : c.proof * 0.3) * ((CRIMES.nitelikli.days[0] + CRIMES.nitelikli.days[1]) / 2);
     }
     return { v: v / seeds / 2, days: days / seeds / 2, caught: chased / seeds / 2 };
@@ -273,7 +276,8 @@ test("what is in the bag is only theirs once nobody is behind them", () => {
     step(w);
   }
   assert.equal(w.chase, null);
-  assert.equal(w.player.money - had, 5000 - 2 * 850);
+  assert.equal(shadeOf(w).kirli, 5000 - 2 * 850, "a sum like that is nothing one takes to the bank");
+  assert.equal(w.player.money, had);
   assert.match(w.toast!.text, /Paylaştınız: Ferhat ve Kurye Barış ₺850 aldı/);
   assert.ok(w.player.crew.hands.every((h) => h.sadik > 70));
   // not away
@@ -281,7 +285,7 @@ test("what is in the bag is only theirs once nobody is behind them", () => {
     was = v.player.money;
   const said = giveUp(v, "teslim");
   assert.match(said, /Çanta emanete alındı/);
-  assert.ok(v.player.money <= was);
+  assert.ok(v.player.money <= was && !v.player.golge?.kirli);
   assert.equal(v.player.isler!.sack, null);
   assert.ok(v.player.crew.hands.every((h) => h.why === "icerde" && h.out > minuteOf(v)), "and so are they");
   assert.ok(["nezaret", "tutuklu"].includes(v.player.held!));
@@ -317,12 +321,12 @@ test("a till in daylight: whoever is behind it takes it in their own way, and on
     if (tillWhy(w, n)) continue;
     if (seed % 4 === 0) n.rel.player = 40; // an old acquaintance
     assert.equal(natureOf(w, n), natureOf(w, n));
-    const had = w.player.money,
+    const had = has(w),
       purse = n.money;
     holdUp(w, n);
     for (const b of w.player.isler!.now!.deck) met.add(b);
     const { said } = inside(w, seed % 4 ? bold : (q) => caperView(q)!.ways.filter((x) => x.id !== "cik").at(-1)!.id),
-      got = w.player.money - had + (w.player.isler!.sack?.v ?? 0);
+      got = has(w) - had + (w.player.isler!.sack?.v ?? 0);
     done++;
     if (/görmedim/.test(said)) {
       refused++;

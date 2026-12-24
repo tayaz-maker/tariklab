@@ -36,6 +36,13 @@ const week = (m: number): number => Math.floor((dayOf(m) + 1) / 7);
 export function intoTin(w: World, v: number): void {
   if (v > 0) shadeOf(w).kirli = r2(shadeOf(w).kirli + v);
 }
+/** What one job brings: a small sum is money, a large one is a question nobody can answer. Says where it went. */
+export const BIG = 600;
+export function pocket(w: World, v: number): string {
+  if (v > BIG) intoTin(w, v);
+  else w.player.money = r2(w.player.money + v);
+  return v > BIG ? TIN.gitti : "";
+}
 /** Paid to somebody who does not ask: out of the tin first, note for note. */
 export function hush(w: World, sum: number, what: string): boolean {
   const g = w.player.golge,
