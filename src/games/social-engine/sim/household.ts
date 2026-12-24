@@ -17,7 +17,8 @@ import { atHome } from "./house.ts";
 import { dirtOf } from "./orders.ts";
 import { rumour } from "./gossip.ts";
 import { fromPurse } from "./estate.ts";
-import { ageOf, homeForKids, isKid, kidAt, kidLook, kidsIn, nameOfKid, speakToKid } from "./child.ts";
+import { CARE, type Care } from "../world/kids.ts";
+import { ageOf, careWhy, homeForKids, isKid, kidAt, kidLook, kidsIn, minor, nameOfKid, setCare, speakToKid } from "./child.ts";
 import type { View } from "./career.ts";
 
 export type Soul = NonNullable<House["folk"]>[number];
@@ -396,8 +397,21 @@ const fitTwo = (w: World, e: Spouse, x: Between, day: number): boolean => {
     case "issiz": return !w.player.career.job && !w.player.shop && !w.player.biz;
     case "gecekusu": return w.player.routine.bed >= hm(23, 30) || w.player.routine.bed < hm(5);
     case "kiraci": return w.player.home.kind === "kira";
+    // a wage given up for a child, and somebody else who could be there by day now
+    case "evde": return !!e.pay && homeForKids(w) && backToWork(w).every((q) => q[1]);
   }
 };
+/** Every child somebody stays at home for, and who would be there instead: nobody at all for one that is not yet one year old, and nothing that
+ *  costs as much as it brings. */
+function backToWork(w: World): [number, Care | undefined][] {
+  const m = minuteOf(w),
+    wage = (w.player.love.es?.pay ?? 0) * 0.55;
+  return w.player.love.kids.flatMap((k, i): [number, Care | undefined][] => {
+    if (k.care !== "es" || k.kimde || !minor(k, m)) return [];
+    const age = ageOf(k, m);
+    return [[i, age < 1 ? undefined : (["nine", age < 6 ? "kres" : "etut", age >= 9 ? "anahtar" : "bakici"] as Care[]).find((c) => !careWhy(w, k, c, m) && CARE[c].cost < wage)]];
+  });
+}
 const busy = (w: World): boolean => {
   const p = w.player;
   return !!(p.held || p.sleepUntil || p.career.at || w.convo || w.fight || w.over);
@@ -475,6 +489,7 @@ export function homeAct(w: World, id: string, ok: boolean): string {
     else if (q[0] === "g") e.hints += e.secret ? v : 0;
     else if (q[0] === "k") e.purse = r2(Math.max(0, e.purse + v));
     else if (q[0] === "o") joinPurses(w, true);
+    else if (q[0] === "w") for (const [i, c] of backToWork(w)) setCare(w, i, c!);
     else common(w, q[0], v);
   }
   if (x.id === "terfi") e.pay = Math.round(e.pay * 1.12);
