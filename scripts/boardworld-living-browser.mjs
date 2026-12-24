@@ -15,6 +15,7 @@ import {
   revealBoardworldControl,
   saveBoardworldNow,
 } from "./boardworld-browser-navigation.mjs";
+import { fixtureFile, fixtureText } from "./boardworld-fixture.mjs";
 const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const output = resolve(process.env.RUNNER_TEMP || "../qa-living", "screenshots/boardworld-living");
@@ -627,9 +628,9 @@ try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = (currentPage = await context.newPage());
   await page.goto(origin + gamePath + "index.html", { waitUntil: "networkidle" });
-  const fixture = resolve("scripts/fixtures/boardworld/v2-progressed-restart-day46.json"),
-    oldBytes = readFileSync(fixture, "utf8");
-  await page.locator("#import-file").setInputFiles(fixture);
+  const fixture = "v2-progressed-restart-day46.json",
+    oldBytes = fixtureText(fixture);
+  await page.locator("#import-file").setInputFiles(fixtureFile(fixture));
   await page.waitForFunction(() => window.boardworldInspect()?.version === 6);
   assert.equal(
     await page.evaluate(() => localStorage.getItem("tariklab.boardworld.v2.original-v2")),
@@ -684,7 +685,7 @@ try {
   const writer = await context.newPage();
   await writer.goto(origin + gamePath + "index.html", { waitUntil: "networkidle" });
   for (const [index, bytes] of [
-    readFileSync(resolve("scripts/fixtures/boardworld/v2-fresh-restart.json"), "utf8"),
+    fixtureText("v2-fresh-restart.json"),
     oldBytes,
   ].entries()) {
     await writer.evaluate((value) => {

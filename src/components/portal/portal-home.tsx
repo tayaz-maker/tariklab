@@ -273,8 +273,6 @@ export function PortalHome() {
       {
         strategy: "Strateji & Güç",
         life: "Hayat & Yönetim",
-        dossier: "Dosya & Soruşturma",
-        tabletop: "Kart & Masa",
       }[id],
     );
   // Only the browser knows which game was played last and what time it is; the server leaves these places empty.

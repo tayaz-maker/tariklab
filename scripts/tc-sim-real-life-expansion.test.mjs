@@ -4,12 +4,10 @@ import { createNewGame, normalizeSocialState, validateState, SAVE_VERSION } from
 import { JOBS } from "../public/games/tc-sim/js/catalog.js";
 import { EDUCATION_PATHS } from "../public/games/tc-sim/js/education.js";
 import { MARKET, INVESTMENTS, spendLifestyle, tradeInvestment } from "../public/games/tc-sim/js/wealth.js";
-import { NETWORK_CAST, introducePeople, canRequestReferral, recordReferral, resolveFamilyType } from "../public/games/tc-sim/js/network.js";
+import { NETWORK_CAST, introducePeople, recordReferral, resolveFamilyType } from "../public/games/tc-sim/js/network.js";
 import { EVENT_DEFINITIONS } from "../public/games/tc-sim/js/events.js";
 import { NAVIGATION_ITEMS } from "../public/games/tc-sim/js/navigation.js";
 import { deserializeState, migrateState, saveGame, loadGame } from "../public/games/tc-sim/js/save.js";
-import { POLICIES_2002, EVENTS_2002 } from "../public/games/next-wave/devlet-data.js";
-import { hydrateDevlet, applyPolicy, tickDevlet } from "../public/games/next-wave/devlet-sim.js";
 
 class MemoryStorage {
   constructor() {
@@ -150,34 +148,4 @@ test("eski kayıt yüklenir, familyType default nuclear", () => {
   const normalized = migrated.state || migrated;
   normalizeSocialState(normalized);
   assert.equal(normalized.flags.familyType, "nuclear");
-});
-
-test("DEVLET 2002 kapsama ve 2 karar sınırı", () => {
-  assert.ok(POLICIES_2002.length >= 48, POLICIES_2002.length);
-  assert.ok(EVENTS_2002.length >= 40, EVENTS_2002.length);
-  const s = hydrateDevlet("2002");
-  applyPolicy(s, "imf-sba");
-  applyPolicy(s, "inflation-target");
-  applyPolicy(s, "bank-recap");
-  assert.equal(s.flags.decisionsRemaining, 0);
-  const ids = new Set(POLICIES_2002.map((p) => p.id));
-  assert.equal(ids.size, POLICIES_2002.length);
-  tickDevlet(s);
-  assert.equal(s.flags.decisionsRemaining, 2);
-  assert.ok(!JSON.stringify(s.reported).includes("actual"));
-});
-
-test("DEVLET 2002-05 long sim sonlu kalır", () => {
-  const s = hydrateDevlet("2002");
-  for (let i = 0; i < 48; i += 1) {
-    const pool = POLICIES_2002;
-    applyPolicy(s, pool[i % pool.length].id);
-    applyPolicy(s, pool[(i + 3) % pool.length].id);
-    tickDevlet(s);
-  }
-  assert.ok(s.time.year >= 2005 || s.flags.campaignEnd);
-  assert.ok(Number.isFinite(s.actual.treasury));
-  assert.ok((s.files || []).length <= 20);
-  const policyRepeats = (s.path || []).map((x) => x.policy);
-  assert.ok(new Set(policyRepeats).size > 8);
 });

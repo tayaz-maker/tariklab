@@ -1,267 +1,542 @@
 {
-  "scripts/duel-art-packs/gett-oh-17.json": {
-    "sha256": "9f2cd7681374a6e02ad391abc61476379dd6515bc9e0f5ced16c46e6d3863495",
-    "before": 159837,
-    "after": 120362
-  },
-  "scripts/duel-art-packs/veto-h-08.json": {
-    "sha256": "d5c5afb2af245fe7dea139cf8c2aa08df4928809ed7f88a324407993590eeff7",
-    "before": 286105,
-    "after": 216041
-  },
-  "scripts/duel-art-packs/gett-oh-01.json": {
-    "sha256": "f3ed568a0aa2c82c677e67dbca5e62e99f8d58269f87f24295c36feb30ccdb6e",
-    "before": 148585,
-    "after": 111830
-  },
-  "scripts/duel-art-packs/veto-h-24.json": {
-    "sha256": "abfa98b72356a9fc023397c37ea818a2214e1d6800b4c1e40dea395aeb1def60",
-    "before": 226473,
-    "after": 170885
-  },
-  "scripts/duel-art-packs/veto-h-04.json": {
-    "sha256": "b62009abd5e74cf45d48c2d1188c4cc379c717073d2ed02e2e3dc438e01f0054",
-    "before": 261841,
-    "after": 197693
-  },
-  "scripts/duel-art-packs/veto-h-12.json": {
-    "sha256": "637232cbc1851a99937c9f19b2249a0f268c07c358777aed094b5ee3808b69f4",
-    "before": 238453,
-    "after": 179928
-  },
-  "scripts/duel-art-packs/gett-oh-21.json": {
-    "sha256": "5ad9439f1109cfc1488d795da6871d8667655b7e15d5fad9f0783a95ffe34a29",
-    "before": 153041,
-    "after": 115217
-  },
-  "scripts/duel-art-packs/gett-oh-20.json": {
-    "sha256": "356690fedde23fe5bd6d84298b5ddaab5209726e1b6abe42bbfc61d40295b00b",
-    "before": 172341,
-    "after": 129881
-  },
-  "scripts/duel-art-packs/veto-h-13.json": {
-    "sha256": "8c7cb397543dd0139ec70056cca946f53fac060d597e012dae027829e5de4721",
-    "before": 218257,
-    "after": 164626
-  },
-  "scripts/duel-art-packs/veto-h-05.json": {
-    "sha256": "9125c752a660655104e4049b0a212211c4e18572d783fd032d90f4d4a3ca006a",
-    "before": 245745,
-    "after": 185484
-  },
-  "scripts/duel-art-packs/veto-h-25.json": {
-    "sha256": "28e46e97fad97f9fa4003788881e09afcbf90fe7931c49ebafadfde415794d3f",
-    "before": 224993,
-    "after": 169769
-  },
-  "scripts/duel-art-packs/veto-h-09.json": {
-    "sha256": "e511a457ed92084450de3f532552a306b3ea1c28ac0f62aebc41b907f27620b5",
-    "before": 289021,
-    "after": 218191
-  },
-  "scripts/duel-art-packs/gett-oh-16.json": {
-    "sha256": "4ecaf85f0848edc13684d1d4e2a2b142a9e64281ca2bc6c82cac6a630c98ee57",
-    "before": 164685,
-    "after": 124036
-  },
-  "scripts/duel-art-packs/veto-h-02.json": {
-    "sha256": "179221e687e8e33c696459e1aa81b49870c44bee848c3eca477182c0f1ae5b16",
-    "before": 214893,
-    "after": 162074
-  },
-  "scripts/duel-art-packs/veto-h-14.json": {
-    "sha256": "9ffb93fbcd4fa50d54f5acdb33b64053abb5bcd99706d650b7287ce212d53540",
-    "before": 236001,
-    "after": 178089
-  },
-  "scripts/duel-art-packs/gett-oh-11.json": {
-    "sha256": "86962aeaf0fcd8da08ce857f6d5b0a9645932ac303779cd351645930a75883d6",
-    "before": 143377,
-    "after": 107877
-  },
-  "scripts/duel-art-packs/veto-h-18.json": {
-    "sha256": "b900c85a84ed9f6b72aa0fff88d446d079683f1224e3350cdd4e596a3d7c5998",
-    "before": 246353,
-    "after": 185951
-  },
-  "scripts/duel-art-packs/gett-oh-07.json": {
-    "sha256": "f2c3b2c83dc17c2e2f1a047a92b7f04e48ad3ad1d0f78c20433edf44877dff94",
-    "before": 181793,
-    "after": 137027
-  },
-  "scripts/duel-art-packs/veto-h-22.json": {
-    "sha256": "7c305391e7683d1c0093b6f271201b506d03d6f22d52fc13caadbffe00d9fd96",
-    "before": 218829,
-    "after": 165077
-  },
-  "scripts/duel-art-packs/veto-h-23.json": {
-    "sha256": "43c4f0913c732f5c13717aeb5c3ef6f87ed5043ed45582cbae6ab72e6a3df38b",
-    "before": 230089,
-    "after": 173627
-  },
-  "scripts/duel-art-packs/gett-oh-06.json": {
-    "sha256": "40d885d41fa351149192cce0eb914ecdbb4419d3ee964d51140c2000cbdd4eb4",
-    "before": 174281,
-    "after": 131309
-  },
-  "scripts/duel-art-packs/veto-h-19.json": {
-    "sha256": "fc17dbda627a07ca93a92437e46c2bf5173ef305372ed42b53767ea133400c37",
-    "before": 247173,
-    "after": 186577
-  },
-  "scripts/duel-art-packs/gett-oh-10.json": {
-    "sha256": "fa74c2b4de65c39b333880ae5baafb44af9aa680ef230ee6cb115754cd416790",
-    "before": 151669,
-    "after": 114157
-  },
-  "scripts/duel-art-packs/gett-oh-26.json": {
-    "sha256": "1dde4b85232618dc2a9d66d7e892b811f1f99d9c28068d412c51b03de914b004",
-    "before": 18816,
-    "after": 12364
-  },
-  "scripts/duel-art-packs/veto-h-15.json": {
-    "sha256": "c45f79d15eae2f8cfaa45c4aaea0babbae85f1ad6b073f2d3450c668cad03584",
-    "before": 239973,
-    "after": 181127
-  },
-  "scripts/duel-art-packs/veto-h-03.json": {
-    "sha256": "b7d949c568836ca9dd103824f179ba77799910579244c8e5b04c3358c0a89568",
-    "before": 240813,
-    "after": 181804
-  },
-  "scripts/duel-art-packs/gett-oh-25.json": {
-    "sha256": "97f9a2abcacba00d4f57a77e45f8c2706b6fdb0a1f76bb7c1adb0aeda617104a",
-    "before": 151993,
-    "after": 114432
-  },
-  "scripts/duel-art-packs/gett-oh-09.json": {
-    "sha256": "5055dd0a3e7a972391f6e8caeef7535e6d8c0fb89a0456a86b125c6fa088868b",
-    "before": 155149,
-    "after": 116808
-  },
-  "scripts/duel-art-packs/veto-h-16.json": {
-    "sha256": "404d4831ca23a1e8d89ea9afac7b2964ec412358b0e72e1e9939091a6c4757d7",
-    "before": 242793,
-    "after": 183276
-  },
-  "scripts/duel-art-packs/veto-h-20.json": {
-    "sha256": "238ed81ec08b5b29d037f660030c0b06cd22831e08d4cc6f1cce07908730be3f",
-    "before": 235673,
-    "after": 177847
-  },
-  "scripts/duel-art-packs/gett-oh-05.json": {
-    "sha256": "2ba585817fce7f5009cfce95ab7c4031b75fa6076a0179de751e695565b48894",
-    "before": 168177,
-    "after": 126699
-  },
-  "scripts/duel-art-packs/gett-oh-13.json": {
-    "sha256": "2b1520e069bb65069545d7dcfc6e125a376c99d763b77eeabc1bbb47e3917fd6",
-    "before": 135721,
-    "after": 102068
-  },
-  "scripts/duel-art-packs/gett-oh-12.json": {
-    "sha256": "8bcc58688230a47399800673703709494335b63c844da940b300d15fc63f8160",
-    "before": 124577,
-    "after": 93631
-  },
-  "scripts/duel-art-packs/gett-oh-04.json": {
-    "sha256": "7fa6c6f1a3bff84ded02d89445da9bfde3ec4ebf56c2e5ba86505794dc6ad1a5",
-    "before": 170869,
-    "after": 128709
-  },
-  "scripts/duel-art-packs/veto-h-21.json": {
-    "sha256": "bf2c0f5f049bcb330aa386b7fe45dbb41a3cd1c4d3cb5c61a9d33ff7c11a33ad",
-    "before": 225101,
-    "after": 169868
-  },
-  "scripts/duel-art-packs/veto-h-01.json": {
-    "sha256": "3a03899d8518d4494088c54062c916237214889339fe88a75a03a37e6237e390",
-    "before": 221465,
-    "after": 167097
-  },
-  "scripts/duel-art-packs/veto-h-17.json": {
-    "sha256": "a5d0afb41c41e6774ebce3ab1d38ecbaae388582fa4acbfef1a2ccd0c96d50c2",
-    "before": 217097,
-    "after": 163789
-  },
-  "scripts/duel-art-packs/gett-oh-08.json": {
-    "sha256": "987f44313a49ebb0f0baa0b66361957cabc43655a59d737f7eee87acb4cc78d8",
-    "before": 154813,
-    "after": 116590
-  },
-  "scripts/duel-art-packs/gett-oh-24.json": {
-    "sha256": "d0357a9dad6278517728fa6054628baf024d54cc5abda5cb96438498d408e560",
-    "before": 150721,
-    "after": 113460
-  },
-  "scripts/duel-art-packs/veto-h-26.json": {
-    "sha256": "8c5a662d9a032c23441e177f51aae31f32c0bafe25ef846fab32be680d3327fc",
-    "before": 26463,
-    "after": 18444
-  },
-  "scripts/duel-art-packs/gett-oh-03.json": {
-    "sha256": "5af51a035e2c08c9747e310925ee9bed7f1073eaf6dc30152f97897904e7f257",
-    "before": 162821,
-    "after": 122626
-  },
-  "scripts/duel-art-packs/gett-oh-15.json": {
-    "sha256": "fccd42fc35e682f70333a279b5171d256e3b77d57f7931d52fe2b0cba0fa1458",
-    "before": 156169,
-    "after": 117580
-  },
-  "scripts/duel-art-packs/gett-oh-23.json": {
-    "sha256": "3a29155081af2d04e493f54c1eaa04bb6b05a7ab903a2687ade7115d9ec91c55",
-    "before": 160673,
-    "after": 121002
-  },
-  "scripts/duel-art-packs/veto-h-10.json": {
-    "sha256": "249f552670c9abee1e56496c141b40bafd4f9cad7f18a67f88ddb196a04d678c",
-    "before": 288257,
-    "after": 217643
-  },
-  "scripts/duel-art-packs/veto-h-06.json": {
-    "sha256": "524e144cd3f79a7f15a1433272703ea997a69cad29233cd24b591e0de5746283",
-    "before": 241641,
-    "after": 182401
-  },
-  "scripts/duel-art-packs/gett-oh-19.json": {
-    "sha256": "0e2f8defde17739e74c05091185ad780599ce9a13e5b2180aaf09613b41c3d1c",
-    "before": 156945,
-    "after": 118197
-  },
-  "scripts/duel-art-packs/gett-oh-18.json": {
-    "sha256": "7f1e3f67e3a2ce0ff847205b2df9e4d580e9ebea1aadb12c549b89b1b061ce4e",
-    "before": 144141,
-    "after": 108478
-  },
-  "scripts/duel-art-packs/veto-h-07.json": {
-    "sha256": "3ae040cd7fff43d4eff85b4c24850286a85bda2e70c3707fc48df46897efb087",
-    "before": 267373,
-    "after": 201894
-  },
-  "scripts/duel-art-packs/veto-h-11.json": {
-    "sha256": "d4948ef67fd1d621720ca4a449705087813f6c97da33cd1b815ff2b6647bdee8",
-    "before": 232833,
-    "after": 175698
-  },
-  "scripts/duel-art-packs/gett-oh-22.json": {
-    "sha256": "03da3ecf1a3c62eb28f1ddbd4b2f34bab9541730cd8f8b9eb0aa8019b2e35c34",
-    "before": 150741,
-    "after": 113496
-  },
-  "scripts/duel-art-packs/gett-oh-14.json": {
-    "sha256": "b07141ac43ab26e4e2085748eff9aa27be128118e46587315d47fd4aa63a15ec",
-    "before": 156201,
-    "after": 117602
-  },
-  "scripts/duel-art-packs/gett-oh-02.json": {
-    "sha256": "4aece12c6c9d7560c3a058c86569864d25d17f002eb33c94d57979708123d676",
-    "before": 152449,
-    "after": 114735
-  },
-  "scripts/pl/source/en-strings.json": {
-    "sha256": "d4b701f7208711ad90383d1ad54af8009cb059966b21c41f94f92b272ee3b80b",
-    "before": 1659229,
-    "after": 243287
-  }
+ "scripts/pl/source/en-strings.json": {
+  "sha256": "d4b701f7208711ad90383d1ad54af8009cb059966b21c41f94f92b272ee3b80b",
+  "before": 1659229,
+  "after": 243287
+ },
+ "scripts/fixtures/boardworld/v1-fresh-graduate.json": {
+  "sha256": "fb00b04f0cfe3e9500edb9edc5e123c67db56bfd784c61d41c831fc0e8570441",
+  "before": 5225,
+  "after": 1244
+ },
+ "scripts/fixtures/boardworld/v1-fresh-newcomer.json": {
+  "sha256": "bef862fea92ebf4cce216cdb5e71bdfd16538a1e6bab9db502b78a8f2b5ec3e7",
+  "before": 5218,
+  "after": 1242
+ },
+ "scripts/fixtures/boardworld/v1-fresh-restart.json": {
+  "sha256": "edff1e7b85a938652b0a69d3fcd8abd4bd04b5eefb70ac792092f85c68f9518b",
+  "before": 5385,
+  "after": 1306
+ },
+ "scripts/fixtures/boardworld/v1-progressed-restart-day46.json": {
+  "sha256": "5ff89e712f550c3aed83ce535fbae00734c51af5a8c02ff6ca2f28118d71ec9c",
+  "before": 30294,
+  "after": 3786
+ },
+ "scripts/fixtures/boardworld/v1-provenance.json": {
+  "sha256": "ae1b972c941e6de89fc66815a035f49b4fc62143b96f07f58e957a8d30e4bf4e",
+  "before": 7815,
+  "after": 1107
+ },
+ "scripts/fixtures/boardworld/v2-active-appointment-day1.json": {
+  "sha256": "de7a9dbdb3094e87bc56df9a459e22a4afa073b146a24d970bc0fe43a0554938",
+  "before": 15709,
+  "after": 2996
+ },
+ "scripts/fixtures/boardworld/v2-appointment-cancelled.json": {
+  "sha256": "4f74592e7ff23747be706449429487fae5569a8972730b63a0d4773a794569a3",
+  "before": 15844,
+  "after": 3041
+ },
+ "scripts/fixtures/boardworld/v2-appointment-completed.json": {
+  "sha256": "417cde7eb409cbada5a933f7d49dc547b4494c4eec3a2db3301b315af736cbdf",
+  "before": 17891,
+  "after": 3382
+ },
+ "scripts/fixtures/boardworld/v2-appointment-missed.json": {
+  "sha256": "91568083215e255c0330b37a919ab073b9e3cb68d4702a54dc451c495d13642f",
+  "before": 17845,
+  "after": 3356
+ },
+ "scripts/fixtures/boardworld/v2-fresh-graduate.json": {
+  "sha256": "27722ea6bc42ed628f427bc480e15b489d1047d7b5654d126e0e0c6a8a93359d",
+  "before": 14879,
+  "after": 2635
+ },
+ "scripts/fixtures/boardworld/v2-fresh-newcomer.json": {
+  "sha256": "8fafa0e58e2b39987783caf35ef227cabb0fb338cf4892b70ca96f9b02deb505",
+  "before": 14872,
+  "after": 2633
+ },
+ "scripts/fixtures/boardworld/v2-fresh-restart.json": {
+  "sha256": "be065cff4b432636bcf7ba19365c65267b08265fd1d3c757c52dfb15a4c93c52",
+  "before": 15040,
+  "after": 2701
+ },
+ "scripts/fixtures/boardworld/v2-progressed-graduate-day46.json": {
+  "sha256": "7f726f7aeb2586cd53cd3603ef22ec0d2eb0964cee5681ba8dea3984e6426bbe",
+  "before": 56028,
+  "after": 8014
+ },
+ "scripts/fixtures/boardworld/v2-progressed-graduate-day91.json": {
+  "sha256": "024a9c5c63b3a32f35aa8645f85f355ffafcff8d208bd5843649c93f07f62f64",
+  "before": 65341,
+  "after": 8305
+ },
+ "scripts/fixtures/boardworld/v2-progressed-newcomer-day46.json": {
+  "sha256": "9ad2d406554392034abea94dc9f7bb1f6c7a09e2ec2ad1e707e0e4cae32573c3",
+  "before": 53199,
+  "after": 7218
+ },
+ "scripts/fixtures/boardworld/v2-progressed-newcomer-day91.json": {
+  "sha256": "0d08016b98d6ed3dfc9f3f32bfea6a563a4d791351f66ecdc52a6508dbd240f5",
+  "before": 62957,
+  "after": 7637
+ },
+ "scripts/fixtures/boardworld/v2-progressed-restart-day46.json": {
+  "sha256": "fbddec285b1d84ae2da86ac781ee51d954de599d0aca1b8f2aafe0498f40c4f4",
+  "before": 56615,
+  "after": 8249
+ },
+ "scripts/fixtures/boardworld/v2-progressed-restart-day91.json": {
+  "sha256": "a518db27eaa459bae274c27f729f3641044fbf93fed00ba9734e1c9364d56ca1",
+  "before": 65877,
+  "after": 8456
+ },
+ "scripts/fixtures/boardworld/v2-provenance.json": {
+  "sha256": "40175ff139133693a4beadecbb1e7609d87cf3b197f444b91785a6631295976d",
+  "before": 71451,
+  "after": 3855
+ },
+ "scripts/fixtures/boardworld/v3-active-calendar.json": {
+  "sha256": "4d01ebb8a72bbffeb0aea5476ba752ff52594b6848a664e4cf069877da97df5e",
+  "before": 54740,
+  "after": 7094
+ },
+ "scripts/fixtures/boardworld/v3-active-enterprise.json": {
+  "sha256": "c1d5f68e594ad8d88ea711bcf44b267c4d9673d51d94fde22f70804b4e8b70be",
+  "before": 38232,
+  "after": 4871
+ },
+ "scripts/fixtures/boardworld/v3-active-project.json": {
+  "sha256": "ea665aee2a09b5d7ebe483c11e9218c58c5343eb301b9c6271297e78b472e3f3",
+  "before": 38395,
+  "after": 4675
+ },
+ "scripts/fixtures/boardworld/v3-career-day181.json": {
+  "sha256": "00240012f1faf38adca8e069b5b81579ea062f5af8ec8c2b97b08dfe7b3bb095",
+  "before": 129476,
+  "after": 12537
+ },
+ "scripts/fixtures/boardworld/v3-career-day31.json": {
+  "sha256": "c791e0991c2ffdfb1e5958460ff8bb7eeb2634192de6c4d8273f59a15ecdedb0",
+  "before": 97994,
+  "after": 11904
+ },
+ "scripts/fixtures/boardworld/v3-career-day366.json": {
+  "sha256": "1e3809700856570a90834d0cb6fada1756597ee135452848bed1deed7f27dfb8",
+  "before": 132560,
+  "after": 12454
+ },
+ "scripts/fixtures/boardworld/v3-career-day91.json": {
+  "sha256": "8ea3304ed9cd19567387aab0713624387873eff2a618383d91e992df6a645a52",
+  "before": 117844,
+  "after": 12302
+ },
+ "scripts/fixtures/boardworld/v3-entrepreneur-day181.json": {
+  "sha256": "2e48de31c6c6a65371e1380204959df4b025992fe718f3a1004adf34238de47f",
+  "before": 136058,
+  "after": 12143
+ },
+ "scripts/fixtures/boardworld/v3-entrepreneur-day31.json": {
+  "sha256": "746b199b3c6fce8be9c2ed565aa00d0d8be7fe99ceb5bf2c13f836c688504fad",
+  "before": 101143,
+  "after": 11011
+ },
+ "scripts/fixtures/boardworld/v3-entrepreneur-day366.json": {
+  "sha256": "d898a9c299ba15ce2251812472966a4d255e5e33508db1858a1185a22caf67ae",
+  "before": 139448,
+  "after": 11812
+ },
+ "scripts/fixtures/boardworld/v3-entrepreneur-day91.json": {
+  "sha256": "7bae43699cfce9ab682895254dd13e8fc93bcdfa90275ef126143b9e58a405e8",
+  "before": 126100,
+  "after": 12126
+ },
+ "scripts/fixtures/boardworld/v3-fresh-graduate.json": {
+  "sha256": "14b4bde78d0c8f666f40b5f67cedfb84ed179f0bbdd97c3cebbc5ce5d09c3a29",
+  "before": 37261,
+  "after": 4037
+ },
+ "scripts/fixtures/boardworld/v3-fresh-newcomer.json": {
+  "sha256": "d434676f23fa2ebf98ddea732ec3374d24071a50af282b443afdd75d07a495d3",
+  "before": 37254,
+  "after": 4035
+ },
+ "scripts/fixtures/boardworld/v3-fresh-restart.json": {
+  "sha256": "7057e7fa491d831f559b8efc4b3048af1d458759a1e2b5a665a578d2f4e0a0f9",
+  "before": 37422,
+  "after": 4103
+ },
+ "scripts/fixtures/boardworld/v3-provenance.json": {
+  "sha256": "a051aa16ae7c27efdb7fbb301a28a32e87e996cb11c2a70ea84e3b515f0ff08e",
+  "before": 460475,
+  "after": 9907
+ },
+ "scripts/fixtures/boardworld/v3-social-day181.json": {
+  "sha256": "d44a34a00c7a9bfd7e12709bba82c53acc7555224f3b49390a70ebfaee586ac3",
+  "before": 147339,
+  "after": 14014
+ },
+ "scripts/fixtures/boardworld/v3-social-day31.json": {
+  "sha256": "a1372e8d3fe3631499caac5ed3e8a4dde610cbfbacb7e264e9d67909a2c44d64",
+  "before": 102588,
+  "after": 11816
+ },
+ "scripts/fixtures/boardworld/v3-social-day366.json": {
+  "sha256": "165cd224df467bc1959185b80519b4d31e56df7816a7bf64a6ad6d09b6d57477",
+  "before": 169686,
+  "after": 15241
+ },
+ "scripts/fixtures/boardworld/v3-social-day91.json": {
+  "sha256": "ddfeef797b238c77a5366dce10071bce90c6a96ac668ac294421311ff36535b7",
+  "before": 130588,
+  "after": 13223
+ },
+ "scripts/fixtures/boardworld/v3-trace-career-2026.json": {
+  "sha256": "b2541d83d8869d88f8b01df373bba04d9cd0adfa6da5e9dc88fca9b642ac4964",
+  "before": 77289,
+  "after": 1342
+ },
+ "scripts/fixtures/boardworld/v3-trace-entrepreneur-2026.json": {
+  "sha256": "48f87ba5552542abb8c0b5fb8acb9e8517347be7d9cbeba903975fbdd32620db",
+  "before": 127351,
+  "after": 1848
+ },
+ "scripts/fixtures/boardworld/v3-trace-social-2026.json": {
+  "sha256": "db51e9e9a3d9bb578a0c04e0d86cc42b1b7c1685c27e660fc3aea8b225690957",
+  "before": 139750,
+  "after": 3170
+ },
+ "scripts/fixtures/boardworld/v4-active-calendar.json": {
+  "sha256": "ae81692446cc38711d01e6973898e9a51e446de310f1c3edfb9b4be769d1296d",
+  "before": 65427,
+  "after": 8944
+ },
+ "scripts/fixtures/boardworld/v4-active-causal.json": {
+  "sha256": "a0b4e151d631b3f1fb191c6312e66cb86e8e32043772b46469f9cf39ebce3973",
+  "before": 60954,
+  "after": 8845
+ },
+ "scripts/fixtures/boardworld/v4-active-enterprise.json": {
+  "sha256": "485aabe7adf504133decfbadd35d784892fa2a7b99f1a8ef55a7c882ea67fc4d",
+  "before": 45304,
+  "after": 5993
+ },
+ "scripts/fixtures/boardworld/v4-active-household.json": {
+  "sha256": "1c52f6da043a7685ab418b8ce2f94d28c578514bccd98ee663308d3b3e92bc54",
+  "before": 78461,
+  "after": 11484
+ },
+ "scripts/fixtures/boardworld/v4-active-project.json": {
+  "sha256": "5031cbef46ee455f0620dda174c1230bfa7d83c7b12801cb480c32354ebbd9f4",
+  "before": 45526,
+  "after": 5729
+ },
+ "scripts/fixtures/boardworld/v4-career-day181.json": {
+  "sha256": "bb8e56806f55d8e8636845c35f3ec55cb2d73e073b709de7453332404c6b86c0",
+  "before": 208662,
+  "after": 19871
+ },
+ "scripts/fixtures/boardworld/v4-career-day31.json": {
+  "sha256": "e766168b0e9d4577b6d1de264f2a061ea10ddb75ed267e8724daaa71448b2715",
+  "before": 125778,
+  "after": 16447
+ },
+ "scripts/fixtures/boardworld/v4-career-day366.json": {
+  "sha256": "1067c168a26cbbde72576cdbdd65650e63289ec39b06c1ebbd0d7be68eb9f6b3",
+  "before": 248424,
+  "after": 21613
+ },
+ "scripts/fixtures/boardworld/v4-career-day91.json": {
+  "sha256": "5c62eb992df3bd79b1131f2ab32b92ba1b848f44b024e20633ee181e1ac8ce89",
+  "before": 177706,
+  "after": 19140
+ },
+ "scripts/fixtures/boardworld/v4-entrepreneur-day181.json": {
+  "sha256": "f9afc7a8524223c32b8b64eef57512d7717d7b6be572d3d388ab294170fcc72c",
+  "before": 209304,
+  "after": 18856
+ },
+ "scripts/fixtures/boardworld/v4-entrepreneur-day31.json": {
+  "sha256": "dea67657648cad97f70997d040649494c24d6478a2a1169a6d768fbafa39d936",
+  "before": 127414,
+  "after": 15673
+ },
+ "scripts/fixtures/boardworld/v4-entrepreneur-day366.json": {
+  "sha256": "3c3f21b0c3d2a5fc59aebebe79ff5a91dba3674846c03e488c7a0ec710dfce91",
+  "before": 249080,
+  "after": 20613
+ },
+ "scripts/fixtures/boardworld/v4-entrepreneur-day91.json": {
+  "sha256": "e8698c3c8c3f77aab5204f74627994e703ea56878e85f63ae23f34cbfd8cd58d",
+  "before": 175279,
+  "after": 18072
+ },
+ "scripts/fixtures/boardworld/v4-fresh-graduate.json": {
+  "sha256": "b6789e8e76e29d0008f80ea9a9b64fd79299ae81c6e47749fabf4385768dc05f",
+  "before": 43884,
+  "after": 4885
+ },
+ "scripts/fixtures/boardworld/v4-fresh-newcomer.json": {
+  "sha256": "88e6132ed2cfd6002492ba541320516b1c17553d9a3c722ad1250d0fd61ae200",
+  "before": 43877,
+  "after": 4882
+ },
+ "scripts/fixtures/boardworld/v4-fresh-restart.json": {
+  "sha256": "7c927817faf75782b49996f54653ce6f0fa7a6e061d2e60f140f889a2396fa93",
+  "before": 44045,
+  "after": 4950
+ },
+ "scripts/fixtures/boardworld/v4-provenance.json": {
+  "sha256": "f93a1291c2ed40b5395e97b77c9932feab080d21f57f6c6142007e5f6ace74db",
+  "before": 818504,
+  "after": 22549
+ },
+ "scripts/fixtures/boardworld/v4-social-day181.json": {
+  "sha256": "31df88711dc3da6d8192518066061b01b0de378fd8ad701a5bac7807b2444462",
+  "before": 236888,
+  "after": 22734
+ },
+ "scripts/fixtures/boardworld/v4-social-day31.json": {
+  "sha256": "a1d8b8f1c5aabfe11f6977dd150eb750797f00f642cc691094b9874e8b80d6a9",
+  "before": 137436,
+  "after": 17689
+ },
+ "scripts/fixtures/boardworld/v4-social-day366.json": {
+  "sha256": "b9a29255c6730c93972a345468016ead8936e9c7fd0d1b7628a58c78d118ba7a",
+  "before": 294877,
+  "after": 25869
+ },
+ "scripts/fixtures/boardworld/v4-social-day91.json": {
+  "sha256": "544597bf0ceb92f7c29c64745a923db681a8822da4080765897d88a8b96e9ba7",
+  "before": 197833,
+  "after": 20611
+ },
+ "scripts/fixtures/boardworld/v4-trace-career-2026.json": {
+  "sha256": "fe411ab480dd2b4ff031561a9fc8815c4b516591f52a635d55f6de391c0e9ed7",
+  "before": 87014,
+  "after": 2516
+ },
+ "scripts/fixtures/boardworld/v4-trace-career-91373.json": {
+  "sha256": "0d5841c799902fe1d02b68c28ea6d4c4cfa86a58f053a915d58b2651872932cb",
+  "before": 87445,
+  "after": 2514
+ },
+ "scripts/fixtures/boardworld/v4-trace-entrepreneur-2026.json": {
+  "sha256": "4d5408f7bf2f20131bc21334da2194dbea9c55228058dbaa6711101d0d0e4d27",
+  "before": 136409,
+  "after": 2851
+ },
+ "scripts/fixtures/boardworld/v4-trace-entrepreneur-91373.json": {
+  "sha256": "8df009c1c9b0677189e9650e5a8ac34b3247734a015bfd095303090f75ba5bbe",
+  "before": 136515,
+  "after": 2857
+ },
+ "scripts/fixtures/boardworld/v4-trace-social-2026.json": {
+  "sha256": "a9bf597739f5ae19ae01cb6d3b269d4bb9e2bd82b3c46a18341c627c53097f06",
+  "before": 152472,
+  "after": 5143
+ },
+ "scripts/fixtures/boardworld/v4-trace-social-91373.json": {
+  "sha256": "d38dcdb9be276bf630380de2219c88d83f34a29776623d1bd2cbb834e360ca13",
+  "before": 155774,
+  "after": 5166
+ },
+ "scripts/fixtures/boardworld/v5-active-calendar.json": {
+  "sha256": "f7b19e0d5c6a1f5d85beb1b443acbb9317ccc55edcd047b837a63690a97862eb",
+  "before": 67151,
+  "after": 8642
+ },
+ "scripts/fixtures/boardworld/v5-active-causal.json": {
+  "sha256": "27ca08d7b4d032380ff1869edfb92d76c0378084128079edd021275d1e2a64fd",
+  "before": 93133,
+  "after": 12251
+ },
+ "scripts/fixtures/boardworld/v5-active-enterprise.json": {
+  "sha256": "3303e501daa0a8cde4b3e9280da111c33c8754ff8d03bb2abc7d6a2116e1732c",
+  "before": 60890,
+  "after": 7053
+ },
+ "scripts/fixtures/boardworld/v5-active-household.json": {
+  "sha256": "891577279cb9daaa7b02638f7c5b28cfc1402f70e46c0002bf20671cbf8d3101",
+  "before": 86503,
+  "after": 11298
+ },
+ "scripts/fixtures/boardworld/v5-active-invitation.json": {
+  "sha256": "9c6787c54a164152e4c2314872a63b9e317971d86094a84d511e6174a5737bbb",
+  "before": 67925,
+  "after": 8569
+ },
+ "scripts/fixtures/boardworld/v5-active-knowledge.json": {
+  "sha256": "2e8763b24540cdc25de14261fba9dad91e0fb3741e5e97d84af8fe568dcd99ce",
+  "before": 74354,
+  "after": 9710
+ },
+ "scripts/fixtures/boardworld/v5-active-project.json": {
+  "sha256": "5ef2f97e0890df10e3c635f29c063111109e5534bcde5acff24f2fa64b61829b",
+  "before": 60097,
+  "after": 6834
+ },
+ "scripts/fixtures/boardworld/v5-career-2026-day181.json": {
+  "sha256": "4fe08b7b27914958ef1cb70628878c52241c8b8472f8ffcae7f4275e69349280",
+  "before": 357988,
+  "after": 30532
+ },
+ "scripts/fixtures/boardworld/v5-career-2026-day31.json": {
+  "sha256": "0450fc219cec1f59c19e7d77c2e1d61ca70221e6a5125b16c15a13181a79b07b",
+  "before": 201007,
+  "after": 22768
+ },
+ "scripts/fixtures/boardworld/v5-career-2026-day366.json": {
+  "sha256": "96fbc1124221da90454e73c6d74fb086dff47ddf3f0c4750fa9e674ddbca6b7c",
+  "before": 417005,
+  "after": 33636
+ },
+ "scripts/fixtures/boardworld/v5-career-2026-day91.json": {
+  "sha256": "ed07568ff836c9d3df8531712417a1b6fab98ccc3c3e9cc5646e69c126eebb17",
+  "before": 308625,
+  "after": 28437
+ },
+ "scripts/fixtures/boardworld/v5-career-91373-day366.json": {
+  "sha256": "42a54311370dc7e6cf88f277b8a5f98a6ab5d2d7d5503d3d990d835a0ae16de1",
+  "before": 418797,
+  "after": 33591
+ },
+ "scripts/fixtures/boardworld/v5-entrepreneur-2026-day181.json": {
+  "sha256": "342df6c728c4f45ac0de1bfe1956b14aeb6a5cc106dac14ba2918510dbb73a84",
+  "before": 344617,
+  "after": 28780
+ },
+ "scripts/fixtures/boardworld/v5-entrepreneur-2026-day31.json": {
+  "sha256": "92b51f515f5f7aff2b7e038f7bc0387fca23e29af205b9e79538fed49176a383",
+  "before": 190187,
+  "after": 21131
+ },
+ "scripts/fixtures/boardworld/v5-entrepreneur-2026-day366.json": {
+  "sha256": "89433086e297cbdb2a1bbe0803e34a4c251172d230aac72c49eeb87bf5304427",
+  "before": 401115,
+  "after": 31615
+ },
+ "scripts/fixtures/boardworld/v5-entrepreneur-2026-day91.json": {
+  "sha256": "82b77345e21836fd9284d6d523eb1d7105b90539882e344d3d2f95ae13cda132",
+  "before": 281530,
+  "after": 26064
+ },
+ "scripts/fixtures/boardworld/v5-entrepreneur-91373-day366.json": {
+  "sha256": "a57878ecbb4c4c13e9c99d9edae4df4dbe41b0b22c87ccb44e3411b674ad52d4",
+  "before": 402094,
+  "after": 31561
+ },
+ "scripts/fixtures/boardworld/v5-fresh-graduate.json": {
+  "sha256": "a63bc879d3d0183ee1de5efc97a2578f3d7869862c912cb838b21cc733abf1a4",
+  "before": 58449,
+  "after": 5986
+ },
+ "scripts/fixtures/boardworld/v5-fresh-newcomer.json": {
+  "sha256": "f3f4ae8e608dabbf966fc2172ea3de22d14c868598322386d5db8143a549eade",
+  "before": 58442,
+  "after": 5988
+ },
+ "scripts/fixtures/boardworld/v5-fresh-restart.json": {
+  "sha256": "3029010f8d11bb7ad47e3fb0a7a1dc4a65a64f5ff5d60132699ea4b446c48405",
+  "before": 58610,
+  "after": 6059
+ },
+ "scripts/fixtures/boardworld/v5-provenance.json": {
+  "sha256": "9c7338b8825ead458e93a00acd66cfa53770ea99c1f5fba8c865b5e3be56ce9c",
+  "before": 17614,
+  "after": 4526
+ },
+ "scripts/fixtures/boardworld/v5-social-2026-day181.json": {
+  "sha256": "4ce3bdea50f6bced29bd6bfe015f8226bc697f566c1225b245bd41d1a87c0922",
+  "before": 385785,
+  "after": 33059
+ },
+ "scripts/fixtures/boardworld/v5-social-2026-day31.json": {
+  "sha256": "82052c98d58af81e074bbc916acb03caeeb0404e5659f5e81d418d57b92dcea2",
+  "before": 217081,
+  "after": 23685
+ },
+ "scripts/fixtures/boardworld/v5-social-2026-day366.json": {
+  "sha256": "ec3428c4f0ba6e239a2ecebb82aca7b985a1b0d0068f55a99f2eacbcb2c203d5",
+  "before": 433286,
+  "after": 35299
+ },
+ "scripts/fixtures/boardworld/v5-social-2026-day91.json": {
+  "sha256": "36c091698ac92a4f94484312d79d37ab06ce29c8446df81bd9086a41cf1642ba",
+  "before": 323786,
+  "after": 29653
+ },
+ "scripts/fixtures/boardworld/v5-social-91373-day366.json": {
+  "sha256": "fa127d7e0c875fbf549f5c714091b5a94efec07a04855ecd624c12fdc08551a2",
+  "before": 434999,
+  "after": 35438
+ },
+ "scripts/fixtures/boardworld/v5-trace-career-2026.json": {
+  "sha256": "012fca7821cab57a179d4646800e0225025d7ed121988976e871a9ee82c92216",
+  "before": 49414,
+  "after": 2914
+ },
+ "scripts/fixtures/boardworld/v5-trace-career-91373.json": {
+  "sha256": "994750f96c08e42cbc974709624c1318dc4f6fcaedf9092f75fe9cd63717fb43",
+  "before": 49746,
+  "after": 2893
+ },
+ "scripts/fixtures/boardworld/v5-trace-entrepreneur-2026.json": {
+  "sha256": "efb3b3e549a336df2f79b42831d5d106bdb5f4146c376060a677e55502f1851f",
+  "before": 79892,
+  "after": 3571
+ },
+ "scripts/fixtures/boardworld/v5-trace-entrepreneur-91373.json": {
+  "sha256": "7cd9f7edafa6ca7ce611a352e793719cd6d79bf9e58b11db583fc3bac26e1ecf",
+  "before": 80491,
+  "after": 3528
+ },
+ "scripts/fixtures/boardworld/v5-trace-social-2026.json": {
+  "sha256": "2b7f466e832bc48bb6e16d01ba2e8ad5c67c9765e3bbce50ebe20e2f3ff312c8",
+  "before": 87880,
+  "after": 5495
+ },
+ "scripts/fixtures/boardworld/v5-trace-social-91373.json": {
+  "sha256": "8c64788ebcec51cd40e4c9c7250ba08a0f58b891c8da375f50981ef59e581b65",
+  "before": 86706,
+  "after": 5446
+ },
+ "scripts/fixtures/boardworld/v6-fresh-graduate.json": {
+  "sha256": "3fa1707d82b6aff0af7c7b5141b43be36b116a50aa694b15703983859f5e03d9",
+  "before": 48230,
+  "after": 6792
+ },
+ "scripts/fixtures/boardworld/v6-fresh-newcomer.json": {
+  "sha256": "76123258fb0f95574ab63eadc0c50054814691562211292c6c283fef1dd78a2d",
+  "before": 48223,
+  "after": 6786
+ },
+ "scripts/fixtures/boardworld/v6-fresh-restart.json": {
+  "sha256": "0cbd3524c53005d631e23fa6e85bd281027edff70761998e915e71c11044f0c9",
+  "before": 48594,
+  "after": 6846
+ },
+ "scripts/fixtures/boardworld/v6-mature-career-day366.json": {
+  "sha256": "8265d470af36d2ca120ff4e5cba060cd84a5b9b937556a9a933afd9daad1e353",
+  "before": 288511,
+  "after": 32517
+ },
+ "scripts/fixtures/boardworld/v6-mature-entrepreneur-day366.json": {
+  "sha256": "13061e38153a33c09198fa05d95ea49e2a2cf222851674a9282b14d51c16dbc1",
+  "before": 278267,
+  "after": 30917
+ },
+ "scripts/fixtures/boardworld/v6-mature-social-day366.json": {
+  "sha256": "0a49c6df803eae1fa8494dbe74bbbd1158b2fb68b7ea811a4b7cb9c895b2b727",
+  "before": 303299,
+  "after": 34383
+ },
+ "scripts/fixtures/boardworld/v6-provenance.json": {
+  "sha256": "3241635c7f5103d70ed335cae53f061b4fddfb55297329dc27bf6f9da485ef1e",
+  "before": 7608,
+  "after": 2824
+ }
 }

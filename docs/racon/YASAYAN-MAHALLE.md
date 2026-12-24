@@ -82,5 +82,4 @@ node scripts/racon-dil/kontrol.mjs        # plays six lives and lists what is st
 
 `node --test scripts/racon-*.test.mjs`, `node scripts/racon-longrun.mjs`, the `racon-*-browser.mjs`
 scripts (source and build) and `node scripts/racon-qa.mjs`, which clicks through a whole game.
-After editing a file in the folder, update its hash under `protectedFiles` in
-`archives/legacy-games-b-2026-10-22/manifest.json`.
+After editing a file in the folder, renew its hash: `node scripts/pinned-files.mjs --write`.

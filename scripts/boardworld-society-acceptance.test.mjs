@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
 import {
   createGame,
   getActions,
@@ -15,6 +14,7 @@ import {
 } from "../public/games/tc-sim-boardworld/engine.mjs";
 import { EVENTS } from "../public/games/tc-sim-boardworld/content.mjs";
 import { exportGame, importGame } from "../public/games/tc-sim-boardworld/persistence.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 
 // Focused adverse setups are explicit fixtures. The separate six365-day
 // acceptance lives start fresh and progress exclusively through legal actions.
@@ -62,7 +62,7 @@ function offered() {
 }
 function archived(name) {
   return importGame(
-    readFileSync(new URL(`./fixtures/boardworld/${name}.json`, import.meta.url), "utf8"),
+    fixtureText(`${name}.json`),
   ).state;
 }
 

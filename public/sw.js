@@ -31,7 +31,7 @@ self.addEventListener("activate", (event) => {
 });
 
 function isRetiredJitem(url) {
-  const archived = ["tc-sim-devlet", "kayip-telefon", "son-100-gun", "veto-h", "gett-oh", "satranc", "amiral-batti", "peg-solitaire", "labirent"];
+  const archived = ["tc-sim-devlet", "kayip-telefon", "son-100-gun", "veto-h", "gett-oh", "satranc", "amiral-batti", "peg-solitaire", "labirent", "bukucu", "esik"];
   if (archived.some(slug => url.pathname === `/oyna/${slug}` || url.pathname === `/oyna/${slug}/` || url.pathname === `/games/${slug}` || url.pathname.startsWith(`/games/${slug}/`))) return true;
   return url.pathname === "/oyna/jitem-derin-ag" || url.pathname === "/oyna/jitem-derin-ag/" ||
     url.pathname === "/games/jitem-derin-ag" || url.pathname.startsWith("/games/jitem-derin-ag/");
@@ -56,23 +56,13 @@ function isAsset(url) {
 // dinleyicisiz birakabiliyor. Bu oyunlar bu yuzden online'da tek tutarli
 // deploy'dan yuklenir; cache yalniz cevrimdisi yedegidir.
 const MODULE_GAME_PATHS = [
-  "/games/duel-core/",
-  "/games/veto-h/",
-  "/games/gett-oh/",
   "/games/tc-sim/",
   "/games/tc-sim-boardworld/",
   "/games/social-engine/",
-  "/games/labirent/",
-  "/games/peg-solitaire/",
-  "/games/satranc/",
-  "/games/amiral-batti/",
   "/games/next-wave.js",
   "/games/next-wave/",
   "/games/shared/",
   "/games/apartman/",
-  "/games/son-100-gun/",
-  "/games/kayip-telefon/",
-  "/games/tc-sim-devlet/",
   "/games/son-kasaba/",
   "/games/ihtilal/",
   "/games/hanedanian/",

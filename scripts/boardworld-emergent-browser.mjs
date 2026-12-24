@@ -16,6 +16,7 @@ import {
   revealBoardworldControl,
   saveBoardworldNow,
 } from "./boardworld-browser-navigation.mjs";
+import { fixtureFile, fixtureText } from "./boardworld-fixture.mjs";
 const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const output = resolve(
@@ -442,9 +443,9 @@ try {
   page.on("pageerror", (e) => errors.push(`migration: ${e.message}`));
   const surface = await attach(page, false),
     h = helpers(surface);
-  const fixture = resolve("scripts/fixtures/boardworld/v3-social-day91.json"),
-    bytes = readFileSync(fixture, "utf8");
-  await surface.locator("#import-file").setInputFiles(fixture);
+  const fixture = "v3-social-day91.json",
+    bytes = fixtureText(fixture);
+  await surface.locator("#import-file").setInputFiles(fixtureFile(fixture));
   await surface.waitForFunction(() => window.boardworldInspect()?.version === 6);
   assert.equal(
     await surface.evaluate(() => localStorage.getItem("tariklab.boardworld.v3.original-v3")),
@@ -474,7 +475,7 @@ try {
   const writer = await context.newPage();
   await attach(writer, false);
   for (const [i, old] of [
-    readFileSync(resolve("scripts/fixtures/boardworld/v3-fresh-restart.json"), "utf8"),
+    fixtureText("v3-fresh-restart.json"),
     bytes,
   ].entries()) {
     await writer.evaluate((value) => {

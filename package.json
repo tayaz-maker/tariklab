@@ -14,12 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --import ./scripts/ts-alias.mjs --test src/game/*.test.ts src/lib/*.test.ts src/lib/ai/*.test.ts",
     "lint": "eslint .",
-    "art:gate": "node scripts/card-art-gate/validate.mjs",
-    "art:gallery": "node scripts/card-art-gate/gallery.mjs",
     "format": "prettier --write .",
-    "predev": "node scripts/duel-art-unpack.mjs",
-    "pretest": "node scripts/duel-art-unpack.mjs",
-    "prebuild": "node scripts/duel-art-unpack.mjs",
     "deploy:cloudflare": "node scripts/cloudflare-deploy.mjs",
     "test:production": "node scripts/racon-release-production.mjs"
   },

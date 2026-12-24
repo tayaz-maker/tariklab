@@ -74,11 +74,11 @@ test("resources catalog stays aligned with the canonical game catalog", () => {
       /\{\s*slug: "([^"]+)",[\s\S]*?title: "([^"]+)",[\s\S]*?status: "(live|soon|archived)",[\s\S]*?href: (?:"([^"]+)"|null),[\s\S]*?\}/g,
     ),
   ].map((m) => ({ slug: m[1], title: m[2], status: m[3], href: m[4] || null }));
-  assert.equal(games.length, 22);
+  assert.equal(games.length, 11);
   assert.equal(games.filter((g) => g.status === "live").length, 10);
   assert.deepEqual(games.filter((g) => g.status === "soon").map((g) => g.slug), []);
   assert.match(html, /data-live-count="10" data-soon-count="0"/);
-  assert.equal(games.filter(g => g.status === "archived").length, 12);
+  assert.equal(games.filter(g => g.status === "archived").length, 1);
   for (const game of games) {
     if (game.status === "archived") {
       assert.doesNotMatch(html, new RegExp(`data-game="${game.slug}"|href="${game.href}"`));
@@ -168,29 +168,10 @@ test("Hanedan'da yardım kontrolü hem başlıkta hem oyun içinde erişilebilir
   assert.match(html, /Tarık Halil Ayaz/);
 });
 
-test("Son Mahalle Bükücü'nün mevcut Nasıl Oynanır'ı eksik konuları da kapsar", () => {
-  const html = read("public/games/bukucu/index.html");
-  assert.match(html, /var RULES = \[/);
-  assert.match(html, /data-act="pause"/);
-  for (const term of ["Naci Bey", "Batma", "Kayıt", "Açık artırma", "Takas", "Nezaret", "Senet"]) {
-    assert.ok(html.includes(term), `Bükücü RULES "${term}" içermeli`);
-  }
-  assert.match(html, /Tarık Halil Ayaz/);
-});
-
 test("Racon Manager kilitli kalır: mevcut yardım/menü mantığı bozulmamış", () => {
   const html = read("public/games/racon/index.html");
   assert.match(html, /data-act="yardim-ac"/);
   assert.match(html, /Tarık Halil Ayaz/);
-});
-
-test("TLab Classics telif satırları hâlâ tutarlı ve tam isim kullanıyor", () => {
-  for (const game of ["labirent", "peg-solitaire", "satranc", "amiral-batti"]) {
-    const html = read(`public/games/${game}/index.html`);
-    assert.match(html, /© 2026 TarikLab\. Tüm hakları saklıdır\./);
-    assert.match(html, /Tarık Halil Ayaz/);
-    assert.match(html, /Klasik oyun kuralları üzerindeki hak iddiası/);
-  }
 });
 
 test("credits names the shipping application dependencies", () => {
