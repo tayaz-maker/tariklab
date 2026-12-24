@@ -3000,3 +3000,15 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** rules, prices, stories, the living neighbourhood and the save format. A save that was closed on a moved screen opens on Olaylar.
 - **Proof:** `scripts/racon-telefon.test.mjs`, `scripts/racon-quality-browser.mjs` (320 to 1440 px, every screen and app), `scripts/racon-map-browser.mjs`, `scripts/racon-dil/kontrol.mjs` (no Turkish left in English or Polish).
 - Native follow-up: no.
+
+## 2026-12-24 — SOCIAL ENGINE: what a lira is worth (package D6a)
+
+- **What:** prices, wages and rents go up from year to year, from 2018 on and month by month as they did (TÜİK), and go on by themselves after 2025. Every sum in the simulation stays in the lira of 2017 and is said in the lira of the day; what was agreed on in lira, a wage, a rent, a debt, what lies in a drawer, melts a little every month. The minimum wage is in the paper on the first of January. A rent is talked about ten days before its year is up, with the ceiling the law sets that month, a talk, a court and somebody's nephew; the same from the owner's side. In August 2018 the lira falls, and a neighbour who owes in dollars says so.
+- **Where:** everywhere a sum stands; the group "Hayat pahalılığı" on the page Hayat; the agenda; a new paragraph on the help page.
+- **Unchanged:** the look, the first year to the kuruş, the save version (11). An older save opens in the prices of its own day with what it had.
+- **Found on the way:** "1.250" typed at a counter was read as one lira and a quarter.
+- **Also:** a husband or wife who gave up a wage for a child is rung up by the old workplace and can go back; "Seneye geç" opens to whoever has a wage that covers the roof and a week in hand. Four of thirty-four three-generation streets had been stuck there.
+- **How it is released from now on:** one push per package. Every push to a branch is a preview build at Cloudflare (1.5–2.5 minutes of a monthly 3,000 shared with the whole site); the rule is in `docs/social-engine/HANDOFF.md`, section 3.
+- **First screen:** 436 KB → 395 KB of script; the stories, the talk of the street and the wedding arrive after it.
+- **Proof:** `tests/prices.test.ts`, `tests/dues.test.ts`, `tests/late.test.ts`, `scripts/social-engine/dues.mjs`, `scripts/social-engine/slow.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.

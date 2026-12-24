@@ -229,7 +229,9 @@ export async function yearChecks(browser, base, out) {
   let t = Date.now();
   // a finger that is quick enough: on a fast machine the eleven months are over before a tap has found its button
   await se(() => {
+    window.__finger = true;
     const go = () => {
+      if (!window.__finger) return;
       const b = document.querySelector('#panel [data-t="dur"]');
       if (window.__se.world().paper !== undefined && b) b.click();
       else requestAnimationFrame(go);
@@ -257,6 +259,7 @@ export async function yearChecks(browser, base, out) {
   assert.ok(told, "the eleven months begin");
   report.lived = (Date.now() - t) / 1000;
   let kind = await still();
+  await se(() => (window.__finger = false)); // a question may have come up first: the finger must not come down on the next year instead
   const mid = await minute();
   assert.ok(mid > from + 29 * 1440 && mid < from + 330 * 1440, `stopped after ${(mid - from) / 1440} days`);
   await look("stopped in the middle of the year", "dur");

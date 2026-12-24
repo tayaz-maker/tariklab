@@ -5,7 +5,7 @@
 import type { Flatmate, House, Look, Npc, Spouse, World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, rint2, rnd2 } from "../core/rng.ts";
-import { r2, tl } from "../core/money.ts";
+import { priced, r2, tl } from "../core/money.ts";
 import { BETWEEN, MATES, SECRETS, SHARED, type Between, type Mate, type MateMoment } from "../world/couple.ts";
 import { HERE } from "../world/stay.ts";
 import { SPOTS, buildingById, homeOfTier, homeSpots, isGround, isOpen, roomAt, venueAt } from "../world/map.ts";
@@ -17,7 +17,8 @@ import { atHome } from "./house.ts";
 import { dirtOf } from "./orders.ts";
 import { rumour } from "./gossip.ts";
 import { fromPurse } from "./estate.ts";
-import { ageOf, homeForKids, isKid, kidAt, kidLook, kidsIn, nameOfKid, speakToKid } from "./child.ts";
+import { CARE, type Care } from "../world/kids.ts";
+import { ageOf, careWhy, homeForKids, isKid, kidAt, kidLook, kidsIn, minor, nameOfKid, setCare, speakToKid } from "./child.ts";
 import type { View } from "./career.ts";
 
 export type Soul = NonNullable<House["folk"]>[number];
@@ -203,9 +204,10 @@ export function speakTo(w: World, id: string): string {
 }
 
 // ---- a flatmate ------------------------------------------------------------------------------------------------------------------------------
-const HALF = 0.5,
-  /** Their share of the light, the water and the gas. */
-  METERS = 35;
+const HALF = 0.5;
+/** Their share of the light, the water and the gas; and what an evening out for two comes to. */
+export const METERS = 35,
+  EVENING = 95;
 /** Why nobody can move in just now, or "". */
 export function mateWhy(w: World): string {
   const p = w.player;
@@ -235,7 +237,7 @@ export function moveMateIn(w: World, id: string): string {
   p.done[`ortak:${id}`] = dayOf(m);
   bump(p, "sosyallik", 1);
   rumour(w, "ev", "sen", `${p.name} eve birini almış: ${q.name}, ${q.job}. Taşınırken merdiveni de saymışlar.`, 1);
-  return `${q.name} iki valiz, bir kutu, bir de "geçici" bir şeyle geldi. Anahtarı ₺8'e çoğalttınız. Kira gününde yarısı ondan: ${tl(halfRent(w))}.`;
+  return `${q.name} iki valiz, bir kutu, bir de "geçici" bir şeyle geldi. Anahtar çoğaltıldı, anahtarcı ${tl(8)} aldı, ismini de aldı. Kira gününde yarısı ondan: ${tl(halfRent(w))}.`;
 }
 /** Asked to go: a fortnight to find another room. */
 export function mateOut(w: World): string {
@@ -368,7 +370,7 @@ export function eveningOut(w: World): string {
     day = dayOf(minuteOf(w));
   if (!e || l.stage !== 4) return "";
   if (day - (e.f.aksam ?? -99) < 6) return "Daha bu hafta çıktınız. Garson adınızı öğrendi.";
-  if (!fromPurse(w, 95, "eş")) return "Baş başa akşam ₺95.";
+  if (!fromPurse(w, EVENING, "eş")) return `Baş başa akşam ${tl(EVENING)}.`;
   e.f.aksam = day;
   l.huzur = clamp(l.huzur + 8);
   bump(p, "moral", 4);
@@ -395,8 +397,24 @@ const fitTwo = (w: World, e: Spouse, x: Between, day: number): boolean => {
     case "issiz": return !w.player.career.job && !w.player.shop && !w.player.biz;
     case "gecekusu": return w.player.routine.bed >= hm(23, 30) || w.player.routine.bed < hm(5);
     case "kiraci": return w.player.home.kind === "kira";
+    // a wage given up for a child, and somebody else who could be there by day now
+    case "evde": return !!e.pay && homeForKids(w) && backToWork(w).every((q) => q[1]);
   }
 };
+/** Every child somebody stays at home for, and who would be there instead: nobody at all for one that is not yet one year old, and nothing that
+ *  taken together costs as much as it brings, or more than there is for the first month. */
+function backToWork(w: World): [number, Care | undefined][] {
+  const p = w.player,
+    m = minuteOf(w);
+  let left = Math.min((p.love.es?.pay ?? 0) * 0.55, p.money + p.fin.bank);
+  return p.love.kids.flatMap((k, i): [number, Care | undefined][] => {
+    if (k.care !== "es" || k.kimde || !minor(k, m)) return [];
+    const age = ageOf(k, m),
+      c = age < 1 ? undefined : (["nine", age < 6 ? "kres" : "etut", age >= 9 ? "anahtar" : "bakici"] as Care[]).find((q) => !careWhy(w, k, q, m) && CARE[q].cost < left);
+    left -= c ? CARE[c].cost : 0;
+    return [[i, c]];
+  });
+}
 const busy = (w: World): boolean => {
   const p = w.player;
   return !!(p.held || p.sleepUntil || p.career.at || w.convo || w.fight || w.over);
@@ -425,7 +443,7 @@ export function homeView(w: World): View | null {
 }
 /** Their name in place of {n}, with the ending that goes with it. */
 function named(t: string, name: string): string {
-  return t.replace(/\{n\}('in|'ın|'un|'ün)?/g, (_, q?: string) => (q ? `${name}'${owner(name)}` : name));
+  return priced(t).replace(/\{n\}('in|'ın|'un|'ün)?/g, (_, q?: string) => (q ? `${name}'${owner(name)}` : name));
 }
 const owner = (name: string): string => {
   const v = [...name.toLocaleLowerCase("tr")].filter((c) => "aıoueiöü".includes(c)).pop() ?? "e",
@@ -474,6 +492,7 @@ export function homeAct(w: World, id: string, ok: boolean): string {
     else if (q[0] === "g") e.hints += e.secret ? v : 0;
     else if (q[0] === "k") e.purse = r2(Math.max(0, e.purse + v));
     else if (q[0] === "o") joinPurses(w, true);
+    else if (q[0] === "w") for (const [i, c] of backToWork(w)) setCare(w, i, c!);
     else common(w, q[0], v);
   }
   if (x.id === "terfi") e.pay = Math.round(e.pay * 1.12);

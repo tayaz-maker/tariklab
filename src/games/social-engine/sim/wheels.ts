@@ -43,6 +43,8 @@ export const KINDS: Record<string, Kind> = {
 };
 export const LICENCE = { course: 950, days: 3, again: 120, check: { attr: "zihin", diff: 4 } as Check };
 export const TOW = 180;
+/** The winch that comes out to a car that will not go. */
+export const WINCH = 60;
 export const LOCK = 90;
 /** What a fault costs at the roadside. The game's own tariff, in the spirit of the day's. */
 export const FINES = { ehliyet: 1200, alkol: 900, sigorta: 110, hiz: 200 };
@@ -715,7 +717,7 @@ export function roadView(w: World, svc: string): View {
     const open = pumpOpen(m);
     return {
       title: "Tulumba Akaryakıt", sub: "Tulumba Sokak'ın ağzında tek pompa. Pompacı Şaban, 06:00–23:30.", lines: c ? [purse, ...facts(w, c)] : [purse], closed: open ? undefined : "Pompa kilitli",
-      groups: !open ? [] : c ? [{ title: "Pompa", note: "Deponun dibi göründüğünde geri dönüşü hesapla.", actions: [{ id: "doldur", label: `Depoyu doldur · ${tl(fillPrice(c))}`, off: c.fuel > 0.98 ? "depo dolu" : undefined }, ...(fillPrice(c) > 10 ? [{ id: "onluk", label: "Onluk koy · ₺10" }] : [])] }] : [{ title: "Pompa", note: "Şaban etrafına baktı: \"Neye koyayım abi, avucuna mı?\"", actions: [] }],
+      groups: !open ? [] : c ? [{ title: "Pompa", note: "Deponun dibi göründüğünde geri dönüşü hesapla.", actions: [{ id: "doldur", label: `Depoyu doldur · ${tl(fillPrice(c))}`, off: c.fuel > 0.98 ? "depo dolu" : undefined }, ...(fillPrice(c) > 10 ? [{ id: "onluk", label: `Onluk koy · ${tl(10)}` }] : [])] }] : [{ title: "Pompa", note: "Şaban etrafına baktı: \"Neye koyayım abi, avucuna mı?\"", actions: [] }],
     };
   }
   if (svc === "kiralik") {
@@ -855,8 +857,8 @@ export function callTow(w: World, id: number): string {
     c = p.cars.find((q) => q.id === id);
   if (!c || c.towed || c.how === "stolen") return "Çekici plakayı sordu, sen telefonu kapattın.";
   if (p.on === c.id) dismount(w, true);
-  if (!payAny(p, 60)) return "Çekici ₺60 ister.";
+  if (!payAny(p, WINCH)) return `Çekici ${tl(WINCH)} ister.`;
   [c.x, c.y] = park(c.k, 114.5, 12.3);
   c.fuel = Math.max(c.fuel, 0.08);
-  return `Çekici ${nameOf(c)} için geldi; Yokuş Oto Galeri'nin önüne bıraktı. ₺60.`;
+  return `Çekici ${nameOf(c)} için geldi; Yokuş Oto Galeri'nin önüne bıraktı. ${tl(WINCH)}.`;
 }
