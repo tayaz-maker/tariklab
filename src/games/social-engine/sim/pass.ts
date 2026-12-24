@@ -4,6 +4,7 @@
 // notebook, from which the story of the days is told afterwards (sim/diary.ts).
 import type { Msg, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { level } from "../core/prices.ts";
 import { tl } from "../core/money.ts";
 import { dative } from "../core/suffix.ts";
 import { netWorth } from "./finance.ts";
@@ -217,7 +218,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
 
 // ---- the passing itself ---------------------------------------------------------------------------------------------------------
 /** How things stood when the time began to pass: what the story is told against. */
-export type Start = { m: number; money: number; worth: number; rel: Record<string, number>; attr: Record<string, number>; level: number; stats: Record<string, number>; done: Record<string, number>; met: number; rent: number; learnt: Record<string, number> };
+export type Start = { m: number; money: number; worth: number; rel: Record<string, number>; attr: Record<string, number>; level: number; stats: Record<string, number>; done: Record<string, number>; met: number; rent: number; learnt: Record<string, number>; /** How high prices stood (core/prices.ts). */ lev?: number };
 export type Pass = {
   from: number;
   to: number;
@@ -260,7 +261,7 @@ export function passWhy(w: World): string | null {
 }
 const starting = (w: World): Start => {
   const p = w.player;
-  return { m: minuteOf(w), money: p.money + p.fin.bank, worth: netWorth(w), rel: Object.fromEntries(w.npcs.map((n) => [n.id, n.rel.player ?? 0])), attr: { ...p.rpg.attr }, level: p.rpg.level, stats: { ...p.stats }, done: { ...p.done }, met: Object.keys(p.met).length, rent: p.rent.owed, learnt: Object.fromEntries(ATTRS.map((a) => [a, learnt(p, a)])) };
+  return { m: minuteOf(w), money: p.money + p.fin.bank, worth: netWorth(w), rel: Object.fromEntries(w.npcs.map((n) => [n.id, n.rel.player ?? 0])), attr: { ...p.rpg.attr }, level: p.rpg.level, stats: { ...p.stats }, done: { ...p.done }, met: Object.keys(p.met).length, rent: p.rent.owed, learnt: Object.fromEntries(ATTRS.map((a) => [a, learnt(p, a)])), ...(level() === 1 ? {} : { lev: level() }) };
 };
 export function beginPass(w: World, to: number, year = false): Pass {
   const pass: Pass = { from: minuteOf(w), to, eye: look(w, minuteOf(w), blank(), blank()), spare: blank(), start: starting(w), purse: {}, seen: w.player.money + w.player.fin.bank, news: [], feedAt: minuteOf(w), stops: [], days: {}, ...(year ? { paper: paperFor(Math.max(to - TOLD * DAY, minuteOf(w) + 14 * DAY)) } : {}) };

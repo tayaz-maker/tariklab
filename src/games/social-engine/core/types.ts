@@ -685,7 +685,7 @@ export type Fin = {
 export type Home = {
   kind: "kira" | "mulk"; tier: number; rent: number; prop: string | null;
   /** The minute the contract began, nought for the first one. In `f` (sim/dues.ts): the years that have been spoken of (yil), when the landlady may
-   *  need the flat herself (ihtiyac), when a court will have spoken (dava, tespit), the day to be out by (cik). */
+   *  need the flat herself (ihtiyac), when a court will have spoken (dava, tespit), the day to be out by (cik), and when a court last did (son). */
   since?: number;
   f?: Record<string, number>;
 };

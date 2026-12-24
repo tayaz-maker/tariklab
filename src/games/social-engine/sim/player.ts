@@ -3,7 +3,7 @@ export { accusative, atTime, dative, genitive };
 import { tramArrive, tramMinute } from "./tram.ts";
 import { isWinter } from "../core/season.ts";
 import type { Cat, ConvoOpt, Npc, Player, World } from "../core/types.ts";
-import { rnd, rint, rint2, pick } from "../core/rng.ts";
+import { rnd, rint, rint2, pick, rnd2 } from "../core/rng.ts";
 import { calledBy } from "../core/name.ts";
 import { inWindow, DAY, TPM, dateOf, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
 import { q25, r2, tl } from "../core/money.ts";
@@ -22,6 +22,8 @@ import { satDown } from "./orders.ts";
 import { coldNight, hasFlu, heated, heatingSeason, winterAwake } from "./winter.ts";
 import { buyGroceries, canHelpAtMarket, cook, groceryPrice, helpAtMarket, GROCERY_MEALS, GROCERY_PRICE, MARKET_HAND } from "./selvili.ts";
 import { loveAct, loveOptions, rentalNow } from "./life.ts";
+import { level } from "../core/prices.ts";
+import { talkOfTheDay } from "./prices.ts";
 import { SERVICES, SPOTS, VENUES, isOpen, canCross, roomAt, isGround, isSheltered, areaName, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
 import * as L from "../world/lines.ts";
@@ -817,6 +819,8 @@ export function seasonKey(m: number): string {
 /** Small talk: what they are doing, the weather and the season, and, once you are on nodding terms, themselves. */
 function smallTalk(w: World, n: Npc, m: number): string {
   let key = mood(w, n, m);
+  // from 2018 on there is always something about money
+  if (level() !== 1 && rnd2(w) < 0.14) return talkOfTheDay(m, rnd2(w)) ?? pick(w, L.SEASON_TALK[seasonKey(m)]);
   if (key === "rain" && isWinter(m)) return pick(w, L.SEASON_TALK.snow);
   const roll = rnd(w),
     working = key.startsWith("work_");

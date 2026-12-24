@@ -11,6 +11,7 @@ import { lira, num, q25, r2, tl } from "../core/money.ts";
 import { MIN_WAGE } from "../world/jobs.ts";
 import { ERAS, PAPER } from "../world/dues.ts";
 import { text } from "./phone.ts";
+import { watch } from "./routine.ts";
 
 const DECEMBER_2017 = 1.049,
   /** January 2026: from here on nobody knows. */
@@ -117,8 +118,10 @@ function fade(w: World, k: number): void {
     all = (o: Record<string, number>): void => {
       for (const q in o) o[q] *= k;
     };
+  const had = p.money + f.bank;
   less(p, "money", "gas");
   less(f, "bank");
+  watch.purse?.("erime", r2(p.money + f.bank - had));
   less(f.deposit, "amount");
   f.bonds.forEach((b) => less(b, "amount"));
   less(f.loan, "principal", "instalment");
@@ -198,7 +201,7 @@ function front(w: World, m: number): void {
     i = monthNo(m),
     fee = minWageIn(i) / 10 ** noughts(d.y),
     gone = noughts(d.y) - noughts(d.y - 1),
-    line = PAPER[Math.floor(hash(w.seed, d.y, 6207) * PAPER.length)],
+    line = PAPER[(d.y * 2 + (d.mo === 7 ? 1 : 0) + Math.floor(hash(w.seed, 3, 6207) * PAPER.length)) % PAPER.length],
     said = `${gone && d.mo === 1 ? "Liradan iki sıfır atıldı; cüzdanlar hafifledi, içleri aynı. " : ""}Asgari ücret net ${lira(fee)}.${d.mo === 1 && i > 0 ? ` Geçen yıl fiyatlar yüzde ${num(yearly(d.y - 1), 1)} arttı.` : ""} ${line.replace("{cay}", tl(q25(1.5))).replace("{dolar}", num(w.eco.usd * unit(), 2))}`;
   text(w, "gazete", said, { kind: "bilgi" });
   w.feed.push({ m, text: `Asgari ücret net ${lira(fee)} oldu.` });
@@ -208,7 +211,7 @@ function front(w: World, m: number): void {
 export function talkOfTheDay(m: number, k: number): string | null {
   const y = dateOf(m).y,
     l = ERAS[Math.min(y, 2026)];
-  return l ? l[Math.floor(k * l.length)] : null;
+  return l ? l[Math.floor(k * l.length)].replace("{cay}", tl(q25(1.5))) : null;
 }
 /** A few lines on what money is worth, for the page on one's own life. */
 export function moneyLines(w: World, m: number): [string, string][] {

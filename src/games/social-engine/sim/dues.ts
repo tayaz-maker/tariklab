@@ -81,6 +81,7 @@ export function duesMinute(w: World, m: number): void {
   }
   if (f.tespit && m >= f.tespit) {
     f.tespit = 0;
+    f.son = yearsOf(h, m); // for five years nobody may ask again
     h.rent = Math.max(h.rent, round(rentalNow(w, h.tier) * 0.88));
     text(w, "muhtar", COURT_SAID.tespit.replace("{son}", tl(h.rent)), { kind: "bilgi" });
     return;
@@ -203,7 +204,7 @@ export function duesAct(w: World, id: string, ok: boolean): string {
   const gap = ask / law - 1,
     h1 = hash(hash(w.seed, dayOf(m), 7441) * 1e9, 1, 5);
   like(w, n.id, -Math.min(14, 4 + gap * 20));
-  if (f.yil >= 5 && gap > 0.12 && h1 < 0.6) f.tespit = m + (150 + Math.floor(h1 * 200)) * DAY;
+  if (f.yil - (f.son ?? 0) >= 5 && gap > 0.12 && h1 < 0.6) f.tespit = m + (150 + Math.floor(h1 * 200)) * DAY;
   else if (gap > 0.25 && h1 < 0.25 + gap * 0.4 - warm(w) / 200) f.ihtiyac = m + (25 + Math.floor(h1 * 60)) * DAY;
   return say(RENT_SAID.kanun);
 }
