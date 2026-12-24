@@ -310,6 +310,13 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Tanık ve komiser:* `sim/witness.ts` (`witnessOptions`, `witnessTalk`, `copOptions`, `copTalk`, `lineAnswer`), sözleri `world/witness.ts`; konuşma ekranına `ConvoOpt` olarak girer.
   - *Resimler:* `ui/caper.ts` (`caperPic` içerisi, `tablePic` sofra), `ui/work.ts` üstünden.
   - *Kanıt:* `caper.test.ts` (15), `witness.test.ts` (8), `scripts/social-engine/caper.mjs`, `watcher.ts` → "isli".
+- **D7c bitti: içerisi ve kara para (24 Aralık 2026).** *Durum:* `player.kogus` (yalnız içerideyken: kaç gün, defterin hakkında ne dediği, Dayı ile ara, kantin, sabahların neye ayrıldığı, ne anlatıldı), `player.golge` (`kirli` kutu, `ekip` tayfa
+    kasasına kutudan konan, `oran`/`gecti`/`muf` dükkândan geçen ve vergi dairesi, `cep`/`boz` bu haftanın sınırları, `rehin`, `sabri`, `depo`); araçta `rehin`. Yeni suç: `CRIMES.aklama`.
+  - *İçerisi:* `sim/jail.ts` (`jailMinute`, `wardView`, `wardAct`, `gate`), anlatılanlar `world/jail.ts` (etki harfleri başında). An `career.at.k === "icerde"` olarak gelir; geçen günlerde "polis" başlığıyla durdurur.
+  - *Para:* `sim/shade.ts`: tezgâhlar `kutu`, `rehin`, `tefeci`, `sandik` (`SHADE`). Bir işin parası `pocket(w, tutar)` ile verilir (₺600'den çoğu kutuya), sormayana `hush(w, tutar, ne)` ile ödenir (önce kutudan). `shadeMinute` haftanın ve ayın
+    günlerini yürütür, `shadeDates` ajandaya yazar. Sözleri `world/shade.ts`.
+  - *Sokakta:* `LANDING` (rıhtım), `STORE_AT` (yeşil kapı); görünüşleri `render/feast.ts: quayside`. Koğuşun ve görüş camının resmi `ui/caper.ts: wardPic`.
+  - *Kanıt:* `jail.test.ts` (7), `shade.test.ts` (10), `scripts/social-engine/ward.mjs`, `watcher.ts` → "golgeli".
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
