@@ -63,7 +63,7 @@ test("help describes the actual Money/Banks split directly in TR/EN/PL", async (
   const { renderHelpModal } = await import("../public/games/tc-sim/js/help.js");
   const oldWindow = globalThis.window;
   try {
-    for (const [lang, expected] of [["tr", "kredi sicili Bankalar"], ["en", "credit history are in Banks"], ["pl", "historia kredytowa są w Bankach"]]) {
+    for (const [lang, expected] of [["tr", "kredi sicili telefondaki Bankalar"], ["en", "credit history are in Banks"], ["pl", "historia kredytowa są w Bankach"]]) {
       globalThis.window = { tlabI18n: { getLang: () => lang, contentLang: () => "tr" } };
       assert.ok(renderHelpModal().includes(expected));
       assert.ok(!renderHelpModal().includes("Para ekranında nakit, net servet, borçlar, banka kredisi"));

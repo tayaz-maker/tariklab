@@ -8,8 +8,9 @@ import type { ConvoOpt, Crew, Fight, Hand, Msg, Npc, Player, Raid, Rival, Turf, 
 import { DAY, clockText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { accusative, dative, genitive, toTime } from "../core/suffix.ts";
-import { pick2, rint2, rnd2 } from "../core/rng.ts";
+import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
 import { bump } from "./stats.ts";
+import { gorusAnswer } from "./gorus.ts";
 import { hasPerk, train } from "./rpg.ts";
 import { chanceOf, checkLabel, type Check } from "./story.ts";
 import { moving, postAt, say, visible } from "./npc.ts";
@@ -584,6 +585,25 @@ function knock(w: World, h: Hand, m: number, days: number): void {
   const n = who(w, h.id);
   if (n) n.hurt = h.out;
 }
+/** The crew does not outlive its chief's defeat; what is left of it will need a couple of months. */
+function scatter(w: World, r: string, m: number): void {
+  Object.assign(w.rivals[r], { men: 0, kin: 0, sulh: 0 });
+  w.player.crew.f[`dagil:${r}`] = m;
+}
+/** Those who live like that do not all grow old: once in a while one of the two chiefs is found by somebody who was looking for him. The corners
+ *  are nobody's then, and whoever comes after him needs months to be spoken of under the same name. Called on a morning. */
+export function chiefGone(w: World, m: number): void {
+  for (const d of RIVALS) {
+    if (!w.rivals[d.id]?.men || dayOf(m) < 400 || hash(hash(w.seed, dayOf(m), hashStr(d.id)) * 1e9, 9, 7) >= 0.04 / 365) continue;
+    scatter(w, d.id, m);
+    if (w.player.crew.raid?.by === d.id) w.player.crew.raid = null;
+    for (const o of TURFS) if (w.turf[o.id].who === d.id) takeOver(w, o.id, "", 0, m);
+    say(w, m, `${d.name} gece kıraathanenin önünde vurulmuş. On iki pencere, kimse görmemiş. ${d.crew} dağılmış; köşeler boş.`);
+    if (mine(w).length || w.player.crew.hands.length) note(w, m, `${d.name} öldü. Köşeleri boşta.`);
+    w.player.done.reis = (w.player.done.reis ?? 0) + 1;
+    return;
+  }
+}
 /** What a fight over a corner leaves behind; the line is read at the end of the fight. */
 export function crewFightOver(w: World, f: Fight, how: string): string {
   const c = w.player.crew,
@@ -621,9 +641,7 @@ export function crewFightOver(w: World, f: Fight, how: string): string {
       riv.kin = clamp(riv.kin + 14, 0, 100);
       riv.men = Math.max(0, riv.men - 1);
       if (boss) {
-        // the crew does not outlive its chief's defeat; what is left of it will need a couple of months
-        Object.assign(riv, { men: 0, kin: 0, sulh: 0 });
-        c.f[`dagil:${r}`] = m;
+        scatter(w, r, m);
         p.law.racon = Math.min(100, p.law.racon + 12);
         p.done[`yendi_${r}`] = (p.done[`yendi_${r}`] ?? 0) + 1;
         for (const o of TURFS) if (w.turf[o.id].who === r && o.id !== id) takeOver(w, o.id, "", 0, m);
@@ -701,6 +719,7 @@ export function crewAnswer(w: World, q: Msg, opt: string): string {
     }
     return `${tl(owed)} dağıtıldı. Kimse saymadı; bu iyi bir şey.`;
   }
+  if (what === "hane") return gorusAnswer(w, id, opt);
   if (what === "icerde") {
     const h = handOf(p, id);
     if (!h || h.why !== "icerde") return "";
@@ -804,7 +823,7 @@ function raidMinute(w: World, m: number): void {
     p.seat = null;
     const with_ = posted(w, r.turf).filter((h) => fit(h, m)).map((h) => h.id),
       riv = w.rivals[r.by];
-    startFight(w, { name: `${rivalDef(r.by).of} adamı`, skill: clamp(3 + r.men - with_.length + (riv.kin >= 60 ? 1 : 0), 2, 8), armed: riv.kin >= 55 ? 1 : 0 }, "baskin", false);
+    startFight(w, { name: `${rivalDef(r.by).of} adamı`, skill: clamp(3 + r.men - with_.length + (riv.kin >= 60 ? 1 : 0), 2, 8), armed: riv.kin >= 82 && rnd2(w) < 0.4 ? 3 : riv.kin >= 70 ? 2 : riv.kin >= 55 ? 1 : 0 }, "baskin", false);
     Object.assign(w.fight!, { turf: r.turf, with: with_, by: r.by, men: r.men });
     w.fight!.log.push(`${r.men > 1 ? `${r.men} kişi` : "Biri"} köşeye geldi. "${rivalDef(r.by).name} selam söyledi."${with_.length ? ` ${with_.map((q) => nameOf(w, q)).join(" ve ")} yanında.` : " Yalnızsın."}`);
     return;

@@ -46,7 +46,7 @@ export type Paper = {
 };
 export const paperFor = (from: number): Paper => ({ from, on: false, day: [], work: 0, sport: 0, kids: 0, taught: [], warm: [], shop: [], asked: 0, said: [] });
 
-const AWAY = new Set(["asker", "cezaevi", "tutuklu", "nezaret", "hastane", "memleket"]);
+const AWAY = new Set(["asker", "cezaevi", "tutuklu", "nezaret", "hastane", "memleket", "uzak"]);
 /** Carried off somewhere: that is lived to its end, whatever year it is. */
 export const carried = (held: string | null): boolean => AWAY.has(held ?? "");
 /** Why a year cannot be let go by at once, or "". */
@@ -170,7 +170,7 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
   if (own || some) {
     if (!own) y.asked++;
     const v = momentView(w);
-    if (v) return [...out, { k: at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "takvim" ? "davet" : at.k === "para" ? moneyStop(at.id) : "aile", m, text: v.text, ask: true }];
+    if (v) return [...out, { k: at.k === "can" ? "can" : at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "takvim" ? "davet" : at.k === "para" ? moneyStop(at.id) : "aile", m, text: v.text, ask: true }];
   }
   const v = momentView(w),
     said = momentAct(w, quietWay(w));

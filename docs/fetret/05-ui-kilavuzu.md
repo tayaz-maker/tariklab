@@ -7,6 +7,10 @@ burada yinelenmez; yalnızca **kararlar, ölçülmüş değerler ve denetimden �
 > 23 Aralık 2026: arayüz v2 gece temasına geçti (`tasarim/gece.css`, K-142…K-145). Aşağıdaki parşömen renkleri ve kontrast
 > çiftleri eski arayüz (`?v2=0`) ile belgelerin (`.v2-kagit`) temelidir; gece çiftleri `scripts/fetret-tasarim.test.mjs`'tedir.
 > Dil, dokunma, ipucu ve erişilebilirlik kuralları aynen geçerlidir.
+>
+> 24 Aralık 2026: on sekme beş bölüme indi, "Daha fazla" kalktı; Divan'ın başında "Şimdi ne yapabilirsin" ve "Nasıl kazanırsın"
+> durur; ilk oyunda beş adımlık rehber çıkar (K-149…K-153). §1.5 ve §6'daki sekme listesi yerine bunlar geçerlidir. Düğme
+> yazısı düz Türkçedir ve altında ne yaptığı yazar; saray dili anlatıda kalır.
 
 ---
 

@@ -22,6 +22,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright";
+import { kipSec } from "./fetret-sekme-yardimci.mjs";
 import { createStaticGameServer } from "./static-game-server.mjs";
 
 const arg = (ad, varsayilan) => {
@@ -391,7 +392,7 @@ try {
     await sayfa.locator('[data-is="tamami"]').click();
     await yakinlastir(sayfa);
     for (const mod of ["sadakat", "gelir", "kale", "arazi", "siyasi"]) {
-      await sayfa.locator(`.v2-harita-kip[data-mod="${mod}"]`).click();
+      await kipSec(sayfa, mod);
       const s = await denetle(mod);
       assert.equal(s.mod, mod);
       assert.equal(await kokEl.getAttribute("data-mod"), mod);
@@ -585,7 +586,7 @@ try {
     await sayfa.mouse.click(ankara[0], ankara[1]);
     await durul(sayfa);
     assert.equal((await sahne(sayfa)).secili, "ankara", "tıklanan il seçilir");
-    assert.match(await sayfa.locator(".h3-il-kart").innerText(), /Ankara/, "il kartı açılır");
+    assert.match(await sayfa.locator(".h3-il-kart").textContent(), /Ankara/, "il kartı dolar (yeni bilgisi yoksa gizlidir)");
     await ipucu.first().waitFor({ state: "visible", timeout: 3000 });
     assert.match(await ipucu.first().innerText(), /Ankara/, "seçilen ilin ipucu açılır");
     await sayfa.keyboard.press("Escape");

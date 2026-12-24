@@ -329,6 +329,7 @@
   W.kilik = kilik; W.gorunus = gorunus;
   W.sinema = (v) => { sinema = !!v; };
   // yakınlık: 0 = ekrana göre kendi ayarı; her adım tam piksele oturur
+  W.gidilen = 0; W.yuruyor = () => oyuncu.hareket;
   W.zum = 0; W.yaklas = (y) => { const e = W.zum; W.zum = y === 0 ? 0 : Math.max(-2, Math.min(4, W.zum + y)); if (W.zum !== e && W.cb.zum) W.cb.zum(W.zum); };
   function olcek(cw, ch, dpr) {
     const a = dpr >= 2 ? 1 / dpr : dpr > 1 ? 1 / dpr : 1, dar = cw < 600, kat = (v, f) => f(v / a + (f === Math.floor ? 1e-6 : -1e-6)) * a;
@@ -372,6 +373,7 @@
   /* ---------- güncelleme ---------- */
   function hareket(dt) {
     if (W.kilit || sinema) { oyuncu.hareket = false; return; }
+    const HZ = oyuncu.hiz * (W.durum.skuter ? 1.6 : 1), x0 = oyuncu.x, y0 = oyuncu.y;
     let dx = 0, dy = 0;
     const k = W.tus;
     if (k.arrowleft || k.a) dx -= 1; if (k.arrowright || k.d) dx += 1; if (k.arrowup || k.w) dy -= 1; if (k.arrowdown || k.s) dy += 1;
@@ -380,18 +382,19 @@
     if (dx || dy) {
       oyuncu.yol = []; oyuncu.hedefCb = null;
       const l = Math.max(1, Math.hypot(dx, dy)); dx /= l; dy /= l;
-      const nx = oyuncu.x + dx * oyuncu.hiz * dt, ny = oyuncu.y + dy * oyuncu.hiz * dt;
+      const nx = oyuncu.x + dx * HZ * dt, ny = oyuncu.y + dy * HZ * dt;
       if (gecer(Math.floor(nx / T), Math.floor(oyuncu.y / T))) oyuncu.x = nx;
       if (gecer(Math.floor(oyuncu.x / T), Math.floor(ny / T))) oyuncu.y = ny;
       hx = dx; hy = dy; hareketli = true;
     } else if (oyuncu.yol.length) {
       const [tx, ty] = oyuncu.yol[0];
-      const ddx = tx - oyuncu.x, ddy = ty - oyuncu.y, dd = Math.hypot(ddx, ddy), st = oyuncu.hiz * (oyuncu.yol.length > 8 ? 2.1 : 1.3) * dt;
+      const ddx = tx - oyuncu.x, ddy = ty - oyuncu.y, dd = Math.hypot(ddx, ddy), st = HZ * (oyuncu.yol.length > 8 ? 2.1 : 1.3) * dt;
       if (dd <= st) { oyuncu.x = tx; oyuncu.y = ty; oyuncu.yol.shift(); if (!oyuncu.yol.length && oyuncu.hedefCb) { const cb = oyuncu.hedefCb; oyuncu.hedefCb = null; setTimeout(cb, 60); } }
       else { oyuncu.x += (ddx / dd) * st; oyuncu.y += (ddy / dd) * st; }
       hx = ddx; hy = ddy; hareketli = true;
     }
     oyuncu.hareket = hareketli;
+    if (hareketli && !W.durum.skuter) W.gidilen += Math.hypot(oyuncu.x - x0, oyuncu.y - y0) / T; // akıllı saatin adımı: yürünen kare
     if (hareketli) {
       if (Math.abs(hx) > Math.abs(hy) * 0.8) { oyuncu.bak = 'yan'; oyuncu.yx = Math.sign(hx) || oyuncu.yx; } else oyuncu.bak = hy > 0 ? 'on' : 'arka';
       oyuncu.adim += dt * 11; izler.push({ x: oyuncu.x, y: oyuncu.y }); if (izler.length > 140) izler.shift();
@@ -662,6 +665,13 @@
     lc.globalAlpha = 1;
     return m;
   }
+  // kiralık skuter: yandan tabla ve gidon, önden direk ve far, arkadan yalnız gidonun uçları görünür
+  function skuterCiz(x, y, bak, sol) {
+    const r = (dx, dy, w, h, c) => { lc.fillStyle = c; lc.fillRect(sol ? x - dx - w : x + dx, y + dy, w, h); };
+    if (bak === 'yan') { r(-7, -2, 14, 3, PX.OUT); r(-6, -2, 11, 1, '#6fe0a0'); r(-6, -1, 11, 1, '#2f8f6a'); r(-8, -1, 3, 3, PX.OUT); r(-7, 0, 1, 1, '#8a8a99'); r(5, -1, 3, 3, PX.OUT); r(6, 0, 1, 1, '#8a8a99'); r(5, -14, 3, 13, PX.OUT); r(6, -13, 1, 12, '#c9c4d8'); r(3, -15, 5, 2, PX.OUT); r(4, -15, 2, 1, '#6fe0a0'); return; }
+    if (bak === 'arka') { r(-6, -14, 12, 2, PX.OUT); r(-6, -14, 2, 1, '#6fe0a0'); r(4, -14, 2, 1, '#6fe0a0'); r(-2, -2, 4, 4, PX.OUT); r(-1, -1, 2, 1, '#ff5d7a'); return; }
+    r(-3, -2, 6, 2, PX.OUT); r(-2, -2, 4, 1, '#6fe0a0'); r(-1, -13, 2, 12, PX.OUT); r(-1, -12, 1, 11, '#c9c4d8'); r(-6, -14, 12, 2, PX.OUT); r(-6, -14, 2, 1, '#6fe0a0'); r(4, -14, 2, 1, '#6fe0a0'); r(-1, -11, 2, 2, '#ffe9a0'); r(-1, -1, 2, 3, PX.OUT);
+  }
   const yuruKare = (bak, adim, hareketli) => (bak === 'on' ? 'on' : bak === 'arka' ? 'arka' : 'yan') + (hareketli ? Math.floor(adim * 0.9) % 4 : 0);
   // --- lamba ---
   function lambaCiz(L, t, gp) {
@@ -843,7 +853,9 @@
     for (const k of KOLTUK) if (k.alfa > 0.02 && ek(k.x, k.y, 24)) L.push({ y: k.y + 1, f: () => kisiCiz(k.o, k.x, k.y, k.bak === 'on' ? 'oturOn' : k.bak === 'arka' ? 'oturArka' : 'oturYan', k.bak === 'yan' && k.yx < 0, k.alfa, t) });
     for (const f of FIGURAN) if (f.alfa > 0.02 && ek(f.px, f.py, 24)) L.push({ y: f.py, f: () => { if (f.id === 'simitci') simitTezgahi(P2(f.px) - 13, P2(f.py) + 1, f.alfa); kisiCiz(f.o, f.px, f.py, f.otur ? (f.bak === 'yan' ? 'oturYan' : 'oturOn') : yuruKare(f.bak, f.adim, !!f.hareket), f.bak === 'yan' && (f.yx || 1) < 0, f.alfa, t); } });
     for (const n of npcler) L.push({ y: n.y, f: () => { const kr2 = n.selam > 0 ? (Math.floor(t * 6) % 2 ? 'salla1' : 'salla0') : yuruKare(n.bak, n.adim, n.hareket); n.m = kisiCiz(n.o, n.x, n.y, kr2, n.bak === 'yan' && n.yx < 0 && !(n.selam > 0), 1, t, n.renk); } });
-    if (!sinema) L.push({ y: oyuncu.y, f: () => { oyuncu.m = kisiCiz(OYUNCU_O, oyuncu.x, oyuncu.y, yuruKare(oyuncu.bak, oyuncu.adim, oyuncu.hareket), oyuncu.bak === 'yan' && oyuncu.yx < 0, 1, t, '#f4ecff'); } });
+    if (!sinema) L.push({ y: oyuncu.y, f: () => {
+      const sk = W.durum.skuter, sol = oyuncu.bak === 'yan' && oyuncu.yx < 0; if (sk && oyuncu.bak === 'arka') skuterCiz(P2(oyuncu.x), P2(oyuncu.y), 'arka', false);
+      oyuncu.m = kisiCiz(OYUNCU_O, oyuncu.x, oyuncu.y - (sk ? 4 : 0), yuruKare(oyuncu.bak, oyuncu.adim, oyuncu.hareket && !sk), sol, 1, t, '#f4ecff'); if (sk && oyuncu.bak !== 'arka') skuterCiz(P2(oyuncu.x), P2(oyuncu.y), oyuncu.bak, sol); } });
     for (const k of kediler) if (ek(k.x, k.y, 16)) L.push({ y: k.y, f: () => { const kr2 = k.durum === 'uyu' ? 'uyu' : k.durum === 'otur' ? 'otur' : Math.floor(k.adim * 0.6) % 2 ? 'yuru1' : 'yuru0'; const sp = PX.hayvan('kedi', kr2, k.renk, k.desen || ''); const x = P2(k.x), y = P2(k.y); elips(x, y, 5, 1, 'rgba(8,4,18,.3)'); if (k.yx < 0) { lc.save(); lc.translate(x, 0); lc.scale(-1, 1); lc.drawImage(sp, -Math.floor(sp.width / 2), y - sp.height + 1); lc.restore(); } else lc.drawImage(sp, x - Math.floor(sp.width / 2), y - sp.height + 1); } });
     if (ek(kopek.x, kopek.y, 20)) L.push({ y: kopek.y, f: () => { const kr2 = kopek.durum === 'uyu' ? 'uyu' : kopek.durum === 'yuru' && Math.floor(kopek.adim * 0.6) % 2 ? 'yuru1' : 'yuru0'; const sp = PX.hayvan('kopek', kr2); const x = P2(kopek.x), y = P2(kopek.y); elips(x, y, 9, 2, 'rgba(8,4,18,.3)'); if (kopek.yx < 0) { lc.save(); lc.translate(x, 0); lc.scale(-1, 1); lc.drawImage(sp, -Math.floor(sp.width / 2), y - sp.height + 1); lc.restore(); } else lc.drawImage(sp, x - Math.floor(sp.width / 2), y - sp.height + 1); } });
     for (const p of guvercinler) if (p.h < 2 && ek(p.x, p.y, 10)) L.push({ y: p.y, f: () => { const sp = PX.hayvan('guvercin', p.gagala && Math.sin(t * 7 + p.seed) > 0.3 ? 'gagala' : 'dur', p.renk); const x = P2(p.x), y = P2(p.y); if (p.yx < 0) { lc.save(); lc.translate(x, 0); lc.scale(-1, 1); lc.drawImage(sp, -4, y - 7); lc.restore(); } else lc.drawImage(sp, x - 4, y - 7); } });

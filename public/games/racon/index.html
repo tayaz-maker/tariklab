@@ -114,6 +114,7 @@
     <nav class="nav" id="nav"></nav>
     <main class="stage" id="stage"></main>
     <aside class="side" id="side"></aside>
+    <section class="telefon" id="telefon" hidden></section>
   </div>
   <div id="modal" class="modal-back" hidden>
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="modal-txt" tabindex="-1">
@@ -139,16 +140,22 @@
       <ul>
         <li><b>Olaylar</b> karar bekleyen kâğıtlar. Karar istemeyen haberler Avlu Postası'nda toplanır.</li>
         <li><b>Takvim</b> haftanın sözleri: randevu, borç, taziye.</li>
-        <li><b>Harita</b> yaşayan mahalle. Sokağa dokun, dosyası açılsın; sürükle, yakınlaş, çevir.</li>
         <li><b>İşler</b> sokağı, işi ve adamı seçtiğin yer.</li>
         <li><b>Hayat</b> günde iki kişisel iş; gönül ve racon burada incelir.</li>
+        <li><b>Telefon</b> cebindeki işler: harita, rehber, banka, al-sat, garaj, emlak ve kumar.</li>
         <li><b>Adamlar</b> kadron. Karta dokun, adamın dosyası açılsın.</li>
         <li><b>Husumet</b> karşı taraf ve aranızdaki gerginlik.</li>
-        <li><b>Kasa</b> paran, borcun ve haftalık giderin.</li>
-        <li><b>Emlak</b> her hafta nakit bırakan dükkânlar.</li>
-        <li><b>Pazar</b> silah, üst baş, araç.</li>
         <li><b>Emniyet</b> dosyan, delillerin ve onları azaltmanın yolları.</li>
         <li><b>Sıralama</b> sezon yarışı ve Amca'nın üç hedefi.</li>
+      </ul>
+
+      <h3>Telefonun</h3>
+      <ul>
+        <li><b>Harita</b> sokağa dokun, dosyası açılsın. Büyük haritada sürükle, yakınlaş, çevir.</li>
+        <li><b>Rehber</b> avukat, muhtar, karakol, iyilik borçların ve gönül işleri.</li>
+        <li><b>Banka</b> paran, borcun, haftalık giderin, altın ve dolar.</li>
+        <li><b>Al-Sat</b> silah, üst baş ve lüks. <b>Garaj</b> araçların.</li>
+        <li><b>Emlak</b> her hafta nakit bırakan dükkânlar. <b>Kumar</b> okey ve at yarışı.</li>
       </ul>
 
       <h3>Bir iş nasıl yapılır</h3>
@@ -4390,7 +4397,8 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     rivalGuvence();
     UI.mode = "play";
     UI.sahne = false;
-    if(!NAV.some(function(n){return n.id===S.screen;})) S.screen="olaylar";
+    UI.tel = null;
+    if(S.screen!=="harita"&&(TEL_APP.indexOf(S.screen)>=0||!NAV.some(function(n){return n.id===S.screen;}))) S.screen="olaylar";
     S.busy = false;
     UI.inboxId = (S.inbox[0] && S.inbox[0].id) || null;
     UI.manId = (S.men[0] && S.men[0].id) || null;
@@ -4469,6 +4477,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     if (!UI.modal) {
       el.hidden = true;
       inert(false);
+      telKilit();
       return;
     }
     el.hidden = false;
@@ -4488,11 +4497,13 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
   }
   var NAV_GRUP = [
     { ad: ["Bugün", "Today", "Dziś"], ids: ["olaylar", "takvim"] },
-    { ad: ["Mahalle", "The block", "Dzielnica"], ids: ["harita", "isler", "hayat", "mahalleler"] },
+    { ad: ["Mahalle", "The block", "Dzielnica"], ids: ["isler", "hayat", "mahalleler"], tel: true },
     { ad: ["Kadro", "The crew", "Ekipa"], ids: ["adamlar", "ekip", "husumet"] },
-    { ad: ["Defter", "The ledger", "Księga"], ids: ["kasa", "emlak", "pazar", "emniyet", "siralama", "masa"] }
+    { ad: ["Defter", "The ledger", "Księga"], ids: ["emniyet", "siralama", "masa"] }
   ];
-  var NAV_ANA = ["olaylar", "harita", "adamlar", "isler"];
+  var NAV_ANA = ["olaylar", "adamlar", "isler"];
+  /* These screens live in the phone: the menu and every link to them open it. */
+  var TEL_APP = ["harita", "rehber", "kasa", "pazar", "arac", "emlak", "kumar"];
   function darMi() {
     return !!(window.matchMedia && window.matchMedia("(max-width:900px)").matches);
   }
@@ -4527,13 +4538,23 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     app.classList.toggle("nav-kisa", m === "kisa");
   }
   function raconNavLabel(n) {
-    var names = {olaylar:"Events",takvim:"Calendar",adamlar:"Crew",harita:"Map",isler:"Jobs",pazar:"Market",emlak:"Property",hayat:"Life",emniyet:"Police",husumet:"Rivalry",kasa:"Cash",siralama:"Rankings",mahalleler:"Districts",ekip:"Subcrew",aklama:"Laundering",savci:"Prosecutor",masa:"Desk",hanedan:"Dynasty"};
-    var polish = {olaylar:"Wydarzenia",takvim:"Kalendarz",adamlar:"Ekipa",harita:"Mapa",isler:"Roboty",pazar:"Targ",emlak:"Lokale",hayat:"Życie",emniyet:"Policja",husumet:"Rywalizacja",kasa:"Kasa",siralama:"Ranking",mahalleler:"Dzielnice",ekip:"Podekipa",aklama:"Pranie pieniędzy",savci:"Prokurator",masa:"Biurko",hanedan:"Dynastia"};
+    var names = {olaylar:"Events",takvim:"Calendar",adamlar:"Crew",harita:"Map",isler:"Jobs",pazar:"Market",emlak:"Property",hayat:"Life",emniyet:"Police",husumet:"Rivalry",kasa:"Cash",siralama:"Rankings",mahalleler:"Districts",ekip:"Subcrew",aklama:"Laundering",savci:"Prosecutor",masa:"Desk",hanedan:"Dynasty",rehber:"Contacts",arac:"Garage",kumar:"Gambling"};
+    var polish = {olaylar:"Wydarzenia",takvim:"Kalendarz",adamlar:"Ekipa",harita:"Mapa",isler:"Roboty",pazar:"Targ",emlak:"Lokale",hayat:"Życie",emniyet:"Policja",husumet:"Rywalizacja",kasa:"Kasa",siralama:"Ranking",mahalleler:"Dzielnice",ekip:"Podekipa",aklama:"Pranie pieniędzy",savci:"Prokurator",masa:"Biurko",hanedan:"Dynastia",rehber:"Kontakty",arac:"Garaż",kumar:"Hazard"};
     if (dilKodu() === "pl") return polish[n.id] || n.label;
     return raconText(n.label, names[n.id]);
   }
   function navBul(id) {
-    return NAV.filter(function (n) { return n.id === id; })[0] || LOCKED_NAV.filter(function (n) { return n.id === id; })[0] || { id: id, label: id };
+    return NAV.filter(function (n) { return n.id === id; })[0] || LOCKED_NAV.filter(function (n) { return n.id === id; })[0] || { id: id, label: { rehber: "Rehber", arac: "Garaj", kumar: "Kumar" }[id] || id };
+  }
+  function telAd(id) {
+    if (id === "kasa") return tx("Banka", "Bank", "Bank");
+    if (id === "pazar") return tx("Al-Sat", "Trade", "Handel");
+    return raconNavLabel(navBul(id));
+  }
+  /* What the phone wants the player to see: notes of hand due this week, and a debt on their name. */
+  function telUyari(id) {
+    if (id !== "kasa") return 0;
+    return (S.senet || []).filter(function (x) { return x.status === "bekler" && x.week <= S.week; }).length + (S.debt ? 1 : 0);
   }
   function drawNav() {
     var el = document.getElementById("nav");
@@ -4542,6 +4563,9 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     var acik = !!UI.navAcik && darMi();
     var okun = okunmamis();
     var dis = UI.sahne || UI.rnd ? " disabled" : "";
+    var telSay = TEL_APP.reduce(function (n, id) { return n + telUyari(id); }, 0);
+    var telDugme = '<button type="button" class="navbtn ana nav-tel" data-act="telefon" aria-expanded="' + !!UI.tel + '" aria-controls="telefon" aria-label="' + esc(tx("Telefon", "Phone", "Telefon")) + '"' + dis + ">" +
+      cizIkon("telefon") + "<span>" + esc(tx("Telefon", "Phone", "Telefon")) + "</span>" + (telSay ? '<i class="dot">' + telSay + "</i>" : "") + "</button>";
     var html = NAV_GRUP.map(function (g) {
       var ids = g.ids.filter(function (id) { return NAV.some(function (n) { return n.id === id; }) || navOpen(id); });
       if (!ids.length) return "";
@@ -4551,7 +4575,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
         return '<button type="button" class="navbtn' + (NAV_ANA.indexOf(id) >= 0 ? " ana" : "") + '" data-act="nav" data-id="' + id + '" aria-label="' + esc(ad) + '"' +
           (S.screen === id ? ' aria-current="page"' : "") + dis + ">" + cizIkon(id) + "<span>" + esc(ad) + "</span>" +
           (id === "olaylar" && okun ? '<i class="dot">' + okun + "</i>" : "") + "</button>";
-      }).join("");
+      }).join("") + (g.tel ? telDugme : "");
     }).join("");
     var dar = darMi();
     var togAd = dar
@@ -4568,7 +4592,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     applyNavMode();
     el.classList.toggle("acik", acik);
     el.innerHTML = html;
-    el.classList.toggle("dolu", el.querySelectorAll(".navbtn[data-id]").length > 12); // districts, sub crew and the desk came in
+    el.classList.toggle("sikisik", window.innerHeight < (el.querySelectorAll(".navbtn[data-id]").length > 8 ? 850 : 720)); // districts, sub crew and the desk came in
     var perde = document.getElementById("nav-perde");
     if (perde) perde.hidden = !acik;
   }
@@ -5231,7 +5255,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
   function gosterge(ad, deger, cls) {
     return '<div class="gosterge"><b>' + Math.round(deger) + "</b><span>" + esc(ad) + "</span>" + cubuk(deger, cls) + "</div>";
   }
-  function drawHarita() {
+  function drawHarita(cepte) {
     var Ag = window.RaconAg;
     var ag = Ag.ensure(S);
     var sel = streetBy(UI.streetId) || streetBy(S.streetHome) || S.streets[0];
@@ -5322,7 +5346,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     var layers = [["control","Kontrol"],["trust","Güven"],["risk","Risk"],["resource","Kaynak"],["favor","İyilik"]].map(function(l){return '<button type="button" class="btn ghost" data-act="rm-layer" data-id="'+l[0]+'" aria-pressed="'+(model.layer===l[0])+'">'+l[1]+'</button>';}).join('');
     var arrivals = model.nodes.flatMap(function(n){return n.incoming.map(function(p){return '<li>'+esc(Ag.NAMES[p.from])+' → '+esc(n.name)+' · '+esc(Ag.ORDERS[p.kind].ad)+' · '+p.left+' kapanış sonra '+agFx(Ag.waveFx(p,streetBy(p.to)))+'</li>';});}).join('');
     var rehearsal = model.next.streets.map(function(n){return '<li><b>'+esc(Ag.NAMES[n.id])+'</b> · baskı '+n.heat+' ('+(n.heatDelta>=0?'+':'')+n.heatDelta+') · güven '+Math.round(n.trust)+' ('+(n.trustDelta>=0?'+':'')+n.trustDelta+')</li>';}).join('');
-    var uc = ucBoyut();
+    var uc = ucBoyut() && !cepte;
     var arac = '<div class="harita-arac"><div class="arac-grup rm-layers" role="group" aria-label="Harita katmanı">' + layers + "</div>" +
       (uc ? '<div class="arac-grup yalniz-genis" role="group" aria-label="' + esc(tx("Kamera", "Camera", "Kamera")) + '">' +
         [["eksi", "uzak", tx("Uzaklaş", "Zoom out", "Oddal")], ["arti", "yakin", tx("Yakınlaş", "Zoom in", "Przybliż")], ["sola", "sol", tx("Sola çevir", "Turn left", "Obróć w lewo")], ["saga", "sag", tx("Sağa çevir", "Turn right", "Obróć w prawo")], ["genel", "genel", tx("Bütün mahalle", "Whole block", "Cała dzielnica")]].map(function (k) {
@@ -5331,7 +5355,8 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
         '<div class="arac-grup" role="group" aria-label="' + esc(tx("Günün saati", "Time of day", "Pora dnia")) + '">' + [["akar", tx("Akar", "Flows", "Płynie")], ["gunduz", tx("Gündüz", "Day", "Dzień")], ["aksam", tx("Akşam", "Dusk", "Zmierzch")], ["gece", tx("Gece", "Night", "Noc")]].map(function (k) {
           return '<button type="button" class="btn" data-act="mh-saat" data-id="' + k[0] + '" aria-pressed="' + (window.RaconMahalle.saat() === k[0]) + '">' + esc(k[1]) + "</button>";
         }).join("") + "</div>" : "") +
-      '<div class="arac-grup"><button type="button" class="btn" data-act="rm-light" aria-pressed="' + !uc + '">' + esc(uc ? tx("Sade harita", "Plain map", "Prosta mapa") : tx("Canlı mahalle", "Living block", "Żywa dzielnica")) + "</button></div></div>";
+      '<div class="arac-grup">' + (cepte ? '<button type="button" class="btn" data-act="tel-buyuk">' + cizIkon("genel") + "<span>" + esc(tx("Büyük harita", "Big map", "Duża mapa")) + "</span></button>" :
+        '<button type="button" class="btn" data-act="rm-light" aria-pressed="' + !uc + '">' + esc(uc ? tx("Sade harita", "Plain map", "Prosta mapa") : tx("Canlı mahalle", "Living block", "Żywa dzielnica")) + "</button>") + "</div></div>";
     var agKart = '<details class="card rm-arrivals"' + (arrivals ? " open" : "") + '><summary>Yoldaki etkiler · ' + model.nodes.reduce(function(n,s){return n+s.incoming.length;},0) + '</summary><ul class="ag-log">' + (arrivals||'<li>Henüz sevk edilmiş etki yok.</li>') + '</ul></details>' +
       '<details class="card rm-forecast"><summary>Sıradaki ağ kapanışı · ₺' + model.next.income + ' yatırım geliri</summary><p class="dim">Yalnız sokak ısınması, aktif emirler ve yoldaki izler. Rakip hamleleri ve diğer haftalık olaylar bu prova dışında.</p><ul class="ag-log">' + rehearsal + "</ul></details>";
     var host = '<div id="rm-map-host"' + (uc ? ' data-bos="1"' : "") + ">" + map + "</div>";
@@ -5589,6 +5614,12 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     var risk = baskinRiski();
     var kapak = '<div class="dosya-kapak"><h3>KARAKOL DOSYASI · ' + esc(up(S.lakap)) + '</h3><div class="dosya-buyuk"><span class="num">' + esc(tx("%" + Math.round(S.dosya), Math.round(S.dosya) + "%", Math.round(S.dosya) + "%")) + '</span><div>' + warn + '<p>' + (risk <= 0 ? "Şimdilik kapı çalmaz." : "Dosya yükseldi. Kapı çalabilir.") + "</p></div></div>" +
       cubuk(S.dosya, barCls) + '<div class="esik" aria-hidden="true"><span style="left:40%">40</span><span style="left:75%">75</span></div></div>';
+    return '<div class="iki emniyet-iki"><div>' + kapak + '</div><div class="card"><h3>Baskın riski</h3>' + barrow("Risk", Math.min(100, Math.round(risk * 4)), 100, risk > 6 ? "red" : "heat") + '<p class="dim">Dosya 68\'i geçmeden kapı çalınmaz. Komiserin bağlılığı 45\'i bulursa baskın önceden haber verilir.</p>' +
+      '<div class="acts">' + telKisa("rehber", tx("Avukatı, muhtarı, karakolu ara", "Call the lawyer, the muhtar, the station", "Zadzwoń do adwokata, muhtara, na komisariat")) + "</div></div></div>" +
+      '<h2 class="bas" style="margin-top:24px">Delil</h2>' + (rows ? '<div class="pano">' + rows + "</div>" : '<div class="card bos-kart"><p class="dim">Delil yok.</p></div>');
+  }
+  /* Lawyer, muhtar and station, as they stand in the contacts. */
+  function kapiKartlari() {
     var av = personBy("p_avukat"), mu = personBy("p_muhtar");
     var tut = !!S.flags.avukatTutuldu;
     var kapilar = av ? kisiKart("p_avukat", av.ad, tx("avukat", "lawyer", "adwokat"), '<p class="dim">' + (tut ? "Tutuldun. Fezleke yavaşlıyor." : "Fezleke hızını keser, kasa yer, racon'a dokunmaz.") + "</p>" +
@@ -5604,9 +5635,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     else if (S.komiser) kapilar += kisiKart("komiser", S.komiser.ad, tx("komiser", "inspector", "komisarz"), barrow("Bağlılık", S.komiser.baglilik, 100, S.komiser.baglilik >= 45 ? "green" : "") + barrow("Gözü üstünde", S.komiser.risk, 100, S.komiser.risk >= 60 ? "red" : "heat") + '<p class="dim">Açgözlülük ' + S.komiser.acgoz + " · zarf istediğinde kâğıt gelir.</p>");
     else kapilar += kisiKart("polis", "Karakol", "", "<p class=\"dim\">Henüz isim yok. Dosya 35'i geçince biri sorar.</p>", { bilinmez: 1 });
     kapilar += kisiKart("p_cavus", "Zarf", S.flags.cavusTanisik ? "Çavuş Nedim" : "", '<p class="dim">' + (S.flags.cavusTanisik ? "Karakol tanıdığı. ₺" + zarfBedeli().toLocaleString("tr-TR") + ", bir delil solar." : "Kimseyi tanımıyorsun. Önce tanıştır.") + '</p><div class="acts"><button type="button" class="btn" data-act="zarf"' + (!S.flags.cavusTanisik || S.kasa < 2500 || !S.evidence.length ? " disabled" : "") + ">Zarf bırak · ₺2.500</button></div>", { bilinmez: !S.flags.cavusTanisik });
-    return '<div style="height:18px"></div><div class="iki"><div>' + kapak + '<div class="card" style="margin-top:16px"><h3>Baskın riski</h3>' + barrow("Risk", Math.min(100, Math.round(risk * 4)), 100, risk > 6 ? "red" : "heat") + '<p class="dim">Dosya 68\'i geçmeden kapı çalınmaz. Komiserin bağlılığı 45\'i bulursa baskın önceden haber verilir.</p></div></div>' + drawIyilik() + "</div>" +
-      '<h2 class="bas" style="margin-top:24px">Delil</h2>' + (rows ? '<div class="pano">' + rows + "</div>" : '<div class="card bos-kart"><p class="dim">Delil yok.</p></div>') +
-      '<h2 class="bas" style="margin-top:28px">' + esc(tx("Kapılar", "Doors", "Drzwi")) + '</h2><div class="uc">' + kapilar + "</div>";
+    return kapilar;
   }
 
   /* ---- KASA ---- */
@@ -5617,7 +5646,8 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
   function raconText(tr, en) {
     return window.tlabI18n && typeof window.tlabI18n.localize === "function" ? window.tlabI18n.localize(tr, en) : tr;
   }
-  function drawKasa() {
+  /* The bank: everything at once, or one leaf of it on the phone. */
+  function drawKasa(yaprak) {
     var yev = yevmiyeToplami() * (bosTahtMi() ? 2 : 1);
     var investmentIncome = S.streets.reduce(function(n,st){return n + (st.sahip === "sen" ? num(st.yatirim,0) * window.RaconAg.YATIRIM_GELIR : 0);},0);
     var fixedCost = yev + sofraMasrafi() + (S.flags.avukatTutuldu ? 6000 : 0) + (S.flags.aklamaFront ? AKLAMA_FRONT[S.flags.aklamaFront].masraf : 0);
@@ -5656,14 +5686,14 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       [tx("Yevmiye", "Wages", "Dniówki"), -yev, "red"], [tx("Sofra", "Open table", "Otwarty stół"), -sofraMasrafi(), "red"], [tx("Avukat, paravan", "Lawyer, front", "Adwokat, przykrywka"), -(fixedCost - yev - sofraMasrafi()), "red"]].filter(function (x) { return x[1]; }).map(function (x) {
       return '<div class="akis-sira"><span>' + esc(x[0]) + "</span>" + cubuk(Math.abs(x[1]), x[2], akisMax) + '<b class="' + (x[1] < 0 ? "minus" : "plus") + '">' + (x[1] < 0 ? "−" : "+") + lira(Math.abs(x[1])) + "</b></div>";
     }).join("");
-    return '<div class="iki"><div><div class="card"><h3>Kasa</h3><p class="kasa-big">₺' + S.kasa.toLocaleString("tr-TR") + '</p><p class="dim" style="margin-top:10px">Haftalık yevmiye ₺' + yev.toLocaleString("tr-TR") + " · kira/köşe/sokak ₺" + weeklyPassive().toLocaleString("tr-TR") + (S.debt ? " · borç ₺" + S.debt.toLocaleString("tr-TR") : "") + "</p>" +
+    var hesap = '<div class="card"><h3>Kasa</h3><p class="kasa-big">₺' + S.kasa.toLocaleString("tr-TR") + '</p><p class="dim" style="margin-top:10px">Haftalık yevmiye ₺' + yev.toLocaleString("tr-TR") + " · kira/köşe/sokak ₺" + weeklyPassive().toLocaleString("tr-TR") + (S.debt ? " · borç ₺" + S.debt.toLocaleString("tr-TR") : "") + "</p>" +
       '<div class="para-iki"><div class="deste"><span>Kirli</span><b>₺' + dirty.toLocaleString("tr-TR") + '</b></div><div class="deste temiz"><span>Temiz</span><b>₺' + clean.toLocaleString("tr-TR") + "</b></div></div>" +
       '<p class="dim" style="margin-top:12px">Aklama kapasitesi haftada ₺' + num(S.aklamaKapasite, 0).toLocaleString("tr-TR") +
       (S.flags.aklamaFront ? " + " + AKLAMA_FRONT[S.flags.aklamaFront].ad + " ₺" + AKLAMA_FRONT[S.flags.aklamaFront].kapasite.toLocaleString("tr-TR") : "") + "</p>" +
       (tasti ? '<p class="minus">Nakit sokakta. Kirli kasa kapasiteyi aştı.</p>' : "") +
       '<div class="cash-outlook"><p><b>' + esc(raconText("Mevcut koşullarla haftalık düzenli akış", "Weekly recurring flow at current conditions")) + "</b></p>" + (akis ? '<div class="akis">' + akis + "</div>" : "") + "<p>" + esc(raconText('Gelir ₺' + recurring.toLocaleString('tr-TR') + ' · gider ₺' + fixedCost.toLocaleString('tr-TR') + ' · net ' + fmtPara(recurring-fixedCost), 'Income ₺' + recurring.toLocaleString('tr-TR') + ' · expenses ₺' + fixedCost.toLocaleString('tr-TR') + ' · net ' + fmtPara(recurring-fixedCost))) + '</p><p class="dim">' + esc(raconText('Yatırım geliri ₺' + investmentIncome.toLocaleString('tr-TR') + ' · semt/şehir payı ₺' + (districtIncome+cityIncome).toLocaleString('tr-TR') + '; giderlere yevmiye, açık avukat ve paravan dahildir. İş kazancı, tek seferlik ödemeler ve baskın kayıpları hariç. Kontrol ve sokak baskısı değişirse gelir de değişir.', 'Investment income ₺' + investmentIncome.toLocaleString('tr-TR') + ' · district/city share ₺' + (districtIncome+cityIncome).toLocaleString('tr-TR') + '; expenses include wages, active lawyer and front. Job earnings, one-off payments and raid losses are excluded. Income changes with control and street pressure.')) + '</p></div>' +
-      "</div>" +
-      '<div class="card"><h3>Aklama kapısı</h3><p class="dim">' +
+      "</div>";
+    var aklama = '<div class="card"><h3>Aklama kapısı</h3><p class="dim">' +
       (S.flags.aklamaFront ? AKLAMA_FRONT[S.flags.aklamaFront].ad + " çalışıyor. Skandal riski var." : muhtarKilit() ? "Muhtarsız kilit. Dernek/iftar açılamaz." : "Paravan yok. Aklama kapasitesi sınırlı.") + "</p><div class=\"acts\">" +
       Object.keys(AKLAMA_FRONT).map(function (k) {
         var f = AKLAMA_FRONT[k];
@@ -5671,30 +5701,31 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
         return '<button type="button" class="btn' + (on ? " primary" : "") + '" data-act="front-sec" data-id="' + k + '"' + (!on && (S.kasa < f.masraf || muhtarKilit()) ? " disabled" : "") + ">" + f.ad + " · ₺" + f.masraf.toLocaleString("tr-TR") + "/hafta</button>";
       }).join("") +
       (S.flags.aklamaFront ? '<button type="button" class="btn ghost" data-act="front-kapat">Kapat</button>' : "") +
-      "</div></div></div><div>" +
-      '<div class="card"><h3>Hareket</h3>' + rows + "</div>" +
-      '<div class="card"><h3>Piyasa</h3><div class="para-iki" style="margin-top:0"><div class="deste"><span>Gram altın</span><b>₺' + S.market.altin + '</b><span>' + (S.hold.altin || 0) + ' g</span></div><div class="deste"><span>Dolar</span><b>₺' + S.market.dolar + "</b><span>" + (S.hold.dolar || 0) + " $</span></div></div>" +
+      "</div></div>";
+    var hareket = '<div class="card"><h3>Hareket</h3>' + rows + "</div>";
+    var piyasa = '<div class="card"><h3>Piyasa</h3><div class="para-iki" style="margin-top:0"><div class="deste"><span>Gram altın</span><b>₺' + S.market.altin + '</b><span>' + (S.hold.altin || 0) + ' g</span></div><div class="deste"><span>Dolar</span><b>₺' + S.market.dolar + "</b><span>" + (S.hold.dolar || 0) + " $</span></div></div>" +
       '<div class="acts">' +
       '<button type="button" class="btn" data-act="mkt" data-id="altin-al">Altın al (1g)</button>' +
       '<button type="button" class="btn" data-act="mkt" data-id="altin-sat">Altın sat</button>' +
       '<button type="button" class="btn" data-act="mkt" data-id="dolar-al">Dolar al (10)</button>' +
-      '<button type="button" class="btn" data-act="mkt" data-id="dolar-sat">Dolar sat</button></div></div>' +
-      '<div class="card"><h3>Senet</h3>' + sen + "</div>" +
-      '<div class="card"><h3>Kefiller</h3>' + kef + "</div></div></div>";
+      '<button type="button" class="btn" data-act="mkt" data-id="dolar-sat">Dolar sat</button></div></div>';
+    var senet = '<div class="card"><h3>Senet</h3>' + sen + "</div>" + '<div class="card"><h3>Kefiller</h3>' + kef + "</div>";
+    if (yaprak) return { hesap: hesap, hareket: hareket, piyasa: piyasa, senet: senet, aklama: aklama }[yaprak];
+    return '<div class="iki"><div>' + hesap + aklama + "</div><div>" + hareket + piyasa + senet + "</div></div>";
   }
 
   /* ---- PAZAR, EMLAK, HAYAT ---- */
-  function drawPazar() {
+  function drawPazar(tur) {
+    var secili = tur || UI.shopKind;
     var kinds = [
       ["silah", "Silah"],
       ["ust", "Üst baş"],
-      ["arac", "Araç"],
       ["luks", "Lüks"]
     ];
     var tab = kinds.map(function (k) {
       return '<button type="button" class="btn' + (UI.shopKind === k[0] ? " primary" : "") + '" data-act="shop-tab" data-id="' + k[0] + '" aria-pressed="' + (UI.shopKind === k[0]) + '">' + k[1] + "</button>";
     }).join("");
-    var list = SHOP.filter(function (it) { return it.kind === UI.shopKind; }).map(function (it) {
+    var list = SHOP.filter(function (it) { return it.kind === secili; }).map(function (it) {
       var owned = S.inventory.indexOf(it.id) >= 0;
       var eq = S.equipped[it.kind] === it.id;
       var refund = Math.round(it.fiyat * SELL_RATE);
@@ -5708,7 +5739,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       var stat = it.kind === "luks" ? ("nam +" + it.nam) : ("atk +" + it.atk + " · def +" + it.def);
       return '<div class="card item' + (owned ? " sende" : "") + '"><div class="resim">' + (window.RaconCizim ? window.RaconCizim.esya(it.id) : "") + '</div><div class="ic"><div class="bas-sira"><h3 class="ttl" style="margin:0">' + esc(it.ad) + '</h3><span class="price">' + (it.fiyat ? "₺" + it.fiyat.toLocaleString("tr-TR") : "emanet") + "</span></div><p>" + esc(it.desc) + "</p><p class=\"dim\">" + stat + "</p><div class=\"acts\">" + acts + "</div></div></div>";
     }).join("");
-    return '<div class="sekme">' + tab + '</div><div class="uc">' + list + "</div>";
+    return (tur ? "" : '<div class="sekme">' + tab + "</div>") + '<div class="uc">' + list + "</div>";
   }
   function drawEmlak() {
     var kilit = muhtarKilit();
@@ -5719,25 +5750,35 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
         : '<button type="button" class="btn" data-act="estate" data-id="' + e.id + '"' + (S.kasa < e.fiyat || kilit ? " disabled" : "") + ">Al · ₺" + e.fiyat.toLocaleString("tr-TR") + "</button>";
       return '<div class="card item' + (owned ? " sende" : "") + '"><div class="resim">' + (window.RaconCizim ? window.RaconCizim.emlak(e.id) : "") + '</div><div class="ic"><div class="bas-sira"><h3 class="ttl" style="margin:0">' + esc(e.ad) + '</h3></div><p>' + esc(e.desc) + '</p><p class="dim">Haftalık ₺' + e.hafta.toLocaleString("tr-TR") + "</p><div class=\"acts\">" + btn + "</div></div></div>";
     };
-    return (kilit ? '<div class="card"><p class="minus">Muhtarsız kilit. Emniyet\'te muhtarı destekle veya korkut.</p></div>' : "") +
+    return (kilit ? '<div class="card"><p class="minus">Muhtarsız kilit. Rehber\'den muhtarı destekle veya korkut.</p></div>' : "") +
       '<h2 class="bas">' + esc(tx("Dükkânlar", "Shops", "Sklepy")) + "<small>" + esc(tx("her hafta nakit", "cash every week", "gotówka co tydzień")) + '</small></h2><div class="uc">' + EMLAK.filter(function (e) { return e.tur === "is"; }).map(kart).join("") + "</div>" +
       '<h2 class="bas" style="margin-top:26px">' + esc(tx("Evler", "Homes", "Domy")) + "<small>" + esc(tx("duruş ve küçük kira", "standing and a little rent", "pozycja i mały czynsz")) + '</small></h2><div class="uc">' + EMLAK.filter(function (e) { return e.tur !== "is"; }).map(kart).join("") + "</div>" +
       '<p class="dim" style="margin-top:14px">Gelir pazar günü kasaya düşer.</p>';
   }
   function drawHayat() {
-    var kullanilan = S.flags.personalDay === today() ? num(S.flags.personalUsed, 0) : 0;
-    var bitti = kullanilan >= 2; // said once up here, not under every button
-    var hak = '<p class="hak' + (bitti ? " bitti" : "") + '"><i class="' + (kullanilan < 1 ? "dolu" : "") + '"></i><i class="' + (kullanilan < 2 ? "dolu" : "") + '"></i> ' + esc(bitti ? "Bugünün iki kişisel işi tamam. Yarın devam et." : tx("Bugün " + Math.max(0, 2 - kullanilan) + " kişisel işin kaldı", Math.max(0, 2 - kullanilan) + " personal errands left today", "Dziś zostało spraw osobistych: " + Math.max(0, 2 - kullanilan))) + "</p>";
     var rows = HAYAT.map(function (h) {
       return '<div class="etk">' + cizIkon(h.id) + "<div><b>" + esc(h.ad) + "</b><p>" + esc(h.desc) + '</p></div><button type="button" class="btn" data-act="hayat" data-id="' + h.id + '"' + (S.kasa < h.fiyat ? " disabled" : "") + ">Yap" + (h.fiyat ? " · ₺" + h.fiyat.toLocaleString("tr-TR") : "") + "</button></div>";
     }).join("");
+    return hakSatiri() + '<div class="card" style="margin-top:14px"><h3>' + esc(tx("Mahallede gün", "A day on the block", "Dzień w dzielnicy")) + '</h3><div class="etkler">' + rows + '</div><p class="dim" style="margin-top:12px">Aynı eylem ertesi gün yenilenir; cuma namazı yalnız cuma günü.</p>' +
+      '<div class="acts">' + telKisa("rehber", tx("Birini ara", "Call somebody", "Zadzwoń do kogoś")) + telKisa("kumar", tx("Okey ve at yarışı", "Okey and horses", "Okey i konie")) + "</div></div>";
+  }
+  /* Two personal errands a day, wherever they are spent: life, a call, a card table. */
+  function hakSatiri() {
+    var kullanilan = S.flags.personalDay === today() ? num(S.flags.personalUsed, 0) : 0;
+    var bitti = kullanilan >= 2; // said once up here, not under every button
+    return '<p class="hak' + (bitti ? " bitti" : "") + '"><i class="' + (kullanilan < 1 ? "dolu" : "") + '"></i><i class="' + (kullanilan < 2 ? "dolu" : "") + '"></i> ' + esc(bitti ? "Bugünün iki kişisel işi tamam. Yarın devam et." : tx("Bugün " + Math.max(0, 2 - kullanilan) + " kişisel işin kaldı", Math.max(0, 2 - kullanilan) + " personal errands left today", "Dziś zostało spraw osobistych: " + Math.max(0, 2 - kullanilan))) + "</p>";
+  }
+  function drawKumar() {
     var okey = '<div class="card"><h3>Okey masası</h3><p class="dim">Kahve arka oda. El başına ₺250. Kazanınca ₺500.</p><div class="acts"><button type="button" class="btn" data-act="okey"' + (S.kasa < 250 ? " disabled" : "") + ">El oyna · ₺250</button></div></div>";
     var at = ATLAR.map(function (a) {
       return '<button type="button" class="btn" data-act="at" data-id="' + a.id + '"' + (S.kasa < 1000 ? " disabled" : "") + ">" + esc(a.ad) + " · " + a.oran + "</button>";
     }).join("");
     var vel = '<div class="card"><h3>Veliefendi</h3><p class="dim">Bilet ₺1.000. Üç bahis seçeneği; diğer koşucular da kazanabilir. Günlük bir bilet.</p><div class="acts">' + at + "</div></div>";
+    return hakSatiri() + okey + vel;
+  }
+  function gonulKartlari() {
     var relId = S.rel && S.rel.id;
-    var kad = KADIN.map(function (k) {
+    return KADIN.map(function (k) {
       var on = relId === k.id;
       var yakin = on ? num(S.rel.yakin, 0) : 0;
       return '<div class="card item"><div class="resim kisili">' + yuz(k.id) + '</div><div class="ic"><h3 class="ttl" style="margin:0 0 6px">' + esc(k.ad) + '</h3><p>' + esc(k.desc) + "</p>" + (on ? '<div style="margin-top:10px">' + barrow("Yakınlık", yakin, 100, "mor") + "</div>" : "") + "<div class=\"acts\">" +
@@ -5746,8 +5787,6 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
         (on && yakin >= 70 && !S.flags.soz ? '<button type="button" class="btn primary" data-act="soz" data-id="' + k.id + '">Söz</button>' : "") +
         "</div></div></div>";
     }).join("");
-    return hak + '<div class="iki" style="margin-top:14px"><div class="card"><h3>' + esc(tx("Mahallede gün", "A day on the block", "Dzień w dzielnicy")) + "</h3>" + rows + '<p class="dim" style="margin-top:12px">Aynı eylem ertesi gün yenilenir; cuma namazı yalnız cuma günü.</p></div><div>' + okey + vel + "</div></div>" +
-      '<h2 class="bas" style="margin-top:26px">' + esc(tx("Gönül işleri", "Matters of the heart", "Sprawy sercowe")) + "<small>Mahalle görür. Söz ağırlaşır.</small></h2>" + '<div class="uc">' + kad + "</div>";
   }
 
   /* ---- SIRALAMA ---- */
@@ -5826,6 +5865,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       '<p class="ttl">Kilitli</p>' +
       "<p>Bu aşamada kilitli. — " + esc(st) + "</p></div></div>";
   }
+  function haritaAcik() { return !!S && (S.screen === "harita" || UI.tel === "harita"); }
   var raconMapView = null;
   var raconOutcome = null, raconOutcomeHost = null, raconOutcomeWorld = null, raconOutcomeContext = "";
   function clearRaconOutcome(reset) {
@@ -5836,9 +5876,9 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     raconOutcomeWorld = null;
     raconOutcomeContext = "";
   }
-  function outcomeContext() { return S ? [UI.mode,S.screen,S.week,S.day,UI.rnd ? "randevu" : "",UI.sahne ? "scene" : "",S.flags?.oyunSonu || ""].join(":") : ""; }
+  function outcomeContext() { return S ? [UI.mode,S.screen,UI.tel||"",S.week,S.day,UI.rnd ? "randevu" : "",UI.sahne ? "scene" : "",S.flags?.oyunSonu || ""].join(":") : ""; }
   function showRaconOutcome(model, origin) {
-    if (!model || !window.TarikOutcome || !window.RaconOutcome || S?.screen !== "harita" || UI.mode !== "play") return;
+    if (!model || !window.TarikOutcome || !window.RaconOutcome || !haritaAcik() || UI.mode !== "play") return;
     if (!raconOutcome) {
       raconOutcomeHost = document.createElement("div");
       raconOutcomeHost.className = "rc-receipt-host";
@@ -5865,7 +5905,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
   /* Sade harita: 3D kapalıyken map-view.js çizer. */
   function refreshRaconMap() {
     var host=document.getElementById("rm-map-host");
-    if (!window.RaconMapView || !host || !S || S.screen!=="harita" || UI.mode!=="play" || UI.rnd || UI.sahne || S.flags.oyunSonu || ucBoyut()) { destroyRaconMap(); return; }
+    if (!window.RaconMapView || !host || !S || !haritaAcik() || UI.mode!=="play" || UI.rnd || UI.sahne || S.flags.oyunSonu || (ucBoyut() && UI.tel!=="harita")) { destroyRaconMap(); return; }
     if(!raconMapView)raconMapView=window.RaconMapView.create();
     host.replaceChildren(raconMapView.element);
     raconMapView.update(window.RaconMapModel.model(S,{selected:UI.streetId||S.streetHome,layer:UI.agLayer,kind:UI.agKind,target:UI.agTarget,narrow:raconMapView.narrow,reduced:!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches}));
@@ -5931,7 +5971,72 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     if (UI.rnd) { stage.innerHTML = ucBoyut() ? drawRandevuSahne() : ustHtml() + '<div class="govde">' + drawRandevuSahne() + "</div>"; return; }
     var tam = ucBoyut() && (S.screen === "harita" || UI.sahne);
     stage.innerHTML = tam ? screenHtml() : ustHtml() + '<div class="govde">' + screenHtml() + "</div>";
-    if (raconOutcomeHost && raconOutcomeWorld === S) raconMakbuzKoy();
+  }
+  /* ---- TELEFON: harita, rehber, banka, al-sat, garaj, emlak, kumar ----
+     UI.tel names what is on its screen ("ana" is the home screen) and is never saved. Between menu and table on a
+     monitor it takes the place of the player's file; on a phone it fills the screen. */
+  function telKisa(id, ad) {
+    return '<button type="button" class="btn ghost tel-kisa" data-act="nav" data-id="' + id + '">' + cizIkon("telefon") + "<span>" + esc(ad) + "</span></button>";
+  }
+  function telOrtu() { return !!(window.matchMedia && window.matchMedia("(max-width:900px)").matches); }
+  function telAna() {
+    var gun = GUN_AD[S.day - 1];
+    return '<div class="tel-ana"><p class="tel-saat"><b>' + esc(tx(gun[0], gun[1], gun[2])) + "</b><span>" + esc(tx(S.week + ". hafta", "Week " + S.week, "Tydzień " + S.week)) + '</span></p><div class="tel-uygler">' + TEL_APP.map(function (id) {
+      var n = telUyari(id);
+      return '<button type="button" class="tel-uyg" data-act="nav" data-id="' + id + '"><i class="tel-ik" data-u="' + id + '">' + cizIkon({ kasa: "banka", arac: "tek_arac", kumar: "okey" }[id] || id) + (n ? '<em class="dot">' + n + "</em>" : "") + "</i><span>" + esc(telAd(id)) + "</span></button>";
+    }).join("") + "</div></div>";
+  }
+  function telSekmeler(liste) {
+    return '<div class="sekme tel-sekme">' + liste.map(function (x) {
+      return '<button type="button" class="btn' + (UI.telSekme === x[0] ? " primary" : "") + '" data-act="tel-sekme" data-id="' + x[0] + '" aria-pressed="' + (UI.telSekme === x[0]) + '">' + esc(x[1]) + "</button>";
+    }).join("") + "</div>";
+  }
+  function telBanka() {
+    var yapraklar = [["hesap", tx("Hesap", "Account", "Konto")], ["hareket", tx("Hareket", "Activity", "Ruchy")], ["piyasa", tx("Piyasa", "Market", "Rynek")], ["senet", tx("Senet", "Notes", "Weksle")], ["aklama", tx("Aklama", "Laundry", "Pranie")]];
+    if (!yapraklar.some(function (x) { return x[0] === UI.telSekme; })) UI.telSekme = "hesap";
+    return telSekmeler(yapraklar) + drawKasa(UI.telSekme);
+  }
+  function drawRehber() {
+    var bolumler = [["resmi", tx("Resmî", "Officials", "Urzędy")], ["iyilik", tx("İyilik", "Favours", "Przysługi")], ["gonul", tx("Gönül", "Heart", "Serce")], ["ekip", tx("Ekip", "Crew", "Ekipa")]];
+    if (!bolumler.some(function (x) { return x[0] === UI.telSekme; })) UI.telSekme = "resmi";
+    var govde = UI.telSekme === "iyilik" ? hakSatiri() + drawIyilik() : UI.telSekme === "gonul" ? hakSatiri() + '<div class="uc">' + gonulKartlari() + "</div>" :
+      UI.telSekme === "ekip" ? '<div class="card">' + S.men.filter(function (m) { return m.durum !== "olu"; }).map(function (m) {
+        return '<button type="button" class="row tel-kisi" data-act="tel-adam" data-id="' + m.id + '">' + foto(m.id, { rol: m.rol, kesit: "yuz" }, "kucuk") + "<span><b>" + esc(manName(m)) + '</b><small class="dim">' + esc(rolAd(m.rol)) + "</small></span>" + pill(m.durum) + "</button>";
+      }).join("") + "</div>" : '<div class="uc">' + kapiKartlari() + "</div>";
+    return telSekmeler(bolumler) + govde;
+  }
+  function telGovde(id) {
+    if (id === "harita") return drawHarita(true);
+    if (id === "kasa") return telBanka();
+    if (id === "arac") return drawPazar("arac");
+    if (id === "pazar") { if (UI.shopKind === "arac") UI.shopKind = "silah"; return drawPazar(); }
+    if (id === "emlak") return drawEmlak();
+    if (id === "kumar") return drawKumar();
+    if (id === "rehber") return drawRehber();
+    return telAna();
+  }
+  /* Over the whole screen the rest of the page waits; beside the table both can be used. */
+  function telKilit() {
+    var app = document.getElementById("app"), kilit = app.classList.contains("tel-acik") && telOrtu();
+    ["#nav", "#stage", "#side", "#app>.top"].forEach(function (k) { var e = document.querySelector(k); if (e) e.inert = kilit; });
+  }
+  function drawTelefon() {
+    var el = document.getElementById("telefon"), app = document.getElementById("app");
+    var acik = !!(S && UI.tel && UI.mode === "play" && !UI.sahne && !UI.rnd && !torenVar() && !S.flags.oyunSonu);
+    app.classList.toggle("tel-acik", acik);
+    el.hidden = !acik;
+    telKilit();
+    if (!acik) { el.innerHTML = ""; UI.telOnce = ""; return; }
+    var ana = UI.tel === "ana", ad = ana ? tx("Telefon", "Phone", "Telefon") : telAd(UI.tel);
+    var anahtar = UI.tel + ":" + (ana ? "" : UI.telSekme || "") + ":" + (UI.tel === "pazar" ? UI.shopKind : "");
+    var eski = el.querySelector(".tel-ic"), kay = eski && UI.telOnce === anahtar ? eski.scrollTop : 0;
+    el.setAttribute("aria-label", tx("Telefon", "Phone", "Telefon"));
+    el.classList.toggle("yeni", !UI.telOnce);
+    el.innerHTML = '<div class="tel-kasa' + (ana ? " anada" : "") + '"><p class="tel-durum"><span>H' + S.week + " · " + DAYS[S.day - 1] + '</span><span class="num">' + lira(S.kasa) + "</span></p>" +
+      (ana ? "" : '<h2 class="tel-bas" tabindex="-1">' + esc(ad) + "</h2>") + '<div class="tel-ic" data-uyg="' + UI.tel + '">' + telGovde(UI.tel) + "</div>" +
+      '<div class="tel-alt"><button type="button" data-act="tel-ana"' + (ana ? " disabled" : "") + ">" + cizIkon("genel_ana") + "<span>" + esc(tx("Uygulamalar", "Apps", "Aplikacje")) + '</span></button><button type="button" data-act="telefon">' + cizIkon("kapat") + "<span>" + esc(tx("Kapat", "Close", "Zamknij")) + "</span></button></div></div>";
+    UI.telOnce = anahtar;
+    if (kay) el.querySelector(".tel-ic").scrollTop = kay;
   }
   /* Ekran gövdesi — DOM'a dokunmaz, testten de çağrılabilir. */
   function screenHtml() {
@@ -5947,6 +6052,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     if (S.screen === "husumet") return drawHusumet();
     if (S.screen === "kasa") return drawKasa();
     if (S.screen === "siralama") return drawSiralama();
+    if (["rehber", "arac", "kumar"].indexOf(S.screen) >= 0) return telGovde(S.screen);
     if (S.screen === "mahalleler") return navOpen("mahalleler") ? drawMahalleler() : drawLocked(S.screen);
     if (S.screen === "ekip") return navOpen("ekip") ? drawEkip() : drawLocked(S.screen);
     if (S.screen === "masa") return navOpen("masa") ? drawMasa() : drawLocked(S.screen);
@@ -6007,7 +6113,9 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     navResizeTimer = setTimeout(function () {
       if (!S) return;
       drawNav();
+      drawTelefon();
       decorateActions();
+      refreshRaconMap();
       mahalleyeSoyle();
     }, 120);
   });
@@ -6104,6 +6212,8 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     drawNav();
     drawSide();
     drawStage();
+    drawTelefon();
+    if (raconOutcomeHost && raconOutcomeWorld === S) raconMakbuzKoy();
     drawModal();
     decorateActions();
     try { var aiCtx = S && UI.mode === "play" ? { S: S, UI: UI, roleName: function (r) { return ROL[r] || r; } } : null; if (window.RaconAI) window.RaconAI.decorate(aiCtx); else window.RaconAIPending = aiCtx; } catch (e) {}
@@ -6257,8 +6367,33 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       render();
       return;
     }
+    if (code === "telefon" || code === "tel-ana") {
+      if (UI.sahne || UI.rnd) return;
+      UI.tel = code === "telefon" && UI.tel ? null : "ana";
+      UI.navAcik = false;
+      UI.sideOpen = false;
+      render();
+      if (UI.tel) document.querySelector("#telefon .tel-uyg")?.focus({ preventScroll: true });
+      else document.querySelector(".nav-tel")?.focus({ preventScroll: true });
+      return;
+    }
+    if (code === "tel-sekme") { UI.telSekme = payload.id; render(); return; }
+    if (code === "tel-buyuk") { UI.tel = null; S.screen = "harita"; persist(); render(); return; }
+    if (code === "tel-adam") { act("nav", { id: "adamlar" }); act("man", { id: payload.id }); return; }
+    if (code === "nav" && TEL_APP.indexOf(payload.id) >= 0) {
+      if (UI.sahne) return;
+      // the big map already lies on the table: the phone only has to go away
+      UI.tel = payload.id === "harita" && S.screen === "harita" ? null : payload.id;
+      UI.telSekme = "";
+      UI.navAcik = false;
+      UI.sideOpen = false;
+      render();
+      document.querySelector("#telefon .tel-bas")?.focus({ preventScroll: true });
+      return;
+    }
     if (code === "nav") {
       if (UI.sahne) return;
+      if (telOrtu() || payload.id === "harita") UI.tel = null;
       S.screen = payload.id;
       UI.navAcik = false;
       UI.manAcik = false;
@@ -6266,7 +6401,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       UI.sahne = false;
       UI.showCmp = false;
       UI.calId = null;
-      if (payload.id !== "harita") UI.streetId = null;
+      if (UI.tel !== "harita") UI.streetId = null;
       UI.sideOpen = false;
       persist();
       render();
@@ -6333,6 +6468,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     if (code === "side") {
       UI.sideOpen = !UI.sideOpen;
       UI.navAcik = false;
+      UI.tel = null;
       render();
       return;
     }
@@ -6748,6 +6884,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
         g.read = true;
         g.uyandir = 0;
         if (g.calId) { S.screen = "takvim"; UI.calId = g.calId; }
+        else if (TEL_APP.indexOf(g.href) >= 0) { UI.tel = g.href; UI.telSekme = ""; }
         else if (g.href) S.screen = g.href;
         g.kapali = true;
         UI.inboxId = "";
@@ -6895,7 +7032,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       UI.streetId = payload.id;
       UI.planStreet = payload.id;
       /* Harita kendi seçili-sokak panelini gösterir; yan paneli açmaz. */
-      UI.sideOpen = S.screen !== "harita";
+      UI.sideOpen = !haritaAcik();
       render();
       return;
     }
@@ -7442,6 +7579,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       if (!document.getElementById("yardim").hidden) act("yardim-kapat", {});
       else if (UI.navAcik) act("navdetay", {});
       else if (UI.sideOpen) act("side", {});
+      else if (UI.tel && UI.mode === "play" && document.getElementById("modal").hidden) act("telefon", {});
     }
   });
   ["mouseover", "focusin"].forEach(function (olay) {

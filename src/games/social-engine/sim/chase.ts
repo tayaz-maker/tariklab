@@ -3,6 +3,7 @@
 // for long enough: a corner, a crowd, a door, an alley, a garage, or one of the three roads that leave the district. What it costs comes
 // later: a number plate that was read is a letter in the morning. While nobody has seen them for a moment the player may leave it to their
 // own nose, once. It comes after the first screen (core/late.ts).
+import { sor } from "./fate.ts";
 import type { Chase, Unit, Wheels, World } from "../core/types.ts";
 import { DAY, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
@@ -269,7 +270,7 @@ export function chaseTick(w: World): void {
     w.chase = null; // whatever took them away took them away from this as well
     return;
   }
-  if (w.convo || w.fight) return;
+  if (w.convo || w.fight || p.career.at) return;
   c.ticks++;
   const ride = rideOf(w),
     v = ride ? ride.v : p.moving ? (p.run ? 4.2 : 2.6) : 0,
@@ -403,6 +404,8 @@ function caught(w: World, words = ""): void {
     ride = rideOf(w);
   if (ride) ride.v = 0;
   c.ride = p.on ?? c.ride;
+  // with that on one's belt nobody puts a hand on a shoulder: it is asked for from behind a bonnet (sim/fate.ts)
+  if ((p.inv.tabanca || p.inv.ruhsatli) && sor(w, "polis", 120)) return;
   const cop = w.npcs.find((n) => n.id === "kenan" && n.hidden !== "away") ?? w.npcs.find((n) => n.job?.route === "devriye") ?? w.npcs[0];
   p.phone.f.yakalandi = 1;
   w.convo = {

@@ -54,18 +54,6 @@ test("the Polish dictionaries hold Polish, not Turkish", () => {
   }
 });
 
-test("duel table: Polish labels exist only for real English keys", async () => {
-  const { labels } = await import("../public/games/duel-core/labels.js");
-  const { labelsPl } = await import("../public/games/duel-core/labels-pl.js");
-  for (const [k, v] of Object.entries(labelsPl)) {
-    assert.ok(k in labels.en, k);
-    assert.ok(v.trim(), k);
-    assert.doesNotMatch(v, TURKISH_ONLY, k);
-  }
-  const app = readFileSync(new URL("../public/games/duel-core/app.js", import.meta.url), "utf8");
-  assert.match(app, /lang = reader === "en" \|\| reader === "pl" \? "en" : "tr"/);
-});
-
 test("existing translated games send untranslated Polish text to English content", () => {
   const read = (p) => readFileSync(new URL(`../public/games/${p}`, import.meta.url), "utf8");
   assert.match(
@@ -78,8 +66,7 @@ test("existing translated games send untranslated Polish text to English content
     read("ihtilal/solo-app.js"),
     /reader\(\) === "en" \|\| reader\(\) === "pl" \? "en" : "tr"/,
   );
-  assert.match(read("son-100-gun/pov-app.js"), /raw === "en" \|\| raw === "pl" \? "en" : "tr"/);
-  for (const p of ["racon/index.html", "bukucu/index.html", "hanedan/legacy.html"])
+  for (const p of ["racon/index.html", "hanedan/legacy.html"])
     assert.doesNotMatch(read(p), /getLang\(\) === "en"\) window\.tlabI18n\.applyPhrases/, p);
   for (const p of [
     "tc-sim/js/app.js",

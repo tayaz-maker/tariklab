@@ -1,6 +1,8 @@
 // What a life in Daramcık came to, in a handful of lines: who somebody was called, what is told of them, who would stand
 // beside them for a photograph. Made from what the world remembers and nothing else, so that a life begun long before
 // this was written has a card as well, and the same life always has the same one. ui/share.ts frames it.
+import { nedenAd } from "./fate.ts";
+import { allHere } from "../core/late.ts";
 import type { World } from "../core/types.ts";
 import { DAY, dateText, dayOf, minuteOf, START_MIN } from "../core/time.ts";
 import { count, tl } from "../core/money.ts";
@@ -142,6 +144,7 @@ export function legendOf(w: World): Legend {
   tell(p.pets >= 10, 5, 2, `${count(p.pets)} kere kedi sevdi. Kediler saymadı.`);
   tell(n("cooked") >= 15, 3, 4, `${n("cooked")} kere ocağının başında durdu.`);
   tell(worth < -500, 6, 9, "Geride borç ve iyi hikâyeler bıraktı.");
+  tell(!!w.over && !!p.omur?.oldu && p.omur.oldu.k !== "yas" && allHere(), 13, 9.5, `${ageOf(w)} yaşında, ${allHere() ? nedenAd(p.omur?.oldu?.k ?? "").toLocaleLowerCase("tr") : ""}.`);
   tell(!!w.over, 12, 10, ageOf(w) >= 74 ? "Uzun yaşadı; penceresinin ışığı en son sönenlerdendi." : "Erken gitti; penceresinin ışığı kaldı.");
   tell(days <= 3 && !from, 3, 0, "Bir bavulla geldi. Bavul hâlâ kapının yanında.");
   tell(!from, 1, 0, "Bir sabah vapurdan indi, dönüş bileti almadı.");

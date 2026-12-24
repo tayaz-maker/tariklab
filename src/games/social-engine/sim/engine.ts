@@ -54,6 +54,12 @@ import { witnessMinute } from "./witness.ts";
 import { jailMinute } from "./jail.ts";
 import { shadeMinute } from "./shade.ts";
 import { besideTick, nizamMinute } from "./nizam.ts";
+import { fateMinute } from "./fate.ts";
+import { saatMinute, saatPaper } from "./saat.ts";
+import { bulasMinute } from "./bulas.ts";
+import { taniMinute } from "./tani.ts";
+import { gorusMinute } from "./gorus.ts";
+import { semtMinute } from "./semt.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -148,8 +154,14 @@ function minute(w: World): void {
   shadeMinute(w, m);
   nizamMinute(w, m);
   witnessMinute(w, m);
+  taniMinute(w, m);
+  gorusMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
+  fateMinute(w, m);
+  saatMinute(w, m);
+  bulasMinute(w, m);
+  semtMinute(w, m);
   comersMinute(w, m);
   heirMinute(w, m);
   wheelsMinute(w, m);
@@ -194,8 +206,13 @@ export function paperMinute(w: World, m: number): void {
   shadeMinute(w, m);
   nizamMinute(w, m);
   witnessMinute(w, m);
+  taniMinute(w, m);
+  gorusMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
+  fateMinute(w, m);
+  saatPaper(w, m);
+  bulasMinute(w, m);
   comersMinute(w, m);
   heirMinute(w, m);
   wheelsMinute(w, m);

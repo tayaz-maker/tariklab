@@ -15,7 +15,9 @@ import {
   openBoardworldTab,
   revealBoardworldControl,
   saveBoardworldNow,
+  openBoardworldDistrictList,
 } from "./boardworld-browser-navigation.mjs";
+import { fixtureFile, fixtureText } from "./boardworld-fixture.mjs";
 const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const output = resolve(
@@ -37,6 +39,9 @@ const assets = [
   "deep-ui.mjs",
   "table.css",
   "sections.css",
+  "phone.css",
+  "phone.mjs",
+  "watch.mjs",
   "icons.mjs",
   "masa-scene.mjs",
   "masa-ui.mjs",
@@ -239,15 +244,16 @@ try {
     await h.tab("board");
     if (await surface.locator('[data-ui="dismiss-outcome"]').count())
       await surface.locator('[data-ui="dismiss-outcome"]').click();
-    // The district list waits behind one button; the map itself is the first choice.
-    await revealBoardworldControl(surface.locator(".world-node"));
-    assert.equal(await surface.locator(".world-node").count(), 15);
+    // The district list is an app of the phone; the map itself is the first choice.
+    assert.equal(await (await openBoardworldDistrictList(surface)).count(), 15);
+    await h.tab("board");
     assert.deepEqual(
       await boardworldDestinations(surface),
       [
-        "dashboard", "life", "work", "plan", "study", "goals", "projects", "daramcik", "bag",
-        "board", "expansion-world", "stories", "log", "people", "expansion",
-        "wallet", "enterprise", "expansion-finance",
+        "board", "dashboard", "life", "goals", "expansion", "bag",
+        "work", "enterprise", "study", "projects",
+        "phone", "expansion-world", "rides", "people", "stories", "wallet", "invest", "shop", "expansion-finance",
+        "plan", "gamble", "night", "daramcik", "civic", "log", "search", "watch",
       ],
     );
     await h.layout("compact map");
@@ -442,9 +448,9 @@ try {
   page.on("pageerror", (e) => errors.push(`migration: ${e.message}`));
   const surface = await attach(page, false),
     h = helpers(surface);
-  const fixture = resolve("scripts/fixtures/boardworld/v3-social-day91.json"),
-    bytes = readFileSync(fixture, "utf8");
-  await surface.locator("#import-file").setInputFiles(fixture);
+  const fixture = "v3-social-day91.json",
+    bytes = fixtureText(fixture);
+  await surface.locator("#import-file").setInputFiles(fixtureFile(fixture));
   await surface.waitForFunction(() => window.boardworldInspect()?.version === 6);
   assert.equal(
     await surface.evaluate(() => localStorage.getItem("tariklab.boardworld.v3.original-v3")),
@@ -474,7 +480,7 @@ try {
   const writer = await context.newPage();
   await attach(writer, false);
   for (const [i, old] of [
-    readFileSync(resolve("scripts/fixtures/boardworld/v3-fresh-restart.json"), "utf8"),
+    fixtureText("v3-fresh-restart.json"),
     bytes,
   ].entries()) {
     await writer.evaluate((value) => {

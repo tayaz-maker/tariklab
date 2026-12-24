@@ -1,29 +1,38 @@
-// FETRET arayüz v2: sekme gezinmesi ve panel içerikleri. 05-ui-kilavuzu §6 "Sağ panel / alt çekmece".
-// On sekme: Divan, İller, Saray, Aile, Ordu, Diplomasi, Entrika, Hedefler, Defter, Günlük.
-// Telefonda alt gezinti: Divan, İller, Aile, Hedefler, Daha fazla (öbür altısı "Daha fazla" listesinde).
-// Panellerin asıl içeriği motor yığını birleşince bağlanır (Fable'ın panelleri); bugün Divan (salt okunur karar kartları),
-// Hedefler ve Günlük bağdaştırıcıdan okunur, öbürleri boş durum yazısı gösterir.
+// FETRET arayüz v2: sekme gezinmesi ve panel içerikleri. 05-ui-kilavuzu §6 "Sağ panel / alt çekmece", K-149.
+// On panel beş bölümde durur: Divan, Ülke, Ordu, Saray, Diplomasi. Masaüstünde sağdaki rayda, telefonda alt gezintide aynı
+// beş düğme vardır ("Daha fazla" listesi yoktur). Birden çok paneli olan bölümün panelleri başlığın altındaki alt
+// sekmelerdedir; bölüm düğmesi o bölümde en son bakılan paneli açar.
+// Hedefler ve Günlük burada çizilir; öbür panelleri kabuk verir (paneller.js).
 
-import { doldur, h, kimlik, oznitelik, sayi, yaz, yenile } from "./dom.js";
+import { doldur, h, kimlik, oznitelik, sayi, yaz, yenile, yerindeYenilenir } from "./dom.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { ipucu, ipucuDevral } from "./ipucu.js";
-import { eylemKarti, kucukHarf, m } from "./metin.js";
+import { eylemKarti, kisaAd, kucukHarf, m } from "./metin.js";
 
 /** `bant`: panel başlığının arkasındaki resim (varlik/ altında, uzantısız; küçük boyu `~sm`). `bantYer`: başlık ince bir
  *  şerittir; resmin görünen yeri (object-position, dikey) kişileri başsız bırakmayacak biçimde seçilir. */
 export const SEKMELER = Object.freeze([
-  { id: "divan", simge: "divan", bant: "arayuz/banner.divan", bantYer: "62%", telefon: true },
-  { id: "iller", simge: "iller", bant: "arayuz/banner.harita", bantYer: "0%", telefon: true },
-  { id: "saray", simge: "saray", bant: "olay/genel.divan", bantYer: "48%" },
-  { id: "aile", simge: "aile", bant: "arayuz/banner.aile", bantYer: "46%", telefon: true },
-  { id: "ordu", simge: "ordu", bant: "arayuz/banner.ordu", bantYer: "46%" },
-  { id: "diplomasi", simge: "diplomasi", bant: "arayuz/banner.diplomasi", bantYer: "56%" },
-  { id: "entrika", simge: "entrika", bant: "olay/genel.casus", bantYer: "27%" },
-  { id: "hedefler", simge: "hedefler", bant: "olay/genel.tahta_cikis_hazirlik", bantYer: "22%", telefon: true },
-  { id: "defter", simge: "defter", bant: "arayuz/banner.hazine", bantYer: "46%" },
-  { id: "gunluk", simge: "gunluk", bant: "arayuz/banner.kronik", bantYer: "70%" },
+  { id: "divan", bant: "arayuz/banner.divan", bantYer: "62%" },
+  { id: "hedefler", bant: "olay/genel.tahta_cikis_hazirlik", bantYer: "22%" },
+  { id: "gunluk", bant: "arayuz/banner.kronik", bantYer: "70%" },
+  { id: "iller", bant: "arayuz/banner.harita", bantYer: "0%" },
+  { id: "defter", bant: "arayuz/banner.hazine", bantYer: "46%" },
+  { id: "ordu", bant: "arayuz/banner.ordu", bantYer: "46%" },
+  { id: "saray", bant: "olay/genel.divan", bantYer: "48%" },
+  { id: "aile", bant: "arayuz/banner.aile", bantYer: "46%" },
+  { id: "diplomasi", bant: "arayuz/banner.diplomasi", bantYer: "56%" },
+  { id: "entrika", bant: "olay/genel.casus", bantYer: "27%" },
 ]);
-export const DAHA = "daha";
+/** Bölümler: raydaki ve alt gezintideki düğmeler; adları `bolum.<id>` anahtarlarında. İlk panel bölümün açılış panelidir. */
+export const BOLUMLER = Object.freeze([
+  { id: "divan", simge: "divan", paneller: ["divan", "hedefler", "gunluk"] },
+  { id: "ulke", simge: "iller", paneller: ["iller", "defter"] },
+  { id: "ordu", simge: "ordu", paneller: ["ordu"] },
+  { id: "saray", simge: "saray", paneller: ["saray"] },
+  { id: "dis", simge: "diplomasi", paneller: ["aile", "diplomasi", "entrika"] },
+]);
+/** Bir panelin bölümü. */
+export const bolumu = (sekme) => BOLUMLER.find((b) => b.paneller.includes(sekme)) ?? BOLUMLER[0];
 const VARLIK = new URL("../../varlik/", import.meta.url).href;
 /** 2x ekran boyu (1920x640) da olan başlık resimleri (PARTİ 20, ham12). */
 export const BANNER_IKI_KAT = Object.freeze(["ayarlar", "harita"]);
@@ -135,22 +144,73 @@ function divanPaneli(A) {
   ];
 }
 
-function hedefPaneli(A) {
-  const l = A.hedefler();
-  if (!l.length) return bosDurum();
+/** İlerleme çubuğu (0..1) ve yüzdesi. */
+function ilerlemeCubugu(oran) {
+  const n = Math.round(Math.max(0, Math.min(1, oran)) * 100);
+  return h("div", { class: "v2-ilerleme" }, h("span", { class: "v2-ilerleme-cizgi", "aria-hidden": "true" }, h("span", { style: { width: `${n}%` } })), h("span", { class: "sayi" }, m("bicim.yuzde", { n })));
+}
+
+/**
+ * "Nasıl kazanırsın": iki zafer yolu, bugünkü sayılarla (A.zaferYolu). Yalnız gösterir; kural motordadır.
+ * `kisa`: Divan'ın başındaki iki satırlık özet (yenilgi ve süre yazılmaz).
+ */
+export function zaferKutusu(A, { kisa = false } = {}) {
+  const z = A.zaferYolu?.();
+  if (!z) return null;
+  const kalan = z.kardesler.filter((k) => k.hayatta);
+  const satir = (x) =>
+    h(
+      "li",
+      { class: ["v2-kosul", x.tamam ? "v2-kosul-tamam" : ""] },
+      ikon(x.tamam ? "onay" : "hedefler", { sinif: "ikon-kucuk" }),
+      h("span", {}, x.tur === "il" ? m("yol.kosul.il", { il: x.ad }) : x.tur === "sayi" ? m("yol.kosul.sayi", { n: x.gereken, adet: x.gereken }) : m("yol.kosul.mesruiyet", { esik: x.esik })),
+      x.tur === "il" ? null : h("strong", { class: "sayi" }, `${x.n}/${x.gereken}`),
+    );
   return h(
-    "ul",
-    { class: "v2-satirlar" },
-    l.map((x) =>
-      h(
-        "li",
-        { class: ["v2-hedef", `v2-hedef-${x.durum}`] },
-        h("div", { class: "v2-hedef-ust" }, h("strong", {}, x.ad), h("span", { class: "v2-cip" }, ikon(x.durum === "tamam" ? "onay" : x.durum === "kilitli" ? "kilit" : "hedefler", { sinif: "ikon-kucuk" }), HEDEF_DURUMLARI.includes(x.durum) ? m(`panel.hedef.${x.durum}`) : x.durum)),
-        x.aciklama ? h("p", {}, x.aciklama) : null,
-        x.odulSatirlari.length ? h("div", { class: "v2-hedef-odul" }, h("span", { class: "v2-panel-ozet-alt" }, m("panel.odul")), etkiListesi(x.odulSatirlari)) : null,
-      ),
+    "section",
+    { class: ["v2-zafer", kisa ? "v2-zafer-kisa" : ""], "data-is": "zafer-yolu", "aria-label": m("yol.baslik") },
+    h("h3", {}, m("yol.baslik")),
+    h(
+      "ol",
+      { class: "v2-zafer-yollar" },
+      h("li", {}, h("strong", {}, m("yol.tek")), h("ul", { class: "v2-zafer-kardesler" }, z.kardesler.map((k) => h("li", { class: k.hayatta ? "" : "v2-zafer-olu" }, h("span", { class: "v2-harita-nokta", style: { "--renk": `var(--sehzade-${k.id})` }, "aria-hidden": "true" }), kisaAd(k.ad), k.hayatta ? null : h("span", { class: "v2-gizli" }, ` ${m("durum.olu")}`)))), kisa || !kalan.length ? null : h("p", { class: "v2-panel-ozet-alt" }, m("yol.tekNot", { n: kalan.length })), z.iddiaci ? h("p", { class: "v2-panel-ozet-alt", "data-is": "iddiaci-notu" }, m("yol.iddiaci")) : null),
+      h("li", {}, h("strong", {}, m("yol.ya", { ad: z.ana.ad })), h("ul", { class: "v2-kosullar" }, z.ana.satirlar.map(satir)), kisa ? null : h("p", { class: "v2-panel-ozet-alt" }, z.ana.mevsim > 0 ? m("yol.anaSayac", { n: z.ana.mevsim, gereken: z.ana.gereken }) : m("yol.anaNot", { gereken: z.ana.gereken }))),
     ),
+    kisa
+      ? null
+      : h(
+          "p",
+          { class: ["v2-panel-ozet-alt", z.cokus.mevsim > 0 ? "etki-eksi" : ""], "data-is": "yenilgi-notu" },
+          z.cokus.mevsim > 0 ? m("yol.cokusSayac", { ortalama: z.cokus.ortalama, esik: z.cokus.esik, n: z.cokus.mevsim, sinir: z.cokus.sinir }) : m("yol.yenilgi", { ortalama: z.cokus.ortalama, esik: z.cokus.esik }),
+        ),
   );
+}
+
+/** Hedefler: önce nasıl kazanılacağı, sonra açık hedefler (izlenen başta, ilerlemesi çok olan önce), sonra kapalı listeler. */
+function hedefPaneli(A, B) {
+  const l = A.hedefler();
+  const acik = l.filter((x) => x.durum === "acik" && !x.suresiGecti).sort((a, b) => Number(b.etkin) - Number(a.etkin) || (b.ilerleme ?? 0) - (a.ilerleme ?? 0));
+  const kart = (x) =>
+    h(
+      "li",
+      { class: ["v2-hedef", `v2-hedef-${x.durum}`], "data-hedef": x.id },
+      h("div", { class: "v2-hedef-ust" }, h("strong", {}, x.ad), x.durum === "acik" && !x.suresiGecti ? null : h("span", { class: "v2-cip" }, ikon(x.durum === "tamam" ? "onay" : "kilit", { sinif: "ikon-kucuk" }), x.suresiGecti ? m("panel.hedef.gecti") : HEDEF_DURUMLARI.includes(x.durum) ? m(`panel.hedef.${x.durum}`) : x.durum)),
+      x.aciklama ? h("p", {}, x.aciklama) : null,
+      x.durum === "acik" && !x.suresiGecti && x.ilerleme !== null ? ilerlemeCubugu(x.ilerleme) : null,
+      x.odulSatirlari.length ? h("div", { class: "v2-hedef-odul" }, h("span", { class: "v2-panel-ozet-alt" }, m("panel.odul")), etkiListesi(x.odulSatirlari)) : null,
+      x.durum === "acik" && !x.suresiGecti && x.iller.length && B?.ilSec ? h("button", { type: "button", class: "dgm v2-hedef-goster", "data-is": "hedef-goster", onclick: () => B.ilSec(x.iller[0]) }, ikon("iller"), m("oneri.goster")) : null,
+    );
+  const kapali = (id, baslik, liste) =>
+    liste.length
+      ? yerindeYenilenir(h("details", { class: "v2-grup", "data-grup": id }, h("summary", { class: "v2-grup-baslik" }, h("span", { class: "v2-grup-ad" }, baslik), h("span", { class: "v2-grup-ozet sayi" }, sayi(liste.length)), ikon("asagi", { sinif: "ikon-kucuk v2-grup-ok" })), h("ul", { class: "v2-satirlar v2-grup-govde" }, liste.map(kart))))
+      : null;
+  return [
+    zaferKutusu(A),
+    acik.length ? h("section", { class: "v2-panel-bolum" }, h("h3", {}, m("panel.hedef.siradaki")), h("p", { class: "v2-panel-ozet-alt" }, m("panel.hedef.not")), h("ul", { class: "v2-satirlar" }, acik.map(kart))) : null,
+    kapali("hedef-sonra", m("panel.hedef.sonra"), l.filter((x) => x.durum === "kilitli" && !x.suresiGecti)),
+    kapali("hedef-biten", m("panel.hedef.biten"), l.filter((x) => x.durum === "tamam")),
+    kapali("hedef-kacan", m("panel.hedef.kacan"), l.filter((x) => x.suresiGecti && x.durum !== "tamam")),
+  ];
 }
 
 /** Savaş raporu düğmesi: kabuk `fetret-savas-raporu` olayını dinler ve pencereyi açar (panel pencereyi tanımaz). */
@@ -158,32 +218,45 @@ function raporDugmesi(id) {
   return h("button", { type: "button", class: "dgm v2-gunluk-rapor", "data-is": "savas-raporu-ac", "data-rapor": id, onclick: (e) => e.currentTarget.dispatchEvent(new CustomEvent("fetret-savas-raporu", { bubbles: true, detail: { id } })) }, m("savas.ac"));
 }
 
-function gunlukPaneli(A) {
-  const l = A.gunluk({ sinir: 80 });
-  if (!l.length) return h("p", { class: "v2-panel-bos" }, m("panel.gunlukBos"));
+/** Günlük'ün süzgeci: "onemli" (rakiplerin gündelik işleri gizli) ya da "hepsi". Oturum boyunca hatırlanır. */
+let gunlukSuzgeci = "onemli";
+export const GUNLUK_SUZGECLERI = Object.freeze(["onemli", "hepsi"]);
+
+function gunlukPaneli(A, B, yeniden) {
+  const hepsi = A.gunluk({ sinir: gunlukSuzgeci === "hepsi" ? 80 : 240 });
+  if (!hepsi.length) return h("p", { class: "v2-panel-bos" }, m("panel.gunlukBos"));
+  const l = gunlukSuzgeci === "hepsi" ? hepsi : hepsi.filter((g) => !g.siradan).slice(0, 80);
+  const suzgec = h(
+    "div",
+    { class: "v2-durus v2-gunluk-suzgec", role: "group", "aria-label": m("panel.gunluk.suzgec") },
+    GUNLUK_SUZGECLERI.map((x) => h("button", { type: "button", class: "v2-durus-dugme", "aria-pressed": String(x === gunlukSuzgeci), "data-suzgec": x, onclick: () => ((gunlukSuzgeci = x), yeniden()) }, m(`panel.gunluk.${x}`))),
+  );
   const gruplar = [];
   for (const g of l) {
     const son = gruplar[gruplar.length - 1];
     if (son && son.zaman === g.zaman) son.liste.push(g);
     else gruplar.push({ zaman: g.zaman, liste: [g] });
   }
-  return gruplar.map((g) => h("section", { class: "v2-panel-bolum" }, h("h3", {}, g.zaman ?? ""), h("ul", { class: "v2-satirlar" }, g.liste.map((x) => h("li", { class: "v2-gunluk" }, x.metin, x.rapor ? raporDugmesi(x.rapor) : null)))));
+  const satir = (x) => h("li", { class: ["v2-gunluk", x.kim === A.ustCubuk()?.sehzade.id ? "v2-gunluk-ben" : ""] }, x.metin, x.rapor ? raporDugmesi(x.rapor) : null);
+  return [suzgec, gruplar.map((g) => h("section", { class: "v2-panel-bolum" }, h("h3", {}, g.zaman ?? ""), h("ul", { class: "v2-satirlar" }, g.liste.map(satir))))];
 }
 
 const PANELLER = { divan: divanPaneli, hedefler: hedefPaneli, gunluk: gunlukPaneli };
-// Sürüm 2: kabuk `paneller` verirse (paneller.js) o paneller buradakilerin önüne geçer; Hedefler ve Günlük burada kalır.
+// Kabuk `paneller` verirse (paneller.js) o paneller buradakilerin önüne geçer; Hedefler ve Günlük burada kalır.
 
 /**
- * Sekme çubuğu ve panel gövdesi. `degisti(id)` sekme değişince çağrılır (çekmece için). `gorunur()`: panel ekranda mı
- * (telefonda kapalı çekmecenin içi görünmez; görünmeyen panel çizilmez, açılınca `tazele()` ile güncellenir).
- * Dönen: { sekmeCubugu, altGezinti, govde, baslik, bant, sec(id), etkin(), guncelle(), tazele() }.
+ * Bölüm düğmeleri, alt sekmeler ve panel gövdesi. `gorunur()`: panel ekranda mı (telefonda kapalı çekmecenin içi
+ * görünmez; görünmeyen panel çizilmez, açılınca `tazele()` ile güncellenir). `B`: panellerin ortak bağlamı.
+ * Dönen: { sekmeCubugu, altGezinti, altSekmeler, govde, baslik, bant, sec(id), bolumSec(id), etkin(), etkinBolum(), guncelle(), tazele() }.
  */
-export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {}, gorunur = () => true, paneller = {} } = {}) {
+export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {}, gorunur = () => true, paneller = {}, B = {} } = {}) {
   const P = { ...PANELLER, ...paneller };
   let etkin = "divan";
+  const sonPanel = new Map(); // bölüm → en son bakılan panel
   const govdeId = kimlik("panel");
-  const sekmeDugmeleri = {};
+  const bolumDugmeleri = {};
   const altDugmeler = {};
+  const altSekmeDugmeleri = {};
 
   const govde = h("div", { class: "v2-panel-govde", id: govdeId, role: "tabpanel", tabindex: "0", "data-is": "panel-govde" });
   const baslik = h("h2", { class: "v2-panel-baslik", id: kimlik("panel-baslik") });
@@ -201,141 +274,166 @@ export function sekmeleriKur(A, { degisti = () => {}, altSecildi = () => {}, gor
     bant.src = `${VARLIK}${sekme.bant}~sm.webp`;
   }
 
+  // Oklar, Home ve End ile gezinen sekme listesi (WAI-ARIA tabs; odak = seçim).
+  function okTuslari(cubuk, sira, secili, gec) {
+    cubuk.addEventListener("keydown", (e) => {
+      const l = sira();
+      const i = l.indexOf(secili());
+      let j = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") j = (i + 1) % l.length;
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") j = (i + l.length - 1) % l.length;
+      else if (e.key === "Home") j = 0;
+      else if (e.key === "End") j = l.length - 1;
+      if (j === null) return;
+      e.preventDefault();
+      gec(l[j]);
+    });
+  }
+  const sayacKutusu = () => h("span", { class: "v2-sekme-sayac sayi", hidden: true });
+
   const sekmeCubugu = h(
     "div",
     { class: "v2-sekmeler", role: "tablist", "aria-label": m("sekme.liste"), "data-is": "sekmeler" },
-    SEKMELER.map((s) => {
+    BOLUMLER.map((b) => {
       const d = h(
         "button",
-        { type: "button", class: "v2-sekme", role: "tab", id: kimlik(`sekme-${s.id}`), "aria-controls": govdeId, "aria-selected": "false", tabindex: "-1", "data-sekme": s.id, onclick: () => sec(s.id) },
-        ikon(s.simge),
-        h("span", { class: "v2-sekme-ad" }, m(`sekme.${s.id}`)),
-        h("span", { class: "v2-sekme-sayac sayi", hidden: true }),
+        { type: "button", class: "v2-sekme", role: "tab", id: kimlik(`bolum-${b.id}`), "aria-controls": govdeId, "aria-selected": "false", tabindex: "-1", "data-bolum": b.id, onclick: () => bolumSec(b.id) },
+        ikon(b.simge),
+        h("span", { class: "v2-sekme-ad" }, m(`bolum.${b.id}`)),
+        sayacKutusu(),
       );
-      sekmeDugmeleri[s.id] = d;
+      bolumDugmeleri[b.id] = d;
       return d;
     }),
   );
-  // Sekme listesinde oklar, Home ve End (WAI-ARIA tabs, elle etkinleştirme değil: odak = seçim).
-  sekmeCubugu.addEventListener("keydown", (e) => {
-    const sira = SEKMELER.map((s) => s.id);
-    const i = sira.indexOf(etkin);
-    let j = null;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") j = (i + 1) % sira.length;
-    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") j = (i + sira.length - 1) % sira.length;
-    else if (e.key === "Home") j = 0;
-    else if (e.key === "End") j = sira.length - 1;
-    if (j === null) return;
-    e.preventDefault();
-    sec(sira[j]);
-    sekmeDugmeleri[sira[j]].focus();
-  });
+  okTuslari(
+    sekmeCubugu,
+    () => BOLUMLER.map((b) => b.id),
+    () => bolumu(etkin).id,
+    (id) => (bolumSec(id), bolumDugmeleri[id].focus()),
+  );
+
+  // Alt sekmeler: bölümün panelleri. Tek panelli bölümde (Ordu, Saray) çubuk gizlidir.
+  const altSekmeler = h("div", { class: "v2-altsekmeler", role: "tablist", "aria-label": m("sekme.alt"), "data-is": "alt-sekmeler" });
+  for (const s of SEKMELER)
+    altSekmeDugmeleri[s.id] = h("button", { type: "button", class: "v2-altsekme", role: "tab", id: kimlik(`sekme-${s.id}`), "aria-controls": govdeId, "aria-selected": "false", tabindex: "-1", "data-sekme": s.id, onclick: () => sec(s.id) }, h("span", { class: "v2-altsekme-ad" }, m(`sekme.${s.id}`)), sayacKutusu());
+  okTuslari(
+    altSekmeler,
+    () => bolumu(etkin).paneller,
+    () => etkin,
+    (id) => (sec(id), altSekmeDugmeleri[id].focus()),
+  );
 
   const altGezinti = h(
     "nav",
     { class: "v2-alt-gezinti", "aria-label": m("sekme.liste"), "data-is": "alt-gezinti" },
-    [...SEKMELER.filter((s) => s.telefon), { id: DAHA, simge: "menu" }].map((s) => {
-      const d = h(
-        "button",
-        { type: "button", class: "v2-alt-dugme", "data-sekme": s.id, "aria-controls": govdeId, onclick: () => altSecildi(s.id) },
-        ikon(s.simge),
-        h("span", { class: "v2-sekme-ad" }, m(`sekme.${s.id}`)),
-        h("span", { class: "v2-sekme-sayac sayi", hidden: true }),
-      );
-      altDugmeler[s.id] = d;
+    BOLUMLER.map((b) => {
+      const d = h("button", { type: "button", class: "v2-alt-dugme", "data-bolum": b.id, "aria-controls": govdeId, onclick: () => altSecildi(b.id) }, ikon(b.simge), h("span", { class: "v2-sekme-ad" }, m(`bolum.${b.id}`)), sayacKutusu());
+      altDugmeler[b.id] = d;
       return d;
     }),
   );
 
-  /** "Daha fazla" listesi: telefonda alt gezintide olmayan altı sekme. */
-  function dahaListesi() {
-    return h(
-      "ul",
-      { class: "v2-daha-liste", "data-is": "daha-liste" },
-      SEKMELER.filter((s) => !s.telefon).map((s) => h("li", {}, h("button", { type: "button", class: "v2-daha-dugme", "data-sekme": s.id, onclick: () => altSecildi(s.id) }, ikon(s.simge), h("span", {}, m(`sekme.${s.id}`))))),
-    );
-  }
+  // Karar beklerken panel kısalır ve tarayıcı kaydırmayı başa alır; içerik geri gelince oyuncunun baktığı yere dönülür.
+  // Oyuncu bu arada kendisi kaydırırsa eski yer unutulur.
+  let kaydirmaYeri = null;
+  for (const olay of ["wheel", "touchmove", "pointerdown", "keydown"]) govde.addEventListener(olay, () => (kaydirmaYeri = null), { passive: true });
 
-  let dahaAcik = false;
   let bayat = false; // panel gizliyken oyun ilerledi: açılınca yeniden çizilir
 
   function ciz() {
     bayat = false;
     const sekme = SEKMELER.find((s) => s.id === etkin);
-    if (dahaAcik) {
-      baslik.textContent = m("sekme.daha");
-      govde.removeAttribute("aria-labelledby");
-      govde.setAttribute("aria-label", m("sekme.daha"));
-      govde.dataset.panel = DAHA;
-      doldur(govde, dahaListesi());
-      bantYaz(null);
-    } else {
-      bantYaz(sekme);
-      yaz(baslik, m(`sekme.${sekme.id}`));
-      govde.removeAttribute("aria-label");
-      oznitelik(govde, "aria-labelledby", sekmeDugmeleri[etkin].id);
-      // Aynı panel yeniden çizilirken yalnız değişen bölümler değişir: kaydırma konumu ve odaktaki iş düğmesi korunur.
-      const ayniPanel = govde.dataset.panel === etkin;
-      const odak = ayniPanel && govde.contains(document.activeElement) ? document.activeElement : null;
-      const odakAnahtari = odak?.dataset?.anahtar ?? null;
-      const odakTipi = odak?.dataset?.tip ?? null;
-      govde.dataset.panel = etkin;
-      const icerik = A.oyunVar() ? (P[etkin]?.(A) ?? bosDurum()) : null;
-      if (ayniPanel) yenile(govde, icerik, ipucuDevral);
-      else {
-        doldur(govde, icerik);
-        govde.scrollTop = 0;
-      }
-      if (odak && !odak.isConnected) {
-        const ayni = odakAnahtari ? [...govde.querySelectorAll("[data-anahtar]")].find((d) => d.dataset.anahtar === odakAnahtari) : null;
-        (ayni ?? (odakTipi ? govde.querySelector(`[data-tip="${odakTipi}"]`) : null) ?? govde).focus({ preventScroll: true });
-      }
+    const bolum = bolumu(etkin);
+    bantYaz(sekme);
+    yaz(baslik, m(`bolum.${bolum.id}`));
+    const cok = bolum.paneller.length > 1;
+    if (altSekmeler.dataset.bolum !== bolum.id) {
+      altSekmeler.dataset.bolum = bolum.id;
+      altSekmeler.hidden = !cok;
+      doldur(altSekmeler, cok ? bolum.paneller.map((id) => altSekmeDugmeleri[id]) : []);
     }
-    for (const [id, d] of Object.entries(sekmeDugmeleri)) {
+    oznitelik(govde, "aria-labelledby", cok ? altSekmeDugmeleri[etkin].id : bolumDugmeleri[bolum.id].id);
+    // Aynı panel yeniden çizilirken yalnız değişen bölümler değişir: kaydırma konumu ve odaktaki iş düğmesi korunur.
+    const ayniPanel = govde.dataset.panel === etkin;
+    const odak = ayniPanel && govde.contains(document.activeElement) ? document.activeElement : null;
+    const odakAnahtari = odak?.dataset?.anahtar ?? null;
+    const odakTipi = odak?.dataset?.tip ?? null;
+    govde.dataset.panel = etkin;
+    const icerik = A.oyunVar() ? (P[etkin]?.(A, B, ciz) ?? bosDurum()) : null;
+    if (ayniPanel) {
+      const yer = kaydirmaYeri ?? govde.scrollTop;
+      yenile(govde, icerik, ipucuDevral);
+      if (govde.scrollTop < yer) govde.scrollTop = yer;
+      kaydirmaYeri = govde.scrollTop < yer - 1 ? yer : null;
+    } else {
+      doldur(govde, icerik);
+      govde.scrollTop = 0;
+      kaydirmaYeri = null;
+    }
+    if (odak && !odak.isConnected) {
+      const ayni = odakAnahtari ? [...govde.querySelectorAll("[data-anahtar]")].find((d) => d.dataset.anahtar === odakAnahtari) : null;
+      const suzgec = odak.dataset.suzgec ? govde.querySelector(`[data-suzgec="${odak.dataset.suzgec}"]`) : null;
+      (ayni ?? suzgec ?? (odakTipi ? govde.querySelector(`[data-tip="${odakTipi}"]`) : null) ?? govde).focus({ preventScroll: true });
+    }
+    for (const [id, d] of Object.entries(bolumDugmeleri)) {
+      oznitelik(d, "aria-selected", id === bolum.id);
+      oznitelik(d, "tabindex", id === bolum.id ? 0 : -1);
+    }
+    for (const [id, d] of Object.entries(altSekmeDugmeleri)) {
       oznitelik(d, "aria-selected", id === etkin);
       oznitelik(d, "tabindex", id === etkin ? 0 : -1);
     }
-    const altEtkin = dahaAcik || !SEKMELER.find((s) => s.id === etkin)?.telefon ? DAHA : etkin;
     for (const [id, d] of Object.entries(altDugmeler)) {
-      if (id === altEtkin) oznitelik(d, "aria-current", "page");
+      if (id === bolum.id) oznitelik(d, "aria-current", "page");
       else if (d.hasAttribute("aria-current")) d.removeAttribute("aria-current");
     }
   }
 
-  const sayacOgeleri = [...Object.entries(sekmeDugmeleri), ...Object.entries(altDugmeler)].map(([id, d]) => [id, d.querySelector(".v2-sekme-sayac")]);
+  // Bölümün sayacı panellerinin sayaçlarının toplamıdır; alt sekmede hangi panelde olduğu görünür.
+  const sayacOgeleri = [
+    ...BOLUMLER.flatMap((b) => [bolumDugmeleri[b.id], altDugmeler[b.id]].map((d) => [b.paneller, d.querySelector(".v2-sekme-sayac")])),
+    ...SEKMELER.map((s) => [[s.id], altSekmeDugmeleri[s.id].querySelector(".v2-sekme-sayac")]),
+  ];
   function sayaclar() {
     const s = A.sekmeSayaclari();
-    for (const [id, el] of sayacOgeleri) {
-      const n = s[id];
+    for (const [ids, el] of sayacOgeleri) {
+      const n = ids.reduce((t, id) => t + (s[id] ?? 0), 0);
       if (el.hidden !== !n) el.hidden = !n;
       yaz(el, n ? (n > 99 ? "99+" : sayi(n)) : "");
     }
   }
 
-  function sec(id, { daha = false } = {}) {
-    dahaAcik = daha;
-    if (!daha) etkin = id;
+  function sec(id) {
+    etkin = id;
+    sonPanel.set(bolumu(id).id, id);
     ciz();
-    degisti(daha ? DAHA : etkin);
+    degisti(id);
+  }
+  /** Bölümü açar: o bölümde en son bakılan panel, yoksa ilki. */
+  function bolumSec(id) {
+    sec(sonPanel.get(id) ?? BOLUMLER.find((b) => b.id === id).paneller[0]);
   }
 
   return {
     sekmeCubugu,
+    altSekmeler,
     altGezinti,
     govde,
     baslik,
     bant,
     sec,
-    etkin: () => (dahaAcik ? DAHA : etkin),
+    bolumSec,
+    etkin: () => etkin,
+    etkinBolum: () => bolumu(etkin).id,
     guncelle() {
       sayaclar();
-      if (dahaAcik) return;
       if (gorunur()) ciz();
       else bayat = true;
     },
     /** Panel ekrana geliyor (çekmece açıldı, düzen değişti): gizliyken eskidiyse şimdi çizilir. */
     tazele() {
-      if (bayat && !dahaAcik && gorunur()) ciz();
+      if (bayat && gorunur()) ciz();
     },
   };
 }

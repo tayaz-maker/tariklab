@@ -140,7 +140,7 @@ function choose(w: World, f: Family): Ring {
   return list.find((r) => (at -= weight(r)) < 0) ?? list[0];
 }
 /** Where nobody can be reached. */
-const SHUT = new Set(["cezaevi", "tutuklu", "nezaret", "asker", "hastane", "memleket"]);
+const SHUT = new Set(["cezaevi", "tutuklu", "nezaret", "asker", "hastane", "memleket", "uzak"]);
 const busy = (w: World): boolean => {
   const p = w.player;
   return !!(p.held || p.sleepUntil || p.career.at || w.convo || w.fight || w.over);

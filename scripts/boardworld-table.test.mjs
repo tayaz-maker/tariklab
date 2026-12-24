@@ -13,6 +13,10 @@ import { cityOf, readTablePrefs, saveTablePrefs } from "../public/games/tc-sim-b
 import { clampView, distanceFor, freePart, NEAREST, placeLabels } from "../public/games/tc-sim-boardworld/masa/view.mjs";
 import { advanceMove, openDecisions, suggestMoves } from "../public/games/tc-sim-boardworld/suggest.mjs";
 import { chooseLanguage, translateText } from "../public/games/tc-sim-boardworld/i18n.mjs";
+import { rowsOf } from "../public/games/tc-sim-boardworld/daramcik-ui.mjs";
+import { AREAS, areaOf, PHONE_PAGES, pageName } from "../public/games/tc-sim-boardworld/masa-ui.mjs";
+import { APPS, renderPhoneHome } from "../public/games/tc-sim-boardworld/phone.mjs";
+import { careMoves, pulseOf, renderWatch, watchAlert } from "../public/games/tc-sim-boardworld/watch.mjs";
 import { createGame, getActions, getClock, loadExpansionRuntime, resolveAction } from "../public/games/tc-sim-boardworld/engine.mjs";
 
 const game = new URL("../public/games/tc-sim-boardworld/", import.meta.url);
@@ -219,7 +223,7 @@ test("answers, family moves, the ledger and save messages have words in every la
   assert.equal(titleOf("Kadıköy · iş merkezi · git").title, "İş merkezi");
 });
 test("the page follows the phone: zoom allowed, no fixed heights, no sticky hover, no small print", () => {
-  const html = read("index.html"), css = ["style.css", "table.css", "sections.css"].map(read).join("\n");
+  const html = read("index.html"), css = ["style.css", "table.css", "sections.css", "phone.css"].map(read).join("\n");
   assert.match(html, /viewport-fit=cover/);
   assert.doesNotMatch(html, /user-scalable\s*=\s*no|maximum-scale/);
   assert.equal(css.match(/\b100vh\b/g).length, css.match(/height: 100vh;\s+height: 100dvh;/g).length, "100vh only as the fallback before 100dvh");
@@ -233,4 +237,72 @@ test("the page follows the phone: zoom allowed, no fixed heights, no sticky hove
   }
   for (const [rule, size, unit] of css.matchAll(/font-size:\s*([\d.]+)(px|rem)/g))
     assert.ok(Number(size) * (unit === "rem" ? 16 : 1) >= 12, `${rule} is below 12px`);
+});
+
+test("every page lies in one area, and every page of the phone has one icon and a name in each language", async () => {
+  const pages = AREAS.flatMap(([, ids]) => ids);
+  assert.equal(new Set(pages).size, pages.length, "no page lies in two areas");
+  assert.deepEqual(APPS.map(([id]) => id).sort(), PHONE_PAGES.filter((id) => id !== "phone").sort());
+  for (const id of pages) assert.ok(AREAS.find(([area]) => area === areaOf(id))[1].includes(id), id);
+  assert.ok(AREAS.filter(([id]) => id !== "phone").every(([, ids]) => ids.length <= 5), "an area never needs a row of pages that scrolls");
+  try {
+    for (const language of ["tr", "en", "pl"]) {
+      await chooseLanguage(language);
+      const names = pages.map(pageName);
+      assert.equal(new Set(names).size, names.length, `${language}: two pages share a name`);
+      names.forEach((name, i) => assert.notEqual(name, pages[i], `${language}: ${pages[i]} has no name`));
+    }
+  } finally {
+    await chooseLanguage("tr");
+  }
+});
+
+test("the home screen tells at most three things, the most pressing first, and escapes them", () => {
+  const notice = (title, urgent) => ({ tab: "stories", icon: "story", title, note: "", urgent });
+  const html = renderPhoneHome({ notices: [notice("<b>bir</b>", true), notice("iki"), notice("üç"), notice("dört")], badges: { stories: 2 } });
+  assert.equal(html.match(/class="phone-notice/g).length, 3 + 1, "three notices in one list");
+  assert.ok(html.includes("&lt;b&gt;bir") && !html.includes("<b>bir") && !html.includes("dört"));
+  assert.match(html, /data-tab="stories"[^>]*><i.*?<b class="count">2/s);
+  assert.match(renderPhoneHome({ notices: [] }), /Yeni bildirim yok/);
+});
+
+test("bets and amounts share a row without losing or mixing a move", () => {
+  const move = (id, label) => ({ action: { id }, label });
+  const list = [move("a", "Kırmızı · 75 TL"), move("b", "Kırmızı · 1.500 TL"), move("c", "Siyah · 75 TL"), move("d", "kart çek"), move("e", "Rıza Usta · iş var mı?"), move("f", "Rıza Usta · Bir çay · 23 TL"), move("g", "Rıza Usta · Tost · 75 TL")];
+  const rows = rowsOf(list);
+  assert.deepEqual(rows.map((r) => r.items.map((i) => i.action.id).join("")), ["ab", "c", "d", "e", "f", "g"]);
+  assert.deepEqual(rows[0].items.map((i) => i.amount), ["75 TL", "1.500 TL"]);
+  assert.equal(rows[2].items[0].label, "kart çek");
+});
+
+test("the watch reads the pulse off the life itself: steady, plausible and with honest reasons", async () => {
+  await loadExpansionRuntime();
+  const life = createGame({ name: "Deniz", scenario: "newcomer", seed: 11, expansion: true, startingDistrict: "kadikoy", lifePath: "ordinary" });
+  const before = structuredClone(life), change = (player, more = {}) => ({ ...life, ...more, player: { ...life.player, ...player } });
+  const calm = pulseOf(life);
+  assert.deepEqual(pulseOf(life), calm, "the same life has the same pulse");
+  assert.ok(calm.pulse >= 58 && calm.pulse < 85 && !calm.reasons.length, `a fresh start is normal: ${calm.pulse}`);
+  assert.ok(pulseOf(change({ stress: 90 })).pulse > calm.pulse + 15, "stress quickens it");
+  assert.ok(pulseOf(life, { last: "exercise" }).pulse > calm.pulse + 30, "so does exercise");
+  assert.ok(pulseOf(life, { last: "sleep", hour: 4 }).pulse < calm.pulse, "sleep slows it");
+  assert.match(pulseOf(change({ health: 20 })).reasons.join(), /Sağlığın düşük/);
+  assert.match(pulseOf(change({}, { daramcik: { body: { alkol: 60, high: {}, flu: 0 } } })).reasons.join(), /alkol/);
+  for (const stress of [0, 100]) for (const health of [0, 100]) for (const energy of [0, 100]) for (const hunger of [0, 100]) for (const last of ["", "exercise", "sleep"]) {
+    const { pulse } = pulseOf(change({ stress, health, energy, hunger }, { daramcik: { body: { alkol: 100, high: { kokain: 60 }, flu: 1e9 } } }), { last, hour: 3 });
+    assert.ok(Number.isInteger(pulse) && pulse >= 46 && pulse <= 170, String(pulse));
+  }
+  assert.deepEqual(life, before, "looking at the watch changes nothing");
+});
+
+test("the watch offers only moves the engine offers, and warns only when the body does", async () => {
+  await loadExpansionRuntime();
+  const life = createGame({ name: "Deniz", scenario: "newcomer", seed: 11, expansion: true, startingDistrict: "kadikoy", lifePath: "ordinary" });
+  assert.equal(watchAlert(life), "");
+  assert.deepEqual(careMoves(life, getActions(life)), [], "nothing to mend, nothing suggested");
+  const weary = { ...life, player: { ...life.player, hunger: 20, energy: 15, stress: 80 } }, offered = getActions(weary), moves = careMoves(weary, offered);
+  assert.equal(moves.length, 2, "food and rest");
+  for (const move of moves) assert.ok(offered.some((a) => a.id === move.id && !a.disabled), move.id);
+  assert.notEqual(watchAlert(weary), "");
+  const html = renderWatch({ state: weary, clock: getClock(weary), vitals: pulseOf(weary), slept: undefined, illness: { severity: 40, since: 3 }, blood: "<b>", next: "", moves, home: "life" });
+  assert.ok(html.includes("40/100") && html.includes("&lt;b&gt;") && !/undefined|NaN/.test(html));
 });

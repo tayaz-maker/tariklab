@@ -39,7 +39,7 @@ interface Sonuc {
   yan: ReturnType<typeof sahne.bosYan>;
 }
 
-export function JobsPanel({ player }: { player: Player }) {
+export function JobsPanel({ player, telefonda }: { player: Player; telefonda?: boolean }) {
   const { t, phrase, pl, para, yuzde } = useDil();
   const { renk } = useSahne();
   const doJob = useGame((s) => s.doJob);
@@ -47,6 +47,10 @@ export function JobsPanel({ player }: { player: Player }) {
   const [moment, setMoment] = useState<OutcomeMoment | null>(null);
   const [gate] = useState(createMomentGate);
   const closeMoment = useCallback(() => setMoment(null), []);
+  // taking out the telephone puts the receipt away, or it would lie on the telephone
+  useEffect(() => {
+    if (telefonda) setMoment(null);
+  }, [telefonda]);
   const [odak, setOdak] = useState("");
   const [grup, setGrup] = useState("k1");
   const [sonuc, setSonuc] = useState<Sonuc | null>(null);

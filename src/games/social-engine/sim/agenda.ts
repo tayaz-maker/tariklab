@@ -30,8 +30,11 @@ import { visits } from "./clinic.ts";
 import { roofDates } from "./dues.ts";
 import { wheelDates } from "./garage.ts";
 import { caperDates } from "./caper.ts";
+import { fateDates } from "./fate.ts";
 import { shadeDates } from "./shade.ts";
 import { nizamDates } from "./nizam.ts";
+import { taniDates } from "./tani.ts";
+import { gorusDates } from "./gorus.ts";
 import { allHere } from "../core/late.ts";
 import { billDates } from "./bills.ts";
 import { gunDate } from "./nest.ts";
@@ -297,7 +300,10 @@ export function agenda(w: World, days = 31): Entry[] {
     if (c.how === "rent" && c.until) add(`arac:${c.id}`, c.until, "arac", "Kiralık scooter dönüyor", "rıhtıma bırak");
     if (c.how === "own" && c.tax > m) add(`sigorta:${c.id}`, c.tax, "arac", "Araç sigortası bitiyor", "Araç uygulamasından yenilenir");
   }
+  if (allHere()) for (const q of fateDates(w)) add(q.id, q.m, "saglik", q.title, q.note, { heavy: q.id !== "saathekim" });
   if (allHere()) for (const q of caperDates(w)) add(q.id, q.m, "gece", q.title, q.note);
+  if (allHere()) for (const q of taniDates(w)) add("dilekce", q.m, "polis", q.title, "");
+  if (allHere()) for (const q of gorusDates(w)) add("gorus", q.m, "tayfa", q.title, "07:30–10:30, İskele Meydanı");
   if (allHere()) for (const q of shadeDates(w)) add(q.id, Math.max(m, q.m), q.id === "kasalar" ? "gece" : "para", q.title, q.note, { heavy: q.heavy });
   if (allHere()) for (const q of nizamDates(w)) add(q.id, q.m, "tayfa", q.title, q.note, { heavy: q.heavy });
   if (allHere()) for (const q of wheelDates(w)) add(q.id, q.m, q.id === "bulusma" ? "yildiz" : "arac", q.title, q.note);

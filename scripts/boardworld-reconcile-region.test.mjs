@@ -14,7 +14,7 @@ test('unknown historical union is localized without leaking its identifier or ch
   view.events.push(row);
   for (const [language, label] of Object.entries({ tr: 'Aile birliği', en: 'Family union', pl: 'Związek rodzinny' })) {
     chooseLanguage(language);
-    const html = renderExpansion({ view, actions: [], actionCard: () => '', sectionHeader: () => '', money: String, esc, language, section: 'world' });
+    const html = renderExpansion({ view, actions: [], actionCard: () => '', sectionHeader: () => '', money: String, esc, language, section: 'log' });
     assert.ok(html.includes(label), `${language}: missing neutral union label`);
     assert.ok(!html.includes(row.subject), `${language}: leaked union ID`);
     assert.equal(row.subject, 'union:unknown-secret');

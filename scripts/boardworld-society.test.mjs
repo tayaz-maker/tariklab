@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import {
   createGame,
   getActions,
@@ -32,6 +31,7 @@ import {
   afterSocietyAction,
   getSocietyDistrictEffects,
 } from "../public/games/tc-sim-boardworld/society-systems.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 const DAY = 1440;
 function fixture(at = 480) {
   const s = createGame({ scenario: "restart", seed: 7 });
@@ -127,7 +127,7 @@ function promotion(s) {
 
 test("pure v4 migration preserves every old authority and initializes neutral society", () => {
   const envelope = JSON.parse(
-    readFileSync(new URL("./fixtures/boardworld/v4-career-day91.json", import.meta.url), "utf8"),
+    fixtureText("v4-career-day91.json"),
   );
   const old = JSON.parse(envelope.payload),
     before = structuredClone(old),

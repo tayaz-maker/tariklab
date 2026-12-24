@@ -91,16 +91,16 @@ try {
   assert.equal(member(current), undefined);
   const social = "visit:kadikoy-cafe", work = "visit:kadikoy-work";
   await ready(social, "board", "expansion-world");
-  await ready("underworld:recruit:moda", "expansion-world", "expansion");
+  await ready("underworld:recruit:moda", "night");
   assert.equal(current.expansion.underworld.offer.chapterId, "moda");
-  await ready("underworld:join:moda", "expansion-world", "expansion");
+  await ready("underworld:join:moda", "night");
   assert.equal(member(current).rank, 0);
   assert.equal(member(current).chapterId, "moda");
   await ready(work, "board", "expansion-world");
   let payroll = 0, meeting;
   for (let i = 1; i <= 8; i++) {
-    await ready("underworld:accept:sorting", "expansion-world", "expansion");
-    const {before} = await ready(`underworld:complete:${member(current).task.id}`, "expansion-world", "expansion");
+    await ready("underworld:accept:sorting", "night");
+    const {before} = await ready(`underworld:complete:${member(current).task.id}`, "night");
     assert.equal(member(current).task.status, "completed");
     assert.equal(member(current).responsibility, i);
     assert.equal(current.bank - before.bank, 100);
@@ -109,10 +109,10 @@ try {
     payroll += 100;
     if (i === 3 || i === 5) {
       await ready(social, "board", "expansion-world");
-      await ready("underworld:promote", "expansion-world", "expansion");
+      await ready("underworld:promote", "night");
       assert.equal(member(current).rank, i === 3 ? 1 : 2);
       if (i === 3) {
-        const {before: prior} = await ready("underworld:faction:trade", "expansion-world", "expansion");
+        const {before: prior} = await ready("underworld:faction:trade", "night");
         const old = chapter(prior), updated = chapter(current);
         const purseIncrease = updated.roster.reduce((sum, row, index) => sum + row.purse - old.roster[index].purse, 0);
         assert.equal(old.treasury - updated.treasury, 60);
@@ -125,23 +125,23 @@ try {
     }
   }
   await ready(social, "board", "expansion-world");
-  await ready("underworld:lead", "expansion-world", "expansion");
+  await ready("underworld:lead", "night");
   assert.equal(member(current).rank, 3);
   const originalStrategy = politics(current).strategy;
   const strategy = originalStrategy === "expansion" ? "security" : "expansion";
-  await ready(`underworld:policy:${strategy}`, "expansion-world", "expansion");
+  await ready(`underworld:policy:${strategy}`, "night");
   assert.equal(politics(current).strategy, strategy);
   assert.ok(politics(current).history.some(event => event.kind === strategy && event.actorId === current.expansion.playerId));
   await page.reload();
   await page.waitForFunction(() => window.boardworldInspect?.()?.expansion?.underworld?.memberships?.length);
   assert.deepEqual(await inspect(), current);
-  await ready("underworld:leave", "expansion-world", "expansion");
+  await ready("underworld:leave", "night");
   assert.ok(member(current).leftAt !== null);
   await page.reload();
   await page.waitForFunction(() => window.boardworldInspect?.()?.expansion?.underworld?.memberships?.length);
   assert.deepEqual(await inspect(), current);
   assert.deepEqual(errors, []);
-  await openBoardworldTab(page, "expansion-world");
+  await openBoardworldTab(page, "night");
   await page.screenshot({path:resolve(output, "organization.png")});
   const result = {ok:true, chapter:"moda", completedTasks:8, payroll, meeting, originalStrategy, strategy,
     quitAt:member(current).leftAt, reloaded:true, errors, trace};

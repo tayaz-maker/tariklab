@@ -15,5 +15,3 @@ runs:
     - if: steps.modules.outputs.cache-hit != 'true'
       shell: bash
       run: npm ci
-    - shell: bash
-      run: node scripts/duel-art-unpack.mjs

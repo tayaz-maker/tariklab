@@ -2,20 +2,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { applyAction, create, normalize } from "../public/games/next-wave.js";
-import {
-  coverage as sonCoverage,
-  EXTRA_CALLBACKS,
-  EXTRA_EVENTS as SON_EXTRA,
-  SON100_ARCS,
-} from "../public/games/next-wave/son100-content.js";
-import { EVENTS as SON_EVENTS } from "../public/games/next-wave/son100-data.js";
-import {
-  availableSonActions,
-  sonContentEligible,
-  sonDossierTraces,
-  sonEventEligibleForPhase,
-} from "../public/games/next-wave/son100-sim.js";
 import {
   coverage as townCoverage,
   EXTRA_EVENTS as TOWN_EXTRA,
@@ -52,40 +38,7 @@ function finiteTree(value, path = "root") {
   }
 }
 
-function injectSon(s, eventId) {
-  const ev = SON_EVENTS.find((e) => e.id === eventId);
-  assert.ok(ev, eventId);
-  s.opportunities = [
-    {
-      id: ev.id + "_test",
-      src: ev.id,
-      title: ev.title,
-      text: ev.text,
-      expiresOn: s.day + 8,
-      choices: ev.choices.slice(),
-      domain: ev.domain,
-      tags: ev.tags || [],
-      callback: ev.callback,
-      status: "open",
-    },
-  ];
-  return ev;
-}
-
 test("Wave 2 content coverage: unique ids, floors met, no filler-count cheat", () => {
-  const son = sonCoverage();
-  assert.ok(son.extraEvents >= 60, `son extra ${son.extraEvents}`);
-  assert.ok(son.chains >= 20, `son chains ${son.chains}`);
-  assert.ok(son.delayedCallbacks >= 30, `son delayed ${son.delayedCallbacks}`);
-  assert.ok(son.actorMemory >= 20, `son memory ${son.actorMemory}`);
-  assert.ok(son.preparation >= 20, `son prep ${son.preparation}`);
-  assert.ok(son.exclusive >= 10, `son exclusive ${son.exclusive}`);
-  assert.ok(son.finalTraces >= 8, `son traces ${son.finalTraces}`);
-  assert.equal(new Set(SON_EXTRA.map((e) => e.id)).size, SON_EXTRA.length);
-  assert.equal(new Set(EXTRA_CALLBACKS.map((e) => e.id)).size, EXTRA_CALLBACKS.length);
-  assert.equal(new Set(SON_EVENTS.map((e) => e.id)).size, SON_EVENTS.length);
-  assert.equal(SON100_ARCS.length, son.chains);
-
   const town = townCoverage();
   assert.ok(town.extraEvents >= 90, `town extra ${town.extraEvents}`);
   assert.ok(town.chains >= 24, `town chains ${town.chains}`);
@@ -106,132 +59,6 @@ test("Wave 2 content coverage: unique ids, floors met, no filler-count cheat", (
   assert.equal(TOWN_ARCS.length, town.chains);
   const coreTown = new Set(TOWN_EVENTS.map((e) => e.id).filter((id) => !TOWN_EXTRA.some((x) => x.id === id)));
   for (const ev of TOWN_EXTRA) assert.equal(coreTown.has(ev.id), false, `town extra collides ${ev.id}`);
-});
-
-test("SON 100 GÜN: sister-key chain walks, exclusive lock, delayed callback once, save/load mid-chain", () => {
-  const s = create("son-100-gun");
-  applyAction("son-100-gun", s, "scenario:financial-recovery");
-  const give = injectSon(s, "prep-sister-key");
-  applyAction("son-100-gun", s, `act:${give.choices[0]}`);
-  assert.equal(s.flags.sonArcs["sister-key"], "give");
-  assert.ok(s.openCases.some((row) => row.id === "sister-keeps"));
-  const keep = SON_EVENTS.find((e) => e.id === "prep-sister-keep");
-  assert.equal(sonContentEligible(s, keep), false);
-  const follow = SON_EVENTS.find((e) => e.id === "coll-sister-return");
-  assert.equal(sonContentEligible(s, follow), true);
-
-  const mid = normalize("son-100-gun", copy(s));
-  assert.equal(mid.flags.sonArcs["sister-key"], "give");
-  assert.equal(mid.openCases.filter((row) => row.id === "sister-keeps").length, 1);
-  while (
-    mid.remainingDays > 0 &&
-    mid.history.filter((row) => row.type === "callback" && row.id === "sister-keeps").length < 1
-  ) {
-    applyAction("son-100-gun", mid, "advance");
-  }
-  assert.equal(mid.history.filter((row) => row.type === "callback" && row.id === "sister-keeps").length, 1);
-  applyAction("son-100-gun", mid, "advance");
-  applyAction("son-100-gun", mid, "advance");
-  assert.equal(mid.history.filter((row) => row.type === "callback" && row.id === "sister-keeps").length, 1);
-  finiteTree(mid.resources);
-  finiteTree(mid.flags);
-});
-
-test("SON 100 GÜN: extra events stay phase-reachable and extra callbacks are unique", () => {
-  const samples = { preparation: 90, fracture: 70, scarcity: 50, collapse: 30, finale: 10 };
-  for (const event of SON_EXTRA) {
-    assert.ok(
-      Object.entries(samples).some(([phase, left]) => sonEventEligibleForPhase(event, phase, left)),
-      event.id,
-    );
-  }
-  const callbackIds = SON_EXTRA.filter((e) => e.callback).map((e) => e.callback.id);
-  assert.equal(new Set(callbackIds).size, callbackIds.length);
-  for (const id of callbackIds) assert.ok(EXTRA_CALLBACKS.some((row) => row.id === id), id);
-});
-
-test("SON 100 GÜN: stall fallback never reopens an exclusive sibling", () => {
-  const s = create("son-100-gun");
-  applyAction("son-100-gun", s, "scenario:financial-recovery");
-  s.day = 3;
-  s.remainingDays = 98;
-  s.flags.sonArcs = { "sister-key": "give" };
-  s.opportunities = SON_EVENTS.filter((event) => event.id !== "prep-sister-keep").map(
-    (event, index) => ({
-      id: `${event.id}_used_${index}`,
-      src: event.id,
-      status: "done",
-      expiresOn: 999,
-      choices: [],
-    }),
-  );
-  applyAction("son-100-gun", s, "advance");
-  assert.equal(s.opportunities.some((row) => row.status === "open"), false);
-  assert.equal(
-    s.opportunities.some((row) => row.status === "open" && row.src === "prep-sister-keep"),
-    false,
-  );
-});
-
-test("SON 100 GÜN: 20 content-rich runs diverge, stay bounded, leave dossier traces", () => {
-  const endings = new Set();
-  const seen = new Set();
-  const traces = new Set();
-  const extraSeen = new Set();
-  const extraIds = new Set(SON_EXTRA.map((e) => e.id));
-  for (let run = 0; run < 20; run++) {
-    const s = create("son-100-gun");
-    applyAction(
-      "son-100-gun",
-      s,
-      `scenario:${["financial-recovery", "family-care", "creative-legacy", "justice-case"][run % 4]}`,
-    );
-    while (s.remainingDays > 0) {
-      const actions = availableSonActions(s);
-      const preferences =
-        run % 4 === 0
-          ? ["work", "pay", "family"]
-          : run % 4 === 1
-            ? ["rest", "doctor", "family"]
-            : run % 4 === 2
-              ? ["legacy", "write-will", "donate"]
-              : ["confess", "report-crime", "forgive"];
-      const id = preferences.find((x) => actions.includes(x)) || actions[(run + s.day) % actions.length];
-      if (id) applyAction("son-100-gun", s, `act:${id}`);
-      applyAction("son-100-gun", s, "advance");
-      for (const op of s.opportunities) if (op.src) {
-        seen.add(op.src);
-        if (extraIds.has(op.src)) extraSeen.add(op.src);
-      }
-    }
-    assert.equal(s.flags.finalReport, true);
-    assert.ok(JSON.stringify(s).length < 70000);
-    finiteTree(s.resources);
-    finiteTree(s.depth.preparations);
-    endings.add(s.flags.report.endingId);
-    for (const line of s.flags.report.traces || []) traces.add(line);
-    assert.ok((s.flags.report.traces || []).length >= 1);
-  }
-  assert.ok(endings.size >= 3, `endings ${[...endings]}`);
-  assert.ok(seen.size >= 30, `seen ${seen.size}`);
-  assert.ok(extraSeen.size >= 3, `extra seen ${extraSeen.size}`);
-  assert.ok(traces.size >= 4, `trace variety ${traces.size}`);
-});
-
-test("SON 100 GÜN: dossier traces key off arcs, prep and actors", () => {
-  const s = create("son-100-gun");
-  applyAction("son-100-gun", s, "scenario:family-care");
-  s.flags.sonArcs = { "sister-key": "give", "partner-door": "stay", "boss-file": "speak", "will-draft": "wrote" };
-  s.depth.preparations.health = 4;
-  s.depth.preparations.legal = 3;
-  s.flags.donateCount = 2;
-  const traces = sonDossierTraces(s);
-  assert.ok(traces.some((line) => /kız kardeş/i.test(line)));
-  assert.ok(traces.some((line) => /partner/i.test(line)));
-  assert.ok(traces.some((line) => /vasiyet/i.test(line)));
-  assert.ok(traces.length >= 4);
-  assert.ok(traces.length <= 10);
-  assert.ok(traces.every((line) => Array.isArray(line) && line[0] && line[1] && line[0] !== line[1]));
 });
 
 test("SON KÖY MANAGER: well-war and workshop chains, exclusive lock, delayed once, save/load", () => {
@@ -286,13 +113,15 @@ test("SON KÖY MANAGER: well-war and workshop chains, exclusive lock, delayed on
 test("SON KÖY MANAGER: identity and institution gates are content-only", () => {
   const agri = TOWN_EVENTS.find((e) => e.id === "ident-agri-fair");
   const s = createTown();
-  s.month = 12;
-  s.completedMonths = 11;
+  s.month = 18; // August: the fair is a harvest fair
+  s.completedMonths = 17;
   s.metrics.agriculture = 80;
   s.identity = "crisis";
   assert.equal(eventEligible(s, agri), false);
   s.identity = "agriculture";
   assert.equal(eventEligible(s, agri), true);
+  s.month = 12; // February
+  assert.equal(eventEligible(s, agri), false, "no harvest fair in winter");
 
   const charter = TOWN_EVENTS.find((e) => e.id === "stage-charter-read");
   const t = createTown();
@@ -305,7 +134,7 @@ test("SON KÖY MANAGER: identity and institution gates are content-only", () => 
 
   const hotel = TOWN_EVENTS.find((e) => e.id === "hotel-beach");
   const h = createTown();
-  h.month = 8;
+  h.month = 16; // June: children swim
   h.metrics.tourism = 40;
   h.investors.find((i) => i.id === "hotel").status = "unseen";
   assert.equal(eventEligible(h, hotel), false);

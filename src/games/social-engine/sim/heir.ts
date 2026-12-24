@@ -12,7 +12,8 @@ import { CHOSE, GREET, HAND, HOUSE, LAST_LINE, LOSS, SEASON, WAIT, type Leaf } f
 import type { View, WayOut } from "./career.ts";
 import { ageOf } from "./career.ts";
 import { ageOf as kidAge, kidLook, kidsOf, nameOfKid } from "./child.ts";
-import { oddsOf, replace, yearsGoBy } from "./comers.ts";
+import { replace, yearsGoBy } from "./comers.ts";
+import { baslat, lastOdds, ol, omurOf, tabloOdds } from "./fate.ts";
 import { blankPlayer, rentDueAfter } from "./create.ts";
 import { fromPurse, valueOf } from "./estate.ts";
 import { ageNow, depart, makeFamily } from "./family.ts";
@@ -42,18 +43,7 @@ const of = <T>(w: World, l: readonly T[], k: number): T => l[Math.floor(hash(has
 const born = (w: World): number => w.player.bio.born ?? -w.player.bio.age * YEAR;
 
 // ---- how long ----------------------------------------------------------------------------------------------------------------------------------
-/** The age this body would see, as it is kept today: the middle seventies for whoever has let everything go, the middle nineties at best. */
-export function spanOf(w: World): number {
-  const p = w.player,
-    age = ageOf(w),
-    c = p.care,
-    fit = clamp((p.stats.saglik / Math.max(30, topHealth(age)) - 0.45) / 0.5, 0, 1),
-    ill = (c?.ills ?? []).reduce((s, q) => s + Math.max(0, q.st - 1) * (q.k === "bel" || q.k === "diz" ? 0.4 : 1), 0);
-  return clamp(77 + 14 * fit + 3 * (p.stats.moral / 100) - 5 * ((p.body.dep.sigara ?? 0) / 100) - 3 * (p.body.alkol / 100) - 2.4 * ill, 75, 95);
-}
-/** Of a year at this age, how much of it is likely to be the last. */
-export const lastOdds = (w: World, age: number): number => (age < 74 ? 0 : age >= 98 ? 40 : Math.min(6, 0.6 * Math.exp((age - spanOf(w)) / 1.9)));
-/** Once a morning; and of an evening in that last season, what is still to be said. */
+/** How likely a year is to be the last one stands in sim/fate.ts. Once a morning; and of an evening in that last season, what is still to be said. */
 export function heirMinute(w: World, m: number): void {
   const p = w.player,
     c = p.care,
@@ -67,9 +57,15 @@ export function heirMinute(w: World, m: number): void {
     if (c.son && !c.mevsim) {
       // who and what it will be about is settled on the first morning of it
       c.kim = darkest(w)?.id;
-      c.mevsim = SEASON.filter((q) => !q.if || (q.if === "cocuk" ? kidsOf(w).length > 0 : q.if === "yalniz" ? !kidsOf(w).length : !!c.kim)).map((q) => q.id);
+      // whoever has opened an envelope has had the doctor's paper already
+      c.mevsim = SEASON.filter((q) => (q.id !== "kagit" || p.omur?.son !== "kanser") && (!q.if || (q.if === "cocuk" ? kidsOf(w).length > 0 : q.if === "yalniz" ? !kidsOf(w).length : !!c.kim))).map((q) => q.id);
     }
     if (c.son && m >= c.son) return close(w, m);
+  }
+  // the evening before is asked about: nobody goes in a night they have not been told of
+  if (c.son && tod === hm(19, 30) && m >= c.son - DAY && !omurOf(w).f.veda) {
+    omurOf(w).f.veda = dayOf(m);
+    baslat(w, "yas", m);
   }
   if (c.son && c.mevsim?.length && tod >= hm(18, 40) && tod <= hm(21) && tod % 10 === 0 && m >= c.son - c.mevsim.length * 10 * DAY && !busy(w)) p.career.at = { k: "aile", id: "son", m, what: `son:${c.mevsim.shift()}` };
 }
@@ -80,6 +76,8 @@ const foeOf = (w: World): Npc | undefined => w.npcs.find((n) => n.id === w.playe
 function close(w: World, m: number): void {
   const p = w.player,
     at = p.held === "hastane" ? "hastane" : ((p.care?.yer ?? "ev") as keyof typeof LAST_LINE);
+  if (p.omur?.son === "kanser") return void ol(w, "kanser");
+  omurOf(w).oldu = { k: "yas", m };
   w.over = LAST_LINE[at].replace("{gun}", dateText(m)).replace("{yas}", String(ageOf(w)));
   w.convo = null;
   p.career.at = null;
@@ -93,8 +91,9 @@ function kinMonth(w: World, m: number): void {
   if (!f) return;
   for (const id of ["anne", "baba"] as const) {
     const k = f.kin.find((q) => q.id === id)!,
-      age = ageNow(w, k) + (55 - k.sag) / 9;
-    if (!k.alive || ageNow(w, k) < 74 || hash(hash(w.seed, dayOf(m), hashStr(id + k.name)) * 1e9, 3, 7) >= oddsOf(Math.max(74, age)) / 12) continue;
+      // by the table, and by how they are; the first year is left alone, there is enough new in it
+      yearly = tabloOdds(ageNow(w, k), id === "anne" ? "k" : "e") * clamp(1 + (74 - k.sag) / 26, 0.6, 3);
+    if (!k.alive || m < 365 * DAY || hash(hash(w.seed, dayOf(m), hashStr(id + k.name)) * 1e9, 3, 7) >= yearly / 12) continue;
     k.alive = false;
     f.f[`yas:${id}`] = f.f.haber = dayOf(m);
     f.f.kim = id === "anne" ? 1 : 2;
@@ -342,6 +341,10 @@ export function inherit(w: World, i: number, how: Way3): string {
   }
   p.rent = { due: rentDueAfter(day), owed: 0, since: 0 };
   w.player = p;
+  // the years of the body begin again; what hangs on the wall and what has been chosen for every life stay
+  const om = omurOf(w);
+  if (old.omur?.ayar) om.ayar = old.omur.ayar;
+  if (stays) for (const q of ["alarm", "duman", "kol", "baca"]) if (old.omur?.f[q]) om.f[q] = old.omur.f[q];
   p.family = familyOf(w, old, k, other, i, to, alive);
   // what stayed with whoever went back there is what there will be one day to share
   const stayed = alive ? r2(e.net - s.share) : e.mate && how !== "ret" ? r2(e.net * 0.25) : 0;

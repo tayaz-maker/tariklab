@@ -52,7 +52,12 @@ import { GRUDGE, begin, lookAround, lookNow, readyNow } from "./caper.ts";
 import { KASA } from "../world/capers.ts";
 import { copOptions, copTalk, witnessOptions, witnessTalk } from "./witness.ts";
 import { besideOptions, besideTalk, sitDown, tableNow } from "./nizam.ts";
+import { gorusNow, haneNear } from "./gorus.ts";
 import { gate } from "./jail.ts";
+import { taburcu } from "./fate.ts";
+import { icti } from "./saat.ts";
+import { semtSoz } from "./semt.ts";
+import { inSeason } from "./sea.ts";
 import { load, loadNow } from "./shade.ts";
 
 const R = 0.2;
@@ -282,7 +287,15 @@ export function playerMinute(w: World, m: number): void {
       w.toast = { text: homeAgain(w), tick: w.tick };
       return;
     }
-    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif")) {
+    if (m >= p.sleepUntil && p.held === "uzak") {
+      p.sleepUntil = 0;
+      p.held = null;
+      [p.x, p.y, p.fx, p.fy] = [25.5, 28.5, 0, -1]; // home by the same ferry
+      w.toast = { text: p.house.laf ?? "Döndün.", tick: w.tick };
+      delete p.house.laf;
+      return;
+    }
+    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif" || p.held === "deniz" || p.held === "semt" || p.held === "dans" || p.held === "gorus")) {
       p.sleepUntil = 0;
       p.held = null;
       if (p.house.laf) w.toast = { text: p.house.laf, tick: w.tick };
@@ -306,8 +319,12 @@ export function playerMinute(w: World, m: number): void {
         p.fx = 0;
         p.fy = 1;
       }
+      const ward = p.held === "hastane";
       p.sleepUntil = 0;
       p.held = null;
+      // whoever has come through something is told so at the door
+      const said = ward && allHere() ? taburcu(w) : "";
+      if (said) w.toast = { text: said, tick: w.tick };
     }
     return;
   }
@@ -456,7 +473,7 @@ function evict(w: World, m: number): void {
 // ---- what the player can do right now ---------------------------------------------------
 export type Target = { kind: "npc" | "zil" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap" | "aile"; id: string; label: string; x: number; y: number };
 
-const SEATS = new Set(["bench", "teaOut", "teaIn", "lok", "home"]);
+const SEATS = new Set(["bench", "teaOut", "teaIn", "aga", "lok", "home"]);
 
 export function findTarget(w: World): Target | null {
   const p = w.player;
@@ -545,6 +562,9 @@ export function findTarget(w: World): Target | null {
       d = Math.hypot(q.x - p.x, q.y - p.y);
     offer({ kind: "svc", id: `mulk:${id}`, label: `Satılık, kiralık · ${q.name}`, x: q.x, y: q.y }, d + 0.35, 1.15);
   }
+  // where somebody waits for one of one's own
+  const hane = room === 0 && p.crew.hands.length && allHere() ? haneNear(w) : null;
+  if (hane) offer({ kind: "svc", ...hane }, Math.hypot(hane.x - p.x, hane.y - p.y) - 0.2, 1.2);
   const thing = thingNear(w);
   if (thing) offer({ kind: "use", id: String(thing.i.id), label: thing.label, x: thing.i.x + 0.5, y: thing.i.y + 0.5 }, thing.d, 0.75);
   if (room === 0) for (const t of TURFS) {
@@ -568,6 +588,8 @@ export function findTarget(w: World): Target | null {
   }
   for (const s of SERVICES) {
     if (s.id === "bulusma" && !(allHere() && meetNow(minuteOf(w)))) continue; // one night a month
+    if (s.id === "gorus" && !(allHere() && (gorusNow(w) || w.player.crew.cam))) continue; // of a Sunday, while one of one's own is inside
+    if (s.id === "deniz" && !(allHere() && inSeason(minuteOf(w)))) continue; // a quarter of the year
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
     // standing right at a counter or a stop means that's what the player is there for: someone
     // walking past doesn't steal the prompt (a tram stop is on a busy pavement)
@@ -677,7 +699,7 @@ export function interact(w: World): boolean {
 
 /** Food and hot drinks keep a body going, but not in place of sleep: this much in a day, and no more. */
 const PEP = 40;
-function pep(p: Player, v: number, day: number): number {
+export function pep(p: Player, v: number, day: number): number {
   const had = p.done.pepDay === day ? (p.done.pep ?? 0) : 0,
     give = Math.max(0, Math.min(v, PEP - had));
   p.done.pepDay = day;
@@ -860,6 +882,9 @@ function smallTalk(w: World, n: Npc, m: number): string {
   // from 2018 on there is always something about money
   if (level() !== 1 && rnd2(w) < 0.14) return talkOfTheDay(m, rnd2(w)) ?? pick(w, L.SEASON_TALK[seasonKey(m)]);
   if (key === "rain" && isWinter(m)) return pick(w, L.SEASON_TALK.snow);
+  // and always something about the street they stand in (world/semt.ts)
+  const here = key !== "rain" && allHere() ? semtSoz(w, n) : "";
+  if (here) return here;
   const roll = rnd(w),
     working = key.startsWith("work_");
   if ((n.rel.player ?? 0) >= 8 && roll < 0.3) return pick(w, L.OWN[n.id]);
@@ -1171,6 +1196,7 @@ function choose(w: World, optId: string): boolean {
       p.energy = Math.min(100, p.energy + woke);
       p.done[item.done] = (p.done[item.done] ?? 0) + 1;
       w.tills[tillOf(n)] = (w.tills[tillOf(n)] ?? 0) + item.price;
+      if (allHere()) icti(w, optId.slice(4));
       text = pick(w, L.BUY_OK);
       if (item.done === "tea" && !woke) text += " Ama bugün içtiğin çay seni ayıltmıyor artık; uykunun yerini tutmaz.";
       // something hot takes the chill off

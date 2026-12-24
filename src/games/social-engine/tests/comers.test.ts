@@ -8,7 +8,8 @@ import { PEOPLE, WOMEN } from "../world/people.ts";
 import { COMING, FAREWELL, FIRST, LAST, LEAVING, NEWS, WED, WHY, WIDOW, type Said } from "../world/comers.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { bornAs, comersMinute, oddsOf, replace, tied, yearsGoBy } from "../sim/comers.ts";
+import { bornAs, comersMinute, replace, tied, yearsGoBy } from "../sim/comers.ts";
+import { npcEcel, tabloOdds } from "../sim/fate.ts";
 import { momentAct, momentView, quietWay } from "../sim/career.ts";
 import { newSpouse } from "../sim/household.ts";
 import { makeKid } from "../sim/child.ts";
@@ -247,7 +248,8 @@ test("a year that is told has them in it, nobody is asked twice, and an older li
   const years = dateOf(minuteOf(v)).y - 2017;
   comersMinute(v, minuteOf(v));
   assert.equal(by(v, "nuri").age, PEOPLE.find((q) => q.id === "nuri")!.age + years);
-  assert.equal(oddsOf(73), 0);
-  assert.equal(oddsOf(97), 1);
+  // how likely a year is to be a neighbour's last is the country's table, for whoever lives like anybody (more of it in fate.test.ts)
+  const old = by(v, "nuri");
+  assert.equal(npcEcel(v, old), tabloOdds(old.age, "e"));
   assert.ok(WOMEN.has("aylin"));
 });

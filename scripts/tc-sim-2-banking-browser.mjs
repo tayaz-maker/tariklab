@@ -4,6 +4,7 @@
 // Built:  --serve dist/client --label built
 // Hosted: --base-url https://www.tariklab.com --production
 //         --expected-root dist/client --expected-sha <exact-main> --label www
+import { revealTcNavigation } from "./tc-sim-browser-navigation.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -60,14 +61,7 @@ const form = (page, action, bank = "ziraat") => page.locator("form[data-bank-for
   .filter({ has: page.locator(`input[name="accountId"][value="bank-${bank}-personal"]`) });
 async function navigateToBanks(page) {
   if (await page.locator("[data-bank-accounts]").isVisible().catch(() => false)) return;
-  const target = page.locator('.side-nav [data-view="banks"]').first();
-  if (!await target.isVisible()) {
-    const toggle = page.locator(".side-nav .nav-more");
-    if (await toggle.isVisible()) await toggle.click();
-    for (const parent of await target.locator("xpath=ancestor::details").all()) {
-      if (await parent.getAttribute("open") === null) await parent.locator(":scope > summary").click();
-    }
-  }
+  const target = await revealTcNavigation(page, "banks");
   await target.focus();
   await target.press("Enter");
   await page.locator("[data-bank-accounts]").waitFor({ state: "visible" });
