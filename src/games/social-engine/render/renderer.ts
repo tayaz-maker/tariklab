@@ -5,6 +5,7 @@ import { calledBy } from "../core/name.ts";
 import { allHere } from "../core/late.ts";
 import { extrasAt, outAt } from "../world/fairs.ts";
 import { kareliler, soforOf } from "../sim/dama.ts";
+import { bagirir } from "../sim/sokak.ts";
 import { gorusNow } from "../sim/gorus.ts";
 import { gozler, lantern, lanternInk, laidOut, quayside, strung } from "./feast.ts";
 import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
@@ -1736,6 +1737,24 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       if (n && !n.hidden && shown(n.x, n.y)) {
         busy.add(n.id);
         bubble(n.x, n.y, list[Math.floor(hash(word.m, hashStr(n.id), 3) * list.length)].replace("{w}", what.replace(/ \(.*/, "")), Math.min(1, age / 200, (2600 - age) / 400));
+      }
+    }
+    // a word thrown across the pavement: first one's own, then what comes back; and what is shouted by whoever runs
+    const soz = w.soz;
+    if (soz && allHere()) {
+      const age = (w.tick - soz.t) / TPM,
+        n = w.npcs.find((q) => q.id === soz.kim);
+      if (age < 2.3 && f.showPlayer) bubble(...f.at("player", w.player.x, w.player.y), soz.ben, Math.min(1, age * 6, (2.3 - age) * 4));
+      if (n && !n.hidden && age > 0.9 && age < 3.6) {
+        busy.add(n.id);
+        bubble(n.x, n.y, soz.o, Math.min(1, (age - 0.9) * 6, (3.6 - age) * 4));
+      }
+    }
+    if (w.kacis && allHere() && w.tick - w.kacis.t < 3.4 * TPM) for (const n of w.npcs) {
+      const cry = n.hidden ? "" : bagirir(w, n);
+      if (cry && shown(n.x, n.y)) {
+        busy.add(n.id);
+        bubble(n.x, n.y, cry, Math.min(1, (3.4 - (w.tick - w.kacis.t) / TPM) * 3));
       }
     }
     for (const ch of w.chats) busy.add(ch.a).add(ch.b);

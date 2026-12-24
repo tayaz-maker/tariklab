@@ -67,6 +67,7 @@ import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, learnPerk, levelNeed, perk
 import { esc } from "./esc.ts";
 import { paperPage, posta, postaPress } from "./fame.ts";
 import { raf, rafPage, waveRow } from "./quarter.ts";
+import { sozBas, sozCiz, sozTus } from "./soz.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 /** The same, with the die drawn as this game draws it and not as the device would. */
@@ -914,6 +915,7 @@ function hud(w: World, now: number): void {
   const teach = !p.done.adim && !p.routine.on && !c && !w.convo && !panel && !p.sleepUntil && !w.fight && $("toast").hidden;
   $("coach").hidden = !teach;
   $("coach-text").textContent = touching() ? "Çubuğu it, yürü" : "Yürü";
+  if (allHere()) sozCiz(w, $("soz"), now, teach || !!c || p.routine.on || !!w.convo || !!panel || !!w.fight || p.sleepUntil > 0 || !!w.over);
   $("stick").classList.toggle("teach", teach);
   const pr = $("prompt"),
     busy = !!w.convo || !!panel || p.sleepUntil > 0;
@@ -1719,6 +1721,7 @@ function openPanel(name: string, tab = "goals"): void {
   } else if (name === "help") {
     el.innerHTML = `<div class="sheet card"><h2>Nasıl oynanır</h2>
       <h3>Hareket</h3><p><b>WASD</b> ya da ok tuşlarıyla yürü, <b>Shift</b> ile koş. Telefonda sol alttaki çubukla yürürsün; sonuna kadar itersen koşar. Yere, bir insana ya da bir dükkâna dokunursan karakterin oraya kendisi gider.</p>
+      <h3>Sokakta söz</h3><p>Açıkta biri dört adım yakınındaysa küçük bir düğme çıkar (bilgisayarda <b>Q</b>): selam ver, laf at. Selam günde bir işe yarar, laf dostunu güldürür, ötekini kırar; bazısı üstüne yürür. İki kişi bağrışıyorsa ya da birini sen kırdıysan <b>Yatıştır</b> çıkar. Üstünde bıçak ya da silah varsa onu göstermek de bir sözdür: sokak iki dakikada boşalır, gören polis beklemez.</p>
       <h3>Sıradaki iş</h3><p>Sol üstteki kart ne yapacağını söyler; yerdeki sarı ışıklar, sarı ok ve haritadaki işaret yerini gösterir. Karta dokun ya da <b>G</b>'ye bas: karakterin oraya yürür. Konuşurken sarı düğme o işi ilerletir. İşaretleri Mola menüsünden kapatabilirsin.</p>
       <h3>Telefon</h3><p><b>T</b> ile açılır. Selamlaştığın insanlardan numara istersin; sonra arar, nerede olduklarını sorar, çaya çağırırsın. Verdiğin sözü tut: karşındaki gerçekten gidip bekler. <b>İş Kapısı</b>'na gün boyu iş düşer: yakın paketler yürüyerek, kurye işleri tekerlekle, nakliye arabayla. <b>Bankam</b>'dan kira gönderilir.</p>
       <h3>Elden</h3><p>Telefondaki <b>Elden</b>, komşuların elden çıkardıkları. Beğendiğine <b>Git, gör</b> de: sokaktaysa yanına, evdeyse zilini çalmaya gidersin. İyice bak, kusurunu bul, pazarlığını yap. Evde onar, ilana koy; alıcı mesaj atar, söz verdiğini götürürsün. Kusurunu saklarsan duyulur. Salı pazarında örtü de serebilirsin.</p>
@@ -2177,6 +2180,14 @@ $("horn").addEventListener("pointerdown", (e) => {
   e.preventDefault();
   if (world) honk(world);
 });
+/** What a word brought back, if it was for the player's own eyes. */
+const sozDedi = (w: World, said: string): void => void (said && (w.toast = { text: said, tick: w.tick }));
+$("soz").addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>("[data-s]"),
+    w = ready();
+  b?.blur();
+  if (b && w) sozDedi(w, sozBas(w, b.dataset.s!, performance.now()));
+});
 $("ping").addEventListener("click", () => {
   if (!ready()) return;
   pingUntil = 0;
@@ -2243,6 +2254,13 @@ document.addEventListener("keydown", (e) => {
   if (allHere() && yuzlesiyor()) {
     if (yuzlesKey(e.code)) e.preventDefault();
     return;
+  }
+  if (allHere() && !panel && !w.convo && !e.repeat) {
+    const said = sozTus(w, e.code, e.key, performance.now());
+    if (said !== null) {
+      e.preventDefault();
+      return sozDedi(w, said);
+    }
   }
   if (e.code === "Escape") {
     e.preventDefault();

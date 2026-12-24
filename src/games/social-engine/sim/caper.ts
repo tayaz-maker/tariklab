@@ -20,6 +20,7 @@ import { rumour } from "./gossip.ts";
 import { remember } from "./memory.ts";
 import { say, visible } from "./npc.ts";
 import { train } from "./rpg.ts";
+import { panik } from "./sokak.ts";
 import { bump } from "./stats.ts";
 import { chanceOf } from "./story.ts";
 import { armed, has, hold } from "./vice.ts";
@@ -367,6 +368,7 @@ function outOfShop(w: World, c: NonNullable<Capers["now"]>, said: string, bolt: 
     n.rel.player = clamp((n.rel.player ?? 0) - 80, -100, 100);
     rumour(w, "gasp", "sen", `${genitive(n.title)} dükkânını güpegündüz soyan ${p.name} diyorlar.`, seen >= 3 ? -10 : -6);
     record(w, "gasp", clamp(0.42 + seen * 0.09, 0.3, 0.95), 30);
+    panik(w, p.x, p.y, 9, n.id);
     bump(p, "itibar", -9);
     bump(p, "maneviyat", -3);
     p.law.racon = clamp(p.law.racon + 3.5, 0, 100);

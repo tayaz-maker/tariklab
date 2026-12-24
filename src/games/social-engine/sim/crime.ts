@@ -12,6 +12,7 @@ import { rint, rnd, rnd2 } from "../core/rng.ts";
 import { bump } from "./stats.ts";
 import { DRUGS, STUFF, armed, has, hold } from "./vice.ts";
 import { say, visible } from "./npc.ts";
+import { panik } from "./sokak.ts";
 import { VENUES, isOpenAt, venueAt, isHome, homeOfTier, isShopRoom } from "../world/map.ts";
 import type { View } from "./finance.ts";
 import { mettle, startFight } from "./fight.ts";
@@ -222,6 +223,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
     record(w, "gasp", seen || !night ? 0.9 : 0.55, seen || !night ? 34 : 20);
     p.money = r2(p.money + got);
     say(w, m, `${n.title} ${night ? "gece karanlığında" : "güpegündüz"} soyulmuş. Karakola gitmiş.`);
+    if (allHere()) panik(w, p.x, p.y, 8);
     return `${n.title} titreyerek cebindekileri uzattı: ${tl(got)}. Koşarak uzaklaştı; polise gidecek.`;
   }
   if (id === "kasa") return holdUp(w, n);

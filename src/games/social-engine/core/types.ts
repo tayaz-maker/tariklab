@@ -1221,6 +1221,9 @@ export type World = {
   kor?: Record<string, number>;
   /** The yellow car that has been called, if one has; and the four mopeds that are hired out by the minute (sim/dama.ts). */
   taksi?: Taksi;
+  /** A word that has just been thrown across the pavement and what came back; and where everybody has run from, and when (sim/sokak.ts). */
+  soz?: { t: number; ben: string; kim: string; o: string };
+  kacis?: { t: number; x: number; y: number };
   kareli?: { id: number; x: number; y: number; a: number; var: 0 | 1; c?: number }[];
   /** The second stream of dice: whatever came with the telephone rolls here, so that the street's own days fall as they did. */
   rng2: number;

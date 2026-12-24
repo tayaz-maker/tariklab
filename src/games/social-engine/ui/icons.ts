@@ -25,6 +25,16 @@ const DRAW: Record<string, (g: Pix) => void> = {
   kibrit: (g) => {
     g.r(2, 8, 9, 6, C.red).r(2, 8, 9, 1, lt(C.red)).r(4, 10, 5, 2, C.cream).r(2, 13, 9, 1, C.brown).l(8, 9, 12, 5, C.cream).r(12, 2, 2, 4, C.gold).r(12, 1, 1, 2, C.pink).r(11, 3, 1, 2, C.gold).r(13, 3, 1, 1, C.cream);
   },
+  // a word on its way
+  laf: (g) => {
+    g.r(1, 2, 11, 8, C.cream).r(2, 1, 9, 10, C.cream).r(3, 11, 3, 1, C.cream).r(3, 12, 1, 1, C.cream);
+    g.r(6, 3, 1, 4, C.pink).r(6, 8, 1, 1, C.pink).r(13, 3, 2, 1, C.gold).r(13, 6, 3, 1, C.gold).r(13, 9, 2, 1, C.gold);
+  },
+  // what is under a jacket
+  bel: (g) => {
+    g.r(2, 2, 3, 12, C.blue).r(11, 2, 3, 12, C.blue).r(4, 2, 1, 12, dk(C.blue)).r(11, 2, 1, 12, dk(C.blue)).r(5, 2, 6, 7, C.cream).r(4, 9, 8, 2, C.brown).r(5, 11, 6, 3, C.ink);
+    g.r(7, 9, 2, 2, C.gold).r(9, 5, 2, 4, C.grey).r(9, 5, 2, 1, C.ink);
+  },
   kulak: (g) => {
     g.r(5, 2, 6, 1, C.skin).r(4, 3, 8, 6, C.skin).r(5, 9, 6, 2, C.skin).r(5, 11, 4, 3, C.skin).r(6, 4, 4, 1, dk(C.skin)).r(9, 5, 1, 3, dk(C.skin)).r(7, 7, 2, 2, dk(C.skin)).r(6, 10, 1, 2, dk(C.skin)).r(13, 4, 1, 4, C.cyan).r(14, 3, 1, 6, C.cyan);
   },
