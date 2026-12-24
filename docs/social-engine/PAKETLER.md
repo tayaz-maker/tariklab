@@ -423,6 +423,43 @@ kararlar, hepsi **[Öneri]**:
 - **Yılın hikâyesi** en çok sekiz cümledir; o yıl mahallede olan (ölüm, düğün, bebek) artık telefona alınan numaranın arkasında kalıp kesilmez.
 - Salgın, deprem, seçim, gerçek kişi ve kurum adı yoktur.
 
+**D6b Faturalar: yapıldı, canlıda (24 Aralık 2026, PR #531).** Aşağıdaki "Faturalar", "Kredi kartı", "Kripto" ve "Abonelik ve birikim" böyle çalışır; kodun notları HANDOFF.md "D6b" bölümündedir.
+Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Üç kâğıt:** elektrik ayın 8'inde, su 14'ünde, internet 20'sinde gelir; on iki gün süre vardır. Elektriği evdeki eşya ve kişi sayısı, suyu kişi sayısı yazar; uzakta geçen gün az yazar. Fiyat
+  kendi yılının fiyatıdır (kaynaklar sayfanın sonunda). **Doğalgaz yok:** ev sobalı, kömür kendi hesabında durur.
+- **Banka öder** (otomatik talimat baştan açıktır) ya da kapatılır, kendin ödersin. Günü geçene yüzde iki biner; yirmi gün sonra kesilir: elektriksiz evde mum yanar, dolap bozar, makine ve bilgisayar
+  çalışmaz; susuz evde yemek ve çamaşır olmaz. Ödeyince aynı gün açılır, açma ücreti vardır. Eski evin borcu yeni evi karartmaz, hesaptan çekilir.
+- **Ev interneti** (₺65, hızlısı ₺95) yirmi dört ay söz ister; erken çıkana kalan ay başına ₺9 cayma. Evden iş ve dizi internet ister; telefonun paketi idare eder, yavaştır. Eski kayıtta evinde
+  bilgisayar olana hat hazır gelir, sözü yoktur.
+- **Üyelikler:** Perde (dizi), Kulak (müzik), Bulut (fotoğraf), Sandık (ayın kutusu). İlk ay bedava, sonrası sessizce çekilir; açılmayan üyelik iki ayda bir kendini hatırlatır. Çıkarken üç kere sorarlar.
+- **Kredi kartı:** maaşı, emekli aylığı ya da işleyen dükkânı olana; limit ilk yıl iki, sonra dört aylık gelir. Ekstre ayın 24'ünde, on iki gün süre, asgarisi yüzde otuz. Faiz o yarıyılın resmî tavanıdır.
+  Kart ya yalnız para yetmeyince ya her şeyde kullanılır, ya da çekmecede durur. Karttan nakit çıkar, pahalıdır. İki ekstre üst üste hiç ödenmezse kart kapanır, üçüncüde borç icraya gider (`finance.ts`).
+  Kartla kart ödenmez, kumar oynanmaz, birine borç verilmez.
+- **Bir ayın hesabı:** Bankam'da kendiliğinden gelen ve giden yan yana; altında kalan.
+- **Birikim:** artan para için bir kural (dursun, vadeli, altın, dolar; iki aylık geçim hep hesapta kalır). **Bireysel emeklilik:** işyeri başlatır (iki ay içinde çıkılır) ya da kendin; devlet payı 2017–2021
+  yüzde 25, 2022–2025 yüzde 30, 2026'dan sonra yüzde 20; hak ediş üç, altı ve on yılda, tamamı elli altı yaşında.
+- **Altın günü:** on kişi, ayda bir çeyrek, sırası gelen dokuzunu alır. Gün gün evinde oturulur, sıra sana gelince sende. Sırasını alıp kaçana mahalle bir ad takar.
+- **Mangır** (kripto, adı kurgu): Kasım 2017'de bankanın uygulamasında belirir; dolar fiyatı o yılların gerçek inişi ve çıkışıdır, sonrası oyunundur. 22 Nisan 2021'e denk gelen sabah borsası açılmaz:
+  içinde kalan gider, cihaza alan kurtulur; önceki haftalarda üç kişi uyarır.
+- **"Seneye geç"** bu hesapların hepsini beş dakikalık adımlarla da işler; altın günü daveti küçük işlerden sayılır, "sessiz" diyene sorulmaz.
+
+**D6c Takvim: yapıldı, canlıda (24 Aralık 2026, PR #532).** Aşağıdaki "Takvim", "Yıllık hedef ve yıl sonu hesabı" ve "Mahalle şenliği" böyle çalışır; kodun notları HANDOFF.md "D6c" bölümündedir.
+Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Günler gerçek takvimin günleridir** (2017–2027 açıklanan tarihler; sonrası ayın hesabıyla): yılın son akşamı ve bileti, Ramazan (iftar, uzun masa, davulcu, fitre), arife, iki bayram, 23 Nisan, 19 Mayıs,
+  30 Ağustos, 29 Ekim, 10 Kasım, Hıdırellez, aşure, 14 Şubat (biri varsa), Anneler Günü (annen varsa), kendi doğum günün, sevdiğin komşuların doğum günü.
+- **Her birinde yapılacak bir şey vardır:** bir soru, iki ile dört cevap, biri hep bedava. Aynı gün iki ayrı ağızdan anlatılır, art arda iki yıl aynı söz gelmez. Bekâra başka, evliye, çocukluya başka sorulur.
+- **Oruç bir kez sorulur, oyuncunun kararıdır:** hepsi, cumaları ve hafta sonu, ya da hayır. Tutan sahurda dolaptan yer, akşama kadar yemez; düzeni de buna uyar. Tutmayan iftara yine çağrılır. Hiçbir cevabın
+  cezası yoktur.
+- **Beş inancın her birinin kendi akşamı vardır** (yaratırken seçilen): Ramazan, Muharrem (on iki gün), Noel ve suya haç, Roş Aşana; inanmayan hepsine komşu olarak çağrılır.
+- **Sokakta görünür:** uzun iftar masası, 23 Nisan sahnesi, şenlik tezgâhları, ışıklı çam, bayraklar, ampuller, kâğıt fenerler; komşular gelip oturur, bakar, yürür. 29 Ekim akşamı fener alayı. 10 Kasım'da
+  dokuzu beş geçe siren çalar, iki dakika kimse adım atmaz.
+- **Çarşı Şenliği** temmuzun ilk cumartesisidir (bayrama denk gelirse bir sonraki): tezgâh aç, çuval yarışı, kısır yarışması, halat, tavla, uzun masa. Dargın olduğun da o masadadır.
+- **Resmî tatil:** bürolar, belediye, depo ve okul kapalıdır; fırında, lokantada, eczanede çalışan o günün parasını iki kere alır.
+- **Yılın defteri:** ocağın ilk günlerinde bir ya da iki hedef yazılır (para, iş, terfi, ev, dost, borç, beden, okul, karakolsuz yıl, yalnız kalmamak, beş komşu; ya da "hiçbir şey"). Defter › Hedefler'de
+  durur, son gün hesabı görülür: baştaki ve sondaki varlık, maaş, yeni yüzler, tutan ve tutmayan. O gün orada olmayanın yılı da deftere geçer.
+- **Bilet** çeyrek ₺15, tam ₺60 (gerçek fiyatı); beşte biri amorti. Uzun vadede kaybettirir, böyle olması bilerek.
+- **"Sessiz" listesine "Bayramlar, özel günler" eklendi.** "Seneye geç"te oruç geçen yılki gibi kalır, yıl sonu hesabı kendiliğinden kapanır; yalnız yılın neye ayrılacağı sorulur.
+
 **Oyuncu ne yaşar.** 1 Ocak sabahı gazetede yeni asgari ücret. Şükran Hanım kirayı konuşmaya gelir. 2021'de çay beş lira olmuştur ve
 herkes bunu konuşur.
 
@@ -449,11 +486,17 @@ herkes bunu konuşur.
 
 **Kanıt:** 2017–2025 her yılın sepeti katsayı tablosuna ±%3 uyar; ücretli karakterin alım gücü hiçbir yılda ölü sınırın altına inmez;
 9 yıllık 30 hayat takılmadan akar; eski kayıt kendi yılının fiyatıyla açılır.
+**Sonuç (D6c):** Bir yılda otuz iki kadar gün bir şey soruyor; her birinde bedava bir cevap var. Hep sakin cevabı verenin takvime yılda ₺357'si gidiyor, morali toplam 152, komşularıyla arası 265 puan iyileşiyor. Hep ilk cevabı veren ₺1.220 harcıyor (şenlikte ₺87 kazanıyor); hep geçiştiren ₺7, ama yılın sonunda bir kapısı eksik. Oruç tutan aç kalmıyor: sahurda evde yiyor, akşam top atılınca sofraya oturuyor. Kimse bir günün hesabı yüzünden yarı yolda kalmıyor; 'seneye geç' bütün bunları tek satırda söylüyor.
+**Sonuç (D6b):** Tek başına oturanın elektriği ile suyu 2017'de ayda ₺42, dört eşyalı üç kişilik evin üç faturası ₺169; 2025'te ₺332 ve ₺1.548. Ödemeyen otuz ikinci günde karanlıkta kalıyor, ödediği gün ışık geliyor. Bir yıl yalnız asgarisi ödenen bin liralık kart borcu 2017'de ₺1.053'e, 2024'te ₺1.130'a kapanıyor. Mangır alıp hemen satan komisyonunu kaybediyor; elinde tutan o yılların gerçek inişini ve çıkışını yaşıyor, borsada bırakan 2021 nisanında hepsini yitiriyor. Bir yılı yaşayan ile "seneye geç" diyen aynı faturaları ödüyor.
 **Sonuç (D6a):** 2017–2025 yıl ortalamaları çizelgeye yüzde üç içinde uyuyor. Asgari ücretin alım gücü en kötü ayında (Aralık 2018) 2017'nin yüzde 89'u, en iyi yılında bir buçuk katı. Dokuz yıllık 32 hayat (günlük iş, maaş, esnaf, aile; sekizer tohum) takılmadan bitti. 2017'nin ilk dört ayı dokuz ayrı geçim yolunda kuruşu kuruşuna eskisi gibi (BALANCE.md, "Yıllar").
 
 ---
 
 ## D7 Suçun devamı
+
+**Üç parça, her biri ayrı PR ve yayın [Öneri]:** D7a **araç ve kaçış** (kovalamaca, saklanmak, boya ve plaka, parçacı, modifiye, garaj, araç buluşması) → D7b **iş ve iz** (hazırlıklı büyük iş, gündüz soygunu,
+tanık, komiserle hat, cezaevinde günler, kara para, rehinci ve tefeci, karaborsa) → D7c **örgüt ve insan** (unvan ve tören, girme ve ayrılma, adamın hayatı, ekip düzeni, rakiple masa, husumet, kapıya gelen
+rica, arkadaşını yanına almak). Kaçış önce gelir: büyük işin son adımı odur.
 
 18+ sınırları HANDOFF 1. bölümdekiyle aynıdır: yöntem öğretilmez, madde dozu ve temin yolu yazılmaz, suç hep bedellidir.
 
@@ -674,3 +717,10 @@ Oyundaki sayı buradan gelir. Yeni sayı kaynağıyla eklenir, akıldan yazılma
 | Kira tavanı, ay ay | 2018 üretici, 2019'dan sonra tüketici fiyatları; %25 dönemi | [Hukuki Haber, tablo](https://www.hukukihaber.net/aralik-ayi-kira-artis-orani-yuzde-5851-oldu) |
 | Dolar, avro, politika faizi | Yıl ortalamaları ve yıl sonları, 2017–2025 | [Hazine, temel ekonomik göstergeler](https://ms.hmb.gov.tr/uploads/2026/01/temelekonomikgostergeler-58570852c68efb27.pdf); 2020–2021 ay ay [2021 sayısı](https://ms.hmb.gov.tr/uploads/2021/12/temelekonomikgostergeler.pdf). 2018, 2019, 2022, 2023'ün aylara dağılımı yaklaşıktır; yıl ortalamaları resmîdir |
 | Konut fiyatları | Aralık 2018 yıllık +%5,4; 2021 endeksi 247,2; 2022 662,5; 2023 1163,2 (2017=100); 2024 +%29,4; 2025 +%29,0. 2019–2020'nin arası bu ikisinden bölünmüştür | TCMB, [2018](https://www.alomaliye.com/2019/02/19/aralik-2018-konut-fiyat-endeksi/), [2021](https://www.ekonomist.com.tr/emlak/konut-fiyat-artisinda-yeni-rekor-29384), [2022](https://www.alomaliye.com/2023/02/16/konut-fiyat-endeksi-kfe-aralik-2022/), [2023](https://www.alomaliye.com/2024/02/16/konut-fiyat-endeksi-kfe-aralik-2023/) |
+| Elektrik, konut | 230 kWh'lik yıllık ve aylık faturadan kWh: 2017 ₺1.136,62 (yıl), Ocak 2021 ₺183,11, Ocak 2022 ₺370,80, Ocak 2023 ₺435 (ay) | [EMO çizelgesi](https://eski.emo.org.tr/ekler/c41c1b1ed506368_ek.pdf); Nisan 2025 ₺476,6 → ₺595,8 [BirGün](https://www.birgun.net/haber/dagitim-sirketlerinin-karni-doyacak-dar-gelirliden-sirketlere-bol-zamli-transfer-613020) |
+| Su, konut (İstanbul) | m³: Ocak 2018 ₺4,59 → ₺4,37; Mayıs 2024 ₺23,72 → ₺32,28; 2025 ₺42,37 → ₺46,62. 2019–2023'ün aylara dağılımı yaklaşıktır | [CNN Türk 2018](https://www.cnnturk.com/son-dakika-istanbulda-su-fiyatlarina-indirim-geliyor), [NTV 2024](https://www.ntv.com.tr/ntvpara/istanbulda-suya-zam-yapildi,orUW2OOlkUOX2PNLZV2KMw), [Halk TV 2025](https://halktv.com.tr/ekonomi/istanbulda-suya-zam-geldi-2-938431h) |
+| Kredi kartı azami faizi | Aylık, yarıyıl yarıyıl. Kasım 2020 – Temmuz 2024 resmî dizi; 2019 – 2020 ortası yaklaşık | [TCMB](https://tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Banking+Data/Maximum+Interest+Rates+for+Credit+Cards) |
+| Bireysel emeklilikte devlet payı | %25; Ocak 2022'den %30; 1 Ocak 2026'dan %20. Hak ediş %15 / %35 / %60 / %100 | [Medyascope](https://medyascope.tv/2026/01/07/beste-devlet-katkisi-yuzde-30dan-yuzde-20ye-indi/), [EY sirküler 2026/3](https://www.ey.com/tr_tr/services/tax/sosyal-guvenlikte-gundem/sirkuler/2026/sirkuler-no-3) |
+| Ramazan ve bayramların ilk günleri | 2017–2027 | Diyanet takvimi üzerinden: [2019](https://www.islamveihsan.com/2019-dini-gunler.html/amp), [2020](https://www.internethaber.com/2020-ramazan-ne-zaman-basliyor-diyanet-dini-gunler-takvimi-2065364h.htm), [2022](https://www.cnnturk.com/yasam/bu-yil-ramazan-ayi-ne-zaman-basliyor-diyanet-2022-ramazan-baslangici-hangi-gun-1760119), [2025](https://www.ntv.com.tr/turkiye/galeri-ramazan-ayi-baslangici-2025-ilk-oruc-ne-zaman-tutulacak-ramazan-ayi-ne-zaman-basliyor,SSzxWopbSEWE_XWRtrL6Hg) |
+| Kurban bedeli, fitre | 2017: hisse ₺850, vekâletle yurt dışı ₺600; fitre ₺16 | [CNN Türk](https://cnnturk.com/ekonomi/diyanet-vekaletle-kurban-bedellerini-acikladi-664292), [İslam ve İhsan](https://www.islamveihsan.com/2017-fitre-miktari-ne-kadar.html) |
+| Yılbaşı bileti | 2017 sonu: tam ₺60, çeyrek ₺15 | [Milliyet](https://www.milliyet.com.tr/gundem/2018-milli-piyango-yilbasi-buyuk-ikramiye-tutari-ne-kadar-iste-milli-piyango-bilet-fiyatlari-2580551) |

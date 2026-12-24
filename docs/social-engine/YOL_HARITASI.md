@@ -13,9 +13,10 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (24 Aralık 2026):** **D1–D5 ve D6a bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526): günlük düzen, zaman geçirme, ajanda; on işyeri,
+> **Şu an neredeyiz (24 Aralık 2026):** **D1–D6 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #532): günlük düzen, zaman geçirme, ajanda; on işyeri,
 > maaş, terfi, emeklilik; on okul, askerlik; dükkân; mülk, kiracı, tadilat, evden iş; memleketteki aile, ev arkadaşı, eşin kendi hayatı, düğün; çocuk; yaşlanma, uzun hastalık, "Seneye geç"; ömrün
-> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira. Sıradaki iş **D6b Faturalar** (PAKETLER.md, D6). Yarım kalmış dal yoktur; main'den yeni dal açarak başla.
+> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik. Sıradaki iş **D7a Araç ve kaçış**
+> (PAKETLER.md, D7). Yarım kalmış dal yoktur; main'den yeni dal açarak başla.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
@@ -30,16 +31,18 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | D5c | Yıllar: yaşlanma, uzun hastalık, diş, terapi, "Seneye geç" | **Bitti, canlıda** | 2 var |
 | D5d | Kuşak: ömrün sonu, miras, çocukla devam, komşuların değişmesi | **Bitti, canlıda** | 2 var |
 | D6a | Para: fiyat, maaş ve kira yıldan yıla; 2018 yazı | **Bitti, canlıda** | 3 var |
-| **D6b** | Faturalar, kredi kartı, üyelikler, bireysel emeklilik, altın günü, kripto | **Sırada** | 3 yok |
-| D6c | Takvim: yılbaşı, Ramazan, bayramlar, doğum günleri; yıllık hedef; mahalle şenliği | Başlamadı | 3 yok |
-| D7 | Suçun devamı | Başlamadı | 8 yarım, 10 yok |
+| D6b | Faturalar, kredi kartı, üyelikler, bireysel emeklilik, altın günü, kripto | **Bitti, canlıda** | 3 var |
+| D6c | Takvim: yılbaşı, Ramazan, bayramlar, doğum günleri; yıllık hedef; mahalle şenliği | **Bitti, canlıda** | 3 var |
+| **D7a** | Araç ve kaçış: kovalamaca, boya ve plaka, parçacı, modifiye, buluşma | **Sırada** | 3 yok |
+| D7b | İş ve iz: büyük iş, gündüz soygunu, tanık, komiser, cezaevi, kara para, karaborsa | Başlamadı | 2 yarım, 5 yok |
+| D7c | Örgüt ve insan: unvan, adamlar, ekip düzeni, rakip, husumet, rica, yanına almak | Başlamadı | 6 yarım, 2 yok |
 | D8 | D8a Bağımlılık (ADDICTED), D8b Çevre ve ün | Başlamadı | 8 yarım, 13 yok |
 | D9 | Beden ve boş zaman | Başlamadı | 4 yarım, 10 yok |
 | D10 | "Daramcık tamam" kapısı | Başlamadı | |
 | W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
 | W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | 1 yok |
 
-**Sayıyla:** listedeki 145 mekaniğin 80'i çalışıyor, 20'si yarım, 45'i yok. 24 Aralık'taki taramada listeye 46 satır eklendi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** listedeki 145 mekaniğin 86'sı çalışıyor, 20'si yarım, 39'u yok. 24 Aralık'taki taramada listeye 46 satır eklendi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -114,7 +117,7 @@ taramasında izi çıkmadı demektir; işe başlarken bir kez daha doğrula.
 | Sağlık | Kısmen | Hastane, eczane, grip, soğuk | Sağlık güvencesi, uzun hastalık, yaşlanmanın etkisi |
 | Mahalle siyaseti | Kısmen | Muhtar, dernek, nüfuz | Muhtarlık seçimi |
 | Hayvan | Kısmen | Sokak kedileri | Sahiplenmek |
-| Yıllar ve enflasyon | Var | `core/prices.ts`, `sim/prices.ts`: fiyat, asgari ücret, tabela, konut; duran paranın erimesi. `dues.ts`: kiranın yılı, dava, 2018 yazı | Fatura ve kart D6b, takvim D6c |
+| Yıllar ve enflasyon | Var | `core/prices.ts`, `sim/prices.ts`: fiyat, asgari ücret, tabela, konut; duran paranın erimesi. `dues.ts`: kiranın yılı, dava, 2018 yazı. `bills.ts`, `card.ts`, `nest.ts`: fatura, kart, birikim. `days.ts`: takvim, yılın hedefi, şenlik | |
 | Zamanı ilerletme | Var | `routine.ts` günlük düzen, `pass.ts` geçirme ve durma, `diary.ts` hikâye, `ui/time.ts` ekran; işi olanın günü mesaiye göre kurulur | |
 | Ajanda ve söz | Var | `agenda.ts`: söz, saat önerme, erteleme, iptal, gelmeme, çakışma uyarısı | Birlikte dışarı çıkma (D9) |
 | Dünya | Kısmen | Tek harita, üç mahalle | Başka ilçe ve şehir yok |
@@ -173,7 +176,7 @@ Her paket bir ya da iki PR'dır ve canlıya çıkar. **Ayrıntılı plan [PAKETL
 | **D3 Eğitim ve askerlik** ✓ | Açık lise, meslek kursu, üniversite; ders, sınav, diploma, harç. Askerlik: yoklama, tecil, sevk, dönüş | Diploma gerçekten iş açar; askerlik kariyeri, aşkı ve borcu etkiler; yaş ve cinsiyete göre mantıklı |
 | **D4 Esnaflık** ✓ | Dükkân haritada bir kapıdır: içine girilir, mal alınır, fiyat konur, eleman tutulur, komşular gerçekten alışveriş eder, zabıta gelir. Satılık mallar da haritadaki yerine kavuşur | Dükkânın cirosu gelen müşteriden çıkar; bırakılan dükkân batar; iki basışlık para döngüsü yok |
 | **D5 Aile ve kuşak** ✓ | Anne baba ve memleket, çocuğun büyümesi, okulu, huyu; yaşlanma; hayat bitince yetişkin çocukla devam | Üç kuşak art arda oynanır; miras, borç ve itibar mantıklı devrolur |
-| **D6 Yıllar** (D6a ✓) | Ücret, kira, fatura ve fiyat yıldan yıla artar; asgari ücret ve zam ayı; yılbaşı ve bayram | 2017–2025 fiyat düzeyi 7. bölümdeki tabloya uyar; hiçbir fiyat elle iki yerde yazılmaz |
+| **D6 Yıllar** ✓ | Ücret, kira, fatura ve fiyat yıldan yıla artar; asgari ücret ve zam ayı; yılbaşı ve bayram | 2017–2025 fiyat düzeyi 7. bölümdeki tabloya uyar; hiçbir fiyat elle iki yerde yazılmaz |
 | **D7 Suçun devamı** | Hazırlıklı büyük iş (keşif, ekip, alet, kaçış), araçla kovalamaca, cezaevinde yaşanan günler | Suç hızlı ama bedelli kalır; 18+ sınırları aynı |
 | **D8 Çevre ve ün** | Sosyal akış ve ün, sır ve iyilik borcu, ev partisi, hayvan sahiplenme, bağımlılığın iç sesi ve temiz günler, muhtarlık seçimi | Her biri en az iki başka sistemi değiştirir |
 | **D9 Beden ve boş zaman** | Spor salonu, bedenin görünüşe yansıması, hobiler, birlikte dışarı çıkma, oyunlar ve turnuvalar | Hiçbiri yalnız menü değil: yeri, süresi, bedeli ve getirisi var |
@@ -391,32 +394,32 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Diş, kontrol muayenesi, terapi | TC SIM | **Var** | D5c |
 | Komşuların evlenmesi, taşınması, ölmesi, yerine yenisinin gelmesi | Boardworld, Sims | **Var** | D5d |
 | Yıllık zam, asgari ücret, fiyat artışı | TC SIM | **Var** | D6a |
-| Elektrik, su, internet faturası; kredi kartı | TC SIM | Yok | D6b |
-| Bayram, Ramazan, yılbaşı, doğum günü, düğün, cenaze | Türkiye | Yok | D6c |
-| Kripto (dönemi gelince) | TC SIM | Yok | D6b |
+| Elektrik, su, internet faturası; kredi kartı | TC SIM | **Var** | D6b |
+| Bayram, Ramazan, yılbaşı, doğum günü, düğün, cenaze | Türkiye | **Var** | D6c |
+| Kripto (dönemi gelince) | TC SIM | **Var** | D6b |
 | Kira sözleşmesi, zam görüşmesi, uyuşmazlık, tahliye (iki taraftan) | Boardworld, TC SIM | **Var** | D6a |
-| Abonelikler, bireysel emeklilik, altın günü | TC SIM | Yok | D6b |
-| Yıllık hedef ve yıl sonu hesabı | TC SIM, Boardworld | Yok | D6c |
+| Abonelikler, bireysel emeklilik, altın günü | TC SIM | **Var** | D6b |
+| Yıllık hedef ve yıl sonu hesabı | TC SIM, Boardworld | **Var** | D6c |
 | Dönem olayı: 2018 kur sıçraması | TC SIM | **Var** | D6a |
-| Mahalle şenliği | Sims, GTA 6 | Yok | D6c |
-| Hazırlıklı büyük iş: keşif, yaklaşma, temas, tepki, kaçış, iz; iş sırasında emir | Racon, GTA 6 | Yok | D7 |
-| Araçla kovalamaca, polisten saklanma | GTA 6 | Yok | D7 |
-| Çalıntı aracı boyatma, plaka değiştirme, parçacıya satma | GTA 6 | Yok | D7 |
-| Suç unvanı ve basamak töreni | Racon, GTA 6 | Kısmen (racon puanı) | D7 |
-| Adamın yaralanması, içeri düşmesi, askere gitmesi, izni | Racon | Kısmen | D7 |
-| Rakiple masa, ittifak, bozulan söz | Racon | Kısmen (iki haftalık barış) | D7 |
-| Kara parayı aklama; rehinci ve tefeci | Racon | Yok | D7 |
-| Örgüte girme, yükselme, ayrılıp temiz hayata dönme | Boardworld | Kısmen (Cemo'nun hikâyesi) | D7 |
-| Cezaevinde yaşanan günler | Racon | Yok | D7 |
-| Arkadaşını yanına alıp gezme ve iş yapma | GTA 6 | Yok | D7 |
-| Gündüz dükkân soygunu: kasiyer, müşteri, süre | GTA 6 | Yok (gece kasası var) | D7 |
-| Araç modifiyesi, garaj, araç buluşması | GTA 6 | Yok | D7 |
-| Tanıkla konuşma, korkutma, uzaklaştırma | Racon | Yok (tanık var) | D7 |
-| Ekip düzeni: sağ kol, kâtip, lakap, zam isteği, kıskançlık | Racon | Kısmen (görev ve sadakat) | D7 |
-| Kapıya gelen rica ve dilekçe | Racon | Yok | D7 |
-| Komiserle hat: bilgi, zarf, mesafe | Racon | Kısmen (rüşvet) | D7 |
-| Husumet, peşine düşme, kan bedeli | Racon | Kısmen (rakipler) | D7 |
-| Karaborsa: depo ve sevkiyat | Racon, Boardworld | Kısmen (arka kapı) | D7 |
+| Mahalle şenliği | Sims, GTA 6 | **Var** | D6c |
+| Hazırlıklı büyük iş: keşif, yaklaşma, temas, tepki, kaçış, iz; iş sırasında emir | Racon, GTA 6 | Yok | D7b |
+| Araçla kovalamaca, polisten saklanma | GTA 6 | Yok | D7a |
+| Çalıntı aracı boyatma, plaka değiştirme, parçacıya satma | GTA 6 | Yok | D7a |
+| Suç unvanı ve basamak töreni | Racon, GTA 6 | Kısmen (racon puanı) | D7c |
+| Adamın yaralanması, içeri düşmesi, askere gitmesi, izni | Racon | Kısmen | D7c |
+| Rakiple masa, ittifak, bozulan söz | Racon | Kısmen (iki haftalık barış) | D7c |
+| Kara parayı aklama; rehinci ve tefeci | Racon | Yok | D7b |
+| Örgüte girme, yükselme, ayrılıp temiz hayata dönme | Boardworld | Kısmen (Cemo'nun hikâyesi) | D7c |
+| Cezaevinde yaşanan günler | Racon | Yok | D7b |
+| Arkadaşını yanına alıp gezme ve iş yapma | GTA 6 | Yok | D7c |
+| Gündüz dükkân soygunu: kasiyer, müşteri, süre | GTA 6 | Yok (gece kasası var) | D7b |
+| Araç modifiyesi, garaj, araç buluşması | GTA 6 | Yok | D7a |
+| Tanıkla konuşma, korkutma, uzaklaştırma | Racon | Yok (tanık var) | D7b |
+| Ekip düzeni: sağ kol, kâtip, lakap, zam isteği, kıskançlık | Racon | Kısmen (görev ve sadakat) | D7c |
+| Kapıya gelen rica ve dilekçe | Racon | Yok | D7c |
+| Komiserle hat: bilgi, zarf, mesafe | Racon | Kısmen (rüşvet) | D7b |
+| Husumet, peşine düşme, kan bedeli | Racon | Kısmen (rakipler) | D7c |
+| Karaborsa: depo ve sevkiyat | Racon, Boardworld | Kısmen (arka kapı) | D7b |
 | Sosyal akış, paylaşım, takipçi, canlı yayın, ün | GTA 6, Sanalika | Yok | D8 |
 | Sır, iyilik borcu, söz tutma | TC SIM | Kısmen | D8 |
 | On üç alışkanlığın ayrı ayrı etkisi, ertesi günü ve yoksunluk takvimi | ADDICTED | Kısmen (altısı, tek formülle) | D8 |
@@ -464,6 +467,10 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **24 Aralık 2026:** D6 bitti (D6c, PR #532). Meydana kırk kişilik masa kuruluyor, davulcu bahşişe geliyor, temmuzda sokak trafiğe kapanıyor; trafik zaten bir panelvandı. Ocakta yılın neye ayrılacağı soruluyor.
+  Dokuzu beş geçe sirenle birlikte sokak duruyor; martı da durdu, onu kimse programlamamıştı. Eski kayıtlar yılın defterini ilk sabah kendiliğinden açıyor.
+- **24 Aralık 2026:** D6b bitti (PR #531). Elektrik okunuyor, su yazıyor, internet söz istiyor. Ödemeyen mum yakıyor. Kart cepte, altın günü pazar üçte, Mangır'ı kimse anlatamıyor.
+  Şimdiye kadar bedava yanan ampul de sayaca yazılıyor; ilk yıl ayda kırk lira daha pahalı. Eski kayıtlar sayaçları sıfırda, faturaları bankaya bağlı açılıyor.
 - **24 Aralık 2026:** D6a bitti (PR #526). Çay artık bir buçuk lira değil. Maaş ocakta, kira nisanda konuşuluyor; hesapta duran para eriyor, duvar durduğu yerde pahalanıyor.
   Dokuz yıllık otuz iki hayat takılmadan geçti; çocuk için işini bırakan eş artık işine dönebiliyor. Bundan böyle dala tek seferde gönderiliyor: Cloudflare dakikası bütün siteyle ortak.
 - **24 Aralık 2026:** D5d bitti (PR #525), onunla D5. Hayat bitiyor, sokak bitmiyor: anahtar çocuğunda. Miras masasında üç yol, telefonda memlekete dönen sen, zilde hâlâ eski ad.
