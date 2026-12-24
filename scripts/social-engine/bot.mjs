@@ -18,6 +18,7 @@ import { duesChecks } from "./dues.mjs";
 import { billChecks } from "./bills.mjs";
 import { dayChecks } from "./days.mjs";
 import { chaseChecks } from "./chase.mjs";
+import { caperChecks } from "./caper.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
@@ -415,7 +416,7 @@ try {
   await page.waitForSelector('#panel [data-svc="yankesici"]');
   assert.equal(await page.textContent("#panel h2"), "Karanlık işler");
   assert.match(await page.textContent("#panel .rows"), /temiz/);
-  assert.equal(await page.locator("#panel [data-svc]").count(), 9, "nine things to do, each enabled or saying why not");
+  assert.equal(await page.locator("#panel [data-svc]").count(), 11, "eleven things to do (a till by day and the table of a big job came with D7b), each enabled or saying why not");
   await page.screenshot({ path: join(out, "dark.png") });
   await page.click('#panel [data-a="close"]');
   await page.waitForSelector("#panel", { state: "hidden" });
@@ -746,6 +747,8 @@ try {
   report.checks.days = await dayChecks(browser, base, out);
   // somebody in uniform behind one; the workshop, three doors on the hill, a night on the quay (chase.mjs)
   report.checks.chase = await chaseChecks(browser, base, out);
+  // a job from the kitchen table to the bag on the shoulder, a till in daylight, whoever saw it (caper.mjs)
+  report.checks.caper = await caperChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

@@ -1118,6 +1118,14 @@ body[data-touch] .tezgah { bottom: max(14px, var(--sab)); }
 .mirascilar b { display: block; font-size: 16.5px; font-weight: 800; }
 .mirascilar small { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
 .mirascilar button.primary small { color: #5a3a10; }
+.masa { display: block; width: 100%; aspect-ratio: 176 / 70; image-rendering: pixelated; margin: 2px 0 8px; }
+/* how loud it is, how long it has been, how full the bag */
+.an-cubuk { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 0 0 10px; }
+.an-cubuk span { display: grid; gap: 3px; min-width: 0; }
+.an-cubuk b { font-size: 12.5px; color: var(--muted); }
+.an-cubuk u { background: var(--cyan); }
+.an-cubuk .hot u { background: linear-gradient(180deg, #ffb3bd 0 34%, var(--red) 34%); }
+.an-cubuk .gold u { background: linear-gradient(180deg, #ffe9a8 0 34%, var(--gold) 34%); }
 .an-sahne { position: relative; overflow: hidden; margin: 4px 0 10px; aspect-ratio: 176 / 70; background: var(--hole); }
 /* four pictures cut from one strip, one upon the other, seen in turn */
 .an-sahne i { position: absolute; inset: 0; background-image: var(--kare); background-size: 400% 100%; image-rendering: pixelated; opacity: 0; animation: sahne 1.4s steps(1) infinite; }

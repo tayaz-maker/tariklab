@@ -49,6 +49,8 @@ import { comersMinute } from "./comers.ts";
 import { heirMinute } from "./heir.ts";
 import { allHere } from "../core/late.ts";
 import { childMinute, kidTick } from "./child.ts";
+import { caperMinute } from "./caper.ts";
+import { witnessMinute } from "./witness.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -134,6 +136,8 @@ function minute(w: World): void {
   daysMinute(w, m);
   chaseMinute(w, m);
   garageMinute(w, m);
+  caperMinute(w, m);
+  witnessMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
   comersMinute(w, m);
@@ -174,6 +178,8 @@ export function paperMinute(w: World, m: number): void {
   daysMinute(w, m);
   chaseMinute(w, m);
   garageMinute(w, m);
+  caperMinute(w, m);
+  witnessMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
   comersMinute(w, m);

@@ -7,12 +7,14 @@ import { Pix, blend, dk, hex, lt, type Ink } from "../render/pix.ts";
 import { FH, FW, LADY, faceLook, person, type Dir, type Pose } from "../render/folk.ts";
 import { inLaw, planOf } from "../sim/wedding.ts";
 
-const W = 176,
-  H = 70,
+export const PW = 176;
+export const PH = 70;
+const W = PW,
+  H = PH,
   GROUND = 60;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const kept = new Map<string, string>();
-const keep = (key: string, make: () => HTMLCanvasElement): string => {
+export const keep = (key: string, make: () => HTMLCanvasElement): string => {
   let u = kept.get(key);
   if (!u) {
     if (kept.size > 24) kept.clear();
@@ -167,7 +169,7 @@ function house(g: Pix, kind: string, x: number, t: Hour): void {
     g.r(23, 44, 8, 16, c("#6a4632")).r(158, 43, 8, 17, c("#3a4a5a"));
   }
 }
-const stamp = (c: CanvasRenderingContext2D, look: Look, x: number, feet: number, o: { dir?: Dir; pose?: Pose; step?: number; flip?: boolean } = {}): void => void c.drawImage(person(look, { dir: o.dir ?? 0, pose: o.pose ?? "idle", step: o.step ?? 0 }, o.flip), Math.round(x - FW / 2), feet - FH + 4);
+export const stamp = (c: CanvasRenderingContext2D, look: Look, x: number, feet: number, o: { dir?: Dir; pose?: Pose; step?: number; flip?: boolean } = {}): void => void c.drawImage(person(look, { dir: o.dir ?? 0, pose: o.pose ?? "idle", step: o.step ?? 0 }, o.flip), Math.round(x - FW / 2), feet - FH + 4);
 
 /** The house at home, at this hour, with everybody who is left in front of it. */
 export function homePic(w: World): string {

@@ -35,6 +35,7 @@ import { owedFor, payBill } from "./bills.ts";
 import { payCard, takeCard } from "./card.ts";
 import { stopBes } from "./nest.ts";
 import { showpiece } from "./garage.ts";
+import { lineAnswer } from "./witness.ts";
 import { RIDE } from "../world/garage.ts";
 import { allHere } from "../core/late.ts";
 
@@ -151,6 +152,10 @@ export function answer(w: World, id: number, optId: string): string {
     if (got[2] > 0) bump(p, "sosyallik", 0.2);
     text(w, q.from, got[1], { read: true });
     return "";
+  }
+  if (q.kind === "hat") {
+    close();
+    return lineAnswer(w, q, optId);
   }
   if (q.kind === "cuma") {
     close();

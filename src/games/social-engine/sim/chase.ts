@@ -12,6 +12,7 @@ import { H, T, W, furnished, isOpen, roomAt, tileAt, venueAt } from "../world/ma
 import { AFTER, CAUGHT, GONE, LOOK, WHY } from "../world/chase.ts";
 import { CRIMES, arrest, record } from "./crime.ts";
 import { isRaining, visible } from "./npc.ts";
+import { settle } from "./caper.ts";
 import { fromPurse } from "./estate.ts";
 import { text } from "./phone.ts";
 import { train } from "./rpg.ts";
@@ -375,7 +376,8 @@ function away(w: World, words = ""): void {
   bump(p, "moral", 3);
   p.phone.f.stopped = minuteOf(w); // nobody waves one down again in the next hours
   const l = GONE[rideOf(w) ? "tekerlek" : roomAt(Math.floor(p.x), Math.floor(p.y)) ? "kapi" : "yaya"];
-  w.toast = { text: words || l[Math.floor(rnd2(w) * l.length)], tick: w.tick };
+  const bag = settle(w, true);
+  w.toast = { text: `${words || l[Math.floor(rnd2(w) * l.length)]}${bag ? ` ${bag}` : ""}`, tick: w.tick };
   w.feed.push({ m: minuteOf(w), text: AFTER.kacti[Math.floor(rnd2(w) * AFTER.kacti.length)] });
 }
 /** Up the hill or out along the shore: whoever is not seen going is gone; whoever is has a race on. */
@@ -417,7 +419,8 @@ export function giveUp(w: World, how: "teslim" | "masal" | "dur"): string {
   w.chase = null;
   p.phone.f.yakalandi = 0;
   p.phone.f.stopped = minuteOf(w);
-  const taken = ride?.how === "stolen";
+  const taken = ride?.how === "stolen",
+    bag = settle(w, false);
   if (taken || p.law.heat >= 40 || c?.why === "soygun" || c?.why === "is") {
     if (how !== "dur") record(w, "kacma", lied ? 0.45 : 0.92, 0);
     if (taken) {
@@ -425,7 +428,7 @@ export function giveUp(w: World, how: "teslim" | "masal" | "dur"): string {
       p.cars = p.cars.filter((q) => q !== ride);
       record(w, "arac", 0.95, 0);
     }
-    return arrest(w, how === "dur" ? CAUGHT.durdu : lied ? CAUGHT.inandi : CAUGHT.goz);
+    return arrest(w, `${how === "dur" ? CAUGHT.durdu : lied ? CAUGHT.inandi : CAUGHT.goz}${bag ? ` ${bag}` : ""}`);
   }
   // nothing worse against them than the running itself
   const fine = Math.round(CRIMES.kacma.fine * (how === "dur" ? 0.35 : lied ? 0.5 : 1)),

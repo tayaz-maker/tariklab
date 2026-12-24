@@ -38,6 +38,7 @@ import { kidAct, kidView } from "./child.ts";
 import { attend, callNow, stepAct, stepView, weddingCall } from "./wedding.ts";
 import { calmDay, dayAct, dayView, ownDay } from "./days.ts";
 import { isHoliday } from "../core/season.ts";
+import { caperAct, caperView } from "./caper.ts";
 
 export const emptyCareer = (): Career => ({ job: null, at: null, next: 0, seek: null, exp: {}, days: 0, first: 0, past: [], dole: null, pension: 0, f: {} });
 
@@ -354,13 +355,14 @@ function choose(w: World): Moment {
   return pick2(w, fresh.length ? fresh : list);
 }
 export type WayOut = { id: string; label: string; check?: [Attr, number]; chance?: number; /** It takes one away for days, brings somebody to stay, or costs more than small change: nobody but the player says yes to that. */ far?: boolean };
-export type View = { k: string; title: string; who: Face; text: string; ways: WayOut[] };
+export type View = { k: string; title: string; who: Face; text: string; ways: WayOut[]; /** How far things have gone: what, how much of it, and in which colour. */ bars?: [string, number, string?][] };
 /** What has come up, laid out for whoever has to answer it. */
 export function momentView(w: World): View | null {
   const p = w.player,
     c = p.career,
     at = c.at;
   if (!at) return null;
+  if (at.k === "isbasi") return caperView(w);
   if (at.k === "sinav") return examView(w);
   if (at.k === "asker") return serviceView(w);
   if (at.k === "dukkan") return shopView(w);
@@ -411,11 +413,12 @@ export const ownToAnswer = (at: NonNullable<Career["at"]>): boolean => {
   const l = (at.what ?? "").split(":");
   if (at.k === "para") return at.id === "ihtiyac";
   if (at.k === "takvim") return ownDay(at.id);
+  if (at.k === "isbasi") return true;
   return at.k === "aile" && (at.id === "dugun" || at.id === "sir" || ((at.id === "cocuk" || at.id === "beden" || at.id === "mahalle" || at.id === "son" || at.id === "yas") && (OWN.has(l[0]) || (at.id === "cocuk" && OWN.has(l[1])))));
 };
 export function quietWay(w: World): string {
   const v = momentView(w);
-  return v ? ((v.k === "takvim" ? calmDay(w) : null) ?? (v.ways.find((q) => !q.check && !q.far) ?? v.ways[v.ways.length - 1]).id) : "";
+  return v ? ((v.k === "takvim" ? calmDay(w) : v.k === "isbasi" ? (v.ways.some((q) => q.id === "cik") ? "cik" : null) : null) ?? (v.ways.find((q) => !q.check && !q.far) ?? v.ways[v.ways.length - 1]).id) : "";
 }
 /** The way that suits the player best: a roll that will most likely come off, or else the quiet one. */
 export function bestWay(w: World): string {
@@ -459,6 +462,7 @@ export function momentAct(w: World, id: string): string {
     v = momentView(w),
     o = v?.ways.find((q) => q.id === id);
   if (!at || !v || !o) return "";
+  if (at.k === "isbasi") return caperAct(w, id);
   const ok = !o.check || rnd2(w) < o.chance!;
   if (o.check) train(w, o.check[0], ok ? 6 : 3);
   const cast = o.check ? `🎲 ${ATTR_LABELS[o.check[0]][0]}: ${ok ? "tuttu" : "tutmadı"}. ` : "";

@@ -29,6 +29,7 @@ import { kidDates } from "./child.ts";
 import { visits } from "./clinic.ts";
 import { roofDates } from "./dues.ts";
 import { wheelDates } from "./garage.ts";
+import { caperDates } from "./caper.ts";
 import { allHere } from "../core/late.ts";
 import { billDates } from "./bills.ts";
 import { gunDate } from "./nest.ts";
@@ -294,6 +295,7 @@ export function agenda(w: World, days = 31): Entry[] {
     if (c.how === "rent" && c.until) add(`arac:${c.id}`, c.until, "arac", "Kiralık scooter dönüyor", "rıhtıma bırak");
     if (c.how === "own" && c.tax > m) add(`sigorta:${c.id}`, c.tax, "arac", "Araç sigortası bitiyor", "Araç uygulamasından yenilenir");
   }
+  if (allHere()) for (const q of caperDates(w)) add(q.id, q.m, "gece", q.title, q.note);
   if (allHere()) for (const q of wheelDates(w)) add(q.id, q.m, q.id === "bulusma" ? "yildiz" : "arac", q.title, q.note);
   if (p.licence.st === 1) add("kurs", p.licence.at, "arac", "Sürücü kursu bitiyor", "sonra sınav");
   if (p.law.trial) add("dava", p.law.trial, "polis", "Duruşma", p.law.lawyer === 2 ? "Av. Selim Bey hazır" : p.law.lawyer ? "baro avukatı bakacak" : "avukatın yok", { heavy: true });
