@@ -236,6 +236,7 @@ export function places(w: World): Place[] {
     s("benzin", "Benzinci", "benzin"),
     s("kaporta", "Tulumba Kaporta", "arac"),
     s("garaj", "Han Garajları", "kilit"),
+    ...(w.player.golge?.depo ? [s("sandik", "Köprü altı deposu", "kilit")] : []),
     ...(meetNow(minuteOf(w)) ? [s("bulusma", "Araç buluşması", "yildiz")] : []),
     s("pasaj", "Sahaf Pasajı", "kitap"),
     s("eczane", "Eczane", "saglik"),

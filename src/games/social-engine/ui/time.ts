@@ -72,17 +72,18 @@ function passLeaf(w: World): string {
       return list.length ? `yolda: ${list.slice(0, 2).map((e) => (e.who ? `${e.title} ile söz` : e.title.toLocaleLowerCase("tr"))).join(", ")}${list.length > 2 ? ` ve ${list.length - 2} şey daha` : ""}` : "";
     };
   const left = zaman.left && zaman.left.to > m + 60 ? zaman.left : null,
-    home = p.held === "asker" ? p.service.until : 0;
+    ward = p.held === "cezaevi" || p.held === "tutuklu",
+    home = p.held === "asker" ? p.service.until : ward ? p.sleepUntil : 0;
   return `${p.done.zaman || why ? "" : `<p class="new-day">Artık günlerini kurabilirsin. Karakterin düzenini kendi yaşar; sen istediğin an direksiyona geçersin. Önemli bir şey olunca zaman durur, sana sorar.</p>`}
     ${why ? `<p class="shut">${esc(why)}</p>` : ""}
-    <div class="gecir">${home ? btn("gec:terhis", `${icon("hayat", 2)}<span><b>Terhise geç</b><small>${esc(day(home))}<br>ayda bir şey olur, sana sorulur</small></span>`, "primary") : ""}${left && !home && !why ? btn("gec:kalan", `${icon("ileri", 2)}<span><b>Kaldığın yerden</b><small>${esc(cap(day(left.to)))}, ${clockText(left.to)}'e kadar</small></span>`, "primary") : ""}
+    <div class="gecir">${home ? btn("gec:terhis", `${icon("hayat", 2)}<span><b>${ward ? (p.held === "tutuklu" ? "Duruşmaya geç" : "Tahliyeye geç") : "Terhise geç"}</b><small>${esc(day(home))}<br>${ward ? "günler geçer; bir şey olursa sana sorulur" : "ayda bir şey olur, sana sorulur"}</small></span>`, "primary") : ""}${left && !home && !why ? btn("gec:kalan", `${icon("ileri", 2)}<span><b>Kaldığın yerden</b><small>${esc(cap(day(left.to)))}, ${clockText(left.to)}'e kadar</small></span>`, "primary") : ""}
     ${(["yarin", "hafta", "ay", ...(home ? [] : ["yil"])] as How[]).map((k) => {
       const to = passTo(w, k),
         no = k === "yil" && !why ? yearWhy(w) : "",
         what = k === "yil" ? no || "ilk ayını yaşar, gerisini anlatırlar" : wait(to);
       return btn(`gec:${k}`, `${icon(k === "yarin" ? "uyu" : k === "hafta" ? "ileri" : "takvim", 2)}<span><b>${PASSES[k]} geç</b><small>${esc(k === "yil" ? dateText(to) : day(to))} ${clockText(to)}${what ? `<br>${esc(what)}` : ""}</small></span>`, k === "yarin" && !left && !home ? "primary" : "", why || no ? "disabled" : "");
     }).join("")}</div>
-    ${home ? `<p class="note">Kışlada günü sen kurmazsın. Düzenin, dönünce kaldığın yerden sürer.</p>` : `<h3>Düzenin</h3>${strip(r, todOf(m), myHours(w), mySchool(w))}<p>${esc(cap(says(r, myHours(w), mySchool(w))))}</p>`}
+    ${home ? `<p class="note">${ward ? "Koğuşta günü sayım kurar." : "Kışlada günü sen kurmazsın."} Düzenin, dönünce kaldığın yerden sürer.</p>` : `<h3>Düzenin</h3>${strip(r, todOf(m), myHours(w), mySchool(w))}<p>${esc(cap(says(r, myHours(w), mySchool(w))))}</p>`}
     ${home ? "" : `<div class="menu">${btn("yaprak:duzen", "Düzenimi değiştir")}${btn("canli", r.on ? "Direksiyona geç" : "Karakterim yaşasın, izleyeyim", "", why && !r.on ? "disabled" : "")}</div>`}`;
 }
 
@@ -170,7 +171,7 @@ export function timePress(w: World, code: string): TimeAsk {
   if (verb !== "hangi") zaman.put = "";
   if (verb === "yaprak") zaman.tab = a as typeof zaman.tab;
   else if (verb === "gec") {
-    if (a === "terhis") return { pass: { how: "ay", to: w.player.service.until + 1 } };
+    if (a === "terhis") return { pass: { how: "ay", to: (w.player.held === "asker" ? w.player.service.until : w.player.sleepUntil) + 1 } };
     const how = a === "kalan" ? zaman.left!.how : (a as How);
     return { pass: { how, to: a === "kalan" ? zaman.left!.to : passTo(w, how) } };
   } else if (verb === "canli") return { live: !r.on };
