@@ -734,7 +734,7 @@ body[data-touch] #hud .lvl.has { background: none; color: var(--pink-soft); }
 body[data-touch] #hud .lvl span { display: none; }
 body[data-touch] #hud .lvl::before { content: "Sv"; }
 body[data-touch] .me .row { min-height: 22px; margin-bottom: 20px; }
-body[data-touch] .sleep.ride { inset: 150px 0 auto 0; }
+body[data-touch] .sleep.ride { inset: 150px 0 auto 0; z-index: 1; }
 body[data-touch] .horn { right: calc(136px + var(--sar)); bottom: calc(84px + var(--sab)); }
 body[data-touch] .dash { bottom: calc(202px + var(--sab)); left: auto; right: calc(14px + var(--sar)); transform: none; padding: 0 4px; gap: 6px; }
 body[data-touch] .dash b { min-width: 42px; font-size: 26px; }

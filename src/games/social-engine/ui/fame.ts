@@ -399,6 +399,63 @@ function stopped(w: World, look: Look, name: string, night: boolean): string {
   });
 }
 /** The room the present question is asked in. */
+/** Three columns by five rows to a figure, for a meter. */
+const row = (d: string, y: number): number => ({ "0": [7, 5, 5, 5, 7], "1": [2, 6, 2, 2, 7], "2": [7, 1, 7, 4, 7], "3": [7, 1, 7, 1, 7], "4": [5, 5, 7, 1, 1], "5": [7, 4, 7, 1, 7], "6": [7, 4, 7, 5, 7], "7": [7, 1, 1, 1, 1], "8": [7, 5, 7, 5, 7], "9": [7, 5, 7, 1, 7] })[d]?.[y] ?? 0;
+/** From the back seat of a yellow car: the street coming towards one, a pair of eyes in a mirror, and a meter that does not blink. */
+function cab(w: World, look: Look, name: string, night: boolean): string {
+  const sum = (w.taksi?.ucret ?? 8.75).toFixed(2).replace(".", ""),
+    skin = hex(["#f6d2b0", "#e2b088", "#b98058", "#80543a"][look.skin] ?? "#e2b088");
+  return film(`taksi|${name}|${night}|${sum}`, (g, c, i, hop, put) => {
+    // what there is to be seen through the windscreen: two rows of houses, and the street between them
+    g.r(0, 0, W, 44, hex(night ? "#1a1244" : "#8fd0f0")).r(0, 24, W, 20, hex(night ? "#3a2f63" : "#8a86a0"));
+    if (night) for (let k = 0; k < 14; k++) g.p((k * 37) % W, 5 + ((k * 11) % 12), hex("#cfc4ff"));
+    for (const side of [0, 1]) for (let k = 0; k < 5; k++) {
+      const near = ((k * 10 + i * 3) % 50) / 50,
+        wide = 8 + near * near * 46,
+        high = 7 + near * near * 34,
+        x = side ? 92 + near * near * 72 : 84 - near * near * 72 - wide,
+        ink = hex(["#c0506a", "#d8a048", "#4a94a8", "#8a5ac0", "#6aa05a"][(k + side * 2) % 5]);
+      g.r(Math.round(x), Math.round(27 - high * 0.72), Math.round(wide), Math.round(high), night ? blend(ink, hex("#170d3e"), 0.55) : ink);
+      for (let q = 0; q < 3; q++) g.r(Math.round(x + wide * (0.16 + q * 0.28)), Math.round(27 - high * 0.5), Math.max(1, Math.round(wide * 0.13)), Math.max(1, Math.round(high * 0.2)), hex(night ? ((q + k) % 3 ? "#ffd98a" : "#2a1f63") : "#dff6ff"));
+    }
+    for (let k = 0; k < 4; k++) {
+      const near = ((k * 25 + i * 7) % 100) / 100;
+      g.r(Math.round(88 - near * 1.5), Math.round(27 + near * near * 17), Math.round(1 + near * 3), Math.max(1, Math.round(near * 4)), hex(night ? "#c8bce8" : "#fff6ea"));
+    }
+    // the car round it: a roof, two pillars, a dashboard with a cloth on it
+    g.r(0, 0, W, 5, hex("#3a2c40")).r(0, 5, W, 1, hex("#241a2c"));
+    for (let y = 5; y < 44; y++) g.r(0, y, Math.max(3, 15 - Math.round(y * 0.26)), 1, hex("#3a2c40")).r(W - Math.max(3, 15 - Math.round(y * 0.26)), y, 16, 1, hex("#3a2c40"));
+    g.r(0, 42, W, 28, hex("#2e2236")).r(0, 42, W, 2, hex("#57455f")).r(22, 43, 60, 2, hex("#8a4a5a"));
+    for (let x = 22; x < 82; x += 3) g.p(x, 45, hex("#e0a064"));
+    // the mirror, and whoever looks at one out of it
+    g.r(86, 2, 3, 4, hex("#241a2c")).r(72, 5, 32, 8, hex("#1c1430")).r(73, 6, 30, 6, skin).r(73, 6, 30, 1, blend(skin, hex("#1c1430"), 0.4));
+    if (i !== 3) g.r(80, 8, 4, 2, hex("#ffffff")).r(92, 8, 4, 2, hex("#ffffff")).r(81 + (i % 2), 8, 2, 2, hex("#2a1a1c")).r(93 + (i % 2), 8, 2, 2, hex("#2a1a1c"));
+    else g.r(80, 9, 4, 1, hex("#5a3422")).r(92, 9, 4, 1, hex("#5a3422"));
+    // a blue bead on a string
+    const sway = [0, 1, 0, -1][i];
+    g.l(87, 13, 87 + sway, 20, hex("#fff6ea")).e(87 + sway, 22, 2.4, 2.4, hex("#2f5fd0")).r(87 + sway, 22, 1, 1, hex("#ffffff"));
+    // the meter
+    g.r(76, 47, 30, 12, hex("#0c0716")).r(77, 48, 28, 10, hex("#1c1024")).r(76, 47, 30, 1, hex("#ffc21f"));
+    [...sum].slice(-4).forEach((d, k, all) => {
+      const x0 = 80 + (4 - all.length + k) * 6 + (k >= all.length - 2 ? 2 : 0);
+      for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) if (row(d, y) & (4 >> x)) g.r(x0 + x, 51 + y, 1, 1, hex("#ff4a4a"));
+    });
+    g.p(92, 55, hex("#ff4a4a"));
+    // the wheel, in two hands' reach
+    for (let a = 0; a < 48; a++) g.p(Math.round(46 + Math.cos((a / 48) * Math.PI * 2) * 17), Math.round(56 + Math.sin((a / 48) * Math.PI * 2) * 9), hex("#120c1a"));
+    put();
+    stamp(c, look, 46, 77 - hop(0), { dir: 1, pose: "idle", step: 0 });
+    // the backs of the two seats
+    c.fillStyle = "#4a3a5e";
+    for (const x of [26, 112]) c.fillRect(x, 58, 42, 12);
+    c.fillStyle = "#5f4c78";
+    for (const x of [26, 112]) c.fillRect(x, 58, 42, 2);
+    c.fillStyle = "#4a3a5e";
+    c.fillRect(124, 47, 18, 9);
+    c.fillStyle = "#5f4c78";
+    c.fillRect(124, 47, 18, 1);
+  });
+}
 export function unPic(w: World): string {
   const at = w.player.career.at,
     v = momentView(w);
@@ -412,5 +469,6 @@ export function unPic(w: World): string {
   if (k === "kibrit" || k === "komsu" || k === "agiz" || k === "biliyor") return garden(w, look, v.who.name, night);
   if (k === "duydu") return stopped(w, look, v.who.name, night);
   if (k === "yakalandi") return "";
+  if (k === "taksi") return cab(w, v.who.look, v.who.name, night);
   return landing(w, look, v.who.name, [], night);
 }
