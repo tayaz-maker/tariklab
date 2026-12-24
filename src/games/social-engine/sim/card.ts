@@ -100,7 +100,7 @@ export function advance(w: World, sum: number): string {
   watch.purse?.("kart", sum);
   return `${tl(sum)} çıktı, ${tl(r2(sum * (1 + FEE)))} yazıldı. Makine "başka işlem?" diye sordu, sesi biraz ümitliydi.`;
 }
-export function useCard(w: World, how: Card["how"]): string {
+export function cardWhen(w: World, how: Card["how"]): string {
   const c = w.player.fin.card;
   if (!c) return "";
   c.how = how;

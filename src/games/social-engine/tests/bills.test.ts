@@ -25,7 +25,7 @@ import { answer } from "../sim/phone.ts";
 import { fromPurse } from "../sim/estate.ts";
 import { able, cardRoom, owedOnCard, spend } from "../sim/purse.ts";
 import { billDates, billsMinute, billsOf, breach, dated, dropLine, join, leave, lineAt, monthOf, monthSum, owedFor, payBill, powerADay, powerOn, takeLine, waterADay, waterOn } from "../sim/bills.ts";
-import { advance, cardMinute, cardRate, cashRoom, dropCard, limitFor, payCard, takeCard, useCard } from "../sim/card.ts";
+import { advance, cardMinute, cardRate, cashRoom, dropCard, limitFor, payCard, takeCard, cardWhen } from "../sim/card.ts";
 import { COIN_FELL, COIN_FROM, KEY_PRICE, besWorth, buyCoin, coinOpen, coinUsd, coinWorth, gunView, hostOf, leaveGun, moveCold, nestMinute, sellCoins, startBes, stateShare, stopBes, vested } from "../sim/nest.ts";
 import { BOXES, CARD, CLUBS, COIN, GUN, LEAVE, LINES, POWER, REOPEN, SAID, WATER } from "../world/bills.ts";
 
@@ -293,9 +293,9 @@ test("what is laid on the counter comes out of the purse first and off the card 
   payCard(w, "hepsi");
   assert.equal(owedOnCard(p), 0);
   near(p.fin.bank, 6000 - limit, 0.01);
-  useCard(w, "dur");
+  cardWhen(w, "dur");
   assert.equal(cardRoom(p, "ev"), 0);
-  useCard(w, "hep");
+  cardWhen(w, "hep");
   const own = purse(w);
   assert.equal(spend(p, 80, "yemek"), 0);
   assert.equal(purse(w), own);
@@ -642,7 +642,7 @@ test("saved in the middle of all of it, and opened again; and a life from before
   waged(w);
   takeCard(w);
   spend(p, 700, "eşya");
-  useCard(w, "hep");
+  cardWhen(w, "hep");
   spend(p, 700, "eşya");
   startBes(w, 50);
   join(w, "perde");

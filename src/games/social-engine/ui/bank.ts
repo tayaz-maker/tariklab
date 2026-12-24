@@ -5,7 +5,7 @@ import { DAY, dateText, dayOf, minuteOf } from "../core/time.ts";
 import { even, tl } from "../core/money.ts";
 import { CLUBS, COIN, LEAVE, LINES, NAMES } from "../world/bills.ts";
 import { billsOf, breach, dropLine, join, leave, monthOf, monthSum, owedFor, payBill, takeLine } from "../sim/bills.ts";
-import { advance, cardRate, cashRoom, dropCard, limitFor, payCard, takeCard, useCard } from "../sim/card.ts";
+import { advance, cardRate, cashRoom, dropCard, limitFor, payCard, takeCard, cardWhen } from "../sim/card.ts";
 import { COIN_FELL, COIN_FROM, KEY_PRICE, besWorth, buyCoin, coinOpen, coinPrice, coinUsd, coinWorth, hostOf, leaveGun, moveCold, sellCoins, startBes, stateShare, stopBes, vested } from "../sim/nest.ts";
 import { able, owedOnCard } from "../sim/purse.ts";
 import { sender } from "../sim/phone.ts";
@@ -200,7 +200,7 @@ export function bankPress(w: World, verb: string, a: string): string | null {
   }
   if (verb === "kartal") return takeCard(w);
   if (verb === "kartode") return payCard(w, a as "hepsi" | "asgari" | "borc");
-  if (verb === "kartne") return useCard(w, a as Card["how"]);
+  if (verb === "kartne") return cardWhen(w, a as Card["how"]);
   if (verb === "kartnakit") return advance(w, Number(a));
   if (verb === "kartkes") return dropCard(w);
   if (verb === "artan") {
