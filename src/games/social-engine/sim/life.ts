@@ -1,4 +1,5 @@
 import { bodyLines } from "./clinic.ts";
+import { lineage } from "./heir.ts";
 import { REAR, buildingById, homeName, homeOfTier } from "../world/map.ts";
 import { homeComfort, packUp } from "./house.ts";
 import type { Love, Npc, World } from "../core/types.ts";
@@ -491,10 +492,11 @@ export function lifeMinute(w: World, m: number): void {
     }
     // once in a long while, word comes from the home town
     if (rnd(w) < 0.004) {
-      const sum = rint(w, 20, 120) * 1000;
+      // the house itself waits for one's own people (sim/heir.ts)
+      const sum = rint(w, 20, 120) * 100;
       p.fin.bank = r2(p.fin.bank + sum);
       w.feed.push({ m, text: `${dative(p.name)} memleketten miras kalmış.` });
-      w.toast = { text: `Memleketteki bir büyüğün vefat etmiş. Veraset ilamı çıktı; payına ${tl(sum)} düştü, hesabına yattı.`, tick: w.tick };
+      w.toast = { text: `Memleketteki büyük halan vefat etmiş. On dört yeğene bölündü; payına ${tl(sum)} düştü, hesabına yattı.`, tick: w.tick };
     }
     const b = p.biz;
     if (b) {
@@ -639,7 +641,7 @@ export function lifeView(w: World, svc: string): View {
         ["İş", [p.career.job ? `${rungOf(p.career).title}, ${postOf(p.career.job.post).name}` : "", p.shop ? shopName(p.shop) : "", p.biz ? TRADES[p.biz.kind].label : "", p.career.pension ? "emekli" : ""].filter(Boolean).join(" · ") || "yok"],
         ...(p.career.first ? [["Sigorta günü", `${count(p.career.days)}${p.career.days < PENSION.days ? ` / ${count(PENSION.days)}` : ""}`] as [string, string]] : []),
       ],
-      groups: [heatGroup(w, m), ...(p.care ? [{ title: "Beden", lines: bodyLines(w), actions: [] }] : []), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
+      groups: [heatGroup(w, m), ...(p.care ? [{ title: "Beden", lines: bodyLines(w), actions: [] }] : []), ...(w.nesil?.length ? [{ title: "Soyağacı", lines: lineage(w), actions: [] }] : []), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
     };
   }
   if (svc === "emlak") {

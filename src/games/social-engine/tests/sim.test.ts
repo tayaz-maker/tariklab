@@ -1270,15 +1270,15 @@ test("a business earns by its owner's standing, pays its costs and tax, and can 
   assert.equal(p.biz, null);
   assert.ok(p.money + p.fin.bank > cash + 900);
 
-  // an inheritance is rare but real
+  // a great-aunt's share is rare but real; what one's own people leave is another matter (heir.test.ts)
   const h = createWorld(77);
   let got = 0;
   for (let mo = 0; mo < 3000 && !got; mo++) {
     const before = h.player.fin.bank;
     lifeMinute(h, 13 * DAY + hm(9));
-    if (h.player.fin.bank - before >= 20000) got = h.player.fin.bank - before;
+    if (h.player.fin.bank - before >= 2000) got = h.player.fin.bank - before;
   }
-  assert.ok(got >= 20000 && got <= 120000, `an inheritance of ${got}`);
+  assert.ok(got >= 2000 && got <= 12000 && /büyük halan/.test(h.toast?.text ?? ""), `a share of ${got}`);
 
   // every counter of this kind opens, by day and by night, and version 5 saves gain a home
   for (const tod of [hm(11), hm(23)]) {

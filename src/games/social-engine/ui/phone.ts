@@ -31,6 +31,7 @@ import { crewBadge, crewPage, crewPress, handPage, turfPage } from "./crew.ts";
 import { adPage, eldenPage, eldenPress, goodPage } from "./elden.ts";
 import { eldenBadge } from "../sim/trade.ts";
 import { BETTER, FURN, SECOND_HAND, atHome, nameOfThing, order, sellThing, sumOf, tasteWord } from "../sim/house.ts";
+import { desk } from "./heir.ts";
 import { esc } from "./esc.ts";
 
 /** Where the telephone was left: which page, about whom, and what it last said. */
@@ -40,8 +41,10 @@ const faces = new Map<string, string>();
 const faceOf = (w: World, id: string): string => {
   const look = w.npcs.find((n) => n.id === id)?.look ?? PEOPLE.find((p) => p.id === id)?.look;
   if (!look) return iconUrl(OFFICES[id]?.pic ?? "kisi");
-  let u = faces.get(id);
-  if (!u) faces.set(id, (u = portrait(faceLook(id, look)).canvas().toDataURL()));
+  // by the face and not by the name: somebody else may be behind that bell by now
+  const key = `${id}|${Object.values(look).join()}`;
+  let u = faces.get(key);
+  if (!u) faces.set(key, (u = portrait(faceLook(id, look)).canvas().toDataURL()));
   return u;
 };
 /** A neighbour's portrait, or an office's sign. */
@@ -247,6 +250,10 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     return go(a);
   }
   if (["konu", "kisi", "adam", "bolge", "ilanbak", "mal", "bende", "mulkum", "aile"].includes(verb)) return go(verb, a);
+  if (verb === "devret") {
+    Object.assign(desk, { i: Number(a), said: "", name: "" });
+    return { panel: "miras" };
+  }
   if (tel.app === "aile") {
     const q = familyPress(w, verb, a, b);
     if (q?.svc) return { svc: q.svc };

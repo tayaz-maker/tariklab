@@ -487,6 +487,7 @@ export function storyLine(w: World, id: string): { head: string; text: string } 
     t = peek(p, id),
     n = w.npcs.find((q) => q.id === id),
     began = !!p.story[id] && (t.at !== FIRST[id] || !!t.end);
+  if (t.end === "gitti") return { head: "Yarım kaldı.", text: "Anlatacağı vardı. Kapıyı bir sabah başkası açtı." };
   if (t.end) return { head: "Bitti.", text: ENDINGS[id]?.[t.end] ?? "" };
   if (!n) return { head: "Bitti.", text: "" };
   if (dueScene(w, n)) return { head: "Seni bekliyor.", text: `${n.title} ile konuş. ${WHERE[id]}` };
