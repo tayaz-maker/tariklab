@@ -21,7 +21,7 @@ const shake = (w: World, grip: number, men: number): void => {
   if (t.who === "keten") t.grip = Math.max(4, t.grip - grip);
   r.men = Math.max(1, r.men - men);
 };
-const purse = (v: number) => (w: World): string | null => (w.player.money >= v ? null : `${tl(v)} lazım`);
+export const purse = (v: number) => (w: World): string | null => (w.player.money >= v ? null : `${tl(v)} lazım`);
 const f = (t: Tale, k: string): number => t.f[k] ?? 0;
 /** How ready Songül's place is for its first morning. */
 const ready = (t: Tale): number => f(t, "hesap") + f(t, "zeki") + f(t, "halk") + f(t, "ortak") + f(t, "tabela") + f(t, "el");

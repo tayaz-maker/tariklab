@@ -3,7 +3,7 @@
 // over it, and a promise made on it has to be kept: somebody will really be sitting there at seven. Nothing here is a
 // network: every message is written by the neighbourhood's own rules.
 import type { ConvoOpt, Gig, Meet, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
-import { raiseRent } from "./estate.ts";
+import { raiseRent, sueForRent } from "./estate.ts";
 import { answerOrder } from "./orders.ts";
 import { remember } from "./memory.ts";
 import { rumour } from "./gossip.ts";
@@ -36,7 +36,7 @@ export const PLAN = { price: 25, days: 30 };
 export const OFFICES: Record<string, { name: string; pic: string }> = {
   gsm: { name: "Daram Cell", pic: "telefon" }, banka: { name: "Daramcık Bankası", pic: "atm" }, is: { name: "İş Kapısı", pic: "is" }, galeri: { name: "Yokuş Oto Galeri", pic: "arac" },
   kiralik: { name: "Rasim · Kiralık Scooter", pic: "arac" }, karakol: { name: "Polis Merkezi", pic: "polis" }, kurs: { name: "Selvili Sürücü Kursu", pic: "arac" }, alici: { name: "0532 ··· 41 17", pic: "kisi" },
-  okul: { name: "Öğrenci İşleri", pic: "defter" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
+  gazete: { name: "Daramcık Postası", pic: "haber" }, okul: { name: "Öğrenci İşleri", pic: "defter" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
   gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
   toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" }, kiraci: { name: "Kiracın", pic: "anahtar" }, memleket: { name: "Memleket", pic: "aile" },
 };
@@ -257,7 +257,7 @@ export function answer(w: World, id: number, optId: string): string {
   }
   if (q.kind === "kirazam") {
     close();
-    return raiseRent(w, q.ref!, Number(optId));
+    return optId === "tespit" ? sueForRent(w, q.ref!) : raiseRent(w, q.ref!, Number(optId));
   }
   if (q.kind === "isteklif") {
     close();

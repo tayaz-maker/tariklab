@@ -2985,6 +2985,26 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `tests/clinic.test.ts`, `tests/years.test.ts`, `tests/watcher.ts` (seventeen kinds of life), `scripts/social-engine/years.mjs`, `scripts/social-engine/lifetimes.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
 
+## 2026-12-24 — SOCIAL ENGINE: one life after another (package D5d)
+
+- **What:** a life can come to its own end, after seventy-four and with a season's notice, and be gone on with by any of its children: the same street, the same rooms, half of the good name and all of the bad blood. What is left is divided to the last kuruş, by the shares of the civil code and the inheritance tax of 2017; it can be kept as it stands, sold and shared, or refused. The keys can also be handed over by whoever is past fifty, who then goes home and is at the other end of the telephone. The forty-nine neighbours have years of their own: they turn grey, marry, move away, are carried down the stairs, and whoever comes after them is called by the name on the bell.
+- **Where:** the page a life ends on, the page "Çocuk" of a grown child, the group "Soyağacı" on the page Hayat.
+- **Unchanged:** the look, the first day, the save version (11). In an older save the neighbours catch up with their birthdays on the next morning.
+- **Limits kept:** nobody is hurt in any of it; it is the one page of the game that speaks softly. No child is ever in danger.
+- **Proof:** `tests/comers.test.ts`, `tests/heir.test.ts`, `scripts/social-engine/heir.mjs`, `scripts/social-engine/lifetimes.mjs` (path "kusak"), `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
+
+## 2026-12-24 — SOCIAL ENGINE: what a lira is worth (package D6a)
+
+- **What:** prices, wages and rents go up from year to year, from 2018 on and month by month as they did (TÜİK), and go on by themselves after 2025. Every sum in the simulation stays in the lira of 2017 and is said in the lira of the day; what was agreed on in lira, a wage, a rent, a debt, what lies in a drawer, melts a little every month. The minimum wage is in the paper on the first of January. A rent is talked about ten days before its year is up, with the ceiling the law sets that month, a talk, a court and somebody's nephew; the same from the owner's side. In August 2018 the lira falls, and a neighbour who owes in dollars says so.
+- **Where:** everywhere a sum stands; the group "Hayat pahalılığı" on the page Hayat; the agenda; a new paragraph on the help page.
+- **Unchanged:** the look, the first year to the kuruş, the save version (11). An older save opens in the prices of its own day with what it had.
+- **Found on the way:** "1.250" typed at a counter was read as one lira and a quarter.
+- **Also:** a husband or wife who gave up a wage for a child is rung up by the old workplace and can go back; "Seneye geç" opens to whoever has a wage that covers the roof and a week in hand. Four of thirty-four three-generation streets had been stuck there.
+- **How it is released from now on:** one push per package. Every push to a branch is a preview build at Cloudflare (1.5–2.5 minutes of a monthly 3,000 shared with the whole site); the rule is in `docs/social-engine/HANDOFF.md`, section 3.
+- **First screen:** 436 KB → 395 KB of script; the stories, the talk of the street and the wedding arrive after it.
+- **Proof:** `tests/prices.test.ts`, `tests/dues.test.ts`, `tests/late.test.ts`, `scripts/social-engine/dues.mjs`, `scripts/social-engine/slow.mjs`, `docs/social-engine/BALANCE.md`.
+
 ## 2026-12-24 — Çete Savaşları: black, balanced, a telephone and a watch
 
 - **What:** the blue steel is gone: every surface is black or a small step from it, the map too. Thirteen sizes of letters became four, with one scale for small telephones and one for big screens. The boss has a telephone with ten apps (messages, contacts, map, banking, market, shop, cars, property, betting, ledger) and a smartwatch that shows his pulse, blood pressure, oxygen, stress, tiredness, drink and smoke.

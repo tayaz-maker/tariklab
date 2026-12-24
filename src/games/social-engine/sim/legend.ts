@@ -2,9 +2,10 @@
 // beside them for a photograph. Made from what the world remembers and nothing else, so that a life begun long before
 // this was written has a card as well, and the same life always has the same one. ui/share.ts frames it.
 import type { World } from "../core/types.ts";
-import { dateText, dayOf, minuteOf, START_MIN } from "../core/time.ts";
+import { DAY, dateText, dayOf, minuteOf, START_MIN } from "../core/time.ts";
 import { count, tl } from "../core/money.ts";
-import { rungOf } from "./career.ts";
+import { ablative } from "../core/suffix.ts";
+import { ageOf, rungOf } from "./career.ts";
 import { netWorth } from "./finance.ts";
 import { ahbap } from "./goals.ts";
 import { mine } from "./crew.ts";
@@ -47,6 +48,8 @@ export type Legend = {
   from: string;
   to: string;
   days: number;
+  /** The day of the world it began on: nought, or the one a parent's keys were taken over on. */
+  first: number;
   over: boolean;
   lines: string[];
   /** Four figures that say the rest. */
@@ -61,7 +64,10 @@ export function legendOf(w: World): Legend {
     d = p.done,
     n = (k: string): number => d[k] ?? 0,
     m = minuteOf(w),
-    days = dayOf(m) + 1,
+    // whoever took over from a parent is counted from the morning they did (sim/heir.ts)
+    first = d.miras ?? 0,
+    from = first ? w.nesil?.at(-1) : undefined,
+    days = dayOf(m) + 1 - first,
     times = (k: number): string => (k < TIMES.length ? TIMES[k] : String(k)),
     worth = netWorth(w),
     met = Object.keys(p.met).length,
@@ -78,7 +84,7 @@ export function legendOf(w: World): Legend {
     call = (when: boolean, k: number, t: string): void => {
       if (when) names.push([k, t]);
     };
-  call(days <= 2, 95, "Yeni komşu");
+  call(days <= 2, 95, from ? "Kapının yeni sahibi" : "Yeni komşu");
   call(turfs.length === TURFS.length, 100, "Daramcık'ın sahibi");
   call(turfs.length > 0, 80 + turfs.length, `${TURFS.find((t) => t.id === turfs[0])?.of ?? ""} reisi`);
   call(p.stats.itibar >= 75 && p.stats.taninirlik >= 55, 78, "Mahallenin büyüğü");
@@ -136,9 +142,10 @@ export function legendOf(w: World): Legend {
   tell(p.pets >= 10, 5, 2, `${count(p.pets)} kere kedi sevdi. Kediler saymadı.`);
   tell(n("cooked") >= 15, 3, 4, `${n("cooked")} kere ocağının başında durdu.`);
   tell(worth < -500, 6, 9, "Geride borç ve iyi hikâyeler bıraktı.");
-  tell(!!w.over, 12, 10, "Erken gitti; penceresinin ışığı kaldı.");
-  tell(days <= 3, 3, 0, "Bir bavulla geldi. Bavul hâlâ kapının yanında.");
-  tell(true, 1, 0, "Bir sabah vapurdan indi, dönüş bileti almadı.");
+  tell(!!w.over, 12, 10, ageOf(w) >= 74 ? "Uzun yaşadı; penceresinin ışığı en son sönenlerdendi." : "Erken gitti; penceresinin ışığı kaldı.");
+  tell(days <= 3 && !from, 3, 0, "Bir bavulla geldi. Bavul hâlâ kapının yanında.");
+  tell(!from, 1, 0, "Bir sabah vapurdan indi, dönüş bileti almadı.");
+  if (from) tell(true, 7, 0, `Anahtarı ${ablative(from.name)} aldı; kapı aynı kapıydı.`);
   const best = told.sort((a, b) => b.k - a.k || a.at - b.at || (a.text < b.text ? -1 : 1)).slice(0, 4).sort((a, b) => a.at - b.at);
 
   // ---- the figures ----
@@ -150,7 +157,7 @@ export function legendOf(w: World): Legend {
   ];
   const place: Place = p.home.tier === 4 ? "selvili" : p.law.arrests > 0 ? "karakol" : p.elden.n >= 12 ? "pasaj" : n("fishSold") >= 60 ? "rihtim" : p.stats.itibar >= 60 ? "meydan" : "sokak";
   return {
-    name: p.name, title: names.sort((a, b) => b[0] - a[0])[0][1], from: dateText(START_MIN), to: dateText(m), days, over: !!w.over, lines: best.map((q) => q.text), facts,
+    name: p.name, title: names.sort((a, b) => b[0] - a[0])[0][1], from: dateText(first * DAY + START_MIN), first, to: dateText(m), days, over: !!w.over, lines: best.map((q) => q.text), facts,
     mates: [...(spouse ? [spouse.id] : []), ...near.map((q) => q.id).filter((id) => id !== spouse?.id)].slice(0, 6), place,
   };
 }

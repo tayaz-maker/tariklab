@@ -2,10 +2,10 @@
 // room itself. While there is no shop it shows the rooms that stand empty. What any of it means is decided in sim/shop.ts.
 import type { Shop, World } from "../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateOf, dateText, dayOf, dowOf, minuteOf } from "../core/time.ts";
-import { r2, tl } from "../core/money.ts";
+import { even, r2, tl } from "../core/money.ts";
 import { genitive } from "../core/suffix.ts";
 import { ATTR_LABELS } from "../sim/rpg.ts";
-import {
+import { FLOAT,
   ADS, ON_BOOKS, advertise, atShop, billOf, buyFix, choice, countTill, daily, eyeOf, fixedCost, freeRoom, handOver, handsFor, handsOn, have, isOpenNow, lookOf, moveOff, nameShop, needs, nextTruck, order, ownsRoom, pace, payTab,
   priceOf, pulls, quickness, raise, sellable, sendOff, setDay, setOpen, setPot, setPrice, setTab, setTrust, shelfRoom, shopName, shopWorth, tabLimit, takeOn, till, wareOf, wholesale,
 } from "../sim/shop.ts";
@@ -65,7 +65,7 @@ function today(w: World, s: Shop, act: Act, rows: Rows): string {
     <div class="dk-gunler" role="img" aria-label="Son iki haftanın satışı">${days.map((d) => `<i class="${d === dayOf(m) ? "on" : ""}" style="height:${Math.round(4 + (of(d) / top) * 44)}px" title="${esc(dateText(d * DAY, false))}: ${tl(of(d))}"></i>`).join("")}</div>
     <div class="dk-gun-ad" aria-hidden="true"><span>${esc(dateText(days[0] * DAY, false))}</span><span>en çok ${tl(Math.round(top))}</span><span>bugün</span></div>
     ${rows([["Kasada", tl(s.till)], ["Bu ay satış", tl(s.month.sales)], ["Mala giden", tl(s.month.cost)], ["Diğer gider", tl(s.month.out)], ...(s.f.gecenAy === undefined ? [] : ([["Geçen aydan kalan", tl(s.f.gecenAy)]] as [string, string][])), ...(s.owe ? ([["Ödenmemiş", tl(s.owe)]] as [string, string][]) : [])])}
-    <div class="ph-two">${act("dukkan:al", "Kasayı cebime al", s.till < 1 ? "kasa boş" : "")}${act("dukkan:koy", "Kasaya ₺100 koy", w.player.money < 1 ? "cebin boş" : "")}</div>
+    <div class="ph-two">${act("dukkan:al", "Kasayı cebime al", s.till < 1 ? "kasa boş" : "")}${act("dukkan:koy", `Kasaya ${tl(even(FLOAT))} koy`, w.player.money < 1 ? "cebin boş" : "")}</div>
     ${s.hands.length ? act("dukkan:say", "Kasayı say") : ""}
     ${miss.length ? `<h4>Sorulup bulunmayan</h4>${rows(miss.map(([id, n]) => [wareOf(s, id).name, `${n} kez`]))}` : ""}
     <h4>Seni neden seçiyorlar?</h4>${why(w, s)}

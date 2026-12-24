@@ -2,6 +2,7 @@
 // on the page without smoothing: every pixel of every person, roof and paving stone keeps its edges. Light is a second
 // small canvas multiplied over the first. Speech and prices are lettered on top at the screen's own sharpness.
 import { calledBy } from "../core/name.ts";
+import { allHere } from "../core/late.ts";
 import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
 import type { Look, Npc, Wheels, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
@@ -1587,7 +1588,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         }
       const due = badge();
       for (const n of w.npcs) {
-        if (n.hidden || w.convo?.npc === n.id || !shown(n.x, n.y) || !STORY_PEOPLE.includes(n.id) || !dueScene(w, n)) continue;
+        if (n.hidden || w.convo?.npc === n.id || !shown(n.x, n.y) || !allHere() || !STORY_PEOPLE.includes(n.id) || !dueScene(w, n)) continue;
         const [ax, ay] = f.at(n.id, n.x, n.y);
         if (n.id !== f.goal?.id) mc.drawImage(due, Math.round(sx(ax) - (due.width / 2) * K), sy(ay, 56 - (Math.floor(t / 280) % 2)), due.width * K, due.height * K);
       }
@@ -1600,7 +1601,8 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         mc.drawImage(a, Math.round(sx(goalAt[0]) - 13 * 0.75 * K), sy(goalAt[1], up), 13 * 1.5 * K, 11 * 1.5 * K);
       }
     }
-    for (const ch of w.chats) {
+    // what they say to each other comes a moment after the first screen (core/late.ts)
+    for (const ch of allHere() ? w.chats : []) {
       const slot = (w.tick - (ch.start - 300) * TPM) / (3.4 * TPM),
         idx = Math.floor(slot),
         frac = slot - idx;

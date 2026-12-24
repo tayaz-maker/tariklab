@@ -332,7 +332,27 @@ kararlar, hepsi **[Öneri]**:
   sorulur: yalnız oyuncunun karar verebileceği olanlar. Peşinde dosya, tayfa, icra, askerlik ya da düğün defteri varken yıl geçirilemez; neden geçirilemediği düğmenin üstünde yazar.
 - **Ölüm bu pakette yoktur;** ömrün sonu D5d'nin işidir.
 
-**D5d Kuşak: sırada.** Aşağıdaki "Yaşlanma ve sonraki hayat"ın ikinci maddesi ve "Komşular da yaşlanır" onundur.
+**D5d Kuşak: yapıldı, canlıda (24 Aralık 2026, PR #525). D5 bitti.** Aşağıdaki "Yaşlanma ve sonraki hayat"ın ikinci maddesi ve "Komşular da yaşlanır" böyle çalışır; kodun notları HANDOFF.md
+"D5d" bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Ömür:** yalnız yaşından kimse 74'ten önce ölmez, kimse 99'u görmez. Sınırı bedenin hâli belirler: sağlık, moral, sigara, içki, bakılmayan hastalık. İyi bakılan bedenin ortancası doksanın
+  üstü, bakılmayanınki yetmiş yedidir.
+- **Son mevsim** haber verir: elli ile yüz gün. Doktorun kâğıdı, çocuklar (yoksa rehberdeki isimler), yıllardır selam vermediğin biri, oturulacak bir yer. Acı, korku, hastane sahnesi yoktur; son
+  cümle nerede oturduğuna göre yazılır.
+- **Sonraki hayat:** her çocukla sürdürülür. Aynı sokak, aynı ev, aynı eşya; yeni kişinin kendi yeteneği, okulu, birikimi vardır. On sekizinden küçükse yıllar atlanır, mahalle o yılları
+  yaşar; o arada yalnız duvarlar beklenir, araba ve dükkân satılır, kiracı çıkar. Hayatın günleri ve paylaşım kartı yeni kişinin ilk sabahından sayılır.
+- **Miras** kuruşu kuruşuna bölünür: eşe dörtte bir, kalanı çocuklara eşit (Medeni Kanun 499). Çocuk başına ₺176.600'ün üstünden 2017 tarifesiyle veraset vergisi alınır. Üç yol: olduğu gibi al
+  (payına sığan mal, üstü para), sattırıp bölüş, reddet (ne mal ne borç). Borç maldan çoksa kabul edene icra dosyası geçer.
+- **Geçen, geçmeyen:** iyi düşüncenin yarısı, husumetin tamamı; bitmiş hikâyeler. Sicil, tayfa, bölge, seviye geçmez.
+- **Anahtarı vermek (yeni):** elli yaşından sonra, yolunu seçmiş çocuğa sağlığında devredilir. Pay aynıdır, vergi bağış tarifesinden alınır (muafiyet ₺4.068, oran %5'ten başlar), yani daha
+  pahalıdır. Eski oyuncu eşiyle memlekete döner, pazar akşamları telefonu o açar; kalanı bir gün miras olur.
+- **Soyağacı** Hayat sayfasında durur: kim, hangi yıllar, ne iş, ne bıraktı.
+- **Komşular** her yılbaşı bir yaş alır, saçları ağarır. İlk iki yıl kimse gitmez; sonra yılda en çok iki değişiklik: ölüm (74'ten sonra), taşınma, düğün, bebek. Seninle yarım işi olan (sevgi, borç,
+  söz, emanet, hikâye, ortak çocuk, tayfa, eleman) gitmez; sana yakın olan zor gider.
+- **Adlar yerinde kalır:** dükkânı devralana aynı lakap, daireye taşınana zildeki ad söylenir ("asıl adı Kerem, öncekinin yeğeni"). Böylece kırk dokuz kapı, kırk dokuz ad hep durur; metinler hiç
+  boşa düşmez. İnsan yenidir: yüzü, yaşı, sana yakınlığı.
+- **Eşin ölümü** seksenden sonra olabilir. **Anne baba** 74'ten sonra ölür; cenazeye üç günlüğüne gidilir ya da gidilemez. Haber iş ortasında gelmez, elin boşalınca telefon çalar. İkisi de
+  gidince evi satılır, bölünür ya da kardeşe kalır.
+- Eskiden zarla gelen "memleketten miras" (₺20–120 bin) artık büyük haladan gelen küçük bir paydır (₺2–12 bin); büyük para anne babanın evidir.
 
 **Oyuncu ne yaşar.** Pazar akşamı annesi arar. Oğlu yürür, okula başlar, bir gün camı kırar. Kendi saçı ağarır. Bir sabah hayat biter;
 oyun "Elif, 24 yaşında" diye sürer.
@@ -370,10 +390,38 @@ oyun "Elif, 24 yaşında" diye sürer.
 **Bakılacak kod:** TC SIM `parenthood.js` (15 olay zinciri), `lifetime.js` (`mortalityContext`, `continueGeneration`), `household.js`; Boardworld
 `expansion-family.mjs`. **Yeni dosyalar:** `sim/family.ts`, `sim/child.ts`, `sim/heir.ts`, `sim/comers.ts`.
 **Kanıt:** 30 tohumda üç kuşak art arda, hatasız; nüfus 49 ± 4'te kalır; kayıt 1 MB'ı geçmez; miras toplamı hayat sonundaki varlığa eşit.
+**Sonuç:** otuz dört sokak yaşandı, otuzunda üç kuşak art arda 2017'den 2140'lara vardı; hata ve takılma yok. Dördünde ilk aile (tek maaş, küçük çocuk, evde kalan eş) yıllarca ay sonunu zor getirdi; kenarda bir aylık para olmadan yıl geçirilmediği için o sokaklar seksen ay izlenip bırakıldı. Nüfus hepsinde kırk dokuz; en uzun kayıt 222 bin harf; miras hesabının en büyük farkı bir buçuk kuruş (BALANCE.md, "Kuşak").
 
 ---
 
 ## D6 Yıllar
+
+**Üç parça, her biri ayrı PR ve yayın [Öneri]:** D6a **para** (fiyat, maaş, kira, 2018 yazı) → D6b **faturalar** (elektrik, su, internet, doğalgaz; kredi kartı, üyelikler, bireysel emeklilik, altın günü,
+kripto) → D6c **takvim** (yılbaşı, Ramazan, iki bayram, 23 Nisan, 29 Ekim, doğum günleri; yıllık hedef ve hesap; mahalle şenliği). Para önce gelir: faturanın da bayram harçlığının da rakamı ona bakar.
+
+**D6a Para: yapıldı, canlıda (24 Aralık 2026, PR #526).** Aşağıdaki ilk üç kural ve "Kira sözleşmesi", "Dönem olayı" böyle çalışır; kodun notları HANDOFF.md "D6a" bölümündedir. Yaparken verilen
+kararlar, hepsi **[Öneri]**:
+- **Her tutar 2017 lirasıyla tutulur, o günün lirasıyla söylenir.** Fiyat kendi tablosunda bir kez durur, yılı `core/prices.ts`'te bir kez durur. Üstünde anlaşılmış olan (maaş, kira, borç, hesaptaki
+  para) rakam olarak aynı kalır, her ay biraz erir. Oyunun ilk yılı kuruşu kuruşuna eskisi gibidir.
+- **Fiyatlar** Ocak 2018'den Aralık 2025'e TÜİK'in ay ay değişimidir. Sonrasını oyun sürdürür: yılda yüzde 27, 20, 15, 12, 10, 9, 8, 7, sonra hep 6.
+- **İki sıfır:** 2055 ocağında liradan iki sıfır atılır (fiyatlar 2017'nin yüz katını geçince). Kimse kazanmaz, kimse kaybetmez; hiçbir etiket hiçbir yıl düğmesinden taşmaz.
+- **Asgari ücret** resmî dizidir; 2026'dan sonra her ocakta enflasyon ve yüzde bir fazlası. Maaş ayın beşinde, biten ay ödendikten sonra yenilenir ve asgari ücretin altına inmez. Elden çalışan
+  kanuna sığınamaz. Zam istemek yüzde altı getirir; maaş ilandaki rakamın gerisinde kaldıysa aradaki farkın yarısını.
+- **Kira** yılı dolmadan on gün önce konuşulur. Tavan o ay açıklanan on iki aylık ortalamadır: 2018'de üretici, 2019'dan sonra tüketici fiyatları; konutta 11 Haziran 2022 – 1 Temmuz 2024 arasında
+  yüzde 25, işyerinde değil. Piyasa kaçtıysa Şükran Hanım tavanın üstünü söyler; sevdiğine farkın üçte birini, sevmediğine hepsini.
+- **Dört yol:** öde, kanunda dur, pazarlık et; kanunda durana bir süre sonra "ev bana lazım" denebilir (orta yolu bul, mahkemeye git, üç aylık para alıp çık), beş yıl dolduysa kira davası açılabilir.
+  Dava dokuz ay ile on altı ay sürer. Gün dolunca toplanmayan eşya en ucuz boş daireye iner; kimse sokakta kalmaz.
+- **Ev sahibiysen** aynısı öbür taraftan: Nevzat yazar; tavandan artır, yarısı kadar, kalsın, rayicini iste, beş yıldan sonra dava.
+- **Duvarlar** enflasyondan ayrı yürür: 2019'a kadar gerçekte ucuzlar, 2022'de iki katına çıkar (konut fiyat endeksi). Yeni kira duvarın fiyatını yakından izler, eski kira tavana takılır.
+- **Tabela:** dolar, avro, altın, borsa, faiz gerçek yolun çevresinde dalgalanır. Temmuz 2020'de endeksten iki sıfır atılır.
+- **2018 yazı:** 10 ve 13 Ağustos'ta dolar sıçrar; ertesi hafta dolarla borçlanmış bir esnaf akşamüstü sana hesap makinesini çevirir.
+- **Duyulması:** 1 Ocak'ta Daramcık Postası; sokakta o yılın lafı; Hayat sayfasında "Hayat pahalılığı" ve sözleşme yılı; ajandada kiranın günü; hesapta duran para için "eridi".
+- **Bedelli askerlik** kendi yılının resmî rakamını öder.
+- **Eş işine döner.** Çocuk için işini bırakan eş bir daha dönmüyordu; tek maaşla kalan aile yıllarca kenara para koyamıyordu (D5d'nin ölçümünde 34 sokağın dördü burada takıldı). Artık çocuk bir
+  yaşını doldurunca ve gündüz bakacak biri olunca (nine, kreş, etüt, bakıcı; dokuzundan sonra anahtar) "masam duruyormuş" der. "Dön", "sen ne istiyorsun", "biraz daha": cevabı oyuncu verir.
+- **"Seneye geç"in kapısı** maaşı ya da emekli aylığı kirasını karşılayana bir haftalık parayla (₺250) açılır; ötekine eskisi gibi bir aylık para gerekir. Aynı takılmanın öteki yarısıydı.
+- **Yılın hikâyesi** en çok sekiz cümledir; o yıl mahallede olan (ölüm, düğün, bebek) artık telefona alınan numaranın arkasında kalıp kesilmez.
+- Salgın, deprem, seçim, gerçek kişi ve kurum adı yoktur.
 
 **Oyuncu ne yaşar.** 1 Ocak sabahı gazetede yeni asgari ücret. Şükran Hanım kirayı konuşmaya gelir. 2021'de çay beş lira olmuştur ve
 herkes bunu konuşur.
@@ -401,6 +449,7 @@ herkes bunu konuşur.
 
 **Kanıt:** 2017–2025 her yılın sepeti katsayı tablosuna ±%3 uyar; ücretli karakterin alım gücü hiçbir yılda ölü sınırın altına inmez;
 9 yıllık 30 hayat takılmadan akar; eski kayıt kendi yılının fiyatıyla açılır.
+**Sonuç (D6a):** 2017–2025 yıl ortalamaları çizelgeye yüzde üç içinde uyuyor. Asgari ücretin alım gücü en kötü ayında (Aralık 2018) 2017'nin yüzde 89'u, en iyi yılında bir buçuk katı. Dokuz yıllık 32 hayat (günlük iş, maaş, esnaf, aile; sekizer tohum) takılmadan bitti. 2017'nin ilk dört ayı dokuz ayrı geçim yolunda kuruşu kuruşuna eskisi gibi (BALANCE.md, "Yıllar").
 
 ---
 
@@ -621,3 +670,7 @@ Oyundaki sayı buradan gelir. Yeni sayı kaynağıyla eklenir, akıldan yazılma
 | Kira zammı | Tavan 12 aylık ortalama TÜFE; 11.06.2022–01.07.2024 arasında konutta %25 | [Hukuki Haber](https://www.hukukihaber.net/2026da-kira-artis-siniri-kalkti-mi-ev-sahibi-ve-kiracinin-guncel-haklari) |
 | Net asgari ücret | D6'daki dizi | [Çalışma Bakanlığı tablosu](https://www.csgb.gov.tr/Media/t2qlvwrg/asgari-%C3%BCcret-net-br%C3%BCt-i%C5%9Fverene-maliyet.pdf), TC SIM `period-economy.js` |
 | Tüketici fiyatları | Yıl katsayısı | [Dünya Bankası FP.CPI.TOTL](https://data.worldbank.org/indicator/FP.CPI.TOTL?locations=TR) |
+| Tüketici fiyatları, ay ay | Ocak 2018 – Aralık 2025, TÜİK (2003=100) | [Hazine ve Maliye Bakanlığı, Fiyatlar](https://ms.hmb.gov.tr/uploads/2026/01/V-FIYATLAR-fe274f44a0a0fc7c.pdf) |
+| Kira tavanı, ay ay | 2018 üretici, 2019'dan sonra tüketici fiyatları; %25 dönemi | [Hukuki Haber, tablo](https://www.hukukihaber.net/aralik-ayi-kira-artis-orani-yuzde-5851-oldu) |
+| Dolar, avro, politika faizi | Yıl ortalamaları ve yıl sonları, 2017–2025 | [Hazine, temel ekonomik göstergeler](https://ms.hmb.gov.tr/uploads/2026/01/temelekonomikgostergeler-58570852c68efb27.pdf); 2020–2021 ay ay [2021 sayısı](https://ms.hmb.gov.tr/uploads/2021/12/temelekonomikgostergeler.pdf). 2018, 2019, 2022, 2023'ün aylara dağılımı yaklaşıktır; yıl ortalamaları resmîdir |
+| Konut fiyatları | Aralık 2018 yıllık +%5,4; 2021 endeksi 247,2; 2022 662,5; 2023 1163,2 (2017=100); 2024 +%29,4; 2025 +%29,0. 2019–2020'nin arası bu ikisinden bölünmüştür | TCMB, [2018](https://www.alomaliye.com/2019/02/19/aralik-2018-konut-fiyat-endeksi/), [2021](https://www.ekonomist.com.tr/emlak/konut-fiyat-artisinda-yeni-rekor-29384), [2022](https://www.alomaliye.com/2023/02/16/konut-fiyat-endeksi-kfe-aralik-2022/), [2023](https://www.alomaliye.com/2024/02/16/konut-fiyat-endeksi-kfe-aralik-2023/) |
