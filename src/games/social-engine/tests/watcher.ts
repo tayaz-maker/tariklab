@@ -4,10 +4,10 @@
 //
 //   node --experimental-strip-types src/games/social-engine/tests/watcher.ts [seeds=200] [days=14] [first=1]
 //
-// Lives of fifteen kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
+// Lives of seventeen kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
 // station, one with a crew and rivals, one in debt to the bank, one in debt to a neighbour, one in the snow, one married,
 // one with a post, one looking for one, one at school, one called to the army, one with a shop, one with flats to let, one
-// whose people ring, come to stay and are about to meet another family.
+// whose people ring, come to stay and are about to meet another family, one with children, one of sixty-six.
 import type { World } from "../core/types.ts";
 import { DAY, START_MIN, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
@@ -28,7 +28,7 @@ import { bringForward } from "../sim/save.ts";
 import { makeKid } from "../sim/child.ts";
 import { POSTS } from "../world/jobs.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -163,6 +163,16 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
     Object.assign(p.love, { who: seed % 3 ? "elif" : null, stage: seed % 3 ? 4 : 0, since: m - 900 * DAY, huzur: [70, 30][seed % 2], exes: seed % 3 ? [] : ["elif"] });
     if (seed % 3) Object.assign(p.love, { expecting: m + (1 + (seed % 5)) * DAY, es: { ...newSpouse(w, w.npcs.find((n) => n.id === "elif")!, m), next: 1e9 } });
     p.love.kids = [[6.7, 2], [9.99, 13.9], [15.2, 17.99]][seed % 3].map((y, i) => ({ ...makeKid(w, Math.round(m - y * 365 * DAY), "elif", ["Defne", "Ege"][i]), next: m + (1 + i) * DAY, kimde: seed % 3 ? ("" as const) : (["sira", "onda"] as const)[seed % 2] }));
+  }
+  if (kind === "yasli") {
+    // sixty-six: something without a name, something with one and no pills, a tooth, a Thursday; a purse that will not reach the chemist
+    const old = Math.floor(seed / KINDS.length) % 3;
+    p.bio.age = 66;
+    p.fin.bank = [20000, 60, 3000][old];
+    p.care = {
+      ills: [{ k: "kalp", st: 0.8, known: false, pill: false, since: m, seen: 0 }, { k: "seker", st: [2.95, 1.2, 0.8][old], known: true, pill: old > 0, since: m, seen: m - 80 * DAY }],
+      teeth: [8, 30, 70][old], talk: old === 2 ? { n: 6, next: 2 * DAY + hm(18, 30), miss: 0 } : null, floor: 0, check: 0, next: m + (2 + (seed % 5)) * DAY, f: {},
+    };
   }
   if (kind === "evli") p.love.es = { ...newSpouse(w, w.npcs.find((n) => n.id === "elif")!, m), next: m + 2 * DAY, hints: seed % 2 ? 3 : 0 };
   p.routine.quiet = [];
