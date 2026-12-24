@@ -225,6 +225,18 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Eskiden kirada yazan mülk* açılışta gerçek bir kiracıya kavuşur (`settleIn`).
   - *Hikâyede para bir kez yazılır:* kapının öbür tarafı parayı kendisi yazdıysa `door()` bir daha yazmaz. Tarihler oyundan öncesini de gösterir (`dateOfDay`).
   - *Kanıt:* `estate.test.ts` (15 sınama), `scripts/social-engine/estate.mjs`, `watcher.ts`'te on dördüncü hayat (mülk sahibi), `loops.test.ts`'te beş kapı.
+- **D5a bitti: aile, ev arkadaşı, eş, düğün (24 Aralık 2026).**
+  - *Veri* (dördü de ayrı parçayla iner, `build.mjs: LATE`): `world/kin.ts` (`TOWNS`, `HOUSES`, `RINGS`: aradıkları şeyler), `world/stay.ts` (`STAY`: kalmaya geldiklerinde),
+    `world/couple.ts` (`BETWEEN`, `SECRETS`, `MATES`, `SHARED`), `world/wedding.ts` (`PLAN`, `LISTS`, `STEPS`). Etkiler tek harflidir, `kin.ts`'in başında yazar. `{anne}`, `{sen}` gibi yerleri
+    `family.ts: said` doldurur; cümle başını o büyütür.
+  - *Durum:* `player.family` (kişiler, borç, altın, ziyaret), `player.ortak` (ev arkadaşı), `love.es` (eşin maaşı, kesesi, sırrı), `love.plan` (düğün). Aile hayatın tohumundan kurulur (`makeFamily`),
+    `rng2`'den hiç çekmez; bu yüzden aynı tohum eski hayatın aynısıdır.
+  - *Kod:* `sim/family.ts` (telefon, ziyaret, para, `said`), `sim/household.ts` (evdekiler, ev arkadaşı, eş), `sim/wedding.ts`, `ui/family.ts` (telefondaki on altıncı uygulama), `ui/scene.ts`
+    (memleketin ve gecelerin resmi; `an-sahne` dört kareyi yalnız saydamlıkla çevirir).
+  - *Evdeki insanlar komşu değildir:* `house.folk`'ta dururlar, `w.npcs`'e girmezler; suç, aşk ve kavga onlara uzanamaz. D5b'deki çocuk da burada durur.
+  - *Sorular* `career.at.k = "aile"` ile gelir (`id`: ara, kal, ortak, es, sir, dugun). `far` işaretli yol (gitmek, çağırmak) yalnız oyuncunun kendisinden çıkar; sakin cevap onu seçmez.
+  - *Yola çıkan haber verir:* `ties` nelerin beklemeyeceğini söyler, kalan sözler geri alınır (`depart`). Askerlikten farkı budur; oradaki sözler silinir.
+  - *Kanıt:* `family.test.ts` (19 sınama), `scripts/social-engine/family.mjs`, `watcher.ts`'te on beşinci hayat.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

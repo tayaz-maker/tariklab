@@ -1,8 +1,7 @@
 # Denge ölçümü (24 Aralık 2026)
 
 Sekiz yol ve bir de "yalnız zaman geçirme" (D1); her biri 200 hayat ve 180 gün, toplam 1.800 hayat. Bir de 24'er hayat iki yıl yaşandı. Sayılar
-D4a'nın (dükkân) kurallarıyladır. Eski yollar D3'tekinden biraz oynadı: haritaya giren köşkün çevresinden dolaşılıyor, scooter kullanan bot da artık tramvaya
-yol veriyor ve hastaneye daha az gidiyor. Ölçülen hayatların hepsi kadındır: kimse yarım yılda askere çağrılıp ölçüyü bozmasın diye (askerlik ayrı ölçülür, aşağıda).
+D5a'nın (aile) kurallarıyladır; D4b'dekinden (mülk) ayrılmaz: her yolun yarım yılı öncekinin yüzde 95'i ile 108'i arasında kaldı. Ölçülen hayatların hepsi kadındır: kimse yarım yılda askere çağrılıp ölçüyü bozmasın diye (askerlik ayrı ölçülür, aşağıda).
 Hayatları `src/games/social-engine/tests/lives.ts`'teki botlar yaşar: insanın kullandığı kapılardan geçer, telefonu, tezgâhları ve konuşma seçeneklerini
 kullanırlar; dünyayı elle değiştirmezler. Aynı tohumda bütün yollar aynı kişi olarak, aynı günde ve aynı parayla başlar.
 
@@ -23,23 +22,23 @@ Varlık = cep, hesap, yatırım, araç, ev ve dükkândaki mal; borçlar düşü
 
 | Yol | Hayat | 30. gün | 60. gün | 90. gün | 120. gün | 150. gün | 180. gün | En kötü onda biri | En iyi onda biri | İlk kira ödendi | Vaktinde | İçeride geçen gün | Tutuklanma | Moral | Sağlık |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Dürüst iş | 200 | ₺2.578 | ₺4.054 | ₺5.106 | ₺8.355 | ₺11.955 | ₺15.219 | ₺8.287 | ₺20.758 | %100 | %100 | 0 | 0,0 | 92 | 100 |
-| Ticaret | 200 | ₺2.907 | ₺5.162 | ₺8.401 | ₺13.022 | ₺18.232 | ₺23.988 | ₺17.932 | ₺29.631 | %100 | %100 | 0 | 0,0 | 86 | 100 |
-| Suç | 200 | ₺2.948 | ₺1.688 | ₺3.669 | ₺6.102 | ₺9.023 | ₺11.815 | ₺4.967 | ₺23.484 | %97 | %76 | 87 | 3,9 | 22 | 54 |
-| Kumar | 200 | −₺923 | −₺1.898 | −₺2.200 | −₺2.547 | −₺2.376 | −₺2.372 | −₺3.419 | −₺772 | %19 | %5 | 49 | 2,5 | 0 | 84 |
-| Karışık | 200 | ₺3.872 | ₺7.384 | ₺8.709 | ₺12.354 | ₺14.935 | ₺18.110 | ₺10.624 | ₺25.430 | %100 | %80 | 72 | 3,4 | 36 | 61 |
-| Kadrolu iş | 200 | ₺2.371 | ₺4.177 | ₺5.449 | ₺7.496 | ₺10.372 | ₺13.125 | ₺9.474 | ₺17.504 | %100 | %100 | 0 | 0,0 | 99 | 100 |
-| Kurs, sonra iş | 200 | ₺2.022 | ₺3.278 | ₺5.309 | ₺6.323 | ₺9.187 | ₺12.586 | ₺8.547 | ₺15.128 | %100 | %100 | 0 | 0,0 | 100 | 100 |
-| Esnaf | 200 | ₺2.664 | ₺5.012 | ₺6.029 | ₺9.702 | ₺18.220 | ₺24.517 | ₺13.524 | ₺33.418 | %100 | %100 | 0 | 0,0 | 99 | 100 |
-| Yalnız zaman geçirme | 200 | ₺2.736 | ₺4.950 | ₺7.474 | ₺10.024 | ₺12.606 | ₺15.152 | ₺14.434 | ₺18.909 | %100 | %100 | 0 | 0,0 | 100 | 100 |
+| Dürüst iş | 200 | ₺2.616 | ₺4.041 | ₺5.019 | ₺7.602 | ₺10.930 | ₺14.160 | ₺7.639 | ₺18.846 | %100 | %100 | 0 | 0,0 | 82 | 100 |
+| Ticaret | 200 | ₺2.915 | ₺5.242 | ₺8.520 | ₺13.498 | ₺19.179 | ₺24.431 | ₺17.429 | ₺29.596 | %100 | %100 | 0 | 0,0 | 78 | 100 |
+| Suç | 200 | ₺2.869 | ₺2.429 | ₺4.118 | ₺6.445 | ₺9.229 | ₺12.271 | ₺5.477 | ₺24.158 | %97 | %81 | 87 | 4,0 | 25 | 57 |
+| Kumar | 200 | −₺897 | −₺1.844 | −₺2.200 | −₺2.515 | −₺2.539 | −₺2.438 | −₺3.478 | −₺786 | %17 | %6 | 50 | 2,4 | 0 | 82 |
+| Karışık | 200 | ₺3.933 | ₺6.847 | ₺8.344 | ₺11.488 | ₺15.221 | ₺18.392 | ₺10.764 | ₺28.528 | %99 | %80 | 71 | 3,4 | 35 | 49 |
+| Kadrolu iş | 200 | ₺2.373 | ₺4.142 | ₺5.395 | ₺7.565 | ₺10.255 | ₺13.204 | ₺9.449 | ₺16.885 | %100 | %100 | 0 | 0,0 | 97 | 100 |
+| Kurs, sonra iş | 200 | ₺2.023 | ₺3.313 | ₺5.273 | ₺6.263 | ₺8.996 | ₺12.389 | ₺9.036 | ₺15.128 | %100 | %100 | 0 | 0,0 | 98 | 100 |
+| Esnaf | 200 | ₺2.670 | ₺4.967 | ₺7.015 | ₺9.749 | ₺17.886 | ₺24.413 | ₺13.659 | ₺33.267 | %100 | %100 | 0 | 0,0 | 96 | 100 |
+| Yalnız zaman geçirme | 200 | ₺2.746 | ₺5.042 | ₺7.582 | ₺10.162 | ₺12.722 | ₺15.287 | ₺14.514 | ₺18.726 | %100 | %100 | 0 | 0,0 | 100 | 100 |
 
 - Dürüst oyuncunun ilk kirasını ödediği hayatlar: %100 (istenen en az %80).
-- 180. günde en çok kazandıran yol Esnaf, ikinci Ticaret: 1,02 kat (istenen en çok 2).
-- Kadrolu işi olan 180. günde gündelik dürüst işin 0,86 katındadır (istenen 0,8–1,3). İlk aylarda geridedir, çünkü maaş ayın sonunda gelir ve
+- 180. günde en çok kazandıran yol Ticaret, ikinci Esnaf: başa baş (istenen en çok 2 kat).
+- Kadrolu işi olan 180. günde gündelik dürüst işin 0,93 katındadır (istenen 0,8–1,3). İlk aylarda geridedir, çünkü maaş ayın sonunda gelir ve
   deneme süresinde herkes en alt basamaktadır.
-- Kursa giden, gitmeyenin 60. günde 0,78, 180. günde 0,96 katındadır: harcı ve akşamları ilk aylarda ödenir, karşılığı sonra gelir.
-- **Esnaf** 60. günle 90. gün arasında yerinde sayar (biriktirdiği dükkâna gömülür), 180. günde dürüst işin 1,61, Ticaretin 1,02 katındadır.
-- Yalnız zaman geçiren hayat 180. günde ₺15.152: elle oynanan dürüst işin 1,00 katı, Esnaf yolunun 0,62 katı. Elle oynayan bu yarım yılda ₺7.000 kadarını
+- Kursa giden, gitmeyenin 60. günde 0,80, 180. günde 0,94 katındadır: harcı ve akşamları ilk aylarda ödenir, karşılığı sonra gelir.
+- **Esnaf** 60. günle 90. gün arasında yerinde sayar (biriktirdiği dükkâna gömülür), 180. günde dürüst işin 1,72 katındadır, Ticaretle başa baştır.
+- Yalnız zaman geçiren hayat 180. günde ₺15.287: elle oynanan dürüst işin 1,08 katı, Ticaret yolunun 0,63 katı. Elle oynayan bu yarım yılda ₺7.000 kadarını
   ehliyete ve scooter'a yatırır; sonra her ay daha çok kazanır (aşağıdaki tablo).
 - Ayda binde dört olasılıkla memleketten miras kalır (₺20–120 bin). En yüksek varlıklar bunlardır, ortancaları değiştirmez.
 
@@ -49,22 +48,23 @@ Aynı botlar, 24'er hayat. Uzun yaşayınca sıralama oturur.
 
 | Yol | 180. gün | 360. gün | 540. gün | 720. gün | En kötü onda biri | En iyi onda biri |
 |---|---:|---:|---:|---:|---:|---:|
-| Dürüst iş | ₺15.214 | ₺32.336 | ₺52.921 | ₺68.355 | ₺55.497 | ₺75.363 |
-| Ticaret | ₺24.579 | ₺54.922 | ₺86.862 | ₺117.818 | ₺104.413 | ₺174.442 |
-| Suç | ₺14.225 | ₺36.685 | ₺58.094 | ₺75.257 | ₺43.222 | ₺143.979 |
-| Kumar | −₺2.128 | −₺2.133 | −₺553 | −₺872 | −₺1.478 | ₺60.357 |
-| Karışık | ₺18.301 | ₺37.132 | ₺63.805 | ₺85.689 | ₺72.501 | ₺96.231 |
-| Kadrolu iş | ₺13.580 | ₺30.081 | ₺51.710 | ₺69.329 | ₺56.779 | ₺122.711 |
-| Kurs, sonra iş | ₺11.695 | ₺29.422 | ₺51.759 | ₺74.587 | ₺65.469 | ₺83.958 |
-| Esnaf | ₺24.892 | ₺44.837 | ₺78.405 | ₺102.894 | ₺55.943 | ₺130.275 |
-| Yalnız zaman geçirme | ₺15.047 | ₺28.221 | ₺43.437 | ₺56.756 | ₺55.574 | ₺60.853 |
+| Dürüst iş | ₺14.220 | ₺31.739 | ₺51.348 | ₺69.344 | ₺52.874 | ₺85.268 |
+| Ticaret | ₺24.007 | ₺52.552 | ₺83.550 | ₺112.549 | ₺98.588 | ₺124.438 |
+| Suç | ₺11.158 | ₺24.591 | ₺45.113 | ₺66.261 | ₺48.028 | ₺143.963 |
+| Kumar | −₺2.701 | −₺1.967 | −₺595 | −₺445 | −₺1.804 | ₺461 |
+| Karışık | ₺18.365 | ₺36.090 | ₺68.317 | ₺94.274 | ₺71.505 | ₺156.818 |
+| Kadrolu iş | ₺13.347 | ₺27.202 | ₺49.147 | ₺66.576 | ₺61.969 | ₺89.095 |
+| Kurs, sonra iş | ₺11.506 | ₺29.018 | ₺52.312 | ₺73.692 | ₺66.187 | ₺84.246 |
+| Esnaf | ₺24.632 | ₺51.342 | ₺76.440 | ₺101.725 | ₺57.338 | ₺132.080 |
+| Yalnız zaman geçirme | ₺15.238 | ₺28.177 | ₺43.427 | ₺56.727 | ₺55.480 | ₺93.287 |
 
-- Kadrolu iş iki yılda gündelik dürüst işin 1,01 katındadır. İşini hiç aksatmayanların %83'i ilk yılda bir basamak yükselir (istenen en az %70).
-- **Muhasebe kursu:** ilk yılın sonunda gitmeyenin 0,98, iki yılda 1,08 katında. Harcını iki yılda çıkarır ama tek yol değildir: fırında belgesiz ustalığa çıkan,
+- Kadrolu iş iki yılda gündelik dürüst işin 0,96 katındadır. İşini hiç aksatmayanların %83'ü ilk yılda bir basamak yükselir (istenen en az %70); bu pay 200 hayatla ayrıca
+  ölçüldü, çünkü yirmi dört hayatta şansla 67 ile 88 arasında oynuyor.
+- **Muhasebe kursu:** ilk yılın sonunda gitmeyenle başa baş (200 hayatta 1,02), iki yılda 1,11 katında. Harcını iki yılda çıkarır ama tek yol değildir: fırında belgesiz ustalığa çıkan,
   belgeli muhasebeciyle aynı ücreti (₺2.933) alır.
-- **Esnaf** iki yılda dürüst işin 1,51, Ticaretin 0,87 katındadır.
-- Yalnız zaman geçiren hayat ilk yılın sonunda elle oynanan dürüst işin 0,87, ikinci yılın sonunda 0,83 katındadır.
-- İki yılda en çok kazandıran Ticaret, ikinci Esnaf: 1,15 kat (istenen en çok 2).
+- **Esnaf** iki yılda dürüst işin 1,47, Ticaretin 0,90 katındadır.
+- Yalnız zaman geçiren hayat ilk yılın sonunda elle oynanan dürüst işin 0,89, ikinci yılın sonunda 0,82 katındadır.
+- İki yılda en çok kazandıran Ticaret, ikinci Esnaf: 1,11 kat (istenen en çok 2).
 
 ## Dükkânlar (D4a)
 
@@ -103,6 +103,16 @@ hiçbir şey yaptırmaz.
 - Alıp baştan aşağı yeniletip hemen satmak her yerde zarardır.
 - **Evden iş** (sekiz hayat, dört ay, düzen kendi yaşar; ortanca para): evde iş yapmayan ₺5.909; bilgisayar ₺7.708 (aletin fiyatı ₺1.450, işi düzensizdir), dikiş makinesi ₺8.397 (₺620), masada ders ve günlük yazı ₺11.066 (₺420). Hepsi gündüz işinin üstüne gelir. Aletini masa iki haftada, dikiş makinesi bir ayda, bilgisayar üç ayda çıkarır.
 
+## Aile ve düğün (D5a)
+
+Aile gelir kapısı değildir. Aynı tohumlu 1.800 hayatta sıralama değişmedi: her yolun yarım yılı D4b'dekinin %95'i ile %108'i arasındadır (yukarıdaki tablo).
+
+- **Telefon:** on bir ayda otuz kadar arama ve olay, yirmi dördü birbirinden ayrı. Kimse her pazar aynı şeyi duymaz.
+- **Para:** memleketten istenen borç en çok bir aylık kira kadardır, aynı anda bir tane; altın yılda bir iki çeyrektir. İki yılda bot aileye ortalama ₺370 harcar, ₺75 alır.
+- **Ev arkadaşı** kiranın yarısını ve ₺35 faturayı verir; bazı ay veremez.
+- **Düğün para kazandırmaz.** Belediyede, yakınlarla ₺1.589 gider, takıdan ₺2.165 gelir; kır düğünü herkesle ₺26.580 gider, ₺8.563 gelir. En iyi fark ₺5.000'in altındadır ve hayatta bir kere olur.
+- **Kadrolu iş** 200 hayatla bir yıl ayrıca ölçüldü: misafirler ve telefonlar mesaiyi aksatmıyor, ilk yılda bir basamak çıkanların payı yine %83 (istenen en az %70).
+
 ## Askerlik
 
 Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):
@@ -135,11 +145,11 @@ Aynı botlar, 60'ar hayat. Bu tablo D2'dendir (D3 bu yollara dokunmadı; D4a'dan
 | İstenen | Sonuç |
 |---|---|
 | Dürüst oyuncu ilk ay kirasını tohumların en az %80'inde öder | %100'ünde öder |
-| Hiçbir yol ötekilerin hepsini iki kattan fazla ezmez | En çok kazandıran Esnaf, ikincinin 1,02 katı; iki yılda Ticaret, 1,15 |
-| Sürekli zaman geçirmek en kârlı yol olmaz (D1) | 180. günde Esnaf yolunun 0,62, iki yılda Ticaret yolunun 0,48 katı |
-| Kadrolu iş ölü seçenek olmaz (D2) | 180. günde dürüst işin 0,86, iki yılda 1,01 katı; aksatmayanın %83'i bir yılda yükselir |
-| Belge masrafını iki yılda çıkarır, ilk aylarda geride bırakır (D3) | 60. günde 0,78, 180. günde 0,96, iki yılda 1,08 |
-| Dükkân ne ölü ne ezici olur; başkasına bırakılan dükkân kendiliğinden kazandırmaz (D4a) | 180. günde dürüst işin 1,61, iki yılda 1,51 katı; hiç uğranmayan dükkânların yedisi zararda, internet kafe başa baş |
+| Hiçbir yol ötekilerin hepsini iki kattan fazla ezmez | En çok kazandıran Ticaret, ikinciyle (Esnaf) başa baş; iki yılda 1,11 katı |
+| Sürekli zaman geçirmek en kârlı yol olmaz (D1) | 180. günde Ticaret yolunun 0,63, iki yılda 0,50 katı |
+| Kadrolu iş ölü seçenek olmaz (D2) | 180. günde dürüst işin 0,93, iki yılda 0,96 katı; aksatmayanın %83'ü bir yılda yükselir |
+| Belge masrafını iki yılda çıkarır, ilk aylarda geride bırakır (D3) | 60. günde 0,80, 180. günde 0,94, iki yılda 1,11 |
+| Dükkân ne ölü ne ezici olur; başkasına bırakılan dükkân kendiliğinden kazandırmaz (D4a) | 180. günde dürüst işin 1,72, iki yılda 1,47 katı; hiç uğranmayan dükkânların yedisi zararda, internet kafe başa baş |
 | Suç hızlı ama bedelli | İlk üç hafta dürüst işin en az iki katını kazandırır, dördüncü haftada geride kalır; yarım yılın 87 günü içeride geçer |
 | Sonsuz para döngüsü yok | `tests/loops.test.ts` bütün tezgâhlarda ikişerli bütün basışları ve aynı şeye otuz kez basmayı dener; hiçbiri zaman ya da emek harcamadan para bırakmaz |
 
