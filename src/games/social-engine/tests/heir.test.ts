@@ -1,5 +1,5 @@
-// The end of a long life and the one after it: that nobody goes of their years alone before seventy-four, that a body that was looked
-// after goes on longer, that there is notice, that what is left adds up to the last kuruş whoever takes it and however, and that the
+// The end of a long life and the one after it: that no season is given before seventy-four and that after it the country's own table decides
+// (what may come before stands in fate.test.ts), that a body that was looked after goes on longer, that there is notice, that what is left adds up to the last kuruş whoever takes it and however, and that the
 // next one is somebody with a street that remembers.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -11,7 +11,8 @@ import { step } from "../sim/engine.ts";
 import { ageOf, hire, momentAct, momentView, quietWay } from "../sim/career.ts";
 import { ageOf as kidAge, makeKid } from "../sim/child.ts";
 import { newCare } from "../sim/clinic.ts";
-import { estateOf, giftTax, handWhy, heirMinute, heirs, inherit, lastOdds, lineage, shareOf, spanOf, taxOn, type Way3 } from "../sim/heir.ts";
+import { estateOf, giftTax, handWhy, heirMinute, heirs, inherit, lineage, shareOf, taxOn, type Way3 } from "../sim/heir.ts";
+import { carpan, ecel, lastOdds, omurOf, yasPay } from "../sim/fate.ts";
 import { netWorth } from "../sim/finance.ts";
 import { newSpouse } from "../sim/household.ts";
 import { beginPass, endPass, passMinute, passTo, passWhy, resumePass, yearWhy } from "../sim/pass.ts";
@@ -60,13 +61,19 @@ function rich(w: World, scale = 1): void {
   p.phone.ious.push({ who: "cemil", v: -140, due: m + 5 * DAY }, { who: "arif", v: 90, due: m + 5 * DAY });
 }
 
-test("nobody goes of their years alone before seventy-four; whoever has looked after a body has ten years more of it; nobody past ninety-nine", () => {
+test("no season is given before seventy-four; after it a year is what the country's table makes of it, and whoever has looked after a body has years more; nobody past a hundred and one", () => {
   const end = (fit: boolean, seed: number): number => {
     const w = life(seed, 74);
-    if (fit) Object.assign(w.player.stats, { moral: 85 });
-    else {
+    const o = omurOf(w);
+    if (fit) {
+      Object.assign(w.player.stats, { moral: 85 });
+      Object.assign(o.a, { s: 0, i: 0, u: 0, y: 0, m: 0, h: 1, c: 0, d: 0 });
+      o.kilo = 24;
+    } else {
       Object.assign(w.player.stats, { moral: 25, saglik: 42 });
       w.player.body.dep.sigara = 90;
+      Object.assign(o.a, { s: 1, i: 0.4, u: 0, y: 0, m: 1, h: 0, c: 0, d: 0 });
+      o.kilo = 31;
       w.player.care!.ills = ["kalp", "nefes", "tansiyon"].map((k) => ({ k, st: 2.4, known: true, pill: false, since: 0, seen: 0 }));
     }
     for (let age = 74; ; age += 0.05) {
@@ -76,13 +83,14 @@ test("nobody goes of their years alone before seventy-four; whoever has looked a
     }
   };
   const [good, bad] = [true, false].map((fit) => Array.from({ length: 120 }, (_, i) => end(fit, i + 1)).sort((a, b) => a - b));
-  assert.ok(good[0] >= 80 && good[60] >= 88 && good[60] <= 96, `kept: ${good[0]}, ${good[60]}`);
-  assert.ok(bad[0] >= 74 && bad[60] >= 74.5 && bad[60] <= 80, `let go: ${bad[0]}, ${bad[60]}`);
-  assert.ok(good.at(-1)! < 99);
+  assert.ok(good[0] >= 74 && good[60] >= 87 && good[60] <= 97, `kept: ${good[0]}, ${good[60]}`);
+  assert.ok(bad[0] >= 74 && bad[60] >= 75 && bad[60] <= 86 && good[60] - bad[60] >= 7, `let go: ${bad[0]}, ${bad[60]}`);
+  assert.ok(good.at(-1)! <= 101);
   const w = life(5, 73);
   w.player.stats.saglik = 5;
   assert.equal(lastOdds(w, 73.99), 0);
-  assert.ok(spanOf(w) >= 75);
+  // it is the table, the part of it that is age, and how one has lived
+  for (const age of [75, 82, 90]) assert.ok(Math.abs(lastOdds(w, age) - ecel(age, "k") * yasPay(age) * carpan(w) ** 0.7) < 1e-9);
   // and nothing of it is thought of while there is no need to
   for (let d = 0; d < 300; d++) heirMinute(w, minuteOf(w) - todOf(minuteOf(w)) + d * DAY + hm(5, 50));
   assert.equal(w.player.care!.son, undefined);
@@ -100,11 +108,13 @@ test("a season's notice: a paper, the children, somebody there has been no greet
     p.care!.son = minuteOf(w) + 60 * DAY;
     assert.match(yearWhy(w), /mevsim/);
     const seen: string[] = [],
+      last: string[] = [],
       pass = beginPass(w, minuteOf(w) + 90 * DAY);
     while (!w.over && minuteOf(w) < pass.to) if (passMinute(w, pass).length) {
       const at = p.career.at;
       if (at) {
         const v = momentView(w)!;
+        if (at.k === "can") last.push(`${at.id}:${dayOf(w.player.care!.son!) - dayOf(at.m)}`);
         if (at.id === "son") {
           seen.push(at.what!);
           assert.doesNotMatch(v.text, /[{}]|undefined/);
@@ -116,6 +126,7 @@ test("a season's notice: a paper, the children, somebody there has been no greet
     }
     endPass(w);
     assert.deepEqual(seen, kids ? ["son:kagit", "son:ara", "son:dargin", "son:yer"] : ["son:kagit", "son:rehber", "son:yer"]);
+    assert.ok(last.includes("yas:1"), "the evening before is asked about");
     assert.match(w.over!, /86 yaşında, uykusunda/);
     if (foe) assert.ok(w.npcs.find((n) => n.id === "kadir")!.rel.player! > -10, "a cup of tea was on the stove all along");
     assert.equal(p.name, was);
@@ -415,8 +426,11 @@ test("three lives one after another in one street", () => {
   // (thirty streets of three lives each: scripts/social-engine/lifetimes.mjs, path "kusak")
   for (const seed of [5]) {
     let w = life(seed, 52, seed % 2 ? "k" : "e");
+    // chosen once, and kept by whoever comes after: only years end a life here (what else may stands in fate.test.ts)
+    omurOf(w).ayar = "yasli";
     for (let g = 0; g < 3; g++) {
       const p = w.player;
+      assert.equal(omurOf(w).ayar, "yasli");
       p.fin.bank += 9000;
       p.routine.quiet = ["selam", "mesaj", "para", "saglik", "is", "aile"];
       p.routine.invite = "git";
@@ -445,7 +459,7 @@ test("three lives one after another in one street", () => {
         endPass(w);
       }
       assert.ok(w.over, `seed ${seed}, life ${g + 1} comes to its own end (${ageOf(w)}, ${yearWhy(w)})`);
-      assert.ok(ageOf(w) >= 74 && ageOf(w) <= 98);
+      assert.ok(ageOf(w) >= 74 && ageOf(w) <= 101);
       const net = estateOf(w).net,
         s = shareOf(w, "kalsin");
       assert.ok(Math.abs(s.share - net) < 0.02 || w.player.love.stage === 4);

@@ -4,7 +4,9 @@
 import { calledBy } from "../core/name.ts";
 import { allHere } from "../core/late.ts";
 import { extrasAt, outAt } from "../world/fairs.ts";
-import { lantern, lanternInk, laidOut, quayside, strung } from "./feast.ts";
+import { kareliler, soforOf } from "../sim/dama.ts";
+import { gorusNow } from "../sim/gorus.ts";
+import { gozler, lantern, lanternInk, laidOut, quayside, strung } from "./feast.ts";
 import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
 import type { Look, Npc, Wheels, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
@@ -22,6 +24,7 @@ import { BOARDS, type Board, CH, CW, DOORS, type Front, type House, ROOM, STYLES
 import { BX, BY, WAVE, isSea, paintBlock, quayWall, sea } from "./ground.ts";
 import { bedroll, cot, sizeOf, type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
 import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
+import { DIKILI, YER } from "./yer.ts";
 import { type Fx, createFx } from "./fx.ts";
 import { LAMPS, SEAT, SIZE, beam, looksOf, sight, turnOf } from "./wheels.ts";
 import { meetNow } from "../sim/garage.ts";
@@ -128,9 +131,9 @@ const SHOP_HOURS: Record<string, [number, number]> = {
   kahve: [hm(7, 30), hm(23, 59)], berber: [hm(9), hm(19, 30)], nalbur: [hm(8, 30), hm(19)], karakol: [0, hm(23, 59)], pavyon: [hm(20, 30), hm(23, 59)],
   ruzgar: [hm(10), hm(21)], tepe: [hm(10), hm(20)],
 };
-const BOATS: [number, number, number][] = [[45.95, 20.5, 0], [46.1, 23.2, 1], [20.2, 28.6, 2], [8.4, 28.5, 3], [46.2, 7.2, 4], [60.5, 28.5, 5], [74.2, 28.6, 0], [46.6, 15.4, 2], [96.5, 28.5, 1], [113.4, 28.6, 6]];
+const BOATS: [number, number, number][] = [[45.95, 20.5, 0], [46.1, 23.2, 1], [20.2, 28.6, 2], [8.4, 28.5, 3], [46.2, 7.2, 4], [60.5, 28.5, 5], [74.2, 28.6, 0], [46.6, 15.4, 2], [96.5, 28.5, 1], [109.4, 28.6, 6]];
 const BOLLARDS: [number, number][] = [];
-for (let x = 1.5; x < W; x += 3) if ((x < 22.5 || x > 27.5) && (x < 44.9 || x > 48.6)) BOLLARDS.push([x, 26.7]);
+for (let x = 1.5; x < W; x += 3) if ((x < 22.5 || x > 27.5) && (x < 44.9 || x > 48.6) && (x < 97.6 || x > 100.4) && (x < 112.6 || x > 115.4)) BOLLARDS.push([x, 26.7]);
 type Decor = { k: string; x: number; y: number; a?: number };
 const DECOR: Decor[] = [
   { k: "pot", x: 9.4, y: 9.45, a: 2 }, { k: "pot", x: 13.2, y: 9.45, a: 0 }, { k: "pot", x: 32.4, y: 9.45, a: 2 }, { k: "pot", x: 36.8, y: 9.45, a: 3 }, { k: "pot", x: 41.4, y: 9.45, a: 9 },
@@ -143,6 +146,7 @@ const DECOR: Decor[] = [
   ...TRAM_XS.map((x) => ({ k: "stop", x: x + 1.7, y: 9.84 })),
   // the park: two swings and a sandpit
   { k: "kumluk", x: 64.9, y: 15.7 }, { k: "salincak", x: 67, y: 18.6 },
+  ...DIKILI,
 ];
 const FLAGS: [number, number, number][] = [[10, 12.6, 8], [18, 12.6, 8], [26, 12.6, 8], [34, 12.6, 7.4], [86, 13.4, 9], [95, 13.4, 9]];
 
@@ -585,7 +589,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     const own = homeOfTier(w.player.home.tier),
       better = w.player.house.up;
     const propAt = (p: { k: string; x: number; y: number; a?: number }): [Thing, number, number] | null => {
-      if (p.k === "rug" || (p.k === "statue" && p.a !== 3) || (p.a && (p.k === "bed" || p.k === "sofa" || p.k === "oven" || p.k === "rack"))) return null;
+      if (p.k === "rug" || (p.k === "statue" && p.a !== 3) || (p.a && (p.k === "bed" || p.k === "sofa" || p.k === "oven" || p.k === "rack" || p.k in YER))) return null;
       const free = p.k === "lamp",
         th = p.k === "tree" ? treeFor((p.a ?? 0) + Math.floor(p.x) * 3, season) : p.k === "stall" && !marketOpen(m) ? thing("tarp") : thing(p.k === "chair" ? "stool" : p.k === "bed" && better.yatak && venueAt(p.x, p.y)?.id === own ? "yatak2" : p.k === "sofa" && better.kanepe && venueAt(p.x, p.y)?.id === own ? "kanepe2" : p.k, p.a ?? 0);
       return [th, (free ? X(p.x) : X(Math.floor(p.x))) + th.ox, (free ? Y(p.y) : Y(Math.floor(p.y))) + th.oy];
@@ -598,7 +602,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     for (const d of DECOR) casts(thing(d.k, d.a ?? 0), X(d.x), Y(d.y));
     // what has been put out for the day, if it is one of those
     const day = allHere() ? outAt(m) : null,
-      quay = day ? quayside(Object.values(w.player.golge?.depo?.kiyi ?? {}).reduce((s, v) => s + v, 0)) : [],
+      quay = day ? quayside(Object.values(w.player.golge?.depo?.kiyi ?? {}).reduce((s, v) => s + v, 0)).concat(gozler(w.kor, m)) : [],
       laid = day?.mid || day?.tree ? [...laidOut(day), ...quay] : quay;
     for (const q of laid) casts(q.th, X(q.x), Y(q.y));
     const foot = (id: string, x: number, y: number): void => {
@@ -615,7 +619,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       if (q.towed) continue;
       const me = f.showPlayer && w.player.on === q.id,
         [qx, qy] = me ? f.at("player", q.x, q.y) : [q.x, q.y];
-      traffic.push({ c: q, x: qx, y: qy, a: q.a, who: me ? w.player.look : null, me, load: me && !!w.player.phone.gig && w.player.phone.gig.at > 0 });
+      traffic.push({ c: q.dk ? { ...q, k: "kareli" } : q, x: qx, y: qy, a: q.a, who: me ? w.player.look : null, me, load: me && !!w.player.phone.gig && w.player.phone.gig.at > 0 });
     }
     for (const q of w.street) {
       const n = ridden(w, q) ? w.npcs.find((o) => o.id === q.from) : undefined;
@@ -624,10 +628,18 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       traffic.push({ c: q, x: qx, y: qy, a: n ? Math.atan2(n.fy, n.fx) : q.a, who: n ? n.look : null, me: false, load: !!q.from });
     }
     if (allHere() && !f.posed) {
+      // a yellow car that has been called, and the chequered mopeds where they were left
+      const cab = w.taksi;
+      if (cab && (cab.st !== "yolda" || m >= cab.m)) {
+        const [qx, qy] = cab.st === "tasir" ? f.at("player", cab.c.x, cab.c.y) : [cab.c.x, cab.c.y];
+        traffic.push({ c: { ...cab.c, k: "taksi" }, x: qx, y: qy, a: cab.c.a, who: soforOf(cab).look, me: false, load: false });
+      }
+      for (const q of kareliler(w)) if (q.var) traffic.push({ c: { id: -40 - q.id, k: "kareli", x: q.x, y: q.y, a: q.a, v: 0, fuel: 1, cond: 100, col: 2, how: "other", tax: 0 }, x: q.x, y: q.y, a: q.a, who: null, me: false, load: false });
       // whoever is after the player; and the open bonnets on the quay, one night a month
       w.chase?.units.forEach((u) => {
         if (u.k === "ekip") traffic.push({ c: { id: -1, k: "ekip", x: u.x, y: u.y, a: u.a, v: u.v, fuel: 1, cond: 100, col: 0, how: "other", tax: 0 }, x: u.x, y: u.y, a: u.a, who: null, me: false, load: false });
       });
+      if (gorusNow(w)) traffic.push({ c: { id: -30, k: "panelvan", x: 27.9, y: 12.5, a: 0, v: 0, fuel: 1, cond: 100, col: 2, how: "other", tax: 0 }, x: 27.9, y: 12.5, a: 0, who: null, me: false, load: false });
       if (meetNow(m)) SHOWN.forEach((q, i) => traffic.push({ c: { id: -10 - i, ...q, v: 0, fuel: 1, cond: 100, how: "other", tax: 0 }, x: q.x, y: q.y, a: q.a, who: null, me: false, load: false }));
     }
     for (const q of traffic) {

@@ -43,8 +43,9 @@ class Blocks {
 /** What has been done to a machine, as far as it can be seen: one letter each for bright rims, dark windows, a box of loudspeakers, short springs. */
 export const looksOf = (mod?: string[]): string => (mod?.length ? ["jant", "cam", "ses", "yay"].filter((q) => mod.includes(q)).map((q) => q[0]).join("") : "");
 function model(k: string, col: number, load: boolean, mod = ""): Blocks {
-  const paint = k === "ekip" ? c.white : PAINT[col % PAINT.length];
-  if (k === "scooter") {
+  const yellow = hex("#ffc21f"),
+    paint = k === "ekip" ? c.white : k === "taksi" || k === "kareli" ? yellow : PAINT[col % PAINT.length];
+  if (k === "scooter" || k === "kareli") {
     const b = new Blocks(32, 11, 24);
     b.wheel(6, 5, 4, 2).wheel(26, 5, 4, 2);
     b.box(2, 3, 6, 13, 5, 6, paint).box(1, 4, 7, 2, 3, 4, paint).box(3, 3, 12, 11, 5, 2, c.seat);
@@ -52,6 +53,12 @@ function model(k: string, col: number, load: boolean, mod = ""): Blocks {
     b.box(20, 0, 17, 2, 11, 2, c.dark).box(21, 4, 14, 2, 3, 4, c.dark).box(24, 4, 14, 1, 3, 2, c.lamp).box(0, 4, 9, 1, 3, 2, c.rear);
     b.box(19, 0, 19, 1, 2, 3, c.steel).box(19, 9, 19, 1, 2, 3, c.steel);
     if (load) b.box(0, 1, 13, 9, 9, 8, hex("#ff9a3c")).box(0, 1, 16, 9, 9, 1, c.white);
+    if (k === "kareli") {
+      // hired by the minute: a small box behind the seat, in chequers
+      if (!load) b.box(0, 2, 12, 6, 7, 6, c.white);
+      for (let u = 0; u < 6; u += 2) for (let z = 0; z < 6; z += 2) if ((u + z) % 4 === 0) for (const v of [2, 8]) b.box(u, v, 12 + z, 2, 1, 2, c.dark);
+      for (let v = 2; v < 9; v += 2) for (let z = 0; z < 6; z += 2) if ((v + z) % 4 === 0) b.box(0, v, 12 + z, 1, 2, 2, c.dark);
+    }
     return b;
   }
   if (k === "motor") {
@@ -67,7 +74,8 @@ function model(k: string, col: number, load: boolean, mod = ""): Blocks {
     L = van ? 54 : 48,
     Wd = 23,
     law = k === "ekip",
-    b = new Blocks(L, Wd, van ? 27 : law ? 23 : 20),
+    cab = k === "taksi",
+    b = new Blocks(L, Wd, van ? 27 : law || cab ? 23 : 20),
     body = van ? c.white : paint,
     glass = mod.includes("c") ? hex("#241c30") : c.glass;
   const sills = van ? 5 : 4;
@@ -98,6 +106,11 @@ function model(k: string, col: number, load: boolean, mod = ""): Blocks {
     // a blue band all the way round and two lights on the roof
     for (const v of [0, Wd - 1]) b.box(2, v, sills + 3, L - 4, 1, 3, hex("#2f5fd0"));
     b.box(0, 6, sills + 6, 1, Wd - 12, 1, hex("#2f5fd0")).box(15, 4, 20, 4, Wd - 8, 1, c.dark).box(15, 4, 21, 4, 6, 2, hex("#ff3a4a")).box(15, Wd - 10, 21, 4, 6, 2, hex("#3a7aff")).box(15, 10, 21, 4, Wd - 20, 2, c.white);
+  }
+  if (cab) {
+    // chequers along both sides, and a lit box on the roof
+    for (const v of [0, Wd - 1]) for (let u = 3; u < L - 4; u += 2) b.box(u, v, sills + 3 + ((u >> 1) % 2) * 2, 2, 1, 2, c.dark).box(u, v, sills + 5 - ((u >> 1) % 2) * 2, 2, 1, 2, c.white);
+    b.box(16, 6, 20, 5, Wd - 12, 3, c.lamp).box(16, 6, 20, 5, Wd - 12, 1, c.dark).box(18, 6, 21, 1, Wd - 12, 1, c.dark);
   }
   if (mod.includes("s") && !van) b.box(6, 5, 18, 5, Wd - 10, 2, c.dark).box(7, 7, 20, 2, 2, 1, hex("#ff4fa3")).box(7, Wd - 9, 20, 2, 2, 1, hex("#4fe3e0"));
   return b;
@@ -193,11 +206,11 @@ export function still(k: string, col: number, a: number): { g: Pix; ox: number; 
 }
 
 /** How long and how wide it is on the ground, in picture pixels: for its shadow. */
-export const SIZE: Record<string, [number, number]> = { scooter: [16, 6], motor: [18, 6], araba: [25, 13], ekip: [25, 13], panelvan: [28, 13] };
+export const SIZE: Record<string, [number, number]> = { scooter: [16, 6], kareli: [16, 6], motor: [18, 6], araba: [25, 13], ekip: [25, 13], taksi: [25, 13], panelvan: [28, 13] };
 /** Where the rider sits, in pixels from the middle of the machine: along it, and up. */
-export const SEAT: Record<string, [number, number]> = { scooter: [-5, 9], motor: [-5, 8] };
+export const SEAT: Record<string, [number, number]> = { scooter: [-5, 9], kareli: [-5, 9], motor: [-5, 8] };
 /** The headlamps, in pixels from the middle: along, half the distance between them, up. */
-export const LAMPS: Record<string, [number, number, number]> = { scooter: [9, 0, 14], motor: [12, 0, 14], araba: [23, 7, 8], ekip: [23, 7, 8], panelvan: [26, 7, 9] };
+export const LAMPS: Record<string, [number, number, number]> = { scooter: [9, 0, 14], kareli: [9, 0, 14], motor: [12, 0, 14], araba: [23, 7, 8], ekip: [23, 7, 8], taksi: [23, 7, 8], panelvan: [26, 7, 9] };
 
 const beams = new Map<string, HTMLCanvasElement>();
 /** What a headlamp throws on the road: a wedge of light in bands with ragged edges, brightest near the lamp. */

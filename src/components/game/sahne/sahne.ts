@@ -168,6 +168,10 @@ class Sahne {
     this.ort(390);
   }
 
+  /** What the open card is about. */
+  get bakis(): Nereye {
+    return this.b;
+  }
   bak(b: Nereye, sure = 700) {
     this.b = b;
     this.motor?.bak(this.coz(b), sure);
@@ -209,6 +213,10 @@ class Sahne {
       this.gezildi = true;
       this.haber();
     }
+  }
+  /** A district chosen by name instead of on the map. */
+  sec(semt: NeighborhoodId) {
+    this.dokunan?.(semt);
   }
   /** Whether a press here would mean a district. */
   altinda(px: number, py: number) {

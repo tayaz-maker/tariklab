@@ -14,6 +14,7 @@
  */
 import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
+import { walker } from "./racon-nav.mjs";
 import path from "node:path";
 import fs from "node:fs";
 import process from "node:process";
@@ -679,7 +680,11 @@ await oyunaDon(page);
   await page.waitForTimeout(250);
   const em = await page.evaluate(() => document.querySelector(".stage")?.textContent || "");
   if (!/Baskın riski/.test(em)) not("emniyet: baskın riski kartı yok");
-  if (kom && !/Bağlılık/.test(em)) not("emniyet: komiser kartı yok");
+  // the inspector himself stands in the phone's contacts
+  await walker(page)("rehber").catch(() => {});
+  const re = await page.evaluate(() => document.querySelector("#telefon")?.textContent || "");
+  if (kom && !/Bağlılık/.test(re)) not("rehber: komiser kartı yok");
+  await page.locator('#telefon .tel-alt [data-act="telefon"]').click().catch(() => {});
 
   // ROZET + SEZON GEÇMİŞİ
   await page.locator('.navbtn[data-id="siralama"]').click().catch(() => {});

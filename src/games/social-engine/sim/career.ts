@@ -42,6 +42,7 @@ import { caperAct, caperView } from "./caper.ts";
 import { wardAct, wardView } from "./jail.ts";
 import { nizamAct, nizamOwn, nizamView } from "./nizam.ts";
 import { huyAct, huyCalm, huyOwn, huyView } from "./habit.ts";
+import { canAct, canView } from "./fate.ts";
 import { remembered } from "./echo.ts";
 import { unAct, unOwn, unView } from "./fame.ts";
 import { mahAct, mahOwn, mahView, quarterCall, quarterDo, quarterStop } from "./quarter.ts";
@@ -364,7 +365,7 @@ function choose(w: World): Moment {
     fresh = list.filter((q) => day - (c.f[`an:${c.job!.post}:${q.id}`] ?? -99) > 45);
   return pick2(w, fresh.length ? fresh : list);
 }
-export type WayOut = { id: string; label: string; check?: [Attr, number]; chance?: number; /** It takes one away for days, brings somebody to stay, or costs more than small change: nobody but the player says yes to that. */ far?: boolean };
+export type WayOut = { id: string; label: string; check?: [Attr, number]; chance?: number; /** How likely one lives through it by this way (sim/fate.ts). */ sans?: number; /** It takes one away for days, brings somebody to stay, or costs more than small change: nobody but the player says yes to that. */ far?: boolean; /** It is done with a finger and not with dice, and this is how long (ui/yuzles.ts). */ oyun?: string };
 export type View = { k: string; title: string; who: Face; text: string; ways: WayOut[]; /** How far things have gone: what, how much of it, and in which colour. */ bars?: [string, number, string?][] };
 /** What has come up, laid out for whoever has to answer it. */
 export function momentView(w: World): View | null {
@@ -376,6 +377,7 @@ export function momentView(w: World): View | null {
   if (at.k === "icerde") return wardView(w);
   if (at.k === "nizam") return nizamView(w);
   if (at.k === "huy") return huyView(w);
+  if (at.k === "can") return canView(w);
   if (at.k === "un") return unView(w);
   if (at.k === "mah") return mahView(w);
   if (at.k === "sinav") return examView(w);
@@ -428,7 +430,7 @@ export const ownToAnswer = (at: NonNullable<Career["at"]>): boolean => {
   const l = (at.what ?? "").split(":");
   if (at.k === "para") return at.id === "ihtiyac";
   if (at.k === "takvim") return ownDay(at.id);
-  if (at.k === "isbasi") return true;
+  if (at.k === "isbasi" || at.k === "can") return true;
   if (at.k === "nizam") return nizamOwn(at);
   if (at.k === "huy") return huyOwn(at);
   if (at.k === "un") return unOwn(at);
@@ -489,6 +491,7 @@ export function momentAct(w: World, id: string): string {
   if (at.k === "icerde") return cast + wardAct(w, id, ok);
   if (at.k === "nizam") return cast + nizamAct(w, id, ok);
   if (at.k === "huy") return cast + huyAct(w, id, ok);
+  if (at.k === "can") return canAct(w, id);
   if (at.k === "un") return cast + unAct(w, id, ok);
   if (at.k === "mah") return cast + mahAct(w, id, ok);
   if (at.k === "sinav") return cast + examAct(w, id, ok);

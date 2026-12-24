@@ -1,5 +1,6 @@
 import pathlib, os; KOK=pathlib.Path(__file__).resolve().parents[1]; os.chdir(KOK); (KOK/'araclar'/'cikti').mkdir(exist_ok=True)
 from playwright.sync_api import sync_playwright
+import sys; sys.path.insert(0, str(KOK/'test')); from ortak import UYGULAMALAR, telefon, telefon_kapat
 import sys
 url=(KOK/'dist'/'index.html').as_uri(); errs=[]
 W,H=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (390,844)
@@ -31,10 +32,9 @@ with sync_playwright() as p:
     if pg.locator('#bina.on [data-x=kapat]').count(): pg.click('#bina.on [data-x=kapat]')
     # telefon
     pg.wait_for_timeout(300); pg.keyboard.press('p'); pg.wait_for_timeout(500); shot('tel')
-    for i in range(1,5):
-        t=pg.locator('#tel .ttab, #tel [data-t]').nth(i)
-        if t.count(): t.click(); pg.wait_for_timeout(300); shot(f'tel{i}')
-    pg.keyboard.press('p'); pg.wait_for_timeout(300)
+    for u in UYGULAMALAR: telefon(pg, u); shot('tel_'+u)
+    telefon_kapat(pg)
+    pg.click('#saat'); pg.wait_for_timeout(400); shot('saat'); pg.click('#saatb [data-sy=beden]'); pg.wait_for_timeout(200); shot('saat_beden'); pg.click('#saatb .x'); pg.wait_for_timeout(300)
     pg.keyboard.press('c'); pg.wait_for_timeout(500); shot('kar');
     if pg.locator('#ov.on [data-x=kapat]').count(): pg.click('#ov.on [data-x=kapat]')
     pg.keyboard.press('m'); pg.wait_for_timeout(600); shot('harita'); pg.keyboard.press('m'); pg.wait_for_timeout(300)

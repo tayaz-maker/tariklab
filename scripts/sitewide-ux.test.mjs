@@ -10,7 +10,7 @@ import { create } from "../public/games/next-wave.js";
 
 const root = new URL("../", import.meta.url).pathname;
 const read = (path) => readFileSync(resolve(root, path), "utf8");
-const games = ["apartman", "tc-sim-devlet", "son-100-gun", "kayip-telefon"];
+const games = ["apartman", "son-kasaba"];
 
 // Unit doubles for DOM ownership and event wiring, NOT a layout/browser simulator.
 function navFixture(count, active) {
@@ -103,8 +103,8 @@ test("all touched stylesheets parse as CSS and linked navigation rules follow ga
     "public/games/next-wave/shared/base.css", "public/games/tc-sim/styles.css",
     "public/games/shared/compact-navigation.css", "public/games/shared/classics-ux.css",
   ]) assert.doesNotThrow(() => transform({ filename: path, code: Buffer.from(read(path)), errorRecovery: false }), path);
-  // DEVLET uses the shared navigation sheet; TC SIM draws its own tab bar in ui-shell.css.
-  for (const [id, own, navigation] of [["tc-sim-devlet", "./style.css", "compact-navigation.css"], ["tc-sim", "./styles.css", "./ui-shell.css"]]) {
+  // Son Köy Manager uses the shared navigation sheet; TC SIM draws its own tab bar in ui-shell.css.
+  for (const [id, own, navigation] of [["son-kasaba", "./style.css", "compact-navigation.css"], ["tc-sim", "./styles.css", "./ui-shell.css"]]) {
     const html = read(`public/games/${id}/index.html`);
     assert.ok(html.indexOf(own) > 0 && html.indexOf(navigation) > html.indexOf(own), id);
   }

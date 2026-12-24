@@ -1,12 +1,8 @@
 import test, { beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { createNewGame, validateState } from "../public/games/tc-sim/js/state.js";
 import { deserializeState } from "../public/games/tc-sim/js/save.js";
 import { MARKET, MARKET_OWNERSHIP, spendLifestyle, buyDurable, sellDurable, applyWealthAction, processOwnedBenefits, processWealthMonthEnd, tradeInvestment, investmentPL, marketPreview, netWorth } from "../public/games/tc-sim/js/wealth.js";
-import { hydrateDevlet, applyPolicy, tickDevlet, finiteState } from "../public/games/next-wave/devlet-sim.js";
-import { POLICIES, EVENTS, PERIODS, COHORTS, REGIONS, FOREIGN_AXES } from "../public/games/next-wave/devlet-data.js";
-import { screenHtml, visibleSnapshot, feedbackHtml, helpHtml } from "../public/games/tc-sim-devlet/presentation.js";
 const game=(seed=12345)=>{ const s=createNewGame({seed});s.finances.balance=1000000;return s; };
 const week=s=>{s.time.absoluteWeek++;s.weekly={used:0,selectedIds:[]};};
 beforeEach(()=>{globalThis.window={tlabI18n:{getLang:()=>"tr",phrase:v=>v}};});
@@ -92,29 +88,4 @@ test("durable resale removes the benefit without creating money; small investmen
   tradeInvestment(s,"gold",1000);week(s);
   assert.equal(applyWealthAction(s,"invest-sell-all","gold").ok,true);assert.equal(s.wealth.investments.length,0);
   assert.equal(applyWealthAction(s,"invest-sell-all","gold").ok,false);
-});
-test("DEVLET views, details, report and sorting are immutable and cannot read actual or actual-backed year inflation",()=>{
-  const s=hydrateDevlet("2002");s.ui.screen="home";s.yearDigest=[{year:2002,inflation:987654,heat:40,entropy:45,form:s.form}];
-  const original=JSON.stringify(s), copy=structuredClone(s);
-  Object.defineProperty(copy,"actual",{get(){throw Error("actual leak");}});
-  for(const lang of ["tr","en"]){
-    globalThis.window={tlabI18n:{getLang:()=>lang,phrase:v=>v}};
-    for(const screen of ["home","agenda","economy","policy","institutions","society","foreign","regions","files","history","year","period-file"]){
-      const html=screenHtml(copy,{screen});assert.ok(html.length>50);assert.doesNotMatch(html,/987654|state\.actual|>nato<|>gulf<|>ir<|>gr<|>cy<|>Isı<|Isı [0-9]/);
-    }
-    assert.ok(helpHtml().includes(lang==="tr"?"30 saniyede":"30 seconds"));
-    visibleSnapshot(copy);
-  }
-  delete globalThis.window;
-  assert.equal(JSON.stringify(s),original);
-  const {actual:_actual,...rest}=s;const renderedRest=Object.fromEntries(Object.keys(copy).filter(k=>k!=="actual").map(k=>[k,copy[k]]));assert.deepEqual(renderedRest,rest);
-});
-test("DEVLET content contract, two decisions, reported feedback and monthly kernel stay intact",()=>{
-  assert.equal(POLICIES["2002"].length,48);assert.equal(EVENTS["2002"].length,62);
-  assert.equal(REGIONS.length,7);assert.equal(FOREIGN_AXES.length,8);assert.ok(COHORTS.length>=4);assert.ok(Object.keys(PERIODS).length>=6);
-  const s=hydrateDevlet("2002");applyPolicy(s,POLICIES["2002"][0].id);applyPolicy(s,POLICIES["2002"][1].id);
-  const picked=JSON.stringify(s);applyPolicy(s,POLICIES["2002"][2].id);assert.equal(JSON.stringify(s),picked);
-  const before=visibleSnapshot(s);tickDevlet(s);assert.equal(s.time.turn,before.time.turn+1);assert.equal(s.flags.decisionsRemaining,2);
-  assert.match(feedbackHtml(s,{kind:"month",before}),/Ay sonu raporu/);assert.equal(finiteState(s),true);
-  const app=readFileSync(new URL("../public/games/tc-sim-devlet/app.js",import.meta.url),"utf8");assert.match(app,/session\.act\("advance"\)/);
 });

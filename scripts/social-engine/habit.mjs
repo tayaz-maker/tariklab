@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { HUYLAR, IZLER, TEKLIF } from "../../src/games/social-engine/world/habits.ts";
 import { SES } from "../../src/games/social-engine/world/voice.ts";
 import { HALKA, KOMSU, SORAN, SUPHE, YATIS, YENI } from "../../src/games/social-engine/world/mend.ts";
+import { NOBET } from "../../src/games/social-engine/world/sabah.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
@@ -111,6 +112,8 @@ export async function habitChecks(browser, base, out) {
   await scene("tahlil:", "tahlil");
   await scene("yil:", "yil", "yil");
   await scene("sabah:", "sabah", "sabah");
+  await scene("dip:", "dip", "dip");
+  for (const what of Object.keys(NOBET)) await scene("nobet:kaan", what, `nobet-${what}`);
   report.met = met;
 
   // ---- the voice comes at its own hour, is answered with a finger, and the page has one night more ----
@@ -130,6 +133,57 @@ export async function habitChecks(browser, base, out) {
   await look("what came of it", "sonra", SMALL);
   await page.locator("#panel [data-w='kapat']").tap();
   assert.ok(await se(() => !window.__se.world().player.career.at), "the evening is over");
+
+  // ---- it is had out, with a finger: a step up, a step down, a swipe; and whoever walks off leaves it to the dice ----
+  const ask = async () => {
+    await to(noon(60) + 9 * 60, [24.5, 20.5], { huy: book("alkol", q, { bilen: { ferhat: 1 }, istek: 55 }, { birak: q - 3 * DAY }) });
+    await se(() => {
+      window.__se.world().player.career.at = { k: "huy", id: "ses:alkol", m: window.__se.minute(), what: "sadece", step: 0 };
+      window.__se.open("mesai");
+    });
+    await page.waitForTimeout(120);
+    await page.locator("#panel .an-yol [data-w='yol:d']").tap();
+    await page.waitForSelector("#panel .yuz");
+  };
+  await ask();
+  await look("the pavement, before it begins", "yuz");
+  await page.locator("#panel [data-y='basla']").tap();
+  await page.waitForTimeout(400);
+  assert.equal(await se(() => window.__se.yuz().hedef), 2);
+  await page.locator("#panel [data-y='1']").tap();
+  assert.equal(await se(() => window.__se.yuz().hedef), 3, "a step down");
+  await page.waitForTimeout(260);
+  const street = await page.locator("#panel .yuz canvas").boundingBox();
+  await page.touchscreen.tap(street.x + street.width / 2, street.y + 8);
+  assert.equal(await se(() => window.__se.yuz().hedef), 2, "a finger above oneself is a step up");
+  await page.waitForTimeout(260);
+  await page.locator("#panel [data-y='-1']").tap();
+  assert.equal(await se(() => window.__se.yuz().hedef), 1);
+  await look("in the middle of it", "yuz-ortasi", SMALL);
+  await page.waitForFunction(() => !document.querySelector("#panel .yuz"), null, { timeout: 30000 });
+  await page.waitForTimeout(200);
+  assert.match(await page.textContent("#panel"), /Sokak bitti|Karşıya geçti|omzuna değmedi|o da inatçı/);
+  assert.equal(await se(() => window.__se.world().player.huy.f.duel), undefined, "it counts for once");
+  await ask();
+  await page.locator("#panel [data-y='dur']").tap();
+  await page.waitForFunction(() => !document.querySelector("#panel .yuz"));
+  assert.match(await page.textContent("#panel"), /Sokak bitti|Karşıya geçti/, "and the dice say how it was");
+
+  // ---- the morning of it: the day's shape, one thing to mean, and why the last one was lost ----
+  await to(60 * DAY + 8 * 60 + 40, [24.5, 20.5], { huy: book("alkol", q, { istek: 48, bilen: { ferhat: 1 }, neden: { gun: 59, l: ["istek:78", "ac", "yalniz", "yer", "cevap", "niyet", "kimse", "para", "iyi:4"] } }, { birak: q - 3 * DAY }) });
+  await se(() => {
+    window.__se.world().player.huy.bu = { gun: 60, is: 0, adim: 0, yer: {}, e: [30, 34, 40] };
+    window.__se.open("svc:huy");
+  });
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator("#panel .egri rect").count(), 26, "twenty-four hours, the floor of them, and where one is");
+  assert.match(await page.textContent("#panel"), /Neden kaydın[\s\S]*Dayandığın 4 gece duruyor/);
+  await look("the morning after", "niyet");
+  await page.locator('#panel [data-svc^="niyet:"]').first().tap();
+  await page.waitForTimeout(150);
+  assert.ok(await se(() => window.__se.world().player.huy.niyet?.gun === 60), "one thing is meant");
+  assert.equal(await page.locator('#panel [data-svc^="niyet:"]').count(), 0, "and it is one a morning");
+  await look("the morning, meant", "", SMALL);
 
   // ---- the page about it, from what is in one's pockets ----
   await to(noon(61), [24.5, 20.5], { huy: book("alkol", q, { iz: { karaciger: { st: 0.6, known: true, since: 0 } }, bilen: { anne: 1, ferhat: 1 }, en: 12, cevap: ["para", "uyku"], borc: { sum: 210, since: 0, asked: 0 } }, { days: [55, 56, 58, 59] }), body: { alkol: 0, high: {}, dep: { alkol: 52, sigara: 30, kumar: 34 }, last: { alkol: noon(60), sigara: noon(61) - 60, kumar: noon(60) }, ill: false } });

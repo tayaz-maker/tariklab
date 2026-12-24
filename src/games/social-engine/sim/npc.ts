@@ -410,7 +410,8 @@ function planLeisure(w: World, n: Npc, m: number): void {
     }
     if (h === "tea" && isOpenAt("cay", tod) && n.money >= 1.5) {
       const inside = rain || winter || tod >= hm(22) || tod < hm(8);
-      const seat = freeSpot(w, n, inside ? "teaIn" : "teaOut") ?? (rain || winter ? null : freeSpot(w, n, inside ? "teaOut" : "teaIn"));
+      const near = !inside && n.x > 78, // whoever is about in Selvili sits down under the plane tree there
+        seat = (near ? freeSpot(w, n, "aga") : null) ?? freeSpot(w, n, inside ? "teaIn" : "teaOut") ?? (rain || winter ? null : freeSpot(w, n, inside ? "teaOut" : "teaIn"));
       if (seat && goSpot(w, n, seat, dur("tea", rint(w, 30, 75)))) return;
     } else if (h === "bench" && !rain && !winter && tod >= hm(6, 30) && tod < hm(23, 30)) {
       const seat = freeSpot(w, n, "bench");

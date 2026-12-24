@@ -9,7 +9,7 @@ import { hash, hashStr } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { ablative, accusative, dative, genitive, locative } from "../core/suffix.ts";
 import { WOMEN } from "../world/people.ts";
-import { BOND, COMING, FAREWELL, FIRST, LAST, LEAVING, NEWS, WED, WHY, WIDOW, type Said } from "../world/comers.ts";
+import { BOND, COMING, FAREWELL, FIRST, KEEPSAKE, LAST, LEAVING, NEWS, WED, WHY, WIDOW, WIDOWED, type Said } from "../world/comers.ts";
 import type { View, WayOut } from "./career.ts";
 import { secondAim } from "./aims.ts";
 import { fromPurse } from "./estate.ts";
@@ -17,6 +17,8 @@ import { greyAt } from "./age.ts";
 import { release, say as shout } from "./npc.ts";
 import { bump } from "./stats.ts";
 import { chanceOf } from "./story.ts";
+import { erkenSoz, npcEcel, npcNeden } from "./fate.ts";
+import { sendOff } from "./shop.ts";
 
 const clamp = (v: number, lo = 0, hi = 100): number => Math.max(lo, Math.min(hi, v));
 export type Folk = NonNullable<World["folk"]>;
@@ -37,8 +39,32 @@ export function tied(w: World, id: string): boolean {
     !!(s && !s.end && s.at) || p.love.kids.some((k) => k.other === id && m - k.born < 18 * 365 * DAY) || w.convo?.npc === id
   );
 }
-/** How likely it is within the year that somebody of this age does not see the end of it. */
-export const oddsOf = (age: number): number => (age < 74 ? 0 : age >= 97 ? 1 : 0.03 * 1.155 ** (age - 74));
+/** Death asks nobody whether they were in the middle of something: only a conversation is let finish, and nobody goes who is carrying a child. */
+const busyWith = (w: World, id: string): boolean => w.convo?.npc === id || (w.player.love.who === id && w.player.love.expecting > 0);
+/** Whatever was between the two of them is put down: a meeting, an errand, a post, a corner, a half of the rent, a wedding. What was owed stays
+ *  owed: whoever comes after has the same bell and the same book. */
+export function untie(w: World, id: string, m: number): void {
+  const p = w.player,
+    l = p.love;
+  p.phone.meets = p.phone.meets.filter((q) => q.who !== id);
+  p.phone.offers = p.phone.offers.filter((q) => q.from !== id);
+  if (p.errand && (p.errand.from === id || p.errand.to === id)) p.errand = null;
+  if (p.crew.hands.some((h) => h.id === id)) {
+    p.crew.hands = p.crew.hands.filter((h) => h.id !== id);
+    p.crew.log.push({ m, text: `${by(w, id).title} artık yok. Yerine kimse bakmadı.` });
+  }
+  if (p.shop?.hands.some((q) => q.who === id)) sendOff(w, id, "gider");
+  if (p.ortak?.id === id) p.ortak = null;
+  if (p.career.seek?.ref === id) p.career.seek.ref = "";
+  if (p.service.wait === id) p.service.wait = "";
+  for (const q of p.elden.items) if (q.deal?.who === id) delete q.deal;
+  l.exes = l.exes.filter((q) => q !== id);
+  // the children they had together stay where there is somebody
+  for (const k of l.kids) if (k.other === id) {
+    k.f.oksuz = dayOf(m);
+    if (m - k.born < 18 * 365 * DAY) k.kimde = "sende";
+  }
+}
 
 /** Whether two of them might: both on their own, near enough in age, and in the habit of standing together. */
 function match(w: World, f: Folk, not: Set<string>): [string, string] | null {
@@ -63,9 +89,14 @@ function plan(w: World, f: Folk, m: number): Due[] {
   const h = (k: number): number => hash(hash(w.seed, f.y, 7001) * 1e9, k, 5),
     out: Due[] = [],
     day = (k: number, from = 12): number => dayOf(m) * DAY + (from + Math.floor(h(k) * 330)) * DAY + hm(10, 10),
-    old = [...w.npcs].filter((n) => n.age >= 74 && (!tied(w, n.id) || (w.player.love.who === n.id && w.player.love.stage === 4 && n.age >= 80))).sort((a, b) => b.age - a.age)
-      .filter((n) => hash(hash(w.seed, f.y, hashStr(n.id)) * 1e9, 3, 7) < oddsOf(n.age) * (w.player.love.who === n.id ? 0.6 : 1)).slice(0, 2);
-  old.forEach((n, i) => out.push({ m: day(1 + i * 8), k: "cenaze", a: n.id }));
+    // by the same table as the player's own years (sim/fate.ts), at any age: whoever is nearest to it first
+    luck = (n: Npc): number => hash(hash(w.seed, f.y, hashStr(n.id)) * 1e9, 3, 7) / npcEcel(w, n),
+    old = w.npcs.filter((n) => luck(n) < 1).sort((a, b) => luck(a) - luck(b)).slice(0, 2);
+  old.forEach((n, i) => {
+    const on = day(1 + i * 8),
+      y = npcNeden(w, n, on);
+    out.push({ m: on, k: "cenaze", a: n.id, ...(y ? { y } : {}) });
+  });
   for (const k of [2, 12]) if (out.length < 2 && h(k) < (k === 2 ? 0.86 : 0.4)) {
     // some rent a flat and work across the water; some have a daughter who has said "come" three times; now and then a shutter changes
     // hands. Whoever is close to the player thinks twice
@@ -134,8 +165,8 @@ export function replace(w: World, id: string, why: "cenaze" | "veda"): string {
 
 // ---- the day itself --------------------------------------------------------------------------------------------------------------------------------------
 /** Asked for each time: the words come later than this file may. */
-const listOf = (k: string): Said[] => ({ cenaze: FAREWELL, veda: LEAVING, dugun: WED, yeni: COMING, es: [WIDOW] })[k] ?? [];
-const TITLE: Record<string, string> = { cenaze: "Mahallede bir eksik", veda: "Taşınıyor", dugun: "Düğün var", yeni: "Yeni biri", es: "Ev" };
+const listOf = (k: string): Said[] => ({ cenaze: FAREWELL, veda: LEAVING, dugun: WED, yeni: COMING, es: [WIDOW], eserken: [WIDOWED] })[k] ?? [];
+const TITLE: Record<string, string> = { cenaze: "Mahallede bir eksik", veda: "Taşınıyor", dugun: "Düğün var", yeni: "Yeni biri", es: "Ev", eserken: "Telefon" };
 const kindOf = (n: Npc): "dukkan" | "daire" => (n.job && n.job.kind !== "commute" ? "dukkan" : "daire");
 /** Everything in curly brackets. */
 function fill(w: World, q: { a: string; b?: string; y?: string; bag?: string }, t: string): string {
@@ -178,20 +209,28 @@ function happen(w: World, f: Folk, q: Due, m: number): string {
     n.rel[q.b!] = by(w, q.b!).rel[q.a] = 100;
     return `dugun:${choose(w, "dugun", n).id}:${q.a}:${q.b}`;
   }
-  const es = q.k === "cenaze" && p.love.who === q.a,
-    said = es ? WIDOW : choose(w, q.k, n),
-    text = q.k === "veda" ? fill(w, { a: q.a }, said.text.replace("{neden}", why(w, n))) : fill(w, { a: q.a }, said.text);
+  const love = q.k === "cenaze" && p.love.who === q.a && p.love.stage >= 2,
+    es = love && p.love.stage === 4,
+    young = q.k === "cenaze" && q.y ? fill(w, { a: q.a }, erkenSoz(q.y, hash(hash(w.seed, hashStr(q.a), 7027) * 1e9, f.y, 3))) : "",
+    said = love ? (young || !es ? WIDOWED : WIDOW) : choose(w, q.k, n),
+    text = q.k === "veda" ? fill(w, { a: q.a }, said.text.replace("{neden}", why(w, n))) : `${love || !young ? "" : `${young} `}${fill(w, { a: q.a }, said.text)}${love && young ? ` ${young}` : ""}`;
   f.now = { text, was: n.name, look: { ...n.look }, rel: close, friends: w.npcs.filter((o) => o.id !== q.a && ((o.rel[q.a] ?? 0) + (n.rel[o.id] ?? 0)) / 2 >= 22).map((o) => o.id) };
-  if (es) widowed(w, m);
-  const y = replace(w, q.a, q.k as "cenaze" | "veda");
-  // the shutter goes up again, or a light comes on, after a while
-  f.plan.push({ m: m + (12 + Math.floor(hash(w.seed, dayOf(m), 7023) * 16)) * DAY, k: "yeni", a: q.a, y });
+  if (q.k === "cenaze") untie(w, q.a, m);
+  if (love) widowed(w, m);
+  const y = replace(w, q.a, q.k as "cenaze" | "veda"),
+    back = m + (12 + Math.floor(hash(w.seed, dayOf(m), 7023) * 16)) * DAY;
+  // the shutter goes up again, or a light comes on, after a while; until then there is a gap in the street
+  n.hurt = back;
+  f.plan.push({ m: back, k: "yeni", a: q.a, y });
   f.plan.sort((a, b) => a.m - b.m);
-  return `${es ? "es" : q.k}:${said.id}:${q.a}:`;
+  return `${es && !young ? "es" : love ? "eserken" : q.k}:${said.id}:${q.a}:`;
 }
 /** Two glasses on the table, out of habit. */
 function widowed(w: World, m: number): void {
-  const l = w.player.love;
+  const l = w.player.love,
+    left = Math.round(Math.max(0, l.es?.purse ?? 0) + (l.es?.pay ?? 0) * 1.5);
+  // what was in their own purse, and what the fund pays towards a burial
+  if (left > 0) w.player.fin.bank = r2(w.player.fin.bank + left);
   Object.assign(l, { who: null, stage: 0, since: 0, huzur: 60, divorce: null, wantKids: false, expecting: 0, caught: false });
   l.plan = null;
   l.es = null;
@@ -206,7 +245,7 @@ function still(w: World, f: Folk, q: Due): boolean {
   const l = w.player.love;
   if (q.k === "bebek") return f.pairs[q.a] === q.b;
   if (q.k === "dugun") return ![q.a, q.b!].some((id) => f.pairs[id] || l.who === id || l.exes.includes(id));
-  return !tied(w, q.a) || (q.k === "cenaze" && l.who === q.a && l.stage === 4 && by(w, q.a).age >= 80);
+  return q.k === "cenaze" ? !busyWith(w, q.a) : !tied(w, q.a);
 }
 /** Years that nobody at the wheel lives through: the street has them all the same, and nobody is asked. */
 export function yearsGoBy(w: World, to: number): void {
@@ -265,7 +304,7 @@ export function comersView(w: World): View | null {
     now = w.folk?.now;
   if (!x) return null;
   const n = by(w, x.a),
-    gone = (x.k === "cenaze" || x.k === "veda" || x.k === "es") && now,
+    gone = (x.k === "cenaze" || x.k === "veda" || x.k === "es" || x.k === "eserken") && now,
     ways: WayOut[] = x.q.ways.map(([label, check, , fx], i) => {
       const cost = Number(/(?:^| )p-(\d+)/.exec(fx)?.[1] ?? 0);
       return { id: String(i), label: `${fill(w, { a: x.a, b: x.b || undefined }, label)}${cost ? ` · ${tl(cost)}` : ""}`, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}), ...(cost > p.money + p.fin.bank ? { off: "Yetmiyor" } : {}) };
@@ -295,7 +334,13 @@ export function comersAct(w: World, id: string, ok: boolean): string {
     }
   }
   if (x.k === "yeni" && Number(id) < 2) p.met[x.a] ??= { n: 1, day: dayOf(minuteOf(w)), facts: 0, small: 0, news: 0 };
-  return fill(w, { a: x.a, b: x.b || undefined }, (ok ? way[2] : way[4]) ?? way[2]);
+  // a friend has thought of one beforehand
+  const kept = x.k === "cenaze" && (now?.rel ?? 0) >= 52 ? ` ${KEEPSAKE[Math.floor(hash(w.seed, dayOf(minuteOf(w)), 7029) * KEEPSAKE.length)]}` : "";
+  if (kept) {
+    p.done.yadigar = (p.done.yadigar ?? 0) + 1;
+    bump(p, "moral", 3);
+  }
+  return `${fill(w, { a: x.a, b: x.b || undefined }, (ok ? way[2] : way[4]) ?? way[2])}${kept}`;
 }
 const near = (w: World, id: string, v: number): void => {
   const n = w.npcs.find((q) => q.id === id);

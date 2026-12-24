@@ -69,7 +69,7 @@ export function makeAd(w: World, m: number): Ad | null {
   const e = w.player.elden,
     top = rankOf(e).top,
     hot = e.n >= 4 && rnd2(w) < 0.09,
-    pool = Object.keys(GOODS).filter((k) => GOODS[k].base <= top && GOODS[k].base * 6 >= Math.min(top, 1500) && !e.ads.some((a) => a.k === k) && !e.items.some((i) => i.k === k));
+    pool = Object.keys(GOODS).filter((k) => !GOODS[k].own && GOODS[k].base <= top && GOODS[k].base * 6 >= Math.min(top, 1500) && !e.ads.some((a) => a.k === k) && !e.items.some((i) => i.k === k));
   if (!pool.length) return null;
   // the dearer a thing, the fewer of them come up
   const odds = pool.map((q) => 1 / (1 + GOODS[q].base / 500));
@@ -508,7 +508,7 @@ export function eldenMinute(w: World, m: number): void {
     text(w, n.id, voice(n) === 0 ? `${low(GOODS[l.k].name)} bozuk çıktı. ${GOODS[l.k].flaw}. biliyodun dimi` : `${GOODS[l.k].name}: ${GOODS[l.k].flaw}. Bilseydin söylerdin herhalde. Herhalde.`);
   }
   if (e.late.some((q) => q.m <= m)) e.late = e.late.filter((q) => q.m > m);
-  if (!planOn(w) || p.held === "cezaevi" || p.held === "tutuklu" || p.held === "hastane" || p.held === "asker" || p.held === "memleket") return;
+  if (!planOn(w) || p.held === "cezaevi" || p.held === "tutuklu" || p.held === "hastane" || p.held === "asker" || p.held === "memleket" || p.held === "uzak") return;
   if (tod >= hm(8) && tod < hm(21) && e.ads.length < 5 && rnd2(w) < 0.0052) {
     const a = makeAd(w, m);
     if (a) e.ads.push(a);

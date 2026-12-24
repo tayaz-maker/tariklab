@@ -82,10 +82,11 @@ test("the player can walk over the bridge and use the counters on the far bank",
 });
 
 test("the police walk their beat on both banks, and neighbours cross the bridge too", () => {
-  const w = createWorld(12);
+  // three streets rather than one: how often one of them is met on this side in three days goes from nine to twenty-three by the seed
+  const LIVES = [12, 13, 14];
   const seen: Record<string, { west: number; east: number }> = {};
-  const visitors = new Set<string>();
-  for (let minute = 0; minute < 3 * DAY; minute += 5) {
+  const visitors: Record<number, Set<string>> = {};
+  for (const seed of LIVES) for (let minute = 0, w = createWorld(seed); minute < 3 * DAY; minute += 5) {
     stepMany(w, 5 * TPM);
     for (const n of w.npcs) {
       if (n.hidden !== null) continue;
@@ -93,13 +94,12 @@ test("the police walk their beat on both banks, and neighbours cross the bridge 
         const s = (seen[n.id] ??= { west: 0, east: 0 });
         if (n.x < CANAL[0]) s.west++;
         else if (n.x >= CANAL[1]) s.east++;
-      } else if (n.x >= CANAL[1] && !["kenan", "derya", "cemil", "yildiz"].includes(n.id)) visitors.add(n.id);
+      } else if (n.x >= CANAL[1] && !["kenan", "derya", "cemil", "yildiz"].includes(n.id)) (visitors[seed] ??= new Set()).add(n.id);
     }
   }
   assert.deepEqual(Object.keys(seen).sort(), ["derya", "kenan"]);
-  for (const id in seen) assert.ok(seen[id].west >= 10 && seen[id].east >= 10, `${id} patrols both banks (${JSON.stringify(seen[id])})`);
-  assert.ok(visitors.size >= 6, `people from the old quarter come over (${visitors.size})`);
-  assert.ok(todOf(minuteOf(w)) >= 0 && hm(1) > 0);
+  for (const id in seen) assert.ok(seen[id].west >= 10 * LIVES.length && seen[id].east >= 10 * LIVES.length, `${id} patrols both banks (${JSON.stringify(seen[id])})`);
+  for (const seed of LIVES) assert.ok(visitors[seed].size >= 6, `people from the old quarter come over (${visitors[seed].size})`);
 });
 
 test("a save from before the character update is refused; every resident is in a new world from the start", () => {

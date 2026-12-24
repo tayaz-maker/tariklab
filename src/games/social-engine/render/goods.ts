@@ -11,7 +11,20 @@ const C = {
 const box = (g: Pix, x: number, y: number, w: number, h: number, c: Ink): Pix => g.r(x, y, w, h, c).r(x, y, w, 1, lt(c)).r(x, y, 1, h, lt(c)).r(x, y + h - 1, w, 1, dk(c)).r(x + w - 1, y, 1, h, dk(c));
 const disc = (g: Pix, x: number, y: number, r: number, c: Ink): Pix => g.e(x, y, r, r, dk(c)).e(x - 0.4, y - 0.4, r - 0.7, r - 0.7, c);
 
+/** Something for a wrist: a strap up and down, a case, a black glass with a beat on it. */
+const wrist = (strap: Ink, body: Ink, w: number, h: number) => (g: Pix): void => {
+  const x = 14 - w / 2,
+    y = 14 - h / 2;
+  g.r(x + 2, 1, w - 4, 26, strap).r(x + 2, 1, 1, 26, lt(strap)).r(x + w - 3, 1, 1, 26, dk(strap));
+  for (const q of [3, 5, 22, 24]) g.r(13, q, 2, 1, dk(strap, 2));
+  box(g, x, y, w, h, body).r(x + 2, y + 2, w - 4, h - 4, C.ink);
+  for (let i = 0; i < w - 6; i++) g.p(x + 3 + i, 14 + [0, 0, -1, -3, 2, 0, 0, -1, 0, 0, 0, 0][i % 12], i % 12 > 1 && i % 12 < 5 ? C.pink : C.teal);
+  g.p(x + w, 13, dk(body)).p(x + w, 14, dk(body));
+};
 const DRAW: Record<string, (g: Pix) => void> = {
+  kolbant: wrist(C.black, C.steel, 10, 12),
+  kolkosu: wrist(C.green, C.steel, 14, 14),
+  kolusta: wrist(C.violet, C.silver, 16, 16),
   radyo: (g) => {
     g.l(19, 1, 22, 8, C.steel).p(19, 1, C.silver);
     box(g, 4, 8, 20, 15, C.teal).r(4, 8, 20, 2, lt(C.teal, 2));

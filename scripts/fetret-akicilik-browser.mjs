@@ -9,6 +9,7 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
+import { PANELLER, PANEL_BOLUMU, paneleGit } from "./fetret-sekme-yardimci.mjs";
 import { createStaticGameServer } from "./static-game-server.mjs";
 
 const arg = (ad, varsayilan) => {
@@ -112,11 +113,11 @@ await b.baglam.close();
 console.log(`Gün işçisi: ${HEDEF}. günde işçiyle ve işçisiz oyun birebir aynı; motor günü sayfanın iş parçacığında hiç çalışmadı.`);
 
 // 3) panel yerinde yenilenir
-const sekmeler = await a.p.locator("[role=tab]").evaluateAll((l) => l.map((x) => x.dataset.sekme));
-assert.equal(sekmeler.length, 10);
+assert.equal(PANELLER.length, 10);
+assert.equal(await a.p.locator(".v2-sekme[role=tab]").count(), 5, "beş bölüm");
 let gun = HEDEF;
-for (const s of sekmeler) {
-  await a.p.locator(`[role=tab][data-sekme="${s}"]`).click();
+for (const s of PANELLER) {
+  await paneleGit(a.p, s);
   await a.p.evaluate(() => {
     const g = document.querySelector('[data-is="panel-govde"]');
     g.scrollTop = 160;
@@ -126,16 +127,20 @@ for (const s of sekmeler) {
   await akit(a.p, gun);
   // Saat durunca panel gecikmeden günceldir.
   await a.p.waitForTimeout(400);
-  const r = await a.p.evaluate((s) => {
+  const r = await a.p.evaluate(({ s, bolum }) => {
     const g = document.querySelector('[data-is="panel-govde"]');
     // Ölçüm için baştan çizim: başka sekmeye geçilip dönülür. Kimlikler sayaçtan gelir, karşılaştırmada sayılmaz.
     const sade = () => g.innerHTML.replace(/ (id|aria-describedby|aria-labelledby|aria-controls)="[^"]*"/g, "").replace(/ hidden=""/g, " hidden");
     const kaydirma = Math.round(g.scrollTop);
     const yamali = sade();
-    document.querySelector(`[role=tab][data-sekme="${s === "divan" ? "iller" : "divan"}"]`).click();
-    document.querySelector(`[role=tab][data-sekme="${s}"]`).click();
+    const git = (id) => {
+      document.querySelector(`.v2-sekme[data-bolum="${bolum[id]}"]`).click();
+      document.querySelector(`.v2-altsekme[data-sekme="${id}"]`)?.click();
+    };
+    git(s === "divan" ? "iller" : "divan");
+    git(s);
     return { kaydirma, beklenen: Math.round(Math.min(window.__kaydirma, g.scrollHeight - g.clientHeight)), yamali, taze: sade() };
-  }, s);
+  }, { s, bolum: PANEL_BOLUMU });
   if (r.yamali !== r.taze) {
     let i = 0;
     while (r.yamali[i] === r.taze[i]) i++;
@@ -144,7 +149,7 @@ for (const s of sekmeler) {
   if (r.beklenen > 0) assert.ok(r.kaydirma > 0, `${s}: kaydırma yeri korunur (${r.kaydirma}, beklenen ${r.beklenen} dolayı)`);
 }
 // Odaktaki düğme saat akarken yerinde kalır.
-await a.p.locator('[role=tab][data-sekme="ordu"]').click();
+await paneleGit(a.p, "ordu");
 const odak = a.p.locator('[data-is="panel-govde"] button.v2-bolum-ac').first();
 await odak.focus();
 await akit(a.p, gun + 10);
@@ -163,7 +168,7 @@ await t.p.evaluate(() => {
 await akit(t.p, 80);
 assert.equal(await t.p.evaluate(() => window.__degisen), 0, "kapalı çekmecede panel yeniden çizilmez");
 await t.p.keyboard.press("Escape"); // karar betikle verilince odak portreye döner ve ipucu sayfası açılabilir
-await t.p.locator('.v2-alt-dugme[data-sekme="divan"]').click();
+await t.p.locator('.v2-alt-dugme[data-bolum="divan"]').click();
 await t.p.waitForFunction(() => document.querySelector('[data-is="panel"]').dataset.cekmece !== "kapali");
 const tel = await t.p.evaluate(() => {
   const u = window.__fetretV2.A.ustCubuk();

@@ -3,8 +3,6 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-// Son 100 Gün now runs its own single-seat page (pov-app.js), not the shared front menu.
-const gameIds = ["apartman", "kayip-telefon", "tc-sim-devlet"];
 
 function storageHarness(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -128,29 +126,10 @@ test("new-game authorization, cancel and final commit enforce the state boundary
   }
 });
 
-test("all five games expose the universal menu before a game-specific setup", () => {
-  const ctas = {
-    apartman: "YÖNETİMİ DEVRAL",
-    "kayip-telefon": "TELEFONU AÇ",
-    "tc-sim-devlet": "DEVLETİ DEVRAL",
-  };
-  for (const id of gameIds) {
-    const app = read(`public/games/${id}/app.js`);
-    assert.match(app, /frontMenu\(/, `${id} must render the shared front menu`);
-    assert.match(app, /bindFrontMenu\(/, `${id} must bind every front-menu control`);
-    assert.match(app, new RegExp(ctas[id]), `${id} must have a final setup CTA`);
-    assert.match(app, /global-chrome/, `${id} must mark duplicate iframe chrome for hiding`);
-  }
-});
-
-test("Son 100 Gün separates scenario selection from final state creation", () => {
-  const app = read("public/games/son-100-gun/pov-app.js");
-  assert.match(app, /data-scenario="\$\{sc\.id\}"/);
-  assert.match(app, /id="confirm-start" class="primary wide" \$\{setup\.scenario \? "" : "disabled"\}/);
-  const pickBranch = app.slice(app.indexOf("} else if (d.scenario) {"), app.indexOf("} else if (d.slotPick) {"));
-  assert.match(pickBranch, /setup\.scenario = d\.scenario/);
-  assert.doesNotMatch(pickBranch, /createGame|persist\(/, "choosing a life must not start or save a game");
-  const startBranch = app.slice(app.indexOf('} else if (el.id === "confirm-start") {'), app.indexOf("} else if (d.card && d.opt) {"));
-  assert.match(startBranch, /G\.createGame\(setup\.scenario/);
-  assert.match(startBranch, /if \(!setup\.scenario\) return;/);
+test("Apartman shows the shared menu before its own setup", () => {
+  const app = read("public/games/apartman/app.js");
+  assert.match(app, /frontMenu\(/, "the shared front menu");
+  assert.match(app, /bindFrontMenu\(/, "every front-menu control is bound");
+  assert.match(app, /YÖNETİMİ DEVRAL/, "a final setup button");
+  assert.match(app, /global-chrome/, "duplicate iframe chrome is marked for hiding");
 });

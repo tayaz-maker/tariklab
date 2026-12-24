@@ -610,7 +610,7 @@ export const CHAINS = [
         body: "7. kat. Dere tıkalı. Rıza 'ben söylerim, siz sonra ıslanırsınız' diyor.",
         choices: [
           { id: "cati", label: "Dereyi bugün aç", effects: { cash: -900, part: { id: "cati", delta: 10 }, trust: { r13: 10, r4: 3 }, remember: [{ who: "r13", type: "cati-dinlendi", sentiment: 2 }], flags: { catiAcildi: 1 }, schedule: { due: 4, next: 1 } } },
-          { id: "ucuz", label: "Kapıcıyla kova", effects: { cash: -150, part: { id: "cati", delta: 2 }, trust: { r13: -6 }, flags: { catiKova: 1 }, remember: [{ who: "r13", type: "kova-gonderildi", sentiment: -1 }], schedule: { due: 3, next: 1 } } },
+          { id: "ucuz", label: "Bir kova, bir gönüllü", effects: { cash: -150, part: { id: "cati", delta: 2 }, trust: { r13: -6 }, flags: { catiKova: 1 }, remember: [{ who: "r13", type: "kova-gonderildi", sentiment: -1 }], schedule: { due: 3, next: 1 } } },
           { id: "bekle", label: "Yağmur geçer", effects: { trust: { r13: -5 }, schedule: { due: 2, next: 1 } } },
         ],
       },
@@ -912,7 +912,7 @@ export const CHAINS = [
         lateBody: "Bina ya yenilenecek ya tartışılacak. İskele bir kez kurulursa merdiven başka merdiven olur.",
         body: "Geç saat. Ya iskele ya kimlik.",
         choices: [
-          { id: "kur", label: "İskeleyi kur", effects: { cash: -5200, trust: { r4: 10, r3: 8, r0: -10 }, flags: { binaKimligi: "iskele" }, schedule: { due: 3, next: 3 } } },
+          { id: "kur", label: "İskeleyi kur, peşinat kasadan", effects: { cash: -5200, trust: { r4: 10, r3: 8, r0: -10 }, flags: { binaKimligi: "iskele" }, schedule: { due: 3, next: 3 } } },
           { id: "alma", label: "İskele yok, çatı yeter", effects: { trust: { r0: 10, r1: 4, r4: -8 }, flags: { binaKimligi: "cati" }, schedule: { due: 3, next: 3 } } },
           { id: "bekle", label: "Seçimden sonra iskele", effects: { flags: { binaKimligi: "sonra-iskele" }, schedule: { due: 2, next: 3 } } },
         ],
@@ -923,7 +923,7 @@ export const CHAINS = [
         body: "Hasan 'kimlik' diyor. Kemal 'değer' diyor. Elif yalıtım katsayısını tekrar okuyor. Bu kez karar kalıcı.",
         lateBody: "Geç saat. İskele ya bu yıl ya hiç.",
         choices: [
-          { id: "yalitim", label: "Yalıtım evet, renk eski kalsın", effects: { cash: -3600, trust: { r3: 10, r0: 6, r4: 4, r2: -6 }, flags: { cepheYalitim: 1 }, remember: [{ who: "r0", type: "renk-korundu", sentiment: 1 }], schedule: { due: 4, next: "done" } } },
+          { id: "yalitim", label: "Yalıtım evet, renk eski kalsın, ilk taksit kasadan", effects: { cash: -3600, trust: { r3: 10, r0: 6, r4: 4, r2: -6 }, flags: { cepheYalitim: 1 }, remember: [{ who: "r0", type: "renk-korundu", sentiment: 1 }], schedule: { due: 4, next: "done" } } },
           { id: "iptal-iskele", label: "İskele iptal, çatı yeter", effects: { trust: { r0: 10, r1: 4, r4: -10 }, flags: { cepheIptal: 1 }, schedule: { due: 3, next: "done" } } },
           { id: "bekle", label: "Keşfi bir daha sor", effects: { schedule: { due: 2, next: "done" } } },
         ],

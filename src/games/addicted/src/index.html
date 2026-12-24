@@ -15,12 +15,17 @@
 
   <!-- HUD -->
   <div class="hud hud-tl">
-    <div class="hust">
-      <div class="hgun"><span id="day"></span><span class="mchip" id="mchip"></span></div>
-      <div class="clock" id="clock"></div>
-      <div class="mstrip" id="mstrip"></div>
-    </div>
-    <div class="hud-l" id="hudl"></div>
+    <button class="saat" id="saat" data-a="saat" title="Akıllı saat (K)">
+      <i class="kayis"></i>
+      <span class="skasa">
+        <span class="s1"><b id="clock"></b><span class="snab"><i class="skalp">♥</i><b id="nabiz">72</b></span></span>
+        <span class="s2 hv"><span id="shava"></span><canvas id="ekg" width="62" height="13"></canvas></span>
+        <span class="s2"><span id="day"></span><span class="mchip" id="mchip"></span></span>
+        <span class="mstrip" id="mstrip"></span>
+        <i class="suy" id="saatuy">!</i>
+      </span>
+      <i class="kayis alt"></i>
+    </button>
   </div>
   <div class="hud hud-tr">
     <div id="stats"></div>
@@ -32,37 +37,44 @@
     <div class="ticker" id="ticker"></div>
   </div>
   <div class="hud hud-br">
-    <button class="hb" data-a="karakter" id="karbtn" title="Karakter (C)">🧍<i id="karbadge"></i></button>
-    <button class="hb" data-a="phone" id="phonebtn" title="Telefon (P)">📱<i id="phonebadge"></i></button>
-    <button class="hb" data-a="harita" title="Harita ve Atlas (M)">🗺</button>
-    <button class="hb" data-a="drawer" title="Durum (Tab)">☰</button>
+    <button class="hb telb" data-a="phone" id="phonebtn" title="Telefon (P)" aria-label="Telefon"><img data-simge="telefon" alt=""><span>Telefon</span><i id="phonebadge"></i></button>
     <button class="hb wide" id="go" title="Eve dön ve günü bitir">🌙 Günü bitir</button>
   </div>
-  <div class="hud hud-help">WASD / oklar: yürü · tıkla: git · E: gir, konuş · M: harita · Tab: durum · P: telefon · tekerlek: yakınlaş</div>
+  <div class="hud hud-help">WASD / oklar: yürü · tıkla: git · E: gir, konuş · P: telefon · K: saat · M: harita · tekerlek: yakınlaş</div>
   <button class="hb mob-e" id="mobe">E</button>
   <div class="joy" id="joy"><i></i></div>
 
   <!-- Bina paneli -->
   <div class="bina" id="bina"></div>
 
-  <!-- Telefon -->
-  <div class="tel" id="tel"><div class="tel-ust"><span>Telefon</span><button data-a="phone">✕</button></div><div class="tel-ic" id="phone"></div></div>
-
-  <!-- Durum çekmecesi -->
-  <aside class="drawer" id="drawer">
-    <div class="dr-ust"><b>Durum</b><div class="tabs" id="tabs">
-      <button data-t="ben" class="on">Ben</button><button data-t="bag">Bağımlılık</button><button data-t="insan">İnsanlar</button><button data-t="ses">Ses</button><button data-t="gun">Günlük</button>
-    </div><button data-a="drawer" class="x">✕</button></div>
-    <div class="dr-ic">
-      <section data-p="ben" class="on"><div class="card rank" id="rank"></div><div class="card" id="beden"></div><div class="card goal" id="goal"></div></section>
-      <section data-p="bag"><div class="card" id="maddeler"></div><div class="card" id="atlas"></div></section>
-      <section data-p="insan"><div class="card" id="people"></div></section>
-      <section data-p="ses"><div class="card ses" id="ses"></div></section>
-      <section data-p="gun"><div class="card"><h3>Günlük</h3><div class="log" id="log"></div></div></section>
-      <div class="dr-alt"><button class="tbtn" data-a="sozluk" id="szbtn">Sözlük</button><button class="tbtn" data-a="codex">Rütbeler</button><button class="tbtn" data-a="basarim">Başarımlar</button><a class="tbtn" href="/" target="_top">← Oyunlara dön</a><button class="tbtn" data-a="help">Nasıl oynanır</button><button class="tbtn" data-a="restart">Yeni oyun</button><button class="tbtn" data-a="titresim" id="titbtn">Titreşim</button><button class="tbtn" data-a="sert" id="sertbtn">Dil: Sert (18+)</button></div>
-      <footer class="help">Bu bir oyundur. Gerçek madde adları ve sokak argosu geçer; doz, kullanım yöntemi ya da tedarik bilgisi yoktur. Ücretsiz destek: <b>ALO 191</b> (Sağlık Bakanlığı, 7/24) · <b>115 YEDAM</b> (Yeşilay, 08.30–00.00) · acilde <b>112</b>.</footer>
+  <!-- Telefon: ana ekran ve uygulamalar #phone içine çizilir (ui.js, UYGULAMA); sabit bölümler altında durur -->
+  <div class="tel" id="tel" role="dialog" aria-label="Telefon">
+    <div class="tel-ust"><b id="telsaat"></b><i class="tkam"></i><span class="tsin">▂▄▆ 5G</span></div>
+    <div class="tel-bas"><button data-ts="geri" aria-label="Geri">◂</button><b id="telbas"></b><button data-a="phone" class="x" aria-label="Telefonu kapat">✕</button></div>
+    <div class="tel-ic" id="telic">
+      <div id="phone"></div>
+      <section data-app="saglik"><div class="card" id="beden"></div><div class="card" id="maddeler"></div></section>
+      <section data-app="gorev"><div class="card goal" id="goal"></div></section>
+      <section data-app="gunluk"><div class="log" id="log"></div></section>
+      <section data-app="ses"><div class="card ses" id="ses"></div></section>
+      <section data-app="ben"><div class="card rank" id="rank"></div></section>
+      <section data-app="ayar">
+        <div class="tayar"><button class="tbtn" data-a="sozluk" id="szbtn">Sözlük</button><button class="tbtn" data-a="codex">Rütbeler</button><button class="tbtn" data-a="basarim">Başarımlar</button><button class="tbtn" data-a="help">Nasıl oynanır</button><button class="tbtn" data-a="mini" id="minibtn">Küçük harita</button><button class="tbtn" data-a="titresim" id="titbtn">Titreşim</button><button class="tbtn" data-a="sert" id="sertbtn">Dil: Sert (18+)</button><button class="tbtn" data-a="restart">Yeni oyun</button><a class="tbtn" href="/" target="_top">← Oyunlara dön</a></div>
+        <footer class="help">Bu bir oyundur. Gerçek madde adları ve sokak argosu geçer; doz, kullanım yöntemi ya da tedarik bilgisi yoktur. Ücretsiz destek: <b>ALO 191</b> (Sağlık Bakanlığı, 7/24) · <b>115 YEDAM</b> (Yeşilay, 08.30–00.00) · acilde <b>112</b>.</footer>
+      </section>
     </div>
-  </aside>
+    <div class="tel-alt"><button data-ts="ana" aria-label="Ana ekran"><i></i></button></div>
+  </div>
+
+  <!-- Akıllı saat, büyütülmüş -->
+  <div class="saatb" id="saatb" role="dialog" aria-label="Akıllı saat">
+    <i class="kayis"></i>
+    <div class="skasa">
+      <div class="ssek"><button data-sy="nabiz">♥<span>Nabız</span></button><button data-sy="beden">✚<span>Beden</span></button><button data-sy="nefes">≈<span>Nefes</span></button><button data-a="saat" class="x" aria-label="Saati kapat">✕</button></div>
+      <div class="saatic" id="saatic"></div>
+    </div>
+    <i class="kayis alt"></i>
+  </div>
 </div>
 <canvas id="sahne" aria-hidden="true"></canvas>
 <div class="ov" id="ov"></div>

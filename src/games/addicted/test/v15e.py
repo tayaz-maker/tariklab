@@ -35,12 +35,13 @@ def durum(ad, para, dolu, mesaj):
 KUSUR = r"""(kok) => { const W = innerWidth, out = [], ad = (e) => e.tagName.toLowerCase() + '.' + String(e.className).slice(0, 20) + ' "' + (e.innerText || '').trim().slice(0, 30) + '"';
   for (const e of document.querySelectorAll(kok)) { const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (r.width < 1 || r.height < 1 || c.visibility === 'hidden' || c.opacity === '0' || e.closest('h2.akh, #toast')) continue;
     if (![...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())) continue; const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect();
+    if (c.textOverflow === 'ellipsis' && c.overflowX === 'hidden') { if (r.right > W + 1.5 || r.left < -1.5) out.push(['ekran dışı', ad(e)]); continue; } // üç noktayla kısalan satırda kutu ekranda kalmalı
     if (q.right > W + 1.5 || q.left < -1.5) out.push(['ekran dışı', ad(e)]);
     for (let p = e; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if ((s.overflowX === 'hidden' || s.overflowX === 'clip') && s.textOverflow !== 'ellipsis') { const b = p.getBoundingClientRect(); if (q.right > b.right + 1.5 || q.left < b.left - 1.5) { out.push(['kesik', ad(e)]); break; } } }
     if (/undefined|NaN|\[object|\uFFFD|&lt;|&amp;|&quot;/.test(e.innerText || '')) out.push(['bozuk yazı', ad(e)]); }
-  for (const m of document.querySelectorAll('#ov.on .modal, #bina.on, #tel.on .tel-ic')) if (m.scrollWidth > m.clientWidth + 1) out.push(['pencere yana kayıyor', m.className, m.scrollWidth - m.clientWidth]);
+  for (const m of document.querySelectorAll('#ov.on .modal, #bina.on, #tel.on .tel-ic, #saatb.on .saatic')) if (m.scrollWidth > m.clientWidth + 1) out.push(['pencere yana kayıyor', m.className, m.scrollWidth - m.clientWidth]);
   return out.slice(0, 6); }"""
-KOK = '#ov.on .modal *, #bina.on *, .hud *, #tel.on *, #drawer.on *'
+KOK = '#ov.on .modal *, #bina.on *, .hud *, #tel.on *, #saatb.on *'
 BIN = "() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), a = r('.hud-tl'), b = r('.hs[data-k=para]'); return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)); }"
 
 
@@ -63,7 +64,7 @@ def basilir(pg, cdp, kok):
     return n, kotu
 
 
-DOKUN = '#ov.on button, #ov.on a, #ov.on summary, #ov.on .ksw, #bina.on button, #tel.on button, #drawer.on button, .hud button, .hud a, #mini'
+DOKUN = '#ov.on button, #ov.on a, #ov.on summary, #ov.on .ksw, #bina.on button, #tel.on button, #tel.on a, #saatb.on button, .hud button, .hud a, #mini'
 
 with sync_playwright() as p:
     b = tarayici(p)
@@ -81,19 +82,24 @@ with sync_playwright() as p:
     n, kotu = basilir(pg, cdp, DOKUN)
     kapat(pg)
     toplam, kt = n, list(kotu)
-    for ac, kapa in (("document.querySelector('[data-a=phone]').click()", "document.querySelector('[data-a=phone]').click()"), ("document.querySelector('[data-a=drawer]').click()", "document.querySelector('[data-a=drawer]').click()"), ("WORLD.isinlan('bakkal')", None)):
-        pg.evaluate(ac)
-        pg.wait_for_timeout(300)
-        if kapa is None:
+    for ad in (None, *UYGULAMALAR, 'saat', 'bina'):
+        if ad == 'saat':
+            telefon_kapat(pg)
+            pg.click('#saat')
+            pg.wait_for_timeout(300)
+        elif ad == 'bina':
+            pg.click('#saatb .x')
+            pg.wait_for_timeout(250)
+            pg.evaluate("WORLD.isinlan('bakkal')")
+            pg.wait_for_timeout(300)
             pg.keyboard.press('e')
             pg.wait_for_timeout(400)
+        else:
+            telefon(pg, ad)
         n, kotu = basilir(pg, cdp, DOKUN)
         toplam += n
         kt += kotu
-        if kapa:
-            pg.evaluate(kapa)
-            pg.wait_for_timeout(200)
-    bak('her düğmenin basılma tepkisi var, gri parlama yok', toplam > 40 and not kt, f'{toplam} düğme' + (f', eksik {kt[:4]}' if kt else ''))
+    bak('her düğmenin basılma tepkisi var, gri parlama yok', toplam > 150 and not kt, f'{toplam} düğme' + (f', eksik {kt[:4]}' if kt else ''))
 
     # dokunulan düğme basılı görünümde takılı kalmaz
     pg.evaluate("WORLD.isinlan('bakkal')")
@@ -145,7 +151,7 @@ with sync_playwright() as p:
 
     # çentik ve alt çizgi: boşluk bildiren ekranda hiçbir düğme ve yazı onların altında kalmaz
     ICERDE = """(I) => { const W = innerWidth, H = innerHeight, out = [];
-      for (const e of document.querySelectorAll('#ov.on button, #ov.on a, #ov.on h2:not(.akh), #bina.on button, #bina.on b, #tel.on button, #drawer.on button, .hud button, #mini, .hud-tl b, .hs b, .joy, .mob-e.on')) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > H) continue;
+      for (const e of document.querySelectorAll('#ov.on button, #ov.on a, #ov.on h2:not(.akh), #bina.on button, #bina.on b, #tel.on button, #tel.on a, #saatb.on button, .hud button, #mini, .hud-tl b, .hs b, .joy, .mob-e.on')) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > H) continue;
         let gor = true; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(p).overflowY)) { const b = p.getBoundingClientRect(); if (r.bottom > b.bottom + 2 || r.top < b.top - 2) { gor = false; break; } }
         if (gor && (r.top < I.top - 1 || r.bottom > H - I.bottom + 1 || r.left < I.left - 1 || r.right > W - I.right + 1)) out.push(String(e.className || e.id).slice(0, 14) + ' ' + (e.innerText || '').trim().slice(0, 14)); }
       return out.slice(0, 4); }"""
@@ -157,7 +163,7 @@ with sync_playwright() as p:
         K = {'sabah': pg.evaluate(ICERDE, I)}
         kapat(pg)
         K['ana ekran'] = pg.evaluate(ICERDE, I)
-        for ad, tus in (('telefon', 'p'), ('karakter', 'c'), ('harita', 'm')):
+        for ad, tus in (('telefon', 'p'), ('saat', 'k'), ('karakter', 'c'), ('harita', 'm')):
             pg.keyboard.press(tus)
             pg.wait_for_timeout(350)
             K[ad] = pg.evaluate(ICERDE, I)
@@ -180,7 +186,7 @@ with sync_playwright() as p:
         pg = sayfa(b, errs, mobil=True, w=w, h=800)
         kayitla_ac(pg, json.dumps(durum('Deneme', 153, True, 2)))
         kapat(pg)
-        r = pg.evaluate("() => { const q = document.createRange(), g = document.querySelector('#go'), k = document.querySelector('#karbtn').getBoundingClientRect(); q.selectNodeContents(g); return [Math.round(k.left), new Set([...q.getClientRects()].map((x) => Math.round(x.top / 8))).size, Math.round(innerWidth - g.getBoundingClientRect().right)]; }")
+        r = pg.evaluate("() => { const q = document.createRange(), g = document.querySelector('#go'), k = document.querySelector('#phonebtn').getBoundingClientRect(); q.selectNodeContents(g); return [Math.round(k.left), new Set([...q.getClientRects()].map((x) => Math.round(x.top / 8))).size, Math.round(innerWidth - g.getBoundingClientRect().right)]; }")
         bak(f'alt çubuk {w}: kenarda boşluk var, "Günü bitir" tek satır', r[0] >= 8 and r[1] == 1 and r[2] >= 6, r)
         pg.close()
 
@@ -201,12 +207,23 @@ with sync_playwright() as p:
                 pg.click(f'#ov.on [data-kt={t}]')
                 K.append(('karakter ' + t, pg.evaluate(KUSUR, KOK)))
             kapat(pg)
-            pg.keyboard.press('p')
-            for t in ('mesaj', 'banka', 'is', 'siparis', 'akis'):
-                pg.click(f'#tel [data-ts={t}]')
-                pg.wait_for_timeout(120)
+            telefon(pg)
+            K.append(('telefon ana ekran', pg.evaluate(KUSUR, KOK)))
+            for t in UYGULAMALAR:
+                telefon(pg, t, 80)
                 K.append(('telefon ' + t, pg.evaluate(KUSUR, KOK)))
-            pg.keyboard.press('p')
+                if t == 'rehber':
+                    for k in ('partner', 'satici') if v[1] else ('aile',):
+                        pg.click(f'#tel [data-kisi={k}]')
+                        K.append(('kişi ' + k, pg.evaluate(KUSUR, KOK)))
+                        pg.click('#tel [data-ts=geri]')
+            telefon_kapat(pg)
+            pg.click('#saat')
+            for t in ('nabiz', 'beden', 'nefes'):
+                pg.click(f'#saatb [data-sy={t}]')
+                pg.wait_for_timeout(80)
+                K.append(('saat ' + t, pg.evaluate(KUSUR, KOK)))
+            pg.click('#saatb .x')
             K = [x for x in K if x[1]]
             bak(f'{ad}: {w}x{h} taşma, kesilme, bozuk yazı yok', not K and bindi == 0 and isim == v[0], K[:2] or (bindi, isim) if K or bindi or isim != v[0] else '')
             pg.close()

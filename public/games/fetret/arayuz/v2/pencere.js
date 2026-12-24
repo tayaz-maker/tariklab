@@ -19,14 +19,17 @@ const ARAYUZ_KOK = new URL("../../varlik/arayuz/", import.meta.url).href;
 /** Nasıl oynanır: kısa, sade anlatım. Sayılar motorun kurallarını özetler; ayrıntı ipuçlarındadır. */
 /** Maddeler: [simge, kimlik]; başlık `nasil.baslik.<kimlik>`, metin `nasil.metin.<kimlik>`. */
 export const NASIL = Object.freeze([
+  ["hanedan", "amac"],
   ["zaman", "zaman"],
   ["diplomasi", "kararlar"],
+  ["ordu", "ordu"],
   ["divan_gucu", "divan"],
   ["meshruiyet", "mesruiyet"],
-  ["ordu", "ordu"],
   ["sadakat", "saray"],
-  ["hanedan", "amac"],
 ]);
+/** Kapalı duran ayrıntılar (`nasil.ayrinti.<id>`) ve küçük sözlük (`nasil.soz.<id>`: "Terim: anlamı"). */
+export const NASIL_AYRINTI = Object.freeze(["kasaba", "yarim", "yorgun", "cekilme"]);
+export const NASIL_SOZLUK = Object.freeze(["boluk", "salma", "ihsan", "ahit", "tertip", "ulema", "gazi", "makam", "kin"]);
 
 /**
  * Pencere yöneticisi. `katman` kabuğun verdiği kapsayıcıdır (gizli başlar).
@@ -151,8 +154,16 @@ export function pencereKur(A, katman, B) {
   }
 
   function nasil() {
+    const oyunda = A.oyunVar() && !A.ustCubuk()?.sonuc;
+    const kapali = (baslik, icerik) => h("details", { class: "v2-grup v2-nasil-ek" }, h("summary", { class: "v2-grup-baslik" }, h("span", { class: "v2-grup-ad" }, baslik), ikon("asagi", { sinif: "ikon-kucuk v2-grup-ok" })), h("div", { class: "v2-grup-govde" }, icerik));
     return [
+      oyunda && B.rehberAc ? h("div", { class: "v2-nasil-rehber" }, h("p", {}, m("nasil.rehber")), h("button", { type: "button", class: "dgm dgm-birincil", "data-is": "rehber-ac", onclick: () => B.rehberAc() }, m("nasil.rehberAc"))) : null,
       h("ol", { class: "v2-nasil" }, NASIL.map(([simge, a]) => h("li", {}, boyaliIkon(simge, { boy: 2.5 }), h("div", {}, h("strong", {}, m(`nasil.baslik.${a}`)), h("p", {}, m(`nasil.metin.${a}`)))))),
+      kapali(m("nasil.sozluk"), h("dl", { class: "v2-sozluk" }, NASIL_SOZLUK.map((x) => {
+        const [terim, ...anlam] = m(`nasil.soz.${x}`).split(": ");
+        return h("div", {}, h("dt", {}, terim), h("dd", {}, anlam.join(": ")));
+      }))),
+      kapali(m("nasil.ayrinti"), h("ul", { class: "v2-nasil-ayrinti" }, NASIL_AYRINTI.map((x) => h("li", {}, m(`nasil.ayrinti.${x}`))))),
       h("p", { class: "v2-panel-not" }, m("nasil.not")),
     ];
   }

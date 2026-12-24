@@ -139,7 +139,8 @@ test("a handful of questions, never the small ones twice over, and none at all o
     const w = life(seed, 20000);
     marry(w);
     w.player.routine.quiet = quiet ? [...CALM] : [];
-    const small = year(w).asked.filter((q) => !/isim|izin|okul|yol|velayet|cubuk|vasiyet|dustu|terfi|zam|:sir:|:is:|takvim:(hedef|oruc|muharrem):/.test(q));
+    // a word about one's own life is not a small one, and cannot be told to keep quiet (fate.test.ts)
+    const small = year(w).asked.filter((q) => !/^can:|isim|izin|okul|yol|velayet|cubuk|vasiyet|dustu|terfi|zam|:sir:|:is:|takvim:(hedef|oruc|muharrem):/.test(q));
     assert.ok(quiet ? small.length === 0 : small.length >= 2 && small.length <= 5, `seed ${seed}: ${small.join(" ")}`);
   }
 });

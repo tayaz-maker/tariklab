@@ -3,6 +3,7 @@
 // for long enough: a corner, a crowd, a door, an alley, a garage, or one of the three roads that leave the district. What it costs comes
 // later: a number plate that was read is a letter in the morning. While nobody has seen them for a moment the player may leave it to their
 // own nose, once. It comes after the first screen (core/late.ts).
+import { sor } from "./fate.ts";
 import type { Chase, Unit, Wheels, World } from "../core/types.ts";
 import { DAY, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
@@ -10,6 +11,7 @@ import { rnd2 } from "../core/rng.ts";
 import { sunset } from "../core/season.ts";
 import { H, T, W, furnished, isOpen, roomAt, tileAt, venueAt } from "../world/map.ts";
 import { AFTER, CAUGHT, GONE, LOOK, WHY } from "../world/chase.ts";
+import { kalabalik } from "./ad.ts";
 import { CRIMES, arrest, record } from "./crime.ts";
 import { isRaining, visible } from "./npc.ts";
 import { settle } from "./caper.ts";
@@ -146,7 +148,9 @@ export function pursue(w: World, why: string, near = false): boolean {
   if (w.chase || w.paper || w.fight || p.held || p.sleepUntil) return false;
   const one = send(w, "ekip", near ? [5, 8] : [9, 14]);
   if (!one) return false;
-  w.chase = { from: minuteOf(w), why, units: [one], seen: true, lost: 0, need: needed(w), at: [p.x, p.y], near: 0, ticks: 0, read: 0 };
+  // for whoever is known for blood they come two at a time
+  const two = kalabalik(w) ? send(w, "ekip", [12, 18]) : null;
+  w.chase = { from: minuteOf(w), why, units: two ? [one, two] : [one], seen: true, lost: 0, need: needed(w), at: [p.x, p.y], near: 0, ticks: 0, read: 0 };
   p.done.kovalandi = (p.done.kovalandi ?? 0) + 1;
   w.toast = { text: WHY[why] ?? WHY.gaz, tick: w.tick };
   return true;
@@ -269,7 +273,7 @@ export function chaseTick(w: World): void {
     w.chase = null; // whatever took them away took them away from this as well
     return;
   }
-  if (w.convo || w.fight) return;
+  if (w.convo || w.fight || p.career.at) return;
   c.ticks++;
   const ride = rideOf(w),
     v = ride ? ride.v : p.moving ? (p.run ? 4.2 : 2.6) : 0,
@@ -403,6 +407,8 @@ function caught(w: World, words = ""): void {
     ride = rideOf(w);
   if (ride) ride.v = 0;
   c.ride = p.on ?? c.ride;
+  // with that on one's belt nobody puts a hand on a shoulder: it is asked for from behind a bonnet (sim/fate.ts)
+  if ((p.inv.tabanca || p.inv.ruhsatli) && sor(w, "polis", 120)) return;
   const cop = w.npcs.find((n) => n.id === "kenan" && n.hidden !== "away") ?? w.npcs.find((n) => n.job?.route === "devriye") ?? w.npcs[0];
   p.phone.f.yakalandi = 1;
   w.convo = {

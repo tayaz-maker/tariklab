@@ -1,14 +1,9 @@
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
-import {execFileSync} from 'node:child_process';
-import {existsSync, mkdtempSync, readFileSync, readdirSync, rmSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
 const read = path => readFileSync(path, 'utf8');
-const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
 test('JITEM is absent from all catalogue languages and the legacy play route redirects before lookup', () => {
   for (const path of ['src/lib/games.ts', 'src/lib/i18n.ts', 'public/i18n/tlab-i18n.js', 'public/credits.html', 'public/sitemap.xml']) {
@@ -68,32 +63,4 @@ test('HANEDANIAN draws its own map and TC SIM imports its existing shared module
   for (const path of ['public/games/hanedanian/map.js', 'public/games/hanedanian/app.js', 'public/games/shared/pixi-adapter.js', 'public/vendor/pixi/pixi-8.21.0.min.mjs', 'public/games/tc-sim/js/state.js', 'public/games/shared/management-desk.js']) {
     assert.ok(existsSync(path), path); assert.doesNotMatch(read(path), /jitem-derin-ag|atlas-pixi-Dilx3yA8/);
   }
-});
-
-test('durable recovery package extracts, verifies every SHA-256 and retains schema-5 source and original runtime', () => {
-  const root = 'docs/archives/jitem', metrics = JSON.parse(read(root + '/archive-metrics.json'));
-  const archive = join(root, 'jitem-recovery-2026-10-22.tar.xz');
-  assert.equal(sha(readFileSync(archive)), metrics.archiveSha256);
-  assert.equal(readFileSync(archive).length, metrics.archiveBytes);
-  const dest = mkdtempSync(join(tmpdir(), 'jitem-recovery-'));
-  try {
-    execFileSync('tar', ['-xJf', archive, '-C', dest]);
-    const rows = read(join(dest, 'SHA256SUMS')).trim().split('\n');
-    assert.equal(rows.length, metrics.manifestEntries);
-    for (const row of rows) {
-      const [expected, path] = row.split('  ');
-      assert.equal(sha(readFileSync(join(dest, path))), expected, path);
-      assert.doesNotMatch(path, /(?:^|\/)(?:node_modules|\.output|\.jitem-embed|\.cache)(?:\/|$)|\.log$/);
-    }
-    assert.equal(rows.filter(row => row.split('  ')[1].startsWith('upstream/')).length, 187);
-    const source = JSON.parse(read(join(dest, 'SOURCE.json')));
-    assert.equal(source.upstreamSha, 'c09fd1a0c4c1ba586e0383d569a959c623162ca7');
-    assert.equal(source.sourceReceipt.schemaVersion, 5);
-    assert.equal(source.sourceReceipt.saveKey, 'jitem-derin-ag-v3');
-    assert.equal(sha(readFileSync(join(dest, 'portal/public/games/jitem-derin-ag/assets/runtime.js'))), source.sourceReceipt.runtimeSha256);
-    const types = read(join(dest, 'upstream/src/game/types.ts'));
-    assert.match(types, /SAVE_VERSION = 5/); assert.match(types, /SCHEMA_VERSION = 5/);
-    assert.match(types, /LEGACY_SAVE_KEY = "derin-ag-save-v1"/);
-    for (const path of ['upstream/docs/SOURCES.md', 'upstream/src/game/db/sources.ts', 'upstream/src/game/sim/save.ts', 'upstream/scripts/save-recovery.test.ts', 'portal/scripts/build-jitem-embed.mjs', 'RESTORE.md']) assert.ok(existsSync(join(dest, path)), path);
-  } finally {rmSync(dest, {recursive: true, force: true});}
 });

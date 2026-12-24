@@ -11,7 +11,7 @@ import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
-export const COUNTERS = "canta sir huy kedi kulup parti secim hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han".split(" ");
+export const COUNTERS = "canta sir huy kedi kulup parti secim hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil zula".split(" ");
 export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk", "balkon", "kibrit"];
 export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log", "gazete", "raf"];
 
@@ -26,7 +26,7 @@ const SHOP = (() => {
   return w.player.shop;
 })();
 /** A houseful, with the longest names there are: every school and every course at its dearest, two of them in two houses. */
-const KIDS = [["Muhammed Emirhan", 0.4], ["Zeynep Sudenaz", 3.4], ["Ömer Asaf Efe", 8.4], ["Elif Naz", 13.4], ["Alparslan", 16.4]].map(([name, age], i) => ({
+export const KIDS = [["Muhammed Emirhan", 0.4], ["Zeynep Sudenaz", 3.4], ["Ömer Asaf Efe", 8.4], ["Elif Naz", 13.4], ["Alparslan", 16.4]].map(([name, age], i) => ({
   ...makeKid(createWorld(3, "Ada"), 0, "elif", name), ago: Math.round(age * 365 * 1440), nese: 100, rel: 100, okul: 100, yuk: [100, 100], kimde: i > 2 ? "sira" : "", club: age > 7 ? "satranc" : age > 3.5 ? "resim" : "",
   school: age > 6 ? "ozel" : "", care: ["bakici", "kres", "etut", "etut", ""][i], next: 1e9, f: { gun: 0 },
 }));
@@ -77,6 +77,11 @@ export const LIVES = {
     p.isler = { plan: { k: "ambar", since: 0, facts: ["giris", "saat", "icerisi"], kit: ["yelek", "telsiz", "minibus"], hands: [], style: "kilik", seen: 9, worn: "", day: 0 }, now: null, sack: null, done: {}, last: -1e9, talk: null, news: null };
     p.law.charges = p.law.charges.map((c, i) => ({ ...c, who: ids[i], ...(i % 2 ? { sus: { how: ["rica", "borc", "korku", "yol"][(i >> 1) % 4], m, was: 0.9 } } : {}) }));
     p.law.hat = { since: 0, paid: m + 90000, said: 0, miss: 0 };
+    // every charge with everything there is to it, a line with the judge, a scarf up to the eyes, and two of one's own inside
+    p.law.charges = p.law.charges.map((c, i) => ({ ...c, saat: 199, iz: { yuz: 1, mont: "x", arac: 70, kam: ["banka2", "lokanta", "eczane", "pasaj"][i % 4], at: m + 1440 * (i % 5), ...(i % 3 ? { hal: 1 } : {}) } }));
+    p.law.dilek = { m: p.law.charges[0].m, k: p.law.charges[0].k, tur: "arac", at: m + 9 * 1440 };
+    p.inv.boyunluk = 1;
+    p.law.maske = 1;
     // a tin that no longer shuts, everything one owns with Münir, a debt nobody pays off, and a full store with a van before it
     p.golge = {
       kirli: 1234567890.5, oran: 70, gecti: [[Math.floor(m / 1440) - 3, 1234567.89]], muf: m + 9000, cep: [-99, 0], boz: [-99, 0],
@@ -173,6 +178,17 @@ export const LIVES = {
     for (const n of w.npcs.slice(0, 20)) Object.assign(n, { gen: 3, name: "Abdurrahman Rüzgâroğlu", kin: "yeğeni", age: 98 });
     // a hundred years old, with everything a body can have and none of it looked after
     p.care = { ills: ["nefes", "tansiyon", "kalp", "seker"].map((k) => ({ k, st: 3, known: true, pill: false, since: 0, seen: m - 200 * 1440 })), teeth: 1, talk: { n: 7, next: m + 9000, miss: 2 }, floor: 24, check: m, next: 1e9, legs: 0.6, night: 60, f: { muayene: Math.floor(m / 1440), koltuk: Math.floor(m / 1440) } };
+    // a watch that has seen all of it, four things the body says at once, and four names in an envelope
+    p.saat = {
+      k: "usta", kayis: "limon", yer: "bilek", sarj: 100, gece: true, d: Math.floor(m / 1440), hi: 219, adim: 123456, kal: 9876, aktif: 1439, uyku: [1439, 0, 59, 600, 601, 1, 720], gecen: 0, efor: 1, su: 0, nefes: 9999, x: p.x, y: p.y,
+      ant: { m: m - 1439, adim: 0, sum: 1e6, n: 1439, zon: 1439 }, log: Array.from({ length: 30 }, (_, i) => ({ m: m - i * 60, text: `Ritim düzensiz görünüyor. Doktora görün. ${long(1)}` })), cekmece: ["bant", "kosu", "usta", "bant"], f: {},
+    };
+    p.omur = {
+      kilo: 58.8, a: { s: 1, i: 1, u: 1, y: 1, m: 1, h: 0, c: 1, d: 1 }, f: { koru: 1e9 }, ihmal: ["kalp", "tefeci", "soba", "kanser", "felc", "kask"].map((k, i) => ({ k, m: m - i * 9000 })),
+      acik: [["kanser", "tedavi"], ["kalp", "isaret"], ["tefeci", "isaret"], ["felc", "gec"]].map(([k, adim], i) => ({ k, m0: m - 90000, at: m + 90000 + i, n: 1, left: 0.4, adim })),
+    };
+    p.bulas = ["belso", "klamidya", "frengi", "ucuk"].map((k) => ({ k, gun: Math.floor(m / 1440) - 200, bas: 0, ad: 1, es: m - 9000 }));
+    p.done.tahlil = m - 90;
     p.fish = 8;
     p.coal = 750;
     p.rent.owed = 123456.78;
@@ -223,6 +239,9 @@ export const LIVES = {
     p.rpg.traits = [];
     p.story = {};
     delete p.care;
+    delete p.omur;
+    delete p.bulas;
+    p.saat = { k: "", kayis: "siyah", yer: "ev", sarj: 0, gece: false, d: 0, hi: 0, adim: 0, kal: 0, aktif: 0, uyku: [], gecen: 0, efor: 0, su: 0, nefes: 0, x: 0, y: 0, log: [], cekmece: [], f: {} };
     w.feed = [];
     for (const n of w.npcs) n.rel.player = 0;
   },
@@ -264,6 +283,8 @@ export const LIVES = {
     p.fish = 1;
     p.coal = 1;
     p.care = { ills: [{ k: "diz", st: 0.1, known: true, pill: true, since: 0, seen: m }], teeth: 60, talk: null, floor: 1, check: 0, next: 1e9, f: {} };
+    p.saat = { k: "bant", kayis: "siyah", yer: "bilek", sarj: 1, gece: false, d: Math.floor(m / 1440), hi: 1, adim: 1, kal: 1, aktif: 1, uyku: [1], gecen: 0, efor: 0, su: 1, nefes: m, x: p.x, y: p.y, log: [{ m, text: "1" }], cekmece: ["bant"], f: {} };
+    p.bulas = [{ k: "ucuk", gun: Math.floor(m / 1440), bas: 1, ad: 1 }];
     p.rent.owed = 1;
     w.feed = [{ m, text: "Vapur yanaştı." }];
   },
@@ -390,6 +411,32 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
       await again();
       await se(([v, a]) => window.__se.phone(v, a), [verb, arg]);
       await look(`telephone: ${verb} ${arg}`, `phone-${verb}-${arg}`);
+    }
+    // the watch, page by page
+    await again();
+    await se(() => window.__se.open("kol"));
+    for (const leaf of await se(() => [...document.querySelectorAll('#panel [data-kol^="sayfa:"]')].map((b) => b.dataset.kol))) {
+      await again();
+      await page.locator(`#panel [data-kol="${leaf}"]`).tap();
+      await look(`the watch: ${leaf.slice(6)}`, `saat-${leaf.slice(6)}`);
+    }
+    await look("the watch as it is", "saat");
+    await page.keyboard.press("Escape");
+    // a word about one's own life, the last chance there is, and a closed envelope, with everything else as it is
+    for (const [id, what, step] of [["tefeci", "isaret", 1], ["kalp", "isaret", 0], ["kask", "an", 0], ["kanser", "zarf", 0], ["kanser", "tedavi", 0]]) {
+      await again();
+      await se(([id, what, step]) => {
+        const p = window.__se.world().player,
+          m = window.__se.minute();
+        p.omur ??= { kilo: 24, a: { s: 0, i: 0, u: 0, y: 0, m: 0, h: 0.5, c: 0, d: 0 }, f: {}, ihmal: [], acik: [] };
+        p.omur.f.koru = 1e9;
+        p.omur.acik = [{ k: id, m0: m, at: m, n: step, left: 1, adim: what }];
+        p.career.at = { k: "can", id, m, what, step };
+        window.__se.open("mesai");
+      }, [id, what, step]);
+      await look(`one's own life: ${id}, ${what}`, `can-${id}-${what}`);
+      await se(() => (window.__se.world().player.career.at = null));
+      await page.keyboard.press("Escape");
     }
     // the bank past its first page
     for (const leaf of ["fatura", "kart", "birikim", "mangir"]) {

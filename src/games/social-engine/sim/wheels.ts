@@ -26,6 +26,8 @@ import { withChild } from "./child.ts";
 import { spend } from "./purse.ts";
 import { giveUp, pursue } from "./chase.ts";
 import { seized } from "./shade.ts";
+import { an, omurOf, sor } from "./fate.ts";
+import { allHere } from "../core/late.ts";
 
 export type Kind = {
   label: string;
@@ -162,7 +164,27 @@ export function mount(w: World, id: number): string {
   p.run = false;
   p.mx = p.my = 0;
   p.done.drive = 1;
+  if (allHere()) before(w, c);
   return holdsLicence(p) ? "" : "Ehliyetin yok. Polise görünmemeye bak.";
+}
+/** What there is to say with the key in the hand: about a glass, about a night without sleep, about a helmet on a shelf or a strap behind the
+ *  seat. The answer holds for a while (sim/fate.ts). */
+function before(w: World, c: Wheels): void {
+  const p = w.player,
+    f = omurOf(w).f;
+  if (p.body.alkol >= 25) return void sor(w, "alkollu", 5 * 60);
+  if (p.energy < 12) return void sor(w, "uykusuz", 5 * 60);
+  if (KINDS[c.k].two ? !f.kask : !f.kemer) sor(w, KINDS[c.k].two ? "kask" : "kemer", 40 * DAY);
+}
+/** What a hard knock would be put down to, and how likely it is to be the kind one does not get up from by oneself. */
+function grave(w: World, c: Wheels, by: number): { k: "kovalamaca" | "alkollu" | "uykusuz" | "kask" | "kemer" | ""; odds: number } {
+  const p = w.player,
+    f = omurOf(w).f,
+    two = KINDS[c.k].two,
+    drunk = p.body.alkol >= 25,
+    bare = two ? !f.kask : !f.kemer,
+    k = w.chase ? "kovalamaca" : drunk ? "alkollu" : p.energy < 12 ? "uykusuz" : bare ? (two ? "kask" : "kemer") : "";
+  return { k, odds: k ? clamp((by - 12) / 85, 0, 0.26) * (bare ? (two ? 1 : 0.75) : 0.3) * (drunk ? 1.5 : 1) : 0 };
 }
 /** Park it here and step off to a free side. */
 export function dismount(w: World, force = false): boolean {
@@ -227,19 +249,7 @@ export function rideTick(w: World): void {
   }
   const dx = Math.cos(c.a) * c.v * dt,
     dy = Math.sin(c.a) * c.v * dt;
-  let blockedX = false,
-    blockedY = false;
-  // wherever it was left, it can always be driven out of
-  const wedged = !fits(c.k, c.x, c.y),
-    free = (x: number, y: number): boolean => fits(c.k, x, y) || (wedged && rideable(k, x, y));
-  if (free(c.x + dx, c.y)) c.x += dx;
-  else blockedX = true;
-  if (free(c.x, c.y + dy)) c.y += dy;
-  else blockedY = true;
-  if (blockedX !== blockedY && brush(c, dx, dy, blockedX)) {
-    c.v *= 0.97;
-    blockedX = blockedY = false;
-  }
+  const [blockedX, blockedY] = push(c, dx, dy);
   if (blockedX || blockedY) {
     // straight in is a crash, a scrape along the wall only slows it
     const into = (blockedX ? Math.abs(Math.cos(c.a)) : 0) + (blockedY ? Math.abs(Math.sin(c.a)) : 0);
@@ -255,6 +265,23 @@ export function rideTick(w: World): void {
   p.phone.f.fast = Math.max(c.v, (p.phone.f.fast ?? 0) * 0.98);
   tramAhead(w, c);
   if (c.v > 1.2) people(w, c);
+}
+/** So far this way and so far that way, as far as there is room; says which of the two there was none for. */
+export function push(c: Wheels, dx: number, dy: number): [boolean, boolean] {
+  let blockedX = false,
+    blockedY = false;
+  // wherever it was left, it can always be driven out of
+  const wedged = !fits(c.k, c.x, c.y),
+    free = (x: number, y: number): boolean => fits(c.k, x, y) || (wedged && rideable(KINDS[c.k], x, y));
+  if (free(c.x + dx, c.y)) c.x += dx;
+  else blockedX = true;
+  if (free(c.x, c.y + dy)) c.y += dy;
+  else blockedY = true;
+  if (blockedX !== blockedY && brush(c, dx, dy, blockedX)) {
+    c.v *= 0.97;
+    blockedX = blockedY = false;
+  }
+  return [blockedX, blockedY];
 }
 /** Only the wing caught on a corner: the wheel gives a little and the machine slips past it. */
 function brush(c: Wheels, dx: number, dy: number, alongX: boolean): boolean {
@@ -281,6 +308,12 @@ function knock(w: World, c: Wheels, by: number): void {
   if (k.two) soil(p, by);
   p.phone.f.crash = w.tick;
   w.toast = { text: hurt >= 6 ? "Fena çarptın; dizin kanıyor." : by > 12 ? "Çarptın! Bir şeyler çatırdadı." : "Tosladın.", tick: w.tick };
+  const bad = allHere() ? grave(w, c, by) : { k: "" as const, odds: 0 };
+  if (bad.k && (p.stats.saglik <= 3 || (bad.odds > 0 && rnd2(w) < bad.odds))) {
+    c.v = 0;
+    p.stats.saglik = Math.max(p.stats.saglik, 8);
+    return an(w, bad.k);
+  }
   if (p.stats.saglik <= 3) {
     // off the road and on to the ferry with a siren
     p.stats.saglik = 12;

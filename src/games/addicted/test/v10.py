@@ -1,6 +1,6 @@
 import pathlib, os; KOK=pathlib.Path(__file__).resolve().parents[1]; os.chdir(KOK)
 from playwright.sync_api import sync_playwright
-from ortak import sec
+from ortak import sec, telefon
 import sys
 url=(KOK/'dist'/'index.html').as_uri(); errs=[]
 with sync_playwright() as p:
@@ -26,8 +26,8 @@ with sync_playwright() as p:
     # telefon sekmeleri
     pg.click('#phonebtn'); pg.wait_for_timeout(400); pg.screenshot(path='test/a6_tel_mesaj.png')
     for t in ['banka','is','akis']:
-        pg.click(f'[data-ts={t}]'); pg.wait_for_timeout(250); pg.screenshot(path=f'test/a7_tel_{t}.png')
-    pg.click('[data-ts=banka]'); pg.wait_for_timeout(200)
+        telefon(pg, t); pg.wait_for_timeout(250); pg.screenshot(path=f'test/a7_tel_{t}.png')
+    telefon(pg, 'bahis')
     if pg.locator('#phone .act[data-e=bakiye]').count(): pg.click('#phone .act[data-e=bakiye]'); pg.wait_for_timeout(400)
     pg.click('#phonebtn'); pg.wait_for_timeout(300)
     # bakkala yürü

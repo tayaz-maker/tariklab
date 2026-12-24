@@ -9,7 +9,9 @@ import { priced, r2, tl } from "../core/money.ts";
 import { hash, hashStr, rint2, rnd2 } from "../core/rng.ts";
 import { dative, genitive } from "../core/suffix.ts";
 import { ADAM, GELEN, HUSUMET, INIS, LAKAP, LAKAP_SAID, MASA, ORGUT, RANKS, RICA, ROLES, TEMIZ, TEMIZ_SAID, TOREN, YAN, type Tale, type Way } from "../world/nizam.ts";
+import { ADSOZ, ARACI, CUMA, SOKAK_ADI } from "../world/ad.ts";
 import { SERVICES, roomAt, venueAt } from "../world/map.ts";
+import { adSec, adZamani, cumaBozuldu, cumaSozu, kapiAra } from "./ad.ts";
 import { RIVALS, TURFS, rivalDef, turfAt } from "../world/turf.ts";
 import type { View, WayOut } from "./career.ts";
 import { SIZE } from "./child.ts";
@@ -58,6 +60,8 @@ function taleOf(w: World, at: At): Tale | undefined {
   if (k === "husum") return w.player.nizam?.husum.find((h) => h.who === a)?.yon === "sen" ? HUSUMET.sen : HUSUMET.aile;
   if (k === "temiz") return TEMIZ.find((t) => t.id === id);
   if (k === "birak") return ORGUT.birak;
+  if (k === "ad") return ADSOZ;
+  if (k === "cuma") return CUMA[id as "husum" | "rakip"];
   return id === "gir" ? ORGUT.gir : id === "ayril" ? ORGUT.ayril : (ORGUT.yuksel.find((t) => t.id === id) ?? ORGUT.isler.find((t) => t.id === id));
 }
 const nickOf = (w: World, id: string): string => {
@@ -74,13 +78,14 @@ function fill(w: World, at: At, t: string): string {
   return priced(t)
     .replaceAll("{adin}", genitive(ad)).replaceAll("{ada}", dative(ad)).replaceAll("{ad}", ad).replaceAll("{es}", es)
     .replaceAll("{rin}", rivalDef(r).of).replaceAll("{re}", rivalDef(r).to).replaceAll("{r}", rivalDef(r).name)
-    .replaceAll("{on}", rivalDef(other(r)).of).replaceAll("{o}", rivalDef(other(r)).name).replaceAll("{unvan}", titleOf(p)).replaceAll("{sen}", p.name);
+    .replaceAll("{on}", rivalDef(other(r)).of).replaceAll("{o}", rivalDef(other(r)).name).replaceAll("{unvan}", titleOf(p)).replaceAll("{sen}", p.name)
+    .replaceAll("{t}", es).replaceAll("{s}", k === "ad" ? adSec(w, a) : "").replaceAll("{niye}", SOKAK_ADI[a]?.niye ?? "");
 }
 const costOf = (fx: string): number => fx.split(" ").reduce((s, q) => s + (/^p-\d/.test(q) ? -Number(q.slice(1)) : 0), 0);
 /** What nobody but the player says yes to: a large sum, weeks of somebody's time, a door one goes through. */
 const FAR = /!(?:girdi|cikti|dagildi|baris|ittifak|sinir|git|yuzyuze|kizisti|bastan|yukseldi)|d(?:[7-9]|\d\d)/;
 const can = (w: World, q: Way): boolean => costOf(q[3]) <= quietMoney(w.player) && (!q[3].includes("!adamli") || w.player.crew.hands.some((h) => fit(h, minuteOf(w))));
-const HEAD: Record<string, string> = { toren: "Bir şey değişti", adam: "Adamlarından biri", rica: "Kapı çalındı", masa: "Arka oda", husum: "Husumet", temiz: "Perşembe", birak: "Masa", orgut: "Ocak" };
+const HEAD: Record<string, string> = { toren: "Bir şey değişti", adam: "Adamlarından biri", rica: "Kapı çalındı", masa: "Arka oda", husum: "Husumet", temiz: "Perşembe", birak: "Masa", orgut: "Ocak", ad: "Sokaktaki adın", cuma: "Cuma çıkışı" };
 /** Whoever comes who is nobody's neighbour: a face of their own, always the same for the same trouble. */
 export function stranger(w: World, id: string, k = 0): Look {
   const { sort, old } = GELEN[id] ?? { sort: "e" },
@@ -98,7 +103,7 @@ export function nizamView(w: World): View | null {
     t = taleOf(w, at),
     [k, a] = parts(at);
   if (!t) return null;
-  const n = who(w, k === "rica" && !a ? (SENDER[t.id] ?? "") : k === "temiz" ? (t.id === "cirak" ? "riza" : t.id === "denetim" ? "derya" : "hasan") : k === "toren" ? ({ selam: "kadir", delikanli: "halil", agabey: "zeki", reis: "yusuf" }[t.id] ?? "") : k === "birak" ? (p.crew.hands[0]?.id ?? "") : a),
+  const n = who(w, k === "rica" && !a ? (SENDER[t.id] ?? "") : k === "temiz" ? (t.id === "cirak" ? "riza" : t.id === "denetim" ? "derya" : "hasan") : k === "toren" ? ({ selam: "kadir", delikanli: "halil", agabey: "zeki", reis: "yusuf" }[t.id] ?? "") : k === "birak" ? (p.crew.hands[0]?.id ?? "") : k === "ad" ? "riza" : a),
     r = RIVALS.some((q) => q.id === a) ? a : k === "orgut" ? (p.nizam?.orgut?.by ?? "keten") : "",
     face = n ? { name: n.title, look: n.look } : r ? { name: rivalDef(r).name, look: rivalLook(r) } : { name: GELEN[t.id]?.name ?? "Biri", look: stranger(w, t.id), ...(GELEN[t.id]?.sort === "c" ? { kid: true } : {}) },
     ways = t.ways.map((q, i): WayOut | null => {
@@ -111,7 +116,7 @@ export function nizamView(w: World): View | null {
 /** What the player alone can answer. */
 export const nizamOwn = (at: At): boolean => {
   const [k] = parts(at);
-  return k === "masa" || k === "birak" || (k === "orgut" && ["gir", "ayril"].includes(at.what ?? "")) || (k === "husum" && at.what === "aile");
+  return k === "masa" || k === "cuma" || k === "birak" || (k === "orgut" && ["gir", "ayril"].includes(at.what ?? "")) || (k === "husum" && at.what === "aile");
 };
 
 // ---- what it leaves behind ----------------------------------------------------------------------------------------------------------------------------
@@ -167,6 +172,7 @@ const feudOf = (c: Ctx) => c.z.husum.find((h) => h.who === c.a);
 /** A word has been broken: by whom does not matter to whoever hears of it. */
 function broken(w: World, r: string, ours: boolean): void {
   const z = nizamOf(w);
+  if (z.soz[r]?.cuma && ours) cumaBozuldu(w, r);
   delete z.soz[r];
   z.kirik[r] = (z.kirik[r] ?? 0) + 1;
   Object.assign(w.rivals[r], { sulh: 0, kin: clamp(w.rivals[r].kin + (ours ? 40 : 25), 0, 100) });
@@ -197,6 +203,35 @@ const OWN: Record<string, (c: Ctx) => void> = {
     const n = who(w, a);
     if (n) n.rel.player = clamp((n.rel.player ?? 0) + 14, -100, 100);
     say(w, m, `${n?.title ?? "Biri"} başka bir işe girmiş; sabah dörtte kalkıyormuş, yüzü gülüyormuş.`);
+  },
+  ad: ({ w, z, a, m }) => {
+    z.ad = { s: adSec(w, a), k: a, m };
+  },
+  adyok: ({ z, m }) => {
+    z.f.adyok = m + 240 * DAY;
+  },
+  // said once too often that one has a name already: now it is that one
+  adkizdi: ({ w, z, a, m }) => {
+    z.ad = { s: adSec(w, a), k: a, m };
+  },
+  cumasoz: (c) => {
+    c.z.f[`cumaby:${c.a}`] = Math.max(0, ARACI.indexOf(c.b));
+    c.p.done.cuma = (c.p.done.cuma ?? 0) + 1;
+    if (RIVALS.some((q) => q.id === c.a)) {
+      word(c, "baris", 120);
+      c.z.soz[c.a].cuma = 1;
+      return;
+    }
+    OWN.kapandi(c);
+    c.z.f[`cuma:${c.a}`] = c.m;
+  },
+  cumayok: ({ w, z, a, b, m }) => {
+    const n = who(w, b),
+      h = z.husum.find((q) => q.who === a);
+    if (n) n.rel.player = clamp((n.rel.player ?? 0) - 22, -100, 100);
+    z.f.arasoz = m + 200 * DAY;
+    if (h) Object.assign(h, { hot: true, next: m + 2 * DAY });
+    else if (w.rivals[a]) w.rivals[a].kin = clamp(w.rivals[a].kin + 15, 0, 100);
   },
   baris: (c) => word(c, "baris", 30),
   ittifak: (c) => word(c, "ittifak", 60),
@@ -596,6 +631,8 @@ function evening(w: World, m: number): void {
     if (best) return bring(w, m, `masa:${r}:${best.id}`, "cagri");
     z.soz[r].cagri = m + 8 * DAY;
   }
+  const ne = adZamani(w, m, z);
+  if (ne) return bring(w, m, `ad:${ne}`, "lakap");
   // nobody brings their life along on the first evening
   if (p.crew.hands.length && !z.adam.next) z.adam.next = m + 6 * DAY;
   if (p.crew.hands.length && m >= z.adam.next) {
@@ -614,7 +651,7 @@ function evening(w: World, m: number): void {
     }
   }
   if (z.unvan && m >= z.rica.next) {
-    z.rica.next = m + rint2(w, [0, 13, 10, 8, 6, 5][z.unvan], [0, 18, 14, 11, 9, 8][z.unvan]) * DAY;
+    z.rica.next = m + Math.round(rint2(w, [0, 13, 10, 8, 6, 5][z.unvan], [0, 18, 14, 11, 9, 8][z.unvan]) * kapiAra(p)) * DAY;
     let left = RICA.filter((t) => !z.rica.had.includes(t.id) && (t.need !== "rank3" || z.unvan >= 3) && (t.need !== "rank4" || z.unvan >= 4));
     if (!left.length) {
       z.rica.had = [];
@@ -636,6 +673,7 @@ function quarrels(w: World, m: number): void {
   }
   for (const n of w.npcs) {
     const q = n.mem?.find((x) => x.k === "dovdu");
+    if (q && m - q.m <= DAY && cumaSozu(p.nizam, n.id, m)) cumaBozuldu(w, n.id); // shaken hands with, before a hundred people
     if (!q || m - q.m > DAY || ABLE[n.id] && handOf(p, n.id) || (p.nizam?.husum ?? []).length >= 3 || (p.nizam?.husum ?? []).some((h) => h.who === n.id) || (p.nizam?.f[`aile:${n.id}`] ?? -1e9) > m - 60 * DAY) continue;
     nizamOf(w).f[`aile:${n.id}`] = m;
     if (rnd2(w) < 0.45) {
@@ -686,8 +724,8 @@ function daily(w: World, m: number): void {
 /** Every five minutes, also of the months that are only told of. */
 export function nizamMinute(w: World, m: number): void {
   const p = w.player,
-    // whoever has people beside them has a book of them, whatever they are called
-    z = p.nizam ?? (p.crew.hands.length ? nizamOf(w) : undefined);
+    // whoever has people beside them has a book of them, whatever they are called; and whoever the street has begun to talk about
+    z = p.nizam ?? (p.crew.hands.length || p.stats.taninirlik >= 14 ? nizamOf(w) : undefined);
   if (z?.yan) besideMinute(w, m);
   if (m % 5) return;
   const tod = todOf(m),
@@ -775,6 +813,7 @@ export function nizamDates(w: World): { id: string; m: number; title: string; no
   if (!z) return [];
   return [
     ...(z.masa ? [{ id: "masa", m: z.masa.m, title: `${rivalDef(z.masa.by).name} ile masa`, note: "Yıldız Pavyon'un arka kapısı", heavy: true }] : []),
+    ...(z.cuma ? [{ id: "cuma", m: z.cuma.m, title: `Cuma çıkışı: ${z.cuma.k === "rakip" ? rivalDef(z.cuma.id).name : (who(w, z.cuma.id)?.title ?? "biri")} ile`, note: `Cami avlusu; ${who(w, z.cuma.by)?.title ?? "biri"} araya giriyor`, heavy: true }] : []),
     ...(z.temiz ? [{ id: "temiz", m: Math.max(m, z.temiz.next), title: "Hasan Abi'nin perşembesi", note: `${z.temiz.n + 1}. hafta, sekizde biter` }] : []),
     ...Object.entries(z.soz).map(([r, s]) => ({ id: `soz:${r}`, m: s.until, title: `${rivalDef(r).name} ile sözün son günü`, note: { baris: "barış", ittifak: "ittifak", sinir: "sınır" }[s.k] })),
   ];

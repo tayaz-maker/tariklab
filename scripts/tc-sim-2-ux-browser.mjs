@@ -1,4 +1,4 @@
-import {NAVIGATION_ITEMS} from '../public/games/tc-sim/js/navigation.js';
+import {MENU_PRIMARY,MENU_REST,NAVIGATION_ITEMS} from '../public/games/tc-sim/js/navigation.js';
 import {assertMenuScreen} from './tc-sim-menu-contract.mjs';
 import {navigateTc} from './tc-sim-browser-navigation.mjs';
 import assert from 'node:assert/strict';
@@ -41,14 +41,15 @@ try {for(const language of ['tr','en','pl']) for(const width of [320,390,1280,14
   await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.equal(await inert(),false);
   assert.equal(await toggle.evaluate(node=>node===document.activeElement),true);
   await toggle.click();}
- const group=page.locator('[data-ui-panel="navigation:0"]');await group.locator('summary').click();assert.equal(await group.getAttribute('open'),null);await group.locator('summary').click();
+ // The menu lists its own screens; what the telephone holds appears there only when it is searched for.
+ assert.equal(await page.locator('.nav-secondary [data-view]:visible').count(),MENU_PRIMARY.length+MENU_REST.length);
  await page.locator('.life-nav-search input').fill(language==='pl'?'Banki':language==='en'?'Banks':'Bankalar');
  assert.equal(await page.locator('.nav-secondary [data-view]:visible').count(),1);
  await page.locator('.life-nav-search input').fill('');
  await navigateTc(page,'settings');
  await page.locator('[data-remember-screen]').check();
  await page.locator('.nav-more').click();
- if(await page.locator('[data-ui-panel="navigation:0"]').getAttribute('open')===null)await page.locator('[data-ui-panel="navigation:0"] > summary').click();
+ await page.locator('.life-nav-search input').fill(language==='pl'?'Banki':language==='en'?'Banks':'Bankalar');
  await page.locator('.side-nav [data-view="banks"]').click();await page.locator('.workspace-head h1').waitFor();
  assert.equal(await page.evaluate(()=>document.activeElement===document.querySelector('.workspace-head h1')),true);
  await page.reload();await page.locator('#continue-game').click();await page.locator('.side-nav [data-view="banks"].is-active').waitFor({state:'attached'});

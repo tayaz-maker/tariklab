@@ -19,7 +19,7 @@ export type Cloth = {
   gizli?: boolean; spor?: boolean; bit?: number; hat?: number;
 };
 /** Bits of `Look.extra` that belong to clothes (the lower ones belong to faces and trades). */
-export const BIT = { ceket: 64, kapuson: 1024, deri: 2048, esofman: 4096, gozluk: 8192, atki: 16384, mont: 32768, forma: 65536, gomlek: 131072 };
+export const BIT = { ceket: 64, kapuson: 1024, deri: 2048, esofman: 4096, gozluk: 8192, atki: 16384, mont: 32768, forma: 65536, gomlek: 131072, maske: 262144 };
 export const CLOTHES: Record<string, Cloth> = {
   tisort: { name: "Tişört", slot: "ust", price: 25, sik: 0, sokak: 0, sicak: 0 },
   gomlek: { name: "Gömlek", slot: "ust", price: 60, sik: 2, sokak: 0, sicak: 0, bit: BIT.gomlek },
@@ -69,6 +69,7 @@ export function lookIn(c: Closet, on: Closet["on"] = c.on): Look {
 }
 export function dress(p: Player): void {
   p.look = lookIn(p.closet);
+  if (p.law.maske) p.look.extra |= BIT.maske;
 }
 export type Airs = { sik: number; sokak: number; sicak: number; gizli: boolean; spor: boolean; kir: number };
 /** What the clothes say, all told. */

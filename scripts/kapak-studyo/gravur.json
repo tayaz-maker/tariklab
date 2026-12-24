@@ -1,0 +1,117 @@
+{
+ "model": "black-forest-labs/FLUX.2-klein-4B",
+ "licence": "Apache-2.0",
+ "steps": 4,
+ "size": [
+  768,
+  896
+ ],
+ "styles": {
+  "gold": [
+   "Linocut engraving in flat gold ink on a solid black background, vintage book cover vignette. ",
+   " Bold two-tone print with only gold and black, strong directional light, deep black shadows, crisp carved lines and tapered hatching that follows the forms. The picture fades into plain black at the edges. No text, no letters, no numbers, no border, no frame."
+  ],
+  "inks": [
+   "Colour linocut printed with several flat ink colours and crisp black carved lines on a solid black background, vintage book cover vignette. ",
+   " Flat bold inks, strong directional light, deep black shadows, tapered carved hatching. The picture fades into plain black at the edges. No text, no letters, no numbers, no border, no frame."
+  ],
+  "colour": [
+   "Turn this gold and black linocut into a colour linocut printed with several flat inks. Keep every line, every shape, every face and the whole composition exactly as they are, and keep all black lines and the solid black background. Change only the colours: ",
+   " Flat bold ink colours, crisp black carved lines on top, no gradients on paper, no new objects, no text, no frame."
+  ]
+ },
+ "prints": {
+  "cete-savaslari-1-11": {
+   "style": "gold",
+   "seed": 11,
+   "text": "A steep narrow cobbled street of old Istanbul at night, tall old houses with bay windows and balconies leaning in from both sides, a round medieval stone tower with a pointed conical roof at the end of the street in front of a huge full moon. In the middle an old sedan car faces the viewer with blazing headlights, and three men in long coats stand beside it with long shadows running towards the viewer."
+  },
+  "renk-cete-savaslari-31": {
+   "style": "colour",
+   "seed": 31,
+   "from": "cete-savaslari-1-11",
+   "text": "the full moon is pale icy white, the round tower is silver grey, the old houses are deep turquoise and slate blue, the headlights of the car and their glow are blazing bright turquoise white, the car is dark blue with silver chrome, the three men wear dark crimson red coats, the paving stones glow turquoise."
+  },
+  "hanedanian-1-11": {
+   "style": "gold",
+   "seed": 11,
+   "text": "A great round royal tent of the Turkic steppe with richly patterned felt stands on a hill, tall standards with horse tails and golden crescents planted on both sides, a khan on horseback with his family beside him in front of the tent, riders and small tents in the distance, sharp mountains and a huge radiating sun behind."
+  },
+  "renk-hanedanian-31": {
+   "style": "colour",
+   "seed": 31,
+   "from": "hanedanian-1-11",
+   "text": "the big sun is pale yellow and its rays are burning orange, the round tent has a golden yellow roof and crimson red walls with a turquoise and gold kilim pattern, the crescents on the poles are gold and the horse tails crimson, the mountains are plum purple with pale pink light, the khan wears a crimson red robe and rides a cream white horse, the people behind him wear green and blue, the ground is olive green."
+  },
+  "son-kasaba-1-11": {
+   "style": "gold",
+   "seed": 11,
+   "text": "A small lonely mountain village in Anatolia: a handful of stone houses with tiled roofs and one small mosque with a single minaret on a hillside, a winding dirt road leading up to it between tall poplar trees, smoke rising from only one chimney, a huge sun with rays rising behind sharp mountains. In the foreground an old villager in a flat cap, seen from behind, leans on his walking stick and looks at the village."
+  },
+  "renk-son-kasaba-31": {
+   "style": "colour",
+   "seed": 31,
+   "from": "son-kasaba-1-11",
+   "text": "the big sun and its rays are warm golden yellow, the mountains are snow white and violet blue, the tiled roofs are terracotta red, the walls are cream, the minaret is white, the tall poplar trees and bushes are fresh green, the winding road is pale sand, the smoke is white, the old man wears a royal blue coat and a grey cap and has white hair."
+  },
+  "social-engine-1-11": {
+   "style": "gold",
+   "seed": 11,
+   "text": "An old-fashioned small city tram with one bright headlight comes towards the viewer at night through a crowded narrow shopping street of old Istanbul, overhead tram wires, shop awnings and lit windows on both sides, people with umbrellas and coats walking past, the rails and the wet paving stones shining in the light."
+  },
+  "renk-social-engine-31": {
+   "style": "colour",
+   "seed": 31,
+   "from": "social-engine-1-11",
+   "text": "the tram is bright magenta pink with a golden yellow stripe and roof, its headlight is glaring warm white, the shop windows and lamps glow golden yellow and orange, the awnings are teal and pink, the houses are deep violet and indigo purple, the umbrellas are teal, pink and yellow, the people wear dark violet coats, the wet paving stones and rails reflect orange, pink and violet light."
+  },
+  "tc-sim-1-11": {
+   "style": "gold",
+   "seed": 11,
+   "text": "A young man seen from behind with a backpack and a suitcase stands at the top of the stone steps of a ferry pier and looks across the water at the skyline of Istanbul: a great domed mosque with slender minarets, a suspension bridge and modern skyscrapers, a huge rising sun behind them. Loose calendar pages fly around him in the wind, a few seagulls in the sky."
+  },
+  "renk-tc-sim-31": {
+   "style": "colour",
+   "seed": 31,
+   "from": "tc-sim-1-11",
+   "text": "the sun and its rays are warm sand gold, the loose calendar pages are cream white with a bright red strip on top, the water is deep teal green with light teal glints, the mosque, towers and bridge are pale sand, the young man wears a cream shirt and dark teal trousers and carries a bright red backpack and a brown suitcase, the stone pier is warm sand grey."
+  },
+  "tc-sim-boardworld-1-11": {
+   "style": "gold",
+   "seed": 11,
+   "text": "A miniature city stands on a square game board like a model: small apartment blocks, a domed mosque with minarets, a suspension bridge over a strait with a tiny ferry, winding roads divided into squares. A giant hand reaches down from above and places a game pawn on the road, two dice lie beside the board, light falls from above."
+  },
+  "renk-tc-sim-boardworld-31": {
+   "style": "colour",
+   "seed": 31,
+   "from": "tc-sim-boardworld-1-11",
+   "text": "the sea and the strait on the board are light turquoise blue, the land is cream with green parks, the roads are orange yellow, the small buildings are cream white with red roofs, the bridge is bright red, the pawn is bright red, the two dice are white with red dots, the wooden edge of the board is orange brown, the hand has a natural warm light brown skin colour."
+  },
+  "apartman-1-11": {
+   "style": "gold",
+   "seed": 11,
+   "text": "A tall old city apartment building seen from the street below in dramatic upward perspective, rows of balconies with laundry lines, flower pots and satellite dishes, many windows lit, neighbours leaning out of the windows: a woman shaking a carpet, a man smoking, a child, a cat walking on a ledge. Television antennas on the roof and a crescent moon above."
+  },
+  "renk-apartman-31": {
+   "style": "colour",
+   "seed": 31,
+   "from": "apartman-1-11",
+   "text": "the walls of the building are dark emerald green marble with polished brass edges and cornice, all the windows glow in warm amber yellow light, the balcony railings are brass, the flower pots are terracotta with green plants, the laundry is white and red, the neighbours wear red, blue and cream clothes, the crescent moon is pale cream, the antennas are brass."
+  },
+  "boya-fetret-21": {
+   "style": "inks",
+   "seed": 21,
+   "text": "An empty Ottoman throne of carved old gold wood with a deep crimson red velvet cushion and back stands alone at the top of worn stone steps under a tall pointed arch of old gold carving, a large pale cream crescent moon shining through the arch in a dark plum purple sky. In the foreground exactly four curved Ottoman sabres stand upright side by side in one row, their points stuck in the cracked stone floor, their hilts up, evenly spaced from the left edge to the right edge, cold silver blades, golden hilts with crimson grips, casting long shadows towards the viewer. The stone steps and the cracked floor are plum brown with warm amber light."
+  },
+  "boya-racon-21": {
+   "style": "inks",
+   "seed": 21,
+   "text": "Inside an old Istanbul coffeehouse at night: an empty walnut wooden chair with a long dark violet blue coat hung over its back stands close beside a small round walnut table. On the table one small Turkish tea glass without any handle, curved like a tulip with a narrow waist, filled with glowing ruby red tea, stands on a small round cream saucer with a little spoon, cream white steam curling up high from it, beside it a grey violet flat cap and a string of amber orange prayer beads hanging over the edge of the table. A big hanging lamp right above throws a strong wide cone of glowing amber yellow light with visible rays on the chair, the table and the dark violet brown wooden floor."
+  },
+  "addicted-catlak-21": {
+   "style": "gold",
+   "seed": 21,
+   "text": "A smooth plaster wall cracked like a spider web from edge to edge, and in the exact center of the cracks a ragged hole through which one single huge wide open human eye looks straight at the viewer, only one eye. A perfectly round iris made of hundreds of fine radiating lines and a perfectly round solid black pupil in the exact center, long eyelashes."
+  }
+ }
+}

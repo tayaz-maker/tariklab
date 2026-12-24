@@ -38,26 +38,26 @@ export interface Gorus {
 
 // ------------------------------------------------------------------ colours
 
-export const DENIZ = "#0c2a3e";
+export const DENIZ = "#04080b";
 /** The water gets lighter towards the shore, in steps like the depth lines of a sea chart. */
 const SIG: readonly (readonly [en: number, renk: string])[] = [
-  [26, "#0e3044"],
-  [17, "#11384e"],
-  [10, "#15435a"],
-  [5, "#1b5068"],
-  [1.9, "#286379"],
+  [26, "#060b0f"],
+  [17, "#080f14"],
+  [10, "#0b141a"],
+  [5, "#101c24"],
+  [1.9, "#1b2c36"],
 ];
-/** Six quiet tones for the districts nobody plays in; neighbours never share one. */
+/** Six tones close to black for the districts nobody plays in; neighbours never share one. */
 const SAKIN: readonly (readonly [number, number, number])[] = [
-  [83, 84, 99],
-  [82, 98, 90],
-  [103, 90, 82],
-  [74, 94, 107],
-  [98, 82, 94],
-  [96, 97, 78],
+  [33, 33, 37],
+  [29, 35, 32],
+  [38, 34, 31],
+  [27, 32, 36],
+  [35, 30, 33],
+  [34, 34, 28],
 ];
-const VAPUR = "rgba(190,222,236,.2)";
-const SINIR_RENGI = "#10141f";
+const VAPUR = "rgba(190,214,226,.13)";
+const SINIR_RENGI = "#050506";
 /** The soft dark hem along a border: width in map units and strength. */
 const KENAR = [[7, 0.17], [3.4, 0.22], [1.6, 0.28]] as const;
 const SECIM = "#fff0c9";
@@ -192,7 +192,7 @@ export class Cizer {
 
     // the land lies on the water like a cut sheet: it throws a shadow to the south-east
     c.translate(1.1, 1.5);
-    c.fillStyle = "rgba(3,12,22,.55)";
+    c.fillStyle = "rgba(0,0,0,.6)";
     c.fill(S.kara, "evenodd");
     c.translate(-1.1, -1.5);
     c.save();
@@ -204,15 +204,15 @@ export class Cizer {
       c.fillStyle = css(SAKIN[q.ton]!);
       c.fill(q.yol, "evenodd");
     }
-    c.fillStyle = "rgba(38,66,50,.2)";
+    c.fillStyle = "rgba(24,44,33,.28)";
     for (const q of S.orman) if (degiyor(q.k, kutu)) c.fill(q.yol);
     // a soft dark hem along every border
     const sinir = gorunen(S.sinir, 4);
-    for (const [en, a] of KENAR) cek(sinir, en, `rgba(20,22,32,${a})`);
+    for (const [en, a] of KENAR) cek(sinir, en, `rgba(4,4,5,${a})`);
     cek(sinir, ince(1.2, 0.55), SINIR_RENGI);
-    cek(gorunen(S.yol), ince(1, 0.55), "rgba(246,232,204,.28)");
+    cek(gorunen(S.yol), ince(1, 0.55), "rgba(240,234,222,.13)");
     c.translate(0.45, 0.6);
-    cek(gorunen(S.kiyi), 0.8, "rgba(255,246,226,.2)");
+    cek(gorunen(S.kiyi), 0.8, "rgba(255,250,240,.17)");
     c.restore();
 
     S.semt.forEach((q, i) => {
@@ -224,13 +224,13 @@ export class Cizer {
       const p = new Path2D();
       p.rect(kutu.x0 - 9, kutu.z0 - 9, kutu.x1 - kutu.x0 + 18, kutu.z1 - kutu.z0 + 18);
       p.addPath(S.semt[d.secili - 1]!.yol);
-      c.fillStyle = "rgba(6,10,20,.32)";
+      c.fillStyle = "rgba(0,0,0,.38)";
       c.fill(p, "evenodd");
     }
     S.semt.forEach((q, i) => {
       const sec = d.secili === i + 1;
       c.lineWidth = ince(sec ? 6 : 4, sec ? 2.2 : 1.5);
-      c.strokeStyle = "#090d16";
+      c.strokeStyle = "#050506";
       c.stroke(q.yol);
       c.lineWidth = ince(sec ? 3 : 1.6, sec ? 1.1 : 0.6);
       const r = (d.kontrol[i] ?? 0) > 0.5 ? d.benim : d.patron[i]!;
@@ -241,13 +241,13 @@ export class Cizer {
     for (const [ic, dis] of [[SON.x0, SON.x0 - 44], [SON.x1, SON.x1 + 44]] as const) {
       if (ic === SON.x0 ? kutu.x0 >= ic : kutu.x1 <= ic) continue;
       const g = c.createLinearGradient(ic, 0, dis, 0);
-      g.addColorStop(0, "rgba(9,14,26,0)");
-      g.addColorStop(1, "rgba(9,14,26,1)");
+      g.addColorStop(0, "rgba(4,4,5,0)");
+      g.addColorStop(1, "rgba(4,4,5,1)");
       c.fillStyle = g;
       c.fillRect(ic === SON.x0 ? kutu.x0 - 1 : ic, kutu.z0 - 1, ic === SON.x0 ? ic - kutu.x0 + 1 : kutu.x1 - ic + 1, kutu.z1 - kutu.z0 + 2);
     }
     // bridges lie over the water and over every border
-    for (const [en, renk] of [[ince(4, 1.7), "#0a0f1a"], [ince(2, 0.85), "#e9dcc0"]] as const) {
+    for (const [en, renk] of [[ince(4, 1.7), "#050506"], [ince(2, 0.85), "#b9b1a2"]] as const) {
       c.lineWidth = en;
       c.lineCap = "butt";
       c.strokeStyle = renk;
@@ -263,10 +263,10 @@ export class Cizer {
   /** One of the four districts: as many quarters in the player's colour as his share, the rest ruled in the rival's. */
   private semtCiz(c: Tuval, d: SehirDurum, i: number, ince: (px: number, en: number) => number, kutu: Kutu) {
     const q = this.sekil.semt[i]!;
-    const ben = murekkep(d.benim, 0.74);
-    const o = murekkep(d.patron[i]!, 0.6);
+    const ben = murekkep(d.benim, 0.58);
+    const o = murekkep(d.patron[i]!, 0.4);
     c.translate(1, 1.5);
-    c.fillStyle = "rgba(4,6,12,.4)";
+    c.fillStyle = "rgba(0,0,0,.5)";
     c.fill(q.yol);
     c.translate(-1, -1.5);
     const pay = paylas(
@@ -288,7 +288,7 @@ export class Cizer {
       c.restore();
     }
     // the front: a bright line around what the player holds
-    for (const [en, renk] of [[ince(7, 2.6), "rgba(8,12,20,.75)"], [ince(4, 1.5), css(d.benim.map((v) => (v + (1 - v) * 0.45) * 255))]] as const) {
+    for (const [en, renk] of [[ince(7, 2.6), "rgba(5,5,6,.75)"], [ince(4, 1.5), css(d.benim.map((v) => (v + (1 - v) * 0.45) * 255))]] as const) {
       c.lineWidth = en;
       c.strokeStyle = renk;
       c.stroke(benim);
@@ -297,13 +297,13 @@ export class Cizer {
     c.fill(benim);
     // light from the north-west
     const g = c.createLinearGradient(q.k.x0, q.k.z0, q.k.x0 + (q.k.x1 - q.k.x0) * 0.6, q.k.z1);
-    g.addColorStop(0, "rgba(255,255,255,.13)");
+    g.addColorStop(0, "rgba(255,255,255,.08)");
     g.addColorStop(0.5, "rgba(255,255,255,0)");
     g.addColorStop(1, "rgba(0,0,0,.18)");
     c.fillStyle = g;
     c.fill(q.yol);
     c.lineWidth = ince(0.8, 0.3);
-    c.strokeStyle = "rgba(8,12,20,.42)";
+    c.strokeStyle = "rgba(5,5,6,.45)";
     for (const m of q.mahalle) c.stroke(m.yol);
     const kenar = ((d.kontrol[i] ?? 0) > 0.5 ? ben : o).map((v) => v * 0.3);
     for (const [en, a] of KENAR) {

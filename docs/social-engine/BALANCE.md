@@ -260,6 +260,54 @@ Kaçıp yakalananın cezası 'Dur' diyeninkinin üç katına yakın, bir de dosy
 
 Asgari ücret o yıl ₺1.404. İlk yazılan fiyat (%15–22, haftada bir) usta bir hırsıza bunun dört beş katını veriyordu; yayından önce indirildi. Her tutmayan kilit bir dosya, her parçalanan aracın dörtte biri bir iz daha. Plaka ₺700'dür, araca olan ilgiyi üçte bire indirir ve parçacıda kendini ödemez.
 
+## Büyük iş (D7b)
+
+Yüz ellişer hayat; bütün nitelikler 4. "Hazırlıklı" üç saate de bakmış, iki adam ve üç alet almış, dolu geceyi beklemiş olandır; adamların payı (yüzde on yedişer) ve aletlerin ₺575'i düşülmüştür. "Kör" levyesini alıp gidendir. Peşine düşülenlerin yarısı kurtuluyor sayıldı; gün, dosyanın mahkemeye varma ve mahkûmiyet ihtimaliyle çarpılmıştır.
+
+| Yer | Yol | Hazırlıklı: eline geçen | içeride geçecek gün | peşine düşülen | Kör: eline geçen | gün | peşine düşülen |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pasajın kasası | gece, sessizce | ₺2.134 | 1,8 | %5 | ₺470 | 6,3 | %25 |
+| Pasajın kasası | gündüz, kılıkla | ₺1.954 | 2,5 | %5 | ₺437 | 10,0 | %47 |
+| Pasajın kasası | kapanışta, sesli | ₺2.613 | 7,9 | %40 | ₺656 | 12,1 | %57 |
+| Galerinin kasası | gece, sessizce | ₺3.162 | 1,8 | %5 | ₺728 | 6,3 | %25 |
+| Galerinin kasası | gündüz, kılıkla | ₺2.953 | 2,5 | %5 | ₺722 | 10,0 | %47 |
+| Galerinin kasası | kapanışta, sesli | ₺3.902 | 7,7 | %39 | ₺1.011 | 12,1 | %57 |
+| Ferdi'nin deposu | gece, sessizce | ₺2.435 | 0,0 | %0 | ₺537 | 0,0 | %0 |
+| Ferdi'nin deposu | gündüz, kılıkla | ₺2.313 | 0,0 | %0 | ₺493 | 0,0 | %0 |
+| Ferdi'nin deposu | kapanışta, sesli | ₺3.763 | 0,0 | %0 | ₺674 | 0,0 | %0 |
+
+Hazırlık parayı dört beş katına çıkarıyor, sessiz yollarda yatılacak günü üçte birin altına indiriyor. Sesli yol en çok kazandıran, en çok yatırandır. Ferdi polise gitmez; onun bedeli köşelere gelen baskındır (sesli girilirse öfkesi iki kat büyür).
+
+**Bir geçim yolu mu?** Hayır. İki iş arasında yirmi bir gün, aynı yere dört ay var. Üçünü de hazırlıklı ve sessiz yapan, dolu geceleri kaçırmayan biri dört ayda ₺7.700, yani ayda ₺1.930 alır ve dört gün yatar; hep sesli giren ayda ₺2.570 alır, on altı gün yatar. O yılın asgari ücreti ₺1.404.
+
+**Gündüz soygunu** hiçbir hesaba uymaz: sekiz esnafta otuz beş kasa denendi, ortalaması ₺188, onda dokuzu ₺300'ün altında. Yarısında kapıda siren var, her birinde adı olan bir tanık; beklenen ceza on iki gün.
+
+## İçerisi ve kara para (D7c)
+
+**İçerisi.** Seksener hayat; yarısının dışarıda bekleyeni var. Sabahını bir şeye ayıran sakin biri:
+
+| Ceza | Gelen akşam | Erken çıktığı gün |
+| ---: | ---: | ---: |
+| 6 gün | 3,0 | 1 |
+| 15 gün | 4,7 | 1 |
+| 30 gün | 7,3 | 5 |
+
+Yirmi sabahın karşılığı: atölye ₺220 kantin parası, Kerim Usta dört haftalık zanaat deneyimi, avlu beş puan güç, kütüphane Zihin, volta iki puan racon.
+
+**Kutu.** Haftada ₺380 cebe alınır; Münir haftada ₺1.000'e kadar bozar, yüzde yirmi sekizini keser; dükkânın kasasından geçenin yüzde yirmi ikisi vergidir. Haftada ₺1.400 ciro yapan bir dükkânda, altmışar yarım yıl:
+
+| Kasaya karışan | Haftada geçen | Yarım yılda gelen memur |
+| ---: | ---: | ---: |
+| %20 | ₺280 | hiç |
+| %40 | ₺560 | 0,3 |
+| %70 | ₺980 | 1,7 |
+
+Gelenin cezası son iki ayda geçirilenin yüzde elli beşi: en hızlı yol, en pahalı yol.
+
+**Borç.** Sabri'den alınan ₺1.800'ün haftalığı ₺180; bir ayda ₺720 faiz öder, borç yerinde durur. Münir'e bırakılan beş gram altın aynı ay için ₺45.
+
+**Köprü altı.** Kırk hayat, on üçer hafta; en iyi mal seçilir, panelvanla taşınır, çarşıya azar azar satılır, kimse yakalanmaz: haftada ortalama ₺263, onda biri ₺149'un altında, onda biri ₺457'nin üstünde. Asgari ücretin haftalığı ₺327'ydi. Yakalananın kasaları da gider.
+
 ## Askerlik
 
 Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):

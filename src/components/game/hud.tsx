@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Disclaimer } from "@/components/game/disclaimer";
 import { HelpPanel } from "@/components/game/help-panel";
 import { ResetConfirm } from "@/components/game/reset-confirm";
+import { Saat } from "@/components/game/saat/saat";
 import { SaveSlotsPanel } from "@/components/game/save-slots-panel";
 import { Portre } from "@/components/game/cizim/portre";
 import { Simge, type SimgeAdi } from "@/components/game/simge";
 import { useSahne } from "@/components/game/sahne/baglam";
-import { GENIS, KISA, useMedya } from "@/components/game/sahne/medya";
+import { KISA, useMedya } from "@/components/game/sahne/medya";
 import { useGorunen } from "@/components/game/sahne/perde";
 import { LanguageToggle } from "@/components/portal/language-toggle";
 import { formatClock, formatTicksAsMinutes } from "@/game/clock";
@@ -41,14 +42,7 @@ const EN_AZ_MERMI = Math.min(...ALL_MISSIONS.map((m) => m.energyCost));
 /** A warning that folds away has been read by then. */
 const SIREN = 8000;
 
-export function Hud({
-  player: gercek,
-  defter,
-}: {
-  player: Player;
-  /** The ledger's button, where the city is too low to hold it. */
-  defter?: ReactNode;
-}) {
+export function Hud({ player: gercek, klinige }: { player: Player; klinige: () => void }) {
   const { lang, t, phrase } = useDil();
   const formatTRY = (value: number) => formatCeteMoney(value, lang);
   const pl = lang === "pl";
@@ -57,7 +51,6 @@ export function Hud({
     pl ? PL_ITEMS[id]?.name ?? ITEM_MAP[id]?.name : phrase(ITEM_MAP[id]?.name ?? "");
   const player = useGorunen(gercek);
   const { boya } = useSahne();
-  const genis = useMedya(GENIS);
   const kisa = useMedya(KISA);
   const [uyariAcik, setUyariAcik] = useState(true);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -188,12 +181,6 @@ export function Hud({
           <Simge ad={detailOpen ? "kapat" : "detay"} />
           {t("cete.hud.details", "Detay")}
         </button>
-        {genis ? (
-          <div className="yan">
-            <SaveSlotsPanel />
-            <LanguageToggle className="cete-dil" />
-          </div>
-        ) : null}
         <div data-cl="bars" className="cete-gosterge">
           <Gosterge simge="enerji" ton="#f0d9b0" ad={t("cete.hud.energy", "Enerji")} deger={player.energy} max={eMax} />
           <Gosterge simge="racon" ton={boya.hex} ad={t("cete.hud.stamina", "Racon")} deger={player.stamina} max={sMax} />
@@ -227,7 +214,7 @@ export function Hud({
           </button>
         ) : null}
         <div className="cete-hud-dizi">
-          {defter}
+          <Saat player={gercek} klinige={klinige} />
           {uyari && katlanir && !uyariAcik ? (
             <button
               type="button"
@@ -267,10 +254,10 @@ export function Hud({
             <Satir k={t("cete.hud.bribe", "Rüşvet")} v={formatTRY(player.rusvet)} />
           </dl>
           <div className="dugmeler">
-            {genis ? null : <SaveSlotsPanel />}
+            <SaveSlotsPanel />
             <HelpPanel />
-            <ResetConfirm />
-            {genis ? null : <LanguageToggle className="cete-dil" />}
+            <ResetConfirm className="is-yak" />
+            <LanguageToggle className="cete-dil" />
           </div>
           <Disclaimer />
           <p className="cete-not">

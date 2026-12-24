@@ -193,7 +193,7 @@ export function ordersMinute(w: World, m: number): void {
       if (p.held !== "asker") text(w, o.who, "Beklemekten vazgeçtim. Kendim yaptım, olmadı, ama kendim yaptım.", { kind: "bilgi" });
     }
   }
-  if (tod !== hm(10) + (hash(w.seed, dayOf(m), 431) * 8 * 60 | 0) || !f.on.length || p.held === "asker" || p.held === "cezaevi" || p.held === "memleket" || !planOn(w)) return;
+  if (tod !== hm(10) + (hash(w.seed, dayOf(m), 431) * 8 * 60 | 0) || !f.on.length || p.held === "asker" || p.held === "cezaevi" || p.held === "memleket" || p.held === "uzak" || !planOn(w)) return;
   if (f.list.length >= MOST + 1) return;
   for (const id of f.on) {
     const c = craftOf(id);

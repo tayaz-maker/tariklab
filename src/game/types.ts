@@ -7,8 +7,6 @@ export type NeighborhoodId = "eyup" | "tarlabasi" | "kadikoy" | "sultangazi";
 export type TabId =
   | "ben"
   | "icraat"
-  | "tezgah"
-  | "emlak"
   | "sokak"
   | "hayat"
   | "klinik";

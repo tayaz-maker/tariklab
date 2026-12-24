@@ -5,7 +5,7 @@ export const NAVIGATION_ITEMS = [
   { label: "Hafta", view: "calendar" },
   { label: "Para", view: "finance" },
   { label: "Bankalar", view: "banks" },
-  { label: "Araç ve Eşya", view: "emlak" },
+  { label: "Araç", view: "emlak" },
   { label: "Çarşı", view: "market" },
   { label: "İş", view: "career" },
   { label: "Eğitim", view: "education" },
@@ -20,20 +20,31 @@ export const NAVIGATION_ITEMS = [
   { label: "Beden", view: "body" },
   { label: "Geçmiş", view: "history" },
   { label: "Yıl dosyası", view: "yearbook" },
+  { label: "Telefon", view: "telefon" },
+  { label: "Al-Sat", view: "esya" },
+  { label: "Kumar", view: "kumar" },
+  { label: "Saat", view: "saat" },
 ];
 
 export const getNavigationTarget = (view) =>
   NAVIGATION_ITEMS.some((item) => item.view === view) ? view : null;
 // One canonical screen per route; quick access never creates another renderer.
-export const NAVIGATION_GROUPS = [
-  ["finance", "banks", "emlak", "market"],
-  ["people", "relationships"], ["body"], ["career", "education"],
-  ["home", "city"], ["history", "yearbook"], ["settings"],
+/** The menu: six tiles and a short list. */
+export const MENU_PRIMARY = ["dashboard", "decisions", "telefon", "finance", "character", "goals"];
+export const MENU_REST = ["career", "education", "saat", "history", "yearbook", "settings", "saves"];
+/** What lives in the telephone: talk, money, places. Neighbours in a group are tabs of each other. */
+export const PHONE_GROUPS = [
+  ["inbox", "people", "relationships", "calendar"],
+  ["banks", "market", "esya", "emlak", "kumar"],
+  ["city", "home"],
 ];
+export const PHONE_APPS = PHONE_GROUPS.flat();
+/** What opens from the watch on the wrist. */
+export const WATCH_APPS = ["body"];
 const screenNames = {
-  tr: ["Hayatın", "Gelen kutusu", "Sen", "Takvim", "Paran ve borcun", "Bankalar", "Araç ve eşya", "Çarşı", "İş ve kariyer", "Eğitim", "Çevren", "Yakınların", "Ev ve konut", "Şehir haritası", "Haftalık kararlar", "Hedefler", "Kayıtlar", "Ayarlar", "Beden ve sağlık", "Olay geçmişi", "Yıl dosyası"],
-  en: ["Your life", "Inbox", "You", "Calendar", "Money and debts", "Banks", "Vehicles and goods", "Market", "Work and career", "Education", "Your circle", "Loved ones", "Home and housing", "City map", "Weekly decisions", "Goals", "Saves", "Settings", "Body and health", "Event history", "Yearbook"],
-  pl: ["Twoje życie", "Skrzynka odbiorcza", "Ty", "Kalendarz", "Finanse i długi", "Banki", "Pojazdy i rzeczy", "Sklep", "Praca i kariera", "Edukacja", "Twój krąg", "Twoi bliscy", "Dom i mieszkanie", "Mapa miasta", "Decyzje tygodnia", "Cele", "Zapisy", "Ustawienia", "Ciało i zdrowie", "Historia wydarzeń", "Rocznik"],
+  tr: ["Hayatın", "Mesajlar", "Sen", "Takvim", "Paran ve borcun", "Bankalar", "Araç al, sat", "Çarşı", "İş ve kariyer", "Eğitim", "Rehber", "Yakınların", "Ev ve konut", "Şehir haritası", "Haftalık kararlar", "Hedefler", "Kayıtlar", "Ayarlar", "Beden ve sağlık", "Olay geçmişi", "Yıl dosyası", "Telefon", "Eşya al, sat", "Kumar", "Kol saatin"],
+  en: ["Your life", "Messages", "You", "Calendar", "Money and debts", "Banks", "Buy or sell a vehicle", "Market", "Work and career", "Education", "Contacts", "Loved ones", "Home and housing", "City map", "Weekly decisions", "Goals", "Saves", "Settings", "Body and health", "Event history", "Yearbook", "Phone", "Buy and sell things", "Gambling", "Your watch"],
+  pl: ["Twoje życie", "Wiadomości", "Ty", "Kalendarz", "Finanse i długi", "Banki", "Kup lub sprzedaj pojazd", "Sklep", "Praca i kariera", "Edukacja", "Kontakty", "Twoi bliscy", "Dom i mieszkanie", "Mapa miasta", "Decyzje tygodnia", "Cele", "Zapisy", "Ustawienia", "Ciało i zdrowie", "Historia wydarzeń", "Rocznik", "Telefon", "Kup i sprzedaj rzeczy", "Hazard", "Twój zegarek"],
 };
 export function screenTitle(view, language = "tr") {
   const index = NAVIGATION_ITEMS.findIndex(item => item.view === view);

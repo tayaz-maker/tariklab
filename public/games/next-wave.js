@@ -7,52 +7,19 @@ export const seeds = (n) => {
 };
 export const rng = seeds;
 export const clamp = (n, a = 0, b = 100) => Math.max(a, Math.min(b, n));
-export const implementationRate = (s) => {
-  const inst = s.institutions || [];
-  const cap = inst.reduce((a, x) => a + (x.capacity || 0), 0) / Math.max(1, inst.length);
-  if (s.dna || s.entropy != null) {
-    const entropy = s.entropy || 0;
-    const heat = s.heat || 0;
-    const instDna = s.dna?.institutionalism || 50;
-    const info = s.infoQuality || 50;
-    return clamp(cap - entropy * 0.18 - heat * 0.12 + (instDna - 50) * 0.12 + (info - 50) * 0.08);
-  }
-  return clamp(cap);
-};
-
-// A page loads only its own engine data. Node/tools and unknown consumers retain
-// the complete synchronous API after module evaluation. Gameplay below is frozen.
+// The engine of Apartman. Son Köy Manager shares only the page parts next door,
+// so its page skips Apartman's data; Node and tools get everything.
 import { loadGame } from "./shared/scoped-engine-loader.js";
 const [
-  { applyGeoTick, setRegionFocus, applyDiplomacy },
   { SYSTEMS, RESIDENTS, ISSUES, ISSUE_TEMPLATES, MEETINGS, PROPOSALS },
   { tickApartmanChains, applyApartmanEventChoice, resolveApartmanChainEffect, summarizeApartmanRun },
-  { SCENARIOS, MILESTONES, ACTIONS: A100, EVENTS: SON_EVENTS },
-  { applySonAction, sonAdvanceDay, applySonScenario, ensureSonState, validateSonState },
-  { APPS, CONTACTS, DISCOVERABLES, ENDINGS },
-  { createPhoneState, ensurePhoneState, validatePhoneState, discoverEvidence, linkEvidence, togglePin, setTheory, setDecision, finishCase, newCaseSeed, availableEvidence, evidenceNodes, evidenceSpec, phoneThreads, FACTS: PHONE_FACTS, THEORIES: PHONE_THEORIES, SIDE_SECRETS: PHONE_SIDE_SECRETS, DECISIONS: PHONE_DECISIONS },
-  { PERIODS, POLICIES_2002, POLICIES },
-  { hydrateDevlet, applyPolicy: devletPolicyApply, tickDevlet, tickDevletN, applyDoctrine, finiteState, ensureDevletDepth, validateDevletDepth, DOCTRINES, ALT_PRESETS, GUNUMUZ_BASELINE },
-  { applyContentChoice: devletContentChoice, settleDevletContent, overlayCadres, devletContentBag },
 ] = await Promise.all([
-  loadGame("tc-sim-devlet", () => import("./next-wave/devlet-geo.js")),
   loadGame("apartman", () => import("./next-wave/apartman-data.js")),
   loadGame("apartman", () => import("./next-wave/apartman-chains.js")),
-  loadGame("son-100-gun", () => import("./next-wave/son100-data.js")),
-  loadGame("son-100-gun", () => import("./next-wave/son100-sim.js")),
-  loadGame("kayip-telefon", () => import("./next-wave/kayip-data.js")),
-  loadGame("kayip-telefon", () => import("./next-wave/kayip-deduction.js")),
-  loadGame("tc-sim-devlet", () => import("./next-wave/devlet-data.js")),
-  loadGame("tc-sim-devlet", () => import("./next-wave/devlet-sim.js")),
-  loadGame("tc-sim-devlet", () => import("./next-wave/devlet-content.js")),
 ]);
 
 function pushHist(s, row) {
   s.history = (s.history || []).concat(row).slice(-80);
-}
-
-function scenarioOf(id) {
-  return SCENARIOS.find((x) => x.id === id) || SCENARIOS[0];
 }
 
 const defs = {
@@ -96,63 +63,6 @@ const defs = {
       ui: { screen: "Genel" },
     }),
   },
-  "son-100-gun": {
-    title: "Son 100 Gün",
-    tag: "Zaman kıtlığı",
-    screens: ["Durum", "Yüküm", "Fırsat", "İlişkiler", "Geçmiş"],
-    initial: () => {
-      const sc = scenarioOf("financial-recovery");
-      return ensureSonState({
-        meta: { version: 2, id: "son-100-gun", seed: 73129 },
-        day: 1,
-        remainingDays: 100,
-        actionsRemaining: 2,
-        focusMax: 8,
-        focusRemaining: 8,
-        scenarioId: sc.id,
-        resources: { ...sc.resources },
-        relationships: Object.entries(sc.relations).map(([id, value]) => ({ id, value })),
-        obligations: sc.obligations.map((o) => ({ ...o, status: "open" })),
-        opportunities: [
-          {
-            id: SON_EVENTS[0].id,
-            title: SON_EVENTS[0].title,
-            expiresOn: 1 + (SON_EVENTS[0].window || 3),
-            choices: SON_EVENTS[0].choices,
-            domain: SON_EVENTS[0].domain,
-            status: "open",
-          },
-        ],
-        goalProgress: { money: 0, relationship: 0, health: 0, work: 0 },
-        missed: [],
-        openCases: [],
-        history: [],
-        flags: { milestones: [], finalReport: false, workStreak: 0, soul: { ...(sc.soul || {}) } },
-        ui: { screen: "Durum" },
-      });
-    },
-  },
-  "kayip-telefon": {
-    title: "Kayıp Telefon",
-    tag: "Keşif · mahremiyet",
-    screens: [
-      "Mesajlar",
-      "Aramalar",
-      "Fotoğraflar",
-      "Notlar",
-      "Takvim",
-      "Rehber",
-      "Dosyalar",
-      "Ses Kayıtları",
-    ],
-    initial: () => createPhoneState(12345),
-  },
-  "tc-sim-devlet": {
-    title: "TC SIM: DEVLET",
-    tag: "Devlet organizması · dönemler",
-    screens: ["Durum", "Politika", "Kurumlar", "DNA", "Arşiv", "Dönemler", "Kelebekler", "Geçmiş"],
-    initial: () => hydrateDevlet("2002"),
-  },
 };
 
 export function create(id) {
@@ -176,32 +86,6 @@ export function validate(s, id) {
 export function normalize(id, raw) {
   if (!validate(raw, id)) return raw ? null : create(id);
   if (id === "apartman") ensureApartmanState(raw);
-  if (id === "son-100-gun") {
-    if (!validateSonState(raw)) return null;
-    ensureSonState(raw);
-    if (!validateSonState(raw)) return null;
-  }
-  if (id === "kayip-telefon") {
-    if (!validatePhoneState(raw)) return null;
-    if (!ensurePhoneState(raw) || !validatePhoneState(raw)) return null;
-  }
-  if (id === "tc-sim-devlet") {
-    // Every other game validates after hydrating. DEVLET only hydrated, so its
-    // own validateDevletDepth was dead code and a save carrying NaN/Infinity
-    // loaded cleanly: most values were laundered into plausible numbers over the
-    // next few turns, and a non-finite taxBurden — which nothing ever writes —
-    // stayed poisoned for the rest of the campaign.
-    // Reject poisoned nested numbers before hydration can coerce them to a
-    // strategic extreme (cap(NaN) is zero). Missing legacy fields may still be
-    // hydrated, but a value explicitly present as NaN/Infinity is never a
-    // migration signal.
-    const finitePayload = (value) => typeof value === "number"
-      ? Number.isFinite(value)
-      : !value || typeof value !== "object" || Object.values(value).every(finitePayload);
-    if (!finitePayload(raw) || !ensureDevletDepth(raw) || !validateDevletDepth(raw)) return null;
-    overlayCadres(raw);
-    devletContentBag(raw);
-  }
   return raw;
 }
 
@@ -501,64 +385,9 @@ function tickApartman(s) {
   }
 }
 
-function unlockPhoneApps(s) {
-  const map = {
-    call_leyla: "calls",
-    call_emre: "calls",
-    call_unknown: "calls",
-    photo_cafe: "photos",
-    photo_key: "photos",
-    photo_bag: "photos",
-    photo_ticket: "photos",
-    note_pin: "notes",
-    note_debt: "notes",
-    note_pass: "notes",
-    cal_naz: "calendar",
-    cal_clinic: "calendar",
-    cal_work: "calendar",
-    file_pdf: "files",
-    file_scan: "files",
-    file_chat: "files",
-    voice_1: "voice",
-    voice_2: "voice",
-  };
-  for (const id of s.discoveredItems) {
-    const app = map[id];
-    if (app && !s.unlockedApps.includes(app)) s.unlockedApps.push(app);
-  }
-  if (s.discoveredItems.length >= 2 && !s.unlockedApps.includes("calls"))
-    s.unlockedApps.push("calls");
-  if (s.discoveredItems.length >= 3 && !s.unlockedApps.includes("photos"))
-    s.unlockedApps.push("photos");
-  if (s.discoveredItems.length >= 4 && !s.unlockedApps.includes("notes"))
-    s.unlockedApps.push("notes");
-  if (s.discoveredItems.length >= 5 && !s.unlockedApps.includes("calendar"))
-    s.unlockedApps.push("calendar");
-  if (s.discoveredItems.length >= 6 && !s.unlockedApps.includes("files"))
-    s.unlockedApps.push("files");
-  if (s.discoveredItems.length >= 7 && !s.unlockedApps.includes("voice"))
-    s.unlockedApps.push("voice");
-}
-
-function devletPolicy(s, policyId) {
-  return devletPolicyApply(s, policyId);
-}
-
-function devletAdvance(s) {
-  const campaignOver = Boolean(s.flags?.campaignEnd);
-  tickDevlet(s);
-  // The closing month's regional priority and any diplomacy that came due.
-  if (!campaignOver) applyGeoTick(s);
-  return s;
-}
-
 export function applyAction(id, s, action) {
   if (!s) return null;
   if (typeof action !== "string") return s;
-  // Explicit scenario selection starts a new run. Every current-run decision
-  // must stop before settlement, including the final month's active dossier.
-  if (id === "tc-sim-devlet" && s.flags?.campaignEnd &&
-      !/^(era:|campaign:|alt:)/.test(action)) return s;
   if (id === "apartman" && s.runSummary) return s;
   if (id === "apartman" && action.startsWith("focus:")) {
     const issueId = action.slice(6);
@@ -591,111 +420,10 @@ export function applyAction(id, s, action) {
   } else if (id === "apartman" && action.startsWith("event-choice:")) {
     applyApartmanEventChoice(s, action.slice("event-choice:".length));
     updateApartmanPolitics(s);
-  } else if (id === "son-100-gun" && action === "advance") {
-    // Explicit "skip to next day": forfeits any unused action(s) for today.
-    // This used to also sneak in one free "work" action before advancing, so
-    // every "advance" press (which is what the UI's only action button sent)
-    // silently consumed the day's first action AND ended the day in the same
-    // click - the two-actions-per-day contract could never be exercised.
-    // Day 100 is the end of the run. Without the finalReport guard the final
-    // report stayed on screen while further presses kept advancing the day
-    // counter (101 -> 121) and kept missing obligations after the game was over.
-    if (!s.flags.finalReport) sonAdvanceDay(s);
-  } else if (id === "son-100-gun" && action.startsWith("act:")) {
-    if ((s.focusRemaining ?? 8) > 0 && !s.flags.finalReport) applySonAction(s, action.slice(4));
-    if ((s.focusRemaining ?? 0) === 0 && !s.flags.finalReport) sonAdvanceDay(s);
-  } else if (id === "son-100-gun" && action.startsWith("scenario:")) {
-    applySonScenario(s, action.slice(9));
-  } else if (id === "kayip-telefon" && action.startsWith("discover:")) {
-    if (discoverEvidence(s, action.slice(9))) unlockPhoneApps(s);
-  } else if (id === "kayip-telefon" && action.startsWith("link:")) {
-    const [a, b] = action.slice(5).split(":");
-    linkEvidence(s, a, b);
-  } else if (id === "kayip-telefon" && action.startsWith("pin:")) {
-    togglePin(s, action.slice(4));
-  } else if (id === "kayip-telefon" && action.startsWith("theory:")) {
-    const [question, option] = action.slice(7).split(":");
-    setTheory(s, question, option);
-  } else if (id === "kayip-telefon" && action.startsWith("decision:")) {
-    setDecision(s, action.slice(9));
-  } else if (id === "kayip-telefon" && action === "return") {
-    finishCase(s);
-  } else if (id === "tc-sim-devlet" && action.startsWith("content:")) {
-    const rest = action.slice(8);
-    const cut = rest.indexOf(":");
-    if (cut > 0) devletContentChoice(s, rest.slice(0, cut), rest.slice(cut + 1));
-  } else if (id === "tc-sim-devlet" && action === "policy") {
-    devletPolicy(s, "imf-sba");
-  } else if (id === "tc-sim-devlet" && action.startsWith("policy:")) {
-    devletPolicy(s, action.slice(7));
-  } else if (id === "tc-sim-devlet" && action.startsWith("focus:")) {
-    setRegionFocus(s, action.slice(6));
-  } else if (id === "tc-sim-devlet" && action.startsWith("diplo:")) {
-    const [axis, kind] = action.slice(6).split(":");
-    applyDiplomacy(s, axis, kind);
-  } else if (id === "tc-sim-devlet" && action === "advance") {
-    settleDevletContent(s);
-    devletAdvance(s);
-  } else if (id === "tc-sim-devlet" && action.startsWith("era:")) {
-    const eraId = action.slice(4);
-    if (PERIODS[eraId]) {
-      const keepMeta = s.meta;
-      Object.assign(s, hydrateDevlet(eraId), { meta: keepMeta });
-      pushHist(s, { type: "era-select", era: eraId, playable: true });
-    }
-  } else if (id === "tc-sim-devlet" && action === "campaign:grand") {
-    const keepMeta = s.meta;
-    Object.assign(s, hydrateDevlet("1923", { campaign: true }), { meta: keepMeta });
-    pushHist(s, { type: "campaign", mode: "hedefsiz" });
-  } else if (id === "tc-sim-devlet" && action.startsWith("campaign:")) {
-    const doctrine = action.slice(9);
-    const keepMeta = s.meta;
-    Object.assign(s, hydrateDevlet("1923", { campaign: true, doctrine }), { meta: keepMeta });
-    pushHist(s, { type: "campaign", mode: "hedefli", doctrine });
-  } else if (id === "tc-sim-devlet" && action.startsWith("doctrine:")) {
-    applyDoctrine(s, action.slice(9));
-  } else if (id === "tc-sim-devlet" && action.startsWith("alt:")) {
-    const keepMeta = s.meta;
-    Object.assign(s, hydrateDevlet("alternatif", { alt: action.slice(4) }), { meta: keepMeta });
-  } else if (id === "tc-sim-devlet" && action.startsWith("tick:")) {
-    tickDevletN(s, Number(action.slice(5)) || 0);
   }
   s.history = (s.history || []).slice(-80);
   s.openCases = (s.openCases || []).slice(-40);
   return s;
 }
 
-export {
-  defs,
-  SYSTEMS,
-  MEETINGS,
-  SCENARIOS,
-  DISCOVERABLES,
-  PERIODS,
-  POLICIES_2002,
-  ENDINGS,
-  APPS,
-  ISSUE_TEMPLATES,
-  hydrateDevlet,
-  tickDevletN,
-  DOCTRINES,
-  ALT_PRESETS,
-  POLICIES,
-  finiteState,
-  GUNUMUZ_BASELINE,
-  CONTACTS,
-  RESIDENTS,
-  SON_EVENTS,
-  PROPOSALS,
-  createPhoneState,
-  newCaseSeed,
-  availableEvidence,
-  evidenceNodes,
-  evidenceSpec,
-  phoneThreads,
-  PHONE_FACTS,
-  PHONE_THEORIES,
-  PHONE_SIDE_SECRETS,
-  PHONE_DECISIONS,
-};
-export { A100 as SON_ACTIONS };
+export { defs, SYSTEMS, MEETINGS, ISSUE_TEMPLATES, RESIDENTS, PROPOSALS };

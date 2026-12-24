@@ -3,10 +3,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { Npc, World } from "../core/types.ts";
-import { DAY, TPM, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, TPM, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { crimeMinute, record } from "../sim/crime.ts";
+import { crimeMinute, record, verdict } from "../sim/crime.ts";
 import { ABLE, setHow, setJob } from "../sim/crew.ts";
 import { fightAct, fightMoves } from "../sim/fight.ts";
 import { BETTER, FURN, burglarOdds, homeComfort, houseMinute, order, sumOf, unpackAll } from "../sim/house.ts";
@@ -18,11 +18,23 @@ import { MORE_ENDINGS, MORE_FIRST, MORE_SCENES } from "../sim/tales.ts";
 import { airs, changed, coldRate, railOf } from "../sim/wear.ts";
 import { FINES, KINDS, LICENCE, enrol, makeWheels, mount, roadChoose, roadNear } from "../sim/wheels.ts";
 import { walkTo } from "../sim/autopilot.ts";
-import { momentAct } from "../sim/career.ts";
+import { GOZLER, SERVICES, SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
+import { ayikGrup, taniMinute, taniRate } from "../sim/tani.ts";
+import { gorusMinute } from "../sim/gorus.ts";
+import { baslat, omurOf, sansOf } from "../sim/fate.ts";
+import { errandThere, newCare } from "../sim/clinic.ts";
+import { olc, saatAct, saatOf, takili } from "../sim/saat.ts";
+import { kap } from "../sim/bulas.ts";
+import { agenda } from "../sim/agenda.ts";
+import { hire, momentAct, momentView } from "../sim/career.ts";
+import { habitMinute, huyOf } from "../sim/habit.ts";
+import { binTaksi, cagir } from "../sim/dama.ts";
+import { niyetAct, niyetler } from "../sim/sabah.ts";
+import { postOf } from "../world/jobs.ts";
+import { SUPHE } from "../world/mend.ts";
 import { unOf } from "../sim/fame.ts";
 import { paperAct } from "../sim/paper.ts";
 import { secretSay } from "../sim/secret.ts";
-import { SERVICES, SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
 
 const by = (w: World, id: string): Npc => w.npcs.find((n) => n.id === id)!;
 const purse = (w: World): number => w.player.money + w.player.fin.bank;
@@ -361,6 +373,202 @@ test("what happens by itself: a neighbour's want, helped with money, is remember
   assert.match(repay(v, "songul"), /₺/);
 });
 
+test("a life that can end: money, the diary, the ward, work and the house all answer to a word about it", () => {
+  const w = createWorld(23, "Ada", undefined, false),
+    p = w.player;
+  until(w, hm(12));
+  p.care = newCare(w);
+  p.fin.bank = 3000;
+  p.stats.moral = 60;
+  omurOf(w).f.koru = 0;
+  // asked in the street, answered with a morning at the doctor's: it costs a day, gives it a name, a box a month and a date in the diary
+  baslat(w, "kalp", minuteOf(w));
+  run(w, 11);
+  assert.equal(p.career.at?.k, "can");
+  const [bank, spirits] = [purse(w), p.stats.moral];
+  assert.equal(serviceAct(w, "saglik", "muayene", 0) !== "", true);
+  p.career.at = { k: "can", id: "kalp", m: minuteOf(w), what: "isaret", step: 0 };
+  momentAct(w, "0");
+  assert.ok(p.care.ills.some((q) => q.known && q.pill), "it has a name now");
+  assert.ok(agenda(w, 120).some((q) => q.id.startsWith("kontrol:")), "and a day in the diary");
+  assert.ok(purse(w) <= bank && p.stats.moral <= spirits + 1);
+  // passed over until it comes by itself, it is a week in a bed away from work and the street
+  baslat(w, "felc", minuteOf(w), "an");
+  p.held = null;
+  p.sleepUntil = 0;
+  for (let i = 0; i < 40 * TPM && p.career.at?.what !== "an"; i++) step(w);
+  const best = momentView(w)!.ways.reduce((a, b) => ((b.sans ?? 0) > (a.sans ?? 0) ? b : a));
+  assert.ok(best.sans! > 0.5);
+  momentAct(w, best.id);
+  assert.ok(w.over || (p.held === "hastane" && w.feed.some((q) => /ambulansla/.test(q.text))));
+});
+
+test("the wrist: paid for, charged at home, read by a doctor, a court and a buyer, and worth something when one falls", () => {
+  const w = createWorld(29, "Ada", undefined, false),
+    p = w.player;
+  until(w, hm(12));
+  p.care = newCare(w);
+  Object.assign(p, { money: 3000 });
+  const cash = purse(w);
+  assert.match(serviceAct(w, "saatci", "al:usta", 0), /nabzınız/);
+  assert.ok(purse(w) === cash - 1850);
+  // the street: it counts what is walked and what is felt
+  const still = olc(w).nabiz;
+  Object.assign(p, { x: 20.5, y: 11.5, seat: null });
+  p.mx = 1;
+  p.run = true;
+  run(w, 6);
+  p.mx = 0;
+  p.run = false;
+  assert.ok(saatOf(w).adim > 40 && olc(w).nabiz > still);
+  // the doctor and the diary
+  baslat(w, "kalp", minuteOf(w) + 20 * DAY);
+  run(w, 2 * DAY);
+  const q = p.phone.msgs.find((x) => x.kind === "saat")!;
+  answer(w, q.id, "git");
+  assert.ok(agenda(w, 9).some((d) => d.id === "saathekim"));
+  while (!errandThere(w, minuteOf(w))) run(w, 30);
+  assert.equal(errandThere(w, minuteOf(w)), "muayene");
+  // the file: what was on the wrist was there as well
+  Object.assign(saatOf(w), { yer: "bilek", sarj: 90 });
+  assert.ok(takili(w));
+  record(w, "yankesici", 0.4, 5);
+  assert.ok(p.law.charges.at(-1)!.saat! > 40);
+  // a fall, alone
+  const own = sansOf(w, "dusme", 0);
+  home(w);
+  saatAct(w, "cikar");
+  assert.ok(sansOf(w, "dusme", 0) < own);
+  // and in the end a buyer: from the drawer to the telephone
+  saatOf(w).cekmece = ["kosu"];
+  assert.match(saatAct(w, "elden:0"), /Elden/);
+  assert.equal(p.elden.items.at(-1)!.k, "kolkosu");
+});
+
+test("what one catches: money, the clinic, the one at home, a child that does not come, and a word on the telephone that says nothing", () => {
+  const w = createWorld(37, "Ada", undefined, false),
+    p = w.player;
+  until(w, hm(12));
+  p.care = newCare(w);
+  p.fin.bank = 2000;
+  Object.assign(p.love, { who: "elif", stage: 4, huzur: 70, wantKids: true });
+  kap(w, "klamidya", 0.9);
+  Object.assign(p.bulas![0], { es: minuteOf(w), ad: 1 });
+  const [bank, peace] = [purse(w), p.love.huzur];
+  while (serviceAct(w, "saglik", "soyle", 0) === "Kapalı.") run(w, 60);
+  assert.ok(p.love.huzur < peace - 10);
+  assert.match(serviceAct(w, "saglik", "sag:klamidya", 0), /bir hafta/i);
+  assert.ok(purse(w) < bank);
+  run(w, 8 * DAY);
+  assert.equal(p.bulas!.length, 0);
+  // left alone for half a year it is the child that does not come as easily
+  kap(w, "belso", 0.1);
+  p.bulas![0].gun -= 179;
+  run(w, DAY);
+  assert.equal(p.done.bulasIz, 1);
+});
+
+test("a face, a coat and a box over a door: bought at the draper's, seen by the street, read by the court, argued away for money and weeks", () => {
+  const w = createWorld(5, "Deniz", undefined, true, {}),
+    p = w.player;
+  w.tick = (40 * DAY + hm(12) - 300) * TPM;
+  p.career.next = p.phone.plan = p.rent.due = 1e9;
+  p.family!.next = 1e9;
+  p.money = 5000;
+  // money: a scarf from the draper's, which keeps the wind off as well as the name
+  let had = purse(w);
+  assert.match(serviceAct(w, "giyim", "boyunluk", 0), /Boyunluk/);
+  assert.equal(had - purse(w), 18);
+  // the name: the same deed, done by somebody, and by nobody
+  const deed = (mask: boolean): World => {
+    const v = structuredClone(w),
+      n = by(v, "nuri");
+    for (const q of v.npcs) if (q !== n) q.hidden = "away";
+    const box = GOZLER.find((g) => g.id === "bakkal")!;
+    Object.assign(v.player, { x: box.x - 1, y: box.y + 1.5 });
+    Object.assign(n, { hidden: null, x: box.x, y: box.y + 1.5, path: [], pi: 0, act: { type: "idle", until: 1e9 }, money: 90 });
+    v.player.inv.bicak = 1;
+    if (mask) serviceAct(v, "suc", "maske", 0);
+    serviceAct(v, "suc", "gasp", 0);
+    return v;
+  };
+  const bare = deed(false),
+    hid = deed(true);
+  assert.ok(hid.player.stats.itibar > bare.player.stats.itibar + 5 && (by(hid, "nuri").rel.player ?? 0) > (by(bare, "nuri").rel.player ?? 0) + 40);
+  // the grocer: a favour asked of her, or a new box she has to buy
+  had = by(bare, "hatice").money;
+  bare.player.law.hat = null as never;
+  by(bare, "hatice").rel.player = 70;
+  const till = structuredClone(bare);
+  for (let i = 0; i < 40 && !till.kor?.bakkal; i++) {
+    till.player.energy = 90;
+    serviceAct(till, "suc", "kor", 0);
+  }
+  assert.ok(by(till, "hatice").money < had, "somebody pays for the new one");
+  // time and the court: what has been fetched counts there, what a lawyer has had struck out does not
+  const court = (v: World): number => {
+    let guilty = 0;
+    for (let i = 0; i < 60; i++) {
+      const q = structuredClone(v);
+      q.rng = i * 7919 + 1;
+      q.player.held = null;
+      if (!/beraat/.test(verdict(q))) guilty++;
+    }
+    return guilty;
+  };
+  by(bare, "hatice").rel.player = 0;
+  const fetched = structuredClone(bare);
+  for (let m = minuteOf(fetched), i = 0; i < 4 * DAY; i++) taniMinute(fetched, ++m);
+  assert.equal(fetched.player.law.charges[0].iz!.hal, 1);
+  assert.ok(fetched.player.law.charges[0].proof > bare.player.law.charges[0].proof);
+  assert.ok(court(hid) < court(fetched) - 8, `${court(hid)} against ${court(fetched)} of 60`);
+  // the clothes: a coat that is not the one, and hours more in the street
+  assert.equal(taniRate(fetched), 1);
+  assert.ok(taniRate(hid) < 0.8);
+  // the calendar and the purse: one line of the file for one fee and one week
+  const line = ayikGrup(fetched).actions[0];
+  had = purse(fetched);
+  serviceAct(fetched, "avukat", line.id, 0);
+  assert.ok(had - purse(fetched) >= 160 && agenda(fetched, 14).some((q) => q.id === "dilekce"));
+});
+
+test("one of one's own inside: money, the crew, the mother's door, a Sunday, one's own file and one's own house", () => {
+  const w = createWorld(6, "Deniz", undefined, true, {}),
+    p = w.player,
+    m0 = (41 * DAY + hm(11) - 300) * TPM;
+  w.tick = m0;
+  p.career.next = p.phone.plan = p.rent.due = 1e9;
+  p.family!.next = 1e9;
+  p.money = 3000;
+  for (const id of ["baris", "mahmut"]) p.crew.hands.push({ id, sadik: 55, ucret: ABLE[id].ucret, job: "bos", turf: "carsi", since: 0, usta: 0, out: 0, why: "", borc: 0, goz: 0 });
+  const [h, o] = p.crew.hands;
+  Object.assign(h, { why: "icerde", out: minuteOf(w) + 30 * DAY });
+  let had = purse(w);
+  const was = [h.sadik, o.sadik],
+    good = p.stats.maneviyat;
+  serviceAct(w, "hane:baris", "zarf", 0);
+  serviceAct(w, "hane:baris", "eksik", 0);
+  assert.ok(had - purse(w) > 100 && h.sadik > was[0] + 9 && o.sadik > was[1] && p.stats.maneviyat > good, "money, two loyalties and a conscience");
+  // a Sunday goes on it, and strength
+  while (dowOf(minuteOf(w)) !== 6) w.tick += DAY * TPM;
+  w.tick = (Math.floor(minuteOf(w) / DAY) * DAY + hm(9) - 300) * TPM;
+  had = p.energy = 90;
+  serviceAct(w, "gorus", "git:baris", 0);
+  serviceAct(w, "gorus", "cam:0", 0);
+  assert.ok(p.energy < had && p.sleepUntil - minuteOf(w) > 180);
+  // whoever is let be may say a name, and it is on file the same day
+  const quiet = (seed: number): number => {
+    const v = createWorld(seed, "Deniz", undefined, true, {}),
+      q = v.player;
+    v.tick = m0;
+    q.career.next = q.phone.plan = q.rent.due = 1e9;
+    q.crew.hands.push({ id: "baris", sadik: 20, ucret: 200, job: "bos", turf: "carsi", since: 0, usta: 0, out: minuteOf(v) + 30 * DAY, why: "icerde", borc: 0, goz: 0 });
+    for (let m = minuteOf(v), i = 0; i < 20 * DAY; i++) gorusMinute(v, ++m);
+    return q.law.charges.length;
+  };
+  assert.ok([1, 2, 3, 4, 5, 6].reduce((s, q) => s + quiet(q), 0) >= 3);
+});
+
 test("at least twelve scenes were added to the stories, and every one of them is on the way from a beginning to an ending", () => {
   assert.ok(MORE_SCENES.length >= 12, `${MORE_SCENES.length}`);
   assert.equal(new Set(MORE_SCENES.map((s) => s.id)).size, MORE_SCENES.length);
@@ -388,6 +596,89 @@ test("at least twelve scenes were added to the stories, and every one of them is
   assert.equal(seen.size, MORE_SCENES.length, `nobody can reach ${MORE_SCENES.filter((s) => !seen.has(s.id)).map((s) => s.id).join()}`);
 });
 
+test("what has a hold on one is not a page of its own: the house, the desk, the purse, the body, the street and the law all answer to it", () => {
+  const life = (): World => {
+    const w = createWorld(7, "Ada", undefined, true, {}),
+      p = w.player;
+    run(w, 5);
+    Object.assign(p, { money: 3000, held: null, sleepUntil: 0 });
+    p.fin.bank = 0;
+    hire(w, postOf("lokanta"), 0, false);
+    Object.assign(p.love, { who: "songul", stage: 4, huzur: 80 });
+    p.body.dep.alkol = 62;
+    p.body.last.alkol = minuteOf(w) - 900;
+    huyOf(w).k.alkol = { n: 90, since: 0, top: 62, days: [], birak: 0, slip: -99 };
+    p.huy!.kim = "alkol";
+    return w;
+  };
+  const all = (w: World): Record<string, number> => {
+    const p = w.player;
+    return { para: purse(w), moral: p.stats.moral, saglik: p.stats.saglik, vicdan: p.stats.maneviyat, huzur: p.love.huzur, is: p.career.job?.note ?? -1, aranma: p.law.heat, komsu: w.npcs.reduce((v, n) => v + (n.rel.player ?? 0), 0), guc: p.stats.guc };
+  };
+  const answered = (id: string, what: string, way: string, before?: (w: World) => void): string[] => {
+    const w = life();
+    before?.(w);
+    const was = all(w);
+    w.player.career.at = { k: "huy", id, m: minuteOf(w), what, step: 0 };
+    assert.ok(momentAct(w, way).length > 5, id);
+    const now = all(w);
+    return Object.keys(was).filter((k) => Math.abs(was[k] - now[k]) > 0.001);
+  };
+  // the evening goes on: money, and what a glass does
+  const more = answered("aksam:alkol", "alkol", "v");
+  assert.ok(more.includes("para") && more.length >= 2, `going on moves ${more.join()}`);
+  // the kitchen door is shut: harmony at home, and more than that
+  const wife = answered("suphe:es", "es1", "2");
+  assert.ok(wife.includes("huzur") && wife.length >= 2, `a wife moves ${wife.join()}`);
+  // the boss asks him in
+  const boss = SUPHE.patron[0].ways.map((_, i) => answered("suphe:patron", SUPHE.patron[0].id, String(i))).flat();
+  assert.ok(boss.includes("is"), `a boss moves ${boss.join()}`);
+  // the back door asks for its money, or for something else
+  const debt = answered("borc:", "borc", "0", (w) => (huyOf(w).borc = { sum: 400, since: 0, asked: 1 }));
+  assert.ok(debt.includes("para") || debt.length >= 2, `a debt moves ${debt.join()}`);
+  // something of one's own goes out of the door: the house is emptier, the pocket fuller, and the one at home looks for it
+  const sold = life(),
+    q = sold.player;
+  Object.assign(q, { money: 0 });
+  q.fin.bank = 0;
+  q.house.items = [{ id: 1, k: "tv", x: 1, y: 1 }, { id: 2, k: "hali", x: 2, y: 1 }] as typeof q.house.items;
+  q.career.at = { k: "huy", id: "aksam:alkol", m: minuteOf(sold), what: "alkol", step: 0 };
+  assert.ok(momentAct(sold, "m").length > 5);
+  assert.ok(q.house.items.length === 1 && q.huy!.suphe.es > 0, "a thing less at home, and it is noticed");
+  // a morning that means something moves the plate, the purse, the legs or a neighbour, and the evening after it
+  for (const [id, moved] of [["kahvalti", "para"], ["yuru", "moral"], ["nefes", "moral"]] as const) {
+    const w = life(),
+      p = w.player;
+    w.tick += ((hm(9) - (minuteOf(w) % DAY) + DAY) % DAY) * TPM;
+    p.huy!.kim = "alkol";
+    p.huy!.istek = 60;
+    p.energy = 80;
+    for (w.seed = 1; !niyetler(w).includes(id); w.seed++);
+    const was = all(w);
+    assert.ok(niyetAct(w, id).length > 5, id);
+    assert.ok(Math.abs(all(w)[moved] - was[moved]) > 0.001 && p.huy!.istek < 60, id);
+  }
+  // somebody else's night: hours of one's own, a neighbour who does not forget it, and the voice
+  const seen = answered("nobet:kaan", "sabah", "0", (w) => (huyOf(w).nobet = { kim: "kaan", step: 4 }));
+  assert.ok(seen.includes("komsu") && seen.includes("moral"), `a chair in a corridor moves ${seen.join()}`);
+  // whoever asks for help first: a line less in the file, and a day at the clinic
+  const file = life();
+  file.player.law.charges = [{ k: "madde", m: 0, proof: 0.9 }];
+  file.player.career.at = { k: "huy", id: "dip:", m: minuteOf(file), what: "dip", step: 0 };
+  momentAct(file, "1");
+  assert.ok(!file.player.law.charges.length && file.player.huy!.tedavi?.k === "randevu");
+  // and a season of it in a body
+  const w = life(),
+    top = w.player.stats.saglik;
+  for (let d = 0; d < 40; d++) {
+    w.player.huy!.k.alkol.days.push(Math.floor((minuteOf(w) - 300) / DAY));
+    w.player.huy!.k.alkol.n += 3;
+    w.tick += DAY * TPM;
+    habitMinute(w, dayOf(minuteOf(w)) * DAY + hm(5, 10));
+  }
+  assert.ok(Object.keys(w.player.huy!.iz).length >= 1, "a mark is left");
+  assert.ok(w.player.stats.moral < 55 || w.player.stats.saglik < top, "and it is felt");
+});
 /** Something has come up on the page of an evening; the way so many from the top is taken until the dice allow it. */
 const evening = (w: World, k: "un" | "huy", id: string, what: string, way: string): void => {
   w.player.career.at = { k, id, m: minuteOf(w), what, step: 0 };
@@ -456,4 +747,43 @@ test("looked at, known, owed, matched, printed, come back: each of the six moves
   was = all(y);
   evening(y, "un", "yanki:kira", "olay", "0");
   moved("what comes back", y, was, all(y));
+});
+
+test("a yellow car and a moped by the minute: money, legs, the street's talk, the file and what the drivers think of one", () => {
+  const w = createWorld(3, "Ada", undefined, true, {}),
+    p = w.player;
+  if (p.opening) p.opening.at = "";
+  w.tick = (20 * DAY + hm(11) - 300) * TPM;
+  minuteOf(w);
+  w.weather = { kind: "clear", from: 0, to: 0 };
+  Object.assign(p, { money: 500, x: 60.5, y: 12.6, energy: 50, hunger: 10 });
+  p.rent.due = p.phone.plan = p.career.next = 1e12;
+  if (p.family) p.family.next = 1e12;
+  for (let i = 0; i < 20 && !w.taksi; i++) cagir(w, "d1");
+  for (let i = 0; i < 40 * TPM && w.taksi?.st !== "bekler"; i++) step(w);
+  Object.assign(p, { x: w.taksi!.c.x, y: w.taksi!.c.y + 1 });
+  // the radio has described somebody
+  p.law.heat = 40;
+  p.law.charges = [{ k: "gasp", m: 0, proof: 0.5 }];
+  w.taksi!.sordu = 1;
+  const energy = p.energy,
+    at = minuteOf(w);
+  binTaksi(w);
+  w.taksi!.laf = 0;
+  for (let i = 0; i < 60 * TPM && !p.career.at; i++) step(w);
+  assert.equal(p.career.at?.id, "taksi:aranan");
+  assert.ok(p.energy > energy - 2 && minuteOf(w) - at < 25, "there in no time, and not on one's own legs");
+  p.rpg.attr.maske = 0;
+  const heat = p.law.heat;
+  let told = 0;
+  for (let s = 0; s < 30; s++) {
+    const v = structuredClone(w);
+    v.rng2 = (v.rng2 + s * 7919) >>> 0;
+    momentAct(v, "0");
+    if (v.player.law.heat > heat && v.player.law.charges[0].proof > 0.5) told++;
+  }
+  assert.ok(told > 3, "a face in a mirror ends up in a file");
+  const money = p.money;
+  momentAct(w, "1");
+  assert.ok(money - p.money > 100 && p.law.racon > 0, "or is paid for");
 });

@@ -7,8 +7,7 @@ import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
 import {createStaticGameServer} from './static-game-server.mjs';
 import {checkedUrl, checkedOutputPath} from './browser-guard.mjs';
-import {create, applyAction} from '../public/games/next-wave.js';
-import {hydrateDevlet} from '../public/games/next-wave/devlet-sim.js';
+import {create} from '../public/games/next-wave.js';
 
 const args = process.argv.slice(2);
 const arg = (name, fallback) => args.includes(name) ? args[args.indexOf(name) + 1] : fallback;
@@ -24,19 +23,8 @@ const results = [];
 let browser;
 let servedBefore, servedAfter;
 
-// TC SIM: DEVLET is archived from the published site (2026-10-22): the built
-// output serves only a redirecting archive page for it. Its engine modules
-// still ship (Apartman shares next-wave.js), but its own page and scenarios
-// are checked against the source tree only.
-async function devletIsArchived() {
-  const page = await fetch(`${base}/games/tc-sim-devlet/`);
-  return page.ok && (await page.text()).includes('Oyun arşivlendi');
-}
-const devletArchived = await devletIsArchived();
-
 async function servedManifest() {
-  const files = ['next-wave.js', 'next-wave/devlet-content.js', 'next-wave/devlet-depth.js',
-    'next-wave/devlet-sim.js', ...(devletArchived ? [] : ['tc-sim-devlet/presentation.js'])];
+  const files = ['next-wave.js', 'next-wave/apartman-data.js', 'next-wave/apartman-chains.js', 'next-wave/shared/runtime.js'];
   const rows = await Promise.all(files.map(async file => {
     const response = await fetch(`${base}/games/${file}`);
     assert.equal(response.status, 200, `${file}: served module available`);
@@ -57,25 +45,6 @@ function apartment() {
   const state = create('apartman');
   // A willing board isolates repair targeting from the existing voting rules.
   for (const resident of state.residents) resident.trust = resident.satisfaction = 90;
-  return state;
-}
-
-function treasuryFixture() {
-  const state = hydrateDevlet('2002', {seed: 11});
-  state.actual.treasury = 0;
-  state.ui.screen = 'home';
-  return state;
-}
-
-function terminalFixture() {
-  const state = hydrateDevlet('2002', {seed: 1});
-  for (let month = 0; month < 60 && !state.flags.campaignEnd; month++) {
-    applyAction('tc-sim-devlet', state, 'advance');
-  }
-  assert.equal(state.flags.campaignEnd, true, 'natural period reaches its terminal state');
-  assert.equal(state.time.turn, 48);
-  assert.equal(state.flags.contentActive?.eventId, 'dc_gv_inherit2', 'natural terminal dossier fixture');
-  state.ui.screen = 'home';
   return state;
 }
 
@@ -192,45 +161,6 @@ try {
   });
   for (const lang of ['tr', 'en', 'pl']) for (const viewport of [{width: 1280, height: 800}, {width: 390, height: 844}]) {
     const cell = {lang, viewport};
-    if (!devletArchived) await scenario(cell, 'devlet-zero-treasury', async open => {
-      const fixture = treasuryFixture();
-      const handle = await open('tc-sim-devlet', fixture);
-      await click(handle, '#advance');
-      const saved = await read(handle.page, handle.game);
-      assert.equal(saved.time.turn, fixture.time.turn + 1);
-      assert.ok(saved.actual.treasury >= 0 && saved.actual.treasury < 3,
-        `zero treasury must not become starting treasury: ${saved.actual.treasury}`);
-      assert.ok((await handle.page.locator('.action-feedback').innerText()).trim().length > 50, 'visible month-end outcome');
-      await reload(handle);
-      return finish(handle, {treasuryBefore: 0, treasuryAfter: saved.actual.treasury, turn: saved.time.turn, saveReload: true});
-    });
-
-    if (!devletArchived) await scenario(cell, 'devlet-terminal', async open => {
-      const fixture = terminalFixture();
-      const handle = await open('tc-sim-devlet', fixture);
-      const choices = handle.page.locator('[data-content]');
-      assert.ok(await choices.count() > 0, 'natural terminal dossier remains visible');
-      assert.equal(await handle.page.locator('[data-content]:enabled').count(), 0, 'terminal dossier cannot change the result');
-      assert.equal(await handle.page.locator('#advance').isDisabled(), true, 'terminal month cannot advance');
-      const saved = await read(handle.page, handle.game);
-      // A physical pointer click on a disabled native button cannot dispatch a decision.
-      const record = await choices.first().evaluate(node => node.closest('.desk-record')?.id);
-      if (record) await click(handle, `[aria-controls="${record}"]`);
-      await choices.first().scrollIntoViewIfNeeded();
-      const bounds = await choices.first().boundingBox();
-      assert.ok(bounds);
-      await handle.page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-      assert.deepEqual(await read(handle.page, handle.game), saved, 'disabled dossier pointer click leaves final state unchanged');
-      if (await handle.page.locator('.inspector-close').isVisible()) await click(handle, '.inspector-close');
-      await click(handle, '.compact-nav [data-screen="policy"]');
-      assert.ok(await handle.page.locator('[data-policy]').count() > 0, 'policy list exists');
-      assert.equal(await handle.page.locator('[data-policy]:enabled').count(), 0, 'terminal policies disabled');
-      assert.deepEqual(await read(handle.page, handle.game), saved, 'terminal navigation preserves final save');
-      await reload(handle);
-      assert.equal(await handle.page.locator('[data-content]:enabled').count(), 0, 'terminal guard persists on reload');
-      return finish(handle, {terminalTurn: saved.time.turn, dossier: saved.flags.contentActive.eventId, finalStateUnchanged: true, saveReload: true});
-    });
-
     for (const [issue, system] of [['i5', 'su'], ['i4', 'cati']]) for (const proposal of ['cheap-patch', 'durable-maintenance']) {
       await scenario(cell, `apartman-${system}-${proposal}`, async open => {
         const fixture = apartment();
@@ -244,7 +174,8 @@ try {
         const saved = await read(handle.page, handle.game);
         assert.equal(saved.lastMeeting.accepted, true, 'board accepts fixture proposal');
         assert.equal(saved.lastMeeting.proposal, proposal);
-        assert.equal(part(saved, system), part(fixture, system) + (proposal === 'cheap-patch' ? 5 : 12), 'selected system repaired');
+        // Both quick fixes here are next to free (a tarp, a rag), so they mend next to nothing: see yamaKazanci().
+        assert.equal(part(saved, system), part(fixture, system) + (proposal === 'cheap-patch' ? 2 : 12), 'selected system repaired');
         assert.equal(part(saved, 'asansor'), part(fixture, 'asansor'), 'unselected elevator unchanged');
         assert.equal(saved.issues.find(row => row.id === issue).status, 'kapali', 'selected issue resolved');
         assert.equal(saved.issues.find(row => row.id === 'i1').status, 'acik', 'unselected elevator issue remains open');
