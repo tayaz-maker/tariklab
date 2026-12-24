@@ -46,11 +46,11 @@ function Html5Play() {
   return (
     <div className="flex h-dvh min-h-0 flex-col bg-bg">
       {!isTcSim && (
-      <div className="relative z-50 flex h-8 shrink-0 items-center justify-between gap-2 border-b border-border bg-bg/95 px-2.5 backdrop-blur sm:px-3">
+      <div className="relative z-50 flex h-8 shrink-0 items-center justify-between gap-2 border-b border-border bg-bg px-2.5 sm:px-3 [@media(pointer:coarse)]:h-11">
         <Link
           to="/"
           aria-label={t("portal.back", "Oyunlara dön")}
-          className="relative z-10 inline-flex h-8 items-center gap-1 text-xs font-medium text-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-danger"
+          className="relative z-10 inline-flex h-8 items-center gap-1 text-xs font-medium text-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-danger [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-11"
         >
           <span aria-hidden="true">←</span>
           <span className="hidden sm:inline">{t("portal.back", "Oyunlar")}</span>

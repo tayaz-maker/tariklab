@@ -98,11 +98,6 @@
   --font-rakam: "Kara Rakam", "Kara Metin", "Segoe UI", system-ui, sans-serif;
   --font-mono: var(--font-sans);
 }
-/* The portal's film grain and vignette would only grey the map out. */
-.cete-gece body::before,
-.cete-gece body::after {
-  display: none;
-}
 .cete-gece body {
   overscroll-behavior: none;
 }

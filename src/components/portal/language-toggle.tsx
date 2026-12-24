@@ -10,7 +10,7 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
     >
       <button
         type="button"
-        className={`px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] ${lang === "tr" ? "bg-fg text-bg" : "text-subtle"}`}
+        className={`px-2.5 py-1 text-[11px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-10 font-semibold tracking-[0.08em] ${lang === "tr" ? "bg-fg text-bg" : "text-subtle"}`}
         aria-pressed={lang === "tr"}
         onClick={() => setLang("tr")}
       >
@@ -18,7 +18,7 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
       </button>
       <button
         type="button"
-        className={`px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] ${lang === "en" ? "bg-fg text-bg" : "text-subtle"}`}
+        className={`px-2.5 py-1 text-[11px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-10 font-semibold tracking-[0.08em] ${lang === "en" ? "bg-fg text-bg" : "text-subtle"}`}
         aria-pressed={lang === "en"}
         onClick={() => setLang("en")}
       >
@@ -26,7 +26,7 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
       </button>
       <button
         type="button"
-        className={`px-2 py-1 text-[11px] font-semibold tracking-[0.08em] ${lang === "pl" ? "bg-fg text-bg" : "text-subtle"}`}
+        className={`px-2 py-1 text-[11px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-10 font-semibold tracking-[0.08em] ${lang === "pl" ? "bg-fg text-bg" : "text-subtle"}`}
         aria-pressed={lang === "pl"}
         onClick={() => setLang("pl")}
       >

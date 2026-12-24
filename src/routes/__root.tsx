@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { OfflineWorkerRegistration } from "@/components/portal/offline-worker-registration";
+import { OpeningStage } from "@/components/portal/opening";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "TarikLab";
@@ -37,11 +38,12 @@ export const Route = createRootRoute({
       <head>
         <HeadContent />
       </head>
-      <body className="grain vignette tlab-prism">
+      <body>
         <PreviewHostBridge />
         <OfflineWorkerRegistration />
         <AuthProvider>
           <Outlet />
+          <OpeningStage />
         </AuthProvider>
         <Scripts />
       </body>
