@@ -474,6 +474,35 @@ test("a child cannot be found by anything that hurts, robs or courts", () => {
   for (let i = 0; i < 5; i++) for (const g of serviceView(w, `cocuk:${i}`).groups) for (const a of g.actions) assert.ok(["konus", "oyna", "oku", "ders", "dertles", "harclik", "el", "salincak"].includes(a.id), a.id);
 });
 
+test("an afternoon at a child's sheet is an afternoon: the same press thirty times gives what one gives", () => {
+  for (const y of [2, 7, 11, 16]) {
+    const base = married(37),
+      k0 = withKid(base, y);
+    while (dowOf(minuteOf(base)) !== 5) clock(base, minuteOf(base) + DAY);
+    clock(base, dayOf(minuteOf(base)) * DAY + hm(16));
+    free(base);
+    inFlat(base);
+    base.player.house.sokak = [];
+    base.weather = { ...base.weather, kind: "rain", from: minuteOf(base) - 60, to: minuteOf(base) + 900 } as World["weather"];
+    const all = serviceView(base, "cocuk:0").groups.flatMap((g) => g.actions).filter((q) => !q.off);
+    assert.ok(all.length >= 2, `at ${y}: ${all.map((q) => q.id)}`);
+    for (const a of all) {
+      const w = structuredClone(base),
+        k = w.player.love.kids[0];
+      for (let i = 0; i < 30; i++) {
+        serviceAct(w, "cocuk:0", a.id, 0);
+        w.player.held = null;
+        w.player.sleepUntil = 0;
+      }
+      assert.ok(k.nese - k0.nese <= 5 && k.rel - k0.rel <= 5 && k.okul - k0.okul <= 5, `${a.id} at ${y}: ${k.nese - k0.nese} ${k.rel - k0.rel} ${k.okul - k0.okul}`);
+      for (const q of ATTRIBUTES) assert.ok(k.attr[q] - k0.attr[q] < 0.2, `${a.id}: ${q}`);
+      assert.ok(w.player.stats.moral - base.player.stats.moral <= 8, `${a.id}: spirits +${w.player.stats.moral - base.player.stats.moral}`);
+      assert.ok(purse(w) <= purse(base), `${a.id} makes no money`);
+      assert.ok(w.player.rpg.xp - base.player.rpg.xp < 40, `${a.id}: ${w.player.rpg.xp - base.player.rpg.xp} of experience`);
+    }
+  }
+});
+
 test("whoever lives by their routine sleeps beside a cot, and sits with whoever is small of an evening", () => {
   for (const [seed, age] of [[3, 0.3], [6, 7]] as const) {
     const w = married(seed),

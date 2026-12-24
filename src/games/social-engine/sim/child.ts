@@ -712,7 +712,7 @@ export function doWith(w: World, i: number, what: Doing): string {
   bump(p, "moral", 2);
   p.done.cocukla = (p.done.cocukla ?? 0) + 1;
   hold(w, "cocuk", mins);
-  return tell(w, k, out);
+  return (p.house.laf = tell(w, k, out)); // and it is said again when the half hour is over
 }
 const HOW: Record<Exclude<Doing, "konus" | "salincak">, string> = { oyna: "Oyna · yarım saat", oku: "Kitap oku · yarım saat", ders: "Ders çalıştır · bir saat", dertles: "Dertleş · yarım saat", harclik: "Harçlık ver · ₺10", el: "Elinden tut, çıkın" };
 /** The sheet one gets on walking up to them. */

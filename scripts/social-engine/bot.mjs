@@ -12,6 +12,7 @@ import { careerChecks } from "./career.mjs";
 import { schoolChecks } from "./school.mjs";
 import { estateChecks } from "./estate.mjs";
 import { familyChecks } from "./family.mjs";
+import { kidChecks } from "./kids.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
 import { eldenChecks } from "./elden.mjs";
@@ -724,6 +725,8 @@ try {
   report.checks.estate = await estateChecks(browser, base, out);
   // one's own people: the telephone of a Sunday, days under one roof, and a wedding (family.mjs)
   report.checks.family = await familyChecks(browser, base, out);
+  // children: the bed, a flat full of them, the swings, two houses and a suitcase in the hall (kids.mjs)
+  report.checks.kids = await kidChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

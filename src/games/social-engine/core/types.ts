@@ -314,6 +314,8 @@ export type House = {
   sokak?: House["folk"];
   el?: number;
   yan?: NonNullable<House["folk"]>[number];
+  /** What came of the half hour with a child that is just going by. */
+  laf?: string;
 };
 /** Work asked for by a neighbour: which craft and what, for how much, how many minutes it takes and how many are in it, and by when. `st`: 0 asked,
  *  1 taken. `polish`: hours put in after it was finished; `back`: it has come back once. */

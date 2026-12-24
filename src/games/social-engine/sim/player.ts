@@ -40,7 +40,7 @@ import { TURFS, rivalDef } from "../world/turf.ts";
 import { homeAgain, thereMinute } from "./family.ts";
 import { mateRent, soulOf, speakTo } from "./household.ts";
 import { atHome } from "./house.ts";
-import { isKid, near as nearSwings } from "./child.ts";
+import { doWhy, isKid, near as nearSwings } from "./child.ts";
 
 const R = 0.2;
 export const BUCKET = 8;
@@ -269,6 +269,13 @@ export function playerMinute(w: World, m: number): void {
       w.toast = { text: homeAgain(w), tick: w.tick };
       return;
     }
+    if (m >= p.sleepUntil && p.held === "cocuk") {
+      p.sleepUntil = 0;
+      p.held = null;
+      if (p.house.laf) w.toast = { text: p.house.laf, tick: w.tick };
+      delete p.house.laf;
+      return;
+    }
     if (m >= p.sleepUntil && p.held === "vardiya") {
       p.sleepUntil = 0;
       p.held = null;
@@ -485,7 +492,7 @@ export function findTarget(w: World): Target | null {
   if (room === 0) {
     for (const q of p.house.sokak ?? []) offer({ kind: "svc", id: `cocuk:${q.id.slice(5)}`, label: `${soulOf(w, q.id)?.name ?? "Çocuk"} ile ilgilen`, x: q.x, y: q.y }, Math.hypot(q.x - p.x, q.y - p.y) - 0.3, 1.7);
     const by = p.house.yan && soulOf(w, p.house.yan.id),
-      swing = nearSwings(w);
+      swing = p.house.yan && nearSwings(w) && !doWhy(w, Number(p.house.yan.id.slice(5)), "salincak");
     if (p.house.yan && by) offer({ kind: "svc", id: `cocuk:${p.house.yan.id.slice(5)}`, label: swing ? `Salıncak · ${by.name}` : `${by.name} yanında`, x: p.house.yan.x, y: p.house.yan.y }, swing ? 0.1 : 1.15, 1.4);
   }
   for (const c of w.cats) {
