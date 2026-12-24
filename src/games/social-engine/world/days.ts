@@ -99,12 +99,12 @@ export const DAYS: Record<string, Day[]> = {
   ],
   fitre: [
     D("f1", "Kutu", "Müzeyyen Teyze elinde bir zarfla dolaşıyor. Zarfın üstünde isim yok; kime gideceğini bir tek o biliyor, o da söylemiyor.", {},
-      ["Fitreni ver", null, "Zarfa koydun. \"Allah kabul etsin,\" dedi, tutarına bakmadı. Bakmadığını gösterdi.", "v3 m3 p-15"],
-      ["İki kişilik ver", null, "İkinciyi neden verdiğini sormadı. Yalnız çayına bir şeker fazla attı.", "v4 m4 i2 p-30"],
+      ["Fitreni ver", null, "Zarfa koydun. \"Allah kabul etsin,\" dedi, tutarına bakmadı. Bakmadığını gösterdi.", "v3 m3 p-16"],
+      ["İki kişilik ver", null, "İkinciyi neden verdiğini sormadı. Yalnız çayına bir şeker fazla attı.", "v4 m4 i2 p-32"],
       ["\"Bu ay bana da biri verse\" de", null, "Güldü, sonra durdu. Akşam kapında bir poşet vardı; adı yoktu.", "m-1 k2"]),
     D("f2", "Kutu", "Kapının altından boş bir zarf girdi. Üstünde Müzeyyen Teyze'nin yazısı: \"Dolu dönerse anlarım, boş dönerse de anlarım.\"", {},
-      ["Fitreni koy", null, "Zarfı kapısına bıraktın. Kapı kapanmadan bir dua duydun; sana mı, zarfa mı, belli değil.", "v3 m3 p-15"],
-      ["İki kişilik koy", null, "Zarf biraz kalınlaştı. Akşam sokakta üç kişi daha güldü; sebebini bilen yok.", "v4 m4 i2 p-30"],
+      ["Fitreni koy", null, "Zarfı kapısına bıraktın. Kapı kapanmadan bir dua duydun; sana mı, zarfa mı, belli değil.", "v3 m3 p-16"],
+      ["İki kişilik koy", null, "Zarf biraz kalınlaştı. Akşam sokakta üç kişi daha güldü; sebebini bilen yok.", "v4 m4 i2 p-32"],
       ["Boş geri ver", null, "Boş verdin. Ertesi sabah kapında bir poşet vardı; anladığını böyle göstermiş.", "m-1 k2"]),
   ],
   // ---- the two feasts ---------------------------------------------------------------------------------------------------------------------
@@ -121,11 +121,11 @@ export const DAYS: Record<string, Day[]> = {
   kurban: [
     D("k1", "Arife", "Kasap defterini açmış: \"Yedi kişilik hisse. Altısı tamam. Yedinci kim?\" Dükkândaki altı kişi sana döndü.", {},
       ["Hisseye gir", null, "Adın deftere yazıldı, öbür altısının altına. Üç poşet geldi: biri sana, ikisi iki kapıya. Kapılardan biri ağladı, öbürü tarif istedi.", "v6 n5 i3 m5 k8 p-850"],
-      ["Vekâletle bağışla", null, "Bir form, bir imza, bir makbuz. Et uzak bir yere gitti; makbuz buzdolabının üstünde.", "v5 m5 p-650"],
+      ["Vekâletle bağışla", null, "Bir form, bir imza, bir makbuz. Et uzak bir yere gitti; makbuz buzdolabının üstünde.", "v5 m5 p-600"],
       ["\"Bu yıl olmadı\" de", null, "\"Olsun,\" dedi kasap. \"Kavurma kokusu bedava.\"", "m-1"]),
     D("k2", "Arife", "Kasabın önünde yedi sandalye, altısı dolu. Yedincisinin üstünde bir defter, defterin üstünde kapağı açık bir kalem.", {},
       ["Hisseye gir", null, "Adını yazdın, altı kişi ayağa kalktı. Etin çoğu kapılara gitti; hepsi \"zahmet etmişsin\" dedi, hepsi aldı.", "v6 n5 i3 m5 k8 p-850"],
-      ["Vekâletle bağışla", null, "Telefonuna mesaj geldi: \"Kesildi, dağıtıldı.\" Yerini haritada bulamadın; orada biri doydu.", "v5 m5 p-650"],
+      ["Vekâletle bağışla", null, "Telefonuna mesaj geldi: \"Kesildi, dağıtıldı.\" Yerini haritada bulamadın; orada biri doydu.", "v5 m5 p-600"],
       ["\"Bu yıl olmadı\" de", null, "\"Sandalye seneye de burada,\" dedi kasap. Hiç içeri almadı.", "m-1"]),
   ],
   kapi: [
