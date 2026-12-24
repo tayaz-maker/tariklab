@@ -110,6 +110,7 @@ test("a scarf: nobody has a name to give, nobody holds it against one, and the b
   assert.equal(a.k, "gasp");
   assert.ok(!a.who && !a.iz!.yuz && a.iz!.ort === 1 && a.iz!.mont && a.iz!.kam === "bakkal");
   assert.ok(b.who === "nuri" && b.iz!.yuz === 1);
+  assert.ok(w.player.law.racon > 0 && w.player.law.racon < v.player.law.racon * 0.5, "and of a scarf nobody makes a name");
   assert.ok(a.proof < b.proof * 0.7, `${a.proof} against ${b.proof}`);
   assert.equal(n.rel.player, 10);
   assert.ok((o.rel.player ?? 0) < -40);

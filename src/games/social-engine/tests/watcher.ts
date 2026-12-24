@@ -13,7 +13,7 @@
 // money that cannot be shown, two lenders and a store, or behind a door for a fortnight; and one with a name, a crew, a word given and a
 // quarrel, or beside somebody else's stove, or on the road away from it.
 import type { Bill, World } from "../core/types.ts";
-import { DAY, START_MIN, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
+import { DAY, START_MIN, TPM, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { openShop } from "../sim/shop.ts";
@@ -223,6 +223,12 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
       unvan: [3, 1, 1][turn], since: 0, rol: {}, lakap: {}, rica: { next: m + 2 * DAY, had: [] }, adam: { next: m + DAY, had: {} }, son: [], husum: turn === 0 ? [{ who: "okan", yon: "aile", next: m + 3 * DAY, n: 0 }] : [], soz: {}, kirik: {}, f: {},
       ...(turn === 0 ? { masa: { by: "keten", m: (dayOf(m) + 2) * DAY + hm(21) } } : turn === 1 ? { orgut: { by: "bulut", rung: 0, m, guven: 38, n: 5, next: m + 600, had: [] } } : { temiz: { m0: m, n: 0, next: m + 600, by: "", ch: 0 } }),
     };
+    // a Friday in the yard of the mosque, somewhere in the fortnight; and somebody the street has made up its mind about
+    let d = dayOf(m) + 2;
+    while (dowOf(d * DAY) !== 4) d++;
+    if (turn === 2) Object.assign(p.nizam, { cuma: { by: "nuri", k: "husum", id: "okan", m: d * DAY + hm(13, 25) }, husum: [{ who: "okan", yon: "sen", next: m + 40 * DAY, n: 0 }] });
+    p.stats.taninirlik = 40;
+    p.done.fishSold = 200;
     if (turn === 0) for (const id of ["ferhat", "baris"]) p.crew.hands.push({ id, sadik: 62, ucret: ABLE[id].ucret, job: "bos", turf: "carsi", since: m - 100 * DAY, usta: 1, out: 0, why: "", borc: 0, goz: 0 });
   }
   if (kind === "golgeli") {
