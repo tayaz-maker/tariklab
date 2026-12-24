@@ -2,13 +2,13 @@
 // and a wedding the plan of it. What any of it means is decided in sim/family.ts, sim/household.ts and sim/wedding.ts.
 import type { Look, World } from "../core/types.ts";
 import { DAY, clockText, dateText, minuteOf } from "../core/time.ts";
-import { r2, tl } from "../core/money.ts";
+import { even, r2, tl } from "../core/money.ts";
 import { ablative } from "../core/suffix.ts";
 import { faceLook, portrait } from "../render/folk.ts";
 import { houseOf, townOf, type KinWho } from "../world/kin.ts";
 import { LISTS, PLAN, PLAN_NAMES, type PlanKey } from "../world/wedding.ts";
 import { ageNow, askHome, coinOf, goHome, invite, inviteWhy, kinName, payHome, ringHome, said, sendHome, tripFare, tripWhy } from "../sim/family.ts";
-import { eveningOut, halfRent, joinPurses, mateLook, mateOfFlat, mateOut, mateWhy, moveMateIn, seekers, workWord } from "../sim/household.ts";
+import { EVENING, eveningOut, halfRent, joinPurses, mateLook, mateOfFlat, mateOut, mateWhy, METERS, moveMateIn, seekers, workWord } from "../sim/household.ts";
 import { MEETINGS, arrange, choose, hennaNight, inLaw, meetWhy, placeOf, planOf, reckon, type Meeting } from "../sim/wedding.ts";
 import { homePic } from "./scene.ts";
 import { esc } from "./esc.ts";
@@ -58,7 +58,7 @@ function away(w: World, act: Act, rows: Rows): string {
     ${v ? `<div class="ph-job on"><b>${here ? "Sende kalıyorlar" : "Yola çıkıyorlar"}</b><small>${here ? `${esc(dateText(v.until, false))} günü dönüyorlar.` : `${esc(dateText(v.from, false))}, ${clockText(v.from)}. Evde ol.`}</small></div>` : ""}
     ${f.kin.filter((k) => !k.yok).map((k) => `<div class="ph-job"><div class="mk-kisi">${face(k.id, k.look)}<div><b>${esc(kinName(k))}${k.id === "kardes" ? "" : ` · ${esc(k.name)}`}</b><small>${k.alive ? `${ageNow(w, k)} yaşında · ${esc(k.job)}` : "rahmetli"}</small>${k.alive ? `${bar(k.rel)}<small>${closeWord(k.rel)}${k.id === "kardes" ? "" : ` · ${wellWord(k.sag)}`}</small>` : ""}</div><button class="aile-ara" data-ph="aileara:${k.id}" aria-label="${esc(k.id === "kardes" ? k.name : k.id === "anne" ? "Anneni" : "Babanı")} ara">${icon("ara", 1.5)}</button></div></div>`).join("")}
     <h4>Para</h4>${rows([...(f.debt ? ([["Eve borcun", `${tl(f.debt)} · ${m > f.due ? "günü geçti" : dateText(f.due, false)}`]] as [string, string][]) : []), ...(f.gold ? ([["Çoraptaki çeyrek", `${f.gold} tane · bugün ${tl(coinOf(w) * f.gold)}`]] as [string, string][]) : [])])}
-    <div class="ph-two">${act("ailepara:100", "₺100 yolla")}${act("ailepara:300", "₺300 yolla")}</div>
+    <div class="ph-two">${[100, 300].map((v) => act(`ailepara:${even(v)}`, `${tl(even(v))} yolla`)).join("")}</div>
     ${f.debt ? `<div class="ph-two">${act(`aileode:${r2(f.debt / 2)}`, "Yarısını öde")}${act(`aileode:${f.debt}`, "Hepsini öde")}</div>` : act("ailebore", "Borç iste · faizsiz, sorulu")}
     <h4>Yol</h4><p class="ph-none">${esc(t.hava)} ${said(w, f, "{aracla}")} ${t.hours} saat.</p>
     <div class="ph-two">${act("ailegit:2", `İki günlüğüne git · ${tl(tripFare(f))}`, trip)}${act("ailegit:4", `Dört günlüğüne git · ${tl(tripFare(f))}`, long)}</div>${v ? "" : act("ailegel", "\"Siz gelin\"", ask)}`;
@@ -74,13 +74,13 @@ function inside(w: World, act: Act, rows: Rows): string {
     out.push(`<div class="ph-job on"><div class="mk-kisi">${face(n.id, faceLook(n.id, n.look))}<div><b>${esc(n.title)}</b><small>${esc(workWord(w, n))}${e?.pay ? ` · ayda ${tl(e.pay)}` : ""}</small>${bar(l.huzur)}<small>${l.huzur >= 75 ? "ev sıcak" : l.huzur >= 50 ? "ev sakin" : l.huzur >= 30 ? "ev sessiz" : "ev buz gibi"}</small></div></div></div>
       ${rows([["Evlisiniz", `${ablative(dateText(l.since))} beri`], ...(e ? ([["Hesap", e.joint ? "tek hesap, iki şifre" : "herkesinki kendinde"], ["Kesesi", e.purse >= 2500 ? "dolu; bir şey biriktiriyor" : e.purse >= 700 ? "idare ediyor" : "boşa yakın"]] as [string, string][]) : [])])}
       ${e?.secret && e.hints ? `<p class="ph-none">Bir şey söylemiyor. ${"●".repeat(Math.min(3, e.hints))}${"○".repeat(Math.max(0, 3 - e.hints))}</p>` : ""}
-      <div class="ph-two">${act("esaksam", "Baş başa bir akşam · ₺95")}${e?.pay ? act(`eshesap:${e.joint ? "0" : "1"}`, e.joint ? "Hesapları ayır" : "Paraları birleştir") : ""}</div>`);
+      <div class="ph-two">${act("esaksam", `Baş başa bir akşam · ${tl(EVENING)}`)}${e?.pay ? act(`eshesap:${e.joint ? "0" : "1"}`, e.joint ? "Hesapları ayır" : "Paraları birleştir") : ""}</div>`);
     if (l.expecting) out.push(`<p class="ph-none">Bebek ${esc(dateText(l.expecting, false))} dolaylarında bekleniyor.</p>`);
   }
   if (o) {
     const q = mateOfFlat(o.id);
     out.push(`<h4>Ev arkadaşın</h4><div class="ph-job on"><div class="mk-kisi">${face(q.id, mateLook(q))}<div><b>${esc(q.name)}</b><small>${q.age} yaşında · ${esc(q.job)}</small>${bar(o.mood)}<small>${o.mood >= 70 ? "aynı dizide ağlıyorsunuz" : o.mood >= 45 ? "geçiniyorsunuz" : o.mood >= 22 ? "kapılar biraz sert" : "raflar ayrılmış"}</small></div></div></div>
-      ${rows([["Payı", `${tl(halfRent(w))} + ₺35 fatura`], ["Borcu", tl(o.owed)], ["Birlikte", `${ablative(dateText(o.since, false))} beri`]])}
+      ${rows([["Payı", `${tl(halfRent(w))} + ${tl(METERS)} fatura`], ["Borcu", tl(o.owed)], ["Birlikte", `${ablative(dateText(o.since, false))} beri`]])}
       ${o.f.cik ? `<p class="ph-none">${esc(dateText(o.f.cik, false))} günü çıkıyor.</p>` : twice(act, "ortakcik", "Çıkmasını iste")}`);
   } else if (l.stage !== 4) {
     const why = mateWhy(w);

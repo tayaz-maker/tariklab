@@ -38,6 +38,8 @@ export const CLOTHES: Record<string, Cloth> = {
 };
 export const SLOT_NAME: Record<Slot, string> = { ust: "Üst", dis: "Dış giyim", alt: "Alt", bas: "Baş ve aksesuar" };
 export const WASH = 15;
+/** What Cemil asks for: the hair, a colour, whatever grows on a face, and a proper shave. */
+const BARBER = { sac: 20, renk: 45, yuz: 12, tras: 15 };
 const ALL_BITS = Object.values(BIT).reduce((s, b) => s | b, 0);
 
 /** The wardrobe a life starts with: what the player stands in. */
@@ -222,9 +224,9 @@ export function wearView(w: World, svc: string): View {
       title: "Berber Cemil", sub: "Ayna karşısında üç koltuk, bir de bekleyen. Sohbet fiyata dâhil. 09:00–19:30.", lines, closed: open ? undefined : "Kapalı",
       groups: open
         ? [
-          { title: "Saç · ₺20", actions: STYLES_CUT.filter(([s]) => s !== p.closet.base.style).map(([s, t]) => ({ id: `kes:${s}`, label: t })) },
-          { title: "Renk · ₺45", actions: [0, 1, 2, 3, 4].filter((h) => h !== p.closet.base.hair || (p.closet.gri && !p.closet.boya)).map((h) => ({ id: `boya:${h}`, label: ["siyah", "koyu kahve", "kestane", "kızıl", "sarı"][h] })) },
-          { title: "Yüz", actions: [{ id: "sakal", label: `${p.closet.base.extra & 2 ? "Sakalı kes" : "Sakal bırak, düzelt"} · ₺12` }, { id: "biyik", label: `${p.closet.base.extra & 1 ? "Bıyığı kes" : "Bıyık bırak"} · ₺12` }, { id: "tras", label: "Sinekkaydı tıraş, kolonya · ₺15" }] },
+          { title: `Saç · ${tl(BARBER.sac)}`, actions: STYLES_CUT.filter(([s]) => s !== p.closet.base.style).map(([s, t]) => ({ id: `kes:${s}`, label: t })) },
+          { title: `Renk · ${tl(BARBER.renk)}`, actions: [0, 1, 2, 3, 4].filter((h) => h !== p.closet.base.hair || (p.closet.gri && !p.closet.boya)).map((h) => ({ id: `boya:${h}`, label: ["siyah", "koyu kahve", "kestane", "kızıl", "sarı"][h] })) },
+          { title: "Yüz", actions: [{ id: "sakal", label: `${p.closet.base.extra & 2 ? "Sakalı kes" : "Sakal bırak, düzelt"} · ${tl(BARBER.yuz)}` }, { id: "biyik", label: `${p.closet.base.extra & 1 ? "Bıyığı kes" : "Bıyık bırak"} · ${tl(BARBER.yuz)}` }, { id: "tras", label: `Sinekkaydı tıraş, kolonya · ${tl(BARBER.tras)}` }] },
         ]
         : [],
     };
@@ -304,24 +306,24 @@ export function wearAct(w: World, svc: string, id: string): string {
   if (verb === "kes") {
     const s = STYLES_CUT.find(([q]) => q === Number(a));
     if (!s) return "Öyle bir model yok.";
-    if (!pay(p, 20)) return "Saç ₺20.";
+    if (!pay(p, BARBER.sac)) return `Saç ${tl(BARBER.sac)}.`;
     c.base.style = s[0];
-    return done(`Makas şıkırdadı: ${s[1]}.`, 20);
+    return done(`Makas şıkırdadı: ${s[1]}.`, BARBER.sac);
   }
   if (verb === "boya") {
-    if (!pay(p, 45)) return "Boya ₺45.";
+    if (!pay(p, BARBER.renk)) return `Boya ${tl(BARBER.renk)}.`;
     c.base.hair = Number(a);
     if (c.gri) c.boya = minuteOf(w) + 60 * DAY;
-    return done("Kırk dakika folyoyla oturdun; uzaylı gibiydin, insan çıktın.", 45);
+    return done("Kırk dakika folyoyla oturdun; uzaylı gibiydin, insan çıktın.", BARBER.renk);
   }
   if (verb === "sakal" || verb === "biyik") {
-    if (!pay(p, 12)) return "₺12.";
+    if (!pay(p, BARBER.yuz)) return `${tl(BARBER.yuz)}.`;
     c.base.extra ^= verb === "sakal" ? 2 : 1;
-    return done(verb === "sakal" ? (c.base.extra & 2 ? "Sakalı düzeltti, köşeleri aldı." : "Sakal gitti; çenen varmış.") : c.base.extra & 1 ? "Bıyığın altına bir gülüş yerleşti." : "Bıyık gitti; üst dudağın üşüdü.", 12);
+    return done(verb === "sakal" ? (c.base.extra & 2 ? "Sakalı düzeltti, köşeleri aldı." : "Sakal gitti; çenen varmış.") : c.base.extra & 1 ? "Bıyığın altına bir gülüş yerleşti." : "Bıyık gitti; üst dudağın üşüdü.", BARBER.yuz);
   }
   if (verb === "tras") {
-    if (!pay(p, 15)) return "₺15.";
-    return done("Sıcak havlu, ustura, kolonya. Yüzün cayır cayır, dünya yepyeni.", 15);
+    if (!pay(p, BARBER.tras)) return `${tl(BARBER.tras)}.`;
+    return done("Sıcak havlu, ustura, kolonya. Yüzün cayır cayır, dünya yepyeni.", BARBER.tras);
   }
   return "Cemil makası havada tuttu, bekliyor.";
 }

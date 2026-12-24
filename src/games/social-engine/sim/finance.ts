@@ -2,12 +2,13 @@ import type { Fin, World } from "../core/types.ts";
 import { rnd } from "../core/rng.ts";
 import { DAY, dateText, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { num, pct, r2, tl } from "../core/money.ts";
+import { unit } from "../core/prices.ts";
 import { genitive } from "../core/suffix.ts";
-import { STOCKS, changeOf, priceOf } from "./market.ts";
+import { STOCKS, changeOf, priceOf, quoteOf } from "./market.ts";
 import { bump } from "./stats.ts";
 import { onPayroll } from "./career.ts";
 import { profitOf, shopWorth } from "./shop.ts";
-import { TRADES, valueOf } from "./life.ts";
+import { TRADES, rentalNow, valueOf } from "./life.ts";
 import { coinOf, sellCoin } from "./family.ts";
 
 // Banking as it worked for an ordinary customer in 2017: a current account and its ATM, a
@@ -25,7 +26,11 @@ const FX_SPREAD = 0.004,
   COMMISSION = 0.002,
   STOPAJ = 0.15,
   TERM = 32,
-  LOAN_RATE = 0.0139; // a month, as consumer loans ran in spring 2017
+  /** The least that is asked for at the counter, and what a ring costs. */
+  LEAST = { hesap: 250, kredi: 500, tahvil: 100 },
+  RING = 1450;
+/** What a consumer loan costs a month: 1,39 in a hundred in spring 2017, and a good five points a year above what the bank pays for money ever since. */
+export const loanRate = (w: World): number => (w.eco.lev === undefined || w.eco.lev === 1 ? 0.0139 : Math.round(((w.eco.faiz + 5.3) / 12) * 100) / 10000);
 
 const weekday = (m: number): boolean => dowOf(m) < 5;
 export const bankOpen = (m: number): boolean => weekday(m) && todOf(m) >= hm(9) && todOf(m) < hm(17);
@@ -40,7 +45,7 @@ export function loanLimit(w: World): number {
   const shop = p.shop && p.shop.log.length >= 24 ? Math.max(0, Math.min(3000, profitOf(p.shop))) * 3 : 0; // and so does a till that rings
   return Math.min(40000, Math.round((1500 + wage + shop + p.stats.itibar * 90 + p.stats.nufuz * 120 + p.fin.sicil * 40) / 250) * 250);
 }
-export const instalmentOf = (principal: number, months: number): number => r2((principal * LOAN_RATE) / (1 - Math.pow(1 + LOAN_RATE, -months)));
+export const instalmentOf = (principal: number, months: number, rate = 0.0139): number => r2((principal * rate) / (1 - Math.pow(1 + rate, -months)));
 export const loanLeft = (f: Fin): number => (f.loan ? r2(f.loan.instalment * (f.loan.months - f.loan.paid)) : 0);
 /** What paying a home loan off today would take: the principal still outstanding. */
 export const mortgageLeft = (f: Fin): number =>
@@ -138,7 +143,7 @@ export function financeMinute(w: World, m: number): void {
         sale = prop ? valueOf(w, prop) * 0.85 : 0,
         left = r2(sale - mortgageLeft(f));
       p.props = p.props.filter((x) => x.id !== mg.prop);
-      if (p.home.prop === mg.prop) p.home = { kind: "kira", tier: 0, rent: 750, prop: null };
+      if (p.home.prop === mg.prop) p.home = { kind: "kira", tier: 0, rent: rentalNow(w, 0), prop: null, since: m };
       f.mortgage = null;
       f.sicil = 0;
       if (left >= 0) f.bank = r2(f.bank + left);
@@ -261,7 +266,7 @@ export function financeAct(w: World, svc: string, id: string, amount: number): s
     if (id === "vadeli" || id === "katilim") {
       if (f.deposit) return "Zaten açık bir vadeli hesabın var; önce onun vadesi dolsun.";
       if (f.icra) return "İcra dosyan varken hesap açamazsın.";
-      if (amount < 250) return "En az ₺250 ile açılır.";
+      if (amount < LEAST.hesap) return `En az ${tl(LEAST.hesap)} ile açılır.`;
       if (f.bank < amount) return `Vadesiz hesabında ${tl(f.bank)} var; önce para yatır.`;
       f.bank = r2(f.bank - amount);
       f.deposit = { kind: id === "katilim" ? "katilim" : "mevduat", amount: r2(amount), rate: depositRate(w), since: m, until: m + TERM * DAY };
@@ -281,12 +286,13 @@ export function financeAct(w: World, svc: string, id: string, amount: number): s
       if (f.icra) return "İcra dosyan varken kredi çıkmaz.";
       const limit = loanLimit(w);
       if (!limit) return "Kredi sicilin müsait değil; başvurun reddedildi.";
-      if (amount < 500) return "En az ₺500 kredi verilir.";
+      if (amount < LEAST.kredi) return `En az ${tl(LEAST.kredi)} kredi verilir.`;
       if (amount > limit) return `Sana en çok ${tl(limit)} çıkıyor. İtibarın ve sicilin arttıkça limit büyür.`;
-      const principal = r2(amount);
-      f.loan = { principal, rate: LOAN_RATE, months, paid: 0, instalment: instalmentOf(principal, months), nextDue: m + 30 * DAY, missed: 0 };
+      const principal = r2(amount),
+        rate = loanRate(w);
+      f.loan = { principal, rate, months, paid: 0, instalment: instalmentOf(principal, months, rate), nextDue: m + 30 * DAY, missed: 0 };
       f.bank = r2(f.bank + principal);
-      return `${tl(principal)} kredi hesabına geçti. ${months} ay, aylık ${pct(LOAN_RATE * 100, 2)} faizle taksit ${tl(f.loan.instalment)}; ilk taksit ${dateText(f.loan.nextDue)}. Taksit günü para vadesiz hesabında olmalı.`;
+      return `${tl(principal)} kredi hesabına geçti. ${months} ay, aylık ${pct(rate * 100, 2)} faizle taksit ${tl(f.loan.instalment)}; ilk taksit ${dateText(f.loan.nextDue)}. Taksit günü para vadesiz hesabında olmalı.`;
     }
     if (id === "taksit") {
       if (!f.loan) return "Kredin yok.";
@@ -312,8 +318,9 @@ export function financeAct(w: World, svc: string, id: string, amount: number): s
       return `${tl(amt)} ödendi; kalan icra borcu ${tl(f.icra.debt)}.`;
     }
     if (id === "tahvil") {
-      if (amount < 100) return "En az ₺100'lük tahvil alınır.";
-      const amt = Math.floor(amount / 100) * 100;
+      if (amount < LEAST.tahvil) return `En az ${tl(LEAST.tahvil)} tutarında tahvil alınır.`;
+      // in whole hundreds of the lira of the day
+      const amt = (Math.floor((amount * unit()) / 100 + 1e-6) * 100) / unit();
       if (p.money < amt) return `Cebinde ${tl(p.money)} var.`;
       p.money = r2(p.money - amt);
       f.bonds.push({ amount: amt, rate: r2(w.eco.faiz), since: m, until: m + 364 * DAY });
@@ -338,8 +345,8 @@ export function financeAct(w: World, svc: string, id: string, amount: number): s
     if (id === "ceyrek") return sellCoin(w);
     if (id === "yuzuk") {
       if (p.inv.yuzuk) return "Cebinde bir yüzük var zaten.";
-      if (p.money < 1450) return "Tektaş ₺1.450; o kadar paran yok.";
-      p.money = r2(p.money - 1450);
+      if (p.money < RING) return `Tektaş ${tl(RING)}; o kadar paran yok.`;
+      p.money = r2(p.money - RING);
       p.inv.yuzuk = 1;
       return "Kadife kutusuyla bir tektaş aldın. Hayırlı olsun.";
     }
@@ -352,6 +359,8 @@ export function financeAct(w: World, svc: string, id: string, amount: number): s
   return "Bu işlem burada yapılmıyor.";
 }
 
+/** 27 July 2020: the index lost two noughts, and nothing else. */
+const TWO_NOUGHTS = 1196 * DAY;
 const arrow = (v: number): string => `${v >= 0 ? "▲" : "▼"} ${pct(Math.abs(v) * 100, 2)}`;
 
 /** Everything a service point shows, as plain data the interface lays out. */
@@ -386,7 +395,7 @@ export function financeView(w: World, svc: string): View {
     const limit = loanLimit(w);
     groups.push({
       title: "İhtiyaç kredisi",
-      note: f.loan ? "Taksit günü para vadesiz hesabında olmalı. Üç taksit gecikirse banka icraya verir." : `Aylık faiz ${pct(LOAN_RATE * 100, 2)}. Bugün sana çıkan limit ${tl(limit)}${onPayroll(p) ? "; bordron sayıldı" : ". Bordrolu işi olana daha çok verirler"}.`,
+      note: f.loan ? "Taksit günü para vadesiz hesabında olmalı. Üç taksit gecikirse banka icraya verir." : `Aylık faiz ${pct(loanRate(w) * 100, 2)}. Bugün sana çıkan limit ${tl(limit)}${onPayroll(p) ? "; bordron sayıldı" : ". Bordrolu işi olana daha çok verirler"}.`,
       lines: f.loan ? [["Kalan borç", tl(loanLeft(f))], ["Taksit", `${tl(f.loan.instalment)} · ${f.loan.paid}/${f.loan.months}`], ["Sıradaki taksit", dateText(f.loan.nextDue)], ["Geciken", String(f.loan.missed)]] : [],
       actions: f.loan
         ? [{ id: "taksit", label: `Taksit öde · ${tl(f.loan.instalment)}` }]
@@ -394,7 +403,7 @@ export function financeView(w: World, svc: string): View {
     });
     groups.push({
       title: "Borsa · hisse senedi",
-      note: `BIST 100: ${num(eco.bist, 0)} ${arrow(changeOf(eco, "bist"))}. Hafta içi 10:00–18:00, komisyon binde 2. Miktar lot olarak yazılır.`,
+      note: `BIST 100: ${num(quoteOf(eco, "bist") / (m >= TWO_NOUGHTS ? 100 : 1), 0)} ${arrow(changeOf(eco, "bist"))}. Hafta içi 10:00–18:00, komisyon binde 2. Miktar lot olarak yazılır.`,
       lines: Object.keys(STOCKS).map((k) => [`${k} · ${STOCKS[k].name}${f.stocks[k] ? ` · sende ${f.stocks[k]} lot` : ""}`, `${tl(r2(eco.stocks[k]))} ${arrow(changeOf(eco, k))}`]),
       actions: Object.keys(STOCKS).flatMap((k) => [{ id: `al:${k}`, label: `${k} al`, amount: "lot", off: exchangeOpen(m) ? undefined : "borsa kapalı" }, ...(f.stocks[k] ? [{ id: `sat:${k}`, label: `${k} sat`, amount: "lot", off: exchangeOpen(m) ? undefined : "borsa kapalı" }] : [])]),
     });
@@ -410,13 +419,13 @@ export function financeView(w: World, svc: string): View {
   const gram = priceOf(eco, "altin");
   const lines: [string, string][] = [["Cebindeki", tl(p.money)], ["Dolar", `${num(f.usd)} $`], ["Euro", `${num(f.eur)} €`], ["Altın", `${num(f.altin)} gr`]];
   if (!jewellerOpen(m)) return { title: "Sarraf Agop · Kuyumcu & Döviz", sub: "Pazartesiden cumartesiye 09:30–19:00.", lines, groups: [], closed: "Dükkân kapalı" };
-  const row = (k: string, label: string, spread: number): [string, string] => [label, `alış ${num(priceOf(eco, k) * (1 - spread), 4)} · satış ${num(priceOf(eco, k) * (1 + spread), 4)} ${arrow(changeOf(eco, k))}`];
+  const row = (k: string, label: string, spread: number): [string, string] => [label, `alış ${num(quoteOf(eco, k) * (1 - spread), 4)} · satış ${num(quoteOf(eco, k) * (1 + spread), 4)} ${arrow(changeOf(eco, k))}`];
   return {
     title: "Sarraf Agop · Kuyumcu & Döviz", sub: "Sahaf Pasajı, zemin kat. Tahtadaki fiyat her iş günü sabah 10'da değişir.", lines,
     groups: [
       { title: "Döviz", lines: [row("usd", "Amerikan doları", FX_SPREAD), row("eur", "Euro", FX_SPREAD)], actions: [{ id: "al:usd", label: "Dolar al", amount: "$" }, { id: "sat:usd", label: "Dolar boz", amount: "$", off: f.usd ? undefined : "dolar yok" }, { id: "al:eur", label: "Euro al", amount: "€" }, { id: "sat:eur", label: "Euro boz", amount: "€", off: f.eur ? undefined : "euro yok" }] },
       ...(p.family?.gold ? [{ title: "Çoraptaki çeyrek", note: "Annenin darda kalırsan diye verdiği. Agop bunları tanır; sesini çıkarmaz.", actions: [{ id: "ceyrek", label: `Bir çeyrek bozdur · ${tl(coinOf(w))}` }] }] : []),
-      { title: "Yüzük", note: "Evlenme teklifi yüzükle yapılır.", actions: [{ id: "yuzuk", label: "Tektaş yüzük · ₺1.450", off: p.inv.yuzuk ? "cebinde var" : undefined }] },
+      { title: "Yüzük", note: "Evlenme teklifi yüzükle yapılır.", actions: [{ id: "yuzuk", label: `Tektaş yüzük · ${tl(RING)}`, off: p.inv.yuzuk ? "cebinde var" : undefined }] },
       { title: "Altın", note: `Has altının gramı ${tl(r2(gram))}. Çeyrek altın yaklaşık ${tl(r2(gram * 1.75 * 0.916 * 1.03))}.`, lines: [row("altin", "Gram altın", GOLD_SPREAD)], actions: [{ id: "al:altin", label: "Gram altın al", amount: "gr" }, { id: "sat:altin", label: "Altın boz", amount: "gr", off: f.altin ? undefined : "altın yok" }] },
     ],
   };

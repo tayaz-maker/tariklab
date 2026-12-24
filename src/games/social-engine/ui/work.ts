@@ -55,7 +55,7 @@ export const workTabs = (w: World, on: string): string => `<div class="ph-tabs">
 const card = (w: World, post: Post, act: Act): string => {
   const why = lacks(w, post),
     rung = entryRung(w, post);
-  return `<div class="ph-job"><b>${esc(post.rungs[rung].title)} · ${esc(post.name)}</b><small>${esc(terms(post, rung))}${post.ferry ? " · vapurla" : ""}</small><q>${esc(post.card)}</q>${act(`basvur:${post.id}`, "Görüşme iste", why ?? (w.player.career.seek ? "bekleyen görüşmen var" : ""), "go")}</div>`;
+  return `<div class="ph-job"><b>${esc(post.rungs[rung].title)} · ${esc(post.name)}</b><small>${esc(terms(w, post, rung))}${post.ferry ? " · vapurla" : ""}</small><q>${esc(post.card)}</q>${act(`basvur:${post.id}`, "Görüşme iste", why ?? (w.player.career.seek ? "bekleyen görüşmen var" : ""), "go")}</div>`;
 };
 /** The posts to be had this week. */
 export function postsPage(w: World, act: Act): string {
@@ -85,7 +85,7 @@ export function jobPage(w: World, act: Act, rows: (r: [string, string][]) => str
     why = up && lacks(w, post, j.rung + 1),
     sev = severance(w),
     next = nextShift(w);
-  return `<div class="ph-job on"><b>${esc(rungOf(c).title)} · ${esc(post.name)}</b><small>${esc(terms(post, j.rung).replace(/₺[\d.,]+/, tl(j.pay)))}${j.off ? " · elden, sigortasız" : ""}</small>${bar(j.note)}<small>${esc(bossOf(w, post).name)}: ${j.note >= 80 ? "sana güveniyor" : j.note >= 60 ? "senden memnun" : j.note >= 40 ? "seni izliyor" : j.note >= 20 ? "canı sıkkın" : "sabrı bitti"}${j.miss ? ` · bu ay ${j.miss} gün gelmedin` : ""}</small></div>
+  return `<div class="ph-job on"><b>${esc(rungOf(c).title)} · ${esc(post.name)}</b><small>${esc(terms(w, post, j.rung).replace(/₺[\d.,]+/, tl(j.pay)))}${j.off ? " · elden, sigortasız" : ""}</small>${bar(j.note)}<small>${esc(bossOf(w, post).name)}: ${j.note >= 80 ? "sana güveniyor" : j.note >= 60 ? "senden memnun" : j.note >= 40 ? "seni izliyor" : j.note >= 20 ? "canı sıkkın" : "sabrı bitti"}${j.miss ? ` · bu ay ${j.miss} gün gelmedin` : ""}</small></div>
     ${rows([["Sıradaki mesai", next ? whenWord(w, next) : "—"], ...(m < j.trial ? [["Deneme", `${dateText(j.trial, false)} gününe dek`] as [string, string]] : []), ["Bu ay çalıştığın", `${Math.floor(j.worked)} gün`], ["Sıradaki basamak", up ? `${up.title} · ${tl(up.pay)}${why ? ` · ${why}` : j.note < 70 ? " · patron 70 puan bekliyor" : " · koltuk boşalınca"}` : "en üsttesin"], ["Yanındaki", mateOf(w, post).name], ...paid])}
     <h4>İzin</h4>${act("izin:1", j.leave ? "Bir gün izin kullan" : "Bir gün izin iste · ücretsiz", j.away > dayOf(m) ? "izindesin" : "")}${j.leave >= 7 ? act("izin:7", `Bir hafta yıllık izin · ${j.leave} gün hakkın var`, j.away > dayOf(m) ? "izindesin" : "") : ""}
     ${j.off ? `<h4>Sigorta</h4><p class="ph-none">Sigortan yatmıyor: ilacın, hastanen senden; bu günler emekliliğe sayılmaz.</p>${act("sigorta", "Sigortamı yaptır de")}${act(asking === "sikayet" ? "sikayet:evet" : "sikayet:sor", asking === "sikayet" ? "Eminim, şikâyet ediyorum" : "Kuruma şikâyet et", "", asking === "sikayet" ? "hang" : "")}` : ""}
