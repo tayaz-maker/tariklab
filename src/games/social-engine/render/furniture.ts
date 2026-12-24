@@ -183,6 +183,47 @@ export const FURNITURE: Record<string, (a: number) => Made> = {
     for (const [x, h, k] of [[3, 14, c.dark], [6, 10, c.blue], [37, 14, c.dark], [34, 10, c.blue]] as [number, number, Ink][]) g.r(x, 9 - (h >> 1), 3, h, k).r(x, 9 - (h >> 1), 1, h, lt(k, 1.4)).r(x, 9 - (h >> 1), 3, 1, lt(k, 2));
     return stand(g);
   },
+  bilgisayar: (a) => {
+    const draw = (on: boolean): Pix => {
+      const g = new Pix(22, 36);
+      block(g, 1, 18, 20, 5, 9, hex("#d8b48a"));
+      g.r(13, 25, 7, 6, hex("#e8e4da")).r(13, 25, 7, 1, c.white).p(15, 28, on ? c.green : c.red).r(17, 27, 2, 1, c.iron);
+      legs(g, 3, 32, 16, c.woodD);
+      g.r(3, 2, 16, 12, c.dark).r(3, 2, 16, 1, lt(c.dark, 1.6)).r(9, 14, 4, 2, c.iron).r(6, 16, 10, 1, c.iron);
+      if (on) g.r(5, 4, 12, 8, hex("#1f3a68")).r(6, 5, 5, 1, hex("#4fe3e0")).r(6, 7, 8, 1, hex("#ffd23f")).r(6, 9, 6, 1, hex("#ff7fae")).r(13, 9, 2, 2, c.white);
+      else g.r(5, 4, 12, 8, hex("#1a2036")).l(7, 11, 13, 5, hex("#2c3558"));
+      g.r(4, 19, 10, 2, hex("#e8e4da")).r(4, 19, 10, 1, c.white).r(16, 19, 2, 2, c.white);
+      return g;
+    };
+    return stand(draw(a === 1), draw(true));
+  },
+  dikis: (a) => {
+    const g = new Pix(22, 34),
+      k = hex("#2a2a3c");
+    block(g, 1, 17, 20, 4, 5, c.wood);
+    // the treadle and the wheel below, the black machine with its gold line above
+    g.l(3, 26, 6, 32, c.iron).l(18, 26, 15, 32, c.iron).r(5, 30, 12, 2, c.iron).e(16, 28, 2.6, 2.6, c.iron).e(16, 28, 1.4, 1.4, dk(c.woodD));
+    g.r(4, 13, 15, 4, k).r(4, 13, 15, 1, lt(k, 1.8)).r(5, 5, 12, 4, k).r(5, 5, 12, 1, lt(k, 2)).r(14, 8, 4, 6, k).r(5, 8, 3, 4, k).r(7, 7, 8, 1, c.gold).e(19, 8, 1.8, 2.6, c.steel);
+    g.r(6, 12, 1, a ? 2 : 1, c.white).r(9, 2, 2, 3, c.red).r(2, 16, 9, 3, hex("#ff9ac0")).r(2, 16, 9, 1, hex("#ffc8dc"));
+    return stand(g);
+  },
+  tezgahcik: (a) => {
+    const g = new Pix(42, 34);
+    block(g, 1, 14, 40, 6, 5, hex("#c08a50"));
+    legs(g, 3, 25, 36, c.woodD);
+    g.r(5, 27, 32, 2, c.wood).r(8, 24, 8, 3, c.red).r(8, 24, 8, 1, lt(c.red, 2)).r(24, 23, 6, 4, c.blue).r(24, 23, 6, 1, lt(c.blue, 2));
+    // a board with the tools on it, a vice, and somebody's radio with its back off
+    g.r(4, 1, 34, 11, hex("#8f6a44")).r(4, 1, 34, 1, lt(hex("#8f6a44"), 1.4)).l(8, 3, 8, 9, c.steel).r(7, 2, 3, 2, c.red).l(14, 3, 14, 8, c.steel).r(13, 7, 3, 3, c.gold).r(20, 3, 6, 2, c.iron).r(22, 5, 2, 5, c.wood).e(32, 6, 2.6, 2.6, c.steel).e(32, 6, 1.2, 1.2, hex("#8f6a44"));
+    g.r(4, 12, 7, 5, c.iron).r(4, 12, 7, 1, lt(c.iron, 1.6)).r(20, 11, 13, 7, c.woodD).r(20, 11, 13, 1, lt(c.woodD, 1.6)).r(22, 13, 5, 3, hex("#2a2036")).p(23, 14, c.gold).p(25, 14, a ? c.green : c.red).r(29, 13, 2, 3, c.gold);
+    return stand(g);
+  },
+  bolme: () => {
+    const g = new Pix(22, 36),
+      k = hex("#f0e6d2");
+    g.r(1, 1, 20, 7, lt(k, 0.6)).r(1, 1, 20, 1, c.white).r(1, 8, 20, 26, k).r(1, 8, 20, 2, dk(k, 0.7)).r(1, 30, 20, 4, hex("#c08a50")).r(1, 30, 20, 1, lt(hex("#c08a50"), 1.4));
+    for (let y = 13; y < 29; y += 5) for (let x = 3 + ((y / 5) % 2 ? 0 : 5); x < 20; x += 10) g.p(x, y, dk(k, 0.5));
+    return stand(g);
+  },
   camasir: (a) => {
     const g = new Pix(22, 34),
       k = hex("#eef2fb"),

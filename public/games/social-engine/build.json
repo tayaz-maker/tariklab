@@ -1,21 +1,21 @@
 {
   "game": "social-engine",
-  "sourceDigest": "b210713141cab50e014f7c8b7e879c4e9741e928e760ab56f0fc24c1b4bbd388",
+  "sourceDigest": "d33d0848bf9f2231dcd1a3cad0f7a29ebe0e21bb8ef7e8f0e8c43c35b8d446d5",
   "files": [
     {
       "file": "index.html",
       "bytes": 12317,
-      "sha256": "536ebdd63d36712abea829e96a1116c6f42d9a4db052dfe4fc11a1ecf8662f85"
+      "sha256": "0365d4a26bdae5b0eac2a23393223597cc656d1820dcc656f9b5c7d5f9e9558c"
     },
     {
-      "file": "app-512ea9297327.js",
-      "bytes": 113115,
-      "sha256": "512ea929732767c24f5633035861717a0ecf559dd970a7105618f50b6ee42915"
+      "file": "app-4052faef8ffe.js",
+      "bytes": 114053,
+      "sha256": "4052faef8ffe75cd66ca600374c681396f75822b3fdb85a972caa4ae06ba475a"
     },
     {
-      "file": "styles-0e58f22ab0d2.css",
-      "bytes": 76426,
-      "sha256": "0e58f22ab0d2b346ee8057756818bb0fc684a80ead0d9ed9b1c42f3a09cafc17"
+      "file": "styles-6729026ba0b2.css",
+      "bytes": 77497,
+      "sha256": "6729026ba0b274b92d775044abf7d010169efcbb8f2b3dfc4d075a9047f6bf35"
     },
     {
       "file": "moments-656TGE3B.js",
@@ -28,6 +28,11 @@
       "sha256": "e475424d2b161cd4e27aeb47da8aa76f5c6d293c79443cac0fdb5bf2c99856f3"
     },
     {
+      "file": "tenancy-5JMPCQRS.js",
+      "bytes": 11140,
+      "sha256": "db832dd1eb9084ba7c8f898eb882ffd168d6b65282e582d40e8d309b9710ded2"
+    },
+    {
       "file": "barracks-3CYBMN6E.js",
       "bytes": 6720,
       "sha256": "86c98eaa5ba84694d100f796a2f41e043ca3f73c7c6300d2836eae0ad60f0dbb"
@@ -38,14 +43,14 @@
       "sha256": "b73bda6f4ee009b881ef8c7fdd3564027d18a6f662004dc51986e5803568abc9"
     },
     {
-      "file": "pages-CMAXGRIE.js",
-      "bytes": 128504,
-      "sha256": "0483eec433cf67f3adc9948f6ec879f2efdfc312984b39a955173598f971c627"
+      "file": "pages-HTBYMTDK.js",
+      "bytes": 140722,
+      "sha256": "3470ecc1b1a7c761b252335b11fa8c3aee6f20c2348a893bafed9b1a9344945e"
     },
     {
-      "file": "chunk-7JICXFSJ.js",
-      "bytes": 831645,
-      "sha256": "a19caff43d291747e1e5e23887c5d1dd69b77ba55877815a014476223ad1e253"
+      "file": "chunk-NZ5JPOVG.js",
+      "bytes": 876056,
+      "sha256": "141ed983ce808f6ded86f0a89124d7289c903e691ba0878ba69d33f4bb3e07bb"
     },
     {
       "file": "chunk-SQE76S5B.js",

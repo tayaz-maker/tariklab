@@ -31,6 +31,8 @@ import { careerMinute } from "./career.ts";
 import { schoolMinute } from "./school.ts";
 import { serviceMinute } from "./service.ts";
 import { fitShop, shopMinute, streetMinute } from "./shop.ts";
+import { estateMinute } from "./estate.ts";
+import { doorMinute, ordersMinute } from "./orders.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -95,6 +97,9 @@ function minute(w: World): void {
   serviceMinute(w, m);
   shopMinute(w, m);
   streetMinute(w, m);
+  estateMinute(w, m);
+  ordersMinute(w, m);
+  doorMinute(w, m);
   wheelsMinute(w, m);
   houseMinute(w, m);
   crewMinute(w, m);

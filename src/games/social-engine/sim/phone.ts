@@ -3,6 +3,8 @@
 // over it, and a promise made on it has to be kept: somebody will really be sitting there at seven. Nothing here is a
 // network: every message is written by the neighbourhood's own rules.
 import type { ConvoOpt, Gig, Meet, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
+import { raiseRent } from "./estate.ts";
+import { answerOrder } from "./orders.ts";
 import { remember } from "./memory.ts";
 import { rumour } from "./gossip.ts";
 import { eldenAnswer } from "./trade.ts";
@@ -36,7 +38,7 @@ export const OFFICES: Record<string, { name: string; pic: string }> = {
   kiralik: { name: "Rasim · Kiralık Scooter", pic: "arac" }, karakol: { name: "Polis Merkezi", pic: "polis" }, kurs: { name: "Selvili Sürücü Kursu", pic: "arac" }, alici: { name: "0532 ··· 41 17", pic: "kisi" },
   okul: { name: "Öğrenci İşleri", pic: "defter" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
   gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
-  toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" },
+  toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" }, kiraci: { name: "Kiracın", pic: "anahtar" },
 };
 const KEEP = 60;
 
@@ -248,6 +250,14 @@ export function answer(w: World, id: number, optId: string): string {
   if (q.kind === "calisma") {
     close();
     return groupStudy(w, q.from, optId === "gel");
+  }
+  if (q.kind === "siparis") {
+    close();
+    return answerOrder(w, q.ref!, optId);
+  }
+  if (q.kind === "kirazam") {
+    close();
+    return raiseRent(w, q.ref!, Number(optId));
   }
   if (q.kind === "isteklif") {
     close();

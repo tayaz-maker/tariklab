@@ -17,7 +17,7 @@ import { areaName } from "../world/map.ts";
 import { step } from "./engine.ts";
 
 /** What stops the clock. The first of these weigh the most. */
-export const WEIGHT = ["son", "kavga", "polis", "hastane", "baskin", "mahkeme", "asker", "ev", "isten", "okul", "hal", "borc", "kira", "aile", "hastalik", "fatura", "dukkan", "davet", "mesaj", "is"] as const;
+export const WEIGHT = ["son", "kavga", "polis", "hastane", "baskin", "mahkeme", "asker", "ev", "isten", "okul", "hal", "borc", "kira", "aile", "hastalik", "fatura", "dukkan", "mulk", "davet", "mesaj", "is"] as const;
 export type StopKind = (typeof WEIGHT)[number];
 /** Where to go about it: a page of the telephone, a counter, a neighbour, a corner of the street. */
 export type Go = { app?: string; arg?: string; svc?: string; npc?: string; at?: [number, number]; tab?: string };
@@ -110,6 +110,9 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.kind === "ozlem") return s("aile", `${from} yazdı: “${short(q.text)}”`);
   if (q.kind === "isteklif") return s("is", `${from} sana iş bulmuş: “${short(q.text)}”`);
   if (q.from === "isyeri") return quiet.includes("is") ? null : s("is", `İş yerinden: “${short(q.text)}”`, { app: "is" });
+  if (q.kind === "siparis") return s("is", `${from} iş soruyor: “${short(q.text)}”`, { app: "is" });
+  if (q.kind === "kirazam") return s("mulk", `${from}: “${short(q.text)}”`, { app: "mulk" });
+  if (q.from === "kiraci" || (q.from === "nevzat" && q.ref?.startsWith("mulk:"))) return quiet.includes("is") ? null : s("mulk", `${from}: “${short(q.text)}”`, { app: "mulk" });
   if (["toptan", "sgk", "saadet", "nevzat"].includes(q.from)) return quiet.includes("is") ? null : s("dukkan", `${from}: “${short(q.text)}”`, { app: "dukkan" });
   if (q.kind === "gece") return s("mesaj", "Gizli numaradan bir gece işi teklif edildi.");
   if (q.kind === "hikaye") return s("mesaj", `${from} seninle yüz yüze konuşmak istiyor.`, { npc: q.from, app: "konu", arg: q.from });
@@ -170,7 +173,9 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   if (a.biz && !b.biz) say("borc", w.toast?.tick === w.tick ? w.toast.text : "İşin battı; kepengi indirdiler.", { app: "banka" });
   if (b.at && b.at !== a.at && p.career.at) {
     const v = momentView(w)!;
-    if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
+    if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
+      if (!quiet.includes("is")) out.push({ k: "mulk", m, text: v.text, ask: true });
+    } else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
     else if (!quiet.includes("is")) out.push({ k: "is", m, text: v.text, ask: true });
   }
   if (!quiet.includes("saglik")) {

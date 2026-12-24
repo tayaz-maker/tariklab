@@ -132,7 +132,11 @@ export async function shopChecks(browser, base, out) {
   await page.tap("#counter-speed");
   await page.waitForTimeout(80);
   assert.notEqual(await page.textContent("#counter-speed"), speed, "the day can be hurried");
-  for (let i = 0; i < 240 && (await shop()).today.n < 3 && (await held()) === "dukkan"; i++) await page.waitForTimeout(100);
+  // somebody may have a question before anybody buys: the day waits until it is answered
+  for (let i = 0; i < 240 && (await shop()).today.n < 3 && (await held()) === "dukkan"; i++) {
+    for (const q of ['#panel [data-w^="yol:"]:not([disabled])', '#panel [data-w="kapat"]']) if (await page.locator(q).count()) await page.locator(q).last().tap({ timeout: 1500 }).catch(() => {});
+    await page.waitForTimeout(100);
+  }
   s = await shop();
   assert.ok(s.today.n >= 1 || s.log.some((d) => d.n), `somebody came: ${JSON.stringify(s.today)}`);
   report.first = `${s.today.n} customers`;

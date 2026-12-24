@@ -1,4 +1,5 @@
 import type { Attr, Bio, Look, Npc, Stats, World } from "../core/types.ts";
+import { emptyFree } from "./orders.ts";
 import { rnd, rint } from "../core/rng.ts";
 import { DAY, START_MIN, TPM, hm, nextMonthStart } from "../core/time.ts";
 import { CAT_NAPS } from "../world/map.ts";
@@ -60,7 +61,7 @@ export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOO
       errand: null, jobDay: -1, jobs: 0, fish: 0, rent: { due: rentDueAfter(0), owed: 0, since: 0 },
       bio: { age: 27, origin: "tasra", faith: "inancsiz", converted: false }, stats: { ...DEFAULT_STATS }, fin: emptyFin(),
       inv: {}, body: emptyBody(), law: emptyLaw(), bets: [], bj: null, poker: null, held: null,
-      home: { kind: "kira", tier: 1, rent: RENT, prop: null }, props: [], love: emptyLove(), biz: null, shop: null, rpg: emptyRpg(), story: {}, dice: {},
+      home: { kind: "kira", tier: 1, rent: RENT, prop: null }, props: [], love: emptyLove(), biz: null, shop: null, free: emptyFree(), rpg: emptyRpg(), story: {}, dice: {},
       phone: emptyPhone(START_MIN), cars: [], on: null, licence: { st: 0, at: 0 }, house: emptyHouse(), closet: emptyCloset(look), crew: emptyCrew(), elden: emptyElden(), routine: emptyRoutine(), career: emptyCareer(), school: schoolingOf(""), service: emptyService(),
     },
     npcs: [],
