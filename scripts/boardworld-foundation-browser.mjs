@@ -218,6 +218,39 @@ test('the watch opens from the strip of needs on every page and shows its whole 
   }
 });
 
+test('the longest name and the largest numbers break no page', {timeout:120000}, async () => {
+  for (const [language,width,height] of [['pl',320,536],['tr',390,632],['en',1280,720]]) {
+    const context=await browser.newContext({viewport:{width,height}}), page=await context.newPage(), errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.addInitScript(lang=>localStorage.setItem('tariklab.language',lang),language);
+    try {
+      await page.goto(base,{waitUntil:'networkidle'});
+      const save=await page.evaluate(async()=>{
+        const engine=await import('/games/tc-sim-boardworld/engine.mjs'), store=await import('/games/tc-sim-boardworld/persistence.mjs');
+        await engine.loadExpansionRuntime();
+        const life=engine.createGame({name:'Abdurrahmangazioğullarından Ç.',scenario:'newcomer',seed:49,expansion:true,startingDistrict:'kadikoy',lifePath:'ordinary'});
+        life.cash=987654321; life.bank=998654321; Object.assign(life.player,{health:100,energy:100,hunger:100,stress:100});
+        return store.exportGame(life);
+      });
+      await page.setInputFiles('#import-file',{name:'rich.json',mimeType:'application/json',buffer:Buffer.from(save)});
+      await page.locator('.primary-nav').waitFor();
+      assert.deepEqual(await coveredBoardworldControls(page),[],`${language}/${width}: the strip on top holds`);
+      for (const tab of await boardworldDestinations(page)) {
+        if (tab==='board') continue;
+        await openBoardworldTab(page,tab);
+        const out=await page.evaluate(()=>{
+          const body=document.querySelector('.sheet-body'), edge=body.getBoundingClientRect().right+1;
+          body.querySelectorAll('details').forEach(fold=>{fold.open=true;});
+          // Faces, places and the drawn network scroll in frames of their own.
+          return [...body.querySelectorAll('*')].filter(el=>el.checkVisibility()&&!el.closest('.contact-list, .venues, .network-map, .sr-only')&&el.getBoundingClientRect().right>edge).map(el=>el.className||el.tagName).slice(0,4);
+        });
+        assert.deepEqual(out,[],`${language}/${width}/${tab}: nothing is cut at the side`);
+      }
+      assert.deepEqual(errors,[]);
+    } finally {await context.close();}
+  }
+});
+
 test('every move the engine offers lies on a page of the game, none only in the search', {timeout:180000}, async () => {
   for (const district of ['kadikoy','ankara:mamak']) {
     const {context,page,errors}=await setup({district});

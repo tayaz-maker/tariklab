@@ -107,7 +107,7 @@ export function householdSummary(state, view, language) {
     housing: contract?.tenant === "household" ? {...state.housing, ...contract} : state.housing,
     homeName: home ? localizeEconomyText(home.name, language) : null,
     job: job && {...job, name: [job.roleName && localizeLivingText(job.roleName, language), job.employerName ? localizeLivingText(job.employerName, language) : localizeEconomyText(firm?.name || job.firmId, language)].filter(Boolean).join(" · ")},
-    jobDescription: ({tr:"Vardiya ve iş yeri Dünya bölümünde. Ücret tamamlanan vardiyada bankaya geçer.", en:"Find your shift and workplace in World. Completed shifts pay directly to your bank.", pl:"Zmiana i miejsce pracy znajdują się w Świecie. Ukończone zmiany są opłacane na konto."})[language],
+    jobDescription: ({tr:"Vardiyan ve iş yerin telefonundaki Harita'da. Ücret tamamlanan vardiyada bankaya geçer.", en:"Your shift and workplace are on the Map, on your phone. Completed shifts pay directly to your bank.", pl:"Zmianę i miejsce pracy pokazuje Mapa w telefonie. Ukończone zmiany są opłacane na konto."})[language],
     forecast: view.economy.properties.flatMap(p => [
       ...(p.rentCashFlow && p.leaseDueDay ? [{day:p.leaseDueDay, label:`${rentLabel} · ${localizeEconomyText(p.name, language)}`, amount:p.rentCashFlow - (p.tenancy === "household" ? p.arrears : 0)}] : []),
       ...(p.ownership === "household" && p.mortgageDueDay ? [{day:p.mortgageDueDay, label:`${mortgageLabel} · ${localizeEconomyText(p.name, language)}`, amount:-p.mortgagePayment}] : []),
