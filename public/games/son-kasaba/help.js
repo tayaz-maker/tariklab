@@ -77,6 +77,15 @@ export const HELP_SECTIONS = [
     ],
   },
   {
+    h: ["Telefon", "The phone"],
+    p: [
+      [
+        "Üstteki Telefon'da harita, banka, rehber, araç pazarı, çekiliş, albüm, ay raporu ve manzara var. Araçlar fayda sağlar ama her ay gider yazar; çekiliş uzun vadede kaybettirir.",
+        "The Phone at the top holds the map, bank, contacts, vehicle market, draw, album, month report and the view. Vehicles help but cost money every month; the draw loses money over time.",
+      ],
+    ],
+  },
+  {
     h: ["Sık yapılan hatalar", "Common mistakes"],
     list: [
       [

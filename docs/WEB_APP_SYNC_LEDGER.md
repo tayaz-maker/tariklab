@@ -2984,3 +2984,8 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Limits kept:** no medicine is named, no dose is given, nothing is cured by talking or by paying; nobody dies of anything in this package.
 - **Proof:** `tests/clinic.test.ts`, `tests/years.test.ts`, `tests/watcher.ts` (seventeen kinds of life), `scripts/social-engine/years.mjs`, `scripts/social-engine/lifetimes.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-24 — Son Köy: phone, balanced type, 2026 money
+
+- Web: a phone holds map, bank, contacts, vehicle market, draw, album, month report and view; the Budget, People, Album and Report tabs left the section bar. Fewer text sizes, smaller titles. Money shown at 2026 scale (old saves unchanged), interest 3% a month, village wording replaces municipality.
+- App: no app-only change needed; the game page is shared.

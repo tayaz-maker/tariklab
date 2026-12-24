@@ -13,6 +13,7 @@ import {
 import {
   population,
   endingFor,
+  LIRA,
   youngPopulation,
   indicators,
   economy,
@@ -49,20 +50,19 @@ export const tr = (p) => (reader() === "pl" ? window.tlabPlBody?.translate?.(p[1
 export const number = (n) =>
   Math.round(n).toLocaleString({ tr: "tr-TR", en: "en-GB", pl: "pl-PL" }[reader()] || (language() === "en" ? "en-GB" : "tr-TR"));
 const signed = (n) => `${n > 0 ? "+" : n < 0 ? "−" : "±"}${number(Math.abs(n))}`;
+/** Money is counted in units and written in lira (see LIRA in sim.js). */
+export const lira = (n) => number(n * LIRA);
+const signedLira = (n) => signed(n * LIRA);
 
 export const NAV = [
   ["center", "Köy", "Village", "Wieś"],
   ["agenda", "Talepler", "Requests", "Prośby"],
-  ["budget", "Bütçe", "Budget", "Budżet"],
   ["services", "Hizmetler", "Services", "Usługi"],
   ["business", "İşletmeler", "Businesses", "Firmy"],
   ["population", "Göç", "Migration", "Migracja"],
-  ["people", "İnsanlar", "People", "Ludzie"],
   ["groups", "Gruplar", "Groups", "Grupy"],
   ["investors", "Yatırım", "Investment", "Inwestycje"],
   ["files", "Kurumlar", "Institutions", "Urzędy"],
-  ["history", "Albüm", "Album", "Album"],
-  ["report", "Ay raporu", "Month report", "Raport"],
 ];
 export function navButtons(s) {
   const open = s.events.filter((e) => e.status === "open").length,
@@ -157,7 +157,7 @@ const effects = (e) =>
     .filter(([, v]) => v)
     .map(([k, v]) => {
       const good = v > 0 !== LESS_IS_BETTER.has(k);
-      return `<li class="${good ? "is-good" : "is-bad"}">${h(tr(LABELS[k] || [k, k]))} <b>${signed(v)}${["budget", "debt"].includes(k) ? " TL" : ""}</b></li>`;
+      return `<li class="${good ? "is-good" : "is-bad"}">${h(tr(LABELS[k] || [k, k]))} <b>${["budget", "debt"].includes(k) ? `${signedLira(v)} TL` : signed(v)}</b></li>`;
     })
     .join("")}</ul>`;
 /** Where on the map a piece of work is done. */
@@ -216,7 +216,7 @@ export function capacityCells(s) {
 export function button(s, cmd, label) {
   const a = actionInfo(s, cmd);
   const stretch = !a.reason && a.stretch ? `<span class="stretch">${h(T(`${a.stretch} zorlama`, `${a.stretch} stretch`, `nadgodziny: ${a.stretch}`))}</span>` : "";
-  const price = a.cost ? `${number(a.cost)} TL` : T("bedelsiz", "no cost", "bez kosztów");
+  const price = a.cost ? `${lira(a.cost)} TL` : T("bedelsiz", "no cost", "bez kosztów");
   return `<button type="button" data-command="${h(cmd)}" ${a.reason ? "disabled" : ""} class="act${stretch ? " is-stretching" : ""}"><strong>${h(label || tr(a.label))}</strong><small><span class="act-effort">${h(T(`${a.effort} kapasite`, `${a.effort} capacity`, `${a.effort} pkt pracy`))}</span><span class="act-price">${h(price)}</span>${stretch}${a.reason ? `<em>${h(tr(a.reason))}</em>` : ""}</small></button>`;
 }
 /** One line tying crisis, investment and upkeep together: the maintenance backlog. */
@@ -225,9 +225,9 @@ function backlogLine(s) {
   const move = signed(f.growth);
   const tone = f.risk === "low" ? "" : f.risk === "near" ? "is-invest" : "is-urgent";
   const text = T(
-    `Bakım borcu ${f.backlog}/100. Ay kapanınca ${move}. ${f.cost ? `Aylık ${number(f.cost)} TL tutuyor` : `${BACKLOG_FREE} puana kadar bedelsiz`}; ${BACKLOG_BREAKDOWN} puanda arıza başlar.`,
-    `Maintenance backlog ${f.backlog}/100. ${move} at month close. ${f.cost ? `It costs ${number(f.cost)} TL a month` : `Free up to ${BACKLOG_FREE}`}; breakdowns start at ${BACKLOG_BREAKDOWN}.`,
-    `Zaległości w naprawach ${f.backlog}/100. Na koniec miesiąca ${move}. ${f.cost ? `Kosztują ${number(f.cost)} TL miesięcznie` : `Do ${BACKLOG_FREE} bez kosztów`}; awarie od ${BACKLOG_BREAKDOWN}.`,
+    `Bakım borcu ${f.backlog}/100. Ay kapanınca ${move}. ${f.cost ? `Aylık ${lira(f.cost)} TL tutuyor` : `${BACKLOG_FREE} puana kadar bedelsiz`}; ${BACKLOG_BREAKDOWN} puanda arıza başlar.`,
+    `Maintenance backlog ${f.backlog}/100. ${move} at month close. ${f.cost ? `It costs ${lira(f.cost)} TL a month` : `Free up to ${BACKLOG_FREE}`}; breakdowns start at ${BACKLOG_BREAKDOWN}.`,
+    `Zaległości w naprawach ${f.backlog}/100. Na koniec miesiąca ${move}. ${f.cost ? `Kosztują ${lira(f.cost)} TL miesięcznie` : `Do ${BACKLOG_FREE} bez kosztów`}; awarie od ${BACKLOG_BREAKDOWN}.`,
   );
   const back = f.returning.length
     ? ` <span>${h(T("Bu ay geri dönen yama:", "Patches coming back this month:", "Łaty wracające w tym miesiącu:"))} ${f.returning.map((r) => `${h(tr(LABELS[r.id]))} ${signed(r.amount)}`).join(", ")}</span>`
@@ -266,7 +266,7 @@ function monthPlan(s) {
   };
   return `<section class="month-plan" aria-label="${t("Bu ayın planı", "This month's plan")}"><div class="month-plan__head"><p class="month-plan__cap"><strong>${used}/${max}</strong> ${T("saha kapasitesi", "field capacity", "punktów pracy")}</p>${capacityCells(s)}</div><p class="month-plan__status">${h(status)}</p>${backlogLine(s)}<div class="month-plan__lists"><div><h3 class="is-urgent">${t("Acil", "Urgent")}</h3>${q.urgent.length ? `<ul>${q.urgent.map((x) => row(x, "is-urgent")).join("")}</ul>` : `<p class="empty">${t("Bu ay düşecek dosya ya da çöken altyapı yok.", "Nothing lapses this month and no infrastructure is failing.")}</p>`}</div><div><h3 class="is-invest">${T("Bekleyebilir", "Can wait", "Może poczekać")}</h3>${q.invest.length ? `<ul>${q.invest.map((x) => row(x, "is-invest")).join("")}</ul>` : `<p class="empty">${t("Açık fırsat yok.", "No open opportunity.")}</p>`}</div></div></section>`;
 }
-function civic(s, ids) {
+export function civic(s, ids) {
   return `<div class="town-actions">${CIVIC_ACTIONS.filter((a) => ids.includes(a.id))
     .map(
       (a) =>
@@ -312,7 +312,7 @@ const openWord = (b) => (b.open ? T("Açık", "Open", "Otwarte") : T("Kapalı", 
 const buildingState = (b) =>
   `<span class="stamp ${b.open ? "" : "is-closed"}">${openWord(b)}</span>`;
 const upkeepLine = (d, b) => {
-  const cost = number(d.upkeep * (b.open ? 1 : 0.15));
+  const cost = lira(d.upkeep * (b.open ? 1 : 0.15));
   return T(`Aylık bakım: ${cost} TL`, `Monthly upkeep: ${cost} TL`, `Miesięczne utrzymanie: ${cost} TL`);
 };
 const closedNote = () =>
@@ -345,12 +345,12 @@ function placeCard(s) {
     host = NPCS.find((n) => n.id === HOST_AT[id]),
     here = openRequests(s).filter((e) => placeOf(EVENTS.find((d) => d.id === e.id)) === id),
     offer = INVESTORS.filter((i) => i.building === id && ["offered", "accepted"].includes(s.investors.find((o) => o.id === i.id).status));
-  return `<section class="place" data-place-open="${id}"><div class="card-title"><span class="place-icon">${PLACE_ICONS[id]}</span><h2>${h(tr(d.name))}</h2>${buildingState(b)}</div><p>${h(tr(ROLE_TEXT[d.role]))}</p>${meter(t("Fiziksel durum", "Condition"), b.condition)}<p class="hint">${upkeepLine(d, b)}</p>${buildingActions(s, d, b)}${closedNote()}</section>${host ? personCard(s, host, true) : ""}${here.length ? `<h3>${T("Burada seni bekleyen", "Waiting for you here", "Tu czekają na ciebie")}</h3>${here.map((e) => requestCard(s, e)).join("")}` : ""}${WORK_AT[id] ? `<h3>${t("Doğrudan belediye işleri", "Direct municipal work")}</h3>${civic(s, WORK_AT[id])}` : ""}${offer.length ? `<h3>${T("Buraya göz dikenler", "Who wants this place", "Kto chce to miejsce")}</h3><ul class="plain">${offer.map((i) => `<li><button type="button" class="link" data-screen="investors">${h(tr(i.name))}</button></li>`).join("")}</ul>` : ""}<p><button type="button" data-screen="center">${T("Köye dön", "Back to the village", "Wróć do wsi")}</button></p>`;
+  return `<section class="place" data-place-open="${id}"><div class="card-title"><span class="place-icon">${PLACE_ICONS[id]}</span><h2>${h(tr(d.name))}</h2>${buildingState(b)}</div><p>${h(tr(ROLE_TEXT[d.role]))}</p>${meter(t("Fiziksel durum", "Condition"), b.condition)}<p class="hint">${upkeepLine(d, b)}</p>${buildingActions(s, d, b)}${closedNote()}</section>${host ? personCard(s, host, true) : ""}${here.length ? `<h3>${T("Burada seni bekleyen", "Waiting for you here", "Tu czekają na ciebie")}</h3>${here.map((e) => requestCard(s, e)).join("")}` : ""}${WORK_AT[id] ? `<h3>${t("Doğrudan muhtarlık işleri", "Direct village work")}</h3>${civic(s, WORK_AT[id])}` : ""}${offer.length ? `<h3>${T("Buraya göz dikenler", "Who wants this place", "Kto chce to miejsce")}</h3><ul class="plain">${offer.map((i) => `<li><button type="button" class="link" data-screen="investors">${h(tr(i.name))}</button></li>`).join("")}</ul>` : ""}<p><button type="button" data-screen="center">${T("Köye dön", "Back to the village", "Wróć do wsi")}</button></p>`;
 }
 
 /* ---- people ---- */
 const fact = (name, text) => `<li><span>${h(name)}:</span> <span>${h(text)}</span></li>`;
-function personCard(s, d, short = false) {
+export function personCard(s, d, short = false) {
   const n = npcOf(s, d.id);
   return `<article class="person${n.present ? "" : " is-away"}"><header>${portrait(s, d.id)}<div><h3>${h(tr(d.name))}</h3><p>${n.present ? h(tr(d.goal)) : T("Köyden ayrıldı", "Left the village", "Wyjazd ze wsi")}</p></div></header>${d.voice ? `<p class="npc-voice">${h(tr(d.voice))}</p>` : ""}<div class="pair">${meter(t("Sana güveni", "Trust in you"), n.trust)}${meter(t("Köye bağlılık", "Village loyalty"), n.loyalty)}</div>${
     short
@@ -410,10 +410,11 @@ const INCOME = {
   tourism: ["Turizm", "Tourism"],
   production: ["Üretim", "Production"],
   agriculture: ["Tarım", "Agriculture"],
-  support: ["Belediye desteği", "Municipal support"],
+  support: ["İlçe desteği", "District support"],
   donations: ["Dayanışma bağışları", "Community donations"],
 };
 const COSTS = {
+  vehicles: ["Araç giderleri", "Vehicle running costs"],
   staff: ["Personel", "Staff"],
   maintenance: ["Bina bakımı", "Building maintenance"],
   infrastructure: ["Yol / altyapı", "Roads / infrastructure"],
@@ -430,15 +431,15 @@ function moneyRows(rows, labels, most, tone) {
     .sort((a, b) => b[1] - a[1])
     .map(
       ([k, v]) =>
-        `<div class="money-row is-${tone}"><span>${h(tr(labels[k]))}</span><strong>${number(v)} TL</strong><i style="width:${((v / most) * 100).toFixed(1)}%"></i></div>`,
+        `<div class="money-row is-${tone}"><span>${h(tr(labels[k]))}</span><strong>${lira(v)} TL</strong><i style="width:${((v / most) * 100).toFixed(1)}%"></i></div>`,
     )
     .join("");
 }
-function budget(s) {
+export function budget(s) {
   const e = economy(s),
     left = e.totalIncome - e.totalCosts,
     most = Math.max(1, ...Object.values(e.income), ...Object.values(e.costs));
-  return `<h2>${t("Gelecek ayın hesabı", "Next month's accounts")}</h2><p class="balance ${left < 0 ? "is-bad" : "is-good"}"><strong>${signed(left)} TL</strong> ${left < 0 ? T("Böyle giderse kasa eksiye düşer; açık borca eklenir.", "At this rate the purse runs dry; the gap becomes debt.", "W tym tempie kasa się opróżni; brak przejdzie w dług.") : T("Ay sonunda kasada kalacak.", "Stays in the purse at month end.", "Zostanie w kasie na koniec miesiąca.")}</p><div class="town-grid"><article><h3>${t("Gelir", "Income")} <b>${number(e.totalIncome)} TL</b></h3>${moneyRows(e.income, INCOME, most, "good")}</article><article><h3>${t("Gider", "Costs")} <b>${number(e.totalCosts)} TL</b></h3>${moneyRows(e.costs, COSTS, most, "bad")}</article></div><p class="hint">${t("Tahmin mevcut hizmetlerden hesaplanır. Açık bina bakım gideri sürer. Altı aylık yatırım vergi indirimi işletme gelirini azaltır. Borç faizi aylık %1,2; nakit açığı borca eklenir.", "Forecasts use current services. Open buildings retain maintenance costs. Six months of investor tax relief reduce business income. Debt interest is 1.2% monthly; a cash shortfall becomes debt.")}</p>${civic(s, ["loan", "repay"])}`;
+  return `<h2>${t("Gelecek ayın hesabı", "Next month's accounts")}</h2><p class="balance ${left < 0 ? "is-bad" : "is-good"}"><strong>${signedLira(left)} TL</strong> ${left < 0 ? T("Böyle giderse kasa eksiye düşer; açık borca eklenir.", "At this rate the purse runs dry; the gap becomes debt.", "W tym tempie kasa się opróżni; brak przejdzie w dług.") : T("Ay sonunda kasada kalacak.", "Stays in the purse at month end.", "Zostanie w kasie na koniec miesiąca.")}</p><div class="town-grid"><article><h3>${t("Gelir", "Income")} <b>${lira(e.totalIncome)} TL</b></h3>${moneyRows(e.income, INCOME, most, "good")}</article><article><h3>${t("Gider", "Costs")} <b>${lira(e.totalCosts)} TL</b></h3>${moneyRows(e.costs, COSTS, most, "bad")}</article></div><p class="hint">${t("Tahmin mevcut hizmetlerden hesaplanır. Açık bina bakım gideri sürer. Altı aylık yatırım vergi indirimi işletme gelirini azaltır. Borç faizi aylık %3; nakit açığı borca eklenir.", "Forecasts use current services. Open buildings retain maintenance costs. Six months of investor tax relief reduce business income. Debt interest is 3% monthly; a cash shortfall becomes debt.")}</p>${civic(s, ["loan", "repay"])}`;
 }
 
 /* ---- twenty-four months in one row ---- */
@@ -527,8 +528,8 @@ function finale(s) {
     [t("Yerel kimlik", "Local identity"), `${number(m.localIdentity)}/100`],
     [t("Eşitsizlik", "Inequality"), `${number(m.inequality)}/100`],
     [t("Şirket kontrolü", "Company control"), T(`%${number(m.company)}`, `${number(m.company)}%`, `${number(m.company)}%`)],
-    [t("Bütçe", "Budget"), `${number(s.budget)} TL`],
-    [t("Borç", "Debt"), `${number(s.debt)} TL`],
+    [t("Bütçe", "Budget"), `${lira(s.budget)} TL`],
+    [t("Borç", "Debt"), `${lira(s.debt)} TL`],
   ])}<p>${h(tr(IDENTITIES[s.identity]))}. ${h(tr(stage.label))}.</p><p>${deals.length ? `${T("İmzalanan yatırımlar", "Signed investments", "Podpisane inwestycje")}: ${deals.map((d) => h(tr(d.name))).join(", ")}.` : T("Hiçbir yatırımcıya imza atmadın.", "You signed with no investor.", "Nie podpisano umowy z żadnym inwestorem.")}</p>${gone.length ? `<p>${T("Köyden ayrılanlar", "People who left", "Kto wyjechał")}: ${gone.map((d) => h(tr(d.name))).join(", ")}.</p>` : `<p>${T("Tanıdığın on iki kişinin hepsi hâlâ burada.", "All twelve people you know are still here.", "Wszystkie dwanaście znajomych osób wciąż tu jest.")}</p>`}</article>`;
 }
 function report(s) {
@@ -544,10 +545,10 @@ function report(s) {
   return `${s.ended ? finale(s) : ""}<h2>${h(T(`${r.month}. ay kapandı`, `Month ${r.month} is closed`, `Miesiąc ${r.month} zamknięty`))} <small>${h(monthName(r.month))}</small></h2><p class="month-news">${h(pageNews(page?.h, change))}</p>${facts([
     [t("Nüfus", "Population"), move(r.before.population, r.after.population), signed(change), tone(0, change)],
     [t("Halk güveni", "Public trust"), move(r.before.trust, r.after.trust), "", tone(r.before.trust, r.after.trust)],
-    [money(["Bütçe", "Budget", "Budżet"]), move(r.before.budget, r.after.budget), "", tone(r.before.budget, r.after.budget)],
-    [money(["Borç", "Debt", "Dług"]), move(r.before.debt, r.after.debt), "", tone(r.before.debt, r.after.debt, "bad", "good")],
-    [money(["Gelir", "Income", "Dochody"]), number(r.finance.totalIncome)],
-    [money(["Gider", "Costs", "Koszty"]), number(r.finance.totalCosts)],
+    [money(["Bütçe", "Budget", "Budżet"]), move(r.before.budget * LIRA, r.after.budget * LIRA), "", tone(r.before.budget, r.after.budget)],
+    [money(["Borç", "Debt", "Dług"]), move(r.before.debt * LIRA, r.after.debt * LIRA), "", tone(r.before.debt, r.after.debt, "bad", "good")],
+    [money(["Gelir", "Income", "Dochody"]), lira(r.finance.totalIncome)],
+    [money(["Gider", "Costs", "Koszty"]), lira(r.finance.totalCosts)],
   ])}<h3>${t("Kim kaldı?", "Who stayed?")}</h3><ul class="moves">${r.cohorts
     .map(
       (c) =>
@@ -563,7 +564,7 @@ export function townPanel(s) {
     m = s.metrics;
   const stage = TOWN_STAGES.find((x) => x.id === s.progression.stage);
   if (screen === "center")
-    return `<section class="town-lead"><h2>${t("Bu ay köyde neyi ayakta tutacağız?", "What will we keep standing in the village this month?")}</h2><p class="town-risk">${h(pressureOf(s, i))}</p></section>${monthPlan(s)}<h3>${t("Doğrudan belediye işleri", "Direct municipal work")}</h3>${civic(s, ["road", "water", "support", "festival"])}${trajectory(s)}<h3>${T("Köyün nabzı", "The pulse of the village", "Puls wsi")}</h3><div class="metrics">${[
+    return `<section class="town-lead"><h2>${t("Bu ay köyde neyi ayakta tutacağız?", "What will we keep standing in the village this month?")}</h2><p class="town-risk">${h(pressureOf(s, i))}</p></section>${monthPlan(s)}<h3>${t("Doğrudan muhtarlık işleri", "Direct village work")}</h3>${civic(s, ["road", "water", "support", "festival"])}${trajectory(s)}<h3>${T("Köyün nabzı", "The pulse of the village", "Puls wsi")}</h3><div class="metrics">${[
       ["jobs", i.jobs],
       ["services", i.services],
       ["trust", m.trust],
@@ -654,10 +655,10 @@ function investorCard(s, d) {
     return card(`<p class="hint">${h(T(`${o.acceptedMonth}. ayda imzaladın; artık köyün manzarasında.`, `You signed in month ${o.acceptedMonth}; it is part of the view now.`, `Podpisane w miesiącu ${o.acceptedMonth}; to już część krajobrazu.`))}</p><div class="town-actions">${button(s, `investor:${d.id}:accept`, t("Kabul et", "Accept"))}</div>`);
   const softer = o.negotiated;
   return card(`${d.pitch ? `<p>${h(tr(d.pitch))}</p>` : ""}${facts([
-    [T("Hibe", "Grant", "Dotacja"), `${number(terms.grant)} TL`, "", "good"],
+    [T("Hibe", "Grant", "Dotacja"), `${lira(terms.grant)} TL`, "", "good"],
     [t("İş imkânı", "Jobs"), signed(terms.jobs), "", "good"],
     [t("Şirket kontrolü", "Company control"), signed(terms.control), T(`imzadan sonra %${number(after)}`, `${number(after)}% after signing`, `po podpisie ${number(after)}%`), "bad"],
-    [T("Aylık yük", "Monthly burden", "Miesięczne obciążenie"), `${number(terms.monthlyCommitment)} TL`, "", "bad"],
+    [T("Aylık yük", "Monthly burden", "Miesięczne obciążenie"), `${lira(terms.monthlyCommitment)} TL`, "", "bad"],
   ])}${effects(rest)}<p class="hint">${h(
     T(
       `${tr(place.name)} onarılır ve açılır (durum en az 70). Üç ay sonra çevrede kiralar artar${softer ? "; pazarlık bunu hafifletti" : ""}.`,
@@ -688,12 +689,12 @@ function entry([turkish, english]) {
   const spent = english.match(SPENT);
   if (spent) {
     const cost = Number(spent[2].replace(/\D/g, ""));
-    return `<p>${h(tr([turkish.match(SPENT)?.[1] || spent[1], spent[1]]))}</p>${cost ? `<b class="is-spent">${signed(-cost)} TL</b>` : ""}`;
+    return `<p>${h(tr([turkish.match(SPENT)?.[1] || spent[1], spent[1]]))}</p>${cost ? `<b class="is-spent">${signedLira(-cost)} TL</b>` : ""}`;
   }
   const closed = english.match(CLOSED);
   if (closed) {
     const [income, costs, people] = closed.slice(1).map(Number);
-    return `<p>${h(T(`Ay kapandı. Nüfus ${signed(people)}.`, `Month closed. Population ${signed(people)}.`, `Miesiąc zamknięty. Ludność ${signed(people)}.`))}</p><b class="${income < costs ? "is-spent" : "is-earned"}">${signed(income - costs)} TL</b>`;
+    return `<p>${h(T(`Ay kapandı. Nüfus ${signed(people)}.`, `Month closed. Population ${signed(people)}.`, `Miesiąc zamknięty. Ludność ${signed(people)}.`))}</p><b class="${income < costs ? "is-spent" : "is-earned"}">${signedLira(income - costs)} TL</b>`;
   }
   return `<p>${h(tr([turkish, english]))}</p>`;
 }

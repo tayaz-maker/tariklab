@@ -96,19 +96,19 @@ h2 small {
   color: var(--soft);
 }
 h3 {
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.3;
   color: var(--white);
 }
 h4 {
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 700;
 }
 .hint,
 .effect-preview,
 .empty {
-  font-size: 0.86rem;
+  font-size: 0.875rem;
   line-height: 1.45;
   color: var(--soft);
 }
@@ -200,7 +200,7 @@ input:not([type="range"], [type="radio"]) {
   color: var(--white);
   border: 1px solid var(--edge);
   border-radius: 9px;
-  font-size: 1.15rem;
+  font-size: 1.125rem;
   font-weight: 700;
 }
 
@@ -390,7 +390,7 @@ input:not([type="range"], [type="radio"]) {
   border-radius: 6px;
   background: rgb(11 18 33 / 0.86);
   color: var(--white);
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.35;
   white-space: nowrap;
@@ -468,7 +468,7 @@ input:not([type="range"], [type="radio"]) {
   border-radius: 12px;
   background: #fff;
   color: #101a2c;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.22;
   text-align: left;
@@ -617,7 +617,7 @@ input:not([type="range"], [type="radio"]) {
   background: #0f2b22;
   color: #a6f0c8;
   box-shadow: inset 0 0 0 1px rgb(111 212 157 / 0.45), 0 8px 22px -6px rgb(0 0 0 / 0.7);
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
@@ -701,7 +701,7 @@ input:not([type="range"], [type="radio"]) {
   max-width: 172px;
   padding: 4px 9px 4px 4px;
   gap: 7px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 .village[data-size="small"] .pin-balloon .face {
   width: 30px;
@@ -736,14 +736,14 @@ input:not([type="range"], [type="radio"]) {
 }
 .plate-board strong {
   grid-column: 1 / -1;
-  font-size: calc(196px / var(--long) * 1.42);
+  font-size: calc(160px / var(--long) * 1.42);
   font-weight: 800;
   line-height: 1.02;
   white-space: nowrap;
 }
 .plate-board span {
   white-space: nowrap;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
@@ -754,7 +754,7 @@ input:not([type="range"], [type="radio"]) {
 .plate-board em {
   grid-column: 1 / -1;
   font-style: normal;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   color: var(--lamp);
 }
@@ -781,7 +781,7 @@ input:not([type="range"], [type="radio"]) {
   border-radius: 8px;
   background: rgb(11 18 33 / 0.78);
   color: var(--white);
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 600;
   text-align: center;
   transform: translateX(-50%);
@@ -801,7 +801,7 @@ input:not([type="range"], [type="radio"]) {
   text-shadow: 0 2px 30px rgb(8 14 34 / 0.75), 0 1px 4px rgb(8 14 34 / 0.6);
 }
 .chapter strong {
-  font-size: clamp(3.4rem, 9vw, 8rem);
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
   font-weight: 200;
   line-height: 1;
 }
@@ -836,12 +836,12 @@ input:not([type="range"], [type="radio"]) {
   animation: rise 1.6s ease-out;
 }
 .finale-title p {
-  font-size: 1.3rem;
+  font-size: 1.375rem;
   font-weight: 600;
 }
 .finale-title strong {
   display: block;
-  font-size: clamp(2.6rem, 6.2vw, 6rem);
+  font-size: clamp(2.25rem, 4.4vw, 3.5rem);
   font-weight: 900;
   line-height: 0.95;
   text-wrap: balance;
@@ -899,13 +899,13 @@ input:not([type="range"], [type="radio"]) {
   white-space: nowrap;
 }
 .town-command__identity span {
-  font-size: 1.36rem;
+  font-size: 1.375rem;
   font-weight: 800;
   line-height: 1.1;
   color: var(--white);
 }
 .town-command__identity b {
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.2;
   color: var(--soft);
@@ -928,13 +928,13 @@ input:not([type="range"], [type="radio"]) {
 }
 .town-command__metrics dt {
   white-space: nowrap;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.2;
   color: var(--soft);
 }
 .town-command__metrics dd {
-  font-size: 1.26rem;
+  font-size: 1.125rem;
   font-weight: 300;
   line-height: 1.24;
   color: var(--white);
@@ -948,13 +948,13 @@ input:not([type="range"], [type="radio"]) {
   order: -1;
 }
 .town-command__metrics .is-people dd {
-  font-size: 1.72rem;
+  font-size: 1.5rem;
   font-weight: 800;
   line-height: 1.03;
   color: var(--lamp);
 }
 .town-command__metrics .is-capacity dd {
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   font-weight: 600;
 }
 /* Between a small laptop and a large screen the figures give way before they touch each other. */
@@ -970,17 +970,17 @@ input:not([type="range"], [type="radio"]) {
       padding-inline: 5px;
     }
     .town-command__metrics dd {
-      font-size: 1.12rem;
+      font-size: 1.125rem;
       font-weight: 400;
     }
     .town-command__metrics .is-people dd {
-      font-size: 1.44rem;
+      font-size: 1.375rem;
     }
     .town-command__metrics dd > i {
       display: none;
     }
     .town-command__metrics.is-long dd {
-      font-size: 0.98rem;
+      font-size: 1rem;
     }
     .town-command__identity {
       min-width: 0;
@@ -1035,7 +1035,7 @@ input:not([type="range"], [type="radio"]) {
   border-radius: 9px;
   background: none;
   color: var(--text);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.2;
 }
@@ -1076,7 +1076,7 @@ input:not([type="range"], [type="radio"]) {
 }
 .save-row > :first-child b {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--soft);
 }
@@ -1119,7 +1119,7 @@ input:not([type="range"], [type="radio"]) {
   border-radius: 9px;
   background: none;
   color: var(--soft);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.15;
 }
@@ -1148,7 +1148,7 @@ input:not([type="range"], [type="radio"]) {
   border-radius: 5px;
   background: var(--lamp);
   color: #2b1c05;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 800;
   line-height: 15px;
 }
@@ -1188,7 +1188,7 @@ input:not([type="range"], [type="radio"]) {
   text-align: left;
 }
 .strip-goal small {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.2;
   color: var(--soft);
@@ -1196,7 +1196,7 @@ input:not([type="range"], [type="radio"]) {
 .strip-goal strong {
   max-width: 100%;
   overflow: hidden;
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   font-weight: 800;
   line-height: 1.22;
   color: var(--white);
@@ -1220,7 +1220,7 @@ input:not([type="range"], [type="radio"]) {
 .goal-marks b {
   margin-left: 4px;
   padding-top: 2px;
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--soft);
   font-variant-numeric: tabular-nums;
@@ -1277,7 +1277,7 @@ input:not([type="range"], [type="radio"]) {
   box-shadow: 0 0 0 2px var(--night), 0 0 0 3.5px #fff;
 }
 .strip-row small {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.1;
   text-align: center;
@@ -1340,7 +1340,7 @@ input:not([type="range"], [type="radio"]) {
 #town-advance {
   width: 100%;
   min-height: 54px;
-  font-size: 1.12rem;
+  font-size: 1.125rem;
 }
 #town-advance .short {
   display: none;
@@ -1391,7 +1391,7 @@ input:not([type="range"], [type="radio"]) {
   border-radius: 9px;
   background: rgb(146 227 182 / 0.14);
   color: var(--good);
-  font-size: 0.92rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 .notice.is-bad {
@@ -1435,7 +1435,7 @@ input:not([type="range"], [type="radio"]) {
   border-radius: 10px;
 }
 .act strong {
-  font-size: 0.98rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.25;
   color: var(--white);
@@ -1447,7 +1447,7 @@ input:not([type="range"], [type="radio"]) {
   display: flex;
   flex-wrap: wrap;
   gap: 0 12px;
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--soft);
   font-variant-numeric: tabular-nums;
@@ -1471,7 +1471,7 @@ input:not([type="range"], [type="radio"]) {
   flex-wrap: wrap;
   gap: 1px 13px;
   padding: 6px 2px 0;
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   line-height: 1.4;
 }
 .effects li {
@@ -1527,18 +1527,18 @@ input:not([type="range"], [type="radio"]) {
   align-items: baseline;
 }
 .town-meter > span:first-child {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   color: var(--soft);
 }
 .town-meter strong {
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--white);
   font-variant-numeric: tabular-nums;
 }
 .town-meter em {
   font-style: normal;
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--soft);
 }
@@ -1585,7 +1585,7 @@ input:not([type="range"], [type="radio"]) {
 }
 .facts small {
   display: block;
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--soft);
 }
@@ -1609,7 +1609,7 @@ input:not([type="range"], [type="radio"]) {
   color: var(--soft);
 }
 .month-plan__cap strong {
-  font-size: 1.9rem;
+  font-size: 1.5rem;
   font-weight: 300;
   line-height: 1;
   color: var(--white);
@@ -1624,13 +1624,13 @@ input:not([type="range"], [type="radio"]) {
   border-radius: 2px;
 }
 .month-plan__status {
-  font-size: 0.92rem;
+  font-size: 1rem;
   color: var(--soft);
 }
 .month-plan__backlog {
   display: grid;
   gap: 7px;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   color: var(--soft);
 }
 .month-plan__backlog.is-invest {
@@ -1665,7 +1665,7 @@ input:not([type="range"], [type="radio"]) {
   color: var(--white);
 }
 .plan-item small {
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--soft);
 }
@@ -1683,7 +1683,7 @@ input:not([type="range"], [type="radio"]) {
   margin-top: 6px;
 }
 .town-trajectory strong {
-  font-size: 1.12rem;
+  font-size: 1.125rem;
   color: var(--white);
 }
 .goal-list {
@@ -1707,7 +1707,7 @@ input:not([type="range"], [type="radio"]) {
 }
 .goal-list small {
   margin-left: auto;
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   color: var(--soft);
 }
 
@@ -1741,7 +1741,7 @@ input:not([type="range"], [type="radio"]) {
   border-radius: 14px;
 }
 .request h3 {
-  font-size: 1.24rem;
+  font-size: 1.125rem;
   font-weight: 800;
   line-height: 1.18;
 }
@@ -1749,7 +1749,7 @@ input:not([type="range"], [type="radio"]) {
   display: flex;
   flex-wrap: wrap;
   gap: 0 10px;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   color: var(--soft);
 }
 .asker b {
@@ -1759,7 +1759,7 @@ input:not([type="range"], [type="radio"]) {
 .due {
   display: inline-block;
   margin-top: 3px;
-  font-size: 0.86rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--warn);
 }
@@ -1767,7 +1767,7 @@ input:not([type="range"], [type="radio"]) {
   color: var(--bad);
 }
 .said {
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.5;
   color: var(--text);
 }
@@ -1786,7 +1786,7 @@ input:not([type="range"], [type="radio"]) {
   align-items: center;
 }
 .person header p {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   color: var(--soft);
 }
 .npc-voice {
@@ -1795,7 +1795,7 @@ input:not([type="range"], [type="radio"]) {
 .about {
   display: grid;
   gap: 4px;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   color: var(--soft);
 }
 .about span:first-child {
@@ -1816,7 +1816,7 @@ input:not([type="range"], [type="radio"]) {
 .npc-ai-line {
   order: 9;
   flex-basis: 100%;
-  font-size: 1.02rem;
+  font-size: 1rem;
   color: var(--white);
 }
 
@@ -1862,7 +1862,7 @@ input:not([type="range"], [type="radio"]) {
   border: 1px solid rgb(146 227 182 / 0.45);
   border-radius: 5px;
   color: var(--good);
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 .stamp.is-closed,
@@ -1939,14 +1939,14 @@ input:not([type="range"], [type="radio"]) {
   border-top: 1px solid var(--hair);
 }
 .closed-case {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   color: var(--soft);
 }
 
 /* Money. */
 .balance strong {
   display: block;
-  font-size: 2.3rem;
+  font-size: 1.75rem;
   font-weight: 200;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -2047,7 +2047,7 @@ input:not([type="range"], [type="radio"]) {
   background: #ff8571;
 }
 .month-news {
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   color: var(--white);
 }
 
@@ -2108,10 +2108,10 @@ input:not([type="range"], [type="radio"]) {
   flex-basis: 100%;
 }
 .final-file h2 {
-  font-size: 1.9rem;
+  font-size: 1.5rem;
 }
 .epilogue {
-  font-size: 1.16rem;
+  font-size: 1.125rem;
   line-height: 1.5;
   color: var(--white);
 }
@@ -2187,7 +2187,7 @@ html[lang="pl"] .history-row {
   grid-template-columns: 82px 1fr auto;
 }
 .history-row small {
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   color: var(--soft);
 }
 .history-row b,
@@ -2218,7 +2218,7 @@ html[lang="pl"] .history-row {
 }
 .town-root footer {
   padding: 26px 0 6px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: #a3aec1;
 }
 
@@ -2278,7 +2278,7 @@ html .cl-root .cl-chip.is-bad {
 }
 .opening .front-menu__heading h1 {
   margin: 0;
-  font-size: clamp(3.6rem, 7.6vw, 7.4rem);
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
   line-height: 0.86;
   color: #fff;
 }
@@ -2297,7 +2297,7 @@ html .cl-root .cl-chip.is-bad {
 .opening .front-menu__heading .muted {
   max-width: 30em;
   margin-top: 16px;
-  font-size: 1.12rem;
+  font-size: 1.125rem;
   line-height: 1.45;
   color: var(--text);
 }
@@ -2337,7 +2337,7 @@ html .cl-root .cl-chip.is-bad {
 }
 .opening .slot-card strong {
   padding: 0 5px;
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.25;
   color: var(--white);
   overflow: hidden;
@@ -2346,7 +2346,7 @@ html .cl-root .cl-chip.is-bad {
 }
 .opening .slot-card span {
   padding: 0 5px;
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--soft);
 }
@@ -2358,7 +2358,7 @@ html .cl-root .cl-chip.is-bad {
 .opening .slot-summary {
   min-height: 0;
   margin: 12px 0 0;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--soft);
 }
 .opening .front-menu__actions {
@@ -2396,14 +2396,14 @@ html .cl-root .cl-chip.is-bad {
   border-color: transparent;
   text-align: left;
   background: none;
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 /* What comes next stands first and widest. */
 .opening .front-menu__actions .primary {
   order: -1;
   grid-column: 1 / -1;
   min-height: 60px;
-  font-size: 1.16rem;
+  font-size: 1.125rem;
   font-weight: 800;
   background: linear-gradient(#2a6cc4, var(--sign) 55%, #1a56a5);
 }
@@ -2446,7 +2446,7 @@ html .cl-root .cl-chip.is-bad {
 }
 .setup-shell h1 {
   margin: auto 0 24px;
-  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
+  font-size: clamp(2rem, 3.4vw, 3rem);
   font-weight: 900;
   line-height: 0.95;
   color: #fff;
@@ -2500,7 +2500,7 @@ html .cl-root .cl-chip.is-bad {
   color: var(--white);
 }
 .legacy small {
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   color: var(--soft);
 }
 .setup-summary {
@@ -2523,7 +2523,7 @@ html .cl-root .cl-chip.is-bad {
   width: 100%;
   min-width: 0;
   margin: 0;
-  font-size: 1.08rem;
+  font-size: 1.125rem;
   background: linear-gradient(#2a6cc4, var(--sign) 55%, #1a56a5);
 }
 .opening .setup-actions .primary:disabled {
@@ -2560,10 +2560,10 @@ html .cl-root .cl-chip.is-bad {
   align-items: center;
   min-height: 40px;
   padding-right: 48px;
-  font-size: 1.8rem;
+  font-size: 1.5rem;
 }
 .film-told {
-  font-size: 1.12rem;
+  font-size: 1.125rem;
   font-weight: 600;
   color: var(--white);
 }
@@ -2573,7 +2573,7 @@ html .cl-root .cl-chip.is-bad {
   top: 12px;
   width: 44px;
   padding: 0;
-  font-size: 1.4rem;
+  font-size: 1.375rem;
   line-height: 1;
 }
 .film-picture {
@@ -2655,7 +2655,7 @@ html .cl-root .cl-chip.is-bad {
   .town-command__metrics dd,
   .town-command__metrics .is-people dd,
   .town-command__metrics .is-capacity dd {
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 700;
     line-height: 1.24;
   }
@@ -2664,7 +2664,7 @@ html .cl-root .cl-chip.is-bad {
     display: none;
   }
   .town-command__metrics.is-long dd {
-    font-size: 0.92rem;
+    font-size: 1rem;
   }
   .town-command .tool,
   .town-command .save-menu > summary {
@@ -2680,7 +2680,7 @@ html .cl-root .cl-chip.is-bad {
     padding-inline: 11px;
   }
   .town-command__identity span {
-    font-size: 1.12rem;
+    font-size: 1.125rem;
   }
 }
 /* Tablets and the smallest laptops: the month and the tools above, the four figures in a row below. */
@@ -2800,7 +2800,7 @@ html .cl-root .cl-chip.is-bad {
     font-size: calc(124px / var(--long) * 1.4);
   }
   .plate-board span {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     line-height: 1.2;
   }
   .topbar__tools {
@@ -2817,7 +2817,7 @@ html .cl-root .cl-chip.is-bad {
     min-width: 46px;
     height: 48px;
     min-height: 44px;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     padding: 3px 3px 0;
   }
   .town-command .tool .icon,
@@ -2842,11 +2842,11 @@ html .cl-root .cl-chip.is-bad {
   }
   .town-command__identity span {
     order: 2;
-    font-size: 0.98rem;
+    font-size: 1rem;
     line-height: 1.2;
   }
   .town-command__identity b {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
   .town-command__metrics {
     grid-column: 2 / -1;
@@ -2861,12 +2861,12 @@ html .cl-root .cl-chip.is-bad {
     padding: 0;
   }
   .town-command__metrics dt {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
   .town-command__metrics dd,
   .town-command__metrics .is-people dd,
   .town-command__metrics .is-capacity dd {
-    font-size: 0.98rem;
+    font-size: 1rem;
     font-weight: 700;
     line-height: 1.2;
   }
@@ -2875,7 +2875,7 @@ html .cl-root .cl-chip.is-bad {
     width: max-content;
     max-width: calc(100vw - 150px);
     padding: 6px 12px 3px;
-    font-size: 0.92rem;
+    font-size: 1rem;
     left: 10px;
     transform: none;
   }
@@ -2921,7 +2921,7 @@ html .cl-root .cl-chip.is-bad {
   .town-rail .town-nav.compact-nav button {
     min-height: 50px;
     padding: 4px 2px 0;
-    font-size: 0.74rem;
+    font-size: 0.75rem;
   }
   .town-rail .town-nav button.is-active {
     box-shadow: inset 0 2.5px 0 var(--white);
@@ -3026,7 +3026,7 @@ html .cl-root .cl-chip.is-bad {
     width: auto;
     min-width: 128px;
     min-height: 50px;
-    font-size: 1.02rem;
+    font-size: 1rem;
   }
   .watch-back {
     white-space: nowrap;
@@ -3060,7 +3060,7 @@ html .cl-root .cl-chip.is-bad {
     padding: 10px 18px calc(16px + env(safe-area-inset-bottom));
   }
   .opening .front-menu__heading h1 {
-    font-size: clamp(2.9rem, 16vw, 5rem);
+    font-size: clamp(2.5rem, 13vw, 3.5rem);
   }
   .opening .front-menu__heading .muted {
     margin-top: 8px;
@@ -3074,11 +3074,11 @@ html .cl-root .cl-chip.is-bad {
     padding: 4px 4px 5px;
   }
   .opening .slot-card strong {
-    font-size: 0.86rem;
+    font-size: 0.875rem;
     padding: 0 3px;
   }
   .opening .slot-card span {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     padding: 0 3px;
   }
   /* The plate and the cards already say it. */
@@ -3114,7 +3114,7 @@ html .cl-root .cl-chip.is-bad {
   }
   .setup-shell h1 {
     margin: 0 0 12px;
-    font-size: 2.1rem;
+    font-size: 1.75rem;
   }
   .setup-shell fieldset {
     margin-top: 12px;
@@ -3125,7 +3125,7 @@ html .cl-root .cl-chip.is-bad {
   }
   .setup-summary {
     margin-top: 10px;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
   }
   .opening .setup-actions {
     margin-top: 12px;
@@ -3142,7 +3142,7 @@ html .cl-root .cl-chip.is-bad {
     grid-row: auto;
   }
   .film h2 {
-    font-size: 1.35rem;
+    font-size: 1.375rem;
   }
   .film-picture img,
   .film-picture canvas {
@@ -3173,18 +3173,18 @@ html .cl-root .cl-chip.is-bad {
   }
   .town-command__metrics dt,
   .town-command__identity b {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
   }
   .town-command__identity span,
   .town-command__metrics dd,
   .town-command__metrics .is-people dd,
   .town-command__metrics .is-capacity dd {
-    font-size: 0.9rem;
+    font-size: 0.875rem;
   }
   .town-command__metrics.is-long dd,
   .town-command__metrics.is-long .is-people dd,
   .town-command__metrics.is-long .is-capacity dd {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     line-height: 1.42;
   }
   .plate-board {
@@ -3252,13 +3252,13 @@ html .cl-root .cl-chip.is-bad {
   }
   .town-command__metrics dt,
   .town-command__identity b {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
   }
   .town-command__identity span,
   .town-command__metrics dd,
   .town-command__metrics .is-people dd,
   .town-command__metrics .is-capacity dd {
-    font-size: 0.94rem;
+    font-size: 1rem;
     font-weight: 700;
     line-height: 1.2;
   }
@@ -3328,7 +3328,7 @@ html .cl-root .cl-chip.is-bad {
     width: auto;
     height: auto;
     clip-path: none;
-    font-size: 0.74rem;
+    font-size: 0.75rem;
   }
   .town-root .town-desk,
   .town-root[data-sheet] .town-desk {
@@ -3360,14 +3360,14 @@ html .cl-root .cl-chip.is-bad {
     font-size: 1rem;
   }
   h2 {
-    font-size: 1.2rem;
+    font-size: 1.125rem;
   }
   .village-caption {
     left: calc(var(--out) + 4px);
     bottom: 64px;
     max-width: 50vw;
     transform: none;
-    font-size: 0.88rem;
+    font-size: 0.875rem;
   }
   .chapter {
     top: 60px;
@@ -3379,7 +3379,7 @@ html .cl-root .cl-chip.is-bad {
     max-width: 52vw;
   }
   .finale-title strong {
-    font-size: 2rem;
+    font-size: 1.75rem;
   }
   .opening .front-menu,
   .setup-shell {
@@ -3401,11 +3401,11 @@ html .cl-root .cl-chip.is-bad {
     margin-top: 0;
   }
   .opening .front-menu__heading h1 {
-    font-size: 2.7rem;
+    font-size: 2.25rem;
   }
   .opening .front-menu__heading .muted {
     margin-top: 6px;
-    font-size: 0.92rem;
+    font-size: 1rem;
   }
   .opening .slot-picker {
     margin-top: 10px;
@@ -3422,7 +3422,7 @@ html .cl-root .cl-chip.is-bad {
   }
   .setup-shell h1 {
     margin: 0 0 8px;
-    font-size: 1.7rem;
+    font-size: 1.5rem;
   }
   /* The way on stays in sight while the choices are read. */
   .opening .setup-actions {
@@ -3452,14 +3452,14 @@ html .cl-root .cl-chip.is-bad {
     gap: 7px;
   }
   .setup-shell .legacy strong {
-    font-size: 0.92rem;
+    font-size: 1rem;
   }
   .setup-shell .legacy small {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
   }
   .setup-summary {
     margin: 8px 0 0;
-    font-size: 0.84rem;
+    font-size: 0.875rem;
   }
   .opening .plate {
     left: auto;
@@ -3478,3 +3478,36 @@ html .cl-root .cl-chip.is-bad {
     display: none;
   }
 }
+
+/* Figures never run into each other, and the phone's picture is the size of its neighbours. */
+.town-command__metrics > div + div { margin-left: 6px; }
+.town-command .tool.is-phone svg { width: 21px; height: 21px; }
+/* What changed drops below the header instead of covering its labels. */
+body[data-game="son-kasaba"] .cl-chip { translate: -50% 46px; }
+
+/* ---- the muhtar's phone ---- */
+.town-phone:empty { display: none; }
+.town-phone { position: fixed; inset: 0; z-index: 60; pointer-events: auto; display: grid; place-items: center; padding: 12px; background: rgb(4 8 18 / 0.55); }
+.phone { display: flex; flex-direction: column; width: min(380px, 100%); height: min(720px, 100%); overflow: hidden; border: 6px solid #05070d; border-radius: 34px; background: #111a2e; color: #f4efe3; box-shadow: 0 24px 60px rgb(0 0 0 / 0.55); }
+.phone > header { display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; gap: 6px; padding: 10px 10px 8px; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+.phone > header h2 { margin: 0; overflow: hidden; font-size: 1rem; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.phone > header button { min-height: 40px; padding: 4px 8px; font-size: 0.8125rem; }
+.phone-screen { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 14px 12px calc(16px + env(safe-area-inset-bottom)); }
+.phone-screen h2 { margin-top: 0; font-size: 1rem; }
+.phone-screen .town-grid { grid-template-columns: 1fr; }
+.phone-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px; }
+.phone-app { display: grid; justify-items: center; gap: 6px; min-height: 84px; padding: 6px 2px; border: 0; background: none; color: inherit; font-size: 0.8125rem; }
+.phone-app i { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: #24406e; }
+.phone-app svg { width: 28px; height: 28px; }
+.phone-app.is-bank i { background: #1f6b4f; }
+.phone-app.is-contacts i { background: #7a4a21; }
+.phone-app.is-market i { background: #7b2f3a; }
+.phone-app.is-luck i { background: #5b3b86; }
+.phone-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.phone-list button { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; width: 100%; min-height: 48px; text-align: left; }
+.phone-list svg { width: 22px; height: 22px; }
+.phone-account { display: grid; gap: 4px; margin: 0 0 14px; }
+.phone-account div { display: flex; justify-content: space-between; gap: 8px; }
+.phone-account dd { margin: 0; font-weight: 700; }
+.phone-card { margin-bottom: 12px; }
+@media (max-width: 820px) { .town-phone { padding: 0; } .phone { width: 100%; height: 100%; border: 0; border-radius: 0; } }

@@ -7854,15 +7854,15 @@
     },
     {
       "path": "public/games/son-kasaba/app.js",
-      "sha256": "dba8f86a41770a2607df9c3da68d806f1856b13954a35bd03991b45f8380502b"
+      "sha256": "bc29e0c4c77ec4d8103ca54e2dbe23c81dabda78edff278c14786e2892822a5b"
     },
     {
       "path": "public/games/son-kasaba/content.js",
-      "sha256": "ce6a5f9f53dce19b2d08ca758372fbb2111e06a7f110e5ad32068926974ae69e"
+      "sha256": "23efe199b8d7aa25f7901a2c6bba1afa5f183bc7587962a1da5297a5fe693b79"
     },
     {
       "path": "public/games/son-kasaba/data.js",
-      "sha256": "e2cea8021e00d8f2f03ff4d24e6bdc954ec37f0854f2ce98276176717fb70801"
+      "sha256": "5f603908b2246ee23144fb046743ead77a2a91b76932a83fc9dadbf4899467ae"
     },
     {
       "path": "public/games/son-kasaba/favicon.svg",
@@ -7870,23 +7870,23 @@
     },
     {
       "path": "public/games/son-kasaba/help.js",
-      "sha256": "edece702e8714f4f4edcf7b3d80019d1cf69e556043fbecee3239fc2f8aad2fd"
+      "sha256": "3b9521041b7e5d0cdce602a06b873b9b9ba13e57b69b400ac9d39e2d69c17bce"
     },
     {
       "path": "public/games/son-kasaba/index.html",
-      "sha256": "56343c66d8220c8afd98414062ed8dac391e0d3193596223c31302e7c5108a20"
+      "sha256": "4c331314cd77efbf25be0ba9096c59a711b3a39abeea69bda3b7e8d290f8d003"
     },
     {
       "path": "public/games/son-kasaba/presentation.js",
-      "sha256": "575407f242ecf3bc863822d8154d00e72dcde397dc8c4ba2fe6d86902a82226b"
+      "sha256": "0631fd837aff75260c53189db7a02b2ffa8441148b3ed830b9dbd4dd3df202b5"
     },
     {
       "path": "public/games/son-kasaba/sim.js",
-      "sha256": "a42024b60c4dc383059ab98a0ce5f01b142b0b9a0b076132c8092b2c3335a01f"
+      "sha256": "b11c07894b8cd7bb5273c0ec3ecacdbd5faca6fb6b2f4cd151a9095964fb110f"
     },
     {
       "path": "public/games/son-kasaba/style.css",
-      "sha256": "f3cdb874a38b8d30bf04dd701e09dcce9f2858bd0da2c23fb25cad7d8afcac9b"
+      "sha256": "009eee299a34f573b6dbbb4e9de55b88b1c0ad9ebca9e844ee636e5e46783ffb"
     },
     {
       "path": "public/games/tc-sim/assets/map/quarter-edge.prompt.txt",

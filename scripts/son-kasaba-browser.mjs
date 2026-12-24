@@ -137,7 +137,8 @@ async function villageBrowser(page, surface, read, lang) {
 /** Leafing back shows the village of that month and changes nothing. */
 async function albumBrowser(surface, read) {
   const saved = await read();
-  await surface.locator('.town-nav [data-screen="history"]').click();
+  await surface.locator("#phone-open").click();
+  await surface.locator('.phone-app[data-screen="history"]').click();
   const slide = (value) =>
     surface.locator("#album-month").evaluate((slider, v) => {
       slider.value = String(v);
@@ -295,9 +296,9 @@ async function worldBrowser(page, out) {
     await tab.locator("#town-advance").click();
     await settled(tab, 2, "morning");
     // Whoever plays with the keyboard stays where they were, although the page is written anew.
-    await tab.locator('.town-nav [data-screen="budget"]').focus();
+    await tab.locator('.town-nav [data-screen="services"]').focus();
     await tab.keyboard.press("Enter");
-    assert.equal(await tab.evaluate(() => document.activeElement?.dataset.screen), "budget");
+    assert.equal(await tab.evaluate(() => document.activeElement?.dataset.screen), "services");
     // The menu comes without loading the page again, and the way back leads to the same month.
     await tab.evaluate(() => (globalThis.samePage = true));
     await tab.locator("#town-menu").click();
@@ -364,10 +365,13 @@ export async function townBrowser(page, surface, id, lang, out) {
   assert.equal((await read()).month, 3);
   assert.equal((await read()).pending.length, 0);
   assert.equal((await read()).openCases.filter((c) => c.id === "event-road").length, 1);
-  await surface.locator('[data-screen="people"]').click();
+  // The village's people are in the phone's contacts.
+  await surface.locator("#phone-open").click();
+  await surface.locator('.phone-app[data-app="contacts"]').click();
   await page.waitForTimeout(180);
-  await surface.locator('[data-command="talk:cem"]').click();
+  await surface.locator('.phone [data-command="talk:cem"]').click();
   assert.ok((await read()).npcs.find((n) => n.id === "cem").memory.length);
+  await surface.locator("[data-phone-close]").click();
   await surface.locator('[data-screen="groups"]').click();
   await page.waitForTimeout(180);
   await surface.locator('[data-command="coalition:workers:green"]').click();

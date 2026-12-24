@@ -21,7 +21,7 @@ export const TOWN_STAGES = [
   { id: "emergency", label: ["Acil muhtarlık", "Emergency village office"], institutions: ["council"] },
   {
     id: "municipal",
-    label: ["İşleyen köy idaresi", "Working village municipality"],
+    label: ["İşleyen köy idaresi", "Working village office"],
     institutions: ["council", "service-board", "market-desk"],
   },
   {
@@ -114,7 +114,7 @@ export function investorTerms(s, id) {
     ),
     trustCost: Math.min(8, Math.max(0, count - 1) + (conflict ? 3 : 0) + (aligned ? 0 : 2)),
     identityCost: Math.min(8, Math.max(0, count - 2) + (aligned ? 0 : 2)),
-    monthlyCommitment: 900 + count * 300 + (conflict ? 600 : 0),
+    monthlyCommitment: 1100 + count * 300 + (conflict ? 600 : 0),
     conflict,
     aligned,
     benefitFactor,
@@ -330,6 +330,13 @@ export function validateTown(s) {
     )
       return false;
   }
+  if (
+    s.vehicles !== undefined &&
+    (!Array.isArray(s.vehicles) ||
+      new Set(s.vehicles).size !== s.vehicles.length ||
+      s.vehicles.some((id) => !VEHICLES.some((v) => v.id === id)))
+  )
+    return false;
   for (const [key, defs] of [
     ["buildings", BUILDINGS],
     ["cohorts", COHORTS],
@@ -715,6 +722,9 @@ export const RESERVE_BONUS = 2;
 export const MAINTENANCE_START = 15;
 export const BACKLOG_BREAKDOWN = 40;
 export const BACKLOG_CRITICAL = 70;
+/** One unit of the books is ten lira on screen, at 2026 prices. The rules and the
+ *  saved games keep counting in units, so old saves need no conversion. */
+export const LIRA = 10;
 export const BACKLOG_COST = 80;
 /** Crews absorb a small backlog; above the free band every point costs every month. */
 export const BACKLOG_FREE = 20;
@@ -852,17 +862,41 @@ export const CIVIC_ACTIONS = [
   },
   {
     id: "loan",
-    label: ["30.000 TL acil borç al", "Borrow 30,000 TL"],
+    label: ["300.000 TL acil borç al", "Borrow 300,000 TL"],
     cost: 0,
     effects: { budget: 30000, debt: 33000 },
   },
   {
     id: "repay",
-    label: ["10.000 TL borç öde", "Repay 10,000 TL"],
+    label: ["100.000 TL borç öde", "Repay 100,000 TL"],
     cost: 10000,
     effects: { debt: -10000 },
   },
 ];
+/* ---- the phone: the village's vehicles and the draw ---- */
+/** Second-hand vehicles, priced in units (see LIRA). Each pays for its own fuel and care. */
+export const VEHICLES = [
+  { id: "tractor", name: ["Köy traktörü", "Village tractor", "Ciągnik wiejski"], price: 95000, upkeep: 900, effects: { agriculture: 8, road: 2 } },
+  { id: "pickup", name: ["Kar bıçaklı kamyonet", "Snow-plough pickup", "Pickup z pługiem"], price: 90000, upkeep: 800, effects: { road: 8 } },
+  { id: "tanker", name: ["Su tankeri", "Water tanker", "Beczkowóz"], price: 85000, upkeep: 700, effects: { water: 8 } },
+  { id: "minibus", name: ["Servis minibüsü", "Shuttle minibus", "Bus dowozowy"], price: 150000, upkeep: 1600, effects: { social: 8, jobs: 4 } },
+];
+/** What the second-hand market pays back. */
+export const RESALE = 0.7;
+/** One ticket a month: most months nothing comes back, and the village talks. */
+export const TICKET = { cost: 500, trust: -2, prizes: [[1, 20000], [15, 1500]] };
+const owned = (s) => s.vehicles || [];
+/** The draw is fixed by village and month, so reloading a save cannot change it. */
+export function ticketPrize(s) {
+  let n = 2166136261;
+  for (const c of `${s.name}|${s.month}|${s.meta?.createdAt || ""}`) n = Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0;
+  let roll = n % 100;
+  for (const [chance, prize] of TICKET.prizes) {
+    if (roll < chance) return prize;
+    roll -= chance;
+  }
+  return 0;
+}
 export function actionInfo(s, command) {
   const [kind, id, choice] = command.split(":");
   let cost = 0,
@@ -889,7 +923,7 @@ export function actionInfo(s, command) {
       )
         no("Bu alanda ek iyileştirme gerekmiyor", "No further improvement needed here");
       if (id === "loan" && s.debt >= 200000) no("Borç sınırına ulaştın", "Debt limit reached");
-      if (id === "repay" && s.debt < 10000) no("Borç 10.000 TL altında", "Debt below 10,000 TL");
+      if (id === "repay" && s.debt < 10000) no("Borç 100.000 TL altında", "Debt below 100,000 TL");
     }
   } else if (kind === "patch") {
     const p = PATCHES[id],
@@ -971,6 +1005,24 @@ export function actionInfo(s, command) {
       );
     if (s.coalitions.some((c) => c.key === key && c.until >= s.month))
       no("Koalisyon hâlâ çalışıyor", "Coalition is still active");
+  } else if (kind === "buy" || kind === "sell") {
+    const v = VEHICLES.find((v) => v.id === id);
+    key = `vehicle:${id}`;
+    effort = 1;
+    if (!v) no("Geçersiz karar", "Invalid decision");
+    else if (kind === "buy") {
+      cost = v.price;
+      label = [`${v.name[0]} alındı`, `${v.name[1]} bought`];
+      if (owned(s).includes(id)) no("Bu araç zaten köyde", "The village already has it");
+    } else {
+      label = [`${v.name[0]} satıldı`, `${v.name[1]} sold`];
+      if (!owned(s).includes(id)) no("Köyde böyle bir araç yok", "The village has no such vehicle");
+    }
+  } else if (kind === "ticket") {
+    key = "ticket";
+    effort = 1;
+    cost = TICKET.cost;
+    label = ["Çekiliş bileti", "Draw ticket"];
   } else no("Geçersiz karar", "Invalid decision");
   if (s.used.includes(key)) no("Bu dosya bu ay işlendi", "This file was handled this month");
   if ((s.capacityUsed || 0) + effort > capacityLimit(s)) no("Bu iş için ayın kalan saha kapasitesi yetmiyor", "Not enough field capacity remains this month");
@@ -1097,8 +1149,8 @@ export function applyTownAction(s, command) {
       });
       addHistory(
         s,
-        `Sözleşme aylık ${terms.monthlyCommitment.toLocaleString("tr-TR")} TL hizmet ve arazi yükümlülüğü getirdi${terms.conflict ? "; mevcut yatırımla çıkar çatışması doğdu" : ""}.`,
-        `The contract added a monthly service and land commitment of ${terms.monthlyCommitment.toLocaleString("en-GB")} TL${terms.conflict ? "; it conflicts with an existing investment" : ""}.`,
+        `Sözleşme aylık ${(terms.monthlyCommitment * LIRA).toLocaleString("tr-TR")} TL hizmet ve arazi yükümlülüğü getirdi${terms.conflict ? "; mevcut yatırımla çıkar çatışması doğdu" : ""}.`,
+        `The contract added a monthly service and land commitment of ${(terms.monthlyCommitment * LIRA).toLocaleString("en-GB")} TL${terms.conflict ? "; it conflicts with an existing investment" : ""}.`,
         "investor",
       );
       remember(s, "workers", "Yeni yatırım iş açtı.", "New investment opened jobs.", 8);
@@ -1127,6 +1179,26 @@ export function applyTownAction(s, command) {
     if (peer?.present) peer.trust = clamp(peer.trust + 1);
     effect(s, { trust: 1 });
     s.flags.followsTownAgenda = true;
+  }
+  if (a.kind === "buy" || a.kind === "sell") {
+    const v = VEHICLES.find((v) => v.id === a.id),
+      sign = a.kind === "buy" ? 1 : -1;
+    s.vehicles = sign > 0 ? [...owned(s), v.id] : owned(s).filter((x) => x !== v.id);
+    effect(s, Object.fromEntries(Object.entries(v.effects).map(([k, n]) => [k, n * sign])));
+    if (sign < 0) {
+      const back = Math.round(v.price * RESALE);
+      effect(s, { budget: back });
+      addHistory(s, `${v.name[0]} ikinci el satıldı.`, `${v.name[1]} was sold second-hand.`);
+    }
+  }
+  if (a.kind === "ticket") {
+    const prize = ticketPrize(s);
+    effect(s, { budget: prize, trust: TICKET.trust });
+    addHistory(
+      s,
+      prize ? "Çekilişten ikramiye çıktı. Kahve yine de köy parasıyla oynamanı konuştu." : "Bilet boş çıktı. Kahve köy parasıyla şans denemeni konuştu.",
+      prize ? "The ticket won. The coffeehouse still talked about you gambling village money." : "The ticket lost. The coffeehouse talked about you gambling village money.",
+    );
   }
   if (a.kind === "coalition") {
     s.coalitions = s.coalitions.filter((c) => c.until >= s.month);
@@ -1178,11 +1250,11 @@ export function economy(s) {
         (m.water / 100) *
         (1 - m.pollution / 150),
     ),
-    support: 9000,
+    support: 14200,
     donations: Math.round(Math.max(0, m.localIdentity - 55) * Math.max(0, m.trust - 40) * 2),
   };
   const costs = {
-    staff: 3500,
+    staff: 8000,
     maintenance: Math.round(
       modifiers.upkeepFactor *
         sum(
@@ -1191,13 +1263,14 @@ export function economy(s) {
     ),
     infrastructure: Math.round((1500 + (100 - m.road) * 15) * modifiers.upkeepFactor),
     energy: Math.round(1800 + (100 - m.energy) * 12),
-    interest: Math.ceil(s.debt * 0.012),
+    vehicles: VEHICLES.filter((v) => owned(s).includes(v.id)).reduce((n, v) => n + v.upkeep, 0),
+    interest: Math.ceil(s.debt * 0.03),
     backlog: backlogCost(s.maintenance?.backlog ?? MAINTENANCE_START),
     health: Math.round(i.health * 18),
     education: Math.round(i.school * 16),
     commitments: s.investors
       .filter((offer) => offer.status === "accepted")
-      .reduce((total, offer, index) => total + 900 + index * 300, 0),
+      .reduce((total, offer, index) => total + 1100 + index * 300, 0),
   };
   return {
     income,
@@ -1239,8 +1312,8 @@ export function endingFor(s) {
         `Company control ${Math.round(m.company)}%; inequality ${Math.round(m.inequality)}/100.`,
       ],
       [
-        `Yerel kimlik ${Math.round(m.localIdentity)}/100; bütçe ${Math.round(s.budget)} TL; borç ${Math.round(s.debt)} TL.`,
-        `Local identity ${Math.round(m.localIdentity)}/100; budget ${Math.round(s.budget)} TL; debt ${Math.round(s.debt)} TL.`,
+        `Yerel kimlik ${Math.round(m.localIdentity)}/100; bütçe ${Math.round(s.budget) * LIRA} TL; borç ${Math.round(s.debt) * LIRA} TL.`,
+        `Local identity ${Math.round(m.localIdentity)}/100; budget ${Math.round(s.budget) * LIRA} TL; debt ${Math.round(s.debt) * LIRA} TL.`,
       ],
       [
         `${s.investors.filter((x) => x.status === "accepted").length} yatırım imzalandı; ${s.npcs.filter((x) => !x.present).length} önemli kişi ayrıldı; yönetim katmanı ${stage[0]}.`,
@@ -1565,7 +1638,7 @@ export function triage(s) {
       reason:
         f.risk === "near"
           ? [`Bakım borcu ${f.backlog}; ${BACKLOG_BREAKDOWN}'ta arıza başlar`, `Backlog ${f.backlog}; breakdowns start at ${BACKLOG_BREAKDOWN}`]
-          : [`Bakım borcu ${f.backlog}: arıza riski, aylık ${f.cost} TL`, `Backlog ${f.backlog}: breakdown risk, ${f.cost} TL a month`],
+          : [`Bakım borcu ${f.backlog}: arıza riski, aylık ${f.cost * LIRA} TL`, `Backlog ${f.backlog}: breakdown risk, ${f.cost * LIRA} TL a month`],
     });
   // Anything already handled this month is not a suggestion any more.
   const open = (x) => !s.used.includes(x.kind === "event" ? `event:${x.id}` : x.kind === "building" ? `building:${x.id}` : x.kind === "investor" ? `investor:${x.id}` : `civic:${x.id}`);

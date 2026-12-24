@@ -86,7 +86,7 @@ An action validates its subject, current month, capacity and cash before applyin
 - What an offer shows is what the signature does: the panel and the action read the same `signingEffects()`.
 - Investors pay one diminishing grant in exchange for persistent control, monthly service/land commitments and sector changes. Later signatures yield fewer jobs, add local-trust pressure, and conflicting portfolios add further control pressure. Their six-month tax concession lowers business revenue; later rents and inequality enter through saved follow-up files.
 - Every group has a different priority. Influence weights contribute to public trust. A temporary coalition reduces building wear and expires after three months.
-- Unpaid municipal costs become debt. Debt interest is 1.2% monthly. Emergency borrowing has a 10% principal premium and a 200,000 TL eligibility ceiling.
+- Unpaid municipal costs become debt. Debt interest is 3% monthly. Emergency borrowing has a 10% principal premium and a 200,000 TL eligibility ceiling.
 - A closed building keeps 15% preservation costs and produces no direct service or income.
 - Population is the sum of eight separate cohorts; nobody is counted twice. Per-cohort monthly net migration is bounded to −5% departures / +1.5% arrivals before integer rounding.
 
@@ -107,3 +107,11 @@ TR/EN prose is stored as pairs; changing language does not advance the clock, sp
 ## Verification
 
 `scripts/son-koy-manzara.test.mjs` covers the ground plan, the album, old and damaged saves, month news, requests and voices, the film's plan, the encoder's checksum, offers against their effects, the triangle budget of the 3D village, the still camera, and that every sentence of the game has its Polish. `scripts/son-kasaba.test.mjs` covers economy, action safety, causal chains, investors, people, coalitions, delayed outcomes, seven final fixtures, corruption and 100 varied 24-month campaigns. `scripts/son-kasaba-browser.mjs` uses real buttons for purchases, negotiation, follow-ups, reload, save and a full campaign in both languages; it also reads the painted village, opens doors from the map, leafs through the album, opens the 3D village where the machine can draw it, takes the card away in the middle of the game, and decodes the finished GIF with the browser's own decoder. The canonical CI also measures every live route across mobile, short landscape, tablet and desktop viewports.
+
+## Phone, money scale and vehicles (2026-12-24)
+
+- `public/games/son-kasaba/phone.js` draws the phone: map, bank, contacts, vehicle market, draw, album, month report, view. It only shows state and uses the desk's commands. Which app is open is not saved.
+- The books still count in the same units; one unit is shown as `LIRA` (10) lira, so saves made before this change keep their value and need no migration.
+- Debt interest is 3% a month (policy rate 36% a year, December 2026). Staff 80,000 TL and district support 142,000 TL a month.
+- Vehicles (`s.vehicles`, optional) carry a monthly running cost; selling returns 70% and removes the benefit.
+- The draw is one ticket a month, fixed by village and month, with a negative expected return and a loss of trust. Game money only.
