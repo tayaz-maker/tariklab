@@ -3184,3 +3184,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Also:** the check of TC SIM on the live site ran into its limit of fifteen minutes because it visited two addresses one after the other; now each has its own job.
 - **Proof:** `scripts/amhane-pack.test.mjs`, `src/games/addicted/test/amhane.js` and `amhane.py`, `src/game/amhane.test.ts`, `scripts/racon-amhane.test.mjs`.
 - Native follow-up: yes, where the app has these games.
+
+## 2026-12-25 — SOCIAL ENGINE: a life may end at any age, a watch, and twelve names (package E1)
+
+- **What:** nobody has to be old to die, and nearly nobody dies unannounced. Under it lies the country's own life table; on it how one lives. Thirty-two things a life can end of, each out of a system that was there: most show themselves first, ask, and ask again; then there is one last chance with its odds written beside every way out of it. Days that are being let go by stop for it. An end is read, sealed and not undone, and a child goes on or a new life begins. Neighbours, partners, parents and rivals go by the same rules. On the wrist a watch that works everything out from the state of the body, warns without a diagnosis, rings 112 when nobody answers, and is a witness when it should not be. Twelve places with a name of their own on the ground, on the map and in people's mouths; and four infections instead of one word for them.
+- **Where:** the corner at the foot of the screen (key B); the page of whatever comes up; Mola › Ömür; the last page; Sahaf Pasajı (Saatçi Nubar), Köşe Han (a closed envelope), nine new counters; four new paragraphs on the help page.
+- **Limits kept:** nobody ends their own life and nothing hints at it; no child is ever in danger; nothing says how much, how or where of any substance, nor how a wound is made: only what to do next. Amhane: everybody is of age and there because they want to be, and the door closes before the scene.
+- **Stored:** one new key, `tariklab.social-engine.bitti` (which lives have ended); no save is deleted. `player.omur`, `player.saat`, `player.bulas` are new and are filled in for an older life, which is let be for a fortnight.
+- **Unchanged:** the look, the save version (11), every old address.
+- **Proof:** `tests/fate.test.ts`, `tests/saat.test.ts`, `tests/bulas.test.ts`, `tests/semt.test.ts`, `tests/omur.ts`, `scripts/social-engine/fate.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.

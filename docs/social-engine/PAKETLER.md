@@ -594,9 +594,13 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 **Sıra [Karar] (sahibinin sözü, 24 Aralık 2026):** elde olan D7c bitirilip yayınlandı; sonra **E1 → D7c'nin eklenen satırları → D7d → D8a → D8b → D9 → D10 → W1**. "Bunlar eksiksiz tamamsa diğer semtlere, şehirlere ve ilerlemelere
 devam edebiliriz." D10 kapısı kapanmadan W1 başlamaz.
 
+**Yapıldı, canlıda (25 Aralık 2026, PR #545).** Aşağıda sahibinin sözü olduğu gibi durur; nasıl yapıldığı ve yaparken verilen kararlar her bölümün altındadır. Kodun notları HANDOFF.md "E1" bölümünde, sayılar BALANCE.md "Ömür" bölümünde.
+
+**Sonuç (E1):** 594 sınamanın hepsi geçti; üç tarayıcıda 942 bakışta sorun yok; en geniş harfle en kötü üç hayatta 4340 bakışta sorun yok; 312 izlenen hayatta kaçan haber yok. Dört yolun ömrü (200'er tohum): dikkatli 87,4, sıradan 77,8, bağımlı 49,1, suçlu 46,9; ülkenin ortalaması 79,9.
+
 ### E1-A Ölmek için yaşlanmak gerekmez
 
-**Bugün:** `heir.ts: lastOdds` 74 yaşından önce 0'dır; yalnız aşırı doz (`vice.ts`) ve bıçak (`fight.ts`) öldürür. **[Karar]** Bu değişir:
+**Önce:** `heir.ts: lastOdds` 74 yaşından önce 0'dı; yalnız aşırı doz (`vice.ts`) ve bıçak (`fight.ts`) öldürüyordu. **[Karar]** Değişen:
 
 1. Kimse 74'ü görecek diye bir kural kalmaz. Kendine bakan, dikkatli yaşayan genelde uzun yaşar; bakmayan erken ölebilir; nadiren iyi bakan da ölür.
 2. Yaşa bağlı temel risk **TÜİK Hayat Tabloları**'ndan bakılır ve kaynağıyla yazılır; akıldan sayı yazılmaz. Üstüne oyuncunun hâli eklenir: sağlık, uzun hastalık, sigara, içki, madde, kilo, uyku, uzun mutsuzluk, ağır iş, borç, husumet.
@@ -617,6 +621,21 @@ devam edebiliriz." D10 kapısı kapanmadan W1 başlamaz.
 **Kanıt [Karar]:** 200 tohumda dikkatli, sıradan, bağımlı ve suçlu yolların ömür dağılımı BALANCE.md'de; dikkatli yol TÜİK ortalamasının üstünde, bağımlı ve suçlu yollar belirgin altında. Aynı tohum aynı ölümü verir. Her sebep için bir test.
 Eski kayıtlar açılır; açılır açılmaz kimse ölmez.
 
+**Nasıl yapıldı ([Öneri] olanlar geliştiricinindir):**
+- **Otuz iki sebep, beş aile:** beden (kalp, felç, kanser, şeker, tansiyon, zatürre, geç kalınan ameliyat, yaşlılık), el (bıçak, kurşun, husumet, hesaplaşma, tefeci, cezaevi, tutulmayan söz, polis), madde (aşırı doz, karışım, ara verip dönmek, yoksunluk
+  nöbeti), yol (alkollü, uykusuz, kasksız, kemersiz, kovalamaca, yaya), ev ve iş (soba, yangın, iş kazası, düşme, sıcak, deniz). Yirmi beşi önce bir işaret verir; işareti olmayan altısı oyuncunun gözü önünde olur (elinde bıçak olan biri, iğnenin ucu, arkadaki siren); yaşlılığın haberi bir mevsim önceden gelir.
+- **Üç basamak.** *İşaret:* gündelik bir cümle ("Göğsüne biri oturmuş gibi. Bir dakika sonra kalktı, özür dilemeden.") ve üç dört cevap. Dinleyende iş çoğu zaman orada biter; geçiştirene işin kendisi günler sonra bir daha sorar. *Can pazarı:* her yolun yanında yaşama
+  ihtimali yazar. *Sonuç:* hastane günleri, eksilen can, kapanmayan bir yer; ya da son sayfa. Aynı tehlike, dinlendikten sonra aylarca bir daha gelmez.
+- **İhtimali değiştiren:** ne seçtiğin, yanında biri olup olmadığı, bedeninin hâli, elli beşten sonra yaş, yolda kask ve kemer, kendiliğinden 112'yi arayan bir saat. Kimse yüzde yüz değildir, kimse sıfır da değildir.
+- **Uyarının dört yolu vardır:** beden, saat (E1-B), insanlar (eşin "gitme" der, Dr. Sibel, tehdit mesajı), kâğıt (kontrolde çıkan). Yıllık kontrole giden, hastalıkları işaretinden önce öğrenir.
+- **"Zaman geçir":** işaret gününde durur, sorar; düzenine "küçük şeylere ben bakarım" demiş bir karakter bile buna kendi başına cevap veremez. "Seneye geç"in anlatılan aylarında da durur.
+- **Ölüm geri alınmaz [Öneri]:** hayat bittiği anda yazılır; aynı hayatın önceki saatini taşıyan kayıtlar silinmez ama açılmaz ("bu hayat 3 Mart günü bitti"). Dosyadan açılan hayat bundan ayrıdır.
+- **Ayar:** Mola › Ömür: "Gerçekçi" (varsayılan) ya da "Yalnız yaşlılıktan". İkincisinde kaza ve hastalık hastanede biter; son yalnız yaşla gelir.
+- **Son sayfa:** hayatın özeti, neyin götürdüğü, kaç kere haber verildiği ve ne yapıldığı, geride kalanlar, paylaşım kartı; sonra "Çocuğunla devam et" ya da "Yeni hayat". Çocuk küçükse büyüyene kadarki yıllar anlatılır.
+- **Komşular da:** aynı tablo, kendi yaşları ve kendi hayatlarıyla (içen, balığa çıkan, borçlu olan). Sokak bir hafta konuşur, cenaze kalkar, sevenleri aylarca başka konuşur, dükkânı ve evi bir süre boş kalır, yerine yenisi gelir. Eşin ölümünde bir kereye
+  mahsus onun kesesi kalır [Öneri]. Memleketteki anne baba da erken ölebilir.
+- **Sınır [Öneri]:** çocuk, büyümüş olsa bile, hiçbir zaman tehlikede değildir. Bıçak, silah ve madde anlarında nasıl yapıldığı değil, sonra ne yapılacağı yazar: 112, komşu, kıpırdamamak.
+
 ### E1-B Akıllı saat
 
 **[Karar]** Telefon kalır; kolda bir de akıllı saat olur. Gerçek marka adı, logosu ya da arayüzü kopyalanmaz. Kural şuralardan okunur, kod taşınmaz: ADDICTED v16 (`saglikVeri`), Boardworld `watch.mjs`, TC SIM'deki saat.
@@ -628,6 +647,17 @@ Eski kayıtlar açılır; açılır açılmaz kimse ölmez.
 - Oyuna sade bir saatle başlanır; daha iyisi alınır, kayışı değişir, Elden'de satılır. Suçta iz bırakır: konumu ve nabzı dosyaya girebilir, çıkarmak akıllıcadır.
 
 **Kanıt [Karar]:** değerler zar atmadan oyunun durumundan hesaplanır. Sekiz telefon boyunda, küçük ekranda hiçbir düğmeyi kapatmaz.
+
+**Nasıl yapıldı:**
+- **Yeri [Öneri]:** alt sıranın solunda, sol alt köşede canlı nabız ve saat; orada hiçbir şeyin üstünü örtmez. Dokununca açılır; klavyede **B**.
+- **Üç saat [Öneri]:** Çark Bant (₺120, altı gün şarj; herkes bununla başlar), Çark Koşu (₺690, üç gün; ritim, stres, su, idman, pusula ve uyarı), Çark Usta (₺1.850, iki gün; oksijen, ateş ve düşünce 112). Altı renk kayış, ₺40. Marka uydurmadır. Hepsi Sahaf
+  Pasajı'nın merdiven altında Saatçi Nubar'da; pazar kapalı. Kullanılmışı Elden'de alınır, satılır.
+- **On dört sayfa:** nabız, stres, uyku, adım, oksijen, ateş, su ve açlık, idman, nefes, ilaç ve kontrol, ajanda, mesaj, pusula ve **Ömür**: "böyle giderse" kaç yaş, eksilten ve artıran üç şey. Nabzın yanında neyin oynattığı yazar ("korku, içki"); saatin yüzünde o an neyin iyi geleceği
+  ("bir bardak su"). Bu ikisi TC SIM: Boardworld'ün saatinden alınan fikirdir.
+- **Uyarı:** her tehlike için bir kere, mesaj olarak: "Ritim düzensiz görünüyor. Teşhis koyamam." Cevabı "Yarın ilk iş doktora" ya da "Geçer". Kaydı olan saatle doktora gidenin teşhisi kaçmaz.
+- **112:** cevap alamayan saat on saniye bekler, arar. Yanında kimse olmayana daha çok yarar.
+- **İz:** suç işlenirken bilekteki saat dosyaya "saatin de oradaymış, nabız 141" diye girer. Çıkarıp cebe koymak yeter. Soyulurken bileğinden alınabilir, kötü bir gecede çalınabilir, eve giren hırsız şarjdakini götürebilir; içeri girerken emanete alınır.
+- **Su** yeni bir küçük ihtiyaçtır: çay, su, yemek ve çeşme doldurur; susuzluk nabzı oynatır, öldürmez.
 
 ### E1-C Daramcık'ın yer adları
 
@@ -654,6 +684,31 @@ Yerler öneridir; daha iyi yakışan varsa değişir ama hiçbir ad eksik kalmaz
 - **Cinsel yolla bulaşan hastalık** bugünkü tek `ill` işaretinden çıkar: belsoğukluğu, klamidya, frengi, uçuk; kuluçka, belirtisiz gidebilme, tahlil, tedavi, eşe bulaşma, kondomun riski çok düşürmesi, uçuğun geri gelmesi. Kuralın hazır hâli
   `src/games/daramcik-pack/daramcik-pack.mjs` içindeki STI tablosudur (TC SIM ile Boardworld'ün ortak paketi).
 - **[Öneri]** Çocukların oynadığı Değirmen Parkı'nın adı değişmez; Amısulu, kanal boyunda ayrı ve küçük bir parktır.
+
+**Nasıl yapıldı:** on ikisinin de haritada yeri, tabelası, büyük haritada adı ve listede satırı var; yirmiye yakın komşu bu adları kendi işinden söz ederken söyler.
+
+| Ad | Adresi | Ne yapılır |
+|---|---|---|
+| Amhane | Amvere Çıkmazı No: 2, 21:00–04:00 | Geceyi geçirmek; salonda Nermin Hanım'la bir kahve. Kondomsuz olmaz; hastalığını bilen önce doktora gönderilir (ortak paketteki kural) |
+| Sokhane | Sokkum Sokak No: 1, bodrum; perşembe, cuma, cumartesi | Kapıda Tırtıl Metin; pist, bar, biriyle tanışmak. D9'da büyür |
+| Sokkum Sokak, Amvere Çıkmazı | Kanalın iki yanındaki üst sokaklar | Sokak adı, levhası |
+| Amcıklı Yokuşu | Selvili'nin doğusu, basamaklı | Sokak adı, levhası |
+| Amağacı Çay Bahçesi | Halı sahanın deniz tarafı, çınarın altı | Çay, gözleme, gölge, oradakiyle bir masa |
+| Amgülü Çiçekçilik | İskele Meydanı | Birine çiçek göndermek, küsle barışmak, eve bir demet |
+| Amıvar Tekel | Yokuşun dibi | Tekel, soğuk su, yazın dondurma |
+| Amısulu Parkı | Kanal boyu | Havuz, bank; mahallelinin uğradığı yer |
+| Ampınar Çeşmesi | İskele Meydanı | Bedava su; haftada bir lira ve bir dilek |
+| Sikkale | Selvili Rıhtımı'nın ucu, denizin içi | Doksan altı basamak; yukarıdan kim nerede görünür |
+| Kangele İskelesi | Selvili Rıhtımı | Suya bakmak; motor, Daramcık İskelesi'ne |
+
+**Bulaşıcı hastalıklar.** Dördü ayrı ayrı: kuluçkası, sessiz geçme payı, belirtisi, tahlili (Köşe Han'ın girişinde, ₺35, iki günde, telefonda isim söylenmez), tedavisi, eşe geçmesi ve "Söyle / Söyleme". Frenginin yarası kapanır ama geçmez; uçuk geri gelir,
+her yıl daha seyrek. Bel soğukluğu ile klamidya yarım yıl bırakılırsa çocuk ihtimalini kalıcı düşürür. Yıllık kontrol sessiz olanı bulur. Düzen, main'e giren ortak paketteki (`daramcik-pack.mjs: STI`) düzenle aynıdır; günler ve oranlar sağlık kurumlarının yayınlarındandır (BALANCE.md).
+Bir yerde kapma ihtimali oyunun kendi sayısıdır [Öneri].
+
+---
+
+**E1'e başlarken yedi oyun bir kez daha tarandı.** Depodaki dörtten yeni gelen: TC SIM, Boardworld ve ADDICTED'ın saatleri ve telefonları (nabzın nedeni ve "şimdi iyi gelir" buraya alındı), beş oyunun ortak Amhane'si (kapıdaki kural alındı), Racon'un telefonu. Güncel listelerden:
+GTA 6'da golf, drone yarışı ve gösteri atlayışı → W4; The Sims'te bozuk yemekten zehirlenmek → D9. İkisi de 12. bölümdeki satırlara eklendi.
 
 ---
 
