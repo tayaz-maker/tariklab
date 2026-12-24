@@ -45,7 +45,7 @@ function why(w: World, s: Shop): string {
     ${bar("Çeşit", (p.cesit - 0.3) / 0.7, WORD(choice(w, s), [[0.93, "ne ararsan"], [0.7, "yeterli"], [0.4, "eksik"], [0, "boş raf"]]))}
     ${bar("Görünüş", lookOf(s) / 16, WORD(lookOf(s), [[12, "göz alıcı"], [6, "hoş"], [2, "sade"], [0, "çıplak"]]))}
     ${bar("Hız", quickness(w) / 1.1, WORD(quickness(w), [[0.95, "şimşek"], [0.7, "çabuk"], [0.5, "idare eder"], [0, "ağır"]]))}
-    ${s.hands.length || eyeOf(s) < 0.99 ? bar("Sahibin gözü", eyeOf(s), WORD(eyeOf(s), [[0.9, "hep üstünde"], [0.6, "uğruyorsun"], [0.3, "iş gevşiyor"], [0, "dükkân sahipsiz"]])) : ""}`;
+    ${s.hands.length || eyeOf(s) < 0.99 ? bar("Gözün", eyeOf(s), WORD(eyeOf(s), [[0.9, "hep üstünde"], [0.6, "uğruyorsun"], [0.3, "iş gevşiyor"], [0, "dükkân sahipsiz"]])) : ""}`;
 }
 function today(w: World, s: Shop, act: Act, rows: Rows): string {
   const m = minuteOf(w),
@@ -82,7 +82,7 @@ function shelf(w: World, s: Shop, q: Ware): string {
     v = s.price[q.id] ?? 2,
     cheap = v < 2 ? "ucuz" : v > 2 ? "pahalı" : "";
   return `<div class="dk-mal ${can ? "" : "yok"}"><div><b>${esc(q.name)}</b><small>${can ? `${q.hour ? "" : `${q.pot || q.life === 1 ? `her sabah ${s.pots[q.id] ?? Math.max(2, Math.ceil(goes * 1.12))}` : `rafta ${n}`} · `}günde ${goes < 10 ? r2(Math.round(goes * 2) / 2).toLocaleString("tr-TR") : Math.round(goes)}${q.hour ? " saat" : ""}${q.cost ? ` · alış ${tl(q.cost)}` : ""}` : q.months && !q.months.includes(mo) ? "mevsimi değil" : "makinesi yok"}</small></div>
-    ${can ? step(`fiyat:${q.id}`, tl(priceOf(s, q.id)), `${q.name} fiyatını`) : ""}${cheap ? `<em class="${v < 2 ? "iyi" : "kotu"}">${cheap}</em>` : ""}${can && (q.pot || q.life === 1) ? `<div class="dk-sabah">${step(`tencere:${q.id}`, `${s.pots[q.id] ?? Math.max(2, Math.ceil(goes * 1.12))} tane`, `${q.name} sayısını`)}</div>` : ""}</div>`;
+    ${can ? step(`fiyat:${q.id}`, tl(priceOf(s, q.id)), `${q.name} fiyatını`) : ""}${cheap ? `<em class="${v < 2 ? "iyi" : "kotu"}">${cheap}</em>` : ""}${can && (q.pot || q.life === 1) ? `<div class="dk-sabah">${step(`tencere:${q.id}`, `${s.pots[q.id] ?? Math.max(2, Math.ceil(goes * 1.12))}`, `${q.name} sayısını`)}</div>` : ""}</div>`;
 }
 function stock(w: World, s: Shop, act: Act, rows: Rows): string {
   const t = kindOf(s.kind),

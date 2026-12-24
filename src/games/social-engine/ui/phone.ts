@@ -243,6 +243,15 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     return go(a);
   }
   if (["konu", "kisi", "adam", "bolge", "ilanbak", "mal", "bende"].includes(verb)) return go(verb, a);
+  // the page one is on answers first: "zam" is a word on more than one of them
+  if (tel.app === "dukkan") {
+    const q = shopPress(w, verb, a, code.split(":").slice(2).join(":"), typed);
+    if (q?.ask) return q.ask === "duzen" ? { decor: true } : { shop: q.ask };
+    if (q) {
+      tel.said = q.said;
+      return null;
+    }
+  }
   const trade = eldenPress(w, verb, a, b);
   if (trade) {
     tel.said = trade.said ?? "";
@@ -260,14 +269,6 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     tel.said = zaman.said;
     zaman.said = "";
     return ask?.walk ? { walk: ask.walk } : null;
-  }
-  if (tel.app === "dukkan") {
-    const q = shopPress(w, verb, a, code.split(":").slice(2).join(":"), typed);
-    if (q?.ask) return q.ask === "duzen" ? { decor: true } : { shop: q.ask };
-    if (q) {
-      tel.said = q.said;
-      return null;
-    }
   }
   if (verb === "esyam") return go("esya", "ev");
   if (verb === "duzenle") return { decor: true };

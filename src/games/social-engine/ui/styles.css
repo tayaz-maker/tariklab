@@ -992,6 +992,11 @@ html:has(#panel:not([hidden]), #talk:not([hidden])) .cl-band { visibility: hidde
 .tezgah-is { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
 .tezgah-is .btn { min-height: 46px; margin: 0; padding: 0 4px; font-size: 15px; }
 body.in-shop #prompt, body.in-shop #stick, body.in-shop #act, body.in-shop .keys { display: none; }
+/* on a desk there is room beside the shop: the strip does not lie over its lower tables */
+@media (min-width: 1100px) {
+  body:not([data-touch]) .tezgah { left: calc(14px + var(--sal)); bottom: 14px; transform: none; width: 326px; }
+  body.in-shop:not([data-touch]) .feed { bottom: 148px; max-width: 326px; }
+}
 .dk-gunler { display: flex; align-items: flex-end; gap: 3px; height: 52px; margin: 12px 2px 0; border-bottom: 2px solid #3a2a6e; }
 .dk-gunler i { flex: 1; background: #6a4fc0; }
 .dk-gunler i.on { background: var(--gold); }
@@ -1026,4 +1031,4 @@ body.in-shop #prompt, body.in-shop #stick, body.in-shop #act, body.in-shop .keys
 .ph-body .gunler button.on { border-image-source: var(--f-pink); color: #fff; }
 @media (hover: hover) and (pointer: fine) { .dk-adim button:hover, .dk-sec button:hover:not(.on) { border-image-source: var(--f-hot); } }
 body[data-touch] .tezgah { bottom: max(14px, var(--sab)); }
-@media (max-height: 420px) and (orientation: landscape) { .tezgah { left: auto; right: max(8px, var(--sar)); transform: none; width: min(330px, 46vw); } }
+@media (max-height: 420px) and (orientation: landscape) { .tezgah { left: auto; right: max(8px, var(--sar)); transform: none; width: min(278px, 40vw); } .tezgah strong { font-size: 24px; } body.in-shop .zoom { display: none; } }

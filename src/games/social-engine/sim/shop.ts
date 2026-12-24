@@ -345,9 +345,9 @@ export function shopTarget(w: World): { t: { kind: "job" | "svc"; id: string; la
       out = buildingById(r.id).door!.out;
     if (v ? v.id !== r.id : Math.hypot(out[0] + 0.5 - p.x, out[1] + 0.5 - p.y) > 1.1) continue;
     const at = v ? { x: cx + 1, y: cy + 0.5 } : { x: out[0] + 0.5, y: out[1] + 0.5 },
-      d = v ? Math.max(0, Math.hypot(at.x - p.x, (at.y - p.y) * 0.8) - 0.9) : 0.6;
+      // before one's own door nothing else is meant, whatever is parked there
+      d = v ? Math.max(0, Math.hypot(at.x - p.x, (at.y - p.y) * 0.8) - 0.9) : 0;
     if (s?.at !== r.id) return { t: { kind: "svc", id: `yer:${r.id}`, label: `Boş dükkân · ${r.name}`, ...at }, d: 0.5 };
-    if (!v) return null;
     const tod = todOf(m),
       can = m >= s.ready && tod >= s.open[0] - 60 && tod < Math.max(s.open[1] - 15, 0);
     return can ? { t: { kind: "job", id: "dukkan", label: `Tezgâha geç · ${shopName(s)}`, ...at }, d } : { t: { kind: "svc", id: "dukkan", label: `Dükkânın defteri · ${shopName(s)}`, ...at }, d };

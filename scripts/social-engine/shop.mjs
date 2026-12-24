@@ -277,7 +277,11 @@ export async function shopChecks(browser, base, out) {
     await se(() => (window.__se.world().player.fin.bank = 20000));
     await take(t.id, room);
     await shut();
-    await until((await shop()).ready + 10 * 60, DOOR[room]);
+    // each has its own hours: twenty minutes after its shutters were due to go up, on the first day it is open
+    const q = await shop();
+    let d = Math.floor(q.ready / 1440);
+    while (!(q.days & (1 << ((d + 1) % 7)))) d++;
+    await until(d * 1440 + q.open[0] + 20, DOOR[room]);
     await enter(/Dükkânı aç|Tezgâha geç/, async () => (await held()) === "dukkan", `${t.id} does not open`);
     await page.waitForTimeout(1100);
     await page.screenshot({ path: join(out, `shop-${t.id}.png`) });

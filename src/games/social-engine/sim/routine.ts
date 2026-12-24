@@ -469,7 +469,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     if (got === 1) p.mx = p.my = 0;
     if (!workStop(w) || w.tick % TPM || p.energy < 12) return false;
     p.mx = p.my = 0;
-    door(w, "maaş", "workDo");
+    door(w, workStop(w)!.label === "Dükkânı aç" ? "dükkân" : "maaş", "workDo");
     return p.held !== null || p.career.at !== null;
   },
   is: (w, c, r, m) => {
@@ -849,7 +849,7 @@ export function routineTick(w: World): void {
   if (!r.on || w.fight || w.over) return;
   // something has come up at work, or across an interviewer's desk: a moment's thought, and an answer
   if (p.career.at) {
-    if (w.tick % (TPM * 2) === 0) w.toast = { text: door(w, "maaş", "momentAct", bestWay(w)), tick: w.tick };
+    if (w.tick % (TPM * 2) === 0) w.toast = { text: door(w, p.career.at.k === "dukkan" ? "dükkân" : "maaş", "momentAct", bestWay(w)), tick: w.tick };
     return;
   }
   if (p.sleepUntil) return;
@@ -924,5 +924,5 @@ const DOING: Record<string, string> = {
   kitap: "Ders çalışmaya gidiyor", laf: "Konuşuyor", uyku: "Yatmaya gidiyor", soz: "Sözüne gidiyor", mesai: "İşe gidiyor", is: "İşin yolunda", sor: "İş soruyor", teslim: "Emaneti götürüyor", pazar: "Pazara gidiyor", olta: "Rıhtımda balık tutuyor", sat: "Balıkları satıyor", ye: "Karnını doyuruyor", erzak: "Erzak alıyor",
   pisir: "Yemek pişirmeye gidiyor", isin: "Isınıyor", kira: "Kirayı götürüyor", ilac: "Eczaneye gidiyor", atm: "Para çekmeye gidiyor", yika: "Çamaşır yıkamaya gidiyor", idman: "İdmana gidiyor", mac: "Maça gidiyor", kosu: "Koşuyor", dost: "Bir komşusunun yanında", kahve: "Kıraathanede", bekle: "Oyalanıyor", bank: "Bankta soluklanıyor", gez: "Mahalleyi dolaşıyor", esya: "Evde", ev: "Evde dinleniyor",
 };
-export const doing = (w: World): string => (w.player.held === "mesai" ? "Mesaide" : w.player.held === "ders" ? "Kitabın başında" : w.player.held === "asker" ? "Askerde" : w.player.sleepUntil && !w.player.held ? "Uyuyor" : (DOING[w.player.routine.at?.k ?? ""] ?? "Düşünüyor"));
+export const doing = (w: World): string => (w.player.held === "mesai" ? "Mesaide" : w.player.held === "dukkan" ? "Tezgâhının başında" : w.player.held === "ders" ? "Kitabın başında" : w.player.held === "asker" ? "Askerde" : w.player.sleepUntil && !w.player.held ? "Uyuyor" : (DOING[w.player.routine.at?.k ?? ""] ?? "Düşünüyor"));
 export { answer, open, wayOf };

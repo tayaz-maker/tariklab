@@ -157,8 +157,8 @@ const WHERE: Record<string, (w: World) => Place | null> = {
   cook: (w) => ((w.player.inv.erzak ?? 0) > 0 ? at(homeSpots(homeId(w)).cook) : nearest(w, (n) => atWork(n) && groceryPrice(n) > 0, ["erzak"])),
   // the nearest of the rooms that stand empty
   biz: (w) => {
-    const [x, y] = ROOMS.map((r) => buildingById(r.id).door!.out).sort((a, b) => far(w, a[0], a[1]) - far(w, b[0], b[1]))[0];
-    return { at: [x + 0.5, y + 0.6], svc: "yer" };
+    const [id, x, y] = ROOMS.map((r): [string, number, number] => [r.id, ...buildingById(r.id).door!.out]).sort((a, b) => far(w, a[1], a[2]) - far(w, b[1], b[2]))[0];
+    return { at: [x + 0.5, y + 0.6], svc: `yer:${id}` };
   },
   home: (w) => counter(w, "pasaj"),
 };
