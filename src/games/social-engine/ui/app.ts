@@ -830,10 +830,13 @@ function hud(w: World, now: number): void {
   else if (p.fin.loan) bag.push(`Kredi taksiti ${dateText(p.fin.loan.nextDue, false)} · ${tlShort(p.fin.loan.instalment)}`);
   if (p.rent.owed) bag.push(`<span class="warn">Kira borcu ${tlShort(p.rent.owed)}</span>`);
   else if (p.rent.due - m <= DAY) bag.push(`Kira günü ${p.rent.due - m <= DAY - todOf(m) ? "bu akşam" : "yarın akşam"} · ${tl(p.home.rent)}`);
-  $("bag").hidden = !bag.length;
-  if ($("bag").dataset.h !== bag.join("|")) {
-    $("bag").dataset.h = bag.join("|");
-    $("bag").innerHTML = bag.join("<br>");
+  // a phone on its side has room for five of them: what presses comes first
+  const weight = (t: string): number => (t.includes("warn") ? 0 : 1),
+    lines = innerHeight < 480 && bag.length > 5 ? [...bag].sort((a, b) => weight(a) - weight(b)).slice(0, 5) : bag;
+  $("bag").hidden = !lines.length;
+  if ($("bag").dataset.h !== lines.join("|")) {
+    $("bag").dataset.h = lines.join("|");
+    $("bag").innerHTML = lines.join("<br>");
   }
   const recent = w.feed.filter((f) => m - f.m <= (touching() ? 12 : 75)).slice(-3);
   const html = recent.map((f) => `<div><time>${clockText(f.m)}</time>${esc(f.text)}</div>`).join("");
