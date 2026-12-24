@@ -648,6 +648,8 @@ export function kidAct(w: World, id: string, ok: boolean): string {
 }
 
 // ---- half an hour with them ------------------------------------------------------------------------------------------------------------------------------------
+/** What is put into a small hand. */
+const POCKET = 10;
 export type Doing = "konus" | "oyna" | "oku" | "ders" | "dertles" | "harclik" | "el" | "salincak";
 const TIMES: Partial<Record<Doing, [number, number]>> = { oyna: [30, 6], oku: [25, 2], ders: [50, 5], dertles: [30, 3], salincak: [25, 4] };
 /** Why this cannot be done with them now, or "". */
@@ -677,7 +679,7 @@ export function doWhy(w: World, i: number, what: Doing): string {
   if (what === "ders" && !classOf(k, m)) return "Daha dersi yok.";
   if (what === "dertles" && age < 10) return "Dertleri küçük; oyna yeter.";
   if (what === "harclik" && (age < 7 || age >= 18)) return "Harçlık yaşı değil.";
-  if (what === "harclik" && r2(p.money) < 10) return "Cebinde on lira yok.";
+  if (what === "harclik" && r2(p.money) < POCKET) return `Cebinde ${tl(POCKET)} yok.`;
   if ((what === "oyna" || what === "oku") && age >= 13) return "\"Ben çocuk muyum?\" dedi. Değildi, biraz.";
   return "";
 }
@@ -693,7 +695,7 @@ export function doWith(w: World, i: number, what: Doing): string {
   k.f[`yap:${what}`] = day;
   k.f.gun = day;
   if (what === "harclik") {
-    fromPurse(w, 10, "çocuk");
+    fromPurse(w, POCKET, "çocuk");
     k.nese = clamp(k.nese + 3);
     lived(k, "karizma", 0.05);
     return ["On lirayı saydı. Bir kere daha saydı. Hâlâ on liraydı.", "\"Sağ ol,\" dedi, cebine koydu. Cep delikti; ikiniz de öğreneceksiniz.", "\"Yarın da mı?\" dedi. İyi müzakereci."][Math.floor(hash(w.seed, day, 41) * 3)];
@@ -716,7 +718,7 @@ export function doWith(w: World, i: number, what: Doing): string {
   hold(w, "cocuk", mins);
   return (p.house.laf = tell(w, k, out)); // and it is said again when the half hour is over
 }
-const HOW: Record<Exclude<Doing, "konus" | "salincak">, string> = { oyna: "Oyna · yarım saat", oku: "Kitap oku · yarım saat", ders: "Ders çalıştır · bir saat", dertles: "Dertleş · yarım saat", harclik: "Harçlık ver · ₺10", el: "Elinden tut, çıkın" };
+const HOW: Record<Exclude<Doing, "konus" | "salincak">, string> = { oyna: "Oyna · yarım saat", oku: "Kitap oku · yarım saat", ders: "Ders çalıştır · bir saat", dertles: "Dertleş · yarım saat", harclik: "Harçlık ver", el: "Elinden tut, çıkın" };
 /** The sheet one gets on walking up to them. */
 export function childView(w: World, i: number): Sheet {
   const m = minuteOf(w),
@@ -732,7 +734,7 @@ export function childView(w: World, i: number): Sheet {
   return {
     title: nameOfKid(k), sub: `${ageWordOf(k, m)} · ${traitWords(k)}`,
     lines: [["Keyfi", moodWord(k)], ["Sana", closeWordOf(k)], ...(classOf(k, m) ? ([["Okulu", `${classOf(k, m)}. sınıf · ${schoolWord(k)}`]] as [string, string][]) : []), ...(k.f.hasta > m ? ([["Bugün", "hasta, evde"]] as [string, string][]) : [])],
-    groups: [{ title: "Birlikte", actions: [act("konus", "Konuş"), ...(held && near(w) ? [act("salincak", "Salıncağa bindir")] : []), ...can.map((q) => act(q, q === "el" && held ? "Elini bırak" : HOW[q]))] }],
+    groups: [{ title: "Birlikte", actions: [act("konus", "Konuş"), ...(held && near(w) ? [act("salincak", "Salıncağa bindir")] : []), ...can.map((q) => act(q, q === "el" && held ? "Elini bırak" : `${HOW[q]}${q === "harclik" ? ` · ${tl(POCKET)}` : ""}`))] }],
   };
 }
 /** Of an evening, for whoever lives by their routine: which child has not been sat with today, or −1. */

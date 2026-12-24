@@ -157,6 +157,15 @@ test("why not: a file, a gang, a letter from the barracks, a wedding book, an em
   assert.match(no((w) => Object.assign(w.player.service, { st: "cagri", due: minuteOf(w) + 20 * DAY })), /askerlik/);
   assert.match(no((w) => (w.player.love.plan = {} as World["player"]["love"]["plan"])), /Düğün/);
   assert.match(no((w) => Object.assign(w.player, { money: 5 }) && (w.player.fin.bank = 100)), /bir aylık/);
+  // whoever has a wage that covers the roof needs a week in hand, not a month
+  const waged = (pay: number, bank: number) => (w: World): void => {
+    w.player.career.job = { post: "firin", rung: 0, m: 0, up: 0, trial: 0, note: 60, off: false, pay, day: dayOf(minuteOf(w)), in: 0, miss: 0, worked: 0, since: dayOf(minuteOf(w)), leave: 5, away: 0, mate: 0 } as World["player"]["career"]["job"];
+    Object.assign(w.player, { money: 20 }).fin.bank = bank;
+  };
+  assert.equal(no(waged(1500, 300)), "");
+  assert.match(no(waged(1500, 100)), /haftayı çıkaracak/);
+  assert.match(no(waged(600, 300)), /bir aylık/, "a wage the rent swallows is not one to live a year on");
+  assert.equal(no((w) => Object.assign(w.player.career, { pension: 1400 }) && Object.assign(w.player, { money: 20 }) && (w.player.fin.bank = 300)), "");
   assert.match(no((w) => (w.player.held = "asker")), /sahibi değilsin/);
   assert.match(no((w) => (w.player.rent.owed = 1100)), /Kira/);
 });

@@ -11,9 +11,9 @@ import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
-const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han".split(" ");
-const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk"];
-const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
+export const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han".split(" ");
+export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk"];
+export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
 
 /** A shop with two hands in it, opened by the game's own rules; the worst of the three lives swells it afterwards. */
 const SHOP = (() => {

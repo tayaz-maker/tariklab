@@ -11,7 +11,7 @@ import { instalmentOf, loanLeft } from "../sim/finance.ts";
 import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hangUp, open, planOn, presence, quitGig, renewPlan, rentByPhone, repay, ring, sender, starsOf, takeGig, unread } from "../sim/phone.ts";
 import { groupChat } from "../sim/group.ts";
 import { bondWord } from "../sim/memory.ts";
-import { KINDS, LICENCE, advertise, callTow, enrol, insure, nameOf, worthOf } from "../sim/wheels.ts";
+import { advertise, callTow, enrol, insure, KINDS, LICENCE, nameOf, WINCH, worthOf } from "../sim/wheels.ts";
 import { faceLook, portrait } from "../render/folk.ts";
 import { Pix, hex, blend, type Ink } from "../render/pix.ts";
 import { icon, iconUrl } from "./icons.ts";
@@ -192,7 +192,7 @@ function garage(w: World): string {
     st = p.licence.st;
   return `${head("Araç", ["Ehliyetin yok", `Kurstasın · ${dateText(p.licence.at, false)}`, "Sınav hakkın var", "Ehliyetin var"][st])}<div class="ph-body">
     ${p.cars.map((c) => `<div class="ph-job">${carPic(c.k, c.col)}<b>${esc(nameOf(c))}</b><small>${c.towed ? "yediemin otoparkında: karakola git" : `${esc(areaName(c.x, c.y))} · depo %${Math.round(c.fuel * 100)} · durumu ${Math.round(c.cond)}`}<br>${c.how === "rent" ? `kiralık · ${dateText(c.until!, false)} ${clockText(c.until!)}` : c.how === "stolen" ? "ruhsatı… uzun hikâye" : `sigorta ${c.tax > m ? dateText(c.tax, false) : "yok"}${c.lock ? " · kilitli" : ""}${c.sale ? ` · ilanda ${tl(c.sale.ask)}` : ""}`}</small>
-      <div class="ph-two">${c.towed ? act("yol:55.5:19.5", "Karakola git", "", "go") : p.on === c.id ? "" : act(`yol:${c.x.toFixed(1)}:${c.y.toFixed(1)}`, "Yanına git", "", "go")}${c.how === "own" ? act(`sigorta:${c.id}`, `Sigorta · ${tl(KINDS[c.k].tax)}`) : ""}${!c.towed && c.how !== "stolen" && (c.fuel <= 0.02 || c.cond <= 8) ? act(`cekici:${c.id}`, "Çekici · ₺60") : ""}</div>
+      <div class="ph-two">${c.towed ? act("yol:55.5:19.5", "Karakola git", "", "go") : p.on === c.id ? "" : act(`yol:${c.x.toFixed(1)}:${c.y.toFixed(1)}`, "Yanına git", "", "go")}${c.how === "own" ? act(`sigorta:${c.id}`, `Sigorta · ${tl(KINDS[c.k].tax)}`) : ""}${!c.towed && c.how !== "stolen" && (c.fuel <= 0.02 || c.cond <= 8) ? act(`cekici:${c.id}`, `Çekici · ${tl(WINCH)}`) : ""}</div>
       ${c.how === "own" && !c.towed ? (c.sale ? act(`ilan:${c.id}:0`, "İlanı kaldır") : `<div class="ph-two three">${act(`ilan:${c.id}:0.85`, `Hızlı sat ${tl(Math.round((worthOf(c) * 0.85) / 50) * 50)}`)}${act(`ilan:${c.id}:1`, `Ederi ${tl(worthOf(c))}`)}${act(`ilan:${c.id}:1.2`, `Nazlan ${tl(Math.round((worthOf(c) * 1.2) / 50) * 50)}`)}</div>`) : ""}</div>`).join("")}
     ${p.cars.length ? "" : `<p class="ph-none">Aracın yok. Rıhtımda günlük scooter kiralanır, Yokuş Han'ın altındaki galeride satılık var.</p>`}
     <div class="ph-two">${act("yol:34.9:25.4", "Kiralık scooter", "", "go")}${act("yol:117.5:9.6", "Oto galeri", "", "go")}${act("yol:66.7:9.6", "Benzinci")}</div>

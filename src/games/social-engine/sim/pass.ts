@@ -4,6 +4,7 @@
 // notebook, from which the story of the days is told afterwards (sim/diary.ts).
 import type { Msg, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { level } from "../core/prices.ts";
 import { tl } from "../core/money.ts";
 import { dative } from "../core/suffix.ts";
 import { netWorth } from "./finance.ts";
@@ -96,6 +97,8 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   // word from a friend can be left unread too, but not a debt, a warning, or word from the street
   if (!greeting && !money && !OFFICES[q.from] && ["davet", "zaman", "borc", "hikaye", "bilgi"].includes(q.kind) && quiet.includes("mesaj")) return null;
   const s = (k: StopKind, text: string, go: Go = { app: "konu", arg: q.from }): Stop => ({ k, m: q.m, text, go, msg: q.id });
+  // the front page of the first of January says what a day's work is worth now: once a year that is worth looking up for
+  if (q.from === "gazete") return quiet.includes("mesaj") ? null : s("mesaj", `${from}: “${short(q.text)}”`);
   if (q.kind === "davet" && w.player.routine.invite !== "sor") return null; // the character answers those
   if (q.kind === "davet") return s("davet", `${from} seni ${whenWord(w, q.n!)} için ${q.ref?.includes("ev") ? "evinde" : "çayda"} görmek istiyor.`);
   if (q.kind === "zaman") return s("davet", `${from} ne zaman buluşacağınızı soruyor.`);
@@ -164,7 +167,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   if (b.trial && b.trial - m === 16 * 60) say("mahkeme", `Yarın ${whenWord(w, b.trial).split(" ")[1]} saatinde duruşman var${p.law.lawyer ? "" : "; avukatın yok"}.`, { svc: "avukat" });
   if (b.hot && !a.hot) say("polis", "Polis adını sormaya başladı; bir süre ortalıkta görünmemek iyi olur.", { svc: "avukat" });
   if (b.evicted > a.evicted) say("ev", "Evden çıkarıldın; eşyaların bodrum kata indi.", { app: "banka" });
-  else if (b.kind !== a.kind || b.tier !== a.tier || b.prop !== a.prop) say("ev", "Banka evini sattırdı; yeni bir çatı bulman gerek.", { svc: "emlak" });
+  else if (b.kind !== a.kind || b.tier !== a.tier || b.prop !== a.prop) say("ev", w.toast?.tick === w.tick ? w.toast.text : "Banka evini sattırdı; yeni bir çatı bulman gerek.", { svc: "emlak" });
   if (b.items < a.items) say("ev", "Evine hırsız girdi.", { app: "konu", arg: "karakol" });
   if (b.raid && b.raid !== a.raid) say("baskin", `${turfDef(p.crew.raid!.turf).of} köşesine baskın geliyor: ${whenWord(w, p.crew.raid!.m)}.`, { app: "tayfa" });
   if (p.crew.raid?.come && m === Math.max(p.crew.raid.m - 20, 0)) say("baskin", `Baskına yirmi dakika var; ${turfDef(p.crew.raid.turf).of} köşesinde olacağını söylemiştin.`, { at: [...turfDef(p.crew.raid.turf).corner] });
@@ -186,6 +189,8 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
     const v = momentView(w)!;
     if (p.career.at.k === "aile") {
       if (!quiet.includes("aile") || ownToAnswer(p.career.at)) out.push({ k: "aile", m, text: p.career.at.id === "ara" ? `${v.who.name} arıyor. ${v.text}` : v.text, ask: true });
+    } else if (p.career.at.k === "para") {
+      if (!quiet.includes("para") || ownToAnswer(p.career.at)) out.push({ k: p.career.at.id === "kur" ? "borc" : "ev", m, text: v.text, ask: true });
     } else if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
       if (!quiet.includes("is")) out.push({ k: "mulk", m, text: v.text, ask: true });
     } else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
@@ -214,7 +219,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
 
 // ---- the passing itself ---------------------------------------------------------------------------------------------------------
 /** How things stood when the time began to pass: what the story is told against. */
-export type Start = { m: number; money: number; worth: number; rel: Record<string, number>; attr: Record<string, number>; level: number; stats: Record<string, number>; done: Record<string, number>; met: number; rent: number; learnt: Record<string, number> };
+export type Start = { m: number; money: number; worth: number; rel: Record<string, number>; attr: Record<string, number>; level: number; stats: Record<string, number>; done: Record<string, number>; met: number; rent: number; learnt: Record<string, number>; /** How high prices stood (core/prices.ts). */ lev?: number };
 export type Pass = {
   from: number;
   to: number;
@@ -257,7 +262,7 @@ export function passWhy(w: World): string | null {
 }
 const starting = (w: World): Start => {
   const p = w.player;
-  return { m: minuteOf(w), money: p.money + p.fin.bank, worth: netWorth(w), rel: Object.fromEntries(w.npcs.map((n) => [n.id, n.rel.player ?? 0])), attr: { ...p.rpg.attr }, level: p.rpg.level, stats: { ...p.stats }, done: { ...p.done }, met: Object.keys(p.met).length, rent: p.rent.owed, learnt: Object.fromEntries(ATTRS.map((a) => [a, learnt(p, a)])) };
+  return { m: minuteOf(w), money: p.money + p.fin.bank, worth: netWorth(w), rel: Object.fromEntries(w.npcs.map((n) => [n.id, n.rel.player ?? 0])), attr: { ...p.rpg.attr }, level: p.rpg.level, stats: { ...p.stats }, done: { ...p.done }, met: Object.keys(p.met).length, rent: p.rent.owed, learnt: Object.fromEntries(ATTRS.map((a) => [a, learnt(p, a)])), ...(level() === 1 ? {} : { lev: level() }) };
 };
 export function beginPass(w: World, to: number, year = false): Pass {
   const pass: Pass = { from: minuteOf(w), to, eye: look(w, minuteOf(w), blank(), blank()), spare: blank(), start: starting(w), purse: {}, seen: w.player.money + w.player.fin.bank, news: [], feedAt: minuteOf(w), stops: [], days: {}, ...(year ? { paper: paperFor(Math.max(to - TOLD * DAY, minuteOf(w) + 14 * DAY)) } : {}) };

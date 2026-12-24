@@ -7,6 +7,7 @@ import type { Ancestor, Family, Kid, Kin, Look, Npc, Player, Property, World } f
 import { DAY, TPM, dateOf, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
+import { level } from "../core/prices.ts";
 import { CHOSE, GREET, HAND, HOUSE, LAST_LINE, LOSS, SEASON, WAIT, type Leaf } from "../world/heir.ts";
 import type { View, WayOut } from "./career.ts";
 import { ageOf } from "./career.ts";
@@ -297,6 +298,9 @@ export function inherit(w: World, i: number, how: Way3): string {
   // the years nobody is at the wheel for: the street has them all the same
   w.tick += Math.max(1, to - m0) * TPM;
   w.tick -= w.tick % TPM;
+  // what waited for a child was kept as a judge has it kept, and is worth what it was worth
+  minuteOf(w);
+  if (short && w.eco.lev !== undefined) w.eco.lev = level();
   yearsGoBy(w, dateOf(to).y);
   if (other.here && w.npcs.some((n) => n.id === k.other)) replace(w, k.other, "veda");
   const age = Math.floor((to - k.born) / YEAR),

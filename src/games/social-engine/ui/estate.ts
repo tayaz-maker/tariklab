@@ -8,7 +8,7 @@ import { r2, tl } from "../core/money.ts";
 import { ablative } from "../core/suffix.ts";
 import { DEEDS, DOOR_OF, FAULTS, FLOOR_INK, WALL_INK, WORKS } from "../world/lease.ts";
 import { DISHES } from "../world/orders.ts";
-import { OWN_PAINT, askLandlady, askedRent, begin, condOf, costNow, costOf, doneAt, evict, faultsAt, homeKey, lookAt, mend, offer, ownHands, propOf, raiseRent, rentOf, sign, tenantKind, tenantLook, valueOf, warn, warnStairs, workWhy } from "../sim/estate.ts";
+import { askedRent, askLandlady, begin, CHOCOLATE, condOf, costNow, costOf, doneAt, evict, faultsAt, homeKey, lookAt, mend, NOTICE, offer, OWN_PAINT, ownHands, propOf, raiseRent, rentOf, sign, tenantKind, tenantLook, valueOf, warn, warnStairs, workWhy } from "../sim/estate.ts";
 import { stateWord } from "../sim/life.ts";
 import { CLEANING, callCleaner, cleanUp, dirtOf, dirtWord, orderFood } from "../sim/orders.ts";
 import { atHome, homeComfort } from "../sim/house.ts";
@@ -55,7 +55,7 @@ function works(w: World, id: string, act: Act): string {
     home = id === homeKey(w.player),
     paint = q ? costOf(q, "duvar") : Math.round((WORKS.duvar.cost * [0.85, 1, 1.35, 1.8, 1.35][w.player.home.tier]) / 10) * 10,
     look = home ? lookAt(w.player) : (q?.look ?? {});
-  if (going) return `<h4>Tadilat</h4><div class="ph-job on"><b>${esc(WORKS[going.k].name)}</b><small>${esc(dateText(going.from, false))} – ${esc(dateText(going.until, false))}. Matkap sabah on, akşam beş.</small>${going.said ? "<small>Merdivenler haberli.</small>" : act(`haber:${id}`, "Komşulara haber ver · ₺35")}</div>`;
+  if (going) return `<h4>Tadilat</h4><div class="ph-job on"><b>${esc(WORKS[going.k].name)}</b><small>${esc(dateText(going.from, false))} – ${esc(dateText(going.until, false))}. Matkap sabah on, akşam beş.</small>${going.said ? "<small>Merdivenler haberli.</small>" : act(`haber:${id}`, `Komşulara haber ver · ${tl(CHOCOLATE)}`)}</div>`;
   if (q?.tenant) return `<h4>Tadilat</h4><p class="ph-none">İçinde kiracın varken olmaz: matkapla kira aynı aya sığmaz.</p>`;
   const inks = (kind: "wall" | "floor", list: [string, string, string][]): string => `<div class="mk-renk" role="group" aria-label="${kind === "wall" ? "Duvar rengi" : "Zemin"}">${list.map(([k, name, css]) => `<button type="button" data-ph="renk:${kind}:${k}" class="${mulk[kind] === k ? "on" : ""}" aria-label="${esc(name)}" aria-pressed="${mulk[kind] === k}" style="background:${css}"></button>`).join("")}</div>`;
   return `<h4>Tadilat</h4>${Object.keys(WORKS).filter((k) => id !== "ev" || k === "duvar").map((k) => {
@@ -91,7 +91,7 @@ function one(w: World, q: Property, head: Head, act: Act, rows: Rows): string {
   const tenant = t && kind
     ? `<div class="mk-kisi">${face(t.id)}<div><b>${esc(kind.name)}</b><small>${kind.age} yaşında · ${esc(kind.job)}</small><small>${esc(ablative(dateText(t.since, false)))} beri</small></div></div>
       ${rows([["Kira", `${tl(t.rent)}/ay`], ["Hâli", moodWord(t.mood)], ["Borcu", tl(t.owed)], ["Depozito", tl(t.dep)], ...(t.f.ihtar ? ([["İhtar", String(t.f.ihtar)]] as [string, string][]) : []), ...(t.f.dava ? ([["Dava", "sürüyor"]] as [string, string][]) : []), ...(t.f.out ? ([["Çıkıyor", dateText(t.f.out, false)]] as [string, string][]) : [])])}
-      ${t.owed ? act(`ihtar:${q.id}`, "Noterden ihtar çek · ₺85") : ""}
+      ${t.owed ? act(`ihtar:${q.id}`, `Noterden ihtar çek · ${tl(NOTICE)}`) : ""}
       ${t.f.out ? "" : `<h4>Evini geri almak</h4>${sure(`cik:${q.id}:para`, `Taşınma parası ver · ${tl(r2(t.rent * 2))}`)}${sure(`cik:${q.id}:yil`, "Kendi ihtiyacın için · bir yıl dolunca")}${t.f.dava ? "" : sure(`cik:${q.id}:dava`, "Tahliye davası · iki ihtar ister")}`}`
     : "";
   const letting = !t && !lives && !mine && q.kind !== "arsa" && !q.work
