@@ -553,5 +553,5 @@ export function householdMinute(w: World, m: number): void {
     if (x) p.career.at = { k: "aile", id: "es", m, what: x.id };
   }
 }
-const SHUT = new Set(["cezaevi", "tutuklu", "nezaret", "asker", "hastane", "memleket"]);
+const SHUT = new Set(["cezaevi", "tutuklu", "nezaret", "asker", "hastane", "memleket", "uzak"]);
 export const workWord = (w: World, n: Npc): string => n.job?.label ?? (n.age >= 60 ? "emekli" : "evde");

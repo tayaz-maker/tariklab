@@ -46,6 +46,7 @@ const best: Pick = (w) => [...momentView(w)!.ways].sort((a, b) => (b.chance ?? 0
 function days(w: World, n: number, pick: Pick | null = quietWay, each?: (m: number) => void): string[] {
   const met: string[] = [],
     from = minuteOf(w);
+  if (w.player.nizam) w.player.nizam.f.adyok = 1e12; // what the street calls them is another matter (ad.test.ts)
   for (let m = from - (from % 5) + 5; m <= from + n * DAY; m += 5) {
     go(w, m);
     nizamMinute(w, m);

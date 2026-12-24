@@ -14,7 +14,15 @@ const font = (file: string) => ({
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: shareMeta({ title: "TarikLab", text: "On oyun, hepsi tarayıcıda. Üyelik gerekmez.", path: "/" }),
-    links: [canonical("/"), font("kapi-a"), font("ysabeau-a"), font("garamond-a")],
+    links: [
+      canonical("/"),
+      font("kapi-a"),
+      font("ysabeau-a"),
+      font("garamond-a"),
+      // Back from Sources the books go to their places, so the page is first drawn when the shelves are full.
+      { rel: "stylesheet", href: "/brand/gecis.css" },
+      { rel: "expect", href: "#active-games", blocking: "render" },
+    ],
     // The server writes Turkish. Whoever reads another language does not get to see that first (portal.css).
     scripts: [
       {

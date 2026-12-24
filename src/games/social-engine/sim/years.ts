@@ -47,7 +47,7 @@ export type Paper = {
 };
 export const paperFor = (from: number): Paper => ({ from, on: false, day: [], work: 0, sport: 0, kids: 0, taught: [], warm: [], shop: [], asked: 0, said: [] });
 
-const AWAY = new Set(["asker", "cezaevi", "tutuklu", "nezaret", "hastane", "memleket"]);
+const AWAY = new Set(["asker", "cezaevi", "tutuklu", "nezaret", "hastane", "memleket", "uzak"]);
 /** Carried off somewhere: that is lived to its end, whatever year it is. */
 export const carried = (held: string | null): boolean => AWAY.has(held ?? "");
 /** Why a year cannot be let go by at once, or "". */
@@ -60,6 +60,7 @@ export function yearWhy(w: World): string {
   if (p.crew.hands.length) return "Adamların var. Bir yıl haber almazsan köşe de kalmaz, adam da.";
   if (p.nizam?.orgut) return "Başkasının ocağında oturuyorsun; orada bir yıl kaybolunmaz.";
   if (p.nizam?.temiz) return "Perşembelerin bitmedi. O sekiz hafta tek tek yaşanır.";
+  if (p.nizam?.cuma) return "Cuma çıkışı avluda bekleneceksin; bir yıl sonra o avluda kimse kalmaz.";
   if (p.nizam?.husum.length || p.nizam?.masa) return p.nizam.masa ? "Bir masada yerin ayrıldı; önce o akşam." : "Ortada bir husumet var; önce o kapansın.";
   const huy = habitYear(w);
   if (huy) return huy;
@@ -173,7 +174,7 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
   if (own || some) {
     if (!own) y.asked++;
     const v = momentView(w);
-    if (v) return [...out, { k: at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "takvim" ? "davet" : at.k === "para" ? moneyStop(at.id) : "aile", m, text: v.text, ask: true }];
+    if (v) return [...out, { k: at.k === "can" ? "can" : at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "takvim" ? "davet" : at.k === "para" ? moneyStop(at.id) : "aile", m, text: v.text, ask: true }];
   }
   const v = momentView(w),
     said = momentAct(w, quietWay(w));

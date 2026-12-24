@@ -35,12 +35,12 @@ interface Bicim {
   buyuk?: boolean;
 }
 const BICIM: Record<Tur, Bicim> = {
-  oyun: { px: (s) => arasi(10 + 3.7 * s, 15, 26), yazi: (p) => `780 ${p}px ${GENIS}, ${METIN}`, renk: "#ffffff", ara: 0.07, buyuk: true },
-  ilce: { px: (s) => arasi(7.6 + 2.4 * s, 11, 16), yazi: (p) => `620 ${p}px ${METIN}`, renk: "#e6e4ea", ara: 0.12, buyuk: true },
-  mahalle: { px: (s) => arasi(9 + 1.1 * s, 12.5, 15), yazi: (p) => `620 ${p}px ${METIN}`, renk: "#ffffff", ara: 0 },
-  yer: { px: (s) => arasi(9 + 1.1 * s, 12.5, 14.5), yazi: (p) => `640 ${p}px ${METIN}`, renk: "#ffe7bd", ara: 0 },
-  deniz: { px: (s) => arasi(9 + 2 * s, 12.5, 16), yazi: (p) => `560 ${p}px ${METIN}`, renk: "#b4dcec", ara: 0.22 },
-  kopru: { px: () => 12.5, yazi: (p) => `620 ${p}px ${METIN}`, renk: "#eadfc8", ara: 0 },
+  oyun: { px: (s) => arasi(10.5 + 2 * s, 14, 19), yazi: (p) => `780 ${p}px ${GENIS}, ${METIN}`, renk: "#ffffff", ara: 0.07, buyuk: true },
+  ilce: { px: (s) => arasi(9 + 1.4 * s, 12, 14), yazi: (p) => `620 ${p}px ${METIN}`, renk: "#a6a7ab", ara: 0.12, buyuk: true },
+  mahalle: { px: (s) => arasi(9 + 1.1 * s, 12.5, 14), yazi: (p) => `620 ${p}px ${METIN}`, renk: "#ffffff", ara: 0 },
+  yer: { px: (s) => arasi(9 + 1.1 * s, 12.5, 14), yazi: (p) => `640 ${p}px ${METIN}`, renk: "#dccba9", ara: 0 },
+  deniz: { px: (s) => arasi(9 + 2 * s, 12.5, 14), yazi: (p) => `560 ${p}px ${METIN}`, renk: "#7d97a3", ara: 0.22 },
+  kopru: { px: () => 12.5, yazi: (p) => `620 ${p}px ${METIN}`, renk: "#b9b1a2", ara: 0 },
 };
 /** These stay with the map while it glides; the small ones wait until it stands. */
 const KALICI: ReadonlySet<Tur> = new Set(["oyun", "ilce", "deniz"]);
@@ -278,7 +278,7 @@ export class Adlar {
     x.translate(-gw / 2, -gh / 2);
     x.lineJoin = "round";
     x.textBaseline = "alphabetic";
-    x.strokeStyle = "rgba(7,10,17,0.9)";
+    x.strokeStyle = "rgba(5,5,6,0.92)";
     const yaz = (s: string, sol: number, taban: number, renk: string, kalin: number, aralik = 0) => {
       const git = (f: (h: string, at: number) => void) => {
         if (!aralik) return f(s, sol);
@@ -344,7 +344,7 @@ export class Adlar {
     const boy = b * 1.18;
     const benim = css(acilt(murekkep(this.benim, 1), 0.1));
     const rakip = css(acilt(murekkep(this.patron[no] ?? [1, 1, 1], 1), 0.35));
-    x.fillStyle = "#070a11";
+    x.fillStyle = "#060607";
     arma(2.4);
     x.fill();
     x.save();
@@ -358,7 +358,7 @@ export class Adlar {
       x.lineTo(sol + i + boy, ust);
     }
     x.stroke();
-    x.fillStyle = "#070a11";
+    x.fillStyle = "#060607";
     x.fillRect(sol, ust + boy * (1 - k) - 1, b, boy);
     x.fillStyle = benim;
     x.fillRect(sol, ust + boy * (1 - k), b, boy);
@@ -379,10 +379,10 @@ export class Adlar {
     x.scale(c.width / PUL, c.width / PUL);
     x.beginPath();
     x.arc(PUL / 2, PUL / 2, PUL / 2 - 1.2, 0, 7);
-    x.fillStyle = "#0b1120";
+    x.fillStyle = "#0b0b0c";
     x.fill();
     x.lineWidth = 1.4;
-    x.strokeStyle = "#ffe7bd";
+    x.strokeStyle = "#dccba9";
     x.stroke();
     const b = 14 / 24;
     x.translate(PUL / 2 - 12 * b, PUL / 2 - 12 * b);
@@ -406,7 +406,7 @@ export class Adlar {
     if (a) this.alan = kutu(a);
     return [
       ...document.querySelectorAll(
-        ".cete-hud-dizi > *, .cete-uyari, .cete-haber-yazi, .cete-defter-dugme, .cete-osm, .cete-moment, .cete-isim, .cete-baslik > *, .cete-imza, .cete-orta-dugme, .cete-yaklas, .cl-pulse, .cete-igne[data-yerinde] > *",
+        ".cete-hud-dizi > *, .cete-uyari, .cete-haber-yazi, .cete-tel, .cete-osm, .cete-moment, .cete-isim, .cete-baslik > *, .cete-imza, .cete-orta-dugme, .cete-yaklas, .cl-pulse, .cete-igne[data-yerinde] > *",
       ),
     ]
       .map(kutu)

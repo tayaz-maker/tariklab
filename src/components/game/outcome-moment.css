@@ -9,31 +9,31 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: 0.9rem 1rem 1rem;
-  color: #d5d9e1;
+  color: var(--metin);
   background: var(--metal);
   border-radius: 16px;
   box-shadow: inset 0 0 0 1px var(--kenar), inset 0 1px 0 rgb(255 255 255 / 0.3), 0 30px 60px -10px #000;
-  font: 470 0.8125rem/1.36 var(--font-sans);
+  font: 470 var(--y1)/1.36 var(--font-sans);
   animation: cete-receipt-in 200ms ease-out both;
 }
 .cete-moment-heading { display: flex; align-items: start; gap: 0.5rem; justify-content: space-between; }
 .cete-moment-heading > div { min-width: 0; }
-.cete-moment-eyebrow { font-size: 0.75rem; line-height: 1.3; color: var(--color-muted); }
-.cete-moment h2 { margin-top: 0.15rem; font: 760 1.25rem/1.1 var(--font-display); letter-spacing: -0.024em; color: #fff; overflow-wrap: anywhere; }
-.cete-moment button { flex: none; min-width: 2.75rem; min-height: 2.75rem; padding: 0.25rem 0.6rem; font-weight: 640; color: #fff; background: rgb(217 226 242 / 0.06); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--kenar); }
+.cete-moment-eyebrow { font-size: var(--y1); line-height: 1.3; color: var(--color-muted); }
+.cete-moment h2 { margin-top: 0.15rem; font: 760 var(--y3)/1.1 var(--font-display); letter-spacing: -0.024em; color: #fff; overflow-wrap: anywhere; }
+.cete-moment button { flex: none; min-width: 2.75rem; min-height: 2.75rem; padding: 0.25rem 0.6rem; font-weight: 640; color: #fff; background: rgb(255 255 255 / 0.06); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--kenar); }
 .cete-moment button:focus-visible { outline: 2.5px solid #fff; outline-offset: 2px; }
 .cete-moment-trace { width: 100%; height: 2.75rem; margin: 0.4rem 0; }
-.cete-moment-blocks { fill: rgb(217 226 242 / 0.1); stroke: rgb(217 226 242 / 0.6); stroke-width: .6; }
+.cete-moment-blocks { fill: rgb(255 255 255 / 0.1); stroke: rgb(255 255 255 / 0.6); stroke-width: .6; }
 .cete-moment-links { fill: none; stroke: var(--benim); stroke-width: 1.2; stroke-dasharray: 80; animation: cete-trace-in 1600ms ease-out both; }
-.cete-moment-paper { fill: none; stroke: rgb(217 226 242 / 0.6); stroke-width: .8; }
-.cete-moment-seal { fill: #11141a; stroke: var(--color-ok); stroke-width: 1.8; transform-origin: 258px 44px; animation: cete-seal-in 2000ms ease-out both; }
+.cete-moment-paper { fill: none; stroke: rgb(255 255 255 / 0.6); stroke-width: .8; }
+.cete-moment-seal { fill: #0e0e0f; stroke: var(--color-ok); stroke-width: 1.8; transform-origin: 258px 44px; animation: cete-seal-in 2000ms ease-out both; }
 .cete-moment-metrics { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 0.5rem; margin: 0; border-block: 1px solid var(--cizik); padding: 0.4rem 0; }
 .cete-moment-metrics > div { min-width: 0; }
-.cete-moment dt { font-size: 0.8125rem; line-height: 1.2; color: var(--color-muted); }
-.cete-moment dd { margin: 0; font: 500 1.25rem/1.2 var(--font-rakam); letter-spacing: -0.03em; color: var(--para); overflow-wrap: anywhere; }
-.cete-moment-energy { margin-top: 0.35rem; font-size: 0.8125rem; color: var(--color-muted); }
+.cete-moment dt { font-size: var(--y1); line-height: 1.2; color: var(--color-muted); }
+.cete-moment dd { margin: 0; font: 500 var(--y3)/1.2 var(--font-rakam); letter-spacing: -0.03em; color: var(--para); overflow-wrap: anywhere; }
+.cete-moment-energy { margin-top: 0.35rem; font-size: var(--y1); color: var(--color-muted); }
 .cete-moment-detail { margin-top: 0.3rem; }
-.cete-moment-foot { margin-top: 0.4rem; color: var(--color-subtle); font-size: 0.75rem; line-height: 1.35; }
+.cete-moment-foot { margin-top: 0.4rem; color: var(--color-subtle); font-size: var(--y1); line-height: 1.35; }
 /* beside the clock, never on it: under it first, on a wide screen over the ledger that says the same */
 @media (min-width: 768px) { .cete-moment { right: 0.875rem; bottom: auto; top: 7.75rem; max-height: calc(100dvh - 8.5rem); } }
 @media (min-width: 1180px) { .cete-moment { width: 19rem; top: 5rem; max-height: calc(100dvh - 6rem); } }

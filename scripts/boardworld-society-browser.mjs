@@ -15,7 +15,9 @@ import {
   openBoardworldTab,
   revealBoardworldControl,
   saveBoardworldNow,
+  boardworldPageIsOpen,
 } from "./boardworld-browser-navigation.mjs";
+import { fixtureFile, fixtureText } from "./boardworld-fixture.mjs";
 const args = process.argv.slice(2),
   arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const output = resolve(
@@ -24,7 +26,7 @@ const output = resolve(
 );
 mkdirSync(output, { recursive: true });
 const gamePath = "/games/tc-sim-boardworld/",
-  fixture = (name) => resolve("scripts/fixtures/boardworld", name + ".json");
+  fixture = (name) => name + ".json";
 const assets = readdirSync(
   resolve(arg("--expected-root", arg("--serve", "public")), "games/tc-sim-boardworld"),
 )
@@ -175,9 +177,9 @@ try {
       throw Error("Event queue did not drain");
     };
     const importFixture = async (name) => {
-      const expected=JSON.parse(JSON.parse(readFileSync(fixture(name),'utf8')).payload);
+      const expected=JSON.parse(JSON.parse(fixtureText(fixture(name))).payload);
       const wasExpanded=Boolean((await inspect())?.expansion);
-      await surface.locator("#import-file").setInputFiles(fixture(name));
+      await surface.locator("#import-file").setInputFiles(fixtureFile(fixture(name)));
       await surface.waitForFunction(({time,name}) => window.boardworldInspect()?.time === time && window.boardworldInspect()?.player.name === name, {time:expected.time,name:expected.player.name});
       assert.equal((await inspect()).version,wasExpanded?7:6, 'import respects the existing save mode');
       return inspect();
@@ -276,11 +278,7 @@ try {
     assert.equal((await h.inspect()).flow.settlements, "authorized");
     await (await boardworldTabControl(surface, "plan")).focus();
     await page.keyboard.press("Enter");
-    assert.equal(
-      await (await boardworldTabControl(surface, "plan")).getAttribute("aria-current"),
-      "page",
-      "keyboard opens planner",
-    );
+    assert.ok(await boardworldPageIsOpen(surface, "plan"), "keyboard opens planner");
     assert.ok(await surface.locator(":focus-visible").count(), "visible keyboard focus");
     if (width === 320)
       assert.ok(
@@ -474,7 +472,7 @@ try {
     page = (currentPage = await context.newPage()),
     surface = await attach(page, false),
     h = helpers(surface),
-    bytes = readFileSync(fixture("v4-career-day91"), "utf8");
+    bytes = fixtureText(fixture("v4-career-day91"));
   await h.importFixture("v4-career-day91");
   assert.equal(
     await surface.evaluate(() => localStorage.getItem("tariklab.boardworld.v4.original-v4")),
@@ -494,7 +492,7 @@ try {
   });
   const writer = await context.newPage();
   await attach(writer, false);
-  for (const [i, old] of [readFileSync(fixture("v4-fresh-restart"), "utf8"), bytes].entries()) {
+  for (const [i, old] of [fixtureText(fixture("v4-fresh-restart")), bytes].entries()) {
     await writer.evaluate((value) => {
       const prior = localStorage.getItem("tariklab.boardworld.v4");
       localStorage.setItem("tariklab.boardworld.v4.backup", prior || value);

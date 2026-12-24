@@ -5,20 +5,22 @@ import { GameApp } from "@/components/game/game-app";
 import { useBoya } from "@/components/game/sahne/renk";
 import { SehirKatmani } from "@/components/game/sahne/sehir-katmani";
 import { useGame } from "@/game/store";
+import { TASINAN, telefonEkrani, type TelefonEkrani } from "@/components/game/telefon/uygulamalar";
 import type { TabId } from "@/game/types";
 import { GAMES } from "@/lib/games";
 import { canonical, shareGame } from "@/lib/share";
 
 const GAME = GAMES.find((game) => game.slug === "cete-savaslari")!;
 
-const TABS: TabId[] = ["ben", "icraat", "tezgah", "emlak", "sokak", "hayat", "klinik"];
+const TABS: TabId[] = ["ben", "icraat", "sokak", "hayat", "klinik"];
 
 export const Route = createFileRoute("/cete-savaslari")({
   ssr: false,
-  validateSearch: (raw: Record<string, unknown>) => {
+  validateSearch: (raw: Record<string, unknown>): { sekme?: TabId; tel?: TelefonEkrani } => {
     const v = typeof raw.sekme === "string" ? raw.sekme : "";
-    if ((TABS as string[]).includes(v)) return { sekme: v as TabId };
-    return {};
+    const tel = telefonEkrani(raw.tel) ?? TASINAN[v];
+    // named even when empty: what is left out here would come back from the address as it was typed
+    return { sekme: (TABS as string[]).includes(v) ? (v as TabId) : undefined, tel };
   },
   head: () => ({
     meta: [{ title: "Çete Savaşları | TLab" }, { name: "description", content: GAME.subtitle }, ...shareGame(GAME)],

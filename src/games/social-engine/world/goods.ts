@@ -9,6 +9,8 @@ export type Good = {
   base: number;
   /** Not something one carries home under an arm. */
   big?: boolean;
+  /** Only ever one's own to sell: it comes off a wrist (sim/saat.ts), not from a neighbour's cupboard. */
+  own?: true;
   /** What putting it right takes: a head or a pair of hands. */
   craft: "zihin" | "beden";
   /** What is wrong with it when something is, and what was done about it. */
@@ -51,6 +53,10 @@ export const GOODS: Record<string, Good> = {
   dizustu: { name: "Dizüstü bilgisayar", acc: "bilgisayarı", base: 950, craft: "zihin", flaw: "pili on dakika gidiyor", cure: "Pilini değiştirdin, hızlandırdın. Kedi videosu artık takılmıyor.", why: ["İşten verdiler yenisini. Bunda \"tez_son_son2\" diye bir dosya var, onu silme.", "Klavyesine çay döktüm. Çalışıyor ama kokuyor. Güzel kokuyor."], want: ["burak", "elif", "deniz", "tuncay"] },
   tablo: { name: "İmzalı yağlıboya", acc: "tabloyu", base: 1250, craft: "zihin", flaw: "çerçevesi kurtlu", cure: "Çerçevesini değiştirdin, yüzünü pamukla sildin. Vapurun adı çıktı ortaya.", why: ["Miras. İmzayı okuyan yok ama beğenen çok.", "Duvarda durdukça bana bakıyor. Deniz resmi, nasıl bakıyorsa."], want: ["selin", "okan", "aylin", "nurettin"] },
   hali: { name: "Eski Uşak halısı", acc: "halıyı", base: 1400, big: true, craft: "beden", flaw: "bir ucunu güve yemiş", cure: "Güve yeniğini ördürdün. Usta \"bu halı senden yaşlı\" dedi; ima vardı.", why: ["Ev satıldı. Halı evden büyük çıktı.", "Üstünde dört kuşak emekledi. Beşinci kuşak alerjik."], want: ["aylin", "nurettin", "okan"] },
+  // off one's own wrist
+  kolbant: { name: "Akıllı bileklik", acc: "akıllı bilekliği", base: 60, own: true, craft: "zihin", flaw: "camı çizik", cure: "Camını diş macunuyla ovdun. Çizik gitti, nane kokusu kaldı.", why: ["Nabzımı zaten duyuyorum.", "Yenisini aldım; bu hâlâ sayıyor, kime saydığını bilmeden."], want: ["meltem", "cansu"] },
+  kolkosu: { name: "Koşu saati", acc: "koşu saatini", base: 350, own: true, craft: "zihin", flaw: "tuşu takılıyor", cure: "Tuşunun altından bir kum tanesi çıktı. Demek koşmuş.", why: ["Bir kere koştum. O koşunun saati.", "Her gün \"hareket et\" diyor; ayrıldık."], want: ["tolga", "burak", "emre"] },
+  kolusta: { name: "Akıllı saat", acc: "akıllı saati", base: 980, own: true, craft: "zihin", flaw: "camında kılcal çatlak", cure: "Camını değiştirdin. Altındaki sensör göz kırptı; sen de.", why: ["Bana benden çok karışıyordu.", "Yenisi çıktı. Eskisi küsmesin diye satıyorum."], want: ["selin", "okan", "kaan"] },
 };
 
 /** What some people say about some things, which nobody else would. */

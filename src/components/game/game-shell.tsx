@@ -1,38 +1,33 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Hud } from "@/components/game/hud";
 import { JobsPanel } from "@/components/game/jobs-panel";
-import { kindLabel, LogFeed, LogPara, logYazisi } from "@/components/game/log-feed";
+import { kindLabel, LogFeed, LogPara, logYazisi, SIRADAN } from "@/components/game/log-feed";
 import { SahneBaglami } from "@/components/game/sahne/baglam";
 import { vakit } from "@/components/game/sahne/gok";
-import { GENIS, KISA, useMedya } from "@/components/game/sahne/medya";
+import { DAR_EKRAN, GENIS, useMedya } from "@/components/game/sahne/medya";
 import { useGorunenDefter } from "@/components/game/sahne/perde";
 import { patronRenkleri, sayiRenk, useBoya } from "@/components/game/sahne/renk";
 import { sahne } from "@/components/game/sahne/sahne";
 import { SahneAlani } from "@/components/game/sahne/sehir-katmani";
 import { SeasonModal } from "@/components/game/season-modal";
 import { Simge, type SimgeAdi } from "@/components/game/simge";
-import { TutorialTips, useTutorialStep } from "@/components/game/tutorial-tips";
+import { kartaGit } from "@/components/game/deste";
+import { useOkunmamis } from "@/components/game/telefon/mesaj-durumu";
+import type { TelefonEkrani } from "@/components/game/telefon/uygulamalar";
+import { TELEFON_ADIMI, TutorialTips, useTutorialStep } from "@/components/game/tutorial-tips";
 import { HOOD_IDS } from "@/game/data";
 import { useSaveSync } from "@/game/save-sync";
 import { useGame } from "@/game/store";
 import { useGameClock } from "@/game/use-game-clock";
-import type { LogEntry, TabId } from "@/game/types";
+import type { LogEntry, NeighborhoodId, TabId } from "@/game/types";
 import { askPushOnce, pingStreetIfHidden } from "@/lib/notify";
 import { useLang } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 
 const MePanel = lazy(() =>
   import("@/components/game/me-panel").then((m) => ({ default: m.MePanel })),
 );
-const ShopPanel = lazy(() =>
-  import("@/components/game/shop-panel").then((m) => ({ default: m.ShopPanel })),
-);
-const EstatePanel = lazy(() =>
-  import("@/components/game/estate-panel").then((m) => ({
-    default: m.EstatePanel,
-  })),
-);
+const Telefon = lazy(() => import("@/components/game/telefon/telefon"));
 const StreetPanel = lazy(() =>
   import("@/components/game/street-panel").then((m) => ({
     default: m.StreetPanel,
@@ -47,12 +42,10 @@ const ClinicPanel = lazy(() =>
   })),
 );
 
-/** Whole words in every language: seven of them share the width of a phone. */
+/** Whole words in every language: with the telephone six of them share the width of a phone. */
 export const TABS: { id: TabId; label: string; en: string; pl: string; icon: SimgeAdi }[] = [
   { id: "ben", label: "Ben", en: "Me", pl: "Ja", icon: "ben" },
   { id: "icraat", label: "İcraat", en: "Jobs", pl: "Zlecenia", icon: "icraat" },
-  { id: "tezgah", label: "Tezgâh", en: "Shop", pl: "Sklep", icon: "tezgah" },
-  { id: "emlak", label: "Emlak", en: "Property", pl: "Lokale", icon: "emlak" },
   { id: "sokak", label: "Sokak", en: "Street", pl: "Ulica", icon: "sokak" },
   { id: "hayat", label: "Hayat", en: "Life", pl: "Życie", icon: "hayat" },
   { id: "klinik", label: "Klinik", en: "Clinic", pl: "Klinika", icon: "klinik" },
@@ -84,10 +77,12 @@ export function GameShell() {
   const initial =
     search.sekme && TAB_IDS.includes(search.sekme) ? search.sekme : "icraat";
   const [tab, setTab] = useState<TabId>(initial);
-  const [logOpen, setLogOpen] = useState(false);
   const { lang } = useLang();
   const genis = useMedya(GENIS);
-  const kisa = useMedya(KISA);
+  const dar = useMedya(DAR_EKRAN);
+  const tel = search.tel;
+  const okunmamis = useOkunmamis(player);
+  const adim = useTutorialStep();
   const [igneler, setIgneler] = useState<HTMLElement | null>(null);
   const boya = useBoya(activeSlot || 1);
   const baglam = useMemo(() => ({ boya, renk: sayiRenk(boya.hex), igneler }), [boya, igneler]);
@@ -145,13 +140,20 @@ export function GameShell() {
   useEffect(() => {
     void Promise.allSettled([
       import("@/components/game/me-panel"),
-      import("@/components/game/shop-panel"),
-      import("@/components/game/estate-panel"),
+      import("@/components/game/telefon/telefon"),
       import("@/components/game/street-panel"),
       import("@/components/game/life-panel"),
       import("@/components/game/clinic-panel"),
     ]);
   }, []);
+
+  // a file burnt with the telephone in the hand: the next life does not start with it open
+  const yeni = Boolean(player && !player.jobsDone && !(player.tutorialStep ?? 0) && player.gun <= 1);
+  const acilis = useRef(yeni && Boolean(tel));
+  useEffect(() => {
+    if (acilis.current) void navigate({ search: (prev) => ({ ...prev, tel: undefined }), replace: true });
+    acilis.current = false;
+  }, [navigate]);
 
   // --- the city shows what the save says
   const turf = player?.turf;
@@ -164,22 +166,21 @@ export function GameShell() {
   }, [boya]);
   const { saat = 0, dakika = 0 } = player ?? {};
 
-  const kapatDefter = useCallback(() => {
-    setLogOpen(false);
-    // the button comes back in its place: so does the keyboard
-    requestAnimationFrame(() =>
-      document.querySelector<HTMLElement>(".cete-defter-dugme")?.focus({ preventScroll: true }),
-    );
-  }, []);
-
   function goTab(id: TabId) {
-    setLogOpen(false);
-    if (id === tab) return;
+    if (id === tab && !tel) return;
     setTab(id);
     void navigate({
-      search: (prev) => ({ ...prev, sekme: id }),
+      search: (prev) => ({ ...prev, sekme: id, tel: undefined }),
       replace: true,
     });
+  }
+  function telefon(ekran: TelefonEkrani | undefined) {
+    void navigate({ search: (prev) => ({ ...prev, tel: ekran }), replace: true });
+    // put away, it leaves the keyboard where it was taken from
+    if (!ekran)
+      requestAnimationFrame(() =>
+        [...document.querySelectorAll<HTMLElement>(".cete-tel-dugme")].find((b) => b.offsetParent)?.focus({ preventScroll: true }),
+      );
   }
 
   // the map is alive on every screen: a district pressed anywhere opens its card in the street
@@ -196,20 +197,37 @@ export function GameShell() {
 
   if (!player) return null;
 
-  // on a low stage the ledger's button stands beside the clock, not under it
-  const defter = genis || logOpen ? null : <DefterDugmesi ac={() => setLogOpen(true)} />;
   const sekmeler = TABS.map((s) => (
     <button
       key={s.id}
       type="button"
       className="cete-sekme"
-      aria-current={tab === s.id ? "page" : undefined}
+      aria-current={tab === s.id && !(tel && dar) ? "page" : undefined}
       onClick={() => goTab(s.id)}
     >
       <Simge ad={s.icon} />
       {lang === "pl" ? s.pl : lang === "en" ? s.en : s.label}
     </button>
   ));
+  const telefonAdi = lang === "en" ? "Phone" : "Telefon";
+  sekmeler.push(
+    <button
+      key="telefon"
+      type="button"
+      className="cete-sekme cete-tel-dugme"
+      aria-expanded={Boolean(tel)}
+      data-cagir={!tel && TELEFON_ADIMI.includes(adim)}
+      onClick={() => telefon(tel ? undefined : "ana")}
+    >
+      <Simge ad="telefon" />
+      <span>{telefonAdi}</span>
+      {okunmamis && !tel ? (
+        <i className="cete-tel-sayi" aria-hidden="true">
+          {okunmamis}
+        </i>
+      ) : null}
+    </button>,
+  );
 
   /*
     overflow-x MUST stay `clip`, not `hidden`. Per the CSS overflow spec, when
@@ -223,24 +241,23 @@ export function GameShell() {
       <div
         className="game-shell cete-kabuk overflow-x-clip"
         data-sekme={tab}
+        data-tel={tel}
         data-vakit={vakit(saat * 60 + dakika)}
       >
-        <Hud player={player} defter={kisa ? defter : null} />
+        <Hud player={player} klinige={() => goTab("klinik")} />
 
         <aside className="cete-ray">
           <nav aria-label={lang === "pl" ? "Zakładki" : lang === "en" ? "Sections" : "Sekmeler"}>{sekmeler}</nav>
         </aside>
 
         <SahneAlani igneler={<div ref={setIgneler} />}>
-          <Haberler defter={kisa ? null : defter} genis={genis} />
+          <Haberler genis={genis} sus={Boolean(tel)} />
         </SahneAlani>
 
-        <main tabIndex={-1} className="cete-tezgah">
+        <main tabIndex={-1} className="cete-tezgah" inert={Boolean(tel) && dar}>
           <Suspense fallback={<div className="cete-deste" style={{ height: "20rem" }} />}>
             {tab === "ben" ? <MePanel player={player} /> : null}
-            {tab === "icraat" ? <JobsPanel key={activeSlot} player={player} /> : null}
-            {tab === "tezgah" ? <ShopPanel player={player} /> : null}
-            {tab === "emlak" ? <EstatePanel player={player} /> : null}
+            {tab === "icraat" ? <JobsPanel key={activeSlot} player={player} telefonda={Boolean(tel)} /> : null}
             {tab === "sokak" ? <StreetPanel player={player} /> : null}
             {tab === "hayat" ? <LifePanel player={player} /> : null}
             {tab === "klinik" ? <ClinicPanel player={player} /> : null}
@@ -257,7 +274,25 @@ export function GameShell() {
             </div>
           </aside>
         ) : null}
-        {logOpen && !genis ? <DefterSayfasi kapat={kapatDefter} /> : null}
+        {tel ? (
+          <Suspense fallback={null}>
+            <Telefon
+              player={player}
+              ekran={tel}
+              ac={telefon}
+              kapat={() => telefon(undefined)}
+              ise={(id) => {
+                kartaGit("icraat", id);
+                goTab("icraat");
+              }}
+              semte={(id: NeighborhoodId) => {
+                sahne.sec(id);
+                goTab("sokak");
+              }}
+              klinige={() => goTab("klinik")}
+            />
+          </Suspense>
+        ) : null}
 
         <nav
           className="cete-altbar fixed inset-x-0 bottom-0 z-30"
@@ -272,13 +307,11 @@ export function GameShell() {
 }
 
 const TAZE = 7000;
-/** Rivals lean on the districts every few minutes; that belongs in the ledger, not over the city each time. */
-const SIRADAN = / baskı kurdu\./;
 /** Talk of the town. It does not take the place of the first steps. */
 const KULIS: readonly LogEntry["kind"][] = ["system", "bounty", "invest"];
 
-/** The last thing that happened, over the city; the first steps speak when the street is quiet. */
-function Haberler({ defter, genis }: { defter: ReactNode; genis: boolean }) {
+/** The last thing that happened, over the city, unless the telephone says it; the first steps speak when the street is quiet. */
+function Haberler({ genis, sus }: { genis: boolean; sus: boolean }) {
   const { lang } = useLang();
   const logs = useGorunenDefter();
   const step = useTutorialStep();
@@ -294,75 +327,16 @@ function Haberler({ defter, genis }: { defter: ReactNode; genis: boolean }) {
   }, [son?.id]);
 
   const ipucu = step !== null && !taze;
-  const pl = lang === "pl";
   return (
     <div className="cete-haber" aria-live={genis ? undefined : "polite"}>
       {ipucu ? (
         <TutorialTips step={step} />
-      ) : son && taze ? (
+      ) : son && taze && !sus ? (
         <p className="cete-haber-yazi" key={son.id}>
           <b>{kindLabel(son.kind, lang)} · </b>
           {logYazisi(son, lang)} <LogPara l={son} />
         </p>
       ) : null}
-      {defter}
     </div>
-  );
-}
-
-function DefterDugmesi({ ac }: { ac: () => void }) {
-  const { lang } = useLang();
-  return (
-    <button
-      type="button"
-      className="cete-yuvarlak cete-defter-dugme"
-      onClick={ac}
-      aria-label={lang === "pl" ? "Dziennik" : lang === "en" ? "Ledger" : "Defter"}
-      aria-expanded={false}
-    >
-      <Simge ad="defter" />
-    </button>
-  );
-}
-
-function DefterSayfasi({ kapat }: { kapat: () => void }) {
-  const { lang } = useLang();
-  const logs = useGame((s) => s.logs);
-  const dugme = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    dugme.current?.focus({ preventScroll: true });
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && kapat();
-    document.addEventListener("keydown", esc);
-    return () => document.removeEventListener("keydown", esc);
-  }, [kapat]);
-  const pl = lang === "pl";
-  return (
-    <>
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label={pl ? "Zamknij dziennik" : "Defteri kapat"}
-        onClick={kapat}
-        className="cete-defter-kapak"
-      />
-      <div className={cn("cete-defter cete-defter-sayfa")}>
-        <div className="cete-defter-bas">
-          <h2 className="cete-damga">{pl ? "Dziennik" : lang === "en" ? "Ledger" : "Defter"}</h2>
-          <button
-            ref={dugme}
-            type="button"
-            className="cete-yuvarlak"
-            onClick={kapat}
-            aria-label={pl ? "Dziennik" : lang === "en" ? "Ledger" : "Defter"}
-            aria-expanded
-          >
-            <Simge ad="kapat" />
-          </button>
-        </div>
-        <div className="liste">
-          <LogFeed logs={logs} />
-        </div>
-      </div>
-    </>
   );
 }

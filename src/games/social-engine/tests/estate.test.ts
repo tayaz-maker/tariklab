@@ -384,34 +384,39 @@ function atWork(seed = 5): World {
 }
 test("work at home: asked for, agreed, put in by the hour, handed over; it feeds nobody on its own", () => {
   assert.match(openCraft(start(5, 100), "dikis"), /yok/);
-  const w = atWork(),
-    p = w.player;
-  assert.match(openCraft(w, "dikis"), /duyuldu/);
-  p.house.items = p.house.items.filter((i) => i.id === 900);
-  let took = 0,
-    earned = 0,
-    hours = 0;
-  until(w, minuteOf(w) + 90 * DAY, () => {
-    for (const o of [...p.free.list]) {
-      if (!o.st) {
-        assert.match(answerOrder(w, String(o.id), "al"), /aldın/);
-        took++;
-      } else if (o.done >= o.need) {
-        const had = purse(w);
-        assert.ok(pleases(w, o) > 0.1 && pleases(w, o) < 0.98);
-        const said = handIn(w, o.id);
-        assert.ok(said.length > 10 && !/undefined|NaN/.test(said));
-        earned = r2(earned + purse(w) - had);
-      } else if (!p.held && todOf(minuteOf(w)) % 60 === 0 && !p.sleepUntil) {
-        home(w);
-        if (!sitDown(w, o.id)) hours++;
+  // three quarters of a year in three lives: what comes in goes from ₺450 to ₺2.500 by who asks and for what (measured on twelve of them)
+  const quarters = [5, 6, 7].map((seed) => {
+    const w = atWork(seed),
+      p = w.player;
+    assert.match(openCraft(w, "dikis"), /duyuldu/);
+    p.house.items = p.house.items.filter((i) => i.id === 900);
+    let took = 0,
+      earned = 0,
+      hours = 0;
+    until(w, minuteOf(w) + 90 * DAY, () => {
+      for (const o of [...p.free.list]) {
+        if (!o.st) {
+          assert.match(answerOrder(w, String(o.id), "al"), /aldın/);
+          took++;
+        } else if (o.done >= o.need) {
+          const had = purse(w);
+          assert.ok(pleases(w, o) > 0.1 && pleases(w, o) < 0.98);
+          const said = handIn(w, o.id);
+          assert.ok(said.length > 10 && !/undefined|NaN/.test(said));
+          earned = r2(earned + purse(w) - had);
+        } else if (!p.held && todOf(minuteOf(w)) % 60 === 0 && !p.sleepUntil) {
+          home(w);
+          if (!sitDown(w, o.id)) hours++;
+        }
       }
-    }
+    });
+    assert.ok(took >= 6, `${took} orders in three months`);
+    assert.ok(hours > 10 && earned > 300, `${earned} for ${hours} hours`);
+    assert.ok(earned / hours > 7 && earned / hours < 30, `${(earned / hours).toFixed(1)} an hour`);
+    assert.ok(earned < 90 * 30, `nobody's best quarter comes near a wage: ${earned}`);
+    return earned;
   });
-  assert.ok(took >= 6, `${took} orders in three months`);
-  assert.ok(hours > 10 && earned > 300, `${earned} for ${hours} hours`);
-  assert.ok(earned / hours > 7 && earned / hours < 30, `${(earned / hours).toFixed(1)} an hour`);
-  assert.ok(earned < 90 * 25, `never more than a side living: ${earned}`);
+  assert.ok(quarters.reduce((s, v) => s + v, 0) / quarters.length < 90 * 20, `never more than a side living: ${quarters.join(", ")}`);
   for (const c of CRAFTS) {
     assert.ok(FURN[c.tool]?.use, `${c.id}: ${c.tool} is something that can be sat down to`);
     assert.ok(c.asks.length >= 4 && c.good.length >= 2 && c.bad.length >= 2);

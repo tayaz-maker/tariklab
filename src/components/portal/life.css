@@ -1,0 +1,150 @@
+/* Only what lies under a hand (or, without a mouse, under the lamp) moves; everything else is not even drawn. */
+.life-room {
+  mix-blend-mode: screen;
+  visibility: hidden;
+}
+.life-room[data-kind="eye"] {
+  mix-blend-mode: normal;
+}
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-room {
+  visibility: visible;
+}
+/* What grows, grows round its own middle; everything else keeps the origin of the engraving. */
+:is(.life-swell, .life-pupil),
+.life-smoke circle,
+.life-ring ellipse,
+.life-page {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* a light that comes up and breathes */
+:is(.life-swell, .life-lamp) {
+  opacity: 0;
+}
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-swell {
+  animation: life-swell 3.4s ease-in-out var(--wait, 0s) infinite both;
+}
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-lamp {
+  animation: life-lamp 2.6s ease-out var(--wait, 0s) both;
+}
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-flash {
+  animation: life-flash 2.8s linear both;
+}
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-flicker {
+  animation: life-flicker 3.2s linear infinite both;
+}
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-rays {
+  animation: life-turn 26s linear infinite both;
+}
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-gleam path {
+  animation: life-gleam 1.9s ease-in-out var(--wait) infinite both;
+}
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-steam path {
+  animation: life-steam 3.6s ease-out var(--wait) infinite both;
+}
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-smoke circle {
+  animation: life-smoke 3.2s ease-out var(--wait) infinite both;
+}
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-page {
+  animation: life-page 3.4s cubic-bezier(0.3, 0.1, 0.5, 1) var(--wait) infinite both;
+}
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-ring ellipse {
+  animation: life-ring 1.9s ease-out var(--wait) infinite both;
+}
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-window {
+  animation: life-window 4.8s ease-in-out var(--wait) infinite both;
+}
+.life-rays {
+  opacity: 0.5;
+}
+.life-gleam path,
+.life-steam path,
+.life-smoke circle,
+.life-page,
+.life-ring ellipse,
+.life-window {
+  opacity: 0;
+}
+.life-steam path {
+  stroke-dasharray: 90 400;
+}
+/* The pupil widens with the hand and closes again without it. */
+.book[data-open] .life-room[data-kind="eye"] {
+  visibility: visible;
+}
+.life-pupil {
+  transition: transform 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.life-spark {
+  opacity: 0.85;
+  transition: transform 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+}
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-pupil {
+  transform: scale(1.72);
+}
+@keyframes life-swell {
+  0%, 100% { opacity: 0.35; transform: scale(0.86); }
+  50% { opacity: 0.8; transform: scale(1); }
+}
+@keyframes life-lamp {
+  0% { opacity: 0; }
+  12% { opacity: 0.9; }
+  20% { opacity: 0.25; }
+  32%, 100% { opacity: 0.85; }
+}
+@keyframes life-flash {
+  0% { opacity: 0; }
+  7% { opacity: 0.9; }
+  13% { opacity: 0.15; }
+  22% { opacity: 1; }
+  100% { opacity: 0.72; }
+}
+@keyframes life-flicker {
+  0%, 100% { opacity: 0.55; }
+  8% { opacity: 0.9; }
+  12% { opacity: 0.4; }
+  18%, 60% { opacity: 0.85; }
+  66% { opacity: 0.5; }
+  72% { opacity: 0.8; }
+}
+@keyframes life-turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes life-gleam {
+  0%, 20% { opacity: 0; }
+  45% { opacity: 0.75; }
+  75%, 100% { opacity: 0; }
+}
+@keyframes life-steam {
+  0% { opacity: 0; stroke-dashoffset: 90; }
+  30% { opacity: 0.75; }
+  100% { opacity: 0; stroke-dashoffset: -230; }
+}
+@keyframes life-smoke {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  25% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(76px, -130px) scale(2.1); }
+}
+@keyframes life-page {
+  0% { opacity: 0; transform: translate(60px, -70px) rotate(20deg); }
+  18%, 70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-420px, 420px) rotate(-70deg); }
+}
+@keyframes life-ring {
+  0% { opacity: 0; transform: scale(0.2); }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes life-window {
+  0%, 100% { opacity: 0; }
+  14%, 70% { opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .life-room * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .life-room:not([data-kind="eye"]) {
+    visibility: hidden !important;
+  }
+}

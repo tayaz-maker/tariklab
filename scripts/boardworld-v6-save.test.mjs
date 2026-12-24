@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import {
   createGame,
@@ -21,9 +20,10 @@ import {
   loadGame,
   saveGame,
 } from "../public/games/tc-sim-boardworld/persistence.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 
 const file = (name) =>
-  readFileSync(new URL(`./fixtures/boardworld/${name}`, import.meta.url), "utf8");
+  fixtureText(name);
 const provenance = JSON.parse(file("v5-provenance.json"));
 const hash = (text) => createHash("sha256").update(text).digest("hex");
 const original = (name) => JSON.parse(JSON.parse(file(name)).payload);

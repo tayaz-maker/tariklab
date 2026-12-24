@@ -113,7 +113,9 @@ test('new game requires explicit replacement confirmation',()=>{
 });
 test('all twelve domain views render current state without invalid text; no fake locked navigation',()=>{
  const g=game();const views=g.ev('NAV.map(function(n){return n.id;})');assert.equal(views.length,12);
- for(const id of views){g.ev(`act("nav",{id:"${id}"});`);assert.equal(g.ev('S.screen'),id);assert.doesNotMatch(g.document.getElementById('stage').innerHTML,/undefined|NaN|\[object Object\]/);}
+ // seven of the places open in the phone, which leaves the table as it was; the rest open on the table
+ const phone=g.ev('TEL_APP');assert.deepEqual([...phone].sort(),['arac','emlak','harita','kasa','kumar','pazar','rehber']);
+ for(const id of new Set([...views,...phone])){const cep=phone.includes(id),before=g.ev('S.screen');g.ev(`act("nav",{id:"${id}"});`);assert.equal(g.ev('S.screen'),cep?before:id);assert.equal(g.ev('UI.tel'),cep?id:g.ev('UI.tel'));const html=g.document.getElementById(cep?'telefon':'stage').innerHTML;assert.ok(html.length>200,id);assert.doesNotMatch(html,/undefined|NaN|\[object Object\]/);}
  assert.doesNotMatch(g.document.getElementById('nav').innerHTML,/navbtn lock/);
 });
 

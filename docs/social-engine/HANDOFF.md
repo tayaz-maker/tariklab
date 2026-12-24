@@ -303,6 +303,20 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
     `KINDS[k]` yerine `spec(c)`'den okunur. Buluşma `meetNow(dakika)`; orada duranlar `SHOWN`, `STANDERS`.
   - *Ekran:* `#chase` şeridi (`chaseNow`), `render/wheels.ts`: "ekip" modeli, jant, koyu cam, ses kutusu (`looksOf`), neon ve tepe ışığı `renderer.ts`'te ışık olarak; siren, egzoz ve bas `audio.ts`'te.
   - *Kanıt:* `chase.test.ts` (13), `garage.test.ts` (11), `scripts/social-engine/chase.mjs`, `watcher.ts` → "tekerlekli".
+- **D7b bitti: iş ve tanık (24 Aralık 2026).** *Durum:* `player.isler` (`plan` sofradaki, `now` içeride olan, `sack` çanta, `done`/`last` günleri, `talk` kimin ağzı gevşek, `news` ertesi sabahın lafı); dosyada `law.charges[].who`
+    (gören), `sus` (nasıl susturuldu), `no` (hayır dediği güne kadar); `law.hat` (Kenan ile hat), `law.arsiv` (rafa kalkan dosyalar), `law.acil` (çekmecenin açılacağı an). Yeni suç: `CRIMES.nitelikli`.
+  - *Büyük iş ve gündüz soygunu:* `sim/caper.ts` (`tableView`, `lookAround`, `begin`, `holdUp`, `caperAct`, `settle`), anlatılan her şey `world/capers.ts`: bir an = `Beat`, bir yol = `[etiket, zar, tutarsa, etkisi, tutmazsa, etkisi]`;
+    etki harfleri dosyanın başında. An `career.at.k === "isbasi"` olarak gelir, cevabı hep oyuncunundur; "kendin seç" diyen yaşam `cik` der. Çubuklar `View.bars`.
+  - *Tanık ve komiser:* `sim/witness.ts` (`witnessOptions`, `witnessTalk`, `copOptions`, `copTalk`, `lineAnswer`), sözleri `world/witness.ts`; konuşma ekranına `ConvoOpt` olarak girer.
+  - *Resimler:* `ui/caper.ts` (`caperPic` içerisi, `tablePic` sofra), `ui/work.ts` üstünden.
+  - *Kanıt:* `caper.test.ts` (15), `witness.test.ts` (8), `scripts/social-engine/caper.mjs`, `watcher.ts` → "isli".
+- **D7c bitti: içerisi ve kara para (24 Aralık 2026).** *Durum:* `player.kogus` (yalnız içerideyken: kaç gün, defterin hakkında ne dediği, Dayı ile ara, kantin, sabahların neye ayrıldığı, ne anlatıldı), `player.golge` (`kirli` kutu, `ekip` tayfa
+    kasasına kutudan konan, `oran`/`gecti`/`muf` dükkândan geçen ve vergi dairesi, `cep`/`boz` bu haftanın sınırları, `rehin`, `sabri`, `depo`); araçta `rehin`. Yeni suç: `CRIMES.aklama`.
+  - *İçerisi:* `sim/jail.ts` (`jailMinute`, `wardView`, `wardAct`, `gate`), anlatılanlar `world/jail.ts` (etki harfleri başında). An `career.at.k === "icerde"` olarak gelir; geçen günlerde "polis" başlığıyla durdurur.
+  - *Para:* `sim/shade.ts`: tezgâhlar `kutu`, `rehin`, `tefeci`, `sandik` (`SHADE`). Bir işin parası `pocket(w, tutar)` ile verilir (₺600'den çoğu kutuya), sormayana `hush(w, tutar, ne)` ile ödenir (önce kutudan). `shadeMinute` haftanın ve ayın
+    günlerini yürütür, `shadeDates` ajandaya yazar. Sözleri `world/shade.ts`.
+  - *Sokakta:* `LANDING` (rıhtım), `STORE_AT` (yeşil kapı); görünüşleri `render/feast.ts: quayside`. Koğuşun ve görüş camının resmi `ui/caper.ts: wardPic`.
+  - *Kanıt:* `jail.test.ts` (7), `shade.test.ts` (10), `scripts/social-engine/ward.mjs`, `watcher.ts` → "golgeli".
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

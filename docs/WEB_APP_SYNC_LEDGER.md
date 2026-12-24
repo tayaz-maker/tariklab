@@ -2941,6 +2941,30 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/portal-kapilar.test.mjs`; six doors touched on a phone in Chromium and in Safari's engine.
 - Native follow-up: no (the site only).
 
+## 2026-12-24 — Home page and Sources: a bookcase with ten leather-bound books
+
+- **Home page:** the question "Ne oynasam?" with its hall is gone; the page begins with the games. They stand as ten leather-bound books in a walnut bookcase, five and five: "Strateji & Yönetim" (FETRET, Çete Savaşları, HANEDANIAN, Racon Manager, SON KÖY MANAGER) and "Hayat & Mahalle" (SOCIAL ENGINE, TC SIM, Boardworld, Apartman, ADDICTED); side by side on a wide screen, one shelf above the other on a phone, never with one of them out of sight. The spines face the reader. Under a mouse, a finger or the keyboard a book comes out and turns its cover; pressed again it opens. A finger that slides along the shelf takes out one after the other. Name, sentence and "Oyna" stand on the drawer below; the book that was played last is already out and wears a silk ribbon.
+- **The whole page is the cabinet:** the bar at the top is its crown, the category names are plates of old brass, the words stand on drawer fronts, the foot is its plinth. Almost black walnut, deep leathers, old gold. The bar carries the mark and the languages only; at the very end stands a formal imprint in three languages (who, what may not be copied, all rights reserved, third-party licences) with a small link to Sources.
+- **Covers:** every book has its own engraving in the colours of its game, pressed into the leather as coloured foil: the empty throne of FETRET between two sabres, the headlights of Çete Savaşları in turquoise, the tent of HANEDANIAN, the coffeehouse of Racon Manager, the village road of SON KÖY MANAGER, the tram of SOCIAL ENGINE, the ferry pier of TC SIM, the board of Boardworld, the marble house of Apartman, and for ADDICTED one eye in a spider's web.
+- **Under a hand** the foil catches the light and the picture comes to life: ADDICTED's pupil widens, headlights and lamps come on, tea steams, a chimney smokes, calendar pages fly. Without a mouse the book that is out does it.
+- **The way in:** a book leaves the shelf, turns to the reader, and one goes through the light of its picture into the game (FETRET's arch, the moon over Çete Savaşları's street, ADDICTED's pupil, a lit window of Apartman), while the game is being fetched. Another press, Escape or the back button cuts it short; whoever asked their device for less motion gets a plain change of page.
+- **Sources (`/credits.html`):** the same crown and cabinet with all ten spines, and each game's row with its book; the same texts in three languages. New there: how the covers were made.
+- **Pictures:** the engravings were drawn from written descriptions by an open image model, FLUX.2 klein 4B (Apache 2.0), on our own machine, without any outside picture; corrected by hand-written steps, separated into foil and colour plates, and bound and photographed in Blender. Everything is in `scripts/kapak-studyo` (descriptions and seeds in `gravur.json`), the prints in the branch `assets/kapak-gravurleri`. A072 and A073 in the register; the doors and the hall of this morning (A068) are gone. Share pictures follow (A013).
+- **Unchanged:** every game, its saves, slots and addresses; the logo; the language choice.
+- **Proof:** `scripts/portal-kitaplar.test.mjs` (every live game has its photographs, weights, all ten in one or two rows without scrolling sideways, first touch takes out and second opens, page and studio agree about camera, engraving and gate, the pupil widens inside the iris, words in three languages), `scripts/site-credits-help.test.mjs`; the ten openings played on a phone and a desktop, in Chromium and in Safari's engine.
+- Native follow-up: no (the site only).
+
+## 2026-12-24 — The closed games leave the tree
+
+- **What:** eleven games that were already closed or archived leave the repository's working tree: Son Mahalle Bükücü and Kıyı Eşiği (whose old addresses now lead to the home page as well), TC SIM: DEVLET, Kayıp Telefon, Son 100 Gün, VETO-H!, GETT-OH!, Satranç, Amiral Battı, Tek Taş and Labirent, with their raw card art, dictionaries, guides and checks. Their packages stay, checked file by file, in a branch of their own, `archive/closed-game-packages`; `docs/archive/README.md` names each game, its package and the package's SHA-256. İhtilâl still opens at its old address.
+- **Weight:** 3,516 files and 132 MB became 3,175 files and 94 MB. The 107 real old saves of Boardworld are stored packed (15 MB became 1.3 MB) and are unpacked by the checks byte for byte.
+- **Players:** nothing changes in the ten games. `next-wave.js` now holds Apartman alone and plays it exactly as before (a recorded play of 2,160 moves has the same fingerprint before and after). Saves of the closed games are not touched; the offline worker forgets their files.
+- **Files that may only change on purpose:** the list moved from the archive's manifest to `scripts/pinned-files.json` (`node scripts/pinned-files.mjs --write` renews it).
+- **Old branches:** a button under Actions, "Eski dalları sil", deletes branches whose work is in `main` or in a closed pull request; only a person can start it (`scripts/old-branches.mjs`).
+- **Cloudflare minutes:** `AGENTS.md` and `OPS.md` say how to spare them: try things locally, push once.
+- **Checks:** those of the closed games went with them; `scripts/closed-games.test.mjs` guards what is left of them (addresses lead home, nothing ships, the offline worker cleans up, the archive page is complete). Every check of a living game stays.
+- Native follow-up: no (the site only).
+
 ## 2026-12-24 — SOCIAL ENGINE: a shop of one's own (package D4a)
 
 - **What:** three empty rooms on the map (under two of the blocks in Pazar Caddesi, and the old kiosk on the square) can be rented or bought and turned into one of eight shops: a kiosk, a grocer's, a café, a cook-shop, a stationer's, a repair shop, an internet café, a room for private lessons. One walks in, stands behind the counter and sees who comes. The customers are the neighbours who live there, with their own purses; what draws them is the shop's name, its prices, what is on the shelves, how it looks, how near it is and whether its owner is ever there. The wholesaler's lorry comes on Tuesdays and Fridays, bread and soup are made every morning, there is a book for those who pay later, a hand can be taken on (on the books or off them), and tax, inspectors and whoever holds the corner call in. A shop nobody opens is bust in sixty days; a hand left alone with it breaks even at best.
@@ -2985,6 +3009,11 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `tests/clinic.test.ts`, `tests/years.test.ts`, `tests/watcher.ts` (seventeen kinds of life), `scripts/social-engine/years.mjs`, `scripts/social-engine/lifetimes.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
 
+## 2026-12-24 — Son Köy: phone, balanced type, 2026 money
+
+- Web: a phone holds messages, contacts, map, bank, vehicle market, draw, album, month report and view; requests come in their season; the Budget, People, Album and Report tabs left the section bar. Fewer text sizes, smaller titles. Money shown at 2026 scale (old saves unchanged), interest 3% a month, village wording replaces municipality.
+- App: no app-only change needed; the game page is shared.
+
 ## 2026-12-24 — SOCIAL ENGINE: one life after another (package D5d)
 
 - **What:** a life can come to its own end, after seventy-four and with a season's notice, and be gone on with by any of its children: the same street, the same rooms, half of the good name and all of the bad blood. What is left is divided to the last kuruş, by the shares of the civil code and the inheritance tax of 2017; it can be kept as it stands, sold and shared, or refused. The keys can also be handed over by whoever is past fifty, who then goes home and is at the other end of the telephone. The forty-nine neighbours have years of their own: they turn grey, marry, move away, are carried down the stairs, and whoever comes after them is called by the name on the bell.
@@ -2992,6 +3021,25 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the first day, the save version (11). In an older save the neighbours catch up with their birthdays on the next morning.
 - **Limits kept:** nobody is hurt in any of it; it is the one page of the game that speaks softly. No child is ever in danger.
 - **Proof:** `tests/comers.test.ts`, `tests/heir.test.ts`, `scripts/social-engine/heir.mjs`, `scripts/social-engine/lifetimes.mjs` (path "kusak"), `docs/social-engine/BALANCE.md`.
+## 2026-12-24 — TC SIM: a telephone in the hand, a watch on the wrist
+
+- **What:** eleven screens moved out of the menu into a telephone that is used in the game: messages, contacts, loved ones, calendar, banks, shops, buying and selling things, vehicles, gambling, the map, housing. On wide screens the device lies on the page and the work is done inside it; on phones an app fills the screen. It is a home telephone with a notebook before 1994, a keypad phone until 2008 and a smartphone after that. Its home page also shows notifications, four people worth a call and the weekly decisions that a call can settle.
+- **Room made:** the menu went from 21 entries in seven folds to 13 without a fold; its search still finds the apps. The home screen shows one sign on the telephone instead of up to three labels, and the list of waiting things left the sheet of the week. Loans, currency and investments are folds on the bank's page.
+- **New screens:** "Al-Sat" (own things, split from the vehicles) and "Kumar" (the two bets that stood on the shop shelf, the tables and races that stood on the neighbourhood shelf, and the odds as the rule has them: 82 of 100 come back).
+- **A watch on the wrist:** the three dials of the home screen became a watch with the same three numbers beside it. From 2015 it is a smartwatch with pulse, sleep, steps and blood oxygen, computed from the state of the life and never stored; a resting pulse over 100 warns on the telephone; rest, exercise and care start from the wrist. Before that it is a digital or a wind-up watch, and the pulse is counted with a finger. The body map opens from it.
+- **Moved, not doubled:** bicycle, scooter and the tyre shop stand with the vehicles. Case evidence is read among the messages.
+- **Bugs found by a random player on six sizes and fixed:** health points were shown with long decimals after a day in the neighbourhood; two notices ran together without a full stop; a long pulse line pushed the home screen sideways; about 200 lines still stood in Turkish on the English and Polish pages (district notes, bank and market texts, story titles in notices, what shopkeepers say over the counter).
+- **Known and left as it was:** what the neighbours say when you talk to them (biographies, small talk) is Turkish in every language, as in the shared Daramcık pack.
+- **Unchanged:** every rule, price, chance and weekly cost; save format 6; addresses of the old screens (`#screen=...`).
+- **Third party:** six more drawings of Phosphor Icons 2.1.1 (register row A056 covers them).
+- **Proof:** `scripts/tc-sim-telefon.test.mjs`, `scripts/tc-sim-saat.test.mjs`, `scripts/tc-sim-telefon-browser.mjs`; the menu, bank, map and outcome suites now pick up the telephone and tap the app.
+
+## 2026-12-24 — Racon Manager: one text scale, and a phone of one's own
+
+- **What:** the screens used 54 different text sizes, from 9 to 188 px. They now share one scale of eleven steps with a phone, a desktop and a big-monitor setting; nothing is smaller than 12 px on the game's own screens, titles are calmer and the scene behind them leaves more room for the page. The player has a phone: map, contacts, bank, trade, garage, property and gambling moved into it, and the menu went from twelve places to eight.
+- **Where:** `public/games/racon/arayuz.css` (scale at the top), `#telefon` and `TEL_APP` in `index.html`; `docs/racon/YASAYAN-MAHALLE.md`.
+- **Unchanged:** rules, prices, stories, the living neighbourhood and the save format. A save that was closed on a moved screen opens on Olaylar.
+- **Proof:** `scripts/racon-telefon.test.mjs`, `scripts/racon-quality-browser.mjs` (320 to 1440 px, every screen and app), `scripts/racon-map-browser.mjs`, `scripts/racon-dil/kontrol.mjs` (no Turkish left in English or Polish).
 - Native follow-up: no.
 
 ## 2026-12-24 — SOCIAL ENGINE: what a lira is worth (package D6a)
@@ -3004,6 +3052,30 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **How it is released from now on:** one push per package. Every push to a branch is a preview build at Cloudflare (1.5–2.5 minutes of a monthly 3,000 shared with the whole site); the rule is in `docs/social-engine/HANDOFF.md`, section 3.
 - **First screen:** 436 KB → 395 KB of script; the stories, the talk of the street and the wedding arrive after it.
 - **Proof:** `tests/prices.test.ts`, `tests/dues.test.ts`, `tests/late.test.ts`, `scripts/social-engine/dues.mjs`, `scripts/social-engine/slow.mjs`, `docs/social-engine/BALANCE.md`.
+
+## 2026-12-24 — Çete Savaşları: black, balanced, a telephone and a watch
+
+- **What:** the blue steel is gone: every surface is black or a small step from it, the map too. Thirteen sizes of letters became four, with one scale for small telephones and one for big screens. The boss has a telephone with ten apps (messages, contacts, map, banking, market, shop, cars, property, betting, ledger) and a smartwatch that shows his pulse, blood pressure, oxygen, stress, tiredness, drink and smoke.
+- **Where:** the bar has five rooms and the telephone instead of seven rooms: Tezgâh and Emlak are apps now, and so are the casino, the track, relationships, the crew, the wedding and the ledger. The dealer's corner moved to Sokak. Save slots and languages stand in Detay at every width. The watch lies beside the clock of the game.
+- **Unchanged:** rules, prices, texts of the cards, saves (version and keys). The watch reads the player and writes nothing. Old links `?sekme=tezgah` and `?sekme=emlak` open the telephone.
+- **Proof:** `scripts/cete-look.test.mjs`, `src/game/saat-olcum.test.ts`, `scripts/cete-telefon-browser.mjs`; the older browser checks follow the new bar.
+
+## 2026-12-24 — Apartman: a real 2D map, a phone, and the figures of 2026
+
+- **What (map):** the eight labelled boxes of the 2D plan are gone. In their place is a site plan drawn to the scale of the 3D estate: every block under its letter and name, court, yard, pipes, car park, gate and streets, in the game's lacquer, marble and brass. Conditions, tarps, rubbish, everything decisions left standing, seasons and snow show on it, and open matters stand on it with their faces. Drag, wheel, pinch, double tap, arrow keys. It is drawn again only when something changed and is silent at rest.
+- **What (phone):** the manager has a phone of their own, the third of three tabs: Messages, Contacts, Bank, Building, Market, Garage, Luck, Help. The ledger, the group chat and the guide moved into it. New: a private wallet, calls, presents, reminders of debts, a month's deposit, second-hand trade, a vehicle that makes repairs cheaper, two dice and a scratch card with their odds printed.
+- **What (screens):** one scale of type from 12 to 40 px, one line of buttons under the desk, "Continue" is the brass button when there is a save, the guide in the menu scrolls into view, nothing cut off from 320 px to 1920 px.
+- **What (figures):** dues, repairs, contracts, seasonal costs, rent cap, deposit rate and small prices are those of autumn 2026, with sources in `docs/apartman/README.md`. The amount a neighbour owes and the dues on the bank page are the same sum now.
+- **Unchanged:** the 3D estate, how a vote is counted, the save keys. The save has one more field (`apt.tel`); older saves get it on reading and keep everything else.
+- **Proof:** `scripts/apartman-telefon.test.mjs`, `scripts/apartman-plan2d.test.mjs`, `scripts/apartman-map3d.test.mjs`, `scripts/apartman-yonetim.test.mjs`, `scripts/apartman-plan-browser.mjs` (seven frames, three languages, processor slowed down six times), `scripts/apartman-telefon-browser.mjs` (five sizes, three languages, every app), `scripts/wave1-decision-browser.mjs`. `scripts/canlilik-haber-browser.mjs` asks Apartman for a card with a fixed draw and up to eight lines a screen: before, one random line on random pins found no room about one time in four.
+
+## 2026-12-24 — FETRET: easier to read, easier to play
+
+- **What:** ten tabs became five sections, the same on a phone and on a desktop. The Divan opens with "Şimdi ne yapabilirsin" (up to three orders that can be given today, each with its button) and "Nasıl kazanırsın" (both ways to win, with today's numbers: the engine knew them, the screen never said them). A first game gets five first steps that tick themselves off. Orders have plain names and one line on what they do; a campaign says "Üstünsün / Başa baş / Zayıfsın"; a province that cannot be reached says why (siege, closed strait, too few troops, exile…) and a besieged one carries the storming button. Map modes sit behind one button, rivals' routine errands no longer pop up, the seven icons of the phone header have names.
+- **Where:** `public/games/fetret/arayuz/v2/` (new: `rehber.js`), `public/games/fetret/dil/`. Decisions K-149 to K-153 in `docs/fetret/KARAR_GUNLUGU.md`.
+- **Fixed on the way:** "Nasıl oynanır" promised a win for being the strongest in 1413 (there is none); an open panel could show a state a few days old while the clock stood still.
+- **Unchanged:** rules, numbers and difficulty (`motor/` and `veri/` are untouched), the save format and every storage key, the old interface behind `?v2=0`. One key is new: `tariklab.fetret.v2.rehber`.
+- **Proof:** `node --test 'scripts/fetret-*.test.mjs'`, `fetret-mobil-matris.mjs` in three languages (12 sizes), `fetret-arayuz-v2-browser.mjs` (four games to the end), `fetret-akicilik-browser.mjs`, `fetret-harita-sahip-browser.mjs`.
 - Native follow-up: no.
 
 ## 2026-12-24 — SOCIAL ENGINE: what comes through the letter box (package D6b)
@@ -3014,7 +3086,6 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the save version (11). An older save finds its meters at nought, its bills paid by the bank and, where there is a computer, a line without a promise.
 - **Proof:** `tests/bills.test.ts`, `scripts/social-engine/bills.mjs`, the worst lives with all of it at once, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
-
 ## 2026-12-24 — SOCIAL ENGINE: the days of the year (package D6c)
 
 - **What:** the days that are not like the others, on the days the calendar has them: the last night of the year, the month of the long tables, two feasts, five national days, a May evening with wishes in a rose tree, a street fair in July, birthdays. Each brings a question with something to do on it, and something on the square: a table for forty, a stage of two pallets, stalls, a tree with bulbs, flags, lanterns, neighbours who come and sit. Whoever says they fast does, and their routine with them. In January one says what the year is for; on the last of December it is answered for.
@@ -3025,6 +3096,35 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `tests/days.test.ts`, `scripts/social-engine/days.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
 
+## 2026-12-24 — TC SIM: Boardworld: a phone in the pocket and a watch on the wrist
+
+- **What:** the character has a phone that is really used. Map, transport, contacts, stories, bank, investments, shopping, property, schedule, gambling, underworld, local life, offices, journal and the search for a move are fifteen apps on it; every one of them does what it shows. Its home screen tells what waits: a decision, a payment within three days, a plan, an answer that is owed.
+- **Watch:** the strip of needs shows a pulse and opens a smart watch: a dial with the four needs, pulse with its reasons, sleep, illness, what is in the blood, the next appointment and up to two moves that help now. When the body cries out, the phone says so too. The pulse is read off the life as the engine knows it and changes nothing.
+- **Menus:** four buttons at the bottom are now City, Life, Work and Phone. Eighteen pages in rows that scrolled sideways became one map, five pages of life, four of work and the phone. The two menus over the map are gone. Nothing is listed twice: buying left the page Home, the counters of "Mahalle & Gece" went to the apps they belong to, the long page "Kurumlar & şehirler" was divided.
+- **Also:** free ways to another district and direct trips to a place, which only the search could find, have a page (Transport). A bet is one row with a button for each stake; blackjack and poker lie on tables of their own.
+- **Where:** `phone.mjs`, `watch.mjs`, `phone.css`, `docs/tc-sim-boardworld/TABLE.md`.
+- **Unchanged:** rules, prices, times, balance, the map, the rack, the save version. `engine.mjs` and every simulation module are byte-identical.
+- **Proof:** `scripts/boardworld-foundation-browser.mjs` (every move the engine offers has a page; all apps on one screen in three languages), `scripts/boardworld-table.test.mjs`, every browser journey of Boardworld on the packed build.
+- Native follow-up: yes (the phone, the watch and the four areas).
+
+## 2026-12-24 — ADDICTED v16: a phone and a smartwatch
+
+- **Why:** the owner found the menus crowded and asked for a phone and a watch that are used inside the game, so that the screen and the menus are freed.
+- **Phone:** `public/games/addicted/index.html` has a phone with sixteen apps: map, taxi and scooter, shop, selling, bank, betting, messages, contacts, jobs, health, quests, feed, diary, the Voice, character, settings. The side drawer is gone, the bottom bar has two buttons instead of five, the minimap is off unless wanted, goals fold into one chip, the lists at home and in the support centre are shorter.
+- **Watch:** the status box is a watch on the wrist with a live pulse. It opens on pulse, body and breathing. Values come from the state of the game; it warns, it never diagnoses.
+- **New rules:** taxi, scooter, choosing which belonging to sell, a coupon from the phone and blocking oneself for players whose addiction is something else, writing to people first, three breaths on the watch. Paying Kaan back costs no energy any more.
+- **Fixed on the way:** the feed showed the same headline twice.
+- **Unchanged:** the look of the neighbourhood, the evening, the duel, the endings, the save version. The five main players of `sim/sim.js` end exactly as before when they leave the phone alone.
+- **Limits kept:** no dose, method or supply; the phone adds no new way to buy anything illegal; betting always shows that the house wins and the 115 line.
+- **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v16.py`.
+- Native follow-up: no.
+
+## 2026-12-24 — One release for ten finished pieces
+
+- **What:** Son Köy Manager (#528), TC SIM: Boardworld (#529), Racon Manager (#530), Çete Savaşları (#532), Apartman (#533), FETRET (#534), ADDICTED v16, TC SIM (#537), the new home page and Sources (#535) and the cleaning of the repository (#527) go live together. Each has its own entry above; every piece was finished and checked on its own branch.
+- **How:** all branches were merged into `yayin/toplu` with their history and sent once, so that ten pieces cost one build at Cloudflare. The pieces touch different games; what they share is this ledger, the asset register, the shelves of the home page and the list of pinned files (now `scripts/pinned-files.json`).
+- Native follow-up: as said in the single entries.
+
 ## 2026-12-24 — SOCIAL ENGINE: somebody behind one (package D7a)
 
 - **What:** whoever drives off when told to stop is followed: a patrol car that keeps to the roads, officers on foot, a strip over the street that says whether they see one and how long they will look. Corners, crowds, doors, alleys, other clothes, a garage and three roads out of the district get one away; a number plate that was read is a letter in the morning. A workshop paints cars, fits seven things to them, changes plates and takes stolen ones apart, one a fortnight; three garage doors for rent; a car meet on the last Saturday of the month.
@@ -3033,4 +3133,40 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the save version (11); a life in which nobody runs goes as it did.
 - **Limits kept:** nothing here teaches a method; running costs more than stopping, and what was running is on file.
 - **Proof:** `tests/chase.test.ts`, `tests/garage.test.ts`, `scripts/social-engine/chase.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
+
+## 2026-12-24 — A new mark: the golden T
+
+- **What:** the T cut from gold, drawn by the owner, takes the place of the T in the green box. It stands free in the bar of the home page and of Sources (30 px on a desk, 20 px on a phone, where a sturdier cut is used) and leads home; the word TARIKLAB beside it is gone there. The browser's tab, the app icons and the manifest show it on black.
+- **Shared pictures:** `public/og.jpg` and the ten of the games carry the free T with the name TARIKLAB in Marcellus.
+- **Where:** `scripts/brand/logo.mjs` holds the drawing once and writes every file of it. The icons that games have of their own are untouched.
+- **Unchanged:** shelves, books, colours, texts, every game and save.
+- **Proof:** `scripts/brand-logo.test.mjs`, `scripts/portal-kitaplar.test.mjs`.
+- Native follow-up: yes (the icon and the mark of the app).
+
+## 2026-12-24 — The books walk to Sources and back
+
+- **What:** pressing Kaynaklar at the foot of the home page takes all ten books from their two shelves and gathers them on the one shelf of Sources; the cover that is out turns its back to the reader on the way. Oyunlar, the golden T and the browser's back button play it the other way round. It takes about one second.
+- **How:** `public/brand/gecis.css` is loaded by both pages; the browser itself carries the pictures (view transitions between two documents). No script draws anything. A browser that cannot do that lets the books slide into the shelf of Sources.
+- **Not over games:** a game opened from Sources starts at once, as before. Whoever asked the system for less motion sees no movement.
+- **Changed with it:** the row of spines on Sources is written in the page instead of being built by a script, in the order of the home shelves.
+- **Proof:** `scripts/portal-kitaplar.test.mjs`; both ways, back button, Turkish, English and Polish, at 1440x800, 390x664 and 844x340 in Chrome and in Safari's engine.
+- Native follow-up: optional (the same movement between the two screens).
+
+## 2026-12-24 — SOCIAL ENGINE: a job from the kitchen table on (package D7b)
+
+- **What:** three places and three ways in, looked at beforehand at three hours of the day; hands and things for one night; what happens inside comes one thing after another, against a clock, a noise and a bag; the bag is one's own only when nobody is behind one any more. A till in broad daylight, with six natures behind the counter. Whoever saw something is a name in the file and can be talked to in four ways. The commissioner: a word now and then, an envelope, a distance, and a drawer that opens when the line is cut.
+- **Where:** Defter › Cep › Karanlık işler ("Sofrayı kur"), the doors of the three places, any counter with goods on it, the conversations of whoever saw it and of Komiser Kenan; a new paragraph on the help page.
+- **Limits kept:** nothing tells how anything is opened, carried or hidden. Every job is on file, three weeks have to pass between two of them, and one that was not thought over is worth less than the days it costs.
+- **Unchanged:** the look, the save version (11); a life that never sits down at that table goes as it did.
+- **Proof:** `tests/caper.test.ts`, `tests/witness.test.ts`, `scripts/social-engine/caper.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
+
+## 2026-12-24 — SOCIAL ENGINE: days inside, and money that cannot be shown (package D7c)
+
+- **What:** a sentence is lived: Ward 7, an old man who keeps the turn of things, what the mornings are for, something every few days, a letter or none, a pane of glass; whoever the book speaks well of goes home up to a quarter sooner, and somebody or nobody waits at the gate. What a large job brings goes into a biscuit tin: a little a week into one's pocket, some through a shop's till, some changed at a price, and note for note to those who never ask. A pawnbroker, a lender, and a store under the bridge whose crates come on a Thursday night and have to be carried home.
+- **Where:** the page of whatever comes up; the time page ("Tahliyeye geç"); Defter › Cep › Karanlık işler (the tin, the store), Sahaf Pasajı (Münir), the back door at night (Sabri), the quay and a green door by the canal; two new paragraphs on the help page.
+- **Limits kept:** no violence is shown or taught in there; nothing tells how money is hidden from anybody real: it is slow, it costs a fifth to a quarter, and whoever hurries is visited. A debt eats one's name, never a person.
+- **Unchanged:** the look, the save version (11); a life without a crime goes as it did.
+- **Proof:** `tests/jail.test.ts`, `tests/shade.test.ts`, `scripts/social-engine/ward.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.

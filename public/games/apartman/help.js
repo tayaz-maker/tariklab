@@ -86,8 +86,12 @@ export const HELP_SECTIONS = [
         "Dues come in every week. Light, cleaning, contracts and winter fuel go out.",
       ],
       [
-        "Fiyatlar her dönem yüzde on artar. Aidatı ancak toplantı değiştirebilir.",
-        "Prices rise ten per cent every season. Only a meeting can change the dues.",
+        "Rakamlar 2026 sonbaharının rakamlarıdır. Fiyatlar her dönem yüzde on, yani yılda yüzde otuz artar.",
+        "The figures are those of autumn 2026. Prices rise ten per cent every season, thirty per cent a year.",
+      ],
+      [
+        "Aidatı ancak toplantı değiştirebilir. 2026'dan beri kanun da böyle söylüyor.",
+        "Only a meeting can change the dues. Since 2026 the law says so too.",
       ],
       [
         "Sekiz sistem yıpranır. Çatı güzün, kazan kışın, elektrik yazın daha çabuk yorulur.",
@@ -117,6 +121,27 @@ export const HELP_SECTIONS = [
     ],
   },
   {
+    h: ["Telefonun", "Your phone"],
+    list: [
+      [
+        "Mesajlar ve Rehber: Grup burada. Haftada bir komşuyu arayabilir, pazardan aldığın hediyeyi verebilir, borçlu olana hatırlatma atabilirsin. Hiçbiri akşam harcamaz.",
+        "Messages and Contacts: the group is here. Once a week you can call a neighbour; you can also give a present from the market or remind somebody of a debt. None of it costs an evening.",
+      ],
+      [
+        "Banka ve Bina: Kasanın defteri, sistemler, aidat ve kararlar. Kasanın bir kısmını bir aylığına vadeye koyabilirsin.",
+        "Bank and Building: the books, the systems, the dues and the decisions. Part of the cash can go on a deposit for a month.",
+      ],
+      [
+        "Pazar ve Garaj: İkinci el al, pahalanınca sat. Aracın olursa bina onarımları ucuzlar.",
+        "Market and Garage: buy second-hand, sell when the price is up. With a vehicle the building's repairs get cheaper.",
+      ],
+      [
+        "Pazarda, garajda ve şans oyununda kendi cüzdanın konuşur. Cebinden binaya verebilirsin, kasadan cebine alamazsın.",
+        "The market, the garage and the games of chance use your own wallet. You can give to the building from it. You can't take from the building.",
+      ],
+    ],
+  },
+  {
     h: ["Kayıt ve harita", "Saving and the map"],
     list: [
       [
@@ -124,12 +149,12 @@ export const HELP_SECTIONS = [
         "The game saves itself. You have three separate slots.",
       ],
       [
-        "Haritayı sürükleyerek döndür, tekerlekle ya da iki parmakla yakınlaş. Bir daireye dokunursan kapısı açılır.",
-        "Drag to rotate the map, zoom with the wheel or two fingers. Tap a flat to go to its door.",
+        "Haritayı sürükle, tekerlekle ya da iki parmakla yakınlaş. Bir yüze dokunursan meselesi, bir sisteme dokunursan durumu açılır.",
+        "Drag the map, zoom with the wheel or two fingers. Tap a face for its matter, a system for its condition.",
       ],
       [
-        "Kabul edilen bazı kararlar siteye işler: iskele, güneş paneli, kedi evi, kale. Defterdeki listeden birine dokunursan kamera oraya gider.",
-        "Some accepted decisions go up on the estate: scaffolding, solar panels, a cat house, goalposts. Tap one in the ledger and the camera goes there.",
+        "Kabul edilen bazı kararlar siteye işler: iskele, güneş paneli, kedi evi, kale. Telefondaki Bina sayfasında birine dokunursan kamera oraya gider.",
+        "Some accepted decisions go up on the estate: scaffolding, solar panels, a cat house, goalposts. Tap one on the phone's Building page and the camera goes there.",
       ],
       [
         "Harita cihazını yorarsa dişli simgesinden kaliteyi düşür ya da 2D plana geç.",

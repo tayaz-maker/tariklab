@@ -14,6 +14,7 @@ import {
   SAVE_KEY,
   BACKUP_KEY,
 } from "../public/games/tc-sim-boardworld/persistence.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 const disk = () => {
   const map = new Map();
   return {
@@ -147,13 +148,9 @@ test("locked transactions serialize simultaneous snapshots and migration; missin
 });
 
 test("concurrent legacy loads promote once under the lock, while unsupported browsers leave every legacy byte alone", async () => {
-  const { readFileSync } = await import("node:fs");
   const { loadGameLocked, LEGACY_V5_SAVE_KEY, ORIGINAL_V5_BACKUP_KEY } =
     await import("../public/games/tc-sim-boardworld/persistence.mjs");
-  const original = readFileSync(
-    new URL("./fixtures/boardworld/v5-fresh-restart.json", import.meta.url),
-    "utf8",
-  );
+  const original = fixtureText("v5-fresh-restart.json");
   const store = disk();
   store.map.set(LEGACY_V5_SAVE_KEY, original);
   const before = new Map(store.map),

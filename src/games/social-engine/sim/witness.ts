@@ -15,6 +15,8 @@ import { train } from "./rpg.ts";
 import { hush } from "./shade.ts";
 import { bump } from "./stats.ts";
 import { chanceOf } from "./story.ts";
+import { tanikPay, tarzYaz } from "./ad.ts";
+import { kayitOptions, kayitTalk } from "./tani.ts";
 import { armed } from "./vice.ts";
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
@@ -31,23 +33,25 @@ export const GONE = 35 * DAY;
 export function chance(w: World, n: Npc, how: How): number {
   const p = w.player,
     rel = n.rel.player ?? 0;
-  if (how === "rica") return clamp(chanceOf(p, { attr: "karizma", diff: 6 }) + rel / 160, 0.03, 0.92);
-  if (how === "korku") return clamp(0.22 + p.law.racon / 130 + p.stats.guc / 260 + armed(p) * 0.06 - (n.age > 64 ? 0.08 : 0), 0.08, 0.9);
+  if (how === "rica") return clamp(chanceOf(p, { attr: "karizma", diff: 6 }) + rel / 160 + tanikPay(p, how), 0.03, 0.92);
+  if (how === "korku") return clamp(0.22 + p.law.racon / 130 + p.stats.guc / 260 + armed(p) * 0.06 - (n.age > 64 ? 0.08 : 0) + tanikPay(p, how), 0.08, 0.9);
   return 1;
 }
 export function witnessOptions(w: World, n: Npc): ConvoOpt[] {
   const c = sawOf(w, n.id),
     m = minuteOf(w);
-  if (!c || (c.no ?? 0) > m) return [];
+  if (!c || (c.no ?? 0) > m) return kayitOptions(w, n);
   const pc = (how: How): string => `  🎲 %${Math.round(chance(w, n, how) * 100)}`;
   return [
     { id: "tanik:rica", label: `${ASK.rica.label}${pc("rica")}` },
     { id: "tanik:borc", label: `${ASK.borc.label} · ${tl(price(c))}` },
     { id: "tanik:korku", label: `${ASK.korku.label}${pc("korku")}` },
     ...(CRIMES[c.k].weight >= 3 ? [{ id: "tanik:yol", label: `${ASK.yol.label} · ${tl(FARE)}` }] : []),
+    ...kayitOptions(w, n),
   ];
 }
 export function witnessTalk(w: World, n: Npc, what: string): string {
+  if (what.startsWith("kayit-")) return kayitTalk(w, n, what.slice(6));
   const p = w.player,
     m = minuteOf(w),
     c = sawOf(w, n.id),
@@ -61,13 +65,14 @@ export function witnessTalk(w: World, n: Npc, what: string): string {
   }
   const ok = rnd2(w) < chance(w, n, how);
   if (how === "rica") train(w, "karizma", ok ? 6 : 3);
+  if (how === "korku") tarzYaz(w, "sert", 1.4);
   if (!ok) {
     c.no = m + 14 * DAY;
     if (how === "korku") {
       n.rel.player = clamp((n.rel.player ?? 0) - 35, -100, 100);
       remember(w, n, "tehdit", -8);
       rumour(w, "tehdit", "sen", `${p.name}, ${n.title} konuşmasın diye üstüne yürümüş.`, -5);
-      c.proof = Math.min(0.95, c.proof + 0.12);
+      c.proof = Math.min(0.99, c.proof + 0.12); // never less than it was: a wrist may have said a word as well (sim/saat.ts)
       record(w, "harac", 0.6, 12);
     } else n.rel.player = clamp((n.rel.player ?? 0) - 6, -100, 100);
     return say(ASK[how].no);

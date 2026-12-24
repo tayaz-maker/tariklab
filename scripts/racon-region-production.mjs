@@ -1,3 +1,4 @@
+import {walker} from './racon-nav.mjs';
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -13,7 +14,7 @@ try{for(const lang of ['tr','en','pl'])for(const width of [390,1280]){
  const context=await browser.newContext({viewport:{width,height:844}});const errors=[];
  await context.addInitScript(({lang,fixture})=>{localStorage.setItem('tariklab.language',lang);if(!localStorage.getItem('region-seeded')){localStorage.setItem('tariklab::racon:1',fixture);localStorage.setItem('tariklab::racon:active','1');localStorage.setItem('region-seeded','1');}},{lang,fixture});
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});await page.goto(origin+'/games/racon/index.html',{waitUntil:'networkidle'});await page.locator('#btn-devam').click();
- const nav=async id=>{const b=page.locator(`.navbtn[data-id="${id}"]`);if(!await b.isVisible())await page.locator('[data-act="navdetay"]').click();await b.click();};
+ const nav=walker(page);
  await nav('kasa');const expected={tr:'Mevcut koşullarla haftalık düzenli akış',en:'Weekly recurring flow at current conditions',pl:'Tygodniowy przepływ przy obecnych warunkach'}[lang];
  await page.locator('.cash-outlook').filter({hasText:expected}).waitFor();
  assert.match(await page.locator('.cash-outlook').innerText(),/4.000/);assert.match(await page.locator('.cash-outlook').innerText(),/1.200/);

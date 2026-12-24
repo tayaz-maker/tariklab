@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
 import {
   createGame,
   getActions,
@@ -28,6 +27,7 @@ import {
   initSociety,
   afterSocietyAction,
 } from "../public/games/tc-sim-boardworld/society-systems.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 const DAY = 1440;
 function fixture({ at = 1110, scenario = "restart" } = {}) {
   const s = createGame({ scenario, seed: 7 });
@@ -105,7 +105,7 @@ function promote(s, role = "colleague") {
 
 test("v3 migration adds life without rewriting legacy balances, NPCs, time or histories", () => {
   const envelope = JSON.parse(
-      readFileSync(new URL("./fixtures/boardworld/v3-social-day91.json", import.meta.url), "utf8"),
+      fixtureText("v3-social-day91.json"),
     ),
     old = JSON.parse(envelope.payload),
     before = structuredClone(old),
@@ -645,7 +645,7 @@ test("an independently moved customer cannot receive a cross-district delivery w
 
 test("private authored workplace changes do not alter public relationship roles", () => {
   const envelope = JSON.parse(
-    readFileSync(new URL("./fixtures/boardworld/v3-career-day91.json", import.meta.url), "utf8"),
+    fixtureText("v3-career-day91.json"),
   );
   const legacy = JSON.parse(envelope.payload),
     s = migrateState(legacy);

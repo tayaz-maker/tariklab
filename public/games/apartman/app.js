@@ -3,6 +3,7 @@
 import { HELP_SECTIONS } from "./help.js";
 import { memoryLabel, managementLabel } from "./presentation.js";
 import { createEstateMap } from "./map3d.js";
+import { createPlan } from "./plan2d.js";
 import { createTalkCache, factsFor, fallbackLine, requestLine } from "./ai-talk.js";
 import {
   bindFrontMenu, bindSavePanel, bootGame, escapeHtml as h, frontMenu, helpSections, loc, savePanel, text as baseText,
@@ -16,6 +17,7 @@ import { AD_SINIR, BINALAR, tabelaTemizle, tamAd } from "./isimler.js";
 import { hava } from "./takvim.js";
 import { IZ_AD } from "./izler.js";
 import * as E from "./ekran.js";
+import { telBildirim, telefon } from "./telefon-ekran.js";
 
 const root = document.body;
 const t = (tr, en) => managementLabel(tr, dil(), (value) => baseText(value, en));
@@ -28,7 +30,7 @@ let pane = "queue";
 let kurulum = { bina: null, ozel: "", neden: "kura", ad: "", tohum: 1 };
 let siteScale = 2;
 /** What is open on top of the desk. Never saved. */
-const bosUi = () => ({ ekran: null, taslak: null, koltuk: null, butce: false, hepsi: false, hedef: [], turSon: null });
+const bosUi = () => ({ ekran: null, taslak: null, koltuk: null, butce: false, hepsi: false, hedef: [], turSon: null, uyg: null, bahis: 0 });
 let ui = bosUi();
 let sonAnahtar = "";
 let kapaniyor = false;
@@ -43,7 +45,8 @@ function harita() {
   estateMap ||= createEstateMap({
     t,
     label: (value, issue) => (issue ? baslik(issue) : E.SISTEM[SISTEM_ADI[value]] ? L(E.SISTEM[SISTEM_ADI[value]]) : displayLabel(value)),
-    plan: (current) => courtyardSvg(current.building.parts),
+    // The 2D map: the fallback without WebGL, and a player option.
+    plan: (hooks) => createPlan({ ...hooks, L, baslik, adlar: E.SISTEM }),
     pinFace: (issue) => { const s = mapSession?.state; return s ? E.surat(s, E.meseleYuzleri(s, issue)[0]) : ""; },
     onResident: (id) => { if (mapSession?.state && !mapSession.state.runSummary) ac(`kapi:${id}`); },
     onFocusIssue: (id) => {
@@ -96,16 +99,6 @@ function fon(bina, blok, gorunum) {
   mountEstateMap(demoState.s, null, []);
 }
 
-/** 2D fallback of the map, also a player option. */
-function courtyardSvg(parts) {
-  const c = (id) => Math.round(parts.find((item) => item.id === id)?.condition || 0);
-  const renk = (n) => (n >= 60 ? "#8cc4a3" : n >= 45 ? "#dcb565" : "#e07d66");
-  const kutu = (id, x, y, w, hh) => `<g><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="2" fill="#191613" stroke="${renk(c(id))}" stroke-width="1.6" ${c(id) < 45 ? 'stroke-dasharray="5 4"' : ""}/><text x="${x + w / 2}" y="${y + hh / 2 - 2}" text-anchor="middle" fill="#ece3d2" font-size="13" font-weight="600">${h(L(E.SISTEM[id]))}</text><text x="${x + w / 2}" y="${y + hh / 2 + 16}" text-anchor="middle" fill="${renk(c(id))}" font-size="15" font-weight="800">${c(id)}</text></g>`;
-  return `<svg class="courtyard" viewBox="0 0 360 280" role="img" aria-label="${h(L(["Avlu planı", "Courtyard plan", "Plan dziedzińca"]))}"><rect width="360" height="280" fill="#100e0c"/>
-    ${kutu("cati", 60, 14, 240, 42)}${kutu("asansor", 60, 64, 76, 96)}${kutu("su", 224, 64, 76, 96)}<rect x="144" y="64" width="72" height="96" rx="2" fill="#17382e" stroke="#7a5a26"/><circle cx="180" cy="112" r="14" fill="#cda25a"/>${kutu("temizlik", 12, 64, 40, 96).replace('font-size="13"', 'font-size="9"')}
-    ${kutu("elektrik", 12, 172, 80, 44)}${kutu("isitma", 98, 172, 80, 44)}${kutu("guvenlik", 184, 172, 80, 44)}${kutu("otopark", 12, 224, 336, 44)}</svg>`;
-}
-
 // ---- intercom ------------------------------------------------------------------------
 const talks = createTalkCache();
 async function talkTo(session, residentId) {
@@ -142,6 +135,10 @@ function menu(session) {
       pitch: L(["Kapı çal, söz ver, toplantıda el kaldırt. Pazar günü duvar gazetesi ne yaptığını herkese anlatır.", "Knock on doors, make promises, win the show of hands. On Sunday the wall newspaper tells everyone what you did.", "Pukaj do drzwi, obiecuj, wygrywaj głosowania. W niedzielę gazetka ścienna opowie wszystkim, co się działo."]),
       summary: slotSummary, help: HELP_SECTIONS,
     })}</section></main>`;
+  if (kayit) { // somebody with a save wants to go on: that button comes first, to the eye and to the Tab key
+    root.querySelector(".front-menu")?.classList.add("kayitli");
+    root.querySelector("#menu-continue")?.parentElement.prepend(root.querySelector("#menu-continue"));
+  }
   bindFrontMenu(root, session, {
     onNew: () => {
       view = "setup";
@@ -151,6 +148,8 @@ function menu(session) {
       session.render();
     },
   });
+  // The shared menu opens the guide under its buttons, which on a phone is below the fold.
+  root.querySelector("#menu-help")?.addEventListener("click", () => root.querySelector("#menu-help-body:not([hidden])")?.scrollIntoView({ block: "start" }));
   fon(kayit?.apt?.bina || "Otuzbirler", kayit?.site?.blocks || 2, "bina");
 }
 
@@ -206,12 +205,12 @@ function eylemler(s) {
   const bitti = s.flags.meetingWeek === s.week;
   const turVar = s.apt.tur?.hafta === s.week;
   const { aksam, aksamMax } = s.apt;
-  return `<footer class="eylem"><div class="aksamlar" role="img" aria-label="${aksam}/${aksamMax} ${h(L(["akşam", "evenings", "wieczory"]))}"><span>${Array.from({ length: aksamMax }, (_, i) => `<i class="${i < aksam ? "yanik" : ""}">${ikon("lamba")}</i>`).join("")}</span><small>${h(aksam ? L(["{n} akşamın var", "Evenings: {n}", "Wieczory: {n}"]).replace("{n}", aksam) : L(["Akşamlar bitti", "No evenings left", "Koniec wieczorów"]))}</small></div>
+  return `<footer class="eylem"><div class="aksamlar" role="img" aria-label="${aksam}/${aksamMax} ${h(L(["akşam", "evenings", "wieczory"]))}"><span>${Array.from({ length: aksamMax }, (_, i) => `<i class="${i < aksam ? "yanik" : ""}">${ikon("lamba")}</i>`).join("")}</span><small>${h(aksam ? L(["{n} akşam", "Evenings: {n}", "Wieczory: {n}"]).replace("{n}", aksam) : L(["Akşamlar bitti", "No evenings left", "Koniec wieczorów"]))}</small></div>
     <button type="button" id="gece-turu" ${(aksam <= 0 && !(turVar && !s.apt.tur.bitti)) || (turVar && s.apt.tur.bitti) ? "disabled" : ""}>${ikon("fener")}<span>${h(L(["Gece turu", "Night round", "Obchód"]))}</span></button>
     <button type="button" id="meeting" class="${bitti ? "" : "ana"}" ${bitti || !motor.acikMeseleler(s).length ? "disabled" : ""}>${ikon("el")}<span>${h(bitti ? L(["Toplandı", "Held", "Odbyte"]) : L(["Toplantı", "Meeting", "Zebranie"]))}</span></button>
     <button type="button" id="advance" class="${bitti ? "ana" : ""}">${ikon("lamba")}<span>${h(L(["Haftayı kapat", "Close the week", "Zamknij tydzień"]))}</span></button></footer>`;
 }
-const SEKME = [["queue", "pano", ["Pano", "Board", "Tablica"]], ["people", "zil", ["Kapılar", "Doors", "Drzwi"]], ["ledger", "defter", ["Defter", "Ledger", "Księga"]], ["group", "sohbet", ["Grup", "Chat", "Grupa"]]];
+const SEKME = [["queue", "pano", ["Pano", "Board", "Tablica"]], ["people", "zil", ["Kapılar", "Doors", "Drzwi"]], ["phone", "cep", ["Telefon", "Phone", "Telefon"]]];
 
 function acilanEkran(s) {
   if (s.apt.rapor && !s.apt.rapor.goruldu) return ["rapor", E.raporEkrani(s)];
@@ -249,22 +248,23 @@ function draw(session) {
   const focus = open.find((issue) => issue.id === state.flags.focusIssue) || null;
   const turda = state.apt.tur?.hafta === state.week && !state.apt.tur.bitti;
   const [anahtar, perde] = turda ? ["tur", ""] : acilanEkran(state);
-  const tam = `${state.week}|${pane}|${anahtar}`;
+  const bolum = pane === "phone" ? `phone-${ui.uyg || ""}` : pane;
+  const tam = `${state.week}|${bolum}|${anahtar}`;
   const kaydir = Object.fromEntries([".panel-ic", ".toplanti-sag", ".perde", ".grup-akis"].map((q) => [q, root.querySelector(q)?.scrollTop || 0]));
   const odakli = odakIzi(document.activeElement);
   const onceki = sonAnahtar.split("|");
   root.dataset.ekran = "oyun";
   root.innerHTML = `<main class="game-root apt ${sonAnahtar === tam ? "" : "yeni"} ${turda ? "turda" : ""}" data-sekme="${pane}" data-hafta="${state.week}" data-hava="${hava(state.meta.seed, state.week)}" data-acik="${open.length}" data-borclu="${motor.borclular(state).length}" data-adlar="${h(state.residents.map((r) => E.ad(r.id)).join(","))}">
-    ${ustSerit(`<button type="button" class="simge-dugme" id="yardim" aria-label="${h(L(["Nasıl oynanır?", "How to play", "Jak grać?"]))}">${ikon("yardim")}</button>${savePanel(session)}`)}
+    ${ustSerit(savePanel(session))}
     <h1 class="gizli">${h(L(tamAd(state.apt.bina)))}</h1><section class="sahne" aria-label="${h(L(["Site", "The estate", "Osiedle"]))}"><div data-map-slot></div>${turda ? E.turPaneli(state, ui) : ""}</section>
     ${turda ? "" : E.kunye(state)}
-    ${turda ? "" : `<section class="panel ${onceki[1] === pane ? "" : "sekme-yeni"}"><nav class="sekmeler" aria-label="${h(L(["Masa bölümleri", "Desk sections", "Sekcje biurka"]))}">${SEKME.map(([id, i, ad]) => `<button type="button" data-pane="${id}" aria-pressed="${pane === id}">${ikon(i)}<span>${h(L(ad))}</span>${id === "group" && state.apt.grupSoru && !state.apt.grupSoru.cevap ? "<i class=\"nokta\"></i>" : ""}${id === "queue" && state.activeEvent ? "<i class=\"nokta\"></i>" : ""}</button>`).join("")}</nav><div class="panel-ic" tabindex="0" role="region" aria-label="${h(L(SEKME.find((x) => x[0] === pane)[2]))}"><h2 class="gizli">${h(L(SEKME.find((x) => x[0] === pane)[2]))}</h2>${pane === "people" ? E.kapilar(state) : pane === "ledger" ? E.defter(state) : pane === "group" ? E.grup(state) : E.masa(state, ui, deskIssues(open, focus), open)}</div></section>
+    ${turda ? "" : `<section class="panel ${onceki[1] === bolum ? "" : "sekme-yeni"}"><nav class="sekmeler" aria-label="${h(L(["Masa bölümleri", "Desk sections", "Sekcje biurka"]))}">${SEKME.map(([id, i, ad]) => `<button type="button" data-pane="${id}" aria-pressed="${pane === id}">${ikon(i)}<span>${h(L(ad))}</span>${id === "phone" && Object.keys(telBildirim(state)).length ? "<i class=\"nokta\"></i>" : ""}${id === "queue" && state.activeEvent ? "<i class=\"nokta\"></i>" : ""}</button>`).join("")}</nav><div class="panel-ic" tabindex="0" role="region" aria-label="${h(L(SEKME.find((x) => x[0] === pane)[2]))}"><h2 class="gizli">${h(L(SEKME.find((x) => x[0] === pane)[2]))}</h2>${pane === "people" ? E.kapilar(state) : pane === "phone" ? telefon(state, ui) : E.masa(state, ui, deskIssues(open, focus), open)}</div></section>
     ${eylemler(state)}`}
     <p class="notice gizli" aria-live="polite">${h(session.notice)}</p></main>${perde ? `<div class="perde-yuvasi ${onceki[2] === anahtar ? "" : "acilis"}">${perde}</div>` : ""}<div class="gece-perde" aria-hidden="true"></div>`;
   mountEstateMap(state, focus, open);
-  for (const [q, y] of Object.entries(kaydir)) { const el = root.querySelector(q); if (el && (q === ".panel-ic" || q === ".grup-akis" ? onceki[1] === pane : onceki[2] === anahtar)) el.scrollTop = y; }
+  for (const [q, y] of Object.entries(kaydir)) { const el = root.querySelector(q); if (el && (q === ".panel-ic" || q === ".grup-akis" ? onceki[1] === bolum : onceki[2] === anahtar)) el.scrollTop = y; }
   if (perde && anahtar !== onceki[2]) { const g = root.querySelector(".gundem-sec"); const d = g?.querySelector('[aria-pressed="true"]'); if (d) g.scrollLeft = d.offsetLeft - (g.clientWidth - d.offsetWidth) / 2; }
-  if (pane === "group" && onceki[1] !== pane) { const g = root.querySelector(".panel-ic"); if (g) g.scrollTop = g.scrollHeight; }
+  if (bolum === "phone-mesaj" && onceki[1] !== bolum) { const g = root.querySelector(".panel-ic"); if (g) g.scrollTop = g.scrollHeight; }
   sonAnahtar = tam;
   document.body.dataset.pane = pane;
   document.body.classList.toggle("tur-acik", turda);
@@ -315,7 +315,10 @@ function haftayiKapat(session) {
 
 const hepsi = (q, f) => root.querySelectorAll(q).forEach((el) => el.addEventListener("click", (e) => f(el, e)));
 function oyunBagla(session, s) {
-  hepsi(".sekmeler [data-pane], .kunye [data-pane]", (b) => { pane = b.dataset.pane; session.render(); });
+  hepsi(".sekmeler [data-pane], .kunye [data-pane]", (b) => { pane = b.dataset.pane; ui.uyg = b.dataset.git || null; session.render(); });
+  hepsi("[data-uyg]", (b) => { if (b.dataset.uyg === "yardim") { ac("yardim"); return; } ui.uyg = b.dataset.uyg || null; session.render(); if (!root.querySelector(".telefon")?.contains(document.activeElement)) root.querySelector(".tel-bas button, .tel-uygular button")?.focus({ preventScroll: true }); });
+  hepsi("[data-bahis]", (b) => { ui.bahis = Number(b.dataset.bahis); session.render(); });
+  hepsi("[data-tel]", (b) => { session.act(`tel:${b.dataset.tel}`); root.querySelector(".tel-cevap")?.scrollIntoView({ block: "nearest" }); });
   hepsi("[data-issue]", (b) => session.act(`focus:${b.dataset.issue}`));
   hepsi("[data-iz]", (b) => estateMap.show(b.dataset.iz, true));
   hepsi("[data-prepare]", (b) => session.act(`prepare:${b.dataset.prepare}`));
@@ -331,7 +334,6 @@ function oyunBagla(session, s) {
   hepsi("[data-grup]", (b) => session.act(`grup:${b.dataset.grup}`));
   hepsi("[data-tur]", (b) => tur(session, b.dataset.tur));
   hepsi("#gece-turu", () => { ui.turSon = null; session.act("tur:basla"); });
-  hepsi("#yardim", () => ac("yardim"));
   root.querySelector("#meeting")?.addEventListener("click", () => { acan = "#meeting"; ui.ekran = "toplanti"; ui.butce = false; ui.taslak = null; if (!s.flags.focusIssue) { const ilk = motor.acikMeseleler(s).sort((a, b) => b.severity - a.severity)[0]; if (ilk) { session.act(`focus:${ilk.id}`); return; } } session.render(); });
   hepsi("[data-butce]", () => { acan = "[data-butce]"; ui.ekran = "toplanti"; ui.butce = true; ui.taslak = "raise-dues"; session.act("focus:"); });
   hepsi("[data-gundem]", (b) => { ui.taslak = null; ui.koltuk = null; ui.butce = b.dataset.gundem === "butce"; session.act(`focus:${ui.butce ? "" : b.dataset.gundem}`); });
@@ -351,7 +353,7 @@ function ortakBagla(session) {
 }
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || !cizilen?.state || document.body.matches(".estate-map-open, .estate-settings-open")) return;
-  if (ui.koltuk) { ui.koltuk = null; cizilen.render(); } else if (ui.ekran) kapat(); else if (root.querySelector("#rapor-kapat")) raporKapat();
+  if (ui.koltuk) { ui.koltuk = null; cizilen.render(); } else if (ui.ekran) kapat(); else if (root.querySelector("#rapor-kapat")) raporKapat(); else if (pane === "phone" && ui.uyg) { ui.uyg = ui.uyg.startsWith("kisi-") ? "rehber" : null; cizilen.render(); }
 });
 
 setTimeout(yuzleriIsit, 4000);

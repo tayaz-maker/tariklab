@@ -13,7 +13,7 @@
 // money that cannot be shown, two lenders and a store, or behind a door for a fortnight; and one with a name, a crew, a word given and a
 // quarrel, or beside somebody else's stove, or on the road away from it; and one that has put something down a few nights ago, or goes on with it and owes for it, or sees a doctor.
 import type { Bill, World } from "../core/types.ts";
-import { DAY, START_MIN, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
+import { DAY, START_MIN, TPM, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { openShop } from "../sim/shop.ts";
@@ -35,8 +35,11 @@ import { level } from "../core/prices.ts";
 import { board, walls } from "../sim/prices.ts";
 import { makeWheels } from "../sim/wheels.ts";
 import type { Wheels } from "../core/types.ts";
+import { baslat, omurOf } from "../sim/fate.ts";
+import { saatOf } from "../sim/saat.ts";
+import type { Cause } from "../world/fate.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "adli", "bagimli"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -232,6 +235,12 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
       unvan: [3, 1, 1][turn], since: 0, rol: {}, lakap: {}, rica: { next: m + 2 * DAY, had: [] }, adam: { next: m + DAY, had: {} }, son: [], husum: turn === 0 ? [{ who: "okan", yon: "aile", next: m + 3 * DAY, n: 0 }] : [], soz: {}, kirik: {}, f: {},
       ...(turn === 0 ? { masa: { by: "keten", m: (dayOf(m) + 2) * DAY + hm(21) } } : turn === 1 ? { orgut: { by: "bulut", rung: 0, m, guven: 38, n: 5, next: m + 600, had: [] } } : { temiz: { m0: m, n: 0, next: m + 600, by: "", ch: 0 } }),
     };
+    // a Friday in the yard of the mosque, somewhere in the fortnight; and somebody the street has made up its mind about
+    let d = dayOf(m) + 2;
+    while (dowOf(d * DAY) !== 4) d++;
+    if (turn === 2) Object.assign(p.nizam, { cuma: { by: "nuri", k: "husum", id: "okan", m: d * DAY + hm(13, 25) }, husum: [{ who: "okan", yon: "sen", next: m + 40 * DAY, n: 0 }] });
+    p.stats.taninirlik = 40;
+    p.done.fishSold = 200;
     if (turn === 0) for (const id of ["ferhat", "baris"]) p.crew.hands.push({ id, sadik: 62, ucret: ABLE[id].ucret, job: "bos", turf: "carsi", since: m - 100 * DAY, usta: 1, out: 0, why: "", borc: 0, goz: 0 });
   }
   if (kind === "golgeli") {
@@ -253,6 +262,19 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
       p.held = "cezaevi";
       p.sleepUntil = m + 13 * DAY;
     }
+  }
+  if (kind === "tehlikede") {
+    // somebody who is told about it: by the body, by a neighbour at the door, by an envelope, by the thing on the wrist; and one night by the thing itself
+    const turn = Math.floor(seed / KINDS.length) % 3,
+      list: [Cause, "isaret" | "an" | "tedavi" | "zarf"][] = [
+        [["kalp", "isaret"], ["husumet", "isaret"], ["soba", "isaret"]], [["kanser", "tedavi"], ["yangin", "isaret"], ["yaya", "an"]], [["felc", "an"], ["seker", "isaret"], ["kanser", "zarf"]],
+      ][turn] as [Cause, "isaret" | "an" | "tedavi" | "zarf"][],
+      s = saatOf(w);
+    omurOf(w);
+    list.forEach(([k, how], i) => baslat(w, k, (dayOf(m) + 1 + i * 2) * DAY + hm(10 + i * 3), how));
+    Object.assign(s, { k: turn ? "usta" : "kosu", sarj: 100 });
+    p.fin.bank = 4000;
+    p.phone.plan = m + 60 * DAY;
   }
   if (kind === "tekerlekli") {
     // a letter about a number plate on its way, a car with the master, a door on the hill whose month is up, with or without the money for
@@ -356,7 +378,7 @@ function minutes(): (w: World) => Seen[] {
     if (b.house.items.length + b.house.box.length < a.house.items.length + a.house.box.length) see("hırsız", "ev");
     const at = b.career.at,
       asked = a.career.at;
-    if (at && (!asked || at.k !== asked.k || at.m !== asked.m || (at.step ?? 0) !== (asked.step ?? 0))) see(`soruldu: ${at.k} ${at.what ?? ""}`, at.k === "sinav" ? "okul" : at.k === "asker" ? "asker" : at.k === "icerde" ? "polis" : at.k === "nizam" ? "baskin" : at.k === "huy" ? "hal" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "para" ? (at.id === "kur" ? "borc" : at.id === "gun" || at.id === "gunde" ? "davet" : "ev") : at.k === "takvim" ? "davet" : at.k === "aile" ? "aile" : "is");
+    if (at && (!asked || at.k !== asked.k || at.m !== asked.m || (at.step ?? 0) !== (asked.step ?? 0))) see(`soruldu: ${at.k} ${at.what ?? ""}`, at.k === "can" ? "can" : at.k === "sinav" ? "okul" : at.k === "asker" ? "asker" : at.k === "icerde" ? "polis" : at.k === "nizam" ? "baskin" : at.k === "huy" ? "hal" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "para" ? (at.id === "kur" ? "borc" : at.id === "gun" || at.id === "gunde" ? "davet" : "ev") : at.k === "takvim" ? "davet" : at.k === "aile" ? "aile" : "is");
     if (b.family?.visit && m >= b.family.visit.from && m - 1 < b.family.visit.from && !["cezaevi", "tutuklu", "nezaret", "asker", "hastane"].includes(b.held ?? "")) see("kapıda misafir", "aile");
     if (a.held === "memleket" && b.held !== "memleket") see("memleketten döndü", "aile");
     if (a.love.plan?.on && !b.love.plan?.on && a.love.stage === 3 && b.love.stage === 3 && !at && b.held !== "dugun") see("sandalye boş kaldı", "aile");

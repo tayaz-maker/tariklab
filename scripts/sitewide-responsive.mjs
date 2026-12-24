@@ -6,8 +6,6 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
-import { bukucuArchiveAcceptance } from "./bukucu-archive-browser.mjs";
-import { coastArchiveAcceptance } from "./esik-archive-browser.mjs";
 import { archiveAcceptance } from "./ihtilal-archive-browser.mjs";
 import { townBrowser } from "./son-kasaba-browser.mjs";
 import { correctionFlows } from "./playability-browser.mjs";
@@ -44,13 +42,7 @@ const viewports = [
   [1440, 900],
   [1920, 1080],
 ];
-const nextWave = new Set([
-  "apartman",
-  "tc-sim-devlet",
-  "son-100-gun",
-  "kayip-telefon",
-  "son-kasaba",
-]);
+const nextWave = new Set(["apartman", "son-kasaba"]);
 const errors = [],
   results = [];
 const server = spawn("npm", ["run", "dev", "--", "--host", "127.0.0.1", "--port", "8081"], {
@@ -75,8 +67,6 @@ try {
     args: ["--no-sandbox"],
   });
   await archiveAcceptance(browser, origin, `${out}/ihtilal-archive`);
-  await coastArchiveAcceptance(browser, origin, `${out}/coast-archive`);
-  await bukucuArchiveAcceptance(browser, origin, `${out}/bukucu-archive`);
   for (const lang of ["tr", "en"]) {
     for (const route of [
       { id: "portal", href: "/" },
@@ -166,8 +156,7 @@ try {
         const entry = route.id === "social-engine" ? "/" : route.href;
         const response = await page.goto(`${origin}${entry}`, { waitUntil: "networkidle" });
         if (route.id === "social-engine") {
-          // The header's rotating "right now" line also links to a game; the cards are the catalogue.
-          const card = page.locator('a[href="/oyna/social-engine"]:not(.portal-now-text)');
+          const card = page.locator('a[href="/oyna/social-engine"]');
           await card.getByText(lang === "en" ? /Game in Turkish/ : /DARAMCIK’ta işini/).waitFor();
           await card.click();
           await page.waitForURL(`${origin}${route.href}`);
@@ -206,7 +195,7 @@ try {
         if (route.id === "portal") {
           const links = await page
             .locator(
-              'a[href^="/oyna/"]:not(.portal-now-text), a[href="/cete-savaslari"]:not(.portal-now-text), a[href="/games/bukucu/index.html"]',
+              'a[href^="/oyna/"], a[href="/cete-savaslari"]',
             )
             .evaluateAll((anchors) => anchors.map((a) => a.getAttribute("href")));
           assert.deepEqual(links.sort(), routes.map((r) => r.href).sort());
@@ -224,47 +213,11 @@ try {
           assert.equal(await surface.locator("#hud-name").innerText(), "Ada");
           await measure("game");
         }
-        if (["veto-h", "gett-oh"].includes(route.id)) {
-          const other = lang === "tr" ? "en" : "tr";
-          await page.getByRole("button", { name: other.toUpperCase(), exact: true }).click();
-          await surface.waitForFunction(
-            (language) => document.documentElement.lang === language,
-            other,
-          );
-          assert.ok(
-            await surface
-              .getByRole("button", {
-                name: other === "en" ? "New Duel" : "Yeni Düello",
-                exact: true,
-              })
-              .isVisible(),
-          );
-          await page.getByRole("button", { name: lang.toUpperCase(), exact: true }).click();
-          await surface.waitForFunction(
-            (language) => document.documentElement.lang === language,
-            lang,
-          );
-          assert.equal(
-            await surface.evaluate((key) => localStorage.getItem(key), `tariklab.${route.id}.duel`),
-            null,
-          );
-        }
         if (nextWave.has(route.id)) {
           assert.equal(await surface.locator(".slot-card").count(), 3);
           await surface.locator("#menu-new").click();
           await measure("setup");
-          if (route.id === "tc-sim-devlet") {
-            await surface.locator('[data-setup-field="era"][data-setup-value="2002"]').click();
-            await surface.locator('[data-setup-field="doctrine"][data-setup-value="none"]').click();
-          }
-          if (route.id === "son-100-gun") await surface.locator("[data-scenario]").first().click();
           await surface.locator("#confirm-start").click();
-          if (route.id === "tc-sim-devlet")
-            assert.equal(
-              await surface.evaluate(() => document.scrollingElement.scrollTop),
-              0,
-              "New state opens at its overview",
-            );
           await measure("game");
           await page.setViewportSize({ width: 390, height: 844 });
           const save = surface.locator(".save-menu > summary");
@@ -298,7 +251,7 @@ try {
           await surface.locator('#new-game-form button[type="submit"]').click();
           await measure("game");
         }
-        if (["tc-sim", "tc-sim-devlet", "son-kasaba"].includes(route.id)) {
+        if (["tc-sim", "son-kasaba"].includes(route.id)) {
           await page.setViewportSize({ width: 390, height: 844 });
           const nav = surface.locator(route.id === "tc-sim" ? ".side-nav" : ".compact-nav");
           // Wait for the TC shell's media-query change before interacting.
@@ -315,11 +268,11 @@ try {
           for (const destination of destinations) {
             await page.setViewportSize({ width: 390, height: 844 });
             if (route.id === "tc-sim") await surface.waitForFunction(() => document.querySelector(".life-navigation")?.dataset.layout === "mobile");
-            const target = nav.locator(`[${attribute}="${destination}"]`);
-            if (route.id === "tc-sim") await revealTcNavigation(surface, destination);
+            let target = nav.locator(`[${attribute}="${destination}"]`);
+            if (route.id === "tc-sim") target = await revealTcNavigation(surface, destination);
             else if (!(await target.isVisible())) await more.click();
             await target.click();
-            if (["tc-sim", "tc-sim-devlet"].includes(route.id))
+            if (route.id === "tc-sim")
               assert.equal(
                 await surface.evaluate(() => document.scrollingElement.scrollTop),
                 0,
@@ -342,7 +295,7 @@ try {
         }
         await correctionFlows(page, surface, route.id, lang, out);
         // correctionFlows may reload fixtures; reacquire the current frame.
-        if (["tc-sim", "tc-sim-devlet"].includes(route.id))
+        if (route.id === "tc-sim")
           surface = await (await page.locator("iframe").elementHandle()).contentFrame();
         await deskFlows(page, surface, route.id, lang, out);
         await townBrowser(page, surface, route.id, lang, out);
@@ -356,7 +309,7 @@ try {
           path: `${out}/all-${route.id}-${lang}-390x844.png`,
           fullPage: false,
         });
-        if (["portal", "tc-sim-devlet", "tc-sim"].includes(route.id)) {
+        if (["portal", "tc-sim"].includes(route.id)) {
           await page.screenshot({ path: `${out}/${route.id}-${lang}.png`, fullPage: true });
           await page.setViewportSize({ width: 390, height: 844 });
           await page.screenshot({ path: `${out}/${route.id}-${lang}-mobile.png`, fullPage: true });

@@ -53,6 +53,13 @@ export async function timeChecks(browser, base, out) {
         if (await page.locator("#talk").isVisible()) await page.locator("#talk-opts button").last().tap({ timeout: 2000 }).catch(() => {});
         await page.waitForTimeout(200);
       }
+      // and whoever has a question of their own is answered, the quiet way
+      for (let i = 0; i < 6 && (await se(() => !!window.__se.world().player.career.at || document.querySelector("#panel")?.dataset.page === "mesai")); i++) {
+        await page.locator("#panel [data-w^='yol:']").last().tap({ timeout: 2000 }).catch(() => {});
+        await page.waitForTimeout(1300); // a die may have to come to rest
+        await page.locator("#panel [data-w='kapat']").tap({ timeout: 2000 }).catch(() => {});
+        await page.waitForTimeout(150);
+      }
       await page.tap("#time-open");
     },
     routine = () => se(() => structuredClone(window.__se.world().player.routine)),
@@ -160,7 +167,13 @@ export async function timeChecks(browser, base, out) {
   await page.waitForSelector('#panel [data-t="gec:kalan"]');
   await look("time: where it was left", "kalan");
   // stopped by hand, in the middle of it
-  await se(() => Object.assign(window.__se.world().player.routine, { quiet: ["selam", "mesaj", "para", "saglik", "is", "aile"], invite: "git" }));
+  await se(() => {
+    // a life in which little comes up: what is to stop the days here is the finger, not hunger, a feast or somebody with a job to offer
+    const p = window.__se.world().player;
+    Object.assign(p.routine, { quiet: ["selam", "mesaj", "para", "saglik", "is", "aile", "takvim"], invite: "git" });
+    Object.assign(p, { money: 9000, hunger: 15, energy: 95 });
+    p.phone.who = p.phone.who.slice(0, 1);
+  });
   await press("gec:ay");
   // something may come up, or the month be over, in the very moment the finger goes down; then one goes on and tries again
   for (let i = 0; i < 20 && report.stopMs === undefined; i++) {

@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import {
   importGame,
@@ -10,8 +9,9 @@ import {
   SAVE_KEY,
   BACKUP_KEY,
 } from "../public/games/tc-sim-boardworld/persistence.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 const file = (name) =>
-  readFileSync(new URL(`./fixtures/boardworld/${name}`, import.meta.url), "utf8");
+  fixtureText(name);
 const provenance = JSON.parse(file("v6-provenance.json"));
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 test("frozen native6 fixture provenance identifies the exact released runtime and authentic public action inputs", () => {

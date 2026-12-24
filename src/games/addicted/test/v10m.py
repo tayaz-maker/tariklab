@@ -1,6 +1,6 @@
 import pathlib, os; KOK=pathlib.Path(__file__).resolve().parents[1]; os.chdir(KOK)
 from playwright.sync_api import sync_playwright
-from ortak import sec
+from ortak import sec, telefon
 url=(KOK/'dist'/'index.html').as_uri(); errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox'])
@@ -15,6 +15,6 @@ with sync_playwright() as p:
         m.locator('#ov.on button').first.click(); m.wait_for_timeout(150)
     while m.locator('#ov.on').count():
         bt=m.locator('#ov.on [data-a=gunbasla]'); (bt if bt.count() else m.locator('#ov.on button').first).click(); m.wait_for_timeout(150)
-    m.click('#phonebtn'); m.wait_for_timeout(400); m.click('[data-ts=banka]'); m.wait_for_timeout(250); m.screenshot(path='test/c2_m_banka.png')
-    m.click('[data-ts=akis]'); m.wait_for_timeout(250); m.screenshot(path='test/c3_m_akis.png')
+    telefon(m, 'banka'); m.wait_for_timeout(250); m.screenshot(path='test/c2_m_banka.png')
+    telefon(m, 'akis'); m.wait_for_timeout(250); m.screenshot(path='test/c3_m_akis.png')
     print('ERR', errs or 'none'); b.close()

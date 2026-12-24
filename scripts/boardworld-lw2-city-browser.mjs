@@ -4,7 +4,7 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {resolve, join} from 'node:path';
 import {chromium} from 'playwright';
 import {createStaticGameServer} from './static-game-server.mjs';
-import {chooseBoardworldDistrict, openBoardworldTab, revealBoardworldControl, selectBoardworldLanguage} from './boardworld-browser-navigation.mjs';
+import {chooseBoardworldDistrict, openBoardworldTab, revealBoardworldControl, selectBoardworldLanguage, boardworldPagesFor, openBoardworldDistrictList } from './boardworld-browser-navigation.mjs';
 
 const evidence = resolve(process.env.RUNNER_TEMP || 'work', 'screenshots/boardworld-lw2-city');
 mkdirSync(evidence,{recursive:true});
@@ -40,6 +40,7 @@ async function clearEvents() {
   throw Error('Event queue did not clear');
 }
 async function world(){await clearEvents(); await openBoardworldTab(page,'expansion-world');}
+async function pageOf(id){await clearEvents(); await openBoardworldTab(page,boardworldPagesFor(id)[0]);}
 async function life(){await clearEvents(); await openBoardworldTab(page,'life');}
 async function tryAction(id) {
   if (!await page.locator(`[data-action="${id}"]:enabled`).count()) return false;
@@ -89,7 +90,7 @@ async function waitUntilEnabled(id) {
   // A regional shift may span two closing days, a meal trip and the next opening.
   const limit = id === "district:shift" ? 96 : 30;
   for(let i=0;i<limit;i++){
-    await maintain(); await world();
+    await maintain(); await pageOf(id);
     await selectMapDestination(page,id);
     const b=page.locator(`[data-action="${id}"]`).first();
     if(await b.count() && await b.isEnabled()) return;
@@ -104,7 +105,7 @@ async function waitUntilEnabled(id) {
     assert.ok(await wait.count(),`cannot wait for ${id}`);
     await action('wait:60');
   }
-  await world(); await selectMapDestination(page,id);
+  await pageOf(id); await selectMapDestination(page,id);
   const b=page.locator(`[data-action="${id}"]`).first();
   const s=await inspect(), job=s.expansion.districts?.job;
   const employer=job && s.expansion.economy.firms[job.firmId];
@@ -305,9 +306,10 @@ try {
   const board=page.locator('.primary-nav [data-tab="board"]');
   await board.focus(); await page.keyboard.press('Enter');
   assert.equal(await board.getAttribute('aria-current'),'page');
+  await openBoardworldDistrictList(page);
   const destination=await revealBoardworldControl(page.locator('.world-node').filter({hasText:'Konak'}));
   await destination.focus(); await page.keyboard.press('Enter');
-  assert.match(await page.locator('.world-inspector > h3').innerText(), /Konak/, 'keyboard selects district');
+  assert.match(await page.locator('.world-inspector h3.plate').innerText(), /Konak/, 'keyboard selects district');
   await life();
   const waitButton=await revealBoardworldControl(page.locator('[data-action="wait:60"]:enabled'));
   const beforeKey=await inspect();

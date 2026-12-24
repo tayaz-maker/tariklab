@@ -13,6 +13,9 @@
 //   panel   pencere "Önce haritaya bak" ile gizlenmiş; telefonda alt çekmece yarım açık, öbür boylarda Hedefler sekmesi
 //   ipucu   Hazine ipucu açık (telefonda alt sayfa, öbür boylarda yüzen kutu)
 //   yuk     (yalnız 600 px'ten dar yatay telefonda) karar çipi görünür, iki tehdit, dört meşruiyet ondalıklı (açılış tarihinde)
+//   panel-* on panelin öbürleri, grupları açık
+//   kipler  harita kip listesi açık
+//   rehber  ilk adımlar rehberi haritanın altında (yatay telefonda gizli)
 //   divan   bekleyen kararlar verilmiş; telefonda alt çekmece yarım açık, öbür boylarda Divan sekmesi: karar kartları
 // Şehzade her boyda sırayla değişir (dördü de en az iki boyda denenir); ek boylarda sayıları en geniş şehzadeler sabittir;
 // --sehzade hepsini birine çevirir. Oyun kodu sabittir ("matris").
@@ -27,7 +30,7 @@
 // Denetimler (her durumda):
 //   1) konsol hatası, sayfa hatası, yüklenemeyen istek yok
 //   2) yatay taşma yok (düzen kökleri, pencere katmanı ve ipucu kutusu tek tek ölçülür); hiçbir yazı ekranın soluna ya da
-//      sağına taşmıyor (yalnız bilerek yatay kaydırılan [data-yatay-kaydirma] kaplarının içi hariç; v2'de harita kip düğmeleri ve kardeş şeridi)
+//      sağına taşmıyor (yalnız bilerek yatay kaydırılan [data-yatay-kaydirma] kaplarının içi hariç; v2'de kardeş şeridi)
 //   3) kırpılmış yazı yok (overflow hidden/clip ile kesilen ya da üç noktayla biten yazı); yalnız tam metni ipucunda
 //      okunan öğelerde ([data-ipucu] çapası ya da onun içinde) yatayda üç nokta kabul edilir; üç noktasız kesme ve dikey
 //      kırpma orada da sorundur. Kaydırma kapları (auto/scroll) kırpma sayılmaz.
@@ -60,6 +63,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { PANELLER, paneleGit } from "./fetret-sekme-yardimci.mjs";
 import { createStaticGameServer } from "./static-game-server.mjs";
 
 const arg = (ad, varsayilan) => {
@@ -220,11 +224,13 @@ function matrisDenetle({ oyun, simgeler, pikon, ustSatir = null }) {
     if (el.closest("[data-is=ust-cubuk]")) return "ust";
     if (el.closest("[data-is=alt-gezinti]")) return "alt";
     if (el.closest("[data-is=panel]")) return "panel";
+    if (el.closest("[data-is=harita-kipler]")) return "harita-listesi";
     if (el.closest("[data-is=harita]")) return "harita";
     return "sayfa";
   };
   const ORTULEBILIR = {
-    harita: ["panel", "ust", "alt", "pencere", "ipucu", "bildirim"],
+    harita: ["harita-listesi", "panel", "ust", "alt", "pencere", "ipucu", "bildirim"],
+    "harita-listesi": ["pencere", "ipucu"], // açılan kip listesi: haritanın kutularını örter, kendisi örtülmez
     panel: ["pencere", "ipucu", "bildirim"],
     alt: ["pencere", "ipucu", "bildirim"],
     ust: ["ipucu"],
@@ -617,10 +623,8 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   } else sonuc.push({ boy: `${g}x${y}`, durum: "karar", not: `${sehzade} için açılışta bekleyen karar yok` });
 
   // 3) panel: telefonda alt çekmece, öbür boylarda sağ panel; Hedefler sekmesi
-  if (telefonMu(g, y)) {
-    await sayfa.click('.v2-alt-dugme[data-sekme="hedefler"]');
-    await sayfa.waitForFunction(() => document.querySelector("[data-is=panel]").dataset.cekmece === "yarim");
-  } else await sayfa.click('.v2-sekme[data-sekme="hedefler"]');
+  await paneleGit(sayfa, "hedefler");
+  if (telefonMu(g, y)) assert.equal(await sayfa.getAttribute("[data-is=panel]", "data-cekmece"), "yarim");
   await otur(sayfa, 450);
   tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "panel", oyun: true, sonuc })));
 
@@ -669,26 +673,37 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
     for (let n = 0; A.bekleyenKarar() && n < 10; n++) A.kararVer(A.bekleyenKarar().secenekler[0].id);
     return A.eylemler().length;
   });
-  if (telefonMu(g, y)) {
-    if ((await sayfa.getAttribute("[data-is=panel]", "data-cekmece")) === "kapali") await sayfa.click('.v2-alt-dugme[data-sekme="divan"]');
-    await sayfa.waitForFunction(() => document.querySelector("[data-is=panel]").dataset.cekmece === "yarim");
-  } else await sayfa.click('.v2-sekme[data-sekme="divan"]');
+  await paneleGit(sayfa, "divan");
   await sayfa.waitForSelector('.v2-is[data-is="eylem"]', { timeout: 5000 });
   await otur(sayfa, 450);
   tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "divan", oyun: true, sonuc })));
   sonuc.at(-1).not = `${await sayfa.$$eval('.v2-is[data-is="eylem"]', (l) => l.length)} iş düğmesi, ${eylemSayisi} karar`;
 
   // 7) Sürüm 2 panelleri: her panel açılır, grupları da açık ölçülür (taşma, dokunma alanı, karşıtlık).
-  for (const id of ["iller", "saray", "aile", "ordu", "diplomasi", "entrika", "defter"]) {
-    await sayfa.evaluate((id) => {
-      const l = [...document.querySelectorAll(`[data-sekme="${id}"]`)];
-      (l.find((x) => x.getClientRects().length) ?? l[0]).click();
-    }, id);
-    await sayfa.waitForFunction((id) => document.querySelector("[data-is=panel-govde]").dataset.panel === id, id, { timeout: 5000 });
+  for (const id of PANELLER.filter((x) => x !== "divan")) {
+    await paneleGit(sayfa, id);
     await sayfa.evaluate(() => document.querySelectorAll("[data-is=panel-govde] details").forEach((d) => (d.open = true)));
     await otur(sayfa, 250);
     tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: `panel-${id}`, oyun: true, sonuc })));
   }
+  // 7b) Harita kip listesi açık ve ilk adımlar rehberi ekranda (yatay telefonda rehber gizlidir).
+  if (telefonMu(g, y)) {
+    await sayfa.click("[data-is=cekmece-kapat]");
+    await sayfa.waitForFunction(() => document.querySelector("[data-is=panel]").dataset.cekmece === "kapali");
+  }
+  await sayfa.click("[data-is=harita-kip-ac]");
+  await otur(sayfa, 250);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "kipler", oyun: true, sonuc })));
+  await sayfa.keyboard.press("Escape");
+  assert.equal(await sayfa.isVisible("[data-is=harita-kipler]"), false, `${g}x${y}: Escape kip listesini kapatmadı`);
+  await sayfa.click("[data-is=menu]");
+  await sayfa.click('[data-menu="nasil"]');
+  await sayfa.click("[data-is=rehber-ac]");
+  await otur(sayfa, 250);
+  assert.equal(await sayfa.isVisible("[data-is=rehber]"), !yatayTelefonMu(g, y), `${g}x${y}: rehber`);
+  tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "rehber", oyun: true, sonuc })));
+  if (!yatayTelefonMu(g, y)) await sayfa.click("[data-is=rehber-gec]");
+
   // 8) Menü ve kayıt penceresi: açıkken arkası inert, odak pencerede; Escape kapatır ve odak menü düğmesine döner.
   await sayfa.click("[data-is=menu]");
   await sayfa.waitForSelector("[data-is=pencere]", { timeout: 5000 });
@@ -696,6 +711,7 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   assert.deepEqual(menuHali, { govde: true, alt: true, odak: true }, `${g}x${y}: menü açıkken arkası inert ve odak pencerede olmalı`);
   tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "menu", oyun: true, sonuc })));
   await sayfa.click('[data-menu="nasil"]');
+  await sayfa.evaluate(() => document.querySelectorAll("[data-is=pencere] details").forEach((d) => (d.open = true))); // sözlük ve ayrıntılar da ölçülür
   await otur(sayfa, 250);
   tumSorunlar.push(...(await durumDenetle({ sayfa, hatalar, g, y, durum: "nasil", oyun: true, sonuc })));
   await sayfa.keyboard.press("Escape");
@@ -703,11 +719,7 @@ for (const [i, [g, y, sabitSehzade]] of boylar.entries()) {
   assert.equal(await sayfa.evaluate(() => document.activeElement?.dataset.is), "menu", `${g}x${y}: pencere kapanınca odak menü düğmesine dönmeli`);
 
   // 9) Kişi penceresi: saray panelindeki ilk ad bağlantısından açılır ("Söz ver" bölümü ve iş düğmeleriyle ölçülür).
-  await sayfa.evaluate(() => {
-    const l = [...document.querySelectorAll('[data-sekme="saray"]')];
-    (l.find((x) => x.getClientRects().length) ?? l[0]).click();
-  });
-  await sayfa.waitForFunction(() => document.querySelector("[data-is=panel-govde]").dataset.panel === "saray", null, { timeout: 5000 });
+  await paneleGit(sayfa, "saray");
   await sayfa.evaluate(() => document.querySelector("[data-is=panel-govde] button.v2-kisi-ad").click());
   await sayfa.waitForSelector('[data-is=pencere][data-tur="kisi"]', { timeout: 5000 });
   assert.equal(await sayfa.evaluate(() => document.querySelectorAll(".v2-ipucu:not([hidden]), .v2-ipucu-sayfa:not([hidden])").length), 0, `${g}x${y}: kişi penceresi açılınca ipucu kendiliğinden açılmamalı`);

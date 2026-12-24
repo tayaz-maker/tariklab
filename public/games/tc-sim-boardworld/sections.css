@@ -1692,6 +1692,14 @@ details.city-news-fold {
   margin-top: 14px;
 }
 
+/* A family's name may be one long word. */
+.family-tree > *,
+.family-cards,
+.family-person {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .family-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));

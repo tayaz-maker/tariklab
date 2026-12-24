@@ -14,7 +14,10 @@ import {
   openBoardworldTab,
   revealBoardworldControl,
   saveBoardworldNow,
+  openBoardworldDistrictList,
+  openBoardworldSearch,
 } from "./boardworld-browser-navigation.mjs";
+import { fixtureFile, fixtureText } from "./boardworld-fixture.mjs";
 const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const output = resolve(process.env.RUNNER_TEMP || "../qa-living", "screenshots/boardworld-living");
@@ -33,6 +36,9 @@ const assets = [
   "deep-ui.mjs",
   "table.css",
   "sections.css",
+  "phone.css",
+  "phone.mjs",
+  "watch.mjs",
   "icons.mjs",
   "masa-scene.mjs",
   "masa-ui.mjs",
@@ -214,8 +220,7 @@ try {
       if (action.category !== "event") await tab(categories[action.category] || "board");
       if (action.category === "travel") {
         const district = action.destination || action.id.split(":")[1].split("-")[0];
-        if (await surface.locator(`[data-world-district="${district}"], [data-district="${district}"]`).count())
-          await chooseBoardworldDistrict(surface, district);
+        await chooseBoardworldDistrict(surface, district);
       }
       if (id.startsWith("project:start:")) {
         await surface.locator("#project-form [name=type]").selectOption(id.split(":")[2]);
@@ -291,9 +296,8 @@ try {
     await drain();
     assert.equal((await inspect()).version, 7);
     await tab("board");
-    // The district list waits behind one button; the map itself is the first choice.
-    await revealBoardworldControl(surface.locator(".world-node"));
-    assert.equal(await surface.locator(".world-node").count(), 15);
+    // The district list is an app of the phone; the map itself is the first choice.
+    assert.equal(await (await openBoardworldDistrictList(surface)).count(), 15);
     assert.equal(await surface.locator(".world-cities [data-world-district]").count(), 3);
     assert.ok((await surface.locator(".world-inspector li").count()) >= 4);
     await layout("connected map");
@@ -328,8 +332,7 @@ try {
       await tab(name);
       await layout(name);
     }
-    await tab("board");
-    await clickBoardworldControl(surface.locator(".secondary[data-intent-open]"));
+    await openBoardworldSearch(surface);
     await surface.locator("#intent-form [name=query]").fill("olmayaneylem123");
     await surface.locator("#intent-form button[type=submit]").click();
     assert.ok(
@@ -627,9 +630,9 @@ try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = (currentPage = await context.newPage());
   await page.goto(origin + gamePath + "index.html", { waitUntil: "networkidle" });
-  const fixture = resolve("scripts/fixtures/boardworld/v2-progressed-restart-day46.json"),
-    oldBytes = readFileSync(fixture, "utf8");
-  await page.locator("#import-file").setInputFiles(fixture);
+  const fixture = "v2-progressed-restart-day46.json",
+    oldBytes = fixtureText(fixture);
+  await page.locator("#import-file").setInputFiles(fixtureFile(fixture));
   await page.waitForFunction(() => window.boardworldInspect()?.version === 6);
   assert.equal(
     await page.evaluate(() => localStorage.getItem("tariklab.boardworld.v2.original-v2")),
@@ -684,7 +687,7 @@ try {
   const writer = await context.newPage();
   await writer.goto(origin + gamePath + "index.html", { waitUntil: "networkidle" });
   for (const [index, bytes] of [
-    readFileSync(resolve("scripts/fixtures/boardworld/v2-fresh-restart.json"), "utf8"),
+    fixtureText("v2-fresh-restart.json"),
     oldBytes,
   ].entries()) {
     await writer.evaluate((value) => {

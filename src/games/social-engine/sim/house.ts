@@ -24,6 +24,8 @@ import { CRAFTS, craftOf } from "../world/orders.ts";
 import type { View } from "./finance.ts";
 import { spend } from "./purse.ts";
 import { powerOn, waterOn } from "./bills.ts";
+import { allHere } from "../core/late.ts";
+import { evdenGider } from "./saat.ts";
 
 export type Furn = {
   name: string;
@@ -530,7 +532,9 @@ function burglar(w: World, m: number): void {
     startFight(w, { name: "Maskeli hırsız", skill: 3 + rint2(w, 0, 2), armed: rnd2(w) < 0.3 ? 1 : 0 }, "hirsiz", false);
     return;
   }
-  const lost = steal(w, rint2(w, 1, 2));
+  const lost = steal(w, rint2(w, 1, 2)),
+    wrist = allHere() ? evdenGider(w) : "";
+  if (wrist) lost.push(wrist);
   if (!lost.length) return;
   bump(p, "moral", -7);
   w.toast = home ? { text: `Sabah kapı aralıktı. ${lost.join(", ")} yok.`, tick: w.tick } : w.toast;

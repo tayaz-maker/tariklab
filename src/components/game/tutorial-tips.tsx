@@ -3,10 +3,13 @@ import { useGame } from "@/game/store";
 
 const STEPS = [
   "İlk iş: İcraat’ten pavyon çıkışı veya tombala.",
-  "Silah al: Tezgâh’tan eline düzgün bir şey geçir.",
+  "Silah al: Telefon’da Tezgâh’ı aç, eline düzgün bir şey geçir.",
   "Köşe / semt: Sokak’ta köşe bas veya semt sık.",
-  "Kasaya yatır: Ben / kasa — nakit sokakta yanar.",
+  "Kasaya yatır: Telefon / Banka — nakit sokakta yanar.",
 ];
+
+/** These two are done on the telephone. */
+export const TELEFON_ADIMI: readonly (number | null)[] = [1, 3];
 
 /** Which of the four first steps the player is at; null once they know the street. */
 export function useTutorialStep(): number | null {

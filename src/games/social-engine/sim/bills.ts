@@ -44,7 +44,7 @@ export const lineAt = (w: World): 0 | 1 | 2 => (powerOn(w.player) && billsOf(w).
 // ---- what turns the meter ------------------------------------------------------------------------------------------------------------------------
 /** Kilowatt hours a day of whatever stands in the flat. */
 const HUNGRY: Record<string, number> = { tv: 0.35, bilgisayar: 0.55, camasir: 0.45, akvaryum: 0.5, pikap: 0.05, radyo: 0.04, lamba: 0.12, dikis: 0.06 };
-const GONE = new Set(["asker", "cezaevi", "tutuklu", "memleket", "hastane"]);
+const GONE = new Set(["asker", "cezaevi", "tutuklu", "memleket", "hastane", "uzak"]);
 /** How many live there, a child for half. */
 const heads = (p: Player, m: number): number => 1 + (p.love.stage === 4 ? 1 : 0) + (p.ortak ? 1 : 0) + p.love.kids.filter((k) => minor(k, m) && withMe(k, m)).length * 0.5;
 export function powerADay(p: Player, m: number): number {

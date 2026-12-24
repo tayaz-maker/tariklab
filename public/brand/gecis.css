@@ -1,0 +1,96 @@
+/* From the home page to Sources and back: the ten books leave their two shelves and gather on one, and the other way
+   round. Both pages load this file; the browser carries every book from its old place to its new one. One that cannot
+   do that lets the books slide into the shelf of Sources instead (.gelis, set in credits.html). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  /* Only while the page turns: a name changes the way an element is painted. A book that is out goes as its cover. */
+  html:active-view-transition :is(.book[data-open] .book-photo, .book:not([data-open]) .book-spine, #raf img) {
+    view-transition-name: var(--kitap);
+    view-transition-class: kitap;
+    visibility: visible; /* a book needs no language: it does not wait behind the curtain of portal.css */
+  }
+  html:active-view-transition :is(.home-bar, .bar) {
+    view-transition-name: tac;
+  }
+  ::view-transition {
+    background: #0b0705;
+  }
+  ::view-transition-old(root) {
+    animation: gecis-git 0.3s ease-out both;
+  }
+  ::view-transition-new(root) {
+    animation: gecis-gel 0.5s ease-out 0.2s both;
+  }
+  ::view-transition-group(tac) {
+    animation-duration: 0.3s;
+  }
+  ::view-transition-group(.kitap) {
+    animation-duration: 0.78s;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.12, 1);
+  }
+  /* A cover that grows narrow until the spine is all there is: the book turns its back to the reader. */
+  ::view-transition-old(.kitap),
+  ::view-transition-new(.kitap) {
+    height: 100%;
+    object-fit: fill;
+    animation-duration: 0.18s;
+    animation-delay: 0.3s;
+  }
+  /* On the way home it is the other way round: the cover is there as soon as the spine begins to widen. */
+  html:has(.home)::view-transition-old(.kitap),
+  html:has(.home)::view-transition-new(.kitap) {
+    animation-duration: 0.12s;
+    animation-delay: 0.06s;
+  }
+  /* Whoever stood outside the window comes in from above, or goes there. */
+  :root::view-transition-new(.kitap):only-child {
+    animation: gecis-in 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+  }
+  :root::view-transition-old(.kitap):only-child {
+    animation: gecis-git 0.24s ease-in both;
+  }
+  /* Not all at once: the hand takes one after the other. */
+  ::view-transition-group(kitap-cete-savaslari),
+  ::view-transition-group(kitap-tc-sim) {
+    animation-delay: 0.035s;
+  }
+  ::view-transition-group(kitap-hanedanian),
+  ::view-transition-group(kitap-tc-sim-boardworld) {
+    animation-delay: 0.07s;
+  }
+  ::view-transition-group(kitap-racon),
+  ::view-transition-group(kitap-apartman) {
+    animation-delay: 0.105s;
+  }
+  ::view-transition-group(kitap-son-kasaba),
+  ::view-transition-group(kitap-addicted) {
+    animation-delay: 0.14s;
+  }
+  .gelis #raf img {
+    animation: gecis-in 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .gelis #raf img:nth-child(even) {
+    animation-delay: 0.07s;
+  }
+  .gelis main {
+    animation: gecis-gel 0.5s ease-out 0.1s both;
+  }
+}
+@keyframes gecis-git {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes gecis-gel {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gecis-in {
+  from {
+    opacity: 0;
+    transform: translateY(-34%);
+  }
+}

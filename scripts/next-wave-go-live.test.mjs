@@ -16,21 +16,12 @@ function catalogBlock(slug) {
   return games.slice(start, end === -1 ? games.length : end);
 }
 
-test("Next Wave sources remain recoverable and only Apartman stays live", () => {
-  for (const slug of ["apartman", "son-100-gun", "kayip-telefon", "tc-sim-devlet"]) {
-    const block = catalogBlock(slug);
-    assert.match(block, slug === "apartman" ? /status: "live"/ : /status: "archived"/);
-    assert.match(block, new RegExp(`href: "/oyna/${slug}"`));
-    assert.ok(existsSync(new URL(`../public/games/${slug}/index.html`, import.meta.url)));
-  }
-
-  const html5List = games.slice(
-    games.indexOf("export const HTML5_SLUGS"),
-    games.indexOf("] as const"),
-  );
-  for (const slug of ["apartman", "son-100-gun", "kayip-telefon", "tc-sim-devlet"]) {
-    assert.match(html5List, new RegExp(`"${slug}"`));
-  }
+test("Apartman is live on the HTML5 play route", () => {
+  const block = catalogBlock("apartman");
+  assert.match(block, /status: "live"/);
+  assert.match(block, /href: "\/oyna\/apartman"/);
+  assert.ok(existsSync(new URL("../public/games/apartman/index.html", import.meta.url)));
+  assert.match(games.slice(games.indexOf("export const HTML5_SLUGS"), games.indexOf("] as const")), /"apartman"/);
 });
 
 test("İhtilâl is archived on the HTML5 play route and keeps /ihtilal as a redirect", () => {
@@ -63,31 +54,9 @@ test("İhtilâl play runtime is original and not a duel-core reskin", () => {
   assert.match(read("public/games/ihtilal/index.html"), /app\.js/);
 });
 
-
-
-test("DEVLET archive preserves the multi-period runtime identity", () => {
-  const block = catalogBlock("tc-sim-devlet");
-  assert.match(block, /title: "TC SIM: DEVLET"/);
-  assert.match(block, /status: "archived"/);
-  assert.match(block, /href: "\/oyna\/tc-sim-devlet"/);
-  assert.match(block, /Çok dönemli devlet simülasyonu/);
-  assert.match(block, /1923'ten 2030'a/);
-  assert.doesNotMatch(block, /2002[–-]05 çekirdeği/);
-  assert.doesNotMatch(block, /status: "soon"/);
-  assert.doesNotMatch(block, /4000/);
-
-  const i18n = read("src/lib/i18n.ts");
-  assert.match(i18n, /"tc-sim-devlet": \{/);
-  assert.match(i18n, /A multi-era state simulation/);
-  assert.match(i18n, /Institutions, economy and society from 1923 to 2030/);
-  assert.doesNotMatch(i18n, /2002[–-]05 core/);
-  assert.doesNotMatch(i18n, /Four thousand years of state mind/);
-
-  const staticI18n = read("public/i18n/tlab-i18n.js");
-  assert.match(staticI18n, /A multi-era state simulation/);
-  assert.doesNotMatch(staticI18n, /2002[–-]05 core/);
-  assert.equal(catalogEntries.length, 22);
-  assert.equal(catalogEntries.filter((game) => game.status === "archived").length, 12);
+test("the catalogue holds ten live games and İhtilâl", () => {
+  assert.equal(catalogEntries.length, 11);
+  assert.deepEqual(catalogEntries.filter((game) => game.status === "archived").map((game) => game.slug), ["ihtilal"]);
   assert.equal(catalogEntries.filter((game) => game.status === "live").length, 10);
   assert.deepEqual(catalogEntries.filter((game) => game.status === "soon").map((game) => game.slug), []);
 });

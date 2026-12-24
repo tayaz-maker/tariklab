@@ -336,7 +336,7 @@ function seeTo(w: World, r: Routine, m: number): Chore | null {
     if (o) door(w, "kömür", "serviceAct", "hayat", `komur:${o.kg}`, 0);
     giveUp(r, "komur", m + (o ? 60 : 300));
   }
-  if (((hasFlu(p, m) && !p.body.fluMed && p.money >= FLU_CURE) || (p.body.ill && p.money >= 60)) && tod >= hm(8, 30) && tod < hm(19) && again(r, "ilac", m)) return chore("ilac", m, 60);
+  if (hasFlu(p, m) && !p.body.fluMed && p.money >= FLU_CURE && tod >= hm(8, 30) && tod < hm(19) && again(r, "ilac", m)) return chore("ilac", m, 60);
   if ((!working(r, m) || overdue(w, m)) && tod >= hm(9) && tod < hm(18, 40) && again(r, "hekim", m)) {
     if (errandThere(w, m)) return chore("hekim", m, 80);
     giveUp(r, "hekim", m + 90);
@@ -764,8 +764,8 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     c.t = w.tick + TPM * 9;
     c.st++;
     if (c.st === 2) door(w, "kahve", "serviceAct", "kahve", "cay", 0);
-    else if (c.st === 3 && p.money >= 30 && whim(w, m, 7) < 0.6) door(w, "tavla", "serviceAct", "kahve", "tavla:10", 0);
-    else if (c.st === 4 && p.money >= KAHVE.okey + 10 && p.done.okeyDay !== dayOf(m)) door(w, "kahve", "serviceAct", "kahve", "okey", 0);
+    else if (c.st === 3 && p.money >= 30 && whim(w, m, 7) < 0.6 && freeUntil(w) - m > 30) door(w, "tavla", "serviceAct", "kahve", "tavla:10", 0);
+    else if (c.st === 4 && p.money >= KAHVE.okey + 10 && p.done.okeyDay !== dayOf(m) && freeUntil(w) - m > 50) door(w, "kahve", "serviceAct", "kahve", "okey", 0);
     else if (c.st > 4) return true;
     return false;
   },

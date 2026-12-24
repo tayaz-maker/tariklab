@@ -123,6 +123,16 @@ export const WIDOW: Said = A("es", "Bu sabah iki bardak çay koydun. Birini kims
   ["Yanına otur", null, "Kapı çalındı, açmadın. Bir daha çalındı. Öğlen açtın; mahalle merdivende oturuyormuş, herkes bir basamakta.", "r10 m-12"],
   ["Komşuya haber ver", null, "Söyledin. Cümle kısa sürdü, sokak uzun. Akşam kapında on dört tencere vardı.", "r12 m-14"]);
 
+/** The same, long before its time. What it was stands behind it, in one line. */
+export const WIDOWED: Said = A("eserken", "Telefon çaldı. Karşıdaki ses önce adını söyletti, sonra oturmanı istedi. {a}.", {},
+  ["Yola çık", null, "Koridor uzundu, lambası titriyordu. Elini tuttun; bir süre daha sıcaktı. Kapıda bekleyen mahalle hiç konuşmadı.", "r10 m-16"],
+  ["Komşunun kapısını çal", null, "Kapı açıldı, bir şey diyemedin. Terliğiyle çıktı, çantasını almadı, seninle geldi.", "r14 m-15"]);
+/** What a friend has left for one, in a box with one's name on it. */
+export const KEEPSAKE: string[] = [
+  "Sana bir kutu bırakmış: tavla takımı, bir zarı eksik. Eksik olan sendeydi, yıllardır.", "Sana bir zarf bırakmış. İçinde bir fotoğraf: ikiniz, gülerken. Kimin çektiğini hatırlamıyorsun.",
+  "Sana saatini bırakmış. On dakika geri; düzeltmedin.", "Sana bir anahtar bırakmış, etiketinde \"sen bilirsin\" yazıyor. Bilmiyorsun. Saklıyorsun.",
+];
+
 // ---- in the paper, for whoever was not asked -----------------------------------------------------------------------------------------------------------------------------
 export const NEWS: Record<"cenaze" | "veda" | "dugun" | "yeni" | "bebek", string[]> = {
   cenaze: ["{a} toprağa verildi. Meydanda o saatte bir tek martılar konuştu.", "{a.in} ardından çay ocağı bir gün şekersiz çalıştı.", "{a} gitti. Kepenkler yarıya indi; kimse söylememişti."],
