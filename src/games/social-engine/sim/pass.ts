@@ -208,6 +208,8 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
       if (!quiet.includes("para") || ownToAnswer(p.career.at)) out.push({ k: moneyStop(p.career.at.id), m, text: v.text, ask: true });
     } else if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
       if (!quiet.includes("is")) out.push({ k: "mulk", m, text: v.text, ask: true });
+    } else if (p.career.at.k === "un") {
+      if (!quiet.includes("mesaj") || ownToAnswer(p.career.at)) out.push({ k: "davet", m, text: `${v.title}. ${v.text}`, ask: true });
     } else if (p.career.at.k === "huy") {
       // an evening somebody inside speaks up in: for whoever would rather not hear of the ordinary ones
       if (!quiet.includes("saglik") || ownToAnswer(p.career.at)) out.push({ k: "hal", m, text: `${v.title}. ${v.text}`, ask: true });

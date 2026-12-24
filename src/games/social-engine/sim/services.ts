@@ -21,6 +21,7 @@ import { clinicAct, clinicView } from "./clinic.ts";
 import { CAPER, buyKit, kitFor, tableAct, tableView } from "./caper.ts";
 import { SHADE, shadeAct, shadeView } from "./shade.ts";
 import { HABIT, habitAct, habitView } from "./habit.ts";
+import { SECRETS, secretSheet } from "./secret.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -29,7 +30,7 @@ import { HABIT, habitAct, habitView } from "./habit.ts";
 const MONEY = new Set(["atm", "banka", "kuyumcu"]);
 const CRIME = new Set(["suc", "avukat", "karakol"]);
 /** Which counter a counter's "back" button returns to. */
-export const PARENT: Record<string, string> = { huy: "canta", masa: "suc", kutu: "suc", rehin: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
+export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", masa: "suc", kutu: "suc", rehin: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
 
 export function serviceView(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
@@ -42,6 +43,7 @@ export function serviceView(w: World, id: string): View {
   if (CAPER.has(id)) return tableView(w);
   if (SHADE.has(id)) return shadeView(w, id);
   if (HABIT.has(id)) return habitView(w);
+  if (SECRETS.has(id)) return secretSheet(w);
   if (GARAGE.has(id)) return withKit(w, id, garageView(w, id));
   if (id === "kose") {
     const v = cornerView(w);

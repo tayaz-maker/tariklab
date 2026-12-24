@@ -514,7 +514,7 @@ export function eldenMinute(w: World, m: number): void {
     if (a) e.ads.push(a);
   }
   if (tod < hm(9) || tod >= hm(22) || tod % 10) return;
-  const pull = (0.72 + starsOfDealer(e) * 0.08) * (1 + p.stats.taninirlik / 260) * (p.biz?.kind === "tezgah" ? 1.25 : 1);
+  const pull = (0.72 + starsOfDealer(e) * 0.08) * (1 + p.stats.taninirlik / 260) * (p.biz?.kind === "tezgah" ? 1.25 : 1) * ((p.un?.ind.elden ?? 0) > m ? 1.4 : 1);
   for (const i of e.items) {
     if (!i.ask || i.deal || p.phone.msgs.some((q) => q.kind === "elden" && q.ref === String(i.id) && open(w, q))) continue;
     const dear = i.ask / worth(i.k, i.cond, false);

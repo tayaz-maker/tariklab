@@ -42,6 +42,8 @@ import { caperAct, caperView } from "./caper.ts";
 import { wardAct, wardView } from "./jail.ts";
 import { nizamAct, nizamOwn, nizamView } from "./nizam.ts";
 import { huyAct, huyCalm, huyOwn, huyView } from "./habit.ts";
+import { remembered } from "./echo.ts";
+import { unAct, unOwn, unView } from "./fame.ts";
 
 export const emptyCareer = (): Career => ({ job: null, at: null, next: 0, seek: null, exp: {}, days: 0, first: 0, past: [], dole: null, pension: 0, f: {} });
 
@@ -369,6 +371,7 @@ export function momentView(w: World): View | null {
   if (at.k === "icerde") return wardView(w);
   if (at.k === "nizam") return nizamView(w);
   if (at.k === "huy") return huyView(w);
+  if (at.k === "un") return unView(w);
   if (at.k === "sinav") return examView(w);
   if (at.k === "asker") return serviceView(w);
   if (at.k === "dukkan") return shopView(w);
@@ -422,6 +425,7 @@ export const ownToAnswer = (at: NonNullable<Career["at"]>): boolean => {
   if (at.k === "isbasi") return true;
   if (at.k === "nizam") return nizamOwn(at);
   if (at.k === "huy") return huyOwn(at);
+  if (at.k === "un") return unOwn(at);
   return at.k === "aile" && (at.id === "dugun" || at.id === "sir" || ((at.id === "cocuk" || at.id === "beden" || at.id === "mahalle" || at.id === "son" || at.id === "yas") && (OWN.has(l[0]) || (at.id === "cocuk" && OWN.has(l[1])))));
 };
 export function quietWay(w: World): string {
@@ -433,7 +437,7 @@ export function bestWay(w: World): string {
   const v = momentView(w);
   if (!v) return "";
   const c = w.player.career.at!,
-    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" || c.k === "aile" || c.k === "para" || c.k === "takvim" || c.k === "nizam" || c.k === "huy" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
+    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" || c.k === "aile" || c.k === "para" || c.k === "takvim" || c.k === "nizam" || c.k === "huy" || c.k === "un" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
   if (v.k === "terfi") return v.ways.filter((q) => q.check).sort((a, b) => b.chance! - a.chance!)[0].id;
   const calm = v.k === "takvim" ? calmDay(w) : v.k === "huy" ? huyCalm(w) : null;
   if (calm) return calm;
@@ -474,9 +478,11 @@ export function momentAct(w: World, id: string): string {
   const ok = !o.check || rnd2(w) < o.chance!;
   if (o.check) train(w, o.check[0], ok ? 6 : 3);
   const cast = o.check ? `🎲 ${ATTR_LABELS[o.check[0]][0]}: ${ok ? "tuttu" : "tutmadı"}. ` : "";
+  remembered(w, at, id, ok);
   if (at.k === "icerde") return cast + wardAct(w, id, ok);
   if (at.k === "nizam") return cast + nizamAct(w, id, ok);
   if (at.k === "huy") return cast + huyAct(w, id, ok);
+  if (at.k === "un") return cast + unAct(w, id, ok);
   if (at.k === "sinav") return cast + examAct(w, id, ok);
   if (at.k === "asker") return cast + serviceAct(w, id, ok);
   if (at.k === "dukkan") return cast + shopAct(w, id, ok);

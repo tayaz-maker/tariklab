@@ -409,7 +409,7 @@ export type Career = {
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
    *  (sim/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "nizam" | "huy"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "nizam" | "huy" | "un"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -567,6 +567,8 @@ export type Player = {
   care?: Care;
   bills?: Bills;
   cal?: Cal;
+  /** Who looks, what is known, what comes back (sim/fame.ts). */
+  un?: Fame;
   /** Money that cannot be shown, and those who do not ask (sim/shade.ts). */
   golge?: Shade;
   /** The days inside, for as long as they last (sim/jail.ts). */
@@ -973,6 +975,23 @@ export type Habit = {
   bu: { gun: number; is: number; adim: number; yer: Record<string, number> };
   komsu: Record<string, { step: number; next: number; iyi: number }>;
   f: Record<string, number>;
+};
+/** What one is looked at for, what one knows of others, and what has not finished yet (sim/fame.ts, secret.ts, match.ts, paper.ts, echo.ts).
+ *  `bakan`: how many look at one's balcony, `top` the most there were; `as`: what hangs there (sort, tone, when, how good, how many pegs it will come to,
+ *  who wrote what under it, whether somebody paid and whether that is said); `son`: when the same sort last hung; `olay`: when something last happened
+ *  that could be hung or printed; `once`: counts as they were an hour ago, to see that something has. `sir`: secrets, half heard (1) or known (2), and
+ *  whether the owner knows; `iste`: who was asked for a kindness and when; `ric`: who will ask for one, and when; `ind`: a counter that is kinder
+ *  until; `kibrit`: the match app; `posta`: the paper; `yan`: evenings that will come back, and when; `next`: before when nothing else comes up. */
+export type Fame = {
+  bakan: number; top: number;
+  as: { id: number; k: string; ton: number; m: number; q: number; n: number; y: [string, number, number][]; r?: 1 | 2; alt?: number }[];
+  son: Record<string, number>; olay: Record<string, number>; once: Record<string, number>;
+  sir: { id: string; m: number; st: 1 | 2; bilir?: 1; dedi?: number }[];
+  iste: Record<string, number>; ric: Record<string, number>; ind: Record<string, number>;
+  kibrit?: { ad: string; kim: 0 | 1 | 2; bu: string; m: number; st: 0 | 1 | 2 | 3; step: number; iyi: number; soz: [number, string][]; had: Record<string, number>; next: number };
+  posta: { n: number; m: number; abone?: boolean; al: number; ben: { id: string; m: number; kim?: string; n?: number; yan?: 1 } | null; tashih?: string; ilan?: string; kose: number; oku: number };
+  yan: { id: string; m: number }[]; had: Record<string, number>;
+  next: number; f: Record<string, number>;
 };
 /** What lies in the biscuit tin; how much of a week goes through the shop's till that nobody has bought, what has gone through it by day, and when
  *  somebody comes to ask; what has been taken out of the tin and changed this week; what stands with Emanetçi Münir; what is owed to Sabri; and

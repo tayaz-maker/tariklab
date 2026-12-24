@@ -53,6 +53,7 @@ import { KASA } from "../world/capers.ts";
 import { copOptions, copTalk, witnessOptions, witnessTalk } from "./witness.ts";
 import { besideOptions, besideTalk, sitDown, tableNow } from "./nizam.ts";
 import { habitOption, habitTell } from "./habit.ts";
+import { listen, overheard, secretOptions, secretSay } from "./secret.ts";
 import { gate } from "./jail.ts";
 import { load, loadNow } from "./shade.ts";
 
@@ -283,7 +284,7 @@ export function playerMinute(w: World, m: number): void {
       w.toast = { text: homeAgain(w), tick: w.tick };
       return;
     }
-    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif")) {
+    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif" || p.held === "kulak")) {
       p.sleepUntil = 0;
       p.held = null;
       if (p.house.laf) w.toast = { text: p.house.laf, tick: w.tick };
@@ -556,6 +557,10 @@ export function findTarget(w: World): Target | null {
     const q = loadNow(w);
     if (q) offer({ kind: "use", id: "yukle", label: q.label, x: p.x, y: p.y }, -1, 9);
   }
+  if (p.un && room === 0 && w.chats.length && allHere()) {
+    const q = overheard(w);
+    if (q) offer({ kind: "use", id: "kulak", label: `Kulak ver · ${q.a.title} ile ${q.b.title}`, x: (q.a.x + q.b.x) / 2, y: (q.a.y + q.b.y) / 2 }, 0.9, 9);
+  }
   if (p.nizam?.masa && allHere()) {
     const q = tableNow(w);
     if (q) offer({ kind: "use", id: "masa", label: q.label, x: p.x, y: p.y }, -1, 9);
@@ -612,7 +617,7 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "off") return dismount(w);
   if (t.kind === "use") {
-    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : doThing(w, Number(t.id));
+    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : doThing(w, Number(t.id));
     if (said) w.toast = { text: said, tick: w.tick };
     return p.held !== null;
   }
@@ -728,7 +733,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
     ...gossipOptions(w, n),
     ...ask("about", "Biraz kendinden bahsetsene."),
     ...crewOptions(w, n),
-    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n)] : []),
+    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n)] : []),
     ...numberOption(w, n),
   ];
   const p = w.player;
@@ -763,6 +768,8 @@ export const tillOf = (n: Npc): string => (n.job?.kind === "waiter" ? "lokanta" 
 const KIND_OF: Record<string, "cay" | "yemek"> = { cay: "cay", salep: "cay", yemek: "yemek", corba: "yemek", balik: "yemek", tost: "yemek", sandvic: "yemek", gozleme: "yemek" };
 export const priceFor = (n: Npc, item: string, p?: Player, w?: World): number => {
   const price = ITEMS[item].price * (p ? payRate(p) * (n.deal ?? 1) : 1) * (w ? street(w, KIND_OF[item] ?? "gida") : 1);
+  // whoever owes one a kindness and has been asked for it: a week, a sixth less
+  if (w && (p?.un?.ind[n.id] ?? 0) > minuteOf(w)) return Math.max(0.25, q25(price * 0.83));
   return (n.rel.player ?? 0) >= 20 ? Math.max(0.25, q25(price * 0.9)) : p ? q25(price) : price;
 };
 
@@ -1000,6 +1007,12 @@ function choose(w: World, optId: string): boolean {
     c.text = said;
     c.turns++;
     c.opts = options(w, o, false);
+    return true;
+  }
+  if (optId.startsWith("sir:")) {
+    c.text = secretSay(w, w.npcs.find((x) => x.id === c.npc)!, optId);
+    c.turns++;
+    c.opts = [{ id: "bye", label: optId.startsWith("sir:iz") ? "(Yürü)" : "Kalsın aramızda." }];
     return true;
   }
   if (optId === "huy:soyle") {
