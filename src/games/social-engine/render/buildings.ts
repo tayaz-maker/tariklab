@@ -437,6 +437,7 @@ function strangerStyle(seed: number): Style {
 
 // ---- rooms --------------------------------------------------------------------------------------
 export const FLOORS: Record<string, [string, string]> = {
+  selvi: ["#b9b1aa", "#aaa19a"], cinar: ["#b9b1aa", "#aaa19a"], kosk: ["#b9b1aa", "#aaa19a"], // standing empty
   cay: ["#e8c48a", "#8a4a34"],
   bakkal: ["#d8e0ea", "#a8b8cc"],
   lokanta: ["#ffe9c0", "#e88a5a"],
@@ -447,6 +448,7 @@ export const FLOORS: Record<string, [string, string]> = {
   lale: ["#e8bc84", "#d4a66e"],
 };
 export const WALLS: Record<string, [string, string]> = {
+  selvi: ["#d6cec2", "#8f867c"], cinar: ["#d6cec2", "#8f867c"], kosk: ["#d6cec2", "#8f867c"],
   cay: ["#f0d08a", "#a8432a"],
   bakkal: ["#fff2d0", "#4fae6a"],
   lokanta: ["#fff6e4", "#d8433a"],
@@ -459,7 +461,6 @@ export const WALLS: Record<string, [string, string]> = {
 const PLANKED = new Set(["marti", "fener", "poyraz", "lale"]);
 /** The inside of a shop by its trade: the two colours of the floor, the wall and its line, and whether the floor is of boards. */
 const SHOP_LOOK: Record<string, { f: [string, string]; w: [string, string]; boards?: 1 }> = {
-  "": { f: ["#b9b1aa", "#aaa19a"], w: ["#d6cec2", "#8f867c"] },
   bufe: { f: ["#fff0c4", "#f2b84a"], w: ["#fff2d0", "#e0303a"] },
   bakkal: { f: ["#dfe8ee", "#a9c4b4"], w: ["#fff6df", "#2f9f5a"] },
   kafe: { f: ["#a8683c", "#94582f"], w: ["#f0d2a0", "#5a3018"], boards: 1 },
@@ -492,7 +493,7 @@ export function paintRoom(b: Building, kind = ""): Pix {
     D = (b.y1 - b.y0) * CH + REACH,
     [gw, gh] = roomSize(b),
     g = new Pix(gw, gh),
-    own = isShopRoom(b.id) ? SHOP_LOOK[kind] ?? SHOP_LOOK[""] : null,
+    own = isShopRoom(b.id) ? SHOP_LOOK[kind] : null, // an empty one is as the last shop left it
     [f0, f1] = (own?.f ?? FLOORS[b.id]).map(hex),
     [w0, w1] = (own?.w ?? WALLS[b.id]).map(hex),
     x0 = WALL + 1,

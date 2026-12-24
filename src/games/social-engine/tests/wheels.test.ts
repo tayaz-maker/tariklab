@@ -71,6 +71,33 @@ test("on wheels the far end of the district is much nearer than at a run", () =>
   for (const k of ["scooter", "motor", "araba"]) assert.ok(time(k) < foot * 0.75, `${k}: ${time(k).toFixed(1)} s against ${foot.toFixed(1)}`);
 });
 
+test("whoever is taken somewhere by the machine lets the tram by: across the street, along it and over the bridge", () => {
+  // the shops on both sides of the street and of the bridge, one after another, all day while the trams run
+  const stops: [number, number][] = [[24.5, 9.6], [67, 9.6], [26, 15], [94, 11.7], [16, 9.6], [58, 13.4], [31, 9.6], [87.5, 9.6], [40, 11.7], [75, 9.6]];
+  let hits = 0,
+    trips = 0;
+  for (const k of ["scooter", "motor"]) {
+    const [w, c] = ride(k, 30, 11.6);
+    let last = w.player.phone.f.tramHit;
+    for (const [i, to] of [...stops, ...stops, ...stops].entries()) {
+      const [x, y] = roadNear(k, to[0], to[1]);
+      let n = 0;
+      while (!driveTo(w, x, y) && n++ < 150 * TPM) {
+        w.player.energy = 90;
+        w.player.hunger = 10;
+        c.fuel = 5;
+        w.convo = null;
+        step(w);
+      }
+      assert.ok(n < 150 * TPM, `${k}, trip ${i}: still on the way at ${c.x.toFixed(1)},${c.y.toFixed(1)}`);
+      trips++;
+      if (w.player.phone.f.tramHit !== last) hits++;
+      last = w.player.phone.f.tramHit;
+    }
+  }
+  assert.ok(hits <= 1, `${hits} of ${trips} rides ended under a tram`);
+});
+
 test("cars keep to the road and the quay; two wheels cross the square; nobody rides indoors", () => {
   let square = 0;
   for (let y = 0; y < H; y++)

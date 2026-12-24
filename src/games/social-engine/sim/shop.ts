@@ -1415,12 +1415,13 @@ const NEWS: [what: What, k: number, days: number, text: string][] = [
   ["gida", 1.22, 9, "Güneyde don olmuş; hal boş, sebze ateş pahası."], ["gida", 1.14, 6, "Hal kamyonları köprüde kaldı; raflar seyrek."], ["gida", 0.88, 10, "Bu yıl sebze bol; pazarcı bağırmıyor, yalvarıyor."],
   ["cay", 1.2, 8, "Çaya zam geldi. Bardak aynı, içindeki pahalı."], ["yemek", 1.15, 8, "Et pahalandı; köfteler küçüldü, kimse bir şey demiyor."],
 ];
-/** Once in a while something becomes scarce, or plenty. */
+/** Once in a while something becomes scarce, or plenty. It hangs on the day and not on a die, so that nothing else in a life is thrown differently. */
 export function streetMinute(w: World, m: number): void {
   if (todOf(m) !== hm(6)) return;
-  const arz = (w.eco.arz ??= {});
-  if (rnd2(w) >= 0.028) return;
-  const [what, k, days, words] = pick2(w, NEWS);
+  const arz = (w.eco.arz ??= {}),
+    day = dayOf(m);
+  if (hash(w.seed, day, 613) >= 0.028) return;
+  const [what, k, days, words] = NEWS[Math.floor(hash(w.seed, day, 614) * NEWS.length)];
   if (arz[what] && arz[what]!.until > m) return;
   arz[what] = { k, until: m + days * DAY };
   w.feed.push({ m, text: words });
