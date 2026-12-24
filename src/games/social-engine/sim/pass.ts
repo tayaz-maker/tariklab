@@ -123,6 +123,7 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.from === "memleket") return quiet.includes("aile") ? null : s("aile", `Memleketten: “${short(q.text)}”`, { app: "aile" });
   if (q.kind === "ozlem") return s("aile", `${from} yazdı: “${short(q.text)}”`);
   if (q.kind === "isteklif") return s("is", `${from} sana iş bulmuş: “${short(q.text)}”`);
+  if (q.kind === "masa" || q.from === "keten" || q.from === "bulut") return s("baskin", `${from}: “${short(q.text)}”`);
   if (q.kind === "faizci" || q.from === "sabri" || q.from === "munir") return s("borc", `${from}: “${short(q.text)}”`);
   if (q.kind === "vergi") return s("dukkan", `${from}: “${short(q.text)}”`);
   if (q.from === "garaj" || q.from === "usta") return s("mesaj", `${from}: “${short(q.text)}”`, { app: "arac" });
@@ -205,7 +206,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
       if (!quiet.includes("para") || ownToAnswer(p.career.at)) out.push({ k: moneyStop(p.career.at.id), m, text: v.text, ask: true });
     } else if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
       if (!quiet.includes("is")) out.push({ k: "mulk", m, text: v.text, ask: true });
-    } else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "icerde" ? "polis" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
+    } else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "icerde" ? "polis" : p.career.at.k === "nizam" ? "baskin" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
     else if (!quiet.includes("is")) out.push({ k: "is", m, text: v.text, ask: true });
   }
   if (!quiet.includes("saglik")) {

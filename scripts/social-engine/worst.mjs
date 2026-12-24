@@ -84,6 +84,12 @@ export const LIVES = {
       sabri: { left: 9876543.21, miss: 2, asked: 0, gel: m + 90000 },
       depo: { until: m + 9000, mal: { cay: 10, ayakkabi: 10, parfum: 10, telefon: 10 }, yol: { cay: 16 }, yuk: { telefon: 20 }, kiyi: null, sat: true },
     };
+    // a name as long as it gets, all four chairs, a word each way, everybody's cousins, and a Thursday
+    p.nizam = {
+      unvan: 4, since: 0, rol: { sag: "baris", katip: "mahmut", sofor: "ferhat", gozcu: "erkan" }, lakap: { baris: "Kargo", mahmut: "Temiz İş", ferhat: "Baş Masa", kamil: "Üç Aşağı", erkan: "Hakem" }, rica: { next: 1e12, had: [] }, adam: { next: 1e12, had: {} }, son: [],
+      husum: ["muzeyyen", "nurettin", "gulsum"].map((who, i) => ({ who, yon: i ? "aile" : "sen", next: 1e12, n: 1, hot: i === 2 })), masa: { by: "keten", m: m + 1200 }, soz: { keten: { k: "ittifak", until: m + 90000, yok: 1 }, bulut: { k: "sinir", until: m + 99000 } }, kirik: { keten: 1 },
+      orgut: { by: "bulut", rung: 2, m: 0, guven: 100, n: 40, next: 1e12, had: [] }, temiz: { m0: 0, n: 7, next: 1e12, by: "", ch: 0 }, yan: null, f: {},
+    };
     p.licence = { st: 3, at: 0 };
     p.house.box = ["tv", "kanepe", "akvaryum", "hali", "pikap", "bitki", "lamba"];
     p.house.orders = [{ k: "tv", m: m + 900 }, { k: "bitki", m: m + 900 }];
@@ -165,6 +171,7 @@ export const LIVES = {
     delete p.garaj;
     delete p.isler;
     delete p.golge;
+    delete p.nizam;
     delete p.kogus;
     delete p.law.hat;
     p.inv = {};

@@ -12,6 +12,7 @@ import { ADAM, GELEN, HUSUMET, INIS, LAKAP, LAKAP_SAID, MASA, ORGUT, RANKS, RICA
 import { SERVICES, roomAt, venueAt } from "../world/map.ts";
 import { RIVALS, TURFS, rivalDef, turfAt } from "../world/turf.ts";
 import type { View, WayOut } from "./career.ts";
+import { SIZE } from "./child.ts";
 import { ABLE, MORE, cornerHours, fit, handOf, keepers, mine, rivalLook, wages } from "./crew.ts";
 import type { Action, Group } from "./finance.ts";
 import { mettle, startFight } from "./fight.ts";
@@ -81,11 +82,15 @@ const FAR = /!(?:girdi|cikti|dagildi|baris|ittifak|sinir|git|yuzyuze|kizisti|bas
 const can = (w: World, q: Way): boolean => costOf(q[3]) <= quietMoney(w.player) && (!q[3].includes("!adamli") || w.player.crew.hands.some((h) => fit(h, minuteOf(w))));
 const HEAD: Record<string, string> = { toren: "Bir şey değişti", adam: "Adamlarından biri", rica: "Kapı çalındı", masa: "Arka oda", husum: "Husumet", temiz: "Perşembe", birak: "Masa", orgut: "Ocak" };
 /** Whoever comes who is nobody's neighbour: a face of their own, always the same for the same trouble. */
-const stranger = (w: World, id: string): Look => {
-  const h = (k: number, n: number): number => Math.floor(hash(w.seed, hashStr(id), k) * n);
-  return { skin: h(1, 4), hair: h(2, 7), style: h(3, 6), top: h(4, 10), bottom: h(5, 4), build: h(6, 3), extra: 0 };
-};
-const VISITOR: Record<string, number> = { duvar: 0, kira: 1, bavul: 2, gurultu: 3, kedi: 4, is: 5, sandalye: 6, lamba: 7, eniste: 8 };
+export function stranger(w: World, id: string, k = 0): Look {
+  const { sort, old } = GELEN[id] ?? { sort: "e" },
+    h = (j: number, n: number): number => Math.floor(hash(w.seed, hashStr(id), j + k * 11) * n);
+  return {
+    skin: h(1, 4), hair: old ? 6 : h(2, 6), style: sort === "k" ? [3, 6, 8][old ? 1 : h(3, 3)] : [0, 5, 1][h(3, sort === "c" ? 2 : 3)], top: h(4, 13), bottom: sort === "k" ? 5 : h(5, 4), build: h(6, 2),
+    // the last bit but one is a woman's face (render/folk.ts), those above it how small somebody is (sim/child.ts)
+    extra: sort === "k" ? (h(7, 2) ? 512 : 16) | (1 << 20) : sort === "c" ? 3 * SIZE : 0,
+  };
+}
 const SENDER: Record<string, string> = { cenaze: "necdet", cukur: "necdet", bank: "nurettin", forma: "erkan", davetiye: "necdet", su: "sukran" };
 export function nizamView(w: World): View | null {
   const p = w.player,
@@ -95,7 +100,7 @@ export function nizamView(w: World): View | null {
   if (!t) return null;
   const n = who(w, k === "rica" && !a ? (SENDER[t.id] ?? "") : k === "temiz" ? (t.id === "cirak" ? "riza" : t.id === "denetim" ? "derya" : "hasan") : k === "toren" ? ({ selam: "kadir", delikanli: "halil", agabey: "zeki", reis: "yusuf" }[t.id] ?? "") : k === "birak" ? (p.crew.hands[0]?.id ?? "") : a),
     r = RIVALS.some((q) => q.id === a) ? a : k === "orgut" ? (p.nizam?.orgut?.by ?? "keten") : "",
-    face = n ? { name: n.title, look: n.look } : r ? { name: rivalDef(r).name, look: rivalLook(r) } : { name: k === "rica" ? GELEN[VISITOR[t.id] ?? 8] : k === "toren" ? "Otuz kişi" : "Biri", look: stranger(w, t.id) },
+    face = n ? { name: n.title, look: n.look } : r ? { name: rivalDef(r).name, look: rivalLook(r) } : { name: GELEN[t.id]?.name ?? "Biri", look: stranger(w, t.id), ...(GELEN[t.id]?.sort === "c" ? { kid: true } : {}) },
     ways = t.ways.map((q, i): WayOut | null => {
       if (!can(w, q)) return null;
       const cost = costOf(q[3]);

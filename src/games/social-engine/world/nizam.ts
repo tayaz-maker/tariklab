@@ -182,8 +182,11 @@ export const RICA: Tale[] = [
     ["\"Ben o işlere bakmam\"", null, "\"Kim bakar?\" dedi. \"Kimse,\" dedin. Düşündü, eniştesiyle yemeğe çıktı. İyi geçmiş.", "i5 y3"],
     ["Enişteyle konuş", ["karizma", 4], "Enişte iyi adammış; asıl yola gelecek olan bu taraftaymış. İkisi de ağladı, sen çıktın.", "i7 r2", "Enişte \"seni o mu yolladı?\" dedi. Şimdi ikisi de sana küs, birbirine değil.", "i1 m-1"]),
 ];
-/** Whoever they are who are nobody's neighbour. */
-export const GELEN = ["İki kardeş", "Naciye Hanım", "Bir genç kadın", "Alt kat, üst kat", "Bir çocuk", "Bir anne, bir oğul", "Yokuştan iki kişi", "Değirmenaltı'ndan üç kadın", "Bir adam"];
+/** Whoever they are who are nobody's neighbour: what they are called at the door, what sort of people they are, and how many more there are. */
+export const GELEN: Record<string, { name: string; sort: "e" | "k" | "c"; more: number; old?: boolean }> = {
+  duvar: { name: "İki kardeş", sort: "e", more: 1 }, kira: { name: "Naciye Hanım", sort: "k", more: 0, old: true }, bavul: { name: "Bir genç kadın", sort: "k", more: 0 }, gurultu: { name: "Alt kat, üst kat", sort: "e", more: 1 }, kedi: { name: "Bir çocuk", sort: "c", more: 0 },
+  is: { name: "Bir anne, bir oğul", sort: "k", more: 0, old: true }, sandalye: { name: "Yokuştan iki kişi", sort: "e", more: 1 }, lamba: { name: "Üç kadın", sort: "k", more: 2 }, eniste: { name: "Bir adam", sort: "e", more: 0 }, baba: { name: "Otuz kişi", sort: "e", more: 6 },
+};
 
 /** The other side's table. */
 export const MASA = {

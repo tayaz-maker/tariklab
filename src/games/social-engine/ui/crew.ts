@@ -3,6 +3,7 @@
 import type { Hand, World } from "../core/types.ts";
 import { clockText, dateText, dayOf, minuteOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
+import { genitive } from "../core/suffix.ts";
 import { ABLE, HUY, JOBS, canLead, colourOf, faith, fit, handOf, income, keepers, letGo, mine, putKasa, raise, rename, room, setHow, setJob, takeKasa, wages } from "../sim/crew.ts";
 import { giveUpTable, nick, seat, standing } from "../sim/nizam.ts";
 import { sender } from "../sim/phone.ts";
@@ -29,12 +30,12 @@ function own(w: World): string {
     s = standing(w),
     o = z?.orgut,
     lines: [string, string][] = [
-      ...(z?.masa ? [[`${rivalDef(z.masa.by).name} ile masa`, `${dayOf(z.masa.m) === dayOf(m) ? "bu akşam" : "yarın"} ${clockText(z.masa.m)}`] as [string, string]] : []),
-      ...Object.entries(z?.soz ?? {}).map(([r, q]): [string, string] => [`${rivalDef(r).name} · ${{ baris: "barış", ittifak: "ittifak", sinir: "sınır" }[q.k]}`, dateText(q.until, false)]),
-      ...(z?.husum ?? []).map((h): [string, string] => [h.yon === "sen" ? `${sender(w, h.who)} · hesabınız var` : `${sender(w, h.who)} · yakınları seni soruyor`, h.hot ? "kızgın" : ""]),
-      ...(z?.temiz ? [["Hasan Abi'nin perşembesi", `${z.temiz.n}/8`] as [string, string]] : []),
+      ...(z?.masa ? [[`${dayOf(z.masa.m) === dayOf(m) ? "bu akşam" : "yarın"} ${clockText(z.masa.m)}`, `${rivalDef(z.masa.by).name} ile masa`] as [string, string]] : []),
+      ...Object.entries(z?.soz ?? {}).map(([r, q]): [string, string] => [dateText(q.until, false), `${rivalDef(r).name} ile ${{ baris: "barış", ittifak: "ittifak", sinir: "sınır" }[q.k]}, o güne kadar`]),
+      ...(z?.husum ?? []).map((h): [string, string] => ["husumet", h.yon === "sen" ? `${sender(w, h.who)} ile kapanmamış bir hesap` : `${genitive(sender(w, h.who))} yakınları seni soruyor${h.hot ? "; kızgınlar" : ""}`]),
+      ...(z?.temiz ? [[`${z.temiz.n}/8`, "Hasan Abi'nin perşembesi"] as [string, string]] : []),
     ];
-  return `${s ? `<div class="ph-name"><small>Mahallede adın</small><b>${esc(s.title)}</b>${s.hak ? `<span>${esc(s.hak)}</span><span>${esc(s.borc)}</span>` : ""}${s.next ? `<em>${esc(s.next)} · şimdi ${Math.round(p.law.racon)}</em>` : ""}</div>` : ""}${o ? `<div class="ph-name"><small>${esc(rivalDef(o.by).name)}</small><b>${esc(ORGUT.basamak[o.rung])}</b>${bar(Math.max(0, o.guven))}<span>Haftalık cuma 19:00'da. Çıkmak için köşesine git.</span></div>` : ""}${lines.length ? `<ul class="ph-log">${lines.map(([a, b]) => `<li>${esc(a)}${b ? `<time>${esc(b)}</time>` : ""}</li>`).join("")}</ul>` : ""}`;
+  return `${s ? `<div class="ph-name"><small>Mahallede adın</small><b>${esc(s.title)}</b>${s.hak ? `<span>${esc(s.hak)}</span><span>${esc(s.borc)}</span>` : ""}${s.next ? `<em>${esc(s.next)} · şimdi ${Math.round(p.law.racon)}</em>` : ""}</div>` : ""}${o ? `<div class="ph-name"><small>${esc(rivalDef(o.by).name)}</small><b>${esc(ORGUT.basamak[o.rung])}</b>${bar(Math.max(0, o.guven))}<span>Haftalık cuma 19:00'da. Çıkmak için köşesine git.</span></div>` : ""}${lines.length ? `<ul class="ph-log">${lines.map(([a, b]) => `<li><time>${esc(a)}</time>${esc(b)}</li>`).join("")}</ul>` : ""}`;
 }
 
 export function crewPage(w: World, head: (title: string, sub?: string, back?: string) => string, face: (w: World, id: string) => string): string {
@@ -73,7 +74,7 @@ export function handPage(w: World, id: string, head: (title: string, sub?: strin
     ${h.job === "bos" ? "" : `<h4>Nerede?</h4><div class="ph-four">${TURFS.map((t) => act(`yer:${id}:${t.id}`, t.name, "", "", h.turf === t.id)).join("")}</div>`}
     ${w.player.crew.hands.length > 1 ? `<h4>Sandalyesi</h4><div class="ph-four">${Object.keys(ROLES).map((r) => act(`rol:${id}:${r}`, ROLES[r].name, "", "", w.player.nizam?.rol[r] === id)).join("")}</div>
     <p class="ph-none">${esc(ROLES[Object.keys(w.player.nizam?.rol ?? {}).find((k) => w.player.nizam!.rol[k] === id) ?? ""]?.not ?? "Dört sandalye, dört kişi: her birinin bir işi, her birinin bir kıskananı var.")}</p>` : ""}
-    <h4>Aranız</h4><div class="ph-two">${LAKAP[id] ? act(`lakap:${id}`, w.player.nizam?.lakap[id] ? "Lakabını değiştir" : "Lakap tak") : ""}${act(`zam:${id}`, `Zam yap · +${tl(20)}`)}${act(`yolla:${id}`, "Yol ver")}</div></div>`;
+    <h4>Aranız</h4><div class="ph-four">${LAKAP[id] ? act(`lakap:${id}`, w.player.nizam?.lakap[id] ? "Lakabını değiştir" : "Lakap tak") : ""}${act(`zam:${id}`, `Zam yap · +${tl(20)}`)}${act(`yolla:${id}`, "Yol ver")}</div></div>`;
 }
 export function turfPage(w: World, id: string, head: (title: string, sub?: string, back?: string) => string): string {
   const t = turfDef(id),
