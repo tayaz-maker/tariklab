@@ -65,10 +65,17 @@
         text-decoration: none;
       }
       .logo {
-        gap: 0.7rem;
-        font: 600 1.5rem/1 Barlow, "Segoe UI", system-ui, sans-serif;
-        letter-spacing: -0.025em;
-        color: #f1e9da;
+        position: relative;
+      }
+      .logo::after {
+        content: "";
+        position: absolute;
+        inset: 0 -12px;
+      }
+      .logo img {
+        display: block;
+        width: auto;
+        height: 30px;
       }
       .bar nav {
         display: flex;
@@ -268,12 +275,8 @@
           margin-left: auto;
           margin-right: 0;
         }
-        .logo {
-          font-size: 1.25rem;
-        }
         .logo img {
-          width: 32px;
-          height: 32px;
+          height: 20px;
         }
         .bar .tlab-lang-switch button {
           min-width: 34px;
@@ -296,7 +299,7 @@
   </head>
   <body>
     <header class="bar">
-      <a class="logo" href="/" aria-label="TarikLab"><img src="/brand/app-mark.svg" alt="" width="36" height="36" />TARIKLAB</a>
+      <a class="logo" href="/" aria-label="TarikLab"><picture><source media="(max-width: 560px)" srcset="/brand/mark-small.svg" /><img src="/brand/mark.svg" alt="" width="27" height="30" /></picture></a>
       <nav><a href="/" data-nav="back">Oyunlar</a></nav>
       <div id="dil"></div>
     </header>

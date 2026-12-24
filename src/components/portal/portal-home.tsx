@@ -253,9 +253,11 @@ export function PortalHome() {
   return (
     <div className="home" lang={lang}>
       <header className="home-bar">
-        <a className="home-logo" href="#top" aria-label="TarikLab">
-          <img src="/brand/app-mark.svg" alt="" width={48} height={48} className="portal-mark" />
-          <span className="portal-wordmark">TARIKLAB</span>
+        <a className="home-logo" href="/" aria-label="TarikLab">
+          <picture>
+            <source media="(max-width: 560px)" srcSet="/brand/mark-small.svg" />
+            <img src="/brand/mark.svg" alt="" width={27} height={30} />
+          </picture>
         </a>
         <LanguageToggle className="home-lang" />
       </header>

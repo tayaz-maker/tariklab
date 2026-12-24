@@ -112,11 +112,12 @@ test("the picture of every cover comes to life under a hand, and ADDICTED's pupi
   assert.ok(wide > 1.4 && r * wide < iris, `it widens to ${Math.round(r * wide)} of ${Math.round(iris)} pixels`);
 });
 
-test("home and Sources share the cabinet, the letters and the unchanged mark", () => {
+test("home and Sources share the cabinet, the letters and the golden T", () => {
   for (const [name, source] of [["home", portalCss], ["sources", credits]]) assert.match(source, /url\("\/brand\/kitap\/raf\.webp"\)/, name);
   for (const [name, source] of [["home", portal], ["sources", credits]]) {
-    assert.match(source, /\/brand\/app-mark\.svg/, name);
-    assert.match(source, />\s*TARIKLAB\s*</, name);
+    // the T alone: the full cut on a desk, the sturdier one on a phone, and a name for whoever does not see it
+    assert.match(source, /<a class(?:Name)?="(?:home-)?logo" href="\/" aria-label="TarikLab">\s*<picture>\s*<source media="\(max-width: 560px\)" src[sS]et="\/brand\/mark-small\.svg" \/>\s*<img src="\/brand\/mark\.svg" alt=""/, name);
+    assert.doesNotMatch(source, /app-mark|>\s*TARIKLAB\s*</, `${name}: neither the old box nor the word beside it`);
   }
   for (const source of [portalCss, read("public/brand/yazi/yazi.css")]) for (const [, file] of source.matchAll(/url\("(\/brand\/yazi\/[^"]+)"\)/g)) assert.ok(kb(`public${file}`) < 40, file);
   assert.match(credits, /href="\/brand\/yazi\/yazi\.css"/);
@@ -185,7 +186,7 @@ test("a book is taken out first and opened then: by hand, by finger and by keybo
 
 test("the foot of the page is a formal imprint, and Sources is found there", () => {
   const bar = /<header className="home-bar">.*?<\/header>/s.exec(portal)[0], foot = /<footer className="home-foot">.*?<\/footer>/s.exec(portal)[0];
-  assert.match(bar, /portal-wordmark.*TARIKLAB.*<LanguageToggle/s);
+  assert.match(bar, /className="home-logo".*<LanguageToggle/s);
   assert.doesNotMatch(bar, /credits\.html|<nav/, "the bar carries the mark and the languages only");
   assert.match(foot, /© 2026 TarikLab\. Tüm hakları saklıdır\./);
   assert.match(foot, /Oyun Laboratuvarı/);

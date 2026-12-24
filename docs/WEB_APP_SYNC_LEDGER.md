@@ -3124,3 +3124,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **What:** Son Köy Manager (#528), TC SIM: Boardworld (#529), Racon Manager (#530), Çete Savaşları (#532), Apartman (#533), FETRET (#534), ADDICTED v16, TC SIM (#537), the new home page and Sources (#535) and the cleaning of the repository (#527) go live together. Each has its own entry above; every piece was finished and checked on its own branch.
 - **How:** all branches were merged into `yayin/toplu` with their history and sent once, so that ten pieces cost one build at Cloudflare. The pieces touch different games; what they share is this ledger, the asset register, the shelves of the home page and the list of pinned files (now `scripts/pinned-files.json`).
 - Native follow-up: as said in the single entries.
+
+## 2026-12-24 — A new mark: the golden T
+
+- **What:** the T cut from gold, drawn by the owner, takes the place of the T in the green box. It stands free in the bar of the home page and of Sources (30 px on a desk, 20 px on a phone, where a sturdier cut is used) and leads home; the word TARIKLAB beside it is gone there. The browser's tab, the app icons and the manifest show it on black.
+- **Shared pictures:** `public/og.jpg` and the ten of the games carry the free T with the name TARIKLAB in Marcellus.
+- **Where:** `scripts/brand/logo.mjs` holds the drawing once and writes every file of it. The icons that games have of their own are untouched.
+- **Unchanged:** shelves, books, colours, texts, every game and save.
+- **Proof:** `scripts/brand-logo.test.mjs`, `scripts/portal-kitaplar.test.mjs`.
+- Native follow-up: yes (the icon and the mark of the app).
