@@ -8,5 +8,5 @@ import{D as Z,F as _,K as w,T as d}from"./chunk-WVV3KCDY.js";import{Bd as g,Cd a
     ${h&&a.kimde!=="onda"?`<h4>Okulu</h4><div class="aile-sec" role="group" aria-label="Okulu">${Object.keys(u).map(e=>O(`okulu:${o}:${e}`,a.school===e,u[e].name,y(u[e].cost),u[e].not)).join("")}</div>${N(r)?"":'<p class="ph-none">Okullar kapalı. Çanta kapının arkasında, dinleniyor.</p>'}`:""}
     ${v(a,r)&&c>=3.5&&a.kimde!=="onda"?`<h4>Haftada bir</h4><div class="aile-sec" role="group" aria-label="Kurs">${B.filter(e=>c>=e.from-1).map(e=>O(`kurs:${o}:${e.id}`,a.club===e.id,e.name,y(e.cost),e.not,c<e.from?`${e.from} yaşından sonra.`:"")).join("")}</div>`:""}
     ${i.player.love.expecting?`<h4>Bir de</h4>${ee(i,s)}`:""}
-    ${S==="genc"?`<h4>Anahtar</h4><p class="ph-none">Sırayı ${d(g(a))} alır; sen memlekete dönersin, pazar akşamları sen ararsın.</p>${t(`anahtar:${o}`,"Anahtarı ona ver",Y(i,o))}`:""}
+    ${S==="genc"?`<h4>Anahtar</h4><p class="ph-none">Sırayı ${d(g(a))} alır; sen memlekete dönersin, pazar akşamları sen ararsın.</p>${t(`devret:${o}`,"Anahtarı ona ver",Y(i,o))}`:""}
     <h4>Ayda</h4>${s([...W.map(([e,m])=>[e,k(m)]),["Toplam",k(ne)]])}`}function pe(i,t,s,l){let n=Number(s);return t==="kacinci"?(ie=n,""):t==="bakim"?M(i,n,l):t==="okulu"?T(i,n,l):t==="kurs"?E(i,n,l):null}export{ae as a,me as b,pe as c};
