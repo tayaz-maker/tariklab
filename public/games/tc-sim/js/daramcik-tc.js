@@ -11,7 +11,7 @@ import {
   dative,
   elapse,
   isHeld,
-  packAct,
+  packTry,
   packMenu,
   validatePack,
 } from "./daramcik-pack.js?v=10";
@@ -248,12 +248,21 @@ export function daramcikAct(state, id) {
   const minutes = Math.max(0, Math.round(action.minutes || 0));
   if (pk.done.wkMin + minutes >= WEEK)
     return { ok: false, reason: "Bu haftanın saatleri doldu; haftayı değerlendir." };
-  if (!daramcikWeekOpen(state)) {
+  const opens = !daramcikWeekOpen(state);
+  if (opens) {
     state.weekly.used += 1;
     state.weekly.selectedIds.push(WEEK_ID);
   }
   const before = h.now();
-  const message = packAct(pk, h, id);
+  const { message, refused } = packTry(pk, h, id);
+  // Geri çevrilen iş ne saat ne haftalık hak harcar.
+  if (refused) {
+    if (opens) {
+      state.weekly.used -= 1;
+      state.weekly.selectedIds.pop();
+    }
+    return { ok: false, reason: message };
+  }
   pk.done.wkMin += minutes;
   const notes = elapse(pk, h, Math.max(pk.last, before), h.now());
   wholePoints(state);

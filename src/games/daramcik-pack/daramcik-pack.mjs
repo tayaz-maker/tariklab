@@ -660,7 +660,8 @@ export function racesOf(day) {
     };
   });
 }
-const oddsText = (n) => n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ODDS = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const oddsText = (n) => ODDS.format(n);
 export function betHorse(pk, h, race, horse, tier) {
   const m = h.now(),
     card = racesOf(dayOf(m))[race],
@@ -2239,6 +2240,22 @@ export function packMenu(pk, h) {
     });
   }
   return sections;
+}
+
+// Oyuncuya dokunan her şey; bunların hiçbiri olmadan ve paket değişmeden dönen eylem geri çevrilmiştir.
+const TOUCHES = ["pay", "gain", "mood", "health", "energy", "appetite", "hold", "die", "news", "loverHears"];
+
+/**
+ * packAct ile aynı, ama geri çevrilen eylemi ayırır: parası yetmeyen, kapıdan dönen, işi olmayan oyuncu
+ * o işe saat de harcamaz. İş sormak ("is:") cevabı "yok" olsa da sorulmuştur; saati gider.
+ */
+export function packTry(pk, h, id, before = JSON.stringify(pk)) {
+  let touched = false;
+  const host = { ...h };
+  for (const k of TOUCHES)
+    if (h[k]) host[k] = (...x) => ((touched = true), h[k](...x));
+  const message = packAct(pk, host, id);
+  return { message, refused: !touched && !/^(is:|bekle$)/.test(id) && JSON.stringify(pk) === before };
 }
 
 /** Bir menü eylemini uygular ve oyuncuya gösterilecek metni döndürür. */

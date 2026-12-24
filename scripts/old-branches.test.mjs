@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { QUIET_DAYS, reasonToKeep } from "./old-branches.mjs";
+import { QUIET_DAYS, reasonToKeep, partOfMain } from "./old-branches.mjs";
 
 const now = Date.parse("2026-12-24T12:00:00Z"), old = "2026-12-01T00:00:00Z", fresh = "2026-12-23T18:00:00Z";
 const branch = (name, sha = "aaa", more = {}) => ({ name, sha, protected: false, ...more });
@@ -37,4 +37,13 @@ test("only a person can start it", () => {
   assert.match(flow, /^"on":\n {2}workflow_dispatch:/m);
   assert.doesNotMatch(flow, /^ {2}(?:push|pull_request|pull_request_target|schedule|workflow_run|repository_dispatch|issue_comment)\b/m);
   assert.match(flow, /permissions:\n {2}contents: write\n {2}pull-requests: read\n/);
+});
+
+test("a branch with a history of its own is not part of main, and does not stop the tidying", async () => {
+  const says = (status, text) => async () => { throw Object.assign(new Error(`compare: ${status} ${text}`), { status }); };
+  assert.equal(await partOfMain("a", async () => ({ ahead_by: 0 })), true);
+  assert.equal(await partOfMain("a", async () => ({ ahead_by: 3 })), false);
+  assert.equal(await partOfMain("a", says(404, "No common ancestor between main and a.")), false);
+  await assert.rejects(partOfMain("a", says(404, "Not Found")));
+  await assert.rejects(partOfMain("a", says(500, "Server Error")));
 });
