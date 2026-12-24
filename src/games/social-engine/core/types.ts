@@ -566,7 +566,7 @@ export type Player = {
  *  last night, and on which day each thing was last asked about. */
 export type Cal = { y: number; oruc: number; ate: number; tuttu: number; seker: number; bilet: number; f: Record<string, number> };
 /** What a year is meant for, how things stood when it began, and what became of the years before it. */
-export type YearBook = { y: number; since: number; aims: string[]; from: Record<string, number>; past: { y: number; aims: [string, boolean][]; from: number; to: number }[] };
+export type YearBook = { y: number; since: number; aims: string[]; from: Record<string, number>; past: { y: number; aims: [string, boolean][]; from: number; to: number }[]; /** It has been answered for. */ closed?: boolean };
 /** What the body has, and what is done about it. `ills`: how far each has gone (0–3), whether it has a name and is taken care of, and the last
  *  visit; `teeth` out of a hundred; `talk`: the Thursdays on the third floor; `floor`: what they have left under one's spirits; `check`: the last
  *  look from head to foot; `next`: when it may have something to say again; `legs` and `night`: what age leaves of a step and of a sleep. */

@@ -3,6 +3,7 @@
 // people gather), and small sounds for things that happen (steps, doors, coins, a gull, the
 // ferry's horn, a siren, a saz in the square, a beat behind the pavyon's door).
 import type { World } from "../core/types.ts";
+import { stillAt } from "../core/season.ts";
 import { hm, minuteOf, todOf } from "../core/time.ts";
 import { ferryAt } from "../sim/ferry.ts";
 import { tramCar, tramRuns } from "../sim/tram.ts";
@@ -47,6 +48,7 @@ export function createAudio() {
     lastBeat = 0,
     lastCricket = 0,
     lastFerry = -1,
+    hushed = false,
     lastStop = -1,
     lastBell = 0,
     lastHeld: string | null = null,
@@ -450,6 +452,11 @@ export function createAudio() {
     siren: () => {
       for (let i = 0; i < 4; i++) tone(i % 2 ? 620 : 820, 0.42, 0.06, "square", 1, i * 0.42);
     },
+    /** One long note over the whole city, once a year. */
+    wail: () => {
+      tone(292, 5.5, 0.05, "sawtooth", 1.32);
+      tone(294.6, 5.5, 0.04, "sawtooth", 1.32);
+    },
     /** Something to read. */
     note: () => tone(880, 0.06, 0.025, "sine"),
     good: () => {
@@ -499,6 +506,10 @@ export function createAudio() {
       }
     }
 
+    if (playing && stillAt(m) !== hushed) {
+      hushed = !hushed;
+      if (hushed) ui.wail();
+    }
     // the ferry sounds its horn as it comes alongside
     const fer = ferryAt(tod % 1440).phase;
     if (fer !== lastFerry) {

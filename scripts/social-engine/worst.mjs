@@ -79,6 +79,9 @@ export const LIVES = {
     p.crew.log = Array.from({ length: 30 }, (_, i) => ({ m: m - i * 700, text: `Değirmenaltı: ${long(1)}` }));
     for (const t of Object.keys(w.turf)) w.turf[t] = { who: "sen", grip: 100 };
     p.love = { ...p.love, who: "songul", stage: 4, huzur: 100, kids: kids.map(({ ago, ...k }) => ({ ...k, born: m - ago, f: { gun: 0, hasta: m + 9000 } })), exes: ["selin", "meltem"], nafaka: 1234567.89, expecting: m + 9000, es: { pay: 1234567, purse: 1234567.89, joint: true, secret: "borc", hints: 2, next: 1e9, f: {} }, plan: null };
+    // a year meant for the two longest things there are, and a dozen before it
+    p.yil = { y: 2017, since: 0, aims: ["komsu", "para"], from: { para: 1234567.89, komsu: 0 }, past: Array.from({ length: 12 }, (_, i) => ({ y: 2005 + i, aims: [["komsu", i % 2 === 0], ["beden", true]], from: 0, to: 1 })) };
+    p.cal = { y: 2017, oruc: 2, ate: 0, tuttu: 29, seker: 1, bilet: 4, f: {} };
     // every paper there is on the table, two of them red and one with a seal on it; a card at its end, a nest, a gold day, a coin
     p.bills = {
       el: 999, su: 99, due: ["el", "su", "net", "el"].map((k, i) => ({ k, sum: 1234567.89, m: m - 90000, by: m + 900 * (i - 1), ...(i < 2 ? { late: true } : {}) })), cut: { el: m }, auto: false, net: "hizli", soz: m + 900000,
@@ -142,6 +145,8 @@ export const LIVES = {
     p.elden.items = [];
     p.cars = [];
     p.inv = {};
+    delete p.yil;
+    delete p.cal;
     p.bills = { el: 0, su: 0, due: [], cut: { el: 0, su: 0, net: 0 }, auto: true, net: "", soz: 0, uye: {}, gun: null, f: {} };
     Object.assign(p.fin, { card: null, bes: null, sicil: 0 });
     delete p.fin.coin;

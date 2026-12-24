@@ -347,7 +347,7 @@ export const CRIER: Record<string, string> = {
   genclik: "Bayraklar asıldı; sahilde koşu için numara dağıtılıyor. Altı ile dokuz karıştı.",
   zafer: "Bayraklar asıldı. Bando iskelede iki kere çaldı: ikincisi Kaptan kaçırdığı için.",
   cumhuriyet: "Bütün pencerelerde bayrak. Bakkal fenerleri kapıya dizdi, pillerini tek tek denedi.",
-  anma: "Saat dokuzu beş geçe siren çaldı. Sokak bir dakika durdu, vapur da.",
+  anma: "Bu sabah dokuzu beş geçe siren çaldı. Sokak durdu; yalnız martılar duymadı.",
   senlik: "Çarşı Sokağı trafiğe kapandı: şenlik var. Hoparlörden \"ses deneme\" duyuluyor.",
   hidir: "Bu akşam Hıdırellez. Gül ağacının altında kâğıt ile kalem bırakılmış; kalem ipe bağlı.",
   asure: "Mahallede aşure kazanları kuruldu. Kâseler sahiplerini bir hafta arayacak.",

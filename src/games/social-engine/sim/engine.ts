@@ -6,8 +6,9 @@ import { billsMinute } from "./bills.ts";
 import { cardMinute } from "./card.ts";
 import { nestMinute } from "./nest.ts";
 import { daysMinute } from "./days.ts";
+import { layStreet } from "../world/fairs.ts";
 import { openingMinute } from "./opening.ts";
-import { isWinter } from "../core/season.ts";
+import { isWinter, stillAt } from "../core/season.ts";
 import type { World } from "../core/types.ts";
 import { TPM, minuteOf, todOf, dayOf, hm } from "../core/time.ts";
 import { hash, hashStr, rnd, rint } from "../core/rng.ts";
@@ -66,14 +67,16 @@ export function step(w: World): void {
   w.tick++;
   furnish(w);
   fitShop(w);
-  playerTick(w);
-  const afoot = walkers(w);
+  layStreet(w);
+  const still = stillAt(minuteOf(w));
+  if (!still) playerTick(w);
+  const afoot = still ? [] : walkers(w);
   if (afoot.length) {
     const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w)),
       winter = isWinter(minuteOf(w));
     for (const n of afoot) npcTick(w, n, rain, winter);
   }
-  for (const c of w.cats) catTick(c);
+  if (!still) for (const c of w.cats) catTick(c);
   if (w.player.house.folk?.length) folkTick(w);
   if (w.player.house.sokak || w.player.house.yan) kidTick(w);
   if (w.tick % TPM === 0) minute(w);

@@ -132,6 +132,8 @@ export const isHoliday = (day: number): boolean => {
   const { mo, d } = dateOf(day * DAY);
   return festsOn(day).some((q) => q === "bayram" || q === "cocuk" || q === "genclik" || q === "zafer" || q === "cumhuriyet") || (mo === 1 && d === 1) || (mo === 5 && d === 1) || (mo === 7 && d === 15);
 };
+/** Five past nine on the tenth of November: for two minutes nobody in the street takes a step. */
+export const stillAt = (m: number): boolean => (m % DAY === 545 || m % DAY === 546) && dateOf(m).mo === 11 && dateOf(m).d === 10;
 /** When the sun goes down on Istanbul, in minutes past midnight, give or take a few: a table waits for it a month in the year. */
 export function sunset(day: number): number {
   const { mo, d } = dateOf(day * DAY),

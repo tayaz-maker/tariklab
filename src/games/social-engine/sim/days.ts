@@ -8,7 +8,7 @@ import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { level } from "../core/prices.ts";
 import { ablative, accusative, dative, genitive, locative } from "../core/suffix.ts";
-import { applesOn, dawn, feastFrom, feastOn, festsOn, muharremOn, ramadanOn, sunset } from "../core/season.ts";
+import { applesOn, dawn, feastFrom, feastOn, festsOn, muharremOn, ramadanOn, stillAt, sunset } from "../core/season.ts";
 import { AIMS, AIM_ASK, AIM_MORE, CRIER, DAYS, TICKET, type Day } from "../world/days.ts";
 import { ageOf, onPayroll, type View, type WayOut } from "./career.ts";
 import { ageOf as kidAge, kidLook, kidsOf, nameOfKid } from "./child.ts";
@@ -20,6 +20,9 @@ import { watch } from "./routine.ts";
 import { chanceOf } from "./story.ts";
 import { bump } from "./stats.ts";
 import { hold } from "./vice.ts";
+import { callOver, isRaining } from "./npc.ts";
+import { outAt } from "../world/fairs.ts";
+import { SPOTS } from "../world/map.ts";
 
 const clamp = (v: number, a = 0, b = 100): number => Math.max(a, Math.min(b, v));
 const by = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
@@ -117,15 +120,18 @@ function dueAt(w: World, m: number): Due | null {
   if (day < 3) return null; // the first days have enough in them
   if (mo === 12 && d >= 18 && d <= 27 && between(hm(11), hm(19)) && fresh("bilet")) return { id: "bilet" };
   if (mo === 12 && d === 31 && between(hm(20), hm(23, 10)) && fresh("yilbasi")) return { id: "yilbasi" };
-  if (p.yil && mo === 12 && d === 31 && between(hm(10), hm(19)) && p.yil.y === dateOf(m).y && fresh("hesap")) return { id: "hesap" };
+  if (p.yil && mo === 12 && d === 31 && between(hm(10), hm(19)) && p.yil.y === dateOf(m).y && !p.yil.closed) return { id: "hesap" };
   if (mo === 1 && d >= 2 && d <= 15 && between(hm(9, 30), hm(20)) && p.yil?.y !== dateOf(m).y) return { id: "hedef" };
-  if (fastOf(w, day + 1)?.n === 1 && between(hm(17), hm(22)) && fresh("oruc")) return { id: p.bio.faith === "alevi" ? "muharrem" : "oruc" };
+  if (fastOf(w, day + 1)?.n === 1 && between(hm(17), hm(22))) {
+    const id = p.bio.faith === "alevi" ? "muharrem" : "oruc";
+    if (fresh(id)) return { id };
+  }
   if (r) {
     const down = sunset(day);
     if (r.n === Math.round(r.of / 2) && between(down - 45, down - 5) && fresh("sofra")) return { id: "sofra" };
     if (r.n === r.of - 5 && between(hm(11), hm(17)) && fresh("fitre")) return { id: "fitre" };
     if (r.n === r.of - 2 && between(hm(17), hm(21)) && fresh("davul")) return { id: "davul" };
-    if (r.n > 2 && r.n < r.of && hash(w.seed, day, 8107) < 0.15 && between(down - 55, down - 10) && fresh("iftar", 5)) {
+    if (r.n > 2 && r.n < r.of && hash(w.seed, day, 8107) < 0.22 && between(down - 55, down - 10) && fresh("iftar", 4)) {
       const n = hostOf(w, day);
       if (n) return { id: "iftar", who: n.id };
     }
@@ -180,12 +186,13 @@ function tell(w: World, id: string, m: number, who = ""): Day | undefined {
         case "hatirli": return c.f[`d:${who}`] > dayOf(m) - 400;
       }
     },
-    all = (DAYS[id] ?? []).filter(fits),
-    rest = all.length > 1 ? all.filter((q) => all.indexOf(q) !== c.f[`~${id}`] - 1) : all,
+    list = DAYS[id] ?? [],
+    all = list.filter(fits),
+    rest = all.length > 1 ? all.filter((q) => list.indexOf(q) !== c.f[`~${id}`] - 1) : all,
     own = rest.filter((q) => q.if).sort((a, b) => ORDER.indexOf(a.if!) - ORDER.indexOf(b.if!)),
     r = hash(w.seed, dayOf(m), 8111),
     one = own.length && (r < 0.7 || own.length === rest.length) ? own[0] : rest.filter((q) => !q.if)[Math.floor(hash(w.seed, dayOf(m), 8117) * rest.filter((q) => !q.if).length)];
-  if (one) c.f[`~${id}`] = all.indexOf(one) + 1;
+  if (one) c.f[`~${id}`] = list.indexOf(one) + 1;
   return one;
 }
 const ORDER = ["cocuklu", "evli", "dostlu", "sekerli", "oructutmaz", "hatirli", "eski", "yalniz"];
@@ -224,7 +231,7 @@ export function dayView(w: World): View | null {
     m = at.m,
     [vid, who = ""] = (at.what ?? "").split(":");
   if (at.id === "hedef") return aimView(w);
-  if (at.id === "hesap") return { k: "takvim", title: `${dateOf(m).y} bitiyor`, who: faceOf(w, "hesap", "", undefined, m), text: account(w, m).text, ways: [{ id: "0", label: "Defteri kapat" }] };
+  if (at.id === "hesap") return { k: "takvim", title: `${dateOf(m).y} bitiyor`, who: faceOf(w, "hesap", "", undefined, m), text: account(w, m), ways: [{ id: "0", label: "Defteri kapat" }] };
   const d = (DAYS[at.id] ?? []).find((q) => q.id === vid);
   if (!d) return null;
   const have = p.money + p.fin.bank,
@@ -241,7 +248,7 @@ export function dayAct(w: World, id: string, ok: boolean): string {
     [vid, who = ""] = (at.what ?? "").split(":");
   if (at.id === "hedef") return aimAct(w, id);
   p.career.at = null;
-  if (at.id === "hesap") return closeYear(w, m);
+  if (at.id === "hesap") return closeYear(w);
   const d = (DAYS[at.id] ?? []).find((q) => q.id === vid)!,
     way = d.ways[Number(id)],
     c = calOf(w),
@@ -367,8 +374,18 @@ export function aimLine(w: World, id: string): [string, string] {
   const [a, b] = aimAt(w, id);
   return [AIMS[id].name, id === "temiz" ? (a >= b ? "şimdilik temiz" : "olmadı") : id === "para" ? `${tl(Math.round(a))} / ${tl(b)}` : id === "hic" ? "yolunda" : b > 1 ? `${Math.min(a, b)} / ${b}` : a >= b ? "tamam" : "daha değil"];
 }
+/** A year goes into the book of years, whether anybody sat down over it or not. */
+function shelve(w: World): [string, boolean][] {
+  const b = w.player.yil!,
+    aims = b.aims.map((q): [string, boolean] => [q, reached(w, q)]);
+  b.past.push({ y: b.y, aims, from: r2(b.from.para), to: r2(netWorth(w)) });
+  if (b.past.length > 12) b.past.shift();
+  b.closed = true;
+  return aims;
+}
 function openYear(w: World, y: number): YearBook {
   const p = w.player;
+  if (p.yil && !p.yil.closed) shelve(w);
   return (p.yil = { y, since: minuteOf(w), aims: [], from: stand(w), past: p.yil?.past ?? [] });
 }
 function aimView(w: World): View {
@@ -395,7 +412,7 @@ function aimAct(w: World, id: string): string {
   return AIM_MORE.replace("{ad}", AIMS[id].name);
 }
 /** The year as it was, in a few lines, with what one had wanted of it. */
-function account(w: World, m: number): { text: string; aims: [string, boolean][] } {
+function account(w: World, m: number): string {
   const p = w.player,
     b = p.yil!,
     s = stand(w),
@@ -411,25 +428,22 @@ function account(w: World, m: number): { text: string; aims: [string, boolean][]
   if (more("kira")) lines.push(`Kira ${more("kira")} kere gitti, bir kere bile geri dönmedi.`);
   if (more("temiz")) lines.push(`Karakola ${more("temiz")} kere uğradın; çay demliydi.`);
   for (const [q, ok] of aims) lines.push(ok ? AIMS[q].ok : AIMS[q].no);
-  return { text: lines.filter(Boolean).join(" "), aims };
+  return lines.filter(Boolean).join(" ");
 }
-function closeYear(w: World, m: number): string {
+function closeYear(w: World): string {
   const p = w.player,
-    b = p.yil!,
-    { aims } = account(w, m),
+    aims = shelve(w),
     won = aims.filter(([q, ok]) => ok && q !== "hic").length;
-  b.past.push({ y: b.y, aims, from: r2(b.from.para), to: r2(netWorth(w)) });
-  if (b.past.length > 12) b.past.shift();
   bump(p, "moral", won * 8 - (aims.length - won) * 2);
   bump(p, "itibar", won * 1.5);
   if (won) p.done.hedef = (p.done.hedef ?? 0) + won;
   return won === aims.length && won ? "Defteri kapattın. Kapağı ilk defa kendiliğinden kapandı." : won ? "Defteri kapattın. Yarısı tamam; öbür yarısı da niyetti." : "Defteri kapattın. Yeni yılda yenisini alırsın; eskisi çok yük taşıdı.";
 }
 /** What stands in the notebook about this year and the ones before it. */
-export function yearLines(w: World): { now: [string, string][]; past: [string, string][] } | null {
+export function yearLines(w: World): { now: [string, string, boolean][]; past: [string, string][] } | null {
   const b = w.player.yil;
   if (!b) return null;
-  return { now: b.aims.map((q) => aimLine(w, q)), past: [...b.past].reverse().map((q): [string, string] => [String(q.y), q.aims.length ? q.aims.map(([a, ok]) => `${AIMS[a].name}: ${ok ? "tuttu" : "olmadı"}`).join(", ") : "hedefsiz geçti"]) };
+  return { now: b.aims.map((q) => [...aimLine(w, q), q !== "temiz" && q !== "hic" && reached(w, q)]), past: [...b.past].reverse().map((q): [string, string] => [String(q.y), q.aims.length ? q.aims.map(([a, ok]) => `${AIMS[a].name}: ${ok ? "tuttu" : "olmadı"}`).join(", ") : "hedefsiz geçti"]) };
 }
 
 // ---- what is coming -----------------------------------------------------------------------------------------------------------------------------------------------
@@ -453,9 +467,49 @@ export function dayDates(w: World, days: number): { id: string; m: number; title
   return out;
 }
 
+// ---- who comes to it ---------------------------------------------------------------------------------------------------------------------------------------
+/** A few at a time sit down at the table, look at the stage, stop at a stall or fall in behind the band, for as long as there is something to it. */
+function gather(w: World, m: number): void {
+  const o = outAt(m);
+  if (!o.mid && !o.walk) {
+    // it has all been taken in again: whoever still sits there gets up
+    for (const n of w.npcs) if (n.act.spot && SEATS.has(SPOTS[n.act.spot]?.t)) n.act.until = Math.min(n.act.until, m);
+    return;
+  }
+  const tod = todOf(m),
+    day = dayOf(m),
+    down = sunset(day),
+    call = (spot: string, act: string, most: number, until: number): void => {
+      const left = until - tod;
+      if (left < 10 || most <= 0 || isRaining(w, m)) return;
+      let come = 0;
+      for (const n of [...w.npcs].sort((a, b) => hash(day, hashStr(a.id), 8121) - hash(day, hashStr(b.id), 8121))) {
+        // nobody leaves one place at the table for another
+        if (come >= most || (n.act.spot && SEATS.has(SPOTS[n.act.spot]?.t)) || (n.goal?.spot && SEATS.has(SPOTS[n.goal.spot]?.t))) continue;
+        if ((n.hidden && n.hidden !== n.home) || (n.flu ?? 0) > m || (n.hurt ?? 0) > m) continue;
+        if (callOver(w, n, spot, act, Math.min(left, 45 + Math.floor(hash(day, hashStr(n.id), 8123) * 50)))) come++;
+      }
+    };
+  if (o.walk) call("alay", "watch", 4, hm(20, 50));
+  else if (o.mid === "sahne") {
+    if (tod < hm(12, 30) || (tod >= hm(14) && tod < hm(15, 50))) call("masa", "sit", 2, tod < hm(13) ? hm(12, 40) : hm(16));
+  } else if (o.fair) {
+    call("masa", "tea", tod >= hm(11) ? 1 : 0, hm(23));
+    call("karsi", "tea", tod >= hm(11) && tod % 20 === 0 ? 1 : 0, hm(23));
+    call("fuar", "browse", tod < hm(20, 30) ? 1 : 0, hm(21));
+  } else if (tod >= down - 45 && tod < down + 25) {
+    // everybody wants to be sitting when the sun goes, and nobody is seen looking at the clock
+    call("masa", "sit", 2, down + 75);
+    call("karsi", "sit", 2, down + 75);
+  }
+  if (o.mid === "masa" && !o.fair && tod >= down && tod < down + 10) for (const n of w.npcs) if (n.act.spot && SEATS.has(SPOTS[n.act.spot]?.t)) n.hunger = Math.min(n.hunger, 8);
+}
+const SEATS = new Set(["masa", "karsi", "fuar", "alay"]);
+
 // ---- once a minute --------------------------------------------------------------------------------------------------------------------------------------------------
 export function daysMinute(w: World, m: number): void {
   const tod = todOf(m);
+  if (tod === hm(9, 5) && stillAt(m) && !w.paper && !w.player.sleepUntil) w.toast = { text: "Dokuzu beş geçiyor. Sokak durdu.", tick: w.tick };
   if (tod % 10) return;
   const p = w.player,
     day = dayOf(m),
@@ -472,6 +526,7 @@ export function daysMinute(w: World, m: number): void {
   if (mo === 1 && d === 1 && tod === 0 && !w.paper && !p.sleepUntil) w.toast = { text: `Mutlu yıllar. ${y}.`, tick: w.tick };
   // whoever was not there for the first days of the year still has a year, with nothing written in it
   if (p.yil?.y !== y && (mo !== 1 || d > 15) && day > 0) openYear(w, y);
+  if (!w.paper) gather(w, m);
   if (busy(w)) return;
   const q = dueAt(w, m);
   if (!q) return;

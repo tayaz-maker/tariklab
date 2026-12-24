@@ -404,6 +404,9 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .perk.got small, .perk.got em { color: #c8fbf6; }
 .perk.locked { opacity: 0.68; cursor: default; }
 .row.story { display: grid; grid-template-columns: 180px 1fr; gap: 10px; align-items: baseline; }
+.row.yil { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; background: var(--hole); padding: 9px 12px; }
+.row.yil span { color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+.row.yil.good span { color: var(--cyan); }
 .row.story em { font-style: normal; font-weight: 800; color: var(--cyan); margin-right: 4px; }
 .epi { font-size: 14.5px; margin: 6px 0; }
 .epi b { color: var(--gold); margin-right: 6px; }
