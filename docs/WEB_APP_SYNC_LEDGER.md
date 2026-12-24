@@ -2908,3 +2908,15 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** rules, balance, texts, saves and slots of every game; picture quality.
 - **Proof:** `scripts/kart-hazirligi.test.mjs`, `scripts/hanedanian-map.test.mjs` (ten names; fingerprints of four countries taken before the change), the map check above in Chromium.
 - Native follow-up: yes for games with a standalone build (same files).
+
+## 2026-12-24 — Home page and Sources: ten doors in one hall, and every game opens through its own
+
+- **Home page:** a dark hall in walnut and brass with ten lit doors, one for every game that can be played. Each door shows what its game is about: a relief of Anatolia behind FETRET's iron gate, the ten provinces behind HANEDANIAN's double doors, the ministry of TC SIM, the lift of Apartman Yöneticisi, the wire of ADDICTED's block. Under the hall every game has its door again with its name, one sentence, languages and what a session asks for. The mark and wordmark in the bar are the same as before.
+- **Openings:** a press opens the door of that game before its address loads: gates swing, a lift closes, a shutter goes up, a drawbridge comes down. The game is fetched while the door moves, so the way in is not longer than before. Another press, Escape or the back button cuts it short; whoever asked their device for less motion gets a plain change of page.
+- **Sources (`/credits.html`):** the same hall, bar and typefaces, one row per game with its door, headings beside the text instead of over it, Turkish, English and Polish as before.
+- **Pictures:** made for this site from code (`scripts/kapak-studyo`, Blender's Cycles); no game's own art, no stock picture and no picture service. A068 in the register. The share pictures are laid over the same hall (A013).
+- **First sight:** the page is written by the server, so the hall and the words are there before any script. It used to be empty until the script had run. The script every page loads fell from 465 to 332 KB (109 instead of 152 KB on the wire), its styles by 17 KB on the wire: Çete Savaşları keeps its own words and styles, and the bridge of the builder this site was once started with is gone.
+- **Offline:** an address the device never opened now shows the empty shell of the site and lets the app draw it, not the home page's own markup under another address.
+- **Unchanged:** every game, its saves, slots and addresses; the logo; the language choice.
+- **Proof:** `scripts/portal-kapilar.test.mjs` (every live game has its door in both sizes, weights, openings where the picture shows them, words in three languages), `scripts/root-offline-navigation.test.mjs`, `scripts/tc-sim-ev.test.mjs`; the ten openings played on a phone and a desktop, in Chromium and in Safari's engine.
+- Native follow-up: no (the site only).
