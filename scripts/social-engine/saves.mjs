@@ -141,6 +141,13 @@ export async function saveChecks(browser, base, out) {
     assert.equal(await page.isDisabled('[data-load="3"]'), true);
     await page.screenshot({ path: join(out, "saves-torn.png") });
     await page.tap("#panel .x"); // the street stands still behind an open page
+    // a life from before school and the army is asked one thing, once, and then goes on
+    await page.waitForSelector('#panel [data-sex="e"]', { timeout: 15000 });
+    await page.screenshot({ path: join(out, "saves-asked.png") });
+    assert.deepEqual(await se(audit), []);
+    await page.tap('#panel [data-sex="e"]');
+    await page.waitForSelector("#panel", { state: "hidden" });
+    assert.equal(await se(() => window.__se.world().player.bio.sex), "e");
     await nextHour(se);
     assert.deepEqual(errs, []);
     await ctx.close();

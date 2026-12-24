@@ -4,6 +4,8 @@ import { emptyTalk } from "./gossip.ts";
 import { emptyElden } from "./trade.ts";
 import { emptyRoutine } from "./routine.ts";
 import { emptyCareer } from "./career.ts";
+import { schoolingOf } from "./school.ts";
+import { emptyService } from "./service.ts";
 import { giveAims } from "./aims.ts";
 import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
@@ -70,6 +72,8 @@ export function bringForward(w: World): World {
   p.elden ??= emptyElden();
   p.routine ??= emptyRoutine();
   p.career ??= emptyCareer(); // out of work, with nothing paid in
+  p.school ??= schoolingOf(p.bio.origin); // what they came with
+  p.service ??= emptyService(); // nobody is called before they have said whether they are a man or a woman (ui/app.ts)
   w.turf ??= turfAtStart();
   w.rivals ??= rivalsAtStart();
   w.talk ??= emptyTalk();

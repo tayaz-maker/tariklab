@@ -4,7 +4,7 @@ import type { World } from "../core/types.ts";
 import { clockText, dateText, dayOf, minuteOf } from "../core/time.ts";
 import { count, tl } from "../core/money.ts";
 import { ATTR_LABELS } from "../sim/rpg.ts";
-import { PENSION, ageOf, apply, askBooks, askDole, bossOf, entryRung, insured, lacks, mateOf, momentAct, momentView, nextShift, resign, retire, rungOf, severance, takeLeave, tellOn, terms, vacancies, withdraw, type WayOut } from "../sim/career.ts";
+import { PENSION, ageOf, apply, askBooks, askDole, bossOf, entryRung, insured, lacks, mateOf, momentAct, momentView, nextShift, pensionAge, resign, retire, rungOf, severance, takeLeave, tellOn, terms, vacancies, withdraw, type WayOut } from "../sim/career.ts";
 import { WAYS, postOf, type Post } from "../world/jobs.ts";
 import { whenWord } from "../sim/agenda.ts";
 import { faceLook, portrait } from "../render/folk.ts";
@@ -70,11 +70,11 @@ export function jobPage(w: World, act: Act, rows: (r: [string, string][]) => str
     j = c.job,
     m = minuteOf(w),
     paid: [string, string][] = [["Sigorta günü", `${count(c.days)}${c.days >= PENSION.days ? "" : ` / ${count(PENSION.days)}`}`], ["Sigorta", insured(p) ? "ilacın ve hastanen karşılanıyor" : "yok"], ...Object.entries(c.exp).filter(([, v]) => v >= 1).map(([k, v]): [string, string] => [`${WAYS[k as Post["way"]]} deneyimi`, `${count(Math.floor(v))} hafta`])],
-    old = `${c.days >= PENSION.days * 0.8 || ageOf(w) >= PENSION.age ? act("emekli", "Emekli ol", c.pension ? "emeklisin" : c.days < PENSION.days ? `${count(PENSION.days - c.days)} gün eksik` : ageOf(w) < PENSION.age ? `${PENSION.age} yaşında olabilirsin` : "") : ""}`;
+    old = `${c.days >= PENSION.days * 0.8 || ageOf(w) >= pensionAge(p) ? act("emekli", "Emekli ol", c.pension ? "emeklisin" : c.days < PENSION.days ? `${count(PENSION.days - c.days)} gün eksik` : ageOf(w) < pensionAge(p) ? `${pensionAge(p)} yaşında olabilirsin` : "") : ""}`;
   if (!j)
     return `<p class="ph-none">${c.pension ? `Emeklisin; ayda ${tl(c.pension)} yatıyor.` : "Kadrolu bir işin yok. Kadrolu iş her ayın beşinde maaş, sigorta günü ve bankada itibar demek."}</p>
       ${c.dole ? rows([["İşsizlik ödeneği", `${tl(c.dole.pay)}/ay · ${dateText(c.dole.until, false)} gününe dek`]]) : c.f.issiz > m ? act("odenek", "İşsizlik ödeneğine başvur", "", "go") : ""}
-      ${rows(paid)}${old}${c.past.length ? `<h4>Eski işlerin</h4>${rows([...c.past].reverse().map((q): [string, string] => [postOf(q.post).name, `${postOf(q.post).rungs[q.rung].title} · ${{ istifa: "istifa", kovuldu: "kovuldun", cikarildi: "çıkarıldın", deneme: "denemede ayrıldın", emekli: "emekli" }[q.why] ?? ""}`]))}` : ""}`;
+      ${rows(paid)}${old}${c.past.length ? `<h4>Eski işlerin</h4>${rows([...c.past].reverse().map((q): [string, string] => [postOf(q.post).name, `${postOf(q.post).rungs[q.rung].title} · ${{ istifa: "istifa", kovuldu: "kovuldun", cikarildi: "çıkarıldın", deneme: "denemede ayrıldın", emekli: "emekli", asker: "askere gittin" }[q.why] ?? ""}`]))}` : ""}`;
   const post = postOf(j.post),
     up = post.rungs[j.rung + 1],
     why = up && lacks(w, post, j.rung + 1),

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { SIZES, audit } from "./phone.mjs";
 
-const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "ajanda"];
+const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "ajanda", "okul"];
 
 /** A life past its first morning, in a page of its own. */
 export async function life(ctx, base, touch) {

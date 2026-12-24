@@ -17,7 +17,9 @@ import { bump, inch, unwind } from "./stats.ts";
 import { earn } from "./finance.ts";
 import { hold } from "./vice.ts";
 import { train, wageRate } from "./rpg.ts";
-import { apply, atWorkAt } from "./career.ts";
+import { apply, engaged } from "./career.ts";
+import { groupStudy } from "./school.ts";
+import { office } from "./service.ts";
 import { callOver, isRaining, moving, say, visible, visitHome } from "./npc.ts";
 import { VISIT_AT, atHome, welcome } from "./house.ts";
 import { LANDLORD, talkStart } from "./player.ts";
@@ -32,6 +34,7 @@ export const PLAN = { price: 25, days: 30 };
 export const OFFICES: Record<string, { name: string; pic: string }> = {
   gsm: { name: "Daram Cell", pic: "telefon" }, banka: { name: "Daramcık Bankası", pic: "atm" }, is: { name: "İş Kapısı", pic: "is" }, galeri: { name: "Yokuş Oto Galeri", pic: "arac" },
   kiralik: { name: "Rasim · Kiralık Scooter", pic: "arac" }, karakol: { name: "Polis Merkezi", pic: "polis" }, kurs: { name: "Selvili Sürücü Kursu", pic: "arac" }, alici: { name: "0532 ··· 41 17", pic: "kisi" },
+  okul: { name: "Öğrenci İşleri", pic: "defter" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
   gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
 };
 const KEEP = 60;
@@ -236,6 +239,14 @@ export function answer(w: World, id: number, optId: string): string {
     like(w, q.from, -5);
     bump(p, "moral", -2);
     return "Görüldü yazdı, cevap yazmadı.";
+  }
+  if (q.kind === "celp") {
+    close();
+    return office(w, optId);
+  }
+  if (q.kind === "calisma") {
+    close();
+    return groupStudy(w, q.from, optId === "gel");
   }
   if (q.kind === "isteklif") {
     close();
@@ -607,7 +618,8 @@ export function makeGig(w: World, m: number, kind: string, from = ""): Gig | nul
 export function canDo(w: World, g: Gig): string | null {
   const p = w.player;
   if (p.phone.gig) return "elinde bir iş var";
-  if (g.kind === "vardiya" && (atWorkAt(w, g.start!) || atWorkAt(w, g.start! + g.mins))) return "o saatte kendi işin var";
+  const other = g.kind === "vardiya" ? engaged(w, g.start!, g.start! + g.mins) : "";
+  if (other) return `o saatte ${other}`;
   const cars = p.cars.filter((c) => !c.towed);
   if (g.need === "teker" && !cars.length) return "scooter, motor ya da araba gerek";
   if (g.need === "araba" && !cars.some((c) => c.k === "araba" || c.k === "panelvan")) return "araba ya da panelvan gerek";
@@ -752,7 +764,7 @@ export function phoneMinute(w: World, m: number): void {
     text(w, OFFICES[g.from] ? g.from : who(w, g.from) ? g.from : "is", g.kind === "vardiya" ? "Gelmedin, yerine başkasını aldık." : g.kind === "gece" ? "Geç kaldın. Bir daha arama." : "Süre doldu, sipariş iptal. Puanına işlendi.");
   }
   carrying(w);
-  if (p.held === "cezaevi" || p.held === "tutuklu" || p.held === "nezaret" || p.held === "hastane") return;
+  if (p.held === "cezaevi" || p.held === "tutuklu" || p.held === "nezaret" || p.held === "hastane" || p.held === "asker") return;
   // ---- dates in the calendar ----
   if (m === ph.plan) text(w, "gsm", `Paketiniz bitti. ${tl(PLAN.price)} ile 30 gün konuş, yaz, mahalleden kopma.`, { kind: "paket", opts: [{ id: "yenile", label: `Yenile · ${tl(PLAN.price)}` }], until: m + 20 * DAY });
   if (tod === hm(18, 30) && p.home.rent && p.rent.due - m > DAY && p.rent.due - m <= DAY + 120) text(w, LANDLORD, `Evladım yarın kira günü, hatırlatayım dedim. ${tl(p.home.rent)}. Elden de olur EFT de olur`);

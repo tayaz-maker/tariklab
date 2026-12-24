@@ -737,6 +737,7 @@ body[data-touch] .dash span { width: 56px; }
 .gun i { flex: 1 1 0; min-width: 0; display: grid; place-items: center; overflow: hidden; font: 800 12px var(--sans); font-style: normal; color: #0d0718; }
 .gun .g-uyku { background: #4a3f96; color: #dcd4ff; }
 .gun .g-is { background: var(--gold); }
+.gun .g-ders { background: #b79bff; }
 .gun .g-spor { background: var(--green); }
 .gun .g-bos { background: var(--pink-soft); }
 .gun b { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 2px var(--ink); }
@@ -979,3 +980,6 @@ body.touch .an-yol button .n { display: none; }
 .zaman .gec-kal { color: var(--gold); font-weight: 700; }
 /* the site's band for a new day waits its turn: it never lies over a page or a conversation that has been opened */
 html:has(#panel:not([hidden]), #talk:not([hidden])) .cl-band { visibility: hidden; }
+/* woman or man, side by side */
+.swatches.sexes { display: grid; grid-template-columns: 1fr 1fr; }
+.swatches.sexes button { min-height: 44px; }

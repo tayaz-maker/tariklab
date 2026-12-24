@@ -2884,3 +2884,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Apartman labels:** the names of the building's systems no longer lie over the figures at the top of the map (1280 px wide windows, phones held sideways).
 - **Çete receipt test:** it compares the save written just before a job with the one the job writes (the game's clock used to tick between two reads) and runs its cells two at a time; every check stays.
 - Native follow-up: see each game's entry.
+
+## 2026-12-24 — SOCIAL ENGINE: school and the army (package D3)
+
+- **What:** ten ways to learn something: secondary school for grown-ups, three evening courses, a master's paper earned at work, the examination for the public service, a two-year degree, a university by day and by night, and one from a distance. One enrols on the telephone, goes to the lessons or reads at home, sits the examination at the end of a term and hangs the paper on the wall; the paper opens a post, lets one start it higher and shortens the way up. Men in their twenties are called up as they were in 2017: a letter, a postponement or a day to leave, twelve months (six with a degree, six for everybody from June 2019) in which something comes up about once a month, and the way back, with the rent, the debts and whoever said they would wait going on meanwhile. In the autumn of 2018 and from June 2019 one can pay for all but a few weeks of it.
+- **Where:** "Okul" on the telephone (the thirteenth page); the lessons and the day to leave call from the card at the top left, stand in the agenda and are kept by the daily routine. The creator asks whether the character is a woman or a man; a life begun before that is asked once.
+- **Also:** an interview is set at an hour when whoever has a post already can come; pension age is 58 for women and 60 for men.
+- **Unchanged:** the look, the first day, the save version (11); older saves open with the schooling they came with and are called up only after they have said who they are.
+- **Proof:** `tests/school.test.ts`, `tests/watcher.ts` (twelve kinds of life), `scripts/social-engine/school.mjs`, `docs/social-engine/BALANCE.md`.
+- **Documents:** the plan took in what a search of the seven games turned up (46 more rows in the inventory; the addiction package described in full). The order of the packages is as it was.
+- Native follow-up: no.

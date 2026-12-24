@@ -122,7 +122,53 @@ export type Met = {
 };
 
 /** Who the player was before the ferry: chosen or rolled when the game starts. */
-export type Bio = { age: number; origin: string; faith: string; converted: boolean };
+export type Bio = {
+  age: number; origin: string; faith: string; converted: boolean;
+  /** "k" a woman, "e" a man; an older life is asked once (ui/app.ts) and has none until then. */
+  sex?: "k" | "e";
+};
+/** Schooling: how far one has got, what hangs on the wall, and where one is enrolled now. */
+export type Schooling = {
+  /** 0 none, 1 a school-leaving certificate, 2 two years of college, 3 a degree. */
+  level: number;
+  docs: string[];
+  at: {
+    id: string;
+    /** The term one is in (from 0), when it began, the steps done in it, and the minute of its examination. */
+    term: number; since: number; steps: number; exam: number;
+    /** 1: this is the second and last go at it. */
+    again: number;
+    /** The month the fee has been paid for (year × 12 + month), and since when nothing has been paid. */
+    paid: number; frozen: number;
+    /** The last day a lesson was accounted for, and the last day one sat over the books at home. */
+    day: number; read: number;
+    marks: number[];
+    /** On a grant: no fees, and a sum each month. */
+    burs: boolean;
+    /** Two who sit nearby. */
+    pals: string[];
+  } | null;
+  /** Terms finished at a school that was left. */
+  left: Record<string, number>;
+  f: Record<string, number>;
+};
+/** Military service, asked of men between twenty and forty-one. */
+export type Service = {
+  /** "" not called yet; called; put off; a day is set; serving; done; the day went by without them; never asked. */
+  st: "" | "cagri" | "tecil" | "sevk" | "gorevde" | "yapti" | "kacak" | "muaf";
+  /** When what comes next is due: the letter, the last day to answer it, the end of a postponement, the day to leave. */
+  due: number;
+  /** When it ends, and when something next comes up there. */
+  until: number; next: number;
+  /** How often it was put off without a school. */
+  put: number;
+  /** What became of the room, who said they would wait, what post was left behind, and whom one got to know there. */
+  home: "" | "bosalt" | "ode" | "birak"; rent: number;
+  wait: string;
+  job: { post: string; rung: number; note: number } | null;
+  pal: string;
+  f: Record<string, number>;
+};
 
 /** The role-playing values, each 0–100. They move with what the player does and, in turn,
  * change how the street treats the player. */
@@ -314,8 +360,9 @@ export type Career = {
     /** How things stand with whoever works alongside. */
     mate?: number;
   } | null;
-  /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year. */
-  at: { k: "an" | "gorusme" | "terfi" | "zam"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
+   *  an examination (sim/school.ts); something about military service (sim/service.ts). */
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -358,6 +405,8 @@ export type Player = {
   fish: number;
   rent: Rent;
   bio: Bio;
+  school: Schooling;
+  service: Service;
   stats: Stats;
   fin: Fin;
   /** Things carried, by item id. */

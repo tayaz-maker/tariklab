@@ -9,7 +9,7 @@ import { hm } from "../core/time.ts";
 export const MIN_WAGE = 1404.06;
 
 /** A rung: its name, the monthly wage, the weeks in the trade it asks for, and what else it wants. */
-export type Rung = { title: string; pay: number; weeks: number; need?: [Attr, number]; /** What has to have been studied first (sim/school.ts, package D3). */ school?: "ticaret" | "saglik" | "lise" };
+export type Rung = { title: string; pay: number; weeks: number; need?: [Attr, number]; /** What has to have been studied first (sim/school.ts, package D3). */ school?: "ticaret" | "saglik" | "lisans" | "kamu" };
 export type Post = {
   id: string;
   /** The trade: weeks worked in it count in every post that shares it. */
@@ -72,7 +72,7 @@ export const POSTS: Post[] = [
   {
     id: "buro", way: "buro", place: "daramcik/han", name: "Terazi Muhasebe", at: "Terazi Muhasebe'de", x: 119.5, y: 9.6, boss: { name: "Mürvet Hanım", look: L(1, 5, 3, 1, 5, 1, 68) }, mate: { name: "Serkan", look: L(2, 0, 1, 9, 1, 0, 4) },
     from: hm(9), to: hm(18), days: WEEK, tired: 24, smart: true, clean: true, open: 35,
-    rungs: [{ title: "Ofis asistanı", pay: 1997, weeks: 0, need: ["zihin", 4] }, { title: "Muhasebe elemanı", pay: 2309, weeks: 24, need: ["zihin", 5] }, { title: "Muhasebeci", pay: 2933, weeks: 52, need: ["zihin", 6], school: "ticaret" }, { title: "Büro müdürü", pay: 4056, weeks: 120, need: ["karizma", 6], school: "ticaret" }],
+    rungs: [{ title: "Ofis asistanı", pay: 1997, weeks: 0, need: ["zihin", 4] }, { title: "Muhasebe elemanı", pay: 2309, weeks: 24, need: ["zihin", 5] }, { title: "Muhasebeci", pay: 2933, weeks: 52, need: ["zihin", 6], school: "ticaret" }, { title: "Büro müdürü", pay: 4056, weeks: 120, need: ["karizma", 6], school: "lisans" }],
     card: "Yokuş Han üçüncü kata ofis asistanı. Asansör yok; fotokopi makinesiyle iyi geçinen tercih edilir.",
   },
   {
@@ -90,7 +90,7 @@ export const POSTS: Post[] = [
   {
     id: "kamu", way: "kamu", place: "daramcik/muhtar", name: "Belediye Temizlik İşleri", at: "Belediye'de", x: 99.5, y: 9.6, boss: "necdet", mate: "mahmut",
     from: hm(6, 30), to: hm(13, 30), days: SIX, tired: 34, clean: true, open: 30,
-    rungs: [{ title: "Temizlik işçisi", pay: 1435, weeks: 0 }, { title: "Kadrolu işçi", pay: 2153, weeks: 40, need: ["irade", 5] }, { title: "Belediye memuru", pay: 2371, weeks: 90, need: ["zihin", 5], school: "lise" }],
+    rungs: [{ title: "Temizlik işçisi", pay: 1435, weeks: 0 }, { title: "Kadrolu işçi", pay: 2153, weeks: 40, need: ["irade", 5] }, { title: "Belediye memuru", pay: 2371, weeks: 90, need: ["zihin", 5], school: "kamu" }],
     card: "Temizlik işçisi alımı. Başvuru muhtarlıkta; torpil sorana süpürge verilir.",
   },
   {

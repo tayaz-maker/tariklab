@@ -28,16 +28,18 @@ import { handValue, racesOf, RACE_TIMES } from "../sim/gamble.ts";
 import { BIO } from "../world/lines.ts";
 import { SERVICES, SPOTS, VENUES, homeSpots, isHome, isOpenAt } from "../world/map.ts";
 import { postOf } from "../world/jobs.ts";
-import { apply, bestWay, entryRung, lacks, momentAct, nextShift, vacancies, workDo, workStop } from "../sim/career.ts";
+import { schoolOf } from "../world/schools.ts";
+import { cannot, enrol as enrolAt } from "../sim/school.ts";
+import { apply, bestWay, entryRung, lacks, momentAct, nextCall, vacancies, vacant, workDo, workStop } from "../sim/career.ts";
 import { handWash } from "../sim/wear.ts";
 import { ITEMS, ORIGINS } from "../world/people.ts";
 import { learnPerk, perkBlock } from "../sim/rpg.ts";
 import { beginPass, passMinute, passTo, resumePass } from "../sim/pass.ts";
 
-export type Path = "durust" | "ticaret" | "suc" | "kumar" | "karisik" | "duzen" | "kariyer";
+export type Path = "durust" | "ticaret" | "suc" | "kumar" | "karisik" | "duzen" | "kariyer" | "diploma";
 export const PATHS: Path[] = ["durust", "ticaret", "suc", "kumar", "karisik"];
 /** Beside the five that are balanced against each other: a life in which nothing is done but to let time go by. */
-export const EXTRA: Path[] = ["duzen", "kariyer"];
+export const EXTRA: Path[] = ["duzen", "kariyer", "diploma"];
 
 export type Result = {
   path: Path;
@@ -78,6 +80,7 @@ const TRAITS: Record<Path, [string[], Record<string, number>]> = {
   karisik: [["kurnaz", "tutumlu"], { maske: 1, sokak: 1, beden: 1 }],
   duzen: [["sabirli", "tutumlu"], { beden: 1, karizma: 1, zihin: 1 }],
   kariyer: [["sabirli", "tutumlu"], { karizma: 1, zihin: 2 }],
+  diploma: [["sabirli", "tutumlu"], { karizma: 1, zihin: 2 }],
 };
 /** Which steps of the skill tree each path takes first. */
 const WANTS: Record<Path, string[]> = {
@@ -87,6 +90,7 @@ const WANTS: Record<Path, string[]> = {
   kumar: ["inat", "temiz", "hesap", "nefes"],
   karisik: ["nefes", "pokeryuzu", "kulak", "hesap", "inkar", "akil"],
   kariyer: ["akil", "nefes", "pazarlik", "tatlidil", "hesap", "inat"],
+  diploma: ["akil", "nefes", "pazarlik", "tatlidil", "hesap", "inat"],
   duzen: ["nefes", "hesap", "pazarlik", "akil", "tatlidil", "inat"],
 };
 
@@ -104,7 +108,7 @@ export class Life {
   constructor(path: Path, seed: number, days: number) {
     const origin = ORIGINS[seed % ORIGINS.length].id,
       [traits, spend] = TRAITS[path];
-    this.w = createWorld(seed, "Deniz", undefined, true, { origin, age: 22 + (seed % 17), traits, spend });
+    this.w = createWorld(seed, "Deniz", undefined, true, { sex: "k", origin, age: 22 + (seed % 17), traits, spend });
     this.p = this.w.player;
     this.path = path;
     this.start = minuteOf(this.w);
@@ -963,24 +967,22 @@ export class Clerk extends Life {
       c = p.career;
     if (c.job || c.seek || p.done.seekDay === dayOf(this.m)) return false;
     p.done.seekDay = dayOf(this.m);
-    const q = vacancies(w).filter((x) => !lacks(w, x)).sort((a, b) => b.rungs[entryRung(w, b)].pay - a.rungs[entryRung(w, a)].pay)[0];
+    const q = vacancies(w).filter((x) => !lacks(w, x) && (this.path !== "diploma" || (x.to > x.from && x.to <= hm(18, 30)))).sort((a, b) => b.rungs[entryRung(w, b)].pay - a.rungs[entryRung(w, a)].pay)[0];
     if (q) apply(w, q.id);
     return false;
   }
   /** Whether work or an interview begins within so many minutes. */
   soon(mins: number): boolean {
-    const c = this.p.career,
-      shift = c.job ? nextShift(this.w) : 0;
-    return (!!shift && shift - this.m < mins) || (!!c.seek && c.seek.m - this.m < mins);
+    const q = nextCall(this.w);
+    return !!q && q.m - this.m < mins;
   }
   /** To the door in good time, and in. */
   report(): boolean {
     const { w, p } = this,
       c = p.career,
-      shift = c.job ? nextShift(w) : 0,
-      at = c.seek && (!shift || c.seek.m < shift) ? c.seek.m : shift,
-      post = c.seek && at === c.seek.m ? postOf(c.seek.post) : c.job ? postOf(c.job.post) : null;
-    if (!post || !at || at - this.m > 85) return false;
+      post = nextCall(w),
+      at = post?.m ?? 0;
+    if (!post || at - this.m > 85) return false;
     this.travel(post.x, post.y, 80);
     this.getOff();
     this.goTo(post.x, post.y, 20);
@@ -988,8 +990,22 @@ export class Clerk extends Life {
     if (this.away || !workStop(w)) return this.tick(), true;
     this.book("maaş", () => workDo(w));
     if (!p.held && !c.at) for (let i = 0; i < 5; i++) this.tick(); // turned back at the door: the next boat, a breath
-    while ((p.held === "mesai" || c.at) && !this.done) if (!this.answer()) this.tick();
+    while ((p.held === "mesai" || p.held === "ders" || p.held === "sinav" || c.at) && !this.done) if (!this.answer()) this.tick();
     return true;
+  }
+  /** Evenings at the accountants' course, as soon as there is something put by; nothing that takes the evenings meanwhile. */
+  learn(): void {
+    const { w, p } = this;
+    // the paper is on the wall: to the office that asks for it
+    if (p.school.docs.includes("ticaret") && !p.career.seek && p.career.job?.post !== "buro" && p.done.okulDay !== dayOf(this.m)) {
+      const office = postOf("buro");
+      p.done.okulDay = dayOf(this.m);
+      if (vacant(w, office) && !lacks(w, office)) apply(w, "buro");
+      return;
+    }
+    if (p.school.at || p.done.okulDay === dayOf(this.m) || this.m - this.start < 20 * DAY) return;
+    p.done.okulDay = dayOf(this.m);
+    if (!cannot(w, schoolOf("muhasebe")) && p.money + p.fin.bank > 1700) this.book("okul", () => enrolAt(w, "muhasebe"));
   }
 }
 export function kariyer(l: Clerk): void {
@@ -999,6 +1015,7 @@ export function kariyer(l: Clerk): void {
     l.bed = from >= hm(19) ? [hm(3, 20), hm(10)] : from < hm(7) ? [hm(21, 15), Math.max(hm(4, 30), from - 80)] : [hm(22, 30), hm(6)];
     // the bell first: whoever is chilled or hungry warms up and eats at work
     if (l.answer() || (l.soon(60) && l.p.energy >= 14 && !l.p.sleepUntil && !l.w.fight && !l.w.convo && l.report()) || l.needs()) continue;
+    if (l.path === "diploma") l.learn();
     l.seek();
     if (l.report() || l.draw() || l.wash()) continue;
     // nothing is begun that may not be over when the bell goes
@@ -1028,13 +1045,13 @@ export function duzen(l: Life): void {
 }
 
 export function live(path: Path, seed: number, days: number): { l: Life; res: Result } {
-  const l = path === "ticaret" ? new Dealer(path, seed, days) : path === "suc" || path === "karisik" ? new Shady(path, seed, days) : path === "kumar" ? new Gambler(path, seed, days) : path === "kariyer" ? new Clerk(path, seed, days) : new Life(path, seed, days);
+  const l = path === "ticaret" ? new Dealer(path, seed, days) : path === "suc" || path === "karisik" ? new Shady(path, seed, days) : path === "kumar" ? new Gambler(path, seed, days) : path === "kariyer" || path === "diploma" ? new Clerk(path, seed, days) : new Life(path, seed, days);
   if (path === "durust") durust(l);
   else if (path === "ticaret") ticaret(l as Dealer);
   else if (path === "suc") suc(l as Shady);
   else if (path === "kumar") kumar(l as Gambler);
   else if (path === "duzen") duzen(l);
-  else if (path === "kariyer") kariyer(l as Clerk);
+  else if (path === "kariyer" || path === "diploma") kariyer(l as Clerk);
   else karisik(l as Shady);
   return { l, res: l.finish() };
 }

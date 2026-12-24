@@ -7,20 +7,25 @@ import { FAITHS, ORIGINS, PEOPLE } from "../world/people.ts";
 import { ATTRS, ATTR_LABELS, START_CAP, TRAITS, TRAIT_COUNT, freePoints, startAttrs } from "../sim/rpg.ts";
 import { DEFAULT_LOOK } from "../sim/create.ts";
 import { BOTTOMS, HAIR, SKIN, TOPS } from "../render/palette.ts";
-import { FH, FW, person } from "../render/folk.ts";
+import { FH, FW, LADY, person } from "../render/folk.ts";
 import { esc } from "./esc.ts";
 
-export type Birth = { name: string; look: Look; origin?: string; faith: string; age?: number; traits: string[]; spend: Record<Attr, number> };
+export type Birth = { name: string; sex: Sex; look: Look; origin?: string; faith: string; age?: number; traits: string[]; spend: Record<Attr, number> };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 const STEPS: [string, string][] = [["ad", "Adın ne?"], ["gorunus", "Nasıl görünüyorsun?"], ["gecmis", "Nereden geliyorsun?"], ["huy", "Nasıl birisin?"], ["nitelik", "Neyine güvenirsin?"], ["ozet", "İşte sen"]];
 const STYLE_NAMES: [number, string][] = [[0, "Kısa"], [1, "Yana taralı"], [5, "Kıvırcık"], [2, "Uzun"], [8, "At kuyruğu"], [3, "Topuz"], [9, "Bere"]];
 const SWATCH_NAMES: Record<string, string> = { skin: "Ten", hair: "Saç rengi", top: "Üst", bottom: "Alt" };
-const NAMES = ["Umut", "Derya", "Kerem", "Elif", "Baran", "Selin", "Emre", "Zeynep", "Ozan", "Ece", "Mert", "Aslı", "Can", "Defne", "Onur", "Yasemin", "Tolga", "Melis", "Barış", "Naz"].filter((n) => !PEOPLE.some((p) => p.title.split(" ")[0] === n));
+type Sex = "k" | "e";
+const free = (list: string[]): string[] => list.filter((n) => !PEOPLE.some((p) => p.title.split(" ")[0] === n));
+const NAMES: Record<Sex, string[]> = { e: free(["Umut", "Kerem", "Baran", "Emre", "Ozan", "Mert", "Can", "Onur", "Tolga", "Barış"]), k: free(["Derya", "Elif", "Selin", "Zeynep", "Ece", "Aslı", "Defne", "Yasemin", "Melis", "Naz"]) };
+/** The cuts that chance gives; any of them can be chosen by anybody. */
+const CUTS: Record<Sex, number[]> = { e: [0, 1, 5, 9, 0], k: [2, 8, 3, 5, 2] };
 const any = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
 
 export function mountCreator(on: { start: (b: Birth) => void; leave: () => void }): { open: () => void } {
   let look: Look = { ...DEFAULT_LOOK };
+  let sex: Sex = any(["k", "e"]);
   let picked: string[] = [];
   let spend: Record<Attr, number> = zero();
   let step = 0;
@@ -55,9 +60,21 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     c.drawImage(person(look, { dir: 0, pose: "idle", step: 0 }), 20 - FW / 2, 52 - FH + 1);
   }
 
+  const who = (): void => {
+    for (const b of $("sex").querySelectorAll<HTMLButtonElement>("button")) {
+      b.classList.toggle("on", b.dataset.sex === sex);
+      b.setAttribute("aria-pressed", String(b.dataset.sex === sex));
+    }
+  };
+  $("sex").onclick = (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-sex]");
+    if (!b) return;
+    sex = b.dataset.sex as Sex;
+    who();
+  };
   function swatches(): void {
     const palettes: Record<string, string[]> = { skin: SKIN, hair: HAIR, top: TOPS, bottom: BOTTOMS };
-    form.querySelectorAll<HTMLElement>(".swatches").forEach((row) => {
+    form.querySelectorAll<HTMLElement>(".swatches[data-k]").forEach((row) => {
       const k = row.dataset.k as keyof Look;
       row.innerHTML = k === "style"
         ? STYLE_NAMES.map(([v, label]) => `<button type="button" data-v="${v}" class="${look.style === v ? "on" : ""}" aria-pressed="${look.style === v}">${label}</button>`).join("")
@@ -92,7 +109,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
   function summary(): void {
     const o = ORIGINS.find((x) => x.id === originSel.value),
       base = startAttrs(originSel.value, picked);
-    $("creator-sum").innerHTML = `<p><b>${esc(tidyName(nameBox.value) || "İsimsiz")}</b>${ageBox.value ? `, ${esc(ageBox.value)} yaşında` : ""}</p>
+    $("creator-sum").innerHTML = `<p><b>${esc(tidyName(nameBox.value) || "İsimsiz")}</b>${sex === "k" ? ", kadın" : ", erkek"}${ageBox.value ? `, ${esc(ageBox.value)} yaşında` : ""}</p>
       <p>${esc(o?.text ?? "Geçmişini kader belirleyecek.")}</p>
       <p>Huyların: <b>${picked.map((id) => esc(TRAITS.find((t) => t.id === id)!.label)).join(", ") || "—"}</b></p>
       <p>${ATTRS.map((a) => `${ATTR_LABELS[a][0]} <b>${base[a] + spend[a]}</b>`).join(" · ")}</p>`;
@@ -107,6 +124,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
   }
 
   function show(to: number): void {
+    who();
     step = Math.max(0, Math.min(STEPS.length - 1, to));
     const [id, title] = STEPS[step],
       end = step === STEPS.length - 1;
@@ -131,7 +149,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
 
   /** Everything but the name, by chance. */
   function roll(face: boolean): void {
-    if (face) look = { ...look, skin: Math.floor(Math.random() * SKIN.length), hair: Math.floor(Math.random() * 5), style: any(STYLE_NAMES)[0], top: Math.floor(Math.random() * TOPS.length), bottom: Math.floor(Math.random() * BOTTOMS.length) };
+    if (face) look = { ...look, skin: Math.floor(Math.random() * SKIN.length), hair: Math.floor(Math.random() * 5), style: any(CUTS[sex]), top: Math.floor(Math.random() * TOPS.length), bottom: Math.floor(Math.random() * BOTTOMS.length) };
     const pool = [...TRAITS];
     picked = [];
     while (picked.length < TRAIT_COUNT) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
@@ -154,7 +172,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     }
     say("");
     const age = Number(ageBox.value);
-    on.start({ name: tidyName(nameBox.value), look, origin: originSel.value || undefined, faith: faithSel.value, age: age >= 18 && age <= 70 ? age : undefined, traits: picked, spend });
+    on.start({ name: tidyName(nameBox.value), sex, look: { ...look, extra: sex === "k" ? look.extra | LADY : look.extra & ~LADY }, origin: originSel.value || undefined, faith: faithSel.value, age: age >= 18 && age <= 70 ? age : undefined, traits: picked, spend });
   }
 
   originSel.onchange = () => show(step);
@@ -174,7 +192,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     rpg();
   };
   $("rpg-roll").onclick = () => {
-    if (!nameBox.value.trim()) nameBox.value = any(NAMES);
+    if (!nameBox.value.trim()) nameBox.value = any(NAMES[sex]);
     const why = lacking("ad");
     if (why) return say(why);
     say("");
@@ -182,7 +200,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     show(STEPS.length - 1);
   };
   $("quick").onclick = () => {
-    if (lacking("ad")) nameBox.value = any(NAMES);
+    if (lacking("ad")) nameBox.value = any(NAMES[sex]);
     originSel.value = "";
     roll(true);
     start();

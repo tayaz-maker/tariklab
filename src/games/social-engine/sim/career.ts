@@ -10,6 +10,9 @@ import { count, r2, tl } from "../core/money.ts";
 import { ablative, atTime, dative } from "../core/suffix.ts";
 import { type Post, type Rung, POSTS, postOf } from "../world/jobs.ts";
 import { ANYWHERE, MOMENTS, type Moment } from "../world/moments.ts";
+import { classDo, examAct, examView, nextClass, schoolAt, schoolCall } from "./school.ts";
+import { serviceAct, serviceCall, serviceDo, serviceView } from "./service.ts";
+import { schoolOf } from "../world/schools.ts";
 import { ATTR_LABELS, train } from "./rpg.ts";
 import { bump, inch } from "./stats.ts";
 import { chanceOf } from "./story.ts";
@@ -52,6 +55,14 @@ const month = (m: number): number => {
   const d = dateOf(m);
   return d.y * 12 + d.mo;
 };
+/** Which paper a trade thinks something of. */
+const PAPER: Partial<Record<Post["way"], string>> = { buro: "ticaret", kamu: "kamu", saglik: "saglik", depo: "teknik" };
+const papered = (p: Player, post: Post): boolean => p.school.docs.includes(post.id === "nalbur" ? "teknik" : PAPER[post.way] ?? "—");
+/** A paper on the wall stands for part of the years that are asked for: one begins a rung higher with it, and the next comes sooner. */
+const learnt = (p: Player, post: Post, rung: number): number => {
+  const r = post.rungs[rung];
+  return (papered(p, post) ? (rung === 1 || r.school === "kamu" ? 0 : 0.6) : 1) * (post.way === "zanaat" && p.school.docs.includes("usta") ? 0.65 : 1) * (r.school && p.school.level >= 3 ? 0.5 : 1);
+};
 /** What stands between the player and the lowest rung of a post, or null. */
 export function lacks(w: World, post: Post, rung = 0): string | null {
   const p = w.player,
@@ -59,32 +70,53 @@ export function lacks(w: World, post: Post, rung = 0): string | null {
     r = post.rungs[rung];
   if (post.clean && p.law.sabika > 0) return "sabıka kaydı temiz olmalı";
   if (post.clean && p.law.trial) return "süren bir davan var";
-  if (r.school && !c.f[`okul:${r.school}`]) return r.school === "saglik" ? "sağlık kursu belgesi istiyor" : r.school === "ticaret" ? "muhasebe diploması istiyor" : "lise diploması istiyor";
+  if (r.school && !(r.school === "lisans" ? p.school.level >= 3 : p.school.docs.includes(r.school))) return { saglik: "sağlık kursu belgesi istiyor", ticaret: "muhasebe belgesi istiyor", lisans: "üniversite diploması istiyor", kamu: "kamu sınavı istiyor" }[r.school];
+  if (p.service.st === "kacak" && !post.small) return "askerlik belgesi istiyor";
   if (r.need && p.rpg.attr[r.need[0]] < r.need[1]) return `${ATTR_LABELS[r.need[0]][0]} ${r.need[1]} istiyor`;
-  if ((c.exp[post.way] ?? 0) < r.weeks) return `${r.weeks} hafta deneyim istiyor`;
+  const weeks = Math.ceil(r.weeks * learnt(p, post, rung));
+  if ((c.exp[post.way] ?? 0) < weeks) return `${weeks} hafta deneyim istiyor`;
   return null;
 }
 /** The rung one starts on: whoever has done it before does not begin with the broom. */
 export function entryRung(w: World, post: Post): number {
   let best = 0;
   for (let i = 1; i < post.rungs.length; i++) if (!lacks(w, post, i)) best = i;
+  if (papered(w.player, post)) return best;
   const held = Math.max(0, ...w.player.career.past.filter((q) => postOf(q.post).way === post.way).map((q) => q.rung));
   return Math.min(best, held);
 }
-/** Whether a card hangs in the window this week. */
+/** How near a card is to hanging in the window this week: below nought it hangs. */
+const near = (w: World, post: Post, m: number): number => {
+  const week = Math.floor((dayOf(m) + 1) / 7),
+    die = (k: number): number => hash(w.seed ^ hashStr(post.id), k, 17) * 100;
+  return Math.min(die(week) - post.open, die(week - 1) - post.open * 0.5);
+};
+/** Those that ask a beginner for nothing. */
+const PLAIN = POSTS.filter((q) => !q.clean && !q.rungs[0].need && !q.rungs[0].school && !q.rungs[0].weeks);
+const refused = (w: World, post: Post, m: number): boolean => w.player.career.job?.post === post.id || (w.player.career.f[`ret:${post.id}`] ?? 0) > m;
+/** Whether a card hangs in the window this week. Somebody is always looking for somebody: whoever has no post finds three of them
+ *  in the thinnest week, and one of the three asks a beginner for nothing. */
 export function vacant(w: World, post: Post, m = minuteOf(w)): boolean {
-  const c = w.player.career;
-  if (c.job?.post === post.id || (c.f[`ret:${post.id}`] ?? 0) > m) return false;
-  const week = Math.floor((dayOf(m) + 1) / 7);
-  return hash(w.seed ^ hashStr(post.id), week, 17) * 100 < post.open || hash(w.seed ^ hashStr(post.id), week - 1, 17) * 100 < post.open * 0.5;
+  if (refused(w, post, m)) return false;
+  const at = near(w, post, m);
+  if (at < 0) return true;
+  if (w.player.career.job) return false;
+  const before = (list: Post[]): number => list.filter((q) => !refused(w, q, m) && near(w, q, m) < at).length;
+  return before(POSTS) < 3 || (PLAIN.includes(post) && before(PLAIN) < 1);
 }
 export const vacancies = (w: World): Post[] => POSTS.filter((q) => vacant(w, q));
 
-/** When whoever hires can see somebody: a working day, an hour that suits the place. */
+/** When whoever hires can see somebody: a working day and an hour that suit the place, and whoever is coming. */
 function interviewAt(w: World, post: Post): number {
   const m = minuteOf(w),
     tod = post.ferry ? hm(10, 40) : post.id === "pavyon" ? hm(19) : post.id === "firin" ? hm(14) : post.id === "kamu" ? hm(14) : hm(10, 30);
-  for (let d = dayOf(m) + 1; ; d++) if (post.days & (1 << ((d + 1) % 7))) return d * DAY + tod;
+  // somebody who already works, or sits in a classroom, is seen when they can come: late, early, or on their day off
+  for (let d = dayOf(m) + 1; d < dayOf(m) + 9; d++)
+    for (const t of [tod, hm(18, 45), hm(19, 30), hm(12, 30), hm(8), hm(20, 15)]) {
+      const at = d * DAY + t;
+      if ((post.days & (1 << ((d + 1) % 7)) || t !== tod) && !engaged(w, at - 40, at + 30)) return at;
+    }
+  return (dayOf(m) + 2) * DAY + tod;
 }
 /** Ask for the post: a time is agreed and goes into the agenda. */
 export function apply(w: World, id: string, ref = ""): string {
@@ -134,18 +166,39 @@ export function nextShift(w: World): number {
   for (let d = dayOf(m); d < dayOf(m) + 40; d++) if (c.job.day < d && worksOn(c, d) && d * DAY + post.from + 90 > m) return d * DAY + post.from;
   return 0;
 }
-/** Where work, or whoever hires, wants the player just now. */
+/** The next of all the things that have a door and an hour: an interview, a working day, a lesson, an examination, the day to leave. */
+export function nextCall(w: World): { m: number; x: number; y: number } | null {
+  const p = w.player,
+    c = p.career,
+    a = p.school.at,
+    m = minuteOf(w),
+    out: { m: number; x: number; y: number }[] = [],
+    put = (at: number, q: { x: number; y: number }): void => void (at && at > m - 60 && out.push({ m: at, x: q.x, y: q.y }));
+  if (c.seek) put(c.seek.m, postOf(c.seek.post));
+  if (c.job) put(nextShift(w), postOf(c.job.post));
+  if (a && !a.frozen) {
+    put(a.exam, schoolOf(a.id));
+    put(nextClass(w), schoolOf(a.id));
+  }
+  if (p.service.st === "sevk") put(p.service.due, { x: 25.5, y: 28.5 });
+  return out.sort((x, y) => x.m - y.m)[0] ?? null;
+}
+/** Where work, school, the army or whoever hires wants the player just now. */
 export function workStop(w: World): { x: number; y: number; name: string; label: string; m: number } | null {
   const p = w.player,
     c = p.career,
     m = minuteOf(w);
   if (p.held || c.at) return null;
+  const away = serviceCall(w),
+    school = schoolCall(w);
+  if (away) return away;
+  if (school?.k === "sinav") return school;
   if (c.seek && m >= c.seek.m - 45 && m <= c.seek.m + 25) {
     const post = postOf(c.seek.post);
     return { x: post.x, y: post.y, name: post.name, label: "Görüşmeye gir", m: c.seek.m };
   }
   const at = shiftAt(w, 45);
-  if (!at) return null;
+  if (!at) return school;
   const post = postOf(c.job!.post);
   return { x: post.x, y: post.y, name: post.name, label: post.ferry ? "Vapura bin, işe git" : "İşbaşı yap", m: at };
 }
@@ -157,6 +210,9 @@ export function workDo(w: World): string {
     stop = workStop(w);
   if (!stop) return "";
   if (Math.hypot(p.x - stop.x, p.y - stop.y) > 2.2) return `${stop.name} burası değil.`;
+  if (serviceCall(w)) return serviceDo(w);
+  const school = schoolCall(w);
+  if (school && stop.label === school.label) return classDo(w);
   if (c.seek && m >= c.seek.m - 45 && m <= c.seek.m + 25) {
     if (m < c.seek.m - 20) return `Erken geldin; ${atTime(clockText(c.seek.m))} seni alacaklar.`;
     c.at = { k: "gorusme", id: c.seek.post, m, step: 0, score: m > c.seek.m + 8 ? -1 : 0 };
@@ -207,6 +263,8 @@ export function workOver(w: World): string {
   p.energy = Math.max(5, p.energy - post.tired);
   if (post.eats) p.hunger = Math.max(0, p.hunger - 40);
   else p.hunger = Math.min(100, p.hunger + 14);
+  // whoever is learning the trade learns it here
+  if (p.school.at && schoolOf(p.school.at.id).trade?.includes(post.id)) p.school.at.steps = r2(p.school.at.steps + (job.note >= 40 ? 1 : 0.6));
   soil(p, post.way === "zanaat" || post.way === "kamu" || post.way === "depo" ? 8 : 3);
   // a day's work teaches what the chair above asks for, and after that what the trade itself teaches
   const want = post.rungs[job.rung + 1]?.need;
@@ -245,6 +303,8 @@ export function momentView(w: World): View | null {
     c = p.career,
     at = c.at;
   if (!at) return null;
+  if (at.k === "sinav") return examView(w);
+  if (at.k === "asker") return serviceView(w);
   const post = postOf(at.id),
     boss = bossOf(w, post),
     way = (id: string, label: string, check?: [Attr, number]): WayOut => ({ id, label, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}) });
@@ -327,6 +387,8 @@ export function momentAct(w: World, id: string): string {
   const ok = !o.check || rnd2(w) < o.chance!;
   if (o.check) train(w, o.check[0], ok ? 6 : 3);
   const cast = o.check ? `🎲 ${ATTR_LABELS[o.check[0]][0]}: ${ok ? "tuttu" : "tutmadı"}. ` : "";
+  if (at.k === "sinav") return cast + examAct(w, id, ok);
+  if (at.k === "asker") return cast + serviceAct(w, id, ok);
   if (at.k === "gorusme") return cast + answerBoss(w, at, id, ok);
   c.at = null;
   if (at.k === "terfi") return cast + chair(w, id, ok);
@@ -443,24 +505,24 @@ const GROSS = 1.4;
 /** How long somebody has been in the post, in years. */
 const years = (w: World): number => (minuteOf(w) - w.player.career.job!.m) / (365 * DAY);
 /** What is owed on being sent away through no fault: notice by length of service, and a month's gross for every full year. */
-export function severance(w: World): { notice: number; years: number; sum: number } {
+export function severance(w: World): { notice: number; years: number; kidem: number; sum: number } {
   const j = w.player.career.job!,
     months = (minuteOf(w) - j.m) / (30.4 * DAY),
     weeks = months < 6 ? 2 : months < 18 ? 4 : months < 36 ? 6 : 8,
     full = Math.floor(years(w)),
     notice = j.off || minuteOf(w) < j.trial ? 0 : Math.round((j.pay / 4.33) * weeks),
     kidem = j.off ? 0 : Math.round(full * j.pay * GROSS);
-  return { notice, years: full, sum: notice + kidem };
+  return { notice, years: full, kidem, sum: notice + kidem };
 }
 /** The end of a post, whichever way it came. Wages for the days worked are paid out. */
-function close(w: World, why: "istifa" | "kovuldu" | "cikarildi" | "deneme" | "emekli"): number {
+function close(w: World, why: "istifa" | "kovuldu" | "cikarildi" | "deneme" | "emekli" | "asker"): number {
   const p = w.player,
     c = p.career,
     j = c.job!,
     post = postOf(j.post),
     m = minuteOf(w),
     due = payFor(w),
-    extra = why === "cikarildi" || (why === "emekli" && years(w) >= 1) ? severance(w).sum : 0;
+    extra = why === "cikarildi" || (why === "emekli" && years(w) >= 1) ? severance(w).sum : why === "asker" ? severance(w).kidem : 0;
   c.past.push({ post: j.post, rung: j.rung, from: j.m, to: m, why });
   if (c.past.length > 8) c.past.shift();
   if (why === "cikarildi" && !j.off && m - j.m >= 120 * DAY && c.days >= 600) c.f.issiz = m + 30 * DAY;
@@ -492,6 +554,8 @@ function close(w: World, why: "istifa" | "kovuldu" | "cikarildi" | "deneme" | "e
   }
   return sum;
 }
+/** The end of a post for a reason that is nobody's fault (sim/service.ts). */
+export const closeFor = (w: World, why: "asker"): number => close(w, why);
 /** Work off the books made right by asking. The better one is thought of, the likelier. */
 export function askBooks(w: World): string {
   const p = w.player,
@@ -643,12 +707,14 @@ export function askDole(w: World): string {
   return `Kurum dosyana baktı: ${days} gün, ayda ${tl(c.dole.pay)}. İş bulunca kesilir.`;
 }
 export const PENSION = { days: 7200, age: 60 };
+/** Two years sooner for women. */
+export const pensionAge = (p: Player): number => (p.bio.sex === "k" ? 58 : PENSION.age);
 export function retire(w: World): string {
   const p = w.player,
     c = p.career;
   if (c.pension) return "Emeklisin zaten.";
   if (c.days < PENSION.days) return `${PENSION.days - c.days} prim günün eksik.`;
-  if (ageOf(w) < PENSION.age) return `${PENSION.age} yaşını doldurman gerek; ${PENSION.age - ageOf(w)} yıl var.`;
+  if (ageOf(w) < pensionAge(p)) return `${pensionAge(p)} yaşını doldurman gerek; ${pensionAge(p) - ageOf(w)} yıl var.`;
   const pay = c.job ? c.job.pay : postOf(c.past.at(-1)?.post ?? "bakkal").rungs[0].pay;
   if (c.job) close(w, "emekli");
   c.pension = Math.round(Math.max(1270, pay * 0.6));
@@ -668,7 +734,7 @@ export function careerMinute(w: World, m: number): void {
     c = p.career;
   // something comes up in the middle of the day; left alone, it is gone in three quarters of an hour
   if (c.at) {
-    if (m - c.at.m > 45 || (c.at.k !== "gorusme" && !c.job)) momentAct(w, quietWay(w));
+    if (m - c.at.m > 45 || ((c.at.k === "an" || c.at.k === "terfi" || c.at.k === "zam") && !c.job)) momentAct(w, quietWay(w));
     return;
   }
   if (p.held === "mesai" && c.next && m >= c.next && c.job) {
@@ -708,6 +774,12 @@ export function careerMinute(w: World, m: number): void {
       c.f.emekli = m + 30 * DAY;
     }
     if (!c.job && !c.seek && !c.pension && planOn(w) && hash(w.seed, dayOf(m), 71) < 0.07) tipOff(w);
+    // the paper has been on the wall for a week: a door that was shut asks for whoever has it
+    if (p.school.f.haber) {
+      p.school.f.haber = 0;
+      const post = !c.job && !c.seek && !p.held ? POSTS.find((q) => !(c.f[`ret:${q.id}`] > m) && q.rungs[entryRung(w, q)].school && !lacks(w, q, entryRung(w, q))) : undefined;
+      if (post) text(w, "isyeri", `${bossOf(w, post).name}: Belgeni almışsın, hayırlı olsun. ${post.name} tam öyle birini arıyor: ${post.rungs[entryRung(w, post)].title.toLocaleLowerCase("tr")}. Konuşalım mı?`, { kind: "isteklif", ref: post.id, opts: [{ id: "ver", label: "Konuşalım" }, { id: "yok", label: "Sağ olun, şimdi değil" }], until: m + 4 * DAY });
+    }
   }
 }
 function jobMinute(w: World, j: NonNullable<Career["job"]>, m: number, tod: number): void {
@@ -735,6 +807,11 @@ function jobMinute(w: World, j: NonNullable<Career["job"]>, m: number, tod: numb
   }
   if (tod !== hm(9)) return;
   const d = dateOf(m);
+  if (p.held === "asker") {
+    // away for a few weeks by law: what was earned is paid, and nobody may send them off meanwhile
+    if (d.d === 5) payDay(w, m);
+    return;
+  }
   j.note += (50 - j.note) * 0.008; // yesterday's good work is yesterday's
   if (d.d === 1) j.miss = 0;
   if (years(w) >= 1 && (c.f.izinYil ?? 0) < Math.floor(years(w)) && c.f.izinIs === j.m) {
@@ -761,7 +838,8 @@ function jobMinute(w: World, j: NonNullable<Career["job"]>, m: number, tod: numb
 }
 /** A friend has heard of something. A name put in is worth two good answers. */
 function tipOff(w: World): void {
-  const open = vacancies(w).filter((q) => !lacks(w, q)),
+  const m = minuteOf(w),
+    open = POSTS.filter((q) => !refused(w, q, m) && near(w, q, m) < 0 && !lacks(w, q)),
     pals = w.npcs.filter((n) => (n.rel.player ?? 0) >= 25 && hasNumber(w, n.id));
   if (!open.length || !pals.length) return;
   const post = pick2(w, open),
@@ -777,7 +855,16 @@ export function terms(post: Post, rung = 0): string {
     list = names.filter((_d, i) => post.days & (1 << i));
   return `${clockText(post.from)}–${clockText(post.to)} · ${list[0]}–${list[list.length - 1]} · ${tl(post.rungs[rung].pay)}/ay`;
 }
-/** Whether an hour some day is spoken for by work, by the working days as they stand now. */
+/** What the player has undertaken to be at between two minutes: work, a lesson, an examination. Nothing: "". */
+export function engaged(w: World, from: number, to = from): string {
+  for (let at = from; ; at = Math.min(to, at + 30)) {
+    if (atWorkAt(w, at)) return "kendi işin var";
+    const s = schoolAt(w, at);
+    if (s) return s.startsWith("sınav") ? "sınavın var" : "dersin var";
+    if (w.player.service.st === "sevk" && at > w.player.service.due - 60) return "askerde olacaksın";
+    if (at >= to) return "";
+  }
+}
 export function atWorkAt(w: World, at: number): Post | null {
   const c = w.player.career;
   if (!c.job) return null;

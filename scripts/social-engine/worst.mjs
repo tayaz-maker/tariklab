@@ -8,7 +8,7 @@ import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 
 const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber kose".split(" ");
-const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda"];
+const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul"];
 const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
 
 /** What each of the three has, written into the world. */
@@ -66,6 +66,10 @@ export const LIVES = {
     p.done.gambleNet = -987654321.5;
     p.career.job = { post: "cagri", rung: 1, m: m - 90000, up: m - 9000, trial: 0, note: 100, off: false, pay: 1234567.89, day: 0, in: 0, miss: 0, worked: 31, since: 100, leave: 26, away: 0, mate: 60 };
     p.career.days = 7300;
+    Object.assign(p.bio, { sex: "e", age: 23 });
+    Object.assign(p.service, { st: "cagri", due: m + 1440 * 20, put: 0 });
+    Object.assign(p.school, { level: 2, docs: ["lise", "teknik", "saglik", "ticaret", "usta", "kamu"], left: { uni: 6 } });
+    p.school.at = { id: "uni2", term: 7, since: m - 1440 * 40, steps: 99, exam: m + 1440 * 80 + 37, again: 1, paid: 0, frozen: m - 1440 * 30, day: 0, read: -1, marks: [100, 100, 88, 100, 100], burs: false, pals: ids.slice(0, 2) };
     p.pets = 99999;
     p.fish = 8;
     p.coal = 750;
@@ -92,6 +96,8 @@ export const LIVES = {
     p.inv = {};
     p.done = { adim: 1 };
     Object.assign(p.career, { job: null, at: null, seek: null, exp: {}, days: 0, past: [] });
+    Object.assign(p.school, { level: 0, docs: [], at: null, left: {} });
+    p.service.st = "muaf";
     p.rpg.perks = [];
     p.rpg.traits = [];
     p.story = {};
@@ -116,6 +122,10 @@ export const LIVES = {
     p.crew.hands = [{ id: "baris", sadik: 1, ucret: 1, job: "nobet", turf: "carsi", since: 1, usta: 0, out: 0, why: "", borc: 1, goz: 0 }];
     p.cars = [{ id: 70, k: "scooter", x: 30.5, y: 22, a: 0, v: 0, fuel: 0, cond: 1, col: 0, how: "own", tax: 0 }];
     p.career.seek = { post: "eczane", m: m + 61, ref: "nuri" };
+    Object.assign(p.bio, { sex: "e", age: 21 });
+    Object.assign(p.service, { st: "sevk", due: m + 61, put: 1 });
+    p.school.docs = ["lise"];
+    p.school.at = { id: "aof", term: 0, since: m - 1440, steps: 1, exam: m + 1440, again: 0, paid: 1e9, frozen: 0, day: 0, read: -1, marks: [1], burs: true, pals: ["nuri"] };
     p.fish = 1;
     p.coal = 1;
     p.rent.owed = 1;
