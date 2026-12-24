@@ -21,8 +21,10 @@ import { rumour } from "./gossip.ts";
 import { turfAt } from "../world/turf.ts";
 import { nameOf, reclaim, takeWheels, theftOdds, wheelsNear, TOW, pound } from "./wheels.ts";
 import { withChild } from "./child.ts";
+import { NAME, holdUp, prep, tillWhy } from "./caper.ts";
+import { covered, lookedOn, shelve, witnessLines } from "./witness.ts";
 
-export type Charge = { k: string; m: number; proof: number };
+export type Charge = World["player"]["law"]["charges"][number];
 export const CRIMES: Record<string, { label: string; days: [number, number]; fine: number; weight: number }> = {
   yankesici: { label: "Hırsızlık (yankesicilik)", days: [8, 20], fine: 1500, weight: 1 },
   tezgah: { label: "Hırsızlık (tezgâhtan)", days: [4, 12], fine: 900, weight: 1 },
@@ -39,6 +41,7 @@ export const CRIMES: Record<string, { label: string; days: [number, number]; fin
   kacma: { label: "Dur ihtarına uymamak", days: [3, 9], fine: 900, weight: 1 },
   kacak: { label: "Kaçak mal taşımak", days: [5, 12], fine: 1600, weight: 1 },
   calinti: { label: "Çalıntı eşya satmak", days: [4, 10], fine: 1300, weight: 1 },
+  nitelikli: { label: "Nitelikli hırsızlık", days: [24, 40], fine: 0, weight: 4 },
 };
 export const LAWYER_FEE = 2500;
 /** For a paper that says what the police know. */
@@ -51,10 +54,10 @@ export const heatWord = (h: number): string => (h >= 70 ? "her yerde aranıyorsu
 export const heatStars = (h: number): string => "★".repeat(h >= 70 ? 3 : h >= 40 ? 2 : h >= 20 ? 1 : 0);
 
 /** The nearest person within arm's reach, awake and on the street. */
-export function mark(w: World): Npc | null {
+export function mark(w: World, reach = 1.7): Npc | null {
   const p = w.player;
   let best: Npc | null = null,
-    bd = 1.7 * 1.7;
+    bd = reach * reach;
   for (const n of w.npcs) {
     if (!visible(n)) continue;
     const d = (n.x - p.x) ** 2 + (n.y - p.y) ** 2;
@@ -78,10 +81,18 @@ export function record(w: World, k: string, proof: number, heat: number): void {
     l = p.law;
   // a face that gives nothing away is harder to describe and harder to pin down
   // and on the player's own ground people have seen less
-  l.charges.push({ k, m: minuteOf(w), proof: clamp(proof * proofRate(p) * (w.turf[turfAt(p.x, p.y)].who === "sen" ? 0.85 : 1), 0.05, 0.97) });
+  const c: Charge = { k, m: minuteOf(w), proof: clamp(proof * proofRate(p) * (w.turf[turfAt(p.x, p.y)].who === "sen" ? 0.85 : 1), 0.05, 0.97) };
+  l.charges.push(c);
+  // whoever stood nearest is asked about it: they have a name, and can be talked to
+  if (LOOKED.has(k)) {
+    const n = mark(w, 5.5);
+    if (n && n.job?.route !== "devriye") lookedOn(w, c, n);
+  }
   l.heat = clamp(l.heat + heat * noticeRate(p), 0, 100);
   l.worn = described(p); // what the witnesses will say the player had on
 }
+/** What somebody can have looked on at. */
+const LOOKED = new Set(["yankesici", "tezgah", "darp", "soygun", "harac", "gasp", "ticaret", "arac", "trafik", "calinti", "nitelikli"]);
 function hurt(n: Npc, by: number): void {
   n.rel.player = clamp((n.rel.player ?? 0) - by, -100, 100);
 }
@@ -193,6 +204,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
     say(w, m, `${n.title} ${night ? "gece karanlığında" : "güpegündüz"} soyulmuş. Karakola gitmiş.`);
     return `${n.title} titreyerek cebindekileri uzattı: ${tl(got)}. Koşarak uzaklaştı; polise gidecek.`;
   }
+  if (id === "kasa") return holdUp(w, n);
   if (id === "harac") {
     if (!n || !shopkeeper(n)) return "Yakınında işinin başında bir esnaf yok.";
     if (l.rackets[n.id]) return `${n.title} zaten sana ödüyor.`;
@@ -343,7 +355,10 @@ export function verdict(w: World): string {
       guilty.push(def.label);
       if (def.weight <= 1 && l.sabika === 0) fine += def.fine;
       else terms.push(rint(w, def.days[0], def.days[1]));
-    } else cleared.push(def.label);
+    } else {
+      cleared.push(def.label);
+      shelve(w, [c]);
+    }
   }
   // the heaviest term is served in full, the others by a third
   terms.sort((a, b) => b - a).forEach((d, i) => (days += i ? d / 3 : d));
@@ -457,7 +472,9 @@ export function crimeMinute(w: World, m: number): void {
   }
   // in the morning the station goes through its files: what nobody can prove is shelved in time, and a thick one is read again
   if (todOf(m) === hm(10) && l.charges.length && !l.trial) {
-    l.charges = l.charges.filter((c) => m - c.m < (c.proof < 0.5 ? 75 : 150) * DAY);
+    const old = l.charges.filter((c) => m - c.m >= (c.proof < 0.5 ? 75 : 150) * DAY);
+    l.charges = l.charges.filter((c) => !old.includes(c));
+    shelve(w, old);
     const file = fileWeight(w);
     if (file > 1.2 && rnd2(w) < Math.min(0.16, (file - 1.2) * 0.04)) {
       l.heat = clamp(l.heat + 17, 0, 100);
@@ -469,10 +486,10 @@ export function crimeMinute(w: World, m: number): void {
   // a quiet day takes the edge off; lying low at home helps more
   const inside = venueAt(p.x, p.y),
     atHome = !!inside && inside.id === homeOfTier(p.home.tier);
-  l.heat = Math.max(0, l.heat - ((atHome ? 3.2 : 1.6) * coolRate(p) * (changed(p) ? 1.6 : 1)) / DAY);
+  l.heat = Math.max(0, l.heat - ((atHome ? 3.2 : 1.6) * coolRate(p) * (changed(p) ? 1.6 : 1) * (covered(w, m) ? 1.6 : 1)) / DAY);
   if (l.heat < 25 || l.trial || p.sleepUntil > 0 || !l.charges.length) return;
   // a patrol car answers a description; the watchman knows faces
-  const chance = (l.heat / 2600) * (watchman(w, 7) ? 4 : 1) * (atHome ? (l.heat >= 70 ? 0.35 : 0.012) : inside ? 0.6 : 1) * foundRate(p) * (changed(p) ? 0.6 : 1);
+  const chance = (l.heat / 2600) * (watchman(w, 7) ? 4 : 1) * (atHome ? (l.heat >= 70 ? 0.35 : 0.012) : inside ? 0.6 : 1) * foundRate(p) * (changed(p) ? 0.6 : 1) * (covered(w, m) ? 0.45 : 1);
   if (rnd(w) < chance) w.toast = { text: arrest(w, atHome ? "Sabaha karşı kapı çalındı: polis." : "Bir ekip otosu yanında durdu: “Kimlik!”"), tick: w.tick };
 }
 
@@ -480,7 +497,7 @@ export function crimeView(w: World, svc: string): View {
   const p = w.player,
     l = p.law,
     m = minuteOf(w);
-  const file: [string, string][] = l.charges.length ? l.charges.map((c): [string, string] => [CRIMES[c.k].label, c.proof >= 0.8 ? "delil güçlü" : c.proof >= 0.5 ? "tanık var" : "şüphe"]) : [];
+  const file: [string, string][] = l.charges.map((c): [string, string] => [CRIMES[c.k].label, c.proof >= 0.8 ? "delil güçlü" : c.proof >= 0.5 ? (c.who ? `tanık: ${w.npcs.find((q) => q.id === c.who)?.title ?? "biri"}` : "tanık var") : "şüphe"]);
   if (svc === "karakol")
     return {
       title: "Daramcık Polis Merkezi", sub: "Karakol Meydanı, Değirmenaltı. Nöbetçi memur yirmi dört saat masada.",
@@ -514,11 +531,13 @@ export function crimeView(w: World, svc: string): View {
     lines: [["Yakınındaki", n ? n.title : "kimse yok"], ["Gören göz", seen ? `${seen} kişi` : "yok"], ["Durum", `${heatWord(l.heat)} ${heatStars(l.heat)}`.trim()], ["Racon", `${Math.round(l.racon)}/100`], ["Sabıka", String(l.sabika)], ["Duruşma", l.trial ? `${dateText(l.trial)} · 10:00` : "yok"], ...file],
     groups: [
       { title: "El çabukluğu", note: "Kalabalık ve karanlık işini kolaylaştırır; yakalanırsan bütün çarşı duyar.", actions: [{ id: "yankesici", label: "Cebine uzan", off: none }, { id: "tezgah", label: "Tezgâhtan aşır", off: keeper && n!.job?.sells?.length ? undefined : "tezgâh başında esnaf yok" }] },
-      { title: "Zor kullanmak", note: "Silah gösterirsen para gelir ama mağdur doğruca karakola gider.", actions: [{ id: "darp", label: "Yumruk at", off: none }, { id: "gasp", label: "Silah göster, soy", off: none ?? (armed(p) ? undefined : "silahın yok") }] },
+      { title: "Zor kullanmak", note: "Silah gösterirsen para gelir ama mağdur doğruca karakola gider.", actions: [{ id: "darp", label: "Yumruk at", off: none }, { id: "gasp", label: "Silah göster, soy", off: none ?? (armed(p) ? undefined : "silahın yok") }, { id: "kasa", label: keeper ? `${n!.title}: kasayı boşalttır` : "Kasayı boşalttır", not: "Güpegündüz, bir dakikada. Dükkân seni bir mevsim unutmaz.", off: tillWhy(w, n) || undefined }] },
       { title: "Haraç", note: "Racon, güç ve silah esnafı ikna eder. Haftada bir uğrayıp zarfı alırsın; biri konuşana kadar.", actions: [{ id: "harac", label: "Dükkânı korumana al", off: keeper ? (l.rackets[n!.id] ? "zaten ödüyor" : undefined) : "iş başında esnaf yok" }, { id: "topla", label: "Haftalığı topla", off: n && l.rackets[n.id] ? (m >= l.rackets[n.id] ? undefined : "bu hafta ödedi") : "sana ödeyen biri değil" }] },
       { title: "Mal satmak", note: "Herkes alıcı değildir; yanlış kişiye teklif edersen ihbar edilirsin. Üstünde çok malla yakalanırsan suç ticarete döner.", actions: carried.length ? carried.map((k) => ({ id: `sat:${k}`, label: `${STUFF[k].label} sat · ${tl(Math.round((STUFF[k].price * 1.7) / 5) * 5)} (${has(p, k)} var)`, off: none })) : [{ id: "sat:esrar", label: "Satacak malın yok", off: "önce mal bul" }] },
       { title: "Tekerlek", note: "Kilit Sokak'a bakar; levye ve karanlık yardım eder. Çalıntı araçla polisin yanından geçmek ayrı bir cesaret.", actions: [{ id: "arac", label: other ? `${nameOf(other)}${other.from ? ` (${w.npcs.find((q) => q.id === other.from)?.title ?? "biri"})` : ""} çal · %${Math.round(theftOdds(w, other, seen) * 100)}` : "Araç çal", off: other ? undefined : "yanında park etmiş araç yok" }] },
       { title: "Gece işi", note: "Gece yarısından sonra kapalı bir dükkânın kapısında, levyeyle. Bekçi yakındaysa suçüstü.", actions: [{ id: "soygun", label: shop ? `${SHOP_NAME[shop]} kepengini aç${wary(w, shop) ? " · yeni kilit, boş kasa" : ""}` : "Dükkân soy", off: shop ? (has(p, "levye") ? undefined : "levyen yok") : "kapalı bir dükkânın kapısında değilsin" }] },
+      { title: "Büyük iş", note: "Önce sofrada konuşulur, sonra bakılır, en son gidilir.", actions: [{ id: "go:masa", label: p.isler?.plan ? "Sofraya dön" : "Sofrayı kur", not: p.isler?.plan ? `Hazırlık %${prep(w)}` : undefined, off: l.racon < NAME && !p.isler?.plan ? `racon ${NAME} ister` : undefined }] },
+      ...(l.charges.some((c) => c.who) ? [{ title: "Görenler", note: "Yanına git, konuş: rica edilir, derdi çözülür, korkutulur ya da memleketine yollanır. Hiçbiri sonsuza kadar susmaz.", lines: witnessLines(w), actions: [] }] : []),
     ],
   };
 }

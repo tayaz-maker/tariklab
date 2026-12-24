@@ -48,6 +48,9 @@ import { powerOn, waterOn } from "./bills.ts";
 import { canDuck, duck, duckOdds } from "./chase.ts";
 import { atDoor, garageAct, meetNow } from "./garage.ts";
 import { allHere } from "../core/late.ts";
+import { GRUDGE, begin, lookAround, lookNow, readyNow } from "./caper.ts";
+import { KASA } from "../world/capers.ts";
+import { copOptions, copTalk, witnessOptions, witnessTalk } from "./witness.ts";
 
 const R = 0.2;
 export const BUCKET = 8;
@@ -276,7 +279,7 @@ export function playerMinute(w: World, m: number): void {
       w.toast = { text: homeAgain(w), tick: w.tick };
       return;
     }
-    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim")) {
+    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif")) {
       p.sleepUntil = 0;
       p.held = null;
       if (p.house.laf) w.toast = { text: p.house.laf, tick: w.tick };
@@ -540,6 +543,13 @@ export function findTarget(w: World): Target | null {
     const held = w.turf[t.id].who;
     offer({ kind: "svc", id: "kose", label: `${t.name} köşesi · ${held === "sen" ? "senin" : held ? rivalDef(held).name : "sahipsiz"}`, x: t.corner[0], y: t.corner[1] }, Math.hypot(t.corner[0] - p.x, t.corner[1] - p.y) + 0.15, 1.15);
   }
+  if (p.isler?.plan && allHere()) {
+    // before the place that has been talked about at the table
+    const s = readyNow(w),
+      f = lookNow(w);
+    if (s) offer({ kind: "use", id: "isbasi", label: "İçeri gir", x: p.x, y: p.y }, -1, 9);
+    else if (f) offer({ kind: "use", id: "kesif", label: "Etrafa bak", x: p.x, y: p.y }, -1, 9);
+  }
   for (const s of SERVICES) {
     if (s.id === "bulusma" && !(allHere() && meetNow(minuteOf(w)))) continue; // one night a month
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
@@ -585,7 +595,7 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "off") return dismount(w);
   if (t.kind === "use") {
-    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : doThing(w, Number(t.id));
+    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "isbasi" ? begin(w) : doThing(w, Number(t.id));
     if (said) w.toast = { text: said, tick: w.tick };
     return p.held !== null;
   }
@@ -701,6 +711,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
     ...gossipOptions(w, n),
     ...ask("about", "Biraz kendinden bahsetsene."),
     ...crewOptions(w, n),
+    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n)] : []),
     ...numberOption(w, n),
   ];
   const p = w.player;
@@ -916,6 +927,9 @@ export function talkStart(w: World, id: string, acrossRoom = false): boolean {
     if (kept) text = `${text} ${kept}`;
   }
   if (n.job?.sells && atWork(n) && heart(n, m) <= -9) text = `"Sana satacak bir şeyim yok." ${n.title} tezgâhın üstündekileri kendine doğru çekti.`;
+  // a till emptied in daylight is remembered for a season (sim/caper.ts)
+  const robbed = allHere() && (p.isler?.done[id] ?? -1e9) + GRUDGE > day;
+  if (robbed) text = KASA.yasak;
   if (id === LANDLORD && p.rent.owed && met.n > 0) text = pick(w, L.RENT_ASK).replace("{owed}", tl(p.rent.owed));
   firstLook(w);
   met.n++;
@@ -928,7 +942,8 @@ export function talkStart(w: World, id: string, acrossRoom = false): boolean {
   p.fx = (n.x - p.x) / d;
   p.fy = (n.y - p.y) / d;
   p.mx = p.my = 0;
-  w.convo = { npc: id, text: fill(text, w, n), opts: options(w, n, hurry), turns: 0, start: m, hurry };
+  w.convo = { npc: id, text: fill(text, w, n), opts: robbed ? [...witnessOptions(w, n), { id: "bye", label: "Çık." }] : options(w, n, hurry), turns: 0, start: m, hurry };
+  if (robbed) return true;
   meetTalk(w, n);
   if (p.house.guest?.who === n.id) w.convo.opts = options(w, n, false);
   openingTalk(w, n);
@@ -956,6 +971,18 @@ function choose(w: World, optId: string): boolean {
     c.turns++;
     // over the thing itself, or on the doorstep, that is all the talk is about
     c.opts = c.ad || c.door ? [...eldenOptions(w, o), { id: "bye", label: c.ad ? "Düşüneyim." : "Görüşürüz." }] : options(w, o, false);
+    return true;
+  }
+  if (optId.startsWith("tanik:")) {
+    const o = w.npcs.find((x) => x.id === c.npc)!,
+      said = (["kur", "zarf", "mesafe"].includes(optId.slice(6)) || optId.startsWith("tanik:bilgi") ? copTalk : witnessTalk)(w, o, optId.slice(6));
+    if (!w.convo) {
+      w.toast = { text: said, tick: w.tick };
+      return true;
+    }
+    c.text = said;
+    c.turns++;
+    c.opts = options(w, o, false);
     return true;
   }
   if (optId.startsWith("tayfa:") || optId.startsWith("dert:") || optId.startsWith("laf:")) {
