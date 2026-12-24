@@ -173,6 +173,9 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
       ills: [{ k: "kalp", st: 0.8, known: false, pill: false, since: m, seen: 0 }, { k: "seker", st: [2.95, 1.2, 0.8][old], known: true, pill: old > 0, since: m, seen: m - 80 * DAY }],
       teeth: [8, 30, 70][old], talk: old === 2 ? { n: 6, next: 2 * DAY + hm(18, 30), miss: 0 } : null, floor: 0, check: 0, next: m + (2 + (seed % 5)) * DAY, f: {},
     };
+    // a street with years of its own around them, a telephone that will ring on the wrong day, and for one of them a last season
+    w.folk = { y: 2017, plan: [{ m: m + 3 * DAY, k: "cenaze", a: "ismet" }, { m: m + 6 * DAY, k: "dugun", a: "burak", b: "aylin" }, { m: m + 8 * DAY, k: "veda", a: "okan" }], pairs: {}, log: [] };
+    if (old === 1) Object.assign(p.care, { son: m + (9 + (seed % 5)) * DAY });
   }
   if (kind === "evli") p.love.es = { ...newSpouse(w, w.npcs.find((n) => n.id === "elif")!, m), next: m + 2 * DAY, hints: seed % 2 ? 3 : 0 };
   p.routine.quiet = [];

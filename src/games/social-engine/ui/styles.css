@@ -251,10 +251,10 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; background: #2a164
 .said { background: #3a2a10; border-left: 4px solid var(--gold); color: var(--paper) !important; padding: 9px 12px; margin: 10px 0 !important; }
 .shut { color: #ffb36b !important; font-weight: 700; margin-top: 12px; }
 .note { color: var(--muted); font-size: 13.5px; }
-.svc .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 2px 18px; margin: 8px 0; }
-.svc .rows div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--line); padding: 5px 0; font-size: 14px; }
-.svc .rows span { color: var(--muted); }
-.svc .rows b { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+:is(.svc, .son) .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 2px 18px; margin: 8px 0; }
+:is(.svc, .son) .rows div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--line); padding: 5px 0; font-size: 14px; }
+:is(.svc, .son) .rows span { color: var(--muted); }
+:is(.svc, .son) .rows b { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .svc .menu { margin-top: 8px; }
 .svc .menu.foot { margin-top: 20px; }
 /* the wardrobe, and pictures of what is for sale */
@@ -727,12 +727,12 @@ body[data-touch] .dash span { width: 56px; }
 .zaman .new-day { color: var(--paper); font-size: 15.5px; }
 .zaman .shut { margin-top: 8px; }
 .gecir { display: grid; gap: 6px; margin: 10px 0 4px; }
-.gecir button, .ayar button, .gunler button, .saat button, .ajan-is button, .gecis .menu button.ince {
+.gecir button, .mirascilar button, .ayar button, .gunler button, .saat button, .ajan-is button, .gecis .menu button.ince {
   min-width: 44px; min-height: 44px; margin: 0; padding: 4px 10px; background: none; color: var(--paper); font-weight: 650;
   border: calc(3 * var(--u)) solid transparent; border-image: var(--f-btn) 3 fill / calc(3 * var(--u)) stretch; border-radius: 0;
 }
 .gecir button { display: flex; align-items: center; gap: 12px; text-align: left; }
-.gecir button.primary { border-image-source: var(--f-gold); color: #2a1604; }
+.gecir button.primary, .mirascilar button.primary { border-image-source: var(--f-gold); color: #2a1604; }
 .gecir b { display: block; font-size: 17px; font-weight: 800; }
 .gecir small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
 .gecir button.primary small { color: #5a3a10; }
@@ -1069,6 +1069,18 @@ body[data-touch] .tezgah { bottom: max(14px, var(--sab)); }
 .aile-sec button small { grid-column: 1 / -1; color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.35; }
 .aile-sec button.on { border-left-color: var(--pink); background: #35184a; }
 .aile-sec button:disabled:not(.on) { opacity: 0.5; }
+/* the end of a life, the notary's table: whoever could go on, and what they would have of it */
+.son .rows .eksi b { color: #ff9a8a; }
+.son .rows .toplam { border-top: 3px solid var(--line); }
+.son .rows .toplam b { color: var(--gold); }
+.son > .face { width: 108px; height: 108px; image-rendering: pixelated; margin: 4px 0; }
+.mirascilar { display: grid; gap: 6px; margin: 10px 0; }
+.mirascilar button { display: flex; align-items: center; gap: 12px; min-height: 60px; text-align: left; }
+.mirascilar .face { flex: none; width: 48px; height: 48px; image-rendering: pixelated; background: var(--hole); }
+.mirascilar button span { min-width: 0; }
+.mirascilar b { display: block; font-size: 16.5px; font-weight: 800; }
+.mirascilar small { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.mirascilar button.primary small { color: #5a3a10; }
 .an-sahne { position: relative; overflow: hidden; margin: 4px 0 10px; aspect-ratio: 176 / 70; background: var(--hole); }
 /* four pictures cut from one strip, one upon the other, seen in turn */
 .an-sahne i { position: absolute; inset: 0; background-image: var(--kare); background-size: 400% 100%; image-rendering: pixelated; opacity: 0; animation: sahne 1.4s steps(1) infinite; }

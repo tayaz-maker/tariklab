@@ -40,7 +40,7 @@ export function serviceAtStart(w: World): void {
     a.due = m + (40 + Math.floor(hash(w.seed, 1111, 41) * 70) + Math.max(0, 20 - p.bio.age) * 365) * DAY;
   }
 }
-const ageNow = (w: World): number => w.player.bio.age + Math.floor(dayOf(minuteOf(w)) / 365);
+const ageNow = (w: World): number => (w.player.bio.born === undefined ? w.player.bio.age + Math.floor(dayOf(minuteOf(w)) / 365) : Math.floor((minuteOf(w) - w.player.bio.born) / (365 * DAY)));
 const ymd = (m: number): string => {
   const q = dateOf(m);
   return `${q.y}-${String(q.mo).padStart(2, "0")}-${String(q.d).padStart(2, "0")}`;

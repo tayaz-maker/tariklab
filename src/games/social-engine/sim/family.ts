@@ -9,6 +9,7 @@ import { r2, tl } from "../core/money.ts";
 import { feastFrom } from "../core/season.ts";
 import { HOUSES, KIN_NAMES, RINGS, SIBLING_JOBS, TOWNS, houseOf, townOf, type KinWho, type Ring } from "../world/kin.ts";
 import { AUNT, BACK, CALLED, LENT, STAY, type Stay } from "../world/stay.ts";
+import { AFTER } from "../world/heir.ts";
 import { ablative } from "../core/suffix.ts";
 import { bump } from "./stats.ts";
 import { carriesIllegal, hold } from "./vice.ts";
@@ -335,7 +336,7 @@ export function tripWhy(w: World, days = 2): string {
   return ties(w, days) || (rich(w) < tripFare(f) ? `Bilet ${tl(tripFare(f))}.` : "");
 }
 /** Off to the coach station. Whoever has a job asks for the days: the ones they have coming are paid, the rest are not. */
-function depart(w: World, days: number): string {
+export function depart(w: World, days: number): string {
   const p = w.player,
     f = p.family!,
     m = minuteOf(w),
@@ -398,6 +399,10 @@ export function homeAgain(w: World): string {
   const list = [...BACK.hep, ...(BACK[f.ev] ?? [])],
     line = said(w, f, list[Math.floor(hash(w.seed, dayOf(minuteOf(w)), 71) * list.length)]);
   p.inv.erzak = Math.min(12, (p.inv.erzak ?? 0) + 2);
+  if (f.f.cenaze !== undefined) {
+    delete f.f.cenaze;
+    return AFTER;
+  }
   // the debt that was not to be hurried is on the table at every meal
   const due = f.debt > 0 && minuteOf(w) > f.due;
   if (due) for (const k of f.kin) if (k.alive && k.id !== "kardes") k.rel = clamp(k.rel - 3);
