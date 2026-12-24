@@ -10,12 +10,12 @@ export function builtPreviewArgs(metadata, port) {
     throw new Error("unsupported built preview command; inspect the build metadata");
   if (!Number.isInteger(Number(port)) || Number(port) < 1024 || Number(port) > 65535)
     throw new Error("invalid preview port");
-  return ["scripts/with-app-env.mjs", "npx", "wrangler", "--cwd", "./", "dev", "--port", String(port), "--host", "127.0.0.1"];
+  return ["wrangler", "--cwd", "./", "dev", "--port", String(port), "--host", "127.0.0.1"];
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const metadata = JSON.parse(readFileSync(".output/nitro.json", "utf8"));
-  const child = spawn(process.execPath, builtPreviewArgs(metadata, process.argv[2]), { stdio: "inherit" });
+  const child = spawn("npx", builtPreviewArgs(metadata, process.argv[2]), { stdio: "inherit" });
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => child.kill(signal));
   child.on("error", error => { console.error(error); process.exit(1); });
   child.on("exit", code => process.exit(code ?? 1));
