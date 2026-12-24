@@ -16,7 +16,7 @@ import { heatingSeason, usesStove } from "./winter.ts";
 import { marketOpen } from "./selvili.ts";
 import { turfDef } from "../world/turf.ts";
 import { SPOTS, homeOfTier } from "../world/map.ts";
-import { text, voice } from "./phone.ts";
+import { PLAN, text, voice } from "./phone.ts";
 import { atWorkAt, engaged } from "./career.ts";
 import { nextClass, schoolAt } from "./school.ts";
 import { keepsShopAt, monthBill, shopName } from "./shop.ts";
@@ -27,6 +27,7 @@ import { MEETINGS, placeOf } from "./wedding.ts";
 import { feastFrom } from "../core/season.ts";
 import { kidDates } from "./child.ts";
 import { visits } from "./clinic.ts";
+import { roofDates } from "./dues.ts";
 
 const who = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
 const like = (n: Npc, v: number): void => void (n.rel.player = Math.max(-100, Math.min(100, (n.rel.player ?? 0) + v)));
@@ -269,13 +270,14 @@ export function agenda(w: World, days = 31): Entry[] {
   if (p.service.st === "sevk") add("sevk", p.service.due, "haber", "Askere gidiş", "iskele", { heavy: true });
   if (p.rent.owed) add("kiraborc", m, "para", "Kira borcu", `${tl(p.rent.owed)} · ${who(w, LANDLORD)?.title ?? ""} bekliyor`, { heavy: true });
   if (p.home.rent) add("kira", p.rent.due, "para", "Kira günü", tl(p.home.rent), { heavy: p.money + f.bank < p.home.rent });
+  for (const q of roofDates(w)) add(q.id, Math.max(m, q.m), q.id === "yil" ? "koltuk" : "anahtar", q.title, q.note, { heavy: q.heavy });
   if (f.loan) add("kredi", f.loan.nextDue, "atm", "Kredi taksiti", `${tl(f.loan.instalment)} · bankadan çekilir`, { heavy: f.bank < f.loan.instalment });
   if (f.mortgage) add("konut", f.mortgage.nextDue, "atm", "Konut kredisi taksiti", `${tl(f.mortgage.instalment)} · bankadan çekilir`, { heavy: f.bank < f.mortgage.instalment });
   for (const x of ph.ious) add(`borc:${x.who}`, Math.max(m, x.due), "para", x.v > 0 ? `${who(w, x.who)?.title ?? "Biri"} borcunu getirecek` : `${who(w, x.who)?.title ?? "Birine"} · borcun`, tl(Math.abs(x.v)), { heavy: x.v < 0 });
   const first = nextMonthStart(day) * DAY + hm(9);
   if (!usesStove(p) && heatingSeason(first)) add("gaz", first, "para", "Doğalgaz faturası", "ayın biri, bankadan çekilir");
   if (p.gas) add("gazborc", m, "para", "Gaz kesik", `borç ${tl(p.gas)}`, { heavy: true });
-  if (ph.plan > m) add("paket", ph.plan, "telefon", "Telefon paketi bitiyor", "₺25 · 30 gün");
+  if (ph.plan > m) add("paket", ph.plan, "telefon", "Telefon paketi bitiyor", `${tl(PLAN.price)} · ${PLAN.days} gün`);
   for (const c of p.cars) {
     if (c.how === "rent" && c.until) add(`arac:${c.id}`, c.until, "arac", "Kiralık scooter dönüyor", "rıhtıma bırak");
     if (c.how === "own" && c.tax > m) add(`sigorta:${c.id}`, c.tax, "arac", "Araç sigortası bitiyor", "Araç uygulamasından yenilenir");

@@ -5,7 +5,9 @@
 import type { Npc, Player, Shop, World } from "../core/types.ts";
 import { DAY, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
-import { r2, tl } from "../core/money.ts";
+import { even, r2, tl } from "../core/money.ts";
+import { level } from "../core/prices.ts";
+import { wageLevel } from "./prices.ts";
 import { genitive, locative } from "../core/suffix.ts";
 import { isWinter } from "../core/season.ts";
 import { SHOP_ROOMS, SPOTS, W, buildingById, fixedAt, isGround, isShopRoom, roomAt, setFurniture, setSpots, venueAt, type Spot } from "../world/map.ts";
@@ -686,7 +688,7 @@ export function handsFor(w: World): { n: Npc; ask: number; why: string }[] {
     if (!n || s?.hands.some((h) => h.who === id)) return [];
     const rel = n.rel.player ?? 0,
       why = rel < 5 ? "seni tanımıyor" : (s?.f[`gitti:${id}`] ?? 0) > minuteOf(w) ? "bir süre dönmez" : w.player.love.who === id ? "aynı evde aynı iş, olmaz" : w.player.crew.hands.some((h) => h.id === id) ? "tayfanda" : (s?.hands.length ?? 0) >= 2 ? "iki kişiden fazlası sığmaz" : "";
-    return [{ n, ask: Math.round(HANDS[id].ask * (rel >= 40 ? 0.94 : 1)), why }];
+    return [{ n, ask: Math.round(HANDS[id].ask * wageLevel(minuteOf(w)) * (rel >= 40 ? 0.94 : 1)), why }];
   }).sort((a, b) => Number(!!a.why) - Number(!!b.why) || (b.n.rel.player ?? 0) - (a.n.rel.player ?? 0));
 }
 /** What a hand on the books costs beside the wage in 2017: premiums, tax, the lot. */
@@ -700,7 +702,7 @@ export function takeOn(w: World, id: string, ins: boolean): string {
     m = minuteOf(w),
     off = [0, 1, 2, 3, 4, 5, 6].find((d) => s.days & (1 << d)) ?? 0,
     pay = ins ? q.ask : Math.round(q.ask * 1.06);
-  s.hands.push({ who: id, pay, ins, note: 60, since: (dayOf(m) + 1) * DAY, off: s.days === 127 ? off : -1, old: { job: n.job, wake: n.wake, bed: n.bed } });
+  s.hands.push({ who: id, pay, ins, note: 60, since: (dayOf(m) + 1) * DAY, off: s.days === 127 ? off : -1, old: { job: n.job, wake: n.wake, bed: n.bed }, ...(level() === 1 ? {} : { lev: level() }) });
   setHours(w);
   like(w, id, 6);
   w.feed.push({ m, text: `${n.title} ${locative(shopName(s))} işe başlıyor.` });
@@ -1048,10 +1050,12 @@ export function payTab(w: World): string {
   return `Toptancının defteri kapandı: ${tl(sum)}.`;
 }
 /** Money out of the till into the purse, or the other way. */
+/** Small change for the drawer. */
+export const FLOAT = 100;
 export function till(w: World, out: boolean): string {
   const p = w.player,
     s = p.shop!,
-    sum = r2(out ? Math.floor(s.till) : Math.min(100, Math.floor(p.money)));
+    sum = r2(out ? Math.floor(s.till) : Math.min(even(FLOAT), Math.floor(p.money)));
   if (!(sum > 0)) return out ? "Kasada alınacak bir şey yok." : "Cebinde koyacak bir şey yok.";
   s.till = r2(s.till + (out ? -sum : sum));
   p.money = r2(p.money + (out ? sum : -sum));
@@ -1081,7 +1085,7 @@ export function moveOff(w: World, id: string): string {
 export function raise(w: World, id: string): string {
   const h = w.player.shop!.hands.find((q) => q.who === id);
   if (!h) return "";
-  h.pay = Math.round(h.pay * 1.06);
+  h.pay = Math.round(h.pay * 1.06); // on top of what January brings
   h.note = Math.min(100, h.note + 14);
   like(w, id, 3);
   return `Artık ayda ${tl(h.pay)}. Önlüğünü düzeltti, tezgâhı bir daha sildi.`;

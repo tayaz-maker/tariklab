@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { level } from "../core/prices.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { ageOf, hire, momentAct, momentView, quietWay } from "../sim/career.ts";
@@ -284,6 +285,25 @@ test("a child who is not grown yet: the years go by without anybody at the wheel
   assert.ok(w.npcs.length === 49 && w.npcs.every((n) => n.age <= 98));
   for (let i = 0; i < DAY * TPM; i++) step(w);
   assert.ok(w.eco.usd > 0 && w.player.rent.due > minuteOf(w));
+});
+
+test("what waits seven years for a child has not melted when it is handed over", () => {
+  const w = life(8, 80);
+  w.tick = (800 * DAY + hm(9) - 300) * TPM; // the summer of 2019
+  minuteOf(w);
+  w.eco.lev = level();
+  withKids(w, [11.2], false);
+  const p = w.player;
+  Object.assign(p, { money: 100, props: [], cars: [] });
+  p.fin.bank = 90000;
+  w.over = "x";
+  const e = estateOf(w),
+    s = shareOf(w, "kalsin", e, true),
+    was = level();
+  inherit(w, 0, "kalsin");
+  assert.ok(level() > was * 4, "the years went by");
+  for (let i = 0; i < 3 * TPM; i++) step(w);
+  assert.ok(Math.abs(w.player.fin.bank / s.cash - 1) < 0.02, `${w.player.fin.bank.toFixed(0)} of ${s.cash.toFixed(0)}`);
 });
 
 test("the keys can be handed over while there is somebody to hand them over: dearer, and the telephone rings from them ever after", () => {

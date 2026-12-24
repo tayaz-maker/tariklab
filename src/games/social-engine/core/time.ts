@@ -1,10 +1,11 @@
 import type { World } from "./types.ts";
+import { at } from "./prices.ts";
 
 export const TPM = 20; // simulation ticks per game minute; at 1× speed a game minute is one real second, so a tick is 50 ms
 export const DAY = 1440;
 export const START_MIN = 5 * 60; // the world wakes at 05:00 on Tuesday 18 April 2017; a new game warms up to 07:00
 
-export const minuteOf = (w: World): number => START_MIN + Math.floor(w.tick / TPM);
+export const minuteOf = (w: World): number => at(START_MIN + Math.floor(w.tick / TPM));
 export const todOf = (m: number): number => m % DAY;
 export const dayOf = (m: number): number => Math.floor(m / DAY);
 /** Day of the week, 0 = Monday. Day 0 of the game, 18 April 2017, was a Tuesday. */

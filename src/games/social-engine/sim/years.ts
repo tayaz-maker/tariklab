@@ -61,7 +61,9 @@ export function yearWhy(w: World): string {
   if (p.love.plan) return "Düğün defteri açık. Önce düğün.";
   if (p.care?.son) return "Doktorun dediği bir mevsimdi. Bu yılı günleriyle yaşa.";
   if (Object.values(p.body.dep).some((v) => v >= 60)) return "Bedenin bir yılı bekleyecek hâlde değil.";
-  if (p.money + p.fin.bank < p.home.rent + 400) return "Kenarda bir aylık para yok; yıl önce cebini bitirir.";
+  // whoever has a wage or a pension that covers the roof gets by from one month to the next; anybody else needs a month in hand
+  const steady = Math.max(p.career.job?.pay ?? 0, p.career.pension ?? 0) > p.home.rent * 1.15;
+  if (p.money + p.fin.bank < (steady ? 250 : p.home.rent + 400)) return steady ? "Cebinde haftayı çıkaracak para yok; yıl hiç çıkmaz." : "Kenarda bir aylık para yok; yıl önce cebini bitirir.";
   return "";
 }
 
@@ -158,11 +160,11 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
   if (own || some) {
     if (!own) y.asked++;
     const v = momentView(w);
-    if (v) return [...out, { k: at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : "aile", m, text: v.text, ask: true }];
+    if (v) return [...out, { k: at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "para" ? (at.id === "kur" ? "borc" : "ev") : "aile", m, text: v.text, ask: true }];
   }
   const v = momentView(w),
     said = momentAct(w, quietWay(w));
-  if (v && said) y.said.push({ m, text: v.text, w: at.id === "mahalle" ? 4 : at.id === "cocuk" ? 3 : at.id === "ara" || at.id === "es" ? 2 : 1 });
+  if (v && said) y.said.push({ m, text: v.text, w: at.k === "para" ? 5 : at.id === "mahalle" ? 4 : at.id === "cocuk" ? 3 : at.id === "ara" || at.id === "es" ? 2 : 1 });
   if (y.said.length > 60) y.said.splice(0, 20);
   return out;
 }

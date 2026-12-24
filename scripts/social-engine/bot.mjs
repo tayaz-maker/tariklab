@@ -14,11 +14,13 @@ import { estateChecks } from "./estate.mjs";
 import { familyChecks } from "./family.mjs";
 import { kidChecks } from "./kids.mjs";
 import { yearChecks } from "./years.mjs";
+import { duesChecks } from "./dues.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
 import { eldenChecks } from "./elden.mjs";
 import { shareChecks } from "./share.mjs";
+import { slowChecks } from "./slow.mjs";
 import { saveChecks } from "./saves.mjs";
 import { timeChecks } from "./time.mjs";
 import { worstMust } from "./worst.mjs";
@@ -709,6 +711,8 @@ try {
     report.checks.touch = true;
     await ctx.close();
   }
+  // the first screen on a slow line, and on one that breaks
+  report.checks.slow = await slowChecks(browser, base, out);
   report.checks.phone = await phoneChecks(browser, base, out);
   report.checks.firstDay = await eyesOnly(browser, base, out);
   report.checks.moments = await momentChecks(browser, base, out);
@@ -733,6 +737,8 @@ try {
   report.checks.years = await yearChecks(browser, base, out);
   // the neighbours' own years, the end of a long life and whoever has the keys after it (heir.mjs)
   report.checks.heir = await heirChecks(browser, base, out);
+  // what a lira is worth: the paper in January, a rent when its year is up, and every page in the dearest of the years (dues.mjs)
+  report.checks.dues = await duesChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over
