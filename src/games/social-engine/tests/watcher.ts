@@ -38,7 +38,7 @@ import { baslat, omurOf } from "../sim/fate.ts";
 import { saatOf } from "../sim/saat.ts";
 import type { Cause } from "../world/fate.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "goruntulu"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -245,6 +245,24 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
     Object.assign(s, { k: turn ? "usta" : "kosu", sarj: 100 });
     p.fin.bank = 4000;
     p.phone.plan = m + 60 * DAY;
+  }
+  if (kind === "goruntulu") {
+    // a recording that goes on file tomorrow, a petition with an answer to come, and one of one's own inside: just taken, promised an envelope out
+    // of a box that is empty, or on his way home
+    const turn = Math.floor(seed / KINDS.length) % 3;
+    know(["baris", "mahmut", "nuri"], 55);
+    p.law.racon = 40;
+    p.law.charges = [
+      { k: "tezgah", m: m - DAY, proof: 0.4, iz: { mont: "siyah montlu", kam: "bakkal", at: m + DAY + 95 } },
+      { k: "gasp", m: m - 9 * DAY, proof: 0.8, who: "nuri", iz: { yuz: 1, mont: "siyah montlu" } },
+    ];
+    p.law.dilek = { m: m - 9 * DAY, k: "gasp", tur: "yuz", at: (dayOf(m) + 3 + (seed % 3)) * DAY + hm(15, 20) };
+    p.crew.hands = [
+      { id: "baris", sadik: 66, ucret: ABLE.baris.ucret, job: "bos", turf: "carsi", since: 0, usta: 0, out: m + [40, 30, 4][turn] * DAY, why: "icerde", borc: 0, goz: 0, ...(turn ? { aile: { yaz: m - 9 * DAY, ...(turn === 1 ? { soz: 1 as const } : { son: m - 5 * DAY }) } } : {}) },
+      { id: "mahmut", sadik: 70, ucret: ABLE.mahmut.ucret, job: "bos", turf: "carsi", since: 0, usta: 0, out: 0, why: "", borc: 0, goz: 0 },
+    ];
+    p.crew.kasa = turn === 1 ? 0 : 900;
+    p.money = 3000;
   }
   if (kind === "tekerlekli") {
     // a letter about a number plate on its way, a car with the master, a door on the hill whose month is up, with or without the money for
