@@ -33,7 +33,7 @@ import { soulOf } from "../sim/household.ts";
 import { TURFS, colourOf } from "../world/turf.ts";
 import { EMBLEM, emblem } from "./turf.ts";
 import { BIT } from "../sim/wear.ts";
-import { OUT, Pix, css, dk, hex, lt } from "./pix.ts";
+import { OUT, Pix, blend, css, dk, hex, lt } from "./pix.ts";
 
 export type View = { x: number; y: number; zoom: number };
 /** The name over a shop's own back wall. */
@@ -911,6 +911,8 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       if (ghost) show(ghost.k, ghost.x, ghost.y, { d: 1e6 + 1, alpha: ghost.ok ? 0.92 : 0.5 });
     };
     // ---- what the player has put in their own flat ----
+    /** The meter has a seal on it: one candle, and whatever comes in at the window. */
+    const sealed = !!openRoom && homeOfTier(w.player.home.tier) === openRoom.id && w.player.bills?.cut.el !== undefined;
     if (openRoom && homeOfTier(w.player.home.tier) === openRoom.id) {
       const h = w.player.house,
         a = cut[openRoom.id],
@@ -927,10 +929,10 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
             ty = Y(y) + th.oy;
           within.push({ d: o.d ?? (f?.flat ? -0.9 + (k === "kedi" ? 0.2 : 0) : y * CH + 13), draw: () => {
             c.globalAlpha = a * (o.alpha ?? 1);
-            c.drawImage(dark > 0.2 && th.lit ? th.lit : th.cv, tx, ty);
+            c.drawImage(dark > 0.2 && th.lit && !sealed ? th.lit : th.cv, tx, ty);
             c.globalAlpha = 1;
           } });
-          if (dark > 0.1 && (o.alpha ?? 1) === 1) {
+          if (dark > 0.1 && !sealed && (o.alpha ?? 1) === 1) {
             if (k === "lamba") {
               glows.push([tx + 9, ty + 12, 60, "#ffcf7a", dark], [tx + 9, ty + 38, 74, "#ffb45a", dark * 0.8]);
               halo.push([tx + 9, ty + 14, 46, "#ffb84a", 0.34 * dark]);
@@ -1259,6 +1261,23 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         const sit = !!(p.seat && SPOTS[p.seat].sit),
           [pose, step] = poseOf(null, p.moving, sit, !!w.convo, 0.3);
         stand("player", p.look, ppx, ppy, p.fx, p.fy, { pose, step, me: true, umb: raining && !isSheltered(ppx, ppy) && !sit && pose !== "fish", blink: (t / 3300) % 1 < 0.045, low: sit ? 8 : 0 });
+        // no light in the flat: a candle in the hand, held away from the sleeve
+        if (sealed && dark > 0.25 && !p.held) late.push(() => {
+          const u = X(ppx) + 9,
+            v = Y(ppy) - 14 + (sit ? 5 : 0),
+            up = Math.floor(t / 130) % 3;
+          c.fillStyle = "#140a18";
+          c.fillRect(u - 1, v - 1, 4, 7);
+          c.fillRect(u - 2, v + 5, 6, 3);
+          c.fillStyle = "#f8edd2";
+          c.fillRect(u, v, 2, 5);
+          c.fillStyle = "#c98f45";
+          c.fillRect(u - 1, v + 5, 4, 1);
+          c.fillStyle = "#ff8a2a";
+          c.fillRect(u, v - 4 - (up === 1 ? 1 : 0), 2, 4);
+          c.fillStyle = "#fff6b8";
+          c.fillRect(u + (up === 2 ? 1 : 0), v - 2, 1, 2);
+        });
       }
     }
     if (bp && f.showPlayer) {
@@ -1400,9 +1419,23 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       l.fillStyle = "#fffaf0";
       for (const [x, y, ww, hh] of bright) l.fillRect(x, y, ww, hh);
       if (inside > 0.01 && openRoom) {
+        const [rx, ry, rw, rh] = [X(openRoom.x0) - 4, Y(openRoom.y0) - 30, (openRoom.x1 - openRoom.x0) * CW + 8, (openRoom.y1 - openRoom.y0) * CH + 34];
         l.globalAlpha = cut[openRoom.id];
-        l.fillStyle = "#fff4e0";
-        l.fillRect(X(openRoom.x0) - 4, Y(openRoom.y0) - 30, (openRoom.x1 - openRoom.x0) * CW + 8, (openRoom.y1 - openRoom.y0) * CH + 34);
+        l.fillStyle = sealed ? css(blend(hex("#fff4e0"), hex("#3b3266"), Math.min(1, dark * 1.15))) : "#fff4e0";
+        l.fillRect(rx, ry, rw, rh);
+        if (sealed && dark > 0.1) {
+          // the candle reaches as far as the walls and no further
+          l.save();
+          l.beginPath();
+          l.rect(rx, ry, rw, rh);
+          l.clip();
+          l.globalCompositeOperation = "lighter";
+          const r = 92 + ((Math.floor(t / 130) * 7) % 5) * 2,
+            p = pool(r, "#ffb45a");
+          l.globalAlpha = Math.min(1, dark * 1.1) * cut[openRoom.id];
+          l.drawImage(p, Math.round(X(ppx) + 7 - p.width / 2), Math.round(Y(ppy) - 10 - p.height / 2));
+          l.restore();
+        }
         l.globalAlpha = 1;
       }
       c.globalCompositeOperation = "multiply";

@@ -27,6 +27,7 @@ import { spouseMonth } from "./household.ts";
 import { text } from "./phone.ts";
 import { eloped, marry, planOf, takeDate } from "./wedding.ts";
 import { birth, custody, support } from "./child.ts";
+import { spend } from "./purse.ts";
 
 // A home, a faith, a marriage, children, a divorce, a business: the long arcs of a life, each
 // with its 2017 prices and its Turkish paperwork. Nothing here is scripted; every step is
@@ -80,14 +81,7 @@ export const stateWord = (v: number): string => (v >= 90 ? "yeni gibi" : v >= 76
 export const emlakOpen = (m: number): boolean => dowOf(m) < 6 && todOf(m) >= hm(9, 30) && todOf(m) < hm(19);
 const office = (m: number): boolean => dowOf(m) < 5 && todOf(m) >= hm(9) && todOf(m) < hm(17);
 
-function pay(w: World, amount: number): boolean {
-  const p = w.player;
-  if (p.money + p.fin.bank < amount) return false;
-  const cash = Math.min(p.money, amount);
-  p.money = r2(p.money - cash);
-  p.fin.bank = r2(p.fin.bank - (amount - cash));
-  return true;
-}
+const pay = (w: World, amount: number): boolean => spend(w.player, amount, "", "cash") !== null;
 
 function estateAct(w: World, id: string): string {
   const p = w.player,

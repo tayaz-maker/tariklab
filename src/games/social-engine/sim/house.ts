@@ -22,6 +22,8 @@ import { madeOf } from "./estate.ts";
 import { nextOrder, sitDown } from "./orders.ts";
 import { CRAFTS, craftOf } from "../world/orders.ts";
 import type { View } from "./finance.ts";
+import { spend } from "./purse.ts";
+import { powerOn, waterOn } from "./bills.ts";
 
 export type Furn = {
   name: string;
@@ -255,13 +257,7 @@ export function stepClear(w: World): void {
 const fitsHere = (x: number, y: number, room: number): boolean => [-0.2, 0.2].every((a) => [-0.2, 0.2].every((b) => roomAt(Math.floor(x + a), Math.floor(y + b)) === room && !blockAt(Math.floor(x + a), Math.floor(y + b))));
 
 // ---- buying and selling -----------------------------------------------------------------------------------
-function payAny(p: Player, v: number): boolean {
-  if (p.money + p.fin.bank < v) return false;
-  const bank = Math.min(p.fin.bank, v);
-  p.fin.bank = r2(p.fin.bank - bank);
-  p.money = r2(p.money - (v - bank));
-  return true;
-}
+const payAny = (p: Player, v: number): boolean => spend(p, v, "eşya") !== null;
 export const nameOfThing = (k: string): string => FURN[k]?.name ?? BETTER[k]?.name ?? k;
 /** Order something: paid now, carried up tomorrow morning. */
 export function order(w: World, k: string): string {
@@ -321,12 +317,16 @@ export function thingNear(w: World): { i: Placed; label: string; d: number } | n
   }
   return best;
 }
+/** What does nothing without a socket that is alive. */
+const PLUGGED = new Set(["tv", "bilgisayar", "camasir", "pikap", "radyo", "dikis"]);
 export function doThing(w: World, id: number): string {
   const p = w.player,
     h = p.house,
     i = h.items.find((q) => q.id === id),
     f = i && FURN[i.k];
   if (!i || !f?.use) return "";
+  if (PLUGGED.has(i.k) && !powerOn(p)) return "Düğmeye bastın. Elektrik yok; düğme de bunu biliyordu.";
+  if (i.k === "camasir" && !waterOn(p)) return "Makine döner de suyu nereden bulsun.";
   if (i.k in CRAFT_TOOLS) {
     const o = nextOrder(w, i.k);
     if (o) return sitDown(w, o.id);

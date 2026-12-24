@@ -11,6 +11,7 @@ import { attendMeeting, meetingOpen } from "./story.ts";
 import { joinGame, say, isRaining } from "./npc.ts";
 import type { View } from "./finance.ts";
 import { COAL_MAX, hasFlu, heatingSeason, usesStove } from "./winter.ts";
+import { waterOn } from "./bills.ts";
 
 // Selvili, the quarter past the mosque: the Tuesday market and the groceries a household cooks from,
 // the old double bath-house, the headman's office and its small mercies, and the five-a-side pitch.
@@ -56,6 +57,7 @@ export function cook(w: World): string {
   const p = w.player,
     m = minuteOf(w);
   if (!(p.inv.erzak ?? 0)) return "Dolap boş; pazardan ya da bakkaldan erzak al.";
+  if (!waterOn(p)) return "Tencere hazır, su yok. Musluk sana bakıyor.";
   p.inv.erzak!--;
   if (!p.inv.erzak) delete p.inv.erzak;
   p.hunger = Math.max(0, p.hunger + COOKED.hunger);

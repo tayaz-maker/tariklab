@@ -17,6 +17,7 @@ import { atHome } from "./house.ts";
 import { dirtOf } from "./orders.ts";
 import { rumour } from "./gossip.ts";
 import { fromPurse } from "./estate.ts";
+import { monthOf } from "./bills.ts";
 import { CARE, type Care } from "../world/kids.ts";
 import { ageOf, careWhy, homeForKids, isKid, kidAt, kidLook, kidsIn, minor, nameOfKid, setCare, speakToKid } from "./child.ts";
 import type { View } from "./career.ts";
@@ -205,9 +206,10 @@ export function speakTo(w: World, id: string): string {
 
 // ---- a flatmate ------------------------------------------------------------------------------------------------------------------------------
 const HALF = 0.5;
-/** Their share of the light, the water and the gas; and what an evening out for two comes to. */
-export const METERS = 35,
-  EVENING = 95;
+/** What an evening out for two comes to. */
+export const EVENING = 95;
+/** Their share of the light, the water and the line, as the meters turn just now. */
+export const metersOf = (w: World): number => r2((monthOf(w, "el") + monthOf(w, "su") + monthOf(w, "net")) * HALF);
 /** Why nobody can move in just now, or "". */
 export function mateWhy(w: World): string {
   const p = w.player;
@@ -261,7 +263,7 @@ export function mateRent(w: World): void {
     o = p.ortak;
   if (!o) return;
   const q = mateOfFlat(o.id);
-  o.owed = r2(o.owed + halfRent(w) + METERS);
+  o.owed = r2(o.owed + halfRent(w) + metersOf(w));
   if (rnd2(w) < q.pay) collect(w, o, o.owed);
   else if (rnd2(w) < 0.6) collect(w, o, Math.round(o.owed * 0.5));
 }
@@ -323,20 +325,26 @@ export function newSpouse(w: World, n: Npc, m: number): Spouse {
     list = SECRETS.filter((q) => (q.id === "isten" ? n.job?.kind === "commute" : true));
   return { pay, purse: Math.round(300 + pay * 0.8), joint: false, secret: list[Math.floor(hash(w.seed, hashStr(n.id), 6) * list.length)].id, hints: 0, next: m + rint2(w, 5, 9) * DAY, f: {} };
 }
-/** What two cost more than one: the table, the water, the second toothbrush. */
-const TWO = 340;
+/** What two cost more than one: the table, the second toothbrush. The light and the water come in an envelope of their own (sim/bills.ts). */
+const TWO = 300;
+/** What the other one earns, keeps and lays on the table, as things stand: the last of it is what the house is the richer for. */
+export function shareOfSpouse(w: World): { pay: number; hole: number; own: number; share: number; by: number } {
+  const p = w.player,
+    e = p.love.es!,
+    pay = homeForKids(w) ? 0 : e.pay, // whoever stays at home with a child has left the wage behind
+    hole = pay ? (SECRETS.find((q) => q.id === e.secret)?.drain ?? 0) : 0,
+    own = r2(pay * 0.3),
+    left = Math.max(0, r2(pay - own - hole)),
+    share = r2(e.joint ? left : Math.min(left, Math.round((p.home.rent || 500) * HALF) + TWO + metersOf(w)));
+  return { pay, hole, own, share, by: r2(share - TWO) };
+}
 /** The first of the month in a house with two purses in it. With one purse between them it all goes in and it all comes out;
- *  with two, the other one's half of the rent and the kitchen comes across the table. Returns what came in. */
+ *  with two, the other one's half of the rent, the kitchen and the bills comes across the table. Returns what came in. */
 export function spouseMonth(w: World): number {
   const p = w.player,
     e = p.love.es;
   if (!e) return 0;
-  const pay = homeForKids(w) ? 0 : e.pay, // whoever stays at home with a child has left the wage behind
-    hole = pay ? (SECRETS.find((q) => q.id === e.secret)?.drain ?? 0) : 0,
-    own = r2(pay * 0.3),
-    left = Math.max(0, r2(pay - own - hole)),
-    share = e.joint ? left : Math.min(left, Math.round((p.home.rent || 500) * HALF) + TWO),
-    by = r2(share - TWO);
+  const { pay, hole, own, share, by } = shareOfSpouse(w);
   e.purse = r2(Math.max(0, e.purse + pay - share - own * 0.7 - hole));
   // whoever has no wage keeps the house: less is thrown away, and there is something in the larder
   if (!pay) p.inv.erzak = (p.inv.erzak ?? 0) + 3;

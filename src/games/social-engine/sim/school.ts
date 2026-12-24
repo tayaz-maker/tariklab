@@ -15,6 +15,7 @@ import { atHome } from "./house.ts";
 import { hasNumber, planOn, text } from "./phone.ts";
 import { whenWord } from "./agenda.ts";
 import type { View, WayOut } from "./career.ts";
+import { able, spend } from "./purse.ts";
 
 export function schoolingOf(origin: string): Schooling {
   const c = CAME_WITH[origin] ?? { level: 0 };
@@ -38,7 +39,7 @@ export function cannot(w: World, s: School): string {
   if (q.level < s.needs) return `${LEVELS[s.needs].replace(" mezunu", "")} diploması ister`;
   if (s.trade && !s.trade.includes(p.career.job?.post ?? "")) return "fırında ya da nalburda çalışan için";
   if ((q.f[`ret:${s.id}`] ?? 0) > minuteOf(w)) return `${dateText(q.f[`ret:${s.id}`], false)} gününden önce olmaz`;
-  if (p.money + p.fin.bank < s.fee) return `kayıt ${tl(s.fee)}`;
+  if (able(p, "okul") < s.fee) return `kayıt ${tl(s.fee)}`;
   return "";
 }
 /** The day of an examination, a term after `from`: in the evening for an evening school, on a Sunday for those who have no
@@ -66,14 +67,7 @@ export function enrol(w: World, id: string): string {
   return `${s.name}: kaydın yapıldı, ${tl(s.fee)}. ${term ? `Kaldığın yerden, ${term + 1}. dönemden. ` : ""}${s.days ? `İlk ders ${whenWord(w, nextClass(w))}${s.ferry ? ", vapurla" : ", Sahaf Pasajı'nın üst katı"}.` : s.trade ? "Ders tezgâhta; her mesai sayılır." : `Kitapları aldın; sınav ${dateText(q.at.exam, false)}.`}`;
 }
 /** Out of a purse or, if that will not do, out of the bank. */
-function pay(w: World, sum: number): boolean {
-  const p = w.player;
-  if (p.money + p.fin.bank < sum) return false;
-  const pocket = Math.min(p.money, sum);
-  p.money = r2(p.money - pocket);
-  p.fin.bank = r2(p.fin.bank - (sum - pocket));
-  return true;
-}
+const pay = (w: World, sum: number): boolean => spend(w.player, sum, "okul", "cash") !== null;
 export function leaveSchool(w: World): string {
   const q = w.player.school;
   if (!q.at) return "Bir yere kayıtlı değilsin.";

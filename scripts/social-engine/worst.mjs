@@ -79,6 +79,16 @@ export const LIVES = {
     p.crew.log = Array.from({ length: 30 }, (_, i) => ({ m: m - i * 700, text: `Değirmenaltı: ${long(1)}` }));
     for (const t of Object.keys(w.turf)) w.turf[t] = { who: "sen", grip: 100 };
     p.love = { ...p.love, who: "songul", stage: 4, huzur: 100, kids: kids.map(({ ago, ...k }) => ({ ...k, born: m - ago, f: { gun: 0, hasta: m + 9000 } })), exes: ["selin", "meltem"], nafaka: 1234567.89, expecting: m + 9000, es: { pay: 1234567, purse: 1234567.89, joint: true, secret: "borc", hints: 2, next: 1e9, f: {} }, plan: null };
+    // every paper there is on the table, two of them red and one with a seal on it; a card at its end, a nest, a gold day, a coin
+    p.bills = {
+      el: 999, su: 99, due: ["el", "su", "net", "el"].map((k, i) => ({ k, sum: 1234567.89, m: m - 90000, by: m + 900 * (i - 1), ...(i < 2 ? { late: true } : {}) })), cut: { el: m }, auto: false, net: "hizli", soz: m + 900000,
+      uye: Object.fromEntries(["perde", "kulak", "bulut", "sandik"].map((k) => [k, { since: 0, next: m + 9000, used: 0, idle: 9 }])), gun: { who: ["muzeyyen", "sukran", "gulsum", "hacer", "nuri", "cansu", "cemil", "gulay", "songul"], k: 8, turn: 2, next: m + 9000, by: "muzeyyen", miss: 1 }, f: {},
+    };
+    Object.assign(p.fin, {
+      card: { limit: 12345678.9, open: 1234567.89, owed: 9876543.21, min: 2962962.96, by: m + 9000, next: m + 19000, miss: 1, how: "hep", taksit: ["eşya", "tadilat", "düğün", "diş", "araç"].map((what, i) => ({ what, sum: 123456.78, left: 6 - i })), since: 0 },
+      bes: { ay: 12345.67, mine: 1234567.89, state: 308641.97, fund: 9876543.21, since: m - 1440 * 300 }, coin: { n: 12345.678901, cold: 98765.432109, cost: 987654321.09 },
+    });
+    p.done.uyelik = 1234567.89;
     // everybody at home at once: a debt nobody forgets, a sock full of coins, two guests who stay, and a flatmate behind with the rent
     Object.assign(p.family, { ev: "dagilmis", town: "kastamonu", debt: 1234567.89, due: m - 90000, gold: 12345, next: 1e9, visit: { from: m - 900, until: m + 90000 } });
     for (const k of p.family.kin) Object.assign(k, { rel: 100, sag: 14, alive: true, age: 92 });
@@ -132,6 +142,9 @@ export const LIVES = {
     p.elden.items = [];
     p.cars = [];
     p.inv = {};
+    p.bills = { el: 0, su: 0, due: [], cut: { el: 0, su: 0, net: 0 }, auto: true, net: "", soz: 0, uye: {}, gun: null, f: {} };
+    Object.assign(p.fin, { card: null, bes: null, sicil: 0 });
+    delete p.fin.coin;
     p.love.plan = null;
     p.ortak = null;
     Object.assign(p.family, { debt: 0, gold: 0, visit: null, next: 1e9 });
@@ -156,6 +169,8 @@ export const LIVES = {
     p.money = 1;
     p.fin.bank = 0.01;
     p.fin.icra = { debt: 1234567.89, since: m - 1440, stage: 2 };
+    p.bills = { el: 1, su: 1, due: [{ k: "su", sum: 0.01, m, by: m + 61 }], cut: {}, auto: true, net: "ev", soz: m + 61, uye: { bulut: { since: m, next: m + 61, used: 1, idle: 0 } }, gun: { who: ["muzeyyen"], k: 0, turn: 0, next: m + 61, by: "muzeyyen", miss: 0 }, f: {} };
+    Object.assign(p.fin, { card: { limit: 1, open: 0.01, owed: 0.01, min: 0.01, by: m + 61, next: m + 62, miss: 2, how: "yok", taksit: [{ what: "eşya", sum: 0.01, left: 1 }], since: m, shut: true }, bes: { ay: 0, mine: 0.01, state: 0, fund: 0.01, since: m, geri: m + 61 }, coin: { n: 0.00001, cold: 0, cost: 0.01 } });
     p.met = { nuri: { n: 1, day: 0, facts: 1, small: 0, news: 0 } };
     w.npcs.find((n) => n.id === "nuri").rel.player = 25;
     Object.assign(p.phone, { who: ["nuri"], msgs: [{ id: 1, from: "nuri", m, text: "?", kind: "bilgi" }], next: 2, offers: [], ious: [{ who: "nuri", v: -1, due: m + 60 }] });
@@ -298,6 +313,12 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
       await again();
       await se(([v, a]) => window.__se.phone(v, a), [verb, arg]);
       await look(`telephone: ${verb} ${arg}`, `phone-${verb}-${arg}`);
+    }
+    // the bank past its first page
+    for (const leaf of ["fatura", "kart", "birikim", "mangir"]) {
+      await again();
+      await se((l) => window.__se.phone("banka", l), leaf);
+      await look(`telephone: the bank, ${leaf}`, `phone-banka-${leaf}`);
     }
     // a shop of one's own: a name as long as its board, sums as long as its till, everybody in its book
     for (const leaf of ["bugun", "raf", "ekip", "yer"]) {
