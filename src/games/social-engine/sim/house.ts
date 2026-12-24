@@ -23,6 +23,7 @@ import { nextOrder, sitDown } from "./orders.ts";
 import { CRAFTS, craftOf } from "../world/orders.ts";
 import type { View } from "./finance.ts";
 import { spend } from "./purse.ts";
+import { powerOn, waterOn } from "./bills.ts";
 
 export type Furn = {
   name: string;
@@ -316,12 +317,16 @@ export function thingNear(w: World): { i: Placed; label: string; d: number } | n
   }
   return best;
 }
+/** What does nothing without a socket that is alive. */
+const PLUGGED = new Set(["tv", "bilgisayar", "camasir", "pikap", "radyo", "dikis"]);
 export function doThing(w: World, id: number): string {
   const p = w.player,
     h = p.house,
     i = h.items.find((q) => q.id === id),
     f = i && FURN[i.k];
   if (!i || !f?.use) return "";
+  if (PLUGGED.has(i.k) && !powerOn(p)) return "Düğmeye bastın. Elektrik yok; düğme de bunu biliyordu.";
+  if (i.k === "camasir" && !waterOn(p)) return "Makine döner de suyu nereden bulsun.";
   if (i.k in CRAFT_TOOLS) {
     const o = nextOrder(w, i.k);
     if (o) return sitDown(w, o.id);

@@ -151,6 +151,13 @@ function fade(w: World, k: number): void {
   less(p.family, "debt");
   less(p.ortak, "owed");
   less(p.love.es, "purse");
+  if (f.card) {
+    less(f.card, "limit", "open", "owed", "min");
+    f.card.taksit.forEach((q) => less(q, "sum"));
+  }
+  less(f.bes, "ay", "mine", "state", "fund");
+  less(f.coin, "cost");
+  p.bills?.due.forEach((q) => less(q, "sum"));
   less(p.crew, "kasa");
   p.crew.hands.forEach((h) => less(h, "ucret"));
   // the board is written in lira as well; what it says overnight has not changed

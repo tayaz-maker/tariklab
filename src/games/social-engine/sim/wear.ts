@@ -8,6 +8,7 @@ import { hash, pick2, rnd2 } from "../core/rng.ts";
 import { bump, inch } from "./stats.ts";
 import type { View } from "./finance.ts";
 import { spend } from "./purse.ts";
+import { waterOn } from "./bills.ts";
 
 export type Slot = "ust" | "dis" | "alt" | "bas";
 export type Cloth = {
@@ -112,6 +113,7 @@ export function soil(p: Player, by: number): void {
 /** By hand in the bath: it costs the arms something, and is never quite the machine. */
 export function handWash(w: World): string {
   const p = w.player;
+  if (!waterOn(p)) return "Leğen kuru, musluk kuru. Çamaşır kirli kalmaya karar verdi.";
   if (p.energy < 10) return "Kolların kalkmıyor; bu hâlde çamaşır yıkanmaz.";
   p.energy -= 8;
   soil(p, -70);

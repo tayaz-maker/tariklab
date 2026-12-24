@@ -9,6 +9,7 @@ import { DAY, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import type { Pass, Stop } from "./pass.ts";
+import { moneyStop } from "./pass.ts";
 import { affairs, watch } from "./routine.ts";
 import { ageOf, momentAct, momentView, ownToAnswer, quietWay, risesOnPaper, shiftOnPaper } from "./career.ts";
 import { lessonOnPaper } from "./school.ts";
@@ -160,7 +161,7 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
   if (own || some) {
     if (!own) y.asked++;
     const v = momentView(w);
-    if (v) return [...out, { k: at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "para" ? (at.id === "kur" ? "borc" : "ev") : "aile", m, text: v.text, ask: true }];
+    if (v) return [...out, { k: at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "para" ? moneyStop(at.id) : "aile", m, text: v.text, ask: true }];
   }
   const v = momentView(w),
     said = momentAct(w, quietWay(w));

@@ -10,6 +10,8 @@ import { onPayroll } from "./career.ts";
 import { profitOf, shopWorth } from "./shop.ts";
 import { TRADES, rentalNow, valueOf } from "./life.ts";
 import { coinOf, sellCoin } from "./family.ts";
+import { nestWorth } from "./nest.ts";
+import { owedOnCard } from "./purse.ts";
 
 // Banking as it worked for an ordinary customer in 2017: a current account and its ATM, a
 // 32-day time deposit or a participation account, a consumer loan with monthly instalments,
@@ -63,7 +65,8 @@ export function netWorth(w: World): number {
   for (const x of w.player.props) v += valueOf(w, x);
   if (w.player.shop) v += shopWorth(w);
   if (w.player.biz) v += TRADES[w.player.biz.kind].cost * 0.55 + w.player.biz.cash;
-  return r2(v - loanLeft(f) - mortgageLeft(f) - (f.icra?.debt ?? 0));
+  if (f.bes || f.coin) v += nestWorth(w);
+  return r2(v - loanLeft(f) - mortgageLeft(f) - (f.icra?.debt ?? 0) - owedOnCard(w.player));
 }
 
 /** Money earned by work passes through here: a quarter is withheld while goods are under seizure. */

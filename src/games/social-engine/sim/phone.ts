@@ -2,7 +2,7 @@
 // player well enough; whoever has the player's writes, asks, invites, borrows and warns. Work comes over it, money goes
 // over it, and a promise made on it has to be kept: somebody will really be sitting there at seven. Nothing here is a
 // network: every message is written by the neighbourhood's own rules.
-import type { ConvoOpt, Gig, Meet, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
+import type { BillKind, ConvoOpt, Gig, Meet, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
 import { raiseRent, sueForRent } from "./estate.ts";
 import { answerOrder } from "./orders.ts";
 import { remember } from "./memory.ts";
@@ -31,6 +31,9 @@ import { record } from "./crime.ts";
 import { exam, nameOf, rideOf } from "./wheels.ts";
 import { askWhen, nameTime, promise, slots, stoodUp, whenWord, wordBroken, wordKept, wordOf } from "./agenda.ts";
 import { spend } from "./purse.ts";
+import { owedFor, payBill } from "./bills.ts";
+import { payCard, takeCard } from "./card.ts";
+import { stopBes } from "./nest.ts";
 
 export const PLAN = { price: 25, days: 30 };
 /** Who writes besides the neighbours. */
@@ -256,6 +259,25 @@ export function answer(w: World, id: number, optId: string): string {
   if (q.kind === "siparis") {
     close();
     return answerOrder(w, q.ref!, optId);
+  }
+  if (q.kind === "fatura") {
+    const said = payBill(w, q.ref as BillKind);
+    if (!owedFor(w, q.ref as BillKind)) close("Ödendi");
+    else q.read = true;
+    return said;
+  }
+  if (q.kind === "kart") {
+    const said = payCard(w, optId === "borc" ? "borc" : "asgari");
+    if (!(p.fin.card?.min ?? 0)) close();
+    return said;
+  }
+  if (q.kind === "karthazir") {
+    close();
+    return optId === "al" ? takeCard(w) : "";
+  }
+  if (q.kind === "bes") {
+    close();
+    return optId === "cik" ? stopBes(w) : "";
   }
   if (q.kind === "kirazam") {
     close();

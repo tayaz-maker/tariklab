@@ -18,6 +18,7 @@ import { watch } from "./routine.ts";
 import { hasNumber, planOn, text } from "./phone.ts";
 import type { View, WayOut } from "./career.ts";
 import { spend } from "./purse.ts";
+import { lineAt, powerOn } from "./bills.ts";
 
 const npcOf = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
 const like = (w: World, id: string, v: number): void => {
@@ -108,6 +109,8 @@ export function sitDown(w: World, id: number): string {
   const c = craftOf(o.craft);
   if (!atHome(w)) return "Bu iş evde yapılır; masan orada.";
   if (!hasTool(p, c)) return `${FURN[c.tool].name} nerede? Kutudaysa çıkar, sattıysan geri al.`;
+  if (c.tool === "bilgisayar" && !lineAt(w)) return "İnternet yok. Dosya hazır, gidecek yolu yok; Bankam'da Faturalar'dan bağlatırsın.";
+  if (["bilgisayar", "dikis"].includes(c.tool) && !powerOn(p)) return "Elektrik yok. Makine karanlıkta senden daha rahat.";
   if (p.energy < 14) return "Gözün satırı iki görüyor. Biri doğrudur ama hangisi?";
   if (p.hunger > 88) return "Karnın konuşuyor, sen onu dinliyorsun. Önce ye.";
   p.free.f.is = o.id;
@@ -123,7 +126,7 @@ export function satDown(w: World): string {
   const c = craftOf(o.craft),
     was = o.done >= o.need;
   if (was) o.polish = Math.min(2, o.polish + 1);
-  else o.done = Math.min(o.need, Math.round(o.done + 60 * speedOf(p, c)));
+  else o.done = Math.min(o.need, Math.round(o.done + 60 * speedOf(p, c) * (c.tool === "bilgisayar" && lineAt(w) < 2 ? 0.8 : 1)));
   p.energy = Math.max(3, p.energy - 7);
   train(w, c.attr, 4);
   if (was) return "Üstünden bir daha geçtin. İki yeri düzelttin, birini geri bozdun.";
