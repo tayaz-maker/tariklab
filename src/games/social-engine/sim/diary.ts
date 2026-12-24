@@ -6,6 +6,7 @@ import { how } from "./school.ts";
 import type { World } from "../core/types.ts";
 import { DAY, DAY_NAMES, dayOf, dowOf, minuteOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
+import { level } from "../core/prices.ts";
 import { genitive } from "../core/suffix.ts";
 import { hash } from "../core/rng.ts";
 import { ATTR_LABELS } from "./rpg.ts";
@@ -38,20 +39,25 @@ export function tell(w: World, pass: Pass): string[] {
     out: string[] = [],
     long = m - s.m,
     pick = (k: number, list: string[]): string => list[Math.floor(hash(dayOf(m), k, w.seed & 0xffff) * list.length)],
-    ins = Object.entries(pass.purse).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]),
-    outs = Object.entries(pass.purse).filter(([, v]) => v <= -1).sort((a, b) => a[1] - b[1]),
+    // what melted in the drawer was not spent on anything (sim/prices.ts)
+    { erime: melted = 0, ...purse } = pass.purse,
+    ins = Object.entries(purse).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]),
+    outs = Object.entries(purse).filter(([, v]) => v <= -1).sort((a, b) => a[1] - b[1]),
     came = ins.reduce((q, [, v]) => q + v, 0),
     went = -outs.reduce((q, [, v]) => q + v, 0),
-    now = p.money + p.fin.bank;
+    now = p.money + p.fin.bank,
+    // more lira than there were, and less to be had for them
+    swollen = now < s.money - 20 && now * level() > s.money * (s.lev ?? 1);
   // ---- the purse
   const when = cap(span(s.m, m));
   if (came >= 5) {
     const [k, v] = ins[0],
       src = FROM[k] ? (v > came * 0.6 ? `, çoğu ${FROM[k]}` : ins[1] && FROM[ins[1][0]] ? `, ${FROM[k]} ve ${FROM[ins[1][0]]}` : `, en çok ${FROM[k]}`) : "";
     const spent = outs.slice(0, 2).filter(([q]) => TO[q]).map(([q, u]) => `${tl(Math.round(-u))} ${TO[q]}`);
-    out.push(`${when} geçti. Cebine ${tl(Math.round(came))} girdi${src}.${spent.length ? ` ${cap(spent.join(", "))} gitti.` : ""} ${now >= s.money + 20 ? pick(1, [`Elinde ${tl(Math.round(now))} var; başladığından iyisin.`, `${tl(Math.round(now))} ile kalktın masadan.`, `Şimdi ${tl(Math.round(now))} duruyor kenarda; biraz nefes demek.`]) : now < s.money - 20 ? pick(2, [`Elinde ${tl(Math.round(now))} kaldı; başladığından az.`, `Cüzdan inceldi: ${tl(Math.round(now))}.`]) : `Elindeki aşağı yukarı aynı: ${tl(Math.round(now))}.`}`);
+    out.push(`${when} geçti. Cebine ${tl(Math.round(came))} girdi${src}.${spent.length ? ` ${cap(spent.join(", "))} gitti.` : ""} ${now >= s.money + 20 ? pick(1, [`Elinde ${tl(Math.round(now))} var; başladığından iyisin.`, `${tl(Math.round(now))} ile kalktın masadan.`, `Şimdi ${tl(Math.round(now))} duruyor kenarda; biraz nefes demek.`]) : swollen ? `Elinde ${tl(Math.round(now))} var; rakam büyüdü, para küçüldü.` : now < s.money - 20 ? pick(2, [`Elinde ${tl(Math.round(now))} kaldı; başladığından az.`, `Cüzdan inceldi: ${tl(Math.round(now))}.`]) : `Elindeki aşağı yukarı aynı: ${tl(Math.round(now))}.`}`);
   } else if (went >= 5) out.push(`${when} geçti, cebine bir şey girmedi. ${tl(Math.round(went))} harcadın${TO[outs[0][0]] ? `, en çok ${TO[outs[0][0]]}` : ""}; ${tl(Math.round(now))} kaldı.`);
   else out.push(`${when} geçti. Ne para girdi ne çıktı; ${tl(Math.round(now))} yerinde duruyor.`);
+  if (melted <= -Math.max(150, now * 0.08)) out.push(pick(8, [`Hesapta duran paranın ${tl(Math.round(-melted))} kadarı eridi. Kimse çalmadı; yıl çaldı.`, `Paran durduğu yerde ${tl(Math.round(-melted))} hafifledi. Vadeli hesap, altın, dolar bunun için var.`]));
   // ---- the days
   const work = pass.days.is?.length ?? 0,
     sport = pass.days.spor?.length ?? 0,
@@ -111,7 +117,12 @@ export function tell(w: World, pass: Pass): string[] {
   if (health <= -10) out.push("Bedenin bu tempoyu sevmedi; sağlığın geriledi.");
   else if (mood <= -12) out.push(pick(6, ["Ama içindeki ışık biraz kısıldı; moralin düştü.", "Günler geçti geçmesine de keyfin kaçtı."]));
   else if (mood >= 12) out.push(pick(7, ["Moralin yerine geldi.", "Aynaya bakınca biraz daha az yabancı biri gördün."]));
-  if (pass.paper?.on) out.push(...yearSaid(w, pass));
+  if (pass.paper?.on) {
+    // what the year itself had to say comes before how many numbers were taken: the lesser lines make room
+    const own = yearSaid(w, pass);
+    out.splice(Math.max(2, 8 - own.length));
+    out.push(...own);
+  }
   // ---- the street
   const dull = /tuttu\.$|vapuru|Seviye \d|: [^ ]+ \d+ oldu|yağmur|kar (başladı|dindi)|pazarı (kuruldu|toplanıyor)|kedilere mama|yine ortalarda|ulaştırdı|kürüyor|Kira günü|Ayın biri/i,
     own = pass.news.filter((q) => q.text.includes(p.name) && !dull.test(q.text)),

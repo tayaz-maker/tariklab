@@ -3,7 +3,7 @@ export { accusative, atTime, dative, genitive };
 import { tramArrive, tramMinute } from "./tram.ts";
 import { isWinter } from "../core/season.ts";
 import type { Cat, ConvoOpt, Npc, Player, World } from "../core/types.ts";
-import { rnd, rint, rint2, pick } from "../core/rng.ts";
+import { rnd, rint, rint2, pick, rnd2 } from "../core/rng.ts";
 import { calledBy } from "../core/name.ts";
 import { inWindow, DAY, TPM, dateOf, dayOf, hm, minuteOf, nextMonthStart, partOfDay, todOf } from "../core/time.ts";
 import { q25, r2, tl } from "../core/money.ts";
@@ -21,7 +21,9 @@ import { DEEDS } from "../world/lease.ts";
 import { satDown } from "./orders.ts";
 import { coldNight, hasFlu, heated, heatingSeason, winterAwake } from "./winter.ts";
 import { buyGroceries, canHelpAtMarket, cook, groceryPrice, helpAtMarket, GROCERY_MEALS, GROCERY_PRICE, MARKET_HAND } from "./selvili.ts";
-import { RENTALS, loveAct, loveOptions } from "./life.ts";
+import { loveAct, loveOptions, rentalNow } from "./life.ts";
+import { level } from "../core/prices.ts";
+import { talkOfTheDay } from "./prices.ts";
 import { SERVICES, SPOTS, VENUES, isOpen, canCross, roomAt, isGround, isSheltered, areaName, venueAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
 import * as L from "../world/lines.ts";
@@ -406,12 +408,26 @@ export function rentMinute(w: World, m: number): void {
     say(w, m, `${LANDLORD_TITLE} kirasını hâlâ alamamış; apartmanda konuşuluyor.`);
   }
 }
+/** Out of the rooms one lived in and into others that are to let: the boxes go along, and whoever was inside stands at the door. */
+export function moveOver(w: World, tier: number, m: number): void {
+  const p = w.player,
+    inside = venueAt(p.x, p.y)?.id === homeId(w),
+    door = VENUES.find((v) => v.id === homeId(w))!.door!.out;
+  if (!p.held && p.seat) {
+    delete w.spots[p.seat];
+    p.seat = null;
+  }
+  packUp(w);
+  p.home = { kind: "kira", tier, rent: rentalNow(w, tier), prop: null, since: m };
+  if (inside && !p.held) {
+    p.sleepUntil = 0;
+    [p.x, p.y] = [door[0] + 0.5, door[1] + 0.5];
+  }
+}
 /** Three rents behind: the lock is changed, the debt goes to the enforcement office, and there is a cellar for whoever has nowhere. */
 function evict(w: World, m: number): void {
   const p = w.player,
     lord = w.npcs.find((x) => x.id === LANDLORD)!,
-    inside = venueAt(p.x, p.y)?.id === homeId(w),
-    door = VENUES.find((v) => v.id === homeId(w))!.door!.out,
     debt = p.rent.owed;
   if (p.fin.icra) p.fin.icra.debt = r2(p.fin.icra.debt + debt);
   else p.fin.icra = { debt, since: m, stage: 1 };
@@ -420,21 +436,10 @@ function evict(w: World, m: number): void {
   lord.rel.player = Math.max(-100, (lord.rel.player ?? 0) - 30);
   bump(p, "itibar", -10);
   bump(p, "moral", -10);
-  if (p.home.tier !== 0) {
-    if (!p.held && p.seat) {
-      delete w.spots[p.seat];
-      p.seat = null;
-    }
-    packUp(w);
-    p.home = { kind: "kira", tier: 0, rent: RENTALS[0].rent, prop: null };
-    if (inside && !p.held) {
-      p.sleepUntil = 0;
-      [p.x, p.y] = [door[0] + 0.5, door[1] + 0.5];
-    }
-  }
+  if (p.home.tier !== 0) moveOver(w, 0, m);
   say(w, m, `${LANDLORD_TITLE}, üç aydır kirasını alamadığı ${genitive(p.name)} kilidini değiştirmiş.`);
   sms(w, LANDLORD, `Kilidi değiştirdim evladım. Eşyaların kutularda. Borcun ${tl(debt)}, icraya verdim; içim yanarak verdim.`);
-  w.toast = { text: `Kapının kilidi değişmiş. ${tl(debt)} kira borcun icrada; eşyaların kutularla bodrum kata indi. Orası ayda ${tl(RENTALS[0].rent)}.`, tick: w.tick };
+  w.toast = { text: `Kapının kilidi değişmiş. ${tl(debt)} kira borcun icrada; eşyaların kutularla bodrum kata indi. Orası ayda ${tl(rentalNow(w, 0))}.`, tick: w.tick };
 }
 
 // ---- what the player can do right now ---------------------------------------------------
@@ -817,6 +822,8 @@ export function seasonKey(m: number): string {
 /** Small talk: what they are doing, the weather and the season, and, once you are on nodding terms, themselves. */
 function smallTalk(w: World, n: Npc, m: number): string {
   let key = mood(w, n, m);
+  // from 2018 on there is always something about money
+  if (level() !== 1 && rnd2(w) < 0.14) return talkOfTheDay(m, rnd2(w)) ?? pick(w, L.SEASON_TALK[seasonKey(m)]);
   if (key === "rain" && isWinter(m)) return pick(w, L.SEASON_TALK.snow);
   const roll = rnd(w),
     working = key.startsWith("work_");

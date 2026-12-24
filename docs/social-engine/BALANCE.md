@@ -165,6 +165,46 @@ Otuz dört sokakta üçer hayat arka arkaya yaşandı (`node --experimental-stri
 - **Kayıt:** en uzunu 222 bin harf (sınır 1 milyon).
 - **İlk aylar değişmedi:** dokuz yolun ikişer hayatı (90 ve 120 gün) D5c'deki hâliyle yan yana koşuldu, kuruşu kuruşuna aynı çıktı. Yukarıdaki tablolar bu yüzden yeniden ölçülmedi.
 
+## Yıllar (D6a)
+
+Her tutar 2017 lirasıdır; oyuncu o günün lirasını görür. Ölçüm: `node --experimental-strip-types scripts/social-engine/lifetimes.mjs <tohum> <yıl> gunluk,maasli,esnaf,aile`.
+
+**Asgari ücretle ne alınıyor** (2017 = 100; o yılın en kötü ayı, en iyi ayı, ortalaması):
+
+| Yıl | En az | En çok | Ortalama |
+|---|---:|---:|---:|
+| 2018 | 89 | 108 | 99 |
+| 2019 | 102 | 113 | 108 |
+| 2020 | 102 | 116 | 110 |
+| 2021 | 91 | 122 | 113 |
+| 2022 | 97 | 124 | 112 |
+| 2023 | 136 | 171 | 149 |
+| 2024 | 141 | 191 | 162 |
+| 2025 | 140 | 174 | 155 |
+| 2026 | 146 | 181 | 163 |
+
+**Dokuz yıl** (2017'den 2026'ya, sekizer hayat, sondaki varlık):
+
+| Yol | Ortanca | En az – en çok | Takılan |
+|---|---:|---:|---:|
+| Günlük iş | ₺42.218 | ₺32.686 – ₺57.089 | 0 |
+| Kadrolu iş | ₺27.502 | ₺20.453 – ₺45.373 | 0 |
+| Esnaf | ₺80.810 | ₺21.463 – ₺160.232 | 0 |
+| Aile (evli, çocuklu) | ₺35.218 | ₺20.327 – ₺71.603 | 0 |
+
+**Kırk beş yıl** (ikişer hayat, ortalama varlık, 2017 lirası):
+
+| Yol | 35 yaş | 45 | 55 | 65 | 70 |
+|---|---:|---:|---:|---:|---:|
+| Günlük iş | ₺41.032 | ₺74.264 | ₺143.548 | ₺146.348 | ₺139.340 |
+| Kadrolu iş | ₺36.922 | ₺82.560 | ₺139.564 | ₺137.350 | ₺130.653 |
+| Esnaf | ₺116.665 | ₺248.421 | ₺382.460 | ₺415.648 | ₺424.278 |
+| Aile | ₺41.528 | ₺129.158 | ₺240.130 | ₺299.446 | ₺321.082 |
+
+- **Enflasyon kimseyi zengin etmez, kimseyi de tek başına batırmaz.** Vadesiz hesapta duran para erir; bu yüzden aynı hayat D5c'deki fiyatsız ölçümden daha az biriktirir.
+- **Eski takılma giderildi:** D5d'de 34 sokağın dördünde tek maaşlı aile yıllarca kenara bir aylık para koyamıyor, "Seneye geç" açılmıyordu. Eş işine dönebildiği ve maaşı kirasını karşılayana bir haftalık para yettiği için sekiz ailenin sekizi de dokuz yılı geçti.
+- **2017 değişmedi:** dokuz geçim yolunun ikişer hayatı ilk 90 ve 120 günde bir önceki sürümle kuruşu kuruşuna aynı.
+
 ## Askerlik
 
 Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):
