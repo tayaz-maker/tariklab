@@ -11,7 +11,7 @@ import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
-export const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han".split(" ");
+export const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han".split(" ");
 export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk"];
 export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
 
@@ -73,6 +73,10 @@ export const LIVES = {
     Object.assign(p.cars[4], { towed: true, garaj: true, mod: all, iz: 1 });
     Object.assign(p.cars[0], { x: 84, y: 7.4 });
     p.garaj = { until: m + 30 * 1440 };
+    // a table with everything on it, somebody who saw each thing, a drawer and a line
+    p.isler = { plan: { k: "ambar", since: 0, facts: ["giris", "saat", "icerisi"], kit: ["yelek", "telsiz", "minibus"], hands: [], style: "kilik", seen: 9, worn: "", day: 0 }, now: null, sack: null, done: {}, last: -1e9, talk: null, news: null };
+    p.law.charges = p.law.charges.map((c, i) => ({ ...c, who: ids[i], ...(i % 2 ? { sus: { how: ["rica", "borc", "korku", "yol"][(i >> 1) % 4], m, was: 0.9 } } : {}) }));
+    p.law.hat = { since: 0, paid: m + 90000, said: 0, miss: 0 };
     p.licence = { st: 3, at: 0 };
     p.house.box = ["tv", "kanepe", "akvaryum", "hali", "pikap", "bitki", "lamba"];
     p.house.orders = [{ k: "tv", m: m + 900 }, { k: "bitki", m: m + 900 }];
@@ -152,6 +156,8 @@ export const LIVES = {
     p.elden.items = [];
     p.cars = [];
     delete p.garaj;
+    delete p.isler;
+    delete p.law.hat;
     p.inv = {};
     delete p.yil;
     delete p.cal;

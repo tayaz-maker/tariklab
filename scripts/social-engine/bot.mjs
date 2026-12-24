@@ -18,6 +18,7 @@ import { duesChecks } from "./dues.mjs";
 import { billChecks } from "./bills.mjs";
 import { dayChecks } from "./days.mjs";
 import { chaseChecks } from "./chase.mjs";
+import { caperChecks } from "./caper.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
@@ -746,6 +747,8 @@ try {
   report.checks.days = await dayChecks(browser, base, out);
   // somebody in uniform behind one; the workshop, three doors on the hill, a night on the quay (chase.mjs)
   report.checks.chase = await chaseChecks(browser, base, out);
+  // a job from the kitchen table to the bag on the shoulder, a till in daylight, whoever saw it (caper.mjs)
+  report.checks.caper = await caperChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over
