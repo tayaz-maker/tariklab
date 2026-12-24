@@ -12,7 +12,9 @@ export function useMedya(sorgu: string) {
     () => false,
   );
 }
-/** Room for the ledger beside the city and for every control in the top bar. */
+/** A phone held upright: the telephone of the game takes the whole stage. */
+export const DAR_EKRAN = "(max-width: 767px) and (min-height: 501px)";
+/** Room for the ledger beside the city. */
 export const GENIS = "(min-width: 1180px) and (min-height: 501px)";
 /** A phone held upright with so little height that a warning left hanging would cover the city. */
 export const KISA = "(max-width: 767px) and (min-height: 501px) and (max-height: 740px)";

@@ -3029,6 +3029,14 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **How it is released from now on:** one push per package. Every push to a branch is a preview build at Cloudflare (1.5–2.5 minutes of a monthly 3,000 shared with the whole site); the rule is in `docs/social-engine/HANDOFF.md`, section 3.
 - **First screen:** 436 KB → 395 KB of script; the stories, the talk of the street and the wedding arrive after it.
 - **Proof:** `tests/prices.test.ts`, `tests/dues.test.ts`, `tests/late.test.ts`, `scripts/social-engine/dues.mjs`, `scripts/social-engine/slow.mjs`, `docs/social-engine/BALANCE.md`.
+
+## 2026-12-24 — Çete Savaşları: black, balanced, a telephone and a watch
+
+- **What:** the blue steel is gone: every surface is black or a small step from it, the map too. Thirteen sizes of letters became four, with one scale for small telephones and one for big screens. The boss has a telephone with ten apps (messages, contacts, map, banking, market, shop, cars, property, betting, ledger) and a smartwatch that shows his pulse, blood pressure, oxygen, stress, tiredness, drink and smoke.
+- **Where:** the bar has five rooms and the telephone instead of seven rooms: Tezgâh and Emlak are apps now, and so are the casino, the track, relationships, the crew, the wedding and the ledger. The dealer's corner moved to Sokak. Save slots and languages stand in Detay at every width. The watch lies beside the clock of the game.
+- **Unchanged:** rules, prices, texts of the cards, saves (version and keys). The watch reads the player and writes nothing. Old links `?sekme=tezgah` and `?sekme=emlak` open the telephone.
+- **Proof:** `scripts/cete-look.test.mjs`, `src/game/saat-olcum.test.ts`, `scripts/cete-telefon-browser.mjs`; the older browser checks follow the new bar.
+- Not released: waiting for the owner's word.
 - Native follow-up: no.
 
 ## 2026-12-24 — SOCIAL ENGINE: what comes through the letter box (package D6b)
