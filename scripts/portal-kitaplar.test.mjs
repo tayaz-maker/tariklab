@@ -112,19 +112,37 @@ test("the picture of every cover comes to life under a hand, and ADDICTED's pupi
   assert.ok(wide > 1.4 && r * wide < iris, `it widens to ${Math.round(r * wide)} of ${Math.round(iris)} pixels`);
 });
 
-test("home and Sources share the cabinet, the letters and the unchanged mark", () => {
+test("home and Sources share the cabinet, the letters and the golden T", () => {
   for (const [name, source] of [["home", portalCss], ["sources", credits]]) assert.match(source, /url\("\/brand\/kitap\/raf\.webp"\)/, name);
   for (const [name, source] of [["home", portal], ["sources", credits]]) {
-    assert.match(source, /\/brand\/app-mark\.svg/, name);
-    assert.match(source, />\s*TARIKLAB\s*</, name);
+    // the T alone: the full cut on a desk, the sturdier one on a phone, and a name for whoever does not see it
+    assert.match(source, /<a class(?:Name)?="(?:home-)?logo" href="\/" aria-label="TarikLab">\s*<picture>\s*<source media="\(max-width: 560px\)" src[sS]et="\/brand\/mark-small\.svg" \/>\s*<img src="\/brand\/mark\.svg" alt=""/, name);
+    assert.doesNotMatch(source, /app-mark|>\s*TARIKLAB\s*</, `${name}: neither the old box nor the word beside it`);
   }
   for (const source of [portalCss, read("public/brand/yazi/yazi.css")]) for (const [, file] of source.matchAll(/url\("(\/brand\/yazi\/[^"]+)"\)/g)) assert.ok(kb(`public${file}`) < 40, file);
   assert.match(credits, /href="\/brand\/yazi\/yazi\.css"/);
   // The catalogue on Sources shows the same books, in every language.
-  assert.match(credits, /"\/brand\/kitap\/" \+ \(BOOKS\[slug\] \|\| slug\) \+ view \+ "\.webp"/);
-  for (const view of ["-480", "-sirt"]) assert.match(credits, new RegExp(`book\\([^;]*"${view}", \\d+, \\d+\\)`));
+  assert.match(credits, /face\.src = "\/brand\/kitap\/" \+ \(BOOKS\[slug\] \|\| slug\) \+ "-480\.webp"/);
   for (const source of [portalCss, credits]) assert.match(source, /url\("\/brand\/kitap\/tac\.webp"\)/, "the bar is the crown of the cabinet");
   assert.match(credits, /\{ "son-koy-manager": "son-kasaba" \}/);
+});
+
+test("the books walk from the home page to the shelf of Sources and back", () => {
+  const css = read("public/brand/gecis.css");
+  const row = /<div id="raf">(.*?)<\/div>/s.exec(credits)[1];
+  // All ten stand there in the order of the two shelves, so that no book has to cross another's way.
+  const order = GAME_CATEGORIES.flatMap(({ slugs }) => slugs.filter((slug) => live.includes(slug)));
+  assert.deepEqual([...order].sort(), live);
+  assert.deepEqual([...row.matchAll(/<img src="([^"]+)" alt="" width="167" height="1100" style="--kitap: kitap-([^"]+)" \/>/g)].map(([, src, slug]) => [src, slug]), order.map((slug) => [bookSpine(slug), slug]));
+  assert.match(portal, /"--kitap": `kitap-\$\{game\.slug\}`/, "the same book has the same name on both pages");
+  assert.match(credits, /<link rel="stylesheet" href="\/brand\/gecis\.css" \/>/);
+  assert.match(read("src/routes/index.tsx"), /\{ rel: "stylesheet", href: "\/brand\/gecis\.css" \}/);
+  // Whoever asked for less motion gets the new page at once, and nobody waits longer than a second.
+  const calm = css.indexOf("@media (prefers-reduced-motion: no-preference) {"), end = css.indexOf("\n}\n", calm);
+  assert.ok(calm > 0 && [...css.matchAll(/@view-transition|animation:|view-transition-name/g)].every(({ index }) => index > calm && index < end));
+  for (const [, time] of css.matchAll(/([\d.]+)s\b/g)) assert.ok(Number(time) < 0.8, `${time}s`);
+  for (const [, slug] of css.matchAll(/group\(kitap-([a-z-]+)\)/g)) assert.ok(live.includes(slug), slug);
+  assert.match(credits, /pathname !== "\/"\) event\.viewTransition\.skipTransition\(\)/, "nothing of this lies over a game");
 });
 
 test("a book on its way keeps nobody waiting", () => {
@@ -185,7 +203,7 @@ test("a book is taken out first and opened then: by hand, by finger and by keybo
 
 test("the foot of the page is a formal imprint, and Sources is found there", () => {
   const bar = /<header className="home-bar">.*?<\/header>/s.exec(portal)[0], foot = /<footer className="home-foot">.*?<\/footer>/s.exec(portal)[0];
-  assert.match(bar, /portal-wordmark.*TARIKLAB.*<LanguageToggle/s);
+  assert.match(bar, /className="home-logo".*<LanguageToggle/s);
   assert.doesNotMatch(bar, /credits\.html|<nav/, "the bar carries the mark and the languages only");
   assert.match(foot, /© 2026 TarikLab\. Tüm hakları saklıdır\./);
   assert.match(foot, /Oyun Laboratuvarı/);

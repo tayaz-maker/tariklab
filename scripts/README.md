@@ -22,6 +22,7 @@ Whatever they write is in the repository already; run one only to change its res
 | Tool | Writes |
 | --- | --- |
 | [`kapak-studyo/`](kapak-studyo/README.md) | The ten books of the home page and their cabinet |
+| `brand/logo.mjs` | The golden T: marks, tab icon, app icons |
 | `ip/render-original-art.mjs` | The pictures of a shared link |
 | [`apartman-studyo/`](apartman-studyo/README.md) | Apartman's neighbours, rooms, covers |
 | `tc-sim-resim/` | TC SIM's small photographs of things |
