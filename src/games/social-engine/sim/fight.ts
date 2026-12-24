@@ -1,10 +1,11 @@
 import type { Fight, Npc, World } from "../core/types.ts";
-import { dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { rnd, rint } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { bump } from "./stats.ts";
 import { brawn, train } from "./rpg.ts";
 import { hold } from "./vice.ts";
+import { an } from "./fate.ts";
 import { burglarOver } from "./house.ts";
 import { crewFightOver } from "./crew.ts";
 import { rnd2, rint2 } from "../core/rng.ts";
@@ -45,7 +46,7 @@ export function startFight(w: World, foe: { id?: string; name: string; skill: nu
   p.mx = p.my = 0;
   w.convo = null;
   const hp = foe.hp ?? 34 + foe.skill * 9;
-  w.fight = { foe: foe.id ?? "", name: foe.name, hp, max: hp, skill: foe.skill, armed: foe.armed ?? 0, round: 0, log: [`${foe.name} karşında.${(foe.armed ?? 0) >= 2 ? " Elinde bıçak var." : foe.armed ? " Elinde sopa var." : ""}`], why, seen, guard: false, dazed: false, done: "", took: 0 };
+  w.fight = { foe: foe.id ?? "", name: foe.name, hp, max: hp, skill: foe.skill, armed: foe.armed ?? 0, round: 0, log: [`${foe.name} karşında.${(foe.armed ?? 0) >= 3 ? " Elinde tabanca var. Buna yumruk atılmaz." : (foe.armed ?? 0) >= 2 ? " Elinde bıçak var." : foe.armed ? " Elinde sopa var." : ""}`], why, seen, guard: false, dazed: false, done: "", took: 0 };
 }
 
 /** The moves open to the player this round. */
@@ -150,10 +151,14 @@ export function fightAct(w: World, move: Move): boolean {
     if (hit) {
       const dmg = Math.round((5 + f.skill * 1.5 + f.armed * 4 + rint(w, 0, 3)) * (f.guard ? 0.5 : 1));
       bump(p, "saglik", -dmg);
-      say(f.armed >= 2 ? `Bıçak ${f.guard ? "koluna sürtündü" : "yan tarafını buldu"}.` : f.guard ? "Darbeyi kolunla karşıladın." : "Sert bir yumruk yedin.");
+      say(f.armed >= 3 ? `Patladı. ${f.guard ? "Duvardan sıva döküldü, kolun yandı" : "Bacağın çöktü"}.` : f.armed >= 2 ? `Bıçak ${f.guard ? "koluna sürtündü" : "yan tarafını buldu"}.` : f.guard ? "Darbeyi kolunla karşıladın." : "Sert bir yumruk yedin.");
     } else say(`${f.name} ıskaladı.`);
   } else if (f.dazed && foeActs) say(`${f.name} toparlanmaya çalışıyor.`);
   if (foeActs) f.dazed = false;
+  if (f.armed >= 2 && p.stats.saglik <= 34 && !f.dendi) {
+    f.dendi = true;
+    say(f.armed >= 3 ? "Adamın eli titriyor; tetik titremez. Buradan çık." : "Bu beden bir bıçak darbesi daha kaldırmaz. Kaç, konuş, ver; ne varsa.");
+  }
   // down at twelve; against a blade, a blow that lands on somebody already badly hurt can be the last
   if (p.stats.saglik <= 12) return end(w, "yenildi");
   return true;
@@ -181,8 +186,9 @@ function end(w: World, how: string): true {
     bump(p, "moral", -8);
     const dead = f.armed >= 2 && p.stats.saglik <= 4 && !f.early;
     if (dead) {
-      w.over = `${dateText(m)} gecesi ${f.why === "soygun" ? "bir sokak soygununda" : "bir kavgada"} bıçaklanarak hayatını kaybetti.`;
-      f.log.push("Kaldırım soğuktu. Sonra o da kalmadı.");
+      // it is not over yet: there is still a telephone, and a window (sim/fate.ts)
+      f.can = f.armed >= 3 ? "silah" : "bicak";
+      f.log.push(f.armed >= 3 ? "Bir ses duydun, havai fişek sandın." : "Kaldırım soğuk. Elin karnında.");
       return true;
     }
     if (f.why === "soygun" || f.why === "cemo") {
@@ -236,6 +242,7 @@ export function fightClose(w: World): void {
   const f = w.fight;
   if (!f || !f.done) return;
   w.fight = null;
+  if (f.can) return an(w, f.can);
   if (f.hospital && !w.over) {
     bump(w.player, "saglik", 14);
     hold(w, "hastane", 24 * 60);

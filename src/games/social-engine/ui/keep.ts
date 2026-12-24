@@ -50,7 +50,7 @@ export function keep(w: World, slot = "auto"): boolean {
 }
 
 /** Lives this version can open, newest first. Others stay in the list of saves, with the reason, but cannot be loaded. */
-export const openable = (): SaveMeta[] => listSlots(store).filter((m) => slotState(store, m.slot) === "acilir").sort((a, b) => b.savedAt - a.savedAt);
+export const openable = (): SaveMeta[] => listSlots(store).filter((m) => slotState(store, m.slot) === "acilir" && !sealed(m.slot)).sort((a, b) => b.savedAt - a.savedAt);
 /** The slots that hold something damaged. */
 export const damaged = (): SaveMeta[] => listSlots(store).filter((m) => slotState(store, m.slot) === "bozuk");
 /** The life a new one would write over, when there is no empty slot left to move it to. */
@@ -105,4 +105,35 @@ export function fromFile(open: (w: World) => void, refuse: (why: string) => void
     }
   };
   box.click();
+}
+
+// ---- a life that has ended --------------------------------------------------------------------------------------------------------------
+/** Which lives have come to their end, and when: whoever had it by then, by the street it was lived in and how many had the keys before. */
+type Shut = { seed: number; gen: number; m: number };
+const SHUT = "tariklab.social-engine.bitti";
+const shutList = (): Shut[] => {
+  try {
+    const l = JSON.parse(store.getItem(SHUT) ?? "[]") as Shut[];
+    return Array.isArray(l) ? l.filter((q) => q && Number.isFinite(q.seed) && Number.isFinite(q.m)) : [];
+  } catch {
+    return [];
+  }
+};
+export function seal(w: World): void {
+  const one = { seed: w.seed, gen: w.nesil?.length ?? 0, m: minuteOf(w) },
+    l = shutList().filter((q) => q.seed !== one.seed || q.gen !== one.gen);
+  store.setItem(SHUT, JSON.stringify([...l, one].slice(-40)));
+}
+/** Whether what lies in a slot is an earlier hour of a life that has ended since: the minute it ended, or nought. Nothing is thrown away; it is
+ *  only not opened from here. */
+export function sealed(slot: string): number {
+  const l = shutList();
+  if (!l.length || slotState(store, slot) !== "acilir") return 0;
+  try {
+    const w = readSlot(store, slot)!,
+      q = l.find((x) => x.seed === w.seed && x.gen === (w.nesil?.length ?? 0));
+    return q && !w.over && minuteOf(w) <= q.m ? q.m : 0;
+  } catch {
+    return 0;
+  }
 }

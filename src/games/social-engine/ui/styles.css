@@ -1108,6 +1108,9 @@ body[data-touch] .tezgah { bottom: max(14px, var(--sab)); }
 .mangir { display: block; width: 100%; height: 132px; margin: 6px 0; image-rendering: pixelated; }
 /* the end of a life, the notary's table: whoever could go on, and what they would have of it */
 .son .rows .eksi b { color: #ff9a8a; }
+.neden { display: grid; gap: 3px; margin: 10px 0; padding: 9px 12px; border: 3px solid var(--line); border-left: 6px solid #f2445a; background: rgba(0, 0, 0, 0.18); font-size: 14px; }
+.neden b { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.neden span { color: var(--muted); }
 .son .rows .toplam { border-top: 3px solid var(--line); }
 .son .rows .toplam b { color: var(--gold); }
 .son > .face { width: 108px; height: 108px; image-rendering: pixelated; margin: 4px 0; }

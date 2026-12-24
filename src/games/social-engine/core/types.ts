@@ -409,7 +409,7 @@ export type Career = {
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
    *  (sim/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "can"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -565,6 +565,8 @@ export type Player = {
   ortak?: Flatmate | null;
   /** The body over the years (sim/clinic.ts). */
   care?: Care;
+  /** What the years have been made of, and what is on its way (sim/fate.ts). */
+  omur?: Omur;
   bills?: Bills;
   cal?: Cal;
   /** Money that cannot be shown, and those who do not ask (sim/shade.ts). */
@@ -602,6 +604,21 @@ export type Care = {
   kim?: string;
   yer?: string;
   f: Record<string, number>;
+};
+/** What a life is likely to come to. `a`: averages over many months, 0–1 each: smoke, drink, the harder things, short nights, low spirits, how
+ *  much one moves, hard hours, what presses (debts, enemies). `kilo`: the body-mass index. `acik`: dangers that have shown themselves or are about
+ *  to: which, since when, when the next word about it comes, how many have been passed over, how much of it is left, and what comes next. `f`:
+ *  when things were last done or put up. `ayar`: "yasli" when only years may end a life. `ihmal`: what was passed over, for the page at the end.
+ *  `son`: what the last season is of; `oldu`: what it was. */
+export type Omur = {
+  a: { s: number; i: number; u: number; y: number; m: number; h: number; c: number; d: number };
+  kilo: number;
+  acik: { k: string; m0: number; at: number; n: number; left: number; adim: "isaret" | "an" | "gec" | "tedavi" | "zarf" }[];
+  f: Record<string, number>;
+  ihmal: { k: string; m: number }[];
+  ayar?: "yasli";
+  son?: string;
+  oldu?: { k: string; m: number };
 };
 /** Somebody who lived in this house before the one who lives in it now: the name, the face, from when to when, how it ended, what was left. */
 export type Ancestor = { name: string; sex: "k" | "e"; look: Look; born: number; died: number; how: string; left: number; job: string; mate: string; kids: string[]; town: string };
@@ -1016,6 +1033,9 @@ export type Fight = {
   hospital?: boolean;
   /** The first week in the district: whatever happens in this one, the ambulance comes in time. */
   early?: boolean;
+  /** It has been said that one more of those is one too many; and what it has come to, once it has. */
+  dendi?: boolean;
+  can?: "bicak" | "silah";
 };
 
 /** One of those who come after the player (sim/chase.ts): a car or a pair of legs, where it is, and where it is going when it sees nobody. */

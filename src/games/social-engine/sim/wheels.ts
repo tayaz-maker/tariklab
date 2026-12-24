@@ -26,6 +26,8 @@ import { withChild } from "./child.ts";
 import { spend } from "./purse.ts";
 import { giveUp, pursue } from "./chase.ts";
 import { seized } from "./shade.ts";
+import { an, omurOf, sor } from "./fate.ts";
+import { allHere } from "../core/late.ts";
 
 export type Kind = {
   label: string;
@@ -162,7 +164,27 @@ export function mount(w: World, id: number): string {
   p.run = false;
   p.mx = p.my = 0;
   p.done.drive = 1;
+  if (allHere()) before(w, c);
   return holdsLicence(p) ? "" : "Ehliyetin yok. Polise görünmemeye bak.";
+}
+/** What there is to say with the key in the hand: about a glass, about a night without sleep, about a helmet on a shelf or a strap behind the
+ *  seat. The answer holds for a while (sim/fate.ts). */
+function before(w: World, c: Wheels): void {
+  const p = w.player,
+    f = omurOf(w).f;
+  if (p.body.alkol >= 25) return void sor(w, "alkollu", 5 * 60);
+  if (p.energy < 12) return void sor(w, "uykusuz", 5 * 60);
+  if (KINDS[c.k].two ? !f.kask : !f.kemer) sor(w, KINDS[c.k].two ? "kask" : "kemer", 40 * DAY);
+}
+/** What a hard knock would be put down to, and how likely it is to be the kind one does not get up from by oneself. */
+function grave(w: World, c: Wheels, by: number): { k: "kovalamaca" | "alkollu" | "uykusuz" | "kask" | "kemer" | ""; odds: number } {
+  const p = w.player,
+    f = omurOf(w).f,
+    two = KINDS[c.k].two,
+    drunk = p.body.alkol >= 25,
+    bare = two ? !f.kask : !f.kemer,
+    k = w.chase ? "kovalamaca" : drunk ? "alkollu" : p.energy < 12 ? "uykusuz" : bare ? (two ? "kask" : "kemer") : "";
+  return { k, odds: k ? clamp((by - 12) / 85, 0, 0.26) * (bare ? (two ? 1 : 0.75) : 0.3) * (drunk ? 1.5 : 1) : 0 };
 }
 /** Park it here and step off to a free side. */
 export function dismount(w: World, force = false): boolean {
@@ -281,6 +303,12 @@ function knock(w: World, c: Wheels, by: number): void {
   if (k.two) soil(p, by);
   p.phone.f.crash = w.tick;
   w.toast = { text: hurt >= 6 ? "Fena çarptın; dizin kanıyor." : by > 12 ? "Çarptın! Bir şeyler çatırdadı." : "Tosladın.", tick: w.tick };
+  const bad = allHere() ? grave(w, c, by) : { k: "" as const, odds: 0 };
+  if (bad.k && (p.stats.saglik <= 3 || (bad.odds > 0 && rnd2(w) < bad.odds))) {
+    c.v = 0;
+    p.stats.saglik = Math.max(p.stats.saglik, 8);
+    return an(w, bad.k);
+  }
   if (p.stats.saglik <= 3) {
     // off the road and on to the ferry with a siren
     p.stats.saglik = 12;

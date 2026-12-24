@@ -45,10 +45,11 @@ import { ware } from "./wares.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./decor.ts";
 import { atShop, handsOn, shopName, stepOut, tend } from "../sim/shop.ts";
 import { atHome, stepClear } from "../sim/house.ts";
+import { omurOf } from "../sim/fate.ts";
 import { OLD_SAVE, decodeSave, encodeSave, listSlots, readSlot, setAside, slotState } from "../sim/save.ts";
 import { endPage, heirPress, tablePage } from "./heir.ts";
 import { bornAs } from "../sim/comers.ts";
-import { NO_ROOM, atStake, damaged, fromFile, heldOnly, keep, openable, store, toFile } from "./keep.ts";
+import { NO_ROOM, atStake, damaged, fromFile, heldOnly, keep, openable, store, toFile, seal, sealed } from "./keep.ts";
 import { BIO } from "../world/lines.ts";
 import { brawlPose, createRenderer, type View } from "../render/renderer.ts";
 import { heatStars, heatWord } from "../sim/crime.ts";
@@ -935,6 +936,12 @@ function hud(w: World, now: number): void {
   counterStrip(w, now);
   $("sleep").classList.toggle("ride", p.held === "tramvay");
   $("sleep-label").textContent = p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}`) : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
+  if (w.over && !shut) {
+    // written down there and then: a life that has ended is not taken up again from an hour earlier (ui/keep.ts)
+    shut = true;
+    keep(w);
+    seal(w);
+  } else if (!w.over) shut = false;
   if (w.fight && panel !== "fight") openPanel("fight");
   // something has come up at work, or somebody is asking the questions; while the character lives by the routine, small things are theirs
   else if (p.career.at && !panel && !w.convo && !(p.routine.on && leftToThem(p.routine.quiet, p.career.at))) openPanel("mesai");
@@ -944,6 +951,8 @@ function hud(w: World, now: number): void {
 }
 
 // ---- behind one's own counter: the day goes by in front of it, and what is sold can be seen -----------------------------
+/** Whether the end of this life has been written down. */
+let shut = false;
 /** How many minutes to a second, by the button: to watch, to let it go by, and to have it over with. */
 const PACE = [4, 14, 80];
 let pace = 1,
@@ -995,7 +1004,7 @@ const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
-  kacis: "Yol seni götürüyor…", kesif: "Etrafa bakıyorsun, etraf da sana…", gun: "Altın günündesin…", takvim: "Kalabalığın içindesin…", hekim: "Köşe Han'dasın…", tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
+  kacis: "Yol seni götürüyor…", kesif: "Etrafa bakıyorsun, etraf da sana…", gun: "Altın günündesin…", takvim: "Kalabalığın içindesin…", hekim: "Köşe Han'dasın…", tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", uzak: "Mahalleden uzaktasın…", deniz: "Denizdesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
 };
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
@@ -1262,6 +1271,11 @@ $("talk-opts").addEventListener("click", (e) => {
 function closePanel(): void {
   if (panel === "phone" && world) hangUp(world);
   if (panel === "send") sendingOver();
+  if (run && world?.over) {
+    // the days end where the life does
+    endPass(world);
+    run = null;
+  }
   // whatever was opened from a stop leads back to it; a fight that stopped the days is behind one now
   if (run && world && !world.over && !world.fight && panel !== "gecis") {
     if (panel === "fight" && run.stops) run.stops = [{ k: "kavga", m: minuteOf(world), text: "Kavga bitti; nefesini topla." }, ...run.stops.slice(1)];
@@ -1448,6 +1462,8 @@ function aimsOf(w: World): string {
   return `<h3>Bu yıl</h3>${y.now.length ? `<div class="list">${y.now.map(([a, b, ok]) => `<div class="row yil ${ok ? "good" : ""}"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("")}</div>` : `<p class="note">Bu yılın sayfası boş. Boş sayfanın da hesabı olmuyor.</p>`}
       ${y.past.length ? `<div class="times">${y.past.slice(0, 4).map(([a, b]) => `<span><b>${a}</b> ${esc(b)}</span>`).join("")}</div>` : ""}`;
 }
+/** Whether only years may end this life. */
+const onlyOld = (w: World): boolean => w.player.omur?.ayar === "yasli";
 /** The book: everything about one's own life in one place. A row of pictures across the top turns the pages. */
 const PAGES: [string, string, string, string[]][] = [
   // page, its name, its picture, and the tabs that belong to it
@@ -1628,6 +1644,7 @@ function openPanel(name: string, tab = "goals"): void {
   } else if (name === "pause") {
     el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
       <div class="menu even"><button class="primary wide" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="map">Harita</button><button data-a="help">Nasıl oynanır</button><button class="half" data-a="photo">Fotoğraf modu</button><button class="half" data-a="share">Bir ömür Daramcık</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="music" aria-pressed="${audio.musicOn()}">Müzik: ${audio.musicOn() ? "açık" : "kapalı"}</button><button data-a="way" aria-pressed="${showWay}">Yol işareti: ${showWay ? "açık" : "kapalı"}</button><button data-a="harsh" aria-pressed="${isHarsh()}" title="18+: Kaan, Cemo ve Sedat Reis küfürlü konuşur">Sert dil: ${isHarsh() ? "açık" : "kapalı"}</button><button class="wide" data-a="quit">Ana menü</button></div>
+      <h3>Ömür</h3><p class="note">${onlyOld(w) ? "Kimse yaşlanmadan ölmez; kaza ve hastalık hastanede biter." : "Kendine bakan uzun yaşar; bakmayana beden, yol ve sokak önce haber verir, sonra hesap sorar."}</p><div class="menu even" role="group" aria-label="Ömür"><button data-a="omur:gercek" aria-pressed="${!onlyOld(w)}">Gerçekçi</button><button data-a="omur:yasli" aria-pressed="${onlyOld(w)}">Yalnız yaşlılıktan</button></div>
       <h3>Görüntünün boyu</h3><div class="menu even three"><button data-z="out" aria-label="Uzaklaş">−</button><button data-z="reset">Eski boyu</button><button data-z="in" aria-label="Yaklaş">+</button></div></div>`;
   } else if (name === "map") {
     el.innerHTML = `<div class="sheet card city"><h2>Harita</h2><p>Gitmek istediğin yere dokun; karakterin yürür.</p>
@@ -1692,8 +1709,9 @@ function openPanel(name: string, tab = "goals"): void {
     const metas = listSlots(store);
     const row = (slot: string, label: string) => {
       const meta = metas.find((x) => x.slot === slot),
-        state = slotState(store, slot),
-        why = { acilir: "", bos: "", eski: " · eski sürüm, açılmaz", yeni: " · daha yeni bir sürümden, açılmaz", bozuk: " · bozulmuş, açılmaz" }[state],
+        shutBy = meta && slot !== "auto" ? sealed(slot) : 0,
+        state = shutBy ? "bitti" : slotState(store, slot),
+        why = { acilir: "", bos: "", eski: " · eski sürüm, açılmaz", yeni: " · daha yeni bir sürümden, açılmaz", bozuk: " · bozulmuş, açılmaz", bitti: ` · bu hayat ${dateText(shutBy)} günü bitti` }[state],
         info = meta ? `${meta.name ? `${esc(meta.name)} · ${dateText(meta.minute)} ${clockText(meta.minute)}` : "okunamadı"}${why}` : "boş";
       return `<div class="slot"><span><b>${label}</b> · ${info}</span>${slot === "auto" ? "" : `<button data-save="${slot}">Kaydet</button>`}<button data-load="${slot}" ${state === "acilir" ? "" : "disabled"}>Yükle</button></div>`;
     };
@@ -1797,6 +1815,11 @@ $("panel").addEventListener("click", (e) => {
     setHarsh(!isHarsh());
     store.setItem(HARSH_KEY, isHarsh() ? "1" : "0");
     openPanel("pause");
+  } else if (a?.startsWith("omur:")) {
+    const o = omurOf(world);
+    if (a === "omur:yasli") o.ayar = "yasli";
+    else delete o.ayar;
+    openPanel("pause");
   } else if (a === "way") {
     showWay = !showWay;
     store.setItem(WAY_KEY, showWay ? "1" : "0");
@@ -1810,6 +1833,10 @@ $("panel").addEventListener("click", (e) => {
       if (panel === "saves") openPanel("saves");
     });
   } else if (a === "quit") toTitle();
+  else if (a === "yenihayat") {
+    toTitle();
+    $("new").click();
+  }
   else if (a === "go") {
     closePanel();
     goThere(world, lead);

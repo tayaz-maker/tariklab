@@ -115,6 +115,9 @@ const DRAW: Record<string, (g: Pix) => void> = {
   saglik: (g) => {
     g.rows(2, 3, [".rr...rr.", "rwrr.rrrr", "rrrrrrrrr", "rrrrrrrrr", ".rrrrrrr.", "..rrrrr..", "...rrr...", "....r...."].map((r) => r.replace(/^/, "")), { r: C.red, w: C.cream });
   },
+  nabiz: (g) => {
+    g.rows(2, 3, [".rr...rr.", "rrrr.rrrr", "rrrrrrrrr", "rrrrrrrrr", ".rrrrrrr.", "..rrrrr..", "...rrr...", "....r...."], { r: C.red }).r(1, 8, 4, 1, C.cream).p(5, 7, C.cream).p(6, 5, C.cream).p(6, 6, C.cream).p(7, 7, C.cream).p(7, 8, C.cream).p(8, 9, C.cream).p(8, 10, C.cream).p(9, 9, C.cream).r(10, 8, 5, 1, C.cream);
+  },
   moral: (g) => {
     g.e(8, 8, 6, 6, C.gold).r(5, 6, 1, 2, C.ink).r(10, 6, 1, 2, C.ink).r(5, 10, 6, 1, C.ink).p(4, 9, C.ink).p(11, 9, C.ink);
   },

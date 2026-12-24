@@ -804,7 +804,7 @@ export function phoneMinute(w: World, m: number): void {
     text(w, OFFICES[g.from] ? g.from : who(w, g.from) ? g.from : "is", g.kind === "vardiya" ? "Gelmedin, yerine başkasını aldık." : g.kind === "gece" ? "Geç kaldın. Bir daha arama." : "Süre doldu, sipariş iptal. Puanına işlendi.");
   }
   carrying(w);
-  if (p.held === "cezaevi" || p.held === "tutuklu" || p.held === "nezaret" || p.held === "hastane" || p.held === "asker" || p.held === "memleket") return;
+  if (p.held === "cezaevi" || p.held === "tutuklu" || p.held === "nezaret" || p.held === "hastane" || p.held === "asker" || p.held === "memleket" || p.held === "uzak") return;
   // ---- dates in the calendar ----
   if (m === ph.plan) text(w, "gsm", `Paketiniz bitti. ${tl(PLAN.price)} ile 30 gün konuş, yaz, mahalleden kopma.`, { kind: "paket", opts: [{ id: "yenile", label: `Yenile · ${tl(PLAN.price)}` }], until: m + 20 * DAY });
   if (tod === hm(18, 30) && p.home.rent && p.rent.due - m > DAY && p.rent.due - m <= DAY + 120) text(w, LANDLORD, `Evladım yarın kira günü, hatırlatayım dedim. ${tl(p.home.rent)}. Elden de olur EFT de olur`);

@@ -48,7 +48,7 @@ export const kidAt = (w: World, id: string): Kid | undefined => (isKid(id) ? kid
 export const nameOfKid = (k: Kid): string => k.name || "Bebek";
 export type AgeStage = "bebek" | "kucuk" | "okul" | "ergen" | "genc";
 export const stageOf = (age: number): AgeStage => (age < 3 ? "bebek" : age < 6 ? "kucuk" : age < 14 ? "okul" : age < 18 ? "ergen" : "genc");
-const parentOf = (w: World, k: Kid): Npc | undefined => w.npcs.find((n) => n.id === k.other);
+const parentOf = (w: World, k: Kid): Npc | undefined => (k.f.oksuz ? undefined : w.npcs.find((n) => n.id === k.other)); // whoever has the bell now is not them
 /** Under eighteen and still somebody's to look after. */
 export const minor = (k: Kid, m: number): boolean => ageOf(k, m) < 18;
 
@@ -311,7 +311,7 @@ function kidsMonth(w: World, m: number): void {
     if (k.kimde === "onda") continue; // that goes by the court's own paper (sim/life.ts)
     if (k.kimde === "sende" && minor(k, m)) {
       p.fin.bank = r2(p.fin.bank + 300);
-      watch.purse?.("nafaka", 300);
+      watch.purse?.(k.f.oksuz ? "yetim aylığı" : "nafaka", 300);
     }
     const share = k.kimde === "sira" ? 0.5 : 1,
       must = upkeep(k, m) * share;
@@ -408,7 +408,7 @@ function fits(w: World, k: Kid, q: KidMoment, m: number): boolean {
     case "tek": return kidsOf(w).length === 1;
     case "uzun": return dayOf(m) - (k.f.gun ?? 0) > 6;
     case "sira": return k.kimde === "sira";
-    case "ayri": return !!k.kimde;
+    case "ayri": return !!k.kimde && !k.f.oksuz;
     case "erkek": return w.player.bio.sex !== "k";
     case "kadin": return w.player.bio.sex === "k";
     case "okur": return k.f.yol === 1;
@@ -439,7 +439,7 @@ function special(w: World, k: Kid, m: number): KidMoment | null {
   return null;
 }
 const all = (): KidMoment[] => [...COMING, ...KID_MOMENTS, ...BIRTHDAY, ...Object.values(REPORT).flat(), ...VELI];
-const SHUT = new Set(["cezaevi", "tutuklu", "nezaret", "asker", "hastane", "memleket"]);
+const SHUT = new Set(["cezaevi", "tutuklu", "nezaret", "asker", "hastane", "memleket", "uzak"]);
 const busy = (w: World): boolean => {
   const p = w.player;
   return !!(p.held || p.sleepUntil || p.career.at || w.convo || w.fight || w.over);

@@ -52,6 +52,8 @@ import { GRUDGE, begin, lookAround, lookNow, readyNow } from "./caper.ts";
 import { KASA } from "../world/capers.ts";
 import { copOptions, copTalk, witnessOptions, witnessTalk } from "./witness.ts";
 import { gate } from "./jail.ts";
+import { taburcu } from "./fate.ts";
+import { inSeason } from "./sea.ts";
 import { load, loadNow } from "./shade.ts";
 
 const R = 0.2;
@@ -281,7 +283,15 @@ export function playerMinute(w: World, m: number): void {
       w.toast = { text: homeAgain(w), tick: w.tick };
       return;
     }
-    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif")) {
+    if (m >= p.sleepUntil && p.held === "uzak") {
+      p.sleepUntil = 0;
+      p.held = null;
+      [p.x, p.y, p.fx, p.fy] = [25.5, 28.5, 0, -1]; // home by the same ferry
+      w.toast = { text: p.house.laf ?? "Döndün.", tick: w.tick };
+      delete p.house.laf;
+      return;
+    }
+    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif" || p.held === "deniz")) {
       p.sleepUntil = 0;
       p.held = null;
       if (p.house.laf) w.toast = { text: p.house.laf, tick: w.tick };
@@ -305,8 +315,12 @@ export function playerMinute(w: World, m: number): void {
         p.fx = 0;
         p.fy = 1;
       }
+      const ward = p.held === "hastane";
       p.sleepUntil = 0;
       p.held = null;
+      // whoever has come through something is told so at the door
+      const said = ward && allHere() ? taburcu(w) : "";
+      if (said) w.toast = { text: said, tick: w.tick };
     }
     return;
   }
@@ -563,6 +577,7 @@ export function findTarget(w: World): Target | null {
   }
   for (const s of SERVICES) {
     if (s.id === "bulusma" && !(allHere() && meetNow(minuteOf(w)))) continue; // one night a month
+    if (s.id === "deniz" && !(allHere() && inSeason(minuteOf(w)))) continue; // a quarter of the year
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
     // standing right at a counter or a stop means that's what the player is there for: someone
     // walking past doesn't steal the prompt (a tram stop is on a busy pavement)

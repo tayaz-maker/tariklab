@@ -19,6 +19,7 @@ import { bump } from "./stats.ts";
 import { hold } from "./vice.ts";
 import { dress } from "./wear.ts";
 import { able } from "./purse.ts";
+import { hekimGordu } from "./fate.ts";
 
 const clamp = (v: number, lo = 0, hi = 100): number => Math.max(lo, Math.min(hi, v));
 const r4 = (v: number): number => Math.round(v * 10000) / 10000;
@@ -352,6 +353,8 @@ export function clinicAct(w: World, id: string): string {
       c.check = m;
       bump(p, "saglik", 2);
     }
+    const early = hekimGordu(w, verb);
+    if (early) return sit(w, verb === "yillik" ? 120 : 40, early);
     const found = c.ills.find((x) => !x.known && x.st >= (verb === "yillik" ? 0.05 : 0.3));
     if (found) {
       const told = named(w, found, m);

@@ -53,6 +53,10 @@ import { caperMinute } from "./caper.ts";
 import { witnessMinute } from "./witness.ts";
 import { jailMinute } from "./jail.ts";
 import { shadeMinute } from "./shade.ts";
+import { fateMinute } from "./fate.ts";
+
+/** Yesterday's paper: what nobody will read again is not carried about for sixty years, nor written down with every save. */
+const oldNews = (w: World): void => void (w.feed.length > 80 && w.feed.splice(0, w.feed.length - 80));
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -94,6 +98,7 @@ function minute(w: World): void {
   const m = minuteOf(w),
     tod = todOf(m);
   if (tod === 0) {
+    oldNews(w);
     rollWeather(w, m);
     for (const n of w.npcs) n.money = Math.min(2500, n.money + 45 + rint(w, 0, 30)); // a day's wage or pension in 2017 lira, abstracted for now
   }
@@ -144,6 +149,7 @@ function minute(w: World): void {
   witnessMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
+  fateMinute(w, m);
   comersMinute(w, m);
   heirMinute(w, m);
   wheelsMinute(w, m);
@@ -161,6 +167,7 @@ export function paperMinute(w: World, m: number): void {
   const tod = todOf(m);
   pricesMinute(w, m);
   if (tod === 0) {
+    oldNews(w);
     rollWeather(w, m);
     w.player.law.heat = Math.max(0, w.player.law.heat - 1);
     w.player.body.alkol = 0;
@@ -188,6 +195,7 @@ export function paperMinute(w: World, m: number): void {
   witnessMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
+  fateMinute(w, m);
   comersMinute(w, m);
   heirMinute(w, m);
   wheelsMinute(w, m);

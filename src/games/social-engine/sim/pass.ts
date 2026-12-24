@@ -20,7 +20,7 @@ import { ATTRS, learnt } from "./rpg.ts";
 import { TOLD, carried, ofTheYear, paperFor, paperStep, sift, yearWhy, type Paper } from "./years.ts";
 
 /** What stops the clock. The first of these weigh the most. */
-export const WEIGHT = ["son", "kavga", "polis", "hastane", "baskin", "mahkeme", "asker", "ev", "isten", "okul", "hal", "borc", "kira", "aile", "hastalik", "fatura", "dukkan", "mulk", "davet", "mesaj", "is"] as const;
+export const WEIGHT = ["son", "can", "kavga", "polis", "hastane", "baskin", "mahkeme", "asker", "ev", "isten", "okul", "hal", "borc", "kira", "aile", "hastalik", "fatura", "dukkan", "mulk", "davet", "mesaj", "is"] as const;
 export type StopKind = (typeof WEIGHT)[number];
 /** Where to go about it: a page of the telephone, a counter, a neighbour, a corner of the street. */
 export type Go = { app?: string; arg?: string; svc?: string; npc?: string; at?: [number, number]; tab?: string };
@@ -205,7 +205,8 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
       if (!quiet.includes("para") || ownToAnswer(p.career.at)) out.push({ k: moneyStop(p.career.at.id), m, text: v.text, ask: true });
     } else if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
       if (!quiet.includes("is")) out.push({ k: "mulk", m, text: v.text, ask: true });
-    } else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "icerde" ? "polis" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
+    } else if (p.career.at.k === "can") out.push({ k: "can", m, text: `${v.title}. ${v.text}`, ask: true }); // whatever has been left to the character, never this
+    else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "icerde" ? "polis" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
     else if (!quiet.includes("is")) out.push({ k: "is", m, text: v.text, ask: true });
   }
   if (!quiet.includes("saglik")) {
