@@ -19,6 +19,7 @@ import { clinicAct, clinicView } from "./clinic.ts";
 import { CAPER, buyKit, kitFor, tableAct, tableView } from "./caper.ts";
 import { SHADE, shadeAct, shadeView } from "./shade.ts";
 import { seaAct, seaView } from "./sea.ts";
+import { saatciAct, saatciView } from "./saat.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -27,7 +28,7 @@ import { seaAct, seaView } from "./sea.ts";
 const MONEY = new Set(["atm", "banka", "kuyumcu"]);
 const CRIME = new Set(["suc", "avukat", "karakol"]);
 /** Which counter a counter's "back" button returns to. */
-export const PARENT: Record<string, string> = { masa: "suc", kutu: "suc", rehin: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
+export const PARENT: Record<string, string> = { masa: "suc", kutu: "suc", rehin: "pasaj", saatci: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
 
 export function serviceView(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
@@ -43,6 +44,7 @@ export function serviceView(w: World, id: string): View {
   if (id === "kose") return cornerView(w);
   if (id === "saglik") return clinicView(w);
   if (id === "deniz") return seaView(w);
+  if (id === "saatci") return saatciView(w);
   if (id === "mobilya") return houseView(w);
   if (WEAR.has(id)) return withKit(w, id, wearView(w, id));
   return CRIME.has(id) ? crimeView(w, id) : MONEY.has(id) ? financeView(w, id) : LIFE.has(id) ? lifeView(w, id) : withKit(w, id, nightView(w, id));
@@ -77,6 +79,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (id === "kose") return cornerAct(w, action);
   if (id === "saglik") return clinicAct(w, action);
   if (id === "deniz") return seaAct(w, action);
+  if (id === "saatci") return saatciAct(w, action);
   if (id === "mobilya") return shopOpen(minuteOf(w)) ? order(w, action.replace("esya:", "")) : "Kapalı.";
   if (WEAR.has(id)) return wearAct(w, id, action);
   return CRIME.has(id) ? crimeAct(w, id, action) : MONEY.has(id) ? financeAct(w, id, action, amount) : LIFE.has(id) ? lifeAct(w, id, action, amount) : nightAct(w, id, action, amount);

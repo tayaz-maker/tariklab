@@ -567,6 +567,8 @@ export type Player = {
   care?: Care;
   /** What the years have been made of, and what is on its way (sim/fate.ts). */
   omur?: Omur;
+  /** What is on the wrist, and what it has counted (sim/saat.ts). */
+  saat?: Saat;
   bills?: Bills;
   cal?: Cal;
   /** Money that cannot be shown, and those who do not ask (sim/shade.ts). */
@@ -604,6 +606,14 @@ export type Care = {
   kim?: string;
   yer?: string;
   f: Record<string, number>;
+};
+/** What is on the wrist: which ("" for nothing), its strap, where it is (on, switched off in a pocket, at home), how full, and whether it goes to
+ *  the charger by night; of today the highest pulse, the steps, what they burnt and the minutes that counted; the last seven nights and how long
+ *  this one has been; how hard the heart is at work and how much water there is in one, whatever is on the wrist; until when a few slow breaths
+ *  last; a run being timed; where one stood a minute ago; what it has said; those in the drawer; when things were last said or done. */
+export type Saat = {
+  k: string; kayis: string; yer: "bilek" | "cep" | "ev"; sarj: number; gece: boolean; d: number; hi: number; adim: number; kal: number; aktif: number; uyku: number[]; gecen: number; efor: number; su: number; nefes: number;
+  ant?: { m: number; adim: number; sum: number; n: number; zon: number }; x: number; y: number; log: { m: number; text: string }[]; cekmece: string[]; f: Record<string, number>;
 };
 /** What a life is likely to come to. `a`: averages over many months, 0–1 each: smoke, drink, the harder things, short nights, low spirits, how
  *  much one moves, hard hours, what presses (debts, enemies). `kilo`: the body-mass index. `acik`: dangers that have shown themselves or are about
@@ -887,6 +897,8 @@ export type Law = {
     k: string; m: number; proof: number;
     /** Who looked on; why they say nothing about it, since when, and how well it could be proved before that; not to be asked again until. */
     who?: string; sus?: { how: string; m: number; was: number }; no?: number;
+    /** What the wrist had to say about that minute: a pulse, and with it a street (sim/saat.ts). */
+    saat?: number;
   }[];
   /** What nobody could prove, in a drawer; and when it is opened (sim/witness.ts). */
   arsiv?: { k: string; m: number; proof: number }[]; acil?: number;

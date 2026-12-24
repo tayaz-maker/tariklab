@@ -69,7 +69,7 @@ export function makeAd(w: World, m: number): Ad | null {
   const e = w.player.elden,
     top = rankOf(e).top,
     hot = e.n >= 4 && rnd2(w) < 0.09,
-    pool = Object.keys(GOODS).filter((k) => GOODS[k].base <= top && GOODS[k].base * 6 >= Math.min(top, 1500) && !e.ads.some((a) => a.k === k) && !e.items.some((i) => i.k === k));
+    pool = Object.keys(GOODS).filter((k) => !GOODS[k].own && GOODS[k].base <= top && GOODS[k].base * 6 >= Math.min(top, 1500) && !e.ads.some((a) => a.k === k) && !e.items.some((i) => i.k === k));
   if (!pool.length) return null;
   // the dearer a thing, the fewer of them come up
   const odds = pool.map((q) => 1 / (1 + GOODS[q].base / 500));

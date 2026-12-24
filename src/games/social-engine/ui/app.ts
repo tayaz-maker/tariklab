@@ -33,7 +33,7 @@ import { driveTo, steerTo } from "../sim/autopilot.ts";
 import { hangUp, sender, unread } from "../sim/phone.ts";
 import { allHere, whenHere } from "../core/late.ts";
 import {
-  ROLL_MS, cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, face as faceTag, goodPic, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, placeIcon, places, rollDie, runPress,
+  ROLL_MS, cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, face as faceTag, goodPic, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, placeIcon, places, rollDie, runPress,
   sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, zaman,
 } from "./pages.ts";
 import { KINDS, horn, rideOf, roadNear } from "../sim/wheels.ts";
@@ -749,6 +749,15 @@ function hud(w: World, now: number): void {
   $("mini-label").textContent = area;
   $("mini-open").hidden = !!inside && touching(); // a phone's screen belongs to the room
   $("hud-name").textContent = p.name;
+  // the wrist: how fast, and what time it is
+  const wrist = kolDugme(w),
+    open = $("kol-open");
+  $("kol-nabiz").textContent = wrist.nabiz;
+  $("kol-alt").textContent = wrist.alt;
+  if (open.getAttribute("aria-label") !== wrist.label) open.setAttribute("aria-label", wrist.label);
+  open.classList.toggle("bos", !wrist.nabiz);
+  open.classList.toggle("lead", wrist.yeni);
+  if (wrist.nabiz) open.style.setProperty("--atim", `${(60 / Number(wrist.nabiz)).toFixed(2)}s`);
   const lvl = `<span>Seviye</span> ${p.rpg.level}${p.rpg.points ? ` · ${p.rpg.points} puan` : ""}`;
   if ($("hud-level").dataset.h !== lvl) {
     $("hud-level").dataset.h = lvl;
@@ -1584,6 +1593,14 @@ function openPanel(name: string, tab = "goals"): void {
     el.firstElementChild!.scrollTop = low;
     if (dayOf(minuteOf(w)) >= 1) w.player.done.zaman = 1; // introduced
     return;
+  } else if (name === "kol") {
+    const held = again && !touching() ? (document.activeElement as HTMLElement | null)?.dataset?.kol : undefined;
+    el.innerHTML = kolPage(w, lead);
+    kolBakildi(w);
+    crossOut(el);
+    if (!touching()) ((held && el.querySelector<HTMLElement>(`[data-kol="${CSS.escape(held)}"]`)) || el.querySelector<HTMLElement>(".kol-say .on"))?.focus({ preventScroll: true });
+    el.firstElementChild!.scrollTop = low;
+    return;
   } else if (name === "kimlik") {
     el.innerHTML = `<div class="sheet card"><p class="eyebrow">Bir kez sorulur</p><h2>${esc(w.player.name)} kadın mı, erkek mi?</h2><p>Bu hayat, oyuna okul ve askerlik gelmeden önce başladı. Kaydında yazmıyor; bilinmesi gerekiyor.</p><div class="menu even"><button class="primary" data-sex="k">Kadın</button><button class="primary" data-sex="e">Erkek</button></div></div>`;
     if (!touching()) el.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
@@ -1758,6 +1775,11 @@ $("panel").addEventListener("click", (e) => {
   audio.ui.pick();
   if (b.dataset.z) return zoomBy(b.dataset.z);
   if (b.dataset.t) return timeButton(world, b.dataset.t);
+  if (b.dataset.kol) {
+    const to = kolPress(world, b.dataset.kol);
+    if (to) tel.app = "mesaj";
+    return openPanel(to || "kol");
+  }
   if (b.dataset.sex) return whoIs(world, b.dataset.sex as "k" | "e");
   if (b.dataset.w) return deskPress(world, b.dataset.w);
   if (b.dataset.heir) {
@@ -2016,6 +2038,11 @@ $("open-file").onclick = () => onceHere(() => openFile((why) => ($("boot").textC
 // ---- input ---------------------------------------------------------------------------------
 /** The game's own actions, by the key that does them: the keyboard, the bar's buttons and the prompt all come here. */
 function press(w: World, code: string): boolean {
+  if (code === "KeyB") {
+    kol.said = "";
+    openPanel("kol");
+    return true;
+  }
   if (code === "KeyN") {
     openPanel("zaman");
     return true;
@@ -2201,6 +2228,7 @@ document.addEventListener("keydown", (e) => {
   }
   if (panel) {
     if (panel === "gecis") return;
+    if (panel === "kol" && e.code === "KeyB") return closePanel();
     if (panel === "zaman" && e.code === "KeyN") return closePanel();
     if (panel === "phone" && e.code === "KeyT") return closePanel();
     if (panel !== "svc" && (e.code === "KeyJ" || e.code === "Tab" || (panel === "map" && e.code === "KeyM"))) {

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import type { Wheels, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
+import { omurOf } from "../sim/fate.ts";
 import { step } from "../sim/engine.ts";
 import { ROADS_OUT, canDuck, chaseNow, duck, duckOdds, pullOver, pursue, sightline } from "../sim/chase.ts";
 import { findTarget, interact, talkChoose } from "../sim/player.ts";
@@ -26,6 +27,7 @@ function life(at: [number, number], k = "", opt: { seed?: number; tod?: number; 
   if (k) {
     p.cars.push(makeWheels(w, k, at[0], at[1], "own", { tax: 1e9, ...opt.more }));
     p.licence = { st: 3, at: 0 };
+    Object.assign(omurOf(w).f, { kask: 1, kemer: 1 }); // whoever has neither is asked about it first (fate.test.ts)
     assert.equal(mount(w, p.cars[0].id), "");
   }
   return w;

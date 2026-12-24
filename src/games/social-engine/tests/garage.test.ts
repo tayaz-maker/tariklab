@@ -4,6 +4,7 @@ import type { Wheels, World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { agenda } from "../sim/agenda.ts";
 import { createWorld } from "../sim/create.ts";
+import { omurOf } from "../sim/fate.ts";
 import { step } from "../sim/engine.ts";
 import { DOOR_RENT, PLATE, ROOM, SHELF, garageAct, garageView, meetDay, meetNow, partsPrice } from "../sim/garage.ts";
 import { pursue } from "../sim/chase.ts";
@@ -27,6 +28,7 @@ function life(at: [number, number], k = "araba", more: Partial<Wheels> = {}, opt
   p.rent.due = 1e9;
   p.phone.plan = 1e9;
   p.licence = { st: 3, at: 0 };
+  Object.assign(omurOf(w).f, { kask: 1, kemer: 1 }); // whoever has neither is asked about it first (fate.test.ts)
   const c = makeWheels(w, k, at[0], at[1], "own", { tax: 1e9, col: 3, cond: 90, ...more });
   p.cars.push(c);
   return [w, c];

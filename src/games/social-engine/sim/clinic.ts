@@ -20,6 +20,7 @@ import { hold } from "./vice.ts";
 import { dress } from "./wear.ts";
 import { able } from "./purse.ts";
 import { hekimGordu } from "./fate.ts";
+import { kayitVar } from "./saat.ts";
 
 const clamp = (v: number, lo = 0, hi = 100): number => Math.max(lo, Math.min(hi, v));
 const r4 = (v: number): number => Math.round(v * 10000) / 10000;
@@ -280,6 +281,8 @@ export function errandThere(w: World, m: number): string {
     all = w.player.money + w.player.fin.bank;
   if (!c || !clinicOpen(m)) return "";
   const k = visitDue(w, m);
+  // what the wrist has asked for, if one has said that one would go (sim/saat.ts)
+  if (!k && kayitVar(w) && dayOf(m) - (c.f.muayene ?? -99) >= 7) return "muayene";
   return k ? `kontrol:${k}` : c.teeth < 45 && all > TOOTH_FEE * 4 && dayOf(m) - (c.f.koltuk ?? -99) >= 20 ? "dis" : "";
 }
 /** The page on one's own body: what is known, in words. */

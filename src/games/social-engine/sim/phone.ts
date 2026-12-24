@@ -39,6 +39,7 @@ import { lineAnswer } from "./witness.ts";
 import { sharkAnswer, taxAnswer } from "./shade.ts";
 import { RIDE } from "../world/garage.ts";
 import { allHere } from "../core/late.ts";
+import { saatAnswer } from "./saat.ts";
 
 export const PLAN = { price: 25, days: 30 };
 /** Who writes besides the neighbours. */
@@ -48,7 +49,7 @@ export const OFFICES: Record<string, { name: string; pic: string }> = {
   gazete: { name: "Daramcık Postası", pic: "haber" }, okul: { name: "Öğrenci İşleri", pic: "defter" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
   gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
   toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" }, kiraci: { name: "Kiracın", pic: "anahtar" }, memleket: { name: "Memleket", pic: "aile" },
-  elektrik: { name: "Daram Elektrik", pic: "enerji" }, suidare: { name: "Daram Su", pic: "yagmur" }, net: { name: "Daram Net", pic: "bulut" }, uyelik: { name: "Üyeliklerin", pic: "film" }, birikim: { name: "Bireysel Emeklilik", pic: "yildiz" },
+  saat: { name: "Kolundaki saat", pic: "kolsaati" }, elektrik: { name: "Daram Elektrik", pic: "enerji" }, suidare: { name: "Daram Su", pic: "yagmur" }, net: { name: "Daram Net", pic: "bulut" }, uyelik: { name: "Üyeliklerin", pic: "film" }, birikim: { name: "Bireysel Emeklilik", pic: "yildiz" },
 };
 const KEEP = 60;
 
@@ -133,7 +134,7 @@ const say1 = (w: World, n: Npc, bank: Record<string, string[]>): string => pick2
 // ---- answering ----------------------------------------------------------------------------------------------------------
 /** Answer a message. Returns what came of it, in a line. */
 /** What is answered to the bank and not to somebody: that goes without a plan. */
-const APP = new Set(["paket", "fatura", "kart", "karthazir", "bes"]);
+const APP = new Set(["paket", "fatura", "kart", "karthazir", "bes", "saat"]);
 export function answer(w: World, id: number, optId: string): string {
   const p = w.player,
     ph = p.phone,
@@ -157,6 +158,10 @@ export function answer(w: World, id: number, optId: string): string {
   if (q.kind === "hat" || q.kind === "faizci" || q.kind === "vergi") {
     close();
     return q.kind === "hat" ? lineAnswer(w, q, optId) : q.kind === "vergi" ? taxAnswer(w, optId) : sharkAnswer(w, optId);
+  }
+  if (q.kind === "saat") {
+    close();
+    return saatAnswer(w, optId);
   }
   if (q.kind === "cuma") {
     close();

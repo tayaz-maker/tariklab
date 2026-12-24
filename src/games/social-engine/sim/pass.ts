@@ -111,6 +111,7 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.from === "banka") return s("borc", `Banka yazdı: “${short(q.text)}”`);
   if (q.from === "galeri" || q.from === "kiralik") return s("fatura", `${from}: “${short(q.text)}”`);
   if (q.from === "karakol") return s(/^Plaka/.test(q.text) ? "polis" : "ev", `Polis Merkezi yazdı: “${short(q.text)}”`);
+  if (q.kind === "saat") return s("hastalik", `Kolundaki saat titredi: “${short(q.text)}”`);
   if (q.kind === "sinav") return s("is", "Ehliyet sınavına girme hakkın açıldı.");
   if (q.kind === "alici") return s("is", `Aracına alıcı çıktı: ${tl(q.n!)} veriyor.`);
   if (q.kind === "elden") return s("is", `${from} ilanındaki mal için yazdı.`);

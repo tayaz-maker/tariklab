@@ -10,6 +10,8 @@ import { capacity, drop, hasPerk, loadText, payRate, room, train, weightOf } fro
 import { STUFF, armed, bodyLine, bustRoll, buyStuff, consume, CURE, cure, has, hold, withdrawal } from "./vice.ts";
 import { strayed } from "./life.ts";
 import { RACE_TIMES, ROULETTE, betHorse, blackjack, cardName, cardsText, handName, poker, racesOf, roulette } from "./gamble.ts";
+import { allHere } from "../core/late.ts";
+import { calinir } from "./saat.ts";
 
 // The counters that are not banks: the off-licence, the tote, the gun shop, the pharmacy, and
 // behind an unmarked door in Keten Sokak, after dark, everything the law would rather not see.
@@ -57,7 +59,8 @@ function night(w: World, tier: string): string {
     const lost = r2(p.money * (0.25 + rnd(w) * 0.25));
     p.money = r2(p.money - lost);
     bump(p, "moral", -8);
-    out.push(`Çıkarken cüzdanın hafiflemişti: ${tl(lost)} yok.`);
+    const wrist = allHere() ? calinir(w) : "";
+    out.push(`Çıkarken cüzdanın hafiflemişti: ${tl(lost)} yok.${wrist ? ` ${wrist}` : ""}`);
   }
   if (has(p, "kondom")) {
     if (--p.inv.kondom <= 0) delete p.inv.kondom;
@@ -257,7 +260,7 @@ export function nightView(w: World, svc: string): View {
     return {
       title: "Sahaf Pasajı", sub: "Çarşı Sokağı No: 12.", lines: [],
       groups: [
-        { title: "Zemin kat", actions: [{ id: "go:sahaf", label: "Sahaf Nurettin · kitap, sırt çantası" }, { id: "go:kuyumcu", label: "Sarraf Agop · kuyumcu & döviz bürosu" }, { id: "go:ganyan", label: "Ganyan Bayii · at yarışı" }, { id: "go:tekel", label: "Tekel Bayii · içki, sigara" }, { id: "go:rehin", label: "Emanetçi Münir · merdiven altı" }] },
+        { title: "Zemin kat", actions: [{ id: "go:sahaf", label: "Sahaf Nurettin · kitap, sırt çantası" }, { id: "go:kuyumcu", label: "Sarraf Agop · kuyumcu & döviz bürosu" }, { id: "go:ganyan", label: "Ganyan Bayii · at yarışı" }, { id: "go:tekel", label: "Tekel Bayii · içki, sigara" }, { id: "go:rehin", label: "Emanetçi Münir · merdiven altı" }, { id: "go:saatci", label: "Saatçi Nubar · kol saati, kayış" }] },
         { title: "Birinci kat", actions: [{ id: "go:banka", label: "Daramcık Bankası · Çarşı Şubesi" }, { id: "go:av", label: "Avcı Kemal · av bayii, ruhsat işleri" }, { id: "go:avukat", label: "Av. Selim Bey · hukuk bürosu" }, { id: "go:emlak", label: "Emlakçı Nevzat · kiralık, satılık" }, { id: "go:ticaret", label: "Mali Müşavir Saadet Hanım · iş kurma" }] },
       ],
     };

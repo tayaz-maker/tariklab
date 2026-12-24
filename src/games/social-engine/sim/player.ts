@@ -53,6 +53,7 @@ import { KASA } from "../world/capers.ts";
 import { copOptions, copTalk, witnessOptions, witnessTalk } from "./witness.ts";
 import { gate } from "./jail.ts";
 import { taburcu } from "./fate.ts";
+import { icti } from "./saat.ts";
 import { inSeason } from "./sea.ts";
 import { load, loadNow } from "./shade.ts";
 
@@ -1174,6 +1175,7 @@ function choose(w: World, optId: string): boolean {
       p.energy = Math.min(100, p.energy + woke);
       p.done[item.done] = (p.done[item.done] ?? 0) + 1;
       w.tills[tillOf(n)] = (w.tills[tillOf(n)] ?? 0) + item.price;
+      if (allHere()) icti(w, optId.slice(4));
       text = pick(w, L.BUY_OK);
       if (item.done === "tea" && !woke) text += " Ama bugün içtiğin çay seni ayıltmıyor artık; uykunun yerini tutmaz.";
       // something hot takes the chill off

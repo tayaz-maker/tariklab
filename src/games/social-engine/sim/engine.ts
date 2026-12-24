@@ -54,6 +54,7 @@ import { witnessMinute } from "./witness.ts";
 import { jailMinute } from "./jail.ts";
 import { shadeMinute } from "./shade.ts";
 import { fateMinute } from "./fate.ts";
+import { saatMinute, saatPaper } from "./saat.ts";
 
 /** Yesterday's paper: what nobody will read again is not carried about for sixty years, nor written down with every save. */
 const oldNews = (w: World): void => void (w.feed.length > 80 && w.feed.splice(0, w.feed.length - 80));
@@ -150,6 +151,7 @@ function minute(w: World): void {
   childMinute(w, m);
   careMinute(w, m);
   fateMinute(w, m);
+  saatMinute(w, m);
   comersMinute(w, m);
   heirMinute(w, m);
   wheelsMinute(w, m);
@@ -196,6 +198,7 @@ export function paperMinute(w: World, m: number): void {
   childMinute(w, m);
   careMinute(w, m);
   fateMinute(w, m);
+  saatPaper(w, m);
   comersMinute(w, m);
   heirMinute(w, m);
   wheelsMinute(w, m);

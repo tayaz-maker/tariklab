@@ -24,6 +24,8 @@ import { withChild } from "./child.ts";
 import { NAME, holdUp, prep, tillWhy } from "./caper.ts";
 import { covered, lookedOn, shelve, witnessLines } from "./witness.ts";
 import { searched } from "./shade.ts";
+import { allHere } from "../core/late.ts";
+import { iz } from "./saat.ts";
 
 export type Charge = World["player"]["law"]["charges"][number];
 export const CRIMES: Record<string, { label: string; days: [number, number]; fine: number; weight: number }> = {
@@ -83,7 +85,9 @@ export function record(w: World, k: string, proof: number, heat: number): void {
     l = p.law;
   // a face that gives nothing away is harder to describe and harder to pin down
   // and on the player's own ground people have seen less
-  const c: Charge = { k, m: minuteOf(w), proof: clamp(proof * proofRate(p) * (w.turf[turfAt(p.x, p.y)].who === "sen" ? 0.85 : 1), 0.05, 0.97) };
+  // and whatever is on the wrist was there as well, and counted
+  const kol = allHere() ? iz(w) : null,
+    c: Charge = { k, m: minuteOf(w), proof: clamp(proof * proofRate(p) * (w.turf[turfAt(p.x, p.y)].who === "sen" ? 0.85 : 1) + (kol?.pay ?? 0), 0.05, 0.97), ...(kol ? { saat: kol.nabiz } : {}) };
   l.charges.push(c);
   // whoever stood nearest is asked about it: they have a name, and can be talked to
   if (LOOKED.has(k)) {
@@ -500,7 +504,7 @@ export function crimeView(w: World, svc: string): View {
   const p = w.player,
     l = p.law,
     m = minuteOf(w);
-  const file: [string, string][] = l.charges.map((c): [string, string] => [CRIMES[c.k].label, c.proof >= 0.8 ? "delil güçlü" : c.proof >= 0.5 ? (c.who ? `tanık: ${w.npcs.find((q) => q.id === c.who)?.title ?? "biri"}` : "tanık var") : "şüphe"]);
+  const file: [string, string][] = l.charges.map((c): [string, string] => [CRIMES[c.k].label, c.proof >= 0.8 ? "delil güçlü" : c.proof >= 0.5 ? (c.who ? `tanık: ${w.npcs.find((q) => q.id === c.who)?.title ?? "biri"}` : "tanık var") : "şüphe"]).map(([a, b], i): [string, string] => [a, `${b}${l.charges[i].saat ? ` · saatin de oradaymış, nabız ${l.charges[i].saat}` : ""}`]);
   if (svc === "karakol")
     return {
       title: "Daramcık Polis Merkezi", sub: "Karakol Meydanı, Değirmenaltı. Nöbetçi memur yirmi dört saat masada.",

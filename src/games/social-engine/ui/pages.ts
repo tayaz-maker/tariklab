@@ -4,6 +4,7 @@ export { closet, closetPage, closetPress } from "./closet.ts";
 export { cityAt, cityX, drawCity, drawMini, placeIcon, places } from "./citymap.ts";
 export { ROLL_MS, rollDie } from "./die.ts";
 export { goodPic } from "./elden.ts";
+export { kol, kolBakildi, kolDugme, kolPage, kolPress } from "./saat.ts";
 export { face, phonePage, phonePress, tel } from "./phone.ts";
 export { lifeCard, lifeReel } from "./share.ts";
 export { sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork } from "./send.ts";

@@ -26,7 +26,7 @@ const SHOP = (() => {
   return w.player.shop;
 })();
 /** A houseful, with the longest names there are: every school and every course at its dearest, two of them in two houses. */
-const KIDS = [["Muhammed Emirhan", 0.4], ["Zeynep Sudenaz", 3.4], ["Ömer Asaf Efe", 8.4], ["Elif Naz", 13.4], ["Alparslan", 16.4]].map(([name, age], i) => ({
+export const KIDS = [["Muhammed Emirhan", 0.4], ["Zeynep Sudenaz", 3.4], ["Ömer Asaf Efe", 8.4], ["Elif Naz", 13.4], ["Alparslan", 16.4]].map(([name, age], i) => ({
   ...makeKid(createWorld(3, "Ada"), 0, "elif", name), ago: Math.round(age * 365 * 1440), nese: 100, rel: 100, okul: 100, yuk: [100, 100], kimde: i > 2 ? "sira" : "", club: age > 7 ? "satranc" : age > 3.5 ? "resim" : "",
   school: age > 6 ? "ozel" : "", care: ["bakici", "kres", "etut", "etut", ""][i], next: 1e9, f: { gun: 0 },
 }));

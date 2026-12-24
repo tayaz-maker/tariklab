@@ -12,6 +12,8 @@ import { rnd2, rint2 } from "../core/rng.ts";
 import { rumour } from "./gossip.ts";
 import { soil } from "./wear.ts";
 import { T, tileAt, venueAt } from "../world/map.ts";
+import { allHere } from "../core/late.ts";
+import { calinir } from "./saat.ts";
 
 // A fight, round by round. The player picks a move; the other side answers. The body is the
 // stake: health is what a blow takes, energy is what a blow costs. A fight can be won, lost,
@@ -196,7 +198,8 @@ function end(w: World, how: string): true {
       p.money = r2(p.money - lost);
       f.took = lost;
     }
-    f.log.push(f.took ? `Yere yığıldın. Cebinden ${tl(f.took)} eksilmiş.` : "Yere yığıldın.");
+    const wrist = f.took !== undefined && allHere() ? calinir(w) : "";
+    f.log.push(`${f.took ? `Yere yığıldın. Cebinden ${tl(f.took)} eksilmiş.` : "Yere yığıldın."}${wrist ? ` ${wrist}` : ""}`);
     feed(`${p.name} ${f.why === "soygun" ? "gece soyulmuş" : f.why === "hirsiz" ? "evine giren hırsızdan dayak yemiş" : "kavgada fena dayak yemiş"}; ambulans gelmiş.`);
     f.hospital = true;
   } else if (how === "kacti") {

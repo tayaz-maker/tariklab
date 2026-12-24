@@ -25,6 +25,8 @@ import { hold } from "./vice.ts";
 import { topHealth, topStrength } from "./age.ts";
 import { visible } from "./npc.ts";
 import { swim } from "./sea.ts";
+import { arar, kayitBakildi, kayitVar } from "./saat.ts";
+import { clinicOpen } from "./clinic.ts";
 import { dismount } from "./wheels.ts";
 
 const clamp = (v: number, lo = 0, hi = 1): number => Math.max(lo, Math.min(hi, v));
@@ -343,6 +345,8 @@ export function sansOf(w: World, k: Cause, v: number, left = 1): number {
   let s = OLUM[k].sag + v + (OLUM[k].g === "hasta" || OLUM[k].g === "ev" ? (p.stats.saglik - 60) * 0.0022 : 0) - Math.max(0, age - 55) * 0.006 + (yakin(w) ? 0.04 : -0.05);
   if (k === "kanser") s = OLUM[k].sag + v + (left - 1) - Math.max(0, age - 60) * 0.008;
   if (road) s += two ? (o.f.kask ? 0.08 : -0.12) : o.f.kemer === 0 ? -0.1 : 0.05;
+  // a wrist that rings by itself: the more for whoever is alone with it
+  if (arar(w, k)) s += yakin(w) ? 0.06 : 0.14;
   return clamp(s, 0.05, 0.96);
 }
 
@@ -376,7 +380,7 @@ export function canView(w: World): View | null {
     });
   return {
     k: "can", title: k === "yas" ? "Son akşam" : ani ? (k === "kanser" ? "Zarf" : "Can pazarı") : adim === "isaret" ? BASLIK[d.g] : "Köşe Han", who: { name: p.name, look: p.look },
-    text: `${q.text}${es && adim === "isaret" && GITME.has(k) ? ` ${es.title} kapıda durdu: "Gitme."` : ""}`, ways: ways.filter((x) => !("off" in x)),
+    text: `${q.text}${es && adim === "isaret" && GITME.has(k) ? ` ${es.title} kapıda durdu: "Gitme."` : ""}${adim === "an" && arar(w, k) ? " Bileğindeki saat on saniye bekledi, cevap alamadı, 112'yi kendisi aradı." : ""}`, ways: ways.filter((x) => !("off" in x)),
   };
 }
 /** What an answer does besides. Returns what is added to the words. */
@@ -444,13 +448,16 @@ export function hekimGordu(w: World, how: "muayene" | "yillik"): string {
   const o = omurOf(w),
     m = minuteOf(w),
     q = o.acik.find((x) => x.adim === "isaret" && HASTA.includes(x.k as Cause) && x.k !== "apandisit" && x.k !== "zaturre");
-  if (!q || (how === "muayene" && of(w, dayOf(m), 60) > 0.6)) return "";
+  // with a night's beats written down there is nothing to be guessed at (sim/saat.ts)
+  const kayit = kayitVar(w);
+  kayitBakildi(w);
+  if (!q || (how === "muayene" && !kayit && of(w, dayOf(m), 60) > 0.6)) return "";
   if (q.k === "kanser") {
     Object.assign(q, { adim: "tedavi", at: (dayOf(m) + 1) * DAY + hm(10, 30), left: 1.12 });
     return "Doktor filmi ışığa tuttu, sonra bir daha. \"Küçük,\" dedi. \"Küçükken gelmişsiniz. Yarın yine gelin; adını koyalım.\"";
   }
   kapat(o, q, m);
-  return `"Bunu siz daha hissetmemişsiniz," dedi doktor.${adKoy(w, q.k as Cause, m)}`;
+  return `${kayit ? "Doktor saatin kaydını baştan sona okudu. " : ""}"Bunu siz daha hissetmemişsiniz," dedi${kayit ? "" : " doktor"}.${adKoy(w, q.k as Cause, m)}`;
 }
 const YOLDA = new Set<Cause>(["alkollu", "uykusuz", "kask", "kemer"]);
 const gelir = (w: World, k: Cause, left: number): number => clamp((GELIR[k]?.[0] ?? 0) * left);
@@ -531,6 +538,17 @@ function sokakta(w: World, o: Omur, q: Acik, v: number, said: string, m: number)
   if (rnd2(w) < 0.4) an(w, "polis");
   else if (w.chase) w.chase.near = 0; // a corner further on
   return said;
+}
+/** What has a day of its own: a second look, an envelope, a night's beats to be shown to somebody. */
+export function fateDates(w: World): { id: string; m: number; title: string; note: string }[] {
+  const m = minuteOf(w),
+    out = (w.player.omur?.acik ?? []).filter((q) => q.adim === "tedavi" || q.adim === "zarf").map((q) => ({ id: `tahlil:${q.k}`, m: Math.max(m, q.at), title: q.adim === "zarf" ? "Dr. Sibel: zarf" : "Dr. Sibel bekliyor", note: "Köşe Han, giriş kat" }));
+  if (kayitVar(w)) {
+    let d = dayOf(m) + (todOf(m) > hm(18) ? 1 : 0);
+    while (!clinicOpen(d * DAY + hm(10))) d++;
+    out.push({ id: "saathekim", m: Math.max(m, d * DAY + hm(9)), title: "Saatin kaydını doktora göster", note: "Köşe Han, giriş kat · hafta içi" });
+  }
+  return out;
 }
 /** What it comes to. */
 function kader(w: World, o: Omur, k: Cause, q: Acik | undefined, way: Yol): string {
