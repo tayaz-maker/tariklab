@@ -227,6 +227,15 @@ export async function yearChecks(browser, base, out) {
   await look("a year to be let go by", "seneye");
   const from = await minute();
   let t = Date.now();
+  // a finger that is quick enough: on a fast machine the eleven months are over before a tap has found its button
+  await se(() => {
+    const go = () => {
+      const b = document.querySelector('#panel [data-t="dur"]');
+      if (window.__se.world().paper !== undefined && b) b.click();
+      else requestAnimationFrame(go);
+    };
+    go();
+  });
   await press("gec:yil");
   await page.waitForSelector("#panel > .gecis:not(.dur):not(.bitti)", { timeout: 20000 });
   let stops = 0,
@@ -247,10 +256,9 @@ export async function yearChecks(browser, base, out) {
   }
   assert.ok(told, "the eleven months begin");
   report.lived = (Date.now() - t) / 1000;
-  await page.locator('#panel [data-t="dur"]').tap({ timeout: 4000 }).catch(() => 0);
   let kind = await still();
   const mid = await minute();
-  assert.ok(mid > from + 29 * 1440 && mid < from + 365 * 1440, `stopped after ${(mid - from) / 1440} days`);
+  assert.ok(mid > from + 29 * 1440 && mid < from + 330 * 1440, `stopped after ${(mid - from) / 1440} days`);
   await look("stopped in the middle of the year", "dur");
   // the street wakes up around whoever has stopped
   if (!kind.includes("bitti")) {
