@@ -16,6 +16,7 @@ import { blankPlayer, rentDueAfter } from "./create.ts";
 import { fromPurse, valueOf } from "./estate.ts";
 import { ageNow, depart, makeFamily } from "./family.ts";
 import { loanLeft, mortgageLeft } from "./finance.ts";
+import { knownHere } from "./goals.ts";
 import { priceOf } from "./market.ts";
 import { makeRpg } from "./rpg.ts";
 import { schoolingOf } from "./school.ts";
@@ -327,6 +328,7 @@ export function inherit(w: World, i: number, how: Way3): string {
   if (alive || (stayed > 0 && other.alive)) p.family.f.tereke = stayed;
   Object.assign(p.bio, { ev: p.family.ev, town: p.family.town });
   p.done = { zaman: 1, adim: 1, miras: day };
+  knownHere(p);
   if (k.sex === "e" && age >= 22) p.service.st = "yapti";
   else serviceAtStart(w);
   // half of what was thought of the one before, and all of what was held against them

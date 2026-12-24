@@ -43,6 +43,7 @@ import { atShop, handsOn, shopName, stepOut, tend } from "../sim/shop.ts";
 import { atHome, stepClear } from "../sim/house.ts";
 import { OLD_SAVE, decodeSave, encodeSave, listSlots, readSlot, setAside, slotState } from "../sim/save.ts";
 import { endPage, heirPress, tablePage } from "./heir.ts";
+import { bornAs } from "../sim/comers.ts";
 import { NO_ROOM, atStake, damaged, fromFile, heldOnly, keep, openable, store, toFile } from "./keep.ts";
 import { BIO } from "../world/lines.ts";
 import { brawlPose, createRenderer, type View } from "../render/renderer.ts";
@@ -1375,10 +1376,9 @@ function whoIs(w: World, sex: "k" | "e"): void {
   closePanel();
 }
 /** A life in figures, for the page that closes it: what there was none of is said in words. */
-function balance(w: World): string {
+function balance(w: World, left: number): string {
   const met = Object.keys(w.player.met).length,
-    errands = w.player.done.errand ?? 0,
-    left = netWorth(w);
+    errands = w.player.done.errand ?? 0;
   return `${met ? `${count(met)} komşu tanıdı` : "Kimseyle tanışmadı"}, ${errands ? `${count(errands)} emanet taşıdı` : "kimsenin emanetini taşımadı"}. ${left > 0 ? `Geride ${tl(left)} bıraktı.` : left < 0 ? `Geride ${tl(-left)} borç bıraktı.` : "Geride beş kuruş bırakmadı."}`;
 }
 
@@ -1473,7 +1473,7 @@ function book(w: World, tab: string): string {
         const after = aimShort(w, n),
           kept = memoryShort(n, minuteOf(w)),
           mine = handOf(p, n.id);
-        return `<div class="item who">${faceTag(w, n.id)}<div><b>${esc(n.title)}</b><em>${bondWord(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında${mine ? " · senin adamın" : ""}</span>${after || kept ? `<p class="tags">${after ? `<i>${esc(after)}</i>` : ""}${kept ? `<i class="${kept.good ? "good" : "bad"}">${esc(kept.text)}</i>` : ""}</p>` : ""}${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div></div>`;
+        return `<div class="item who">${faceTag(w, n.id)}<div><b>${esc(n.title)}</b><em>${bondWord(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında${mine ? " · senin adamın" : ""}${n.gen ? ` · ${esc(bornAs(n))}` : ""}</span>${after || kept ? `<p class="tags">${after ? `<i>${esc(after)}</i>` : ""}${kept ? `<i class="${kept.good ? "good" : "bad"}">${esc(kept.text)}</i>` : ""}</p>` : ""}${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div></div>`;
       })
       .join("");
     const said = w.talk.list.filter((q) => q.who === "sen" && w.talk.heard.includes(q.id) && !q.k.startsWith("akla")).slice(-3).reverse();
@@ -1501,7 +1501,7 @@ function openPanel(name: string, tab = "goals"): void {
   el.toggleAttribute("data-again", again);
   el.hidden = false;
   if (name === "over") {
-    el.innerHTML = endPage(w, balance(w));
+    el.innerHTML = endPage(w, (left) => balance(w, left));
     return;
   } else if (name === "miras") {
     el.innerHTML = tablePage(w);
@@ -1624,9 +1624,10 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Aile, ev arkadaşı, düğün</h3><p>Geldiğin yerde annen, baban ve bir kardeşin var. Pazar akşamları ve bayram arifesinde telefon çalar; açmazsan geriye bir mesaj ve biraz kırgınlık kalır. Telefondaki <b>Aile</b> sayfasından sen ararsın, para yollarsın, birkaç günlüğüne memlekete gider ya da onları çağırırsın; evde gördüğünün yanına git, konuş. Kira ağır geliyorsa aynı sayfadan bir ev arkadaşı bulursun. Nişanlanınca düğün defteri açılır: aileler tanışır, kız istenir, nişan, kına, düğün; ya da kimseye söylemeden nikâh dairesine gidersin. Evlenince cüzdanlar birleşir ya da ayrı durur. Eşinin de işi, maaşı ve söylemediği bir şeyi vardır.</p>
       <h3>Çocuk</h3><p>Evlilikte iki çizgi görünürse dokuz ay sürer; hastanede bir form uzatırlar, adını sen koyarsın. Telefondaki <b>Aile</b>, <b>Çocuk</b> sayfasında keyfi, sana yakınlığı, okulu ve aylık masrafı durur; gündüz kimin bakacağını, okulunu ve kursunu oradan seçersin. Yanına git: konuş, oyna, kitap oku, ders çalıştır ya da elinden tutup parka çıkar. Elinden tutarken arabaya binilmez, karanlık iş yapılmaz. Yanında olduğun günler birikir: neşesi, notu ve sana ne anlattığı buna göre değişir. Ayrılırsanız hâkim kimde kalacağını yazar. On sekizinde bavulu kendisi hazırlar.</p>
       <h3>Beden ve yıllar</h3><p>Yaşın işler: kırkından sonra saçın ağarır, altmışından sonra bacakların yavaşlar. Bedenin bir akşam bir şey söylerse dinle; adı konmayan hastalık hızlı ilerler. Çarşı Sokağı'ndaki <b>Köşe Han</b>'ın girişinde doktor, ikinci katında dişçi, üçüncü katında Nilgün Hanım oturur; muayene bedavadır. Adı konan hastalık her ay ilaç, üç ayda bir kontrol ister: günü ajandanda yazar, düzenini yaşarken kontrole kendin gidersin. Hâlin Defter'in <b>Hayat</b> sayfasında, <b>Beden</b> altında durur.</p>
+      <h3>Ömrün sonu ve sonrası</h3><p>Kimse yalnız yaşından yetmiş dördünden önce gitmez; bakılan beden doksanı görür. Son mevsim haber verir. Hayat bitince çocuklarından biriyle sürdürürsün: aynı sokak, aynı ev, senden kalan mal ve borç. Mirası olduğu gibi alır, sattırıp bölüştürür ya da reddedersin; iyi adının yarısı, dargınlığının tamamı geçer. Daha erken bırakmak istersen, ellinden sonra Telefon › Aile › Çocuk sayfasında <b>Anahtarı ona ver</b> dersin: sen memlekete dönersin, sıra ona geçer. Defter'in <b>Hayat</b> sayfasında soyağacın durur.</p>
       <h3>Selvili</h3><p>Caminin ötesinde, tramvayın son iki durağında Selvili var: salı günleri pazar kurulur, Çifte Hamam her gün açıktır, muhtarlık hafta içi dertlere bakar, akşamları halı sahada maç olur. Pazardan ya da bakkaldan haftalık erzak alıp evde ocağın başında <b>E</b> ile yemek pişirirsen lokantanın yarı fiyatına doyarsın.</p>
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
-      <h3>Komşular</h3><p>Herkesin bir derdi, bir niyeti var; ahbap olunca "Aklın bir yerde. Hayırdır?" diye sor. Para, araya girmek ya da bir çift laf işe yarar. Yaptığını görenler anlatır, duyanlar da anlatır: adın böyle yayılır. Hakkında kötü bir laf dolaşıyorsa birine doğrusunu anlat, o da başkasına anlatsın.</p>
+      <h3>Komşular</h3><p>Herkesin bir derdi, bir niyeti var; ahbap olunca "Aklın bir yerde. Hayırdır?" diye sor. Para, araya girmek ya da bir çift laf işe yarar. Yaptığını görenler anlatır, duyanlar da anlatır: adın böyle yayılır. Hakkında kötü bir laf dolaşıyorsa birine doğrusunu anlat, o da başkasına anlatsın. Onlar da yaşlanır, evlenir, taşınır, ölür; yerine gelenin adı ne olursa olsun mahalle dükkânın lakabını, zilin adını söylemeye devam eder.</p>
       <h3>Tayfa ve bölgeler</h3><p>Mahalle dört bölge: Çarşı, Rıhtım, Değirmenaltı, Selvili. Hangisinin kimde olduğu haritada renkle, sokakta köşedeki işaretle belli olur. Racon 10 ya da itibar 40 olunca ahbabın olan birine "Benimle çalışır mısın?" diyebilirsin. Telefondaki <b>Tayfa</b> uygulamasından nöbet, tahsilat ya da baskı görevi verirsin. Cuma haftalık, cumartesi zarf günüdür. Bölgeni kollamak az kazandırır ama seni sevdirir; haraca bağlamak çok kazandırır, dosyanı kabartır.</p>
       <h3>Karanlık işler</h3><p><b>F</b> tuşu kimse bakmıyorken yapılanları açar: yankesicilik, tezgâhtan aşırma, kavga, gasp, haraç, mal satmak, gece dükkân soymak. Her biri iz bırakır. Tanık varsa aranırsın; yakalanırsan nezaret, duruşma ve belki hapis seni bekler. Sahaf Pasajı'ndaki avukat dosyana bakar.</p>
       <h3>Karakter</h3><p>Altı niteliğin var: <b>İrade, Beden, Zihin, Karizma, Sokak, Maske</b>. Yaptığın işle büyürler: koşmak ve yük taşımak Bedeni, sohbet ve ısmarlamak Karizmayı, banka, evrak ve kitap Zihni, alışkanlığa direnmek, kirayı vaktinde ödemek ve yatağında uyumak İradeyi, arka kapılar ve karanlık işler Sokağı, kimse fark etmeden iş çevirmek Maskeyi geliştirir. Her nitelik oyunda bir şeyi değiştirir: güçlü beden az yorulur, güçlü irade alışkanlığa geç yakalanır, maske dosyandaki delili zayıflatır.</p>

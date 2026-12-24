@@ -17,10 +17,11 @@ import { kidLook } from "../sim/child.ts";
 
 /** Whose turn it might be, and what was said when it was. */
 export const desk = { i: 0, said: "", name: "" };
-const row = (a: string, b: string, cls = ""): string => `<div class="row${cls ? ` ${cls}` : ""}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`;
+const row = (a: string, b: string, cls = ""): string => `<div${cls ? ` class="${cls}"` : ""}><span>${esc(a)}</span><b>${esc(b)}</b></div>`,
+  rows = (list: string[]): string => (list.length ? `<div class="rows">${list.join("")}</div>` : "");
 
 /** The end: what it came to, how the stories ended, and who could go on. */
-export function endPage(w: World, sum: string): string {
+export function endPage(w: World, sum: (left: number) => string): string {
   const p = w.player,
     e = estateOf(w),
     list = heirs(w),
@@ -29,11 +30,11 @@ export function endPage(w: World, sum: string): string {
     who = e.net <= 0 ? (e.net < 0 ? "Borç maldan çok; reddedenin cebinden kuruş çıkmaz." : "Geride bölüşülecek bir şey kalmadı.") : mate && kids ? `Mirasın dörtte biri eşi ${dative(mate)}, dörtte üçü çocuklarına (${kids}) kaldı.` : kids ? `Mirasın tamamı çocuklarına (${kids}) kaldı.` : mate ? `Çocuğu yoktu; mirasın yarısı eşi ${dative(mate)}, yarısı memleketteki ailesine kaldı.` : "Eşi ve çocuğu yoktu; mirası memleketteki ailesine kaldı.",
     line = lineage(w);
   return `<div class="sheet card intro son"><p class="eyebrow">Hayat bitti · ${esc(dateText(minuteOf(w)))}</p><h2>${esc(p.name)}, ${ageOf(w)}</h2><p>${esc(w.over ?? "")}</p>
-    <p>${esc(sum)}</p>
+    <p>${esc(sum(e.net))}</p>
     <p>${esc(who)}</p>
     ${list.length ? `<h3>Anahtar kimde</h3><div class="mirascilar">${list.map((q) => `<button data-heir="kim:${q.i}">${kidPic(kidLook(kidAt(w, `cocuk${q.i}`)!, minuteOf(w)))}<span><b>${esc(q.name)} ile sürdür</b><small>${q.age} yaşında, ${esc(q.what)}${q.wait ? ` · ${q.wait} yıl sonra, on sekizinde` : ""}</small></span></button>`).join("")}</div>` : ""}
     ${epilogue(p).map(([name, text]) => `<p class="epi"><b>${esc(name)}</b> ${esc(text)}</p>`).join("")}
-    ${line.length ? `<h3>Ondan öncekiler</h3>${line.map(([a, b]) => row(a, b)).join("")}` : ""}
+    ${line.length ? `<h3>Ondan öncekiler</h3>${rows(line.map(([a, b]) => row(a, b)))}` : ""}
     ${/aşırı doz/.test(w.over ?? "") ? `<p class="note">Bu bir oyun. Gerçek hayatta yardım var ve işe yarıyor: acil durumda <b>112</b>, danışmak için <b>115 YEDAM</b> (Yeşilay).</p>` : ""}
     <div class="menu"><button ${list.length ? "" : `class="primary" `}data-a="share">${icon("paylas", 1.25)} Bu ömrü paylaş</button><button data-a="quit">Ana menü</button></div></div>`;
 }
@@ -52,10 +53,11 @@ export function tablePage(w: World): string {
     s = shareOf(w, hand ? "devir" : "satilsin", e),
     fixed = e.goods.some((g) => /^(mulk|arac|dukkan)/.test(g.id));
   return `<div class="sheet card intro son"><p class="eyebrow">${hand ? "Anahtar" : "Miras"}</p><h2>${esc(q.name)}</h2><p>${esc(hand ? handText(w, q.i) : TABLE)}</p>
-    ${e.goods.map((g) => row(g.what, tl(g.v))).join("")}${e.debts.map((g) => row(g.what, `−${tl(g.v)}`, "eksi")).join("")}
-    ${row(e.net >= 0 ? "Kalan" : "Borç maldan çok", tl(Math.abs(e.net)), "toplam")}
-    ${e.net > 0 && e.mate ? row("Eşin payı, dörtte bir", tl(e.net * 0.25)) : ""}${e.kids > 1 && e.net > 0 ? row(`Çocuk başına (${e.kids})`, tl(s.share)) : ""}${s.tax ? row(hand ? "Bağış vergisi" : "Veraset vergisi", `−${tl(s.tax)}`, "eksi") : ""}
-    ${hand ? `<p class="note">Kalanı seninle memlekete gelir. Bundan sonra ${esc(q.name)} olarak oynarsın; sen telefonda annesi ya da babası olursun. Geri dönüşü yok.</p>` : ""}
+    ${rows([
+      ...e.goods.map((g) => row(g.what, tl(g.v))), ...e.debts.map((g) => row(g.what, `−${tl(g.v)}`, "eksi")), row(e.net >= 0 ? "Kalan" : "Borç maldan çok", tl(Math.abs(e.net)), "toplam"),
+      ...(e.net > 0 && e.mate ? [row("Eşin payı, dörtte bir", tl(e.net * 0.25))] : []), ...(e.kids > 1 && e.net > 0 ? [row(`Çocuk başına (${e.kids})`, tl(s.share))] : []), ...(s.tax ? [row(hand ? "Bağış vergisi" : "Veraset vergisi", `−${tl(s.tax)}`, "eksi")] : []),
+    ])}
+    ${hand ? `<p class="note">Kalanı seninle memlekete gelir. Bundan sonra ${esc(q.name)} olarak oynarsın; sen telefondaki ${w.player.bio.sex === "e" ? "babası" : "annesi"} olursun. Geri dönüşü yok.</p>` : ""}
     <div class="mirascilar yollar">${hand ? way("devir", "Anahtarları ver") : `${fixed && e.net > 0 ? way("kalsin", "Kabul et, dursun") : ""}${way("satilsin", fixed ? "Kabul et, satılsın, bölüşülsün" : "Kabul et")}${way("ret", "Reddet")}`}</div>
     <div class="menu"><button ${hand ? `data-a="close"` : `data-heir="geri"`}>← ${hand ? "Vazgeç" : "Geri"}</button></div></div>`;
 }

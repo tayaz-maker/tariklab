@@ -104,6 +104,9 @@ export const LIVES = {
     Object.assign(p.school, { level: 2, docs: ["lise", "teknik", "saglik", "ticaret", "usta", "kamu"], left: { uni: 6 } });
     p.school.at = { id: "uni2", term: 7, since: m - 1440 * 40, steps: 99, exam: m + 1440 * 80 + 37, again: 1, paid: 0, frozen: m - 1440 * 30, day: 0, read: -1, marks: [100, 100, 88, 100, 100], burs: false, pals: ids.slice(0, 2) };
     p.pets = 99999;
+    // three before them, and half the street somebody else by now
+    w.nesil = [["Aleksandra Wiśniewska-Kowalczyk Öztürkeş", 98765432.1], ["Bo", -1234567.8], ["Muhammed Emirhan Abdurrahman", 0]].map(([name, left], i) => ({ name, sex: "k", look: p.look, born: -(3 - i) * 31 * 525600, died: i < 2 ? -(2 - i) * 20 * 525600 : 0, how: "", left, job: "Rüzgâr Çağrı Merkezi", mate: "", kids: ["Bo"], town: "van" }));
+    for (const n of w.npcs.slice(0, 20)) Object.assign(n, { gen: 3, name: "Abdurrahman Rüzgâroğlu", kin: "yeğeni", age: 98 });
     // a hundred years old, with everything a body can have and none of it looked after
     p.care = { ills: ["nefes", "tansiyon", "kalp", "seker"].map((k) => ({ k, st: 3, known: true, pill: false, since: 0, seen: m - 200 * 1440 })), teeth: 1, talk: { n: 7, next: m + 9000, miss: 2 }, floor: 24, check: m, next: 1e9, legs: 0.6, night: 60, f: { muayene: Math.floor(m / 1440), koltuk: Math.floor(m / 1440) } };
     p.fish = 8;
@@ -261,8 +264,9 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
       await se((t) => window.__se.open("journal", t), tab);
       await look(`notebook: ${tab}`, `book-${tab}`);
     }
-    for (const c of ["pause", "help", "saves", "map", "over", ...COUNTERS.map((c) => `svc:${c}`)]) {
+    for (const c of ["pause", "help", "saves", "map", "over", "miras", ...COUNTERS.map((c) => `svc:${c}`)]) {
       await again();
+      if (c === "miras" && !(await se(() => window.__se.world().player.love.kids.length))) continue; // nobody to sit at that table
       if (await se((n) => window.__se.open(n), c)) await look(c, c.replace(":", "-"));
     }
     // the page of time, a day that is let go by, and whatever stops it first

@@ -75,6 +75,10 @@ export const GOALS: Goal[] = [
 ];
 
 const key = (id: string): string => `g:${id}`;
+/** Whoever grew up here has nothing to learn of the street: the first chapters are behind them. */
+export const knownHere = (p: World["player"]): void => {
+  for (const g of GOALS) if (CHAPTERS.indexOf(g.chapter) < 3) p.done[key(g.id)] = 1;
+};
 /** Met, now or before. */
 export const goalMet = (w: World, g: Goal): boolean => !!w.player.done[key(g.id)] || g.done(w);
 /** The first goal not yet met, in chain order. */
