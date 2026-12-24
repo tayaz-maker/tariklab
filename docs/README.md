@@ -31,13 +31,10 @@ One row per game, one guide per row. The catalogue in `src/lib/games.ts` decides
 
 ## Retired / Archived
 
-These games left the catalogue in autumn 2026. Saves stay in the players' browsers and are never touched.
-
 | Game | Where it is now |
 | --- | --- |
-| İhtilâl, Kıyı Eşiği, Son Mahalle Bükücü | Still open at their old addresses for whoever has a save: [ihtilal](ihtilal/README.md), [esik](esik/ARCHIVE_2026-10-20.md), `/games/bukucu/index.html` |
-| TC SIM: DEVLET, Kayıp Telefon, Son 100 Gün, VETO-H!, GETT-OH!, Satranç, Amiral Battı, Tek Taş, Labirent | Source kept, not published; the addresses lead home. [Record](archive/LEGACY_GAMES_B_2026-10-22.md), guides: [tc-sim-devlet](tc-sim-devlet/README.md), [kayip-telefon](kayip-telefon/README.md), [son-100-gun](son-100-gun/README.md), [veto-h](veto-h/README.md), [gett-oh](gett-oh/README.md), [amiral-batti](amiral-batti/README.md), [tlab-classics](tlab-classics/PROVENANCE_AND_LICENSES.md), [duel engine](duel/DUEL_ENGINE.md) |
-| JITEM: Derin Ağ | Removed; [recovery package](archives/jitem/README.md) |
+| İhtilâl | Out of the catalogue, still open at its old address for whoever has a save: [ihtilal](ihtilal/README.md) |
+| Son Mahalle Bükücü, Kıyı Eşiği, TC SIM: DEVLET, Kayıp Telefon, Son 100 Gün, VETO-H!, GETT-OH!, Satranç, Amiral Battı, Tek Taş, Labirent, JITEM: Derin Ağ | Closed; the addresses lead home, the packages are in a branch of their own: [archive](archive/README.md) |
 | Hayat | Merged into TC SIM; [record](archive/HAYAT_RETIREMENT.md) |
 
 ## Writing a guide

@@ -16,6 +16,7 @@ import {
   waitForBoardworldNavigation,
   openBoardworldDistrictList,
 } from "./boardworld-browser-navigation.mjs";
+import { fixtureFile, fixtureText } from "./boardworld-fixture.mjs";
 const args = process.argv.slice(2),
   arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const serving = arg("--serve", null),
@@ -459,9 +460,9 @@ try {
   const oldContext = await browser.newContext({ viewport: { width: 390, height: 844 } }),
     oldPage = await oldContext.newPage();
   await oldPage.goto(origin + "/games/tc-sim-boardworld/index.html", { waitUntil: "networkidle" });
-  const fixture = resolve("scripts/fixtures/boardworld/v1-progressed-restart-day46.json"),
-    bytes = readFileSync(fixture, "utf8");
-  await oldPage.locator("#import-file").setInputFiles(fixture);
+  const fixture = "v1-progressed-restart-day46.json",
+    bytes = fixtureText(fixture);
+  await oldPage.locator("#import-file").setInputFiles(fixtureFile(fixture));
   await oldPage.waitForFunction(() => window.boardworldInspect()?.version === 6);
   assert.equal(
     await oldPage.evaluate(() => localStorage.getItem("tariklab.boardworld.v1.original-v1")),
@@ -521,7 +522,7 @@ try {
   // This deliberately models the released 1.0 writer's storage output; all
   // actual 5.0 simulation changes above and below still use real UI actions.
   const legacyWrites = [
-    readFileSync(resolve("scripts/fixtures/boardworld/v1-fresh-restart.json"), "utf8"),
+    fixtureText("v1-fresh-restart.json"),
     bytes,
   ];
   for (const [index, oldBytes] of legacyWrites.entries()) {
@@ -591,10 +592,7 @@ try {
   await transitionalPage.goto(origin + "/games/tc-sim-boardworld/index.html", {
     waitUntil: "networkidle",
   });
-  const oldV2Bytes = readFileSync(
-    resolve("scripts/fixtures/boardworld/v2-progressed-restart-day46.json"),
-    "utf8",
-  );
+  const oldV2Bytes = fixtureText("v2-progressed-restart-day46.json");
   const expectedV2Migration = await transitionalPage.evaluate(async (envelope) => {
     const { importGame } = await import("/games/tc-sim-boardworld/persistence.mjs");
     return importGame(envelope).state;

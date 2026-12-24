@@ -13,15 +13,6 @@ test('Hanedan actual saves roundtrip between slot 1 and 2', () => {
   }
 });
 
-test('Bukucu actual saves roundtrip between slot 1 and 2', () => {
-  const g = loadStrategy('public/games/bukucu/index.html');
-  for (const n of [1, 2]) g.ev(`bindBukucuSlot(${n}); newGame("hotseat",2); S.cash[0]=${n * 1000}; persist();`);
-  for (const n of [1, 2]) {
-    g.ev(`bindBukucuSlot(${n}); S=migrate(JSON.parse(loadRaw()));`);
-    assert.equal(g.ev('S.cash[0]'), n * 1000);
-  }
-});
-
 test('Racon actual saves roundtrip between slot 1 and 2', () => {
   const g = loadGame();
   for (const n of [1, 2]) g.ev(`bindRaconSlot(${n}); blank("Slot${n}"); enterPlay(); writeSave();`);

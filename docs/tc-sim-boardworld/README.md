@@ -31,7 +31,7 @@ phone calm, and how the map is baked from OpenStreetMap: [TABLE.md](TABLE.md).
 
 Local, versioned and checked. Every older format is read once, kept untouched and carried over; two open tabs cannot overwrite
 each other. Where the wider world begins to matter for a save: [SAVE_BOUNDARY.md](SAVE_BOUNDARY.md). Real saves of every released
-version lie in `scripts/fixtures/boardworld/` and have to open for ever.
+version lie packed in `scripts/fixtures/boardworld/` and have to open for ever; `scripts/boardworld-fixture.mjs` reads them.
 
 ## Weight
 

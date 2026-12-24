@@ -9,46 +9,24 @@ export type CatalogGame = {
   meta?: { genre: string; pace: string; accent: string; badge?: string };
 };
 
-/** The portal's hero slot. */
-export const FEATURED_SLUG = "tc-sim-boardworld";
+export type GameCategory = "strategy" | "life";
 
-export type GameCategory = "strategy" | "life" | "dossier" | "tabletop";
-
-/**
- * Portal-only grouping. Routes, game status and each game's save namespace stay
- * owned by the game catalogue above/below; this simply gives the home screen a
- * readable first choice without filtering or hiding any playable game.
- */
+/** Portal-only grouping: the two shelves of the home page. Routes and saves stay with the catalogue below. */
 export const GAME_CATEGORIES: ReadonlyArray<{ id: GameCategory; slugs: readonly string[] }> = [
   // A throne, a gang, a dynasty, a neighbourhood, a village: you hold something together and answer for it.
-  { id: "strategy", slugs: ["fetret", "cete-savaslari", "hanedanian", "racon", "son-kasaba", "bukucu", "tc-sim-devlet"] },
+  { id: "strategy", slugs: ["fetret", "cete-savaslari", "hanedanian", "racon", "son-kasaba"] },
   // One life among neighbours.
-  { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "addicted", "son-100-gun"] },
-  // Read the record, connect the evidence, decide.
-  { id: "dossier", slugs: ["kayip-telefon", "ihtilal", "esik"] },
-  // Short table sessions: card duels, board and puzzle games.
-  { id: "tabletop", slugs: ["veto-h", "gett-oh", "satranc", "amiral-batti", "peg-solitaire", "labirent"] },
+  { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "addicted"] },
 ];
 
 export const HTML5_SLUGS = [
   "hanedanian",
-  "labirent",
-  "peg-solitaire",
-  "satranc",
-  "amiral-batti",
   "racon",
-  "bukucu",
   "tc-sim",
   "tc-sim-boardworld",
   "apartman",
-  "son-100-gun",
-  "kayip-telefon",
-  "tc-sim-devlet",
   "son-kasaba",
-  "veto-h",
-  "gett-oh",
   "ihtilal",
-  "esik",
   "fetret",
   "addicted",
 ] as const;
@@ -143,46 +121,6 @@ export const GAMES: CatalogGame[] = [
     meta: { genre: "Hayat · açık dünya", pace: "Saat saat", accent: "#2f6b57", badge: "Yeni harita" },
   },
   {
-    slug: "bukucu",
-    title: "Son Mahalle Bükücü",
-    subtitle: "İstanbul tapusu. Semti tutan büker. Para TL.",
-    status: "archived",
-    href: "/oyna/bukucu",
-    icon: "bukucu",
-  },
-  {
-    slug: "labirent",
-    title: "Labirent",
-    subtitle: "Kapalı yollar, tek çıkış.",
-    status: "archived",
-    href: "/oyna/labirent",
-    icon: "labirent",
-  },
-  {
-    slug: "peg-solitaire",
-    title: "Tek Taş",
-    subtitle: "Atla, bir tane bırak.",
-    status: "archived",
-    href: "/oyna/peg-solitaire",
-    icon: "tek-tas",
-  },
-  {
-    slug: "satranc",
-    title: "Satranç",
-    subtitle: "Tahta, hamle, şah mat.",
-    status: "archived",
-    href: "/oyna/satranc",
-    icon: "satranc",
-  },
-  {
-    slug: "amiral-batti",
-    title: "Amiral Battı",
-    subtitle: "Izgarada filo. İsabet, ıska, battı.",
-    status: "archived",
-    href: "/oyna/amiral-batti",
-    icon: "amiral",
-  },
-  {
     slug: "apartman",
     title: "Apartman",
     subtitle: "On altı komşu, bir asansör, haftada bir toplantı. Kapı çal, söz ver, oy topla.",
@@ -190,30 +128,6 @@ export const GAMES: CatalogGame[] = [
     href: "/oyna/apartman",
     icon: "apartman",
     meta: { genre: "Bina yönetimi", pace: "Kısa seanslar", accent: "#5a6f8c" },
-  },
-  {
-    slug: "kayip-telefon",
-    title: "Kayıp Telefon",
-    subtitle: "Bir telefon kaybolur. İçindeki hayat ortaya çıkar.",
-    status: "archived",
-    href: "/oyna/kayip-telefon",
-    icon: "kayip-telefon",
-  },
-  {
-    slug: "son-100-gun",
-    title: "Son 100 Gün",
-    subtitle: "Son yüz gün. Her kararın ağırlığı artıyor.",
-    status: "archived",
-    href: "/oyna/son-100-gun",
-    icon: "son-100-gun",
-  },
-  {
-    slug: "tc-sim-devlet",
-    title: "TC SIM: DEVLET",
-    subtitle: "Çok dönemli devlet simülasyonu. Kurumlar, ekonomi ve toplum 1923'ten 2030'a.",
-    status: "archived",
-    href: "/oyna/tc-sim-devlet",
-    icon: "tc-sim-devlet",
   },
   {
     slug: "son-kasaba",
@@ -225,35 +139,11 @@ export const GAMES: CatalogGame[] = [
     meta: { genre: "Köy yönetimi", pace: "Mevsimlik", accent: "#9a7b4f" },
   },
   {
-    slug: "veto-h",
-    title: "VETO-H!",
-    subtitle: "Seçim gecesi. Kampanyanı kur, rakibinin hamlesine cevap ver.",
-    status: "archived",
-    href: "/oyna/veto-h",
-    icon: "veto-h",
-  },
-  {
-    slug: "gett-oh",
-    title: "GETT-OH!",
-    subtitle: "İstanbul gecesi. Adamını sahaya sür, raconunu kartlarla koy.",
-    status: "archived",
-    href: "/oyna/gett-oh",
-    icon: "gett-oh",
-  },
-  {
     slug: "ihtilal",
     title: "İhtilâl",
     subtitle: "Hüküm yazılır. Arşiv unutmaz.",
     status: "archived",
     href: "/oyna/ihtilal",
     icon: "ihtilal",
-  },
-  {
-    slug: "esik",
-    title: "Kıyı Eşiği",
-    subtitle: "Kurgusal kıyıda rıhtım, merdiven, rampa ve köprü. Kopuk erişimin nedeni yazılır.",
-    status: "archived",
-    href: "/oyna/esik",
-    icon: "esik",
   },
 ];

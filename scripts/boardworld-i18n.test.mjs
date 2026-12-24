@@ -11,6 +11,7 @@ import {
   signed,
   translateText,
 } from "../public/games/tc-sim-boardworld/i18n.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 
 test("Boardworld language catalogs align, retain placeholders and contain complete values", () => {
   assert.equal(new Set(keys).size, keys.length);
@@ -122,9 +123,8 @@ test("Boardworld source-number captures preserve monetary magnitude and clock ti
   assert.equal(translateText("1.450 TL/vardiya"), "1450 TL za zmianę");
 });
 test("Boardworld current action copy remains localized across four authentic upgraded lives", async () => {
-  const [{ readFileSync }, { importGame }, { getActions }, { NPCS, DISTRICTS }] = await Promise.all(
+  const [{ importGame }, { getActions }, { NPCS, DISTRICTS }] = await Promise.all(
     [
-      import("node:fs"),
       import("../public/games/tc-sim-boardworld/persistence.mjs"),
       import("../public/games/tc-sim-boardworld/engine.mjs"),
       import("../public/games/tc-sim-boardworld/content.mjs"),
@@ -144,9 +144,7 @@ test("Boardworld current action copy remains localized across four authentic upg
       "v4-active-household",
       "v4-active-causal",
     ]) {
-      const state = importGame(
-        readFileSync(new URL(`./fixtures/boardworld/${file}.json`, import.meta.url), "utf8"),
-      ).state;
+      const state = importGame(fixtureText(`${file}.json`)).state;
       assert.ok(state);
       for (const action of getActions(state)) {
         for (const key of ["label", "description", "reason"]) {

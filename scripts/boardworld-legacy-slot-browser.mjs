@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from "nod
 import { resolve, join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { createStaticGameServer } from "./static-game-server.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 
 const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -38,8 +39,8 @@ const report = {
   serving: arg("--serve", "public"),
   results: [],
 };
-const originalA = readFileSync("scripts/fixtures/boardworld/v5-fresh-newcomer.json", "utf8");
-const originalB = readFileSync("scripts/fixtures/boardworld/v5-fresh-graduate.json", "utf8");
+const originalA = fixtureText("v5-fresh-newcomer.json");
+const originalB = fixtureText("v5-fresh-graduate.json");
 let browser;
 try {
   browser = await chromium.launch({

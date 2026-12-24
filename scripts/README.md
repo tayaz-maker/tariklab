@@ -9,10 +9,11 @@ One flat folder on purpose: the name says whose a file is, and the checks on a p
 | `<game>-…-browser.mjs` | The same game played by a real browser (Playwright). `--serve public` or `--serve .output/public` |
 | `portal-*`, `site-*`, `sitewide-*`, `root-*` | Home page, Sources, all pages together, the offline copy |
 | `ci-*`, `release-wait.mjs`, `cloudflare-deploy.mjs` | How the checks are split and when the site may go out |
+| `old-branches.mjs` | What the button "Eski dalları sil" under Actions may delete |
 
 Prefixes: `cete`, `hanedanian`, `racon`, `fetret`, `tc-sim`, `boardworld`, `apartman`, `son-koy` and `son-kasaba`, `addicted`,
-`social-engine`, `daramcik` (texts several games share), `duel`, `ihtilal`, `esik`, `bukucu`, `devlet` (archived games whose saves
-or packages are still guarded).
+`social-engine`, `daramcik` (texts several games share), `ihtilal` (out of the catalogue, still open). `closed-games` and
+`pinned-files` watch the closed games and the files that may only change on purpose.
 
 ## Things that make pictures, maps and texts
 
@@ -32,4 +33,5 @@ Whatever they write is in the repository already; run one only to change its res
 | `ip/third-party-notices.mjs` | `docs/ip/THIRD_PARTY_NOTICES.md` |
 | `social-engine/`, `daramcik-pack-sync.mjs` | SOCIAL ENGINE's build and the shared Daramcık texts |
 
-`fixtures/` holds real saves of older versions. They have to open for ever; never edit one.
+`fixtures/` holds real saves of older versions, packed. They have to open for ever; never edit one
+(`fixtures/lossless-sources.json` has the fingerprint of every original).

@@ -6,12 +6,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
+import { fixtureText } from "../../boardworld-fixture.mjs";
 const commit = "d695119186cad42c079a911a60c372f201b3b64b",
   expectedTree = "2350d4eb908d260fee1919e97ec27278c30bafb1";
 const repo = fileURLToPath(new URL("../../../", import.meta.url)),
   output = fileURLToPath(new URL("./", import.meta.url));
 const git = (...args) => execFileSync("git", args, { cwd: repo, maxBuffer: 32 * 1024 * 1024 });
 assert.equal(git("rev-parse", `${commit}^{tree}`).toString().trim(), expectedTree);
+const pack = (file, text) => writeFileSync(join(output, file + ".gz"), gzipSync(text, { level: 9 }));
 const temp = mkdtempSync(join(tmpdir(), "boardworld-released6-"));
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const disk = () => {
@@ -39,7 +42,7 @@ try {
     const bytes = writer.exportGame(state);
     assert.equal(store.getItem(writer.SAVE_KEY), bytes);
     assert.deepEqual(writer.importGame(bytes).state, state);
-    writeFileSync(join(output, file), bytes);
+    pack(file, bytes);
     fixtures.push({
       file,
       ...meta,
@@ -61,7 +64,7 @@ try {
   }
   for (const strategy of ["career", "social", "entrepreneur"]) {
     const input = `v5-${strategy}-2026-day366.json`,
-      bytes = readFileSync(join(output, input), "utf8"),
+      bytes = fixtureText(input),
       store = disk();
     store.setItem(writer.LEGACY_V5_SAVE_KEY, bytes);
     const loaded = writer.loadGame(store);
@@ -103,7 +106,7 @@ try {
     reproduce: "node scripts/fixtures/boardworld/v6-generate.mjs",
     fixtures,
   };
-  writeFileSync(join(output, "v6-provenance.json"), JSON.stringify(provenance, null, 2) + "\n");
+  pack("v6-provenance.json", JSON.stringify(provenance, null, 2) + "\n");
   console.log(JSON.stringify({ fixtures: fixtures.length, commit, tree: expectedTree }));
 } finally {
   rmSync(temp, { recursive: true, force: true });

@@ -15,7 +15,7 @@ test("interactive-language coverage names every public game, the archive include
   // What the record says about a game is what its card says, in both languages.
   const i18n = await read("src/lib/i18n.ts");
   const cards = [...i18n.matchAll(/^\s+"?([a-z0-9-]+)"?: \{\s*title: "[^"]*",\s*subtitle:\s*"([^"]*)"/gm)];
-  assert.ok(cards.length >= 40);
+  assert.equal(cards.length, 2 * GAMES.length, "every catalogue card in English and Polish");
   for (const [, id, subtitle] of cards) assert.equal(/Game in Turkish|Gra po turecku/.test(subtitle), turkish.includes(id), id);
   assert.equal(report.surfaces.portal, "complete");
   assert.equal(report.surfaces.resources, "complete");
@@ -26,13 +26,12 @@ test("current action-economy copy replaces retired hard caps", async () => {
     read("public/i18n/tlab-i18n.js"),
     read("public/credits.html"),
     read("public/games/apartman/app.js"),
-    read("public/games/tc-sim-devlet/presentation.js"),
   ]);
   const copy = files.join("\n");
   for (const stale of ["Two actions a day", "Two decisions a month", "Each week you have 2 decisions", "currently plays in Turkish", "politika kotasını", "Keep one building running", "six existing games"]) {
     assert.equal(copy.includes(stale), false, `stale production copy: ${stale}`);
   }
-  for (const current of ["seven weekly time-and-focus blocks", "governing capacity", "two, four or ten-block", "Eight games can be played in Turkish and English, seven of them in Polish too"]) {
+  for (const current of ["seven weekly time-and-focus blocks", "two, four or ten-block", "Eight games can be played in Turkish and English, seven of them in Polish too"]) {
     assert.ok(copy.toLowerCase().includes(current.toLowerCase()), `missing current mechanic copy: ${current}`);
   }
 });

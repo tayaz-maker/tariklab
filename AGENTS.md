@@ -55,6 +55,6 @@ The owner's own saves live on www.tariklab.com: never play there in his browser.
 | A font, library, map or picture | `docs/ip/ASSET_REGISTER.csv`, `public/credits.html` and its EN/PL texts in `public/i18n/tlab-i18n.js` |
 | `docs/ip/ASSET_REGISTER.csv` | `currentSha256` and `change` in `docs/fetret/IHTILAL_ARCHIVE_CONTINUITY_2026-10-20.json` |
 | Packages that reach the browser | `docs/ip/client-packages.json`, then `node scripts/ip/third-party-notices.mjs` |
-| A file listed in `archives/legacy-games-b-2026-10-22/manifest.json` under `protectedFiles` | its hash there; check with `python3 scripts/verify-legacy-games-b.py` |
+| A file listed in `scripts/pinned-files.json` | its hash there: `node scripts/pinned-files.mjs --write` |
 | A book, the cabinet, a game's name or its line | the pictures of shared links: `node scripts/ip/render-original-art.mjs` |
 | A live game | `src/lib/games.ts`, `docs/README.md`, `public/sitemap.xml`, and its book ([scripts/kapak-studyo](scripts/kapak-studyo/README.md)) |

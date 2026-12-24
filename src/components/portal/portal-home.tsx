@@ -245,8 +245,6 @@ export function PortalHome() {
       {
         strategy: "Strateji & Yönetim",
         life: "Hayat & Mahalle",
-        dossier: "Dosya & Soruşturma",
-        tabletop: "Kart & Masa",
       }[id],
     );
   // Only the browser knows which game was played last; the server leaves the ribbon out.

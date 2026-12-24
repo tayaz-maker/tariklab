@@ -1,4 +1,3 @@
-import { frozenNextWaveBytes } from "./scoped-engine-provenance.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -7,7 +6,6 @@ import { JOBS } from "../public/games/tc-sim/js/catalog.js";
 import { EDUCATION_PATHS } from "../public/games/tc-sim/js/education.js";
 import { NETWORK_CAST } from "../public/games/tc-sim/js/network.js";
 import { MARKET } from "../public/games/tc-sim/js/wealth.js";
-import { POLICIES, EVENTS, REGIONS, FOREIGN_AXES } from "../public/games/next-wave/devlet-data.js";
 import { deskEnglish } from "../public/games/tc-sim/js/desk.js";
 
 // Donmuş taban: içerik/simülasyon kaynakları yalnız bilinçli bir ürün kararıyla
@@ -46,7 +44,7 @@ test("frozen baseline: historical-start-agnostic content and simulation sources 
   const files = readdirSync("public/games/tc-sim/js")
     .filter(f => f.endsWith(".js") && !["app.js", "desk.js", "historical-scenarios.js"].includes(f))
     .map(f => `public/games/tc-sim/js/${f}`)
-    .concat(["public/games/next-wave.js", "public/games/next-wave/devlet-data.js", "public/games/next-wave/devlet-sim.js", "public/games/next-wave/shared/runtime.js", "public/games/tc-sim-devlet/presentation.js"]).sort();
+    .concat(["public/games/next-wave.js", "public/games/next-wave/shared/runtime.js"]).sort();
   // Authorized life/era expansion adds bank-business, intimacy, and
   // period-economy. Keep the full file inventory and content pinned so later
   // changes still need a conscious product decision.
@@ -67,9 +65,11 @@ test("frozen baseline: historical-start-agnostic content and simulation sources 
   // engine files that ask them; prices, wages, markets and DEVLET sources keep their bytes.
   // The same wave writes sums in replies and diary lines as "₺N", so the page prints them in the money of
   // the year, and no longer counts money lent to a friend as a debt; no price, wage or rule changes.
-  assert.equal(files.length, 82);
+  // 2026-12-24 TC SIM: DEVLET is closed and left the tree with its three files; next-wave.js now holds Apartman alone and
+  // plays it exactly as before (scoped-engine.test.mjs). Every TC SIM source keeps its bytes.
+  assert.equal(files.length, 79);
   const hash = createHash("sha256");
-  for (const file of files) hash.update(file).update(file === "public/games/next-wave.js" ? frozenNextWaveBytes(readFileSync(file)) : readFileSync(file));
+  for (const file of files) hash.update(file).update(readFileSync(file));
   // Re-pinned for the DEVLET maps PR: next-wave.js (geo dispatch + month
   // tick), devlet-sim.js (beginDecisionMonth extracted, behaviour unchanged)
   // and presentation.js (regions/foreign screens render the maps).
@@ -131,26 +131,19 @@ test("frozen baseline: historical-start-agnostic content and simulation sources 
   // Astra TC-1: compose the child-care payoff with the accepted TC-2 sources.
   // 2026-11-29 authorized Apartman economy pass: proposal prices scale with
   // site size (next-wave.js apartmanProposalCost). Other engines unchanged.
-  assert.equal(hash.digest("hex"), "82c1763bd7079a5b45a4ae91cb1051c4c6eef335d47ee3a51af844570f7ab917");
+  assert.equal(hash.digest("hex"), "5a10955a911b451cfa546a26d61aec0b993189d47658fe607e5d0a0bb2f593e4");
 });
 test("accepted content counts remain intact", () => {
   assert.equal(JOBS.length, 58);
   assert.equal(EDUCATION_PATHS.length, 18);
   assert.equal(NETWORK_CAST.length, 41); // 40 + kardeş
   assert.equal(Object.keys(MARKET).length, 62);
-  assert.equal(POLICIES["2002"].length, 48);
-  assert.equal(EVENTS["2002"].length, 62);
-  assert.equal(REGIONS.length, 7);
-  assert.equal(FOREIGN_AXES.length, 8);
 });
 test("desk boundary cannot dispatch actions, read hidden state or persist UI", () => {
-  for (const file of ["public/games/shared/management-desk.js", "public/games/tc-sim/js/desk.js", "public/games/tc-sim-devlet/desk.js"]) {
+  for (const file of ["public/games/shared/management-desk.js", "public/games/tc-sim/js/desk.js"]) {
     const source = readFileSync(file, "utf8");
     assert.doesNotMatch(source, /localStorage|sessionStorage|\.actual\b|session\.act|\.setUI\(|JSON\.stringify|\.click\(/);
   }
-  const app = readFileSync("public/games/tc-sim-devlet/app.js", "utf8");
-  assert.doesNotMatch(app, /session\.setUI\(/);
-  assert.match(app, /selectedScreen = button\.dataset\.screen; session\.render\(\)/);
 });
 test("desk display translations preserve financial numbers and source strings", () => {
   assert.equal(deskEnglish("Çalışma hayatı"), "Working life");

@@ -15,8 +15,6 @@ const EN: Record<string, string> = {
   "portal.games": "Games",
   "portal.category.strategy": "Strategy & Management",
   "portal.category.life": "Life & Neighbours",
-  "portal.category.dossier": "Dossiers & Investigation",
-  "portal.category.tabletop": "Cards & Tabletop",
   "portal.soon": "Coming Soon",
   "portal.sources": "Resources",
   "portal.back": "← Games",
@@ -136,8 +134,6 @@ const PL: Record<string, string> = {
   "portal.games": "Gry",
   "portal.category.strategy": "Strategia i zarządzanie",
   "portal.category.life": "Życie i sąsiedzi",
-  "portal.category.dossier": "Akta i śledztwa",
-  "portal.category.tabletop": "Karty i gry stołowe",
   "portal.soon": "Wkrótce",
   "portal.sources": "Materiały źródłowe",
   "portal.back": "← Gry",
@@ -264,41 +260,15 @@ export const CATALOG_EN: Record<string, { title: string; subtitle: string }> = {
   addicted: { title: "ADDICTED", subtitle: "18+ · Thirty days, one addiction. Resist, or keep the mask on? Nobody will know, until they do. Game in Turkish." },
   "tc-sim": { title: "TC SIM", subtitle: "Classic TC SIM: one life that starts at 18 in Istanbul. Weekly choices, years of fallout." },
   "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Three cities, 31 real districts. Find work, rent a home, meet people; build a life hour by hour." },
-  bukucu: {
-    title: "Son Mahalle Bükücü",
-    subtitle: "Istanbul title deed. Who holds the district bends it. Money in TL.",
-  },
-  labirent: { title: "Labirent", subtitle: "Closed paths, one exit." },
-  "peg-solitaire": { title: "Tek Taş", subtitle: "Jump. Leave one." },
-  satranc: { title: "Satranç", subtitle: "Board, move, checkmate." },
-  "amiral-batti": { title: "Amiral Battı", subtitle: "Fleet on a grid. Hit, miss, sunk." },
   apartman: {
     title: "Apartman",
     subtitle: "Sixteen neighbours, one lift, a meeting every week. Knock on doors, make promises, win votes.",
-  },
-  "kayip-telefon": {
-    title: "Kayıp Telefon",
-    subtitle: "A phone is lost. The life inside it surfaces.",
-  },
-  "son-100-gun": {
-    title: "Son 100 Gün",
-    subtitle: "The last hundred days. Every choice weighs more.",
   },
   "son-kasaba": {
     title: "SON KÖY MANAGER",
     subtitle: "Everyone is leaving. You stay and try to keep the village standing.",
   },
-  "tc-sim-devlet": {
-    title: "TC SIM: DEVLET",
-    subtitle: "A multi-era state simulation. Institutions, economy and society from 1923 to 2030.",
-  },
-  "veto-h": { title: "VETO-H!", subtitle: "Election night. Build your campaign and answer your rival’s move." },
-  "gett-oh": { title: "GETT-OH!", subtitle: "Istanbul at night. Field your crew and play your street power." },
   ihtilal: { title: "İhtilâl", subtitle: "The ruling is written. The archive does not forget." },
-  esik: {
-    title: "Kıyı Eşiği",
-    subtitle: "A fictional coast of piers, stairs, ramps and a bridge joint. A broken threshold says why.",
-  },
 };
 
 // Cached catalog consumers may still request the supported legacy route alias.
@@ -313,20 +283,9 @@ export const CATALOG_PL: Record<string, { title: string; subtitle: string }> = {
   addicted: { title: "ADDICTED", subtitle: "18+ · Trzydzieści dni, jedno uzależnienie. Opierać się czy nosić maskę? Nikt się nie dowie, dopóki się nie dowie. Gra po turecku." },
   "tc-sim": { title: "TC SIM", subtitle: "Klasyczny TC SIM: jedno życie od 18. roku życia w Stambule. Tygodniowe wybory, lata konsekwencji." },
   "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Trzy miasta, 31 prawdziwych dzielnic. Znajdź pracę, wynajmij dom, poznaj ludzi; buduj życie godzina po godzinie." },
-  bukucu: { title: "Son Mahalle Bükücü", subtitle: "Stambułskie akty własności. Kto trzyma dzielnicę, ten nią rządzi. Pieniądze w TL." },
-  labirent: { title: "Labirent", subtitle: "Zamknięte ścieżki, jedno wyjście." },
-  "peg-solitaire": { title: "Tek Taş", subtitle: "Przeskakuj. Zostaw jeden pionek." },
-  satranc: { title: "Satranç", subtitle: "Plansza, ruch, mat." },
-  "amiral-batti": { title: "Amiral Battı", subtitle: "Flota na siatce. Trafienie, pudło, zatopienie." },
   apartman: { title: "Apartman", subtitle: "Szesnastu sąsiadów, jedna winda, zebranie co tydzień. Pukaj, obiecuj, zbieraj głosy." },
-  "kayip-telefon": { title: "Kayıp Telefon", subtitle: "Telefon zaginął. Życie zapisane w środku wychodzi na jaw." },
-  "son-100-gun": { title: "Son 100 Gün", subtitle: "Ostatnie sto dni. Każdy wybór waży więcej." },
   "son-kasaba": { title: "SON KÖY MANAGER", subtitle: "Wszyscy wyjeżdżają. Ty zostajesz i próbujesz utrzymać wieś przy życiu." },
-  "tc-sim-devlet": { title: "TC SIM: DEVLET", subtitle: "Wieloepokowa symulacja państwa: instytucje, gospodarka i społeczeństwo od 1923 do 2030 roku." },
-  "veto-h": { title: "VETO-H!", subtitle: "Noc wyborcza. Buduj kampanię i odpowiadaj na ruchy rywala." },
-  "gett-oh": { title: "GETT-OH!", subtitle: "Stambuł nocą. Wystaw ekipę i rozegraj swoją uliczną siłę." },
   ihtilal: { title: "İHTİLÂL", subtitle: "Wyrok jest pisany. Archiwum nie zapomina." },
-  esik: { title: "Kıyı Eşiği", subtitle: "Wymyślone wybrzeże: nabrzeża, schody, rampy i przęsło mostu. Przerwany próg mówi dlaczego." },
 };
 CATALOG_PL.hanedan = CATALOG_PL.hanedanian;
 

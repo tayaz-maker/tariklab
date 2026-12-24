@@ -99,4 +99,4 @@ Kampanya bitince (kazanç ya da kayıp) son pencereden açılır.
 - `node scripts/hanedanian-quality-browser.mjs`: derlenmiş oyun, 14 ekran boyu, üç dil, okunurluk.
 - `SEEDS=24 LEVEL=normal node scripts/hanedanian-campaign-probe.mjs`: denge.
 
-Oyun klasöründe bir dosya değişince `archives/legacy-games-b-2026-10-22/manifest.json` içindeki özetler de yenilenir (`legacy-games-b.test.mjs` hatırlatır).
+Oyun klasöründe bir dosya değişince `node scripts/pinned-files.mjs --write` ile özetler de yenilenir (`pinned-files.test.mjs` hatırlatır).

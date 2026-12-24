@@ -2954,6 +2954,17 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `scripts/portal-kitaplar.test.mjs` (every live game has its photographs, weights, all ten in one or two rows without scrolling sideways, first touch takes out and second opens, page and studio agree about camera, engraving and gate, the pupil widens inside the iris, words in three languages), `scripts/site-credits-help.test.mjs`; the ten openings played on a phone and a desktop, in Chromium and in Safari's engine.
 - Native follow-up: no (the site only).
 
+## 2026-12-24 — The closed games leave the tree
+
+- **What:** eleven games that were already closed or archived leave the repository's working tree: Son Mahalle Bükücü and Kıyı Eşiği (whose old addresses now lead to the home page as well), TC SIM: DEVLET, Kayıp Telefon, Son 100 Gün, VETO-H!, GETT-OH!, Satranç, Amiral Battı, Tek Taş and Labirent, with their raw card art, dictionaries, guides and checks. Their packages stay, checked file by file, in a branch of their own, `archive/closed-game-packages`; `docs/archive/README.md` names each game, its package and the package's SHA-256. İhtilâl still opens at its old address.
+- **Weight:** 3,516 files and 132 MB became 3,175 files and 94 MB. The 107 real old saves of Boardworld are stored packed (15 MB became 1.3 MB) and are unpacked by the checks byte for byte.
+- **Players:** nothing changes in the ten games. `next-wave.js` now holds Apartman alone and plays it exactly as before (a recorded play of 2,160 moves has the same fingerprint before and after). Saves of the closed games are not touched; the offline worker forgets their files.
+- **Files that may only change on purpose:** the list moved from the archive's manifest to `scripts/pinned-files.json` (`node scripts/pinned-files.mjs --write` renews it).
+- **Old branches:** a button under Actions, "Eski dalları sil", deletes branches whose work is in `main` or in a closed pull request; only a person can start it (`scripts/old-branches.mjs`).
+- **Cloudflare minutes:** `AGENTS.md` and `OPS.md` say how to spare them: try things locally, push once.
+- **Checks:** those of the closed games went with them; `scripts/closed-games.test.mjs` guards what is left of them (addresses lead home, nothing ships, the offline worker cleans up, the archive page is complete). Every check of a living game stays.
+- Native follow-up: no (the site only).
+
 ## 2026-12-24 — SOCIAL ENGINE: a shop of one's own (package D4a)
 
 - **What:** three empty rooms on the map (under two of the blocks in Pazar Caddesi, and the old kiosk on the square) can be rented or bought and turned into one of eight shops: a kiosk, a grocer's, a café, a cook-shop, a stationer's, a repair shop, an internet café, a room for private lessons. One walks in, stands behind the counter and sees who comes. The customers are the neighbours who live there, with their own purses; what draws them is the shop's name, its prices, what is on the shelves, how it looks, how near it is and whether its owner is ever there. The wholesaler's lorry comes on Tuesdays and Fridays, bread and soup are made every morning, there is a book for those who pay later, a hand can be taken on (on the books or off them), and tax, inspectors and whoever holds the corner call in. A shop nobody opens is bust in sixty days; a hand left alone with it breaks even at best.
@@ -3036,7 +3047,6 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Where:** the bar has five rooms and the telephone instead of seven rooms: Tezgâh and Emlak are apps now, and so are the casino, the track, relationships, the crew, the wedding and the ledger. The dealer's corner moved to Sokak. Save slots and languages stand in Detay at every width. The watch lies beside the clock of the game.
 - **Unchanged:** rules, prices, texts of the cards, saves (version and keys). The watch reads the player and writes nothing. Old links `?sekme=tezgah` and `?sekme=emlak` open the telephone.
 - **Proof:** `scripts/cete-look.test.mjs`, `src/game/saat-olcum.test.ts`, `scripts/cete-telefon-browser.mjs`; the older browser checks follow the new bar.
-- Not released: waiting for the owner's word.
 ||||||| 51324f47
 
 ## 2026-12-24 — Apartman: a real 2D map, a phone, and the figures of 2026
@@ -3080,7 +3090,7 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - Native follow-up: yes (the phone, the watch and the four areas).
 ||||||| 51324f47
 
-## 2026-12-24 — ADDICTED v16: a phone and a smartwatch (ready, waiting for the owner's word)
+## 2026-12-24 — ADDICTED v16: a phone and a smartwatch
 
 - **Why:** the owner found the menus crowded and asked for a phone and a watch that are used inside the game, so that the screen and the menus are freed.
 - **Phone:** `public/games/addicted/index.html` has a phone with sixteen apps: map, taxi and scooter, shop, selling, bank, betting, messages, contacts, jobs, health, quests, feed, diary, the Voice, character, settings. The side drawer is gone, the bottom bar has two buttons instead of five, the minimap is off unless wanted, goals fold into one chip, the lists at home and in the support centre are shorter.
@@ -3091,3 +3101,10 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Limits kept:** no dose, method or supply; the phone adds no new way to buy anything illegal; betting always shows that the house wins and the 115 line.
 - **Proof:** `python3 src/games/addicted/test/hepsi.py` with the new `test/v16.py`.
 - Native follow-up: no.
+
+## 2026-12-24 — One release for nine finished pieces
+
+- **What:** Son Köy Manager (#528), TC SIM: Boardworld (#529), Racon Manager (#530), Çete Savaşları (#532), Apartman (#533), FETRET (#534), ADDICTED v16, the new home page and Sources (#535) and the cleaning of the repository (#527) go live together. Each has its own entry above; every piece was finished and checked on its own branch.
+- **How:** all branches were merged into `yayin/toplu` with their history and sent once, so that nine pieces cost one build at Cloudflare. The pieces touch different games; what they share is this ledger, the asset register, the shelves of the home page and the list of pinned files (now `scripts/pinned-files.json`).
+- **Not in it:** the telephone of the classic TC SIM, still in work.
+- Native follow-up: as said in the single entries.
