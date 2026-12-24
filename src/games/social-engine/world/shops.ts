@@ -137,7 +137,7 @@ export const SHOPS: Trade[] = [
   },
   {
     id: "tamir", name: "Tamir atölyesi", board: "TAMİRCİ", text: "Atılacak şey yoktur, bakılmamış şey vardır.", paper: 800,
-    rate: [2, 2.6, 3.1], basket: [0, 1], hours: [hm(9, 30), hm(18, 30)], rival: "hikmet", attr: "zihin", goods: "tools", awning: ["#e07a2a", "#fff6df"], ink: ["#a8431a", "#fff0c8"], power: 200,
+    rate: [2, 2.6, 3.1], basket: [0, 1], hours: [hm(9, 30), hm(18, 30)], rival: "hasan", attr: "zihin", goods: "tools", awning: ["#e07a2a", "#fff6df"], ink: ["#a8431a", "#fff0c8"], power: 200,
     set: { tezgah: 1, isbasi: 1, raf: 2 },
     wares: [ware("pil", "Pil", 1.6, 3.5, 4), ware("ampul", "Ampul", 2.2, 4.5, 4), ware("kablo", "Kablo ve fiş", 3, 7, 3)],
     mends: [
