@@ -1,15 +1,15 @@
-// Writes the pictures a shared link shows: the bookcase of the home page for the site itself, its own book for every game. The mark
-// and wordmark are the site's, unchanged; cabinet and bindings come from scripts/kapak-studyo, the letters from public/brand/yazi.
+// Writes the pictures a shared link shows: the bookcase of the home page for the site itself, its own book for every game. The T
+// is the site's mark (scripts/brand/logo.mjs), the name beside it is set in Marcellus; cabinet and bindings come from scripts/kapak-studyo, the letters from public/brand/yazi.
 // Run after a book was bound again, or a game got a new name or line:
 // `node scripts/ip/render-original-art.mjs` (needs Playwright + Chromium).
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { GAME_CATEGORIES, GAMES } from "../../src/lib/games.ts";
+import { mark } from "../brand/logo.mjs";
 
 const url = (path) => new URL(`../../public/${path}`, import.meta.url);
 const data = (path, type) => `data:${type};base64,${readFileSync(url(path)).toString("base64")}`;
 const live = GAMES.filter((entry) => entry.status === "live");
-const mark = readFileSync(url("brand/app-mark.svg"), "utf8");
 const letters = readFileSync(url("brand/yazi/yazi.css"), "utf8").replace(/url\("\/(brand\/yazi\/[^"]+)"\)/g, (_, path) => `url(${data(path, "font/woff2")})`);
 
 const WIDTH = 1200;
@@ -17,11 +17,11 @@ const HEIGHT = 630;
 const page = (style, body) => `<!doctype html><html lang="tr"><head><style>${letters}
   html, body { margin: 0; width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; background: #0b0705; color: #f6ecd2 }
   div { box-sizing: border-box } .photo, .shade { position: absolute; inset: 0 }
-  .logo { display: flex; align-items: center; gap: .3em; font: 600 1em/1 Inter, "Helvetica Neue", "Liberation Sans", Arial, sans-serif; letter-spacing: -.025em; color: #f1e9da }
-  .logo svg { width: 1.16em; height: 1.16em }
+  .logo { display: flex; align-items: center; gap: .34em; font: 400 1em/1 "Tlab Kapi", serif; letter-spacing: .02em; color: #f1e9da }
+  .logo svg { height: 1.12em }
   p { margin: 0; font: 400 1em/1.24 "EB Garamond", serif; color: #efe5cf; text-wrap: balance }
   ${style}</style></head><body>${body}</body></html>`;
-const logo = `<div class="logo">${mark}TARIKLAB</div>`;
+const logo = `<div class="logo">${mark()}TARIKLAB</div>`;
 
 /** One centimetre of the photographs in pixels; board and books meet as in src/components/portal/portal.css. */
 const cabinet = (cm, top) => `

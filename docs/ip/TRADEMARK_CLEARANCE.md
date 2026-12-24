@@ -12,7 +12,7 @@
 | Apartment community slice: public name | **BLOCKED** | No TÜRKPATENT search yet (access failure below). |
 | Transit-network slice: public name | **BLOCKED** | Working name "Akış Hatları" collides with a live web game (below); TÜRKPATENT search not run. |
 | Interactive novella slice: public name | **BLOCKED** | No TÜRKPATENT search yet. |
-| TarikLab T monogram (PR #73) | **BLOCKED for trademark use** | New figurative mark; no figurative (Vienna class) search run. Use as a favicon is a separate decision for the owner. |
+| TarikLab golden T (24 December 2026; before it the T monogram of PR #73) | **BLOCKED for trademark use** | New figurative mark; no figurative (Vienna class) search run. Use as a favicon is a separate decision for the owner. |
 | Live title "Apartman: Apartman Yöneticisi" (`apartman`) | **RISK — needs counsel** | The subtitle matches the name of a third-party commercial mobile game seen in the reference set. Rename or clearance is the owner's decision after counsel review. The slug and saves are unaffected by any display-name change. |
 
 Until a name is cleared, the slices ship under **neutral descriptive placeholders**

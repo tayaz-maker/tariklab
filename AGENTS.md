@@ -10,7 +10,7 @@ Commits, pull requests and code comments are in English, sentences a player can 
 - **Pictures and texts.** Never make them worse to make them smaller. No picture, text, music, name or likeness that belongs to
   somebody else. Every new asset gets a row in `docs/ip/ASSET_REGISTER.csv`.
 - **Silence.** No sound and no vibration anywhere (`scripts/silence.test.mjs`).
-- **The mark.** `public/brand/app-mark.svg` and the word TARIKLAB beside it stay as they are.
+- **The mark.** The golden T is the owner's drawing (`scripts/brand/logo.mjs` writes every file of it) and stays as it is.
 - **Tests.** Do not skip, disable or loosen one. When a design changes on purpose, rewrite the check so that it guards the new
   one just as strictly.
 - **Phones first.** 390 x 632 is what Safari really leaves on an iPhone; also look at 320 px wide and at a phone held sideways.
