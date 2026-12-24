@@ -33,6 +33,7 @@ import { sonBagla } from "../ekran/son.js?v=10";
 import { acilisBagla, acilisDurdur, acilisHtml, kurulumHtml } from "../ekran/acilis.js?v=10";
 import { kat, kunye, olcer, satir } from "../ekran/parca.js?v=10";
 import { TELEFONDAN, bildirimler, hizliArama, telefonGovdesi, telefonHtml, telefonSimgesi } from "../ekran/telefon.js?v=10";
+import { SAATTEN, saatBagla, saatHtml } from "../ekran/saat.js?v=10";
 import { kumarHtml } from "../ekran/kumar.js?v=10";
 import { omurCizgisi } from "../ekran/album.js?v=10";
 import { olayYeri } from "./olay-yeri.js?v=10";
@@ -1303,6 +1304,11 @@ function phoneSide() {
   return `<aside class="tel-yani"><section class="panel"><div class="panel-head"><h2>${soz("Kimi arasan?", "Who could you call?", "Do kogo zadzwonić?")}</h2></div>${calls.map(({ person }) => personRow(person, "data-open-person")).join("") || `<p class="empty">${soz("Herkes zaten yanında.", "Everybody is already with you.", "Wszyscy są już przy tobie.")}</p>`}</section>
     <section class="panel"><div class="panel-head"><h2>${soz("Son haberler", "Latest news", "Ostatnie wieści")}</h2></div>${news.map((memory) => `<p class="memory">${escapeText(gameplayText(memory.text))} <small>${memory.year}</small></p>`).join("") || `<p class="empty">${soz("Henüz haber yok.", "No news yet.", "Na razie brak wieści.")}</p>`}</section></aside>`;
 }
+let watchFace = "halka";
+function renderWatch() {
+  const todo = getAvailableDecisions(state).filter((d) => SAATTEN.includes(d.id) && canApplyDecision(state, d.id).ok).sort((a, b) => SAATTEN.indexOf(a.id) - SAATTEN.indexOf(b.id));
+  return screenHead("saat") + saatHtml(state, { face: watchFace, last: lastWeek, todo, unread: telefonDurumu().notes.length, money, result: notice ? renderResult() : "" });
+}
 function renderGambling() {
   const bets = Object.entries(MARKET).filter(([, item]) => item.risk === "gambling" && marketAvailableInYear(state, item)).map(([id, item]) => wealthButton("spend", id, item.label, `${money(item.cost)} · ${marketEffectText(state, id)}`)).join("");
   return screenHead("kumar") + kumarHtml(state, { money, bets, result: notice ? renderResult() : "", tables: renderDaramcikShelf(state, { escapeText, lang: window.tlabI18n?.getLang?.() || "tr", only: BET_COUNTERS }) });
@@ -1310,6 +1316,7 @@ function renderGambling() {
 
 const VIEW_RENDERERS = {
   telefon: renderPhone,
+  saat: renderWatch,
   esya: renderGoods,
   kumar: renderGambling,
   dashboard: renderDashboard,
@@ -1390,7 +1397,7 @@ function render() {
       ${terminal || activeView === "dashboard" ? "" : `<div class="fon" aria-hidden="true" style="--fon:url('${fonYolu(state, activeView)}')"></div>`}
       <nav class="side-nav" aria-label="Oyun bölümleri">${renderNavigation(terminal ? "" : activeView, { ended: terminal, language, badges: { telefon: waiting, inbox: waiting }, slot: getActiveSlot(localStorage), saveStatus: escapeText(saveStatus) })}</nav>
       <header class="game-topbar">
-        ${terminal ? "" : `<button type="button" class="geri" data-view="${parentOf(activeView)}" aria-label="${escapeText(parentOf(activeView) === "telefon" ? bankText(language, "Telefona dön", "Back to the phone", "Wróć do telefonu") : bankText(language, "Eve dön", "Back home", "Wróć do domu"))}">${ikon("geri")}</button>`}
+        ${terminal ? "" : `<button type="button" class="geri" data-view="${parentOf(activeView)}" aria-label="${escapeText(parentOf(activeView) === "telefon" ? bankText(language, "Telefona dön", "Back to the phone", "Wróć do telefonu") : parentOf(activeView) === "saat" ? bankText(language, "Saate dön", "Back to the watch", "Wróć do zegarka") : bankText(language, "Eve dön", "Back home", "Wróć do domu"))}">${ikon("geri")}</button>`}
         ${kimlik(state, activeView === "character", terminal)}
         ${renderLifeStatus(state, { worth: netWorth(state), remaining: Math.max(0, getWeeklyActivityLimit(state) - state.weekly.used), money, language })}
         <div class="top-meta"><span data-meta="calendar">${escapeText(gameDateLabel(state))} · H${state.time.weekOfMonth}</span><span data-meta="location">${oturulanBina(state) < 0 || terminal ? "" : `${escapeText(binaAdi(oturulanBina(state)))}, `}${escapeText(currentDistrict(state) ? `${CITIES[currentDistrict(state).city]} / ${currentDistrict(state).name}` : state.player.city)}</span></div>
@@ -1437,6 +1444,12 @@ function render() {
   else if (state.events.active && !weekRunning) { olayBagla(app, state, state.events.active.eventId); }
   else evBagla(app, state, { git: navigateScreen });
 
+  saatBagla(app);
+  document.querySelectorAll("[data-saat-yuz]").forEach((button) => button.addEventListener("click", () => {
+    const again = button.classList?.contains("s-satir") ? `.s-satir[data-saat-yuz="${button.dataset.saatYuz}"]` : ".saat-dugme";
+    watchFace = button.dataset.saatYuz; render();
+    document.querySelector(again)?.focus?.({ preventScroll: true });
+  }));
   document.querySelectorAll("[data-load-slot]").forEach(button => button.addEventListener("click", () => {
     persist(); const loaded = loadSlot(localStorage, Number(button.dataset.loadSlot));
     if (!loaded.ok) { notice = loaded.message; render(); return; }

@@ -6,6 +6,7 @@
 import { getWeeklyActivityLimit } from "../js/state.js?v=10";
 import { ikon } from "./ikon.js?v=10";
 import { etkiHtml, etkiler, kararKarti } from "./karar.js?v=10";
+import { bilekHtml } from "./saat.js?v=10";
 import { oneriler } from "./oner.js?v=10";
 import { portre } from "./portre.js?v=10";
 import { gorunumOf } from "./gorunum.js?v=10";
@@ -27,11 +28,6 @@ export function yaprak(state) {
 export function kimlik(state, active, ended = false) {
   const tag = ended ? "span" : "button";
   return `<${tag} class="kimlik"${ended ? "" : ` type="button" data-view="character"${active ? ' aria-current="page"' : ""}`}><span class="kimlik-yuz">${portre(gorunumOf(state, "sen"), { ruh: ruhHali(state), zemin: "#2b3a44" })}</span><span class="kimlik-ad"><b>${kacir(state.player.name)}</b><small>${soz(`${state.player.age} yaşında`, `${state.player.age} years old`, `${state.player.age} lat`)}</small></span></${tag}>`;
-}
-
-const BEDEN = [["enerji", "energy", ["Enerji", "Energy", "Energia"]], ["stres", "stress", ["Stres", "Stress", "Stres"]], ["saglik", "health", ["Sağlık", "Health", "Zdrowie"]]];
-export function bedenHtml(state) {
-  return `<ul class="beden">${BEDEN.map(([cls, key, ad]) => { const v = state.health[key], bad = key === "stress" ? v >= 65 : v <= 35; return `<li class="${cls}${bad ? " kotu" : ""}"><span>${sec(ad)}</span><b data-olcu="${cls}">${v}</b><i style="--v:${v}%"></i></li>`; }).join("")}</ul>`;
 }
 
 /** The week as small circles: what is spent and what is left. */
@@ -73,7 +69,7 @@ export function evEkrani(state, { money, last = null, notes = [], simge = "cep",
   const page = yil || `${zamanHtml(state)}${hint || gecenHaftaSeridi(last, money)}${body}
       <div class="ev-alt"><button type="button" class="button" data-view="decisions">${soz("Tüm kararlar", "All decisions", "Wszystkie decyzje")}</button>${rutin.length && left ? `<button type="button" class="button" id="rutin-uygula">${ikon("tekrar")}<span>${soz("Haftayı tekrarla", "Repeat the week", "Powtórz tydzień")}</span></button>` : ""}<button type="button" class="button" id="ay-ilerle" ${busy ? "disabled" : ""}>${ikon("hizli")}<span>${soz("Bir ay ilerle", "Skip a month", "Miesiąc dalej")}</span></button></div>`;
   return `<div class="ev${yil ? " yil-acik" : ""}">
-    <section class="ev-sahne" aria-label="${soz("Evin", "Your home", "Twój dom")}"><div class="ev-oda" data-oda="ev"></div><div class="ev-igneler" data-igneler>${igneler(notes, simge).map((p) => `<button type="button" class="igne${p.acil ? " acil" : ""}" data-view="${p.git}" data-yer="${p.yer}">${ikon(p.simge)}<span>${p.ad}</span></button>`).join("")}</div>${bedenHtml(state)}</section>
+    <section class="ev-sahne" aria-label="${soz("Evin", "Your home", "Twój dom")}"><div class="ev-oda" data-oda="ev"></div><div class="ev-igneler" data-igneler>${igneler(notes, simge).map((p) => `<button type="button" class="igne${p.acil ? " acil" : ""}" data-view="${p.git}" data-yer="${p.yer}">${ikon(p.simge)}<span>${p.ad}</span></button>`).join("")}</div>${bilekHtml(state, last)}</section>
     <section class="ev-kagit" aria-label="${soz("Bu hafta", "This week", "Ten tydzień")}">${page}</section></div>`;
 }
 

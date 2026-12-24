@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createNewGame } from "../public/games/tc-sim/js/state.js";
 import { MARKET, spendLifestyle } from "../public/games/tc-sim/js/wealth.js";
 import { AREAS, SECTIONS, parentOf, renderAreaBar, renderNavigation, renderTabs, sectionName } from "../public/games/tc-sim/js/ui-shell.js";
-import { MENU_PRIMARY, MENU_REST, NAVIGATION_ITEMS, PHONE_APPS, PHONE_GROUPS } from "../public/games/tc-sim/js/navigation.js";
+import { MENU_PRIMARY, MENU_REST, NAVIGATION_ITEMS, PHONE_APPS, PHONE_GROUPS, WATCH_APPS } from "../public/games/tc-sim/js/navigation.js";
 import { TELEFONDAN, bildirimler, hizliArama, telefonGovdesi, telefonHtml, telefonSimgesi, telefonTuru } from "../public/games/tc-sim/ekran/telefon.js";
 import { IHTIMALLER, geriDonus, kumarHesabi, kumarHtml } from "../public/games/tc-sim/ekran/kumar.js";
 import { igneler } from "../public/games/tc-sim/ekran/ev.js";
@@ -25,11 +25,11 @@ test("the telephone is of its time and always holds the same things", () => {
 });
 
 test("menu and telephone share the screens without a double, and only the search of the menu knows the apps", () => {
-  assert.deepEqual([...MENU_PRIMARY, ...MENU_REST, ...PHONE_APPS].toSorted(), NAVIGATION_ITEMS.map((i) => i.view).toSorted());
+  assert.deepEqual([...MENU_PRIMARY, ...MENU_REST, ...PHONE_APPS, ...WATCH_APPS].toSorted(), NAVIGATION_ITEMS.map((i) => i.view).toSorted());
   assert.deepEqual(AREAS.flat().toSorted(), NAVIGATION_ITEMS.map((i) => i.view).filter((v) => !["settings", "saves"].includes(v)).toSorted());
   for (const { view } of NAVIGATION_ITEMS) for (const lang of ["tr", "en", "pl"]) assert.ok(SECTIONS[view] && sectionName(view, lang).length > 1, view);
   const html = renderNavigation("banks", { badges: { telefon: 3 } }), hidden = html.slice(html.indexOf('<div class="nav-phone" hidden>'), html.indexOf("data-nav-empty"));
-  assert.deepEqual(views(hidden), PHONE_APPS);
+  assert.deepEqual(views(hidden), [...PHONE_APPS, ...WATCH_APPS]);
   assert.deepEqual(views(html.replace(hidden, "")), [...MENU_PRIMARY, ...MENU_REST]);
   assert.equal(html.match(/is-active/g).length, 1); assert.match(html, /is-area[^>]*data-view="telefon"/);
   for (const app of PHONE_APPS) {

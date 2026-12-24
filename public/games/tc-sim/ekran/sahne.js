@@ -90,7 +90,7 @@ const POSTER = { family: "aile", shared: "ortak", studio: "studyo", own: "aile",
 export const posterYolu = (d) => new URL(`../assets/ev/${POSTER[d.home] ? `${POSTER[d.home]}${d.home === "cell" || d.home === "barrack" ? "" : `-${d.donem}`}` : d.home}.webp`, import.meta.url).href;
 
 // ---- the place behind every inner screen, and the small pictures on the cards ----
-const FON = { finance: "resmi", banks: "resmi", market: "carsi", emlak: "sokak", career: "is", education: "sinif", body: "hastane", city: "sokak", history: "durak", people: "kafe", relationships: "ev", home: "ev", inbox: "ev", esya: "carsi", kumar: "kafe" };
+const FON = { finance: "resmi", banks: "resmi", market: "carsi", emlak: "sokak", career: "is", education: "sinif", body: "hastane", city: "sokak", history: "durak", people: "kafe", relationships: "ev", home: "ev", inbox: "ev", esya: "carsi", kumar: "kafe", saat: "ev" };
 const asset = (name) => new URL(`../assets/ev/${name}.webp`, import.meta.url).href;
 export const fonYolu = (state, view) => { const yer = FON[view] || "ev"; return yer === "ev" ? posterYolu({ home: evTuru(state), donem: evDonemi(state) }) : asset(yer); };
 const KART_YERI = { "body-care": "hastane", exercise: "sokak", friend: "kafe", "reconnect-mehmet": "kafe", "help-friend": "kafe", "lend-friend": "kafe", overtime: "is", "peer-shift": "is", "march-overtime": "is", "job-search": "sokak", "practice-skill": "is", "march-move": "sokak", "hatir-full": "dugun", "hatir-small": "dugun" };

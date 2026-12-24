@@ -1,4 +1,4 @@
-import { MENU_PRIMARY, MENU_REST, NAVIGATION_ITEMS, PHONE_APPS, PHONE_GROUPS } from "./navigation.js?v=10";
+import { MENU_PRIMARY, MENU_REST, NAVIGATION_ITEMS, PHONE_APPS, PHONE_GROUPS, WATCH_APPS } from "./navigation.js?v=10";
 import { ikon } from "../ekran/ikon.js?v=10";
 // Preferences are presentation-only and never enter a life save or its backup.
 const KEY = "tariklab.tc-sim.ui.v2";
@@ -23,27 +23,27 @@ const copy = {
 export const SECTIONS = {
   dashboard: ["ev", "Ev", "Home", "Dom"], decisions: ["tamam", "Kararlar", "Decisions", "Decyzje"], telefon: ["cep", "Telefon", "Phone", "Telefon"], inbox: ["mesaj", "Mesajlar", "Messages", "Wiadomości"], character: ["kisi", "Sen", "You", "Ty"], calendar: ["takvim", "Takvim", "Calendar", "Kalendarz"], goals: ["hedef", "Hedefler", "Goals", "Cele"], saves: ["kayit", "Kayıtlar", "Saves", "Zapisy"],
   finance: ["para", "Paran", "Money", "Finanse"], banks: ["banka", "Bankalar", "Banks", "Banki"], esya: ["koltuk", "Al-Sat", "Buy & sell", "Kup-sprzedaj"], kumar: ["zar", "Kumar", "Gambling", "Hazard"], emlak: ["araba", "Araç", "Vehicle", "Pojazd"], market: ["poset", "Çarşı", "Shops", "Sklep"],
-  people: ["insanlar", "Rehber", "Contacts", "Kontakty"], relationships: ["kalp", "Yakınların", "Loved ones", "Bliscy"], body: ["nabiz", "Beden", "Body", "Ciało"], career: ["is", "İş", "Work", "Praca"], education: ["okul", "Okul", "School", "Szkoła"],
+  people: ["insanlar", "Rehber", "Contacts", "Kontakty"], relationships: ["kalp", "Yakınların", "Loved ones", "Bliscy"], saat: ["saat", "Saat", "Watch", "Zegarek"], body: ["nabiz", "Beden", "Body", "Ciało"], career: ["is", "İş", "Work", "Praca"], education: ["okul", "Okul", "School", "Szkoła"],
   home: ["anahtar", "Konut", "Housing", "Mieszkanie"], city: ["harita", "Harita", "Map", "Mapa"], history: ["gecmis", "Olaylar", "Events", "Wydarzenia"], yearbook: ["kitap", "Yıllar", "Years", "Lata"], settings: ["ayar", "Ayarlar", "Settings", "Ustawienia"],
 };
 const LANG = { tr: 1, en: 2, pl: 3 };
 export const sectionName = (view, language = "tr") => SECTIONS[view]?.[LANG[language] || 1] || view;
 /** Five areas; everything else lives in the menu. */
-export const AREAS = [["dashboard", "decisions"], ["career", "education"], ["telefon", ...PHONE_APPS], ["finance"], ["character", "body", "goals", "history", "yearbook"]];
+export const AREAS = [["dashboard", "decisions"], ["career", "education"], ["telefon", ...PHONE_APPS], ["finance"], ["character", "saat", ...WATCH_APPS, "goals", "history", "yearbook"]];
 export const areaOf = (view) => AREAS.find((list) => list.includes(view)) || [];
-/** Where "back" leads: out of an app to the telephone, from everywhere else home. */
-export const parentOf = (view) => (PHONE_APPS.includes(view) ? "telefon" : "dashboard");
+/** Where "back" leads: out of an app to its device, from everywhere else home. */
+export const parentOf = (view) => (PHONE_APPS.includes(view) ? "telefon" : WATCH_APPS.includes(view) ? "saat" : "dashboard");
 const navItem = (view, active, language, badge = "") => `<button type="button" class="nav-item ${view === active ? "is-active" : ""}" data-view="${view}"${view === active ? ' aria-current="page"' : ""}>${ikon(SECTIONS[view][0])}<span class="nav-label">${sectionName(view, language)}</span>${badge}</button>`;
 
-/** The whole menu as markup: a drawer behind one button. What the telephone holds shows up here only when it is searched for. */
+/** The whole menu as markup: a drawer behind one button. What the telephone and the watch hold shows up here only when it is searched for. */
 export function renderNavigation(view, { language = "tr", badges = {}, slot = 1, saveStatus = "", ended = false } = {}) {
-  const l = copy[language] || copy.tr, phone = PHONE_APPS.includes(view), item = (id) => navItem(id, view, language, badges[id] ? `<b class="nav-badge">${badges[id]}</b>` : "").replace('class="nav-item ', `class="nav-item ${id === "telefon" && phone ? "is-area " : ""}`);
+  const l = copy[language] || copy.tr, phone = PHONE_APPS.includes(view), item = (id) => navItem(id, view, language, badges[id] ? `<b class="nav-badge">${badges[id]}</b>` : "").replace('class="nav-item ', `class="nav-item ${(id === "telefon" && phone) || (id === "saat" && WATCH_APPS.includes(view)) ? "is-area " : ""}`);
   return `<button type="button" class="nav-more" id="nav-more" aria-controls="life-navigation-body" aria-expanded="false">${ikon("menu")}<span>${l.menu}</span></button>
     <div class="nav-secondary" id="life-navigation-body">
       ${ended ? "" : `<label class="life-nav-search">${ikon("ara")}<input type="search" autocomplete="off" placeholder="${l.search}" aria-label="${l.search}"></label>
       <div class="nav-primary">${MENU_PRIMARY.map(item).join("")}</div>
       <div class="nav-rest">${MENU_REST.map(item).join("")}</div>
-      <div class="nav-phone" hidden>${PHONE_APPS.map(item).join("")}</div>
+      <div class="nav-phone" hidden>${[...PHONE_APPS, ...WATCH_APPS].map(item).join("")}</div>
       <p class="empty" data-nav-empty hidden>${l.empty}</p>`}
       <div class="save-area"><button class="nav-item" id="help-open" aria-haspopup="dialog">${ikon("yardim")}<span class="nav-label">${l.help}</span></button><button class="nav-item" id="save-game">${ikon("kayit")}<span class="nav-label">${l.save}</span></button><button class="nav-item" id="main-menu">${ikon("cikis")}<span class="nav-label">${l.title}</span></button><button class="nav-item nav-danger" id="new-game">${ikon("cop")}<span class="nav-label">${l.fresh}</span></button>
         <p class="save-line"><span class="slot-mini">${l.slot} ${slot}</span> <span class="save-status" role="status">${saveStatus}</span></p>

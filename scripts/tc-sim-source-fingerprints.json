@@ -43,7 +43,7 @@
   "public/games/tc-sim/js/march-hatir.js": "08a48c27f8a27ab4be4e448a2e6fea26ed1557a8b1419fb30e13df140312a957",
   "public/games/tc-sim/js/monthly-cash.js": "92bb9c59c38f15fa2822b132cd85caa8390b340cb41296f62f721d0ece654735",
   "public/games/tc-sim/js/mortgage.js": "29de763ad6104909b301b519b058c66478dad04f42a9c71eb9b9bfcd3cf46785",
-  "public/games/tc-sim/js/navigation.js": "bba71f1769856fc18d2dd26270ecac29e3ce6a1ec28f90e7c05ff7ff31a9d51e",
+  "public/games/tc-sim/js/navigation.js": "ec68dd5e0c5b2857958f9b236c2dc8ba2c13166bfe4cc8e4ac52873ee501ec21",
   "public/games/tc-sim/js/network.js": "e6b28b13b8f2b58625bbce5a9c610ac87080963e7f4c61dce42e6126f9a53025",
   "public/games/tc-sim/js/olay-yeri.js": "8f52fa3dce1aa906a233263ed85d6745d1ac739fc48bd8fccb6b018fd0cf4d6e",
   "public/games/tc-sim/js/omur-defteri.js": "49348ca96efc1c437f6a4e68dbb9194bb9f2a56da8633d8a6418e60cad95896a",
@@ -64,12 +64,12 @@
   "public/games/tc-sim/js/status-panel.js": "ada4937945878297a4075644d36998e74a67e68a13a4719e7fadcf30f86d4873",
   "public/games/tc-sim/js/time.js": "fc73308e029a68d2490c96928d8b39430446528a49d23f302a5d1a618adbbc9d",
   "public/games/tc-sim/js/ui-icons.js": "d833c1d6b74d6de6fa4bcb621a5e27788bff04f9245bde6ae8b0ad2accbe1c02",
-  "public/games/tc-sim/js/ui-shell.js": "ea8c73f87e08cdda326a2912214e6f252ac9e3ace2cb5d500ba1bc12ac5fb711",
+  "public/games/tc-sim/js/ui-shell.js": "825243f3e7b24e8de23379aebb55d500c6288e4fc184042d398a24bff09651ba",
   "public/games/tc-sim/js/wealth.js": "87af20ec3c4fbd77dc9b6a8f0b1635259ce5073f87dfa638a6a0b861c6cabc6a",
   "public/games/tc-sim/js/wedding-planning.js": "d9a4dc82a8e1df90bceca07b8b627a07b142eda96f219dc6d330dfe8dc107235",
   "public/games/tc-sim/js/weekly-feedback.js": "d00937d91648e6b3c1062b3f8358ac1a6510c72977f819b8f173e9b880c2fe64",
   "public/games/tc-sim/js/yas-alma.js": "2641a8122fe190bb39139d90f1a2b25b43743bd511f33a05618421b82b2f6c51",
   "public/games/tc-sim/js/yearly-goals.js": "dbbcfd193710f5f8a43651b7535639657c916ba8e8da1be4c6e86227f27597b4",
   "public/games/tc-sim/styles.css": "c74170aa372e654866539d89b730d95aa395473c4566a729a0a3800e4a51f0f3",
-  "public/games/tc-sim/ui-shell.css": "e8e50101731c52c6ed77b22ecac4b9d15a8f52c9a0381f63c8bee888f763dfcb"
+  "public/games/tc-sim/ui-shell.css": "d28ff614a67c2231a4a5368ef8c08054b2b0602555d8a2b6207218990e609d9f"
 }

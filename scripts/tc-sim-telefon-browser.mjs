@@ -45,5 +45,14 @@ try{for(const [era,kind] of [[undefined,'akilli'],['1999-04-18','tus'],['1980s',
  if(await page.locator('#kisi-kapat').isVisible())await page.locator('#kisi-kapat').click();
  if(wide){await page.locator('.tel-tus button').click();await page.locator('.workspace[data-screen="telefon"]').waitFor();await page.locator('.tel-tus button').click();await page.locator('.workspace[data-screen="dashboard"]').waitFor();}
  else {await page.locator('.geri').click();await page.locator('.workspace[data-screen="telefon"]').waitFor();}
+ // the watch: from the corner of the room to its page, through its faces, a rest started from the wrist, the body map
+ await navigateTc(page,'dashboard');const corner=await page.locator('.beden').boundingBox();assert.ok(corner.height>=44);assert.ok(corner.x>=0&&corner.y+corner.height<=height+1,JSON.stringify(corner));
+ await page.locator('.beden').click();await page.locator('.workspace[data-screen="saat"]').waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));
+ await page.screenshot({path:`${out}/saat-${kind}-${width}.png`});
+ if(kind==='akilli'){for(const face of ['nabiz','uyku','hareket','oksijen','halka']){await page.locator('button.saat-dugme').click();await page.locator(`.s-kadran.f-${face}`).waitFor();}
+  await page.locator('.s-satir[data-saat-yuz="uyku"]').click();await page.locator('.s-kadran.f-uyku').waitFor();}
+ else assert.equal(await page.locator('[data-saat-yuz]').count(),0);
+ {const used=(await read()).weekly.used,rest=page.locator('.saat-sag [data-decision="rest"]');if(await rest.count()){await rest.click();const next=await read();assert.equal(next.weekly.used,used+1);if(next.events.active)await page.locator('.event-choice:enabled').first().click();}}
+ await navigateTc(page,'body');await page.locator('.tc-body-map').waitFor();
  assert.deepEqual(errors,[]);console.log(`${kind} ${width}x${height} PASS`);await context.close();
 }}finally{await browser.close();server.close();}

@@ -7922,7 +7922,7 @@
     },
     {
       "path": "public/games/tc-sim/index.html",
-      "sha256": "9da2e2641b7a2ccb3afec1521ed86e5fbeada0dc2d673cd8a90c2ba9302e1489"
+      "sha256": "f313367fcf025f6adfb802441d6e8d1bc2b33fadba952e056994b2043189570e"
     },
     {
       "path": "public/games/tc-sim/js/adult-life-events.js",
@@ -7930,7 +7930,7 @@
     },
     {
       "path": "public/games/tc-sim/js/app.js",
-      "sha256": "cc72dccc7adcdf7d816eb4b1080cb207b6dfe81d8df0535bd3b3e8249635a2bc"
+      "sha256": "6e061f22aad703f8406f027eac2b477601556ee7211ab2e5dd640b7d65376eb4"
     },
     {
       "path": "public/games/tc-sim/js/askerlik.js",
@@ -8046,7 +8046,7 @@
     },
     {
       "path": "public/games/tc-sim/js/help.js",
-      "sha256": "3e459edacd5d1af387d0bdcf8c38392b0ef22bfbc381306305478474ab3dca43"
+      "sha256": "4bb713d13e45e8347a0855d116d7a33e2a02d75895d2928079ff21255276d3c5"
     },
     {
       "path": "public/games/tc-sim/js/historical-scenarios.js",
@@ -8114,7 +8114,7 @@
     },
     {
       "path": "public/games/tc-sim/js/navigation.js",
-      "sha256": "bba71f1769856fc18d2dd26270ecac29e3ce6a1ec28f90e7c05ff7ff31a9d51e"
+      "sha256": "ec68dd5e0c5b2857958f9b236c2dc8ba2c13166bfe4cc8e4ac52873ee501ec21"
     },
     {
       "path": "public/games/tc-sim/js/network.js",
@@ -8194,7 +8194,7 @@
     },
     {
       "path": "public/games/tc-sim/js/ui-shell.js",
-      "sha256": "ea8c73f87e08cdda326a2912214e6f252ac9e3ace2cb5d500ba1bc12ac5fb711"
+      "sha256": "825243f3e7b24e8de23379aebb55d500c6288e4fc184042d398a24bff09651ba"
     },
     {
       "path": "public/games/tc-sim/js/wealth.js",
@@ -8222,7 +8222,7 @@
     },
     {
       "path": "public/games/tc-sim/ui-shell.css",
-      "sha256": "e8e50101731c52c6ed77b22ecac4b9d15a8f52c9a0381f63c8bee888f763dfcb"
+      "sha256": "d28ff614a67c2231a4a5368ef8c08054b2b0602555d8a2b6207218990e609d9f"
     }
   ],
   "productionRemovedBytes": 8779396

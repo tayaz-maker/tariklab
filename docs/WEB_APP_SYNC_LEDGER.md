@@ -2985,13 +2985,14 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `tests/clinic.test.ts`, `tests/years.test.ts`, `tests/watcher.ts` (seventeen kinds of life), `scripts/social-engine/years.mjs`, `scripts/social-engine/lifetimes.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
 
-## 2026-12-24 — TC SIM: a telephone in the hand
+## 2026-12-24 — TC SIM: a telephone in the hand, a watch on the wrist
 
 - **What:** eleven screens moved out of the menu into a telephone that is used in the game: messages, contacts, loved ones, calendar, banks, shops, buying and selling things, vehicles, gambling, the map, housing. On wide screens the device lies on the page and the work is done inside it; on phones an app fills the screen. It is a home telephone with a notebook before 1994, a keypad phone until 2008 and a smartphone after that. Its home page also shows notifications, four people worth a call and the weekly decisions that a call can settle.
 - **Room made:** the menu went from 21 entries in seven folds to 13 without a fold; its search still finds the apps. The home screen shows one sign on the telephone instead of up to three labels, and the list of waiting things left the sheet of the week. Loans, currency and investments are folds on the bank's page.
 - **New screens:** "Al-Sat" (own things, split from the vehicles) and "Kumar" (the two bets that stood on the shop shelf, the tables and races that stood on the neighbourhood shelf, and the odds as the rule has them: 82 of 100 come back).
+- **A watch on the wrist:** the three dials of the home screen became a watch with the same three numbers beside it. From 2015 it is a smartwatch with pulse, sleep, steps and blood oxygen, computed from the state of the life and never stored; a resting pulse over 100 warns on the telephone; rest, exercise and care start from the wrist. Before that it is a digital or a wind-up watch, and the pulse is counted with a finger. The body map opens from it.
 - **Moved, not doubled:** bicycle, scooter and the tyre shop stand with the vehicles. Case evidence is read among the messages.
 - **Unchanged:** every rule, price, chance and weekly cost; save format 6; addresses of the old screens (`#screen=...`).
-- **Third party:** two more drawings of Phosphor Icons 2.1.1 (register row A056 covers them).
-- **Proof:** `scripts/tc-sim-telefon.test.mjs`; the menu, bank, map and outcome suites now pick up the telephone and tap the app.
+- **Third party:** six more drawings of Phosphor Icons 2.1.1 (register row A056 covers them).
+- **Proof:** `scripts/tc-sim-telefon.test.mjs`, `scripts/tc-sim-saat.test.mjs`, `scripts/tc-sim-telefon-browser.mjs`; the menu, bank, map and outcome suites now pick up the telephone and tap the app.
 - Native follow-up: no.

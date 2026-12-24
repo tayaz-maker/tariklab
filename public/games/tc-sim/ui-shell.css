@@ -117,16 +117,8 @@ html.tlab-embedded #tc-sim-language .tlab-lang { display: inline-flex !important
 .balon { position: absolute; left: 0; top: 0; margin: 0; max-width: 230px; width: max-content; padding: 9px 14px; border-radius: 14px; background: #fbf6ea; color: #1c1a17; font: 580 15px/1.35 var(--govde); box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
 .balon::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 11px; height: 11px; margin-left: -5px; background: inherit; transform: rotate(45deg); }
 .esya-adi { position: absolute; left: 0; top: 0; padding: 7px 12px; border: 1px solid rgb(240 194 123 / .5); border-radius: 9px; background: rgb(12 19 25 / .9); color: var(--altin); font: 620 14px/1.2 var(--govde); white-space: nowrap; }
-/* the body, as three dials */
-.beden { position: fixed; z-index: 3; left: calc(var(--ray) + 28px); bottom: 28px; display: flex; gap: 22px; margin: 0; padding: 0; list-style: none; }
-.beden li { --renk: var(--altin); position: relative; display: grid; justify-items: center; gap: 8px; width: 72px; font: 560 14px/1.2 var(--govde); text-shadow: 0 1px 8px rgb(0 0 0 / .6); }
-.beden span { order: 3; }
-.beden b { position: absolute; top: 0; display: grid; place-items: center; width: 64px; height: 64px; font: 700 20px/1 var(--baslik); font-stretch: 110%; font-variant-numeric: tabular-nums; }
-.beden i { width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(closest-side, rgb(10 16 21 / .84) 80%, transparent 82%), conic-gradient(var(--renk) var(--v), rgb(255 236 208 / .2) 0); box-shadow: 0 6px 18px rgb(0 0 0 / .4); }
-.beden .saglik { --renk: var(--yesil); }
-.beden .stres { --renk: #9fc3e6; }
-.beden .kotu { --renk: #ff7a6b; }
-.beden .kotu b { color: #ffb0a5; }
+/* the watch on the wrist and the three numbers of the body: saat.css draws the watch */
+.beden { position: fixed; z-index: 3; left: calc(var(--ray) + 28px); bottom: 28px; }
 
 /* a number that just changed lights up for a moment instead of getting a box around it */
 :is(.beden b, .life-status dd).cl-flash { animation: parla 1.2s ease-out; }
@@ -264,10 +256,7 @@ html.tlab-embedded #tc-sim-language .tlab-lang { display: inline-flex !important
   .yaprak-ust > span { display: none; }
   .yaprak-ust > span + span { display: inline; }
   .week-control .yaprak-yil { display: none; }
-  .beden { position: absolute; left: 14px; bottom: calc(var(--kagit-boy) + 12px); gap: 10px; }
-  .beden li { width: 52px; gap: 4px; font-size: 12.500px; }
-  .beden b, .beden i { width: 44px; height: 44px; }
-  .beden b { font-size: 15px; }
+  .beden { position: absolute; left: 12px; bottom: calc(var(--kagit-boy) + 10px); }
   .ev-kagit { position: absolute; inset: auto 0 0; height: var(--kagit-boy); margin: 0; padding: 14px 14px 10px; display: flex; flex-direction: column; border: 0; border-top: 1px solid rgb(255 236 208 / .2); border-radius: 22px 22px 0 0; background: #101920; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 -12px 40px rgb(0 0 0 / .4); }
   .zaman { justify-content: flex-start; min-height: 24px; margin: 0 112px 8px 2px; gap: 10px; }
   .zaman b { font-size: 16px; }

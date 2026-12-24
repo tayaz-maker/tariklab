@@ -10,6 +10,7 @@ import { ikon } from "./ikon.js?v=10";
 import { portre } from "./portre.js?v=10";
 import { gorunumOf } from "./gorunum.js?v=10";
 import { etkiHtml, etkiler, kararKarti } from "./karar.js?v=10";
+import { saatUyarisi } from "./saat.js?v=10";
 import { firsat } from "./oner.js?v=10";
 import { dil, kacir, soz, tarihParca } from "./dil.js?v=10";
 
@@ -31,6 +32,8 @@ export function bildirimler(state, { money, urgent = 0, calls = [], limit = 3 } 
   const out = [], late = state.finances.arrears || 0;
   if (late > 0) out.push({ git: "finance", simge: "uyari", acil: true, ad: soz("Gecikmiş borcun var", "You have an overdue debt", "Masz zaległy dług"), alt: money(late) });
   if (urgent) out.push({ git: "inbox", simge: "mesaj", ad: soz("Günü gelen bir iş var", "Something is due", "Coś czeka na dziś"), alt: soz(`${urgent} tanesi bu haftaya kadar`, `${urgent} due by this week`, `Do tego tygodnia: ${urgent}`) });
+  const wrist = saatUyarisi(state);
+  if (wrist) out.push(wrist);
   const open = firsat(state);
   if (state.career.pendingJob) out.push({ git: "career", simge: "is", ad: soz("Yeni işin yakında başlıyor", "Your new job starts soon", "Wkrótce nowa praca"), alt: soz("İşe hazırlan", "Get ready for it", "Przygotuj się") });
   else if (open) out.push({ git: open.git, simge: open.simge, ad: soz("Daha iyi iş var", "A better job", "Lepsza praca"), alt: soz("İlana bak", "See the advert", "Zobacz ogłoszenie") });

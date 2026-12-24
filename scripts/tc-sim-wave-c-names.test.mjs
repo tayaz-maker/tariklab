@@ -56,7 +56,7 @@ function moneyFields(item) {
 test("Wave C keeps save v6, view ids, and integer prices", () => {
   assert.equal(SAVE_VERSION, 6);
   assert.deepEqual(
-    NAVIGATION_ITEMS.map((item) => item.view).filter(view => !["city","decisions","goals","saves","settings","telefon","esya","kumar"].includes(view)),
+    NAVIGATION_ITEMS.map((item) => item.view).filter(view => !["city","decisions","goals","saves","settings","telefon","esya","kumar","saat"].includes(view)),
     VIEWS,
   );
   assert.equal(NAVIGATION_ITEMS.find((item) => item.view === "finance").label, "Para");

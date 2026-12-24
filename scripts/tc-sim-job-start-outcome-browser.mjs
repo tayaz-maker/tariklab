@@ -183,7 +183,7 @@ try {
     // Read-only bank history stays localized/reachable in the existing finance
     // panel, at each matrix width and language, without writing a save.
     const bankStorageBefore = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([key]) => key !== "tariklab.tc-sim.ui.v2"))));
-    await navigate("banks");
+    await navigate("banks"); await openTcFolds(page);
     const bankStatus = page.locator("[data-bank-record]");
     await bankStatus.scrollIntoViewIfNeeded();
     assert.equal(await bankStatus.isVisible(), true);
@@ -573,9 +573,7 @@ try {
       localStorage.setItem("tariklab.language",language);localStorage.setItem("work-recovery-fixture","1");
     },{state,key,origin,language});
     await page.goto(url,{waitUntil:"networkidle"});await page.locator("#continue-game").click();
-    const body=page.locator('.side-nav [data-view="body"]');
-    await revealTcNavigation(page, "body");
-    await body.click();await page.locator('.tc-body-actions [data-decision="body-care"]').click();
+    await navigateTc(page, "body");await page.locator('.tc-body-actions [data-decision="body-care"]').click();
     const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
     assert.equal(saved.finances.balance,9700);assert.equal(saved.body.workRecovery.untilWeek,saved.body.workRecovery.startWeek+2);
     assert.equal(saved.meta.saveVersion,6);
@@ -588,7 +586,7 @@ try {
     const settled=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
     assert.equal(settled.events.active,null);assert.equal(settled.finances.balance,9450);
     await page.reload({waitUntil:"networkidle"});await page.locator("#continue-game").click();
-    await revealTcNavigation(page, "body");await body.click();
+    await navigateTc(page, "body");
     const copy=["Bu bir oyun toparlanma planıdır.","This is a game recovery plan.","To model regeneracji w grze."][["tr","en","pl"].indexOf(language)];
     assert.ok((await page.locator(".workspace").innerText()).includes(copy));
     const reloaded=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
