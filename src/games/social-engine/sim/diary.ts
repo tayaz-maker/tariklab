@@ -71,7 +71,8 @@ export function tell(w: World, pass: Pass): string[] {
   if (shop && kept0.length) {
     const sales = kept0.reduce((v, q) => v + q.sales, 0),
       came2 = kept0.reduce((v, q) => v + q.n, 0);
-    out.push(came2 ? `${shopName(shop)} ${kept0.length === 1 ? "açıktı" : `${count(kept0.length)} gün açıktı`}: ${came2} müşteri, ${tl(Math.round(sales))} satış.` : `${shopName(shop)} açıktı; kapıyı en çok rüzgâr açtı.`);
+    if (pass.paper?.on) out.push(`${shopName(shop)} bütün yıl açıktı; son haftalarda günde ${Math.round(came2 / kept0.length)} müşteri, ${tl(Math.round(sales / kept0.length))} satış.`);
+    else out.push(came2 ? `${shopName(shop)} ${kept0.length === 1 ? "açıktı" : `${count(kept0.length)} gün açıktı`}: ${came2} müşteri, ${tl(Math.round(sales))} satış.` : `${shopName(shop)} açıktı; kapıyı en çok rüzgâr açtı.`);
   } else if (shop && m > shop.ready && long >= 2 * DAY) out.push(`${shopName(shop)} açılmadı; kepenkte el ilanları birikti.`);
   // ---- school and service
   const more = (k: string): number => (p.done[k] ?? 0) - (s.done[k] ?? 0),

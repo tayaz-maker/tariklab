@@ -16,7 +16,7 @@ import { turfDef } from "../world/turf.ts";
 import { areaName } from "../world/map.ts";
 import { step } from "./engine.ts";
 import { ATTRS, learnt } from "./rpg.ts";
-import { TOLD, ofTheYear, paperFor, paperStep, sift, yearWhy, type Paper } from "./years.ts";
+import { TOLD, carried, ofTheYear, paperFor, paperStep, sift, yearWhy, type Paper } from "./years.ts";
 
 /** What stops the clock. The first of these weigh the most. */
 export const WEIGHT = ["son", "kavga", "polis", "hastane", "baskin", "mahkeme", "asker", "ev", "isten", "okul", "hal", "borc", "kira", "aile", "hastalik", "fatura", "dukkan", "mulk", "davet", "mesaj", "is"] as const;
@@ -301,7 +301,7 @@ export function passMinute(w: World, pass: Pass): Stop[] {
   told = 0;
   watch.purse = note;
   // from here on the year is told, not lived, unless somebody has been carried off in it: that is lived to its end
-  const told_ = pass.paper && minuteOf(w) >= pass.paper.from && !w.fight && !(p.held && p.held !== "hekim") ? pass.paper : null;
+  const told_ = pass.paper && minuteOf(w) >= pass.paper.from && !w.fight && !carried(p.held) ? pass.paper : null;
   if (told_) paperStep(w, told_, pass);
   else {
     do step(w);

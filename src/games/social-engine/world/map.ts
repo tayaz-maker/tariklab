@@ -463,7 +463,7 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "atm", label: "ATM'yi kullan", x: 30.5, y: 25.35 },
   { id: "pasaj", label: "Sahaf Pasajı'na gir", x: 17.5, y: 9.5 },
   { id: "eczane", label: "Derman Eczanesi'ne gir", x: 8.5, y: 11.5 },
-  { id: "saglik", label: "Köşe Han'a gir", x: 5.5, y: 9.6 },
+  { id: "saglik", label: "Köşe Han'a gir", x: 8.5, y: 9.4 },
   { id: "keten", label: "Arka kapıyı çal", x: 15.5, y: 6.5 },
   { id: "gece", label: "Yıldız Pavyon'a gir", x: 54.5, y: 9.5 },
   { id: "kahve", label: "Kıraathaneye gir", x: 59.5, y: 9.5 },

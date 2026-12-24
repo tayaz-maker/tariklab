@@ -44,12 +44,15 @@ export type Paper = {
 };
 export const paperFor = (from: number): Paper => ({ from, on: false, day: [], work: 0, sport: 0, kids: 0, taught: [], warm: [], shop: [], asked: 0, said: [] });
 
+const AWAY = new Set(["asker", "cezaevi", "tutuklu", "nezaret", "hastane", "memleket"]);
+/** Carried off somewhere: that is lived to its end, whatever year it is. */
+export const carried = (held: string | null): boolean => AWAY.has(held ?? "");
 /** Why a year cannot be let go by at once, or "". */
 export function yearWhy(w: World): string {
   const p = w.player,
     m = minuteOf(w),
     l = p.law;
-  if (p.held) return "Şu an kendi gününün sahibi değilsin.";
+  if (AWAY.has(p.held ?? "")) return "Şu an kendi gününün sahibi değilsin.";
   if (l.trial || l.charges.length || l.heat >= 25) return "Peşinde dosyalar var; bir yıl başını çeviremezsin.";
   if (p.crew.hands.length) return "Adamların var. Bir yıl haber almazsan köşe de kalmaz, adam da.";
   if (p.fin.icra) return "Kapıda icra var; önce onu çöz.";
@@ -92,7 +95,7 @@ export function paperStep(w: World, y: Paper, pass: Pass): void {
     day = dayOf(m);
   Object.assign(p, { hunger: 22, energy: Math.min(82, p.care?.night ?? 82), sleepUntil: 0, cold: 0 });
   // whatever would have taken an hour has taken it; whoever has been carried off comes back to the days themselves
-  if (p.held && ["hekim", "cocuk", "mesai", "ders", "sinav", "ev"].includes(p.held)) p.held = null;
+  if (p.held && !AWAY.has(p.held)) p.held = null;
   if (p.held) return;
   paperMinute(w, m);
   rentMinute(w, m);
@@ -145,7 +148,8 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
   const p = w.player,
     at = p.career.at,
     m = minuteOf(w),
-    out = stops.filter((s) => !s.ask && HEAVY.has(s.k));
+    // a letter that only names the day of an examination can stay in the telephone: the examination itself is asked about
+    out = stops.filter((s) => !s.ask && HEAVY.has(s.k) && !(s.k === "okul" && /Sınavın /.test(s.text)));
   // the last lira has been spent: the days are lived again from here
   if (p.money + p.fin.bank < 5 && !out.length) out.push({ k: "hal", m, text: `Paran bitti: ${tl(p.money + p.fin.bank)}. Yılın gerisi böyle geçmez.` });
   if (!at) return out;
