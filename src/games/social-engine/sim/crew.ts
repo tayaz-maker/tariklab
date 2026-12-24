@@ -73,7 +73,10 @@ export const fit = (h: Hand, m: number): boolean => h.out <= m;
 export const mine = (w: World): string[] => TURFS.filter((t) => w.turf[t.id].who === "sen").map((t) => t.id);
 /** How many people would listen to somebody with this much of a name. */
 export const room = (p: Player): number => Math.min(6, 1 + Math.floor(p.law.racon / 14) + Math.floor(p.stats.nufuz / 25) + (hasPerk(p, "raconcu") ? 1 : 0));
-export const canLead = (p: Player): boolean => p.law.racon >= 10 || p.stats.itibar >= 40;
+export const canLead = (p: Player): boolean => !p.nizam?.orgut && (p.law.racon >= 10 || p.stats.itibar >= 40);
+/** Whoever sits on a chair of their own (sim/nizam.ts), if they are on their feet. */
+const chair = (p: Player, role: string, m: number): Hand | undefined => p.crew.hands.find((h) => h.id === p.nizam?.rol[role] && fit(h, m));
+const named = (p: Player): number => p.nizam?.unvan ?? 0;
 /** Whether the player's word counts where they stand. */
 export const ownGround = (w: World, x = w.player.x, y = w.player.y): boolean => w.turf[turfAt(x, y)].who === "sen";
 const bond = (w: World, id: string, v: number): void => {
@@ -158,7 +161,7 @@ export function deals(w: World, m: number): void {
     if (!n.job?.sells) continue;
     const s = n.job.spot ? SPOTS[n.job.spot] : null,
       t = s ? turfAt(s.x, s.y) : "",
-      v = (t && w.turf[t].who === "sen" && (w.player.crew.how[t] ?? "koru") === "koru" ? 0.92 : 1) * (1 - heart(n, m) * 0.008);
+      v = (t && w.turf[t].who === "sen" && (w.player.crew.how[t] ?? "koru") === "koru" ? (named(w.player) >= 3 ? 0.88 : 0.92) : 1) * (1 - heart(n, m) * 0.008);
     n.deal = Math.abs(v - 1) < 0.005 ? undefined : Math.round(v * 100) / 100;
   }
 }
@@ -509,7 +512,7 @@ const plansRaid = (w: World, m: number): void => {
   for (const d of RIVALS) {
     const r = w.rivals[d.id];
     if (!r.men || r.sulh > m) continue;
-    const odds = clamp(0.015 + r.kin / 420 + held.length * 0.012, 0, 0.24);
+    const odds = clamp(0.015 + r.kin / 420 + held.length * 0.012, 0, 0.24) * (named(p) >= 5 ? 0.35 : 1);
     if (rnd2(w) >= odds) continue;
     // where they expect the least trouble
     const turf = [...held].sort((a, b) => w.turf[a].grip + watch(w, a) * 12 - (w.turf[b].grip + watch(w, b) * 12))[0];
@@ -526,9 +529,10 @@ function raidOn(w: World, turf: string, by: string, at: number, m: number, silen
   c.raid = raid;
   if (silent) return;
   // a man at the corner sees them coming; without one, a neighbour who likes the player may
-  const guard = c.hands.find((h) => h.job === "nobet" && h.turf === turf && fit(h, m)),
+  // a man at the window sees them coming wherever they come
+  const guard = c.hands.find((h) => h.job === "nobet" && h.turf === turf && fit(h, m)) ?? chair(w.player, "gozcu", m),
     friend = keepers(w, turf).find((n) => (n.rel.player ?? 0) >= 20 && hasNumber(w, n.id)),
-    from = guard?.id ?? (friend && rnd2(w) < 0.65 ? friend.id : null);
+    from = guard?.id ?? (friend && (rnd2(w) < 0.65 || named(w.player) >= 3) ? friend.id : null);
   if (!from || !planOn(w)) return;
   raid.told = true;
   msg(w, from, guard ? pick2(w, [`${rivalDef(by).crew} ${d.to} iniyor. ${raid.men > 1 ? `${raid.men} kişiler` : "Biri önden geliyor"}. ${clockText(at)} gibi köşedeler.`, `Hareket var. ${rivalDef(by).of} adamları ${toTime(clockText(at))} doğru burada olur. Ne yapıyoruz?`]) : `Evladım haber vereyim dedim: ${rivalDef(by).of} adamları bu akşam ${d.to} gelecekmiş, ${clockText(at)} dediler.`, "baskin", [["gel", "Geliyorum"], ...(guard ? ([["tut", "Siz tutun"]] as [string, string][]) : []), ["cekil", "Çekilin, uğraşmayın"]], at);
@@ -541,7 +545,10 @@ function settle(w: World, m: number): void {
     r = w.rivals[raid.by],
     there = posted(w, raid.turf).filter((h) => fit(h, m)),
     others = c.hands.filter((h) => fit(h, m) && !there.includes(h)),
-    ours = there.reduce((s, h) => s + ABLE[h.id].guc * (ABLE[h.id].huy === "gozukara" ? 1.3 : 1) + h.usta * 0.25, 0) + others.reduce((s, h) => s + ABLE[h.id].guc * 0.25, 0),
+    // a right hand gets everybody out of bed, and an ally sends somebody
+    right = chair(w.player, "sag", m),
+    ally = Object.entries(w.player.nizam?.soz ?? {}).some(([id, s]) => id !== raid.by && s.k === "ittifak" && s.until > m) ? 4 : 0,
+    ours = there.reduce((s, h) => s + ABLE[h.id].guc * (ABLE[h.id].huy === "gozukara" ? 1.3 : 1) + h.usta * 0.25, 0) + others.reduce((s, h) => s + ABLE[h.id].guc * (right ? 0.45 : 0.25), 0) + ally,
     theirs = raid.men * 4 * (0.75 + rnd2(w) * 0.6);
   c.raid = null;
   if (raid.come) {
@@ -571,7 +578,7 @@ function settle(w: World, m: number): void {
   push(w, raid.turf, -(14 + raid.men * 4), m, raid.by, 26);
 }
 function knock(w: World, h: Hand, m: number, days: number): void {
-  h.out = m + days * DAY;
+  h.out = m + Math.max(1, days - (chair(w.player, "sofor", m) ? 1 : 0)) * DAY;
   h.why = "yara";
   h.sadik = clamp(h.sadik - 4, 0, 100);
   const n = who(w, h.id);
@@ -842,7 +849,7 @@ function rounds(w: World, m: number): void {
     }
     // a greedy hand weighs the envelope on the way
     if (a.huy === "acgozlu" && h.sadik < 70) {
-      const kept = Math.round(got * (0.1 + rnd2(w) * 0.12));
+      const kept = Math.round(got * (0.1 + rnd2(w) * 0.12) * (chair(p, "katip", m) ? 0.1 : 1));
       got -= kept;
       c.f[`tirtik:${h.id}`] = (c.f[`tirtik:${h.id}`] ?? 0) + kept;
     }
@@ -863,7 +870,7 @@ function crewDay(w: World, m: number): void {
     const s = w.turf[t.id],
       at = c.hands.filter((h) => h.turf === t.id && fit(h, m));
     if (s.who === "sen") {
-      const guards = at.filter((h) => h.job === "nobet");
+      const guards = at.filter((h) => h.job === "nobet" || (h.id === p.nizam?.rol.gozcu && h.job !== "baski"));
       push(w, t.id, guards.length ? guards.reduce((v, h) => v + 0.9 + ABLE[h.id].goz * 0.22 + h.usta * 0.1, 0) : -1.6, m);
       if (c.how[t.id] === "harac") push(w, t.id, -0.7, m);
     } else if (s.who) {
@@ -904,6 +911,8 @@ function crewDay(w: World, m: number): void {
     const huy = ABLE[h.id].huy;
     let v = h.borc ? -0.5 : huy === "vefali" ? 0.6 : 0.25;
     if (h.job === "bos") v += huy === "gozukara" ? -0.9 : 0.4;
+    if (named(p) >= 4) v += 0.25;
+    if (chair(p, "sag", m) && p.nizam?.rol.sag !== h.id) v += 0.2;
     if (h.job === "baski") v += huy === "gozukara" ? 0.4 : -0.3;
     if (huy === "namuslu" && bleeds) v -= 2.6;
     if (p.law.racon < 6 && p.stats.itibar < 25) v -= 0.6;

@@ -51,6 +51,7 @@ import { allHere } from "../core/late.ts";
 import { GRUDGE, begin, lookAround, lookNow, readyNow } from "./caper.ts";
 import { KASA } from "../world/capers.ts";
 import { copOptions, copTalk, witnessOptions, witnessTalk } from "./witness.ts";
+import { besideOptions, besideTalk, sitDown, tableNow } from "./nizam.ts";
 import { gate } from "./jail.ts";
 import { load, loadNow } from "./shade.ts";
 
@@ -554,6 +555,10 @@ export function findTarget(w: World): Target | null {
     const q = loadNow(w);
     if (q) offer({ kind: "use", id: "yukle", label: q.label, x: p.x, y: p.y }, -1, 9);
   }
+  if (p.nizam?.masa && allHere()) {
+    const q = tableNow(w);
+    if (q) offer({ kind: "use", id: "masa", label: q.label, x: p.x, y: p.y }, -1, 9);
+  }
   if (p.isler?.plan && allHere()) {
     // before the place that has been talked about at the table
     const s = readyNow(w),
@@ -606,7 +611,7 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "off") return dismount(w);
   if (t.kind === "use") {
-    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : doThing(w, Number(t.id));
+    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : doThing(w, Number(t.id));
     if (said) w.toast = { text: said, tick: w.tick };
     return p.held !== null;
   }
@@ -722,7 +727,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
     ...gossipOptions(w, n),
     ...ask("about", "Biraz kendinden bahsetsene."),
     ...crewOptions(w, n),
-    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n)] : []),
+    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...besideOptions(w, n)] : []),
     ...numberOption(w, n),
   ];
   const p = w.player;
@@ -994,6 +999,13 @@ function choose(w: World, optId: string): boolean {
     c.text = said;
     c.turns++;
     c.opts = options(w, o, false);
+    return true;
+  }
+  if (optId.startsWith("yan:")) {
+    const o = w.npcs.find((x) => x.id === c.npc)!;
+    c.text = besideTalk(w, o, optId.slice(4));
+    c.turns++;
+    c.opts = [{ id: "bye", label: w.player.nizam?.yan ? "Gidelim." : "Görüşürüz." }];
     return true;
   }
   if (optId.startsWith("tayfa:") || optId.startsWith("dert:") || optId.startsWith("laf:")) {

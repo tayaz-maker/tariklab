@@ -53,6 +53,7 @@ import { caperMinute } from "./caper.ts";
 import { witnessMinute } from "./witness.ts";
 import { jailMinute } from "./jail.ts";
 import { shadeMinute } from "./shade.ts";
+import { besideTick, nizamMinute } from "./nizam.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -77,6 +78,7 @@ export function step(w: World): void {
   const still = stillAt(minuteOf(w));
   if (!still) playerTick(w);
   if (w.chase && !still) chaseTick(w);
+  if (w.player.nizam?.yan && !still) besideTick(w);
   const afoot = still ? [] : walkers(w);
   if (afoot.length) {
     const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w)),
@@ -141,6 +143,7 @@ function minute(w: World): void {
   caperMinute(w, m);
   jailMinute(w, m);
   shadeMinute(w, m);
+  nizamMinute(w, m);
   witnessMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
@@ -185,6 +188,7 @@ export function paperMinute(w: World, m: number): void {
   caperMinute(w, m);
   jailMinute(w, m);
   shadeMinute(w, m);
+  nizamMinute(w, m);
   witnessMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);

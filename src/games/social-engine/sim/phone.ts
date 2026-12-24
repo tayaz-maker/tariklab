@@ -37,6 +37,7 @@ import { stopBes } from "./nest.ts";
 import { showpiece } from "./garage.ts";
 import { lineAnswer } from "./witness.ts";
 import { sharkAnswer, taxAnswer } from "./shade.ts";
+import { tableAnswer } from "./nizam.ts";
 import { RIDE } from "../world/garage.ts";
 import { allHere } from "../core/late.ts";
 
@@ -44,7 +45,7 @@ export const PLAN = { price: 25, days: 30 };
 /** Who writes besides the neighbours. */
 export const OFFICES: Record<string, { name: string; pic: string }> = {
   gsm: { name: "Daram Cell", pic: "telefon" }, banka: { name: "Daramcık Bankası", pic: "atm" }, is: { name: "İş Kapısı", pic: "is" }, galeri: { name: "Yokuş Oto Galeri", pic: "arac" },
-  kiralik: { name: "Rasim · Kiralık Scooter", pic: "arac" }, karakol: { name: "Polis Merkezi", pic: "polis" }, usta: { name: "Selami Usta · Kaporta", pic: "arac" }, garaj: { name: "Han Garajları", pic: "kilit" }, munir: { name: "Emanetçi Münir", pic: "saat" }, sabri: { name: "Faizci Sabri", pic: "para" }, sandik: { name: "Köprü altı", pic: "kilit" }, kurs: { name: "Selvili Sürücü Kursu", pic: "arac" }, alici: { name: "0532 ··· 41 17", pic: "kisi" },
+  kiralik: { name: "Rasim · Kiralık Scooter", pic: "arac" }, karakol: { name: "Polis Merkezi", pic: "polis" }, usta: { name: "Selami Usta · Kaporta", pic: "arac" }, garaj: { name: "Han Garajları", pic: "kilit" }, munir: { name: "Emanetçi Münir", pic: "saat" }, sabri: { name: "Faizci Sabri", pic: "para" }, sandik: { name: "Köprü altı", pic: "kilit" }, keten: { name: "Keten Necmi", pic: "tayfa" }, bulut: { name: "Bulut Ferdi", pic: "tayfa" }, kurs: { name: "Selvili Sürücü Kursu", pic: "arac" }, alici: { name: "0532 ··· 41 17", pic: "kisi" },
   gazete: { name: "Daramcık Postası", pic: "haber" }, okul: { name: "Öğrenci İşleri", pic: "defter" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
   gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
   toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" }, kiraci: { name: "Kiracın", pic: "anahtar" }, memleket: { name: "Memleket", pic: "aile" },
@@ -153,6 +154,10 @@ export function answer(w: World, id: number, optId: string): string {
     if (got[2] > 0) bump(p, "sosyallik", 0.2);
     text(w, q.from, got[1], { read: true });
     return "";
+  }
+  if (q.kind === "masa") {
+    close();
+    return tableAnswer(w, q, optId);
   }
   if (q.kind === "hat" || q.kind === "faizci" || q.kind === "vergi") {
     close();

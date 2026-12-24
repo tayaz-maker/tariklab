@@ -12,7 +12,9 @@ import { GARAGE, garageAct, garageView } from "./garage.ts";
 import { houseView, order, shopOpen } from "./house.ts";
 import { WEAR, wearAct, wearView } from "./wear.ts";
 import { cornerAct, cornerView } from "./crew.ts";
+import { cornerMore, cornerMoreAct } from "./nizam.ts";
 import { minuteOf } from "../core/time.ts";
+import { allHere } from "../core/late.ts";
 import { yerAct, yerView } from "./shop.ts";
 import { childView, doWith, type Doing } from "./child.ts";
 import { clinicAct, clinicView } from "./clinic.ts";
@@ -39,7 +41,10 @@ export function serviceView(w: World, id: string): View {
   if (CAPER.has(id)) return tableView(w);
   if (SHADE.has(id)) return shadeView(w, id);
   if (GARAGE.has(id)) return withKit(w, id, garageView(w, id));
-  if (id === "kose") return cornerView(w);
+  if (id === "kose") {
+    const v = cornerView(w);
+    return allHere() ? { ...v, groups: [...v.groups, ...cornerMore(w)] } : v;
+  }
   if (id === "saglik") return clinicView(w);
   if (id === "mobilya") return houseView(w);
   if (WEAR.has(id)) return withKit(w, id, wearView(w, id));
@@ -72,7 +77,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (CAPER.has(id)) return tableAct(w, action);
   if (SHADE.has(id)) return shadeAct(w, id, action);
   if (GARAGE.has(id)) return garageAct(w, id, action);
-  if (id === "kose") return cornerAct(w, action);
+  if (id === "kose") return (allHere() ? cornerMoreAct(w, action) : null) ?? cornerAct(w, action);
   if (id === "saglik") return clinicAct(w, action);
   if (id === "mobilya") return shopOpen(minuteOf(w)) ? order(w, action.replace("esya:", "")) : "Kapalı.";
   if (WEAR.has(id)) return wearAct(w, id, action);

@@ -46,6 +46,8 @@ export function startFight(w: World, foe: { id?: string; name: string; skill: nu
   w.convo = null;
   const hp = foe.hp ?? 34 + foe.skill * 9;
   w.fight = { foe: foe.id ?? "", name: foe.name, hp, max: hp, skill: foe.skill, armed: foe.armed ?? 0, round: 0, log: [`${foe.name} karşında.${(foe.armed ?? 0) >= 2 ? " Elinde bıçak var." : foe.armed ? " Elinde sopa var." : ""}`], why, seen, guard: false, dazed: false, done: "", took: 0 };
+  const y = p.nizam?.yan;
+  if (y && y.id !== foe.id) w.fight.with = [y.id];
 }
 
 /** The moves open to the player this round. */
@@ -252,7 +254,7 @@ export function fightMinute(w: World, m: number): void {
   if (venueAt(p.x, p.y) || tileAt(Math.floor(p.x), Math.floor(p.y)) !== T.ALLEY) return;
   if (p.money < 150 || (p.done.muggedDay ?? -9) >= dayOf(m) - 2) return;
   // a known name is left alone; a watchman near by keeps the street honest
-  if (p.law.racon >= 40 || w.npcs.some((n) => (n.job?.route === "patrol" || n.job?.route === "devriye") && n.hidden === null && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 100)) return;
+  if (p.law.racon >= 40 || (p.nizam?.unvan ?? 0) >= 2 || w.npcs.some((n) => (n.job?.route === "patrol" || n.job?.route === "devriye") && n.hidden === null && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 100)) return;
   if (rnd(w) >= 0.02) return;
   p.done.muggedDay = dayOf(m);
   startFight(w, { name: "Kapüşonlu biri", skill: rint(w, 3, 5), armed: 2 }, "soygun", false);

@@ -25,6 +25,7 @@ import { chanceOf } from "./story.ts";
 import { armed, has, hold } from "./vice.ts";
 import { described } from "./wear.ts";
 import { hush, pocket } from "./shade.ts";
+import { inChair } from "./nizam.ts";
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const one = <T>(w: World, l: readonly T[]): T => l[Math.floor(rnd2(w) * l.length)];
@@ -327,7 +328,7 @@ function over(w: World, said: string, bolt = false): string {
   all.done[c.k] = day;
   all.sack = v > 0 ? { v, k: c.k, hands: c.hands } : null;
   // the rest of the night is somebody else's: nobody at home when it was thought over well
-  const heard = c.noise >= 100 ? 1 : c.noise >= 60 ? 0.75 : c.noise >= 36 ? 0.3 : c.style === "sert" ? 0.5 : 0.05,
+  const heard = (c.noise >= 100 ? 1 : c.noise >= 60 ? 0.75 : c.noise >= 36 ? 0.3 : c.style === "sert" ? 0.5 : 0.05) * (inChair(w, "sofor") ? 0.75 : 1),
     words = c.noise >= 100 ? one(w, ENDS.alarm) : !v ? one(w, ENDS.bos) : c.noise >= 36 ? one(w, ENDS.gurultu) : one(w, ENDS.sessiz);
   if (t.from === "polis") {
     record(w, "nitelikli", clamp(0.1 + c.trace * 0.07 + (3 - c.facts.length) * 0.07 + (c.noise >= 60 ? 0.12 : 0) + (v ? 0 : -0.05), 0.08, 0.85), 12 + c.noise / 6);

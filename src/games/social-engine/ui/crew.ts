@@ -4,14 +4,38 @@ import type { Hand, World } from "../core/types.ts";
 import { clockText, dateText, dayOf, minuteOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { ABLE, HUY, JOBS, canLead, colourOf, faith, fit, handOf, income, keepers, letGo, mine, putKasa, raise, rename, room, setHow, setJob, takeKasa, wages } from "../sim/crew.ts";
+import { giveUpTable, nick, seat, standing } from "../sim/nizam.ts";
 import { sender } from "../sim/phone.ts";
+import { LAKAP, ORGUT, ROLES } from "../world/nizam.ts";
 import { TURFS, rivalDef, turfDef } from "../world/turf.ts";
 import { esc } from "./esc.ts";
 
 const act = (id: string, label: string, off = "", cls = "", on?: boolean): string => `<button class="ph-act ${cls}${on ? " on" : ""}" data-ph="${esc(id)}" ${off ? "disabled" : ""} ${on === undefined ? "" : `aria-pressed="${on}"`}>${esc(label)}${off && off !== " " ? `<small>${esc(off)}</small>` : ""}</button>`;
 const bar = (v: number, cls = "", style = ""): string => `<span class="bar ${cls}" ${style ? `style="${style}"` : ""}><i style="transform:scaleX(${Math.max(0.02, Math.min(1, v / 100)).toFixed(2)})"></i></span>`;
 const holder = (who: string): string => (who === "sen" ? "Senin" : who ? rivalDef(who).name : "Sahipsiz");
-const doing = (h: Hand, m: number): string => (fit(h, m) ? `${JOBS[h.job][0]}${h.job === "bos" ? "" : ` · ${turfDef(h.turf).name}`}` : h.why === "icerde" ? "karakolda" : "evde yatıyor");
+const doing = (h: Hand, m: number): string => (fit(h, m) ? `${JOBS[h.job][0]}${h.job === "bos" ? "" : ` · ${turfDef(h.turf).name}`}` : h.why === "icerde" ? "karakolda" : h.why === "izin" ? `izinde · ${dateText(h.out, false)}` : "evde yatıyor");
+/** What they are called among themselves, and which chair is theirs. */
+const known = (w: World, id: string): string => {
+  const z = w.player.nizam,
+    l = z?.lakap[id],
+    r = Object.keys(z?.rol ?? {}).find((k) => z!.rol[k] === id);
+  return `${sender(w, id)}${l ? ` “${l}”` : ""}${r ? ` · ${ROLES[r].name}` : ""}`;
+};
+/** One's own name on that page: what it has grown to, whose table one sits at, which words are out, and with whom there is a quarrel. */
+function own(w: World): string {
+  const p = w.player,
+    z = p.nizam,
+    m = minuteOf(w),
+    s = standing(w),
+    o = z?.orgut,
+    lines: [string, string][] = [
+      ...(z?.masa ? [[`${rivalDef(z.masa.by).name} ile masa`, `${dayOf(z.masa.m) === dayOf(m) ? "bu akşam" : "yarın"} ${clockText(z.masa.m)}`] as [string, string]] : []),
+      ...Object.entries(z?.soz ?? {}).map(([r, q]): [string, string] => [`${rivalDef(r).name} · ${{ baris: "barış", ittifak: "ittifak", sinir: "sınır" }[q.k]}`, dateText(q.until, false)]),
+      ...(z?.husum ?? []).map((h): [string, string] => [h.yon === "sen" ? `${sender(w, h.who)} · hesabınız var` : `${sender(w, h.who)} · yakınları seni soruyor`, h.hot ? "kızgın" : ""]),
+      ...(z?.temiz ? [["Hasan Abi'nin perşembesi", `${z.temiz.n}/8`] as [string, string]] : []),
+    ];
+  return `${s ? `<div class="ph-name"><small>Mahallede adın</small><b>${esc(s.title)}</b>${s.hak ? `<span>${esc(s.hak)}</span><span>${esc(s.borc)}</span>` : ""}${s.next ? `<em>${esc(s.next)} · şimdi ${Math.round(p.law.racon)}</em>` : ""}</div>` : ""}${o ? `<div class="ph-name"><small>${esc(rivalDef(o.by).name)}</small><b>${esc(ORGUT.basamak[o.rung])}</b>${bar(Math.max(0, o.guven))}<span>Haftalık cuma 19:00'da. Çıkmak için köşesine git.</span></div>` : ""}${lines.length ? `<ul class="ph-log">${lines.map(([a, b]) => `<li>${esc(a)}${b ? `<time>${esc(b)}</time>` : ""}</li>`).join("")}</ul>` : ""}`;
+}
 
 export function crewPage(w: World, head: (title: string, sub?: string, back?: string) => string, face: (w: World, id: string) => string): string {
   const p = w.player,
@@ -21,16 +45,17 @@ export function crewPage(w: World, head: (title: string, sub?: string, back?: st
     could = w.npcs.filter((n) => ABLE[n.id] && !handOf(p, n.id) && (n.rel.player ?? 0) >= 25 && !c.f[`ihanet:${n.id}`]);
   return `${head(c.name || "Tayfa", c.hands.length ? `${c.hands.length}/${room(p)} kişi · haftalık ${tl(wages(p))}` : "Kimin sözü nerede geçiyor")}<div class="ph-body">
     ${raid?.told ? `<div class="ph-raid"><b>Baskın · ${raid.st === "burada" ? "şimdi" : clockText(raid.m)}</b><small>${esc(turfDef(raid.turf).name)}. ${esc(rivalDef(raid.by).crew)}, ${raid.men} kişi.</small>${act(`yol:${turfDef(raid.turf).corner.join(":")}`, "Köşeye git", "", "go")}</div>` : ""}
+    ${own(w)}
     <div class="ph-turfs">${TURFS.map((t) => {
       const s = w.turf[t.id];
       return `<button data-ph="bolge:${t.id}" class="${s.who === "sen" ? "mine" : ""}" style="--c:${colourOf(s.who) || "#8a7bb8"}"><b>${esc(t.name)}</b><small>${esc(holder(s.who))}</small>${bar(s.grip)}</button>`;
     }).join("")}</div>
     ${c.hands.length ? `<div class="ph-sum"><small>Kasa</small><b>${tl(c.kasa)}</b><span>Cuma 18:30'da haftalıklar buradan çıkar.</span></div><div class="ph-two">${act("kasa:al", "Kasayı al", c.kasa >= 1 ? "" : "boş")}${act("kasa:koy", `Kasaya ${tl(100)} koy`, p.money >= 100 ? "" : "paran yok")}</div>
-      ${c.hands.map((h) => `<button class="ph-line" data-ph="adam:${h.id}">${face(w, h.id)}<span><b>${esc(sender(w, h.id))}</b><small>${esc(doing(h, m))}</small></span><em>${esc(faith(h))}${h.borc ? `<i>${h.borc} hafta</i>` : ""}${bar(h.sadik, h.sadik < 40 ? "low" : "")}</em></button>`).join("")}`
-      : `<p class="ph-none">${canLead(p) ? "Yanında kimse yok. Ahbap olduğun biriyle konuşurken \"Benimle çalışır mısın?\" de." : `Adın henüz yetmiyor. Racon 10 ya da itibar 40 olunca mahalleden biri seni dinler. (Racon ${Math.round(p.law.racon)}, itibar ${Math.round(p.stats.itibar)})`}</p>`}
+      ${c.hands.map((h) => `<button class="ph-line" data-ph="adam:${h.id}">${face(w, h.id)}<span><b>${esc(known(w, h.id))}</b><small>${esc(doing(h, m))}</small></span><em>${esc(faith(h))}${h.borc ? `<i>${h.borc} hafta</i>` : ""}${bar(h.sadik, h.sadik < 40 ? "low" : "")}</em></button>`).join("")}`
+      : `<p class="ph-none">${p.nizam?.orgut ? "Başkasının masasında oturanın kendi adamı olmaz." : canLead(p) ? "Yanında kimse yok. Ahbap olduğun biriyle konuşurken \"Benimle çalışır mısın?\" de." : `Adın henüz yetmiyor. Racon 10 ya da itibar 40 olunca mahalleden biri seni dinler. (Racon ${Math.round(p.law.racon)}, itibar ${Math.round(p.stats.itibar)})`}</p>`}
     ${canLead(p) && c.hands.length < room(p) && could.length ? `<p class="ph-none">Sorabileceklerin: ${esc(could.slice(0, 5).map((n) => n.title).join(", "))}.</p>` : ""}
     ${c.log.length ? `<h4>Olanlar</h4><ul class="ph-log">${[...c.log].reverse().slice(0, 6).map((l) => `<li><time>${dayOf(l.m) === dayOf(m) ? "bugün" : dateText(l.m, false)}</time>${esc(l.text)}</li>`).join("")}</ul>` : ""}
-    ${c.hands.length ? `<div class="ph-two">${act("tayfaad", "Adı değiştir")}</div>` : ""}</div>`;
+    ${c.hands.length ? `<div class="ph-two">${act("tayfaad", "Adı değiştir")}${act("birak", "Masadan kalk")}</div>` : ""}</div>`;
 }
 const pips = (v: number): string => "●".repeat(v) + "○".repeat(Math.max(0, 7 - v));
 export function handPage(w: World, id: string, head: (title: string, sub?: string, back?: string) => string, face: (w: World, id: string) => string): string {
@@ -46,7 +71,9 @@ export function handPage(w: World, id: string, head: (title: string, sub?: strin
     <h4>Ne yapsın?</h4><div class="ph-four">${(Object.keys(JOBS) as Hand["job"][]).map((j) => act(`gorev:${id}:${j}`, JOBS[j][0], "", "", h.job === j)).join("")}</div>
     <p class="ph-none">${esc(JOBS[h.job][1])}</p>
     ${h.job === "bos" ? "" : `<h4>Nerede?</h4><div class="ph-four">${TURFS.map((t) => act(`yer:${id}:${t.id}`, t.name, "", "", h.turf === t.id)).join("")}</div>`}
-    <h4>Aranız</h4><div class="ph-two">${act(`zam:${id}`, `Zam yap · +${tl(20)}`)}${act(`yolla:${id}`, "Yol ver")}</div></div>`;
+    ${w.player.crew.hands.length > 1 ? `<h4>Sandalyesi</h4><div class="ph-four">${Object.keys(ROLES).map((r) => act(`rol:${id}:${r}`, ROLES[r].name, "", "", w.player.nizam?.rol[r] === id)).join("")}</div>
+    <p class="ph-none">${esc(ROLES[Object.keys(w.player.nizam?.rol ?? {}).find((k) => w.player.nizam!.rol[k] === id) ?? ""]?.not ?? "Dört sandalye, dört kişi: her birinin bir işi, her birinin bir kıskananı var.")}</p>` : ""}
+    <h4>Aranız</h4><div class="ph-two">${LAKAP[id] ? act(`lakap:${id}`, w.player.nizam?.lakap[id] ? "Lakabını değiştir" : "Lakap tak") : ""}${act(`zam:${id}`, `Zam yap · +${tl(20)}`)}${act(`yolla:${id}`, "Yol ver")}</div></div>`;
 }
 export function turfPage(w: World, id: string, head: (title: string, sub?: string, back?: string) => string): string {
   const t = turfDef(id),
@@ -79,6 +106,9 @@ export function crewPress(w: World, verb: string, a: string, b: string): string 
   if (verb === "yolla") return letGo(w, a);
   if (verb === "duzen") return setHow(w, a, b as "koru" | "harac");
   if (verb === "tayfaad") return rename(w);
+  if (verb === "rol") return seat(w, a, b);
+  if (verb === "lakap") return nick(w, a);
+  if (verb === "birak") return giveUpTable(w);
   return null;
 }
 export const crewBadge = (w: World): number => (w.player.crew.raid?.told ? 1 : 0) + w.player.crew.hands.filter((h) => h.borc > 0).length;
