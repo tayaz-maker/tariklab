@@ -23,7 +23,9 @@ import { BX, BY, WAVE, isSea, paintBlock, quayWall, sea } from "./ground.ts";
 import { bedroll, cot, sizeOf, type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
 import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
 import { type Fx, createFx } from "./fx.ts";
-import { LAMPS, SEAT, SIZE, beam, sight, turnOf } from "./wheels.ts";
+import { LAMPS, SEAT, SIZE, beam, looksOf, sight, turnOf } from "./wheels.ts";
+import { meetNow } from "../sim/garage.ts";
+import { SHOWN, STANDERS } from "../world/garage.ts";
 import { FURN, catOn, cellsOf } from "../sim/house.ts";
 import { lookAt } from "../sim/estate.ts";
 import { DEEDS, DOOR_OF } from "../world/lease.ts";
@@ -620,6 +622,13 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       const [qx, qy] = n ? f.at(n.id, n.x, n.y) : [q.x, q.y];
       traffic.push({ c: q, x: qx, y: qy, a: n ? Math.atan2(n.fy, n.fx) : q.a, who: n ? n.look : null, me: false, load: !!q.from });
     }
+    if (allHere() && !f.posed) {
+      // whoever is after the player; and the open bonnets on the quay, one night a month
+      w.chase?.units.forEach((u) => {
+        if (u.k === "ekip") traffic.push({ c: { id: -1, k: "ekip", x: u.x, y: u.y, a: u.a, v: u.v, fuel: 1, cond: 100, col: 0, how: "other", tax: 0 }, x: u.x, y: u.y, a: u.a, who: null, me: false, load: false });
+      });
+      if (meetNow(m)) SHOWN.forEach((q, i) => traffic.push({ c: { id: -10 - i, ...q, v: 0, fuel: 1, cond: 100, how: "other", tax: 0 }, x: q.x, y: q.y, a: q.a, who: null, me: false, load: false }));
+    }
     for (const q of traffic) {
       const [l2, w2] = SIZE[q.c.k],
         cos = Math.abs(Math.cos(q.a)),
@@ -701,13 +710,26 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       const vx = X(q.x),
         vy = Y(q.y),
         two = q.c.k in SEAT,
-        s = sight(q.c.k, q.c.col, q.a, q.load);
+        s = sight(q.c.k, q.c.col, q.a, q.load, looksOf(q.c.mod));
       if (!seen(vx - 170, vy - 170, 340, 340)) continue;
       const r = q.who && two ? riding(q.who, q.c.k, q.c.col, q.a, season[3] > 0.5, q.load, q.me) : null,
         shake = q.who && q.c.v < 0.2 && Math.floor(t / 90) % 2 ? 1 : 0, // an engine turning over
         paint = (): void => c.drawImage(r ? r.cv : s.all, r ? vx - HX : vx + s.ox, (r ? vy - HY : vy + s.oy) - shake);
+      if (q.c.mod?.includes("neon") && dark > 0.12) {
+        // a light of its own on the ground under it
+        const col = ["#b06bff", "#ff4fa3", "#4fe3e0"][q.c.col % 3];
+        glows.push([vx, vy + 2, two ? 26 : 40, col, dark], [vx - Math.cos(q.a) * 14, vy - Math.sin(q.a) * 10 + 2, two ? 16 : 26, col, dark * 0.8], [vx + Math.cos(q.a) * 14, vy + Math.sin(q.a) * 10 + 2, two ? 16 : 26, col, dark * 0.8]);
+      }
+      if (q.c.k === "ekip") {
+        // red, blue, red: over the roofs and on the walls
+        const beat2 = Math.floor(t / 130) % 2,
+          rx = Math.round(-Math.sin(q.a) * 5) * (beat2 ? 1 : -1),
+          col = beat2 ? "#4a7aff" : "#ff3a4a";
+        bright.push([vx - 8, vy - 22, 16, 5]);
+        glows.push([vx + rx, vy - 20, 46, col, 0.45 + dark * 0.55]);
+      }
       nodes.push({ d: q.y * CH + 2, draw: paint });
-      if (q.who && (dark > 0.22 || raining)) {
+      if ((q.who || q.c.k === "ekip") && (dark > 0.22 || raining)) {
         const [along, half, up] = LAMPS[q.c.k],
           cos = Math.cos(q.a),
           sin = Math.sin(q.a),
@@ -1235,9 +1257,14 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       bright.push([X(x) + 6, Y(y) - 24 + up, 7, 7]);
       if (dark > 0.05) glows.push([X(x) + 9, Y(y) - 20 + up, 30, lanternInk(i), dark]);
     };
-    if (day && !openRoom) extrasAt(m).forEach((q, i) => {
+    if (day && !openRoom) (allHere() && meetNow(m) ? STANDERS : extrasAt(m)).forEach((q, i) => {
       if (q.fener) carried(q.x, q.y, i);
       stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: q.fener ? "talk" : hash(i, Math.floor(t / 1700), 9) > 0.6 ? "talk" : "idle", step: Math.floor(t / 480 + i) % 2, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });
+    });
+    if (!f.posed) w.chase?.units.forEach((u, i) => {
+      if (u.k !== "yaya") return;
+      const look = (w.npcs.find((n) => n.id === (i % 2 ? "kenan" : "derya")) ?? w.npcs[0]).look;
+      stand(`memur:${i}`, look, u.x, u.y, Math.cos(u.a), Math.sin(u.a), { pose: u.v > 0.3 ? "walk" : "talk", step: u.v > 0.3 ? Math.floor(t / 85) % 4 : Math.floor(t / 300) % 2, blink: false, umb: raining, low: 0 });
     });
     for (const n of w.npcs) {
       // whoever has opened their door to the player stands in it, though they are still at home
