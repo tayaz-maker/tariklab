@@ -67,6 +67,19 @@ test("the hall holds the ten doors once each, inside its picture", () => {
   }
 });
 
+test("on a phone the doors one can see from the middle of the hall open too", () => {
+  const near = HALL_DOORS.filter(({ tall }) => tall).map(({ slug, tall }) => ({ slug, ...Object.fromEntries(Object.entries(tall).map(([side, value]) => [side, Number.parseFloat(value)])) }));
+  assert.deepEqual(near.map(({ slug }) => slug), ["fetret", "cete-savaslari", "tc-sim", "racon", "apartman", "social-engine"]);
+  // On the narrowest phone (320 px) the picture is at least 300 px wide: every reach stays wide enough for a finger's tip.
+  for (const { slug, left, top, width, height } of near) assert.ok(left >= 0 && left + width <= 100.01 && width >= 8 && top > 30 && top + height < 70, slug);
+  const strips = [...near].sort((a, b) => a.left - b.left);
+  strips.slice(1).forEach((door, i) => assert.ok(door.left >= strips[i].left + strips[i].width - 0.02, `${door.slug} and ${strips[i].slug} do not lie over each other`));
+  const upright = /@media \(max-aspect-ratio: 4\/5\) \{([\s\S]*?)\n\}/.exec(portalCss)[1];
+  assert.match(upright, /\.hall-doors button \{[^}]*left: var\(--tall-left\)/);
+  assert.match(upright, /\.hall-doors button\[data-far\] \{\s*display: none/);
+  assert.match(portal, /data-far=\{tall \? undefined : ""\}/);
+});
+
 test("home and Sources share the hall, the letters and the unchanged mark", () => {
   for (const [name, source] of [["home", portal], ["sources", credits]]) {
     assert.match(source, /\/brand\/salon-genis\.webp/, name);
