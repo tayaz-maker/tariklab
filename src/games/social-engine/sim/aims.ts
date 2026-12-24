@@ -6,7 +6,7 @@ import type { Aim, ConvoOpt, Npc, World } from "../core/types.ts";
 import { DAY, dayOf, minuteOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { dative, genitive } from "../core/suffix.ts";
-import { rint2, rnd2 } from "../core/rng.ts";
+import { hash, hashStr, rint2, rnd2 } from "../core/rng.ts";
 import { bump } from "./stats.ts";
 import { train } from "./rpg.ts";
 import { chanceOf, checkLabel, type Check } from "./story.ts";
@@ -81,6 +81,11 @@ const NEXT: Def[] = [
 const defOf = (n: Npc): Def | undefined => (n.aim?.k.startsWith("+") ? NEXT[Number(n.aim.k.slice(1))] : AIMS[n.id]);
 const named = (n: Npc, line: string): string => (n.aim?.k.startsWith("+") ? `${n.title} ${line}` : line);
 export const newAim = (w: World, id: string): Aim | undefined => (AIMS[id] ? { k: id, p: rint2(w, 4, 26), st: "yolda", since: minuteOf(w), told: 0, given: 0, spoke: 0 } : undefined);
+/** Something small to begin with, for whoever has only just come. */
+export const secondAim = (w: World, n: Npc): Aim => {
+  const h = hash(hash(w.seed, hashStr(n.id), minuteOf(w)) * 1e9, 5, 23);
+  return { k: `+${Math.floor(h * NEXT.length)}`, p: Math.floor(h * 97) % 21, st: "yolda", since: minuteOf(w), told: 0, given: 0, spoke: 0 };
+};
 /** Everybody starts with a purpose, and those who have fallen out start fallen out. */
 export function giveAims(w: World): void {
   for (const n of w.npcs) {

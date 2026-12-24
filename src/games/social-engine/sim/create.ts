@@ -1,4 +1,4 @@
-import type { Attr, Bio, Look, Npc, Stats, World } from "../core/types.ts";
+import type { Attr, Bio, Look, Npc, Player, Stats, World } from "../core/types.ts";
 import { emptyFree } from "./orders.ts";
 import { rnd, rint } from "../core/rng.ts";
 import { DAY, START_MIN, TPM, hm, nextMonthStart } from "../core/time.ts";
@@ -51,21 +51,25 @@ export function makeNpc(w: World, d: (typeof PEOPLE)[number]): Npc {
   });
 }
 
+/** Somebody with nothing yet but a name, a face, a rented room and what is in their pocket. `day`: the first of their days. */
+export function blankPlayer(name: string, look: Look, day: number): Player {
+  return {
+    name, look: { ...look }, x: 10.5, y: 5.5, fx: 0, fy: 1, mx: 0, my: 0, run: false, moving: false,
+    hunger: 38, energy: 90, money: 850, seat: null, sleepUntil: 0, met: {}, done: {}, pets: 0,
+    errand: null, jobDay: -1, jobs: 0, fish: 0, rent: { due: rentDueAfter(day), owed: 0, since: 0 },
+    bio: { age: 27, origin: "tasra", faith: "inancsiz", converted: false }, stats: { ...DEFAULT_STATS }, fin: emptyFin(),
+    inv: {}, body: emptyBody(), law: emptyLaw(), bets: [], bj: null, poker: null, held: null,
+    home: { kind: "kira", tier: 1, rent: RENT, prop: null }, props: [], love: emptyLove(), biz: null, shop: null, free: emptyFree(), rpg: emptyRpg(), story: {}, dice: {},
+    phone: emptyPhone(day * DAY + START_MIN), cars: [], on: null, licence: { st: 0, at: 0 }, house: emptyHouse(), closet: emptyCloset(look), crew: emptyCrew(), elden: emptyElden(), routine: emptyRoutine(), career: emptyCareer(), school: schoolingOf(""), service: emptyService(),
+  };
+}
 export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOOK, warm = true, start: Start = {}): World {
   const w: World = {
     v: SAVE_VERSION,
     seed,
     rng: seed >>> 0,
     tick: 0,
-    player: {
-      name, look: { ...look }, x: 10.5, y: 5.5, fx: 0, fy: 1, mx: 0, my: 0, run: false, moving: false,
-      hunger: 38, energy: 90, money: 850, seat: null, sleepUntil: 0, met: {}, done: {}, pets: 0,
-      errand: null, jobDay: -1, jobs: 0, fish: 0, rent: { due: rentDueAfter(0), owed: 0, since: 0 },
-      bio: { age: 27, origin: "tasra", faith: "inancsiz", converted: false }, stats: { ...DEFAULT_STATS }, fin: emptyFin(),
-      inv: {}, body: emptyBody(), law: emptyLaw(), bets: [], bj: null, poker: null, held: null,
-      home: { kind: "kira", tier: 1, rent: RENT, prop: null }, props: [], love: emptyLove(), biz: null, shop: null, free: emptyFree(), rpg: emptyRpg(), story: {}, dice: {},
-      phone: emptyPhone(START_MIN), cars: [], on: null, licence: { st: 0, at: 0 }, house: emptyHouse(), closet: emptyCloset(look), crew: emptyCrew(), elden: emptyElden(), routine: emptyRoutine(), career: emptyCareer(), school: schoolingOf(""), service: emptyService(),
-    },
+    player: blankPlayer(name, look, 0),
     npcs: [],
     cats: [],
     spots: {},
