@@ -17,6 +17,7 @@ import { beginPass, endPass, passMinute, passTo, passWhy, resumePass, yearWhy } 
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceView } from "../sim/services.ts";
 import { SALES, askingPrice } from "../sim/life.ts";
+import { legendOf } from "../sim/legend.ts";
 import { POSTS } from "../world/jobs.ts";
 import { LOSS, SEASON } from "../world/heir.ts";
 
@@ -220,9 +221,15 @@ test("the next one: half the good name and all of the bad blood, the rooms as th
     v.fight = null;
     v.convo = null;
   }
-  assert.ok(v.npcs.filter((n) => n.act.type === "work").length >= 0 && v.npcs.length === 49);
+  assert.equal(v.npcs.length, 49);
   assert.equal(passWhy(v), null);
   assert.ok(Number.isFinite(v.player.stats.moral) && v.player.fin.bank >= 0);
+  // the card of this life begins on the morning it began, not on the day a parent got off the ferry
+  const card = legendOf(v);
+  assert.equal(card.days, 8);
+  assert.equal(card.first, dayOf(at + 40 * DAY) + (card.first - dayOf(at + 40 * DAY)));
+  assert.ok(card.first >= 40 && card.from !== legendOf(createWorld(9, "Deniz")).from);
+  assert.ok(card.lines.some((q) => q === "Anahtarı Deniz'den aldı; kapı aynı kapıydı.") && !card.lines.some((q) => /vapur|bavul/i.test(q)), card.lines.join(" | "));
 });
 
 test("refused, sold, or more owed than owned", () => {
@@ -262,7 +269,13 @@ test("a child who is not grown yet: the years go by without anybody at the wheel
   w.over = "Bir sokak kavgasında.";
   const list = heirs(w);
   assert.deepEqual(list.map((q) => q.wait), [12, 16]);
-  const said = inherit(w, 0, "satilsin");
+  rich(w, 60);
+  w.player.props[1].let = true;
+  w.player.props[1].tenant = { id: "volkan", rent: 1900, since: 0, dep: 1900, mood: 60, owed: 0, f: {} };
+  assert.ok(shareOf(w, "kalsin").take.some((id) => id.startsWith("arac")) && !shareOf(w, "kalsin", estateOf(w), true).take.some((id) => !id.startsWith("mulk")), "an engine does not wait for twelve years");
+  const said = inherit(w, 0, "kalsin");
+  assert.equal(w.player.home.prop, "daire1");
+  assert.ok(w.player.props.length === 2 && w.player.props.every((q) => !q.tenant && !q.let) && !w.player.cars.length);
   assert.match(said, /Defne on sekizine kadar .+ yanında büyüdü/);
   assert.equal(ageOf(w), 18);
   assert.ok(dateOf(minuteOf(w)).y >= 2028);
@@ -302,6 +315,7 @@ test("the keys can be handed over while there is somebody to hand them over: dea
     w.tick += 28 * DAY * TPM;
     while (dateOf(minuteOf(w)).d !== 2 || todOf(minuteOf(w)) !== hm(8, 20)) w.tick += 10 * TPM - (w.tick % (10 * TPM));
     heirMinute(w, minuteOf(w));
+    heirMinute(w, minuteOf(w) + 10);
     if (w.player.career.at?.id === "yas") {
       heard++;
       const v = momentView(w)!;
@@ -321,6 +335,37 @@ test("the keys can be handed over while there is somebody to hand them over: dea
   momentAct(w, "0");
   const got = Math.round(f.f.tereke * 0.5);
   assert.ok(Math.abs(w.player.fin.bank - had - (got - taxOn(got))) < 1);
+});
+
+test("whoever stands behind a counter every morning hears of it as well, as soon as there is a hand free for the telephone", () => {
+  const w = life(23, 50),
+    p = w.player,
+    mum = p.family!.kin.find((k) => k.id === "anne")!;
+  mum.age = 99;
+  for (const k of p.family!.kin) if (k.id === "baba") k.alive = false;
+  while (dateOf(minuteOf(w)).d !== 2 || todOf(minuteOf(w)) !== hm(8, 20)) w.tick += TPM;
+  p.held = "is";
+  let tries = 0;
+  while (mum.alive) {
+    heirMinute(w, minuteOf(w));
+    if (!mum.alive) break;
+    assert.ok(tries++ < 200);
+    do w.tick += 10 * TPM; while (dateOf(minuteOf(w)).d !== 2 || todOf(minuteOf(w)) !== hm(8, 20));
+  }
+  assert.equal(p.career.at, null, "not in the middle of a day's work");
+  for (let i = 0; i < 60; i++) {
+    w.tick += 10 * TPM;
+    heirMinute(w, minuteOf(w));
+  }
+  assert.equal(p.career.at, null);
+  p.held = null;
+  while (todOf(minuteOf(w)) !== hm(19)) w.tick += 10 * TPM;
+  heirMinute(w, minuteOf(w));
+  assert.match((p.career.at as { what: string } | null)?.what ?? "", /^yas:anne:/);
+  assert.match(momentView(w)!.text, /./);
+  momentAct(w, "1");
+  heirMinute(w, minuteOf(w) + 10);
+  assert.equal(p.career.at, null, "once");
 });
 
 test("a funeral in the home town: three days away, and nothing funny is said off the coach", () => {

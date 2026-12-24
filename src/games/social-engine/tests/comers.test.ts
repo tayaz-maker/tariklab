@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
-import { DAY, TPM, dateOf, hm, minuteOf } from "../core/time.ts";
+import { DAY, TPM, dateOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { PEOPLE, WOMEN } from "../world/people.ts";
 import { COMING, FAREWELL, FIRST, LAST, LEAVING, NEWS, WED, WHY, WIDOW, type Said } from "../world/comers.ts";
 import { createWorld } from "../sim/create.ts";
@@ -173,6 +173,21 @@ test("a morning in the street: it is said, asked about, and a fortnight later th
   assert.equal(y.who.name, by(w, "halil").name.split(" ")[0]);
   momentAct(w, y.ways[0].id);
   assert.ok(p.met.halil && (by(w, "halil").rel.player ?? 0) > 5);
+});
+
+test("whoever is behind a counter every morning is told of an evening", () => {
+  const w = street(11),
+    p = w.player;
+  w.folk!.plan = [{ m: minuteOf(w), k: "veda", a: "halil" }];
+  const old = by(w, "halil").name;
+  while (todOf(minuteOf(w)) !== hm(10, 10)) w.tick += TPM;
+  p.held = "is";
+  comersMinute(w, minuteOf(w));
+  assert.ok(!p.career.at && by(w, "halil").name === old);
+  p.held = null;
+  while (todOf(minuteOf(w)) !== hm(20, 40)) w.tick += TPM;
+  comersMinute(w, minuteOf(w));
+  assert.ok(p.career.at && by(w, "halil").name !== old);
 });
 
 test("two of them sign one book, and one of one's own two glasses is not drunk", () => {

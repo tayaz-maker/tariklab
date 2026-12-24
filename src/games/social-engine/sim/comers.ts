@@ -222,7 +222,8 @@ export function yearsGoBy(w: World, to: number): void {
   delete f.now;
 }
 export function comersMinute(w: World, m: number): void {
-  if (todOf(m) !== hm(10, 10)) return;
+  // of a morning; or of an evening, for whoever stands behind a counter every morning there is
+  if (todOf(m) !== hm(10, 10) && todOf(m) !== hm(20, 40)) return;
   const { y } = dateOf(m);
   let f = w.folk;
   if (!f) {

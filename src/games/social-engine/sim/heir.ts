@@ -56,6 +56,7 @@ export function heirMinute(w: World, m: number): void {
     c = p.care,
     tod = todOf(m);
   if (tod === hm(8, 20) && dateOf(m).d === 2) kinMonth(w, m);
+  if (p.family?.f.haber !== undefined && tod >= hm(7) && tod < hm(22, 30) && tod % 10 === 0 && !busy(w)) return news(w, m);
   if (!c) return;
   if (tod === hm(5, 50)) {
     const age = (m - born(w)) / YEAR;
@@ -85,28 +86,36 @@ function close(w: World, m: number): void {
 /** What the house there would fetch, by whose it was: a small town's prices. */
 const HOME: Record<string, number> = { memur: 96000, esnaf: 118000, ciftci: 84000, isci: 66000, dagilmis: 48000 };
 function kinMonth(w: World, m: number): void {
-  const p = w.player,
-    f = p.family;
-  if (!f || busy(w)) return;
+  const f = w.player.family;
+  if (!f) return;
   for (const id of ["anne", "baba"] as const) {
     const k = f.kin.find((q) => q.id === id)!,
       age = ageNow(w, k) + (55 - k.sag) / 9;
-    if (!k.alive || hash(hash(w.seed, dayOf(m), hashStr(id + k.name)) * 1e9, 3, 7) >= oddsOf(Math.max(ageNow(w, k) >= 74 ? 74 : 0, age)) / 12) continue;
+    if (!k.alive || ageNow(w, k) < 74 || hash(hash(w.seed, dayOf(m), hashStr(id + k.name)) * 1e9, 3, 7) >= oddsOf(Math.max(74, age)) / 12) continue;
     k.alive = false;
-    f.f[`yas:${id}`] = dayOf(m);
+    f.f[`yas:${id}`] = f.f.haber = dayOf(m);
+    f.f.kim = id === "anne" ? 1 : 2;
     const last = w.nesil?.at(-1);
     if (last && !last.died && last.name === k.name) last.died = m;
     if (f.f.hasta) delete f.f.hasta;
     if (f.visit) f.visit = null;
-    p.career.at = { k: "aile", id: "yas", m, what: `yas:${id}:${of(w, LOSS[id], 5).id}` };
     return;
   }
   // a month after the second of them, somebody asks about the house
   const gone = Math.max(f.f["yas:anne"] ?? 0, f.f["yas:baba"] ?? 0);
   if (gone && !f.f.ev && dayOf(m) - gone >= 25 && !f.kin.some((q) => q.alive && q.id !== "kardes")) {
     f.f.ev = dayOf(m);
-    p.career.at = { k: "aile", id: "yas", m, what: "yas:ev:evde" };
+    f.f.haber = dayOf(m);
+    f.f.kim = 3;
   }
+}
+/** The telephone, as soon as there is a hand free to answer it. */
+function news(w: World, m: number): void {
+  const f = w.player.family!,
+    id = (["anne", "baba"] as const)[f.f.kim - 1];
+  delete f.f.haber;
+  delete f.f.kim;
+  w.player.career.at = { k: "aile", id: "yas", m, what: id ? `yas:${id}:${of(w, LOSS[id], 5).id}` : "yas:ev:evde" };
 }
 const homePrice = (w: World, f: Family): number => f.f.tereke !== undefined ? Math.max(0, f.f.tereke) : Math.round(((HOME[f.ev] ?? 70000) * (0.8 + hash(w.seed, hashStr(f.town), 7211) * 0.4) * w.eco.emlak) / 1000) * 1000;
 const sibling = (f: Family | null | undefined): Kin | undefined => f?.kin.find((q) => q.id === "kardes" && q.alive);
@@ -219,8 +228,9 @@ export function giftTax(share: number): number {
 /** Taken as it stands, sold and shared, refused; or handed over by whoever still could. */
 export type Way3 = "kalsin" | "satilsin" | "ret" | "devir";
 export type Share = { part: number; share: number; tax: number; take: string[]; cash: number };
-/** What one child has of it: which things, how much in lira. Whatever does not fit into the share is sold and divided. */
-export function shareOf(w: World, how: Way3, e = estateOf(w)): Share {
+/** What one child has of it: which things, how much in lira. Whatever does not fit into the share is sold and divided. For somebody who is
+ *  not grown yet only walls are kept: a shutter or an engine does not wait for years. */
+export function shareOf(w: World, how: Way3, e = estateOf(w), young = false): Share {
   const part = (e.mate ? 0.75 : 1) / Math.max(1, e.kids),
     share = r2(e.net * part),
     tax = share > 0 ? (how === "devir" ? giftTax : taxOn)(share) : 0,
@@ -229,7 +239,7 @@ export function shareOf(w: World, how: Way3, e = estateOf(w)): Share {
   let left = r2(share - tax);
   if (how === "kalsin" || how === "devir") {
     const home = w.player.home.prop ? `mulk:${w.player.home.prop}` : "";
-    for (const q of [...e.goods].filter((x) => /^(mulk|arac|dukkan)/.test(x.id)).sort((a, b) => Number(b.id === home) - Number(a.id === home) || b.v - a.v)) if (q.v <= left) {
+    for (const q of [...e.goods].filter((x) => (young ? /^mulk/ : /^(mulk|arac|dukkan)/).test(x.id)).sort((a, b) => Number(b.id === home) - Number(a.id === home) || b.v - a.v)) if (q.v <= left) {
       take.push(q.id);
       left = r2(left - q.v);
     }
@@ -272,7 +282,7 @@ export function inherit(w: World, i: number, how: Way3): string {
     m0 = minuteOf(w),
     k = kidsOf(w)[i],
     e = estateOf(w),
-    s = shareOf(w, how, e),
+    s = shareOf(w, how, e, kidAge(k, m0) < 18),
     other = otherOf(w, k),
     alive = how === "devir",
     short = Math.max(0, 18 * YEAR - (m0 - k.born)),
@@ -310,11 +320,11 @@ export function inherit(w: World, i: number, how: Way3): string {
   if (s.cash < 0 && how !== "ret") p.fin.icra = { debt: -s.cash, since: to, stage: 1 };
   // things that are taken as they stand
   const has = (id: string): boolean => s.take.includes(id);
-  p.props = old.props.filter((x) => has(`mulk:${x.id}`)).map((x): Property => structuredClone(x));
+  p.props = old.props.filter((x) => has(`mulk:${x.id}`)).map((x): Property => ({ ...structuredClone(x), ...(short ? { let: false, tenant: null, ask: undefined, offers: [], work: null } : {}) }));
   p.cars = old.cars.filter((c) => c.how === "own" && has(`arac:${c.id}`)).map((c) => structuredClone(c));
-  if (has("dukkan") && old.shop) p.shop = { ...structuredClone(old.shop), tab: 0, owe: 0 };
+  if (has("dukkan") && old.shop) p.shop = { ...structuredClone(old.shop), tab: 0, owe: 0, last: day }; // forty days with a paper on the glass: nobody holds it against them
   // the same rooms, with what is in them, unless they were given up
-  const stays = how !== "ret" && (old.home.kind === "kira" || p.props.some((x) => x.id === old.home.prop));
+  const stays = how !== "ret" && ((old.home.kind === "kira" && !short) || p.props.some((x) => x.id === old.home.prop));
   if (stays) {
     p.home = { ...old.home };
     p.house = { ...structuredClone(old.house), folk: undefined, yan: undefined, el: undefined, laf: undefined, sokak: undefined, guest: null, doing: null, orders: [], call: undefined };

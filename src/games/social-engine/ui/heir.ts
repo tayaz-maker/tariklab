@@ -44,14 +44,14 @@ export function tablePage(w: World): string {
   const e = estateOf(w),
     q = heirs(w).find((x) => x.i === desk.i)!,
     way = (how: Way3, label: string): string => {
-      const s = shareOf(w, how, e),
+      const s = shareOf(w, how, e, q.wait > 0),
         things = s.take.map((id) => e.goods.find((g) => g.id === id)!.what),
         what = how === "ret" ? "Ne mal, ne borç. Kiralık bir oda, cebindeki para, bir albüm." : s.cash < 0 ? `${tl(-s.cash)} borç sana geçer, icrada.` : `${things.length ? `${things.slice(0, 3).join(", ")}${things.length > 3 ? ` ve ${things.length - 3} şey daha` : ""}${s.cash > 0 ? ", " : ""}` : ""}${s.cash > 0 || !things.length ? `${tl(s.cash)} para` : ""}`;
       return `<button data-heir="al:${how}"${(how === "devir" || how === (e.net > 0 ? "kalsin" : "ret")) ? ` class="primary"` : ""}><span><b>${label}</b><small>${esc(what)}</small></span></button>`;
     },
     hand = !w.over,
     s = shareOf(w, hand ? "devir" : "satilsin", e),
-    fixed = e.goods.some((g) => /^(mulk|arac|dukkan)/.test(g.id));
+    fixed = e.goods.some((g) => (q.wait > 0 ? /^mulk/ : /^(mulk|arac|dukkan)/).test(g.id));
   return `<div class="sheet card intro son"><p class="eyebrow">${hand ? "Anahtar" : "Miras"}</p><h2>${esc(q.name)}</h2><p>${esc(hand ? handText(w, q.i) : TABLE)}</p>
     ${rows([
       ...e.goods.map((g) => row(g.what, tl(g.v))), ...e.debts.map((g) => row(g.what, `−${tl(g.v)}`, "eksi")), row(e.net >= 0 ? "Kalan" : "Borç maldan çok", tl(Math.abs(e.net)), "toplam"),
