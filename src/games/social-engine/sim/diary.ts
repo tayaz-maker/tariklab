@@ -117,7 +117,12 @@ export function tell(w: World, pass: Pass): string[] {
   if (health <= -10) out.push("Bedenin bu tempoyu sevmedi; sağlığın geriledi.");
   else if (mood <= -12) out.push(pick(6, ["Ama içindeki ışık biraz kısıldı; moralin düştü.", "Günler geçti geçmesine de keyfin kaçtı."]));
   else if (mood >= 12) out.push(pick(7, ["Moralin yerine geldi.", "Aynaya bakınca biraz daha az yabancı biri gördün."]));
-  if (pass.paper?.on) out.push(...yearSaid(w, pass));
+  if (pass.paper?.on) {
+    // what the year itself had to say comes before how many numbers were taken: the lesser lines make room
+    const own = yearSaid(w, pass);
+    out.splice(Math.max(2, 8 - own.length));
+    out.push(...own);
+  }
   // ---- the street
   const dull = /tuttu\.$|vapuru|Seviye \d|: [^ ]+ \d+ oldu|yağmur|kar (başladı|dindi)|pazarı (kuruldu|toplanıyor)|kedilere mama|yine ortalarda|ulaştırdı|kürüyor|Kira günü|Ayın biri/i,
     own = pass.news.filter((q) => q.text.includes(p.name) && !dull.test(q.text)),
