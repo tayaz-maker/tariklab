@@ -34,7 +34,7 @@ test("portal shelves stay balanced: none a catch-all", () => {
   assert.ok(Math.min(...sizes) >= 4, `every shelf has at least 4 games (${sizes})`);
   assert.ok(Math.max(...sizes) <= 7, `no shelf holds more than 7 games (${sizes})`);
   const live = new Set(GAMES.filter((game) => game.status === "live").map((game) => game.slug));
-  assert.deepEqual(GAME_CATEGORIES.map((category) => category.slugs.filter((slug) => live.has(slug)).length), [5, 5, 0, 0], "five books on each shelf that is shown: they stand under the lamps, and none is alone in its row");
+  assert.deepEqual(GAME_CATEGORIES.map((category) => category.slugs.filter((slug) => live.has(slug)).length), [5, 5], "five books on each shelf: they stand under the lamps, and none is alone in its row");
   assert.ok(Math.max(...sizes) < 9, "the old 9-game strategy pile-up is gone");
 });
 
