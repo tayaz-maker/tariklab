@@ -409,7 +409,7 @@ export type Career = {
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
    *  (sim/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "nizam" | "huy" | "un"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "nizam" | "huy" | "un" | "mah"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -567,6 +567,8 @@ export type Player = {
   care?: Care;
   bills?: Bills;
   cal?: Cal;
+  /** Whoever else is at home, on a chair of one's own, on the shelf (sim/quarter.ts). */
+  mah?: Quarter;
   /** Who looks, what is known, what comes back (sim/fame.ts). */
   un?: Fame;
   /** Money that cannot be shown, and those who do not ask (sim/shade.ts). */
@@ -992,6 +994,25 @@ export type Fame = {
   posta: { n: number; m: number; abone?: boolean; al: number; ben: { id: string; m: number; kim?: string; n?: number; yan?: 1 } | null; tashih?: string; ilan?: string; kose: number; oku: number };
   yan: { id: string; m: number }[]; had: Record<string, number>;
   next: number; f: Record<string, number>;
+};
+/** The life of the quarter (sim/pet.ts, club.ts, vote.ts, shelf.ts, party.ts, wave.ts). `okus`: on which days each street cat was stroked; `kedi`: the one
+ *  that came home: since when, how old in days it was, how fond of one, how it is, how hungry, how full the box, meals left and of which sort, when it was
+ *  last played with and at the vet's, what it has got up to, when next, and since when somebody else looks after it; `kulup`: rooms one belongs to: how often
+ *  one was there, how often missed, the bond, the last time, evenings had, whether one leads it; `kur`: the one opened by oneself; `secim`: the vote of a year,
+ *  how far it is, who one stands beside (or oneself), what was promised, votes in a hundred; `muhur`: the seal and what is owed for it; `rozet`, `parca`: the
+ *  shelf; `harita`: scraps of the old map found; `kiyi`: the last walk along the shore; `parti`: an evening agreed on; `tarz`: the contest; `hal`: what was said
+ *  without a word, to whom and when. */
+export type Quarter = {
+  okus: Record<string, number[]>;
+  kedi: { id: string; m: number; yas: number; sev: number; iyi: number; ac: number; kum: number; mama: number; tur: string; oyun: number; asi: number; had: Record<string, number>; next: number; emanet?: number } | null;
+  kulup: Record<string, { m: number; n: number; kaci: number; bag: number; son: number; had: string[]; basi?: 1 }>;
+  kur: { id: string; m: number; uye: string[]; n: number; bag: number; son: number; had: string[] } | null;
+  secim: { y: number; st: 1 | 2 | 3; ben: string; soz: string[]; oy: number; rakip: string; had: string[]; next: number; kazanan?: string } | null;
+  muhur: { m: number; until: number; oy: number; soz: { id: string; due: number; emek: number; odendi?: 1; st: 0 | 1 | 2 }[]; next: number; had: string[]; hesap?: 1 } | null;
+  rozet: Record<string, number>; parca: Record<string, number>; harita: number; kiyi: number;
+  parti: { m: number; sofra: string; muzik: string; kim: string[]; k: number; had: string[]; ses: number; on?: 1; next: number } | null;
+  tarz: { m: number; tema: string; kat?: 1 } | null;
+  hal: Record<string, number>; next: number; f: Record<string, number>;
 };
 /** What lies in the biscuit tin; how much of a week goes through the shop's till that nobody has bought, what has gone through it by day, and when
  *  somebody comes to ask; what has been taken out of the tin and changed this week; what stands with Emanetçi Münir; what is owed to Sabri; and
