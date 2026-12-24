@@ -16,7 +16,7 @@ import { agenda } from "../sim/agenda.ts";
 import { askFor, putUp } from "../sim/trade.ts";
 import { hold } from "../sim/vice.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { KAYIS, KAYISLAR, SAATLER, SAYFALAR, arar, calinir, evdenGider, icti, kademeOf, olc, saatAct, saatMinute, saatOf, sessiz, takili, type Kol } from "../sim/saat.ts";
+import { KAYIS, KAYISLAR, SAATLER, SAYFALAR, arar, calinir, evdenGider, icti, kademeOf, iyiGelir, olc, saatAct, saatMinute, saatOf, sessiz, takili, type Kol } from "../sim/saat.ts";
 import { kol, kolDugme, kolPage, kolPress } from "../ui/saat.ts";
 import { VENUES, homeOfTier } from "../world/map.ts";
 import { GOODS } from "../world/goods.ts";
@@ -128,8 +128,35 @@ test("a pulse follows what one does: lying, sitting, walking, running, being cha
   assert.ok(with_(() => (p.body.flu = minuteOf(w) + DAY), reset) > rest + 8 && olc(w).ates < 37, "a fever, while it lasts");
   const lying = with_(() => (p.sleepUntil = minuteOf(w) + 300), () => (p.sleepUntil = 0));
   assert.ok(lying < rest - 5, `asleep ${lying}`);
+  // and it says what it is that drives it, by name, the strongest first; at rest it is nothing in particular
+  const why = (f: () => void, undo: () => void): string[] => {
+    f();
+    const v = olc(w).neden;
+    undo();
+    return v;
+  };
+  assert.deepEqual(olc(w).neden, []);
+  assert.deepEqual(why(() => (p.body.high.kokain = 60), reset).slice(0, 1), ["kokain"]);
+  assert.deepEqual(why(() => (p.body.high.sigara = 60), reset), ["sigara"]);
+  assert.ok(why(() => (p.body.alkol = 70), reset).includes("içki"));
+  assert.ok(why(() => { p.body.dep.eroin = 80; p.body.last.eroin = 0; }, reset).includes("yoksunluk"));
+  assert.deepEqual(why(() => { w.chase = { units: [] } as never; p.body.alkol = 90; p.hunger = 90; }, () => { w.chase = null; p.hunger = 10; reset(); }), ["korku", "içki"]);
+  // what would do one good, the most pressing thing first
+  const good = (f: () => void, undo: () => void): string => {
+    f();
+    const v = iyiGelir(w, olc(w));
+    undo();
+    return v;
+  };
+  const energy = p.energy,
+    hunger = p.hunger;
+  assert.equal(iyiGelir(w, olc(w)), "");
+  assert.match(good(() => (p.energy = 8), () => (p.energy = energy)), /uyku/);
+  assert.match(good(() => { p.energy = 8; p.hunger = 90; }, () => { p.energy = energy; p.hunger = hunger; }), /tabak/);
+  assert.match(good(() => (p.body.flu = minuteOf(w) + DAY), reset), /çorba/);
   saatAct(w, "nefes");
   assert.ok(at() < rest - 5, `breathing slowly ${at()}`);
+  assert.ok(olc(w).neden.includes("nefesin"));
   // and a body that is older, heavier, smokes and never moves beats faster at rest than one that runs
   const a = life(),
     b = life();

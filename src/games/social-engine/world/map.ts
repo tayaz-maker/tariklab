@@ -476,8 +476,8 @@ for (const [k, x, y] of [["cicekci", 40, 14], ["cesme", 10, 23], ["havuz", 52, 2
 prop("tree", 51, 23, 31);
 bench("ba1", 53, 23, "y");
 prop("tree", 110, 22, 33);
-tableSet("ta1", "teaOut", "ttable", 108, 22, "x");
-tableSet("ta2", "teaOut", "ttable", 113, 22, "x");
+tableSet("ta1", "aga", "ttable", 108, 22, "x"); // a kind of their own: whoever says "at the tea house" means the other one
+tableSet("ta2", "aga", "ttable", 113, 22, "x");
 spot("fish16", "fish", 98.7, 32.5, 0, 1);
 spot("fish17", "fish", 99.4, 32.5, 0, 1);
 

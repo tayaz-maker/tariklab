@@ -140,6 +140,17 @@ export const LIVES = {
     for (const n of w.npcs.slice(0, 20)) Object.assign(n, { gen: 3, name: "Abdurrahman Rüzgâroğlu", kin: "yeğeni", age: 98 });
     // a hundred years old, with everything a body can have and none of it looked after
     p.care = { ills: ["nefes", "tansiyon", "kalp", "seker"].map((k) => ({ k, st: 3, known: true, pill: false, since: 0, seen: m - 200 * 1440 })), teeth: 1, talk: { n: 7, next: m + 9000, miss: 2 }, floor: 24, check: m, next: 1e9, legs: 0.6, night: 60, f: { muayene: Math.floor(m / 1440), koltuk: Math.floor(m / 1440) } };
+    // a watch that has seen all of it, four things the body says at once, and four names in an envelope
+    p.saat = {
+      k: "usta", kayis: "limon", yer: "bilek", sarj: 100, gece: true, d: Math.floor(m / 1440), hi: 219, adim: 123456, kal: 9876, aktif: 1439, uyku: [1439, 0, 59, 600, 601, 1, 720], gecen: 0, efor: 1, su: 0, nefes: 9999, x: p.x, y: p.y,
+      ant: { m: m - 1439, adim: 0, sum: 1e6, n: 1439, zon: 1439 }, log: Array.from({ length: 30 }, (_, i) => ({ m: m - i * 60, text: `Ritim düzensiz görünüyor. Doktora görün. ${long(1)}` })), cekmece: ["bant", "kosu", "usta", "bant"], f: {},
+    };
+    p.omur = {
+      kilo: 58.8, a: { s: 1, i: 1, u: 1, y: 1, m: 1, h: 0, c: 1, d: 1 }, f: { koru: 1e9 }, ihmal: ["kalp", "tefeci", "soba", "kanser", "felc", "kask"].map((k, i) => ({ k, m: m - i * 9000 })),
+      acik: [["kanser", "tedavi"], ["kalp", "isaret"], ["tefeci", "isaret"], ["felc", "gec"]].map(([k, adim], i) => ({ k, m0: m - 90000, at: m + 90000 + i, n: 1, left: 0.4, adim })),
+    };
+    p.bulas = ["belso", "klamidya", "frengi", "ucuk"].map((k) => ({ k, gun: Math.floor(m / 1440) - 200, bas: 0, ad: 1, es: m - 9000 }));
+    p.done.tahlil = m - 90;
     p.fish = 8;
     p.coal = 750;
     p.rent.owed = 123456.78;
@@ -185,6 +196,9 @@ export const LIVES = {
     p.rpg.traits = [];
     p.story = {};
     delete p.care;
+    delete p.omur;
+    delete p.bulas;
+    p.saat = { k: "", kayis: "siyah", yer: "ev", sarj: 0, gece: false, d: 0, hi: 0, adim: 0, kal: 0, aktif: 0, uyku: [], gecen: 0, efor: 0, su: 0, nefes: 0, x: 0, y: 0, log: [], cekmece: [], f: {} };
     w.feed = [];
     for (const n of w.npcs) n.rel.player = 0;
   },
@@ -215,6 +229,8 @@ export const LIVES = {
     p.fish = 1;
     p.coal = 1;
     p.care = { ills: [{ k: "diz", st: 0.1, known: true, pill: true, since: 0, seen: m }], teeth: 60, talk: null, floor: 1, check: 0, next: 1e9, f: {} };
+    p.saat = { k: "bant", kayis: "siyah", yer: "bilek", sarj: 1, gece: false, d: Math.floor(m / 1440), hi: 1, adim: 1, kal: 1, aktif: 1, uyku: [1], gecen: 0, efor: 0, su: 1, nefes: m, x: p.x, y: p.y, log: [{ m, text: "1" }], cekmece: ["bant"], f: {} };
+    p.bulas = [{ k: "ucuk", gun: Math.floor(m / 1440), bas: 1, ad: 1 }];
     p.rent.owed = 1;
     w.feed = [{ m, text: "Vapur yanaştı." }];
   },
@@ -341,6 +357,32 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
       await again();
       await se(([v, a]) => window.__se.phone(v, a), [verb, arg]);
       await look(`telephone: ${verb} ${arg}`, `phone-${verb}-${arg}`);
+    }
+    // the watch, page by page
+    await again();
+    await se(() => window.__se.open("kol"));
+    for (const leaf of await se(() => [...document.querySelectorAll('#panel [data-kol^="sayfa:"]')].map((b) => b.dataset.kol))) {
+      await again();
+      await page.locator(`#panel [data-kol="${leaf}"]`).tap();
+      await look(`the watch: ${leaf.slice(6)}`, `saat-${leaf.slice(6)}`);
+    }
+    await look("the watch as it is", "saat");
+    await page.keyboard.press("Escape");
+    // a word about one's own life, the last chance there is, and a closed envelope, with everything else as it is
+    for (const [id, what, step] of [["tefeci", "isaret", 1], ["kalp", "isaret", 0], ["kask", "an", 0], ["kanser", "zarf", 0], ["kanser", "tedavi", 0]]) {
+      await again();
+      await se(([id, what, step]) => {
+        const p = window.__se.world().player,
+          m = window.__se.minute();
+        p.omur ??= { kilo: 24, a: { s: 0, i: 0, u: 0, y: 0, m: 0, h: 0.5, c: 0, d: 0 }, f: {}, ihmal: [], acik: [] };
+        p.omur.f.koru = 1e9;
+        p.omur.acik = [{ k: id, m0: m, at: m, n: step, left: 1, adim: what }];
+        p.career.at = { k: "can", id, m, what, step };
+        window.__se.open("mesai");
+      }, [id, what, step]);
+      await look(`one's own life: ${id}, ${what}`, `can-${id}-${what}`);
+      await se(() => (window.__se.world().player.career.at = null));
+      await page.keyboard.press("Escape");
     }
     // the bank past its first page
     for (const leaf of ["fatura", "kart", "birikim", "mangir"]) {

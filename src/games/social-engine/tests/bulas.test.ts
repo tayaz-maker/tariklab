@@ -9,7 +9,7 @@ import { step } from "../sim/engine.ts";
 import { bulasMinute, gece, kap, sonucVar, tasir } from "../sim/bulas.ts";
 import { clinicAct, clinicView, errandThere, newCare } from "../sim/clinic.ts";
 import { nightAct, nightView } from "../sim/night.ts";
-import { semtAct } from "../sim/semt.ts";
+import { semtAct, semtView } from "../sim/semt.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { BULAS, SOZ, type Bulas } from "../world/bulas.ts";
@@ -226,6 +226,22 @@ test("the nights that can bring one: the back room, the house with a rule, the c
   assert.match(semtAct(w, "amhane", "gece"), /Geceyi orada geçirdin|Kapı kırıldı/);
   assert.ok(had - p.money - p.fin.bank >= 403, "the night, and one of those");
   assert.equal(p.inv.kondom, undefined);
+  // the same rules by whichever way one comes to that door: one of those always, and the doctor before anything
+  const other = life(17, "e", 63, hm(23)),
+    o = other.player,
+    bank = o.money;
+  delete o.inv.kondom;
+  nightAct(other, "gece", "gece:daire", 0);
+  assert.ok(bank - o.money >= 403 || o.held === "nezaret", `${bank - o.money}`);
+  for (const [q, off] of [[{ sus: 99 }, true], [{ ad: 1 }, true], [{ ad: 1, ted: minuteOf(w) - 2 * DAY }, true], [{ ad: 1, ted: minuteOf(w) - 9 * DAY }, false], [{}, false]] as [object, boolean][]) {
+    const v = life(18, "e", 63, hm(23));
+    v.player.bulas = [{ k: "ucuk", gun: 20, bas: 0, ...q }];
+    const act = semtView(v, "amhane").groups[0].actions[0],
+      had = v.player.money;
+    assert.equal(/Önce doktor/.test(act.off ?? ""), off, JSON.stringify(q));
+    assert.equal(/Önce doktor/.test(nightAct(v, "gece", "gece:daire", 0)), off, JSON.stringify(q));
+    if (off) assert.equal(v.player.money, had, "nobody pays for being sent to a doctor");
+  }
   let bare = 0,
     kept = 0;
   for (let seed = 1; seed <= 700; seed++) {

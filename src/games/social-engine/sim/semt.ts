@@ -12,7 +12,7 @@ import { areaName, isSheltered } from "../world/map.ts";
 import type { Action, View } from "./finance.ts";
 import { ageOf } from "./career.ts";
 import { fromPurse } from "./estate.ts";
-import { gece } from "./bulas.ts";
+import { gece, onceDoktor } from "./bulas.ts";
 import { NIGHTS, nightAct } from "./night.ts";
 import { strayed } from "./life.ts";
 import { icti } from "./saat.ts";
@@ -72,7 +72,7 @@ export function semtView(w: World, id: string): View {
   if (id === "amhane") {
     const n = NIGHTS.daire;
     return out([
-      { title: "İçeri", note: `Burada kural bellidir: kondomsuz olmaz. Yanında yoksa hesaba yazarlar. Kapı kapanır; gerisi anlatılmaz.`, actions: [{ id: "gece", label: `Geceyi burada geçir · ${tl(n.price + (has(p, "kondom") ? 0 : UCRET.kondom))}`, ...(p.money < n.price + UCRET.kondom ? { off: "cebinde yok" } : {}) }] },
+      { title: "İçeri", note: `Burada kural bellidir: kondomsuz olmaz. Yanında yoksa hesaba yazarlar. Kapı kapanır; gerisi anlatılmaz.`, actions: [{ id: "gece", label: `Geceyi burada geçir · ${tl(n.price + (has(p, "kondom") ? 0 : UCRET.kondom))}`, ...(onceDoktor(w) ? { off: "\"Önce doktor,\" dedi Nermin Hanım" } : p.money < n.price + UCRET.kondom ? { off: "cebinde yok" } : {}) }] },
       { title: "Salon", actions: [{ id: "kahve", label: `Nermin Hanım'la bir kahve · ${tl(UCRET.kahve)}`, ...(p.done.amKahve === night(m) ? { off: "içtiniz" } : can(UCRET.kahve)) }] },
     ]);
   }
@@ -197,10 +197,6 @@ export function semtAct(w: World, id: string, action: string): string {
       bump(p, "moral", 3);
       unwind(p, day);
       return say("salon");
-    }
-    if (!has(p, "kondom")) {
-      if (!fromPurse(w, UCRET.kondom, "eğlence")) return "Yetmiyor.";
-      p.inv.kondom = 1;
     }
     return nightAct(w, "gece", "gece:daire", 0);
   }

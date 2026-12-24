@@ -471,7 +471,7 @@ function evict(w: World, m: number): void {
 // ---- what the player can do right now ---------------------------------------------------
 export type Target = { kind: "npc" | "zil" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap" | "aile"; id: string; label: string; x: number; y: number };
 
-const SEATS = new Set(["bench", "teaOut", "teaIn", "lok", "home"]);
+const SEATS = new Set(["bench", "teaOut", "teaIn", "aga", "lok", "home"]);
 
 export function findTarget(w: World): Target | null {
   const p = w.player;

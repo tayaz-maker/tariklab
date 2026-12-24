@@ -104,6 +104,9 @@ const DRAW: Record<string, (g: Pix) => void> = {
     // two shoes, one ahead of the other
     g.r(3, 7, 4, 5, C.cyan).r(3, 7, 4, 1, lt(C.cyan)).r(3, 13, 4, 2, dk(C.cyan)).r(9, 1, 4, 5, C.gold).r(9, 1, 4, 1, lt(C.gold)).r(9, 7, 4, 2, dk(C.gold));
   },
+  damla: (g) => {
+    g.rows(3, 1, ["....c.....", "....cc....", "...ccc....", "...cccc...", "..ccccc...", "..cccccc..", ".cwccccc..", ".cwccccccc", ".cwccccccc", ".ccccccccd", "..cccccdd.", "...cddd..."].map((r) => r.slice(0, 10)), { c: C.cyan, w: C.cream, d: dk(C.cyan) });
+  },
   cicek: (g) => {
     g.r(7, 8, 2, 7, C.green).r(4, 11, 3, 2, C.green).r(9, 10, 3, 2, lt(C.green));
     for (const [x, y] of [[8, 1], [4, 4], [12, 4], [5, 8], [11, 8]]) g.e(x, y + 1, 2.2, 2.2, C.pink);

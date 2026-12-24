@@ -768,9 +768,9 @@ body[data-touch] .dash span { width: 56px; }
 body:has(#panel > .gecis) #hud { display: none; }
 .gunler { display: grid; grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 3px; margin-top: 6px; }
 .gunler button { padding: 0; font-size: 13px; }
-.gunler button.on, .ayar button.on { border-image-source: var(--f-pink); color: #fff; }
+.gunler button.on, .ayar button.on, .menu.even button.on { border-image-source: var(--f-pink); color: #fff; }
 /* on or off is told by a mark as well, not by colour alone */
-.ayar button.on::before { content: "✓ "; }
+.ayar button.on::before, .menu.even button.on::before { content: "✓ "; }
 .gunler button.on::after { content: "✓"; display: block; font-size: 11px; line-height: 0.9; }
 .ayar { display: flex; flex-wrap: wrap; gap: 4px; }
 .ayar button { flex: 1 1 220px; font-size: 14px; }
@@ -1154,7 +1154,9 @@ body[data-touch] #kol-alt { font-variant-numeric: tabular-nums; }
 .kolsaat::before { content: ""; position: absolute; inset: 0 50px; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 3px, transparent 3px 9px), var(--kayis); box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.16), inset -3px 0 0 rgba(0, 0, 0, 0.3); }
 .kol-kasa { position: relative; width: 244px; padding: 9px; background: #aab2cc; box-shadow: 0 -3px 0 #dfe5f5, 0 3px 0 #6d7694, -3px 0 0 #c6cde0, 3px 0 0 #7f88a6, 0 0 0 6px #0b0616; }
 .kol-kasa::after { content: ""; position: absolute; right: -12px; top: 40%; width: 6px; height: 28px; background: #8d97b0; box-shadow: 0 0 0 3px #0b0616; }
-.kol-ekran { height: 236px; padding: 10px 12px; overflow: auto; overscroll-behavior: contain; background: #07040f; color: var(--paper); font-size: 14px; line-height: 1.35; display: flex; flex-direction: column; justify-content: center; scrollbar-width: none; }
+.kol-ekran { height: 236px; padding: 10px 12px; overflow: auto; overscroll-behavior: contain; background: #07040f; color: var(--paper); font-size: 14px; line-height: 1.35; display: flex; flex-direction: column; scrollbar-width: none; }
+/* in the middle while there is room, from the top on when there is not: nothing is ever above where a thumb can reach */
+.kol-ekran::before, .kol-ekran::after { content: ""; flex: 1 0 0; }
 .kol-ekran > * { flex: none; }
 .kol-ekran.kapali { background: #0c0a14; text-align: center; }
 .kol-ekran p { margin: 0; }
@@ -1172,7 +1174,7 @@ body[data-touch] #kol-alt { font-variant-numeric: tabular-nums; }
 .kol-buyuk.uzun b { font-size: 29px; letter-spacing: -0.03em; }
 .sheet .kol-soz { color: #d8cff5; font-size: 13.5px; margin-top: 8px; }
 .sheet .kol-soz.kotu { color: #ffb3bd; font-weight: 700; }
-.kol-uc + .kol-soz { text-align: center; }
+.kol-uc + .kol-soz { text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } /* all of it stands below, under what it has said */
 .sheet .kol-ad { font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 6px; }
 .kol-ekran dl { margin: 8px 0 0; }
 .kol-ekran dl div { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-top: 1px solid #241a45; }

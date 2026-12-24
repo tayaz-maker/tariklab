@@ -12,7 +12,7 @@ import { strayed } from "./life.ts";
 import { RACE_TIMES, ROULETTE, betHorse, blackjack, cardName, cardsText, handName, poker, racesOf, roulette } from "./gamble.ts";
 import { allHere } from "../core/late.ts";
 import { calinir } from "./saat.ts";
-import { gece as bulasGece } from "./bulas.ts";
+import { gece as bulasGece, onceDoktor } from "./bulas.ts";
 
 // The counters that are not banks: the off-licence, the tote, the gun shop, the pharmacy, and
 // behind an unmarked door in Keten Sokak, after dark, everything the law would rather not see.
@@ -41,6 +41,15 @@ function night(w: World, tier: string): string {
     m = minuteOf(w);
   if (!n) return "Öyle bir yer yok.";
   if (p.money < n.price) return `${n.label} ${tl(n.price)}; cebinde ${tl(p.money)} var.`;
+  if (tier === "daire") {
+    // a house with rules of its own, whichever way one came to its door
+    if (allHere() && onceDoktor(w)) return "Nermin Hanım yüzüne baktı. \"Önce doktor,\" dedi. Ne sen kırıldın ne o kırdı; ışığı yanık bıraktı.";
+    if (!has(p, "kondom")) {
+      if (p.money < n.price + RUBBER / 3) return `${n.label} ${tl(n.price + RUBBER / 3)}; cebinde ${tl(p.money)} var.`;
+      p.money = r2(p.money - RUBBER / 3);
+      p.inv.kondom = 1;
+    }
+  }
   p.money = r2(p.money - n.price);
   p.done.night = (p.done.night ?? 0) + 1;
   bump(p, "moral", n.moral);

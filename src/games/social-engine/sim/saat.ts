@@ -18,7 +18,7 @@ import { atHome } from "./house.ts";
 import { train } from "./rpg.ts";
 import { bump, unwind } from "./stats.ts";
 import { kept, roomFor } from "./trade.ts";
-import { withdrawal } from "./vice.ts";
+import { STUFF, withdrawal } from "./vice.ts";
 import { text } from "./phone.ts";
 import { visits } from "./clinic.ts";
 import { venueAt } from "../world/map.ts";
@@ -84,6 +84,8 @@ export type Olcum = {
   nabiz: number; dinlenik: number; enYuksek: number; ritim: "düzenli" | "düzensiz"; stres: number; uyku: number; ortalama: number; adim: number; kalori: number; oksijen: number; ates: number; su: number; tok: number; aktif: number;
   /** Where the heart does the most good: from and to. */
   bolge: [number, number]; tavan: number;
+  /** What drives the pulse up or down just now, the strongest first, two at the most; nothing when it is nothing in particular. */
+  neden: string[];
 };
 /** Everything there is to be known about the body this minute, whether or not there is anything on the wrist to show it. */
 export function olc(w: World): Olcum {
@@ -107,8 +109,14 @@ export function olc(w: World): Olcum {
     stres = clamp(Math.round((100 - p.stats.moral) * 0.42 + dert + korku * 0.9 + yok * 0.22 + a.y * 14 + (p.hunger > 70 ? 6 : 0) - (nefes ? 14 : 0) - (asleep ? 22 : 0) - 8)),
     dinlenik = Math.round(clamp(71 - 15 * a.h + 5 * a.s + Math.max(0, kilo - 25) * 0.6 + ill("kalp") * 2.5 + ill("nefes") * 1.5 + (p.bio.sex === "k" ? 3 : 0) - (age < 30 ? 2 : 0), 46, 92)),
     tavan = Math.round(208 - 0.7 * age),
-    kanda = Object.keys(KANDA).reduce((v, k) => v + ((b.high[k] ?? 0) > 0 ? KANDA[k] : 0), 0),
-    ham = dinlenik + s.efor * 0.95 * (1.14 - 0.34 * a.h) + stres * 0.13 + korku * 0.55 + b.alkol * 0.15 + kanda + yok * 0.16 + Math.max(0, ates - 37) * 9 + (p.hunger > 75 ? 5 : 0) + (s.su < 30 ? 7 : 0) + (p.energy < 20 ? 5 : 0) - (nefes ? 9 : 0),
+    icinde = Object.keys(KANDA).filter((k) => (b.high[k] ?? 0) > 0).sort((q, r) => Math.abs(KANDA[r]) - Math.abs(KANDA[q])),
+    kanda = icinde.reduce((v, k) => v + KANDA[k], 0),
+    // each thing that has a hand in it, by its name
+    pay: [string, number][] = [
+      ["hareket", s.efor * 0.95 * (1.14 - 0.34 * a.h)], ["stres", stres * 0.13], ["korku", korku * 0.55], ["içki", b.alkol * 0.15], [(STUFF[icinde[0]]?.label ?? "").split(" (")[0].toLocaleLowerCase("tr"), kanda], ["yoksunluk", yok * 0.16],
+      ["ateş", Math.max(0, ates - 37) * 9], ["açlık", p.hunger > 75 ? 5 : 0], ["susuzluk", s.su < 30 ? 7 : 0], ["yorgunluk", p.energy < 20 ? 5 : 0], ["nefesin", nefes ? -9 : 0],
+    ],
+    ham = pay.reduce((v, [, q]) => v + q, dinlenik),
     // a heart beats a little differently from one moment to the next, and it can be seen that it does
     nabiz = Math.round(clamp((asleep ? dinlenik * 0.86 + kanda * 0.6 + b.alkol * 0.12 + Math.max(0, ates - 37) * 7 : ham) + Math.sin(w.tick / 31) * 1.4, 38, tavan)),
     ritim = acik.some((q) => OPEN.has(q.k)) || ill("kalp") >= 2 || ((b.high.kokain ?? 0) > 0 && a.u > 0.4) ? "düzensiz" : "düzenli",
@@ -117,7 +125,19 @@ export function olc(w: World): Olcum {
   return {
     nabiz, dinlenik, enYuksek: Math.max(s.hi, nabiz), ritim, stres, uyku: son, ortalama: s.uyku.length ? Math.round(s.uyku.reduce((v, q) => v + q, 0) / s.uyku.length) : 0, adim: Math.round(s.adim), kalori: Math.round(s.kal + 1.05 * todOf(m)), oksijen,
     ates: Math.round(ates * 10) / 10, su: Math.round(s.su), tok: Math.round(100 - p.hunger), aktif: Math.round(s.aktif), bolge: [Math.round(tavan * 0.6), Math.round(tavan * 0.8)], tavan,
+    neden: asleep ? [] : pay.filter(([, v]) => Math.abs(v) >= 5).sort((q, r) => Math.abs(r[1]) - Math.abs(q[1]) || q[0].localeCompare(r[0])).slice(0, 2).map(([k]) => k),
   };
+}
+/** What would do this body good now, in a word or two: the most pressing thing, or "" when it is not in want of anything. */
+export function iyiGelir(w: World, o: Olcum): string {
+  if (o.ritim === "düzensiz") return "bir doktor";
+  if (o.oksijen < 91) return "açık bir pencere";
+  if (o.ates >= 37.5) return "çorba, sonra yatak";
+  if (o.su < 30) return "bir bardak su";
+  if (o.tok < 25) return "sıcak bir tabak";
+  if (w.player.energy < 20) return "uyku";
+  if (o.stres >= 72) return "üç tur nefes";
+  return "";
 }
 /** What it is just now, in a word. */
 export const nabizSoz = (o: Olcum): string => (o.nabiz >= o.tavan * 0.85 ? "sınırda" : o.nabiz >= o.bolge[0] ? "çalışıyor" : o.nabiz >= o.dinlenik + 24 ? "hızlı" : o.nabiz <= o.dinlenik - 6 ? "yavaş" : "sakin");

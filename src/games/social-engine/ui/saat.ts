@@ -9,7 +9,7 @@ import { pills, visits } from "../sim/clinic.ts";
 import { fateDates } from "../sim/fate.ts";
 import { atHome } from "../sim/house.ts";
 import { sender, unread } from "../sim/phone.ts";
-import { KAYISLAR, SAATLER, SAYFALAR, kademeOf, nabizSoz, olc, omurSatir, saatAct, saatOf, sessiz, stresSoz, type Kol, type Olcum } from "../sim/saat.ts";
+import { KAYISLAR, SAATLER, SAYFALAR, iyiGelir, kademeOf, nabizSoz, olc, omurSatir, saatAct, saatOf, sessiz, stresSoz, type Kol, type Olcum } from "../sim/saat.ts";
 import { esc } from "./esc.ts";
 import { icon } from "./icons.ts";
 
@@ -35,7 +35,7 @@ function sayfa(w: World, s: Saat, o: Olcum, yon: Yon): string {
   switch (kol.sayfa) {
     case "nabiz": {
       const ritim = lvl < 2 ? "bu saat ölçmez" : o.ritim;
-      return `${buyuk(String(o.nabiz), `atım/dk · ${nabizSoz(o)}`, "atar", `--atim:${(60 / o.nabiz).toFixed(2)}s`)}${satir([["Dinlenik", String(o.dinlenik)], ["Bugün en yüksek", String(o.enYuksek)], ["Ritim", ritim]])}${lvl >= 2 && o.ritim === "düzensiz" ? soz("Ritim düzensiz görünüyor. Teşhis koyamam; bir doktora görünün.", "kotu") : ""}`;
+      return `${buyuk(String(o.nabiz), `atım/dk · ${nabizSoz(o)}`, "atar", `--atim:${(60 / o.nabiz).toFixed(2)}s`)}${satir([["Dinlenik", String(o.dinlenik)], ["Bugün en yüksek", String(o.enYuksek)], ...(lvl >= 2 && o.ritim === "düzensiz" ? [] : [["Ritim", ritim] as [string, string]]), ...(o.neden.length ? [["Neden", o.neden.join(", ")] as [string, string]] : [])])}${lvl >= 2 && o.ritim === "düzensiz" ? soz("Ritim düzensiz görünüyor. Teşhis koyamam; bir doktora görünün.", "kotu") : ""}`;
     }
     case "stres": {
       const i = o.stres >= 72 ? 3 : o.stres >= 50 ? 2 : o.stres >= 28 ? 1 : 0;
@@ -92,7 +92,7 @@ function sayfa(w: World, s: Saat, o: Olcum, yon: Yon): string {
     }
   }
   // the face
-  return `<p class="kol-saat">${clockText(m)}</p><p class="kol-gun">${DAY_NAMES[dowOf(m)]}, ${dateText(m, false)}</p><p class="kol-uc"><span class="atar" style="--atim:${(60 / o.nabiz).toFixed(2)}s">${icon("saglik", 1)}<b>${o.nabiz}</b></span><span>${icon("adim", 1)}<b>${sayi(o.adim)}</b></span><span>${icon("mesaj", 1)}<b>${unread(w)}</b></span></p>${s.log[0] ? soz(s.log[0].text) : soz("Dokun; ne sorarsan onu söyler.")}`;
+  return `<p class="kol-saat">${clockText(m)}</p><p class="kol-gun">${DAY_NAMES[dowOf(m)]}, ${dateText(m, false)}</p><p class="kol-uc"><span class="atar" style="--atim:${(60 / o.nabiz).toFixed(2)}s">${icon("saglik", 1)}<b>${o.nabiz}</b></span><span>${icon("adim", 1)}<b>${sayi(o.adim)}</b></span><span>${icon("mesaj", 1)}<b>${unread(w) > 99 ? "99+" : unread(w)}</b></span></p>${iyiGelir(w, o) ? soz(`Şimdi iyi gelir: ${iyiGelir(w, o)}.`) : s.log[0] ? soz(s.log[0].text) : soz("Dokun; ne sorarsan onu söyler.")}`;
 }
 const buton = (id: string, label: string, cls = ""): string => `<button type="button" data-kol="${esc(id)}" class="${cls}">${label}</button>`;
 /** The whole page. */

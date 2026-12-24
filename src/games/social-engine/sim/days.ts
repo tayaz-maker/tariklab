@@ -31,8 +31,10 @@ const near = (w: World, id: string, v: number): void => {
   if (n) n.rel.player = clamp((n.rel.player ?? 0) + v, -100, 100);
 };
 const busy = (w: World): boolean => {
-  const p = w.player;
-  return !!(p.held || p.sleepUntil || p.career.at || w.convo || w.fight || w.over);
+  const p = w.player,
+    m = minuteOf(w);
+  // whoever has given somebody their word for this hour is not kept at a table
+  return !!(p.held || p.sleepUntil || p.career.at || w.convo || w.fight || w.over) || p.phone.meets.some((t) => t.m > m - 25 && t.m < m + 80);
 };
 export function calOf(w: World): Cal {
   const y = dateOf(minuteOf(w)).y,
@@ -487,6 +489,8 @@ function gather(w: World, m: number): void {
         // nobody leaves one place at the table for another
         if (come >= most || (n.act.spot && SEATS.has(SPOTS[n.act.spot]?.t)) || (n.goal?.spot && SEATS.has(SPOTS[n.goal.spot]?.t))) continue;
         if ((n.hidden && n.hidden !== n.home) || (n.flu ?? 0) > m || (n.hurt ?? 0) > m) continue;
+        // nor is anybody called back who has got up because they are hungry
+        if (n.goal?.type === "homeMeal" || (o.fair && n.hunger >= 62)) continue;
         if (callOver(w, n, spot, act, Math.min(left, 45 + Math.floor(hash(day, hashStr(n.id), 8123) * 50)))) come++;
       }
     };

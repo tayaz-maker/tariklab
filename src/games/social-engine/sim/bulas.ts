@@ -97,6 +97,8 @@ export function bulasMinute(w: World, m: number): void {
   p.body.ill = p.bulas.some((q) => !!q.sus && !q.ted);
   if (p.done.tahlil && day - dayOf(p.done.tahlil) === 2) text(w, "kosehan", SOZ.mesaj, { until: m + 30 * DAY });
 }
+/** Something that is felt, or known and not over: whoever has it is sent to the doctor first at a door that keeps its rules. */
+export const onceDoktor = (w: World): boolean => (w.player.bulas ?? []).some((q) => !!q.sus || (!!q.ad && !q.ted) || (!!q.ted && dayOf(minuteOf(w)) - dayOf(q.ted) < 7));
 /** Whether there is an answer waiting at the desk. */
 export const sonucVar = (w: World): boolean => !!w.player.done.tahlil && dayOf(minuteOf(w)) - dayOf(w.player.done.tahlil) >= 2;
 /** What the desk on the ground floor offers about it. */
