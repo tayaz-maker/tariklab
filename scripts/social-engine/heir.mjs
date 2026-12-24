@@ -174,7 +174,7 @@ export async function heirChecks(browser, base, out) {
     p.love.kids = [{ ...kid, born: Math.round(m - 25 * 365 * 1440) }];
     window.__se.phone("aile", "cocuk");
   }, kids[1]);
-  const give = page.locator('#panel [data-ph^="anahtar"]');
+  const give = page.locator('#panel [data-ph^="devret"]');
   await give.scrollIntoViewIfNeeded();
   await look("a grown child's page, with the keys on it", "anahtar");
   await give.tap();

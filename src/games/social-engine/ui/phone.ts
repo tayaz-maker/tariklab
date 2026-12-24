@@ -250,7 +250,7 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     return go(a);
   }
   if (["konu", "kisi", "adam", "bolge", "ilanbak", "mal", "bende", "mulkum", "aile"].includes(verb)) return go(verb, a);
-  if (verb === "anahtar") {
+  if (verb === "devret") {
     Object.assign(desk, { i: Number(a), said: "", name: "" });
     return { panel: "miras" };
   }
