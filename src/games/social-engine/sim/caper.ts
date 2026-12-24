@@ -37,6 +37,8 @@ export const AGAIN = 120;
 export const GRUDGE = 90;
 /** One has to be somebody before anybody sits down at that table. */
 export const NAME = 12;
+/** What there is more of for whoever comes while the lights are still on. */
+export const LOUD = 1.4;
 const HANDS = 2,
   SHARE = 0.17;
 const LOOK: Record<Fact, [number, number]> = { giris: [hm(10), hm(17)], icerisi: [hm(18), hm(20, 30)], saat: [hm(23), hm(3)] };
@@ -317,7 +319,8 @@ function over(w: World, said: string, bolt = false): string {
   all.now = null;
   if (c.k === "kasa") return outOfShop(w, c, said, bolt);
   const t = TARGETS[c.k],
-    full = t.pay[c.good ? 0 : 1] * (0.86 + 0.28 * hash(w.seed, hashStr(c.k), day)),
+    // at closing time the safe is not shut yet, and the day's own takings lie beside it
+    full = t.pay[c.good ? 0 : 1] * (0.86 + 0.28 * hash(w.seed, hashStr(c.k), day)) * (c.style === "sert" ? LOUD : 1),
     v = Math.round((full * c.bag) / 100 / 5) * 5;
   all.plan = null;
   all.last = day;
@@ -331,7 +334,7 @@ function over(w: World, said: string, bolt = false): string {
     if (v) all.news = { m: (day + (todOf(m) >= hm(7) ? 1 : 0)) * DAY + hm(8, 20), text: one(w, t.sabah) };
   } else {
     // he does not ring the police; he has a longer memory than they have
-    w.rivals.bulut.kin = clamp(w.rivals.bulut.kin + 22 + c.trace * 5, 0, 100);
+    w.rivals.bulut.kin = clamp(w.rivals.bulut.kin + (c.style === "sert" ? 40 : 22) + c.trace * 5, 0, 100);
     if (v) all.news = { m: (day + (todOf(m) >= hm(7) ? 1 : 0)) * DAY + hm(8, 20), text: one(w, t.sabah) };
     if (c.noise >= 60 && all.sack) {
       all.sack.v = Math.round(all.sack.v / 2 / 5) * 5;
@@ -342,7 +345,7 @@ function over(w: World, said: string, bolt = false): string {
   }
   if (c.hands.length) all.talk = { ids: c.hands, until: day + 40, k: "nitelikli" };
   bump(p, "maneviyat", -3);
-  p.law.racon = clamp(p.law.racon + (v ? 5 : 1), 0, 100);
+  p.law.racon = clamp(p.law.racon + (v ? (c.style === "sert" ? 9 : 5) : 1), 0, 100);
   if (t.from === "polis" && rnd2(w) < heard && pursue(w, "is", c.noise >= 100)) return `${said} ${words}`.trim();
   return `${said} ${words} ${settle(w, true)}`.trim();
 }
