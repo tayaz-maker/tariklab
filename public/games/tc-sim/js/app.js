@@ -224,7 +224,7 @@ function periodText(value) {
   if (!state) return raw;
   return raw.replace(/₺\s?(-?\d+(?:[.,]\d+)*)/g, (original, digits) => {
     const amount = Number(digits.replace(/\./g, "").replace(",", "."));
-    return Number.isFinite(amount) ? formatPeriodMoney(amount, economyYear(state), state.time.date) : original;
+    return Number.isFinite(amount) ? paraDili(formatPeriodMoney(amount, economyYear(state), state.time.date)) : original;
   });
 }
 const escapeText = (value) =>
@@ -322,6 +322,11 @@ function openCaseLabel(item) {
 
 const BODY_AXIS_LABELS = { energy: "Enerji", stress: "Stres", health: "Sağlık" };
 
+/** Older lives may carry fractions of a point from the neighbourhood; they are read as whole ones. */
+function tamSayi(life) {
+  for (const key of ["energy", "stress", "health"]) if (Number.isFinite(life.health?.[key])) life.health[key] = Math.round(life.health[key]);
+  return life;
+}
 function describeWeeklyChange(change) {
   if (change.kind === "money")
     return `Para: ${change.amount >= 0 ? "+" : ""}${money(change.amount)}`;
@@ -401,7 +406,7 @@ function startScreen(loadResult) {
 
   document.querySelector("#continue-game")?.addEventListener("click", () => {
     acilisDurdur();
-    state = kardesiAyir(loadResult.state);
+    state = tamSayi(kardesiAyir(loadResult.state));
     activeView = requestedScreen() || restoreLastView(localStorage, getNavigationTarget);
     notice = loadResult.source === "backup" || loadResult.migrated ? loadResult.message : "";
     saveStatus = loadResult.source === "backup" ? "Yedekten devam ediliyor." : "Kayıt hazır.";
@@ -1196,6 +1201,15 @@ function eventTitle(definition) {
   if (window.tlabI18n?.contentLang?.() === "en" && definition.en?.title) return gameplayText(definition.en.title);
   return gameplayText(phraseText(definition.title));
 }
+/** Notices keep a story as "title: choice" in Turkish; the stories teach the dictionary their own English, and Polish follows it. */
+(function teachStories(phrases) {
+  if (!phrases) return;
+  const teach = (tr, en) => { if (tr && en && tr !== en && !Object.hasOwn(phrases, tr)) phrases[tr] = en; };
+  for (const story of EVENT_DEFINITIONS) {
+    teach(story.title, story.en?.title);
+    for (const choice of story.choices || []) teach(choice.label, story.en?.choices?.[choice.id]);
+  }
+})(window.tlabI18n?.PHRASE);
 /** A past choice that came back: the story's own title and what was chosen (older saves kept only the id). */
 function yankiAdi(echo) {
   const [, story, picked] = /^lc-echo:([^:]+):([^:]+):/u.exec(echo.id || "") || [], id = story || /life_depth_\w+/u.exec(echo.text)?.[0];
@@ -1453,7 +1467,7 @@ function render() {
   document.querySelectorAll("[data-load-slot]").forEach(button => button.addEventListener("click", () => {
     persist(); const loaded = loadSlot(localStorage, Number(button.dataset.loadSlot));
     if (!loaded.ok) { notice = loaded.message; render(); return; }
-    state = kardesiAyir(loaded.state); selectedDistrictId = null; weekStartSnapshot = null; lastWeek = null; openPaper = ""; clearScreenDrafts(); navigateScreen("dashboard");
+    state = tamSayi(kardesiAyir(loaded.state)); selectedDistrictId = null; weekStartSnapshot = null; lastWeek = null; openPaper = ""; clearScreenDrafts(); navigateScreen("dashboard");
   }));
   document.querySelectorAll("[data-open-main]").forEach(button => button.addEventListener("click", () => document.querySelector("#main-menu")?.click()));
   document.querySelectorAll("[data-open-help]").forEach(button => button.addEventListener("click", () => document.querySelector("#help-open")?.click()));

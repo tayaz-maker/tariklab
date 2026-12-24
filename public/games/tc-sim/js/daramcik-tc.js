@@ -7,6 +7,7 @@ import {
   HELD_TEXT,
   coldNight,
   createPack,
+  dative,
   elapse,
   isHeld,
   packAct,
@@ -31,7 +32,58 @@ const WEEK = 7 * DAY;
 const PER_2017_TL = 9000 / 1404.06;
 const STOVE_HOMES = new Set(["shared"]);
 const WEEK_ID = "daramcik:hafta";
-export const localize = createLocalizer([...DARAMCIK_LOCALE, ...DARAMCIK_MESSAGES, ...NAME_ROWS]);
+const JOB_OFFERS = [
+  ["Tam üstüne geldin. Şu {what} {to} götürür müsün? {n} TL veririm; {where} taraflarında olması lazım.", "You came at the right moment. Would you take {what} to {to}? I'll give you {n} TL; it should be somewhere around {where}.", "W samą porę. Zaniesiesz {what}? Odbiorca: {to}. Dam {n} TL; szukaj w okolicy: {where}."],
+  ["Var var; {what} {to} bırak, {n} TL senin. En son {where} taraflarındaydı.", "There is; leave {what} with {to} and {n} TL is yours. Last seen around {where}.", "Jest, jest; zanieś {what}, odbiorca: {to}, i {n} TL jest twoje. Ostatnio w okolicy: {where}."],
+  ["Elim ayağım dolu; {what} {to} ulaştırırsan {n} TL veririm. {where} taraflarına bak.", "My hands are full; get {what} to {to} and I'll give you {n} TL. Look around {where}.", "Mam pełne ręce; zanieś {what}, odbiorca: {to}, a dam {n} TL. Szukaj w okolicy: {where}."],
+];
+/** What the shopkeepers say over the counter; the pack keeps its spoken lines in Turkish only. */
+const COUNTER_TALK = [
+  // A parcel's name has two words, so each parcel gets its own sentence and the receiver's name stays whole.
+  ...Object.values(LINES.PARCEL).flatMap((parcel) => {
+    const [tr, en, pl] = DARAMCIK_MESSAGES.concat(DARAMCIK_LOCALE).find(([key]) => key === parcel) ?? [parcel, parcel, parcel];
+    return JOB_OFFERS.map((row) => [tr, en, pl].map((what, i) => row[i].replace("{what}", what)));
+  }),
+  ["Tazeymiş, eline sağlık. Al bakalım {n} TL.", "Nice and fresh, well done. Here you are, {n} TL.", "Świeżutkie, dobra robota. Proszę, {n} TL."],
+  ["İstavrit bugün iyi gidiyor. {n} TL eder.", "Horse mackerel sells well today. That makes {n} TL.", "Ostrobok dobrze dziś idzie. To będzie {n} TL."],
+  ["Rastgele! {n} TL, kuruşu kuruşuna.", "Good catch! {n} TL, to the last kuruş.", "Udany połów! {n} TL, co do kurusza."],
+  ["Ooo, eline sağlık! {from} sağ olsun, sen de sağ ol.", "Oh, well done! Thanks to {from}, and thank you too.", "Ooo, dobra robota! Dziękuję, {from}, i tobie też dziękuję."],
+  ["Tam vaktinde. Çok teşekkür ederim {p}.", "Right on time. Thank you so much, {p}.", "W samą porę. Bardzo dziękuję, {p}."],
+  ["Zahmet oldu {p}, Allah razı olsun.", "Sorry for the trouble, {p}, God bless you.", "Przepraszam za kłopot, {p}, niech Bóg wynagrodzi."],
+  ["Vay, zahmet ettin {p}! Sağ ol.", "Oh, you shouldn't have, {p}! Thank you.", "Och, nie trzeba było, {p}! Dziękuję."],
+  ["Çayın hatırı kırk yıl; unutmam bunu {p}.", "A tea is remembered for forty years; I won't forget this, {p}.", "Herbatę pamięta się czterdzieści lat; nie zapomnę tego, {p}."],
+  ["Eksik olma {p}. Bir dahakine benden.", "Bless you, {p}. The next one is on me.", "Dzięki, {p}. Następna na mój koszt."],
+  ["Bugün bir tane ısmarladın ya, yeter; sağ ol.", "You already bought me one today, that will do; thank you.", "Jedna herbata od ciebie dziś wystarczy; dziękuję."],
+  ["Sağ ol {p}, bardağım daha dolu.", "Thank you, {p}, my glass is still full.", "Dziękuję, {p}, mam jeszcze pełną szklankę."],
+  ["Afiyet olsun.", "Enjoy it.", "Smacznego."],
+  ["Buyur, taze taze.", "Here you are, nice and fresh.", "Proszę, świeżutkie."],
+  ["Güle güle kullan.", "Use it in good health.", "Niech dobrze służy."],
+  ["Hayırlı olsun.", "May it bring you luck.", "Niech przyniesie szczęście."],
+  ["Bu sefer olmadı; cebin dolunca bekleriz.", "Not this time; come back when your pocket is full.", "Tym razem nic z tego; zapraszamy z pełniejszą kieszenią."],
+  ["Şimdilik yok, sağ ol. Sonra yine uğra.", "Nothing for now, thank you. Drop by again later.", "Na razie nic, dziękuję. Zajrzyj później."],
+  ["Bugünlük işler tamam; yarın gel.", "The work is done for today; come tomorrow.", "Na dziś wszystko zrobione; przyjdź jutro."],
+  ["Şu an gönderecek bir şey yok.", "There is nothing to send right now.", "Teraz nie mam nic do wysłania."],
+  ["Önce elindeki işi bitir, sonra konuşuruz.", "Finish the job in your hands first, then we'll talk.", "Najpierw dokończ to, co masz, potem pogadamy."],
+  ["Elin dolu zaten; onu teslim et, gel.", "Your hands are full already; deliver that and come back.", "Masz już pełne ręce; oddaj to i wróć."],
+  ["Bugün yeterince koşturdun; yarın yine bakarız.", "You've run enough today; we'll see again tomorrow.", "Dość już dziś biegania; jutro zobaczymy."],
+  ["Bugünlük bu kadar. Yarın sabah gel.", "That's all for today. Come tomorrow morning.", "Na dziś tyle. Przyjdź jutro rano."],
+  ["{name}: “{said}”", "{name}: “{said}”", "{name}: „{said}”"],
+  // A parcel goes to someone: "Ozan'a" is "Ozan" where the language needs no ending.
+  ...RESIDENTS.map((r) => { const [, en, pl] = NAME_ROWS.find(([tr]) => tr === r.title) ?? [r.title, r.title, r.title]; return [dative(r.title), en, pl]; }),
+  ["çarşı", "the market street", "ulica targowa"],
+  ["komşu", "neighbour", "sąsiedzie"],
+];
+const read = createLocalizer([...DARAMCIK_LOCALE, ...DARAMCIK_MESSAGES, ...COUNTER_TALK, ...NAME_ROWS]);
+/** The rows know sums as "{n} TL"; the mark of the old lira steps aside while a line is read and comes back in its language. */
+export function localize(text, lang) {
+  const line = String(text ?? "");
+  if ((lang !== "en" && lang !== "pl") || !line.includes(" TL (eski)")) return read(text, lang);
+  return read(line.replaceAll(" TL (eski)", " TL"), lang).replace(/ TL(?!\p{L})/gu, lang === "pl" ? " TL (stare)" : " TL (old)");
+}
+/** The neighbourhood counts in fractions of a point; the life keeps whole ones. */
+function wholePoints(state) {
+  for (const key of ["energy", "stress", "health"]) if (Number.isFinite(state.health[key])) state.health[key] = Math.round(state.health[key]);
+}
 const NEIGHBOURHOOD = { RESIDENTS, ITEMS, LINES };
 
 const packOf = (state) => (validatePack(state.flags?.daramcik) ? state.flags.daramcik : null);
@@ -146,6 +198,7 @@ export function daramcikAct(state, id) {
     const before = h.now();
     pk.done.wkMin = Math.min(WEEK - 1, pk.held.until - weekStart(state));
     const notes = elapse(pk, h, Math.max(pk.last, before), h.now());
+    wholePoints(state);
     if (pk.held && h.now() >= pk.held.until) pk.held = null;
     return {
       ok: true,
@@ -172,6 +225,7 @@ export function daramcikAct(state, id) {
   const message = packAct(pk, h, id);
   pk.done.wkMin += minutes;
   const notes = elapse(pk, h, Math.max(pk.last, before), h.now());
+  wholePoints(state);
   return { ok: true, message: [message, ...notes].filter(Boolean).join(" ") };
 }
 
@@ -186,6 +240,7 @@ export function processDaramcikWeek(state) {
   let cold = "";
   for (let i = 0; i < nights; i++) cold = coldNight(pk, h) || cold;
   if (cold) notes.push(cold);
+  wholePoints(state);
   pk.done.wk = state.time.absoluteWeek;
   pk.done.wkMin = 0;
   const text = [...new Set(notes)].join(" ");
