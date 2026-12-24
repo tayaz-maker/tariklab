@@ -45,9 +45,15 @@ function withEverything(root, work) {
   }
 }
 
-/** Runs `draw` without drawing. What is on the screen stays there. `root`: the scene, to look behind the curtain too. */
-export function dryRun(renderer, draw, root = null) {
+/**
+ * Runs `draw` without drawing. What is on the screen stays there. `root`: the scene, to look behind the curtain too.
+ * Writing a shader takes a few milliseconds as well, so it can stop after `slice` of them; true: there is more to do.
+ */
+export function dryRun(renderer, draw, root = null, slice = Infinity) {
   const gl = renderer.getContext();
+  const until = performance.now() + slice;
+  let written = 0;
+  let left = false;
   const { programs } = renderer.info;
   const { renderBufferDirect } = renderer;
   const wrapped = new Map();
@@ -62,10 +68,13 @@ export function dryRun(renderer, draw, root = null) {
   const { needsUpdate } = renderer.shadowMap;
   programs.forEach(wrap);
   programs.push = (...list) => {
+    written += list.length;
     list.forEach(wrap);
     return Array.prototype.push.apply(programs, list);
   };
   renderer.renderBufferDirect = (...args) => {
+    left ||= written > 0 && performance.now() > until;
+    if (left) return;
     try {
       renderBufferDirect.apply(renderer, args);
     } catch (error) {
@@ -84,6 +93,7 @@ export function dryRun(renderer, draw, root = null) {
     // the shadows were not drawn either
     renderer.shadowMap.needsUpdate ||= needsUpdate;
   }
+  return left;
 }
 
 /** Whether a frame would have to wait for a shader. */
@@ -148,7 +158,10 @@ function texturesOf(root) {
 export async function prepare(renderer, draw, { root = null, covered = false, patience = 12000, cancelled = () => false } = {}) {
   const gl = renderer.getContext();
   const known = new Set(renderer.info.programs);
-  dryRun(renderer, draw, root);
+  while (dryRun(renderer, draw, root, SLICE_MS)) {
+    await rest();
+    if (cancelled()) return false;
+  }
   const start = performance.now();
   while (isWaiting(renderer) && performance.now() - start < patience) {
     await rest(16);
