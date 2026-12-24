@@ -1,11 +1,18 @@
+import {PHONE_APPS} from '../public/games/tc-sim/js/navigation.js';
 // Exercise the actual responsive drawer and category disclosure, never DOM-click
 // hidden controls. Shared by TC's existing gameplay and visual acceptance suites.
+// What lives in the telephone is reached the way a player does it: pick up the telephone, tap the app.
 export async function revealTcNavigation(page, view) {
+  if (PHONE_APPS.includes(view)) {
+    if (await page.locator('.workspace').getAttribute('data-screen') !== 'telefon') {
+      await (await revealTcNavigation(page, 'telefon')).click();
+      await page.locator('.workspace[data-screen="telefon"]').waitFor();
+    }
+    return page.locator(`.tel [data-view="${view}"]`).last();
+  }
   const target = page.locator(`.side-nav [data-view="${view}"]`);
   const toggle = page.locator('.side-nav .nav-more');
   if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
-  const group = target.locator('xpath=ancestor::details[1]');
-  if (await group.count() && await group.getAttribute('open') === null) await group.locator('summary').click();
   return target;
 }
 /** Saves by hand through the visible menu, on phones after opening the drawer. */

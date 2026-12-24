@@ -215,7 +215,7 @@ const ORDER = [
 ];
 const GROUPS = ["İçerisi", "Mahalle hayatı", "Gece ve yeraltı · 18+", "Kurumlar ve hukuk"];
 // Açılan kartlar yeniden çizimde açık kalır.
-const OPEN = new Set(["icerisi", "canta", "komsu", "kumar", "suc"]);
+const OPEN = new Set(["icerisi", "canta", "komsu", "suc"]);
 if (typeof globalThis.document?.addEventListener === "function")
   globalThis.document.addEventListener(
     "toggle",
@@ -228,14 +228,16 @@ if (typeof globalThis.document?.addEventListener === "function")
     true,
   );
 
-export function renderDaramcikShelf(state, { escapeText, lang = "tr" }) {
+/** `only` prints just those counters under the line about the week; `without` leaves counters to another screen. */
+export function renderDaramcikShelf(state, { escapeText, lang = "tr", only = null, without = [] }) {
   const L = (text) => escapeText(localize(String(text ?? ""), lang));
   const pk = packOf(state);
   const sections = new Map(daramcikMenu(state).map((s) => [s.id, s]));
   const week = daramcikWeekAvailability(state);
   const opened = daramcikWeekOpen(state);
   const used = minutesIn(state, pk);
-  const head = `<section class="panel daramcik-intro"><div class="panel-head"><div><p class="eyebrow">DARAMCIK</p><h2>${L("Mahalle & Gece")}</h2></div></div><p class="context-note">${L("Tekel, eczane, pazar, hamam, halı saha, tramvay; gece Keten Sokak'ın arka kapısı.")} ${L("Her şeyin bir saati, bir bedeli ve bir izi var.")}</p><p class="context-note">${opened ? L(`Bu hafta mahalledesin · ${Math.floor(used / 60)} saat geçti.`) : week.ok ? L("Mahalleye çıkmak bu haftadan 1 zaman birimi kullanır; aynı hafta içinde istediğin kadar iş yapabilirsin.") : L(week.reason)}</p></section>`;
+  const weekLine = `<p class="context-note">${opened ? L(`Bu hafta mahalledesin · ${Math.floor(used / 60)} saat geçti.`) : week.ok ? L("Mahalleye çıkmak bu haftadan 1 zaman birimi kullanır; aynı hafta içinde istediğin kadar iş yapabilirsin.") : L(week.reason)}</p>`;
+  const head = `<section class="panel daramcik-intro"><div class="panel-head"><div><p class="eyebrow">DARAMCIK</p><h2>${L("Mahalle & Gece")}</h2></div></div><p class="context-note">${L("Tekel, eczane, pazar, hamam, halı saha, tramvay; gece Keten Sokak'ın arka kapısı.")} ${L("Her şeyin bir saati, bir bedeli ve bir izi var.")}</p>${weekLine}</section>`;
   const card = (s) => {
     const lines = s.lines?.length
       ? `<dl class="daramcik-lines">${s.lines.map(([k, v]) => `<div><dt>${L(k)}</dt><dd>${L(v)}</dd></div>`).join("")}</dl>`
@@ -253,8 +255,9 @@ export function renderDaramcikShelf(state, { escapeText, lang = "tr" }) {
       : "";
     return `<details class="panel daramcik-card" data-section="${escapeText(s.id)}" ${OPEN.has(s.id) ? "open" : ""}><summary><strong>${L(s.title)}</strong>${s.closed ? ` <small>${L(s.closed)}</small>` : ""}</summary><p class="context-note">${L(s.sub)}</p>${s.note ? `<p class="context-note">${L(s.note)}</p>` : ""}${lines}${buttons}</details>`;
   };
+  if (only) return `<div class="daramcik-shelf" data-i18n-skip>${weekLine}${only.map((id) => sections.get(id)).filter(Boolean).map(card).join("")}</div>`;
   const groups = ORDER.map((ids, i) => {
-    const cards = ids.map((id) => sections.get(id)).filter(Boolean);
+    const cards = ids.filter((id) => !without.includes(id)).map((id) => sections.get(id)).filter(Boolean);
     return cards.length
       ? `<section class="daramcik-group"><h3>${L(GROUPS[i])}</h3>${cards.map(card).join("")}</section>`
       : "";

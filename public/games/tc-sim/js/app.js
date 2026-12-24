@@ -17,7 +17,7 @@ import { EXCHANGE_ASSETS, exchangeQuote, exchangePortfolio, exchangeAvailability
 import { gameDateLabel } from "./game-date.js?v=10";
 import { snapshotJobStart, buildJobStartOutcome } from "./job-start-outcome.js?v=10";
 import { renderJobStartOutcome, bindJobStartOutcome, jobOutcomeText } from "./job-start-outcome-ui.js?v=10";
-import { bindLifeShell, renderAreaBar, renderNavigation, renderTabs, restoreLastView, resetLifeShell, toggleMenu } from "./ui-shell.js?v=10";
+import { bindLifeShell, parentOf, renderAreaBar, renderNavigation, renderTabs, restoreLastView, resetLifeShell, toggleMenu } from "./ui-shell.js?v=10";
 import { binaAdi, ilanBinasi, mulkBinasi, oturulanBina } from "../ekran/bina.js?v=10";
 import { evBagla, evEkrani, kimlik, ruhHali, yapragiKopar, yaprak } from "../ekran/ev.js?v=10";
 import { kararlarHtml } from "../ekran/kararlar.js?v=10";
@@ -32,6 +32,8 @@ import { yasamOzeti, yilKarari, yilSeridi } from "../ekran/yil.js?v=10";
 import { sonBagla } from "../ekran/son.js?v=10";
 import { acilisBagla, acilisDurdur, acilisHtml, kurulumHtml } from "../ekran/acilis.js?v=10";
 import { kat, kunye, olcer, satir } from "../ekran/parca.js?v=10";
+import { TELEFONDAN, bildirimler, hizliArama, telefonGovdesi, telefonHtml, telefonSimgesi } from "../ekran/telefon.js?v=10";
+import { kumarHtml } from "../ekran/kumar.js?v=10";
 import { omurCizgisi } from "../ekran/album.js?v=10";
 import { olayYeri } from "./olay-yeri.js?v=10";
 import { portre } from "../ekran/portre.js?v=10";
@@ -115,7 +117,7 @@ import {
   isEligibleForJob,
 } from "./education.js?v=10";
 import { PRESENT_DAY_ERA_ID, getEraById } from "./eras.js?v=10";
-import { getNavigationTarget, screenTitle, screenFromLocation } from "./navigation.js?v=10";
+import { PHONE_APPS, getNavigationTarget, screenTitle, screenFromLocation } from "./navigation.js?v=10";
 import { daramcikAct, localize as localizeDaramcik, processDaramcikWeek, renderDaramcikShelf } from "./daramcik-tc.js?v=10";
 import {
   RELATIONSHIP_STAGES,
@@ -188,11 +190,12 @@ function navigateScreen(target, record = true) {
 
 // Alışveriş rafı yalnız ekran durumudur; kayda yazılmaz. Eski "market" görünüm kimliği durur.
 let marketShelf = "gunluk";
+let drawnView = "";
 // Ephemeral presentation state; never added to game state or saves.
 let selectedBodyRegion = "chest";
 let selectedDistrictId = null;
 let selectedPersonId = "mehmet";
-// Phones open a person as a sheet over the list; wide screens show both.
+// A person opens as a sheet over the list, inside the telephone.
 let personSheet = false;
 // Haftanın başındaki durum. Yalnız bu oturumda, bellekte tutulur; save'e yazılmaz.
 let weekStartSnapshot = null;
@@ -578,7 +581,7 @@ function renderInbox() {
     const text = gameplayText(memory.text), row = akis.get(text);
     if (row) { row.n += 1; row.ilk = memory.year; } else akis.set(text, { n: 1, ilk: memory.year, son: memory.year });
   }
-  return screenHead("inbox") + `<div class="inbox-layout"><div><section class="panel"><div class="panel-head"><h2>Bekleyen sonuçlar</h2><span>${cases.length}</span></div>${cases.length ? cases.map(({item,label,next}) => `<p class="open-case"><b>${escapeText(label)} · ${escapeText(openCaseLabel(item))}</b><span>${escapeText(next)}</span></p>`).join("") : `<p class="empty">Şimdilik bekleyen mesele yok. Haftalık kararlarını rahatça verebilirsin.</p>`}</section><section class="panel"><div class="panel-head"><h2>Bu haftanın gündemi</h2></div>${renderAgenda()}${state.events.active ? `<p class="context-note">Açık olay seçimleri ekranda görünüyor; karar vermeden hafta ilerlemez.</p>` : ""}</section></div><section class="panel"><div class="panel-head"><h2>Hayat akışı</h2></div>${akis.size ? [...akis].slice(0, 10).map(([text, row]) => `<p class="memory">${escapeText(text)}${row.n > 1 ? ` <b class="kez">×${row.n}</b>` : ""} <small>${row.ilk === row.son ? row.son : `${row.ilk}–${row.son}`}</small></p>`).join("") : `<p class="empty">İlk adımını attığında burada hikâyen oluşacak.</p>`}</section></div>`;
+  return screenHead("inbox") + `<div class="inbox-layout"><div><section class="panel"><div class="panel-head"><h2>Bekleyen sonuçlar</h2><span>${cases.length}</span></div>${cases.length ? cases.map(({item,label,next}) => `<p class="open-case"><b>${escapeText(label)} · ${escapeText(openCaseLabel(item))}</b><span>${escapeText(next)}</span>${renderIcraEvidence(item)}</p>`).join("") : `<p class="empty">Şimdilik bekleyen mesele yok. Haftalık kararlarını rahatça verebilirsin.</p>`}</section><section class="panel"><div class="panel-head"><h2>Bu haftanın gündemi</h2></div>${renderAgenda()}${state.events.active ? `<p class="context-note">Açık olay seçimleri ekranda görünüyor; karar vermeden hafta ilerlemez.</p>` : ""}</section></div><section class="panel"><div class="panel-head"><h2>Hayat akışı</h2></div>${akis.size ? [...akis].slice(0, 10).map(([text, row]) => `<p class="memory">${escapeText(text)}${row.n > 1 ? ` <b class="kez">×${row.n}</b>` : ""} <small>${row.ilk === row.son ? row.son : `${row.ilk}–${row.son}`}</small></p>`).join("") : `<p class="empty">İlk adımını attığında burada hikâyen oluşacak.</p>`}</section></div>`;
 }
 
 function lifeLabel(value) {
@@ -707,15 +710,8 @@ function renderDashboard(surface = "dashboard") {
   if (surface === "decisions") return screenHead("decisions") + `<section class="panel week-panel"><div class="panel-head"><h2>Zamanını nasıl kullandın?</h2><span>${escapeText(bankText(window.tlabI18n?.getLang?.() || "tr", `${remaining} işe vaktin var`, `Time for ${remaining} more`, `Czas na ${remaining} więcej`))}</span></div>${partnerFileLine()}${workplaceFileNote()}${riskFileLine()}${askerFileLine()}${icraFileLine()}${weekPlanHtml.top}<div class="decisions">${kararlarHtml(getAvailableDecisions(state), { gorsel: (id, card) => kartGorseli(state, id, card),
         check: (decision) => canApplyDecision(state, decision.id), text: escapeText, money, tags: (decision) => renderDecisionTags(decision.id),
       })}</div>${weekPlanHtml.more}${renderResult("Bu haftanın kararlarını ver veya zamanı ilerlet.")} </section>`;
-  const waiting = inboxCases(state).length;
   return `<div class="workspace-head"><h1>Hayatın</h1>${renderWeekControl()}</div>
-    ${evEkrani(state, { money, last: lastWeek, waiting, rutin: rutinKalan(state, rutinOku(getActiveSlot(localStorage))), ilk: state.time.absoluteWeek <= 2 && !state.memories.some((memory) => memory.week < state.time.absoluteWeek && memory.year < state.time.year), bekleyen: renderDeskNotes(activeCases, projectedBalance), yil: renderScenarioPanel() })}`;
-}
-
-/** Wide screens have room for what is waiting; phones find it one tap away in the inbox. */
-function renderDeskNotes(activeCases, projectedBalance) {
-  const rows = activeCases.slice(0, 3).map((item) => `<p class="open-case"><b>${escapeText(openCaseLabel(item))}</b><span>${escapeText(weeksAheadLabel(item.dueWeek))}</span>${renderIcraEvidence(item)}</p>`).join("");
-  return `<div class="ev-notlar"><h2>Bekleyen işler</h2>${rows || `<p class="empty">Şu anda bekleyen bir iş yok.</p>`}<p class="open-case"><b>Ay sonu tahmini</b><span>${money(projectedBalance)}</span></p></div>`;
+    ${evEkrani(state, { money, last: lastWeek, notes: telefonDurumu().notes, simge: telefonSimgesi(state), rutin: rutinKalan(state, rutinOku(getActiveSlot(localStorage))), ilk: state.time.absoluteWeek <= 2 && !state.memories.some((memory) => memory.week < state.time.absoluteWeek && memory.year < state.time.year), yil: renderScenarioPanel() })}`;
 }
 
 function renderWeekControl() {
@@ -899,6 +895,7 @@ function renderFinance() {
   const shop = state.flags.business, valuations = state.finances.ledger.filter((row) => row.category === "valuation").slice(-11);
   return screenHead("finance") + kunye({ simge: "para", baslik: soz("Kasanda", "In your pocket", "W portfelu"), alt: `${soz("Ay sonu tahmini", "Expected at month end", "Prognoza na koniec miesiąca")}: <b>${money(projectedBalance)}</b>`, tutar: money(state.finances.balance), ic: gelirGider(monthly) }) + `<div class="para-iki"><div>
     ${varlikPaneli(worth, lang)}
+    <div class="screen-links"><button class="button button-quiet" data-view="banks">${ikon("banka")}${soz("Bankanı ara", "Call your bank", "Zadzwoń do banku")}</button></div>
     <section class="panel"><div class="panel-head"><h2>Borçların</h2><span>${money(worth.debt)}</span></div>${state.wealth.debts.length ? state.wealth.debts.map((d) => `<p class="open-case"><b>${d.type === "mortgage" ? "Ev borcu" : d.type === "vehicle" ? "Araç borcu" : "Kişisel borç"}</b><span>${money(debtBalance(d))} · aylık ${money(mortgageDue(d))}</span></p>`).join("") : `<p class="empty">Açık varlık borcun yok.</p>`}${owedToPlayer.length || personalDebts.length ? `<h3 class="ara-baslik">Sana borçlu olanlar</h3>${personalDebts.map(alacakSatiri).join("")}${owedToPlayer.map((item) => `<p class="open-case"><b>${escapeText(item.name)}</b><span>${money(item.amount)}</span></p>`).join("")}` : ""}</section>
     ${kat(soz("Aylık gelir ve giderin", "Your month in detail", "Twój miesiąc dokładnie"), `<p class="open-case"><b>Maaş</b><span>${money(monthly.salary)}</span></p>${monthly.retirementIncome ? `<p class="open-case"><b>Emeklilik</b><span>${money(monthly.retirementIncome)}</span></p>` : ""}${monthly.wealth.income ? `<p class="open-case"><b>Kira</b><span>${money(monthly.wealth.income)}</span></p>` : ""}<p class="open-case"><b>Konut</b><span>−${money(monthly.housing)}</span></p><p class="open-case"><b>Yaşam/varlık</b><span>−${money(monthly.wealth.expenses)}</span></p><p class="open-case"><b>Ulaşım</b><span>−${money(monthly.transport)}</span></p><p class="open-case"><b>Diğer</b><span>−${money(monthly.otherExpenses)}</span></p>${monthly.parenting ? `<p class="open-case"><b>Çocuk</b><span>−${money(monthly.parenting)}</span></p>` : ""}${monthly.tuition ? `<p class="open-case"><b>Eğitim</b><span>−${money(monthly.tuition)}</span></p>` : ""}`, { simge: "hesap", sayi: `${monthly.income >= monthly.expenses ? "+" : "−"}${money(Math.abs(monthly.income - monthly.expenses))}` })}
     ${kat(soz("Son kapanan ay", "The last closed month", "Ostatni zamknięty miesiąc"), renderMonthlyCashCard(state.finances.lastMonthClose, (value, receipt) => paraDili(formatPeriodMoney(value, receipt.year, `${receipt.year}-${String(receipt.month).padStart(2, "0")}-01`)), Math.max(0, getWeeklyActivityLimit(state) - state.weekly.used), lang), { simge: "takvim" })}
@@ -929,9 +926,9 @@ function renderBanks() {
   return screenHead("banks") + `<div data-bank-account>${kunye({ simge: "banka", sol: !(state.finances.banking?.accounts || []).some((account) => !account.closed) ? "" : `<span class="banka-karti" aria-hidden="true"><i></i><b>${escapeText(state.player.name)}</b><small>•••• ${String(1000 + (state.world?.seed || state.meta?.seed || 7) % 9000).slice(-4)}</small></span>`, baslik: soz("Bankadaki paran", "Your money in the bank", "Twoje pieniądze w banku"), alt: `${text("İşlem bakiyesi", "Available transaction balance", "Dostępne środki na transakcje")}: <b>${money(state.finances.balance)}</b>`, tutar: money(worth.bank || 0) })}</div>
     ${renderResult()}
     ${renderBankAccounts(state, money, lang)}
-    <section class="panel bank-panel"><div class="panel-head"><h2>Kredi ve geri ödeme</h2></div><p class="context-note" data-bank-record>${escapeText(bankRecordText(state, document.documentElement?.lang || "tr"))}</p><div class="wealth-grid">${Object.keys(CREDIT_OFFERS).map((id) => { const offer = creditOffer(state, id); const check = creditAvailability(state, id); return `<button class="button decision" data-credit="${id}" ${check.ok ? "" : "disabled"} title="${escapeText(check.reason || "")}"><strong>${escapeText(offer.label)}: ${money(offer.cash)}</strong><small>${offer.months} ay × ${money(Math.ceil(offer.total / offer.months))} · toplam ${money(offer.total)}${check.reason ? ` · ${escapeText(check.reason)}` : ""}</small></button>`; }).join("")}</div>${loan ? `<button class="button button-quiet" data-repay-credit="1">İhtiyaç kredisini erken kapat</button>` : ""}<p class="context-note">Kredi gelir değildir: bugün nakit verir, gelecek aylara zorunlu ödeme yazar. Tutar ve toplam geri ödeme oyun içi varsayımdır; tarihsel banka teklifi değildir.</p></section>
+    ${kat("Kredi ve geri ödeme", `<p class="context-note" data-bank-record>${escapeText(bankRecordText(state, document.documentElement?.lang || "tr"))}</p><div class="wealth-grid">${Object.keys(CREDIT_OFFERS).map((id) => { const offer = creditOffer(state, id); const check = creditAvailability(state, id); return `<button class="button decision" data-credit="${id}" ${check.ok ? "" : "disabled"} title="${escapeText(check.reason || "")}"><strong>${escapeText(offer.label)}: ${money(offer.cash)}</strong><small>${offer.months} ay × ${money(Math.ceil(offer.total / offer.months))} · toplam ${money(offer.total)}${check.reason ? ` · ${escapeText(check.reason)}` : ""}</small></button>`; }).join("")}</div>${loan ? `<button class="button button-quiet" data-repay-credit="1">İhtiyaç kredisini erken kapat</button>` : ""}<p class="context-note">Kredi gelir değildir: bugün nakit verir, gelecek aylara zorunlu ödeme yazar. Tutar ve toplam geri ödeme oyun içi varsayımdır; tarihsel banka teklifi değildir.</p>`, { simge: "kira", cls: "bank-panel" })}
     ${renderExchange()}
-    <section class="panel"><div class="panel-head"><h2>Yatırımlar</h2><span>${money(worth.investments)}</span></div><p class="context-note">Değerler ay sonunda deterministik değişir. Her işlemde %1 alış/satış farkı vardır; getiri garanti değildir.</p><div class="wealth-grid">${Object.entries(
+    ${kat("Yatırımlar", `<p class="context-note">Değerler ay sonunda deterministik değişir. Her işlemde %1 alış/satış farkı vardır; getiri garanti değildir.</p><div class="wealth-grid">${Object.entries(
       INVESTMENTS,
     )
       .map(([id, item]) => {
@@ -939,20 +936,32 @@ function renderBanks() {
         const pl = investmentPL(p), risk = Math.max(...item.monthlyRates.map(Math.abs)) >= .04 ? economyText("Yüksek", "High") : item.monthlyRates.some(r=>r<0) ? economyText("Orta", "Moderate") : economyText("Düşük", "Low");
         return `<article class="wealth-card"><strong>${escapeText(item.label)}</strong><small>Değer ${money(p?.value || 0)} · Maliyet ${money(p?.basis || 0)}</small><p class="investment-pl"><span>${economyText("Gerçekleşmemiş kâr/zarar", "Unrealized P/L")}</span>: ${money(pl.amount)} (${pl.percent.toFixed(1)}%)</p><small>${economyText("Risk", "Risk")}: ${risk} · ${economyText("Satışta %1 işlem farkı daha düşülür.", "Selling deducts a further 1% fee.")}</small><div class="wealth-actions">${wealthButton("invest-buy", id, "₺5.000 al", "İşlem farkı dahil", state.finances.balance < 5050)}${wealthButton("invest-sell", id, "₺5.000 sat", "Nakit yarat", (p?.value || 0) < 5000)}${wealthButton("invest-sell-all", id, economyText("Tümünü sat", "Sell all"), economyText("Net tutardan %1 düşülür", "A 1% fee is deducted"), !(p?.value > 0))}</div></article>`;
       })
-      .join("")}</div></section>
+      .join("")}</div>`, { simge: "artis", cls: "bank-panel", sayi: money(worth.investments) })}
     ${kat(text("Bankaların geçmişi ve resmî kaynaklar", "Bank history and official sources", "Historia banków i oficjalne źródła"), renderBankHistory(state.time.date || `${economyYear(state)}-01-01`, lang), { cls: "bank-directory" })}`;
 }
 
-function renderEmlak() {
-  const ownedGoods = state.wealth.durables.map((d) => wealthButton("sell-durable", d.id, DURABLES[d.id].label, `${durableBenefit(d.id)} · ${economyText("İkinci el sat", "Sell used")}: ${money(Math.round(d.price * DURABLES[d.id].resale))}`)).join("");
-  const assetBuys = Object.entries(MARKET)
-    .filter(([id, item]) => MARKET_OWNERSHIP[id] && marketAvailableInYear(state, item))
-    .map(([id, item]) => wealthButton("spend", id, item.label, `${money(item.cost)} · ${marketEffectText(state, id)}`))
-    .join("");
+/** Wheels and their upkeep stand with the cars, bets with the bets; the rest stays in the shops. */
+const ROAD = ["bike", "scooter"], ROAD_CARE = ["car_service"], BET_COUNTERS = ["kumar", "ganyan"];
+const sellButton = (d) => wealthButton("sell-durable", d.id, DURABLES[d.id].label, `${durableBenefit(d.id)} · ${economyText("İkinci el sat", "Sell used")}: ${money(Math.round(d.price * DURABLES[d.id].resale))}`);
+const buyButtons = (wanted) => Object.entries(MARKET)
+  .filter(([id, item]) => wanted(id) && marketAvailableInYear(state, item))
+  .map(([id, item]) => wealthButton("spend", id, item.label, `${money(item.cost)} · ${marketEffectText(state, id)}`))
+  .join("");
+
+/** What stands in your rooms: sell it, or buy something new for them. */
+function renderGoods() {
+  const goods = state.wealth.durables.filter((d) => !ROAD.includes(d.id)), ownedGoods = goods.map(sellButton).join("");
+  const worth = goods.reduce((sum, d) => sum + Math.round(d.price * DURABLES[d.id].resale), 0);
   const homeGoods = Object.entries(DURABLES)
     .filter(([id]) => ["bed", "office", "entertainment"].includes(id))
     .map(([id, item]) => wealthButton("durable", id, item.label, `${money(item.price)} · ${durableBenefit(id)} · ${economyText("1 zaman; bir kez alınabilir", "1 decision; single ownership")}`, state.finances.balance < item.price))
     .join("");
+  return screenHead("esya") + kunye({ simge: "koltuk", baslik: goods.length ? soz(`${goods.length} parça eşyan var`, `You own ${goods.length} ${goods.length === 1 ? "thing" : "things"}`, `Liczba twoich rzeczy: ${goods.length}`) : soz("Henüz eşyan yok", "You own nothing yet", "Nic jeszcze nie masz"), alt: goods.length ? soz("Hepsini bugün satsan eline geçecek para", "What you would get if you sold it all today", "Tyle dostaniesz, jeśli dziś sprzedasz wszystko") : economyText("Aldığın her eşya odana gelir.", "Everything you buy appears in your room."), tutar: goods.length ? money(worth) : "" }) + `
+    ${ownedGoods ? `<section class="panel"><div class="panel-head"><h2>${soz("Sat", "Sell", "Sprzedaj")}</h2><span>${goods.length}</span></div><div class="wealth-grid">${ownedGoods}</div></section>` : ""}
+    <section class="panel"><div class="panel-head"><h2>${soz("Eşya al", "Buy things", "Kup rzeczy")}</h2></div><div class="wealth-grid">${homeGoods}${buyButtons((id) => MARKET_OWNERSHIP[id] && !ROAD.includes(MARKET_OWNERSHIP[id]))}</div>${renderResult()}</section>`;
+}
+
+function renderEmlak() {
   // One card for one car: what it costs at once, what it costs on credit, what it costs every month.
   const aracKarti = ([id, item]) => {
     const ways = [["vehicle-cash", item.price, soz("Peşin al", "Pay in full", "Zapłać całość")], ["vehicle-finance", Math.ceil(item.price * 0.35), soz("Krediyle al", "Buy on credit", "Kup na kredyt")]].map(([action, need, label]) => {
@@ -968,14 +977,13 @@ function renderEmlak() {
   const car = state.wealth.vehicle;
   return screenHead("emlak") + kunye({ simge: "araba", resim: car ? aracResmi(car.tier) : "", baslik: car ? escapeText(VEHICLES[car.tier].label) : "Araç yok", alt: car ? soz("Garajında bir araç var.", "There is a car in your garage.", "W garażu stoi auto.") : soz("Otobüs de bir hayat dersidir.", "The bus teaches you things too.", "Autobus też uczy życia."), tutar: car ? money(car.currentValue) : "" }) + `
     <section class="panel"><div class="panel-head"><h2>${car ? "Araba" : soz("Araç al", "Buy a vehicle", "Kup pojazd")}</h2></div><div class="${car ? "wealth-grid" : "arac-raf"}">${vehicles}</div></section>
-    <section class="panel"><div class="panel-head"><h2>${soz("Evindeki eşyalar", "Things in your home", "Rzeczy w domu")}</h2><span>${state.wealth.durables.length}</span></div>${ownedGoods ? `<div class="wealth-grid">${ownedGoods}</div>` : `<p class="empty">${economyText("Henüz kalıcı eşya yok. Aldığın her eşya odana gelir.", "No owned items yet. Everything you buy appears in your room.")}</p>`}</section>
-    <section class="panel"><div class="panel-head"><h2>${soz("Eşya al", "Buy things", "Kup rzeczy")}</h2></div><div class="wealth-grid">${homeGoods}${assetBuys}</div>${renderResult()}</section>`;
+    <section class="panel"><div class="panel-head"><h2>${soz("İki teker ve bakım", "Two wheels and upkeep", "Dwa kółka i serwis")}</h2></div><div class="wealth-grid">${state.wealth.durables.filter((d) => ROAD.includes(d.id)).map(sellButton).join("")}${buyButtons((id) => ROAD.includes(MARKET_OWNERSHIP[id]) || ROAD_CARE.includes(id))}</div>${renderResult()}</section>`;
 }
 
 function renderMarket() {
   const groups = {};
   for (const [id, item] of Object.entries(MARKET)) {
-    if (MARKET_OWNERSHIP[id] || !marketAvailableInYear(state, item)) continue;
+    if (MARKET_OWNERSHIP[id] || ROAD_CARE.includes(id) || item.risk === "gambling" || !marketAvailableInYear(state, item)) continue;
     const cat = item.category || "Diğer";
     if (!groups[cat]) groups[cat] = [];
     groups[cat].push([id, item]);
@@ -991,7 +999,7 @@ function renderMarket() {
   const daramcikLabel = { tr: "Mahalle & Gece", en: "Neighbourhood & Night", pl: "Dzielnica i noc" }[lang] || "Mahalle & Gece";
   return screenHead("market") + `<p class="context-note">${soz("Temel giderlerin aylık bütçende. Buradakiler ek harcamadır.", "Your basic costs are in the monthly budget. Everything here is extra.", "Podstawowe wydatki są w budżecie. Tu kupujesz dodatki.")} <span>${escapeText(periodContext(state).label)}</span>.</p>
     <div class="market-shelves" role="tablist" aria-label="Çarşı rafları">${shelves.map((shelf) => `<button type="button" class="button button-quiet${shelf.id === open ? " is-active" : ""}" data-market-shelf="${shelf.id}" aria-pressed="${shelf.id === open}">${escapeText(shelf.label)}</button>`).join("")}<button type="button" class="button button-quiet${daramcikOpen ? " is-active" : ""}" data-market-shelf="daramcik" aria-pressed="${daramcikOpen}" data-i18n-skip>${escapeText(daramcikLabel)}</button></div>
-    ${daramcikOpen ? `${notice ? renderResult() : ""}${renderDaramcikShelf(state, { escapeText, lang })}` : ""}
+    ${daramcikOpen ? `${notice ? renderResult() : ""}${renderDaramcikShelf(state, { escapeText, lang, without: BET_COUNTERS })}` : ""}
     <div class="carsi-raflar">${visible.map(([cat, rows]) => `<section class="panel"><div class="panel-head"><h2>${escapeText(cat)}</h2><span>${rows.length}</span></div><div class="wealth-grid">${rows.map(([id, item]) => wealthButton("spend", id, item.label, `${money(item.cost)} · ${marketEffectText(state, id)}`)).join("")}</div></section>`).join("")}</div>`;
 }
 
@@ -1274,7 +1282,36 @@ function renderSettings() {
     <section class="panel"><h2>${soz("Oyun", "Game", "Gra")}</h2><label class="life-nav-remember"><input type="checkbox" data-remember-screen="">${soz("Son açtığım ekrandan başla", "Start from the last screen", "Zaczynaj od ostatniego ekranu")}</label><div class="screen-links"><button class="button button-quiet" data-view="saves">${ikon("kayit")}${escapeText(screenTitle("saves", lang))}</button><button class="button button-quiet" data-open-help="">${ikon("yardim")}${soz("Nasıl oynanır?", "How to play?", "Jak grać?")}</button></div></section></div>`;
 }
 
+/** One live word for every entry of the telephone. */
+function telefonBilgisi() {
+  const car = state.wealth.vehicle, partner = state.social.currentPartnerNpcId && getPerson(state, state.social.currentPartnerNpcId), here = currentDistrict(state);
+  return { banks: money(netWorth(state).bank || 0), emlak: car ? escapeText(VEHICLES[car.tier].label) : soz("araç yok", "no car", "brak auta"), esya: soz(`${state.wealth.durables.length} eşyan var`, `${state.wealth.durables.length} owned`, `masz: ${state.wealth.durables.length}`), city: escapeText(here ? here.name : state.player.city), home: `${money(getMonthlySummary(state).housing)} / ${soz("ay", "month", "mies.")}`, people: String(state.people.filter((person) => !person.deceased).length), relationships: partner ? escapeText(partner.name) : "", calendar: tarihParca(state.time.date).ay };
+}
+/** Who could be called, and what the telephone has to say: the home screen and the device read the same list. */
+function telefonDurumu(count = 4) {
+  const calls = hizliArama(state, state.people.filter(ayniEv).map((person) => person.id), count), cases = inboxCases(state);
+  return { calls, waiting: cases.length, notes: bildirimler(state, { money, calls, urgent: cases.filter((row) => row.rank <= 1).length }) };
+}
+function renderPhone() {
+  const { calls, waiting, notes } = telefonDurumu();
+  const todo = getAvailableDecisions(state).filter((d) => TELEFONDAN.includes(d.id) && canApplyDecision(state, d.id).ok).sort((a, b) => TELEFONDAN.indexOf(a.id) - TELEFONDAN.indexOf(b.id)).slice(0, 3);
+  return screenHead("telefon") + telefonHtml(state, { money, alt: telefonBilgisi(), badges: { inbox: waiting || "" }, calls, notes, todo, result: notice ? renderResult() : "" });
+}
+/** Beside the device on wide screens, below it on phones: people worth a call and the last news. */
+function phoneSide() {
+  const { calls } = telefonDurumu(5), news = recentNotices(state).slice(0, 5);
+  return `<aside class="tel-yani"><section class="panel"><div class="panel-head"><h2>${soz("Kimi arasan?", "Who could you call?", "Do kogo zadzwonić?")}</h2></div>${calls.map(({ person }) => personRow(person, "data-open-person")).join("") || `<p class="empty">${soz("Herkes zaten yanında.", "Everybody is already with you.", "Wszyscy są już przy tobie.")}</p>`}</section>
+    <section class="panel"><div class="panel-head"><h2>${soz("Son haberler", "Latest news", "Ostatnie wieści")}</h2></div>${news.map((memory) => `<p class="memory">${escapeText(gameplayText(memory.text))} <small>${memory.year}</small></p>`).join("") || `<p class="empty">${soz("Henüz haber yok.", "No news yet.", "Na razie brak wieści.")}</p>`}</section></aside>`;
+}
+function renderGambling() {
+  const bets = Object.entries(MARKET).filter(([, item]) => item.risk === "gambling" && marketAvailableInYear(state, item)).map(([id, item]) => wealthButton("spend", id, item.label, `${money(item.cost)} · ${marketEffectText(state, id)}`)).join("");
+  return screenHead("kumar") + kumarHtml(state, { money, bets, result: notice ? renderResult() : "", tables: renderDaramcikShelf(state, { escapeText, lang: window.tlabI18n?.getLang?.() || "tr", only: BET_COUNTERS }) });
+}
+
 const VIEW_RENDERERS = {
+  telefon: renderPhone,
+  esya: renderGoods,
+  kumar: renderGambling,
   dashboard: renderDashboard,
   city: () => screenHead("city") + renderLocationPanel(),
   decisions: () => renderDashboard("decisions"),
@@ -1338,24 +1375,28 @@ function render() {
   const terminal = Boolean(state.lifetime?.death);
   let workspace = terminal
     ? renderLifetimeTerminal(state, money)
-    : (activeView === "dashboard" ? "" : renderTabs(activeView, window.tlabI18n?.getLang?.() || "tr")) + (activeView === "dashboard" || (state.world?.scenario?.pendingEvent && activeView !== "decisions") ? "" : renderScenarioPanel()) + (VIEW_RENDERERS[activeView] || renderDashboard)() +
+    : (activeView === "dashboard" ? "" : renderTabs(activeView, window.tlabI18n?.getLang?.() || "tr", telefonSimgesi(state))) + (activeView === "dashboard" || (state.world?.scenario?.pendingEvent && activeView !== "decisions") ? "" : renderScenarioPanel()) + (VIEW_RENDERERS[activeView] || renderDashboard)() +
       (activeView === "character" ? renderLineage(state) : "");
   // Keep this one result outside person inspectors and collapsed finance ledgers.
   if (jobStartOutcome) workspace = renderJobResult() + workspace;
   const language = window.tlabI18n?.getLang?.() || "tr", home = evDonemi(state);
-  const waiting = terminal ? 0 : inboxCases(state).length;
+  const cases = terminal ? [] : inboxCases(state), waiting = cases.length;
+  const inPhone = !terminal && (activeView === "telefon" || PHONE_APPS.includes(activeView)), page = `<section class="workspace" data-screen="${terminal ? "son" : activeView}">${workspace}</section>`;
+  // The device scrolls by itself on wide screens: a purchase must not throw the reader back to the top.
+  const scrolled = drawnView === activeView ? app.querySelector?.(".tel-govde .tc-page-regions")?.scrollTop || 0 : 0;
+  drawnView = activeView;
   app.innerHTML = `
     <main class="game-frame" data-ekran="${terminal ? "son" : activeView}" data-donem="${home}" style="--duvar:${duvarRengi(home)}">
       ${terminal || activeView === "dashboard" ? "" : `<div class="fon" aria-hidden="true" style="--fon:url('${fonYolu(state, activeView)}')"></div>`}
-      <nav class="side-nav" aria-label="Oyun bölümleri">${renderNavigation(terminal ? "" : activeView, { ended: terminal, language, badges: { inbox: waiting }, slot: getActiveSlot(localStorage), saveStatus: escapeText(saveStatus) })}</nav>
+      <nav class="side-nav" aria-label="Oyun bölümleri">${renderNavigation(terminal ? "" : activeView, { ended: terminal, language, badges: { telefon: waiting, inbox: waiting }, slot: getActiveSlot(localStorage), saveStatus: escapeText(saveStatus) })}</nav>
       <header class="game-topbar">
-        ${terminal ? "" : `<button type="button" class="geri" data-view="dashboard" aria-label="${escapeText(bankText(language, "Eve dön", "Back home", "Wróć do domu"))}">${ikon("geri")}</button>`}
+        ${terminal ? "" : `<button type="button" class="geri" data-view="${parentOf(activeView)}" aria-label="${escapeText(parentOf(activeView) === "telefon" ? bankText(language, "Telefona dön", "Back to the phone", "Wróć do telefonu") : bankText(language, "Eve dön", "Back home", "Wróć do domu"))}">${ikon("geri")}</button>`}
         ${kimlik(state, activeView === "character", terminal)}
         ${renderLifeStatus(state, { worth: netWorth(state), remaining: Math.max(0, getWeeklyActivityLimit(state) - state.weekly.used), money, language })}
         <div class="top-meta"><span data-meta="calendar">${escapeText(gameDateLabel(state))} · H${state.time.weekOfMonth}</span><span data-meta="location">${oturulanBina(state) < 0 || terminal ? "" : `${escapeText(binaAdi(oturulanBina(state)))}, `}${escapeText(currentDistrict(state) ? `${CITIES[currentDistrict(state).city]} / ${currentDistrict(state).name}` : state.player.city)}</span></div>
       </header>
-      <div class="game-body"><section class="workspace" data-screen="${terminal ? "son" : activeView}">${workspace}</section></div>
-      ${terminal ? "" : renderAreaBar(activeView, language, { finance: state.finances.arrears > 0 })}
+      <div class="game-body${inPhone ? " telefonlu" : ""}">${inPhone ? telefonGovdesi(state, activeView, page) + phoneSide() : page}</div>
+      ${terminal ? "" : renderAreaBar(activeView, language, { finance: state.finances.arrears > 0, telefon: cases.some((row) => row.rank <= 1) }, telefonSimgesi(state))}
       ${openPaper === "gecen" && lastWeek ? arkaYuz(lastWeek, { text: escapeText, money }) : ""}
       ${renderEvent()}
       ${helpOpen ? renderHelpModal() : ""}
@@ -1382,6 +1423,7 @@ function render() {
     listeAra(activeView, app);
     applyLangPhrases();
   }
+  if (scrolled) { const regions = app.querySelector(".tel-govde .tc-page-regions"); if (regions) regions.scrollTop = scrolled; }
   const heading = app.querySelector?.(".workspace-head h1");
   if (heading) heading.textContent = screenTitle(activeView, language);
   bindLifeShell(app, activeView, language, localStorage);
@@ -1481,7 +1523,7 @@ function render() {
     button.addEventListener("click", () => {
       selectedPersonId = button.dataset.person;
       notice = "";
-      personSheet = Boolean(window.matchMedia?.("(max-width: 999px)").matches);
+      personSheet = true;
       render();
     }),
   );
@@ -1493,7 +1535,7 @@ function render() {
   document.querySelectorAll("[data-open-person]").forEach((button) =>
     button.addEventListener("click", () => {
       selectedPersonId = button.dataset.openPerson;
-      personSheet = Boolean(window.matchMedia?.("(max-width: 999px)").matches);
+      personSheet = true;
       navigateScreen("people");
     }),
   );
@@ -1749,12 +1791,12 @@ function exchangeRateLabel(value) {
 }
 function renderExchange() {
  const positions=exchangePortfolio(state);
- return `<section class="panel"><div class="panel-head"><div><p class="eyebrow">DÖVİZ VE ALTIN</p><h2>Büro ve portföy</h2></div></div><p class="context-note">Alırken büro satış fiyatını, satarken büro alış fiyatını kullanırsın. İşlem ücreti toplam tutara dahildir; fiyat değişince varlıklarının değeri de değişir.</p><details><summary>Kur, altın ve işlem fiyatı nasıl hesaplanır?</summary><p class="context-note">Gösterge kur işlem fiyatı değildir. Son kaynaklı kur taşınır; büro makası ve %0,2 ücret oyun varsayımıdır. Altın: önceki tamamlanmış ayın ons ortalaması × USD kuru × saf gram / 31,1034768. Kaynak ufkundan sonrası açıkça kurgu senaryodur.</p></details><div class="wealth-grid">${Object.entries(EXCHANGE_ASSETS).filter(([id,a])=>id!=='DEM'||state.time.date<'2002-01-01'||positions.some(p=>p.id===id)).map(([id,a])=>{
+ return kat(soz("Döviz ve altın", "Currency and gold", "Waluty i złoto"), `<p class="context-note">Alırken büro satış fiyatını, satarken büro alış fiyatını kullanırsın. İşlem ücreti toplam tutara dahildir; fiyat değişince varlıklarının değeri de değişir.</p><details><summary>Kur, altın ve işlem fiyatı nasıl hesaplanır?</summary><p class="context-note">Gösterge kur işlem fiyatı değildir. Son kaynaklı kur taşınır; büro makası ve %0,2 ücret oyun varsayımıdır. Altın: önceki tamamlanmış ayın ons ortalaması × USD kuru × saf gram / 31,1034768. Kaynak ufkundan sonrası açıkça kurgu senaryodur.</p></details><div class="wealth-grid">${Object.entries(EXCHANGE_ASSETS).filter(([id,a])=>id!=='DEM'||state.time.date<'2002-01-01'||positions.some(p=>p.id===id)).map(([id,a])=>{
  const q=exchangeQuote(state,id),p=positions.find(p=>p.id===id);
  if(!q)return `<article class="wealth-card"><strong>${escapeText(a.label)}</strong><small>Bu tarihte doğrulanmış fiyat bulunmuyor; işlem kapalı.</small></article>`;
  const button=side=>{const check=exchangeAvailability(state,id,side,a.step);return `<button class="button button-quiet" data-exchange="${id}" data-side="${side}" data-quantity="${a.step}" ${check.ok?'':'disabled'} title="${escapeText(check.reason||'')}">${a.step} ${side==='buy'?'al':'sat'}</button>`;};
  return `<article class="wealth-card"><strong>${escapeText(a.label)}</strong><small>${q.future?'KURGU SENARYO · ':''}Kaynak: ${q.sourceDate}${q.goldMonth?' · Altın ayı '+q.goldMonth:''}</small><p>1 birim gösterge: ${exchangeRateLabel(q.reference)}<br>Büro alış: ${exchangeRateLabel(q.bid*q.unit)} · satış: ${exchangeRateLabel(q.ask*q.unit)}</p><small>TL bakiyenin alış karşılığı: ${Math.max(0,state.finances.balance/(q.ask*(1+q.fee))).toLocaleString('tr-TR',{maximumFractionDigits:2})}</small><p>Miktar ${p?.quantity||0} · Maliyet ${money(p?.basis||0)}<br>Net değer ${money(p?.value||0)} · Kâr/zarar ${money(p?.profit||0)}</p>${!q.available?`<small>${escapeText(q.reason)}</small>`:''}<div class="wealth-actions">${button('buy')}${button('sell')}</div></article>`;
- }).join('')}</div><details><summary>Son işlemler ve fiyat yöntemi</summary><p>TCMB gösterge ve efektif kur bültenleri; Dünya Bankası Pink Sheet altın; Darphane ziynet saf gramları. Kaynaklar çeyreklik örneklenmiştir, günlük seri değildir. 2002 sonrası eski mark satışı 1 EUR = 1,95583 DEM sabit paritesiyle hesaplanır. Tarihsel popülerlik istatistiği iddiası yok; ana dövizlerde daha dar oyun makası uygulanır.</p>${(state.wealth.exchange?.history||[]).slice(-12).reverse().map(r=>`<p>${escapeText(r.date)} · ${escapeText(r.id)} · ${r.quantity} ${r.side==='buy'?'alış':r.side==='gift'?'hediye':'satış'} · ${money(r.cash)} · Satıştan doğan kâr/zarar ${money(r.realized)}</p>`).join('')}</details></section>`;
+ }).join('')}</div><details><summary>Son işlemler ve fiyat yöntemi</summary><p>TCMB gösterge ve efektif kur bültenleri; Dünya Bankası Pink Sheet altın; Darphane ziynet saf gramları. Kaynaklar çeyreklik örneklenmiştir, günlük seri değildir. 2002 sonrası eski mark satışı 1 EUR = 1,95583 DEM sabit paritesiyle hesaplanır. Tarihsel popülerlik istatistiği iddiası yok; ana dövizlerde daha dar oyun makası uygulanır.</p>${(state.wealth.exchange?.history||[]).slice(-12).reverse().map(r=>`<p>${escapeText(r.date)} · ${escapeText(r.id)} · ${r.quantity} ${r.side==='buy'?'alış':r.side==='gift'?'hediye':'satış'} · ${money(r.cash)} · Satıştan doğan kâr/zarar ${money(r.realized)}</p>`).join('')}</details>`, { simge: "altin", cls: "bank-panel", sayi: money(positions.reduce((sum, p) => sum + (p.value || 0), 0)) });
 }
 function renderBusinessManagement(){
  const b=state.flags.business,r=b.lastResult;

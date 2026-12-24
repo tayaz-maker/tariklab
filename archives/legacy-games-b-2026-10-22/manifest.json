@@ -7922,7 +7922,7 @@
     },
     {
       "path": "public/games/tc-sim/index.html",
-      "sha256": "4ad0f4a5a302c80f81afe682a0ffdbef511f0845f48c8efe429a37f34269407e"
+      "sha256": "9da2e2641b7a2ccb3afec1521ed86e5fbeada0dc2d673cd8a90c2ba9302e1489"
     },
     {
       "path": "public/games/tc-sim/js/adult-life-events.js",
@@ -7930,7 +7930,7 @@
     },
     {
       "path": "public/games/tc-sim/js/app.js",
-      "sha256": "564dcc323c7ef8b05bec2f91866bade11f143682458dae73adea878f41027fbf"
+      "sha256": "cc72dccc7adcdf7d816eb4b1080cb207b6dfe81d8df0535bd3b3e8249635a2bc"
     },
     {
       "path": "public/games/tc-sim/js/askerlik.js",
@@ -7962,7 +7962,7 @@
     },
     {
       "path": "public/games/tc-sim/js/banks-presentation.js",
-      "sha256": "2a59e9024b4471eac3d39225ceab10c5bb914367fec11f2d0bfe18a6b133a697"
+      "sha256": "c464cd58cc9ccbbcbff5ea7b7f8a348dc4cf804f7ed5553388c73af6f34c5ea7"
     },
     {
       "path": "public/games/tc-sim/js/body-events.js",
@@ -8046,7 +8046,7 @@
     },
     {
       "path": "public/games/tc-sim/js/help.js",
-      "sha256": "7e37732e7b949bbf506a77732449b5cb032fab997eacc7750fb0065127299913"
+      "sha256": "3e459edacd5d1af387d0bdcf8c38392b0ef22bfbc381306305478474ab3dca43"
     },
     {
       "path": "public/games/tc-sim/js/historical-scenarios.js",
@@ -8114,7 +8114,7 @@
     },
     {
       "path": "public/games/tc-sim/js/navigation.js",
-      "sha256": "c26b5e5c7cee2c49402133c8982950fb408e19220c0fcf97c5aee02a362e98d7"
+      "sha256": "bba71f1769856fc18d2dd26270ecac29e3ce6a1ec28f90e7c05ff7ff31a9d51e"
     },
     {
       "path": "public/games/tc-sim/js/network.js",
@@ -8194,7 +8194,7 @@
     },
     {
       "path": "public/games/tc-sim/js/ui-shell.js",
-      "sha256": "24cb5e3be99bb831351eb6c847c5b0800eb8ac4ef87be54ec5f138403cac48dd"
+      "sha256": "ea8c73f87e08cdda326a2912214e6f252ac9e3ace2cb5d500ba1bc12ac5fb711"
     },
     {
       "path": "public/games/tc-sim/js/wealth.js",
@@ -8218,11 +8218,11 @@
     },
     {
       "path": "public/games/tc-sim/styles.css",
-      "sha256": "f56c07d585ddd7043d5968f2fd494c63576b898962d1330c29de96a721404617"
+      "sha256": "c74170aa372e654866539d89b730d95aa395473c4566a729a0a3800e4a51f0f3"
     },
     {
       "path": "public/games/tc-sim/ui-shell.css",
-      "sha256": "58533cddb8f4ec48d7d0e028ed3b7d6a219bd2742a1c245de90645f9066a5e74"
+      "sha256": "e8e50101731c52c6ed77b22ecac4b9d15a8f52c9a0381f63c8bee888f763dfcb"
     }
   ],
   "productionRemovedBytes": 8779396

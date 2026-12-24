@@ -203,8 +203,7 @@ try {
     await navigate("finance");
     assert.equal(await page.locator("[data-credit], [data-repay-credit], [data-exchange], [data-wealth-action^='invest-']").count(), 0, "bank transaction controls appear only in Banks");
     assert.ok(await page.locator(".wealth-summary").count() > 0, "accounting summary remains in Money");
-    await revealTcNavigation(page, "banks");
-    await page.locator('.side-nav [data-view="banks"]').focus();
+    await (await revealTcNavigation(page, "banks")).focus();
     await page.keyboard.press("Enter");
     assert.equal(await page.locator("[data-bank-account]").count(), 1, "bank navigation works by keyboard");
     await page.screenshot({ path: `${out}/${stem}-bank-history.png`, fullPage: true });
@@ -401,9 +400,7 @@ try {
     recordBankMonth(loaded,"default");
     await page.evaluate(({state,key})=>localStorage.setItem(key,JSON.stringify(state)),{state:loaded,key});
     await page.reload({waitUntil:"networkidle"});await page.locator("#continue-game").click();
-    const bankNav = page.locator('.side-nav [data-view="banks"]');
-    await revealTcNavigation(page, "banks");
-    await bankNav.click();
+    await navigateTc(page, "banks");
     const restricted = page.locator('[data-credit="medium"]');
     assert.equal(await restricted.isDisabled(),true);assert.match(await restricted.getAttribute("title"),/40/);
     assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).finances.balance,key),saved.finances.balance);
@@ -508,8 +505,8 @@ try {
       assert.equal(evidenceSave.events.active.eventId,"family_late_night");
       await page.locator('[data-event-choice="truth"]').click();
     }
-    // Read the single case-evidence summary on Today, then return to its action screen.
-    await navigateTc(page,'dashboard');
+    // Read the single case-evidence summary among the messages, then return to its action screen.
+    await navigateTc(page,'inbox');
     assert.equal(await page.locator('[data-icra-evidence]').count(),1);
     assert.ok((await page.locator('[data-icra-evidence]').innerText()).includes(["Dosya delili","Case evidence","Dokumentacja sprawy"][["tr","en","pl"].indexOf(language)]));
     await navigateTc(page,'decisions'); await openTcFolds(page);
@@ -607,9 +604,7 @@ try {
       await page.evaluate(({state,key})=>localStorage.setItem(key,JSON.stringify(state)),{state:promise,key});
       await page.reload({waitUntil:"networkidle"});await page.locator("#continue-game").click();
       if(kept){
-        const people=page.locator('.side-nav [data-view="people"]');
-        await revealTcNavigation(page, "people");
-        await people.click();await page.locator('[data-person="mehmet"]').click();
+        await navigateTc(page, "people");await page.locator('[data-person="mehmet"]').click();
         await page.locator('[data-social-action="fulfill_promise"][data-person-id="mehmet"]').click();
       } else await page.locator('[data-event-choice="acknowledge"]').click();
       const resolvedPromise=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
@@ -659,9 +654,7 @@ try {
     visibleRisk.household.homeId="studio";visibleRisk.household.location={districtId:"kadikoy",lastMoveWeek:0};
     await page.evaluate(({state,key})=>localStorage.setItem(key,JSON.stringify(state)),{state:visibleRisk,key});
     await page.reload({waitUntil:"networkidle"});await page.locator("#continue-game").click();
-    const riskHome=page.locator('.side-nav [data-view="home"]');
-    await revealTcNavigation(page, "home");
-    await riskHome.click();
+    await navigateTc(page, "home");
     await openTcFolds(page);
     const riskCopy=await page.locator('[data-location-risk]').innerText();
     assert.ok(riskCopy.includes('+2'));

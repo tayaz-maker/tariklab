@@ -54,7 +54,7 @@ export async function correctionFlows(page,surface,id,lang,out) {
     await scrollNav(page,frame,"career","data-view");
     await navigateTc(frame,"market");
     await act(frame, '[data-wealth-action="spend"][data-wealth-value="coffee"]');
-    await navigateTc(frame,"emlak");
+    await navigateTc(frame,"esya");
     await act(frame, '[data-wealth-action="spend"][data-wealth-value="laptop"]');
     let state=await saved(page);assert.equal(state.finances.balance,177820);assert.equal(state.wealth.durables[0].id,"computer");
     assert.equal(await frame.locator('[data-wealth-action="spend"][data-wealth-value="laptop"]').isDisabled(),true);
@@ -66,14 +66,12 @@ export async function correctionFlows(page,surface,id,lang,out) {
         const r=spendLifestyle(s,"betting");if((r.effects.cash>0)===winning){seed=candidate*7919;break;}
       }
       assert.ok(seed);frame=await loadFixture(page,seed);
-      await navigateTc(frame,"market");
-      await frame.locator('[data-market-shelf="gece"]').click();
+      await navigateTc(frame,"kumar");
       await act(frame, '[data-wealth-action="spend"][data-wealth-value="betting"]');
       state=await saved(page);assert.equal(state.finances.balance>200000,winning);
       const cash=state.finances.balance;
       await page.reload({waitUntil:"networkidle"});frame=await (await page.locator("iframe").elementHandle()).contentFrame();
-      await frame.locator("#continue-game").click();await navigateTc(frame,"market");
-      await frame.locator('[data-market-shelf="gece"]').click();
+      await frame.locator("#continue-game").click();await navigateTc(frame,"kumar");
       assert.equal(await frame.locator('[data-wealth-action="spend"][data-wealth-value="betting"]').isDisabled(),true);
       assert.equal((await saved(page)).finances.balance,cash);
     }
