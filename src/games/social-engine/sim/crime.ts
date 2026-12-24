@@ -3,7 +3,7 @@
 // protection money, dealing, a fight. Everything leaves a trace: witnesses raise the heat, heat
 // brings the police, an arrest brings charges, charges bring a court date, and a conviction
 // brings a fine, probation or time inside — and a record that follows the player around.
-import type { Npc, World } from "../core/types.ts";
+import type { Law, Npc, World } from "../core/types.ts";
 import { DAY, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { accusative, genitive } from "../core/suffix.ts";
@@ -102,6 +102,8 @@ export function record(w: World, k: string, proof: number, heat: number): void {
 }
 /** What somebody can have looked on at. */
 const LOOKED = new Set(["yankesici", "tezgah", "darp", "soygun", "harac", "gasp", "ticaret", "arac", "trafik", "calinti", "nitelikli"]);
+/** A name is made by those who can say whose it was: of a scarf there is less to tell. */
+const nam = (l: Law, v: number): number => (l.maske ? v * 0.4 : v);
 /** Nobody holds it against somebody whose face they have not seen. */
 function hurt(w: World, n: Npc, by: number): void {
   if (!w.player.law.maske) n.rel.player = clamp((n.rel.player ?? 0) - by, -100, 100);
@@ -162,7 +164,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
       const got = r2(Math.min(purse(w, n), 400, Math.max(0, n.money)));
       n.money = r2(n.money - got); // it comes out of their pocket, not out of thin air
       p.money = r2(p.money + got);
-      l.racon = clamp(l.racon + 0.6, 0, 100);
+      l.racon = clamp(l.racon + nam(l, 0.6), 0, 100);
       // nobody felt it, but somebody may have seen it
       if (rnd(w) < seen * 0.035) record(w, "yankesici", 0.35, 6);
       else l.heat = clamp(l.heat + 1, 0, 100);
@@ -212,7 +214,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
     adli(w, n, "gasp", -10, "gasp", `${accusative(n.title)} silahla soyan {o} diyorlar.`, seen || !night ? -10 : -6);
     if (!l.maske) bump(p, "itibar", -9);
     bump(p, "maneviyat", -3);
-    l.racon = clamp(l.racon + 3.5, 0, 100);
+    l.racon = clamp(l.racon + nam(l, 3.5), 0, 100);
     // the victim always goes to the police; whether they can describe you is another matter
     record(w, "gasp", seen || !night ? 0.9 : 0.55, seen || !night ? 34 : 20);
     p.money = r2(p.money + got);
@@ -284,7 +286,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
     p.inv[k] = has(p, k) - 1;
     if (p.inv[k] <= 0) delete p.inv[k];
     p.money = r2(p.money + price);
-    l.racon = clamp(l.racon + 0.8, 0, 100);
+    l.racon = clamp(l.racon + nam(l, 0.8), 0, 100);
     l.sold++;
     const holder = w.turf[turfAt(p.x, p.y)].who;
     if (holder && holder !== "sen") w.rivals[holder].kin = clamp(w.rivals[holder].kin + 3, 0, 100);
@@ -314,7 +316,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
       const full = rint(w, 600, 2600),
         got = again ? Math.round(full * 0.14) : full;
       p.money = r2(p.money + got);
-      l.racon = clamp(l.racon + (again ? 1 : 4), 0, 100);
+      l.racon = clamp(l.racon + nam(l, again ? 1 : 4), 0, 100);
       bump(p, "maneviyat", -3);
       // found in the morning: prints, a neighbour who heard something, and the same crowbar marks as last time
       record(w, "soygun", Math.min(0.85, (seen ? 0.7 : 0.25) + hand * 0.08), (seen ? 22 : 9) + hand * 2);
