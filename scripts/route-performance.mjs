@@ -126,7 +126,8 @@ try {
    if(route.id==='hanedanian')assert.ok(network.some(r=>new URL(r.url).pathname==='/games/hanedanian/sw.js'),'worker bootstrap must be included in the network measurement');
    const geometry=await stage('geometry',()=>surface.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})));
    assert.ok(geometry.scroll<=geometry.width+1,`${route.id}/${width}: overflow ${JSON.stringify(geometry)}`);
-   const gameRequests=requests.filter(r=>/\/games\/|\/vendor\/pixi\/|\/assets\/(?:game-shell|store)-/.test(r.url));
+   // The offline worker stores the site's scripts in the background (root-offline tests); this is about the page itself.
+   const gameRequests=requests.filter(r=>!r.serviceWorker&&/\/games\/|\/vendor\/pixi\/|\/assets\/(?:game-shell|store)-/.test(r.url));
    if(route.id==='portal')assert.deepEqual(gameRequests,[],'portal must not fetch game assets, store or Pixi');
    assert.deepEqual(caseErrors,[],`${route.id}/${width}: console or measurement`);
    rows.push({route:route.id,width,firstReadableMs,transferBytes,requestCount,browserRequestCount:requests.length,pixiBodyBytes:network.filter(r=>/\/vendor\/pixi\//.test(r.url)).reduce((n,r)=>n+r.bodyBytes,0),network,workerMetadata,gameRequests:gameRequests.map(r=>r.url),overflow:geometry.scroll-geometry.width,errors:caseErrors});
