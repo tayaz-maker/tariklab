@@ -402,14 +402,17 @@ const fitTwo = (w: World, e: Spouse, x: Between, day: number): boolean => {
   }
 };
 /** Every child somebody stays at home for, and who would be there instead: nobody at all for one that is not yet one year old, and nothing that
- *  costs as much as it brings. */
+ *  taken together costs as much as it brings, or more than there is for the first month. */
 function backToWork(w: World): [number, Care | undefined][] {
-  const m = minuteOf(w),
-    wage = (w.player.love.es?.pay ?? 0) * 0.55;
-  return w.player.love.kids.flatMap((k, i): [number, Care | undefined][] => {
+  const p = w.player,
+    m = minuteOf(w);
+  let left = Math.min((p.love.es?.pay ?? 0) * 0.55, p.money + p.fin.bank);
+  return p.love.kids.flatMap((k, i): [number, Care | undefined][] => {
     if (k.care !== "es" || k.kimde || !minor(k, m)) return [];
-    const age = ageOf(k, m);
-    return [[i, age < 1 ? undefined : (["nine", age < 6 ? "kres" : "etut", age >= 9 ? "anahtar" : "bakici"] as Care[]).find((c) => !careWhy(w, k, c, m) && CARE[c].cost < wage)]];
+    const age = ageOf(k, m),
+      c = age < 1 ? undefined : (["nine", age < 6 ? "kres" : "etut", age >= 9 ? "anahtar" : "bakici"] as Care[]).find((q) => !careWhy(w, k, q, m) && CARE[q].cost < left);
+    left -= c ? CARE[c].cost : 0;
+    return [[i, c]];
   });
 }
 const busy = (w: World): boolean => {

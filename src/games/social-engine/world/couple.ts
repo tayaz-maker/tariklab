@@ -22,7 +22,7 @@ export const BETWEEN: Between[] = [
     ["\"Yarı yarıya\"", null, "Kalemi ikiye bölmeye kalktı. Faturalar bölündü, kalem sağlam.", "h4 p-85 k-85"],
     ["\"Ben hallederim\"", null, "Hallettin. {n} teşekkür etmedi ama çayı senin bardağınla getirdi.", "h7 p-170"],
     ["Televizyonu aç", null, "Televizyonda da bir çift fatura konuşuyordu.", "h-5 k-170 m-1"]),
-  B("donus", 200, "{n}'i eski işyerinden aramışlar. \"Masam duruyormuş,\" dedi. Masayı da özlemiş, maaşı da; hangisini daha çok, söylemedi.", { if: "evde", w: 9 },
+  B("donus", 200, "{n} eski işyerinden telefon almış. \"Masam duruyormuş,\" dedi. Masayı da özlemiş, maaşı da; hangisini daha çok, söylemedi.", { if: "evde", w: 9 },
     ["\"Dön. Gerisini çözeriz\"", null, "Ertesi pazartesi iki kişi birden ayakkabı aradı. Çocuğa kimin bakacağı da bulundu; bulan sen değildin.", "h8 m2 w1"],
     ["\"Sen ne istiyorsun?\" diye sor", at("zihin", 4), "Uzun sustu. Sonra bir cümlede hem istediğini hem korktuğunu söyledi. Pazartesi işe gitti, akşam geldi, yorgundu, iyiydi.", "h12 m3 w1", "\"Bilmiyorum,\" dedi. Sen de bilmiyordun. Masa duruyor.", "h2"],
     ["\"Biraz daha\" de", null, "Bir yıl daha, dediniz. Takvim bu cümleyi ikinci kez duyuyor.", "h-4 m-1"]),
