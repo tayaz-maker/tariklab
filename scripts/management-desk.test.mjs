@@ -131,7 +131,10 @@ test("frozen baseline: historical-start-agnostic content and simulation sources 
   // Astra TC-1: compose the child-care payoff with the accepted TC-2 sources.
   // 2026-11-29 authorized Apartman economy pass: proposal prices scale with
   // site size (next-wave.js apartmanProposalCost). Other engines unchanged.
-  assert.equal(hash.digest("hex"), "82c1763bd7079a5b45a4ae91cb1051c4c6eef335d47ee3a51af844570f7ab917");
+  // 2026-12-24 authorized telephone and watch (owner request): navigation.js, ui-shell.js, help.js and
+  // banks-presentation.js place the screens; daramcik-tc.js rounds health points and translates the counter talk;
+  // gameplay-language.js ends a notice with a full stop. No price, wage, chance or save field changes.
+  assert.equal(hash.digest("hex"), "05d96c5313a0d580d247b98eb33ac5607fe235736439a7f5bf8847c1ff5b43f7");
 });
 test("accepted content counts remain intact", () => {
   assert.equal(JOBS.length, 58);

@@ -70,7 +70,8 @@ async function lifeDeskFlows(page, surface, lang, out) {
       if (people) await rows.nth(1).click();
       else if (count) await rows.first().locator("summary").click();
       assert.ok(await surface.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `tc-sim/${screen}/${width}: overflow`);
-      if (people && width <= 900) {
+      // Contacts live in the telephone, so the sheet of a person opens inside the device on wide screens as well.
+      if (people) {
         const sheet = surface.locator('.person-detail[role="dialog"]'), name = (await rows.nth(1).locator("strong").textContent()).trim();
         assert.equal(await sheet.isVisible(), true, "A person tap must open their sheet immediately");
         assert.equal(await sheet.getAttribute("aria-modal"), "true");
