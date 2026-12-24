@@ -70,4 +70,3 @@ Automatic continuation uses `tariklab.ihtilal.v1.resume` and its `.backup`, with
 the same checksum envelope as manual slots. The new `briefing.js` presentation
 adapter belongs in the offline app-shell cache. No network or new dependency
 is required by the core or the first-run UI.
-
