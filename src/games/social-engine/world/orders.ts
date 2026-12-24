@@ -25,7 +25,7 @@ export const CRAFTS: Craft[] = [
     bad: ["Yazılıya aynen senin anlattığın gibi yazmış. Öğretmen altını çizmiş, kırmızıyla.", "Konuyu anlamış ama başka konuyu."],
   },
   {
-    id: "tasarim", name: "Tasarım", attr: "maske", tool: "bilgisayar", docs: [], hour: 19, text: "\"Basit olsun ama dikkat çeksin. Sade ama dolu.\"",
+    id: "tasarim", name: "Tasarım", attr: "maske", tool: "bilgisayar", docs: [], hour: 19, text: "Basit olsun ama dikkat çeksin. Sade ama dolu.",
     asks: [["Dükkâna logo. \"Modern olsun, dedemin zamanındaki gibi.\"", 4], ["Düğün davetiyesi. İki aile, iki yazı tipi, bir kâğıt.", 3], ["Menü. Fiyatlar boş kalacak, kurşun kalemle yazıyor.", 3], ["Afiş: KAYIP KEDİ. Fotoğrafı yok, tarifi var.", 2], ["Kartvizit. Unvanı daha kararsız, dört unvan sığsın.", 2]],
     good: ["\"Tam istediğim gibi\" dedi. İstediğini ilk defa o zaman gördü.", "Üç kişi kimin yaptığını sormuş. Birine söylemiş, o da herkese.", "Kediyi bulmuşlar. Afişteki kediye benziyormuş."],
     bad: ["\"Güzel. Şimdi bir de öbür türlüsünü görelim.\" Öbür türlüsü yok.", "\"Biraz daha büyük\" dedi. Kâğıttan büyük oldu."],

@@ -5,6 +5,7 @@ import { faceLook, portrait } from "../render/folk.ts";
 import type { Property, World } from "../core/types.ts";
 import { dateText, minuteOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
+import { ablative } from "../core/suffix.ts";
 import { DEEDS, DOOR_OF, FAULTS, FLOOR_INK, WALL_INK, WORKS } from "../world/lease.ts";
 import { DISHES } from "../world/orders.ts";
 import { OWN_PAINT, askLandlady, askedRent, begin, condOf, costNow, costOf, doneAt, evict, faultsAt, homeKey, lookAt, mend, offer, ownHands, propOf, raiseRent, rentOf, sign, tenantKind, tenantLook, valueOf, warn, warnStairs, workWhy } from "../sim/estate.ts";
@@ -34,7 +35,7 @@ const place = (id: string): [number, number] => {
 const bar = (v: number): string => `<i class="mk-bar"><u style="width:${Math.round(Math.max(3, Math.min(100, v)))}%"></u></i>`;
 const moodWord = (v: number): string => (v >= 72 ? "memnun" : v >= 50 ? "idare ediyor" : v >= 30 ? "kırgın" : "eşya topluyor");
 const status = (w: World, q: Property): string =>
-  w.player.home.prop === q.id ? "burada oturuyorsun" : q.work ? `ustalar içeride · ${dateText(q.work.until, false)}` : q.tenant ? `${tenantKind(q.tenant.id).name} · ${tl(q.tenant.rent)}/ay${q.tenant.owed ? " · borçlu" : ""}` : q.ask ? `ilanda · ${tl(askedRent(w, q))}/ay${q.offers?.length ? ` · ${q.offers.length} bakan` : ""}` : q.kind === "arsa" ? "boş arsa" : w.player.shop && q.id === `dk-${w.player.shop.at}` ? "dükkânın" : "boş";
+  w.player.home.prop === q.id ? "burada oturuyorsun" : q.work ? `ustalar içeride · ${dateText(q.work.until, false)}` : q.tenant ? `${tenantKind(q.tenant.id).name} · ${tl(q.tenant.rent)}/ay${q.tenant.owed ? " · borçlu" : ""}` : q.ask ? `ilanda · ${tl(askedRent(w, q))}/ay${q.offers?.length ? ` · ${q.offers.length} bakan` : ""}` : q.kind === "arsa" ? "boş arsa" : q.id === "ofis" && w.player.biz?.kind === "sirket" ? "şirketin burada" : w.player.shop && q.id === `dk-${w.player.shop.at}` ? "dükkânın" : "boş";
 
 /** What is broken, and the two ways about it. */
 function broken(w: World, id: string, act: Act): string {
@@ -88,7 +89,7 @@ function one(w: World, q: Property, head: Head, act: Act, rows: Rows): string {
     [x, y] = place(q.id),
     sure = (code: string, label: string): string => act(mulk.sure === code ? `${code}:evet` : code, mulk.sure === code ? "Emin misin? Bir daha bas" : label);
   const tenant = t && kind
-    ? `<div class="mk-kisi">${face(t.id)}<div><b>${esc(kind.name)}</b><small>${kind.age} yaşında · ${esc(kind.job)}</small><small>${esc(dateText(t.since, false))}'den beri</small></div></div>
+    ? `<div class="mk-kisi">${face(t.id)}<div><b>${esc(kind.name)}</b><small>${kind.age} yaşında · ${esc(kind.job)}</small><small>${esc(ablative(dateText(t.since, false)))} beri</small></div></div>
       ${rows([["Kira", `${tl(t.rent)}/ay`], ["Hâli", moodWord(t.mood)], ["Borcu", tl(t.owed)], ["Depozito", tl(t.dep)], ...(t.f.ihtar ? ([["İhtar", String(t.f.ihtar)]] as [string, string][]) : []), ...(t.f.dava ? ([["Dava", "sürüyor"]] as [string, string][]) : []), ...(t.f.out ? ([["Çıkıyor", dateText(t.f.out, false)]] as [string, string][]) : [])])}
       ${t.owed ? act(`ihtar:${q.id}`, "Noterden ihtar çek · ₺85") : ""}
       ${t.f.out ? "" : `<h4>Evini geri almak</h4>${sure(`cik:${q.id}:para`, `Taşınma parası ver · ${tl(r2(t.rent * 2))}`)}${sure(`cik:${q.id}:yil`, "Kendi ihtiyacın için · bir yıl dolunca")}${t.f.dava ? "" : sure(`cik:${q.id}:dava`, "Tahliye davası · iki ihtar ister")}`}`
@@ -104,7 +105,7 @@ function one(w: World, q: Property, head: Head, act: Act, rows: Rows): string {
     : "";
   return `${head(q.label, `${tl(valueOf(w, q))} · alışı ${tl(q.paid)}`, "mulk")}<div class="ph-body">
     ${q.kind === "arsa" ? `<p class="ph-none">Bir tel çit, bir levha, bir de manzara. Arsa bekler; sen de beklersin.</p>` : `<div class="mk-hal"><span>Hâli · ${esc(stateWord(condOf(q)))}</span>${bar(condOf(q))}</div>`}
-    ${lives ? `<p class="ph-none">Burada oturuyorsun. Tadilat ve çağıracakların telefonda, Tepe Mobilya sayfasında da durur.</p>` : mine ? `<p class="ph-none">İçinde kendi dükkânın var; kira vermiyorsun.</p>` : ""}
+    ${lives ? `<p class="ph-none">Burada oturuyorsun. Tadilat da, çağıracakların da telefonundaki Ev sayfasında durur.</p>` : mine ? `<p class="ph-none">İçinde kendi dükkânın var; kira vermiyorsun.</p>` : ""}
     ${tenant}${broken(w, q.id, act)}${letting}${q.kind === "arsa" ? "" : works(w, q.id, act)}
     ${q.kind === "arsa" ? "" : act(`yol:${x.toFixed(1)}:${y.toFixed(1)}`, "Kapısına git", "", "go")}
 </div>`;

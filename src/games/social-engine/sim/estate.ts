@@ -372,7 +372,7 @@ const stairs = (w: World, id: string): Npc | undefined => {
 const fitting = (w: World, q: Property): Lease[] => {
   const t = q.tenant!,
     mo = dateOf(minuteOf(w)).mo;
-  return LEASE.filter((x) => (x.only !== "daire" || q.kind === "daire") && (x.only !== "is" || q.kind !== "daire") && (!x.months || x.months.includes(mo)) && (x.if !== "memnun" || t.mood >= 66) && (x.if !== "kirgin" || t.mood < 40) && !t.f[`an:${x.id}`]);
+  return LEASE.filter((x) => (x.only !== "daire" || q.kind === "daire") && (x.only !== "is" || q.kind !== "daire") && (!x.months || x.months.includes(mo)) && (x.if !== "memnun" || t.mood >= 66) && !t.f[`an:${x.id}`]);
 };
 const said = (w: World, q: Property, t: string): string => t.replaceAll("{n}", q.tenant ? tenantKind(q.tenant.id).name : "Kiracın").replaceAll("{k}", stairs(w, q.id)?.title ?? "Bir komşu");
 export function leaseView(w: World): View | null {
@@ -457,6 +457,7 @@ function daily(w: World, q: Property, m: number, day: number): void {
   const kind = tenantKind(t.id),
     open = (q.faults ?? []).filter((x) => !x.by).length;
   t.mood = Math.max(0, Math.min(100, t.mood + (62 - t.mood) * 0.006 - open * 0.55));
+  if (t.mood < 25 && rnd2(w) < 0.05) rumour(w, "ev", "sen", `${genitive(w.player.name)} kiracısı dert yanıyormuş: ${q.label}.`, -2); // the stairs hear it before the owner does
   if (t.owed && rnd2(w) < kind.pay * 0.22) {
     const sum = t.owed;
     t.owed = 0;
@@ -546,7 +547,4 @@ export function settleIn(w: World): void {
     q.tenant = { id: t.id, rent: rentOf(w, q), since: m - Math.round(60 + hash(w.seed, hashStr(q.id), 827) * 200) * DAY, dep: rentOf(w, q), mood: 64, owed: 0, f: { an: m + 9 * DAY } };
   }
 }
-/** What the neighbourhood makes of an owner, once in a while: heard about, not seen. */
-export const landlordWord = (w: World, q: Property): void => {
-  if (q.tenant && q.tenant.mood < 25) rumour(w, "ev", "sen", `${genitive(w.player.name)} kiracısı dert yanıyormuş: ${q.label}.`, -2);
-};
+

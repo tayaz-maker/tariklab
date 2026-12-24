@@ -8,7 +8,7 @@ import { r2 } from "../core/money.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { bestWay, momentAct, momentView, quietWay } from "../sim/career.ts";
-import { SALES, askingPrice, lifeAct, stateWord } from "../sim/life.ts";
+import { DESK_RENT, SALES, TRADES, askingPrice, costsOf, lifeAct, stateWord } from "../sim/life.ts";
 import { serviceView } from "../sim/services.ts";
 import { answer } from "../sim/phone.ts";
 import { agenda } from "../sim/agenda.ts";
@@ -48,9 +48,7 @@ function until(w: World, m: number, each?: (m: number) => void): void {
   }
 }
 const home = (w: World): void => {
-  const id = homeOfTier(w.player.home.tier),
-    d = Object.values(DEEDS)[0];
-  void d;
+  const id = homeOfTier(w.player.home.tier);
   for (let y = 3; y < 24; y++) for (let x = 2; x < 118; x++) if (venueAt(x + 0.5, y + 0.5)?.id === id) return void Object.assign(w.player, { x: x + 0.5, y: y + 0.5 });
 };
 function buy(w: World, id: string): void {
@@ -475,6 +473,25 @@ test("somebody at the door: dinner while one is in, a bag on the handle while on
   p.sleepUntil = 0;
   assert.equal(cleanUp(w), "");
   assert.ok(dirtOf(p) < 5);
+});
+
+test("the import office has two rooms in the han: rented, or under one's own deed, and not under somebody else's desk", () => {
+  const w = start(47, 5e6),
+    p = w.player;
+  Object.assign(p, { x: DEEDS.han.x, y: DEEDS.han.y + 0.2 });
+  assert.match(lifeAct(w, "ticaret", "ac:sirket", 0), /Hayırlı/);
+  const paper = (): string => JSON.stringify(serviceView(w, "mulk:han"));
+  assert.match(paper(), /Şirketin/);
+  assert.match(paper(), /kirada/);
+  assert.equal(costsOf(p, "sirket"), TRADES.sirket.monthly);
+  buy(w, "ofis");
+  assert.equal(costsOf(p, "sirket"), TRADES.sirket.monthly - DESK_RENT);
+  assert.match(paper(), /kendi ofisin/);
+  const rent = rentOf(w, propOf(p, "ofis")!);
+  assert.ok(DESK_RENT < rent * 1.3 && DESK_RENT > rent * 0.7, `what is saved is about what it would bring (${rent})`);
+  let_(w, "ofis");
+  assert.equal(costsOf(p, "sirket"), TRADES.sirket.monthly, "the room that is let is somebody else's");
+  assert.equal(costsOf(p, "tezgah"), 0);
 });
 
 test("older lives: the word 'let' gets a person behind it, the deeds get their doors' names, and the life goes on the same", () => {

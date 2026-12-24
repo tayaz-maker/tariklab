@@ -45,7 +45,7 @@ export const TENANTS: TenantKind[] = [
   who("berna", "Diş Teknisyeni Berna", 33, "diş teknisyeni", 20, 0.92, 0.78, 1.03, [8, 9], "Gürültü biraz olur. Diş gıcırtısı gibi düşünün.", "Elli kişinin gülüşü onun elinden."),
 ];
 
-export type Lease = Moment & { only?: "daire" | "is"; months?: number[]; /** What must be so between owner and tenant. */ if?: "memnun" | "kirgin" | "gec" | "kedili" };
+export type Lease = Moment & { only?: "daire" | "is"; months?: number[]; /** What must be so between owner and tenant. */ if?: "memnun" };
 const M = (id: string, text: string, more: Partial<Lease>, ...ways: Way[]): Lease => ({ id, text, ways, ...more });
 const roll = (a: Attr, d: number): [Attr, number] => [a, d];
 /** What a tenant rings about. {n} is the tenant, {k} a neighbour on the same stairs. */
