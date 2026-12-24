@@ -27,6 +27,9 @@ test("the doors are presentation only", () => {
   assert.match(portal, /className="hall-doors" aria-hidden="true"/);
   assert.match(portal, /className="hall-dust" aria-hidden="true"/);
   assert.match(portalCss, /\.hall-shade \{[^}]*pointer-events: none/);
+  // Nothing that lies over the hall takes a press away from the doors, except what can be pressed itself.
+  assert.match(portalCss, /\.hall-words \{[^}]*pointer-events: none/);
+  assert.match(portalCss, /\.hall-words :is\(a, button\) \{\s*pointer-events: auto/);
 });
 
 test("every live game has a door of its own, in two sizes, and no door stands without a game", () => {
