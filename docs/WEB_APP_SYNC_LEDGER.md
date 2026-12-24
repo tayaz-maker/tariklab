@@ -2894,3 +2894,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `tests/school.test.ts`, `tests/watcher.ts` (twelve kinds of life), `scripts/social-engine/school.mjs`, `docs/social-engine/BALANCE.md`.
 - **Documents:** the plan took in what a search of the seven games turned up (46 more rows in the inventory; the addiction package described in full). The order of the packages is as it was.
 - Native follow-up: no.
+
+## 2026-12-24 — SOCIAL ENGINE: a shop of one's own (package D4a)
+
+- **What:** three empty rooms on the map (under two of the blocks in Pazar Caddesi, and the old kiosk on the square) can be rented or bought and turned into one of eight shops: a kiosk, a grocer's, a café, a cook-shop, a stationer's, a repair shop, an internet café, a room for private lessons. One walks in, stands behind the counter and sees who comes. The customers are the neighbours who live there, with their own purses; what draws them is the shop's name, its prices, what is on the shelves, how it looks, how near it is and whether its owner is ever there. The wholesaler's lorry comes on Tuesdays and Fridays, bread and soup are made every morning, there is a book for those who pay later, a hand can be taken on (on the books or off them), and tax, inspectors and whoever holds the corner call in. A shop nobody opens is bust in sixty days; a hand left alone with it breaks even at best.
+- **Where:** the telephone's fourteenth page, "Dükkân" (today, shelves, hands, the room), and the strip at the bottom of the screen while standing at the counter. The shop's furniture is moved with the same tool as the flat's.
+- **Also:** a frost in the south or a lorry that is late shows in the prices and on the shelves of the whole neighbourhood. The game's script now comes in parcels: what a telephone has to fetch went from 440 to 374 KB, and the first of it is 113.
+- **Unchanged:** the look, the first day, the save version (11). A kiosk, grocer's or café that was a line on paper in an older save is moved into a fitted room, and the deed of the "shop on the avenue" is now the deed of a door.
+- **Proof:** `tests/shop.test.ts`, `tests/watcher.ts` (thirteen kinds of life), `scripts/social-engine/shop.mjs`, `docs/social-engine/BALANCE.md` (the shopkeeper's way).
+- Native follow-up: no.
