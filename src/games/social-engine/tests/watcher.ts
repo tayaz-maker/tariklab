@@ -14,6 +14,7 @@ import { step } from "../sim/engine.ts";
 import { openShop } from "../sim/shop.ts";
 import { begin, offer } from "../sim/estate.ts";
 import { orderFood } from "../sim/orders.ts";
+import { unpackAll } from "../sim/house.ts";
 import { SALES, askingPrice } from "../sim/life.ts";
 import { SHOPS } from "../world/shops.ts";
 import { beginPass, passMinute, resumePass, type Stop, type StopKind } from "../sim/pass.ts";
@@ -133,7 +134,8 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
     p.fin.bank += 9000;
     begin(w, "gotalti", "zemin", "ceviz");
     p.house.faults = [{ k: "musluk", m: now }];
-    p.house.items.push({ id: 900, k: "bilgisayar", x: 9, y: 4 });
+    p.house.box.push("bilgisayar");
+    unpackAll(w);
     p.free.on = ["tasarim", "yazilim"];
     p.free.ad = 90;
     orderFood(w, "pide");

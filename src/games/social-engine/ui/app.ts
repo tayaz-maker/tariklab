@@ -910,7 +910,7 @@ function hud(w: World, now: number): void {
   $("sleep-label").textContent = p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}`) : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
   if (w.fight && panel !== "fight") openPanel("fight");
   // something has come up at work, or somebody is asking the questions; while the character lives by the routine, small things are theirs
-  else if (p.career.at && !panel && !w.convo && !(p.routine.on && p.career.at.k === "an" && p.routine.quiet.includes("is"))) openPanel("mesai");
+  else if (p.career.at && !panel && !w.convo && !(p.routine.on && ["an", "dukkan", "kiraci", "kapi"].includes(p.career.at.k) && p.routine.quiet.includes("is"))) openPanel("mesai");
   else if (!p.bio.sex && !w.over && !panel && !w.convo && !run && !photo) openPanel("kimlik");
   else if (w.over && !w.fight && panel !== "over" && panel !== "send" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);

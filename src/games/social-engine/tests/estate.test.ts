@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
-import { DAY, TPM, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, TPM, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2 } from "../core/money.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
@@ -503,6 +503,8 @@ test("older lives: the word 'let' gets a person behind it, the deeds get their d
     q = back.player.props[0];
   assert.equal(q.label, SALES.daire1.label);
   assert.ok(q.tenant && q.tenant.rent > 500 && q.let);
+  assert.match(dateText(q.tenant.since), /^([1-9]|[12]\d|3[01]) \p{L}+ 201[67]$/u, "they were there before the game began, on a day that exists");
+  assert.deepEqual([-1, -17, -18, -108, -473].map((d) => dateText(d * DAY)), ["17 Nisan 2017", "1 Nisan 2017", "31 Mart 2017", "31 Aralık 2016", "1 Ocak 2016"]);
   assert.deepEqual(back.player.free.list, []);
   assert.equal(valueOf(back, q), worthOf(back, 285000, 100), "and what it was worth it is worth");
   const again = decodeSave(encodeSave(back));

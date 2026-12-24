@@ -19,6 +19,14 @@ const monthLen = (y: number, mo: number): number => [31, leap(y) ? 29 : 28, 31, 
 export function dateOfDay(day: number): { y: number; mo: number; d: number } {
   let { y, mo, d } = EPOCH;
   d += day;
+  // before the game began: somebody's lease, somebody's first day at work
+  while (d < 1) {
+    if (--mo < 1) {
+      mo = 12;
+      y--;
+    }
+    d += monthLen(y, mo);
+  }
   while (d > monthLen(y, mo)) {
     d -= monthLen(y, mo);
     if (++mo > 12) {
