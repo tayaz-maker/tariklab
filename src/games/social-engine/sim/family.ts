@@ -201,6 +201,8 @@ export function missed(w: World, f = w.player.family, m = minuteOf(w)): void {
 
 // ---- what has come up, laid out and answered ---------------------------------------------------------------------------------------
 const costOf = (fx: string): number => fx.split(" ").reduce((s, q) => s + (q[0] === "p" && Number(q.slice(1)) < 0 ? -Number(q.slice(1)) : 0), 0);
+/** What is given without having to think about it. */
+const SMALL = 60;
 const daysOf = (fx: string): number => Number(/(?:^| )z(\d+)/.exec(fx)?.[1] ?? 0);
 export const tripFare = (f: Family): number => townOf(f.town).fare * 2;
 /** Which way to go about it, as it stands there: with its price, where it has one and does not say so. */
@@ -210,7 +212,7 @@ const wayOut = (w: World, q: Way, i: number, say: (t: string) => string): WayOut
     cost = costOf(fx),
     days = daysOf(fx),
     note = [cost && !q[0].includes("₺") ? tl(cost) : "", days && f ? `${days} gün, yol ${tl(tripFare(f))}` : ""].filter(Boolean).join(" · ");
-  return { id: String(i), label: say(q[0]) + (note ? ` · ${note}` : ""), ...(/(?:^| )[zy]\d/.test(fx) ? { far: true } : {}), ...(q[1] ? { check: q[1], chance: chanceOf(w.player, { attr: q[1][0], diff: q[1][1] }) } : {}) };
+  return { id: String(i), label: say(q[0]) + (note ? ` · ${note}` : ""), ...(cost > SMALL || /(?:^| )[zy]\d/.test(fx) ? { far: true } : {}), ...(q[1] ? { check: q[1], chance: chanceOf(w.player, { attr: q[1][0], diff: q[1][1] }) } : {}) };
 };
 const rich = (w: World): number => r2(w.player.money + w.player.fin.bank);
 export function familyView(w: World): View | null {

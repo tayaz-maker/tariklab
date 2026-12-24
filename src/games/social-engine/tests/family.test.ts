@@ -345,6 +345,13 @@ test("a few days there: a ticket each way, days off work, a full plate, and home
   p.school.at = null;
   assert.match(momentView(w)!.ways[0].label, /^Git/);
   assert.notEqual(quietWay(w), "0", "but nobody is put on it without having said so");
+  // nor does a third of what one has go out of the house because nobody looked up
+  for (const r of RINGS) {
+    p.career.at = { k: "aile", id: "ara", m: minuteOf(w), what: r.id };
+    const calm = r.ways[Number(quietWay(w))][3],
+      others = momentView(w)!.ways.filter((q) => !q.check && !q.far);
+    if (others.length) assert.ok(!/(?:^| )[zy]\d/.test(calm) && Number(/(?:^| )p-(\d+)/.exec(calm)?.[1] ?? 0) <= 60, `${r.id}: ${calm}`);
+  }
   p.career.at = null;
   const friend = w.npcs.find((n) => n.id === "cemil")!;
   promise(w, friend, minuteOf(w) + DAY + 240);
