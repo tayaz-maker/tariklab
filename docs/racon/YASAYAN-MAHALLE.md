@@ -8,7 +8,7 @@ How the current version is put together, for whoever changes it next. The origin
 | File | Job |
 |---|---|
 | `index.html` | Engine, screens and saves in one inline script. Single source of truth. |
-| `arayuz.css` | Every screen's look. |
+| `arayuz.css` | Every screen's look. One text scale for all of them, see below. |
 | `kopru.js` | Bridge (`window.RaconMahalle`): decides whether the 3D block can run, loads it after the page is usable, falls back to the plain map, plays short motions. |
 | `mahalle.js` | Conductor: camera stands, street plates, time of day, job scenes, ceremony. |
 | `mahalle-yapi.js`, `mahalle-isci.js` | The block's geometry, built from code in a worker. |
@@ -37,6 +37,29 @@ people, and the camera arrives in one step. Browser checks run in this state too
 `transform` and `opacity`, and `prefers-reduced-motion` stops camera flights, fireworks and card motion.
 
 The block lies *under* the page body. On the map screen `.body` has `pointer-events:none`, so the pointer falls through to the canvas and the street plates, and each panel switches it back on (`.nav`, `.side`, `.harita-sag`, `.harita-arac`). A new panel on that screen must do the same, or it cannot be clicked; test it with a real click, not with `element.click()`.
+
+## Text sizes and screens
+
+Every text takes a step of one scale, declared at the top of `arayuz.css`: `--y1` to `--y5` for reading, `--a0` to `--a5` for
+the narrow poster face, which looks a third smaller than it is. A rule never writes a size of its own; only the title page,
+the ceremony, the first night, the calendar leaf and the head of the newspaper do. Phones redefine the steps once, a phone on
+its side the two largest, and `--k` lifts the whole scale on monitors from 1760 px. Street plates keep their size, because
+`mahalle.js` places them by their width. `--bant`, the height of the scene behind a title, is read by `mahalle.js` as a number:
+write it in plain px.
+
+## The phone (`#telefon`)
+
+Seven places left the menu for the player's phone: map, contacts, bank, trade, garage, property, gambling (`TEL_APP`). A link
+to one of them (`data-act="nav"`, or a paper's `href`) opens the phone; every other place opens on the table.
+
+- `UI.tel` holds the app on its screen, `UI.telSekme` the leaf inside it. Neither is saved, `S.screen` stays what lies on the table.
+- From 1341 px the phone stands in the place of the player's file and both sides can be used. Between 901 and 1340 px it lies
+  over the right edge, up to 900 px over everything, and then the page behind it is `inert`.
+- The map in the phone is always the plain one; "Büyük harita" puts the living one on the table (`S.screen = "harita"`).
+  There is one map host at a time.
+- Lawyer, muhtar and station (from Emniyet), favours, and matters of the heart (from Hayat) are the contacts. The rules, prices
+  and the two personal errands a day are the same as before.
+- Browser checks walk with `scripts/racon-nav.mjs`, which knows what is in the menu and what is in the phone.
 
 ## Rules worth knowing before changing numbers (`---- DENGE ----` in `index.html`)
 
