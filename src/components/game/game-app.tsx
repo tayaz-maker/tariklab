@@ -5,6 +5,7 @@ import { OfflineReady } from "@/components/game/offline-ready";
 import { useGame } from "@/game/store";
 import { track } from "@/lib/analytics";
 import { translate, readLang } from "@/lib/i18n";
+import "@/components/game/cete.css";
 
 const GameShell = lazy(() =>
   import("@/components/game/game-shell").then((m) => ({ default: m.GameShell })),

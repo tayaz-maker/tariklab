@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { Cizim } from "@/components/game/cizim/esya";
 import { Portre } from "@/components/game/cizim/portre";
 import { Deste, Dolgu, Grup, Kart } from "@/components/game/deste";
@@ -24,10 +24,6 @@ import {
   toplamOrtalik,
 } from "@/game/data";
 import { energyMax, lakap, staminaMax, xpToNext } from "@/game/formulas";
-import {
-  fetchLeaderboard,
-  type BoardRow,
-} from "@/game/leaderboard-server";
 import { ACHIEVEMENTS } from "@/game/meta";
 import { useGame } from "@/game/store";
 import type { NeighborhoodId, Player } from "@/game/types";
@@ -45,34 +41,16 @@ const HOOD: Record<NeighborhoodId, string> = {
   sultangazi: "Sultangazi",
 };
 
-const LOCAL_BOARD: BoardRow[] = [
+type BoardRow = { name: string; score: number; hood: string };
+
+/** The names the player has to pass this season. */
+const BOARD: BoardRow[] = [
   { name: "Piranha Orhan", score: 420, hood: "eyup" },
   { name: "Haydar Usta", score: 310, hood: "kadikoy" },
   { name: "Cemile Ablası", score: 240, hood: "tarlabasi" },
   { name: "Sultan Gazi", score: 180, hood: "sultangazi" },
   { name: "Kambur Rıza", score: 90, hood: "eyup" },
 ];
-
-let boardCache: BoardRow[] | null = null;
-let boardInflight: Promise<BoardRow[]> | null = null;
-
-function loadBoard() {
-  if (boardCache) return Promise.resolve(boardCache);
-  if (boardInflight) return boardInflight;
-  boardInflight = fetchLeaderboard()
-    .then((rows) => {
-      boardCache = rows.length ? rows : LOCAL_BOARD;
-      return boardCache;
-    })
-    .catch(() => {
-      boardCache = LOCAL_BOARD;
-      return boardCache;
-    })
-    .finally(() => {
-      boardInflight = null;
-    });
-  return boardInflight;
-}
 
 export function MePanel({ player }: { player: Player }) {
   const { d, pl, t, para, phrase } = useDil();
@@ -101,20 +79,9 @@ export function MePanel({ player }: { player: Player }) {
     .filter(([, v]) => v > 0)
     .map(([id, v]) => `${PARTNER_MAP[id]?.name ?? id} ${Math.round(v)}`);
   const have = new Set(player.achievements ?? []);
-  const [board, setBoard] = useState<BoardRow[]>(LOCAL_BOARD);
   const spark = useMemo(() => sparkFromLogs(logs, player.cash), [logs, player.cash]);
 
-  useEffect(() => {
-    let live = true;
-    void loadBoard().then((rows) => {
-      if (!live) return;
-      setBoard(rows);
-    });
-    track("liderlik_goruldu");
-    return () => {
-      live = false;
-    };
-  }, []);
+  useEffect(() => track("liderlik_goruldu"), []);
 
   const rows = useMemo(() => {
     const mine: BoardRow = {
@@ -122,11 +89,11 @@ export function MePanel({ player }: { player: Player }) {
       score: Math.round(player.seasonScore),
       hood: player.neighborhood,
     };
-    const list = board.some((r) => r.name === player.name)
-      ? board.map((r) => (r.name === player.name ? mine : r))
-      : [...board, mine];
+    const list = BOARD.some((r) => r.name === player.name)
+      ? BOARD.map((r) => (r.name === player.name ? mine : r))
+      : [...BOARD, mine];
     return [...list].sort((a, b) => b.score - a.score).slice(0, 20);
-  }, [board, player.name, player.seasonScore, player.neighborhood]);
+  }, [player.name, player.seasonScore, player.neighborhood]);
 
   const rank = rows.findIndex((r) => r.name === player.name) + 1;
   const invite =

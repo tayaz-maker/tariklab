@@ -8,6 +8,9 @@ export const EXTENDED_NAMES = [
   '40 seeds x 16 strategies x 720 weeks closes natural content reachability',
   '20x8 age 18–82 density: authored 65–75 and 75+ are non-zero',
 ];
+/** The TypeScript tests of the site and of Çete Savaşları; SOCIAL ENGINE's own run through social-engine-core.test.mjs. */
+export const SITE_TESTS = ['src/game','src/lib','src/lib/ai'].flatMap(folder=>
+  readdirSync(folder).filter(f=>f.endsWith('.test.ts')).sort().map(f=>`${folder}/${f}`));
 export function owner(file) {
   if (/^(?:wave5-tc-sim-devlet|tc-sim-devlet)/.test(file)) return 'tc-sim-devlet';
   if (/^(?:tc-sim|wave4-tc-sim)/.test(file)) return 'tc-sim';
@@ -39,7 +42,5 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const run=args=>{const r=spawnSync(process.execPath,args,{stdio:'inherit'});if(r.error)throw r.error;if(r.status!==0)process.exit(r.status||1);};
   const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   if(files.length)run(['--test',`--test-skip-pattern=^(?:${EXTENDED_NAMES.map(escape).join('|')})$`,...files.map(f=>'scripts/'+f)]);
-  if(shard===0)run(['--experimental-strip-types','--import','./scripts/ts-alias.mjs','--test',
-    'src/lib/app-data/app-data.test.ts','src/lib/auth/broker-oauth.test.ts','src/lib/auth/gate-identity.test.ts','src/lib/auth/preview-secret.test.ts',
-    'src/game/formulas.test.ts','src/game/clock.test.ts','src/game/closure.test.ts','src/game/outcome-moment.test.ts','src/lib/save-slots.test.ts']);
+  if(shard===0)run(['--experimental-strip-types','--import','./scripts/ts-alias.mjs','--test',...SITE_TESTS]);
 }

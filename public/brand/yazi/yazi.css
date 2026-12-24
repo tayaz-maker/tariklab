@@ -1,0 +1,41 @@
+/* Tlab Kapi (cut from Marcellus), EB Garamond, Ysabeau: SIL Open Font License 1.1 (OFL.txt). Cut down to Turkish, English and Polish. */
+@font-face {
+  font-family: "Tlab Kapi";
+  src: url("/brand/yazi/kapi-a.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0020-00FF, U+0131, U+2010-2022, U+2026, U+2190-2193, U+2212;
+}
+@font-face {
+  font-family: "Tlab Kapi";
+  src: url("/brand/yazi/kapi-b.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0104-0130, U+0141-017C;
+}
+@font-face {
+  font-family: "EB Garamond";
+  font-weight: 400 800;
+  src: url("/brand/yazi/garamond-a.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0020-00FF, U+0131, U+2010-2022, U+2026, U+2190-2193, U+2212;
+}
+@font-face {
+  font-family: "EB Garamond";
+  font-weight: 400 800;
+  src: url("/brand/yazi/garamond-b.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0104-0130, U+0141-017C, U+20BA;
+}
+@font-face {
+  font-family: "Ysabeau";
+  font-weight: 1 1000;
+  src: url("/brand/yazi/ysabeau-a.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0020-00FF, U+0131, U+2010-2022, U+2026, U+2190-2193, U+2212;
+}
+@font-face {
+  font-family: "Ysabeau";
+  font-weight: 1 1000;
+  src: url("/brand/yazi/ysabeau-b.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0104-0130, U+0141-017C, U+20BA;
+}

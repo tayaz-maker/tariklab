@@ -99,8 +99,6 @@ değildir. Sancak simgeleri oyuna özgü işaretlerdir; tarihî arma iddiası ta
 
 Grok'un aynı adlı ham sancak, süs ve doku sürümleri (PR #367, `varlik/ham/simge`, `varlik/ham/doku`) dosya dosya
 karşılaştırıldı ve **hiçbiri kullanılmadı**; gerekçeler `docs/fetret/gorsel/secim.json` dosyasında (K-117).
-Karşılaştırma sayfaları (`docs/fetret/gorsel/kontak/`) Grok'un ham dosyalarının görüntüsünü yalnız inceleme için içerir;
-oyunda servis edilmez.
 
 ### 1.3 Boyalı görseller: portre, olay, kapak, menü, sahne, son (Yol B, Grok ile üretildi)
 
