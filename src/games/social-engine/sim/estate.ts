@@ -20,6 +20,7 @@ import { watch } from "./routine.ts";
 import { sender, text } from "./phone.ts";
 import type { View, WayOut } from "./career.ts";
 import { rentCap } from "./prices.ts";
+import { spend } from "./purse.ts";
 
 /** A month's rent on a place, as a share of what it is worth, when it is asked for at the going rate. */
 export const YIELD = 0.0042;
@@ -34,14 +35,11 @@ const COURT = 650;
 
 const npcOf = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
 export const tenantKind = (id: string): TenantKind => TENANTS.find((q) => q.id === id) ?? TENANTS[0];
-/** Out of the bank, then out of the pocket. */
+/** Out of the bank, then out of the pocket, and then on the card where one is taken. */
 export function fromPurse(w: World, sum: number, what = "ev"): boolean {
-  const p = w.player;
-  if (p.money + p.fin.bank < sum) return false;
-  const bank = Math.min(p.fin.bank, sum);
-  p.fin.bank = r2(p.fin.bank - bank);
-  p.money = r2(p.money - (sum - bank));
-  watch.purse?.(what, -sum);
+  const own = spend(w.player, sum, what);
+  if (own === null) return false;
+  watch.purse?.(what, -own);
   return true;
 }
 const toBank = (w: World, sum: number, what = "kira geliri"): void => {

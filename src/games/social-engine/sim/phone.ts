@@ -2,7 +2,7 @@
 // player well enough; whoever has the player's writes, asks, invites, borrows and warns. Work comes over it, money goes
 // over it, and a promise made on it has to be kept: somebody will really be sitting there at seven. Nothing here is a
 // network: every message is written by the neighbourhood's own rules.
-import type { ConvoOpt, Gig, Meet, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
+import type { BillKind, ConvoOpt, Gig, Meet, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
 import { raiseRent, sueForRent } from "./estate.ts";
 import { answerOrder } from "./orders.ts";
 import { remember } from "./memory.ts";
@@ -30,6 +30,10 @@ import { dueScene } from "./story.ts";
 import { record } from "./crime.ts";
 import { exam, nameOf, rideOf } from "./wheels.ts";
 import { askWhen, nameTime, promise, slots, stoodUp, whenWord, wordBroken, wordKept, wordOf } from "./agenda.ts";
+import { spend } from "./purse.ts";
+import { owedFor, payBill } from "./bills.ts";
+import { payCard, takeCard } from "./card.ts";
+import { stopBes } from "./nest.ts";
 
 export const PLAN = { price: 25, days: 30 };
 /** Who writes besides the neighbours. */
@@ -39,6 +43,7 @@ export const OFFICES: Record<string, { name: string; pic: string }> = {
   gazete: { name: "Daramcık Postası", pic: "haber" }, okul: { name: "Öğrenci İşleri", pic: "defter" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
   gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
   toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" }, kiraci: { name: "Kiracın", pic: "anahtar" }, memleket: { name: "Memleket", pic: "aile" },
+  elektrik: { name: "Daram Elektrik", pic: "enerji" }, suidare: { name: "Daram Su", pic: "yagmur" }, net: { name: "Daram Net", pic: "bulut" }, uyelik: { name: "Üyeliklerin", pic: "film" }, birikim: { name: "Bireysel Emeklilik", pic: "yildiz" },
 };
 const KEEP = 60;
 
@@ -122,6 +127,8 @@ const say1 = (w: World, n: Npc, bank: Record<string, string[]>): string => pick2
 
 // ---- answering ----------------------------------------------------------------------------------------------------------
 /** Answer a message. Returns what came of it, in a line. */
+/** What is answered to the bank and not to somebody: that goes without a plan. */
+const APP = new Set(["paket", "fatura", "kart", "karthazir", "bes"]);
 export function answer(w: World, id: number, optId: string): string {
   const p = w.player,
     ph = p.phone,
@@ -130,7 +137,7 @@ export function answer(w: World, id: number, optId: string): string {
   if (!q || !open(w, q)) return "Bu mesajın süresi geçmiş.";
   const o = q.opts!.find((x) => x.id === optId);
   if (!o) return "";
-  if (!planOn(w) && q.kind !== "paket") return "Paketin bitmiş; mesaj gitmedi. Bankam'dan yenileyebilirsin.";
+  if (!planOn(w) && !APP.has(q.kind)) return "Paketin bitmiş; mesaj gitmedi. Bankam'dan yenileyebilirsin.";
   q.read = true;
   const n = who(w, q.from),
     close = (words = o.label): void => void (q.mine = words);
@@ -255,6 +262,25 @@ export function answer(w: World, id: number, optId: string): string {
     close();
     return answerOrder(w, q.ref!, optId);
   }
+  if (q.kind === "fatura") {
+    const said = payBill(w, q.ref as BillKind);
+    if (!owedFor(w, q.ref as BillKind)) close("Ödendi");
+    else q.read = true;
+    return said;
+  }
+  if (q.kind === "kart") {
+    const said = payCard(w, optId === "borc" ? "borc" : "asgari");
+    if (!(p.fin.card?.min ?? 0)) close();
+    return said;
+  }
+  if (q.kind === "karthazir") {
+    close();
+    return optId === "al" ? takeCard(w) : "";
+  }
+  if (q.kind === "bes") {
+    close();
+    return optId === "cik" ? stopBes(w) : "";
+  }
   if (q.kind === "kirazam") {
     close();
     return optId === "tespit" ? sueForRent(w, q.ref!) : raiseRent(w, q.ref!, Number(optId));
@@ -284,13 +310,7 @@ export function answer(w: World, id: number, optId: string): string {
   close();
   return "";
 }
-function payAny(p: Player, v: number): boolean {
-  if (p.money + p.fin.bank < v) return false;
-  const bank = Math.min(p.fin.bank, v);
-  p.fin.bank = r2(p.fin.bank - bank);
-  p.money = r2(p.money - (v - bank));
-  return true;
-}
+const payAny = (p: Player, v: number, what = ""): boolean => spend(p, v, what) !== null;
 
 // ---- the bank in one's pocket ------------------------------------------------------------------------------------------------
 export function rentByPhone(w: World): string {
@@ -313,7 +333,7 @@ export function rentByPhone(w: World): string {
 }
 export function renewPlan(w: World): string {
   const p = w.player;
-  if (!payAny(p, PLAN.price)) return `Paket ${tl(PLAN.price)}; hesabında ve cebinde o kadar yok.`;
+  if (!payAny(p, PLAN.price, "telefon")) return `Paket ${tl(PLAN.price)}; hesabında ve cebinde o kadar yok.`;
   p.phone.plan = Math.max(p.phone.plan, minuteOf(w)) + PLAN.days * DAY;
   return `Paket ${dateText(p.phone.plan)} gününe kadar uzadı.`;
 }

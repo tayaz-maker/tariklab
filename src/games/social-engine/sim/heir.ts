@@ -29,6 +29,8 @@ import { ATTRS } from "./rpg.ts";
 import { topHealth } from "./age.ts";
 import { KINDS, worthOf } from "./wheels.ts";
 import { postOf } from "../world/jobs.ts";
+import { besWorth, coinWorth } from "./nest.ts";
+import { owedOnCard } from "./purse.ts";
 
 const clamp = (v: number, lo = 0, hi = 100): number => Math.max(lo, Math.min(hi, v));
 const YEAR = 365 * DAY;
@@ -184,6 +186,8 @@ export function estateOf(w: World): Estate {
     good = (id: string, what: string, v: number): void => void (v > 0.004 && goods.push({ id, what, v: r2(v) })),
     debt = (id: string, what: string, v: number): void => void (v > 0.004 && debts.push({ id, what, v: r2(v) }));
   good("para", "Nakit ve banka", p.money + f.bank + (f.deposit?.amount ?? 0));
+  if (f.bes) good("bes", "Bireysel emeklilik", besWorth(w).all); // death is the one way out of it with all of the state's share
+  if (f.coin) good("mangir", "Mangır", coinWorth(w));
   good("birikim", "Döviz, altın, kâğıt", f.usd * eco.usd + f.eur * eco.eur + f.altin * priceOf(eco, "altin") + Object.keys(f.stocks).reduce((s, k) => s + f.stocks[k] * eco.stocks[k], 0) + f.bonds.reduce((s, b) => s + b.amount, 0));
   for (const x of p.props) good(`mulk:${x.id}`, x.label, valueOf(w, x));
   for (const c of p.cars) if (c.how === "own") good(`arac:${c.id}`, KINDS[c.k].label, worthOf(c));
@@ -197,6 +201,8 @@ export function estateOf(w: World): Estate {
   debt("kredi", "Banka kredisi", loanLeft(f));
   debt("konut", "Konut kredisi", mortgageLeft(f));
   debt("icra", "İcra dosyası", f.icra?.debt ?? 0);
+  debt("kart", "Kredi kartı", owedOnCard(p));
+  debt("fatura", "Ödenmemiş fatura", (p.bills?.due ?? []).reduce((s, q) => s + q.sum, 0));
   debt("kira", "Birikmiş kira", p.rent.owed);
   debt("aile", "Memlekete borç", p.family?.debt ?? 0);
   debt("komsu", "Komşuya borç", -p.phone.ious.reduce((s, q) => s + Math.min(0, q.v), 0));

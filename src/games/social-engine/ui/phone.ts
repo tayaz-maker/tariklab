@@ -32,6 +32,7 @@ import { adPage, eldenPage, eldenPress, goodPage } from "./elden.ts";
 import { eldenBadge } from "../sim/trade.ts";
 import { BETTER, FURN, SECOND_HAND, atHome, nameOfThing, order, sellThing, sumOf, tasteWord } from "../sim/house.ts";
 import { desk } from "./heir.ts";
+import { bankBadge, bankLeaf, bankLeaves, bankPress, monthPage } from "./bank.ts";
 import { esc } from "./esc.ts";
 
 /** Where the telephone was left: which page, about whom, and what it last said. */
@@ -99,7 +100,7 @@ const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehb
 function home(w: World): string {
   const ph = w.player.phone,
     m = minuteOf(w),
-    badge: Record<string, number> = { mesaj: unread(w), aile: (w.player.family?.debt && m > w.player.family.due ? 1 : 0) + (callNow(w) ? 1 : 0), tayfa: crewBadge(w), elden: eldenBadge(w), okul: choices(w).length ? 1 : 0, dukkan: shopCall(w) ? 1 : 0, mulk: w.player.props.reduce((v, q) => v + (q.offers?.length ?? 0) + (q.faults ?? []).filter((x) => !x.by).length, 0), is: ph.gig ? 0 : ph.offers.filter((g) => !canDo(w, g)).length },
+    badge: Record<string, number> = { mesaj: unread(w), aile: (w.player.family?.debt && m > w.player.family.due ? 1 : 0) + (callNow(w) ? 1 : 0), tayfa: crewBadge(w), elden: eldenBadge(w), okul: choices(w).length ? 1 : 0, dukkan: shopCall(w) ? 1 : 0, banka: bankBadge(w), mulk: w.player.props.reduce((v, q) => v + (q.offers?.length ?? 0) + (q.faults ?? []).filter((x) => !x.by).length, 0), is: ph.gig ? 0 : ph.offers.filter((g) => !canDo(w, g)).length },
     next = [...ph.meets].sort((a, b) => a.m - b.m)[0],
     stop = gigStop(w);
   return `<div class="ph-home" style="background-image:url(${wall(todOf(m))})">
@@ -177,13 +178,16 @@ function bank(w: World): string {
     ph = p.phone,
     m = minuteOf(w),
     due = Math.min(p.rent.owed, p.home.rent || p.rent.owed);
-  return `${head("Bankam", "Daramcık Bankası")}<div class="ph-body"><div class="ph-sum"><small>Hesapta</small><b>${tl(p.fin.bank)}</b><span>Cebinde ${tl(p.money)}</span></div>
+  const leaves = `<div class="ph-tabs">${bankLeaves(w).map(([id, label]) => `<button data-ph="banka:${id}" class="${tel.arg === id ? "on" : ""}">${label}</button>`).join("")}</div>`;
+  if (tel.arg) return `${head("Bankam", `Hesapta ${tl(p.fin.bank)}`)}${leaves}<div class="ph-body">${bankLeaf(w, tel.arg, act, rows)}</div>`;
+  return `${head("Bankam", "Daramcık Bankası")}${leaves}<div class="ph-body"><div class="ph-sum"><small>Hesapta</small><b>${tl(p.fin.bank)}</b><span>Cebinde ${tl(p.money)}</span></div>
     <h4>Ödemeler</h4>
     ${act("kira", p.rent.owed ? `Kirayı gönder · ${tl(due)}` : p.home.rent ? `Kira · ${dateText(p.rent.due, false)}` : "Kira yok", p.rent.owed ? (p.fin.bank < due ? "hesap yetmiyor; ATM'den yatır" : "") : p.home.rent ? "günü gelmedi" : "ev senin")}
     ${act("paket", `Telefon paketi · ${tl(PLAN.price)}`, "")}
     <p class="ph-none">${ph.plan > m ? `Paket ${dateText(ph.plan, false)} gününe kadar.` : "Paketin bitti: arayamaz, yazamaz, iş alamazsın."}</p>
     ${p.fin.loan ? rows([["Kredi taksiti", `${tl(p.fin.loan.instalment)} · ${dateText(p.fin.loan.nextDue, false)}`], ["Kalan kredi", tl(loanLeft(p.fin))]]) : ""}
     ${ph.ious.length ? `<h4>Alacak verecek</h4>${ph.ious.map((x) => (x.v > 0 ? rows([[`${sender(w, x.who)} sana borçlu`, `${tl(x.v)} · ${dateText(x.due, false)}`]]) : act(`ode:${x.who}`, `${sender(w, x.who)} · ${tl(-x.v)} öde`, p.money + p.fin.bank < -x.v ? "paran yetmiyor" : ""))).join("")}` : ""}
+    ${monthPage(w, rows)}
     <h4>Bilgi</h4>${rows([["ATM", "rıhtım ve Değirmenaltı"], ["Kredi", p.fin.loan ? "açık" : `1.000 lirası ayda ${tl(instalmentOf(1000, 12))} (12 ay)`]])}</div>`;
 }
 function garage(w: World): string {
@@ -249,7 +253,14 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     if (a === "zaman") return { panel: "zaman" };
     return go(a);
   }
-  if (["konu", "kisi", "adam", "bolge", "ilanbak", "mal", "bende", "mulkum", "aile"].includes(verb)) return go(verb, a);
+  if (["banka", "konu", "kisi", "adam", "bolge", "ilanbak", "mal", "bende", "mulkum", "aile"].includes(verb)) return go(verb, a);
+  if (tel.app === "banka") {
+    const said = bankPress(w, verb, a);
+    if (said !== null) {
+      tel.said = said;
+      return null;
+    }
+  }
   if (verb === "devret") {
     Object.assign(desk, { i: Number(a), said: "", name: "" });
     return { panel: "miras" };

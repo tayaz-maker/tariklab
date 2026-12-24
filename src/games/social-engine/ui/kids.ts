@@ -49,8 +49,9 @@ function onTheWay(w: World, rows: Rows): string {
     ${rows([["Bekleniyor", `${dateText(by, false)} dolayları`], ["Beşik", ready ? "yerinde" : "kutusunda"], ["Adı", "buzdolabında bir liste"], ...(p.career.job ? ([["Doğum iznin", p.bio.sex === "k" ? "sekiz hafta" : "beş gün"]] as [string, string][]) : [])])}`;
 }
 let which = 0;
-const pick = (code: string, on: boolean, name: string, price: string, not: string, off = ""): string =>
-  `<button type="button" data-ph="${code}" aria-pressed="${on}" class="${on ? "on" : ""}" ${off && !on ? `disabled title="${esc(off)}"` : ""}><b>${esc(name)}</b><span>${esc(price)}</span><small>${esc(off && !on ? off : not)}</small></button>`;
+/** One of several, of which one holds: its name, its price and what is to be known about it. */
+export const pick = (code: string, on: boolean, name: string, price: string, not: string, off = ""): string =>
+  `<button type="button" data-ph="${code}" aria-pressed="${on}" class="${on ? "on" : ""}" ${off && !on ? `disabled title="${esc(off)}"` : ""}><b>${esc(name)}</b>${price ? `<span>${esc(price)}</span>` : ""}<small>${esc(off && !on ? off : not)}</small></button>`;
 export function kidsPage(w: World, act: Act, rows: Rows, bar: (v: number) => string): string {
   const list = kidsOf(w),
     m = minuteOf(w),

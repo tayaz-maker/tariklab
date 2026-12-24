@@ -24,7 +24,7 @@ import { LISTS, PLAN, STEPS, type PlanKey } from "../world/wedding.ts";
 import { WOMEN } from "../world/people.ts";
 import type { Way } from "../world/moments.ts";
 import { ageNow, askHome, canLend, coinOf, familyMinute, goHome, guestsOf, invite, inviteWhy, kinOf, makeFamily, missed, payHome, ringHome, said, sellCoin, sendHome, staying, tripFare, tripWhy, warmth } from "../sim/family.ts";
-import { eveningOut, halfRent, joinPurses, mateOut, mateRent, mateWhy, moveMateIn, newSpouse, present, seekers, soulOf, speakTo, spouseMonth, wageOf } from "../sim/household.ts";
+import { eveningOut, halfRent, joinPurses, mateOut, mateRent, mateWhy, metersOf, moveMateIn, newSpouse, present, seekers, soulOf, speakTo, spouseMonth, wageOf } from "../sim/household.ts";
 import { MEETINGS, arrange, attend, callNow, choose, emptyPlan, hennaNight, inLaw, marry, meetWhy, placeOf, planOf, reckon, takeDate, type Meeting } from "../sim/wedding.ts";
 
 const purse = (w: World): number => r2(w.player.money + w.player.fin.bank);
@@ -509,7 +509,7 @@ test("a flatmate pays what was agreed, or owes it, lives there, and leaves when 
   let had = purse(w);
   mateRent(w);
   const o = p.ortak!;
-  assert.equal(r2(purse(w) - had + o.owed), halfRent(w) + 35, "paid or owed, it comes to their half");
+  assert.equal(r2(purse(w) - had + o.owed), r2(halfRent(w) + metersOf(w)), "paid or owed, it comes to their half");
   assert.ok(halfRent(w) * 2 <= p.home.rent + 1);
   // half a year of it: in and out by the clock, a word now and then, never twice in a row
   const said_: string[] = [],

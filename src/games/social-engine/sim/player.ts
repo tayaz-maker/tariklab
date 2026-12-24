@@ -44,6 +44,7 @@ import { mateRent, soulOf, speakTo } from "./household.ts";
 import { atHome } from "./house.ts";
 import { doWhy, isKid, near as nearSwings } from "./child.ts";
 import { legsOf, nightOf } from "./age.ts";
+import { powerOn, waterOn } from "./bills.ts";
 
 const R = 0.2;
 export const BUCKET = 8;
@@ -272,7 +273,7 @@ export function playerMinute(w: World, m: number): void {
       w.toast = { text: homeAgain(w), tick: w.tick };
       return;
     }
-    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim")) {
+    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun")) {
       p.sleepUntil = 0;
       p.held = null;
       if (p.house.laf) w.toast = { text: p.house.laf, tick: w.tick };
@@ -307,7 +308,7 @@ export function playerMinute(w: World, m: number): void {
     if (isWinter(m)) p.cold = warm ? 0 : Math.max(p.cold ?? 0, 40);
     p.hunger = Math.min(100, p.hunger + 0.02);
     if (p.hunger < 80) bump(p, "saglik", 0.004);
-    bump(p, "moral", 0.0015 * homeComfort(p)); // a better home is a better night
+    bump(p, "moral", 0.0015 * homeComfort(p) * (powerOn(p) && waterOn(p) ? 1 : 0.3)); // a better home is a better night
     if (p.house.up.yatak) p.energy = Math.max(p.energy, Math.min(nightOf(p), p.energy + 0.03));
     if (m >= p.sleepUntil) {
       const night = p.sleepUntil % DAY === p.routine.wake; // the alarm, not the end of a nap

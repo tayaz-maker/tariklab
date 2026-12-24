@@ -3,10 +3,12 @@
 // changed since is not the person in the description. Clothes keep the cold out, get dirty, and are washed.
 import type { Attr, Closet, Garment, Look, Npc, Player, World } from "../core/types.ts";
 import { DAY, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { r2, tl } from "../core/money.ts";
+import { tl } from "../core/money.ts";
 import { hash, pick2, rnd2 } from "../core/rng.ts";
 import { bump, inch } from "./stats.ts";
 import type { View } from "./finance.ts";
+import { spend } from "./purse.ts";
+import { waterOn } from "./bills.ts";
 
 export type Slot = "ust" | "dis" | "alt" | "bas";
 export type Cloth = {
@@ -111,6 +113,7 @@ export function soil(p: Player, by: number): void {
 /** By hand in the bath: it costs the arms something, and is never quite the machine. */
 export function handWash(w: World): string {
   const p = w.player;
+  if (!waterOn(p)) return "Leğen kuru, musluk kuru. Çamaşır kirli kalmaya karar verdi.";
   if (p.energy < 10) return "Kolların kalkmıyor; bu hâlde çamaşır yıkanmaz.";
   p.energy -= 8;
   soil(p, -70);
@@ -240,13 +243,7 @@ export function wearView(w: World, svc: string): View {
       : [],
   };
 }
-function pay(p: Player, v: number): boolean {
-  if (p.money + p.fin.bank < v) return false;
-  const cash = Math.min(p.money, v);
-  p.money = r2(p.money - cash);
-  p.fin.bank = r2(p.fin.bank - (v - cash));
-  return true;
-}
+const pay = (p: Player, v: number): boolean => spend(p, v, "giyim", "cash") !== null;
 /** Something new, put on there and then. */
 function buy(w: World, k: string, col: number): void {
   const c = w.player.closet;

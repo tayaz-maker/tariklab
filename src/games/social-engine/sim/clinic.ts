@@ -18,6 +18,7 @@ import { text } from "./phone.ts";
 import { bump } from "./stats.ts";
 import { hold } from "./vice.ts";
 import { dress } from "./wear.ts";
+import { able } from "./purse.ts";
 
 const clamp = (v: number, lo = 0, hi = 100): number => Math.max(lo, Math.min(hi, v));
 const r4 = (v: number): number => Math.round(v * 10000) / 10000;
@@ -309,20 +310,20 @@ export function clinicView(w: World): Sheet {
           { id: "muayene", label: "Bir baktır · kırk dakika", ...(dayOf(m) - (c.f.muayene ?? -99) < 7 ? { off: "Daha geçen gün baktı." } : {}) },
           ...known.map((q) => ({ id: `kontrol:${q.k}`, label: `Kontrol: ${ILLS[q.k as Ill].name.toLocaleLowerCase("tr")} · kırk dakika`, ...(m - q.seen < 45 * DAY ? { off: `${dateText(q.seen + EVERY * DAY, false)} günü gel.` } : {}) })),
           { id: "yillik", label: "Baştan aşağı, yılda bir · iki saat", ...(c.check && m - c.check < 330 * DAY ? { off: "Bu yılki yapıldı." } : {}) },
-          ...known.filter((q) => !q.pill).map((q) => ({ id: `ilac:${q.k}`, label: `İlaca yeniden başla · ayda ${tl(ILLS[q.k as Ill].pill)}`, ...(p.money + p.fin.bank < ILLS[q.k as Ill].pill ? { off: "Yetmiyor." } : {}) })),
+          ...known.filter((q) => !q.pill).map((q) => ({ id: `ilac:${q.k}`, label: `İlaca yeniden başla · ayda ${tl(ILLS[q.k as Ill].pill)}`, ...(able(p, "ilaç") < ILLS[q.k as Ill].pill ? { off: "Yetmiyor." } : {}) })),
         ],
       },
       {
         title: "İkinci kat · Dişçi Orhan", note: "Kapıda \"Acımayacak\" yazıyor. Altına biri \"kime\" yazmış.",
         actions: [c.teeth < 74
-          ? { id: "dis", label: `Dolgu · ${tl(TOOTH_FEE)}, bir saat`, ...(busyMouth ? { off: "Ağzın daha uyuşuk." } : p.money + p.fin.bank < TOOTH_FEE ? { off: "Yetmiyor." } : {}) }
-          : { id: "temiz", label: `Temizlik · ${tl(POLISH_FEE)}, kırk dakika`, ...(busyMouth ? { off: "Yeterince beyaz." } : p.money + p.fin.bank < POLISH_FEE ? { off: "Yetmiyor." } : {}) }],
+          ? { id: "dis", label: `Dolgu · ${tl(TOOTH_FEE)}, bir saat`, ...(busyMouth ? { off: "Ağzın daha uyuşuk." } : able(p, "diş") < TOOTH_FEE ? { off: "Yetmiyor." } : {}) }
+          : { id: "temiz", label: `Temizlik · ${tl(POLISH_FEE)}, kırk dakika`, ...(busyMouth ? { off: "Yeterince beyaz." } : able(p, "diş") < POLISH_FEE ? { off: "Yetmiyor." } : {}) }],
       },
       {
         title: "Üçüncü kat · Nilgün Hanım", note: `Perşembeleri 18:30, sekiz hafta. Her biri ${tl(TALK_FEE)}. Konuşulan orada kalır.`,
         actions: [c.talk
           ? { id: "birak", label: "Perşembeleri bırak" }
-          : { id: "terapi", label: "Perşembeye yazıl", ...(dayOf(m) - (c.f.terapi ?? -999) < 240 ? { off: "\"Bundan sonrası sizde,\" demişti." } : p.money + p.fin.bank < TALK_FEE ? { off: "Yetmiyor." } : {}) }],
+          : { id: "terapi", label: "Perşembeye yazıl", ...(dayOf(m) - (c.f.terapi ?? -999) < 240 ? { off: "\"Bundan sonrası sizde,\" demişti." } : able(p, "terapi") < TALK_FEE ? { off: "Yetmiyor." } : {}) }],
       },
     ],
   };

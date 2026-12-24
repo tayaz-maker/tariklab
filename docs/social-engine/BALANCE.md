@@ -205,6 +205,24 @@ Her tutar 2017 lirasıdır; oyuncu o günün lirasını görür. Ölçüm: `node
 - **Eski takılma giderildi:** D5d'de 34 sokağın dördünde tek maaşlı aile yıllarca kenara bir aylık para koyamıyor, "Seneye geç" açılmıyordu. Eş işine dönebildiği ve maaşı kirasını karşılayana bir haftalık para yettiği için sekiz ailenin sekizi de dokuz yılı geçti.
 - **2017 değişmedi:** dokuz geçim yolunun ikişer hayatı ilk 90 ve 120 günde bir önceki sürümle kuruşu kuruşuna aynı.
 
+## Faturalar (D6b)
+
+Bir ayın faturası, her yılın ekiminde, o yılın lirasıyla (tek: bir kişi, bir lamba; aile: iki yetişkin, beş yaşında bir çocuk, televizyon, bilgisayar, çamaşır makinesi, lamba, ev interneti). Son sütun kartın o aydaki aylık faizi.
+
+| Yıl | Tek: elektrik | Tek: su | Aile: elektrik | Aile: su | Aile: internet | Aile: toplam | Kart faizi |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2017 | ₺26 | ₺16 | ₺62 | ₺42 | ₺65 | ₺169 | %1,84 |
+| 2018 | ₺33 | ₺15,50 | ₺81 | ₺41 | ₺84 | ₺206 | %2,10 |
+| 2019 | ₺40 | ₺14 | ₺98 | ₺36 | ₺91 | ₺225 | %1,80 |
+| 2020 | ₺45 | ₺17,25 | ₺109 | ₺44 | ₺101 | ₺256 | %1,40 |
+| 2021 | ₺56 | ₺18,75 | ₺137 | ₺52 | ₺122 | ₺311 | %1,95 |
+| 2022 | ₺111 | ₺31 | ₺267 | ₺87 | ₺226 | ₺580 | %1,60 |
+| 2023 | ₺95 | ₺62 | ₺224 | ₺162 | ₺364 | ₺751 | %3,00 |
+| 2024 | ₺125 | ₺108 | ₺308 | ₺300 | ₺541 | ₺1.149 | %4,25 |
+| 2025 | ₺166 | ₺166 | ₺387 | ₺442 | ₺719 | ₺1.548 | %3,40 |
+
+Kartın yalnız asgarisini ödeyen biri bin liralık borcu bir yılda ₺1.053'e (2017), ₺1.062'ye (2019), ₺1.038'e (2023), ₺1.130'a (2024) kapatır: pahalı, ama tuzak değil. Tuzak hiç ödememektir; üçüncü ekstrede borç yüzde on fazlasıyla icraya gider. Bunlar `bills.test.ts`'te sınanır: hiçbir yol para üretmez, kart limitinden bir kuruş fazla vermez, altın gününde koyulan kadar alınır.
+
 ## Askerlik
 
 Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):
