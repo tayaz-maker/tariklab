@@ -214,6 +214,17 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
     gerisi bankaya yatar (`shopShut`), sipariş eldeki paradan fazla olmaz (`order`). Bunlar yokken bakkal ve büfe iki ayda batıyordu.
   - *Kanıt:* `shop.test.ts` (19 sınama), `scripts/social-engine/shop.mjs`, `watcher.ts`'te on üçüncü hayat, `lives.ts`'te "esnaf" yolu; ölçüm GitHub'da yalnız istenen yol
     için de başlatılabilir (`paths`).
+- **D4b bitti: mülk, tadilat, evden iş, kapıya gelen (24 Aralık 2026).**
+  - *Veri:* `world/lease.ts` (`DEEDS`: kâğıdın yeri; `DOOR_OF`: hangi tapu hangi kapıda; `FAULTS`, `WORKS`, `WALL_INK`, `FLOOR_INK`), `world/tenancy.ts` (`TENANTS`, `LEASE`: kiracının
+    aradığı an'lar; etkiler tek harflidir, dosyanın başında yazar), `world/orders.ts` (`CRAFTS`, `DISHES`). Son ikisi ayrı parçayla iner.
+  - *Mülk* `player.props[]`'tadır: `cond`, `faults`, `tenant`, `ask`, `offers`, `work`, `done`, `look`. Değer = taban × mahalle fiyatı × hâl × yapılanlar (`estate.ts: worthOf`). Kira = değerin
+    binde 4,2'si (`YIELD`). Alım satım `life.ts`'te, kalanı `sim/estate.ts`'te, telefon sayfaları `ui/estate.ts`'te.
+  - *Kapı* bir tezgâhtır: `services.ts` `mulk:<kapı>`yı `life.ts: doorView`'a yollar; döngü testi de onu açar.
+  - *Kiracının ve kapının soruları* iş an'ları gibi `career.at`'ten geçer (`kiraci`, `kapi`). Düzen işini sana bırakmadığında sakince kendi cevaplar.
+  - *Evden iş* `player.free`'dedir; bir saat oturunca `held = "evis"`. Düzen, akşam boş vakit bulursa oturur (`routine.ts: evis`) ve biteni teslim eder.
+  - *Eskiden kirada yazan mülk* açılışta gerçek bir kiracıya kavuşur (`settleIn`).
+  - *Hikâyede para bir kez yazılır:* kapının öbür tarafı parayı kendisi yazdıysa `door()` bir daha yazmaz. Tarihler oyundan öncesini de gösterir (`dateOfDay`).
+  - *Kanıt:* `estate.test.ts` (15 sınama), `scripts/social-engine/estate.mjs`, `watcher.ts`'te on dördüncü hayat (mülk sahibi), `loops.test.ts`'te beş kapı.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
