@@ -664,14 +664,15 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   // ------------------------------------------------------------- 3D world
   function makeRenderer() {
     const q = qualitySettings(quality, window.devicePixelRatio);
-    const next = canvas.cloneNode(false);
     if (renderer) {
+      const next = canvas.cloneNode(false);
       renderer.dispose();
       renderer.forceContextLoss?.();
       canvas.replaceWith(next);
       canvas = next;
       bindCanvas();
     }
+    seen = false;
     renderer = new THREE.WebGLRenderer({ canvas, antialias: q.antialias, powerPreference: quality === "low" ? "low-power" : "high-performance" });
     renderer.setPixelRatio(q.pixelRatio * (kisik ? 0.72 : 1));
     canvas.addEventListener("webglcontextlost", (event) => {
@@ -679,7 +680,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       event.preventDefault();
       say(t("Grafik bağlamı kayboldu; tarayıcı geri getirince harita yeniden çizilecek.", "Graphics context lost; the map redraws when the browser restores it."));
     });
-    canvas.addEventListener("webglcontextrestored", () => { if (world) getReady(); });
+    canvas.addEventListener("webglcontextrestored", () => { seen = false; if (world) getReady(); });
   }
 
   const level3d = () => (quality === "low" ? 0 : quality === "medium" ? 1 : 2);
@@ -687,6 +688,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     const before = quality;
     quality = level;
     if (!world) return;
+    keepPicture();
     const q = qualitySettings(quality, window.devicePixelRatio);
     if (qualitySettings(before).antialias !== q.antialias) makeRenderer();
     renderer.setPixelRatio(q.pixelRatio * (kisik ? 0.72 : 1));
@@ -698,15 +700,33 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   // The shaders of a new scene, or of another quality, are compiled in the background. Until they are done nothing is
   // drawn: the last picture stays, and the page answers.
   let ready = false;
+  let seen = false;
   let turn = 0;
+  let still = null;
+  // Another quality empties the canvas, or needs a new one. Until it has its own picture, the last one stands in.
+  function keepPicture() {
+    if (still || !ready) return;
+    world.ciz(renderer);
+    still = document.createElement("canvas");
+    Object.assign(still, { className: "estate-canvas", width: canvas.width, height: canvas.height });
+    still.setAttribute("aria-hidden", "true");
+    still.style.cssText = "position: absolute; inset: 0; pointer-events: none;";
+    still.getContext("2d").drawImage(canvas, 0, 0);
+    canvas.before(still);
+  }
   async function getReady() {
     const mine = ++turn;
     const scene = world;
     ready = false;
-    const done = await prepare(renderer, () => scene.ciz(renderer), { root: scene.scene, cancelled: () => destroyed || mine !== turn || world !== scene });
+    if (still || !seen) canvas.style.opacity = "0";
+    const done = await prepare(renderer, () => scene.ciz(renderer), { root: scene.scene, covered: true, cancelled: () => destroyed || mine !== turn || world !== scene });
     if (!done) return;
     scene.tazele();
-    ready = true;
+    scene.ciz(renderer);
+    ready = seen = true;
+    canvas.style.opacity = "";
+    still?.remove();
+    still = null;
     lastFrame = 0;
     loadingEl.textContent = "";
     invalidate();

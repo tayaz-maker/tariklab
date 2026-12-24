@@ -465,13 +465,13 @@ export async function createTable({ host, labels, three, force = false, quality 
   }
   let clockNow = null, clockGoal = null;
   // New shaders are compiled in the background. Until they are done the last picture stays, or the still one.
-  let ready = false, turn = 0;
+  let ready = false, seen = false, turn = 0;
   const picture = () => { if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); };
   async function getReady() {
     if (ready) { dryRun(renderer, picture, scene); if (!isWaiting(renderer)) return; }
     const mine = ++turn; ready = false;
-    if (!(await prepare(renderer, picture, { root: scene, cancelled: () => dead || mine !== turn }))) return;
-    ready = true; draw.key = null; last = performance.now(); wake();
+    if (!(await prepare(renderer, picture, { root: scene, covered: !seen, cancelled: () => dead || mine !== turn }))) return;
+    ready = seen = true; draw.key = null; last = performance.now(); wake();
   }
   async function setState(next) {
     const before = state;

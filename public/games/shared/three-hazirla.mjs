@@ -6,8 +6,9 @@
  * a game a quarter of a second. Browsers can compile many shaders side by side in the background as long as nobody
  * asks for one before it is done. So the picture is first drawn "dry": every step runs, only the drawing itself is
  * left out, and with it all shaders the picture needs are handed over at once (materials, shadows, light maps and
- * film passes alike). When they are done, their tables and the textures are read in small portions, and the first
- * real frame costs no more than the next one.
+ * film passes alike). When they are done, their tables and the textures are read in small portions. A shader costs
+ * the graphics card a second time when it first draws, so a picture that nobody sees yet is drawn a few materials at a
+ * time as well, and the first real frame costs no more than the next one.
  */
 const SKIP = Symbol("dry run");
 const rest = (ms = 0) => new Promise((done) => setTimeout(done, ms));
@@ -86,6 +87,70 @@ export function dryRun(renderer, draw, root = null) {
 /** Whether a frame would have to wait for a shader. */
 export const isWaiting = (renderer) => renderer.info.programs.some((program) => !program.isReady());
 
+/** Waits until the graphics card has done what it was given, so that the page's own frames fit in between. */
+async function caughtUp(gl) {
+  const start = performance.now();
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  do await rest(3);
+  while (fence && !gl.isContextLost() && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - start < 500);
+  gl.deleteSync(fence);
+  return performance.now() - start;
+}
+
+const layouts = new WeakMap();
+/** How the points of a model are laid out: another layout is another set-up for the graphics card. */
+function layoutOf(geometry) {
+  if (!layouts.has(geometry)) {
+    const parts = Object.entries(geometry.attributes).map(([name, a]) => {
+      const shared = a.data ? `${a.data.stride}+${a.offset}` : "";
+      return name + a.itemSize + (a.array ?? a.data?.array)?.constructor.name + (a.normalized ? "n" : "") + shared;
+    });
+    layouts.set(geometry, parts.sort().join());
+  }
+  return layouts.get(geometry);
+}
+
+/** Draws the picture bit by bit, each material once, with a pause for the page after every few. */
+async function drawInPortions(renderer, draw, root, cancelled) {
+  const gl = renderer.getContext();
+  const { renderBufferDirect, shadowMap } = renderer;
+  const drawn = new Set();
+  const before = shadowMap.needsUpdate;
+  let shadows = false;
+  let several = 2;
+  for (let left = true; left && !cancelled(); ) {
+    let now = several;
+    left = false;
+    shadowMap.needsUpdate = true;
+    renderer.renderBufferDirect = (...args) => {
+      const [, , geometry, material, object] = args;
+      const target = renderer.getRenderTarget();
+      const kind = `${material.id} ${target ? target.texture.id : ""} ${object.isInstancedMesh ? "i" : ""}${layoutOf(geometry)}`;
+      if (drawn.has(kind)) return;
+      if (now === 0) {
+        left = true;
+        return;
+      }
+      now -= 1;
+      drawn.add(kind);
+      renderBufferDirect.apply(renderer, args);
+    };
+    try {
+      if (root) withEverything(root, draw);
+      else draw();
+    } finally {
+      renderer.renderBufferDirect = renderBufferDirect;
+    }
+    shadows ||= !shadowMap.needsUpdate;
+    const took = await caughtUp(gl);
+    if (took < 12) several = Math.min(several * 2, 24);
+    else if (took > 40) several = Math.max(several >> 1, 1);
+  }
+  // what the shadows show is as unfinished as the rest
+  shadowMap.needsUpdate = before || shadows;
+}
+
 function texturesOf(root) {
   const found = new Set();
   root?.traverse((object) => {
@@ -100,10 +165,12 @@ function texturesOf(root) {
 
 /**
  * Resolves when `draw` can run without a wait; false when `cancelled` said so. `root` is the scene: what is hidden in
- * it is prepared as well, and its textures are uploaded beforehand. A browser that cannot compile in the background, or takes longer than `patience`, draws as it
- * always did.
+ * it is prepared as well, and its textures are uploaded beforehand. `covered`: nobody sees the canvas yet, so it may
+ * hold half a picture for a moment. A browser that cannot compile in the background, or takes longer than `patience`,
+ * draws as it always did.
  */
-export async function prepare(renderer, draw, { root = null, patience = 12000, cancelled = () => false } = {}) {
+export async function prepare(renderer, draw, { root = null, covered = false, patience = 12000, cancelled = () => false } = {}) {
+  const gl = renderer.getContext();
   const known = new Set(renderer.info.programs);
   dryRun(renderer, draw, root);
   const start = performance.now();
@@ -114,7 +181,7 @@ export async function prepare(renderer, draw, { root = null, patience = 12000, c
   let since = performance.now();
   const portion = async (work) => {
     if (performance.now() - since > SLICE_MS) {
-      await rest();
+      await caughtUp(gl);
       since = performance.now();
     }
     if (!cancelled()) work();
@@ -126,5 +193,6 @@ export async function prepare(renderer, draw, { root = null, patience = 12000, c
         program.getAttributes();
       });
   for (const texture of texturesOf(root)) await portion(() => renderer.initTexture(texture));
+  if (covered && !cancelled()) await drawInPortions(renderer, draw, root, cancelled);
   return !cancelled();
 }

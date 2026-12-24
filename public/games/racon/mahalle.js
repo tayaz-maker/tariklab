@@ -1023,9 +1023,11 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
   s.ciz.setPixelRatio(Math.min(ORANLAR[oranI], window.devicePixelRatio || 1));
   // New shaders are compiled in the background; until they are done the last picture stays, or the still one.
   let hazir = false;
+  let gorundu = false;
   async function hazirla() {
     hazir = false;
-    hazir = await prepare(s.ciz, () => s.cizKare(), { root: s.sahne, cancelled: () => kapali });
+    hazir = await prepare(s.ciz, () => s.cizKare(), { root: s.sahne, covered: !gorundu, cancelled: () => kapali });
+    gorundu = true;
     if (s.ciz.shadowMap.enabled) s.ciz.shadowMap.needsUpdate = true;
     kirli = 3;
   }

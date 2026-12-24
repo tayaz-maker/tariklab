@@ -376,7 +376,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     f.place(0, 0, tam ? -0.42 : -0.32, 0); f.set(tam && look.boy !== "bebek" && look.boy !== "cocuk" ? "bel" : "ayakta", true); s.add(f.root); f.root.updateMatrixWorld(true); f.headAt(v);
     const big = look.boy === "bebek" ? 1.5 : look.boy === "cocuk" ? 1.3 : look.boy === "ergen" ? 1.1 : 1, y = v.y - (0.34 - 0.15 * big) * k, d = 1.52 * k * big; cam.position.set(0.02, y + 0.04, d); cam.lookAt(0, y - 0.035 * k * big, 0); if (tam) { cam.position.set(0, 1.02 * k, 6.35 * k); cam.lookAt(0, 0.79 * k, 0); } cam.updateMatrixWorld();
     const cek = () => { const shadow = renderer.shadowMap.needsUpdate; renderer.shadowMap.needsUpdate = false; film.draw(s, cam, out); renderer.setRenderTarget(null); renderer.shadowMap.needsUpdate = shadow; };
-    const px = new Uint8Array(atolye.w * atolye.h * 4), tamam = await prepare(renderer, cek, { root: s, cancelled: () => dead });
+    const px = new Uint8Array(atolye.w * atolye.h * 4), tamam = await prepare(renderer, cek, { root: s, covered: true, cancelled: () => dead });
     // The picture is read when the graphics card has it ready; asking at once would hold the page.
     if (tamam) { cek(); await renderer.readRenderTargetPixelsAsync(out, 0, 0, atolye.w, atolye.h, px); }
     s.remove(f.root); f.dispose(); if (!tamam || dead) return "";
@@ -433,14 +433,14 @@ export async function createOda({ host, three, still = false, quality = "auto", 
     onFrame();
   }
   // A picture with new shaders is prepared while the last one stays on the page (or the still one, before the first).
-  let hazir = false, hazirlik = 0, ilk;
+  let hazir = false, gorundu = false, hazirlik = 0, ilk;
   const ilkKare = new Promise((done) => { ilk = done; });
   async function hazirla() {
     if (!room || box.w < 4) return;
     if (hazir) { dryRun(renderer, paint, scene); shadowsDirty = true; if (!isWaiting(renderer)) return; }
     const no = ++hazirlik; hazir = false;
-    if (!(await prepare(renderer, paint, { root: scene, cancelled: () => dead || no !== hazirlik }))) return;
-    hazir = shadowsDirty = true; frames = Math.min(frames, -4); awake = performance.now(); ilk(); wake();
+    if (!(await prepare(renderer, paint, { root: scene, covered: !gorundu, cancelled: () => dead || no !== hazirlik }))) return;
+    hazir = gorundu = shadowsDirty = true; frames = Math.min(frames, -4); awake = performance.now(); ilk(); wake();
   }
   function draw(dt) { if (!room || box.w < 4 || !hazir) return; const t0 = performance.now(); tick(dt); paint(); frameMs += (performance.now() - t0 - frameMs) * 0.1; }
   function step(now) {
