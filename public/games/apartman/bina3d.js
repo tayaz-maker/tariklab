@@ -554,7 +554,7 @@ const CIM = [0x59602f, 0x4b5139, 0x4c7534, 0x5f7636];
 export const YERLER = ["cati", "asansor", "su", "elektrik", "isitma", "temizlik", "guvenlik", "otopark", "avlu", "sokak", "merdiven", "kat2", "kat3", "kat4", "kat5", "kat6"];
 
 /** Where each mark stands. The court in front of Blok A is shared between them. */
-function izYerleri(layout, B) {
+export function izYerleri(layout, B) {
   const a = layout.blocks[0];
   const on = a.z + B.depth / 2;
   const tek = layout.cols === 1;

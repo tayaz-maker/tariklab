@@ -14,7 +14,7 @@ import { ISSUES, ISSUE_TEMPLATES } from "../next-wave/apartman-data.js";
 import {
   apartmanCandidates, applyApartmanEventChoice, openApartmanStory, resolveApartmanChainEffect, summarizeApartmanRun,
 } from "../next-wave/apartman-chains.js";
-import { BUTCE, cozumler, SABLON, sablonAnahtar, SOZLESME, TUR } from "./cozumler.js";
+import { BUTCE, cozumler, SABLON, sablonAnahtar, SOZLESME, TUR, yamaKazanci } from "./cozumler.js";
 import { KISILER } from "./kisiler.js";
 import { biliniyor, dosyali, endeks, fiyat, guvenOyu, HESAPCI, ilgililer, kisiAdi, oylama, sezgi, yuk } from "./oy.js";
 import { hava, HAVA_YIPRANMA, karma, MEVSIM_YIPRANMA, takvim, YIL_HAFTA } from "./takvim.js";
@@ -26,6 +26,7 @@ import { mansetSec } from "./gazete.js";
 import { CAY_SOHBETI } from "./cay.js";
 import { grupHafta, SORULAR } from "./grup.js";
 import { HIKAYE_IZI, izBirak, KARAR_IZI } from "./izler.js";
+import { bankada, telHafta, telIs, telKur } from "./telefon.js";
 
 export { cozumler, fiyat, sezgi, oylama, guvenOyu, biliniyor, ilgililer, kisiAdi, yuk, dosyali, endeks };
 
@@ -43,6 +44,8 @@ export const parca = (s, id) => s.building.parts.find((p) => p.id === id);
 export const acikMeseleler = (s) => s.issues.filter((i) => i.status === "acik");
 export const ortGuven = (s) => s.residents.reduce((n, r) => n + r.trust, 0) / Math.max(1, s.residents.length);
 export const pay = (s) => Math.round((s.finance.dues * yuk(s)) / Math.max(1, s.residents.length));
+/** What one flat pays or owes. In the accounts a neighbour stands for the flats of the other blocks as well. */
+export const daire = (s, v) => Math.round((v || 0) / yuk(s));
 export const toplamBorc = (s) => Object.values(s.apt?.borc || {}).reduce((n, v) => n + v, 0);
 
 /** Deterministic dice kept in the save. */
@@ -300,7 +303,7 @@ function aptKur(s) {
     tur: null, gorulen: {}, toplanti: null, rakip: null, rakipSon: 0, hedefAday: [], hedef: [], hedefSonuc: [],
     iz: {}, grup: [], grupSoru: null, grupSorulan: [], kapaklar: [], mevsim: {}, secimler: [], tekrar: null, olaganustu: null, acilSon: -9,
     istat: { kapanan: 0, onlenen: 0, kriz: 0, sozTuttu: 0, sozBozdu: 0, toplanti: 0, kabul: 0, tur: 0, cay: 0, tahsil: 0, acil: 0, zam: 0 },
-    bu: null, rapor: null, yilSon: null, yilBasi: null,
+    bu: null, rapor: null, yilSon: null, yilBasi: null, tel: telKur(),
   };
 }
 
@@ -313,6 +316,7 @@ export function normalize(id, ham) {
   if (!s.apt || typeof s.apt !== "object") s.apt = yeni;
   else for (const [k, v] of Object.entries(yeni)) if (s.apt[k] === undefined) s.apt[k] = v;
   for (const [k, v] of Object.entries(yeni.istat)) if (!Number.isFinite(s.apt.istat[k])) s.apt.istat[k] = v;
+  for (const [k, v] of Object.entries(yeni.tel)) if (s.apt.tel[k] === undefined) s.apt.tel[k] = v;
   s.flags ||= {};
   for (const i of s.issues) if (i.status === "acik" && i.acildi == null) i.acildi = s.week;
   if (!s.apt.bu) s.apt.bu = bosHafta(s);
@@ -649,7 +653,7 @@ function kararUygula(s, tur, issue) {
   const sistem = issue?.system || null;
   const { sucu, magdur, borclu } = issue ? ilgililer(s, issue) : { sucu: [], magdur: [], borclu: [] };
   const her = (dizi, v, duygu = 0) => dizi.forEach((id) => { guvenEkle(s, id, v); const r = kisi(s, id); if (r && duygu) hatirla(s, r, tur, duygu); });
-  if (sistem && t.parca) parcaEkle(s, sistem, t.parca);
+  if (sistem && t.parca) parcaEkle(s, sistem, yamaKazanci(issue, tur));
   if (issue && (t.kapatir || tur === "lower-dues")) kapat(s, issue, tur);
   if (sistem) {
     s.openCases = (s.openCases || []).concat({ id: `followup_${s.week}`, kind: "inspection", due: s.week + 2, system: sistem }).slice(-40);
@@ -1055,6 +1059,7 @@ function haftayiKapat(s) {
   const kapanan = s.week;
   s.week += 1;
   s.flags.meeting = false;
+  telHafta(s, ELLER);
   gelirler(s);
   giderler(s);
   yipran(s);
@@ -1075,7 +1080,7 @@ function haftayiKapat(s) {
   secimler(s);
   if (!s.runSummary) {
     if (s.building.condition < 24) bitir(s, "kayyum");
-    else if (s.finance.cash < -4500 * yuk(s)) bitir(s, "iflas");
+    else if (s.finance.cash + bankada(s) < -4500 * yuk(s)) bitir(s, "iflas");
   }
   if (!s.runSummary) {
     donemKapat(s);
@@ -1113,6 +1118,9 @@ function haftayiKapat(s) {
   }
 }
 
+/** What the phone may do to the building. */
+const ELLER = { kasa, guvenEkle, hepsine, kisi, pay };
+
 // ---- actions ------------------------------------------------------------------------------
 
 export function applyAction(id, s, is) {
@@ -1140,6 +1148,7 @@ export function applyAction(id, s, is) {
   else if (fiil === "acil") acil(s, gerisi);
   else if (fiil === "event-choice") { olayKarar(s, gerisi); siyaset(s); }
   else if (fiil === "grup") grupCevap(s, ...gerisi.split(":"));
+  else if (fiil === "tel") { telIs(s, gerisi, ELLER); siyaset(s); }
   else if (fiil === "hedef") {
     const ids = gerisi.split(",").filter(Boolean).slice(0, 2);
     if (!s.apt.hedef.length && ids.length && ids.every((x) => s.apt.hedefAday.some((h) => h.id === x))) s.apt.hedef = s.apt.hedefAday.filter((h) => ids.includes(h.id));

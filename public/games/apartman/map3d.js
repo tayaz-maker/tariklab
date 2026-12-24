@@ -16,7 +16,7 @@
 //
 // Pure helpers (layout, anchors, quality, prefs) are exported for node tests; the
 // three.js module is only imported in the browser, and any failure there (no
-// WebGL, blocked module) falls back to the game's 2D SVG plan.
+// WebGL, blocked module) falls back to the 2D site plan of plan2d.js.
 
 import { izBakisi, kurSahne, yerNoktasi } from "./bina3d.js";
 import { cepheYeni, izDegerleri } from "./izler.js";
@@ -288,7 +288,7 @@ const esc = (value) =>
  * @param {object} options
  * @param {(tr: string, en: string) => string} options.t  game's TR/EN text helper
  * @param {(value: string) => string} options.label        localizes data strings (part names, titles)
- * @param {(state: object) => string} options.plan         2D SVG plan markup (fallback / plan mode)
+ * @param {(hooks: object) => object} options.plan         makes the 2D map (fallback / plan mode), once, when first needed
  * @param {(issueId: string) => void} options.onFocusIssue
  */
 export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onResident, pinFace, demo: firstDemo = null }) {
@@ -332,6 +332,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   const labelsEl = el.querySelector(".estate-labels");
   const tip = el.querySelector(".estate-tip");
   const planEl = el.querySelector(".estate-plan");
+  let planView = null; // made the first time somebody looks at it
   const toolbar = el.querySelector(".estate-toolbar");
   const settings = el.querySelector(".estate-settings");
   const status = el.querySelector(".estate-status");
@@ -554,7 +555,10 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       ${is3d ? `<button type="button" data-cam="iso" title="${esc(t("Bütün site", "The whole estate"))}">${esc(t("Site", "Estate"))}</button>
       <button type="button" data-cam="bina" title="${esc(t("A bloğun önü", "Front of block A"))}">${esc(t("Bina", "Building"))}</button>
       <button type="button" data-cam="top" title="${esc(t("Kuş bakışı", "Top-down"))}">${esc(t("Kuş bakışı", "Top-down"))}</button>
-      <button type="button" data-cam="court" title="${esc(t("Avludan bakış", "Courtyard view"))}">${esc(t("Avlu", "Court"))}</button>` : ""}
+      <button type="button" data-cam="court" title="${esc(t("Avludan bakış", "Courtyard view"))}">${esc(t("Avlu", "Court"))}</button>` : `<button type="button" data-cam="iso" title="${esc(t("Bütün site", "The whole estate"))}">${esc(t("Site", "Estate"))}</button>
+      <button type="button" data-cam="bina" title="${esc(t("A bloğun önü", "Front of block A"))}">${esc(t("Bina", "Building"))}</button>
+      <button type="button" data-zoom="-1" title="${esc(t("Uzaklaş", "Zoom out"))}" aria-label="${esc(t("Uzaklaş", "Zoom out"))}">−</button>
+      <button type="button" data-zoom="1" title="${esc(t("Yakınlaş", "Zoom in"))}" aria-label="${esc(t("Yakınlaş", "Zoom in"))}">+</button>`}
       <button type="button" data-act="mode" aria-pressed="${!is3d}" ${webgl ? "" : "disabled"}>${esc(is3d ? t("2D plan", "2D plan") : t("3D", "3D"))}</button>
       <button type="button" data-act="expand" aria-pressed="${el.classList.contains("is-expanded")}" title="${esc(t("Haritayı büyüt", "Expand map"))}" aria-label="${esc(t("Haritayı büyüt", "Expand map"))}">⤢</button>
       <button type="button" data-act="settings" aria-expanded="${!settings.hidden}" title="${esc(t("Harita ayarları", "Map settings"))}" aria-label="${esc(t("Harita ayarları", "Map settings"))}">⚙</button>`;
@@ -575,7 +579,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
         ${toggle("autoRotate", t("Yavaşça döndür", "Slowly rotate"))}
       </div>
       <p class="estate-perf" data-perf></p>
-      <p class="estate-hint">${esc(t("Sürükle: döndür · Sağ tık / iki parmak: kaydır · Tekerlek / sıkıştır: yakınlaş · Ok tuşları, + / −, 0: sıfırla", "Drag: rotate · Right-drag / two fingers: pan · Wheel / pinch: zoom · Arrow keys, + / −, 0: reset"))}</p>`;
+      <p class="estate-hint">${esc(!is3d ? t("Sürükle: kaydır · Tekerlek / sıkıştır: yakınlaş · Ok tuşları, + / −, 0: sıfırla", "Drag: move · Wheel / pinch: zoom · Arrow keys, + / −, 0: reset") : t("Sürükle: döndür · Sağ tık / iki parmak: kaydır · Tekerlek / sıkıştır: yakınlaş · Ok tuşları, + / −, 0: sıfırla", "Drag: rotate · Right-drag / two fingers: pan · Wheel / pinch: zoom · Arrow keys, + / −, 0: reset"))}</p>`;
     loadingEl.textContent = world && (ready || world.acildi) ? "" : t("3D harita yükleniyor…", "Loading the 3D map…");
     canvas.setAttribute("aria-label", t("Sitenin 3D haritası. Ok tuşlarıyla döndür, artı ve eksiyle yakınlaş.", "3D map of the estate. Arrow keys rotate, plus and minus zoom."));
     updatePerfText();
@@ -604,7 +608,12 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     const button = event.target.closest("button");
     if (!button) return;
     if (button.dataset.cam) {
-      preset(button.dataset.cam);
+      if (el.dataset.mode === "plan") planView?.bak(button.dataset.cam);
+      else preset(button.dataset.cam);
+      return;
+    }
+    if (button.dataset.zoom) {
+      planView?.yakinlas(Number(button.dataset.zoom));
       return;
     }
     const seg = button.closest("[data-pref]");
@@ -634,8 +643,9 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     el.classList.toggle("is-expanded", on);
     document.body.classList.toggle("estate-map-open", on);
     renderChrome();
+    if (!planEl.hidden) drawPlan();
     resize();
-    if (on) canvas.focus({ preventScroll: true });
+    if (on) (planEl.hidden ? canvas : planView?.el)?.focus({ preventScroll: true });
   }
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !el.isConnected) return;
@@ -657,6 +667,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     if (name === "shadows" && world) applyShadows();
     if (name === "residents" && world) applyState();
     if (name === "labels") syncLabels();
+    if (["labels", "time"].includes(name) && !planEl.hidden) drawPlan();
     renderChrome();
     invalidate();
   }
@@ -1288,7 +1299,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
   resizeObserver.observe(stage);
   // A still picture has to be told when a news card comes or goes.
   let kartVar = false;
-  const kartBak = setInterval(() => { const v = Boolean(document.querySelector(".cl-pulse:not(.is-out)")); if (v !== kartVar) { kartVar = v; engelAni = 0; invalidate(); } }, 600);
+  const kartBak = setInterval(() => { const v = Boolean(document.querySelector(".cl-pulse:not(.is-out)")); if (v !== kartVar) { kartVar = v; engelAni = 0; invalidate(); if (!planEl.hidden) planView?.engel(); } }, 600);
   const io = new IntersectionObserver((entries) => {
     visible = entries.some((entry) => entry.isIntersecting);
     if (visible) invalidate();
@@ -1320,10 +1331,31 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     stage.hidden = !is3d;
     planEl.hidden = is3d;
     el.dataset.mode = is3d ? "3d" : "plan";
-    if (!is3d && state && plan) planEl.innerHTML = plan(state);
+    if (!is3d) drawPlan();
     if (is3d) ensureWorld();
     for (const pin of pins.values()) pin.el.hidden = !is3d;
     for (const tag of tags.values()) tag.hidden = !is3d || !prefs.labels;
+  }
+
+  function drawPlan() {
+    if (!state || !plan || demo) return;
+    if (!planView) {
+      planView = plan({
+        yuz: (issue) => pinFace?.(issue) || "",
+        onSistem: (id) => activate({ kind: "system", system: id }),
+        onMesele: (id) => onFocusIssue?.(id),
+        engeller: () => [toolbar, ...document.querySelectorAll(".cl-pulse:not(.is-out), .iz-haber")],
+        // A phone on its side keeps the figures at the foot of the picture.
+        altlik: () => {
+          const g = el.classList.contains("is-expanded") ? null : document.querySelector(".gostergeler")?.getBoundingClientRect();
+          const p = planEl.getBoundingClientRect();
+          return g && g.top > p.top + p.height / 2 && g.top < p.bottom && g.left < p.right ? p.bottom - g.top : 0;
+        },
+        sakin: reducedMotion,
+      });
+      planEl.append(planView.el);
+    }
+    planView.guncelle(state, { acik: openIssues, odak: focusId, ust: el.classList.contains("is-expanded") ? 0 : ustSerit, etiketli: prefs.labels, saat: prefs.time, takip: prefs.follow });
   }
 
   let building = false;
@@ -1451,6 +1483,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
     },
     /** Moves in on something a decision has put up; `stay` keeps the camera there. */
     show(id, stay = false) {
+      if (!planEl.hidden && !touring && !demo) return planView?.goster(id, stay) ?? false;
       const g = layout && izBakisi(id, layout, BLOCK);
       if (!g || !world || touring || demo || prefs.mode !== "3d") return false;
       clearTimeout(showTimer);
@@ -1504,6 +1537,7 @@ export function createEstateMap({ t, label = (v) => v, plan, onFocusIssue, onRes
       document.removeEventListener("visibilitychange", onVisibility);
       document.body.classList.remove("estate-map-open", "estate-settings-open");
       disposeWorld();
+      planView?.destroy();
       renderer?.dispose();
       renderer = null;
       el.remove();

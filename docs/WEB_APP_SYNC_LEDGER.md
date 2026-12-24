@@ -2984,3 +2984,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Limits kept:** no medicine is named, no dose is given, nothing is cured by talking or by paying; nobody dies of anything in this package.
 - **Proof:** `tests/clinic.test.ts`, `tests/years.test.ts`, `tests/watcher.ts` (seventeen kinds of life), `scripts/social-engine/years.mjs`, `scripts/social-engine/lifetimes.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-24 — Apartman: a real 2D map, a phone, and the figures of 2026
+
+- **What (map):** the eight labelled boxes of the 2D plan are gone. In their place is a site plan drawn to the scale of the 3D estate: every block under its letter and name, court, yard, pipes, car park, gate and streets, in the game's lacquer, marble and brass. Conditions, tarps, rubbish, everything decisions left standing, seasons and snow show on it, and open matters stand on it with their faces. Drag, wheel, pinch, double tap, arrow keys. It is drawn again only when something changed and is silent at rest.
+- **What (phone):** the manager has a phone of their own, the third of three tabs: Messages, Contacts, Bank, Building, Market, Garage, Luck, Help. The ledger, the group chat and the guide moved into it. New: a private wallet, calls, presents, reminders of debts, a month's deposit, second-hand trade, a vehicle that makes repairs cheaper, two dice and a scratch card with their odds printed.
+- **What (screens):** one scale of type from 12 to 40 px, one line of buttons under the desk, "Continue" is the brass button when there is a save, the guide in the menu scrolls into view, nothing cut off from 320 px to 1920 px.
+- **What (figures):** dues, repairs, contracts, seasonal costs, rent cap, deposit rate and small prices are those of autumn 2026, with sources in `docs/apartman/README.md`. The amount a neighbour owes and the dues on the bank page are the same sum now.
+- **Unchanged:** the 3D estate, how a vote is counted, the save keys. The save has one more field (`apt.tel`); older saves get it on reading and keep everything else.
+- **Proof:** `scripts/apartman-telefon.test.mjs`, `scripts/apartman-plan2d.test.mjs`, `scripts/apartman-map3d.test.mjs`, `scripts/apartman-yonetim.test.mjs`, `scripts/apartman-plan-browser.mjs` (seven frames, three languages, processor slowed down six times), `scripts/apartman-telefon-browser.mjs` (five sizes, three languages, every app).
+- Native follow-up: no.
