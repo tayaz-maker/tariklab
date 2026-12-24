@@ -51,6 +51,8 @@ import { allHere } from "../core/late.ts";
 import { GRUDGE, begin, lookAround, lookNow, readyNow } from "./caper.ts";
 import { KASA } from "../world/capers.ts";
 import { copOptions, copTalk, witnessOptions, witnessTalk } from "./witness.ts";
+import { gate } from "./jail.ts";
+import { load, loadNow } from "./shade.ts";
 
 const R = 0.2;
 export const BUCKET = 8;
@@ -294,7 +296,8 @@ export function playerMinute(w: World, m: number): void {
     }
     if (m >= p.sleepUntil) {
       if (p.held === "cezaevi" || p.held === "nezaret") p.done.freedAt = m;
-      w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun; hastane karşıda, vapurla döndün. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "idman" ? "İdman bitti. Ter içindesin; kolların ağır, kafan hafif." : p.held === "okey" ? "Masadan kalktın. Kulağında hâlâ taş sesi." : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : p.held === "kacis" ? "Döndün. Motor soğudu, sokak da: kimse sana bakmıyor." : p.held === "sinav" ? "Sınavdan çıktın. Kapıda herkes aynı soruyu birbirine soruyor." : "Sokağa geri döndün.", tick: w.tick };
+      const met = p.held === "cezaevi" && allHere() ? gate(w) : "";
+      w.toast = { text: p.held === "cezaevi" ? met || "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun; hastane karşıda, vapurla döndün. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "idman" ? "İdman bitti. Ter içindesin; kolların ağır, kafan hafif." : p.held === "okey" ? "Masadan kalktın. Kulağında hâlâ taş sesi." : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : p.held === "kacis" ? "Döndün. Motor soğudu, sokak da: kimse sana bakmıyor." : p.held === "sinav" ? "Sınavdan çıktın. Kapıda herkes aynı soruyu birbirine soruyor." : "Sokağa geri döndün.", tick: w.tick };
       if (p.held === "kaldirim") woken(w);
       const out = LET_OUT[p.held!];
       if (out) {
@@ -467,6 +470,10 @@ export function findTarget(w: World): Target | null {
   if (w.chase && canDuck(w)) return { kind: "use", id: "dal", label: `Ara sokağa dal · 🎲 %${Math.round(duckOdds(w) * 100)}`, x: p.x, y: p.y };
   // at the wheel there are two things to do: the job, without getting off, and getting off
   if (on) {
+    if (p.golge?.depo?.kiyi && on.v < 2.4) {
+      const q = loadNow(w);
+      if (q) return { kind: "use", id: "yukle", label: q.label, x: p.x, y: p.y };
+    }
     if (p.garaj && atDoor(w, on) && on.v < 3) return { kind: "use", id: "garaj", label: `Garaja sok · ${nameOf(on)}`, x: p.x, y: p.y };
     if (stop && at < 2.1 && on.v < 2.4 && w.player.phone.gig!.kind !== "vardiya") return { kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y };
     return on.v < 1.6 ? { kind: "off", id: String(on.id), label: `İn · ${nameOf(on)}`, x: p.x, y: p.y } : null;
@@ -543,6 +550,10 @@ export function findTarget(w: World): Target | null {
     const held = w.turf[t.id].who;
     offer({ kind: "svc", id: "kose", label: `${t.name} köşesi · ${held === "sen" ? "senin" : held ? rivalDef(held).name : "sahipsiz"}`, x: t.corner[0], y: t.corner[1] }, Math.hypot(t.corner[0] - p.x, t.corner[1] - p.y) + 0.15, 1.15);
   }
+  if (p.golge?.depo?.kiyi && allHere()) {
+    const q = loadNow(w);
+    if (q) offer({ kind: "use", id: "yukle", label: q.label, x: p.x, y: p.y }, -1, 9);
+  }
   if (p.isler?.plan && allHere()) {
     // before the place that has been talked about at the table
     const s = readyNow(w),
@@ -595,7 +606,7 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "off") return dismount(w);
   if (t.kind === "use") {
-    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "isbasi" ? begin(w) : doThing(w, Number(t.id));
+    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : doThing(w, Number(t.id));
     if (said) w.toast = { text: said, tick: w.tick };
     return p.held !== null;
   }

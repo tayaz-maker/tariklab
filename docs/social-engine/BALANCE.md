@@ -282,6 +282,32 @@ Hazırlık parayı dört beş katına çıkarıyor, sessiz yollarda yatılacak g
 
 **Gündüz soygunu** hiçbir hesaba uymaz: sekiz esnafta otuz beş kasa denendi, ortalaması ₺188, onda dokuzu ₺300'ün altında. Yarısında kapıda siren var, her birinde adı olan bir tanık; beklenen ceza on iki gün.
 
+## İçerisi ve kara para (D7c)
+
+**İçerisi.** Seksener hayat; yarısının dışarıda bekleyeni var. Sabahını bir şeye ayıran sakin biri:
+
+| Ceza | Gelen akşam | Erken çıktığı gün |
+| ---: | ---: | ---: |
+| 6 gün | 3,0 | 1 |
+| 15 gün | 4,7 | 1 |
+| 30 gün | 7,3 | 5 |
+
+Yirmi sabahın karşılığı: atölye ₺220 kantin parası, Kerim Usta dört haftalık zanaat deneyimi, avlu beş puan güç, kütüphane Zihin, volta iki puan racon.
+
+**Kutu.** Haftada ₺380 cebe alınır; Münir haftada ₺1.000'e kadar bozar, yüzde yirmi sekizini keser; dükkânın kasasından geçenin yüzde yirmi ikisi vergidir. Haftada ₺1.400 ciro yapan bir dükkânda, altmışar yarım yıl:
+
+| Kasaya karışan | Haftada geçen | Yarım yılda gelen memur |
+| ---: | ---: | ---: |
+| %20 | ₺280 | hiç |
+| %40 | ₺560 | 0,3 |
+| %70 | ₺980 | 1,7 |
+
+Gelenin cezası son iki ayda geçirilenin yüzde elli beşi: en hızlı yol, en pahalı yol.
+
+**Borç.** Sabri'den alınan ₺1.800'ün haftalığı ₺180; bir ayda ₺720 faiz öder, borç yerinde durur. Münir'e bırakılan beş gram altın aynı ay için ₺45.
+
+**Köprü altı.** Kırk hayat, on üçer hafta; en iyi mal seçilir, panelvanla taşınır, çarşıya azar azar satılır, kimse yakalanmaz: haftada ortalama ₺263, onda biri ₺149'un altında, onda biri ₺457'nin üstünde. Asgari ücretin haftalığı ₺327'ydi. Yakalananın kasaları da gider.
+
 ## Askerlik
 
 Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):

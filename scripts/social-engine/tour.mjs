@@ -1,6 +1,6 @@
 // From the title page to the last card in all three browsers. The bot (bot.mjs) plays in Chromium; this takes the same
 // checks through WebKit, which is what every browser on an iPhone is, and through Firefox. Run it before a release:
-//   node scripts/social-engine/tour.mjs [webkit,firefox,chromium] [slow,phone,firstDay,moments,road,flat,crew,elden,career,school,shop,estate,family,kids,years,heir,dues,bills,days,chase,caper,time,share,saves,worst]
+//   node scripts/social-engine/tour.mjs [webkit,firefox,chromium] [slow,phone,firstDay,moments,road,flat,crew,elden,career,school,shop,estate,family,kids,years,heir,dues,bills,days,chase,caper,ward,time,share,saves,worst]
 // It serves the committed build itself, or uses SE_URL. A line for every check; the exit code is 1 if one of them failed.
 import * as playwright from "playwright";
 import { spawn } from "node:child_process";
@@ -20,6 +20,7 @@ import { billChecks } from "./bills.mjs";
 import { dayChecks } from "./days.mjs";
 import { chaseChecks } from "./chase.mjs";
 import { caperChecks } from "./caper.mjs";
+import { wardChecks } from "./ward.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
@@ -35,7 +36,7 @@ import { slowChecks } from "./slow.mjs";
 import { timeChecks } from "./time.mjs";
 import { worstMust } from "./worst.mjs";
 
-const CHECKS = { slow: slowChecks, phone: phoneChecks, firstDay: eyesOnly, moments: momentChecks, road: roadChecks, flat: flatChecks, crew: crewChecks, elden: eldenChecks, career: careerChecks, school: schoolChecks, shop: shopChecks, estate: estateChecks, family: familyChecks, kids: kidChecks, years: yearChecks, heir: heirChecks, dues: duesChecks, bills: billChecks, days: dayChecks, chase: chaseChecks, caper: caperChecks, time: timeChecks, share: shareChecks, saves: saveChecks, worst: worstMust },
+const CHECKS = { slow: slowChecks, phone: phoneChecks, firstDay: eyesOnly, moments: momentChecks, road: roadChecks, flat: flatChecks, crew: crewChecks, elden: eldenChecks, career: careerChecks, school: schoolChecks, shop: shopChecks, estate: estateChecks, family: familyChecks, kids: kidChecks, years: yearChecks, heir: heirChecks, dues: duesChecks, bills: billChecks, days: dayChecks, chase: chaseChecks, caper: caperChecks, ward: wardChecks, time: timeChecks, share: shareChecks, saves: saveChecks, worst: worstMust },
   [engines = "webkit,firefox,chromium", names = Object.keys(CHECKS).join()] = process.argv.slice(2),
   PORT = "8096",
   server = process.env.SE_URL ? null : spawn(process.execPath, [fileURLToPath(new URL("serve.mjs", import.meta.url))], { env: { ...process.env, SE_PORT: PORT }, stdio: "ignore" }),

@@ -85,6 +85,43 @@ const fir = (): Thing => make("cam", () => {
   return { g: g.line(), ox: -9, oy: -43, sh: [19, 56, 13, 4] };
 });
 
+/** The green door under the bridge: a cabinet of steel that says it is dangerous, and that is why nobody has ever asked. */
+const cabinet = (): Thing => make("yesilkapi", () => {
+  const g = new Pix(24, 34),
+    k = hex("#3f8f5a");
+  g.r(1, 1, 22, 4, lt(k, 1.4)).r(1, 5, 22, 25, k).r(20, 5, 3, 25, dk(k, 1.4)).r(1, 30, 22, 3, hex("#8a8f9e")).r(1, 30, 22, 1, hex("#b8bcc8"));
+  g.r(11, 6, 1, 23, dk(k, 2)).r(2, 6, 1, 23, lt(k, 1));
+  for (const x of [4, 13]) for (let j = 0; j < 3; j++) g.r(x, 21 + j * 2, 5, 1, dk(k, 1.6));
+  // a yellow triangle with a bolt in it
+  for (let j = 0; j < 8; j++) g.r(8 - (j >> 1), 8 + j, 1 + (j >> 1) * 2 + 1, 1, hex("#ffd23f"));
+  g.p(8, 11, OUT).p(9, 12, OUT).p(8, 13, OUT).p(9, 14, OUT);
+  g.r(12, 17, 3, 3, hex("#c8d0e4")).p(13, 18, OUT).r(12, 15, 1, 2, hex("#8a92a8")).r(14, 15, 1, 2, hex("#8a92a8"));
+  return { g: g.line(), ox: -2, oy: -19, sh: [12, 11, 12, 4] };
+});
+/** A crate with a word on it in no alphabet anybody here reads. */
+const crate = (i: number): Thing => make(`kasa${i % 4}`, () => {
+  const g = new Pix(20, 18);
+  g.r(1, 1, 18, 5, lt(c.wood, 1.2)).r(1, 1, 18, 1, lt(c.wood, 2));
+  planks(g, 1, 6, 18, 11, c.wood, 4);
+  g.r(1, 6, 2, 11, c.woodD).r(17, 6, 2, 11, c.woodD).l(3, 16, 16, 7, dk(c.wood, 1.2));
+  const k = [c.red, c.blue, c.dark, c.green][i % 4];
+  g.r(6, 9, 2, 3, k).r(9, 9, 1, 3, k).r(11, 9, 3, 1, k).r(11, 11, 3, 1, k);
+  return { g: g.line(), ox: -10, oy: -9, sh: [1, 7, 10, 3] };
+});
+const HEAP: [number, number][] = [[17.2, 26.4], [18.15, 26.45], [19.1, 26.35], [17.7, 25.75], [18.65, 25.7], [18.15, 25.05]];
+let wharf: Piece[] = [],
+  told = -1;
+/** What there is to be seen of it from the street: the door always, and on a Thursday night a boat without a name and what has come in it. */
+export function quayside(n: number): Piece[] {
+  const many = Math.min(HEAP.length, Math.ceil(n / 2));
+  if (many === told) return wharf;
+  told = many;
+  wharf = [{ th: cabinet(), x: 44.35, y: 23.4, d: 24.1, lights: [] }];
+  if (many) wharf.push({ th: thing("boat", 6), x: 17.3, y: 28.1, d: 28.5, lights: [[41, 3, "#ffe08a"], [12, 8, "#7dffe0"]] });
+  for (let i = 0; i < many; i++) wharf.push({ th: crate(i), x: HEAP[i][0], y: HEAP[i][1], d: 26.8 + i / 50, lights: [] });
+  return wharf;
+}
+
 let key = "",
   out: Piece[] = [];
 /** Everything that has been put out, back to front is up to whoever draws it. */

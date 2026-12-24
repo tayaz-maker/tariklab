@@ -19,12 +19,12 @@ import type { Action, Group, View } from "./finance.ts";
 import { rumour } from "./gossip.ts";
 import { remember } from "./memory.ts";
 import { say, visible } from "./npc.ts";
-import { spend } from "./purse.ts";
 import { train } from "./rpg.ts";
 import { bump } from "./stats.ts";
 import { chanceOf } from "./story.ts";
 import { armed, has, hold } from "./vice.ts";
 import { described } from "./wear.ts";
+import { hush, pocket } from "./shade.ts";
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const one = <T>(w: World, l: readonly T[]): T => l[Math.floor(rnd2(w) * l.length)];
@@ -142,7 +142,7 @@ export function buyKit(w: World, id: string): string {
   const q = capersOf(w).plan,
     x = KIT[id];
   if (!q || !x || q.kit.includes(id)) return "";
-  if (spend(w.player, x.price, "alet", "cash") === null) return `${x.name} ${tl(x.price)}.`;
+  if (!hush(w, x.price, "alet")) return `${x.name} ${tl(x.price)}.`;
   q.kit.push(id);
   return x.al;
 }
@@ -418,9 +418,9 @@ export function settle(w: World, kept: boolean): string {
     h.sadik = clamp(h.sadik + 5, 0, 100);
     h.usta = Math.min(10, h.usta + 0.5);
   }
-  p.money = r2(p.money + mine);
+  const where = pocket(w, mine);
   p.done.isparasi = (p.done.isparasi ?? 0) + mine;
-  return `${hands.length ? `${ENDS.pay.replace("{ad}", hands.map((h) => nameOfHand(w, h.id)).join(" ve ")).replace("{tl}", tl(each))} ` : ""}Sana kalan: ${tl(mine)}.`;
+  return `${hands.length ? `${ENDS.pay.replace("{ad}", hands.map((h) => nameOfHand(w, h.id)).join(" ve ")).replace("{tl}", tl(each))} ` : ""}Sana kalan: ${tl(mine)}${where}.`;
 }
 /** Once a minute: the talk of the morning after, and whoever was there and cannot keep it to themselves. */
 export function caperMinute(w: World, m: number): void {

@@ -21,6 +21,7 @@ import { chanceOf } from "./story.ts";
 import { hold } from "./vice.ts";
 import { changed } from "./wear.ts";
 import { KINDS, dismount, fits, leap, nameOf, rideOf, spec, wrap } from "./wheels.ts";
+import { seized } from "./shade.ts";
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 /** Ticks in a second of anybody's evening. */
@@ -420,7 +421,7 @@ export function giveUp(w: World, how: "teslim" | "masal" | "dur"): string {
   p.phone.f.yakalandi = 0;
   p.phone.f.stopped = minuteOf(w);
   const taken = ride?.how === "stolen",
-    bag = settle(w, false);
+    bag = [settle(w, false), seized(w)].filter(Boolean).join(" ");
   if (taken || p.law.heat >= 40 || c?.why === "soygun" || c?.why === "is") {
     if (how !== "dur") record(w, "kacma", lied ? 0.45 : 0.92, 0);
     if (taken) {

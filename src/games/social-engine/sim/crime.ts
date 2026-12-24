@@ -23,6 +23,7 @@ import { nameOf, reclaim, takeWheels, theftOdds, wheelsNear, TOW, pound } from "
 import { withChild } from "./child.ts";
 import { NAME, holdUp, prep, tillWhy } from "./caper.ts";
 import { covered, lookedOn, shelve, witnessLines } from "./witness.ts";
+import { searched } from "./shade.ts";
 
 export type Charge = World["player"]["law"]["charges"][number];
 export const CRIMES: Record<string, { label: string; days: [number, number]; fine: number; weight: number }> = {
@@ -41,6 +42,7 @@ export const CRIMES: Record<string, { label: string; days: [number, number]; fin
   kacma: { label: "Dur ihtarına uymamak", days: [3, 9], fine: 900, weight: 1 },
   kacak: { label: "Kaçak mal taşımak", days: [5, 12], fine: 1600, weight: 1 },
   calinti: { label: "Çalıntı eşya satmak", days: [4, 10], fine: 1300, weight: 1 },
+  aklama: { label: "Kara para aklama", days: [16, 30], fine: 0, weight: 3 },
   nitelikli: { label: "Nitelikli hırsızlık", days: [24, 40], fine: 0, weight: 4 },
 };
 export const LAWYER_FEE = 2500;
@@ -325,7 +327,8 @@ export function arrest(w: World, how: string): string {
   bump(p, "itibar", -6);
   bump(p, "moral", -8);
   bump(p, "taninirlik", 2);
-  const heavy = l.charges.some((c) => CRIMES[c.k].weight >= 3) || l.sabika >= 2;
+  const heavy = l.charges.some((c) => CRIMES[c.k].weight >= 3) || l.sabika >= 2,
+    tin = heavy ? searched(w) : ""; // a heavy file brings them home as well, to the top of the cupboard
   // the hearing: within the week, at ten in the morning
   const day = dayOf(m) + (heavy ? 3 : rint(w, 4, 6));
   l.trial = day * DAY + hm(10);
@@ -333,7 +336,7 @@ export function arrest(w: World, how: string): string {
   hold(w, heavy ? "tutuklu" : "nezaret", heavy ? l.trial - m : DAY);
   w.feed.push({ m, text: `${p.name} gözaltına alınmış; ekip otosu çarşıdan geçerken herkes baktı.` });
   rumour(w, "gozalti", "sen", `${accusative(p.name)} ekip otosuyla götürmüşler.`, -5, ["kenan", "derya", "ismet", "cemil"]);
-  return `${how} ${heavy ? `Savcılık tutuklama istedi: duruşmaya kadar içeridesin (${dateText(l.trial)}).` : `Bir gece nezarettesin; duruşman ${dateText(l.trial)} günü saat 10:00'da.`}`;
+  return `${how}${tin ? ` ${tin}` : ""} ${heavy ? `Savcılık tutuklama istedi: duruşmaya kadar içeridesin (${dateText(l.trial)}).` : `Bir gece nezarettesin; duruşman ${dateText(l.trial)} günü saat 10:00'da.`}`;
 }
 
 /** The court decides: each charge stands or falls on its proof, the lawyer and who you know. */
@@ -536,7 +539,7 @@ export function crimeView(w: World, svc: string): View {
       { title: "Mal satmak", note: "Herkes alıcı değildir; yanlış kişiye teklif edersen ihbar edilirsin. Üstünde çok malla yakalanırsan suç ticarete döner.", actions: carried.length ? carried.map((k) => ({ id: `sat:${k}`, label: `${STUFF[k].label} sat · ${tl(Math.round((STUFF[k].price * 1.7) / 5) * 5)} (${has(p, k)} var)`, off: none })) : [{ id: "sat:esrar", label: "Satacak malın yok", off: "önce mal bul" }] },
       { title: "Tekerlek", note: "Kilit Sokak'a bakar; levye ve karanlık yardım eder. Çalıntı araçla polisin yanından geçmek ayrı bir cesaret.", actions: [{ id: "arac", label: other ? `${nameOf(other)}${other.from ? ` (${w.npcs.find((q) => q.id === other.from)?.title ?? "biri"})` : ""} çal · %${Math.round(theftOdds(w, other, seen) * 100)}` : "Araç çal", off: other ? undefined : "yanında park etmiş araç yok" }] },
       { title: "Gece işi", note: "Gece yarısından sonra kapalı bir dükkânın kapısında, levyeyle. Bekçi yakındaysa suçüstü.", actions: [{ id: "soygun", label: shop ? `${SHOP_NAME[shop]} kepengini aç${wary(w, shop) ? " · yeni kilit, boş kasa" : ""}` : "Dükkân soy", off: shop ? (has(p, "levye") ? undefined : "levyen yok") : "kapalı bir dükkânın kapısında değilsin" }] },
-      { title: "Büyük iş", note: "Önce sofrada konuşulur, sonra bakılır, en son gidilir.", actions: [{ id: "go:masa", label: p.isler?.plan ? "Sofraya dön" : "Sofrayı kur", not: p.isler?.plan ? `Hazırlık %${prep(w)}` : undefined, off: l.racon < NAME && !p.isler?.plan ? `racon ${NAME} ister` : undefined }] },
+      { title: "Büyük iş", note: "Önce sofrada konuşulur, sonra bakılır, en son gidilir.", actions: [{ id: "go:masa", label: p.isler?.plan ? "Sofraya dön" : "Sofrayı kur", not: p.isler?.plan ? `Hazırlık %${prep(w)}` : undefined, off: l.racon < NAME && !p.isler?.plan ? `racon ${NAME} ister` : undefined }, ...(p.golge ? [{ id: "go:kutu", label: "Bisküvi kutusu", not: `içinde ${tl(p.golge.kirli)}` }] : [])] },
       ...(l.charges.some((c) => c.who) ? [{ title: "Görenler", note: "Yanına git, konuş: rica edilir, derdi çözülür, korkutulur ya da memleketine yollanır. Hiçbiri sonsuza kadar susmaz.", lines: witnessLines(w), actions: [] }] : []),
     ],
   };

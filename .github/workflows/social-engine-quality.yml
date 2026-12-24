@@ -58,9 +58,11 @@ jobs:
         run: |
           echo "repeat: ${{ needs.repeat.result }}, static: ${{ needs.static.result }}"
           test "${{ needs.repeat.result }}" = "success" && test "${{ needs.static.result }}" = "success"
+  # Every package adds a page to look at in eight sizes. The last run said "all well" twenty milliseconds before half an hour was over and was
+  # cut off; as above, the limit is there to stop a run that hangs.
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/ci-node
