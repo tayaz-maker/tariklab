@@ -284,12 +284,19 @@ def fetret():
     prism(wide[:1] + wide[1:], 0.35, 0.7, stone, holes=[out])
     mortar = mat("derz", "37322a", 0.95)
     r = random.Random(2)
+    # the joints end under the mouldings: none crosses the opening
+    side = [(x, z) for x, z in out if x > 0]
+    edge = lambda z: max((x for (x, z0), (_, z1) in zip(side, side[1:]) if z1 <= z <= z0), default=0) + 0.12 if z < H + 0.14 else 0
     for j in range(13):
         z = -0.06 + j * 0.36
-        box(0, -0.0035, z - 0.004, 9.2, 0.012, 0.009, mortar, 0) if j else None
+        near = edge(z)
+        for q in (-1, 1) if j else ():
+            box(q * (near + 4.6) / 2, -0.0035, z - 0.004, 4.6 - near, 0.012, 0.009, mortar, 0)
         for i in range(-6, 7):
             x = i * 0.74 + (0.37 if j % 2 else 0) + r.uniform(-0.05, 0.05)
-            box(x, -0.0035, z, 0.009, 0.012, 0.36, mortar, 0)
+            foot = next((z + k * 0.03 for k in range(13) if abs(x) > edge(z + k * 0.03)), z + 0.36)
+            if foot < z + 0.36:
+                box(x, -0.0035, foot, 0.009, 0.012, z + 0.36 - foot, mortar, 0)
     # stepped mouldings that follow the arch
     for k in range(4):
         a = arch(W + 0.24 + 0.2 * (k + 1), spring, H - spring + 0.14 + 0.115 * (k + 1), 24, -0.02)
@@ -322,9 +329,9 @@ def fetret():
         for xx in (x0 + 0.045 if q > 0 else x1 - 0.045, x1 - 0.045 if q > 0 else x0 + 0.045):
             box(xx, 0.15, 0, 0.09, 0.07, H, walnut, 0.006)
         ix0, ix1 = min(x0, x1) + 0.09, max(x0, x1) - 0.09
+        for foot, top in ((0, 0.1), (0.62, 0.74), (2.2, 2.32), (2.9, 3)):
+            box((ix0 + ix1) / 2, 0.15, foot, ix1 - ix0, 0.07, top - foot, walnut, 0.006)
         for z0, z1 in ((0.1, 0.62), (0.74, 2.2), (2.32, 2.9)):
-            for zz in (z0 - 0.1, z1):
-                box((ix0 + ix1) / 2, 0.15, zz, ix1 - ix0, 0.07, 0.1, walnut, 0.006)
             # interlaced stars: ten points, kites between them
             cw = (ix1 - ix0) / 2
             nz = max(1, round((z1 - z0) / cw))
