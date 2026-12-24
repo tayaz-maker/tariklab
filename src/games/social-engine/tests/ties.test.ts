@@ -18,6 +18,10 @@ import { MORE_ENDINGS, MORE_FIRST, MORE_SCENES } from "../sim/tales.ts";
 import { airs, changed, coldRate, railOf } from "../sim/wear.ts";
 import { FINES, KINDS, LICENCE, enrol, makeWheels, mount, roadChoose, roadNear } from "../sim/wheels.ts";
 import { walkTo } from "../sim/autopilot.ts";
+import { momentAct } from "../sim/career.ts";
+import { unOf } from "../sim/fame.ts";
+import { paperAct } from "../sim/paper.ts";
+import { secretSay } from "../sim/secret.ts";
 import { SERVICES, SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
 
 const by = (w: World, id: string): Npc => w.npcs.find((n) => n.id === id)!;
@@ -382,4 +386,74 @@ test("at least twelve scenes were added to the stories, and every one of them is
     assert.ok(ends > 0 && Object.keys(MORE_ENDINGS[who]).length >= 2, `${who} can end in more than one way`);
   }
   assert.equal(seen.size, MORE_SCENES.length, `nobody can reach ${MORE_SCENES.filter((s) => !seen.has(s.id)).map((s) => s.id).join()}`);
+});
+
+/** Something has come up on the page of an evening; the way so many from the top is taken until the dice allow it. */
+const evening = (w: World, k: "un" | "huy", id: string, what: string, way: string): void => {
+  w.player.career.at = { k, id, m: minuteOf(w), what, step: 0 };
+  momentAct(w, way);
+};
+test("looked at, known, owed, matched, printed, come back: each of the six moves at least two other parts of a life", () => {
+  const fresh = (seed = 3): World => {
+    const w = createWorld(seed, "Ada", undefined, true, {});
+    run(w, 5);
+    Object.assign(w.player, { money: 3000, held: null, sleepUntil: 0 });
+    w.player.fin.bank = 0;
+    return w;
+  };
+  const moved = (what: string, w: World, was: Record<string, number>, now: Record<string, number>): void => {
+    const l = Object.keys(was).filter((k) => Math.abs(was[k] - now[k]) > 0.001);
+    assert.ok(l.length >= 2, `${what} moves only ${l.join() || "nothing"}`);
+  };
+  const all = (w: World): Record<string, number> => {
+    const p = w.player;
+    return { para: purse(w), moral: p.stats.moral, itibar: p.stats.itibar, vicdan: p.stats.maneviyat, aranma: p.law.heat, kira: p.home.rent, gun: p.rent.due, huzur: p.love.huzur, is: p.career.job?.note ?? 0, dukkan: p.shop?.ad ?? 0, komsu: w.npcs.reduce((s, n) => s + (n.rel.player ?? 0), 0), laf: w.talk.list.length };
+  };
+  // a picture on the line: the landlord has seen it, and so has the commissioner
+  for (const [id, way] of [["ev", "0"], ["komiser", "1"], ["patron", "1"], ["is", "0"]] as const) {
+    const w = fresh(),
+      was = all(w);
+    unOf(w).bakan = 600;
+    evening(w, "un", `goren:${id}`, id, way);
+    if (id === "is" || id === "patron") moved(`"${id}"`, w, was, all(w));
+    else assert.notDeepEqual(was, all(w), id);
+  }
+  // a secret sold: money, a neighbour, one's own conscience
+  const s = fresh(),
+    zeki = by(s, "zeki");
+  unOf(s).sir.push({ id: "zeki", m: 0, st: 2 });
+  let was = all(s);
+  secretSay(s, zeki, "sir:iste:zeki");
+  moved("a secret", s, was, all(s));
+  // a kindness asked for: the rent waits, the counter is kinder
+  const k = fresh(),
+    halil = by(k, "halil"),
+    hatice = by(k, "hatice"),
+    ware = hatice.job!.sells![0],
+    price = priceFor(hatice, ware, k.player, k);
+  was = all(k);
+  secretSay(k, halil, "sir:rica:kira");
+  secretSay(k, hatice, "sir:rica:indirim");
+  moved("a kindness", k, was, all(k));
+  assert.ok(priceFor(hatice, ware, k.player, k) < price);
+  // a match, with somebody at home
+  const e = fresh();
+  Object.assign(e.player.love, { who: "songul", stage: 4, huzur: 80 });
+  was = all(e);
+  evening(e, "un", "yakalandi:", "yakalandi", "0");
+  moved("a match", e, was, all(e));
+  // the paper: a line in it costs money and brings somebody in through the door
+  const g = fresh();
+  was = all(g);
+  paperAct(g, "yaz:cukur");
+  g.player.rpg.attr.zihin = 6;
+  paperAct(g, "yaz:cukur");
+  paperAct(g, "ilan:arkadas");
+  moved("the paper", g, was, all(g));
+  // and what comes back
+  const y = fresh();
+  unOf(y).f.yanM = -90 * DAY;
+  was = all(y);
+  evening(y, "un", "yanki:kira", "olay", "0");
+  moved("what comes back", y, was, all(y));
 });
