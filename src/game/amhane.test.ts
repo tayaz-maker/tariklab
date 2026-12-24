@@ -15,9 +15,15 @@ const live = (p: Player, days: number, zar = dice(5)) => {
   const said: string[] = [];
   for (let i = 0; i < days * 144; i++) {
     p.dakika += 10;
-    if (p.dakika === 60) (p.dakika = 0), (p.saat += 1);
+    if (p.dakika === 60) {
+      p.dakika = 0;
+      p.saat += 1;
+    }
     const day = p.saat === 24;
-    if (day) (p.saat = 0), (p.gun += 1);
+    if (day) {
+      p.saat = 0;
+      p.gun += 1;
+    }
     said.push(...bulasTik(p, day, zar));
   }
   return said;
