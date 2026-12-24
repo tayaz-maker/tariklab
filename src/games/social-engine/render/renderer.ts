@@ -631,7 +631,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       w.chase?.units.forEach((u) => {
         if (u.k === "ekip") traffic.push({ c: { id: -1, k: "ekip", x: u.x, y: u.y, a: u.a, v: u.v, fuel: 1, cond: 100, col: 0, how: "other", tax: 0 }, x: u.x, y: u.y, a: u.a, who: null, me: false, load: false });
       });
-      if (gorusNow(w)) traffic.push({ c: { id: -30, k: "panelvan", x: 31.4, y: 12.55, a: 0, v: 0, fuel: 1, cond: 100, col: 2, how: "other", tax: 0 }, x: 31.4, y: 12.55, a: 0, who: null, me: false, load: false });
+      if (gorusNow(w)) traffic.push({ c: { id: -30, k: "panelvan", x: 27.9, y: 12.5, a: 0, v: 0, fuel: 1, cond: 100, col: 2, how: "other", tax: 0 }, x: 27.9, y: 12.5, a: 0, who: null, me: false, load: false });
       if (meetNow(m)) SHOWN.forEach((q, i) => traffic.push({ c: { id: -10 - i, ...q, v: 0, fuel: 1, cond: 100, how: "other", tax: 0 }, x: q.x, y: q.y, a: q.a, who: null, me: false, load: false }));
     }
     for (const q of traffic) {
