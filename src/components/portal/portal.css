@@ -332,7 +332,7 @@ html:not([lang="tr"]) .home[lang="tr"] {
   border-color: var(--brass);
 }
 
-/* "Right now": one line, it never wraps and never moves the page. */
+/* "Right now": one line, two on a phone; its place is kept, so a new line never moves the page. */
 .portal-now {
   display: flex;
   align-items: center;
@@ -377,6 +377,18 @@ html:not([lang="tr"]) .home[lang="tr"] {
 .portal-now-text.is-out {
   opacity: 0;
   transform: translateY(5px);
+}
+@media (max-width: 560px) {
+  .portal-now-text {
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    padding: 0;
+    line-height: 1.25;
+    text-align: left;
+    text-wrap: balance;
+    white-space: normal;
+  }
 }
 
 /* Dust in the lamplight. */

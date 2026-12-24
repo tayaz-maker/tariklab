@@ -106,6 +106,7 @@ test("the right-now line has every game in TR, EN and PL", () => {
 
 test("portal motion keeps the layout and respects reduced motion", () => {
   assert.match(/\.portal-now-text \{[^}]*\}/.exec(portalCss)[0], /white-space: nowrap;/, "the rotating line never wraps and moves the page");
+  assert.match(portalCss, /@media \(max-width: 560px\) \{\s*\.portal-now-text \{[^}]*height: 2\.75rem;[^}]*white-space: normal;/, "on a phone it has two lines in a place of fixed height");
   const reduced = portalCss.slice(portalCss.indexOf("@media (prefers-reduced-motion: reduce)"));
   assert.match(reduced, /\.portal-now-dot,\s*\.hall-dust i \{\s*animation: none/);
   assert.match(reduced, /\.hall-plane,[\s\S]*\.door-leaf,[\s\S]*transition: none/);
