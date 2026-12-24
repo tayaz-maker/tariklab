@@ -286,6 +286,12 @@ export type Wheels = {
   sale?: { ask: number; since: number };
   /** Taken away by the tow truck. */
   towed?: boolean;
+  /** What has been done to it (sim/garage.ts), and how much the police still look for it, from nought to one. */
+  mod?: string[];
+  iz?: number;
+  /** In a workshop until this minute, for this; or behind the player's own garage door. */
+  usta?: { k: string; until: number };
+  garaj?: boolean;
 };
 
 /** Something bought for the flat, and the cell its near corner stands on. */
@@ -559,6 +565,8 @@ export type Player = {
   care?: Care;
   bills?: Bills;
   cal?: Cal;
+  /** A door on the hill to put vehicles behind, paid until this minute (sim/garage.ts). */
+  garaj?: { until: number } | null;
   yil?: YearBook;
 };
 /** The days of the year (sim/days.ts): of which year this is, whether the fast is kept in it (0 no, 1 on Fridays and at weekends, 2 all of it),
@@ -861,6 +869,8 @@ export type Law = {
   surrendered: boolean;
   /** Standing in the underworld, 0–100. */
   racon: number;
+  /** A number plate that was read while its owner drove away: when the letter comes, and about what (sim/chase.ts). */
+  plaka?: { m: number; id: number; how: Wheels["how"] };
   /** Shopkeepers paying protection: the minute the next envelope is due. */
   rackets: Record<string, number>;
   arrests: number;
@@ -954,6 +964,12 @@ export type Fight = {
   early?: boolean;
 };
 
+/** One of those who come after the player (sim/chase.ts): a car or a pair of legs, where it is, and where it is going when it sees nobody. */
+export type Unit = { k: "ekip" | "yaya"; x: number; y: number; a: number; v: number; to: [number, number] | null; stuck: number };
+/** Since when and why; whether any of them sees the player just now, for how many ticks none has, and how many it takes; where they last did; how
+ *  long a hand has been near; how much of the number plate they have read; whether the player was seen going in at a door, and has been asked
+ *  after there; whether they have trusted their nose; and what they drove. */
+export type Chase = { from: number; why: string; units: Unit[]; seen: boolean; lost: number; need: number; at: [number, number]; near: number; ticks: number; read: number; in?: 0 | 1; asked?: true | boolean; duck?: boolean; ride?: number };
 export type World = {
   v: number;
   seed: number;
@@ -989,6 +1005,7 @@ export type World = {
   /** Since when the days are only told of (sim/years.ts); the first step taken after that finds everybody at their own door. */
   paper?: number;
   fight: Fight | null;
+  chase?: Chase | null;
   /** The second stream of dice: whatever came with the telephone rolls here, so that the street's own days fall as they did. */
   rng2: number;
   /** Other people's vehicles, standing about or ridden by their owners. */

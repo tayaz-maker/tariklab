@@ -24,6 +24,7 @@ import { dative, genitive } from "../core/suffix.ts";
 import { airs, changed, soil } from "./wear.ts";
 import { withChild } from "./child.ts";
 import { spend } from "./purse.ts";
+import { giveUp, pursue } from "./chase.ts";
 
 export type Kind = {
   label: string;
@@ -42,6 +43,28 @@ export const KINDS: Record<string, Kind> = {
   araba: { label: "Eski hatchback", price: 16500, top: 8.4, acc: 4.2, turn: 3.3, r: 0.5, tank: 190, range: 2600, two: false, tax: 150, hire: 0, soft: 0.5 },
   panelvan: { label: "Panelvan", price: 26500, top: 7.2, acc: 3.2, turn: 2.8, r: 0.5, tank: 240, range: 2500, two: false, tax: 190, hire: 0, soft: 0.4 },
 };
+/** What can be done to a machine (world/garage.ts has the words): how much faster, quicker off the mark and quicker round a corner it gets, how
+ *  much of a sight it is, how much louder, and how much more a policeman looks at it. */
+export const MODS: Record<string, { price: number; two?: boolean; four?: boolean; top?: number; acc?: number; turn?: number; show: number; loud?: number; eye?: number }> = {
+  jant: { price: 620, four: true, show: 3 }, yazilim: { price: 1150, two: true, four: true, top: 0.09, acc: 0.12, show: 0 }, egzoz: { price: 380, two: true, four: true, acc: 0.04, show: 2, loud: 1, eye: 0.03 },
+  yay: { price: 460, four: true, turn: 0.1, show: 2 }, cam: { price: 190, four: true, show: 1, eye: 0.05 }, ses: { price: 540, four: true, show: 3, loud: 1 }, neon: { price: 300, two: true, four: true, show: 4, eye: 0.03 },
+};
+const made = new Map<string, Kind>();
+/** A kind of vehicle with what has been done to this one. */
+export function spec(c: Wheels): Kind {
+  const k = KINDS[c.k],
+    list = c.mod?.filter((q) => MODS[q]) ?? [];
+  if (!list.length) return k;
+  const key = `${c.k}:${list.join()}`;
+  let s = made.get(key);
+  if (!s) {
+    const more = (what: "top" | "acc" | "turn"): number => 1 + list.reduce((q, id) => q + (MODS[id][what] ?? 0), 0);
+    made.set(key, (s = { ...k, top: k.top * more("top"), acc: k.acc * more("acc"), turn: k.turn * more("turn") }));
+  }
+  return s;
+}
+/** How many heads it turns. */
+export const showOf = (c: Wheels): number => (c.mod ?? []).reduce((s, q) => s + (MODS[q]?.show ?? 0), 0);
 export const LICENCE = { course: 950, days: 3, again: 120, check: { attr: "zihin", diff: 4 } as Check };
 export const TOW = 180;
 /** The winch that comes out to a car that will not go. */
@@ -173,7 +196,7 @@ export function rideTick(w: World): void {
     p.on = null;
     return;
   }
-  const k = KINDS[c.k],
+  const k = spec(c),
     dt = 0.05,
     m = minuteOf(w),
     wet = isRaining(w, m),
@@ -311,7 +334,7 @@ function people(w: World, c: Wheels): void {
   }
 }
 /** One step to the side, if there is somewhere to step. */
-function leap(n: Npc, s: number, ux: number, uy: number): void {
+export function leap(n: Npc, s: number, ux: number, uy: number): void {
   for (const d of [s, -s, 1.5 * s, 0.7 * s]) {
     const x = n.x + uy * d,
       y = n.y - ux * d;
@@ -373,7 +396,7 @@ export function faults(w: World, c: Wheels): string[] {
   const p = w.player,
     m = minuteOf(w),
     out: string[] = [];
-  if (c.how === "stolen") out.push("calinti");
+  if (c.how === "stolen" && !(c.mod?.includes("plaka") && (c.iz ?? 0) < 0.5)) out.push("calinti");
   if (p.body.alkol >= 25) out.push("alkol");
   if (!holdsLicence(p)) out.push("ehliyet");
   if (c.how === "own" && c.tax < m) out.push("sigorta");
@@ -383,18 +406,18 @@ export function faults(w: World, c: Wheels): string[] {
 function stopCheck(w: World, m: number): void {
   const p = w.player,
     c = rideOf(w);
-  if (!c || w.convo || w.fight || (p.phone.f.stopped ?? -1e9) > m - 360) return;
+  if (!c || w.convo || w.fight || w.chase || (p.phone.f.stopped ?? -1e9) > m - 360) return;
   const cop = w.npcs.find((n) => (n.job?.route === "devriye" || n.job?.route === "patrol") && visible(n) && n.act.type !== "rest" && Math.hypot(n.x - p.x, n.y - p.y) < 5.5);
   if (!cop) return;
   const f = p.phone.f.fast ?? 0,
-    chance = 0.05 + (c.how === "stolen" ? 0.2 : 0) + (f > SPEEDING ? 0.14 : 0) + (p.body.alkol >= 25 ? 0.16 : 0) + (p.law.heat >= 40 ? (changed(p) ? 0.1 : 0.25) : 0) + (airs(p).gizli && !c.towed && todOf(m) >= hm(22) ? 0.04 : 0);
+    chance = 0.05 + (c.how === "stolen" ? 0.05 + 0.15 * (c.iz ?? 1) : 0) + (c.mod ?? []).reduce((s, q) => s + (MODS[q]?.eye ?? 0), 0) + (f > SPEEDING ? 0.14 : 0) + (p.body.alkol >= 25 ? 0.16 : 0) + (p.law.heat >= 40 ? (changed(p) ? 0.1 : 0.25) : 0) + (airs(p).gizli && !c.towed && todOf(m) >= hm(22) ? 0.04 : 0);
   if (rnd2(w) >= chance) return;
   p.phone.f.stopped = m;
   c.v = 0;
   w.convo = {
     npc: cop.id, turns: 0, start: m, hurry: false,
     text: `${cop.title} elini kaldırdı. "Sağa çek. Ehliyet, ruhsat."`,
-    opts: [opt("belge", "Belgeleri uzat"), opt("dil", `"Memur bey, iki dakikalık işim vardı…"  ${checkLabel(p, TALK)}`), opt("gaz", `Bas gaza  ${checkLabel(p, RUN)}`)],
+    opts: [opt("belge", "Belgeleri uzat"), opt("dil", `"Memur bey, iki dakikalık işim vardı…"  ${checkLabel(p, TALK)}`), opt("gaz", "Bas gaza, kaç")],
   };
 }
 function roll2(w: World, c: Check): boolean {
@@ -505,7 +528,13 @@ export function roadChoose(w: World, optId: string): boolean {
     w.convo = null;
     if (c) c.v = KINDS[c.k].top * 0.6;
     w.toast = { text: "Aynada küçülen bir kalabalık. Biri telefonunu çıkardı.", tick: w.tick };
+    // somebody in uniform was near enough to see it
+    if (c && w.npcs.some((q) => (q.job?.route === "devriye" || q.job?.route === "patrol") && visible(q) && Math.hypot(q.x - p.x, q.y - p.y) < 14)) pursue(w, "carpti");
     return true;
+  }
+  if (what === "teslim" || what === "masal") {
+    const text = giveUp(w, what);
+    return done(text);
   }
   if (!c) return done("Araç ortada yok; memur defterini kapattı.");
   if (what === "belge") return done(settle(w, c, false));
@@ -514,7 +543,13 @@ export function roadChoose(w: World, optId: string): boolean {
     if (ok) like(1);
     return done(`🎲 Karizma: ${ok ? "tuttu" : "tutmadı"}. ${settle(w, c, ok)}`);
   }
-  // away
+  // away: from here on it is driven, where there is a road to drive on
+  if (pursue(w, "gaz", true)) {
+    w.convo = null;
+    c.v = spec(c).top * 0.75;
+    p.law.heat = clamp(p.law.heat + 10, 0, 100);
+    return true;
+  }
   const ok = rnd2(w) < clamp(chanceOf(p, RUN) + (KINDS[c.k].top - 6) * 0.08, 0.05, 0.95);
   train(w, "sokak", ok ? 6 : 3);
   if (ok) {
@@ -722,7 +757,7 @@ export function roadView(w: World, svc: string): View {
     const has = p.cars.find((q) => q.how === "rent");
     return {
       title: "Rıhtım Kiralık Scooter", sub: "Gölgelikte üç scooter, bir de tabure. Rasim ehliyet sormaz; \"polis sorar\" der, geçer.", lines: [purse, ...(has ? ([["Kiraladığın", `${nameOf(has)} · ${dateText(has.until!)} günü bu saate kadar`]] as [string, string][]) : [])], closed: lotOpen(m) ? undefined : "Kapalı",
-      groups: lotOpen(m) ? [{ title: "Günlük", note: "Yirmi dört saat. Depo dolu verilir, dolu istenir; çiziğin parası ayrı.", actions: ["scooter", "motor"].map((k) => ({ id: `kirala:${k}`, label: `${KINDS[k].label} · ${tl(KINDS[k].hire)}`, off: has ? "zaten kiraladın" : undefined })) }, ...(has ? [{ title: "İade", actions: [{ id: "iade", label: "Şimdi geri ver", off: Math.hypot(has.x - p.x, has.y - p.y) < 6 ? undefined : "scooter burada değil" }] }] : [])] : [],
+      groups: lotOpen(m) ? [{ title: "Günlük", note: "Yirmi dört saat. Depo dolu verilir, dolu istenir; çiziğin parası ayrı.", actions: ["scooter", "motor"].map((k) => ({ id: `kirala:${k}`, label: `${KINDS[k].label} · ${tl(KINDS[k].hire)}`, off: has ? "zaten kiraladın" : shunned(p, m) ? "Rasim vermiyor" : undefined })) }, ...(has ? [{ title: "İade", actions: [{ id: "iade", label: "Şimdi geri ver", off: Math.hypot(has.x - p.x, has.y - p.y) < 6 ? undefined : "scooter burada değil" }] }] : [])] : [],
     };
   }
   // the lot
@@ -732,6 +767,8 @@ export function roadView(w: World, svc: string): View {
   if (c && c.how === "own") groups.push({ title: "Atölye", note: "Usta motoru dinledi, dişini emdi. Bu iyi değil.", lines: facts(w, c), actions: [{ id: "tamir", label: `Tamir ettir · ${tl(repairPrice(c))}`, off: c.cond > 96 ? "bir şeyi yok" : undefined }, { id: "kilit", label: `Sağlam kilit tak · ${tl(LOCK)}`, off: c.lock ? "takılı" : undefined }, { id: "ver", label: `Galeriye sat · ${tl(Math.round(worthOf(c) * 0.8))}` }] });
   return { title: "Yokuş Oto Galeri", sub: "Yokuş Han'ın altı. Sahibi Tahsin: \"Doktordan, az kullanılmış.\" 09:00–20:00.", lines: [purse, ["Bankada", tl(p.fin.bank)], ["Ehliyet", ["yok", "kurstasın", "sınav bekliyor", "var"][p.licence.st]]], closed: lotOpen(m) ? undefined : "Kapalı", groups: lotOpen(m) ? groups : [] };
 }
+/** Asked about his scooter at the station, he has nothing to hire out for a while (sim/chase.ts). */
+const shunned = (p: Player, m: number): boolean => (p.phone.f.rasim ?? 0) > m;
 const payAny = (p: Player, v: number): boolean => spend(p, v, "araç", "cash") !== null;
 /** Where a vehicle handed over at a counter is left: by the kerb, wherever it fits. */
 function park(k: string, x: number, y: number): [number, number] {
@@ -759,6 +796,7 @@ export function roadAct(w: World, svc: string, id: string): string {
     if (verb === "kirala") {
       const q = KINDS[k];
       if (!q?.hire) return "O kiralık değil.";
+      if (shunned(p, m)) return "Rasim tabureden kalkmadı: \"Karakolda çayım soğudu senin yüzünden. Sonra gel; çok sonra.\"";
       if (p.cars.some((x) => x.how === "rent")) return "Birini kiraladın zaten.";
       if (!payAny(p, q.hire)) return `Günlüğü ${tl(q.hire)}.`;
       const [x, y] = park(k, 35.5, 25.4);
@@ -832,10 +870,12 @@ export function advertise(w: World, id: number, much: number): string {
   return `İlan yayında: ${nameOf(c)}, ${tl(c.sale.ask)}. "Doktordan" yazmadın, helal olsun.`;
 }
 
+/** Towed away, and not in a workshop or behind one's own door. */
+export const pound = (c: Wheels): boolean => !!c.towed && !c.usta && !c.garaj;
 /** Fetching a vehicle from the police pound. */
 export function reclaim(w: World): string {
   const p = w.player,
-    c = p.cars.find((q) => q.towed);
+    c = p.cars.find(pound);
   if (!c) return "Yediemin otoparkında sana ait bir araç yok.";
   if (!payAny(p, TOW)) return `Çekme ve otopark ücreti ${tl(TOW)}.`;
   c.towed = false;

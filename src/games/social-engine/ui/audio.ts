@@ -49,6 +49,7 @@ export function createAudio() {
     lastCricket = 0,
     lastFerry = -1,
     hushed = false,
+    lastSiren = 0,
     lastStop = -1,
     lastBell = 0,
     lastHeld: string | null = null,
@@ -263,7 +264,8 @@ export function createAudio() {
 
   /** The engine: two rough tones through a filter that opens with the speed, running for as long as one is ridden. */
   let motor: { a: OscillatorNode; b: OscillatorNode; f: BiquadFilterNode; g: GainNode } | null = null;
-  function engine(kind: string | null, speed: number, now: number): void {
+  let lastThump = 0;
+  function engine(kind: string | null, speed: number, now: number, mod: string[] = []): void {
     if (!ctx || !master) return;
     if (!kind) {
       motor?.g.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
@@ -286,14 +288,21 @@ export function createAudio() {
       b.start();
       motor = { a, b, f, g };
     }
+    // a trunk full of loudspeakers: two beats and a breath, for the whole street
+    if (mod.includes("ses") && now - lastThump > 480) {
+      const third = Math.floor(now / 480) % 4 === 3;
+      lastThump = now;
+      thud(third ? 74 : 52, third ? 0.12 : 0.24, third ? 0.05 : 0.11, "lowpass", 5);
+    }
+    const pipe = mod.includes("egzoz");
     const [base, reach, gears, vol] = ({ scooter: [58, 74, 1, 0.055], motor: [46, 62, 4, 0.075], araba: [33, 40, 3, 0.07], panelvan: [27, 32, 3, 0.085] } as Record<string, number[]>)[kind] ?? [40, 50, 2, 0.06],
       g = speed * gears,
       hz = base + reach * ((g % 1) * 0.75 + (Math.floor(g) / gears) * 0.5) + (speed < 0.03 ? Math.sin(now / 70) * 2.5 : 0),
       t = ctx.currentTime;
-    motor.a.frequency.setTargetAtTime(hz, t, 0.05);
-    motor.b.frequency.setTargetAtTime(hz * 0.5, t, 0.05);
-    motor.f.frequency.setTargetAtTime(260 + speed * 900, t, 0.08);
-    motor.g.gain.setTargetAtTime(vol * (0.6 + speed * 0.6), t, 0.08);
+    motor.a.frequency.setTargetAtTime(hz * (pipe ? 0.86 : 1), t, 0.05);
+    motor.b.frequency.setTargetAtTime(hz * (pipe ? 0.43 : 0.5), t, 0.05);
+    motor.f.frequency.setTargetAtTime((260 + speed * 900) * (pipe ? 1.35 : 1), t, 0.08);
+    motor.g.gain.setTargetAtTime(vol * (0.6 + speed * 0.6) * (pipe ? 1.4 : 1), t, 0.08);
   }
 
   const ui = {
@@ -483,7 +492,7 @@ export function createAudio() {
       const ozan = w.npcs.find((n) => n.id === "ozan"),
         busk = ozan && ozan.act.type === "busk" && ozan.hidden === null && Math.hypot(ozan.x - p.x, ozan.y - p.y) < 16,
         pavyon = (tod >= hm(20, 30) || tod < hm(2, 30)) && Math.hypot(54 - p.x, 8 - p.y) < 14,
-        want: Mood = w.fight && !w.fight.done ? "fight" : tod >= hm(20) || tod < hm(5, 30) ? "night" : "day";
+        want: Mood = (w.fight && !w.fight.done) || w.chase ? "fight" : tod >= hm(20) || tod < hm(5, 30) ? "night" : "day";
       // levels found by measuring the mix: the score sits a little under the street, never over it
       score(want, w.over ? 0 : (want === "fight" ? 3 : busk || pavyon ? 1 : (want === "night" ? 5 : 3.6) * (inside ? 0.72 : 1)) * (playing ? 1 : 0.7));
     }
@@ -506,6 +515,13 @@ export function createAudio() {
       }
     }
 
+    const after = playing ? w.chase?.units.filter((u) => u.k === "ekip") : undefined;
+    if (after?.length && now - lastSiren > 1660) {
+      lastSiren = now;
+      const far = Math.min(...after.map((u) => Math.hypot(u.x - p.x, u.y - p.y))),
+        loud = 0.055 * Math.max(0.12, 1 - far / 26) * muffle;
+      for (let i = 0; i < 4; i++) tone(i % 2 ? 610 : 830, 0.4, loud, "square", 1, i * 0.41, Math.max(-0.8, Math.min(0.8, (after[0].x - p.x) / 14)));
+    }
     if (playing && stillAt(m) !== hushed) {
       hushed = !hushed;
       if (hushed) ui.wail();

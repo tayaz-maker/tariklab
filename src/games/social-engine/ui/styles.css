@@ -99,6 +99,17 @@ button.clock { margin: 0; background: none; color: var(--paper); text-align: lef
 .bag b { color: var(--paper); }
 .bag .warn { color: #ffb36b; font-weight: 700; }
 .side { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+/* somebody in uniform behind one: the rest of what stands there can wait */
+body[data-chase] .side > :not(#chase), body[data-chase] .feed { display: none; }
+.chase { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; width: 236px; padding: 2px 6px 4px 8px; color: #ffd98a; }
+.chase span { display: grid; min-width: 0; }
+.chase b { font-size: 16px; line-height: 1.2; }
+.chase small { color: var(--gold); font-size: 12px; font-weight: 700; }
+.chase .gauge { grid-column: 1; }
+.chase .gauge u { background: linear-gradient(180deg, #ffe9a8 0 34%, var(--gold) 34%); transition: transform 0.15s linear; }
+.chase.seen { color: #ffd3d9; border-image-source: var(--f-red); }
+.chase.seen .gauge u { background: linear-gradient(180deg, #ffb3bd 0 34%, var(--red) 34%); }
+.chase .btn { grid-column: 2; grid-row: 1 / span 2; min-height: 44px; min-width: 62px; }
 .goal { padding: 1px 8px 3px; font-size: 14px; font-weight: 600; }
 .goal small { display: block; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; font-size: 11px; font-weight: 800; }
 button.goal { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; background: none; color: var(--paper); text-align: left; line-height: 1.3; transition: transform 90ms ease-out; }

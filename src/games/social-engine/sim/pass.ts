@@ -110,7 +110,7 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.kind === "karthazir" || q.kind === "bes") return quiet.includes("para") ? null : s("mesaj", `${from}: “${short(q.text)}”`);
   if (q.from === "banka") return s("borc", `Banka yazdı: “${short(q.text)}”`);
   if (q.from === "galeri" || q.from === "kiralik") return s("fatura", `${from}: “${short(q.text)}”`);
-  if (q.from === "karakol") return s("ev", `Polis Merkezi yazdı: “${short(q.text)}”`);
+  if (q.from === "karakol") return s(/^Plaka/.test(q.text) ? "polis" : "ev", `Polis Merkezi yazdı: “${short(q.text)}”`);
   if (q.kind === "sinav") return s("is", "Ehliyet sınavına girme hakkın açıldı.");
   if (q.kind === "alici") return s("is", `Aracına alıcı çıktı: ${tl(q.n!)} veriyor.`);
   if (q.kind === "elden") return s("is", `${from} ilanındaki mal için yazdı.`);
@@ -123,6 +123,7 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.from === "memleket") return quiet.includes("aile") ? null : s("aile", `Memleketten: “${short(q.text)}”`, { app: "aile" });
   if (q.kind === "ozlem") return s("aile", `${from} yazdı: “${short(q.text)}”`);
   if (q.kind === "isteklif") return s("is", `${from} sana iş bulmuş: “${short(q.text)}”`);
+  if (q.from === "garaj" || q.from === "usta") return s("mesaj", `${from}: “${short(q.text)}”`, { app: "arac" });
   if (q.from === "isyeri") return quiet.includes("is") ? null : s("is", `İş yerinden: “${short(q.text)}”`, { app: "is" });
   if (q.kind === "siparis") return s("is", `${from} iş soruyor: “${short(q.text)}”`, { app: "is" });
   if (q.kind === "kirazam") return s("mulk", `${from}: “${short(q.text)}”`, { app: "mulk" });
