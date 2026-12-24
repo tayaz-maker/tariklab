@@ -29,10 +29,10 @@ test("current action-economy copy replaces retired hard caps", async () => {
     read("public/games/tc-sim-devlet/presentation.js"),
   ]);
   const copy = files.join("\n");
-  for (const stale of ["Two actions a day", "Two decisions a month", "Each week you have 2 decisions", "currently plays in Turkish", "politika kotasını", "Keep one building running"]) {
+  for (const stale of ["Two actions a day", "Two decisions a month", "Each week you have 2 decisions", "currently plays in Turkish", "politika kotasını", "Keep one building running", "six existing games"]) {
     assert.equal(copy.includes(stale), false, `stale production copy: ${stale}`);
   }
-  for (const current of ["seven weekly time-and-focus blocks", "governing capacity", "two, four or ten-block", "six existing games support Turkish and English"]) {
+  for (const current of ["seven weekly time-and-focus blocks", "governing capacity", "two, four or ten-block", "Eight games can be played in Turkish and English, seven of them in Polish too"]) {
     assert.ok(copy.toLowerCase().includes(current.toLowerCase()), `missing current mechanic copy: ${current}`);
   }
 });
