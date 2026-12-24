@@ -4,7 +4,7 @@ import type { BillKind, Card, World } from "../core/types.ts";
 import { DAY, dateText, dayOf, minuteOf } from "../core/time.ts";
 import { even, tl } from "../core/money.ts";
 import { CLUBS, COIN, LEAVE, LINES, NAMES } from "../world/bills.ts";
-import { billsOf, breach, dropLine, join, leave, monthOf, owedFor, payBill, takeLine } from "../sim/bills.ts";
+import { billsOf, breach, dropLine, join, leave, monthOf, monthSum, owedFor, payBill, takeLine } from "../sim/bills.ts";
 import { advance, cardRate, cashRoom, dropCard, limitFor, payCard, takeCard, useCard } from "../sim/card.ts";
 import { COIN_FELL, COIN_FROM, KEY_PRICE, besWorth, buyCoin, coinOpen, coinPrice, coinUsd, coinWorth, hostOf, leaveGun, moveCold, sellCoins, startBes, stateShare, stopBes, vested } from "../sim/nest.ts";
 import { able, owedOnCard } from "../sim/purse.ts";
@@ -165,6 +165,13 @@ function coinPage(w: World, act: Act, rows: Rows): string {
     ${c && (c.n > 0 || !p.inv.kasa) ? act("mangirkasa", p.inv.kasa ? "Hepsini cihaza al" : `Cüzdan cihazı al · ${tl(KEY_PRICE)}`, !p.inv.kasa && p.fin.bank + p.money < KEY_PRICE ? "paran yetmiyor" : "") : ""}`;
 }
 
+/** What a month brings and takes by itself, for the bank's first leaf. */
+export function monthPage(w: World, rows: Rows): string {
+  const q = monthSum(w),
+    sum = (l: [string, number][]): number => l.reduce((s, [, v]) => s + v, 0),
+    left = sum(q.in) - sum(q.out);
+  return `<h4>Bir ayın hesabı</h4><div class="aylik">${rows([...q.in.map(([k, v]): [string, string] => [k, `+ ${tl(Math.round(v))}`]), ...q.out.map(([k, v]): [string, string] => [k, `− ${tl(Math.round(v))}`]), [left >= 0 ? "Kendiliğinden kalan" : "Kendiliğinden eksik", tl(Math.round(Math.abs(left)))]])}</div>${none(q.in.length ? "Yemek, çay, yol bunun dışında." : "Düzenli bir gelirin yok; bunu her ay başka yerden bulman gerekiyor.")}`;
+}
 /** One leaf of the bank, without its head: the first one is ui/phone.ts's own. */
 export const bankLeaf = (w: World, leaf: string, act: Act, rows: Rows): string => (leaf === "kart" ? cardPage(w, act, rows) : leaf === "birikim" ? nestPage(w, act, rows) : leaf === "mangir" ? coinPage(w, act, rows) : billsPage(w, act, rows));
 

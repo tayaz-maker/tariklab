@@ -24,7 +24,7 @@ import { handWash } from "../sim/wear.ts";
 import { answer } from "../sim/phone.ts";
 import { fromPurse } from "../sim/estate.ts";
 import { able, cardRoom, owedOnCard, spend } from "../sim/purse.ts";
-import { billDates, billsMinute, billsOf, breach, dated, dropLine, join, leave, lineAt, monthOf, owedFor, payBill, powerADay, powerOn, takeLine, waterADay, waterOn } from "../sim/bills.ts";
+import { billDates, billsMinute, billsOf, breach, dated, dropLine, join, leave, lineAt, monthOf, monthSum, owedFor, payBill, powerADay, powerOn, takeLine, waterADay, waterOn } from "../sim/bills.ts";
 import { advance, cardMinute, cardRate, cashRoom, dropCard, limitFor, payCard, takeCard, useCard } from "../sim/card.ts";
 import { COIN_FELL, COIN_FROM, KEY_PRICE, besWorth, buyCoin, coinOpen, coinUsd, coinWorth, gunView, hostOf, leaveGun, moveCold, nestMinute, sellCoins, startBes, stateShare, stopBes, vested } from "../sim/nest.ts";
 import { BOXES, CARD, CLUBS, COIN, GUN, LEAVE, LINES, POWER, REOPEN, SAID, WATER } from "../world/bills.ts";
@@ -44,9 +44,9 @@ const waged = (w: World, pay = 1500): void => {
   w.player.career.days = 300;
   w.player.career.job = { post: "firin", rung: 0, m: 0, up: 0, trial: 0, note: 60, off: false, pay, day: d, in: 0, miss: 0, worked: 0, since: d - 300, leave: 5, away: 0, mate: 0 } as World["player"]["career"]["job"];
 };
-/** Days go by at the letter box, at the bank and nowhere else. */
+/** Days go by at the letter box, at the bank and nowhere else: this one, if there is something left of it, and the ones after it. */
 function days(w: World, n: number, each?: (w: World) => void): void {
-  const from = dayOf(minuteOf(w));
+  const from = dayOf(minuteOf(w) + 10);
   for (let d = from; d < from + n; d++) for (let t = 0; t < DAY; t += 10) {
     if (d * DAY + t <= minuteOf(w)) continue;
     w.tick = (d * DAY + t - 300) * TPM;
@@ -156,9 +156,10 @@ test("nobody pays: a second paper, a little dearer, then a seal; and all of it b
   assert.ok(p.stats.moral < mood);
   days(w, 9);
   assert.ok(!waterOn(p));
+  p.inv.erzak = 3;
   assert.match(cook(w), /su yok/);
   assert.match(handWash(w), /musluk kuru/);
-  assert.equal(p.inv.erzak, 0 + (p.inv.erzak ?? 0));
+  assert.equal(p.inv.erzak, 3, "nothing has been used up");
   // paid through the message, with everything that has come since
   const owed = owedFor(w, "el"),
     had = purse(w),
@@ -193,8 +194,10 @@ test("no money for it: the bank tries again every day, and nobody is ever below 
   const owed = r2(b.due.reduce((s, q) => s + q.sum, 0));
   p.home = { ...p.home, tier: 2, since: minuteOf(w) };
   days(w, 1);
-  assert.ok(powerOn(p) && waterOn(p));
-  assert.ok(r2(b.due.reduce((s, q) => s + q.sum, 0)) >= owed);
+  assert.ok(powerOn(p) && waterOn(p), "light behind the new door");
+  // and what is owed behind the old one is taken from the account, whoever was told to pay
+  assert.ok(!b.due.some((q) => q.old), "nobody walks away from a bill");
+  assert.ok(purse(w) < 4000 - owed + 1);
 });
 
 test("a line: a promise of twenty-four months, dearer to break the earlier it is, and none at all makes do with the telephone", () => {
@@ -226,6 +229,7 @@ test("a line: a promise of twenty-four months, dearer to break the earlier it is
   assert.equal(owedFor(w, "net") > LINES.hizli.price + 1, false);
   // a life that already worked on a screen wakes up with a line of its own
   const old = life(14);
+  delete old.player.bills;
   old.player.house.items.push({ id: 5, k: "bilgisayar", x: 0, y: 0 } as World["player"]["house"]["items"][number]);
   assert.equal(billsOf(old).net, "ev");
 });
@@ -600,6 +604,36 @@ test("a year that is told pays the same bills as a year that is lived, and is as
   assert.deepEqual(billsOf(w).cut, {});
   assert.ok(owedOnCard(p) === 0, "never needed");
   assert.ok(!seen.includes("gunde") || !!p.done.gunsor);
+});
+
+test("the month's account says what a month does", () => {
+  const w = life(36, 9000, 47),
+    p = w.player;
+  waged(w, 1700);
+  Object.assign(p.rent, { due: 74 * DAY + hm(20), owed: 0 }); // the first of July
+  billsOf(w).net = "ev";
+  join(w, "kulak");
+  billsOf(w).uye.kulak.next = minuteOf(w) + 12 * DAY;
+  startBes(w, 80);
+  const q = monthSum(w),
+    of = (l: [string, number][], k: string): number => l.find(([x]) => x === k)?.[1] ?? 0,
+    pass = beginPass(w, minuteOf(w) + 31 * DAY, false);
+  while (minuteOf(w) < pass.to && !w.over) if (passMinute(w, pass).length) {
+    if (p.career.at) momentAct(w, quietWay(w));
+    w.fight = null;
+    resumePass(w, pass);
+  }
+  endPass(w);
+  assert.equal(of(q.in, "Maaş"), 1700);
+  assert.equal(of(q.out, "Kira"), p.home.rent);
+  near(pass.purse.kira ?? 0, -of(q.out, "Kira"), 1);
+  near(pass.purse["üyelik"] ?? 0, -of(q.out, "Üyelikler"), 0.01);
+  near(pass.purse.birikim ?? 0, -80, 0.01);
+  // the first bills count from the day the meters began to turn: no more than a month says, and not much less than half of it
+  const said = of(q.out, "Elektrik, su, internet"),
+    was = -(pass.purse.fatura ?? 0);
+  assert.ok(was <= said * 1.08 && was > said * 0.5, `₺${was} of ₺${said}`);
+  assert.ok([...q.in, ...q.out].every(([k, v]) => k.length > 3 && v > 0));
 });
 
 test("saved in the middle of all of it, and opened again; and a life from before there were bills gets a letter box", () => {

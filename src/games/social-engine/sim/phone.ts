@@ -127,6 +127,8 @@ const say1 = (w: World, n: Npc, bank: Record<string, string[]>): string => pick2
 
 // ---- answering ----------------------------------------------------------------------------------------------------------
 /** Answer a message. Returns what came of it, in a line. */
+/** What is answered to the bank and not to somebody: that goes without a plan. */
+const APP = new Set(["paket", "fatura", "kart", "karthazir", "bes"]);
 export function answer(w: World, id: number, optId: string): string {
   const p = w.player,
     ph = p.phone,
@@ -135,7 +137,7 @@ export function answer(w: World, id: number, optId: string): string {
   if (!q || !open(w, q)) return "Bu mesajın süresi geçmiş.";
   const o = q.opts!.find((x) => x.id === optId);
   if (!o) return "";
-  if (!planOn(w) && q.kind !== "paket") return "Paketin bitmiş; mesaj gitmedi. Bankam'dan yenileyebilirsin.";
+  if (!planOn(w) && !APP.has(q.kind)) return "Paketin bitmiş; mesaj gitmedi. Bankam'dan yenileyebilirsin.";
   q.read = true;
   const n = who(w, q.from),
     close = (words = o.label): void => void (q.mine = words);

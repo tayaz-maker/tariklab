@@ -694,7 +694,7 @@ export type Card = { limit: number; open: number; owed: number; min: number; by:
 /** Put by for old age: how much a month, what one has paid in oneself and what the state has added, what the fund has made of the two, and since when. */
 export type Bes = { ay: number; mine: number; state: number; fund: number; since: number; /** Begun by the workplace: until then it can be given back. */ geri?: number };
 export type BillKind = "el" | "su" | "net";
-export type Bill = { k: BillKind; sum: number; m: number; by: number; late?: boolean };
+export type Bill = { k: BillKind; sum: number; m: number; by: number; late?: boolean; /** From a flat one has moved out of. */ old?: boolean };
 /** Paid for month by month (sim/bills.ts): what the meters show since they were last read, what lies unpaid, what has been cut off and since
  *  when, whether the bank sees to it, the line into the house and the end of the promise given for it, and the memberships: since when, when
  *  they are paid next, how often each was used this month and for how many months it was not. */

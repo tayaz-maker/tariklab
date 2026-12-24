@@ -32,7 +32,7 @@ import { adPage, eldenPage, eldenPress, goodPage } from "./elden.ts";
 import { eldenBadge } from "../sim/trade.ts";
 import { BETTER, FURN, SECOND_HAND, atHome, nameOfThing, order, sellThing, sumOf, tasteWord } from "../sim/house.ts";
 import { desk } from "./heir.ts";
-import { bankBadge, bankLeaf, bankLeaves, bankPress } from "./bank.ts";
+import { bankBadge, bankLeaf, bankLeaves, bankPress, monthPage } from "./bank.ts";
 import { esc } from "./esc.ts";
 
 /** Where the telephone was left: which page, about whom, and what it last said. */
@@ -187,6 +187,7 @@ function bank(w: World): string {
     <p class="ph-none">${ph.plan > m ? `Paket ${dateText(ph.plan, false)} gününe kadar.` : "Paketin bitti: arayamaz, yazamaz, iş alamazsın."}</p>
     ${p.fin.loan ? rows([["Kredi taksiti", `${tl(p.fin.loan.instalment)} · ${dateText(p.fin.loan.nextDue, false)}`], ["Kalan kredi", tl(loanLeft(p.fin))]]) : ""}
     ${ph.ious.length ? `<h4>Alacak verecek</h4>${ph.ious.map((x) => (x.v > 0 ? rows([[`${sender(w, x.who)} sana borçlu`, `${tl(x.v)} · ${dateText(x.due, false)}`]]) : act(`ode:${x.who}`, `${sender(w, x.who)} · ${tl(-x.v)} öde`, p.money + p.fin.bank < -x.v ? "paran yetmiyor" : ""))).join("")}` : ""}
+    ${monthPage(w, rows)}
     <h4>Bilgi</h4>${rows([["ATM", "rıhtım ve Değirmenaltı"], ["Kredi", p.fin.loan ? "açık" : `1.000 lirası ayda ${tl(instalmentOf(1000, 12))} (12 ay)`]])}</div>`;
 }
 function garage(w: World): string {

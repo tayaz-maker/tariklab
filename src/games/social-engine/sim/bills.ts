@@ -8,9 +8,11 @@ import { hash, hashStr } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { levelIn, monthNo } from "../core/prices.ts";
 import { BOXES, BREACH, CLUBS, LINES, NAMES, POWER, PROMISE, REOPEN, SAID, WATER } from "../world/bills.ts";
-import { minor, withMe } from "./child.ts";
+import { bill, kidsOf, minor, withMe } from "./child.ts";
+import { halfRent, metersOf, shareOfSpouse } from "./household.ts";
+import { profitOf } from "./shop.ts";
 import { atHome } from "./house.ts";
-import { planOn, text } from "./phone.ts";
+import { PLAN, planOn, text } from "./phone.ts";
 import { able, spend } from "./purse.ts";
 import { watch } from "./routine.ts";
 import { bump } from "./stats.ts";
@@ -104,8 +106,11 @@ function chase(w: World, m: number): void {
       q.late = true;
       q.sum = r2(q.sum * 1.02);
       text(w, FROM[q.k], one(w, SAID.gec, 3).replace("{ad}", NAMES[q.k]).replace("{tl}", tl(owedFor(w, q.k))), { kind: "fatura", ref: q.k, opts: [{ id: "ode", label: `Öde · ${tl(owedFor(w, q.k))}` }], until: q.by + PATIENCE * DAY });
-    } else if (b.auto && able(w.player, "fatura") >= owedFor(w, q.k) + 40) payBill(w, q.k);
-    else if (m >= q.by + PATIENCE * DAY && b.cut[q.k] === undefined) {
+    } else if ((b.auto || q.old) && able(w.player, "fatura") >= owedFor(w, q.k) + 40) {
+      // of a flat one has left nothing can be cut off any more: it comes out of the account as soon as there is something in it
+      if (q.old) text(w, FROM[q.k], `Eski evin ${NAMES[q.k].toLocaleLowerCase("tr")} borcu hesabından çekildi: ${tl(owedFor(w, q.k))}.`, { read: true });
+      payBill(w, q.k);
+    } else if (!q.old && m >= q.by + PATIENCE * DAY && b.cut[q.k] === undefined) {
       b.cut[q.k] = m;
       q.sum = r2(q.sum + REOPEN[q.k]);
       bump(w.player, "moral", -5);
@@ -189,6 +194,25 @@ function clubs(w: World, m: number): void {
   }
 }
 
+/** A month as things stand, coming in and going out: only what comes and goes by itself, not what is earned or spent by the day. */
+export function monthSum(w: World): { in: [string, number][]; out: [string, number][] } {
+  const p = w.player,
+    m = minuteOf(w),
+    f = p.fin,
+    b = billsOf(w),
+    c = p.career,
+    list = (l: [string, number][]): [string, number][] => l.filter(([, v]) => v > 0.004),
+    es = p.love.stage === 4 && p.love.es ? shareOfSpouse(w).by : 0,
+    kids = r2(kidsOf(w).reduce((s, k) => s + bill(k, m).reduce((q, [, v]) => q + v, 0), 0));
+  return {
+    in: list([["Maaş", c.job?.pay ?? 0], ["Emekli aylığı", c.pension], ["Eşinden eve", es], ["Ev arkadaşından", p.ortak ? r2(halfRent(w) + metersOf(w)) : 0], ["Kiracılardan", p.props.reduce((s, q) => s + (q.tenant?.rent ?? 0), 0)], ["Dükkândan, son ay gibi", p.shop && p.shop.log.length >= 24 ? Math.max(0, profitOf(p.shop)) : 0]]),
+    out: list([
+      ["Kira", p.home.rent], ["Elektrik, su, internet", r2(monthOf(w, "el") + monthOf(w, "su") + monthOf(w, "net"))], ["Üyelikler", Object.keys(b.uye).reduce((s, id) => s + (CLUBS[id]?.price ?? 0), 0)], ["Telefon", r2((PLAN.price * 30) / PLAN.days)], ["Çocuklar", kids],
+      ["Nafaka", p.love.nafaka], ["Eve, eşinden başka", es < 0 ? -es : 0], ["Kredi taksiti", f.loan?.instalment ?? 0], ["Konut kredisi", f.mortgage?.instalment ?? 0], ["Kart taksitleri", f.card?.taksit.reduce((s, q) => s + q.sum, 0) ?? 0], ["Emekliliğe", f.bes?.ay ?? 0], ["Dükkânın zararı", p.shop && p.shop.log.length >= 24 ? Math.max(0, -profitOf(p.shop)) : 0],
+    ]),
+  };
+}
+
 /** The last days there are, for whoever keeps an agenda: of each bill, of a cut that is coming, and of a statement. */
 export function billDates(w: World): { id: string; m: number; title: string; note: string; heavy: boolean }[] {
   const p = w.player,
@@ -219,6 +243,7 @@ export function billsMinute(w: World, m: number): void {
       b.f.ev = homeKey(p);
       delete b.cut.el;
       delete b.cut.su;
+      for (const q of b.due) if (q.k !== "net") q.old = true;
     }
     if (powerOn(p)) b.el = r2(b.el + powerADay(p, m));
     if (waterOn(p)) b.su = Math.round((b.su + waterADay(p, m)) * 1000) / 1000;
@@ -236,7 +261,7 @@ export function billsMinute(w: World, m: number): void {
     }
     if (d === READ.net && b.net && !off(p, "net")) post(w, "net", LINES[b.net]?.price ?? 0, 0);
   }
-  if (tod === hm(12) && p.held !== "asker") {
+  if (tod === hm(12) && !GONE.has(p.held ?? "")) {
     if (!powerOn(p)) {
       bump(p, "moral", -1.2);
       if ((p.inv.erzak ?? 0) > 0) p.inv.erzak!--; // the fridge is a cupboard now
