@@ -21,6 +21,7 @@ import { chaseChecks } from "./chase.mjs";
 import { caperChecks } from "./caper.mjs";
 import { wardChecks } from "./ward.mjs";
 import { nizamChecks } from "./nizam.mjs";
+import { habitChecks } from "./habit.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
@@ -755,6 +756,8 @@ try {
   report.checks.ward = await wardChecks(browser, base, out);
   // a name and what comes with it: whoever knocks, four chairs, a table, and somebody who comes along (nizam.mjs)
   report.checks.nizam = await nizamChecks(browser, base, out);
+  // what has a hold on one: thirteen evenings, a voice, a desk, a ward, a ring of chairs (habit.mjs)
+  report.checks.habit = await habitChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

@@ -918,7 +918,8 @@ function early(w: World, h: Habit, m: number): void {
     return come(w, `komsu:${id}`, c.iyi >= 2 ? "iyi" : "kotu", m);
   }
 }
-/** Something is offered, or somebody turns out to have one of their own: now and then, on an evening with nothing else in it. */
+/** Something is offered, or somebody turns out to have one of their own: now and then, on an evening with nothing else in it. Which evening and
+ *  what goes by the seed alone, so that whoever has no habit draws no luck for not having one. */
 function once(w: World, m: number): void {
   const p = w.player,
     n = night(m),
@@ -930,6 +931,7 @@ function once(w: World, m: number): void {
     street = p.law.racon >= 8 || DRUGS.some((k) => (p.body.dep[k] ?? 0) >= 12),
     young = ageOf(w) < 45,
     had = (k: string): boolean => !!h?.k[k] || h?.had[`teklif:${k}`] !== undefined,
+    dice = (salt: number, lo: number, hi: number): number => lo + Math.floor(hash(w.seed, n, salt) * (hi - lo + 1)),
     fits: Record<string, boolean> = {
       alkol: dow === 4 && !!(p.career.job || p.done.gig), sigara: !!p.career.job, esrar: young && p.stats.sosyallik >= 18, bonzai: p.x > 46 || street, amfetamin: !!p.career.job && p.energy < 45, buz: street, kokain: p.money + p.fin.bank > 1500 || p.stats.taninirlik >= 30, ekstazi: young && dow === 5,
       ketamin: young && dow >= 4 && p.stats.sosyallik >= 25, eroin: street && DRUGS.some((k) => (p.body.dep[k] ?? 0) >= 12), sakin: p.stats.moral < 36 && !!p.care, kapsul: p.career.job?.post === "depo" || (p.career.exp.el ?? 0) > 6, kumar: p.money + p.fin.bank > 300,
@@ -938,19 +940,19 @@ function once(w: World, m: number): void {
   if (!(own?.birak && run(own, m) < 90)) {
     const l = Object.keys(TEKLIF).filter((k) => fits[k] && !had(k));
     if (l.length && hash(w.seed, n, 8822) < 0.5) {
-      const k = l[Math.floor(rnd2(w) * l.length)],
+      const k = l[dice(8823, 0, l.length - 1)],
         x = huyOf(w);
       x.had[`teklif:${k}`] = n;
-      x.f.ilk = n + rint2(w, 17, 34);
+      x.f.ilk = n + dice(8824, 17, 34);
       return come(w, `teklif:${k}`, k, m);
     }
   }
   if (n < 40 || !h) return;
   const c = (["okan", "aylin", "arif"] as const).filter((id) => !h.komsu[id] && (who(w, id)?.rel.player ?? 0) >= 8 && who(w, id)?.aim?.st !== "oldu" && p.love.who !== id && !p.crew.hands.some((x) => x.id === id));
   if (!c.length || Object.values(h.komsu).some((x) => x.step < 9)) return;
-  const id = c[Math.floor(rnd2(w) * c.length)];
+  const id = c[dice(8825, 0, c.length - 1)];
   h.komsu[id] = { step: 0, next: n, iyi: 0 };
-  h.f.ilk = n + rint2(w, 12, 22);
+  h.f.ilk = n + dice(8826, 12, 22);
 }
 
 // ---- days ---------------------------------------------------------------------------------------------------------------------------------------------------------------
