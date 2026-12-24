@@ -10,6 +10,7 @@ import { r2, tl } from "../core/money.ts";
 import { accusative, dative, genitive, toTime } from "../core/suffix.ts";
 import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
 import { bump } from "./stats.ts";
+import { gorusAnswer } from "./gorus.ts";
 import { hasPerk, train } from "./rpg.ts";
 import { chanceOf, checkLabel, type Check } from "./story.ts";
 import { moving, postAt, say, visible } from "./npc.ts";
@@ -711,6 +712,7 @@ export function crewAnswer(w: World, q: Msg, opt: string): string {
     }
     return `${tl(owed)} dağıtıldı. Kimse saymadı; bu iyi bir şey.`;
   }
+  if (what === "hane") return gorusAnswer(w, id, opt);
   if (what === "icerde") {
     const h = handOf(p, id);
     if (!h || h.why !== "icerde") return "";

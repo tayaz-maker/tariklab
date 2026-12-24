@@ -504,6 +504,7 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "kaporta", label: "Kaportacıya gir", x: 67.5, y: 5.5 },
   { id: "garaj", label: "Garaj kapısını aç", x: 84.5, y: 5.5 },
   { id: "bulusma", label: "Buluşmaya karış", x: 111.5, y: 24.4 },
+  { id: "gorus", label: "Görüş minibüsü", x: 31.5, y: 13.4 },
   { id: "deniz", label: "Merdivenden denize in", x: 75.5, y: 26.55 },
   { id: "sandik", label: "Yeşil kapıyı aç", x: 43.5, y: 24.6 },
   { id: "giyim", label: "Değirmen Giyim'e gir", x: 74.5, y: 9.6 },
@@ -645,3 +646,18 @@ export const OPEN_HOURS: Record<string, [number, number]> = {
   lokanta: [10 * 60 + 30, 22 * 60 + 30],
 };
 export const isOpenAt = (id: string, tod: number): boolean => !!OPEN_HOURS[id] && tod >= OPEN_HOURS[id][0] && tod < OPEN_HOURS[id][1];
+/** The small grey boxes over the doors: whose (nobody's: the city's), where they hang, which way they look (0 down the street, 1 to the right,
+ *  2 all round) and how far. */
+export type Goz = { id: string; ad: string; x: number; y: number; yon: 0 | 1 | 2; r: number; kimin: string };
+export const GOZLER: Goz[] = [
+  { id: "bakkal", ad: "Çarşı Bakkalı'nın", x: 26.5, y: 9, yon: 0, r: 5, kimin: "hatice" },
+  { id: "lokanta", ad: "Rıhtım Lokantası'nın", x: 37.5, y: 9, yon: 0, r: 5, kimin: "zeki" },
+  { id: "pasaj", ad: "Sahaf Pasajı'nın", x: 20.5, y: 9, yon: 0, r: 5, kimin: "nurettin" },
+  { id: "eczane", ad: "Derman Eczanesi'nin", x: 8.1, y: 12.9, yon: 1, r: 5, kimin: "selin" },
+  { id: "nalbur", ad: "Nalburun", x: 72.5, y: 9, yon: 0, r: 5, kimin: "hasan" },
+  { id: "firin", ad: "Has Fırın'ın", x: 88.5, y: 9, yon: 0, r: 5, kimin: "kadir" },
+  { id: "banka1", ad: "Meydandaki bankamatiğin", x: 31.2, y: 25, yon: 0, r: 3.4, kimin: "okan" },
+  { id: "banka2", ad: "Değirmenaltı'ndaki bankamatiğin", x: 59.2, y: 25, yon: 0, r: 3.4, kimin: "okan" },
+  { id: "meydan", ad: "Meydandaki", x: 21.4, y: 19.3, yon: 2, r: 6, kimin: "" },
+  { id: "karakol", ad: "Karakolun", x: 57.4, y: 19, yon: 0, r: 7, kimin: "" },
+];

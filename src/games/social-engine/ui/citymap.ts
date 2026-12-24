@@ -7,6 +7,8 @@ import { TRAM_STOPS } from "../sim/tram.ts";
 import { iconUrl } from "./icons.ts";
 import { TURFS, colourOf, rivalDef } from "../world/turf.ts";
 import { meetNow } from "../sim/garage.ts";
+import { gorusNow, iceride, kapi } from "../sim/gorus.ts";
+import { genitive } from "../core/suffix.ts";
 import { minuteOf } from "../core/time.ts";
 
 /** `goal`: the next thing to do, marked with an arrow rather than a ring. */
@@ -242,6 +244,11 @@ export function places(w: World): Place[] {
     s("garaj", "Han Garajları", "kilit"),
     ...(w.player.golge?.depo ? [s("sandik", "Köprü altı deposu", "kilit")] : []),
     ...(meetNow(minuteOf(w)) ? [s("bulusma", "Araç buluşması", "yildiz")] : []),
+    ...(gorusNow(w) ? [s("gorus", "Görüş minibüsü", "bin")] : []),
+    ...iceride(w).flatMap((h): Place[] => {
+      const at = kapi(w, h.id);
+      return at ? [{ id: `hane-${h.id}`, name: `${genitive(w.npcs.find((n) => n.id === h.id)?.title ?? "Biri")} evi`, icon: "zil", x: at[0], y: at[1] + 0.4 }] : [];
+    }),
     s("pasaj", "Sahaf Pasajı", "kitap"),
     s("eczane", "Eczane", "saglik"),
     s("saglik", "Doktor, dişçi", "saglik"),

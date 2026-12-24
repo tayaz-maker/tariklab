@@ -32,6 +32,8 @@ import { wheelDates } from "./garage.ts";
 import { caperDates } from "./caper.ts";
 import { fateDates } from "./fate.ts";
 import { shadeDates } from "./shade.ts";
+import { taniDates } from "./tani.ts";
+import { gorusDates } from "./gorus.ts";
 import { allHere } from "../core/late.ts";
 import { billDates } from "./bills.ts";
 import { gunDate } from "./nest.ts";
@@ -299,6 +301,8 @@ export function agenda(w: World, days = 31): Entry[] {
   }
   if (allHere()) for (const q of fateDates(w)) add(q.id, q.m, "saglik", q.title, q.note, { heavy: q.id !== "saathekim" });
   if (allHere()) for (const q of caperDates(w)) add(q.id, q.m, "gece", q.title, q.note);
+  if (allHere()) for (const q of taniDates(w)) add("dilekce", q.m, "polis", q.title, "");
+  if (allHere()) for (const q of gorusDates(w)) add("gorus", q.m, "tayfa", q.title, "07:30–10:30, İskele Meydanı");
   if (allHere()) for (const q of shadeDates(w)) add(q.id, Math.max(m, q.m), q.id === "kasalar" ? "gece" : "para", q.title, q.note, { heavy: q.heavy });
   if (allHere()) for (const q of wheelDates(w)) add(q.id, q.m, q.id === "bulusma" ? "yildiz" : "arac", q.title, q.note);
   if (p.licence.st === 1) add("kurs", p.licence.at, "arac", "Sürücü kursu bitiyor", "sonra sınav");

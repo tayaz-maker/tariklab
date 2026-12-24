@@ -20,6 +20,8 @@ import { CAPER, buyKit, kitFor, tableAct, tableView } from "./caper.ts";
 import { SHADE, shadeAct, shadeView } from "./shade.ts";
 import { seaAct, seaView } from "./sea.ts";
 import { saatciAct, saatciView } from "./saat.ts";
+import { boyunlukAl, boyunlukGrup } from "./tani.ts";
+import { gorusAct, gorusView, haneAct, haneView } from "./gorus.ts";
 import { semtAct, semtView } from "./semt.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
@@ -38,6 +40,8 @@ export function serviceView(w: World, id: string): View {
   if (id.startsWith("yer:")) return yerView(w, id.slice(4));
   if (id.startsWith("cocuk:")) return childView(w, Number(id.slice(6)));
   if (id.startsWith("mulk:")) return doorView(w, id.slice(5));
+  if (id.startsWith("hane:")) return haneView(w, id.slice(5));
+  if (id === "gorus") return gorusView(w);
   if (SELVILI.has(id)) return selviliView(w, id);
   if (LEISURE.has(id)) return leisureView(w);
   if (ROAD.has(id)) return roadView(w, id);
@@ -50,9 +54,13 @@ export function serviceView(w: World, id: string): View {
   if (id === "saatci") return saatciView(w);
   if (SEMTLER.has(id)) return semtView(w, id);
   if (id === "mobilya") return houseView(w);
-  if (WEAR.has(id)) return withKit(w, id, wearView(w, id));
+  if (WEAR.has(id)) return withKit(w, id, wear(w, id));
   return CRIME.has(id) ? crimeView(w, id) : MONEY.has(id) ? financeView(w, id) : LIFE.has(id) ? lifeView(w, id) : withKit(w, id, nightView(w, id));
 }
+const wear = (w: World, id: string): View => {
+  const v = wearView(w, id);
+  return id === "giyim" && !v.closed ? { ...v, groups: [...v.groups, boyunlukGrup(w)] } : v;
+};
 /** What an ordinary counter has besides, for whoever is getting ready for something. */
 function withKit(w: World, id: string, v: View): View {
   const l = v.closed ? [] : kitFor(w, id);
@@ -73,6 +81,9 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (id.startsWith("yer:")) return yerAct(w, id.slice(4), action);
   if (id.startsWith("cocuk:")) return doWith(w, Number(id.slice(6)), action as Doing);
   if (id.startsWith("mulk:")) return lifeAct(w, "emlak", action, amount);
+  if (id.startsWith("hane:")) return haneAct(w, id.slice(5), action);
+  if (id === "gorus") return gorusAct(w, action);
+  if (action === "boyunluk") return id === "giyim" ? boyunlukAl(w) : "";
   if (SELVILI.has(id)) return selviliAct(w, id, action);
   if (LEISURE.has(id)) return leisureAct(w, action);
   if (ROAD.has(id)) return roadAct(w, id, action);

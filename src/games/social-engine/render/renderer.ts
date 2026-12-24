@@ -4,7 +4,8 @@
 import { calledBy } from "../core/name.ts";
 import { allHere } from "../core/late.ts";
 import { extrasAt, outAt } from "../world/fairs.ts";
-import { lantern, lanternInk, laidOut, quayside, strung } from "./feast.ts";
+import { gorusNow } from "../sim/gorus.ts";
+import { gozler, lantern, lanternInk, laidOut, quayside, strung } from "./feast.ts";
 import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
 import type { Look, Npc, Wheels, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
@@ -600,7 +601,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     for (const d of DECOR) casts(thing(d.k, d.a ?? 0), X(d.x), Y(d.y));
     // what has been put out for the day, if it is one of those
     const day = allHere() ? outAt(m) : null,
-      quay = day ? quayside(Object.values(w.player.golge?.depo?.kiyi ?? {}).reduce((s, v) => s + v, 0)) : [],
+      quay = day ? quayside(Object.values(w.player.golge?.depo?.kiyi ?? {}).reduce((s, v) => s + v, 0)).concat(gozler(w.kor, m)) : [],
       laid = day?.mid || day?.tree ? [...laidOut(day), ...quay] : quay;
     for (const q of laid) casts(q.th, X(q.x), Y(q.y));
     const foot = (id: string, x: number, y: number): void => {
@@ -630,6 +631,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       w.chase?.units.forEach((u) => {
         if (u.k === "ekip") traffic.push({ c: { id: -1, k: "ekip", x: u.x, y: u.y, a: u.a, v: u.v, fuel: 1, cond: 100, col: 0, how: "other", tax: 0 }, x: u.x, y: u.y, a: u.a, who: null, me: false, load: false });
       });
+      if (gorusNow(w)) traffic.push({ c: { id: -30, k: "panelvan", x: 31.4, y: 12.55, a: 0, v: 0, fuel: 1, cond: 100, col: 2, how: "other", tax: 0 }, x: 31.4, y: 12.55, a: 0, who: null, me: false, load: false });
       if (meetNow(m)) SHOWN.forEach((q, i) => traffic.push({ c: { id: -10 - i, ...q, v: 0, fuel: 1, cond: 100, how: "other", tax: 0 }, x: q.x, y: q.y, a: q.a, who: null, me: false, load: false }));
     }
     for (const q of traffic) {
