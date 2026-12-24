@@ -107,7 +107,7 @@ export function householdSummary(state, view, language) {
     housing: contract?.tenant === "household" ? {...state.housing, ...contract} : state.housing,
     homeName: home ? localizeEconomyText(home.name, language) : null,
     job: job && {...job, name: [job.roleName && localizeLivingText(job.roleName, language), job.employerName ? localizeLivingText(job.employerName, language) : localizeEconomyText(firm?.name || job.firmId, language)].filter(Boolean).join(" · ")},
-    jobDescription: ({tr:"Vardiya ve iş yeri Dünya bölümünde. Ücret tamamlanan vardiyada bankaya geçer.", en:"Find your shift and workplace in World. Completed shifts pay directly to your bank.", pl:"Zmiana i miejsce pracy znajdują się w Świecie. Ukończone zmiany są opłacane na konto."})[language],
+    jobDescription: ({tr:"Vardiyan ve iş yerin telefonundaki Harita'da. Ücret tamamlanan vardiyada bankaya geçer.", en:"Your shift and workplace are on the Map, on your phone. Completed shifts pay directly to your bank.", pl:"Zmianę i miejsce pracy pokazuje Mapa w telefonie. Ukończone zmiany są opłacane na konto."})[language],
     forecast: view.economy.properties.flatMap(p => [
       ...(p.rentCashFlow && p.leaseDueDay ? [{day:p.leaseDueDay, label:`${rentLabel} · ${localizeEconomyText(p.name, language)}`, amount:p.rentCashFlow - (p.tenancy === "household" ? p.arrears : 0)}] : []),
       ...(p.ownership === "household" && p.mortgageDueDay ? [{day:p.mortgageDueDay, label:`${mortgageLabel} · ${localizeEconomyText(p.name, language)}`, amount:-p.mortgagePayment}] : []),
@@ -499,7 +499,11 @@ export function renderExpansion({
     ])}` : ""}${extras}</section>`
     );
   }
-  if (section === "world") {
+  if (section === "world") return header + renderLiving({ view, actions, actionCard, esc, language, selectedDistrict });
+  if (section === "night") return renderLiving({ view, actions, actionCard, esc, language, part: "night" }) + renderSociety({ view, esc, language });
+  // These belong to pages that have more to tell than the wider world: no heading of their own.
+  if (section === "stories") return renderStories({ view, actions, actionCard, esc, language });
+  if (section === "civic" || section === "log") {
     const cities = Object.entries(world.regions)
       .map(([id, r]) => {
         const market = economy.regions[id];
@@ -591,7 +595,10 @@ export function renderExpansion({
     const course =
       institutions.program && COURSES.find((c) => c.id === institutions.program.course);
     const office = institutions.regions.find((r) => r.region === world.region);
-    const services = `<section class="reference"><h3>${esc(tx("Kurumlar"))}</h3>${facts([
+    // Five courses would hide everything else here; the page Skills lists them too.
+    const schools = actions.filter((a) => a.id.startsWith("institution:school:")), offices = actions.filter((a) => a.id.startsWith("institution:") && !schools.includes(a));
+    const offers = section !== "civic" ? "" : `${offices.length ? `<div class="action-grid">${offices.map((a) => actionCard(a)).join("")}</div>` : ""}${schools.length ? `<details data-fold="schools"><summary>${label("Meslek okulu kayıtları", "Vocational school enrolment", "Zapisy do szkoły zawodowej")} <b class="count">${schools.length}</b></summary><div class="action-grid">${schools.map((a) => actionCard(a)).join("")}</div></details>` : ""}`;
+    const services = `<section class="reference"><h3>${label("Kamu hizmetleri", "Public services", "Usługi publiczne")}</h3>${facts([
       [label("Kredi durumu", "Credit score", "Ocena kredytowa"), esc(institutions.credit)],
       [label("Kamu güveni", "Public trust", "Zaufanie publiczne"), `${office.trust}%`],
       [label("Yerel bütçe", "Local budget", "Budżet lokalny"), money(office.treasury)],
@@ -607,13 +614,10 @@ export function renderExpansion({
         [label("Bitiş günü", "Until day", "Do dnia"), office.policyUntil],
       ] : []),
       institutions.investigation && [label("Açık dosya", "Open case", "Otwarta sprawa"), money(institutions.investigation.total)],
-    ])}${options("institution")}</section>`;
-    return (
-      header + renderLiving({ view, actions, actionCard, esc, language, selectedDistrict, afterMap: services })
-      + renderStories({ view, actions, actionCard, esc, language }) + renderSociety({ view, esc, language })
-      + `<details class="reference"><summary>${esc(t[2])}</summary><div class="reference-grid">${cities}</div></details>
-    <details class="reference"><summary>${esc(t[3])}</summary><ol>${history}</ol></details>`
-    );
+    ])}${offers}</section>`;
+    if (section === "civic") return renderLiving({ view, actions, actionCard, esc, language, part: "civic", services });
+    return `<details class="reference" data-fold="cities"><summary>${esc(t[2])}</summary><div class="reference-grid">${cities}</div></details>
+    <details class="reference" data-fold="world-history"><summary>${esc(t[3])}</summary><ol>${history}</ol></details>`;
   }
   return header;
 }

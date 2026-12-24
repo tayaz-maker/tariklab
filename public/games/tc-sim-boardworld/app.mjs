@@ -20,15 +20,17 @@ import {
   getDecisionView,
   getDaramcikView,
 } from "./engine.mjs";
-import { renderDaramcikPanel } from "./daramcik-ui.mjs";
+import { renderCounters, renderFeed } from "./daramcik-ui.mjs";
+import { renderPhoneBar, renderPhoneHome, renderRides, renderShop } from "./phone.mjs";
+import { careMoves, pulseOf, renderWatch, watchAlert } from "./watch.mjs";
 import { faceOf, icon } from "./icons.mjs";
 import { advanceMove, openDecisions, suggestMoves } from "./suggest.mjs";
 import { cityOf, createScene } from "./masa-scene.mjs";
 import {
+  areaOf,
   changesOf,
   monthOf,
   pageName,
-  renderDistrictList,
   renderHud,
   renderNav,
   renderOutcome,
@@ -191,7 +193,6 @@ let state = null,
   editingEntry = "",
   proposalOpen = false,
   previewPayload = null,
-  intentOpen = false,
   intentFilters = { intent: "all", query: "", npcId: "", location: "" },
   lastOutcome = null,
   recentMoves = [],
@@ -333,8 +334,7 @@ function sectionHeader(heading, copy = "") {
   return `<header class="section-heading"><h2 tabindex="-1" id="panel-heading" ${heading === pageName(tab) ? 'class="sr-only" data-localized' : ""}>${esc(heading)}</h2>${copy ? `<p>${esc(copy)}</p>` : ""}</header>`;
 }
 function renderGenerations(panel = tab) {
-  // The city guide is headed by the city; family and property pages by their own name.
-  const header = (name, region, description) => (panel === "expansion-world" && state.expansion ? sectionHeader(region) : sectionHeader(pageName(panel), state.expansion ? "" : description));
+  const header = (name, region, description) => sectionHeader(pageName(panel), state.expansion ? "" : description);
   return expansionPreview.renderGenerations(
     state, expansionUi, cachedView, actions, actionCard, header,
     money, esc, getLanguage(), expansionProblem, panel, selectedDistrict,
@@ -447,11 +447,11 @@ function renderTable() {
   const strip = state.pendingEvents.length ? "" : expansionUi.renderLifePath(view, actions, actionCard, esc, { strip: true, besides: bigMove().id });
   // The strip shows a move only while it is locked; the card then leaves that one out.
   const step = expansionUi.lifePathStep(view, actions).next, exclude = new Set(strip && step?.disabled ? [step.id] : []);
-  return `<section class="world-map" data-localized aria-label="${esc(say("Dünya haritası", "World map", "Mapa świata"))}">${strip}${renderTools({ badges: { stories: waitingCount() }, list: renderDistrictList({ districts, place, selected, actions, regions: expansionUi.REGIONS }) })}${renderPlace({ view, actions: state.expansion ? actions.map((a) => (/^(district|world|visit|travel)/.test(a.id) ? expansionUi.translateExpansionAction(a, getLanguage()) : a)) : actions, selected, neighborhoodName: (n) => expansionUi.areaLabel(n, getLanguage()), localize: expansionUi.localizeLivingText, actionCard: (a, compact) => actionCard(a, compact, true), exclude, tall: cardTall })}</section>`;
+  return `<section class="world-map" data-localized aria-label="${esc(say("Dünya haritası", "World map", "Mapa świata"))}">${strip}${renderTools()}${renderPlace({ view, actions: state.expansion ? actions.map((a) => (/^(district|world|visit|travel)/.test(a.id) ? expansionUi.translateExpansionAction(a, getLanguage()) : a)) : actions, selected, neighborhoodName: (n) => expansionUi.areaLabel(n, getLanguage()), localize: expansionUi.localizeLivingText, actionCard: (a, compact) => actionCard(a, compact, true), exclude, tall: cardTall })}</section>`;
 }
 /** Older saves keep their three-district city until the player opens the full world. */
 function renderClassicBoard() {
-  return `${sectionHeader("İstanbul")}<section class="reference" data-localized><h3>${say("Dünyanın tamamını aç", "Open the full world", "Otwórz cały świat")}</h3><p>${say("Mevcut hayatınla üç şehri ve 31 ilçeyi keşfet.", "Explore three cities and 31 districts with your current life.", "Odkrywaj trzy miasta i 31 dzielnic w obecnym życiu.")}</p><button class="primary" data-ui="expand">${say("Dünyayı aç", "Open world", "Otwórz świat")}</button></section>${renderFirstFive(state)}${state.pendingEvents.length ? "" : renderDecisionDesk(decisionView, actions)}${renderCityMap({ state, city: cityView, calendar: calendarView, npcs: NPCS, getLocation: getNpcLocation, selectedDistrict, actions, actionCard, society: societyView, conditions: renderDistrictConditions(lifeView, selectedDistrict) + renderSocietyDistrict(societyView, selectedDistrict, actions) })}${renderToday(calendarView, state, actions)}<button class="secondary" data-intent-open aria-expanded="${intentOpen}" data-localized>${say("Hamle ara", "Find a move", "Znajdź ruch")}</button>${intentOpen ? renderIntentPanel() : ""}<details class="city-news-fold"><summary>Şehrin nabzı ve sana ulaşan haberler</summary>${renderWorldBulletin(livingView)}</details>`;
+  return `${sectionHeader("İstanbul")}<section class="reference" data-localized><h3>${say("Dünyanın tamamını aç", "Open the full world", "Otwórz cały świat")}</h3><p>${say("Mevcut hayatınla üç şehri ve 31 ilçeyi keşfet.", "Explore three cities and 31 districts with your current life.", "Odkrywaj trzy miasta i 31 dzielnic w obecnym życiu.")}</p><button class="primary" data-ui="expand">${say("Dünyayı aç", "Open world", "Otwórz świat")}</button></section>${renderFirstFive(state)}${state.pendingEvents.length ? "" : renderDecisionDesk(decisionView, actions)}${renderCityMap({ state, city: cityView, calendar: calendarView, npcs: NPCS, getLocation: getNpcLocation, selectedDistrict, actions, actionCard, society: societyView, conditions: renderDistrictConditions(lifeView, selectedDistrict) + renderSocietyDistrict(societyView, selectedDistrict, actions) })}${renderToday(calendarView, state, actions)}<button class="secondary" data-tab="search" data-localized>${esc(pageName("search"))}</button><details class="city-news-fold"><summary>Şehrin nabzı ve sana ulaşan haberler</summary>${renderWorldBulletin(livingView)}</details>`;
 }
 
 const stats = (rows) => `<dl class="facts">${rows.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
@@ -474,14 +474,36 @@ function renderLife() {
   return `${sectionHeader(pageName("life"))}<section class="status-sheet"><h3>${esc(summary.homeName || title(home) || "Geçici barınma")}</h3>${summary.homeName ? "" : `<p>${esc(home?.description || "Kalıcı bir eve geçmek için koşulları tamamla.")}</p>`}${stats([["Aylık kira", money(housing.rent)], ["Sonraki ödeme", `${housing.dueDay}. gün`], ["Gecikmiş kira", housing.arrears ? money(housing.arrears) : ""], ["Depozito", money(housing.deposit)]])}${summary.homeName ? `<button class="secondary" data-tab="expansion-finance" data-localized>${esc(pageName("expansion-finance"))}</button>` : ""}</section>${renderNeedsActions()}${renderHousehold(summary.homeName ? {...lifeView, lease: null, household: null} : lifeView, actions, actionCard, householdChoice)}${summary.homeName ? "" : renderLivingEconomy(livingView, "household")}`;
 }
 function renderNeedsActions() {
-  const all = actions.filter((a) => a.category === "life");
-  const everyday = new Set(["cook", "eat", "soup", "snack", "rest", "sleep", "exercise", "medicine", "doctor", "wait:15", "wait:60"]);
+  // What is bought lies in the shopping app; who belongs to the family has a page beside this one.
+  const all = actions.filter((a) => a.category === "life" && !/^(buy:|household:buy:)/.test(a.id) && !(state.expansion && a.id.startsWith("family:")));
+  const everyday = new Set(["cook", "eat", "soup", "snack", "rest", "sleep", "exercise", "medicine", "doctor", "clinic", "flow:care", "wait:15", "wait:60"]);
   const groups = [
-    [say("Kendine bak", "Look after yourself", "Zadbaj o siebie"), all.filter((a) => everyday.has(a.id))],
-    [say("Alışveriş ve ev", "Shopping and home", "Zakupy i dom"), all.filter((a) => !everyday.has(a.id))],
+    [say("Kendine bak", "Look after yourself", "Zadbaj o siebie"), all.filter((a) => everyday.has(a.id)), ""],
+    [say("Evin işleri", "Around the house", "W domu"), all.filter((a) => !everyday.has(a.id)), `<button class="link-row" data-tab="shop" data-localized>${icon("basket")}<span><strong>${esc(pageName("shop"))}</strong><small>${say("Erzak, ilaç ve ev eşyası telefonunda", "Groceries, medicine and furniture, on your phone", "Jedzenie, leki i meble w telefonie")}</small></span></button>`],
   ];
-  return groups.map(([name, items]) => items.length ? `<section class="needs-action-group"><h3 data-localized>${esc(name)}</h3><div class="action-grid">${items.sort((a, b) => Number(a.disabled) - Number(b.disabled)).map((a) => actionCard(a)).join("")}</div></section>` : "").join("");
+  return groups.map(([name, items, more]) => items.length || more ? `<section class="needs-action-group"><h3 data-localized>${esc(name)}</h3>${items.length ? `<div class="action-grid">${items.sort((a, b) => Number(a.disabled) - Number(b.disabled)).map((a) => actionCard(a)).join("")}</div>` : ""}${more}</section>` : "").join("");
 }
+const daramcikView = () => cachedView("daramcik", () => getDaramcikView(state));
+const counters = (ids) => renderCounters({ view: daramcikView(), actions, esc, ids });
+const jailed = () => daramcikView().sections.some((x) => x.id === "icerisi");
+/** A part of the wider world inside another page; a life that has not opened it yet has none. */
+const widerWorld = (section) => (state.expansion && expansionUi ? renderGenerations(section) : "");
+const hereDistrict = () => (state.expansion && expansionUi ? expansionView().districts.place.districtId : state.location);
+/** What the phone tells first: being locked up, decisions that stop the clock, answers to give, payments and plans that are near. */
+function phoneNotices(waiting) {
+  const day = getClock(state).day, when = (d) => (d <= day ? say("Bugün", "Today", "Dzisiaj") : d === day + 1 ? say("Yarın", "Tomorrow", "Jutro") : say(`${d}. gün`, `Day ${d}`, `Dzień ${d}`)), out = [];
+  const plans = calendarView.entries.filter((e) => e.end >= state.time).sort((x, y) => x.start - y.start);
+  if (jailed()) out.push({ tab: "daramcik", icon: "lock", urgent: true, title: say("İçeridesin", "You are locked up", "Jesteś w areszcie"), note: say("Çıkana kadar günler sayılır", "Until you are out, only the days pass", "Do wyjścia liczą się tylko dni") });
+  if (waiting) out.push({ tab: "stories", icon: "story", urgent: true, title: say("Kararın bekleniyor", "Your decision is awaited", "Czekają na twoją decyzję"), note: say(waiting === 1 ? "Bir konu" : `${waiting} konu`, waiting === 1 ? "One matter" : `${waiting} matters`, `Sprawy: ${waiting}`) });
+  const body = watchAlert(state);
+  if (body) out.push({ tab: "watch", icon: "watch", urgent: true, title: say("Saatin uyarıyor", "Your watch warns you", "Zegarek ostrzega"), note: body });
+  const due = moneyForecast().forecast?.find((f) => f.amount < 0 && f.day >= day && f.day <= day + 3);
+  if (due) out.push({ tab: "wallet", icon: "bank", title: `${translateText(presentOutcome(due.label))}: ${money(-due.amount)}`, note: when(due.day) });
+  for (const e of plans.filter((p) => ["counter", "confirmed"].includes(p.status)))
+    out.push({ tab: "plan", icon: "calendar", urgent: e.status === "counter", title: e.title ? translateText(e.title) : title(lookup(NPCS, e.npcId)), note: `${when(Math.floor(e.start / 1440) + 1)} ${clockText(e.start % 1440)}, ${districtName(e.district)}${e.status === "counter" ? `, ${say("cevap bekliyor", "awaits your answer", "czeka na odpowiedź")}` : ""}` });
+  return out;
+}
+const phoneBadges = (waiting) => ({ stories: waiting, plan: calendarView.entries.filter((e) => e.status === "counter" && e.end >= state.time).length });
 function renderPeople() {
   // Until someone is chosen, start with a person who is close by.
   selectedNpc ||= (NPCS.find((n) => getNpcLocation(state, n.id) === state.location) || NPCS[0]).id;
@@ -512,6 +534,8 @@ function renderPeople() {
       !state.appointments.some((p) => a.id.split(":").includes(p.id)) &&
       !deepView.promises.some((p) => a.id.endsWith(`:${p.id}`)),
   );
+  // Calling and writing come first: this is the phone. The rest needs the two of you in one place.
+  const phoneFirst = (a) => (a.id.startsWith("call:") ? 0 : 1);
   const near = loc === state.location, habit = emergentView.habits?.contacts?.find((h) => (h.name || h.label) === title(npc));
   const memories = rel.memories?.length
     ? `<ul>${rel.memories
@@ -520,7 +544,7 @@ function renderPeople() {
         .map((m) => `<li><b>${m.day}. gün</b> ${esc(m.text)}</li>`)
         .join("")}</ul>`
     : "<p>Henüz birlikte bir hikâyeniz yok. İlk adım bir selam olabilir.</p>";
-  return `${sectionHeader(pageName("people"))}${contactStrip()}<section class="contact-detail"><div class="profile-head" tabindex="-1"><span class="contact-avatar large">${portrait(npc.id, title(npc))}</span><div><h3>${esc(title(npc))}</h3><p>${esc(npc.role || "Şehir sakini")}</p><p>${near ? `${esc(districtName(loc))} · Aynı semttesiniz` : "Uygun bir zaman için görüşme öner"}</p></div></div>${renderRoles(lifeView, npc.id, state.flags.partner === npc.id ? badge("Birliktesiniz", "positive") : "")}<div class="relationship-stats">${meter("Arkadaşlık", rel.affinity)}${meter("Güven", rel.trust)}${meter("Romantik yakınlık", rel.romance)}</div><div class="action-grid">${theirs.sort((a, b) => Number(a.disabled) - Number(b.disabled)).map((a) => actionCard(a, true)).join("")}</div><button class="secondary" data-schedule-npc="${esc(npc.id)}">Bir zaman öner</button><div class="memory-note"><h4 data-localized>${say("Ortak hafızanız", "What you share", "Wasza wspólna pamięć")}</h4>${memories}</div><details class="npc-about" data-fold="npc-about"><summary data-localized>${say("Onu tanı", "Get to know them", "Poznaj tę osobę")}</summary><p>${esc(npc.description)}</p>${renderPublicNpc(publicNpc, deepNpc, lifeView.relationships.find((n) => n.id === npc.id), habit)}</details>${renderSocietyProfile(societyView, npc.id, actions)}</section>${community.length ? `<section class="reference"><h3>Mahalleye katıl</h3><div class="action-grid">${community.map((a) => actionCard(a)).join("")}</div></section>` : ""}${renderNetwork(livingView.npcs, state, selectedNpc)}`;
+  return `${sectionHeader(pageName("people"))}${contactStrip()}<section class="contact-detail"><div class="profile-head" tabindex="-1"><span class="contact-avatar large">${portrait(npc.id, title(npc))}</span><div><h3>${esc(title(npc))}</h3><p>${esc(npc.role || "Şehir sakini")}</p><p>${near ? `${esc(districtName(loc))} · Aynı semttesiniz` : "Uygun bir zaman için görüşme öner"}</p></div></div>${renderRoles(lifeView, npc.id, state.flags.partner === npc.id ? badge("Birliktesiniz", "positive") : "")}<div class="relationship-stats">${meter("Arkadaşlık", rel.affinity)}${meter("Güven", rel.trust)}${meter("Romantik yakınlık", rel.romance)}</div><button class="secondary" data-schedule-npc="${esc(npc.id)}">Bir zaman öner</button><div class="action-grid">${theirs.sort((a, b) => Number(a.disabled) - Number(b.disabled) || phoneFirst(a) - phoneFirst(b)).map((a) => actionCard(a, true)).join("")}</div><div class="memory-note"><h4 data-localized>${say("Ortak hafızanız", "What you share", "Wasza wspólna pamięć")}</h4>${memories}</div><details class="npc-about" data-fold="npc-about"><summary data-localized>${say("Onu tanı", "Get to know them", "Poznaj tę osobę")}</summary><p>${esc(npc.description)}</p>${renderPublicNpc(publicNpc, deepNpc, lifeView.relationships.find((n) => n.id === npc.id), habit)}</details>${renderSocietyProfile(societyView, npc.id, actions)}</section>${community.length ? `<section class="reference"><h3>Mahalleye katıl</h3><div class="action-grid">${community.map((a) => actionCard(a)).join("")}</div></section>` : ""}${renderNetwork(livingView.npcs, state, selectedNpc)}`;
 }
 /** Everyone you know as one row of faces; those in the same district come first. */
 function contactStrip() {
@@ -533,8 +557,12 @@ function renderStudy() {
   const course = state.course && lookup(COURSES, state.course.id);
   return `${sectionHeader(pageName("study"))}<section class="skill-lines"><ul>${skillRow()}</ul></section>${course ? `<section class="status-sheet"><h3>${esc(title(course))}</h3><p>${state.course.sessions} ders tamamlandı. ${esc(course.description)}</p></section>` : ""}${actionList("education")}${renderHabits(emergentView)}`;
 }
+function moneyForecast() {
+  const summary = currentHousehold(), finance = deepView.finance;
+  return summary.forecast ? {...finance, forecast: [...finance.forecast.filter(f => !(f.label === "Kira" && state.expansion.economy.home)), ...summary.forecast].sort((a,b) => a.day-b.day)} : finance;
+}
 function renderWallet() {
-  const summary = currentHousehold(), finance = summary.forecast ? {...deepView.finance, forecast: [...deepView.finance.forecast.filter(f => !(f.label === "Kira" && state.expansion.economy.home)), ...summary.forecast].sort((a,b) => a.day-b.day)} : deepView.finance;
+  const finance = moneyForecast();
   return `${sectionHeader(pageName("wallet"))}<div class="balance-grid"><article><span>Nakit</span><strong>${money(state.cash)}</strong></article><article><span>Banka</span><strong>${money(state.bank)}</strong></article><article class="debt"><span>Kredi borcu</span><strong>${money(state.debt)}</strong></article></div>${renderFinance(finance)}${financeMoves()}<details class="ledger"><summary>Hesap hareketleri</summary>${
     state.transactions.length
       ? `<div class="transaction-list">${state.transactions
@@ -569,7 +597,9 @@ function renderBag() {
     inventory
       .map(([id, count]) => {
         const item = lookup(ITEMS, id);
-        return `<article class="inventory-card">${icon({ groceries: "basket", snack: "food", medicine: "health", book: "book", gift: "gift" }[id] || "bag")}<h3>${esc(title(item) || id)} <span class="badge">× ${count}</span></h3><p>${esc(item?.description || "Envanterindeki eşya.")}</p>${actions
+        // The phone is used, not consumed: its card opens it.
+        const use = id === "phone" ? `<button class="secondary" data-tab="phone" data-localized>${say("Telefonu aç", "Open the phone", "Otwórz telefon")}</button>` : "";
+        return `<article class="inventory-card">${icon({ groceries: "basket", snack: "food", medicine: "health", book: "book", gift: "gift", phone: "mobile" }[id] || "bag")}<h3>${esc(title(item) || id)} <span class="badge">× ${count}</span></h3><p>${esc(item?.description || "Envanterindeki eşya.")}</p>${use}${actions
           .filter(
             (a) =>
               a.category === "life" &&
@@ -583,8 +613,8 @@ function renderBag() {
           .join("")}</article>`;
       })
       .join("") ||
-    '<p class="empty-state">Çantan boş. Yaşam bölümünden ihtiyaçlarını alabilirsin.</p>'
-  }</div><h3>Belge dosyan</h3><div class="documents">${state.documents.map((d) => `<details class="document"><summary><span><strong>${esc(d.title)}</strong><small>${d.day}. gün · Kişisel arşiv</small></span></summary><p>${esc(d.text)}</p></details>`).join("") || '<p class="empty-state">Sözleşme ve sertifikaların burada saklanacak.</p>'}</div>`;
+    `<p class="empty-state" data-localized>${say("Çantan boş. İhtiyaçlarını telefonundaki Alışveriş uygulamasından alabilirsin.", "Your bag is empty. The Shopping app on your phone has what you need.", "Torba jest pusta. Potrzebne rzeczy kupisz w aplikacji Zakupy.")}</p>`
+  }<article class="inventory-card" data-localized>${icon("watch")}<h3>${say("Akıllı saat", "Smart watch", "Inteligentny zegarek")}</h3><p>${say("Bileğinde. Nabzını, uykunu ve sağlığını izler.", "On your wrist. It follows your pulse, sleep and health.", "Na nadgarstku. Śledzi tętno, sen i zdrowie.")}</p><button class="secondary" data-tab="watch">${say("Saate bak", "Look at the watch", "Spójrz na zegarek")}</button></article></div>${counters(["canta"])}<h3>Belge dosyan</h3><div class="documents">${state.documents.map((d) => `<details class="document"><summary><span><strong>${esc(d.title)}</strong><small>${d.day}. gün · Kişisel arşiv</small></span></summary><p>${esc(d.text)}</p></details>`).join("") || '<p class="empty-state">Sözleşme ve sertifikaların burada saklanacak.</p>'}</div>`;
 }
 function renderGoals() {
   const guide = state.expansion && expansionUi ? expansionUi.renderLifePath(
@@ -680,7 +710,7 @@ function renderEnterprise() {
   return `${sectionHeader(pageName("enterprise"))}${deepView.freelance.active ? renderFreelance(deepView.freelance) : ""}${deepView.business ? renderLivingEconomy(livingView, "enterprise") : ""}${renderBusiness(deepView.business, actions, actionCard)}`;
 }
 function renderStories() {
-  return `${sectionHeader(pageName("stories"))}${renderSocietyOffers(societyView, actions)}${renderSystemicEvents(emergentView, actions, actionCard)}${renderStoryCards(storyViews, actions, actionCard)}${renderSystemicEvents(emergentView, actions, actionCard, { elsewhere: true })}`;
+  return `${sectionHeader(pageName("stories"))}${renderSocietyOffers(societyView, actions)}${renderSystemicEvents(emergentView, actions, actionCard)}${renderStoryCards(storyViews, actions, actionCard)}${renderSystemicEvents(emergentView, actions, actionCard, { elsewhere: true })}${widerWorld("stories")}`;
 }
 /** The newest rows of a long record; the older ones wait behind one line. */
 function newest(rows, keep, key, wrap = (list) => list.join("")) {
@@ -692,8 +722,23 @@ function renderLog() {
   const news = state.world.news.slice(-15).reverse().map((n) => `<article class="news-item"><small>${n.day}. gün</small><p>${esc(n.text)}</p></article>`);
   return `${sectionHeader(pageName("log"))}<div class="journal-grid"><section><h3>Senin hikâyen</h3>${newest(story, 8, "older-story", (rows) => `<ol class="journal-list">${rows.join("")}</ol>`)}</section><section class="news-column"><h3>İstanbul'dan notlar</h3>${
     news.length ? newest(news, 4, "older-news") : '<p class="muted">Şehirde yeni bir gelişme olduğunda burada görünecek.</p>'
-  }</section></div>${renderSocietyChronology(societyView, actions)}${renderCausalHistory(emergentView)}`;
+  }</section></div>${renderSocietyChronology(societyView, actions)}${renderCausalHistory(emergentView)}${widerWorld("log")}`;
 }
+const vitals = () => pulseOf(state, { hour: getClock(state).hour, last: recentMoves.at(-1) });
+const renderWatchPage = () => renderWatch({
+  state, clock: getClock(state), vitals: vitals(), slept: state.flags.lastSleepDay, illness: state.expansion && expansionUi ? expansionView().institutions.illness : null,
+  blood: daramcikView().sections.find((x) => x.id === "canta")?.sub || daramcikView().sections[0].sub, next: calendarView.nextEvent ? `${translateText(calendarView.nextEvent.timeLabel)} ${translateText(presentOutcome(calendarView.nextEvent.label))}` : "",
+  moves: careMoves(state, actions).map(inWords), home: "life", still: scene.prefs.motion === "still",
+});
+const pageHeader = () => sectionHeader(pageName(tab));
+/** Counters that open late, or to grown-ups only, say so themselves; an empty page never stays silent. */
+const nothingHere = () => `<p class="empty-state" data-localized>${say("Burada şimdilik sana açık bir şey yok.", "Nothing here is open to you for now.", "Na razie nic tu dla ciebie nie ma.")}</p>`;
+const renderInvest = () => `${pageHeader()}<section class="daramcik-group">${counters(["sarraf", "borsa"]) || nothingHere()}</section>`;
+const renderGamble = () => `${pageHeader()}<section class="daramcik-group">${counters(["kumar", "ganyan"]) || nothingHere()}</section>`;
+const renderNight = () => `${pageHeader()}<section class="daramcik-group"><h3>Gece ve yeraltı · 18+</h3>${counters(["gece", "torbaci", "silah", "suc", "av"]) || nothingHere()}</section>${widerWorld("night")}`;
+const renderNeighborhood = () => `${pageHeader()}<section class="daramcik-group">${counters(["komsu", "rihtim", "saha", "hamam", "kedi", "ibadet"])}</section>${renderFeed(daramcikView(), esc)}`;
+const renderCivic = () => `${pageHeader()}${widerWorld("civic")}<section class="daramcik-group"><h3>Kurumlar ve hukuk</h3>${counters(["muhtar", "daire", "karakol", "avukat"])}</section>`;
+const renderSearch = () => `${pageHeader()}${renderIntentPanel(state.expansion && expansionUi ? expansionView() : undefined)}`;
 // Resolver states are immutable. Reuse public views during menu/selection changes only.
 let viewState = null,
   viewCache = new Map();
@@ -716,7 +761,7 @@ function renderGame() {
     );
   storyViews = cachedView("stories", () => getStoryView(state));
   emergentView = cachedView("emergent", () => getEmergentView(state));
-  if (["plan", "enterprise", "work", "people", "wallet"].includes(tab))
+  if (["phone", "plan", "enterprise", "work", "people", "wallet"].includes(tab))
     deepView = cachedView("deep", () => getDeepView(state));
   if (cityBoard || ["projects", "enterprise", "life", "people"].includes(tab))
     livingView = cachedView("living", () => getLivingView(state));
@@ -738,7 +783,16 @@ function renderGame() {
       stories: renderStories,
       work: renderWork,
       life: renderLife,
-      daramcik: () => renderDaramcikPanel({ view: getDaramcikView(state), actions, esc, sectionHeader }),
+      phone: () => renderPhoneHome({ notices: phoneNotices(waiting), badges }),
+      watch: renderWatchPage,
+      rides: () => renderRides({ actions, card: actionCard, header: pageHeader(), counters, here: hereDistrict() }),
+      shop: () => renderShop({ actions, card: actionCard, header: pageHeader(), counters }),
+      invest: renderInvest,
+      gamble: renderGamble,
+      night: renderNight,
+      civic: renderCivic,
+      search: renderSearch,
+      daramcik: renderNeighborhood,
       expansion: renderGenerations,
       "expansion-world": renderGenerations,
       "expansion-finance": renderGenerations,
@@ -749,20 +803,18 @@ function renderGame() {
       goals: renderGoals,
       log: renderLog,
     };
-  const searching = table && intentOpen, event = renderEvent(), hour = clock.hour, waiting = waitingCount(), badges = { stories: waiting };
+  const event = renderEvent(), hour = clock.hour, waiting = waitingCount(), badges = phoneBadges(waiting), onPhone = areaOf(tab) === "phone", onWrist = tab === "watch";
   const outcome = lastOutcome && { ...lastOutcome, message: presentOutcome(lastOutcome.message) };
   // The goal's own move is marked on the rack until its first objective is done.
   const path = state.expansion && expansionUi ? expansionView().lifePath : null, step = path && !path.completed ? expansionUi.lifePathStep(expansionView(), actions).next : null, goal = step && !step.disabled ? step.id : "";
   const shown = (a) => (a && state.expansion && expansionUi ? expansionUi.translateExpansionAction(a, getLanguage()) : a);
   const { blocked, advance } = bigMove();
   const rack = event ? "" : renderRack({ state, hour, goal, home: homeDistrict(), work: workDistrict(), waiting: blocked, moves: suggestMoves(state, actions, { hour, goal, home: homeDistrict(), recent: recentMoves, besides: bigMove().id }).map(shown), advance: shown(advance) });
-  const page = searching ? renderIntentPanel(expansionView()) : panels[tab]();
-  const main = searching
-    ? `<main id="main" class="play-main sheet"><div class="sheet-bar" data-localized><h2 tabindex="-1" id="panel-heading">${say("Hamle ara", "Find a move", "Znajdź ruch")}</h2><button class="icon-button sheet-close" data-intent-open aria-expanded="true" aria-label="${say("Haritaya dön", "Back to the map", "Wróć do mapy")}">${icon("close")}</button></div><div class="sheet-body" data-page="intent">${event}${page}</div></main>`
-    : table
+  const page = panels[tab](), quiet = tab === "stories" || tab === "phone" || onWrist || event;
+  const main = table
     ? `<main id="main" class="play-main is-open">${page}${event}</main>`
-    : `<main id="main" class="play-main sheet"><div class="sheet-bar">${renderPages(tab, badges)}<button class="icon-button sheet-close" data-tab="board" data-localized aria-label="${say("Haritaya dön", "Back to the map", "Wróć do mapy")}">${icon("close")}</button></div><div class="sheet-body" data-page="${esc(tab)}">${event}${tab === "stories" || event ? "" : renderWaiting(waiting)}${page}</div></main>`;
-  app.innerHTML = `<div class="game-shell edition-four edition-five ${table && !searching ? "is-table" : "is-sheet"}${event ? " has-event" : ""}">${renderHud({ state, clock, embedded, languageControl: languageControl(), saveStatus })}${main}<footer class="tray">${renderOutcome(outcome)}${rack}${renderNav(tab)}<p class="save-state sr-only" role="status">${esc(saveStatus || "Her hamleden sonra otomatik kayıt")}</p></footer></div>`;
+    : `<main id="main" class="play-main sheet${onPhone ? " is-phone" : onWrist ? " is-watch" : ""}">${onPhone || onWrist ? renderPhoneBar(tab, clock) : `<div class="sheet-bar">${renderPages(tab)}<button class="icon-button sheet-close" data-tab="board" data-localized aria-label="${say("Haritaya dön", "Back to the map", "Wróć do mapy")}">${icon("close")}</button></div>`}<div class="sheet-body" data-page="${esc(tab)}">${event}${quiet ? "" : renderWaiting(waiting)}${page}</div></main>`;
+  app.innerHTML = `<div class="game-shell edition-four edition-five ${table ? "is-table" : "is-sheet"}${event ? " has-event" : ""}">${renderHud({ state, clock, pulse: vitals().pulse, embedded, languageControl: languageControl(), saveStatus })}${main}<footer class="tray">${renderOutcome(outcome)}${rack}${renderNav(tab, { phone: badges.stories + badges.plan })}<p class="save-state sr-only" role="status">${esc(saveStatus || "Her hamleden sonra otomatik kayıt")}</p></footer></div>`;
 }
 /** Locked moves step back into one closed line, so a page opens with what can be done now. */
 function foldLocked(root) {
@@ -783,9 +835,6 @@ document.addEventListener("toggle", (event) => {
   if (!key) return;
   if (event.target.open) openFolds.add(key);
   else openFolds.delete(key);
-  if (key === "picker" || key === "city-menu") {
-    if (event.target.open) document.querySelectorAll('.table-tools details[open]').forEach((d) => d !== event.target && (d.open = false));
-  }
 }, true);
 
 // ---- The living map behind the interface ----
@@ -796,7 +845,6 @@ const scene = createScene({
     if (!state) return chooseStart(id);
     if (id === selectedDistrict && tab === "board") return;
     selectedDistrict = id;
-    openFolds.delete("picker");
     render();
   },
 });
@@ -974,7 +1022,7 @@ function openDialog(kind) {
       <h3>${say("Harita", "Map", "Mapa")}</h3>${tableChoice("map", say("Görünüm", "View", "Widok"), [["auto", auto], ["3d", say("3 boyutlu", "3D", "3D")], ["flat", say("Düz", "Flat", "Płaska")]])}${tableChoice("quality", say("Ayrıntı", "Detail", "Szczegóły"), [["auto", auto], ["low", say("Az", "Low", "Mało")], ["medium", say("Orta", "Medium", "Średnio")], ["high", say("Çok", "High", "Dużo")]])}${tableChoice("motion", say("Hareket", "Motion", "Ruch"), [["auto", say("Açık", "On", "Włączony")], ["still", say("Kapalı", "Off", "Wyłączony")]])}
       <div class="menu-end"><button class="text-button danger" data-ui="restart">${say("Yeni bir hayat başlat", "Start a new life", "Zacznij nowe życie")}</button><a class="text-button" href="/" target="_top">${say("TarikLab'a dön", "Back to TarikLab", "Wróć do TarikLab")}</a></div><p class="tiny">${esc(translateText(saveStatus)) || say("Her hamleden sonra kendiliğinden kaydedilir. Kayıt yalnız bu tarayıcıdadır.", "Saved after every move, only in this browser.", "Zapis po każdym ruchu, tylko w tej przeglądarce.")}</p>${mapCredit()}</div>`,
     restart: `<div data-localized><h2 id="dialog-title">${say("Yeni bir hayat?", "A new life?", "Nowe życie?")}</h2><p>${say("Yeni karakterini oluşturduğunda bugünkü otomatik kaydın yerini alır. İstersen önce kayıt dosyanı indir.", "Creating a new character replaces your automatic save. Download your save file first if you want to keep it.", "Utworzenie nowej postaci zastąpi automatyczny zapis. Jeśli chcesz go zachować, najpierw pobierz plik.")}</p><div class="dialog-actions"><button class="primary" data-ui="confirm-restart">${say("Karakter oluştur", "Create character", "Utwórz postać")}</button><button class="secondary" data-ui="export">${say("Kaydı indir", "Download save", "Pobierz zapis")}</button><button class="text-button" data-ui="close">${say("Vazgeç", "Cancel", "Anuluj")}</button></div></div>`,
-    help: `<div data-localized><h2 id="dialog-title">${say("Nasıl oynanır?", "How to play", "Jak grać?")}</h2><ol class="help-steps"><li><strong>${say("Şehri tanı.", "Get to know the city.", "Poznaj miasto.")}</strong> ${say("Haritada bir ilçeye dokun. Kartında oraya kaç dakikada ve kaça gidileceği yazar; kartı açınca orada neler olduğunu görürsün.", "Tap a district on the map. Its card shows how long and how much it takes to get there; open the card to see what is there.", "Dotknij dzielnicy na mapie. Jej karta pokazuje, ile trwa i kosztuje dojazd; otwórz ją, by zobaczyć, co tam jest.")}</li><li><strong>${say("Taşlardan birini oyna.", "Play one of the tiles.", "Zagraj jedną z kostek.")}</strong> ${say("Alttaki üç taş, şu an en çok işine yarayacak hamlelerdir. İlerle düğmesi zamanı sıradaki önemli ana taşır.", "The three tiles below are the moves that help you most right now. Advance moves time on to the next event.", "Trzy kostki poniżej to ruchy, które teraz najbardziej pomogą. Dalej przesuwa czas do ważnej chwili.")}</li><li><strong>${say("Bir iş bul.", "Find a job.", "Znajdź pracę.")}</strong> ${say("Bir iş merkezine git ve başvur. Vardiyanı kaçırma; üç kaçan vardiya sözleşmeni bitirir.", "Go to a workplace and apply. Do not miss shifts; three missed shifts end your contract.", "Idź do miejsca pracy i złóż podanie. Nie opuszczaj zmian; trzy nieobecności kończą umowę.")}</li><li><strong>${say("Kendine bak.", "Look after yourself.", "Dbaj o siebie.")}</strong> ${say("Sağlık, enerji, tokluk ve stres üstte durur. Biri azalınca rengi değişir; dokununca ne yapabileceğini görürsün.", "Health, energy, fullness and stress are at the top. A colour change means one is running low; tap to see what helps.", "Zdrowie, energia, sytość i stres są u góry. Zmiana koloru oznacza, że coś się kończy; dotknij, by zobaczyć, co pomoże.")}</li><li><strong>${say("Sözünü tut.", "Keep your word.", "Dotrzymuj słowa.")}</strong> ${say("İnsanlar ne konuştuğunuzu hatırlar. Buluşmalar takvimine yazılır; yolu da hesaba kat.", "People remember what you said. Meetings go into your schedule; allow time to get there.", "Ludzie pamiętają rozmowy. Spotkania trafiają do planu; uwzględnij czas dojazdu.")}</li></ol><p class="tiny">${say("Gezinmek zaman harcamaz, yalnız hamleler harcar. Bir hamlenin yanındaki bilgi düğmesi sonucunu önceden gösterir. Fiyatlar oyun içindir; gerçek değildir. Ses kapalıdır.", "Looking around costs no time, only moves do. The info button beside a move shows its result in advance. Prices are made up for the game. There is no sound.", "Przeglądanie nie zajmuje czasu, tylko ruchy. Przycisk informacji przy ruchu pokazuje wynik z góry. Ceny są zmyślone na potrzeby gry. Gra jest bez dźwięku.")}</p>${mapCredit()}</div>`,
+    help: `<div data-localized><h2 id="dialog-title">${say("Nasıl oynanır?", "How to play", "Jak grać?")}</h2><ol class="help-steps"><li><strong>${say("Şehri tanı.", "Get to know the city.", "Poznaj miasto.")}</strong> ${say("Haritada bir ilçeye dokun. Kartında oraya kaç dakikada ve kaça gidileceği yazar; kartı açınca orada neler olduğunu görürsün.", "Tap a district on the map. Its card shows how long and how much it takes to get there; open the card to see what is there.", "Dotknij dzielnicy na mapie. Jej karta pokazuje, ile trwa i kosztuje dojazd; otwórz ją, by zobaczyć, co tam jest.")}</li><li><strong>${say("Taşlardan birini oyna.", "Play one of the tiles.", "Zagraj jedną z kostek.")}</strong> ${say("Alttaki üç taş, şu an en çok işine yarayacak hamlelerdir. İlerle düğmesi zamanı sıradaki önemli ana taşır.", "The three tiles below are the moves that help you most right now. Advance moves time on to the next event.", "Trzy kostki poniżej to ruchy, które teraz najbardziej pomogą. Dalej przesuwa czas do ważnej chwili.")}</li><li><strong>${say("Bir iş bul.", "Find a job.", "Znajdź pracę.")}</strong> ${say("Bir iş merkezine git ve başvur. Vardiyanı kaçırma; üç kaçan vardiya sözleşmeni bitirir.", "Go to a workplace and apply. Do not miss shifts; three missed shifts end your contract.", "Idź do miejsca pracy i złóż podanie. Nie opuszczaj zmian; trzy nieobecności kończą umowę.")}</li><li><strong>${say("Kendine bak.", "Look after yourself.", "Dbaj o siebie.")}</strong> ${say("Sağlık, enerji, tokluk ve stres üstte durur. Biri azalınca rengi değişir; dokununca akıllı saatin açılır; nabzını, uykunu ve neyin iyi geleceğini gösterir.", "Health, energy, fullness and stress are at the top. A colour change means one is running low; tap to open your watch, which shows your pulse, your sleep and what helps.", "Zdrowie, energia, sytość i stres są u góry. Zmiana koloru oznacza, że coś się kończy; dotknij, by otworzyć zegarek: pokaże tętno, sen i to, co pomoże.")}</li><li><strong>${say("Sözünü tut.", "Keep your word.", "Dotrzymuj słowa.")}</strong> ${say("İnsanlar ne konuştuğunuzu hatırlar. Buluşmalar takvimine yazılır; yolu da hesaba kat.", "People remember what you said. Meetings go into your schedule; allow time to get there.", "Ludzie pamiętają rozmowy. Spotkania trafiają do planu; uwzględnij czas dojazdu.")}</li><li><strong>${say("Gerisi telefonunda.", "The rest is on your phone.", "Reszta jest w telefonie.")}</strong> ${say("Harita, ulaşım, kişiler, banka, alışveriş, emlak, ajanda ve kumar birer uygulama. Bekleyen bir şey varsa telefonunda sayısı yazar.", "Map, transport, contacts, bank, shopping, property, schedule and gambling are apps. A number on the phone says that something waits.", "Mapa, transport, kontakty, bank, zakupy, mieszkania, plan i hazard to aplikacje. Liczba na telefonie oznacza, że coś czeka.")}</li></ol><p class="tiny">${say("Gezinmek zaman harcamaz, yalnız hamleler harcar. Bir hamlenin yanındaki bilgi düğmesi sonucunu önceden gösterir. Fiyatlar oyun içindir; gerçek değildir. Ses kapalıdır.", "Looking around costs no time, only moves do. The info button beside a move shows its result in advance. Prices are made up for the game. There is no sound.", "Przeglądanie nie zajmuje czasu, tylko ruchy. Przycisk informacji przy ruchu pokazuje wynik z góry. Ceny są zmyślone na potrzeby gry. Gra jest bez dźwięku.")}</p>${mapCredit()}</div>`,
   };
   const recovery =
     kind === "menu" && recoverySaves.length
@@ -1127,13 +1175,6 @@ function handleLivingControl(button) {
     $("calendarNew" in data ? "#appointment-form [name=kind]" : "[data-calendar-mode=day]")?.focus({
       preventScroll: true,
     });
-    return true;
-  }
-  if ("intentOpen" in data) {
-    intentOpen = !intentOpen;
-    openFolds.delete("city-menu");
-    render();
-    if (intentOpen) $("#intent-form [name=query]")?.focus({ preventScroll: true });
     return true;
   }
   if (data.projectType) {
@@ -1304,10 +1345,7 @@ document.addEventListener("click", async (event) => {
     try {
       if (button.dataset.tab.startsWith("expansion")) await prepareExpansionPreview();
       tab = button.dataset.tab;
-      intentOpen = false;
       lastOutcome = null;
-      openFolds.delete("city-menu");
-      openFolds.delete("picker");
       const from = button.closest(".primary-nav") ? `.primary-nav [data-tab="${CSS.escape(tab)}"]` : "";
       render();
       ($(from || "#panel-heading") || $("#panel-heading"))?.focus({ preventScroll: true });
@@ -1320,9 +1358,9 @@ document.addEventListener("click", async (event) => {
   }
   if (button.dataset.worldDistrict) {
     selectedDistrict = button.dataset.worldDistrict;
-    // Changing city keeps the list open; picking a district closes it over the map.
-    if (button.classList.contains("world-node")) openFolds.delete("picker");
     render();
+    // On the phone's map the chosen district is told below the list: bring it into view.
+    if (button.classList.contains("world-node")) $(".sheet-body .world-inspector")?.scrollIntoView({ block: "start" });
     return;
   }
   if (button.dataset.district) {
@@ -1339,11 +1377,9 @@ document.addEventListener("click", async (event) => {
   }
   if (button.dataset.ui) handleUi(button.dataset.ui);
 });
-/** The small menus over the map close like any menu on a phone: with a tap somewhere else, or with Escape. */
-const closeMenus = (keep) => [...document.querySelectorAll(".table-tools details[open]")].filter((menu) => !menu.contains(keep)).map((menu) => { menu.open = false; return menu; });
-document.addEventListener("pointerdown", (event) => { closeMenus(event.target); });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !dialog.open) closeMenus(null)[0]?.querySelector("summary").focus();
+  // Escape works like the phone's own back button: from an app to the home screen, from there to the map.
+  if (event.key === "Escape" && !dialog.open && state) $(":is(.is-phone, .is-watch) :is(.phone-back, .sheet-close)")?.click();
   if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-network-npc]")) {
     event.preventDefault();
     event.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));

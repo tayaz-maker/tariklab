@@ -15,7 +15,6 @@ const costs = {
   "boardworld-routine-finance.test.mjs": 120,
   "boardworld-underworld.test.mjs": 120,
   "boardworld-lw2-simulation.test.mjs": 50,
-  "duel-stress.test.mjs": 70,
   // Measured on main CI (2026-12-19). At the default 5 s two of these shared one shard, which then ran
   // past the 15-minute wait of the Cloudflare production build (scripts/release-wait.mjs).
   "fetret-motor.test.mjs": 300,

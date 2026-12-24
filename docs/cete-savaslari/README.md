@@ -1,6 +1,6 @@
 # Çete Savaşları
 
-İstanbul by night, 1980s to today, seen from the air; below it the hand of a boss: black metal cards. A crew, work, corners,
+İstanbul by night, 1980s to today, seen from the air; below it the hand of a boss: black cards. A crew, work, corners,
 districts, police and rivals on a real clock. Turkish, English and Polish. 18+ and fictional.
 
 ## Files
@@ -10,9 +10,17 @@ districts, police and rivals on a real clock. Turkish, English and Polish. 18+ a
 | Rules, prices, jobs, events | `src/game/` (`store.ts` is the state, `data.ts` the content, `formulas.ts` the numbers) |
 | Texts in English and Polish | `cete-en-*.ts`, `cete-pl*.ts`; words for Polish names in [PL_TERMINOLOGY.md](PL_TERMINOLOGY.md) |
 | Screens | `src/components/game/`; everything hangs under `.cete-gece` / `.cete-dunya` in `cete.css` |
+| The telephone | `telefon/`: ten apps (`uygulamalar.ts` lists them), opened with `?tel=<id>`. Bank, market, shop, cars, property, betting, contacts, messages, map, ledger |
+| The watch | `saat/`, reads `src/game/saat-olcum.ts`: pulse, blood pressure, oxygen, stress, tiredness, drink, smoke. It only measures; no rule reads it and nothing is saved |
 | The city | `sahne/` (camera, sky, light), `sehir/` (atlas; it is painted in a worker, leaf by leaf) |
 | Map data | `src/game/sehir-veri.ts`, simplified from OpenStreetMap by `scripts/cete/sehir-bake.py` (ODbL 1.0) |
 | Portraits, items, signs | `cizim/`, drawn in code; typefaces cut by `scripts/cete/yazi.py` |
+
+## Look
+
+Black without a hue (`--kara-*`, `--celik`, `--masa`, `--metal`), one colour that burns (the player's own, `--benim`), and four
+sizes of letters (`--y1` to `--y4`). A screen changes the scale at the top of `cete.css`, never a single word.
+`scripts/cete-look.test.mjs` holds all of it, the map included.
 
 ## Saves
 
@@ -25,4 +33,6 @@ needs no account.
 ```bash
 node --experimental-strip-types --import ./scripts/ts-alias.mjs --test src/game/*.test.ts
 node --experimental-strip-types --import ./scripts/ts-alias.mjs scripts/cete-quality-browser.mjs   # Chromium, built site
+CETE_BASE=http://127.0.0.1:8080 node --experimental-strip-types --import ./scripts/ts-alias.mjs scripts/cete-telefon-browser.mjs   # dev server
+node --test scripts/cete-look.test.mjs
 ```

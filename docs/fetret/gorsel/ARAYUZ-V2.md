@@ -28,9 +28,10 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 | `senaryo.json` | Başlangıç akışının verisi: senaryo adları, imalı cümleleri ve açıklamaları, zorluk adları, şehzade başına zorluk ve özet (Fable doldurur; şema §10) |
 | `olay.js` | Olay (karar) penceresi ve oyun sonu görünümü |
 | `ipucu.js` | İpucu sistemi (üzerine gelme, tık, basılı tutma, klavye odağı; telefonda alt sayfa) |
-| `sekme.js` | On sekme, telefonda beş düğmeli alt gezinti ve "Daha fazla" listesi; Divan (karar kartları, §11), Hedefler, Günlük panelleri |
+| `sekme.js` | Beş bölüm (`BOLUMLER`), on panel (`SEKMELER`): masaüstünde ray, telefonda alt gezinti, bölümün içinde alt sekmeler (K-149); "Nasıl kazanırsın" kutusu, Hedefler ve süzgeçli Günlük |
+| `rehber.js` | İlk adımlar rehberi: harita ile kardeş şeridi arasında bir satır; adımlar oyuncunun gerçek işiyle ilerler (K-150) |
 | `cekmece.js` | Sağ panel / alt çekmece (kapalı, yarım, tam; tutamakla sürükleme) |
-| `harita-bolmesi.js` | Harita alanı: parşömen harita (v3 atlasının tuval çizicisi; `?harita=v3` ile SVG, `?harita=v2` ile eski v2 haritası), kip ve yakınlık düğmeleri (kipler tek satır, dar bölmede yatay kaydırılır), il ve saray ipuçları (il seçilince ipucu sabit açılır), dar ekranda iki payitaht ve oyuncunun yöresine açılış. Haritanın HTML katmanları (Güçler listesi, "Sınırlar yaklaşıktır" notu, il kartı) v2'de en az 12 px yazı ve 44 px dokunma hedefiyle çizilir (v2.css) |
+| `harita-bolmesi.js` | Harita alanı: parşömen harita (v3 atlasının tuval çizicisi; `?harita=v3` ile SVG, `?harita=v2` ile eski v2 haritası), kip düğmesi (açılan listede her kipin açıklaması, K-152) ve yakınlık düğmeleri, il ve saray ipuçları (il seçilince ipucu sabit açılır), dar ekranda iki payitaht ve oyuncunun yöresine açılış. Haritanın HTML katmanları (Güçler listesi, "Sınırlar yaklaşıktır" notu, il kartı) v2'de en az 12 px yazı ve 44 px dokunma hedefiyle çizilir (v2.css) |
 | `portre.js` | Portre resmi ve çerçevesi (renk + desen şeridi + sancak yedeği) |
 | `metin.js` | Sözlük köprüsü (sürüm 3): `m(anahtar)` oyunun tek sözlüğünden (`dil/tr|en|pl.json`, `v2.` önekli anahtarlar) okur; `eylemKarti(tip)` Divan karar kartının adı, imalı cümlesi ve etki satırı (§11); yerel biçimli sayı ve büyük/küçük harf. Metin içermez (§12) |
 | `dom.js` | Küçük DOM ve sayı yardımcıları |
@@ -90,6 +91,7 @@ Yığına özgü modüller yalnız motor `gunuIlerlet` verdiğinde yüklenir; bu
 | `oynatDuraklat()`, `hizAyarla(h)`, `saatKare(dtMs, {pencereAcik})` | saat | `false`, `null`, `null` | saat çekirdeği; açık pencere saati "oyuncu" nedeniyle durdurur |
 | `ilerle()` | bir adım | bir mevsim (`turuBitir`) | bir gün (`adimAt`) |
 | `eylemler()` | `[{tip, ad, kararAd, soz, sinif, divanGucu, metin, akce, bekleme{n, birim} \| null}]`; `kararAd` ve `soz` `veri.karar[tip]`'ten (yoksa `null`); `akce` motorun `eylemBedeli`'nden (bedelsizse `null`) | `divanGucu: null`; `bekleme` yalnız salmada (`SALMA_ARASI` mevsim) | `divanGucu` motordan; `bekleme` karar verisinden (`beklemeGun`, gün) |
+| `zaferYolu()`, `oneriler()`, `ilEngeli(id)`, `ilIsleri(id)` | Divan, Hedefler, il kartı (K-150, K-151) | | |
 | `sekmeSayaclari()`, `hedefler()`, `gunluk({sinir})`, `oyunSonu()`, `dil()` | paneller | | |
 | `haritaGirdisi()` | `{durum, veri, hedefler{il: "intikal" \| "sefer"}, tehdit{il: düzey}, acilisIli, sehzadeler[{id, ad, renk, hayatta}]}`; oyun yoksa `null`. `durum` ve `veri` motorun kendisidir, kabuk içlerini okumaz, olduğu gibi harita modülüne verir (harita motorun yapılarını okuyan bir görünüm modülüdür) | | |
 | `ilBilgisi(id)`, `ulkeBilgisi(id)` | il: `{ad, sahipAd, asi, asiAd, gelir, insan, kale, huzursuzluk, yikim, bey{ad, sadakat} \| null, ordular[{ad, asker}], kusatanAd}`; saray: `{ad, tarafAd, sadakat, ahit, konuklar[]}`; bilinmeyen id `null` | | |

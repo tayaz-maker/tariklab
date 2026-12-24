@@ -57,6 +57,11 @@ const GAMES = {
     // The card stands on the picture of the estate. A machine without a graphics card opens the 2D plan first,
     // so the test plays as somebody who has asked for the 3D estate.
     prefs: ["tariklab.apartman.map", JSON.stringify({ mode: "3d", anyway: true })],
+    // Which neighbours have a matter, and so where their faces hang over the picture, is drawn by lot. In some
+    // draws they leave no room for a card, which then rightly stays away. The check wants one that has room.
+    lot: 1,
+    // Lines are long and short, and the layer itself keeps asking until one fits; so does the check.
+    looks: 8,
     screens: ".sekmeler button",
     start: async (page) => {
       await tap(page, "#menu-new");
@@ -158,6 +163,7 @@ let browser, page;
 const open = async (game, options) => {
   const context = await browser.newContext({ serviceWorkers: "block", ...options });
   if (game.prefs) await context.addInitScript(([key, value]) => localStorage.setItem(key, value), game.prefs);
+  if (game.lot) await context.addInitScript((lot) => { crypto.getRandomValues = (a) => a.fill(lot); }, game.lot);
   page = await context.newPage();
   page.setDefaultTimeout(15000);
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -207,7 +213,8 @@ try {
         await page.waitForTimeout(200);
         if (game.moving) await page.locator(game.moving).waitFor({ state: "detached", timeout: 4000 });
         count.screens++;
-        const box = await card(page);
+        let box = await card(page);
+        for (let look = 1; !box && look < (game.looks || 1); look++) box = await card(page);
         if (!box) continue;
         count.shown++;
         const label = `${slug}, ${where}, scrolled ${part}`;

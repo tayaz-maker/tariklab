@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { writeFileSync, readFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import {
   getActions,
   getEmergentView,
@@ -19,6 +19,7 @@ import {
 } from "./boardworld-emergent-scenarios.mjs";
 
 import { EMERGENT_FOCUSED_ID, selectedBoardworldCases } from "./boardworld-ci-cases.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 
 const selectedCases = selectedBoardworldCases("boardworld-emergent-acceptance.test.mjs");
 const selectedFocused = selectedCases.some(({ id }) => id === EMERGENT_FOCUSED_ID);
@@ -385,7 +386,7 @@ focusedTest("a real shared household survives warning periods, then forced lease
 });
 
 function historical(file) {
-  return importGame(readFileSync(new URL(`./fixtures/boardworld/${file}`, import.meta.url), "utf8"))
+  return importGame(fixtureText(file))
     .state;
 }
 function focusFamily(s, family) {

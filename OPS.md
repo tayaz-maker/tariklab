@@ -28,6 +28,18 @@ aynı kurulum bir kez yeniden başlatılır. Yayından sonra **Cloudflare produc
 `wrangler.json` kök ayardır, kurulum onu `.output/server/wrangler.json` içine katar. `keep_vars: true` panelde yazılı değişkenleri korur.
 `vercel.json` yalnız eski Vercel bağlantısının bu depoyu kurmasını engeller; o bağlantı Vercel'den kesilirse silinebilir.
 
+## Cloudflare dakikaları
+
+Sahibin bütün projeleri ayda 3.000 kurulum dakikasını paylaşır. Bir dala giden her gönderi yaklaşık iki dakika yer, canlı yayın da
+öyle. Dakikalar biterse site açık kalır, yalnız yeni yayınlar ay dönene kadar çıkmaz. Bunun için işler önce kendi bilgisayarında
+denenir, dala bitince tek seferde gönderilir. Kural `AGENTS.md` içinde.
+
+## Eski dallar
+
+GitHub'da **Actions → Eski dalları sil → Run workflow**. Yalnızca işi `main`'de ya da kapanmış PR'ında duran, bir gündür dokunulmamış
+dalları siler; `archive/` ve `assets/` dallarına, açık PR'lara ve başka yerde olmayan işlere dokunmaz (`scripts/old-branches.mjs`).
+Kendiliğinden hiç çalışmaz. Silinen bir dal, PR sayfasındaki **Restore branch** ile geri gelir.
+
 ## Gizli anahtarlar
 
 Hepsi Cloudflare panelinde durur, depoda yoktur, hiçbiri zorunlu değildir.

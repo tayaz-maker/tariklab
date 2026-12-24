@@ -1,11 +1,18 @@
+import {PHONE_APPS,WATCH_APPS} from '../public/games/tc-sim/js/navigation.js';
 // Exercise the actual responsive drawer and category disclosure, never DOM-click
 // hidden controls. Shared by TC's existing gameplay and visual acceptance suites.
+// What lives in the telephone or opens from the watch is reached the way a player does it: device first, then the app.
 export async function revealTcNavigation(page, view) {
+  for (const [device, apps, body] of [['telefon', PHONE_APPS, '.tel'], ['saat', WATCH_APPS, '.saat-ekrani']]) if (apps.includes(view)) {
+    if (await page.locator('.workspace').getAttribute('data-screen') !== device) {
+      await (await revealTcNavigation(page, device)).click();
+      await page.locator(`.workspace[data-screen="${device}"]`).waitFor();
+    }
+    return page.locator(`${body} [data-view="${view}"]`).last();
+  }
   const target = page.locator(`.side-nav [data-view="${view}"]`);
   const toggle = page.locator('.side-nav .nav-more');
   if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
-  const group = target.locator('xpath=ancestor::details[1]');
-  if (await group.count() && await group.getAttribute('open') === null) await group.locator('summary').click();
   return target;
 }
 /** Saves by hand through the visible menu, on phones after opening the drawer. */

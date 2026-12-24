@@ -200,6 +200,12 @@ export function haritaModuluYukle(sorgu = globalThis.location?.search ?? "") {
 
 /** Danışman eşikleri: hazinede bu kadar akçe birikmiş ve harcanacak iş varsa "boşta bekliyor" denir. */
 export const DANISMAN = Object.freeze({ akce: 40 });
+/** Rakip yaptığında sıradan sayılan haber türleri (siradanHaber). Fetih, kuşatma, savaş, ahit ve ölüm burada yoktur. */
+export const SIRADAN_HABERLER = new Set(["lutuf", "saf_degisimi", "divan", "asker", "intikal", "elci", "vergi", "imar", "siyaset", "atama", "ucretli", "ucretli_bitti", "kol", "hedef", "yipranma", "taraftar", "cagri", "tedbir", "etken_bitti", "ittifak", "siginma", "rehine", "rehine_dondu", "harac", "harac_kesildi", "talep_acildi", "talep_karsilandi", "talep_dustu"]);
+/** İl kartında emir verilememesinin nedenleri (ilEngeli); metinleri `harita.engel.<neden>`. */
+export const IL_ENGELLERI = Object.freeze(["karar", "tutsak", "rehine", "kusatma", "baskasi", "yolda", "kapali", "asker", "yurudu", "surgun", "kale", "bogaz", "uzak"]);
+/** Öneri listesinin boyu ve seferin önerilmesi için en az güç oranı (il kartındaki "üstünsün" eşiği). */
+export const ONERI = Object.freeze({ enCok: 3, seferOrani: 1.15, hedefOrani: 0.9 });
 
 /** Meşruiyet bu kadar (puan) değişince sarayda bir yüz tepki verir; altı sessiz geçer (mevsimlik küçük akış). */
 export const MESRUIYET_TEPKISI = 1;
@@ -601,7 +607,19 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
   const dokumCevir = (d) => (d && Array.isArray(d.kalemler) ? { ...d, kalemler: d.kalemler.map(kalemCevir) } : d);
 
   function haberGorunumu(g) {
-    return { zaman: zamanYaz(g.zaman ?? null), gun: g.g ?? null, tip: g.tip ?? null, metin: hamIletiCevir(g.m, g.metin ?? "", { zaman: zamanYaz }), etiket: g.etiket ?? null, kim: g.kim ?? null, il: g.veri?.bolge ?? g.veri?.rapor?.bolge ?? null, rapor: raporKimligi(g) };
+    return { zaman: zamanYaz(g.zaman ?? null), gun: g.g ?? null, tip: g.tip ?? null, metin: hamIletiCevir(g.m, g.metin ?? "", { zaman: zamanYaz }), etiket: g.etiket ?? null, kim: g.kim ?? null, il: g.veri?.bolge ?? g.veri?.rapor?.bolge ?? null, rapor: raporKimligi(g), siradan: siradanHaber(g) };
+  }
+
+  /**
+   * Rakibin oyuncuya dokunmayan gündelik işi mi (ihsan, elçi, asker yazma, imar…)? Böyle haber balon olmaz, Günlük'ün
+   * "Önemli" süzgecinde görünmez; "Hepsi"nde durur. Oyuncunun işi, oyuncuya yönelen iş ve oyuncunun ilindeki iş hep önemlidir.
+   */
+  function siradanHaber(g) {
+    const p = durum.oyuncu;
+    if (!SIRADAN_HABERLER.has(g.tip) || !p) return false;
+    if (g.kim === p || g.hedef === p || g.veri?.eski === p || g.veri?.yeni === p) return false;
+    const il = g.veri?.bolge ?? null;
+    return !(il && durum.bolgeler[il]?.sahip === p);
   }
 
   /** Savaş raporu taşıyan günlük kaydının kimliği: gün, il ve saldıran (aynı gün aynı ile iki sefer olmaz). */
@@ -1168,9 +1186,10 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       if (!durum || durum.sonuc || durum.bekleyen.length) return [];
       const o = A.orduBilgisi();
       return A.eylemListesi()
-        .filter((e) => ["sefer", "intikal", "kolAyir", "kolTopla"].includes(e.tip) && e.ham.hedef === id)
+        // Hücumun hedefi yoktur: ordunun kuşattığı kaledir.
+        .filter((e) => (["sefer", "intikal", "kolAyir", "kolTopla"].includes(e.tip) && e.ham.hedef === id) || (e.tip === "hucum" && durum.kusatmalar?.[id]?.kim === durum.oyuncu))
         .map((e) => {
-          if (e.tip === "kolAyir" || e.tip === "kolTopla") return { tip: e.tip, ham: e.ham, metin: e.metin, gun: null, oran: null, kusatma: false, ahitBozar: null, yipranma: 0 };
+          if (e.tip === "hucum" || e.tip === "kolAyir" || e.tip === "kolTopla") return { tip: e.tip, ham: e.ham, metin: e.metin, gun: null, oran: null, kusatma: false, ahitBozar: null, yipranma: 0 };
           const t = e.tip === "sefer" ? o?.tahmin(id) : null;
           // Yarım emir: bölünmüş (küçük) ile sefer ya da yarım konaklık yürüyüş; aynı mevsimde bir emir daha verilebilir.
           const yarim = typeof motor.orduEmriPayi === "function" && motor.orduEmriPayi(durum, veri, durum.oyuncu, e.tip, id) < 1;
@@ -1367,7 +1386,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     sekmeSayaclari() {
       if (!durum) return {};
       const hazir = (ozet().tertipler ?? []).filter((t) => t.hazir).length;
-      return { divan: A.danisman().length || null, entrika: hazir || null, hedefler: A.hedefler().filter((h) => h.durum === "acik").length || null };
+      return { divan: A.danisman().length || null, entrika: hazir || null };
     },
 
     /**
@@ -1423,8 +1442,135 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
         etiket: h.etiket ?? null,
         durum: h.durum,
         ilerleme: h.ilerleme ?? null,
+        etkin: Boolean(h.etkin),
+        suresiGecti: Boolean(h.suresiGecti),
+        // Hedefin adıyla istediği, henüz elde olmayan iller (haritada göstermek için).
+        iller: h.durum === "tamam" ? [] : (veri.hedef?.[h.id]?.kosul?.sahip ?? []).filter((b) => durum.bolgeler[b]?.sahip !== durum.oyuncu),
         odulSatirlari: satirlar(h.odul),
       })));
+    },
+
+    /**
+     * Oyunun iki zafer yolu ve iki yenilgisi, bugünkü hâliyle (kural motordadır: kardes.js sonucKontrol, oyunsonu.js):
+     * - `kardesler`: tek kardeş kalınca oyun biter; hâlâ yaşayanlar listelenir.
+     * - `ana`: şehzadenin ana hedefi; `satirlar` koşulun her kalemini bugünkü sayısıyla verir. Koşul `gereken` mevsim
+     *   üst üste tutunca zafer olur.
+     * - `cokus`: meşruiyet ortalaması `esik`in altında `sinir` mevsim kalırsa yenilgi.
+     */
+    zaferYolu() {
+      if (!durum || typeof motor.anaHedefDurumu !== "function") return null;
+      const p = durum.oyuncu;
+      const s = durum.sehzadeler[p];
+      if (!s) return null;
+      const a = motor.anaHedefDurumu(durum, veri, p);
+      const kosul = veri.sehzade[p].anaHedef.kosul;
+      const benim = motor.bolgeleri(durum, p);
+      const kalemler = [];
+      for (const b of kosul.sahip ?? []) kalemler.push({ tur: "il", ad: ilAdi(b), tamam: benim.includes(b) });
+      if (kosul.sahipSayisi?.enAz) kalemler.push({ tur: "sayi", n: benim.length, gereken: kosul.sahipSayisi.enAz, tamam: benim.length >= kosul.sahipSayisi.enAz });
+      const mes = Object.entries(kosul.mesruiyetEnAz ?? {});
+      if (mes.length) {
+        const tutan = mes.filter(([k, n]) => s.mesruiyet[k] >= n).length;
+        kalemler.push({ tur: "mesruiyet", n: tutan, gereken: mes.length, esik: Math.max(...mes.map(([, n]) => n)), tamam: tutan === mes.length });
+      }
+      const t = tarihBilgisi();
+      return {
+        // Alternatif tarihte Mustafa diye çıkan biri il tutuyorsa son kardeş gitse de taht davası sürer.
+        iddiaci: Boolean(motor.iddiaciSuruyor?.(durum)),
+        kardesler: veri.sehzadeSirasi.filter((q) => q !== p).map((q) => ({ id: q, ad: ad(q), hayatta: durum.sehzadeler[q].hayatta })),
+        ana: { ad: a.ad, ilerleme: a.ilerleme, mevsim: a.mevsim, gereken: a.gerekenMevsim, satirlar: kalemler },
+        cokus: { ...a.cokus, ortalama: Math.round(Object.values(s.mesruiyet).reduce((x, n) => x + n, 0) / Object.keys(s.mesruiyet).length) },
+        kalanGun: t?.kalanGun ?? null,
+      };
+    },
+
+    /**
+     * "Şimdi ne yapabilirsin": bugün verilebilecek işlerden en çok üçü, önem sırasıyla. Oyuncunun zaten gördüğü
+     * sayılardan seçilir (motorun sefer tahmini, boş makam, hazine); yeni kural ya da gizli bilgi yoktur. Yer kaldıysa
+     * sonuncusu zamanı akıtmaktır. Dönen: [{ tur, ... , eylem?, il?, sekme? }].
+     */
+    oneriler() {
+      if (!durum || durum.sonuc || durum.bekleyen.length) return [];
+      return (onbellek.oneriler ??= (() => {
+        const p = durum.oyuncu;
+        const s = durum.sehzadeler[p];
+        const l = [];
+        if (!s?.hayatta) return l;
+        const isler = A.eylemListesi();
+        const tek = (tip) => isler.find((e) => e.tip === tip) ?? null;
+        const o = A.orduBilgisi();
+        if (s.durum === "tutsak") {
+          const k = tek("kacis");
+          if (k) l.push({ tur: "kacis", eylem: k });
+        }
+        const benim = Object.entries(durum.kusatmalar ?? {}).find(([, k]) => k.kim === p)?.[0] ?? null;
+        if (benim) l.push({ tur: "kusatma", il: benim, ilAd: ilAdi(benim), yuzde: A.ilBilgisi(benim).kusatmaYuzde ?? 0 });
+        const taraftar = tek("taraftar");
+        if (taraftar) l.push({ tur: "taraftar", eylem: taraftar });
+        // Sefer: önce kuşatılan kendi ili, sonra açık bir hedefin istediği il, sonra en rahat alınacak il (kimseyi düşman
+        // etmeyen önce, sonra geliri çok olan). Kendi kuşatması sürerken başka sefer önerilmez: ordu kalkınca kuşatma da kalkar.
+        const hedefler = A.hedefler().filter((h) => h.durum === "acik" && !h.suresiGecti).sort((a, b) => Number(b.etkin) - Number(a.etkin));
+        const isteyen = (il) => hedefler.find((h) => h.iller.includes(il)) ?? null;
+        const seferler = isler
+          .filter((e) => e.tip === "sefer" && !o.ahitBozar(e.ham.hedef))
+          .map((e) => ({ il: e.ham.hedef, ilAd: ilAdi(e.ham.hedef), t: o.tahmin(e.ham.hedef), sahip: durum.bolgeler[e.ham.hedef].sahip, gelir: veri.bolge[e.ham.hedef].gelir, benim: durum.bolgeler[e.ham.hedef].sahip === p }))
+          .filter((x) => x.t);
+        const secilen =
+          seferler.find((x) => x.benim && x.t.oran >= ONERI.hedefOrani) ??
+          seferler.filter((x) => !benim && isteyen(x.il) && x.t.oran >= ONERI.hedefOrani).sort((a, b) => b.t.oran - a.t.oran)[0] ??
+          seferler.filter((x) => !benim && x.t.oran >= ONERI.seferOrani).sort((a, b) => Number(Boolean(durum.sehzadeler[a.sahip])) - Number(Boolean(durum.sehzadeler[b.sahip])) || b.gelir - a.gelir || b.t.oran - a.t.oran)[0] ??
+          null;
+        if (secilen) l.push({ tur: secilen.benim ? "kurtar" : "sefer", il: secilen.il, ilAd: secilen.ilAd, oran: secilen.t.oran, kusatma: secilen.t.kusatma, gun: o.gun("sefer", secilen.il), sahipAd: durum.sehzadeler[secilen.sahip] ? ad(secilen.sahip) : null, hedefAd: isteyen(secilen.il)?.ad ?? null });
+        const asker = tek("asker");
+        if (asker && o.askerKotasi) l.push({ tur: "asker", eylem: asker, n: o.askerKotasi });
+        const bos = A.makamlar().filter((mk) => !mk.sahip && isler.some((e) => e.tip === "ata" && e.ham.makam === mk.id && e.ham.aktor));
+        if (bos.length) l.push({ tur: "makam", ad: bos[0].ad, n: bos.length, sekme: "saray" });
+        const vergi = tek("vergi");
+        if (vergi && s.akce < 8) l.push({ tur: "vergi", eylem: vergi });
+        const u = A.ustCubuk().divan;
+        const divan = tek("divan");
+        if (divan && u.ep >= u.epToplam && s.mesruiyet.halk < 60) l.push({ tur: "divan", eylem: divan });
+        const sonuc = l.slice(0, ONERI.enCok);
+        if (sonuc.length < ONERI.enCok) {
+          const y = s.yuruyus ? { ilAd: ilAdi(s.yuruyus.hedef), gun: Math.max(0, s.yuruyus.varis - durum.gun) } : null;
+          sonuc.push(y ? { tur: "bekleYuruyus", ...y } : { tur: "bekle" });
+        }
+        return sonuc;
+      })());
+    },
+
+    /** Oyuncunun bir ilinde bugün verilebilecek imar işleri (il kartı için). */
+    ilIsleri(id) {
+      if (!durum || durum.sonuc || durum.bekleyen.length) return [];
+      return A.eylemListesi().filter((e) => e.tip === "imar" && e.ham.bolge === id);
+    },
+
+    /**
+     * Bir ile neden ordu emri verilemiyor (il kartı için): IL_ENGELLERI'ndeki nedenlerden biri ya da null (emir verilebiliyor,
+     * il oyuncunun ya da oyun bitti). Sıra motorun koşullarını izler (eylemler.js, savas.js seferHedefleri). `ad`: yolda,
+     * kapali ve kale'de ilin, baskasi'nda kuşatanın adı; `n`: asker'de en az bölük.
+     */
+    ilEngeli(id) {
+      if (!durum || durum.sonuc || !durum.bolgeler[id]) return null;
+      const s = durum.sehzadeler[durum.oyuncu];
+      if (!s?.hayatta) return null;
+      if (durum.bekleyen.length) return { neden: "karar" };
+      if (A.ilEmirleri(id).some((e) => e.tip === "sefer" || e.tip === "intikal") || durum.bolgeler[id].sahip === durum.oyuncu) return null;
+      if (s.durum === "tutsak") return { neden: "tutsak" };
+      if (s.emanet) return { neden: "rehine" };
+      const kusatma = durum.kusatmalar?.[id];
+      if (kusatma) return kusatma.kim === durum.oyuncu ? { neden: "kusatma" } : { neden: "baskasi", ad: ad(kusatma.kim) };
+      if (s.yuruyus) return { neden: "yolda", ad: ilAdi(s.yuruyus.hedef) };
+      const ice = typeof motor.icerde === "function" ? motor.icerde(durum, durum.oyuncu) : null;
+      if (ice) return { neden: "kapali", ad: ilAdi(ice) };
+      const enAz = motor.EN_AZ_SEFER_ASKERI ?? 0;
+      if (s.asker < enAz) return { neden: "asker", n: enAz };
+      if (!A.ustCubuk().divan.orduHakki) return { neden: "yurudu" };
+      if (s.durum === "surgun") return { neden: "surgun" };
+      const kale = typeof motor.kaleArdinda === "function" ? motor.kaleArdinda(durum, veri, id) : null;
+      if (kale) return { neden: "kale", ad: ilAdi(kale) };
+      // Ordunun yanı başında ama arada boğaz var ve geçiş kapalı.
+      return { neden: (veri.komsu?.[s.konum] ?? []).some((k) => k.id === id && k.bogaz) ? "bogaz" : "uzak" };
     },
 
     /** Görünür günlük, yeniden eskiye. */

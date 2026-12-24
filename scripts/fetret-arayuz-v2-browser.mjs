@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
+import { kipSec, paneleGit } from "./fetret-sekme-yardimci.mjs";
 import { createStaticGameServer } from "./static-game-server.mjs";
 
 const arg = (ad, varsayilan) => {
@@ -50,6 +51,8 @@ const pencereAcik = (sayfa) => sayfa.locator('[data-is="olay-penceresi"]').isVis
  * 3, öbürleri için 4,5. Logonun rengi altın geçişinin en koyu ucudur.
  */
 async function kapakYaziKontrasti(sayfa) {
+  // Kapalı duran gelişmiş ayarlar da okunur olmalı: ölçmeden önce açılır.
+  await sayfa.evaluate(() => document.querySelector('[data-is="gelismis-ayarlar"]')?.setAttribute("open", ""));
   await sayfa.evaluate(() => document.fonts.ready);
   const yazilar = await sayfa.evaluate(() => {
     const kok = document.querySelector('[data-is="secim"]');
@@ -150,6 +153,8 @@ try {
   {
     const { baglam, sayfa, hatalar } = await oyunAc("sehzade=mehmed&mod=esnek&tohum=klavye");
     const odak = () => sayfa.evaluate(() => ({ is: document.activeElement?.dataset.is ?? null, klavye: document.activeElement?.matches(":focus-visible"), ipucu: document.querySelectorAll(".v2-ipucu").length }));
+    // Farenin sanal imleci sol üstte, kimliğin üstünde başlar: yeni Chromium pencere kapanınca oraya "üzerine gelme" yollar.
+    await sayfa.mouse.move(1160, 100); // panelin başlık resmi: ipucusu yoktur
     for (let i = 0; i < 8 && (await pencereAcik(sayfa)); i++) {
       await sayfa.locator('[data-is="olay-penceresi"] .v2-secenek:not([disabled])').first().focus();
       await sayfa.keyboard.press("Enter");
@@ -284,31 +289,20 @@ try {
         return el ? { gizli: el.hidden, metin: el.textContent, ornek: Boolean(el.querySelector(".ht-lejant-bos")) } : null;
       });
       assert.ok(lejant && !lejant.gizli && lejant.ornek && lejant.metin.includes(String(sahipsiz)), `${ad}: Güçler listesinde "Sahipsiz" satırı il sayısıyla durur (${JSON.stringify(lejant)}, beklenen ${sahipsiz})`);
-      await sayfa.locator('.v2-harita-kip[data-mod="gelir"]').click();
+      await kipSec(sayfa, "gelir");
       await sayfa.waitForFunction(() => document.querySelector(".harita-tuval").__sahne().mod === "gelir");
       const g = await sahne();
       const iller = new Set(g.isaretler.filter((i) => i.il).map((i) => i.il));
       assert.ok(g.sinirlar.some((x) => (x.bant[0] && iller.has(x.a)) || (x.bant[1] && iller.has(x.b))), `${ad}: Gelir kipinde il sınırlarında sahibin renk bandı kalır`);
-      await sayfa.locator('.v2-harita-kip[data-mod="sadakat"]').click();
+      await kipSec(sayfa, "sadakat");
       await sayfa.waitForFunction(() => document.querySelector(".harita-tuval").__sahne().mod === "sadakat");
       assert.ok((await sahne()).sinirlar.every((x) => !x.bant[0] && !x.bant[1]), `${ad}: öteki ısı kiplerinde sahip bandı yoktur`);
-      await sayfa.locator('.v2-harita-kip[data-mod="siyasi"]').click();
+      await kipSec(sayfa, "siyasi");
       await sayfa.waitForFunction(() => document.querySelector(".harita-tuval").__sahne().mod === "siyasi");
       if (gorunum.width < 900) await sayfa.evaluate(() => document.querySelector(".h3-gucler").removeAttribute("open"));
     }
     const sekme = async (id) => {
-      // Oyuncunun yolu: masaüstünde yan sekme; telefonda alt gezinti, orada yoksa "Daha fazla" listesi.
-      // Telefonda açık panelin düğmesine yeniden basmak çekmeceyi kapatır: panel zaten açıksa dokunulmaz.
-      const acik = await sayfa.evaluate((id) => document.querySelector('[data-is="panel-govde"]').dataset.panel === id && (!document.querySelector('[data-is="alt-gezinti"]').getClientRects().length || document.querySelector('[data-is="panel"]').dataset.cekmece !== "kapali"), id);
-      if (!acik) {
-        if (!(await sayfa.locator('[data-is="alt-gezinti"]').isVisible())) await sayfa.locator(`.v2-sekme[data-sekme="${id}"]`).click();
-        else if (await sayfa.locator(`.v2-alt-dugme[data-sekme="${id}"]`).count()) await sayfa.locator(`.v2-alt-dugme[data-sekme="${id}"]`).click();
-        else {
-          if (!(await sayfa.locator(`.v2-daha-dugme[data-sekme="${id}"]`).isVisible().catch(() => false))) await sayfa.locator('.v2-alt-dugme[data-sekme="daha"]').click();
-          await sayfa.locator(`.v2-daha-dugme[data-sekme="${id}"]`).click();
-        }
-      }
-      await sayfa.waitForFunction((id) => document.querySelector('[data-is="panel-govde"]').dataset.panel === id && (!document.querySelector('[data-is="alt-gezinti"]').getClientRects().length || document.querySelector('[data-is="panel"]').dataset.cekmece !== "kapali"), id, { timeout: 5000 });
+      await paneleGit(sayfa, id);
       await sayfa.waitForTimeout(350);
     };
     // Bekleyen karar varken işler kapalıdır: panel bunu söyler ve "Kararı aç" düğmesi pencereyi açar.
@@ -784,7 +778,7 @@ try {
     await baglam.close();
   }
 
-  // İlk oyun (seçim ekranından): açılış kararları bitince karşılama balonu bir kez çıkar, dokununca Nasıl oynanır açılır.
+  // İlk oyun (seçim ekranından): açılış kararları bitince ilk adımlar rehberi açılır ve oyuncunun kendi işiyle ilerler.
   // İl kutusu haber balonlarının üstündedir. Koltuğu varis devraldıysa il kartı sahibi varisin adıyla yazar.
   {
     const baglam = await tarayici.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
@@ -796,16 +790,44 @@ try {
     await sayfa.locator('[data-is="sec-mehmed"]').click();
     await sayfa.locator('[data-is="basla"]').click();
     await sayfa.waitForSelector('[data-is="harita"][data-hazir]', { timeout: 30000 });
-    assert.equal(await sayfa.locator(".v2-bildirim-yer").filter({ hasText: "▷" }).count(), 0, "karşılama, açılış kararı beklerken çıkmaz");
+    assert.equal(await sayfa.locator('[data-is="rehber"]').isVisible(), false, "rehber, açılış kararı beklerken çıkmaz");
     await kararlariVer(sayfa);
-    const karsilama = sayfa.locator(".v2-bildirim-yer").filter({ hasText: "▷" });
-    await karsilama.waitFor({ timeout: 15000 });
-    assert.equal(await sayfa.evaluate(() => localStorage.getItem("tariklab.fetret.v2.karsilama")), "1");
+    const rehber = sayfa.locator('[data-is="rehber"]');
+    await rehber.waitFor({ timeout: 15000 });
+    const adim = () => rehber.getAttribute("data-adim");
+    assert.equal(await adim(), "il");
+    // Balonlar rehberin satırını örtmez.
+    await sayfa.evaluate(() => window.__fetretV2.bildir("sınama"));
+    await sayfa.waitForTimeout(200);
+    const [balonAlt, rehberUst] = await sayfa.evaluate(() => [Math.max(...[...document.querySelectorAll(".v2-bildirim")].map((x) => x.getBoundingClientRect().bottom)), document.querySelector('[data-is="rehber"]').getBoundingClientRect().top]);
+    assert.ok(balonAlt <= rehberUst, `balon rehberi örtüyor (${balonAlt} > ${rehberUst})`);
+    // "Göster" ili açar: adım ilerler, kartta sefer düğmesi vardır; sefer emri verilince sıradaki adım gelir.
+    await sayfa.locator('[data-is="rehber-goster"]').click();
+    await sayfa.waitForFunction(() => document.querySelector('[data-is="rehber"]').dataset.adim === "sefer", null, { timeout: 5000 });
+    await sayfa.locator('[data-is="harita-emir"][data-tip="sefer"]').first().click();
+    await sayfa.waitForFunction(() => document.querySelector('[data-is="rehber"]').dataset.adim === "is", null, { timeout: 5000 });
+    await sayfa.locator('[data-is="rehber-goster"]').click();
+    await sayfa.locator('[data-is="panel-govde"] .v2-is[data-is="eylem"]:has(.v2-is-bedel)').first().click();
+    await sayfa.waitForFunction(() => document.querySelector('[data-is="rehber"]').dataset.adim === "zaman", null, { timeout: 5000 });
+    // Hedefler'e önceden bakmak da sayılır; saat başlayınca rehber biter ve kapanınca bir daha çıkmaz.
+    await paneleGit(sayfa, "hedefler");
+    assert.equal(await sayfa.locator('[data-is="zafer-yolu"]').isVisible(), true, "Hedefler nasıl kazanılacağını söyler");
+    await sayfa.locator('[data-is="oynat"]').click();
+    await sayfa.waitForFunction(() => document.querySelector('[data-is="rehber"]').dataset.adim === "bitti", null, { timeout: 5000 });
+    assert.equal(await sayfa.evaluate(() => localStorage.getItem("tariklab.fetret.v2.rehber")), null);
+    await sayfa.evaluate(() => window.__fetretV2.A.saatDurumu().calisiyor && window.__fetretV2.A.oynatDuraklat());
+    await kararlariVer(sayfa);
+    await sayfa.locator('[data-is="rehber-kapat"]').click();
+    assert.equal(await rehber.isVisible(), false);
+    assert.equal(await sayfa.evaluate(() => localStorage.getItem("tariklab.fetret.v2.rehber")), "1");
     const [zIpucu, zBalon] = await sayfa.evaluate(() => [".v2-ipucu-katmani", ".v2-bildirimler"].map((sec) => Number(getComputedStyle(document.querySelector(sec)).zIndex)));
     assert.ok(zIpucu > zBalon, `il kutusu katmanı balonların üstünde (${zIpucu} > ${zBalon})`);
-    await karsilama.click();
-    await sayfa.locator(".v2-nasil").waitFor({ timeout: 5000 });
-    await sayfa.keyboard.press("Escape");
+    // "Nasıl oynanır" penceresi rehberi yeniden açar.
+    await sayfa.locator('[data-is="menu"]').click();
+    await sayfa.locator('[data-menu="nasil"]').click();
+    await sayfa.locator('[data-is="rehber-ac"]').click();
+    assert.equal(await rehber.isVisible(), true, "rehber yeniden açılır");
+    await sayfa.locator('[data-is="rehber-gec"]').click();
     // Varis: koltuğu oğul devraldı; il kartı "Sahip" satırında babanın adını yazmaz.
     await sayfa.evaluate(() => {
       const { A } = window.__fetretV2;
@@ -826,8 +848,8 @@ try {
         return [r.x + r.width / 2, r.y + r.height / 2];
       });
       await sayfa.mouse.click(edirne[0], edirne[1]);
-      await sayfa.waitForFunction(() => document.querySelector(".h3-il-kart")?.innerText.trim(), null, { timeout: 3000 }).catch(() => {});
-      kart = await sayfa.locator(".h3-il-kart").innerText().catch(() => "");
+      await sayfa.waitForFunction(() => document.querySelector(".h3-il-kart")?.textContent.trim(), null, { timeout: 3000 }).catch(() => {});
+      kart = await sayfa.locator(".h3-il-kart").evaluate((el) => [el.querySelector("strong"), ...el.querySelectorAll("dd")].map((x) => x?.textContent ?? "").join("\n")).catch(() => "");
     }
     const ustte = await sayfa.evaluate(() => {
       const r = document.querySelector('.harita-tuval .ht-capa[data-il="edirne"]').getBoundingClientRect();
@@ -838,13 +860,13 @@ try {
     assert.deepEqual(hatalar, [], "ilk oyun: sayfa hatası olmamalı");
     await baglam.close();
   }
-  // Adresten hızlı başlatılan oyunda karşılama balonu çıkmaz.
+  // Adresten hızlı başlatılan oyunda rehber çıkmaz.
   {
-    const { baglam, sayfa } = await oyunAc("sehzade=isa&mod=tarihi&tohum=karsilamasiz");
+    const { baglam, sayfa } = await oyunAc("sehzade=isa&mod=tarihi&tohum=rehbersiz");
     await kararlariVer(sayfa);
     await sayfa.waitForTimeout(2500);
-    assert.equal(await sayfa.locator(".v2-bildirim-yer").filter({ hasText: "▷" }).count(), 0, "hızlı başlatmada karşılama yok");
-    assert.equal(await sayfa.evaluate(() => localStorage.getItem("tariklab.fetret.v2.karsilama")), null);
+    assert.equal(await sayfa.locator('[data-is="rehber"]').isVisible(), false, "hızlı başlatmada rehber yok");
+    assert.equal(await sayfa.evaluate(() => localStorage.getItem("tariklab.fetret.v2.rehber")), null);
     await baglam.close();
   }
   console.log("FETRET arayüz v2 tarayıcı testi geçti.");

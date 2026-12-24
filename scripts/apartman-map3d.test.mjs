@@ -24,6 +24,7 @@ import {
 import { RESIDENTS, SYSTEMS } from "../public/games/next-wave/apartman-data.js";
 
 const app = readFileSync(new URL("../public/games/apartman/app.js", import.meta.url), "utf8");
+const map = readFileSync(new URL("../public/games/apartman/map3d.js", import.meta.url), "utf8");
 const css = readFileSync(new URL("../public/games/apartman/style.css", import.meta.url), "utf8");
 
 const memoryStorage = (initial = {}) => {
@@ -148,7 +149,10 @@ test("the desk mounts one persistent map into its slot and keeps the 2D plan as 
   assert.match(app, /<div data-map-slot><\/div>/);
   assert.match(app, /estateMap \|\|= createEstateMap\(/, "the map is created once, not per redraw");
   assert.match(app, /slot\.replaceWith\(estateMap\.el\)/);
-  assert.match(app, /plan: \(current\) => courtyardSvg\(current\.building\.parts\)/);
+  assert.match(app, /import \{ createPlan \} from "\.\/plan2d\.js";/);
+  assert.match(app, /plan: \(hooks\) => createPlan\(\{ \.\.\.hooks, L, baslik, adlar: E\.SISTEM \}\)/);
+  assert.match(map, /if \(!is3d\) drawPlan\(\);/, "without WebGL, or by choice, the 2D plan is drawn");
+  assert.match(map, /if \(!planView\) \{/, "the plan is made once, not per redraw");
   assert.match(app, /mapSession\.act\(`focus:\$\{id\}`\)/, "map pins focus the issue through the game's own action");
   assert.match(css, /\.estate-canvas \{[^}]*touch-action: none/);
 });

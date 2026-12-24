@@ -215,14 +215,15 @@ test("wealth controls route through real domain state, persist, and stale clicks
   assert.match(ui.root.innerHTML, /Net servet/);
   assert.doesNotMatch(ui.root.innerHTML, /data-credit=|data-repay-credit=|data-exchange-buy=|data-wealth-action="invest-/);
   ui.click(ui.find("view", "banks"));
-  assert.match(ui.root.innerHTML, /<h2>Yatırımlar<\/h2>/);
+  assert.match(ui.root.innerHTML, /<summary>.*<span>Yatırımlar<\/span>/);
+  assert.match(ui.root.innerHTML, /data-wealth-action="invest-buy"/);
   ui.click(ui.find("view", "finance"));
   const subscription = ui.find("wealthAction", "subscription");
   ui.click(subscription);
   assert.equal(ui.saved().wealth.subscriptions.length, 1);
   const before = ui.saved().finances.balance;
   ui.click(ui.find("view", "market"));
-  ui.click(ui.find("view", "emlak"));
+  ui.click(ui.find("view", "esya"));
   const durable = ui.find("wealthAction", "durable");
   ui.click(durable);
   assert.equal(ui.saved().wealth.durables.length, 1);

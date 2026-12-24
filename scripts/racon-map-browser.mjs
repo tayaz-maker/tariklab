@@ -7,6 +7,7 @@ import { resolve, extname, sep } from "node:path";
 import { chromium } from "playwright";
 import { loadGame } from "./racon-harness.mjs";
 import { checkedOutputPath } from "./browser-guard.mjs";
+import { walker } from "./racon-nav.mjs";
 const args = process.argv.slice(2),
   arg = (key, fallback) => (args.includes(key) ? args[args.indexOf(key) + 1] : fallback);
 const root = resolve(arg("--serve", "public")),
@@ -63,11 +64,8 @@ const go = async () => {
 // Only the map's own surface counts: the page also carries small decorative canvases.
 const PLAIN = ".rm-gpu canvas",
   LIVING = "canvas.mh-tuval";
-const nav = async (id) => {
-  const b = page.locator(`[data-act="nav"][data-id="${id}"]`).first();
-  if (!(await b.isVisible())) await page.locator('[data-act="navdetay"]').click();
-  await b.click();
-};
+// these checks are about the big map on the table; the phone has the plain one
+const nav = (id) => walker(page)(id, { big: id === "harita" });
 /** How the player wants to see the block; the game itself decides when nothing is stored. */
 const view = (kip) => [
   (kip) => {
@@ -193,7 +191,7 @@ try {
       await page.setViewportSize({ width: 720, height: 390 });
       await layout(scenario, "landscape");
       await page.setViewportSize({ width, height: width === 1440 ? 960 : 844 });
-      await nav("kasa");
+      await nav("siralama");
       assert.equal(await page.locator(PLAIN).count(), 0, "screen exit cleans up");
       await nav("harita");
       if (mode === "pixi") {
@@ -376,7 +374,7 @@ try {
     const after = await saved();
     assert.ok(after.kasa < before.kasa && after.ag.orders.length === 1, "the decision is taken from the living map");
     await page.screenshot({ path: `${out}/${scenario}-map.png` });
-    await nav("kasa");
+    await nav("siralama");
     assert.equal((await wide("behind-a-screen")).kip, "bant");
     await page.screenshot({ path: `${out}/${scenario}-band.png` });
     // people on the street may talk, but a bubble covers neither the header, nor the title, nor a street plate
@@ -481,7 +479,7 @@ try {
     const request = page.waitForRequest((r) => r.url().includes("/vendor/pixi/"));
     await go();
     await request;
-    await nav("kasa");
+    await nav("siralama");
     await page.waitForTimeout(350);
     assert.equal(vendorRequested, true);
     assert.equal(

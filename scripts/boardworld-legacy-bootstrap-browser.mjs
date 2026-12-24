@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from "nod
 import { resolve, join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { createStaticGameServer } from "./static-game-server.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 
 const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -27,7 +28,7 @@ const temp = mkdtempSync(join(tmpdir(), "boardworld-legacy-bootstrap-"));
 const archive = git("archive", prior, "public/games/tc-sim-boardworld");
 writeFileSync(join(temp, "prior.tar"), archive);
 execFileSync("tar", ["-xf", join(temp, "prior.tar"), "-C", temp]);
-const bytes = readFileSync("scripts/fixtures/boardworld/v2-progressed-restart-day46.json", "utf8");
+const bytes = fixtureText("v2-progressed-restart-day46.json");
 const server = createStaticGameServer(arg("--serve", "public"));
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const origin = `http://127.0.0.1:${server.address().port}`;
