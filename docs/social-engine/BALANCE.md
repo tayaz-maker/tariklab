@@ -148,6 +148,63 @@ On iki hayat 26 yaşından 74 yaşına kadar "Seneye geç" ile yaşandı: her y�
 - **Hız:** bir yıl bilgisayarda 2–4 saniye, tarayıcıda on beş saniye kadar sürer. Yılda 8–15 şey sorulur (yaşanan ay dahil). Kırk sekiz yılın sonunda bir hayatın kaydı 171–187 bin harftir.
 - **İlk aylar değişmedi:** dokuz yolun ikişer hayatı (90 ve 120 gün) D5b'deki hâliyle yan yana koşuldu, kuruşu kuruşuna aynı çıktı. Yukarıdaki tablolar bu yüzden yeniden ölçülmedi.
 
+## Kuşak (D5d)
+
+Otuz dört sokakta üçer hayat arka arkaya yaşandı (`node --experimental-strip-types scripts/social-engine/lifetimes.mjs 34 45 kusak`): ilki 62 yaşında anahtarı çocuğuna verdi, ikincisi ve üçüncüsü kendi ömrünü bitirdi. Herkes kadrolu, evli, bir ile üç arasında çocuklu; miras olduğu gibi alındı. Fiyatlar 2017'dedir. Tamamlanan otuz sokağın ortancası (parantezde en azı ve en çoğu):
+
+| Kuşak | Başladığı yaş | Bittiği yaş | Geride kalan | Çocuk başına pay | Ödediği vergi |
+|---|---:|---:|---:|---:|---:|
+| Birinci (anahtarı verdi) | 26 | 62 | ₺1.215.994 (₺501.410 – ₺2.351.163) | ₺380.936 | ₺23.015 |
+| İkinci | 36 | 93 (89–96) | ₺1.791.804 (₺348.257 – ₺2.742.683) | ₺1.340.996 | ₺39.820 |
+| Üçüncü | 57 | 93 (85–95) | ₺1.989.100 (₺1.395.110 – ₺3.517.398) | ₺1.227.384 | ₺34.139 |
+
+- **Miras zenginlik makinesi değildir:** ortanca bir kuşaktan ötekine en çok bir buçuk kat artar; pay bölünür, vergi alınır, yeni aile yeniden harcar.
+- **Dört sokak zorda kaldı** (3, 18, 20, 30): tek maaş, küçük çocuk, evde kalan eş. Kenarda bir aylık para birikmediği için "Seneye geç" kapalı kaldı; seksen ay ay ay izlendi, hayat sürdü ama ölçüm orada bırakıldı. Oyuncunun elinde olan çareler (daha ucuz ev, ev arkadaşı, akşam işi, kreş) ölçümde kullanılmadı.
+- **Sokak:** 2140'larda hepsinde kırk dokuz kişi yaşıyor; en yaşlısı 93, ortalaması 48–62 yaşında. Yüz yirmi yılda kapıların ardında 32–47 kez başka biri oturdu, 1–8 düğün oldu.
+- **Hesap:** pay, vergi, eşin payı ve borçlar toplandığında hayatın sonundaki varlıktan en çok bir buçuk kuruş sapıyor (yuvarlama).
+- **Kayıt:** en uzunu 222 bin harf (sınır 1 milyon).
+- **İlk aylar değişmedi:** dokuz yolun ikişer hayatı (90 ve 120 gün) D5c'deki hâliyle yan yana koşuldu, kuruşu kuruşuna aynı çıktı. Yukarıdaki tablolar bu yüzden yeniden ölçülmedi.
+
+## Yıllar (D6a)
+
+Her tutar 2017 lirasıdır; oyuncu o günün lirasını görür. Ölçüm: `node --experimental-strip-types scripts/social-engine/lifetimes.mjs <tohum> <yıl> gunluk,maasli,esnaf,aile`.
+
+**Asgari ücretle ne alınıyor** (2017 = 100; o yılın en kötü ayı, en iyi ayı, ortalaması):
+
+| Yıl | En az | En çok | Ortalama |
+|---|---:|---:|---:|
+| 2018 | 89 | 108 | 99 |
+| 2019 | 102 | 113 | 108 |
+| 2020 | 102 | 116 | 110 |
+| 2021 | 91 | 122 | 113 |
+| 2022 | 97 | 124 | 112 |
+| 2023 | 136 | 171 | 149 |
+| 2024 | 141 | 191 | 162 |
+| 2025 | 140 | 174 | 155 |
+| 2026 | 146 | 181 | 163 |
+
+**Dokuz yıl** (2017'den 2026'ya, sekizer hayat, sondaki varlık):
+
+| Yol | Ortanca | En az – en çok | Takılan |
+|---|---:|---:|---:|
+| Günlük iş | ₺42.218 | ₺32.686 – ₺57.089 | 0 |
+| Kadrolu iş | ₺27.502 | ₺20.453 – ₺45.373 | 0 |
+| Esnaf | ₺80.810 | ₺21.463 – ₺160.232 | 0 |
+| Aile (evli, çocuklu) | ₺35.218 | ₺20.327 – ₺71.603 | 0 |
+
+**Kırk beş yıl** (ikişer hayat, ortalama varlık, 2017 lirası):
+
+| Yol | 35 yaş | 45 | 55 | 65 | 70 |
+|---|---:|---:|---:|---:|---:|
+| Günlük iş | ₺41.032 | ₺74.264 | ₺143.548 | ₺146.348 | ₺139.340 |
+| Kadrolu iş | ₺36.922 | ₺82.560 | ₺139.564 | ₺137.350 | ₺130.653 |
+| Esnaf | ₺116.665 | ₺248.421 | ₺382.460 | ₺415.648 | ₺424.278 |
+| Aile | ₺41.528 | ₺129.158 | ₺240.130 | ₺299.446 | ₺321.082 |
+
+- **Enflasyon kimseyi zengin etmez, kimseyi de tek başına batırmaz.** Vadesiz hesapta duran para erir; bu yüzden aynı hayat D5c'deki fiyatsız ölçümden daha az biriktirir.
+- **Eski takılma giderildi:** D5d'de 34 sokağın dördünde tek maaşlı aile yıllarca kenara bir aylık para koyamıyor, "Seneye geç" açılmıyordu. Eş işine dönebildiği ve maaşı kirasını karşılayana bir haftalık para yettiği için sekiz ailenin sekizi de dokuz yılı geçti.
+- **2017 değişmedi:** dokuz geçim yolunun ikişer hayatı ilk 90 ve 120 günde bir önceki sürümle kuruşu kuruşuna aynı.
+
 ## Askerlik
 
 Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):

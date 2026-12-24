@@ -35,7 +35,7 @@ for (const file of sources) digest.update(relative(root, file)).update(await rea
 // node_modules through a link builds the same files as a clean checkout.
 /** What the first screen does without (src/games/social-engine/core/late.ts): words and pages, no top-level reader. Each is
  *  fetched as soon as the first screen stands, and a life begins when all of them have come. */
-const LATE = ["ui/pages.ts", "world/moments.ts", "world/counter.ts", "world/barracks.ts", "world/tenancy.ts", "world/kin.ts", "world/stay.ts", "world/couple.ts", "world/wedding.ts", "world/kids.ts", "world/clinic.ts", "sim/clinic.ts"].map((f) => join(src, f));
+const LATE = ["ui/pages.ts", "world/lines.ts", "sim/story.ts", "sim/wedding.ts", "world/moments.ts", "world/counter.ts", "world/barracks.ts", "world/tenancy.ts", "world/kin.ts", "world/stay.ts", "world/couple.ts", "world/wedding.ts", "world/kids.ts", "world/clinic.ts", "sim/clinic.ts", "world/comers.ts", "sim/comers.ts", "world/heir.ts", "sim/heir.ts", "ui/heir.ts", "world/dues.ts", "sim/dues.ts", "sim/prices.ts"].map((f) => join(src, f));
 const later = {
   name: "later",
   setup(b) {

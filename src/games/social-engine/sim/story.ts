@@ -2,13 +2,13 @@ import type { Attr, ConvoOpt, Npc, Player, World } from "../core/types.ts";
 import { DAY, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { rnd } from "../core/rng.ts";
 import { calledBy } from "../core/name.ts";
-import { r2, tl } from "../core/money.ts";
+import { priced, r2 } from "../core/money.ts";
 import { bump } from "./stats.ts";
 import { ATTR_LABELS, train } from "./rpg.ts";
 import { record } from "./crime.ts";
 import { startFight } from "./fight.ts";
 import { dressBonus } from "./wear.ts";
-import { MORE_ENDINGS, MORE_FIRST, MORE_NAMES, MORE_SCENES, MORE_WAITS, MORE_WHERE } from "./tales.ts";
+import { MORE_ENDINGS, MORE_FIRST, MORE_NAMES, MORE_SCENES, MORE_WAITS, MORE_WHERE, purse } from "./tales.ts";
 
 // Stories and dice. Six people of Daramcık each carry a short chain of scenes (ADDICTED's Nuri amca,
 // Kaan, Deniz, Cemo and Hasan abi, and Sedat Reis, an old man of the neighbourhood). A scene is
@@ -134,7 +134,7 @@ const SCENES: Scene[] = [
       { id: "korkut", label: "Bora Bey'e bu mahallenin raconunu anlatayım.", check: { attr: "sokak", diff: 5 },
         run: (w, ok, t) => { t.f.win = ok ? 1 : 0; t.f.threat = 1; if (ok) { w.player.law.racon = Math.min(100, w.player.law.racon + 6); record(w, "harac", 0.25, 8); } else record(w, "harac", 0.6, 14); return ok ? "Bora Bey bir daha gelmedi. Mahallede adın biraz daha ağır anılır oldu; karakolda da." : "Bora Bey telefonu çıkardı, konuşmanı kaydettiğini gösterdi. Dükkân yine de kapanacak; sana da bir dosya açıldı."; },
         next: () => "nuri3", after: 2 * DAY },
-      { id: "ode", label: "Bir yıllık kira farkını ben veririm · ₺1.200", can: (w) => (w.player.money >= 1200 ? null : "₺1.200 lazım"),
+      { id: "ode", label: "Bir yıllık kira farkını ben veririm · ₺1.200", can: purse(1200),
         run: (w, ok, t) => { pay(w.player, 1200); t.f.win = 1; bump(w.player, "itibar", 6); return "Zarfa parayı koydun, Nuri amcanın eline bıraktın. Hiçbir şey demedi; elini omzunda uzun süre tuttu."; },
         next: () => "nuri3", after: 2 * DAY },
     ],
@@ -175,9 +175,9 @@ const SCENES: Scene[] = [
   },
   {
     id: "kaan2", who: "kaan", hook: "📖 Kaan, yüzün bembeyaz.",
-    say: () => h(`"Cemo'ya hesap var kanka. Ortalıkta görünmüyorum. ${tl(400)} lazım, yoksa..." Cümleyi bitirmedi.`, `"Cemo'ya hesap var lan. Ortalıkta görünmüyorum. ${tl(400)} lazım, yoksa beni sikerler." Cümleyi kendi bile beğenmedi.`),
+    say: () => h(`"Cemo'ya hesap var kanka. Ortalıkta görünmüyorum. ₺400 lazım, yoksa..." Cümleyi bitirmedi.`, `"Cemo'ya hesap var lan. Ortalıkta görünmüyorum. ₺400 lazım, yoksa beni sikerler." Cümleyi kendi bile beğenmedi.`),
     choices: [
-      { id: "borc", label: `Borç vereyim · ${tl(400)}`, can: (w) => (w.player.money >= 400 ? null : `${tl(400)} lazım`),
+      { id: "borc", label: "Borç vereyim · ₺400", can: purse(400),
         run: (w, ok, t) => { pay(w.player, 400); t.f.lent = 1; rel(w, "kaan", 10); return "Parayı aldı, \"Haftaya\" dedi. İkiniz de haftanın gelmeyeceğini biliyordunuz."; },
         next: () => "kaan3", after: 3 * DAY },
       { id: "cemo", label: "Cemo'yla ben konuşurum.", check: { attr: "sokak", diff: 5 },
@@ -487,6 +487,7 @@ export function storyLine(w: World, id: string): { head: string; text: string } 
     t = peek(p, id),
     n = w.npcs.find((q) => q.id === id),
     began = !!p.story[id] && (t.at !== FIRST[id] || !!t.end);
+  if (t.end === "gitti") return { head: "Yarım kaldı.", text: "Anlatacağı vardı. Kapıyı bir sabah başkası açtı." };
   if (t.end) return { head: "Bitti.", text: ENDINGS[id]?.[t.end] ?? "" };
   if (!n) return { head: "Bitti.", text: "" };
   if (dueScene(w, n)) return { head: "Seni bekliyor.", text: `${n.title} ile konuş. ${WHERE[id]}` };
@@ -541,10 +542,10 @@ export function storyChoose(w: World, optId: string): boolean {
     const s = dueScene(w, n);
     if (!s || s.id !== optId.slice(6)) return true;
     const t = tale(p, n.id);
-    c.text = s.say(w, t);
+    c.text = priced(s.say(w, t));
     c.opts = s.choices.filter((ch) => !ch.show || ch.show(t)).map((ch) => {
       const why = ch.can?.(w);
-      return { id: `pick:${s.id}:${ch.id}`, label: `${ch.label}${ch.check ? `  ${checkLabel(p, ch.check)}` : ""}${why ? `  (${why})` : ""}` };
+      return { id: `pick:${s.id}:${ch.id}`, label: `${priced(ch.label)}${ch.check ? `  ${checkLabel(p, ch.check)}` : ""}${why ? `  (${why})` : ""}` };
     });
     c.turns++;
     return true;
@@ -560,7 +561,7 @@ export function storyChoose(w: World, optId: string): boolean {
     }
     const t = tale(p, n.id),
       ok = ch.check ? roll(w, ch.check) : true;
-    const said = ch.run(w, ok, t),
+    const said = priced(ch.run(w, ok, t)),
       next = ch.next ? ch.next(w, ok, t) : null;
     const dice = ch.check ? `🎲 ${ATTR_LABELS[ch.check.attr][0]}: ${ok ? "tuttu" : "tutmadı"}. ` : "";
     if (next) {
@@ -616,3 +617,5 @@ export function epilogue(p: Player): [string, string][] {
 export function storyMinute(w: World): void {
   if (w.player.story.kaan?.end === "oldu" && w.convo?.npc !== "kaan" && w.npcs.some((q) => q.id === "kaan")) w.npcs = w.npcs.filter((q) => q.id !== "kaan");
 }
+// (the longer half of the stories is only read from here, so that both travel in one parcel)
+export { talesMinute } from "./tales.ts";

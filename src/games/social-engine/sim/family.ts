@@ -5,10 +5,11 @@ import type { Family, Kin, Look, World } from "../core/types.ts";
 import { allHere } from "../core/late.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
-import { r2, tl } from "../core/money.ts";
+import { priced, r2, tl } from "../core/money.ts";
 import { feastFrom } from "../core/season.ts";
 import { HOUSES, KIN_NAMES, RINGS, SIBLING_JOBS, TOWNS, houseOf, townOf, type KinWho, type Ring } from "../world/kin.ts";
 import { AUNT, BACK, CALLED, LENT, STAY, type Stay } from "../world/stay.ts";
+import { AFTER } from "../world/heir.ts";
 import { ablative } from "../core/suffix.ts";
 import { bump } from "./stats.ts";
 import { carriesIllegal, hold } from "./vice.ts";
@@ -93,7 +94,8 @@ export function said(w: World, f: Family, t: string, ill = "baba", alone = guest
         ? { aracla: "uçakla", aracta: "uçakta", gara: "havaalanına", kalkti: "Kontrol kapısının ardından", poset: "Dönüşte annenin poşeti bavula sığmadı. Montunun ceplerinde üç kilo peynirle uçtun." }
         : { aracla: "otobüsle", aracta: "otobüste", gara: "otogara", kalkti: "Otobüs kalktı. Camdan", poset: "Dönüşte annen otobüse bir poşet verdi. Muavin poşete ayrı bilet kesecekti." }),
     };
-  return t.replace(/\{(\w+)\}/g, (all, k: string, at: number) => (own[k] === undefined ? all : opening(t, at, own[k])));
+  const q = priced(t);
+  return q.replace(/\{(\w+)\}/g, (all, k: string, at: number) => (own[k] === undefined ? all : opening(q, at, own[k])));
 }
 /** Whatever opens a sentence is written with a capital. */
 export const opening = (t: string, at: number, q: string): string => (/(^"?|[.!?]"? "?|: ")$/.test(t.slice(0, at)) ? q.charAt(0).toLocaleUpperCase("tr") + q.slice(1) : q);
@@ -335,7 +337,7 @@ export function tripWhy(w: World, days = 2): string {
   return ties(w, days) || (rich(w) < tripFare(f) ? `Bilet ${tl(tripFare(f))}.` : "");
 }
 /** Off to the coach station. Whoever has a job asks for the days: the ones they have coming are paid, the rest are not. */
-function depart(w: World, days: number): string {
+export function depart(w: World, days: number): string {
   const p = w.player,
     f = p.family!,
     m = minuteOf(w),
@@ -398,6 +400,10 @@ export function homeAgain(w: World): string {
   const list = [...BACK.hep, ...(BACK[f.ev] ?? [])],
     line = said(w, f, list[Math.floor(hash(w.seed, dayOf(minuteOf(w)), 71) * list.length)]);
   p.inv.erzak = Math.min(12, (p.inv.erzak ?? 0) + 2);
+  if (f.f.cenaze !== undefined) {
+    delete f.f.cenaze;
+    return AFTER;
+  }
   // the debt that was not to be hurried is on the table at every meal
   const due = f.debt > 0 && minuteOf(w) > f.due;
   if (due) for (const k of f.kin) if (k.alive && k.id !== "kardes") k.rel = clamp(k.rel - 3);

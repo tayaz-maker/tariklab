@@ -29,7 +29,8 @@ export const NIGHTS: Record<string, { label: string; text: string; price: number
   daire: { label: "Randevu dairesi", text: "Sessiz bir apartman katı; kapıda telefonla teyit alınır.", price: 400, moral: 12, rob: 0.03, raid: 0.02, ill: 0.02 },
   otel: { label: "Lüks otel süiti", text: "Karşı yakada beş yıldızlı bir otel; kimse kimseye soru sormaz.", price: 1200, moral: 18, rob: 0.005, raid: 0.003, ill: 0.004 },
 };
-const LICENCE_FEE = 1350;
+const LICENCE_FEE = 1350,
+  RUBBER = 9;
 
 function night(w: World, tier: string): string {
   const p = w.player,
@@ -99,8 +100,8 @@ export function nightAct(w: World, svc: string, id: string, amount: number): str
     if (id === "cure") return cure(w);
     if (id === "grip") return cureFlu(w, m);
     if (id === "kondom") {
-      if (p.money < 9) return "Üçlü paket ₺9.";
-      p.money = r2(p.money - 9);
+      if (p.money < RUBBER) return `Üçlü paket ${tl(RUBBER)}.`;
+      p.money = r2(p.money - RUBBER);
       p.inv.kondom = has(p, "kondom") + 3;
       return "Bir paket aldın.";
     }
@@ -224,7 +225,7 @@ export function nightView(w: World, svc: string): View {
     return {
       title: "Derman Eczanesi", sub: "Pazartesiden cumartesiye 09:00–19:00.", lines: [...pocket(w), ["Sağlık", `${Math.round(p.stats.saglik)}/100`]],
       closed: pharmacyOpen(m) ? undefined : "Kapalı",
-      groups: pharmacyOpen(m) ? [{ title: "Tezgâh", actions: [{ id: "cure", label: `Muayene ve tedavi · ${tl(drugPrice(p, CURE))}`, off: p.body.ill ? undefined : "şikâyetin yok" }, { id: "grip", label: `Grip ilacı · ${tl(drugPrice(p, FLU_CURE))}`, off: !hasFlu(p, m) ? "grip değilsin" : p.body.fluMed ? "ilacını aldın" : undefined }, { id: "kondom", label: "Prezervatif (3'lü) · ₺9" }] }] : [],
+      groups: pharmacyOpen(m) ? [{ title: "Tezgâh", actions: [{ id: "cure", label: `Muayene ve tedavi · ${tl(drugPrice(p, CURE))}`, off: p.body.ill ? undefined : "şikâyetin yok" }, { id: "grip", label: `Grip ilacı · ${tl(drugPrice(p, FLU_CURE))}`, off: !hasFlu(p, m) ? "grip değilsin" : p.body.fluMed ? "ilacını aldın" : undefined }, { id: "kondom", label: `Prezervatif (3'lü) · ${tl(RUBBER)}` }] }] : [],
     };
   if (svc === "av") {
     const state = p.law.ruhsat === 2 ? "var" : p.law.ruhsat === 1 ? `dosyada · ${dateText(p.law.ruhsatAt)}` : "yok";

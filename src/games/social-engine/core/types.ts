@@ -89,6 +89,10 @@ export type Npc = {
   knows?: number[];
   /** What they are after in their own life. */
   aim?: Aim;
+  /** How many have had this name on the bell before them, since which year, and whose child they are to the last (sim/comers.ts). */
+  gen?: number;
+  since?: number;
+  kin?: string;
   /** What they ask of the player for a thing, against what they ask of others. */
   deal?: number;
   /** Times the player has bought something from them today (day × 100 + times). */
@@ -129,6 +133,8 @@ export type Bio = {
   /** The house and the town that were chosen for it (world/kin.ts); left out, the seed decides. */
   ev?: string;
   town?: string;
+  /** The minute they were born, for whoever took over from a parent (sim/heir.ts). */
+  born?: number;
 };
 /** Schooling: how far one has got, what hangs on the wall, and where one is enrolled now. */
 export type Schooling = {
@@ -387,11 +393,13 @@ export type Career = {
     leave: number; away: number;
     /** How things stand with whoever works alongside. */
     mate?: number;
+    /** How high prices stood when the wage was last agreed on (core/prices.ts); left out, as in 2017. */
+    lev?: number;
   } | null;
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
    *  (sim/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -411,7 +419,7 @@ export type Career = {
 export type Batch = [n: number, day: number];
 /** Somebody who works for the player: the wage in the hand, on the books or not, how they get on (0..100), and the work and
  * the hours they had before. */
-export type ShopHand = { who: string; pay: number; ins: boolean; note: number; since: number; off: number; old: { job: Job | null; wake: number; bed: number } };
+export type ShopHand = { who: string; pay: number; ins: boolean; note: number; since: number; off: number; old: { job: Job | null; wake: number; bed: number }; /** How high prices stood when it was agreed on. */ lev?: number };
 /** Something left to be mended: what it is, for how much, how much work is still in it, and the day it was promised for. */
 export type Repair = { id: number; who: string; k: string; price: number; parts: number; left: number; due: number; st: "bekliyor" | "hazir" };
 /** A shop of the player's own (sim/shop.ts): where it is, what it sells, what stands in it and how it goes. */
@@ -560,8 +568,16 @@ export type Care = {
   next: number;
   legs?: number;
   night?: number;
+  /** The last season has begun: until when it goes on, what is still to be spoken of in it, with whom there is no greeting, and where it is
+   *  sat out (sim/heir.ts). */
+  son?: number;
+  mevsim?: string[];
+  kim?: string;
+  yer?: string;
   f: Record<string, number>;
 };
+/** Somebody who lived in this house before the one who lives in it now: the name, the face, from when to when, how it ended, what was left. */
+export type Ancestor = { name: string; sex: "k" | "e"; look: Look; born: number; died: number; how: string; left: number; job: string; mate: string; kids: string[]; town: string };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
 
@@ -628,8 +644,10 @@ export type Market = {
   ons: number;
   bist: number;
   faiz: number;
-  /** Property price index, 1 on 18 April 2017. */
+  /** Property price index, 1 on 18 April 2017; from 2018 on against what everything else costs. */
   emlak: number;
+  /** The level of prices (core/prices.ts) that the sums agreed on in lira were last brought to. */
+  lev?: number;
   stocks: Record<string, number>;
   /** What is scarce or plenty in the street just now (sim/shop.ts: street). */
   arz?: Partial<Record<"gida" | "cay" | "yemek", { k: number; until: number }>>;
@@ -664,7 +682,13 @@ export type Fin = {
 };
 
 /** Where the player lives. A tenant pays `rent` on the 1st; an owner pays nothing. */
-export type Home = { kind: "kira" | "mulk"; tier: number; rent: number; prop: string | null };
+export type Home = {
+  kind: "kira" | "mulk"; tier: number; rent: number; prop: string | null;
+  /** The minute the contract began, nought for the first one. In `f` (sim/dues.ts): the years that have been spoken of (yil), when the landlady may
+   *  need the flat herself (ihtiyac), when a court will have spoken (dava, tespit), the day to be out by (cik), and when a court last did (son). */
+  since?: number;
+  f?: Record<string, number>;
+};
 /** Real estate owned. `paid` is what it cost; its value today follows the property index. */
 /** Whoever rents one of the player's places: since when, for how much, what they gave as a deposit, how content they are, what they owe.
  *  In `f`: when they next ring (an), notices sent (ihtar), the day of the court (dava), the day they leave (out). */
@@ -706,7 +730,7 @@ export type Kid = {
 };
 /** One of the people one comes from (sim/family.ts): how old on the day the game began, how close they feel and how well they
  *  are, both out of a hundred. */
-export type Kin = { id: "anne" | "baba" | "kardes"; name: string; sex: "k" | "e"; age: number; job: string; look: Look; rel: number; sag: number; alive: boolean };
+export type Kin = { id: "anne" | "baba" | "kardes"; name: string; sex: "k" | "e"; age: number; job: string; look: Look; rel: number; sag: number; alive: boolean; /** There never was one: an only child's brother or sister. */ yok?: boolean };
 export type Family = {
   /** What kind of a house it was, and where (world/kin.ts). */
   ev: string;
@@ -917,6 +941,18 @@ export type World = {
   eco: Market;
   /** Set when the life has ended; the world stops. */
   over: string | null;
+  /** The neighbours' own years (sim/comers.ts): the last New Year that was counted, what this year holds, who is married to whom, what has
+   *  happened, what has been said how often, and the one who has just gone. */
+  folk?: {
+    y: number;
+    plan: { m: number; k: string; a: string; b?: string; y?: string }[];
+    pairs: Record<string, string>;
+    log: { m: number; k: string; a: string; b?: string; n: string }[];
+    said?: Record<string, number>;
+    now?: { text: string; was: string; look: Look; rel: number; friends: string[] };
+  };
+  /** Whoever had this life before (sim/heir.ts), the first of them first. */
+  nesil?: Ancestor[];
   /** Since when the days are only told of (sim/years.ts); the first step taken after that finds everybody at their own door. */
   paper?: number;
   fight: Fight | null;
