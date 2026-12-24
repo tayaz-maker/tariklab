@@ -26,13 +26,15 @@ import { fitNpc } from "./npc.ts";
 import { schoolingOf } from "./school.ts";
 import { emptyService, serviceAtStart } from "./service.ts";
 import { hash } from "../core/rng.ts";
+import { allHere } from "../core/late.ts";
+import { makeFamily } from "./family.ts";
 
 export const SAVE_VERSION = 11;
 /** Rent falls due at 20:00 on the 1st of every month; the game starts on 18 April 2017. */
 export const rentDueAfter = (day: number): number => nextMonthStart(day) * DAY + hm(20);
 /** How the player starts. Anything left out is rolled, so no two new lives need be alike. */
 /** `traits`: the two chosen in the creator; `spend`: the free points put into each attribute. */
-export type Start = { sex?: "k" | "e"; origin?: string; faith?: string; age?: number; traits?: string[]; spend?: Partial<Record<Attr, number>> };
+export type Start = { sex?: "k" | "e"; origin?: string; faith?: string; age?: number; traits?: string[]; spend?: Partial<Record<Attr, number>>; ev?: string; town?: string };
 export const DEFAULT_LOOK: Look = { skin: 2, hair: 1, style: 0, top: 4, bottom: 0, build: 0, extra: 0 };
 
 /** A new game: the neighbourhood wakes at 05:00 and is simulated up to 07:00, so the
@@ -94,7 +96,7 @@ export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOO
   if (w.weather.kind === "rain") w.weather = { kind: "cloudy", from: 0, to: 0 }; // day one always starts dry
   // who arrived on last night's ferry: chosen where the player chose, rolled where they did not
   const origin = ORIGINS.find((o) => o.id === start.origin) ?? ORIGINS[rint(w, 0, ORIGINS.length - 1)];
-  const bio: Bio = { age: Math.max(18, Math.min(70, Math.round(start.age ?? rint(w, 19, 44)))), origin: origin.id, faith: start.faith ?? "inancsiz", converted: false, sex: start.sex ?? (hash(seed, 5, 2017) < 0.5 ? "k" : "e") };
+  const bio: Bio = { age: Math.max(18, Math.min(70, Math.round(start.age ?? rint(w, 19, 44)))), origin: origin.id, faith: start.faith ?? "inancsiz", converted: false, sex: start.sex ?? (hash(seed, 5, 2017) < 0.5 ? "k" : "e"), ...(start.ev ? { ev: start.ev } : {}), ...(start.town ? { town: start.town } : {}) };
   const stats: Stats = { ...DEFAULT_STATS, ...(origin.stats as Partial<Stats>) };
   // a little luck either way, and the years show: strength and health ebb after forty
   for (const k of Object.keys(stats) as (keyof Stats)[]) stats[k] = Math.max(0, Math.min(100, stats[k] + rint(w, -3, 3)));
@@ -113,6 +115,7 @@ export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOO
   const money = rpg.traits.includes("comert") ? Math.round(origin.money * 0.7) : origin.money;
   Object.assign(w.player, { bio, stats, money, rpg, school: schoolingOf(origin.id) });
   serviceAtStart(w);
+  if (allHere()) w.player.family = makeFamily(w); // the street behind the title is nobody's life yet
   if (warm) {
     w.player.sleepUntil = hm(7);
     stepMany(w, (hm(7) - START_MIN) * TPM);

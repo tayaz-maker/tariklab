@@ -876,7 +876,7 @@ function sport(w: World, c: Chore, r: Routine, m: number, what: string): boolean
 }
 
 /** Under which line of the story a moment's money goes. */
-const HEAD: Record<string, string> = { dukkan: "dükkân", kiraci: "kira geliri", kapi: "yemek" };
+const HEAD: Record<string, string> = { dukkan: "dükkân", kiraci: "kira geliri", kapi: "yemek", aile: "aile" };
 
 // ---- once a tick --------------------------------------------------------------------------------------------------------------
 /** The hand on the wheel while the player's own is off it. Comes before everything else in a tick, as a key press would. */

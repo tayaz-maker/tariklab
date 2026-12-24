@@ -9,6 +9,7 @@ import { WAYS, postOf, type Post } from "../world/jobs.ts";
 import { whenWord } from "../sim/agenda.ts";
 import { faceLook, portrait } from "../render/folk.ts";
 import { esc } from "./esc.ts";
+import { feastPic } from "./scene.ts";
 
 /** A portrait of somebody who may never be seen in the street. */
 const faces = new Map<string, string>();
@@ -21,13 +22,16 @@ const faceOf = (who: { name: string; look: Parameters<typeof faceLook>[1] }): st
 export const oddsOf = (o: WayOut): string => (o.check ? `  🎲 ${ATTR_LABELS[o.check[0]][0]} ${o.check[1]} · %${Math.round(o.chance! * 100)}` : "");
 
 /** What was answered last and what came of it, and the page it belongs to. */
-export const desk = { said: "", over: false, title: "" };
+export const desk = { said: "", over: false, title: "", /** The picture that goes with it, for the evenings that have one. */ pic: "" };
 /** What has come up, as a page of its own. `line`: how a line with a roll at its end is written. */
 export function workPage(w: World, line: (label: string) => string, rich: (t: string) => string): string {
-  const v = momentView(w);
-  if (!v || desk.over) return `<div class="sheet card an"><p class="eyebrow">${esc(desk.title)}</p><p class="an-son" role="status">${rich(desk.said)}</p><div class="menu"><button class="primary" data-w="kapat">Devam</button></div></div>`;
+  const v = momentView(w),
+    at = w.player.career.at,
+    pic = (): string => (desk.pic ? `<div class="an-sahne" aria-hidden="true" style="--kare:url(${desk.pic})"><i></i><i></i><i></i><i></i></div>` : "");
+  if (v && !desk.over) desk.pic = at?.k === "aile" && at.id === "dugun" ? feastPic(w, at.what!) : "";
+  if (!v || desk.over) return `<div class="sheet card an"><p class="eyebrow">${esc(desk.title)}</p>${pic()}<p class="an-son" role="status">${rich(desk.said)}</p><div class="menu"><button class="primary" data-w="kapat">Devam</button></div></div>`;
   desk.title = v.title;
-  return `<div class="sheet card an"><p class="eyebrow">${esc(v.title)} · ${clockText(minuteOf(w))}</p>
+  return `<div class="sheet card an"><p class="eyebrow">${esc(v.title)} · ${clockText(minuteOf(w))}</p>${pic()}
     ${desk.said ? `<p class="said" role="status">${rich(desk.said)}</p>` : ""}
     <div class="an-kisi">${faceOf(v.who)}<div><h2>${esc(v.who.name)}</h2><p>${esc(v.text)}</p></div></div>
     <div class="menu an-yol">${v.ways.map((o, i) => `<button data-w="yol:${esc(o.id)}"><span>${line(o.label + oddsOf(o))}</span><i class="n">${i + 1}</i></button>`).join("")}</div></div>`;

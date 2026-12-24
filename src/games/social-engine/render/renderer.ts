@@ -17,7 +17,7 @@ import type { Target } from "../sim/player.ts";
 import { TOPS, daylight } from "./palette.ts";
 import { BOARDS, type Board, CH, CW, DOORS, type Front, type House, ROOM, STYLES, frontOfShop, mat, paintHouse, paintRoom, plate, roomWindows, beyond } from "./buildings.ts";
 import { BX, BY, WAVE, isSea, paintBlock, quayWall, sea } from "./ground.ts";
-import { type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
+import { bedroll, type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
 import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
 import { type Fx, createFx } from "./fx.ts";
 import { LAMPS, SEAT, SIZE, beam, sight, turnOf } from "./wheels.ts";
@@ -28,6 +28,7 @@ import { ridden } from "../sim/wheels.ts";
 import { isOpenNow, shopFills, shopName } from "../sim/shop.ts";
 import { FIX, SAYS, SHOPS, kindOf } from "../world/shops.ts";
 import { handOf, rivalLook, standers } from "../sim/crew.ts";
+import { soulOf } from "../sim/household.ts";
 import { TURFS, colourOf } from "../world/turf.ts";
 import { EMBLEM, emblem } from "./turf.ts";
 import { BIT } from "../sim/wear.ts";
@@ -1211,6 +1212,19 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       // whoever stands at a corner for the player wears a red scarf, so that they are known from across the square
       const look = n.act.type === "nobet" && handOf(w.player, n.id) ? { ...n.look, extra: n.look.extra | BIT.atki } : n.look;
       stand(n.id, look, ax, ay, n.fx, n.fy, { pose, step, mark: f.marks?.[n.id], umb: raining && !isSheltered(ax, ay) && !sit && pose !== "fish", blink: (t / 3300 + ph * 9) % 1 < 0.045, low: sit ? 8 : 0 });
+    }
+    // whoever shares the flat, or has come to stay in it
+    if (openRoom?.id === homeOfTier(w.player.home.tier)) for (const q of w.player.house.folk ?? []) {
+      const who = soulOf(w, q.id);
+      if (!who || venueAt(q.x, q.y) !== openRoom) continue;
+      const [ax, ay] = f.at(`ev:${q.id}`, q.x, q.y),
+        ph = (hashStr(q.id) % 997) / 997,
+        moving = q.pi < q.path.length,
+        slow = Math.floor(t / 520 + ph * 9) % 2;
+      if (q.pose === "uyku" && !moving) {
+        const cv = bedroll(who.look, ["#c04a6a", "#3a7ac0", "#3f9a6a"][["anne", "baba", "ortak"].indexOf(q.id)] ?? "#8d63ea");
+        within.push({ d: ay * CH - 6, draw: () => c.drawImage(cv, X(ax) - 13, Y(ay) - 22) });
+      } else stand(`ev:${q.id}`, who.look, ax, ay, q.fx, q.fy, { pose: moving ? "walk" : q.pose === "sit" ? "sit" : q.pose === "work" ? "work" : q.pose === "tea" ? "tea" : "idle", step: moving ? Math.floor(t / 135 + ph * 4) % 4 : q.pose === "sit" ? 0 : slow, blink: (t / 3300 + ph * 9) % 1 < 0.045, low: q.pose === "sit" && !moving ? 8 : 0 });
     }
     if (!openRoom) for (const q of standers(w)) if (!(bp && q.id.startsWith(fight!.why === "kose" ? "kose" : "baskin") && q.id.endsWith(":0") && Math.hypot(q.x - w.player.x, q.y - w.player.y) < 6)) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: "idle", step: 0, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });
     if (f.showPlayer) {

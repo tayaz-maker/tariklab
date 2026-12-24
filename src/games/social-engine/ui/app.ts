@@ -910,7 +910,7 @@ function hud(w: World, now: number): void {
   $("sleep-label").textContent = p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}`) : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
   if (w.fight && panel !== "fight") openPanel("fight");
   // something has come up at work, or somebody is asking the questions; while the character lives by the routine, small things are theirs
-  else if (p.career.at && !panel && !w.convo && !(p.routine.on && ["an", "dukkan", "kiraci", "kapi"].includes(p.career.at.k) && p.routine.quiet.includes("is"))) openPanel("mesai");
+  else if (p.career.at && !panel && !w.convo && !(p.routine.on && leftToThem(p.routine.quiet, p.career.at))) openPanel("mesai");
   else if (!p.bio.sex && !w.over && !panel && !w.convo && !run && !photo) openPanel("kimlik");
   else if (w.over && !w.fight && panel !== "over" && panel !== "send" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
@@ -963,10 +963,12 @@ function openShopBook(): void {
   openPanel("phone");
 }
 
+/** Whether what has come up is one of those the character has been told to see to alone. */
+const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && at.id !== "dugun" && at.id !== "sir" : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
-  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
+  tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
 };
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
@@ -981,6 +983,7 @@ const inHand = (w: World, t: Target | null): Target | null => {
 /** What the action button says about a target: a picture, a verb and whom or what it is about. */
 function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "npc") return { icon: "konus", verb: "Konuş", of: touching() ? t.label.replace(/ ile konuş$/, "") : t.label };
+  if (t.kind === "aile") return / · uyuyor$/.test(t.label) ? { icon: "uyu", verb: "Uyuyor", of: t.label.split(" · ")[0] } : { icon: "konus", verb: "Konuş", of: touching() ? t.label.replace(/ ile konuş$/, "") : t.label };
   if (t.kind === "zil") return { icon: "zil", verb: "Zili çal", of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "cat") return { icon: "pati", verb: "Sev", of: touching() ? t.label.split(" · ")[0] : t.label };
   if (t.kind === "seat") return { icon: "otur", verb: "Otur", of: touching() ? "" : t.label };
@@ -1630,6 +1633,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Askerlik</h3><p>Yirmili yaşlarda bir erkeksen şubeden bir gün haber gelir: okuyorsan tecil edersin, bir kez mazeret bildirebilirsin ya da sevkini alırsın. On iki ay sürer, üniversite bitirene altı ay; 2018 güzünde ve 2019 yazından sonra parası olan bedelliyle üç dört haftada döner. Gittiğinde <b>Terhise geç</b> ile zamanı geçirirsin; ayda bir bir şey olur ve sana sorulur. Geride kiran, borcun ve bekleyenin kalır; yola çıkmadan evini, işini düzenle.</p>
       <h3>Dükkân</h3><p>Mahallede üç boş dükkân var: ikisi Pazar Caddesi'nde, biri İskele Meydanı'nda. Kapısında <b>Bak</b> de; büfe, bakkal, kahve, lokanta, kırtasiye, tamirci, internet kafe ya da ders stüdyosu açarsın. Ertesi sabah kepengi sen kaldırırsın; tezgâhın arkasındayken gün önünden akar, <b>Hız</b> ile hızlanır. Gelen komşudur, parayı kendi cebinden verir: fiyata, çeşide, adına, yakınlığına bakar. Telefondaki <b>Dükkân</b> sayfasından fiyat koyar, mal ısmarlar, eleman alır, içini düzenlersin. Ayın birinde kira, fatura, prim ve vergi birlikte gelir. Açılmayan dükkânı mahalle unutur; altmış günde batar.</p>
       <h3>Mülk ve ev işleri</h3><p>Satılık yerlerin kapısında bir kâğıt durur: yanında <b>Oku</b> de, hâlini ve fiyatını gör. Aldığın yere taşınır ya da telefondaki <b>Mülk</b> sayfasından kiraya verirsin: Nevzat bakanları yollar, anahtarı kime vereceğini sen seçersin. Kiracı bir insandır; musluğu, kedisi ve bahanesi olur. Bozulanı usta da yapar, sen de. Telefondaki <b>Ev</b> sayfasından duvarını boyar, yemek söyler, temizlikçi çağırırsın. Masası, bilgisayarı ya da dikiş makinesi olana evde de iş var: <b>İş Kapısı</b>, <b>Evden</b>.</p>
+      <h3>Aile, ev arkadaşı, düğün</h3><p>Geldiğin yerde annen, baban ve bir kardeşin var. Pazar akşamları ve bayram arifesinde telefon çalar; açmazsan geriye bir mesaj ve biraz kırgınlık kalır. Telefondaki <b>Aile</b> sayfasından sen ararsın, para yollarsın, birkaç günlüğüne memlekete gider ya da onları çağırırsın; evde gördüğünün yanına git, konuş. Kira ağır geliyorsa aynı sayfadan bir ev arkadaşı bulursun. Nişanlanınca düğün defteri açılır: aileler tanışır, kız istenir, nişan, kına, düğün; ya da kimseye söylemeden nikâh dairesine gidersin. Evlenince cüzdanlar birleşir ya da ayrı durur. Eşinin de işi, maaşı ve söylemediği bir şeyi vardır.</p>
       <h3>Selvili</h3><p>Caminin ötesinde, tramvayın son iki durağında Selvili var: salı günleri pazar kurulur, Çifte Hamam her gün açıktır, muhtarlık hafta içi dertlere bakar, akşamları halı sahada maç olur. Pazardan ya da bakkaldan haftalık erzak alıp evde ocağın başında <b>E</b> ile yemek pişirirsen lokantanın yarı fiyatına doyarsın.</p>
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
       <h3>Komşular</h3><p>Herkesin bir derdi, bir niyeti var; ahbap olunca "Aklın bir yerde. Hayırdır?" diye sor. Para, araya girmek ya da bir çift laf işe yarar. Yaptığını görenler anlatır, duyanlar da anlatır: adın böyle yayılır. Hakkında kötü bir laf dolaşıyorsa birine doğrusunu anlat, o da başkasına anlatsın.</p>
@@ -1718,6 +1722,7 @@ $("panel").addEventListener("click", (e) => {
       closePanel();
       return void (world.toast = { text: stepOut(world), tick: world.tick });
     }
+    if (ask?.svc) return openService(ask.svc);
     if (ask?.close) return closePanel();
     if (ask?.decor) return decorOpen();
     if (ask?.panel) return ask.panel === "journal" ? openPanel("journal", page) : openPanel(ask.panel);
@@ -1906,7 +1911,7 @@ const theCreator = (): ReturnType<typeof mountCreator> => (creator ??= mountCrea
     $("menu").hidden = false;
   },
   start: (b) => {
-    const w = createWorld((Date.now() % 2147483000) + 1, b.name, b.look, true, { sex: b.sex, origin: b.origin, faith: b.faith, age: b.age, traits: b.traits, spend: b.spend });
+    const w = createWorld((Date.now() % 2147483000) + 1, b.name, b.look, true, { sex: b.sex, origin: b.origin, faith: b.faith, age: b.age, traits: b.traits, spend: b.spend, ev: b.ev, town: b.town });
     openingStart(w);
     const moved = setAside(store);
     begin(w);

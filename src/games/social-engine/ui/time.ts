@@ -110,7 +110,7 @@ const mySchool = (w: World): School | null => {
     s = a && !a.frozen ? schoolOf(a.id) : null;
   return s?.days ? s : null;
 };
-const QUIET: [string, string][] = [["selam", "Hatır soran mesajlar"], ["mesaj", "Dostların mesajları"], ["para", "Kira ve faturalar"], ["saglik", "Hastalık"], ["is", "İşteki anlar"]];
+const QUIET: [string, string][] = [["selam", "Hatır soran mesajlar"], ["mesaj", "Dostların mesajları"], ["para", "Kira ve faturalar"], ["saglik", "Hastalık"], ["is", "İşteki anlar"], ["aile", "Aile ve ev halkı"]];
 function routineLeaf(w: World): string {
   const r = w.player.routine,
     halter = w.player.house.items.some((i) => i.k === "halter"),
@@ -225,14 +225,14 @@ export function agendaPress(w: World, code: string): TimeAsk {
 }
 
 // ---- while it goes by --------------------------------------------------------------------------------------------------------------
-const PIC: Record<StopKind, string> = { mulk: "anahtar", son: "kapat", kavga: "cal", polis: "polis", hastane: "saglik", baskin: "tayfa", mahkeme: "polis", ev: "hayat", isten: "is", okul: "defter", asker: "haber", hal: "enerji", borc: "para", kira: "para", aile: "moral", hastalik: "saglik", fatura: "para", dukkan: "is", davet: "cay", mesaj: "mesaj", is: "is" };
+const PIC: Record<StopKind, string> = { mulk: "anahtar", son: "kapat", kavga: "cal", polis: "polis", hastane: "saglik", baskin: "tayfa", mahkeme: "polis", ev: "hayat", isten: "is", okul: "defter", asker: "haber", hal: "enerji", borc: "para", kira: "para", aile: "aile", hastalik: "saglik", fatura: "para", dukkan: "is", davet: "cay", mesaj: "mesaj", is: "is" };
 const HEAD: Record<StopKind, string> = { mulk: "Ev ve mülk", son: "Buraya kadar", kavga: "Kavga", polis: "Polis", hastane: "Hastane", baskin: "Baskın", mahkeme: "Mahkeme", ev: "Evin", isten: "İşin", okul: "Okul", asker: "Askerlik", hal: "Hâlin", borc: "Borç", kira: "Kira", aile: "Ailen", hastalik: "Hastalık", fatura: "Fatura", dukkan: "Dükkânın", davet: "Davet", mesaj: "Mesaj", is: "İş" };
 /** The label of the button that leads to where it can be seen to. */
 const goLabel = (w: World, go: Go): string =>
-  go.app === "tayfa" ? "Tayfa'yı aç" : go.app === "banka" ? "Bankam'ı aç" : go.app === "is" ? "İşim'i aç" : go.app === "okul" ? "Okul'u aç" : go.app === "dukkan" ? "Dükkân'ı aç" : go.app === "mulk" ? "Mülk'ü aç" : go.npc ? `${sender(w, go.npc)}: yanına git` : go.app ? "Mesajı aç" : go.tab ? "Hayat sayfasını aç" : go.svc ? `${{ avukat: "Avukata", karakol: "Karakola", emlak: "Emlakçıya", eczane: "Eczaneye", nikah: "Nikâh dairesine" }[go.svc] ?? "Oraya"} git` : "Oraya git";
+  go.app === "tayfa" ? "Tayfa'yı aç" : go.app === "banka" ? "Bankam'ı aç" : go.app === "is" ? "İşim'i aç" : go.app === "okul" ? "Okul'u aç" : go.app === "dukkan" ? "Dükkân'ı aç" : go.app === "mulk" ? "Mülk'ü aç" : go.app === "aile" ? "Aile'yi aç" : go.npc ? `${sender(w, go.npc)}: yanına git` : go.app ? "Mesajı aç" : go.tab ? "Hayat sayfasını aç" : go.svc ? `${{ avukat: "Avukata", karakol: "Karakola", emlak: "Emlakçıya", eczane: "Eczaneye", nikah: "Nikâh dairesine" }[go.svc] ?? "Oraya"} git` : "Oraya git";
 /** What can be told not to stop the clock for next time. */
 const calm = (r: Routine, k: StopKind): [string, string] | null =>
-  k === "davet" && r.invite === "sor" ? ["bak:davet", "Davetlere karakterim baksın"] : (k === "kira" || k === "fatura") && !r.quiet.includes("para") ? ["bak:para", "Kira ve fatura için durma"] : k === "hastalik" && !r.quiet.includes("saglik") ? ["bak:saglik", "Hastalık için durma"] : k === "mesaj" && !r.quiet.includes("mesaj") ? ["bak:mesaj", "Dost mesajları için durma"] : k === "is" && !r.quiet.includes("is") ? ["bak:is", "İşteki anlara karakterim baksın"] : null;
+  k === "davet" && r.invite === "sor" ? ["bak:davet", "Davetlere karakterim baksın"] : (k === "kira" || k === "fatura") && !r.quiet.includes("para") ? ["bak:para", "Kira ve fatura için durma"] : k === "hastalik" && !r.quiet.includes("saglik") ? ["bak:saglik", "Hastalık için durma"] : k === "mesaj" && !r.quiet.includes("mesaj") ? ["bak:mesaj", "Dost mesajları için durma"] : k === "is" && !r.quiet.includes("is") ? ["bak:is", "İşteki anlara karakterim baksın"] : k === "aile" && !r.quiet.includes("aile") ? ["bak:aile", "Aileye karakterim cevap versin"] : null;
 
 export function passPage(w: World, run: Run): string {
   const m = minuteOf(w),
@@ -248,7 +248,7 @@ export function passPage(w: World, run: Run): string {
     const [s, ...rest] = run.stops,
       q = s.msg === undefined ? undefined : w.player.phone.msgs.find((x) => x.id === s.msg),
       asks = q && open(w, q) ? q.opts!.filter((o) => o.id !== "bye") : [],
-      quiet = s.ask && !["an", "dukkan", "kiraci", "kapi"].includes(w.player.career.at?.k ?? "") ? null : calm(r, s.k),
+      quiet = s.ask && !["an", "dukkan", "kiraci", "kapi", "aile"].includes(w.player.career.at?.k ?? "") ? null : calm(r, s.k),
       due = s.ask ? momentView(w) : null;
     return `<div class="sheet card gecis dur"><p class="eyebrow">Zaman durdu · ${esc(cap(day(m)))} ${clockText(m)}</p>
       <div class="olay">${icon(PIC[s.k], 2)}<div><h2>${due ? esc(due.title) : HEAD[s.k]}</h2>${s.ask && !due ? "" : `<p>${esc(due ? due.text : s.text)}</p>`}</div></div>

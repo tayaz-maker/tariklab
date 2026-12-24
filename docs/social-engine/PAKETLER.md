@@ -283,6 +283,26 @@ olarak bırakır, bakılmayan aynı kirayı alır ama yılda değerinin yüzde a
 
 ## D5 Aile ve kuşak
 
+**Üçe bölündü** [Öneri] ki her biri ayrı PR ve ayrı yayın olsun: **D5a Aile** (memleket, eş, ev arkadaşı, düğün), **D5b Çocuk** (büyüme, okul, huy, bakıcı, velayet), **D5c Kuşak**
+(yaşlanma, hastalık, bakım, ölüm, miras, komşuların değişmesi).
+
+**D5a Aile: yapıldı, canlıda (24 Aralık 2026, PR #521).** Aşağıdaki "Köken", eşle ev arkadaşı, "Evliliğe giden yol" ve "Aile parası" böyle çalışır; kodun notları HANDOFF.md "D5a"
+bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Köken:** beş ev (memur, esnaf, çiftçi, işçi, dağılmış) ve on dört memleket. Karakter kurulurken seçilir ya da hayatın tohumundan gelir. Anne, baba ve senden küçük bir kardeş vardır.
+  Eski kayıtta ertesi sabah dokuzda teyze arar ve kim olduğunu anlatır.
+- **Telefon** pazar akşamı bir iki haftada bir, bir de iki bayramın arifesinde çalar. Kırk bir ayrı şey için ararlar; açılmayan telefon bir mesaj ve biraz kırgınlık bırakır.
+- **Gitmek** iki ya da dört gündür, yolu ayrıca sürer (Edirne üç saat, Van yirmi iki, Duisburg uçakla). Paran yoksa bileti evden alırlar ve borcuna yazarlar. Çay sözü olanlara haber gider;
+  duruşma, sınav, iş görüşmesi ya da kendi düğünün varken gidilmez.
+- **Gelmeleri** dört ile yedi gündür: evde görünürler, mutfakta ve sofrada yanlarına gidip konuşulur, yerde yatak serilir. Düzen, kimseyi sana sormadan çağırmaz ve seni yola çıkarmaz.
+- **Ev arkadaşı:** iki haftada bir üç kişi oda arar; her biri için mahalle grubunun bir sözü vardır. Kiranın yarısını ve ₺35 fatura payını verir, bazen veremez.
+- **Eşin** maaşı kendi işindendir (öğrencinin bursu), kesesi ayrı ya da ortaktır. Altı sırdan biri üç ipucundan sonra söylenir.
+- **Düğün** telefonda planlanır: dört salon, üç sofra, müzik, kıyafet, fotoğraf, davetli. Tanışma ve isteme şarttır, nişan ve kına isteğe bağlıdır; gün Evlendirme Dairesi'nde alınır. Hazır
+  paketler orada durur: beklemek istemeyen, kimseye söylemeden de evlenir ve memleket bunu komşudan duyar. Kadın oyuncuyu istemeye gelirler, kahveyi o yapar.
+- **Evin parası:** aynı anda tek borç, faizsiz, 120 gün. Çoraptan çıkan çeyrek altın kuyumcuda bozdurulur; anne bunu bir gün sorar.
+- Anne ve baba D5c'ye kadar ölmez; hastalanır, iyileşir.
+
+**D5b Çocuk: sırada.** Aşağıdaki "Çocuk" ve "Bakıcı ve velayet" onundur.
+
 **Oyuncu ne yaşar.** Pazar akşamı annesi arar. Oğlu yürür, okula başlar, bir gün camı kırar. Kendi saçı ağarır. Bir sabah hayat biter;
 oyun "Elif, 24 yaşında" diye sürer.
 

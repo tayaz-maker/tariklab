@@ -11,6 +11,7 @@ import { flatChecks } from "./flat.mjs";
 import { careerChecks } from "./career.mjs";
 import { schoolChecks } from "./school.mjs";
 import { estateChecks } from "./estate.mjs";
+import { familyChecks } from "./family.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
 import { eldenChecks } from "./elden.mjs";
@@ -721,6 +722,8 @@ try {
   report.checks.school = await schoolChecks(browser, base, out);
   report.checks.shop = await shopChecks(browser, base, out);
   report.checks.estate = await estateChecks(browser, base, out);
+  // one's own people: the telephone of a Sunday, days under one roof, and a wedding (family.mjs)
+  report.checks.family = await familyChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

@@ -508,7 +508,7 @@ export function eldenMinute(w: World, m: number): void {
     text(w, n.id, voice(n) === 0 ? `${low(GOODS[l.k].name)} bozuk çıktı. ${GOODS[l.k].flaw}. biliyodun dimi` : `${GOODS[l.k].name}: ${GOODS[l.k].flaw}. Bilseydin söylerdin herhalde. Herhalde.`);
   }
   if (e.late.some((q) => q.m <= m)) e.late = e.late.filter((q) => q.m > m);
-  if (!planOn(w) || p.held === "cezaevi" || p.held === "tutuklu" || p.held === "hastane" || p.held === "asker") return;
+  if (!planOn(w) || p.held === "cezaevi" || p.held === "tutuklu" || p.held === "hastane" || p.held === "asker" || p.held === "memleket") return;
   if (tod >= hm(8) && tod < hm(21) && e.ads.length < 5 && rnd2(w) < 0.0052) {
     const a = makeAd(w, m);
     if (a) e.ads.push(a);

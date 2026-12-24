@@ -126,6 +126,9 @@ export type Bio = {
   age: number; origin: string; faith: string; converted: boolean;
   /** "k" a woman, "e" a man; an older life is asked once (ui/app.ts) and has none until then. */
   sex?: "k" | "e";
+  /** The house and the town that were chosen for it (world/kin.ts); left out, the seed decides. */
+  ev?: string;
+  town?: string;
 };
 /** Schooling: how far one has got, what hangs on the wall, and where one is enrolled now. */
 export type Schooling = {
@@ -304,6 +307,9 @@ export type House = {
   bag?: { m: number; what: string } | null;
   meal?: string;
   eyes?: Record<string, number>;
+  /** Whoever is in the flat and is not a neighbour: where they stand, what they are at and until when, and which way they turn when
+   *  they get there; `out`: they are leaving. */
+  folk?: { id: string; x: number; y: number; fx: number; fy: number; path: number[]; pi: number; until: number; pose: "idle" | "sit" | "tea" | "work" | "uyku"; to: [number, number]; out?: 1 }[];
 };
 /** Work asked for by a neighbour: which craft and what, for how much, how many minutes it takes and how many are in it, and by when. `st`: 0 asked,
  *  1 taken. `polish`: hours put in after it was finished; `back`: it has come back once. */
@@ -375,8 +381,8 @@ export type Career = {
   } | null;
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
-   *  (sim/shop.ts), with the neighbour it is about for its id. */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+   *  (sim/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family.ts, household.ts, wedding.ts). */
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -527,6 +533,9 @@ export type Player = {
   crew: Crew;
   routine: Routine;
   career: Career;
+  /** Where one comes from (sim/family.ts), and whoever shares the flat (sim/household.ts). */
+  family?: Family | null;
+  ortak?: Flatmate | null;
 };
 
 export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
@@ -645,6 +654,37 @@ export type Property = {
   cond?: number; faults?: Broken[]; tenant?: Tenant | null; ask?: number; offers?: string[]; work?: Works | null; done?: Record<string, number>; look?: { wall?: string; floor?: string }; f?: Record<string, number>;
 };
 export type Kid = { name: string; born: number };
+/** One of the people one comes from (sim/family.ts): how old on the day the game began, how close they feel and how well they
+ *  are, both out of a hundred. */
+export type Kin = { id: "anne" | "baba" | "kardes"; name: string; sex: "k" | "e"; age: number; job: string; look: Look; rel: number; sag: number; alive: boolean };
+export type Family = {
+  /** What kind of a house it was, and where (world/kin.ts). */
+  ev: string;
+  town: string;
+  kin: Kin[];
+  /** When the telephone rings next. */
+  next: number;
+  /** Lira borrowed from home and the day it was spoken of for; coins put by for a bad day. */
+  debt: number;
+  due: number;
+  gold: number;
+  /** They are staying here, and how many days are left of it. */
+  visit: { from: number; until: number } | null;
+  /** When things were last said or done, by a short key. */
+  f: Record<string, number>;
+};
+/** Somebody who shares the flat and the rent. */
+export type Flatmate = { id: string; since: number; mood: number; owed: number; next: number; f: Record<string, number> };
+/** The one one is married to, as somebody with a wage, a purse and something they have not said. */
+export type Spouse = { pay: number; purse: number; joint: boolean; secret: string; hints: number; next: number; f: Record<string, number> };
+/** A wedding on its way: what has been chosen, who is asked, how the two families get on, and how far it has come. */
+export type Plan = {
+  hall: string; menu: string; music: string; wear: string; photo: string; list: "yakin" | "mahalle" | "herkes";
+  view: number; met: number; asked: number; party: number; henna: number; date: number; paid: number;
+  /** What has been arranged next, and when. */
+  on: { k: "tanisma" | "isteme" | "nisan" | "kina" | "dugun"; m: number } | null;
+  f: Record<string, number>;
+};
 /** Courtship, marriage and what is left after one. Stage: 0 none, 1 flirting, 2 a couple, 3 engaged, 4 married. */
 export type Love = {
   who: string | null;
@@ -667,6 +707,8 @@ export type Love = {
   /** The spouse found out about a night elsewhere. */
   caught: boolean;
   exes: string[];
+  es?: Spouse | null;
+  plan?: Plan | null;
 };
 /** A business the player owns. `cash` is the till; `month` is this month's profit so far. */
 export type Biz = { kind: string; since: number; cash: number; month: number; red: number; total: number };

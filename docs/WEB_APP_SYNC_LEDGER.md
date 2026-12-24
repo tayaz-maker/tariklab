@@ -2950,3 +2950,11 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the first day, the save version (11). A flat that was "let" in an older save gets a tenant with a name.
 - **Proof:** `tests/estate.test.ts`, `tests/watcher.ts` (fourteen kinds of life), `tests/loops.test.ts` (five doors more), `scripts/social-engine/estate.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-24 — SOCIAL ENGINE: people of one's own (package D5a)
+
+- **What:** a player comes from somewhere: two parents and a younger brother or sister in one of fourteen towns, in one of five kinds of house, chosen in the creator or drawn from the life's own seed. They ring of a Sunday evening and on the eve of the feasts, come to stay and sleep on the floor, lend money without interest and ask about it. A flat can be shared with somebody who pays half. A wife or a husband has work, a purse and something they have not said. A wedding is planned on the telephone and goes from the first table to the last dance.
+- **Where:** the telephone has a sixteenth page, "Aile"; the home screen is four by four. The registry office gives the day and keeps its ready-made packages.
+- **Unchanged:** the look, the first day, the save version (11). A life from before all this hears from an aunt the next morning; the same seed is otherwise the same life.
+- **Proof:** `tests/family.test.ts`, `tests/watcher.ts` (fifteen kinds of life), `scripts/social-engine/family.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
