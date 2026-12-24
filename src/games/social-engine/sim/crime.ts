@@ -19,7 +19,7 @@ import { brawn, coolRate, foundRate, noticeRate, proofRate, sleight } from "./rp
 import { remember } from "./memory.ts";
 import { rumour } from "./gossip.ts";
 import { turfAt } from "../world/turf.ts";
-import { nameOf, reclaim, takeWheels, theftOdds, wheelsNear, TOW } from "./wheels.ts";
+import { nameOf, reclaim, takeWheels, theftOdds, wheelsNear, TOW, pound } from "./wheels.ts";
 import { withChild } from "./child.ts";
 
 export type Charge = { k: string; m: number; proof: number };
@@ -36,6 +36,7 @@ export const CRIMES: Record<string, { label: string; days: [number, number]; fin
   rusvet: { label: "Rüşvet teklifi", days: [10, 20], fine: 3000, weight: 2 },
   arac: { label: "Araç hırsızlığı", days: [15, 28], fine: 0, weight: 3 },
   trafik: { label: "Taksirle yaralama, olay yerini terk", days: [6, 16], fine: 1800, weight: 2 },
+  kacma: { label: "Dur ihtarına uymamak", days: [3, 9], fine: 900, weight: 1 },
   kacak: { label: "Kaçak mal taşımak", days: [5, 12], fine: 1600, weight: 1 },
   calinti: { label: "Çalıntı eşya satmak", days: [4, 10], fine: 1300, weight: 1 },
 };
@@ -486,7 +487,7 @@ export function crimeView(w: World, svc: string): View {
       lines: [["Durum", `${heatWord(l.heat)} ${heatStars(l.heat)}`.trim()], ["Sabıka", String(l.sabika)], ["Gözaltı sayısı", String(l.arrests)], ["İçeride geçen gün", String(l.served)], ["Duruşma", l.trial ? `${dateText(l.trial)} · 10:00` : "yok"], ...file],
       groups: [
         { title: "Danışma", note: "Aranıyorsan kapıdan girmen yeter; kendi gelen, getirilenden iyi karşılanır ve bu dosyana iyi hal olarak geçer.", actions: [{ id: "teslim", label: "Teslim ol", off: l.heat >= 20 && !l.trial ? undefined : "aranmıyorsun" }, { id: "belge", label: `Adli sicil belgesi al · ${tl(STAMP)}` }] },
-        ...(p.cars.some((c) => c.towed) ? [{ title: "Yediemin otoparkı", note: "Çekilen araç burada bekler; bekledikçe sessizleşir.", actions: [{ id: "cekilen", label: `Aracını teslim al · ${tl(TOW)}` }] }] : []),
+        ...(p.cars.some(pound) ? [{ title: "Yediemin otoparkı", note: "Çekilen araç burada bekler; bekledikçe sessizleşir.", actions: [{ id: "cekilen", label: `Aracını teslim al · ${tl(TOW)}` }] }] : []),
       ],
     };
   if (svc === "avukat") {

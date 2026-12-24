@@ -45,6 +45,9 @@ import { atHome } from "./house.ts";
 import { doWhy, isKid, near as nearSwings } from "./child.ts";
 import { legsOf, nightOf } from "./age.ts";
 import { powerOn, waterOn } from "./bills.ts";
+import { canDuck, duck, duckOdds } from "./chase.ts";
+import { atDoor, garageAct, meetNow } from "./garage.ts";
+import { allHere } from "../core/late.ts";
 
 const R = 0.2;
 export const BUCKET = 8;
@@ -288,7 +291,7 @@ export function playerMinute(w: World, m: number): void {
     }
     if (m >= p.sleepUntil) {
       if (p.held === "cezaevi" || p.held === "nezaret") p.done.freedAt = m;
-      w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun; hastane karşıda, vapurla döndün. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "idman" ? "İdman bitti. Ter içindesin; kolların ağır, kafan hafif." : p.held === "okey" ? "Masadan kalktın. Kulağında hâlâ taş sesi." : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : p.held === "sinav" ? "Sınavdan çıktın. Kapıda herkes aynı soruyu birbirine soruyor." : "Sokağa geri döndün.", tick: w.tick };
+      w.toast = { text: p.held === "cezaevi" ? "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun; hastane karşıda, vapurla döndün. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "idman" ? "İdman bitti. Ter içindesin; kolların ağır, kafan hafif." : p.held === "okey" ? "Masadan kalktın. Kulağında hâlâ taş sesi." : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : p.held === "kacis" ? "Döndün. Motor soğudu, sokak da: kimse sana bakmıyor." : p.held === "sinav" ? "Sınavdan çıktın. Kapıda herkes aynı soruyu birbirine soruyor." : "Sokağa geri döndün.", tick: w.tick };
       if (p.held === "kaldirim") woken(w);
       const out = LET_OUT[p.held!];
       if (out) {
@@ -457,8 +460,11 @@ export function findTarget(w: World): Target | null {
     work = workStop(w),
     at = stop ? Math.hypot(stop.x - p.x, stop.y - p.y) : 99,
     on = rideOf(w);
+  // nobody of them is looking just now
+  if (w.chase && canDuck(w)) return { kind: "use", id: "dal", label: `Ara sokağa dal · 🎲 %${Math.round(duckOdds(w) * 100)}`, x: p.x, y: p.y };
   // at the wheel there are two things to do: the job, without getting off, and getting off
   if (on) {
+    if (p.garaj && atDoor(w, on) && on.v < 3) return { kind: "use", id: "garaj", label: `Garaja sok · ${nameOf(on)}`, x: p.x, y: p.y };
     if (stop && at < 2.1 && on.v < 2.4 && w.player.phone.gig!.kind !== "vardiya") return { kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y };
     return on.v < 1.6 ? { kind: "off", id: String(on.id), label: `İn · ${nameOf(on)}`, x: p.x, y: p.y } : null;
   }
@@ -535,6 +541,7 @@ export function findTarget(w: World): Target | null {
     offer({ kind: "svc", id: "kose", label: `${t.name} köşesi · ${held === "sen" ? "senin" : held ? rivalDef(held).name : "sahipsiz"}`, x: t.corner[0], y: t.corner[1] }, Math.hypot(t.corner[0] - p.x, t.corner[1] - p.y) + 0.15, 1.15);
   }
   for (const s of SERVICES) {
+    if (s.id === "bulusma" && !(allHere() && meetNow(minuteOf(w)))) continue; // one night a month
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
     // standing right at a counter or a stop means that's what the player is there for: someone
     // walking past doesn't steal the prompt (a tram stop is on a busy pavement)
@@ -578,7 +585,7 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "off") return dismount(w);
   if (t.kind === "use") {
-    const said = doThing(w, Number(t.id));
+    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : doThing(w, Number(t.id));
     if (said) w.toast = { text: said, tick: w.tick };
     return p.held !== null;
   }

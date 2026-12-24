@@ -3125,6 +3125,16 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **How:** all branches were merged into `yayin/toplu` with their history and sent once, so that ten pieces cost one build at Cloudflare. The pieces touch different games; what they share is this ledger, the asset register, the shelves of the home page and the list of pinned files (now `scripts/pinned-files.json`).
 - Native follow-up: as said in the single entries.
 
+## 2026-12-24 — SOCIAL ENGINE: somebody behind one (package D7a)
+
+- **What:** whoever drives off when told to stop is followed: a patrol car that keeps to the roads, officers on foot, a strip over the street that says whether they see one and how long they will look. Corners, crowds, doors, alleys, other clothes, a garage and three roads out of the district get one away; a number plate that was read is a letter in the morning. A workshop paints cars, fits seven things to them, changes plates and takes stolen ones apart, one a fortnight; three garage doors for rent; a car meet on the last Saturday of the month.
+- **Where:** the street; three new counters (Tulumba Kaporta, Han Garajları, the east end of the quay that one night); the telephone's page "Araç"; the agenda; a new paragraph on the help page.
+- **Also:** a loud exhaust at night wakes the neighbours; a car people turn round for is asked after by the young ones and looked at longer at the roadside.
+- **Unchanged:** the look, the save version (11); a life in which nobody runs goes as it did.
+- **Limits kept:** nothing here teaches a method; running costs more than stopping, and what was running is on file.
+- **Proof:** `tests/chase.test.ts`, `tests/garage.test.ts`, `scripts/social-engine/chase.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
+
 ## 2026-12-24 — A new mark: the golden T
 
 - **What:** the T cut from gold, drawn by the owner, takes the place of the T in the green box. It stands free in the bar of the home page and of Sources (30 px on a desk, 20 px on a phone, where a sturdier cut is used) and leads home; the word TARIKLAB beside it is gone there. The browser's tab, the app icons and the manifest show it on black.

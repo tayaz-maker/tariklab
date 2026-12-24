@@ -6,6 +6,8 @@ import { STYLES } from "../render/buildings.ts";
 import { TRAM_STOPS } from "../sim/tram.ts";
 import { iconUrl } from "./icons.ts";
 import { TURFS, colourOf, rivalDef } from "../world/turf.ts";
+import { meetNow } from "../sim/garage.ts";
+import { minuteOf } from "../core/time.ts";
 
 /** `goal`: the next thing to do, marked with an arrow rather than a ring. */
 export type Mark = { x: number; y: number; col: string; goal?: boolean; /** A small picture in a frame instead of a ring: a friend's face, one's own scooter. */ pic?: HTMLCanvasElement };
@@ -232,6 +234,9 @@ export function places(w: World): Place[] {
     s("kiralik", "Kiralık scooter", "arac"),
     s("galeri", "Oto galeri", "arac"),
     s("benzin", "Benzinci", "benzin"),
+    s("kaporta", "Tulumba Kaporta", "arac"),
+    s("garaj", "Han Garajları", "kilit"),
+    ...(meetNow(minuteOf(w)) ? [s("bulusma", "Araç buluşması", "yildiz")] : []),
     s("pasaj", "Sahaf Pasajı", "kitap"),
     s("eczane", "Eczane", "saglik"),
     s("saglik", "Doktor, dişçi", "saglik"),

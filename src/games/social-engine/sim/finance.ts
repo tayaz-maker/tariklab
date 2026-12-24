@@ -19,7 +19,8 @@ import { owedOnCard } from "./purse.ts";
 
 export const emptyFin = (): Fin => ({ bank: 0, deposit: null, usd: 0, eur: 0, altin: 0, stocks: {}, bonds: [], loan: null, mortgage: null, sicil: 50, icra: null, cost: {} });
 
-export type Action = { id: string; label: string; amount?: string; off?: string };
+/** `amount` asks for a number and says of what; `not` is a word under the label and asks for nothing. */
+export type Action = { id: string; label: string; amount?: string; not?: string; off?: string };
 export type Group = { title: string; note?: string; lines?: [string, string][]; actions: Action[] };
 export type View = { title: string; sub: string; lines: [string, string][]; groups: Group[]; closed?: string };
 
