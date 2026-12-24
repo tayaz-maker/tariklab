@@ -607,7 +607,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       blob(X(ax) + 1, Y(ay), 8, 3);
     };
     for (const n of w.npcs) if (!n.hidden && !n.rides) foot(n.id, n.x, n.y);
-    for (const q of w.cats) blob(X(f.at(q.id, q.x, q.y)[0]), Y(f.at(q.id, q.x, q.y)[1]), 6, 2);
+    for (const q of w.cats) if (!venueAt(q.x, q.y)) blob(X(f.at(q.id, q.x, q.y)[0]), Y(f.at(q.id, q.x, q.y)[1]), 6, 2);
     if (f.showPlayer && !w.player.sleepUntil && w.player.on === null) foot("player", w.player.x, w.player.y);
     /** Every vehicle on the street and whoever is on it: where it is just now, and which way it points. */
     const traffic: { c: Wheels; x: number; y: number; a: number; who: Look | null; me: boolean; load: boolean }[] = [];

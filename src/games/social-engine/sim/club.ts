@@ -21,20 +21,21 @@ import { hold } from "./vice.ts";
 
 export const clubOf = (id: string): Kulup | undefined => KULUPLER.find((k) => k.id === id);
 /** Where each of them meets: a step from the door. */
-export const PLACE: Record<string, [number, number]> = { pasaj: [17.5, 10.5], cay: [9.5, 16.5], rihtim: [30.5, 27.5], meydan: [24.5, 20.5], hamam: [90.5, 10.5], muhtar: [98.5, 10.5] };
+export const PLACE: Record<string, [number, number]> = { pasaj: [17.5, 10.5], cay: [9.5, 16.5], rihtim: [30.5, 25.5], meydan: [24.5, 20.5], hamam: [90.5, 10.5], muhtar: [98.5, 10.5] };
 /** One's own club meets in the tea garden, at eight. */
 const OWN_AT = hm(20);
 const ownOf = (q: Quarter): (typeof KUR)[number] | undefined => KUR.find((k) => k.id === q.kur?.id);
 export const MOST = 3;
 type Call = { m: number; x: number; y: number; name: string; label: string; id: string };
-/** The next hour of any of them within a day, that one has not been at yet. */
+/** The next hour of any of them that one has not been at yet. */
 export function clubCall(w: World): Call | null {
   const q = w.player.mah,
     m = minuteOf(w);
   if (!q) return null;
   const out: Call[] = [],
     put = (id: string, gun: number, saat: number, son: number, at: [number, number], name: string): void => {
-      for (const d of [dayOf(m), dayOf(m) + 1]) if (dowOf(d * DAY) === gun && son !== d && d * DAY + saat > m - 30) out.push({ m: d * DAY + saat, x: at[0], y: at[1], name, label: "Toplantıya gir", id });
+      for (let d = dayOf(m); d < dayOf(m) + 9; d++)
+        if (dowOf(d * DAY) === gun && son !== d && d * DAY + saat > m - 30) return void out.push({ m: d * DAY + saat, x: at[0], y: at[1], name, label: "Toplantıya gir", id });
     };
   for (const id in q.kulup) {
     const k = clubOf(id);
@@ -121,7 +122,7 @@ export function clubAct(w: World, at: At, way: number, ok: boolean): string {
   b.son = dayOf(m);
   b.bag = clamp(b.bag + 3, 0, 100);
   if ("kaci" in b) b.kaci = 0;
-  for (const id of guests) {
+  for (const id of c ? [c.bas, ...guests] : guests) {
     const n = who(w, id);
     if (n) n.rel.player = clamp((n.rel.player ?? 0) + ("basi" in b && b.basi ? 1.8 : 1.2), -100, 100);
   }
@@ -129,6 +130,7 @@ export function clubAct(w: World, at: At, way: number, ok: boolean): string {
   bump(p, "sosyallik", 0.7);
   if (a === "dernek") bump(p, "nufuz", 0.5);
   p.done.kulup = (p.done.kulup ?? 0) + 1;
+  p.done.kulupDay = dayOf(m);
   if (!w.over) hold(w, "kulup", Math.max(20, (c?.sure ?? 75) - 10));
   return [said, out].filter(Boolean).join(" ");
 }

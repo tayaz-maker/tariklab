@@ -22,6 +22,7 @@ import { CAPER, buyKit, kitFor, tableAct, tableView } from "./caper.ts";
 import { SHADE, shadeAct, shadeView } from "./shade.ts";
 import { HABIT, habitAct, habitView } from "./habit.ts";
 import { SECRETS, secretSheet } from "./secret.ts";
+import { QUARTER, quarterPress, quarterSheet } from "./quarter.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -30,7 +31,7 @@ import { SECRETS, secretSheet } from "./secret.ts";
 const MONEY = new Set(["atm", "banka", "kuyumcu"]);
 const CRIME = new Set(["suc", "avukat", "karakol"]);
 /** Which counter a counter's "back" button returns to. */
-export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", masa: "suc", kutu: "suc", rehin: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
+export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", kedi: "hayat", kulup: "hayat", parti: "hayat", secim: "hayat", masa: "suc", kutu: "suc", rehin: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
 
 export function serviceView(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
@@ -44,6 +45,7 @@ export function serviceView(w: World, id: string): View {
   if (SHADE.has(id)) return shadeView(w, id);
   if (HABIT.has(id)) return habitView(w);
   if (SECRETS.has(id)) return secretSheet(w);
+  if (QUARTER.has(id)) return quarterSheet(w, id);
   if (GARAGE.has(id)) return withKit(w, id, garageView(w, id));
   if (id === "kose") {
     const v = cornerView(w);
@@ -81,6 +83,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (CAPER.has(id)) return tableAct(w, action);
   if (SHADE.has(id)) return shadeAct(w, id, action);
   if (HABIT.has(id)) return habitAct(w, action);
+  if (QUARTER.has(id)) return quarterPress(w, id, action);
   if (GARAGE.has(id)) return garageAct(w, id, action);
   if (id === "kose") return (allHere() ? cornerMoreAct(w, action) : null) ?? cornerAct(w, action);
   if (id === "saglik") return clinicAct(w, action);

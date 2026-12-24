@@ -62,6 +62,7 @@ import { STORY_NAMES, STORY_PEOPLE, isHarsh, setHarsh, storyLine } from "../sim/
 import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, learnPerk, levelNeed, perkBlock } from "../sim/rpg.ts";
 import { esc } from "./esc.ts";
 import { paperPage, posta, postaPress } from "./fame.ts";
+import { raf, rafPage, waveRow } from "./quarter.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 /** The same, with the die drawn as this game draws it and not as the device would. */
@@ -989,11 +990,11 @@ function openShopBook(): void {
 }
 
 /** Whether what has come up is one of those the character has been told to see to alone. */
-const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && !ownToAnswer(at) : at.k === "takvim" ? quiet.includes("takvim") && !ownToAnswer(at) : at.k === "para" ? quiet.includes("para") && !ownToAnswer(at) : at.k === "huy" ? quiet.includes("saglik") && !ownToAnswer(at) : at.k === "un" ? quiet.includes("mesaj") && !ownToAnswer(at) : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
+const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && !ownToAnswer(at) : at.k === "takvim" ? quiet.includes("takvim") && !ownToAnswer(at) : at.k === "para" ? quiet.includes("para") && !ownToAnswer(at) : at.k === "huy" ? quiet.includes("saglik") && !ownToAnswer(at) : at.k === "un" || at.k === "mah" ? quiet.includes("mesaj") && !ownToAnswer(at) : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
-  kacis: "Yol seni götürüyor…", kesif: "Etrafa bakıyorsun, etraf da sana…", kulak: "Vitrine bakıyorsun; kulağın başka yerde…", gun: "Altın günündesin…", takvim: "Kalabalığın içindesin…", hekim: "Köşe Han'dasın…", tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
+  kacis: "Yol seni götürüyor…", kesif: "Etrafa bakıyorsun, etraf da sana…", kulak: "Vitrine bakıyorsun; kulağın başka yerde…", kulup: "Toplantıdasın…", parti: "Evin kalabalık; ses de ışık da taşıyor…", gun: "Altın günündesin…", takvim: "Kalabalığın içindesin…", hekim: "Köşe Han'dasın…", tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
 };
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
@@ -1019,6 +1020,9 @@ function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "job") return { icon: "is", verb: t.label.split(" · ")[0].replace(/^(Paketi |Eşyaları |Teslim )/, "").replace(/^./, (x) => x.toLocaleUpperCase("tr")), of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "dolap") return { icon: "dolap", verb: "Giyin", of: touching() ? "dolap" : t.label };
   if (t.id === "yukle") return { icon: "cep", verb: "Yükle", of: touching() ? t.label.split(" · ")[1] + " kasa" : t.label };
+  if (t.kind === "use" && t.id === "not") return { icon: "mercek", verb: "Buraya bak", of: touching() ? "" : t.label.split(" · ")[1] };
+  if (t.kind === "use" && t.id === "kiyi") return { icon: "mercek", verb: "Kıyıda ara", of: touching() ? "" : "yağmurdan sonra" };
+  if (t.kind === "use" && t.id === "sokak") return { icon: /salla/.test(t.label) ? "hsalla" : /oyna/.test(t.label) ? "hdans" : "halkis", verb: /salla/.test(t.label) ? "El salla" : /oyna/.test(t.label) ? "Oyna" : "Alkışla", of: touching() ? (/salla/.test(t.label) ? "vapura" : "Ozan'a") : t.label };
   if (t.id === "kulak") return { icon: "kulak", verb: "Kulak ver", of: touching() ? "iki kişi konuşuyor" : t.label.split(" · ")[1] ?? "" };
   if (t.id === "isbasi" || t.id === "kesif") return { icon: t.id === "kesif" ? "mercek" : "gece", verb: t.id === "kesif" ? "Bak" : "Gir", of: touching() ? (t.id === "kesif" ? "etrafa" : "işe başla") : t.label };
   if (t.kind === "use" && t.id === "dal") return { icon: "git", verb: "Dal", of: touching() ? t.label.split(" · ")[1] : t.label };
@@ -1176,6 +1180,10 @@ function talkUi(w: World, now: number): void {
       const [, says, odds] = lines[i];
       return `<button type="button" data-opt="${esc(o.id)}" class="${point.has(o.id) ? "lead" : o.id === "bye" ? "out" : ""}${long[i] ? " wide" : ""}">${icon(optIcon(o.id, o.label), 1.5)}<span>${withOdds(odds ? `${says}  🎲 ${odds}` : says)}</span><i class="n">${i + 1}</i></button>`;
     }).join("");
+    // and what can be said without a word
+    const wordless = !!w.player.mah && allHere() && c.opts.some((o) => o.id === "bye") && c.opts.length > 2;
+    $("talk-hal").hidden = !wordless;
+    if (wordless) $("talk-hal").innerHTML = waveRow(w, n);
     spell(typed.text, 0);
     if (fell) $("die").style.bottom = `${Math.round(innerHeight - box.getBoundingClientRect().top)}px`; // it lands on the box
   }
@@ -1252,7 +1260,7 @@ const spellOut = (): boolean => {
 $("talk").addEventListener("click", (e) => {
   if (!(e.target as HTMLElement).closest("button")) spellOut();
 });
-$("talk-opts").addEventListener("click", (e) => {
+for (const id of ["talk-opts", "talk-hal"]) $(id).addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-opt]");
   if (b && world) choose(world, b.dataset.opt!);
 });
@@ -1450,7 +1458,7 @@ function aimsOf(w: World): string {
 /** The book: everything about one's own life in one place. A row of pictures across the top turns the pages. */
 const PAGES: [string, string, string, string[]][] = [
   // page, its name, its picture, and the tabs that belong to it
-  ["goals", "Bugün", "hedef", ["goals", "stories"]],
+  ["goals", "Bugün", "hedef", ["goals", "stories", "raf"]],
   ["self", "Ben", "kisi", ["self"]],
   ["skills", "Yetenek", "yetenek", ["skills"]],
   ["bag", "Cep", "cep", ["bag"]],
@@ -1470,15 +1478,17 @@ function book(w: World, tab: string): string {
     const at = CHAPTERS.indexOf(nextGoal(w)?.chapter ?? CHAPTERS[CHAPTERS.length - 1]),
       left = p.rent.due - m0;
     lead = leadOf(w, lead?.id);
-    body = `<h2>Defter</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"]])}
+    body = `<h2>Defter</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"], ["raf", "Raf"]])}
       ${lead ? `<div class="now">${icon("hedef", 2)}<span><small>Sırada</small><b>${esc(lead.text)}</b></span>${lead.at || lead.app ? `<button class="btn primary" data-a="go">${lead.at ? "Git" : "Telefonu aç"}</button>` : ""}</div>` : ""}
       ${aimsOf(w)}
       ${CHAPTERS.slice(Math.max(0, at - 1), at + 2).map((ch) => `<h3>${esc(ch)}</h3>${GOALS.filter((g) => g.chapter === ch).map((g) => `<div class="check ${goalMet(w, g) ? "done" : ""}"><i></i><span>${esc(g.text(w))}</span></div>`).join("")}`).join("")}
       ${at + 2 < CHAPTERS.length ? `<p class="note">Daha ileride ${CHAPTERS.length - at - 2} bölüm daha var.</p>` : ""}
       <h3>Hesap</h3><div class="times"><span>Cüzdan ${tl(p.money)}</span><span>Banka ${tl(p.fin.bank)}</span>${p.golge?.kirli ? `<span>Kutu ${tl(p.golge.kirli)}</span>` : ""}<span>Net varlık ${tl(netWorth(w))}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${count(p.done.errand ?? 0)}</span><span>${p.rent.owed ? `Kira borcu ${tl(p.rent.owed)}` : p.home.rent ? `Kiraya ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat` : "Kira yok"}</span></div>
       <h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
+  } else if (tab === "raf") {
+    body = `<h2>Raf</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"], ["raf", "Raf"]])}${rafPage(w)}`;
   } else if (tab === "stories") {
-    body = `<h2>Hikâyeler</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"]])}
+    body = `<h2>Hikâyeler</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"], ["raf", "Raf"]])}
       <p class="note">Sırası gelenin başında sarı bir ünlem durur. ${icon("zar", 1)} işaretli seçenekler bir niteliğe zar atar; şansı yanında yazar.</p>
       <div class="list">${STORY_PEOPLE.map((id) => {
         const l = storyLine(w, id);
@@ -1652,6 +1662,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>İçerisi</h3><p>Ceza kesilince günler bir gecede geçmez. Sabahın neye ayrıldığını sorarlar: atölye, kütüphane, avlu, volta ya da marangoz Kerim Usta. Birkaç günde bir bir şey olur; hâlin iyi yazılırsa cezanın dörtte birine kadarı silinir. Kapıda kimin beklediği, dışarıda kime nasıl davrandığına bakar.</p>
       <h3>Adın, masan, sözün</h3><p>Racon büyüdükçe mahalle sana başka bir şey der: selam verilen, delikanlı, ağabey ya da abla, reis, baba ya da ana. Her birinin bir getirisi, bir de isteği vardır; Telefon › <b>Tayfa</b>'nın tepesinde yazar. Derdi olan kapını çalar. İki kişin olunca dört sandalye verirsin: sağ kol, kâtip, şoför, gözcü. Akşam köşesinde rakibine <b>Masaya otur</b> dersen ertesi gün dokuzda Yıldız'ın arka kapısında barış, ittifak ya da sınır konuşulur; verilen söz tutulur, tutulmayan duyulur. İstersen onun yanına da girersin, istersen hepsinden kalkarsın: sekiz perşembe sürer. Sevdiğin birine <b>Gel, biraz dolaşalım</b> de; yanında yürür, arabana biner, kavgada durur, gördüğünü de anlatır.</p>
       <h3>Balkon, sırlar ve Posta</h3><p>Telefondaki <b>Balkon</b>'a yalnız o gün gerçekten olanı asarsın: yeni ceket, dolu kova, kedi, düğün. Bakan çoğaldıkça biri iş getirir, biri zam; on beş bakandan sonra <b>Canlı çık</b> açılır, rezil olmak da bir sonuçtur. Sokakta iki kişi konuşurken yakınlarında durursan düğme <b>Kulak ver</b> olur: iki yarım bir sır eder, Defter › Cep › <b>Bildiklerin</b> sayfasında durur. Saklarsın, sahibine söylersin ya da bir meraklıya verirsin; sahibi duyabilir. İyilik ettiğin, konuşurken bir şey istersen kırmaz; bir gün o da ister. <b>Kibrit</b>'te herkes yetişkindir ama herkes yazdığı kişi değildir; para isteyene para yollanmaz. Cumartesi çıkan <b>Daramcık Postası</b> Mahalle › Posta'dadır. Aylar önce kapıda verdiğin bir karar, bir akşam geri gelip nereden geldiğini söyler.</p>
+      <h3>Mahalle hayatı ve Raf</h3><p>Defter › Hayat'ın altında dört kapı var. <b>Kulüpler</b>: en çok üçüne üye olursun, saati ajandana düşer; gelmeyenin sandalyesi verilir. <b>Evde toplanma</b>: üçten sekize misafir, bir sofra, bir müzik; saat sekizde evde ol. <b>Kedi</b> sahiplenilmez: aynı kediyi iki haftada beş ayrı gün sev, bir akşam paspasta oturur. <b>Muhtarlık seçimi</b> beş yılda bir, mart sonunda; kazanırsan üç sözünün de günü olur. Konuşurken dört küçük düğme söz söylemeden anlatır: el, alkış, oyun, kucak. Defter › <b>Raf</b>'ta ilkler ve dört takım durur; yağmurdan sonra rıhtımda <b>Kıyıda ara</b>, cumartesiden cumartesiye sahafın kutusu, ilk biten kitabın kenarında bir not.</p>
       <h3>Alışkanlık</h3><p>İlk seferde bir şey olmaz. Onuncudan sonra akşamlar uzar, içinden biri konuşmaya başlar. Defter › Cep › <b>Alışkanlıkların</b> sayfasında neyin seni nasıl tuttuğu yazar; oradan ya da bir akşam <b>Bırakıyorum</b> dersin. Bırakmak bir düğme değildir: bir akşam, sonra bir akşam daha. İlk cevap ancak <b>o gün doğruysa</b> tutar: yemek ye, çalış, yürü, birine söyle. 7., 14. ve 21. gece ajandada durur; o da bilir. Aç, kızgın, yalnız, yorgun olmak ve bazı köşeler sesi yükseltir; perşembe toplantısı, bilen biri ve Köşe Han'dan sevkle poliklinik kısar. Kayarsan sayı sıfırlanır, öğrendiğin kalır. İçkiyi ve sakinleştiriciyi uzun kullanan birden kesmez, doktorla bırakır.</p><p>Bu bir oyun; dışarıda da yardım var ve işe yarıyor. Acil durumda <b>112</b>, danışmak için <b>115</b> (YEDAM) ve <b>191</b>. Arayanın adı sorulmaz.</p>
       <h3>Ev ve üst baş</h3><p>Eşyayı telefondan ya da Tepe Mobilya'dan alırsın; ertesi sabah kutuyla gelir, evdeyken <b>Evi düzenle</b> ile yerleştirirsin. Güzel ev iyi uyku, mutlu misafir ve bazen hırsız demektir. Kıyafet Değirmen Giyim'de, takım elbise Terzi Arif'te, saç Berber Cemil'de; dolabın başında <b>E</b> üstünü değiştirir. Şık giyinene kapılar açılır, sokağın adamına sokak; işlediğin suçtan sonra üstünü değiştirmek de bir fikir.</p>
       <h3>Harita</h3><p>Köşedeki küçük haritaya dokun ya da <b>M</b>'ye bas: bütün mahalle açılır. Bir yere dokununca oraya yürürsün.</p>
@@ -1844,7 +1855,7 @@ $("panel").addEventListener("click", (e) => {
       if (diff) floats.push({ text: `${diff > 0 ? "+" : "−"}${tl(Math.abs(diff))}`, x: world.player.x, y: world.player.y, born: now, col: diff > 0 ? "#9be7a8" : "#ffd27a" });
       // whatever takes the player away for a while (a tram ride, a match, the bath-house, a cell) happens out in the
       // world, not at a counter: close the panel and say what happened in a toast
-      if (world.fight || ["isbasi", "nizam", "huy", "un"].includes(world.player.career.at?.k ?? "")) closePanel(); // what comes next has a page of its own
+      if (world.fight || ["isbasi", "nizam", "huy", "un", "mah"].includes(world.player.career.at?.k ?? "")) closePanel(); // what comes next has a page of its own
       else if (world.player.held && world.player.held !== away) {
         world.toast = { text: said, tick: world.tick };
         closePanel();
@@ -1853,6 +1864,9 @@ $("panel").addEventListener("click", (e) => {
   } else if (b.dataset.posta) {
     postaPress(world, b.dataset.posta);
     openPanel("journal", "gazete");
+  } else if (b.dataset.raf) {
+    raf.sec = raf.sec === b.dataset.raf ? "" : b.dataset.raf;
+    openPanel("journal", "raf");
   } else if (b.dataset.tab) {
     perkMsg = "";
     posta.said = "";

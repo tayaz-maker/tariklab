@@ -96,7 +96,7 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
     money = q.kind === "kira" || q.kind === "paket" || q.kind === "fatura" || q.kind === "karthazir" || q.kind === "bes" || q.from === "sukran" || q.from === "gsm" || q.from === "banka" || q.from === "galeri" || q.from === "kiralik";
   if (greeting ? quiet.includes("selam") : money ? quiet.includes("para") && (q.from !== "banka" || q.kind === "karthazir") : false) return null;
   // word from a friend can be left unread too, but not a debt, a warning, or word from the street
-  if (!greeting && !money && !OFFICES[q.from] && ["davet", "zaman", "borc", "hikaye", "bilgi"].includes(q.kind) && quiet.includes("mesaj")) return null;
+  if (!greeting && !money && !OFFICES[q.from] && ["davet", "zaman", "borc", "hikaye", "bilgi", "yaris"].includes(q.kind) && quiet.includes("mesaj")) return null;
   const s = (k: StopKind, text: string, go: Go = { app: "konu", arg: q.from }): Stop => ({ k, m: q.m, text, go, msg: q.id });
   // the front page of the first of January says what a day's work is worth now: once a year that is worth looking up for
   if (q.from === "gazete") return quiet.includes("mesaj") ? null : s("mesaj", `${from}: “${short(q.text)}”`);
@@ -208,6 +208,8 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
       if (!quiet.includes("para") || ownToAnswer(p.career.at)) out.push({ k: moneyStop(p.career.at.id), m, text: v.text, ask: true });
     } else if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
       if (!quiet.includes("is")) out.push({ k: "mulk", m, text: v.text, ask: true });
+    } else if (p.career.at.k === "mah") {
+      if (!quiet.includes("mesaj") || ownToAnswer(p.career.at)) out.push({ k: "davet", m, text: `${v.title}. ${v.text}`, ask: true });
     } else if (p.career.at.k === "un") {
       if (!quiet.includes("mesaj") || ownToAnswer(p.career.at)) out.push({ k: "davet", m, text: `${v.title}. ${v.text}`, ask: true });
     } else if (p.career.at.k === "huy") {

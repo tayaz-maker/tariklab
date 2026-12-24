@@ -4,12 +4,13 @@
 import type { Career, Quarter, World } from "../core/types.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Face, View } from "./career.ts";
-import { clubAct, clubDates, clubFace, clubFill, clubMinute, clubTale } from "./club.ts";
+import { CLUBS, clubAct, clubCall, clubDates, clubDo, clubFace, clubFill, clubMinute, clubNow, clubPress, clubSheet, clubTale } from "./club.ts";
 import { waysOf } from "./fame.ts";
-import { partyAct, partyDates, partyFace, partyFill, partyMinute, partyTale } from "./party.ts";
-import { petAct, petDates, petFace, petFill, petMinute, petTale } from "./pet.ts";
+import type { View as Sheet } from "./finance.ts";
+import { PARTI, partyAct, partyCall, partyDates, partyDo, partyFace, partyFill, partyMinute, partyNow, partyPress, partySheet, partyTale } from "./party.ts";
+import { PETS, afterPet, petAct, petDates, petDo, petFace, petFill, petMinute, petSheet, petTale } from "./pet.ts";
 import { shelfMinute } from "./shelf.ts";
-import { voteAct, voteDates, voteFace, voteFill, voteMinute, voteTale } from "./vote.ts";
+import { VOTE, voteAct, voteDates, voteFace, voteFill, voteMinute, votePress, voteSheet, voteTale } from "./vote.ts";
 
 export const emptyQuarter = (): Quarter => ({ okus: {}, kedi: null, kulup: {}, kur: null, secim: null, muhur: null, rozet: {}, parca: {}, harita: 0, kiyi: -99, parti: null, tarz: null, hal: {}, next: 0, f: {} });
 export const mahOf = (w: World): Quarter => (w.player.mah ??= emptyQuarter());
@@ -23,10 +24,10 @@ export const partsOf = (at: At): [string, string, string] => {
 export const ask = (w: World, id: string, what: string, m: number, own = false): void => void (w.player.career.at = { k: "mah", id, m, what, step: 0, ...(own ? { score: 1 } : {}) });
 const PET = ["geldi", "hal", "veda"],
   CLUB = ["kulup", "kur"],
-  VOTE = ["kampanya", "sandik", "muhur", "hesap", "sayim"];
+  SEAL = ["kampanya", "sandik", "muhur", "hesap", "sayim"];
 type Part = { tale: (w: World, at: At) => Tale | undefined; face: (w: World, at: At) => Face; fill: (w: World, at: At, t: string) => string; act: (w: World, at: At, way: number, ok: boolean) => string };
 const of = (k: string): Part =>
-  PET.includes(k) ? { tale: petTale, face: petFace, fill: petFill, act: petAct } : CLUB.includes(k) ? { tale: clubTale, face: clubFace, fill: clubFill, act: clubAct } : VOTE.includes(k) ? { tale: voteTale, face: voteFace, fill: voteFill, act: voteAct } : { tale: partyTale, face: partyFace, fill: partyFill, act: partyAct };
+  PET.includes(k) ? { tale: petTale, face: petFace, fill: petFill, act: petAct } : CLUB.includes(k) ? { tale: clubTale, face: clubFace, fill: clubFill, act: clubAct } : SEAL.includes(k) ? { tale: voteTale, face: voteFace, fill: voteFill, act: voteAct } : { tale: partyTale, face: partyFace, fill: partyFill, act: partyAct };
 const HEAD: Record<string, string> = { geldi: "Paspasta", hal: "Evde", veda: "Akşam", kulup: "Toplantı", kur: "Senin kulübün", kampanya: "Seçime giderken", sandik: "Sandık", sayim: "Sayım", muhur: "Mühür", hesap: "Bir yıl sonra", parti: "Evde misafir", tarz: "Sokağın şıkı" };
 /** What has come up, laid out. */
 export function mahView(w: World): View | null {
@@ -53,6 +54,7 @@ export function quarterMinute(w: World, m: number): void {
   shelfMinute(w, m);
   if (!q) return;
   petMinute(w, q, m);
+  if (!w.paper) afterPet(w, m);
   clubMinute(w, q, m);
   partyMinute(w, q, m);
 }
@@ -66,3 +68,19 @@ export function quarterYear(w: World): string {
   if (q?.muhur) return "Mühür sende; bir yıl kapalı kalan muhtarlık olmaz.";
   return "";
 }
+
+// ---- the next agreed hour of any of them (sim/career.ts), and their pages (sim/services.ts) -----------------------------------------------------------------
+export type Hour = { m: number; x: number; y: number; name: string; label: string };
+export function quarterCall(w: World): Hour | null {
+  const l = [clubCall(w), partyCall(w)].filter((x): x is NonNullable<typeof x> => !!x);
+  return l.sort((a, b) => a.m - b.m)[0] ?? null;
+}
+/** The one that is on just now. */
+export const quarterStop = (w: World): Hour | null => (partyNow(w) ? partyCall(w) : clubNow(w));
+export const quarterDo = (w: World): string => (partyNow(w) ? partyDo(w) : clubDo(w));
+export const QUARTER = new Set(["kedi", "kulup", "secim", "parti"]);
+export const quarterSheet = (w: World, id: string): Sheet => (PETS.has(id) ? petSheet(w) : CLUBS.has(id) ? clubSheet(w) : VOTE.has(id) ? voteSheet(w) : PARTI.has(id) ? partySheet(w) : petSheet(w));
+export const quarterPress = (w: World, id: string, action: string): string => (PETS.has(id) ? petDo(w, action) : CLUBS.has(id) ? clubPress(w, action) : VOTE.has(id) ? votePress(w, action) : partyPress(w, action));
+/** What a room says when the light goes out. */
+const OUT = ["Işık söndü, kapı kilitlendi; konuşma kaldırımda bir çeyrek daha sürdü.", "Sandalyeler üst üste kondu. Seninki en üstte.", "Dağıldınız. Biri \"haftaya\" dedi; herkes haftayı kabul etti.", "Kapıda ayakkabı bağlarken en önemli şey söylendi; hep öyle olur."];
+export const roomOver = (w: World): string => OUT[(w.player.done.kulup ?? 0) % OUT.length];

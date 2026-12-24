@@ -1,0 +1,346 @@
+// The life of the quarter, as it is looked at: the flat with a cat in it, the rooms with a day on their doors, a school with a curtain in it, a table for
+// nine, three chairs on a pavement; and the shelf in the notebook with everything that stands on it. Nothing is loaded from anywhere. It comes after the
+// first screen (core/late.ts).
+import type { Look, Npc, World } from "../core/types.ts";
+import { dateText, hm, minuteOf, todOf } from "../core/time.ts";
+import { cat, faceLook } from "../render/folk.ts";
+import { Pix, blend, dk, hex, lt } from "../render/pix.ts";
+import { HARITA, ROZETLER, TAKIMLAR } from "../world/shelf.ts";
+import { HAREKETLER } from "../world/wave.ts";
+import { clubOf } from "../sim/club.ts";
+import { clueOf, hasPart, haveOf } from "../sim/shelf.ts";
+import { petOf } from "../sim/pet.ts";
+import { here } from "../sim/party.ts";
+import { emptyQuarter } from "../sim/quarter.ts";
+import { saidToday } from "../sim/wave.ts";
+import { momentView } from "../sim/career.ts";
+import { esc } from "./esc.ts";
+import { stopped } from "./fame.ts";
+import { icon } from "./icons.ts";
+import { film, landing } from "./nizam.ts";
+import { PH as H, PW as W, keep, stamp } from "./scene.ts";
+
+const sig = (l: Look): string => Object.values(l).join();
+const lookOf = (w: World, id: string): Look | null => {
+  const n = w.npcs.find((q) => q.id === id);
+  return n ? faceLook(n.id, n.look) : null;
+};
+/** A wall, a floor, the line between them. */
+const chamber = (g: Pix, wall: string, floor: string, y = 44): void => {
+  g.r(0, 0, W, y, hex(wall)).r(0, y - 3, W, 3, dk(hex(wall))).r(0, y, W, H - y, hex(floor)).r(0, y, W, 1, dk(hex(floor), 2));
+  for (let k = 0; k < 9; k++) g.r((k * 41) % W, y + 5 + ((k * 7) % 18), 14, 1, dk(hex(floor)));
+};
+const lampOf = (g: Pix, x: number, y: number): void => {
+  g.r(x, y, 1, 14, hex("#8a7a5a")).r(x - 4, y - 5, 9, 6, hex("#ffd98a")).r(x - 4, y - 5, 9, 1, hex("#fff2d0")).r(x - 2, y + 14, 5, 1, hex("#5a4a3a"));
+  for (let j = -16; j < 17; j++) for (let i = -16; i < 17; i++) if (i * i + j * j < 240 && (i + j) % 2 === 0 && x + i >= 0 && x + i < W && y + j >= 0 && y + j < H) g.p(x + i, y + j, blend(g.at(x + i, y + j), hex("#ffe6a0"), 0.28));
+};
+const nightWindow = (g: Pix, x: number, y: number, night: boolean): void => {
+  g.r(x, y, 34, 24, hex("#fff2d0")).r(x + 2, y + 2, 14, 20, hex(night ? "#1c1650" : "#9adcff")).r(x + 18, y + 2, 14, 20, hex(night ? "#241a5e" : "#b8e8ff"));
+  for (let k = 0; k < 7; k++) g.r(x + 3 + ((k * 5) % 28), y + 12 + ((k * 3) % 9), 2, 2, hex(night ? (k % 2 ? "#ffd23f" : "#ff8fc0") : "#e0a080"));
+  if (night) g.e(x + 26, y + 6, 2, 2, hex("#fff2d0"));
+};
+
+// ---- a cat ------------------------------------------------------------------------------------------------------------------------------------------------------
+/** The living room of an evening: the chair, the lamp, and whoever is on or beside or above it. */
+function parlour(w: World, coat: number, what: string, night: boolean): string {
+  const p = w.player;
+  return film(`oda|${coat}|${what}|${night}|${sig(p.look)}`, (g, c, i, hop, put) => {
+    chamber(g, night ? "#4a3a7a" : "#c8a8c0", night ? "#5a3a4a" : "#a8785a");
+    nightWindow(g, 14, 8, night);
+    // a sofa, a rug, a bowl
+    g.r(62, 30, 56, 18, hex("#c0344a")).r(58, 34, 8, 18, hex("#a02a3e")).r(114, 34, 8, 18, hex("#a02a3e")).r(66, 38, 48, 10, hex("#e05a6a")).r(89, 38, 1, 10, hex("#a02a3e")).r(60, 52, 60, 2, hex("#3a1a24"));
+    g.e(90, 61, 40, 6, hex(night ? "#3a2a5a" : "#8a6ab0")).e(90, 61, 34, 4, hex(night ? "#4a367a" : "#a88ac8"));
+    g.r(142, 59, 12, 5, hex("#4fe3e0")).r(143, 59, 10, 1, hex(what === "ac" ? "#130b1b" : "#8a5a3a"));
+    if (night) lampOf(g, 132, 26);
+    if (what === "klavye") g.r(136, 40, 34, 3, hex("#8a5230")).r(140, 43, 2, 20, hex("#5a3422")).r(164, 43, 2, 20, hex("#5a3422")).r(150, 27, 15, 11, hex("#130b1b")).r(151, 28, 13, 9, hex(i % 2 ? "#7cf0c8" : "#9adcff")).r(156, 38, 4, 2, hex("#3a3450"));
+    if (what === "bardak") g.r(136, 40, 34, 3, hex("#8a5230")).r(140, 43, 2, 20, hex("#5a3422")).r(164, 43, 2, 20, hex("#5a3422")).r(138 - (i === 3 ? 1 : 0), 34, 4, 6, hex("#bcd8ea")).r(138 - (i === 3 ? 1 : 0), 36, 4, 4, hex("#c04a20"));
+    if (what === "kus") g.e(58, 62, 3, 2, hex("#a87a4a")).r(60, 59, 3, 3, hex("#a87a4a")).p(63, 60, hex("#ffb03a")).p(61, 60, hex("#130b1b"));
+    put();
+    stamp(c, p.look, 78, 56, { dir: 0, pose: what === "beste" ? "idle" : "sit", step: hop(0) });
+    if (what === "kayip" || what === "veda0") return;
+    const at: [number, number, "walk" | "sit" | "nap" | "eat"] = what === "klavye" || what === "bardak" ? [152, 28, "sit"] : what === "pencere" ? [30, 20, "sit"] : what === "kus" ? [38, 53, "sit"] : what === "ac" ? [138, 51, "eat"] : what === "koltuk" ? [104, 24, "sit"] : what === "beste" ? [128, 52, "walk"] : what === "veda" ? [92, 27, "nap"] : [94, 27, i % 2 ? "nap" : "nap"];
+    c.drawImage(cat(coat, at[2], hop(1), what === "bardak" || what === "beste"), at[0], at[1]);
+  });
+}
+/** The landing, the door ajar, and somebody on the mat who has been there for two days. */
+function mat(w: World, coat: number, night: boolean): string {
+  const p = w.player;
+  return film(`paspas|${coat}|${night}|${sig(p.look)}`, (g, c, i, hop, put) => {
+    chamber(g, "#d8cdb8", "#a89c90", 50);
+    g.r(0, 30, W, 20, hex("#8fae9c")).r(0, 29, W, 1, hex("#6f8e7c"));
+    g.r(66, 2, 44, 49, hex("#5a3422")).r(69, 5, 38, 46, hex("#ffd98a")).r(72, 8, 32, 30, hex("#ffe6b0")).r(104, 5, 12, 46, hex("#8a5230")).r(107, 9, 7, 16, hex("#7a4426")).r(107, 29, 7, 16, hex("#7a4426")).r(105, 27, 2, 3, hex("#ffd23f"));
+    g.r(76, 12, 12, 9, hex("#7a4a2c")).r(77, 13, 10, 7, hex("#7cc8f2"));
+    for (let y = 51; y < 68; y++) for (let x = 62 - (y - 51); x < 114 + (y - 51); x++) if ((x + y) % 2) g.p(x, y, blend(g.at(x, y), hex("#ffe6a0"), 0.5));
+    g.r(68, 56, 40, 9, hex("#7a5a3a")).r(70, 58, 36, 5, hex("#96724c"));
+    // the radiator inside, which is what it is about
+    for (let k = 0; k < 6; k++) g.r(90 + k * 2, 32, 1, 12, hex("#ffffff"));
+    if (night) for (let k = 0; k < g.d.length; k++) if (Math.abs((k % W) - 88) > 46) g.d[k] = blend(g.d[k], hex("#2a1a5e"), 0.5);
+    put();
+    stamp(c, p.look, 82, 52, { dir: 0, pose: "idle", step: hop(0) });
+    c.drawImage(cat(coat, "sit", i % 2, false), 82, 50);
+  });
+}
+
+// ---- the rooms -----------------------------------------------------------------------------------------------------------------------------------------------------
+/** Whoever is there: the one who runs it, two or three of the others, and the player. */
+function crowd(w: World, ids: string[]): Look[] {
+  return ids.map((id) => lookOf(w, id)).filter((l): l is Look => !!l).slice(0, 4);
+}
+function roomPic(w: World, id: string, night: boolean): string {
+  const p = w.player,
+    k0 = clubOf(id),
+    l = crowd(w, k0 ? [k0.bas, ...k0.uyeler] : (w.player.mah?.kur?.uye ?? []));
+  return film(`oda2|${id}|${night}|${sig(p.look)}|${l.map(sig).join("|")}`, (g, c, i, hop, put) => {
+    const chairs = (y: number, l2: number[], ink = "#8a5230"): void => { for (const x of l2) g.r(x - 6, y - 10, 12, 2, hex(ink)).r(x - 6, y - 8, 2, 9, dk(hex(ink))).r(x + 4, y - 8, 2, 9, dk(hex(ink))).r(x - 6, y - 22, 2, 13, hex(ink)); };
+    if (id === "kitap") {
+      chamber(g, "#5a3a4a", "#7a4a3a");
+      for (let r = 0; r < 3; r++) {
+        g.r(4, 13 + r * 13, 168, 2, hex("#3a1f24"));
+        for (let k = 0; k < 40; k++) {
+          const t = 7 + ((k * 7 + r * 5) % 4);
+          if ((k * 5 + r) % 11) g.r(5 + k * 4, 13 + r * 13 - t, 3, t, hex(["#c0344a", "#2f6fc0", "#e8a040", "#3f9a58", "#8d63ea", "#fff2d0", "#4fb0a8"][(k * 3 + r * 2) % 7])).r(5 + k * 4, 15 + r * 13 - t, 3, 1, hex("#ffd98a"));
+        }
+      }
+      g.e(88, 60, 44, 7, hex("#8a5230")).e(88, 59, 44, 6, hex("#a86a3a"));
+      for (const x of [62, 82, 108]) g.r(x, 56, 8, 3, hex("#fff6ea")).r(x + 4, 56, 1, 3, hex("#8a8298"));
+      lampOf(g, 88, 44);
+    } else if (id === "tavla") {
+      chamber(g, "#3a7a6a", "#a8785a");
+      g.r(8, 6, 40, 26, hex("#5a3422"));
+      for (let k = 0; k < 8; k++) g.r(11 + (k % 4) * 9, 9 + Math.floor(k / 4) * 12, 6, 8, hex("#bcd8ea")).r(11 + (k % 4) * 9, 12 + Math.floor(k / 4) * 12, 6, 5, hex("#c04a20"));
+      g.r(134, 14, 16, 26, hex("#e8a040")).e(142, 13, 7, 4, hex("#ffd23f")).r(148, 26, 6, 2, hex("#8a5a1a")).r(136, 40, 12, 3, hex("#8a5a1a"));
+      if (hop(0)) g.p(141, 6, hex("#ffffff")).p(143, 4, hex("#ffffff"));
+      else g.p(143, 6, hex("#ffffff")).p(141, 3, hex("#ffffff"));
+      g.r(66, 48, 44, 4, hex("#8a5230")).r(70, 52, 3, 14, hex("#5a3422")).r(103, 52, 3, 14, hex("#5a3422")).r(72, 43, 32, 5, hex("#5a3422")).r(74, 44, 13, 3, hex("#e8c890")).r(89, 44, 13, 3, hex("#e8c890"));
+      for (let k = 0; k < 6; k++) g.p(75 + k * 2, 44 + (k % 2), hex(k % 2 ? "#c0344a" : "#fff6ea")).p(90 + k * 2, 45 - (k % 2), hex(k % 2 ? "#fff6ea" : "#c0344a"));
+      g.r(86 + i * 2, 41 - hop(1), 2, 2, hex("#ffffff")).r(92 + i, 42, 2, 2, hex("#ffffff"));
+    } else if (id === "olta") {
+      for (let y = 0; y < 30; y++) g.r(0, y, W, 1, blend(hex("#4a4a9a"), hex("#ffb87a"), Math.floor(y / 5) / 6));
+      g.e(132, 28, 8, 8, hex("#ffe6a0"));
+      g.r(0, 28, W, 26, hex("#3a5a9a"));
+      for (let k = 0; k < 18; k++) g.r((k * 31 + i * 2) % W, 31 + ((k * 7) % 21), 6, 1, hex(k % 3 ? "#6a8ac8" : "#ffd8a0"));
+      g.r(0, 54, W, 16, hex("#8a8298")).r(0, 54, W, 2, hex("#c8c0d0")).r(20, 60, 10, 8, hex("#c0344a")).r(20, 60, 10, 2, hex("#ff8a9a")).e(25, 60, 3, 1, hex("#c8d8ea"));
+    } else if (id === "bisiklet") {
+      for (let y = 0; y < 34; y++) g.r(0, y, W, 1, blend(hex("#6ab0e0"), hex("#d8f0ff"), Math.floor(y / 6) / 6));
+      g.r(0, 24, W, 14, hex("#c88a6a"));
+      for (let k = 0; k < 6; k++) g.r(k * 30, 14 + (k % 3) * 3, 26, 24, hex(["#e0b080", "#d89a8a", "#c8b088", "#b8a8d0"][k % 4])).r(k * 30 + 5, 21, 5, 6, hex("#9adcff")).r(k * 30 + 15, 21, 5, 6, hex("#9adcff"));
+      g.r(0, 38, W, 32, hex("#b8aca0"));
+      for (let k = 0; k < 16; k++) g.r((k * 23) % W, 42 + ((k * 9) % 26), 9, 1, hex("#a89c90"));
+      for (const [x, ink] of [[28, "#c0344a"], [66, "#2f6fc0"], [150, "#3f9a58"]] as const) {
+        for (const o of [0, 19]) for (let a = 0; a < 24; a++) g.p(Math.round(x + o + Math.cos(a / 3.8) * 6), Math.round(60 + Math.sin(a / 3.8) * 6), hex("#130b1b"));
+        g.l(x, 60, x + 7, 51, hex(ink)).l(x + 7, 51, x + 16, 51, hex(ink)).l(x + 16, 51, x + 19, 60, hex(ink)).l(x + 7, 51, x + 10, 60, hex(ink)).l(x + 10, 60, x + 16, 51, hex(ink)).r(x + 5, 48, 5, 2, hex("#130b1b")).r(x + 14, 47, 6, 1, hex("#c8d0e4"));
+      }
+    } else if (id === "koro") {
+      chamber(g, "#a8c8c8", "#c8d8d8");
+      for (let k = 0; k < 4; k++) g.r(8 + k * 44, 10, 30, 34, hex("#e8f0f0")).e(23 + k * 44, 12, 15, 9, hex("#e8f0f0")).r(12 + k * 44, 14, 22, 30, hex("#6a9aa0")).e(23 + k * 44, 15, 11, 7, hex("#6a9aa0"));
+      g.r(0, 44, W, 3, hex("#ffffff")).e(88, 64, 38, 5, hex("#b8c8c8"));
+      for (let k = 0; k < 8; k++) {
+        const y = 28 - ((k * 9 + i * 4) % 28);
+        g.r(26 + ((k * 37) % 124), y + 3, 2, 2, hex(["#c0344a", "#8d63ea", "#e8a040"][k % 3])).r(28 + ((k * 37) % 124), y - 1, 1, 6, hex(["#c0344a", "#8d63ea", "#e8a040"][k % 3]));
+      }
+    } else if (id === "dernek") {
+      chamber(g, "#d8c8a0", "#8a6a5a");
+      g.r(10, 6, 30, 22, hex("#5a3422")).r(12, 8, 26, 18, hex("#7ac0e0")).r(12, 18, 26, 8, hex("#5fae58")).r(24, 12, 3, 8, hex("#ffffff"));
+      g.r(128, 4, 38, 30, hex("#8a5230"));
+      for (let k = 0; k < 9; k++) g.r(130 + (k % 3) * 12, 6 + Math.floor(k / 3) * 9, 10, 7, hex(["#fff6ea", "#ffe6a0", "#e8f0ff"][k % 3])).r(132 + (k % 3) * 12, 8 + Math.floor(k / 3) * 9, 6, 1, hex("#8a8298"));
+      g.r(48, 48, 80, 4, hex("#a86a3a")).r(52, 52, 3, 14, hex("#5a3422")).r(121, 52, 3, 14, hex("#5a3422"));
+      for (let k = 0; k < 4; k++) g.r(56 + k * 17, 45, 9, 3, hex("#fff6ea"));
+      g.r(116, 38, 6, 6, hex("#c0344a")).e(119, 35, 5, 4, hex("#3f9a58"));
+    } else {
+      // one's own: a ring of chairs in the tea garden after dark
+      for (let y = 0; y < 34; y++) g.r(0, y, W, 1, blend(hex("#120a3a"), hex("#3a2a7a"), Math.floor(y / 5) / 6));
+      for (let k = 0; k < 24; k++) g.p((k * 47) % W, (k * 11) % 26, hex((k + i) % 5 ? "#fff2d0" : "#8d63ea"));
+      g.r(0, 34, W, 36, hex("#5a4a5a")).e(88, 58, 60, 9, hex("#6a5868"));
+      for (let k = 0; k < 11; k++) g.r(10 + k * 15, 20 + ((k * (10 - k)) >> 3), 2, 2, hex((k + i) % 3 ? "#ffe6a0" : "#ff9ad0"));
+      if (w.player.mah?.kur?.id === "gokyuzu") g.l(112, 44, 122, 34, hex("#c8d0e4")).l(112, 45, 123, 35, hex("#c8d0e4")).l(114, 44, 110, 56, hex("#8a8298")).l(114, 44, 118, 56, hex("#8a8298"));
+    }
+    if (night && id === "bisiklet") for (let k = 0; k < g.d.length; k++) g.d[k] = blend(g.d[k], hex("#2a1a5e"), 0.4);
+    const row = id === "tavla" ? [[52, 64], [122, 64], [28, 66], [152, 66]] : id === "koro" ? [[38, 62], [60, 62], [116, 62], [138, 62]] : id === "dernek" ? [[60, 45], [82, 45], [104, 45], [152, 66]] : id === "bisiklet" ? [[52, 66], [92, 66], [138, 66], [16, 66]] : id === "olta" ? [[44, 62], [72, 62], [126, 62], [152, 62]] : [[40, 60], [64, 54], [112, 54], [136, 60]];
+    if (!["koro", "bisiklet", "olta", "dernek"].includes(id)) chairs(68, [40, 136, 88].slice(0, id === "tavla" ? 0 : 3));
+    put();
+    const pose = (k: number): "sit" | "tea" | "talk" | "idle" | "fish" => (id === "olta" ? "fish" : id === "koro" ? ((i + k) % 2 ? "talk" : "idle") : id === "bisiklet" ? "idle" : (i + k) % 4 === 0 ? "tea" : "sit");
+    l.forEach((q, k) => stamp(c, q, row[k][0], row[k][1], { dir: id === "olta" ? 1 : id === "dernek" && k < 3 ? 0 : row[k][0] < 88 ? 2 : 2, pose: pose(k), step: (i + k) % 2, flip: row[k][0] > 88 }));
+    if (id === "dernek") c.drawImage(g.canvas(), 48, 45, 80, 22, 48, 45, 80, 22);
+    stamp(c, p.look, id === "tavla" ? 88 : id === "bisiklet" ? 112 : id === "olta" ? 98 : 88, id === "tavla" ? 66 : id === "dernek" ? 69 : 66, { dir: id === "olta" ? 1 : id === "koro" ? 0 : 0, pose: id === "olta" ? "fish" : id === "koro" ? (i % 2 ? "talk" : "idle") : id === "bisiklet" || id === "dernek" ? "idle" : "sit", step: hop(1) });
+  });
+}
+
+// ---- the seal -----------------------------------------------------------------------------------------------------------------------------------------------------------
+/** The first form of the school: small benches, a curtain, a box with a slot in it, and in the evening chalk. */
+function school(w: World, count: boolean): string {
+  const p = w.player,
+    s = p.mah?.secim,
+    mine = s?.ben === "sen" ? s.oy : 50,
+    clerk = lookOf(w, "meltem");
+  return film(`okul|${count}|${Math.round(mine)}|${sig(p.look)}`, (g, c, i, hop, put) => {
+    chamber(g, "#e8dcb8", "#b08a62");
+    g.r(38, 4, 84, 32, hex("#8a5230")).r(40, 6, 80, 28, hex("#2a5a44"));
+    if (count) {
+      // two names, and as many lines as have been read out so far
+      const all = 26,
+        a = Math.round((all * mine) / 100),
+        done = 14 + i * 4;
+      for (const [y, n] of [[9, a], [22, all - a]] as const) {
+        g.r(44, y, 14, 2, hex("#e8f6ea")).r(44, y + 4, 9, 1, hex("#a8c8b4"));
+        for (let k = 0; k < Math.min(n, done / 1.4); k++) g.r(64 + k * 3 + Math.floor(k / 5) * 2, y - 1, 1, 7, hex("#ffffff"));
+      }
+    } else {
+      g.r(46, 11, 40, 2, hex("#e8f6ea")).r(46, 17, 56, 1, hex("#a8c8b4")).r(46, 21, 48, 1, hex("#a8c8b4"));
+      // the booth
+      g.r(132, 6, 34, 44, hex("#5a3422")).r(134, 8, 30, 42, hex("#c0344a"));
+      for (let k = 0; k < 7; k++) g.r(136 + k * 4, 8, 2, 42, hex(k % 2 ? "#a02a3e" : "#e05a6a"));
+      g.r(140, 50, 5, 5, hex("#130b1b")).r(150, 50, 5, 5, hex("#130b1b"));
+    }
+    g.r(66, 48, 44, 4, hex("#a86a3a")).r(70, 52, 3, 14, hex("#5a3422")).r(103, 52, 3, 14, hex("#5a3422"));
+    g.r(78, 34, 20, 15, hex("#bcd8ea")).r(78, 34, 20, 2, hex("#e8f6ff")).r(84, 34, 8, 1, hex("#130b1b"));
+    for (let k = 0; k < 6; k++) g.r(80 + ((k * 7) % 14), 44 - ((k * 3) % 7), 5, 3, hex(k % 2 ? "#ffffff" : "#e8dcc0"));
+    if (!count && i % 4 < 2) g.r(85, 30 + (i % 2) * 2, 6, 4, hex("#ffffff"));
+    if (hop(0)) g.p(112, 30, hex("#ffffff")).p(60, 27, hex("#ffffff"));
+    put();
+    if (clerk) stamp(c, clerk, 124, 62, { dir: 2, pose: i % 2 ? "talk" : "idle", step: i % 2, flip: true });
+    stamp(c, p.look, 52, 66, { dir: 2, pose: "idle", step: hop(1) });
+  });
+}
+/** A desk, a lamp, a stamp, a kettle; somebody on the other side of it, whatever the hour. */
+function office(w: World, look: Look, name: string, night: boolean): string {
+  const p = w.player;
+  return film(`muhur|${name}|${night}|${sig(p.look)}|${sig(look)}`, (g, c, i, hop, put) => {
+    chamber(g, night ? "#4a4a6a" : "#c8c0a0", "#7a5a4a");
+    g.r(8, 5, 46, 34, hex("#8a5230"));
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 9; k++) g.r(10 + k * 5, 7 + r * 11, 4, 9, hex(["#2f6fc0", "#3a3450", "#c0344a", "#3f9a58"][(k + r) % 4])).r(11 + k * 5, 10 + r * 11, 2, 2, hex("#fff6ea"));
+    nightWindow(g, 130, 8, night);
+    g.r(52, 48, 72, 5, hex("#a86a3a")).r(54, 53, 68, 14, hex("#7a4426")).r(60, 56, 26, 8, hex("#6a3820")).r(92, 56, 26, 8, hex("#6a3820"));
+    g.r(62, 45, 16, 3, hex("#fff6ea")).r(64, 43, 14, 3, hex("#ffffff")).r(98, 42, 5, 6, hex("#5a3422")).r(97, 46, 7, 2, hex("#c0344a")).r(108, 46, 9, 2, hex("#2a1838")).r(109, 46, 7, 1, hex("#8d63ea"));
+    // the seal comes down
+    if (hop(0)) g.r(70, 38, 4, 5, hex("#5a3422")).r(69, 42, 6, 2, hex("#c0344a"));
+    else g.r(70, 34, 4, 5, hex("#5a3422")).r(69, 38, 6, 2, hex("#c0344a"));
+    if (night) lampOf(g, 88, 34);
+    put();
+    stamp(c, p.look, 78, 46, { dir: 0, pose: "idle", step: hop(1) });
+    c.drawImage(g.canvas(), 52, 34, 72, 34, 52, 34, 72, 34);
+    stamp(c, look, 146, 66, { dir: 2, pose: i % 2 ? "talk" : "idle", step: i % 2, flip: true });
+  });
+}
+
+// ---- an evening, a pavement ----------------------------------------------------------------------------------------------------------------------------------------------
+function evening(w: World, what: string): string {
+  const p = w.player,
+    z = p.mah?.parti,
+    l = (here(w).length ? here(w) : (z?.kim ?? []).map((id) => w.npcs.find((n) => n.id === id)).filter((n): n is Npc => !!n)).slice(0, 6).map((n) => faceLook(n.id, n.look)),
+    dark = what === "elektrik";
+  return film(`davet|${what}|${z?.sofra}|${z?.muzik}|${sig(p.look)}|${l.map(sig).join("|")}`, (g, c, i, hop, put) => {
+    chamber(g, "#7a4a8a", "#8a5a4a");
+    nightWindow(g, 8, 7, true);
+    g.r(126, 8, 26, 18, hex("#5a3422")).r(128, 10, 22, 14, hex("#ffd98a")).e(139, 17, 6, 4, hex("#ff8fc0"));
+    // a string of lamps from corner to corner
+    for (let k = 0; k < 14; k++) g.r(2 + k * 13, 3 + ((k * (13 - k)) >> 4) * 1, 2, 3, hex(["#ffd23f", "#4fe3e0", "#ff4fa3", "#7cf0c8"][(k + i) % 4]));
+    g.e(88, 61, 62, 7, hex("#4a2a5a")).e(88, 61, 56, 5, hex("#6a3a7a"));
+    // the table and what is on it
+    g.r(58, 42, 60, 4, hex("#fff2d0")).r(58, 46, 60, 2, hex("#c8a878")).r(63, 48, 3, 12, hex("#5a3422")).r(110, 48, 3, 12, hex("#5a3422"));
+    if (z?.sofra === "mangal" || z?.sofra === "ismarlama") g.e(88, 41, 16, 3, hex("#c8d0e4")).e(88, 40, 12, 2, hex("#a84a24")).r(80, 38, 4, 2, hex("#5fae58")).r(94, 38, 4, 2, hex("#c0344a"));
+    else if (z?.sofra === "cekirdek") g.e(80, 41, 7, 3, hex("#4fe3e0")).e(80, 40, 5, 2, hex("#3a3450")).e(98, 41, 7, 3, hex("#ff4fa3")).e(98, 40, 5, 2, hex("#c8c0b0"));
+    else g.r(72, 38, 14, 4, hex("#e8b060")).r(72, 38, 14, 1, hex("#ffd98a")).e(98, 41, 8, 3, hex("#fff6ea")).e(98, 40, 6, 2, hex("#c0543a"));
+    for (const x of [64, 110]) g.r(x, 36, 3, 6, hex("#bcd8ea")).r(x, 38, 3, 4, hex("#c04a20"));
+    if (z?.muzik === "hoparlor") g.r(156, 28, 16, 24, hex("#130b1b")).e(164, 34, 4 + hop(0), 4 + hop(0), hex("#5a5470")).e(164, 45, 5 + hop(1), 5 + hop(1), hex("#5a5470"));
+    else g.r(158, 38, 14, 10, hex("#8a5230")).e(163, 43, 3, 3, hex("#130b1b")).r(168, 41, 2, 4, hex("#ffd23f"));
+    for (let k = 0; k < 4; k++) g.r(154 + ((k * 7) % 18), 26 - ((k * 7 + i * 4) % 24), 2, 3, hex(["#ffd23f", "#7cf0c8", "#ff8fc0"][k % 3]));
+    if (dark) {
+      for (let k = 0; k < g.d.length; k++) g.d[k] = blend(g.d[k], hex("#0a0620"), Math.min(0.86, Math.hypot((k % W) - 88, (Math.floor(k / W) - 40) * 1.3) / 80));
+      g.r(87, 34, 3, 7, hex("#fff6ea")).r(87, 30 + hop(0), 3, 4 - hop(0), hex("#ffd23f"));
+    }
+    put();
+    const at = [[24, 62], [44, 58], [134, 58], [152, 64], [112, 68], [12, 68]];
+    l.forEach((q, k) => stamp(c, q, at[k][0], at[k][1] - (what === "dans" ? ((i + k) % 2) * 2 : 0), { dir: 2, pose: what === "dans" ? ((i + k) % 2 ? "talk" : "idle") : k % 3 === 0 ? "tea" : (i + k) % 2 ? "talk" : "idle", step: (i + k) % 2, flip: at[k][0] > 88 }));
+    stamp(c, p.look, 74, 68, { dir: 0, pose: what === "dans" ? (i % 2 ? "talk" : "idle") : "idle", step: hop(0) });
+  });
+}
+/** Three chairs, a line of chalk, and a cat that has not entered. */
+function parade(w: World): string {
+  const p = w.player,
+    l = ["arif", "cansu", "zeliha"].map((id) => lookOf(w, id));
+  return film(`sik|${sig(p.look)}`, (g, c, i, _hop, put) => {
+    g.r(0, 0, W, 38, hex("#c88a6a")).r(0, 0, W, 6, hex("#a86a54")).r(0, 36, W, 4, hex("#8a5a4a")).r(0, 40, W, 30, hex("#c8bcae"));
+    for (let k = 0; k < 6; k++) g.r(6 + k * 30, 10, 16, 18, hex("#fff2d0")).r(8 + k * 30, 12, 12, 14, hex(k % 2 ? "#9adcff" : "#7ac0e0")).r(6 + k * 30, 28, 16, 2, hex("#8a5a4a"));
+    g.r(66, 8, 28, 32, hex("#5a3422")).r(69, 11, 22, 29, hex("#3a2230"));
+    for (let k = 0; k < 12; k++) g.r(k * 15, 44, 14, 1, hex("#b0a498"));
+    g.r(0, 57, 118, 1, hex("#ffffff")).r(0, 68, 118, 1, hex("#ffffff"));
+    for (const x of [130, 147, 164]) g.r(x - 6, 52, 12, 2, hex("#a86a3a")).r(x - 6, 54, 2, 10, hex("#7a4426")).r(x + 4, 54, 2, 10, hex("#7a4426")).r(x + 5, 38, 2, 16, hex("#a86a3a"));
+    // lights of a telephone or two
+    if (i % 2) g.r(40, 34, 2, 2, hex("#ffffff")).r(100, 33, 2, 2, hex("#ffffff"));
+    put();
+    l.forEach((q, k) => q && stamp(c, q, 130 + k * 17, 62, { dir: 2, pose: (i + k) % 3 ? "sit" : "tea", step: i % 2, flip: true }));
+    stamp(c, p.look, 26 + i * 18, 67, { dir: 2, pose: "walk", step: i % 4 });
+    c.drawImage(cat(0, "sit", i % 2, false), 2, 38);
+  });
+}
+/** The room the present question is asked in. */
+export function mahPic(w: World): string {
+  const at = w.player.career.at,
+    v = momentView(w);
+  if (!at || !v) return "";
+  const [k, a] = at.id.split(":"),
+    night = todOf(minuteOf(w)) >= hm(19) || todOf(minuteOf(w)) < hm(6),
+    n = w.npcs.find((q) => q.title === v.who.name),
+    look = n ? faceLook(n.id, n.look) : v.who.look;
+  if (k === "geldi") return mat(w, w.cats.find((c) => c.id === a)?.coat ?? 0, night);
+  if (k === "hal" || k === "veda") return parlour(w, petOf(w)?.coat ?? 0, k === "veda" ? "veda" : a, night);
+  if (k === "kulup") return roomPic(w, a, night);
+  if (k === "kur") return roomPic(w, "kur", true);
+  if (k === "sandik") return school(w, false);
+  if (k === "sayim") return school(w, true);
+  if (k === "muhur" || k === "hesap") return office(w, look, v.who.name, night);
+  if (k === "kampanya") return stopped(w, look, v.who.name, night);
+  if (k === "parti") return a === "polis" ? landing(w, look, v.who.name, [], true) : evening(w, a);
+  if (k === "tarz") return parade(w);
+  return "";
+}
+
+// ---- the shelf ------------------------------------------------------------------------------------------------------------------------------------------------------------
+/** The small picture of one of a set. */
+const piece = (set: string, i: number): string => keep(`parca|${set}|${i}`, () => {
+  const g = new Pix(18, 18);
+  if (set === "plak") {
+    const ink = hex(["#ff4fa3", "#4fe3e0", "#ffd23f", "#8d63ea", "#5fd07a", "#ffa23c", "#4a8dff", "#c8d0e4"][i]);
+    g.e(9, 9, 8, 8, hex("#1c1430")).e(9, 9, 6, 6, hex("#2a2044")).e(9, 9, 3, 3, ink).p(9, 9, hex("#130b1b")).p(5, 5, hex("#6a5a9a")).p(6, 4, hex("#6a5a9a"));
+  } else if (set === "kart") {
+    const top = ["#ffd8a0", "#9adcff", "#ff9a7a", "#e8f6ff", "#7ac0e0", "#a8e08a", "#ffb8d8", "#e8dcc0"][i];
+    g.r(1, 3, 16, 12, hex("#fff6e0")).r(2, 4, 14, 7, hex(top)).r(2, 9, 14, 2, hex(i === 3 ? "#ffffff" : "#3a7ab0")).r(5 + (i % 3) * 2, 6, 5, 4, hex(i === 7 ? top : "#8a5a4a")).r(3, 12, 8, 1, hex("#8a8298")).r(3, 13, 6, 1, hex("#8a8298")).r(13, 12, 2, 2, hex("#c0344a"));
+  } else if (set === "cam") {
+    const ink = hex(["#5fd07a", "#f2faff", "#b07a3a", "#4a8dff", "#f2445a", "#2a3a8a", "#ff9ad0", "#ff9a3a"][i]);
+    g.e(9, 9, 7, 5 + (i % 3), dk(ink)).e(9, 8, 6, 4 + (i % 3), ink).r(6, 6, 4, 1, lt(ink)).r(5, 7, 2, 1, lt(ink));
+  } else {
+    const ink = hex(i === 5 ? "#c8804a" : i % 2 ? "#e8b84a" : "#c8d0e4");
+    g.e(9, 9, 7, 7, dk(ink)).e(9, 9, 6, 6, ink).e(9, 9, 4, 4, lt(ink)).r(8, 6, 2, 6, dk(ink)).r(6, 11, 6, 1, dk(ink));
+    if (i === 0) g.e(9, 9, 1, 1, hex("#130b1b"));
+    if (i === 5) g.r(9, 1, 8, 16, 0);
+  }
+  return g.canvas();
+});
+/** Which small picture a badge carries. */
+const SIGN: Record<string, string> = {
+  balik: "olta", kova: "balik", duraklar: "harita", birin: "is", kilit: "anahtar", kepenk: "dukkan", tanidik: "konus", dost: "aile", kediler: "pati", namaz: "ay", halay: "pasta", besik: "aile", diploma: "kitap", terhis: "bayrak", temiz30: "salik", temiz365: "salik", kar: "kar", gece: "ay", sir: "kulak", bakan: "ip", kulup: "tayfa", miyav: "pati", muhur: "eri", yanki: "mesaj", usta: "yetenek", temizel: "polis", seyyah: "ir", raf: "plak",
+};
+/** What has been touched on the shelf. */
+export const raf = { sec: "" };
+export function rafPage(w: World): string {
+  const q = w.player.mah ?? emptyQuarter(),
+    n = ROZETLER.filter(([id]) => q.rozet[id]).length,
+    [kind, a, b] = raf.sec.split(":"),
+    badge = kind === "rozet" ? ROZETLER.find(([id]) => id === a) : undefined,
+    set = kind === "parca" ? TAKIMLAR.find((t) => t.id === a) : undefined,
+    got = !!badge && !!q.rozet[badge[0]],
+    line = badge ? `<b>${esc(badge[1])}</b><span>${got ? `${esc(badge[3])} <small>${q.rozet[badge[0]] > 1 ? dateText(q.rozet[badge[0]]) : ""}</small>` : `${esc(badge[2].replace(/^./, (c) => c.toLocaleUpperCase("tr")))}.`}</span>`
+      : set && hasPart(q, set.id, Number(b)) ? `<b>${esc(set.parca[Number(b)][0])}</b><span>${esc(set.parca[Number(b)][1])}</span>`
+      : set ? `<b>${esc(set.ad)}</b><span>Burası boş. ${esc(set.yer.replace(/^./, (c) => c.toLocaleUpperCase("tr")))} çıkar.</span>` : `<span>Bir şeye dokun; ne olduğunu söylesin.</span>`,
+    clue = clueOf(w);
+  return `<p class="raf-say" role="status">${line}</p>
+    <h3>Rozetler <small>${n} / ${ROZETLER.length}</small></h3>
+    <div class="raf">${ROZETLER.map(([id, ad]) => `<button type="button" data-raf="rozet:${id}" class="${q.rozet[id] ? "var" : ""}" aria-label="${esc(ad)}${q.rozet[id] ? "" : ", daha değil"}" aria-pressed="${raf.sec === `rozet:${id}`}">${icon(SIGN[id] ?? "yildiz", 1.5)}</button>`).join("")}</div>
+    ${TAKIMLAR.map((t) => `<h3>${esc(t.ad)} <small>${haveOf(q, t.id)} / 8</small></h3><div class="raf sekiz">${t.parca.map(([ad], i) => (hasPart(q, t.id, i) ? `<button type="button" data-raf="parca:${t.id}:${i}" class="var" aria-label="${esc(ad)}" aria-pressed="${raf.sec === `parca:${t.id}:${i}`}"><img alt="" src="${piece(t.id, i)}" /></button>` : `<button type="button" data-raf="parca:${t.id}:${i}" aria-label="${esc(t.ad)}, boş yer" aria-pressed="${raf.sec === `parca:${t.id}:${i}`}"></button>`)).join("")}</div>`).join("")}
+    ${q.harita ? `<h3>Kenar notu <small>${q.harita >= 8 ? "bitti" : `${(q.harita + 1) / 2} / ${HARITA.length}`}</small></h3><p>${clue ? `${esc(clue.ipucu)} <small>Yakınına gelince elinin altında "Buraya bak" çıkar.</small>` : "Dört satır, dört yer, bir bisküvi kutusu. Topaç rafta duruyor."}</p>` : ""}`;
+}
+/** The four things that can be said without a word, under what somebody has just said. */
+export function waveRow(w: World, n: Npc): string {
+  const had = saidToday(w, n);
+  return HAREKETLER.map((h, i) => `<button type="button" data-opt="hal:${h.id}" class="${had & (1 << i) ? "did" : ""}">${icon(`h${h.id}`, 1.25)}<span>${esc(h.ad)}</span></button>`).join("");
+}

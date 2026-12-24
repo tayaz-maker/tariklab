@@ -62,7 +62,7 @@ export function stand(w: World): string {
   if (!s || s.st !== 1 || standWhy(w)) return "";
   const l = [...ADAY].sort((a, b) => b.guc + hash(w.seed, hashStr(b.id), s.y) * 14 - a.guc - hash(w.seed, hashStr(a.id), s.y) * 14);
   Object.assign(s, { ben: "sen", rakip: l[0].id, st: 2, next: minuteOf(w) + 3 * DAY });
-  say(w, minuteOf(w), `${w.player.name} muhtarlığa aday olmuş. ${nameOf(w, s.rakip)} \"hayırlısı\" demiş; hangisi için, dememiş.`);
+  say(w, minuteOf(w), `${w.player.name} muhtarlığa aday olmuş. ${nameOf(w, s.rakip)} "hayırlısı" demiş; hangisi için, dememiş.`);
   return `Dilekçeyi verdin. Karşında ${nameOf(w, s.rakip)} var. ${ADAY.find((a) => a.id === s.rakip)!.soyle} Şimdi üç söz: vermesi bedava, tutması değil.`;
 }
 export function backSomeone(w: World, id: string): string {
@@ -132,7 +132,7 @@ export function voteAct(w: World, at: At, way: number, ok: boolean): string {
     if (n) n.rel.player = clamp((n.rel.player ?? 0) + 8, -100, 100);
   }, (letter, v) => {
     if (letter !== "o") return;
-    if (k === "kampanya" && s) s.oy += s.ben === "sen" ? v * 0.62 : v * 0.3;
+    if (k === "kampanya" && s) s.oy += s.ben === "sen" ? v * 0.5 : v * 0.3;
     else if (q.muhur) q.muhur.oy = clamp(q.muhur.oy + v, 0, 100);
   });
   if (k === "sayim" && s?.kazanan === "sen") {
@@ -179,7 +179,7 @@ export function voteMinute(w: World, m: number): void {
   const s = q.secim;
   if (s && s.st < 3) {
     const day = voteDay(s.y, m);
-    if (s.st === 2 && s.ben && tod === hm(19) && m >= s.next && dayOf(m) < day && unQuiet(w)) {
+    if (s.st === 2 && s.ben && tod === hm(19) && (m >= s.next || dayOf(m) === day - 1) && dayOf(m) < day && unQuiet(w)) {
       const l = KAMPANYA.filter((t) => !s.had.includes(t.id) && (t.id !== "son" || dayOf(m) === day - 1) && (s.ben === "sen" || !["afis", "teklif", "dedikodu"].includes(t.id))),
         t = l.find((x) => x.id === "son") ?? l[Math.floor(rnd2(w) * l.length)];
       s.next = m + rint2(w, 6, 8) * DAY;

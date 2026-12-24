@@ -4,7 +4,7 @@
 import type { Cat, Quarter, World } from "../core/types.ts";
 import { DAY, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
-import { hash, hashStr, rint, rnd2 } from "../core/rng.ts";
+import { hash, hashStr, rint2, rnd2 } from "../core/rng.ts";
 import { DONDU, GELDI, HALLER, KAPI, MAMA, NAZLI, OYUN, VEDA, VEDA_SONRA } from "../world/pet.ts";
 import type { Tale } from "../world/nizam.ts";
 import { SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
@@ -30,6 +30,7 @@ const span = (w: World, k: Kedi): number => (14 + hash(w.seed, hashStr(k.id), 95
 export function stroked(w: World, c: Cat): void {
   const q = mahOf(w),
     d = dayOf(minuteOf(w));
+  q.f[`kedi:${c.id}`] = 1; // for the shelf: which of them know one's hand
   if (q.kedi?.id === c.id) {
     if (q.kedi.had.oksa !== d) {
       q.kedi.had.oksa = d;
@@ -52,13 +53,13 @@ export function homeCat(w: World, c: Cat, m: number): void {
   if (c.pi < c.path.length || m < c.until) return;
   const s = homeSpots(homeOfTier(w.player.home.tier)),
     l = [SPOTS[s.seat], SPOTS[s.bed], SPOTS[s.cook]],
-    q = l[rint(w, 0, 2)],
-    x = q.x + (rint(w, 0, 2) - 1) * 0.6,
+    q = l[rint2(w, 0, 2)],
+    x = q.x + (rint2(w, 0, 2) - 1) * 0.6,
     y = q.y + 0.7;
   if (Math.hypot(c.x - SPOTS[s.seat].x, c.y - SPOTS[s.seat].y) > 14) return settle(w, c);
   const path = findPath(c.x, c.y, x, y);
-  c.act = rint(w, 0, 2) ? "nap" : "sit";
-  c.until = m + rint(w, 25, 110);
+  c.act = rint2(w, 0, 2) ? "nap" : "sit";
+  c.until = m + rint2(w, 25, 110);
   if (path.length) {
     c.path = path;
     c.pi = 0;

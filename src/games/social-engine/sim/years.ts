@@ -22,6 +22,7 @@ import { ATTRS, learnt, quick, train } from "./rpg.ts";
 import { topHealth } from "./age.ts";
 import { habitYear } from "./habit.ts";
 import { fameYear } from "./fame.ts";
+import { quarterYear } from "./quarter.ts";
 import { bump } from "./stats.ts";
 
 /** So many days are told, after the month that is lived. */
@@ -64,7 +65,7 @@ export function yearWhy(w: World): string {
   if (p.nizam?.husum.length || p.nizam?.masa) return p.nizam.masa ? "Bir masada yerin ayrıldı; önce o akşam." : "Ortada bir husumet var; önce o kapansın.";
   const huy = habitYear(w);
   if (huy) return huy;
-  const un = fameYear(w);
+  const un = fameYear(w) || quarterYear(w);
   if (un) return un;
   if (p.fin.icra) return "Kapıda icra var; önce onu çöz.";
   if (p.golge?.sabri) return "Faizciye borcun var; Sabri bir ay bile beklemez.";

@@ -54,6 +54,10 @@ import { copOptions, copTalk, witnessOptions, witnessTalk } from "./witness.ts";
 import { besideOptions, besideTalk, sitDown, tableNow } from "./nizam.ts";
 import { habitOption, habitTell } from "./habit.ts";
 import { listen, overheard, secretOptions, secretSay } from "./secret.ts";
+import { stroked } from "./pet.ts";
+import { roomOver } from "./quarter.ts";
+import { clueOf, digUp, nearClue, shore, shoreOpen } from "./shelf.ts";
+import { sayStreet, streetWave, wave } from "./wave.ts";
 import { gate } from "./jail.ts";
 import { load, loadNow } from "./shade.ts";
 
@@ -291,6 +295,13 @@ export function playerMinute(w: World, m: number): void {
       delete p.house.laf;
       return;
     }
+    if (m >= p.sleepUntil && (p.held === "kulup" || p.held === "parti")) {
+      const room = p.held === "kulup";
+      p.sleepUntil = 0;
+      p.held = null;
+      if (room) w.toast = { text: roomOver(w), tick: w.tick };
+      return;
+    }
     if (m >= p.sleepUntil && p.held === "vardiya") {
       p.sleepUntil = 0;
       p.held = null;
@@ -491,7 +502,7 @@ export function findTarget(w: World): Target | null {
   };
   const bell = room === 0 ? doorTrade(w) : null;
   if (bell) offer({ kind: "zil", ...bell }, Math.hypot(bell.x - p.x, bell.y - p.y) - 1.2, 0.2);
-  if (work && room === 0) offer({ kind: "job", id: "kariyer", label: `${work.label} · ${work.name}`, x: work.x, y: work.y }, Math.hypot(work.x - p.x, work.y - p.y) - 1.1, 0.7);
+  if (work && room === roomAt(Math.floor(work.x), Math.floor(work.y))) offer({ kind: "job", id: "kariyer", label: `${work.label} · ${work.name}`, x: work.x, y: work.y }, Math.hypot(work.x - p.x, work.y - p.y) - 1.1, 0.7);
   if (stop && room === 0) offer({ kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y }, at - 1, 0.7);
   const wh = room === 0 ? wheelsNear(w, 1.15) : null;
   if (wh) {
@@ -561,6 +572,13 @@ export function findTarget(w: World): Target | null {
     const q = overheard(w);
     if (q) offer({ kind: "use", id: "kulak", label: `Kulak ver · ${q.a.title} ile ${q.b.title}`, x: (q.a.x + q.b.x) / 2, y: (q.a.y + q.b.y) / 2 }, 0.9, 9);
   }
+  if (p.mah && room === 0 && allHere()) {
+    // a line in a margin has led here; the sea has left something; or there is somebody to clap for
+    if (nearClue(w)) offer({ kind: "use", id: "not", label: `Buraya bak · ${clueOf(w)!.yer}`, x: p.x, y: p.y }, 0.3, 9);
+    else if (shoreOpen(w)) offer({ kind: "use", id: "kiyi", label: "Kıyıda ara · yağmurdan sonra", x: p.x, y: p.y }, 1.05, 9);
+    const q = streetWave(w);
+    if (q) offer({ kind: "use", id: "sokak", label: q.label, x: q.x, y: q.y }, 1.1, 9);
+  }
   if (p.nizam?.masa && allHere()) {
     const q = tableNow(w);
     if (q) offer({ kind: "use", id: "masa", label: q.label, x: p.x, y: p.y }, -1, 9);
@@ -617,7 +635,7 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "off") return dismount(w);
   if (t.kind === "use") {
-    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : doThing(w, Number(t.id));
+    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "not" ? digUp(w) : t.id === "kiyi" ? shore(w) : t.id === "sokak" ? sayStreet(w) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : doThing(w, Number(t.id));
     if (said) w.toast = { text: said, tick: w.tick };
     return p.held !== null;
   }
@@ -710,6 +728,7 @@ function pet(w: World, c: Cat): boolean {
     p.done.purrDay = day;
     p.done.purrs = had + 1;
   }
+  if (allHere()) stroked(w, c);
   w.toast = { text: `${c.name} mırlıyor.`, tick: w.tick };
   return true;
 }
@@ -986,7 +1005,8 @@ export function talkChoose(w: World, optId: string): boolean {
 }
 function choose(w: World, optId: string): boolean {
   const c = w.convo;
-  if (!c || !c.opts.some((o) => o.id === optId)) return false;
+  // what is said without a word stands beside what can be said, not among it
+  if (!c || !(optId.startsWith("hal:") ? w.player.mah && c.opts.length > 2 : c.opts.some((o) => o.id === optId))) return false;
   if (optId.startsWith("acilis:")) return openingChoose(w, optId);
   if (optId.startsWith("yol:")) return roadChoose(w, optId);
   if (optId.startsWith("elden:")) {
@@ -1007,6 +1027,11 @@ function choose(w: World, optId: string): boolean {
     c.text = said;
     c.turns++;
     c.opts = options(w, o, false);
+    return true;
+  }
+  if (optId.startsWith("hal:")) {
+    c.text = wave(w, w.npcs.find((x) => x.id === c.npc)!, optId.slice(4));
+    c.turns++;
     return true;
   }
   if (optId.startsWith("sir:")) {

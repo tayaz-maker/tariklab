@@ -34,6 +34,7 @@ import { shadeDates } from "./shade.ts";
 import { nizamDates } from "./nizam.ts";
 import { habitDates } from "./habit.ts";
 import { fameDates } from "./fame.ts";
+import { quarterDates } from "./quarter.ts";
 import { allHere } from "../core/late.ts";
 import { billDates } from "./bills.ts";
 import { gunDate } from "./nest.ts";
@@ -78,6 +79,7 @@ export function clash(w: World, at: number, but = ""): string {
   if (keepsShopAt(w, at)) return `O saatte dükkân açık: ${clockText(p.shop!.open[0])}–${clockText(p.shop!.open[1])}.`;
   if (p.service.st === "sevk" && at > p.service.due - 60) return `${dateText(p.service.due, false)} günü askere gidiyorsun.`;
   if (p.love.stage === 3 && p.love.plan?.on && Math.abs(p.love.plan.on.m - at) < 170) return `O akşam aileler toplanıyor: ${MEETINGS[p.love.plan.on.k].name}, ${whenWord(w, p.love.plan.on.m)}.`;
+  if (p.mah?.parti?.m && Math.abs(p.mah.parti.m + 60 - at) < 130) return `O akşam evinde misafir var: ${whenWord(w, p.mah.parti.m)}.`;
   if (p.career.seek && Math.abs(p.career.seek.m - at) < 70) return `Aynı saatlerde iş görüşmen var: ${whenWord(w, p.career.seek.m)}.`;
   if (t) return `Aynı saatlerde ${who(w, t.who)?.title ?? "biri"} ile sözün var: ${whenWord(w, t.m)}.`;
   if (g?.kind === "vardiya" && at > g.start! - 60 && at < g.start! + g.mins + 30) return `${whenWord(w, g.start!).replace(/^./, (c) => c.toLocaleUpperCase("tr"))} ile ${clockText(g.start! + g.mins)} arası vardiyan var.`;
@@ -304,6 +306,7 @@ export function agenda(w: World, days = 31): Entry[] {
   if (allHere()) for (const q of nizamDates(w)) add(q.id, q.m, "tayfa", q.title, q.note, { heavy: q.heavy });
   if (allHere()) for (const q of habitDates(w)) add(`huy:${q.id}`, q.m, "saglik", q.title, q.note, { heavy: q.heavy });
   if (allHere()) for (const q of fameDates(w)) add(`un:${q.id}`, q.m, "davet", q.title, q.note, { heavy: q.heavy });
+  if (allHere()) for (const q of quarterDates(w)) add(`mah:${q.id}`, q.m, "davet", q.title, q.note, { heavy: q.heavy });
   if (allHere()) for (const q of wheelDates(w)) add(q.id, q.m, q.id === "bulusma" ? "yildiz" : "arac", q.title, q.note);
   if (p.licence.st === 1) add("kurs", p.licence.at, "arac", "Sürücü kursu bitiyor", "sonra sınav");
   if (p.law.trial) add("dava", p.law.trial, "polis", "Duruşma", p.law.lawyer === 2 ? "Av. Selim Bey hazır" : p.law.lawyer ? "baro avukatı bakacak" : "avukatın yok", { heavy: true });

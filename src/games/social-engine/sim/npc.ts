@@ -509,6 +509,15 @@ export function visitHome(w: World, n: Npc, home: string, minutes: number): bool
   return goSpot(w, n, `${home}.misafir`, dur("visit", minutes));
 }
 
+/** Asked to an evening at somebody's place: to a spot of their own in the room, for as long as it lasts. */
+export function comeOver(w: World, n: Npc, x: number, y: number, minutes: number): boolean {
+  const busy = ["sleep", "work", "workHidden", "waitFerry", "ride", "nobet"],
+    m = minuteOf(w);
+  if (n.hidden === "away" || n.tram || w.convo?.npc === n.id || busy.includes(n.act.type) || busy.includes(n.goal?.type ?? "") || (n.flu ?? 0) > m || (n.hurt ?? 0) > m) return false;
+  release(w, n);
+  return goTo(w, n, x, y, dur("visit", minutes), true);
+}
+
 /** Sent to stand somewhere in the evening by whoever they work for: only if nothing of their own is in the way. */
 export function postAt(w: World, n: Npc, x: number, y: number, minutes: number): boolean {
   const busy = ["sleep", "work", "workHidden", "waitFerry", "ride", "visit", "nobet"],

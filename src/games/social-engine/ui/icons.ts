@@ -5,6 +5,19 @@ import { word } from "../render/font.ts";
 const C = { cream: hex("#fff2d0"), gold: hex("#ffc93f"), pink: hex("#ff4fa3"), red: hex("#f2445a"), cyan: hex("#4fe3e0"), blue: hex("#4a8dff"), green: hex("#5fd07a"), violet: hex("#8d63ea"), brown: hex("#a8693c"), grey: hex("#a79fc4"), skin: hex("#eeb48a"), ink: hex("#241640") };
 
 const DRAW: Record<string, (g: Pix) => void> = {
+  // what is said without a word: a hand up, two hands, a foot off the ground, two of them holding on
+  hsalla: (g) => {
+    g.r(6, 7, 6, 5, C.skin).r(6, 2, 1, 5, C.skin).r(8, 1, 1, 6, C.skin).r(10, 2, 1, 5, C.skin).r(12, 5, 1, 4, C.skin).r(4, 7, 2, 2, C.skin).r(7, 12, 4, 3, C.blue).r(6, 11, 6, 1, dk(C.skin)).r(2, 3, 1, 3, C.cyan).r(1, 4, 1, 1, C.cyan).r(14, 2, 1, 3, C.cyan).r(15, 3, 1, 1, C.cyan);
+  },
+  halkis: (g) => {
+    g.l(3, 13, 7, 5, C.skin).l(4, 13, 8, 5, C.skin).l(5, 13, 9, 5, C.skin).l(12, 13, 9, 5, lt(C.skin)).l(13, 13, 10, 5, lt(C.skin)).l(11, 13, 8, 6, lt(C.skin)).r(2, 13, 4, 2, C.pink).r(11, 13, 4, 2, C.violet).r(8, 1, 1, 2, C.gold).r(4, 2, 1, 2, C.gold).r(12, 2, 1, 2, C.gold);
+  },
+  hdans: (g) => {
+    g.r(7, 1, 3, 3, C.skin).r(7, 1, 3, 1, C.brown).r(6, 4, 4, 5, C.pink).l(10, 5, 13, 2, C.skin).l(6, 5, 3, 8, C.skin).l(7, 9, 5, 14, C.blue).l(8, 9, 6, 14, C.blue).l(9, 9, 12, 11, C.blue).l(12, 11, 11, 14, C.blue).r(4, 14, 3, 1, C.cream).r(11, 14, 3, 1, C.cream).r(2, 2, 1, 3, C.gold).r(1, 4, 2, 1, C.gold).r(13, 6, 1, 3, C.cyan).r(12, 8, 2, 1, C.cyan);
+  },
+  hsaril: (g) => {
+    g.r(3, 2, 4, 4, C.skin).r(3, 2, 4, 1, C.brown).r(9, 2, 4, 4, lt(C.skin)).r(9, 2, 4, 1, C.ink).r(2, 6, 6, 8, C.red).r(8, 6, 6, 8, C.blue).r(5, 8, 7, 2, dk(C.red)).r(11, 8, 1, 2, C.skin).r(4, 11, 7, 2, dk(C.blue)).r(4, 11, 1, 2, lt(C.skin)).r(7, 0, 1, 1, C.pink).r(9, 0, 1, 1, C.pink).r(7, 1, 3, 1, C.pink).r(8, 2, 1, 1, C.pink);
+  },
   // a picture on a washing line, by two pegs
   ip: (g) => {
     g.r(1, 3, 14, 1, C.cream).r(3, 5, 10, 9, C.cream).r(4, 6, 8, 6, C.cyan).r(4, 9, 8, 3, C.green).r(9, 7, 2, 2, C.gold).r(4, 2, 1, 4, C.brown).r(11, 2, 1, 4, C.brown);

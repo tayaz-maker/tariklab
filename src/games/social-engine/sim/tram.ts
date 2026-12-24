@@ -245,5 +245,6 @@ export function tramArrive(w: World): string {
   p.fx = 0;
   p.fy = 1;
   p.ride = null;
+  p.done[`durak${to}`] = 1;
   return `${TRAM_STOPS[to].name} durağında indin.`;
 }
