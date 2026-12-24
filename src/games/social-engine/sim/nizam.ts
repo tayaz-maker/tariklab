@@ -548,7 +548,8 @@ function fitsHand(w: World, h: Hand, t: Tale, m: number): string | null {
     up = p.crew.hands.filter((q) => q !== h && fit(q, m));
   if ((z.adam.had[`${t.id}:${h.id}`] ?? -1e9) > m - 120 * DAY) return null;
   if (t.need === "yara" || t.need === "icerde") return h.out > m && h.why === t.need ? "" : null;
-  if (h.out > m) return null;
+  // whoever is owed for a Friday talks about that and nothing else; whoever sits at somebody else's table keeps their life to themselves
+  if (h.out > m || h.borc || h.sezildi || h.goz >= 35 || m - h.since < 5 * DAY) return null;
   if (t.need === "asker") return RECRUIT.has(h.id) && z.adam.had[`asker:${h.id}`] === undefined ? "" : null;
   if (t.need === "bir") return z.adam.had[`${t.id}:${h.id}`] === undefined && (t.id !== "dogum" || (z.adam.had[`dugun:${h.id}`] ?? 1e12) < m - 60 * DAY) && !["emre", "tolga"].includes(h.id) ? "" : null;
   if (t.need === "eski") return m - h.since > 40 * DAY && (t.id !== "firin" || (["vefali", "namuslu", "temkinli"].includes(ABLE[h.id].huy) && m - h.since > 80 * DAY)) ? "" : null;
@@ -595,6 +596,8 @@ function evening(w: World, m: number): void {
     if (best) return bring(w, m, `masa:${r}:${best.id}`, "cagri");
     z.soz[r].cagri = m + 8 * DAY;
   }
+  // nobody brings their life along on the first evening
+  if (p.crew.hands.length && !z.adam.next) z.adam.next = m + 6 * DAY;
   if (p.crew.hands.length && m >= z.adam.next) {
     z.adam.next = m + rint2(w, p.crew.hands.length > 3 ? 5 : 8, p.crew.hands.length > 3 ? 9 : 12) * DAY;
     const list: [Hand, Tale, string][] = [];
