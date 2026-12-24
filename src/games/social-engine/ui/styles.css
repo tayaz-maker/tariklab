@@ -1224,3 +1224,15 @@ body[data-touch] #kol-alt { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
   .kol-mini i, .kol-uc .atar .ico, .kol-nefes.on i { animation: none; }
 }
+/* having it out with the voice (ui/yuzles.ts) */
+.yuz-alan { position: relative; width: 100%; max-width: max(260px, calc((100dvh - 178px) * 168 / 78)); margin: 2px auto 8px; touch-action: none; cursor: pointer; }
+.yuz-alan canvas { display: block; width: 100%; image-rendering: pixelated; box-sizing: border-box; border: 2px solid var(--line); }
+.yuz-bas { position: absolute; inset: auto 8px 8px; margin: 0; padding: 8px 10px; background: rgba(18, 10, 52, .92); font-size: 13.5px; line-height: 1.4; }
+.yuz-alt { display: grid; grid-template-columns: 76px minmax(0, 1fr) 76px; align-items: stretch; gap: 8px; }
+.yuz-alt > button { min-height: 76px; margin: 0; padding: 0; font-size: 22px; }
+.yuz-alt > div { display: grid; align-content: center; gap: 4px; }
+.yuz-alt .menu { justify-content: center; margin: 0; }
+@media (max-width: 370px) { .yuz-alt { grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 6px; } .yuz-alt .menu { gap: 4px; } }
+.yuz-say { margin: 0; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.egri { display: block; width: 100%; height: 52px; margin: 4px 0 0; }
+.egri-saat { display: flex; justify-content: space-between; margin: 0 0 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }

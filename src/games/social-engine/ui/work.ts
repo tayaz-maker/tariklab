@@ -24,7 +24,7 @@ const faceOf = (who: { name: string; look: Parameters<typeof faceLook>[1] }): st
   return `<img class="face${who.name === "İçinden biri" ? " ic" : ""}" alt="" src="${u}" />`;
 };
 /** The odds of a roll, the way a conversation shows them. */
-export const oddsOf = (o: WayOut): string => (o.sans !== undefined ? `  · yaşama %${Math.round(o.sans * 100)}` : o.check ? `  🎲 ${ATTR_LABELS[o.check[0]][0]} ${o.check[1]} · %${Math.round(o.chance! * 100)}` : "");
+export const oddsOf = (o: WayOut): string => o.oyun ? ` · ${o.oyun}` : (o.sans !== undefined ? `  · yaşama %${Math.round(o.sans * 100)}` : o.check ? `  🎲 ${ATTR_LABELS[o.check[0]][0]} ${o.check[1]} · %${Math.round(o.chance! * 100)}` : "");
 
 /** What was answered last and what came of it, and the page it belongs to. */
 export const desk = { said: "", over: false, title: "", /** The picture that goes with it, for the evenings that have one. */ pic: "" };

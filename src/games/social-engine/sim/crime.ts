@@ -339,7 +339,9 @@ export function arrest(w: World, how: string): string {
     l = p.law,
     m = minuteOf(w);
   if (has(p, "tabanca")) l.charges.push({ k: "silah", m, proof: 0.97 });
-  if (DRUGS.some((k) => has(p, k) > 0)) l.charges.push({ k: DRUGS.reduce((s, k) => s + has(p, k), 0) >= 5 ? "ticaret" : "madde", m, proof: 0.97 });
+  // whoever is under a doctor's care for it is not charged with having needed it; whoever sells is
+  const much = DRUGS.reduce((s, k) => s + has(p, k), 0);
+  if (much >= 5 || (much > 0 && !p.huy?.tedavi)) l.charges.push({ k: much >= 5 ? "ticaret" : "madde", m, proof: 0.97 });
   for (const k in p.inv) if (STUFF[k]?.illegal || k === "levye") delete p.inv[k];
   l.heat = 0;
   l.arrests++;

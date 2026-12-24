@@ -223,8 +223,11 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
     know(["ferhat", "nuri"], 50);
     p.huy = {
       k: { [key]: { n: 50, since: 0, top: 58, days: [], birak: turn === 1 ? 0 : m - 4 * DAY, slip: -99 } }, istek: 50, kim: key, next: 0, son: -1, had: {}, cevap: [], gece: 4, en: 4, rozet: [1], iz: {}, suphe: turn === 1 ? { anne: 70 } : {}, bilen: turn ? {} : { ferhat: 1 }, yalan: {}, borc: turn === 1 ? { sum: 180, since: m - 7 * DAY, asked: 0 } : null,
-      tedavi: turn === 2 ? { k: "randevu", m, until: (dayOf(m) + 3) * DAY + hm(9, 40), n: 0, miss: 0 } : null, bu: { gun: -1, is: 0, adim: 0, yer: {} }, komsu: {}, f: { ilk: 1e9, hat: 1 },
+      tedavi: turn === 2 ? { k: "randevu", m, until: (dayOf(m) + 3) * DAY + hm(9, 40), n: 0, miss: 0 } : null, bu: { gun: -1, is: 0, adim: 0, yer: {} }, komsu: {}, f: { ilk: 1e9, hat: 1, ...(turn === 1 ? { satti: 3, dip: dayOf(m) + 2 } : {}) },
+      // somebody else's night, and a flat with nothing left in it
+      ...(turn === 0 ? { nobet: { kim: "kaan", step: 1 } } : {}),
     };
+    if (turn === 0) know(["kaan"], 44);
   }
   if (kind === "adli") {
     const turn = Math.floor(seed / KINDS.length) % 3;

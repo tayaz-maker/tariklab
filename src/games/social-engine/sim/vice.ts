@@ -180,13 +180,12 @@ export function consume(w: World, id: string, sat = false): string {
   if (p.seat && id !== "sigara" && !s.alkol && !sat) return "Önce ayağa kalk.";
   const key = drink(id),
     was = b.dep[key] ?? 0,
-    gone = m - (b.last[key] ?? m),
+    why = danger(p, id, m),
+    back = !!s.od && away(p, key, m),
     mix = mixed(p, key),
     od = s.od ?? (mix && mix.x >= 3 ? 0.004 : 0),
-    // a body that is used to it bears it, for as long as it is used to it
-    back = !!s.od && gone > 5 * DAY && (was >= 12 || (p.huy?.k[key]?.top ?? 0) >= 40),
-    kar = !!mix && mix.x >= 2,
-    said = od && allHere() ? before(w, id, isHigh(p, id) ? "ust" : kar ? "kar" : back ? "ara" : "", m) : "";
+    // an evening that is given in to has said it already, in its question
+    said = why && !sat && allHere() ? before(w, id, why, m) : "";
   if (said) return said;
   if (--p.inv[id] <= 0) delete p.inv[id];
   const wd = withdrawal(p, key, m) >= 8,
@@ -198,7 +197,7 @@ export function consume(w: World, id: string, sat = false): string {
   // stacking on top of itself, on something else or on a weak body is what kills; and going back to what a body was once used to
   if (od) {
     const risk = od * (isHigh(p, id) ? 4 : 1) * (mix?.x ?? 1) * (p.stats.saglik < 35 ? 2 : 1) * (back ? (key === "eroin" ? 5 : 4) : 1 - Math.min(0.72, was / 125));
-    if (roll(w) < risk) return overdose(w, id, kar ? "karisim" : back ? "ara" : "doz");
+    if (roll(w) < risk) return overdose(w, id, why === "kar" ? "karisim" : back ? "ara" : "doz");
   }
   if (s.mins) b.high[id] = Math.max(b.high[id] ?? 0, s.mins);
   const tail = mix ? ` ${mix.text}` : "";
@@ -238,8 +237,18 @@ const SAID: Record<string, string> = {
   kar: "İçinde zaten başka bir şey var. İkisi birbirini tanımıyor, seni de tanımazlar.",
   ara: "Haftalardır almadın. Beden o günkü beden değil; eskisi kadarı bugün çok.",
 };
+/** Whoever was used to it and has been without it for some days is not used to it any more. */
+const away = (p: Player, key: string, m: number): boolean => m - (p.body.last[key] ?? m) > 5 * DAY && ((p.body.dep[key] ?? 0) >= 12 || (p.huy?.k[key]?.top ?? 0) >= 40);
+/** What there is to be said against it just now, by the word for it: the one before still lasts, something else is there, or it has been a while. */
+function danger(p: Player, id: string, m: number): "ust" | "kar" | "ara" | "" {
+  const s = STUFF[id],
+    key = drink(id),
+    mix = mixed(p, key);
+  if (!s.od && (mix?.x ?? 1) < 3) return "";
+  return isHigh(p, id) ? "ust" : (mix?.x ?? 1) >= 2 ? "kar" : s.od && away(p, key, m) ? "ara" : "";
+}
+export const dangerWord = (p: Player, id: string, m: number): string => SAID[danger(p, id, m)] ?? "";
 function before(w: World, id: string, why: string, m: number): string {
-  if (!why) return "";
   const f = omurOf(w).f,
     key = `uyar:${id}`;
   if (m - (f[key] ?? -1e9) < 60) return "";

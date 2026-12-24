@@ -6,7 +6,7 @@
 //
 // Nothing here says how much, how, or where from. All luck is drawn from the second dice. It comes after the first screen (core/late.ts).
 import type { Attr, Career, ConvoOpt, Habit, Npc, Player, World } from "../core/types.ts";
-import { DAY, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, TPM, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { priced, q25, r2, tl } from "../core/money.ts";
 import { hash, hashStr, rint2, rnd2 } from "../core/rng.ts";
 import { accusative } from "../core/suffix.ts";
@@ -15,10 +15,13 @@ import { ACAN, GECE, HALA, OYALA, SES } from "../world/voice.ts";
 import { BORC, GUNLER, HALKA, HALKA_YOL, KAYMA, KOMSU, POLI, SABAH, SORAN, SUPHE, TABURCU, TAHLIL, YATIS, YENI, YIL } from "../world/mend.ts";
 import type { Tale, Way } from "../world/nizam.ts";
 import { SERVICES } from "../world/map.ts";
+import { BEKLEYEN, YUZLES, NIYET_HATIRLAT } from "../world/sabah.ts";
 import type { View, WayOut } from "./career.ts";
 import { ageOf, bossOf, momentView } from "./career.ts";
 import { postOf } from "../world/jobs.ts";
 import { record } from "./crime.ts";
+import { ayna, bekleyen, dipten, egriSoz, egriYaz, gotur, goturulen, koru, near, nedenLines, nedenYaz, niyetAct, niyetKabul, niyetOf, niyetPay, niyetVakti, niyetler, nobetAdim, nobetBasla, nobetMinute, nobetNext, nobetTale, nobetVar } from "./sabah.ts";
+import { pay } from "./yuzles.ts";
 import { fromPurse } from "./estate.ts";
 import type { Action, Group, View as Sheet } from "./finance.ts";
 import { rumour } from "./gossip.ts";
@@ -30,7 +33,7 @@ import { crave, hook, train } from "./rpg.ts";
 import { hush, quietMoney } from "./shade.ts";
 import { bump } from "./stats.ts";
 import { chanceOf } from "./story.ts";
-import { CALL, DRUGS, STUFF, consume, has, hold, withdrawal, without } from "./vice.ts";
+import { CALL, DRUGS, STUFF, consume, dangerWord, has, hold, withdrawal, without } from "./vice.ts";
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const one = <T>(w: World, l: readonly T[]): T => l[Math.floor(rnd2(w) * l.length)];
@@ -97,7 +100,7 @@ export function halt(w: World, m: number): Halt[] {
     out: Halt[] = [];
   if (p.hunger >= 55) out.push("ac");
   if (p.stats.moral < 32) out.push("kizgin");
-  if (!talked(p, night(m)) && !(married(p) && p.love.huzur >= 45)) out.push("yalniz");
+  if (!talked(p, night(m)) && !(married(p) && p.love.huzur >= 45) && niyetOf(p.huy, m) !== "gunaydin") out.push("yalniz");
   if (p.energy < 28) out.push("yorgun");
   return out;
 }
@@ -151,7 +154,7 @@ function excuse(w: World, h: Habit, m: number): string {
   return "sadece";
 }
 /** How much one wants it now: where the number is on its way to. */
-function pull(w: World, h: Habit, m: number): number {
+export function pull(w: World, h: Habit, m: number): number {
   const p = w.player,
     k = h.kim,
     q = h.k[k];
@@ -161,7 +164,9 @@ function pull(w: World, h: Habit, m: number): number {
     n = night(m),
     yer = Object.entries(h.bu.yer);
   let v = dep * 0.42 + withdrawal(p, k, m) * 0.6 * crave(p) + (tod >= hm(19) || tod < hm(2) ? 14 : tod < hm(12) ? -8 : 0) + HUYLAR[k].zor * 3;
-  v += halt(w, m).length * 5 + Math.min(2, yer.filter(([, x]) => x > 0).length) * 7 - Math.min(2, yer.filter(([, x]) => x < 0).length) * 5;
+  const plan = niyetOf(h, m);
+  v += niyetPay(h, m) - ((h.f.ayna ?? 0) > m ? 8 : 0);
+  v += halt(w, m).length * (plan === "yaz" ? 2.5 : 5) + (plan === "yol" ? 0 : Math.min(2, yer.filter(([, x]) => x > 0).length) * 7) - Math.min(2, yer.filter(([, x]) => x < 0).length) * 5;
   // whoever goes on with it is asked again when the last time has worn off: the deeper it has gone, the sooner
   if (!q.birak) v += Math.min(34, ((m - (p.body.last[k] ?? m - 3 * DAY)) / 60) * (dep >= 50 ? 1.2 : 0.1 + dep / 90));
   else {
@@ -179,7 +184,7 @@ function pull(w: World, h: Habit, m: number): number {
 
 // ---- given in to ------------------------------------------------------------------------------------------------------------------------------------------------
 /** What an evening of it comes to: the deeper it has gone, the more of it is needed. */
-export const evening = (p: Player, k: string): number => r2(HUYLAR[k].price * (1 + (p.body.dep[k] ?? 0) / 80));
+export const evening = (p: Player, k: string): number => r2(HUYLAR[k].price * (1 + (p.body.dep[k] ?? 0) / 80) * (p.huy?.niyet?.id === "cuzdan" && p.huy.niyet.gun === p.huy.bu.gun ? 1.35 : 1));
 /** It has been given in to, by whatever way: written down, once an evening. Whoever had put it down begins to count again. */
 export function used(w: World, k: string): void {
   const p = w.player,
@@ -194,6 +199,7 @@ export function used(w: World, k: string): void {
     if (STUFF[k]?.illegal) h.f.izli = m;
     if (k === "ekstazi") h.f.huzun = dayOf(m) + 2;
     if (q.birak) {
+      if (h.neden?.gun !== n) nedenYaz(w, h, m);
       h.en = Math.max(h.en, run(q, m));
       Object.assign(h.f, { sabah: n, gitti: run(q, m) });
       h.f.neden = halt(w, m).reduce((s, x) => s | (1 << ["ac", "kizgin", "yalniz", "yorgun"].indexOf(x)), Object.values(h.bu.yer).some((v) => v > 0) ? 16 : 0);
@@ -310,6 +316,9 @@ const FACES: Record<string, { name: string; look: Player["look"] }> = {
   konusan: { name: "Konuşan", look: { skin: 3, hair: 0, style: 0, top: 3, bottom: 0, build: 1, extra: 2 } },
   memur: { name: "Memur", look: { skin: 1, hair: 5, style: 4, top: 1, bottom: 1, build: 1, extra: 5 } },
   psikolog: { name: "Psikolog Işıl", look: { skin: 1, hair: 3, style: 3, top: 6, bottom: 4, build: 0, extra: LADY | 4 } },
+  ses: { name: "Bir ses", look: { skin: 1, hair: 1, style: 3, top: 9, bottom: 0, build: 0, extra: LADY } },
+  hemsire: { name: "Hemşire", look: { skin: 1, hair: 1, style: 3, top: 9, bottom: 0, build: 0, extra: LADY } },
+  doktor: { name: "Doktor", look: { skin: 2, hair: 0, style: 2, top: 9, bottom: 0, build: 1, extra: 1 } },
   sibel: { name: "Dr. Sibel", look: { skin: 1, hair: 1, style: 3, top: 14, bottom: 5, build: 0, extra: LADY } },
 };
 /** The tale behind what has come up, if it is one. */
@@ -326,6 +335,8 @@ function taleOf(w: World, at: At): Tale | undefined {
   if (k === "yil") return YIL;
   if (k === "yeni") return YENI.find((t) => t.id === at.what);
   if (k === "tahlil") return TAHLIL;
+  if (k === "nobet") return nobetTale(at.what!);
+  if (k === "dip") return nobetTale("dip");
   if (k === "iz") return { ...IZ_YOL, text: one2(IZLER[a].sign, h.f[`iz:${a}`] ?? 0) };
   if (k === "komsu") {
     const c = KOMSU[a as keyof typeof KOMSU];
@@ -342,18 +353,19 @@ function fill(w: World, at: At, t: string): string {
     es = esOf(w),
     dost = lineTo(w, h, minuteOf(w)),
     ad = who(w, dost?.id ?? "")?.title ?? "Bir arkadaşın",
+    yatan = who(w, h.nobet?.kim ?? h.nobetKim ?? "")?.title ?? "Kaan",
     visitor = married(p) ? es : p.family?.kin.some((q) => q.id === "anne" && q.alive) ? "annen" : p.story.hasan?.f.sponsor ? "Hasan Abi" : nearest(w) === "Bizimkiler" ? "Hasan Abi" : nearest(w);
   return priced(t)
     .replaceAll("{n}", String(Math.max(1, parts(at)[0] === "sabah" ? (h.f.gitti ?? 0) : run(h.k[h.kim], minuteOf(w)))))
     .replaceAll("{esi}", accusative(es)).replaceAll("{es}", es).replaceAll("{kim}", kim).replaceAll("{patron}", faceOf(w, "patron")?.name ?? "Patron")
-    .replaceAll("{dostu}", accusative(ad)).replaceAll("{dost}", ad).replaceAll("{gelen}", visitor).replaceAll("{borc}", tl(q25(h.borc?.sum ?? 0)));
+    .replaceAll("{dostu}", accusative(ad)).replaceAll("{dost}", ad).replaceAll("{gelen}", visitor).replaceAll("{ad}", parts(at)[0] === "nobet" ? yatan : "{ad}").replaceAll("{borc}", tl(q25(h.borc?.sum ?? 0)));
 }
 const costOf = (fx: string): number => fx.split(" ").reduce((s, q) => s + (/^p-\d/.test(q) ? -Number(q.slice(1)) : 0), 0);
 /** What nobody but the player says yes to. */
 const FAR = /!(?:basla|yatis|ilac|bildi|kutu|tasidi|ode|tahlilyok)/;
-const HEAD: Record<string, string> = { ses: "İçinden biri", aksam: "Akşam", karar: "Karar", teklif: "İlk sefer", suphe: "Kapı kapalı", soran: "Biri soruyor", borc: "Hesap", poli: "Poliklinik", yatis: "Yatış", taburcu: "Taburcu", yil: "Bir yıl", yeni: "Saat üç", tahlil: "Denetim", iz: "Bir şey var", komsu: "Komşu", halka: "Perşembe", sabah: "Sabah" };
+const HEAD: Record<string, string> = { nobet: "Gece, acil", dip: "Boş ev", ses: "İçinden biri", aksam: "Akşam", karar: "Karar", teklif: "İlk sefer", suphe: "Kapı kapalı", soran: "Biri soruyor", borc: "Hesap", poli: "Poliklinik", yatis: "Yatış", taburcu: "Taburcu", yil: "Bir yıl", yeni: "Saat üç", tahlil: "Denetim", iz: "Bir şey var", komsu: "Komşu", halka: "Perşembe", sabah: "Sabah" };
 /** How hard this evening is. */
-const hard = (h: Habit, m: number, more = 0): number => Math.round(2 + HUYLAR[h.kim].zor * 0.5 + h.istek / 36 + (EXAM[run(h.k[h.kim], m)] ? 1 : 0) + more);
+const hard = (h: Habit, m: number, more = 0): number => Math.round(2 + HUYLAR[h.kim].zor * 0.5 + h.istek / 36 + (EXAM[run(h.k[h.kim], m)] ? 1 : 0) + dipten(h, m) + more);
 const rolled = (p: Player, id: string, label: string, attr: Attr, diff: number): WayOut => ({ id, label, check: [attr, diff], chance: chanceOf(p, { attr, diff }) });
 /** What a pair of hands could do tonight. */
 const oyala = (w: World, m: number): (typeof OYALA)[number] => {
@@ -363,6 +375,11 @@ const oyala = (w: World, m: number): (typeof OYALA)[number] => {
 };
 /** Whether there is a night left in one to be sat through with open eyes: not at its worst, not on an empty heart, and not twice in a row. */
 const sits = (w: World, h: Habit, m: number): boolean => h.istek < 76 && w.player.stats.moral >= 18 && night(m) - (h.had.bekle ?? -99) >= 2;
+/** What there is to be said against it tonight in particular (sim/vice.ts): something else is there, or it has been a while. */
+const uyar = (p: Player, k: string, m: number): string => {
+  const q = k === "kumar" ? "" : dangerWord(p, k === "alkol" ? "bira" : k, m);
+  return q ? ` ${q}` : "";
+};
 function sesView(w: World, at: At, h: Habit): View {
   const p = w.player,
     m = minuteOf(w),
@@ -380,8 +397,8 @@ function sesView(w: World, at: At, h: Habit): View {
   const soz = q.soz.filter((t) => !t.includes("{es}") || married(p));
   return {
     k: "huy", title: `${HEAD.ses} · ${CALL[k]}, ${run(h.k[k], m) + 1}. gece`, who: { name: "İçinden biri", look: p.look },
-    text: `${kriz ? `${kriz} ` : ""}“${fill(w, at, one2(soz, h.had[`kere:${at.what}`] ?? 0))}”`,
-    ways: [{ id: "g", label: fill(w, at, q.g[0]) }, rolled(p, "o", q.o[0], "irade", hard(h, m, h.cevap.includes(at.what!) ? -1 : 0)), rolled(p, "y", oyala(w, m).label, "zihin", hard(h, m)), ...ring(), ver],
+    text: `${kriz ? `${kriz} ` : ""}“${fill(w, at, one2(soz, h.had[`kere:${at.what}`] ?? 0))}”${uyar(p, k, m)}`,
+    ways: [{ id: "g", label: fill(w, at, q.g[0]) }, { id: "d", label: YUZLES.ad, oyun: YUZLES.not, check: ["irade", hard(h, m)], chance: clamp(chanceOf(p, { attr: "irade", diff: hard(h, m) }) + pay(h.f.duel ?? 0.5), 0.05, 0.97) }, rolled(p, "o", q.o[0], "irade", hard(h, m, h.cevap.includes(at.what!) ? -1 : 0)), rolled(p, "y", oyala(w, m).label, "zihin", hard(h, m)), ...ring(), ver],
   };
 }
 function aksamView(w: World, h: Habit, k: string): View {
@@ -392,12 +409,15 @@ function aksamView(w: World, h: Habit, k: string): View {
     own = k !== "kumar" && (k === "alkol" ? ["raki", "sarap", "bira"].some((x) => has(p, x)) : has(p, k) > 0),
     sum = evening(p, k),
     street = !!STUFF[id]?.illegal && (h.f.recete ?? 0) < m,
-    can = own || (street ? true : able(p) >= Math.min(sum, k === "kumar" ? 5 : sum)) ,
+    can = own || (street ? true : able(p) >= Math.min(sum, k === "kumar" ? 5 : sum)),
+    goes = goturulen(w),
     kriz = krizLine(p, k, m);
   return {
-    k: "huy", title: `${HEAD.aksam} · ${CALL[k]}`, who: { name: "İçinden biri", look: p.look }, text: `${kriz ? `${kriz} ` : ""}${one2(q.sor, h.had[`aksam:${k}`] ?? 0)}`,
+    k: "huy", title: `${HEAD.aksam} · ${CALL[k]}`, who: { name: "İçinden biri", look: p.look }, text: `${kriz ? `${kriz} ` : ""}${one2(q.sor, h.had[`aksam:${k}`] ?? 0)}${uyar(p, k, m)}`,
     ways: [
       ...(can ? [{ id: "v", label: `${q.ver}${own ? "" : ` · ${tl(sum)}${street && p.money + (p.golge?.kirli ?? 0) < sum ? ", yazılır" : ""}`}` }] : [{ id: "n", label: "Cebin boş. Yat" }]),
+      // nothing in the pocket, or only somebody's memory to be written in: something of one's own could go instead
+      ...(goes && (p.body.dep[k] ?? 0) >= 45 && !own && quietMoney(p) < sum ? [{ id: "m", label: `Evden bir şey çıkar: ${goes.name.toLocaleLowerCase("tr")} · ${tl(goes.sum)}`, far: true }] : []),
       rolled(p, "o", "\"Bu akşam olmasın\"", "irade", hard(h, m, -1)),
       rolled(p, "y", oyala(w, m).label, "zihin", hard(h, m, -1)),
       { id: "b", label: "Bırakıyorum", far: true },
@@ -432,13 +452,14 @@ export function huyView(w: World): View | null {
   const t = taleOf(w, at);
   if (!t) return null;
   const face = k === "teklif" ? (a === "sakin" ? FACES.sibel : { name: "Biri", look: strangerLook(w, a) }) : k === "poli" ? (at.what === "oda" || at.what === "kontrol" ? FACES.levent : { name: p.name, look: p.look }) : k === "yatis" ? (at.what === "grup" ? FACES.psikolog : at.what === "cikis" ? FACES.levent : at.what === "ziyaret" ? (faceOf(w, married(p) ? "es" : "anne") ?? FACES.vedat) : FACES.vedat)
-    : k === "taburcu" ? FACES.levent : k === "borc" ? FACES.konusan : k === "tahlil" ? FACES.memur : k === "yeni" ? FACES.taylan : k === "yil" ? (faceOf(w, "hasan") ?? { name: p.name, look: p.look }) : k === "iz" ? { name: p.name, look: p.look } : (faceOf(w, a) ?? { name: p.name, look: p.look });
+    : k === "nobet" && at.what !== "sabah" ? (at.what === "ara" ? FACES.ses : at.what === "otomat" ? FACES.hemsire : at.what === "doktor" ? FACES.doktor : { name: p.name, look: p.look }) : k === "taburcu" ? FACES.levent : k === "borc" ? FACES.konusan : k === "tahlil" ? FACES.memur : k === "yeni" ? FACES.taylan : k === "yil" ? (faceOf(w, "hasan") ?? { name: p.name, look: p.look }) : k === "iz" ? { name: p.name, look: p.look } : (faceOf(w, a) ?? { name: p.name, look: p.look });
   const ways = t.ways.map((q, i): WayOut | null => {
     const cost = q[3].includes("!ode") ? q25(h.borc?.sum ?? 0) : costOf(q[3]);
     if (cost && cost > quietMoney(p)) return null;
     return { id: String(i), label: `${fill(w, at, q[0])}${cost ? ` · ${tl(cost)}` : ""}`, ...(q[1] ? { check: q[1], chance: chanceOf(p, { attr: q[1][0], diff: q[1][1] + (k === "suphe" ? Math.min(3, h.yalan[a] ?? 0) : 0) }) } : {}), ...(cost > 120 || FAR.test(q[3]) ? { far: true } : {}) };
   }).filter((q): q is WayOut => !!q);
-  return { k: "huy", title: k === "komsu" || k === "teklif" ? HEAD[k] : k === "yatis" ? `${HEAD.yatis} · ${Math.max(1, dayOf(m) - dayOf(h.tedavi?.m ?? m) + 1)}. gün` : HEAD[k] ?? "", who: face, text: fill(w, at, t.text), ways };
+  const outside = k === "taburcu" && h.f.bekleyen ? BEKLEYEN.replace("{kim}", who(w, h.nobetKim ?? "")?.title ?? "Biri") : "";
+  return { k: "huy", title: k === "komsu" || k === "teklif" ? HEAD[k] : k === "yatis" ? `${HEAD.yatis} · ${Math.max(1, dayOf(m) - dayOf(h.tedavi?.m ?? m) + 1)}. gün` : HEAD[k] ?? "", who: face, text: `${outside}${fill(w, at, t.text)}`, ways };
 }
 /** A face for whoever offers it: always the same for the same thing, and never a neighbour's. */
 const strangerLook = (w: World, id: string): Player["look"] => {
@@ -448,7 +469,7 @@ const strangerLook = (w: World, id: string): Player["look"] => {
 /** What the player alone can answer. */
 export const huyOwn = (at: At): boolean => {
   const [k] = parts(at);
-  return at.score === 1 || k === "karar" || k === "suphe" || k === "yil" || k === "taburcu" || k === "borc" || (k === "poli" && at.what === "oda") || (k === "yatis" && at.what === "cikis");
+  return at.score === 1 || k === "karar" || k === "suphe" || k === "yil" || k === "taburcu" || k === "borc" || k === "dip" || (k === "nobet" && at.what === "ara") || (k === "poli" && at.what === "oda") || (k === "yatis" && at.what === "cikis");
 };
 /** The way of whoever would rather have no trouble, and does not lie to themselves about it. */
 export function huyCalm(w: World): string | null {
@@ -560,7 +581,27 @@ const OWN: Record<string, (c: Ctx) => void> = {
     come(c.w, "poli:", "oda", c.m);
   },
   ertelendi: ({ h, m }) => void (h.tedavi = { k: "randevu", m, until: nextMorning(m, 10), n: 0, miss: (h.tedavi?.miss ?? 0) + 1 }),
-  randevu: ({ h, m }) => void (h.tedavi = { k: "randevu", m, until: nextMorning(m, 5), n: 0, miss: 0 }),
+  randevu: ({ w, h, m, out }) => {
+    h.tedavi = { k: "randevu", m, until: nextMorning(m, 5), n: 0, miss: 0 };
+    out.push(koru(w).trim());
+  },
+  // the floor of it: said to whoever picks up, or to a desk; either way it is put down from there
+  soyledi: (c) => {
+    const n = near(c.w, 30);
+    if (n) {
+      told(c, n.id);
+      n.rel.player = clamp((n.rel.player ?? 0) + 8, -100, 100);
+    }
+    if (c.h.kim) down(c.w, c.h, c.h.kim, c.m);
+  },
+  basvur: (c) => {
+    c.h.tedavi = { k: "randevu", m: c.m, until: nextMorning(c.m, 3), n: 0, miss: 0 };
+    if (c.h.kim) down(c.w, c.h, c.h.kim, c.m);
+    c.out.push(koru(c.w).trim());
+  },
+  // somebody else's night
+  nobet: () => undefined,
+  ayna: (c) => ayna(c.w, c.h, c.a),
   dusundu: ({ h }) => void (h.tedavi = null),
   ilac: ({ w, p, h, m }) => {
     const k = h.kim || lead(p, m);
@@ -723,6 +764,13 @@ export function huyAct(w: World, id: string, ok: boolean): string {
       return on(fill(w, at, q.g[2]));
     }
     if (id === "o") return ok ? win(fill(w, at, q.o[1])) : on(fill(w, at, q.o[2]));
+    if (id === "d") {
+      const p_ = h.f.duel ?? 0.5;
+      delete h.f.duel;
+      p.energy = Math.max(6, p.energy - 5);
+      train(w, "irade", 3 + Math.round(p_ * 5));
+      return ok ? win(p_ >= 0.86 ? YUZLES.temiz : YUZLES.iyi) : on(p_ >= 0.7 ? YUZLES.inat : YUZLES.kotu);
+    }
     if (id === "y") return ok ? win(oyala(w, m).ok) : on(oyala(w, m).bad);
     if (id === "t") {
       const l = lineTo(w, h, m)!,
@@ -736,6 +784,7 @@ export function huyAct(w: World, id: string, ok: boolean): string {
     }
     if (id === "b") {
       if (ok) return win(GECE.bir[1]);
+      nedenYaz(w, h, m, at.what);
       p.career.at = null;
       return `${GECE.bir[2]} ${slip(w, h, GECE.elin)}`;
     }
@@ -749,6 +798,7 @@ export function huyAct(w: World, id: string, ok: boolean): string {
       h.f.tuttu = (h.f.tuttu ?? 0) + 1;
       return GECE.bekle[1];
     }
+    nedenYaz(w, h, m, at.what);
     p.career.at = null;
     return slip(w, h, GECE.verdin);
   }
@@ -763,6 +813,10 @@ export function huyAct(w: World, id: string, ok: boolean): string {
       p.energy = Math.max(6, p.energy - 10);
       return "Yattın. Tavan uzun sürdü. Boş cebin bir iyiliği dokundu; adını koymadın.";
     }
+    if (id === "m") {
+      const out = gotur(w);
+      return `${out} ${take(w, a)}`.trim();
+    }
     if (id === "v" || !ok) {
       const said = take(w, a);
       return `${id === "v" ? "" : "Olmasın dedin. Oldu. "}${said || "Cebin boştu; dolap da."}`;
@@ -775,7 +829,7 @@ export function huyAct(w: World, id: string, ok: boolean): string {
     down(w, h, a, m);
     if (id === "doktor") {
       h.tedavi = { k: "randevu", m, until: nextMorning(m, 4), n: 0, miss: 0 };
-      return `Köşe Han'dan sevk alındı: ${dateText(h.tedavi.until, false)}, saat onda. Kâğıdı üç kere katladın.`;
+      return `Köşe Han'dan sevk alındı: ${dateText(h.tedavi.until, false)}, saat onda. Kâğıdı üç kere katladın.${koru(w)}`;
     }
     if (id === "hasan") {
       const n = who(w, "hasan"),
@@ -810,6 +864,11 @@ export function huyAct(w: World, id: string, ok: boolean): string {
   const said = fill(w, at, (ok ? q[2] : q[4]) ?? q[2]),
     more = leave(w, at, (ok ? q[3] : q[5]) ?? "");
   if (k === "komsu") forward(w, h, a as keyof typeof KOMSU, at.what!, m);
+  if (k === "nobet" && h.nobet) {
+    // whoever does not go has heard the last of it; whoever goes sits there until it is light
+    if (at.what === "ara" && !q[3].includes("!nobet")) h.nobet = null;
+    else nobetAdim(w, h);
+  }
   if (said === "{ad}") return more;
   // a room one walks into has its own words
   return more ? (said ? `${said} ${more}` : more) : said;
@@ -1140,6 +1199,15 @@ function corners(w: World, h: Habit, m: number): void {
   }
 }
 
+/** Twenty past one, and it is not for one: somebody lies in a corridor, and one's own number was the last they rang. */
+function nightCall(w: World, m: number): void {
+  const p = w.player,
+    kim = !p.held && !p.career.at && !w.convo && !w.fight && !w.chase && !w.over && p.on === null && !p.ride ? nobetVar(w, m) : null;
+  if (!kim) return;
+  p.sleepUntil = 0;
+  nobetBasla(w, huyOf(w), kim);
+  come(w, `nobet:${kim}`, "ara", m, true);
+}
 // ---- the minute -----------------------------------------------------------------------------------------------------------------------------------------------------------
 export function habitMinute(w: World, m: number): void {
   const p = w.player,
@@ -1149,17 +1217,32 @@ export function habitMinute(w: World, m: number): void {
     if (tod % 10) return;
     if (Object.values(p.body.dep).some((v) => v >= 5)) h = huyOf(w);
     else {
+      if (tod === hm(1, 20) && !w.paper) nightCall(w, m);
       if (tod >= hm(19) && tod <= hm(20, 20) && (tod === hm(19, 20) || tod === hm(20, 10)) && !w.paper && free(w)) once(w, m);
       return;
     }
   }
   if (tod === hm(5, 10)) day(w, h, m);
   if (w.paper) return;
+  if (tod === hm(1, 20)) nightCall(w, m);
   if (p.moving) h.bu.adim++;
   if (p.held === "mesai" || (p.done.gig ?? 0) > (h.f.gig0 ?? 0) || (p.shop && p.held === "dukkan")) h.bu.is = 1;
   if (!p.held && !p.sleepUntil && h.kim) corners(w, h, m);
+  nobetMinute(w, h, m);
   if (tod % 10) return;
   h.kim = lead(p, m);
+  if (tod % 60 === 0) egriYaz(h, m);
+  // the first two mornings say that a morning is good for something
+  if ((h.f.nsoz ?? 0) < 2 && tod >= hm(8) && h.f.nsozg !== night(m) && niyetVakti(w, m) && !p.routine.on && !p.held && !p.sleepUntil && !p.career.at && !w.convo && !(w.toast && w.tick - w.toast.tick < 8 * TPM)) {
+    w.toast = { text: NIYET_HATIRLAT[h.f.nsoz ?? 0], tick: w.tick };
+    h.f.nsoz = (h.f.nsoz ?? 0) + 1;
+    h.f.nsozg = night(m);
+  }
+  // whoever lives by a routine means the same thing by this morning as by the last, until it has worn thin
+  if (tod === hm(8, 10) && p.routine.on && h.k[h.kim]?.birak && h.niyet && !niyetOf(h, m)) {
+    const l = niyetler(w);
+    niyetAct(w, h.niyet.n < 3 && l.includes(h.niyet.id) ? h.niyet.id : l[0]);
+  }
   h.istek = clamp(h.istek + (pull(w, h, m) - h.istek) * 0.075, 0, 100);
   // whoever smokes, smokes: no evening of its own, a packet a day
   if (tod >= hm(8, 30) && tod < hm(20) && !p.held && !p.sleepUntil) {
@@ -1188,8 +1271,10 @@ export function habitMinute(w: World, m: number): void {
     }
     return;
   }
+  if (h.nobet) return come(w, `nobet:${h.nobet.kim}`, nobetNext(h), m, true);
   if (h.f.od && !p.held) {
     h.f.od = 0;
+    h.f.bekleyen = bekleyen(w, h) ? 1 : 0;
     return come(w, "taburcu:", "taburcu", m);
   }
   if (tod >= hm(8) && tod <= hm(11) && h.f.sabah && night(m) > h.f.sabah) {
@@ -1213,6 +1298,11 @@ export function habitMinute(w: World, m: number): void {
       h.f.tahlil = nextMorning(m, 26);
       return come(w, "tahlil:", "tahlil", m);
     }
+  }
+  if (h.f.dip && h.f.dip !== 1 && night(m) >= h.f.dip && tod >= hm(8, 30) && tod < hm(12)) {
+    h.f.dip = 1;
+    h.f.dipm = m;
+    return come(w, "dip:", "dip", m, true);
   }
   if (h.f.yildoldu && tod === hm(20)) {
     h.f.yildoldu = 0;
@@ -1270,6 +1360,7 @@ export function habitView(w: World): Sheet {
     title: "Alışkanlıklar", sub: keys.length ? (h.istek >= 75 ? "İçinden biri hiç susmuyor." : h.istek >= 50 ? "İçinden biri konuşuyor." : h.istek >= 25 ? "İçinden biri uyuklamıyor, bekliyor." : "İçin sakin.") : "Tutan bir şey yok. Böyle kalması da bir iş.",
     lines: [
       ...(keys.length ? ([["Sesi yükselten", four.length ? four.map((x) => HALT_AD[x]).join(", ") : "bugün bir şey yok"]] as [string, string][]) : []),
+      ...(keys.length && h.kim ? ([["Bugün", egriSoz(w)]] as [string, string][]) : []),
       ...(h.en ? ([["En uzun", `${h.en} gün`]] as [string, string][]) : []),
       ...(h.cevap.length ? ([["Cevabını bildiğin bahane", `${h.cevap.length} / 13`]] as [string, string][]) : []),
       ...(bilen.length ? ([["Bilen", bilen.join(", ")]] as [string, string][]) : []),
@@ -1278,6 +1369,8 @@ export function habitView(w: World): Sheet {
       ...known_.map(([a, q]): [string, string] => [IZLER[a].name, q.st < 0.4 ? "geçiyor" : IZLER[a].how]),
     ],
     groups: [
+      ...niyetKabul(w),
+      ...nedenLines(w),
       ...groups,
       ...(h.borc && quietMoney(p) >= q25(h.borc.sum) ? [{ title: "Arka kapı", note: "Aklına yazmıştı; silmesini görmek istersin.", actions: [{ id: "ode", label: `Borcu öde · ${tl(q25(h.borc.sum))}` }] }] : []),
       { title: "Yardım", note: "Bu bir oyun; dışarıda da yardım var ve işe yarıyor. Acil durumda 112. Danışmak için 115 (YEDAM) ve 191. Arayanın adı sorulmaz.", actions: [] },
@@ -1294,6 +1387,7 @@ export function habitAct(w: World, id: string): string {
     [verb, k] = id.split(":"),
     was = sure;
   sure = "";
+  if (verb === "niyet") return niyetAct(w, k);
   if (verb === "birak" && h.k[k]) {
     if (p.career.at) return "Önce seni bekleyene cevap ver.";
     come(w, `karar:${k}`, "karar", m);

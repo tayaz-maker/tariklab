@@ -1023,7 +1023,13 @@ export type Habit = {
   borc?: { sum: number; since: number; asked: number } | null;
   tedavi?: { k: "randevu" | "ilac" | "yatis"; m: number; until: number; n: number; miss: number } | null;
   yasak?: number;
-  bu: { gun: number; is: number; adim: number; yer: Record<string, number> };
+  bu: { gun: number; is: number; adim: number; yer: Record<string, number>; /** How loud it was, hour by hour from six in the morning. */ e?: number[] };
+  /** What this morning was given to, and for how many mornings running; what was to be known about the last night that was lost (sim/sabah.ts). */
+  niyet?: { gun: number; id: string; n: number };
+  neden?: { gun: number; l: string[] };
+  /** A night in a corridor: whose, and how far it has got; and whose it was. */
+  nobet?: { kim: string; step: number } | null;
+  nobetKim?: string;
   komsu: Record<string, { step: number; next: number; iyi: number }>;
   f: Record<string, number>;
 };

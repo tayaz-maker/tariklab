@@ -10,3 +10,4 @@ export { lifeCard, lifeReel } from "./share.ts";
 export { sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork } from "./send.ts";
 export { passPage, passStep, runPress, spotOf, timePage, timePress, zaman } from "./time.ts";
 export { desk, workPage, workPress } from "./work.ts";
+export { yuzDurum, yuzles, yuzlesKey, yuzlesiyor } from "./yuzles.ts";

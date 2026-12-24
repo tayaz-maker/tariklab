@@ -28,6 +28,7 @@ import { kap } from "../sim/bulas.ts";
 import { agenda } from "../sim/agenda.ts";
 import { hire, momentAct, momentView } from "../sim/career.ts";
 import { habitMinute, huyOf } from "../sim/habit.ts";
+import { niyetAct, niyetler } from "../sim/sabah.ts";
 import { postOf } from "../world/jobs.ts";
 import { SUPHE } from "../world/mend.ts";
 
@@ -631,6 +632,37 @@ test("what has a hold on one is not a page of its own: the house, the desk, the 
   // the back door asks for its money, or for something else
   const debt = answered("borc:", "borc", "0", (w) => (huyOf(w).borc = { sum: 400, since: 0, asked: 1 }));
   assert.ok(debt.includes("para") || debt.length >= 2, `a debt moves ${debt.join()}`);
+  // something of one's own goes out of the door: the house is emptier, the pocket fuller, and the one at home looks for it
+  const sold = life(),
+    q = sold.player;
+  Object.assign(q, { money: 0 });
+  q.fin.bank = 0;
+  q.house.items = [{ id: 1, k: "tv", x: 1, y: 1 }, { id: 2, k: "hali", x: 2, y: 1 }] as typeof q.house.items;
+  q.career.at = { k: "huy", id: "aksam:alkol", m: minuteOf(sold), what: "alkol", step: 0 };
+  assert.ok(momentAct(sold, "m").length > 5);
+  assert.ok(q.house.items.length === 1 && q.huy!.suphe.es > 0, "a thing less at home, and it is noticed");
+  // a morning that means something moves the plate, the purse, the legs or a neighbour, and the evening after it
+  for (const [id, moved] of [["kahvalti", "para"], ["yuru", "moral"], ["nefes", "moral"]] as const) {
+    const w = life(),
+      p = w.player;
+    w.tick += ((hm(9) - (minuteOf(w) % DAY) + DAY) % DAY) * TPM;
+    p.huy!.kim = "alkol";
+    p.huy!.istek = 60;
+    p.energy = 80;
+    for (w.seed = 1; !niyetler(w).includes(id); w.seed++);
+    const was = all(w);
+    assert.ok(niyetAct(w, id).length > 5, id);
+    assert.ok(Math.abs(all(w)[moved] - was[moved]) > 0.001 && p.huy!.istek < 60, id);
+  }
+  // somebody else's night: hours of one's own, a neighbour who does not forget it, and the voice
+  const seen = answered("nobet:kaan", "sabah", "0", (w) => (huyOf(w).nobet = { kim: "kaan", step: 4 }));
+  assert.ok(seen.includes("komsu") && seen.includes("moral"), `a chair in a corridor moves ${seen.join()}`);
+  // whoever asks for help first: a line less in the file, and a day at the clinic
+  const file = life();
+  file.player.law.charges = [{ k: "madde", m: 0, proof: 0.9 }];
+  file.player.career.at = { k: "huy", id: "dip:", m: minuteOf(file), what: "dip", step: 0 };
+  momentAct(file, "1");
+  assert.ok(!file.player.law.charges.length && file.player.huy!.tedavi?.k === "randevu");
   // and a season of it in a body
   const w = life(),
     top = w.player.stats.saglik;
