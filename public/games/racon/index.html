@@ -5992,7 +5992,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     }).join("") + "</div>";
   }
   function telBanka() {
-    var yapraklar = [["hesap", tx("Hesap", "Account", "Konto")], ["hareket", tx("Hareket", "Activity", "Ruchy")], ["piyasa", tx("Piyasa", "Market", "Rynek")], ["senet", tx("Senet", "Notes", "Weksle")], ["aklama", tx("Aklama", "Laundering", "Pranie")]];
+    var yapraklar = [["hesap", tx("Hesap", "Account", "Konto")], ["hareket", tx("Hareket", "Activity", "Ruchy")], ["piyasa", tx("Piyasa", "Market", "Rynek")], ["senet", tx("Senet", "Notes", "Weksle")], ["aklama", tx("Aklama", "Laundry", "Pranie")]];
     if (!yapraklar.some(function (x) { return x[0] === UI.telSekme; })) UI.telSekme = "hesap";
     return telSekmeler(yapraklar) + drawKasa(UI.telSekme);
   }
