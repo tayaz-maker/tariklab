@@ -191,6 +191,11 @@ function RightNow({ games, minute }: { games: CatalogGame[]; minute: number | nu
   );
 }
 
+/** Where a door stands in the wide and in the tall photograph; portal.css picks the one that is shown. */
+function hallSpot(photo: "wide" | "tall", box: { left: string; top: string; width: string; height: string }) {
+  return Object.fromEntries(Object.entries(box).map(([side, value]) => [`--${photo}-${side}`, value]));
+}
+
 /** The hall leans a little towards the hand, and its lamps are never quite still. */
 function useHall() {
   const ref = useRef<HTMLDivElement>(null);
@@ -302,7 +307,7 @@ export function PortalHome() {
               <img src="/brand/salon-genis.webp" alt="" width={2240} height={1260} fetchPriority="high" className="hall-photo" />
             </picture>
             <div className="hall-doors" aria-hidden="true">
-              {HALL_DOORS.map(({ slug, box, shape }) => {
+              {HALL_DOORS.map(({ slug, box, shape, tall }) => {
                 const game = active.find((one) => one.slug === slug);
                 if (!game) return null;
                 return (
@@ -310,7 +315,8 @@ export function PortalHome() {
                     key={slug}
                     type="button"
                     tabIndex={-1}
-                    style={{ ...box, "--door-light": DOORS[slug].light, "--door-shape": shape } as CSSProperties}
+                    data-far={tall ? undefined : ""}
+                    style={{ ...hallSpot("wide", box), ...(tall && hallSpot("tall", tall)), "--door-light": DOORS[slug].light, "--door-shape": shape } as CSSProperties}
                     onPointerEnter={() => warmDoor(slug)}
                     onClick={() => enter(game)}
                   >
