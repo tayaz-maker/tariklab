@@ -1,0 +1,144 @@
+// What the days that are not like the others look like: a table of forty cloths, a stage of two pallets, a tree with bulbs on it, flags,
+// lights and paper lanterns over the road. Drawn once each, on the same grids as the rest of the street (render/things.ts); where it stands
+// is in world/fairs.ts. It comes after the first screen (core/late.ts): no such day begins there.
+import { hash } from "../core/rng.ts";
+import { FAIR, MID, TREE, type Out } from "../world/fairs.ts";
+import { SPOTS } from "../world/map.ts";
+import { c, planks } from "./kit.ts";
+import { OUT, Pix, dk, hex, lt, type Ink } from "./pix.ts";
+import { thing, type Thing } from "./things.ts";
+
+/** A thing and the cell it stands on, how far down the picture it comes, and the points on it that give light. */
+export type Piece = { th: Thing; x: number; y: number; d: number; lights: [number, number, string][] };
+const kept = new Map<string, Thing>(),
+  BULB = ["#ffe08a", "#ff9ad5", "#9ae8ff", "#ffb45a", "#b8f08a"];
+const make = (key: string, f: () => Omit<Thing, "cv">): Thing => {
+  let t = kept.get(key);
+  if (!t) {
+    const m = f();
+    kept.set(key, (t = { ...m, cv: m.g.canvas() }));
+  }
+  return t;
+};
+
+/** Eight cloths out of eight houses, and on them what the month or the day has to offer. */
+const table = (fair: boolean): Thing => make(`masa${fair}`, () => {
+  const g = new Pix(168, 34),
+    cloth = [c.cream, hex("#cfe3ff"), c.white, hex("#ffd9d9"), hex("#e4f3d4"), c.white, hex("#fff0b0"), hex("#e8dcff")],
+    trim = [c.red, c.blue, c.green, c.red, c.teal, c.violet, c.orange, c.pink];
+  for (const x of [6, 60, 105, 158]) g.r(x, 24, 3, 8, c.woodD);
+  for (let i = 0; i < 8; i++) {
+    const x = 4 + i * 20,
+      k = cloth[i];
+    g.r(x, 6, 20, 13, k).r(x, 19, 20, 7, dk(k, 0.8)).r(x, 19, 20, 1, dk(k, 1.6)).r(x, 25, 20, 1, trim[i]);
+    // some have checks, some a border, and every one of them something that would not come out in the wash
+    if (i % 3 === 0) for (let a = 0; a < 20; a += 4) for (let b = 0; b < 12; b += 4) g.r(x + a, 7 + b, 2, 2, lt(trim[i], 3));
+    else if (i % 3 === 1) for (let a = 1; a < 20; a += 5) g.r(x + a, 6, 1, 13, lt(trim[i], 3)).r(x + a, 19, 1, 6, lt(trim[i], 1.6));
+    g.r(x + 5 + ((i * 7) % 10), 9 + (i % 5), 3, 2, dk(k, 0.7));
+    if (i) g.r(x, 6, 1, 20, dk(k, 1.1));
+  }
+  g.r(4, 6, 160, 1, c.white);
+  const plate = (x: number, y: number, k: Ink): void => void g.r(x + 1, y, 6, 4, c.white).r(x, y + 1, 8, 2, c.white).r(x + 2, y + 1, 4, 2, k).r(x + 1, y + 4, 6, 1, hex("#b8a8c8"));
+  for (let i = 0; i < 8; i++) {
+    const x = 9 + i * 20,
+      k = fair ? [c.red, hex("#ff8a5a"), c.green, c.gold][i % 4] : [hex("#e07a2a"), hex("#d8a040"), c.green, hex("#b85a34")][i % 4];
+    plate(x, 7, k);
+    plate(x + (i % 2 ? 2 : -1), 13, i % 3 ? k : c.gold);
+    if (fair && i % 2) g.r(x + 9, 10, 7, 3, hex("#ff5a5a")).r(x + 9, 13, 7, 1, hex("#3f9a4a")).p(x + 11, 11, OUT).p(x + 14, 11, OUT); // a slice of melon
+    else g.r(x + 9, 11, 7, 3, hex("#d89a4a")).r(x + 9, 11, 7, 1, hex("#f0c070")).p(x + 11, 12, dk(c.wood)).p(x + 13, 12, dk(c.wood)); // half a loaf
+    g.r(x + 9, 7, 2, 3, i % 2 ? hex("#d8432a") : c.white).p(x + 9, 7, c.cream);
+  }
+  for (const x of [46, 126]) g.r(x, 3, 5, 7, c.teal).r(x, 3, 1, 7, lt(c.teal, 2)).r(x + 1, 2, 3, 1, c.white).r(x + 5, 5, 1, 3, c.teal);
+  return { g: g.line(), ox: -4, oy: -9, sh: [82, 20, 80, 6] };
+});
+/** Two pallets, two poles, a string of flags, more balloons than string. */
+const stage = (): Thing => make("sahne", () => {
+  const g = new Pix(100, 66);
+  g.r(8, 16, 2, 34, c.wood).r(90, 16, 2, 34, c.wood).r(8, 16, 1, 34, lt(c.wood, 1.6)).r(90, 16, 1, 34, lt(c.wood, 1.6));
+  const sag = (x: number): number => Math.round(Math.sin(((x - 9) / 81) * Math.PI) * 5),
+    inks = [c.red, c.gold, c.teal, c.pink, c.violet];
+  for (let x = 9; x <= 90; x++) g.p(x, 17 + sag(x), c.dark);
+  for (let i = 0, x = 13; x < 86; x += 8, i++) for (let j = 0; j < 5; j++) g.r(x + (j >> 1), 18 + sag(x + 2) + j, 5 - (j >> 1) * 2, 1, inks[i % 5]);
+  planks(g, 2, 46, 96, 12, c.wood, 6);
+  g.r(2, 58, 96, 5, dk(c.wood, 1.6)).r(8, 63, 6, 2, c.woodD).r(47, 63, 6, 2, c.woodD).r(86, 63, 6, 2, c.woodD);
+  for (const [px, n] of [[9, 0], [91, 3]]) [[0, 6], [-5, 9], [5, 9], [-3, 3], [4, 3]].forEach(([dx, dy], i) => {
+    const k = inks[(i + n) % 5];
+    g.l(px, 17, px + dx, dy + 4, c.cream).e(px + dx, dy, 3.4, 3.9, k).p(px + dx - 1, dy - 2, c.white);
+  });
+  g.r(50, 36, 1, 12, c.iron).r(48, 48, 5, 1, c.iron).r(49, 33, 3, 4, c.dark).p(49, 33, c.white);
+  return { g: g.line(), ox: -10, oy: -47, sh: [50, 58, 46, 6] };
+});
+const TWIGS: [number, number][] = [[19, 12], [13, 18], [24, 19], [17, 24], [10, 27], [27, 28], [21, 31], [7, 36], [14, 36], [30, 37], [23, 40]];
+/** A fir that has come on the ferry, standing in a tub. */
+const fir = (): Thing => make("cam", () => {
+  const g = new Pix(38, 60),
+    leaf = hex("#2f7a4f");
+  g.r(17, 44, 4, 8, c.woodD).r(11, 49, 16, 8, c.red).r(11, 49, 16, 1, lt(c.red, 2)).r(11, 55, 16, 2, dk(c.red, 1.4));
+  [[8, 14, 8], [17, 24, 12], [28, 38, 16]].forEach(([top, bottom, half]) => {
+    for (let y = top - 2; y <= bottom + 6; y++) {
+      const r = Math.max(1, Math.round(((y - top + 3) / (bottom - top + 9)) * half));
+      for (let x = -r; x <= r; x++) if (y < bottom + 4 || (x + 40) % 4 < 2) g.p(19 + x, y, x < -r * 0.4 ? lt(leaf, 1.3) : x > r * 0.4 ? dk(leaf, 1.2) : hash(x + 40, y, 5) > 0.82 ? lt(leaf, 0.7) : leaf);
+    }
+  });
+  g.r(18, 1, 2, 6, c.gold).r(16, 3, 6, 2, c.gold).p(18, 2, c.white);
+  TWIGS.forEach(([x, y], i) => g.r(x - 1, y - 1, 2, 2, hex(BULB[i % 5])));
+  return { g: g.line(), ox: -9, oy: -43, sh: [19, 56, 13, 4] };
+});
+
+let key = "",
+  out: Piece[] = [];
+/** Everything that has been put out, back to front is up to whoever draws it. */
+export function laidOut(o: Out): Piece[] {
+  const k = `${o.mid}${o.fair}${o.tree}`;
+  if (k === key) return out;
+  key = k;
+  out = [];
+  const put = (th: Thing, x: number, y: number, d: number, lights: Piece["lights"] = []): void => void out.push({ th, x, y, d, lights });
+  if (o.mid === "masa") {
+    put(table(o.fair), MID[0][0], MID[0][1], 14.9);
+    for (const s of Object.values(SPOTS)) if (s.t === "masa" || s.t === "karsi") put(thing("stool"), s.cx, s.cy, s.cy + 0.3);
+  } else if (o.mid) {
+    put(stage(), MID[2][0], MID[2][1], 14.1);
+    for (const s of Object.values(SPOTS)) if (s.t === "masa") put(thing("stool"), s.cx, s.cy, s.cy + 0.3);
+  }
+  if (o.fair) FAIR.forEach(([x, y], i) => put(thing("stall", [0, 2, 4, 7][i]), x, y, y + 0.95));
+  if (o.tree) put(fir(), TREE[0], TREE[1], 17.9, TWIGS.map(([x, y], i) => [x, y, BULB[i % 5]]));
+  return out;
+}
+
+/** What hangs over the road that day, `w` pixels long, and the points of it that shine after dark. */
+export type Strung = { cv: HTMLCanvasElement; lights: [number, number, string][] };
+const ropes = new Map<string, Strung>();
+const CRESCENT = ["RRRRRRRR", "RRWWRRRR", "RWWRRWRR", "RWWRRRRR", "RRWWRRRR", "RRRRRRRR"];
+export function strung(kind: "bayrak" | "isik" | "fener", w: number): Strung {
+  const id = `${kind}${w}`;
+  let r = ropes.get(id);
+  if (!r) {
+    const g = new Pix(w, 20),
+      sag = (x: number): number => Math.round(Math.sin((x / w) * Math.PI) * 6),
+      lights: Strung["lights"] = [];
+    for (let x = 0; x < w; x++) g.p(x, 1 + sag(x), c.dark);
+    if (kind === "bayrak") for (let x = 5; x < w - 9; x += 13) g.rows(x, 2 + sag(x + 4), CRESCENT, { R: hex("#e0202e"), W: c.white }).r(x, 2 + sag(x + 4), 8, 1, hex("#ff5a62"));
+    else for (let i = 0, x = 4; x < w - 6; x += kind === "isik" ? 9 : 16, i++) {
+      const y = 2 + sag(x + 1),
+        k = BULB[i % 5];
+      if (kind === "isik") g.r(x, y, 1, 1, c.dark).r(x - 1, y + 1, 3, 3, hex("#fff0c8")).p(x - 1, y + 1, c.white);
+      else g.r(x + 1, y, 5, 1, c.dark).r(x, y + 1, 7, 6, hex(k)).r(x + 1, y + 7, 5, 1, dk(hex(k))).r(x + 1, y + 1, 1, 6, lt(hex(k), 2)).r(x + 5, y + 1, 1, 6, dk(hex(k), 0.8)).r(x + 3, y + 8, 1, 2, c.gold);
+      lights.push(kind === "isik" ? [x, y + 2, k] : [x + 3, y + 4, k]);
+    }
+    ropes.set(id, (r = { cv: g.canvas(), lights }));
+  }
+  return r;
+}
+const paper: HTMLCanvasElement[] = [];
+/** The lantern somebody carries, on a stick. */
+export function lantern(i: number): HTMLCanvasElement {
+  const k = i % BULB.length;
+  if (!paper[k]) {
+    const g = new Pix(9, 20);
+    g.r(4, 10, 1, 9, c.wood).r(2, 2, 5, 1, c.dark).r(1, 3, 7, 6, hex(BULB[k])).r(2, 3, 1, 6, lt(hex(BULB[k]), 2)).r(2, 9, 5, 1, c.dark);
+    paper[k] = g.line().canvas();
+  }
+  return paper[k];
+}
+export const lanternInk = (i: number): string => BULB[i % BULB.length];

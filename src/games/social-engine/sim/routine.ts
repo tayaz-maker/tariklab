@@ -32,6 +32,7 @@ import { isRaining, moving, visible } from "./npc.ts";
 import { isWinter } from "../core/season.ts";
 import { doTonight, tonight } from "./child.ts";
 import { errandThere, overdue } from "./clinic.ts";
+import { fasting } from "./days.ts";
 
 export const emptyRoutine = (): Routine => ({
   on: false, wake: hm(7), bed: hm(23),
@@ -243,7 +244,7 @@ function next(w: World, r: Routine, m: number): Chore {
   if (p.money < 30 && p.fin.bank >= 40 && !p.fin.icra && again(r, "atm", m)) return chore("atm", m, 80);
   // hungry: at mealtimes a little sooner
   const meal = inWindow(tod, hm(12), hm(14)) || inWindow(tod, hm(18, 30), hm(20, 30)) || inWindow(tod, hm(7), hm(9));
-  if (p.hunger >= (meal ? 46 : 62) && again(r, "ye", m)) {
+  if (p.hunger >= (fasting(w, m) ? 93 : meal ? 46 : 62) && again(r, "ye", m)) {
     if (r.food === "ev") {
       if ((p.inv.erzak ?? 0) > 0) return chore("pisir", m, 70);
       if (again(r, "erzak", m) && p.money >= 40 && grocer(w)) return chore("erzak", m, 60);
@@ -608,7 +609,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     const p = w.player;
     if (w.convo) {
       const fine = r.food === "disari",
-        dish = p.hunger > 34 && c.n! < 3 ? w.convo.opts.filter((o) => o.id.startsWith("buy:") && ITEMS[o.id.slice(4)].hunger <= -20).map((o) => o.id).sort((a, b) => (fine ? ITEMS[a.slice(4)].hunger - ITEMS[b.slice(4)].hunger : ITEMS[a.slice(4)].hunger / ITEMS[a.slice(4)].price - ITEMS[b.slice(4)].hunger / ITEMS[b.slice(4)].price))[0] : undefined;
+        dish = p.hunger > 34 && c.n! < 3 && !(fasting(w, m) && p.hunger < 93) ? w.convo.opts.filter((o) => o.id.startsWith("buy:") && ITEMS[o.id.slice(4)].hunger <= -20).map((o) => o.id).sort((a, b) => (fine ? ITEMS[a.slice(4)].hunger - ITEMS[b.slice(4)].hunger : ITEMS[a.slice(4)].hunger / ITEMS[a.slice(4)].price - ITEMS[b.slice(4)].hunger / ITEMS[b.slice(4)].price))[0] : undefined;
       if (dish && w.tick >= (c.t ?? 0)) c.n!++;
       return say(w, c, "yemek", dish, p.done.restDay !== dayOf(m) && "small");
     }
@@ -991,7 +992,7 @@ export function routineTick(w: World): void {
 /** Something that does not wait for the end of a sit-down. */
 function pressing(w: World, r: Routine, m: number): boolean {
   const p = w.player;
-  if (p.hunger >= 66 && again(r, "ye", m) && p.money >= 1.25) return true;
+  if (p.hunger >= (fasting(w, m) ? 93 : 66) && again(r, "ye", m) && p.money >= 1.25) return true;
   if (abed(r, m) && again(r, "uyku", m) && !wired(p)) return true;
   if (nextCall(w) && m >= freeUntil(w) && again(r, "mesai", m)) return true;
   if ((p.phone.meets.length || p.phone.gig?.kind === "vardiya") && m >= freeUntil(w) && again(r, "is", m) && !p.phone.meets.some((t) => !again(r, `soz:${t.who}`, m))) return true;

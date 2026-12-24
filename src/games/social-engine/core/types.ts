@@ -401,7 +401,7 @@ export type Career = {
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
    *  (sim/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -558,7 +558,15 @@ export type Player = {
   /** The body over the years (sim/clinic.ts). */
   care?: Care;
   bills?: Bills;
+  cal?: Cal;
+  yil?: YearBook;
 };
+/** The days of the year (sim/days.ts): of which year this is, whether the fast is kept in it (0 no, 1 on Fridays and at weekends, 2 all of it),
+ *  the meals eaten by the dawn of a day that is kept, how many days have been, what is in the house for the feast, quarters of a ticket for the
+ *  last night, and on which day each thing was last asked about. */
+export type Cal = { y: number; oruc: number; ate: number; tuttu: number; seker: number; bilet: number; f: Record<string, number> };
+/** What a year is meant for, how things stood when it began, and what became of the years before it. */
+export type YearBook = { y: number; since: number; aims: string[]; from: Record<string, number>; past: { y: number; aims: [string, boolean][]; from: number; to: number }[]; /** It has been answered for. */ closed?: boolean };
 /** What the body has, and what is done about it. `ills`: how far each has gone (0–3), whether it has a name and is taken care of, and the last
  *  visit; `teeth` out of a hundred; `talk`: the Thursdays on the third floor; `floor`: what they have left under one's spirits; `check`: the last
  *  look from head to foot; `next`: when it may have something to say again; `legs` and `night`: what age leaves of a step and of a sleep. */

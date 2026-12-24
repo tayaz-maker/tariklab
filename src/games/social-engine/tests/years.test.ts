@@ -18,7 +18,7 @@ import { decodeSave, encodeSave } from "../sim/save.ts";
 import { TOLD } from "../sim/years.ts";
 import { POSTS } from "../world/jobs.ts";
 
-const CALM = ["selam", "mesaj", "para", "saglik", "is", "aile"];
+const CALM = ["selam", "mesaj", "para", "saglik", "is", "aile", "takvim"];
 function life(seed = 3, bank = 6000, age = 26, sex: "e" | "k" = "k"): World {
   const w = createWorld(seed, "Deniz", undefined, true, { origin: "ogrenci", sex, age, ev: "isci", town: "van" });
   w.player.fin.bank = bank;
@@ -139,7 +139,7 @@ test("a handful of questions, never the small ones twice over, and none at all o
     const w = life(seed, 20000);
     marry(w);
     w.player.routine.quiet = quiet ? [...CALM] : [];
-    const small = year(w).asked.filter((q) => !/isim|izin|okul|yol|velayet|cubuk|vasiyet|dustu|terfi|zam|:sir:|:is:/.test(q));
+    const small = year(w).asked.filter((q) => !/isim|izin|okul|yol|velayet|cubuk|vasiyet|dustu|terfi|zam|:sir:|:is:|takvim:(hedef|oruc|muharrem):/.test(q));
     assert.ok(quiet ? small.length === 0 : small.length >= 2 && small.length <= 5, `seed ${seed}: ${small.join(" ")}`);
   }
 });

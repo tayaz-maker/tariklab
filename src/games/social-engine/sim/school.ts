@@ -16,6 +16,7 @@ import { hasNumber, planOn, text } from "./phone.ts";
 import { whenWord } from "./agenda.ts";
 import type { View, WayOut } from "./career.ts";
 import { able, spend } from "./purse.ts";
+import { isHoliday } from "../core/season.ts";
 
 export function schoolingOf(origin: string): Schooling {
   const c = CAME_WITH[origin] ?? { level: 0 };
@@ -82,7 +83,7 @@ function keepTerms(q: Schooling): void {
 }
 
 // ---- lessons ------------------------------------------------------------------------------------------------------------------------
-const teaches = (s: School, d: number): boolean => !!(s.days & (1 << ((d + 1) % 7)));
+const teaches = (s: School, d: number): boolean => !!(s.days & (1 << ((d + 1) % 7))) && !isHoliday(d);
 /** Between two terms nobody is there. */
 const onBreak = (w: World, at: number): boolean => at < w.player.school.at!.since;
 /** The start of the next lesson, or 0. */
