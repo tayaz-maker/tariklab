@@ -2992,4 +2992,11 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the first day, the save version (11). In an older save the neighbours catch up with their birthdays on the next morning.
 - **Limits kept:** nobody is hurt in any of it; it is the one page of the game that speaks softly. No child is ever in danger.
 - **Proof:** `tests/comers.test.ts`, `tests/heir.test.ts`, `scripts/social-engine/heir.mjs`, `scripts/social-engine/lifetimes.mjs` (path "kusak"), `docs/social-engine/BALANCE.md`.
+
+## 2026-12-24 — Racon Manager: one text scale, and a phone of one's own
+
+- **What:** the screens used 54 different text sizes, from 9 to 188 px. They now share one scale of eleven steps with a phone, a desktop and a big-monitor setting; nothing is smaller than 12 px on the game's own screens, titles are calmer and the scene behind them leaves more room for the page. The player has a phone: map, contacts, bank, trade, garage, property and gambling moved into it, and the menu went from twelve places to eight.
+- **Where:** `public/games/racon/arayuz.css` (scale at the top), `#telefon` and `TEL_APP` in `index.html`; `docs/racon/YASAYAN-MAHALLE.md`.
+- **Unchanged:** rules, prices, stories, the living neighbourhood and the save format. A save that was closed on a moved screen opens on Olaylar.
+- **Proof:** `scripts/racon-telefon.test.mjs`, `scripts/racon-quality-browser.mjs` (320 to 1440 px, every screen and app), `scripts/racon-map-browser.mjs`, `scripts/racon-dil/kontrol.mjs` (no Turkish left in English or Polish).
 - Native follow-up: no.
