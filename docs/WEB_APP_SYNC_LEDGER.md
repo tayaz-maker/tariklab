@@ -3005,3 +3005,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **First screen:** 436 KB → 395 KB of script; the stories, the talk of the street and the wedding arrive after it.
 - **Proof:** `tests/prices.test.ts`, `tests/dues.test.ts`, `tests/late.test.ts`, `scripts/social-engine/dues.mjs`, `scripts/social-engine/slow.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-24 — SOCIAL ENGINE: what comes through the letter box (package D6b)
+
+- **What:** electricity, water and a line into the house, read once a month at the prices of their own year; paid by the bank or by hand, and cut off after twenty days of neither, which is dark (a candle), or dry. Four memberships that are free for a month and quiet afterwards. A credit card for whoever has a wage, a pension or a shop that goes, at the interest of its half year, with a road that leads to the lawyers. A page that says what a month brings and takes by itself. A rule for what is left over, a pension of one's own with the state's share on top, the neighbours' gold day, and a made-up coin with the real ups and downs of those years and one bad morning.
+- **Where:** the bank on the telephone (five leaves), the agenda, the page Hayat, the flat itself when there is no light in it; a new paragraph on the help page.
+- **Changed on purpose:** the first year is dearer by about forty lira a month. Until now a flat had light for nothing.
+- **Unchanged:** the look, the save version (11). An older save finds its meters at nought, its bills paid by the bank and, where there is a computer, a line without a promise.
+- **Proof:** `tests/bills.test.ts`, `scripts/social-engine/bills.mjs`, the worst lives with all of it at once, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.

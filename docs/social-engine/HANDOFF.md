@@ -279,6 +279,14 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Kanıt:* `prices.test.ts` (14), `dues.test.ts` (11), `late.test.ts`, `scripts/social-engine/dues.mjs`, `watcher.ts` → "yillar".
   - *Eşin işe dönmesi:* `household.ts: backToWork`, soru `couple.ts: donus` (koşulu `evde`, etkisi `w1`). *Yılın kapısı:* `years.ts: yearWhy`.
   - *Bulunan eski hata:* tutar kutusuna "1.250" yazan 1,25 lira yatırıyordu.
+- **D6b bitti: faturalar, kart, birikim (24 Aralık 2026).** *Durum:* `player.bills` (sayaçlar, kâğıtlar, kesikler, hat, üyelikler, altın günü), `fin.card`, `fin.bes`, `fin.coin`, `routine.save`. Eski kayıtta hiçbiri
+    yoktur; `billsOf(w)` ilk sorulduğunda kurar.
+  - *Para nereden çıkar:* `sim/purse.ts: able, spend` — önce cep ve banka, yetmezse (ya da oyuncu öyle istediyse) kart. **Yeni bir alışverişte** `p.money -= x` yazılmaz, `spend(p, x, "ne")` çağrılır; kartın
+    geçtiği yerler (`TAKEN`) orada sayılıdır.
+  - *Kod:* `sim/bills.ts` (sayaç, kâğıt, kesme, hat, üyelik, `monthSum`), `sim/card.ts` (limit, ekstre, faiz, icraya giden yol), `sim/nest.ts` (emeklilik, artan para, altın günü, Mangır), sözler ve gerçek
+    fiyatlar `world/bills.ts`, sayfa `ui/bank.ts`. Hepsi sonradan iner (`LATE`). Dakikada bir sorulur, işini günde birkaç kere yapar; "Seneye geç"in adımında da vardır.
+  - *Işık:* `powerOn(p)`, `waterOn(p)`, `lineAt(w)` (0 yok, 1 telefon, 2 hat). Elektrikle çalışan yeni bir eşya ya da iş önce bunu sorar.
+  - *Kanıt:* `bills.test.ts` (20), `scripts/social-engine/bills.mjs` (üç motorda), `watcher.ts` → "faturali", en kötü hayatlarda bankanın dört yaprağı.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
