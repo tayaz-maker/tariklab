@@ -1615,6 +1615,17 @@ html:not([data-tarih-rozeti="goster"]) .v2-secenek .v2-secenek-etiket.guven {
     transform: none;
   }
 
+  /* Çekmece açıkken haritadan ince bir şerit kalır: balon onun tepesine çıkar, panelin başlığını örtmez. */
+  html:not([data-cekmece="kapali"]) .v2-bildirimler[data-yer="olagan"] {
+    --v2-bildirim-tepe: calc(var(--v2-ust-yukseklik, 0px) + var(--bosluk-2));
+  }
+
+  /* Çekmece tam açıkken harita hiç görünmez: balon saatin üstüne iner, başlık ve sekmeler açık kalır. */
+  html[data-cekmece="tam"] .v2-bildirimler[data-yer="olagan"] {
+    top: auto;
+    bottom: calc(var(--v2-alt-yukseklik, 0px) + var(--bosluk-2));
+  }
+
   .v2-bildirim-portre {
     width: 2.5rem;
     min-height: 3rem;
