@@ -256,6 +256,16 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Sorular* `career.at = {k: "aile", id: "beden", what: "<liste>:<olay>"}`. Listeler: is, terapi, dis, dustu, koltuk, tut, yil, vasiyet.
   - *Parça kuralı:* `build.mjs`'teki `LATE` listesindeki bir modülü başka bir `LATE` modülü en üst satırda okuyamaz (henüz inmemiş olabilir); yalnız fonksiyon içinde okunur.
   - *Kanıt:* `clinic.test.ts` (8), `years.test.ts` (9), `scripts/social-engine/years.mjs`, `watcher.ts`'te on yedinci hayat; ömür boyu denge için `scripts/social-engine/lifetimes.mjs`.
+- **D5d bitti: kuşak (24 Aralık 2026).**
+  - *Veri:* `world/comers.ts` (veda, taşınma, düğün, yeni gelen; ad havuzu), `world/heir.ts` (son mevsim, noter masası, anne babanın kaybı, memleketteki ev). İkisi de ayrı parçayla iner.
+  - *Durum:* `w.folk` (yıl, o yılın planı, evli çiftler, olanların günlüğü), `n.gen` / `n.kin` / `n.since` (zilin arkasındaki kaçıncı kişi, kimin nesi, ne zamandan beri), `w.nesil[]` (öncekiler),
+    `care.son` (son mevsimin bittiği dakika), `bio.born` (devralanın doğum dakikası; yaş buradan hesaplanır, yoksa `bio.age`'den).
+  - *Kod:* `sim/comers.ts`: `plan` yılbaşında kurulur, `replace` kişiyi değiştirir. **Kimlik (`id`), lakap (`title`), iş ve kapı değişmez;** yeni bir komşu listesi yazan bu dördüne güvenebilir, `n.name`,
+    `n.look`, `n.age`'e güvenemez. Oyuncuyla yeni bir bağ kuran sistem onu `tied()`'a eklemelidir, yoksa komşu işin ortasında gider.
+  - *Kod:* `sim/heir.ts`: `estateOf` (mal ve borç dökümü; yeni bir varlık türü buraya da yazılır), `shareOf`, `taxOn`, `giftTax`, `inherit`. Yeni oyuncu `create.ts`'teki `blankPlayer`'dan başlar.
+  - *Sorular:* `id: "mahalle"` (cenaze, veda, dugun, yeni, es), `id: "son"`, `id: "yas"`. Karaktere bırakılamayanlar tek yerde sayılır: `career.ts` → `ownToAnswer`.
+  - *Ekran:* `ui/heir.ts` (hayatın sonu, masa, yeni sabah). Devralınca kayıt yazılır ve yeniden açılır; sayfada önceki hayattan iz kalmaz.
+  - *Kanıt:* `comers.test.ts` (8), `heir.test.ts` (11), `scripts/social-engine/heir.mjs`, `lifetimes.mjs` → `kusak`.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

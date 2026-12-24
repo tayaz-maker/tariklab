@@ -13,9 +13,9 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (24 Aralık 2026):** **D1, D2, D3, D4, D5a, D5b ve D5c bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524): günlük düzen, zaman geçirme, ajanda; on
+> **Şu an neredeyiz (24 Aralık 2026):** **D1, D2, D3, D4 ve D5 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525): günlük düzen, zaman geçirme, ajanda; on
 > işyeri, maaş, terfi, emeklilik; on okul, askerlik; dükkân; mülk, kiracı, tadilat, evden iş; memleketteki aile, ev arkadaşı, eşin kendi hayatı, düğün; çocuk; yaşlanma, uzun hastalık, "Seneye
-> geç". Sıradaki iş **D5d Kuşak** (PAKETLER.md, D5). Yarım kalmış dal yoktur; main'den yeni dal açarak başla.
+> geç"; ömrün sonu, miras, çocukla devam, değişen komşular. Sıradaki iş **D6 Yıllar** (PAKETLER.md, D6). Yarım kalmış dal yoktur; main'den yeni dal açarak başla.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
@@ -28,8 +28,8 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | D5a | Aile, ev arkadaşı, eş, düğün | **Bitti, canlıda** | 5 var |
 | D5b | Çocuk | **Bitti, canlıda** | 2 var |
 | D5c | Yıllar: yaşlanma, uzun hastalık, diş, terapi, "Seneye geç" | **Bitti, canlıda** | 2 var |
-| **D5d** | Kuşak: ömrün sonu, miras, çocukla devam, komşuların değişmesi | **Sırada** | 2 yok |
-| D6 | Yıllar, zam, fatura, bayram | Başlamadı | 1 yarım, 8 yok |
+| D5d | Kuşak: ömrün sonu, miras, çocukla devam, komşuların değişmesi | **Bitti, canlıda** | 2 var |
+| **D6** | Yıllar, zam, fatura, bayram | **Sırada** | 1 yarım, 8 yok |
 | D7 | Suçun devamı | Başlamadı | 8 yarım, 10 yok |
 | D8 | D8a Bağımlılık (ADDICTED), D8b Çevre ve ün | Başlamadı | 8 yarım, 13 yok |
 | D9 | Beden ve boş zaman | Başlamadı | 4 yarım, 10 yok |
@@ -37,7 +37,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
 | W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | 1 yok |
 
-**Sayıyla:** listedeki 145 mekaniğin 75'i çalışıyor, 21'i yarım, 49'u yok. 24 Aralık'taki taramada listeye 46 satır eklendi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** listedeki 145 mekaniğin 77'si çalışıyor, 21'i yarım, 47'si yok. 24 Aralık'taki taramada listeye 46 satır eklendi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -106,7 +106,8 @@ taramasında izi çıkmadı demektir; işe başlarken bir kez daha doğrula.
 | Aşk, evlilik, boşanma | Var | `life.ts`: flört, nikâh, huzur, nafaka; `wedding.ts`: tanışma, isteme, nişan, kına, düğün; `household.ts`: eşin işi, kesesi, sırrı | |
 | Aile, ev arkadaşı | Var | `family.ts`: memleket, telefon, ziyaret, borç, altın; `household.ts`: evdeki insanlar, ev arkadaşı | Çocuk (D5b), yaşlanma ve ölüm (D5c) |
 | Çocuk | Var | `child.ts`: doğum, büyüme, bakım, okul, kurs, velayet; `render/folk.ts`: altı boy | |
-| Beden ve yıllar | Var | `clinic.ts`: uzun hastalık, kontrol, diş, terapi; `age.ts`: saç, hız, güç; `years.ts`: "Seneye geç" | Ömrün sonu D5d |
+| Beden ve yıllar | Var | `clinic.ts`: uzun hastalık, kontrol, diş, terapi; `age.ts`: saç, hız, güç; `years.ts`: "Seneye geç" | |
+| Kuşak ve değişen mahalle | Var | `heir.ts`: ömrün sonu, miras, çocukla devam, anahtarı vermek, soyağacı; `comers.ts`: komşuların yaşlanması, ölmesi, taşınması, evlenmesi | |
 | Çocuk ve kuşak | Kısmen | Çocuk doğar, masrafı işler | Büyümesi, okulu, onunla devam etmek; anne baba |
 | Sağlık | Kısmen | Hastane, eczane, grip, soğuk | Sağlık güvencesi, uzun hastalık, yaşlanmanın etkisi |
 | Mahalle siyaseti | Kısmen | Muhtar, dernek, nüfuz | Muhtarlık seçimi |
@@ -169,7 +170,7 @@ Her paket bir ya da iki PR'dır ve canlıya çıkar. **Ayrıntılı plan [PAKETL
 | **D2 Kariyer** ✓ | Kadrolu iş: ilan, görüşme, deneme süresi, maaş günü, izin, terfi, kovulma, kıdem, sigorta günü, emeklilik. En az 8 iş, 3 meslek yolu | Kariyer yolu denge tablosunda; işini ihmal eden kovulur, iyi çalışan yükselir; her işin haritada yeri var |
 | **D3 Eğitim ve askerlik** ✓ | Açık lise, meslek kursu, üniversite; ders, sınav, diploma, harç. Askerlik: yoklama, tecil, sevk, dönüş | Diploma gerçekten iş açar; askerlik kariyeri, aşkı ve borcu etkiler; yaş ve cinsiyete göre mantıklı |
 | **D4 Esnaflık** ✓ | Dükkân haritada bir kapıdır: içine girilir, mal alınır, fiyat konur, eleman tutulur, komşular gerçekten alışveriş eder, zabıta gelir. Satılık mallar da haritadaki yerine kavuşur | Dükkânın cirosu gelen müşteriden çıkar; bırakılan dükkân batar; iki basışlık para döngüsü yok |
-| **D5 Aile ve kuşak** (D5a ✓, D5b ✓, D5c ✓) | Anne baba ve memleket, çocuğun büyümesi, okulu, huyu; yaşlanma; hayat bitince yetişkin çocukla devam | Üç kuşak art arda oynanır; miras, borç ve itibar mantıklı devrolur |
+| **D5 Aile ve kuşak** ✓ | Anne baba ve memleket, çocuğun büyümesi, okulu, huyu; yaşlanma; hayat bitince yetişkin çocukla devam | Üç kuşak art arda oynanır; miras, borç ve itibar mantıklı devrolur |
 | **D6 Yıllar** | Ücret, kira, fatura ve fiyat yıldan yıla artar; asgari ücret ve zam ayı; yılbaşı ve bayram | 2017–2025 fiyat düzeyi 7. bölümdeki tabloya uyar; hiçbir fiyat elle iki yerde yazılmaz |
 | **D7 Suçun devamı** | Hazırlıklı büyük iş (keşif, ekip, alet, kaçış), araçla kovalamaca, cezaevinde yaşanan günler | Suç hızlı ama bedelli kalır; 18+ sınırları aynı |
 | **D8 Çevre ve ün** | Sosyal akış ve ün, sır ve iyilik borcu, ev partisi, hayvan sahiplenme, bağımlılığın iç sesi ve temiz günler, muhtarlık seçimi | Her biri en az iki başka sistemi değiştirir |
@@ -378,12 +379,12 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Eşin kendi işi, parası ve sırrı | TC SIM | **Var** | D5a |
 | Ev arkadaşı | TC SIM, Sims | **Var** | D5a |
 | Yaşlanma, uzun hastalık, tedavi, kontrol | TC SIM | **Var** | D5c |
-| Miras ve yetişkin çocukla devam | TC SIM, Boardworld, Sims | Yok | D5d |
+| Miras ve yetişkin çocukla devam | TC SIM, Boardworld, Sims | **Var** | D5d |
 | Ailelerle tanışma, isteme, nişan, kına, düğün planı, takı | TC SIM, Sims | **Var** | D5a |
 | Aileden borç ve destek, altın bozdurma | TC SIM | **Var** | D5a |
 | Bakıcı, kreş, velayet | TC SIM, Sims | **Var** | D5b |
 | Diş, kontrol muayenesi, terapi | TC SIM | **Var** | D5c |
-| Komşuların evlenmesi, taşınması, ölmesi, yerine yenisinin gelmesi | Boardworld, Sims | Yok | D5d |
+| Komşuların evlenmesi, taşınması, ölmesi, yerine yenisinin gelmesi | Boardworld, Sims | **Var** | D5d |
 | Yıllık zam, asgari ücret, fiyat artışı | TC SIM | Yok | D6 |
 | Elektrik, su, internet faturası; kredi kartı | TC SIM | Yok | D6 |
 | Bayram, Ramazan, yılbaşı, doğum günü, düğün, cenaze | Türkiye | Yok | D6 |
@@ -458,6 +459,8 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **24 Aralık 2026:** D5d bitti (PR #525), onunla D5. Hayat bitiyor, sokak bitmiyor: anahtar çocuğunda. Miras masasında üç yol, telefonda memlekete dönen sen, zilde hâlâ eski ad.
+  Otuz sokakta üç kuşak art arda yaşandı; en uzun kayıt 222 bin harf, miras hesabı kuruşu kuruşuna tutuyor. Sıradaki D6 üç parçaya bölündü [Öneri]: D6a para (fiyat, maaş, kira), D6b faturalar ve kart, D6c takvim.
 - **24 Aralık 2026:** D5c bitti (PR #524). Saçın ağarıyor, merdiven uzuyor, bir akşam bedenin bir şey söylüyor. Köşe Han'da üç kat: doktor, dişçi, bir de sekiz perşembe. Ve "Seneye geç":
   ilk ayı yaşanır, gerisini anlatırlar. Kanıt: 387 sınamanın hepsi, üç tarayıcı, 221 izlenen hayatta kaçan haber yok, on iki hayat yirmi altısından yetmiş dördüne kadar.
 - **24 Aralık 2026:** D5b bitti (PR #523). Banyoda iki çizgi, dokuz ay sonra bir form: adını sen koyuyorsun. Beşikten bavula on sekiz yıl; evde ve parkta görünen, elinden tutulan, karne getiren,
