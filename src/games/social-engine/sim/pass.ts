@@ -29,9 +29,12 @@ type Eye = {
   msg: number; fight: boolean; over: boolean; held: string | null; owed: number; evicted: number; gas: number; coal: boolean; flu: boolean; ill: boolean;
   arrests: number; sabika: number; trial: number; hot: boolean; icra: number; stage: number; missed: number; late: number; kind: string; tier: number; prop: string | null | undefined; raid: number; kids: number; expecting: number; divorce: number; love: number; biz: boolean;
   /** What waits for an answer at work, by its minute and step; and the wage. */
-  at: number; aclik: boolean; saglik: boolean; moral: boolean; para: boolean; items: number;
+  at: number;
+  /** Guests at the door, by the minute they came; an evening of two families that is still to come. */
+  visit: number; feast: number;
+  aclik: boolean; saglik: boolean; moral: boolean; para: boolean; items: number;
 };
-const blank = (): Eye => ({ msg: 0, fight: false, over: false, held: null, owed: 0, evicted: 0, gas: 0, coal: false, flu: false, ill: false, arrests: 0, sabika: 0, trial: 0, hot: false, icra: 0, stage: 0, missed: 0, late: 0, kind: "", tier: 0, prop: undefined, raid: 0, kids: 0, expecting: 0, divorce: 0, love: 0, biz: false, at: 0, aclik: false, saglik: false, moral: false, para: false, items: 0 });
+const blank = (): Eye => ({ msg: 0, fight: false, over: false, held: null, owed: 0, evicted: 0, gas: 0, coal: false, flu: false, ill: false, arrests: 0, sabika: 0, trial: 0, hot: false, icra: 0, stage: 0, missed: 0, late: 0, kind: "", tier: 0, prop: undefined, raid: 0, kids: 0, expecting: 0, divorce: 0, love: 0, biz: false, at: 0, visit: 0, feast: 0, aclik: false, saglik: false, moral: false, para: false, items: 0 });
 /** Bad enough to say so; once said, not again until it has got clearly better. */
 const low = (was: boolean, v: number, at: number): boolean => v >= (was ? at - 12 : at);
 function look(w: World, m: number, was: Eye, e: Eye): Eye {
@@ -67,6 +70,8 @@ function look(w: World, m: number, was: Eye, e: Eye): Eye {
   e.love = p.love.stage;
   e.biz = p.biz !== null || p.shop !== null;
   e.at = p.career.at ? p.career.at.m * 8 + (p.career.at.step ?? 0) + 1 : 0;
+  e.visit = p.family?.visit && m >= p.family.visit.from ? p.family.visit.from : 0;
+  e.feast = (p.love.stage === 3 && p.love.plan?.on?.m) || 0;
   e.aclik = low(was.aclik, p.hunger, 93);
   e.saglik = low(was.saglik, 100 - p.stats.saglik, 75);
   e.moral = low(was.moral, 100 - p.stats.moral, 88);
@@ -107,6 +112,7 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.kind === "calisma") return s("okul", `${from}, sınıftan: “${short(q.text)}”`);
   if (q.kind === "ayrilik") return s("aile", `${from} yazdı: “${short(q.text)}”`);
   if (q.kind === "iskolu") return s("isten", `${short(q.text)}`, { app: "is" });
+  if (q.from === "memleket") return quiet.includes("aile") ? null : s("aile", `Memleketten: “${short(q.text)}”`, { app: "aile" });
   if (q.kind === "ozlem") return s("aile", `${from} yazdı: “${short(q.text)}”`);
   if (q.kind === "isteklif") return s("is", `${from} sana iş bulmuş: “${short(q.text)}”`);
   if (q.from === "isyeri") return quiet.includes("is") ? null : s("is", `İş yerinden: “${short(q.text)}”`, { app: "is" });
@@ -128,7 +134,7 @@ function calmMinute(p: World["player"], a: Eye, b: Eye, m: number): boolean {
   return (
     a.msg === b.msg && a.held === b.held && a.fight === b.fight && a.over === b.over && a.owed === b.owed && a.gas === b.gas && a.coal === b.coal && a.flu === b.flu && a.ill === b.ill && a.hot === b.hot && a.evicted === b.evicted &&
     a.arrests === b.arrests && a.sabika === b.sabika && a.trial === b.trial && a.icra === b.icra && a.stage === b.stage && a.missed === b.missed && a.late === b.late && a.kind === b.kind && a.tier === b.tier && a.prop === b.prop && a.raid === b.raid &&
-    a.kids === b.kids && a.expecting === b.expecting && a.divorce === b.divorce && a.love === b.love && a.biz === b.biz && a.at === b.at && a.aclik === b.aclik && a.saglik === b.saglik && a.moral === b.moral && a.para === b.para && a.items === b.items &&
+    a.kids === b.kids && a.expecting === b.expecting && a.divorce === b.divorce && a.love === b.love && a.biz === b.biz && a.at === b.at && a.visit === b.visit && a.feast === b.feast && a.aclik === b.aclik && a.saglik === b.saglik && a.moral === b.moral && a.para === b.para && a.items === b.items &&
     b.trial - m !== 16 * 60 && b.raid - m !== 20
   );
 }
@@ -146,6 +152,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
     if (b.held === "cezaevi") say("mahkeme", `Hapis cezası aldın; ${Math.ceil((p.sleepUntil - m) / DAY)} gün içeridesin.`);
     if (b.held === "hastane") say("hastane", "Yere yığıldın; gözünü hastanede açtın.");
     if (a.held === "asker") say("asker", w.toast?.text ?? "Tezkereyi aldın, döndün.");
+    if (a.held === "memleket") say("aile", w.toast?.text ?? "Memleketten döndün.", { app: "aile" });
     if (b.held === "kaldirim") say("hal", "Uykusuzluktan olduğun yerde sızdın.");
     if (a.held === "cezaevi" || a.held === "nezaret" || a.held === "tutuklu") if (!b.held) say("polis", "Dışarıdasın. Mahalle bıraktığın yerde, sen biraz değiştin.");
   }
@@ -169,11 +176,15 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   if (b.kids > a.kids) say("aile", `${p.love.kids.at(-1)!.name} dünyaya geldi.`);
   if (b.expecting && !a.expecting) say("aile", "Bir bebeğiniz olacak.");
   if (b.divorce && !a.divorce) say("aile", "Eşin boşanma davası açtı.", { svc: "nikah" });
+  if (b.visit && !a.visit) say("aile", w.toast?.tick === w.tick ? w.toast.text : "Memleketten geldiler, kapıdalar.", { app: "aile" });
+  if (a.feast && !b.feast && b.love === 3 && a.love === 3 && !b.at && !p.held) say("aile", w.toast?.tick === w.tick ? w.toast.text : "İki aile seni bekledi.", { app: "aile", arg: "dugun" });
   if (b.love < a.love) say("aile", a.love === 4 ? "Evliliğin bitti." : "Aranızdaki şey bitti.");
   if (a.biz && !b.biz) say("borc", w.toast?.tick === w.tick ? w.toast.text : "İşin battı; kepengi indirdiler.", { app: "banka" });
   if (b.at && b.at !== a.at && p.career.at) {
     const v = momentView(w)!;
-    if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
+    if (p.career.at.k === "aile") {
+      if (!quiet.includes("aile") || p.career.at.id === "dugun" || p.career.at.id === "sir") out.push({ k: "aile", m, text: p.career.at.id === "ara" ? `${v.who.name} arıyor. ${v.text}` : v.text, ask: true });
+    } else if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
       if (!quiet.includes("is")) out.push({ k: "mulk", m, text: v.text, ask: true });
     } else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
     else if (!quiet.includes("is")) out.push({ k: "is", m, text: v.text, ask: true });

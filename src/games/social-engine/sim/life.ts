@@ -18,6 +18,9 @@ import { FAITHS } from "../world/people.ts";
 import { heatAct, heatGroup } from "./winter.ts";
 import { ROOMS } from "../world/shops.ts";
 import { shopName } from "./shop.ts";
+import { spouseMonth } from "./household.ts";
+import { text } from "./phone.ts";
+import { eloped, marry, planOf, takeDate } from "./wedding.ts";
 
 // A home, a faith, a marriage, children, a divorce, a business: the long arcs of a life, each
 // with its 2017 prices and its Turkish paperwork. Nothing here is scripted; every step is
@@ -324,7 +327,12 @@ export function loveAct(w: World, n: Npc, id: string): string {
     rel(10);
     bump(p, "moral", 12);
     w.feed.push({ m, text: `${p.name} ile ${n.title} nişanlanmış! Mahallede tatlı yeniyor.` });
-    return "“Evet!” dedi. Nişanlısınız. Nikâh günü için evlendirme dairesine gidin.";
+    planOf(w);
+    if (p.family?.kin.some((k) => k.alive)) {
+      for (const k of p.family.kin) if (k.alive) k.rel = Math.min(100, k.rel + 5);
+      text(w, "memleket", "Baban üç kere sordu, ben ağladım, komşu da ağladı. Ne zaman tanışıyoruz? Dolmayı kaç kişilik sarayım");
+    }
+    return "“Evet!” dedi. Söz sizin. Gerisi ailelerin: tanışma, isteme, düğün telefonunda, Aile'de. Acelesi olan nikâhı evlendirme dairesinde de kıyar.";
   }
   if (id === "love:gift") {
     if (p.money < 50) return "Cebinde elli lira yok.";
@@ -356,6 +364,7 @@ function weddingAct(w: World, id: string): string {
     l = p.love,
     m = minuteOf(w);
   if (id === "yuzuk") return "Yüzük kuyumcudan alınır.";
+  if (id === "nikah:gun") return office(m) ? takeDate(w) : "Evlendirme dairesi hafta içi 09:00–17:00 açık.";
   if (!office(m)) return "Evlendirme dairesi hafta içi 09:00–17:00 açık.";
   const kind = WEDDINGS[id.slice(6)];
   if (!kind) return "Öyle bir seçenek yok.";
@@ -363,19 +372,15 @@ function weddingAct(w: World, id: string): string {
   if (!pay(w, kind.cost)) return `${kind.label} ${tl(kind.cost)} tutuyor.`;
   const spouse = w.npcs.find((x) => x.id === l.who)!,
     gifts = rint(w, kind.gifts[0], kind.gifts[1]);
-  l.stage = 4;
-  l.since = m;
-  l.huzur = 78;
+  const news = eloped(w);
   p.money = r2(p.money + gifts);
-  l.worth = netWorth(w);
-  spouse.home = homeOfTier(p.home.tier);
-  spouse.rel.player = Math.max(spouse.rel.player ?? 0, 85);
+  marry(w, spouse, m, 78);
   bump(p, "itibar", kind.itibar);
   bump(p, "taninirlik", kind.itibar / 2);
   bump(p, "moral", 15);
   w.feed.push({ m, text: `${p.name} ile ${spouse.title} evlendi. ${kind.cost > 1000 ? "Düğünde bütün mahalle oynadı." : "Nikâh sade oldu, şahitler mahalleden."}` });
   hold(w, "dugun", kind.cost > 1000 ? 6 * 60 : 60);
-  return `Nikâh kıyıldı: artık ${spouse.title} ile evlisiniz. ${gifts ? `Takılan altın ve zarflar ${tl(gifts)} etti.` : ""}`;
+  return `Nikâh kıyıldı: artık ${spouse.title} ile evlisiniz. ${gifts ? `Takılan altın ve zarflar ${tl(gifts)} etti.` : ""}${news}`;
 }
 
 function endMarriage(w: World, m: number): void {
@@ -399,7 +404,7 @@ function endMarriage(w: World, m: number): void {
   l.nafaka = l.kids.length * 400 + (d.fault ? 500 : 0);
   ex.rel.player = d.contested ? 5 : 25;
   l.exes.push(ex.id);
-  Object.assign(l, { who: null, stage: 0, divorce: null, wantKids: false, expecting: 0, caught: false, huzur: 70 });
+  Object.assign(l, { who: null, stage: 0, divorce: null, wantKids: false, expecting: 0, caught: false, huzur: 70, es: null, plan: null });
   bump(p, "moral", -12);
   bump(p, "itibar", d.fault ? -5 : -1);
   w.feed.push({ m, text: `${p.name} ile ${ex.title} boşandı.${d.fault ? ` Mahkeme kusuru ${locative(p.name)} buldu.` : ""}` });
@@ -477,7 +482,11 @@ export function lifeMinute(w: World, m: number): void {
       else p.fin.icra = { debt: l.nafaka, since: m, stage: 1 };
       w.toast = { text: "Nafakayı ödeyemedin; icraya verildi.", tick: w.tick };
     }
-    if (l.stage === 4) p.money = r2(Math.max(0, p.money + HOUSE_GAIN - l.kids.length * KID_COST));
+    if (l.stage === 4) {
+      if (l.es) spouseMonth(w);
+      const kids = l.kids.length * KID_COST - (l.es ? 0 : HOUSE_GAIN);
+      p.money = r2(Math.max(0, p.money - kids));
+    }
     // once in a long while, word comes from the home town
     if (rnd(w) < 0.004) {
       const sum = rint(w, 20, 120) * 1000;
@@ -675,8 +684,8 @@ export function lifeView(w: World, svc: string): View {
   if (svc === "nikah") {
     const open = office(m);
     return {
-      title: "Evlendirme Dairesi", sub: "Belediye binası. Hafta içi 09:00–17:00.", lines: [...cash, ["Durum", ["bekâr", "bekâr", "sevgilin var", "nişanlısın", "evlisin"][l.stage]]], closed: open ? undefined : "Kapalı",
-      groups: open ? [{ title: "Nikâh", note: "Nişanlıysan gün alırsın. Takı ve zarflar düğünün büyüklüğüne göre gelir.", actions: Object.keys(WEDDINGS).map((k) => ({ id: `nikah:${k}`, label: `${WEDDINGS[k].label} · ${tl(WEDDINGS[k].cost)}`, off: l.stage === 3 ? undefined : "nişanlı değilsin" })) }] : [],
+      title: "Evlendirme Dairesi", sub: "Kâğıt, kalem, iki şahit. Hafta içi 09:00–17:00.", lines: [...cash, ["Durum", ["bekâr", "bekâr", "sevgilin var", "nişanlısın", "evlisin"][l.stage]]], closed: open ? undefined : "Kapalı",
+      groups: open ? [...(l.stage === 3 ? [{ title: "Düğün günü", note: l.plan?.date ? `Gün alındı: ${dateText(l.plan.date)}.` : "Kendi düğününü telefonunda, Aile'de kurarsın; günü burada alınır. İlk boş cumartesi, en erken üç hafta sonra.", actions: [{ id: "nikah:gun", label: "Gün al", off: l.plan?.date ? "alındı" : l.plan?.asked ? undefined : "önce isteme" }] }] : []), { title: "Hemen", note: "Beklemek istemeyene hazır paket. Sade olanı kimseye haber vermeden de olur; haber sonra verilir, biraz ağırlaşmış olarak.", actions: Object.keys(WEDDINGS).map((k) => ({ id: `nikah:${k}`, label: `${WEDDINGS[k].label} · ${tl(WEDDINGS[k].cost)}`, off: l.stage === 3 ? undefined : "nişanlı değilsin" })) }] : [],
     };
   }
   // the accountant

@@ -23,6 +23,8 @@ import { keepsShopAt, monthBill, shopName } from "./shop.ts";
 import { kindOf } from "../world/shops.ts";
 import { schoolOf } from "../world/schools.ts";
 import { postOf } from "../world/jobs.ts";
+import { MEETINGS, placeOf } from "./wedding.ts";
+import { feastFrom } from "../core/season.ts";
 
 const who = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
 const like = (n: Npc, v: number): void => void (n.rel.player = Math.max(-100, Math.min(100, (n.rel.player ?? 0) + v)));
@@ -59,6 +61,7 @@ export function clash(w: World, at: number, but = ""): string {
   if (lesson) return `O saatte ${lesson}.`;
   if (keepsShopAt(w, at)) return `O saatte dükkân açık: ${clockText(p.shop!.open[0])}–${clockText(p.shop!.open[1])}.`;
   if (p.service.st === "sevk" && at > p.service.due - 60) return `${dateText(p.service.due, false)} günü askere gidiyorsun.`;
+  if (p.love.stage === 3 && p.love.plan?.on && Math.abs(p.love.plan.on.m - at) < 170) return `O akşam aileler toplanıyor: ${MEETINGS[p.love.plan.on.k].name}, ${whenWord(w, p.love.plan.on.m)}.`;
   if (p.career.seek && Math.abs(p.career.seek.m - at) < 70) return `Aynı saatlerde iş görüşmen var: ${whenWord(w, p.career.seek.m)}.`;
   if (t) return `Aynı saatlerde ${who(w, t.who)?.title ?? "biri"} ile sözün var: ${whenWord(w, t.m)}.`;
   if (g?.kind === "vardiya" && at > g.start! - 60 && at < g.start! + g.mins + 30) return `${whenWord(w, g.start!).replace(/^./, (c) => c.toLocaleUpperCase("tr"))} ile ${clockText(g.start! + g.mins)} arası vardiyan var.`;
@@ -295,6 +298,14 @@ export function agenda(w: World, days = 31): Entry[] {
   if (rents) add("kiralar", first, "para", "Kiracıların kira günü", tl(rents));
   for (const i of p.elden.items) if (i.deal) add(`mal:${i.id}`, i.deal.by, "elden", `${who(w, i.deal.who)?.title ?? "Alıcı"} malını bekliyor`, tl(i.deal.price));
   if (f.deposit) add("vadeli", f.deposit.until, "atm", "Vadeli hesap doluyor", tl(f.deposit.amount));
+  const on = p.love.stage === 3 ? p.love.plan?.on : null;
+  if (on) add("dugun", on.m, "aile", MEETINGS[on.k].name, placeOf(w, on.k).name, { heavy: true });
+  const fam = p.family;
+  if (fam?.visit) add("misafirlik", m < fam.visit.from ? fam.visit.from : fam.visit.until, "aile", m < fam.visit.from ? "Memleketten geliyorlar" : "Memlekete dönüyorlar", "evde ol, kapı çalınca üzülmesinler");
+  if (fam?.debt) add("evborcu", Math.max(m, fam.due), "para", "Eve borcunun günü", `${tl(fam.debt)} · faizsiz, dilsiz değil`, { heavy: m > fam.due });
+  const feast = feastFrom(day);
+  add("bayram", feast.day * DAY + hm(8), "takvim", feast.name, `${feast.days} gün · memlekette sofra kurulur`);
+  if (p.ortak?.f.cik) add("ortak", p.ortak.f.cik, "hayat", "Ev arkadaşın çıkıyor", p.ortak.owed ? `borcu ${tl(p.ortak.owed)}` : "bir raf boşalacak");
   if (p.love.expecting) add("bebek", p.love.expecting, "saglik", "Bebek bekleniyor", "aşağı yukarı");
   if (p.love.divorce) add("bosanma", p.love.divorce.until, "polis", "Boşanma davası", "karar günü", { heavy: true });
   if ((p.story.hasan?.f.meets ?? 0) > 0) add("toplanti", (day + ((3 - dowOf(m) + 7) % 7)) * DAY + hm(20) + (dowOf(m) === 3 && todOf(m) > hm(21, 30) ? 7 * DAY : 0), "konus", "Perşembe toplantısı", "muhtarlığın alt katı");

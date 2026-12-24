@@ -4,9 +4,10 @@
 //
 //   node --experimental-strip-types src/games/social-engine/tests/watcher.ts [seeds=200] [days=14] [first=1]
 //
-// Lives of fourteen kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
+// Lives of fifteen kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
 // station, one with a crew and rivals, one in debt to the bank, one in debt to a neighbour, one in the snow, one married,
-// one with a post, one looking for one, one at school, one called to the army, one with a shop, one with flats to let.
+// one with a post, one looking for one, one at school, one called to the army, one with a shop, one with flats to let, one
+// whose people ring, come to stay and are about to meet another family.
 import type { World } from "../core/types.ts";
 import { DAY, START_MIN, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
@@ -14,6 +15,8 @@ import { step } from "../sim/engine.ts";
 import { openShop } from "../sim/shop.ts";
 import { begin, offer } from "../sim/estate.ts";
 import { orderFood } from "../sim/orders.ts";
+import { newSpouse } from "../sim/household.ts";
+import { arrange } from "../sim/wedding.ts";
 import { unpackAll } from "../sim/house.ts";
 import { SALES, askingPrice } from "../sim/life.ts";
 import { SHOPS } from "../world/shops.ts";
@@ -24,7 +27,7 @@ import { ABLE } from "../sim/crew.ts";
 import { bringForward } from "../sim/save.ts";
 import { POSTS } from "../world/jobs.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -140,6 +143,19 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
     p.free.ad = 90;
     orderFood(w, "pide");
   }
+  if (kind === "aileli") {
+    // a telephone that rings on the first Sunday, guests in the middle of the week, somebody in the other bed; and a ring on a finger
+    p.family!.next = m + (1 + (seed % 4)) * DAY + hm(13);
+    p.family!.visit = seed % 2 ? { from: (dayOf(m) + 6) * DAY + hm(11, 30), until: (dayOf(m) + 10) * DAY + hm(10) } : null;
+    p.ortak = { id: ["ege", "irem", "koray"][seed % 3], since: m - 90 * DAY, mood: [6, 55, 90][seed % 3], owed: 400, next: m + (2 + (seed % 3)) * DAY, f: {} };
+    p.fin.bank = 9000;
+    if (seed % 2 === 0) {
+      know(["elif"], 80);
+      Object.assign(p.love, { who: "elif", stage: 3, since: m - 30 * DAY });
+      arrange(w, "tanisma");
+    }
+  }
+  if (kind === "evli") p.love.es = { ...newSpouse(w, w.npcs.find((n) => n.id === "elif")!, m), next: m + 2 * DAY, hints: seed % 2 ? 3 : 0 };
   p.routine.quiet = [];
   bringForward(w);
   return { w, kind };
@@ -184,7 +200,10 @@ function minutes(): (w: World) => Seen[] {
     if (b.house.items.length + b.house.box.length < a.house.items.length + a.house.box.length) see("hırsız", "ev");
     const at = b.career.at,
       asked = a.career.at;
-    if (at && (!asked || at.k !== asked.k || at.m !== asked.m || (at.step ?? 0) !== (asked.step ?? 0))) see(`soruldu: ${at.k} ${at.what ?? ""}`, at.k === "sinav" ? "okul" : at.k === "asker" ? "asker" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : "is");
+    if (at && (!asked || at.k !== asked.k || at.m !== asked.m || (at.step ?? 0) !== (asked.step ?? 0))) see(`soruldu: ${at.k} ${at.what ?? ""}`, at.k === "sinav" ? "okul" : at.k === "asker" ? "asker" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "aile" ? "aile" : "is");
+    if (b.family?.visit && m >= b.family.visit.from && m - 1 < b.family.visit.from && !["cezaevi", "tutuklu", "nezaret", "asker", "hastane"].includes(b.held ?? "")) see("kapıda misafir", "aile");
+    if (a.held === "memleket" && b.held !== "memleket") see("memleketten döndü", "aile");
+    if (a.love.plan?.on && !b.love.plan?.on && a.love.stage === 3 && b.love.stage === 3 && !at && b.held !== "dugun") see("sandalye boş kaldı", "aile");
     if (a.held === "asker" && b.held !== "asker") see("askerden döndü", "asker");
     if (a.career.job && !b.career.job) see("işini kaybetti", "isten");
     if (a.shop && !b.shop) see("dükkân battı", "borc");

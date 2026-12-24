@@ -962,7 +962,7 @@ export class Clerk extends Life {
   /** What has come up is answered the way that suits best. */
   answer(): boolean {
     if (!this.p.career.at) return false;
-    this.book("maaş", () => momentAct(this.w, bestWay(this.w)));
+    this.book(this.p.career.at.k === "aile" ? "aile" : "maaş", () => momentAct(this.w, bestWay(this.w)));
     this.tick();
     return true;
   }
