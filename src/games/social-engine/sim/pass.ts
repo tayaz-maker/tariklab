@@ -123,6 +123,8 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.from === "memleket") return quiet.includes("aile") ? null : s("aile", `Memleketten: “${short(q.text)}”`, { app: "aile" });
   if (q.kind === "ozlem") return s("aile", `${from} yazdı: “${short(q.text)}”`);
   if (q.kind === "isteklif") return s("is", `${from} sana iş bulmuş: “${short(q.text)}”`);
+  if (q.kind === "faizci" || q.from === "sabri" || q.from === "munir") return s("borc", `${from}: “${short(q.text)}”`);
+  if (q.kind === "vergi") return s("dukkan", `${from}: “${short(q.text)}”`);
   if (q.from === "garaj" || q.from === "usta") return s("mesaj", `${from}: “${short(q.text)}”`, { app: "arac" });
   if (q.from === "isyeri") return quiet.includes("is") ? null : s("is", `İş yerinden: “${short(q.text)}”`, { app: "is" });
   if (q.kind === "siparis") return s("is", `${from} iş soruyor: “${short(q.text)}”`, { app: "is" });
@@ -165,7 +167,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
     if (a.held === "asker") say("asker", w.toast?.text ?? "Tezkereyi aldın, döndün.");
     if (a.held === "memleket") say("aile", w.toast?.text ?? "Memleketten döndün.", { app: "aile" });
     if (b.held === "kaldirim") say("hal", "Uykusuzluktan olduğun yerde sızdın.");
-    if (a.held === "cezaevi" || a.held === "nezaret" || a.held === "tutuklu") if (!b.held) say("polis", "Dışarıdasın. Mahalle bıraktığın yerde, sen biraz değiştin.");
+    if (a.held === "cezaevi" || a.held === "nezaret" || a.held === "tutuklu") if (!b.held) say("polis", (a.held === "cezaevi" && w.toast?.text) || "Dışarıdasın. Mahalle bıraktığın yerde, sen biraz değiştin.");
   }
   if (b.arrests === a.arrests && b.sabika > a.sabika && !out.length) say("mahkeme", "Sabıkana yeni bir satır eklendi.", { svc: "karakol" });
   if (b.trial && !a.trial && !out.some((q) => q.k === "polis")) say("mahkeme", `Hakkında dava açıldı: ${whenWord(w, b.trial)}.`, { svc: "avukat" });
@@ -203,7 +205,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
       if (!quiet.includes("para") || ownToAnswer(p.career.at)) out.push({ k: moneyStop(p.career.at.id), m, text: v.text, ask: true });
     } else if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
       if (!quiet.includes("is")) out.push({ k: "mulk", m, text: v.text, ask: true });
-    } else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
+    } else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "icerde" ? "polis" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
     else if (!quiet.includes("is")) out.push({ k: "is", m, text: v.text, ask: true });
   }
   if (!quiet.includes("saglik")) {

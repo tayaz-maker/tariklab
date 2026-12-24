@@ -25,6 +25,7 @@ import { airs, changed, soil } from "./wear.ts";
 import { withChild } from "./child.ts";
 import { spend } from "./purse.ts";
 import { giveUp, pursue } from "./chase.ts";
+import { seized } from "./shade.ts";
 
 export type Kind = {
   label: string;
@@ -397,6 +398,7 @@ export function faults(w: World, c: Wheels): string[] {
     m = minuteOf(w),
     out: string[] = [];
   if (c.how === "stolen" && !(c.mod?.includes("plaka") && (c.iz ?? 0) < 0.5)) out.push("calinti");
+  if (Object.values(p.golge?.depo?.yuk ?? {}).some((v) => v > 0)) out.push("kasa");
   if (p.body.alkol >= 25) out.push("alkol");
   if (!holdsLicence(p)) out.push("ehliyet");
   if (c.how === "own" && c.tax < m) out.push("sigorta");
@@ -437,6 +439,7 @@ function settle(w: World, c: Wheels, mild: boolean): string {
     record(w, "arac", 0.95, 10);
     return arrest(w, "Şase numarası çalıntı kayıtlarında çıktı.");
   }
+  if (list.includes("kasa")) return `Bagajı açtırdı, bir kasanın kapağını kaldırdı, geri kapattı. ${seized(w)}`;
   let sum = 0,
     tow = false;
   for (const k of list) {
@@ -871,7 +874,7 @@ export function advertise(w: World, id: number, much: number): string {
 }
 
 /** Towed away, and not in a workshop or behind one's own door. */
-export const pound = (c: Wheels): boolean => !!c.towed && !c.usta && !c.garaj;
+export const pound = (c: Wheels): boolean => !!c.towed && !c.usta && !c.garaj && !c.rehin;
 /** Fetching a vehicle from the police pound. */
 export function reclaim(w: World): string {
   const p = w.player,

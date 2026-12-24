@@ -292,6 +292,8 @@ export type Wheels = {
   /** In a workshop until this minute, for this; or behind the player's own garage door. */
   usta?: { k: string; until: number };
   garaj?: boolean;
+  /** With Emanetçi Münir until it is fetched (sim/shade.ts). */
+  rehin?: boolean;
 };
 
 /** Something bought for the flat, and the cell its near corner stands on. */
@@ -407,7 +409,7 @@ export type Career = {
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
    *  (sim/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -565,6 +567,10 @@ export type Player = {
   care?: Care;
   bills?: Bills;
   cal?: Cal;
+  /** Money that cannot be shown, and those who do not ask (sim/shade.ts). */
+  golge?: Shade;
+  /** The days inside, for as long as they last (sim/jail.ts). */
+  kogus?: Ward | null;
   /** Jobs thought over, going on and done (sim/caper.ts). */
   isler?: Capers;
   /** A door on the hill to put vehicles behind, paid until this minute (sim/garage.ts). */
@@ -925,6 +931,19 @@ export type Hand = {
   goz: number;
   sezildi?: boolean;
 };
+/** What lies in the biscuit tin; how much of a week goes through the shop's till that nobody has bought, what has gone through it by day, and when
+ *  somebody comes to ask; what has been taken out of the tin and changed this week; what stands with Emanetçi Münir; what is owed to Sabri; and
+ *  the store under the bridge: what is on its shelves, on its way, on the quay, and on the player's own back seat. */
+export type Shade = {
+  kirli: number; ekip?: number; oran: number; gecti: [number, number][]; muf?: number; cep: [number, number]; boz: [number, number];
+  rehin: { id: number; k: string; name: string; sum: number; since: number; until: number; late?: number; item?: Placed }[];
+  sabri: { left: number; miss: number; asked: number; gel?: number } | null;
+  depo: { until: number; mal: Record<string, number>; yol: Record<string, number>; yuk: Record<string, number> | null; kiyi: Record<string, number> | null; sat: boolean } | null;
+};
+/** A stay behind a shut door: since when and for how many days; how the book speaks of one (0–100) and how one stands with Dayı Ziya; what the
+ *  canteen owes; what the mornings are for; what has come up already and when the next thing does; days with the carpenter; days let off. */
+export type Ward = { m0: number; days: number; iyi: number; aga: number; kantin: number; gun: string; next: number; had: string[]; usta: number; erken?: number };
+
 /** A job that is thought over beforehand, what is going on inside just now, and what is in the bag while somebody is after it (sim/caper.ts). */
 export type Capers = {
   plan: {

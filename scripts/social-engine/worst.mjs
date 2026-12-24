@@ -11,7 +11,7 @@ import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
-export const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han".split(" ");
+export const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han".split(" ");
 export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk"];
 export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
 
@@ -77,6 +77,13 @@ export const LIVES = {
     p.isler = { plan: { k: "ambar", since: 0, facts: ["giris", "saat", "icerisi"], kit: ["yelek", "telsiz", "minibus"], hands: [], style: "kilik", seen: 9, worn: "", day: 0 }, now: null, sack: null, done: {}, last: -1e9, talk: null, news: null };
     p.law.charges = p.law.charges.map((c, i) => ({ ...c, who: ids[i], ...(i % 2 ? { sus: { how: ["rica", "borc", "korku", "yol"][(i >> 1) % 4], m, was: 0.9 } } : {}) }));
     p.law.hat = { since: 0, paid: m + 90000, said: 0, miss: 0 };
+    // a tin that no longer shuts, everything one owns with Münir, a debt nobody pays off, and a full store with a van before it
+    p.golge = {
+      kirli: 1234567890.5, oran: 70, gecti: [[Math.floor(m / 1440) - 3, 1234567.89]], muf: m + 9000, cep: [-99, 0], boz: [-99, 0],
+      rehin: ["Beş gram altın", "Çeyrek altın", "Yeniköy Panelvan 1.9 Turbo Dizel", "Dört kapılı gardırop", "Beyaz yakalı akvaryum"].map((name, i) => ({ id: i + 1, k: `esya:${i}`, name, sum: 1234567.89, since: 0, until: m + 1440 * i, ...(i ? {} : { late: m }) })),
+      sabri: { left: 9876543.21, miss: 2, asked: 0, gel: m + 90000 },
+      depo: { until: m + 9000, mal: { cay: 10, ayakkabi: 10, parfum: 10, telefon: 10 }, yol: { cay: 16 }, yuk: { telefon: 20 }, kiyi: null, sat: true },
+    };
     p.licence = { st: 3, at: 0 };
     p.house.box = ["tv", "kanepe", "akvaryum", "hali", "pikap", "bitki", "lamba"];
     p.house.orders = [{ k: "tv", m: m + 900 }, { k: "bitki", m: m + 900 }];
@@ -157,6 +164,8 @@ export const LIVES = {
     p.cars = [];
     delete p.garaj;
     delete p.isler;
+    delete p.golge;
+    delete p.kogus;
     delete p.law.hat;
     p.inv = {};
     delete p.yil;

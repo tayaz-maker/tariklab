@@ -67,6 +67,8 @@ export function netWorth(w: World): number {
   if (w.player.shop) v += shopWorth(w);
   if (w.player.biz) v += TRADES[w.player.biz.kind].cost * 0.55 + w.player.biz.cash;
   if (f.bes || f.coin) v += nestWorth(w);
+  // what lies in the biscuit tin is money too, and so is what Sabri has down in his book
+  v += (w.player.golge?.kirli ?? 0) - (w.player.golge?.sabri?.left ?? 0);
   return r2(v - loanLeft(f) - mortgageLeft(f) - (f.icra?.debt ?? 0) - owedOnCard(w.player));
 }
 

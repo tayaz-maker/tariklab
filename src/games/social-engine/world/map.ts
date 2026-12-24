@@ -485,6 +485,7 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "kaporta", label: "Kaportacıya gir", x: 67.5, y: 5.5 },
   { id: "garaj", label: "Garaj kapısını aç", x: 84.5, y: 5.5 },
   { id: "bulusma", label: "Buluşmaya karış", x: 111.5, y: 24.4 },
+  { id: "sandik", label: "Yeşil kapıyı aç", x: 43.5, y: 24.6 },
   { id: "giyim", label: "Değirmen Giyim'e gir", x: 74.5, y: 9.6 },
   { id: "mobilya", label: "Tepe Mobilya'ya gir", x: 81.5, y: 9.6 },
   { id: "terzi", label: "Terzi Arif'in dükkânına gir", x: 38.6, y: 9.6 },

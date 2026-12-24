@@ -16,6 +16,7 @@ kaynağı en alttadır.
 | D5 | Anne baba, çocuk, yaşlanma, miras, kuşak | [D5](#d5-aile-ve-kuşak) |
 | D6 | Yıllar, zam, enflasyon, fatura, bayram | [D6](#d6-yıllar) |
 | D7 | Büyük iş, kovalamaca, cezaevi, örgüt | [D7](#d7-suçun-devamı) |
+| **E1** | Ömür (ölmek için yaşlanmak gerekmez), akıllı saat, Daramcık'ın yer adları | [E1](#e1-ömür-saat-adlar) |
 | D8 | Sosyal medya, ün, sır, bağımlılığın sesi, seçim | [D8](#d8-çevre-ve-ün) |
 | D9 | Spor salonu, hobi, birlikte dışarı çıkma, turnuva | [D9](#d9-beden-ve-boş-zaman) |
 | D10 | "Daramcık tamam" kapısı | [D10](#d10-kusursuzluk) |
@@ -31,6 +32,10 @@ kaynağı en alttadır.
 4. Komşular bunu **görüyor**: söylüyor, hatırlıyor ya da ona göre davranıyor (`memory.ts`, `gossip.ts`).
 5. "Aya geç" ile de elle oynandığı kurallarla işliyor (D1); önemli anında zamanı durduruyor (`sim/pass.ts: judge`).
 6. Telefonda ve masaüstünde deneniyor; denge botu (`tests/lives.ts`) onu kullanabiliyor.
+
+**Harman kuralı [Karar] (24 Aralık 2026).** Hiçbir ek yalnız menü olmaz: yeri, süresi, bedeli, sonucu olur ve en az iki başka sistemi değiştirir (`tests/ties.test.ts`). Aynı işi yapan iki sistem olmaz;
+varsa birleştirilir. Bir paketin satırları "Var" olmadan paket bitmez. **Pakete başlarken yedi oyun bir kez daha taranır:** depodaki dört oyun koddan, GTA 6, Sims ve Sanalika güncel listelerden; yeni bulunan 12. bölüme
+satır olarak eklenir. Yalnız fikir alınır; ad, metin, resim, ses ve harita alınmaz.
 
 **Şimdiden dünyaya hazır yaz.** Daramcık bir gün ilk mahalle olacak (W1). D2'den itibaren her yeni şey:
 - İş, dükkân, ev ve okul koda gömülmez, **veri satırıdır** (`{ id, yer, saat, ücret… }`); kural o satırı okur.
@@ -486,6 +491,7 @@ herkes bunu konuşur.
 
 **Kanıt:** 2017–2025 her yılın sepeti katsayı tablosuna ±%3 uyar; ücretli karakterin alım gücü hiçbir yılda ölü sınırın altına inmez;
 9 yıllık 30 hayat takılmadan akar; eski kayıt kendi yılının fiyatıyla açılır.
+**Sonuç (D7c):** Otuz günlük bir cezada yedi sekiz akşam bir şey oluyor, hiçbiri iki kez gelmiyor; sabahını bir şeye ayıran beş gün erken çıkıyor. Kutuda biriken ₺3.000'i yalnız cebe alarak eritmek sekiz hafta sürüyor; acele eden Münir'e yüzde yirmi sekiz, maliyeye yüzde yirmi iki bırakıyor. Ciroyu yüzde 20 şişirene kimse gelmiyor, 40 şişirene üç yarım yılda bir, 70 şişirene yarım yılda iki kez. Köprü altı haftada ortalama ₺263 bırakıyor (onda biri ₺149'un altında), o da kutuya giriyor. İzlenen 299 hayatta (ikişer hafta) görülmesi gereken 7.441 şeyin hiçbiri kaçmadı.
 **Sonuç (D7b):** Hazırlıklı bir gece ₺1.950–3.900, kör bir gece ₺440–1.010 bırakıyor; sessiz yolda kör giden üç dört kat daha uzun yatıyor. Üç yerin üçünü de yapan ayda ₺1.930'a (sesli girerse ₺2.570'e) çıkıyor; asgari ücret ₺1.404'tü. Gündüz soyguncusunun eline ortalama ₺188 geçiyor, karşılığında on iki gün. Zaman geçirmede 286 hayat × 14 gün: görülmesi gereken 6.966 şeyin 6.966'sında durdu.
 **Sonuç (D7a):** Beş taşıt, dört ayrı huy, kırkar hayat: 760 kovalamaca. Yaya kaçan üçte bir ihtimalle kurtuluyor, scooter'la yarı yarıya ile yüzde yetmiş arası, motorun başında ne yaptığını bilen onda dokuz; panelvanla kaçmak kötü fikir (yüzde otuz). Tekerlekle rastgele kaçan, memurdan uzaklaşmayı bilenden çok daha sık yakalanıyor. Ortancası 10–22 saniye. 'Dur' diyenin ödediği, kaçıp yakalananın üçte biri. Parçacı iki haftada bir araç alıyor, sağlamının onda birine: Sokak'ı 4 olan hırsıza ayda ₺530–1.240, en ustasına ₺1.840 (o yılın asgari ücreti ₺1.404); bir de dosya. 273 hayat × 14 gün izlendi: durulacak 6.560 şey, kaçan yok.
 **Sonuç (D6c):** Bir yılda otuz iki kadar gün bir şey soruyor; her birinde bedava bir cevap var. Hep sakin cevabı verenin takvime yılda ₺357'si gidiyor, morali toplam 152, komşularıyla arası 265 puan iyileşiyor. Hep ilk cevabı veren ₺1.220 harcıyor (şenlikte ₺87 kazanıyor); hep geçiştiren ₺7, ama yılın sonunda bir kapısı eksik. Oruç tutan aç kalmıyor: sahurda evde yiyor, akşam top atılınca sofraya oturuyor. Kimse bir günün hesabı yüzünden yarı yolda kalmıyor; 'seneye geç' bütün bunları tek satırda söylüyor.
@@ -496,7 +502,7 @@ herkes bunu konuşur.
 
 ## D7 Suçun devamı
 
-**Dört parça, her biri ayrı PR ve yayın [Öneri]:** D7a **araç ve kaçış** ✓ → D7b **iş ve tanık** ✓ (hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat) → D7c **içerisi ve kara para** (cezaevinde
+**Dört parça, her biri ayrı PR ve yayın [Öneri]:** D7a **araç ve kaçış** ✓ → D7b **iş ve tanık** ✓ (hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat) → D7c **içerisi ve kara para** ✓ (cezaevinde
 günler, kara para, rehinci ve tefeci, karaborsa) → D7d **örgüt ve insan** (unvan ve tören, girme ve ayrılma, adamın hayatı, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, arkadaşını yanına
 almak). Kaçış önce geldi: büyük işin son adımı odur.
 
@@ -531,6 +537,22 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
   başkadır; korkutulan hem kırılır hem en geç konuşur. Seni seven (60 ve üstü) kendiliğinden görmemiştir.
 - **Komiser Kenan ile hat:** selam, dokuz günde bir haber, ayda ₺520 zarf (dosya daha çabuk soğur, kapıya gelmeden haber gelir), mesafe. İki zarf aksarsa ya da hat kopunca çekmecedeki eski dosya açılır.
 
+**D7c İçerisi ve kara para: yapıldı, canlıda (24 Aralık 2026, PR #542).** Aşağıdaki "Para", "Cezaevi yaşanır" ve "Karaborsa" böyle çalışır; kodun notları HANDOFF.md "D7c" bölümündedir.
+Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Koğuş 7.** Ceza artık bir gece gibi geçmez. İlk akşam Dayı Ziya "neyle geldin?" diye sorar, ertesi sabah günün neye ayrılacağı sorulur: atölye (kantin parası), kütüphane, avluda idman, volta, dokuz günden uzun yatana marangoz Kerim
+  Usta (dışarıda zanaat sayılır). Birkaç günde bir bir şey olur: mektup, ziyaret camı, radyoda penaltı, kapı nöbeti, bayram, bir kuş. Yirmi bir ayrı anlatı var; aynı cezada hiçbiri iki kez gelmez. Zaman sayfasında "Tahliyeye geç" günleri geçirir,
+  olan bir şeyde durur.
+- **İyi hâl:** defter senden iyi söz ederse ceza en çok dörtte bir kısalır. Kapıda kimin beklediği dışarıdaki ilişkilere bakar; kimsesi olmayanı öbür yöne giden bir minibüs karşılar. Dayı Ziya şiddetin değil, sıranın adamıdır; içeride kavga
+  "yöntemi" anlatılmaz.
+- **Bisküvi kutusu.** Bir seferde ₺600'den çok getiren işin parası cebe değil kutuya girer. Haftada ₺380'i cebe alınır. Sormayanlara (tanık, komiser, plaka, bir gecelik alet, ekibin haftalığı, Sabri, depo) doğrudan kutudan ödenir. Ağır bir
+  dosyayla alınanın evi aranır, kutu gider.
+- **Dükkândan geçirmek:** pazar gecesi haftalık cironun yüzde 20, 40 ya da 70'i kadarı kasaya karışır, vergisi kesilip bankaya iner. Çok geçirene vergi dairesinden iki kişi gelir: defter kuruşu kuruşuna uydurulur (zar) ya da ceza ödenir.
+- **Emanetçi Münir** (Sahaf Pasajı): altın, çeyrek, araç ve pahalı eşya karşılığı bir aylık para; ayda yüzde sekiz. Süresi geçeni üç gün daha bekler, sonra vitrine koyar. Merdiven altının altında kutudaki parayı da bozar; yüzde yirmi sekizini keser.
+- **Faizci Sabri** (gece, Keten'in arka odası): ₺600, ₺1.800, ₺4.500; haftada yüzde on, her pazartesi. Bir pazartesi aksarsa borç büyür, ikincisinde iki adam gelir, üçüncüsünde evdeki en değerli şey gider. Borç itibardan yer, candan almaz.
+- **Köprü altı deposu:** ayda ₺190 (racon 14). Dört çeşit vergisiz mal (çay, spor ayakkabı, parfüm, telefon) dörder kasa ısmarlanır, haftada en çok on altı; perşembe gecesi 23:00–03:00 arası rıhtımdan sen taşırsın: yaya iki, motorla üç, arabayla
+  dokuz, panelvanla yirmi kasa. Altı kasadan çok yükleyene devriye denk gelebilir. Gelmezsen yarısı geri gider. Toptan ucuza, çarşıya azar azar daha iyi fiyata satılır; çarşının fiyatı her hafta değişir.
+- **"Seneye geç"** Sabri'ye borcu, Münir'de emaneti ya da köprü altında deposu olana açılmaz; nedenini söyler.
+
 18+ sınırları HANDOFF 1. bölümdekiyle aynıdır: yöntem öğretilmez, madde dozu ve temin yolu yazılmaz, suç hep bedellidir.
 
 - **Büyük iş** altı adımdır (Racon'dan): keşif, ekip, alet, yaklaşma, temas, kaçış. Her adım haritada bir yerdir ve ertelenebilir. Keşfedilmeyen
@@ -556,8 +578,82 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Husumet** (Racon): peşine düşmek, bırakmak, kan bedeli ödemek; araya büyük girer.
 - **Karaborsa** (Racon, Boardworld): kasa kasa mal, depo, sevkiyat günü, çevirme. Bugünkü arka kapının büyüğüdür.
 
+**Sahibinin eklediği satırlar [Karar] (24 Aralık 2026, akşam)**
+- *D7c'ye:* **maske, kıyafet ve kameralar** (GTA 6): polis seni neyle tanıdı (yüz, mont, araç, kamera) görünür; kamera bozulur, görüntü sildirilir. **Avukatla dosya ayıklama** ve **içerideki adamın ailesine bakma** (Racon). D7c bu satırlar istenmeden önce bitmişti;
+  E1'den sonraki ilk iş budur.
+- *D7d'ye:* **suç profili** (GTA 6): işi nasıl yaptığın (sessiz, sert, kanlı) polisin ve sokağın sana davranışını değiştirir. **Taşıma sınırı:** üstünde az şey, kalanı bagajda ya da evde; yelek ve ilk yardım çantası.
+  **Lakap ve ad** (Racon): sokağın sana taktığı isim; karşı masa, arabulucu, cuma çıkışı sözü.
+
 **Bakılacak kod:** `public/games/racon/`; Boardworld `expansion-underworld.mjs`. **Yeni dosyalar:** `sim/heist.ts`, `sim/chase.ts`, `sim/jail.ts`.
 **Kanıt:** suç yolu ilk iki hafta hızlı, yarım yılda dürüst işin altında kalır (bugünkü tablo gibi); cezaevinde 30 gün sıkılmadan oynanır.
+
+---
+
+## E1 Ömür, saat, adlar
+
+**Sıra [Karar] (sahibinin sözü, 24 Aralık 2026):** elde olan D7c bitirilip yayınlandı; sonra **E1 → D7c'nin eklenen satırları → D7d → D8a → D8b → D9 → D10 → W1**. "Bunlar eksiksiz tamamsa diğer semtlere, şehirlere ve ilerlemelere
+devam edebiliriz." D10 kapısı kapanmadan W1 başlamaz.
+
+### E1-A Ölmek için yaşlanmak gerekmez
+
+**Bugün:** `heir.ts: lastOdds` 74 yaşından önce 0'dır; yalnız aşırı doz (`vice.ts`) ve bıçak (`fight.ts`) öldürür. **[Karar]** Bu değişir:
+
+1. Kimse 74'ü görecek diye bir kural kalmaz. Kendine bakan, dikkatli yaşayan genelde uzun yaşar; bakmayan erken ölebilir; nadiren iyi bakan da ölür.
+2. Yaşa bağlı temel risk **TÜİK Hayat Tabloları**'ndan bakılır ve kaynağıyla yazılır; akıldan sayı yazılmaz. Üstüne oyuncunun hâli eklenir: sağlık, uzun hastalık, sigara, içki, madde, kilo, uyku, uzun mutsuzluk, ağır iş, borç, husumet.
+3. Sebepler gerçekçidir ve her biri kendi sisteminden doğar:
+   - *Öldürülmek:* kavga, silah, soygun, rakip tayfa, husumet, tefeci borcu, cezaevi, bozulan söz, polisle çatışma.
+   - *Madde:* aşırı doz, karışım (içki ile sakinleştirici, içki ile eroin…), ara verip dönmek, ağır alkolü ya da sakinleştiriciyi birden kesince nöbet.
+   - *Trafik:* alkollü ya da uykusuz sürmek, kasksız motosiklet, kemersiz araba, kovalamaca kazası, yaya kazası.
+   - *Hastalık:* kalp krizi, felç, kanser, bakılmayan şeker ve tansiyon, zatürre, geç kalınan ameliyat.
+   - *Ev ve iş:* soba zehirlenmesi, yangın, iş kazası, düşme, sıcak çarpması, denizde boğulma.
+4. **Adildir.** Ölümlerin çoğu önce kendini belli eder: belirti, saatin uyarısı, doktorun lafı, tehdit mesajı, eşin "gitme" demesi. Yapılabilecek bir şey vardır: doktor, 112, kask, kemer, baca temizliği, borcu kapatmak, şehirden uzaklaşmak.
+   Habersiz ölüm çok nadirdir.
+5. "Zaman geçir" ve "Seneye geç" sırasında ölüm riski doğarsa zaman durur, nedenini söyler, karar oyuncunundur. Kimse görmediği bir satırla ölmez.
+6. Ölünce oyun biter: hayatın özeti, ölüm nedeni, geride kalanlar, paylaşım kartı. Çocuk varsa "Çocuğunla devam et" (D5d'deki miras ve bekleme düzeni; çocuk küçükse büyüyene kadarki yıllar anlatılır), yoksa "Yeni hayat". Ölüm geri alınmaz.
+   Ayarlarda "ölüm yalnız yaşlılıktan" seçeneği bulunur; varsayılan gerçekçi olandır.
+7. Komşular, eş, anne baba, arkadaşlar ve rakipler de aynı kurallarla erken ölebilir: cenazesi, yası, mirası ve mahallede bıraktığı boşluk olur.
+8. **Sınır:** intihar oyuna konmaz, ima da edilmez. Çocuk ölümü oynanan bir sahne olmaz. Madde dozu, yöntemi ve temin bilgisi yazılmaz.
+
+**Kanıt [Karar]:** 200 tohumda dikkatli, sıradan, bağımlı ve suçlu yolların ömür dağılımı BALANCE.md'de; dikkatli yol TÜİK ortalamasının üstünde, bağımlı ve suçlu yollar belirgin altında. Aynı tohum aynı ölümü verir. Her sebep için bir test.
+Eski kayıtlar açılır; açılır açılmaz kimse ölmez.
+
+### E1-B Akıllı saat
+
+**[Karar]** Telefon kalır; kolda bir de akıllı saat olur. Gerçek marka adı, logosu ya da arayüzü kopyalanmaz. Kural şuralardan okunur, kod taşınmaz: ADDICTED v16 (`saglikVeri`), Boardworld `watch.mjs`, TC SIM'deki saat.
+- Ekranın köşesinde canlı nabız ve saat; dokununca sayfaları açılır. Klavyede bir tuş; telefonda parmakla rahat.
+- **Nabız** gerçek duruma göre oynar: koşu, kavga, kovalamaca, korku, sevişme, içki, her madde, yoksunluk, uyku, yaş, hastalık.
+- **Sayfalar:** nabız (şimdi, dinlenik, bugünün en yükseği, ritim), stres, uyku, adım ve yakılan enerji, kan oksijeni, ateş, su ve açlık, idman, nefes egzersizi, ilaç ve kontrol hatırlatıcı, ajanda, gelen mesaj, pusula.
+- **Uyarır ama teşhis koymaz:** "ritim düzensiz, doktora görün". Hastane adını koyar. E1-A'daki belirtilerin ilk habercisi odur.
+- Düşme ya da kaza algılayınca 112'yi arar; bu yaşama şansını gerçekten artırır. Şarjı biterse, evde unutulursa, çalınırsa ya da satılırsa çalışmaz.
+- Oyuna sade bir saatle başlanır; daha iyisi alınır, kayışı değişir, Elden'de satılır. Suçta iz bırakır: konumu ve nabzı dosyaya girebilir, çıkarmak akıllıcadır.
+
+**Kanıt [Karar]:** değerler zar atmadan oyunun durumundan hesaplanır. Sekiz telefon boyunda, küçük ekranda hiçbir düğmeyi kapatmaz.
+
+### E1-C Daramcık'ın yer adları
+
+**[Karar]** Yedisi zaten apartmandır: Otuzbirler, Döllük, Yaraklı, Dalıyarak, Domalan, Yarakaltı, Götaltı. Daramcık mahallenin kendisidir. Kalan on iki ad da haritada gerçek yer olur: tabelası, adresi, haritada yazısı, insanların ağzında adı.
+Yerler öneridir; daha iyi yakışan varsa değişir ama hiçbir ad eksik kalmaz.
+
+| Ad | Yer |
+|---|---|
+| Amhane | bugünkü "Randevu dairesi" (menüde "Amhane'ye git") |
+| Sokhane | gece kulübü (D9'daki kulübün Daramcık'taki yeri) |
+| Sokkum | Sokkum Sokak |
+| Amvere | Amvere Çıkmazı |
+| Amcıklı | Amcıklı Yokuşu |
+| Amağacı | çınar altında Amağacı Çay Bahçesi |
+| Amgülü | Amgülü Çiçekçilik |
+| Amıvar | Amıvar Tekel |
+| Amısulu | Amısulu Parkı |
+| Ampınar | Ampınar Çeşmesi |
+| Sikkale | kıyıda eski kule, Sikkale |
+| Kangele | Kangele İskelesi |
+
+- Mahalleli bu adları gayet ciddi söyler; espriyi oyun açıklamaz. Var olan yerler silinmez; adresler, kayıtlar ve ortak Daramcık paketinin testleri bozulmaz.
+- Amhane'de herkes 18 yaşından büyük ve gönüllüdür; sahne ekran dışında kalır.
+- **Cinsel yolla bulaşan hastalık** bugünkü tek `ill` işaretinden çıkar: belsoğukluğu, klamidya, frengi, uçuk; kuluçka, belirtisiz gidebilme, tahlil, tedavi, eşe bulaşma, kondomun riski çok düşürmesi, uçuğun geri gelmesi. Kuralın hazır hâli
+  `src/games/daramcik-pack/daramcik-pack.mjs` içindeki STI tablosudur (TC SIM ile Boardworld'ün ortak paketi).
+- **[Öneri]** Çocukların oynadığı Değirmen Parkı'nın adı değişmez; Amısulu, kanal boyunda ayrı ve küçük bir parktır.
 
 ---
 
@@ -614,6 +710,9 @@ bedende kalan iz yoktur.
 - **Bahis:** kaybı kovalamak, gece üçte bilinmeyen lig, kendini yasaklatmak.
 - **Hukuk:** kullanmak için bulundurmanın yolu tedavi ve denetimdir; soruşturmadan önce tedavi isteyen ceza almaz.
 
+**Sahibinin eklediği satırlar [Karar] (24 Aralık 2026, akşam):** sabah niyeti; isteğin gün içindeki eğrisi; iç sesle gerçek zamanlı yüzleşme (ışık düellosunun bu oyuna uygun hâli); hastane nöbeti; "neden kaydım" özeti; eşyayı satarak dibe vurmak; polikliniğe
+başvuranın soruşturmadan korunması.
+
 **Sınır (değişmez):** doz, miktar, kullanma yöntemi ve nereden bulunacağı hiçbir metinde yazmaz; metin övmez, utandırmaz, özendirmez. Yetişkin olmayan
 kimse bu sahnelerde yoktur. Yardım satırları (112, 191, 115) yardım sayfasında ve bu yüzden biten hayatın sonunda durur.
 **Yeni dosyalar:** `world/habits.ts` (veri), `sim/habit.ts` (kural), `world/voice.ts` (iç sesin lafı), `ui/habit.ts`, `scripts/social-engine/habit.mjs`.
@@ -637,6 +736,11 @@ yalnız başına bırakandan belirgin biçimde sık başarır; metin taraması d
 - **Hayvan:** sokak kedilerinden biri eve gelir; mama, veteriner, yalnız kalınca mutsuzluk.
 - **Mahalle siyaseti:** muhtarlık seçimi 31 Mart 2019'da (yerel seçim günü). Aday olunur ya da aday desteklenir; söz verilir, sözün hesabı sorulur. Gerçek
   parti, gerçek siyasetçi ve gerçek slogan yoktur.
+
+**Sahibinin eklediği satırlar [Karar] (24 Aralık 2026, akşam)**
+- *GTA 6:* **sokakta söz:** selam ver, sataş, yatıştır; silah görünce kaçışan insanlar. **Taksi çağırma uygulaması** ve kiralık scooter (Daramcık içinde şimdiden). **Köpek:** sevmek, mama, sahiplenmek (kedinin yanında).
+- *TC SIM ve Boardworld:* **gönüllülük, mahalle meclisi, usulsüz ihale teklifi**; ev arkadaşıyla **masraf ve iş bölüşümü**, komşuyla **aidat ve gürültü kavgası**.
+- *Sanalika:* **hediye göndermek, oda yarışması, birlikte oynanan küçük oyunlar, mahalle görevi ve günlük ödül**.
 
 **Kanıt:** her biri `ties.test.ts`'te en az iki sistemi değiştirir; ün yolu tek başına en kârlı yol olmaz.
 
@@ -664,6 +768,11 @@ yalnız başına bırakandan belirgin biçimde sık başarır; metin taraması d
 - **Kaçamak** (TC SIM): hafta sonu ya da bir hafta; kiminle, neyle, ne kadara. Harita dışıdır, D3'teki kışla gibi yaşanır; W2 gelince gerçek yere döner.
 - **Sokakta kendiliğinden olanlar** (GTA 6): yankesiciyi kovalamak, kayıp çocuk, küçük kaza, kavgayı ayırmak, fenalaşan yaşlı. Kimse çağırmaz; görür, karışır ya
   da geçer, mahalle hatırlar.
+
+**Sahibinin eklediği satırlar [Karar] (24 Aralık 2026, akşam)**
+- *TC SIM ve Boardworld:* sinema, **tiyatro, stand-up, kütüphane**; **birine hediye seçmek**; **hobi dersi ve atölye**; **yurt içi ve yurt dışı tatil, pasaport ve vize**.
+- *The Sims:* **yemek becerisi ve tarif defteri; bozuk eşyayı kendin onarmak, çarpılmak; yangın çıkması** (E1-A ile bağlı); karakterin **kendi başına yaşaması, huyuna göre istekleri; ev içi süsün moral puanı**.
+- *Gece kulübü* Daramcık'taki **Sokhane**'dir (E1-C).
 
 **Kanıt:** hiçbiri yalnız menü değildir; "boş zaman" düzeni (D1) bunları kendi seçer.
 
@@ -703,6 +812,8 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
 ---
 
 ## W4–W8 Büyük dünya
+
+**Sahibinin eklediği satır [Karar] (24 Aralık 2026):** mini golf, yamaç paraşütü, ganimetli dalış (GTA 6) W4'te gelir.
 
 **Kural:** her yeni yer başka bir **hayat** sunar, başka renkte aynı sokağı değil. Mahalle adları kurgudur; açılmadan önce gerçek bir mahalle adı olmadığı
 denetlenir, gerekirse değişir.

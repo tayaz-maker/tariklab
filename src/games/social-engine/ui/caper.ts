@@ -4,6 +4,8 @@
 import type { Look, World } from "../core/types.ts";
 import { Pix, blend, dk, hex, lt, type Ink } from "../render/pix.ts";
 import { faceLook } from "../render/folk.ts";
+import { dayOf, minuteOf, todOf } from "../core/time.ts";
+import { isWinter } from "../core/season.ts";
 import { PH as H, PW as W, keep, stamp } from "./scene.ts";
 
 const FRAMES = 4;
@@ -207,5 +209,81 @@ export function tablePic(w: World): string {
     if (q.kit.includes("minibus")) g.r(100, 57, 20, 8, hex("#fff6ea")).r(102, 58, 5, 3, hex("#1c1244")).r(109, 58, 5, 3, hex("#1c1244")).e(104, 65, 2, 2, hex("#231c34")).e(116, 65, 2, 2, hex("#231c34"));
     if (q.style) g.l(88, 42, 88, 47, hex("#ffc93f")).l(88, 42, q.style === "sessiz" ? 72 : q.style === "kilik" ? 88 : 104, 40, hex("#ffc93f"));
     return g.canvas();
+  });
+}
+
+/** Koğuş 7: bunks on both sides, a barred window the day goes by behind, a kettle, and one mark on the wall for every morning. */
+export function wardPic(w: World): string {
+  const p = w.player,
+    s = p.kogus;
+  if (!s) return "";
+  const m = minuteOf(w),
+    tod = todOf(m),
+    dark = tod < 400 || tod >= 1170,
+    marks = Math.max(1, dayOf(m) - dayOf(s.m0) + 1),
+    cold = isWinter(m),
+    what = p.career.at?.what ?? "",
+    glass = what === "ziyaret",
+    n = w.npcs.find((q) => q.id === p.love.who && p.love.stage >= 3) ?? [...w.npcs].filter((q) => p.met[q.id]).sort((a, b) => (b.rel.player ?? 0) - (a.rel.player ?? 0))[0];
+  return keep(`kogus|${marks}|${dark}|${cold}|${glass ? n?.id : ""}|${w.seed}|${p.name}`, () => {
+    const cv = document.createElement("canvas");
+    cv.width = W * FRAMES;
+    cv.height = H;
+    const c = cv.getContext("2d")!;
+    for (let i = 0; i < FRAMES; i++) {
+      c.save();
+      c.translate(W * i, 0);
+      c.beginPath();
+      c.rect(0, 0, W, H);
+      c.clip();
+      const g = new Pix(W, H),
+        hop = (j: number): number => ((i + j) % 2 ? 1 : 0);
+      if (glass && n) {
+        // one pane, two receivers, and a hand on it from either side
+        g.r(0, 0, W, H, hex("#b8bcc8")).r(0, 46, W, H - 46, hex("#8a8f9e")).r(0, 45, W, 2, hex("#5a6078"));
+        g.r(86, 0, 4, H, hex("#6a7494")).r(82, 6, 12, 38, hex("#cfe6f2")).r(82, 6, 12, 1, hex("#ffffff")).l(84, 40, 92, 12, hex("#ffffff"));
+        for (const x of [30, 146]) g.r(x - 5, 8, 10, 12, hex("#e2e6f0")).r(x - 3, 10, 6, 1, hex("#8a8f9e")).r(x - 3, 13, 5, 1, hex("#8a8f9e"));
+        c.drawImage(g.canvas(), 0, 0);
+        stamp(c, p.look, 66, 66, { dir: 2, pose: "phone", step: hop(0) });
+        stamp(c, faceLook(n.id, n.look), 112, 66, { dir: 2, pose: "phone", step: hop(1), flip: true });
+        c.fillStyle = "#e8b890";
+        c.fillRect(80, 40, 3, 5);
+        c.fillRect(93, 40, 3, 5);
+        c.restore();
+        continue;
+      }
+      g.r(0, 0, W, H, hex("#c8ccd2")).r(0, 30, W, 22, hex("#7fa08c")).r(0, 30, W, 1, hex("#5f8070")).r(0, 52, W, H - 52, hex("#8a8680"));
+      for (let x = 0; x < W; x += 16) g.r(x, 52, 1, H - 52, hex("#7a7670"));
+      // the window
+      g.r(74, 6, 30, 18, hex("#5a6078")).r(76, 8, 26, 14, hex(dark ? "#1c1244" : cold ? "#c8d4e4" : "#7cc8f2"));
+      if (dark) g.e(96, 12, 2.5, 2.5, hex("#fff2c0")).p(82, 11, hex("#ffffff")).p(88, 17, hex("#ffffff"));
+      else g.r(79 + i * 2, 11, 8, 2, hex("#ffffff")).r(81 + i * 2, 10, 4, 1, hex("#ffffff"));
+      for (let x = 80; x < 102; x += 5) g.r(x, 8, 1, 14, hex("#4a5068"));
+      // bunks, two high, and whoever is asleep in them
+      for (const [x, k] of [[4, 0], [36, 1], [112, 2], [144, 3]] as const) {
+        for (const y of [20, 42]) {
+          const b = hex(["#8a5a5a", "#5a6a8a", "#7a7a4a", "#5a7a6a"][(k + (y > 30 ? 1 : 0)) % 4]);
+          g.r(x, y, 28, 5, b).r(x, y, 28, 1, lt(b, 1)).r(x, y + 5, 28, 2, hex("#4a5068")).r(x + 1, y - 2, 7, 3, hex("#fff6ea"));
+          if ((k + (y > 30 ? 1 : 0)) % 3 === 0) g.r(x + 8, y - 3 + (i % 4 === 1 ? 0 : 1), 17, 3, lt(b, 1)).e(x + 5, y - 2, 2.5, 2, hex("#d8a078"));
+        }
+        g.r(x, 12, 2, 46, hex("#4a5068")).r(x + 27, 12, 2, 46, hex("#4a5068"));
+      }
+      // a mark for every morning, in fives
+      for (let k = 0; k < Math.min(marks, 45); k++) {
+        const x = 70 + (k % 20) * 2 + Math.floor((k % 20) / 5),
+          y = 32 + Math.floor(k / 20) * 6;
+        if (k % 5 === 4) g.l(x - 8, y + 3, x - 1, y, hex("#fff6ea"));
+        else g.r(x, y, 1, 4, hex("#fff6ea"));
+      }
+      // the stove, the kettle, and what comes out of it
+      g.r(82, 54, 14, 9, hex("#3a3444")).r(83, 57, 12, 3, hex(i % 2 ? "#ff8a3a" : "#ffb04a")).r(84, 48, 10, 6, hex("#c8d0e4")).r(94, 50, 3, 1, hex("#c8d0e4")).r(87, 46, 4, 2, hex("#8a92a8"));
+      for (let k = 0; k < 3; k++) g.p(89 + ((i + k) % 2), 43 - k * 3, hex("#ffffff"));
+      if (dark) dim(g, "aksam");
+      c.drawImage(g.canvas(), 0, 0);
+      stamp(c, { skin: 1, hair: 6, style: 1, top: 9, bottom: 1, build: 0, extra: 2 }, 108, 67, { dir: 0, pose: "tea", step: hop(1) });
+      stamp(c, p.look, 72, 67, { dir: 2, pose: what === "gun" ? "idle" : "tea", step: hop(0) });
+      c.restore();
+    }
+    return cv;
   });
 }

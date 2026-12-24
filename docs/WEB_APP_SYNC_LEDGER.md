@@ -3162,6 +3162,15 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Proof:** `tests/caper.test.ts`, `tests/witness.test.ts`, `scripts/social-engine/caper.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
 
+## 2026-12-24 — SOCIAL ENGINE: days inside, and money that cannot be shown (package D7c)
+
+- **What:** a sentence is lived: Ward 7, an old man who keeps the turn of things, what the mornings are for, something every few days, a letter or none, a pane of glass; whoever the book speaks well of goes home up to a quarter sooner, and somebody or nobody waits at the gate. What a large job brings goes into a biscuit tin: a little a week into one's pocket, some through a shop's till, some changed at a price, and note for note to those who never ask. A pawnbroker, a lender, and a store under the bridge whose crates come on a Thursday night and have to be carried home.
+- **Where:** the page of whatever comes up; the time page ("Tahliyeye geç"); Defter › Cep › Karanlık işler (the tin, the store), Sahaf Pasajı (Münir), the back door at night (Sabri), the quay and a green door by the canal; two new paragraphs on the help page.
+- **Limits kept:** no violence is shown or taught in there; nothing tells how money is hidden from anybody real: it is slow, it costs a fifth to a quarter, and whoever hurries is visited. A debt eats one's name, never a person.
+- **Unchanged:** the look, the save version (11); a life without a crime goes as it did.
+- **Proof:** `tests/jail.test.ts`, `tests/shade.test.ts`, `scripts/social-engine/ward.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
+
 ## 2026-12-24 — Amhane: one house, five games
 
 - **What the owner asked for:** a visit to such a house and the illnesses one can bring home, realistic, under the name Amhane in every game, fitted to each.

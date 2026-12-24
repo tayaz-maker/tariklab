@@ -39,6 +39,7 @@ import { attend, callNow, stepAct, stepView, weddingCall } from "./wedding.ts";
 import { calmDay, dayAct, dayView, ownDay } from "./days.ts";
 import { isHoliday } from "../core/season.ts";
 import { caperAct, caperView } from "./caper.ts";
+import { wardAct, wardView } from "./jail.ts";
 
 export const emptyCareer = (): Career => ({ job: null, at: null, next: 0, seek: null, exp: {}, days: 0, first: 0, past: [], dole: null, pension: 0, f: {} });
 
@@ -363,6 +364,7 @@ export function momentView(w: World): View | null {
     at = c.at;
   if (!at) return null;
   if (at.k === "isbasi") return caperView(w);
+  if (at.k === "icerde") return wardView(w);
   if (at.k === "sinav") return examView(w);
   if (at.k === "asker") return serviceView(w);
   if (at.k === "dukkan") return shopView(w);
@@ -466,6 +468,7 @@ export function momentAct(w: World, id: string): string {
   const ok = !o.check || rnd2(w) < o.chance!;
   if (o.check) train(w, o.check[0], ok ? 6 : 3);
   const cast = o.check ? `🎲 ${ATTR_LABELS[o.check[0]][0]}: ${ok ? "tuttu" : "tutmadı"}. ` : "";
+  if (at.k === "icerde") return cast + wardAct(w, id, ok);
   if (at.k === "sinav") return cast + examAct(w, id, ok);
   if (at.k === "asker") return cast + serviceAct(w, id, ok);
   if (at.k === "dukkan") return cast + shopAct(w, id, ok);

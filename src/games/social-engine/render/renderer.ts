@@ -4,7 +4,7 @@
 import { calledBy } from "../core/name.ts";
 import { allHere } from "../core/late.ts";
 import { extrasAt, outAt } from "../world/fairs.ts";
-import { lantern, lanternInk, laidOut, strung } from "./feast.ts";
+import { lantern, lanternInk, laidOut, quayside, strung } from "./feast.ts";
 import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
 import type { Look, Npc, Wheels, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
@@ -598,7 +598,8 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     for (const d of DECOR) casts(thing(d.k, d.a ?? 0), X(d.x), Y(d.y));
     // what has been put out for the day, if it is one of those
     const day = allHere() ? outAt(m) : null,
-      laid = day?.mid || day?.tree ? laidOut(day) : [];
+      quay = day ? quayside(Object.values(w.player.golge?.depo?.kiyi ?? {}).reduce((s, v) => s + v, 0)) : [],
+      laid = day?.mid || day?.tree ? [...laidOut(day), ...quay] : quay;
     for (const q of laid) casts(q.th, X(q.x), Y(q.y));
     const foot = (id: string, x: number, y: number): void => {
       if (venueAt(x, y)) return;

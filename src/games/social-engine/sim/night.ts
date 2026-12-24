@@ -257,7 +257,7 @@ export function nightView(w: World, svc: string): View {
     return {
       title: "Sahaf Pasajı", sub: "Çarşı Sokağı No: 12.", lines: [],
       groups: [
-        { title: "Zemin kat", actions: [{ id: "go:sahaf", label: "Sahaf Nurettin · kitap, sırt çantası" }, { id: "go:kuyumcu", label: "Sarraf Agop · kuyumcu & döviz bürosu" }, { id: "go:ganyan", label: "Ganyan Bayii · at yarışı" }, { id: "go:tekel", label: "Tekel Bayii · içki, sigara" }] },
+        { title: "Zemin kat", actions: [{ id: "go:sahaf", label: "Sahaf Nurettin · kitap, sırt çantası" }, { id: "go:kuyumcu", label: "Sarraf Agop · kuyumcu & döviz bürosu" }, { id: "go:ganyan", label: "Ganyan Bayii · at yarışı" }, { id: "go:tekel", label: "Tekel Bayii · içki, sigara" }, { id: "go:rehin", label: "Emanetçi Münir · merdiven altı" }] },
         { title: "Birinci kat", actions: [{ id: "go:banka", label: "Daramcık Bankası · Çarşı Şubesi" }, { id: "go:av", label: "Avcı Kemal · av bayii, ruhsat işleri" }, { id: "go:avukat", label: "Av. Selim Bey · hukuk bürosu" }, { id: "go:emlak", label: "Emlakçı Nevzat · kiralık, satılık" }, { id: "go:ticaret", label: "Mali Müşavir Saadet Hanım · iş kurma" }] },
       ],
     };
@@ -270,7 +270,7 @@ export function nightView(w: World, svc: string): View {
         ? []
         : [
             { title: "Kıraathanenin arka odası", actions: [{ id: "go:kumar", label: "Masalar · rulet, blackjack, poker" }] },
-            { title: "Sokağın karanlık ucu", actions: [{ id: "go:torbaci", label: "Torbacı", off: dealerIn(m) ? undefined : "bu gece yok" }, { id: "go:silah", label: "Tezgâh altı · silah" }] },
+            { title: "Sokağın karanlık ucu", actions: [{ id: "go:torbaci", label: "Torbacı", off: dealerIn(m) ? undefined : "bu gece yok" }, { id: "go:silah", label: "Tezgâh altı · silah" }, { id: "go:tefeci", label: "Faizci Sabri · borç" }] },
             { title: "Gece", actions: [{ id: "go:gece", label: "Hayat kadınları · üç ayrı adres" }] },
           ],
     };
