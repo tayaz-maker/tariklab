@@ -159,7 +159,7 @@ export async function timeChecks(browser, base, out) {
   await page.waitForSelector('#panel [data-t="gec:kalan"]');
   await look("time: where it was left", "kalan");
   // stopped by hand, in the middle of it
-  await se(() => Object.assign(window.__se.world().player.routine, { quiet: ["selam", "mesaj", "para", "saglik"], invite: "git" }));
+  await se(() => Object.assign(window.__se.world().player.routine, { quiet: ["selam", "mesaj", "para", "saglik", "is", "aile"], invite: "git" }));
   await press("gec:ay");
   // something may come up, or the month be over, in the very moment the finger goes down; then one goes on and tries again
   for (let i = 0; i < 20 && report.stopMs === undefined; i++) {

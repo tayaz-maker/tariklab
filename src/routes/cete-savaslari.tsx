@@ -6,7 +6,10 @@ import { useBoya } from "@/components/game/sahne/renk";
 import { SehirKatmani } from "@/components/game/sahne/sehir-katmani";
 import { useGame } from "@/game/store";
 import type { TabId } from "@/game/types";
-import "@/components/game/cete.css";
+import { GAMES } from "@/lib/games";
+import { canonical, shareGame } from "@/lib/share";
+
+const GAME = GAMES.find((game) => game.slug === "cete-savaslari")!;
 
 const TABS: TabId[] = ["ben", "icraat", "tezgah", "emlak", "sokak", "hayat", "klinik"];
 
@@ -18,7 +21,8 @@ export const Route = createFileRoute("/cete-savaslari")({
     return {};
   },
   head: () => ({
-    meta: [{ title: "Çete Savaşları | TLab" }],
+    meta: [{ title: "Çete Savaşları | TLab" }, { name: "description", content: GAME.subtitle }, ...shareGame(GAME)],
+    links: [canonical("/cete-savaslari")],
   }),
   component: CetePage,
 });

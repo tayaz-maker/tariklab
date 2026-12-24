@@ -130,7 +130,7 @@ mevcut production kaynaklarının üzerine topluca kopyalamayın. Tarayıcı kay
 aynı origin'de tutun; tarayıcı depolamasını temizlemeyin. Bu arşiv özel kullanıcı
 verisi yedeği değildir ve hiçbir gerçek kullanıcı verisi toplanmadı.
 
-Yerel sonuçlar: `LEGACY_GAMES_B_VALIDATION_2026-10-22.json`. Tam test paketi
+Yerel sonuçlar (22 Ekim 2026). Tam test paketi
 2.381 JavaScript + 61 TypeScript testi geçti (0 hata/atlama). Arşiv açılıp
 1.450 dosyanın tamamı SHA-256 ile doğrulandı. Arşiv tarayıcısı 6 hücre /
 39 kayıt değeri, TC SIM 12 senaryo, HANEDANIAN 20 kontrol, Son Köy 6 hücre geçti.

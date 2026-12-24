@@ -1,0 +1,150 @@
+/* A door opens: from the shelf to the whole screen, then into the game (opening.tsx).
+   Only transform and opacity move, so it keeps running while the game behind it starts. */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  contain: strict;
+  cursor: progress;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.stage-say {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.stage-room,
+.stage-dark,
+.stage-wall {
+  position: absolute;
+  inset: 0;
+}
+.stage-room {
+  will-change: transform, opacity;
+}
+.stage-dark {
+  background: #080706;
+}
+.stage-photo {
+  position: absolute;
+  max-width: none;
+  will-change: transform;
+}
+.stage-wall {
+  background-color: #080706;
+  background-repeat: no-repeat;
+  visibility: hidden;
+}
+.stage-gap {
+  position: absolute;
+  visibility: hidden;
+}
+.stage[data-step="open"] :is(.stage-wall, .stage-gap) {
+  visibility: visible;
+}
+.stage[data-step="open"] :is(.stage-dark, .stage-photo) {
+  visibility: hidden;
+}
+.stage[data-step="open"] {
+  pointer-events: auto;
+}
+.stage-gap[style] {
+  clip-path: var(--gap-shape, none);
+}
+.stage:is([data-kind="slide"], [data-kind="shutter"]) .stage-gap {
+  overflow: hidden;
+}
+.stage-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 70% at 50% 58%, color-mix(in srgb, var(--gap-light) 45%, #fff) 0, var(--gap-light) 42%, color-mix(in srgb, var(--gap-light) 50%, #080706) 100%);
+}
+.stage[data-kind="eye"] .stage-light {
+  display: none;
+}
+.stage-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-repeat: no-repeat;
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+.stage-leaf:last-child {
+  transform-origin: 100% 50%;
+}
+.stage-leaf > span {
+  position: absolute;
+  inset: 0;
+  background: #080706;
+  opacity: 0;
+}
+.stage-iris {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+}
+.stage-pupil {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #030104;
+  transform: scale(0.315);
+  will-change: transform;
+}
+.stage-spill {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+.stage-spill::before {
+  content: "";
+  position: absolute;
+  width: 150vmax;
+  height: 150vmax;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gap-light) 30%, transparent) 0, transparent 56%);
+}
+.stage-edges {
+  position: absolute;
+  background:
+    linear-gradient(90deg, #080706 0, transparent 13%, transparent 87%, #080706 100%),
+    linear-gradient(180deg, #080706 0, transparent 13%, transparent 90%, #080706 100%);
+  outline: 2px solid #080706;
+  outline-offset: -1px;
+  animation: stage-edges 0.28s ease-out 0.42s both;
+}
+@keyframes stage-edges {
+  from {
+    opacity: 0;
+  }
+}
+/* A light breathes in the crack while the game takes its time. */
+.stage-room::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: max(7vh, env(safe-area-inset-bottom));
+  width: 120px;
+  height: 1px;
+  margin-left: -60px;
+  background: linear-gradient(90deg, transparent, var(--gap-light), transparent);
+  opacity: 0;
+  animation: stage-wait 1.6s ease-in-out 1.1s infinite;
+}
+.stage[data-step="open"] .stage-room::after {
+  display: none;
+}
+@keyframes stage-wait {
+  50% {
+    opacity: 1;
+    transform: scaleX(1.6);
+  }
+}

@@ -94,6 +94,27 @@ test("unrelated navigation retains the existing portal fallback and leaves cache
   assert.equal(entries.size, 2);
 });
 
+test("an address that was never opened starts from the empty shell; the written home page stays at its own address", async () => {
+  const entries = new Map([
+    ["https://example.test/", new Response("home, written out")],
+    ["https://example.test/cete-savaslari", new Response("empty shell")],
+  ]);
+  const c = worker(entries, async () => {
+    throw Error("offline");
+  });
+  for (const [path, text] of [
+    ["/", "home, written out"],
+    ["/oyna/racon", "empty shell"],
+    ["/cete-savaslari", "empty shell"],
+  ]) {
+    c.req = { url: `https://example.test${path}`, mode: "navigate" };
+    assert.equal(await (await vm.runInContext("networkFirst(req)", c)).text(), text, path);
+  }
+  // The shell has to be a page the server leaves empty, or another page would be drawn over its words.
+  const route = readFileSync(new URL("../src/routes/cete-savaslari.tsx", import.meta.url), "utf8");
+  assert.match(route, /ssr: false/);
+});
+
 test("failed cache writes do not replace a successful network response", async () => {
   const fresh = new Response("current online game");
   const context = vm.createContext({

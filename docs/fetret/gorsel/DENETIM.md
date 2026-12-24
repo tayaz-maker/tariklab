@@ -7,7 +7,7 @@ Yöntem:
 - **1. tur (batch 1-34).** Her görsele bir denetçi ajan baktı (800 px genel görünüm ve dört köşenin tam çözünürlüklü kırpımı). İşaretlenen her sorunu ikinci, şüpheci bir ajan özgün dosyada yeniden doğruladı; yalnız doğrulanan sorunlar karara girdi.
 - **2. tur (PARTİ 7 ve `ffc02ebc`, 14 dosya).** Her görsele iki ayrı denetçi tam çözünürlükte baktı: biri teknik (çerçeve, leke, harfe benzeyen işaret, yapay hata, ışık, göz çizgisi), biri dönem (çağ dışı mimari ve giysi: Çin, Gotik, Kuzey Avrupa). Her ikisi önceki sorunun gidip gitmediğini ayrıca yazdı. Denetçiler ayrıştığında kırpımlara ben baktım ve karar verdim (aşağıda).
 
-Tarihî doğruluk kuşkuları karara katılmadı, Fable'a soru olarak ayrıldı (aşağıda). Kararların makine okunur hâli: `denetim.json`. Kontak sayfaları: `kontak/` (rozetler `denetim.json`'dan).
+Tarihî doğruluk kuşkuları karara katılmadı, Fable'a soru olarak ayrıldı (aşağıda). Kararların makine okunur hâli ve kontak sayfaları git geçmişinde (`denetim.json`, `kontak/`).
 
 | Tür | Geçti (dönüştürüldü) | PARTİ 8 (gidecek) | Fable bekliyor | Kullanılmaz | Toplam |
 |---|---:|---:|---:|---:|---:|
@@ -57,7 +57,7 @@ Sayım betikle yapıldı (ham dalın son hâli `06a7785f`, `public/games/fetret/
 | Hamda olup dönüştürülmeyen | 3 | 15 | 2 | 8 | 21 | 49 |
 | Dönüştürülüp hamda olmayan (fazla) | 0 | 0 | 0 | — | — | 0 |
 
-- Dönüştürülmeyen 20 boyalı görselin her birinin nedeni aşağıdaki tabloda. `doku/` ve `simge/` bilerek dönüştürülmedi: oyun kendi çizdiğimiz açık lisanslı sancak ve dokuları kullanır (karşılaştırma: `kontak/sancaklar.png`, `kontak/doku-sus.png`, `secim.json`).
+- Dönüştürülmeyen 20 boyalı görselin her birinin nedeni aşağıdaki tabloda. `doku/` ve `simge/` bilerek dönüştürülmedi: oyun kendi çizdiğimiz açık lisanslı sancak ve dokuları kullanır (gerekçeler: `secim.json`).
 - Geçip dönüştürülmeyen: 0. Geçmeyip dönüştürülen: 0. Eksik boy: 0.
 - `gorsel-kaynak.json` 287 dosyayı sayar; her birinin `kaynakSha256` değeri ham dosyanın bugünkü hâliyle aynı (üzerine yazılmış eski bir hamdan üretilmiş dosya yok).
 - Fable'ın #385 eşleme tablosunda "#374'te yok" denen 9 ham dosya (`kisi.evrenos`, `kisi.ioannes7`, `kisi.suleyman.yasli`, `tip.alim.1`, `tip.hatun.2`, `tip.seyh.3`, `tip.sirp.2`, `tip.turkmen_beyi.1`, `tip.yeniceri.2`) yukarıdaki 9 dönüştürülmeyen portredir. Dokuzu da PARTİ 8'de; nedenleri "Dönüştürülmeyenler ve nedenleri" tablosunda. Grok dokuzunu `06a7785f`'te yeniledi: 6'sı geçti ve dönüştürüldü; `tip.alim.1`, `tip.sirp.2` ve `tip.yeniceri.2` sonraki partiye gidiyor ("PARTİ 8 portre denetimi").
@@ -200,7 +200,7 @@ Grok'a gitmeyen iki not:
 
 Kaynak: `assets/fetret-gorseller-2` dalı, commit `4497f982`, `public/games/fetret/varlik/ham2/`: 17 görsel (1792x1008) ve `DOKUM.json` (17 kayıt, hepsi `parti: 9`, Grok Imagine, 2026-12-04). Ham dal yalnız okundu; o dala commit atılmadı. PR #379 birleşmez (ham dosyalar yayına girmez).
 
-Yöntem: tek geçiş, ajan yok. Her görsele 900 px genel görünümde, dört köşenin ve şüpheli bölgelerin tam çözünürlüklü kırpımında bakıldı. Ölçüt öncekiyle aynı: yazı ve harfe benzeyen işaret, çerçeve, leke, çağ dışı mimari (Çin, Gotik, Kuzey Avrupa). Tarih kuşkusu karara katılmadı, Fable'a soru olarak ayrıldı. Kontak sayfası (kararlar rozetli): `kontak/parti9.jpg`.
+Yöntem: tek geçiş, ajan yok. Her görsele 900 px genel görünümde, dört köşenin ve şüpheli bölgelerin tam çözünürlüklü kırpımında bakıldı. Ölçüt öncekiyle aynı: yazı ve harfe benzeyen işaret, çerçeve, leke, çağ dışı mimari (Çin, Gotik, Kuzey Avrupa). Tarih kuşkusu karara katılmadı, Fable'a soru olarak ayrıldı.
 
 | Tür | Geçti (dönüştürüldü) | PARTİ 10 (gidecek) | Fable bekliyor | Toplam |
 |---|---:|---:|---:|---:|

@@ -27,11 +27,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Build exact pre-performance baseline
+      - name: Build the version this change starts from
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          git worktree add --detach "$RUNNER_TEMP/map-before" 53534e2f9526ad80ce296952c212fa44aaa0ada1
-          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/map-before/node_modules"
-          npm --prefix "$RUNNER_TEMP/map-before" run build
+          git worktree add --detach "$RUNNER_TEMP/map-before" "$BASE"
+          cd "$RUNNER_TEMP/map-before"
+          npm ci
+          npm run build
       - name: Chromium
         run: |
           browser_path="$(command -v google-chrome || command -v chromium || true)"

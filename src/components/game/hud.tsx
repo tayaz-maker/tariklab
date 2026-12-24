@@ -27,6 +27,7 @@ import {
 import { energyMax, lakap, staminaMax, xpToNext } from "@/game/formulas";
 import { useGame } from "@/game/store";
 import type { Player } from "@/game/types";
+import { useDil } from "@/components/game/dil";
 import { useLang } from "@/lib/i18n";
 
 const HOOD: Record<Player["neighborhood"], string> = {
@@ -48,7 +49,7 @@ export function Hud({
   /** The ledger's button, where the city is too low to hold it. */
   defter?: ReactNode;
 }) {
-  const { lang, t, phrase } = useLang();
+  const { lang, t, phrase } = useDil();
   const formatTRY = (value: number) => formatCeteMoney(value, lang);
   const pl = lang === "pl";
   const en = lang === "en";

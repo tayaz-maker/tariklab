@@ -34,7 +34,7 @@ test("server exit and over-deadline success cannot satisfy readiness", async () 
 test("built preview retains the exact Nitro Wrangler command and rejects another preset", () => {
   const metadata = { preset: "cloudflare-module", commands: { preview: "npx wrangler --cwd ./ dev" } };
   const args = builtPreviewArgs(metadata, 8087);
-  assert.deepEqual(args.slice(1, 6), ["npx", "wrangler", "--cwd", "./", "dev"]);
+  assert.deepEqual(args, ["wrangler", "--cwd", "./", "dev", "--port", "8087", "--host", "127.0.0.1"]);
   assert.ok(args.includes("8087"));
   assert.throws(() => builtPreviewArgs({ ...metadata, preset: "node-server" }, 8087), /unsupported/);
   assert.throws(() => builtPreviewArgs(metadata, "8087;echo"), /invalid/);
