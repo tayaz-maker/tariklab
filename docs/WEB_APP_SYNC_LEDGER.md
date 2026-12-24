@@ -2933,6 +2933,14 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** every game, its rules, saves, slots and addresses; the two AI routes; the archived games' copies and their proofs.
 - Native follow-up: no (the site only).
 
+## 2026-12-24 — The doors of the hall open on a phone too
+
+- **What:** on a phone held upright the hall at the top of the home page was only a picture. Its first three doors on each wall (FETRET, Çete Savaşları, TC SIM; Racon Manager, Apartman, SOCIAL ENGINE) now open when they are touched, each with its own opening, and light up under the finger. The doors further back stay thin strips; their games are on the shelf below, as before.
+- **How:** `src/components/portal/hall.ts` computes the places in both photographs from the two cameras of the studio; the wide places are the same to the last digit.
+- **Also:** `esbuild` and `acorn`, which the build and the language tools always used, are named in `package.json` (same versions as before).
+- **Proof:** `scripts/portal-kapilar.test.mjs`; six doors touched on a phone in Chromium and in Safari's engine.
+- Native follow-up: no (the site only).
+
 ## 2026-12-24 — SOCIAL ENGINE: a shop of one's own (package D4a)
 
 - **What:** three empty rooms on the map (under two of the blocks in Pazar Caddesi, and the old kiosk on the square) can be rented or bought and turned into one of eight shops: a kiosk, a grocer's, a café, a cook-shop, a stationer's, a repair shop, an internet café, a room for private lessons. One walks in, stands behind the counter and sees who comes. The customers are the neighbours who live there, with their own purses; what draws them is the shop's name, its prices, what is on the shelves, how it looks, how near it is and whether its owner is ever there. The wholesaler's lorry comes on Tuesdays and Fridays, bread and soup are made every morning, there is a book for those who pay later, a hand can be taken on (on the books or off them), and tax, inspectors and whoever holds the corner call in. A shop nobody opens is bust in sixty days; a hand left alone with it breaks even at best.
