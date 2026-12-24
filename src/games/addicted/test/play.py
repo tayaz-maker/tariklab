@@ -1,7 +1,7 @@
 import pathlib, os; KOK=pathlib.Path(__file__).resolve().parents[1]; os.chdir(KOK)
 import sys, random
 from playwright.sync_api import sync_playwright
-from ortak import sec
+from ortak import sec, telefon, telefon_kapat
 url = (KOK/'dist'/'index.html').as_uri()
 errs = []
 strategy = sys.argv[1] if len(sys.argv) > 1 else 'mix'
@@ -77,13 +77,17 @@ with sync_playwright() as p:
                 pg.click('#ov.on [data-a=sabahkul]' if rnd.random() < 0.3 else '#ov.on [data-a=gunbasla]'); continue
             btns.first.click(); continue
         # day phase (oyun dünyası)
-        reps = pg.locator('#phone .rep:not([disabled])')
-        if reps.count() and rnd.random() < 0.6:
-            pg.evaluate("document.getElementById('tel').classList.add('on')")
-            reps.nth(rnd.randrange(reps.count())).click(); pg.evaluate("document.getElementById('tel').classList.remove('on')"); continue
+        if pg.evaluate("document.querySelector('#phonebadge').textContent.trim()").isdigit() and rnd.random() < 0.6:
+            telefon(pg, 'mesaj'); reps = pg.locator('#phone .rep:not([disabled])')
+            if reps.count(): reps.nth(rnd.randrange(reps.count())).click(); pg.wait_for_timeout(60)
+            telefon_kapat(pg); continue
+        if rnd.random() < 0.12:  # telefondan bir iş: ara, sat, havale, kupon, kurye, yaz
+            telefon(pg, rnd.choice(['rehber', 'banka', 'ilan', 'bahis', 'is', 'saglik', 'akis', 'siparis'])); q = pg.locator('#phone .act:not([disabled]), #phone .go2:not([disabled])')
+            if q.count(): q.nth(rnd.randrange(q.count())).click(); pg.wait_for_timeout(120)
+            telefon_kapat(pg); continue
         if pg.locator('#bina.on .act').count() and pg.evaluate("document.querySelector('#bina .ben').textContent").split('/')[0].strip()[-1] != '0':
             acts = pg.locator('#bina.on .act'); acts.nth(rnd.randrange(acts.count())).click(); pg.wait_for_timeout(150); continue
-        en = pg.evaluate("document.querySelectorAll('#stats .pips i.on').length")
+        en = pg.evaluate("document.querySelectorAll('#saat .pips i.on').length")
         if en > 0 and rnd.random() < 0.85:
             if pg.locator('#bina.on').count(): pg.click('#bina.on [data-x=kapat]')
             yer = rnd.choice(['ev','is','sosyal','destek','park','riskli'])

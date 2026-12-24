@@ -10,6 +10,7 @@ import { fightAct, fightClose, fightMinute, fightMoves, mettle, moveChance, star
 import { KAHVE, tavlaOdds } from "../sim/leisure.ts";
 import { DRILL } from "../sim/selvili.ts";
 import { remark } from "../sim/player.ts";
+import { momentAct } from "../sim/career.ts";
 
 const START = { origin: "asker", traits: ["kavgaci", "sabirli"] };
 const fresh = (seed: number): World => createWorld(seed, "Ece", undefined, true, START);
@@ -139,6 +140,10 @@ test("a blade can end the life: the world stops, and the save says so", () => {
     w.player.stats.saglik = 14;
     startFight(w, { name: "Kapüşonlu biri", skill: 6, armed: 2 }, "soygun", false);
     slug(w);
+    // not in the line of a fight: there is a telephone first, and whoever does not reach for it (sim/fate.ts)
+    assert.equal(w.over, null);
+    fightClose(w);
+    if (w.player.career.at?.id === "bicak") momentAct(w, "2");
     if (w.over) died = w;
   }
   assert.ok(died, "against a knife, badly hurt and unable to fight, somebody dies");
@@ -256,7 +261,14 @@ test("in the first week the ambulance always comes in time; after it, not always
     const w = stopped(seed, 3);
     assert.equal(w.over, null);
     if (w.fight?.done === "yenildi") assert.equal(w.fight.hospital, true);
-    if (stopped(seed, 9).over) ends++;
+    assert.equal(w.fight?.can, undefined);
+    const later = stopped(seed, 9);
+    fightClose(later);
+    if (later.player.career.at?.id === "bicak") {
+      momentAct(later, "0");
+      if (later.over) ends++;
+      else assert.equal(later.player.held, "hastane");
+    }
   }
   assert.ok(ends > 0, "a week later the same street is as dangerous as it looks");
 });

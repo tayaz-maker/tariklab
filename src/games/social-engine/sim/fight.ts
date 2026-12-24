@@ -1,16 +1,20 @@
 import type { Fight, Npc, World } from "../core/types.ts";
-import { dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { rnd, rint } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { bump } from "./stats.ts";
 import { brawn, train } from "./rpg.ts";
 import { hold } from "./vice.ts";
+import { an } from "./fate.ts";
 import { burglarOver } from "./house.ts";
 import { crewFightOver } from "./crew.ts";
 import { rnd2, rint2 } from "../core/rng.ts";
 import { rumour } from "./gossip.ts";
 import { soil } from "./wear.ts";
 import { T, tileAt, venueAt } from "../world/map.ts";
+import { allHere } from "../core/late.ts";
+import { calinir } from "./saat.ts";
+import { kavgaLaf, tarzYaz, vazgecti, zirh } from "./ad.ts";
 
 // A fight, round by round. The player picks a move; the other side answers. The body is the
 // stake: health is what a blow takes, energy is what a blow costs. A fight can be won, lost,
@@ -45,7 +49,7 @@ export function startFight(w: World, foe: { id?: string; name: string; skill: nu
   p.mx = p.my = 0;
   w.convo = null;
   const hp = foe.hp ?? 34 + foe.skill * 9;
-  w.fight = { foe: foe.id ?? "", name: foe.name, hp, max: hp, skill: foe.skill, armed: foe.armed ?? 0, round: 0, log: [`${foe.name} karşında.${(foe.armed ?? 0) >= 2 ? " Elinde bıçak var." : foe.armed ? " Elinde sopa var." : ""}`], why, seen, guard: false, dazed: false, done: "", took: 0 };
+  w.fight = { foe: foe.id ?? "", name: foe.name, hp, max: hp, skill: foe.skill, armed: foe.armed ?? 0, round: 0, log: [`${foe.name} karşında.${(foe.armed ?? 0) >= 3 ? " Elinde tabanca var. Buna yumruk atılmaz." : (foe.armed ?? 0) >= 2 ? " Elinde bıçak var." : foe.armed ? " Elinde sopa var." : ""}`], why, seen, guard: false, dazed: false, done: "", took: 0 };
   const y = p.nizam?.yan;
   if (y && y.id !== foe.id) w.fight.with = [y.id];
 }
@@ -71,7 +75,7 @@ export function moveChance(w: World, move: Move): number | null {
   if (move === "vur") return clamp(0.6 + edge, 0.15, 0.92);
   if (move === "agir") return clamp(0.42 + edge, 0.1, 0.85);
   if (move === "kirli") return clamp(0.45 + (p.rpg.attr.sokak - f.skill) * 0.08, 0.1, 0.9);
-  if (move === "konus") return clamp(0.3 + (p.rpg.attr.karizma - 4) * 0.08 - (f.why === "soygun" ? 0.15 : 0) + (f.hp < f.max * 0.5 ? 0.2 : 0), 0.05, 0.85);
+  if (move === "konus") return clamp(0.3 + (p.rpg.attr.karizma - 4) * 0.08 - (f.why === "soygun" ? 0.15 : 0) + (f.hp < f.max * 0.5 ? 0.2 : 0) + (allHere() ? kavgaLaf(p) : 0), 0.05, 0.85);
   if (move === "kac") return clamp(0.5 + (p.rpg.attr.beden - f.skill) * 0.07 - tired, 0.1, 0.9);
   return null;
 }
@@ -150,12 +154,16 @@ export function fightAct(w: World, move: Move): boolean {
   if (foeActs && !f.dazed) {
     const hit = rnd(w) < clamp(0.5 + (f.skill - p.rpg.attr.beden) * 0.05 + (move === "agir" && !ok ? 0.2 : 0), 0.15, 0.9);
     if (hit) {
-      const dmg = Math.round((5 + f.skill * 1.5 + f.armed * 4 + rint(w, 0, 3)) * (f.guard ? 0.5 : 1));
+      const dmg = Math.round((5 + f.skill * 1.5 + f.armed * 4 + rint(w, 0, 3)) * (f.guard ? 0.5 : 1) * (allHere() ? zirh(p, f.armed) : 1));
       bump(p, "saglik", -dmg);
-      say(f.armed >= 2 ? `Bıçak ${f.guard ? "koluna sürtündü" : "yan tarafını buldu"}.` : f.guard ? "Darbeyi kolunla karşıladın." : "Sert bir yumruk yedin.");
+      say(f.armed >= 3 ? `Patladı. ${f.guard ? "Duvardan sıva döküldü, kolun yandı" : "Bacağın çöktü"}.` : f.armed >= 2 ? `Bıçak ${f.guard ? "koluna sürtündü" : "yan tarafını buldu"}.` : f.guard ? "Darbeyi kolunla karşıladın." : "Sert bir yumruk yedin.");
     } else say(`${f.name} ıskaladı.`);
   } else if (f.dazed && foeActs) say(`${f.name} toparlanmaya çalışıyor.`);
   if (foeActs) f.dazed = false;
+  if (f.armed >= 2 && p.stats.saglik <= 34 && !f.dendi) {
+    f.dendi = true;
+    say(f.armed >= 3 ? "Adamın eli titriyor; tetik titremez. Buradan çık." : "Bu beden bir bıçak darbesi daha kaldırmaz. Kaç, konuş, ver; ne varsa.");
+  }
   // down at twelve; against a blade, a blow that lands on somebody already badly hurt can be the last
   if (p.stats.saglik <= 12) return end(w, "yenildi");
   return true;
@@ -184,8 +192,9 @@ function end(w: World, how: string): true {
     bump(p, "moral", -8);
     const dead = f.armed >= 2 && p.stats.saglik <= 4 && !f.early;
     if (dead) {
-      w.over = `${dateText(m)} gecesi ${f.why === "soygun" ? "bir sokak soygununda" : "bir kavgada"} bıçaklanarak hayatını kaybetti.`;
-      f.log.push("Kaldırım soğuktu. Sonra o da kalmadı.");
+      // it is not over yet: there is still a telephone, and a window (sim/fate.ts)
+      f.can = f.armed >= 3 ? "silah" : "bicak";
+      f.log.push(f.armed >= 3 ? "Bir ses duydun, havai fişek sandın." : "Kaldırım soğuk. Elin karnında.");
       return true;
     }
     if (f.why === "soygun" || f.why === "cemo") {
@@ -193,7 +202,8 @@ function end(w: World, how: string): true {
       p.money = r2(p.money - lost);
       f.took = lost;
     }
-    f.log.push(f.took ? `Yere yığıldın. Cebinden ${tl(f.took)} eksilmiş.` : "Yere yığıldın.");
+    const wrist = f.took !== undefined && allHere() ? calinir(w) : "";
+    f.log.push(`${f.took ? `Yere yığıldın. Cebinden ${tl(f.took)} eksilmiş.` : "Yere yığıldın."}${wrist ? ` ${wrist}` : ""}`);
     feed(`${p.name} ${f.why === "soygun" ? "gece soyulmuş" : f.why === "hirsiz" ? "evine giren hırsızdan dayak yemiş" : "kavgada fena dayak yemiş"}; ambulans gelmiş.`);
     f.hospital = true;
   } else if (how === "kacti") {
@@ -213,6 +223,10 @@ function end(w: World, how: string): true {
   // over a corner nobody calls the police; but if one is standing there, that is another matter
   if (f.why === "kose" && f.seen) charge(w, "darp", 0.5, 9);
   if (f.weapon) charge(w, f.weapon >= 3 && !p.inv.ruhsatli ? "silah" : "darp", f.seen ? 0.85 : 0.5, 16);
+  if (allHere()) {
+    if (f.weapon) tarzYaz(w, "kanli", f.weapon >= 3 ? 3.2 : 2.2);
+    else if (how === "yendi" && f.why !== "soygun" && f.why !== "hirsiz") tarzYaz(w, "sert", 1);
+  }
   soil(p, 12);
   if (f.why === "hirsiz") f.log.push(burglarOver(w, how === "yendi" || how === "korkuttu"));
   if (f.why === "soygun" && how === "yendi") rumour(w, "cesur", "sen", `${p.name} gece yolunu kesen soyguncuyu yere sermiş.`, 4, ["cemal", "derya", "cemil", "ismet"]);
@@ -239,6 +253,7 @@ export function fightClose(w: World): void {
   const f = w.fight;
   if (!f || !f.done) return;
   w.fight = null;
+  if (f.can) return an(w, f.can);
   if (f.hospital && !w.over) {
     bump(w.player, "saglik", 14);
     hold(w, "hastane", 24 * 60);
@@ -258,6 +273,10 @@ export function fightMinute(w: World, m: number): void {
   if (p.law.racon >= 40 || (p.nizam?.unvan ?? 0) >= 2 || w.npcs.some((n) => (n.job?.route === "patrol" || n.job?.route === "devriye") && n.hidden === null && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 100)) return;
   if (rnd(w) >= 0.02) return;
   p.done.muggedDay = dayOf(m);
+  if (allHere() && vazgecti(w)) {
+    w.toast = { text: "Kapüşonlu biri önüne çıktı, yüzüne baktı, saatini kurdu, yoluna gitti.", tick: w.tick };
+    return;
+  }
   startFight(w, { name: "Kapüşonlu biri", skill: rint(w, 3, 5), armed: 2 }, "soygun", false);
   if (dayOf(m) < 7) w.fight!.early = true; // nobody's life ends before they have learned which streets are dark
   w.fight!.log.push("Dar sokakta biri önünü kesti. Elinde bir bıçak parlıyor: \"Cüzdan.\"");

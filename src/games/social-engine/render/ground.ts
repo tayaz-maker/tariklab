@@ -116,6 +116,15 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
       const k2 = lane === 0 ? K.rose[1] : (Math.floor((px + (lane % 2) * 10) / 20) + lane) % 2 ? K.plaza[1] : K.plaza[2];
       return v % 15 === 1 ? lt(k2, 0.5) : k2;
     }
+    // Amcıklı Yokuşu: setts and long steps, up from the quay to the street
+    if (cx >= 118 && cy < 24) {
+      const step = py % 10,
+        o = (px + (Math.floor(py / 5) % 2) * 3) % 7;
+      if (step === 9) return dk(K.plazaJ, 1);
+      if (step === 8) return dk(K.alleyJ, 0.6);
+      if (step === 0) return lt(K.quay[0], 1.4);
+      return py % 5 === 4 || o === 6 ? K.alleyJ : K.alley[Math.floor(hash(Math.floor((px + (Math.floor(py / 5) % 2) * 3) / 7), Math.floor(py / 5), 45) * 3)];
+    }
     const r = Math.floor(py / 7.5),
       wide = 20,
       o = (px + (r % 2) * 10) % wide,
@@ -137,6 +146,7 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
     const k = K.quay[Math.floor(hash(Math.floor((px + ((cy * 2 + r) % 2) * 12) / 24), cy * 2 + r, 12) * 3)];
     return j === 1 || j === 8 || o === 0 ? lt(k, 0.6) : k;
   }
+  if (t === T.PIER && cx > 48 && (px < 98 * CW + 3 || px >= 100 * CW - 3)) return px === 98 * CW || px === 100 * CW - 1 ? dk(K.plankJ) : K.cope;
   if (t === T.PIER) {
     if (cx === 23 && i < 3) return i === 0 ? dk(K.plankJ) : K.cope;
     if (cx === 26 && i > 16) return i === 19 ? dk(K.plankJ) : K.cope;
@@ -145,6 +155,15 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
     if ((px + r * 17) % 40 === 0) return K.plankJ;
     const k = K.plank[Math.floor(hash(Math.floor((px + r * 17) / 40), r, 13) * 3)];
     return py % 5 === 0 ? lt(k, 0.7) : k;
+  }
+  if (t === T.BRIDGE && cy >= 27) {
+    // stones laid in the sea, long ago and by somebody in a hurry
+    const r = Math.floor(py / 8),
+      o = (px + (r % 2) * 7) % 14;
+    if (px === 113 * CW || px === 115 * CW - 1) return dk(K.bridge[1], 2);
+    if (py % 8 === 7 || o === 13) return dk(K.bridge[1], 1.5);
+    const k = K.bridge[hash(Math.floor((px + (r % 2) * 7) / 14), r, 43) > 0.5 ? 0 : 1];
+    return py % 8 === 0 || o === 0 ? lt(k, 0.7) : hash(px, py, 44) > 0.96 ? hex("#6f9a6a") : k;
   }
   if (t === T.BRIDGE) {
     const top = cy < 20 ? 10 : 25,

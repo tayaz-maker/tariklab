@@ -15,7 +15,7 @@ export const MEVSIM_OLAY = [
       { id: "kasim", ad: ["Kasımın birinde", "On the first of November", "Pierwszego listopada"], etki: { guven: { r0: 6, r4: 3, r5: -6, r2: -3 } } },
       { id: "vana", ad: ["Yakalım, herkes vanasını açsın", "Light it, each opens their own valve", "Włączmy, każdy odkręca swój zawór"], etki: { kasa: -300, guven: { r3: 4, r4: 4, r5: -2 } } },
     ] },
-  { id: "asure", hafta: [5, 10], kim: ["r9"],
+  { id: "asure", hafta: [35, 38], kim: ["r9"],
     b: ["Fatma Teyze aşure kaynattı", "Fatma has made ashure", "Fatma ugotowała aşure"],
     g: ["Koca bir kazan. On altı kapı var. Fatma kâseleri sayarken soruyor: “Kime gitmesin?” Soru, tuzak.", "A huge pot, sixteen doors. Fatma counts the bowls and asks: “Who shouldn't get one?” The question is a trap.", "Wielki gar, szesnaścioro drzwi. Fatma liczy miski i pyta: „Kto ma nie dostać?” To pytanie to pułapka."],
     sec: [
@@ -67,7 +67,7 @@ export const MEVSIM_OLAY = [
     b: ["Bir buzdolabı, dört adam, bir asansör", "One fridge, four men, one lift", "Jedna lodówka, czterech ludzi, jedna winda"],
     g: ["Beşinci kata yeni biri taşınıyor. Hamallar “asansöre sığar” diyor. Elif metreyle ölçüyor: sığmaz.", "Someone is moving in on the fifth floor. The movers say “it'll fit in the lift”. Elif measures: it won't.", "Na piąte ktoś się wprowadza. Tragarze mówią „wejdzie do windy”. Elif mierzy: nie wejdzie."],
     sec: [
-      { id: "vinc", ad: ["Cepheden vinçle çıksın", "Hoist it up the façade", "Niech wjedzie dźwigiem"], etki: { kasa: -60, guven: { r3: 6, r8: 2 }, hepsi: 1 } },
+      { id: "vinc", ad: ["Cepheden vinçle çıksın", "Hoist it up the façade", "Niech wjedzie dźwigiem"], etki: { kasa: -300, guven: { r3: 6, r8: 2 }, hepsi: 1 } },
       { id: "sigar", ad: ["Zorlayın, sığar", "Push, it'll fit", "Pchajcie, wejdzie"], etki: { parca: { asansor: -9 }, guven: { r3: -6, r13: -4, r6: 3 } } },
       { id: "merdiven", ad: ["Merdivenden, herkes el atsın", "Up the stairs, everyone lends a hand", "Schodami, wszyscy pomagają"], etki: { hepsi: 2, parca: { temizlik: -3 }, guven: { r8: 5, r6: 4 } } },
     ] },
@@ -92,14 +92,14 @@ export const MEVSIM_OLAY = [
     g: ["Beş daire yazlıkta. Fatma “kapıda biri dolaşıyor” diyor. Işıkları kim yakıp söndürecek?", "Five flats are away for the summer. Fatma says “someone's been hanging around the door”. Who will switch the lights on and off?", "Pięć mieszkań na wakacjach. Fatma mówi „ktoś kręci się pod drzwiami”. Kto będzie zapalał i gasił światła?"],
     sec: [
       { id: "nobet", ad: ["Işık nöbeti: her gece başka daire", "A light rota: a different flat each night", "Dyżur świateł: co noc inne mieszkanie"], etki: { parca: { guvenlik: 5 }, guven: { r9: 5, r12: 3, r8: 2 } } },
-      { id: "bekci", ad: ["Ağustos boyu gece bekçisi", "A night watchman for August", "Nocny stróż na sierpień"], etki: { kasa: -520, parca: { guvenlik: 10 }, guven: { r9: 6 } } },
+      { id: "bekci", ad: ["Ağustosta sokakla ortak bekçi", "Share a watchman with the street in August", "W sierpniu stróż na spółkę z ulicą"], etki: { kasa: -1000, parca: { guvenlik: 10 }, guven: { r9: 6 } } },
       { id: "kim", ad: ["Bu binayı kim soysun", "Who would rob this building", "Kto by okradał ten budynek"], etki: { parca: { guvenlik: -7 }, guven: { r9: -7, r13: -2 } } },
     ] },
   { id: "klima-sigorta", hafta: [38, 47], hava: "sicak", kim: ["r4", "r10", "r3"],
     b: ["On altı klima, bir sigorta", "Sixteen air conditioners, one fuse", "Szesnaście klimatyzatorów, jeden bezpiecznik"],
     g: ["Saat üçte herkes aynı anda açtı, bina karardı. Cemal'in dolabında kırk kilo et var ve o et sabırsız.", "At three o'clock everyone switched on at once and the building went dark. Cemal has forty kilos of meat in the fridge and it is impatient.", "O trzeciej wszyscy włączyli naraz i budynek zgasł. Cemal ma w lodówce czterdzieści kilo mięsa, a mięso się niecierpliwi."],
     sec: [
-      { id: "guc", ad: ["Güç artışı başvurusu, yeni kablo", "Apply for more power, new cable", "Wniosek o większą moc, nowy kabel"], etki: { kasa: -900, parca: { elektrik: 12 }, guven: { r3: 5, r10: 5 } } },
+      { id: "guc", ad: ["Güç artışı başvurusu, yeni kablo", "Apply for more power, new cable", "Wniosek o większą moc, nowy kabel"], etki: { kasa: -2400, parca: { elektrik: 12 }, guven: { r3: 5, r10: 5 } } },
       { id: "sira", ad: ["Kat kat sırayla çalışsın", "Take turns, floor by floor", "Włączać na zmianę, piętrami"], etki: { parca: { elektrik: 3 }, guven: { r7: 4, r4: -5 } } },
       { id: "mangal", ad: ["Et bozulmadan mangalı yak", "Light the barbecue before the meat spoils", "Rozpal grilla, zanim mięso się zepsuje"], etki: { hepsi: 4, guven: { r10: 6, r1: -2 }, parca: { elektrik: -2, temizlik: -2 }, kasa: -40 } },
     ] },
@@ -116,7 +116,7 @@ export const MEVSIM_OLAY = [
     b: ["3,9", "3.9", "3,9"],
     g: ["Gece 04.12, on beş saniye. Avizeler hâlâ sallanıyor. Herkes pijamayla avluda, ilk kez aynı yerde ve aynı fikirde.", "4:12 a.m., fifteen seconds. The lamps are still swinging. Everyone is in the courtyard in pyjamas, for once in the same place and of the same mind.", "4:12 w nocy, piętnaście sekund. Żyrandole jeszcze się kołyszą. Wszyscy w piżamach na dziedzińcu, po raz pierwszy w jednym miejscu i jednego zdania."],
     sec: [
-      { id: "inceleme", ad: ["Binaya deprem incelemesi iste", "Request an earthquake survey", "Zamów ekspertyzę sejsmiczną"], etki: { kasa: -950, hepsi: 4, guven: { r3: 7, r13: 4 }, parca: { guvenlik: 4 } } },
+      { id: "inceleme", ad: ["Binaya deprem incelemesi iste", "Request an earthquake survey", "Zamów ekspertyzę sejsmiczną"], etki: { kasa: -2800, hepsi: 4, guven: { r3: 7, r13: 4 }, parca: { guvenlik: 4 } } },
       { id: "yoklama", ad: ["Yoklama al, çay yap, toplanma yerini göster", "Take a roll call, make tea, show the assembly point", "Sprawdź listę, zrób herbatę, wskaż miejsce zbiórki"], etki: { kasa: -20, hepsi: 4, guven: { r7: 3 } } },
       { id: "yatin", ad: ["“Geçti, yatın”", "“It's over, go to bed”", "„Już po wszystkim, spać”"], etki: { hepsi: -4, guven: { r3: -5, r5: -5 } } },
     ] },
@@ -130,7 +130,7 @@ export const MEVSIM_OLAY = [
     ] },
   { id: "kira-kagidi", hafta: [16, 48], kim: ["r5", "r4"], olasi: 0.35,
     b: ["Ayşe'nin kira kâğıdı", "Ayşe's rent letter", "List w sprawie czynszu Ayşe"],
-    g: ["Ev sahibi kirayı ikiye katlamak istiyor. Ayşe “taşınırsak kızın okulu değişir” diyor. Kemal “piyasa” diyor.", "Her landlord wants to double the rent. Ayşe says “if we move, my girl changes school”. Kemal says “it's the market”.", "Właściciel chce podwoić czynsz. Ayşe mówi „jak się wyprowadzimy, mała zmieni szkołę”. Kemal mówi „rynek”."],
+    g: ["Ev sahibi kirayı ikiye katlamak istiyor, yasal tavan yüzde 31. Ayşe “taşınırsak kızın okulu değişir” diyor. Kemal “piyasa” diyor.", "Her landlord wants to double the rent; the legal cap is 31 per cent. Ayşe says “if we move, my girl changes school”. Kemal says “it's the market”.", "Właściciel chce podwoić czynsz, a ustawowy limit to 31 procent. Ayşe mówi „jak się wyprowadzimy, mała zmieni szkołę”. Kemal mówi „rynek”."],
     sec: [
       { id: "dilekce", ad: ["Yasal sınırı göster, cevabı beraber yazın", "Show her the legal limit, write the reply together", "Pokaż jej ustawowy limit, napiszcie odpowiedź razem"], etki: { guven: { r5: 11, r3: 4, r12: 3, r4: -3 } } },
       { id: "ara", ad: ["Ev sahibini ara, orta yolu bul", "Call the landlord, find a middle way", "Zadzwoń do właściciela, znajdź złoty środek"], etki: { guven: { r5: 7, r4: 1 } } },
@@ -141,7 +141,7 @@ export const MEVSIM_OLAY = [
     g: ["Hakan depo istiyor. Selin “çamaşırhane olsun” diyor. Sevim “orada rahmetlinin düdüğü var” diyor.", "Hakan wants it for storage. Selin says “make it a laundry”. Sevim says “the old caretaker's whistle is still in there”.", "Hakan chce tam magazynu. Selin mówi „zróbmy pralnię”. Sevim mówi „tam jest jeszcze gwizdek dawnego dozorcy”."],
     sec: [
       { id: "kira", ad: ["Hakan'a depo diye kirala", "Rent it to Hakan as storage", "Wynajmij Hakanowi na magazyn"], etki: { kasa: 520, guven: { r1: -4, r12: -3, r4: 3 } } },
-      { id: "camasir", ad: ["Çamaşırhane ve oturma köşesi", "A laundry and a sitting corner", "Pralnia i kącik do siedzenia"], etki: { kasa: -560, hepsi: 3, guven: { r12: 6, r11: 6, r5: 4 }, parca: { temizlik: 5 } } },
+      { id: "camasir", ad: ["Çamaşırhane ve oturma köşesi", "A laundry and a sitting corner", "Pralnia i kącik do siedzenia"], etki: { kasa: -1900, hepsi: 3, guven: { r12: 6, r11: 6, r5: 4 }, parca: { temizlik: 5 } } },
       { id: "duduk", ad: ["Düdüğü çerçevelet, kapıyı kilitle", "Frame the whistle and lock the door", "Opraw gwizdek i zamknij drzwi"], etki: { guven: { r1: 8, r0: 5, r9: 3 }, kasa: -10 } },
     ] },
 ];

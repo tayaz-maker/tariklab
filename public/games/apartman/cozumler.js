@@ -12,16 +12,16 @@
  *  - egi: keys looked up in each resident's `egilim`
  */
 export const TUR = {
-  "durable-maintenance": { kod: "d", bedel: 2400, parca: 12, kapatir: true, egi: ["kalici"], simge: "alet" },
+  "durable-maintenance": { kod: "d", bedel: 2800, parca: 12, kapatir: true, egi: ["kalici"], simge: "alet" },
   "cheap-patch": { kod: "y", bedel: 750, parca: 5, kapatir: true, egi: ["yama"], simge: "bant" },
   service: { kod: "s", bedel: 650, parca: 6, kapatir: true, egi: ["sozlesme"], simge: "sozlesme" },
   shutdown: { kod: "k", bedel: 0, parca: 0, kapatir: false, egi: ["kapat"], simge: "kilit" },
-  rule: { kod: "r", bedel: 60, parca: 0, kapatir: true, egi: ["kural"], simge: "kural" },
+  rule: { kod: "r", bedel: 20, parca: 0, kapatir: true, egi: ["kural"], simge: "kural" },
   mediate: { kod: "m", bedel: 40, parca: 0, kapatir: true, egi: ["arabul"], simge: "cay" },
   fine: { kod: "c", bedel: 0, parca: 0, kapatir: true, egi: ["ceza"], simge: "ceza" },
   ban: { kod: "b", bedel: 0, parca: 0, kapatir: true, egi: ["yasak"], simge: "yasak" },
   free: { kod: "f", bedel: 0, parca: 0, kapatir: true, egi: ["serbest"], simge: "serbest" },
-  spend: { kod: "h", bedel: 1150, parca: 4, kapatir: true, egi: ["harca"], simge: "para" },
+  spend: { kod: "h", bedel: 1300, parca: 4, kapatir: true, egi: ["harca"], simge: "para" },
   installments: { kod: "t", bedel: 0, parca: 0, kapatir: true, egi: ["taksit"], simge: "taksit" },
   interest: { kod: "i", bedel: 0, parca: 0, kapatir: true, egi: ["faiz"], simge: "yuzde" },
   enforce: { kod: "e", bedel: 600, parca: 0, kapatir: true, egi: ["icra"], simge: "terazi" },
@@ -30,6 +30,30 @@ export const TUR = {
   "lower-dues": { kod: "a", bedel: 0, parca: 0, kapatir: false, egi: ["indirim"], simge: "asagi" },
 };
 export const KOD = Object.fromEntries(Object.entries(TUR).map(([id, t]) => [t.kod, id]));
+
+/**
+ * What an answer really costs, as a share of its kind's base price: tightening a hinge is not
+ * the price of a blue tarp, and neither is a façade. Lira of autumn 2026 (one unit is ten);
+ * the sources are in docs/apartman/README.md. A quick fix that costs next to nothing also
+ * does next to nothing (`yamaKazanci`). Whatever is not listed costs the base price.
+ */
+export const FIYAT_KAT = {
+  i1: { d: 0.9, y: 0.25 }, "asansor-ariza": { d: 1.2, y: 0 }, "asansor-ruhsat": { d: 0.8, y: 0.5 }, "asansor-masraf": { d: 0.9, y: 1 }, "asansor-yedek2": { d: 1.5, y: 1.4 }, tasinma: { y: 0.3 },
+  i4: { d: 0.5, y: 0.1, h: 1.4 }, "cati-akar": { d: 1.2, y: 0.25, h: 0.7 }, "cati-izolasyon": { d: 1.5, y: 1.8 }, "internet-kablo": { d: 0.7 }, "cati-gunes": { d: 4.2, y: 3.6 },
+  i5: { d: 1, y: 0.1, h: 0.9 }, "su-kazan": { d: 1.1, y: 0.7 }, "su-sayac": { d: 1.5 }, "su-kesinti": { d: 1.1, y: 0.85 }, "kuyu-su": { d: 1, y: 0 }, "klima-su": { h: 0.4 },
+  "elektrik-pano": { d: 1.3, y: 0.2 }, "elektrik-kablo": { d: 1.1, y: 0.1 }, jenerator: { d: 0.55, y: 0 },
+  "isitma-paylasim": { d: 0.35 }, "isitma-kazan": { d: 1.2, y: 0 }, "yakıt-avans": { h: 2 }, "isitma-vana": { d: 0.8, y: 0 },
+  "temizlik-kapici": { h: 0.4 }, "temizlik-cop": { d: 1, y: 0.05 },
+  "guvenlik-kapi": { d: 0.35, y: 0 }, "yangin-merdiven": { d: 0.7, y: 0.02 }, "guvenlik-kart": { d: 0.5, y: 0.02 }, "otopark-yer": { d: 0.4 }, "otopark-cizik": { d: 0.4, y: 0.05, h: 0.5 },
+  "terlik-gürültü": { h: 0.5 }, "komsu-borc": { h: 1 }, "bina-sigorta": { d: 1.3, y: 1 }, "yonetici-defter": { h: 1.3 },
+  hayvan: { h: 0.45 }, "kedi-besleme": { h: 0.15 }, "kedi-disi": { h: 0.6 }, kargo: { d: 0.4 }, "kargo-dolap": { h: 2.6, y: 0 }, "dukkan-baca": { h: 2 }, "cocuk-bahce": { h: 0.5 },
+  "cam-kirik": { d: 0.3, y: 0.02 }, "dis-cephe": { d: 2.4, y: 2.4 }, "su-kolon-mahkeme": { d: 1.4, y: 0.6, h: 2.6 }, "kamera-park": { d: 0.6, y: 0.15 }, "donusum-gundem": { h: 2.4 },
+  "sarj-kablosu": { d: 2, y: 0.3 }, siginak: { h: 0.7 }, "hali-silkme": { h: 0.35 }, ayakkabilik: { h: 2.6 }, "giris-bisiklet": { h: 0.5 }, "zil-kacan": { d: 1 }, "neon-tabela": { h: 0.5 },
+  "su-baskini-dukkan": { d: 1, y: 0.5, h: 2.2 }, guvercin: { d: 0.5, y: 0 }, "buz-merdiven": { d: 0.4, y: 0.08 },
+};
+export const fiyatKat = (issue, tur) => FIYAT_KAT[sablonAnahtar(issue)]?.[TUR[tur]?.kod] ?? 1;
+/** Points a repair adds: a kick, a prayer or a pair of pliers mends less than a tradesman does. */
+export const yamaKazanci = (issue, tur) => (tur === "cheap-patch" && fiyatKat(issue, tur) < 0.15 ? 2 : TUR[tur]?.parca || 0);
 
 /** One line under each answer: what it really does. */
 export const ETKI = {
@@ -44,7 +68,7 @@ export const ETKI = {
   free: ["Özgürlük kazanır, şikâyetçi kaybeder.", "Freedom wins, the complainer loses.", "Wygrywa wolność, przegrywa skarżący."],
   spend: ["Para sorunu çözer. Kasadan.", "Money solves it. The building's money.", "Pieniądze załatwiają sprawę. Te z kasy."],
   installments: ["Borç sekiz haftada kasaya döner.", "The debt comes back to the cash box over eight weeks.", "Dług wraca do kasy w osiem tygodni."],
-  interest: ["Sana güvenen borcun yarısını hemen öder. Yasal ve sevimsiz.", "Those who trust you pay half at once. Legal and unloved.", "Kto ci ufa, od razu płaci połowę. Legalne i nielubiane."],
+  interest: ["Kanuna göre ayda yüzde beş. Sana güvenen, borcun yarısını hemen öder.", "Five per cent a month, by law. Those who trust you pay half at once.", "Ustawowe pięć procent miesięcznie. Kto ci ufa, od razu płaci połowę."],
   enforce: ["Borcun çoğu gelir, komşuluk gider.", "Most of the debt comes in; neighbourliness goes out.", "Większość długu wraca, sąsiedztwo znika."],
   wait: ["Bedava. İki hafta sonra daha pahalı.", "Free. More expensive in two weeks.", "Za darmo. Za dwa tygodnie drożej."],
   "raise-dues": ["Her hafta kasaya daha çok girer.", "More money comes in every week.", "Co tydzień wpływa więcej."],
@@ -66,7 +90,7 @@ export const SABLON = {
   "asansor-yedek2": { konu: ["asansor"], magdur: ["r13"], c: [["d", "Halatların tamamını değiştir", "Replace all the cables", "Wymienić wszystkie liny"], ["y", "En yıpranmış halatı değiştir", "Replace only the worst cable", "Wymienić tylko najgorszą linę"], ["k", "Halat gelene kadar kabini kapat", "Shut the cabin until the cables arrive", "Zamknąć kabinę do przyjazdu lin"]] },
   tasinma: { konu: ["asansor"], c: [["h", "Paneli yenile, kapansın", "Replace the panel and be done", "Wymienić panel i po sprawie"], ["r", "Taşınana depozito kuralı", "Make movers leave a deposit", "Kaucja od przeprowadzających się"], ["y", "Çiziğin üstüne ayna as", "Hang a mirror over the scratch", "Powiesić lustro na rysie"]] },
   // ---- roof
-  i4: { konu: ["cati"], magdur: ["r13"], c: [["d", "Dereyi söküp yenile", "Rip out the gutter and replace it", "Wymienić całą rynnę"], ["y", "Kapıcı dalı çubukla açsın", "Have someone poke it clear with a stick", "Przepchnąć patykiem"], ["h", "Vinç çağır, bütün çatıyı temizlet", "Bring a lift and clean the whole roof", "Podnośnik i czyszczenie całego dachu"]] },
+  i4: { konu: ["cati"], magdur: ["r13"], c: [["d", "Dereyi söküp yenile", "Rip out the gutter and replace it", "Wymienić całą rynnę"], ["y", "Biri dalı çubukla açsın", "Have someone poke it clear with a stick", "Przepchnąć patykiem"], ["h", "Vinç çağır, bütün çatıyı temizlet", "Bring a lift and clean the whole roof", "Podnośnik i czyszczenie całego dachu"]] },
   "cati-akar": { konu: ["cati"], magdur: ["r13"], c: [["d", "Kiremidi kaldır, membran döşe", "Lift the tiles and lay a membrane", "Zdjąć dachówki, położyć membranę"], ["y", "Mavi branda, iki taş", "Blue tarp, two stones", "Niebieska plandeka i dwa kamienie"], ["h", "Rıza Bey'in tavanını da boyat", "Repaint Rıza's ceiling while at it", "Przy okazji pomalować sufit Rızy"]] },
   "cati-izolasyon": { konu: ["cati"], c: [["d", "Yalıtımı tam yaptır", "Do the insulation properly", "Zrobić porządną izolację"], ["y", "Yalnız rüzgâr alan tarafı yap", "Insulate only the windy side", "Ocieplić tylko stronę od wiatru"], ["s", "Yıllık çatı bakımına bağla", "Put the roof on a yearly plan", "Objąć dach stałą opieką"]] },
   "internet-kablo": { konu: ["cati"], magdur: ["r13"], sucu: ["r12"], c: [["d", "Merkezî çanak, tek hat", "One shared dish, one cable run", "Jedna antena, jeden przewód"], ["r", "Çatıya çıkan deftere yazılsın", "Everyone who goes up signs a book", "Kto wchodzi na dach, wpisuje się"], ["f", "Kiminki duruyorsa dursun", "Let them all stay", "Niech wszystkie zostaną"]] },
@@ -92,7 +116,7 @@ export const SABLON = {
   "temizlik-cop": { konu: ["temizlik"], c: [["d", "Çöp odasını fayansla, vantilatör tak", "Tile the bin room and fit a fan", "Wyłożyć śmietnik płytkami i dać wentylator"], ["r", "Çöp akşam sekizden sonra", "Rubbish only after 8 p.m.", "Śmieci dopiero po 20:00"], ["y", "Oda kokusu as", "Hang an air freshener", "Powiesić odświeżacz"]] },
   // ---- security
   "guvenlik-kamera": { konu: ["guvenlik", "guvenlik:kamera"], magdur: ["r9"], sucu: ["r12"], c: [["r", "Kaydı tutanakla iki kişi izlesin", "Two people view it, with minutes", "Nagranie ogląda dwoje, z protokołem"], ["f", "Kaydı salonda herkese aç", "Show the footage to everyone", "Pokazać nagranie wszystkim"], ["b", "Kimseye gösterme, süresi dolunca sil", "Show nobody, delete on schedule", "Nikomu nie pokazywać, usunąć w terminie"]] },
-  "guvenlik-kapi": { konu: ["guvenlik"], magdur: ["r12"], c: [["d", "Kilidi ve menteşeyi değiştir", "Replace the lock and the hinges", "Wymienić zamek i zawiasy"], ["y", "Tornavida ile bir sık", "Tighten it with a screwdriver", "Dokręcić śrubokrętem"], ["s", "Gece bekçisi tut", "Hire a night watchman", "Zatrudnić nocnego stróża"]] },
+  "guvenlik-kapi": { konu: ["guvenlik"], magdur: ["r12"], c: [["d", "Kilidi ve menteşeyi değiştir", "Replace the lock and the hinges", "Wymienić zamek i zawiasy"], ["y", "Tornavida ile bir sık", "Tighten it with a screwdriver", "Dokręcić śrubokrętem"], ["s", "Sokakla ortak gece bekçisi tut", "Share a night watchman with the street", "Nocny stróż na spółkę z ulicą"]] },
   "yangin-merdiven": { konu: ["guvenlik"], magdur: ["r13"], c: [["d", "Panik kollu kapı tak", "Fit a door with a panic bar", "Drzwi z dźwignią antypaniczną"], ["y", "Kilidi sök, ip bağla", "Take off the lock, tie it with string", "Zdjąć kłódkę, związać sznurkiem"], ["r", "Anahtar her katta camlı kutuda", "A key in a glass box on every floor", "Klucz w szklanej skrzynce na każdym piętrze"]] },
   "guvenlik-kart": { konu: ["guvenlik"], c: [["d", "Okuyucuyu yenile", "Replace the card reader", "Wymienić czytnik"], ["y", "Kapının altına takoz", "Wedge the door open", "Klin pod drzwi"], ["f", "Kartı kaldır, eski anahtar kalsın", "Drop the cards, keep the old keys", "Koniec z kartami, zostają klucze"]] },
   // ---- car park
@@ -124,7 +148,7 @@ export const SABLON = {
   "sigara-merdiven": { konu: ["ortak"], magdur: ["r7", "r3"], sucu: ["r6"], c: [["r", "Küllük terasa, merdiven temiz", "Ashtray on the terrace, clean stairs", "Popielniczka na tarasie, czysta klatka"], ["b", "Merdivende sigara yasak, tabela as", "No smoking on the stairs, with a sign", "Zakaz palenia na klatce, z tabliczką"], ["c", "Yakalanana ceza", "Fine whoever gets caught", "Kara dla przyłapanych"]] },
   "cam-kirik": { konu: ["hasar"], c: [["d", "Kırılmaz camla değiştir", "Replace it with safety glass", "Wymienić na szkło bezpieczne"], ["y", "Koli bandı, X şeklinde", "Parcel tape in an X", "Taśma pakowa na krzyż"], ["m", "Kim kırdı, çocukla konuş", "Find the child who did it and talk", "Znaleźć dziecko i porozmawiać"]] },
   "cam-balkon": { konu: ["ortak"], magdur: ["r8", "r11"], sucu: ["r0"], c: [["r", "Tek renk, tek model, izin var", "One colour, one model, allowed", "Jeden kolor, jeden model, zgoda"], ["f", "Herkes kendi balkonunun kralı", "Everyone is king of their balcony", "Każdy jest królem swojego balkonu"], ["b", "Cephe bozulmaz, cam balkon yok", "The façade stays; no glazing", "Fasada zostaje, bez zabudowy"]] },
-  "dis-cephe": { konu: ["cephe"], sucu: ["r4"], magdur: ["r0"], c: [["d", "Mantolama yaptır, renk eski kalsın", "Insulate the façade, keep the old colour", "Ocieplić fasadę, zachować kolor"], ["y", "Yalnız dökülen yerleri sıvat", "Plaster only the bits falling off", "Otynkować tylko to, co odpada"], ["m", "Hasan ile Kemal'i kahveye oturt", "Get Hasan and Kemal over a coffee", "Kawa dla Hasana i Kemala"]] },
+  "dis-cephe": { konu: ["cephe"], sucu: ["r4"], magdur: ["r0"], c: [["d", "Mantolamayı başlat, peşinat kasadan", "Start the insulation, down payment from the box", "Zacząć ocieplenie, zaliczka z kasy"], ["y", "Yalnız dökülen yerleri sıvat", "Plaster only the bits falling off", "Otynkować tylko to, co odpada"], ["m", "Hasan ile Kemal'i kahveye oturt", "Get Hasan and Kemal over a coffee", "Kawa dla Hasana i Kemala"]] },
   "yonetici-secim": { konu: ["secim"], sucu: ["r9", "r4"], c: [["r", "Hesapları herkese açık tut", "Open the books to everyone", "Otworzyć księgi dla wszystkich"], ["m", "Fatma Teyze'nin çayına git", "Go to Fatma's for tea", "Iść do Fatmy na herbatę"], ["f", "Konuşsunlar, sandık orada", "Let them talk; the ballot box is there", "Niech gadają, urna czeka"]] },
   // ---- issues the shared engine or the stories file themselves
   "su-kolon-mahkeme": { konu: ["su"], magdur: ["r2", "r3", "r5"], c: [["d", "Kolonu baştan aşağı yenile", "Renew the riser from top to bottom", "Wymienić pion od góry do dołu"], ["y", "Sızan eki değiştir", "Replace the leaking joint", "Wymienić cieknące złącze"], ["h", "Üç daireye hasar öde", "Compensate the three flats", "Zapłacić trzem mieszkaniom"]] },
@@ -156,10 +180,10 @@ const GENEL_FATURA = { konu: ["pahali"], c: GENEL.fatura };
 
 /** Yearly contracts: which systems can have one and what a week costs. */
 export const SOZLESME = {
-  asansor: { hafta: 70, ad: ["Asansör bakım sözleşmesi", "Lift maintenance contract", "Umowa serwisowa na windę"] },
+  asansor: { hafta: 105, ad: ["Asansör bakım sözleşmesi", "Lift maintenance contract", "Umowa serwisowa na windę"] },
   isitma: { hafta: 80, ad: ["Kazan bakım sözleşmesi", "Boiler service contract", "Umowa serwisowa na kocioł"] },
-  temizlik: { hafta: 110, ad: ["Temizlik şirketi", "Cleaning company", "Firma sprzątająca"] },
-  guvenlik: { hafta: 130, ad: ["Gece bekçisi", "Night watchman", "Nocny stróż"] },
+  temizlik: { hafta: 150, ad: ["Temizlik şirketi", "Cleaning company", "Firma sprzątająca"] },
+  guvenlik: { hafta: 250, ad: ["Ortak gece bekçisi", "Shared night watchman", "Wspólny nocny stróż"] },
   elektrik: { hafta: 60, ad: ["Elektrikçi anlaşması", "Electrician on call", "Elektryk na umowie"] },
   su: { hafta: 60, ad: ["Tesisat bakım anlaşması", "Plumbing contract", "Umowa hydrauliczna"] },
   cati: { hafta: 60, ad: ["Yıllık çatı bakımı", "Yearly roof care", "Roczna opieka nad dachem"] },

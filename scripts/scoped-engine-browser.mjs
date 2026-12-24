@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-export async function verifyScopedEngineLoads(browser,base,excluded=[]){
- // The current Son 100 Gun POV page has its own engine and never loads next-wave.
- const owners={'apartman':'apartman-','kayip-telefon':'kayip-','son-100-gun':null,'tc-sim-devlet':'devlet-','son-kasaba':null};
+export async function verifyScopedEngineLoads(browser,base){
+ // Apartman loads its own engine data; Son Köy shares only the page parts and loads none.
+ const owners={'apartman':'apartman-','son-kasaba':null};
  const results=[];
- for(const [game,owner] of Object.entries(owners).filter(([game])=>!excluded.includes(game))){
+ for(const [game,owner] of Object.entries(owners)){
   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
   try{
    const page=await context.newPage(),loaded=[],errors=[];

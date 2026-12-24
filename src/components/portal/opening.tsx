@@ -1,10 +1,10 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
 import { useLang } from "@/lib/i18n";
-import { DOORS, LEAVES, doorPhoto, doorStyle, leafStyle, type Door } from "./doors";
+import { BOOKS, BOOK_RATIO, bookFront, bookPhoto, gateOnFront, type Book } from "./books";
 import "./opening.css";
 
-/** The door of a game on its way from the shelf to the whole screen, and what is needed to open it. */
+/** A book on its way from the shelf to the hand, and what is needed to go into its picture. */
 type Opening = {
   id: number;
   slug: string;
@@ -12,7 +12,7 @@ type Opening = {
   href: string;
   /** Where the photograph stands on the page right now. */
   from: { left: number; top: number; width: number; height: number } | null;
-  /** The picture that is already on the page; the large one takes over when it is there. */
+  /** The picture that is already on the page; the one from the front takes over when it is there. */
   poster: string;
 };
 
@@ -30,26 +30,26 @@ function wantsCalm() {
   return matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(connection?.saveData);
 }
 
-/** Asks for the large photograph early, so that it is there when the door is wanted. */
-export function warmDoor(slug: string) {
-  if (DOORS[slug] && !wantsCalm()) new Image().src = doorPhoto(slug, 1440);
+/** Asks for the photograph from the front early, so that it is there when the book is wanted. */
+export function warmBook(slug: string) {
+  if (BOOKS[slug] && !wantsCalm()) new Image().src = bookFront(slug);
 }
 
 /** How long the lights of the home page take to go out; only then does the page change. */
 export const LIGHTS_OUT = 150;
 
 /**
- * Puts the door of a game over the page; it stays over both pages until the game can be seen.
+ * Takes the book of a game off the shelf; it stays over both pages until the game can be seen.
  * False: no stage for this one, the page may change at once.
  */
-export function openDoor(game: { slug: string; title: string; href: string }, photo?: HTMLImageElement | null) {
-  if (!DOORS[game.slug] || wantsCalm() || typeof document.body.animate !== "function") return false;
+export function openBook(game: { slug: string; title: string; href: string }, photo?: HTMLImageElement | null) {
+  if (!BOOKS[game.slug] || wantsCalm() || typeof document.body.animate !== "function") return false;
   const box = photo?.getBoundingClientRect();
   current = {
     id: ++count,
     ...game,
     from: box && box.width > 0 && box.bottom > 0 && box.top < innerHeight ? { left: box.left, top: box.top, width: box.width, height: box.height } : null,
-    poster: photo?.currentSrc || doorPhoto(game.slug, 640),
+    poster: photo?.currentSrc || bookPhoto(game.slug, 480),
   };
   tell();
   return true;
@@ -81,129 +81,102 @@ async function until(test: () => boolean, patience: number, alive: () => boolean
   while (alive() && !test() && performance.now() - start < patience) await pause(50);
 }
 
-/** Size and place of the photograph and of the opening in it, in pixels of the window. */
-function measure(door: Door) {
-  const w = innerWidth;
-  const h = innerHeight;
-  const wide = door.kind === "eye" ? 0.4 : door.width;
-  const side = Math.min(h * 1.12, (w * 0.86) / wide);
-  const middle = door.top + door.height / 2;
-  const spare = Math.max(0, side - h) / 2;
-  const shift = Math.max(-spare, Math.min(spare, (0.5 - middle) * side));
-  const left = (w - side) / 2;
-  const top = (h - side) / 2 + (side > h ? shift : 0);
-  return {
-    side,
-    left,
-    top,
-    gap: { left: left + door.left * side, top: top + door.top * side, width: door.width * side, height: door.height * side },
-  };
+/** Size and place of the book in the hand and of the gate in its picture, in pixels of the window. */
+function measure(book: Book) {
+  const height = Math.min(innerHeight * 0.94, (innerWidth * 1.02) / BOOK_RATIO);
+  const width = height * BOOK_RATIO;
+  const left = (innerWidth - width) / 2;
+  const top = (innerHeight - height) / 2;
+  const points = gateOnFront(book).map(([x, y]) => [left + x * width, top + y * height] as const);
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const gate = { left: Math.min(...xs), top: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+  return { left, top, width, height, points, gate };
 }
 
 type Place = ReturnType<typeof measure>;
 
-/** Everything but the opening: the wall as one sheet with a hole in it. */
-function sheetWithHole(door: Door, { gap }: Place) {
-  const { left, top, width, height } = gap;
-  const outline = door.outline ?? [[0, 0], [100, 0], [100, 100], [0, 100]];
-  const hole = outline.map(([x, y]) => `${(left + (x / 100) * width).toFixed(1)} ${(top + (y / 100) * height).toFixed(1)}`);
-  return `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z M${hole.join("L")}Z")`;
+/** The whole room but the gate: one sheet with a hole in it. */
+function sheetWithHole({ points }: Place) {
+  return `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z")`;
 }
 
+/** The gate's outline inside its own box. */
+function gateShape({ points, gate }: Place) {
+  return `polygon(${points.map(([x, y]) => `${(((x - gate.left) / gate.width) * 100).toFixed(2)}% ${(((y - gate.top) / gate.height) * 100).toFixed(2)}%`).join(", ")})`;
+}
+
+/** The lamp over the reader's table. */
+const LAMP = "radial-gradient(70vmax 60vmax at 50% 30%, #2a190d 0, #150c07 46%, #0b0705 78%)";
 const EASE = "cubic-bezier(0.3, 0, 0.15, 1)";
+/** The photographs share one camera; on the shelf the book is turned by this much about the edge of its board. */
+const TURN = 26;
+const EDGE = { shelf: 16.1, front: 8.1 };
 
-/** Each kind of door in its own manner. Returns how long to wait before one steps in. */
-function swing(kind: Door["kind"], leaves: HTMLElement[], pupil: HTMLElement | null) {
-  const go = (node: HTMLElement | undefined | null, frames: Keyframe[], duration: number, easing = EASE, delay = 0) =>
-    node?.animate(frames, { duration, easing, delay, fill: "both" });
-  const [a, b] = leaves;
-  if (kind === "swing" || kind === "single") {
-    const turn = kind === "single" ? -80 : 80;
-    go(a, [{ transform: "rotateY(0deg)" }, { transform: `rotateY(${turn}deg)` }], 1050, "cubic-bezier(0.45, 0, 0.2, 1)");
-    go(b, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(-80deg)" }], 1050, "cubic-bezier(0.45, 0, 0.2, 1)", 40);
-    for (const leaf of leaves) go(leaf.firstElementChild as HTMLElement, [{ opacity: 0 }, { opacity: 0.72 }], 900);
-    return 420;
-  }
-  if (kind === "unfold") {
-    go(a, [{ transform: "rotateY(0deg)", opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: "rotateY(-96deg)", opacity: 0 }], 1000, "cubic-bezier(0.5, 0, 0.2, 1)");
-    go(b, [{ transform: "rotateY(0deg)", opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: "rotateY(96deg)", opacity: 0 }], 1000, "cubic-bezier(0.5, 0, 0.2, 1)");
-    return 460;
-  }
-  if (kind === "slide") {
-    go(a, [{ transform: "translateX(0)" }, { transform: "translateX(-101%)" }], 980, "cubic-bezier(0.6, 0, 0.2, 1)");
-    go(b, [{ transform: "translateX(0)" }, { transform: "translateX(101%)" }], 980, "cubic-bezier(0.6, 0, 0.2, 1)");
-    return 460;
-  }
-  if (kind === "shutter") {
-    // it sticks for a moment before it runs
-    go(a, [{ transform: "translateY(0)" }, { transform: "translateY(-7%)", offset: 0.22 }, { transform: "translateY(-8%)", offset: 0.34 }, { transform: "translateY(-101%)" }], 1150, "cubic-bezier(0.5, 0, 0.3, 1)");
-    return 620;
-  }
-  if (kind === "draw") {
-    go(a, [{ transform: "scaleX(1)" }, { transform: "scaleX(0.13)" }], 1050, "cubic-bezier(0.4, 0, 0.1, 1)");
-    go(b, [{ transform: "scaleX(1)" }, { transform: "scaleX(0.13)" }], 1050, "cubic-bezier(0.4, 0, 0.1, 1)", 50);
-    return 440;
-  }
-  // the eye: the pupil widens until it is all there is
-  go(pupil, [{ transform: "scale(0.315)" }, { transform: "scale(0.27)", offset: 0.18 }, { transform: "scale(1.03)" }], 720, "cubic-bezier(0.5, 0, 0.25, 1)");
-  go(pupil?.parentElement, [{ opacity: 1 }, { opacity: 0 }], 300, "ease-in", 680);
-  return 620;
-}
-
-async function play(stage: HTMLElement, opening: Opening, door: Door, place: Place, alive: () => boolean) {
+async function play(stage: HTMLElement, opening: Opening, book: Book, place: Place, alive: () => boolean) {
   const part = <T extends HTMLElement>(name: string) => stage.querySelector<T>(`.stage-${name}`)!;
-  const picture = part<HTMLImageElement>("photo");
-  const large = new Image();
-  large.src = doorPhoto(opening.slug, 1440);
-  const largeReady = large.decode().then(
-    () => large.src,
-    () => opening.poster,
+  const front = new Image();
+  front.src = bookFront(opening.slug);
+  const frontReady = front.decode().then(
+    () => true,
+    () => false,
   );
-  const travelled: Array<Promise<unknown>> = [pause(520)];
   part("dark").animate([{ opacity: 0 }, { opacity: 1 }], { duration: LIGHTS_OUT - 10, easing: "ease-out", fill: "both" });
-  if (opening.from) {
-    const { left, top, width, height } = opening.from;
-    const size = height / place.side;
-    const x = left + width / 2 - (place.left + place.side / 2);
-    const y = top + height / 2 - (place.top + place.side / 2);
-    const crop = Math.max(0, (1 - width / height) / 2) * 100;
-    travelled.push(
-      picture.animate(
-        [
-          { transform: `translate(${x}px, ${y}px) scale(${size})`, clipPath: `inset(0 ${crop}% 0 ${crop}% round ${4 / size}px)` },
-          { transform: "none", clipPath: "inset(0 0% 0 0% round 0px)" },
-        ],
-        { duration: 620, easing: EASE, fill: "both" },
-      ).finished,
-    );
-  } else travelled.push(picture.animate([{ opacity: 0, transform: "scale(0.94)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: EASE, fill: "both" }).finished);
-  await Promise.all([...travelled, Promise.race([largeReady, pause(1800)]), until(() => gameStands(opening.href), 7000, alive)]).catch(() => {});
+  const hand = part("hand");
+  const { from } = opening;
+  const start = from
+    ? { transform: `translate(${from.left + from.width / 2 - (place.left + place.width / 2)}px, ${from.top + from.height / 2 - (place.top + place.height / 2)}px) scale(${from.height / place.height})`, opacity: 1 }
+    : { transform: "scale(0.9)", opacity: 0 };
+  hand.animate([start, { transform: "none", opacity: 1 }], { duration: 680, easing: EASE, fill: "both" });
+  const seen = await Promise.race([frontReady, pause(1800).then(() => false)]);
+  if (!alive()) return;
+  const turned = part("turned");
+  const face = part<HTMLImageElement>("face");
+  const edge = EDGE.shelf - EDGE.front;
+  if (seen) {
+    // The two photographs meet on the plane of the cover: first the one from the front takes over there, then the book
+    // turns to the reader, and the spine, which only the other one has, goes out of sight.
+    const timing = { duration: 600, delay: 110, easing: "cubic-bezier(0.45, 0, 0.2, 1)", fill: "both" } as const;
+    face.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 130, fill: "both" });
+    turned.animate([{ transform: "none", opacity: 1 }, { opacity: 0, offset: 0.6 }, { transform: `translateX(${-edge}%)`, opacity: 0 }], timing);
+    await face.animate([{ transform: `translateX(${edge}%) rotateY(${TURN}deg)` }, { transform: "none" }], timing).finished.catch(() => {});
+  }
+  if (!alive()) return;
+  if (seen) stage.dataset.step = "wait";
+  await Promise.all([pause(120), until(() => gameStands(opening.href), 7000, alive)]);
   if (!alive()) return;
   // two frames for the game to show what it has
   await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
-  const photo = await Promise.race([largeReady, pause(0).then(() => opening.poster)]);
-  for (const node of stage.querySelectorAll<HTMLElement>("[data-photo]")) node.style.backgroundImage = `url(${photo})`;
-  stage.dataset.step = "open";
-  const wait = swing(door.kind, [...stage.querySelectorAll<HTMLElement>(".stage-leaf")], stage.querySelector<HTMLElement>(".stage-pupil"));
-  part("light").animate([{ opacity: 1 }, { opacity: 0.9, offset: 0.3 }, { opacity: 0 }], { duration: 820, delay: 100, easing: "ease-in-out", fill: "both" });
-  part("spill").animate([{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: 1200, easing: "ease-out", fill: "both" });
-  const { gap } = place;
-  const closer = Math.max(innerWidth / gap.width, innerHeight / gap.height) * 1.04;
   const room = part("room");
-  room.style.transformOrigin = `${gap.left + gap.width / 2}px ${gap.top + gap.height / 2}px`;
+  if (!seen) {
+    await room.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: "ease-in", fill: "both" }).finished.catch(() => {});
+    return;
+  }
+  stage.dataset.step = "open";
+  const { gate } = place;
+  let wait = 260;
+  if (book.kind === "eye") {
+    // the pupil widens until it is all there is
+    part("pupil").animate([{ transform: "scale(0.52)" }, { transform: "scale(0.44)", offset: 0.2 }, { transform: "scale(1.04)" }], { duration: 760, easing: "cubic-bezier(0.5, 0, 0.25, 1)", fill: "both" });
+    part("iris").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, delay: 700, easing: "ease-in", fill: "both" });
+    wait = 620;
+  } else part("light").animate([{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], { duration: 760, easing: "ease-in-out", fill: "both" });
+  part("spill").animate([{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], { duration: 1100, easing: "ease-out", fill: "both" });
+  const closer = Math.max(innerWidth / gate.width, innerHeight / gate.height) * 1.5;
+  room.style.transformOrigin = `${gate.left + gate.width / 2}px ${gate.top + gate.height / 2}px`;
   await room
     .animate(
       [
         { transform: "none", opacity: 1 },
-        { opacity: 1, offset: 0.62 },
+        { opacity: 1, offset: 0.7 },
         { transform: `scale(${closer})`, opacity: 0 },
       ],
-      { duration: 900, delay: wait, easing: "cubic-bezier(0.55, 0, 0.35, 1)", fill: "both" },
+      { duration: 950, delay: wait, easing: "cubic-bezier(0.6, 0, 0.5, 1)", fill: "both" },
     )
     .finished.catch(() => {});
 }
 
-/** Mounted once, around all pages. Draws nothing until a door is opened. */
+/** Mounted once, around all pages. Draws nothing until a book is taken off the shelf. */
 export function OpeningStage() {
   const opening = useSyncExternalStore(
     subscribe,
@@ -217,9 +190,9 @@ function Stage({ opening }: { opening: Opening }) {
   const { t } = useLang();
   const ref = useRef<HTMLDivElement>(null);
   const place = useRef<Place | null>(null);
-  const door = DOORS[opening.slug];
-  place.current ??= measure(door);
-  const { side, left, top, gap } = place.current;
+  const book = BOOKS[opening.slug];
+  place.current ??= measure(book);
+  const { left, top, width, height, gate } = place.current;
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const arrived = useRef(false);
 
@@ -227,15 +200,15 @@ function Stage({ opening }: { opening: Opening }) {
     const stage = ref.current;
     if (!stage || !place.current) return;
     let alive = true;
-    void play(stage, opening, door, place.current, () => alive).then(() => {
+    void play(stage, opening, book, place.current, () => alive).then(() => {
       if (alive) close(opening.id);
     });
     return () => {
       alive = false;
     };
-  }, [opening, door]);
+  }, [opening, book]);
 
-  // Whoever turns round before the door is open is not kept.
+  // Whoever turns round before the book is open is not kept.
   useEffect(() => {
     if (pathname === opening.href) arrived.current = true;
     else if (arrived.current) close(opening.id);
@@ -252,36 +225,33 @@ function Stage({ opening }: { opening: Opening }) {
     return () => removeEventListener("keydown", onKey);
   }, [opening]);
 
-  const box = { left, top, width: side, height: side } satisfies CSSProperties;
-  const photo = opening.poster;
+  const photo = `url(${bookFront(opening.slug)})`;
+  const cut = { backgroundImage: photo, backgroundSize: `${width}px ${height}px` };
   return (
-    <div ref={ref} className="stage" data-kind={door.kind} style={doorStyle(door) as CSSProperties} onPointerDown={hurry}>
+    <div ref={ref} className="stage" data-kind={book.kind} style={{ "--light": book.light } as CSSProperties} onPointerDown={hurry}>
       <p className="stage-say" role="status">
         {t("portal.opening", `${opening.title} açılıyor`, { title: opening.title })}
       </p>
       <div className="stage-room">
-        <div className="stage-dark" />
-        <img className="stage-photo" src={photo} alt="" style={box} />
+        <div className="stage-dark" style={{ backgroundImage: LAMP }} />
+        <div className="stage-hand" style={{ left, top, width, height, perspective: height * 3.2 }}>
+          <img className="stage-turned" src={opening.poster} alt="" />
+          <img className="stage-face" src={bookFront(opening.slug)} alt="" />
+        </div>
         <div
           className="stage-wall"
-          data-photo=""
-          style={{ backgroundImage: `url(${photo})`, backgroundSize: `${side}px ${side}px`, backgroundPosition: `${left}px ${top}px`, clipPath: sheetWithHole(door, place.current) }}
+          style={{ backgroundImage: `${photo}, ${LAMP}`, backgroundSize: `${width}px ${height}px, auto`, backgroundPosition: `${left}px ${top}px, 0 0`, clipPath: sheetWithHole(place.current) }}
         />
-        <div className="stage-spill" style={{ left: gap.left + gap.width / 2, top: gap.top + gap.height / 2 }} />
-        <div className="stage-gap" style={{ left: gap.left, top: gap.top, width: gap.width, height: gap.height, perspective: gap.height * 1.7 }}>
-          <div className="stage-light" />
-          {LEAVES[door.kind].map(([x, width]) => (
-            <div key={x} className="stage-leaf" data-photo="" style={leafStyle(door, photo, x, width)}>
-              <span />
-            </div>
-          ))}
-          {door.kind === "eye" ? (
-            <div className="stage-iris" data-photo="" style={leafStyle(door, photo, 0, 1)}>
+        <div className="stage-spill" style={{ left: gate.left + gate.width / 2, top: gate.top + gate.height / 2 }} />
+        <div className="stage-gate" style={{ ...gate, clipPath: gateShape(place.current) }}>
+          {book.kind === "eye" ? (
+            <div className="stage-iris" style={{ ...cut, backgroundPosition: `${left - gate.left}px ${top - gate.top}px` }}>
               <div className="stage-pupil" />
             </div>
-          ) : null}
+          ) : (
+            <div className="stage-light" />
+          )}
         </div>
-        <div className="stage-edges" style={box} />
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import { minuteOf, todOf } from "../core/time.ts";
 import { faceLook } from "../render/folk.ts";
 import { Pix, blend, hex } from "../render/pix.ts";
 import { momentView } from "../sim/career.ts";
+import { egri, egriSoz } from "../sim/sabah.ts";
 import { PH as H, PW as W, stamp } from "./scene.ts";
 import { film, landing, ring } from "./nizam.ts";
 
@@ -216,6 +217,100 @@ function lamp(w: World, look: Look): string {
     stamp(c, { ...look, build: 2, top: 1, hair: 3, extra: 1 }, 132, 64, { dir: 2, pose: "guard", step: hop(0), flip: true });
   });
 }
+/** Twenty past one, and a telephone that has lit up on the table: nobody sits in the other chair. */
+function called(w: World): string {
+  const p = w.player;
+  return film(`ara|${p.name}|${Object.values(p.look).join()}`, (g, c, i, _hop, put) => {
+    kitchen(g, i, "gece", 80);
+    const lit = i !== 3;
+    dim(g, "#170d3e", 0.68, (x, y) => (lit && y > 30 && Math.abs(x - 90) < 9 + (y - 30) * 0.7 && (x + y + i) % 3 > 0) || (x > 70 && x < 108 && y > 8 && y < 26));
+    put();
+    stamp(c, p.look, 48, 67, { dir: 2, pose: i < 2 ? "sit" : "phone", step: 0 });
+    const t = new Pix(W, H);
+    t.e(88, 62, 28, 5, hex("#2e2440")).r(60, 50, 56, 5, hex("#6a4a5a")).r(60, 50, 56, 1, hex(lit ? "#a48ac0" : "#7a5a6a")).r(64, 55, 3, 13, hex("#4a3444")).r(109, 55, 3, 13, hex("#4a3444"));
+    t.r(86 + (i % 2), 47, 9, 3, hex("#1c1430")).r(87 + (i % 2), 47, 7, 1, hex(lit ? "#dff6ff" : "#2a2444"));
+    if (lit) for (let k = 0; k < 3; k++) t.p(84 - k * 3, 44 - k - (i % 2), hex("#9adcff")).p(97 + k * 3, 44 - k - (i % 2), hex("#9adcff"));
+    c.drawImage(t.canvas(), 0, 0);
+  });
+}
+/** The casualty department between two and six: four chairs of which three are broken, a machine that keeps the money, a door, and in the end a bed. */
+function vigil(w: World, what: string, look: Look, name: string): string {
+  const p = w.player;
+  return film(`nobet|${what}|${name}|${p.name}|${Object.values(p.look).join()}`, (g, c, i, hop, put) => {
+    if (what === "sabah") {
+      g.r(0, 0, W, H, hex("#d8e0dc")).r(0, 46, W, H - 46, hex("#9aa8b0")).r(0, 45, W, 1, hex("#8090a0"));
+      // six in the morning, and a lorry that goes backwards
+      g.r(104, 6, 50, 26, hex("#ffffff")).r(106, 8, 46, 14, hex("#ffc78a")).r(106, 18, 46, 6, hex("#ff9a7a")).r(106, 22, 46, 8, hex("#5a4a7a")).r(128, 8, 2, 22, hex("#ffffff"));
+      g.r(108 + i, 20, 14, 7, hex("#3f8a5a")).r(122 + i, 22, 5, 5, hex("#dfe8ee")).p(108 + i, 21, hex(i % 2 ? "#ffd23f" : "#8a5a2a")).p(111 + i, 27, hex("#1c1430")).p(124 + i, 27, hex("#1c1430"));
+      for (let y = 30; y < H; y++) for (let x = 92 - (y - 30); x < 142 - (y - 30) * 0.4; x++) if (x >= 0 && (x + y) % 2) g.p(x, y, blend(g.at(x, y), hex("#ffe6a0"), 0.4));
+      // the bed, whoever lies in it, and what hangs beside it
+      g.r(20, 47, 66, 9, hex("#ffffff")).r(20, 54, 66, 4, hex("#9ab4c4")).r(18, 36, 3, 30, hex("#8a92a8")).r(86, 44, 3, 22, hex("#8a92a8")).r(22, 41, 17, 7, hex("#e8f0ff"));
+      const skin = hex(["#f6d2b0", "#e2b088", "#b98058", "#80543a"][look.skin] ?? "#e2b088"),
+        hair = hex(["#2a1a1c", "#5a3422", "#8a5a30", "#c89040", "#b0b0b8", "#7a2a22", "#3a3a4a"][look.hair] ?? "#2a1a1c");
+      g.e(31, 41, 4.5, 4, skin).r(27, 37, 9, 2, hair).r(27, 38, 2, 4, hair).r(33, 41, 2, 1, hex(i === 2 ? "#1c1430" : "#8a5a4a"));
+      g.r(38, 44, 46, 5, hex("#7ab0c8")).r(38, 44, 46, 1, hex("#a8d0e0")).r(46, 43, 12, 2, skin);
+      g.r(14, 10, 1, 40, hex("#8a92a8")).r(10, 10, 9, 1, hex("#8a92a8")).r(9, 12, 5, 9, hex("#e8f6ff")).r(9, 16 + (i > 1 ? 1 : 0), 5, 5, hex("#9adcf0")).p(11, 23 + i * 3, hex("#9adcff"));
+      put();
+      stamp(c, p.look, 70, 69, { dir: 2, pose: "sit", step: 0, flip: true });
+      return;
+    }
+    g.r(0, 0, W, H, hex("#cdd8de")).r(0, 28, W, 19, hex("#8fb0bc")).r(0, 28, W, 1, hex("#6f8fa0")).r(0, 47, W, H - 47, hex("#aab4c0"));
+    for (let x = 0; x < W; x += 16) for (let y = 47; y < H; y += 8) if ((x / 16 + (y - 47) / 8) % 2) g.r(x, y, 16, 8, hex("#9aa6b4"));
+    for (const x of [20, 76, 132]) g.r(x, 2, 26, 3, hex(x === 76 && i === 3 ? "#8a94a4" : "#ffffff")).r(x, 5, 26, 1, hex("#b8c4d0"));
+    // "Sessiz olunuz", and what somebody has written under it
+    g.r(58, 11, 26, 11, hex("#ffffff")).r(61, 14, 20, 1, hex("#3a7fb8")).r(64, 16, 14, 1, hex("#3a7fb8")).r(66, 19, 9, 1, hex("#9a9aa8"));
+    // the four of them
+    for (let k = 0; k < 4; k++) {
+      const x = 12 + k * 17,
+        gone = k < 3;
+      g.r(x, 41 + (gone ? k % 2 : 0), 13, 8, hex(gone ? "#c07a5a" : "#d88a5a")).r(x, 51 + (k === 1 ? 2 : 0), 13, 3, hex(gone ? "#a8644a" : "#c07a4a")).r(x + 1, 54, 2, k === 0 ? 5 : 9, hex("#7a8290")).r(x + 10, 54, 2, k === 2 ? 4 : 9, hex("#7a8290"));
+      if (gone) g.r(x + 3, 44, 7, 4, hex("#ffffff")).r(x + 4, 45, 5, 1, hex("#c0344a"));
+    }
+    if (what === "otomat") {
+      g.r(116, 12, 34, 50, hex("#3a2a7a")).r(118, 14, 22, 34, hex("#1c1430")).r(142, 18, 6, 9, hex(i % 2 ? "#7cf0c8" : "#4ac8a0")).r(142, 30, 6, 3, hex("#ffd23f")).r(118, 51, 22, 7, hex("#120a34"));
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) g.r(120 + x * 5, 16 + y * 8, 3, 5, hex(["#c04a20", "#ffd23f", "#e8a040", "#7ab0c8"][(x + y) % 4]));
+    } else g.r(118, 6, 40, 42, hex("#7a8c9c")).r(120, 8, 17, 40, hex(what === "doktor" ? "#fff2c8" : "#5e7a8c")).r(139, 8, 17, 40, hex("#5e7a8c")).r(124, 14, 9, 7, hex("#dfe8ee")).r(143, 14, 9, 7, hex("#dfe8ee")).r(120, 2, 36, 4, hex("#c0344a"));
+    dim(g, "#120a34", 0.3, (x, y) => (y > 5 && Math.abs(x - 33) < 15 + y * 0.5) || (y > 5 && Math.abs(x - 145) < 14 + y * 0.6));
+    put();
+    // the father, asleep where he sits, with a pair of slippers
+    stamp(c, { skin: 1, hair: 4, style: 1, top: 6, bottom: 1, build: 2, extra: 0 }, 69, 62, { dir: 0, pose: "sit", step: 0 });
+    c.fillStyle = "#8a5a3a";
+    c.fillRect(66, 55, 7, 2);
+    if (i > 1) {
+      c.fillStyle = "#ffffff";
+      c.fillRect(76, 34 - i, 2, 1);
+      c.fillRect(79, 31 - i, 3, 1);
+    }
+    if (what === "doktor") {
+      stamp(c, { skin: 2, hair: 0, style: 2, top: 9, bottom: 0, build: 1, extra: 1 }, 130, 62, { dir: 2, pose: i === 2 ? "talk" : "idle", step: 0, flip: true });
+      stamp(c, p.look, 104, 66, { dir: 2, pose: "idle", step: hop(0) });
+    } else if (what === "otomat") stamp(c, p.look, 106, 68, { dir: 2, pose: i === 2 ? "punch" : "idle", step: 0 });
+    else stamp(c, p.look, 91, 68, { dir: 0, pose: "sit", step: 0 });
+  });
+}
+/** What is left of a room: the places of things, paler than the rest. */
+function bare(w: World): string {
+  const p = w.player;
+  return film(`dip|${p.name}|${Object.values(p.look).join()}`, (g, c, i, _hop, put) => {
+    g.r(0, 0, W, 46, hex("#c8a878")).r(0, 46, W, H - 46, hex("#94704c")).r(0, 45, W, 1, hex("#7a5a3a"));
+    for (let x = 0; x < W; x += 12) g.r(x, 0, 1, 45, hex("#bd9c6c"));
+    for (let y = 50; y < H; y += 6) g.r(0, y, W, 1, hex("#84623f"));
+    // where the television was, where two pictures were; the nails are still there
+    g.r(66, 12, 40, 22, hex("#dfc698")).r(66, 12, 40, 1, hex("#a88a5a")).r(24, 10, 14, 16, hex("#dcc292")).p(31, 8, hex("#4a3a3a")).r(44, 14, 10, 10, hex("#dcc292")).p(49, 12, hex("#4a3a3a"));
+    g.r(84, 36, 4, 4, hex("#fff2d0")).r(85, 37, 1, 1, hex("#4a3a3a")).r(87, 37, 1, 1, hex("#4a3a3a"));
+    // where the carpet was
+    for (let y = 0; y < 14; y++) g.r(48 - y, 53 + y, 74 + y * 2, 1, hex(y % 3 ? "#b08a5e" : "#a8835a"));
+    // the window without its curtain: a rail, two rings, and all of the morning
+    g.r(124, 3, 46, 1, hex("#5a3422")).r(130, 4, 2, 2, hex("#ffd23f")).r(163, 4, 2, 2, hex("#ffd23f")).r(128, 7, 38, 30, hex("#fff6ea")).r(130, 9, 34, 26, hex("#ffd9a0")).r(146, 9, 2, 26, hex("#fff6ea"));
+    g.e(139, 20 - i * 0.4, 5, 5, hex("#fff6c8"));
+    for (let y = 37; y < H; y++) for (let x = 118 - (y - 37) * 2; x < 160 - (y - 37); x++) if (x >= 0 && x < W && (x + y) % 2) g.p(x, y, blend(g.at(x, y), hex("#fff2b0"), 0.45));
+    for (let k = 0; k < 7; k++) g.p(110 + ((k * 13 + i * 3) % 46), 38 + ((k * 7 + i) % 22), hex("#fff6e0"));
+    // three envelopes on a crate
+    g.r(24, 50, 22, 12, hex("#a0683c")).r(24, 50, 22, 1, hex("#c08a58")).r(24, 55, 22, 1, hex("#7a4a2c")).r(27, 46, 8, 5, hex("#ffffff")).r(33, 47, 8, 4, hex("#ffe6e0")).r(30, 45, 8, 5, hex("#fff6ea")).p(33, 47, hex("#c0344a"));
+    put();
+    stamp(c, p.look, 88, 66, { dir: i === 3 ? 0 : 1, pose: "idle", step: 0 });
+  });
+}
 /** The picture that goes with what has come up, if there is one. */
 export function habitPic(w: World): string {
   const at = w.player.career.at,
@@ -235,6 +330,21 @@ export function habitPic(w: World): string {
   if (k === "poli") return at.what === "sabah" ? morning(w) : corridor(w, at.what === "oda", look);
   if (k === "yatis") return ward(w, at.what === "uc" ? "gece" : at.what === "bahce" || at.what === "ziyaret" ? "bahce" : "oda", look, v.who.name);
   if (k === "borc") return lamp(w, look);
+  if (k === "dip") return bare(w);
+  if (k === "nobet") {
+    const q = w.npcs.find((x) => x.id === a);
+    return at.what === "ara" ? called(w) : vigil(w, at.what!, q ? faceLook(q.id, q.look) : look, a);
+  }
   if (k === "komsu" && ["kravat", "korner", "kat", "ocak", "iyi", "kotu"].includes(at.what ?? "") && a !== "arif") return landing(w, look, v.who.name, [], todOf(minuteOf(w)) >= 1140);
   return "";
+}
+/** The shape of the day, hour by hour from six in the morning: what it has been in full colour, what it is likely to be in outline, and where one is. */
+export function egriPic(w: World): string {
+  if (!w.player.huy?.kim) return "";
+  const l = egri(w),
+    m = (todOf(minuteOf(w)) - 360 + 1440) % 1440;
+  return `<svg class="egri" viewBox="0 0 240 44" preserveAspectRatio="none" role="img" aria-label="${egriSoz(w)}">${l.map((q, i) => {
+    const h = Math.max(1, Math.round(q.v * 0.34));
+    return `<rect x="${i * 10 + 1}" y="${36 - h}" width="8" height="${h}" fill="${q.v >= 60 ? "#ff2e88" : q.v >= 35 ? "#ffb03a" : "#7cf0c8"}" ${q.oldu ? "" : `opacity=".42"`} />`;
+  }).join("")}<rect x="0" y="36" width="240" height="1" fill="#6a5ab0" /><rect x="${Math.round(m / 6)}" y="0" width="1.5" height="37" fill="#ffffff" /></svg><div class="egri-saat" aria-hidden="true"><span>06</span><span>12</span><span>18</span><span>00</span><span>06</span></div>`;
 }

@@ -1,0 +1,57 @@
+/* The watch: small on the main screen, large on its own page. One size (--k, the width of the case) draws it all. */
+.kolsaat { --k: 236px; --kordon: linear-gradient(90deg, #14181c, #2a3239 22%, #2f383f 50%, #232a30 80%, #101316); position: relative; display: inline-grid; justify-items: center; width: var(--k); flex: none; }
+.s-kordon { display: block; width: 58%; height: calc(var(--k) * .34); margin-bottom: calc(var(--k) * -.09); border-radius: calc(var(--k) * .1) calc(var(--k) * .1) 0 0; background: var(--kordon); }
+.s-son { margin: calc(var(--k) * -.09) 0 0; border-radius: 0 0 calc(var(--k) * .1) calc(var(--k) * .1); }
+.s-kasa { position: relative; z-index: 1; display: block; width: 100%; aspect-ratio: 1; padding: calc(var(--k) * .045); border-radius: 50%; background: linear-gradient(140deg, #59646d, #252c32 42%, #12171b 66%, #434d55); box-shadow: 0 calc(var(--k) * .06) calc(var(--k) * .16) rgb(0 0 0 / .5); box-sizing: border-box; }
+.s-tepe { position: absolute; right: calc(var(--k) * -.02); top: 44%; width: calc(var(--k) * .05); height: 12%; border-radius: calc(var(--k) * .02); background: linear-gradient(#f1c47e, #a9762f); }
+.s-kadran { position: relative; display: grid; align-content: center; justify-items: center; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #182129, #070a0d 75%); color: #f5eee1; overflow: hidden; text-align: center; }
+.s-kadran svg:not(.ikon) { display: block; }
+.s-yay { position: absolute; inset: 0; width: 100%; height: 100%; }
+.f-halka .s-orta { position: relative; display: grid; justify-items: center; }
+.s-orta b { font: 740 calc(var(--k) * .235)/1.05 var(--baslik); font-variant-numeric: tabular-nums; }
+.s-orta small { display: flex; align-items: center; gap: .25em; font: 680 calc(var(--k) * .12)/1.2 var(--govde); color: #ff9a8c; }
+.s-kalp { display: inline-grid; color: #ff5a52; animation: kalp var(--vurus, 1s) ease-in-out infinite; } .s-kalp .ikon { width: 1em; height: 1em; }
+@keyframes kalp { 0%, 55%, 100% { transform: scale(1); } 15% { transform: scale(1.24); } 30% { transform: scale(.97); } }
+.s-buyuk { display: flex; align-items: center; gap: .16em; font-size: calc(var(--k) * .25); line-height: 1; } .s-buyuk b { font: 760 1em/1 var(--baslik); font-stretch: 108%; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .s-buyuk .s-kalp { font-size: .62em; }
+.f-uyku .s-buyuk { font-size: calc(var(--k) * .135); } .f-hareket .s-buyuk { font-size: calc(var(--k) * .2); }
+.s-alt { margin-top: .4em; font: 560 calc(var(--k) * .062)/1.2 var(--govde); color: #bdb4a4; }
+.s-simge { margin-bottom: .3em; color: var(--altin); font-size: calc(var(--k) * .15); line-height: 1; } .s-simge .ikon { width: 1em; height: 1em; }
+.s-egri { width: 100%; height: 32%; margin-top: 2%; } .s-egri g { animation: egri calc(var(--vurus, 1s)) linear infinite; } .s-egri path { fill: none; stroke: #ff5a52; stroke-width: 2.400; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+@keyframes egri { to { transform: translateX(-100px); } }
+.s-cubuk { display: block; width: 66%; height: calc(var(--k) * .035); margin-top: 8%; border-radius: 99px; background: rgb(255 236 208 / .16); overflow: hidden; } .s-cubuk > i { display: block; height: 100%; border-radius: inherit; background: var(--altin); }
+.s-yuksek .s-kasa { box-shadow: 0 0 0 calc(var(--k) * .012) #ff5a52, 0 calc(var(--k) * .06) calc(var(--k) * .16) rgb(0 0 0 / .5); }
+/* 1990 to 2014: plastic and a grey display */
+.s-dijital .s-kasa { border-radius: calc(var(--k) * .16); background: linear-gradient(150deg, #3b4147, #15181b); } .s-dijital .s-kadran { border-radius: calc(var(--k) * .09); background: linear-gradient(170deg, #c3cdb0, #9dab87); color: #1b2314; box-shadow: inset 0 0 0 calc(var(--k) * .02) #0d0f11, inset 0 calc(var(--k) * .04) calc(var(--k) * .08) rgb(0 0 0 / .3); }
+.s-lcd { display: grid; justify-items: center; } .s-lcd b { font: 800 calc(var(--k) * .27)/1 var(--baslik); font-stretch: 84%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .s-lcd small { font: 700 calc(var(--k) * .1)/1.2 var(--govde); text-transform: uppercase; }
+/* before: a round case, a leather strap and something to wind up every morning */
+.s-kurmali { --kordon: linear-gradient(90deg, #4a2614, #7d4526 25%, #8a4e2c 50%, #6b3a1f 80%, #3a1d0f); } .s-kurmali .s-kordon { width: 48%; } .s-kurmali .s-kasa { background: linear-gradient(135deg, #f3dda6, #b98c3d 45%, #7c5a20 65%, #dcb96c); } .s-kurmali .s-kadran { background: #f6efdd; } .s-kurmali .s-kadran svg { width: 100%; height: 100%; }
+
+/* ---- the corner of the main screen ---- */
+.beden { display: flex; align-items: center; gap: 16px; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--murekkep); font: inherit; text-align: left; cursor: pointer; }
+.kolsaat.mini { --k: 112px; } .mini .s-kordon { height: calc(var(--k) * .17); }
+.beden-liste { display: grid; gap: 5px; text-shadow: 0 1px 8px rgb(0 0 0 / .85); }
+.beden-liste > span { --renk: var(--altin); display: flex; align-items: baseline; gap: 8px; font: 580 15px/1.2 var(--govde); white-space: nowrap; }
+.beden-liste > span::before { content: ""; align-self: center; width: 9px; height: 9px; border-radius: 50%; background: var(--renk); box-shadow: 0 0 0 2px rgb(8 13 17 / .5); }
+.beden-liste b { min-width: 1.7em; font: 720 20px/1.1 var(--baslik); font-stretch: 110%; font-variant-numeric: tabular-nums; }
+.beden-liste .stres { --renk: #9fc3e6; } .beden-liste .saglik { --renk: var(--yesil); } .beden-liste .kotu { --renk: #ff7a6b; } .beden-liste .kotu b { color: #ffb0a5; }
+
+/* ---- the page of the watch ---- */
+.saat-ekrani { display: grid; grid-template-columns: 340px minmax(0, 620px); gap: 30px 50px; align-items: start; }
+.saat-sol { display: grid; justify-items: center; gap: 14px; }
+.saat-dugme { padding: 4px 12px; border: 0; border-radius: 40px; background: none; color: inherit; font: inherit; } button.saat-dugme { cursor: pointer; } button.saat-dugme:active .s-kasa { transform: scale(.985); }
+.saat-nokta { display: flex; gap: 7px; } .saat-nokta i { width: 7px; height: 7px; border-radius: 50%; background: rgb(255 236 208 / .28); } .saat-nokta .on { background: var(--altin); }
+.saat-halka { display: flex; gap: 24px; margin: 0; padding: 0; list-style: none; text-align: center; } .saat-halka li { --renk: var(--altin); display: grid; gap: 1px; font-size: 14px; } .saat-halka b { font: 740 26px/1.1 var(--baslik); font-stretch: 112%; color: var(--renk); font-variant-numeric: tabular-nums; } .saat-halka .stres { --renk: #9fc3e6; } .saat-halka .saglik { --renk: var(--yesil); } .saat-halka .kotu { --renk: #ff8f80; }
+.s-satir { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; margin: 0; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--cizgi); background: none; color: inherit; font: inherit; text-align: left; } button.s-satir { cursor: pointer; border-radius: 12px; }
+.s-satir > .ikon { flex: none; width: 24px; height: 24px; color: var(--altin); } .s-satir > span { flex: 1; min-width: 0; } .s-satir b { display: block; font: 660 16px/1.3 var(--govde); } .s-satir small { display: block; font-size: 14px; line-height: 1.35; color: var(--murekkep-2); overflow-wrap: anywhere; }
+.s-satir strong { flex: none; font: 720 20px/1.2 var(--baslik); font-stretch: 110%; font-variant-numeric: tabular-nums; } .s-satir.kotu strong { color: var(--kirmizi-koyu); } .s-satir[aria-pressed="true"] { background: rgb(240 194 123 / .13); }
+.saat-sag > .panel:first-child { margin-top: 0; } .saat-sag .context-note { margin: 14px 0 0; } .saat-sag .tel-is { margin: 0; } .saat-sag .screen-links { margin-top: 16px; } .saat-sag .screen-links .button { gap: 9px; } .saat-sag .screen-links .ikon { width: 19px; height: 19px; color: var(--altin); }
+.saat-sag .tel-is button { font: inherit; color: inherit; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { button.s-satir:hover { background: rgb(255 236 208 / .07); } .beden:hover .s-kasa { filter: brightness(1.12); } }
+@media (max-width: 1160px) { .saat-ekrani { grid-template-columns: 270px minmax(0, 1fr); gap: 24px 30px; } .saat-ekrani .kolsaat { --k: 206px; } }
+@media (max-width: 999px) {
+  .saat-ekrani { grid-template-columns: minmax(0, 1fr); gap: 16px; } .saat-ekrani .kolsaat { --k: 176px; } .saat-ekrani .s-kordon { height: calc(var(--k) * .16); } .saat-sol { gap: 10px; }
+  .beden { gap: 9px; } .kolsaat.mini { --k: 72px; } .mini .s-kordon { height: 9px; } .mini .s-orta b { font-size: 12px; } .mini .s-orta small { font-size: 12px; } .mini .s-yay { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .beden-liste { gap: 3px; } .beden-liste > span { gap: 6px; font-size: 13px; } .beden-liste > span::before { width: 7px; height: 7px; } .beden-liste b { font-size: 16px; }
+}
+@media (min-width: 560px) and (max-width: 999px) { .saat-ekrani { grid-template-columns: 220px minmax(0, 1fr); } }
+@media (min-width: 1000px) and (max-height: 780px) { .kolsaat.mini { --k: 92px; } }

@@ -55,6 +55,13 @@ import { jailMinute } from "./jail.ts";
 import { shadeMinute } from "./shade.ts";
 import { besideTick, nizamMinute } from "./nizam.ts";
 import { habitMinute } from "./habit.ts";
+import { adMinute } from "./ad.ts";
+import { fateMinute } from "./fate.ts";
+import { saatMinute, saatPaper } from "./saat.ts";
+import { bulasMinute } from "./bulas.ts";
+import { taniMinute } from "./tani.ts";
+import { gorusMinute } from "./gorus.ts";
+import { semtMinute } from "./semt.ts";
 import { fameMinute } from "./fame.ts";
 import { secretStep } from "./secret.ts";
 
@@ -95,10 +102,13 @@ export function step(w: World): void {
 }
 /** What happens once a minute. It stands on its own because a tick is small and always the same, and this is neither: kept
  * together, the browser's compiler threw away its work on both every time something new happened in the street. */
+/** What the street has talked about, down to the last forty things: many write into it, and in a year that is told in a minute nobody forgets. */
+const forget = (w: World): void => void w.feed.splice(0, w.feed.length - 40);
 function minute(w: World): void {
   const m = minuteOf(w),
     tod = todOf(m);
   if (tod === 0) {
+    if (w.feed.length > 40) forget(w);
     rollWeather(w, m);
     for (const n of w.npcs) n.money = Math.min(2500, n.money + 45 + rint(w, 0, 30)); // a day's wage or pension in 2017 lira, abstracted for now
   }
@@ -147,12 +157,19 @@ function minute(w: World): void {
   jailMinute(w, m);
   shadeMinute(w, m);
   nizamMinute(w, m);
+  adMinute(w, m);
   habitMinute(w, m);
   fameMinute(w, m);
   secretStep(w, m);
   witnessMinute(w, m);
+  taniMinute(w, m);
+  gorusMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
+  fateMinute(w, m);
+  saatMinute(w, m);
+  bulasMinute(w, m);
+  semtMinute(w, m);
   comersMinute(w, m);
   heirMinute(w, m);
   wheelsMinute(w, m);
@@ -170,6 +187,7 @@ export function paperMinute(w: World, m: number): void {
   const tod = todOf(m);
   pricesMinute(w, m);
   if (tod === 0) {
+    if (w.feed.length > 40) forget(w);
     rollWeather(w, m);
     w.player.law.heat = Math.max(0, w.player.law.heat - 1);
     w.player.body.alkol = 0;
@@ -195,11 +213,17 @@ export function paperMinute(w: World, m: number): void {
   jailMinute(w, m);
   shadeMinute(w, m);
   nizamMinute(w, m);
+  adMinute(w, m);
   habitMinute(w, m);
   fameMinute(w, m);
   witnessMinute(w, m);
+  taniMinute(w, m);
+  gorusMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
+  fateMinute(w, m);
+  saatPaper(w, m);
+  bulasMinute(w, m);
   comersMinute(w, m);
   heirMinute(w, m);
   wheelsMinute(w, m);

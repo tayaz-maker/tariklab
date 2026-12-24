@@ -13,6 +13,7 @@ import { houseView, order, shopOpen } from "./house.ts";
 import { WEAR, wearAct, wearView } from "./wear.ts";
 import { cornerAct, cornerView } from "./crew.ts";
 import { cornerMore, cornerMoreAct } from "./nizam.ts";
+import { ustAct, ustView } from "./ad.ts";
 import { minuteOf } from "../core/time.ts";
 import { allHere } from "../core/late.ts";
 import { yerAct, yerView } from "./shop.ts";
@@ -21,6 +22,11 @@ import { clinicAct, clinicView } from "./clinic.ts";
 import { CAPER, buyKit, kitFor, tableAct, tableView } from "./caper.ts";
 import { SHADE, shadeAct, shadeView } from "./shade.ts";
 import { HABIT, habitAct, habitView } from "./habit.ts";
+import { seaAct, seaView } from "./sea.ts";
+import { saatciAct, saatciView } from "./saat.ts";
+import { boyunlukAl, boyunlukGrup } from "./tani.ts";
+import { gorusAct, gorusView, haneAct, haneView } from "./gorus.ts";
+import { semtAct, semtView } from "./semt.ts";
 import { SECRETS, secretSheet } from "./secret.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
@@ -29,14 +35,18 @@ import { SECRETS, secretSheet } from "./secret.ts";
 
 const MONEY = new Set(["atm", "banka", "kuyumcu"]);
 const CRIME = new Set(["suc", "avukat", "karakol"]);
+/** The places with a name of their own (sim/semt.ts). */
+const SEMTLER = new Set(["sokhane", "amhane", "cicekci", "cesme", "agac", "amivar", "sikkale", "kangele", "motor"]);
 /** Which counter a counter's "back" button returns to. */
-export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", masa: "suc", kutu: "suc", rehin: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
+export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", masa: "suc", kutu: "suc", zula: "suc", rehin: "pasaj", saatci: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
 
 export function serviceView(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
   if (id.startsWith("yer:")) return yerView(w, id.slice(4));
   if (id.startsWith("cocuk:")) return childView(w, Number(id.slice(6)));
   if (id.startsWith("mulk:")) return doorView(w, id.slice(5));
+  if (id.startsWith("hane:")) return haneView(w, id.slice(5));
+  if (id === "gorus") return gorusView(w);
   if (SELVILI.has(id)) return selviliView(w, id);
   if (LEISURE.has(id)) return leisureView(w);
   if (ROAD.has(id)) return roadView(w, id);
@@ -50,10 +60,18 @@ export function serviceView(w: World, id: string): View {
     return allHere() ? { ...v, groups: [...v.groups, ...cornerMore(w)] } : v;
   }
   if (id === "saglik") return clinicView(w);
+  if (id === "zula") return ustView(w);
+  if (id === "deniz") return seaView(w);
+  if (id === "saatci") return saatciView(w);
+  if (SEMTLER.has(id)) return semtView(w, id);
   if (id === "mobilya") return houseView(w);
-  if (WEAR.has(id)) return withKit(w, id, wearView(w, id));
+  if (WEAR.has(id)) return withKit(w, id, wear(w, id));
   return CRIME.has(id) ? crimeView(w, id) : MONEY.has(id) ? financeView(w, id) : LIFE.has(id) ? lifeView(w, id) : withKit(w, id, nightView(w, id));
 }
+const wear = (w: World, id: string): View => {
+  const v = wearView(w, id);
+  return id === "giyim" && !v.closed ? { ...v, groups: [...v.groups, boyunlukGrup(w)] } : v;
+};
 /** What an ordinary counter has besides, for whoever is getting ready for something. */
 function withKit(w: World, id: string, v: View): View {
   const l = v.closed ? [] : kitFor(w, id);
@@ -74,6 +92,9 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (id.startsWith("yer:")) return yerAct(w, id.slice(4), action);
   if (id.startsWith("cocuk:")) return doWith(w, Number(id.slice(6)), action as Doing);
   if (id.startsWith("mulk:")) return lifeAct(w, "emlak", action, amount);
+  if (id.startsWith("hane:")) return haneAct(w, id.slice(5), action);
+  if (id === "gorus") return gorusAct(w, action);
+  if (action === "boyunluk") return id === "giyim" ? boyunlukAl(w) : "";
   if (SELVILI.has(id)) return selviliAct(w, id, action);
   if (LEISURE.has(id)) return leisureAct(w, action);
   if (ROAD.has(id)) return roadAct(w, id, action);
@@ -84,6 +105,10 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (GARAGE.has(id)) return garageAct(w, id, action);
   if (id === "kose") return (allHere() ? cornerMoreAct(w, action) : null) ?? cornerAct(w, action);
   if (id === "saglik") return clinicAct(w, action);
+  if (id === "zula") return ustAct(w, action);
+  if (id === "deniz") return seaAct(w, action);
+  if (id === "saatci") return saatciAct(w, action);
+  if (SEMTLER.has(id)) return semtAct(w, id, action);
   if (id === "mobilya") return shopOpen(minuteOf(w)) ? order(w, action.replace("esya:", "")) : "Kapalı.";
   if (WEAR.has(id)) return wearAct(w, id, action);
   return CRIME.has(id) ? crimeAct(w, id, action) : MONEY.has(id) ? financeAct(w, id, action, amount) : LIFE.has(id) ? lifeAct(w, id, action, amount) : nightAct(w, id, action, amount);

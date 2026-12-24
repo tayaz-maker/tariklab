@@ -107,9 +107,9 @@ test("seeded matches are deterministic and foreign saves fail closed", () => {
   assert.equal(loaded.ok, true);
   assert.equal(loaded.state.meta.id, GAME_ID);
   assert.equal(loaded.state.meta.version, SAVE_VERSION);
-  assert.equal(normalize({ meta: { id: "veto-h", version: 1, seed: 1 } }), null);
+  assert.equal(normalize({ meta: { id: "racon", version: 1, seed: 1 } }), null);
   assert.equal(normalize({ meta: { id: GAME_ID, version: 99, seed: 1 } }), null);
-  assert.equal(deserialize(JSON.stringify({ gameId: "gett-oh", version: 1, checksum: "0", payload: "{}" })).error, "foreign-save");
+  assert.equal(deserialize(JSON.stringify({ gameId: "racon", version: 1, checksum: "0", payload: "{}" })).error, "foreign-save");
   const cloned = cloneState(a);
   assert.equal(cloned.meta.id, GAME_ID);
   assert.ok(JSON.stringify(cloned).length < 20000);

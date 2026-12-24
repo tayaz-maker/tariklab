@@ -8,7 +8,7 @@
  * the city, the deck and the tabs keep their places, and a card that has more to say scrolls inside
  * itself. This drives the real app and measures exactly that:
  *   - the document has nothing to scroll, in either direction, on any tab;
- *   - all seven tabs stay on the screen, under the finger and with their whole word;
+ *   - all five tabs and the telephone stay on the screen, under the finger and with their whole word;
  *   - a long card scrolls inside itself, and neither a rerender nor a window over the game moves it;
  *   - wheel, keys and programmatic scrolling cannot push the frame away.
  *
@@ -28,7 +28,7 @@ const VIEWPORTS = [
   { w: 430, h: 932 },
   { w: 844, h: 390 },
 ];
-const TABS = ["Ben", "İcraat", "Tezgâh", "Emlak", "Sokak", "Hayat", "Klinik"];
+const TABS = ["Ben", "İcraat", "Sokak", "Hayat", "Klinik", "Telefon"];
 
 const results = [];
 const check = (name, ok, detail) => {
@@ -123,7 +123,7 @@ for (const vp of VIEWPORTS) {
     const f = await frame(page);
     check(`${tag} ${name} one-screen`, f.extraY <= 1 && f.extraX <= 1 && f.y === 0 && f.x === 0, `document larger by ${f.extraX}x${f.extraY}px, scrolled to ${f.x},${f.y}`);
     const bad = f.tabs.filter((t) => !(t.onScreen && t.whole && t.reachable && t.big));
-    check(`${tag} ${name} tabs`, f.tabs.length === 7 && f.tabs.every((t, i) => t.word === TABS[i]) && !bad.length, `${f.tabs.length} tabs, wrong: ${JSON.stringify(bad)}`);
+    check(`${tag} ${name} tabs`, f.tabs.length === TABS.length && f.tabs.every((t, i) => t.word === TABS[i]) && !bad.length, `${f.tabs.length} tabs, wrong: ${JSON.stringify(bad)}`);
   }
 
   // a card with more to say keeps the reader's place: through a rerender and through a window over the game

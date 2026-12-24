@@ -1,7 +1,6 @@
 import { initEmergent } from "../public/games/tc-sim-boardworld/emergent-life.mjs";
 import { initLife } from "../public/games/tc-sim-boardworld/life-systems.mjs";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   createGame,
@@ -18,6 +17,7 @@ import {
 import { initLiving } from "../public/games/tc-sim-boardworld/world-life.mjs";
 import { initCalendar } from "../public/games/tc-sim-boardworld/calendar.mjs";
 import { EVENTS } from "../public/games/tc-sim-boardworld/content.mjs";
+import { fixtureText } from "./boardworld-fixture.mjs";
 
 function fixture(options = {}) {
   const s = createGame(options);
@@ -50,8 +50,7 @@ function tick(s, d = day(s) + 1) {
 const day = (s) => Math.floor(s.time / 1440) + 1;
 
 test("legacy rejected actions preserve original identity and migration is pure and idempotent", () => {
-  const path = new URL("./fixtures/boardworld/v1-fresh-newcomer.json", import.meta.url),
-    envelope = JSON.parse(readFileSync(path, "utf8")),
+  const envelope = JSON.parse(fixtureText("v1-fresh-newcomer.json")),
     s = JSON.parse(envelope.payload),
     before = structuredClone(s);
   const r = resolveAction(s, "not-an-action");
@@ -380,10 +379,7 @@ test("financial independence counts held emergency savings without making them s
   assert.equal(blocked.state, state);
   const legacy = JSON.parse(
     JSON.parse(
-      readFileSync(
-        new URL("./fixtures/boardworld/v1-fresh-newcomer.json", import.meta.url),
-        "utf8",
-      ),
+      fixtureText("v1-fresh-newcomer.json"),
     ).payload,
   );
   assert.equal(

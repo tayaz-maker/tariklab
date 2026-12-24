@@ -7,7 +7,7 @@ import {createHash} from "node:crypto";
 import {resolve} from "node:path";
 import {chromium} from "playwright";
 import {createStaticGameServer} from "./static-game-server.mjs";
-import {openBoardworldTab, revealBoardworldControl} from "./boardworld-browser-navigation.mjs";
+import {openBoardworldTab, revealBoardworldControl, boardworldPagesFor, boardworldPageIsOpen } from "./boardworld-browser-navigation.mjs";
 import {getActions,loadExpansionRuntime} from "../public/games/tc-sim-boardworld/engine.mjs";
 await loadExpansionRuntime();
 const root=process.argv[2]||"public",out=resolve(process.env.RUNNER_TEMP||"../../work","screenshots/boardworld-lw2-generation");
@@ -31,13 +31,12 @@ async function choose(action,before){
   if(!await button.count() || !await button.isVisible()){
     const tab=id.startsWith("family:")?"expansion":
       id.startsWith("systemic:")?"stories":
-      /^(world:|district:|underworld:|institution:)/.test(id)?"expansion-world":
+      /^(world:|district:|underworld:|institution:|buy:|household:buy:)/.test(id)?boardworldPagesFor(id)[0]:
       id.startsWith("economy:")?"expansion-finance":
       /^(policy:|flow:|schedule:)/.test(id)?"plan":
       ({travel:"board",life:"life",household:"life",work:"work",education:"study",social:"people",finance:"wallet",business:"enterprise",story:"stories",project:"projects",calendar:"plan",shopping:"bag"})[action.category];
     if(tab){
-      const current=page.locator(`.section-nav > [data-tab="${tab}"][aria-current="page"]`);
-      if(!await current.count()) await openBoardworldTab(page,tab);
+      if(!await boardworldPageIsOpen(page,tab)) await openBoardworldTab(page,tab);
     }
     if(action.category==="social"){
       const contact=id.split(":").find(part=>["mert","ece","selin","cem","derya","emre","aylin","baran","naz","okan","leyla","arda"].includes(part));

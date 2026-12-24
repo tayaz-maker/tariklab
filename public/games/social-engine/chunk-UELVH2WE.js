@@ -1,0 +1,1 @@
+import{m as e}from"./chunk-67Q3O74X.js";var r,p,a,o,i,m,n,c;e(import("./paper-WMCUZY4W.js").then(t=>{({PRICE:r,ADVERT:p,rentGrace:a,paperMinute7:o,readIt:i,issue:m,paperAct:n,columnWhy:c}=t)}));export{r as a,p as b,a as c,o as d,i as e,m as f,n as g,c as h};

@@ -47,16 +47,16 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 
 /* ---- frames: a dark outline, a lit edge and stepped corners, drawn as code and stretched round anything ---- */
 .card, .talk, .photo, .frame { border: calc(3 * var(--u)) solid transparent; border-image: var(--f-panel) 3 fill / calc(3 * var(--u)) stretch; }
-.btn, .menu button, .tabs button, .slot button, .opts button, .traits button, .attr-row button, .swatches.text button, .seg button, .zoom button, .keys button, .perk, .place-row button, .x {
+.btn, .menu button, .tabs button, .slot button, .opts button, .traits button, .attr-row button, .swatches.text button, .seg button, .zoom button, .keys button, .perk, .place-row button, .kol-say button, .kol-goz button, .x {
   min-width: 44px; min-height: 44px; margin: 0; padding: 4px 10px; background: none; color: var(--paper); font-weight: 650; text-align: center;
   border: calc(3 * var(--u)) solid transparent; border-image: var(--f-btn) 3 fill / calc(3 * var(--u)) stretch; border-radius: 0; transition: transform 90ms ease-out;
 }
 .menu button.primary, .slot button.primary, .seg button.primary, .btn.primary { border-image-source: var(--f-gold); color: #2a1604; font-weight: 800; }
-.tabs button.on, .swatches.text button.on, .seg button[aria-pressed="true"], .traits button.on { border-image-source: var(--f-pink); color: #fff; }
+.tabs button.on, .swatches.text button.on, .seg button[aria-pressed="true"], .traits button.on, .kol-say button.on { border-image-source: var(--f-pink); color: #fff; }
 button:active:not(:disabled) { transform: translateY(2px); }
 button:disabled { cursor: default; opacity: 0.42; }
 @media (hover: hover) and (pointer: fine) {
-  .menu button:hover:not(:disabled), .tabs button:hover:not(.on), .book-top button:hover:not(.on), .slot button:hover:not(:disabled), .opts button:hover, .traits button:hover:not(.on), .attr-row button:hover:not(:disabled), .swatches.text button:hover:not(.on), .seg button:hover:not(.on, [aria-pressed="true"]), .zoom button:hover, .keys button:hover, .perk:hover, .place-row button:hover, .x:hover { border-image-source: var(--f-hot); }
+  .menu button:hover:not(:disabled), .tabs button:hover:not(.on), .book-top button:hover:not(.on), .slot button:hover:not(:disabled), .opts button:hover, .traits button:hover:not(.on), .attr-row button:hover:not(:disabled), .swatches.text button:hover:not(.on), .seg button:hover:not(.on, [aria-pressed="true"]), .zoom button:hover, .keys button:hover, .perk:hover, .place-row button:hover, .kol-say button:hover:not(.on), .kol-goz button:hover, .x:hover { border-image-source: var(--f-hot); }
   .menu button.primary:hover:not(:disabled), .seg button.primary:hover { border-image-source: var(--f-goldhot); }
   .swatches button:hover { transform: translateY(-2px); }
 }
@@ -772,9 +772,9 @@ body[data-touch] .dash span { width: 56px; }
 body:has(#panel > .gecis) #hud { display: none; }
 .gunler { display: grid; grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 3px; margin-top: 6px; }
 .gunler button { padding: 0; font-size: 13px; }
-.gunler button.on, .ayar button.on { border-image-source: var(--f-pink); color: #fff; }
+.gunler button.on, .ayar button.on, .menu.even button.on { border-image-source: var(--f-pink); color: #fff; }
 /* on or off is told by a mark as well, not by colour alone */
-.ayar button.on::before { content: "✓ "; }
+.ayar button.on::before, .menu.even button.on::before { content: "✓ "; }
 .gunler button.on::after { content: "✓"; display: block; font-size: 11px; line-height: 0.9; }
 .ayar { display: flex; flex-wrap: wrap; gap: 4px; }
 .ayar button { flex: 1 1 220px; font-size: 14px; }
@@ -1113,6 +1113,9 @@ body[data-touch] .tezgah { bottom: max(14px, var(--sab)); }
 .mangir { display: block; width: 100%; height: 132px; margin: 6px 0; image-rendering: pixelated; }
 /* the end of a life, the notary's table: whoever could go on, and what they would have of it */
 .son .rows .eksi b { color: #ff9a8a; }
+.neden { display: grid; gap: 3px; margin: 10px 0; padding: 9px 12px; border: 3px solid var(--line); border-left: 6px solid #f2445a; background: rgba(0, 0, 0, 0.18); font-size: 14px; }
+.neden b { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.neden span { color: var(--muted); }
 .son .rows .toplam { border-top: 3px solid var(--line); }
 .son .rows .toplam b { color: var(--gold); }
 .son > .face { width: 108px; height: 108px; image-rendering: pixelated; margin: 4px 0; }
@@ -1141,6 +1144,98 @@ body[data-touch] .tezgah { bottom: max(14px, var(--sab)); }
 @keyframes sahne { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .an-sahne i { animation: none; } }
 
+/* ---- the wrist: the small one in the row at the foot of the screen, and the page it opens ---- */
+.kol-mini { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 44px; height: 26px; margin: 0 2px; padding: 0 4px; background: #07040f; box-shadow: 0 -4px 0 -1px #4a3a8c, 0 4px 0 -1px #4a3a8c, inset 0 0 0 1px #6a5fa8; font: 800 14px/1 var(--num); color: #ff8fc2; }
+.kol-mini u { text-decoration: none; font-variant-numeric: tabular-nums; }
+.kol-mini i { width: 7px; height: 7px; background: var(--pink); clip-path: polygon(0 14%, 28% 14%, 28% 0, 43% 0, 43% 28%, 57% 28%, 57% 0, 72% 0, 72% 14%, 100% 14%, 100% 57%, 57% 100%, 43% 100%, 0 57%); animation: atar var(--atim, 0.85s) steps(2, jump-none) infinite; }
+.bos .kol-mini { color: var(--muted); }
+.bos .kol-mini i { background: #4a4468; animation: none; }
+@keyframes atar { from { transform: scale(1.25); } 40%, to { transform: scale(0.85); } }
+body[data-touch] .kol-mini { min-width: 40px; height: 20px; margin: 3px 0; font-size: 13px; }
+body[data-touch] #kol-alt { font-variant-numeric: tabular-nums; }
+.sheet.kolsayfa { width: min(660px, 100%); }
+.kol-iki { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 8px; }
+.kolsaat { position: relative; width: 252px; justify-self: center; padding: 34px 0; display: grid; justify-items: center; }
+.kolsaat::before { content: ""; position: absolute; inset: 0 50px; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 3px, transparent 3px 9px), var(--kayis); box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.16), inset -3px 0 0 rgba(0, 0, 0, 0.3); }
+.kol-kasa { position: relative; width: 244px; padding: 9px; background: #aab2cc; box-shadow: 0 -3px 0 #dfe5f5, 0 3px 0 #6d7694, -3px 0 0 #c6cde0, 3px 0 0 #7f88a6, 0 0 0 6px #0b0616; }
+.kol-kasa::after { content: ""; position: absolute; right: -12px; top: 40%; width: 6px; height: 28px; background: #8d97b0; box-shadow: 0 0 0 3px #0b0616; }
+.kol-ekran { height: 236px; padding: 10px 12px; overflow: auto; overscroll-behavior: contain; background: #07040f; color: var(--paper); font-size: 14px; line-height: 1.35; display: flex; flex-direction: column; scrollbar-width: none; }
+/* in the middle while there is room, from the top on when there is not: nothing is ever above where a thumb can reach */
+.kol-ekran::before, .kol-ekran::after { content: ""; flex: 1 0 0; }
+.kol-ekran > * { flex: none; }
+.kol-ekran.kapali { background: #0c0a14; text-align: center; }
+.kol-ekran p { margin: 0; }
+.kol-ekran .btn { align-self: center; margin-top: 6px; }
+.kol-iz { position: relative; width: 150px; height: 180px; background: #e0a578; box-shadow: inset 0 0 0 6px #c98a5c; opacity: 0.75; }
+.sheet .kol-saat { font: 800 52px/1 var(--num); color: #fff; text-align: center; letter-spacing: -0.03em; }
+.sheet .kol-gun { text-align: center; color: var(--cyan); font-weight: 700; margin: 4px 0 12px; }
+.kol-uc { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
+.kol-uc span { display: inline-flex; align-items: center; gap: 4px; }
+.kol-uc b { font: 800 15px var(--num); color: var(--paper); font-variant-numeric: tabular-nums; }
+.kol-uc .atar .ico { animation: atar var(--atim, 0.85s) steps(2, jump-none) infinite; }
+.kol-buyuk b { font: 800 40px/1.05 var(--num); color: #fff; font-variant-numeric: tabular-nums; display: block; }
+.kol-buyuk small { color: var(--muted); font-size: 13px; }
+.kol-buyuk.atar b { color: #ff8fc2; }
+.kol-buyuk.uzun b { font-size: 29px; letter-spacing: -0.03em; }
+.sheet .kol-soz { color: #d8cff5; font-size: 13.5px; margin-top: 8px; }
+.sheet .kol-soz.kotu { color: #ffb3bd; font-weight: 700; }
+.kol-uc + .kol-soz { text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } /* all of it stands below, under what it has said */
+.sheet .kol-ad { font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 6px; }
+.kol-ekran dl { margin: 8px 0 0; }
+.kol-ekran dl div { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-top: 1px solid #241a45; }
+.kol-ekran dt { color: var(--muted); font-size: 12.5px; }
+.kol-ekran dd { margin: 0; font-weight: 700; text-align: right; font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+.kol-cubuk { display: block; height: 10px; margin-top: 6px; background: #1c1338; box-shadow: inset 0 0 0 1px #3a2c70; }
+.kol-cubuk i { display: block; height: 100%; background: var(--cyan); transform-origin: 0 50%; }
+.kol-cubuk.kotu i { background: var(--red); }
+.kol-geceler { display: flex; align-items: flex-end; gap: 5px; height: 48px; margin-top: 8px; }
+.kol-geceler i { flex: 1 1 0; max-width: 26px; background: #6d5cf0; }
+.kol-geceler i.kotu { background: var(--pink); }
+.kol-nefes { height: 104px; display: grid; place-items: center; }
+.kol-nefes i { width: 80px; height: 80px; background: #2fb6a8; box-shadow: inset 0 0 0 8px #5fd6e4; transform: scale(0.5); }
+.kol-nefes.on i { animation: nefes 10s ease-in-out 6; }
+@keyframes nefes { 0%, 100% { transform: scale(0.5); } 40%, 60% { transform: scale(1.2); } }
+.kol-pusula { position: relative; width: 96px; height: 96px; margin: 0 auto; box-shadow: inset 0 0 0 3px #3a2c70; }
+.kol-pusula span { position: absolute; top: 4px; left: 0; right: 0; text-align: center; font: 800 12px var(--num); color: var(--red); }
+.kol-pusula i { position: absolute; inset: 20px 38px; background: linear-gradient(var(--gold) 0 50%, #6d7694 50%); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.kol-liste { list-style: none; margin: 4px 0; padding: 0; }
+.kol-liste li { padding: 4px 0; border-top: 1px solid #241a45; font-size: 13.5px; overflow-wrap: anywhere; }
+.kol-liste small { display: block; color: var(--gold); font-size: 12px; font-weight: 700; }
+.kol-say { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 4px; }
+.kol-say button { margin: 0; padding: 0 2px; font-size: 13px; line-height: 1.15; }
+.kol-say button.yok { color: #a99fd0; font-weight: 500; }
+.sheet .kol-sarj { display: flex; align-items: center; gap: 4px; font-size: 13.5px; }
+.kol-goz { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.kol-goz span { flex: 1 1 96px; font-weight: 700; }
+.kol-goz button { margin: 0; font-size: 13px; }
+@media (max-width: 560px) {
+  .kol-iki { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .kolsaat { padding: 16px 0; }
+  .kol-ekran { height: 214px; }
+  .kol-say { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); }
+}
+@media (max-height: 480px) {
+  .kolsaat { padding: 12px 0; }
+  .kol-ekran { height: 204px; padding-block: 6px; }
+  .kol-buyuk b { font-size: 33px; }
+  .kol-ekran dl { margin-top: 5px; }
+  .sheet .kol-soz { margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kol-mini i, .kol-uc .atar .ico, .kol-nefes.on i { animation: none; }
+}
+/* having it out with the voice (ui/yuzles.ts) */
+.yuz-alan { position: relative; width: 100%; max-width: max(260px, calc((100dvh - 178px) * 168 / 78)); margin: 2px auto 8px; touch-action: none; cursor: pointer; }
+.yuz-alan canvas { display: block; width: 100%; image-rendering: pixelated; box-sizing: border-box; border: 2px solid var(--line); }
+.yuz-bas { position: absolute; inset: auto 8px 8px; margin: 0; padding: 8px 10px; background: rgba(18, 10, 52, .92); font-size: 13.5px; line-height: 1.4; }
+.yuz-alt { display: grid; grid-template-columns: 76px minmax(0, 1fr) 76px; align-items: stretch; gap: 8px; }
+.yuz-alt > button { min-height: 76px; margin: 0; padding: 0; font-size: 22px; }
+.yuz-alt > div { display: grid; align-content: center; gap: 4px; }
+.yuz-alt .menu { justify-content: center; margin: 0; }
+@media (max-width: 370px) { .yuz-alt { grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 6px; } .yuz-alt .menu { gap: 4px; } }
+.yuz-say { margin: 0; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.egri { display: block; width: 100%; height: 52px; margin: 4px 0 0; }
+.egri-saat { display: flex; justify-content: space-between; margin: 0 0 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* The balcony: pictures on a washing line, held by two pegs; the matchbox; the paper. */
 .bk-step { margin: 2px 4px 8px; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
 .bk-step b { color: var(--gold); }

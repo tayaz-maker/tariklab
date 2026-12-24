@@ -110,6 +110,23 @@ const DRAW: Record<string, (g: Pix) => void> = {
   git: (g) => {
     g.r(4, 2, 1, 12, C.grey).r(5, 3, 7, 5, C.gold).r(5, 7, 7, 1, dk(C.gold)).p(12, 4, C.gold).p(12, 5, C.gold);
   },
+  adim: (g) => {
+    // two shoes, one ahead of the other
+    g.r(3, 7, 4, 5, C.cyan).r(3, 7, 4, 1, lt(C.cyan)).r(3, 13, 4, 2, dk(C.cyan)).r(9, 1, 4, 5, C.gold).r(9, 1, 4, 1, lt(C.gold)).r(9, 7, 4, 2, dk(C.gold));
+  },
+  damla: (g) => {
+    g.rows(3, 1, ["....c.....", "....cc....", "...ccc....", "...cccc...", "..ccccc...", "..cccccc..", ".cwccccc..", ".cwccccccc", ".cwccccccc", ".ccccccccd", "..cccccdd.", "...cddd..."].map((r) => r.slice(0, 10)), { c: C.cyan, w: C.cream, d: dk(C.cyan) });
+  },
+  cicek: (g) => {
+    g.r(7, 8, 2, 7, C.green).r(4, 11, 3, 2, C.green).r(9, 10, 3, 2, lt(C.green));
+    for (const [x, y] of [[8, 1], [4, 4], [12, 4], [5, 8], [11, 8]]) g.e(x, y + 1, 2.2, 2.2, C.pink);
+    g.e(8, 5.4, 2, 2, C.gold);
+  },
+  kolsaati: (g) => {
+    g.r(5, 0, 6, 16, C.violet).r(5, 0, 1, 16, lt(C.violet)).r(10, 0, 1, 16, dk(C.violet)).p(7, 1, dk(C.violet, 2)).p(8, 1, dk(C.violet, 2)).p(7, 14, dk(C.violet, 2)).p(8, 14, dk(C.violet, 2));
+    g.r(3, 3, 10, 10, C.grey).r(3, 3, 10, 1, lt(C.grey)).r(4, 4, 8, 8, C.ink).r(13, 7, 1, 2, C.grey);
+    g.r(5, 8, 2, 1, C.cyan).p(7, 7, C.pink).p(8, 5, C.pink).p(8, 6, C.pink).p(9, 9, C.pink).p(9, 8, C.pink).r(10, 8, 1, 1, C.cyan);
+  },
   saat: (g) => {
     g.e(8, 8, 6, 6, C.gold).e(8, 8, 4.6, 4.6, C.cream).r(8, 5, 1, 4, C.ink).r(8, 8, 3, 1, C.ink);
   },
@@ -124,6 +141,9 @@ const DRAW: Record<string, (g: Pix) => void> = {
   },
   saglik: (g) => {
     g.rows(2, 3, [".rr...rr.", "rwrr.rrrr", "rrrrrrrrr", "rrrrrrrrr", ".rrrrrrr.", "..rrrrr..", "...rrr...", "....r...."].map((r) => r.replace(/^/, "")), { r: C.red, w: C.cream });
+  },
+  nabiz: (g) => {
+    g.rows(2, 3, [".rr...rr.", "rrrr.rrrr", "rrrrrrrrr", "rrrrrrrrr", ".rrrrrrr.", "..rrrrr..", "...rrr...", "....r...."], { r: C.red }).r(1, 8, 4, 1, C.cream).p(5, 7, C.cream).p(6, 5, C.cream).p(6, 6, C.cream).p(7, 7, C.cream).p(7, 8, C.cream).p(8, 9, C.cream).p(8, 10, C.cream).p(9, 9, C.cream).r(10, 8, 5, 1, C.cream);
   },
   moral: (g) => {
     g.e(8, 8, 6, 6, C.gold).r(5, 6, 1, 2, C.ink).r(10, 6, 1, 2, C.ink).r(5, 10, 6, 1, C.ink).p(4, 9, C.ink).p(11, 9, C.ink);

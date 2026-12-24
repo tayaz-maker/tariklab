@@ -303,7 +303,7 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
     const x0 = nav && nav.h > nav.w * 1.5 && nav.x < 4 ? nav.w : 0;
     if (kip === "bant") {
       const bant = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bant")) || 240;
-      const yan = kutu("#side");
+      const yan = kutu("#telefon") || kutu("#side");
       const x1 = yan && yan.x < W - 8 && W > 1280 ? yan.x : W;
       r = { x: x0, y: y0 * 0.8, w: x1 - x0, h: bant - y0 * 0.8 };
       kesme = bant + 2;

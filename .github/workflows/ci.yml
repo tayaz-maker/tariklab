@@ -16,8 +16,6 @@ jobs:
       full: ${{ steps.route.outputs.full }}
       browser: ${{ steps.route.outputs.browser }}
       routes: ${{ steps.route.outputs.routes }}
-      devlet: ${{ steps.route.outputs.devlet }}
-      duel: ${{ steps.route.outputs.duel }}
       campaign: ${{ steps.route.outputs.campaign }}
       balance: ${{ steps.route.outputs.balance }}
     steps:
@@ -72,8 +70,6 @@ jobs:
           - wave1-save
           - wave1-outcome
           - cete
-          - duel
-          - devlet
           - responsive
           - tc
     steps:
@@ -122,14 +118,6 @@ jobs:
         run: |
           node --experimental-strip-types --import ./scripts/ts-alias.mjs scripts/cete-outcome-browser.mjs
           CETE_BUILD=1 CETE_LABEL=built node --experimental-strip-types --import ./scripts/ts-alias.mjs scripts/cete-outcome-browser.mjs
-      - name: Duel archive, save and 2.5D responsive regression
-        if: matrix.suite == 'duel' && (needs.changes.outputs.duel == 'true')
-        timeout-minutes: 5
-        run: node scripts/duel-browser.mjs
-      - name: DEVLET map transition mobile regression
-        if: matrix.suite == 'devlet' && (needs.changes.outputs.devlet == 'true')
-        timeout-minutes: 5
-        run: node scripts/devlet-map-transition-browser.mjs
       - name: Responsive and interaction regression (TR/EN, 16 live routes)
         if: matrix.suite == 'responsive' && (needs.changes.outputs.browser == 'true')
         timeout-minutes: 10

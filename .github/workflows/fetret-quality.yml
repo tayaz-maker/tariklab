@@ -61,7 +61,7 @@ jobs:
           path: ${{ runner.temp }}/screenshots/fetret
           retention-days: 7
   mobile:
-    # Arayüz v2 mobil matrisi (11 ekran boyu × 15 durum; taşma, kırpma, örtüşme, dokunma hedefi, kontrast) üç dilde.
+    # Arayüz v2 mobil matrisi (11 ekran boyu × 19 durum; taşma, kırpma, örtüşme, dokunma hedefi, kontrast) üç dilde.
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:

@@ -6,6 +6,7 @@ on:
       - src/game/**
       - src/components/game/**
       - scripts/cete-quality-browser.mjs
+      - scripts/cete-telefon-browser.mjs
       - .github/workflows/cete-quality.yml
   workflow_dispatch:
 jobs:
@@ -33,6 +34,11 @@ jobs:
             npx playwright install --with-deps chromium --only-shell
           fi
       - run: node --experimental-strip-types --import ./scripts/ts-alias.mjs scripts/cete-quality-browser.mjs
+      - name: Telephone and watch
+        run: |
+          PORT=8088 HOST=127.0.0.1 node .output/server/index.mjs &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:8088/ > /dev/null && break; sleep 0.5; done
+          CETE_BASE=http://127.0.0.1:8088 node --experimental-strip-types --import ./scripts/ts-alias.mjs scripts/cete-telefon-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

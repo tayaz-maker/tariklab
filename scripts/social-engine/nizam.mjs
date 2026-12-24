@@ -1,9 +1,12 @@
 // A name, and what comes with it, done with a finger: run by bot.mjs and tour.mjs. Everything that can be brought to the door or come up at a
 // table, on the smallest screens; four chairs and a nickname on the crew's page; a table asked for at a corner and sat down at the evening
-// after; and somebody who comes along for a walk and gets into the car.
+// after; somebody who comes along for a walk and gets into the car. And what the street calls them, sixteen ways; a Friday in the yard of the
+// mosque; and what is on one, behind the cupboard and in the boot.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { ADAM, HUSUMET, MASA, ORGUT, RICA, TEMIZ, TOREN } from "../../src/games/social-engine/world/nizam.ts";
+import { ADSOZ, CUMA, SOKAK_ADI } from "../../src/games/social-engine/world/ad.ts";
+import { AVLU } from "../../src/games/social-engine/sim/ad.ts";
 import { TABLE } from "../../src/games/social-engine/sim/nizam.ts";
 import { turfDef } from "../../src/games/social-engine/world/turf.ts";
 import { SIZES, audit } from "./phone.mjs";
@@ -95,6 +98,9 @@ export async function nizamChecks(browser, base, out) {
   await scene("birak:", ORGUT.birak, "birak");
   for (const t of [ORGUT.gir, ...ORGUT.isler, ...ORGUT.yuksel, ORGUT.ayril]) await scene("orgut:keten", t);
   for (const t of TEMIZ) await scene("temiz:", t, t.id === "ilk" ? "halka" : "");
+  for (const k of Object.keys(SOKAK_ADI)) await scene(`ad:${k}`, ADSOZ, k === "sessiz" ? "ad" : "");
+  await scene("cuma:ferhat:halil", CUMA.husum, "cuma");
+  await scene("cuma:keten:halil", CUMA.rakip);
   report.met = met;
   // one of them answered with a finger
   await scene("rica:", RICA.find((t) => t.id === "cukur"));
@@ -118,6 +124,59 @@ export async function nizamChecks(browser, base, out) {
   assert.deepEqual(await se(() => [window.__se.world().player.nizam.rol.sag, !!window.__se.world().player.nizam.lakap.ferhat]), ["ferhat", true]);
   await look("somebody with a chair and a name", "adam-sayfa");
   await shut();
+
+  // ---- what the street calls one, and what is on one ----
+  for (const [i, tarz] of [[6, 0, 0], [0, 8, 0], [0, 0, 9]].entries()) {
+    await to(noon(49) + 60 + i * 10, [30.5, 25.4], { nizam: book({ ad: { s: ["Fısıltı", "Kapı Kolu", "Kırmızı Kart"][i], k: "sessiz", m: 0 } }) });
+    await se((t) => {
+      const w = window.__se.world();
+      w.player.law.tarz = t;
+      w.player.law.heat = 45;
+      w.player.law.charges = [{ k: "tezgah", m: 0, proof: 0.3, iz: { ort: 1 } }];
+      window.__se.phone("tayfa");
+    }, tarz);
+    await page.waitForTimeout(150);
+    assert.match(await page.textContent("#panel"), /Fısıltı|Kapı Kolu|Kırmızı Kart/);
+    await look(`known for it: ${tarz}`, i === 2 ? "ad-sayfa" : "", SMALL);
+    await shut();
+    await se(() => window.__se.open("svc:suc"));
+    await page.waitForTimeout(150);
+    await look(`dark work, known for it: ${tarz}`, "", SMALL);
+    await shut();
+  }
+  await to(noon(49) + 200, [30.5, 25.4], {});
+  await se(() => {
+    const w = window.__se.world(),
+      p = w.player;
+    p.inv = { ...p.inv, bicak: 1, levye: 1, celik: 1, yardim: 2, esrar: 4 };
+    p.stats.saglik = 52;
+    p.zula = { ev: { tabanca: 1, eroin: 2 } };
+    p.cars = [...p.cars.filter((c) => c.id !== 71), { id: 71, k: "araba", x: 31.6, y: 24.6, a: 0, v: 0, fuel: 90, cond: 80, col: 3, how: "own", tax: 1e9 }];
+    window.__se.open("svc:zula");
+  });
+  await page.waitForTimeout(200);
+  await look("what is on one, beside the car", "ust");
+  await page.locator('#panel [data-svc="koy:car:levye"]').tap();
+  await page.waitForTimeout(150);
+  await page.locator('#panel [data-svc="sar"]').tap();
+  await page.waitForTimeout(150);
+  assert.deepEqual(await se(() => [window.__se.world().player.zula.car[71].levye, window.__se.world().player.inv.levye ?? 0, window.__se.world().player.inv.yardim]), [1, 0, 1]);
+  await look("put away and bandaged", "", SMALL);
+  await shut();
+
+  // ---- a Friday, with a finger ----
+  let fri = 50;
+  while ((fri + 1) % 7 !== 4) fri++;
+  await to(noon(fri) + 85, [AVLU.x, AVLU.y], { nizam: book({ husum: [{ who: "ferhat", yon: "sen", next: 1e12, n: 1 }], cuma: { by: "halil", k: "husum", id: "ferhat", m: noon(fri) + 85 } }) });
+  await page.waitForFunction(() => window.__se.target()?.id === "cuma", null, { timeout: 8000 });
+  await page.screenshot({ path: join(out, "nizam-avlu.png") });
+  await page.locator("#prompt").tap();
+  await page.waitForSelector("#panel .an-yol", { timeout: 6000 });
+  assert.match(await page.textContent("#panel"), /Cuma çıkışı/i);
+  await page.locator("#panel .an-yol [data-w^='yol:']").first().tap();
+  await page.waitForTimeout(150);
+  await page.locator("#panel [data-w='kapat']").tap();
+  assert.equal(await se(() => window.__se.world().player.nizam.husum.length), 0);
 
   // ---- a table is asked for at a corner, and sat down at ----
   const c = turfDef("degirmen").corner;

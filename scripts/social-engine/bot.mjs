@@ -22,6 +22,8 @@ import { caperChecks } from "./caper.mjs";
 import { wardChecks } from "./ward.mjs";
 import { nizamChecks } from "./nizam.mjs";
 import { habitChecks } from "./habit.mjs";
+import { fateChecks } from "./fate.mjs";
+import { taniChecks } from "./tani.mjs";
 import { fameChecks } from "./fame.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
@@ -420,7 +422,7 @@ try {
   await page.waitForSelector('#panel [data-svc="yankesici"]');
   assert.equal(await page.textContent("#panel h2"), "Karanlık işler");
   assert.match(await page.textContent("#panel .rows"), /temiz/);
-  assert.equal(await page.locator("#panel [data-svc]").count(), 9, "nine things to do, each enabled or saying why not");
+  assert.equal(await page.locator("#panel [data-svc]").count(), 11, "eleven things to do (a till by day and the table of a big job came with D7b), each enabled or saying why not");
   await page.screenshot({ path: join(out, "dark.png") });
   await page.click('#panel [data-a="close"]');
   await page.waitForSelector("#panel", { state: "hidden" });
@@ -755,6 +757,10 @@ try {
   report.checks.caper = await caperChecks(browser, base, out);
   // the days inside, a biscuit tin, two who lend, and crates on a Thursday night (ward.mjs)
   report.checks.ward = await wardChecks(browser, base, out);
+  // how a life may end, what is on the wrist, twelve names on the ground and a closed envelope (fate.mjs)
+  report.checks.fate = await fateChecks(browser, base, out);
+  // a scarf, the boxes over the doors and the ways out of a file; a door behind which somebody waits (tani.mjs)
+  report.checks.tani = await taniChecks(browser, base, out);
   // a name and what comes with it: whoever knocks, four chairs, a table, and somebody who comes along (nizam.mjs)
   report.checks.nizam = await nizamChecks(browser, base, out);
   // what has a hold on one: thirteen evenings, a voice, a desk, a ward, a ring of chairs (habit.mjs)
