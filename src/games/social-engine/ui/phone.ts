@@ -298,8 +298,9 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
   if (verb === "yol") return { walk: [Number(a), Number(b)] };
   if (verb === "kapi") return go("is", a);
   if (verb === "oku") {
+    const away = w.player.held;
     tel.said = schoolPress(w, verb, a) ?? "";
-    return w.player.held ? { close: true } : null;
+    return w.player.held && w.player.held !== away ? { close: true } : null;
   }
   const jobSaid = jobPress(w, verb, a) ?? schoolPress(w, verb, a);
   if (jobSaid !== null && verb === "okul") tel.top = true;

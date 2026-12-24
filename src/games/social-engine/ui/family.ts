@@ -121,7 +121,9 @@ function wedding(w: World, act: Act, rows: Rows): string {
 /** A press on any of them: what is said, or null when it was none of these. */
 export function familyPress(w: World, verb: string, a: string, b: string): { said: string; close?: boolean; svc?: string } | null {
   const was = sure,
-    say = (said: string): { said: string; close?: boolean } => ({ said, close: !!w.player.held });
+    away = w.player.held,
+    // it closes for whatever takes the player away, not for whoever is at the doctor's already and is only leafing through
+    say = (said: string): { said: string; close?: boolean } => ({ said, close: !!w.player.held && w.player.held !== away });
   sure = "";
   if (verb === "aileara") return say(ringHome(w, a as KinWho));
   if (verb === "ailepara") return say(sendHome(w, Number(a)));
