@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { FALLING, NEED_IT, RENT_TALK } from "../../src/games/social-engine/world/dues.ts";
 import { dateOf } from "../../src/games/social-engine/core/time.ts";
+import { levelIn, monthNo } from "../../src/games/social-engine/core/prices.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { COUNTERS, PAGES, TABS, misread } from "./worst.mjs";
@@ -152,6 +153,20 @@ export async function duesChecks(browser, base, out) {
   await page.locator("#panel .ph-opts button, #panel [data-ph]").filter({ hasText: "Tavandan artır" }).first().tap();
   await page.waitForTimeout(200);
   assert.ok((await me()).props[0].tenant.rent > 625, "and it went up");
+
+  // ---- a sum typed at the counter is in the lira of the day ----
+  const day = on(2024, 5, 14, 11 * 60),
+    unit = levelIn(monthNo(day));
+  await to(day, { rent: 1500, since: on(2020, 5), f: { yil: 4 } });
+  await se(([a, b]) => Object.assign(window.__se.world().player, { money: a, fin: { ...window.__se.world().player.fin, bank: b, icra: null } }), [3000 / unit, 100 / unit]);
+  await se(() => window.__se.open("svc:atm"));
+  await page.locator("#svc-amount").fill("1.250");
+  await page.locator('#panel [data-svc="yatir"]').tap();
+  await page.waitForTimeout(200);
+  assert.match(await page.textContent("#panel"), /₺1\.250/, "said as it was typed");
+  const q = await me();
+  assert.ok(Math.abs(q.fin.bank * unit - 1350) < 0.2 && Math.abs(q.money * unit - 1750) < 0.2, `${q.money * unit} in the pocket, ${q.fin.bank * unit} at the bank`);
+  await look("the cash machine in 2024", "atm", SMALL);
 
   // ---- the last December before two noughts go: every label at its longest, on the smallest screens ----
   const longest = async () => {

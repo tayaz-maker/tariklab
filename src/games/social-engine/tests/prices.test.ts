@@ -7,7 +7,7 @@ import { join } from "node:path";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf } from "../core/time.ts";
 import { at, level, levelIn, monthNo, noughts, unit } from "../core/prices.ts";
-import { even, lira, priced, q25, r2, tl, tlShort, typed } from "../core/money.ts";
+import { amountOf, even, lira, priced, q25, r2, tl, tlShort, typed } from "../core/money.ts";
 import { FALL, board, minWageIn, moneyLines, pricesMinute, raised, raiseMonth, rentCap, talkOfTheDay, wageLevel, walls, yearly } from "../sim/prices.ts";
 import { ERAS, PAPER } from "../world/dues.ts";
 import { ITEMS } from "../world/people.ts";
@@ -90,6 +90,12 @@ test("a basket of what the street sells follows the years, and 2017 is said to t
   assert.equal(tl(typed(300)), "₺300");
   for (const v of [100, 250, 500, 1000, 2000]) assert.match(tl(even(v)), /^₺[\d.]*0+$/, `a round sum: ${tl(even(v))}`);
   at(on(2017, 6));
+});
+
+test("a sum is read the way it is written here: a dot between thousands, a comma before the kuruş", () => {
+  for (const [t, v] of [["1.250", 1250], ["12.500", 12500], ["1.250.000", 1250000], ["1.250,50", 1250.5], ["1250,5", 1250.5], ["1250.5", 1250.5], ["1.5", 1.5], ["0.125", 0.125], ["250", 250], [" ₺2.500 ", 2500], ["400 TL", 400], ["1.2500", 1.25]] as const) assert.equal(amountOf(t), v, t);
+  assert.equal(amountOf("  "), 0, "nothing typed");
+  for (const t of ["yüz", "1,2,3", "1.250.50"]) assert.ok(Number.isNaN(amountOf(t)), `“${t}” is not a sum`);
 });
 
 test("the minimum wage as it was read out, and whoever lives on it can still live on it in every one of the years", () => {

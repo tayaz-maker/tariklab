@@ -19,6 +19,12 @@ export function even(n: number): number {
     s = v / p < 2 ? p / 5 : p / 2;
   return (Math.round(v / s) * s) / k;
 }
+/** A number as somebody typed it: "1.250,50", "1250,5" and "1250.5" are what they look like, and a dot with three figures after it stands
+ *  between thousands, as on every label here. */
+export function amountOf(text: string): number {
+  const t = text.replace(/[₺\s]|TL/gi, "");
+  return Number(t.includes(",") || /^[1-9]\d{0,2}(\.\d{3})+$/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t);
+}
 /** What was typed or read in the lira of the day, in the lira everything is kept in. */
 export const typed = (n: number): number => n / unit();
 
