@@ -19,6 +19,7 @@ import { chanceOf } from "./story.ts";
 import { airs, soil } from "./wear.ts";
 import { earn } from "./finance.ts";
 import { hold } from "./vice.ts";
+import { keepsShopAt, nextOpening, shopAct, shopCall, shopView, tend } from "./shop.ts";
 import { rumour } from "./gossip.ts";
 import { hasNumber, oddDone, planOn, text } from "./phone.ts";
 import { whenWord } from "./agenda.ts";
@@ -181,6 +182,8 @@ export function nextCall(w: World): { m: number; x: number; y: number } | null {
     put(nextClass(w), schoolOf(a.id));
   }
   if (p.service.st === "sevk") put(p.service.due, { x: 25.5, y: 28.5 });
+  const shop = nextOpening(w);
+  if (shop) put(shop.m, shop);
   return out.sort((x, y) => x.m - y.m)[0] ?? null;
 }
 /** Where work, school, the army or whoever hires wants the player just now. */
@@ -198,7 +201,7 @@ export function workStop(w: World): { x: number; y: number; name: string; label:
     return { x: post.x, y: post.y, name: post.name, label: "Görüşmeye gir", m: c.seek.m };
   }
   const at = shiftAt(w, 45);
-  if (!at) return school;
+  if (!at) return school ?? shopCall(w);
   const post = postOf(c.job!.post);
   return { x: post.x, y: post.y, name: post.name, label: post.ferry ? "Vapura bin, işe git" : "İşbaşı yap", m: at };
 }
@@ -213,6 +216,7 @@ export function workDo(w: World): string {
   if (serviceCall(w)) return serviceDo(w);
   const school = schoolCall(w);
   if (school && stop.label === school.label) return classDo(w);
+  if (stop.label === "Dükkânı aç") return tend(w);
   if (c.seek && m >= c.seek.m - 45 && m <= c.seek.m + 25) {
     if (m < c.seek.m - 20) return `Erken geldin; ${atTime(clockText(c.seek.m))} seni alacaklar.`;
     c.at = { k: "gorusme", id: c.seek.post, m, step: 0, score: m > c.seek.m + 8 ? -1 : 0 };
@@ -305,6 +309,7 @@ export function momentView(w: World): View | null {
   if (!at) return null;
   if (at.k === "sinav") return examView(w);
   if (at.k === "asker") return serviceView(w);
+  if (at.k === "dukkan") return shopView(w);
   const post = postOf(at.id),
     boss = bossOf(w, post),
     way = (id: string, label: string, check?: [Attr, number]): WayOut => ({ id, label, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}) });
@@ -349,7 +354,7 @@ export function bestWay(w: World): string {
   const v = momentView(w);
   if (!v) return "";
   const c = w.player.career.at!,
-    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
+    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
   if (v.k === "terfi") return v.ways.filter((q) => q.check).sort((a, b) => b.chance! - a.chance!)[0].id;
   return (sure ?? v.ways.find((q) => !q.check) ?? v.ways[0]).id;
 }
@@ -389,6 +394,7 @@ export function momentAct(w: World, id: string): string {
   const cast = o.check ? `🎲 ${ATTR_LABELS[o.check[0]][0]}: ${ok ? "tuttu" : "tutmadı"}. ` : "";
   if (at.k === "sinav") return cast + examAct(w, id, ok);
   if (at.k === "asker") return cast + serviceAct(w, id, ok);
+  if (at.k === "dukkan") return cast + shopAct(w, id, ok);
   if (at.k === "gorusme") return cast + answerBoss(w, at, id, ok);
   c.at = null;
   if (at.k === "terfi") return cast + chair(w, id, ok);
@@ -534,7 +540,7 @@ function close(w: World, why: "istifa" | "kovuldu" | "cikarildi" | "deneme" | "e
     p.held = null;
     p.sleepUntil = 0;
   }
-  if (p.routine.work.k === "isim") Object.assign(p.routine.work, { k: "cikar", from: hm(9), to: hm(17), days: 0b0111111 });
+  if (p.routine.work.k === "isim") Object.assign(p.routine.work, p.shop ? { from: p.shop.open[0], to: p.shop.open[1], days: p.shop.days } : { k: "cikar", from: hm(9), to: hm(17), days: 0b0111111 });
   if (c.f.kalk !== undefined) {
     Object.assign(p.routine, { wake: c.f.kalk, bed: c.f.yat });
     delete c.f.kalk;
@@ -859,6 +865,7 @@ export function terms(post: Post, rung = 0): string {
 export function engaged(w: World, from: number, to = from): string {
   for (let at = from; ; at = Math.min(to, at + 30)) {
     if (atWorkAt(w, at)) return "kendi işin var";
+    if (keepsShopAt(w, at)) return "dükkân açık olacak";
     const s = schoolAt(w, at);
     if (s) return s.startsWith("sınav") ? "sınavın var" : "dersin var";
     if (w.player.service.st === "sevk" && at > w.player.service.due - 60) return "askerde olacaksın";

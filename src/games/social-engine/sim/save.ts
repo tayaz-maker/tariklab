@@ -5,6 +5,7 @@ import { emptyElden } from "./trade.ts";
 import { emptyRoutine } from "./routine.ts";
 import { emptyCareer } from "./career.ts";
 import { schoolingOf } from "./school.ts";
+import { moveIn } from "./shop.ts";
 import { emptyService } from "./service.ts";
 import { giveAims } from "./aims.ts";
 import type { World } from "../core/types.ts";
@@ -79,6 +80,8 @@ export function bringForward(w: World): World {
   w.talk ??= emptyTalk();
   giveAims(w);
   w.npcs = w.npcs.map(fitNpc);
+  p.shop ??= null;
+  moveIn(w);
   w.v = SAVE_VERSION;
   return w;
 }

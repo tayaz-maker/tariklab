@@ -1,4 +1,4 @@
-// How the seven ways of living in Daramcık pay, and beside them an eighth that only lets time go by, over many lives: plays src/games/social-engine/tests/lives.ts on every core
+// How the eight ways of living in Daramcık pay, and beside them a ninth that only lets time go by, over many lives: plays src/games/social-engine/tests/lives.ts on every core
 // and draws the table that docs/social-engine/BALANCE.md shows.
 //
 //   node scripts/social-engine/balance.mjs [paths=all] [seeds=200] [days=180] [out=/tmp/social-engine-lives.jsonl] [table.md]
@@ -14,8 +14,8 @@ import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ALL = ["durust", "ticaret", "suc", "kumar", "karisik", "kariyer", "diploma", "duzen"],
-  NAMES = { durust: "Dürüst iş", ticaret: "Ticaret", suc: "Suç", kumar: "Kumar", karisik: "Karışık", kariyer: "Kadrolu iş", diploma: "Kurs, sonra iş", duzen: "Yalnız zaman geçirme" },
+const ALL = ["durust", "ticaret", "suc", "kumar", "karisik", "kariyer", "diploma", "esnaf", "duzen"],
+  NAMES = { durust: "Dürüst iş", ticaret: "Ticaret", suc: "Suç", kumar: "Kumar", karisik: "Karışık", kariyer: "Kadrolu iş", diploma: "Kurs, sonra iş", esnaf: "Esnaf", duzen: "Yalnız zaman geçirme" },
   [which = "all", seeds = "200", days = "180", out = join(tmpdir(), "social-engine-lives.jsonl"), table] = process.argv.slice(2),
   paths = which === "all" ? ALL : which.split(","),
   lives = fileURLToPath(new URL("../../src/games/social-engine/tests/lives.ts", import.meta.url));
@@ -35,8 +35,11 @@ async function hand() {
     await new Promise((ok, no) => {
       const child = spawn(process.execPath, ["--experimental-strip-types", "--no-warnings", lives, path, days, String(seed), "1"], { stdio: ["ignore", "pipe", "inherit"] });
       let said = "";
+      // a life that stands still is a fault in it, and is said so instead of being waited for
+      const late = setTimeout(() => child.kill(), Math.max(4, Number(days) / 15) * 60000);
       child.stdout.on("data", (d) => (said += d));
       child.on("close", (code) => {
+        clearTimeout(late);
         const line = said.split("\n").find((l) => l.startsWith("{"));
         if (code || !line) return no(new Error(`${path} ${seed} ended with ${code}`));
         appendFileSync(out, `${line}\n`);

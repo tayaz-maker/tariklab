@@ -11,6 +11,9 @@ on:
       days:
         description: "Days in a life; under 60 the table goes by the week"
         default: "180"
+      paths:
+        description: "Which ways, with commas between; all of them otherwise"
+        default: "all"
 permissions:
   contents: read
 concurrency:
@@ -19,6 +22,7 @@ concurrency:
 env:
   SEEDS: ${{ inputs.seeds }}
   DAYS: ${{ inputs.days }}
+  WAYS: ${{ inputs.paths }}
 jobs:
   lives:
     name: lives (${{ matrix.part }})
@@ -36,7 +40,7 @@ jobs:
       - name: A tenth of the lives
         env:
           SE_PART: ${{ matrix.part }}/10
-        run: node scripts/social-engine/balance.mjs all "$SEEDS" "$DAYS" "$RUNNER_TEMP/lives-${{ matrix.part }}.jsonl"
+        run: node scripts/social-engine/balance.mjs "$WAYS" "$SEEDS" "$DAYS" "$RUNNER_TEMP/lives-${{ matrix.part }}.jsonl"
       - uses: actions/upload-artifact@v4
         with:
           name: lives-${{ matrix.part }}
@@ -60,7 +64,7 @@ jobs:
         run: |
           cat "$RUNNER_TEMP"/parts/*.jsonl > "$RUNNER_TEMP/lives.jsonl"
           wc -l "$RUNNER_TEMP/lives.jsonl"
-          node scripts/social-engine/balance.mjs all "$SEEDS" "$DAYS" "$RUNNER_TEMP/lives.jsonl" "$RUNNER_TEMP/table.md"
+          node scripts/social-engine/balance.mjs "$WAYS" "$SEEDS" "$DAYS" "$RUNNER_TEMP/lives.jsonl" "$RUNNER_TEMP/table.md"
           cat "$RUNNER_TEMP/table.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:

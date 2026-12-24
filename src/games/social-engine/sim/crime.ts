@@ -12,7 +12,7 @@ import { rint, rnd, rnd2 } from "../core/rng.ts";
 import { bump } from "./stats.ts";
 import { STUFF, armed, has, hold } from "./vice.ts";
 import { say, visible } from "./npc.ts";
-import { VENUES, isOpenAt, venueAt, isHome, homeOfTier } from "../world/map.ts";
+import { VENUES, isOpenAt, venueAt, isHome, homeOfTier, isShopRoom } from "../world/map.ts";
 import type { View } from "./finance.ts";
 import { mettle, startFight } from "./fight.ts";
 import { brawn, coolRate, foundRate, noticeRate, proofRate, sleight } from "./rpg.ts";
@@ -88,7 +88,7 @@ function shutShop(w: World): string | null {
     m = minuteOf(w);
   if (!(todOf(m) < hm(5, 30))) return null;
   for (const b of VENUES) {
-    if (isHome(b.id) || isOpenAt(b.id, todOf(m))) continue;
+    if (isHome(b.id) || isShopRoom(b.id) || isOpenAt(b.id, todOf(m))) continue;
     if ((b.door!.out[0] + 0.5 - p.x) ** 2 + (b.door!.out[1] + 0.5 - p.y) ** 2 < 2.6) return b.id;
   }
   return null;

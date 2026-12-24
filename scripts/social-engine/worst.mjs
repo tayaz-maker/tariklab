@@ -6,11 +6,24 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
+import { createWorld } from "../../src/games/social-engine/sim/create.ts";
+import { step } from "../../src/games/social-engine/sim/engine.ts";
+import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 
-const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber kose".split(" ");
-const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul"];
+const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin giyim mobilya terzi berber kose yer:selvi yer:kosk".split(" ");
+const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan"];
 const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
 
+/** A shop with two hands in it, opened by the game's own rules; the worst of the three lives swells it afterwards. */
+const SHOP = (() => {
+  const w = createWorld(3, "Ada");
+  while (w.tick < 20 * 60 * 28) step(w);
+  w.player.fin.bank = 1e5;
+  for (const n of w.npcs) n.rel.player = 60;
+  openShop(w, "cinar", "bakkal");
+  for (const id of ["elif", "cemo"]) takeOn(w, id, id === "elif");
+  return w.player.shop;
+})();
 /** What each of the three has, written into the world. */
 export const LIVES = {
   // everything there is, and as much of it as the rules allow
@@ -197,7 +210,7 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
       problems = new Set(),
       short = new Set();
     let looked = 0;
-    const shot = (what) => page.screenshot({ path: join(out, `worst-${name}-${what}.png`) }),
+    const shot = (what) => page.screenshot({ path: join(out, `worst-${name}-${what.replace(/[^\w-]+/g, "-")}.png`) }),
       look = async (label, picture = label) => {
         await page.waitForTimeout(420); // the HUD looks at the world a few times a second, and may have something new to slide in
         for (const [width, height] of sizes) {
@@ -254,6 +267,32 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
       await se(([v, a]) => window.__se.phone(v, a), [verb, arg]);
       await look(`telephone: ${verb} ${arg}`, `phone-${verb}-${arg}`);
     }
+    // a shop of one's own: a name as long as its board, sums as long as its till, everybody in its book
+    for (const leaf of ["bugun", "raf", "ekip", "yer"]) {
+      await again();
+      await se(([shop, big]) => {
+        const w = window.__se.world(),
+          m = window.__se.minute(),
+          s = (w.player.shop = structuredClone(shop)),
+          d = Math.floor(m / 1440);
+        Object.assign(s, { since: m - 90000, ready: m - 80000, last: d });
+        for (const h of s.hands) h.since = m - 50000;
+        if (big) {
+          Object.assign(s, { name: "WMWMWMWM MWMWMWMWM", till: 12345678.95, owe: 987654.32, tab: 765432.1, tabDue: m + 9000, onTab: true, ad: 100, trust: 2 });
+          s.today = { sales: 123456.75, cost: 9, n: 1234, lost: 987, glad: 0, waste: 0, sold: {}, miss: { sebze: 999, deterjan: 888, peynir: 777 } };
+          s.month = { sales: 9876543.21, cost: 8765432.1, out: 7654321.09 };
+          s.f.gecenAy = -1234567.89;
+          s.log = Array.from({ length: 40 }, (_, i) => ({ d: d - 40 + i, sales: i % 7 ? 98765.43 : 0, cost: 1, n: 999, lost: 99, sold: { ekmek: 9999 }, miss: { sebze: 99 } }));
+          for (const n of w.npcs) s.book[n.id] = { sum: 12345.67, since: 1 };
+          for (const k of ["sut", "yumurta", "makarna"]) s.stock[k] = [[98765, d]];
+          for (const h of s.hands) h.pay = 1234567;
+        }
+        window.__se.phone("dukkan");
+      }, [SHOP, name === "dolu"]);
+      await page.locator(`#panel [data-ph="yaprak:${leaf}"]`).tap();
+      await look(`telephone: the shop, ${leaf}`, `phone-dukkan-${leaf}`);
+    }
+    await se(() => (window.__se.world().player.shop = null));
     // this life shown to others: the card and its film are drawn with the same name and the same sums
     await again();
     await se(() => window.__se.open("pause"));

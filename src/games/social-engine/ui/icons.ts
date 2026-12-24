@@ -164,6 +164,10 @@ const DRAW: Record<string, (g: Pix) => void> = {
   cay: (g) => {
     g.r(5, 3, 6, 3, C.cream).r(5, 4, 6, 2, C.red).r(6, 6, 4, 2, C.red).r(5, 8, 6, 4, C.red).r(5, 8, 1, 4, lt(C.red, 2)).r(6, 12, 4, 1, dk(C.red)).r(3, 13, 10, 1, C.cream).p(7, 1, C.grey).p(8, 2, C.grey);
   },
+  dukkan: (g) => {
+    for (let i = 0; i < 14; i++) g.r(1 + i, 3, 1, 4, hex(Math.floor(i / 2) % 2 ? "#fff6df" : "#e0443a")).p(1 + i, 7, hex(Math.floor(i / 2) % 2 ? "#d8ccb0" : "#a8302a"));
+    g.r(1, 2, 14, 1, hex("#fff2d0")).r(2, 8, 12, 6, hex("#f0c05a")).r(3, 9, 5, 4, hex("#8fdcf0")).r(3, 9, 1, 4, hex("#e4fbff")).r(9, 9, 4, 5, hex("#7d4a2c")).p(12, 11, hex("#ffc93f"));
+  },
   is: (g) => {
     g.r(3, 5, 10, 9, C.brown).r(3, 5, 10, 2, lt(C.brown)).r(7, 5, 2, 9, C.gold).r(3, 9, 10, 1, C.gold).r(6, 3, 2, 2, C.gold).r(9, 3, 2, 2, C.gold);
   },

@@ -14,10 +14,13 @@ def brass(name="brass", **k):
 
 
 def wall_with_hole(w, h, m, depth=0.5, wide=9, tall=7, front=0.0):
-    """A wall with a plain rectangular opening."""
-    box(-(wide + w) / 4, front + depth / 2, -0.4, (wide - w) / 2, depth, tall, m, 0)
-    box((wide + w) / 4, front + depth / 2, -0.4, (wide - w) / 2, depth, tall, m, 0)
-    box(0, front + depth / 2, h, w, depth, tall - h, m, 0)
+    """A wall with a plain rectangular opening. Its three pieces share one origin, so the plaster runs on without a seam."""
+    side = (wide - w) / 2
+    for x, z, across, up in ((-(wide + w) / 4, -0.4, side, tall), ((wide + w) / 4, -0.4, side, tall), (0, h, w, tall - h)):
+        o = box(x, front + depth / 2, z, across, depth, up, m, 0)
+        for v in o.data.vertices:
+            v.co += o.location
+        o.location = (0, 0, 0)
 
 
 def floor(m, z=0.0, size=16):

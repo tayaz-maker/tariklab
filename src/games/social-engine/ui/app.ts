@@ -1,7 +1,7 @@
 import type { World } from "../core/types.ts";
 import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/goals.ts";
 import { DAY, DAY_NAMES, START_MIN, TPM, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { count, tl, tlShort } from "../core/money.ts";
+import { count, r2, tl, tlShort } from "../core/money.ts";
 import { PENSION } from "../sim/career.ts";
 import { LEVELS } from "../world/schools.ts";
 import { serviceAtStart } from "../sim/service.ts";
@@ -10,10 +10,9 @@ import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
 import { bodyLine } from "../sim/vice.ts";
 import { doing, handOver } from "../sim/routine.ts";
 import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop } from "../sim/pass.ts";
-import { desk, workPage, workPress } from "./work.ts";
-import { type Run, passPage, passStep, runPress, spotOf, timePage, timePress, zaman } from "./time.ts";
+import type { Run } from "./time.ts";
 import { netWorth } from "../sim/finance.ts";
-import { BUILDINGS, SERVICES, SPOTS, W, H, areaName, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/map.ts";
+import { BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, H, areaName, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/map.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/ferry.ts";
@@ -22,23 +21,25 @@ import { FAITHS, ORIGINS, PEOPLE, RENT, WOMEN } from "../world/people.ts";
 import { type Lead, type Need, leadOf, leadOpts, needOf } from "../sim/guide.ts";
 import { openingStart } from "../sim/opening.ts";
 import { findPath } from "../sim/path.ts";
-import { mountCreator } from "./creator.ts";
-import { cityAt, cityX, drawCity, drawMini, placeIcon, places, type Mark } from "./citymap.ts";
+import type { Mark } from "./citymap.ts";
 import { icon, iconCanvas, iconUrl, logo, paintIcons } from "./icons.ts";
 import { createStick, hostInsets, watchHand, watchPicture } from "./touch.ts";
 import { wayPoint } from "./way.ts";
 import { driveTo, steerTo } from "../sim/autopilot.ts";
 import { hangUp, sender, unread } from "../sim/phone.ts";
+import { whenHere } from "../core/late.ts";
+import {
+  ROLL_MS, cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, face as faceTag, goodPic, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, placeIcon, places, rollDie, runPress,
+  sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, zaman,
+} from "./pages.ts";
 import { KINDS, horn, rideOf, roadNear } from "../sim/wheels.ts";
-import { face as faceTag, phonePage, phonePress, tel } from "./phone.ts";
-import { goodPic } from "./elden.ts";
 import { aimShort } from "../sim/aims.ts";
 import { bondWord, memoryShort } from "../sim/memory.ts";
 import { reach } from "../sim/gossip.ts";
 import { handOf } from "../sim/crew.ts";
 import { ware } from "./wares.ts";
-import { closet, closetPage, closetPress } from "./closet.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./decor.ts";
+import { atShop, handsOn, shopName, stepOut, tend } from "../sim/shop.ts";
 import { atHome, stepClear } from "../sim/house.ts";
 import { OLD_SAVE, listSlots, readSlot, setAside, slotState } from "../sim/save.ts";
 import { NO_ROOM, atStake, damaged, fromFile, heldOnly, keep, openable, store, toFile } from "./keep.ts";
@@ -49,10 +50,7 @@ import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
 import { isWinter, showSeason } from "../core/season.ts";
 import { createAudio } from "./audio.ts";
 import { FACE, LADY, type Mood, drawFace, faceLook, portrait } from "../render/folk.ts";
-import { ROLL_MS, rollDie } from "./die.ts";
 import { createFeel } from "./feel.ts";
-import { lifeCard, lifeReel } from "./share.ts";
-import { sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork } from "./send.ts";
 import { MOVE_LABELS, fightAct, fightClose, fightMoves, moveChance, startFight, type Move } from "../sim/fight.ts";
 import { STORY_NAMES, STORY_PEOPLE, epilogue, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
 import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, learnPerk, levelNeed, perkBlock } from "../sim/rpg.ts";
@@ -367,7 +365,7 @@ function tapWorld(w: World, tx: number, ty: number): void {
 
 // ---- arranging the flat: the street stands still, the floor shows where a thing may go ------------------
 function decorOpen(): void {
-  if (!world || !atHome(world)) return;
+  if (!world || !(atHome(world) || (atShop(world) && !!venueAt(world.player.x, world.player.y)))) return;
   closePanel();
   decor.on = true;
   decor.hand = decor.at = null;
@@ -526,6 +524,8 @@ function frame(now: number): void {
     waiting = mode === "play" && w.player.held === "tramvay" && !riding,
     // a match is worth watching: it runs at ten times, not at the ninety of a night's sleep
     playing = mode === "play" && w.player.held === "halisaha",
+    // and so is one's own shop: as fast as whoever stands behind the counter likes
+    minding = mode === "play" && w.player.held === "dukkan",
     flowing = !!run && !run.stops && !run.end && mode === "play";
   if (flowing) {
     // days going by: the sums come first, and the street is glimpsed now and then
@@ -534,7 +534,7 @@ function frame(now: number): void {
     remember(w);
   }
   if (!paused || mode === "title") {
-    acc += dt * (riding ? 2 : waiting ? 20 : playing ? 10 : sleeping ? 90 : speed);
+    acc += dt * (riding ? 2 : waiting ? 20 : playing ? 10 : minding ? PACE[pace] : sleeping ? 90 : speed);
     let n = 0;
     while (acc >= TICK_MS && n < 240) {
       remember(w);
@@ -721,7 +721,7 @@ function hud(w: World, now: number): void {
   const m = minuteOf(w),
     p = w.player,
     inside = venueAt(p.x, p.y),
-    area = inside && inside.id === homeOfTier(p.home.tier) ? `Evin · ${homeName(p.home)}` : areaName(p.x, p.y);
+    area = inside && inside.id === homeOfTier(p.home.tier) ? `Evin · ${homeName(p.home)}` : inside && p.shop?.at === inside.id ? shopName(p.shop) : areaName(p.x, p.y);
   $("clock").textContent = clockText(m);
   $("date").textContent = `${dateText(m)} · ${DAY_NAMES[dowOf(m)]}`;
   const raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to;
@@ -852,9 +852,11 @@ function hud(w: World, now: number): void {
   }
   $("ping").hidden = now > pingUntil || !!w.convo || !!panel || !!w.fight;
   // at home with something to arrange
-  const home = atHome(w) && !w.convo && !p.sleepUntil && (p.house.box.length > 0 || p.house.items.length > 0);
+  const mine = !!p.shop && atShop(w) && !!venueAt(p.x, p.y),
+    home = (mine || (atHome(w) && (p.house.box.length > 0 || p.house.items.length > 0))) && !w.convo && !p.sleepUntil;
   $("arrange").hidden = !home;
-  $("arrange").classList.toggle("lead", p.house.box.length > 0);
+  $("arrange").classList.toggle("lead", mine ? p.shop!.box.length > 0 : p.house.box.length > 0);
+  if (home && $("arrange").lastChild!.textContent !== (mine ? "Dükkânı düzenle" : "Evi düzenle")) $("arrange").lastChild!.textContent = mine ? "Dükkânı düzenle" : "Evi düzenle";
   // at the wheel
   const c = rideOf(w);
   $("dash").hidden = !c || !!w.convo;
@@ -902,7 +904,8 @@ function hud(w: World, now: number): void {
       foot = touching() && innerHeight >= 480 ? Math.round(Math.max(left, right)) : 0;
     $("area").style.top = foot ? `${foot + 12}px` : "";
   }
-  $("sleep").hidden = !(p.sleepUntil > 0);
+  $("sleep").hidden = !(p.sleepUntil > 0) || p.held === "dukkan";
+  counterStrip(w, now);
   $("sleep").classList.toggle("ride", p.held === "tramvay");
   $("sleep-label").textContent = p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}`) : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
   if (w.fight && panel !== "fight") openPanel("fight");
@@ -911,6 +914,53 @@ function hud(w: World, now: number): void {
   else if (!p.bio.sex && !w.over && !panel && !w.convo && !run && !photo) openPanel("kimlik");
   else if (w.over && !w.fight && panel !== "over" && panel !== "send" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
+}
+
+// ---- behind one's own counter: the day goes by in front of it, and what is sold can be seen -----------------------------
+/** How many minutes to a second, by the button: to watch, to let it go by, and to have it over with. */
+const PACE = [4, 14, 80];
+let pace = 1,
+  sold = -1;
+function counterStrip(w: World, now: number): void {
+  const p = w.player,
+    s = p.shop,
+    on = !!s && p.held === "dukkan" && !w.convo && !w.fight;
+  $("counter").hidden = !on;
+  document.body.classList.toggle("in-shop", on);
+  if (!s) return void (sold = -1);
+  // what goes into the till rises over it, for whoever is there to see
+  if (sold >= 0 && s.today.sales > sold + 0.01 && (on || atShop(w)) && !run) {
+    const [x, y] = SHOP_ROOMS[s.at].counter;
+    floats.push({ text: `+${tl(r2(s.today.sales - sold))}`, x: x + 1, y: y - 0.4, born: now, col: "#9be7a8" });
+    if (pace < 2 || !on) audio.ui.coin(1);
+  }
+  sold = s.today.sales;
+  if (!on) return;
+  const put = (id: string, t: string): void => {
+      if ($(id).textContent !== t) $(id).textContent = t;
+    },
+    help = handsOn(w).map((n) => n.title);
+  put("counter-name", shopName(s));
+  put("counter-clock", clockText(minuteOf(w)));
+  put("counter-now", `${s.today.n} müşteri · ${tl(s.today.sales)}${help.length ? ` · ${help.join(", ")} yanında` : ""}`);
+  put("counter-speed", ["Hız ▸", "Hız ▸▸", "Hız ▸▸▸"][pace]);
+}
+$("counter").addEventListener("click", (e) => {
+  const k = (e.target as HTMLElement).closest<HTMLElement>("[data-k]")?.dataset.k,
+    w = world;
+  if (!k || !w) return;
+  audio.ui.pick();
+  if (k === "hiz") {
+    pace = (pace + 1) % PACE.length;
+    counterStrip(w, performance.now()); // said at once, not at the next look round
+  } else if (k === "birak") w.toast = { text: stepOut(w), tick: w.tick };
+  else openShopBook();
+});
+/** The shop's own page on the telephone. */
+function openShopBook(): void {
+  tel.app = "dukkan";
+  tel.said = "";
+  openPanel("phone");
 }
 
 /** What is on the dark while the player is out of the world for a while. */
@@ -944,11 +994,13 @@ function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "wheels") return { icon: "arac", verb: "Bin", of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "steal") return { icon: "cal", verb: "Zorla", of: touching() ? t.label.split(" · ")[0] : t.label };
   if (t.kind === "off") return { icon: "kalk", verb: "İn", of: touching() ? "" : t.label };
+  if (t.id.startsWith("yer:")) return { icon: "dukkan", verb: "Bak", of: touching() ? "boş dükkân" : t.label };
+  if (t.id === "dukkan") return { icon: "defter", verb: "Defter", of: touching() ? "dükkânın" : t.label };
   const svcDeed: Record<string, [string, string]> = { benzin: ["benzin", "Benzin"], kiralik: ["arac", "Kirala"], galeri: ["arac", "Gir"], giyim: ["dolap", "Gir"], mobilya: ["koltuk", "Gir"], terzi: ["dolap", "Gir"], berber: ["otur", "Otur"], atm: ["atm", "ATM"], tramvay: ["bin", "Bin"], keten: ["cal", "Çal"], halisaha: ["hedef", "Git"], kose: ["tayfa", "Köşe"] };
   const [ic, verb] = svcDeed[t.id] ?? ["gir", "Gir"];
   return { icon: ic, verb, of: touching() ? (SVC_SHORT[t.id] ?? "") : t.label };
 }
-const SVC_SHORT: Record<string, string> = { pasaj: "Sahaf Pasajı", eczane: "Eczane", keten: "arka kapı", gece: "Yıldız Pavyon", kahve: "Kıraathane", karakol: "Karakol", ibadet: "Cami", hamam: "Çifte Hamam", muhtar: "Muhtarlık", halisaha: "halı saha", tramvay: "tramvaya", kiralik: "scooter", galeri: "Oto Galeri", benzin: "pompa", giyim: "Değirmen Giyim", mobilya: "Tepe Mobilya", terzi: "Terzi Arif", berber: "Berber Cemil", kose: "kimin?" };
+const SVC_SHORT: Record<string, string> = { pasaj: "Sahaf Pasajı", eczane: "Eczane", keten: "arka kapı", gece: "Yıldız Pavyon", kahve: "Kıraathane", karakol: "Karakol", ibadet: "Cami", hamam: "Çifte Hamam", muhtar: "Muhtarlık", halisaha: "halı saha", tramvay: "tramvaya", kiralik: "scooter", galeri: "Oto Galeri", benzin: "pompa", giyim: "Değirmen Giyim", mobilya: "Tepe Mobilya", terzi: "Terzi Arif", berber: "Berber Cemil", kose: "kimin?", "yer:selvi": "boş dükkân", "yer:cinar": "boş dükkân", "yer:kosk": "boş dükkân", dukkan: "dükkânın" };
 const touching = (): boolean => document.body.hasAttribute("data-touch");
 function setIcon(el: HTMLElement, name: string): void {
   if (el.dataset.n === name) return;
@@ -1341,6 +1393,7 @@ let perkMsg = "";
 /** The counter the player is standing at, what the clerk last said and what is typed in the amount box. */
 const svc = { id: "", msg: "", amount: "" };
 function openService(id: string, msg = ""): void {
+  if (id === "dukkan") return openShopBook();
   svc.id = id;
   svc.msg = msg;
   if (id === "canta" || id === "hayat") openPanel("journal", id === "canta" ? "bag" : "life");
@@ -1574,6 +1627,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Kadrolu iş</h3><p>Telefondaki <b>İş Kapısı</b>'nın <b>Kadrolu</b> sayfasında o hafta adam arayan yerler var; dükkânın sahibine yüz yüze de sorabilirsin. Görüşme iste, saatinde git, sorulara cevap ver. İşe girince mesai saati yaklaşınca sol üstteki kart seni çağırır. Maaş ayın beşinde yatar. Zamanında ve temiz git: patronun gözüne girersen, üstündeki koltuk boşalınca terfi edersin. Haber vermeden üç gün gelmezsen kovulursun. Sigortalıysan ilacın ucuzlar, banka sana daha çok borç verir, ${count(PENSION.days)} günün dolunca emekli olursun. İzin ve istifa <b>İşim</b> sayfasında.</p>
       <h3>Okul</h3><p>Telefondaki <b>Okul</b> sayfasından yazılırsın: dışarıdan lise, meslek ve sağlık kursları, ustalık belgesi, memurluk sınavı, ön lisans, üniversite. Akşam dersleri Sahaf Pasajı'nın üst katında; üniversite karşı yakada, vapurla. Dersine git, evde kitabını aç; sınava ne kadar hazır olduğun sayfada yazar. Harç ayın onunda çekilir. Diploma yeni işlerin kapısını açar, işe yukarıdan başlatır ve terfini yaklaştırır.</p>
       <h3>Askerlik</h3><p>Yirmili yaşlarda bir erkeksen şubeden bir gün haber gelir: okuyorsan tecil edersin, bir kez mazeret bildirebilirsin ya da sevkini alırsın. On iki ay sürer, üniversite bitirene altı ay; 2018 güzünde ve 2019 yazından sonra parası olan bedelliyle üç dört haftada döner. Gittiğinde <b>Terhise geç</b> ile zamanı geçirirsin; ayda bir bir şey olur ve sana sorulur. Geride kiran, borcun ve bekleyenin kalır; yola çıkmadan evini, işini düzenle.</p>
+      <h3>Dükkân</h3><p>Mahallede üç boş dükkân var: ikisi Pazar Caddesi'nde, biri İskele Meydanı'nda. Kapısında <b>Bak</b> de; büfe, bakkal, kahve, lokanta, kırtasiye, tamirci, internet kafe ya da ders stüdyosu açarsın. Ertesi sabah kepengi sen kaldırırsın; tezgâhın arkasındayken gün önünden akar, <b>Hız</b> ile hızlanır. Gelen komşudur, parayı kendi cebinden verir: fiyata, çeşide, adına, yakınlığına bakar. Telefondaki <b>Dükkân</b> sayfasından fiyat koyar, mal ısmarlar, eleman alır, içini düzenlersin. Ayın birinde kira, fatura, prim ve vergi birlikte gelir. Açılmayan dükkânı mahalle unutur; altmış günde batar.</p>
       <h3>Selvili</h3><p>Caminin ötesinde, tramvayın son iki durağında Selvili var: salı günleri pazar kurulur, Çifte Hamam her gün açıktır, muhtarlık hafta içi dertlere bakar, akşamları halı sahada maç olur. Pazardan ya da bakkaldan haftalık erzak alıp evde ocağın başında <b>E</b> ile yemek pişirirsen lokantanın yarı fiyatına doyarsın.</p>
       <h3>Komşuluk</h3><p>Konuştukça, iş gördükçe, çay ısmarladıkça insanlar seni benimser; ahbap olduğun esnaf sana indirim yapar. Her ayın biri kira günüdür: ${tl(RENT)} kirayı ev sahibin Şükran Hanım'a elden ödersin.</p>
       <h3>Komşular</h3><p>Herkesin bir derdi, bir niyeti var; ahbap olunca "Aklın bir yerde. Hayırdır?" diye sor. Para, araya girmek ya da bir çift laf işe yarar. Yaptığını görenler anlatır, duyanlar da anlatır: adın böyle yayılır. Hakkında kötü bir laf dolaşıyorsa birine doğrusunu anlat, o da başkasına anlatsın.</p>
@@ -1653,7 +1707,15 @@ $("panel").addEventListener("click", (e) => {
     return openPanel("closet");
   }
   if (b.dataset.ph) {
-    const ask = phonePress(world, b.dataset.ph);
+    const ask = phonePress(world, b.dataset.ph, document.querySelector<HTMLInputElement>("#dk-ad")?.value ?? "");
+    if (ask?.shop === "tezgah") {
+      closePanel();
+      return void (world.toast = { text: tend(world), tick: world.tick });
+    }
+    if (ask?.shop === "birak") {
+      closePanel();
+      return void (world.toast = { text: stepOut(world), tick: world.tick });
+    }
     if (ask?.close) return closePanel();
     if (ask?.decor) return decorOpen();
     if (ask?.panel) return ask.panel === "journal" ? openPanel("journal", page) : openPanel(ask.panel);
@@ -1828,7 +1890,15 @@ function refreshContinue(): void {
   else if (old && !ok.length) $("boot").textContent = OLD_SAVE;
 }
 
-const creator = mountCreator({
+/** The pages of the game come after the first screen; whoever is quicker than they are waits a moment. */
+const onceHere = (then: () => void): void =>
+  whenHere(
+    then,
+    () => ($("boot").textContent = "Mahalle toparlanıyor…"),
+    () => ($("boot").textContent = "Bağlantı koptu. Sayfayı yenileyip yeniden dene."),
+  );
+let creator: ReturnType<typeof mountCreator> | null = null;
+const theCreator = (): ReturnType<typeof mountCreator> => (creator ??= mountCreator({
   leave: () => {
     $("creator").hidden = true;
     $("menu").hidden = false;
@@ -1841,19 +1911,20 @@ const creator = mountCreator({
     if (moved) w.toast = { text: `Önceki hayatın ${moved}. kayda alındı.`, tick: w.tick };
     caption(`Daramcık'ta ilk sabah`, `${dateText(minuteOf(w))} · ${DAY_NAMES[dowOf(minuteOf(w))]}`);
   },
-});
-$("new").onclick = () => {
+}));
+$("new").onclick = () => onceHere(() => {
+  $("boot").textContent = "";
   $("menu").hidden = true;
   $("creator").hidden = false;
   const lost = atStake();
   $("creator-risk").hidden = !lost;
   if (lost) $("creator-risk").textContent = `Kayıt yerlerin dolu: yeni hayat, otomatik kayıttaki ${lost.name} (${dateText(lost.minute)}) üstüne yazılır. Saklamak istersen önce ona dön, Kayıtlar'dan dosyaya al.`;
-  creator.open();
+  theCreator().open();
   if (!touching()) $<HTMLInputElement>("name").focus();
-};
-$("continue").onclick = () => {
+});
+$("continue").onclick = () => onceHere(() => {
   for (const m of openable()) if (load(m.slot)) return;
-};
+});
 /** A life from a file takes the street at once and is written down like any other. */
 const openFile = (refuse: (why: string) => void): void =>
   fromFile((w) => {
@@ -1862,7 +1933,7 @@ const openFile = (refuse: (why: string) => void): void =>
     keep(w);
     w.toast = { text: `${w.player.name} kaldığı yerden devam ediyor.${moved ? ` Önceki hayat ${moved}. kayda alındı.` : ""}`, tick: w.tick };
   }, refuse);
-$("open-file").onclick = () => openFile((why) => ($("boot").textContent = why));
+$("open-file").onclick = () => onceHere(() => openFile((why) => ($("boot").textContent = why)));
 // ---- input ---------------------------------------------------------------------------------
 /** The game's own actions, by the key that does them: the keyboard, the bar's buttons and the prompt all come here. */
 function press(w: World, code: string): boolean {

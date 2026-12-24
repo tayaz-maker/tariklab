@@ -26,8 +26,10 @@ import { ABLE, canLead, mine, putKasa, room, setHow, setJob, takeKasa, wages } f
 import { TURFS } from "../world/turf.ts";
 import { handValue, racesOf, RACE_TIMES } from "../sim/gamble.ts";
 import { BIO } from "../world/lines.ts";
-import { SERVICES, SPOTS, VENUES, homeSpots, isHome, isOpenAt } from "../world/map.ts";
+import { SERVICES, SPOTS, VENUES, buildingById, homeSpots, isHome, isOpenAt } from "../world/map.ts";
+import { advertise, buyFix, freeRoom, placeFor, setUpCost, shelfRoom, shopWhy } from "../sim/shop.ts";
 import { postOf } from "../world/jobs.ts";
+import { FIX } from "../world/shops.ts";
 import { schoolOf } from "../world/schools.ts";
 import { cannot, enrol as enrolAt } from "../sim/school.ts";
 import { apply, bestWay, entryRung, lacks, momentAct, nextCall, vacancies, vacant, workDo, workStop } from "../sim/career.ts";
@@ -36,10 +38,10 @@ import { ITEMS, ORIGINS } from "../world/people.ts";
 import { learnPerk, perkBlock } from "../sim/rpg.ts";
 import { beginPass, passMinute, passTo, resumePass } from "../sim/pass.ts";
 
-export type Path = "durust" | "ticaret" | "suc" | "kumar" | "karisik" | "duzen" | "kariyer" | "diploma";
+export type Path = "durust" | "ticaret" | "suc" | "kumar" | "karisik" | "duzen" | "kariyer" | "diploma" | "esnaf";
 export const PATHS: Path[] = ["durust", "ticaret", "suc", "kumar", "karisik"];
 /** Beside the five that are balanced against each other: a life in which nothing is done but to let time go by. */
-export const EXTRA: Path[] = ["duzen", "kariyer", "diploma"];
+export const EXTRA: Path[] = ["duzen", "kariyer", "diploma", "esnaf"];
 
 export type Result = {
   path: Path;
@@ -81,6 +83,7 @@ const TRAITS: Record<Path, [string[], Record<string, number>]> = {
   duzen: [["sabirli", "tutumlu"], { beden: 1, karizma: 1, zihin: 1 }],
   kariyer: [["sabirli", "tutumlu"], { karizma: 1, zihin: 2 }],
   diploma: [["sabirli", "tutumlu"], { karizma: 1, zihin: 2 }],
+  esnaf: [["dilbaz", "tutumlu"], { karizma: 2, zihin: 1 }],
 };
 /** Which steps of the skill tree each path takes first. */
 const WANTS: Record<Path, string[]> = {
@@ -91,6 +94,7 @@ const WANTS: Record<Path, string[]> = {
   karisik: ["nefes", "pokeryuzu", "kulak", "hesap", "inkar", "akil"],
   kariyer: ["akil", "nefes", "pazarlik", "tatlidil", "hesap", "inat"],
   diploma: ["akil", "nefes", "pazarlik", "tatlidil", "hesap", "inat"],
+  esnaf: ["nefes", "hesap", "pazarlik", "akil", "tatlidil", "inat"],
   duzen: ["nefes", "hesap", "pazarlik", "akil", "tatlidil", "inat"],
 };
 
@@ -990,7 +994,7 @@ export class Clerk extends Life {
     if (this.away || !workStop(w)) return this.tick(), true;
     this.book("maaş", () => workDo(w));
     if (!p.held && !c.at) for (let i = 0; i < 5; i++) this.tick(); // turned back at the door: the next boat, a breath
-    while ((p.held === "mesai" || p.held === "ders" || p.held === "sinav" || c.at) && !this.done) if (!this.answer()) this.tick();
+    while ((p.held === "mesai" || p.held === "dukkan" || p.held === "ders" || p.held === "sinav" || c.at) && !this.done) if (!this.answer()) this.tick();
     return true;
   }
   /** Evenings at the accountants' course, as soon as there is something put by; nothing that takes the evenings meanwhile. */
@@ -1024,6 +1028,60 @@ export function kariyer(l: Clerk): void {
   }
 }
 
+/** Puts money by until it is enough for a shop, and then stands in it. Which shop goes by the seed, so that the path is the
+ *  middle of them all; each goes where it belongs. */
+export class Keeper extends Clerk {
+  want: [kind: string, room: string];
+  constructor(path: Path, seed: number, days: number) {
+    super(path, seed, days);
+    const all: [string, string][] = [["bakkal", "selvi"], ["kafe", "cinar"], ["bufe", "kosk"], ["lokanta", "cinar"], ["kirtasiye", "selvi"], ["tamir", "selvi"], ["internet", "cinar"]];
+    this.want = all[seed % all.length];
+  }
+  /** To the empty room with the money, by day. */
+  settle(): boolean {
+    const { w, p } = this,
+      [kind, at] = this.want,
+      cost = setUpCost(w, at, kind).reduce((v, [, n]) => v + n, 0);
+    if (p.shop || p.money + p.fin.bank < cost + 350 || p.rent.owed || this.tod < hm(9) || this.tod > hm(18) || shopWhy(w, at, kind)) return false;
+    const d = buildingById(at).door!.out;
+    this.travel(d[0] + 0.5, d[1] + 1.5, 90);
+    this.getOff();
+    if (this.goTo(d[0] + 0.5, d[1] + 0.6, 30)) this.book("dükkân", () => serviceAct(w, `yer:${at}`, `ac:${kind}`, 0));
+    this.tick();
+    return true;
+  }
+  /** Once a week, over the book: a shelf where goods were short of one, a sign when it can be paid for, word put about. */
+  manage(): void {
+    const { w, p } = this,
+      s = p.shop;
+    if (!s || this.m < s.ready + 6 * DAY || (p.done.defterDay ?? -9) > dayOf(this.m) - 7) return;
+    p.done.defterDay = dayOf(this.m);
+    const spare = s.till + p.fin.bank - 900,
+      miss = s.log.slice(-6).reduce((v, d) => v + Object.values(d.miss).reduce((a, b) => a + b, 0), 0),
+      room = shelfRoom(s),
+      // people turned away at the door for want of a chair: one more, as long as there is a place for it
+      more = { kafe: "masa", lokanta: "masa", internet: "ekran" }[s.kind],
+      full = s.log.slice(-6).reduce((v, d) => v + d.lost, 0) / 6;
+    if (more && full > 3 && spare > FIX[more].price + 400 && placeFor(s, more)) buyFix(w, more);
+    else if (spare > 250 && miss > 14 && room.raf && placeFor(s, "raf")) buyFix(w, "raf");
+    else if (spare > 1100 && miss > 14 && room.soguk && freeRoom(s, true) < 12 && placeFor(s, "dolap")) buyFix(w, "dolap");
+    else if (spare > 900 && !s.up.tabela) buyFix(w, "tabela");
+    else if (spare > 200 && s.ad < 62) advertise(w, "ilan");
+    advertise(w, "grup");
+  }
+}
+export function esnaf(l: Keeper): void {
+  while (!l.done) {
+    const s = l.p.shop;
+    l.bed = s && s.open[0] < hm(9) ? [hm(22), Math.max(hm(5), s.open[0] - 110)] : [hm(22, 45), hm(6, 30)];
+    if (l.answer() || (s && l.soon(60) && l.p.energy >= 14 && !l.p.sleepUntil && !l.w.fight && !l.w.convo && l.report()) || l.needs()) continue;
+    l.manage();
+    if (l.settle() || (s && l.report()) || l.draw() || l.wash()) continue;
+    if (s && l.soon(170)) l.tick();
+    else l.honestHour();
+  }
+}
+
 /** Sets the day once, for as much work as fits into it, and lets the months go by; whatever stops them is waved on. */
 export function duzen(l: Life): void {
   const { w, p } = l;
@@ -1045,13 +1103,14 @@ export function duzen(l: Life): void {
 }
 
 export function live(path: Path, seed: number, days: number): { l: Life; res: Result } {
-  const l = path === "ticaret" ? new Dealer(path, seed, days) : path === "suc" || path === "karisik" ? new Shady(path, seed, days) : path === "kumar" ? new Gambler(path, seed, days) : path === "kariyer" || path === "diploma" ? new Clerk(path, seed, days) : new Life(path, seed, days);
+  const l = path === "ticaret" ? new Dealer(path, seed, days) : path === "suc" || path === "karisik" ? new Shady(path, seed, days) : path === "kumar" ? new Gambler(path, seed, days) : path === "esnaf" ? new Keeper(path, seed, days) : path === "kariyer" || path === "diploma" ? new Clerk(path, seed, days) : new Life(path, seed, days);
   if (path === "durust") durust(l);
   else if (path === "ticaret") ticaret(l as Dealer);
   else if (path === "suc") suc(l as Shady);
   else if (path === "kumar") kumar(l as Gambler);
   else if (path === "duzen") duzen(l);
   else if (path === "kariyer" || path === "diploma") kariyer(l as Clerk);
+  else if (path === "esnaf") esnaf(l as Keeper);
   else karisik(l as Shady);
   return { l, res: l.finish() };
 }

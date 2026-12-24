@@ -13,6 +13,8 @@ import { postOf } from "../world/jobs.ts";
 import { hold } from "./vice.ts";
 import { FAITHS } from "../world/people.ts";
 import { heatAct, heatGroup } from "./winter.ts";
+import { ROOMS } from "../world/shops.ts";
+import { shopName } from "./shop.ts";
 
 // A home, a faith, a marriage, children, a divorce, a business: the long arcs of a life, each
 // with its 2017 prices and its Turkish paperwork. Nothing here is scripted; every step is
@@ -41,7 +43,7 @@ export const SALES: Record<string, Sale> = {
   ...rear("dolluk", "3+1", 675000, "\"Bahçesi bereketli diye koymuşlar adını,\" dedi Nevzat. \"Kargocuya hecelersin.\""),
   ...rear("yarakli", "2+1", 365000, "\"Yarak eski dilde silahtır, yaraklı da silahlı,\" dedi Nevzat. \"Tapuda gülen olursa böyle anlat.\""),
   ...rear("yarakalti", "2+1", 340000, "\"Değirmenaltı oluyor da bu niye olmasın, demiş müteahhit,\" dedi Nevzat."),
-  dukkan: { label: "Cadde üstü dükkân", price: 520000, kind: "dukkan" },
+  ...Object.fromEntries(ROOMS.map((r): [string, Sale] => [`dk-${r.id}`, { label: `Dükkân · ${r.name}`, price: r.price, kind: "dukkan", say: r.said }])),
   ofis: { label: "Han katında ofis", price: 310000, kind: "ofis" },
   arsa: { label: "Şile'de arsa", price: 95000, kind: "arsa" },
 };
@@ -121,12 +123,13 @@ function estateAct(w: World, id: string): string {
   if (verb === "kirala") {
     if (own.kind === "arsa") return "Arsaya kiracı bulunmaz.";
     if (p.home.prop === arg) return "İçinde oturduğun evi kiraya veremezsin.";
-    if (p.biz && own.kind === "dukkan") return "Dükkânı kendi işin kullanıyor.";
+    if (p.shop && arg === `dk-${p.shop.at}`) return "Orada senin tezgâhın duruyor.";
     own.let = !own.let;
     return own.let ? `Kiracı bulundu; her ayın birinde ${tl(r2(valueOf(w, own) * YIELD))} yatacak.` : "Kiracı çıkarıldı; mülk boş.";
   }
   if (verb === "sat") {
     if (p.home.prop === arg) return "Önce başka bir eve taşın.";
+    if (p.shop && arg === `dk-${p.shop.at}`) return "Önce içindeki dükkânını devret; tezgâhıyla satılmaz.";
     const value = valueOf(w, own);
     let net = r2(value * (1 - FEES));
     if (p.fin.mortgage?.prop === arg) {
@@ -369,15 +372,11 @@ function endMarriage(w: World, m: number): void {
 }
 
 // ---- business ---------------------------------------------------------------------------------
-// The day's takings once the staff are paid; the owner need not stand behind the counter. Measured (Dec 2026) so that
-// a shop run by a known, liked owner returns about a third of its price a year and a poor one a tenth: a deposit pays
-// ~9%, an honest working month ~₺3.200. They used to return 50–100% a year, and the import office, on ₺12.500, up to
-// ₺20.000 a month (tests/business.test.ts).
+// What needs no shop of its own: a stall on the pavement and a desk with a telephone. (A shop is a room on the map with
+// shelves and customers: sim/shop.ts.) The day's takings follow the owner's standing. Measured in December 2026: the stall
+// is pocket money, and the import office a gamble on whom one knows (tests/business.test.ts).
 export const TRADES: Record<string, { label: string; cost: number; monthly: number; profit: [number, number]; text: string }> = {
   tezgah: { label: "Seyyar tezgâh", cost: 1800, monthly: 0, profit: [6, 18], text: "İzinsizdir; zabıta denk gelirse mala el koyar, ceza keser." },
-  bufe: { label: "Büfe (devren)", cost: 55000, monthly: 3200, profit: [110, 260], text: "Kira, Bağ-Kur ve muhasebeci ayda ₺3.200 tutar." },
-  bakkal: { label: "Bakkal dükkânı", cost: 120000, monthly: 5200, profit: [220, 400], text: "Veresiye defteri, sabah yedide kepenk." },
-  kafe: { label: "Kafe", cost: 260000, monthly: 11500, profit: [380, 1000], text: "Üç çalışan, yüksek kira; iyi günde çok, kötü günde hiç." },
   sirket: { label: "Limited şirket · ithalat ofisi", cost: 12500, monthly: 4200, profit: [-350, 450], text: "Asgari sermaye ₺10.000, kuruluş masrafı ₺2.500. Kâr kura ve tanıdığına bakar." },
 };
 
@@ -390,6 +389,7 @@ function tradeAct(w: World, id: string, amount: number): string {
     const t = TRADES[arg];
     if (!t) return "Öyle bir iş yok.";
     if (p.biz) return "Zaten bir işin var; önce onu devret.";
+    if (p.shop) return "Bir dükkânın var; iki vergi levhası tek duvara sığmaz.";
     if (p.fin.icra) return "İcra dosyan varken vergi levhası çıkmaz.";
     if (!pay(w, t.cost)) return `${t.label} için ${tl(t.cost)} sermaye gerekir.`;
     p.biz = { kind: arg, since: m, cash: 0, month: 0, red: 0, total: 0 };
@@ -450,8 +450,7 @@ export function lifeMinute(w: World, m: number): void {
     const b = p.biz;
     if (b) {
       const t = TRADES[b.kind],
-        ownShop = p.props.some((x) => x.kind === "dukkan" && !x.let),
-        costs = Math.max(0, t.monthly - (ownShop ? 2500 : 0)),
+        costs = t.monthly,
         tax = Math.max(0, r2(b.month * 0.2));
       if (b.month - costs - tax > 0) p.done.bizProfit = (p.done.bizProfit ?? 0) + 1;
       b.cash = r2(b.cash - costs - tax);
@@ -478,7 +477,7 @@ export function lifeMinute(w: World, m: number): void {
     const b = p.biz,
       t = TRADES[b.kind],
       quality = Math.min(1, 0.3 + p.stats.itibar / 250 + p.stats.taninirlik / 400 + p.stats.sosyallik / 500 + (b.kind === "sirket" ? p.stats.nufuz / 150 : 0)),
-      rain = w.weather.kind === "rain" && (b.kind === "tezgah" || b.kind === "kafe") ? 0.6 : 1;
+      rain = w.weather.kind === "rain" && b.kind === "tezgah" ? 0.6 : 1;
     let gain = (t.profit[0] + (t.profit[1] - t.profit[0]) * quality * (0.6 + rnd(w) * 0.8)) * rain;
     if (b.kind === "tezgah" && rnd(w) < 0.04) {
       gain = -250;
@@ -591,7 +590,7 @@ export function lifeView(w: World, svc: string): View {
         ...(l.divorce ? [["Boşanma davası", `${l.divorce.contested ? "çekişmeli" : "anlaşmalı"} · ${dateText(l.divorce.until)}`] as [string, string]] : []),
         ...(l.nafaka ? [["Aylık nafaka", tl(l.nafaka)] as [string, string]] : []),
         ["Mülk", [...new Set(p.props.map((x) => x.label))].map((label) => [label, p.props.filter((x) => x.label === label).length] as const).map(([label, n]) => (n > 1 ? `${label} (${n} tane)` : label)).join(", ") || "yok"],
-        ["İş", [p.career.job ? `${rungOf(p.career).title}, ${postOf(p.career.job.post).name}` : "", p.biz ? TRADES[p.biz.kind].label : "", p.career.pension ? "emekli" : ""].filter(Boolean).join(" · ") || "yok"],
+        ["İş", [p.career.job ? `${rungOf(p.career).title}, ${postOf(p.career.job.post).name}` : "", p.shop ? shopName(p.shop) : "", p.biz ? TRADES[p.biz.kind].label : "", p.career.pension ? "emekli" : ""].filter(Boolean).join(" · ") || "yok"],
         ...(p.career.first ? [["Sigorta günü", `${count(p.career.days)}${p.career.days < PENSION.days ? ` / ${count(PENSION.days)}` : ""}`] as [string, string]] : []),
       ],
       groups: [heatGroup(w, m), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
@@ -652,7 +651,12 @@ export function lifeView(w: World, svc: string): View {
       ? []
       : b
         ? [{ title: TRADES[b.kind].label, note: "Kasa her akşam 21:00'de kapanır. Ay başında sabit giderler ve kârın yüzde 20'si vergi olarak düşülür. Kasa iki ay üst üste ekside kalırsa iş batar.", lines: [["Kasa", tl(b.cash)], ["Bu ay", tl(b.month)], ["Bugüne dek", tl(b.total)], ["Açılış", dateText(b.since)]], actions: [{ id: "kasa", label: "Kasadan al", amount: "TL" }, { id: "koy", label: "Kasaya koy", amount: "TL" }, { id: "devret", label: "İşi devret" }] }]
-        : [{ title: "İş kur", note: "Kazanç itibarına, tanınırlığına ve sosyalliğine bakar; şirkette bürokratik güç de sayılır. Cadde üstü dükkânın varsa kira ödemezsin.", lines: Object.keys(TRADES).map((k): [string, string] => [`${TRADES[k].label} · ${TRADES[k].text}`, `sermaye ${tl(TRADES[k].cost)}`]), actions: Object.keys(TRADES).map((k) => ({ id: `ac:${k}`, label: `${TRADES[k].label} aç`, off: p.fin.icra ? "icra dosyası var" : undefined })) }],
+        : [
+            ...(p.shop
+              ? [{ title: shopName(p.shop), note: "Defterini Saadet Hanım tutar; ayın birinde gelir, gider, vergi birlikte düşülür.", actions: [] }]
+              : [{ title: "Dükkân aç", note: "Boş üç dükkânın anahtarı Nevzat'ta. Ne açacağına içini görünce karar verirsin.", lines: ROOMS.map((r): [string, string] => [r.name, `${tl(r.rent)}/ay`]), actions: ROOMS.map((r) => ({ id: `go:yer:${r.id}`, label: `${r.name}: bak` })) }]),
+            { title: "Dükkânsız iş", note: "Kazanç itibarına, tanınırlığına ve sosyalliğine bakar; şirkette bürokratik güç de sayılır.", lines: Object.keys(TRADES).map((k): [string, string] => [`${TRADES[k].label} · ${TRADES[k].text}`, `sermaye ${tl(TRADES[k].cost)}`]), actions: Object.keys(TRADES).map((k) => ({ id: `ac:${k}`, label: `${TRADES[k].label} aç`, off: p.fin.icra ? "icra dosyası var" : p.shop ? "dükkânın var" : undefined })) },
+          ],
   };
 }
 const instalmentMortgage = (price: number): number => r2((price * 0.75 * MORTGAGE_RATE) / (1 - Math.pow(1 + MORTGAGE_RATE, -MORTGAGE_MONTHS)));

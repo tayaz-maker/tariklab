@@ -10,6 +10,7 @@ import { roadChecks } from "./road.mjs";
 import { flatChecks } from "./flat.mjs";
 import { careerChecks } from "./career.mjs";
 import { schoolChecks } from "./school.mjs";
+import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
 import { eldenChecks } from "./elden.mjs";
 import { shareChecks } from "./share.mjs";
@@ -717,6 +718,7 @@ try {
   report.checks.career = await careerChecks(browser, base, out);
   // the classroom and the barracks (school.mjs)
   report.checks.school = await schoolChecks(browser, base, out);
+  report.checks.shop = await shopChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

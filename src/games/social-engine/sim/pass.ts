@@ -17,7 +17,7 @@ import { areaName } from "../world/map.ts";
 import { step } from "./engine.ts";
 
 /** What stops the clock. The first of these weigh the most. */
-export const WEIGHT = ["son", "kavga", "polis", "hastane", "baskin", "mahkeme", "asker", "ev", "isten", "okul", "hal", "borc", "kira", "aile", "hastalik", "fatura", "davet", "mesaj", "is"] as const;
+export const WEIGHT = ["son", "kavga", "polis", "hastane", "baskin", "mahkeme", "asker", "ev", "isten", "okul", "hal", "borc", "kira", "aile", "hastalik", "fatura", "dukkan", "davet", "mesaj", "is"] as const;
 export type StopKind = (typeof WEIGHT)[number];
 /** Where to go about it: a page of the telephone, a counter, a neighbour, a corner of the street. */
 export type Go = { app?: string; arg?: string; svc?: string; npc?: string; at?: [number, number]; tab?: string };
@@ -65,7 +65,7 @@ function look(w: World, m: number, was: Eye, e: Eye): Eye {
   e.expecting = p.love.expecting;
   e.divorce = p.love.divorce?.until ?? 0;
   e.love = p.love.stage;
-  e.biz = p.biz !== null;
+  e.biz = p.biz !== null || p.shop !== null;
   e.at = p.career.at ? p.career.at.m * 8 + (p.career.at.step ?? 0) + 1 : 0;
   e.aclik = low(was.aclik, p.hunger, 93);
   e.saglik = low(was.saglik, 100 - p.stats.saglik, 75);
@@ -110,6 +110,7 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.kind === "ozlem") return s("aile", `${from} yazdı: “${short(q.text)}”`);
   if (q.kind === "isteklif") return s("is", `${from} sana iş bulmuş: “${short(q.text)}”`);
   if (q.from === "isyeri") return quiet.includes("is") ? null : s("is", `İş yerinden: “${short(q.text)}”`, { app: "is" });
+  if (["toptan", "sgk", "saadet", "nevzat"].includes(q.from)) return quiet.includes("is") ? null : s("dukkan", `${from}: “${short(q.text)}”`, { app: "dukkan" });
   if (q.kind === "gece") return s("mesaj", "Gizli numaradan bir gece işi teklif edildi.");
   if (q.kind === "hikaye") return s("mesaj", `${from} seninle yüz yüze konuşmak istiyor.`, { npc: q.from, app: "konu", arg: q.from });
   if (q.kind === "tayfa" && q.ref?.startsWith("baskin")) return s("baskin", `Tayfadan haber: “${short(q.text)}”`);
@@ -166,10 +167,10 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   if (b.expecting && !a.expecting) say("aile", "Bir bebeğiniz olacak.");
   if (b.divorce && !a.divorce) say("aile", "Eşin boşanma davası açtı.", { svc: "nikah" });
   if (b.love < a.love) say("aile", a.love === 4 ? "Evliliğin bitti." : "Aranızdaki şey bitti.");
-  if (a.biz && !b.biz) say("borc", "İşin battı; kepengi indirdiler.", { app: "banka" });
+  if (a.biz && !b.biz) say("borc", w.toast?.tick === w.tick ? w.toast.text : "İşin battı; kepengi indirdiler.", { app: "banka" });
   if (b.at && b.at !== a.at && p.career.at) {
     const v = momentView(w)!;
-    if (p.career.at.k !== "an") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
+    if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
     else if (!quiet.includes("is")) out.push({ k: "is", m, text: v.text, ask: true });
   }
   if (!quiet.includes("saglik")) {
@@ -285,7 +286,7 @@ export function passMinute(w: World, pass: Pass): Stop[] {
   // what came or went without the player's hand in it: a shift paid out, a rent received, a debt swept away
   if (Math.abs(rest) > 0.004) file(pass, (p.done.gig ?? 0) > gigs ? "vardiya" : rest > 0 ? "gelen" : "giden", rest);
   pass.seen = now;
-  const at = p.held === "mesai" || p.held === "vardiya" || p.held === "pazar" || p.held === "kurek" ? "is" : p.held === "idman" || p.held === "halisaha" ? "spor" : (p.routine.at?.k ?? "");
+  const at = p.held === "mesai" || p.held === "dukkan" || p.held === "vardiya" || p.held === "pazar" || p.held === "kurek" ? "is" : p.held === "idman" || p.held === "halisaha" ? "spor" : (p.routine.at?.k ?? "");
   if (WORKS.has(at) && todOf(m) % 10 === 0) mark(pass, "is", day);
   if (at === "spor" || at === "kosu") mark(pass, "spor", day);
   if (at === "dost" || at === "soz") mark(pass, "dost", day);
