@@ -3,6 +3,7 @@ import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-route
 import { LanguageToggle } from "@/components/portal/language-toggle";
 import { GAMES, canonicalPlaySlug, isHtml5Slug } from "@/lib/games";
 import { catalogEntry, useLang } from "@/lib/i18n";
+import { canonical, shareGame } from "@/lib/share";
 
 const ARCHIVE_COPY = {
   tr: { text: "Arşiv sürümü. Mevcut kayıtlarınla oynamaya devam edebilirsin.", link: "Oyunlara dön" },
@@ -28,7 +29,9 @@ export const Route = createFileRoute("/oyna/$slug")({
       meta: [
         { title: `${g?.title ?? "Oyun"} | TLab` },
         ...(g?.status === "archived" ? [{ name: "robots", content: "noindex, follow" }] : []),
+        ...(g ? [{ name: "description", content: g.subtitle }, ...shareGame(g)] : []),
       ],
+      links: g?.href ? [canonical(g.href)] : [],
     };
   },
   component: Html5Play,

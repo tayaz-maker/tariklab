@@ -133,5 +133,5 @@ test("everything the game can show has a drawing", () => {
 test("the chosen colour is decoration: it never enters the save", () => {
   const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
   assert.match(read("../components/game/sahne/renk.ts"), /const ANAHTAR = "cete-renk:";/);
-  for (const f of ["./store.ts", "./save-validation.ts", "./types.ts", "./save-sync.ts", "./save-server.ts"]) assert.doesNotMatch(read(f), /cete-renk|boya/i, f);
+  for (const f of ["./store.ts", "./save-validation.ts", "./types.ts", "./save-sync.ts", "./sb-save.ts"]) assert.doesNotMatch(read(f), /cete-renk|boya/i, f);
 });

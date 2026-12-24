@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PortalHome } from "@/components/portal/portal-home";
 import { LANG_KEY } from "@/lib/i18n";
+import { canonical, shareMeta } from "@/lib/share";
 
 const font = (file: string) => ({
   rel: "preload",
@@ -12,7 +13,8 @@ const font = (file: string) => ({
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    links: [font("kapi-a"), font("ysabeau-a"), font("garamond-a")],
+    meta: shareMeta({ title: "TarikLab", text: "On oyun, hepsi tarayıcıda. Üyelik gerekmez.", path: "/" }),
+    links: [canonical("/"), font("kapi-a"), font("ysabeau-a"), font("garamond-a")],
     // The server writes Turkish. Whoever reads another language does not get to see that first (portal.css).
     scripts: [
       {

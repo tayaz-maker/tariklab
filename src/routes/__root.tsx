@@ -1,5 +1,4 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
-import { AuthProvider } from "@/lib/auth/provider";
 import { OfflineWorkerRegistration } from "@/components/portal/offline-worker-registration";
 import { OpeningStage } from "@/components/portal/opening";
 import appCss from "../styles.css?url";
@@ -18,6 +17,7 @@ export const Route = createRootRoute({
       { name: "theme-color", content: "#080706" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: APP_NAME },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black" },
       { name: "mobile-web-app-capable", content: "yes" },
       {
         name: "description",
@@ -39,10 +39,8 @@ export const Route = createRootRoute({
       </head>
       <body>
         <OfflineWorkerRegistration />
-        <AuthProvider>
-          <Outlet />
-          <OpeningStage />
-        </AuthProvider>
+        <Outlet />
+        <OpeningStage />
         <Scripts />
       </body>
     </html>
