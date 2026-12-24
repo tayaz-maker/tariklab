@@ -332,7 +332,27 @@ kararlar, hepsi **[Öneri]**:
   sorulur: yalnız oyuncunun karar verebileceği olanlar. Peşinde dosya, tayfa, icra, askerlik ya da düğün defteri varken yıl geçirilemez; neden geçirilemediği düğmenin üstünde yazar.
 - **Ölüm bu pakette yoktur;** ömrün sonu D5d'nin işidir.
 
-**D5d Kuşak: sırada.** Aşağıdaki "Yaşlanma ve sonraki hayat"ın ikinci maddesi ve "Komşular da yaşlanır" onundur.
+**D5d Kuşak: yapıldı, canlıda (24 Aralık 2026, PR #525). D5 bitti.** Aşağıdaki "Yaşlanma ve sonraki hayat"ın ikinci maddesi ve "Komşular da yaşlanır" böyle çalışır; kodun notları HANDOFF.md
+"D5d" bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Ömür:** yalnız yaşından kimse 74'ten önce ölmez, kimse 99'u görmez. Sınırı bedenin hâli belirler: sağlık, moral, sigara, içki, bakılmayan hastalık. İyi bakılan bedenin ortancası doksanın
+  üstü, bakılmayanınki yetmiş yedidir.
+- **Son mevsim** haber verir: elli ile yüz gün. Doktorun kâğıdı, çocuklar (yoksa rehberdeki isimler), yıllardır selam vermediğin biri, oturulacak bir yer. Acı, korku, hastane sahnesi yoktur; son
+  cümle nerede oturduğuna göre yazılır.
+- **Sonraki hayat:** her çocukla sürdürülür. Aynı sokak, aynı ev, aynı eşya; yeni kişinin kendi yeteneği, okulu, birikimi vardır. On sekizinden küçükse yıllar atlanır, mahalle o yılları
+  yaşar; o arada yalnız duvarlar beklenir, araba ve dükkân satılır, kiracı çıkar. Hayatın günleri ve paylaşım kartı yeni kişinin ilk sabahından sayılır.
+- **Miras** kuruşu kuruşuna bölünür: eşe dörtte bir, kalanı çocuklara eşit (Medeni Kanun 499). Çocuk başına ₺176.600'ün üstünden 2017 tarifesiyle veraset vergisi alınır. Üç yol: olduğu gibi al
+  (payına sığan mal, üstü para), sattırıp bölüş, reddet (ne mal ne borç). Borç maldan çoksa kabul edene icra dosyası geçer.
+- **Geçen, geçmeyen:** iyi düşüncenin yarısı, husumetin tamamı; bitmiş hikâyeler. Sicil, tayfa, bölge, seviye geçmez.
+- **Anahtarı vermek (yeni):** elli yaşından sonra, yolunu seçmiş çocuğa sağlığında devredilir. Pay aynıdır, vergi bağış tarifesinden alınır (muafiyet ₺4.068, oran %5'ten başlar), yani daha
+  pahalıdır. Eski oyuncu eşiyle memlekete döner, pazar akşamları telefonu o açar; kalanı bir gün miras olur.
+- **Soyağacı** Hayat sayfasında durur: kim, hangi yıllar, ne iş, ne bıraktı.
+- **Komşular** her yılbaşı bir yaş alır, saçları ağarır. İlk iki yıl kimse gitmez; sonra yılda en çok iki değişiklik: ölüm (74'ten sonra), taşınma, düğün, bebek. Seninle yarım işi olan (sevgi, borç,
+  söz, emanet, hikâye, ortak çocuk, tayfa, eleman) gitmez; sana yakın olan zor gider.
+- **Adlar yerinde kalır:** dükkânı devralana aynı lakap, daireye taşınana zildeki ad söylenir ("asıl adı Kerem, öncekinin yeğeni"). Böylece kırk dokuz kapı, kırk dokuz ad hep durur; metinler hiç
+  boşa düşmez. İnsan yenidir: yüzü, yaşı, sana yakınlığı.
+- **Eşin ölümü** seksenden sonra olabilir. **Anne baba** 74'ten sonra ölür; cenazeye üç günlüğüne gidilir ya da gidilemez. Haber iş ortasında gelmez, elin boşalınca telefon çalar. İkisi de
+  gidince evi satılır, bölünür ya da kardeşe kalır.
+- Eskiden zarla gelen "memleketten miras" (₺20–120 bin) artık büyük haladan gelen küçük bir paydır (₺2–12 bin); büyük para anne babanın evidir.
 
 **Oyuncu ne yaşar.** Pazar akşamı annesi arar. Oğlu yürür, okula başlar, bir gün camı kırar. Kendi saçı ağarır. Bir sabah hayat biter;
 oyun "Elif, 24 yaşında" diye sürer.
@@ -370,6 +390,7 @@ oyun "Elif, 24 yaşında" diye sürer.
 **Bakılacak kod:** TC SIM `parenthood.js` (15 olay zinciri), `lifetime.js` (`mortalityContext`, `continueGeneration`), `household.js`; Boardworld
 `expansion-family.mjs`. **Yeni dosyalar:** `sim/family.ts`, `sim/child.ts`, `sim/heir.ts`, `sim/comers.ts`.
 **Kanıt:** 30 tohumda üç kuşak art arda, hatasız; nüfus 49 ± 4'te kalır; kayıt 1 MB'ı geçmez; miras toplamı hayat sonundaki varlığa eşit.
+**Sonuç:** otuz dört sokak yaşandı, otuzunda üç kuşak art arda 2017'den 2140'lara vardı; hata ve takılma yok. Dördünde ilk aile (tek maaş, küçük çocuk, evde kalan eş) yıllarca ay sonunu zor getirdi; kenarda bir aylık para olmadan yıl geçirilmediği için o sokaklar seksen ay izlenip bırakıldı. Nüfus hepsinde kırk dokuz; en uzun kayıt 222 bin harf; miras hesabının en büyük farkı bir buçuk kuruş (BALANCE.md, "Kuşak").
 
 ---
 
