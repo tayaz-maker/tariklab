@@ -3152,3 +3152,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Changed with it:** the row of spines on Sources is written in the page instead of being built by a script, in the order of the home shelves.
 - **Proof:** `scripts/portal-kitaplar.test.mjs`; both ways, back button, Turkish, English and Polish, at 1440x800, 390x664 and 844x340 in Chrome and in Safari's engine.
 - Native follow-up: optional (the same movement between the two screens).
+
+## 2026-12-24 — SOCIAL ENGINE: a job from the kitchen table on (package D7b)
+
+- **What:** three places and three ways in, looked at beforehand at three hours of the day; hands and things for one night; what happens inside comes one thing after another, against a clock, a noise and a bag; the bag is one's own only when nobody is behind one any more. A till in broad daylight, with six natures behind the counter. Whoever saw something is a name in the file and can be talked to in four ways. The commissioner: a word now and then, an envelope, a distance, and a drawer that opens when the line is cut.
+- **Where:** Defter › Cep › Karanlık işler ("Sofrayı kur"), the doors of the three places, any counter with goods on it, the conversations of whoever saw it and of Komiser Kenan; a new paragraph on the help page.
+- **Limits kept:** nothing tells how anything is opened, carried or hidden. Every job is on file, three weeks have to pass between two of them, and one that was not thought over is worth less than the days it costs.
+- **Unchanged:** the look, the save version (11); a life that never sits down at that table goes as it did.
+- **Proof:** `tests/caper.test.ts`, `tests/witness.test.ts`, `scripts/social-engine/caper.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
