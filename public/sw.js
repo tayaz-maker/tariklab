@@ -40,7 +40,6 @@ function isRetiredJitem(url) {
 function bypass(url) {
   const p = url.pathname;
   if (p.startsWith("/api/")) return true;
-  if (p.startsWith("/__app-env")) return true;
   if (p.startsWith("/auth/")) return true;
   return false;
 }

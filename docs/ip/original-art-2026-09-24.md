@@ -3,6 +3,9 @@
 Record of the public images that were replaced because their creator or source
 was not recorded. This is a production record, not a licence or clearance claim.
 
+None of them is on the site any more: JITEM: Derin Ağ was removed in October 2026, the portal background went with the old home
+page, and the pictures of shared links were made anew on 2026-12-24 (register A013). The script as it was is in the git history.
+
 ## Replaced with code-rendered originals
 
 | File                                            | Size      | How it is made                                              |
@@ -15,11 +18,11 @@ was not recorded. This is a production record, not a licence or clearance claim.
 | `public/games/jitem-derin-ag/images/office.jpg` | 1792×1008 | same                                                        |
 | portal hero background                          | CSS       | radial/linear gradients in `src/styles.css`                 |
 
-The script draws inline SVG/CSS with a seeded pseudo-random generator and
-renders it with Playwright/Chromium. The only reused mark is the repo's own
+The script drew inline SVG/CSS with a seeded pseudo-random generator and
+rendered it with Playwright/Chromium. The only reused mark is the repo's own
 code-drawn T monogram (`public/brand/app-mark.svg`, register A016). No
 reference image, screenshot, stock photo, map tile or third-party logo was
-opened or traced. Re-running the script reproduces the files.
+opened or traced.
 
 ## Removed
 
