@@ -197,6 +197,23 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
     1.500 hayatın 20'sinde ilk hafta üçten az ilan asılıydı, 10'unda acemiye göre olanı yoktu.
   - *Kanıt:* `school.test.ts` (13 sınama; `SE_N=100` ile yüz kişinin bir yılı), `scripts/social-engine/school.mjs` (kayıt, ilk ders, sınav, on sekiz kışla an'ı, sevk ve
     dönüş, eski hayatın sorusu), `watcher.ts` on iki çeşit hayat, `lives.ts`'te "diploma" yolu.
+- **D4a bitti: içine girilen dükkân (24 Aralık 2026).** Üç boş dükkân, sekiz iş, toptancı, fiyat, veresiye, eleman, denetim, batma.
+  - *Veri:* `world/shops.ts`: `ROOMS` (yer, kira, tapu), `SHOPS` (iş: haftada kaç kez gelinir [genç, orta, yaşlı], sepet, saat, mal, mevsim, kurulum), `FIX` (demirbaş: boyu, raf ya
+    da soğuk yeri, oturulan yeri, güzelliği), `HANDS` (eleman). Tezgâhta olanlar `world/counter.ts: COUNTER`. Yeni iş bir satır, bir oda resmi (`render/shopfit.ts`) ve bir tabeladır.
+  - *Müşteri gerçek komşudur:* `callShop` boş vakti ya da açlığı olana sorulur, `wishes` haftada kaç kez geleceğini (ad, fiyat, çeşit, görünüş, yakınlık, ilişki, alışkanlık,
+    sahibin gözü) hesaplar, `serve` parayı komşunun cebinden kasaya geçirir. An'lardan gelen para `month.out`'a yazılır, ciroya karışmaz.
+  - *Para tek kapıdan çıkar:* `fromShop` sırayla kasadan, hesaptan, cepten öder ve hikâyeye yazar.
+  - *Saatler:* dükkânın sabahı da `career.ts: nextCall`'dan çıkar; ajanda, hedef kartı, düzen ve söz çakışması onu mesai gibi görür. `held = "dukkan"` iken oyun
+    dakikaları tezgâhtaki "Hız" düğmesine göre akar (`app.ts: PACE`).
+  - *Eleman* `npc.job.spot = "w.dk"` olur, tezgâhta yer, evinden vaktinde çıkar (`npc.ts: decide`). İşten ayrılınca eski işine ve saatine döner.
+  - *Yerleştirme* evinkiyle aynı araçtır (`ui/decor.ts`); dükkânın karoları `SHOP_ROOMS`'tadır, tezgâhın arkası ve önü boş kalır.
+  - *Geç gelen parçalar:* betik bütçesi (450 KB) doluyordu. `core/late.ts` ve `build.mjs`'teki `LATE` listesi, uzun metinleri ve ilk dakikada açılmayan sayfaları (telefon,
+    yaratıcı, zaman, okul, iş; kışla, işyeri ve tezgâh an'ları) ayrı dosyaya koyar. Oyun açılınca hemen arkadan inerler; hayat, hepsi gelince başlar (`app.ts: onceHere`).
+    **Yeni uzun metin ve yeni sayfa bu listeye girer.** Yolda inen betik 440 KB'tan 374 KB'a indi.
+  - *Para tuzakları kapandı:* ilk fatura dükkânın açık durduğu günlerindir (`monthBill`), bekleyen borç her gece kasadan ödenir, kapanışta iki sabahlık mal parası kasada kalır ve
+    gerisi bankaya yatar (`shopShut`), sipariş eldeki paradan fazla olmaz (`order`). Bunlar yokken bakkal ve büfe iki ayda batıyordu.
+  - *Kanıt:* `shop.test.ts` (19 sınama), `scripts/social-engine/shop.mjs`, `watcher.ts`'te on üçüncü hayat, `lives.ts`'te "esnaf" yolu; ölçüm GitHub'da yalnız istenen yol
+    için de başlatılabilir (`paths`).
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

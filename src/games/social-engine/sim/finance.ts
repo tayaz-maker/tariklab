@@ -6,6 +6,7 @@ import { genitive } from "../core/suffix.ts";
 import { STOCKS, changeOf, priceOf } from "./market.ts";
 import { bump } from "./stats.ts";
 import { onPayroll } from "./career.ts";
+import { profitOf, shopWorth } from "./shop.ts";
 import { TRADES, valueOf } from "./life.ts";
 
 // Banking as it worked for an ordinary customer in 2017: a current account and its ATM, a
@@ -35,7 +36,8 @@ export function loanLimit(w: World): number {
   const p = w.player;
   if (p.fin.icra || p.fin.sicil < 25) return 0;
   const wage = onPayroll(p) ? p.career.job!.pay * 4 : 0; // a payslip speaks for itself
-  return Math.min(40000, Math.round((1500 + wage + p.stats.itibar * 90 + p.stats.nufuz * 120 + p.fin.sicil * 40) / 250) * 250);
+  const shop = p.shop && p.shop.log.length >= 24 ? Math.max(0, Math.min(3000, profitOf(p.shop))) * 3 : 0; // and so does a till that rings
+  return Math.min(40000, Math.round((1500 + wage + shop + p.stats.itibar * 90 + p.stats.nufuz * 120 + p.fin.sicil * 40) / 250) * 250);
 }
 export const instalmentOf = (principal: number, months: number): number => r2((principal * LOAN_RATE) / (1 - Math.pow(1 + LOAN_RATE, -months)));
 export const loanLeft = (f: Fin): number => (f.loan ? r2(f.loan.instalment * (f.loan.months - f.loan.paid)) : 0);
@@ -53,6 +55,7 @@ export function netWorth(w: World): number {
   for (const k in f.stocks) v += f.stocks[k] * eco.stocks[k];
   for (const b of f.bonds) v += b.amount;
   for (const x of w.player.props) v += valueOf(w, x);
+  if (w.player.shop) v += shopWorth(w);
   if (w.player.biz) v += TRADES[w.player.biz.kind].cost * 0.55 + w.player.biz.cash;
   return r2(v - loanLeft(f) - mortgageLeft(f) - (f.icra?.debt ?? 0));
 }

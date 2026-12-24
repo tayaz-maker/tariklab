@@ -33,6 +33,28 @@ for (const file of sources) digest.update(relative(root, file)).update(await rea
 // esbuild after its contents; the game's script knows it by that name.
 // That name also depends on where the package lies as seen from the project, so both are pinned: a worktree that borrows its
 // node_modules through a link builds the same files as a clean checkout.
+/** What the first screen does without (src/games/social-engine/core/late.ts): words and pages, no top-level reader. Each is
+ *  fetched as soon as the first screen stands, and a life begins when all of them have come. */
+const LATE = ["ui/pages.ts", "world/moments.ts", "world/counter.ts", "world/barracks.ts"].map((f) => join(src, f));
+const later = {
+  name: "later",
+  setup(b) {
+    b.onResolve({ filter: /\?whole$/ }, (a) => ({ path: join(a.resolveDir, a.path.replace(/\?whole$/, "")), suffix: "?whole" }));
+    b.onLoad({ filter: /\.ts$/ }, async (a) => {
+      if (a.suffix === "?whole" || !LATE.includes(a.path)) return null;
+      const text = await readFile(a.path, "utf8"),
+        names = [
+          ...[...text.matchAll(/^export (?:const|let|function|class) (\w+)/gm)].map((m) => m[1]),
+          ...[...text.matchAll(/^export \{([^}]*)\}/gm)].flatMap((m) => m[1].split(",").map((q) => q.trim()).filter((q) => q && !q.startsWith("type ")).map((q) => q.split(/\s+as\s+/).pop())),
+        ];
+      return {
+        contents: `import { late } from ${JSON.stringify(join(src, "core/late.ts"))};\nexport let ${names.join(", ")};\nlate(import(${JSON.stringify(`./${basename(a.path)}?whole`)}).then((m) => { ({ ${names.join(", ")} } = m); }));`,
+        loader: "js",
+        resolveDir: join(a.path, ".."),
+      };
+    });
+  },
+};
 const bundle = await build({
   absWorkingDir: root,
   preserveSymlinks: true,
@@ -47,6 +69,8 @@ const bundle = await build({
   charset: "utf8",
   legalComments: "inline",
   write: false,
+  metafile: true,
+  plugins: [later],
   logLevel: "silent",
 });
 const parcels = Object.fromEntries(bundle.outputFiles.map((f) => [basename(f.path), Buffer.from(f.contents)])),
@@ -56,12 +80,20 @@ const cssSource = await readFile(join(src, "ui/styles.css"), "utf8");
 const css = process.env.SE_DEBUG ? Buffer.from(cssSource) : Buffer.from((await transform(cssSource, { loader: "css", minify: true, charset: "utf8" })).code);
 const jsName = `app-${sha(js).slice(0, 12)}.js`;
 const cssName = `styles-${sha(css).slice(0, 12)}.css`;
+// What the script asks for by itself comes with it: both are fetched before the first screen, side by side.
+const outputs = Object.fromEntries(Object.entries(bundle.metafile.outputs).map(([k, v]) => [basename(k), v])),
+  first = new Set(["app.js"]);
+for (const name of first) for (const i of outputs[name].imports) if (i.kind === "import-statement") first.add(basename(i.path));
+first.delete("app.js");
 const html = Buffer.from(
-  (await readFile(join(src, "ui/index.html"), "utf8")).replace("./styles.css", `./${cssName}`).replace("./app.js", `./${jsName}`),
+  (await readFile(join(src, "ui/index.html"), "utf8"))
+    .replace("./styles.css", `./${cssName}`)
+    .replace("./app.js", `./${jsName}`)
+    .replace("  </head>", `${[...first].map((f) => `    <link rel="modulepreload" href="./${f}" />\n`).join("")}  </head>`),
 );
 /** What a telephone fetches before the first screen, as it travels (YOL_HARITASI.md, section 6). Past it something has to come later. */
 const BUDGET = 450_000,
-  travels = gzipSync(js, { level: 9 }).length;
+  travels = [js, ...[...first].map((f) => parcels[f])].reduce((n, q) => n + gzipSync(q, { level: 9 }).length, 0);
 if (travels > BUDGET && !process.env.SE_DEBUG) {
   console.error(`The script is ${travels} bytes on the way to a telephone, over the ${BUDGET} it may be: put what the first screen does without into a parcel of its own.`);
   process.exit(1);

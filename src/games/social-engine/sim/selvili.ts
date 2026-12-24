@@ -6,6 +6,7 @@ import { isWinter } from "../core/season.ts";
 import { bump, inch, unwind } from "./stats.ts";
 import { hold } from "./vice.ts";
 import { payRate, train, wageRate } from "./rpg.ts";
+import { street } from "./shop.ts";
 import { attendMeeting, meetingOpen } from "./story.ts";
 import { joinGame, say, isRaining } from "./npc.ts";
 import type { View } from "./finance.ts";
@@ -35,7 +36,7 @@ export function groceryPrice(n: Npc): number {
 }
 export function buyGroceries(w: World, n: Npc): string {
   const p = w.player,
-    price = r2(groceryPrice(n) * payRate(p)),
+    price = r2(groceryPrice(n) * payRate(p) * street(w, "gida")),
     have = p.inv.erzak ?? 0;
   if (!price) return "Burada erzak satılmıyor.";
   if (have + GROCERY_MEALS > GROCERY_MAX) return "Dolabın dolu; önce elindekini pişir.";

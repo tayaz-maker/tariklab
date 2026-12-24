@@ -40,6 +40,8 @@ export const BUILDINGS: Building[] = [
   { id: "kose", name: "Köşe Han", x0: 2, y0: 3, x1: 8, y1: 9, floors: 4 },
   { id: "eczane", name: "Derman Eczanesi", x0: 2, y0: 9, x1: 8, y1: 13, floors: 3, res: [8, 11] },
   { id: "cay", name: "Karabatak Çay Ocağı", x0: 2, y0: 13, x1: 8, y1: 19, floors: 2, venue: true, res: [8, 13], door: { out: [8, 16], in: [7, 16] } },
+  // a pavilion on the square, let to whoever pays for it (world/shops.ts)
+  { id: "kosk", name: "Meydan Köşkü", x0: 36, y0: 18, x1: 41, y1: 22, floors: 1, venue: true, door: { out: [38, 22], in: [38, 21] } },
   { id: "poyraz", name: "Poyraz Apartmanı", x0: 2, y0: 19, x1: 8, y1: 24, floors: 4, venue: true, res: [8, 21], door: { out: [8, 21], in: [7, 21] } },
   // Değirmenaltı, across the canal
   { id: "pavyon", name: "Yıldız Pavyon", x0: 51, y0: 3, x1: 57, y1: 9, floors: 2 },
@@ -55,8 +57,8 @@ export const BUILDINGS: Building[] = [
   { id: "hamam", name: "Selvili Çifte Hamamı", x0: 89, y0: 3, x1: 96, y1: 9, floors: 1 },
   { id: "muhtar", name: "Selvili Muhtarlığı", x0: 96, y0: 3, x1: 100, y1: 9, floors: 2, res: [98, 9] },
   { id: "lale", name: "Lale Apartmanı", x0: 100, y0: 3, x1: 106, y1: 9, floors: 5, venue: true, res: [103, 9], door: { out: [103, 9], in: [103, 8] } },
-  { id: "selvi", name: "Selvi Apartmanı", x0: 106, y0: 3, x1: 111, y1: 9, floors: 4, res: [109, 9] },
-  { id: "cinar", name: "Çınar Apartmanı", x0: 111, y0: 3, x1: 116, y1: 9, floors: 4, res: [113, 9] },
+  { id: "selvi", name: "Selvi Apartmanı", x0: 106, y0: 3, x1: 111, y1: 9, floors: 4, venue: true, res: [109, 9], door: { out: [107, 9], in: [107, 8] } },
+  { id: "cinar", name: "Çınar Apartmanı", x0: 111, y0: 3, x1: 116, y1: 9, floors: 4, venue: true, res: [113, 9], door: { out: [114, 9], in: [114, 8] } },
   { id: "han", name: "Yokuş Han", x0: 116, y0: 3, x1: 120, y1: 9, floors: 5 },
 ];
 
@@ -65,6 +67,14 @@ export const VENUES = BUILDINGS.filter((b) => b.venue);
  * and a 2+1 in Lale Apartmanı in Selvili. */
 export const HOMES = ["marti", "fener", "poyraz", "lale"];
 export const isHome = (id: string): boolean => HOMES.includes(id);
+/** Rooms that stand empty until somebody takes one for a shop: the counter's two cells, who stands behind it (and beside),
+ * and who comes to it (and waits). */
+export const SHOP_ROOMS: Record<string, { counter: [number, number]; behind: [number, number][]; before: [number, number][] }> = {
+  selvi: { counter: [109, 5], behind: [[109, 4], [110, 4]], before: [[109, 6], [108, 6], [108, 7]] },
+  cinar: { counter: [111, 5], behind: [[112, 4], [111, 4]], before: [[112, 6], [113, 6], [113, 7]] },
+  kosk: { counter: [36, 20], behind: [[37, 19], [36, 19]], before: [[37, 21], [38, 20], [39, 20]] },
+};
+export const isShopRoom = (id: string): boolean => id in SHOP_ROOMS;
 /** Which building a home of this size is in. */
 export const homeOfTier = (tier: number): string => (tier === 4 ? "lale" : tier >= 3 ? "poyraz" : tier === 2 ? "fener" : "marti");
 /** How comfortable a home of this tier is (sleep, peace at home, the gas bill): tier 4, the Selvili flat, sits with
@@ -509,16 +519,24 @@ export const CAT_NAPS: [number, number][] = [
 export const inMap = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < H;
 export const tileAt = (x: number, y: number): number => (inMap(x, y) ? tiles[idx(x, y)] : T.SEA);
 export const roomAt = (x: number, y: number): number => (inMap(x, y) ? rooms[idx(x, y)] : 0);
-/** What the player has stood in their own flat, on top of what the map itself puts there (sim/house.ts). */
-let placedAt: number[] = [],
-  moves = 0;
+/** What the player has stood in their own flat (sim/house.ts) and in their shop (sim/shop.ts), on top of what the map
+ * itself puts there. */
+const placedAt: Record<string, number[]> = {};
+let moves = 0;
 /** Every cell that something stands on: the map's own things and the player's. */
 export const solid = blocked.slice();
-export function setFurniture(cells: number[]): void {
-  for (const i of placedAt) solid[i] = blocked[i];
-  for (const i of cells) solid[i] ||= 1;
-  placedAt = cells;
+export function setFurniture(cells: number[], where = "ev"): void {
+  for (const i of placedAt[where] ?? []) solid[i] = blocked[i];
+  placedAt[where] = cells;
+  for (const k in placedAt) for (const i of placedAt[k]) solid[i] ||= 1;
   moves++;
+}
+/** Places that come and go with what stands in the player's shop: at its counter and at its tables. */
+let extra: string[] = [];
+export function setSpots(list: Spot[]): void {
+  for (const id of extra) delete SPOTS[id];
+  for (const s of list) SPOTS[s.id] = s;
+  extra = list.map((s) => s.id);
 }
 /** Goes up whenever furniture is moved: whoever remembers a way asks this first. */
 export const furnished = (): number => moves;
