@@ -10,7 +10,7 @@ import { hash } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import type { Pass, Stop } from "./pass.ts";
 import { affairs, watch } from "./routine.ts";
-import { ageOf, momentAct, momentView, quietWay, risesOnPaper, shiftOnPaper } from "./career.ts";
+import { ageOf, momentAct, momentView, ownToAnswer, quietWay, risesOnPaper, shiftOnPaper } from "./career.ts";
 import { lessonOnPaper } from "./school.ts";
 import { rentMinute } from "./player.ts";
 import { shopOnPaper } from "./shop.ts";
@@ -59,6 +59,7 @@ export function yearWhy(w: World): string {
   if (p.rent.owed) return "Kira borcun duruyor; önce onu öde.";
   if (p.service.st === "sevk" || p.service.st === "cagri" || (p.service.st === "tecil" && p.service.due < m + 370 * DAY) || (p.service.st === "" && p.service.due && p.service.due < m + 370 * DAY)) return "Bu yıl askerlik var; önce o.";
   if (p.love.plan) return "Düğün defteri açık. Önce düğün.";
+  if (p.care?.son) return "Doktorun dediği bir mevsimdi. Bu yılı günleriyle yaşa.";
   if (Object.values(p.body.dep).some((v) => v >= 60)) return "Bedenin bir yılı bekleyecek hâlde değil.";
   if (p.money + p.fin.bank < p.home.rent + 400) return "Kenarda bir aylık para yok; yıl önce cebini bitirir.";
   return "";
@@ -140,8 +141,6 @@ export function paperStep(w: World, y: Paper, pass: Pass): void {
   }
 }
 
-/** What nobody else can answer for: a name, a school, a judge, a suitcase, a secret, a sign from the body, a chair that is empty, an examination. */
-const MUST = new Set(["isim", "okul", "yol", "velayet", "cubuk", "vasiyet", "dustu", "cenaze"]);
 const HEAVY = new Set(["son", "kavga", "polis", "hastane", "mahkeme", "asker", "ev", "isten", "borc", "okul", "hal"]);
 /** Of what has come up in these five minutes, what is put to the player; the rest is dealt with here. */
 export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
@@ -153,8 +152,7 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
   // the last lira has been spent: the days are lived again from here
   if (p.money + p.fin.bank < 5 && !out.length) out.push({ k: "hal", m, text: `Paran bitti: ${tl(p.money + p.fin.bank)}. Yılın gerisi böyle geçmez.` });
   if (!at) return out;
-  const id = (at.what ?? "").split(":"),
-    own = at.k === "sinav" || at.k === "terfi" || at.k === "zam" || at.id === "sir" || at.id === "dugun" || MUST.has(id.at(-1)!) || MUST.has(id[0]) || (at.id === "beden" && id[0] === "is"),
+  const own = at.k === "sinav" || at.k === "terfi" || at.k === "zam" || ownToAnswer(at),
     // of the small things, one in a while: more would be the year itself
     some = y.asked < 5 && m - y.from > (y.asked + 1) * 48 * DAY && hash(w.seed, dayOf(m), 6121) < 0.4 && !p.routine.quiet.includes("aile");
   if (own || some) {
@@ -164,7 +162,7 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
   }
   const v = momentView(w),
     said = momentAct(w, quietWay(w));
-  if (v && said) y.said.push({ m, text: v.text, w: at.id === "cocuk" ? 3 : at.id === "ara" || at.id === "es" ? 2 : 1 });
+  if (v && said) y.said.push({ m, text: v.text, w: at.id === "mahalle" ? 4 : at.id === "cocuk" ? 3 : at.id === "ara" || at.id === "es" ? 2 : 1 });
   if (y.said.length > 60) y.said.splice(0, 20);
   return out;
 }

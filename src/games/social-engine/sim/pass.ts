@@ -11,7 +11,7 @@ import { OFFICES, sender } from "./phone.ts";
 import { handOver, watch } from "./routine.ts";
 import { heatingSeason, usesStove } from "./winter.ts";
 import { whenWord } from "./agenda.ts";
-import { momentView } from "./career.ts";
+import { momentView, ownToAnswer } from "./career.ts";
 import { turfDef } from "../world/turf.ts";
 import { areaName } from "../world/map.ts";
 import { step } from "./engine.ts";
@@ -185,7 +185,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   if (b.at && b.at !== a.at && p.career.at) {
     const v = momentView(w)!;
     if (p.career.at.k === "aile") {
-      if (!quiet.includes("aile") || p.career.at.id === "dugun" || p.career.at.id === "sir") out.push({ k: "aile", m, text: p.career.at.id === "ara" ? `${v.who.name} arıyor. ${v.text}` : v.text, ask: true });
+      if (!quiet.includes("aile") || ownToAnswer(p.career.at)) out.push({ k: "aile", m, text: p.career.at.id === "ara" ? `${v.who.name} arıyor. ${v.text}` : v.text, ask: true });
     } else if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
       if (!quiet.includes("is")) out.push({ k: "mulk", m, text: v.text, ask: true });
     } else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });

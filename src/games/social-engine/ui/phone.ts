@@ -31,6 +31,7 @@ import { crewBadge, crewPage, crewPress, handPage, turfPage } from "./crew.ts";
 import { adPage, eldenPage, eldenPress, goodPage } from "./elden.ts";
 import { eldenBadge } from "../sim/trade.ts";
 import { BETTER, FURN, SECOND_HAND, atHome, nameOfThing, order, sellThing, sumOf, tasteWord } from "../sim/house.ts";
+import { desk } from "./heir.ts";
 import { esc } from "./esc.ts";
 
 /** Where the telephone was left: which page, about whom, and what it last said. */
@@ -247,6 +248,10 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     return go(a);
   }
   if (["konu", "kisi", "adam", "bolge", "ilanbak", "mal", "bende", "mulkum", "aile"].includes(verb)) return go(verb, a);
+  if (verb === "anahtar") {
+    Object.assign(desk, { i: Number(a), said: "", name: "" });
+    return { panel: "miras" };
+  }
   if (tel.app === "aile") {
     const q = familyPress(w, verb, a, b);
     if (q?.svc) return { svc: q.svc };

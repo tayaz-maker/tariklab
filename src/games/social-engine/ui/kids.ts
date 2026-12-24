@@ -8,6 +8,7 @@ import { CARE, CLUBS, SCHOOLING, type Care, type Schooling } from "../world/kids
 import {
   ageOf, ageWordOf, bill, careWhy, classOf, closeWordOf, doWhy, kidLook, kidsOf, minderOf, minor, moodWord, nameOfKid, nanny, schoolWord, setCare, setClub, setSchool, stageOf, tell, term, traitWords, weekOf, whereIs, whereWord,
 } from "../sim/child.ts";
+import { handWhy } from "../sim/heir.ts";
 import { esc } from "./esc.ts";
 
 type Act = (id: string, label: string, off?: string, cls?: string) => string;
@@ -72,6 +73,7 @@ export function kidsPage(w: World, act: Act, rows: Rows, bar: (v: number) => str
     ${cls && k.kimde !== "onda" ? `<h4>Okulu</h4><div class="aile-sec" role="group" aria-label="Okulu">${(Object.keys(SCHOOLING) as Schooling[]).map((s) => pick(`okulu:${i}:${s}`, k.school === s, SCHOOLING[s].name, free(SCHOOLING[s].cost), SCHOOLING[s].not)).join("")}</div>${term(m) ? "" : `<p class="ph-none">Okullar kapalı. Çanta kapının arkasında, dinleniyor.</p>`}` : ""}
     ${minor(k, m) && age >= 3.5 && k.kimde !== "onda" ? `<h4>Haftada bir</h4><div class="aile-sec" role="group" aria-label="Kurs">${CLUBS.filter((c) => age >= c.from - 1).map((c) => pick(`kurs:${i}:${c.id}`, k.club === c.id, c.name, free(c.cost), c.not, age < c.from ? `${c.from} yaşından sonra.` : "")).join("")}</div>` : ""}
     ${w.player.love.expecting ? `<h4>Bir de</h4>${onTheWay(w, rows)}` : ""}
+    ${stage === "genc" ? `<h4>Anahtar</h4><p class="ph-none">Sırayı ${esc(nameOfKid(k))} alır; sen memlekete dönersin, pazar akşamları sen ararsın.</p>${act(`anahtar:${i}`, "Anahtarı ona ver", handWhy(w, i))}` : ""}
     <h4>Ayda</h4>${rows([...costs.map(([a, v]): [string, string] => [a, tl(v)]), ["Toplam", tl(sum)]])}`;
 }
 /** A press on any of it, or null when it was none of these. */

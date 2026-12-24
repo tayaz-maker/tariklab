@@ -29,6 +29,8 @@ import { watch } from "./routine.ts";
 import { familyAct, familyView, missed } from "./family.ts";
 import { homeAct, homeView } from "./household.ts";
 import { bodyAct, bodyView } from "./clinic.ts";
+import { comersAct, comersView } from "./comers.ts";
+import { heirAct, heirView } from "./heir.ts";
 import { kidAct, kidView } from "./child.ts";
 import { attend, callNow, stepAct, stepView, weddingCall } from "./wedding.ts";
 
@@ -56,7 +58,10 @@ const bits = (d: number): number => {
 export const rungOf = (c: Career): Rung => postOf(c.job!.post).rungs[c.job!.rung];
 /** What a wage is worth here and now: the year and the district will have their say in this one place. */
 export const wageNow = (_w: World, pay: number): number => pay;
-export const ageOf = (w: World): number => w.player.bio.age + Math.floor(dayOf(minuteOf(w)) / 365);
+export const ageOf = (w: World): number => {
+  const b = w.player.bio;
+  return b.born === undefined ? b.age + Math.floor(dayOf(minuteOf(w)) / 365) : Math.floor((minuteOf(w) - b.born) / (365 * DAY));
+};
 
 // ---- vacancies -------------------------------------------------------------------------------------------------------------------
 const month = (m: number): number => {
@@ -349,7 +354,7 @@ export function momentView(w: World): View | null {
   if (at.k === "dukkan") return shopView(w);
   if (at.k === "kiraci") return leaseView(w);
   if (at.k === "kapi") return doorView(w);
-  if (at.k === "aile") return at.id === "ara" || at.id === "kal" ? familyView(w) : at.id === "dugun" ? stepView(w) : at.id === "cocuk" ? kidView(w) : at.id === "beden" ? bodyView(w) : homeView(w);
+  if (at.k === "aile") return at.id === "ara" || at.id === "kal" ? familyView(w) : at.id === "dugun" ? stepView(w) : at.id === "cocuk" ? kidView(w) : at.id === "beden" ? bodyView(w) : at.id === "mahalle" ? comersView(w) : at.id === "son" || at.id === "yas" ? heirView(w) : homeView(w);
   const post = postOf(at.id),
     boss = bossOf(w, post),
     way = (id: string, label: string, check?: [Attr, number]): WayOut => ({ id, label, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}) });
@@ -385,6 +390,13 @@ function question(w: World, post: Post, step: number, way: Maker): { text: strin
 /** Work off the books: a little more in the hand, and nothing behind it. */
 export const OFF_BOOK = 1.12;
 /** The way taken by whoever would rather have no trouble: the first that is not rolled for. */
+/** What nobody else can answer for, however much has been left to the character: a name, a school, a judge, a suitcase, a secret, a step towards
+ *  a wedding, a sign from the body that has no name yet; a telephone that rings on the wrong day, an empty half of a bed, a last season. */
+const OWN = new Set(["isim", "izin", "okul", "yol", "velayet", "cubuk", "vasiyet", "dustu", "son", "yas", "es", "is"]);
+export const ownToAnswer = (at: NonNullable<Career["at"]>): boolean => {
+  const l = (at.what ?? "").split(":");
+  return at.k === "aile" && (at.id === "dugun" || at.id === "sir" || ((at.id === "cocuk" || at.id === "beden" || at.id === "mahalle" || at.id === "son" || at.id === "yas") && (OWN.has(l[0]) || (at.id === "cocuk" && OWN.has(l[1])))));
+};
 export function quietWay(w: World): string {
   const v = momentView(w);
   return v ? (v.ways.find((q) => !q.check && !q.far) ?? v.ways[v.ways.length - 1]).id : "";
@@ -437,7 +449,7 @@ export function momentAct(w: World, id: string): string {
   if (at.k === "dukkan") return cast + shopAct(w, id, ok);
   if (at.k === "kiraci") return cast + leaseAct(w, id, ok);
   if (at.k === "kapi") return cast + doorAct(w, id);
-  if (at.k === "aile") return cast + (at.id === "ara" || at.id === "kal" ? familyAct(w, id, ok) : at.id === "dugun" ? stepAct(w, id, ok) : at.id === "cocuk" ? kidAct(w, id, ok) : at.id === "beden" ? bodyAct(w, id, ok) : homeAct(w, id, ok));
+  if (at.k === "aile") return cast + (at.id === "ara" || at.id === "kal" ? familyAct(w, id, ok) : at.id === "dugun" ? stepAct(w, id, ok) : at.id === "cocuk" ? kidAct(w, id, ok) : at.id === "beden" ? bodyAct(w, id, ok) : at.id === "mahalle" ? comersAct(w, id, ok) : at.id === "son" || at.id === "yas" ? heirAct(w, id) : homeAct(w, id, ok));
   if (at.k === "gorusme") return cast + answerBoss(w, at, id, ok);
   c.at = null;
   if (at.k === "terfi") return cast + chair(w, id, ok);

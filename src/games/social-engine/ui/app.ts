@@ -2,7 +2,7 @@ import type { World } from "../core/types.ts";
 import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/goals.ts";
 import { DAY, DAY_NAMES, START_MIN, TPM, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { count, r2, tl, tlShort } from "../core/money.ts";
-import { PENSION, ageOf } from "../sim/career.ts";
+import { PENSION, ageOf, ownToAnswer } from "../sim/career.ts";
 import { LEVELS } from "../world/schools.ts";
 import { serviceAtStart } from "../sim/service.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
@@ -41,7 +41,8 @@ import { ware } from "./wares.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./decor.ts";
 import { atShop, handsOn, shopName, stepOut, tend } from "../sim/shop.ts";
 import { atHome, stepClear } from "../sim/house.ts";
-import { OLD_SAVE, listSlots, readSlot, setAside, slotState } from "../sim/save.ts";
+import { OLD_SAVE, decodeSave, encodeSave, listSlots, readSlot, setAside, slotState } from "../sim/save.ts";
+import { endPage, heirPress, tablePage } from "./heir.ts";
 import { NO_ROOM, atStake, damaged, fromFile, heldOnly, keep, openable, store, toFile } from "./keep.ts";
 import { BIO } from "../world/lines.ts";
 import { brawlPose, createRenderer, type View } from "../render/renderer.ts";
@@ -52,7 +53,7 @@ import { createAudio } from "./audio.ts";
 import { FACE, LADY, type Mood, drawFace, faceLook, portrait } from "../render/folk.ts";
 import { createFeel } from "./feel.ts";
 import { MOVE_LABELS, fightAct, fightClose, fightMoves, moveChance, startFight, type Move } from "../sim/fight.ts";
-import { STORY_NAMES, STORY_PEOPLE, epilogue, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
+import { STORY_NAMES, STORY_PEOPLE, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
 import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, learnPerk, levelNeed, perkBlock } from "../sim/rpg.ts";
 import { esc } from "./esc.ts";
 
@@ -912,7 +913,7 @@ function hud(w: World, now: number): void {
   // something has come up at work, or somebody is asking the questions; while the character lives by the routine, small things are theirs
   else if (p.career.at && !panel && !w.convo && !(p.routine.on && leftToThem(p.routine.quiet, p.career.at))) openPanel("mesai");
   else if (!p.bio.sex && !w.over && !panel && !w.convo && !run && !photo) openPanel("kimlik");
-  else if (w.over && !w.fight && panel !== "over" && panel !== "send" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
+  else if (w.over && !w.fight && panel !== "over" && panel !== "send" && panel !== "miras" && feel.ended(now) > (matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3400)) openPanel("over");
   if (p.sleepUntil) $("sleep-clock").textContent = clockText(m);
 }
 
@@ -964,7 +965,7 @@ function openShopBook(): void {
 }
 
 /** Whether what has come up is one of those the character has been told to see to alone. */
-const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && at.id !== "dugun" && at.id !== "sir" && !/:(isim|izin|okul|yol|velayet)$/.test(at.what ?? "") : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
+const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && !ownToAnswer(at) : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
@@ -1381,18 +1382,6 @@ function balance(w: World): string {
   return `${met ? `${count(met)} komşu tanıdı` : "Kimseyle tanışmadı"}, ${errands ? `${count(errands)} emanet taşıdı` : "kimsenin emanetini taşımadı"}. ${left > 0 ? `Geride ${tl(left)} bıraktı.` : left < 0 ? `Geride ${tl(-left)} borç bıraktı.` : "Geride beş kuruş bırakmadı."}`;
 }
 
-/** Who inherits, by the shares the civil code gives a spouse and children. */
-function heirs(w: World): string {
-  const l = w.player.love,
-    spouse = l.stage === 4 ? w.npcs.find((n) => n.id === l.who)!.title : "",
-    kids = l.kids.map((k) => k.name).join(", ");
-  if (netWorth(w) <= 0) return netWorth(w) < 0 ? "Bölüşülecek bir şey kalmadı; borcu mirasçıları reddetti." : "Geride bölüşülecek bir şey kalmadı.";
-  if (spouse && kids) return `Mirasın dörtte biri eşi ${dative(spouse)}, dörtte üçü çocuklarına (${kids}) kaldı.`;
-  if (kids) return `Mirasın tamamı çocuklarına (${kids}) kaldı.`;
-  if (spouse) return `Çocuğu yoktu; mirasın yarısı eşi ${dative(spouse)}, yarısı memleketteki ailesine kaldı.`;
-  return "Eşi ve çocuğu yoktu; mirası memleketteki ailesine kaldı.";
-}
-
 /** What the last try in the skill tree said. */
 let perkMsg = "";
 /** The counter the player is standing at, what the clerk last said and what is typed in the amount box. */
@@ -1512,12 +1501,10 @@ function openPanel(name: string, tab = "goals"): void {
   el.toggleAttribute("data-again", again);
   el.hidden = false;
   if (name === "over") {
-    el.innerHTML = `<div class="sheet card intro"><p class="eyebrow">Hayat bitti</p><h2>${esc(w.player.name)}</h2><p>${esc(w.over ?? "")}</p>
-      <p>${esc(balance(w))}</p>
-      <p>${esc(heirs(w))}</p>
-      ${epilogue(w.player).map(([who, line]) => `<p class="epi"><b>${esc(who)}</b> ${esc(line)}</p>`).join("")}
-      ${/aşırı doz/.test(w.over ?? "") ? `<p class="note">Bu bir oyun. Gerçek hayatta yardım var ve işe yarıyor: acil durumda <b>112</b>, danışmak için <b>115 YEDAM</b> (Yeşilay).</p>` : ""}
-      <div class="menu"><button class="primary" data-a="share">${icon("paylas", 1.25)} Bu ömrü paylaş</button><button data-a="quit">Ana menü</button></div></div>`;
+    el.innerHTML = endPage(w, balance(w));
+    return;
+  } else if (name === "miras") {
+    el.innerHTML = tablePage(w);
     return;
   } else if (name === "send") {
     el.innerHTML = sendPage();
@@ -1710,6 +1697,13 @@ $("panel").addEventListener("click", (e) => {
   if (b.dataset.t) return timeButton(world, b.dataset.t);
   if (b.dataset.sex) return whoIs(world, b.dataset.sex as "k" | "e");
   if (b.dataset.w) return deskPress(world, b.dataset.w);
+  if (b.dataset.heir) {
+    const next = heirPress(world, b.dataset.heir);
+    if (next !== "sokak") return openPanel(next);
+    // somebody else's life: taken up as one that has been put away and opened again, so that nothing on the page remembers the last one
+    keep(world);
+    return begin(decodeSave(encodeSave(world))!);
+  }
   if (b.dataset.wear) {
     closetPress(world, b.dataset.wear);
     if (/^\d+$/.test(b.dataset.wear)) audio.ui.cloth();

@@ -37,6 +37,8 @@ import { familyMinute } from "./family.ts";
 import { folkTick, householdMinute } from "./household.ts";
 import { weddingMinute } from "./wedding.ts";
 import { careMinute } from "./clinic.ts";
+import { comersMinute } from "./comers.ts";
+import { heirMinute } from "./heir.ts";
 import { allHere } from "../core/late.ts";
 import { childMinute, kidTick } from "./child.ts";
 
@@ -113,7 +115,12 @@ function minute(w: World): void {
   householdMinute(w, m);
   weddingMinute(w, m);
   childMinute(w, m);
-  if (allHere()) careMinute(w, m); // the street behind the title is nobody's body yet
+  if (allHere()) {
+    // the street behind the title is nobody's life yet
+    careMinute(w, m);
+    comersMinute(w, m);
+    heirMinute(w, m);
+  }
   wheelsMinute(w, m);
   houseMinute(w, m);
   crewMinute(w, m);
@@ -144,6 +151,8 @@ export function paperMinute(w: World, m: number): void {
   householdMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
+  comersMinute(w, m);
+  heirMinute(w, m);
   wheelsMinute(w, m);
   houseMinute(w, m);
 }
