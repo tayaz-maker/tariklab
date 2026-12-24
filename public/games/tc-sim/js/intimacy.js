@@ -1,6 +1,7 @@
 import { addMemory, addNpcMemory, adjustHealth, getWeeklyActivityLimit, transact } from "./state.js?v=10";
 import { applyRelationshipDelta, getPerson, getRelationship, markMeaningfulContact, isAdultRomanceParticipant } from "./social.js?v=10";
 import { beginUnplannedPregnancy } from "./parenthood.js?v=10";
+import { shareIllness } from "./daramcik-tc.js?v=10";
 
 const CHOICES = Object.freeze(["talk", "condom", "without_condom"]);
 
@@ -42,9 +43,11 @@ export function chooseIntimacy(state, choiceId) {
   adjustHealth(state, { energy: -2, stress: -2 });
   addNpcMemory(state, partnerId, protectedSex ? "Karşılıklı rızayla kondom kullanarak yakınlaştık." : "Korunmasız yakınlığın sonuçlarını konuşarak karar verdik.", "adult_intimacy");
   addMemory(state, protectedSex ? `${partner.name} ile karşılıklı rızayla kondomlu seks yaşadınız.` : `${partner.name} ile karşılıklı rızayla kondomsuz seks yaşadınız; gebelik olasılığı ve sağlık konusu açık kaldı.`);
+  const caught = shareIllness(state, protectedSex);
   if (!protectedSex && !state.parenthood.pregnancy) {
     state.flags.intimacyFollowup = { partnerId, dueWeek: state.time.absoluteWeek + 4, originWeek: state.time.absoluteWeek };
   }
+  if (caught) return { ok: true, message: caught };
   return { ok: true, message: protectedSex ? "Kondomlu seks yaşandı. Oyun bunu sıfır tıbbi risk garantisi olarak sunmaz." : "Kondomsuz seks yaşandı. Dört hafta sonra sağlık ve gebelik olasılığı konuşulacak; sonuç oyun kurgusudur, tıbbi bilgi değildir." };
 }
 

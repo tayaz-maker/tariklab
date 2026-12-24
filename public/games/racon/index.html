@@ -395,6 +395,9 @@
     { id: "kahve", ad: "Kahveye otur", fiyat: 80, gonul: 4, racon: 0, saygi: 1, desc: "Çay, tavla, kulak." },
     { id: "raki", ad: "Rakı sofrası", fiyat: 400, gonul: 8, racon: 0, saygi: 0, desc: "Gece uzar. Dil uzar." },
     { id: "pavyon", ad: "Pavyon", fiyat: 1800, gonul: 10, racon: -1, nam: 1, desc: "Masa, konsomatris, hesap." },
+    { id: "amhane", ad: "Amhane", fiyat: 900, gonul: 9, racon: -1, saygi: 0, desc: "Tabelası yarım yanan ev. Bütün ekip gider; dönenin biri hasta döner." },
+    { id: "amhane-kutu", ad: "Amhane, eczane kutusuyla", fiyat: 1050, gonul: 9, racon: -1, saygi: 0, desc: "Kapıda herkese bir kutu. Gülen olur, hasta olan pek olmaz." },
+    { id: "tahlil", ad: "Doktora tahlil", fiyat: 700, gonul: 0, racon: 0, saygi: 0, desc: "Kan ver, sus. Çoğu hastalık belirti vermez." },
     { id: "okey", ad: "Okey", fiyat: 250, gonul: 2, racon: 0, saygi: 0, desc: "El, bahis, kahve dumanı." },
     { id: "cami", ad: "Cuma namazı", fiyat: 0, gonul: 3, racon: 2, saygi: 2, desc: "Mahalle görür. Söz ağırlaşır." },
     { id: "hamam", ad: "Çemberlitaş hamamı", fiyat: 180, gonul: 5, racon: 0, saygi: 1, desc: "Ter, sessizlik, kulak." },
@@ -585,6 +588,8 @@
     if (code === "ag") return window.RaconAg.reason(S, p.id, p.kind, UI.agTarget);
     if (code === "tut") { var st=streetBy(p.id); if(!st||st.sahip!=="bos") return "Sokak boş değil."; var sart=sokakSarti(); if(num(S.flags.touchJobs[st.id],0)<sart.is) return sart.is===2 ? "Önce bu sokakta iki işi sonuçlandır." : "Önce bu sokakta "+sart.is+" işi sonuçlandır."; if(sart.hafta) return "Bu hafta bir sokak tuttun; mahalle hazmetsin."; }
     if (code === "hayat" && p.id === "cami" && S.day !== 5) return "Cuma günü açılır.";
+    if (code === "hayat" && /^amhane/.test(p.id) && S.flags.bulas && !S.flags.bulas.ilac && S.flags.bulas.gor && today() >= S.flags.bulas.gor) return "Amhane'nin kapısı açılmadı: önce doktor.";
+    if (code === "hayat" && p.id === "tahlil" && S.flags.bulas && S.flags.bulas.ilac) return "İlaç sürüyor; bitince belli olur.";
     if (code === "buy" && S.inventory.indexOf(p.id)>=0) return "Zaten sende.";
     if (code === "estate" && S.estates.indexOf(p.id)>=0) return "Zaten sende.";
     if (code === "hire" && manBy(p.id)) return "Bu adam zaten kayıtta.";
@@ -3337,6 +3342,78 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       }
     });
   }
+  /* Amhane: everybody there is grown up and there by choice, and what happens behind the door is not told. What may come of it
+     are the four illnesses of the other games here: they show after some days or never, a test finds them, pills end them.
+     The boss's own is S.flags.bulas {k, gun, gor, ilac}, a man's S.flags.bulasAdam[id] {k, gor}; both are missing in older lives. */
+  var BULASAN = [
+    { k: "klamidya", ad: "Klamidya", pay: 0.4, gun: [5, 10], sessiz: 0.6, ilac: 5 },
+    { k: "belsoguklugu", ad: "Belsoğukluğu", pay: 0.25, gun: [2, 6], sessiz: 0.1, ilac: 4 },
+    { k: "ucuk", ad: "Uçuk", pay: 0.22, gun: [3, 8], sessiz: 0.2, ilac: 4 },
+    { k: "frengi", ad: "Frengi", pay: 0.13, gun: [9, 20], sessiz: 0.15, ilac: 7 }
+  ];
+  function bulasan(k) { return BULASAN.filter(function (x) { return x.k === k; })[0]; }
+  function bulasKap(risk) {
+    if (rng() >= risk) return null;
+    var r = rng(), h = BULASAN[0];
+    for (var i = 0; i < BULASAN.length; i++) { h = BULASAN[i]; r -= h.pay; if (r < 0) break; }
+    return { k: h.k, gun: today(), gor: rng() < h.sessiz ? 0 : today() + ri(h.gun[0], h.gun[1]), ilac: 0 };
+  }
+  function yetiskin() {
+    try { return UI.yetiskin || localStorage.getItem("tariklab::racon:18") === "1"; } catch (_) { return !!UI.yetiskin; }
+  }
+  function amhaneGece(kutu) {
+    var baba = bulasKap(kutu ? 0.012 : 0.09);
+    if (baba && !S.flags.bulas) S.flags.bulas = baba;
+    S.men.forEach(function (m) {
+      if (["olu", "hapis", "asker", "izinli", "yarali", "kacak"].indexOf(m.durum) >= 0) return;
+      var x = bulasKap(kutu ? 0.008 : 0.06);
+      if (!x || !x.gor) return;
+      if (!S.flags.bulasAdam || typeof S.flags.bulasAdam !== "object") S.flags.bulasAdam = {};
+      if (!S.flags.bulasAdam[m.id]) S.flags.bulasAdam[m.id] = { k: x.k, gor: x.gor };
+    });
+    if (S.rel && S.rel.id && num(S.rel.yakin, 0) > 0) {
+      S.rel.yakin = clamp(S.rel.yakin - 6, 0, 100);
+      if (S.flags.soz) addRep("saygi", -1);
+    }
+  }
+  function tahlilYap() {
+    var b = S.flags.bulas, h = b && bulasan(b.k);
+    if (!h || b.ilac) { pushInbox("Tahlil temiz.", "Doktor kâğıdı uzattı: \"Şansına güvenme, kutuya güven.\""); return; }
+    if (today() - num(b.gun, 0) < 2) { pushInbox("Tahlil temiz, ama erken.", "Doktor başını kaldırmadı: \"Birkaç gün sonra bir daha gel.\""); return; }
+    b.ilac = today() + h.ilac;
+    pushInbox("Tahlil: " + h.ad + ".", "İlaç " + h.ilac + " gün. Doktor senden çok utanana alışık.");
+  }
+  function tickBulas() {
+    var b = S.flags.bulas, h = b && bulasan(b.k);
+    if (b && !h) S.flags.bulas = null;
+    else if (h && b.ilac && today() >= b.ilac) {
+      S.flags.bulas = null;
+      pushInbox("İlaç bitti.", h.ad + " geçti. Masaya oturduğunu kimse fark etmedi; sen fark ettin.");
+    } else if (h && !b.ilac) {
+      if (b.gor && today() === b.gor) pushInbox("Bir şey yolunda değil.", "Oturuşun değişti. Muavin fark etti, çayı koydu, sustu. Hayat ekranında doktor var.");
+      if (b.gor && today() > b.gor && (today() - b.gor) % 5 === 0) addRep("racon", -1);
+      if (S.rel && S.rel.id && num(S.rel.yakin, 0) > 0 && !b.es && rng() < 0.08) {
+        b.es = 1;
+        S.rel.yakin = clamp(S.rel.yakin - 30, 0, 100);
+        addRep("saygi", -2);
+        var kz = KADIN.filter(function (k) { return k.id === S.rel.id; })[0];
+        pushInbox((kz ? kz.ad : "O") + " doktordan geldi.", "Elinde bir kâğıt vardı. Okumadı, masana koydu, çıktı. Sen de tahlil ol.");
+      }
+    }
+    var hasta = S.flags.bulasAdam;
+    if (hasta && typeof hasta === "object") Object.keys(hasta).forEach(function (id) {
+      var m = manBy(id), x = hasta[id], hm = x && bulasan(x.k);
+      if (!m || !hm || m.durum === "olu") { delete hasta[id]; return; }
+      if (today() < num(x.gor, 0) || (m.durum !== "hazir" && m.durum !== "yorgun")) return;
+      if (S.jobs.some(function (j) { return j.phase !== "done" && (j.assigned || []).indexOf(m.id) >= 0; })) return;
+      delete hasta[id];
+      m.durum = "yarali";
+      m.yaraTur = "hasta";
+      m.iyilesme = hm.ilac;
+      m.gonul = clamp(m.gonul - 3, 0, 100);
+      pushInbox(manName(m) + " hasta.", "Amhane dönüşü: " + hm.ad + ". Söylemesi üç gün sürdü. İlacını aldı, " + hm.ilac + " gün işe çıkamaz.");
+    });
+  }
   function tickYarali() {
     S.men.forEach(function (m) {
       if (m.durum !== "yarali") return;
@@ -3344,7 +3421,8 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       if (m.iyilesme <= 0) {
         m.durum = "yorgun";
         m.yorgunluk = 60;
-        pushInbox(manName(m) + " toparlandı.", "Kendi kendine iyileşti. Yorgun ama ayakta.");
+        pushInbox(manName(m) + " toparlandı.", m.yaraTur === "hasta" ? "İlacı bitti. Kahvede ona bir süre kimse çay ikram etmedi." : "Kendi kendine iyileşti. Yorgun ama ayakta.");
+        if (m.yaraTur === "hasta") m.yaraTur = undefined;
         kapatDonusKagidi(m);
       }
     });
@@ -4302,6 +4380,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     tickFatigue();
     tickHapis();
     tickYarali();
+    tickBulas();
     tickIzin();
     tickBetrayal();
     /* 5 — dosya yeniden hesap */
@@ -4456,7 +4535,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       tetikci: ["gunman", "strzelec"], agiz: ["talker", "gaduła"], muhasebeci: ["bookkeeper", "księgowy"], muhbir: ["informer", "informator"] }[rol];
     return en ? tx(ROL[rol], en[0], en[1]) : ROL[rol] || rol;
   }
-  var DURUM_AD = { hazir: ["hazır", "ready", "gotowy"], yorgun: ["yorgun", "tired", "zmęczony"], yarali: ["yaralı", "wounded", "ranny"],
+  var DURUM_AD = { hazir: ["hazır", "ready", "gotowy"], yorgun: ["yorgun", "tired", "zmęczony"], yarali: ["yaralı", "wounded", "ranny"], hasta: ["hasta", "ill", "chory"],
     hapis: ["hapiste", "in jail", "w więzieniu"], izinli: ["izinli", "on leave", "na urlopie"], asker: ["askerde", "in the army", "w wojsku"],
     olu: ["öldü", "dead", "nie żyje"], kacak: ["kaçak", "on the run", "ukrywa się"] };
   function durumAd(d) {
@@ -5133,7 +5212,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     var on = UI.cmp.indexOf(m.id) >= 0;
     var kot = ["yarali", "hapis", "olu", "asker", "kacak"].indexOf(m.durum) >= 0;
     return '<div class="adam-kap"><button type="button" class="adam" data-act="man" data-id="' + m.id + '" aria-pressed="' + (!!UI.manAcik && m.id === UI.manId) + '">' +
-      '<span class="yuz">' + adamYuz(m) + (m.kus && m.durum !== "olu" ? '<b class="kuskun">küs</b>' : "") + '<b class="damga ' + (kot ? "bad" : m.durum) + '">' + esc(durumAd(m.durum)) + "</b></span>" +
+      '<span class="yuz">' + adamYuz(m) + (m.kus && m.durum !== "olu" ? '<b class="kuskun">küs</b>' : "") + '<b class="damga ' + (kot ? "bad" : m.durum) + '">' + esc(durumAd(m.durum === "yarali" && m.yaraTur === "hasta" ? "hasta" : m.durum)) + "</b></span>" +
       '<span class="alt"><span class="ad who">' + esc(manName(m)) + '</span><span class="is">' + esc(rolAd(m.rol)) + '</span><span class="beceri"><b>' + num(m.stats[enIyiBeceri(m)], 0) + "</b> " + esc(beceriYaz(enIyiBeceri(m))) + "</span>" +
       '<span class="olcek"><span>' + esc(tx("Gönül", "Heart", "Serce")) + "</span>" + cubuk(m.gonul, m.gonul < 40 ? "red" : m.gonul >= 70 ? "green" : "") + "<span>" + esc(tx("Yorgun", "Tired", "Zmęcz.")) + "</span>" + cubuk(m.yorgunluk, m.yorgunluk >= 80 ? "red" : "heat") + "</span></span></button>" +
       '<button type="button" class="adam-sec" data-act="cmp" data-id="' + m.id + '" aria-pressed="' + on + '" aria-label="' + esc(tx("Karşılaştırmaya ekle: ", "Add to comparison: ", "Dodaj do porównania: ") + manName(m)) + '"><i>' + (on ? "✓" : "") + "</i></button></div>";
@@ -6236,6 +6315,12 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     payload=payload||{};
     var reason=actionReason(code,payload);
     if(reason){feedback(reason);return;}
+    if (code === "hayat" && /^amhane/.test(payload.id) && !yetiskin()) {
+      UI.yasSonra = payload.id;
+      openModal("Bu kapı 18 yaşından büyükler içindir. İçeride olan anlatılmaz, sonucu yaşanır.", [{ label: "Vazgeç", act: "new-cancel", ghost: true }, { label: "18 yaşından büyüğüm", act: "yas-evet" }]);
+      render();
+      return;
+    }
     // only a step taken while the ceremony is on screen closes it: a rank won inside a job waits for the scene to end
     if (torenVar() && ["yardim-ac", "yardim-kapat", "save"].indexOf(code) < 0) {
       UI.toren = null;
@@ -6262,6 +6347,14 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       }return;
     }
     if(code==="new-cancel"){closeModal();render();return;}
+    if(code==="yas-evet"){
+      closeModal();
+      UI.yetiskin = true;
+      try { localStorage.setItem("tariklab::racon:18", "1"); } catch (_) { /* asked again next time */ }
+      if (UI.yasSonra) act("hayat", { id: UI.yasSonra });
+      UI.yasSonra = null;
+      return;
+    }
     if(code==="new-confirm"){closeModal();UI.mode="menu";showMenu("nick");render();return;}
     if (code === "slot") {
       var n = +payload.id;
@@ -7150,6 +7243,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       if (S.kasa < 1200) return;
       cashChange(-(1200));
       tm.durum = "hazir";
+      if (tm.yaraTur === "hasta") tm.yaraTur = undefined;
       tm.yorgunluk = 20;
       kapatDonusKagidi(tm);
       defter("tedavi · " + manName(tm) + " · -1.200");
@@ -7164,6 +7258,8 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       S.men.forEach(function (m) {
         if (m.durum !== "olu") m.gonul = clamp(m.gonul + (hy.gonul || 0), 0, 100);
       });
+      if (hy.id === "amhane" || hy.id === "amhane-kutu") amhaneGece(hy.id === "amhane-kutu");
+      if (hy.id === "tahlil") tahlilYap();
       if (hy.racon) addRep("racon", hy.racon);
       if (hy.saygi) addRep("saygi", hy.saygi);
       if (hy.nam) addRep("nam", hy.nam);

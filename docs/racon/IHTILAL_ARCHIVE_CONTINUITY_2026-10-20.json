@@ -3,8 +3,8 @@
   "sourceArchiveSha": "a31c85940f1fa5e54b68ca4887dfdc5631a072ff",
   "path": "public/games/racon/index.html",
   "originalSha256": "aa8e7fba1b2ce993a0d837b7c795f6b64e87e123c426f3f3d78b3f630ab0068b",
-  "currentSha256": "967615ed1cf23631fb336719f93bb0ddb7050080260006479ffd0118c66d06d3",
-  "change": "Racon C: render-only language closure, original source and persisted canonical story unchanged. Then the shared liveliness layer (games/shared/canlilik) is loaded from <head>; game source, rules and saves unchanged. Since 2026-12-23: the living neighbourhood release (new screens, crew fit, balance, events, languages; docs/racon/YASAYAN-MAHALLE.md); save format and canonical stories unchanged. Since 2026-12-24: one text scale and the player's phone (screens moved, rules and saves unchanged).",
+  "currentSha256": "1c7b155500f948530b70dd04f60ed28e3b09e39e3be95085504a77be37dc039b",
+  "change": "Racon C: render-only language closure, original source and persisted canonical story unchanged. Then the shared liveliness layer (games/shared/canlilik) is loaded from <head>; game source, rules and saves unchanged. Since 2026-12-23: the living neighbourhood release (new screens, crew fit, balance, events, languages; docs/racon/YASAYAN-MAHALLE.md); save format and canonical stories unchanged. Since 2026-12-24: one text scale and the player's phone (screens moved, rules and saves unchanged). The same day: Amhane and the illnesses it can bring (three pastimes, optional flags `bulas` and `bulasAdam`); canonical stories unchanged.",
   "alsoChanged": [
     {
       "path": "public/games/racon/content.js",

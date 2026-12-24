@@ -26,7 +26,7 @@ for (const id of ['alkol', 'xanax', 'lirika']) bak(/[Bb]irden kesmek nöbet/.tes
 // 3) para ölçeği: ekranda 2026 fiyatları
 const tl = (n) => +A.TL(n).replace(/[^\d−]/g, '').replace('−', '-');
 bak(A.TL(1200) === '12.000₺' && A.TL(-150) === '−1.500₺' && A.TL(0) === '0₺', 'TL biçimi bozuk');
-const FIYAT = { simit: [20, 50], cikolata: [40, 120], nane: [20, 80], enerji: [50, 150], cicek: [300, 1500], baklava: [700, 2500], defter: [60, 300], kulaklik: [1500, 6000], ayakkabi: [3000, 9000], kitap: [150, 700], satranc: [200, 900] };
+const FIYAT = { simit: [20, 50], cikolata: [40, 120], nane: [20, 80], enerji: [50, 150], cicek: [300, 1500], baklava: [700, 2500], defter: [60, 300], kulaklik: [1500, 6000], ayakkabi: [3000, 9000], kitap: [150, 700], satranc: [200, 900], kondom: [25, 80] };
 for (const [id, u] of Object.entries(A.URUN)) { const r = FIYAT[id]; bak(r, `${id}: fiyat aralığı tanımlı değil`); if (r) bak(tl(u.fiyat) >= r[0] && tl(u.fiyat) <= r[1], `${id}: ${A.TL(u.fiyat)} aralık dışı`); }
 { const s = A.yeniOyun(5, 'alkol'); let ay = 0; for (let g = 0; g < 22; g++) ay += 205 * (0.55 + s.perf / 155); bak(tl(ay) > 28075 && tl(ay) < 90000, `aylık maaş ${A.TL(ay)} gerçek dışı`); bak(tl(s.kira * 4.3) > 15000 && tl(s.kira * 4.3) < 48000, `aylık kira payı ${A.TL(s.kira * 4.3)} gerçek dışı`); }
 // elle yazılmış tutarlar da ekran ölçeğinde olmalı: 100₺ altı ya da binden küçük tekil tutar kalmasın

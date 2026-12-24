@@ -4,7 +4,7 @@
 import {
   DAY, HELD_TEXT, coldNight, createPack, elapse, findAction, isHeld, packAct, packMenu, validatePack,
 } from "./daramcik-pack.mjs";
-import { HOMES } from "./content.mjs";
+import { HOMES, NPCS } from "./content.mjs";
 import { ITEMS, LINES, RESIDENTS } from "./daramcik-lines.mjs";
 
 const NEIGHBOURHOOD = { RESIDENTS, ITEMS, LINES };
@@ -65,6 +65,11 @@ export function boardHost(s, api, { view = false } = {}) {
     healthValue: () => s.player.health,
     energyValue: () => s.player.energy,
     age: () => ageOf(s, api),
+    lover: () => NPCS.find((n) => n.id === s.flags?.partner)?.name ?? "",
+    loverHears: () => {
+      const known = !view && s.npcs?.[s.flags?.partner];
+      if (known) known.trust = Math.max(0, known.trust - 5);
+    },
     hold: () => {},
     die: (text) => {
       if (view) return;
