@@ -138,14 +138,14 @@ On iki hayat 26 yaşından 74 yaşına kadar "Seneye geç" ile yaşandı: her y�
 |---|---:|---:|---:|---:|---:|---|
 | Gündelik iş, bekâr | ₺134.395 | ₺275.231 | ₺412.801 | ₺542.388 | ₺703.428 | ₺638.643 – ₺726.407 |
 | Kadrolu, bekâr | ₺111.544 | ₺330.329 | ₺488.763 | ₺693.737 | ₺821.672 | ₺729.134 – ₺901.343 |
-| Esnaf, bekâr | ₺194.543 | ₺386.615 | ₺575.350 | ₺792.996 | ₺959.556 | ₺398.400 – ₺2.369.954 |
+| Esnaf, bekâr | ₺194.543 | ₺386.615 | ₺575.350 | ₺792.996 | ₺934.788 | ₺335.714 – ₺2.454.923 |
 | Kadrolu, evli, bir çocuk | ₺33.014 | ₺169.540 | ₺430.244 | ₺654.802 | ₺842.554 | ₺722.032 – ₺967.078 |
 
 - **Para düz bir çizgide birikir;** hiçbir yol kendi kendine katlanmaz. Kırk sekiz yılın sonunda dört yol birbirinin 1,4 katı içindedir; esnafın aralığı geniştir, çünkü iyi yerde iyi dükkân çok kazandırır.
-- **Çocuk ilk on yılı ağırlaştırır:** 35 yaşında evli olanın birikimi bekârın dörtte biridir, elliden sonra ona yetişir. Bir hayatta beş ay boyunca kenarda bir aylık para kalmadığı için yıl geçirilemedi.
-- **Anlatılan yıl yaşanana benzer:** aynı hayatın aynı yılı bir de baştan sona yaşandı. Gelir ve gider yüzde yirmi içinde, seviye altı basamak içinde aynıdır (`years.test.ts`); ölçülen iki hayatta yıl sonu farkı ₺213 ve ₺290.
-- **Beden:** 73 yaşında herkesin iki ile dört arasında adı konmuş hastalığı vardır, bakıldığı için yerinde durur. İki esnaf doktora vakit ayıramadı: biri 12, öbürü 28 gün hastanede kaldı.
-- **Hız:** bir yıl bilgisayarda 2–4 saniye, tarayıcıda on beş saniye kadar sürer. Yılda 8–15 şey sorulur (yaşanan ay dahil). Kırk sekiz yılın sonunda bir hayatın kaydı 172–187 bin harftir.
+- **Çocuk ilk on yılı ağırlaştırır:** 35 yaşında evli olanın birikimi bekârın üçte birinden azdır, altmışından sonra ona yetişir. Bir hayatta beş kez, kenarda bir aylık para kalmadığı için yıl yerine ay geçirildi.
+- **Anlatılan yıl yaşanana benzer:** aynı hayatın aynı yılı bir de baştan sona yaşandı. Gelir ve gider yüzde yirmi içinde, seviye altı basamak içinde aynıdır (`years.test.ts`); ölçülen iki hayatta yıl sonu farkı ₺300'ü geçmedi.
+- **Beden:** 73 yaşında herkesin iki ile dört arasında uzun hastalığı vardır, bakıldığı için yerinde durur; kimse hastaneye düşmedi. (İlk ölçümde iki esnaf haftada yedi gün tezgâhta durduğu için doktora hiç gidemedi, biri 12, öbürü 28 gün hastanede kaldı. Artık kontrolü on gün geciken esnaf o sabah kepengi doktordan sonra açar.)
+- **Hız:** bir yıl bilgisayarda 2–4 saniye, tarayıcıda on beş saniye kadar sürer. Yılda 8–15 şey sorulur (yaşanan ay dahil). Kırk sekiz yılın sonunda bir hayatın kaydı 171–187 bin harftir.
 - **İlk aylar değişmedi:** dokuz yolun ikişer hayatı (90 ve 120 gün) D5b'deki hâliyle yan yana koşuldu, kuruşu kuruşuna aynı çıktı. Yukarıdaki tablolar bu yüzden yeniden ölçülmedi.
 
 ## Askerlik

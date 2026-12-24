@@ -255,7 +255,7 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
     `paperMinute`'a da eklemelidir**, yoksa o yıl hiç yaşanmamış gibi olur. `w.paper` doluyken sokak uyur; ilk gerçek adım herkesi kapısından uyandırır (`wakeStreet`).
   - *Sorular* `career.at = {k: "aile", id: "beden", what: "<liste>:<olay>"}`. Listeler: is, terapi, dis, dustu, koltuk, tut, yil, vasiyet.
   - *Parça kuralı:* `build.mjs`'teki `LATE` listesindeki bir modülü başka bir `LATE` modülü en üst satırda okuyamaz (henüz inmemiş olabilir); yalnız fonksiyon içinde okunur.
-  - *Kanıt:* `clinic.test.ts` (7), `years.test.ts` (9), `scripts/social-engine/years.mjs`, `watcher.ts`'te on yedinci hayat; ömür boyu denge için `scripts/social-engine/lifetimes.mjs`.
+  - *Kanıt:* `clinic.test.ts` (8), `years.test.ts` (9), `scripts/social-engine/years.mjs`, `watcher.ts`'te on yedinci hayat; ömür boyu denge için `scripts/social-engine/lifetimes.mjs`.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

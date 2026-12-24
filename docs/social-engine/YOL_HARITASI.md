@@ -459,7 +459,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 ## 13. Günlük
 
 - **24 Aralık 2026:** D5c bitti (PR #524). Saçın ağarıyor, merdiven uzuyor, bir akşam bedenin bir şey söylüyor. Köşe Han'da üç kat: doktor, dişçi, bir de sekiz perşembe. Ve "Seneye geç":
-  ilk ayı yaşanır, gerisini anlatırlar. Kanıt: 386 sınamanın hepsi, üç tarayıcı, 221 izlenen hayatta kaçan haber yok, on iki hayat yirmi altısından yetmiş dördüne kadar.
+  ilk ayı yaşanır, gerisini anlatırlar. Kanıt: 387 sınamanın hepsi, üç tarayıcı, 221 izlenen hayatta kaçan haber yok, on iki hayat yirmi altısından yetmiş dördüne kadar.
 - **24 Aralık 2026:** D5b bitti (PR #523). Banyoda iki çizgi, dokuz ay sonra bir form: adını sen koyuyorsun. Beşikten bavula on sekiz yıl; evde ve parkta görünen, elinden tutulan, karne getiren,
   kime çektiği belli bir çocuk. Kanıt: 370 sınamanın hepsi, üç tarayıcı, 208 izlenen hayatta kaçan haber yok.
 - **24 Aralık 2026:** D5a bitti (PR #521). Pazar akşamı telefon çalıyor: annen. Memlekete gidilir, onlar gelir ve yerde yatar; kirayı bölüşen bir ev arkadaşı bulunur; eşinin de bir işi,
