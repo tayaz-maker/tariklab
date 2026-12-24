@@ -142,7 +142,11 @@ let fightSeen = { round: -1, hp: 0, foe: 0, dealt: 0, taken: 0 };
 let lastAutosaveHour = -1;
 /** Rough language (18+) is off unless the player turned it on. */
 const HARSH_KEY = "tariklab.social-engine.harsh";
-setHarsh(store.getItem(HARSH_KEY) === "1");
+whenHere(
+  () => setHarsh(store.getItem(HARSH_KEY) === "1"),
+  () => undefined,
+  () => undefined,
+);
 const errors: string[] = [];
 const drawMs: number[] = [];
 const floats: { text: string; x: number; y: number; born: number; col: string; size?: number }[] = [];

@@ -617,3 +617,5 @@ export function epilogue(p: Player): [string, string][] {
 export function storyMinute(w: World): void {
   if (w.player.story.kaan?.end === "oldu" && w.convo?.npc !== "kaan" && w.npcs.some((q) => q.id === "kaan")) w.npcs = w.npcs.filter((q) => q.id !== "kaan");
 }
+// (the longer half of the stories is only read from here, so that both travel in one parcel)
+export { talesMinute } from "./tales.ts";

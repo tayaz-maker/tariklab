@@ -1,5 +1,5 @@
 import { fightMinute } from "./fight.ts";
-import { storyMinute } from "./story.ts";
+import { storyMinute, talesMinute } from "./story.ts";
 import { openingMinute } from "./opening.ts";
 import { isWinter } from "../core/season.ts";
 import type { World } from "../core/types.ts";
@@ -23,7 +23,6 @@ import { wheelsMinute } from "./wheels.ts";
 import { furnish, houseMinute } from "./house.ts";
 import { crewMinute } from "./crew.ts";
 import { aimsMinute } from "./aims.ts";
-import { talesMinute } from "./tales.ts";
 import { gossipMinute } from "./gossip.ts";
 import { eldenMinute } from "./trade.ts";
 import { routineTick } from "./routine.ts";
@@ -90,6 +89,7 @@ function minute(w: World): void {
   for (const n of w.npcs) npcMinute(w, n, m);
   chatMinute(w, m);
   w.cats.forEach((c, i) => catMinute(w, c, i, m));
+  if (!allHere()) return wheelsMinute(w, m); // the street behind the title is nobody's life yet
   playerMinute(w, m);
   storyMinute(w);
   openingMinute(w, m);
@@ -115,12 +115,9 @@ function minute(w: World): void {
   householdMinute(w, m);
   weddingMinute(w, m);
   childMinute(w, m);
-  if (allHere()) {
-    // the street behind the title is nobody's life yet
-    careMinute(w, m);
-    comersMinute(w, m);
-    heirMinute(w, m);
-  }
+  careMinute(w, m);
+  comersMinute(w, m);
+  heirMinute(w, m);
   wheelsMinute(w, m);
   houseMinute(w, m);
   crewMinute(w, m);
