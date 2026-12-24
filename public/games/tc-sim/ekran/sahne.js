@@ -117,8 +117,10 @@ async function yukle() {
     const { createOda } = await import(new URL("../oda/oda.js?v=10", import.meta.url).href);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     oda = await createOda({ host: kap, still, force: choice === "3b", quality: zorla() === "3b" ? "high" : "auto", onLost: () => { portreCizeni(null); oda?.destroy(); oda = null; durum = "resim"; kap.dataset.sahne = "resim"; haber(); }, onFrame: kare, sade: sadeKal, onSade: (n) => { sadeKal = n; } });
+    oda.pay(...kapPay);
+    if (istek) { oda.setState(istek); await oda.ilkKare; } // the still picture stays until the room can be drawn without a wait
+    if (!oda) return;
     durum = "3b"; portreCizeni((look) => oda?.yuz(look) || "");
-    oda.pay(...kapPay); if (istek) oda.setState(istek);
     oda.pause(!kap.isConnected);
     kap.dataset.sahne = "3b"; haber();
     for (const f of bekleyen.splice(0)) f();

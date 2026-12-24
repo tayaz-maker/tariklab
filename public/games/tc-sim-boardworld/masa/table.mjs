@@ -11,6 +11,7 @@ import { lightAt, leavesOf } from "./light.mjs";
 import { Builder, LANDMARKS, bridge, ferry, rampart, smallMosque, stadium, PAWN } from "./models.mjs";
 import { patch, GROUND, GREENS, HOUSES, ROOFS, MODELS, LEAVES, STREETS, FRAME, FELT, WATER_VERTEX, WATER_FRAGMENT, NOISE } from "./shaders.mjs";
 import { clampView, distanceFor, freePart, placeLabels, tiltAt } from "./view.mjs";
+import { dryRun, isWaiting, prepare } from "../../shared/three-hazirla.mjs";
 
 export const THREE_URL = "/vendor/three/three-0.187.0-boardworld.min.mjs";
 const CITIES = {
@@ -463,6 +464,15 @@ export async function createTable({ host, labels, three, force = false, quality 
     shadowKey = "";
   }
   let clockNow = null, clockGoal = null;
+  // New shaders are compiled in the background. Until they are done the last picture stays, or the still one.
+  let ready = false, seen = false, turn = 0;
+  const picture = () => { if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); };
+  async function getReady() {
+    if (ready) { dryRun(renderer, picture, scene); if (!isWaiting(renderer)) return; }
+    const mine = ++turn; ready = false;
+    if (!(await prepare(renderer, picture, { root: scene, covered: !seen, cancelled: () => dead || mine !== turn }))) return;
+    ready = seen = true; draw.key = null; last = performance.now(); wake();
+  }
   async function setState(next) {
     const before = state;
     state = { month: 8, weather: "Açık", minute: 600, ...next };
@@ -474,7 +484,8 @@ export async function createTable({ host, labels, three, force = false, quality 
       cities.set(state.city, c);
     }
     if (wanted !== c.id) return;
-    if (shown !== c) {
+    const moved = shown !== c;
+    if (moved) {
       if (shown) scene.remove(shown.group);
       shown = c; city = c.id;
       scene.add(c.group);
@@ -518,6 +529,7 @@ export async function createTable({ host, labels, three, force = false, quality 
     }
     drawRoute();
     writeLabels();
+    if (moved) await getReady();
     wake();
   }
   function drawRoute() {
@@ -618,7 +630,7 @@ export async function createTable({ host, labels, three, force = false, quality 
   let awake = 0, heavy = 0;
   const wake = () => { dirty = true; awake = performance.now(); if (!raf && !dead && !paused) raf = requestAnimationFrame(step); };
   function draw(dt, moving = true) {
-    if (!shown || box.w < 2) return;
+    if (!shown || box.w < 2 || !ready) return;
     const ease = still ? 1 : 1 - Math.exp(-dt * 5.2);
     view.x += (goal.x - view.x) * ease; view.z += (goal.z - view.z) * ease; view.d += (goal.d - view.d) * ease;
     U.uTime.value += still ? 0 : dt;
@@ -714,7 +726,7 @@ export async function createTable({ host, labels, three, force = false, quality 
     if (slow < 2) return;
     slow = 0;
     if (ratioCap > 1.05) ratioCap = Math.max(1, ratioCap - 0.4);
-    else if (renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; sun.castShadow = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
+    else if (renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; sun.castShadow = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); getReady(); }
     resize();
   }
   function resize() {

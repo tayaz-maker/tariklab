@@ -12,6 +12,7 @@ import earcut from "/vendor/earcut/earcut-3.2.3.min.mjs";
 import * as GL from "./golgelendirici.js";
 import { araziye, capali, egimAcisi, ekrana, gorunenKutu, kameraKur, KM_BIRIM } from "./kamera.js";
 import { MAKETLER, maketleriKur } from "./maket.js";
+import { resimAl } from "./resim-al.js";
 
 const EN_COK_DOSEME = 64; // bellekte tutulan ışık döşemesi (512x512 gri, küçülmeleriyle 350 KB)
 const EN_COK_ISTEK = 6; // aynı anda inen döşeme
@@ -96,23 +97,17 @@ export function ucgenle(hs, no, kose, ucgen) {
   });
 }
 
-/** Resmi arka planda çözer; tarayıcı seçenekleri tanımazsa düz yola döner. */
-async function resimAl(url) {
-  const y = await fetch(url);
-  if (!y.ok) throw new Error(`${url}: ${y.status}`);
-  const b = await y.blob();
-  if (typeof createImageBitmap === "function") {
-    try {
-      return await createImageBitmap(b, { colorSpaceConversion: "none", premultiplyAlpha: "none" });
-    } catch {
-      // eski Safari: seçenekli çağrı yok
-    }
-  }
-  const img = new Image();
-  img.src = URL.createObjectURL(b);
-  await img.decode();
-  URL.revokeObjectURL(img.src);
-  return img;
+/** Resim işçisi olmayan tarayıcıda gri resmin ham dizisi (kırmızı kanal). */
+function kirmizi({ w, h, v }) {
+  const oku = document.createElement("canvas");
+  [oku.width, oku.height] = [w, h];
+  const c = oku.getContext("2d", { willReadFrequently: true });
+  c.drawImage(v, 0, 0);
+  const p = c.getImageData(0, 0, w, h).data;
+  oku.width = oku.height = 1;
+  const d = new Uint8Array(w * h);
+  for (let i = 0; i < d.length; i++) d[i] = p[i * 4];
+  return d;
 }
 
 /**
@@ -186,6 +181,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     gl.useProgram(pr.p);
     return pr.u;
   };
+  /** kaynak: ham piksel dizisi (boyu w, h) ya da resmin kendisi (tuval, ImageBitmap). */
   const doku = ({ kaynak = null, w, h, ic, bicim, tip = gl.UNSIGNED_BYTE, kucult = false, tekrar = false, yakin = false, eg = false }) => {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
@@ -218,48 +214,46 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   const D0 = K.seviyeler[0];
   const dosemeAdresi = (L, i, j) => adres(`${K.klasor}/${L}/${i}-${j}.webp`);
   const genelIsler = [];
-  for (let j = 0; j < D0.satir; j++) for (let i = 0; i < D0.sutun; i++) genelIsler.push(resimAl(dosemeAdresi(0, i, j)).then((r) => [i, j, r]));
+  for (let j = 0; j < D0.satir; j++) for (let i = 0; i < D0.sutun; i++) genelIsler.push(resimAl(dosemeAdresi(0, i, j), 1).then((r) => [i, j, r]));
   const [V, rRenk, rDeniz, rYuk, rKiyi, ...genel] = await Promise.all([
     fetch(adres(K.veri)).then((y) => (y.ok ? y.json() : Promise.reject(new Error(`${K.veri}: ${y.status}`)))),
-    ...[K.renk, K.deniz, K.yukseklik, K.kiyi].map((d) => resimAl(adres(d))),
+    resimAl(adres(K.renk)),
+    resimAl(adres(K.deniz)),
+    resimAl(adres(K.yukseklik), 1),
+    resimAl(adres(K.kiyi), 1),
     ...genelIsler,
   ]);
   // Programlar arka planda derlenir: hazır olmadan kullanılırsa tarayıcı ana iş parçacığını bekletir (yarım saniyeyi bulur).
   if (kosut) for (let i = 0; i < 400 && !olu && Object.values(PR).some((q) => !gl.getProgramParameter(q.p, kosut.COMPLETION_STATUS_KHR)); i++) await new Promise((tamam) => setTimeout(tamam, 16));
   if (olu) throw new Error("bağlam yitti");
 
-  const [rRenkW, rDenizW] = [rRenk.width, rDeniz.width];
-  const tRenk = doku({ kaynak: rRenk, ic: gl.SRGB8_ALPHA8, bicim: gl.RGBA, kucult: true, eg: true });
-  const tDeniz = doku({ kaynak: rDeniz, ic: gl.SRGB8_ALPHA8, bicim: gl.RGBA, kucult: true });
-  const tKiyi = doku({ kaynak: rKiyi, ic: gl.R8, bicim: gl.RED, kucult: true });
+  // Kurulum birkaç görevdir: tarayıcı aralarda dokunuşa ve kareye cevap verir.
+  const ara = () => new Promise((tamam) => setTimeout(tamam, 0));
+  const [rRenkW, rDenizW] = [rRenk.w, rDeniz.w];
+  const tRenk = doku({ kaynak: rRenk.v, w: rRenk.w, h: rRenk.h, ic: gl.SRGB8_ALPHA8, bicim: gl.RGBA, kucult: true, eg: true });
+  await ara();
+  const tDeniz = doku({ kaynak: rDeniz.v, w: rDeniz.w, h: rDeniz.h, ic: gl.SRGB8_ALPHA8, bicim: gl.RGBA, kucult: true });
+  const tKiyi = doku({ kaynak: rKiyi.v, w: rKiyi.w, h: rKiyi.h, ic: gl.R8, bicim: gl.RED, kucult: true });
+  await ara();
   // Yükseklik resminin üst yarısı yükseklik, alt yarısı orman payıdır; ikisi de ana bellekte tutulur (yer hesabı, ağaçlar).
-  const [yw, yh] = [rYuk.width, rYuk.height / 2];
-  const oku = document.createElement("canvas");
-  [oku.width, oku.height] = [yw, yh * 2];
-  const okuC = oku.getContext("2d", { willReadFrequently: true });
-  okuC.drawImage(rYuk, 0, 0);
-  const ham = okuC.getImageData(0, 0, yw, yh * 2).data;
-  const yukVeri = new Uint8Array(yw * yh);
-  const ormanVeri = new Uint8Array(yw * yh);
-  for (let i = 0; i < yw * yh; i++) {
-    yukVeri[i] = ham[i * 4];
-    ormanVeri[i] = ham[(i + yw * yh) * 4];
-  }
-  oku.width = oku.height = 1;
+  const [yw, yh] = [rYuk.w, rYuk.h / 2];
+  const yukHam = ArrayBuffer.isView(rYuk.v) ? rYuk.v : kirmizi(rYuk);
+  const yukVeri = yukHam.subarray(0, yw * yh);
+  const ormanVeri = yukHam.subarray(yw * yh);
   const tYuk = doku({ kaynak: yukVeri, w: yw, h: yh, ic: gl.R8, bicim: gl.RED });
   // Genel ışık: düzey 0'ın bütün döşemeleri tek dokuda.
   const tGenel = doku({ w: SAYFA[2], h: SAYFA[3], ic: gl.R8, bicim: gl.RED });
   for (const [i, j, r] of genel) {
     const [x, y] = [i * K.boy, j * K.boy];
     const [w, h] = [Math.min(K.boy, SAYFA[2] - x), Math.min(K.boy, SAYFA[3] - y)];
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, w, h, gl.RED, gl.UNSIGNED_BYTE, r);
+    if (ArrayBuffer.isView(r.v)) gl.pixelStorei(gl.UNPACK_ROW_LENGTH, r.w);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, w, h, gl.RED, gl.UNSIGNED_BYTE, r.v);
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
   }
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.generateMipmap(gl.TEXTURE_2D);
   if (enAniso > 1) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, enAniso);
 
-  // Kurulum birkaç görevdir: tarayıcı aralarda dokunuşa ve kareye cevap verir.
-  const ara = () => new Promise((tamam) => setTimeout(tamam, 0));
   await ara();
   // Dalga ve pürüz dokusu: kenarları birleşen gürültü (kırmızı ve yeşil eğim, mavi değer).
   const tDalga = (() => {
@@ -480,8 +474,11 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   const tBos = doku({ kaynak: new Uint8Array(4), w: 1, h: 1, ic: gl.RGBA8, bicim: gl.RGBA });
   const kenarHedef = hedefKur();
   hedefBoyu(kenarHedef, SAYFA[2] / 2, SAYFA[3] / 2, gl.R8, gl.RED);
+  // Boya paleti her yenilenişte sıradaki dokuya yazılır. Ekran kartının o an okuduğu dokuya yazmak, önceki karelerin
+  // bitmesini bekletir (Safari'de boya geçişi boyunca her kare).
   const palet = new Uint8Array(256 * 2 * 4);
-  const tPalet = doku({ kaynak: palet, w: 256, h: 2, ic: gl.RGBA8, bicim: gl.RGBA, yakin: true });
+  const paletler = Array.from({ length: 4 }, () => doku({ kaynak: palet, w: 256, h: 2, ic: gl.RGBA8, bicim: gl.RGBA, yakin: true }));
+  let tPalet = paletler[0];
 
   // ---------------------------------------------------------------- durum
   let [W, Y, dpr] = [1, 1, 1];
@@ -501,6 +498,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
 
   let gecis = null; // süren boya geçişi: { bas, son, t0 }
   function paletYukle() {
+    paletler.push((tPalet = paletler.shift()));
     gl.bindTexture(gl.TEXTURE_2D, tPalet);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 2, gl.RGBA, gl.UNSIGNED_BYTE, palet);
     boyaKirli = kirli = true;
@@ -591,8 +589,10 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     const h = Math.min(SAYFA[1] + SAYFA[3], kes_[3] + gh * pay) - y;
     const enCok = yogun ? 2.4e6 : 2.6e6;
     const yog = Math.min(istenen, Math.sqrt(enCok / (w * h)), 4090 / Math.max(w, h));
-    // Doku boyu 64'ün katlarına yuvarlanır: kaydırırken bellek yeniden ayrılmaz.
-    const [pw, ph] = [Math.min(4096, Math.ceil((w * yog) / 64) * 64), Math.min(4096, Math.ceil((h * yog) / 64) * 64)];
+    // Doku boyu 128'in katlarına yuvarlanır ve küçülmez: kaydırırken ve yakınlaşırken bellek yeniden ayrılmaz.
+    const boyut = (n, eski) => Math.min(4096, Math.max(eski, Math.ceil(n / 128) * 128));
+    let [pw, ph] = [boyut(w * yog, boyaHedef.w), boyut(h * yog, boyaHedef.h)];
+    if (pw * ph > enCok * 1.35) [pw, ph] = [boyut(w * yog, 0), boyut(h * yog, 0)];
     bolge = { x, y, w: pw / yog, h: ph / yog, yog, istenen };
     boyaKirli = false;
     KARE.boya++;
@@ -690,6 +690,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   // ---------------------------------------------------------------- ışık döşemeleri
   const dosemeler = new Map(); // "L/i-j" → { t, L, i, j, dogum, son, istek }
   let inen = 0;
+  const yuklenecek = []; // inmiş, ekran kartına yazılmayı bekleyen döşemeler: [d, resim]
   const dosemeKutusu = (L, i, j) => {
     const B = K.boy / K.seviyeler[L].olc;
     return [SAYFA[0] + i * B, SAYFA[1] + j * B, B, B];
@@ -702,22 +703,29 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
       d = { t: null, L, i, j, dogum: 0, son: t };
       dosemeler.set(a, d);
       inen++;
-      resimAl(dosemeAdresi(L, i, j))
-        .then((r) => {
-          if (olu) return;
-          d.t = doku({ kaynak: r, ic: gl.R8, bicim: gl.RED, kucult: true, eg: true });
-          d.dogum = performance.now();
-          r.close?.();
-        })
-        .catch(() => (d.bozuk = true))
-        .finally(() => {
+      resimAl(dosemeAdresi(L, i, j), 1)
+        .then((r) => yuklenecek.push([d, r]))
+        .catch(() => {
+          d.bozuk = true;
           inen--;
+        })
+        .finally(() => {
           kirli = true;
           uyandir();
         });
     }
     d.son = t;
     return d;
+  }
+  /** Karede bir döşeme yazılır: aynı anda inen altı döşemenin hepsi bir kareye binmesin. */
+  function dosemeYukle(t) {
+    const sira = yuklenecek.shift();
+    if (!sira) return;
+    const [d, r] = sira;
+    inen--;
+    d.t = doku({ kaynak: r.v, w: r.w, h: r.h, ic: gl.R8, bicim: gl.RED, kucult: true, eg: true });
+    d.dogum = t;
+    r.v.close?.();
   }
   function dosemeleriAyikla() {
     if (dosemeler.size <= EN_COK_DOSEME) return;
@@ -753,7 +761,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
           if (l2 === L && !d?.t && !d?.bozuk) eksik++;
           if (!d?.t) continue;
           d.son = t;
-          Object.assign(y, { doku: d.t, dokuKare: dosemeKutusu(l2, a, b), gecis: l2 === L ? Math.min(1, (t - d.dogum) / GECIS_MS) : 1 });
+          Object.assign(y, { doku: d.t, dokuKare: dosemeKutusu(l2, a, b), gecis: l2 === L ? Math.min(1, Math.max(0.01, (t - d.dogum) / GECIS_MS)) : 1 }); // ilk karede de sürüyor sayılır (0: döşeme yok)
           break;
         }
         l.push(y);
@@ -768,9 +776,10 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   const adDokulari = new Map();
   const adTuvali = document.createElement("canvas");
   const adC = adTuvali.getContext("2d");
+  const adAnahtari = (metin, ek, yazi) => `${metin}|${Math.round(ek * 50)}|${yazi}`;
   /** Adın dokusu: kırmızı harf, yeşil hale. Dönen: { t, oran (doku eni / boyu), em (dokuda 1 em'in payı) }. */
   function adDokusu(metin, ek, yazi) {
-    const a = `${metin}|${Math.round(ek * 50)}|${yazi}`;
+    const a = adAnahtari(metin, ek, yazi);
     let d = adDokulari.get(a);
     if (d) {
       d.son = performance.now();
@@ -817,8 +826,10 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     adC.globalCompositeOperation = "source-over";
     d = { t: doku({ kaynak: adTuvali, ic: gl.RG8, bicim: gl.RG, kucult: true, eg: true }), boyEm: h / em, enEm: w / em, metinEm: toplam / em, son: performance.now() };
     if (adDokulari.size > 60) {
-      const [ilk, eski] = [...adDokulari.entries()].sort((p, q) => p[1].son - q[1].son)[0];
-      gl.deleteTexture(eski.t);
+      // Ekrandaki adların dokusu silinmez; çoktandır yazılmayan gider.
+      const ekranda = new Set(adListesi.map((x) => x.d));
+      const [ilk, eski] = [...adDokulari.entries()].filter(([, x]) => !ekranda.has(x)).sort((p, q) => p[1].son - q[1].son)[0] ?? [];
+      if (eski) gl.deleteTexture(eski.t);
       adDokulari.delete(ilk);
     }
     adDokulari.set(a, d);
@@ -835,12 +846,15 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
    * gor? }]. `gor.alfa` çağıranın elindedir (arayüz kutusunun altında kalan ad silinir) ve her karede okunur.
    */
   function adlar(l) {
-    for (const a of adListesi) {
-      gl.deleteVertexArray(a.v);
-      gl.deleteBuffer(a.b);
-    }
+    const eski = new Map(adListesi.map((a) => [a.noktalar, a]));
     adListesi = l.map((a) => {
       const d = adDokusu(a.metin, a.ek, a.yazi);
+      // Yeri değişmeyen adın şeridi yeniden kurulmaz (bir il el değiştirince yalnız iki ad yer değiştirir).
+      const e = eski.get(a.noktalar);
+      if (e && e.d === d && e.boy === a.boy) {
+        eski.delete(a.noktalar);
+        return { ...a, d, v: e.v, b: e.b };
+      }
       // Şerit: yazının orta çizgisi boyunca; doku yazıdan biraz geniştir, uçlar teğet doğrultusunda uzar.
       const p = a.noktalar;
       const boy = [0];
@@ -874,6 +888,10 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
       gl.bindVertexArray(null);
       return { ...a, d, v: va, b };
     });
+    for (const a of eski.values()) {
+      gl.deleteVertexArray(a.v);
+      gl.deleteBuffer(a.b);
+    }
     kirli = true;
   }
   const adSaydamligi = (a) => {
@@ -963,30 +981,39 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     }
   }
 
-  // ---------------------------------------------------------------- tabelalar: yazı ve işaret resimleri tek atlasta
-  const ATLAS = 2048;
-  const tAtlas = doku({ w: ATLAS, h: ATLAS, ic: gl.RGBA8, bicim: gl.RGBA });
-  const resimler = new Map(); // anahtar → { x, y, w, h (aygıt pikseli) }
-  let raf = { x: 1, y: 1, h: 0 };
-  let atlasNesli = 0; // atlas her boşaltılışında artar: o karede daha önce konan resimlerin yeri değişmiştir
+  // ---------------------------------------------------------------- tabelalar: her yazı ve işaret kendi küçük dokusunda
+  // Ortak bir atlas yoktur: ekran kartının o an okuduğu dokuya yeni resim yazmak, önceki karelerin bitmesini bekletir
+  // (telefonda her yeni yazıda kare kaçıyordu). Her resim bir kez, yeni dokusuna yazılır ve bir daha değişmez.
+  const EN_COK_RESIM_PIKSEL = 4.2e6; // bellekteki resimlerin toplamı (~16 MB); aşılınca en eski kullanılanlar silinir
+  const resimler = new Map(); // anahtar → { t, w, h (aygıt pikseli), son (son çizildiği kare) }
+  let resimPiksel = 0;
   const cizimTuvali = document.createElement("canvas");
-  // Resim hemen geri okunup atlasa yüklenir: ekran kartında çizdirilirse her okuma kareyi bekletir.
+  // Resim hemen geri okunup ekran kartına yazılır: ekran kartında çizdirilirse her okuma kareyi bekletir.
   const cizimC = cizimTuvali.getContext("2d", { willReadFrequently: true });
-  /** İşaretin resmi atlasta yoksa çizilip yüklenir. boy: CSS pikseli; ciz(c): sol üst köşe (0, 0). Atlas dolarsa boşaltılır. */
+  const resimAnahtari = (anahtar) => `${anahtar}@${dpr}`;
+  const resimSil = (a, r) => {
+    gl.deleteTexture(r.t);
+    resimPiksel -= r.w * r.h;
+    resimler.delete(a);
+  };
+  /** İşaretin hazır resmi; yoksa null. Bu karede kullanıldığı işaretlenir. */
+  function resimBul(anahtar) {
+    const r = resimler.get(resimAnahtari(anahtar));
+    if (r) r.son = KARE.cizim;
+    return r ?? null;
+  }
+  /** İşaretin resmi yoksa çizilip kendi dokusuna yazılır. w, h: CSS pikseli; ciz(c): sol üst köşe (0, 0). */
   function resimYeri(anahtar, w, h, ciz) {
-    const a = `${anahtar}@${dpr}`;
-    let r = resimler.get(a);
-    if (r) return r;
+    const hazir = resimBul(anahtar);
+    if (hazir) return hazir;
     const [pw, ph] = [Math.ceil(w * dpr), Math.ceil(h * dpr)];
-    if (raf.x + pw + 1 > ATLAS) raf = { x: 1, y: raf.y + raf.h + 1, h: 0 };
-    if (raf.y + ph + 1 > ATLAS) {
-      resimler.clear();
-      raf = { x: 1, y: 1, h: 0 };
-      atlasNesli++;
+    if (resimPiksel + pw * ph > EN_COK_RESIM_PIKSEL) {
+      // Son karelerde çizilenler kalır; yer dörtte bir oranında açılır ki her yeni resimde yeniden aranmasın.
+      for (const [a, r] of [...resimler].sort((p, q) => p[1].son - q[1].son)) {
+        if (resimPiksel < EN_COK_RESIM_PIKSEL * 0.75 || r.son >= KARE.cizim - 2) break;
+        resimSil(a, r);
+      }
     }
-    r = { x: raf.x, y: raf.y, w: pw, h: ph };
-    raf.x += pw + 1;
-    raf.h = Math.max(raf.h, ph);
     if (cizimTuvali.width < pw || cizimTuvali.height < ph) [cizimTuvali.width, cizimTuvali.height] = [Math.max(cizimTuvali.width, pw), Math.max(cizimTuvali.height, ph)];
     cizimC.setTransform(1, 0, 0, 1, 0, 0);
     cizimC.clearRect(0, 0, pw + 1, ph + 1);
@@ -994,54 +1021,51 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     cizimC.save();
     ciz(cizimC);
     cizimC.restore();
-    const g = cizimC.getImageData(0, 0, pw, ph);
-    gl.bindTexture(gl.TEXTURE_2D, tAtlas);
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, r.x, r.y, gl.RGBA, gl.UNSIGNED_BYTE, g);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, cizimC.getImageData(0, 0, pw, ph));
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    resimler.set(a, r);
+    for (const [ad, deger] of [
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+    ])
+      gl.texParameteri(gl.TEXTURE_2D, ad, deger);
+    const r = { t, w: pw, h: ph, son: KARE.cizim };
+    resimPiksel += pw * ph;
+    resimler.set(resimAnahtari(anahtar), r);
     return r;
   }
-  const TABELA_ALAN = 12;
-  let tabelaVeri = new Float32Array(256 * TABELA_ALAN);
   const tabela = (() => {
     const v = gl.createVertexArray();
     gl.bindVertexArray(v);
-    const k = tampon(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]));
-    gl.bindBuffer(gl.ARRAY_BUFFER, k);
+    tampon(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]));
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const b = tampon(tabelaVeri, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
-    for (const i of [1, 2, 3]) {
-      gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, TABELA_ALAN * 4, (i - 1) * 16);
-      gl.vertexAttribDivisor(i, 1);
-    }
     gl.bindVertexArray(null);
-    return { v, b };
+    return v;
   })();
-  /** tabelalar: [{ x, y, dx, dy, w, h, alfa, z?, resim: resimYeri çıktısı }], çizim sırasıyla. */
+  /** tabelalar: [{ x, y, dx, dy, alfa, z?, resim: resimYeri çıktısı }], çizim sırasıyla. */
   function tabelalariCiz() {
-    const n = tabelaListesi.length;
-    if (!n) return;
-    if (tabelaVeri.length < n * TABELA_ALAN) tabelaVeri = new Float32Array(n * 2 * TABELA_ALAN);
-    let i = 0;
-    for (const t of tabelaListesi) {
-      const r = t.resim;
-      tabelaVeri.set([t.x, t.y, t.dx, t.dy, r.w / dpr, r.h / dpr, t.alfa, t.z ?? 0, r.x / ATLAS, r.y / ATLAS, (r.x + r.w) / ATLAS, (r.y + r.h) / ATLAS], i);
-      i += TABELA_ALAN;
-    }
+    if (!tabelaListesi.length) return;
     const u = kullan(PR.tabela);
     gl.uniformMatrix4fv(u.uPV, false, kam.pv);
     gl.uniform3f(u.uEkran, W, Y, dpr);
     bagla(0, tYuk, u.uYuk);
     gl.uniform4fv(u.uSayfa, SAYFA);
     gl.uniform1f(u.uKat, kat);
-    bagla(1, tAtlas, u.uAtlas);
-    gl.bindVertexArray(tabela.v);
-    gl.bindBuffer(gl.ARRAY_BUFFER, tabela.b);
-    gl.bufferData(gl.ARRAY_BUFFER, tabelaVeri.subarray(0, n * TABELA_ALAN), gl.DYNAMIC_DRAW);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+    gl.uniform1i(u.uResim, 1);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindVertexArray(tabela);
+    for (const { x, y, dx, dy, alfa, z = 0, resim: r } of tabelaListesi) {
+      if (alfa <= 0.004) continue;
+      gl.bindTexture(gl.TEXTURE_2D, r.t);
+      gl.uniform4f(u.uYer, x, y, dx, dy);
+      gl.uniform4f(u.uBoy, r.w / dpr, r.h / dpr, alfa, z);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
   }
 
   // ---------------------------------------------------------------- maketler
@@ -1144,6 +1168,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   function ciz(v, t, { durgun = true } = {}) {
     if (olu) return { surer: false };
     kam = kameraOf(v);
+    dosemeYukle(t);
     paletAdimi(t);
     if (kenarKirli) kenarCiz();
     boyaCiz(durgun);
@@ -1225,11 +1250,15 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
       yolListesi = l;
     },
     adlar,
+    /** Adın dokusu hazır mı; değilse hazırlar (çağıran işi karelere böler). */
+    adVar: (a) => adDokulari.has(adAnahtari(a.metin, a.ek, a.yazi)),
+    adHazirla: (a) => void adDokusu(a.metin, a.ek, a.yazi),
     adOrani,
     resimYeri,
-    /** Yazı atlası: kaçıncı kez dolduğu ve doluluk payı; resimVar: bu resim hazır mı? */
-    atlas: () => ({ nesil: atlasNesli, dolu: (raf.y + raf.h) / ATLAS }),
-    resimVar: (anahtar) => resimler.has(`${anahtar}@${dpr}`),
+    resimBul,
+    /** resimVar: bu resim hazır mı? resimDolu: resim belleğinin dolu payı (0-1). */
+    resimVar: (anahtar) => resimler.has(resimAnahtari(anahtar)),
+    resimDolu: () => resimPiksel / EN_COK_RESIM_PIKSEL,
     tabelalar: (l) => (tabelaListesi = l),
     /** maketler: [{ tur, x, y, don, olcek, renk, evre, leke? (yerleşim zemininin yarıçapı, ölçeğin katı) }] */
     maketler: maketleriVer,
@@ -1248,8 +1277,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     },
     /** Yazı tipi sonradan indi: yazılar yeni tipte yeniden çizilsin. */
     resimleriBosalt() {
-      resimler.clear();
-      raf = { x: 1, y: 1, h: 0 };
+      for (const [a, r] of [...resimler]) resimSil(a, r);
       for (const d of adDokulari.values()) gl.deleteTexture(d.t);
       adDokulari.clear();
       kirli = true;

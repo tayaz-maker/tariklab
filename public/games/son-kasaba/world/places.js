@@ -934,9 +934,11 @@ function villa(k) {
 }
 const VILLA = { x: 100, y: 40, turn: -16 };
 
-/** Puts all of it into one mesh. */
-/** All that has a number, one mesh. What belongs to the land itself is in props.js. */
-export function buildPlaces(kit) {
+/**
+ * All that has a number, one mesh. What belongs to the land itself is in props.js. Stops after every building, so that
+ * the page can go on in between.
+ */
+export function* placesOneByOne(kit) {
   const stand = (box, id, draw) => {
     kit.obj = id;
     kit.seed = id * 7;
@@ -945,10 +947,15 @@ export function buildPlaces(kit) {
   for (const [id, box] of Object.entries(PLACES)) {
     stand(box, PLACE_IDS[id], DRAW[id]);
     if (DRAW[`${id}:open`]) stand(box, PLACE_IDS[`${id}:open`], DRAW[`${id}:open`]);
+    yield;
   }
-  for (const [id, box] of Object.entries(PROJECTS)) stand(box, PROJECT_IDS[id], BUILT[id]);
+  for (const [id, box] of Object.entries(PROJECTS)) {
+    stand(box, PROJECT_IDS[id], BUILT[id]);
+    yield;
+  }
   stand(MOSQUE, PLACE_IDS.mosque, mosque);
   stand(VILLA, PLACE_IDS.villa, villa);
+  yield;
   kit.obj = 0;
   oldBridge(kit);
   squareThings(kit);
@@ -973,6 +980,10 @@ export function buildPlaces(kit) {
       }
     });
   });
+}
+export function buildPlaces(kit) {
+  const steps = placesOneByOne(kit);
+  while (!steps.next().done);
 }
 /** What the save says about each of them. */
 export const placeStates = {

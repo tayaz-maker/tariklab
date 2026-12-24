@@ -4,7 +4,8 @@
  * Nothing that is written may cover something else: what matters more keeps its place, the rest waits.
  */
 import { SEHIR } from "@/game/sehir-veri";
-import { murekkep, type Gorunum } from "./atlas";
+import type { Gorunum } from "./atlas";
+import { murekkep } from "./harita-cizim";
 import { coz, icinde, kutusu, SEMT_SIRA, type Renk } from "./ortak";
 import { ISARET, MAHALLE_ADI, SULAR, YERLER, type Isaret, type Uclu } from "./yerler";
 

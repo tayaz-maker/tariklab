@@ -9,6 +9,7 @@ import { sahneKur, BOS_RENK } from "./mahalle-sahne.js";
 import { canliKur } from "./mahalle-canli.js";
 import { sinirMalzemesi } from "./mahalle-malzeme.js";
 import { SOKAKLAR, HEDEF, MERKEZ, bolge, yukselti, zemin, sinirCizgileri, kis, karis } from "./mahalle-yapi.js";
+import { prepare } from "../shared/three-hazirla.mjs";
 
 export const THREE_URL = "/vendor/three/three-0.187.0-racon.min.mjs";
 export const ANIME_URL = "/vendor/anime/anime-5.1.0-racon.min.mjs";
@@ -1020,6 +1021,16 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
     kap.setAttribute("data-durgun", "1");
   }
   s.ciz.setPixelRatio(Math.min(ORANLAR[oranI], window.devicePixelRatio || 1));
+  // New shaders are compiled in the background; until they are done the last picture stays, or the still one.
+  let hazir = false;
+  let gorundu = false;
+  async function hazirla() {
+    hazir = false;
+    hazir = await prepare(s.ciz, () => s.cizKare(), { root: s.sahne, covered: !gorundu, cancelled: () => kapali });
+    gorundu = true;
+    if (s.ciz.shadowMap.enabled) s.ciz.shadowMap.needsUpdate = true;
+    kirli = 3;
+  }
   function olc(ms) {
     if (ms > 1200) return;
     sureler.push(ms);
@@ -1033,6 +1044,7 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
       if (oranI >= 3 && s.ciz.shadowMap.enabled && o > 90) {
         s.ciz.shadowMap.enabled = false;
         s.sahne.traverse((q) => q.material && (q.material.needsUpdate = true));
+        hazirla();
       }
       s.boyutla(true);
       kirli = 2;
@@ -1045,7 +1057,7 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
     if (kapali) return;
     raf = requestAnimationFrame(kare);
     const ortuk = durum.kip === "bant" && kesme && sahneEl?.scrollTop > kesme;
-    if (!gorunur || document.hidden || !s.el.clientWidth || ortuk) {
+    if (!hazir || !gorunur || document.hidden || !s.el.clientWidth || ortuk) {
       son = now;
       return;
     }
@@ -1138,6 +1150,9 @@ export async function ac({ kap, tercih = {}, olay = () => {}, iptal = () => fals
   isik();
   s.boyutla(true);
   durak("genel", { hemen: true });
+  await hazirla();
+  if (iptal()) kapat();
+  if (kapali) return null;
   raf = requestAnimationFrame(kare);
 
   return {

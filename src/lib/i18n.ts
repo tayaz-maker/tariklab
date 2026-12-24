@@ -404,6 +404,11 @@ export function readLang(): Lang {
   }
 }
 
+/** Every component with words calls this when it appears; writing the same value again would restyle the whole page. */
+function setPageLang(lang: Lang) {
+  if (document.documentElement.lang !== lang) document.documentElement.lang = lang;
+}
+
 export function writeLang(next: Lang) {
   try {
     window.localStorage.setItem(LANG_KEY, next);
@@ -411,7 +416,7 @@ export function writeLang(next: Lang) {
     /* ignore */
   }
   if (typeof document !== "undefined") {
-    document.documentElement.lang = next;
+    setPageLang(next);
     document.dispatchEvent(new CustomEvent("tlab-language", { detail: next }));
   }
 }
@@ -433,18 +438,18 @@ export function translate(
 export function useLang() {
   const [lang, setLangState] = useState<Lang>(() => readLang());
   useEffect(() => {
-    document.documentElement.lang = lang;
+    setPageLang(lang);
     const onChange = (ev: Event) => {
       const next = normalizeLang((ev as CustomEvent).detail);
       setLangState(next);
-      document.documentElement.lang = next;
+      setPageLang(next);
     };
     document.addEventListener("tlab-language", onChange);
     const onStorage = (ev: StorageEvent) => {
       if (ev.key === LANG_KEY || ev.key === null) {
         const next = readLang();
         setLangState(next);
-        document.documentElement.lang = next;
+        setPageLang(next);
       }
     };
     window.addEventListener("storage", onStorage);
