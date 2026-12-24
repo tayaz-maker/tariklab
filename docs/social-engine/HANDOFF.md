@@ -193,6 +193,8 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Askerlik:* durum `player.service.st` ("", cagri, tecil, sevk, gorevde, yapti, kacak, muaf). Giderken `depart`, dönerken `serviceOver`; arada `held = "asker"`, `player.fx`
     dışında kimse yer değiştirmez, kira ve borç işler, sevgili `waiting` ile bekler ya da beklemez. Zaman sayfasında "Terhise geç" çıkar.
   - *Cinsiyet* `bio.sex` ("k" | "e"): yaratıcıda sorulur, eski hayata bir kez sorulur (`kimlik` paneli); sorulana kadar şube kimseyi aramaz. Ad, yüz ve hitap buna uyar.
+  - *İlan her zaman vardır:* işi olmayan, en kısır haftada bile üç ilan bulur ve biri acemiden bir şey istemez (`career.ts: vacant`). Tarayıcı denetimi buldu:
+    1.500 hayatın 20'sinde ilk hafta üçten az ilan asılıydı, 10'unda acemiye göre olanı yoktu.
   - *Kanıt:* `school.test.ts` (13 sınama; `SE_N=100` ile yüz kişinin bir yılı), `scripts/social-engine/school.mjs` (kayıt, ilk ders, sınav, on sekiz kışla an'ı, sevk ve
     dönüş, eski hayatın sorusu), `watcher.ts` on iki çeşit hayat, `lives.ts`'te "diploma" yolu.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere

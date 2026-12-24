@@ -85,12 +85,24 @@ export function entryRung(w: World, post: Post): number {
   const held = Math.max(0, ...w.player.career.past.filter((q) => postOf(q.post).way === post.way).map((q) => q.rung));
   return Math.min(best, held);
 }
-/** Whether a card hangs in the window this week. */
+/** How near a card is to hanging in the window this week: below nought it hangs. */
+const near = (w: World, post: Post, m: number): number => {
+  const week = Math.floor((dayOf(m) + 1) / 7),
+    die = (k: number): number => hash(w.seed ^ hashStr(post.id), k, 17) * 100;
+  return Math.min(die(week) - post.open, die(week - 1) - post.open * 0.5);
+};
+/** Those that ask a beginner for nothing. */
+const PLAIN = POSTS.filter((q) => !q.clean && !q.rungs[0].need && !q.rungs[0].school && !q.rungs[0].weeks);
+const refused = (w: World, post: Post, m: number): boolean => w.player.career.job?.post === post.id || (w.player.career.f[`ret:${post.id}`] ?? 0) > m;
+/** Whether a card hangs in the window this week. Somebody is always looking for somebody: whoever has no post finds three of them
+ *  in the thinnest week, and one of the three asks a beginner for nothing. */
 export function vacant(w: World, post: Post, m = minuteOf(w)): boolean {
-  const c = w.player.career;
-  if (c.job?.post === post.id || (c.f[`ret:${post.id}`] ?? 0) > m) return false;
-  const week = Math.floor((dayOf(m) + 1) / 7);
-  return hash(w.seed ^ hashStr(post.id), week, 17) * 100 < post.open || hash(w.seed ^ hashStr(post.id), week - 1, 17) * 100 < post.open * 0.5;
+  if (refused(w, post, m)) return false;
+  const at = near(w, post, m);
+  if (at < 0) return true;
+  if (w.player.career.job) return false;
+  const before = (list: Post[]): number => list.filter((q) => !refused(w, q, m) && near(w, q, m) < at).length;
+  return before(POSTS) < 3 || (PLAIN.includes(post) && before(PLAIN) < 1);
 }
 export const vacancies = (w: World): Post[] => POSTS.filter((q) => vacant(w, q));
 
@@ -826,7 +838,8 @@ function jobMinute(w: World, j: NonNullable<Career["job"]>, m: number, tod: numb
 }
 /** A friend has heard of something. A name put in is worth two good answers. */
 function tipOff(w: World): void {
-  const open = vacancies(w).filter((q) => !lacks(w, q)),
+  const m = minuteOf(w),
+    open = POSTS.filter((q) => !refused(w, q, m) && near(w, q, m) < 0 && !lacks(w, q)),
     pals = w.npcs.filter((n) => (n.rel.player ?? 0) >= 25 && hasNumber(w, n.id));
   if (!open.length || !pals.length) return;
   const post = pick2(w, open),
