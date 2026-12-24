@@ -547,4 +547,3 @@ export function settleIn(w: World): void {
     q.tenant = { id: t.id, rent: rentOf(w, q), since: m - Math.round(60 + hash(w.seed, hashStr(q.id), 827) * 200) * DAY, dep: rentOf(w, q), mood: 64, owed: 0, f: { an: m + 9 * DAY } };
   }
 }
-
