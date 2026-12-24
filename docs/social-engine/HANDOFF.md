@@ -279,6 +279,22 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Kanıt:* `prices.test.ts` (14), `dues.test.ts` (11), `late.test.ts`, `scripts/social-engine/dues.mjs`, `watcher.ts` → "yillar".
   - *Eşin işe dönmesi:* `household.ts: backToWork`, soru `couple.ts: donus` (koşulu `evde`, etkisi `w1`). *Yılın kapısı:* `years.ts: yearWhy`.
   - *Bulunan eski hata:* tutar kutusuna "1.250" yazan 1,25 lira yatırıyordu.
+- **D6b bitti: faturalar, kart, birikim (24 Aralık 2026).** *Durum:* `player.bills` (sayaçlar, kâğıtlar, kesikler, hat, üyelikler, altın günü), `fin.card`, `fin.bes`, `fin.coin`, `routine.save`. Eski kayıtta hiçbiri
+    yoktur; `billsOf(w)` ilk sorulduğunda kurar.
+  - *Para nereden çıkar:* `sim/purse.ts: able, spend` — önce cep ve banka, yetmezse (ya da oyuncu öyle istediyse) kart. **Yeni bir alışverişte** `p.money -= x` yazılmaz, `spend(p, x, "ne")` çağrılır; kartın
+    geçtiği yerler (`TAKEN`) orada sayılıdır.
+  - *Kod:* `sim/bills.ts` (sayaç, kâğıt, kesme, hat, üyelik, `monthSum`), `sim/card.ts` (limit, ekstre, faiz, icraya giden yol), `sim/nest.ts` (emeklilik, artan para, altın günü, Mangır), sözler ve gerçek
+    fiyatlar `world/bills.ts`, sayfa `ui/bank.ts`. Hepsi sonradan iner (`LATE`). Dakikada bir sorulur, işini günde birkaç kere yapar; "Seneye geç"in adımında da vardır.
+  - *Işık:* `powerOn(p)`, `waterOn(p)`, `lineAt(w)` (0 yok, 1 telefon, 2 hat). Elektrikle çalışan yeni bir eşya ya da iş önce bunu sorar.
+  - *Kanıt:* `bills.test.ts` (20), `scripts/social-engine/bills.mjs` (üç motorda), `watcher.ts` → "faturali", en kötü hayatlarda bankanın dört yaprağı.
+- **D6c bitti: takvim (24 Aralık 2026).** *Durum:* `player.cal` (oruç kararı, tutulan gün, evdeki şeker, bilet, hangisi en son hangi gün soruldu), `player.yil` (yılın hedefleri, başındaki hâl, geçmiş yıllar). Eski
+    kayıtta yoktur; ilk dakikada kurulur.
+  - *Hangi gün ne:* `core/season.ts: festsOn(gün)`, `feastOn`, `ramadanOn`, `muharremOn`, `isHoliday`, `sunset`, `dawn`, `stillAt`. Yeni bir özel gün önce oraya, sonra `world/days.ts: DAYS`'e yazılır (metin, cevaplar,
+    etkiler; harflerin anlamı dosyanın başında), ne zaman sorulacağı `sim/days.ts: dueAt`'e.
+  - *Sorular:* `k: "takvim"`; kendi kararı olanlar `ownDay` (hedef, hesap, oruç, Muharrem), ötekiler "sessiz" denebilir.
+  - *Sokak:* `world/fairs.ts: outAt(dakika)` ne kurulu olduğunu söyler; `layStreet(w)` haritaya basar (`setFurniture(..., "gun")`), `render/feast.ts` çizer, `sim/days.ts: gather` komşuları çağırır (`callOver`),
+    `extrasAt` komşu olmayanları koyar (tezgâhtar, sınıf, bando). Yerler `map.ts`'te: "masa", "karsi", "fuar", "alay".
+  - *Kanıt:* `days.test.ts` (14), `scripts/social-engine/days.mjs` (dokuz manzara, 60'tan çok soru, üç motorda), `watcher.ts` → "bayramci".
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
