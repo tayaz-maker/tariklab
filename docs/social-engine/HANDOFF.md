@@ -246,6 +246,16 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Sorular* `career.at = {k: "aile", id: "cocuk", what: "<kaçıncı>:<olay>"}`; bekleyişte kaçıncı −1'dir. Beş ad ayrılmıştır, `KID_MOMENTS`'ta kullanılamaz: isim, izin, okul, yol, velayet.
   - *Elinden tutulan* çocuk `house.yan`'dadır, `house.el` kaçıncı olduğudur (1'den başlar). `crime.ts` ve `wheels.ts` bunu sorar.
   - *Kanıt:* `child.test.ts` (15 sınama), `scripts/social-engine/kids.mjs`, `watcher.ts`'te on altıncı hayat.
+- **D5c bitti: yıllar (24 Aralık 2026).**
+  - *Veri:* `world/clinic.ts` (ayrı parçayla iner): `ILLS` (belirti, teşhis sözü, aylık ilaç), `KEPT` (hastalıkla yaşarken), `TOOTH`, `LOST`, `CHAIR`, `TALKS` (sekiz perşembe), `YEARS`, `WILL`. Etki harfleri dosyanın
+    başında yazar: y hastalığın hızı, d adı konur, t dişler, f terapiden kalan taban.
+  - *Durum:* `player.care` (`Care`: `ills[]` 0–3 arası ilerleme, `teeth`, `talk`, `floor`, `next`, `f`). İlk sabah 05.40'ta kurulur; şansını yalnız `hash`'ten alır, sokağın zarlarına dokunmaz.
+  - *Kod:* `sim/clinic.ts` (hastalık, sorular, Köşe Han tezgâhı `saglik`), `sim/age.ts` (yaşın sayıları; her adımda okunduğu için ilk parçada durur), `sim/years.ts` ("Seneye geç").
+  - *Anlatılan yıl:* `beginPass(w, to, true)` bir `Paper` açar; ilk ay bitince `paperStep` beşer dakika atlar ve engine.ts'teki `paperMinute`'u çağırır. **Kendi günü olan yeni bir sistem yazan onu
+    `paperMinute`'a da eklemelidir**, yoksa o yıl hiç yaşanmamış gibi olur. `w.paper` doluyken sokak uyur; ilk gerçek adım herkesi kapısından uyandırır (`wakeStreet`).
+  - *Sorular* `career.at = {k: "aile", id: "beden", what: "<liste>:<olay>"}`. Listeler: is, terapi, dis, dustu, koltuk, tut, yil, vasiyet.
+  - *Parça kuralı:* `build.mjs`'teki `LATE` listesindeki bir modülü başka bir `LATE` modülü en üst satırda okuyamaz (henüz inmemiş olabilir); yalnız fonksiyon içinde okunur.
+  - *Kanıt:* `clinic.test.ts` (7), `years.test.ts` (9), `scripts/social-engine/years.mjs`, `watcher.ts`'te on yedinci hayat; ömür boyu denge için `scripts/social-engine/lifetimes.mjs`.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

@@ -8,6 +8,8 @@ import { r2 } from "../core/money.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { handOver } from "../sim/routine.ts";
+import { openShop } from "../sim/shop.ts";
+import { beginPass, endPass, passMinute, resumePass } from "../sim/pass.ts";
 import { ageOf, momentAct, momentView, quietWay } from "../sim/career.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { agenda } from "../sim/agenda.ts";
@@ -257,4 +259,36 @@ test("whoever lives by their routine goes when a visit is due", () => {
     if (p.career.at) momentAct(w, quietWay(w));
   }
   assert.ok(p.care!.ills[0].seen > 0, "they have been to Köşe Han");
+});
+
+test("whoever stands behind a counter from eight to eight, seven days a week, finds the hour as well, lived or told", () => {
+  for (const told of [false, true]) {
+    const w = life(18, 52, 30000),
+      p = w.player;
+    for (const n of w.npcs) n.rel.player = 40;
+    while (minuteOf(w) < DAY + hm(11)) step(w);
+    w.convo = null;
+    openShop(w, "cinar", "bakkal");
+    Object.assign(p.shop!, { open: [hm(8), hm(20)], days: 127 });
+    p.routine.quiet = ["selam", "mesaj", "para", "saglik", "is", "aile"];
+    p.routine.invite = "yok";
+    const was = minuteOf(w) - 84 * DAY;
+    p.care!.ills = [{ k: "seker", st: 0.9, known: true, pill: true, since: 0, seen: was }];
+    p.care!.next = 1e9;
+    const to = minuteOf(w) + 32 * DAY,
+      pass = beginPass(w, to, told);
+    if (told) {
+      pass.paper!.from = minuteOf(w);
+      pass.from = minuteOf(w) - 30 * DAY;
+    }
+    while (minuteOf(w) < to) if (passMinute(w, pass).length) {
+      if (p.career.at) momentAct(w, quietWay(w));
+      w.fight = null;
+      resumePass(w, pass);
+    }
+    endPass(w);
+    assert.ok(p.shop, "the shop is still there");
+    const seen = p.care!.ills[0].seen;
+    assert.ok(seen > was && seen - was < 115 * DAY, `${told ? "told" : "lived"}: seen after ${((seen - was) / DAY).toFixed(0)} days`);
+  }
 });

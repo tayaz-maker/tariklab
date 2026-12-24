@@ -2975,3 +2975,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Limits kept:** nobody comes to harm in it, whatever a teenager gets wrong is talked about, and nothing in the game that hurts, robs or courts anybody can find a child.
 - **Proof:** `tests/child.test.ts`, `tests/watcher.ts` (sixteen kinds of life), `scripts/social-engine/kids.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-24 — SOCIAL ENGINE: the years (package D5c)
+
+- **What:** a body that grows older: hair that turns grey in a year of its own, shorter nights after fifty-five, slower legs after sixty; six long illnesses that say something of an evening before anybody has a word for them, and are lived with once they have one; teeth; eight Thursdays on a chair by a window. Köşe Han, in Çarşı Sokağı, has a doctor, a dentist and a listener on its three floors. And a year at a time: the first month is lived step by step, the other eleven are told, with every rent, wage, examination, birth and pill on the day it belongs to.
+- **Where:** the counter "Köşe Han", the group "Beden" on the page Hayat, the button "Seneye geç" under the clock.
+- **Unchanged:** the look, the first day, the save version (11). A life from an older save gets a body on its next morning.
+- **Limits kept:** no medicine is named, no dose is given, nothing is cured by talking or by paying; nobody dies of anything in this package.
+- **Proof:** `tests/clinic.test.ts`, `tests/years.test.ts`, `tests/watcher.ts` (seventeen kinds of life), `scripts/social-engine/years.mjs`, `scripts/social-engine/lifetimes.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.

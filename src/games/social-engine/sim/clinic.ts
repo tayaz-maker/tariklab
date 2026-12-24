@@ -269,6 +269,8 @@ export const illWord = (q: Care["ills"][number]): string => ILLS[q.k as Ill].how
 /** Which visit is due, and when it was: for the diary, and for whoever lives by their routine. */
 export const visits = (w: World): { k: string; name: string; m: number }[] => (w.player.care?.ills ?? []).filter((q) => q.known).map((q) => ({ k: q.k, name: ILLS[q.k as Ill].name, m: (dayOf(q.seen) + EVERY) * DAY + hm(10) }));
 export const visitDue = (w: World, m: number): string => visits(w).find((q) => m >= q.m - 5 * DAY)?.k ?? "";
+/** Ten days late for it: past waiting for a free afternoon. */
+export const overdue = (w: World, m: number): boolean => visits(w).some((q) => m >= q.m + 10 * DAY);
 export const talkAt = (w: World): number => w.player.care?.talk?.next ?? 0;
 /** What whoever lives by their routine goes to Köşe Han for: a visit that is due, or a tooth that will not let them sleep. */
 export function errandThere(w: World, m: number): string {

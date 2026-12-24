@@ -31,7 +31,7 @@ import { clean, handWash } from "./wear.ts";
 import { isRaining, moving, visible } from "./npc.ts";
 import { isWinter } from "../core/season.ts";
 import { doTonight, tonight } from "./child.ts";
-import { errandThere } from "./clinic.ts";
+import { errandThere, overdue } from "./clinic.ts";
 
 export const emptyRoutine = (): Routine => ({
   on: false, wake: hm(7), bed: hm(23),
@@ -228,8 +228,11 @@ function next(w: World, r: Routine, m: number): Chore {
     const far = Math.ceil(dist(p, t.x, t.y) / 3.2) + 6;
     if (m >= t.m - far - 8 && m < t.m + 95 && again(r, `soz:${t.who}`, m)) return chore("soz", m, 130, { who: t.who });
   }
+  // whoever is their own boss has nobody to ask for an hour off, and so never has one: ten days late for the doctor, the shutter goes up after
+  const first = !!p.shop && r.pays && dowOf(m) < 6 && tod < hm(18, 40) && again(r, "hekim", m) && overdue(w, m);
+  if (first && tod >= hm(8, 55)) return chore("hekim", m, 80);
   // then the post, or whoever has asked to see the player about one
-  {
+  if (!first) {
     const at = callAt(w);
     if (at && m >= at.m - at.far - 14 && m < at.m + 80 && again(r, "mesai", m)) return chore("mesai", m, 170);
   }
@@ -333,7 +336,7 @@ function seeTo(w: World, r: Routine, m: number): Chore | null {
     giveUp(r, "komur", m + (o ? 60 : 300));
   }
   if (((hasFlu(p, m) && !p.body.fluMed && p.money >= FLU_CURE) || (p.body.ill && p.money >= 60)) && tod >= hm(8, 30) && tod < hm(19) && again(r, "ilac", m)) return chore("ilac", m, 60);
-  if (!working(r, m) && tod >= hm(9) && tod < hm(18, 40) && again(r, "hekim", m)) {
+  if ((!working(r, m) || overdue(w, m)) && tod >= hm(9) && tod < hm(18, 40) && again(r, "hekim", m)) {
     if (errandThere(w, m)) return chore("hekim", m, 80);
     giveUp(r, "hekim", m + 90);
   }
