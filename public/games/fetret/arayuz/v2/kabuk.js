@@ -3,7 +3,7 @@
 
 import { yukle } from "./durum-adaptoru.js";
 import { doldur, h, isaretli } from "./dom.js";
-import { ipucuKapat, ipucuKur, ipucuYenile } from "./ipucu.js";
+import { ipucuKapat, ipucuKur, ipucuYenile, odagiGeriVer } from "./ipucu.js";
 import { ustCubukKur } from "./ust-cubuk.js";
 import { secimEkraniKur } from "./secim.js";
 import { olayPenceresiKur } from "./olay.js";
@@ -15,6 +15,7 @@ import { kisiPortresi } from "./portre.js";
 import { ikon } from "../../tasarim/ikon.js";
 import { haritaBolumuKur, haritaModuluYukle } from "./harita-bolmesi.js";
 import { isKuyruguKur } from "./is-kuyrugu.js";
+import { parlat, rehberKur } from "./rehber.js";
 import { DIL_ANAHTARI, PORTAL_DIL_ANAHTARI, dil, m } from "./metin.js";
 
 const BILDIRIM_SURESI = 5200;
@@ -28,12 +29,10 @@ const TARIH_ROZETI_ANAHTARI = "tariklab.fetret.v2.tarihRozeti";
 /** Dil değişince sayfa yeniden açılır; bu oturum işareti varsa açılışta otomatik kayıttan sürdürülür. */
 const DIL_SURDUR_ANAHTARI = "tariklab.fetret.v2.dilSurdur";
 /**
- * Karşılama balonu bu tarayıcıda bir kez çıkar: seçim ekranından ilk oyununu başlatan oyuncuya, açılış kararları
- * bitince zamanı nasıl akıtacağını, emri nereden vereceğini söyler; dokununca "Nasıl oynanır" açılır (sayfa menünün
- * içindeydi, ilk kez oynayan onu bulamıyordu). Adresten hızlı başlatılan oyunda (sınama, paylaşılan bağlantı) çıkmaz.
+ * İlk adımlar rehberi (rehber.js) bu tarayıcıda bir kez açılır: seçim ekranından oyun başlatan oyuncuya, açılış kararları
+ * bitince. Adresten hızlı başlatılan oyunda (sınama, paylaşılan bağlantı) çıkmaz.
  */
-const KARSILAMA_ANAHTARI = "tariklab.fetret.v2.karsilama";
-export const KARSILAMA_SURESI = 16000;
+const REHBER_ANAHTARI = "tariklab.fetret.v2.rehber";
 
 function guvenliDepo() {
   try {
@@ -131,7 +130,8 @@ function bildirimAlaniKur(kok, { simdi = () => performance.now() } = {}) {
     if (!r || !r.width || r.width > W - BILDIRIM_EN_AZ_EN || r.width < BILDIRIM_EN_AZ_EN + 2 * BILDIRIM_KENAR) return null;
     const en = Math.min(BILDIRIM_KENAR_EN, r.width - 2 * BILDIRIM_KENAR);
     const sag = document.documentElement.dir === "rtl" ? r.left + BILDIRIM_KENAR + en : r.right - BILDIRIM_KENAR;
-    const serit = harita.querySelector('[data-is="kardes-seridi"]')?.getBoundingClientRect();
+    // Haritanın altındaki satırlar (rehber açıksa o, yoksa kardeş şeridi) örtülmez.
+    const serit = [...harita.querySelectorAll('[data-is="rehber"], [data-is="kardes-seridi"]')].map((x) => x.getBoundingClientRect()).find((x) => x.height);
     const altKenar = serit?.height ? serit.top : r.bottom;
     return { yer: "kenar", sol: sag - en, ust: r.top + BILDIRIM_KENAR, en, boy: Math.max(96, altKenar - r.top - 2 * BILDIRIM_KENAR), taban: window.innerHeight - altKenar + BILDIRIM_KENAR };
   }
@@ -317,7 +317,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
   let akista = false; // saatin karesindeyiz: günün yansıması sonraki karelere bölünür (gunuYansit)
   let otoSurdur = false; // saat oyuncuyu beklemek için durdu: iş bitince yeniden akar
   let otoZaman = 0;
-  let karsilamaBekliyor = false; // seçim ekranından başlayan ilk oyun: açılış kararları bitince karşılama balonu çıkar
+  let rehberBekliyor = false; // seçim ekranından başlayan ilk oyun: açılış kararları bitince ilk adımlar rehberi açılır
 
   function secimEkrani() {
     oyunuKaldir();
@@ -329,11 +329,11 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
         if (r.tamam) {
           let goruldu = true;
           try {
-            goruldu = !depo || depo.getItem(KARSILAMA_ANAHTARI) === "1";
+            goruldu = !depo || depo.getItem(REHBER_ANAHTARI) === "1";
           } catch {
             goruldu = true;
           }
-          karsilamaBekliyor = !goruldu;
+          rehberBekliyor = !goruldu;
           oyunEkrani();
         }
         return r;
@@ -405,6 +405,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     let cekmece = null;
     let harita = null;
     let pencere = null;
+    let rehber = null;
     // Sürüm 2: panellerin ve pencerelerin ortak bağlamı (bildirim, il seçimi, kişi penceresi, açık grupların hâli).
     const B = {
       bildir,
@@ -412,10 +413,16 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       ilSec: (id) => {
         if (document.documentElement.dataset.cekmece !== "kapali" && window.matchMedia("(max-width: 1023.98px)").matches) cekmece.ayarla("kapali");
         harita.ilSec(id);
+        rehber?.oldu("il");
       },
       kisiAc: (id) => pencere.ac("kisi", id),
       pencereAc: (tur, veri = null) => pencere.ac(tur, veri),
-      sekmeAc: (id) => sekmeler.sec(id),
+      sekmeAc: (id) => cekmece.panelAc(id),
+      oynat: () => zamaniBaslat(),
+      rehberAc: () => {
+        pencere.kapat();
+        rehberiAc();
+      },
       pencere: (tur, veri) => pencere.ac(tur, veri),
       degisti: () => pencereyiYansit(),
       yeniOyun: () => secimEkrani(),
@@ -447,14 +454,15 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     Object.assign(B, { is: P.is, olcek: P.olcek, sadakatTonu: P.sadakatTonu });
     const ekKatman = h("div", { class: "v2-pencere-katmani v2-ek-katman", hidden: true, "data-is": "ek-katman" });
     pencere = pencereKur(A, ekKatman, B);
-    const sekmeler = sekmeleriKur(A, { altSecildi: (id) => cekmece.altSecildi(id), gorunur: () => cekmece?.gorunurMu() ?? true, paneller: { divan: P.divan, iller: P.iller, saray: P.saray, aile: P.aile, ordu: P.ordu, diplomasi: P.diplomasi, entrika: P.entrika, defter: P.defter } });
+    const sekmeler = sekmeleriKur(A, { degisti: (id) => id === "hedefler" && rehber?.oldu("hedef"), altSecildi: (id) => cekmece.altSecildi(id), gorunur: () => cekmece?.gorunurMu() ?? true, B, paneller: { divan: P.divan, iller: P.iller, saray: P.saray, aile: P.aile, ordu: P.ordu, diplomasi: P.diplomasi, entrika: P.entrika, defter: P.defter } });
     cekmece = cekmeceKur(sekmeler);
+    const zamaniBaslat = () => {
+      otoSurdur = false;
+      A.oynatDuraklat();
+      saatiYurut();
+    };
     const ust = ustCubukKur(A, {
-      oynat: () => {
-        otoSurdur = false;
-        A.oynatDuraklat();
-        saatiYurut();
-      },
+      oynat: zamaniBaslat,
       hiz: () => {
         const s = A.saatDurumu();
         if (s.gunluk) A.hizAyarla(s.hiz >= s.enYuksekHiz ? 1 : s.hiz + 1);
@@ -466,7 +474,37 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       kararGoster: () => A.kararGoster(),
       menu: () => pencere.ac("menu"),
     });
-    harita = haritaBolumuKur(A, { bildir, atlasAc: () => pencere.ac("atlas") });
+    // İl kartındaki "Yapı kur": İller panelini açar, ilin kartına kayar ve kartı parlatır.
+    const ilPaneli = (id) => {
+      cekmece.panelAc("iller");
+      B.gruplar.set(`imar-${id}`, true); // yapı listesi açık gelsin
+      sekmeler.guncelle();
+      const kart = sekmeler.govde.querySelector(`[data-il-kart="${CSS.escape(id)}"]`);
+      kart?.querySelector("details")?.setAttribute("open", "");
+      kart?.scrollIntoView({ block: "start" });
+      parlat(kart);
+    };
+    harita = haritaBolumuKur(A, { bildir, ilPaneli, ilSecildi: () => rehber?.oldu("il") });
+    const ekranda = (secici) => [...ekran.querySelectorAll(secici)].find((x) => x.getClientRects().length) ?? null;
+    /** Rehberin gösterdiği il: önerilen seferin ili, yoksa ordunun durduğu ya da ilk il. */
+    const rehberIli = () => A.oneriler().find((x) => x.il)?.il ?? A.eylemListesi().find((e) => e.tip === "sefer")?.ham.hedef ?? A.orduIli() ?? A.iller()[0]?.id;
+    rehber = rehberKur(A, {
+      git: {
+        il: () => B.ilSec(rehberIli()),
+        sefer: () => B.ilSec(rehberIli()),
+        is: () => {
+          cekmece.panelAc("divan");
+          parlat(sekmeler.govde.querySelector('.v2-is[data-is="eylem"]'));
+        },
+        zaman: () => parlat(ekranda('[data-is="oynat"]')),
+        hedef: () => cekmece.panelAc("hedefler"),
+      },
+      bitti: (odakIcerde) => {
+        rehberGoruldu();
+        if (odakIcerde) odagiGeriVer(ekranda('[data-is="oynat"]'));
+      },
+    });
+    harita.kok.querySelector(".v2-serit").before(rehber.kok);
     const govde = h("div", { class: "v2-govde" }, harita.kok, cekmece.kok);
     // Alt şerit (sürüm 2): Zaman Çarkı her düzende ekranın altındadır; telefonda altında panel gezintisi durur.
     const alt = h("div", { class: "v2-alt", "data-is": "alt" }, ust.cark, sekmeler.altGezinti);
@@ -511,7 +549,8 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     const haberleriGoster = (e) => {
       if (e.sebep === "gun" || e.sebep === "mevsim") {
         // Koltuğun varise geçtiği haber kalabalıkta kaybolmaz: son haberlerin dışında kalsa da gösterilir.
-        const haberler = e.yeniHaberler ?? [];
+        // Rakiplerin oyuncuya dokunmayan gündelik işleri (ihsan, elçi, asker yazma…) balon olmaz; Günlük'te durur.
+        const haberler = (e.yeniHaberler ?? []).filter((g) => !g.siradan);
         const son = haberler.slice(-BILDIRIM_HABER);
         for (const g of [...haberler.filter((x) => x.tip === "varis" && !son.includes(x)), ...son])
           bildir(g.metin, g.tip === "varis" ? "uyari" : "notr", g.il ? { kim: g.kim, tikla: () => harita.goster(g.il) } : {});
@@ -526,6 +565,24 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       if (rapor && !A.ustCubuk()?.sonuc) pencere.ac("savas", rapor);
     };
 
+    /** Rehberin adımları oyuncunun gerçek işleriyle ilerler. */
+    function rehbereBildir(e) {
+      if (A.saatDurumu()?.calisiyor || e.sebep === "gun" || e.sebep === "mevsim") rehber.oldu("zaman");
+      const ep = A.ustCubuk().divan.ep;
+      if (e.sebep === "eylem") {
+        if (A.orduBilgisi()?.yuruyus?.tip === "sefer") rehber.oldu("sefer");
+        if (ep < sonEp) rehber.oldu("is");
+      }
+      sonEp = ep;
+    }
+    let sonEp = 0;
+    const rehberiAc = () => {
+      // Karar beklerken iş listesi boştur, adımlar eksik kurulurdu: rehber kararlar bitince açılır.
+      if (A.bekleyenKarar()) return void (rehberBekliyor = true);
+      sonEp = A.ustCubuk().divan.ep;
+      rehber.baslat();
+    };
+
     const isler = isKuyruguKur();
     let bekleyenHaber = [];
     let sonPanel = 0;
@@ -534,7 +591,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       bekleyenHaber = [];
       for (const e of l) haberleriGoster(e);
       surdurGerekirse();
-      karsilamaGerekirse();
+      rehberGerekirse();
     };
     const paneliYenile = () => {
       sonPanel = performance.now();
@@ -561,6 +618,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     };
 
     const abonelik = A.abone((e) => {
+      if (rehber.acikMi()) rehbereBildir(e);
       if (akista && (e.sebep === "gun" || e.sebep === "mevsim")) return gunuYansit(e);
       ust.guncelle();
       if (e.sebep !== "saat") {
@@ -569,6 +627,12 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
         paneliYenile();
         harita.guncelle();
       } else harita.zaman();
+      // Saat durdu, başladı ya da bir gün ilerledi: panel de tazelenir. Olağan günler abonelere haber verilmez; duran
+      // saatte birkaç gün eski panel okunuyordu. Divan'ın önerisi de saatin akıp akmadığını söyler.
+      if (e.sebep === "saat") {
+        isler.ekle("panel", paneliYenile);
+        if (!A.saatDurumu()?.calisiyor) isler.hizlandir();
+      }
       olay.guncelle();
       if (e.sebep !== "saat") pencere.guncelle();
       pencereyiYansit();
@@ -576,10 +640,10 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       ipucuYenile();
       haberleriGoster(e);
       surdurGerekirse();
-      karsilamaGerekirse();
+      rehberGerekirse();
     });
     ekran.addEventListener("fetret-savas-raporu", (e) => pencere.ac("savas", e.detail?.id ?? null));
-    oyun = { abonelik, isler, boyGozlem, olay, ust, cekmece, harita, pencere };
+    oyun = { abonelik, isler, boyGozlem, olay, ust, cekmece, harita, pencere, rehberiAc };
     harita.kur();
     ust.guncelle();
     sekmeler.sec("divan");
@@ -623,16 +687,19 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
     kare = requestAnimationFrame(adim);
   }
 
-  /** İlk oyunun açılış kararları bitti, önünde pencere yok: karşılama balonu bir kez çıkar (dokununca Nasıl oynanır). */
-  function karsilamaGerekirse() {
-    if (!karsilamaBekliyor || !oyun || A.bekleyenKarar() || A.ustCubuk()?.sonuc || oyun.olay.acikMi() || oyun.pencere.acikMi()) return;
-    karsilamaBekliyor = false;
+  /** İlk oyunun açılış kararları bitti, önünde pencere yok: ilk adımlar rehberi açılır (rehber.js). */
+  function rehberGerekirse() {
+    if (!rehberBekliyor || !oyun || A.bekleyenKarar() || A.ustCubuk()?.sonuc || oyun.olay.acikMi() || oyun.pencere.acikMi()) return;
+    rehberBekliyor = false;
+    oyun.rehberiAc();
+  }
+  /** Rehber bitti ya da kapatıldı: bu tarayıcıda bir daha kendiliğinden açılmaz. */
+  function rehberGoruldu() {
     try {
-      depo?.setItem(KARSILAMA_ANAHTARI, "1");
+      depo?.setItem(REHBER_ANAHTARI, "1");
     } catch {
-      /* depo kapalı: balon bu oturumda bir kez çıkar */
+      /* depo kapalı: rehber bu oturumda bir kez çıkar */
     }
-    bildir(m("karsilama.metin"), "notr", { sure: KARSILAMA_SURESI, etiket: m("karsilama.etiket"), tikla: () => oyun?.pencere.ac("nasil") });
   }
 
   /** Saat oyuncuyu beklemek için durduysa ve iş bittiyse (karar verildi, pencere kapandı) kısa bir aralıkla yeniden akar. */

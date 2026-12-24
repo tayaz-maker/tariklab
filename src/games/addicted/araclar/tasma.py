@@ -1,5 +1,6 @@
 import pathlib, os; KOK=pathlib.Path(__file__).resolve().parents[1]; os.chdir(KOK)
 from playwright.sync_api import sync_playwright
+import sys; sys.path.insert(0, str(KOK/'test')); from ortak import UYGULAMALAR, telefon, telefon_kapat
 import json
 url=(KOK/'dist'/'index.html').as_uri()
 VP=[(320,568),(360,640),(375,667),(390,844),(412,915),(540,720),(768,1024),(1024,768),(1280,720),(1440,900),(1920,1080),(844,390)]
@@ -33,7 +34,13 @@ with sync_playwright() as p:
                 a=pg.locator('#bina.on .act', has_text='Dinlen')
                 if a.count(): a.first.click(); pg.wait_for_timeout(500); chk('sonuc_serit')
             if pg.locator('#bina.on [data-x=kapat]').count(): pg.click('#bina.on [data-x=kapat]'); pg.wait_for_timeout(200)
-        pg.keyboard.press('p'); pg.wait_for_timeout(400); chk('tel'); pg.keyboard.press('p'); pg.wait_for_timeout(200)
+        telefon(pg); chk('tel')
+        for u in UYGULAMALAR: telefon(pg, u); chk('tel_'+u)
+        telefon_kapat(pg)
+        for u in ('nabiz','beden','nefes'):
+            if u=='nabiz': pg.click('#saat'); pg.wait_for_timeout(300)
+            pg.click(f'#saatb [data-sy={u}]'); pg.wait_for_timeout(150); chk('saat_'+u)
+        pg.click('#saatb .x'); pg.wait_for_timeout(250)
         pg.keyboard.press('c'); pg.wait_for_timeout(400); chk('karakter')
         if pg.locator('#ov.on [data-x=kapat]').count(): pg.click('#ov.on [data-x=kapat]')
         pg.keyboard.press('m'); pg.wait_for_timeout(400); chk('harita'); pg.keyboard.press('m'); pg.wait_for_timeout(200)

@@ -40,7 +40,8 @@ export function factsFor(state, def, npc, { lang = "tr", stage = "", memory = ""
     month: Math.max(1, Math.min(240, num(state?.month, 1))),
     population: Math.max(0, num(population)),
     initialPopulation: Math.max(1, num(state?.initialPopulation, 900)),
-    budget: num(state?.budget),
-    debt: Math.max(0, num(state?.debt)),
+    // The books count in units of ten lira (LIRA in sim.js).
+    budget: num(state?.budget) * 10,
+    debt: Math.max(0, num(state?.debt)) * 10,
   };
 }

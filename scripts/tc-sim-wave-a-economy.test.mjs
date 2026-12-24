@@ -55,7 +55,7 @@ test("alışveriş rafları tüketimi böler; konut ve kalıcı eşya ayrı ekra
   assert.equal(getNavigationTarget("market"), "market");
   assert.equal(getNavigationTarget("emlak"), "emlak");
   assert.equal(NAVIGATION_ITEMS.find((item) => item.view === "market").label, "Çarşı");
-  assert.equal(NAVIGATION_ITEMS.find((item) => item.view === "emlak").label, "Araç ve Eşya");
+  assert.equal(NAVIGATION_ITEMS.find((item) => item.view === "emlak").label, "Araç");
   assert.equal(getNavigationTarget("home"), "home");
   assert.equal(NAVIGATION_ITEMS.find((item) => item.view === "home").label, "Ev");
   const state = createNewGame({ seed: 3 });

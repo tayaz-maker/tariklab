@@ -74,7 +74,7 @@ function* pieces(html) {
 }
 
 const SCREENS =
-  "olaylar takvim adamlar harita isler pazar emlak hayat emniyet husumet kasa siralama mahalleler ekip masa".split(" ");
+  "olaylar takvim adamlar harita isler pazar emlak hayat emniyet husumet kasa siralama mahalleler ekip masa rehber arac kumar".split(" ");
 const LIVES = [
   ["koy", "sessiz", "masa", "konus"],
   ["hapis", "ates", "pusu", "bas"],
@@ -134,9 +134,12 @@ export function play(life, weeks, I, see) {
   };
   const part = (id) => g.document.getElementById(id);
   const frame = () => {
-    ev("drawNav();drawTop();drawSide();");
-    for (const id of ["nav", "top-meta", "side"]) for (const t of pieces(part(id).innerHTML)) see(t, id);
+    // the phone shows its home screen or one of its apps, a different one every day
+    const apps = list('["ana"].concat(TEL_APP)');
+    ev(`UI.tel="${apps[(ev("S.week") * 7 + ev("S.day")) % apps.length]}";drawNav();drawTop();drawSide();drawTelefon();`);
+    for (const id of ["nav", "top-meta", "side", "telefon"]) for (const t of pieces(part(id).innerHTML)) see(t, id);
     see(String(part("btn-ilerlet").textContent), "top-meta");
+    ev("UI.tel=null");
   };
   const act = (code, p = {}) => {
     const no = ev(`actionReason(${JSON.stringify(code)},${JSON.stringify(p)})`);
@@ -152,7 +155,7 @@ export function play(life, weeks, I, see) {
   ev(`act("night",{id:"${["kahve", "sokak", "konus", "dinle"][life % 4]}"});UI.fastJob=true;`);
   for (let day = 0; day < weeks * 7 && !ev("S.flags.oyunSonu"); day++) {
     for (const id of SCREENS) {
-      ev(`S.screen="${id}";UI.manAcik=${day % 2 === 0};UI.showCmp=false;UI.streetId=S.streets[${day % 6}].id;UI.gazete=${day % 2 === 1};UI.inboxId="";`);
+      ev(`S.screen="${id}";UI.manAcik=${day % 2 === 0};UI.showCmp=false;UI.streetId=S.streets[${day % 6}].id;UI.gazete=${day % 2 === 1};UI.inboxId="";UI.telSekme=["resmi","iyilik","gonul","ekip"][${day % 4}];`);
       look(id);
     }
     frame();

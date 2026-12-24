@@ -58,15 +58,7 @@
     "nw.slots": "Save slots",
     "nw.grand": "1923→2030",
     "nw.targeted": "Directed",
-    "devlet.reported": "Reported",
-    "devlet.known": "Known",
-    "devlet.treasury": "Treasury",
-    "devlet.impl": "Implementation Rate",
-    "devlet.entropy": "Entropy",
-    "devlet.heat": "Social Heat",
-    "devlet.debt": "Policy Debt",
     "apartman.meeting": "Meeting Night",
-    "kayip.privacy": "Privacy Pressure",
     "credits.title": "Resources",
     "credits.kicker": "TarikLab · games and technical structure",
     "cete.helpTitle": "How to Play",
@@ -562,47 +554,15 @@
     addicted: { title: "ADDICTED", subtitle: "18+ · Thirty days, one addiction. Resist, or keep the mask on? Nobody will know, until they do. Game in Turkish." },
     "tc-sim": { title: "TC SIM", subtitle: "One life. Weekly choices, years of fallout." },
     "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Three cities, 31 real districts. Build a life hour by hour." },
-    bukucu: {
-      title: "Son Mahalle Bükücü",
-      subtitle: "Istanbul title deed. Who holds the district bends it. Money in TL.",
-    },
-    labirent: { title: "Labirent", subtitle: "Closed paths, one exit." },
-    "peg-solitaire": { title: "Tek Taş", subtitle: "Jump. Leave one." },
-    satranc: { title: "Satranç", subtitle: "Board, move, checkmate." },
-    "amiral-batti": { title: "Amiral Battı", subtitle: "Fleet on a grid. Hit, miss, sunk." },
     apartman: {
       title: "Apartman",
       subtitle: "Sixteen neighbours, one lift, a meeting every week. Knock on doors, make promises, win votes.",
-    },
-    "kayip-telefon": {
-      title: "Kayıp Telefon",
-      subtitle: "A phone is lost. The life inside it surfaces.",
-    },
-    "son-100-gun": {
-      title: "Son 100 Gün",
-      subtitle: "The last hundred days. Every choice weighs more.",
     },
     "son-kasaba": {
       title: "SON KÖY MANAGER",
       subtitle: "Everyone is leaving. You stay and try to keep the village standing.",
     },
-    "tc-sim-devlet": {
-      title: "TC SIM: DEVLET",
-      subtitle: "A multi-era state simulation. Institutions, economy and society from 1923 to 2030.",
-    },
-    "veto-h": {
-      title: "VETO-H!",
-      subtitle: "Election night. Build your campaign and answer your rival’s move.",
-    },
-    "gett-oh": {
-      title: "GETT-OH!",
-      subtitle: "Istanbul at night. Field your crew and play your street power.",
-    },
     ihtilal: { title: "İhtilâl", subtitle: "The ruling is written. The archive does not forget." },
-    esik: {
-      title: "Kıyı Eşiği",
-      subtitle: "A fictional coast of piers, stairs, ramps and a bridge joint. A broken threshold says why.",
-    },
   };
 
   // The old public route still resolves to HANEDANIAN; keep cached callers aligned.
@@ -617,18 +577,9 @@
     addicted: { title: "ADDICTED", subtitle: "18+ · Trzydzieści dni, jedno uzależnienie. Opierać się czy nosić maskę? Nikt się nie dowie, dopóki się nie dowie. Gra po turecku." },
     "tc-sim": { title: "TC SIM", subtitle: "Jedno życie. Tygodniowe wybory, lata konsekwencji." },
     "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Trzy miasta, 31 prawdziwych dzielnic. Buduj życie godzina po godzinie." },
-    bukucu: { title: "Son Mahalle Bükücü", subtitle: "Stambułskie akty własności. Kto trzyma dzielnicę, ten nią rządzi. Pieniądze w TL." },
-    labirent: { title: "Labirent", subtitle: "Zamknięte ścieżki, jedno wyjście." }, "peg-solitaire": { title: "Tek Taş", subtitle: "Przeskakuj. Zostaw jeden pionek." },
-    satranc: { title: "Satranç", subtitle: "Plansza, ruch, mat." }, "amiral-batti": { title: "Amiral Battı", subtitle: "Flota na siatce. Trafienie, pudło, zatopienie." },
     apartman: { title: "Apartman", subtitle: "Szesnastu sąsiadów, jedna winda, zebranie co tydzień. Pukaj, obiecuj, zbieraj głosy." },
-    "kayip-telefon": { title: "Kayıp Telefon", subtitle: "Telefon zaginął. Życie zapisane w środku wychodzi na jaw." },
-    "son-100-gun": { title: "Son 100 Gün", subtitle: "Ostatnie sto dni. Każdy wybór waży więcej." },
     "son-kasaba": { title: "SON KÖY MANAGER", subtitle: "Wszyscy wyjeżdżają. Ty zostajesz i próbujesz utrzymać wieś przy życiu." },
-    "tc-sim-devlet": { title: "TC SIM: DEVLET", subtitle: "Wieloepokowa symulacja państwa: instytucje, gospodarka i społeczeństwo od 1923 do 2030 roku." },
-    "veto-h": { title: "VETO-H!", subtitle: "Noc wyborcza. Buduj kampanię i odpowiadaj na ruchy rywala." },
-    "gett-oh": { title: "GETT-OH!", subtitle: "Stambuł nocą. Wystaw ekipę i rozegraj swoją uliczną siłę." },
     ihtilal: { title: "İHTİLÂL", subtitle: "Wyrok jest pisany. Archiwum nie zapomina." },
-    esik: { title: "Kıyı Eşiği", subtitle: "Wymyślone wybrzeże: nabrzeża, schody, rampy i przęsło mostu. Przerwany próg mówi dlaczego." },
   };
   CATALOG_PL.hanedan = CATALOG_PL.hanedanian;
 
@@ -675,8 +626,9 @@
           "No audio files are used. The home page and eight games ship font files, all under the SIL Open Font License 1.1: the home page (Marcellus, EB Garamond, Ysabeau), TC SIM (Archivo, Besley), TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; designed by Juan Pablo del Peral, Huerta Tipográfica), Racon Manager (League Gothic, Courier Prime), SON KÖY MANAGER (Overpass), Apartman (Bodoni Moda, Hanken Grotesk) and Çete Savaşları (Mona Sans, Kolker Brush).",
           "The icons of TC SIM are Phosphor Icons drawings (MIT). The game's rooms, people and pictures come out of TarikLab's own code.",
           "Three games use third-party map data: the city maps of TC SIM: Boardworld and the İstanbul map of Çete Savaşları (© OpenStreetMap contributors, ODbL 1.0) and the map of FETRET 1402-1413 (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; its attributions are in the game's map note).",
-          "The hall on the home page and the ten doors of the games come out of TarikLab's own code: each was built in scripts/kapak-studyo and photographed with Blender. No outside pictures are used.",
-          "Images redrawn from code: the portal share images are produced by scripts/ip/render-original-art.mjs and CSS; the older files whose creator was not recorded were removed.",
+          "The cabinet on the home page and the ten leather bindings come out of TarikLab's own code: they were built in scripts/kapak-studyo and photographed with Blender.",
+          "The ten engravings on the covers were drawn by artificial intelligence: from written descriptions, by the openly licensed model FLUX.2 klein 4B (Black Forest Labs, Apache 2.0). No outside picture was given to it. The corrections, the colour plates, the foil and the bindings are TarikLab's; every description is in gravur.json.",
+          "Images redrawn from code: scripts/ip/render-original-art.mjs lays the share images out of the same cabinet and bindings; the older files whose creator was not recorded were removed.",
         ],
       },
       {
@@ -709,8 +661,9 @@
         "Grafiki rysowane kodem (emblematy gier, monogram T, ikony, mapy generowane z ziarna): TarikLab, wszelkie prawa zastrzeżone.",
         "Nie używamy plików dźwiękowych. Pliki czcionek są na stronie głównej i w ośmiu grach, wszystkie na licencji SIL Open Font License 1.1: strona główna (Marcellus, EB Garamond, Ysabeau), TC SIM (Archivo, Besley), TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; projekt Juan Pablo del Peral, Huerta Tipográfica), Racon Manager (League Gothic, Courier Prime), SON KÖY MANAGER (Overpass), Apartman (Bodoni Moda, Hanken Grotesk) i Çete Savaşları (Mona Sans, Kolker Brush).", "Ikony w TC SIM to rysunki Phosphor Icons (MIT). Pokoje, postacie i obrazy tej gry powstają z własnego kodu TarikLab.",
         "Zewnętrzne dane map mają trzy gry: mapy miast w TC SIM: Boardworld i mapa Stambułu w Çete Savaşları (© współtwórcy OpenStreetMap, ODbL 1.0) oraz mapa FETRET 1402-1413 (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; oznaczenia źródeł są w nocie mapy w grze).",
-        "Hol na stronie głównej i dziesięcioro drzwi do gier powstają z własnego kodu TarikLab: zbudowano je w scripts/kapak-studyo i sfotografowano w Blenderze. Nie używamy cudzych obrazów.",
-        "Obrazy narysowane na nowo kodem: grafiki udostępniania portalu powstają w scripts/ip/render-original-art.mjs i CSS; starsze pliki bez zapisanego autora zostały usunięte.",
+        "Szafa na stronie głównej i dziesięć skórzanych opraw powstają z własnego kodu TarikLab: zbudowano je w scripts/kapak-studyo i sfotografowano w Blenderze.",
+        "Dziesięć rycin na okładkach narysowała sztuczna inteligencja: według pisemnych opisów, model FLUX.2 klein 4B na otwartej licencji (Black Forest Labs, Apache 2.0). Nie dostał żadnego cudzego obrazu. Poprawki, rozbarwienia, złocenie i oprawy są dziełem TarikLab; wszystkie opisy są w pliku gravur.json.",
+        "Obrazy narysowane na nowo kodem: scripts/ip/render-original-art.mjs układa grafiki udostępniania z tej samej szafy i opraw; starsze pliki bez zapisanego autora zostały usunięte.",
       ]},
       { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) służy do rysowania prostej mapy Racon Manager; przeglądarka bez WebGL wraca do własnej mapy 2D tej gry, żaden gracz nie jest wykluczony. Infrastruktura renderowania 3D: three.js (MIT, wersja 0.187.0) rysuje trójwymiarową mapę osiedla w grze Apartman, żywą dzielnicę w Racon Manager, dom w TC SIM i trójwymiarowy stół miasta w TC SIM: Boardworld; bez WebGL gry wracają do własnego planu 2D lub nieruchomego obrazu, żaden gracz nie jest wykluczony. Ruch: anime.js (MIT, wersja 5.1.0) odtwarza przejścia i sceny Racon Manager. 56 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },
     ],
@@ -759,12 +712,6 @@
   const HELP_EN = {
     apartman:
       "Hear whoever is at the door, prepare a file, knock on a few doors, then win the show of hands on meeting night and close the week. Cheap patches return. Raising the dues too often stops payment.",
-    "son-100-gun":
-      "One hundred days, one decision per period. Every option shows its intent, certain cost, odds and what carries forward. Situations you pass over wait or fade; the ending follows what you invested in most.",
-    "kayip-telefon":
-      "This phone is not yours. Eight apps open through discovery. Corroboration and contradiction change the ending. Return at any time; going deeper raises privacy cost.",
-    "tc-sim-devlet":
-      "Set the period, mode, goal and doctrine, then govern through capacity, political capital, bureaucratic friction and crisis load. Advance Month when the cabinet is ready. Reported figures include confidence: intent is not implementation.",
     fallback: "Save slots are local to this device.",
   };
 

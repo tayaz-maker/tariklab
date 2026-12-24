@@ -51,7 +51,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .workspace > .sekmeler { margin-bottom: 34px; }
 .workspace-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding-bottom: 22px; }
 .workspace-head h1 { font-size: clamp(34px, 3.6vw, 54px); font-weight: 780; font-stretch: 122%; line-height: 1.02; letter-spacing: -.02em; text-shadow: 0 2px 24px rgb(0 0 0 / .5); }
-.workspace:not(:has(> .sekmeler), [data-screen="dashboard"]) > .workspace-head { margin-top: 34px; }
+.workspace:not(:has(> .sekmeler), [data-screen="dashboard"]) > .workspace-head { padding-top: 46px; }
 .workspace-head h1:focus { outline: none; }
 .workspace-head .context-note { margin: 8px 0 0; max-width: 62ch; }
 /* on inner screens the calendar is a small button beside the title */
@@ -97,9 +97,9 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .body-row b { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--altin-2), var(--altin)); }
 .body-row strong { font: 680 16px/1 var(--baslik); font-stretch: 112%; }
 details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
-details:not(.nav-category, .raf, .bank-account-card, .daramcik-card) > summary { gap: 8px; list-style: none; }
-details:not(.nav-category, .raf, .bank-account-card, .daramcik-card) > summary::before { content: ""; width: 9px; height: 9px; margin: 0 4px 3px 2px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); transition: transform 140ms var(--cikis); }
-details[open]:not(.nav-category, .raf, .bank-account-card, .daramcik-card) > summary::before { transform: rotate(45deg); }
+details:not(.raf, .bank-account-card, .daramcik-card) > summary { gap: 8px; list-style: none; }
+details:not(.raf, .bank-account-card, .daramcik-card) > summary::before { content: ""; width: 9px; height: 9px; margin: 0 4px 3px 2px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); transition: transform 140ms var(--cikis); }
+details[open]:not(.raf, .bank-account-card, .daramcik-card) > summary::before { transform: rotate(45deg); }
 summary::-webkit-details-marker { display: none; }
 
 /* offers, goods, programmes: rows that open, never a wall of boxes */
@@ -651,7 +651,7 @@ html.embedded .start-wrap .start-exit { display: none; }
 @media (max-width: 999px) { .tc-body-information { order: -1; } .tc-body-map { width: 100%; } }
 /* phones: the heading keeps its word whole, the calendar button says it in two short lines */
 @media (max-width: 430px) {
-  .workspace:not([data-screen="dashboard"]) .yaprak-emir { width: min-content; padding: 0 11px; white-space: normal; text-align: left; line-height: 1.15; }
+  .workspace:not([data-screen="dashboard"]) .yaprak-emir { width: min-content; min-width: 78px; padding: 0 11px; white-space: normal; text-align: left; line-height: 1.15; }
 }
 @media (max-width: 374px) {
   .workspace:not([data-screen="dashboard"]) .workspace-head h1 { font-size: 23px; font-stretch: 106%; }
@@ -769,7 +769,7 @@ html.embedded .start-wrap .start-exit { display: none; }
 .kunye > .context-note:last-child { margin-top: 14px; }
 @media (min-width: 1100px) { .para-iki { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 0 20px; align-items: start; } .para-iki > :last-child { position: sticky; top: 16px; } .para-iki [data-finance-ledger] .history { max-height: calc(100dvh - 210px); overflow: auto; overscroll-behavior: contain; padding-right: 8px; } }
 .para-iki .management-deck, .life-nav-collapsed .para-iki .management-deck { margin: 0; padding: 4px 20px; border: 1px solid var(--cizgi); border-radius: 18px; } .para-iki .management-deck .panel { margin: 0; padding: 0 0 14px; border: 0; background: none; box-shadow: none; }
-.bank-accounts ~ .panel .wealth-actions, .bank-accounts ~ .panel .wealth-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.bank-panel .wealth-actions, .bank-panel .wealth-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
 .alacak { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px 14px; padding: 12px 0; border-top: 1px solid var(--cizgi); } .alacak > .vesika { width: 52px; height: 56px; } .alacak > p { margin: 0; } .alacak p b, .alacak p small { display: block; } .alacak p small { font-size: 14px; color: var(--murekkep-2); } .alacak > strong { font: 720 17px/1.3 var(--baslik); color: var(--altin); }
 .alacak > div { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 360px) {

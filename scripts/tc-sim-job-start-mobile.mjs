@@ -103,7 +103,7 @@ try {
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('tariklab::tc-sim:1')).world.scenario.pendingEvent),null,'resolve the pending historical choice before advancing the week');
   await navigate('finance');
   assert.equal(await page.locator('[data-exchange]').count(),0,'exchange operations belong only to Banks');
-  await navigate('banks');
+  await navigate('banks');await openTcFolds(page);
   const readSave=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tariklab::tc-sim:1')));
   for(const asset of ['USD','gram']){
    await page.locator(`[data-exchange="${asset}"][data-side="buy"]`).click();

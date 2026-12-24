@@ -19,7 +19,7 @@ test("expansion view renders actual relatives, parent links and market amounts i
   for (const language of ["tr", "en", "pl"]) {
     await selectLanguage(language);
     const render = section => renderExpansion({ view, actions: getActions(state), actionCard: a => `<button>${a.label}</button>`, sectionHeader: s => `<h2>${s}</h2>`, money: n => `${n} ₺`, esc: String, language, section });
-    const html = render("family"), finance = render("finance"), world = render("world");
+    const html = render("family"), finance = render("finance"), world = render("world"), civic = render("civic");
     for (const p of view.family.people) {
       assert.ok(html.includes(`id="family-${p.id}"`));
       for (const parent of p.parents) assert.ok(html.includes(`href="#family-${parent}"`));
@@ -28,8 +28,8 @@ test("expansion view renders actual relatives, parent links and market amounts i
       assert.ok(finance.includes(`${p.value} ₺`));
       assert.ok(finance.includes(`${p.rent} ₺`));
     }
-    for (const panel of [html, finance, world]) assert.doesNotMatch(panel, /undefined|NaN/);
-    assert.ok(world.includes(String(view.institutions.credit)));
+    for (const panel of [html, finance, world, civic, render("night"), render("stories"), render("log")]) assert.doesNotMatch(panel, /undefined|NaN/);
+    assert.ok(civic.includes(String(view.institutions.credit)));
     assert.equal(exportGame(state), original, "presentation language cannot change saved state");
   }
 });
@@ -50,12 +50,12 @@ test("populated family, estate and institutional records render without invented
   const render = (section, language) => renderExpansion({ view, actions: [], actionCard: () => "", sectionHeader: s => s, money: n => `${n} ₺`, esc: String, language, section });
   for (const language of ["tr", "en", "pl"]) {
     await selectLanguage(language);
-    const family = render("family", language), finance = render("finance", language), world = render("world", language);
+    const family = render("family", language), finance = render("finance", language), civic = render("civic", language);
     assert.match(family, /href="#family:|href="#family-family:90"/);
     assert.match(family, /Ada/); assert.match(family, /Ekin/);
     assert.match(finance, /23000 ₺/); assert.match(finance, /800 ₺/); assert.match(finance, /2000 ₺/); assert.match(finance, /123 ₺/); assert.match(finance, /-456 ₺/); assert.match(finance, /678 ₺/); assert.match(finance, /220 ₺/);
-    assert.match(world, /30/);
-    for (const panel of [family, finance, world]) assert.doesNotMatch(panel, /undefined|NaN/);
+    assert.match(civic, /30/);
+    for (const panel of [family, finance, civic, ...["world", "night", "stories", "log"].map((section) => render(section, language))]) assert.doesNotMatch(panel, /undefined|NaN/);
   }
 });
 
@@ -72,7 +72,8 @@ test("known archived events and course names are localized in the current view",
   ];
   for (const [language, expected] of [["en", ["Budget literacy", "was adopted", "From İstanbul", "2 people", "School enrolment confirmed", "financially prepared"]], ["pl", ["Podstawy budżetowania", "adopcj", "Z İstanbul", "2 osób", "Potwierdzono zapis", "przygotowanego finansowo"]]]) {
     await selectLanguage(language);
-    const html = renderExpansion({ view, actions: [], actionCard: () => "", sectionHeader: () => "", money: String, esc: String, language, section: "world" });
+    // The course is told by the offices, the events by the journal.
+    const html = ["civic", "log"].map((section) => renderExpansion({ view, actions: [], actionCard: () => "", sectionHeader: () => "", money: String, esc: String, language, section })).join("");
     for (const value of expected) assert.ok(html.includes(value), value);
     assert.doesNotMatch(html, /undefined|NaN|family-household:3|Original-language record|Zapis w języku oryginału/);
   }
@@ -171,7 +172,7 @@ test("regional history identifies the household across succession and escapes ca
   const before = structuredClone(view);
   for (const [language, name] of [["tr", "Hane 1"], ["en", "Household 1"], ["pl", "Gospodarstwo 1"]]) {
     await selectLanguage(language);
-    const html = renderExpansion({ view, actions: [], actionCard: () => "", sectionHeader: () => "", money: String, esc: value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"), language, section: "world" });
+    const html = renderExpansion({ view, actions: [], actionCard: () => "", sectionHeader: () => "", money: String, esc: value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"), language, section: "log" });
     const history = html.slice(html.indexOf("<ol>"));
     assert.ok(history.includes(`Ankara · ${name}`));
     assert.doesNotMatch(history, /Current head|<Ada>/);

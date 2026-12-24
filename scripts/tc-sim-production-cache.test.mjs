@@ -24,14 +24,13 @@ test("production TC SIM loads one coherent, current module graph", () => {
 test("service worker never serves a stale module-game asset before the network", () => {
   const source = readFileSync(join(root, "public/sw.js"), "utf8");
   assert.ok(source.includes('const CACHE = "cete-offline-v9"'));
-  // TC SIM ve TLab Classics oyunlarinin hepsi native ES module grafigidir;
-  // dordu de stale-while-revalidate dalindan ONCE network-first islenmeli.
+  // Bu oyunlar native ES module grafigidir; stale-while-revalidate dalindan ONCE network-first islenmeli.
   for (const prefix of [
     "/games/tc-sim/",
-    "/games/labirent/",
-    "/games/peg-solitaire/",
-    "/games/satranc/",
-    "/games/amiral-batti/",
+    "/games/tc-sim-boardworld/",
+    "/games/apartman/",
+    "/games/son-kasaba/",
+    "/games/fetret/",
   ]) {
     assert.ok(source.includes(`"${prefix}"`), `${prefix} module-game listesinde olmali`);
   }

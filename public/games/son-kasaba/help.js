@@ -77,6 +77,15 @@ export const HELP_SECTIONS = [
     ],
   },
   {
+    h: ["Telefon", "The phone"],
+    p: [
+      [
+        "Üstteki Telefon'da mesajlar, rehber, harita, banka, araç pazarı, çekiliş, albüm, ay raporu ve manzara var. Talepleri mesajlardan da yanıtlayabilirsin. Traktör ve minibüs para da kazandırır; kamyonet ve tanker yalnızca hizmet verir. Çekiliş uzun vadede kaybettirir.",
+        "The Phone at the top holds messages, contacts, the map, bank, vehicle market, draw, album, month report and the view. Requests can be answered from the messages too. The tractor and the minibus also earn money; the pickup and the tanker only serve. The draw loses money over time.",
+      ],
+    ],
+  },
+  {
     h: ["Sık yapılan hatalar", "Common mistakes"],
     list: [
       [

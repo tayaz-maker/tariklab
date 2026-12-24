@@ -6,7 +6,8 @@
 import { getWeeklyActivityLimit } from "../js/state.js?v=10";
 import { ikon } from "./ikon.js?v=10";
 import { etkiHtml, etkiler, kararKarti } from "./karar.js?v=10";
-import { firsat, oneriler } from "./oner.js?v=10";
+import { bilekHtml } from "./saat.js?v=10";
+import { oneriler } from "./oner.js?v=10";
 import { portre } from "./portre.js?v=10";
 import { gorunumOf } from "./gorunum.js?v=10";
 import { kacir, sec, soz, tarihParca } from "./dil.js?v=10";
@@ -27,11 +28,6 @@ export function yaprak(state) {
 export function kimlik(state, active, ended = false) {
   const tag = ended ? "span" : "button";
   return `<${tag} class="kimlik"${ended ? "" : ` type="button" data-view="character"${active ? ' aria-current="page"' : ""}`}><span class="kimlik-yuz">${portre(gorunumOf(state, "sen"), { ruh: ruhHali(state), zemin: "#2b3a44" })}</span><span class="kimlik-ad"><b>${kacir(state.player.name)}</b><small>${soz(`${state.player.age} yaşında`, `${state.player.age} years old`, `${state.player.age} lat`)}</small></span></${tag}>`;
-}
-
-const BEDEN = [["enerji", "energy", ["Enerji", "Energy", "Energia"]], ["stres", "stress", ["Stres", "Stress", "Stres"]], ["saglik", "health", ["Sağlık", "Health", "Zdrowie"]]];
-export function bedenHtml(state) {
-  return `<ul class="beden">${BEDEN.map(([cls, key, ad]) => { const v = state.health[key], bad = key === "stress" ? v >= 65 : v <= 35; return `<li class="${cls}${bad ? " kotu" : ""}"><span>${sec(ad)}</span><b data-olcu="${cls}">${v}</b><i style="--v:${v}%"></i></li>`; }).join("")}</ul>`;
 }
 
 /** The week as small circles: what is spent and what is left. */
@@ -58,27 +54,22 @@ export function ozetEtkiler(last, money, limit = 6) {
   return etkiHtml(list.filter((x) => x.deger), money, limit);
 }
 
-/** Things in the room that want attention this week. At most `limit` signs. */
-export function igneler(state, waiting, limit = 3) {
-  const out = [], open = firsat(state);
-  if ((state.finances.arrears || 0) > 0) out.push({ yer: "masa", git: "finance", simge: "uyari", ad: soz("Gecikmiş borç", "Overdue debt", "Zaległy dług"), acil: true });
-  if (waiting) out.push({ yer: "telefon", git: "inbox", simge: "mesaj", ad: soz(`${waiting} bekleyen iş`, `${waiting} waiting`, `Czeka: ${waiting}`) });
-  if (open) out.push({ yer: "kapi", git: open.git, simge: open.simge, ad: soz("Daha iyi iş var", "A better job", "Lepsza praca") });
-  if (state.career.pendingJob) out.push({ yer: "kapi", git: "career", simge: "is", ad: soz("Yeni iş yakında", "New job soon", "Wkrótce nowa praca") });
-  return out.slice(0, limit);
+/** The room stays free: whatever wants attention waits on the telephone, and only the telephone rings. */
+export function igneler(notes, simge = "cep") {
+  if (!notes.length) return [];
+  return [{ yer: "telefon", git: "telefon", simge, acil: notes.some((n) => n.acil), ad: notes.length === 1 || notes[0].acil ? notes[0].ad : soz(`${notes.length} bildirim`, `${notes.length} notifications`, `Powiadomienia: ${notes.length}`) }];
 }
 /** What a tap on the furniture opens. */
-export const ESYA_YERI = { takvim: ["calendar", ["Takvim", "Calendar", "Kalendarz"]], pencere: ["city", ["Şehir", "City", "Miasto"]], kapi: ["career", ["İşe git", "Go to work", "Do pracy"]], dolap: ["emlak", ["Eşyalar", "Belongings", "Rzeczy"]], carsi: ["market", ["Çarşı", "Market", "Zakupy"]], masa: ["finance", ["Hesaplar", "Bills", "Rachunki"]], calisma: ["education", ["Okul", "Studies", "Nauka"]], foto: ["relationships", ["Ailen", "Family", "Rodzina"]], telefon: ["inbox", ["Gelenler", "Messages", "Wiadomości"]] };
+export const ESYA_YERI = { takvim: ["calendar", ["Takvim", "Calendar", "Kalendarz"]], pencere: ["city", ["Şehir", "City", "Miasto"]], kapi: ["career", ["İşe git", "Go to work", "Do pracy"]], dolap: ["esya", ["Eşyalar", "Belongings", "Rzeczy"]], carsi: ["market", ["Çarşı", "Market", "Zakupy"]], masa: ["finance", ["Hesaplar", "Bills", "Rachunki"]], calisma: ["education", ["Okul", "Studies", "Nauka"]], foto: ["relationships", ["Ailen", "Family", "Rodzina"]], telefon: ["telefon", ["Telefon", "Phone", "Telefon"]] };
 
-export function evEkrani(state, { money, last = null, waiting = 0, rutin = [], ilk = false, bekleyen = "", yil = "" } = {}) {
+export function evEkrani(state, { money, last = null, notes = [], simge = "cep", rutin = [], ilk = false, yil = "" } = {}) {
   const list = oneriler(state, 3), left = kalanZaman(state), busy = Boolean(state.events.active);
   const hint = ilk && !last ? `<p class="ilk-ipucu">${soz("Bir iş seç. Bitince takvim yaprağını kopar, hafta geçsin.", "Pick something to do. Then tear off the leaf and the week goes by.", "Wybierz, co zrobisz. Potem oderwij kartkę, a tydzień minie.")}</p>` : "";
   const body = busy ? "" : list.length ? `<ul class="oneriler">${list.map((o) => oneriHtml(state, o, money)).join("")}</ul>` : `<p class="hafta-doldu">${left ? soz("Bu hafta için özel bir önerim yok. Bütün kararlara bakabilir ya da haftayı bitirebilirsin.", "No special advice this week. Look through all decisions or end the week.", "W tym tygodniu bez szczególnych rad. Przejrzyj decyzje albo zakończ tydzień.") : soz("Hepsi bu kadar. Yaprağı kopar, yeni hafta başlasın.", "That is all for this week. Tear off the leaf and start a new one.", "To wszystko. Oderwij kartkę i zacznij nowy tydzień.")}</p>`;
   const page = yil || `${zamanHtml(state)}${hint || gecenHaftaSeridi(last, money)}${body}
-      <div class="ev-alt"><button type="button" class="button" data-view="decisions">${soz("Tüm kararlar", "All decisions", "Wszystkie decyzje")}</button>${rutin.length && left ? `<button type="button" class="button" id="rutin-uygula">${ikon("tekrar")}<span>${soz("Haftayı tekrarla", "Repeat the week", "Powtórz tydzień")}</span></button>` : ""}<button type="button" class="button" id="ay-ilerle" ${busy ? "disabled" : ""}>${ikon("hizli")}<span>${soz("Bir ay ilerle", "Skip a month", "Miesiąc dalej")}</span></button></div>
-      ${bekleyen}`;
+      <div class="ev-alt"><button type="button" class="button" data-view="decisions">${soz("Tüm kararlar", "All decisions", "Wszystkie decyzje")}</button>${rutin.length && left ? `<button type="button" class="button" id="rutin-uygula">${ikon("tekrar")}<span>${soz("Haftayı tekrarla", "Repeat the week", "Powtórz tydzień")}</span></button>` : ""}<button type="button" class="button" id="ay-ilerle" ${busy ? "disabled" : ""}>${ikon("hizli")}<span>${soz("Bir ay ilerle", "Skip a month", "Miesiąc dalej")}</span></button></div>`;
   return `<div class="ev${yil ? " yil-acik" : ""}">
-    <section class="ev-sahne" aria-label="${soz("Evin", "Your home", "Twój dom")}"><div class="ev-oda" data-oda="ev"></div><div class="ev-igneler" data-igneler>${igneler(state, waiting).map((p) => `<button type="button" class="igne${p.acil ? " acil" : ""}" data-view="${p.git}" data-yer="${p.yer}">${ikon(p.simge)}<span>${p.ad}</span></button>`).join("")}</div>${bedenHtml(state)}</section>
+    <section class="ev-sahne" aria-label="${soz("Evin", "Your home", "Twój dom")}"><div class="ev-oda" data-oda="ev"></div><div class="ev-igneler" data-igneler>${igneler(notes, simge).map((p) => `<button type="button" class="igne${p.acil ? " acil" : ""}" data-view="${p.git}" data-yer="${p.yer}">${ikon(p.simge)}<span>${p.ad}</span></button>`).join("")}</div>${bilekHtml(state, last)}</section>
     <section class="ev-kagit" aria-label="${soz("Bu hafta", "This week", "Ten tydzień")}">${page}</section></div>`;
 }
 

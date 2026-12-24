@@ -499,7 +499,7 @@ herkes bunu konuşur.
 günler, kara para, rehinci ve tefeci, karaborsa) → D7d **örgüt ve insan** (unvan ve tören, girme ve ayrılma, adamın hayatı, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, arkadaşını yanına
 almak). Kaçış önce geldi: büyük işin son adımı odur.
 
-**D7a Araç ve kaçış: yapıldı, canlıda (24 Aralık 2026, PR #537).** Aşağıdaki "Kovalamaca" ile "Araç işleri" böyle çalışır; kodun notları HANDOFF.md "D7a" bölümündedir.
+**D7a Araç ve kaçış: yapıldı, canlıda (24 Aralık 2026, PR #539).** Aşağıdaki "Kovalamaca" ile "Araç işleri" böyle çalışır; kodun notları HANDOFF.md "D7a" bölümündedir.
 Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Kovalamaca gerçekten sürülür ve koşulur.** Ekip otosu yollardan gider, inen memur kaldırımdan koşar; ikisi de gördüğüne en kısa yoldan, görmediğinde son gördüğü yere gider, sonra çevreyi arar. Gazla
   kaçınca, yayaya çarpıp memurun önünden gidince ve buluşma basılınca başlar; büyük iş (D7b) aynı kapıdan girecek.

@@ -6,7 +6,7 @@ import { nitro } from "nitro/vite";
 // @ts-expect-error JS plugin alongside the TS vite config
 import { offlineSwPlugin } from "./scripts/offline-sw-plugin.mjs";
 // @ts-expect-error JS build helper alongside the TS config
-import { archivedGameSlugs, legacyGamesArchivePlugin } from "./scripts/legacy-games-b.mjs";
+import { legacyGamesArchivePlugin } from "./scripts/legacy-games-b.mjs";
 
 export default defineConfig(({ command, isPreview }) => ({
   server: {
@@ -28,7 +28,6 @@ export default defineConfig(({ command, isPreview }) => ({
     ...(command === "build" || isPreview
       ? [
           nitro({
-            publicAssets: [{ dir: "public", ignore: archivedGameSlugs.map((slug: string) => `public/games/${slug}/**`) }],
             // The site lives on Cloudflare Workers. `cloudflare-module` emits
             // `.output/` plus the wrangler config that `wrangler deploy` picks up.
             preset: process.env.NITRO_PRESET || "cloudflare-module",

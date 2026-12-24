@@ -37,22 +37,17 @@ const I = loadI18n();
 I.setLang("en");
 
 const LIVE = [
+  "social-engine",
   "cete-savaslari",
   "hanedan",
+  "hanedanian",
   "racon",
+  "fetret",
+  "addicted",
   "tc-sim",
-  "bukucu",
-  "labirent",
-  "peg-solitaire",
-  "satranc",
-  "amiral-batti",
-  "son-kasaba",
-  "veto-h",
-  "gett-oh",
+  "tc-sim-boardworld",
   "apartman",
-  "kayip-telefon",
-  "son-100-gun",
-  "tc-sim-devlet",
+  "son-kasaba",
   "ihtilal",
 ];
 
@@ -78,8 +73,8 @@ test("required EN keys missing = 0", () => {
   assert.equal(missing.length, 0, missing.join(", "));
 });
 
-test("catalog EN covers 17 catalog entries including İhtilâl", () => {
-  assert.equal(LIVE.length, 17);
+test("catalog EN covers every live game, the old Hanedan name and İhtilâl", () => {
+  assert.equal(LIVE.length, 12);
   for (const slug of LIVE) {
     assert.ok(I.CATALOG_EN[slug], slug);
     assert.ok(I.CATALOG_EN[slug].subtitle.length > 8, slug);
@@ -88,12 +83,7 @@ test("catalog EN covers 17 catalog entries including İhtilâl", () => {
 });
 
 test("Next Wave deep titles have EN phrases", () => {
-  const files = [
-    "public/games/next-wave/apartman-data.js",
-    "public/games/next-wave/son100-data.js",
-    "public/games/next-wave/kayip-data.js",
-    "public/games/next-wave/devlet-data.js",
-  ];
+  const files = ["public/games/next-wave/apartman-data.js"];
   const missing = [];
   for (const file of files) {
     const strings = grab(read(file), ["title", "name", "label", "goal", "intent"]);
@@ -107,16 +97,9 @@ test("Next Wave deep titles have EN phrases", () => {
   assert.equal(missing.length, 0, missing.slice(0, 12).join(" | "));
 });
 
-test("Hayat and DEVLET help describe current shells", () => {
-  assert.match(I.HELP_EN["tc-sim-devlet"], /Advance Month/);
-  assert.match(I.HELP_EN["tc-sim-devlet"], /reported/i);
-  assert.doesNotMatch(I.HELP_EN["tc-sim-devlet"], /in-game period selector/i);
-});
-
 test("Turkish canonical strings remain in source", () => {
   assert.match(read("src/components/portal/portal-home.tsx"), /Yakında/);
   assert.match(read("public/games/apartman/app.js"), /YÖNETİMİ DEVRAL/);
-  assert.match(read("public/games/tc-sim-devlet/app.js"), /DEVLETİ DEVRAL/);
   assert.match(read("public/games/next-wave/apartman-data.js"), /Asansör ses yapıyor/);
 });
 
@@ -126,14 +109,7 @@ test("language preference key is isolated from gameplay saves", () => {
 });
 
 test("Next Wave shells wrap data through loc and load deep-en", () => {
-  for (const file of [
-    "public/games/apartman/app.js",
-    "public/games/son-100-gun/app.js",
-    "public/games/kayip-telefon/app.js",
-    "public/games/tc-sim-devlet/app.js",
-  ]) {
-    assert.match(read(file), /\bloc\b/, file);
-  }
+  assert.match(read("public/games/apartman/app.js"), /\bloc\b/);
   for (const file of [
     "public/games/apartman/index.html",
     "public/games/tc-sim/index.html",
@@ -141,24 +117,6 @@ test("Next Wave shells wrap data through loc and load deep-en", () => {
   ]) {
     assert.match(read(file), /\/i18n\/deep-en\.js/, file);
     assert.match(read(file), /\/i18n\/deep-en-final\.js/, file);
-  }
-});
-
-test("DEVLET does not leak raw foreign/policy-debt keys", () => {
-  const src = read("public/games/tc-sim-devlet/app.js");
-  assert.match(src, /function ax\(/);
-  assert.doesNotMatch(src, /key\.replaceAll\("_", " "\)/);
-});
-
-test("Kayıp Telefon thread slang has EN phrases", () => {
-  for (const line of [
-    "nerdesin ya",
-    "müşteri 16:00ı bekliyo",
-    "annene söyleme",
-    "bu maili dışarı taşıma",
-  ]) {
-    const en = I.phrase(line);
-    assert.notEqual(en, line, line);
   }
 });
 

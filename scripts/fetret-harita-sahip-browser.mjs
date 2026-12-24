@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
+import { kipSec } from "./fetret-sekme-yardimci.mjs";
 import { createStaticGameServer } from "./static-game-server.mjs";
 
 // İl sayısı oyun verisinden okunur (harita genişledikçe değişir).
@@ -78,7 +79,7 @@ try {
     });
     await durul(sayfa);
     for (const kip of ["sadakat", "gelir", "kale", "arazi", "siyasi"]) {
-      await sayfa.locator(`[data-is="harita"] [data-mod="${kip}"]`).click();
+      await kipSec(sayfa, kip);
       await durul(sayfa);
     }
     // Her ilin ipucusu ve kartı hatasız üretilir (ilk yayındaki çöküş buradaydı).

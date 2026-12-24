@@ -197,7 +197,9 @@
       // on a phone the bottom belongs to buttons, so the street speaks from under the top bar
       where: () => (window.innerWidth <= 900 ? "top-right" : "bottom-right"),
       offset: () => {
-        if (window.innerWidth > 1280) return { right: 306 };
+        const phone = document.querySelector("#telefon:not([hidden])");
+        if (phone && window.innerWidth > 1340) return { right: phone.offsetWidth + 10 };
+        if (window.innerWidth > 1280) return { right: 318 };
         const bar = window.innerWidth <= 900 && document.querySelector("#app .top");
         return bar ? { top: Math.round(bar.getBoundingClientRect().bottom + 8), right: 10 } : null;
       },

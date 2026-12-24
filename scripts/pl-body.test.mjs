@@ -23,7 +23,7 @@ const slots = (s) =>
 
 test("every covered game loads the Polish body layer with its own dictionary", () => {
   // HANEDANIAN left the layer: it ships its own Polish text file.
-  assert.ok(games.length >= 16, "covered games");
+  assert.deepEqual([...games].sort(), ["apartman", "ihtilal", "racon", "son-kasaba", "tc-sim"], "covered games");
   for (const game of games) {
     const html = read(`public/games/${game}/index.html`);
     assert.match(
@@ -88,22 +88,15 @@ async function translator(game) {
 }
 
 test("runtime: whole strings, dot-separated parts and patterns", async () => {
-  const t = await translator("son-100-gun");
-  assert.equal(t("Who do you tell?"), "Komu powiesz?");
-  assert.equal(t("Day 12"), "Dzień 12");
-  assert.equal(t("Uncertain · 40%"), "Niepewne · 40%");
-  assert.equal(t("Nothing in this sentence was ever translated"), null);
-  const v = await translator("veto-h");
-  assert.equal(v("Normal Summon"), "Zwykłe przywołanie");
+  const { exact, patterns } = JSON.parse(read("public/i18n/pl/apartman.json"));
+  const a = await translator("apartman");
+  const [en, polish] = Object.entries(exact).find(([from, to]) => from !== to && !/[·{}]/.test(from) && !/[·{}]/.test(to));
+  assert.equal(a(en), polish, "whole string");
+  assert.equal(a(`${en} · 40%`), `${polish} · 40%`, "parts between dots");
+  assert.ok(patterns.length > 0);
+  assert.equal(a("Nothing in this sentence was ever translated"), null);
   const d = await translator("tc-sim");
   assert.equal(d("Last meaningful contact 3 weeks ago"), "Ostatni ważny kontakt 3 tyg. temu");
-});
-
-test("Esik renders its English copy for Polish readers", () => {
-  assert.match(
-    read("public/games/esik/app.js"),
-    /\["en", "pl"\]\.includes\(localStorage\.getItem\("tariklab\.language"\)\)/,
-  );
 });
 
 test("games marked pl: body in the coverage record load the body layer", () => {

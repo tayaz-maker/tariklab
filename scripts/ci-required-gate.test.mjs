@@ -90,7 +90,6 @@ test('build-core preserves all original commands and order with the Gold enduran
         ].map(sha => `git fetch --no-tags --depth=1 origin ${sha}\n`).join(''),
       },
       {run: 'npm test', if: "needs.changes.outputs.docs != 'true'"},
-      {name: 'Duel deterministic stress (500 per theme)', if: "needs.changes.outputs.duel == 'true'", 'timeout-minutes': 5, run: 'node scripts/duel-stress.mjs 500'},
       {run: 'npm run typecheck', if: "needs.changes.outputs.docs != 'true'"},
       {run: 'npm run lint', if: "needs.changes.outputs.docs != 'true'"},
       {run: 'npm run build', if: "needs.changes.outputs.docs != 'true'"},
@@ -109,17 +108,13 @@ function digest(value) {
 
 // Captured before the split: each hash covers the entire named step object,
 // including run text, if, env, timeout, action version and artifact paths.
-// VETO-H and GETT-OH are archived (production redirects their routes), so the
-// deployed duel-asset proof was retired from the scheduled suite.
+// The steps of the closed games (the two card games, DEVLET) left with their files on 2026-12-24.
 const originalBrowserSteps = [
   ['Install Chromium for responsive regression', '9bfc2290b4992f52fcdcdfe886c5290ae621e89580654a540ca01200839ff4d2'],
   ['Wave 1 save repairs in source and built games (TR/EN/PL, 390/1280)', '51dd717c06296d8edb52f9be567b3848ac4e4fc11a8ab1a3926db47440dfe35d'],
   ['Upload Wave 1 save repair evidence', '0bc72cf61e81bf9a63711f3b2f76741fe620c3ee1e6cfbc30957fb3af6854023'],
   ['Wave 1 decisions, state traces and paired evidence', 'b55df5f005cbaa7ed2ae773ee566a96eeb2faf27ff85c08515898c1c2ce0c11a'],
   ['Cete outcome moments (1440/390/320, motion, save and focus)', 'b07dfa73c06b948d0d3cc29a6a67a1811273907783814cf768e5a1b3778ef0cd'],
-  ['Duel archive, save and 2.5D responsive regression', '4a4cb68a1633221df7eb929840fff436ef72c3ca1e20302fab07131dcd4618fe'],
-  ['DEVLET map transition mobile regression', '3a2fede18341c7b0d1cb8be63bba2c75482601f27727821dc062a24cfe1d71fb'],
-  ['Upload duel evidence', '47ba3f41bae3baa11d98818ab3be923935eef5398db395d9ea3e0dec5f9ad098'],
   ['Responsive and interaction regression (TR/EN, 16 live routes)', '6cbf5b85752f7210af9640cec08f0db3eeff640f771cdbdb7d2c9c8527827e6a'],
   ['TC SIM historical starts (1440, 390, 320 px; save, reload and 2026)', '76af8095a153e6324c07879c4a1868c3a7d26020bf214318c34a36741a357fba'],
   ['Cete outcome production smoke (both hosts)', '4e10b3f1b0c1ced99e320518dc7c2bbe6cdd9df24bfac2e034f9cbd60856dcf4'],
@@ -132,7 +127,7 @@ const originalBrowserSteps = [
 
 test('browser-regression builds independently and preserves every original browser step', () => {
   const {steps, strategy, ...job} = workflow.jobs['browser-regression'];
-  assert.deepEqual(strategy, {"fail-fast": false, matrix: {suite: ["wave1-save", "wave1-outcome", "cete", "duel", "devlet", "responsive", "tc", "production"]}});
+  assert.deepEqual(strategy, {"fail-fast": false, matrix: {suite: ["wave1-save", "wave1-outcome", "cete", "responsive", "tc", "production"]}});
   assert.deepEqual(job, {needs: 'changes', 'runs-on': 'ubuntu-latest', 'timeout-minutes': 25});
   const browserNeeded = "needs.changes.outputs.browser == 'true' || github.ref == 'refs/heads/main'";
   assert.deepEqual(steps.slice(0, 4), [...bootstrap, {run: 'npm run build'}].map(step => step.uses === 'actions/checkout@v4' ? step : {...step, if: browserNeeded}));
@@ -258,7 +253,7 @@ test('a workflow-only change selects the full CI matrix through the routing CLI'
   assert.equal(child.status, 0, child.stderr);
   assert.deepEqual(Object.fromEntries(child.stdout.trim().split('\n').map(line => line.split('='))), {
     full: 'true', docs: 'false', routes: '', browser: 'true',
-    tc: 'true', devlet: 'true', duel: 'true', campaign: 'true', balance: 'true',
+    tc: 'true', campaign: 'true', balance: 'true',
   });
   assert.equal(readFileSync(output, 'utf8'), child.stdout);
 });

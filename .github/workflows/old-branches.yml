@@ -1,0 +1,30 @@
+name: Eski dalları sil
+# A button for the owner: Actions, this name on the left, "Run workflow". Nothing starts it by itself.
+# What it may delete is written in scripts/old-branches.mjs.
+"on":
+  workflow_dispatch:
+    inputs:
+      only_list:
+        description: Silme, yalnızca listele
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pull-requests: read
+concurrency:
+  group: old-branches
+  cancel-in-progress: false
+jobs:
+  tidy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/old-branches.mjs $LIST
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LIST: ${{ inputs.only_list && '--list' || '' }}

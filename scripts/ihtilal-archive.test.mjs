@@ -3,13 +3,13 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import vm from "node:vm";
+import { archivedPath } from "./legacy-game-inventory.mjs";
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("archive removes the live listings in all three resource languages, preserving both archived games", () => {
+test("archive removes the live listings in all three resource languages", () => {
   const credits = read("public/credits.html");
   assert.doesNotMatch(credits, /data-game="ihtilal"|href="\/oyna\/ihtilal"/);
-  assert.doesNotMatch(credits, /data-game="esik"|href="\/oyna\/esik"/);
   assert.match(credits, /data-live-count="10" data-soon-count="0"/);
   const sandbox = { localStorage: { getItem: () => "en" } };
   vm.runInNewContext(read("public/i18n/tlab-i18n.js"), sandbox);
@@ -17,7 +17,6 @@ test("archive removes the live listings in all three resource languages, preserv
     const items = sandbox.tlabI18n[key].sections[0].items;
     assert.equal(items.length, 10);
     assert.ok(items.every(item => !item.includes("/oyna/ihtilal")));
-    assert.ok(items.every(item => !item.includes("/oyna/esik")));
   }
 });
 
@@ -50,7 +49,11 @@ test("archive retains original game, card engine, shared assets, localizations a
   }
   assert.ok(manifest.retainedFiles.some(file => file.path === "public/games/ihtilal/engine.js"));
   assert.ok(manifest.retainedFiles.some(file => file.path === "public/games/ihtilal/solo.js"));
-  for (const { path, sha256 } of manifest.retainedFiles) {
+  // Kıyı Eşiği was closed on 2026-12-24; its seven files are in the archive branch now.
+  const closed = manifest.retainedFiles.filter(({ path }) => archivedPath(path.replace(/^public/, "")));
+  assert.equal(closed.length, 7);
+  assert.ok(closed.every(({ path }) => path.startsWith("public/games/esik/")));
+  for (const { path, sha256 } of manifest.retainedFiles.filter((file) => !closed.includes(file))) {
     const actual = createHash("sha256").update(readFileSync(new URL(`../${path}`, import.meta.url))).digest("hex");
     let expected = sha256;
     if (path.startsWith("public/games/racon/")) {

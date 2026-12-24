@@ -1,6 +1,6 @@
 import pathlib, os; KOK=pathlib.Path(__file__).resolve().parents[1]; os.chdir(KOK)
 from playwright.sync_api import sync_playwright
-from ortak import sec
+from ortak import sec, telefon
 url=(KOK/'dist'/'index.html').as_uri(); errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox'])
@@ -24,7 +24,7 @@ with sync_playwright() as p:
     pg.locator('#ov.on [data-buy=cikolata]').click(); pg.wait_for_timeout(300); pg.locator('#ov.on [data-buy=defter]').click(); pg.wait_for_timeout(300)
     pg.click('#ov.on [data-x=kapat]'); pg.wait_for_timeout(200)
     if pg.locator('#bina.on [data-x=kapat]').count(): pg.click('#bina.on [data-x=kapat]')
-    pg.click('#phonebtn'); pg.wait_for_timeout(300); pg.click('[data-ts=siparis]'); pg.wait_for_timeout(300); pg.screenshot(path='test/e5_siparis.png'); pg.click('#phonebtn')
+    telefon(pg, 'siparis'); pg.wait_for_timeout(300); pg.screenshot(path='test/e5_siparis.png'); pg.click('#phonebtn')
     pg.evaluate("WORLD.isinlan('sosyal')"); pg.wait_for_timeout(900); pg.keyboard.press('e'); pg.wait_for_timeout(500); pg.screenshot(path='test/e6_meyhane.png')
     if pg.locator('#bina.on [data-x=kapat]').count(): pg.click('#bina.on [data-x=kapat]')
     pg.evaluate("WORLD.isinlan('park')"); pg.wait_for_timeout(1500); pg.screenshot(path='test/e7_park.png')
