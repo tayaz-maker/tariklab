@@ -1252,7 +1252,7 @@ export function shopMinute(w: World, m: number): void {
     if (Object.keys(list).length && !(s.tab && m > s.tabDue)) order(w, list);
   }
   if (tod === 0) night(w, s, m, day);
-  if (tod === hm(9, 30) && dateOf(m).d === 1) bills(w, s, m);
+  if (tod === hm(9, 30) && dateOf(m).d === 1 && dayOf(s.ready) < day) bills(w, s, m);
   if (tod === hm(10) && dateOf(m).d === 5) wages(w, s, m);
   if (tod === hm(12) && s.tab && m > s.tabDue) {
     if (fromShop(w, s.tab)) {
@@ -1300,6 +1300,17 @@ function night(w: World, s: Shop, m: number, day: number): void {
   const t = s.today,
     open = s.last === day - 1;
   spoil(w, day);
+  // what is still owed on the bills goes out of the till as it comes in, and leaves two days' goods in it
+  if (s.owe > 0) {
+    const sum = r2(Math.min(s.owe, Math.max(0, s.till - Math.max(150, s.log.slice(-6).reduce((v, d) => v + d.cost, 0) / 3))));
+    s.till = r2(s.till - sum);
+    s.owe = r2(s.owe - sum);
+    if (s.owe < 0.01) {
+      s.owe = 0;
+      s.red = 0;
+      text(w, "saadet", "Bekleyen fatura kasadan kapandı. Dosyana \"öder\" yazdım; silmem.", { kind: "bilgi", read: true });
+    }
+  }
   if (open || t.n) s.log.push({ d: day - 1, sales: t.sales, cost: r2(t.cost + t.waste), n: t.n, lost: t.lost, sold: t.sold, miss: t.miss });
   while (s.log.length > 40) s.log.shift();
   // a name is made slowly, by what is told of an ordinary day
@@ -1353,11 +1364,16 @@ function hands(w: World, s: Shop, m: number, day: number): void {
     }
   }
 }
-/** The month's rent, light, books and premiums; and the state's share of what is left. */
+/** What falls due on the first: the rent, and light, books and premiums for as long as the shop has been there. The first
+ *  month's rent was paid with the key. */
+export function monthBill(w: World, s: Shop, m: number): number {
+  const days = Math.max(0, Math.min(30, Math.round((m - s.ready) / DAY)));
+  return r2((ownsRoom(w.player, s.at) || days < 28 ? 0 : roomOf(s.at).rent) + (kindOf(s.kind).power + BOOKS + BAGKUR) * (days < 28 ? days / 30 : 1));
+}
+/** The month's bill; and the state's share of what is left. */
 function bills(w: World, s: Shop, m: number): void {
   const p = w.player,
-    own = ownsRoom(p, s.at),
-    base = r2((own ? 0 : roomOf(s.at).rent) + kindOf(s.kind).power + BOOKS + BAGKUR),
+    base = monthBill(w, s, m),
     won = r2(s.month.sales - s.month.cost - s.month.out - base),
     tax = r2(Math.max(0, won * 0.15)),
     sum = r2(base + tax + s.owe);

@@ -1037,7 +1037,7 @@ export class Keeper extends Clerk {
     this.want = all[seed % all.length];
   }
   /** To the empty room with the money, by day. */
-  begin(): boolean {
+  settle(): boolean {
     const { w, p } = this,
       [kind, at] = this.want,
       cost = setUpCost(w, at, kind).reduce((v, [, n]) => v + n, 0);
@@ -1071,7 +1071,7 @@ export function esnaf(l: Keeper): void {
     l.bed = s && s.open[0] < hm(9) ? [hm(22), Math.max(hm(5), s.open[0] - 110)] : [hm(22, 45), hm(6, 30)];
     if (l.answer() || (s && l.soon(60) && l.p.energy >= 14 && !l.p.sleepUntil && !l.w.fight && !l.w.convo && l.report()) || l.needs()) continue;
     l.manage();
-    if (l.begin() || (s && l.report()) || l.draw() || l.wash()) continue;
+    if (l.settle() || (s && l.report()) || l.draw() || l.wash()) continue;
     if (s && l.soon(170)) l.tick();
     else l.honestHour();
   }
