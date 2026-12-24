@@ -3014,3 +3014,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the save version (11). An older save finds its meters at nought, its bills paid by the bank and, where there is a computer, a line without a promise.
 - **Proof:** `tests/bills.test.ts`, `scripts/social-engine/bills.mjs`, the worst lives with all of it at once, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-24 — SOCIAL ENGINE: the days of the year (package D6c)
+
+- **What:** the days that are not like the others, on the days the calendar has them: the last night of the year, the month of the long tables, two feasts, five national days, a May evening with wishes in a rose tree, a street fair in July, birthdays. Each brings a question with something to do on it, and something on the square: a table for forty, a stage of two pallets, stalls, a tree with bulbs, flags, lanterns, neighbours who come and sit. Whoever says they fast does, and their routine with them. In January one says what the year is for; on the last of December it is answered for.
+- **Where:** the square and the road; the notebook, page "Hedefler" ("Bu yıl"); the agenda; a new line in the list of what one may ask not to hear about; a new paragraph on the help page.
+- **Also:** offices and schools are shut on public holidays; whoever stands at an oven on one is paid for it twice.
+- **Unchanged:** the look on every other day, the save version (11). An older save opens its book of the year on the first morning.
+- **Limits kept:** every house's own feast is told with the same respect, and no answer to any of them is punished.
+- **Proof:** `tests/days.test.ts`, `scripts/social-engine/days.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
