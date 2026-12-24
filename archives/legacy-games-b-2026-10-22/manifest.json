@@ -7854,15 +7854,15 @@
     },
     {
       "path": "public/games/son-kasaba/app.js",
-      "sha256": "bc29e0c4c77ec4d8103ca54e2dbe23c81dabda78edff278c14786e2892822a5b"
+      "sha256": "de6ec2efa194ed5a015ff90e76b797bed746d111e489cd4b6a8f96769da5faaa"
     },
     {
       "path": "public/games/son-kasaba/content.js",
-      "sha256": "23efe199b8d7aa25f7901a2c6bba1afa5f183bc7587962a1da5297a5fe693b79"
+      "sha256": "7230d9af226f91c5cb1129989885ef04720a12dc350a6fc4be917be41e154de5"
     },
     {
       "path": "public/games/son-kasaba/data.js",
-      "sha256": "5f603908b2246ee23144fb046743ead77a2a91b76932a83fc9dadbf4899467ae"
+      "sha256": "e7137b54ac7799e0edafc51bdfc18775d3c4148927e8b3ff847aea3dff8f3ad6"
     },
     {
       "path": "public/games/son-kasaba/favicon.svg",
@@ -7870,7 +7870,7 @@
     },
     {
       "path": "public/games/son-kasaba/help.js",
-      "sha256": "3b9521041b7e5d0cdce602a06b873b9b9ba13e57b69b400ac9d39e2d69c17bce"
+      "sha256": "7827eaede2eeccb4d7c6db25f10caa21222b682c09bd1be91cdd4a95238928e6"
     },
     {
       "path": "public/games/son-kasaba/index.html",
@@ -7878,15 +7878,15 @@
     },
     {
       "path": "public/games/son-kasaba/presentation.js",
-      "sha256": "0631fd837aff75260c53189db7a02b2ffa8441148b3ed830b9dbd4dd3df202b5"
+      "sha256": "c95aaa0e1ca3942b01cb45f0adf973a6bbe5dd094688ed21115c79975428d1c0"
     },
     {
       "path": "public/games/son-kasaba/sim.js",
-      "sha256": "b11c07894b8cd7bb5273c0ec3ecacdbd5faca6fb6b2f4cd151a9095964fb110f"
+      "sha256": "1af26ef9c7a2804d753a6ead55cacc69f42813d5f7b4ebc8b8a39a059b0c4869"
     },
     {
       "path": "public/games/son-kasaba/style.css",
-      "sha256": "009eee299a34f573b6dbbb4e9de55b88b1c0ad9ebca9e844ee636e5e46783ffb"
+      "sha256": "6a0401d5e64e7e21362255fcbedb73a8a1d4df586c5e91fbf8bfe16ed6ac77f4"
     },
     {
       "path": "public/games/tc-sim/assets/map/quarter-edge.prompt.txt",
