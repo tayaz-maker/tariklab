@@ -266,6 +266,11 @@ html:not([lang="tr"]) .home[lang="tr"] {
   width: min(100%, 64rem);
   padding: 0 max(5vw, 16px) clamp(18px, 3.4svh, 40px);
   text-align: center;
+  /* a press beside the words belongs to the door behind them */
+  pointer-events: none;
+}
+.hall-words :is(a, button) {
+  pointer-events: auto;
 }
 .hall-words h1 {
   font-size: clamp(2.9rem, 13.4vw, 7rem);
