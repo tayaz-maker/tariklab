@@ -25,7 +25,8 @@ export async function slowChecks(browser, base, out) {
       await gate;
       return (k < lose ? r.abort() : r.continue()).catch(() => undefined);
     });
-    await page.goto(base);
+    // WebKit and Firefox call a page loaded only when what it asked for later has come as well; a hand does not wait for that
+    await page.goto(base, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => !document.querySelector("#new").disabled, null, { timeout: 30000 });
     return { ctx, page, errs, go, held: () => held };
   };
