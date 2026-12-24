@@ -288,12 +288,12 @@ export const CATALOG_EN: Record<string, { title: string; subtitle: string }> = {
   "cete-savaslari": { title: "Çete Savaşları", subtitle: "Racon, district, cash in TL." },
   hanedanian: {
     title: "HANEDANIAN",
-    subtitle: "From one settlement to a great dynasty. Read the map, build your future.",
+    subtitle: "One family, a hundred years, forty-two provinces. Raise them, marry them off, send them to war; win the Kurultai.",
   },
   racon: { title: "Racon Manager", subtitle: "Men die. The name remains." },
   fetret: {
     title: "FETRET 1402-1413",
-    subtitle: "After Ankara the throne stands empty. Four princes, eleven years; one remains. Game in Turkish.",
+    subtitle: "After Ankara the throne stands empty. Four princes, eleven years; one remains.",
   },
   addicted: { title: "ADDICTED", subtitle: "18+ · Thirty days, one addiction. Resist, or keep the mask on? Nobody will know, until they do. Game in Turkish." },
   "tc-sim": { title: "TC SIM", subtitle: "Classic TC SIM: one life that starts at 18 in Istanbul. Weekly choices, years of fallout." },
@@ -341,9 +341,9 @@ CATALOG_EN.hanedan = CATALOG_EN.hanedanian;
 export const CATALOG_PL: Record<string, { title: string; subtitle: string }> = {
   "social-engine": { title: "SOCIAL ENGINE", subtitle: "Wybierz pracę, przyjaciół i przyszłość w dzielnicy DARAMCIK. Gra po turecku." },
   "cete-savaslari": { title: "Çete Savaşları", subtitle: "Racon, dzielnica, gotówka w TL." },
-  hanedanian: { title: "HANEDANIAN", subtitle: "Od jednej osady do wielkiej dynastii. Czytaj mapę, buduj przyszłość." },
+  hanedanian: { title: "HANEDANIAN", subtitle: "Jedna rodzina, sto lat, czterdzieści dwie prowincje. Wychowuj dzieci, żeń je, wysyłaj na wyprawy; zdobądź większość na kurułtaju." },
   racon: { title: "Racon Manager", subtitle: "Ludzie umierają. Imię zostaje." },
-  fetret: { title: "FETRET 1402-1413", subtitle: "Po Ankarze tron stoi pusty. Czterech książąt, jedenaście lat; zostaje jeden. Gra po turecku." },
+  fetret: { title: "FETRET 1402-1413", subtitle: "Po Ankarze tron stoi pusty. Czterech książąt, jedenaście lat; zostaje jeden." },
   addicted: { title: "ADDICTED", subtitle: "18+ · Trzydzieści dni, jedno uzależnienie. Opierać się czy nosić maskę? Nikt się nie dowie, dopóki się nie dowie. Gra po turecku." },
   "tc-sim": { title: "TC SIM", subtitle: "Klasyczny TC SIM: jedno życie od 18. roku życia w Stambule. Tygodniowe wybory, lata konsekwencji." },
   "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Trzy miasta, 31 prawdziwych dzielnic. Znajdź pracę, wynajmij dom, poznaj ludzi; buduj życie godzina po godzinie." },

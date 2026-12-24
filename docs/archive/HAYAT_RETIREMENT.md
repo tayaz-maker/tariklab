@@ -10,14 +10,11 @@
 Hayat, TC SIM ile aynı türde ama ondan küçük bir yaşam simülasyonuydu.
 Katalogda iki yaşam simülasyonu tutmak yerine, Hayat'ın gerçekten ayrı
 duran değeri TC SIM'e taşındı ve Hayat kapatıldı. Taşınan ve bilinçli
-olarak taşınmayan her kalemin dökümü:
-
-→ [`docs/tc-sim/HAYAT_VALUE_MIGRATION.md`](../tc-sim/HAYAT_VALUE_MIGRATION.md)
+olarak taşınmayan kalemlerin dökümü git geçmişinde: `docs/tc-sim/HAYAT_VALUE_MIGRATION.md`.
 
 Bu bir hata/kalite kararı değil, ürün konsolidasyonudur.
 
-Emeklilik öncesi ürün/tasarım dokümanları arşivde korunuyor:
-[`docs/archive/hayat/`](hayat/00_PRODUCT_IDENTITY.md).
+Emeklilik öncesi ürün ve tasarım belgeleri de orada: `docs/archive/hayat/`.
 
 ## Kaldırılan shipping dosyaları
 

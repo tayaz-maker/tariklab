@@ -1,12 +1,3 @@
-# Preserve byte-exact imported terminal evidence, including ANSI layout spaces.
-# This affects only whitespace formatting checks on these six raw log files;
-# source, workflow, assertions and all security/test gates retain their checks.
-docs/tc-sim-boardworld/recovery/concurrent-save/build.log -whitespace
-docs/tc-sim-boardworld/recovery/concurrent-save/revision2/build.log -whitespace
-docs/tc-sim-boardworld/recovery/concurrent-save/revision2/typecheck.log -whitespace
-docs/tc-sim-boardworld/recovery/concurrent-save/revision3/build.log -whitespace
-docs/tc-sim-boardworld/recovery/concurrent-save/revision3/typecheck.log -whitespace
-docs/tc-sim-boardworld/recovery/concurrent-save/typecheck.log -whitespace
 # The vendored three.js subset is byte-exact build output (GLSL shader strings keep
 # their upstream spacing); scripts/three-vendor.test.mjs verifies it against a fresh
 # build, so only the whitespace formatting check is skipped for this one file.

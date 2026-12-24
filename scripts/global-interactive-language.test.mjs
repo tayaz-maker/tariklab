@@ -1,18 +1,22 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { GAMES } from "../src/lib/games.ts";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("interactive-language coverage retains all 20 public games including the archive", async () => {
+test("interactive-language coverage names every public game, the archive included", async () => {
   const report = JSON.parse(await read("docs/INTERACTIVE_LANGUAGE_I18N_COVERAGE.json"));
-  assert.equal(report.games.length, 20);
+  assert.deepEqual(report.games.map((game) => game.id).sort(), GAMES.map((game) => game.slug).sort());
   assert.equal(report.games.find(game => game.id === "ihtilal").status, "archived");
-  assert.equal(new Set(report.games.map((game) => game.id)).size, 20);
   assert.ok(report.games.every((game) => game.tr === "complete"));
-  assert.ok(report.games.filter(game => !["tc-sim-boardworld", "social-engine"].includes(game.id)).every(game => game.en === "complete"));
-  assert.equal(report.games.find(game => game.id === "tc-sim-boardworld").en, "turkish-only");
-  assert.equal(report.games.find(game => game.id === "social-engine").en, "turkish-only");
+  const turkish = ["addicted", "social-engine"];
+  for (const game of report.games) assert.equal(game.en, turkish.includes(game.id) ? "turkish-only" : "complete", game.id);
+  // What the record says about a game is what its card says, in both languages.
+  const i18n = await read("src/lib/i18n.ts");
+  const cards = [...i18n.matchAll(/^\s+"?([a-z0-9-]+)"?: \{\s*title: "[^"]*",\s*subtitle:\s*"([^"]*)"/gm)];
+  assert.ok(cards.length >= 40);
+  for (const [, id, subtitle] of cards) assert.equal(/Game in Turkish|Gra po turecku/.test(subtitle), turkish.includes(id), id);
   assert.equal(report.surfaces.portal, "complete");
   assert.equal(report.surfaces.resources, "complete");
 });

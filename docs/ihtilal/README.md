@@ -71,5 +71,3 @@ the same checksum envelope as manual slots. The new `briefing.js` presentation
 adapter belongs in the offline app-shell cache. No network or new dependency
 is required by the core or the first-run UI.
 
-Audit, all twelve diagnostic answers, the frozen loop, limits and verification
-scope: [FINAL_UPGRADE_AUDIT.md](./FINAL_UPGRADE_AUDIT.md).

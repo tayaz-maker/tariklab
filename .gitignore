@@ -1,15 +1,16 @@
 node_modules/
 dist/
 .output/
-.vercel/
+.nitro/
 .wrangler/
+.vercel/
 .tanstack/
 *.log
-.project_id
-.github_repo
 .env
 .env.*
 !.env.example
+__pycache__/
+/.blend/
 
 # Duel art source packs unpack into ordinary static WebP files before dev/test/build.
 /public/games/veto-h/assets/cards/
@@ -17,13 +18,8 @@ dist/
 /public/games/veto-h/assets/atmosphere.webp
 /public/games/gett-oh/assets/atmosphere.webp
 
-# Card-art gate reports and QA galleries are regenerated from a pack, never committed.
-/artifacts/card-art-gate/
-/artifacts/card-art-gallery/
-
-# Historical QA captures and temporary image-generation outputs are not source.
+# What tools and browser checks leave behind.
+/artifacts/
+/outputs/
 /screenshots/
-/artifacts/imagine_images/
-
-# Python leaves these beside every script it runs.
-__pycache__/
+/work/

@@ -6,10 +6,8 @@ the 54 votes of the Kurultai and hold them for three years. It plays in
 Turkish, English and Polish.
 
 The rules, numbers, files, save names and tests are in
-[docs/hanedanian/OYUN.md](../hanedanian/OYUN.md) (in Turkish). This path is
-kept so that existing links continue to work. Until December 2026 it described
-the first edition, a settlement and queue strategy; that text is in the git
-history, and the dated documents in `docs/hanedanian/` belong to that edition.
+[OYUN.md](OYUN.md) (in Turkish). Until December 2026 there was a first edition,
+a settlement and queue strategy; its papers are in the git history.
 
 ## Routes and older saves
 
