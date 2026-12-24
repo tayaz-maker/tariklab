@@ -12,6 +12,7 @@ import { STUFF, armed, bodyLine, bust, carriesIllegal, drunkWord, consume, withd
 import { ROULETTE, blackjack, gambleMinute, handValue, poker, pokerRank, racesOf, roulette } from "../sim/gamble.ts";
 import { NIGHTS, backDoorOpen, dealerIn, nightAct, nightView, tekelOpen } from "../sim/night.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
+import { evict, sign } from "../sim/estate.ts";
 import { RENTALS, RING, SALES, SINGLES, TRADES, lifeAct, lifeMinute, lifeView, loveAct, loveOptions, strayed, valueOf } from "../sim/life.ts";
 import { START_MIN } from "../core/time.ts";
 import { PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
@@ -1044,15 +1045,28 @@ test("a home is rented, bought on a mortgage, let, sold, and lost when the insta
   assert.equal(p.home.rent, 0);
   assert.match(lifeAct(w, "emlak", "sat:daire1", 0), /taşın/);
   lifeAct(w, "emlak", "al:dk-cinar", 0);
-  assert.match(lifeAct(w, "emlak", "kirala:dk-cinar", 0), /Kiracı bulundu/);
   assert.ok(netWorth(w) > 1300000 && netWorth(w) < 1500000, "buying turns money into bricks, less the fees");
 
+  // the shop goes on the board, somebody comes to look, and the key is handed over against a month and a deposit
+  assert.match(lifeAct(w, "emlak", "kirala:dk-cinar", 0), /ilanı cama astı/);
+  const shop = p.props.find((x) => x.id === "dk-cinar")!;
+  for (let d = 0; d < 21 && !shop.offers?.length; d++) stepMany(w, DAY * TPM);
+  assert.ok(shop.offers?.length, "within three weeks somebody wants it");
+  assert.ok(!shop.tenant, "nobody moves in by himself");
+  bank = f.bank;
+  assert.match(sign(w, "dk-cinar", shop.offers![0]), /anahtarı aldı/);
+  assert.equal(f.bank, r2(bank + shop.tenant!.rent * 1.5), "a month, a deposit, less half a month for the agent");
+  assert.match(lifeAct(w, "emlak", "kirala:dk-cinar", 0), /var\. Kiracıyla/, "it is let once");
+  shop.tenant!.since -= 30 * DAY; // the month that was paid with the key is over
+  Object.assign(shop.tenant!, { id: "sukru", mood: 100 }); // the one who has never been late
+
   // the first of the month: no rent owed by an owner, rent received from the tenant, the instalment taken
-  const before = f.bank,
+  const paid = f.mortgage!.paid,
+    before = f.bank,
     due = f.mortgage!.nextDue;
   stepMany(w, (due - minuteOf(w) + 2) * TPM);
   assert.equal(p.rent.owed, 0);
-  assert.equal(f.mortgage!.paid, 1);
+  assert.equal(f.mortgage!.paid, paid + 1);
   assert.ok(f.bank > before - f.mortgage!.instalment, "the shop's rent came in");
 
   // land sells at its value less fees
@@ -1063,7 +1077,9 @@ test("a home is rented, bought on a mortgage, let, sold, and lost when the insta
   assert.equal(f.bank, r2(bank + r2(land * 0.96)));
 
   // the account runs dry: three missed instalments and the bank sells the flat
-  lifeAct(w, "emlak", "kirala:dk-cinar", 0);
+  assert.match(evict(w, "dk-cinar", "para"), /Bir hafta içinde/);
+  stepMany(w, 9 * DAY * TPM);
+  assert.ok(!shop.tenant, "the shop is empty again");
   f.bank = 0;
   p.money = 0;
   stepMany(w, 95 * DAY * TPM);

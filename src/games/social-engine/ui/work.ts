@@ -46,7 +46,7 @@ export function workPress(w: World, code: string): boolean {
 
 // ---- on the telephone ------------------------------------------------------------------------------------------------------------------
 type Act = (id: string, label: string, off?: string, cls?: string) => string;
-export const workTabs = (w: World, on: string): string => `<div class="ph-tabs">${[["gunluk", "Günlük"], ["kadro", "Kadrolu"], ["isim", "İşim"]].map(([id, label]) => `<button data-ph="kapi:${id}" class="${on === id ? "on" : ""}">${label}${id === "kadro" && !w.player.career.job ? ` · ${vacancies(w).length}` : ""}</button>`).join("")}</div>`;
+export const workTabs = (w: World, on: string): string => `<div class="ph-tabs">${[["gunluk", "Günlük"], ["kadro", "Kadrolu"], ["isim", "İşim"], ["evden", "Evden"]].map(([id, label]) => `<button data-ph="kapi:${id}" class="${on === id ? "on" : ""}">${label}${id === "kadro" && !w.player.career.job ? ` ${vacancies(w).length}` : ""}</button>`).join("")}</div>`;
 const card = (w: World, post: Post, act: Act): string => {
   const why = lacks(w, post),
     rung = entryRung(w, post);

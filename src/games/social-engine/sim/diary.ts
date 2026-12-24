@@ -19,9 +19,9 @@ const count = (n: number): string => NUM[n] ?? String(n);
 const join = (l: string[]): string => (l.length < 3 ? l.join(" ve ") : `${l.slice(0, -1).join(", ")} ve ${l[l.length - 1]}`);
 const cap = (s: string): string => s.charAt(0).toLocaleUpperCase("tr") + s.slice(1);
 /** Where the money came from, as part of a sentence: "çoğu emanetten". */
-const FROM: Record<string, string> = { emanet: "emanetten", paket: "paketten", vardiya: "vardiyadan", maaş: "maaştan", dükkân: "dükkândan", balık: "balıktan", pazar: "pazar tezgâhından", "kar küreme": "kar küremekten", tavla: "tavladan", gelen: "kendiliğinden gelenden", misafir: "misafirden" };
+const FROM: Record<string, string> = { emanet: "emanetten", paket: "paketten", vardiya: "vardiyadan", maaş: "maaştan", dükkân: "dükkândan", balık: "balıktan", pazar: "pazar tezgâhından", "kar küreme": "kar küremekten", tavla: "tavladan", gelen: "kendiliğinden gelenden", misafir: "misafirden", "kira geliri": "kiracıdan", "evden iş": "evde yaptığın işten" };
 /** And where it went: "₺96'sı yemeğe". */
-const TO: Record<string, string> = { yemek: "yemeğe", dükkân: "dükkâna", kira: "kiraya", kahve: "kıraathaneye", tavla: "tavlaya", spor: "halı sahaya", telefon: "telefona", kömür: "kömüre", gaz: "gaza", sağlık: "ilaca", ikram: "çay ısmarlamaya", sıcak: "sıcak bir şeylere", giden: "faturalara ve borçlara" };
+const TO: Record<string, string> = { yemek: "yemeğe", dükkân: "dükkâna", kira: "kiraya", kahve: "kıraathaneye", tavla: "tavlaya", spor: "halı sahaya", telefon: "telefona", kömür: "kömüre", gaz: "gaza", sağlık: "ilaca", ikram: "çay ısmarlamaya", sıcak: "sıcak bir şeylere", ev: "mülke", tadilat: "tadilata", tamir: "tamire", temizlik: "temizliğe", noter: "notere", mahkeme: "mahkemeye", depozito: "depozito iadesine", giden: "faturalara ve borçlara" };
 
 /** "Bir gün", "üç gün", "bir hafta", "bir ay". */
 export function span(from: number, to: number): string {

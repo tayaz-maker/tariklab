@@ -14,6 +14,7 @@ import { tell } from "../sim/diary.ts";
 import { agenda, callOff, cannot, clash, laterTimes, promise, putOff, slots, stoodUp, wordOf } from "../sim/agenda.ts";
 import { answer, text } from "../sim/phone.ts";
 import { decodeSave } from "../sim/save.ts";
+import { unpackAll } from "../sim/house.ts";
 import { KINDS, watchOver } from "./watcher.ts";
 
 /** The world without the routine's own notes, which are the one thing a hand at the wheel does not leave behind. */
@@ -97,12 +98,23 @@ test("the way found is a way, and no way is shorter", () => {
 });
 
 test("a week lived by the routine can be lived again by hand, press for press, and comes out the same", () => {
-  for (const [seed, sport] of [[5, "kosu"], [12, "yok"]] as const) {
+  // the third works at home as well: a computer on the table, two things promised, and a flat with somebody in it
+  const athome = (w: World): World => {
+    const p = w.player,
+      m = minuteOf(w);
+    p.house.box.push("bilgisayar");
+    unpackAll(w);
+    Object.assign(p.free, { on: ["tasarim"], next: 9, list: [{ id: 1, craft: "tasarim", who: "nuri", what: 0, pay: 95, need: 120, done: 0, due: m + 4 * DAY, st: 1, polish: 0, back: 0 }, { id: 2, craft: "tasarim", who: "songul", what: 1, pay: 60, need: 60, done: 0, due: m + 6 * DAY, st: 1, polish: 0, back: 0 }] });
+    p.props.push({ id: "daire1", kind: "daire", label: "Martı Apartmanı · 1+1", base: 285000, paid: 280000, let: true, cond: 70, tenant: { id: "serkan", rent: 1100, since: m - 90 * DAY, dep: 1100, mood: 60, owed: 0, f: { an: m + 2 * DAY } } });
+    return w;
+  };
+  for (const [seed, sport, more] of [[5, "kosu", null], [12, "yok", null], [17, "yok", athome]] as const) {
     const a = friends(createWorld(seed, "Ada")),
       b = friends(createWorld(seed, "Ada")),
       // what was pressed in each tick, and which way the stick was held after it
       hands: { doors: [string, unknown[]][]; mx: number; my: number; run: boolean }[] = [];
     Object.assign(a.player.routine, { sport: { k: sport, days: 127 } });
+    if (more) for (const w of [a, b]) more(w);
     let doors: [string, unknown[]][] = [];
     watch.door = (_w, k, args) => void doors.push([k, structuredClone(args)]);
     handOver(a, true);
@@ -132,6 +144,8 @@ test("a week lived by the routine can be lived again by hand, press for press, a
     Object.assign(b.player, { mx: a.player.mx, my: a.player.my, run: a.player.run }); // the stick as it was last left
     assert.equal(plain(b), plain(a), `seed ${seed}: the same street, the same purse, the same friends`);
     assert.ok(hands.reduce((s, h) => s + h.doors.length, 0) > 150, "and plenty was done in it");
+    const used = new Set(hands.flatMap((h) => h.doors.map(([k]) => k)));
+    if (more) assert.ok(used.has("sitDown") && used.has("handIn") && used.has("momentAct"), `sat down to, handed over, and the tenant answered (${[...used].join(", ")})`);
   }
 });
 

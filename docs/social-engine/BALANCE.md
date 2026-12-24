@@ -89,6 +89,20 @@ Aynı botlar, 24'er hayat. Uzun yaşayınca sıralama oturur.
   dükkâna beş gün sonra bir aylık fatura çıkması; ödenemeyen faturanın kasada para birikse bile beklemesi; biriken kasanın yarısının bir gecede çalınması; paradan fazla sipariş
   verilip kamyonun geri dönmesi. Dördü de düzeldi, dört zayıf dükkânın işi biraz arttı. Artık iki yılın sonunda yedi dükkânın yedisi de dürüst işin en az 0,8 katındadır.
 
+## Mülk ve evden iş (D4b)
+
+Beş hayat, her birinde yedi ayrı yer (bodrumdan 3+1'e, dükkân ve ofis), bir yıl dakika dakika. Bakan sahip arızayı hemen ustaya söyler ve kiracısını seçer; bakmayan ilk gelene verir,
+hiçbir şey yaptırmaz.
+
+| Sahip | Net kira (yılda, değerin yüzdesi) | Yıl sonunda yerin hâli (sokağın fiyatına göre) | Kaçan kiracı (35 yerde) |
+|---|---:|---:|---:|
+| Bakan | %4,6–4,7 | %99 | 0 |
+| Bakmayan | %4,2–4,7 | %90–96 | 16 |
+
+- Kira yılda değerin yüzde beşi kadardır; bankadaki vadeli hesap yüzde on bir getirir. Mülkün kazancı fiyatının artmasındadır (bu bir yılda yüzde 10–15), o da satılana kadar kâğıt üstündedir.
+- Alıp baştan aşağı yeniletip hemen satmak her yerde zarardır.
+- **Evden iş** (sekiz hayat, dört ay, düzen kendi yaşar; ortanca para): evde iş yapmayan ₺5.909; bilgisayar ₺7.708 (aletin fiyatı ₺1.450, işi düzensizdir), dikiş makinesi ₺8.397 (₺620), masada ders ve günlük yazı ₺11.066 (₺420). Hepsi gündüz işinin üstüne gelir. Aletini masa iki haftada, dikiş makinesi bir ayda, bilgisayar üç ayda çıkarır.
+
 ## Askerlik
 
 Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):
