@@ -437,7 +437,7 @@ export async function createOda({ host, three, still = false, quality = "auto", 
   const ilkKare = new Promise((done) => { ilk = done; });
   async function hazirla() {
     if (!room || box.w < 4) return;
-    if (hazir) { dryRun(renderer, paint); shadowsDirty = true; if (!isWaiting(renderer)) return; }
+    if (hazir) { dryRun(renderer, paint, scene); shadowsDirty = true; if (!isWaiting(renderer)) return; }
     const no = ++hazirlik; hazir = false;
     if (!(await prepare(renderer, paint, { root: scene, cancelled: () => dead || no !== hazirlik }))) return;
     hazir = shadowsDirty = true; frames = Math.min(frames, -4); awake = performance.now(); ilk(); wake();

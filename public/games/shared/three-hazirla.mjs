@@ -14,8 +14,36 @@ const rest = (ms = 0) => new Promise((done) => setTimeout(done, ms));
 /** Work between two pauses; well below one frame. */
 const SLICE_MS = 5;
 
-/** Runs `draw` without drawing. What is on the screen stays there. */
-export function dryRun(renderer, draw) {
+/**
+ * Shows what is hidden or out of sight while `work` runs, so that it is ready before it appears. Lights stay as they
+ * are: how many there are is part of every shader.
+ */
+function withEverything(root, work) {
+  const before = [];
+  const set = (object, key, value) => {
+    if (object[key] === value) return;
+    before.push([object, key, object[key]]);
+    object[key] = value;
+  };
+  const walk = (object, seen) => {
+    const on = seen && object.visible;
+    if (object.isLight) set(object, "visible", on);
+    else {
+      set(object, "visible", true);
+      set(object, "frustumCulled", false);
+    }
+    for (const child of object.children) walk(child, on);
+  };
+  walk(root, true);
+  try {
+    work();
+  } finally {
+    for (const [object, key, value] of before.reverse()) object[key] = value;
+  }
+}
+
+/** Runs `draw` without drawing. What is on the screen stays there. `root`: the scene, to look behind the curtain too. */
+export function dryRun(renderer, draw, root = null) {
   const gl = renderer.getContext();
   const { programs } = renderer.info;
   const { renderBufferDirect } = renderer;
@@ -43,7 +71,8 @@ export function dryRun(renderer, draw) {
   };
   gl.clear = () => {};
   try {
-    draw();
+    if (root) withEverything(root, draw);
+    else draw();
   } finally {
     delete gl.clear;
     delete programs.push;
@@ -70,13 +99,13 @@ function texturesOf(root) {
 }
 
 /**
- * Resolves when `draw` can run without a wait; false when `cancelled` said so. `root` is the scene whose textures are
- * uploaded beforehand. A browser that cannot compile in the background, or takes longer than `patience`, draws as it
+ * Resolves when `draw` can run without a wait; false when `cancelled` said so. `root` is the scene: what is hidden in
+ * it is prepared as well, and its textures are uploaded beforehand. A browser that cannot compile in the background, or takes longer than `patience`, draws as it
  * always did.
  */
 export async function prepare(renderer, draw, { root = null, patience = 12000, cancelled = () => false } = {}) {
   const known = new Set(renderer.info.programs);
-  dryRun(renderer, draw);
+  dryRun(renderer, draw, root);
   const start = performance.now();
   while (isWaiting(renderer) && performance.now() - start < patience) {
     await rest(16);
