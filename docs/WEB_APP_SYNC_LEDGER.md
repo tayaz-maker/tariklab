@@ -3047,7 +3047,6 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Where:** the bar has five rooms and the telephone instead of seven rooms: Tezgâh and Emlak are apps now, and so are the casino, the track, relationships, the crew, the wedding and the ledger. The dealer's corner moved to Sokak. Save slots and languages stand in Detay at every width. The watch lies beside the clock of the game.
 - **Unchanged:** rules, prices, texts of the cards, saves (version and keys). The watch reads the player and writes nothing. Old links `?sekme=tezgah` and `?sekme=emlak` open the telephone.
 - **Proof:** `scripts/cete-look.test.mjs`, `src/game/saat-olcum.test.ts`, `scripts/cete-telefon-browser.mjs`; the older browser checks follow the new bar.
-||||||| 51324f47
 
 ## 2026-12-24 — Apartman: a real 2D map, a phone, and the figures of 2026
 
@@ -3057,7 +3056,6 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **What (figures):** dues, repairs, contracts, seasonal costs, rent cap, deposit rate and small prices are those of autumn 2026, with sources in `docs/apartman/README.md`. The amount a neighbour owes and the dues on the bank page are the same sum now.
 - **Unchanged:** the 3D estate, how a vote is counted, the save keys. The save has one more field (`apt.tel`); older saves get it on reading and keep everything else.
 - **Proof:** `scripts/apartman-telefon.test.mjs`, `scripts/apartman-plan2d.test.mjs`, `scripts/apartman-map3d.test.mjs`, `scripts/apartman-yonetim.test.mjs`, `scripts/apartman-plan-browser.mjs` (seven frames, three languages, processor slowed down six times), `scripts/apartman-telefon-browser.mjs` (five sizes, three languages, every app), `scripts/wave1-decision-browser.mjs`. `scripts/canlilik-haber-browser.mjs` asks Apartman for a card with a fixed draw and up to eight lines a screen: before, one random line on random pins found no room about one time in four.
-||||||| 51324f47
 
 ## 2026-12-24 — FETRET: easier to read, easier to play
 
@@ -3076,7 +3074,6 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the save version (11). An older save finds its meters at nought, its bills paid by the bank and, where there is a computer, a line without a promise.
 - **Proof:** `tests/bills.test.ts`, `scripts/social-engine/bills.mjs`, the worst lives with all of it at once, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
-||||||| 51324f47
 
 ## 2026-12-24 — TC SIM: Boardworld: a phone in the pocket and a watch on the wrist
 
@@ -3088,7 +3085,6 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** rules, prices, times, balance, the map, the rack, the save version. `engine.mjs` and every simulation module are byte-identical.
 - **Proof:** `scripts/boardworld-foundation-browser.mjs` (every move the engine offers has a page; all apps on one screen in three languages), `scripts/boardworld-table.test.mjs`, every browser journey of Boardworld on the packed build.
 - Native follow-up: yes (the phone, the watch and the four areas).
-||||||| 51324f47
 
 ## 2026-12-24 — ADDICTED v16: a phone and a smartwatch
 
