@@ -443,7 +443,7 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
   içinde kalan gider, cihaza alan kurtulur; önceki haftalarda üç kişi uyarır.
 - **"Seneye geç"** bu hesapların hepsini beş dakikalık adımlarla da işler; altın günü daveti küçük işlerden sayılır, "sessiz" diyene sorulmaz.
 
-**D6c Takvim: yapıldı, canlıda (24 Aralık 2026, PR #532).** Aşağıdaki "Takvim", "Yıllık hedef ve yıl sonu hesabı" ve "Mahalle şenliği" böyle çalışır; kodun notları HANDOFF.md "D6c" bölümündedir.
+**D6c Takvim: yapıldı, canlıda (24 Aralık 2026, PR #536).** Aşağıdaki "Takvim", "Yıllık hedef ve yıl sonu hesabı" ve "Mahalle şenliği" böyle çalışır; kodun notları HANDOFF.md "D6c" bölümündedir.
 Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Günler gerçek takvimin günleridir** (2017–2027 açıklanan tarihler; sonrası ayın hesabıyla): yılın son akşamı ve bileti, Ramazan (iftar, uzun masa, davulcu, fitre), arife, iki bayram, 23 Nisan, 19 Mayıs,
   30 Ağustos, 29 Ekim, 10 Kasım, Hıdırellez, aşure, 14 Şubat (biri varsa), Anneler Günü (annen varsa), kendi doğum günün, sevdiğin komşuların doğum günü.

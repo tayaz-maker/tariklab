@@ -13,7 +13,7 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (24 Aralık 2026):** **D1–D6 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #532): günlük düzen, zaman geçirme, ajanda; on işyeri,
+> **Şu an neredeyiz (24 Aralık 2026):** **D1–D6 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536): günlük düzen, zaman geçirme, ajanda; on işyeri,
 > maaş, terfi, emeklilik; on okul, askerlik; dükkân; mülk, kiracı, tadilat, evden iş; memleketteki aile, ev arkadaşı, eşin kendi hayatı, düğün; çocuk; yaşlanma, uzun hastalık, "Seneye geç"; ömrün
 > sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik. Sıradaki iş **D7a Araç ve kaçış**
 > (PAKETLER.md, D7). Yarım kalmış dal yoktur; main'den yeni dal açarak başla.
@@ -467,7 +467,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
-- **24 Aralık 2026:** D6 bitti (D6c, PR #532). Meydana kırk kişilik masa kuruluyor, davulcu bahşişe geliyor, temmuzda sokak trafiğe kapanıyor; trafik zaten bir panelvandı. Ocakta yılın neye ayrılacağı soruluyor.
+- **24 Aralık 2026:** D6 bitti (D6c, PR #536). Meydana kırk kişilik masa kuruluyor, davulcu bahşişe geliyor, temmuzda sokak trafiğe kapanıyor; trafik zaten bir panelvandı. Ocakta yılın neye ayrılacağı soruluyor.
   Dokuzu beş geçe sirenle birlikte sokak duruyor; martı da durdu, onu kimse programlamamıştı. Eski kayıtlar yılın defterini ilk sabah kendiliğinden açıyor.
 - **24 Aralık 2026:** D6b bitti (PR #531). Elektrik okunuyor, su yazıyor, internet söz istiyor. Ödemeyen mum yakıyor. Kart cepte, altın günü pazar üçte, Mangır'ı kimse anlatamıyor.
   Şimdiye kadar bedava yanan ampul de sayaca yazılıyor; ilk yıl ayda kırk lira daha pahalı. Eski kayıtlar sayaçları sıfırda, faturaları bankaya bağlı açılıyor.
