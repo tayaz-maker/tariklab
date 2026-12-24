@@ -5,15 +5,18 @@
 // the paper in paper.ts and what comes back after months in echo.ts; all of them ask on the page of an evening (`career.at.k === "un"`), and this is
 // where that page is put together. The words are in world/fame.ts. It comes after the first screen (core/late.ts).
 import type { Career, Fame, Npc, Player, World } from "../core/types.ts";
+import { feastOn } from "../core/season.ts";
 import { DAY, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { priced, tl } from "../core/money.ts";
 import { hash, hashStr, rint2, rnd2 } from "../core/rng.ts";
 import { accusative } from "../core/suffix.ts";
 import { BAKAN, CANLI, GOREN, KARELER, LINC, REKLAM, REKLAM_YOL, STEPS, YORUM, type Kare } from "../world/fame.ts";
 import type { Tale, Way } from "../world/nizam.ts";
+import { postOf } from "../world/jobs.ts";
 import { VENUES, areaName, homeOfTier } from "../world/map.ts";
 import type { Face, View, WayOut } from "./career.ts";
 import { echoAct, echoMinute, echoView } from "./echo.ts";
+import { ferryAt } from "./ferry.ts";
 import { rumour } from "./gossip.ts";
 import { matchAct, matchMinute, matchView } from "./match.ts";
 import { say } from "./npc.ts";
@@ -72,11 +75,12 @@ export function canHang(w: World, id: string): string {
     since = (k: string): number => (m - (un.olay[k] ?? -1e9)) / DAY;
   if (id === "cay" || id === "ayna") return "";
   if (id === "batim") return tod >= hm(17, 30) && tod < hm(21) && /Rıhtım|İskele|Sahil/i.test(areaName(p.x, p.y)) ? "" : "akşamüstü, rıhtımda";
-  if (id === "vapur") return p.held === "vapur" || dayOf(m) === p.done.vapurDay ? "" : "vapurda";
+  // from the pier while it lies there, or on a day on which one has been across to work
+  if (id === "vapur") return (ferryAt(tod).phase >= 1 && Math.hypot(p.x - 25, p.y - 27) < 9) || (!!p.career.job && !!postOf(p.career.job.post).ferry && p.career.job.day === dayOf(m) && tod >= hm(18)) ? "" : "vapur iskeledeyken";
   if (id === "kedi") return w.cats.some((c) => Math.hypot(c.x - p.x, c.y - p.y) < 3.2) || p.pets > 0 && dayOf(m) === p.done.purrDay ? "" : "bir kedinin yanında";
   if (id === "kar") return w.weather.kind === "rain" && m < w.weather.to && [12, 1, 2].includes(dateOf(m).mo) ? "" : "kar yağarken";
   if (id === "yagmur") return w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to ? "" : "yağmurda";
-  if (id === "bayram") return p.cal && ["ziyaret", "kapi", "arife", "seker"].some((k) => (p.cal!.f[k] ?? -99) >= dayOf(m) - 2) ? "" : "bayramda";
+  if (id === "bayram") return feastOn(dayOf(m)) ? "" : "bayramda";
   if (id === "para") return p.money >= 2500 ? "" : "cebinde bir deste varken";
   if (id === "arac") return p.cars.some((c) => c.how === "own") ? "" : "kendi aracınla";
   if (id === "dukkan") return p.shop ? "" : "kendi dükkânında";
