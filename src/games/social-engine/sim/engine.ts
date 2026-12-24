@@ -5,6 +5,7 @@ import { duesMinute } from "./dues.ts";
 import { billsMinute } from "./bills.ts";
 import { cardMinute } from "./card.ts";
 import { nestMinute } from "./nest.ts";
+import { daysMinute } from "./days.ts";
 import { openingMinute } from "./opening.ts";
 import { isWinter } from "../core/season.ts";
 import type { World } from "../core/types.ts";
@@ -124,6 +125,7 @@ function minute(w: World): void {
   billsMinute(w, m);
   cardMinute(w, m);
   nestMinute(w, m);
+  daysMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
   comersMinute(w, m);
@@ -161,6 +163,7 @@ export function paperMinute(w: World, m: number): void {
   billsMinute(w, m);
   cardMinute(w, m);
   nestMinute(w, m);
+  daysMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
   comersMinute(w, m);

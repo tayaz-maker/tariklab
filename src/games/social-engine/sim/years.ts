@@ -157,11 +157,11 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
   if (!at) return out;
   const own = at.k === "sinav" || at.k === "terfi" || at.k === "zam" || ownToAnswer(at),
     // of the small things, one in a while: more would be the year itself
-    some = y.asked < 5 && m - y.from > (y.asked + 1) * 48 * DAY && hash(w.seed, dayOf(m), 6121) < 0.4 && !p.routine.quiet.includes("aile");
+    some = y.asked < 5 && m - y.from > (y.asked + 1) * 48 * DAY && hash(w.seed, dayOf(m), 6121) < 0.4 && !p.routine.quiet.includes(at.k === "takvim" ? "takvim" : "aile");
   if (own || some) {
     if (!own) y.asked++;
     const v = momentView(w);
-    if (v) return [...out, { k: at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "para" ? moneyStop(at.id) : "aile", m, text: v.text, ask: true }];
+    if (v) return [...out, { k: at.k === "sinav" ? "okul" : at.k === "terfi" || at.k === "zam" ? "is" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "takvim" ? "davet" : at.k === "para" ? moneyStop(at.id) : "aile", m, text: v.text, ask: true }];
   }
   const v = momentView(w),
     said = momentAct(w, quietWay(w));

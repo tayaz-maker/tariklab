@@ -30,6 +30,7 @@ import { visits } from "./clinic.ts";
 import { roofDates } from "./dues.ts";
 import { billDates } from "./bills.ts";
 import { gunDate } from "./nest.ts";
+import { dayDates } from "./days.ts";
 
 const who = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
 const like = (n: Npc, v: number): void => void (n.rel.player = Math.max(-100, Math.min(100, (n.rel.player ?? 0) + v)));
@@ -276,6 +277,7 @@ export function agenda(w: World, days = 31): Entry[] {
   for (const q of billDates(w)) add(q.id, Math.max(m, q.m), q.id === "ekstre" ? "atm" : "para", q.title, q.note, { heavy: q.heavy });
   const gun = gunDate(w);
   if (gun) add("gun", gun.m, "cay", "Altın günü", gun.note);
+  for (const q of dayDates(w, Math.min(days, 40))) add(`gunler:${q.id}`, q.m, q.id === "yas" ? "hediye" : "takvim", q.title, q.note);
   if (f.loan) add("kredi", f.loan.nextDue, "atm", "Kredi taksiti", `${tl(f.loan.instalment)} · bankadan çekilir`, { heavy: f.bank < f.loan.instalment });
   if (f.mortgage) add("konut", f.mortgage.nextDue, "atm", "Konut kredisi taksiti", `${tl(f.mortgage.instalment)} · bankadan çekilir`, { heavy: f.bank < f.mortgage.instalment });
   for (const x of ph.ious) add(`borc:${x.who}`, Math.max(m, x.due), "para", x.v > 0 ? `${who(w, x.who)?.title ?? "Biri"} borcunu getirecek` : `${who(w, x.who)?.title ?? "Birine"} · borcun`, tl(Math.abs(x.v)), { heavy: x.v < 0 });

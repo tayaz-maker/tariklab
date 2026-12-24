@@ -195,6 +195,9 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
     const v = momentView(w)!;
     if (p.career.at.k === "aile") {
       if (!quiet.includes("aile") || ownToAnswer(p.career.at)) out.push({ k: "aile", m, text: p.career.at.id === "ara" ? `${v.who.name} arıyor. ${v.text}` : v.text, ask: true });
+    } else if (p.career.at.k === "takvim") {
+      // the days of the calendar: for whoever does not want to miss them, and what is one's own to say in any case
+      if (ownToAnswer(p.career.at) || !quiet.includes("takvim")) out.push({ k: "davet", m, text: v.text, ask: true });
     } else if (p.career.at.k === "para") {
       if (!quiet.includes("para") || ownToAnswer(p.career.at)) out.push({ k: moneyStop(p.career.at.id), m, text: v.text, ask: true });
     } else if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
