@@ -555,11 +555,6 @@
   margin-top: 8px;
 }
 
-.table-tools:has(details[open]) {
-  z-index: 5;
-}
-
-.table-tools summary,
 .tool {
   position: relative;
   display: grid;
@@ -572,70 +567,18 @@
   color: #f2f6f1;
 }
 
-.table-tools summary > span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.table-tools :is(summary, .tool) .icon {
+.table-tools .tool .icon {
   width: 24px;
   height: 24px;
 }
 
-.table-tools summary .count {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-}
-
-.table-tools :is(summary, .tool):active,
-.table-tools details[open] > summary {
+.table-tools .tool:active {
   background: #f7f8f5;
   color: var(--ink);
 }
 
 .wide-only {
   display: none;
-}
-
-.picker-body,
-.city-menu > .section-nav {
-  position: absolute;
-  top: 0;
-  right: 54px;
-  z-index: 5;
-  width: min(312px, calc(100vw - 74px));
-  max-height: min(420px, calc(100dvh - 250px));
-  overflow: auto;
-  overscroll-behavior: contain;
-  border-radius: 10px;
-  background: var(--white);
-  box-shadow: 0 10px 34px #000a;
-  color: var(--ink);
-}
-
-.city-menu > .section-nav {
-  display: grid;
-  padding: 6px 14px 12px;
-}
-
-.city-menu > .section-nav > button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 48px;
-  border-bottom: 1px solid var(--line);
-  font-weight: 600;
-}
-
-.city-menu > .section-nav > .secondary {
-  justify-content: center;
-  margin-top: 12px;
-  border: 1.5px solid var(--line-strong);
 }
 
 .world-cities {
@@ -699,8 +642,7 @@
   font-weight: 700;
 }
 
-.world-node:active,
-.city-menu .section-nav button:active {
+.world-node:active {
   background: var(--paper-2);
 }
 
@@ -1335,9 +1277,8 @@
   gap: 2px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  padding: 0 28px 0 8px;
+  padding: 0 4px;
   scrollbar-width: none;
-  mask-image: linear-gradient(90deg, #000 calc(100% - 30px), #0000);
 }
 
 .sheet-bar .section-nav::-webkit-scrollbar {
@@ -1350,9 +1291,10 @@
   align-items: center;
   gap: 6px;
   min-height: 48px;
-  padding: 0 10px;
+  padding: 0 clamp(5px, 2.1vw, 12px);
   color: var(--muted);
   font-size: 1rem;
+  font-stretch: 90%;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1461,7 +1403,6 @@
     height: 20px;
   }
 
-  .table-tools summary,
   .tool {
     width: 44px;
     height: 44px;
@@ -1477,12 +1418,6 @@
   .table-tools {
     grid-auto-flow: column;
     gap: 6px;
-  }
-
-  .picker-body,
-  .city-menu > .section-nav {
-    top: 52px;
-    right: 0;
   }
 }
 
@@ -1585,11 +1520,6 @@
 
   .is-strip {
     display: none;
-  }
-
-  .picker-body,
-  .city-menu > .section-nav {
-    max-height: calc(100dvh - 130px);
   }
 
   .place-card {
@@ -1751,31 +1681,8 @@
     margin: 0;
   }
 
-  .table-tools summary {
-    display: flex;
-    width: auto;
-    padding: 0 16px 0 12px;
-    gap: 9px;
-    font-weight: 600;
-  }
-
-  .table-tools summary > span {
-    position: static;
-    width: auto;
-    height: auto;
-    clip-path: none;
-  }
-
   .table-tools .tool {
     display: grid;
-  }
-
-  .picker-body,
-  .city-menu > .section-nav {
-    top: 0;
-    right: calc(100% + 10px);
-    width: 340px;
-    max-height: calc(100dvh - 240px);
   }
 
   .is-open > .event-card {
@@ -1894,7 +1801,6 @@
 
   .sheet-bar .section-nav {
     padding: 0 12px;
-    mask-image: none;
   }
 
   .sheet-bar .section-nav button {
@@ -1940,7 +1846,6 @@
 
   .world-node:hover,
   .world-cities button:hover,
-  .city-menu .section-nav > button:hover,
   .sheet-close:hover {
     background: var(--paper-2);
   }
@@ -1957,12 +1862,8 @@
     background: #ffffff12;
   }
 
-  .table-tools :is(summary, .tool):hover {
+  .table-tools .tool:hover {
     background: #17473f;
-  }
-
-  .table-tools details[open] > summary:hover {
-    background: #f7f8f5;
   }
 
   .primary-nav button:hover {

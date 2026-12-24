@@ -14,6 +14,8 @@ import {
   openBoardworldTab,
   revealBoardworldControl,
   saveBoardworldNow,
+  openBoardworldDistrictList,
+  openBoardworldSearch,
 } from "./boardworld-browser-navigation.mjs";
 const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -33,6 +35,8 @@ const assets = [
   "deep-ui.mjs",
   "table.css",
   "sections.css",
+  "phone.css",
+  "phone.mjs",
   "icons.mjs",
   "masa-scene.mjs",
   "masa-ui.mjs",
@@ -214,8 +218,7 @@ try {
       if (action.category !== "event") await tab(categories[action.category] || "board");
       if (action.category === "travel") {
         const district = action.destination || action.id.split(":")[1].split("-")[0];
-        if (await surface.locator(`[data-world-district="${district}"], [data-district="${district}"]`).count())
-          await chooseBoardworldDistrict(surface, district);
+        await chooseBoardworldDistrict(surface, district);
       }
       if (id.startsWith("project:start:")) {
         await surface.locator("#project-form [name=type]").selectOption(id.split(":")[2]);
@@ -291,9 +294,8 @@ try {
     await drain();
     assert.equal((await inspect()).version, 7);
     await tab("board");
-    // The district list waits behind one button; the map itself is the first choice.
-    await revealBoardworldControl(surface.locator(".world-node"));
-    assert.equal(await surface.locator(".world-node").count(), 15);
+    // The district list is an app of the phone; the map itself is the first choice.
+    assert.equal(await (await openBoardworldDistrictList(surface)).count(), 15);
     assert.equal(await surface.locator(".world-cities [data-world-district]").count(), 3);
     assert.ok((await surface.locator(".world-inspector li").count()) >= 4);
     await layout("connected map");
@@ -328,8 +330,7 @@ try {
       await tab(name);
       await layout(name);
     }
-    await tab("board");
-    await clickBoardworldControl(surface.locator(".secondary[data-intent-open]"));
+    await openBoardworldSearch(surface);
     await surface.locator("#intent-form [name=query]").fill("olmayaneylem123");
     await surface.locator("#intent-form button[type=submit]").click();
     assert.ok(

@@ -217,6 +217,8 @@ try {
     "suggest.mjs",
     "table.css",
     "sections.css",
+    "phone.css",
+    "phone.mjs",
     "masa/flat.mjs",
     "masa/geo-ankara.mjs",
     "masa/geo-istanbul.mjs",

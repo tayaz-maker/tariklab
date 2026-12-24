@@ -13,11 +13,14 @@ next moves lie on a rack in front of it. Rules, balance, texts of events and sav
 | Goal line | `expansion-ui.mjs` `renderLifePath({ strip: true })` | one sentence; opens the Goals page |
 | Place card | `masa-ui.mjs` `renderPlace` | the chosen district: how to get there, its places, what can be done |
 | Rack | `masa-ui.mjs` `renderRack`, `suggest.mjs` | at most three suggested moves and one big button that moves time on |
-| Areas | `masa-ui.mjs` `AREAS` | Life, City, People, Money; every older page lives under one of them |
+| Areas | `masa-ui.mjs` `AREAS` | City, Life, Work and the Phone; every page lies in exactly one of them |
+| Phone | `phone.mjs`, `phone.css` | fifteen apps, up to three notifications, the settings |
 
 Rules that keep it calm (held by `scripts/boardworld-foundation-browser.mjs`, "a phone shows one
 calm screen", and `scripts/boardworld-table.test.mjs`):
 
+- an area shows all its pages side by side, down to 320 px; no row of pages scrolls;
+- the map carries only the buttons that move the map;
 - the city screen of a phone is exactly one screen and offers at most 24 controls;
 - no text below 12px, no text below 4.5:1 contrast, no sideways scroll, in Turkish, English and Polish;
 - a move is one row: name, time, price. Its forecast is one tap away. A move that binds the player
@@ -39,6 +42,31 @@ calm screen", and `scripts/boardworld-table.test.mjs`):
 `suggest.mjs` only orders moves the engine already offers. It never suggests leaving a job, never
 answers a story and never repeats the big button. A decision counts as waiting only when it can be
 answered where the player stands: city matters of Kadıköy, Beşiktaş and Şişli offer no choice elsewhere.
+
+## The phone (2026-12-24)
+
+What the body does stays on the pages Life and Work. What a person does with a phone in the hand is done on the
+character's phone: it lies on the table on a wide screen and fills the screen of a real phone.
+
+| App | Page | Holds |
+| --- | --- | --- |
+| Map, Transport | `expansion-world`, `rides` | all districts and their places; every way of getting there, the tram, another city |
+| Contacts, Stories | `people`, `stories` | calls, meetings, relationships; decisions that stop the clock |
+| Bank, Invest | `wallet`, `invest` | accounts, loans, payments; currency, gold, shares |
+| Shopping, Property | `shop`, `expansion-finance` | groceries, things, furniture, the neighbourhood's shops; homes |
+| Schedule, Gambling | `plan`, `gamble` | plans and routine; roulette, blackjack, poker, horses |
+| Underworld, Local life | `night`, `daramcik` | the back door and the organizations; neighbours, quay, hammam |
+| Offices, Journal, Find a move | `civic`, `log`, `search` | authorities, police, lawyer; the record of a life and of the world; search |
+
+- The phone adds no rule and no move. Every action it shows is one the engine offers, at the engine's price and time;
+  saves are untouched. `scripts/boardworld-foundation-browser.mjs` walks every page and fails when a move the engine
+  offers has no page.
+- Back and Escape go one step: from an app to the home screen, from there to the map.
+- Notifications: being locked up, decisions, a payment within three days, confirmed plans and offers to answer. The
+  number on the nav button counts decisions and offers.
+- Counters of the neighbourhood are given to an app by their section id (`renderCounters`); moves that differ only in
+  their stake share one row (`rowsOf`).
+- A new app needs a row in `APPS`, its id in `PHONE_PAGES`, a name in `pageName` and a panel in `app.mjs`.
 
 ## The map
 

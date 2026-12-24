@@ -4,7 +4,7 @@ import {mkdirSync} from 'node:fs';
 import {resolve, join} from 'node:path';
 import {chromium} from 'playwright';
 import {createStaticGameServer} from './static-game-server.mjs';
-import {chooseBoardworldDistrict, openBoardworldTab, revealBoardworldControl, selectBoardworldLanguage} from './boardworld-browser-navigation.mjs';
+import {chooseBoardworldDistrict, openBoardworldTab, revealBoardworldControl, selectBoardworldLanguage, boardworldPagesFor } from './boardworld-browser-navigation.mjs';
 
 const evidence = resolve(process.env.RUNNER_TEMP || 'work', 'screenshots/boardworld-ds3-stories');
 mkdirSync(evidence,{recursive:true});
@@ -56,7 +56,7 @@ async function selectMapDestination(page, id) {
 }
 async function waitUntilEnabled(id) {
   for(let i=0;i<30;i++){
-    await maintain(); await world();
+    await maintain(); await clearEvents(); await openBoardworldTab(page,boardworldPagesFor(id)[0]);
     await selectMapDestination(page,id);
     const b=page.locator(`[data-action="${id}"]`).first();
     if(await b.count() && await b.isEnabled()) return;
@@ -81,13 +81,13 @@ try {
   await waitUntilEnabled('world:move:ankara'); await action('world:move:ankara');
   await waitUntilEnabled('district:visit:ankara:kizilay:social'); await action('district:visit:ankara:kizilay:social');
   const meet='district:meet:resident:ankara:0'; await waitUntilEnabled(meet); await action(meet);
-  await world();
+  await clearEvents(); await openBoardworldTab(page,'stories');
   const story=page.locator('details').filter({has:page.locator('[data-action="story:help:resident:ankara:0"]')}).last();
   assert.ok(await story.count());
   for(const language of ['tr','en','pl']) {
     await selectBoardworldLanguage(page,language);
     await page.waitForFunction(lang=>document.documentElement.lang===lang,language);
-    await world();
+    await clearEvents(); await openBoardworldTab(page,'stories');
     const detail=page.locator('details').filter({has:page.locator('[data-action="story:help:resident:ankara:0"]')}).last();
     if(await detail.getAttribute('open')===null) await detail.locator(':scope > summary').click();
     const text=await detail.innerText();

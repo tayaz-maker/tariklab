@@ -15,6 +15,7 @@ import {
   openBoardworldTab,
   revealBoardworldControl,
   saveBoardworldNow,
+  openBoardworldDistrictList,
 } from "./boardworld-browser-navigation.mjs";
 const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -37,6 +38,8 @@ const assets = [
   "deep-ui.mjs",
   "table.css",
   "sections.css",
+  "phone.css",
+  "phone.mjs",
   "icons.mjs",
   "masa-scene.mjs",
   "masa-ui.mjs",
@@ -239,15 +242,16 @@ try {
     await h.tab("board");
     if (await surface.locator('[data-ui="dismiss-outcome"]').count())
       await surface.locator('[data-ui="dismiss-outcome"]').click();
-    // The district list waits behind one button; the map itself is the first choice.
-    await revealBoardworldControl(surface.locator(".world-node"));
-    assert.equal(await surface.locator(".world-node").count(), 15);
+    // The district list is an app of the phone; the map itself is the first choice.
+    assert.equal(await (await openBoardworldDistrictList(surface)).count(), 15);
+    await h.tab("board");
     assert.deepEqual(
       await boardworldDestinations(surface),
       [
-        "dashboard", "life", "work", "plan", "study", "goals", "projects", "daramcik", "bag",
-        "board", "expansion-world", "stories", "log", "people", "expansion",
-        "wallet", "enterprise", "expansion-finance",
+        "board", "dashboard", "life", "goals", "expansion", "bag",
+        "work", "enterprise", "study", "projects",
+        "phone", "expansion-world", "rides", "people", "stories", "wallet", "invest", "shop", "expansion-finance",
+        "plan", "gamble", "night", "daramcik", "civic", "log", "search",
       ],
     );
     await h.layout("compact map");

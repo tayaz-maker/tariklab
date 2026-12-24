@@ -15,6 +15,7 @@ import {
   openBoardworldTab,
   revealBoardworldControl,
   saveBoardworldNow,
+  boardworldPageIsOpen,
 } from "./boardworld-browser-navigation.mjs";
 const args = process.argv.slice(2),
   arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -276,11 +277,7 @@ try {
     assert.equal((await h.inspect()).flow.settlements, "authorized");
     await (await boardworldTabControl(surface, "plan")).focus();
     await page.keyboard.press("Enter");
-    assert.equal(
-      await (await boardworldTabControl(surface, "plan")).getAttribute("aria-current"),
-      "page",
-      "keyboard opens planner",
-    );
+    assert.ok(await boardworldPageIsOpen(surface, "plan"), "keyboard opens planner");
     assert.ok(await surface.locator(":focus-visible").count(), "visible keyboard focus");
     if (width === 320)
       assert.ok(

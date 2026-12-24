@@ -253,8 +253,8 @@ function financeFacts(html, state, language) {
   for (const [labels, value] of company) fact(html, translate(language, labels), value);
 }
 
-function worldFacts(html, state, language) {
-  const { world, economy, institutions } = getExpansionView(state);
+function civicFacts(html, state, language) {
+  const { world, institutions } = getExpansionView(state);
   const office = institutions.regions.find(({ region }) => region === world.region);
   const terms = [
     [["Kredi durumu", "Credit score", "Ocena kredytowa"], institutions.credit],
@@ -278,6 +278,10 @@ function worldFacts(html, state, language) {
       `${institutions.program.sessions}/${institutions.program.requiredSessions}`,
     ),
   );
+}
+
+function journalFacts(html, state, language) {
+  const { world, economy } = getExpansionView(state);
   for (const [id, name] of Object.entries({
     istanbul: "İstanbul",
     ankara: "Ankara",
@@ -340,10 +344,12 @@ test("selected sections render current family, property, business, institution a
     assert.equal(getLanguage(), language);
     const family = section(state, language, "family");
     const finance = section(state, language, "finance");
-    const world = section(state, language, "world");
+    // The city guide, the offices, the underworld and the journal are pages of their own since the phone.
+    const world = section(state, language, "world"), civic = section(state, language, "civic"), night = section(state, language, "night"), log = section(state, language, "log");
     familyFacts(family.html, state, language);
     financeFacts(finance.html, state, language);
-    worldFacts(world.html, state, language);
+    civicFacts(civic.html, state, language);
+    journalFacts(log.html, state, language);
     expectCards(family.cards, "family:reserve", "family:arrears", "family:care:family:3");
     expectCards(
       finance.cards,
@@ -351,24 +357,22 @@ test("selected sections render current family, property, business, institution a
       "economy:leave:ankara:studio",
       "economy:hire",
     );
-    expectCards(
-      world.cards,
-      "institution:study",
-      "institution:clinic",
-      "institution:fine",
-      "district:visit:ankara:cankaya:work",
-    );
+    expectCards(civic.cards, "institution:study", "institution:clinic", "institution:fine");
+    expectCards(world.cards, "district:visit:ankara:cankaya:work");
     assert.match(world.html, /data-world-district="izmir:konak"/);
     const izmir = section(state, language, "world", "izmir:konak");
     expectCards(izmir.cards, "world:move:izmir");
-    const recruitment = [...world.cards.values()].filter(({ id }) =>
+    const recruitment = [...night.cards.values()].filter(({ id }) =>
       id.startsWith("underworld:recruit:"),
     );
     assert.equal(recruitment.length, 2, "both local organizations expose recruitment");
     assert.ok(recruitment.every(({ disabled }) => disabled), "recruitment requires a social venue");
     for (const id of family.cards.keys()) assert.ok(id.startsWith("family:"));
     for (const id of finance.cards.keys()) assert.ok(id.startsWith("economy:"));
-    for (const id of world.cards.keys()) assert.match(id, /^(institution|world|district|underworld):/);
+    for (const id of world.cards.keys()) assert.match(id, /^(world|district):/);
+    for (const id of civic.cards.keys()) assert.match(id, /^institution:/);
+    for (const id of night.cards.keys()) assert.match(id, /^underworld:/);
+    assert.equal(log.cards.size, 0, "the journal only tells");
     assert.equal(exportGame(state), checkpoint, "rendering any section is read-only");
   }
 });
@@ -398,7 +402,7 @@ test("living, inherited and terminal family states expose only authoritative con
     const next = section(state, language, "family");
     const end = section(terminal, language, "family");
     const heir = section(inherited, language, "family");
-    const history = section(inherited, language, "world");
+    const history = section(inherited, language, "log");
     expectCards(next.cards, continuing);
     assert.equal(next.cards.size, 1);
     assert.equal(end.cards.size, 0);
@@ -445,7 +449,7 @@ test("unopened enterprise, cleared institutions and retirement do not show activ
     await chooseLanguage(language);
     const family = section(state, language, "family");
     const finance = section(state, language, "finance");
-    const world = section(state, language, "world");
+    const civic = section(state, language, "civic");
     assert.ok(
       removeTags(family.html).includes(translate(language, ["Emekli", "Retired", "Emerytura"])),
     );
@@ -454,9 +458,9 @@ test("unopened enterprise, cleared institutions and retirement do not show activ
     for (const [html, labels] of [
       [finance.html, ["Maaş borcu", "Wages due", "Zaległe płace"]],
       [finance.html, ["Kira günü", "Rent due day", "Termin czynszu"]],
-      [world.html, ["Sağlık takibi", "Active health issue", "Aktualny problem zdrowotny"]],
-      [world.html, ["Güncel politika", "Active policy", "Aktywna polityka"]],
-      [world.html, ["Açık dosya", "Open case", "Otwarta sprawa"]],
+      [civic.html, ["Sağlık takibi", "Active health issue", "Aktualny problem zdrowotny"]],
+      [civic.html, ["Güncel politika", "Active policy", "Aktywna polityka"]],
+      [civic.html, ["Açık dosya", "Open case", "Otwarta sprawa"]],
     ])
       assert.ok(!removeTags(html).includes(translate(language, labels)), "hidden absent record");
   }

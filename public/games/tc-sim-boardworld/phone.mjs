@@ -1,0 +1,57 @@
+/**
+ * The phone: everything of a life that is not done with the body. Its home screen names what waits and holds
+ * one icon for each app; an app is an ordinary page with a way back. Rendering only: every move is an action
+ * the engine offered, and none is offered here that the page it came from did not have.
+ */
+import { say, translateText as tx } from "./i18n.mjs";
+import { icon } from "./icons.mjs";
+import { pageName } from "./masa-ui.mjs";
+
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/** Four by four: ways and people, money, days and nights, papers. [page, icon, colour] */
+export const APPS = [
+  ["expansion-world", "map", "green"], ["rides", "route", "blue"], ["people", "contact", "yellow"], ["stories", "story", "red"],
+  ["wallet", "bank", "blue"], ["invest", "growth", "green"], ["shop", "basket", "red"], ["expansion-finance", "key", "yellow"],
+  ["plan", "calendar", "red"], ["gamble", "dice", "green"], ["night", "night", "black"], ["daramcik", "tree", "blue"],
+  ["civic", "office", "black"], ["log", "log", "yellow"], ["search", "search", "blue"],
+];
+const appOf = (id) => APPS.find(([page]) => page === id);
+
+/** Above every app: one step back, the name of the app, and the way to the map. */
+export function renderPhoneBar(tab, clock) {
+  const app = appOf(tab), [day, month] = String(clock.date).split(" "), close = `<button class="icon-button sheet-close" data-tab="board" aria-label="${say("Telefonu kapat", "Put the phone away", "Schowaj telefon")}">${icon("close")}</button>`;
+  return `<div class="sheet-bar phone-bar" data-localized>${app
+    ? `<button class="phone-back" data-tab="phone" aria-label="${say("Telefonun ana ekranı", "Home screen of the phone", "Ekran główny telefonu")}">${icon("back")}</button><p class="phone-title app-${app[2]}" aria-hidden="true"><i>${icon(app[1])}</i>${esc(pageName(tab))}</p>`
+    : `<p class="phone-title">${esc(tx(clock.weekday))}, ${esc(day)} ${esc(tx(month))}</p>`}${close}</div>`;
+}
+
+/** notices: [{ tab, icon, title, note, urgent }], most pressing first. badges: how many things wait in an app. */
+export function renderPhoneHome({ notices, badges = {} }) {
+  const rows = notices.slice(0, 3).map((n) => `<li><button class="phone-notice${n.urgent ? " is-urgent" : ""}" data-tab="${esc(n.tab)}">${icon(n.icon)}<span><strong>${esc(n.title)}</strong>${n.note ? `<small>${esc(n.note)}</small>` : ""}</span></button></li>`).join("");
+  const tile = (attributes, name, colour, label, count = 0) => `<li><button class="phone-app" ${attributes}><i class="app-${colour}">${icon(name)}</i><span>${esc(label)}</span>${count ? `<b class="count">${count}<span class="sr-only"> ${say("yeni", "new", "nowe")}</span></b>` : ""}</button></li>`;
+  return `<section class="phone-home" data-localized><h2 tabindex="-1" id="panel-heading" class="sr-only">${esc(pageName("phone"))}</h2>
+    <ul class="phone-notices" aria-label="${say("Bildirimler", "Notifications", "Powiadomienia")}">${rows || `<li><p class="phone-quiet">${say("Yeni bildirim yok.", "No new notifications.", "Brak nowych powiadomień.")}</p></li>`}</ul>
+    <ul class="phone-apps" aria-label="${say("Uygulamalar", "Apps", "Aplikacje")}">${APPS.map(([id, name, colour]) => tile(`data-tab="${id}"`, name, colour, pageName(id), badges[id])).join("")}${tile('data-ui="menu"', "gear", "black", say("Ayarlar", "Settings", "Ustawienia"))}</ul></section>`;
+}
+
+const grid = (list, card) => `<div class="action-grid">${list.map((a) => card(a)).join("")}</div>`;
+const group = (title, list, card) => (list.length ? `<section class="needs-action-group"><h3 data-localized>${esc(title)}</h3>${grid(list, card)}</section>` : "");
+const fold = (key, title, list, card) => (list.length ? `<details class="reference" data-fold="${key}"><summary data-localized>${esc(title)} <b class="count">${list.length}</b></summary>${grid(list, card)}</details>` : "");
+const link = (page, name, title, note) => `<button class="link-row" data-tab="${page}" data-localized>${icon(name)}<span><strong>${esc(title)}</strong><small>${esc(note)}</small></span></button>`;
+const byTime = (a, b) => Number(a.disabled) - Number(b.disabled) || a.minutes - b.minutes;
+
+/** Every way of getting somewhere, nearest first. The map shows where a place is; this list shows what the trip takes. */
+export function renderRides({ actions, card, header, counters, here }) {
+  const of = (test) => actions.filter((a) => test.test(a.id)).sort(byTime);
+  const city = of(/^(district:)?travel:/), near = city.slice(0, 5), far = city.slice(5), away = of(/^world:move:/);
+  // Straight to a place in another district: the district's own places are on its card and on the map.
+  const doors = of(/^visit:/).filter((a) => a.destination && a.destination !== here);
+  return `${header}${group(say("Şehir içi", "Around the city", "Po mieście"), near, card)}${fold("rides-far", say("Daha uzak ilçeler", "Districts further away", "Dalsze dzielnice"), far, card)}${fold("rides-free", say("Ücretsiz yollar", "Ways that cost nothing", "Darmowe trasy"), of(/^walk:/), card)}${fold("rides-doors", say("Doğrudan bir mekâna", "Straight to a place", "Prosto do miejsca"), doors, card)}${counters(["tramvay"])}${group(say("Başka bir şehir", "Another city", "Inne miasto"), away, card)}`;
+}
+
+/** Buying and selling. Homes, money and shares have apps of their own and are named at the end. */
+export function renderShop({ actions, card, header, counters }) {
+  const buy = actions.filter((a) => /^buy:/.test(a.id)), daily = /^buy:(groceries|snack|medicine)$/;
+  return `${header}${group(say("Market", "Groceries", "Codzienne zakupy"), buy.filter((a) => daily.test(a.id)), card)}${group(say("Eşya ve hediye", "Things and gifts", "Rzeczy i prezenty"), buy.filter((a) => !daily.test(a.id)), card)}${group(say("Evin için", "For your home", "Do domu"), actions.filter((a) => /^household:buy:/.test(a.id)), card)}<section class="daramcik-group"><h3 data-localized>${say("Mahalle esnafı", "Shops of the neighborhood", "Sklepy w okolicy")}</h3>${counters(["carsi", "pazar", "tekel", "eczane", "soba"])}</section><section class="needs-action-group"><h3 data-localized>${say("Al, sat, kirala", "Buy, sell, rent", "Kup, sprzedaj, wynajmij")}</h3>${link("expansion-finance", "key", pageName("expansion-finance"), say("Ev al, sat, kirala", "Homes to buy, sell or rent", "Mieszkania: kupno, sprzedaż, najem"))}${link("invest", "growth", pageName("invest"), say("Döviz, altın ve hisse", "Currency, gold and shares", "Waluty, złoto i akcje"))}</section>`;
+}

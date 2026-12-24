@@ -5,7 +5,7 @@ import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import { chromium } from 'playwright';
 import { createStaticGameServer } from './static-game-server.mjs';
-import { boardworldDestinations, chooseBoardworldDistrict, clickBoardworldControl, openBoardworldTab, revealBoardworldControl, saveBoardworldNow, selectBoardworldLanguage } from './boardworld-browser-navigation.mjs';
+import { boardworldDestinations, chooseBoardworldDistrict, clickBoardworldControl, openBoardworldTab, revealBoardworldControl, saveBoardworldNow, selectBoardworldLanguage, openBoardworldDistrictList, openBoardworldSearch, boardworldPageIsOpen } from './boardworld-browser-navigation.mjs';
 import { brokenBoardworldWords, coveredBoardworldControls, measureBoardworldScreen } from './boardworld-browser-quality.mjs';
 import { DISTRICTS, LOCATIONS } from '../public/games/tc-sim-boardworld/expansion-geography.mjs';
 
@@ -119,6 +119,7 @@ test('world map exposes all districts at desktop and mobile in TR, EN and PL', {
       const objective=await page.locator('[data-life-path-objective]').innerText();
       assert.ok(objective.trim(),`${language}: objective visible`);
       objectives.set(language,objective);
+      await openBoardworldDistrictList(page);
       for (const city of ['istanbul','ankara','izmir']) {
         const expected=DISTRICTS.filter(d=>d.cityId===city);
         await clickBoardworldControl(page.locator('.world-cities button').filter({hasText:{istanbul:'İstanbul',ankara:'Ankara',izmir:'İzmir'}[city]}));
@@ -157,6 +158,67 @@ test('a phone shows one calm screen: few controls, readable text and no page scr
       // This page once met a phone with 94 things to press. Everything else is one tap away.
       assert.ok(city.controls<=24,`${language}: the city screen offers ${city.controls} controls`);
       for (const tab of await boardworldDestinations(page)) { await openBoardworldTab(page,tab); await check(tab); }
+      assert.deepEqual(errors,[]);
+    } finally {await context.close();}
+  }
+});
+
+test('the phone shows all its apps without scrolling and every page of an area without a hidden tab', {timeout:120000}, async () => {
+  for (const [width,height] of [[320,536],[360,608],[390,632],[844,390],[1280,720]]) {
+    const {context,page,errors}=await setup({district:'kadikoy',width});
+    try {
+      await page.setViewportSize({width,height});
+      for (const language of ['tr','en','pl']) {
+        await selectBoardworldLanguage(page,language);
+        await page.waitForFunction(lang=>document.documentElement.lang===lang,language);
+        const at=`${language}/${width}×${height}`;
+        for (const area of ['dashboard','work']) {
+          await openBoardworldTab(page,area);
+          assert.ok(await page.locator('.section-nav').evaluate(nav=>nav.scrollWidth<=nav.clientWidth+1),`${at}: every page of ${area} is in sight`);
+        }
+        await openBoardworldTab(page,'phone');
+        const home=await page.evaluate(()=>{
+          const body=document.querySelector('.sheet-body');
+          return {apps:document.querySelectorAll('.phone-app').length,room:body.scrollHeight-body.clientHeight,
+            wide:[...document.querySelectorAll('.phone-app > span')].filter(el=>el.scrollWidth>el.clientWidth+1||el.getClientRects().length>1).map(el=>el.textContent)};
+        });
+        assert.equal(home.apps,16,`${at}: fifteen apps and the settings`);
+        assert.deepEqual(home.wide,[],`${at}: no name of an app is cut`);
+        // A quiet day: from the usual phone on, all sixteen lie on one screen.
+        if (width>=390) assert.ok(home.room<=1,`${at}: ${home.room} px of the home screen are hidden`);
+      }
+      assert.deepEqual(errors,[]);
+    } finally {await context.close();}
+  }
+});
+
+test('every move the engine offers lies on a page of the game, none only in the search', {timeout:180000}, async () => {
+  for (const district of ['kadikoy','ankara:mamak']) {
+    const {context,page,errors}=await setup({district});
+    try {
+      while (await page.locator('.event-choices [data-action]:enabled').count())
+        await actionResult(page,page.locator('.event-choices [data-action]:enabled').first());
+      const seen=new Set(), collect=async()=>{
+        for (const id of await page.evaluate(()=>[...document.querySelectorAll('[data-action],[data-now-action],[data-preview],[data-policy-field] option')].map(el=>el.dataset.action||el.dataset.nowAction||el.dataset.preview||el.value))) seen.add(id);
+      };
+      for (const tab of await boardworldDestinations(page)) {
+        if (tab==='search') continue;
+        await openBoardworldTab(page,tab); await collect();
+        if (tab==='people') for (const contact of await page.locator('.contact').evaluateAll(list=>list.map(el=>el.dataset.npc))) { await page.locator(`.contact[data-npc="${contact}"]`).click(); await collect(); }
+        if (tab==='projects') for (const type of await page.locator('#project-form [name=type] option').evaluateAll(list=>list.map(el=>el.value))) {
+          await page.locator('#project-form [name=type]').selectOption(type);
+          for (const value of await page.locator('#project-form [name=action] option').evaluateAll(list=>list.map(el=>el.value))) seen.add(value);
+          await collect();
+        }
+      }
+      const offered=await page.evaluate(async()=>{
+        const engine=await import('/games/tc-sim-boardworld/engine.mjs');
+        return engine.getActions(window.boardworldInspect()).map(a=>a.id);
+      });
+      assert.ok(offered.length>100);
+      // Two are not the player's: the wait the routine makes for itself, and the old regional shift, which
+      // stays closed for good since shifts belong to a contract.
+      assert.deepEqual(offered.filter(id=>!seen.has(id) && !['wait:routine','world:shift'].includes(id)),[],`${district}: moves without a page`);
       assert.deepEqual(errors,[]);
     } finally {await context.close();}
   }
@@ -227,17 +289,16 @@ test('no button of the table lies under another part of the screen, upright or s
         await page.locator('.card-toggle').click();
       }
     }
-    // The small menus close like menus: with a tap somewhere else, or with Escape.
+    // The phone goes back one step at a time: with its own buttons, or with Escape.
     await page.setViewportSize({width:390,height:844});
-    const menu=page.locator('.district-picker > summary');
-    await menu.click();
-    assert.equal(await page.locator('.district-picker[open]').count(),1);
-    await page.mouse.click(24,260);
-    assert.equal(await page.locator('.district-picker[open]').count(),0,'a tap elsewhere closes the list');
-    await menu.click();
-    await page.keyboard.press('Escape');
-    assert.equal(await page.locator('.district-picker[open]').count(),0,'Escape closes the list');
-    assert.equal(await menu.evaluate(el=>el===document.activeElement),true,'focus returns to its button');
+    for (const back of [()=>page.locator('.phone-back, .is-phone .sheet-close').first().click(),()=>page.keyboard.press('Escape')]) {
+      await openBoardworldTab(page,'shop');
+      assert.equal(await boardworldPageIsOpen(page,'shop'),true);
+      await back();
+      assert.equal(await boardworldPageIsOpen(page,'phone'),true,'an app goes back to the home screen');
+      await back();
+      assert.equal(await boardworldPageIsOpen(page,'board'),true,'the home screen goes back to the map');
+    }
     assert.deepEqual(errors,[]);
   } finally {await context.close();}
 });
@@ -259,7 +320,7 @@ test('World intent actions synchronize clean v7 tabs and preserve stale-write pr
       tab.waitForFunction(() => window.boardworldInspect?.()?.version === 7),
     ));
 
-    await clickBoardworldControl(page.locator('.secondary[data-intent-open]'));
+    await openBoardworldSearch(page);
     assert.equal(await page.locator('#intent-form [name=location] option').count(), DISTRICTS.length + 1);
     await search(page,'bekle','izmir:konak');
     assert.ok(await page.locator('.intent-results .empty-state').isVisible(), 'waiting only matches the current district');
@@ -273,8 +334,7 @@ test('World intent actions synchronize clean v7 tabs and preserve stale-write pr
     assert.deepEqual((await inspect(watching)).expansion.districts.place, start.expansion.districts.place);
 
     assert.equal((await inspect(stale)).time,start.time);
-    await openBoardworldTab(stale,'board');
-    await clickBoardworldControl(stale.locator('.secondary[data-intent-open]'));
+    await openBoardworldSearch(stale);
     await search(stale,'bekle','ankara:mamak');
     const rejected=await actionResult(stale,stale.locator('.intent-results [data-action="wait:60"]'));
     assert.deepEqual([rejected.saved,rejected.conflict],[false,true]);

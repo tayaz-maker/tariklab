@@ -499,7 +499,11 @@ export function renderExpansion({
     ])}` : ""}${extras}</section>`
     );
   }
-  if (section === "world") {
+  if (section === "world") return header + renderLiving({ view, actions, actionCard, esc, language, selectedDistrict });
+  if (section === "night") return renderLiving({ view, actions, actionCard, esc, language, part: "night" }) + renderSociety({ view, esc, language });
+  // These belong to pages that have more to tell than the wider world: no heading of their own.
+  if (section === "stories") return renderStories({ view, actions, actionCard, esc, language });
+  if (section === "civic" || section === "log") {
     const cities = Object.entries(world.regions)
       .map(([id, r]) => {
         const market = economy.regions[id];
@@ -591,7 +595,10 @@ export function renderExpansion({
     const course =
       institutions.program && COURSES.find((c) => c.id === institutions.program.course);
     const office = institutions.regions.find((r) => r.region === world.region);
-    const services = `<section class="reference"><h3>${esc(tx("Kurumlar"))}</h3>${facts([
+    // Five courses would hide everything else here; the page Skills lists them too.
+    const schools = actions.filter((a) => a.id.startsWith("institution:school:")), offices = actions.filter((a) => a.id.startsWith("institution:") && !schools.includes(a));
+    const offers = section !== "civic" ? "" : `${offices.length ? `<div class="action-grid">${offices.map((a) => actionCard(a)).join("")}</div>` : ""}${schools.length ? `<details data-fold="schools"><summary>${label("Meslek okulu kayıtları", "Vocational school enrolment", "Zapisy do szkoły zawodowej")} <b class="count">${schools.length}</b></summary><div class="action-grid">${schools.map((a) => actionCard(a)).join("")}</div></details>` : ""}`;
+    const services = `<section class="reference"><h3>${label("Kamu hizmetleri", "Public services", "Usługi publiczne")}</h3>${facts([
       [label("Kredi durumu", "Credit score", "Ocena kredytowa"), esc(institutions.credit)],
       [label("Kamu güveni", "Public trust", "Zaufanie publiczne"), `${office.trust}%`],
       [label("Yerel bütçe", "Local budget", "Budżet lokalny"), money(office.treasury)],
@@ -607,13 +614,10 @@ export function renderExpansion({
         [label("Bitiş günü", "Until day", "Do dnia"), office.policyUntil],
       ] : []),
       institutions.investigation && [label("Açık dosya", "Open case", "Otwarta sprawa"), money(institutions.investigation.total)],
-    ])}${options("institution")}</section>`;
-    return (
-      header + renderLiving({ view, actions, actionCard, esc, language, selectedDistrict, afterMap: services })
-      + renderStories({ view, actions, actionCard, esc, language }) + renderSociety({ view, esc, language })
-      + `<details class="reference"><summary>${esc(t[2])}</summary><div class="reference-grid">${cities}</div></details>
-    <details class="reference"><summary>${esc(t[3])}</summary><ol>${history}</ol></details>`
-    );
+    ])}${offers}</section>`;
+    if (section === "civic") return renderLiving({ view, actions, actionCard, esc, language, part: "civic", services });
+    return `<details class="reference" data-fold="cities"><summary>${esc(t[2])}</summary><div class="reference-grid">${cities}</div></details>
+    <details class="reference" data-fold="world-history"><summary>${esc(t[3])}</summary><ol>${history}</ol></details>`;
   }
   return header;
 }
