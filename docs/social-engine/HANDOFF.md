@@ -266,6 +266,19 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Sorular:* `id: "mahalle"` (cenaze, veda, dugun, yeni, es), `id: "son"`, `id: "yas"`. Karaktere bırakılamayanlar tek yerde sayılır: `career.ts` → `ownToAnswer`.
   - *Ekran:* `ui/heir.ts` (hayatın sonu, masa, yeni sabah). Devralınca kayıt yazılır ve yeniden açılır; sayfada önceki hayattan iz kalmaz.
   - *Kanıt:* `comers.test.ts` (8), `heir.test.ts` (11), `scripts/social-engine/heir.mjs`, `lifetimes.mjs` → `kusak`.
+- **D6a bitti: para (24 Aralık 2026).** *Kural:* `World`'deki **her tutar 2017 lirasıdır**; ekrana `core/money.ts: tl()` çıkarır, günün lirasıyla.
+  - *Yeni bir fiyat:* 2017 lirasıyla tek sabit. Etikette `tl(q25(x))`, "100 / 500" düğmelerinde `even(x)`, hazır metindeki ₺ rakamında `priced(metin)` (başka tutar yerine konmadan önce). Oyuncunun yazdığı
+    `amountOf` → `typed` ile 2017'ye çevrilir. **Hiçbir modülün en üstünde `tl()` çağrılmaz:** o satır 2017'de donar.
+  - *Üstünde anlaşılmış yeni bir tutar* (alacak, borç, maaş, birikim) `sim/prices.ts: fade` listesine yazılır; yazılmazsa enflasyon ona işlemez.
+  - *Ayın saati:* `core/time.ts: minuteOf(w)` fiyatları o güne çevirir (`core/prices.ts: at`). Başka bir günün fiyatı gerekirse `levelIn(monthNo(m))`.
+  - *Veri:* aylık fiyatlar `core/prices.ts`'te; asgari ücret, kira tavanı, tabela, konut `sim/prices.ts`'te; sözler `world/dues.ts`'te. 2025'ten sonrası `LATER`.
+  - *Durum:* `eco.lev` (fiyatların son eridiği düzey; eski kayıtta yoktur, ilk dakikada kurulur), `job.lev` ve `hand.lev` (maaşın anlaşıldığı düzey), `home.since`, `home.f` (yil, ihtiyac, dava, tespit, cik, son).
+  - *Kod:* `sim/dues.ts` (sözleşme yılı, "ev bana lazım", dava, tespit, 2018 yazı), sorular `k: "para"`. Ev sahibinin tarafı `estate.ts: raiseRent, sueForRent`.
+  - *İlk ekran* 436 KB'tan 395 KB'a indi: hikâyeler, sokak lafları ve düğün de artık sonradan iner (`build.mjs: LATE`). O modüllerin adları ilk anda boştur; en üstte okuyan satırı `late.test.ts` yakalar, yavaş ve
+    kopan hattı `slow.mjs` dener.
+  - *Kanıt:* `prices.test.ts` (14), `dues.test.ts` (11), `late.test.ts`, `scripts/social-engine/dues.mjs`, `watcher.ts` → "yillar".
+  - *Eşin işe dönmesi:* `household.ts: backToWork`, soru `couple.ts: donus` (koşulu `evde`, etkisi `w1`). *Yılın kapısı:* `years.ts: yearWhy`.
+  - *Bulunan eski hata:* tutar kutusuna "1.250" yazan 1,25 lira yatırıyordu.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
@@ -293,7 +306,7 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 
 | Klasör | Ne var |
 |---|---|
-| `core/` | Zaman (`time.ts`), para, rastgelelik, tipler, mevsim takvimi (`season.ts`) |
+| `core/` | Zaman (`time.ts`), para (`money.ts`), yılların fiyatı (`prices.ts`), rastgelelik, tipler, mevsim takvimi (`season.ts`) |
 | `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 49 kişi), işyerleri (`jobs.ts`), işte olanlar (`moments.ts`), okullar (`schools.ts`), kışla (`barracks.ts`) |
 | `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `routine.ts`, `pass.ts`, `agenda.ts`, `diary.ts` (D1: düzen, zaman geçirme, ajanda, hikâye), `career.ts` (D2: kadrolu iş), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `crew.ts`, `gossip.ts`, `memory.ts`, `aims.ts`, `tales.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (hikâye motoru ve ilk altı zincir, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
 | `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
@@ -331,10 +344,15 @@ Bilinmesi gerekenler:
   reddedilen iş, kontrolleri vaktinde biten bir sonraki birleştirmeyle çıkar. `cloudflare-production.yml` yalnız kabul
   sınamasıdır, eski sürüm canlıyken de geçer. Kanıt: canlı `build.json` ile main'inkinin `sourceDigest` alanı aynı olmalı.
   `ship.sh` bunların hepsini yapar.
+- **Cloudflare dakikaları sınırlıdır (ayda 3.000) ve bütün siteyle ortaktır.** GitHub'a gönderilen **her** değişiklik, deneme dalında bile, Cloudflare'de 1,5–2,5 dakika derleme demektir; 24 Aralık 2026'da
+  harcananın dörtte üçü canlıya hiç çıkmayan ara gönderimlerdi. Bu yüzden: paket burada bitirilir, bütün sınamalar burada koşulur, belge de içinde olarak dala **bir kere** gönderilir. "Bir bakayım CI ne
+  diyecek" diye gönderilmez; yalnız belge ya da yazım düzeltmesi için gönderilmez, sonraki pakete bırakılır. Göndermeden hemen önce main içeri alınır ki `ship.sh` dalı bir daha eşitlemek zorunda
+  kalmasın. Kontroller atlanmaz: düşen kontrolün düzeltmesi yine tek gönderimdir; düşen sınamanın kendisi yarışıyorsa yalnız o iş yeniden koşturulur (`gh api -X POST …/actions/jobs/<iş>/rerun`), dala
+  dokunulmaz. Sahibi 24 Aralık'ta deneme dallarının önizlemesini Cloudflare'den kapattı; kapalıyken dalda "Workers Builds" kontrolü görünmez. Kural yine geçerlidir: önizleme bir gün açılabilir.
 - **Aynı anda tek yayın.** Yayın iş akışı, commit artık `main`'in başı değilse reddeder. İki işi birlikte çıkarmak için ilkini birleştir, yayınlamadan ikincisini birleştir, sonuncuyu yayınla.
 - Force-push yapılmaz; rebase sonrası yeni dal adı kullanılır.
 - `scripts/social-engine-core.test.mjs` dosyasının özeti `scripts/ci-optimization.test.mjs` içinde sabitlenmiştir; sarmalayıcı değişirse o sabit de güncellenir. Aynı test ortak `unit` parçalarını `[0,1,2,3]` olarak sabitler; bunlar zorunlu kontrol olabilir, adları değiştirilmemelidir.
-- Oyunun kendi iş akışı (`social-engine-quality.yml`): 20 tekrar beş makineye bölünmüştür; `simulation` işi hepsi geçerse geçer.
+- Oyunun kendi iş akışı (`social-engine-quality.yml`): 20 tekrar on makineye bölünmüştür, süre sınırı 28 dakikadır (yavaş makine ikisini 16 dakikada bitirir); `simulation` işi hepsi geçerse geçer.
 - `npm audit --audit-level=high` CI'de zorunludur; yeni bir uyarı bütün PR'ları düşürür. Çözüm genelde `npm audit fix` (yalnızca kilit dosyası).
 
 ## 4. Sınama anahtarları (yalnızca `?qa=1` ile)

@@ -402,7 +402,7 @@ export const OFF_BOOK = 1.12;
 const OWN = new Set(["isim", "izin", "okul", "yol", "velayet", "cubuk", "vasiyet", "dustu", "son", "yas", "es", "is"]);
 export const ownToAnswer = (at: NonNullable<Career["at"]>): boolean => {
   const l = (at.what ?? "").split(":");
-  if (at.k === "para") return at.id === "ihtiyac" || at.id === "gun";
+  if (at.k === "para") return at.id === "ihtiyac";
   return at.k === "aile" && (at.id === "dugun" || at.id === "sir" || ((at.id === "cocuk" || at.id === "beden" || at.id === "mahalle" || at.id === "son" || at.id === "yas") && (OWN.has(l[0]) || (at.id === "cocuk" && OWN.has(l[1])))));
 };
 export function quietWay(w: World): string {

@@ -28,11 +28,10 @@ export function dated(t: { y17: number; h: number[] }, m: number): number {
 const homeKey = (p: Player): number => hashStr(`${p.home.prop ?? ""}/${p.home.tier}/${p.home.since ?? 0}`);
 /** Nobody who already worked on a screen at home wakes up without a line. */
 export function billsOf(w: World): Bills {
-  const p = w.player,
-    m = minuteOf(w);
+  const p = w.player;
   return (p.bills ??= (() => {
     const line = [...p.house.items.map((q) => q.k), ...p.house.box].includes("bilgisayar") || p.free.on.some((q) => q === "tasarim" || q === "yazilim");
-    return { el: 0, su: 0, due: [], cut: {}, auto: true, net: line ? "ev" : "", soz: line ? m + PROMISE * 30 * DAY : 0, uye: {}, f: { ev: homeKey(p) } };
+    return { el: 0, su: 0, due: [], cut: {}, auto: true, net: line ? "ev" : "", soz: 0, uye: {}, f: { ev: homeKey(p) } };
   })());
 }
 const off = (p: Player, k: BillKind): boolean => p.bills?.cut[k] !== undefined;

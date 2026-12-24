@@ -25,7 +25,8 @@ export async function slowChecks(browser, base, out) {
       await gate;
       return (k < lose ? r.abort() : r.continue()).catch(() => undefined);
     });
-    await page.goto(base);
+    // WebKit and Firefox call a page loaded only when what it asked for later has come as well; a hand does not wait for that
+    await page.goto(base, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => !document.querySelector("#new").disabled, null, { timeout: 30000 });
     return { ctx, page, errs, go, held: () => held };
   };
@@ -51,7 +52,8 @@ export async function slowChecks(browser, base, out) {
     await page.waitForTimeout(150);
     assert.equal(await page.locator("#boot").textContent(), "Mahalle toparlanıyor…");
     assert.ok(await page.locator("#creator").isHidden());
-    await page.screenshot({ path: join(out, "slow-waiting.png") });
+    // only a picture to look at: WebKit has its letters ready when the page is loaded, and this one is not yet
+    await page.screenshot({ path: join(out, "slow-waiting.png"), timeout: 4000 }).catch(() => undefined);
     go();
     await page.locator("#creator").waitFor({ state: "visible", timeout: 20000 });
     assert.equal(await page.locator("#boot").textContent(), "");
