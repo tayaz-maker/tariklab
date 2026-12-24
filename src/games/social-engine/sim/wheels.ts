@@ -249,19 +249,7 @@ export function rideTick(w: World): void {
   }
   const dx = Math.cos(c.a) * c.v * dt,
     dy = Math.sin(c.a) * c.v * dt;
-  let blockedX = false,
-    blockedY = false;
-  // wherever it was left, it can always be driven out of
-  const wedged = !fits(c.k, c.x, c.y),
-    free = (x: number, y: number): boolean => fits(c.k, x, y) || (wedged && rideable(k, x, y));
-  if (free(c.x + dx, c.y)) c.x += dx;
-  else blockedX = true;
-  if (free(c.x, c.y + dy)) c.y += dy;
-  else blockedY = true;
-  if (blockedX !== blockedY && brush(c, dx, dy, blockedX)) {
-    c.v *= 0.97;
-    blockedX = blockedY = false;
-  }
+  const [blockedX, blockedY] = push(c, dx, dy);
   if (blockedX || blockedY) {
     // straight in is a crash, a scrape along the wall only slows it
     const into = (blockedX ? Math.abs(Math.cos(c.a)) : 0) + (blockedY ? Math.abs(Math.sin(c.a)) : 0);
@@ -277,6 +265,23 @@ export function rideTick(w: World): void {
   p.phone.f.fast = Math.max(c.v, (p.phone.f.fast ?? 0) * 0.98);
   tramAhead(w, c);
   if (c.v > 1.2) people(w, c);
+}
+/** So far this way and so far that way, as far as there is room; says which of the two there was none for. */
+export function push(c: Wheels, dx: number, dy: number): [boolean, boolean] {
+  let blockedX = false,
+    blockedY = false;
+  // wherever it was left, it can always be driven out of
+  const wedged = !fits(c.k, c.x, c.y),
+    free = (x: number, y: number): boolean => fits(c.k, x, y) || (wedged && rideable(KINDS[c.k], x, y));
+  if (free(c.x + dx, c.y)) c.x += dx;
+  else blockedX = true;
+  if (free(c.x, c.y + dy)) c.y += dy;
+  else blockedY = true;
+  if (blockedX !== blockedY && brush(c, dx, dy, blockedX)) {
+    c.v *= 0.97;
+    blockedX = blockedY = false;
+  }
+  return [blockedX, blockedY];
 }
 /** Only the wing caught on a corner: the wheel gives a little and the machine slips past it. */
 function brush(c: Wheels, dx: number, dy: number, alongX: boolean): boolean {

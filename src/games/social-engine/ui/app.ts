@@ -534,7 +534,7 @@ function frame(now: number): void {
   last = now;
   const w = current();
   const sleeping = mode === "play" && w.player.sleepUntil > 0,
-    riding = mode === "play" && rideX(w) !== null,
+    riding = mode === "play" && (rideX(w) !== null || w.player.held === "taksi"),
     // waiting at the stop for the car: the clock runs on quickly, but not so fast the car is missed
     waiting = mode === "play" && w.player.held === "tramvay" && !riding,
     // a match is worth watching: it runs at ten times, not at the ninety of a night's sleep
@@ -651,7 +651,7 @@ function frame(now: number): void {
     target = null;
   }
   const t0 = performance.now();
-  const scene = { plain: false, at, alpha, target: photo ? null : target, showPlayer: mode === "play" && !flowing && rideX(w) === null, floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined, going: auto && !auto.aim ? ([auto.x, auto.y] as [number, number]) : null, iris: mode === "play" && !photo ? feel.iris(w, now) : 1, goal: null as { x: number; y: number; id?: string } | null, trail: undefined as [number, number][] | undefined, quiet: mode !== "play" && innerWidth <= 860 };
+  const scene = { plain: false, at, alpha, target: photo ? null : target, showPlayer: mode === "play" && !flowing && rideX(w) === null && w.player.held !== "taksi", floats: photo ? [] : floats, marks: mode === "play" && !photo ? marksOf(w) : undefined, going: auto && !auto.aim ? ([auto.x, auto.y] as [number, number]) : null, iris: mode === "play" && !photo ? feel.iris(w, now) : 1, goal: null as { x: number; y: number; id?: string } | null, trail: undefined as [number, number][] | undefined, quiet: mode !== "play" && innerWidth <= 860 };
   if (decor.on && mode === "play") Object.assign(scene, { decor: decorFrame(w), target: null, showPlayer: false, floats: [], marks: undefined });
   if (mode === "play" && !photo && !decor.on) {
     lookAhead(w, now);
@@ -947,8 +947,8 @@ function hud(w: World, now: number): void {
   }
   $("sleep").hidden = !(p.sleepUntil > 0) || p.held === "dukkan";
   counterStrip(w, now);
-  $("sleep").classList.toggle("ride", p.held === "tramvay");
-  $("sleep-label").textContent = p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}`) : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
+  $("sleep").classList.toggle("ride", p.held === "tramvay" || p.held === "taksi");
+  $("sleep-label").textContent = p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}`) : p.held === "taksi" && w.taksi ? `Taksidesin · ${w.taksi.ad} · ${tl(w.taksi.ucret)}` : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
   if (w.over && !shut) {
     // written down there and then: a life that has ended is not taken up again from an hour earlier (ui/keep.ts)
     shut = true;
@@ -1044,6 +1044,8 @@ function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "dolap") return { icon: "dolap", verb: "Giyin", of: touching() ? "dolap" : t.label };
   if (t.id === "yukle") return { icon: "cep", verb: "Yükle", of: touching() ? t.label.split(" · ")[1] + " kasa" : t.label };
   if (t.id === "kulak") return { icon: "kulak", verb: "Kulak ver", of: touching() ? "iki kişi konuşuyor" : t.label.split(" · ")[1] ?? "" };
+  if (t.id === "taksi") return { icon: "arac", verb: "Bin", of: touching() ? t.label.split(" · ")[1] : t.label };
+  if (t.id.startsWith("kareli:")) return { icon: "arac", verb: "Kirala", of: touching() ? "dakikalık moped" : t.label };
   if (t.id === "isbasi" || t.id === "kesif") return { icon: t.id === "kesif" ? "mercek" : "gece", verb: t.id === "kesif" ? "Bak" : "Gir", of: touching() ? (t.id === "kesif" ? "etrafa" : "işe başla") : t.label };
   if (t.kind === "use" && t.id === "dal") return { icon: "git", verb: "Dal", of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "use" && t.id === "garaj") return { icon: "kilit", verb: "Garaj", of: touching() ? "içeri" : t.label };
@@ -1086,6 +1088,12 @@ const mapMarks = (w: World): Mark[] => {
     out.push({ x: n.x, y: n.y, col: "#5fd07a", pic });
   }
   for (const c of w.player.cars) if (!c.towed && c.id !== w.player.on) out.push({ x: c.x, y: c.y, col: "#4fe3e0", pic: iconCanvas("arac") });
+  // the yellow car that has been called, and where it is to stand
+  const cab = w.taksi;
+  if (cab && cab.st !== "tasir" && cab.st !== "gider") {
+    if (cab.st === "yolda") out.push({ x: cab.at[0], y: cab.at[1], col: "#ffc21f" });
+    if (cab.st === "bekler" || minuteOf(w) >= cab.m) out.push({ x: cab.c.x, y: cab.c.y, col: "#ffc21f", pic: iconCanvas("arac") });
+  }
   // red and blue, turn about, wherever one of them is
   w.chase?.units.forEach((u, i) => out.push({ x: u.x, y: u.y, col: (Math.floor(performance.now() / 180) + i) % 2 ? "#ff3a4a" : "#4a7aff" }));
   if (lead?.at) out.push({ x: lead.at[0], y: lead.at[1], col: "#ffc93f", goal: true });
@@ -1705,6 +1713,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Telefon</h3><p><b>T</b> ile açılır. Selamlaştığın insanlardan numara istersin; sonra arar, nerede olduklarını sorar, çaya çağırırsın. Verdiğin sözü tut: karşındaki gerçekten gidip bekler. <b>İş Kapısı</b>'na gün boyu iş düşer: yakın paketler yürüyerek, kurye işleri tekerlekle, nakliye arabayla. <b>Bankam</b>'dan kira gönderilir.</p>
       <h3>Elden</h3><p>Telefondaki <b>Elden</b>, komşuların elden çıkardıkları. Beğendiğine <b>Git, gör</b> de: sokaktaysa yanına, evdeyse zilini çalmaya gidersin. İyice bak, kusurunu bul, pazarlığını yap. Evde onar, ilana koy; alıcı mesaj atar, söz verdiğini götürürsün. Kusurunu saklarsan duyulur. Salı pazarında örtü de serebilirsin.</p>
       <h3>Tekerlek</h3><p>Rıhtımda günlük scooter kiralanır; Yokuş Oto Galeri satar, tamir eder. Aracın yanında <b>E</b> bindirir, durunca <b>E</b> indirir; <b>WASD</b> ya da çubukla gideceğin yönü gösterirsin, <b>boşluk</b> kornadır. Yağmurda ve karda kayar, benzini biter (pompa Tulumba Sokak'ın ağzında), yayaya çarparsa hayat değişir. Ehliyetin yoksa polise görünme.</p>
+      <h3>Taksi ve kareli moped</h3><p>Telefon › Araç sayfasının tepesinde <b>Dama</b> var: gideceğin yere bas, sarı bir araba Selvi Yokuşu'ndan iner, en yakın yol kenarında altı dakika bekler. Yanına gidip <b>Bin</b>. Mahalle içi hep kısa mesafedir; şoförlerin bu konuda fikri vardır. Çağırıp gelmeyenin yıldızı düşer, yıldızı düşen daha çok bekler. Yağmurda, içki varken, ayakta duramazken yürümekten iyidir. Dört yerde de <b>kareli moped</b> durur: binince saat işler, Araç sayfasından bırakınca durur. Yolda unutulanı Rasim alır, parasını da.</p>
       <h3>Peşindekiler, kaporta, garaj</h3><p>Gaza basıp kaçana ekip otosu takılır. Üstteki şerit seni görüp görmediklerini söyler: gözden kaybolduğun her an çubuk dolar, dolunca vazgeçerler. Köşe dön, kalabalığa karış, bir kapıdan gir, üstünü değiştir; tekerleğin varsa yokuştan, ana caddeden ya da sahilden çık git. Kimse bakmazken <b>Ara sokağa dal</b> bir kez denenir. <b>Dur</b> diyenin cezası üçte bire iner; okunan plaka ertesi sabah mektup olur. Tulumba Kaporta boyar, donatır. Han Garajları'nda aylık bir kapın olur: içerideki araç çalınmaz, çekilmez, aranmaz. Ayın son cumartesisi 22:00'de sahilin doğu ucunda araç buluşması var.</p>
       <h3>Büyük iş, tanık, komiser</h3><p>Adın duyulunca (racon 12) Defter › Cep › <b>Karanlık işler</b>'den sofrayı kurarsın: bir yer seçilir, kapısına üç ayrı saatte gidilip <b>Etrafa bak</b> denir, yanına adam ve bir gecelik alet alınır. Bakmadan giden kör gider. İçeride her şey sırayla gelir; gürültü yükselirse siren de gelir, çanta ancak peşindekiler vazgeçince senindir. Gören varsa dosyada adı yazar: yanına git, konuş. Kimse sonsuza kadar susmaz. Suçun bedeli gün ile ödenir; en çok kazandıran iş, yapılmayandır.</p>
       <h3>Kutu, rehinci, tefeci, depo</h3><p>Büyük işin parası bankaya yatmaz; mutfaktaki <b>bisküvi kutusuna</b> girer. Haftada birazını cebine alırsın; tanığa, komisere, ekibe doğrudan oradan ödenir. Dükkânın varsa pazar gecesi kasasından geçirirsin, çok geçirirsen vergi dairesi gelir. Sahaf Pasajı'nda <b>Emanetçi Münir</b> eşyana, altınına, aracına bir ay para verir; süresi geçen onundur. Geceleri arka kapıda <b>Faizci Sabri</b> sorusuz verir, haftada yüzde on ister. Köprünün Rıhtım ayağındaki yeşil kapıyı kiralarsan vergisiz mal ısmarlarsın: perşembe gecesi rıhtımdan sen taşırsın.</p>

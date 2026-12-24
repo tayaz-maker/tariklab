@@ -15,6 +15,7 @@ import type { Tale, Way } from "../world/nizam.ts";
 import { postOf } from "../world/jobs.ts";
 import { VENUES, areaName, homeOfTier } from "../world/map.ts";
 import type { Face, View, WayOut } from "./career.ts";
+import { damaAct, damaView } from "./dama.ts";
 import { echoAct, echoMinute, echoView } from "./echo.ts";
 import { ferryAt } from "./ferry.ts";
 import { rumour } from "./gossip.ts";
@@ -267,6 +268,7 @@ export function unView(w: World): View | null {
     [k, a] = parts(at);
   if (["agiz", "duydu", "ricasi", "biliyor", "sakladi"].includes(k)) return secretView(w);
   if (k === "yanki") return echoView(w);
+  if (k === "taksi") return damaView(w);
   if (k === "kibrit" || k === "komsu" || k === "yakalandi") return matchView(w);
   const t = tale(w, at);
   if (!t) return null;
@@ -337,6 +339,7 @@ export function unAct(w: World, id: string, ok: boolean): string {
   p.done.un = (p.done.un ?? 0) + 1;
   if (["agiz", "duydu", "ricasi", "biliyor", "sakladi"].includes(k)) return secretAct(w, id, ok);
   if (k === "yanki") return echoAct(w, id, ok);
+  if (k === "taksi") return damaAct(w, id, ok);
   if (k === "kibrit" || k === "komsu" || k === "yakalandi") return matchAct(w, id, ok);
   const t = tale(w, at),
     q = t?.ways[Number(id)];

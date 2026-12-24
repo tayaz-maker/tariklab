@@ -56,6 +56,7 @@ import { habitOption, habitTell } from "./habit.ts";
 import { adSelam, araOptions, araTalk, cumaDur, cumaNow, ilkBakis, yelekLaf } from "./ad.ts";
 import { gorusNow, haneNear } from "./gorus.ts";
 import { listen, overheard, secretOptions, secretSay } from "./secret.ts";
+import { binTaksi, kareliAl, kareliNear, taksiNear } from "./dama.ts";
 import { gate } from "./jail.ts";
 import { taburcu } from "./fate.ts";
 import { icti } from "./saat.ts";
@@ -582,6 +583,12 @@ export function findTarget(w: World): Target | null {
     const q = overheard(w);
     if (q) offer({ kind: "use", id: "kulak", label: `Kulak ver · ${q.a.title} ile ${q.b.title}`, x: (q.a.x + q.b.x) / 2, y: (q.a.y + q.b.y) / 2 }, 0.9, 9);
   }
+  if (room === 0 && allHere()) {
+    const cab = w.taksi ? taksiNear(w) : null,
+      moped = kareliNear(w);
+    if (cab) offer({ kind: "use", id: "taksi", label: cab.label, x: cab.x, y: cab.y }, cab.d - 1.2, 1.3);
+    if (moped) offer({ kind: "use", id: `kareli:${moped.id}`, label: moped.label, x: moped.x, y: moped.y }, moped.d - 0.4, 1);
+  }
   if (p.nizam?.masa && allHere()) {
     const q = tableNow(w);
     if (q) offer({ kind: "use", id: "masa", label: q.label, x: p.x, y: p.y }, -1, 9);
@@ -644,7 +651,7 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "off") return dismount(w);
   if (t.kind === "use") {
-    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : doThing(w, Number(t.id));
+    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "taksi" ? binTaksi(w) : t.id.startsWith("kareli:") ? kareliAl(w, Number(t.id.slice(7))) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : doThing(w, Number(t.id));
     if (said) w.toast = { text: said, tick: w.tick };
     return p.held !== null;
   }

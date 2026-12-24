@@ -294,6 +294,14 @@ export type Wheels = {
   garaj?: boolean;
   /** With Emanetçi Münir until it is fetched (sim/shade.ts). */
   rehin?: boolean;
+  /** Hired by the minute since then, and for how many minutes nobody has sat on it (sim/dama.ts). */
+  dk?: number;
+  bos?: number;
+};
+/** A yellow car on its way, at the kerb, with the player in it or going home again (sim/dama.ts): who drives, where to and what it will be called. */
+export type Taksi = {
+  st: "yolda" | "bekler" | "tasir" | "gider"; who: number; c: Wheels; at: [number, number]; to: [number, number]; yol: [number, number][]; ad: string;
+  m: number; son: number; ucret: number; laf?: number; sordu?: 1; oldu?: 1; bitti?: 1;
 };
 
 /** Something bought for the flat, and the cell its near corner stands on. */
@@ -578,6 +586,8 @@ export type Player = {
   cal?: Cal;
   /** Who looks, what is known, what comes back (sim/fame.ts). */
   un?: Fame;
+  /** What the drivers think of one, how many rides there have been, what has come up in them and when (sim/dama.ts). */
+  dama?: { puan: number; n: number; had: Record<string, number>; f: Record<string, number> };
   /** Money that cannot be shown, and those who do not ask (sim/shade.ts). */
   golge?: Shade;
   /** The days inside, for as long as they last (sim/jail.ts). */
@@ -1188,6 +1198,9 @@ export type World = {
   chase?: Chase | null;
   /** The boxes over the doors that see nothing just now, and until when (sim/tani.ts). */
   kor?: Record<string, number>;
+  /** The yellow car that has been called, if one has; and the four mopeds that are hired out by the minute (sim/dama.ts). */
+  taksi?: Taksi;
+  kareli?: { id: number; x: number; y: number; a: number; var: 0 | 1; c?: number }[];
   /** The second stream of dice: whatever came with the telephone rolls here, so that the street's own days fall as they did. */
   rng2: number;
   /** Other people's vehicles, standing about or ridden by their owners. */

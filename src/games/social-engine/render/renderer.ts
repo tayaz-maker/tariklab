@@ -4,6 +4,7 @@
 import { calledBy } from "../core/name.ts";
 import { allHere } from "../core/late.ts";
 import { extrasAt, outAt } from "../world/fairs.ts";
+import { kareliler, soforOf } from "../sim/dama.ts";
 import { gorusNow } from "../sim/gorus.ts";
 import { gozler, lantern, lanternInk, laidOut, quayside, strung } from "./feast.ts";
 import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
@@ -618,7 +619,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       if (q.towed) continue;
       const me = f.showPlayer && w.player.on === q.id,
         [qx, qy] = me ? f.at("player", q.x, q.y) : [q.x, q.y];
-      traffic.push({ c: q, x: qx, y: qy, a: q.a, who: me ? w.player.look : null, me, load: me && !!w.player.phone.gig && w.player.phone.gig.at > 0 });
+      traffic.push({ c: q.dk ? { ...q, k: "kareli" } : q, x: qx, y: qy, a: q.a, who: me ? w.player.look : null, me, load: me && !!w.player.phone.gig && w.player.phone.gig.at > 0 });
     }
     for (const q of w.street) {
       const n = ridden(w, q) ? w.npcs.find((o) => o.id === q.from) : undefined;
@@ -627,6 +628,13 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       traffic.push({ c: q, x: qx, y: qy, a: n ? Math.atan2(n.fy, n.fx) : q.a, who: n ? n.look : null, me: false, load: !!q.from });
     }
     if (allHere() && !f.posed) {
+      // a yellow car that has been called, and the chequered mopeds where they were left
+      const cab = w.taksi;
+      if (cab && (cab.st !== "yolda" || m >= cab.m)) {
+        const [qx, qy] = cab.st === "tasir" ? f.at("player", cab.c.x, cab.c.y) : [cab.c.x, cab.c.y];
+        traffic.push({ c: { ...cab.c, k: "taksi" }, x: qx, y: qy, a: cab.c.a, who: soforOf(cab).look, me: false, load: false });
+      }
+      for (const q of kareliler(w)) if (q.var) traffic.push({ c: { id: -40 - q.id, k: "kareli", x: q.x, y: q.y, a: q.a, v: 0, fuel: 1, cond: 100, col: 2, how: "other", tax: 0 }, x: q.x, y: q.y, a: q.a, who: null, me: false, load: false });
       // whoever is after the player; and the open bonnets on the quay, one night a month
       w.chase?.units.forEach((u) => {
         if (u.k === "ekip") traffic.push({ c: { id: -1, k: "ekip", x: u.x, y: u.y, a: u.a, v: u.v, fuel: 1, cond: 100, col: 0, how: "other", tax: 0 }, x: u.x, y: u.y, a: u.a, who: null, me: false, load: false });

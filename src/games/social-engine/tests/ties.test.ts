@@ -28,6 +28,7 @@ import { kap } from "../sim/bulas.ts";
 import { agenda } from "../sim/agenda.ts";
 import { hire, momentAct, momentView } from "../sim/career.ts";
 import { habitMinute, huyOf } from "../sim/habit.ts";
+import { binTaksi, cagir } from "../sim/dama.ts";
 import { niyetAct, niyetler } from "../sim/sabah.ts";
 import { postOf } from "../world/jobs.ts";
 import { SUPHE } from "../world/mend.ts";
@@ -746,4 +747,43 @@ test("looked at, known, owed, matched, printed, come back: each of the six moves
   was = all(y);
   evening(y, "un", "yanki:kira", "olay", "0");
   moved("what comes back", y, was, all(y));
+});
+
+test("a yellow car and a moped by the minute: money, legs, the street's talk, the file and what the drivers think of one", () => {
+  const w = createWorld(3, "Ada", undefined, true, {}),
+    p = w.player;
+  if (p.opening) p.opening.at = "";
+  w.tick = (20 * DAY + hm(11) - 300) * TPM;
+  minuteOf(w);
+  w.weather = { kind: "clear", from: 0, to: 0 };
+  Object.assign(p, { money: 500, x: 60.5, y: 12.6, energy: 50, hunger: 10 });
+  p.rent.due = p.phone.plan = p.career.next = 1e12;
+  if (p.family) p.family.next = 1e12;
+  for (let i = 0; i < 20 && !w.taksi; i++) cagir(w, "d1");
+  for (let i = 0; i < 40 * TPM && w.taksi?.st !== "bekler"; i++) step(w);
+  Object.assign(p, { x: w.taksi!.c.x, y: w.taksi!.c.y + 1 });
+  // the radio has described somebody
+  p.law.heat = 40;
+  p.law.charges = [{ k: "gasp", m: 0, proof: 0.5 }];
+  w.taksi!.sordu = 1;
+  const energy = p.energy,
+    at = minuteOf(w);
+  binTaksi(w);
+  w.taksi!.laf = 0;
+  for (let i = 0; i < 60 * TPM && !p.career.at; i++) step(w);
+  assert.equal(p.career.at?.id, "taksi:aranan");
+  assert.ok(p.energy > energy - 2 && minuteOf(w) - at < 25, "there in no time, and not on one's own legs");
+  p.rpg.attr.maske = 0;
+  const heat = p.law.heat;
+  let told = 0;
+  for (let s = 0; s < 30; s++) {
+    const v = structuredClone(w);
+    v.rng2 = (v.rng2 + s * 7919) >>> 0;
+    momentAct(v, "0");
+    if (v.player.law.heat > heat && v.player.law.charges[0].proof > 0.5) told++;
+  }
+  assert.ok(told > 3, "a face in a mirror ends up in a file");
+  const money = p.money;
+  momentAct(w, "1");
+  assert.ok(money - p.money > 100 && p.law.racon > 0, "or is paid for");
 });
