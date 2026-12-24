@@ -14,7 +14,7 @@ import type { Way } from "./moments.ts";
 
 export type Stage = "yolda" | "bebek" | "kucuk" | "okul" | "ergen" | "genc";
 export type Fit =
-  | "esli" | "essiz" | "yaz" | "kis" | "kres" | "nine" | "bakici" | "anahtar" | "servis" | "ders" | "arkadas" | "kursu" | "gergin" | "kardesli" | "tek" | "uzun" | "sira" | "erkek" | "kadin" | "bahar" | "okur" | "calisir" | "ayri";
+  | "esli" | "essiz" | "yaz" | "kis" | "kres" | "nine" | "bakici" | "anahtar" | "servis" | "ders" | "arkadas" | "kursu" | "gergin" | "kardesli" | "tek" | "uzun" | "sira" | "erkek" | "kadin" | "bahar" | "okur" | "calisir" | "ayri" | "okulda";
 export type KidMoment = {
   id: string;
   /** From which age to which: a whole number for `to` takes that year in, a broken one is where it stops. While it is on the way: how many
@@ -102,6 +102,34 @@ const BEBEK: KidMoment[] = [
 
 // ---- three to five ---------------------------------------------------------------------------------------------------------------------------------
 const KUCUK: KidMoment[] = [
+  K("hayir", 1.5, 2, "Yeni kelimesi: \"Hayır.\" Soru sormamıştın.", { gap: 240 },
+    ["\"Uyumak yok\"", null, "\"Hayır!\" dedi, yattı, uyudu. Yöntem bir hafta çalıştı; sonra {c} de çalıştı.", "r4 n3 t1 e4 m4"],
+    ["Sen de \"hayır\" de", null, "On bir kere karşılıklı. On ikincide güldü. Kimin kazandığı zapta geçmedi.", "n6 r5 v3 e-3 m3"],
+    ["Sabret", null, "Sabrettin. \"Hayır,\" dedi sabrına.", "v3 m-2"]),
+  K("kumanda", 1.2, 2, "Kumanda kayıp. {c} çamaşır makinesinin önüne oturmuş, kapağa bakıyor; yayını bekliyor.", {},
+    ["Makinenin içine bak", null, "Kumanda, tek çorap, yarım simit, senin anahtarın. Makineyi çalıştıran olmamış; bu sefer.", "k5 r3 n2 m2"],
+    ["Bir gömlek at, yanına otur", null, "Kapağın önünde yan yana. Siyah beyaz bir gömlek döndü durdu. Kırk dakika, reklamsız.", "r7 n8 d-8 m4"],
+    ["Yeni kumanda al", null, "Eskisi ertesi gün çıktı. Şimdi iki kumanda var, ikisi de onda.", "n3 p-35 m1"]),
+  K("kutu", 1.4, 3, "Oyuncak bir köşede duruyor. {c} kutusunda oturuyor. Kutu şimdi vapur.", {},
+    ["Bilet al", null, "Bilet bir düğme. Karşıya dört kere gidildi. Martı da vardı; sendin.", "r7 n9 e-4 m6"],
+    ["Kutuya pencere aç", null, "Baktı, el salladı. Üç gün postasını oradan aldı.", "k5 n6 r4 d4"],
+    ["Oyuncağı göster", null, "Baktı, kutuya aldı. Oyuncak artık yolcu; biletini de sen ödedin.", "k2 n2 m1"]),
+  K("kasa", 1.6, 3, "Market kasasında yere yattı. Sebep bir sakız. Kuyruk sustu; herkes senin ne yapacağına bakıyor.", { gap: 300 },
+    ["Yanına çömel, bekle", null, "Üç dakika. Kasiyer fişi bekletti, kuyruk nefesini. Kalktı, elini tuttu. Sakız rafta kaldı.", "r7 u4 v3 e-6 i2"],
+    ["Sakızı al", null, "Sustu. Kuyruk da. Yarın aynı yere yatacağını ikiniz de biliyorsunuz.", "n4 x2 v-2 p-2"],
+    ["Kucağına al, çık", null, "Alışveriş kasada kaldı, siz kapıda. Kasiyer poşeti camdan gösterdi; akşam aldın.", "r1 n-3 e-9 m-2"]),
+  K("lazimlik", 1.8, 2, "Lazımlık odanın ortasında. Üstünde oyuncak ayı oturuyor. {c} bekliyor: önce o.", {},
+    ["Ayıyı alkışla", null, "Ayı başardı, alkışlandı. Sırası gelince {c} de alkış istedi; hak etmişti.", "r5 u4 n6 m5"],
+    ["Takvime yıldız yapıştır", null, "On dört yıldız. On beşinciyi alnına yapıştırdı, bakkala öyle gitti.", "v3 u2 n5 b1"],
+    ["Acele ettirme", null, "İki hafta sonra kendisi haber verdi. Haber biraz geç gelmişti; niyeti iyiydi.", "r5 d8 m1"]),
+  K("ters", 2, 3, "Ayakkabılarını kendi giydi. Ters. Çok gururlu; kapıdan çıkmanıza iki dakika var.", {},
+    ["Ters çıkın", null, "Mahalleyi ters ayakkabıyla geçti. Berberin önünde üç kişi baktı, üçü de bir şey demedi.", "r6 n7 v4 e-2 m3"],
+    ["\"Ayaklar küsmüş, barıştıralım\"", at("karizma", 3), "Değiştirdi. Merdivende ayaklara el sıkıştırdı.", "r7 n7 t2 m4", "\"Küsmemişler,\" dedi. Konu kapandı; ters gidildi.", "r3 n4 v3 m2"],
+    ["Sen giydir", null, "On saniye sürdü. Merdivende çıkardı, baştan giydi. Ters.", "v4 u-3 e-4 m-1"]),
+  K("karanlik", 2, 5, "Gece ikide yanına geldi, yastığıyla. \"Odamda karanlık var.\"", { gap: 420 },
+    ["Kenara çekil", null, "Yatağın altıda beşi onun. Sabah hâlâ yataktaydın; bunu başarı saydın.", "r8 n6 e-10 m2"],
+    ["Karanlığı birlikte gezin", null, "El feneriyle dolaştınız. Karanlık dolabın arkasına kaçtı. {c} dolaba iyi geceler diledi.", "r7 k5 n5 v2 e-8"],
+    ["Işığı açık bırak", null, "Işık açık, kapı aralık, bardakta su. Şartnameyi kabul ettin.", "n4 u1 r2 e-3"]),
   K("neden", 3, 5, "Günün kırk birinci \"neden\"i: \"Deniz neden bitiyor?\"", { gap: 200 },
     ["\"Bitmiyor, biz göremiyoruz\"", at("zihin", 4), "Sustu. Denize uzun uzun baktı. \"O da bizi göremiyor,\" dedi.", "r6 k8 z2 m6", "\"Neden göremiyoruz?\" Kırk iki.", "k5 e-4"],
     ["\"Çünkü\"", null, "\"Çünkü neden?\" dedi. Bir kelimeyi kaybettin, bir daha kullanamayacaksın.", "k3 e-3"],
@@ -144,10 +172,10 @@ const KUCUK: KidMoment[] = [
 
 // ---- at school ----------------------------------------------------------------------------------------------------------------------------------------
 const OKUL: KidMoment[] = [
-  K("servis", 5, 7, "Önlük bir beden büyük, çanta kendisinden büyük. Servisin kapısında bir kere döndü, baktı.", {},
+  K("servis", 5, 7, "Önlük bir beden büyük, çanta kendisinden büyük. Servisin kapısında bir kere döndü, baktı.", { if: "servis", w: 30 },
     ["El salla", null, "Salladın. O sallamadı; arkadaşları görür. Camdan iki parmak kalktı, yalnız senin göreceğin kadar.", "r7 n6 m4"],
     ["Servisin peşinden git", null, "Okulun kapısına kadar yürüdün. Orada on bir ebeveyn daha vardı; kimse kimseyle göz göze gelmedi.", "r4 e-8 m2"]),
-  K("aileodev", 6, 9, "Ödev: \"Ailemi tanıtıyorum.\" Meslek hanesinde sıra sende. Kalem havada.", {},
+  K("aileodev", 6, 9, "Ödev: \"Ailemi tanıtıyorum.\" Meslek hanesinde sıra sende. Kalem havada.", { if: "okulda" },
     ["Doğrusunu yaz", null, "Yazdı. Sınıfta okudu. Öğretmen altına \"Çok samimi\" yazmış; kırmızıyla.", "r6 o3 u2 m3"],
     ["\"Serbest\"", null, "\"Hapisten mi?\" diye sordu. Gülmedin. Sonra güldün.", "r3 t2 m2"],
     ["Biraz büyüt", at("maske", 4), "Kâğıtta \"ithalat ihracat\" yazıyor. Sınıfta alkış almış. Öğretmen seni görmek istiyor; ithalat soracak.", "n5 x3 i2", "\"Bu yalan mı?\" dedi. Sildiniz. Silgi izi kaldı, soru da.", "r-3 u-2 m-2"]),
@@ -159,7 +187,7 @@ const OKUL: KidMoment[] = [
     ["Dinle, buz koy", null, "Anlattı. Sebep bir silgiydi. İkisi de silgiyi kaybetmiş; yarın birlikte arayacaklar.", "r8 n3 u3 w-3"],
     ["\"Sen de vur\"", null, "Ertesi gün ikisinin de velisi çağrıldı. Öbür çocuğun babasıyla aynı bankta oturdunuz, aynı cümleyi kurmuştunuz.", "s4 u-4 o-4 w2 i-2"],
     ["Öbür evi ara", at("karizma", 4), "Telefonda iki yetişkin, iki özür. Cumartesi parkta buluşuldu; en çok siz konuştunuz.", "r4 w-4 i2 a2", "\"Benimki yapmaz,\" dedi ses. Yapmış; seninki de yapmıştı.", "w1 m-3"]),
-  K("agacrol", 6, 10, "Yıl sonu gösterisinde ağaç olacak. Repliği yok. Üç haftadır çalışıyor.", {},
+  K("agacrol", 6, 10, "Yıl sonu gösterisinde ağaç olacak. Repliği yok. Üç haftadır çalışıyor.", { if: "okulda" },
     ["En öne otur", null, "Rüzgâr sahnesinde herkesten iyi sallandı. Yanındaki prens repliğini unuttu; ağaç fısıldadı.", "r8 n10 a3 t2 m8 e-3"],
     ["Yaprağını sen dik", null, "Kırk iki yaprak. Biri provada düştü. \"Sonbahar,\" dedi öğretmen, kurtardı.", "r6 n6 e-8 p-15 m4"],
     ["\"Bu sefer gelemem\"", null, "\"Tamam,\" dedi. Tamamı ağaç gibi söyledi: hiç kıpırdamadan.", "r-9 n-8 m-4"]),
@@ -167,7 +195,7 @@ const OKUL: KidMoment[] = [
     ["Eskini ver", null, "Üç yaşında, ekranı çatlak. \"Antika,\" dedi. Sonra uyurken elinden aldın.", "n8 r3 w-3 o-3 a1"],
     ["\"Karneden sonra\"", null, "Karneye kadar evde bir geri sayım başladı. Buzdolabında, büyük harfle.", "o5 l2 u2 n-2"],
     ["Yenisini al", null, "O akşam seni aradı. Yan odadan. \"Çalışıyor mu?\" Çalışıyordu.", "n12 r3 w-4 o-4 p-900"]),
-  K("ogretmen", 7, 13, "Öğretmen çağırdı: \"Zeki ama çalışmıyor.\" Bu cümleyi bir kere daha duymuştun; o zaman annen dinliyordu.", { gap: 500, w: 1.2 },
+  K("ogretmen", 7, 13, "Öğretmen çağırdı: \"Zeki ama çalışmıyor.\" Bu cümleyi bir kere daha duymuştun; o zaman annen dinliyordu.", { gap: 500, w: 1.2, if: "okulda" },
     ["Birlikte bir saat koyun", null, "Her akşam yedi buçuk. İlk hafta ikiniz de saate baktınız, ikinci hafta yalnız o.", "o8 v3 r2 l2 e-5"],
     ["\"Ne seviyor?\" diye sor", null, "Öğretmen durdu. \"Sahi,\" dedi. İkiniz de sormaya eve gittiniz.", "o4 k5 r5 l-2"],
     ["\"Ben de öyleydim\"", null, "Öğretmen seni süzdü. Sonuca baktı. Not aldı.", "r3 o-2 m2"]),
@@ -175,7 +203,7 @@ const OKUL: KidMoment[] = [
     ["Yüzde yüz", null, "\"Bir dahaki toplantı altı ay sonra,\" dedi, elini sıktı. Kâğıdı da imzalattı.", "n6 r3 t3 p-40"],
     ["Pazarlık et", at("karizma", 4), "Yüzde otuzda anlaştınız. İkiniz de öbürünün zorlandığını sandı.", "t5 z2 r4 p-20", "Yüzde otuzdan yüzde altmışa çıktı. Kaybettiğini üç gün sonra anladın.", "t6 n6 p-30 m2"],
     ["\"Bulaşık sırası da artar\"", null, "Kâğıdı katladı. \"Düşüneyim,\" dedi. Hâlâ düşünüyor.", "z2 n-2 u1"]),
-  K("canta", 8, 13, "Teneffüste çantasını saklayan biri varmış. Adını söylemedi. Yüzünü söyledi.", { w: 1.2 },
+  K("canta", 8, 13, "Teneffüste çantasını saklayan biri varmış. Adını söylemedi. Yüzünü söyledi.", { w: 1.2, if: "okulda" },
     ["Öğretmenle sen konuş", null, "Konuştun. Çanta bir daha kaybolmadı. O çocuk da bir gün bizimkiyle simit böldü; o da saklanıyormuş.", "r5 w-6 n5 e-4"],
     ["\"Sen olsan ne yapardın?\" diye sor", null, "Uzun uzun düşündü. Ertesi gün çantayı kendisi sakladı, sonra birlikte buldular. Bir oyun olmuş.", "z3 v3 w-4 r6"],
     ["\"Büyüyünce geçer\"", null, "Büyümek uzun bir şey. O gece ışığı açık yattı.", "r-6 n-7 w5 m-3"]),
@@ -187,10 +215,10 @@ const OKUL: KidMoment[] = [
     ["Hocayla konuş", null, "Hoca \"Haftaya,\" dedi. Haftaya on dakika oynadı. İki kere topa değdi; ikisini de anlattı.", "n6 r2 b2"],
     ["\"Isınmak da oyundur\"", null, "Baktı sana. \"{sen}, sen hiç oynadın mı?\" dedi. Hiç oynamamıştın.", "r4 v3 m3"],
     ["Akşam ikiniz oynayın", null, "Sokakta tek kale. On üçe dokuz kaybettin. Hakem Cevat'mış; yıllar sonra.", "r9 n9 b4 e-10 m5"]),
-  K("gezi", 8, 13, "Sınıf gezisi: Bilim Merkezi. Kırk lira, imza, bir de \"yanında su bulundursun\".", { gap: 330 },
+  K("gezi", 8, 13, "Sınıf gezisi: Bilim Merkezi. Kırk lira, imza, bir de \"yanında su bulundursun\".", { gap: 330, if: "okulda" },
     ["İmzala, ver", null, "Akşam üç saat anlattı. Yerçekimini anladın; daha önce bilmiyormuşsun.", "n8 k6 z2 p-40 r2"],
     ["\"Bu ay olmasın\"", null, "\"Zaten gitmek istemiyordum,\" dedi. İkiniz de o cümlenin nereden geldiğini bildiniz.", "r-4 n-7 x2 m-4"]),
-  K("kopya", 9, 14, "Kopya çekerken yakalanmış. Kâğıtta senin el yazın var; dün akşam \"örnek\" diye yazmıştın.", {},
+  K("kopya", 9, 14, "Kopya çekerken yakalanmış. Kâğıtta senin el yazın var; dün akşam \"örnek\" diye yazmıştın.", { if: "okulda" },
     ["Müdüre doğrusunu anlat", null, "Müdür kâğıda baktı, sana baktı. \"Örnek de yanlış,\" dedi.", "r5 o-3 u3 i-1 m1"],
     ["Sınava birlikte yeniden çalışın", null, "Bu sefer yetmiş aldı. Kendi yazısıyla. Buzdolabına o kâğıt asıldı.", "o8 v4 r5 e-8"],
     ["\"Yakalanmasaydın\"", null, "Güldü. Sonra sana baktı, gülmedi. Bu cümle yıllarca evde kaldı.", "x4 u-5 o-4 m-3"]),
@@ -218,7 +246,7 @@ const ERGEN: KidMoment[] = [
     ["Bekle", null, "Dört dakika. Kapı açıldı. \"Bekledin,\" dedi. İlk kez bir şeyi başarmıştın onun gözünde.", "r7 u3 m3"],
     ["\"Bu evin kapıları benim\"", null, "Kapı senin çıktı. İçerisi değildi.", "r-7 a-3 n-4"],
     ["Altından not at", null, "\"Makarna var.\" Geri geldi: \"Kaç dakika?\" O akşam altı mektup gidip geldi.", "r6 n5 t2 m4"]),
-  K("asma", 14, 17, "Okuldan mesaj: \"Öğrencimiz bugün derslere katılmamıştır.\" Öğrencimiz akşam eve tam saatinde geldi.", { gap: 260, w: 1.4 },
+  K("asma", 14, 17, "Okuldan mesaj: \"Öğrencimiz bugün derslere katılmamıştır.\" Öğrencimiz akşam eve tam saatinde geldi.", { gap: 260, w: 1.4, if: "okulda" },
     ["\"Gününüz nasıldı?\"", null, "\"İyi,\" dedi. Sustun. Sekiz dakika sonra \"Sahile gittik,\" dedi. Sessizlik iyi sorudur.", "r7 u4 l-4 o-2"],
     ["Mesajı masaya koy", null, "Okudu. \"Tamam,\" dedi. Tamamın içinde üç cümle vardı, hiçbiri çıkmadı.", "r-3 o3 l3 x2"],
     ["Bir gün birlikte asın", null, "Salı. Vapur, simit, hiç sınav konuşmamak. Çarşamba kendi kalktı.", "r10 n10 l-8 o-3 m7 e-4"]),
@@ -249,10 +277,10 @@ const ERGEN: KidMoment[] = [
   K("kafe", 15, 17, "Yazın kafede çalışmak istiyor. \"Bahşiş benim,\" diyor. \"Ütü senin.\"", { if: "yaz" },
     ["\"Haftada üç gün\"", null, "İlk hafta ayakları şişti, ikinci hafta herkesin kahvesini biliyordu. Sana da bir kahve ısmarladı; hesabı uzattı.", "v6 t4 s2 r4 n4 p60"],
     ["\"Dinlen, sınav yılı\"", null, "Dinlendi. Dinlenmek de yoruyormuş; bütün yaz bunu anlattı.", "o4 n-4 v-1"]),
-  K("yol", 14, 15, "Okulun kapısında seni görünce yolunu değiştirdi. Köşeden baktı, geri geldi. \"Neden geldin?\"", {},
+  K("karsi", 14, 15, "Okulun kapısında seni görünce yolunu değiştirdi. Köşeden baktı, geri geldi. \"Neden geldin?\"", { if: "okulda" },
     ["\"Geçiyordum\"", null, "Geçmiyordun. Yan yana yürüdünüz; o iki adım önde, sen iki adım gururlu.", "r4 n2 m2"],
     ["\"Anahtarı unutmuşsun\"", null, "Aldı. Arkadaşlarına \"Komşumuz,\" dedi. Eve kadar komşu komşu geldiniz.", "r5 t2 m1"]),
-  K("fisilti", 17, 17, "Sınav haftası. Evde herkes fısıldıyor. Buzdolabı bile.", {},
+  K("fisilti", 17, 17, "Sınav haftası. Evde herkes fısıldıyor. Buzdolabı bile.", { if: "okulda", w: 6 },
     ["Sınav konuşulmasın", null, "Beş gün hava durumu konuştunuz. Yağmur bile sınav gibi yağdı ama kimse söylemedi.", "l-8 n6 r6 o2"],
     ["Birlikte son tekrar", at("zihin", 5), "Türev sana hâlâ kırgınmış. Yine de üçüncü soruda barıştınız.", "o7 r5 z2 e-8", "Türevi sen de bilmiyordun. O anlattı; anlatınca o öğrendi.", "o5 r7 m3 e-8"],
     ["\"Bütün ailenin gözü sende\"", null, "Biliyordu. O gözlerin hepsini tek tek sayabilirdi.", "l9 n-8 o-2 r-4"]),
@@ -331,20 +359,32 @@ export const KID_MOMENTS: KidMoment[] = [...BEBEK, ...KUCUK, ...OKUL, ...ERGEN, 
 /** The name is asked at the bed; the three names stand in the ways. */
 export const NAMING = "Hemşire bir form uzattı. \"Adı?\" İkiniz de dokuz aydır bu soruya çalışıyordunuz.";
 export const NAMED = ["{c}. Üç kere söylediniz. Üçünde de bir şey yerine oturdu.", "{c} dediler, döndü. Tesadüf. Kimse tesadüf demedi.", "{c}. Kulağına da söylendi. Esnedi; kabul etti."];
-export const REPORT: Record<"iyi" | "orta" | "zayif", KidMoment> = {
-  iyi: K("karneiyi", 6, 17, "Karne. Hepsi iyi, biri çok iyi. {c} kâğıdı ters verdi; sen çevirince yüzüne baktı.", {},
+export const REPORT: Record<"iyi" | "orta" | "zayif", KidMoment[]> = {
+  iyi: [K("karneiyi", 6, 17, "Karne. Hepsi iyi, biri çok iyi. {c} kâğıdı ters verdi; sen çevirince yüzüne baktı.", {},
     ["Buzdolabına as", null, "Mıknatıs düştü, karne düşmedi. Bir ay herkes suya karnenin önünden gitti.", "r6 n8 o2 m7"],
     ["Hediye al", null, "Bisiklet istemişti. Zilini aldın, \"bisiklet sonra\" dedin. Zili bir ay çaldı.", "n9 r3 p-45 m4"],
     ["\"O tek 'iyi' neden 'pek iyi' değil?\"", null, "Kâğıdı aldı, baktı, katladı. Küçülünce cebe sığdı.", "o3 l5 n-9 r-7"]),
-  orta: K("karneorta", 6, 17, "Karne. Ne iyi ne kötü. Beden eğitimi pek iyi; matematik öğretmeni bir şey yazmış, okunmuyor.", {},
+  K("karneiyi2", 6, 17, "Karne iyi. Altında öğretmenin notu: \"Arkadaşlarına da anlatıyor.\" {c} notu üç kere okuttu; üçünde de başka yere bakarak.", {},
+    ["Memleketi ara, okusun", null, "Okudu. Telefonun öbür ucunda alkış koptu, ardından bir şey devrildi.", "r5 n8 g8 t1 m6"],
+    ["\"Kime anlatıyorsun?\"", null, "Dört isim saydı. Dördü de zayıf almış, bu sefer geçmiş. Karnesinden çok buna sevindi.", "r7 n7 a3 t2 m7"],
+    ["\"Aferin\", televizyona dön", null, "Karneyi kapının altından bir daha itti. Bu sefer resimli tarafı üstte.", "n-3 r-4 m-1"])],
+  orta: [K("karneorta", 6, 17, "Karne. Ne iyi ne kötü. Beden eğitimi pek iyi; matematik öğretmeni bir şey yazmış, okunmuyor.", {},
     ["\"Hangisini sevdin?\"", null, "\"Resim,\" dedi. Karnede resim yoktu. Arkasına çizmiş.", "r6 n5 k3 m3"],
     ["Yazıyı birlikte çözün", at("zihin", 3), "\"İsterse yapar\" yazıyormuş. {c} iki kere okudu.", "o5 v3 r3", "\"İstese yapar\" mı, \"iste, yaptır\" mı? Tartışması karneden uzun sürdü.", "r4 m3"],
     ["\"Seneye daha iyi\"", null, "Seneye kadar kimse konuşmadı.", "o1 n-1"]),
-  zayif: K("karnezayif", 6, 17, "Karne. İki zayıf. Kâğıdı kapıdan uzattı, kendisi merdivende bekledi.", {},
+  K("karneorta2", 6, 17, "Karne orta. {c} sana vermeden önce kendisi değerlendirmiş: arkasına \"ben buna yetmiş veririm\" yazmış.", {},
+    ["\"Ben seksen veririm\"", null, "Pazarlık seksen beşte bitti. Resmî değil ama ikinizin de imzası var.", "r8 n7 t2 m5"],
+    ["\"Eksik otuz nerede?\"", null, "Saydı: on beş matematik, on kompozisyon, beş de cam kenarı. Cam kenarından taviz yok.", "o5 z1 l2 r2"],
+    ["Bir şey deme, imzala", null, "İmzaladın. İmzana bakıp \"Sen bununla yetmiş alamazsın,\" dedi.", "r1 n1 m2"])],
+  zayif: [K("karnezayif", 6, 17, "Karne. İki zayıf. Kâğıdı kapıdan uzattı, kendisi merdivende bekledi.", {},
     ["Merdivene otur", null, "Yan yana oturdunuz. Işık söndü, yaktınız, söndü. Karanlıkta daha kolay konuşuluyormuş.", "r10 n6 o3 l-4 m-1"],
     ["Plan yap: her akşam bir saat", null, "Plan buzdolabında. Üç renk. İlk hafta tutuldu; ikincisi de, neredeyse.", "o7 l4 v3 n-3"],
     ["\"Ben senin yaşındayken…\"", null, "Senin yaşındayken iki zayıfın vardı. Annen tam o anda aradı.", "r3 g3 m2"],
     ["Bağır", null, "Kapıcı duydu, dördüncü kat duydu. Merdivende ışık söndü, kimse yakmadı.", "r-11 n-12 o-2 x3 m-5"]),
+  K("karnezayif2", 6, 17, "Karneyi üç gün sonra buldun: bisküvi kutusunda. Bisküviler de yoktu.", {},
+    ["Kutuya bisküvi koy, karneyi al", null, "Akşam kutuyu açtı, anladı. Yanına oturdu. Birlikte yediniz, sonra konuştunuz; o sırayla.", "r10 n5 u3 l-3 m2"],
+    ["\"Bunu bana sen getirecektin\"", null, "\"Üzülme diye,\" dedi. Üzüldün; ama başka bir şeye.", "r4 u3 o2 x1 m-1"],
+    ["Etüt yazdır", null, "Üç akşam etüt. Notlar kıpırdadı; bisküvi kutusu artık kilitli bir çekmecede.", "o6 l5 n-5 r-2 p-90"])],
 };
 export const BIRTHDAY: KidMoment[] = [
   K("pasta", 1, 6, "Doğum günü. {c} mumlara bakıyor. Üflemeyi değil, yakmayı istiyor.", { gap: 300 },
@@ -359,12 +399,31 @@ export const BIRTHDAY: KidMoment[] = [
     ["Kulaklık al", null, "Taktı. Bir daha çıkarmadı. \"Teşekkür ederim\"i de içinden söyledi, dudağından okudun.", "n9 r3 p-160"],
     ["Mektup yaz", null, "Okumadı, \"Sonra,\" dedi. Yıllar sonra taşınırken çekmecede bulundu: köşeleri yumuşamış.", "r11 n5 m6"],
     ["İstemediğine inan", null, "İnandın. O da istemediğine inanmak zorunda kaldı.", "r-6 n-7 m-2"]),
+  K("pasta2", 1, 6, "Doğum günü. Pastanın üstünde adı yanlış yazılmış; pastacı \"Yeni harf devrimi,\" diyor.", { gap: 300 },
+    ["Bir harfi sen ye", null, "Düzeldi. {c} geri kalan harfleri saydı, hepsini istedi. Adını yiyerek öğrendi.", "n10 r5 k3 p-30 m6"],
+    ["Bütün gün onun dediği olsun", null, "Kahvaltıda pasta, öğlen park, akşam park. Karanlıkta da park. Salıncak ikinizi de taşıdı.", "r10 n12 e-14 m5"],
+    ["\"Yarın kutlarız\"", null, "Yarın geldi. Mumlar bakkalda, bakkal kapalıydı.", "n-7 r-4 m-2"]),
+  K("pastaB2", 7, 13, "Doğum günü. \"Bu yıl hediye değil, bir gün istiyorum,\" dedi. Bir gün. Takvime baktın; dolu.", { gap: 300 },
+    ["Günü ver", null, "Hiçbir şey yapmadınız. Baştan sona, birlikte. Akşam \"En iyisi buydu,\" dedi.", "r13 n12 e-6 m9"],
+    ["Yarım gün, bir de bisiklet", null, "Bisiklet kırmızı. Yarım gün daha kırmızıydı; onu daha çok anlattı.", "r5 n10 b2 p-420"],
+    ["\"Hafta sonu bakarız\"", null, "Hafta sonu baktınız. O gün doğum günü değildi.", "r-6 n-7 m-3"]),
+  K("pastaC2", 14, 17, "Doğum günü. Eve on bir kişi girdi, on birinin de adı \"kanka\". Mutfak bitti.", { gap: 300 },
+    ["Kapıyı çek, yukarı kata çay içmeye çık", null, "Müzeyyen Teyze'yle dört bardak. Döndüğünde ev temizdi; fazla temiz. Sormadın.", "n11 a3 w-3 r4 d6 m3"],
+    ["Salonun ortasına otur", null, "On iki kişi sustu. On dakika sonra biri \"Abi siz de anlatın,\" dedi. Anlattın. Çok mu anlattın?", "r3 n4 m6 p-50"],
+    ["Pastayı bırak, not yaz", null, "\"Ben senin yaşındayken doğmamıştın, iyi ki doğdun.\" Notu odasına asmış; ters.", "r8 n8 p-45 m4"]),
 ];
 /** The parents' evening at school. */
-export const VELI: KidMoment = K("veli", 6, 17, "Veli toplantısı bu akşam. Sıralar küçük, dizler büyük.", { gap: 100 },
+export const VELI: KidMoment[] = [K("veli", 6, 17, "Veli toplantısı bu akşam. Sıralar küçük, dizler büyük.", { gap: 100 },
   ["Git, dinle", null, "Kırk dakika başkasının çocuğunu dinledin, iki dakika kendininkini. O iki dakika için değdi.", "o5 r4 i1 e-6"],
   ["{e} gitsin", null, "Döndüğünde \"Bir şey yok,\" dedi. Bir şey vardı; akşam yemeğinde çıktı.", "o3 h-3"],
-  ["Boş ver", null, "Adınızın yanında bir çizgi kaldı. {c} çizgiyi ertesi gün gördü.", "o-3 r-5 n-3"]);
+  ["Boş ver", null, "Adınızın yanında bir çizgi kaldı. {c} çizgiyi ertesi gün gördü.", "o-3 r-5 n-3"]),
+  K("veli2", 6, 17, "Bu akşam veli toplantısı. Gündem tek madde: perde parası. Geçen yıl da perde parasıydı; perde yok.", { gap: 100 },
+    ["Kalk, \"Perdeyi ben takarım\" de", null, "Alkışladılar. Pazar günü altı pencere, altı korniş. {c} arkadaşlarına \"Şu merdivendeki,\" dedi.", "r7 n5 o2 i3 e-10"],
+    ["Sessizce ver, çık", null, "Kapıda öğretmen durdurdu. \"{c} geçen hafta bir çocuğu güldürdü, üç gündür ilk kez gülüyordu,\" dedi. Perdeye değerdi.", "o3 r4 p-40 m5"],
+    ["{e} gitsin", null, "Perdeyi {e} aldı. Bu yıl gerçekten perde var; rengi tartışmalı.", "o2 h-2"]),
+  K("veli3", 6, 17, "Veli toplantısı. {c.in} sırasına oturdun. Sıranın altında kazınmış bir isim var: seninki değil, bir önceki kuşaktan.", { gap: 100 },
+    ["Öğretmeni dinle, not al", null, "Dört madde yazdın. Eve gelince biri \"süt al\" çıktı.", "o5 r3 e-5"],
+    ["Yanındaki veliyle konuş", at("karizma", 4), "Onunki de geceleri uyumuyormuş. İkiniz de rahatladınız; çocuklar uyusa da olur artık.", "w-4 a2 i2 m3", "\"Bizimki çok başarılı,\" dedi, kırk dakika. Öğretmen de ondan kaçıyormuş.", "o1 m-2"])];
 /** Leave is over: who will be there by day. The ways are made out of what can be had. */
 export const LEAVE = "İzin bitiyor. Takvimde bir çarpı, altında üç soru: kim, nerede, kaça.";
 export const COURT = "Dosyada bir sayfa daha var: {c}. Hâkim gözlüğünü çıkardı. \"Çocuk kimde kalsın istiyorsunuz?\"";

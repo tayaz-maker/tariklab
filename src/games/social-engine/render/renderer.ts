@@ -137,7 +137,7 @@ const DECOR: Decor[] = [
   { k: "flowers", x: 34.4, y: 23.25, a: 0 }, { k: "flowers", x: 35.25, y: 23.6, a: 1 }, { k: "flowers", x: 34.95, y: 22.7, a: 2 }, { k: "flowers", x: 35.8, y: 22.95, a: 0 },
   ...TRAM_XS.map((x) => ({ k: "stop", x: x + 1.7, y: 9.84 })),
   // the park: two swings and a sandpit
-  { k: "salincak", x: 65.2, y: 20.1 }, { k: "kumluk", x: 65.4, y: 16.9 },
+  { k: "kumluk", x: 64.9, y: 15.7 }, { k: "salincak", x: 67, y: 18.6 },
 ];
 const FLAGS: [number, number, number][] = [[10, 12.6, 8], [18, 12.6, 8], [26, 12.6, 8], [34, 12.6, 7.4], [86, 13.4, 9], [95, 13.4, 9]];
 

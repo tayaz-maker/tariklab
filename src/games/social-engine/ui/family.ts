@@ -41,7 +41,7 @@ export function familyPage(w: World, tab: string, head: Head, act: Act, rows: Ro
     tabs: [string, string][] = [["", "Memleket"], ["ev", "Evdekiler"], ...(p.love.kids.length || p.love.expecting ? ([["cocuk", "Çocuk"]] as [string, string][]) : []), ...(plan ? ([["dugun", "Düğün"]] as [string, string][]) : [])];
   if (!f) return `${head("Aile", "daha kimse aramadı")}<div class="ph-body"><p class="ph-none">Bu numarayı bilen bir akraba vardır. Olmasa bile bulunur.</p></div>`;
   return `${head("Aile", `${townOf(f.town).name} · ${houseOf(f.ev).name.toLocaleLowerCase("tr")} evi`)}<div class="ph-tabs">${tabs.map(([id, label]) => `<button data-ph="aile:${id}" class="${on === id ? "on" : ""}">${label}</button>`).join("")}</div>
-    <div class="ph-body">${on === "ev" ? inside(w, act, rows) : on === "cocuk" ? kidsPage(w, act, rows) : on === "dugun" ? wedding(w, act, rows) : away(w, act, rows)}</div>`;
+    <div class="ph-body">${on === "ev" ? inside(w, act, rows) : on === "cocuk" ? kidsPage(w, act, rows, bar) : on === "dugun" ? wedding(w, act, rows) : away(w, act, rows)}</div>`;
 }
 function away(w: World, act: Act, rows: Rows): string {
   const p = w.player,

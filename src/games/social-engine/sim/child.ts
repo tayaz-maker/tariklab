@@ -257,7 +257,7 @@ function leave(k: Kid, fx: string, by = 1): void {
     const v = Number(q.slice(1)) * by;
     if (!v) continue;
     if (q[0] === "r") k.rel = r2(clamp(k.rel + (v > 0 ? v * (1.12 - k.rel / 110) : v))); // the last steps to somebody are the longest
-    else if (q[0] === "n") k.nese = r2(clamp(k.nese + v));
+    else if (q[0] === "n") k.nese = r2(clamp(k.nese + (v > 0 ? v * (1.12 - k.nese / 110) : v)));
     else if (q[0] === "o") k.okul = clamp(k.okul + v);
     else if (q[0] === "l") k.yuk[0] = clamp(k.yuk[0] + v * 3);
     else if (q[0] === "w") k.yuk[1] = clamp(k.yuk[1] + v * 3);
@@ -345,19 +345,20 @@ function kidDay(w: World, k: Kid, i: number, m: number): void {
     near = seen <= 1 ? 1 : seen <= 3 ? 0.6 : 0.15,
     calm = l.stage === 4 && l.who === k.other ? l.huzur / 100 : 0.6,
     goal = 100 * (0.34 * goodOf(w, k) + 0.3 * near + 0.2 * calm + 0.16 * Math.min(1, 0.4 + homeComfort(p) * 0.1));
-  k.nese = r4(k.nese + (goal - k.nese) * (here ? 0.035 : 0.012));
-  k.rel = r4(clamp(k.rel + (near === 1 ? 0.22 : seen > 4 ? (here ? -0.35 : -0.12) : 0)));
+  k.nese = r4(k.nese + (goal - k.nese) * (here ? 0.06 : 0.015));
+  k.rel = r4(k.rel + ((near === 1 ? 82 : near > 0.5 ? 66 : 34) - k.rel) * (here ? 0.02 : 0.004));
   if (classOf(k, m)) {
-    if (!k.school) k.school = "devlet";
+    // whoever is not asked, or does not answer, for a fortnight is on the list of the school round the corner
+    if (!k.school && day - (k.f.kayit ??= day) > 14) k.school = "devlet";
     const on = term(m),
-      know = clamp(24 + k.attr.zihin * 7 + k.huy.k * 0.18 + SCHOOLING[k.school as Schooling].good + (k.care === "etut" ? 6 : 0) + (k.nese - 50) * 0.24 - Math.max(0, k.yuk[0] - 55) * 0.5 - Math.max(0, k.yuk[1] - 55) * 0.3, 4, 98);
+      know = clamp(10 + Math.min(10, k.attr.zihin / (0.35 + (0.65 * age) / 18)) * 7.5 + k.huy.k * 0.18 + SCHOOLING[(k.school || "devlet") as Schooling].good + (k.care === "etut" ? 6 : 0) + (k.nese - 50) * 0.24 - Math.max(0, k.yuk[0] - 55) * 0.5 - Math.max(0, k.yuk[1] - 55) * 0.3, 4, 98);
     k.okul = r4(k.okul + (know - k.okul) * (on ? 0.022 : 0));
     k.yuk[0] = r4(clamp(k.yuk[0] + (on ? 0.3 + (age >= 14 ? 0.18 : 0) + (k.club ? -0.12 : 0) - (near === 1 ? 0.16 : 0) : -1.1)));
     k.yuk[1] = r4(clamp(k.yuk[1] + (k.nese < 42 ? 0.45 : -0.12) + (age >= 12 ? 0.18 : 0.04) - (k.rel > 65 ? 0.12 : 0)));
   }
   const c = CLUBS.find((q) => q.id === k.club);
-  if (c && dowOf(m) === 5) leave(k, c.fx, 0.34);
-  if (CARE[k.care as Care] && dowOf(m) === 0) leave(k, CARE[k.care as Care].fx, 0.3);
+  if (c && dowOf(m) === 5) leave(k, c.fx, 0.06);
+  if (CARE[k.care as Care] && dowOf(m) === 0) leave(k, CARE[k.care as Care].fx, 0.1);
   if (age >= 14 && k.care) k.care = "";
   if (age < 14 && !k.care) k.care = fit(w, k, m);
   if (k.care && k.care !== "izin" && age >= (CARE[k.care as Care]?.to ?? 99) + 1) {
@@ -396,7 +397,8 @@ function fits(w: World, k: Kid, q: KidMoment, m: number): boolean {
     case "kis": return mo >= 11 || mo <= 3;
     case "bahar": return mo >= 4 && mo <= 6;
     case "kres": case "nine": case "bakici": case "anahtar": return k.care === q.if;
-    case "servis": return classOf(k, m) === 1;
+    case "servis": return classOf(k, m) === 1 && mo >= 9 && mo <= 10;
+    case "okulda": return classOf(k, m) > 0 && term(m);
     case "ders": return k.yuk[0] >= 58;
     case "arkadas": return k.yuk[1] >= 58;
     case "kursu": return !!k.club;
@@ -416,24 +418,26 @@ function fits(w: World, k: Kid, q: KidMoment, m: number): boolean {
 function special(w: World, k: Kid, m: number): KidMoment | null {
   const { y, mo, d } = dateOf(m),
     age = ageOf(k, m),
+    l = w.player.love,
     done = (id: string, no: number): boolean => k.f[`gun:${id}`] === no,
-    mark = (id: string, no: number, q: KidMoment | undefined): KidMoment | null => {
-      if (!q) return null;
+    // the same day comes round every year; what is said on it does not
+    mark = (id: string, no: number, list: KidMoment[]): KidMoment | null => {
       k.f[`gun:${id}`] = no;
-      return q;
+      const n = (k.f[`kez:${id}`] = (k.f[`kez:${id}`] ?? Math.floor(hash(w.seed, k.born, hashStr(id)) * 3)) + 1);
+      return list[n % list.length] ?? null;
     };
   if (age >= 18) return null;
   const since = Math.floor((m - k.born) / DAY) % 365;
-  if (age >= 1 && since < 3 && !done("pasta", Math.floor(age))) return mark("pasta", Math.floor(age), BIRTHDAY.find((q) => age >= q.from && age < q.to));
+  if (age >= 1 && since < 3 && !done("pasta", Math.floor(age))) return mark("pasta", Math.floor(age), BIRTHDAY.filter((q) => age >= q.from && age < q.to));
   if (classOf(k, m)) {
     const half = (mo === 1 && d >= 18 && d <= 24) || (mo === 6 && d >= 8 && d <= 14) ? y * 2 + (mo === 6 ? 1 : 0) : 0;
     if (half && !done("karne", half)) return mark("karne", half, REPORT[k.okul >= 68 ? "iyi" : k.okul >= 42 ? "orta" : "zayif"]);
     const eve = (mo === 11 && d >= 14 && d <= 18) || (mo === 4 && d >= 10 && d <= 14) ? y * 2 + (mo === 11 ? 1 : 0) : 0;
-    if (eve && dowOf(m) < 5 && !done("veli", eve)) return mark("veli", eve, VELI);
+    if (eve && dowOf(m) < 5 && !done("veli", eve)) return mark("veli", eve, VELI.filter((q) => l.stage === 4 || q.id !== "veli2"));
   }
   return null;
 }
-const all = (): KidMoment[] => [...COMING, ...KID_MOMENTS, ...BIRTHDAY, ...Object.values(REPORT), VELI];
+const all = (): KidMoment[] => [...COMING, ...KID_MOMENTS, ...BIRTHDAY, ...Object.values(REPORT).flat(), ...VELI];
 const SHUT = new Set(["cezaevi", "tutuklu", "nezaret", "asker", "hastane", "memleket"]);
 const busy = (w: World): boolean => {
   const p = w.player;
@@ -471,10 +475,14 @@ export function childMinute(w: World, m: number): void {
     if (classOf(k, m) && !k.school) return raise(w, m, i, "okul");
     if (k.f.kim) return raise(w, m, i, "izin");
     const day = special(w, k, m);
-    if (day) return raise(w, m, i, day.id);
+    if (day) {
+      k.next = Math.max(k.next, m + 3 * DAY);
+      return raise(w, m, i, day.id);
+    }
     if (m < k.next) continue;
     const list = KID_MOMENTS.filter((q) => fits(w, k, q, m));
-    k.next = m + rint2(w, 9, 19) * DAY;
+    // a baby is news every fortnight; whoever goes to school, a few times a year
+    k.next = m + (ageOf(k, m) < 3 ? rint2(w, 9, 19) : ageOf(k, m) < 6 ? rint2(w, 13, 27) : rint2(w, 20, 44)) * DAY;
     if (!list.length) continue;
     let at = rnd2(w) * list.reduce((s, q) => s + (q.w ?? 1), 0);
     return raise(w, m, i, (list.find((q) => (at -= q.w ?? 1) < 0) ?? list[0]).id);
@@ -692,13 +700,13 @@ export function doWith(w: World, i: number, what: Doing): string {
     list = DOES[what as keyof typeof DOES];
   p.energy = Math.max(5, p.energy - energy);
   let out = list[Math.floor(hash(w.seed, day, hashStr(what)) * list.length)];
-  if (what === "oyna") leave(k, "n7 r2 a1 b0.2");
-  if (what === "salincak") leave(k, "n11 r3 b0.3");
-  if (what === "oku") leave(k, "n3 r2 k1 z0.3");
-  if (what === "dertles") leave(k, "n3 r3 w-2 l-1 t0.2");
+  if (what === "oyna") leave(k, "n1.6 r0.4 a0.05 b0.02");
+  if (what === "salincak") leave(k, "n4 r1 b0.03");
+  if (what === "oku") leave(k, "n0.8 r0.4 k0.06 z0.03");
+  if (what === "dertles") leave(k, "n1 r0.6 w-1 l-0.6 t0.03");
   if (what === "ders") {
     const ok = rnd2(w) < chanceOf(p, { attr: "zihin", diff: Math.min(8, 1 + Math.ceil(classOf(k, m) / 2)) }) + 0.18;
-    leave(k, ok ? "o3 l-0.6 r1 z0.3" : "o1 l0.6 r-1");
+    leave(k, ok ? "o1.2 l-0.5 r0.3 z0.03" : "o0.4 l0.4 r-0.5");
     if (!ok) out = ["Anlattın. Anladığını sandın; o da öyle sandı. Defter aynı fikirde değildi.", "Üçüncü soruda ikiniz de sesinizi yükselttiniz. Sonra ikiniz de su içtiniz."][Math.floor(hash(w.seed, day, 43) * 2)];
   }
   bump(p, "moral", 2);
@@ -750,8 +758,7 @@ export function speakToKid(w: World, i: number): string {
   if (k.f.laf !== dayOf(m)) {
     k.f.laf = dayOf(m);
     k.f.gun = dayOf(m);
-    k.rel = clamp(k.rel + 0.8);
-    k.nese = clamp(k.nese + 0.8);
+    leave(k, "n0.4 r0.2");
     bump(p, "moral", 1);
   }
   if (k.f.hasta > m) return tell(w, k, "{c} hasta. Alnı sıcak, eli soğuk. \"Gitme,\" dedi; gitmedin.");
@@ -761,8 +768,8 @@ export function speakToKid(w: World, i: number): string {
 
 // ---- out of doors ------------------------------------------------------------------------------------------------------------------------------------------------
 /** The swings in the park and the pitch in Selvili: whichever is nearer to where they live. */
-export const SWINGS = { x: 65.2, y: 20.4 };
-const PLAY: [number, number][] = [[65.5, 18.5], [108.5, 18.5]];
+export const SWINGS = { x: 67, y: 18.9 };
+const PLAY: [number, number][] = [[65.5, 17.6], [108.5, 18.5]];
 const door = (w: World): [number, number] => {
   const [x, y] = buildingById(homeOfTier(w.player.home.tier)).door!.out;
   return [x + 0.5, y + 0.6];
@@ -904,7 +911,7 @@ function handMinute(w: World, m: number): void {
     // back from wherever it was; before that, they are still at the door with one shoe on
     if (!k.f.cikti || Math.hypot(h.yan.x - p.x, h.yan.y - p.y) > 2.5) return;
     letGo(w);
-    leave(k, "n4 r1.5");
+    leave(k, "n3 r1");
     k.f.cikti = 0;
     return;
   }
