@@ -8,6 +8,7 @@ import { crave, hook, payRate, room } from "./rpg.ts";
 import { drugPrice } from "./winter.ts";
 import { an, omurOf } from "./fate.ts";
 import { allHere } from "../core/late.ts";
+import { fazla } from "./ad.ts";
 
 // Drink, smoke and the harder things, with what they give and what they take. Nothing here is
 // a manual: amounts are "a glass", "a line", "a packet", and effects are the game's own
@@ -21,7 +22,7 @@ export type Stuff = {
   /** What one purchase costs and how many uses it holds. */
   price: number;
   uses: number;
-  shop: "tekel" | "torbaci" | "silah" | "av";
+  shop: "tekel" | "torbaci" | "silah" | "av" | "eczane";
   illegal?: boolean;
   /** Use: what one use is called and what it does. */
   verb?: string;
@@ -50,6 +51,9 @@ export const STUFF: Record<string, Stuff> = {
   levye: { label: "Levye", price: 60, uses: 1, shop: "silah" },
   tabanca: { label: "Kaçak tabanca", price: 1900, uses: 1, shop: "silah", illegal: true, weapon: 3 },
   ruhsatli: { label: "Ruhsatlı tabanca", price: 3400, uses: 1, shop: "av", weapon: 3 },
+  // under a coat, and in a bag with a cross on it (sim/ad.ts)
+  celik: { label: "Çelik yelek", price: 1150, uses: 1, shop: "silah" },
+  yardim: { label: "İlk yardım çantası (3 kullanım)", price: 48, uses: 3, shop: "eczane" },
 };
 /** Substances that count as alcohol for dependence. */
 const drink = (id: string): string => (STUFF[id].alkol ? "alkol" : id);
@@ -90,7 +94,10 @@ export function buyStuff(w: World, id: string, shop: string): string {
   if (id === "ruhsatli" && p.law.ruhsat !== 2) return "Ruhsatın olmadan tabanca satamam.";
   const price = r2(s.price * payRate(p));
   if (p.money < price) return `${tl(price)} tutuyor; cebinde ${tl(p.money)} var.`;
-  if (s.weapon && has(p, id)) return "Zaten bir tane taşıyorsun.";
+  if ((s.weapon || id === "celik") && has(p, id)) return "Zaten bir tane taşıyorsun.";
+  if (id === "yardim" && has(p, id) >= 3) return "Çantan dolu; içindekiler daha hiçbir şey görmemiş.";
+  const two = allHere() ? fazla(p, id) : "";
+  if (two) return two;
   const full = room(p, id, s.uses);
   if (full) return full;
   p.money = r2(p.money - price);

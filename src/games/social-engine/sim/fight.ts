@@ -14,6 +14,7 @@ import { soil } from "./wear.ts";
 import { T, tileAt, venueAt } from "../world/map.ts";
 import { allHere } from "../core/late.ts";
 import { calinir } from "./saat.ts";
+import { kavgaLaf, tarzYaz, vazgecti, zirh } from "./ad.ts";
 
 // A fight, round by round. The player picks a move; the other side answers. The body is the
 // stake: health is what a blow takes, energy is what a blow costs. A fight can be won, lost,
@@ -74,7 +75,7 @@ export function moveChance(w: World, move: Move): number | null {
   if (move === "vur") return clamp(0.6 + edge, 0.15, 0.92);
   if (move === "agir") return clamp(0.42 + edge, 0.1, 0.85);
   if (move === "kirli") return clamp(0.45 + (p.rpg.attr.sokak - f.skill) * 0.08, 0.1, 0.9);
-  if (move === "konus") return clamp(0.3 + (p.rpg.attr.karizma - 4) * 0.08 - (f.why === "soygun" ? 0.15 : 0) + (f.hp < f.max * 0.5 ? 0.2 : 0), 0.05, 0.85);
+  if (move === "konus") return clamp(0.3 + (p.rpg.attr.karizma - 4) * 0.08 - (f.why === "soygun" ? 0.15 : 0) + (f.hp < f.max * 0.5 ? 0.2 : 0) + (allHere() ? kavgaLaf(p) : 0), 0.05, 0.85);
   if (move === "kac") return clamp(0.5 + (p.rpg.attr.beden - f.skill) * 0.07 - tired, 0.1, 0.9);
   return null;
 }
@@ -153,7 +154,7 @@ export function fightAct(w: World, move: Move): boolean {
   if (foeActs && !f.dazed) {
     const hit = rnd(w) < clamp(0.5 + (f.skill - p.rpg.attr.beden) * 0.05 + (move === "agir" && !ok ? 0.2 : 0), 0.15, 0.9);
     if (hit) {
-      const dmg = Math.round((5 + f.skill * 1.5 + f.armed * 4 + rint(w, 0, 3)) * (f.guard ? 0.5 : 1));
+      const dmg = Math.round((5 + f.skill * 1.5 + f.armed * 4 + rint(w, 0, 3)) * (f.guard ? 0.5 : 1) * (allHere() ? zirh(p, f.armed) : 1));
       bump(p, "saglik", -dmg);
       say(f.armed >= 3 ? `Patladı. ${f.guard ? "Duvardan sıva döküldü, kolun yandı" : "Bacağın çöktü"}.` : f.armed >= 2 ? `Bıçak ${f.guard ? "koluna sürtündü" : "yan tarafını buldu"}.` : f.guard ? "Darbeyi kolunla karşıladın." : "Sert bir yumruk yedin.");
     } else say(`${f.name} ıskaladı.`);
@@ -221,6 +222,10 @@ function end(w: World, how: string): true {
   // over a corner nobody calls the police; but if one is standing there, that is another matter
   if (f.why === "kose" && f.seen) charge(w, "darp", 0.5, 9);
   if (f.weapon) charge(w, f.weapon >= 3 && !p.inv.ruhsatli ? "silah" : "darp", f.seen ? 0.85 : 0.5, 16);
+  if (allHere()) {
+    if (f.weapon) tarzYaz(w, "kanli", f.weapon >= 3 ? 3.2 : 2.2);
+    else if (how === "yendi" && f.why !== "soygun" && f.why !== "hirsiz") tarzYaz(w, "sert", 1);
+  }
   soil(p, 12);
   if (f.why === "hirsiz") f.log.push(burglarOver(w, how === "yendi" || how === "korkuttu"));
   if (f.why === "soygun" && how === "yendi") rumour(w, "cesur", "sen", `${p.name} gece yolunu kesen soyguncuyu yere sermiş.`, 4, ["cemal", "derya", "cemil", "ismet"]);
@@ -267,6 +272,10 @@ export function fightMinute(w: World, m: number): void {
   if (p.law.racon >= 40 || (p.nizam?.unvan ?? 0) >= 2 || w.npcs.some((n) => (n.job?.route === "patrol" || n.job?.route === "devriye") && n.hidden === null && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 100)) return;
   if (rnd(w) >= 0.02) return;
   p.done.muggedDay = dayOf(m);
+  if (allHere() && vazgecti(w)) {
+    w.toast = { text: "Kapüşonlu biri önüne çıktı, yüzüne baktı, saatini kurdu, yoluna gitti.", tick: w.tick };
+    return;
+  }
   startFight(w, { name: "Kapüşonlu biri", skill: rint(w, 3, 5), armed: 2 }, "soygun", false);
   if (dayOf(m) < 7) w.fight!.early = true; // nobody's life ends before they have learned which streets are dark
   w.fight!.log.push("Dar sokakta biri önünü kesti. Elinde bir bıçak parlıyor: \"Cüzdan.\"");

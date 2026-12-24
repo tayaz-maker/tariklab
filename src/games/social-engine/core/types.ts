@@ -514,6 +514,8 @@ export type Player = {
   stats: Stats;
   fin: Fin;
   /** Things carried, by item id. */
+  /** What is not on one: behind the cupboard at home, and under the carpet of a boot, by the car (sim/ad.ts). */
+  zula?: { ev?: Record<string, number>; car?: Record<string, Record<string, number>> };
   inv: Record<string, number>;
   body: Body;
   law: Law;
@@ -911,6 +913,9 @@ export type Law = {
   }[];
   /** A scarf up to the eyes. */
   maske?: 1;
+  /** How they go about it, as far as anybody can tell: quietly, by hand, so that it has to be washed off; each of them fades (sim/ad.ts). And what it
+   *  came to when the station last thought about it. */
+  tarz?: [number, number, number]; tarzNe?: string;
   /** What the lawyer has asked to be taken out of the file: which charge, which line of it, and when there is an answer. */
   dilek?: { m: number; k: string; tur: string; at: number };
   /** What nobody could prove, in a drawer; and when it is opened (sim/witness.ts). */
@@ -989,11 +994,15 @@ export type Nizam = {
   son: { m: number; text: string }[];
   husum: { who: string; yon: "sen" | "aile"; next: number; n: number; hot?: boolean }[];
   masa?: { by: string; m: number } | null;
-  soz: Record<string, { k: "baris" | "ittifak" | "sinir"; until: number; cagri?: number; yok?: number }>;
+  soz: Record<string, { k: "baris" | "ittifak" | "sinir"; until: number; cagri?: number; yok?: number; cuma?: 1 }>;
   kirik: Record<string, number>;
   orgut?: { by: string; rung: number; m: number; guven: number; n: number; next: number; had: string[] } | null;
   temiz?: { m0: number; n: number; next: number; by: string; ch: number } | null;
   yan?: { id: string; until: number; m0: number; said: number; iz: number[]; ch: number; gig: number } | null;
+  /** What the street calls them, and what for; or that they have said they have a name (sim/ad.ts). */
+  ad?: { s: string; k: string; m: number };
+  /** A Friday on which an old man stands between them and somebody else. */
+  cuma?: { by: string; k: "husum" | "rakip"; id: string; m: number } | null;
   f: Record<string, number>;
 };
 /** What lies in the biscuit tin; how much of a week goes through the shop's till that nobody has bought, what has gone through it by day, and when

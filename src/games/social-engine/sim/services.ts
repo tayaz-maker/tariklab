@@ -13,6 +13,7 @@ import { houseView, order, shopOpen } from "./house.ts";
 import { WEAR, wearAct, wearView } from "./wear.ts";
 import { cornerAct, cornerView } from "./crew.ts";
 import { cornerMore, cornerMoreAct } from "./nizam.ts";
+import { ustAct, ustView } from "./ad.ts";
 import { minuteOf } from "../core/time.ts";
 import { allHere } from "../core/late.ts";
 import { yerAct, yerView } from "./shop.ts";
@@ -35,7 +36,7 @@ const CRIME = new Set(["suc", "avukat", "karakol"]);
 /** The places with a name of their own (sim/semt.ts). */
 const SEMTLER = new Set(["sokhane", "amhane", "cicekci", "cesme", "agac", "amivar", "sikkale", "kangele", "motor"]);
 /** Which counter a counter's "back" button returns to. */
-export const PARENT: Record<string, string> = { masa: "suc", kutu: "suc", rehin: "pasaj", saatci: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
+export const PARENT: Record<string, string> = { masa: "suc", kutu: "suc", zula: "suc", rehin: "pasaj", saatci: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
 
 export function serviceView(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
@@ -55,6 +56,7 @@ export function serviceView(w: World, id: string): View {
     return allHere() ? { ...v, groups: [...v.groups, ...cornerMore(w)] } : v;
   }
   if (id === "saglik") return clinicView(w);
+  if (id === "zula") return ustView(w);
   if (id === "deniz") return seaView(w);
   if (id === "saatci") return saatciView(w);
   if (SEMTLER.has(id)) return semtView(w, id);
@@ -98,6 +100,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (GARAGE.has(id)) return garageAct(w, id, action);
   if (id === "kose") return (allHere() ? cornerMoreAct(w, action) : null) ?? cornerAct(w, action);
   if (id === "saglik") return clinicAct(w, action);
+  if (id === "zula") return ustAct(w, action);
   if (id === "deniz") return seaAct(w, action);
   if (id === "saatci") return saatciAct(w, action);
   if (SEMTLER.has(id)) return semtAct(w, id, action);

@@ -120,6 +120,7 @@ export function nightAct(w: World, svc: string, id: string, amount: number): str
       p.inv.kondom = has(p, "kondom") + 3;
       return "Bir paket aldın.";
     }
+    if (id === "buy:yardim") return buyStuff(w, "yardim", "eczane");
   }
   if (svc === "av") {
     if (!shopOpen(m)) return "Dükkân kapalı.";
@@ -240,7 +241,7 @@ export function nightView(w: World, svc: string): View {
     return {
       title: "Derman Eczanesi", sub: "Pazartesiden cumartesiye 09:00–19:00.", lines: [...pocket(w), ["Sağlık", `${Math.round(p.stats.saglik)}/100`]],
       closed: pharmacyOpen(m) ? undefined : "Kapalı",
-      groups: pharmacyOpen(m) ? [{ title: "Tezgâh", actions: [{ id: "cure", label: `Muayene ve tedavi · ${tl(drugPrice(p, CURE))}`, off: p.body.ill ? (p.bulas?.length ? "tahlil ister: Köşe Han, giriş kat" : undefined) : "şikâyetin yok" }, { id: "grip", label: `Grip ilacı · ${tl(drugPrice(p, FLU_CURE))}`, off: !hasFlu(p, m) ? "grip değilsin" : p.body.fluMed ? "ilacını aldın" : undefined }, { id: "kondom", label: `Prezervatif (3'lü) · ${tl(RUBBER)}` }] }] : [],
+      groups: pharmacyOpen(m) ? [{ title: "Tezgâh", actions: [{ id: "cure", label: `Muayene ve tedavi · ${tl(drugPrice(p, CURE))}`, off: p.body.ill ? (p.bulas?.length ? "tahlil ister: Köşe Han, giriş kat" : undefined) : "şikâyetin yok" }, { id: "grip", label: `Grip ilacı · ${tl(drugPrice(p, FLU_CURE))}`, off: !hasFlu(p, m) ? "grip değilsin" : p.body.fluMed ? "ilacını aldın" : undefined }, { id: "kondom", label: `Prezervatif (3'lü) · ${tl(RUBBER)}` }, buyRow("yardim")] }] : [],
     };
   if (svc === "av") {
     const state = p.law.ruhsat === 2 ? "var" : p.law.ruhsat === 1 ? `dosyada · ${dateText(p.law.ruhsatAt)}` : "yok";
@@ -297,7 +298,7 @@ export function nightView(w: World, svc: string): View {
   if (svc === "silah")
     return {
       title: "Tezgâh altı", sub: "Soru sorulmaz, fiş kesilmez.", lines: [...pocket(w), ["Üstünde", armed(p) >= 3 ? "tabanca" : armed(p) ? "sustalı" : "silah yok"]], closed: shut ? "Kapalı" : undefined,
-      groups: shut ? [] : [{ title: "Satılık", note: "Kaçak tabancayla aramaya takılırsan beş gün içerisi ve sabıka.", actions: ["bicak", "levye", "tabanca"].map(buyRow) }],
+      groups: shut ? [] : [{ title: "Satılık", note: "Kaçak tabancayla aramaya takılırsan beş gün içerisi ve sabıka.", actions: ["bicak", "levye", "tabanca", "celik"].map(buyRow) }],
     };
   if (svc === "gece")
     return {

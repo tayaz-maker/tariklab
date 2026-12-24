@@ -77,7 +77,7 @@ export const LEVEL_MAX = 30;
  * the cupboard at home, not in the bag. */
 export const WEIGHT: Record<string, number> = {
   bira: 0.6, sarap: 0.25, raki: 0.15, sigara: 0.01, esrar: 0.05, amfetamin: 0.02, kokain: 0.02, eroin: 0.05,
-  bicak: 0.3, levye: 2.5, tabanca: 1.2, ruhsatli: 1.2, erzak: 0, kondom: 0, yuzuk: 0, kitap: 0.4, defter: 0.2, fener: 0.4, termos: 0.8, ilac: 0.05,
+  bicak: 0.3, levye: 2.5, tabanca: 1.2, ruhsatli: 1.2, celik: 3.4, yardim: 0.3, erzak: 0, kondom: 0, yuzuk: 0, kitap: 0.4, defter: 0.2, fener: 0.4, termos: 0.8, ilac: 0.05,
 };
 export const BAG = { base: 6, perBeden: 1, hamal: 5, canta: 8 };
 

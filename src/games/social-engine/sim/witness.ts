@@ -15,6 +15,7 @@ import { train } from "./rpg.ts";
 import { hush } from "./shade.ts";
 import { bump } from "./stats.ts";
 import { chanceOf } from "./story.ts";
+import { tanikPay, tarzYaz } from "./ad.ts";
 import { kayitOptions, kayitTalk } from "./tani.ts";
 import { armed } from "./vice.ts";
 
@@ -32,8 +33,8 @@ export const GONE = 35 * DAY;
 export function chance(w: World, n: Npc, how: How): number {
   const p = w.player,
     rel = n.rel.player ?? 0;
-  if (how === "rica") return clamp(chanceOf(p, { attr: "karizma", diff: 6 }) + rel / 160, 0.03, 0.92);
-  if (how === "korku") return clamp(0.22 + p.law.racon / 130 + p.stats.guc / 260 + armed(p) * 0.06 - (n.age > 64 ? 0.08 : 0), 0.08, 0.9);
+  if (how === "rica") return clamp(chanceOf(p, { attr: "karizma", diff: 6 }) + rel / 160 + tanikPay(p, how), 0.03, 0.92);
+  if (how === "korku") return clamp(0.22 + p.law.racon / 130 + p.stats.guc / 260 + armed(p) * 0.06 - (n.age > 64 ? 0.08 : 0) + tanikPay(p, how), 0.08, 0.9);
   return 1;
 }
 export function witnessOptions(w: World, n: Npc): ConvoOpt[] {
@@ -64,6 +65,7 @@ export function witnessTalk(w: World, n: Npc, what: string): string {
   }
   const ok = rnd2(w) < chance(w, n, how);
   if (how === "rica") train(w, "karizma", ok ? 6 : 3);
+  if (how === "korku") tarzYaz(w, "sert", 1.4);
   if (!ok) {
     c.no = m + 14 * DAY;
     if (how === "korku") {

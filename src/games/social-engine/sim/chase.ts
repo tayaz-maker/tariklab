@@ -11,6 +11,7 @@ import { rnd2 } from "../core/rng.ts";
 import { sunset } from "../core/season.ts";
 import { H, T, W, furnished, isOpen, roomAt, tileAt, venueAt } from "../world/map.ts";
 import { AFTER, CAUGHT, GONE, LOOK, WHY } from "../world/chase.ts";
+import { kalabalik } from "./ad.ts";
 import { CRIMES, arrest, record } from "./crime.ts";
 import { isRaining, visible } from "./npc.ts";
 import { settle } from "./caper.ts";
@@ -147,7 +148,9 @@ export function pursue(w: World, why: string, near = false): boolean {
   if (w.chase || w.paper || w.fight || p.held || p.sleepUntil) return false;
   const one = send(w, "ekip", near ? [5, 8] : [9, 14]);
   if (!one) return false;
-  w.chase = { from: minuteOf(w), why, units: [one], seen: true, lost: 0, need: needed(w), at: [p.x, p.y], near: 0, ticks: 0, read: 0 };
+  // for whoever is known for blood they come two at a time
+  const two = kalabalik(w) ? send(w, "ekip", [12, 18]) : null;
+  w.chase = { from: minuteOf(w), why, units: two ? [one, two] : [one], seen: true, lost: 0, need: needed(w), at: [p.x, p.y], near: 0, ticks: 0, read: 0 };
   p.done.kovalandi = (p.done.kovalandi ?? 0) + 1;
   w.toast = { text: WHY[why] ?? WHY.gaz, tick: w.tick };
   return true;

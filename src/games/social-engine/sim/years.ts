@@ -59,6 +59,7 @@ export function yearWhy(w: World): string {
   if (p.crew.hands.length) return "Adamların var. Bir yıl haber almazsan köşe de kalmaz, adam da.";
   if (p.nizam?.orgut) return "Başkasının ocağında oturuyorsun; orada bir yıl kaybolunmaz.";
   if (p.nizam?.temiz) return "Perşembelerin bitmedi. O sekiz hafta tek tek yaşanır.";
+  if (p.nizam?.cuma) return "Cuma çıkışı avluda bekleneceksin; bir yıl sonra o avluda kimse kalmaz.";
   if (p.nizam?.husum.length || p.nizam?.masa) return p.nizam.masa ? "Bir masada yerin ayrıldı; önce o akşam." : "Ortada bir husumet var; önce o kapansın.";
   if (p.fin.icra) return "Kapıda icra var; önce onu çöz.";
   if (p.golge?.sabri) return "Faizciye borcun var; Sabri bir ay bile beklemez.";

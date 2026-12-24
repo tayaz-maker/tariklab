@@ -19,6 +19,7 @@ import { mettle, startFight } from "./fight.ts";
 import { dismount } from "./wheels.ts";
 import { hasNumber, planOn, sender, text } from "./phone.ts";
 import { heart, remember } from "./memory.ts";
+import { sar } from "./ad.ts";
 import { rumour } from "./gossip.ts";
 import type { View } from "./finance.ts";
 import { SPOTS, isOpen, venueAt } from "../world/map.ts";
@@ -584,6 +585,7 @@ function knock(w: World, h: Hand, m: number, days: number): void {
   h.sadik = clamp(h.sadik - 4, 0, 100);
   const n = who(w, h.id);
   if (n) n.hurt = h.out;
+  sar(w, h);
 }
 /** The crew does not outlive its chief's defeat; what is left of it will need a couple of months. */
 function scatter(w: World, r: string, m: number): void {

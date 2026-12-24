@@ -5,8 +5,10 @@ import { clockText, dateText, dayOf, minuteOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { genitive } from "../core/suffix.ts";
 import { ABLE, HUY, JOBS, canLead, colourOf, faith, fit, handOf, income, keepers, letGo, mine, putKasa, raise, rename, room, setHow, setJob, takeKasa, wages } from "../sim/crew.ts";
+import { sokakAdi, tarz } from "../sim/ad.ts";
 import { giveUpTable, nick, seat, standing } from "../sim/nizam.ts";
 import { sender } from "../sim/phone.ts";
+import { TARZ } from "../world/ad.ts";
 import { LAKAP, ORGUT, ROLES } from "../world/nizam.ts";
 import { TURFS, rivalDef, turfDef } from "../world/turf.ts";
 import { esc } from "./esc.ts";
@@ -33,9 +35,12 @@ function own(w: World): string {
       ...(z?.masa ? [[`${dayOf(z.masa.m) === dayOf(m) ? "bu akşam" : "yarın"} ${clockText(z.masa.m)}`, `${rivalDef(z.masa.by).name} ile masa`] as [string, string]] : []),
       ...Object.entries(z?.soz ?? {}).map(([r, q]): [string, string] => [dateText(q.until, false), `${rivalDef(r).name} ile ${{ baris: "barış", ittifak: "ittifak", sinir: "sınır" }[q.k]}, o güne kadar`]),
       ...(z?.husum ?? []).map((h): [string, string] => ["husumet", h.yon === "sen" ? `${sender(w, h.who)} ile kapanmamış bir hesap` : `${genitive(sender(w, h.who))} yakınları seni soruyor${h.hot ? "; kızgınlar" : ""}`]),
+      ...(z?.cuma ? [[dateText(z.cuma.m, false), `cuma çıkışı avluda ${z.cuma.k === "rakip" ? rivalDef(z.cuma.id).name : sender(w, z.cuma.id)} ile`] as [string, string]] : []),
       ...(z?.temiz ? [[`${z.temiz.n}/8`, "Hasan Abi'nin perşembesi"] as [string, string]] : []),
     ];
-  return `${s ? `<div class="ph-name"><small>Mahallede adın</small><b>${esc(s.title)}</b>${s.hak ? `<span>${esc(s.hak)}</span><span>${esc(s.borc)}</span>` : ""}${s.next ? `<em>${esc(s.next)} · şimdi ${Math.round(p.law.racon)}</em>` : ""}</div>` : ""}${o ? `<div class="ph-name"><small>${esc(rivalDef(o.by).name)}</small><b>${esc(ORGUT.basamak[o.rung])}</b>${bar(Math.max(0, o.guven))}<span>Haftalık cuma 19:00'da. Çıkmak için köşesine git.</span></div>` : ""}${lines.length ? `<ul class="ph-log">${lines.map(([a, b]) => `<li><time>${esc(a)}</time>${esc(b)}</li>`).join("")}</ul>` : ""}`;
+  const nm = sokakAdi(p),
+    t = tarz(p);
+  return `${nm || t ? `<div class="ph-name"><small>Sokakta ${nm ? "sana" : "sen"}</small><b>${nm ? `“${esc(nm)}”` : esc(TARZ[t || "sessiz"].ad)}</b>${t ? `<span>${esc(TARZ[t].polis)}</span><span>${esc(TARZ[t].sokak)}</span>` : ""}</div>` : ""}${s ? `<div class="ph-name"><small>Mahallede adın</small><b>${esc(s.title)}</b>${s.hak ? `<span>${esc(s.hak)}</span><span>${esc(s.borc)}</span>` : ""}${s.next ? `<em>${esc(s.next)} · şimdi ${Math.round(p.law.racon)}</em>` : ""}</div>` : ""}${o ? `<div class="ph-name"><small>${esc(rivalDef(o.by).name)}</small><b>${esc(ORGUT.basamak[o.rung])}</b>${bar(Math.max(0, o.guven))}<span>Haftalık cuma 19:00'da. Çıkmak için köşesine git.</span></div>` : ""}${lines.length ? `<ul class="ph-log">${lines.map(([a, b]) => `<li><time>${esc(a)}</time>${esc(b)}</li>`).join("")}</ul>` : ""}`;
 }
 
 export function crewPage(w: World, head: (title: string, sub?: string, back?: string) => string, face: (w: World, id: string) => string): string {

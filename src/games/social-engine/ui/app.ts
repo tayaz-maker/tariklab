@@ -1529,7 +1529,7 @@ function book(w: World, tab: string): string {
   } else if (tab === "bag" || tab === "life") {
     const id = tab === "bag" ? "canta" : "hayat";
     if (svc.id !== id) Object.assign(svc, { id, msg: "", amount: "" });
-    body = `<div class="svc">${counterPage(w)[0]}${tab === "bag" ? `<div class="menu foot"><button data-svc="go:suc">Karanlık işler</button></div>` : ""}</div>`;
+    body = `<div class="svc">${counterPage(w)[0]}${tab === "bag" ? `<div class="menu foot"><button data-svc="go:zula">Dolabın arkası, bagaj</button><button data-svc="go:suc">Karanlık işler</button></div>` : ""}</div>`;
   } else if (tab === "people") {
     const people = w.npcs
       .filter((n) => p.met[n.id])
