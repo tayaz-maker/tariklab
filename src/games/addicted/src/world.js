@@ -111,6 +111,7 @@
     { yer: 'destek', x: 96, y: 311, ikon: 'arti', yazi: 'DESTEK MERKEZİ', renk: '#8affcf' },
     { yer: 'bakkal', x: 104, y: 457, ikon: 'sepet', yazi: 'BAKKAL', renk: '#ffe6a0' },
     { x: 54, y: 457, yazi: 'İDDAA', renk: '#7ef0a0', titrek: true },
+    { x: 736, y: 285, yazi: 'AMHANE', renk: '#ff8a9a', titrek: true },
   ];
   const tekelTabela = { x: 608, y: 285, ikon: 'sise', yazi: 'TEKEL', renk: '#ffd36a', titrek: true };
   const parkTabela = { yer: 'park', x: 376, y: 256, ikon: 'agac', yazi: 'PARK', renk: '#d9ffc0', boya: true };

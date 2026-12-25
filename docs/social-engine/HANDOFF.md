@@ -317,6 +317,32 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
     günlerini yürütür, `shadeDates` ajandaya yazar. Sözleri `world/shade.ts`.
   - *Sokakta:* `LANDING` (rıhtım), `STORE_AT` (yeşil kapı); görünüşleri `render/feast.ts: quayside`. Koğuşun ve görüş camının resmi `ui/caper.ts: wardPic`.
   - *Kanıt:* `jail.test.ts` (7), `shade.test.ts` (10), `scripts/social-engine/ward.mjs`, `watcher.ts` → "golgeli".
+- **E1 bitti: ömür, saat, adlar (25 Aralık 2026).** *Durum:* `player.omur` (`a`: aylara yayılan ortalamalar; `kilo`; `acik`: kendini göstermiş ya da yolda olan tehlikeler; `f`: en son ne zaman; `ihmal`: geçiştirilenler; `ayar`: "yasli"; `son`, `oldu`), `player.saat`, `player.bulas`.
+    Eski kayıtta hiçbiri yoktur; `omurOf(w)`, `saatOf(w)` ilk sorulduğunda kurar ve on dört gün kimseye dokunmaz.
+  - *Ömür:* `world/fate.ts` (tablo `TABLO`, sebepler `OLUM`: işaretler, son şans, sözler; etki harfleri dosyanın başında), `sim/fate.ts`. Yeni bir sebep: `Cause`'a adı, `OLUM`'a kaydı, `ALL`'a sırası, `fateMinute`'a ne zaman başlayacağı (`baslat(w, sebep, dakika)`), `fate.test.ts`'e bir test.
+    Oyuncunun önünde olan bir şey son şansı doğrudan açar: `an(w, sebep)`. İhtimal tek yerde hesaplanır: `sansOf`. Soru `career.at.k === "can"` olarak gelir ve hiçbir düzen onun yerine cevap vermez; geçen günlerde "hastalik", "polis" ya da "aile" başlığıyla durdurur (`pass.ts: judge`).
+  - *Kapanan hayat:* `ui/keep.ts: seal, sealed` (anahtar `tariklab.social-engine.bitti`). Kayıtlar silinmez.
+  - *Saat:* `sim/saat.ts: olc(w)` her değeri o anın durumundan hesaplar, zar yoktur; `saatMinute` adımı, uykuyu, şarjı ve uyarıyı yürütür, anlatılan yıllarda `saatPaper`. Suçun izi `iz`, çalınması `calinir`, 112 `arar`. Ekranı `ui/saat.ts`, düğmesi `#kol-open`.
+  - *Yerler:* `world/map.ts` (`SERVICES`, `areaName`), adres ve sözler `world/semt.ts`, tezgâhlar `sim/semt.ts`, görünüş `render/yer.ts`. Çınarın altındaki masaların türü `aga`'dır: çay ocağında verilen söz çay ocağında tutulsun diye ayrı.
+  - *Hastalıklar:* `world/bulas.ts`, `sim/bulas.ts` (`gece`, `kap`, `bulasMinute`, `tahlilGrup`). `body.ill` "bir şey hissediliyor" demektir.
+  - *Kanıt:* `fate.test.ts`, `saat.test.ts`, `bulas.test.ts`, `semt.test.ts`, `ties.test.ts`; ömürler `tests/omur.ts`; ekranda `scripts/social-engine/fate.mjs`; `watcher.ts` → "tehlikede"; en kötü hayatlarda saatin bütün sayfaları.
+  - *Bulunan eski hatalar:* büyük haritanın listesinde bir satır "undefined" yazıyordu (Köşk); tehdit edilen tanık dosyayı hafifletmek yerine bazen ağırlaştırabiliyordu; bir söze giderken gelen iftar sorusu sözü kaçırtabiliyordu; akşam yemeğine giden biri panayıra geri çağrılıyordu.
+- **D7c'nin kalanı bitti: neyle tanındığın, içeridekinin evi (25 Aralık 2026).** *Durum:* `law.maske`, `law.dilek`, `charges[].iz` (`yuz`, `ort`, `mont`, `arac`, `kam`, `at`, `hal`, `red`), `World.kor` (hangi kutu ne zamana kadar kör), `Hand.aile`, `crew.cam`. Hepsi isteğe bağlıdır; `iz`'i olmayan eski bir suç "yüzü
+    bilinen" sayılır.
+  - *Tanınma:* `sim/tani.ts`; sözleri `world/tani.ts`; kutular `world/map.ts: GOZLER` (yeri, baktığı yön, sahibi). Suç dosyaya girerken `yazil(w, suç)` ne görüldüyse yazar; `bilinen(w)` ve `taniRate(w)` polisin gözünü, `aranan(w)` yıldızların altındaki cümleyi verir. Yeni bir suç türü sokakta işleniyorsa
+    `SOKAKTA` kümesine girer.
+  - *Kapı:* `sim/gorus.ts`; tezgâhı `hane:<komşu>` (yaşadığı evin sokak kapısı) ve `gorus` (pazar minibüsü, yalnız içeride biri varken). Tutulan zamanın adı `gorus`.
+  - *Kanıt:* `tani.test.ts`, `gorus.test.ts`, `ties.test.ts`; ekranda `scripts/social-engine/tani.mjs`; `watcher.ts` → "goruntulu".
+- **D7d bitti: örgüt ve insan (25 Aralık 2026); D7 bitti.** *Durum:* `player.nizam` (types.ts'te `Nizam`): `unvan` 0–5, `rol`, `lakap`, `rica`, `adam`, `son` (sokakta sonradan söylenecek), `husum`, `masa`, `soz`, `kirik`, `orgut`, `temiz`, `yan`. Adı ve adamı
+    olmayan bir hayatta hiç oluşmaz. İzinli adam `why: "izin"`.
+  - *Kurallar:* `sim/nizam.ts`; anlatılan her şey `world/nizam.ts` (bir olay = `Tale`, etki harfleri başında, kendine özgü sonuçlar `!sözcük` → `OWN`). An `career.at.k === "nizam"`, `id` = `tür:kim:öbürü`. Akşam 19:40'ta en çok bir şey gelir (`evening`),
+    sırası: tören, husumet, ocak, ittifak çağrısı, adamlar, kapı.
+  - *Bağları:* sandalyeler ve basamaklar `crew.ts`, `caper.ts`, `crime.ts`, `fight.ts` içinde yalnız okunur (`player.nizam?.…`), çünkü o dosyalar ilk ekranla gelir. Köşedeki ek sözler `cornerMore`, masa `tableNow` / `sitDown`, yanında yürüyen `besideTick`
+    (oyuncunun bastığı yerlerden, bir iki adım geriden; yol aramaz).
+  - *Tarz, ad, yük, cuma:* `sim/ad.ts`, sözleri `world/ad.ts`. `law.tarz` (üç puan) ve `law.tarzNe`; `tarzYaz` her suçta çağrılır, etkileri okuyan yerde sorulur (`sogur`, `bakis`, `cezaPay`, `haracGuc`, `tanikPay`, `kapiAra`). Sokağın adı `nizam.ad`, avludaki randevu `nizam.cuma`, dolaptaki ve bagajdaki
+    `player.zula` (tezgâhı `zula`), eşyalar `celik` ve `yardim`. Dosyası olan eski bir hayatın tarzı dosyasından çıkarılır (`dosyadan`).
+  - *Resimler:* `ui/nizam.ts` (merdiven sahanlığı, arka oda, sandalye halkası).
+  - *Kanıt:* `nizam.test.ts` (13), `ad.test.ts` (10), `scripts/social-engine/nizam.mjs`, `watcher.ts` → "adli".
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

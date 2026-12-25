@@ -28,6 +28,7 @@ const player = z.object({
   relations: z.record(z.string(), number.max(100)).optional(),
   horse: z.object({ name: z.string(), speed: number, form: number }).nullable().optional(),
   senet: z.object({ kind: z.enum(["alacak", "borc"]), name: z.string(), amount: number, dueGun: number, rivalId: z.string().optional() }).nullable().optional(),
+  bulas: z.object({ k: z.string(), at: number, belirti: number, soylendi: z.boolean(), es: z.boolean(), ilac: number }).nullable().optional(),
   pendingFamily: z.object({ partnerId: z.string(), name: z.string() }).nullable().optional(),
   pendingSeasonCeremony: z.object({ score: number, title: z.string(), bonus: number }).nullable().optional(),
 });

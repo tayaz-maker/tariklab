@@ -30,6 +30,7 @@ import {
   turfHaraçHourly,
   walkMarket,
 } from "./data";
+import { bulasTik } from "./amhane";
 import { pickWorldEvent } from "./events";
 import { energyMax, staminaMax, rivalPressure, turfDefense } from "./formulas";
 import type { LogEntry, Market, Player, Rival } from "./types";
@@ -268,6 +269,8 @@ export function applyTick(s: WorldSlice): WorldSlice {
       p.health = clamp(p.health + HEALTH_PER_TICK, 0, HEALTH_MAX);
     }
   }
+
+  for (const text of bulasTik(p, newDay, Math.random)) logs = pushLog(logs, p, "clinic", text);
 
   if ((p.saglikIzi ?? 0) > 0) p.saglikIzi = Math.max(0, p.saglikIzi - 1);
 

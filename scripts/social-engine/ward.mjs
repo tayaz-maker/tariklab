@@ -55,7 +55,7 @@ export async function wardChecks(browser, base, out) {
         w.weather = { kind: "clear", from: 0, to: 0 };
         Object.assign(p, { held: null, sleepUntil: 0, seat: null, on: null, kogus: null, hunger: 10, energy: 90, money: 4000, x: at[0], y: at[1] });
         Object.assign(p.rent, { owed: 0, due: m + 90000 });
-        p.phone.plan = p.career.next = p.family.next = 1e12;
+        window.__sus();
         p.service.st = "yapti";
         p.law.racon = 40;
         Object.assign(p, more);
