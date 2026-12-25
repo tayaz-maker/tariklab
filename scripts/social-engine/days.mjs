@@ -64,12 +64,8 @@ export async function dayChecks(browser, base, out) {
         w.weather = { kind: "clear", from: 0, to: 0 };
         Object.assign(p, { held: null, sleepUntil: 0, hunger: 10, energy: 90, money: 900 });
         Object.assign(p.rent, { owed: 0, due: m + 90000 });
-        p.phone.plan = 1e12;
+        window.__sus();
         p.career.next = 0;
-        p.family.next = 1e12;
-        // a body, a hand of one's own or somebody at the door may have a question too, and this is about the days
-        if (p.care) p.care.next = 1e12;
-        if (p.nizam) p.nizam.adam.next = p.nizam.rica.next = 1e12;
         p.service.st = "yapti";
         p.bio.born = m - 31 * 525600 - 90 * 1440;
         w.folk = { y: 3000, plan: [], pairs: {}, log: [] };
