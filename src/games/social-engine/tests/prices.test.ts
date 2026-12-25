@@ -159,7 +159,8 @@ test("money left in a drawer is told to have melted, and money at interest melts
       pass = beginPass(w, passTo(w, "ay"));
     while (minuteOf(w) < pass.to && !w.over) passMinute(w, pass);
     endPass(w);
-    return { w, worth: netWorth(w) / had, said: tell(w, pass).join(" ") };
+    // a rent that has fallen due and waits for tomorrow evening is spent money too
+    return { w, worth: (netWorth(w) - w.player.rent.owed) / had, said: tell(w, pass).join(" ") };
   };
   const idle = go(false),
     lent = go(true);
