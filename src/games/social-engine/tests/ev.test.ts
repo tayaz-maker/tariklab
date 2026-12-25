@@ -319,7 +319,7 @@ test("a pan on fire: a lid, a cloth, a shut door; water makes it worse every tim
   assert.equal(Object.keys(YANGIN.sebep).length, 4);
 });
 
-test("six things that have a plug give up once in a while, each with sounds of its own; what it was is always among the three", () => {
+test("seven things that have a plug give up once in a while, each with sounds of its own; what it was is always among the three", () => {
   let days = 0,
     broke = 0;
   for (let seed = 1; seed <= 10; seed++) {
@@ -328,7 +328,7 @@ test("six things that have a plug give up once in a while, each with sounds of i
     for (let d = 60; d < 260; d++) {
       to(w, d, hm(10, 40));
       evMinute(w, now(w), () => undefined);
-      days += 6;
+      days += Object.keys(BELIRTILER).length;
       const e = w.player.ev;
       for (const b of e?.boz ?? []) {
         broke++;
@@ -340,6 +340,7 @@ test("six things that have a plug give up once in a while, each with sounds of i
       if (e) e.boz = [];
     }
   }
+  assert.equal(Object.keys(BELIRTILER).length, 7);
   assert.ok(broke / days > 1 / 380 && broke / days < 1 / 170, `one in ${(days / broke).toFixed(0)} days, each`);
   for (const [k, l] of Object.entries(BELIRTILER)) {
     assert.ok(k in FURN && l.length >= 3, k);

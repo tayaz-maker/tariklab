@@ -5,7 +5,6 @@
 import type { Flatmate, Npc, Quarter, World } from "../core/types.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, nextMonthStart, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
-import { level } from "../core/prices.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import type { Tale } from "../world/nizam.ts";
 import { AIDAT, ARASI, HAFTA, ISLER, KAHVE, KAVANOZ, KOMSU, NOT, SIRA } from "../world/bina.ts";
@@ -48,7 +47,7 @@ function ustOf(w: World): Ust {
   return q.ust;
 }
 /** What the light on the stairs costs each door by the month. */
-export const aidat = (w: World): number => Math.round([25, 25, 35, 60, 45][w.player.home.tier] * level());
+export const aidat = (w: World): number => [25, 25, 35, 60, 45][w.player.home.tier];
 /** Whether it has been loud down here of late: a crowd, a double bass, a dog alone at home. */
 const sesli = (w: World): boolean => {
   const p = w.player,

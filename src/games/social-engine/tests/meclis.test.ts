@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateText, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
-import { momentAct, momentView, ownToAnswer, workDo } from "../sim/career.ts";
+import { momentAct, momentView, ownToAnswer, quietWay, workDo } from "../sim/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { CRIMES } from "../sim/crime.ts";
 import { step, stepMany } from "../sim/engine.ts";
@@ -243,7 +243,8 @@ test("a man with a folder comes to whoever has a word, once; and every pavement 
   assert.ok(came >= 5 && came <= 6, `${came} of 6 in a year and a bit`);
   // taken: into the tin, down goes the look of it, it cracks, and somebody asks
   const w = at("teklif");
-  momentAct(w, "0");
+  assert.equal(quietWay(w), "0", "whoever lets the days go by does not sign it");
+  momentAct(w, "1");
   assert.equal(w.player.golge?.kirli, ZARF);
   assert.equal(w.yapi!.kaldirim[0], 1);
   days(w, 301, 260);
@@ -262,7 +263,7 @@ test("a man with a folder comes to whoever has a word, once; and every pavement 
   assert.ok(CRIMES.ihale);
   // refused: somebody else may lay it, and nobody comes to this door
   const r = at("teklif");
-  momentAct(r, "1");
+  momentAct(r, "0");
   assert.equal(r.player.golge?.kirli ?? 0, 0);
   days(r, 301, 400);
   assert.equal(r.player.career.at, null);

@@ -1157,7 +1157,7 @@ test("a cellar, a hoop and a road: a neighbour's pocket and heart, a mind, a sch
   net(w, "odev");
   assert.ok((p.school.at as unknown as { steps: number }).steps > 2 && p.held === "kitap");
   // ten throws are a run's worth of breath, and a clean shirt less
-  Object.assign(p, { held: null, sleepUntil: 0, energy: 90, x: 102.5, y: 15.5 });
+  Object.assign(p, { held: null, sleepUntil: 0, energy: 90, x: 93.5, y: 15.5 });
   w.tick = (62 * DAY + hm(12) - 300) * TPM;
   p.stats.saglik = 90;
   govdeOf(w);

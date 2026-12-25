@@ -462,7 +462,7 @@ bench("bs7", 110, 24, "y");
 prop("planter", 95, 13, 0);
 prop("planter", 105, 22, 1);
 prop("cathouse", 103, 23);
-prop("hoop", 102, 13);
+prop("hoop", 93, 13);
 prop("bikes", 115, 13);
 [[87, 26], [95, 26], [103, 26], [112, 26]].forEach(([x, y], i) => spot(`fish${i + 12}`, "fish", x + 0.5, y + 0.62, 0, 1));
 spot("meet7", "meet", 104.5, 18.5, -1, 0);
@@ -522,7 +522,7 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "kutup", label: "Kütüphaneye çık", x: 99.5, y: 9.6 },
   // under the house with the draper's, at the edge of the market place, at the end of the second pier; and two that are there for a while only
   { id: "jeton", label: "Jeton'a in", x: 77.3, y: 9.6 },
-  { id: "pota", label: "Potanın altına geç", x: 102.5, y: 15.3 },
+  { id: "pota", label: "Potanın altına geç", x: 93.5, y: 15.3 },
   { id: "sandal", label: "Sandalcı Dursun", x: 98.7, y: 29.7 },
   { id: "luna", label: "Lunaparka gir", x: 94.5, y: 21.2 },
   { id: "kar", label: "Karda oyna", x: 27.6, y: 17.6 },

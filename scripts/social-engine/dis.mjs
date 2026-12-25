@@ -226,7 +226,7 @@ export async function disChecks(browser, base, out) {
 
   // ---- a hoop on a Saturday morning ----
   const saturday = first(cup + 5, (q) => q.getUTCDay() === 6);
-  await to(saturday * DAY + 11 * 60, [102.5, 15.6]);
+  await to(saturday * DAY + 11 * 60, [93.5, 15.6]);
   await enter("pota", /Selvili Potası[\s\S]*Teke tek[\s\S]*Cumartesi takımı/);
   await look("the hoop", "pota");
   await press("teke");
