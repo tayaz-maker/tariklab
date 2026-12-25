@@ -59,6 +59,9 @@ export const NEDEN: Record<string, Neden> = {
   karti: { k: "nese", g: 22, h: 4, t: "Kart doldu, raf bir şey daha gördü." },
   oyun: { k: "nese", g: 18, h: 2, t: "Taş, kâğıt, makas. Çocukken de kâğıt derdin." },
   ilkkar: { k: "nese", g: 30, h: 6, t: "Kar yağıyor. Yaşın kaç olursa olsun cama gittin." },
+  gulduk: { k: "nese", g: 34, h: 6, t: "O kadar güldün ki karnın ağrıdı. Neye güldüğünü hatırlamıyorsun." },
+  pistte: { k: "nese", g: 36, h: 8, t: "Pistte bir an yalnız sen vardın. Yanındaki on kişi de öyle sanıyordu." },
+  verdin: { k: "nese", g: 28, h: 8, t: "{ad} paketi açarken yüzüne baktın. Asıl hediye oydu." },
   // ---- gurur
   terfi: { k: "gurur", g: 48, h: 24, t: "Terfi ettin. Kartvizitine iki kere baktın." },
   diploma: { k: "gurur", g: 52, h: 36, t: "Diploma. Çerçeve soruldu, büyük boy alındı." },
@@ -70,6 +73,9 @@ export const NEDEN: Record<string, Neden> = {
   basamak: { k: "gurur", g: 55, h: 36, t: "Hayattan istediğin şeye bir adım daha." },
   dolukepenk: { k: "gurur", g: 34, h: 10, t: "Dükkân ayı kârla kapattı." },
   temizgun: { k: "gurur", g: 34, h: 12, t: "Bir temiz gün daha. Kimse saymıyor; sen sayıyorsun." },
+  dovmen: { k: "gurur", g: 36, h: 24, t: "Derinde yeni bir şey var. Kolunu üç kere açıp baktın." },
+  ringde: { k: "gurur", g: 46, h: 18, t: "Zil çaldı, kolunu kaldırdılar. Kol senindi." },
+  tam12: { k: "gurur", g: 26, h: 6, t: "Kâğıdın ortası yok artık. Katlayıp cebine koydun." },
   // ---- ask
   bulusma: { k: "ask", g: 46, h: 12, t: "{ad} ile geçen saat. Yolda iki kere durup gülümsedin." },
   yakinlik: { k: "ask", g: 40, h: 10, t: "{ad} bugün bir başka baktı. Belki güneş gözüne gelmişti." },
@@ -81,7 +87,10 @@ export const NEDEN: Record<string, Neden> = {
   sarki: { k: "ilham", g: 32, h: 5, t: "Ozan bir şey çaldı. Sözlerini sen tamamladın, içinden." },
   yagmurda: { k: "ilham", g: 26, h: 4, t: "Yağmurda yürüdün, koşmadın. Herkes koşuyordu." },
   ders: { k: "ilham", g: 34, h: 8, t: "Derste bir şey oldu; elin senden önce anladı." },
+  perdede: { k: "ilham", g: 32, h: 8, t: "{ne}: bitti ama sende bitmedi." },
   // ---- huzur
+  terledin: { k: "huzur", g: 26, h: 5, t: "Terledin. Omzun ağır, kafan hafif." },
+  kitapta: { k: "huzur", g: 24, h: 5, t: "Pencere kenarında iki saat. Dünya aramadı; iyi etti." },
   bankta: { k: "huzur", g: 24, h: 3, t: "Bir bankta oturdun ve hiçbir şey olmadı." },
   duada: { k: "huzur", g: 34, h: 8, t: "Duadan çıktın; omzundan bir şey inmiş." },
   hamamda: { k: "huzur", g: 34, h: 8, t: "Hamam. Kendinden iki kat deri attın, hafifsin." },
@@ -103,6 +112,7 @@ export const NEDEN: Record<string, Neden> = {
   kovuldun: { k: "ofke", g: 48, h: 24, t: "İşten çıkarıldın. Kahve bardağın hâlâ orada." },
   patladi: { k: "ofke", g: 24, h: 3, t: "Yapamadın ve suçu tornavidaya attın." },
   kaybettin: { k: "ofke", g: 26, h: 3, t: "Kaybettin. \"Oyun bu\" dedin, dişlerinin arasından." },
+  kutudan: { k: "ofke", g: 40, h: 8, t: "Sinirin tepende. Kasların da." },
   // ---- gergin
   borclu: { k: "gergin", g: 36, h: 1, t: "Ödenmemiş bir şey var ve sen onun yanından geçiyorsun." },
   aranma: { k: "gergin", g: 44, h: 1, t: "Siren uzaktaydı. Yine de kapı aralığına girdin." },
@@ -126,6 +136,9 @@ export const NEDEN: Record<string, Neden> = {
   unuttun: { k: "utanc", g: 36, h: 14, t: "Söz verdin, unuttun. Bekleyen kişi beklemeyi saymış." },
   dustun: { k: "utanc", g: 26, h: 4, t: "Düştün. Kalkarken \"bir şey yok\" dedin; soran olmamıştı." },
   yandi: { k: "utanc", g: 20, h: 3, t: "Yemeği yaktın. Apartman menüyü biliyor." },
+  yanlisyazi: { k: "utanc", g: 26, h: 10, t: "Kolundaki söz yanlış yazılmış. Herkes okuyabiliyor." },
+  yerdekaldin: { k: "utanc", g: 28, h: 8, t: "Dövüş gecesinde yere baktın, yer de sana." },
+  sakatlandin: { k: "keder", g: 26, h: 12, t: "Bir yerin tutuldu. Merdiven bugün uzun." },
   // ---- korku
   saldirdilar: { k: "korku", g: 56, h: 30, t: "Yolunu kestiler. O sokağı artık başka türlü yürüyorsun." },
   yaralandin: { k: "korku", g: 50, h: 30, t: "Yaran sızlıyor; asıl sızlayan başka." },

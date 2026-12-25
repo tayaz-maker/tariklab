@@ -513,6 +513,10 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "berber", label: "Berber koltuğuna otur", x: 64.6, y: 9.6 },
   { id: "sokhane", label: "Sokhane'ye gir", x: 43.5, y: 3.5 },
   { id: "amhane", label: "Amhane'ye git", x: 49.5, y: 3.5 },
+  // under the ironmonger's, on the glass of the pavilion, over the headman's office
+  { id: "salon", label: "Spor salonuna in", x: 71.4, y: 9.6 },
+  { id: "program", label: "Köşk'ün afişine bak", x: 40.3, y: 22.5 },
+  { id: "kutup", label: "Kütüphaneye çık", x: 99.5, y: 9.6 },
   { id: "cicekci", label: "Amgülü'nden çiçek al", x: 41, y: 15.5 },
   { id: "cesme", label: "Ampınar'dan iç", x: 11, y: 24.4 },
   { id: "agac", label: "Amağacı'nda otur", x: 110.5, y: 23.5 },

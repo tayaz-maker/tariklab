@@ -1,3 +1,4 @@
+import { ringBitti } from "./ring.ts";
 import type { Fight, Npc, World } from "../core/types.ts";
 import { dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { rnd, rint } from "../core/rng.ts";
@@ -62,6 +63,7 @@ export function startFight(w: World, foe: { id?: string; name: string; skill: nu
 export function fightMoves(w: World): Move[] {
   const f = w.fight;
   if (!f || f.done) return [];
+  if (f.why === "ring") return ["vur", "agir", "savun", "ver"]; // gloves, a bell, and a towel to be thrown
   const out: Move[] = ["vur", "agir", "savun", "kirli"];
   if (weapon(w)) out.push("silah");
   out.push("konus", "kac");
@@ -98,6 +100,10 @@ export function fightAct(w: World, move: Move): boolean {
   f.guard = false;
   f.round++;
   let foeActs = true;
+  if (move === "ver" && f.why === "ring") {
+    say("Köşeye baktın, havluyu kendin attın.");
+    return end(w, "havlu");
+  }
   if (move === "ver") {
     const give = r2(Math.min(p.money, Math.max(20, Math.round(p.money * 0.4))));
     p.money = r2(p.money - give);
@@ -169,6 +175,8 @@ export function fightAct(w: World, move: Move): boolean {
     f.dendi = true;
     say(f.armed >= 3 ? "Adamın eli titriyor; tetik titremez. Buradan çık." : "Bu beden bir bıçak darbesi daha kaldırmaz. Kaç, konuş, ver; ne varsa.");
   }
+  // between ropes somebody looks at one's eyes and says stop
+  if (f.why === "ring" && (p.stats.saglik <= 22 || (f.bas ?? 100) - p.stats.saglik >= 34)) return end(w, "yenildi");
   // down at twelve; against a blade, a blow that lands on somebody already badly hurt can be the last
   if (p.stats.saglik <= 12) return end(w, "yenildi");
   return true;
@@ -182,6 +190,10 @@ function end(w: World, how: string): true {
     l = p.law,
     n = f.foe ? w.npcs.find((q) => q.id === f.foe) : undefined;
   f.done = how;
+  if (f.why === "ring") {
+    f.log.push(...ringBitti(w, f, how));
+    return true;
+  }
   const feed = (text: string) => w.feed.push({ m, text });
   if (how === "yendi") {
     l.racon = clamp(l.racon + (f.why === "soygun" ? 5 : f.why === "cemo" ? 10 : f.why === "kose" || f.why === "baskin" ? 6 : 2), 0, 100);

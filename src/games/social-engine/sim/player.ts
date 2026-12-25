@@ -59,6 +59,8 @@ import { listen, overheard, secretOptions, secretSay } from "./secret.ts";
 import { duyguOptions, duyguSay } from "./duygu.ts";
 import { evOptions, evSay } from "./ev.ts";
 import { hobiOptions, hobiSay } from "./hobi.ts";
+import { geziOptions, geziSay } from "./gezi.ts";
+import { gorduSoz } from "./govde.ts";
 import { binTaksi, kareliAl, kareliNear, taksiNear } from "./dama.ts";
 import { stroked } from "./pet.ts";
 import { MAMA_N, buyMama, dogKnown, dogLabel, dogTouch, mamaPrice } from "./kopek.ts";
@@ -802,7 +804,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
     ...gossipOptions(w, n),
     ...ask("about", "Biraz kendinden bahsetsene."),
     ...crewOptions(w, n),
-    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n), ...duyguOptions(w, n), ...evOptions(w, n), ...hobiOptions(w, n), ...(tkmWhy(w, n) || atWork(n) ? [] : [{ id: "tkm", label: "Taş kâğıt makas? İki alan kazanır." }])] : []),
+    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n), ...duyguOptions(w, n), ...evOptions(w, n), ...hobiOptions(w, n), ...geziOptions(w, n), ...(tkmWhy(w, n) || atWork(n) ? [] : [{ id: "tkm", label: "Taş kâğıt makas? İki alan kazanır." }])] : []),
     ...numberOption(w, n),
   ];
   const p = w.player;
@@ -1019,7 +1021,7 @@ export function talkStart(w: World, id: string, acrossRoom = false): boolean {
     // and a word about how the player is getting on, now and then
     const said = remark(w, n, m);
     if (said && rnd(w) < 0.5) text += ` ${said}`;
-    const looks = (allHere() ? yelekLaf(w) : null) ?? clothesRemark(w, n);
+    const looks = (allHere() ? yelekLaf(w) || gorduSoz(w, n) || null : null) ?? clothesRemark(w, n);
     if (looks) text += ` ${looks}`;
     const kept = met.day === day ? null : memoryLine(w, n);
     if (kept) text = `${text} ${kept}`;
@@ -1100,6 +1102,15 @@ function choose(w: World, optId: string): boolean {
     c.text = optId.startsWith("duy:") ? duyguSay(w, o, optId) : optId.startsWith("ev:") ? evSay(w, o, optId) : hobiSay(w, o, optId);
     c.turns++;
     c.opts = options(w, o, false);
+    return true;
+  }
+  if (optId.startsWith("gez:")) {
+    // what is on this week is chosen from in the middle of the talk
+    const o = w.npcs.find((x) => x.id === c.npc)!,
+      said = geziSay(w, o, optId);
+    if (said.text) c.text = said.text;
+    c.turns++;
+    c.opts = said.opts ?? options(w, o, false);
     return true;
   }
   if (optId === "huy:soyle") {

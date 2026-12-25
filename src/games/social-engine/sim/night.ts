@@ -1,3 +1,4 @@
+import { poligonAt, poligonGrup } from "./ring.ts";
 import type { World } from "../core/types.ts";
 import { FLU_CURE, cureFlu, drugPrice, hasFlu } from "./winter.ts";
 import { mutfakOf } from "./ev.ts";
@@ -135,6 +136,7 @@ export function nightAct(w: World, svc: string, id: string, amount: number): str
   }
   if (svc === "av") {
     if (!shopOpen(m)) return "Dükkân kapalı.";
+    if (id.startsWith("poligon") && allHere()) return poligonAt(w, id.startsWith("poligon:") ? Number(id.slice(8)) : null);
     return id === "ruhsat" ? licence(w) : buyStuff(w, "ruhsatli", "av");
   }
   // whoever has had their own name put on the list is not served
@@ -275,7 +277,7 @@ export function nightView(w: World, svc: string): View {
       title: "Avcı Kemal · Av Bayii", sub: "Sahaf Pasajı, birinci kat. Ruhsat evrakını da takip eder.", lines: [...pocket(w), ["Bulundurma ruhsatı", state], ["Sabıka", String(p.law.sabika)]],
       closed: shopOpen(m) ? undefined : "Kapalı",
       groups: shopOpen(m)
-        ? [{ title: "Ruhsat ve satış", note: `Bulundurma ruhsatı: 21 yaş, temiz sabıka, sağlık raporu ve ${tl(LICENCE_FEE)} harç. Dairelerde tanıdığı olan daha kısa bekler.`, actions: [{ id: "ruhsat", label: "Ruhsat dosyası ver", off: p.law.ruhsat ? "dosyan var" : undefined }, { id: "buy:ruhsatli", label: `${STUFF.ruhsatli.label} · ${tl(STUFF.ruhsatli.price)}`, off: p.law.ruhsat === 2 ? undefined : "ruhsat gerekli" }] }]
+        ? [{ title: "Ruhsat ve satış", note: `Bulundurma ruhsatı: 21 yaş, temiz sabıka, sağlık raporu ve ${tl(LICENCE_FEE)} harç. Dairelerde tanıdığı olan daha kısa bekler.`, actions: [{ id: "ruhsat", label: "Ruhsat dosyası ver", off: p.law.ruhsat ? "dosyan var" : undefined }, { id: "buy:ruhsatli", label: `${STUFF.ruhsatli.label} · ${tl(STUFF.ruhsatli.price)}`, off: p.law.ruhsat === 2 ? undefined : "ruhsat gerekli" }] }, ...(allHere() ? [poligonGrup(w)] : [])]
         : [],
     };
   }
@@ -301,6 +303,7 @@ export function nightView(w: World, svc: string): View {
       groups: [
         { title: "Zemin kat", actions: [{ id: "go:sahaf", label: "Sahaf Nurettin · kitap, sırt çantası" }, { id: "go:kuyumcu", label: "Sarraf Agop · kuyumcu & döviz bürosu" }, { id: "go:ganyan", label: "Ganyan Bayii · at yarışı" }, { id: "go:tekel", label: "Tekel Bayii · içki, sigara" }, { id: "go:rehin", label: "Emanetçi Münir · merdiven altı" }, { id: "go:saatci", label: "Saatçi Nubar · kol saati, kayış" }] },
         { title: "Birinci kat", actions: [{ id: "go:banka", label: "Daramcık Bankası · Çarşı Şubesi" }, { id: "go:av", label: "Avcı Kemal · av bayii, ruhsat işleri" }, { id: "go:avukat", label: "Av. Selim Bey · hukuk bürosu" }, { id: "go:emlak", label: "Emlakçı Nevzat · kiralık, satılık" }, { id: "go:ticaret", label: "Mali Müşavir Saadet Hanım · iş kurma" }] },
+        { title: "İkinci kat", actions: [{ id: "go:armagan", label: "Elden Hediyelik · birine bir şey" }, { id: "go:dovme", label: "Mürekkep · dövme" }] },
       ],
     };
   // the unmarked door

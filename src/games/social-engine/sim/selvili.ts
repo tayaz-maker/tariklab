@@ -1,3 +1,4 @@
+import { islandi } from "./govde.ts";
 import { allHere } from "../core/late.ts";
 import { kendince } from "./ev.ts";
 import type { Npc, World } from "../core/types.ts";
@@ -110,6 +111,7 @@ function bathe(w: World, kind: "yikan" | "kese"): string {
     b = BATH[kind];
   if (!bathOpen(m)) return "Hamam kapalı; sabah sekizden akşam dokuza kadar açık.";
   if (p.money < b.price) return `${kind === "kese" ? "Kese köpük" : "Hamam"} ${tl(b.price)}; paran yetmiyor.`;
+  if (allHere()) islandi(w);
   p.money = r2(p.money - b.price);
   w.tills.hamam = (w.tills.hamam ?? 0) + b.price;
   p.cold = 0;

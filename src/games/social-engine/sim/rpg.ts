@@ -190,6 +190,7 @@ export function learnPerk(w: World, id: string): string {
 /** Energy spent through the day, as a multiple. */
 export function tireRate(p: Player, night: boolean): number {
   let k = 1 - over(p, "beden") * 0.03;
+  if (p.govde) k *= 1 - p.govde.kon * 0.0026; // whoever has run on the spot in a cellar gets further in the street (sim/govde.ts)
   if (hasPerk(p, "nefes")) k *= 0.85;
   if (hasTrait(p, "gececi")) k *= night ? 0.8 : 1.1;
   return Math.max(0.5, k);

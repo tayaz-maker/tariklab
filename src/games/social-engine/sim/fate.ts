@@ -81,7 +81,7 @@ function bugun(w: World): Omur["a"] {
 }
 /** So many days until half of an old habit is forgotten by the body, and of a new one learnt. */
 const PACE: Record<keyof Omur["a"], number> = { s: 900, i: 420, u: 260, y: 110, m: 170, h: 130, c: 240, d: 150 };
-const hedefKilo = (w: World, a: Omur["a"]): number => 22.2 + (w.player.look.build ?? 1) * 1.7 + (1 - a.h) * 3.4 + a.i * 1.3 - a.u * 2.6 + Math.min(4, Math.max(0, ageOf(w) - 25) * 0.08);
+const hedefKilo = (w: World, a: Omur["a"]): number => 22.2 + (w.player.closet.base.build ?? 1) * 1.7 + (1 - a.h) * 3.4 + a.i * 1.3 - a.u * 2.6 + Math.min(4, Math.max(0, ageOf(w) - 25) * 0.08);
 /** The record, begun with how things stand: a life from before there was one is not judged for the years it cannot show, and is let be for a fortnight. */
 export function omurOf(w: World): Omur {
   const p = w.player;

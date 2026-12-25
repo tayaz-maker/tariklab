@@ -30,6 +30,7 @@ import { semtAct, semtView } from "./semt.ts";
 import { SECRETS, secretSheet } from "./secret.ts";
 import { QUARTER, quarterPress, quarterSheet } from "./quarter.ts";
 import { HAL, halPress, halSheets } from "./hal.ts";
+import { AKS, aksPress, aksSheets } from "./aksam.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -40,7 +41,7 @@ const CRIME = new Set(["suc", "avukat", "karakol"]);
 /** The places with a name of their own (sim/semt.ts). */
 const SEMTLER = new Set(["sokhane", "amhane", "cicekci", "cesme", "agac", "amivar", "sikkale", "kangele", "motor"]);
 /** Which counter a counter's "back" button returns to. */
-export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", hal: "hayat", mutfak: "hayat", tamirat: "hayat", hobi: "hayat", kedi: "hayat", kopek: "hayat", emek: "hayat", bina: "hayat", kulup: "hayat", parti: "hayat", secim: "hayat", masa: "suc", kutu: "suc", zula: "suc", rehin: "pasaj", saatci: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
+export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", hal: "hayat", mutfak: "hayat", tamirat: "hayat", hobi: "hayat", kitap: "hayat", dovme: "pasaj", armagan: "pasaj", kedi: "hayat", kopek: "hayat", emek: "hayat", bina: "hayat", kulup: "hayat", parti: "hayat", secim: "hayat", masa: "suc", kutu: "suc", zula: "suc", rehin: "pasaj", saatci: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
 
 export function serviceView(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
@@ -58,6 +59,7 @@ export function serviceView(w: World, id: string): View {
   if (SECRETS.has(id)) return secretSheet(w);
   if (QUARTER.has(id)) return quarterSheet(w, id);
   if (HAL.has(id)) return halSheets(w, id);
+  if (AKS.has(id)) return aksSheets(w, id);
   if (GARAGE.has(id)) return withKit(w, id, garageView(w, id));
   if (id === "kose") {
     const v = cornerView(w);
@@ -108,6 +110,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (HABIT.has(id)) return habitAct(w, action);
   if (QUARTER.has(id)) return quarterPress(w, id, action);
   if (HAL.has(id)) return halPress(w, id, action);
+  if (AKS.has(id)) return aksPress(w, id, action);
   if (GARAGE.has(id)) return garageAct(w, id, action);
   if (id === "kose") return (allHere() ? cornerMoreAct(w, action) : null) ?? cornerAct(w, action);
   if (id === "saglik") return clinicAct(w, action);

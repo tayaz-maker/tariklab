@@ -19,6 +19,7 @@ import { icti } from "./saat.ts";
 import { lodos } from "./fate.ts";
 import { isRaining, visible } from "./npc.ts";
 import { pep } from "./player.ts";
+import { dansEt, kabinGrup, kabinYap, kapida } from "./pist.ts";
 import { train } from "./rpg.ts";
 import { bump, unwind } from "./stats.ts";
 import { STUFF, bodyLine, consume, has, hold } from "./vice.ts";
@@ -64,7 +65,8 @@ export function semtView(w: World, id: string): View {
     const paid = p.done.sokGece === night(m),
       met = p.done.sokBiri === night(m);
     return out(paid ? [
-      { title: "Pist", note: "Yarım saati geçince saatin de terler.", actions: [{ id: "dans", label: "Dans et · otuz beş dakika", ...(p.energy < 14 ? { off: "ayakların istemiyor" } : {}) }] },
+      { title: "Pist", note: "Yarım saati geçince saatin de terler.", actions: [{ id: "dans", label: "Piste çık · otuz beş dakika", ...(p.energy < 14 ? { off: "ayakların istemiyor" } : {}) }, { id: "danszar", label: "Kalabalığın içinde salın", ...(p.energy < 14 ? { off: "ayakların istemiyor" } : {}) }] },
+      ...kabinGrup(w),
       { title: "Bar", actions: [{ id: "bira", label: `Bira · ${tl(UCRET.bira)}`, ...can(UCRET.bira) }, { id: "su", label: "Bir bardak su · barmen bedava verir" }, { id: "koltuk", label: "Köşede otur, bak" }] },
       { title: "Biri", note: "Buradaki herkes on sekizini geçmiş; Metin kapıda bakıyor.", actions: met ? [{ id: "gece", label: single(w) ? "Birlikte çıkın" : "Birlikte çıkın · evde biri bekliyor" }] : [{ id: "yaklas", label: "Birine yaklaş · Karizma", ...(p.done.sokDene === night(m) ? { off: "bu gecelik yeter" } : {}) }] },
     ] : [{ title: "Kapı", note: ageOf(w) >= 55 ? "Metin kimliğine baktı, sana baktı, \"abi hoş geldin\" dedi. Biraz fazla saygılıydı." : "Metin kimliğine bakıyor.", actions: [{ id: "gir", label: `Gir · ${tl(UCRET.kapi)}`, ...(p.body.alkol >= 75 ? { off: "\"Bu hâlde olmaz,\" dedi Metin" } : can(UCRET.kapi)) }] }], [["Cebinde", tl(p.money)], ["Hâlin", bodyLine(p, m) || "ayıksın"]]);
@@ -123,7 +125,7 @@ export function semtAct(w: World, id: string, action: string): string {
     m = minuteOf(w),
     day = dayOf(m),
     v = semtView(w, id),
-    a = v.groups.flatMap((g) => g.actions).find((q) => q.id === action),
+    a = v.groups.flatMap((g) => g.actions).find((q) => q.id === action || (/^(dans|kabin):/.test(action) && q.id === action.split(":")[0])),
     say = (k: string, n?: Npc): string => pick2(w, SOZ[k]).replace("{a}", n?.title ?? "").replace("{yer}", n ? areaName(n.x, n.y) : "");
   if (v.closed) return `${v.closed}.`;
   if (!a || a.off) return a?.off ? `${a.off}.` : "";
@@ -132,24 +134,15 @@ export function semtAct(w: World, id: string, action: string): string {
     pay = (sum: number): boolean => fromPurse(w, sum, "eğlence");
   if (id === "sokhane") {
     if (verb === "gir") {
+      if (kapida(w)) return "";
       if (!pay(UCRET.kapi)) return "Yetmiyor.";
       p.done.sokGece = night(m);
       return "Merdivenden indin. Önce ses, sonra ışık, en son hava değişti.";
     }
-    if (verb === "dans") {
-      const first = p.done.sokDans !== night(m);
-      p.done.sokDans = night(m);
-      bump(p, "moral", first ? 7 : 2.5);
-      bump(p, "sosyallik", first ? 1.2 : 0.3);
-      p.energy = Math.max(3, p.energy - 13);
-      train(w, "beden", 3);
-      unwind(p, day);
-      // the young of the street are down here as well
-      if (first) for (const q of w.npcs.filter((x) => x.age < 36 && x.hidden !== "away" && p.met[x.id]).slice(0, 4)) like(q, 1.5);
-      hold(w, "dans", 35);
-      p.house.laf = say("dans");
-      return p.house.laf;
-    }
+    // one's own feet (ui/el.ts says how it went), or the crowd's
+    if (verb === "dans") return dansEt(w, who === undefined ? null : Number(who));
+    if (verb === "danszar") return dansEt(w, null);
+    if (verb === "kabin") return kabinYap(w, who === undefined ? null : Number(who));
     if (verb === "bira") {
       if (!pay(UCRET.bira)) return "Yetmiyor.";
       p.inv.bira = has(p, "bira") + 1;

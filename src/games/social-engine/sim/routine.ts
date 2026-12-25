@@ -30,6 +30,7 @@ import { rideOf } from "./wheels.ts";
 import { clean, handWash } from "./wear.ts";
 import { isRaining, moving, visible } from "./npc.ts";
 import { isWinter, sunset } from "../core/season.ts";
+import { calisWhy as idmanWhy, salonAcik } from "./govde.ts";
 import { EVDE, calisWhy, resimWhy } from "./hobi.ts";
 import { istekYol } from "./heves.ts";
 import { hasTrait } from "./rpg.ts";
@@ -407,6 +408,7 @@ function train(w: World, r: Routine, m: number): Chore | null {
   if (k === "idman" && tod >= DRILL.from && tod < DRILL.to - 40 && p.energy >= DRILL.minEnergy && !(isWinter(m) && isRaining(w, m))) return chore("idman", m, 90);
   if (k === "mac" && pitchOpen(w, m) && p.energy >= PITCH.minEnergy && p.money >= PITCH.price + 10) return chore("mac", m, 90);
   if (k === "kosu" && p.energy >= 30 && !isRaining(w, m)) return chore("kosu", m, 70);
+  if (k === "salon" && salonAcik(m) && !idmanWhy(w) && p.money + p.fin.bank >= 20) return chore("salon", m, 100);
   if (k === "halter" && p.energy >= 25) return p.house.items.some((i) => i.k === "halter") ? chore("esya", m, 90, { n: p.house.items.find((i) => i.k === "halter")!.id }) : p.energy >= 30 && !isRaining(w, m) ? chore("kosu", m, 70) : null;
   return null;
 }
@@ -754,6 +756,22 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
   },
   idman: (w, c, r, m) => sport(w, c, r, m, "idman"),
   mac: (w, c, r, m) => sport(w, c, r, m, "mac"),
+  /** Down the fourteen steps: a month's card for whoever can, a paper strip for whoever cannot, and to work. */
+  salon: (w, c, r, m) => {
+    const p = w.player,
+      s = service(p, "salon")!;
+    if (p.held) return true;
+    const at = go(w, c, s.x, s.y);
+    if (at === 0) return false;
+    if (at === 1) {
+      const g = p.govde;
+      if (!g || (g.uye <= m && g.f.gunluk !== dayOf(m))) door(w, "spor", "serviceAct", "salon", p.money + p.fin.bank > 160 ? "uye" : "gunluk", 0);
+      door(w, "spor", "serviceAct", "salon", "calis", 0);
+      if (p.held) r.f.spor = dayOf(m);
+    }
+    giveUp(r, "spor", m + 60);
+    return true;
+  },
   /** Forty minutes at a run, along the water and back. */
   kosu: (w, c, r, m) => {
     const p = w.player;

@@ -3,6 +3,7 @@
 // number from nought to one comes out, the same seed is the same evening however the seconds are cut up, and each of them knows how to play itself, which is
 // how it is proved that it can be won. Nothing here knows of a screen (ui/el.ts draws them). It comes after the first screen (core/late.ts).
 import { hash } from "../core/rng.ts";
+import { bilek, dans, demir, nisan } from "./el2.ts";
 
 const clamp = (v: number, a = 0, b = 1): number => Math.max(a, Math.min(b, v));
 /** By button: held down just now; struck since the last slice. */
@@ -227,7 +228,7 @@ const kablo: Tezgah<Kablo> = {
   kendi: (s) => ({ tut: [], vur: Array.from({ length: s.n }, (_, i) => !s.oldu && i === s.son && s.t - s.m > 1.5) }),
 };
 
-export const TEZGAH = { ates, tel, kablo };
+export const TEZGAH = { ates, tel, kablo, demir, dans, bilek, nisan };
 export type OyunId = keyof typeof TEZGAH;
 /** One of them from beginning to end, played by whoever `kim` is: for the tests, and for nobody else. */
 export function oyna(id: OyunId, seed: number, zor: number, el: number, kim: (s: never) => Giris, dt = 1 / 60): number {

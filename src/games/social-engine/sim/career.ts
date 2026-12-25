@@ -3,6 +3,7 @@
 // this reads them. The numbers follow the law as it stood in 2017: two months' trial (Labour Act, art. 15), notice by length
 // of service (art. 17), fourteen days' leave after a year (art. 53), thirty days' gross wage a year on dismissal, and the
 // unemployment fund's 600/900/1080 days. All chance here comes out of the second stream.
+import { boyunPay } from "./govde.ts";
 import type { Attr, Career, Look, Npc, Player, World } from "../core/types.ts";
 import { DAY, clockText, dateOf, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
@@ -47,6 +48,7 @@ import { remembered } from "./echo.ts";
 import { unAct, unOwn, unView } from "./fame.ts";
 import { mahAct, mahOwn, mahView, quarterCall, quarterDo, quarterStop } from "./quarter.ts";
 import { HAL_LABELS, halAct, halCall, halDo, halOwn, halStop, halView } from "./hal.ts";
+import { AKS_LABELS, aksAct, aksCall, aksDo, aksOwn, aksStop, aksView } from "./aksam.ts";
 import { belgePay } from "./meclis.ts";
 import { allHere } from "../core/late.ts";
 
@@ -218,11 +220,13 @@ export function nextCall(w: World): { m: number; x: number; y: number } | null {
   const shop = nextOpening(w),
     feast = weddingCall(w),
     room = allHere() ? quarterCall(w) : null,
-    lesson = allHere() ? halCall(w) : null;
+    lesson = allHere() ? halCall(w) : null,
+    out_ = allHere() ? aksCall(w) : null;
   if (shop) put(shop.m, shop);
   if (feast) put(feast.m, feast);
   if (room) put(room.m, room);
   if (lesson) put(lesson.m, lesson);
+  if (out_) put(out_.m, out_);
   return out.sort((x, y) => x.m - y.m)[0] ?? null;
 }
 /** Where work, school, the army or whoever hires wants the player just now. */
@@ -241,7 +245,7 @@ export function workStop(w: World): { x: number; y: number; name: string; label:
     return { x: post.x, y: post.y, name: post.name, label: "Görüşmeye gir", m: c.seek.m };
   }
   const at = shiftAt(w, 45);
-  if (!at) return school ?? (allHere() ? (quarterStop(w) ?? halStop(w)) : null) ?? shopCall(w);
+  if (!at) return school ?? (allHere() ? (quarterStop(w) ?? halStop(w) ?? aksStop(w)) : null) ?? shopCall(w);
   const post = postOf(c.job!.post);
   return { x: post.x, y: post.y, name: post.name, label: post.ferry ? "Vapura bin, işe git" : "İşbaşı yap", m: at };
 }
@@ -260,6 +264,7 @@ export function workDo(w: World): string {
   if (stop.label === "Dükkânı aç") return tend(w);
   if (["Toplantıya gir", "Misafirleri karşıla", "Yürü", "Kolları sıva", "Meclise gir"].includes(stop.label)) return quarterDo(w);
   if (HAL_LABELS.includes(stop.label)) return halDo(w);
+  if (AKS_LABELS.includes(stop.label)) return aksDo(w);
   if (c.seek && m >= c.seek.m - 45 && m <= c.seek.m + 25) {
     if (m < c.seek.m - 20) return `Erken geldin; ${atTime(clockText(c.seek.m))} seni alacaklar.`;
     c.at = { k: "gorusme", id: c.seek.post, m, step: 0, score: m > c.seek.m + 8 ? -1 : 0 };
@@ -386,6 +391,7 @@ export function momentView(w: World): View | null {
   if (at.k === "un") return unView(w);
   if (at.k === "mah") return mahView(w);
   if (at.k === "hal") return halView(w);
+  if (at.k === "aks") return aksView(w);
   if (at.k === "sinav") return examView(w);
   if (at.k === "asker") return serviceView(w);
   if (at.k === "dukkan") return shopView(w);
@@ -442,6 +448,7 @@ export const ownToAnswer = (at: NonNullable<Career["at"]>): boolean => {
   if (at.k === "un") return unOwn(at);
   if (at.k === "mah") return mahOwn(at);
   if (at.k === "hal") return halOwn(at);
+  if (at.k === "aks") return aksOwn(at);
   return at.k === "aile" && (at.id === "dugun" || at.id === "sir" || ((at.id === "cocuk" || at.id === "beden" || at.id === "mahalle" || at.id === "son" || at.id === "yas") && (OWN.has(l[0]) || (at.id === "cocuk" && OWN.has(l[1])))));
 };
 export function quietWay(w: World): string {
@@ -453,7 +460,7 @@ export function bestWay(w: World): string {
   const v = momentView(w);
   if (!v) return "";
   const c = w.player.career.at!,
-    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" || c.k === "aile" || c.k === "para" || c.k === "takvim" || c.k === "nizam" || c.k === "huy" || c.k === "un" || c.k === "mah" || c.k === "hal" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
+    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" || c.k === "aile" || c.k === "para" || c.k === "takvim" || c.k === "nizam" || c.k === "huy" || c.k === "un" || c.k === "mah" || c.k === "hal" || c.k === "aks" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
   if (v.k === "terfi") return v.ways.filter((q) => q.check).sort((a, b) => b.chance! - a.chance!)[0].id;
   const calm = v.k === "takvim" ? calmDay(w) : v.k === "huy" ? huyCalm(w) : null;
   if (calm) return calm;
@@ -502,6 +509,7 @@ export function momentAct(w: World, id: string): string {
   if (at.k === "un") return cast + unAct(w, id, ok);
   if (at.k === "mah") return cast + mahAct(w, id, ok);
   if (at.k === "hal") return cast + halAct(w, id, ok);
+  if (at.k === "aks") return cast + aksAct(w, id, ok);
   if (at.k === "sinav") return cast + examAct(w, id, ok);
   if (at.k === "asker") return cast + serviceAct(w, id, ok);
   if (at.k === "dukkan") return cast + shopAct(w, id, ok);
@@ -553,7 +561,7 @@ function answerBoss(w: World, at: NonNullable<Career["at"]>, id: string, ok: boo
   const said = by >= 1.5 ? "Başını salladı, bir şey yazdı." : by > 0 ? "\"Hım\" dedi." : by === 0 ? "Kaleme baktı." : "Kalemi bıraktı.";
   if (at.step < 3) return said;
   const n = typeof post.boss === "string" ? npc(w, post.boss) : undefined,
-    sum = at.score + (c.seek?.ref ? 2 : 0) + (belgePay(w) ? 1 : 0) + (p.stats.itibar >= 40 ? 1 : 0) + ((n?.rel.player ?? 0) >= 20 ? 1 : 0) + (airs(p, minuteOf(w)).kir >= 60 && post.smart ? -1.5 : 0);
+    sum = at.score + (c.seek?.ref ? 2 : 0) + (belgePay(w) ? 1 : 0) + (p.stats.itibar >= 40 ? 1 : 0) + ((n?.rel.player ?? 0) >= 20 ? 1 : 0) + (airs(p, minuteOf(w)).kir >= 60 && post.smart ? -1.5 : 0) - (post.smart && boyunPay(p) ? 1 : 0);
   if (sum >= (post.open >= 50 ? 1 : 2)) {
     at.rung = entryRung(w, post);
     return `${said} Sonra gülümsedi.`;

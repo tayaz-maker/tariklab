@@ -82,7 +82,7 @@ function fastMinute(w: World, m: number): void {
 
 // ---- when what comes up ------------------------------------------------------------------------------------------------------------------------------
 /** The day of the year somebody was born on; a neighbour's is as good as any. */
-const birthday = (seed: number, id: string): [number, number] => {
+export const birthday = (seed: number, id: string): [number, number] => {
   const d = Math.floor(hash(seed & 0xffff, hashStr(id), 8101) * 365);
   let mo = 1,
     left = d;

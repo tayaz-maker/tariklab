@@ -1,5 +1,7 @@
 // The iron steps on the quay: from the middle of June to the middle of September one can go down them. It costs nothing but breath, and it
 // answers for itself on most days; when the waves are on the wall, after dark, or after a glass, it is asked about first (sim/fate.ts).
+import { islandi } from "./govde.ts";
+import { allHere } from "../core/late.ts";
 import type { World } from "../core/types.ts";
 import { dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash } from "../core/rng.ts";
@@ -43,6 +45,7 @@ export function swim(w: World, minutes: number): void {
     day = dayOf(minuteOf(w));
   p.done.denizDay = day;
   p.done.deniz = (p.done.deniz ?? 0) + 1;
+  if (allHere()) islandi(w);
   p.energy = Math.max(3, p.energy - minutes * 0.45);
   p.hunger = Math.min(100, p.hunger + minutes * 0.3);
   bump(p, "moral", p.done.deniz > 30 ? 3 : 6);

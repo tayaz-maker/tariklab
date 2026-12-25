@@ -1,3 +1,5 @@
+import { bilekGrup, bilekGures } from "./ring.ts";
+import { allHere } from "../core/late.ts";
 import type { World } from "../core/types.ts";
 import { dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { rnd } from "../core/rng.ts";
@@ -49,6 +51,7 @@ export function leisureView(w: World): View {
             note: `Günde ${KAHVE.games} el. Kazanma şansın Zihin'e göre %${odds}. Kazanan ortadakini alır.`,
             actions: [10, 50].map((s) => ({ id: `tavla:${s}`, label: `Bir el tavla · ${tl(s)}`, off: played >= KAHVE.games ? "bugünlük yeter" : p.money < s ? "paran yetmiyor" : undefined })),
           },
+          ...(allHere() ? [bilekGrup(w)] : []),
           { title: "Okey", note: `Dört kişilik masa, ${KAHVE.okeyMinutes} dakika. Masadakilerle kaynaşırsın; günde bir kez.`, actions: [{ id: "okey", label: `Okeye otur · masa parası ${tl(KAHVE.okey)}`, off: p.done.okeyDay === day ? "bugün oynadın" : p.money < KAHVE.okey ? "paran yetmiyor" : undefined }] },
         ]
       : [],
@@ -93,6 +96,8 @@ export function leisureAct(w: World, id: string): string {
     unwind(p, day);
     return win ? `Son zarda düşeş geldi; mars ettin. ${tl(stake)} senin.` : `Kapıları tutamadın; ${tl(stake)} gitti. "Bir el daha?" dedi karşındaki.`;
   }
+  // the table by the stove: with one's own hand (ui/el.ts says how it went), or with one's eyes shut
+  if (id.startsWith("bilek") && allHere()) return bilekGures(w, id.startsWith("bilek:") ? Number(id.slice(6)) : null);
   if (id === "okey") {
     if (p.done.okeyDay === day) return "Bugün oynadın; masa dolu.";
     if (p.money < KAHVE.okey) return `Masa parası ${tl(KAHVE.okey)}.`;
