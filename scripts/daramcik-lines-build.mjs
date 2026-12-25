@@ -19,8 +19,8 @@ async function load(file) {
 export async function renderLines() {
   const people = await load("src/games/social-engine/world/people.ts");
   const lines = await load("src/games/social-engine/world/lines.ts");
-  // Social Engine'in RPG hikâye kadrosu ve onlara ait satırlar pakete girmez; paket 43 komşuyla kalır.
-  const cast = new Set([...(people.STORY_CAST ?? []), ...(lines.STORY_REMARKS ?? [])]);
+  // Social Engine'in RPG hikâye kadrosu, edebiyat komşuları ve onlara ait satırlar pakete girmez; paket 43 komşuyla kalır.
+  const cast = new Set([...(people.STORY_CAST ?? []), ...(people.EDEBIYAT ?? []), ...(people.EDEBIYAT_ITEMS ?? []), ...(lines.STORY_REMARKS ?? [])]);
   const own = (v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => !cast.has(k))) : v);
   const roster = people.PEOPLE.filter((p) => !cast.has(p.id)).map((p) => ({
     id: p.id,
@@ -39,7 +39,7 @@ export async function renderLines() {
   return `// Bu dosya scripts/daramcik-lines-build.mjs ile Social Engine'den üretilir; elle düzenlenmez.
 // Kaynak: src/games/social-engine/world/people.ts ve world/lines.ts. Herkes yetişkin ve kurgusaldır.
 export const RESIDENTS = ${JSON.stringify(roster)};
-export const ITEMS = ${JSON.stringify(people.ITEMS)};
+export const ITEMS = ${JSON.stringify(own(people.ITEMS))};
 export const LINES = ${JSON.stringify(data)};
 export const NAME_ROWS = ${JSON.stringify(names)};
 `;

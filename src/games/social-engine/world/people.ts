@@ -40,10 +40,15 @@ function P(
 }
 
 /** The women of Daramcık, for their portraits and their voices. */
-export const WOMEN: ReadonlySet<string> = new Set("hatice songul gulay selin aylin meltem elif nazli muzeyyen sukran cansu derya yildiz gulsum zeliha feride deniz".split(" ").concat("Gülten Hanım|Aysun ile Kerem|Nermin|Mualla Hanım|Rana|Handan|Çiçekçi Dilek|Diş Teknisyeni Berna".split("|")));
+export const WOMEN: ReadonlySet<string> = new Set("hatice songul gulay selin aylin meltem elif nazli muzeyyen sukran cansu derya yildiz gulsum zeliha feride deniz naile sehrazat merve".split(" ").concat("Gülten Hanım|Aysun ile Kerem|Nermin|Mualla Hanım|Rana|Handan|Çiçekçi Dilek|Diş Teknisyeni Berna".split("|")));
 
 /** The people of the RPG's stories. They live only in Social Engine: the neighbourhood pack other games share keeps the 43 neighbours. */
 export const STORY_CAST = ["nuri", "kaan", "deniz", "cemo", "hasan", "sedat"];
+/** Twelve who have read themselves somewhere (world/edebiyat.ts, owner's design of December 2026). They live only here, too, and come one after the other in the
+ *  first weeks. */
+export const EDEBIYAT = ["kihano", "sadik", "bodrumlu", "naile", "sehrazat", "rasit", "sahin", "vedat", "pertan", "celasun", "merve", "celil"];
+/** What only they sell. */
+export const EDEBIYAT_ITEMS = ["kofte"];
 
 export const PEOPLE: PersonDef[] = [
   P("riza", "Rıza Demirkol", "Rıza Usta", 58, "cay", [2, 5, 0, 12, 1, 2, 9], hm(6), hm(22, 30), 0.9, "bench stroll home fish",
@@ -147,6 +152,31 @@ export const PEOPLE: PersonDef[] = [
     hiddenJob("nalbur", [70, 9], "nalbur", hm(9), hm(18))),
   P("sedat", "Sedat Karaca", "Sedat Reis", 63, "kahve", [2, 5, 7, 1, 1, 2, 1], hm(8), hm(23, 30), 0.7, "tea tea bench home",
     null),
+  // twelve neighbours out of books printed before 1929, with names, faces and trades of their own
+  P("kihano", "Ali Kihano", "Kihano Bey", 52, "sahaf", [1, 5, 7, 6, 1, 0, 67], hm(7), hm(23, 30), 0.8, "bench stroll tea home",
+    null),
+  P("sadik", "Sadık Göbekli", "Sadık", 48, "poyraz", [2, 1, 4, 3, 1, 2, 9], hm(7, 30), hm(23, 45), 0.9, "tea bench stroll home",
+    vendor("köfteci", "w.kofte", hm(11, 30), hm(14, 30), SIX, ["kofte", "ayran"], [hm(17, 30), hm(21, 30)])),
+  P("bodrumlu", "Bodrumlu", "Bodrumlu", 40, "marti", [0, 1, 4, 8, 0, 1, 66], hm(10), hm(1, 30), 0.3, "home bench home stroll",
+    null),
+  P("naile", "Naile Dere", "Naile Hanım", 58, "firin", [1, 5, 6, 10, 5, 1, 584], hm(6, 15), hm(22, 15), 0.9, "tea bench pazar home",
+    hiddenJob("ev yardımcısı", [40, 9], "fener", hm(8, 30), hm(12, 30))),
+  P("sehrazat", "Şehrazat Anlatır", "Şehrazat", 26, "lale", [2, 0, 8, 12, 5, 0, 512], hm(11), hm(3), 0.7, "tea bench stroll cats",
+    hiddenJob("radyocu", [8, 9], "kose", hm(22, 30), hm(1, 30), ALL)),
+  P("rasit", "Raşit Kolçak", "Raşit", 23, "kahve", [0, 1, 7, 9, 0, 0, 18], hm(10, 30), hm(2, 30), 0.4, "stroll bench home stroll",
+    null),
+  P("sahin", "Şahin Hazar", "Şahin Bey", 42, "ruzgar", [1, 0, 1, 5, 1, 0, 0], hm(8), hm(1), 0.5, "stroll bench tea watch",
+    hiddenJob("hasar uzmanı", [8, 9], "kose", hm(9, 30), hm(13), WEEK)),
+  P("vedat", "Vedat Ongun", "Dr. Vedat", 44, "ruzgar", [2, 1, 0, 1, 1, 1, 17], hm(7), hm(23), 0.8, "tea bench stroll home",
+    hiddenJob("aile hekimi", [8, 9], "kose", hm(8, 30), hm(17), WEEK)),
+  P("pertan", "Pertan Porsuk", "Amir Pertan", 35, "berber", [1, 4, 0, 6, 1, 2, 0], hm(8, 30), hm(0, 15), 0.8, "tea bench tea home",
+    hiddenJob("sorgu amiri", [55, 19], "karakol", hm(10), hm(18, 30))),
+  P("celasun", "Celâsun Soral", "Celâsun", 22, "cinar", [1, 0, 5, 5, 2, 0, 16], hm(6, 45), hm(23, 15), 0.5, "bench stroll home watch",
+    hiddenJob("özel öğretmen", [40, 9], "fener", hm(15, 30), hm(18, 30), WEEK)),
+  P("merve", "Merve Tilmen", "Merve Hanım", 41, "fener", [0, 0, 2, 11, 3, 0, 512], hm(8), hm(0, 30), 0.7, "tea stroll bench shop",
+    hiddenJob("halkla ilişkiler", [8, 9], "kose", hm(10), hm(12, 45), WEEK)),
+  P("celil", "Celil Yeşilışık", "Celil Bey", 32, "tepe", [2, 2, 1, 13, 3, 0, 0], hm(10), hm(1, 30), 0.7, "bench stroll home watch",
+    null),
 ];
 
 export const CATS: [string, string, number][] = [
@@ -173,6 +203,8 @@ export const ITEMS: Record<string, { label: string; price: number; hunger: numbe
   pogaca: { label: "Peynirli poğaça", price: 1.5, hunger: -20, energy: 2, done: "ate", warm: 6 },
   corek: { label: "Tahinli çörek", price: 2.5, hunger: -26, energy: 3, done: "ate" },
   gozleme: { label: "Pazar gözlemesi", price: 5, hunger: -40, energy: 3, done: "ate", warm: 20 },
+  // out of Sadık's cart: a proverb comes with it
+  kofte: { label: "Ekmek arası köfte", price: 9, hunger: -56, energy: 5, done: "ate", warm: 18 },
   ayran: { label: "Ayran", price: 1.5, hunger: -4, energy: 3, done: "shop" },
   pmeyve: { label: "Bir torba mevsim meyvesi", price: 4, hunger: -18, energy: 5, done: "shop" },
 };
