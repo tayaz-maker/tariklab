@@ -65,8 +65,8 @@ export async function quarterChecks(browser, base, out) {
         p.mah = { okus: {}, kedi: null, kulup: {}, kur: null, secim: null, muhur: null, rozet: all, parca: {}, harita: 0, kiyi: -99, parti: null, tarz: null, hal: {}, next: 0, f: { raf: 1, tarz: d, zarf: d }, ...mah };
         Object.assign(p, more);
       }, [m, at, mah, more, FULL]);
-      const had = await se(() => window.__se.minute());
-      await page.waitForFunction((m) => window.__se.minute() > m, had, { timeout: 20000 });
+      // the minute that was set, not one more than whatever is read after it: something may come up in it and hold the clock
+      await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 20000 });
     },
     noon = (d) => d * DAY + 12 * 60,
     /** What has come up, put there by hand and looked at. */
