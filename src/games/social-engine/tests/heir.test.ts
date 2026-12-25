@@ -21,6 +21,7 @@ import { serviceView } from "../sim/services.ts";
 import { SALES, askingPrice } from "../sim/life.ts";
 import { legendOf } from "../sim/legend.ts";
 import { POSTS } from "../world/jobs.ts";
+import { EDEBIYAT } from "../world/people.ts";
 import { LOSS, SEASON } from "../world/heir.ts";
 
 const YEAR = 365 * DAY;
@@ -60,6 +61,12 @@ function rich(w: World, scale = 1): void {
   p.fin.loan = { principal: 9000, rate: 0.016, months: 12, paid: 4, instalment: 830, nextDue: m + 9 * DAY, missed: 0 };
   p.phone.ious.push({ who: "cemil", v: -140, due: m + 5 * DAY }, { who: "arif", v: 90, due: m + 5 * DAY });
 }
+
+/** How many live here, but for the twelve who come in the weeks after (world/people.ts: EDEBIYAT); and nobody is here twice. */
+const oldOnes = (w: World): number => {
+  assert.equal(new Set(w.npcs.map((n) => n.id)).size, w.npcs.length);
+  return w.npcs.filter((n) => !EDEBIYAT.includes(n.id)).length;
+};
 
 test("no season is given before seventy-four; after it a year is what the country's table makes of it, and whoever has looked after a body has years more; nobody past a hundred and one", () => {
   const end = (fit: boolean, seed: number): number => {
@@ -233,7 +240,7 @@ test("the next one: half the good name and all of the bad blood, the rooms as th
     v.fight = null;
     v.convo = null;
   }
-  assert.equal(v.npcs.length, 49);
+  assert.equal(oldOnes(v), 49);
   assert.equal(passWhy(v), null);
   assert.ok(Number.isFinite(v.player.stats.moral) && v.player.fin.bank >= 0);
   // the card of this life begins on the morning it began, not on the day a parent got off the ferry
@@ -293,7 +300,7 @@ test("a child who is not grown yet: the years go by without anybody at the wheel
   assert.ok(dateOf(minuteOf(w)).y >= 2028);
   assert.equal(w.folk.y, dateOf(minuteOf(w)).y);
   assert.ok(w.folk.log.length >= 6, "people have come and gone");
-  assert.ok(w.npcs.length === 49 && w.npcs.every((n) => n.age <= 98));
+  assert.ok(oldOnes(w) === 49 && w.npcs.every((n) => n.age <= 98));
   for (let i = 0; i < DAY * TPM; i++) step(w);
   assert.ok(w.eco.usd > 0 && w.player.rent.due > minuteOf(w));
 });
@@ -469,7 +476,7 @@ test("three lives one after another in one street", () => {
       // each begins at fifty-two here: three whole lives would take the test an hour
       w.player.bio.born = minuteOf(w) - 52 * YEAR;
       for (let i = 0; i < DAY * TPM; i++) step(w);
-      assert.equal(w.npcs.length, 49);
+      assert.equal(oldOnes(w), 49);
     }
     assert.equal(w.nesil!.length, 3);
     assert.ok(encodeSave(w).length < 400000, `${encodeSave(w).length} letters`);
