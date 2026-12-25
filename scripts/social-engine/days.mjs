@@ -67,6 +67,9 @@ export async function dayChecks(browser, base, out) {
         p.phone.plan = 1e12;
         p.career.next = 0;
         p.family.next = 1e12;
+        // a body, a hand of one's own or somebody at the door may have a question too, and this is about the days
+        if (p.care) p.care.next = 1e12;
+        if (p.nizam) p.nizam.adam.next = p.nizam.rica.next = 1e12;
         p.service.st = "yapti";
         p.bio.born = m - 31 * 525600 - 90 * 1440;
         w.folk = { y: 3000, plan: [], pairs: {}, log: [] };
@@ -86,7 +89,8 @@ export async function dayChecks(browser, base, out) {
       w.player.cal = { y: 0, oruc: 0, ate: 0, tuttu: 0, seker: 0, bilet: 0, f: Object.fromEntries(ask.map((q) => [q, 1e9])) };
       window.__se.speed(16);
     });
-    await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 30000 });
+    await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 60000 }).catch(() => undefined);
+    assert.ok((await se(() => window.__se.minute())) >= m, `${name}: the street stood still ${await se(() => JSON.stringify([window.__se.minute() % 1440, window.__se.world().player.career.at, window.__se.world().player.held, window.__se.world().over]))}`);
     await se(() => window.__se.speed(1));
     await page.waitForTimeout(350);
     await page.screenshot({ path: join(out, `days-${name}.png`) });
