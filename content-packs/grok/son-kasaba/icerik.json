@@ -1,0 +1,71 @@
+[
+  {
+    "id": "sk-ic-01",
+    "yer": "Kahve",
+    "konusan": "Fikret",
+    "kosul": "Kahve açık.",
+    "metin": "Fikret levhayı değiştirmek için oy ister.",
+    "secenekler": [
+      {
+        "id": "oy",
+        "metin": "Oyu aç.",
+        "etki": "levha parası. localIdentity -3. tabela kitap cümlesi olmaz.",
+        "sonuc": "Para gider, ad durur, Fikret vazgeçer."
+      },
+      {
+        "id": "yok",
+        "metin": "Açma.",
+        "etki": "kimlik durur. para durur.",
+        "sonuc": "Levha eski."
+      }
+    ],
+    "baglandigi_sistem": "localIdentity, levha.",
+    "neden_faydali": "İsim değişimi bedelsiz değil."
+  },
+  {
+    "id": "sk-ic-02",
+    "yer": "Tamir",
+    "konusan": "Baran",
+    "kosul": "Baran merdiven arıyor, bir iş daha var.",
+    "metin": "Merdiven bir yere yetişir.",
+    "secenekler": [
+      {
+        "id": "is",
+        "metin": "İşe say.",
+        "etki": "jobs +2. agriculture -1.",
+        "sonuc": "Tarla o ay eksik."
+      },
+      {
+        "id": "tarla",
+        "metin": "Tarlada kalsın.",
+        "etki": "ikisi de 0. tamir gecikir.",
+        "sonuc": "Merdiven durur."
+      }
+    ],
+    "baglandigi_sistem": "jobs, agriculture.",
+    "neden_faydali": "Aynı merdiven iki sayıyı birden büyütmez."
+  },
+  {
+    "id": "sk-ic-03",
+    "yer": "Sabah kahvesi",
+    "konusan": "Fikret",
+    "kosul": "Genç işe gidecek.",
+    "metin": "Fikret horoz sözünü bitirir. Sahibi yok.",
+    "secenekler": [
+      {
+        "id": "kal",
+        "metin": "Otur, dinle.",
+        "etki": "jobs -1 o ay. kahve dolar.",
+        "sonuc": "İş geç."
+      },
+      {
+        "id": "kalk",
+        "metin": "Kalk.",
+        "etki": "iş yetişir. social -1.",
+        "sonuc": "Fincan eksik."
+      }
+    ],
+    "baglandigi_sistem": "jobs, social.",
+    "neden_faydali": "Sabah sohbeti iş saatini yer."
+  }
+]

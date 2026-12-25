@@ -1,0 +1,127 @@
+[
+  {
+    "id": "son--soz-10",
+    "soz_no": 10,
+    "yer": "Köy çıkışı",
+    "konusan": "Yol",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "The World was all before them, where to choose / Their place of rest, and Providence their guide\n\nBütün dünya önlerindeydi, dinlenecekleri yeri seçmeleri için; / yol göstericileri de İlahi Takdir",
+        "yazar": "John Milton",
+        "eser": "Paradise Lost (1667)",
+        "etki": "Gitmek bir aylık yol bütçesini yer, bir yatırımcı o ay gelmez. Kalmak bütçeyi tutar, teklif masada kalır.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "son--soz-28",
+    "soz_no": 28,
+    "yer": "Kahve, Fikret",
+    "konusan": "Fikret",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "En un lugar de la Mancha, de cuyo nombre no quiero acordarme…\n\nLa Mancha’da, adını hatırlamak istemediğim bir köyde…",
+        "yazar": "Cervantes",
+        "eser": "Don Quijote",
+        "etki": "Fikret köyün adını bu cümleyle değiştirmez. Değiştirme oyu açılırsa yerel kimlik -3, yol levhası parası gider. Açılmazsa kimlik durur.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "son--soz-50",
+    "soz_no": 50,
+    "yer": "Atölye",
+    "konusan": "Baran",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Nature’s not a temple, but a workshop, and man’s the workman in it.\n\nDoğa bir tapınak değil, bir atölyedir; insan da orada çalışan işçidir.",
+        "yazar": "İvan Turgenyev",
+        "eser": "Babalar ve Oğullar",
+        "etki": "Baran tamiri bu cümleyle 'iş' sayarsa o ay iş +2, tarım -1. Saymazsa ikisi de 0, merdiven başka işe gider.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "İngilizce: Constance Garnett."
+  },
+  {
+    "id": "son--soz-67",
+    "soz_no": 67,
+    "yer": "Muhtar masası",
+    "konusan": "Masa",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Prudence and circumspection are necessary even to the best of men. They are indeed, as it were, a guard to Virtue, without which she can never be safe.\n\nSağduyu ve ihtiyat, insanların en iyisi için bile gereklidir. Onlar, deyim yerindeyse, Erdem’in bekçisidir; onlarsız Erdem asla güvende olamaz.",
+        "yazar": "Henry Fielding",
+        "eser": "Tom Jones",
+        "etki": "İhtiyat: yatırımcının ilk teklifini bir ay bekletmek. Bekletmek o ay nakit girmez, ertesi ay koşullu gelir. Hemen imza kirlilik ya da yol, teklifin kendi etkisi.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "son--soz-76",
+    "soz_no": 76,
+    "yer": "Kahve, sabah",
+    "konusan": "Fikret",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Öyle horozlar vardır ki öttükleri için güneşin doğduğunu zannederler.",
+        "yazar": null,
+        "eser": null,
+        "etki": "Fikret horoz sözünü söyler, sahibi yok. İnanan genç işe geç kalır, jobs -1 o ay. Gülüp kalkan işe yetişir, Fikret'in kahvesi o sabah eksik kalır, social -1.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  }
+]
