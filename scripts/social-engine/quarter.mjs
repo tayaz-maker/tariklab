@@ -247,14 +247,19 @@ export async function quarterChecks(browser, base, out) {
 
   // ---- a line in a margin, and what the sea gives back ----
   await to(noon(118), [HARITA[0].at[0] + 0.5, HARITA[0].at[1] + 0.5], { harita: 1 });
-  await se(() => window.__se.world().cats.forEach((c) => Object.assign(c, { x: 60, y: 8, path: [], pi: 0 })));
+  await se(() => {
+    // nobody who happens to come by is in the way of it
+    const w = window.__se.world();
+    w.npcs.forEach((x) => (x.hidden = "away"));
+    w.cats.forEach((c) => Object.assign(c, { x: 60, y: 8, path: [], pi: 0 }));
+  });
   await page.waitForTimeout(200);
   assert.equal(await se(() => window.__se.target()?.id), "not");
   await look("here is what the line means", "not", SMALL);
   await page.locator("#prompt").tap();
   await page.waitForTimeout(200);
   assert.match(await toast(), /muşamba/);
-  await to(noon(119), [30.5, 25.6], { f: { raf: 1, yagdi: 119, tarz: 119, zarf: 119 } });
+  await to(noon(119), [36.5, 25.6], { f: { raf: 1, yagdi: 119, tarz: 119, zarf: 119 } });
   await se(() => {
     const w = window.__se.world();
     w.npcs.forEach((x) => (x.hidden = "away"));

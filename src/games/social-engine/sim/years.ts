@@ -182,11 +182,11 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
   }
   const v = momentView(w),
     said = momentAct(w, quietWay(w));
-  if (v && said) y.said.push({ m, text: v.text, w: at.k === "para" ? 5 : at.k === "takvim" ? (at.id === "hesap" ? 0 : 2) : at.id === "mahalle" ? 4 : at.id === "cocuk" ? 3 : at.id === "ara" || at.id === "es" ? 2 : 1 });
+  if (v && said) y.said.push({ m, text: v.text, w: at.id === "mahalle" ? 6 : at.k === "para" ? 5 : at.k === "takvim" ? (at.id === "hesap" ? 0 : 2) : at.id === "cocuk" ? 3 : at.id === "ara" || at.id === "es" ? 2 : 1 });
   if (y.said.length > 60) y.said.splice(0, 20);
   return out;
 }
-/** Two or three things of the year that nobody was asked about, for the telling: a month, and what came up in it. */
+/** Two things of the year that nobody was asked about, for the telling: a month, and what came up in it. Whoever has died or moved away comes before any sum. */
 export function ofTheYear(w: World, y: Paper): string[] {
   const names = ["Ocakta", "Şubatta", "Martta", "Nisanda", "Mayısta", "Haziranda", "Temmuzda", "Ağustosta", "Eylülde", "Ekimde", "Kasımda", "Aralıkta"],
     list = [...y.said].sort((a, b) => b.w - a.w || hash(w.seed, a.m, 6131) - hash(w.seed, b.m, 6131)).slice(0, 2).sort((a, b) => a.m - b.m);
