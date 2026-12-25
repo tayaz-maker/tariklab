@@ -25,6 +25,7 @@ import { KONUSAN } from "../world/olay.ts";
 import { bilgi, kalpEl, kursGrup, kursPress, olayAct, olayBak, olayBaslik, olayDef, olayLines, olayMinute, olaySans, olayTale, olayTick } from "./olay.ts";
 import { kefilGrup, kefilPress, senetGrup, senetPress, vasiyetGrup, vasiyetPress, vefaAct, vefaBaslik, vefaDates, vefaKim, vefaMinute, vefaTale, yuvaGrup, yuvaPress } from "./vefa.ts";
 import { YOL_LABEL, acentePress, acenteSheet, pasaportGrup, pasaportPress, pasaportYeri, yolAct, yolBaslik, yolCall, yolDates, yolDo, yolLines, yolMinute, yolNow, yolTale } from "./yol.ts";
+import { ZAN_LABEL, zanAct, zanBaslik, zanCall, zanDates, zanDo, zanKim, zanLines, zanMinute, zanNow, zanTale } from "./zanaat.ts";
 import { asiGrup, asiPress, daskGrup, daskPress, donemAct, donemBaslik, donemDates, donemLines, donemMinute, donemTale, kapida, nalburPress, nalburSheet } from "./donem.ts";
 import { rnd2 } from "../core/rng.ts";
 import { who } from "./told.ts";
@@ -37,18 +38,18 @@ export const sorDis = (w: World, id: string, what: string, own = false): void =>
 const ask = (w: World) => (id: string, what: string, own = false): void => sorDis(w, id, what, own);
 
 // ---- the page of it (sim/career.ts) -------------------------------------------------------------------------------------------------------------------------------------
-const parca = (at: At): "olay" | "ufak" | "yol" | "donem" | "vefa" | "" => {
+const parca = (at: At): "olay" | "ufak" | "yol" | "donem" | "vefa" | "zan" | "" => {
   const [k] = at.id.split(":");
-  return k === "olay" || k === "dost" ? "olay" : k === "kapida" || k === "copte" ? "ufak" : k === "yol" ? "yol" : k === "donem" ? "donem" : k === "vefa" ? "vefa" : "";
+  return k === "olay" || k === "dost" ? "olay" : k === "kapida" || k === "copte" ? "ufak" : k === "yol" ? "yol" : k === "donem" ? "donem" : k === "vefa" ? "vefa" : k === "zan" ? "zan" : "";
 };
 export const disTale = (w: World, at: At): Tale | undefined => {
   const q = parca(at);
-  return q === "olay" ? olayTale(w, at) : q === "ufak" ? ufakTale(at) : q === "yol" ? yolTale(w, at) : q === "donem" ? donemTale(w, at) : q === "vefa" ? vefaTale(w, at) : at.id === "kup" ? kupaTale(w) : (lafTale(at) ?? suTale(w, at));
+  return q === "olay" ? olayTale(w, at) : q === "ufak" ? ufakTale(at) : q === "yol" ? yolTale(w, at) : q === "donem" ? donemTale(w, at) : q === "vefa" ? vefaTale(w, at) : q === "zan" ? zanTale(w, at) : at.id === "kup" ? kupaTale(w) : (lafTale(at) ?? suTale(w, at));
 };
 const head = (w: World, at: At): string => {
   const [k] = at.id.split(":"),
     q = parca(at);
-  if (q) return q === "olay" ? olayBaslik(at) : q === "ufak" ? ufakBaslik(at) : q === "donem" ? donemBaslik(at) : q === "vefa" ? vefaBaslik(w, at) : yolBaslik(w, at);
+  if (q) return q === "olay" ? olayBaslik(at) : q === "ufak" ? ufakBaslik(at) : q === "donem" ? donemBaslik(at) : q === "vefa" ? vefaBaslik(w, at) : q === "zan" ? zanBaslik(w, at) : yolBaslik(w, at);
   return k === "kup" ? KUPA[w.player.dis!.tur!.id].ad : k === "laf" ? (at.what === "pota" ? "Potanın altı" : "Jeton") : k === "dalis" ? DALIS.ad : k === "yuzuk" ? "Bir yüzük" : k === "firtina" ? "Açık deniz" : k === "carpan" ? LUNA.ad : KAR.ad;
 };
 export function disView(w: World): View | null {
@@ -70,8 +71,8 @@ export function disView(w: World): View | null {
   // and so can a heart that has stopped
   if (k === "olay" && a === "kalp") ways.unshift({ id: "e", label: "\"Sen, 112!\" de, kendi ellerinle bas", far: true });
   if (q0 === "olay") return { k: "dis", title: head(w, at), who: olayYuz(w, at, a), text: say(t.text), ways };
-  if (q0 === "vefa") {
-    const z = vefaKim(w, at);
+  if (q0 === "vefa" || q0 === "zan") {
+    const z = q0 === "zan" ? zanKim(w, at) : vefaKim(w, at);
     return { k: "dis", title: head(w, at), who: z ? { name: "title" in z ? z.title : kinName(z), look: z.look } : { name: p.name, look: p.look }, text: say(t.text), ways };
   }
   return { k: "dis", title: head(w, at), who: n ? { name: n.title, look: n.look } : o ? { name: o.title, look: o.look } : k === "laf" ? faceless(at.id) ?? { name: p.name, look: p.look } : { name: p.name, look: p.look }, text: say(t.text), ways };
@@ -110,7 +111,7 @@ export function disAct(w: World, id: string, ok: boolean): string {
   p.career.at = null; // what comes of it may ask again
   p.done.dis = (p.done.dis ?? 0) + 1;
   const q0 = parca(at);
-  if (q0) return q0 === "olay" ? olayAct(w, at, Number(id), ok) : q0 === "ufak" ? ufakAct(w, at, Number(id), ok) : q0 === "donem" ? donemAct(w, at, Number(id), ok) : q0 === "vefa" ? vefaAct(w, at, Number(id), ok) : yolAct(w, at, Number(id), ok);
+  if (q0) return q0 === "olay" ? olayAct(w, at, Number(id), ok) : q0 === "ufak" ? ufakAct(w, at, Number(id), ok) : q0 === "donem" ? donemAct(w, at, Number(id), ok) : q0 === "vefa" ? vefaAct(w, at, Number(id), ok) : q0 === "zan" ? zanAct(w, at, Number(id), ok) : yolAct(w, at, Number(id), ok);
   return k === "kup" ? kupaAct(w, Number(id), ok) : k === "laf" ? lafAct(w, at, Number(id), ok) : suAct(w, at, Number(id), ok, ask(w));
 }
 
@@ -121,6 +122,7 @@ export function disMinute(w: World, m: number): void {
   yolMinute(w, m, ask(w));
   donemMinute(w, m, ask(w));
   vefaMinute(w, m);
+  zanMinute(w, m);
   if (m % 5) return;
   oyunMinute(w, m);
   suMinute(w, m);
@@ -131,7 +133,7 @@ export function disDates(w: World): { id: string; m: number; title: string; note
     { mo, d } = dateOf(m),
     // the lamps are spoken of a fortnight before they are lit
     soon = mo === 7 && d >= 6 && d < 20 ? [{ id: "luna", m: (dayOf(m) + 20 - d) * DAY + hm(18), title: LUNA.ad, note: "Selvili pazar yeri, 5 Ağustos'a kadar" }] : [];
-  return [...kupaDates(w), ...soon, ...yolDates(w), ...donemDates(w), ...vefaDates(w)];
+  return [...kupaDates(w), ...soon, ...yolDates(w), ...donemDates(w), ...vefaDates(w), ...zanDates(w)];
 }
 /** Every tick of it: whoever runs, runs (sim/engine.ts). */
 export const disTick = (w: World): void => olayTick(w, ask(w));
@@ -144,7 +146,7 @@ export const gazeteBirak = (w: World): string => kapiya(w, ask(w));
 export function disLines(w: World): [string, string][] {
   const p = w.player,
     d = p.dis,
-    rest = [...yolLines(w), ...donemLines(w), ...olayLines(w), ...ufakLines(w)];
+    rest = [...yolLines(w), ...donemLines(w), ...zanLines(w), ...olayLines(w), ...ufakLines(w)];
   if (!d) return rest;
   const best = (k: string): string => `en iyin ${Math.round(d.rekor[k])}`;
   return [
@@ -162,16 +164,16 @@ export function disLines(w: World): [string, string][] {
 }
 
 // ---- doors with an hour --------------------------------------------------------------------------------------------------------------------------------------------------------------
-export const disLabel = (l: string): boolean => l === KUPA_LABEL || l === YOL_LABEL;
-export const disStop = (w: World): Kapi | null => yolNow(w) ?? kupaNow(w);
+export const disLabel = (l: string): boolean => l === KUPA_LABEL || l === YOL_LABEL || ZAN_LABEL.includes(l);
+export const disStop = (w: World): Kapi | null => yolNow(w) ?? kupaNow(w) ?? zanNow(w);
 export const disCall = (w: World): Kapi | null => {
-  const a = yolCall(w),
-    b = kupaCall(w);
-  return a && b ? (a.m < b.m ? a : b) : (a ?? b);
+  const l = [yolCall(w), kupaCall(w), zanCall(w)].filter((q): q is Kapi => !!q);
+  return l.sort((a, b) => a.m - b.m)[0] ?? null;
 };
 export function disDo(w: World): string {
   if (yolNow(w)) return yolDo(w, ask(w));
   if (kupaNow(w)) sorDis(w, "kup", "kupa", true);
+  else if (zanNow(w)) return zanDo(w);
   return "";
 }
 /** Whether a counter is there at all just now: the fair for two weeks, the snow for two months, the bonnets for one night. */

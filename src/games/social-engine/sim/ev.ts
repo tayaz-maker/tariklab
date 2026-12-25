@@ -22,6 +22,7 @@ import { waterOn } from "./bills.ts";
 import { dirtOf } from "./orders.ts";
 import { text } from "./phone.ts";
 import { clamp, leave } from "./told.ts";
+import { kislikGrup, kislikPress } from "./zanaat.ts";
 
 type At = NonNullable<Career["at"]>;
 export const emptyMutfak = (): Mutfak => ({ lv: 0, xp: 0, bil: ["makarna", "menemen", "corba"], n: {}, dolap: [], tabak: null, geri: [], f: {} });
@@ -41,7 +42,7 @@ const hasat = (p: Player, id?: string): number => (id ? (p.hobi?.f[`h:${id}`] ??
 export function elin(w: World, t: Tarif): number {
   const p = w.player,
     k = mutfakOf(w);
-  return clamp(0.46 + k.lv * 0.105 - (t.zor - 1) * 0.085 + Math.min(0.12, (k.n[t.id] ?? 0) * 0.03) + (t.saksi && hasat(p, t.saksi) ? 0.06 : 0) + (t.ay ? (t.ay.includes(dateOf(minuteOf(w)).mo) ? 0.04 : -0.08) : 0) + (p.rpg.attr.zihin - 4) * 0.012 - (p.energy < 18 ? 0.18 : 0) - (drunk(p) > 40 ? 0.2 : 0) + (halOf(p) === "ofke" ? -0.06 : halOf(p) === "huzur" ? 0.05 : 0), 0.05, 0.97);
+  return clamp(0.46 + k.lv * 0.105 - (t.zor - 1) * 0.085 + Math.min(0.12, (k.n[t.id] ?? 0) * 0.03) + (t.saksi && hasat(p, t.saksi) ? 0.06 : 0) + (k.f.salca ? 0.07 : 0) + (t.ay ? (t.ay.includes(dateOf(minuteOf(w)).mo) ? 0.04 : -0.08) : 0) + (p.rpg.attr.zihin - 4) * 0.012 - (p.energy < 18 ? 0.18 : 0) - (drunk(p) > 40 ? 0.2 : 0) + (halOf(p) === "ofke" ? -0.06 : halOf(p) === "huzur" ? 0.05 : 0), 0.05, 0.97);
 }
 export const kivam = (q: number): string => KIVAM.find(([to]) => q < to)![1];
 /** Why this cannot go on the stove now. */
@@ -71,6 +72,7 @@ export function pisir(w: World, id: string, el: number | null): string {
   if (p.inv.erzak <= 0) delete p.inv.erzak;
   if (t.balik) p.fish -= t.balik;
   if (t.saksi && hasat(p, t.saksi)) p.hobi!.f[`h:${t.saksi}`]--;
+  if (k.f.salca && --k.f.salca <= 0) delete k.f.salca;
   k.n[id] = (k.n[id] ?? 0) + 1;
   k.f.ocak = m;
   k.f.id = TARIFLER.indexOf(t);
@@ -378,7 +380,9 @@ export function evPress(w: World, id: string): string {
   const p = w.player,
     e = evOf(w),
     m = minuteOf(w),
-    [k, a, b] = id.split(":");
+    [k, a, b] = id.split(":"),
+    kis = kislikPress(w, id);
+  if (kis !== null) return kis;
   if (k === "fis") {
     const x = bozuk(p, Number(a));
     if (!x) return "";
@@ -509,6 +513,7 @@ export function mutfakSheet(w: World): Sheet {
           bad = m > d.m;
         return bad ? [{ id: `at:${i}`, label: `${t.ad} · ekşimiş, at` }] : [{ id: `ye:${i}`, label: `${t.ad} · ${d.n} tabak · ısıt, ye`, ...(home ? {} : { off: "evde" }) }, { id: `ayir:${i}`, label: "Bir tabak ayır, birine götür", ...(k.tabak ? { off: "elinde bir tabak var" } : home ? {} : { off: "evde" }) }];
       }) }] : []),
+      ...kislikGrup(w),
       { title: "Ne pişsin?", note: "Pişince bir tabağını yersin, kalanı dolaba girer; üç gün dayanır.", actions: known.map((t) => {
         const off = pisirWhy(w, t.id);
         return { id: `ocak:${t.id}`, label: `${t.ad} · ${t.dk} dk`, not: `${zorluk[t.zor]} · ${t.erzak} öğünlük erzak${t.balik ? ` · ${t.balik} balık` : ""} · ${t.tabak} tabak · ${SANS[Math.max(0, KIVAM.findIndex(([to]) => elin(w, t) < to))]}`, ...(off ? { off } : {}) };

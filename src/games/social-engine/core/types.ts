@@ -610,6 +610,8 @@ export type Player = {
   /** What the years have brought, and what one has done about it (sim/donem.ts). */
   donem?: Donem;
   vefa?: Vefa;
+  /** Paper, wool, film, birds, jars, twelve boards and a series that is made here (sim/zanaat.ts). */
+  zanaat?: Zanaat;
   /** Who looks, what is known, what comes back (sim/fame.ts). */
   un?: Fame;
   /** What the drivers think of one, how many rides there have been, what has come up in them and when (sim/dama.ts). */
@@ -953,6 +955,28 @@ export interface Hobiler {
   sarki: string[];
   /** Six evenings with somebody who knows: which, how many have been, the next. */
   kurs: { id: string; n: number; next: number; kac: number; /** Who sits in the same row, all six evenings. */ kim?: string } | null;
+  f: Record<string, number>;
+}
+/** A second shelf of what one's own hands and eyes are for (sim/zanaat.ts). */
+export interface Zanaat {
+  /** A story as far as it goes: which sentence was put down on each evening. */
+  yaz: number[];
+  /** Those that are finished: what each is called, how it sounds, its five sentences, how good it is; in an envelope until `gel`, or what came of it. */
+  oyku: { ad: string; ton: "h" | "k" | "t"; c: number[]; q: number; m: number; st?: "zarf" | "kabul" | "ret"; gel?: number }[];
+  /** Four of them between covers: the day one signs it, how many came, how many are left. */
+  kitap?: { ad: string; q: number; kalan: number; imza?: number; kac: number };
+  /** On the needles: what, how many of its hours are done, how well so far; and what has come off them. */
+  sis: { id: string; n: number; q: number } | null;
+  orulen: { id: string; q: number }[];
+  /** Which of the twelve photographs, how good, when, and what is on it (one letter a dot); which of the twelve birds, and when. */
+  kare: Record<string, { q: number; m: number; d?: string }>;
+  kus: Record<string, number>;
+  kavanoz: { id: string; n: number; m: number }[];
+  /** How many of the twelve boards have been solved. */
+  mat: number;
+  /** The series that is made here: which, whether one is expected at half past six or waits to see oneself go by, and when. */
+  set: { no: number; st: "yazili" | "cekildi"; m: number; goz?: 1; cumle?: 1 } | null;
+  sira: { id: string; until: number; own?: 1 }[];
   f: Record<string, number>;
 }
 /** Paid for month by month (sim/bills.ts): what the meters show since they were last read, what lies unpaid, what has been cut off and since

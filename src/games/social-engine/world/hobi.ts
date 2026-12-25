@@ -4,7 +4,9 @@
 import type { Attr } from "../core/types.ts";
 import type { Way } from "./nizam.ts";
 
-export type HobiId = "muzik" | "resim" | "tamir" | "bahce";
+export type HobiId = "muzik" | "resim" | "tamir" | "bahce" | "yazi" | "orgu" | "foto";
+/** Those on the first shelf (sim/hobi.ts); the other three stand on the second (sim/zanaat.ts). */
+export const RAF1: HobiId[] = ["muzik", "resim", "tamir", "bahce"];
 export interface Hobi {
   id: HobiId;
   ad: string;
@@ -33,6 +35,12 @@ export const HOBILER: Record<HobiId, Hobi> = {
   bahce: { id: "bahce", ad: "Balkon", alet: "saksi", is: "Saksılara bak", attr: "irade", kim: "sukran", basamak: ["Dört saksı toprağın var", "Sulamayı hatırlıyorsun", "Yaşıyorlar", "Seni tanıyorlar", "Komşu fide istiyor", "Balkon orman"],
     acemi: ["Suladın. Fazla. Toprak yüzme öğrendi.", "Bir filiz çıktı. Baktın: yabani ot. Yine de sevindin.", "Saksıya konuştun, karşı balkon cevap verdi.", "Tohumun paketi güzeldi. Şimdilik en güzel yanı o."],
     usta: ["Yaprağın altına baktın, sordun, cevabını aldın. Kahverengi leke konuşkan olur.", "Budadın. İki gün küstüler, sonra iki kat verdiler.", "Serçe geldi, oturdu. Balkon onun da artık; kira konuşulmadı.", "Bir domates kızardı. Bütün apartman gördü; sen görmemiş gibi yaptın."] },
+  yazi: { id: "yazi", ad: "Yazı", alet: "daktilo", is: "Bir cümle yaz", attr: "zihin", kim: "nurettin", basamak: ["Bir daktilon var", "Virgül arıyorsun", "Cümleler oturuyor", "Sesin belli", "Bir okuyanın var", "Adını kapakta gördün"],
+    acemi: ["Bir sayfa yazdın, iki sayfa sildin. Hesap tutmuyor ama oluyor."], usta: ["Yazdın. Kalem senden önce bildi, sen de ses etmedin."] },
+  orgu: { id: "orgu", ad: "Örgü", alet: "orgu", is: "Ör", attr: "irade", kim: "muzeyyen", basamak: ["Şişler elinde", "İlmek kaçırıyorsun", "Yakalıyorsun da", "Bakmadan örüyorsun", "Desen soruyorlar", "Kapıya yün bırakıyorlar"],
+    acemi: ["İki sıra ördün, üç sıra söktün. Yün sabırlı."], usta: ["Parmakların kendi arasında konuştu, sen pencereye baktın."] },
+  foto: { id: "foto", ad: "Fotoğraf", alet: "foto", is: "Kare çek", attr: "maske", kim: "cansu", basamak: ["Bir makinen var", "Parmağın kadrajda", "Işığı bekliyorsun", "Işık seni bekliyor", "Kareni tanıyorlar", "Sokak poz veriyor"],
+    acemi: ["On iki kare, on bir parmak."], usta: ["Bir kere bastın. Yetti."] },
 };
 /** What a song of one's own is called: where, and what of it. */
 export const SARKI = {

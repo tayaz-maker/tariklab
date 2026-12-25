@@ -63,6 +63,7 @@ import { listen, overheard, secretOptions, secretSay } from "./secret.ts";
 import { duyguOptions, duyguSay } from "./duygu.ts";
 import { evOptions, evSay } from "./ev.ts";
 import { hobiOptions, hobiSay } from "./hobi.ts";
+import { zanOptions, zanSay } from "./zanaat.ts";
 import { geziOptions, geziSay } from "./gezi.ts";
 import { gorduSoz } from "./govde.ts";
 import { binTaksi, kareliAl, kareliNear, taksiNear } from "./dama.ts";
@@ -818,7 +819,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
     ...gossipOptions(w, n),
     ...ask("about", "Biraz kendinden bahsetsene."),
     ...crewOptions(w, n),
-    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n), ...duyguOptions(w, n), ...evOptions(w, n), ...hobiOptions(w, n), ...geziOptions(w, n), ...(tkmWhy(w, n) || atWork(n) ? [] : [{ id: "tkm", label: "Taş kâğıt makas? İki alan kazanır." }])] : []),
+    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n), ...duyguOptions(w, n), ...evOptions(w, n), ...hobiOptions(w, n), ...zanOptions(w, n), ...geziOptions(w, n), ...(tkmWhy(w, n) || atWork(n) ? [] : [{ id: "tkm", label: "Taş kâğıt makas? İki alan kazanır." }])] : []),
     ...numberOption(w, n),
   ];
   const p = w.player;
@@ -1111,9 +1112,11 @@ function choose(w: World, optId: string): boolean {
     c.opts = [{ id: "bye", label: optId.startsWith("sir:iz") ? "(Yürü)" : "Kalsın aramızda." }];
     return true;
   }
-  if (/^(?:duy|ev|hob):/.test(optId)) {
-    const o = w.npcs.find((x) => x.id === c.npc)!;
-    c.text = optId.startsWith("duy:") ? duyguSay(w, o, optId) : optId.startsWith("ev:") ? evSay(w, o, optId) : hobiSay(w, o, optId);
+  if (/^(?:duy|ev|hob|zan):/.test(optId)) {
+    const o = w.npcs.find((x) => x.id === c.npc)!,
+      said = optId.startsWith("duy:") ? duyguSay(w, o, optId) : optId.startsWith("ev:") ? evSay(w, o, optId) : optId.startsWith("zan:") ? zanSay(w, o, optId) : hobiSay(w, o, optId);
+    if (!w.convo) return true; // a board has been turned round: it is looked at on a page of its own
+    c.text = said;
     c.turns++;
     c.opts = options(w, o, false);
     return true;

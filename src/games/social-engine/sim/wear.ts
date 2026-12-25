@@ -85,7 +85,7 @@ export function dress(p: Player): void {
 export type Airs = { sik: number; sokak: number; sicak: number; gizli: boolean; spor: boolean; kir: number };
 /** What the clothes say, all told. */
 export function airs(p: Player, m = 0): Airs {
-  const a: Airs = { sik: 0, sokak: 0, sicak: 0, gizli: false, spor: false, kir: p.closet.kir };
+  const a: Airs = { sik: 0, sokak: 0, sicak: p.hobi?.f.corap ? 1 : 0, gizli: false, spor: false, kir: p.closet.kir }; // a pair of socks one has knitted oneself
   for (const g of worn(p)) {
     const c = CLOTHES[g.k];
     a.sik += c.sik;
