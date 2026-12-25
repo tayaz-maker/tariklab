@@ -1,11 +1,11 @@
 {
   "game": "social-engine",
-  "sourceDigest": "caa22f965d28882470c682e478ce632e5d9138ab65054aeb4aef1f397fcea385",
+  "sourceDigest": "300502e419607879eece8fb9ab3cf8c4bb3842c88e52b5264dc0de2d1d010c99",
   "files": [
     {
       "file": "index.html",
       "bytes": 14749,
-      "sha256": "e422039f8d69b8ec3ab368aa209b2fd2b26acba9466755fdc880336ac4a5a920"
+      "sha256": "eb390fa1d71f1ecf689f1a50725ba1aaf580975b59405881a455f06b4d463ec3"
     },
     {
       "file": "app-cb2f26d1500b.js",
@@ -13,9 +13,9 @@
       "sha256": "cb2f26d1500b12693416057b169e7fbf4a78485c5597d6026fd9cfd584e85f41"
     },
     {
-      "file": "styles-f5e473676716.css",
+      "file": "styles-f771cda6ccd0.css",
       "bytes": 98589,
-      "sha256": "f5e473676716091f72e9bb4a335cf3cf7388cdd04fd7a978f46e02d9df71a1b3"
+      "sha256": "f771cda6ccd0b4f42b4753c77bcd96bda9086c2d95b9f5b66ab748bcc82a0cf9"
     },
     {
       "file": "bank-OUZE562L.js",
