@@ -56,7 +56,7 @@ const TABLE: Ev[] = [
       return p(
         s,
         { cash: s.player.cash + m },
-        `Eski bir dost, Telegram'dan yazıp borcunu getirdi. +${m.toLocaleString("tr-TR")} ₺`,
+        `Eski bir hesap kapandı: adam borcunu elden getirdi. +${m.toLocaleString("tr-TR")} ₺`,
         m,
       );
     },
@@ -69,14 +69,14 @@ const TABLE: Ev[] = [
         return p(
           s,
           { rusvet: s.player.rusvet - 6 },
-          "E-5 üzerinde çevrilme. Ehliyet yerine selam, tanıdık çıktı. −6 rüşvet bütçesi.",
+          "E-5'te el ettiler. Tanıdık çıktı; ehliyet sorulmadı, selam soruldu. −6 rüşvet bütçesi.",
         );
       }
       const c = Math.max(200, Math.round(s.player.cash * 0.06));
       return p(
         s,
         { cash: Math.max(0, s.player.cash - c) },
-        `Yolda çevirme. Nakit aldılar. −${c.toLocaleString("tr-TR")} ₺`,
+        `Çevirdiler. Cüzdanı saydılar, üstünü bırakmadılar. −${c.toLocaleString("tr-TR")} ₺`,
         -c,
       );
     },

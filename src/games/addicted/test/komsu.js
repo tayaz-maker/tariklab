@@ -103,4 +103,28 @@ for (let t = 1; t <= 20; t++) { const s = A.yeniOyun(t, ['alkol', 'eroin', 'bahi
   while (!s.bitti && g++ < 40) { olaylar(s, null); if (s.bitti) break; A.gunBasla(s); for (const saat of [9, 13, 17]) { s.saat = saat; for (const x of A.komListe(s)) if (s.enerji > 0) A.eylemYap(s, `kom_${x.kom}_${x.yer}`); for (const e of ['kom_sofra', 'kom_kayik', 'kom_birlikte', 'raf']) if (s.enerji > 0 && rnd() < 0.5) A.eylemYap(s, e); }
     A.aksamBasla(s); A.aksam(s, ['d', 'k', 'u'][Math.floor(rnd() * 3)], 0.9); A.gece(s); while (s.bekleyen.length && !s.bitti) { const o = A.siradakiOlay(s); const acik = o.sec.map((c, i) => [c, i]).filter(([c]) => !c.kapali); A.olayCoz(s, acik[Math.floor(rnd() * acik.length)][1]); } if (!s.bitti) A.yeniGun(s);
     for (const id of ID) { const c = s.kom[id]; if (!(c.bag >= 0 && c.bag <= 100) || c.an.length > 5) bak('sınır ' + id, false, JSON.stringify(c)); } bak('en çok üç görev', s.gorevler.filter((q) => q.durum === 'aktif').length <= 3); } }
+// Paketten seçilen sahneler: koşul, bedel, ikinci kez gelmeme
+{ const O = (id) => A.IC.OLAYLAR ? A.IC.OLAYLAR.find((x) => x.id === id) : A.OLAYLAR.find((x) => x.id === id);
+  const gor = (s, id, i) => { s.bekleyen = [{ olay: id }]; const o = A.siradakiOlay(s); return [o, A.olayCoz(s, i)]; };
+  const gun = (s, d) => { s.gun = 8; while ((s.gun - 1) % 7 !== d) s.gun++; return s; };
+  // Selin Hanım: yalnız eller titrerken, bilmiyorken, ertesi gün işse
+  { const s = gun(yeni(31, { hangover: true }), 1); bak('eller: gelir', O('selin_eller').kosul(s) > 0); s.hangover = false; s.yoksunluk = 0; bak('eller: titreme yoksa gelmez', O('selin_eller').kosul(s) === 0);
+    s.hangover = true; gun(s, 4); bak('eller: hafta sonuna gelmez', O('selin_eller').kosul(s) === 0); gun(s, 1); s.madde = 'bahis'; bak('eller: bahiste gelmez', O('selin_eller').kosul(s) === 0); s.madde = 'alkol';
+    const y = s.kisiler.is.yalan; gor(s, 'selin_eller', 0); bak('eller: yalan birikir', s.kisiler.is.yalan === y + 1); gor(s, 'selin_eller', 1); bak('eller: söyleyince bilir', s.kisiler.is.biliyor && O('selin_eller').kosul(s) === 0); }
+  // Nuri amca: perşembe akşamı; "dursun" yalnız o cumayı atlatır, borç silinmez
+  { const s = gun(yeni(32), 3); s.borc.nuri = 200; s.para = 5000; bak('defter: perşembe gelir', O('nuri_persembe').kosul(s) > 0); gor(s, 'nuri_persembe', 0); bak('defter: ertesi gün atlanır', s.nuriAtla === s.gun + 1 && s.borc.nuri === 200);
+    s.bekleyen = []; s.gun++; const c1 = s.gun; A.gunBasla(s); A.aksamBasla(s); A.aksam(s, 'd', 1); const r = A.gece(s); bak('defter: o cuma kesilmez', s.borc.nuri === 200 && r.satirlar.some((x) => /bu cuma sayfanı açmadı/.test(x)), r.satirlar.join(' | '));
+    const h = gun(yeni(32), 4); h.gun = c1 + 7; h.nuriAtla = c1; h.borc.nuri = 200; h.para = 5000; A.aksamBasla(h); A.aksam(h, 'd', 1); A.gece(h); bak('defter: sonraki cuma kesilir', h.borc.nuri === 0);
+    const o = gun(yeni(33), 3); o.borc.nuri = 200; const p = o.para; gor(o, 'nuri_persembe', 1); bak('defter: ödeyince kapanır', o.borc.nuri === 0 && o.para === p - 200); o.borc.nuri = 200; gor(o, 'nuri_persembe', 2); bak('defter: yalan borcu silmez', o.borc.nuri === 200);
+    o.bakkalKapali = true; bak('defter: bakkal kapalıysa gelmez', O('nuri_persembe').kosul(o) === 0); }
+  // Boş sandalye: Kaan öldüyse, davet edildiyse, o gün toplantıya gidildiyse
+  { const s = yeni(34, { kaanOldu: true, kaanDavetSay: 1 }); s.bugun = ['grup']; bak('sandalye: gelir', O('bos_sandalye').kosul(s) > 0); s.bugun = []; bak('sandalye: toplantısız gelmez', O('bos_sandalye').kosul(s) === 0); s.bugun = ['grup']; s.kaanDavetSay = 0; bak('sandalye: davetsiz gelmez', O('bos_sandalye').kosul(s) === 0);
+    const i = s.istek; gor(s, 'bos_sandalye', 2); bak('sandalye: eski sokak istek artırır', s.istek > i); }
+  // Deniz'in çizgileri: on dört temiz geceden sonraki kaymada, Deniz biliyorsa
+  { const sabah = (o, kim = {}) => { const s = yeni(35, { gun: 17, sonKayma: 18, kaymaOncesiSeri: 14, seri: 0, kaymaYarin: true }); s.kisiler.partner.biliyor = true; Object.assign(s, o); Object.assign(s.kisiler.partner, kim); s.bekleyen = []; A.yeniGun(s); return s; };
+    const var_ = (s) => s.bekleyen.some((b) => b.olay === 'deniz_sayi'); const s = sabah({}); bak('çizgi: ertesi sabah gelir, sırası sonra', var_(s) && s.bekleyen[0].olay === 'kayma_sonrasi'); bak('çizgi: on üçte gelmez', !var_(sabah({ kaymaOncesiSeri: 13 }))); bak('çizgi: bilmiyorsa gelmez', !var_(sabah({}, { biliyor: false })));
+    bak('çizgi: gittiyse gelmez', !var_(sabah({ partnerGitti: true }))); s.kaymaYarin = true; s.bekleyen = []; A.yeniGun(s); bak('çizgi: ikinci kez gelmez', !var_(s)); const g = sabah({}); A.ayrildi(g, 'partner'); bak('çizgi: Deniz giderse sıradan düşer', !var_(g)); }
+  // Kaan'ın borcu: yarısı bir kez
+  { const s = yeni(36); s.borc.kaan = 600; s.borcGun.kaan = 1; const p = s.para; const [, t] = gor(s, 'kaan_alacak', 2); bak('yarım borç', s.borc.kaan === 300 && s.para === p - 300 && /3\.000₺/.test(t), t); s.bekleyen = [{ olay: 'kaan_alacak' }]; const o = A.siradakiOlay(s); bak('ikinci yarım yok, metin değişir', o.sec[2].kapali && /öbür yarısı/.test(o.metin), o.metin); A.olayCoz(s, 0); bak('kalan kapanır', s.borc.kaan === 0); }
+}
 console.log('sorun', sorun);
