@@ -980,7 +980,7 @@ export interface Zanaat {
   /** How many of the twelve boards have been solved. */
   mat: number;
   /** The series that is made here: which, whether one is expected at half past six or waits to see oneself go by, and when. */
-  set: { no: number; st: "yazili" | "cekildi"; m: number; goz?: 1; cumle?: 1 } | null;
+  set: { no: number; st: "yazili" | "cekildi" | "yayin"; m: number; goz?: 1; cumle?: 1; haber?: 1 } | null;
   sira: { id: string; until: number; own?: 1 }[];
   f: Record<string, number>;
 }

@@ -14,13 +14,13 @@ import { meetNow } from "../sim/garage.ts";
 import { huyOf } from "../sim/habit.ts";
 import { sumOf } from "../sim/house.ts";
 import {
-  KUPA_LABEL, ONDA, YETER, bilardoOyna, bilardoSans, bilardocu, cvPay, disOf, elSut, emptyDis, istaka, jetonAcik, kupaAy, kupaCall, kupaGrup, kupaPress, kupaSans, lafGel, makine, net, potaAcik, potaPress, potaSans, potaci, sira, yarisGrup, yarisYap,
+  KUPA_LABEL, ONDA, YETER, bilardoOyna, bilardoSans, bilardocu, cvPay, disOf, elSut, emptyDis, istaka, jetonAcik, kupaAy, kupaCall, kupaGrup, kupaPress, kupaSans, lafGel, makine, net, potaAcik, potaPress, potaSans, potaci, sira, yarisGrup, yarisYap, raketEl, tenisOyna, tenisSans, tenisci,
 } from "../sim/oyun.ts";
 import { ATTRS } from "../sim/rpg.ts";
 import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
 import { makeWheels } from "../sim/wheels.ts";
 import type { Way } from "../world/nizam.ts";
-import { BILARDOCU, BILARDO_SON, CAM, JETON, KUPA, KUPA_SOZ, LAF, MAKINELER, NET, POTACI, YARISCI, YOL } from "../world/oyun.ts";
+import { BILARDOCU, BILARDO_SON, CAM, JETON, KUPA, KUPA_SOZ, LAF, MAKINELER, NET, POTACI, TENIS, TENISCI, YARISCI, YOL } from "../world/oyun.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod;
 /** A quiet life on a day with nothing in the sky, standing before the stair of the cellar. */
@@ -197,6 +197,54 @@ test("four nights before a screen are felt; a sheet of paper from there is read 
   assert.equal(net(w, "gece"), NET.gece);
   assert.equal(p.sleepUntil, at(88, hm(6)));
   assert.ok(p.energy < 60);
+});
+
+test("a table of concrete in the yard: six of them in their order, the last with a slipper; whoever loses pays for the bats, and rain is nobody's service", () => {
+  const w = life(5, at(47, hm(17))),
+    p = w.player;
+  p.money = 400;
+  w.weather = { kind: "clear", from: 0, to: 0 };
+  assert.ok(["tenis", "teniszar", "duvar"].every((k) => ids(w, "jeton").includes(k)));
+  // against the wall: once a day, and it is practice
+  const weak = tenisSans(w, 3);
+  assert.ok(TENIS.calis.includes(tenisOyna(w, "duvar", null)));
+  assert.equal(p.held, "oyun");
+  free(w);
+  assert.equal(tenisOyna(w, "duvar", null), TENIS.bitti);
+  p.done.tenis = 12;
+  assert.ok(raketEl(w) >= 4 && tenisSans(w, 3) > weak + 0.2);
+  // lost, and paid for; the same one is there tomorrow
+  const purse = p.money;
+  assert.ok(tenisOyna(w, "tenis", 0.4).includes(TENISCI[0].olmadi));
+  assert.ok(p.money === purse - TENIS.para && tenisci(w)?.id === TENISCI[0].id);
+  TENISCI.forEach((b, i) => {
+    free(w);
+    go(w, at(49 + i * 5, hm(15)));
+    w.weather = { kind: "clear", from: 0, to: 0 };
+    p.stats.saglik = 90;
+    assert.equal(tenisci(w)?.id, b.id);
+    assert.ok(w.npcs.some((n) => n.id === b.id), `${b.ad} lives here`);
+    const bench = disBench(w, "jeton", "tenis")!;
+    assert.ok(bench.oyun === "raket" && bench.zor === b.zor && bench.ad.includes(b.ad) && bench.karsi);
+    const had = p.money,
+      rel = w.npcs.find((n) => n.id === b.id)!.rel.player ?? 0;
+    assert.ok(tenisOyna(w, "tenis", 0.62).includes(b.oldu));
+    assert.ok(p.money === had && w.npcs.find((n) => n.id === b.id)!.rel.player! > rel);
+  });
+  assert.ok(!tenisci(w) && p.done.tenisTepe && p.dis!.masa!.length === 6);
+  // three in a day are enough; when it rains the leaves have the table to themselves
+  free(w);
+  go(w, at(90, hm(15)));
+  for (let i = 0; i < 3; i++) {
+    assert.notEqual(tenisOyna(w, "teniszar", null), TENIS.bitti);
+    free(w);
+  }
+  assert.equal(tenisOyna(w, "teniszar", null), TENIS.bitti);
+  go(w, at(91, hm(15)));
+  w.weather = { kind: "rain", from: at(91, 0), to: at(92, 0) };
+  assert.equal(tenisOyna(w, "teniszar", null), TENIS.bitti);
+  assert.ok(serviceView(w, "jeton").groups.find((g) => g.title === TENIS.ad)!.actions.every((a) => a.off === "masa ıslak"));
+  assert.equal(new Set(TENISCI.flatMap((b) => [b.soz, b.oldu, b.olmadi])).size, 18);
 });
 
 test("the hoop: closed by tomatoes, rain and the night; five of them; ten shots are ten shots", () => {

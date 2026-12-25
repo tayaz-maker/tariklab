@@ -21,7 +21,7 @@ import { fromPurse } from "./estate.ts";
 import { evOf, mutfakOf } from "./ev.ts";
 import type { Group, View as Sheet } from "./finance.ts";
 import { rumour } from "./gossip.ts";
-import { EVDE, aletVar, calisWhy, ilerle, kac, tuvale, yolu, type Kapi } from "./hobi.ts";
+import { EVDE, aletVar, calisWhy, hobiOf, ilerle, kac, tuvale, yolu, type Kapi } from "./hobi.ts";
 import { huyVar } from "./heves.ts";
 import { FURN, atHome, order } from "./house.ts";
 import { isRaining, visible } from "./npc.ts";
@@ -49,11 +49,12 @@ const sure = (w: World, dk: number): number => Math.round(dk * (huyVar(w.player,
 /** An hour of any of them: tired, a little lighter, a step further. */
 function saat(w: World, id: HobiId, xp: number, dk: number, enerji = 5): string {
   const p = w.player,
-    h = p.hobi!,
+    h = hobiOf(w),
     day = dayOf(minuteOf(w)),
     n = h.f[`g:${id}`] === day ? (h.f[`n:${id}`] ?? 0) + 1 : 1;
   h.f[`g:${id}`] = day;
   h.f[`n:${id}`] = n;
+  h.f[`t:${id}`] = (h.f[`t:${id}`] ?? 0) + 1;
   h.f.saat = (h.f.saat ?? 0) + 1;
   p.energy = Math.max(6, p.energy - enerji);
   p.done.restDay = day;
@@ -104,7 +105,7 @@ function cumleYaz(w: World, i: number): string {
   if (z.oyku.length > 12) z.oyku.shift();
   z.yaz = [];
   p.done.oyku = (p.done.oyku ?? 0) + 1;
-  p.hobi!.f.eser = (p.hobi!.f.eser ?? 0) + 1;
+  hobiOf(w).f.eser = (hobiOf(w).f.eser ?? 0) + 1;
   duy(w, "eserin", `“${ad}”`);
   p.house.laf = `Son cümle de oturdu. Baştan sona bir kere okudun; adını koydun: “${ad}”. ${TON_AD[main].replace(/^./, (c) => c.toLocaleUpperCase("tr"))} bir şey oldu.${up}`;
   return "Yazıyorsun…";
@@ -195,7 +196,7 @@ export function or_(w: World, el: number | null): string {
   z.orulen.push({ id: s.id, q: Math.round(s.q * 100) / 100 });
   z.sis = null;
   p.done.orgu = (p.done.orgu ?? 0) + 1;
-  p.hobi!.f.eser = (p.hobi!.f.eser ?? 0) + 1;
+  hobiOf(w).f.eser = (hobiOf(w).f.eser ?? 0) + 1;
   duy(w, "eserin", `kendi ördüğün ${o.ad.toLocaleLowerCase("tr")}`);
   p.house.laf = `${o.t}${up}`;
   return "Son ilmek…";
@@ -214,8 +215,8 @@ function orguAct(w: World, what: string, i: number): string {
   if (what === "giy") {
     if (!atHome(w)) return "Ayna evde.";
     if (x.id === "corap") {
-      if (p.hobi!.f.corap) return "Ayağında bir çift var zaten; üst üste giyilirse ayakkabı küser.";
-      p.hobi!.f.corap = 1;
+      if (hobiOf(w).f.corap) return "Ayağında bir çift var zaten; üst üste giyilirse ayakkabı küser.";
+      hobiOf(w).f.corap = 1;
     } else {
       const k = GIYILIR[x.id];
       if (!k) return "";
@@ -460,7 +461,11 @@ export const matSira = (w: World, i: number): number[] => [0, 1, 2].sort((a, b) 
 
 // ---- a series that is made here --------------------------------------------------------------------------------------------------------------------------------------------------------------
 export const SET_TL = 60;
-const setKim = (w: World): { dizi: string; yildiz: string } => ({ dizi: DIZI.adlar[(zanOf(w).f.setNo ?? 0) % DIZI.adlar.length], yildiz: DIZI.yildiz[(zanOf(w).f.setNo ?? 0) % DIZI.yildiz.length] });
+const setKim = (w: World): { dizi: string; yildiz: string } => {
+  const z = zanOf(w),
+    i = z.set?.no ?? z.f.setNo ?? 0;
+  return { dizi: DIZI.adlar[i % DIZI.adlar.length], yildiz: DIZI.yildiz[i % DIZI.yildiz.length] };
+};
 const SET_YER = { x: 38.5, y: 18.5 };
 
 // ---- doors with an hour (sim/dis.ts) ---------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -592,6 +597,7 @@ export function zanAct(w: World, at: At, way: number, ok: boolean): string {
       z.f.setNo = (z.f.setNo ?? 0) + 1;
     }
   }
+  if (k === "set" && a === "yayin") z.set = null;
   if (k === "mat") dk = 25;
   if (!(k === "set" && (a === "ilan" || a === "yayin")) && !(k === "sergi" && a === "0")) hold(w, "semt", dk);
   if (next) sor(w, next, true);
@@ -629,6 +635,11 @@ export function zanMinute(w: World, m: number): void {
     }
     if (z.f.sergi && m > z.f.sergi + 60) delete z.f.sergi;
     if (z.set?.st === "yazili" && m > z.set.m + 60) z.set = null;
+    // the lorries have gone; what they left behind is in the paper
+    if (z.set?.st === "cekildi" && !z.set.haber) {
+      z.set.haber = 1;
+      if (!w.paper) text(w, "gazete", SET_SOZ.gazete.replace("{dizi}", setKim(w).dizi), { kind: "bilgi" });
+    }
     if (dateOf(m).d === 3) for (const q of [...z.kavanoz]) if (m - q.m > 150 * DAY && hash(w.seed, day, hashStr(q.id)) < 0.12) {
       if (--q.n <= 0) z.kavanoz.splice(z.kavanoz.indexOf(q), 1);
       if (!w.paper && atHome(w)) w.toast = { text: KISLIK.bozuldu.replace("{ad}", kislik(q.id).ad.toLocaleLowerCase("tr")), tick: w.tick };
@@ -651,13 +662,10 @@ export function zanMinute(w: World, m: number): void {
     sirala(w, "set:ilan", 5);
   }
   if (z?.set?.st === "cekildi" && m >= z.set.m && m < z.set.m + 90 && bos(w)) {
-    z.set = null;
-    text(w, "gazete", SET_SOZ.gazete.replace("{dizi}", DIZI.adlar[((z.f.setNo ?? 1) - 1) % DIZI.adlar.length]), { kind: "bilgi" });
-    z.f.setNo = (z.f.setNo ?? 1) - 1; // it is that one's evening once more
-    sor(w, "set:yayin", false);
-    z.f.setNo++;
-    return;
+    z.set.st = "yayin";
+    return sor(w, "set:yayin", false);
   }
+  if (z?.set && z.set.st !== "yazili" && m > z.set.m + 2 * DAY) z.set = null; // it went by without one
   const q = z?.sira[0];
   if (!q || tod < hm(10) || tod >= hm(21) || !bos(w)) return;
   if (day > q.until) return void z!.sira.shift();

@@ -387,7 +387,7 @@ const COMES: Record<string, (w: World, ad: string) => void> = {
   hediye: (w) => void (w.player.done.hediye = 1), dans: (w) => duy(w, "dans"), hobi: (w) => void (w.player.hobi!.f.saat = 1), tabak: (w, ad) => void (w.player.mutfak!.f[`t:${ad}`] = 1), derman: (w) => void (w.player.done.wish = 1), bulus: (w, ad) => void (w.player.met[ad].n += 3),
   ozur: (w, ad) => void (w.npcs.find((n) => n.id === ad)!.rel.player = 6), uyku: (w) => duy(w, "uykunaldin"), kule: (w) => void (w.player.done.kule = 5), motor: (w) => void (hevesOf(w).f.motor = 1), sus: (w) => void (hevesOf(w).f.borcsuz = (hevesOf(w).f.borcsuz ?? 0) + 1),
   gece: (w) => void (w.player.done.gezi = 1), odunc: (w) => void (w.player.done.odunc = 1), elden: (w) => void (w.player.done.elden = 1), bilek: (w) => void (w.player.done.bilek = 1),
-  masa: (w) => void (w.player.done.bilardo = 1), pota: (w) => void (w.player.done.sut = 1), kar: (w) => void (w.player.done.kardan = 1), luna: (w) => void (w.player.done.luna = 1), cimen: (w) => void (w.player.done.piknik = 1),
+  masa: (w) => void (w.player.done.bilardo = 1), pota: (w) => void (w.player.done.sut = 1), tenis: (w) => void (w.player.done.tenis = 1), kare: (w) => void (w.player.done.kare = 1), cumle: (w) => void (w.player.hobi!.f["t:yazi"] = 1), kus: (w) => void (w.player.done.kus = 1), kar: (w) => void (w.player.done.kardan = 1), luna: (w) => void (w.player.done.luna = 1), cimen: (w) => void (w.player.done.piknik = 1),
   yol: (w) => void (w.player.done.yol = 1), deste: (w) => void (w.player.done.gazete = 1), cekcek: (w) => void (w.player.done.cekcek = 1), el: (w) => void (w.player.done.yardim = 1),
 };
 /** Two of them have their weeks: when it has snowed, and while the lamps are up on the market place. */
@@ -402,6 +402,7 @@ const wish = (w: World, id: string): Heves => {
 function full(day = 80, tod = hm(15)): World {
   const w = life(5, day, tod),
     p = w.player;
+  p.house.items.push(...["daktilo", "orgu", "foto", "durbun"].map((k, i) => ({ id: 700 + i, k, x: 8 + i, y: 4 })));
   p.met = Object.fromEntries(w.npcs.map((n) => [n.id, { day: day - 1, n: 2, facts: 0, small: -1, news: -1 }]));
   w.npcs.forEach((n, i) => (n.rel.player = i === 3 ? -20 : 20 + (i % 9) * 5));
   p.phone.who = w.npcs.map((n) => n.id);
@@ -411,9 +412,9 @@ function full(day = 80, tod = hm(15)): World {
   return w;
 }
 
-test("forty-nine wishes: each can come up, says whom and how much, and comes about however it comes about", () => {
-  assert.equal(ISTEKLER.length, 49);
-  assert.equal(new Set(ISTEKLER.map((i) => i.t)).size, 49);
+test("fifty-three wishes: each can come up, says whom and how much, and comes about however it comes about", () => {
+  assert.equal(ISTEKLER.length, 53);
+  assert.equal(new Set(ISTEKLER.map((i) => i.t)).size, 53);
   for (const i of ISTEKLER) {
     const w = full(GUNU[i.id]),
       h: Heves = wish(w, i.id);

@@ -23,10 +23,11 @@ const on = (t: string, m: Record<string, string>): string => t.replace(/\{(\w+)\
 export const dolu = (w: World, m: number): number => Math.floor(hash(w.seed, Math.floor(dayOf(m) / 30), 9661) * KUTULAR.length);
 /** Faster than one may, and faster than anybody should, in cells a second. */
 export const HIZ = [7, 7.9];
-/** What it comes to today: three quarters of it for a fortnight, then all of it, then a twentieth more with every month, up to twice as much. */
+/** What it comes to today, as the law has it: three quarters of it for a fortnight after the letter, all of it until a month is over, and then a twentieth more
+ *  with every month that has begun, up to twice as much. */
 export const cezaTl = (q: Trafik["ceza"][number], m: number): number => {
   if (!q.son || m < q.son) return Math.round(q.tl * 0.75);
-  return Math.round(q.tl * Math.min(2, 1 + Math.floor((m - q.son) / (30 * DAY)) * 0.05));
+  return Math.round(q.tl * Math.min(2, 1 + Math.max(0, Math.ceil((m - q.son - 15 * DAY) / (30 * DAY))) * 0.05));
 };
 /** What has come by post and is not paid. */
 export const cezalar = (w: World): Trafik["ceza"] => (w.player.trafik?.ceza ?? []).filter((q) => q.son);

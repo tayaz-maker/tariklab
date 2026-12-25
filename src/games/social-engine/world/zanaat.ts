@@ -125,7 +125,6 @@ export const KUS = {
 export interface Kislik { id: string; ad: string; i: string; ay: number[]; tl: number; dk: number; n: number; /** What a jar gives when it is opened. */ tok: number; m: number; not: string; t: string; ac: string }
 export const KISLIKLAR: Kislik[] = [
   { id: "salca", ad: "Domates salçası", i: "salçayı", ay: [8, 9], tl: 24, dk: 170, n: 5, tok: 0, m: 3, not: "On beş kilo domates, bir balkon, üç gün güneş.", t: "Balkon kırmızı, ellerin kırmızı, komşunun çarşafı da biraz kırmızı. Beş kavanoz; ağustosu kapattın, kapağını sıktın.", ac: "Ocakta bir kaşık döndü, bütün apartman burnunu kaldırdı." },
-  { id: "tursu", ad: "Karışık turşu", i: "turşuyu", ay: [9, 10], tl: 11, dk: 90, n: 4, tok: 8, m: 5, not: "Tuzu suyundan, suyu sabrından.", t: "Biber, lahana, bir de meraktan bir ayva. Dört kavanoz dolaba dizildi; şimdiden fısıldaşıyorlar.", ac: "Kapak açılırken bir ses çıkardı: \"nihayet\" gibi." },
   { id: "recel", ad: "Vişne reçeli", i: "reçeli", ay: [6, 7], tl: 16, dk: 110, n: 4, tok: 14, m: 6, not: "Çekirdeğini tek tek çıkarırsın; kaç tane olduğunu sorma.", t: "Mutfak olay yeri gibi. Dört kavanoz, bir önlük; önlük kurtulamadı.", ac: "Kasımda bir kaşık haziran." },
   { id: "eriste", ad: "Erişte", i: "erişteyi", ay: [8, 9, 10], tl: 9, dk: 130, n: 4, tok: 30, m: 4, not: "Bütün ev un olur; kedi hayalet gibi gezer.", t: "Çarşafların üstünde kurudu, bir gece boyunca. Rüyanda hamur gördün.", ac: "Beş dakikada pişti. Yapması beş saatti; bunu yiyene söyledin, iki kere." },
   { id: "menemenlik", ad: "Menemenlik", i: "menemenliği", ay: [7, 8, 9], tl: 13, dk: 120, n: 5, tok: 34, m: 4, not: "Domatesle biber bir kavanozda anlaşır; dışarıda da böyle olsa.", t: "Beş kavanoz, ters çevrilip bekletildi. Hiçbiri sızmadı; sabaha kadar tek tek baktın.", ac: "Dışarısı kar, tavada temmuz." },
@@ -148,7 +147,7 @@ export const SATRANC = {
 
 // ---- a series that is made in the quarter -----------------------------------------------------------------------------------------------------------------------------------------------------
 /** {dizi} its name, {yildiz} who is on the poster, {tl} what a day of standing about pays. */
-export const DIZI = { adlar: ["Kapı Komşusu", "Yarın Yine Gel", "İki Kıyı", "Annem Duymasın"], yildiz: ["Alin Sarper", "Kutay Ener", "Mina Doruk", "Baran Tekgül"] };
+export const DIZI = { adlar: ["Zil Bozuk", "Yarın Yine Gel", "Karşı Kıyıda Biri", "Üst Kat Boş"], yildiz: ["Alin Sarper", "Kutay Ener", "Mina Doruk", "Baran Tekgül"] };
 export const SET: Record<"ilan" | "sabah" | "bekle" | "sahne" | "cumle" | "yayin", Sahne> = {
   ilan: S("ilan", "", "Direkte yeni bir kâğıt: \"{dizi} dizisi mahallenizde. Figüran aranıyor. Günlüğü {tl}, yemek dâhil, ünlü hariç.\" Altında telefon numaraları; yarısı koparılmış.",
     ["Geç git", null, "Geçtin. Arkanda Rıfat numarayı koparıyordu, üç tane; ikisi yedek.", ""],
@@ -167,12 +166,12 @@ export const SET: Record<"ilan" | "sabah" | "bekle" | "sahne" | "cumle" | "yayin
     ["Vitrine biraz üzül", ["maske", 5], "Üzüldün. Yönetmen monitöre eğildi: \"Bu kim?\" Kimse bilmiyordu. Bu, iyi bir başlangıç.", "m9 t2 !goz", "Fazla üzüldün. \"Dizi o değil,\" dediler. Onuncu tekrar.", "m-1 e-4"],
     ["Rıfat'a el salla", null, "Rıfat da figüranmış; o da sana salladı. \"Kestik!\" İkinizi ayrı kaldırımlara verdiler.", "m6 a0 !kestik"]),
   cumle: S("cumle", "", "Yönetmen yanına geldi. \"Bir cümlen olsun,\" dedi. \"Saat kaç, de. Ama saati bilmek istemiyormuş gibi.\"",
-    ["\"Saat kaç?\"", null, "Dedin. Olağan bir saat kaçtı. \"Güzel,\" dediler, \"güzel\" onların en ortanca sözü.", "m6 !cumle"],
+    ["\"Saat kaç?\"", null, "Dedin. Olağan bir saat kaçtı. \"Güzel,\" dediler. Onlarda \"güzel\" orta boy bir söz.", "m6 !cumle"],
     ["Bir an dur, sonra sor", ["maske", 6], "Durdun. O duruşta yirmi yıl vardı; kimsenin değil, uydurdun. \"Kestik,\" dedi yönetmen, fısıldayarak.", "m14 t3 !cumle !iyi", "Durdun, biraz daha durdun. \"Unuttu,\" dediler. Unutmamıştın; o da rolün parçasıydı, anlatamadın.", "m1 !cumle"],
     ["\"Dörde çeyrek var\" de", null, "Yanlış cümleyi söyledin: cevabı. Yönetmen düşündü. \"Bu daha iyi,\" dedi. Senaryoyu değiştirdiler; bir virgül kadar.", "m9 t1 !cumle"]),
   yayin: S("yayin", "", "Akşam. {dizi} başladı. Kahvede sandalyeler televizyona döndü. On yedinci dakikada bir mont geçti; montun içinde sen.",
     ["\"Ben değilim o\"", null, "\"Sensin!\" dediler, on bir kişi. Yürüyüşünden tanımışlar. Hesabı ödetmediler.", "m9 t3 i1"],
-    ["Herkese bir çay · ₺18", null, "On dört çay, bir alkış. Tekrarını izlediniz, sonra tekrarının tekrarını. Garson replikleri ezberledi: \"Saat kaç?\"", "p-18 m12 i3 t3 l0"],
+    ["Herkese bir çay", null, "On dört çay, bir alkış. Tekrarını izlediniz, sonra tekrarının tekrarını. Garson replikleri ezberledi: \"Saat kaç?\"", "p-18 m12 i3 t3 l0"],
     ["Sessizce izle", null, "İki saniyeydi. İki saniye boyunca kimse çay karıştırmadı. Daha uzun alkış olmaz.", "m10 y3 t2"]),
 };
 export const SET_SOZ = { para: "Kasaya adını söyledin: {tl}, zarfla. Zarfın üstünde \"montlu\" yazıyordu.", gazete: "{dizi} ekibi mahalleden ayrıldı. Geride üç kablo, bir replik kâğıdı ve kendini ekranda arayan kırk kişi kaldı.", tani: "Televizyonda sen miydin? Durdurdum, baktım, sendin. Annem de baktı; \"zayıf,\" dedi." };
