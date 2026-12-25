@@ -14,6 +14,7 @@ import { sorDis } from "../sim/dis.ts";
 import { rollWeather, step } from "../sim/engine.ts";
 import { costNow } from "../sim/estate.ts";
 import { atHome } from "../sim/house.ts";
+import { geziOf } from "../sim/gezi.ts";
 import { huyOf } from "../sim/habit.ts";
 import { sokOf } from "../sim/olay.ts";
 import { ring } from "../sim/phone.ts";
@@ -321,6 +322,27 @@ test("a street without current three evenings a year, a tap without water once o
     assert.ok(dark > 90 && dark < 720 && powerOn(w.player) && waterOn(w.player) && !karanlik(w), `${k}: ${dark} minutes`);
     assert.ok(w.player.done.donem === 1, "and it was asked about once");
   }
+});
+
+test("the light goes out over a table for two as well, but nobody asks about it between the soup and the bill", () => {
+  const w = life(at("2018-03-05", hm(18, 50))),
+    p = w.player;
+  let d = dayOf(minuteOf(w));
+  while (gelir(w, d) !== "elektrik") d++;
+  go(w, d * DAY + hm(19));
+  geziOf(w).plan = { k: "sofra", id: "sofra", m: d * DAY + hm(19, 30), who: "elif", st: "icinde", adim: 1 };
+  let dark = 0;
+  for (let m = d * DAY + hm(19); m < d * DAY + hm(21, 30) + 80 && dark < 40; m++) {
+    go(w, m);
+    donemMinute(w, m, ask(w));
+    assert.equal(p.career.at, null, "one is not to be had just now");
+    if (karanlik(w)) dark++;
+  }
+  assert.equal(dark, 40, "it is dark all the same");
+  geziOf(w).plan = null;
+  go(w, minuteOf(w) + 1);
+  donemMinute(w, minuteOf(w), ask(w));
+  assert.equal(p.career.at?.id, "donem:elektrik", "on the way home one talks about it");
 });
 
 test("a bag by the door and a policy for the walls: bought at a counter, one thing at a time, for what it costs", () => {

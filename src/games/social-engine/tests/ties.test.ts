@@ -1284,7 +1284,8 @@ test("what happens by itself: a name, a heart, a file, a fear, a stove's smell, 
   sokOf(w).next = 1e6;
   const due = p.sok!.dost[0].m;
   let came = "";
-  Object.assign(p, { held: null, sleepUntil: 0 });
+  const b = SPOTS[homeSpots(homeOfTier(p.home.tier)).bed];
+  Object.assign(p, { held: null, sleepUntil: 0, x: b.x, y: b.y });
   p.career.at = null;
   for (let m = due - 10; m < due + 700 && !came; m += 5) {
     w.tick = (m - 300) * TPM;

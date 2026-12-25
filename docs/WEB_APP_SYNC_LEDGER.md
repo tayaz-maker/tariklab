@@ -3253,3 +3253,66 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the save version (11). An older save opens; the card is there on the next morning.
 - **Proof:** six new test files (`tests/quarter`, `sokak`, `kopek`, `meclis`, `bina`, `kart`), six new browser checks of the same names, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-25 — Polish across the site: the home page, Sources and nine games
+
+The owner asked for one careful pass over everything except SOCIAL ENGINE (which is being worked on). Every page and game was
+opened at 320, 390 x 632, 844 x 390 and 1280 px, entered, and played by a random walker that measured each screen (text that leaves
+the screen or is cut, text under 11 px, touch targets, contrast, names of controls, errors). The approved look is unchanged; rules
+and saves are untouched. What was found and repaired:
+
+- **Home page:** the count on a shelf plate ("5 oyun") fell to 9 px on a phone held sideways; it now stays at 11 px.
+- **Sources:** on a phone held sideways the shelf filled the whole first screen; it now gives way so the page's name is seen.
+- **Tab titles:** every page now reads "Name · TarikLab" (some said "| TLab", two had no site name).
+- **HANEDANIAN:** the name was cut at the right edge at 320 px and the first button lay under the fold; "Destan" broke as "Dest/an"
+  beside its two links, which now take a line of their own on narrow screens; the vote line in the top bar has a full touch area.
+- **ADDICTED:** on a 390 x 632 phone the 18+ panel covered half of the logo; names in the choice grids were 8.5 to 9.5 px and
+  "Ketamin" broke in the middle at 320 px (now whole, 9.5 to 10.5 px, four columns on the narrowest phones); the faint text colour
+  failed its contrast and is a shade lighter; a few labels of 9 to 10 px are 10.5 px; a notice no longer lies on the phone's title
+  and close button while the phone is open; the guide's close button and its tasks have a full touch area; the logo's flicker stops
+  for players who asked for less motion.
+- **Apartman:** the small plates and faces on the plan have a full touch area on phones; the four quality choices stand in two tidy
+  rows instead of leaving one alone; a plate's note no longer covers the title of the map settings.
+- **SON KÖY MANAGER:** the marks on the village (24 to 28 px) have a full touch area; the way back to the games is tall enough to hit.
+- **Racon Manager:** faint ink on paper and on the police file, and the "küs" stamp, now pass their contrast.
+- **TC SIM:** on phones narrower than 360 px the portrait button had no name for a screen reader.
+- **FETRET, TC SIM: Boardworld, Çete Savaşları:** looked at on all four screens and played; nothing needed changing.
+- **Saves:** no field, no key. **Sound:** none.
+- **Proof:** the measuring scripts live outside the repository; the checks of each game and the pinned files were renewed.
+- Native follow-up: yes, the same style changes where the app carries these games.
+
+## 2026-12-25 — SOCIAL ENGINE: what one feels, and what one's hands are for (package D9a)
+
+- **What:** a name for the mood of the hour, with its reasons written under it; one large thing to want of a life, small wishes that come and go, fears that are born on a day that hurt; a character that lives its free hours by its own nature; a kitchen with twenty-four dishes, a plate for a neighbour, food that goes off, a pan on fire; six things that break down, a plug to be pulled and a shock for whoever forgets it; music, painting, mending and four pots on a balcony, five courses of six evenings, an open microphone on the last Friday of the month; three small games of the hand (a flame, three strings, a box of wires), each of which can be left to the dice.
+- **Where:** a small face beside the needs; the notebook's page "Hayat", group "Sen", with four new pages; the stove, the saz, the easel, the bench and the balcony at home; two rooms with an evening of the week; a new choice for free time in the daily routine ("Canı ne isterse"); four new paragraphs on the help page.
+- **Limits kept:** no method is taught for anything that could hurt somebody (the only thing said about a burning pan is what puts it out); nobody has to wish for anything, and a wish that is forgotten costs nothing; no despair is played: whoever is low is offered company, a walk, a doctor.
+- **Unchanged:** the look, the save version (11). An older save opens; the mood is there on the next morning.
+- **Proof:** four new test files (`tests/hal`, `ev`, `hobi`, `el`), one new browser check (`hal`), `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
+
+## 2026-12-25 — SOCIAL ENGINE: a body, and an evening out (package D9b)
+
+- **What:** a gym in a cellar, with a body that shows what is done with it (three builds, shoulders, a sleepless face), a box without a name that is paid for later; ink, beards and nails that a mother, a boss and a police station notice; a programme of films, plays, somebody with a microphone and a band on the square, one promise at a time, somebody who comes on their own feet and has an opinion on the way out; a table for two; a library with a pencil in its margins; presents chosen for one person; a door, a floor and a booth of light at Sokhane; two Saturdays a month between ropes, eight chairs of arm wrestling, a range with a cup; four more small games of the hand; four more wishes, and a daily routine that goes to them by itself.
+- **Where:** the cellar opposite the bakery, the kiosk on the square, the room above the headman's office, the second floor of the arcade, the barber, the hospital (removing ink); the notebook's page "Hayat", group "Akşam"; an app "Akşam" on the telephone; "Salon" in the daily routine; two new paragraphs on the help page.
+- **Limits kept:** no ideal weight, no diet and no figure to aim for is written anywhere; what is in the box is not named, nor how much of it or how; nobody in a ring is carried to a hospital; whoever is asked out or drinks beside one is a grown-up; every film, play, band and book is made up.
+- **Unchanged:** the look, the save version (11). An older save opens with an empty diary and its own figure as the measure of itself.
+- **Proof:** three new test files (`tests/gezi`, `govde`, `ring`), more in `el` and `ties`, one new browser check (`aksam`), `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
+
+## 2026-12-25 — SOCIAL ENGINE: what is played, and what the water is for (package D9c)
+
+- **What:** a cellar with two green tables, eight people to be beaten one after another, two machines with five names on their glass and four computers; the same two machines at home; a hoop at the edge of the market place with five people under it and six children on Saturday mornings; a tin cup that goes round three evenings a month; one race a month along the sea road, in one's own car, with a police car, a neighbour who wakes up and a wing to be paid for; five places to swim to, a towel and too much sun, a ring at the bottom of the sea that belongs to somebody; a rowing boat; a basket on the grass and two in a boat as an evening out; two weeks of lamps in summer; snowballs, a wash tub and a man of snow in winter; seven more small games of the hand.
+- **Where:** the arcade's cellar (sign "Jeton"), the hoop beside the pitch, the boats at the end of the Kangele pier, the market place from 20 July to 5 August, the square when it has snowed; new groups on the counters of the quay, the tower, the coffee house, the pitch and the car meeting; the notebook's page "Hayat", group "Oyun ve su"; two new paragraphs on the help page.
+- **Limits kept:** whoever has been drinking, or cannot keep their eyes open, is not let near a wheel or the water, and a race is paid for (the car, the peace of the street, the police); nobody dives alone, and the page says when to come up; nobody can live on any of it; children are only ever played with, taught and taken to a fair; every machine, team, boat and driver is made up.
+- **Unchanged:** the look, the save version (11). An older save opens with nothing beaten and nothing on its shelf.
+- **Proof:** two new test files (`tests/oyun`, `su`), more in `el` and `ties`, one new browser check (`dis`), `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
+
+## 2026-12-25 — SOCIAL ENGINE: small work, a journey, and what the street gets up to by itself (package D9d)
+
+- **What:** eighteen things that happen in the street without anybody having asked for them, six of them with a life hanging on it; somebody who runs with a bag and can be run after; a heart kept going with one's own two hands, a card in the pocket, a Saturday over a doll; eight doors before it is light and ten bins after dark; a counter with fourteen places on it, a ticket with an hour, a key that is left with somebody, three to five moments there, a card that arrives after one has; a booklet, a stamp, what a border cost that year.
+- **Where:** the street itself; in front of the bookseller's shutter from five; the lane beside the barber's; under Yokuş Han; new groups on the counters of the police, the registry and the clinic; the notebook's page "Hayat"; three new paragraphs on the help page.
+- **Limits kept:** what is said about first aid is what a first-aid course says and no dose of anything is named; nobody dies on a page because the player chose wrongly; nothing happens to the child who is lost but being found; whoever collects paper from bins is not laughed at; every place is real as a place, and every house, person and firm in it is made up.
+- **Unchanged:** the look, the save version (11). An older save opens with nothing going on in the street and has never been anywhere.
+- **Proof:** three new test files (`tests/olay`, `ufak`, `yol`), more in `el` and `ties`, one new browser check (`yol`), `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.

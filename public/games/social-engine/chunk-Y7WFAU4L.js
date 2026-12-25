@@ -1,1 +1,0 @@
-import{a as e}from"./chunk-7BZ4QLUB.js";var t,i,m,a,c,o,s,A,h,E,W,d,l,n,p;e(import("./crime-2JSI2GKK.js").then(r=>{({CRIMES:t,LAWYER_FEE:i,MAX_DAYS:m,heatWord:a,heatStars:c,mark:o,witnesses:s,record:A,WARY:h,fileWeight:E,crimeAct:W,arrest:d,verdict:l,crimeMinute:n,crimeView:p}=r)}));export{t as a,a as b,c,s as d,A as e,W as f,d as g,n as h,p as i};

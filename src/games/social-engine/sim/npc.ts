@@ -61,7 +61,7 @@ export const fitNpc = (n: Npc): Npc => ({
   job: n.job && { kind: n.job.kind, label: n.job.label, spot: n.job.spot, door: n.job.door, place: n.job.place, start: n.job.start, end: n.job.end, days: n.job.days, route: n.job.route, sells: n.job.sells, alt: n.job.alt },
   wake: n.wake, bed: n.bed, hobbies: n.hobbies, social: n.social, x: n.x, y: n.y, fx: n.fx, fy: n.fy, hidden: n.hidden, path: n.path, pi: n.pi, speed: n.speed, ox: n.ox, oy: n.oy,
   act: fitAct(n.act)!, goal: fitAct(n.goal), hunger: n.hunger, money: n.money, rel: n.rel, chatCd: n.chatCd, commuted: n.commuted, wp: n.wp, meals: n.meals, mealDay: n.mealDay, mealMask: n.mealMask,
-  aim: n.aim, tram: n.tram, deal: n.deal, custom: n.custom, rides: n.rides, dodge: n.dodge, mem: n.mem, knows: n.knows, flu: n.flu, fluSafe: n.fluSafe, hurt: n.hurt,
+  aim: n.aim, tram: n.tram, deal: n.deal, custom: n.custom, rides: n.rides, dodge: n.dodge, mem: n.mem, knows: n.knows, flu: n.flu, fluSafe: n.fluSafe, hurt: n.hurt, gen: n.gen, since: n.since, kin: n.kin,
 });
 const fitAct = (a: Act | null): Act | null => a && { type: a.type, until: a.until, data: a.data, spot: a.spot };
 

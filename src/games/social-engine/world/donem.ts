@@ -1,6 +1,6 @@
 // What the years bring by themselves, in words: an evening of hail in the first summer, fifteen seconds in a September, two years in which one stayed at home,
 // a winter morning on which nobody said good morning, a hundredth birthday; and what comes in any year, a street without current and a tap without water. The
-// days are the days on which these things happened, and the hours the hours (docs/social-engine/PAKETLER.md, E2a, says where they are taken from); what
+// days are the days on which these things happened, and the hours the hours (docs/social-engine/PAKETLER.md, D9e, says where they are taken from); what
 // happens to anybody in them is made up. Nobody who governed, spoke or decided is in here. The small letters are those of world/nizam.ts.
 // It comes after the first screen (core/late.ts).
 import type { Sahne } from "./oyun.ts";

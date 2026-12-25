@@ -2,6 +2,7 @@
 // that whoever comes after is somebody else behind the same bell, and that everything said on the way can be read and answered.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { PEOPLE, WOMEN } from "../world/people.ts";
@@ -13,7 +14,8 @@ import { npcEcel, tabloOdds } from "../sim/fate.ts";
 import { momentAct, momentView, quietWay } from "../sim/career.ts";
 import { newSpouse } from "../sim/household.ts";
 import { makeKid } from "../sim/child.ts";
-import { decodeSave, encodeSave } from "../sim/save.ts";
+import { bringForward, decodeSave, encodeSave } from "../sim/save.ts";
+import { fitNpc } from "../sim/npc.ts";
 import { beginPass, endPass, passMinute, passTo, resumePass } from "../sim/pass.ts";
 import { tell } from "../sim/diary.ts";
 
@@ -137,6 +139,16 @@ test("somebody else behind the same bell: a new face, a new name, the old post; 
   assert.ok(w.npcs.every((q) => Number.isFinite(q.x)));
   const v = decodeSave(encodeSave(w))!;
   assert.equal(by(v, "cemil").name, n.name);
+  // and is still somebody else after having been put away: which of them they are, since when, whose child
+  assert.ok(n.gen === 1 && n.since! >= 2017 && typeof n.kin === "string");
+  assert.deepEqual([by(v, "cemil").gen, by(v, "cemil").since, by(v, "cemil").kin], [n.gen, n.since, n.kin]);
+  // a life from when that was lost has it back: the name on the bell is not the one there was
+  const lost = JSON.parse(JSON.stringify(w)) as World;
+  for (const q of lost.npcs) for (const k of ["gen", "since", "kin"] as const) delete q[k];
+  lost.folk!.log.push({ m: minuteOf(w), k: "yeni", a: "cemil", n: n.name });
+  bringForward(lost);
+  assert.deepEqual([by(lost, "cemil").gen, by(lost, "cemil").since, by(lost, "cemil").kin], [1, dateOf(minuteOf(w)).y, ""]);
+  assert.ok(lost.npcs.every((q) => q.id === "cemil" || q.gen === undefined), "and nobody else is taken for somebody new");
   // a grudge is inherited whole
   const o = by(w, "kadir");
   o.rel.player = -60;
@@ -252,4 +264,14 @@ test("a year that is told has them in it, nobody is asked twice, and an older li
   const old = by(v, "nuri");
   assert.equal(npcEcel(v, old), tabloOdds(old.age, "e"));
   assert.ok(WOMEN.has("aylin"));
+});
+
+test("everything that may be written about a neighbour is put away with them", () => {
+  // what a neighbour is, as core/types.ts has it, against what sim/npc.ts carries over
+  const src = readFileSync(new URL("../core/types.ts", import.meta.url), "utf8"),
+    from = src.indexOf("export type Npc = {"),
+    keys = [...src.slice(from, src.indexOf("\n};", from)).matchAll(/^ {2}(\w+)\??:/gm)].map((q) => q[1]),
+    kept = Object.keys(fitNpc(street(3).npcs[0]));
+  assert.ok(keys.length > 40, String(keys.length));
+  assert.deepEqual(keys.filter((k) => !kept.includes(k)), []);
 });

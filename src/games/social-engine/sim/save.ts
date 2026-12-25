@@ -7,7 +7,7 @@ import { SALES } from "./life.ts";
 import { giveAims } from "./aims.ts";
 import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
-import { minuteOf } from "../core/time.ts";
+import { dateOf, minuteOf } from "../core/time.ts";
 import { SAVE_VERSION, makeNpc } from "./create.ts";
 import { PEOPLE } from "../world/people.ts";
 import { fitPhone } from "./phone.ts";
@@ -79,6 +79,13 @@ export function bringForward(w: World): World {
   w.talk ??= emptyTalk();
   giveAims(w);
   w.npcs = w.npcs.map(fitNpc);
+  // whoever has come behind somebody's bell since used to lose that on the way to the disk: the name still tells it, and the street's own book says when
+  for (const n of w.npcs) if (n.gen === undefined && PEOPLE.some((d) => d.id === n.id && d.name !== n.name)) {
+    const came = (w.folk?.log ?? []).filter((q) => q.k === "yeni" && q.a === n.id);
+    n.gen = Math.max(1, came.length);
+    n.since = dateOf(came.at(-1)?.m ?? minuteOf(w)).y;
+    n.kin = "";
+  }
   p.shop ??= null;
   p.free ??= emptyFree();
   moveIn(w);

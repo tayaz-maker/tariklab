@@ -5,7 +5,9 @@ import { readFileSync } from "node:fs";
 
 const src = new URL("..", import.meta.url),
   build = readFileSync(new URL("../../../../scripts/social-engine/build.mjs", import.meta.url), "utf8"),
-  LATE = new Set([.../const LATE = \[([^\]]*)\]/.exec(build)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]));
+  list = /const LATE = \[([^\]]*)\]/.exec(build);
+if (!list) throw new Error("the build no longer says what comes later");
+const LATE = new Set([...list[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]));
 let held = 0;
 registerHooks({
   load(url, context, next) {

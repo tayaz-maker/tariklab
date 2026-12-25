@@ -27,7 +27,7 @@ export const Route = createFileRoute("/oyna/$slug")({
     const g = BY_SLUG.get(canonicalPlaySlug(params.slug));
     return {
       meta: [
-        { title: `${g?.title ?? "Oyun"} | TLab` },
+        { title: `${g?.title ?? "Oyun"} · TarikLab` },
         ...(g?.status === "archived" ? [{ name: "robots", content: "noindex, follow" }] : []),
         ...(g ? [{ name: "description", content: g.subtitle }, ...shareGame(g)] : []),
       ],

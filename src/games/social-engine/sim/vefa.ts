@@ -34,7 +34,7 @@ export const vefaOf = (w: World): Vefa => (w.player.vefa ??= emptyVefa());
 const SHUT = new Set(["cezaevi", "tutuklu", "nezaret", "asker", "hastane", "memleket", "uzak"]);
 const bos = (w: World): boolean => {
   const p = w.player;
-  return !p.career.at && !p.held && !p.sleepUntil && !w.convo && !w.fight && !w.chase && !p.ride && !p.opening?.at && !w.over;
+  return !p.career.at && !p.held && !p.sleepUntil && !w.convo && !w.fight && !w.chase && !p.ride && !p.opening?.at && !w.over && p.gezi?.plan?.st !== "icinde";
 };
 const one = <T>(w: World, l: readonly T[], k: number): T => l[Math.floor(hash(w.seed, dayOf(minuteOf(w)), k) * l.length)];
 const month = (m: number): number => dateOf(m).y * 12 + dateOf(m).mo;

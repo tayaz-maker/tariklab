@@ -366,6 +366,42 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Bağları:* meclisin yaptırdığı şey soran yerde okunur (`geceTehlike`, `yolTehlike`, `kapiTehlike`, `panoda`), köpek `bekci(w)` ile, gönüllü belgesi `belgePay` ile. Kapı gibi saati olan işler `career.ts workStop/workDo`'dadır ("Kolları sıva", "Meclise gir", "Misafirleri karşıla", "Yürü").
   - *Ekranlar:* `ui/quarter.ts` (Defter › Mahallen, el oyunu, paket), `ui/soz.ts` (Q tuşu ve telefonda kornanın yerindeki düğme). Tezgâhlar: kedi, kopek, kulup, secim, parti, emek, bina.
   - *Kanıt:* `quarter.test.ts`, `sokak.test.ts`, `kopek.test.ts`, `meclis.test.ts`, `bina.test.ts`, `kart.test.ts`; `scripts/social-engine/quarter.mjs`, `sokak.mjs`, `kopek.mjs`, `meclis.mjs`, `bina.mjs`, `kart.mjs`; `watcher.ts` → "mahalleli".
+- **D9a bitti: hâl ve heves (25 Aralık 2026).** *Durum:* `player.duygu` (hâl: `l` nedenler, `s` son bakış, `f` alışkanlık ve sayaç), `player.heves` (`amac`, `l` istekler, `kork`, `huy`), `player.mutfak` (`bil`, `n`, `dolap`, `tabak`, `geri`), `player.ev` (`boz`), `player.hobi` (`k`, `saksi`, `resim`, `sarki`, `kurs`). Hepsi seçmelidir;
+    eski kayıtta yoktur, ilk gün kendiliğinden doğar.
+  - *An:* `career.at.k === "hal"`; hepsi `sim/hal.ts`'te dağıtılır, `at.id`'nin ilk sözcüğü parçayı söyler (amac, kork, yangin, tamir, ders, mik…). `halMinute` beş dakikada bir bakar.
+  - *Parçalar:* `sim/duygu.ts` (hâl; kimse ona bir şey söylemez, o hayata bakar; dışarıdan görülmeyen için `duy(w, neden)`), `sim/heves.ts` (hedef, istek, korku), `sim/ev.ts` (mutfak, yangın, bozulanlar), `sim/hobi.ts` (dört hobi, kurs, mikrofon). Sözleri `world/duygu, heves, mutfak, tamirat, hobi`. Hiçbirini açılışta gelen bir dosya okumaz (LATE).
+  - *Küçük oyunlar:* kuralı `sim/el.ts` (`TEZGAH`: `kur`, `adim`, `nokta`, `bitti`, `yol`, `puan`, `kendi`), ekranı `ui/el.ts` (`elOyna`). Puan kurala bir sayı olarak girer (`ocak:<yemek>:0.83`), yani oyun kaydı ve tohumu bozmaz; sınama `kendi()` ile kendi kendine oynar. **Yeni bir küçük oyun buraya bir satır olarak eklenir.**
+  - *Ekranlar:* `ui/hal.ts` (soruların resimleri, duvardaki resimler, `gorulen(w)`: sokağın 24×16 karelik resmi), Defter › Hayat › "Sen" (hâlin, mutfak, hobi, tamirat), üstteki yüz (`ui/icons.ts y<hâl>`). Tezgâhlar: hal, mutfak, tamirat, hobi.
+  - *Düzen:* `routine.free = "heves"`; evdeki dört eşya `routine.ts OWN` ile seçilir (yanına gidilebilen tarafı aranır, bir şey çıkmazsa o gün bir daha denenmez).
+  - *Kanıt:* `hal.test.ts`, `ev.test.ts`, `hobi.test.ts`, `el.test.ts`, `ties.test.ts`; `scripts/social-engine/hal.mjs`; `watcher.ts` → "hevesli".
+  - *Sınamalarda sessizlik:* `scripts/social-engine/road.mjs` her sayfaya `__sus()` verir: kendiliğinden soru soran ne varsa uzağa atılır. **Yeni bir soru kaynağı ekleyen, satırını oraya da ekler.**
+- **D9b bitti: beden ve akşam (25 Aralık 2026).** *Durum:* `player.govde` (üyelik, program, son idmanlar, `kon` nefes, `agri`, `sakat`, `k0` ilk beden ölçüsü, sakal, tırnak, `dovme`), `player.gezi` (`plan` tek söz, `gordu`, `kitap`, `bilir`, `paket`, `verdi`), `player.ring` (basamak, galip, `bilek`, `nisan`). Üçü de seçmelidir. `look.ek`: yüzdeki ekler
+    (sakal, dövme, göz altı, kas, tırnak; bitleri `sim/wear.ts EK`); çizen `render/folk.ts`.
+  - *An:* `career.at.k === "aks"`; hepsi `sim/aksam.ts`'te dağıtılır, `at.id`'nin ilk sözcüğü parçayı söyler (salon, ring, sok; gerisi gezi). Hepsi `world/nizam.ts` biçiminde hikâyedir, `sim/told.ts leave` okur.
+  - *Parçalar:* `sim/govde.ts` (salon, dövme, sakal, silme, görünüş), `sim/gezi.ts` (program, davet, kapı, akşam, kütüphane, hediye), `sim/ring.ts` (dövüş gecesi, bilek, poligon), `sim/pist.ts` (Sokhane). Sözleri `world/govde, gezi, ring`. Hepsi LATE.
+  - *Söz:* `aksCall` ajandaya ve düzene (`career.ts nextCall`) bağlıdır; `engaged()` artık kurs, meclis ve bilet akşamına vardiya yazdırmaz. Kapıda yarım saat önceden "İçeri gir" çıkar; on sekiz dakika geç kalan sözünü kaçırmıştır.
+  - *Dövüş:* `sim/fight.ts` `why: "ring"`: yalnız dört hamle, `bas` (başlangıç canı), erken durdurma; `ring.ts ringBitti` sonucu yazar.
+  - *Küçük oyunlar:* kuralı `sim/el2.ts`, ressamı `ui/el2.ts`; ortak parçalar `ui/ressam.ts`. Hangi tezgâhta hangisi: `sim/aksam.ts aksBench`.
+  - *Ekranlar:* `ui/aksam.ts` (akşamın resimleri, ring), Defter › Hayat › "Akşam", telefonda "Akşam" uygulaması, tezgâhlar: salon, program, kutup, kitap, armagan, dovme. Sokakta konser: `world/fairs.ts konserGunu`, `render/feast.ts rig`.
+  - *Düzen:* `routine.ts` `salon`, `kutup`, `oku`; istekten bilet `kendiGecesi`.
+  - *Kanıt:* `gezi.test.ts`, `govde.test.ts`, `ring.test.ts`, `el.test.ts`, `ties.test.ts`; `scripts/social-engine/aksam.mjs`; `watcher.ts` → "aksamci".
+- **D9c bitti: oyun ve su (25 Aralık 2026).** *Durum:* `player.dis` (`bil`, `pota` yenilenler, `yaris`, `rekor`, `kupa` raftakiler, `tur` yazıldığın kupa, `yuz` kaçıncı mesafe, `kar` kardan adam, `f` günlük sayaçlar). Seçmelidir; ilk oyunda doğar.
+  - *An:* `career.at.k === "dis"`; `sim/dis.ts`'te dağıtılır, `at.id`'nin ilk sözcüğü parçayı söyler (kup, laf: `sim/oyun.ts`; dalis, yuzuk, firtina, carpan, top: `sim/su.ts`). Sözleri `world/oyun.ts`, `world/su.ts`; biçim `world/nizam.ts`, okuyan `sim/told.ts leave`. Hepsi LATE.
+  - *Tezgâhlar:* `jeton`, `konsol`, `pota`, `sandal`, `luna`, `kar` (`dis.ts disSheets/disPress`); eski tezgâhlara eklenenler `disEk/disEkPress` (deniz, sikkale, kahve, halisaha, bulusma). Mevsimlik olanlar `vardir()` ile görünür.
+  - *Söz:* kupanın akşamı `kupaCall` ile ajandaya ve düzene bağlıdır; yarım saat önceden "Maçına çık" çıkar.
+  - *Piknik ve sandal:* `sim/gezi.ts` türleri (`DISARI`); resimleri `ui/dis.ts`.
+  - *Küçük oyunlar:* kuralları `sim/el3.ts` (bilardo, basket, yarış) ve `sim/el4.ts` (kulaç, kürek, vapur, tırtıl), ressamları `ui/el3.ts`, `ui/el4.ts`. Bilardo saniyenin 1/120'si sabit adımla yuvarlanır: aynı vuruş her makinede aynı yere gider. Eşikler: `oyun.ts YETER` (bilardo), `ONDA` (pota), 0,62 (yarış, kulaç).
+  - *Yüzü olmayanlar:* rakiplerin ve çocukların yüzü `sim/yuzsuz.ts`'te adlarından doğar; kayda yazılmaz.
+  - *Çizim:* dönme dolap, çadır, pist ve kardan adam `render/dis.ts disarda`; tabela ve çember `render/yer.ts`.
+  - *Kanıt:* `oyun.test.ts`, `su.test.ts`, `el.test.ts`, `ties.test.ts`; `scripts/social-engine/dis.mjs`; `watcher.ts` → "oyuncu".
+- **D9d bitti: iş, yol ve sokak (25 Aralık 2026).** *Durum:* `player.sok` (`next`, `son` son görülen gün, `dost` kapıya gelecekler, `deste`, `cek`, `f`), `player.yol` (`at` şu an nerede, `soz` bilet, `pas`, `vize`, `bas` bekleyen başvuru, `gitti`, `posta`, `f`), `world.olay` (sokakta şu an olan tek şey). Hepsi seçmelidir.
+  - *An:* yine `career.at.k === "dis"`; ilk sözcük parçayı söyler: `olay`, `dost` → `sim/olay.ts`; `kapida`, `copte` → `sim/ufak.ts`; `yol` → `sim/yol.ts`. Sözleri `world/olay.ts`, `world/ufak.ts`, `world/yol.ts`. Hepsi LATE.
+  - *Sokakta:* `olayMinute` başlatır (dışarıda, elin boşken, 9–30 hücre ötede), `olayTick` koşanı koşturur (`engine.ts` her adımda, yalnız `st === "kac"` iken), `olayNear/olayBak` düğmesidir. Düzen açıkken karakter kendi bakar; `agir` olanı sana sorar.
+  - *Küçük işler:* gazete, `phone.gig` türü `"gazete"`dir (kapılar `gig.stops`; `gigDo` → `kapiya`); çekçek `sok.cek`'tir, çöpler `world/map.ts BINS` (çizilen kutular da oradan). Elde çekçek varken araca binilmez, başka iş alınmaz; 23.00'te kendiliğinden iade olur.
+  - *Yol:* `acenteSheet/acentePress`, `yolCall/yolNow` (ajanda ve "Yola çık"), `yolaCik` → `held "uzak"`, `yolMinute` anları yayar, `yolOver` (player.ts, dönüş). İşten izin, sözlerin iptali `family.ts goneUntil`, gidilemeyecek günler `family.ts clash`. Yanındakiler `hidden "away"`, `act.until` ile döner.
+  - *El oyunu:* kalp masajı `sim/el5.ts`, `ui/el5.ts`; sonucu `olay.ts kalpEl`.
+  - *Çizim:* `render/olay.ts` (kişiler, eşya, ambulans, itfaiye, çekçek, deste); araçlar `render/wheels.ts` "ambulans", "itfaiye". Resimler `ui/yol.ts`: on dört yer, yol, sokak yakından; uzaktayken perdenin içinde (`#sleep-pic`).
+  - *Kanıt:* `olay.test.ts`, `ufak.test.ts`, `yol.test.ts`, `el.test.ts`, `ties.test.ts`; `scripts/social-engine/yol.mjs`; `watcher.ts` → "yolcu".
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

@@ -45,7 +45,8 @@ const ANI = new Set<string>(["dolu", "sarsinti"]);
 const disarida = (w: World): boolean => roomAt(Math.floor(w.player.x), Math.floor(w.player.y)) === 0;
 const bos = (w: World): boolean => {
   const p = w.player;
-  return !p.career.at && !p.held && !p.sleepUntil && !w.convo && !w.fight && !w.chase && !p.ride && !p.opening?.at;
+  // between the soup and the bill of an evening out one is not to be had either
+  return !p.career.at && !p.held && !p.sleepUntil && !w.convo && !w.fight && !w.chase && !p.ride && !p.opening?.at && p.gezi?.plan?.st !== "icinde";
 };
 const uzak = (w: World): boolean => ["uzak", "memleket", "asker", "cezaevi", "tutuklu", "nezaret", "hastane"].includes(w.player.held ?? "");
 /** A car of one's own that stands under the sky. */

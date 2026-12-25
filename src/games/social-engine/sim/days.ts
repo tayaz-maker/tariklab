@@ -33,8 +33,8 @@ const near = (w: World, id: string, v: number): void => {
 const busy = (w: World): boolean => {
   const p = w.player,
     m = minuteOf(w);
-  // whoever has given somebody their word for this hour is not kept at a table
-  return !!(p.held || p.sleepUntil || p.career.at || w.convo || w.fight || w.over) || p.phone.meets.some((t) => t.m > m - 25 && t.m < m + 45);
+  // whoever has given somebody their word for this hour is not kept at a table, and neither is whoever still sits there because the other one is late
+  return !!(p.held || p.sleepUntil || p.career.at || w.convo || w.fight || w.over) || p.phone.meets.some((t) => t.m < m + 45);
 };
 /** How long there is before the next promise, the way there taken off: one gets up from a tray of baklava in time for it. */
 const bosVakit = (w: World): number => {
