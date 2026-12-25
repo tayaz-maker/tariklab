@@ -285,6 +285,12 @@ test("by somebody's hand: whoever is not forgiven, whoever's corner it was, whoe
   assert.equal(inside.player.held, "cezaevi", "it is settled where it is");
   const word = shows("soz", (seed) => life(seed, 30), 300, (w) => (omurOf(w).f.soz = dayOf(minuteOf(w))));
   assert.match(take(word, 0), /Elini sıktı/);
+  // and nobody is asked about a word that was never given: least of all somebody who has been here for a month
+  for (let seed = 1; seed <= 120; seed++) {
+    const w = life(seed, 30, "k", 0);
+    for (let d = 14; d < 75; d++) fateMinute(w, at(w, d, hm(5, 50)));
+    assert.ok(omurOf(w).f["son:soz"] === undefined && !omurOf(w).acik.some((q) => q.k === "soz"), `${seed}: ${JSON.stringify(omurOf(w).acik)}`);
+  }
 });
 test("a glass before the wheel, a night without sleep, a helmet on a shelf, a strap behind the seat: asked with the key in the hand", () => {
   const ride = (k: string, set: (w: World) => void = () => {}): World => {

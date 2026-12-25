@@ -166,7 +166,8 @@ export async function habitChecks(browser, base, out) {
   await page.locator("#panel [data-y='-1']").tap();
   await stands(1, "and the button takes one as well");
   await look("in the middle of it", "yuz-ortasi", SMALL);
-  await page.waitForFunction(() => !document.querySelector("#panel .yuz"), null, { timeout: 30000 });
+  // sixteen seconds of it, counted in pictures: a machine that draws few of them takes longer over the same street
+  await page.waitForFunction(() => !document.querySelector("#panel .yuz"), null, { timeout: 90000 });
   await page.waitForTimeout(200);
   assert.match(await page.textContent("#panel"), /Sokak bitti|Karşıya geçti|omzuna değmedi|o da inatçı/);
   assert.equal(await se(() => window.__se.world().player.huy.f.duel), undefined, "it counts for once");
