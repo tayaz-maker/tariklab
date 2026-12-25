@@ -19,6 +19,7 @@ import { bump } from "./stats.ts";
 import { chanceOf } from "./story.ts";
 import { erkenSoz, npcEcel, npcNeden } from "./fate.ts";
 import { sendOff } from "./shop.ts";
+import { edebBagli } from "./edebiyat.ts";
 
 const clamp = (v: number, lo = 0, hi = 100): number => Math.max(lo, Math.min(hi, v));
 export type Folk = NonNullable<World["folk"]>;
@@ -36,7 +37,7 @@ export function tied(w: World, id: string): boolean {
   return (
     p.love.who === id || p.phone.ious.some((q) => q.who === id) || p.phone.meets.some((q) => q.who === id) || p.phone.offers.some((q) => q.from === id) || p.errand?.from === id || p.errand?.to === id ||
     p.crew.hands.some((q) => q.id === id) || !!p.shop?.hands.some((q) => q.who === id) || p.career.seek?.ref === id || p.service.wait === id || p.elden.items.some((q) => q.deal?.who === id) ||
-    !!(s && !s.end && s.at) || p.love.kids.some((k) => k.other === id && m - k.born < 18 * 365 * DAY) || w.convo?.npc === id
+    !!(s && !s.end && s.at) || edebBagli(w, id) || p.love.kids.some((k) => k.other === id && m - k.born < 18 * 365 * DAY) || w.convo?.npc === id
   );
 }
 /** Death asks nobody whether they were in the middle of something: only a conversation is let finish, and nobody goes who is carrying a child. */

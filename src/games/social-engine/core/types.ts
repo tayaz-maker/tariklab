@@ -91,6 +91,8 @@ export type Npc = {
   knows?: number[];
   /** What they are after in their own life. */
   aim?: Aim;
+  /** The luck of somebody who has come later is their own: whoever was here before goes on as they would have (sim/engine.ts). */
+  rg?: number;
   /** How many have had this name on the bell before them, since which year, and whose child they are to the last (sim/comers.ts). */
   gen?: number;
   since?: number;
@@ -610,6 +612,8 @@ export type Player = {
   /** What the years have brought, and what one has done about it (sim/donem.ts). */
   donem?: Donem;
   vefa?: Vefa;
+  /** Twelve who have read themselves somewhere (sim/edebiyat.ts). */
+  edeb?: Edeb;
   /** Who looks, what is known, what comes back (sim/fame.ts). */
   un?: Fame;
   /** What the drivers think of one, how many rides there have been, what has come up in them and when (sim/dama.ts). */
@@ -751,6 +755,26 @@ export interface Vefa {
   kagit: { m: number; ev: string; can: string; soz: number } | null;
   f: Record<string, number>;
 }
+/** The twelve of world/edebiyat.ts. `from`: the day their coming is counted from. `k`, each of them: the last line said (its number), the day they last called
+ *  out, the last place they went to of themselves, the last thing they spoke of remembering, the step of closeness last noticed. `g`, what is going on with whom:
+ *  the step ("!…" waits for something, "son:…" is an end), since or until when, a count, what has been decided on the way. `haber`: rumours on their way to
+ *  whoever is bound to them, since when. `gece`: nights of the tale heard; `dinledi`: the last night listened to; `tekrar`: the last day one was told again. */
+export interface Edeb {
+  from: number;
+  k: Record<string, { son: number; ara: number; yer: number; ani: number; kat: number }>;
+  g: Record<string, { s: string; m: number; n: number; f: string[] }>;
+  haber: { r: number; m: number; k: string }[];
+  gece: number;
+  dinledi: number;
+  tekrar: number;
+  f: Record<string, number>;
+  /** Two things at one hour (sim/cakisma.ts): on which day each was last there; what is on its way; what is heard of it later. */
+  cak?: Record<string, number>;
+  cakSira?: { id: string; m: number } | null;
+  cakPost?: { id: string; m: number } | null;
+  /** The notebook (sim/conk.ts): bought when; what is in it, in that order; on which day each was last come upon, and any of them; opened when. */
+  conk?: { m: number; l: string[]; gor: Record<string, number>; son: number; ac?: number; radyo?: 1 };
+}
 /** Which of the days that come once have been, by minute; what is in the bag by the door; until when the walls are insured; needles in the arm and the last
  *  of them; the illness of those two years, and until when one stays in. */
 export type Donem = {
@@ -779,7 +803,8 @@ export type Ring = { basamak: number; galip: number; maglup: number; bilek: stri
 /** Somebody who lived in this house before the one who lives in it now: the name, the face, from when to when, how it ended, what was left. */
 export type Ancestor = { name: string; sex: "k" | "e"; look: Look; born: number; died: number; how: string; left: number; job: string; mate: string; kids: string[]; town: string };
 
-export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number };
+/** `iki`: which of the talks these two have between them it is (world/edebiyat.ts). */
+export type Chat = { a: string; b: string; start: number; until: number; seed: number; topic: number; iki?: number };
 
 export type Feed = { m: number; text: string };
 

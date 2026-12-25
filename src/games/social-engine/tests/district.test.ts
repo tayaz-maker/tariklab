@@ -11,7 +11,7 @@ import { walkTo } from "../sim/autopilot.ts";
 import { findTarget } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { PROPS, SPOTS, BUILDINGS, CANAL, H, ROUTES, SERVICES, STROLL, T, W, areaName, isGround, isOpen, tileAt, venueAt } from "../world/map.ts";
-import { PEOPLE } from "../world/people.ts";
+import { EDEBIYAT, PEOPLE } from "../world/people.ts";
 import { TRAM_FARE, TRAM_LAP, TRAM_STOPS, rideX, shuttleX, tramCar, tramMinutes, tramStopAt, tramWait } from "../sim/tram.ts";
 import { r2 } from "../core/money.ts";
 import { isWinter, seasonOf } from "../core/season.ts";
@@ -110,7 +110,7 @@ test("a save from before the character update is refused; every resident is in a
   const body = JSON.stringify(old);
   assert.throws(() => decodeSave(JSON.stringify({ game: "social-engine", v: 7, sum: hashStr(body), body })), /Yeni bir hayat başlat/);
   assert.equal(w.v, SAVE_VERSION);
-  assert.equal(w.npcs.length, PEOPLE.length);
+  assert.equal(w.npcs.length, PEOPLE.length - EDEBIYAT.length, "everybody who is there from the first day");
   stepMany(w, DAY * TPM);
   assert.ok(w.npcs.every((n) => Number.isFinite(n.x) && Number.isFinite(n.y)));
 });

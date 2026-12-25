@@ -962,6 +962,7 @@ export const DARAMCIK_MESSAGES = [
   ["Pazar gözlemesi", "Market gozleme", "Gozleme z targu"],
   ["Ayran", "Ayran", "Ayran"],
   ["Bir torba mevsim meyvesi", "A bag of seasonal fruit", "Torba owoców sezonowych"],
+  ["Ekmek arası köfte", "Meatballs in a half loaf", "Klopsiki w bułce"],
   ...[
     ["çaycı", "tea maker", "herbaciarz"], ["bakkal", "grocer", "sklepikarz"], ["bakkal çırağı", "grocer's apprentice", "pomocnik sklepikarza"], ["aşçı", "cook", "kucharz"],
     ["garson", "waiter", "kelner"], ["balıkçı", "fishmonger", "rybak"], ["balıkçı çırağı", "fishmonger's apprentice", "pomocnik rybaka"], ["simitçi", "simit seller", "sprzedawca simitów"],
@@ -972,6 +973,9 @@ export const DARAMCIK_MESSAGES = [
     ["berber", "barber", "fryzjer"], ["assolist", "headline singer", "gwiazda estrady"], ["fırıncı", "baker", "piekarz"], ["natır", "bath attendant", "łaziebna"],
     ["muhtar", "headman", "sołtys"], ["pazarcı", "market trader", "handlarz"], ["gözlemeci", "gozleme maker", "sprzedawczyni gozleme"], ["halı saha işletmecisi", "pitch manager", "zarządca boiska"],
     ["kurye", "courier", "kurier"],
+    ["köfteci", "meatball seller", "sprzedawca klopsików"], ["ev yardımcısı", "house help", "pomoc domowa"], ["radyocu", "radio host", "radiowiec"], ["hasar uzmanı", "claims adjuster", "likwidator szkód"],
+    ["aile hekimi", "family doctor", "lekarz rodzinny"], ["sorgu amiri", "chief examining officer", "szef dochodzeniówki"], ["özel öğretmen", "private tutor", "korepetytor"], ["halkla ilişkiler", "public relations", "public relations"],
+    ["emekli kütüphaneci", "retired librarian", "emerytowany bibliotekarz"], ["erken emekli memur", "clerk retired early", "urzędnik na wczesnej emeryturze"], ["okulu bırakmış hukukçu", "law-school dropout", "niedoszły prawnik"], ["ithalatçı", "importer", "importer"],
   ],
   ["{item} aldın ({n} TL).", "You bought {item} ({n} TL).", "Kupiłeś: {item} ({n} TL)."],
   ["{name} şu an tezgâhın başında değil.", "{name} is not at the stall right now.", "{name} nie ma teraz przy straganie."],

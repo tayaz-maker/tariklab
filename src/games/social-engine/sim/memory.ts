@@ -3,8 +3,11 @@
 import type { Mem, Npc, World } from "../core/types.ts";
 import { DAY, dayOf, minuteOf } from "../core/time.ts";
 import { hash } from "../core/rng.ts";
+import { EDEBIYAT } from "../world/people.ts";
 
 const KEEP = 7;
+/** The twelve of world/edebiyat.ts keep five. */
+const kept = (n: Npc): number => (EDEBIYAT.includes(n.id) && !n.gen ? 5 : KEEP);
 /** Put something in somebody's memory. The same kind of thing again weighs a little more, and is as if it were new. */
 export function remember(w: World, n: Npc, k: string, v: number): void {
   const m = minuteOf(w),
@@ -14,7 +17,7 @@ export function remember(w: World, n: Npc, k: string, v: number): void {
     old.m = m;
     old.v = Math.max(-10, Math.min(10, Math.sign(v) * Math.max(Math.abs(v), Math.abs(old.v) + 1)));
   } else list.push({ k, m, v });
-  if (list.length > KEEP) list.splice(list.indexOf([...list].sort((a, b) => Math.abs(a.v) - Math.abs(b.v) || a.m - b.m)[0]), 1);
+  if (list.length > kept(n)) list.splice(list.indexOf([...list].sort((a, b) => Math.abs(a.v) - Math.abs(b.v) || a.m - b.m)[0]), 1);
 }
 export const rememberId = (w: World, id: string, k: string, v: number): void => {
   const n = w.npcs.find((q) => q.id === id);
@@ -55,6 +58,8 @@ const SAY: Record<string, string[]> = {
   carpti: ["{when} az kalsın beni eziyordun. Şu sokakta yavaş git."],
   odemedi: ["{when} aldığın parayı hâlâ bekliyorum. Beklemek de bir iş oldu."],
   dugun: ["{when} düğününde halayın sonundaydım. Dizim hâlâ hatırlıyor.", "Düğününün pilavını unutmadım. Evliliği sormuyorum, pilavı diyorum."],
+  yalan: ["{when} bana doğru söylemedin. Ben de sana söylemiş olayım.", "Senden bir şey duyunca önce bir başkasına soruyorum artık."],
+  hayir: ["{when} hayır dedin. Hayır da bir cevap; duyunca oturmak gerekiyor."],
   cagrilmadi: ["{when} düğün yapmışsın. Fotoğraflardan öğrendim, güzel çıkmışsın.", "Davetiyem postada kaybolmuştur. Bizim postada çok şey kaybolur."],
 };
 /** The same in half a line, for the player's own book. */
@@ -62,6 +67,7 @@ const SHORT: Record<string, string> = {
   yardim: "yardımını unutmadı", borc: "verdiğin borcu unutmadı", dilek: "sana minnettar", misafir: "evinde ağırlandı", tuttu: "kapısını sen tuttun", affetti: "affedildi", sirt: "ona güvendin", baristirdi: "barışmasını sana borçlu", aradigi: "aradığını sen buldun", buldu: "çalınanı geri getirdin", kazik: "sattığın bozuk çıktı",
   caldi: "cebindeki elini unutmadı", dovdu: "yumruğunu unutmadı", gasp: "senden korkuyor", harac: "senden para istenmesini unutmadı", ekti: "seni boşuna bekledi", dedikodu: "arkasından konuştuğunu biliyor", carpti: "ona çarptığını unutmadı", odemedi: "parasını bekliyor",
   dugun: "düğününde oynadı", cagrilmadi: "düğününe çağrılmadı",
+  yalan: "ona yalan söylediğini biliyor", hayir: "hayır deyişini unutmadı",
 };
 export const memoryShort = (n: Npc, m: number): { text: string; good: boolean } | null => {
   const q = recall(n, m);
@@ -78,5 +84,8 @@ export function memoryLine(w: World, n: Npc): string | null {
   return line.replace(/^./, (c) => c.toLocaleUpperCase("tr"));
 }
 
-/** Where the player stands with somebody, in a word. */
-export const bondWord = (v: number): string => (v >= 40 ? "dost" : v >= 20 ? "ahbap" : v >= 8 ? "tanıdık" : v > -8 ? "yeni tanıştınız" : v > -30 ? "aranız soğuk" : "küs");
+/** The five steps on which one stands with one of the twelve (world/edebiyat.ts), twenty apart. */
+const KAT = ["yabancı", "tanıdık", "dost", "sırdaş", "yoldaş"];
+/** Where the player stands with somebody, in a word; `n`: with whom, where that makes a difference. */
+export const bondWord = (v: number, n?: Npc): string => (n && EDEBIYAT.includes(n.id) && !n.gen && v > -8 ? KAT[Math.min(4, Math.max(0, Math.floor(v / 20)))] : plainWord(v));
+const plainWord = (v: number): string => (v >= 40 ? "dost" : v >= 20 ? "ahbap" : v >= 8 ? "tanıdık" : v > -8 ? "yeni tanıştınız" : v > -30 ? "aranız soğuk" : "küs");

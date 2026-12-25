@@ -76,6 +76,9 @@ import { SUPHE } from "../world/mend.ts";
 import { unOf } from "../sim/fame.ts";
 import { paperAct } from "../sim/paper.ts";
 import { secretSay } from "../sim/secret.ts";
+import { conkSay } from "../sim/conk.ts";
+import { edebMinute, edebOf, soyuldu, yerles } from "../sim/edebiyat.ts";
+import { EDEBIYAT } from "../world/people.ts";
 
 const by = (w: World, id: string): Npc => w.npcs.find((n) => n.id === id)!;
 const purse = (w: World): number => w.player.money + w.player.fin.bank;
@@ -1488,4 +1491,94 @@ test("what is owed: a record at the bank, a purse next door, a flat with one mor
   serviceAct(w, "muhtar", "vasiyet:yaz", 0);
   serviceAct(w, "muhtar", "vasiyet:ev:0", 0);
   assert.ok(shareOf(w, "satilsin", estateOf(w), false, 0).share > even * 1.4 && p.love.kids[1].rel < 80);
+});
+
+test("twelve out of books and a notebook: a fever, a purse, a night at the door, a mouth, a wall; a rent, a promise, a booklet, a boss, a file; a mind, and 97.7", () => {
+  const all = (w: World): void => {
+      edebOf(w).from = -60;
+      for (const id of EDEBIYAT) if (!w.npcs.some((n) => n.id === id)) yerles(w, id);
+      for (const n of w.npcs) Object.assign(n, { hidden: n.home, path: [], pi: 0, goal: null });
+    },
+    home = (w: World): void => {
+      const b = SPOTS[homeSpots(homeOfTier(w.player.home.tier)).bed];
+      Object.assign(w.player, { x: b.x, y: b.y, held: null, sleepUntil: 0 });
+    },
+    say = (w: World, id: string, way: string): string => {
+      w.player.career.at = { k: "dis", id: `cakis:${id}`, m: minuteOf(w), what: "cakis", step: 0, score: 1 };
+      const said = momentAct(w, way);
+      Object.assign(w.player, { held: null, sleepUntil: 0 });
+      return said;
+    };
+  // ---- a friend with a bag comes up when one has a fever, and it is over sooner
+  let w = calm(5, 63, hm(19)),
+    p = w.player;
+  all(w);
+  home(w);
+  edebOf(w).f.sus = 0;
+  by(w, "vedat").rel.player = 55;
+  p.body.flu = minuteOf(w) + 5 * DAY;
+  const ill = p.body.flu;
+  while (minuteOf(w) % 5) w.tick++;
+  edebMinute(w, minuteOf(w));
+  assert.ok(p.body.flu! < ill - 2 * DAY, "half as long");
+  // ---- whoever sees everything finds half of what has been carried off
+  by(w, "sahin").rel.player = 55;
+  const purse = p.money + p.fin.bank;
+  soyuldu(w, 400);
+  assert.equal(Math.round(p.money + p.fin.bank - purse), 200);
+  // ---- what one of them did is in other people's mouths in three days, and in somebody's memory for good
+  w = calm(7, 63);
+  p = w.player;
+  all(w);
+  w.player.career.at = { k: "dis", id: "edeb:sahin:iz", m: minuteOf(w), what: "edeb", step: 0, score: 1 };
+  const ways = momentView(w)!.ways;
+  momentAct(w, ways[0].id);
+  if (p.career.at) momentAct(w, momentView(w)!.ways[0].id);
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  assert.ok(w.talk.list.some((r) => r.k.startsWith("edeb:sahin")) && (by(w, "sahin").mem ?? []).length > 0);
+  // ---- an evening by the wireless rests one as an evening with somebody does
+  w = calm(5, 63, hm(23));
+  p = w.player;
+  all(w);
+  home(w);
+  p.stats.moral = 40;
+  delete p.done.restDay;
+  serviceAct(w, "radyo", "dinle", 0);
+  assert.ok(p.stats.moral > 43 && p.done.restDay === dayOf(minuteOf(w)));
+  // ---- two things at one hour: the first of the month, the seat beside somebody, what is in the diary
+  w = calm(5, 74, hm(19));
+  p = w.player;
+  const due = 74 * DAY + hm(20);
+  p.home = { ...p.home, kind: "kira", rent: 300, prop: null };
+  p.rent = { ...p.rent, due, owed: 0 };
+  geziOf(w).plan = { k: "sinema", id: "vapur", m: due + 30, who: "elif", st: "soz", adim: 0 };
+  assert.ok(agenda(w).some((q) => /vapur|Vapur|Köşk|sinema|film/i.test(q.title + q.note)));
+  say(w, "kira:sukran", "0");
+  assert.ok(!p.gezi!.plan && p.rent.due > due + 20 * DAY && (p.done.rent ?? 0) === 1, "paid, and nobody is waiting any more");
+  // ---- a shift, a boss and a temper; a file; a chord; a picture off the wall; a paper in the post
+  w = calm(5, 63);
+  p = w.player;
+  hire(w, postOf("lokanta"), 0, false);
+  const note = p.career.job!.note;
+  say(w, "ofke", "1");
+  assert.ok(p.career.job!.note < note);
+  const heat = p.law.heat;
+  say(w, "dursun:faceless", "1");
+  assert.ok(p.law.heat > heat + 8);
+  say(w, "tabure:ozan", "0");
+  assert.ok((p.hobi?.k.muzik?.xp ?? 0) > 0);
+  p.yol = { at: null, soz: null, pas: 0, vize: 0, bas: { k: "pasaport", m: 70 * DAY, ok: 1 }, gitti: {}, posta: [], f: {} };
+  say(w, "sira", "1");
+  assert.equal(p.yol.bas!.m, 71 * DAY);
+  // ---- fifteen sentences: twelve lira, a mind, somebody's good opinion, a day in which one has sat down
+  w = calm(5, 63);
+  p = w.player;
+  all(w);
+  by(w, "nurettin").rel.player = 20;
+  const cash = p.money + p.fin.bank;
+  conkSay(w, by(w, "nurettin"), "al");
+  assert.equal(Math.round(cash - p.money - p.fin.bank), 12);
+  const [xp, nur] = [p.rpg.axp.zihin, by(w, "nurettin").rel.player ?? 0];
+  say(w, "conk:icerde", "0");
+  assert.ok(p.rpg.axp.zihin !== xp && by(w, "nurettin").rel.player! > nur && p.done.conk === 1);
 });

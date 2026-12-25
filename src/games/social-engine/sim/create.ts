@@ -3,7 +3,7 @@ import { emptyCareer, emptyCrew, emptyElden, emptyFree, emptyLove, emptyRoutine,
 import { rnd, rint } from "../core/rng.ts";
 import { DAY, START_MIN, TPM, hm, nextMonthStart } from "../core/time.ts";
 import { CAT_NAPS } from "../world/map.ts";
-import { PEOPLE, CATS, ORIGINS } from "../world/people.ts";
+import { EDEBIYAT, PEOPLE, CATS, ORIGINS } from "../world/people.ts";
 import { DEFAULT_STATS } from "./stats.ts";
 import { createMarket } from "./market.ts";
 import { emptyFin } from "./finance.ts";
@@ -84,7 +84,8 @@ export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOO
     talk: emptyTalk(),
   };
   w.street = streetAtStart(w);
-  for (const d of PEOPLE) w.npcs.push(makeNpc(w, d));
+  // twelve of them come later, by the ferry (sim/edebiyat.ts)
+  for (const d of PEOPLE) if (!EDEBIYAT.includes(d.id)) w.npcs.push(makeNpc(w, d));
   if (allHere()) giveAims(w); // the street behind the title is nobody's life yet, and nobody in it is after anything
   CATS.forEach(([id, catName, coat], i) => {
     const [x, y] = CAT_NAPS[i];
