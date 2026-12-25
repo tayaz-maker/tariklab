@@ -19,7 +19,7 @@ import { icti } from "./saat.ts";
 import { lodos } from "./fate.ts";
 import { isRaining, visible } from "./npc.ts";
 import { pep } from "./player.ts";
-import { dansEt, kabinGrup, kabinYap, kapida } from "./pist.ts";
+import { dansEt, kabinGrup, kabinYap, kapida, karaokeGrup, karaokeYap } from "./pist.ts";
 import { train } from "./rpg.ts";
 import { bump, unwind } from "./stats.ts";
 import { STUFF, bodyLine, consume, has, hold } from "./vice.ts";
@@ -67,6 +67,7 @@ export function semtView(w: World, id: string): View {
     return out(paid ? [
       { title: "Pist", note: "Yarım saati geçince saatin de terler.", actions: [{ id: "dans", label: "Piste çık · otuz beş dakika", ...(p.energy < 14 ? { off: "ayakların istemiyor" } : {}) }, { id: "danszar", label: "Kalabalığın içinde salın", ...(p.energy < 14 ? { off: "ayakların istemiyor" } : {}) }] },
       ...kabinGrup(w),
+      ...karaokeGrup(w),
       { title: "Bar", actions: [{ id: "bira", label: `Bira · ${tl(UCRET.bira)}`, ...can(UCRET.bira) }, { id: "su", label: "Bir bardak su · barmen bedava verir" }, { id: "koltuk", label: "Köşede otur, bak" }] },
       { title: "Biri", note: "Buradaki herkes on sekizini geçmiş; Metin kapıda bakıyor.", actions: met ? [{ id: "gece", label: single(w) ? "Birlikte çıkın" : "Birlikte çıkın · evde biri bekliyor" }] : [{ id: "yaklas", label: "Birine yaklaş · Karizma", ...(p.done.sokDene === night(m) ? { off: "bu gecelik yeter" } : {}) }] },
     ] : [{ title: "Kapı", note: ageOf(w) >= 55 ? "Metin kimliğine baktı, sana baktı, \"abi hoş geldin\" dedi. Biraz fazla saygılıydı." : "Metin kimliğine bakıyor.", actions: [{ id: "gir", label: `Gir · ${tl(UCRET.kapi)}`, ...(p.body.alkol >= 75 ? { off: "\"Bu hâlde olmaz,\" dedi Metin" } : can(UCRET.kapi)) }] }], [["Cebinde", tl(p.money)], ["Hâlin", bodyLine(p, m) || "ayıksın"]]);
@@ -143,6 +144,7 @@ export function semtAct(w: World, id: string, action: string): string {
     if (verb === "dans") return dansEt(w, who === undefined ? null : Number(who));
     if (verb === "danszar") return dansEt(w, null);
     if (verb === "kabin") return kabinYap(w, who === undefined ? null : Number(who));
+    if (verb === "soyle") return karaokeYap(w, who ?? "");
     if (verb === "bira") {
       if (!pay(UCRET.bira)) return "Yetmiyor.";
       p.inv.bira = has(p, "bira") + 1;

@@ -177,24 +177,10 @@ export const SET: Record<"ilan" | "sabah" | "bekle" | "sahne" | "cumle" | "yayin
 };
 export const SET_SOZ = { para: "Kasaya adını söyledin: {tl}, zarfla. Zarfın üstünde \"montlu\" yazıyordu.", gazete: "{dizi} ekibi mahalleden ayrıldı. Geride üç kablo, bir replik kâğıdı ve kendini ekranda arayan kırk kişi kaldı.", tani: "Televizyonda sen miydin? Durdurdum, baktım, sendin. Annem de baktı; \"zayıf,\" dedi." };
 
-// ---- what the road sends by post -----------------------------------------------------------------------------------------------------------------------------------------------------------------
-/** What a camera on a pole and a camera at a light write, in the lira of 2017 (sources: docs/social-engine/BALANCE.md). */
-export const YOL_CEZA = { hiz: { ad: "Hız sınırını aşmak", tl: 206 }, cok: { ad: "Hız sınırını çok aşmak", tl: 427 }, isik: { ad: "Kırmızı ışıkta geçmek", tl: 206 }, muayene: { ad: "Muayenesiz araç", tl: 92 } };
-export const YOL = {
-  geldi: "Trafik: {tarih}, {yer}. {ne}. {tl}. On beş gün içinde ödersen dörtte biri silinir.",
-  odedi: "{tl} yatırdın. Makbuzda fotoğrafın da var; hızlı ama düşünceli çıkmışsın.",
-  gecikti: "{ne} cezasının on beş günü doldu; indirim gitti.",
-  muayene: "Araç muayenesi: {tl}. Fren, far, egzoz, bir de bakış. Geçti; camına iki yıllık bir pul yapıştırdılar.",
-  kaldi: "Muayene: kaldı. \"Bu araba bize bir şey anlatmaya çalışıyor,\" dedi görevli. Bakıma götür, bir ay içinde yine gel.",
-  kirala: "Anahtarı verdiler, bir de liste: her çizik işaretli. {t} saat {s} gelmeden getir; depozito {dep}.",
-  geri: "Listeyle arabayı yan yana koydular. {ne}",
-  tam: "Yeni çizik yok. Depozito tam: {tl}.", eksik: "Yeni bir çizik var, listede yoktu. Depozitodan {ek} gitti, {tl} döndü.", gec: "Gecikme bir gün sayıldı. {tl} döndü.",
-};
-
-// ---- a wheel that turns --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-export const KASELER = ["Kulpu içe bakan fincan", "Hafif sola yatan vazo", "Balık tabağı (balıksız)", "Üç ayaklı kâse, dördüncüsü düştü", "Kapağı büyük şekerlik", "Kendi hâlinde bir çanak"];
-/** On the last evening everybody sings; which one is up to them. */
+// ---- a Thursday at the club ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/** On Thursdays whoever wants the microphone may have it, once; what one sings is up to oneself. */
 export const KARAOKE = {
-  ad: "Karaoke gecesi", parca: [["damar", "Damardan bir şey", "Salon sustu, sonra hep birlikte yandı. Son nakaratta garson da vardı."], ["oynak", "Oynak bir şey", "Masalar kenara çekildi, sen çekmedin. Üçüncü nakaratta herkes ayakta."], ["mars", "Herkesin bildiği", "Sen başladın, salon bitirdi. Senin sesin arada bir yerdeydi, iyi yerdeydi."]] as [string, string, string][],
+  ad: "Karaoke perşembesi", not: "DJ bir saatliğine gidip tost yiyor; mikrofon kimin elindeyse onun. Şarkı defterinde sayfa eksik: iyi parçalar zaten hep eksik sayfada.",
+  parca: [["damar", "Damardan bir şey", "Salon sustu, sonra hep birlikte yandı. Son nakaratta garson da vardı."], ["oynak", "Oynak bir şey", "Masalar kenara çekildi, sen çekmedin. Üçüncü nakaratta herkes ayakta."], ["mars", "Herkesin bildiği", "Sen başladın, salon bitirdi. Senin sesin arada bir yerdeydi, iyi yerdeydi."]] as [string, string, string][],
   kotu: "Ses çatladı, sonra ikiye bölündü; iki sesli söyledin. Alkışladılar: cesarete, bir de bitmesine.",
 };

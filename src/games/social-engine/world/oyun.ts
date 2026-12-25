@@ -28,6 +28,25 @@ export const BILARDOCU: { id: string; ad: string; zor: number; bahis: number; so
 ];
 export const BILARDO_SON = "Sekiz kişi, sekiz masa. Şeref düz ıstakanın üstüne adını kazıdı. Istaka artık biraz eğri.";
 
+// ---- a table of concrete in the yard behind it --------------------------------------------------------------------------------------------------------------------------
+export const TENIS = {
+  ad: "Avludaki masa",
+  not: "Arka kapı bir avluya çıkıyor: beton bir masa, sacdan bir ağ, üstünde çınar yaprakları. Raketler Şeref'te; kaybeden öder.",
+  para: 4,
+  calis: ["Duvara karşı oynadın. Duvar hiç kaçırmadı; saygı duydun.", "Yarım saat servis attın. Toplar avlunun köşesinde toplandı; toplantı yapıyorlar.", "Yirmi kere sektirdin; saymayı on sekizde bıraktın, sektirmeyi yirmi ikide."],
+  bitti: "Kolun raketten önce yoruldu.",
+};
+/** In the order in which they come down into the yard. */
+export const TENISCI: { id: string; ad: string; zor: number; soz: string; oldu: string; olmadi: string }[] = [
+  { id: "elif", ad: "Elif", zor: 0, soz: "Raketi ters tuttu, çevirdi, yine ters tuttu. \"Böyle rahatım,\" dedi.", oldu: "\"Demek öbür türlüymüş,\" dedi. Raketi düzeltti, gitti.", olmadi: "Aldığı her sayıdan sonra özür diledi. Beş özür." },
+  { id: "okan", ad: "Okan Bey", zor: 1, soz: "Kravatını omzundan arkaya attı. Kravat her vuruşta geri geldi.", oldu: "Hesabı bir daha yaptı. Beş, yine beş.", olmadi: "Kravat iki sayı aldı. Öbür üçünü kendi." },
+  { id: "derya", ad: "Memur Derya", zor: 2, soz: "Topu ışığa tuttu, uzun baktı. \"Kimlik?\" dedi topa.", oldu: "\"Bu seferlik yazmıyorum,\" dedi.", olmadi: "Hep köşeye attı. \"Kaçacak yer bırakmam,\" dedi. Meslek." },
+  { id: "gulay", ad: "Gülay", zor: 3, soz: "Masanın başına geçti, elini kaldırdı: \"Önce inenler.\" Top bekledi.", oldu: "\"Kaçırdım,\" dedi. On beş yıldır başkalarından duyduğu kelime.", olmadi: "Her topu dakikasında karşıladı. Bir tekine geç kalmadı; sen kaldın." },
+  { id: "meltem", ad: "Meltem Hoca", zor: 4, soz: "Kollarını sıvadı. \"Ezber yok,\" dedi.", oldu: "Durdu, baktı, başını salladı. \"Otur,\" dedi. \"Yıldızlı.\"", olmadi: "Her hatanda bekledi. Kendin bulana kadar. Buldun; beş kere." },
+  { id: "muzeyyen", ad: "Müzeyyen Teyze", zor: 5, soz: "Raketi istemedi. Terliğinin tekini çıkardı, elinde şöyle bir tarttı.", oldu: "Terliğini giydi. \"Kırk beş yıldır kimse,\" dedi, gerisini getirmedi. Bir kedi getirdi.", olmadi: "Terlik konuştu, sen dinledin. Beş kısa cümle." },
+];
+export const TENIS_SON = "Altı kişi, beş raket, bir terlik. Şeref sac ağın üstüne adını kazıdı; terliğin yanına.";
+
 // ---- two machines ------------------------------------------------------------------------------------------------------------------------------------------------------
 export const MAKINELER: { id: "vapur" | "tirtil"; ad: string; not: string; birim: string; cam: [string, number][] }[] = [
   { id: "vapur", ad: "Son Vapur", birim: "yolcu", not: "Kolun sol yanı sıkışık; soldan gelen tankerler bunu biliyor.", cam: [["ŞRF", 54], ["ŞRF", 46], ["KMY", 37], ["ŞRF", 28], ["AAA", 15]] },

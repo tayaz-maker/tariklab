@@ -28,6 +28,8 @@ import { giveUp, pursue } from "./chase.ts";
 import { seized } from "./shade.ts";
 import { an, omurOf, sor } from "./fate.ts";
 import { allHere } from "../core/late.ts";
+import { TRAFIK_ACT, cezaVar, kiraBitti, trafikAct, trafikGrup, trafikMinute } from "./trafik.ts";
+import { KUTU } from "../world/trafik.ts";
 
 export type Kind = {
   label: string;
@@ -43,7 +45,7 @@ export type Kind = {
 export const KINDS: Record<string, Kind> = {
   scooter: { label: "50'lik scooter", price: 3200, top: 6.6, acc: 4.8, turn: 5.6, r: 0.24, tank: 26, range: 1100, two: true, tax: 45, hire: 40, soft: 1.6 },
   motor: { label: "125'lik motor", price: 7400, top: 8.6, acc: 7.2, turn: 4.8, r: 0.26, tank: 52, range: 1700, two: true, tax: 70, hire: 75, soft: 1.8 },
-  araba: { label: "Eski hatchback", price: 16500, top: 8.4, acc: 4.2, turn: 3.3, r: 0.5, tank: 190, range: 2600, two: false, tax: 150, hire: 0, soft: 0.5 },
+  araba: { label: "Eski hatchback", price: 16500, top: 8.4, acc: 4.2, turn: 3.3, r: 0.5, tank: 190, range: 2600, two: false, tax: 150, hire: 110, soft: 0.5 },
   panelvan: { label: "Panelvan", price: 26500, top: 7.2, acc: 3.2, turn: 2.8, r: 0.5, tank: 240, range: 2500, two: false, tax: 190, hire: 0, soft: 0.4 },
 };
 /** What can be done to a machine (world/garage.ts has the words): how much faster, quicker off the mark and quicker round a corner it gets, how
@@ -74,7 +76,7 @@ export const TOW = 180;
 export const WINCH = 60;
 export const LOCK = 90;
 /** What a fault costs at the roadside. The game's own tariff, in the spirit of the day's. */
-export const FINES = { ehliyet: 1200, alkol: 900, sigorta: 110, hiz: 200 };
+export const FINES = { ehliyet: 1200, alkol: 900, sigorta: 110, hiz: 200, muayene: 95 };
 /** Faster than this along the shops is a fine. */
 const SPEEDING = 7;
 /** Cells a second lost each second: standing on the brake, and with the hand off everything. */
@@ -436,6 +438,7 @@ export function faults(w: World, c: Wheels): string[] {
   if (p.body.alkol >= 25) out.push("alkol");
   if (!holdsLicence(p)) out.push("ehliyet");
   if (c.how === "own" && c.tax < m) out.push("sigorta");
+  if (c.how === "own" && !KINDS[c.k].two && (c.mua ?? 1e12) < m) out.push("muayene");
   if ((p.phone.f.fast ?? 0) > SPEEDING) out.push("hiz");
   return out;
 }
@@ -477,7 +480,7 @@ function settle(w: World, c: Wheels, mild: boolean): string {
   let sum = 0,
     tow = false;
   for (const k of list) {
-    if (mild && (k === "hiz" || k === "sigorta")) continue;
+    if (mild && (k === "hiz" || k === "sigorta" || k === "muayene")) continue;
     if (k === "ehliyet") {
       sum += FINES.ehliyet * (mild ? 0.5 : 1);
       tow = !mild;
@@ -490,6 +493,9 @@ function settle(w: World, c: Wheels, mild: boolean): string {
     } else if (k === "sigorta") {
       sum += FINES.sigorta;
       parts.push("sigortasız trafiğe çıkmak");
+    } else if (k === "muayene") {
+      sum += FINES.muayene;
+      parts.push("muayenesi geçmiş araç");
     } else {
       sum += FINES.hiz;
       parts.push("çarşı içinde hız");
@@ -653,8 +659,13 @@ export function wheelsMinute(w: World, m: number): void {
   }
   stopCheck(w, m);
   licenceMinute(w, m);
+  if (allHere()) trafikMinute(w, m);
   for (const c of [...p.cars]) {
     if (c.how === "rent" && c.until && m >= c.until) {
+      if (c.k === "araba") {
+        if (allHere()) kiraBitti(w, c, true);
+        continue;
+      }
       if (p.on === c.id) {
         // still on it when the day is up: another day is charged, or he comes and takes it
         if (p.money >= KINDS[c.k].hire) {
@@ -802,13 +813,14 @@ export function roadView(w: World, svc: string): View {
     { title: "Satılık", note: `Ruhsat devri fiyatın içinde. Sigortası ayrı: scooter ${tl(KINDS.scooter.tax)}, motor ${tl(KINDS.motor.tax)}, araba ${tl(KINDS.araba.tax)}, panelvan ${tl(KINDS.panelvan.tax)} aylık.`, actions: Object.keys(KINDS).map((k) => ({ id: `al:${k}`, label: `${KINDS[k].label} · ${tl(KINDS[k].price)}`, off: p.cars.filter((q) => q.how === "own").length >= 3 ? "üç aracın var; yer kalmadı" : undefined })) },
   ];
   if (c && c.how === "own") groups.push({ title: "Atölye", note: "Usta motoru dinledi, dişini emdi. Bu iyi değil.", lines: facts(w, c), actions: [{ id: "tamir", label: `Tamir ettir · ${tl(repairPrice(c))}`, off: c.cond > 96 ? "bir şeyi yok" : undefined }, { id: "kilit", label: `Sağlam kilit tak · ${tl(LOCK)}`, off: c.lock ? "takılı" : undefined }, { id: "ver", label: `Galeriye sat · ${tl(Math.round(worthOf(c) * 0.8))}` }] });
+  if (allHere()) groups.push(...trafikGrup(w, c));
   return { title: "Yokuş Oto Galeri", sub: "Yokuş Han'ın altı. Sahibi Tahsin: \"Doktordan, az kullanılmış.\" 09:00–20:00.", lines: [purse, ["Bankada", tl(p.fin.bank)], ["Ehliyet", ["yok", "kurstasın", "sınav bekliyor", "var"][p.licence.st]]], closed: lotOpen(m) ? undefined : "Kapalı", groups: lotOpen(m) ? groups : [] };
 }
 /** Asked about his scooter at the station, he has nothing to hire out for a while (sim/chase.ts). */
 const shunned = (p: Player, m: number): boolean => (p.phone.f.rasim ?? 0) > m;
 const payAny = (p: Player, v: number): boolean => spend(p, v, "araç", "cash") !== null;
 /** Where a vehicle handed over at a counter is left: by the kerb, wherever it fits. */
-function park(k: string, x: number, y: number): [number, number] {
+export function park(k: string, x: number, y: number): [number, number] {
   for (let r = 0; r < 7; r += 0.5) for (const [ox, oy] of [[r, 0], [-r, 0], [r, 1], [-r, 1], [r, 2.4], [-r, 2.4]]) if (fits(k, x + ox, y + oy) && !onRails(k, y + oy)) return [x + ox, y + oy];
   return [x, y];
 }
@@ -863,6 +875,7 @@ export function roadAct(w: World, svc: string, id: string): string {
     if (!q.two) say(w, m, `${p.name} araba almış; kapının önünde herkes lastiğine bir tekme attı.`);
     return `Hayırlı olsun: ${q.label}. Bir aylık sigortası üstünde. Depoda "seni eve götürür" kadar benzin var.`;
   }
+  if (allHere() && TRAFIK_ACT.includes(verb)) return trafikAct(w, verb, c);
   if (!c || c.how !== "own") return "Kendi aracını buraya getir.";
   if (verb === "tamir") {
     const v = repairPrice(c);
@@ -876,6 +889,7 @@ export function roadAct(w: World, svc: string, id: string): string {
     return "Kilit bir çocuk bileği kadar. Çalacak olan başkasınınkine bakar.";
   }
   if (verb === "ver") {
+    if (allHere() && cezaVar(w, c)) return KUTU.noter;
     const v = Math.round(worthOf(c) * 0.8);
     if (p.on === c.id) dismount(w, true);
     p.cars = p.cars.filter((q) => q !== c);
@@ -899,6 +913,7 @@ export function insure(w: World, id: number): string {
 export function advertise(w: World, id: number, much: number): string {
   const c = w.player.cars.find((q) => q.id === id);
   if (!c || c.how !== "own") return "Bunun ilanını vermesen iyi olur.";
+  if (much && allHere() && cezaVar(w, c)) return KUTU.noter;
   if (!much) {
     delete c.sale;
     return "İlan kaldırıldı.";

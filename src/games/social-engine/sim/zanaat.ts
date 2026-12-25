@@ -6,7 +6,7 @@ import type { Career, ConvoOpt, Npc, World, Zanaat } from "../core/types.ts";
 import { DAY, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
-import { sunset } from "../core/season.ts";
+import { seasonOf, sunset } from "../core/season.ts";
 import { SERVICES, areaName } from "../world/map.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Sahne } from "../world/oyun.ts";
@@ -14,9 +14,8 @@ import {
   DERGI, DIZI, FOTO, IMZA, KARELER, KISLIK, KISLIKLAR, KITAP, KUS, KUSLAR, ORGU, ORGULER, SATRANC, SERGI, SERGI_SOZ, SET, SET_SOZ, TON_AD, YAZI, YAZI_ADI, YAZI_BAS, YAZI_OLDU, YAZI_SOR, type Kislik, type Orgu, type Ton,
 } from "../world/zanaat.ts";
 import { HOBILER, type HobiId } from "../world/hobi.ts";
-import { TAHTALAR } from "../world/tahta.ts";
+import { TAHTALAR, hamleAdi } from "../world/tahta.ts";
 import { waterOn } from "./bills.ts";
-import type { View } from "./career.ts";
 import { duy, halOf } from "./duygu.ts";
 import { fromPurse } from "./estate.ts";
 import { evOf, mutfakOf } from "./ev.ts";
@@ -24,14 +23,13 @@ import type { Group, View as Sheet } from "./finance.ts";
 import { rumour } from "./gossip.ts";
 import { EVDE, aletVar, calisWhy, ilerle, kac, tuvale, yolu, type Kapi } from "./hobi.ts";
 import { huyVar } from "./heves.ts";
-import { FURN, atHome } from "./house.ts";
+import { FURN, atHome, order } from "./house.ts";
 import { isRaining, visible } from "./npc.ts";
 import { hasNumber, text } from "./phone.ts";
 import { train } from "./rpg.ts";
 import { bump } from "./stats.ts";
 import { clamp, leave, who } from "./told.ts";
 import { hold } from "./vice.ts";
-import { seasonOf } from "../core/season.ts";
 
 type At = NonNullable<Career["at"]>;
 export const emptyZanaat = (): Zanaat => ({ yaz: [], oyku: [], sis: null, orulen: [], kare: {}, kus: {}, kavanoz: [], mat: 0, set: null, sira: [], f: {} });
@@ -261,7 +259,7 @@ export function kareNow(w: World): string[] {
     up = sunrise(day),
     p = w.player,
     wet = isRaining(w, m),
-    [, , , snow] = seasonOf(day);
+    [, , , snow] = seasonOf(mo, dateOf(m).d);
   const is: Record<string, boolean> = {
     sabah: tod >= up - 15 && tod < up + 75 && (svcNear(w, "sikkale", 6) || svcNear(w, "kangele", 6)),
     sis: kiyida(w) && tod >= hm(6) && tod < hm(10, 30) && w.weather.kind === "cloudy" && m >= w.weather.from && m < w.weather.to && (mo >= 10 || mo <= 4),
@@ -288,8 +286,8 @@ export function cekWhy(w: World): string {
 }
 /** Three frames of film and paper. */
 export const FILM_TL = 1.5;
-/** `el`: how well it was caught (sim/el6.ts), or null; `gor`: what was before one's eyes, for the album. */
-export function cek(w: World, el: number | null, gor?: ArrayLike<number>): string {
+/** `el`: how well it was caught (sim/el6.ts), or null. */
+export function cek(w: World, el: number | null): string {
   if (cekWhy(w)) return "Olmaz.";
   const p = w.player,
     z = zanOf(w),
@@ -310,7 +308,7 @@ export function cek(w: World, el: number | null, gor?: ArrayLike<number>): strin
   const had = z.kare[k.id];
   if (had && had.q >= q) p.house.laf = `${FOTO.ayni.replace("{ad}", k.ad)}${up}`;
   else {
-    z.kare[k.id] = { q, m, ...(gor ? { d: tuvale(gor, 5, m) } : had?.d ? { d: had.d } : {}) };
+    z.kare[k.id] = { q, m, ...(had?.d ? { d: had.d } : {}) };
     p.house.laf = `${had ? FOTO.daha.replace("{ad}", k.ad) : `${FOTO.oldu.replace("{ad}", k.ad)} ${k.t}`}${up}`;
     if (!had) duy(w, "eserin", `“${k.ad}”`, 0.8);
   }
@@ -319,6 +317,14 @@ export function cek(w: World, el: number | null, gor?: ArrayLike<number>): strin
     sirala(w, "sergi:0", 40);
   }
   return "Deklanşör…";
+}
+
+/** What a photograph is of: the place where one stood, thirty-six dots by twenty-four, for the one that has just been taken (the page looks, ui/app.ts). */
+export const KADRAJ = { en: 36, boy: 24, nokta: 6 };
+export function albume(w: World, gor: ArrayLike<number>): void {
+  const z = zanOf(w),
+    q = Object.values(z.kare).find((k) => k.m === z.f.cekti);
+  if (q) q.d = tuvale(gor, 5, q.m, KADRAJ);
 }
 
 // ---- twelve birds --------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -488,7 +494,7 @@ function sahneOf(w: World, at: At): Sahne | undefined {
   if (k === "set") return SET[a as (typeof SETLER)[number]];
   if (k !== "mat") return undefined;
   const t = TAHTALAR[Number(a)];
-  return t ? { id: `mat${a}`, t: `${Number(a) ? "" : `${SATRANC.otur} `}${t.t}`, ways: matSira(w, Number(a)).map((i) => [t.hamle[i], null, "", i ? "z2 !bilmedi" : "m4 z6 l3 !bildi"]) } as unknown as Sahne : undefined;
+  return t ? { id: `mat${a}`, t: `${Number(a) ? "" : `${SATRANC.otur} `}${t.t}`, ways: matSira(w, Number(a)).map((i) => [hamleAdi(t, i), null, "", i ? "z2 !bilmedi" : "m4 z6 l3 !bildi"]) } as unknown as Sahne : undefined;
 }
 export function zanTale(w: World, at: At): Tale | undefined {
   const s = sahneOf(w, at);
@@ -739,26 +745,25 @@ export function zanaatSheet(w: World): Sheet {
     sub: "Kâğıt, yün, film, kuş. Hepsi sabır ister, hiçbiri acele etmez.",
     lines: [...RAF.filter((id) => aletVar(p, id) || h?.k[id]).map((id): [string, string] => [HOBILER[id].ad, `${HOBILER[id].basamak[kac(p, id)]}${kac(p, id) < 5 && h?.k[id] ? ` · ${pct(yolu(p, id))}` : ""}`]), ...(kus ? [["Kuş defteri", `${kus}/${KUSLAR.length}`] as [string, string]] : [])],
     groups: [
-      ...(!have("daktilo") ? [al("daktilo", "Yazı", FURN.daktilo.not)] : [{
-        title: z.yaz.length ? `Öykün · ${z.yaz.length}/${YAZI.length} cümle` : "Yazı", note: z.yaz.length ? `“${oku({ c: z.yaz })}”` : YAZI_BAS[0],
-        actions: adaylar(w).map((i) => ({ id: `cum:${i}`, label: `“${YAZI[z.yaz.length][i][1]}”`, ...(yaz ? { off: yaz } : {}) })),
-      }] as Group[]),
-      ...(have("daktilo") && !yaz ? [{ title: YAZI_SOR[z.yaz.length], note: z.yaz.length ? YAZI_BAS[z.yaz.length] : "Bir akşam, bir cümle. Beşi bir öykü eder.", actions: [] }] : []),
+      ...(!have("daktilo") ? [al("daktilo", "Yazı", FURN.daktilo.not)] : [
+        { title: z.yaz.length ? `Öykün · ${z.yaz.length}/${YAZI.length} cümle` : "Yazı", note: z.yaz.length ? `“${oku({ c: z.yaz })}”` : "Bir akşam, bir cümle. Beşi bir öykü eder.", actions: [] },
+        { title: YAZI_SOR[z.yaz.length], note: YAZI_BAS[z.yaz.length], actions: adaylar(w).map((i) => ({ id: `cum:${i}`, label: `“${YAZI[z.yaz.length][i][1]}”`, ...(yaz ? { off: yaz } : {}) })) },
+      ] as Group[]),
       ...(z.oyku.length ? [{ title: "Öykülerin", note: open !== undefined && z.oyku[open] ? `“${z.oyku[open].ad}”: ${oku(z.oyku[open])}` : "Dokun, oku.", actions: z.oyku.flatMap((o, i) => [
         { id: `ac:${i}`, label: `“${o.ad}” · ${TON_AD[o.ton]}${o.st === "kabul" ? " · yayımlandı" : o.st === "zarf" ? " · dergide" : o.st === "ret" ? " · geri geldi" : ""}` },
         ...(o.st ? [] : [{ id: `yolla:${i}`, label: `${DERGI.ad}'ne yolla · ${tl(4)}` }]),
       ]) }] : []),
       ...kitapGrup(w),
       ...(!have("orgu") ? [al("orgu", "Örgü", FURN.orgu.not)] : z.sis
-        ? [{ title: `Şişte: ${orgu(z.sis.id).ad.toLocaleLowerCase("tr")}`, note: `${z.sis.n}/${orgu(z.sis.id).saat} saat. ${orgu(z.sis.id).not}`, actions: [{ id: "elle:orgu", label: "Ör · 55 dk", ...(ord ? { off: ord } : {}) }, { id: "sok", label: "Sök, yünü kurtar" }] }]
+        ? [{ title: `Şişte: ${orgu(z.sis.id).ad.toLocaleLowerCase("tr")}`, pic: "sis", note: `${z.sis.n}/${orgu(z.sis.id).saat} saat. ${orgu(z.sis.id).not}`, actions: [{ id: "elle:orgu", label: "Ör · 55 dk", ...(ord ? { off: ord } : {}) }, { id: "sok", label: "Sök, yünü kurtar" }] }]
         : [{ title: "Örgü", note: "Bir şey seç, yünü pazardan gelir.", actions: ORGULER.map((o) => ({ id: `sis:${o.id}`, label: `${o.ad} · ${tl(o.yun)} yün · ${o.saat} saat`, not: o.not, ...(ord ? { off: ord } : {}) })) }]),
       ...(z.orulen.length ? [{ title: "Bitenler", note: "Vermek için birinin yanına git.", actions: z.orulen.flatMap((o, i) => [...(o.id === "corap" || GIYILIR[o.id] ? [{ id: `giy:${i}`, label: `${orgu(o.id).ad} · giy`, ...(atHome(w) ? {} : { off: EVDE }) }] : []), { id: `orsat:${i}`, label: `${orgu(o.id).ad} · sat, ${tl(orguDeger(o))}` }]) }] : []),
       ...(!have("foto") ? [al("foto", "Fotoğraf", FURN.foto.not)] : [{
-        title: `On iki kare · ${say}/${KARELER.length}`, note: KARELER.filter((k) => !z.kare[k.id]).slice(0, 3).map((k) => k.ipucu).join(" "),
+        title: `On iki kare · ${say}/${KARELER.length}`, pic: "kare", note: KARELER.filter((k) => !z.kare[k.id]).slice(0, 3).map((k) => k.ipucu).join(" "),
         actions: [{ id: "elle:foto", label: `Buranın karesini çek · ${tl(FILM_TL)}`, not: `${areaName(p.x, p.y)}${kareNow(w).some((k) => !z.kare[k]) ? ". Işık bir şey söylüyor." : ""}`, ...((q) => (q ? { off: q } : {}))(cekWhy(w)) }],
       }]),
       ...(!have("durbun") ? [al("durbun", "Kuşlar", FURN.durbun.not)] : [{
-        title: `On iki kuş · ${kus}/${KUSLAR.length}`, note: KUSLAR.filter((k) => !z.kus[k.id]).slice(0, 3).map((k) => k.ipucu).join(" ") || "Defter dolu. Yine de bak.",
+        title: `On iki kuş · ${kus}/${KUSLAR.length}`, pic: "kus", note: KUSLAR.filter((k) => !z.kus[k.id]).slice(0, 3).map((k) => k.ipucu).join(" ") || "Defter dolu. Yine de bak.",
         actions: [{ id: "bak", label: "Dürbünle bak, dinle · 20 dk", ...((q) => (q ? { off: q } : {}))(bakWhy(w)) }],
       }]),
     ],
@@ -767,6 +772,7 @@ export function zanaatSheet(w: World): Sheet {
 export function zanaatPress(w: World, id: string): string {
   const z = zanOf(w),
     [k, a = "", b = ""] = id.split(":");
+  if (k === "getir") return FURN[a] ? order(w, a) : "";
   if (k === "cum") return adaylar(w).includes(Number(a)) ? cumleYaz(w, Number(a)) : "";
   if (k === "ac") {
     if (z.f.acik === Number(a)) delete z.f.acik;
@@ -803,4 +809,3 @@ export function zanLines(w: World): [string, string][] {
     ...(p.done.figuran ? [["Figüranlık", `${p.done.figuran} dizi, iki saniye`] as [string, string]] : []),
   ];
 }
-export type ZanView = View;

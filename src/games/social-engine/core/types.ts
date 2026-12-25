@@ -287,6 +287,8 @@ export type Wheels = {
   from?: string;
   /** Insured until this minute; a good lock; up for sale since, at this price. */
   tax: number;
+  /** Looked at once in two years; good until this minute (sim/trafik.ts). */
+  mua?: number;
   lock?: boolean;
   sale?: { ask: number; since: number };
   /** Taken away by the tow truck. */
@@ -588,6 +590,7 @@ export type Player = {
   /** What is on the wrist, and what it has counted (sim/saat.ts). */
   saat?: Saat;
   bills?: Bills;
+  trafik?: Trafik;
   cal?: Cal;
   /** Whoever else is at home, on a chair of one's own, on the shelf (sim/quarter.ts). */
   mah?: Quarter;
@@ -715,6 +718,8 @@ export type Gezi = {
 export type Dis = {
   bil: string[];
   pota: string[];
+  /** ... and over the net in the yard (since D9g). */
+  masa?: string[];
   yaris: number;
   rekor: Record<string, number>;
   kupa: { id: string; m: number; yer: 1 | 2 }[];
@@ -979,6 +984,12 @@ export interface Zanaat {
   sira: { id: string; until: number; own?: 1 }[];
   f: Record<string, number>;
 }
+/** What a camera on a pole has written (sim/trafik.ts): for what, where, with which vehicle, when; until when it is cheaper, once the letter has come. */
+export type Trafik = {
+  ceza: { id: number; ne: "hiz" | "cok"; yer: number; c: number; arac: string; kira: 0 | 1; m: number; tl: number; son?: number; gec?: 1; yok?: 1 }[];
+  n: number;
+  f: Record<string, number>;
+};
 /** Paid for month by month (sim/bills.ts): what the meters show since they were last read, what lies unpaid, what has been cut off and since
  *  when, whether the bank sees to it, the line into the house and the end of the promise given for it, and the memberships: since when, when
  *  they are paid next, how often each was used this month and for how many months it was not. */

@@ -14,6 +14,7 @@ import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hangUp, open, planOn
 import { groupChat } from "../sim/group.ts";
 import { bondWord } from "../sim/memory.ts";
 import { advertise, callTow, enrol, insure, KINDS, LICENCE, nameOf, WINCH, worthOf } from "../sim/wheels.ts";
+import { cezaOde, cezaSatir } from "../sim/trafik.ts";
 import { faceLook, portrait } from "../render/folk.ts";
 import { Pix, hex, blend, type Ink } from "../render/pix.ts";
 import { icon, iconUrl } from "./icons.ts";
@@ -204,6 +205,7 @@ function garage(w: World): string {
     ${p.cars.filter((c) => !c.dk).map((c) => `<div class="ph-job">${carPic(c.k, c.col)}<b>${esc(nameOf(c))}</b><small>${c.usta ? `Tulumba Kaporta'da · ${dateText(c.usta.until, false)} ${clockText(c.usta.until)} gibi hazır` : c.garaj ? "garajında" : c.rehin ? "Emanetçi Münir'de" : c.towed ? "yediemin otoparkında: karakola git" : `${esc(areaName(c.x, c.y))} · depo %${Math.round(c.fuel * 100)} · durumu ${Math.round(c.cond)}`}<br>${c.how === "rent" ? `kiralık · ${dateText(c.until!, false)} ${clockText(c.until!)}` : c.how === "stolen" ? "ruhsatı… uzun hikâye" : `sigorta ${c.tax > m ? dateText(c.tax, false) : "yok"}${c.lock ? " · kilitli" : ""}${c.sale ? ` · ilanda ${tl(c.sale.ask)}` : ""}`}</small>
       <div class="ph-two">${c.usta ? act("yol:67.5:5.5", "Kaportacıya git", "", "go") : c.garaj ? act("yol:84.5:5.5", "Garaja git", "", "go") : c.rehin ? act("yol:17.5:9.5", "Pasaja git", "", "go") : c.towed ? act("yol:55.5:19.5", "Karakola git", "", "go") : p.on === c.id ? "" : act(`yol:${c.x.toFixed(1)}:${c.y.toFixed(1)}`, "Yanına git", "", "go")}${c.how === "own" ? act(`sigorta:${c.id}`, `Sigorta · ${tl(KINDS[c.k].tax)}`) : ""}${!c.towed && c.how !== "stolen" && (c.fuel <= 0.02 || c.cond <= 8) ? act(`cekici:${c.id}`, `Çekici · ${tl(WINCH)}`) : ""}</div>
       ${c.how === "own" && !c.towed ? (c.sale ? act(`ilan:${c.id}:0`, "İlanı kaldır") : `<div class="ph-two three">${act(`ilan:${c.id}:0.85`, `Hızlı sat ${tl(Math.round((worthOf(c) * 0.85) / 50) * 50)}`)}${act(`ilan:${c.id}:1`, `Ederi ${tl(worthOf(c))}`)}${act(`ilan:${c.id}:1.2`, `Nazlan ${tl(Math.round((worthOf(c) * 1.2) / 50) * 50)}`)}</div>`) : ""}</div>`).join("")}
+    ${((l) => (l.length ? `<h4>Trafik cezaları</h4>${l.map((q) => `<div class="ph-job"><b>${esc(q.t)}</b><small>${esc(q.alt)}</small>${act(`cezaode:${q.id}`, `Öde · ${q.tl}`)}</div>`).join("")}` : ""))(cezaSatir(w))}
     ${p.cars.some((c) => !c.dk) ? "" : `<p class="ph-none">Aracın yok. Rıhtımda günlük scooter kiralanır, Yokuş Han'ın altındaki galeride satılık var.</p>`}
     <div class="ph-two">${act("yol:34.9:25.4", "Kiralık scooter", "", "go")}${act("yol:117.5:9.6", "Oto galeri", "", "go")}${act("yol:66.7:9.6", "Benzinci")}${act("yol:67.5:5.5", "Kaportacı")}${act("yol:84.5:5.5", "Garajlar")}</div>
     <h4>Ehliyet</h4>${st === 3 ? `<p class="ph-none">Cebinde. Fotoğrafta gözün kapalı.</p>` : act("kurs", `Sürücü kursuna yazıl · ${tl(LICENCE.course)}`, st ? (st === 1 ? "kurs sürüyor" : "sınavını bekliyor") : "")}</div>`;
@@ -375,6 +377,7 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
   else if (verb === "ode") tel.said = repay(w, a);
   else if (verb === "kurs") tel.said = enrol(w);
   else if (verb === "sigorta") tel.said = insure(w, Number(a));
+  else if (verb === "cezaode") tel.said = cezaOde(w, Number(a));
   else if (verb === "cekici") tel.said = callTow(w, Number(a));
   else if (verb === "esya") tel.said = order(w, a);
   else if (verb === "esyasat") tel.said = sellThing(w, a, Number(b));

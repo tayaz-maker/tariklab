@@ -164,9 +164,8 @@ export const BOYALAR = ["#f7f0dc", "#1c1650", "#e05a6a", "#ffd23f", "#4fae6a", "
 const RENK = [4, 6, 9, 14, 20, 24];
 const rgb = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 /** What is seen (three numbers a dot, row by row) as this hand puts it down: one letter a dot. */
-export function tuvale(gor: ArrayLike<number>, lv: number, seed: number): string {
-  const { en, boy } = TUVAL,
-    pal = BOYALAR.slice(0, RENK[clamp(lv, 0, 5)]).map(rgb),
+export function tuvale(gor: ArrayLike<number>, lv: number, seed: number, { en, boy }: { en: number; boy: number } = TUVAL): string {
+  const pal = BOYALAR.slice(0, RENK[clamp(lv, 0, 5)]).map(rgb),
     shake = [0.5, 0.32, 0.18, 0.09, 0.03, 0][clamp(lv, 0, 5)];
   let out = "";
   for (let y = 0; y < boy; y++) for (let x = 0; x < en; x++) {

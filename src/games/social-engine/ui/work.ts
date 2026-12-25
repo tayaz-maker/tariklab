@@ -19,6 +19,7 @@ import { mahPic } from "./quarter.ts";
 import { halPic } from "./hal.ts";
 import { aksPic } from "./aksam.ts";
 import { disPic } from "./dis.ts";
+import { tahtaOf } from "./zanaat.ts";
 
 /** A portrait of somebody who may never be seen in the street. */
 const faces = new Map<string, string>();
@@ -42,7 +43,7 @@ export function workPage(w: World, line: (label: string) => string, rich: (t: st
   if (!v || desk.over) return `<div class="sheet card an"><p class="eyebrow">${esc(desk.title)}</p>${pic()}<p class="an-son" role="status">${rich(desk.said)}</p><div class="menu"><button class="primary" data-w="kapat">Devam</button></div></div>`;
   desk.title = v.title;
   const bars = v.bars ? `<div class="an-cubuk">${v.bars.map(([name, part, tone]) => `<span class="${tone ?? ""}"><b>${esc(name)}</b><i class="gauge"><u style="transform:scaleX(${Math.max(0.02, part).toFixed(2)})"></u></i></span>`).join("")}</div>` : "";
-  return `<div class="sheet card an"><p class="eyebrow">${esc(v.title)} · ${clockText(minuteOf(w))}</p>${pic()}${bars}
+  return `<div class="sheet card an"><p class="eyebrow">${esc(v.title)} · ${clockText(minuteOf(w))}</p>${tahtaOf(w) || pic()}${bars}
     ${desk.said ? `<p class="said" role="status">${rich(desk.said)}</p>` : ""}
     <div class="an-kisi">${v.who.kid ? kidPic(v.who.look) : faceOf(v.who)}<div><h2>${esc(v.who.name)}</h2><p>${esc(v.text)}</p></div></div>
     <div class="menu an-yol">${v.ways.map((o, i) => `<button data-w="yol:${esc(o.id)}"><span>${line(o.label + oddsOf(o))}</span><i class="n">${i + 1}</i></button>`).join("")}</div></div>`;

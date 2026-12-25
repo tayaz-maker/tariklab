@@ -37,10 +37,12 @@ import { HAL_LABELS, bench as workbench, pan, stage } from "../sim/hal.ts";
 import { aksBench } from "../sim/aksam.ts";
 import { disBench } from "../sim/dis.ts";
 import { mikCal, resimYap } from "../sim/hobi.ts";
+import { KADRAJ, albume } from "../sim/zanaat.ts";
 import {
   ROLL_MS, cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, duvar, elDurum, elKendi, elKey, elOyna, elOynuyor, face as faceTag, goodPic, gorulen, halBas, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, placeIcon, places, ringPic, rollDie, runPress,
   sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman,
 } from "./pages.ts";
+import { zanaatPic } from "./zanaat.ts";
 import { egriPic } from "./habit.ts";
 import { KINDS, horn, rideOf, roadNear } from "../sim/wheels.ts";
 import { aimShort } from "../sim/aims.ts";
@@ -1506,11 +1508,16 @@ function byHand(w: World, id: string, then: () => void): boolean {
 function atHand(w: World, page: string, id: string): boolean {
   if (!allHere()) return false;
   const [k, a = "", b] = id.split(":"),
-    job = b !== undefined ? null : page === "mutfak" && k === "ocak" ? pan(w, a) : page === "hobi" && k === "elle" ? workbench(w, a) : (aksBench(w, page, id) ?? disBench(w, page, id));
+    job = b !== undefined ? null : page === "mutfak" && k === "ocak" ? pan(w, a) : (page === "hobi" || page === "zanaat") && k === "elle" ? workbench(w, a) : (aksBench(w, page, id) ?? disBench(w, page, id));
   if (!job) return false;
   const act = serviceView(w, page).groups.flatMap((g) => g.actions).find((q) => q.id === id);
   if (!act || act.off) return false;
-  elOyna(w, job, (score) => afterwards(w, serviceAct(w, page, score === null ? id : `${id}:${score.toFixed(2)}`, 0)));
+  elOyna(w, job, (score) => {
+    const said = serviceAct(w, page, score === null ? id : `${id}:${score.toFixed(2)}`, 0);
+    // what was caught is what was before one
+    if (page === "zanaat" && a === "foto") albume(w, gorulen(w, KADRAJ, KADRAJ.nokta));
+    afterwards(w, said);
+  });
   return true;
 }
 /** What has just been done with them, and the page or the street it leads back to. */
@@ -1577,7 +1584,7 @@ function counterPage(w: World): [string, boolean] {
       ${table(v.lines)}
       ${v.closed ? `<p class="shut">${esc(v.closed)}</p>` : ""}
       ${needs ? `<label class="field amount">Tutar ya da miktar<input id="svc-amount" inputmode="decimal" autocomplete="off" placeholder="örn. 250" value="${esc(svc.amount)}" /></label>` : ""}
-      ${v.groups.map((g) => `${g.title ? `<h3>${esc(g.title)}</h3>` : ""}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${withOdds(a.label)}${a.amount ?? a.not ? ` <small>${esc(a.amount ?? a.not ?? "")}</small>` : ""}${a.off ? ` <small>${ware(w, svc.id, a.id) ? "" : "· "}${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
+      ${v.groups.map((g) => `${g.title ? `<h3>${esc(g.title)}</h3>` : ""}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${g.pic ? zanaatPic(w, g.pic) : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${withOdds(a.label)}${a.amount ?? a.not ? ` <small>${esc(a.amount ?? a.not ?? "")}</small>` : ""}${a.off ? ` <small>${ware(w, svc.id, a.id) ? "" : "· "}${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
     needs,
   ];
 }
@@ -2202,7 +2209,7 @@ $("open-file").onclick = () => onceHere(() => openFile((why) => ($("boot").textC
 /** A saz, an easel, a rack of pots, or whatever has given up: beside those there is something to choose first. */
 function ownWork(w: World, id: string): string {
   const i = w.player.house.items.find((q) => String(q.id) === id);
-  return !i ? "" : w.player.ev?.boz.some((q) => q.id === i.id) ? "tamirat" : ["saz", "boya", "saksi"].includes(i.k) ? "hobi" : i.k === "konsol" ? "konsol" : "";
+  return !i ? "" : w.player.ev?.boz.some((q) => q.id === i.id) ? "tamirat" : ["saz", "boya", "saksi"].includes(i.k) ? "hobi" : ["daktilo", "orgu", "foto", "durbun"].includes(i.k) ? "zanaat" : i.k === "konsol" ? "konsol" : "";
 }
 /** The game's own actions, by the key that does them: the keyboard, the bar's buttons and the prompt all come here. */
 function press(w: World, code: string): boolean {

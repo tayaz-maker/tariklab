@@ -16,10 +16,10 @@ import { meetNow } from "./garage.ts";
 import { faceless, matchLookOf } from "./yuzsuz.ts";
 import {
   KUPA_LABEL, YETER, bilardoCalis, bilardoOyna, bilardocu, disOf, elSut, istaka, jetonSheet, konsolPress, konsolSheet, kupaAct, kupaCall, kupaDates, kupaGrup, kupaNow, kupaPress, kupaSans, kupaTale, lafAct, lafGel, lafTale, makine, net, oyunMinute,
-  potaPress, potaSheet, potaci, yarisGrup, yarisYap,
+  potaPress, potaSheet, potaci, raketEl, tenisOyna, tenisci, yarisGrup, yarisYap,
 } from "./oyun.ts";
 import { dalisBasla, dalisGrup, karPress, karSheet, lunaGunu, lunaPress, lunaSheet, sandalPress, sandalSheet, suAct, suGrup, suMinute, suPress, suSans, suTale, yuzucu } from "./su.ts";
-import { BILARDOCU, POTACI, YARISCI } from "../world/oyun.ts";
+import { BILARDOCU, POTACI, TENIS, TENISCI, YARISCI } from "../world/oyun.ts";
 import { copBak, cekPress, cekSheet, destePress, desteSheet, kapiya, ufakAct, ufakBaslik, ufakLines, ufakMinute, ufakTale } from "./ufak.ts";
 import { KONUSAN } from "../world/olay.ts";
 import { bilgi, kalpEl, kursGrup, kursPress, olayAct, olayBak, olayBaslik, olayDef, olayLines, olayMinute, olaySans, olayTale, olayTick } from "./olay.ts";
@@ -180,7 +180,7 @@ export function disDo(w: World): string {
 export const vardir = (id: string, m: number): boolean => (id === "bulusma" ? meetNow(m) : id === "luna" ? lunaGunu(m) : id === "kar" ? isWinter(m) : id === "deste" ? m % DAY >= hm(5) && m % DAY < hm(6, 40) : true);
 
 // ---- with one's own hands (ui/el.ts) -------------------------------------------------------------------------------------------------------------------------------------------------------
-export type DisBench = { oyun: "bilardo" | "basket" | "yaris" | "kulac" | "kurek" | "vapur" | "tirtil" | "nisan" | "masaj"; ad: string; zor: number; el: number; karsi?: { id: string; ad: string; look: Look } };
+export type DisBench = { oyun: "bilardo" | "basket" | "yaris" | "kulac" | "kurek" | "vapur" | "tirtil" | "nisan" | "masaj" | "raket"; ad: string; zor: number; el: number; karsi?: { id: string; ad: string; look: Look } };
 export function disBench(w: World, page: string, id: string): DisBench | null {
   const p = w.player,
     d = p.dis,
@@ -193,6 +193,10 @@ export function disBench(w: World, page: string, id: string): DisBench | null {
   if (page === "jeton" && id === "bilardo") {
     const b = bilardocu(w) ?? BILARDOCU[3];
     return { oyun: "bilardo", ad: `Yeşil masa: ${who(w, b.id)?.title ?? b.ad}`, zor: b.zor, el: istaka(w), karsi: karsi(b) };
+  }
+  if (page === "jeton" && id === "tenis") {
+    const b = tenisci(w) ?? TENISCI[2];
+    return { oyun: "raket", ad: `${TENIS.ad}: ${who(w, b.id)?.title ?? b.ad}`, zor: b.zor, el: raketEl(w), karsi: karsi(b) };
   }
   if (page === "mesai" && id === "e" && p.career.at?.id === "olay:kalp:0") {
     disOf(w); // where the count of it is laid down (ui/app.ts)
@@ -238,6 +242,7 @@ export function disPress(w: World, svc: string, id: string): string {
   if (k === "kupayaz" || k === "kupacekil") return kupaPress(w, k);
   if (k === "bilardo" || k === "bilardozar") return bilardoOyna(w, k === "bilardo" ? el : null);
   if (k === "masa") return bilardoCalis(w, el);
+  if (k === "tenis" || k === "teniszar" || k === "duvar") return tenisOyna(w, k, k === "tenis" ? el : null);
   if (k === "vapur" || k === "tirtil") return makine(w, k, el);
   return k === "net" ? net(w, v) : "";
 }

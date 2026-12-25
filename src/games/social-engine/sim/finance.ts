@@ -22,7 +22,7 @@ export const emptyFin = (): Fin => ({ bank: 0, deposit: null, usd: 0, eur: 0, al
 
 /** `amount` asks for a number and says of what; `not` is a word under the label and asks for nothing. */
 export type Action = { id: string; label: string; amount?: string; not?: string; off?: string };
-export type Group = { title: string; note?: string; lines?: [string, string][]; actions: Action[] };
+export type Group = { title: string; note?: string; /** What is drawn beside it (ui/zanaat.ts). */ pic?: string; lines?: [string, string][]; actions: Action[] };
 export type View = { title: string; sub: string; lines: [string, string][]; groups: Group[]; closed?: string };
 
 const FX_SPREAD = 0.004,

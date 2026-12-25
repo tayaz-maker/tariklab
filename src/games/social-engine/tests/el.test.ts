@@ -5,12 +5,13 @@ import assert from "node:assert/strict";
 import { DEMIR, NISAN, PIST, demirHiz, halka, itis, salinim, solukta, type Bilek, type Dans, type Demir, type Nisan } from "../sim/el2.ts";
 import { BILARDO, enIyi, type Bilardo } from "../sim/el3.ts";
 import { MASAJ, degeri, type Masaj } from "../sim/el5.ts";
+import { ILMEK, KARE, RAKET, gecis, kareDeger, type Ilmek, type Kare, type Raket } from "../sim/el6.ts";
 import { ONDA, YETER } from "../sim/oyun.ts";
 import { hash } from "../core/rng.ts";
 import { ATES, KABLO, TEL, TEZGAH, elsiz, istek, kabloY, kasikta, oyna, yolu, type Ates, type Giris, type Kablo, type OyunId, type Tel, type Tezgah } from "../sim/el.ts";
 
-/** The seven of a cellar, a hoop, a road and the water (sim/el3.ts, sim/el4.ts) are asked the same things further down, against what it takes to win them. */
-const DIS = ["bilardo", "basket", "yaris", "kulac", "kurek", "vapur", "tirtil"] as const satisfies readonly OyunId[],
+/** The eight of a cellar, a hoop, a road, the water and a green table (sim/el3.ts, sim/el4.ts, sim/el6.ts) are asked the same things further down, against what it takes to win them. */
+const DIS = ["bilardo", "basket", "yaris", "kulac", "kurek", "vapur", "tirtil", "raket"] as const satisfies readonly OyunId[],
   ALL = (Object.keys(TEZGAH) as OyunId[]).filter((id): id is Exclude<OyunId, (typeof DIS)[number]> => !(DIS as readonly string[]).includes(id)),
   HARD = [0, 1, 2, 3, 4, 5],
   mean = (l: number[]): number => l.reduce((a, b) => a + b, 0) / l.length,
@@ -121,6 +122,30 @@ function somebody(seed: number, late: number, off: number): Record<(typeof ALL)[
         look = s.t + Math.max(0.07, (held ? 0.24 : MASAJ.vurus - 0.24) + n() * off * 0.9);
       }
       return { tut: [held], vur: [] };
+    }) as (s: never) => Giris,
+    // reads the stitch while the one before it is still slipping off, and now and then reads it wrong
+    ilmek: ((s: Ilmek): Giris => {
+      if (s.n !== at) {
+        at = s.n;
+        look = Math.max(s.t, s.bekle) + 0.24 + late * 0.9 + Math.abs(n()) * 0.06;
+      }
+      if (s.t < look || s.n >= s.sira.length) return elsiz();
+      const v = u() < 0.015 + off * 0.5 ? 1 - s.sira[s.n] : s.sira[s.n];
+      return { tut: [], vur: [v === 0, v === 1] };
+    }) as (s: never) => Giris,
+    // knows when it would have been best, and presses a little after; or before
+    kare: ((s: Kare): Giris => {
+      const k = s.gecen.findIndex((g) => s.t >= g.t && s.t < g.t + g.sure);
+      if (k >= 0 && !plan.has(k)) {
+        const g = s.gecen[k];
+        let best = g.t,
+          v = 0;
+        for (let t = g.t; t < g.t + g.sure; t += 0.05) if (kareDeger(s, t) > v) [best, v] = [t, kareDeger(s, t)];
+        plan.set(k, best + late * 0.55 + n() * off * 2);
+      }
+      const hit = k >= 0 && s.t >= plan.get(k)!;
+      if (hit) plan.set(k, 1e9);
+      return { tut: [], vur: [hit] };
     }) as (s: never) => Giris,
   };
 }
@@ -292,7 +317,7 @@ test("a breath held steadies a hand and held too long unsteadies it; ten is in t
 
 // ---- a cellar, a hoop, a road, the water -------------------------------------------------------------------------------------------------------------------------
 /** What it takes to have won, as the rules have it (sim/oyun.ts, sim/su.ts); a boat and two machines are not won, they are done well. */
-const CIZGI: Record<(typeof DIS)[number], (z: number) => number> = { bilardo: (z) => YETER[z], basket: (z) => ONDA[z], yaris: () => 0.62, kulac: () => 0.62, kurek: () => 0.7, vapur: () => 0.6, tirtil: () => 0.6 };
+const CIZGI: Record<(typeof DIS)[number], (z: number) => number> = { bilardo: (z) => YETER[z], basket: (z) => ONDA[z], yaris: () => 0.62, kulac: () => 0.62, kurek: () => 0.7, vapur: () => 0.6, tirtil: () => 0.6, raket: () => 0.55 };
 test("a heart is kept going by pushes that are deep enough, quick enough and let go of: too soft, too slow or never quite up is worth less each", () => {
   // what is in front of whoever presses is what a course says: 100 to 120 a minute, and green is five to six centimetres of seven and a half
   assert.ok(60 / MASAJ.vurus >= 100 && 60 / MASAJ.vurus <= 120 && MASAJ.adet === 30);
@@ -312,7 +337,7 @@ test("a heart is kept going by pushes that are deep enough, quick enough and let
   assert.ok(degeri(s, 0) < 0.6, "one that has only begun is worth little");
 });
 
-test("the seven out of doors: whoever knows wins them as a rule, however hard; whoever does nothing or leans on a button never does", () => {
+test("the eight out of the house: whoever knows wins them as a rule, however hard; whoever does nothing or leans on a button never does", () => {
   for (const id of DIS) for (const z of HARD) {
     const got = Array.from({ length: 12 }, (_, s) => oyna(id, (s + 1) * 7919, z, z, own(id)));
     // (what a race is worth is the lead, and nobody leads the last of them by much)
@@ -324,7 +349,7 @@ test("the seven out of doors: whoever knows wins them as a rule, however hard; w
   }
 });
 
-test("the seven out of doors: the same seed is the same evening; and a machine that shows fewer pictures is neither better nor worse to play on", () => {
+test("the eight out of the house: the same seed is the same evening; and a machine that shows fewer pictures is neither better nor worse to play on", () => {
   for (const id of DIS) {
     assert.equal(oyna(id, 4242, 3, 3, own(id)), oyna(id, 4242, 3, 3, own(id)), id);
     // a ball that is a hair's breadth off is another evening: it is the evenings together that must come to the same
@@ -334,7 +359,7 @@ test("the seven out of doors: the same seed is the same evening; and a machine t
   }
 });
 
-test("the seven out of doors: a hand that is late and lets go now and then does worse, and beats the first of them all the same", () => {
+test("the eight out of the house: a hand that is late and lets go now and then does worse, and beats the first of them all the same", () => {
   const play = (id: OyunId, seed: number, z: number, late: number, slip: number): number => {
     const g = TEZGAH[id] as unknown as Tezgah<object>,
       s = g.kur(seed, z, z),
@@ -347,7 +372,7 @@ test("the seven out of doors: a hand that is late and lets go now and then does 
     }
     return g.puan(s);
   };
-  for (const id of ["basket", "yaris", "kulac", "vapur", "tirtil"] as const) {
+  for (const id of ["basket", "yaris", "kulac", "vapur", "tirtil", "raket"] as const) {
     const got = ([[0.02, 0], [0.07, 0.02], [0.14, 0.08]] as const).map(([late, slip]) => mean([0, 3, 5].flatMap((z) => Array.from({ length: 12 }, (_, s) => play(id, (s + 1) * 7919, z, late, slip)))));
     assert.ok(got[0] > got[1] - 0.03 && got[1] > got[2] + 0.06, `${id}: ${got.map((v) => v.toFixed(2)).join(" ")}`);
     if (id !== "tirtil") assert.ok(Array.from({ length: 12 }, (_, s) => play(id, (s + 1) * 7919, 0, 0.14, 0.08)).filter((v) => v >= CIZGI[id](0)).length >= 8, id);
@@ -391,4 +416,55 @@ test("a green table with a finger on it: a steady hand beats all eight of them, 
   assert.ok(usual[0] >= 0.85 && usual[5] >= 0.1 && usual[5] <= 0.6, all);
   assert.ok(shaky[0] >= 0.7 && shaky[2] >= 0.4 && shaky[5] <= 0.3, all);
   assert.ok(mean(steady) > mean(usual) + 0.05 && mean(usual) > mean(shaky) + 0.05, all);
+});
+
+test("two needles: the row is a border and not a riddle, a wrong stitch costs time and not the work, and nobody is asked for more than a thumb can do", () => {
+  const t = TEZGAH.ilmek as unknown as Tezgah<Ilmek>;
+  for (const z of HARD) for (let seed = 1; seed <= 40; seed++) {
+    const s = t.kur(seed * 29, z, 0);
+    assert.equal(s.sira.length, ILMEK.en * 4);
+    assert.ok(ILMEK.tam < s.sira.length && ILMEK.tam / ILMEK.sure < 2.6, "less than three in a second");
+    // every row of it comes back to itself: what one has read once one knows
+    const first = s.sira.slice(0, ILMEK.en).join("");
+    assert.ok([2, 3, 4, 5, 6, 7, 8, 10].some((p) => [...first].every((c, i) => i < p || c === first[i - p])) || new Set(first).size === 2, first);
+    assert.ok(s.sira.includes(0) && s.sira.includes(1));
+  }
+  // always the same button is a scarf of sorts and worth little; every stitch wrong is worth nothing
+  assert.ok(oyna("ilmek", 7, 2, 2, () => ({ tut: [], vur: [true] })) < 0.35);
+  assert.equal(oyna("ilmek", 7, 2, 2, ((s: Ilmek): Giris => ({ tut: [], vur: [s.sira[s.n] === 1, s.sira[s.n] === 0] })) as (s: never) => Giris), 0);
+});
+
+test("a finder: somebody always goes by, more often than there is film; whoever presses before they are there has a picture of a wall", () => {
+  const t = TEZGAH.kare as unknown as Tezgah<Kare>;
+  for (const z of HARD) for (let seed = 1; seed <= 40; seed++) {
+    const s = t.kur(seed * 31, z, 0);
+    assert.ok(s.gecen.length > KARE.film && s.gecen.every((g, i) => g.t + g.sure < KARE.sure && (!i || g.t > s.gecen[i - 1].t + s.gecen[i - 1].sure)), `${z} ${seed}: one after another`);
+    for (const g of s.gecen) {
+      const mid = gecis(s, g.t + g.sure / 2)!;
+      assert.ok(mid.x > KARE.x0 && mid.x < KARE.x1 && mid.y > KARE.y0 && mid.y < KARE.y1, `${z} ${seed}: through the middle of it`);
+    }
+    assert.ok(kareDeger(s, 0) < 0.1, "nobody is there yet");
+  }
+  assert.ok(oyna("kare", 5, 2, 2, () => ({ tut: [], vur: [true] })) < 0.35, "three frames in the first second");
+});
+
+test("a green table with a net: the edge of the bat sends it into a corner, a rally ends, and nobody serves for ever", () => {
+  const t = TEZGAH.raket as unknown as Tezgah<Raket>;
+  for (const z of [0, 2, 5]) for (let seed = 1; seed <= 12; seed++) {
+    const s = t.kur(seed * 37, z, 0);
+    let who = "",
+      last = 0;
+    while (!t.bitti(s)) {
+      const before = s.sayi[0] + s.sayi[1];
+      t.adim(s, 1 / 60, t.kendi(s));
+      if (s.sayi[0] + s.sayi[1] !== before) {
+        who += s.servis;
+        last = s.t;
+      }
+      assert.ok(s.ben >= RAKET.y0 && s.ben <= RAKET.y1 && s.o >= RAKET.y0 && s.o <= RAKET.y1);
+      assert.ok(!s.top || (s.top.x > RAKET.x0 - 12 && s.top.x < RAKET.x1 + 12), "it stays in the picture");
+    }
+    assert.ok(Math.max(...s.sayi) <= RAKET.sayi && s.t < RAKET.sure + 1 && last > 0, `${z} ${seed}: ${s.sayi}`);
+    if (who.length > 4) assert.ok(who.includes("0") && who.includes("1"), "service goes round");
+  }
 });

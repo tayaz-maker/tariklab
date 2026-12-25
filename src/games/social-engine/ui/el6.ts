@@ -191,7 +191,7 @@ export const kareRessam: Ressam = {
   },
   ciz: (c, s: Kare, still) => {
     const w = gecis(s),
-      n = netlik(s),
+      n = netlik(s, s.t),
       { x0, x1, y0, y1 } = KARE,
       cx = (x0 + x1) / 2,
       cy = (y0 + y1) / 2;

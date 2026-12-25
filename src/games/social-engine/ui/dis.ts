@@ -11,6 +11,7 @@ import { film } from "./nizam.ts";
 import { olayPic, ufakPic, yolPic } from "./yol.ts";
 import { donemPic } from "./donem.ts";
 import { vefaPic } from "./vefa.ts";
+import { zanPic } from "./zanaat.ts";
 import { chamber } from "./quarter.ts";
 import { PH as H, PW as W, stamp } from "./scene.ts";
 
@@ -376,6 +377,7 @@ export function disPic(w: World): string {
   if (k === "yol") return yolPic(w, at);
   if (k === "donem") return donemPic(w, at);
   if (k === "vefa") return vefaPic(w, at);
+  if (k === "zan") return zanPic(w, at);
   if (k === "kup") return w.player.dis?.tur ? kupa(w) : "";
   if (k === "laf") return at.what === "pota" ? pota(w, a) : jeton(w, a);
   if (k === "dalis") return dipte(w, Number(a));

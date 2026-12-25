@@ -420,7 +420,7 @@ const OWN: Record<string, string> = { saz: "elle:muzik", boya: "tuval", saksi: "
 const HAND: Record<string, "muzik" | "resim" | "bahce" | "tamir"> = { saz: "muzik", boya: "resim", saksi: "bahce", tezgahcik: "tamir" };
 const own = (k: string): boolean => k in OWN;
 /** A wish for a game, the counter it is played at, and what is pressed there, the first of them that can be (sim/dis.ts). */
-const OYUNA: Record<string, [string, ...string[]]> = { masa: ["jeton", "bilardozar", "masa"], pota: ["pota", "tekezar", "sut"], kar: ["kar", "adam", "topu", "kizak"], luna: ["luna", "donme"] };
+const OYUNA: Record<string, [string, ...string[]]> = { masa: ["jeton", "bilardozar", "masa"], tenis: ["jeton", "teniszar", "duvar"], pota: ["pota", "tekezar", "sut"], kar: ["kar", "adam", "topu", "kizak"], luna: ["luna", "donme"] };
 /** Why it is not for tonight: once a day is enough for whoever does it alone. */
 function elWhy(w: World, k: string): string {
   const h = w.player.hobi,

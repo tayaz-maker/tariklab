@@ -134,13 +134,14 @@ export function halPress(w: World, id: string, action: string): string {
 }
 
 // ---- with one's own hands (ui/el.ts) ----------------------------------------------------------------------------------------------------------------------------
-export type Tezgahta = { oyun: "ates" | "tel" | "kablo"; ad: string; zor: number; el: number; dinleyen?: boolean };
+export type Tezgahta = { oyun: "ates" | "tel" | "kablo" | "ilmek" | "kare"; ad: string; zor: number; el: number; dinleyen?: boolean };
 export const pan = (w: World, id: string): Tezgahta | null => {
   const t = TARIFLER.find((q) => q.id === id);
   return t ? { oyun: "ates", ad: t.ad, zor: t.zor, el: w.player.mutfak?.lv ?? 0 } : null;
 };
 export const bench = (w: World, id: string): Tezgahta | null => {
   const lv = kac(w.player, id === "sokak" ? "muzik" : id);
-  return id === "muzik" ? { oyun: "tel", ad: "Bir türkü", zor: lv, el: 0 } : id === "sokak" ? { oyun: "tel", ad: "Kaldırımda", zor: lv, el: 4, dinleyen: true } : id === "tamir" ? { oyun: "kablo", ad: "Kapağın altı", zor: lv, el: lv } : null;
+  return id === "muzik" ? { oyun: "tel", ad: "Bir türkü", zor: lv, el: 0 } : id === "sokak" ? { oyun: "tel", ad: "Kaldırımda", zor: lv, el: 4, dinleyen: true } : id === "tamir" ? { oyun: "kablo", ad: "Kapağın altı", zor: lv, el: lv }
+    : id === "orgu" ? { oyun: "ilmek", ad: "İki şiş", zor: lv, el: lv } : id === "foto" ? { oyun: "kare", ad: "Üç kare", zor: lv, el: lv } : null;
 };
 export const stage = (w: World): Tezgahta => ({ oyun: "tel", ad: "Açık mikrofon", zor: Math.min(5, kac(w.player, "muzik") + 1), el: 8, dinleyen: true });
