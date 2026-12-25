@@ -59,6 +59,7 @@ export async function nizamChecks(browser, base, out) {
         Object.assign(p, { held: null, sleepUntil: 0, seat: null, on: null, hunger: 10, energy: 90, money: 4000, x: at[0], y: at[1] });
         Object.assign(p.rent, { owed: 0, due: m + 90000 });
         p.phone.plan = p.career.next = p.family.next = 1e12;
+        if (p.care) p.care.next = 1e12; // at seven in the evening a body may have something of its own to say
         p.service.st = "yapti";
         p.law.racon = 40;
         Object.assign(p, more);
@@ -186,7 +187,8 @@ export async function nizamChecks(browser, base, out) {
   await look("a corner with something to talk about", "kose");
   await page.locator('#panel [data-svc="masaya"]').tap();
   await page.waitForTimeout(150);
-  const when = await se(() => window.__se.world().player.nizam.masa.m);
+  const when = await se(() => window.__se.world().player.nizam.masa?.m);
+  assert.ok(when, `no table was promised: ${(await page.textContent("#panel")).slice(0, 400)} ${await se(() => JSON.stringify([window.__se.minute() % 1440, window.__se.world().player.career.at, window.__se.world().player.law.heat]))}`);
   await shut();
   await to(when - 6, [TABLE.x, TABLE.y], { nizam: book({ masa: { by: "keten", m: when } }) });
   await page.waitForFunction(() => window.__se.target()?.id === "masa", null, { timeout: 8000 });
