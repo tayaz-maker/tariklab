@@ -112,8 +112,10 @@ Bu ayrım aynı olayın dört yerde tam kopyasını tutmayı önlemelidir. Kayı
 
 ## Amhane and what one can catch there
 
-The shared Daramcık pack (`src/games/daramcik-pack/`, copied to TC SIM and Boardworld by `scripts/daramcik-pack-sync.mjs`) has four
-addresses for a night: the back of the pavyon, Amhane, a private flat, a hotel. Dearer means safer. From 18 on only.
+The shared Daramcık pack (`src/games/daramcik-pack/`, copied to TC SIM and Boardworld by `scripts/daramcik-pack-sync.mjs`) has three
+addresses for a night, the same as SOCIAL ENGINE: the back of the pavyon, Amhane (400 lira, in the place of the flat; nobody goes
+in without a condom, the door sells one) and a hotel. Dearer means safer. From 18 on only. TC SIM, Boardworld and SOCIAL ENGINE are
+one life in three forms: `node scripts/daramcik-pack-audit.mjs` lists every table of the pack that differs from SOCIAL ENGINE.
 `body.sti` is what may come of it: gonorrhoea, chlamydia, syphilis or herpes (`STI`), after days or without a sign. The pharmacy
 examines and treats, a test finds the silent ones, untreated illness costs health after two months, herpes comes back. A condom
 prevents about nine cases in ten. In TC SIM the partner can catch it too (`shareIllness` in `daramcik-tc.js`), unless told first.

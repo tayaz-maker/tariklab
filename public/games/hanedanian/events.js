@@ -2,13 +2,14 @@
 // about, and what every choice does, as data: the screen shows the consequences
 // from the same list the engine applies. All wording lives in the language files
 // under ev.<id>.*.
-import { SKILLS, TRADITIONS, HOUSE_EXTRA } from "./events-data.js";
+import { SKILLS, TRADITIONS, HOUSE_EXTRA, LIT } from "./events-data.js";
 import {
   PLAYER, NEEDED_VOTES, rand, chance, int, pick, clamp, land, ilsOf, person, ageOf, isAdult, householdOf, adultsOf, skill, bestSkill, headOf, spouseOf, livingHouses, rivals, bond, setBond,
   addScore, bound, shield, neighboursOf, tally, ownVotes, news, chronicle, gainPrestige, gainGold, gainMen, shiftLoyalty, kin,
 } from "./state.js";
 import { addPerson, kill, heirOf, canMarry, matchesFor, performWedding } from "./people.js";
 import { transfer } from "./war.js";
+import { randomGenes } from "./portrait.js";
 import { BUILDINGS, ADULT, BIRTH_TRAITS } from "./rules.js";
 
 const head = (s) => headOf(s);
@@ -20,6 +21,22 @@ const myIls = (s) => ilsOf(s, PLAYER);
 const odds = (s, p, key, base, each = 0.05) => clamp(base + skill(s, p, key) * each, 0.05, 0.95);
 const friends = (s, min) => rivals(s).filter((h) => bond(s, PLAYER, h.id).score >= min && bond(s, PLAYER, h.id).status !== "war");
 const scale = (s) => Math.max(1, Math.round(myIls(s).length / 4));
+
+/* ---- the literary guests (LIT) ---- */
+const LIT_KEYS = Object.keys(LIT);
+/** The map code turns the order in which they come, without touching the dice. */
+const litTurn = (s) => [...String(s.seed)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % LIT_KEYS.length;
+/** The year a guest first knocks: one every seven years from the fifth. */
+export const litYear = (s, key) => 5 + 7 * ((LIT_KEYS.indexOf(key) + litTurn(s)) % LIT_KEYS.length);
+export const litGuest = (s, key) => householdOf(s).find((p) => p.lit === key) || null;
+const litWaiting = (s) => s.pending.some((e) => e.id.startsWith("lit_"));
+/** One guest matter a year at most, and never more than two guests under the roof. */
+const knocks = (key) => (s) => (s.year >= litYear(s, key) && !litWaiting(s) && rulerOf(s) && householdOf(s).filter((p) => p.lit).length < 2 ? { a: s.houses[PLAYER].ruler } : null);
+const asks = (key, more) => (s) => {
+  const p = litGuest(s, key),
+    extra = more ? more(s) : {};
+  return p && isAdult(s, p) && s.year - p.came >= 3 && !litWaiting(s) && Object.values(extra).every((v) => v !== undefined && v !== null) ? { a: p.id, ...extra } : null;
+};
 
 /**
  * w: weight, cool: years before it may return, when(s): roles or null.
@@ -528,6 +545,151 @@ export const EVENTS = {
     when: () => null,
     options: (s, c, e) => (e?.options || []).map((t) => ({ id: t, fx: [["tradition", t]] })),
   },
+  /* ---- the eight literary guests: each knocks once; whoever stays brings a matter of their own some years later ---- */
+  lit_gulgemis: {
+    now: true, cool: 0, once: true,
+    when: knocks("gulgemis"),
+    options: (s) => [
+      { id: "konuk", need: { gold: 10 }, fx: [["gold", -10], ["guest", "gulgemis"], ["orderAll", -2]] },
+      { id: "gures", roll: { p: odds(s, head(s), "war", 0.36, 0.06), good: [["prestige", 8], ["men", 20]], bad: [["prestige", -4]] } },
+      { id: "ugurla", fx: [["prestige", -1]] },
+    ],
+  },
+  lit_gulgemis_is: {
+    now: true, cool: 0, once: true,
+    when: asks("gulgemis"),
+    options: () => [
+      { id: "gemi", need: { gold: 18 }, roll: { p: 0.45, good: [["gold", -18], ["prestige", 14], ["loyal", "a", 15]], bad: [["gold", -18], ["loyal", "a", 8], ["skill", "a", "mind", 2]] } },
+      { id: "sur", fx: [["orderAll", 4], ["loyal", "a", -6]] },
+      { id: "birak", fx: [["exile", "a"], ["prestige", -2]] },
+    ],
+  },
+  lit_enkin: {
+    now: true, cool: 0, once: true,
+    when: knocks("enkin"),
+    options: () => [
+      { id: "konuk", need: { gold: 6 }, fx: [["gold", -6], ["guest", "enkin"]] },
+      { id: "cayir", roll: { p: 0.7, good: [["gold", 12], ["orderAll", 2]], bad: [["gold", -6]] } },
+      { id: "ugurla", fx: [["prestige", -1]] },
+    ],
+  },
+  lit_enkin_is: {
+    now: true, cool: 0, once: true,
+    when: asks("enkin"),
+    options: () => [
+      { id: "sor", need: { gold: 6 }, fx: [["gold", -6], ["loyal", "a", 12], ["prestige", -3]] },
+      { id: "nobet", roll: { p: 0.6, good: [["loyal", "a", 6], ["men", 25], ["orderAll", 2]], bad: [["loyal", "a", -14], ["trait", "a", "yarali"]] } },
+      { id: "goz_yum", fx: [["orderAll", -3], ["loyal", "a", 4]] },
+    ],
+  },
+  lit_dide: {
+    now: true, cool: 0, once: true,
+    when: knocks("dide"),
+    options: () => [
+      { id: "konuk", need: { gold: 12 }, fx: [["gold", -12], ["guest", "dide"]] },
+      { id: "usta", need: { gold: 16 }, fx: [["gold", -16], ["scoreAll", 5], ["prestige", 6]] },
+      { id: "ugurla", fx: [["prestige", -1]] },
+    ],
+  },
+  lit_dide_is: {
+    now: true, cool: 0, once: true,
+    when: asks("dide"),
+    options: () => [
+      { id: "baslat", need: { gold: 20 }, fx: [["gold", -20], ["loyal", "a", 18], ["prestige", 10]] },
+      { id: "pazar", fx: [["gold", 14], ["loyal", "a", -12]] },
+      { id: "karisma", fx: [["loyal", "a", -5]] },
+    ],
+  },
+  lit_arda: {
+    now: true, cool: 0, once: true,
+    when: knocks("arda"),
+    options: (s) => [
+      { id: "konuk", need: { gold: 10 }, fx: [["gold", -10], ["guest", "arda"], ["scoreAll", 3]] },
+      { id: "masa", roll: { p: odds(s, head(s), "tongue", 0.42, 0.06), good: [["loyalAll", 6], ["prestige", 6]], bad: [["loyalAll", -4]] } },
+      { id: "ugurla", fx: [["prestige", -1]] },
+    ],
+  },
+  lit_arda_is: {
+    now: true, cool: 0, once: true,
+    when: asks("arda"),
+    options: () => [
+      { id: "sus", fx: [["loyal", "a", 14], ["prestige", -3]] },
+      { id: "soyle", roll: { p: 0.5, good: [["loyal", "a", 8], ["orderAll", 3], ["prestige", 5]], bad: [["loyal", "a", -20], ["loyalAll", -3]] } },
+      { id: "karisma", fx: [["loyal", "a", -4]] },
+    ],
+  },
+  lit_mordan: {
+    now: true, cool: 0, once: true,
+    when: knocks("mordan"),
+    options: () => [
+      { id: "konuk", need: { gold: 8 }, fx: [["gold", -8], ["guest", "mordan"]] },
+      { id: "muhur", need: { gold: 14 }, roll: { p: 0.55, good: [["gold", -14], ["prestige", 9]], bad: [["gold", -14]] } },
+      { id: "ugurla", fx: [["prestige", -1]] },
+    ],
+  },
+  lit_mordan_is: {
+    now: true, cool: 0, once: true,
+    when: asks("mordan", (s) => ({ h: rivals(s)[0]?.id })),
+    options: () => [
+      { id: "yilan", roll: { p: 0.6, good: [["score", "h", 20], ["prestige", 6], ["loyal", "a", 6]], bad: [["trait", "a", "yarali"], ["score", "h", 8]] } },
+      { id: "sozcu", fx: [["score", "h", 10], ["loyal", "a", 12], ["prestige", -4]] },
+      { id: "iptal", fx: [["score", "h", -10], ["loyal", "a", -8]] },
+    ],
+  },
+  lit_rustem: {
+    now: true, cool: 0, once: true,
+    when: knocks("rustem"),
+    options: () => [
+      { id: "konuk", need: { gold: 12 }, fx: [["gold", -12], ["guest", "rustem"], ["men", 15]] },
+      { id: "talim", need: { gold: 8 }, fx: [["gold", -8], ["men", 40]] },
+      { id: "ugurla", fx: [["prestige", -1]] },
+    ],
+  },
+  lit_rustem_is: {
+    now: true, cool: 0, once: true,
+    when: asks("rustem"),
+    options: () => [
+      { id: "sor", fx: [["loyal", "a", 16], ["prestige", -2]] },
+      { id: "dovus", roll: { p: 0.5, good: [["prestige", 8], ["gold", 10]], bad: [["loyal", "a", -22], ["orderAll", -3]] } },
+      { id: "karisma", fx: [["loyal", "a", -6]] },
+    ],
+  },
+  lit_kuntogdi: {
+    now: true, cool: 0, once: true,
+    when: knocks("kuntogdi"),
+    options: () => [
+      { id: "konuk", need: { gold: 10 }, fx: [["gold", -10], ["guest", "kuntogdi"], ["orderAll", 3]] },
+      { id: "tore", need: { gold: 8 }, fx: [["gold", -8], ["orderAll", 5]] },
+      { id: "ugurla", fx: [["prestige", -1]] },
+    ],
+  },
+  lit_kuntogdi_is: {
+    now: true, cool: 0, once: true,
+    when: asks("kuntogdi"),
+    options: () => [
+      { id: "esit", fx: [["orderAll", 6], ["scoreAll", -3], ["loyal", "a", 10]] },
+      { id: "bey", fx: [["scoreAll", 5], ["orderAll", -5], ["loyal", "a", -14]] },
+      { id: "ertele", fx: [["loyal", "a", 2], ["prestige", -2]] },
+    ],
+  },
+  lit_odgurmis: {
+    now: true, cool: 0, once: true,
+    when: knocks("odgurmis"),
+    options: (s) => [
+      { id: "konuk", need: { prestige: 10 }, roll: { p: odds(s, head(s), "tongue", 0.4, 0.06), good: [["guest", "odgurmis"], ["prestige", 6]], bad: [["prestige", -3]] } },
+      { id: "mektup", fx: [["skill", "a", "mind", 1], ["prestige", 2]] },
+      { id: "ugurla", fx: [["prestige", -1]] },
+    ],
+  },
+  lit_odgurmis_is: {
+    now: true, cool: 0, once: true,
+    when: asks("odgurmis"),
+    options: () => [
+      { id: "meydan", roll: { p: 0.6, good: [["orderAll", 6], ["prestige", 6]], bad: [["orderAll", -4], ["loyal", "a", -6]] } },
+      { id: "divan", fx: [["loyalAll", 5], ["loyal", "a", -4]] },
+      { id: "donsun", fx: [["exile", "a"], ["prestige", 2]] },
+    ],
+  },
 };
 
 /** The choices of a waiting event, with costs checked against the treasury. */
@@ -591,6 +753,17 @@ const APPLY = {
   hostage: (s, c, [, who, h]) => { const p = person(s, c[who]); p.at = "away"; p.gone = { house: c[h], year: s.year }; shiftLoyalty(s, p, -15); news(s, "hostage", { who: p.name, house: s.houses[c[h]].name }, { who: p.id, house: c[h] }); },
   captive: (s, c, [, who, h]) => { const p = person(s, c[who]); p.at = "captive"; p.gone = { house: c[h], year: s.year }; p.asked = s.year; news(s, "captured", { who: p.name, house: s.houses[c[h]].name }, { tone: "bad", who: p.id }); },
   free: (s, c, [, who]) => { const p = person(s, c[who]); p.at = "home"; p.gone = null; news(s, "ransomed", { who: p.name }, { tone: "good", who: p.id }); },
+  guest: (s, c, [, key]) => {
+    const d = LIT[key];
+    // a face of their own, the same in every game: drawn from the name, not from the dice
+    let seed = [...key].reduce((h, ch) => (h * 33 + ch.charCodeAt(0)) >>> 0, 5381);
+    const own = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const p = addPerson(s, { name: d.name, sex: d.sex, born: s.year - d.age, pot: { ...d.pot }, traits: [...d.traits], loyal: d.loyal, blood: false, genes: randomGenes(own) });
+    p.lit = key;
+    p.came = s.year;
+    news(s, "guest", { who: p.name }, { tone: "good", who: p.id });
+    chronicle(s, "guest", { who: p.name });
+  },
   stranger: (s) => {
     const r = rulerOf(s) || headOf(s),
       t = pick(s, BIRTH_TRAITS);

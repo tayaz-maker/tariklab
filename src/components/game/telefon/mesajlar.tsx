@@ -4,6 +4,7 @@ import { Portre } from "@/components/game/cizim/portre";
 import { Kart } from "@/components/game/deste";
 import { useDil } from "@/components/game/dil";
 import { Dugme } from "@/components/game/dugme";
+import { BAGLANTI_MAP, type BaglantiId } from "@/game/baglantilar";
 import { PL_CONTRACTS, PL_JOBS } from "@/game/cete-pl";
 import { ALL_MISSIONS, CONTRACT_MAP } from "@/game/data";
 import { useGame } from "@/game/store";
@@ -20,7 +21,8 @@ export default function Mesajlar({
   ise: (id: string) => void;
   klinige: () => void;
 }) {
-  const { d, t, pl, para, phrase, dakika } = useDil();
+  const { d, t, pl, en, para, phrase, dakika } = useDil();
+  const dil = pl ? 2 : en ? 1 : 0;
   const rivals = useGame((s) => s.rivals);
   const liste = mesajlari(player, rivals);
   const ids = liste.map((m) => m.id).join();
@@ -37,6 +39,28 @@ export default function Mesajlar({
     <>
       {liste.map((m) => {
         if (m.tur === "aile") return <AileHaberi key={m.id} player={player} />;
+        if (m.tur === "baglanti") {
+          const k = BAGLANTI_MAP[player.baglantiArayan as BaglantiId];
+          if (!k) return null;
+          return (
+            <Kart key={m.id} id={`mesaj-tanidik-${k.id}`} tur="kisi">
+              <div className="cete-kisi">
+                <span className="cete-foto yuz">
+                  <Portre kim={k.ad} renk="#e8c98a" />
+                </span>
+                <div>
+                  <h3 lang="tr">{k.ad}</h3>
+                  <p className="kucuk soluk">{k.rol[dil]}</p>
+                </div>
+              </div>
+              <p className="cete-tel-balon">{k.ara[dil]}</p>
+              <p className="kucuk soluk">
+                {d("Rehber › Tanıdıklar", "Contacts › People", "Kontakty › Znajomi")} · {k.yer[dil]} ·{" "}
+                {String(k.saat[0]).padStart(2, "0")}:00–{String(k.saat[1]).padStart(2, "0")}:00
+              </p>
+            </Kart>
+          );
+        }
         if (m.tur === "durum")
           return (
             <Kart

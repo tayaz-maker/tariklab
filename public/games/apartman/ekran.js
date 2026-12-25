@@ -8,7 +8,8 @@ import { yuz, yuzZemin } from "./yuzler.js";
 import { CAY_SOHBETI } from "./cay.js";
 import { bant, KAPI_NO, KAPI_SONUC, KISILER, NEDEN } from "./kisiler.js";
 import { BUTCE, ETKI, SOZLESME, TUR } from "./cozumler.js";
-import { ETIKET, MEVSIM_OLAY } from "./mevsim.js";
+import { ETIKET, MEVSIM_OLAY, olayGovde } from "./mevsim.js";
+import { konukListesi } from "./konuklar.js";
 import { AYLAR, hava, HAVA, MEVSIMLER, takvim } from "./takvim.js";
 import { SAHNELER } from "./tur.js";
 import { SOHBET, SORULAR } from "./grup.js";
@@ -71,7 +72,7 @@ function hikayeOku(s, ev) {
   if (ev.chainId === "mevsim") {
     const o = MEVSIM_OLAY.find((x) => x.id === ev.nodeId);
     if (!o) return null;
-    return { b: L(o.b), g: L(o.g), kim: o.kim, sec: o.sec.map((c) => ({ id: c.id, ad: L(c.ad), kasa: c.etki.kasa || 0, guven: c.etki.guven || {}, hepsi: c.etki.hepsi || 0, parca: Object.entries(c.etki.parca || {}) })) };
+    return { b: L(o.b), g: L(olayGovde(o, s)), kim: o.kim, sec: o.sec.map((c) => ({ id: c.id, ad: L(c.ad), kasa: c.etki.kasa || 0, guven: c.etki.guven || {}, hepsi: c.etki.hepsi || 0, parca: Object.entries(c.etki.parca || {}) })) };
   }
   const n = zincir(ev.chainId)?.stages.find((x) => x.id === ev.nodeId);
   if (!n) return null;
@@ -335,6 +336,12 @@ export const turSesListesi = (s) => s.apt.tur.ses.map((id) => { const x = SAHNEL
 // ---- ledger --------------------------------------------------------------------------------------
 
 /** The pages of the ledger. The phone deals them out: the money to the bank, the rest to the building. */
+/** People who are not behind one of the sixteen doors: who they are, how close, what they say this week. */
+function konukSayfasi(s) {
+  const k = konukListesi(s);
+  if (!k.length) return "";
+  return `<div class="defter-sayfa"><h4>${h(L(["Gelen giden", "Comings and goings", "Kto przychodzi, kto wychodzi"]))}</h4><ul class="konuklar">${k.map((x) => `<li class="${x.kirgin ? "kirgin" : ""}"><b>${h(x.ad)}</b><small>${h(L(x.rol))} · ${h(L(x.basamak))}</small><p>${h(L(x.soz))}</p></li>`).join("")}</ul></div>`;
+}
 export function defterSayfalari(s) {
   const g = M.haftalikGider(s);
   const odeyen = s.residents.filter((r) => r.pays).length;
@@ -353,6 +360,7 @@ export function defterSayfalari(s) {
     borc: `<div class="defter-sayfa"><h4>${h(L(["Borç defteri", "Debts", "Zaległości"]))}<small>${M.yuk(s) > 1 ? `${h(L(["bütün site", "whole estate", "całe osiedle"]))} ` : ""}${para(M.toplamBorc(s))}</small></h4>${borclu.length ? `<ul class="borclar">${borclu.map((r) => `<li><button type="button" data-kapi="${r.id}">${surat(s, r.id)}<span>${h(ad(r.id))}<small>${s.apt.taksit[r.id] ? h(L(["taksitle ödüyor", "paying in instalments", "spłaca w ratach"])) : h(L(["ödemiyor", "not paying", "nie płaci"]))}</small></span><b>${para(M.daire(s, s.apt.borc[r.id]))}</b></button>${s.apt.taksit[r.id] ? "" : dgm(`data-tel="hatirlat:${r.id}"`, h(L(["Hatırlat", "Remind", "Przypomnij"])), "is-kucuk", s.apt.tel.hatir === s.week)}</li>`).join("")}</ul>` : `<p class="bos-not">${h(L(["Borçlu kimse yok. Çerçeveletilecek sayfa.", "Nobody owes a thing. Frame this page.", "Nikt nie zalega. Strona do oprawienia."]))}</p>`}</div>`,
     gerisi: `${s.apt.sozler.length ? `<div class="defter-sayfa"><h4>${h(L(["Verdiğin sözler", "Your promises", "Twoje obietnice"]))}</h4><ul class="borclar">${s.apt.sozler.map((x) => `<li><button type="button" data-kapi="${x.kim}">${surat(s, x.kim)}<span>${h(ad(x.kim))}<small>${h(sozMetni(s, x))}</small></span></button></li>`).join("")}</ul></div>` : ""}
     ${izler.length ? `<div class="defter-sayfa"><h4>${h(L(["Siteye bıraktığın izler", "What you've added to the estate", "Twoje ślady na osiedlu"]))}</h4><ul class="izler">${izler.map((x) => `<li><button type="button" data-iz="${x.id}">${ikon("hedef")}<span>${h(L(x.ad))}<small>${h(L(["{n}. hafta", "Week {n}", "Tydzień {n}"]).replace("{n}", x.hafta))}</small></span></button></li>`).join("")}</ul></div>` : ""}
+    ${konukSayfasi(s)}
     <div class="defter-sayfa"><h4>${h(L(["Karar defteri", "Minute book", "Księga uchwał"]))}</h4>${kararlar.length ? `<ul class="kararlar">${kararlar.map((x) => kararSatiri(s, x)).join("")}</ul>` : `<p class="bos-not">${h(L(["Henüz karar yok. Sayfa bembeyaz, sen de öylesin.", "No decisions yet. The page is spotless, and so are you.", "Jeszcze żadnych uchwał. Strona czysta, ty też."]))}</p>`}</div>
     ${s.apt.kapaklar.length ? `<div class="defter-sayfa"><h4>${h(L(["Duvar gazetesi arşivi", "Wall newspaper archive", "Archiwum gazetki"]))}</h4><div class="arsiv">${[...s.apt.kapaklar].reverse().slice(0, 24).map((k) => { const [id, m] = kapakYuzu(k); return `<button type="button" data-kapak="${k.w}" title="${h(L(mansetMetni(k, ad)[0]))}">${yuz(id, m)}<b>${k.w}</b></button>`; }).join("")}</div></div>` : ""}`,
   };

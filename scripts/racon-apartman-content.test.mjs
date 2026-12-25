@@ -41,8 +41,9 @@ test("content coverage: unique ids, no filler-count cheat, targets met", () => {
 
   const game = loadGame();
   const cov = game.win.RaconContent.coverage();
-  assert.equal(cov.npcs, 16);
-  assert.equal(cov.chains, 34);
+  // sixteen of the neighbourhood and, since December 2026, six literary neighbours with a chain of three papers each
+  assert.equal(cov.npcs, 22);
+  assert.equal(cov.chains, 40);
   assert.ok(cov.nodes >= 120, `racon nodes ${cov.nodes}`);
   assert.ok(cov.delayed >= 35, `racon delayed ${cov.delayed}`);
   assert.ok(cov.memory >= 30, `racon memory ${cov.memory}`);
@@ -330,7 +331,7 @@ test("Racon: exclusive sibling dies when a chain completes", () => {
   assert.equal(game.ev('S.flags.chains["cevdet-teklif"].status'), "dead");
 });
 
-test("Wave 1 closure: all 123 Racon nodes have satisfiable gates and valid callbacks", () => {
+test("Wave 1 closure: all 141 Racon nodes have satisfiable gates and valid callbacks", () => {
   const game = loadGame();
   const result = JSON.parse(game.ev(`(function(){
     var H=raconContentH(), chains=window.RaconContent.CHAINS, seen={}, callbacks={}, reached=[], errors=[];
@@ -346,9 +347,9 @@ test("Wave 1 closure: all 123 Racon nodes have satisfiable gates and valid callb
     });
     return JSON.stringify({nodes:Object.keys(seen).length,reached:reached.length,errors:errors});
   })()`));
-  assert.equal(result.nodes, 123);
+  assert.equal(result.nodes, 141);
   assert.deepEqual(result.errors, []);
-  assert.equal(result.reached, 123);
+  assert.equal(result.reached, 141);
 });
 
 test("Wave 1 closure: Racon people consequences and crew memory survive save/load", () => {

@@ -2,6 +2,7 @@
 // labels. No DOM here, so the tests can read every sentence of a campaign.
 import { t, has, num, signed } from "./i18n.js";
 import { SKILLS, TRAITS } from "./rules.js";
+import { LIT } from "./events-data.js";
 import { land, person } from "./state.js";
 
 /** News rows of the year. */
@@ -89,6 +90,7 @@ export function effects(s, rows, ctx) {
     else if (key === "hostage") add(key, { who: names[x], house: names[y] }, "plain", "envoy");
     else if (key === "free") add(key, { who: names[x] }, "good", "ransom");
     else if (key === "stranger" || key === "foster") add(key, {}, "good", "baby");
+    else if (key === "guest") add(key, { who: LIT[x]?.name || "" }, "good", "baby");
     else if (key === "loseIl") add(key, { il: names[x] }, "bad", "fort");
     else if (key === "cadet") add(z || w ? "cadetFoe" : "cadet", { who: names[x], n: y }, z || w ? "bad" : "plain", "houses");
     else out.push({ text: key, tone: "plain", icon: "help" });
@@ -130,6 +132,7 @@ export function relationKey(s, p) {
     parents = (a) => [person(s, a.father), person(s, a.mother)].filter(Boolean);
   if (childOf(p, head)) return p.foster ? "foster" : woman ? "daughter" : "son";
   if (childOf(head, p)) return woman ? "mother" : "father";
+  if (p.lit) return "guest";
   if (!p.blood) return "inlaw";
   if (siblings(p, head)) return woman ? "sister" : "brother";
   for (const q of parents(p)) {

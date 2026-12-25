@@ -139,7 +139,11 @@ test("frozen baseline: historical-start-agnostic content and simulation sources 
   // daramcik-tc.js and intimacy.js let the partner catch one. No price, wage or market of the engine changes.
   // 2026-12-25 the owner asked for the last small gaps: daramcik-tc.js no longer charges the week for an errand that was
   // turned away (short of money, sent back at the door). No price, wage, chance or save field changes.
-  assert.equal(hash.digest("hex"), "0b60e07d51a4ca53daecd652bad38cac5c15b6a1504ebb1fbedaf2be77450136");
+  // 2026-12-25 the owner's rule that TC SIM, Boardworld and SOCIAL ENGINE have to say the same: the shared Daramcık pack
+  // (daramcik-pack.js, daramcik-locale.js) takes SOCIAL ENGINE's values for the night addresses, the sentences, the jobs a
+  // day and the names of four substances, and the six further substances SOCIAL ENGINE has (the owner asked for them the
+  // same day). No wage, market or save field of the engine changes.
+  assert.equal(hash.digest("hex"), "f7d7ff0fcc86a5369c869f7f9d516005eaa945e92f5ba24520ee64818e85be82");
 });
 test("accepted content counts remain intact", () => {
   assert.equal(JOBS.length, 58);
