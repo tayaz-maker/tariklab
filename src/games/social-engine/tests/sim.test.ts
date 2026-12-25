@@ -17,7 +17,7 @@ import { RENTALS, RING, SALES, SINGLES, TRADES, lifeAct, lifeMinute, lifeView, l
 import { valueOf } from "../sim/estate.ts";
 import { aidat } from "../sim/bina.ts";
 import { START_MIN } from "../core/time.ts";
-import { PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
+import { EDEBIYAT, PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
 import { STAT_KEYS } from "../sim/stats.ts";
 import { BIO } from "../world/lines.ts";
 import { findPath } from "../sim/path.ts";
@@ -34,10 +34,12 @@ const snapshot = (w: World): string => JSON.stringify(w);
 const moving = (n: { path: number[]; pi: number }) => n.pi < n.path.length;
 
 test("the cast and the map are internally consistent", () => {
-  // thirty in the old slice, four in Değirmenaltı, nine in Selvili, and six who carry the stories
-  assert.equal(PEOPLE.length, 49);
-  assert.equal(new Set(PEOPLE.map((p) => p.id)).size, 49);
-  assert.equal(new Set(PEOPLE.map((p) => p.name)).size, 49);
+  // thirty in the old slice, four in Değirmenaltı, nine in Selvili, and six who carry the stories; and twelve out of books, who come later
+  assert.equal(PEOPLE.length, 61);
+  assert.equal(EDEBIYAT.length, 12);
+  assert.equal(new Set(PEOPLE.map((p) => p.id)).size, 61);
+  assert.equal(new Set(PEOPLE.map((p) => p.name)).size, 61);
+  assert.equal(createWorld(3).npcs.length, 49, "a life begins with the forty-nine");
   for (const p of PEOPLE) {
     assert.ok(p.age >= 18, `${p.id} is an adult`);
     const home = BUILDINGS.find((b) => b.id === p.home);
@@ -91,6 +93,7 @@ test("thirty days without a player: nobody starves, the night is quiet, the day 
       expectedTrips = 0,
       trips = 0;
     const seenChat = new Set<string>(),
+      since = new Map<string, number>(), // the day on which each was here from its first hour
       outdoors = new Set<string>(),
       acts = new Map<string, Set<string>>();
     const DAYS = 30;
@@ -102,6 +105,7 @@ test("thirty days without a player: nobody starves, the night is quiet, the day 
       for (const n of w.npcs) {
         maxHunger = Math.max(maxHunger, n.hunger);
         if (!n.hidden) outdoors.add(`${dayOf(m)}:${n.id}`);
+        if (!since.has(n.id)) since.set(n.id, i < DAY * TPM ? 0 : dayOf(m) + 1);
         if (!acts.has(n.id)) acts.set(n.id, new Set());
         acts.get(n.id)!.add(n.act.type);
       }
@@ -136,7 +140,7 @@ test("thirty days without a player: nobody starves, the night is quiet, the day 
     assert.ok(dayVisible / daySamples >= 12, `at least 12 people are out during the day on average (seed ${seed}: ${(dayVisible / daySamples).toFixed(1)})`);
     assert.ok(chats / DAYS >= 20, `neighbours chat at least 20 times a day (seed ${seed}: ${(chats / DAYS).toFixed(1)})`);
     assert.ok(trips / expectedTrips >= 0.9, `commuters make at least 90% of weekday crossings (seed ${seed}: ${trips}/${expectedTrips})`);
-    const homebodies = w.npcs.filter((n) => [...Array(DAYS).keys()].filter((d) => outdoors.has(`${d}:${n.id}`)).length < DAYS - 2);
+    const homebodies = w.npcs.filter((n) => [...Array(DAYS).keys()].filter((d) => d >= since.get(n.id)! && outdoors.has(`${d}:${n.id}`)).length < DAYS - since.get(n.id)! - 2);
     assert.deepEqual(homebodies.map((n) => n.id), [], "everyone is seen outdoors practically every day");
     for (const [id, set] of acts) assert.ok(set.size >= 5, `${id} does at least five different things (${[...set]})`);
     assert.ok(w.feed.some((f) => f.text.includes("vapuru")), "the ferry shows up in the neighbourhood feed");

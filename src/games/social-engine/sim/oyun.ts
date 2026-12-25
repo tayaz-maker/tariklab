@@ -11,6 +11,7 @@ import type { Tale } from "../world/nizam.ts";
 import { BILARDOCU, BILARDO_SON, CAM, EVDE, JETON, KOC, KUPA, KUPA_SOZ, LAF, MAKINELER, NET, POTACI, POTA_SON, POTA_YER, YARISCI, YOL, type KupaId } from "../world/oyun.ts";
 import type { Group, View as Sheet } from "./finance.ts";
 import { pursue } from "./chase.ts";
+import { korktu } from "./cakisma.ts";
 import { duy } from "./duygu.ts";
 import { fromPurse } from "./estate.ts";
 import { rumour } from "./gossip.ts";
@@ -483,7 +484,7 @@ export function kupaAct(w: World, way: number, ok: boolean): string {
   if (way === 2) {
     d.tur = null;
     bump(p, "moral", -1);
-    return KUPA_SOZ.hukmen.replace("Saatinde gelmedin. ", "");
+    return `${KUPA_SOZ.hukmen.replace("Saatinde gelmedin. ", "")}${t.id === "bilardo" ? ` ${korktu()}` : ""}`;
   }
   p.energy = Math.max(4, p.energy - (t.id === "saha" ? 22 : 8));
   train(w, t.id === "saha" ? "beden" : "zihin", ok ? 8 : 5);

@@ -9,6 +9,7 @@ import { areaName } from "../world/map.ts";
 import { BITKILER, HOBILER, KURSLAR, MIKROFON, RESIM_AD, SAKSI, SARKI, SOKAKTA, VERDI, type Bitki, type HobiId, type Kurs } from "../world/hobi.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { View as Sheet } from "./finance.ts";
+import { hemen } from "./cakisma.ts";
 import { duy, halOf } from "./duygu.ts";
 import { basamak, ESIK, mutfakOf } from "./ev.ts";
 import { fromPurse } from "./estate.ts";
@@ -254,6 +255,7 @@ export function resimAct(w: World, what: string, i: number): string {
     if (h.resim.filter((x) => x.as).length >= 3) return "Üç çivi var, üçü de dolu.";
     if (!atHome(w)) return "Duvar evde.";
     r.as = true;
+    if (p.home.kind === "kira" && !p.home.prop) hemen(w, "civi:sukran"); // the wall is somebody's (sim/cakisma.ts)
     return "Astın, geri çekildin, biraz sola aldın, sonra yine sağa. Artık ev senin gibi duruyor.";
   }
   if (what === "sat") {

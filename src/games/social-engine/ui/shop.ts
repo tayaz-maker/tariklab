@@ -15,6 +15,7 @@ import { whenWord } from "../sim/agenda.ts";
 import { icon } from "./icons.ts";
 import { fixPic } from "./wares.ts";
 import { esc } from "./esc.ts";
+import { isi } from "../world/people.ts";
 
 type Act = (id: string, label: string, off?: string, cls?: string) => string;
 type Rows = (r: [string, string][]) => string;
@@ -113,7 +114,7 @@ function crew(w: World, s: Shop, act: Act, rows: Rows): string {
     list = handsFor(w);
   return `${mine || `<p class="ph-none">Tek başınasın. Yardımcı olursa sen yokken de dükkân açılır; ikiniz varken sıra çabuk erir.</p>`}
     ${rows([["Maaş günü", "ayın beşi"], ["Sabit gider", `${tl(fixedCost(s, ownsRoom(w.player, s.at)))}/ay`]])}
-    ${s.hands.length < 2 ? `<h4>Çalışmak isteyenler</h4>${list.map(({ n, ask, why: no }) => `<div class="ph-job"><b>${esc(n.title)}</b><small>${esc(n.job?.label ?? "mahalleli")} · ${tl(ask)}/ay ister${no ? ` · ${esc(no)}` : ""}</small>${no ? "" : `<div class="ph-two">${act(`iseal:${n.id}:1`, "Sigortalı al", "", "go")}${act(`iseal:${n.id}:0`, "Sigortasız al")}</div>`}</div>`).join("")}` : ""}`;
+    ${s.hands.length < 2 ? `<h4>Çalışmak isteyenler</h4>${list.map(({ n, ask, why: no }) => `<div class="ph-job"><b>${esc(n.title)}</b><small>${esc(isi(n))} · ${tl(ask)}/ay ister${no ? ` · ${esc(no)}` : ""}</small>${no ? "" : `<div class="ph-two">${act(`iseal:${n.id}:1`, "Sigortalı al", "", "go")}${act(`iseal:${n.id}:0`, "Sigortasız al")}</div>`}</div>`).join("")}` : ""}`;
 }
 
 function place(w: World, s: Shop, act: Act, rows: Rows): string {

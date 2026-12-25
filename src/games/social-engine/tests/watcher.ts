@@ -16,7 +16,7 @@
 // and one to whom the calendar comes: ice, fifteen seconds, paper on every door.
 // and one whose name stands under somebody's loan, whose mother has moved in, or who waits for a telephone to ring about a child.
 import type { Bill, World } from "../core/types.ts";
-import { DAY, START_MIN, TPM, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
+import { DAY, START_MIN, TPM, dayOf, dowOf, hm, minuteOf, nextMonthStart } from "../core/time.ts";
 import { gunNo } from "../core/genelge.ts";
 import { createWorld } from "../sim/create.ts";
 import { emptyQuarter } from "../sim/quarter.ts";
@@ -42,10 +42,12 @@ import { makeWheels } from "../sim/wheels.ts";
 import type { Wheels } from "../core/types.ts";
 import { baslat, omurOf } from "../sim/fate.ts";
 import { saatOf } from "../sim/saat.ts";
+import { edebOf, yerles } from "../sim/edebiyat.ts";
+import { EDEBIYAT } from "../world/people.ts";
 import { sonCuma } from "../sim/hobi.ts";
 import type { Cause } from "../world/fate.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci", "oyuncu", "yolcu", "devirli", "vefali"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci", "oyuncu", "yolcu", "devirli", "vefali", "komsulu"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -378,6 +380,53 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
       v.yuva = { st: [1, 2, 3, 4][seed % 4], next: (d + 2) * DAY + hm(14), n: d, c: seed % 4 > 1 ? "Umut" : "", yas: 6 };
       while (dowOf(v.yuva.next) !== (v.yuva.st === 2 ? 5 : 2)) v.yuva.next += DAY;
       v.kagit = { m: now, ev: "esit", can: "riza", soz: 1 };
+    }
+  }
+  if (kind === "komsulu") {
+    // the twelve have been here for a while and want something: a Saturday on a hill, a morning at the headman's, forty people on a Saturday night, a lamp under
+    // a roof, a favour, a florist; or two things at one hour: the first of the month and a seat beside somebody, a consulate that says no, a boat at nine, a
+    // notebook with room in it
+    const turn = Math.floor(seed / KINDS.length) % 3,
+      d = 58 + (seed % 7),
+      now = d * DAY + hm(8);
+    w.tick = (now - START_MIN) * TPM;
+    minuteOf(w);
+    know(["elif", "nuri", "erkan", "hasan"], 45);
+    p.fin.bank = 4000;
+    p.money = 900;
+    p.phone.plan = now + 90 * DAY;
+    p.rent = { ...p.rent, due: now + 30 * DAY, owed: 0, since: 0 };
+    const e = edebOf(w),
+      next = (dow: number, tod: number): number => {
+        let k = d + 1;
+        while (dowOf(k * DAY) !== dow) k++;
+        return k * DAY + tod;
+      };
+    e.from = d - 60;
+    for (const id of EDEBIYAT) {
+      yerles(w, id);
+      e.f[`geldi:${id}`] = d - 30;
+      w.npcs.find((n) => n.id === id)!.rel.player = 44;
+    }
+    for (const n of w.npcs) p.met[n.id] = { n: 3, day: 0, facts: 0, small: 0, news: 0 };
+    if (turn === 0) {
+      e.g.kihano = { s: "!sefer", m: next(5, hm(7, 30)), n: 0, f: [] };
+      e.g.merve = { s: "!iyilik", m: now + 2 * DAY, n: 0, f: [] };
+      e.g.celil = { s: "!papatya", m: now + DAY, n: 0, f: [] };
+    }
+    if (turn === 1) {
+      e.g.sadik = { s: "!dava", m: next(2, hm(11)), n: 0, f: [] };
+      e.g.celil = { s: "!parti", m: next(5, hm(21)), n: 0, f: [] };
+      e.g.vedat = { s: "!nobet", m: now, n: 0, f: [] };
+    }
+    if (turn === 2) {
+      for (const [id, s_] of [["kihano", "dost"], ["sadik", "bufe"], ["celil", "yeni"]] as const) e.g[id] = { s: `son:${s_}`, m: now - 9 * DAY, n: 0, f: [] };
+      const first = nextMonthStart(d) * DAY + hm(20);
+      p.home = { ...p.home, kind: "kira", rent: 350, prop: null };
+      p.rent.due = first;
+      p.gezi = { plan: { k: "sinema", id: "vapur", m: first + 30, who: "elif", st: "soz", adim: 0 }, gordu: {}, kitap: [], okudu: [], bilir: {}, paket: [], verdi: {}, f: {} };
+      e.cakSira = { id: ["olmadi:elif", "dursun:faceless", "vapur:elif"][seed % 3], m: now + 2 * 60 };
+      e.conk = { m: now, l: [], gor: {}, son: -1 };
     }
   }
   if (kind === "unlu") {

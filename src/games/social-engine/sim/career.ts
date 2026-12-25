@@ -382,7 +382,7 @@ function choose(w: World): Moment {
   return pick2(w, fresh.length ? fresh : list);
 }
 export type WayOut = { id: string; label: string; check?: [Attr, number]; chance?: number; /** How likely one lives through it by this way (sim/fate.ts). */ sans?: number; /** It takes one away for days, brings somebody to stay, or costs more than small change: nobody but the player says yes to that. */ far?: boolean; /** It is done with a finger and not with dice, and this is how long (ui/yuzles.ts). */ oyun?: string };
-export type View = { k: string; title: string; who: Face; text: string; ways: WayOut[]; /** How far things have gone: what, how much of it, and in which colour. */ bars?: [string, number, string?][] };
+export type View = { k: string; title: string; who: Face; text: string; ways: WayOut[]; /** Somebody else's words, in their own language, and out of which book. */ soz?: { t: string; dil: string; eser: string }; /** How far things have gone: what, how much of it, and in which colour. */ bars?: [string, number, string?][] };
 /** What has come up, laid out for whoever has to answer it. */
 export function momentView(w: World): View | null {
   const p = w.player,

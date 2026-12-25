@@ -17,7 +17,9 @@ import type { Tale, Way } from "../world/nizam.ts";
 import type { Action, Group, View as Sheet } from "./finance.ts";
 import type { View } from "./career.ts";
 import { cannot, clash } from "./agenda.ts";
+import { filmdenSonra } from "./cakisma.ts";
 import { duy } from "./duygu.ts";
+import { kart } from "./edebiyat.ts";
 import { fromPurse } from "./estate.ts";
 import { waysOf } from "./fame.ts";
 import { ilerle } from "./hobi.ts";
@@ -393,6 +395,7 @@ function cikis(w: World, way: number, ok: boolean): string {
   g.plan = null;
   if (!n) return fikir > 0 ? (f ? `İçinden söyledin: "${f[5]}" Haklıydın.` : "Eve kadar gülümsedin; bir iki kişi de sana gülümsedi, sebepsiz.") : f ? `"${f[6]}" dedin, yüksek sesle. Yanındaki yabancı "bence de," dedi.` : "Bazı akşamlar akşamdır, o kadar.";
   cikar(w, n, p.x + 0.9, p.y, 20);
+  filmdenSonra(w, n); // somebody has a boat to catch in the morning (sim/cakisma.ts)
   const theirs = sevdi(n, q.id) ? 1 : -1,
     same = theirs === fikir,
     fight = !same && !love && hash(hashStr(n.id), q.m) < 0.28 + ((n.rel.player ?? 0) < 20 ? 0.15 : 0);
@@ -432,7 +435,7 @@ const YAKIN: Record<string, Zevk> = { sami: "deniz", yusuf: "deniz", tolga: "den
 const zevkHepsi = (): Zevk[] => Object.keys(ZEVK) as Zevk[];
 /** What somebody is glad of, twice, and what they would not know what to do with. */
 export function zevkler(n: Npc): { iyi: Zevk[]; kotu: Zevk } {
-  const a = YAKIN[n.id] ?? zevkHepsi()[Math.floor(hash(hashStr(n.id), 9783) * 8)],
+  const a = kart(n)?.sever ?? YAKIN[n.id] ?? zevkHepsi()[Math.floor(hash(hashStr(n.id), 9783) * 8)],
     rest = zevkHepsi().filter((z) => z !== a),
     b = rest[Math.floor(hash(hashStr(n.id), 9785) * rest.length)],
     c = rest.filter((z) => z !== b);

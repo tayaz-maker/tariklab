@@ -29,7 +29,7 @@ export function matchLookOf(id: string): Look {
   const r = (k: number, n: number): number => Math.floor(hash(hashStr(id), k, 9941) * n);
   return OZEL[id] ?? { skin: r(1, 4), hair: r(2, 5), style: [0, 1, 4, 5][r(3, 4)], top: r(4, 13), bottom: r(5, 3), build: r(6, 3), extra: 0 };
 }
-const ADLAR: Record<string, string> = { tezgah: "Yan masadaki", cocuk: "Makinenin başındaki kız", rovans: "Kapıda bekleyen", faul: "Kravatlı biri", bozuk: "Selvili'den bir çocuk" };
+const ADLAR: Record<string, string> = { tezgah: "Yan masadaki", cocuk: "Makinenin başındaki kız", rovans: "Kapıda bekleyen", faul: "Kravatlı biri", bozuk: "Selvili'den bir çocuk", saka: "Kaşığı tutan", dursun: "Yan kulvardaki" };
 export const faceless = (id: string): Face | null => {
   const a = id.split(":")[1];
   return ADLAR[a] ? { name: ADLAR[a], look: { ...matchLookOf(a), ...(a === "cocuk" ? { style: 3, extra: 3 << 21 } : a === "bozuk" ? { extra: 3 << 21 } : {}) }, ...(a === "cocuk" || a === "bozuk" ? { kid: true } : {}) } : null;

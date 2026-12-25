@@ -308,6 +308,18 @@ Gelenin cezası son iki ayda geçirilenin yüzde elli beşi: en hızlı yol, en 
 
 **Köprü altı.** Kırk hayat, on üçer hafta; en iyi mal seçilir, panelvanla taşınır, çarşıya azar azar satılır, kimse yakalanmaz: haftada ortalama ₺263, onda biri ₺149'un altında, onda biri ₺457'nin üstünde. Asgari ücretin haftalığı ₺327'ydi. Yakalananın kasaları da gider.
 
+## Edebiyat komşuları (E2)
+
+On iki yeni komşu mahallenin parasını **artırmaz**. İlk ölçümde artırıyordu: başkasına bırakılan dükkân ayda −₺490 yerine ₺578 getiriyordu. Artık sonradan gelen, alışverişten bir **pay** alır, üstüne eklemez (`sim/shop.ts pay`). Tek tohum, yüz gün, ₺7.092'ye açılan kafe:
+
+| Dükkân | On ikiden önce | İlk yazılışta | Şimdi |
+| --- | --- | --- | --- |
+| Başkasına bırakılan | −₺490 | ₺578 | −₺348 |
+| Günde bir uğranan | ₺1.120 | ₺1.670 | ₺1.058 |
+| Başında durulan | ₺3.615 | ₺4.067 | ₺3.580 |
+
+Para giren ve çıkan yerler azdır: Sadık'ın köftesi ₺9, Nurettin'in defteri ₺12. Dertlerin içinde para getiren tek yol Şahin Bey'in raporunu eksiksiz yazmaktır (₺60, maneviyattan 9 yer); aynı saate düşenlerde en büyüğü bir gece kapının arkasında duran çantadır (₺90, aranmayı 14 artırır). Öbürleri ₺4 ile ₺14 arasındadır ve çoğu para götürür. Gelen davet sayısı değişmedi (on iki hayat, birer ay: on ikiden önce 111, sonra 106).
+
 ## Yılların izi ve verilen sözler (D9e, D9f)
 
 **Kesintiler** (altı hayat, dört yıl): elektrik yılda iki ila beş akşam, su yılda 0,7 ile 2,6 gün, sallanan lamba 0,1 ile 0,8. **Çanta** sekiz parça, toplam ₺72. **Deprem sigortası** kapı başına yılda ₺118.

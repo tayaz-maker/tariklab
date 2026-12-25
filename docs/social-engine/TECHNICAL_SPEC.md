@@ -59,7 +59,7 @@ Tarayıcı botu bütün oyun oturumunu bu görünümde oynar; ayrıca eski "Gör
 
 ### Son cila (19 Aralık 2026)
 
-- `world/people.ts` `STORY_CAST` ve `world/lines.ts` `STORY_REMARKS`: hikâye kadrosu ve satırları yalnız Social Engine'dedir. `scripts/daramcik-lines-build.mjs` bunları süzer; ortak Daramcık paketi 43 komşuyla, bayt bayt aynı kalır. Kadroya biri eklenirse bu iki listeye de eklenmelidir, yoksa `scripts/daramcik-pack.test.mjs` kırılır.
+- `world/people.ts` `STORY_CAST` ve `world/lines.ts` `STORY_REMARKS`: hikâye kadrosu ve satırları yalnız Social Engine'dedir. `scripts/daramcik-lines-build.mjs` bunları süzer; E2'den beri (sahibinin kuralı: üç oyun, tek hayat) edebiyat komşuları da pakettedir: 55 komşu. Hikâye kadrosuna biri eklenirse bu iki listeye de eklenmelidir; mahalleye biri eklenirse paket yeniden üretilir (HANDOFF "E2"), yoksa `scripts/daramcik-pack.test.mjs` kırılır.
 - `sim/story.ts` `storyLine(w, id)`: defterdeki satır (nerede bulunur, neyi bekliyor). `dueScene` ve `storyLine` kayda dokunmaz (`peek`); hikâye ancak sahne açılınca başlar.
 - Ara sahneler: `nuri15` (veresiye defteri, `f.help`) ve `deniz15` (mahalleyi gezdirme). `nuri2`'de `law + people + help >= 2` zarsız kazandırır.
 - Hedefler: `story` (Mahalleli) ve `storyEnd` (Ayakta).
