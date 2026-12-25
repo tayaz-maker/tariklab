@@ -9,7 +9,7 @@ import type { Chore, Convo, Npc, Player, Routine, World } from "../core/types.ts
 import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
 import { hash } from "../core/rng.ts";
 import { r2 } from "../core/money.ts";
-import { SERVICES, SPOTS, STROLL, W, buildingById, homeOfTier, homeSpots } from "../world/map.ts";
+import { SERVICES, SPOTS, STROLL, W, buildingById, homeOfTier, homeSpots, isOpen, roomAt } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
 import { findPath, wayTo } from "./path.ts";
 import { BUCKET, LANDLORD, findTarget, interact, priceFor, talkChoose, talkEnd, talkStart, wantsRunner } from "./player.ts";
@@ -30,7 +30,7 @@ import { rideOf } from "./wheels.ts";
 import { clean, handWash } from "./wear.ts";
 import { isRaining, moving, visible } from "./npc.ts";
 import { isWinter, sunset } from "../core/season.ts";
-import { calisWhy, resimWhy } from "./hobi.ts";
+import { EVDE, calisWhy, resimWhy } from "./hobi.ts";
 import { istekYol } from "./heves.ts";
 import { hasTrait } from "./rpg.ts";
 import { doTonight, tonight } from "./child.ts";
@@ -421,7 +421,9 @@ function elWhy(w: World, k: string): string {
     id = k === "saz" ? "muzik" : "tamir";
   if (k === "saksi") return h?.saksi.some((s) => s && s.su < day) ? "" : "sulandı";
   if (k === "boya") return h?.f["g:resim"] === day ? "bugünlük oldu" : resimWhy(w);
-  return h?.f[`g:${id}`] === day ? "bugünlük oldu" : calisWhy(w, id);
+  // whoever is out can still make up their mind to go home for it
+  const why = h?.f[`g:${id}`] === day ? "bugünlük oldu" : calisWhy(w, id);
+  return why === EVDE ? "" : why;
 }
 /** An hour to oneself. What it is spent on goes round, so that no two evenings are quite the same. */
 function leisure(w: World, r: Routine, m: number): Chore {
@@ -440,7 +442,7 @@ function leisure(w: World, r: Routine, m: number): Chore {
     tea = (): Chore | null => (idle > 95 && tod >= KAHVE.open && tod < KAHVE.close - 60 && p.money >= 8 && !daily(r, "kahve", day) && again(r, "kahve", m) ? chore("kahve", m, 120) : null),
     shore = (): Chore | null => (!isRaining(w, m) && !isWinter(m) && !late && again(r, "bank", m) ? chore("bank", m, 60, { n: 25 + (turn % 25) }) : null),
     thing = (): Chore | null => {
-      const list = p.house.items.filter((i) => FURN[i.k].use && i.k !== "halter" && (own(i.k) ? !elWhy(w, i.k) : FURN[i.k].use![1] > 0 && (i.k === "masa" || !(i.k in CRAFT_TOOLS)) && p.house.used[i.k] !== day && !(i.k === "camasir" && p.closet.kir < 35)));
+      const list = p.house.items.filter((i) => FURN[i.k].use && i.k !== "halter" && !daily(r, `yok:${i.id}`, day) && (own(i.k) ? (i.k === "saksi" || again(r, "el", m)) && !elWhy(w, i.k) : FURN[i.k].use![1] > 0 && (i.k === "masa" || !(i.k in CRAFT_TOOLS)) && p.house.used[i.k] !== day && !(i.k === "camasir" && p.closet.kir < 35)));
       if (!list.length || !again(r, "esya", m)) return null;
       // whatever has been left alone the longest; among those it goes round
       const since = (k: string): number => (own(k) ? (k === "saksi" ? -1 : (p.hobi?.f[`g:${HAND[k]}`] ?? -1)) : (p.house.used[k] ?? -1)),
@@ -869,20 +871,24 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     if (!i || p.held) return true;
     if (c.x === undefined) {
       const f = FURN[i.k],
-        at = [[i.x + 0.5, i.y + f.h], [i.x + f.w, i.y], [i.x - 1, i.y], [i.x, i.y - 1]].map(([x, y]) => [Math.floor(x) + 0.5, Math.floor(y) + 0.5]).find(([x, y]) => wayTo(p.x, p.y, x, y).length || (Math.floor(p.x) === Math.floor(x) && Math.floor(p.y) === Math.floor(y)));
-      if (!at) return giveUp(r, "esya", m + 90), true;
+        at = [[i.x + 0.5, i.y + f.h], [i.x + f.w, i.y], [i.x - 1, i.y], [i.x, i.y - 1]].map(([x, y]) => [Math.floor(x) + 0.5, Math.floor(y) + 0.5]).filter(([x, y]) => isOpen(Math.floor(x), Math.floor(y)) && roomAt(Math.floor(x), Math.floor(y)) === roomAt(i.x, i.y)).find(([x, y]) => wayTo(p.x, p.y, x, y).length || (Math.floor(p.x) === Math.floor(x) && Math.floor(p.y) === Math.floor(y)));
+      if (!at) {
+        r.f[`yok:${i.id}`] = dayOf(m); // nobody can get at it today; there are other things
+        return true;
+      }
       [c.x, c.y] = at;
     }
     const at = go(w, c, c.x, c.y!);
     if (at === 0) return false;
     const t = findTarget(w);
-    if (t?.kind === "use" && Number(t.id) === i.id && own(i.k)) {
-      const said = door(w, "", "serviceAct", "hobi", OWN[i.k], 0);
-      if (said && !p.held) giveUp(r, "esya", m + 90);
+    if (at > 0 && own(i.k)) {
+      door(w, "", "serviceAct", "hobi", OWN[i.k], 0); // hands that know what they came for do not mind that something else stands nearer
+      if (p.held && i.k !== "saksi") giveUp(r, "el", m + 330); // one of them before noon and one after it is an hour well spent; all four in a row is a course
     } else if (t?.kind === "use" && Number(t.id) === i.id) {
       door(w, "", "interact");
       if (i.k === "halter") r.f.spor = dayOf(m);
-    } else giveUp(r, "esya", m + 90);
+    }
+    if (!p.held && p.house.used[i.k] !== dayOf(m)) r.f[`yok:${i.id}`] = dayOf(m); // nothing came of it: there are other things today
     return true;
   },
   /** Too little time to begin anything: a few minutes on one's feet. */

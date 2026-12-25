@@ -1,0 +1,1 @@
+import{a as e}from"./chunk-7BZ4QLUB.js";var i,h,r,a,n,f,o,x,l,m,p,s;e(import("./heir-ZOMSQCHA.js").then(t=>{({heirMinute:i,heirView:h,heirAct:r,estateOf:a,taxOn:n,giftTax:f,shareOf:o,heirs:x,handWhy:l,handText:m,inherit:p,lineage:s}=t)}));export{i as a,h as b,r as c,a as d,o as e,x as f,l as g,m as h,p as i,s as j};

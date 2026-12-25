@@ -54,12 +54,13 @@ export function calisWhy(w: World, id: HobiId): string {
   const p = w.player,
     d = HOBILER[id];
   if (!aletVar(p, id)) return `${FURN[d.alet].name.toLocaleLowerCase("tr")} ister`;
-  if (!atHome(w)) return "evde";
   if (p.held || p.sleepUntil) return "şimdi olmaz";
   if (p.energy < 14) return "yorgunsun";
   if (id === "muzik" && (todOf(minuteOf(w)) >= hm(23) || todOf(minuteOf(w)) < hm(8))) return "bu saatte üst kat çalar, kapıyı";
-  return "";
+  return atHome(w) ? "" : EVDE;
 }
+/** All that is wrong is that one is not at home. */
+export const EVDE = "evde";
 /** An hour at it, at home. `el`: how well it went under one's fingers (ui/el.ts), or null. */
 export function calis(w: World, id: HobiId, el: number | null): string {
   if (calisWhy(w, id)) return "Olmaz.";

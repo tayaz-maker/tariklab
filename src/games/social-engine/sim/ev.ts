@@ -74,7 +74,7 @@ export function pisir(w: World, id: string, el: number | null): string {
   k.n[id] = (k.n[id] ?? 0) + 1;
   k.f.ocak = m;
   k.f.id = TARIFLER.indexOf(t);
-  const up = ogren(w, 6 + t.zor * 3 + Math.round(q * 4));
+  const up = ogren(w, (6 + t.zor * 3 + Math.round(q * 4)) * kacinci(w));
   p.done.cooked = (p.done.cooked ?? 0) + 1;
   p.house.dirt = Math.min(100, dirtOf(p) + 2 + t.zor);
   if (fire) {
@@ -98,6 +98,14 @@ export function pisir(w: World, id: string, el: number | null): string {
   hold(w, "mutfak", Math.round(t.dk * (huyVar(p, "pratik") ? 0.75 : 1)));
   p.house.laf = `${q >= 0.36 ? t.oldu : t.olmadi} (${t.ad}: ${kivam(q)}${left > 0 ? `, dolapta ${left} tabak` : ""})${up}`;
   return TENCERE[Math.floor(hash(w.seed, m, 9921) * TENCERE.length)];
+}
+/** Which pot of the day it is: the first teaches, the third is only dinner. */
+function kacinci(w: World): number {
+  const k = mutfakOf(w),
+    day = dayOf(minuteOf(w));
+  k.f.say = k.f.gun === day ? (k.f.say ?? 0) + 1 : 1;
+  k.f.gun = day;
+  return [1, 0.5, 0.2][Math.min(2, k.f.say - 1)];
 }
 /** One gets better at it; says so when it is a step. */
 function ogren(w: World, by: number): string {
@@ -125,7 +133,7 @@ export function kendince(w: World): string {
   k.n[t.id] = (k.n[t.id] ?? 0) + 1;
   k.f.ocak = m;
   k.f.id = TARIFLER.indexOf(t);
-  const up = ogren(w, 5 + t.zor * 2);
+  const up = ogren(w, (1.6 + t.zor * 0.8) * kacinci(w)); // done without thinking it teaches a third of what it teaches otherwise
   if (q >= 0.66) duy(w, "lezzet", "", 0.8);
   return `${q >= 0.36 ? t.oldu : t.olmadi}${up}`;
 }
@@ -270,7 +278,7 @@ function alevden(w: World, word: string): string {
   const cost = 260 + Math.round(hash(w.seed, m, 9947) * 20) * 10;
   e.f.ocakYok = m + 4 * DAY;
   p.fin.bank = r2(p.fin.bank - cost);
-  return `${yandi(w, 2, "İtfaiye söndürdü; her şey hem ıslak hem isli.")} Tamiri ${tl(cost)}, dört gün ocak yok. Kaptan \"doğrusunu yaptın\" dedi; bunu bir daha düşün.`;
+  return `${yandi(w, 2, "İtfaiye söndürdü; her şey hem ıslak hem isli.")} Tamiri ${tl(cost)}, dört gün ocak yok. Kaptan "doğrusunu yaptın" dedi; bunu bir daha düşün.`;
 }
 export function evAct(w: World, at: At, way: number, ok: boolean): string {
   const p = w.player,
@@ -510,8 +518,7 @@ export function mutfakSheet(w: World): Sheet {
   };
 }
 export function tamiratSheet(w: World): Sheet {
-  const p = w.player,
-    e = evOf(w),
+  const e = evOf(w),
     home = atHome(w);
   return {
     title: "Evdeki bozuklar",

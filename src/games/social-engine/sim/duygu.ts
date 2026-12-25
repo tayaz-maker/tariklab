@@ -45,6 +45,17 @@ export const kalan = (q: Duygu["l"][number], m: number): number => {
 };
 /** Counted for whoever has wished for one of them (sim/heves.ts). */
 const SAYILAN = new Set(["gunbatti", "yagmurda", "uykunaldin", "dans"]);
+/** One gets used to things: the same small one day after day is worth less and less, until it has not been there for a while. What is large, and what
+ * simply is so, one does not get used to. */
+function alisik(d: Duygu, why: string, m: number): number {
+  const n = NEDEN[why];
+  if (n.h <= 1 || n.g >= 45) return 1;
+  const day = m / DAY,
+    left = Math.max(0, (d.f[`r:${why}`] ?? 0) - (day - (d.f[`rm:${why}`] ?? day)) / 3);
+  d.f[`r:${why}`] = Math.min(3, left + 1);
+  d.f[`rm:${why}`] = Math.round(day * 100) / 100;
+  return 1 / (1 + 0.3 * left);
+}
 /** Something has been felt. `ad`: whom or what it is about. */
 export function duy(w: World, why: string, ad = "", scale = 1): void {
   const n = NEDEN[why];
@@ -52,11 +63,11 @@ export function duy(w: World, why: string, ad = "", scale = 1): void {
   const p = w.player,
     d = duyOf(w),
     m = minuteOf(w),
-    g = clamp(n.g * scale * huyuna(p, n.k), 4, 90),
-    had = d.l.find((q) => q[1] === why);
+    had = d.l.find((q) => q[1] === why),
+    g = clamp(n.g * scale * huyuna(p, n.k) * (had ? 1 / (1 + 0.3 * Math.max(0, (d.f[`r:${why}`] ?? 1) - 1)) : alisik(d, why, m)), 4, 90);
   if (had) {
     // the same again does not pile up: it begins anew, and counts for a little more if it is a thing that happens
-    had[2] = Math.min(90, Math.max(kalan(had, m), g) + (n.h > 1 ? 4 : 0));
+    had[2] = Math.min(90, Math.max(kalan(had, m), g + (n.h > 1 ? g * 0.12 : 0)));
     had[3] = m + sure(p, why);
     if (ad) had[4] = ad;
   } else d.l.push(ad ? [n.k, why, g, m + sure(p, why), ad] : [n.k, why, g, m + sure(p, why)]);

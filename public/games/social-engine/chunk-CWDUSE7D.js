@@ -1,1 +1,0 @@
-import{a as R}from"./chunk-7BZ4QLUB.js";var A,L,e,o,r,K;R(import("./heves-5WK6XL6V.js").then(t=>{({AMACLAR:A,ISTEKLER:L,OLDU:e,HUYLAR:o,BIRAKIR:r,KORKULAR:K}=t)}));export{A as a,L as b,e as c,o as d,r as e,K as f};

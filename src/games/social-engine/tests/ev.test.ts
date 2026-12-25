@@ -467,6 +467,15 @@ test("the pages say all of it, and a year at home with a stove is lived through"
       else u.player.career.at = null;
     }
   }
-  assert.ok((u.player.done.cooked ?? 0) >= 8 && Object.keys(u.player.mutfak!.n).length >= 3 && u.player.mutfak!.xp > 40, JSON.stringify([u.player.done.cooked, u.player.mutfak]));
+  assert.ok((u.player.done.cooked ?? 0) >= 8 && Object.keys(u.player.mutfak!.n).length >= 3, JSON.stringify([u.player.done.cooked, u.player.mutfak]));
+  // what is cooked without a thought teaches something, and nowhere near what the same pots teach whoever stands over them
+  const own = life(8, 60, hm(18)),
+    pots = u.player.done.cooked!;
+  for (let i = 0; i < pots; i++) {
+    own.tick = ((60 + i) * DAY + hm(18) - 300) * TPM;
+    Object.assign(own.player, { held: null, sleepUntil: 0, energy: 90, money: 500 });
+    pisir(own, TARIFLER[i % 3].id, 0.6);
+  }
+  assert.ok(u.player.mutfak!.xp > 10 && u.player.mutfak!.xp < mutfakOf(own).xp / 2, JSON.stringify([u.player.mutfak!.xp, mutfakOf(own).xp, pots]));
   void dayOf;
 });

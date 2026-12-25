@@ -143,9 +143,16 @@ const TELLER = ["#ff4fa3", "#4fe3e0", "#ffd23f"];
 /** A bead for each string, in a shape of its own, so that nobody has to tell them by the colour. */
 function boncuk(c: Ctx, l: number, x: number, y: number, ink: string): void {
   const q = (dx: number, dy: number, w: number, h: number): void => r(c, x + dx, y + dy, w, h, ink);
-  if (l === 0) for (let i = 0; i <= 5; i++) q(-i, i - 5, i * 2 + 1, 1), q(-i, 5 - i, i * 2 + 1, 1);
-  else if (l === 1) q(-3, -5, 7, 11), q(-5, -3, 11, 7), q(-4, -4, 9, 9);
-  else q(-5, -5, 11, 11);
+  if (l === 0)
+    for (let i = 0; i <= 5; i++) {
+      q(-i, i - 5, i * 2 + 1, 1);
+      q(-i, 5 - i, i * 2 + 1, 1);
+    }
+  else if (l === 1) {
+    q(-3, -5, 7, 11);
+    q(-5, -3, 11, 7);
+    q(-4, -4, 9, 9);
+  } else q(-5, -5, 11, 11);
   c.fillStyle = "#fffbe8";
   c.fillRect(Math.round(x) - 2, Math.round(y) - (l === 0 ? 2 : 3), 2, 2);
 }
