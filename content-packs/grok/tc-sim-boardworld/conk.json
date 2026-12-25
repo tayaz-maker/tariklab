@@ -1,0 +1,52 @@
+[
+  {
+    "id": "tc-s-soz-27",
+    "soz_no": 27,
+    "yer": "İş kursu",
+    "konusan": "Kurs",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Grau, teurer Freund, ist alle Theorie, / Und grün des Lebens goldner Baum.\n\nGridir, sevgili dostum, bütün kuram; / yeşildir hayatın altın ağacı.",
+        "yazar": "J.W. von Goethe",
+        "eser": "Faust",
+        "etki": "Kuramı seçmek o hamlede para ve saat yer, iş bulunmaz. İşi seçmek kursu kaçırır, nakit o gün.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "tc-s-soz-59",
+    "soz_no": 59,
+    "yer": "Bir iş görüşmesi",
+    "konusan": "Karşı taraf",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Mediocrity knows nothing higher than itself; but talent instantly recognizes genius…\n\nVasatlık kendinden yükseğini tanımaz; ama yetenek dehayı hemen tanır…",
+        "yazar": "Arthur Conan Doyle",
+        "eser": "Korku Vadisi",
+        "etki": "Kendinden yükseği görünce çekilmek o işi kaybettirir. Kalmak reddedilme riski, saat gider. İkisi birden olmaz.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  }
+]

@@ -1,0 +1,48 @@
+[
+  {
+    "id": "bw-ic-01",
+    "yer": "Kurs",
+    "konusan": "Kurs",
+    "kosul": "Bir hamle. İş de açık.",
+    "metin": "Kuram yeşil, iş nakit. İkisi aynı hamle değil.",
+    "secenekler": [
+      {
+        "id": "kuram",
+        "metin": "Kuram.",
+        "etki": "para ve saat gider. iş bulunmaz.",
+        "sonuc": "Kâğıt kalır."
+      },
+      {
+        "id": "is",
+        "metin": "İş.",
+        "etki": "nakit. kurs kaçar.",
+        "sonuc": "Hamle biter."
+      }
+    ],
+    "baglandigi_sistem": "hamle, para, kurs.",
+    "neden_faydali": "Aynı hamle iki kazanç vermesin."
+  },
+  {
+    "id": "bw-ic-02",
+    "yer": "Görüşme",
+    "konusan": "Karşı taraf",
+    "kosul": "Bir iş görüşmesi açık.",
+    "metin": "Karşıdaki senden kıdemli.",
+    "secenekler": [
+      {
+        "id": "cek",
+        "metin": "Çekil.",
+        "etki": "iş yok. saat durur.",
+        "sonuc": "Kapı kapanır."
+      },
+      {
+        "id": "kal",
+        "metin": "Kal.",
+        "etki": "saat gider. ret gelebilir.",
+        "sonuc": "Cevap o hamlede."
+      }
+    ],
+    "baglandigi_sistem": "hamle, iş.",
+    "neden_faydali": "Kalmak zafer sayılmasın."
+  }
+]
