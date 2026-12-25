@@ -3,7 +3,7 @@
 // is in world/fairs.ts. It comes after the first screen (core/late.ts): no such day begins there.
 import { hash } from "../core/rng.ts";
 import { FAIR, MID, TREE, type Out } from "../world/fairs.ts";
-import { SPOTS } from "../world/map.ts";
+import { GOZLER, SPOTS } from "../world/map.ts";
 import { c, planks } from "./kit.ts";
 import { OUT, Pix, dk, hex, lt, type Ink } from "./pix.ts";
 import { thing, type Thing } from "./things.ts";
@@ -120,6 +120,28 @@ export function quayside(n: number): Piece[] {
   if (many) wharf.push({ th: thing("boat", 6), x: 17.3, y: 28.1, d: 28.5, lights: [[41, 3, "#ffe08a"], [12, 8, "#7dffe0"]] });
   for (let i = 0; i < many; i++) wharf.push({ th: crate(i), x: HEAP[i][0], y: HEAP[i][1], d: 26.8 + i / 50, lights: [] });
   return wharf;
+}
+
+/** A grey box with an eye in it: over a door, or on a pole of its own. Put out, it hangs its head and its little lamp is dark. */
+const box = (pole: boolean, on: boolean): Thing => make(`goz${pole}${on}`, () => {
+  const g = new Pix(15, pole ? 52 : 14),
+    k = hex("#c4cad8"),
+    x = 2;
+  if (pole) g.r(7, 9, 2, 41, c.iron).r(7, 9, 1, 41, lt(c.iron)).r(5, 49, 6, 2, c.iron);
+  g.r(x + 5, 1, 2, 3, c.iron).r(x + 3, 1, 6, 1, c.iron);
+  if (on) g.r(x, 4, 11, 5, k).r(x, 4, 11, 1, lt(k, 2)).r(x, 8, 11, 1, dk(k, 1.4)).r(x - 1, 5, 2, 3, OUT).p(x - 1, 5, hex("#8fd8ff")).p(x + 8, 6, hex("#ff3b4a")).p(x + 9, 6, hex("#ff8a8a"));
+  else g.r(x + 3, 4, 6, 8, dk(k, 0.6)).r(x + 3, 4, 1, 8, k).r(x + 4, 11, 4, 2, OUT).l(x + 4, 6, x + 7, 9, dk(k, 2.4)).p(x + 8, 5, dk(c.red, 2));
+  return { g: g.line(), ox: -7, oy: pole ? -49 : -44 };
+});
+let eyes: Piece[] = [],
+  shutEyes = "-";
+/** Every box there is, by which of them see nothing just now. */
+export function gozler(kor: Record<string, number> | undefined, m: number): Piece[] {
+  const k = kor ? GOZLER.map((q) => ((kor[q.id] ?? 0) > m ? "1" : "0")).join("") : "";
+  if (k === shutEyes) return eyes;
+  shutEyes = k;
+  eyes = GOZLER.map((q, i) => ({ th: box(q.yon === 2, k[i] !== "1"), x: q.x, y: q.y, d: q.y + 0.06, lights: k[i] === "1" ? [] : [[10, 6, "#ff3b4a"]] }));
+  return eyes;
 }
 
 let key = "",

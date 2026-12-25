@@ -15,6 +15,7 @@ import { train } from "./rpg.ts";
 import { hush } from "./shade.ts";
 import { bump } from "./stats.ts";
 import { chanceOf } from "./story.ts";
+import { kayitOptions, kayitTalk } from "./tani.ts";
 import { armed } from "./vice.ts";
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
@@ -38,16 +39,18 @@ export function chance(w: World, n: Npc, how: How): number {
 export function witnessOptions(w: World, n: Npc): ConvoOpt[] {
   const c = sawOf(w, n.id),
     m = minuteOf(w);
-  if (!c || (c.no ?? 0) > m) return [];
+  if (!c || (c.no ?? 0) > m) return kayitOptions(w, n);
   const pc = (how: How): string => `  🎲 %${Math.round(chance(w, n, how) * 100)}`;
   return [
     { id: "tanik:rica", label: `${ASK.rica.label}${pc("rica")}` },
     { id: "tanik:borc", label: `${ASK.borc.label} · ${tl(price(c))}` },
     { id: "tanik:korku", label: `${ASK.korku.label}${pc("korku")}` },
     ...(CRIMES[c.k].weight >= 3 ? [{ id: "tanik:yol", label: `${ASK.yol.label} · ${tl(FARE)}` }] : []),
+    ...kayitOptions(w, n),
   ];
 }
 export function witnessTalk(w: World, n: Npc, what: string): string {
+  if (what.startsWith("kayit-")) return kayitTalk(w, n, what.slice(6));
   const p = w.player,
     m = minuteOf(w),
     c = sawOf(w, n.id),

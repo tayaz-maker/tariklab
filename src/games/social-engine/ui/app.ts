@@ -53,6 +53,8 @@ import { NO_ROOM, atStake, damaged, fromFile, heldOnly, keep, openable, store, t
 import { BIO } from "../world/lines.ts";
 import { brawlPose, createRenderer, type View } from "../render/renderer.ts";
 import { heatStars, heatWord } from "../sim/crime.ts";
+import { aranan } from "../sim/tani.ts";
+import { gorusNow } from "../sim/gorus.ts";
 import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
 import { isWinter, showSeason } from "../core/season.ts";
 import { createAudio } from "./audio.ts";
@@ -356,7 +358,7 @@ function tapWorld(w: World, tx: number, ty: number): void {
   const inside = venueAt(p.x, p.y),
     b = BUILDINGS.find((q) => tx >= q.x0 && tx < q.x1 && ty >= q.y0 - q.floors * 0.9 && ty < q.y1);
   if (!b || (inside && inside.id === b.id)) {
-    for (const s of SERVICES) if (s.id !== "bulusma" || (allHere() && meetNow(minuteOf(w)))) offer(s.x, s.y);
+    for (const s of SERVICES) if ((s.id !== "bulusma" && s.id !== "gorus") || (allHere() && (s.id === "gorus" ? gorusNow(w) : meetNow(minuteOf(w))))) offer(s.x, s.y);
     for (const id in SPOTS) if (/^(bench|teaOut|teaIn|aga|lok|home|bed|cook|fish)$/.test(SPOTS[id].t) && !w.spots[id]) offer(SPOTS[id].x, SPOTS[id].y);
   }
   if (spot) {
@@ -773,7 +775,7 @@ function hud(w: World, now: number): void {
   $("money").classList.toggle("long", brief.length > 11);
   const wanted = $("wanted");
   wanted.hidden = p.law.heat < 1 && !p.law.trial;
-  if (!wanted.hidden) wanted.textContent = p.law.trial ? `Duruşma: ${dateText(p.law.trial)} 10:00` : `${heatStars(p.law.heat)} ${heatWord(p.law.heat)}`.trim();
+  if (!wanted.hidden) wanted.textContent = p.law.trial ? `Duruşma: ${dateText(p.law.trial)} 10:00` : `${heatStars(p.law.heat)} ${(p.law.heat >= 20 && allHere() && aranan(w)) || heatWord(p.law.heat)}`.trim(); // the stars say how badly, the words by what
   for (const [id, v] of [["bar-food", 100 - p.hunger], ["bar-energy", p.energy], ["bar-health", p.stats.saglik], ["bar-mood", p.stats.moral]] as [string, number][]) {
     $(id).style.transform = `scaleX(${Math.max(0.03, Math.min(1, v / 100)).toFixed(2)})`;
     $(id).classList.toggle("low", v < 25);
@@ -1012,7 +1014,7 @@ function openShopBook(): void {
 const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["at"]>): boolean => (at.k === "aile" ? quiet.includes("aile") && !ownToAnswer(at) : at.k === "takvim" ? quiet.includes("takvim") && !ownToAnswer(at) : at.k === "para" ? quiet.includes("para") && !ownToAnswer(at) : ["an", "dukkan", "kiraci", "kapi"].includes(at.k) && quiet.includes("is"));
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
-  dans: "Pisttesin…", semt: "Daramcık, bir süre sensiz…", nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
+  gorus: "Görüş günü…", dans: "Pisttesin…", semt: "Daramcık, bir süre sensiz…", nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar küreyorsun…", yemek: "Yemek pişiyor…",
   kacis: "Yol seni götürüyor…", kesif: "Etrafa bakıyorsun, etraf da sana…", gun: "Altın günündesin…", takvim: "Kalabalığın içindesin…", hekim: "Köşe Han'dasın…", tamir: "Elden geçiriyorsun…", ortu: "Örtüyü serdin, bağırıyorsun…", hamam: "Hamamdasın…", halisaha: "Maçtasın…", idman: "İdmandasın…", okey: "Masadasın…", pazar: "Pazarda tezgâh başındasın…", vardiya: "Vardiyadasın…", mesai: "Mesaidesin…", ders: "Ders çalışıyorsun…", sinav: "Sınavdasın…", asker: "Askerdesin…", memleket: "Memlekettesin…", uzak: "Mahalleden uzaktasın…", deniz: "Denizdesin…", cocuk: "Birliktesiniz…", evis: "Masanın başındasın…", boya: "Rulo gidip geliyor…", temizlik: "Bez, kova, sabır…", onarim: "Tornavida elinde…",
 };
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
@@ -1048,13 +1050,14 @@ function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "off") return { icon: "kalk", verb: "İn", of: touching() ? "" : t.label };
   if (t.id.startsWith("cocuk:")) return / · uyuyor$/.test(t.label) ? { icon: "uyu", verb: "Uyuyor", of: t.label.split(" · ")[0] } : /^Salıncak/.test(t.label) ? { icon: "hayat", verb: "Salla", of: t.label.split(" · ")[1] } : { icon: "hayat", verb: "İlgilen", of: touching() ? t.label.replace(/ (ile ilgilen|yanında)$/, "") : t.label };
   if (t.id.startsWith("yer:")) return { icon: "dukkan", verb: "Bak", of: touching() ? "boş dükkân" : t.label };
+  if (t.id.startsWith("hane:")) return { icon: "zil", verb: "Çal", of: touching() ? "kapıyı" : t.label };
   if (t.id.startsWith("mulk:")) return { icon: "hayat", verb: "Oku", of: touching() ? "satılık, kiralık" : t.label };
   if (t.id === "dukkan") return { icon: "defter", verb: "Defter", of: touching() ? "dükkânın" : t.label };
-  const svcDeed: Record<string, [string, string]> = { benzin: ["benzin", "Benzin"], kiralik: ["arac", "Kirala"], galeri: ["arac", "Gir"], kaporta: ["arac", "Gir"], garaj: ["kilit", "Garaj"], sandik: ["kilit", "Aç"], bulusma: ["arac", "Karış"], giyim: ["dolap", "Gir"], mobilya: ["koltuk", "Gir"], terzi: ["dolap", "Gir"], berber: ["otur", "Otur"], atm: ["atm", "ATM"], tramvay: ["bin", "Bin"], keten: ["cal", "Çal"], halisaha: ["hedef", "Git"], kose: ["tayfa", "Köşe"], cicekci: ["cicek", "Çiçek"], cesme: ["damla", "İç"], agac: ["otur", "Otur"], sikkale: ["git", "Çık"], kangele: ["otur", "Dur"], motor: ["bin", "Bin"], deniz: ["git", "Yüz"], amivar: ["dukkan", "Bak"] };
+  const svcDeed: Record<string, [string, string]> = { benzin: ["benzin", "Benzin"], kiralik: ["arac", "Kirala"], galeri: ["arac", "Gir"], kaporta: ["arac", "Gir"], garaj: ["kilit", "Garaj"], sandik: ["kilit", "Aç"], bulusma: ["arac", "Karış"], giyim: ["dolap", "Gir"], mobilya: ["koltuk", "Gir"], terzi: ["dolap", "Gir"], berber: ["otur", "Otur"], atm: ["atm", "ATM"], tramvay: ["bin", "Bin"], keten: ["cal", "Çal"], halisaha: ["hedef", "Git"], kose: ["tayfa", "Köşe"], cicekci: ["cicek", "Çiçek"], cesme: ["damla", "İç"], agac: ["otur", "Otur"], sikkale: ["git", "Çık"], kangele: ["otur", "Dur"], motor: ["bin", "Bin"], deniz: ["git", "Yüz"], amivar: ["dukkan", "Bak"], gorus: ["bin", "Bin"] };
   const [ic, verb] = svcDeed[t.id] ?? ["gir", "Gir"];
   return { icon: ic, verb, of: touching() ? (SVC_SHORT[t.id] ?? "") : t.label };
 }
-const SVC_SHORT: Record<string, string> = { pasaj: "Sahaf Pasajı", eczane: "Eczane", keten: "arka kapı", gece: "Yıldız Pavyon", kahve: "Kıraathane", karakol: "Karakol", ibadet: "Cami", hamam: "Çifte Hamam", muhtar: "Muhtarlık", halisaha: "halı saha", tramvay: "tramvaya", kiralik: "scooter", galeri: "Oto Galeri", kaporta: "kaportacı", garaj: "kepenk", sandik: "yeşil kapı", bulusma: "buluşmaya", benzin: "pompa", giyim: "Değirmen Giyim", mobilya: "Tepe Mobilya", terzi: "Terzi Arif", berber: "Berber Cemil", kose: "kimin?", "yer:selvi": "boş dükkân", "yer:cinar": "boş dükkân", "yer:kosk": "boş dükkân", dukkan: "dükkânın", sokhane: "Sokhane", amhane: "Amhane", cicekci: "Amgülü", cesme: "Ampınar'dan", agac: "Amağacı", amivar: "Amıvar Tekel", sikkale: "Sikkale'ye", kangele: "Kangele", motor: "motora", deniz: "merdiven" };
+const SVC_SHORT: Record<string, string> = { pasaj: "Sahaf Pasajı", eczane: "Eczane", keten: "arka kapı", gece: "Yıldız Pavyon", kahve: "Kıraathane", karakol: "Karakol", ibadet: "Cami", hamam: "Çifte Hamam", muhtar: "Muhtarlık", halisaha: "halı saha", tramvay: "tramvaya", kiralik: "scooter", galeri: "Oto Galeri", kaporta: "kaportacı", garaj: "kepenk", sandik: "yeşil kapı", bulusma: "buluşmaya", benzin: "pompa", giyim: "Değirmen Giyim", mobilya: "Tepe Mobilya", terzi: "Terzi Arif", berber: "Berber Cemil", kose: "kimin?", "yer:selvi": "boş dükkân", "yer:cinar": "boş dükkân", "yer:kosk": "boş dükkân", dukkan: "dükkânın", sokhane: "Sokhane", amhane: "Amhane", cicekci: "Amgülü", cesme: "Ampınar'dan", agac: "Amağacı", amivar: "Amıvar Tekel", sikkale: "Sikkale'ye", kangele: "Kangele", motor: "motora", deniz: "merdiven", gorus: "görüşe" };
 const touching = (): boolean => document.body.hasAttribute("data-touch");
 function setIcon(el: HTMLElement, name: string): void {
   if (el.dataset.n === name) return;
@@ -1681,8 +1684,10 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Tekerlek</h3><p>Rıhtımda günlük scooter kiralanır; Yokuş Oto Galeri satar, tamir eder. Aracın yanında <b>E</b> bindirir, durunca <b>E</b> indirir; <b>WASD</b> ya da çubukla gideceğin yönü gösterirsin, <b>boşluk</b> kornadır. Yağmurda ve karda kayar, benzini biter (pompa Tulumba Sokak'ın ağzında), yayaya çarparsa hayat değişir. Ehliyetin yoksa polise görünme.</p>
       <h3>Peşindekiler, kaporta, garaj</h3><p>Gaza basıp kaçana ekip otosu takılır. Üstteki şerit seni görüp görmediklerini söyler: gözden kaybolduğun her an çubuk dolar, dolunca vazgeçerler. Köşe dön, kalabalığa karış, bir kapıdan gir, üstünü değiştir; tekerleğin varsa yokuştan, ana caddeden ya da sahilden çık git. Kimse bakmazken <b>Ara sokağa dal</b> bir kez denenir. <b>Dur</b> diyenin cezası üçte bire iner; okunan plaka ertesi sabah mektup olur. Tulumba Kaporta boyar, donatır. Han Garajları'nda aylık bir kapın olur: içerideki araç çalınmaz, çekilmez, aranmaz. Ayın son cumartesisi 22:00'de sahilin doğu ucunda araç buluşması var.</p>
       <h3>Büyük iş, tanık, komiser</h3><p>Adın duyulunca (racon 12) Defter › Cep › <b>Karanlık işler</b>'den sofrayı kurarsın: bir yer seçilir, kapısına üç ayrı saatte gidilip <b>Etrafa bak</b> denir, yanına adam ve bir gecelik alet alınır. Bakmadan giden kör gider. İçeride her şey sırayla gelir; gürültü yükselirse siren de gelir, çanta ancak peşindekiler vazgeçince senindir. Gören varsa dosyada adı yazar: yanına git, konuş. Kimse sonsuza kadar susmaz. Suçun bedeli gün ile ödenir; en çok kazandıran iş, yapılmayandır.</p>
+      <h3>Seni neyle tanıyorlar</h3><p>Bankanın, karakolun, meydandaki direğin ve bazı dükkânların kapısında gri bir kutu var. Dosyana yüzün, montun, plakan, bileğindeki saat ayrı ayrı yazılır; yıldızların altında hangisini bildikleri durur. Değirmen Giyim'deki <b>boyunluk</b> yüzünü örter, ama üniformalı biri açtırır. Bir işin görüntüsü bir iki gün dükkânda kalır, sonra dosyaya girer; dükkânın sahibiyle ondan önce konuşulur. Girmiş olanı Sahaf Pasajı'nda Avukat Selim Bey satır satır ayıklar: her satır para ve bir hafta ister, her zaman tutmaz.</p>
       <h3>Kutu, rehinci, tefeci, depo</h3><p>Büyük işin parası bankaya yatmaz; mutfaktaki <b>bisküvi kutusuna</b> girer. Haftada birazını cebine alırsın; tanığa, komisere, ekibe doğrudan oradan ödenir. Dükkânın varsa pazar gecesi kasasından geçirirsin, çok geçirirsen vergi dairesi gelir. Sahaf Pasajı'nda <b>Emanetçi Münir</b> eşyana, altınına, aracına bir ay para verir; süresi geçen onundur. Geceleri arka kapıda <b>Faizci Sabri</b> sorusuz verir, haftada yüzde on ister. Köprünün Rıhtım ayağındaki yeşil kapıyı kiralarsan vergisiz mal ısmarlarsın: perşembe gecesi rıhtımdan sen taşırsın.</p>
       <h3>İçerisi</h3><p>Ceza kesilince günler bir gecede geçmez. Sabahın neye ayrıldığını sorarlar: atölye, kütüphane, avlu, volta ya da marangoz Kerim Usta. Birkaç günde bir bir şey olur; hâlin iyi yazılırsa cezanın dörtte birine kadarı silinir. Kapıda kimin beklediği, dışarıda kime nasıl davrandığına bakar.</p>
+      <h3>Adamın içerideyse</h3><p>Geride bekleyeni kalır. Kapısını çal: cuma zarfı, evde biten bir şey, bir bardak çay ve haber. Pazar sabahı İskele Meydanı'ndan <b>görüş minibüsü</b> kalkar. Bakılan adam ağzını açmaz, çıkınca kapına gelir; unutulan geceleri düşünür. Sen içerideyken de iyi baktığın tayfa senin evine bakar.</p>
       <h3>Ev ve üst baş</h3><p>Eşyayı telefondan ya da Tepe Mobilya'dan alırsın; ertesi sabah kutuyla gelir, evdeyken <b>Evi düzenle</b> ile yerleştirirsin. Güzel ev iyi uyku, mutlu misafir ve bazen hırsız demektir. Kıyafet Değirmen Giyim'de, takım elbise Terzi Arif'te, saç Berber Cemil'de; dolabın başında <b>E</b> üstünü değiştirir. Şık giyinene kapılar açılır, sokağın adamına sokak; işlediğin suçtan sonra üstünü değiştirmek de bir fikir.</p>
       <h3>Harita</h3><p>Köşedeki küçük haritaya dokun ya da <b>M</b>'ye bas: bütün mahalle açılır. Bir yere dokununca oraya yürürsün.</p>
       <h3>Defter</h3><p><b>J</b> ile açılır; altı sayfası var: Bugün, Ben, Yetenek, Cep, Hayat, Mahalle. <b>C</b> doğrudan Cep'i, <b>H</b> Hayat'ı, <b>K</b> Yetenek'i açar.</p>

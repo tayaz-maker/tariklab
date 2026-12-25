@@ -553,6 +553,21 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
   dokuz, panelvanla yirmi kasa. Altı kasadan çok yükleyene devriye denk gelebilir. Gelmezsen yarısı geri gider. Toptan ucuza, çarşıya azar azar daha iyi fiyata satılır; çarşının fiyatı her hafta değişir.
 - **"Seneye geç"** Sabri'ye borcu, Münir'de emaneti ya da köprü altında deposu olana açılmaz; nedenini söyler.
 
+**D7c'nin kalanı, neyle tanındığın ve içeridekinin evi: yapıldı, canlıda (25 Aralık 2026, PR #546).** Sahibinin 24 Aralık akşamı eklediği iki satır (aşağıda, "Sahibinin eklediği satırlar"); kodun notları HANDOFF.md
+"D7c'nin kalanı" bölümünde, sayılar BALANCE.md "Dosya ve kameralar" bölümünde. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Dosyadaki her suçun altında ne bildikleri yazar:** yüz, mont, plaka, bileğindeki saat, kamera. Yıldızların altında tek cümleyle durur: "Yüzünü biliyorlar", "Montunu arıyorlar", "Plakanı arıyorlar", "Kimi aradıklarını bilmiyorlar". Yüzünü bilmeyenin seni bulma ihtimali dörtte
+  bire iner; montunu değiştirmek, plakalı araçtan inmek gerçekten işe yarar.
+- **On gri kutu:** bakkal, lokanta, pasaj, eczane, nalbur, fırın, bankanın iki yanı, meydandaki direk, karakol. Hangisinin hangi köşeyi gördüğü bellidir, sokakta görünür. Dükkânın görüntüsü bir iki gün cihazda durur (belediyeninki bir gün), sonra dosyaya girer: delil güçlenir, yüzün
+  yazılır. O süre içinde sahibiyle konuşulur: rica (zar) ya da para (₺90 ve suçun ağırlığına göre; bankada iki buçuk katı ve her zaman tutmaz). Seni seven esnafın cihazı kendiliğinden bozulur. Meydandaki direğin görüntüsü yalnız Komiser Kenan'la hattı olana, ₺380.
+- **Kutuyu kör etmek:** dibinde, zarla; beş ile dokuz gün kapalı kalır, dükkâncının cebinden ₺140 çıkar, sokak bunu konuşur. Tutmazsa kutu seni görmüştür: "Mala zarar verme". Nasıl yapıldığı yazmaz.
+- **Boyunluk** (Değirmen Giyim, ₺18): yüzün dosyaya girmez, kimse adını söyleyemez, dargınlık doğmaz. Karşılığı: haraç yüzle yapılır, örtülüye kimse iyilik yapmaz, üniformalı biri beş adım yakındaysa açtırır. Kışın herkeste vardır; kimse bakmaz.
+- **Avukatla dosya ayıklama:** Selim Bey dosyadan bir satırı çıkarmak için dilekçe verir; teker teker, altı dokuz günde. Yüz ₺300, mont ₺160, plaka ₺260, kamera ₺340, saat ₺380. Hâkimin bıraktığı satır bir daha konuşulmaz. Dilekçenin cevabı ajandada durur.
+- **İçerideki adamının evi haritada bir kapıdır.** İlk gün annesi yazar. Cuma zarfı (haftalığının onda yedisi; elden ya da söz verilirse kasadan), evde biten bir şey, haber götürene bir çay. Pazar 07:30–10:30 İskele Meydanı'ndan **görüş minibüsü** kalkar: dört saat, camda söylenecek tek bir cümle.
+- **Bakılmayan düşünür.** Altı günden sonra tayfa kapıyı kimin çaldığını sayar; içerideki bir gece konuşabilir ve dosyana bir satır girer. Bakılan ağzını açmaz, çıkınca önce senin kapına gelir.
+- **Tersi de olur:** sen içerideyken sana bağlı bir tayfa her cuma evine ₺90 bırakır; kapıda bunu ilk söylenen sözden öğrenirsin.
+
+**Sonuç (D7c'nin kalanı):** 613 sınamanın hepsi geçti; üç tarayıcıda 204 bakışta sorun yok; en geniş harfle en kötü üç hayatta 4.400 bakışta sorun yok; 325 izlenen hayatta kaçan haber yok. Suç yolunun altı aylık ortancası ₺14.465'ten ₺12.581'e indi, içeride geçen gün 82'den 92'ye çıktı; kapısı çalınan adam yüzde 8–18, çalınmayan yüzde 94 ihtimalle konuşuyor.
+
 18+ sınırları HANDOFF 1. bölümdekiyle aynıdır: yöntem öğretilmez, madde dozu ve temin yolu yazılmaz, suç hep bedellidir.
 
 - **Büyük iş** altı adımdır (Racon'dan): keşif, ekip, alet, yaklaşma, temas, kaçış. Her adım haritada bir yerdir ve ertelenebilir. Keşfedilmeyen
@@ -580,7 +595,7 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 
 **Sahibinin eklediği satırlar [Karar] (24 Aralık 2026, akşam)**
 - *D7c'ye:* **maske, kıyafet ve kameralar** (GTA 6): polis seni neyle tanıdı (yüz, mont, araç, kamera) görünür; kamera bozulur, görüntü sildirilir. **Avukatla dosya ayıklama** ve **içerideki adamın ailesine bakma** (Racon). D7c bu satırlar istenmeden önce bitmişti;
-  E1'den sonraki ilk iş budur.
+  E1'den sonra ayrı bir paket olarak yapıldı ✓ (PR #546).
 - *D7d'ye:* **suç profili** (GTA 6): işi nasıl yaptığın (sessiz, sert, kanlı) polisin ve sokağın sana davranışını değiştirir. **Taşıma sınırı:** üstünde az şey, kalanı bagajda ya da evde; yelek ve ilk yardım çantası.
   **Lakap ve ad** (Racon): sokağın sana taktığı isim; karşı masa, arabulucu, cuma çıkışı sözü.
 

@@ -210,7 +210,7 @@ test("the counters describe themselves, and the lawyer's office works through th
   const w = beside(2);
   const v = serviceView(w, "suc");
   assert.equal(v.title, "Karanlık işler");
-  assert.equal(v.groups.length, 7);
+  assert.deepEqual(v.groups.map((g) => g.title), ["Yüzün ve kameralar", "El çabukluğu", "Zor kullanmak", "Haraç", "Mal satmak", "Tekerlek", "Gece işi", "Büyük iş"]);
   assert.ok(v.groups.flatMap((g) => g.actions).every((a) => a.label.length > 0));
   assert.match(serviceAct(w, "avukat", "baro", 0), /Açık bir davan yok/);
   w.player.law.charges = [{ k: "darp", m: 0, proof: 0.8 }];

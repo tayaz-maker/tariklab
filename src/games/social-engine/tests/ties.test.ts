@@ -6,7 +6,7 @@ import type { Npc, World } from "../core/types.ts";
 import { DAY, TPM, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { crimeMinute, record } from "../sim/crime.ts";
+import { crimeMinute, record, verdict } from "../sim/crime.ts";
 import { ABLE, setHow, setJob } from "../sim/crew.ts";
 import { fightAct, fightMoves } from "../sim/fight.ts";
 import { BETTER, FURN, burglarOdds, homeComfort, houseMinute, order, sumOf, unpackAll } from "../sim/house.ts";
@@ -18,7 +18,9 @@ import { MORE_ENDINGS, MORE_FIRST, MORE_SCENES } from "../sim/tales.ts";
 import { airs, changed, coldRate, railOf } from "../sim/wear.ts";
 import { FINES, KINDS, LICENCE, enrol, makeWheels, mount, roadChoose, roadNear } from "../sim/wheels.ts";
 import { walkTo } from "../sim/autopilot.ts";
-import { SERVICES, SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
+import { GOZLER, SERVICES, SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
+import { ayikGrup, taniMinute, taniRate } from "../sim/tani.ts";
+import { gorusMinute } from "../sim/gorus.ts";
 import { baslat, omurOf, sansOf } from "../sim/fate.ts";
 import { errandThere, newCare } from "../sim/clinic.ts";
 import { olc, saatAct, saatOf, takili } from "../sim/saat.ts";
@@ -456,6 +458,107 @@ test("what one catches: money, the clinic, the one at home, a child that does no
   p.bulas![0].gun -= 179;
   run(w, DAY);
   assert.equal(p.done.bulasIz, 1);
+});
+
+test("a face, a coat and a box over a door: bought at the draper's, seen by the street, read by the court, argued away for money and weeks", () => {
+  const w = createWorld(5, "Deniz", undefined, true, {}),
+    p = w.player;
+  w.tick = (40 * DAY + hm(12) - 300) * TPM;
+  p.career.next = p.phone.plan = p.rent.due = 1e9;
+  p.family!.next = 1e9;
+  p.money = 5000;
+  // money: a scarf from the draper's, which keeps the wind off as well as the name
+  let had = purse(w);
+  assert.match(serviceAct(w, "giyim", "boyunluk", 0), /Boyunluk/);
+  assert.equal(had - purse(w), 18);
+  // the name: the same deed, done by somebody, and by nobody
+  const deed = (mask: boolean): World => {
+    const v = structuredClone(w),
+      n = by(v, "nuri");
+    for (const q of v.npcs) if (q !== n) q.hidden = "away";
+    const box = GOZLER.find((g) => g.id === "bakkal")!;
+    Object.assign(v.player, { x: box.x - 1, y: box.y + 1.5 });
+    Object.assign(n, { hidden: null, x: box.x, y: box.y + 1.5, path: [], pi: 0, act: { type: "idle", until: 1e9 }, money: 90 });
+    v.player.inv.bicak = 1;
+    if (mask) serviceAct(v, "suc", "maske", 0);
+    serviceAct(v, "suc", "gasp", 0);
+    return v;
+  };
+  const bare = deed(false),
+    hid = deed(true);
+  assert.ok(hid.player.stats.itibar > bare.player.stats.itibar + 5 && (by(hid, "nuri").rel.player ?? 0) > (by(bare, "nuri").rel.player ?? 0) + 40);
+  // the grocer: a favour asked of her, or a new box she has to buy
+  had = by(bare, "hatice").money;
+  bare.player.law.hat = null as never;
+  by(bare, "hatice").rel.player = 70;
+  const till = structuredClone(bare);
+  for (let i = 0; i < 40 && !till.kor?.bakkal; i++) {
+    till.player.energy = 90;
+    serviceAct(till, "suc", "kor", 0);
+  }
+  assert.ok(by(till, "hatice").money < had, "somebody pays for the new one");
+  // time and the court: what has been fetched counts there, what a lawyer has had struck out does not
+  const court = (v: World): number => {
+    let guilty = 0;
+    for (let i = 0; i < 60; i++) {
+      const q = structuredClone(v);
+      q.rng = i * 7919 + 1;
+      q.player.held = null;
+      if (!/beraat/.test(verdict(q))) guilty++;
+    }
+    return guilty;
+  };
+  by(bare, "hatice").rel.player = 0;
+  const fetched = structuredClone(bare);
+  for (let m = minuteOf(fetched), i = 0; i < 4 * DAY; i++) taniMinute(fetched, ++m);
+  assert.equal(fetched.player.law.charges[0].iz!.hal, 1);
+  assert.ok(fetched.player.law.charges[0].proof > bare.player.law.charges[0].proof);
+  assert.ok(court(hid) < court(fetched) - 8, `${court(hid)} against ${court(fetched)} of 60`);
+  // the clothes: a coat that is not the one, and hours more in the street
+  assert.equal(taniRate(fetched), 1);
+  assert.ok(taniRate(hid) < 0.8);
+  // the calendar and the purse: one line of the file for one fee and one week
+  const line = ayikGrup(fetched).actions[0];
+  had = purse(fetched);
+  serviceAct(fetched, "avukat", line.id, 0);
+  assert.ok(had - purse(fetched) >= 160 && agenda(fetched, 14).some((q) => q.id === "dilekce"));
+});
+
+test("one of one's own inside: money, the crew, the mother's door, a Sunday, one's own file and one's own house", () => {
+  const w = createWorld(6, "Deniz", undefined, true, {}),
+    p = w.player,
+    m0 = (41 * DAY + hm(11) - 300) * TPM;
+  w.tick = m0;
+  p.career.next = p.phone.plan = p.rent.due = 1e9;
+  p.family!.next = 1e9;
+  p.money = 3000;
+  for (const id of ["baris", "mahmut"]) p.crew.hands.push({ id, sadik: 55, ucret: ABLE[id].ucret, job: "bos", turf: "carsi", since: 0, usta: 0, out: 0, why: "", borc: 0, goz: 0 });
+  const [h, o] = p.crew.hands;
+  Object.assign(h, { why: "icerde", out: minuteOf(w) + 30 * DAY });
+  let had = purse(w);
+  const was = [h.sadik, o.sadik],
+    good = p.stats.maneviyat;
+  serviceAct(w, "hane:baris", "zarf", 0);
+  serviceAct(w, "hane:baris", "eksik", 0);
+  assert.ok(had - purse(w) > 100 && h.sadik > was[0] + 9 && o.sadik > was[1] && p.stats.maneviyat > good, "money, two loyalties and a conscience");
+  // a Sunday goes on it, and strength
+  while (dowOf(minuteOf(w)) !== 6) w.tick += DAY * TPM;
+  w.tick = (Math.floor(minuteOf(w) / DAY) * DAY + hm(9) - 300) * TPM;
+  had = p.energy = 90;
+  serviceAct(w, "gorus", "git:baris", 0);
+  serviceAct(w, "gorus", "cam:0", 0);
+  assert.ok(p.energy < had && p.sleepUntil - minuteOf(w) > 180);
+  // whoever is let be may say a name, and it is on file the same day
+  const quiet = (seed: number): number => {
+    const v = createWorld(seed, "Deniz", undefined, true, {}),
+      q = v.player;
+    v.tick = m0;
+    q.career.next = q.phone.plan = q.rent.due = 1e9;
+    q.crew.hands.push({ id: "baris", sadik: 20, ucret: 200, job: "bos", turf: "carsi", since: 0, usta: 0, out: minuteOf(v) + 30 * DAY, why: "icerde", borc: 0, goz: 0 });
+    for (let m = minuteOf(v), i = 0; i < 20 * DAY; i++) gorusMinute(v, ++m);
+    return q.law.charges.length;
+  };
+  assert.ok([1, 2, 3, 4, 5, 6].reduce((s, q) => s + quiet(q), 0) >= 3);
 });
 
 test("at least twelve scenes were added to the stories, and every one of them is on the way from a beginning to an ending", () => {

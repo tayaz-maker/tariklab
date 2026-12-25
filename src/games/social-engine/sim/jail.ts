@@ -11,6 +11,7 @@ import type { View, WayOut } from "./career.ts";
 import { chanceOf } from "./story.ts";
 import { train } from "./rpg.ts";
 import { bump } from "./stats.ts";
+import { eveGelen } from "./gorus.ts";
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 export const inside = (held: string | null): boolean => held === "cezaevi" || held === "tutuklu";
@@ -148,6 +149,8 @@ export function gate(w: World): string {
   }
   if (s.aga >= 15) out.push(KAPI.dayi);
   if (n) n.rel.player = clamp((n.rel.player ?? 0) + 3, -100, 100);
+  const eve = eveGelen(w);
+  if (eve) out.push(eve);
   p.done.kogus = (p.done.kogus ?? 0) + 1;
   p.kogus = null;
   return out.join(" ");

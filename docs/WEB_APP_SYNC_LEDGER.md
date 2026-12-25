@@ -3206,3 +3206,13 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the save version (11), every old address.
 - **Proof:** `tests/fate.test.ts`, `tests/saat.test.ts`, `tests/bulas.test.ts`, `tests/semt.test.ts`, `tests/omur.ts`, `scripts/social-engine/fate.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-25 — SOCIAL ENGINE: what they know one by, and a door where somebody waits (the rest of package D7c)
+
+- **What:** every charge says what there was to be seen of whoever did it: a face, a coat, a number plate, a wrist, a grey box over a door. Ten of those boxes hang in the district and look one way each; what one of them saw lies with its owner for a day or three and is a matter between two people until then. A scarf hides a face and leaves a coat to look for. The lawyer takes a file apart one line at a time and is not always believed. And whoever of one's own is inside has somebody at home: a door on the map, an envelope of a Friday, a minibus of a Sunday; looked after, he says nothing and comes to one's own door first; left alone, he thinks.
+- **Where:** under the stars on the screen; Karanlık işler (the page of dark work), Av. Selim Bey, Değirmen Giyim; the owners of the boxes; the street doors of those inside; İskele Meydanı on Sunday mornings; two new paragraphs on the help page.
+- **Limits kept:** nothing says how a camera is put out or how anybody hides; every way out of a file costs, takes time and may fail.
+- **Stored:** optional fields only (`law.maske`, `law.dilek`, `charges[].iz`, `kor`, `crew.cam`, `Hand.aile`); an older charge counts as one with a face.
+- **Unchanged:** the look, the save version (11), every old address.
+- **Proof:** `tests/tani.test.ts`, `tests/gorus.test.ts`, `tests/ties.test.ts`, `scripts/social-engine/tani.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.

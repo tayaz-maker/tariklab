@@ -56,6 +56,8 @@ import { shadeMinute } from "./shade.ts";
 import { fateMinute } from "./fate.ts";
 import { saatMinute, saatPaper } from "./saat.ts";
 import { bulasMinute } from "./bulas.ts";
+import { taniMinute } from "./tani.ts";
+import { gorusMinute } from "./gorus.ts";
 import { semtMinute } from "./semt.ts";
 
 /** Yesterday's paper: what nobody will read again is not carried about for sixty years, nor written down with every save. */
@@ -150,6 +152,8 @@ function minute(w: World): void {
   jailMinute(w, m);
   shadeMinute(w, m);
   witnessMinute(w, m);
+  taniMinute(w, m);
+  gorusMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
   fateMinute(w, m);
@@ -199,6 +203,8 @@ export function paperMinute(w: World, m: number): void {
   jailMinute(w, m);
   shadeMinute(w, m);
   witnessMinute(w, m);
+  taniMinute(w, m);
+  gorusMinute(w, m);
   childMinute(w, m);
   careMinute(w, m);
   fateMinute(w, m);

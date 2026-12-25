@@ -51,6 +51,7 @@ import { allHere } from "../core/late.ts";
 import { GRUDGE, begin, lookAround, lookNow, readyNow } from "./caper.ts";
 import { KASA } from "../world/capers.ts";
 import { copOptions, copTalk, witnessOptions, witnessTalk } from "./witness.ts";
+import { gorusNow, haneNear } from "./gorus.ts";
 import { gate } from "./jail.ts";
 import { taburcu } from "./fate.ts";
 import { icti } from "./saat.ts";
@@ -293,7 +294,7 @@ export function playerMinute(w: World, m: number): void {
       delete p.house.laf;
       return;
     }
-    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif" || p.held === "deniz" || p.held === "semt" || p.held === "dans")) {
+    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif" || p.held === "deniz" || p.held === "semt" || p.held === "dans" || p.held === "gorus")) {
       p.sleepUntil = 0;
       p.held = null;
       if (p.house.laf) w.toast = { text: p.house.laf, tick: w.tick };
@@ -517,8 +518,10 @@ export function findTarget(w: World): Target | null {
     const d = Math.sqrt((n.x - p.x) ** 2 + (n.y - p.y) ** 2);
     // someone walking past can be hailed from a little further away
     // and a guest across the room comes before the furniture between
-    const guest = p.house.guest?.who === n.id;
-    offer({ kind: "npc", id: n.id, label: `${n.title} ile konuş`, x: n.x, y: n.y }, d - (guest ? 1.4 : 0.25), moving(n) ? 2.0 : 1.45);
+    const guest = p.house.guest?.who === n.id,
+      // whoever the parcel in one's hand is for comes before the cat at their feet
+      waits = p.errand?.to === n.id;
+    offer({ kind: "npc", id: n.id, label: `${n.title} ile konuş`, x: n.x, y: n.y }, d - (guest ? 1.4 : waits ? 1.1 : 0.25), moving(n) ? 2.0 : 1.45);
   }
   // whoever shares the flat, if this is the flat
   if (p.house.folk?.length && atHome(w)) for (const q of p.house.folk) {
@@ -560,6 +563,9 @@ export function findTarget(w: World): Target | null {
       d = Math.hypot(q.x - p.x, q.y - p.y);
     offer({ kind: "svc", id: `mulk:${id}`, label: `Satılık, kiralık · ${q.name}`, x: q.x, y: q.y }, d + 0.35, 1.15);
   }
+  // where somebody waits for one of one's own
+  const hane = room === 0 && p.crew.hands.length && allHere() ? haneNear(w) : null;
+  if (hane) offer({ kind: "svc", ...hane }, Math.hypot(hane.x - p.x, hane.y - p.y) - 0.2, 1.2);
   const thing = thingNear(w);
   if (thing) offer({ kind: "use", id: String(thing.i.id), label: thing.label, x: thing.i.x + 0.5, y: thing.i.y + 0.5 }, thing.d, 0.75);
   if (room === 0) for (const t of TURFS) {
@@ -579,6 +585,7 @@ export function findTarget(w: World): Target | null {
   }
   for (const s of SERVICES) {
     if (s.id === "bulusma" && !(allHere() && meetNow(minuteOf(w)))) continue; // one night a month
+    if (s.id === "gorus" && !(allHere() && (gorusNow(w) || w.player.crew.cam))) continue; // of a Sunday, while one of one's own is inside
     if (s.id === "deniz" && !(allHere() && inSeason(minuteOf(w)))) continue; // a quarter of the year
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
     // standing right at a counter or a stop means that's what the player is there for: someone

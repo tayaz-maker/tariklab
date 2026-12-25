@@ -135,6 +135,7 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.kind === "gece") return s("mesaj", "Gizli numaradan bir gece işi teklif edildi.");
   if (q.kind === "hikaye") return s("mesaj", `${from} seninle yüz yüze konuşmak istiyor.`, { npc: q.from, app: "konu", arg: q.from });
   if (q.kind === "tayfa" && q.ref?.startsWith("baskin")) return s("baskin", `Tayfadan haber: “${short(q.text)}”`);
+  if (q.from === "anne") return s("mesaj", `Bir anne yazdı: “${short(q.text)}”`);
   if (q.kind === "tayfa") return s("mesaj", `${from}, tayfadan: “${short(q.text)}”`);
   return s("mesaj", `${from} yazdı: “${short(q.text)}”`);
 }

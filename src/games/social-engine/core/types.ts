@@ -902,7 +902,15 @@ export type Law = {
     who?: string; sus?: { how: string; m: number; was: number }; no?: number;
     /** What the wrist had to say about that minute: a pulse, and with it a street (sim/saat.ts). */
     saat?: number;
+    /** What else there was to be seen of whoever did it (sim/tani.ts): a face, or a scarf before it; a coat, a vehicle by its number; the box that
+     *  was looking, when somebody comes for what it saw, and whether that lies in the file (1) or nowhere any more (2); until when its owner is not
+     *  to be asked again; and the lines of all this a judge has let stand. */
+    iz?: { yuz?: 1; ort?: 1; mont?: string; arac?: number; kam?: string; at?: number; hal?: 1 | 2; no?: number; red?: string[] };
   }[];
+  /** A scarf up to the eyes. */
+  maske?: 1;
+  /** What the lawyer has asked to be taken out of the file: which charge, which line of it, and when there is an answer. */
+  dilek?: { m: number; k: string; tur: string; at: number };
   /** What nobody could prove, in a drawer; and when it is opened (sim/witness.ts). */
   arsiv?: { k: string; m: number; proof: number }[]; acil?: number;
   /** The line to the commissioner: since when, paid until, when something was last said, envelopes missed, when he last warned and asked. */
@@ -962,6 +970,10 @@ export type Hand = {
   /** How far the other side has got with them, 0–100; and whether somebody has told the player. */
   goz: number;
   sezildi?: boolean;
+  /** While they are inside (sim/gorus.ts): when their mother first wrote, whether an envelope goes there of a Friday, when the last one came, which
+   *  week something was seen to, when they were visited, the day tea was had with news of them; what was said behind the glass, whether the street has
+   *  counted, and whether they have talked. */
+  aile?: { yaz?: number; soz?: 1; son?: number; iht?: number; gor?: number; cay?: number; bil?: 1; sus?: 1; say?: 1; dedi?: 1 };
 };
 /** What lies in the biscuit tin; how much of a week goes through the shop's till that nobody has bought, what has gone through it by day, and when
  *  somebody comes to ask; what has been taken out of the tin and changed this week; what stands with Emanetçi Münir; what is owed to Sabri; and
@@ -1013,6 +1025,8 @@ export type Crew = {
   log: { m: number; text: string }[];
   /** When things were last done, by a short key. */
   f: Record<string, number>;
+  /** Who sits behind the glass just now, since when. */
+  cam?: { id: string; m: number };
 };
 /** Whose a quarter is ("" nobody's, "sen" the player's, or a rival) and how firmly it is held, 0–100. */
 export type Turf = { who: string; grip: number };
@@ -1095,6 +1109,8 @@ export type World = {
   paper?: number;
   fight: Fight | null;
   chase?: Chase | null;
+  /** The boxes over the doors that see nothing just now, and until when (sim/tani.ts). */
+  kor?: Record<string, number>;
   /** The second stream of dice: whatever came with the telephone rolls here, so that the street's own days fall as they did. */
   rng2: number;
   /** Other people's vehicles, standing about or ridden by their owners. */

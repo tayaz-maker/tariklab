@@ -11,7 +11,7 @@ import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
-export const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor".split(" ");
+export const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil".split(" ");
 export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk"];
 export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
 
@@ -77,6 +77,11 @@ export const LIVES = {
     p.isler = { plan: { k: "ambar", since: 0, facts: ["giris", "saat", "icerisi"], kit: ["yelek", "telsiz", "minibus"], hands: [], style: "kilik", seen: 9, worn: "", day: 0 }, now: null, sack: null, done: {}, last: -1e9, talk: null, news: null };
     p.law.charges = p.law.charges.map((c, i) => ({ ...c, who: ids[i], ...(i % 2 ? { sus: { how: ["rica", "borc", "korku", "yol"][(i >> 1) % 4], m, was: 0.9 } } : {}) }));
     p.law.hat = { since: 0, paid: m + 90000, said: 0, miss: 0 };
+    // every charge with everything there is to it, a line with the judge, a scarf up to the eyes, and two of one's own inside
+    p.law.charges = p.law.charges.map((c, i) => ({ ...c, saat: 199, iz: { yuz: 1, mont: "x", arac: 70, kam: ["banka2", "lokanta", "eczane", "pasaj"][i % 4], at: m + 1440 * (i % 5), ...(i % 3 ? { hal: 1 } : {}) } }));
+    p.law.dilek = { m: p.law.charges[0].m, k: p.law.charges[0].k, tur: "arac", at: m + 9 * 1440 };
+    p.inv.boyunluk = 1;
+    p.law.maske = 1;
     // a tin that no longer shuts, everything one owns with Münir, a debt nobody pays off, and a full store with a van before it
     p.golge = {
       kirli: 1234567890.5, oran: 70, gecti: [[Math.floor(m / 1440) - 3, 1234567.89]], muf: m + 9000, cep: [-99, 0], boz: [-99, 0],
