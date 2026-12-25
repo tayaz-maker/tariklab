@@ -226,7 +226,8 @@ function yakindakiler(w: World, o: Omur, day: number): [Cause, number][] {
     if (kin > 40) out.push(["tayfa", (kin - 35) / 15000]);
   }
   if ((p.golge?.sabri?.miss ?? 0) >= 2) out.push(["tefeci", 0.5]);
-  if (p.crew.hands.some((h) => h.borc >= 3) || (f.soz ?? 0) > day - 60) out.push(["soz", 1 / 55]);
+  // for two months after a word has been broken (sim/nizam.ts), and for nobody who has never given one
+  if (p.crew.hands.some((h) => h.borc >= 3) || (f.soz !== undefined && f.soz > day - 60)) out.push(["soz", 1 / 55]);
   const dry = (m - (p.body.last.alkol ?? 0)) / DAY;
   // the two that a body must not be left without from one day to the next; whoever has a doctor for it is brought down step by step
   const kuru = (m - (p.body.last.sakin ?? m)) / DAY;

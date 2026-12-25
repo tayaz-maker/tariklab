@@ -17,6 +17,7 @@ import type { View, WayOut } from "./career.ts";
 import { SIZE } from "./child.ts";
 import { ABLE, MORE, cornerHours, fit, handOf, keepers, mine, rivalLook, wages } from "./crew.ts";
 import type { Action, Group } from "./finance.ts";
+import { omurOf } from "./fate.ts";
 import { mettle, startFight } from "./fight.ts";
 import { rumour } from "./gossip.ts";
 import { release, say } from "./npc.ts";
@@ -175,6 +176,7 @@ function broken(w: World, r: string, ours: boolean): void {
   if (z.soz[r]?.cuma && ours) cumaBozuldu(w, r);
   delete z.soz[r];
   z.kirik[r] = (z.kirik[r] ?? 0) + 1;
+  omurOf(w).f.soz = dayOf(minuteOf(w)); // and somebody may come to ask about it (sim/fate.ts)
   Object.assign(w.rivals[r], { sulh: 0, kin: clamp(w.rivals[r].kin + (ours ? 40 : 25), 0, 100) });
   w.player.law.racon = clamp(w.player.law.racon - 6, 0, 100);
   bump(w.player, "itibar", -3);
