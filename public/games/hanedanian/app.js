@@ -657,7 +657,7 @@ async function renderWelcome() {
   if (old.length) $("old-note").dataset.raw = JSON.stringify({ format: "tariklab-hanedanian-first-edition", saves: old });
 }
 function applyStatic() {
-  document.title = "HANEDANIAN | TarikLab";
+  document.title = "HANEDANIAN · TarikLab";
   for (const node of document.querySelectorAll("[data-t]")) node.textContent = t(node.dataset.t);
   for (const node of document.querySelectorAll("[data-t-label]")) node.setAttribute("aria-label", t(node.dataset.tLabel));
 }

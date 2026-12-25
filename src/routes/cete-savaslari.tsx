@@ -23,7 +23,7 @@ export const Route = createFileRoute("/cete-savaslari")({
     return { sekme: (TABS as string[]).includes(v) ? (v as TabId) : undefined, tel };
   },
   head: () => ({
-    meta: [{ title: "Çete Savaşları | TLab" }, { name: "description", content: GAME.subtitle }, ...shareGame(GAME)],
+    meta: [{ title: "Çete Savaşları · TarikLab" }, { name: "description", content: GAME.subtitle }, ...shareGame(GAME)],
     links: [canonical("/cete-savaslari")],
   }),
   component: CetePage,
