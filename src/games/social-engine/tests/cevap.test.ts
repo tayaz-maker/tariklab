@@ -57,6 +57,16 @@ test("a scene whose every answer costs something has a way out for whoever canno
   assert.ok(w.player.career.at?.id !== "toren:");
 });
 
+test("a question that has lost what it was about does not stand in the way for ever", () => {
+  for (const at of [{ k: "nizam", id: "toren:", what: "yok" }, { k: "dis", id: "yol:yok:yok", what: "yok" }, { k: "mah", id: "geldi:yok", what: "yok" }]) {
+    const w = life(7);
+    w.player.career.at = { ...at, m: minuteOf(w), step: 0 } as NonNullable<World["player"]["career"]["at"]>;
+    if (momentView(w)) continue;
+    for (let k = 0; k < 50 * TPM; k++) step(w);
+    assert.notEqual(w.player.career.at?.what, "yok", at.id);
+  }
+});
+
 test("of all the scenes of the game no more than a handful ask for money whichever way one turns", async () => {
   const dir = new URL("../world/", import.meta.url),
     seen = new Set<unknown>(),

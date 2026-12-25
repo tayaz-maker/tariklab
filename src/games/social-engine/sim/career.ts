@@ -903,7 +903,10 @@ export function careerMinute(w: World, m: number): void {
       // it rang and rang
       c.at = null;
       missed(w);
-    } else if (m - c.at.m > 45 || ((c.at.k === "an" || c.at.k === "terfi" || c.at.k === "zam") && !c.job)) momentAct(w, quietWay(w));
+    } else if (m - c.at.m > 45 || ((c.at.k === "an" || c.at.k === "terfi" || c.at.k === "zam") && !c.job)) {
+      if (momentView(w)) momentAct(w, quietWay(w));
+      else c.at = null; // whom it was about has gone, or an older save asks what nobody asks any more: it would stand in the way of everything else
+    }
     return;
   }
   if (p.held === "mesai" && c.next && m >= c.next && c.job) {
