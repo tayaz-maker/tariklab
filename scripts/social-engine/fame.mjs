@@ -64,8 +64,8 @@ export async function fameChecks(browser, base, out) {
         p.un = { bakan: 640, top: 640, as: [], son: {}, olay: {}, once: {}, sir: [], iste: {}, ric: {}, ind: {}, posta: { n: 0, m: 0, al: 0, ben: null, kose: 0, oku: 0 }, yan: [], had: {}, next: 0, f: {}, ...un };
         Object.assign(p, more);
       }, [m, at, un, more]);
-      const had = await se(() => window.__se.minute());
-      await page.waitForFunction((m) => window.__se.minute() > m, had, { timeout: 20000 });
+      // the minute that was set, not one more than whatever is read after it: something may come up in it and hold the clock
+      await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 20000 });
     },
     noon = (d) => d * DAY + 12 * 60,
     /** What has come up, put there by hand and looked at. */
