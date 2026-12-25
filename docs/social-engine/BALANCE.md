@@ -308,6 +308,58 @@ Gelenin cezası son iki ayda geçirilenin yüzde elli beşi: en hızlı yol, en 
 
 **Köprü altı.** Kırk hayat, on üçer hafta; en iyi mal seçilir, panelvanla taşınır, çarşıya azar azar satılır, kimse yakalanmaz: haftada ortalama ₺263, onda biri ₺149'un altında, onda biri ₺457'nin üstünde. Asgari ücretin haftalığı ₺327'ydi. Yakalananın kasaları da gider.
 
+## Alışkanlıklar ve çıkışı (D8a)
+
+**Bırakmak** (24'er hayat, yarım yıl; tutukluk 65, ekstazide 40, sigarada 60). Bot her akşam o gün doğru olan cevabı verir; bir insan bundan kötü oynar. "İlk seferde", bıraktığı gece başlayıp doksan gün hiç kaymamak; "sonunda", yarım yılın bir yerinde doksan temiz günü tamamlamak:
+
+| | Yalnız: ilk seferde | sonunda | kayma | Perşembe ve arayacak biri: ilk seferde | kayma | Doktor da varken: ilk seferde |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| İçki | %8 | %96 | 5,7 | %100 | 0,0 | %100 |
+| Sigara | %71 | %100 | 0,7 | %100 | 0,0 | %100 |
+| Esrar | %13 | %100 | 2,9 | %100 | 0,0 | %100 |
+| Bonzai | %8 | %100 | 9,2 | %92 | 0,1 | %96 |
+| Amfetamin | %8 | %92 | 6,3 | %100 | 0,0 | %100 |
+| Buz | %0 | %100 | 13,5 | %79 | 0,3 | %92 |
+| Kokain | %4 | %96 | 9,7 | %100 | 0,0 | %100 |
+| Ekstazi | %71 | %100 | 0,4 | %100 | 0,0 | %100 |
+| Ketamin | %8 | %92 | 5,2 | %100 | 0,0 | %100 |
+| Eroin | %0 | %83 | 18,9 | %42 | 1,2 | %71 |
+| Yeşil reçete | %0 | %88 | 6,3 | %92 | 0,1 | %100 |
+| Kapsül | %38 | %100 | 2,3 | %100 | 0,0 | %100 |
+| Bahis | %0 | %96 | 7,1 | %100 | 0,0 | %100 |
+
+Yani tek başına da çıkılır, ama düşe kalka; biriyle çoğu kez ilk seferde. En zoru eroindir: tek başına her on hayattan ikisi yarım yılda çıkamıyor, doktorla bile üçte biri ilk seferde kayıyor. İçkiyi, yeşil reçeteyi ve kapsülü birden ve doktorsuz kesmek hastaneye düşürebilir (yarım yılda 0,4–0,6 kez).
+
+**Sürdürmek** (12'şer hayat, yarım yıl; tutukluk 30'dan başlar, her akşam ne istiyorsa verilir):
+
+| | Sonunda tutukluk | Ayda | Arka kapıya borç | Hastane | Moral | Sağlık | Kalan izler |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| İçki | 100 | ₺718 | – | 0,0 | 5 | 71 | uyku, karaciğer, çöküntü |
+| Sigara | 73 | ₺288 | – | 0,0 | 100 | 100 | yok |
+| Esrar | 100 | ₺923 | ₺1.022 | 0,0 | 53 | 67 | hafıza, akciğer |
+| Bonzai | 100 | ₺910 | ₺593 | 2,0 | 3 | 1 | akciğer, böbrek, çöküntü |
+| Amfetamin | 100 | ₺1.098 | ₺1.324 | 0,8 | 5 | 1 | kalp, kilo, uyku, diş, çöküntü |
+| Buz | 100 | ₺1.279 | ₺2.087 | 1,0 | 0 | 1 | kalp, diş, kilo, uyku, çöküntü |
+| Kokain | 100 | ₺1.288 | ₺3.140 | 1,3 | 3 | 1 | kalp, kilo, uyku, çöküntü |
+| Ekstazi | 0 | ₺0 | – | 0,0 | 100 | 100 | yok |
+| Ketamin | 100 | ₺1.008 | ₺1.831 | 0,8 | 5 | 1 | mesane, hafıza, çöküntü |
+| Eroin | 100 | ₺1.159 | ₺1.392 | 3,1 | 3 | 0 | diş, kilo, uyku, böbrek, çöküntü, hafıza, karaciğer |
+| Yeşil reçete | 100 | ₺929 | ₺979 | 0,2 | 5 | 49 | hafıza, çöküntü |
+| Kapsül | 100 | ₺741 | ₺10 | 0,1 | 7 | 100 | çöküntü |
+| Bahis | 73 | ₺1.166 | – | 0,0 | 86 | 100 | uyku |
+
+Asgari ücretin ₺1.404 olduğu yılda ağır bir alışkanlık ayda ₺900–1.290 götürür. Yalnız haftada bir gece olan ekstazi yarım yılda kendiliğinden geçer.
+
+**Kâtibin üç hayatı, 10'ar tohum, 180 gün** (`tests/lives.ts`; aynı iş, aynı huy, aynı tohumlar):
+
+| | Altı ay sonunda elindeki (ortanca) | Alışkanlığa giden | Kirayı hep vaktinde ödeyen |
+| --- | ---: | ---: | ---: |
+| İçmeyen (`kariyer`) | ₺11.936 | – | 10/10 |
+| İçen, iki ay sonra bırakan (`birakan`) | ₺11.736 | ₺682 | 6/10 |
+| İçmeye devam eden (`bagimli`) | ₺7.903 | ₺1.825; üstüne ₺3.563 trafik cezası | 6/10 |
+
+Yeniden ölçmek: `node --experimental-strip-types src/games/social-engine/tests/lives.ts bagimli 180 1 10`; ötekiler `habit.test.ts` ve `sabah.test.ts` içindeki sınırlarla korunur.
+
 ## Ad, kapı ve ocak (D7d)
 
 Otuzar hayat; kapı ve adamlar üçer ay, ocak yarım yıl. "Sakin", 45 dakika içinde cevap vermeyenin yoludur: masrafsız ve kimseyi kırmayan. "İyi", her seferinde en iyi sonucu arayandır.
