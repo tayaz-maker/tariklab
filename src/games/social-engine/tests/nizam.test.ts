@@ -215,6 +215,7 @@ test("the other side's table: a word is given, kept, called upon, and broken", (
   const l = days(w, 45, () => "2");
   assert.deepEqual(l, ["masa:cagri", "masa:cagri"]);
   assert.ok(!nizamOf(w).soz.keten && nizamOf(w).kirik.keten === 1 && w.rivals.keten.kin >= 25);
+  assert.ok(dayOf(minuteOf(w)) - p.omur!.f.soz < 45, "and it is not forgotten for two months (sim/fate.ts)");
   // and a peace that is broken with somebody's fists is broken for everybody to hear
   p.career.at = { k: "nizam", id: "masa:keten", m: minuteOf(w), what: "masa" };
   momentAct(w, "2");
