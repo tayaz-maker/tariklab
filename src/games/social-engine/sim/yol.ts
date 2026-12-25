@@ -12,6 +12,7 @@ import { dative } from "../core/suffix.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Sahne } from "../world/oyun.ts";
 import { ACENTE, ANAHTAR, DONUS, KART_SAHNE, PASAPORT, SAATI, VIZE, YERLER, YOLDA, type Yer } from "../world/yol.ts";
+import { hemen, vizeOlmadi } from "./cakisma.ts";
 import { duy } from "./duygu.ts";
 import { fromPurse } from "./estate.ts";
 import { clash, goneUntil } from "./family.ts";
@@ -205,6 +206,7 @@ export function pasaportPress(w: World, id: string): string {
   if (v.bas || !fromPurse(w, long ? PASAPORT.uzun : PASAPORT.kisa, "eğlence")) return "Olmadı.";
   v.bas = { k: "pasaport", m: minuteOf(w) + 7 * DAY, ok: 1 };
   v.f.uzun = long ? 1 : 0;
+  hemen(w, "sira", 300); // the ticket says seventy-three (sim/cakisma.ts)
   return PASAPORT.verdi;
 }
 /** Whoever has a post, some money at the bank, somebody or something to come back to, and has come back before. */
@@ -233,6 +235,7 @@ function kagitlar(w: World, m: number): void {
     v.f.ret = m + 45 * DAY;
     text(w, "acente", VIZE.ret, { kind: "bilgi" });
     bump(w.player, "moral", -4);
+    vizeOlmadi(w);
   }
 }
 

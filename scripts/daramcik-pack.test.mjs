@@ -64,8 +64,18 @@ function fakeHost(over = {}) {
 
 test("the neighbourhood data is generated from Social Engine's own people and lines", async () => {
   assert.equal(readFileSync(new URL(`../${LINES_OUTPUT}`, import.meta.url), "utf8"), await renderLines());
-  assert.equal(NEIGHBOURHOOD.RESIDENTS.length, 43);
+  // the forty-three there were, and twelve out of books printed before 1929 (owner's rule of 25 December 2026: one life in three games)
+  assert.equal(NEIGHBOURHOOD.RESIDENTS.length, 55);
+  assert.equal(new Set(NEIGHBOURHOOD.RESIDENTS.map((r) => r.id)).size, 55);
   assert.ok(NEIGHBOURHOOD.LINES.BIO.riza.length === 3);
+  for (const id of ["kihano", "sadik", "bodrumlu", "naile", "sehrazat", "rasit", "sahin", "vedat", "pertan", "celasun", "merve", "celil"]) {
+    assert.equal(NEIGHBOURHOOD.LINES.BIO[id].length, 3, id);
+    assert.ok(NEIGHBOURHOOD.LINES.OWN[id].length >= 3, id);
+    assert.ok(NEIGHBOURHOOD.RESIDENTS.find((r) => r.id === id).job?.label, `${id} can say what they are`);
+  }
+  // whoever sells something has a price, a word at work and something to send out
+  for (const r of NEIGHBOURHOOD.RESIDENTS) for (const k of r.job?.sells ?? []) assert.ok(NEIGHBOURHOOD.ITEMS[k]?.price > 0, `${r.id}: ${k}`);
+  assert.ok(NEIGHBOURHOOD.LINES.SMALL.work_kofte.length >= 2 && NEIGHBOURHOOD.LINES.PARCEL.kofte);
 });
 
 test("the canonical pack, its game copies and the Boardworld catalogue are in sync", async () => {

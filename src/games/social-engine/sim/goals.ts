@@ -1,6 +1,6 @@
 import type { World } from "../core/types.ts";
 import { tl } from "../core/money.ts";
-import { PEOPLE, RENT } from "../world/people.ts";
+import { RENT } from "../world/people.ts";
 import { netWorth } from "./finance.ts";
 import { bump } from "./stats.ts";
 import { say } from "./npc.ts";
@@ -69,7 +69,7 @@ export const GOALS: Goal[] = [
   { id: "guest", chapter: "Yuva", text: (w) => `Evinde üç kere misafir ağırla: ahbabını telefonla çağır ${count(w.player.done.guest ?? 0, 3)}`, done: (w) => (w.player.done.guest ?? 0) >= 3 },
   { id: "family", chapter: "Yuva", text: () => "Hayatını biriyle birleştir: nişanlan ya da evlen", done: (w) => w.player.love.stage >= 3 },
   // a name
-  { id: "known", chapter: "Mahallenin büyüğü", text: (w) => `Daramcık'ta herkesle tanış ${count(Object.keys(w.player.met).length, PEOPLE.length)}`, done: (w) => Object.keys(w.player.met).length >= PEOPLE.length },
+  { id: "known", chapter: "Mahallenin büyüğü", text: (w) => `Daramcık'ta herkesle tanış ${count(w.npcs.filter((n) => w.player.met[n.id]).length, w.npcs.length)}`, done: (w) => w.npcs.every((n) => w.player.met[n.id]) },
   { id: "pull", chapter: "Mahallenin büyüğü", text: (w) => `Dairelerde de sözün geçsin: nüfuz 30 ${count(w.player.stats.nufuz, 30)}`, done: (w) => w.player.stats.nufuz >= 30 },
   { id: "elder", chapter: "Mahallenin büyüğü", text: (w) => `İtibarın 70, tanınırlığın 60 olsun (${Math.floor(w.player.stats.itibar)} · ${Math.floor(w.player.stats.taninirlik)})`, done: (w) => w.player.stats.itibar >= 70 && w.player.stats.taninirlik >= 60 },
 ];

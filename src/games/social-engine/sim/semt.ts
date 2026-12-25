@@ -13,6 +13,7 @@ import type { Action, View } from "./finance.ts";
 import { ageOf } from "./career.ts";
 import { fromPurse } from "./estate.ts";
 import { gece, onceDoktor } from "./bulas.ts";
+import { kuleYari } from "./cakisma.ts";
 import { NIGHTS, nightAct } from "./night.ts";
 import { strayed } from "./life.ts";
 import { icti } from "./saat.ts";
@@ -121,13 +122,34 @@ const yazin = (m: number): boolean => {
 };
 const es = (w: World): Npc | undefined => (w.player.love.stage >= 2 ? w.npcs.find((n) => n.id === w.player.love.who) : undefined);
 
+const soz = (w: World, k: string, n?: Npc): string => pick2(w, SOZ[k]).replace("{a}", n?.title ?? "").replace("{yer}", n ? areaName(n.x, n.y) : "");
+/** All the way up the tower, alone or with somebody: whoever is out in the street is as small as a thumb from there, and as easy to find. */
+export function kuleCik(w: World, l?: Npc): string {
+  const p = w.player,
+    day = dayOf(minuteOf(w)),
+    fresh = (p.done.kule ?? -99) <= day - 7;
+  p.done.kule = day;
+  p.energy = Math.max(2, p.energy - 8);
+  train(w, "beden", 2);
+  bump(p, "moral", fresh ? 6 : 1.5);
+  unwind(p, day);
+  if (l) {
+    p.done.kuleIki = day;
+    p.love.huzur = Math.min(100, p.love.huzur + 6);
+    like(l, 3);
+  }
+  const seen = w.npcs.filter((q) => visible(q) && q !== l && !isSheltered(q.x, q.y) && p.met[q.id]).sort((x, y) => Math.abs(y.rel.player ?? 0) - Math.abs(x.rel.player ?? 0) || x.id.localeCompare(y.id))[0];
+  hold(w, "semt", 40);
+  p.house.laf = `${soz(w, l ? "ikili" : "tepe", l)}${seen ? ` ${soz(w, "gordu", seen)}` : ""}`;
+  return p.house.laf;
+}
 export function semtAct(w: World, id: string, action: string): string {
   const p = w.player,
     m = minuteOf(w),
     day = dayOf(m),
     v = semtView(w, id),
     a = v.groups.flatMap((g) => g.actions).find((q) => q.id === action || (/^(dans|kabin):/.test(action) && q.id === action.split(":")[0])),
-    say = (k: string, n?: Npc): string => pick2(w, SOZ[k]).replace("{a}", n?.title ?? "").replace("{yer}", n ? areaName(n.x, n.y) : "");
+    say = (k: string, n?: Npc): string => soz(w, k, n);
   if (v.closed) return `${v.closed}.`;
   if (!a || a.off) return a?.off ? `${a.off}.` : "";
   const [verb, who] = action.split(":"),
@@ -290,24 +312,11 @@ export function semtAct(w: World, id: string, action: string): string {
     return "Külahın dibindeki çikolataya kadar kimseyle konuşmadın.";
   }
   if (id === "sikkale") {
-    const l = verb === "ikili" ? es(w) : undefined,
-      fresh = (p.done.kule ?? -99) <= day - 7;
+    const l = verb === "ikili" ? es(w) : undefined;
     if (!pay(UCRET.kule * (l ? 2 : 1))) return "Yetmiyor.";
-    p.done.kule = day;
-    p.energy = Math.max(2, p.energy - 8);
-    train(w, "beden", 2);
-    bump(p, "moral", fresh ? 6 : 1.5);
-    unwind(p, day);
-    if (l) {
-      p.done.kuleIki = day;
-      p.love.huzur = Math.min(100, p.love.huzur + 6);
-      like(l, 3);
-    }
-    // whoever is out in the street is as small as a thumb from up here, and as easy to find
-    const seen = w.npcs.filter((q) => visible(q) && q !== l && !isSheltered(q.x, q.y) && p.met[q.id]).sort((x, y) => Math.abs(y.rel.player ?? 0) - Math.abs(x.rel.player ?? 0) || x.id.localeCompare(y.id))[0];
-    hold(w, "semt", 40);
-    p.house.laf = `${say(l ? "ikili" : "tepe", l)}${seen ? ` ${say("gordu", seen)}` : ""}`;
-    return p.house.laf;
+    // halfway up there is a stair on which one stops, some days, and has to make up one's mind (sim/cakisma.ts)
+    if (!l && kuleYari(w)) return "";
+    return kuleCik(w, l);
   }
   if (verb === "otur") {
     p.done.uc = day;

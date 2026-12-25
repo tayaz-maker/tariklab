@@ -171,7 +171,7 @@ const BLOCK: Record<string, number> = {
   stall: 1, goal: 1, fence: 1, oven: 1,
   tree: 1, statue: 1, cart: 1, crate: 1, books: 1, table: 1, ttable: 1, counter: 1, shelf: 1, fridge: 1,
   bed: 1, sofa: 1, wardrobe: 1, stove: 1, booth: 1, barrier: 1, cathouse: 1, trays: 1, samovar: 1, planter: 1,
-  bikes: 1, kitchen: 1, atm: 1, pump: 1, rack: 1, chair: 2, stool: 2, bench: 2, cicekci: 1, bufe: 1, cesme: 1, havuz: 1, hoop: 1,
+  bikes: 1, kitchen: 1, atm: 1, pump: 1, rack: 1, chair: 2, stool: 2, bench: 2, cicekci: 1, bufe: 1, cesme: 1, havuz: 1, hoop: 1, kofte: 1,
 };
 function prop(k: string, x: number, y: number, a = 0): void {
   PROPS.push({ k, x, y, a });
@@ -371,6 +371,10 @@ prop("cart", 21, 22);
 spot("w.simit", "work", 21.5, 21.5, 0, 1);
 spot("c.simit", "cust", 21.5, 23.5, 0, -1);
 spot("c.simit2", "cust", 22.5, 23.4, -1, -1);
+// where whoever sells meat balls puts his cart: under a sheet until he has come (world/people.ts: EDEBIYAT)
+prop("kofte", 34, 17);
+spot("w.kofte", "work", 34.5, 16.5, 0, 1);
+spot("c.kofte", "cust", 34.5, 18.5, 0, -1);
 spot("w.busk", "work", 29.5, 21.5, 0, 1);
 [[28.5, 23.5], [30.5, 23.5], [31.5, 22.5], [27.5, 22.5]].forEach(([x, y], i) =>
   spot(`aud${i}`, "aud", x, y, x < 29.5 ? 1 : -1, -1),

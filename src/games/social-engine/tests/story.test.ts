@@ -12,7 +12,7 @@ import { talkChoose, talkEnd, talkStart } from "../sim/player.ts";
 import { ENDINGS, MEETING, STORY_PEOPLE, chanceOf, dueScene, epilogue, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
 import { GOALS, goalMet } from "../sim/goals.ts";
 import { STUFF } from "../sim/vice.ts";
-import { PEOPLE } from "../world/people.ts";
+import { EDEBIYAT, PEOPLE } from "../world/people.ts";
 import { fightAct, fightClose } from "../sim/fight.ts";
 
 const START = { origin: "tasra", traits: ["sabirli", "okumus"] };
@@ -345,7 +345,7 @@ test("a version 9 life is brought forward: the stories begin, the six move in", 
   const body = JSON.stringify(old);
   const back = decodeSave(JSON.stringify({ game: "social-engine", v: 9, sum: hashStr(body), body }));
   assert.equal(back.v, SAVE_VERSION);
-  assert.equal(back.npcs.length, PEOPLE.length);
+  assert.equal(back.npcs.length, PEOPLE.length - EDEBIYAT.length, "the twelve out of books come in the weeks after");
   assert.deepEqual(back.player.story, {});
   stepMany(back, DAY * TPM);
   assert.ok(back.npcs.every((n) => Number.isFinite(n.x) && Number.isFinite(n.y)));

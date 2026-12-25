@@ -65,6 +65,7 @@ import { evOptions, evSay } from "./ev.ts";
 import { hobiOptions, hobiSay } from "./hobi.ts";
 import { zanOptions, zanSay } from "./zanaat.ts";
 import { geziOptions, geziSay } from "./gezi.ts";
+import { edebHaber, edebOptions, edebSatis, edebSay, edebSelam, edebSoz, kart } from "./edebiyat.ts";
 import { gorduSoz } from "./govde.ts";
 import { binTaksi, kareliAl, kareliNear, taksiNear } from "./dama.ts";
 import { stroked } from "./pet.ts";
@@ -819,7 +820,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
     ...gossipOptions(w, n),
     ...ask("about", "Biraz kendinden bahsetsene."),
     ...crewOptions(w, n),
-    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n), ...duyguOptions(w, n), ...evOptions(w, n), ...hobiOptions(w, n), ...zanOptions(w, n), ...geziOptions(w, n), ...(tkmWhy(w, n) || atWork(n) ? [] : [{ id: "tkm", label: "Taş kâğıt makas? İki alan kazanır." }])] : []),
+    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n), ...duyguOptions(w, n), ...evOptions(w, n), ...hobiOptions(w, n), ...zanOptions(w, n), ...geziOptions(w, n), ...edebOptions(w, n), ...(tkmWhy(w, n) || atWork(n) ? [] : [{ id: "tkm", label: "Taş kâğıt makas? İki alan kazanır." }])] : []),
     ...numberOption(w, n),
   ];
   const p = w.player;
@@ -852,7 +853,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
 const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
 export const tillOf = (n: Npc): string => (n.job?.kind === "waiter" ? "lokanta" : (n.job?.spot ?? "").replace("w.", "").replace(/2$/, ""));
 /** Friends of the house pay a tenth less. */
-const KIND_OF: Record<string, "cay" | "yemek"> = { cay: "cay", salep: "cay", yemek: "yemek", corba: "yemek", balik: "yemek", tost: "yemek", sandvic: "yemek", gozleme: "yemek" };
+const KIND_OF: Record<string, "cay" | "yemek"> = { cay: "cay", salep: "cay", yemek: "yemek", corba: "yemek", balik: "yemek", tost: "yemek", sandvic: "yemek", gozleme: "yemek", kofte: "yemek" };
 export const priceFor = (n: Npc, item: string, p?: Player, w?: World): number => {
   const price = ITEMS[item].price * (p ? payRate(p) * (n.deal ?? 1) : 1) * (w && allHere() ? street(w, KIND_OF[item] ?? "gida") : 1);
   // whoever owes one a kindness and has been asked for it: a week, a sixth less
@@ -951,6 +952,9 @@ export function seasonKey(m: number): string {
 
 /** Small talk: what they are doing, the weather and the season, and, once you are on nodding terms, themselves. */
 function smallTalk(w: World, n: Npc, m: number): string {
+  // twelve of them talk like nobody else, and of the twelve others talk as well (world/edebiyat.ts)
+  const own = allHere() && w.player.edeb ? edebSoz(w, n) : "";
+  if (own) return own;
   let key = mood(w, n, m);
   // from 2018 on there is always something about money
   if (level() !== 1 && rnd2(w) < 0.14) return talkOfTheDay(m, rnd2(w)) ?? pick(w, L.SEASON_TALK[seasonKey(m)]);
@@ -960,7 +964,7 @@ function smallTalk(w: World, n: Npc, m: number): string {
   if (here) return here;
   const roll = rnd(w),
     working = key.startsWith("work_");
-  if ((n.rel.player ?? 0) >= 8 && roll < 0.3) return pick(w, L.OWN[n.id]);
+  if ((n.rel.player ?? 0) >= 8 && roll < 0.3 && L.OWN[n.id]) return pick(w, L.OWN[n.id]);
   if (key !== "rain" && key !== "hungry" && roll >= 0.3 && roll < (working ? 0.5 : 0.7)) key = "";
   return key ? pick(w, L.SMALL[key]) : pick(w, L.SEASON_TALK[seasonKey(m)]);
 }
@@ -1038,9 +1042,10 @@ export function talkStart(w: World, id: string, acrossRoom = false): boolean {
     if (said && rnd(w) < 0.5) text += ` ${said}`;
     const looks = (allHere() ? yelekLaf(w) || gorduSoz(w, n) || null : null) ?? clothesRemark(w, n);
     if (looks) text += ` ${looks}`;
-    const kept = met.day === day ? null : memoryLine(w, n);
+    const kept = met.day === day || (allHere() && kart(n)) ? null : memoryLine(w, n);
     if (kept) text = `${text} ${kept}`;
   }
+  if (allHere() && !hurry) text = edebSelam(w, n, met.n === 0, text);
   if (n.job?.sells && atWork(n) && heart(n, m) <= -9) text = `"Sana satacak bir şeyim yok." ${n.title} tezgâhın üstündekileri kendine doğru çekti.`;
   // a till emptied in daylight is remembered for a season (sim/caper.ts)
   const robbed = allHere() && (p.isler?.done[id] ?? -1e9) + GRUDGE > day;
@@ -1130,6 +1135,15 @@ function choose(w: World, optId: string): boolean {
     c.opts = said.opts ?? options(w, o, false);
     return true;
   }
+  if (optId.startsWith("edeb:")) {
+    const o = w.npcs.find((x) => x.id === c.npc)!,
+      said = edebSay(w, o, optId);
+    if (!w.convo) return true; // it goes on, on a page of its own (sim/dis.ts)
+    c.text = said || c.text;
+    c.turns++;
+    c.opts = options(w, o, false);
+    return true;
+  }
   if (optId === "huy:soyle") {
     c.text = habitTell(w, w.npcs.find((x) => x.id === c.npc)!);
     c.turns++;
@@ -1204,7 +1218,7 @@ function choose(w: World, optId: string): boolean {
   } else if (optId === "news") {
     const item = [...w.feed].reverse().find((f) => m - f.m < 240 && f.m > met.news && !f.text.includes(n.title)),
       heard = hear(w, n);
-    if (heard) text = pick(w, L.NEWS_LEAD) + heard;
+    if (heard) text = pick(w, L.NEWS_LEAD) + (allHere() ? edebHaber(w, n, heard) : heard);
     else if (item) {
       text = pick(w, L.NEWS_LEAD) + item.text;
       met.news = item.m;
@@ -1221,9 +1235,10 @@ function choose(w: World, optId: string): boolean {
     text = takeNumber(w, n);
     rel(1);
   } else if (optId === "about") {
-    const need = [0, 8, 20][met.facts];
-    if (met.facts < 3 && (n.rel.player ?? 0) >= need) {
-      text = L.BIO[n.id][met.facts++];
+    const need = [0, 8, 20][met.facts],
+      bio = L.BIO[n.id];
+    if (bio && met.facts < 3 && (n.rel.player ?? 0) >= need) {
+      text = bio[met.facts++];
       rel(2);
     } else {
       text = pick(w, L.NO_MORE);
@@ -1328,6 +1343,7 @@ function choose(w: World, optId: string): boolean {
         p.cold = Math.max(0, was - item.warm);
         if (was >= 20) text += " Sıcacık; içine bir ateş düştü.";
       }
+      if (allHere()) text += edebSatis(w, n, optId.slice(4));
       custom();
     }
   }

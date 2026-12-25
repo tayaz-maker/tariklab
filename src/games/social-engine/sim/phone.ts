@@ -45,6 +45,7 @@ import { tableAnswer } from "./nizam.ts";
 import { RIDE } from "../world/garage.ts";
 import { allHere } from "../core/late.ts";
 import { saatAnswer } from "./saat.ts";
+import { yerSoz } from "./edebiyat.ts";
 
 export const PLAN = { price: 25, days: 30 };
 /** Who writes besides the neighbours. */
@@ -55,7 +56,7 @@ export const OFFICES: Record<string, { name: string; pic: string }> = {
   gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
   toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" }, kiraci: { name: "Kiracın", pic: "anahtar" }, memleket: { name: "Memleket", pic: "aile" },
   saat: { name: "Kolundaki saat", pic: "kolsaati" }, selim: { name: "Av. Selim Bey", pic: "defter" }, anne: { name: "Bir anne", pic: "aile" }, kosehan: { name: "Köşe Han Sağlık", pic: "saglik" }, elektrik: { name: "Daram Elektrik", pic: "enerji" }, suidare: { name: "Daram Su", pic: "yagmur" }, net: { name: "Daram Net", pic: "bulut" }, uyelik: { name: "Üyeliklerin", pic: "film" }, birikim: { name: "Bireysel Emeklilik", pic: "yildiz" },
-  aile: { name: "Aile", pic: "aile" }, eczane: { name: "Derman Eczanesi", pic: "saglik" }, arac: { name: "Kareli Moped", pic: "arac" }, acente: { name: "Rüzgâr Turizm", pic: "bavul" },
+  aile: { name: "Aile", pic: "aile" }, eczane: { name: "Derman Eczanesi", pic: "saglik" }, arac: { name: "Kareli Moped", pic: "arac" }, acente: { name: "Rüzgâr Turizm", pic: "bavul" }, papatya: { name: "Papatya · Çiçekçi", pic: "cicek" },
 };
 const KEEP = 60;
 
@@ -392,7 +393,7 @@ export function presence(w: World, id: string): string {
   if (a === "sleep") return "uyuyor";
   if (n.hidden === "away") return "karşıda";
   if (a === "work" || a === "patrol" || a === "sweep" || a === "busk") return "işte";
-  if (a === "nobet") return "köşede";
+  if (a === "nobet") return (allHere() && yerSoz(w, n)) || "köşede";
   if (a === "homeMeal" || a === "eat") return "yemekte";
   if (n.hidden && n.hidden !== "tramvay") return "evde";
   return "dışarıda";

@@ -44,6 +44,9 @@ const hush = () => {
     p.vefa.f.sus = 1;
     p.zanaat ??= { yaz: [], oyku: [], sis: null, orulen: [], kare: {}, kus: {}, kavanoz: [], mat: 0, set: null, sira: [], f: {} };
     p.zanaat.f.sus = 1;
+    // the twelve are about, and want nothing (sim/edebiyat.ts)
+    p.edeb ??= { from: Math.floor(window.__se.minute() / 1440), k: {}, g: {}, haber: [], gece: 0, dinledi: -9, tekrar: -9, f: {} };
+    p.edeb.f.sus = 1;
   };
 };
 

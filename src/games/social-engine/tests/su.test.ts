@@ -325,7 +325,12 @@ test("snow: a man of it who stands a week or so, a ball at somebody, a washing-u
   Object.assign(p, { x: s.x, y: s.y });
   for (const n of w.npcs) Object.assign(n, { x: 90, y: 15 });
   assert.ok(open(w, "kar").includes("adam") && !open(w, "kar").includes("topu"), "nobody there to throw at");
-  assert.ok(KAR.adam.includes(serviceAct(w, "kar", "adam", 0)) && p.dis!.kar && p.held === "kar");
+  // the first of a winter leaves some snow over, and that is asked about; what was made is said then too
+  assert.ok(KAR.adam.includes(serviceAct(w, "kar", "adam", 0) || p.house.laf!) && p.dis!.kar && p.held === "kar");
+  if (p.career.at) {
+    assert.equal(p.career.at.id, "cakis:adam");
+    momentAct(w, quietWay(w));
+  }
   free(w);
   assert.ok(!open(w, "kar").includes("adam") && KAR.kizak.includes(serviceAct(w, "kar", "kizak", 0)));
   free(w);

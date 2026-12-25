@@ -21,7 +21,7 @@ import { yearLines } from "../sim/days.ts";
 import { chaseNow, pullOver } from "../sim/chase.ts";
 import { tablePic } from "./caper.ts";
 import { meetNow } from "../sim/garage.ts";
-import { FAITHS, ORIGINS, PEOPLE, RENT, WOMEN } from "../world/people.ts";
+import { FAITHS, ORIGINS, PEOPLE, RENT, WOMEN, isi } from "../world/people.ts";
 import { type Lead, type Need, leadOf, leadOpts, needOf } from "../sim/guide.ts";
 import { openingStart } from "../sim/opening.ts";
 import { findPath } from "../sim/path.ts";
@@ -40,7 +40,7 @@ import { mikCal, resimYap } from "../sim/hobi.ts";
 import { KADRAJ, albume } from "../sim/zanaat.ts";
 import {
   ROLL_MS, cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, duvar, elDurum, elKendi, elKey, elOyna, elOynuyor, face as faceTag, goodPic, gorulen, halBas, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, placeIcon, places, ringPic, rollDie, runPress,
-  sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman,
+  sendLife, sendPage, sendPhoto, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, alinti, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman,
 } from "./pages.ts";
 import { zanaatPic } from "./zanaat.ts";
 import { egriPic } from "./habit.ts";
@@ -57,6 +57,9 @@ import { omurOf } from "../sim/fate.ts";
 import { OLD_SAVE, decodeSave, encodeSave, listSlots, readSlot, setAside, slotState } from "../sim/save.ts";
 import { endPage, heirPress, tablePage } from "./heir.ts";
 import { bornAs } from "../sim/comers.ts";
+import { edebIz, kart, yerSoz } from "../sim/edebiyat.ts";
+import { radyoBas } from "./edebiyat.ts";
+import { conkBas } from "./cakisma.ts";
 import { NO_ROOM, atStake, damaged, fromFile, heldOnly, keep, openable, store, toFile, seal, sealed } from "./keep.ts";
 import { BIO } from "../world/lines.ts";
 import { brawlPose, createRenderer, type View } from "../render/renderer.ts";
@@ -1135,6 +1138,9 @@ const mapMarks = (w: World): Mark[] => {
     out.push({ x: n.x, y: n.y, col: "#5fd07a", pic });
   }
   for (const c of w.player.cars) if (!c.towed && c.id !== w.player.on) out.push({ x: c.x, y: c.y, col: "#4fe3e0", pic: iconCanvas("arac") });
+  // a stone in a park that has been moved (sim/edebiyat.ts)
+  const iz = allHere() ? edebIz(w) : null;
+  if (iz) out.push({ x: iz[0], y: iz[1], col: "#ffc93f" });
   // the yellow car that has been called, and where it is to stand
   const cab = w.taksi;
   if (cab && cab.st !== "tasir" && cab.st !== "gider") {
@@ -1242,8 +1248,8 @@ function talkUi(w: World, now: number): void {
     $("talk-thing").hidden = !about;
     if (about) $("talk-thing").innerHTML = goodPic(about.k, 2);
     $("talk-name").textContent = n.title;
-    $("talk-role").textContent = n.job ? n.job.label : "mahalleli";
-    $("talk-rel").textContent = bondWord(n.rel.player ?? 0);
+    $("talk-role").textContent = isi(n);
+    $("talk-rel").textContent = bondWord(n.rel.player ?? 0, n);
     lead = leadOf(w, lead?.id); // what was just said or bought may have met it
     need = needOf(w);
     const point = leadOpts(w, lead, need),
@@ -1579,12 +1585,12 @@ function counterPage(w: World): [string, boolean] {
     needs = v.groups.some((g) => g.actions.some((a) => a.amount)),
     table = (rows: [string, string][]) => (rows.length ? `<div class="rows">${rows.map(([k, val]) => `<div><span>${esc(k)}</span><b>${esc(val)}</b></div>`).join("")}</div>` : "");
   return [
-    `<h2>${esc(v.title)}</h2><p>${esc(v.sub)}</p>${svc.id === "masa" ? `<img class="masa" alt="" src="${tablePic(w)}" />` : svc.id === "huy" ? egriPic(w) : svc.id === "hal" ? halBas(w) : svc.id === "hobi" ? duvar(w) : ""}
+    `<h2>${esc(v.title)}</h2><p>${esc(v.sub)}</p>${svc.id === "masa" ? `<img class="masa" alt="" src="${tablePic(w)}" />` : svc.id === "huy" ? egriPic(w) : svc.id === "hal" ? halBas(w) : svc.id === "hobi" ? duvar(w) : svc.id === "radyo" ? radyoBas(w) : svc.id === "conk" ? conkBas(w) : ""}
       ${svc.msg ? `<p class="said" role="status">${esc(svc.msg)}</p>` : ""}
       ${table(v.lines)}
       ${v.closed ? `<p class="shut">${esc(v.closed)}</p>` : ""}
       ${needs ? `<label class="field amount">Tutar ya da miktar<input id="svc-amount" inputmode="decimal" autocomplete="off" placeholder="örn. 250" value="${esc(svc.amount)}" /></label>` : ""}
-      ${v.groups.map((g) => `${g.title ? `<h3>${esc(g.title)}</h3>` : ""}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${g.pic ? zanaatPic(w, g.pic) : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${withOdds(a.label)}${a.amount ?? a.not ? ` <small>${esc(a.amount ?? a.not ?? "")}</small>` : ""}${a.off ? ` <small>${ware(w, svc.id, a.id) ? "" : "· "}${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
+      ${v.groups.map((g) => `${g.title ? `<h3>${esc(g.title)}</h3>` : ""}${g.soz ? alinti(g.soz.t, g.soz.dil, g.soz.eser) : ""}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${g.pic ? zanaatPic(w, g.pic) : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${withOdds(a.label)}${a.amount ?? a.not ? ` <small>${esc(a.amount ?? a.not ?? "")}</small>` : ""}${a.off ? ` <small>${ware(w, svc.id, a.id) ? "" : "· "}${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
     needs,
   ];
 }
@@ -1664,7 +1670,7 @@ function book(w: World, tab: string): string {
         const after = aimShort(w, n),
           kept = memoryShort(n, minuteOf(w)),
           mine = handOf(p, n.id);
-        return `<div class="item who">${faceTag(w, n.id)}<div><b>${esc(n.title)}</b><em>${bondWord(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında${mine ? " · senin adamın" : ""}${n.gen ? ` · ${esc(bornAs(n))}` : ""}</span>${after || kept ? `<p class="tags">${after ? `<i>${esc(after)}</i>` : ""}${kept ? `<i class="${kept.good ? "good" : "bad"}">${esc(kept.text)}</i>` : ""}</p>` : ""}${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div></div>`;
+        return `<div class="item who">${faceTag(w, n.id)}<div><b>${esc(n.title)}</b><em>${bondWord(n.rel.player ?? 0, n)}</em><span>${esc(isi(n))} · ${n.age} yaşında${mine ? " · senin adamın" : ""}${n.gen ? ` · ${esc(bornAs(n))}` : ""}${yerSoz(w, n) ? ` · ${esc(yerSoz(w, n))}` : ""}</span>${after || kept ? `<p class="tags">${after ? `<i>${esc(after)}</i>` : ""}${kept ? `<i class="${kept.good ? "good" : "bad"}">${esc(kept.text)}</i>` : ""}</p>` : ""}${(BIO[n.id] ?? []).slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}${kart(n) ? `<span>Esin: ${esc(kart(n)!.esin)}</span>` : ""}</div></div>`;
       })
       .join("");
     const said = w.talk.list.filter((q) => q.who === "sen" && w.talk.heard.includes(q.id) && !q.k.startsWith("akla")).slice(-3).reverse();
@@ -1832,6 +1838,8 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Gönüllülük, meclis, kaldırım</h3><p>Cumartesi bir el: kıyı, aşevi ya da okuma yazma kursu. Altıncıda mühürlü bir belge gelir; iş görüşmesinde de mahkemede de okunur. Ayın ilk perşembesi sekizde muhtarlıkta <b>mahalle meclisi</b>: ne kararlaştırılırsa üç hafta sonra sokakta durur ve bir şeyi değiştirir. Sözün geçmeye başlayınca klasörlü bir adam da gelir.</p>
       <h3>Apartman, kavanoz, çizelge</h3><p>Ayın beşinde aidat. Üst katta biri yaşar: ses yapan ev gerer, kahve gevşetir; çok gerilirse iş sahanlıkta biter. Ev arkadaşın varsa <b>Defter › Hayat › Apartman</b>'da ortak kavanozu ve dört işin çizelgesini kurarsın; eşit olmayan çizelge kapıları sertleştirir.</p>
       <h3>Mahalle kartı, hediye, taş kâğıt makas</h3><p>Defter'in ilk sayfasında her sabah üç küçük iş durur; biten her işe bir mühür, dolan karta bir ödül. Telefon › Rehber'de birinin sayfasından <b>Hediye yolla</b>: herkesin bayıldığı bir şey ile ne yapacağını bilemediği bir şey vardır. Konuşurken <b>Taş kâğıt makas</b> çıkarsa yüzüne bak: herkesin yüzü elini başka türlü söyler, çoğu zaman da doğru söyler.</p>
+      <h3>Edebiyat komşuları</h3><p>İlk haftalarda mahalleye on iki kişi gelir: biri karşı tepedeki devle kavgalıdır, biri her ayak izini tanır, biri suyun öte yanındaki bir ışığa bakar. Defter › Mahalle'deki kartlarında <b>Esin</b> satırı kimin rafından çıktıklarını yazar. Her birinin saati, yeri ve bir derdi vardır; başında ünlem duran bir şey soracaktır, istersen hiç karışma. Yakınlık beş basamaktır; kimsenin bilmediğini yalnız sırdaşına söyler. Nasıl bittiği üç günde mahalleye yayılır, geceleri telefonundaki <b>Radyo</b>'da, 97.7'de başka adlarla anlatılır.</p>
+      <h3>Aynı saat ve cönk</h3><p>Bazen iki şey aynı saate düşer: kira ile söz, vardiya ile maç, gazete ile fırın. İkisi birden yetişmeyebilir; seçmediğin seni hatırlar. Nurettin Bey'den boş bir defter iste: <b>cönk</b>. On beş cümle mahallenin on beş yerinde, kendi saatinde ve kendi dilinde bekler; rastlayınca <b>Deftere geç</b> de, yazmak vakit alır. Defter, Defter › Hayat'ta açılır; beşincisi, onuncusu ve sonuncusu bir şey değiştirir.</p>
       <h3>Alışkanlık</h3><p>İlk seferde bir şey olmaz. Onuncudan sonra akşamlar uzar, içinden biri konuşmaya başlar. Defter › Cep › <b>Alışkanlıkların</b> sayfasında neyin seni nasıl tuttuğu yazar; oradan ya da bir akşam <b>Bırakıyorum</b> dersin. Bırakmak bir düğme değildir: bir akşam, sonra bir akşam daha. İlk cevap ancak <b>o gün doğruysa</b> tutar: yemek ye, çalış, yürü, birine söyle. 7., 14. ve 21. gece ajandada durur; o da bilir. Aç, kızgın, yalnız, yorgun olmak ve bazı köşeler sesi yükseltir; perşembe toplantısı, bilen biri ve Köşe Han'dan sevkle poliklinik kısar. Kayarsan sayı sıfırlanır, öğrendiğin kalır. İçkiyi ve sakinleştiriciyi uzun kullanan birden kesmez, doktorla bırakır.</p><p>Akşam sabahtan başlar. Aynı sayfada öğlene kadar günün <b>niyetini</b> seçersin: üç şeyden biri, akşama yarar; üç sabah üst üste aynısı yarıya iner. Çubuklar isteğin gün içinde nasıl kabarıp ineceğini gösterir. <b>Yüzleş</b> dersen on altı saniye bir kaldırımda yürürsün: laflar karşıdan gelir, parmağını üstüne ya da altına bas (klavyede yukarı ve aşağı ok), yol ver; ışıklı pencere nefestir, altın olan o gün doğru olandır. İyi yürüyenin şansı artar; istemeyen <b>Zarla geç</b>er. Kaydığın gecenin ertesi sabahı neden kaydığın yazar. Cebi boş kalanın evinden eşya gider; üçüncüden sonra bir sabah ev sessizdir. Kimse sormadan doktora giden, kullandığı için suçlanmaz. Bir gece telefon başkası için de çalabilir: gidersen koridorda sabahlarsın, o sabah sana da yarar.</p><p>Bu bir oyun; dışarıda da yardım var ve işe yarıyor. Acil durumda <b>112</b>, danışmak için <b>115</b> (YEDAM) ve <b>191</b>. Arayanın adı sorulmaz.</p>
       <h3>Ev ve üst baş</h3><p>Eşyayı telefondan ya da Tepe Mobilya'dan alırsın; ertesi sabah kutuyla gelir, evdeyken <b>Evi düzenle</b> ile yerleştirirsin. Güzel ev iyi uyku, mutlu misafir ve bazen hırsız demektir. Kıyafet Değirmen Giyim'de, takım elbise Terzi Arif'te, saç Berber Cemil'de; dolabın başında <b>E</b> üstünü değiştirir. Şık giyinene kapılar açılır, sokağın adamına sokak; işlediğin suçtan sonra üstünü değiştirmek de bir fikir.</p>
       <h3>Harita</h3><p>Köşedeki küçük haritaya dokun ya da <b>M</b>'ye bas: bütün mahalle açılır. Bir yere dokununca oraya yürürsün.</p>

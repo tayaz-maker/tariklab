@@ -2,14 +2,14 @@
 
 export const BIO: Record<string, [string, string, string]> = {
   riza: ["Bu ocağı babamdan devraldım; otuz yıldır demliğin başındayım.", "Çayı tavşan kanı yapmanın sırrı sabırdır, acele edenin çayı bulanır.", "Akşam ocağı yeğenim Tuncay'a bırakıyorum, yavaş yavaş elden ele."],
-  tuncay: ["Rıza Usta amcam olur; akşam vardiyası bende.", "Gündüz ders çalışıyorum, denizcilik okumak istiyorum.", "Bir gün o vapurlardan birinin köprüsünde ben olacağım, görürsün."],
+  tuncay: ["Rıza Usta amcam olur; akşam vardiyası bende.", "Gündüz kitap, akşam ocak. Kaptan köprüsünde olmak istiyorum; şimdilik demliğin başındayım.", "Bir gün o vapurlardan birinin köprüsünde ben olacağım, görürsün."],
   hatice: ["Bakkalı eşimle açmıştık; şimdi oğlum Emre'yle çeviriyoruz.", "Mahallenin veresiye defteri bende; kimin eli dar, bilirim ama söylemem.", "Sabah beşte hale giderim; sebzenin iyisi erken kalkana kalır."],
   emre: ["Hatice Abla annem; akşamları tezgâh bende.", "Aslında müzik yapmak istiyorum; Ozan Abi bana akor öğretiyor.", "Annem duymasın ama bir gün dükkânın önünde plak da satacağım."],
   zeki: ["Yirmi beş yıldır tencere başındayım; bu lokantada on ikinci yılım.", "Kuru fasulyeyi akşamdan ıslarım; sabırsız aşçının yemeği yenmez.", "Öğle kalabalığı bitince bir çay içmeden mutfağa dönmem."],
   songul: ["Zeki Usta ağabeyim; ben salona bakarım, o mutfağa.", "Mahallede kimin neyi sevdiğini ezbere bilirim: Halil Amca az tuzlu ister.", "Bir gün rıhtımda kendi kahvaltıcımı açacağım."],
-  ferhat: ["Akşam servisi bende; gündüz rıhtımda olta atarım.", "Geçen kış karşıdan taşındım; buranın havası başka.", "Kaptan Sami'den balık tutmayı öğreniyorum, daha çırak sayılırım."],
+  ferhat: ["Akşam servisi bende; gündüz rıhtımda olta atarım.", "Geçen kış karşıdan geldim. Hava başka değil, insan yavaş; ona alışamadım henüz.", "Kaptan Sami'den balık tutmayı öğreniyorum, daha çırak sayılırım."],
   sami: ["Kırk yıl teknede çalıştım; şimdi tezgâhın başındayım.", "Balığın tazesi gözünden belli olur, sakın solungaca kanma.", "Kediler benim ortağım sayılır; günün ilk istavriti onlarındır."],
-  tolga: ["Öğleden sonraları Kaptan'ın yanında çalışıyorum.", "Sınava hazırlanıyorum; sabahları ders, öğleden sonra balık.", "Buz taşımaktan kolum kuvvetlendi, bir de matematik kuvvetlense."],
+  tolga: ["Öğleden sonra Kaptan'ın buzunun başındayım. Sabah türev, akşam balık pulu; ikisi de elimi keser.", "Sınava hazırlanıyorum; sabahları ders, öğleden sonra balık.", "Buz taşımaktan kolum kuvvetlendi, bir de matematik kuvvetlense."],
   ilyas: ["Sabah ezanında fırındayım; simit sıcakken satılır.", "Vapur saatlerini ezbere bilirim; yolcu simitsiz binmez.", "Üç çocuğum var; büyüğü üniversiteyi kazandı, gurur duyuyorum."],
   nurettin: ["Edebiyat öğretmeniydim; emekli olunca kitaplarımı tezgâha döktüm.", "Aradığın kitap bende vardır; bulması biraz zaman alır sadece.", "Kitabı satmaya kıyamadığım olur; o yüzden zengin olamadım."],
   gulay: ["On beş yıldır iskeledeyim; her yolcunun yüzünü tanırım.", "Lodosta seferler aksar; en çok o günlerde azar işitirim.", "Vardiya bitince çay ocağına uğramadan eve gitmem."],
@@ -20,10 +20,10 @@ export const BIO: Record<string, [string, string, string]> = {
   hikmet: ["Turşunun suyunu içmeden geçme; dedemin tarifi.", "Lahanayı sonbaharda basarım; acele turşu olmaz.", "Dükkân küçük ama müşterim karşı yakadan gelir."],
   ozan: ["Akşamları meydanda çalıyorum; şapkaya ne atarsan kabul.", "Gündüz beste yapıyorum, gece uyuyamıyorum; müzisyen saati işte.", "Bir albüm çıkaracağım; adı 'Karabatak' olacak."],
   aylin: ["Mimarım; her sabah sekizi çeyrek geçe vapuruyla karşıya geçerim.", "Bu eski apartmanların cephelerine bakmayı çok severim.", "Bir gün Çarşı Sokağı'nın eski hâlini çizip sergileyeceğim."],
-  burak: ["Yazılımcıyım; ofis karşıda, kalbim burada.", "Vapurda kod yazmayı denedim; martılar dikkatimi dağıtıyor.", "Hafta sonları rıhtımda bilgisayarsız oturmayı öğreniyorum."],
+  burak: ["Yazılımcıyım. Karşıda ekran, burada vapur. Kalp kelimesini sevmem; akşamları burada oturuyorum, o kadar.", "Vapurda kod yazmayı denedim; martılar dikkatimi dağıtıyor.", "Hafta sonları rıhtımda bilgisayarsız oturmayı öğreniyorum."],
   meltem: ["Karşıda bir lisede öğretmenim; ilk vapurla giderim.", "Öğrencilerime bu mahalleyi anlatıyorum; gezi yapacağız.", "Nurettin Bey meslektaşım sayılır; ondan kitap almadan duramam."],
   okan: ["Bankada çalışıyorum; rakamlardan akşam çay ocağında kurtuluyorum.", "Sabah vapurunda gazetemi okumadan güne başlamam.", "Tavlada İsmet Bey'i bir kere yendim; hâlâ anlatırım."],
-  elif: ["Üniversitede okuyorum; dokuz vapuruna zor yetişiyorum.", "Ev arkadaşlarımla Martı Apartmanı'nda kalıyoruz.", "Mezun olunca da buradan ayrılmayacağım, karar verdim."],
+  elif: ["Üniversitede okuyorum; dokuz vapuruna zor yetişiyorum.", "Martı'da ev arkadaşlarımla kalıyoruz. Kira bölünüyor, buzdolabı bölünmüyor.", "Mezun olunca da buradan ayrılmayacağım, karar verdim."],
   nazli: ["Veterinerim; kliniğim karşıda ama asıl hastalarım buranın kedileri.", "Tekir'in aşılarını ben yaptım; hâlâ küs.", "Müzeyyen Teyze'yle mama parasını ortak karşılıyoruz."],
   yusuf: ["Kayıkçıyım; isteyeni koya kadar götürürüm, hava iyiyse.", "Denizin rengine bakar, lodosu bir gün önceden bilirim.", "Babam da kayıkçıydı; bu iskeleyi o çaktı sayılır."],
   muzeyyen: ["Kedilerin hepsinin adını ben koydum; Tekir en yaramazı.", "Kırk beş yıldır bu mahalledeyim; gelin geldim, gitmedim.", "Sabah ve akşam mama saatidir; beni o saatlerde kedi evinin orada bulursun."],
@@ -50,25 +50,38 @@ export const BIO: Record<string, [string, string, string]> = {
   cemo: ["Ben iş adamıyım abi, ne iş olduğunu sorma.", "Gündüz uyurum, gece işlerim. Mahalle beni gece tanır.", "Değirmenaltı'nda büyüdüm. Bu sokaklar bana borçlu, ben onlara değil."],
   hasan: ["Değirmen Nalburiye benim. Vida, menteşe, boya; insanın da tamire ihtiyacı olur bazen.", "On bir yıldır temizim evlat. Her sabah yeniden sayıyorum.", "Perşembe akşamları muhtarlığın alt katında birkaç kişi toplanıyoruz; kapı açık."],
   sedat: ["Bu kıraathanede elli yıldır okey oynanır; ben kırkını gördüm.", "Eskiden bu mahallede söz senetti. Şimdi senet bile söz değil.", "Bir zamanlar Daramcık'ta kimin sözü geçerdi, bir sor bakalım; herkes aynı adı söyler."],
+  // twelve who have read themselves somewhere (world/edebiyat.ts)
+  kihano: ["Otuz yıl kütüphanede durdum. Ben kitapların tozunu aldım, onlar benim aklımı; ödeştik.", "Bu mahalleyi bana kimse emanet etmedi. Emanet edilmeyen şeye daha iyi bakılır.", "Kılıcım yok, şemsiyem var. Yağmurda kılıçtan üstündür."],
+  sadik: ["Köfteciyim. Ayağını yorganına göre uzat derler; ben tezgâhımı tekerleğe göre uzattım.", "Kihano Bey bana bir büfe söz verdi. Söz ağızdan çıkar, ruhsat belediyeden; ikisini de bekliyorum.", "Karım der ki herkes köfteyi kıymadan yapar, sen laftan. Laf lafı açar, ben iştahı."],
+  sahin: ["Sigorta hasarına bakarım. Herkes yanan eve bakar, ben yanmayan perdeye.", "Vedat'la oturuyorum. O nabza bakar, ben ayakkabıya; ikimiz de aynı şeyi öğreniriz, ben önce.", "Kimsenin çözemediği bir dosya verin bana. Çözülmüşleri zaten herkes çözüyor."],
+  vedat: ["Aile hekimiyim. Öncesinde askerî doktordum; orada da burada da herkes en çok ağrıyan yeri en son söyler.", "Köşe Han'dayım, sekiz buçuktan beşe. Beşten sonra da hekimim ama kapı kilitli.", "Şahin'le aynı evdeyiz. Kira yarı yarıya, merak tamamen onda."],
+  celasun: ["Babam marangoz. Ben masayı yapmayı değil, başına oturmayı seçtim.", "Ders veriyorum: matematik, tarih, bir de oturup kalkma. Sonuncusunu ben de yeni öğrendim.", "Kendime emir veririm: dik dur, az gülümse, saate bakma. Saate baktım."],
+  celil: ["Buyur aziz dostum, ev senin. Benim olduğundan ben de çok emin değilim.", "Ne iş yaptığımı soruyorlar. \"İthalat,\" diyorum. Neyin, nereden, diye sormuyorlar; sormasınlar aziz dostum.", "Her cumartesi kapım açık. Gelenleri tanımam. Bir kişiyi tanırım, o da gelmedi."],
+  merve: ["Halkla ilişkiler. Halk kısmı kolay; ilişkiler bende.", "Kocam rahmetli oldu, ben saygın oldum. İkisi aynı haftaya denk geldi.", "İnsanların adını parlatırım. Bezi de ben satarım, çamuru da; ikisi ayrı fatura."],
+  bodrumlu: ["Memurdum. Erken emekli oldum; sebebini soracaksınız, sormayın, sordunuz.", "Bodrumda otururum. \"Rutubet var,\" diyeceksiniz. Var. Ben ona alıştım, o bana alışamadı.", "Adımı söylemem. \"Niye?\" diyeceksiniz; işte onun için."],
+  rasit: ["Hukuktaydım, bıraktım. Kanunu okudukça kimin için yazıldığını anladım, kitabı kapattım.", "Tavan arasındayım. Tavan alçak; düşünceler eğilerek giriyor.", "Bir yazım çıkmıştı dergide. Okuyan bir kişi olmuş. O da polismiş."],
+  pertan: ["Sorgu amiriyim. Kih kih. \"Amir\" dediğime bakmayın, en çok ben dinlerim.", "Evimde iki sandalye var. İkincisi hep bir şey itiraf edecekmiş gibi duruyor.", "Acele etmem. Acele eden çayını da yakar, dosyasını da."],
+  sehrazat: ["Gece yarısı radyodayım. Masal anlatırım; sonunu yarına bırakırım, yarını da öbür güne.", "Defterim bin sayfa. Sekiz yüzü dolu; kalanı dolmasın diye yavaş yazıyorum.", "Kız kardeşim stüdyoda oturur, her gece aynı şeyi sorar: \"Sonra?\" O olmasa ben de bilmezdim."],
+  naile: ["İki eve bakarım: birinin tozu çok, öbürünün lafı. Ben demiştim, tozu tercih edin diye.", "Kırk yıldır başkalarının mutfağındayım. Kim neyi saklıyor, un kavanozundan bilirim.", "Ben karışmam evladım. Yalnız söylerim. Karışmak başka."],
 };
 
 export const FIRST_MEET = [
-  "Hoş geldin. Seni buralarda ilk kez görüyorum.",
-  "Merhaba! Martı Apartmanı'na yeni taşınan sen misin?",
-  "Buyur? Yüzün yabancı, mahalleye yeni mi geldin?",
-  "Aa, yeni komşu! Hoş geldin Daramcık'a.",
+  "Dur bakayım. Bu tarafta senin adın yok daha.",
+  "Martı'ya yeni mi çıktın, yoksa ben mi geç fark ettim?",
+  "Yüzün vapurdan inenlere benziyor. Kalıcı mısın, yoksa akşam dönecek misin?",
+  "Yeni kapı. Hoş geldin. Merdiven gıcırdar, alış; insan da öyle.",
 ];
 export const GREET_KNOWN: Record<string, string[]> = {
-  sabah: ["Günaydın {p}!", "Hayırlı sabahlar {p}.", "Günaydın, erkencisin {p}."],
-  öğle: ["Merhaba {p}.", "Kolay gelsin {p}.", "Ooo {p}, nasıl gidiyor?"],
-  akşamüstü: ["Selam {p}.", "Merhaba {p}, akşamüstü keyfi mi?", "Ne haber {p}?"],
-  akşam: ["İyi akşamlar {p}.", "Hayırlı akşamlar {p}.", "Akşam akşam {p}, hoş geldin."],
-  gece: ["Bu saatte ayakta mısın {p}?", "İyi geceler {p}.", "Gece kuşusun sen de {p}."],
+  sabah: ["Günaydın {p}. Ağzın daha çay görmemiş, belli.", "Hayırlı sabahlar {p}. Erken çıktıysan ya vapura yetişiyorsun ya uykun kaçmış.", "Erkencisin {p}. Süpürge izi daha yerde, mahalle yeni uyanıyor."],
+  öğle: ["Merhaba {p}. Öğlen ekmeği çıktıysa söyle, ben daha alamadım.", "Kolay gelsin {p}. Kolay gelmiyorsa da belli etme, mahalle sorar.", "Ooo {p}. 'İyi' deme, nasıl gidiyor gerçekten?"],
+  akşamüstü: ["Selam {p}. Güneş çınarın yarısına geldi, akşamüstü sayılır.", "Akşamüstü {p}. Keyifse otur, işse yürü; ikisi birden bu saatte olmaz.", "Ne haber {p}? Doğru dürüst haber öğlene kadar bitti, şimdi dedikodu kaldı."],
+  akşam: ["İyi akşamlar {p}. Işıklar yandı, martı da paydos etti.", "Hayırlı akşamlar {p}. Bu saatte çay, muhabbetin bahanesi.", "Akşam akşam {p}. Hayırdır, gündüz yetmedi mi?"],
+  gece: ["Bu saatte {p}? Ya vapuru kaçırdın ya uyuyacağın yer başka.", "İyi geceler {p}. Bu saatte laf uzarsa yarınki işe yazılır.", "Gece kuşusun {p}. Ben değilim; ayaklarım çoktan evde, ağzım gecikmiş."],
 };
-export const GREET_AGAIN = ["Yine karşılaştık {p}.", "Bugün ikinci oldu {p}, hayırdır?", "{p}, sen de hiç durmuyorsun."];
-export const GREET_YESTERDAY = ["Dün de buradaydın, alışıyorsun mahalleye.", "Dün konuşmuştuk, unutmadım."];
-export const GREET_CLOSE = ["Bizim {p} gelmiş! Gel gel.", "{p}! Seni gördüğüme sevindim.", "Tam da seni düşünüyordum {p}."];
-export const HURRY = ["Selam {p}! Kusura bakma, vapura yetişmem lazım.", "Sonra konuşalım {p}, vapur kaçacak!"];
+export const GREET_AGAIN = ["Yine sen {p}. Mahalle küçük, mazeret de küçük.", "Bugün ikinci {p}. Birincisi tesadüftü, buna bir ad koy.", "{p}, sabahın ilk ışığından gecenin körüne kadar ayaktasın. Arada bir otur."];
+export const GREET_YESTERDAY = ["Dün de buradaydın. Alışmak bu; üçüncü gün selamı sen verirsin.", "Dün konuşmuştuk. Ben unutmam; \"neyi\" diye sorma, aklımda."];
+export const GREET_CLOSE = ["Bizim {p}. Gel, ayakta durma, millet laf eder ayakta durana da.", "{p}. Seni görünce içim açıldı; bunu herkese söylemem.", "Tam sen {p}. Az önce adın geçti; hayırlısı, ben söylemedim."];
+export const HURRY = ["Selam {p}. Vapur düdüğü benden önce kalktı, koşuyorum.", "Sonra {p}. Şimdi konuşursam iskelede kalırım, akşam da sana anlatırlar."];
 
 export const SMALL: Record<string, string[]> = {
   work_cay: ["Çaylar taze, demi yerinde. Bir bardak koyayım mı?", "Bugün bahçe kalabalık; ocak hiç sönmedi."],
@@ -76,6 +89,7 @@ export const SMALL: Record<string, string[]> = {
   work_lokanta: ["Bugün kuru fasulye var, pilav üstü. Öğlen biter, haberin olsun.", "Tencereler ocakta, buyur otur."],
   work_balik: ["İstavrit bol, lüfer nazlı bu hafta.", "Balık bu sabah çıktı; gözüne bak, anlarsın."],
   work_simit: ["Simitler sıcak, fırından yeni çıktı.", "Vapur gelmeden tezgâh boşalır, erken davran.", "Kışın mangalı da yakarım; kestane kokusu iskeleye kadar gider."],
+  work_kofte: ["Köfte harlı ateşte, laf kısık ateşte pişer. Acılı mı?", "Ekmeğin yarısı senin, öbür yarısı da senin; ben arasına bakarım."],
   work_sahaf: ["Kitap karıştırmak serbest, okumak da serbest.", "Bugün iki şiir kitabı geldi, kıymetli şeyler."],
   work_iskele: ["Seferler saatinde, şimdilik. Lodos çıkarsa bilemem.", "Karşıya geçeceksen jetonunu hazır et."],
   work_kayik: ["Deniz bugün sakin; kürek çekmelik hava.", "Lodos yarın gelir, denizin rengi öyle diyor."],
@@ -89,26 +103,26 @@ export const SMALL: Record<string, string[]> = {
   pazar: ["Pazara erken gelmek lazım; öğleden sonra eller dolar, tezgâhlar boşalır.", "Bu hafta fiyatlar yüksek; ben de iki torba aldım yine."],
   play: ["Pas ver! Pas ver diyorum!", "Bir maç daha, son maç; yemin ederim son."],
   work_garson: ["Bugün salon dolu; iki tabak arasında selam vereyim.", "Aç mısın? Zeki Usta'nın çorbası hazır."],
-  rain: ["Yağmur fena bastırdı; şemsiyesiz çıkılmaz.", "İstanbul yağmuru böyledir; bir yağar, bir diner."],
-  hungry: ["Açım aç; tam bir şeyler yemeye gidiyordum.", "Midem kazınıyor; lafı kısa keseceğim."],
+  rain: ["Bu yağmur İstanbul usulü: saçak saçak. Yine de şemsiyesiz ıslanırsın.", "Bir yağdı, durdu, bir daha başladı. Çamaşırı toplayan iki kere pişman."],
+  hungry: ["Açım. Öğlen tenceresi bitmeden bir kapı bulmam lazım.", "Midem lafı bölüyor. Kısa kes, yoksa ayakta yerim."],
   fish: ["Sabahtan beri iki istavrit. Deniz bugün nazlı.", "Balık vurmasa da bu manzara yeter."],
-  tea: ["Çayın yanına iki laf iyi gider, otursana.", "Bu bahçede zaman başka akıyor."],
-  sit: ["Oturmuş denize bakıyorum; en iyi iş bu.", "Rıhtımda oturmayan Daramcıklı sayılmaz."],
+  tea: ["Otur. Çay tek içilince dedikodu oluyor, iki ağız olunca muhabbet.", "Bu bahçede saat yavaş, hesap hızlı. Çay bitince kalkılır."],
+  sit: ["Denize bakıyorum. Buna iş diyen olursa saatini de yazsın.", "Rıhtımda bir kere oturmayan, buranın suyunu bilmez. Sayılmaz demem, bilmez derim."],
   feed: ["Mama saati! Bak hepsi nasıl toplandı.", "Tekir yine herkesin önüne geçti."],
   watch: ["Ozan bu akşam güzel çalıyor.", "Müzik olunca meydan bambaşka oluyor."],
   waitFerry: ["Vapuru bekliyorum; yine son dakikaya kaldım.", "Karşıya geçiyorum, akşama dönerim."],
-  sabah: ["Sabah serinliği güzel; gün uzun.", "Erken kalkan yol alır derler."],
-  öğle: ["Öğlen oldu bile; zaman su gibi.", "Tam öğle sıcağı; gölge arıyorum."],
-  akşamüstü: ["Akşamüstü rıhtımın en güzel saati.", "Güneş alçaldı mı denizin rengi değişir."],
-  akşam: ["Akşam oldu, mahalle sakinleşiyor.", "Işıklar yanınca meydan güzelleşiyor."],
-  gece: ["Geç oldu; ben de eve gidiyordum.", "Gece sessizliği iyi geliyor."],
+  sabah: ["Sabah serin. Öğlene kadar bu serinlik gider, iş de onunla gider.", "Erken kalkan vapuru yakalar. Yol almak başka memleketin lafı."],
+  öğle: ["Öğlen olmuş. Çorba bittiyse zaman değil, sen geç kaldın.", "Öğle sıcağı çarşı taşında duruyor. Gölge çınarda, kuyruk da orada."],
+  akşamüstü: ["Akşamüstü rıhtım: tezgâh kapanır, koku kalır, oturulur.", "Güneş inince deniz mürekkep olur. Yarını oradan okuyan var; ben sadece bakarım."],
+  akşam: ["Akşam oldu. Sakinleşen mahalle değil, kepenk.", "Işıklar yanınca heykelin gagasını seçersin. Gündüz herkes altında buluşur, akşam kimse bakmaz."],
+  gece: ["Geç. Evim beş dakika, bahanem hazır, sen de uzatma.", "Gece sesi az. İyi gelmesi ayrı; ben uyuyacağım, felsefe sabahki çaya kalsın."],
 };
 
 export const LORE = [
   "Karabatak heykelinin orası buluşma yeridir; 'Karabatak'ta buluşalım' dersen herkes anlar.",
   "Vapurun düdüğünü duyan martılar simit için sıraya girer.",
   "Çarşı Sokağı sabahları balık, akşamları çay kokar.",
-  "Rıhtımda akşamüstü oturmayan Daramcıklı sayılmaz.",
+  "Rıhtımda akşamüstü bir kere oturmayan, buranın akşamını bilmez. Sayılmaz demem.",
   "Kediler buranın asıl sahibidir; Müzeyyen Teyze sabah akşam mamalarını verir.",
   "Keten Sokak'ta belediye yine kazı yapıyor; ne zaman biter, kimse bilmez.",
   "Karşıya ilk vapur yedi buçukta yanaşır; kaçıran bir sonrakini bekler.",
@@ -124,26 +138,26 @@ export const LORE = [
   "Çay bahçesindeki çınarlar heykelden de eskidir.",
   "Hikmet Usta'nın turşu suyunu içmeyen buralı olmaz.",
 ];
-export const NEWS_LEAD = ["Duydun mu? ", "Az önce konuşuluyordu: ", "Haberin olsun: ", "Mahallenin gündemi şu: "];
-export const NO_MORE = ["Daha ne anlatayım, hepsi bu kadar.", "Kalanını bir çay içerken anlatırım.", "Biraz daha tanışalım, sonra anlatırım."];
-export const BYE = ["Görüşürüz {p}.", "Hadi kolay gelsin.", "Yine beklerim {p}.", "Kendine iyi bak."];
-export const BUY_OK = ["Afiyet olsun.", "Buyur, taze taze.", "Güle güle kullan.", "Hayırlı olsun."];
-export const BUY_POOR = ["Paran çıkışmıyor galiba; sonra gel, konuşuruz.", "Bu sefer olmadı; cebin dolunca bekleriz."];
-export const INTRO = ["Ben {t}; {job} olarak çalışırım.", "{t} derler bana; mahallede {job} olarak bilinirim.", "Adım {n}; işim gücüm belli, {job} olarak buralarda herkes tanır."];
-export const INTRO_FREE = ["Ben {t}; bu mahallenin eskilerindenim.", "{t} derler; emekliyim, vaktim bol.", "Adım {n}; buralıyım."];
+export const NEWS_LEAD = ["Dur, kulağına: ", "Az önce duydum, daha sıcak: ", "Bunu senden önce üç kişi duydu: ", "Bugün milletin ağzında şu var: "];
+export const NO_MORE = ["Hepsi bu. Kalanı çay parası ister, şimdi ısmarlamam.", "Kalanı çaylık. Çay senden, laf benden; ikisi birden benden olmaz.", "Daha adın oturmadı bende. Oturunca anlatırım, şimdi yarım yalan olur."];
+export const BYE = ["Görüşürüz {p}. Aynı kaldırım, merak etme.", "Hadi. Kolay gelmezse de bitir, yarım iş akşam yemeğinde anlatılır.", "Yine uğra {p}. \"Beklerim\" demeyeyim; buradayım zaten.", "Kendine iyi bak. İyi bakmak bu mahallede yemek yemek demek."];
+export const BUY_OK = ["Afiyet olsun. Sıcakken ye, soğuyunca başka yemek oluyor.", "Buyur. Taze; dünküne 'taze' demem, onu da bil.", "Al, saydım. Sıcaksa hemen ye; eşyaysa cebine koy. İkisi de geri gelmez.", "Hayırlı olsun. Büyük bir şey aldıysan komşu sorar, hazır ol."];
+export const BUY_POOR = ["Kasa tutmadı. Yarısını da veremem; sonra gel, tamını al.", "Bu sefer olmadı. Cebin dolunca tezgâh aynı yerde; fiyat da, kusura bakma."];
+export const INTRO = ["{t} ben. Burada {job} olarak duruyorum. Özgeçmiş bu kadar.", "{t} derler. İş mi soruyorsun: {job}. Başka lakabım varsa onu başkası söylesin.", "{n}. Burada {job} olarak dururum. Herkes tanır demem; tanıyan tanır, tanımayan sorar."];
+export const INTRO_FREE = ["{t}. Eski derler. Eski olmak iş değil, sadece çok oturdum.", "{t}. Emekliyim. Vakit bol değil, vakit ağır.", "{n}. Buralıyım. Başka yerde de durdum, dönüş bileti tek yönlüydü."];
 
 /** Short lines neighbours trade with each other in speech bubbles. */
 /** Two who are not on speaking terms, speaking. */
-export const BICKER = ["Hıh.", "Onu ben demedim.", "Sen dedin!", "Selam yok, bil.", "Yıllardır aynı laf.", "Neyse!"];
+export const BICKER = ["Hıh.", "O cümle benim değil. Ben kısa derim.", "Sen dedin. Üç kişi duydu.", "Selam yok, bil.", "Yıllardır aynı laf. Ben bıktım.", "Neyse. Bu kaldırım ikimize dar."];
 export const AMBIENT: string[][] = [
-  ["Vapur yine rötarlı.", "Lodos var çünkü.", "Karşıda trafik fena.", "İyi ki buradayız.", "Sekiz çeyreğe yetiştin mi?", "Zor yetiştim."],
+  ["Vapur yine rötarlı.", "Lodos var çünkü.", "Karşıda trafik fena.", "Karşıda kuyruk var, burada çay.", "Sekiz çeyreğe yetiştin mi?", "Zor yetiştim."],
   ["Çay demli mi?", "Tavşan kanı.", "Bir çay daha?", "Koy bakalım.", "Akşam tavlaya var mısın?", "Şeş beş!", "Mars oldun yine!", "Zar tutuyorsun!"],
   ["Balık çıkmış mı?", "İstavrit bol.", "Lüfer nazlı.", "Tekir yine tezgâhta.", "Martılar azıttı.", "Olta takıldı!"],
-  ["Hava ne güzel.", "Yağmur gelecek.", "Dizlerim sızlıyor.", "Demek lodos var.", "Akşam serin olur.", "Hırkanı al."],
-  ["Simit bir yirmi beş olmuş!", "Her şey ateş pahası.", "Kiralar el yakıyor.", "Emekli maaşı yetmiyor.", "Eh, idare ediyoruz.", "Çok şükür."],
-  ["İşler nasıl?", "Koşturuyoruz.", "Torunlar geldi mi?", "Hafta sonu gelecekler.", "Selam söyle.", "Baş üstüne."],
+  ["Hava durdu. Bir şey düşünüyor.", "Martı alçaldı. Yağmur o.", "Dizlerim sızlıyor.", "Demek lodos var.", "Akşam serin olur.", "Hırkanı al."],
+  ["Simit bir yirmi beş olmuş!", "Her şey ateş pahası.", "Kiralar el yakıyor.", "Emekli maaşı yetmiyor.", "Ayın yirmisine kadar iyiyiz.", "Şükür, ekmeğe yetti."],
+  ["Kepenk açık mı bugün?", "Açık. Koşan para sayamıyor.", "Torunlar geldi mi?", "Hafta sonu gelecekler.", "Selam söyle, uzun anlatma.", "Söylerim. Duyması ona kalmış."],
   ["Belediye yine kazıyor.", "Keten Sokak kapalı.", "Ne zaman biter?", "Kimse bilmiyor.", "Geçen yıl da kazdılar.", "Aman dikkat et."],
-  ["Ozan bu akşam çalıyor mu?", "Çalıyor, meydanda.", "Sesi güzel çocuğun.", "Albüm çıkaracakmış.", "Hadi canım!", "Vallahi doğru."],
+  ["Ozan bu akşam çalıyor mu?", "Çalıyor, meydanda.", "Sesi güzel çocuğun.", "Albüm çıkaracakmış.", "Ağzın var, kaynağın yok.", "Doğru. Ben de şüpheliyim ama doğru."],
   ["Kuru fasulye bitmiş.", "Erken gelecektin.", "Çorba var ama.", "Zeki Usta ayırmıştır.", "Yarın erken giderim.", "Beni de çağır."],
   ["Kediler mama bekliyor.", "Pamuk yine küsmüş.", "Duman çatıya çıkmış.", "İner o, merak etme.", "Zeytin doğuracak galiba.", "Maşallah."],
 ];
@@ -157,6 +171,7 @@ export const PARCEL: Record<string, string> = {
   lokanta: "sefertasını",
   sahaf: "kitap paketini",
   simit: "simit kesesini",
+  kofte: "köfte paketini",
   kayik: "olta takımını",
   firin: "ekmek torbasını",
   pazar1: "sebze kasasını",
@@ -230,27 +245,40 @@ export const OWN: Record<string, string[]> = {
   cemo: ["Sivil geziyormuş mahallede, dikkat et.", "Gece lazım olursa haberin olsun; bilen bilir.", "Bekçi Cemal'le aram iyi, sen merak etme."],
   hasan: ["Sadece bugün. Yarını düşünme; o da bir gün bugün olacak.", "Menteşe gıcırdıyorsa yağlarsın; insan gıcırdıyorsa dinlersin.", "Çayını iç, acele etme. Burada kimse saat tutmuyor."],
   sedat: ["Racon dediğin bağırmakla olmaz evlat; susmasını bileceksin.", "Okeyde de hayatta da eli sonuna kadar saklayan kazanır.", "Torbacıyla iş tutanla aynı masaya oturmam; bunu herkes bilir."],
+  // twelve who have read themselves somewhere (world/edebiyat.ts)
+  kihano: ["Dün gece üç ejderha saydım. İkisi çöp kamyonuydu. Üçüncüsünü hâlâ takip ediyorum.", "Bir dul, bir yetim, bir de vapuru kaçıran varsa beni çağırsınlar.", "Şövalye dediğin geç kalır evladım, ama mutlaka gelir. Bu yönüyle belediyeden ayrılır.", "Kitap yakılınca kül olur, okununca ben.", "Sadık bana \"delirdin\" der, sonra sofrayı iki kişilik kurar. Hangimiz haklı, kararı sana bırakıyorum.", "Haksızlık büyük değildir; kapı aralığından girer. Ben o yüzden kapı önünde dururum."],
+  sadik: ["Aç tavuk kendini buğday ambarında görür, Kihano Bey kitapta. Ben ikisine de ekmek arası veriyorum.", "Sakla samanı, gelir zamanı. Sakladım; gelen inek çıktı.", "Dost acı söyler. Acıyı ben ayrıca koyuyorum, isteyene.", "Üzüm üzüme baka baka kararır. Ben de o adama baka baka rüzgâra selam verir oldum.", "Köfteyi sıkarsan darılır. İnsanı da.", "Bir elin nesi var, iki elin köftesi var."],
+  sahin: ["Yalan söyleyen adam saatine bakar. Doğru söyleyen de bakar ama saati görür.", "Bu sokakta bu hafta iki suç işlendi. Biri hamsiydi.", "Simitçi İlyas bu sabah tepsiyi sol omzunda taşıdı. Demek fırın değişti. Değişmediyse de değişecek.", "Sıradan bir hafta. Televizyonun kumandasını söktüm; suçlu pilmiş.", "Kapının önünde üç ayak izi var. İkisi senin. Üçüncüsü de senin, ama o sefer acele etmişsin.", "\"Nasıl bildin?\" diye sorma. \"Nasıl görmedim?\" diye kendine sor."],
+  vedat: ["Bugün önce bir öksürük geldi, sonra bir yalan, sonra bir tansiyon. Üçü de aynı hastaydı.", "Olayı baştan anlatayım: sabah yedide uyandım. Şahin hiç uyumamıştı. Gerisini tahmin edersin.", "Reçete yazarken elim bozuluyor. Selin Hanım okuyor; ben okuyamıyorum.", "Geç kalmaktan korkarım, erken giderim. Hasta bazen daha hastalanmamış oluyor; ayıp oluyor.", "Az tuz, bol su, her gün yürüyüş. Bunu duyan herkes önce saatine bakıyor.", "Şahin bir şey buldu, ne olduğunu söylemedi. Montunu ters giymiş; demek ki büyük."],
+  celasun: ["İçimden \"elini cebinden çıkar\" dedim. Çıkardım. Şimdi elimi nereye koyacağımı bilmiyorum.", "Öğrencim kesirleri anladı. Ben hâlâ bütünü arıyorum.", "Servis girişi diye bir kapı gösterdiler. Görmedim. Gördüm ama görmedim.", "Acımayın bana. Ücretimi vaktinde verin, yeter; acımak taksitle oluyor.", "Kitabımı kâğıtla kaplıyorum, ne okuduğumu sormasınlar diye. Şimdi de kâğıdı soruyorlar.", "Babam testereyle düz keser. Ben cümleyle kesiyorum; o kadar düz olmuyor."],
+  celil: ["Karşı kıyıda yeşil bir ışık var, gördün mü? İskelenin feneri diyorlar. Desinler aziz dostum.", "Beş yıl önce bir şey yarım kaldı. Ben yarım bırakmam; o yüzden salonu bu kadar geniş tuttum.", "Gömleklerim renk sırasında durur. Bir gün biri dolabı açar da şaşarsa, sırayla şaşsın diye.", "Havuz istediler, \"Daramcık'ta havuz olmaz,\" dedim. Deniz var, aziz dostum; onu da ben kiralamadım, söylenti.", "Hakkımda üç söylenti var. Dördüncüsünü ben çıkardım, en sıkıcısı o: doğruyu söylüyor.", "Çalgı, ışık, buz, her şey hazır. Hazır olmayan tek şey benim, aziz dostum."],
+  merve: ["Ne hoş bir ceket. Cesaretiniz var.", "Sizi hep aynı görüyorum. Ne güzel; bazı insanlar hiç gelişmek zorunda kalmıyor.", "Fikriniz çok içten. Fikir diyelim.", "Burada herkes birbirini tanıyor. Ben de herkesi tanıyorum; arada küçük bir fark var.", "Telefonunuzu masaya ters koydunuz. Akıllıca. Geç ama akıllıca.", "\"Gülümseyin, çekiyorum,\" demem. Çekmişimdir."],
+  bodrumlu: ["Şimdi bana selam vereceksiniz, ben de almayacağım. Verdiniz bile.", "Bir adam var, her akşam bana çarpar. Görmez. Çarpmasına değil, görmemesine kırıldım.", "Güldünüz. Gülmediniz mi? Güleceksiniz; akşam, evde.", "Benim kadar akıllı bir adam hiçbir şey olamaz. Bakın, oldum: hiçbir şey.", "Size iki yıl önce bir mektup yazdım. O zaman tanışmıyorduk. Olsun, haklıydım.", "İyilik edeceksiniz, biliyorum. Ben de nankörlük edeceğim. Programımız belli, buyurun."],
+  rasit: ["Ne dedin? Yok. Dalmışım. Devam et, dinliyorum. Galiba.", "Bazılarına her şey serbest, öbürlerine hiçbir şey. Hangisiyim diye bir gece baktım. Bakmasaydım keşke.", "Cebimdeki son parayı birine verdim. Verdikten sonra acıktım. Önce değil, bak: sonra.", "Merdivende bir ayak sesi var sanıyorum. Benimmiş; arkadan geliyor.", "Bu şehir insanı ateşlendiriyor. Hasta değilim. Sadece içerisi çok kalabalık.", "Sana bir şey sormuş muydum? Sormamışım. İyi."],
+  pertan: ["Havalar nasıl? Güzel. Dün gece on birde neredeydiniz? Şaka. Havalar güzel.", "Satrançta en çok beklemeyi severim. Beklerken taşlar susar, karşınızdaki konuşur.", "Bir dosyam var, kalın. İçi boş. Kih. Kimseye söylemeyin; kalınlığı yetiyor.", "Yalan söyleyen çok ayrıntı verir. Siz kısa kestiniz. Aferin. Ya da değil.", "Raşit Bey'i görürseniz selam söyleyin. \"Acelesi yok,\" deyin. Acelesi yok, ama deyin.", "Şahin Bey izin peşinden gider. Ben beklerim, iz kendisi gelir; şapkasını da unutur."],
+  sehrazat: ["Dün gece bir taksici aradı, sonunu sordu. \"Eve git, yat, yarın söylerim,\" dedim. Gitti, yattı.", "Herkesi bir cümleye bağlarım. İple değil, merakla. Daha sağlam.", "Sesimi duyup yüzümü arıyorlar. Yüzüm gündüz uyuyor.", "Sana da bir yer ayırdım hikâyede. Kapının arkasındasın, elinde bir… Yarın.", "En iyi yerinde keserim. Kızarlar. Kızan insan yarına kalır.", "Bir hikâyenin sonunu bilmek kolay. Zor olan, bilip susmak."],
+  naile: ["Sabah Merve Hanım'ın perdeleri, öğleden sonra Celil Bey'in camları. Birinden dışarı bakılmaz, öbüründen hep dışarı bakılır.", "Ben demiştim o ikisi küser diye. Küstüler. \"Barışırlar\" da demiştim; onu unutuyorlar.", "Örgü örerken kulağım boş kalıyor. Boş kalınca da doluyor.", "Dün üç tabak çatladı. İkisi yalandan, biri bulaşıktan.", "Gençler \"mesaj attım\" diyor. Mesajın zarfı yok; saklayamazsın, yırtamazsın. Kolaymış.", "Sana bir şey söyleyeceğim ama benden duymadın. Ben de kimseden duymadım; gördüm."],
 };
 
 // ---- the time of year and the sky, in small talk ------------------------------------------------
 export const SEASON_TALK: Record<string, string[]> = {
-  spring: ["Erguvanlar açtı mı mahalle bir başka oluyor.", "Bahar geldi; insanın içi kıpır kıpır.", "Martılar yuva yapıyor; balkonları korumak lazım."],
-  summer: ["Sıcaktan bunaldım; rıhtımda esinti olmasa duramam.", "Yazın akşamüstü denize girmeyen pişman olur.", "Bu sıcakta çay mı içilir dersin, ama içilir."],
+  spring: ["Erguvanlar açtı mı mahalle bir başka oluyor.", "Bahar geldi. İç kıpırdamıyor, çamaşır ipe çıkıyor; ondan anlarım.", "Martılar yuva yapıyor; balkonları korumak lazım."],
+  summer: ["Sıcak. Rıhtımda esinti var, gölge yok. İkisini birden arayan karşıya geçer.", "Deniz, soğumadan girilir. Girerim; pişman olursam onu da ben olurum.", "Sıcakta da çay içilir. Soğuk su içen terler, çay içen oturur."],
   autumn: ["Lüfer mevsimi geldi; Kaptan'ın yüzü gülüyor.", "Yapraklar dökülmeye başladı; Mahmut Abi'ye iş çıktı.", "Akşamlar erken kararıyor; hırkasız çıkılmıyor."],
   cold: ["Sobayı yaktın mı? Kömür de pahalandı bu yıl.", "Ayaz başladı; ellerim cebimden çıkmıyor.", "Kış kapıda; kömürünü erken al, sonra bulamazsın."],
-  winter: ["Kar yağınca mahalle sessizleşiyor, çok güzel.", "Kaldırımlar buz; düşmeden yürümek marifet.", "Böyle havada salep içmeyen kalmaz; Rıza Usta'nınki meşhur."],
-  snow: ["Lapa lapa yağıyor! Çocukluğum aklıma geldi.", "Bu karla vapurlar aksar, iskele yine kalabalık.", "Kar küreyen bulunursa iyi para verirler bugün."],
+  winter: ["Kar düşünce martı da şaşırıyor. Balkondan bakan güzel der; küreyenin beli başka der.", "Kaldırımlar buz; düşmeden yürümek marifet.", "Böyle havada salep içmeyen kalmaz; Rıza Usta'nınki meşhur."],
+  snow: ["Lapa lapa. Çocukluğum da böyle yağmıştı, o zaman da küreyen başkaydı.", "Bu karla vapurlar aksar, iskele yine kalabalık.", "Kar küreyen bulunursa iyi para verirler bugün."],
 };
 
 // ---- what the street says about the life the player is leading ----------------------------------
 export const REMARK: Record<string, string[]> = {
-  record: ["Duyduk ki başın polisle derde girmiş. Kendine dikkat et.", "Mahallede konuşuluyor; karakolla işin olmuş. Ben bir şey demiyorum.", "Sicil sicildir; temiz tutmak lazım evladım."],
+  record: ["Duyduk ki başın polisle derde girmiş. Kendine dikkat et.", "Mahallede konuşuluyor; karakolla işin olmuş. Ben bir şey demiyorum.", "Kâğıda geçmiş. Kâğıt unutmaz, mahalle de unutmaz; ikisi ayrı dosya."],
   recordCop: ["Dosyan masamda duruyor; gözüm üstünde, bilesin.", "Bir daha seni karakolda görmeyelim, olur mu?"],
   wanted: ["Seni soran oldu; polis mi, başkası mı, bilmem.", "Ortalık biraz karışık; gözünü dört aç."],
-  freed: ["Hoş geldin; içerisi zordur, bilirim. Geçmiş olsun.", "Dışarı çıkmışsın; mahalle seni özledi, inan."],
-  respected: ["Mahallede senden hep iyi söz ediliyor.", "Sözü dinlenen biri oldun; maşallah.", "Senin gibi komşu bulunmaz, herkes öyle diyor."],
-  disliked: ["Hakkında pek iyi şeyler duymuyorum, ona göre.", "Biraz toparlan; mahalle konuşuyor."],
-  famous: ["Herkes senden bahsediyor bu aralar.", "Adın çay ocağında sık geçer oldu."],
+  freed: ["Hoş geldin; içerisi zordur, bilirim. Geçmiş olsun.", "Çıkmışsın. Özleyen oldu, sevinen de. İnan demem, ikisini de göreceksin."],
+  respected: ["Adın iyi geçiyor. İyi geçen ad, bir yanlışta daha yüksekten düşer; onu da bil.", "Sözün geçiyor artık. Geçen sözün borcu olur, maşallahı o yüzden erken demiyorum.", "Komşu olarak adın çıkmış. Herkes demiyor; çay ocağında iki kişi dedi, o da yeter."],
+  disliked: ["Adın kötü dolaşıyor. Kimin ağzından, sorma; ben de tam bilmiyorum. Ona göre yürü.", "Toplan. Mahalle konuşuyor derken ben de konuşmuş oluyorum, farkındayım."],
+  famous: ["Adın bu aralar çok geçiyor. Övgü mü, merak mı, ikisi de yorar.", "Çay ocağında adın, şekerden önce anılıyor. Sevinmeden önce kim anıyor, ona bak."],
   // what the neighbourhood remembers of how the stories went
   nuriSaved: ["Nuri amcanın dükkânı için yaptığını unutmayız. Allah razı olsun.", "Bakkal ayaktaysa senin sayende; mahalle bunu biliyor."],
   nuriLost: ["Çarşı Bakkalı'nın yerine market açıldı; içim sızlıyor her geçişte.", "Nuri amca dükkânı devretti. Kırk bir yıl… Kolay mı?"],
@@ -260,8 +288,8 @@ export const REMARK: Record<string, string[]> = {
   cemoBeaten: ["Cemo'ya haddini bildirmişsin diyorlar. Sokak rahatladı.", "O gece ne olduysa olmuş; Cemo artık buralarda görünmüyor."],
   sedatHeir: ["Sedat Reis senden övgüyle bahsediyor; bu kolay duyulan bir şey değil.", "Reis'in tespihi sendeymiş. Hayırlı olsun."],
   sober: ["Yüzün açılmış; bıraktın galiba. Aferin sana.", "Hasan abiyle çay içtiğini gördüm. İyi adamdır, bırakma onu."],
-  biz: ["İşler nasıl gidiyor? Kepenk erken açılıyor mu?", "Dükkânın hayırlı olsun; bereketli olsun.", "Esnaf olmak kolay değil; kolay gelsin."],
-  married: ["Eşine selam söyle.", "Yuvanız şen olsun.", "Evlilik yakıştı sana."],
+  biz: ["İşler nasıl gidiyor? Kepenk erken açılıyor mu?", "Kepenk seninmiş. Hayırlısı. İlk ay bereket değil, kira konuşur.", "Esnaf olmuşsun. Kolay gelmez; gelen, veresiyeyi kapatandır."],
+  married: ["Eşine selam söyle.", "Evin ışığı geç yanıyor artık. Şen olsun demem; yansın, yeter.", "Evlenmişsin. Yakışmak başka; yüzün eskisinden az aceleci, onu gördüm."],
   flu: ["Sesin kısılmış; grip mi oldun? Bir ıhlamur iç.", "Hasta hasta dolaşma; git yat, terle."],
   frozen: ["Donmuşsun! Gir içeri, bir çay iç.", "Bu ayazda ince giyinilmez; burnun mosmor."],
   drunk: ["Biraz ayılsan iyi olur.", "Gözlerin kaymış; eve git, uyu."],

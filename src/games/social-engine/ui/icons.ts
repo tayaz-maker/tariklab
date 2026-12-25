@@ -302,6 +302,9 @@ const DRAW: Record<string, (g: Pix) => void> = {
   telefon: (g) => {
     g.r(4, 1, 8, 14, C.ink).r(5, 2, 6, 12, C.violet).r(5, 3, 6, 8, C.cyan).r(5, 3, 3, 3, lt(C.cyan, 2)).r(6, 8, 4, 1, C.cream).r(6, 6, 3, 1, C.cream).r(7, 12, 2, 1, C.cream);
   },
+  radyo: (g) => {
+    g.l(11, 5, 14, 1, C.grey).p(14, 1, C.red).r(1, 5, 14, 9, C.brown).r(1, 5, 14, 1, lt(C.brown, 2)).r(1, 13, 14, 1, dk(C.brown)).e(5, 9.5, 3.2, 3.2, C.ink).e(5, 9.5, 1.6, 1.6, C.gold).r(9, 7, 5, 2, C.cream).r(11, 7, 1, 2, C.red).r(9, 11, 2, 1, C.gold).r(12, 11, 2, 1, C.gold);
+  },
   mesaj: (g) => {
     g.r(2, 3, 12, 8, C.green).r(3, 2, 10, 10, C.green).r(4, 12, 3, 1, C.green).r(4, 13, 1, 1, C.green).r(3, 2, 10, 1, lt(C.green, 2)).r(5, 5, 6, 1, C.cream).r(5, 8, 4, 1, C.cream);
   },

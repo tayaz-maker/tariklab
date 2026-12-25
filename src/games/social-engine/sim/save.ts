@@ -9,7 +9,7 @@ import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
 import { dateOf, minuteOf } from "../core/time.ts";
 import { SAVE_VERSION, makeNpc } from "./create.ts";
-import { PEOPLE } from "../world/people.ts";
+import { EDEBIYAT, PEOPLE } from "../world/people.ts";
 import { fitPhone } from "./phone.ts";
 import { streetAtStart } from "./wheels.ts";
 import { emptyHouse } from "./house.ts";
@@ -45,7 +45,7 @@ export function decodeSave(text: string): World {
     w.player.story = {};
     w.player.dice = {};
     w.fight = null;
-    for (const d of PEOPLE) if (!w.npcs.some((n) => n.id === d.id)) {
+    for (const d of PEOPLE) if (!EDEBIYAT.includes(d.id) && !w.npcs.some((n) => n.id === d.id)) {
       const n = makeNpc(w, d);
       w.npcs.push(n);
       for (const o of w.npcs) if (o !== n) o.rel[n.id] ??= 0;

@@ -58,6 +58,8 @@ function learn(w: World, n: Npc | undefined, r: Rumour, from: Npc | null): void 
     bump(w.player, "taninirlik", 0.06);
   } else n.rel[r.who] = clamp((n.rel[r.who] ?? 0) + r.v * 0.6, -100, 100);
 }
+/** Somebody hears of it by a way of its own (sim/edebiyat.ts). */
+export const ogren = (w: World, id: string, r: Rumour): void => learn(w, by(w, id), r, null);
 /** Two neighbours have stood talking: each may pass on the newest thing the other has not heard. */
 export function pass(w: World, a: Npc, b: Npc): void {
   const m = minuteOf(w);
