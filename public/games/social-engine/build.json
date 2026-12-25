@@ -1,11 +1,11 @@
 {
   "game": "social-engine",
-  "sourceDigest": "0724239d33e44f73b4e19955ca985b68e5b25b7a606d331f985db7a63d478af5",
+  "sourceDigest": "90765221c51857ade7e6ed919f705135234ed578585da8c57cf249393d8275b6",
   "files": [
     {
       "file": "index.html",
       "bytes": 17975,
-      "sha256": "9b798fe87352f43deeaacdcd77d1a5a14e8e982e35ce4c4c22c309a9054fdac3"
+      "sha256": "98ad913b9d3f1979b702763fcc00f7806db0dcc569e9578efe12505f0f98c047"
     },
     {
       "file": "app-713d34ed02c8.js",
@@ -13,9 +13,9 @@
       "sha256": "713d34ed02c866dea4f2ef0f0915036d8749ba44ebf7651e00facb3cc405b5f5"
     },
     {
-      "file": "styles-8cff280bab71.css",
-      "bytes": 101296,
-      "sha256": "8cff280bab7129db4af1567805cd8b90f06773a8d9054b9717e3c201b5f69446"
+      "file": "styles-d207f57044e8.css",
+      "bytes": 101319,
+      "sha256": "d207f57044e829073e5159dae4eb4a87a1e3f2699b3630bd8b1295c536451693"
     },
     {
       "file": "soz-PUNGYXZA.js",
