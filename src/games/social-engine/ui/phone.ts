@@ -36,6 +36,8 @@ import { BETTER, FURN, SECOND_HAND, atHome, nameOfThing, order, sellThing, sumOf
 import { desk } from "./heir.ts";
 import { bankBadge, bankLeaf, bankLeaves, bankPress, monthPage } from "./bank.ts";
 import { balkonPage, famePress, kibritPage } from "./fame.ts";
+import { paketPage } from "./quarter.ts";
+import { yolla } from "../sim/kart.ts";
 import { esc } from "./esc.ts";
 
 /** Where the telephone was left: which page, about whom, and what it last said. */
@@ -151,7 +153,7 @@ function card(w: World, id: string): string {
     seen = (ph.seen[id] ?? 0) > m && n && !n.hidden;
   return `${head(sender(w, id), "", "rehber")}<div class="ph-body ph-card">${face(w, id)}<h3>${esc(sender(w, id))}</h3><p>${esc(n?.job?.label ?? "mahalleli")} · ${esc(presence(w, id))}</p>
     ${rows([["Aranız", `${hearts(n?.rel.player ?? 0)} ${bondWord(n?.rel.player ?? 0)}`.trim()], ...(meet ? ([["Buluşma", `${clockText(meet.m)} · ${meetWord(meet)}`]] as [string, string][]) : []), ...iou.map((x): [string, string] => [x.v > 0 ? "Sana borcu" : "Ona borcun", `${tl(Math.abs(x.v))} · ${dateText(x.due, false)}`]), ...(seen ? ([["Konumu", areaName(n!.x, n!.y)]] as [string, string][]) : [])])}</div>
-    <footer class="ph-foot">${act(`ara:${id}`, "Ara", planOn(w) ? "" : "paket bitti", "call")}${act(`konu:${id}`, "Mesajlar")}${seen ? act(`yol:${n!.x.toFixed(1)}:${n!.y.toFixed(1)}`, "Yanına git") : ""}</footer>`;
+    <footer class="ph-foot">${act(`ara:${id}`, "Ara", planOn(w) ? "" : "paket bitti", "call")}${act(`konu:${id}`, "Mesajlar")}${seen ? act(`yol:${n!.x.toFixed(1)}:${n!.y.toFixed(1)}`, "Yanına git") : ""}${n ? act(`hediye:${id}`, "Hediye yolla") : ""}</footer>`;
 }
 function call(w: World): string {
   const c = w.player.phone.call!;
@@ -243,7 +245,7 @@ function group(w: World): string {
 export function phonePage(w: World): string {
   const p = w.player,
     m = minuteOf(w),
-    page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "balkon" ? balkonPage(w, head, act) : tel.app === "kibrit" ? kibritPage(w, head, act) : tel.app === "okul" ? schoolPage(w, (t, s) => head(t, s), act, rows) : tel.app === "mulk" || tel.app === "mulkum" ? estatePage(w, tel.app === "mulkum" ? tel.arg : "", head, act, rows) : tel.app === "aile" ? familyPage(w, tel.arg, head, act, rows) : tel.app === "dukkan" ? shopPage(w, (t, s) => head(t, s), act, rows) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "esya" ? things(w) : tel.app === "tayfa" ? crewPage(w, head, face) : tel.app === "adam" ? handPage(w, tel.arg, head, face) : tel.app === "bolge" ? turfPage(w, tel.arg, head) : tel.app === "elden" || tel.app === "bende" ? eldenPage(w, tel.app, head) : tel.app === "ilanbak" ? adPage(w, Number(tel.arg), head, face) : tel.app === "mal" ? goodPage(w, Number(tel.arg), head) : tel.app === "grup" ? group(w) : tel.app === "ajanda" ? `${head("Ajanda", "sözlerin ve günlerin")}<div class="ph-body ph-ajanda">${agendaList(w, true)}</div>` : home(w);
+    page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "hediye" ? paketPage(w, tel.arg, head, act) : tel.app === "balkon" ? balkonPage(w, head, act) : tel.app === "kibrit" ? kibritPage(w, head, act) : tel.app === "okul" ? schoolPage(w, (t, s) => head(t, s), act, rows) : tel.app === "mulk" || tel.app === "mulkum" ? estatePage(w, tel.app === "mulkum" ? tel.arg : "", head, act, rows) : tel.app === "aile" ? familyPage(w, tel.arg, head, act, rows) : tel.app === "dukkan" ? shopPage(w, (t, s) => head(t, s), act, rows) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "esya" ? things(w) : tel.app === "tayfa" ? crewPage(w, head, face) : tel.app === "adam" ? handPage(w, tel.arg, head, face) : tel.app === "bolge" ? turfPage(w, tel.arg, head) : tel.app === "elden" || tel.app === "bende" ? eldenPage(w, tel.app, head) : tel.app === "ilanbak" ? adPage(w, Number(tel.arg), head, face) : tel.app === "mal" ? goodPage(w, Number(tel.arg), head) : tel.app === "grup" ? group(w) : tel.app === "ajanda" ? `${head("Ajanda", "sözlerin ve günlerin")}<div class="ph-body ph-ajanda">${agendaList(w, true)}</div>` : home(w);
   return `<div class="phone" role="group" aria-label="Telefon"><div class="ph-bar"><b>${clockText(m)}</b><span>${planOn(w) ? "Daram Cell" : "servis yok"}</span><i class="sig ${planOn(w) ? "" : "off"}"><u></u><u></u><u></u><u></u></i><i class="bat"><u></u></i></div>
     <div class="ph-screen" data-app="${p.phone.call ? "call" : tel.app}">${page}</div>
     ${tel.said ? `<p class="ph-said" role="status">${esc(tel.said)}</p>` : ""}
@@ -271,7 +273,7 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     if (a === "zaman") return { panel: "zaman" };
     return go(a);
   }
-  if (["banka", "konu", "kisi", "adam", "bolge", "ilanbak", "mal", "bende", "mulkum", "aile"].includes(verb)) return go(verb, a);
+  if (["hediye", "banka", "konu", "kisi", "adam", "bolge", "ilanbak", "mal", "bende", "mulkum", "aile"].includes(verb)) return go(verb, a);
   if (tel.app === "banka") {
     const said = bankPress(w, verb, a);
     if (said !== null) {
@@ -285,6 +287,11 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
   }
   if (verb === "dama" || verb === "damadur" || verb === "karelibirak") {
     tel.said = verb === "dama" ? cagir(w, a) : verb === "damadur" ? vazgec(w) : kareliBirak(w);
+    tel.top = true;
+    return null;
+  }
+  if (verb === "yolla") {
+    tel.said = yolla(w, a, b);
     tel.top = true;
     return null;
   }

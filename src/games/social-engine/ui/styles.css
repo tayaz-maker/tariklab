@@ -252,6 +252,11 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; background: #2a164
 .check { display: flex; gap: 10px; align-items: center; padding: 5px 0; }
 .check i { width: 18px; height: 18px; background: var(--hole); box-shadow: inset 0 0 0 3px #6a4fc0; flex: none; }
 .check.done i { background: var(--green); box-shadow: inset 0 0 0 3px #2d7a46; }
+.kart .check span { flex: 1; }
+.kart .check small { color: var(--gold); font: 700 13px/1 var(--num); }
+.muhurler { display: flex; gap: 5px; margin: 6px 0 12px; }
+.muhurler i { width: 18px; height: 18px; background: var(--hole); box-shadow: inset 0 0 0 2px #4a3a86; }
+.muhurler i.var { background: var(--red); box-shadow: inset 0 0 0 2px #8a1f3a, inset 0 0 0 5px var(--red), inset 0 0 0 7px #ffd9d9; transform: rotate(-6deg); }
 .check.done span { color: var(--muted); text-decoration: line-through; }
 .slot { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px; margin-bottom: 6px; }
 .slot span { overflow-wrap: anywhere; line-height: 1.35; }

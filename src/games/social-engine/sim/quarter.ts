@@ -1,7 +1,8 @@
-// The life of the quarter, put together: whoever else is at home (pet.ts, kopek.ts), rooms one belongs to (club.ts), the seal (vote.ts), Saturdays, the council and a pavement (meclis.ts), the building (bina.ts), the shelf (shelf.ts), an
+// The life of the quarter, put together: whoever else is at home (pet.ts, kopek.ts), rooms one belongs to (club.ts), the seal (vote.ts), Saturdays, the council and a pavement (meclis.ts), the building (bina.ts), a card, a parcel and a game (kart.ts), the shelf (shelf.ts), an
 // evening at one's own place and the contest in the yard (party.ts). All of them ask on the page of an evening (`career.at.k === "mah"`), and that page
 // is laid out here. What is said without a word is in wave.ts. It comes after the first screen (core/late.ts).
 import type { Career, Quarter, World } from "../core/types.ts";
+import { dayOf } from "../core/time.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Face, View } from "./career.ts";
 import { BINA, binaAct, binaDates, binaFace, binaFill, binaMinute, binaPress, binaSheet, binaTale } from "./bina.ts";
@@ -9,6 +10,7 @@ import { CLUBS, clubAct, clubCall, clubDates, clubDo, clubFace, clubFill, clubMi
 import { waysOf } from "./fame.ts";
 import type { View as Sheet } from "./finance.ts";
 import { PARTI, partyAct, partyCall, partyDates, partyDo, partyFace, partyFill, partyMinute, partyNow, partyPress, partySheet, partyTale } from "./party.ts";
+import { kartlarMinute, tkmAct, tkmView } from "./kart.ts";
 import { DOGS, afterDog, dogAct, dogDates, dogDo, dogFace, dogFill, dogSheet, dogTale, kopekMinute } from "./kopek.ts";
 import { EMEK, emekAct, emekCall, emekDates, emekDo, emekFace, emekFill, emekNow, emekPress, emekSheet, emekTale, meclisMinute } from "./meclis.ts";
 import { PETS, afterPet, petAct, petDates, petDo, petFace, petFill, petMinute, petSheet, petTale } from "./pet.ts";
@@ -39,18 +41,20 @@ const HEAD: Record<string, string> = { geldi: "Paspasta", hal: "Evde", veda: "Ak
 export function mahView(w: World): View | null {
   const at = w.player.career.at!,
     [k] = partsOf(at),
-    q = of(k),
-    t = q.tale(w, at);
+    q = of(k);
+  if (k === "tkm") return tkmView(w, at);
+  const t = q.tale(w, at);
   if (!t) return null;
   const say = (x: string): string => q.fill(w, at, x);
   return { k: "mah", title: HEAD[k] ?? "", who: q.face(w, at), text: say(t.text), ways: waysOf(w.player, t.ways, say, /!(?:girdi|basi|borclu|k?veda)/) };
 }
 /** What the player alone can answer: who comes to live in one's house, whose seal it is, a last evening. */
-export const mahOwn = (at: At): boolean => at.score === 1;
+export const mahOwn = (at: At): boolean => at.score === 1 || at.what === "tkm";
 export function mahAct(w: World, id: string, ok: boolean): string {
   const at = w.player.career.at!,
     [k] = partsOf(at);
   w.player.done.mah = (w.player.done.mah ?? 0) + 1;
+  if (k === "tkm") return tkmAct(w, at, Number(id));
   return of(k).act(w, at, Number(id), ok);
 }
 export function quarterMinute(w: World, m: number): void {
@@ -60,7 +64,9 @@ export function quarterMinute(w: World, m: number): void {
   shelfMinute(w, m);
   meclisMinute(w, q, m);
   binaMinute(w, q, m);
-  if (!q) return;
+  // from the second morning on there is a card in every pocket (sim/kart.ts)
+  if (!q) return void (dayOf(m) >= 1 && !w.paper && mahOf(w));
+  kartlarMinute(w, q, m);
   petMinute(w, q, m);
   kopekMinute(w, q, m);
   if (!w.paper) {

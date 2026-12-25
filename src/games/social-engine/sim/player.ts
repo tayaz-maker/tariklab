@@ -60,6 +60,7 @@ import { binTaksi, kareliAl, kareliNear, taksiNear } from "./dama.ts";
 import { stroked } from "./pet.ts";
 import { MAMA_N, buyMama, dogKnown, dogLabel, dogTouch, mamaPrice } from "./kopek.ts";
 import { yapiNear, yapiUse } from "./meclis.ts";
+import { tkmBasla, tkmWhy } from "./kart.ts";
 import { roomOver } from "./quarter.ts";
 import { clueOf, digUp, nearClue, shore, shoreOpen } from "./shelf.ts";
 import { sayStreet, streetWave, wave } from "./wave.ts";
@@ -417,6 +418,7 @@ export function playerMinute(w: World, m: number): void {
   if (p.seat && !fishing && p.hunger < 60) bump(p, "moral", 0.004);
   if (fishing && p.fish < BUCKET && rnd(w) < (isRaining(w, m) ? 0.11 : 0.075)) {
     p.fish++;
+    p.done.tuttu = (p.done.tuttu ?? 0) + 1;
     train(w, "irade", 0.8); // patience at the rail
     bump(p, "moral", weary ? 0.03 : 0.15); // a worn-out angler hardly feels the tug
     w.toast = { text: p.fish >= BUCKET ? `Kova doldu (${p.fish}). Kaptan'ın tezgâhına götür.` : `${pick(w, CATCH)} çektin! Kovada ${p.fish} balık var.`, tick: w.tick };
@@ -794,7 +796,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
     ...gossipOptions(w, n),
     ...ask("about", "Biraz kendinden bahsetsene."),
     ...crewOptions(w, n),
-    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n)] : []),
+    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n), ...(tkmWhy(w, n) || atWork(n) ? [] : [{ id: "tkm", label: "Taş kâğıt makas? İki alan kazanır." }])] : []),
     ...numberOption(w, n),
   ];
   const p = w.player;
@@ -1201,6 +1203,9 @@ function choose(w: World, optId: string): boolean {
   } else if (optId === "erzak") {
     text = buyGroceries(w, n);
     custom();
+  } else if (optId === "tkm") {
+    tkmBasla(w, n.id);
+    return true;
   } else if (optId === "mama") {
     text = buyMama(w);
     custom();

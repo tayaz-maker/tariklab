@@ -2,6 +2,7 @@
 // nine, three chairs on a pavement; and the shelf in the notebook with everything that stands on it. Nothing is loaded from anywhere. It comes after the
 // first screen (core/late.ts).
 import type { Look, Npc, World } from "../core/types.ts";
+import { tl } from "../core/money.ts";
 import { hash } from "../core/rng.ts";
 import { dateText, hm, minuteOf, todOf } from "../core/time.ts";
 import { cat, dog, faceLook } from "../render/folk.ts";
@@ -13,6 +14,8 @@ import { clueOf, hasPart, haveOf } from "../sim/shelf.ts";
 import { kopekOf } from "../sim/kopek.ts";
 import { emekOf } from "../sim/meclis.ts";
 import { petOf } from "../sim/pet.ts";
+import { bilinir, isOf, nerede, yollaWhy } from "../sim/kart.ts";
+import { DOLU, KART_AD, PAKET } from "../world/kart.ts";
 import { here } from "../sim/party.ts";
 import { emptyQuarter } from "../sim/quarter.ts";
 import { saidToday } from "../sim/wave.ts";
@@ -405,6 +408,37 @@ function jar(w: World, id: string, mate: Look, full: number, night: boolean): st
   });
 }
 
+/** Two of them on a pavement, a fist each in the air. */
+function hands(w: World, other: Look, step: number): string {
+  const p = w.player;
+  return film(`tkm|${step % 3}|${sig(p.look)}|${sig(other)}`, (g, c, i, hop, put) => {
+    chamber(g, "#7ab0c8", "#b0a8c0", 46);
+    for (let k = 0; k < 4; k++) g.r(6 + k * 46, 4, 28, 24, hex("#7a4a2c")).r(8 + k * 46, 6, 24, 20, hex("#ffe6b0")).r(19 + k * 46, 6, 2, 20, hex("#7a4a2c"));
+    g.r(0, 44, W, 2, hex("#6f6a86"));
+    put();
+    stamp(c, p.look, 58, 64, { dir: 2, pose: "idle", step: hop(0) });
+    stamp(c, other, 118, 64, { dir: 2, flip: true, pose: "idle", step: hop(1) });
+    // the hands, larger than they are
+    const y = 30 - [0, 3, 6, 3][i],
+      fist = (x: number, skin: string, flip: boolean): void => {
+        c.fillStyle = "#1a1024";
+        c.fillRect(x - 7, y - 6, 15, 12);
+        c.fillStyle = skin;
+        c.fillRect(x - 6, y - 5, 13, 10);
+        c.fillStyle = "rgba(20,10,30,0.35)";
+        for (let k = 0; k < 3; k++) c.fillRect(x - 3 + k * 3, y - 5, 1, 7);
+        c.fillStyle = skin;
+        c.fillRect(flip ? x + 5 : x - 8, y + 1, 4, 4);
+      };
+    fist(80, "#eeb48a", false);
+    fist(97, "#c98a5a", true);
+    if (i === 3) for (const [x, z] of [[72, 16], [88, 12], [104, 16]]) {
+      c.fillStyle = "#ffd23f";
+      c.fillRect(x, z, 2, 5);
+    }
+  });
+}
+
 // ---- the rooms -----------------------------------------------------------------------------------------------------------------------------------------------------
 /** Whoever is there: the one who runs it, two or three of the others, and the player. */
 function crowd(w: World, ids: string[]): Look[] {
@@ -613,6 +647,7 @@ export function mahPic(w: World): string {
   if (k === "kopek" || k === "kveda") return withDog(w, kopekOf(w)?.coat ?? 0, k === "kveda" ? "kveda" : a, n ? look : null, night);
   if (k === "ust") return floors(w, at.what ?? "", look, night);
   if (k === "kavanoz") return jar(w, at.what ?? "", v.who.look, w.player.ortak?.f.kav ?? 0, night);
+  if (k === "tkm") return hands(w, look, at.step ?? 0);
   if (k === "emek") return atWork(w, a, crowd(w, [emekOf(a)?.bas ?? "", ...(emekOf(a)?.kim ?? [])]), night);
   if (k === "meclis") return atWork(w, "meclis", [look, ...crowd(w, ["gulsum", "nurettin"])], night);
   if (k === "ihale") return atWork(w, a, a === "teklif" ? [v.who.look] : a === "savci" ? crowd(w, ["zeki"]) : a === "kirik" ? crowd(w, ["erkan"]) : [], night);
@@ -670,6 +705,27 @@ export function rafPage(w: World): string {
     <div class="raf">${ROZETLER.map(([id, ad]) => `<button type="button" data-raf="rozet:${id}" class="${q.rozet[id] ? "var" : ""}" aria-label="${esc(ad)}${q.rozet[id] ? "" : ", daha değil"}" aria-pressed="${raf.sec === `rozet:${id}`}">${icon(SIGN[id] ?? "yildiz", 1.5)}</button>`).join("")}</div>
     ${TAKIMLAR.map((t) => `<h3>${esc(t.ad)} <small>${haveOf(q, t.id)} / 8</small></h3><div class="raf sekiz">${t.parca.map(([ad], i) => (hasPart(q, t.id, i) ? `<button type="button" data-raf="parca:${t.id}:${i}" class="var" aria-label="${esc(ad)}" aria-pressed="${raf.sec === `parca:${t.id}:${i}`}"><img alt="" src="${piece(t.id, i)}" /></button>` : `<button type="button" data-raf="parca:${t.id}:${i}" aria-label="${esc(t.ad)}, boş yer" aria-pressed="${raf.sec === `parca:${t.id}:${i}`}"></button>`)).join("")}</div>`).join("")}
     ${q.harita ? `<h3>Kenar notu <small>${q.harita >= 8 ? "bitti" : `${(q.harita + 1) / 2} / ${HARITA.length}`}</small></h3><p>${clue ? `${esc(clue.ipucu)} <small>Yakınına gelince elinin altında "Buraya bak" çıkar.</small>` : "Dört satır, dört yer, bir bisküvi kutusu. Topaç rafta duruyor."}</p>` : ""}`;
+}
+// ---- the day's card, and a parcel ------------------------------------------------------------------------------------------------------------------------------------------------
+/** Three errands and a row of stamps, at the top of the notebook. */
+export function kartRow(w: World): string {
+  const k = w.player.mah?.kart;
+  if (!k) return "";
+  return `<section class="kart"><h3>${KART_AD} <small>mühür ${k.muhur} / ${DOLU}</small></h3>${k.l.map((id, i) => {
+    const [, says, n] = isOf(id),
+      done = !!(k.ok & (1 << i));
+    return `<div class="check ${done ? "done" : ""}"><i></i><span>${esc(says)}</span>${n > 1 && !done ? `<small>${nerede(w, k, i)} / ${n}</small>` : ""}</div>`;
+  }).join("")}<div class="muhurler" role="img" aria-label="${k.muhur} mühür, ${DOLU} olunca dolar">${Array.from({ length: DOLU }, (_, i) => `<i class="${i < k.muhur ? "var" : ""}"></i>`).join("")}</div></section>`;
+}
+type Head = (title: string, sub?: string, back?: string) => string;
+type Act = (id: string, label: string, off?: string, cls?: string) => string;
+/** What can be sent to somebody, what it costs, and what one knows by now of how they take it. */
+export function paketPage(w: World, id: string, head: Head, act: Act): string {
+  const n = w.npcs.find((q) => q.id === id),
+    why = yollaWhy(w, id),
+    says = ["", "ne yapacağını bilememişti", "sevmişti", "bayılmıştı"];
+  return `${head("Hediye yolla", n?.title ?? "", "rehber")}<div class="ph-body"><p class="ph-none">Gündüz bir saate kapısında olur, gece sabahı bekler. Herkesin bir sevdiği var; kimse söylemez.${why ? ` <b>${esc(why.replace(/^./, (c) => c.toLocaleUpperCase("tr")))}.</b>` : ""}</p>
+    ${PAKET.map(([g, ad, fiyat, yer]) => `<div class="ph-job"><b>${esc(ad)}</b><small>${esc(yer)} · ${tl(fiyat)}${bilinir(w, id, g) ? ` · ${says[bilinir(w, id, g)]}` : ""}</small>${act(`yolla:${id}:${g}`, "Yolla", why, "go")}</div>`).join("")}</div>`;
 }
 /** The four things that can be said without a word, under what somebody has just said. */
 export function waveRow(w: World, n: Npc): string {

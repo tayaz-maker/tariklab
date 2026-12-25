@@ -92,6 +92,7 @@ export function soyle(w: World, k: Soz, id = ""): string {
       return "";
     }
     yaz(w, one(w, l), n, one(w, fond >= 25 ? SELAM.dost : fond > -15 ? SELAM.orta : SELAM.soguk));
+    if (first) p.done.selam = (p.done.selam ?? 0) + 1;
     if (first && fond > -15) {
       rel(n, 0.7);
       bump(p, "moral", fond >= 25 ? 0.6 : 0.25);
