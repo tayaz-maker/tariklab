@@ -503,7 +503,7 @@ herkes bunu konuşur.
 ## D7 Suçun devamı
 
 **Dört parça, her biri ayrı PR ve yayın [Öneri]:** D7a **araç ve kaçış** ✓ → D7b **iş ve tanık** ✓ (hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat) → D7c **içerisi ve kara para** ✓ (cezaevinde
-günler, kara para, rehinci ve tefeci, karaborsa) → D7d **örgüt ve insan** (unvan ve tören, girme ve ayrılma, adamın hayatı, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, arkadaşını yanına
+günler, kara para, rehinci ve tefeci, karaborsa) → D7d **örgüt ve insan** ✓ (unvan ve tören, girme ve ayrılma, adamın hayatı, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, arkadaşını yanına
 almak). Kaçış önce geldi: büyük işin son adımı odur.
 
 **D7a Araç ve kaçış: yapıldı, canlıda (24 Aralık 2026, PR #539).** Aşağıdaki "Kovalamaca" ile "Araç işleri" böyle çalışır; kodun notları HANDOFF.md "D7a" bölümündedir.
@@ -566,7 +566,33 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Bakılmayan düşünür.** Altı günden sonra tayfa kapıyı kimin çaldığını sayar; içerideki bir gece konuşabilir ve dosyana bir satır girer. Bakılan ağzını açmaz, çıkınca önce senin kapına gelir.
 - **Tersi de olur:** sen içerideyken sana bağlı bir tayfa her cuma evine ₺90 bırakır; kapıda bunu ilk söylenen sözden öğrenirsin.
 
+**Sonuç (D7d):** 636 sınamanın hepsi geçti; üç tarayıcıda 642 bakışta sorun yok (yalnız bu paketin sayfaları); en geniş harfle en kötü üç hayatta 4.430 bakışta sorun yok; 338 izlenen hayatta kaçan haber yok. Başkasının ocağında ilk basamak on yedinci gün, sağ kolluk altmışıncı gün geliyor; ayda ₺1.705 bırakıyor, yarım yılda maneviyattan 19 götürüyor. Kapıya ilk basamakta ayda iki, beşincide beşe yakın rica geliyor. Bedava yolu seçen de ad kazanıyor; iyi yolu seçen ayda ₺241–1.027 verip iki üç katını alıyor. Adamların hayatından ayda üç olay çıkıyor.
+
 **Sonuç (D7c'nin kalanı):** 613 sınamanın hepsi geçti; üç tarayıcıda 204 bakışta sorun yok; en geniş harfle en kötü üç hayatta 4.400 bakışta sorun yok; 325 izlenen hayatta kaçan haber yok. Suç yolunun altı aylık ortancası ₺14.465'ten ₺12.581'e indi, içeride geçen gün 82'den 92'ye çıktı; kapısı çalınan adam yüzde 8–18, çalınmayan yüzde 94 ihtimalle konuşuyor.
+
+**D7d Örgüt ve insan: yapıldı, canlıda (25 Aralık 2026, PR #547). D7 bununla bitti.** Aşağıdaki "Örgüt", "Adam", "Rakip", "Yanına almak", "Ekip düzeni", "Kapıya gelen rica" ve "Husumet" böyle çalışır; kodun notları HANDOFF.md "D7d"
+bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Ad beş basamaktır:** Selam Verilen (racon 12), Delikanlı (28), Ağabey ya da Abla (48), Reis (68), Baba ya da Ana (88). Basamak bir akşam gelir, bir olayla: fırında sıra açılır, kıraathanede söz sana verilir, kapıda otuz çift ayakkabı.
+  Her birinin bir getirisi, bir isteği vardır; on iki puan altına düşenin adı geri alınır. Telefon › Tayfa'nın tepesinde yazar.
+- **Kapıya gelen rica:** on sekiz ayrı dert (alacaklı esnaf, eğri duvar, perşembeden cumaya kira, bavullu kadın, müdire çıkan kedi, yanmayan lamba). Adı büyüyene daha sık gelir. Her birinde bedava bir yol vardır. **Kaçan kız yetişkindir** (yirmi iki
+  yaşında); "birini yola getirmek lazım" diyene kimse gitmez.
+- **Adamın hayatı:** on dört olay: izin, annenin hastanesi, askere uğurlama (kırk beş gün), nikâh, zam, kıskançlık, kavga, dikiş, görüş, bebek, kupon, omza konan martı, fırında iş. Ayda üç kadar. İzinli adam işe, nöbete, baskına gelmez.
+- **Dört sandalye:** sağ kol (sen yokken baskını toplar), kâtip (zarf yolda tartılmaz, perşembeden kasa eksiğini söyler), şoför (siren geç duyar, yaralı erken döner), gözcü (her baskını önceden söyler). Bir kişi bir sandalyeye oturur; sonradan
+  geleni oturtan, eskisinin kıskançlığını dinler. Lakap bir kez sevindirir.
+- **Rakiple masa:** akşam köşesinde "Masaya otur" denir (ikinci basamaktan sonra), ertesi akşam dokuzda Yıldız'ın arka kapısında oturulur: bir ay barış, iki ay ittifak, üç ay sınır. İttifakta adam istenir; iki kez yollamayanın sözü biter. Söz
+  bozulursa öfke, racon ve ad gider, herkes duyar; iki kere bozanla kimse oturmaz. Dördüncü basamaktan sonra davet onlardan gelir.
+- **Husumet:** karşı tarafa geçenin peşine düşülür, kan bedeli istenir ya da bırakılır. Dövülen komşunun amcaoğulları gelir: bedel ödenir, araya büyük konur ya da "buyursunlar" denir ve bir gece biri merdiven aralığından çıkar.
+- **Başkasının yanında:** adamı ve bölgesi olmayan, Necmi'nin ya da Ferdi'nin masasına oturabilir. On ayrı iş, üç basamak (Yeni, Bizden, Sağ kol), cuma haftalığı. Suç işlemeden de durulur; ama maneviyat düşer. **Çıkılabilir:** para, son bir iş ya
+  da yalnızca kalkıp gitmek; üçünün de ardından bir yol vardır. Kendi masasından da kalkılır.
+- **Temiz yol:** sekiz perşembe, muhtarlığın alt katında Hasan Abi'nin yanında bir sandalye. Bir hafta suç işleyen baştan sayar. Sonunda dosya incelir, sicilden bir satır eksilir. Bu, D8a'nın perşembe toplantısının da yeridir.
+- **Yanına almak:** sevdiğin biri (35 ve üstü) "Gel, biraz dolaşalım" deyince bir iki saat yanında yürür, arabana biner, kavgada durur, işte bahşiş çıkarır; suç görürse eve döner ve bunu unutmaz.
+- **İşi nasıl yaptığın bilinir (suç profili, sahibinin eklediği satır):** sessiz, sert, kanlı. Her suç bir puan yazar, puan günde yüzde bir buçuk solar; dört puandan sonra, ağır basan biri varsa adın onunla anılır. Sessiz çalışanın dosyası hızlı soğur, ona daha az
+  bakılır, cezası biraz iner; haracı da az çıkar. Kanlı bilinen haraçta ve kavgada korkutur, tanık susar; ama arandığında iki araba gelir, mahalle ilk bakışta geri durur, kapıya gelen rica seyrekleşir. Aynı tarzda maskeli bir iş de sokakta "birini arıyorlar" diye konuşulur.
+- **Üstünde az, kalanı evde ya da bagajda (taşıma sınırı):** bir insan üstünde iki alet taşır; fazlası dolabın arkasına ya da kendi aracının bagajına konur (Defter › Cep › "Kalanı nerede"). Yanındaki aracın bagajı yakalanınca hep açılır; ev ağır işlerin yarısında. **Çelik yelek** (₺1.150, 3,4 kilo)
+  bıçağın yarısını alır ve bir kez son anda işe yarar; yazın üstünde ağırdır, nizamiyede sorulur. **İlk yardım çantası** (₺48, üç kullanımlık) sekiz saatte bir sarar.
+- **Sokak bir ad takar (lakap):** otuz beş günden sonra, tanınıyorsan, yaptığın işe göre on altı sebepten biriyle, akşamüstü biri yüzüne söyler. Alırsın ya da "bana öyle deme" dersin; o zaman sekiz ay kimse denemez. Alınan ad her yerde seninle gelir: selamda, dosyada, karşı masada.
+- **Araya büyük koymak, cuma çıkışı:** husumeti ya da bozulan bir sözü Halil Amca, Nuri Amca, Necdet ya da İsmet'e anlatırsın (yakınlık on). Kabul ederse ilk cuma 13.25'te cami avlusunda konuşulur: verilen söz husumeti kapatır ya da dört ay barış getirir. Gelmeyenin
+  itibarı düşer, araya giren küser; cuma sözünü bozan iki yüz gün avluda dinlenmez.
 
 18+ sınırları HANDOFF 1. bölümdekiyle aynıdır: yöntem öğretilmez, madde dozu ve temin yolu yazılmaz, suç hep bedellidir.
 
@@ -596,7 +622,7 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 **Sahibinin eklediği satırlar [Karar] (24 Aralık 2026, akşam)**
 - *D7c'ye:* **maske, kıyafet ve kameralar** (GTA 6): polis seni neyle tanıdı (yüz, mont, araç, kamera) görünür; kamera bozulur, görüntü sildirilir. **Avukatla dosya ayıklama** ve **içerideki adamın ailesine bakma** (Racon). D7c bu satırlar istenmeden önce bitmişti;
   E1'den sonra ayrı bir paket olarak yapıldı ✓ (PR #546).
-- *D7d'ye:* **suç profili** (GTA 6): işi nasıl yaptığın (sessiz, sert, kanlı) polisin ve sokağın sana davranışını değiştirir. **Taşıma sınırı:** üstünde az şey, kalanı bagajda ya da evde; yelek ve ilk yardım çantası.
+- *D7d'ye:* **suç profili** (GTA 6): işi nasıl yaptığın (sessiz, sert, kanlı) polisin ve sokağın sana davranışını değiştirir. **Taşıma sınırı:** üstünde az şey, kalanı bagajda ya da evde; yelek ve ilk yardım çantası. ✓ (PR #547)
   **Lakap ve ad** (Racon): sokağın sana taktığı isim; karşı masa, arabulucu, cuma çıkışı sözü.
 
 **Bakılacak kod:** `public/games/racon/`; Boardworld `expansion-underworld.mjs`. **Yeni dosyalar:** `sim/heist.ts`, `sim/chase.ts`, `sim/jail.ts`.

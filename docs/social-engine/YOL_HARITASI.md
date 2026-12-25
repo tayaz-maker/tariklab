@@ -2,7 +2,7 @@
 
 **Yeni sohbet önce bunu okur.** Oyunun nereye gittiği, bugün ne olduğu, ne eksik olduğu ve sıradaki iş burada yazar.
 Her işin ayrıntısı [PAKETLER.md](PAKETLER.md)'de, kodun nasıl çalıştığı [HANDOFF.md](HANDOFF.md)'dedir. Çelişirlerse: yön için bu
-belge, teknik gerçek için kod ve HANDOFF geçerlidir. Son güncelleme: 24 Aralık 2026.
+belge, teknik gerçek için kod ve HANDOFF geçerlidir. Son güncelleme: 25 Aralık 2026.
 
 İşaretler: **[Karar]** sahibinin sözüdür, değiştirilmez. **[Öneri]** geliştiricinin tasarımıdır; daha iyisi varsa
 gerekçesiyle değiştirilir ve buraya yazılır.
@@ -13,10 +13,10 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (25 Aralık 2026):** **D1–D6, D7a, D7b, D7c (kalanıyla) ve E1 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546): günlük düzen, zaman geçirme, ajanda; on işyeri,
+> **Şu an neredeyiz (25 Aralık 2026):** **D1–D7 ve E1 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546, #547): günlük düzen, zaman geçirme, ajanda; on işyeri,
 > maaş, terfi, emeklilik; on okul, askerlik; dükkân; mülk, kiracı, tadilat, evden iş; memleketteki aile, ev arkadaşı, eşin kendi hayatı, düğün; çocuk; yaşlanma, uzun hastalık, "Seneye geç"; ömrün
-> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi. Sıradaki iş **D7d Örgüt ve insan**
-> (PAKETLER.md, D7d), sonra D8a, D8b, D9, D10 (sıra sahibinindir). Yarım kalmış dal yoktur; main'den yeni dal açarak başla.
+> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi; unvan, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, sokağın taktığı ad. Sıradaki iş **D8a Bağımlılık (ADDICTED)**
+> (PAKETLER.md, D8a), sonra D8b, D9, D10 (sıra sahibinindir). Yarım kalmış dal yoktur; main'den yeni dal açarak başla.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
@@ -38,14 +38,14 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | D7c | İçerisi ve kara para: cezaevinde günler, aklama, rehinci, tefeci, karaborsa | **Bitti, canlıda** | 3 var |
 | E1 | Ömür (ölmek için yaşlanmak gerekmez), akıllı saat, Daramcık'ın yer adları | **Bitti, canlıda** | 8 var |
 | D7c'nin kalanı | Kameralar ve maske, dosya ayıklama, içerideki adamın ailesi | **Bitti, canlıda** | 2 var |
-| **D7d** | Örgüt ve insan: unvan, adamlar, ekip düzeni, rakip, husumet, rica, yanına almak; suç profili, taşıma sınırı, lakap | **Sırada** | 7 yarım, 4 yok |
+| D7d | Örgüt ve insan: unvan, adamlar, ekip düzeni, rakip, husumet, rica, yanına almak; suç profili, taşıma sınırı, lakap | **Bitti, canlıda** | 11 var |
 | D8 | D8a Bağımlılık (ADDICTED), D8b Çevre ve ün | Sırası var | 11 yarım, 18 yok |
 | D9 | Beden ve boş zaman | Başlamadı | 6 yarım, 12 yok |
 | D10 | "Daramcık tamam" kapısı | Başlamadı | |
 | W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
 | W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | 2 yok |
 
-**Sayıyla:** listedeki 171 mekaniğin 106'sı çalışıyor, 24'ü yarım, 41'i yok. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** listedeki 171 mekaniğin 117'si çalışıyor, 17'si yarım, 37'si yok. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -421,26 +421,26 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Saatin düşme algılaması ve 112; şarj, kayış, çalınma, satış; suçta bıraktığı iz | ADDICTED, GTA 6 | **Var** | E1 |
 | On iki yer adı: tabela, adres, harita yazısı, insanların ağzında | Daramcık | **Var** | E1 |
 | Cinsel yolla bulaşan hastalıklar ayrı ayrı: kuluçka, tahlil, tedavi, eşe bulaşma, geri gelme | TC SIM, Boardworld | **Var** | E1 |
-| Suç unvanı ve basamak töreni | Racon, GTA 6 | Kısmen (racon puanı) | D7d |
-| Adamın yaralanması, içeri düşmesi, askere gitmesi, izni | Racon | Kısmen | D7d |
-| Rakiple masa, ittifak, bozulan söz | Racon | Kısmen (iki haftalık barış) | D7d |
+| Suç unvanı ve basamak töreni | Racon, GTA 6 | **Var** | D7d |
+| Adamın yaralanması, içeri düşmesi, askere gitmesi, izni | Racon | **Var** | D7d |
+| Rakiple masa, ittifak, bozulan söz | Racon | **Var** | D7d |
 | Kara parayı aklama; rehinci ve tefeci | Racon | **Var** | D7c |
-| Örgüte girme, yükselme, ayrılıp temiz hayata dönme | Boardworld | Kısmen (Cemo'nun hikâyesi) | D7d |
+| Örgüte girme, yükselme, ayrılıp temiz hayata dönme | Boardworld | **Var** | D7d |
 | Cezaevinde yaşanan günler | Racon | **Var** | D7c |
-| Arkadaşını yanına alıp gezme ve iş yapma | GTA 6 | Yok | D7d |
+| Arkadaşını yanına alıp gezme ve iş yapma | GTA 6 | **Var** | D7d |
 | Gündüz dükkân soygunu: kasiyer, müşteri, süre | GTA 6 | **Var** | D7b |
 | Araç modifiyesi, garaj, araç buluşması | GTA 6 | **Var** | D7a |
 | Tanıkla konuşma, korkutma, uzaklaştırma | Racon | **Var** | D7b |
-| Ekip düzeni: sağ kol, kâtip, lakap, zam isteği, kıskançlık | Racon | Kısmen (görev ve sadakat) | D7d |
-| Kapıya gelen rica ve dilekçe | Racon | Yok | D7d |
+| Ekip düzeni: sağ kol, kâtip, lakap, zam isteği, kıskançlık | Racon | **Var** | D7d |
+| Kapıya gelen rica ve dilekçe | Racon | **Var** | D7d |
 | Komiserle hat: bilgi, zarf, mesafe | Racon | **Var** | D7b |
-| Husumet, peşine düşme, kan bedeli | Racon | Kısmen (rakipler) | D7d |
+| Husumet, peşine düşme, kan bedeli | Racon | **Var** | D7d |
 | Karaborsa: depo ve sevkiyat | Racon, Boardworld | **Var** | D7c |
 | Polis seni neyle tanıdı: yüz, mont, araç, kamera; maske; kamerayı bozmak, görüntüyü sildirmek | GTA 6 | **Var** | D7c (kalan) |
 | Avukatla dosya ayıklama; içerideki adamın ailesine bakma | Racon | **Var** | D7c (kalan) |
-| Suç profili: sessiz, sert, kanlı; polisin ve sokağın buna göre davranması | GTA 6 | Yok | D7d |
-| Taşıma sınırı: üstünde az, kalanı bagajda ya da evde; yelek, ilk yardım çantası | GTA 6 | Kısmen (çantanın kilosu) | D7d |
-| Sokağın taktığı lakap; karşı masa, arabulucu, cuma çıkışı sözü | Racon | Yok | D7d |
+| Suç profili: sessiz, sert, kanlı; polisin ve sokağın buna göre davranması | GTA 6 | **Var** | D7d |
+| Taşıma sınırı: üstünde az, kalanı bagajda ya da evde; yelek, ilk yardım çantası | GTA 6 | **Var** | D7d |
+| Sokağın taktığı lakap; karşı masa, arabulucu, cuma çıkışı sözü | Racon | **Var** | D7d |
 | Sosyal akış, paylaşım, takipçi, canlı yayın, ün | GTA 6, Sanalika | Yok | D8 |
 | Sır, iyilik borcu, söz tutma | TC SIM | Kısmen | D8 |
 | On üç alışkanlığın ayrı ayrı etkisi, ertesi günü ve yoksunluk takvimi | ADDICTED | Kısmen (altısı, tek formülle) | D8 |
@@ -501,6 +501,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **25 Aralık 2026:** D7d bitti (PR #547); D7 de bununla bitti. Fırında sıra açılıyor, kimse nedenini söylemiyor. Kapıya on sekiz ayrı dert geliyor; birinde müdire çıkmış bir kedi var, hâlâ inmedi. İzinli adamın omzuna bir martı konuyor, adam nöbetini onunla bitiriyor.
 - **25 Aralık 2026:** D7c'nin kalanı bitti (PR #546). Mahallede on gri kutu var; dokuzu bir yere bakıyor, onuncusu karakolun kendisine. Boyunluk nisanda dikkat çekiyor, ocakta herkeste var. Pazar sabahı meydandan bir minibüs kalkıyor; içindekiler yolda susuyor, dönüşte de.
 - **25 Aralık 2026:** E1 bitti (PR #545). Kimse yaşlanmadan ölmez diye bir kural vardı; kaldırıldı, ama haber vermeden değil. Kolda bir saat var, teşhis koymuyor, ama susmuyor da. Sikkale'nin doksan altı basamağını sayan ilk kişi doksan yedi buldu; Rıfkı sandalye saymaya devam ediyor. Eski kayıtlar açılıyor, açılınca kimse ölmüyor.
 - **24 Aralık 2026, akşam:** Sahibi plana ekledi: ölmek için yaşlanmak gerekmez, kolda bir saat, on iki yer adı, yedi oyundan on sekiz satır. Hepsi [Karar] olarak yazıldı (PAKETLER.md, E1 ve her paketin "Sahibinin eklediği satırlar"ı); sıra E1 ile başlıyor.
