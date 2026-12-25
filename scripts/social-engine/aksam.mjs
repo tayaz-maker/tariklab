@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { ARADA, KUTU, MOTIF, SAKAL, TIRNAK } from "../../src/games/social-engine/world/govde.ts";
 import { ARMAGAN, FILMLER, KOMIKLER, GRUPLAR, OYUNLAR, PERDE, RAF, SOFRA } from "../../src/games/social-engine/world/gezi.ts";
 import { KAPIDA, KOSE, PISTTE } from "../../src/games/social-engine/world/ring.ts";
-import { SIZES, audit } from "./phone.mjs";
+import { SIZES, audit, parmak } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
 
@@ -109,13 +109,17 @@ export async function aksamChecks(browser, base, out) {
     /** One of the games, by whoever knows, with a finger on the buttons or with the keys. */
     play = async (how, picture = "", at = 4) => {
       await page.locator('#panel [data-el="basla"]').tap();
+      if (how === "finger") {
+        const over = se(parmak);
+        if (picture) {
+          await page.waitForFunction((at) => !(window.__se.el()?.s.t <= at), at, { timeout: 60000 });
+          await page.screenshot({ path: join(out, `aksam-${picture}.png`) });
+        }
+        await over;
+        return page.waitForTimeout(200);
+      }
       const held = [],
-        end = Date.now() + 90000,
-        finger = async (i, down) => se(([i, down]) => {
-          const b = document.querySelector(`#panel [data-el="${i}"]`);
-          if (!b) return;
-          b.dispatchEvent(new PointerEvent(down ? "pointerdown" : "pointerup", { bubbles: true, cancelable: true, pointerId: 40 + i, pointerType: "touch", isPrimary: true }));
-        }, [i, down]);
+        end = Date.now() + 90000;
       let snapped = !picture,
         keys = [];
       for (;;) {
@@ -126,26 +130,19 @@ export async function aksamChecks(browser, base, out) {
         if (!d) break;
         assert.ok(Date.now() < end, "it goes on for ever");
         keys = d.keys;
-        for (let i = 0; i < d.keys.length; i++) {
-          const want = !!d.tut[i];
-          if (want !== !!held[i]) {
-            held[i] = want;
-            if (how === "keys") await page.keyboard[want ? "down" : "up"](d.keys[i]);
-            else await finger(i, want);
+        for (let i = 0; i < keys.length; i++) {
+          if (!!d.tut[i] !== !!held[i]) {
+            held[i] = !!d.tut[i];
+            await page.keyboard[held[i] ? "down" : "up"](keys[i]);
           }
-          if (!d.vur[i]) continue;
-          if (how === "keys") await page.keyboard.press(d.keys[i]);
-          else {
-            await finger(i, true);
-            await finger(i, false);
-          }
+          if (d.vur[i]) await page.keyboard.press(keys[i]);
         }
         if (!snapped && d.t > at) {
           snapped = true;
           await page.screenshot({ path: join(out, `aksam-${picture}.png`) });
         }
       }
-      for (const [i, on] of held.entries()) if (on && how === "keys") await page.keyboard.up(keys[i]).catch(() => undefined);
+      for (const [i, on] of held.entries()) if (on) await page.keyboard.up(keys[i]).catch(() => undefined);
       await page.waitForTimeout(200);
     };
 
@@ -215,6 +212,18 @@ export async function aksamChecks(browser, base, out) {
     assert.equal(await se(() => window.__se.world().fight.why), "ring");
     await look("between the ropes", "ring", SMALL);
     assert.equal(await page.locator("#panel .ringde").count(), 1, "and it is the ring that is seen, not the street");
+    // whatever the frame cuts away, it is never one of the two between the ropes
+    for (const [width, height] of [...SIZES, [1280, 800]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(60);
+      const [l, r, f] = await se(() => {
+        const q = document.querySelector("#panel .ringde .an-sahne").getBoundingClientRect(),
+          f = document.querySelector("#panel .ringde").getBoundingClientRect();
+        return [q.left + q.width * (55 / 176) - f.left, f.right - (q.left + q.width * (124 / 176)), f.width];
+      });
+      assert.ok(l >= -1 && r >= -1, `both of them are in the ring at ${width}×${height}: ${Math.round(l)} and ${Math.round(r)} of ${Math.round(f)}`);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('#panel [data-move="vur"]').tap();
     await page.waitForTimeout(900);
     await look("a round of it", "raunt", [...SMALL, [390, 844], [1280, 800]]);

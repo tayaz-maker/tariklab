@@ -9,6 +9,28 @@ import { join } from "node:path";
 export const SIZES = [[320, 568], [360, 740], [375, 553], [390, 664], [390, 844], [430, 932], [844, 390], [667, 375]];
 const COUNTERS = "canta sir huy kedi kopek kulup parti secim emek bina hal mutfak tamirat hobi hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus zula".split(" ");
 
+/** A small game of the hand played with a finger, inside the page, a look and a touch at every frame. From outside, a machine that is busy with something
+ *  else answers late, and a late finger is a bad musician. For page.evaluate: it is over when the game is. */
+export const parmak = () => new Promise((done, lost) => {
+  const held = [],
+    end = performance.now() + 90000,
+    touch = (i, down) => document.querySelector(`#panel [data-el="${i}"]`)?.dispatchEvent(new PointerEvent(down ? "pointerdown" : "pointerup", { bubbles: true, cancelable: true, pointerId: 40 + i, pointerType: "touch", isPrimary: true })),
+    tick = () => {
+      const q = window.__se.el();
+      if (!q) return done();
+      if (performance.now() > end) return lost(new Error("it goes on for ever"));
+      const { tut, vur } = q.ister;
+      for (let i = 0; i < q.keys.length; i++) {
+        if (!!tut[i] !== !!held[i]) touch(i, (held[i] = !!tut[i]));
+        if (!vur[i]) continue;
+        touch(i, true);
+        touch(i, false);
+      }
+      requestAnimationFrame(tick);
+    };
+  tick();
+});
+
 /** Everything wrong with the page as it stands, once whatever is sliding in has arrived. */
 export const audit = async () => {
   for (let i = 0; i < 5; i++) {
@@ -41,6 +63,8 @@ export const audit = async () => {
   if (wide > innerWidth) bad.push(`the page is ${wide}px wide`);
   for (const e of document.querySelectorAll("#hud *, #panel *, #talk *, #title *, #photo *")) {
     if (!seen(e) || e.closest(".city-scroll") || e.closest(".toast")) continue;
+    // a picture that fills its frame is cut by the frame: it is the frame that has to stay on the screen, and it is looked at like everything else
+    if (e.parentElement.closest(".ringde")) continue;
     const r = e.getBoundingClientRect();
     if (r.left < -1 || r.right > innerWidth + 1) bad.push(`${name(e)} runs off the side (${Math.round(r.left)}…${Math.round(r.right)} of ${innerWidth})`);
   }
