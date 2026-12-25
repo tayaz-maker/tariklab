@@ -290,7 +290,8 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     tel.top = true;
     return null;
   }
-  if (verb === "yolla") {
+  // not "yolla": that is how somebody is sent away from the crew (ui/crew.ts)
+  if (verb === "paketle") {
     tel.said = yolla(w, a, b);
     tel.top = true;
     return null;

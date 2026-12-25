@@ -77,7 +77,7 @@ export async function kartChecks(browser, base, out) {
   await page.locator('#panel [data-ph="hediye:burak"]').tap();
   await page.waitForTimeout(150);
   await look("what can be sent", "hediye");
-  await page.locator('#panel [data-ph^="yolla:burak:lokum"]').tap();
+  await page.locator('#panel [data-ph^="paketle:burak:lokum"]').tap();
   await page.waitForTimeout(150);
   assert.match(await page.textContent("#panel .ph-said"), /Kurye/);
   await look("on its way", "yolda", SMALL);
