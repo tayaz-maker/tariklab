@@ -1,0 +1,1 @@
+import{ca as E}from"./chunk-AYFMFOFZ.js";var I,T,Y,t,O,A,R,S,e,m,o,r,_,p;E(import("./parcel-5-HPCJSKJV.js").then(({m18:N})=>{({NIYET:I,NIYET_AYNI:T,NIYET_HATIRLAT:Y,NIYET_SOR:t,EGRI:O,NEDEN:A,SATIS:R,DIP:S,NOBET:e,NOBET_SON:m,BEKLEYEN:o,KORUMA:r,YUZLES:_,DOGRU:p}=N)}));export{I as a,T as b,Y as c,t as d,O as e,A as f,R as g,S as h,e as i,m as j,o as k,r as l,_ as m,p as n};
