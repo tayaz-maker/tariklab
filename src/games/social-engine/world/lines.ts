@@ -253,8 +253,8 @@ export const REMARK: Record<string, string[]> = {
   famous: ["Herkes senden bahsediyor bu aralar.", "Adın çay ocağında sık geçer oldu."],
   // what the neighbourhood remembers of how the stories went
   nuriSaved: ["Nuri amcanın dükkânı için yaptığını unutmayız. Allah razı olsun.", "Bakkal ayaktaysa senin sayende; mahalle bunu biliyor."],
-  nuriLost: ["Çarşı Bakkalı'nın yerine market açıldı; içim sızlıyor her geçişte.", "Nuri amca dükkânı devretti. Kırk bir yıl... Kolay mı?"],
-  kaanDead: ["Kaan'ı duydun mu? Gencecik çocuk... Allah rahmet eylesin.", "Rüzgâr Apartmanı'nın önünden geçerken başım öne düşüyor. Kaan'a yazık oldu."],
+  nuriLost: ["Çarşı Bakkalı'nın yerine market açıldı; içim sızlıyor her geçişte.", "Nuri amca dükkânı devretti. Kırk bir yıl… Kolay mı?"],
+  kaanDead: ["Kaan'ı duydun mu? Gencecik çocuk… Allah rahmet eylesin.", "Rüzgâr Apartmanı'nın önünden geçerken başım öne düşüyor. Kaan'a yazık oldu."],
   kaanClean: ["Kaan toparlanmış diyorlar; yüzüne renk gelmiş çocuğun.", "Kaan'ı perşembeleri muhtarlığa giderken görüyorum. İyi olmuş."],
   cemoCrew: ["Cemo'yla dolaştığını görenler olmuş. Ben bir şey demiyorum, sen bilirsin.", "Gece işlerine bulaşma evladım; o yolun sonu yok."],
   cemoBeaten: ["Cemo'ya haddini bildirmişsin diyorlar. Sokak rahatladı.", "O gece ne olduysa olmuş; Cemo artık buralarda görünmüyor."],
