@@ -327,6 +327,12 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Hastalıklar:* `world/bulas.ts`, `sim/bulas.ts` (`gece`, `kap`, `bulasMinute`, `tahlilGrup`). `body.ill` "bir şey hissediliyor" demektir.
   - *Kanıt:* `fate.test.ts`, `saat.test.ts`, `bulas.test.ts`, `semt.test.ts`, `ties.test.ts`; ömürler `tests/omur.ts`; ekranda `scripts/social-engine/fate.mjs`; `watcher.ts` → "tehlikede"; en kötü hayatlarda saatin bütün sayfaları.
   - *Bulunan eski hatalar:* büyük haritanın listesinde bir satır "undefined" yazıyordu (Köşk); tehdit edilen tanık dosyayı hafifletmek yerine bazen ağırlaştırabiliyordu; bir söze giderken gelen iftar sorusu sözü kaçırtabiliyordu; akşam yemeğine giden biri panayıra geri çağrılıyordu.
+- **D7c'nin kalanı bitti: neyle tanındığın, içeridekinin evi (25 Aralık 2026).** *Durum:* `law.maske`, `law.dilek`, `charges[].iz` (`yuz`, `ort`, `mont`, `arac`, `kam`, `at`, `hal`, `red`), `World.kor` (hangi kutu ne zamana kadar kör), `Hand.aile`, `crew.cam`. Hepsi isteğe bağlıdır; `iz`'i olmayan eski bir suç "yüzü
+    bilinen" sayılır.
+  - *Tanınma:* `sim/tani.ts`; sözleri `world/tani.ts`; kutular `world/map.ts: GOZLER` (yeri, baktığı yön, sahibi). Suç dosyaya girerken `yazil(w, suç)` ne görüldüyse yazar; `bilinen(w)` ve `taniRate(w)` polisin gözünü, `aranan(w)` yıldızların altındaki cümleyi verir. Yeni bir suç türü sokakta işleniyorsa
+    `SOKAKTA` kümesine girer.
+  - *Kapı:* `sim/gorus.ts`; tezgâhı `hane:<komşu>` (yaşadığı evin sokak kapısı) ve `gorus` (pazar minibüsü, yalnız içeride biri varken). Tutulan zamanın adı `gorus`.
+  - *Kanıt:* `tani.test.ts`, `gorus.test.ts`, `ties.test.ts`; ekranda `scripts/social-engine/tani.mjs`; `watcher.ts` → "goruntulu".
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

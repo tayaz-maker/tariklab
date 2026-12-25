@@ -308,6 +308,41 @@ Gelenin cezası son iki ayda geçirilenin yüzde elli beşi: en hızlı yol, en 
 
 **Köprü altı.** Kırk hayat, on üçer hafta; en iyi mal seçilir, panelvanla taşınır, çarşıya azar azar satılır, kimse yakalanmaz: haftada ortalama ₺263, onda biri ₺149'un altında, onda biri ₺457'nin üstünde. Asgari ücretin haftalığı ₺327'ydi. Yakalananın kasaları da gider.
 
+## Dosya ve kameralar (D7c'nin kalanı)
+
+**Suç yolu, 10'ar hayat, 180 gün** (`tests/lives.ts suc`, tohum 1–10, ikisinde de aynı). Bot boyunluk takmaz, kutuya bakmaz, avukata satır ayıklatmaz; kör giden birinin farkı budur:
+
+| | Kutular asılmadan | Sonra |
+|---|---:|---:|
+| Altı ay sonunda elindeki (ortanca) | ₺14.465 | ₺12.581 |
+| İçeride geçen gün (ortanca) | 82 | 92 |
+| Gözaltı (ortalama) | 4,5 | 5,1 |
+
+**Bir işten sonra üç hafta** (200'er tohum; günde dört saat sokakta, gerisi evde; bakkalın kapısında, dükkâncı görürken):
+
+| | Yakalanan | Dosyadaki delil |
+|---|---:|---:|
+| Gece kepengi, yüzü açık | %100 (ilk gün) | 0,75 |
+| Gece kepengi, boyunlukla | %9 | 0,46 |
+| … sonra montunu da değiştirdi | %2 | 0,46 |
+| Gasp, yüzü açık | %100 (ilk gün) | 0,96 |
+| Gasp, boyunlukla | %98 (ilk gün) | 0,53 |
+| … sonra montunu da değiştirdi | %42 | 0,56 |
+
+Yani boyunluk küçük işi örter, büyüğünü örtmez; büyüğünde mont da değişmeli, asıl çare evde oturmaktır. Karşılığı: örtülü birinin raconu yarısından az artar (adını kimse bilmez), haraç toplayamaz, üniforma görünce açması istenir.
+
+**Avukatın satırları** (`world/tani.ts: TUR`): hâkim yüzü yüzde 50, montu 68, plakayı 46, kamerayı 60, saati 64 ihtimalle dosyadan çıkarır; ağır suçta sekiz puan eksik, tanıdığı çok olana biraz fazla.
+
+**İçeridekinin evi** (200'er hayat, kırk gün içeride, başlangıç sadakati 58):
+
+| | Konuşan | Çıkarken sadakati | Dışarıdaki arkadaşının sadakati |
+|---|---:|---:|---:|
+| Kapısını kimse çalmadı | %94 | 58 | 56 |
+| Cuma zarfı söz verildi | %18 | 78 | 66 |
+| Zarf ve her pazar görüş | %8 | 100 | 72 |
+
+Yeniden ölçmek: `node --experimental-strip-types src/games/social-engine/tests/lives.ts suc 180 1 10`; ötekiler `tani.test.ts` ve `gorus.test.ts` içindeki sınırlarla korunur.
+
 ## Ömür (E1)
 
 **Dört yol, 200'er tohum** (`tests/omur.ts`; yirmi beş yaşından sonuna kadar, her gün oyunun kendi kurallarından geçerek; sorular oyuncunun bastığı düğmelerle cevaplanır). Yirmi beşindeki birinin ülkedeki ortalaması 79,9 (kadın 82,3, erkek 77,4):
