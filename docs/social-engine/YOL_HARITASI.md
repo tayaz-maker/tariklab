@@ -13,10 +13,10 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (25 Aralık 2026):** **D1–D7, E1 ve D8a bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546, #547, #548): günlük düzen, zaman geçirme, ajanda; on işyeri,
+> **Şu an neredeyiz (25 Aralık 2026):** **D1–D7, E1, D8a ve D8b bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546, #547, #548, #549): günlük düzen, zaman geçirme, ajanda; on işyeri,
 > maaş, terfi, emeklilik; on okul, askerlik; dükkân; mülk, kiracı, tadilat, evden iş; memleketteki aile, ev arkadaşı, eşin kendi hayatı, düğün; çocuk; yaşlanma, uzun hastalık, "Seneye geç"; ömrün
-> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi; unvan, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, sokağın taktığı ad; on üç alışkanlık, iç ses, perşembe, poliklinik. Sıradaki iş **D8b Çevre ve ün**
-> (PAKETLER.md, D8b), sonra D9, D10 (sıra sahibinindir). Yarım kalmış dal yoktur; main'den yeni dal açarak başla.
+> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi; unvan, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, sokağın taktığı ad; on üç alışkanlık, iç ses, perşembe, poliklinik; akış, sır, tanışma, gazete, yankı, taksi. Sıradaki iş **D8c Mahalle hayatı**
+> (PAKETLER.md, D8c), sonra D9, D10 (sıra sahibinindir). Yarım kalmış dal yoktur; main'den yeni dal açarak başla.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
@@ -40,13 +40,14 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | D7c'nin kalanı | Kameralar ve maske, dosya ayıklama, içerideki adamın ailesi | **Bitti, canlıda** | 2 var |
 | D7d | Örgüt ve insan: unvan, adamlar, ekip düzeni, rakip, husumet, rica, yanına almak; suç profili, taşıma sınırı, lakap | **Bitti, canlıda** | 11 var |
 | D8a | Bağımlılık (ADDICTED): on üç alışkanlık, iç ses, iz, gizlemek, tedavi, komşular; sabah niyeti, yüzleşme, nöbet | **Bitti, canlıda** | 11 var |
-| **D8b** | Çevre ve ün: sosyal akış, sır, dernek, gazete, seçim, hayvan, rozet | **Sırada** | 7 yarım, 11 yok |
+| D8b | Ün ve sır: sosyal akış, sır, tanışma, gazete, yankı, taksi | **Bitti, canlıda** | 7 var |
+| **D8c** | Mahalle hayatı: hayvan, kulüp, seçim, meclis, ev partisi, rozet, apartman, sokakta söz, hediye | **Sırada** | 4 yarım, 7 yok |
 | D9 | Beden ve boş zaman | Başlamadı | 6 yarım, 12 yok |
 | D10 | "Daramcık tamam" kapısı | Başlamadı | |
 | W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
 | W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | 2 yok |
 
-**Sayıyla:** listedeki 171 mekaniğin 128'i çalışıyor, 13'ü yarım, 30'u yok. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** listedeki 171 mekaniğin 135'i çalışıyor, 10'u yarım, 26'sı yok. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -86,7 +87,9 @@ Ankara'da memur, İzmir'de kafe sahibi, Ümraniye'de atölyeci olursun. Dünya s
 - **[Karar]** **Ölmek için yaşlanmak gerekmez** (24 Aralık 2026): herkes, her yaşta, kendi hayatının sebebiyle ölebilir; ölüm önce haber verir, karar oyuncunundur, geri alınmaz. İntihar ve çocuk ölümü oyunda yoktur.
 - **[Karar]** Telefonun yanında bir **akıllı saat** vardır; Daramcık'ın on iki yer adı daha haritaya girer (24 Aralık 2026, PAKETLER.md E1).
 - **[Karar]** **Harman kuralı:** hiçbir ek yalnız menü olmaz; yeri, süresi, bedeli, sonucu olur, en az iki sistemi değiştirir; aynı işi yapan iki sistem olmaz.
-- **[Karar]** **Sıra:** E1 → D7c'nin kalanı → D7d → D8a → D8b → D9 → D10 → W1. D10 kapısı kapanmadan W1 başlamaz.
+- **[Karar]** **Sıra:** E1 → D7c'nin kalanı → D7d → D8a → D8b (iki yayın: D8b, D8c) → D9 → D10 → W1. D10 kapısı kapanmadan W1 başlamaz.
+- **[Karar]** (25 Aralık, sahibi) "Hataları düzeltiriz. Önemli olan eksik olmasın." Önce eksiksizlik: 12. bölümün her satırı ve sahibinin 24 Aralık listesi madde madde
+  kapanır. Baştan sona uzun prova (otomatik oyuncu, on tekrar) GitHub'da koşar, burada kısa prova yapılır; hiçbir sınama atlanmaz, gevşetilmez.
 - **[Karar]** Canlı yapay zekâ yok; oyun içi akıllı sistem var. 18+ sınırları HANDOFF.md 1. bölümdedir.
 
 > **Eskiyen kural:** GAME_DESIGN.md "gerçek yer adı yoktur" der. Yeni yönle değişti: **şehir ve ilçe adları gerçek**, mahalle,
@@ -442,8 +445,8 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Suç profili: sessiz, sert, kanlı; polisin ve sokağın buna göre davranması | GTA 6 | **Var** | D7d |
 | Taşıma sınırı: üstünde az, kalanı bagajda ya da evde; yelek, ilk yardım çantası | GTA 6 | **Var** | D7d |
 | Sokağın taktığı lakap; karşı masa, arabulucu, cuma çıkışı sözü | Racon | **Var** | D7d |
-| Sosyal akış, paylaşım, takipçi, canlı yayın, ün | GTA 6, Sanalika | Yok | D8b |
-| Sır, iyilik borcu, söz tutma | TC SIM | Kısmen | D8b |
+| Sosyal akış, paylaşım, takipçi, canlı yayın, ün | GTA 6, Sanalika | **Var** | D8b |
+| Sır, iyilik borcu, söz tutma | TC SIM | **Var** | D8b |
 | On üç alışkanlığın ayrı ayrı etkisi, ertesi günü ve yoksunluk takvimi | ADDICTED | **Var** | D8a |
 | İç ses: bahaneler, cevaplar, akşam yüzleşmesi, sınav geceleri | ADDICTED | **Var** | D8a |
 | Tetikleyen yerler ve kişiler; aç, öfkeli, yalnız, yorgun | ADDICTED | **Var** | D8a |
@@ -453,24 +456,24 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Temiz gün, destekçi, grup, poliklinik, yatış | ADDICTED | **Var** | D8a |
 | Bağımlı komşular ve onlara el uzatmak | ADDICTED | **Var** | D8a |
 | Bahis bağımlılığı: kaybı kovalamak, kendini yasaklatmak | ADDICTED | **Var** | D8a |
-| Ev partisi, ev gezdirme, tarz yarışması | Sanalika, Sims | Kısmen (misafir) | D8b |
-| Hayvan sahiplenme ve bakımı | Sims, TC SIM | Yok | D8b |
-| Muhtarlık seçimi, dernek, belediye | Boardworld | Kısmen | D8b |
-| Kulak misafiri olma, uzaktan bakma | GTA 6 | Yok | D8b |
-| Kulüp kurma ve üyelik | Sims, Sanalika | Yok | D8b |
-| Rozet, başarım, koleksiyon, define | Sanalika, GTA 6 | Yok | D8b |
-| Tanışma uygulaması | TC SIM | Yok | D8b |
-| Mahalle gazetesi, hakkında yazılanlar | Racon | Yok | D8b |
-| Kararın aylar sonra dönen yankısı | TC SIM | Kısmen (komşu hafızası) | D8b |
-| El sallama, alkış, dans, sarılma | Sanalika, Sims | Yok | D8b |
+| Ev partisi, ev gezdirme, tarz yarışması | Sanalika, Sims | Kısmen (misafir) | D8c |
+| Hayvan sahiplenme ve bakımı | Sims, TC SIM | Yok | D8c |
+| Muhtarlık seçimi, dernek, belediye | Boardworld | Kısmen | D8c |
+| Kulak misafiri olma, uzaktan bakma | GTA 6 | **Var** | D8b |
+| Kulüp kurma ve üyelik | Sims, Sanalika | Yok | D8c |
+| Rozet, başarım, koleksiyon, define | Sanalika, GTA 6 | Yok | D8c |
+| Tanışma uygulaması | TC SIM | **Var** | D8b |
+| Mahalle gazetesi, hakkında yazılanlar | Racon | **Var** | D8b |
+| Kararın aylar sonra dönen yankısı | TC SIM | **Var** | D8b |
+| El sallama, alkış, dans, sarılma | Sanalika, Sims | Yok | D8c |
 | Sabah niyeti, isteğin gün içindeki eğrisi, iç sesle gerçek zamanlı yüzleşme | ADDICTED | **Var** | D8a |
 | Hastane nöbeti, "neden kaydım" özeti, eşyayı satarak dibe vurmak, başvuranın soruşturmadan korunması | ADDICTED | **Var** | D8a |
-| Sokakta söz: selam, sataşma, yatıştırma; silah görünce kaçışan insanlar | GTA 6 | Yok | D8b |
-| Taksi çağırma uygulaması ve kiralık scooter | GTA 6 | Kısmen (günlük scooter) | D8b |
-| Köpek: sevmek, mama, sahiplenmek | GTA 6, Sims | Yok | D8b |
-| Gönüllülük, mahalle meclisi, usulsüz ihale teklifi | TC SIM, Boardworld | Yok | D8b |
-| Ev arkadaşıyla masraf ve iş bölüşümü; komşuyla aidat ve gürültü kavgası | TC SIM, Boardworld | Kısmen (kira bölüşülür) | D8b |
-| Hediye göndermek, oda yarışması, birlikte oynanan küçük oyunlar, mahalle görevi ve günlük ödül | Sanalika | Kısmen (esnafın işi) | D8b |
+| Sokakta söz: selam, sataşma, yatıştırma; silah görünce kaçışan insanlar | GTA 6 | Yok | D8c |
+| Taksi çağırma uygulaması ve kiralık scooter | GTA 6 | **Var** | D8b |
+| Köpek: sevmek, mama, sahiplenmek | GTA 6, Sims | Yok | D8c |
+| Gönüllülük, mahalle meclisi, usulsüz ihale teklifi | TC SIM, Boardworld | Yok | D8c |
+| Ev arkadaşıyla masraf ve iş bölüşümü; komşuyla aidat ve gürültü kavgası | TC SIM, Boardworld | Kısmen (kira bölüşülür) | D8c |
+| Hediye göndermek, oda yarışması, birlikte oynanan küçük oyunlar, mahalle görevi ve günlük ödül | Sanalika | Kısmen (esnafın işi) | D8c |
 | Spor salonu; kilo, kas ve uykunun görünüşe yansıması | GTA 6, Sims | Kısmen (idman) | D9 |
 | Hobi ve el becerisi: müzik, resim, tamir, bahçe | Sims | Yok | D9 |
 | Birlikte dışarı çıkma: yemek, sinema, konser | GTA 6, Sims | Yok | D9 |
@@ -502,6 +505,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **25 Aralık 2026:** D8b'nin ilk yarısı bitti (PR #549): ün ve sır. Telefonda bir çamaşır ipi, otuz sır, geri istenen iyilikler, Kibrit, Mahalle Postası, aylar sonra dönen cevaplar, sarı taksi ve dakikalık moped. Yol üstünde D1'den kalan bir boşluk kapandı: gece cebi boşalana da haber veriliyor. Sahibi (11.30): "hataları düzeltiriz, önemli olan eksik olmasın". Bu yüzden baştan sona uzun prova artık GitHub'da koşuyor, kısa prova burada; hiçbir sınama atlanmıyor.
 - **25 Aralık 2026:** D8a bitti (PR #548). Mahallede on üç alışkanlığın on üçünün de kendi sesi var; sesin yüzü oyuncununki. Tek başına bırakan düşe kalka çıkıyor, perşembeye gidip arayacak biri olan çoğu kez ilk seferde; ağır bir alışkanlık ayda ₺900–1.290 götürüyor. Küçük ve yan tutulmuş telefonlarda en dolu hayatın para kartı haritayı örtüyordu; kart artık yalnız sıkıştıranı yazıyor. Yol üstünde bir hata düzeldi: hiç söz vermemiş oyuncuya ilk iki ay "tutulmayan söz" tehdidi gelebiliyordu; artık yalnız sözünden dönene geliyor.
 - **25 Aralık 2026:** D7d bitti (PR #547); D7 de bununla bitti. Fırında sıra açılıyor, kimse nedenini söylemiyor. Kapıya on sekiz ayrı dert geliyor; birinde müdire çıkmış bir kedi var, hâlâ inmedi. İzinli adamın omzuna bir martı konuyor, adam nöbetini onunla bitiriyor.
 - **25 Aralık 2026:** D7c'nin kalanı bitti (PR #546). Mahallede on gri kutu var; dokuzu bir yere bakıyor, onuncusu karakolun kendisine. Boyunluk nisanda dikkat çekiyor, ocakta herkeste var. Pazar sabahı meydandan bir minibüs kalkıyor; içindekiler yolda susuyor, dönüşte de.
