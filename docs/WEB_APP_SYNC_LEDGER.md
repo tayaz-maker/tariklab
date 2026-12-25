@@ -3271,5 +3271,3 @@ and saves are untouched. What was found and repaired:
 - **Saves:** no field, no key. **Sound:** none.
 - **Proof:** the measuring scripts live outside the repository; the checks of each game and the pinned files were renewed.
 - Native follow-up: yes, the same style changes where the app carries these games.
-
-||||||| fd53b0eb
