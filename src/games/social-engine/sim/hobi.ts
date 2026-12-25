@@ -12,7 +12,7 @@ import type { View as Sheet } from "./finance.ts";
 import { duy, halOf } from "./duygu.ts";
 import { basamak, ESIK, mutfakOf } from "./ev.ts";
 import { fromPurse } from "./estate.ts";
-import { FURN, atHome } from "./house.ts";
+import { FURN, atHome, order } from "./house.ts";
 import { huyVar, korkut } from "./heves.ts";
 import { hold } from "./vice.ts";
 import { bump } from "./stats.ts";
@@ -608,6 +608,7 @@ export function hobiSheet(w: World): Sheet {
 export function hobiPress(w: World, id: string): string {
   const h = hobiOf(w),
     [k, a = "", b = ""] = id.split(":");
+  if (k === "getir") return FURN[a] ? order(w, a) : "";
   if (k === "sula") return sula(w);
   if (k === "topla") return topla(w, Number(a));
   if (k === "sec") {
