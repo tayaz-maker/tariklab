@@ -1,0 +1,890 @@
+[
+  {
+    "id": "se-dil-001",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Hoş geldin. Seni buralarda ilk kez görüyorum.",
+    "yeni_metin": "Dur bakayım. Bu tarafta adın yok daha.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "İlk selam. Martı'ya yeni taşındığı varsayılmadı; FIRST_MEET kişi başınadır, oyuncu o sırada taşınmış olabilir."
+  },
+  {
+    "id": "se-dil-002",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Merhaba! Martı Apartmanı'na yeni taşınan sen misin?",
+    "yeni_metin": "Martı'ya yeni mi çıktın, yoksa ben mi geç fark ettim?",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Soru duruyor. Kapıda koli diye bir eşya yok; uydurulmadı."
+  },
+  {
+    "id": "se-dil-003",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Buyur? Yüzün yabancı, mahalleye yeni mi geldin?",
+    "yeni_metin": "Yüzün vapurdan inenlere benziyor. Kalıcı mısın, yoksa akşam dönecek misin?",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "İskele mahallesi; yabancı = inen yolcu."
+  },
+  {
+    "id": "se-dil-004",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Aa, yeni komşu! Hoş geldin Daramcık'a.",
+    "yeni_metin": "Yeni kapı. Hoş geldin. Merdiven gıcırdar, alış; insan da öyle.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Çöp gününün salı olduğu oyunda yok; o cümle silindi. Merdiven gıcırtısı LORE'da Martı için yazılı, burada bina adı yok."
+  },
+  {
+    "id": "se-dil-005",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Günaydın {p}!",
+    "yeni_metin": "Günaydın {p}. Ağzın daha çay görmemiş, belli.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Sabah. Selam + bir bakış."
+  },
+  {
+    "id": "se-dil-006",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Hayırlı sabahlar {p}.",
+    "yeni_metin": "Hayırlı sabahlar {p}. Erken çıktıysan ya vapura yetişiyorsun ya uykun kaçmış.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "İki ihtimal; nasihat yok."
+  },
+  {
+    "id": "se-dil-007",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Günaydın, erkencisin {p}.",
+    "yeni_metin": "Erkencisin {p}. Süpürge izi daha yerde, mahalle yeni uyanıyor.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "partOfDay sabah: 05:00–11:00. Mahmut'un adı yok; selamı kendi de söyleyebilir."
+  },
+  {
+    "id": "se-dil-008",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Merhaba {p}.",
+    "yeni_metin": "Merhaba {p}. Öğlen ekmeği çıktıysa söyle, ben daha tutamadım.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Öğle selamı bir açlık hâli taşısın."
+  },
+  {
+    "id": "se-dil-009",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Kolay gelsin {p}.",
+    "yeni_metin": "Kolay gelsin {p}. Kolay gelmiyorsa da belli etme, mahalle sorar.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Kalıp duruyor ama ikinci cümle bedelini söylüyor."
+  },
+  {
+    "id": "se-dil-010",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Ooo {p}, nasıl gidiyor?",
+    "yeni_metin": "Ooo {p}. 'İyi' deme, nasıl gidiyor gerçekten?",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Boş 'nasıl gidiyor' kapanışı yok."
+  },
+  {
+    "id": "se-dil-011",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Selam {p}.",
+    "yeni_metin": "Selam {p}. Güneş çınarın yarısına geldi, akşamüstü sayılır.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Saat gökyüzünden."
+  },
+  {
+    "id": "se-dil-012",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Merhaba {p}, akşamüstü keyfi mi?",
+    "yeni_metin": "Akşamüstü {p}. Keyifse otur, işse yürü; ikisi birden bu saatte olmaz.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Seçenek var, slogan yok."
+  },
+  {
+    "id": "se-dil-013",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Ne haber {p}?",
+    "yeni_metin": "Ne haber {p}? Doğru dürüst haber öğlene kadar bitti, şimdi dedikodu kaldı.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Mahalle ayrımı."
+  },
+  {
+    "id": "se-dil-014",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "İyi akşamlar {p}.",
+    "yeni_metin": "İyi akşamlar {p}. Işıklar yandı, martı da paydos etti.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Akşam işareti somut."
+  },
+  {
+    "id": "se-dil-015",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Hayırlı akşamlar {p}.",
+    "yeni_metin": "Hayırlı akşamlar {p}. Bu saatte çay, muhabbetin bahanesi.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Akşam 18:30–22:30. 'İkinci dem' diye bir ocak kuralı yok, silindi."
+  },
+  {
+    "id": "se-dil-016",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Akşam akşam {p}, hoş geldin.",
+    "yeni_metin": "Akşam akşam {p}. Hayırdır, gündüz yetmedi mi?",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Misafirperver ünlem değil, hafif şüphe."
+  },
+  {
+    "id": "se-dil-017",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Bu saatte ayakta mısın {p}?",
+    "yeni_metin": "Bu saatte {p}? Ya vapuru kaçırdın ya uyuyacağın yer başka.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Gece iki kapı. Suç ima etme."
+  },
+  {
+    "id": "se-dil-018",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "İyi geceler {p}.",
+    "yeni_metin": "İyi geceler {p}. Bu saatte laf uzarsa yarınki işe yazılır.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Gece 22:30–05:00. Bekçinin düdüğü Cemal'in kendi ağzına denk gelmesin diye yok."
+  },
+  {
+    "id": "se-dil-019",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Gece kuşusun sen de {p}.",
+    "yeni_metin": "Gece kuşusun {p}. Ben değilim; ayaklarım çoktan evde, ağzım gecikmiş.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Konuşan kendini ayırsın, herkes aynı kuş olmasın."
+  },
+  {
+    "id": "se-dil-020",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Yine karşılaştık {p}.",
+    "yeni_metin": "Yine sen {p}. Mahalle küçük, mazeret de küçük.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "İkinci karşılaşma."
+  },
+  {
+    "id": "se-dil-021",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Bugün ikinci oldu {p}, hayırdır?",
+    "yeni_metin": "Bugün ikinci {p}. Birincisi tesadüftü, buna bir ad koy.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Israrcı ama kırıcı değil."
+  },
+  {
+    "id": "se-dil-022",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "{p}, sen de hiç durmuyorsun.",
+    "yeni_metin": "{p}, sabahın ilk ışığından gecenin körüne kadar ayaktasın. Arada bir otur.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Simitçi ve bekçi, İlyas ile Cemal'in kendisidir; meslek adı ortak havuzda kendine denk gelmesin."
+  },
+  {
+    "id": "se-dil-023",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Dün de buradaydın, alışıyorsun mahalleye.",
+    "yeni_metin": "Dün de buradaydın. Alışmak bu; üçüncü gün selamı sen verirsin.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Alışmak bir görev, iltifat değil."
+  },
+  {
+    "id": "se-dil-024",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Dün konuşmuştuk, unutmadım.",
+    "yeni_metin": "Dün konuşmuştuk. Ben unutmam, sen de 'neyi' diye sorma, aklımda.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Hafıza iddiası sertleşsin."
+  },
+  {
+    "id": "se-dil-025",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Bizim {p} gelmiş! Gel gel.",
+    "yeni_metin": "Bizim {p}. Gel, ayakta durma, millet laf eder ayakta durana da.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Yakın selam. 'Gel gel' yetmiyor."
+  },
+  {
+    "id": "se-dil-026",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "{p}! Seni gördüğüme sevindim.",
+    "yeni_metin": "{p}. Seni görünce içim açıldı; bunu herkese söylemem.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Sevinç özel kalsın, afiş olmasın."
+  },
+  {
+    "id": "se-dil-027",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Tam da seni düşünüyordum {p}.",
+    "yeni_metin": "Tam sen {p}. Az önce adın geçti, hayırlısı, ben söylemedim.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Düşünmek değil, az önce konuşulmuş olmak."
+  },
+  {
+    "id": "se-dil-028",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Görüşürüz {p}.",
+    "yeni_metin": "Görüşürüz {p}. Aynı kaldırım, merak etme.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Veda. Mahalle dar."
+  },
+  {
+    "id": "se-dil-029",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Hadi kolay gelsin.",
+    "yeni_metin": "Hadi. Kolay gelmezse de bitir, yarım iş akşam yemeğinde anlatılır.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Kalıp vedanın bedeli."
+  },
+  {
+    "id": "se-dil-030",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Yine beklerim {p}.",
+    "yeni_metin": "Yine uğra {p}. Beklemek demeyeyim, dükkân bekliyor, ben de buradayım.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Esnaf ağzı; 'yine beklerim' tabela."
+  },
+  {
+    "id": "se-dil-031",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Kendine iyi bak.",
+    "yeni_metin": "Kendine iyi bak. İyi bakmak bu mahallede yemek yemek demek, slogan değil.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Boş veda kapansın."
+  },
+  {
+    "id": "se-dil-032",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Afiyet olsun.",
+    "yeni_metin": "Afiyet olsun. Sıcakken ye, soğuyunca başka yemek oluyor.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Yemeğe oturuyor. Eşyaya değil."
+  },
+  {
+    "id": "se-dil-033",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Buyur, taze taze.",
+    "yeni_metin": "Buyur. Taze; dünküne 'taze' demem, onu da bil.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Satıcının sınırı."
+  },
+  {
+    "id": "se-dil-034",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Güle güle kullan.",
+    "yeni_metin": "Al, saydım. Sıcaksa hemen ye; eşyaysa cebine koy. İkisi de geri gelmez.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Eski cümle çay ve simide de düşüyordu. Yenisi ikisine de uyar, tabela değil."
+  },
+  {
+    "id": "se-dil-035",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Hayırlı olsun.",
+    "yeni_metin": "Hayırlı olsun. Büyük bir şey aldıysan komşu sorar, hazır ol.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "SADECE lines.ts BUY_OK dizisinin müstakil dördüncü elemanı değiştirilir. sedatHeir cümlesi 'Reis'in tespihi sendeymiş. Hayırlı olsun.' ayrıdır; ona ve başka dosyalardaki 'Hayırlı olsun' kalıplarına dokunma. Alt dizge değişimi o cümleyi bozar."
+  },
+  {
+    "id": "se-dil-036",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Paran çıkışmıyor galiba; sonra gel, konuşuruz.",
+    "yeni_metin": "Kasa şimdi tutmuyor. Bırak, aç kalma diye yarım veremem; sonra gel, tamını al.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Veresiye ile reddi karıştırma. Hatice'nin defteri ayrı."
+  },
+  {
+    "id": "se-dil-037",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Bu sefer olmadı; cebin dolunca bekleriz.",
+    "yeni_metin": "Bu sefer olmadı. Cebin dolunca tezgâh aynı yerde; fiyat da, kusura bakma.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "choose() sonunda fill() çalışır, {p} konabilir. Eski metinde yoktu; eklemedim."
+  },
+  {
+    "id": "se-dil-038",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Ben {t}; {job} olarak çalışırım.",
+    "yeni_metin": "{t} ben. Burada {job} olarak duruyorum. Özgeçmiş bu kadar.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "people.ts iş etiketleri küçük harf (çaycı). Cümle ona göre kuruldu."
+  },
+  {
+    "id": "se-dil-039",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "{t} derler bana; mahallede {job} olarak bilinirim.",
+    "yeni_metin": "{t} derler. İş mi soruyorsun: {job}. Başka lakabım varsa onu başkası söylesin.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Kişi kendi lakabını ilan etmesin."
+  },
+  {
+    "id": "se-dil-040",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Adım {n}; işim gücüm belli, {job} olarak buralarda herkes tanır.",
+    "yeni_metin": "{n}. Burada {job} olarak dururum. Herkes tanır demem; tanıyan tanır, tanımayan sorar.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Küçük harfli {job} cümle içinde. {n} tam ad."
+  },
+  {
+    "id": "se-dil-041",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Ben {t}; bu mahallenin eskilerindenim.",
+    "yeni_metin": "{t}. Eski derler. Eski olmak iş değil, sadece çok oturdum.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "INTRO_FREE. Emekliler."
+  },
+  {
+    "id": "se-dil-042",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "{t} derler; emekliyim, vaktim bol.",
+    "yeni_metin": "{t}. Emekliyim. Vakit bol değil, vakit ağır.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Müzeyyen/Halil/İsmet/Şükran havuzu."
+  },
+  {
+    "id": "se-dil-043",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Adım {n}; buralıyım.",
+    "yeni_metin": "{n}. Buralıyım. Başka yerde de durdum, dönüş bileti tek yönlüydü.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Kısa tanışma uzasın ama macera olmasın."
+  },
+  {
+    "id": "se-dil-044",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Daha ne anlatayım, hepsi bu kadar.",
+    "yeni_metin": "Hepsi bu. Kalanı çay parası ister, ben ısmarlamam şimdi.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "NO_MORE."
+  },
+  {
+    "id": "se-dil-045",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Kalanını bir çay içerken anlatırım.",
+    "yeni_metin": "Kalanı çaylık. Çay senden, laf benden; ikisi birden benden olmaz.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Pazarlık."
+  },
+  {
+    "id": "se-dil-046",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Biraz daha tanışalım, sonra anlatırım.",
+    "yeni_metin": "Daha adın oturmadı bende. Oturunca anlatırım, şimdi yarım yalan olur.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Yakınlık eşiği."
+  },
+  {
+    "id": "se-dil-047",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Duydun mu? ",
+    "yeni_metin": "Dur, kulağına: ",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "NEWS_LEAD. Sondaki boşluk duruyor, kod birleştiriyor olabilir. Boşluğu silme."
+  },
+  {
+    "id": "se-dil-048",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Az önce konuşuluyordu: ",
+    "yeni_metin": "Az önce tezgâhta kaldı: ",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Spiker değil tezgâh. Boşluk kalsın."
+  },
+  {
+    "id": "se-dil-049",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Haberin olsun: ",
+    "yeni_metin": "Bunu senden önce üç kişi duydu: ",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Haber sırası. Boşluk kalsın."
+  },
+  {
+    "id": "se-dil-050",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Mahallenin gündemi şu: ",
+    "yeni_metin": "Bugün milletin ağzında şu var: ",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Gündem kelimesi 2017'de de var ama burada spiker. Boşluk kalsın."
+  },
+  {
+    "id": "se-dil-051",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Onu ben demedim.",
+    "yeni_metin": "O cümle benim değil. Benim cümlem daha kısaydı.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "BICKER. 'Hıh' ve 'Selam yok, bil' yerinde, onlara dokunulmadı."
+  },
+  {
+    "id": "se-dil-052",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Sen dedin!",
+    "yeni_metin": "Sen dedin. Üç kişi duydu, üçü de senin adını andı.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Bağrış tek kelimeden çıksın."
+  },
+  {
+    "id": "se-dil-053",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Yıllardır aynı laf.",
+    "yeni_metin": "Yıllardır aynı laf. Ben bıktım, sen ezberledin.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Eski kavga."
+  },
+  {
+    "id": "se-dil-054",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Neyse!",
+    "yeni_metin": "Neyse. Bu kaldırım ikimize dar, yürü sen.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Kapanış somut."
+  },
+  {
+    "id": "se-dil-055",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Selam {p}! Kusura bakma, vapura yetişmem lazım.",
+    "yeni_metin": "Selam {p}. Vapur düdüğü benden önce kalktı, koşuyorum.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "HURRY. Ünlem kalksın."
+  },
+  {
+    "id": "se-dil-056",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Sonra konuşalım {p}, vapur kaçacak!",
+    "yeni_metin": "Sonra {p}. Şimdi konuşursam iskelede kalırım, akşam da sana anlatırlar.",
+    "konusan": "ortak havuz (her komşu)",
+    "not": "Acele bir sonuç taşısın."
+  },
+  {
+    "id": "se-dil-057",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Hava ne güzel.",
+    "yeni_metin": "Hava durmuş. Rüzgâr yoksa simit de soğumaz, ona göre.",
+    "konusan": "AMBIENT, iskele",
+    "not": "AMBIENT. İlyas kendi adını üçüncü kişi söylemesin."
+  },
+  {
+    "id": "se-dil-058",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Yağmur gelecek.",
+    "yeni_metin": "Dizim değil, martı alçaldı. Yağmur o.",
+    "konusan": "AMBIENT, hava",
+    "not": "Gülay'ın lodos işaretiyle aynı aile; kopya değil, kısa hali."
+  },
+  {
+    "id": "se-dil-059",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "İşler nasıl?",
+    "yeni_metin": "Kepenk açık mı bugün, kapalı mı? Ondan soruyorum.",
+    "konusan": "AMBIENT, iş",
+    "not": "'İşler nasıl' her oyunda var."
+  },
+  {
+    "id": "se-dil-060",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Koşturuyoruz.",
+    "yeni_metin": "Koşturuyoruz. Koşan para sayamıyor, akşam sayacağız.",
+    "konusan": "AMBIENT, iş",
+    "not": "Cevap bir hal söylesin."
+  },
+  {
+    "id": "se-dil-061",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "İyi ki buradayız.",
+    "yeni_metin": "Karşıda kuyruk varmış. Burada çay var. İkisi birden olmaz.",
+    "konusan": "AMBIENT, vapur",
+    "not": "Hamaset kalksın."
+  },
+  {
+    "id": "se-dil-062",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Hadi canım!",
+    "yeni_metin": "Hadi canım. Ağzın alışmış, kaynağın yok.",
+    "konusan": "AMBIENT, Ozan haberi",
+    "not": "İnanmama hali."
+  },
+  {
+    "id": "se-dil-063",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Vallahi doğru.",
+    "yeni_metin": "Doğru. Ben de duydum, ben de şüpheliyim, ikisi bir arada.",
+    "konusan": "AMBIENT, Ozan haberi",
+    "not": "Yemin boştu."
+  },
+  {
+    "id": "se-dil-064",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Selam söyle.",
+    "yeni_metin": "Selam söyle. 'İyiyim' de; uzun anlatma, karşı tarafın vapuru var.",
+    "konusan": "AMBIENT, aile",
+    "not": "Selam bir yük."
+  },
+  {
+    "id": "se-dil-065",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Baş üstüne.",
+    "yeni_metin": "Baş üstüne. Söylerim, duyup duymadığı bende değil.",
+    "konusan": "AMBIENT, aile",
+    "not": "Sözün sınırı."
+  },
+  {
+    "id": "se-dil-066",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Çok şükür.",
+    "yeni_metin": "Çok şükür. Şükür bu ay ekmeğe yetti, kiraya değil.",
+    "konusan": "AMBIENT, fiyat",
+    "not": "2017 geçim. Dini ağız duruyor, boş değil."
+  },
+  {
+    "id": "se-dil-067",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Eh, idare ediyoruz.",
+    "yeni_metin": "İdare ediyoruz. İdare etmek ayın yirmisinden sonra başlıyor.",
+    "konusan": "AMBIENT, fiyat",
+    "not": "Takvim."
+  },
+  {
+    "id": "se-dil-068",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Yağmur fena bastırdı; şemsiyesiz çıkılmaz.",
+    "yeni_metin": "Yağmur bardaktan boşanırcasına değil, İstanbul usulü: saçak saçak. Yine de şemsiyesiz ıslanırsın.",
+    "konusan": "SMALL rain",
+    "not": "İkinci yağmur cümlesiyle çifti böl. 'Böyledir' kalksın."
+  },
+  {
+    "id": "se-dil-069",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "İstanbul yağmuru böyledir; bir yağar, bir diner.",
+    "yeni_metin": "Bir yağdı, durdu, bir daha başladı. Çamaşırı toplayan iki kere pişman.",
+    "konusan": "SMALL rain",
+    "not": "Atasözü değil, çamaşır ipi."
+  },
+  {
+    "id": "se-dil-070",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Açım aç; tam bir şeyler yemeye gidiyordum.",
+    "yeni_metin": "Açım. Öğlen tenceresi bitmeden bir kapı bulamazsam akşama kadar idare.",
+    "konusan": "SMALL hungry",
+    "not": "Zeki, Songül ya da Ferhat 'lokantaya yetişemem' diyemez; onlar zaten orada. Tencere her ağızdan söylenir."
+  },
+  {
+    "id": "se-dil-071",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Midem kazınıyor; lafı kısa keseceğim.",
+    "yeni_metin": "Midem lafı bölüyor. Kısa kes, yoksa ayakta yerim.",
+    "konusan": "SMALL hungry",
+    "not": "Utangaç açlık değil."
+  },
+  {
+    "id": "se-dil-072",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Sabah serinliği güzel; gün uzun.",
+    "yeni_metin": "Sabah serin. Öğlene kadar bu serinlik gider, iş de onunla gider.",
+    "konusan": "SMALL sabah",
+    "not": "Güzel/uzun boştu."
+  },
+  {
+    "id": "se-dil-073",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Erken kalkan yol alır derler.",
+    "yeni_metin": "Erken kalkan vapuru yakalar. Yol almak başka memleketin lafı.",
+    "konusan": "SMALL sabah",
+    "not": "Atasözünü mahalleye indir."
+  },
+  {
+    "id": "se-dil-074",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Öğlen oldu bile; zaman su gibi.",
+    "yeni_metin": "Öğlen olmuş. Çorba bittiyse zaman değil, sen geç kaldın.",
+    "konusan": "SMALL öğle",
+    "not": "'Su gibi' kalksın."
+  },
+  {
+    "id": "se-dil-075",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Tam öğle sıcağı; gölge arıyorum.",
+    "yeni_metin": "Öğle sıcağı çarşı taşında duruyor. Gölge çınarda, kuyruk da orada.",
+    "konusan": "SMALL öğle",
+    "not": "Yer: çınar, çay bahçesi."
+  },
+  {
+    "id": "se-dil-076",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Akşamüstü rıhtımın en güzel saati.",
+    "yeni_metin": "Akşamüstü rıhtım. Tezgâh kapanır, koku kalır, oturulur.",
+    "konusan": "SMALL akşamüstü",
+    "not": "Sami 'balıkçı tezgâhı'nı üçüncü kişi diye anmasın."
+  },
+  {
+    "id": "se-dil-077",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Güneş alçaldı mı denizin rengi değişir.",
+    "yeni_metin": "Güneş inince deniz mürekkep olur. Yarını oradan okuyan var; ben sadece bakarım.",
+    "konusan": "SMALL akşamüstü",
+    "not": "Yusuf kendi adını söylemesin. Kayıkçı işi PEOPLE'da onun; burada meslek de yok."
+  },
+  {
+    "id": "se-dil-078",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Akşam oldu, mahalle sakinleşiyor.",
+    "yeni_metin": "Akşam oldu. Sakinleşen mahalle değil, kepenk; insan başka yere taşıyor gürültüyü.",
+    "konusan": "SMALL akşam",
+    "not": "Sessizlik yalanı."
+  },
+  {
+    "id": "se-dil-079",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Işıklar yanınca meydan güzelleşiyor.",
+    "yeni_metin": "Işıklar yanınca heykelin gagasını seçersin. Gündüz herkes altında buluşur, akşam kimse bakmaz.",
+    "konusan": "SMALL akşam",
+    "not": "Karabatak. Güzelleşmek yok."
+  },
+  {
+    "id": "se-dil-080",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Geç oldu; ben de eve gidiyordum.",
+    "yeni_metin": "Geç. Evim beş dakika, bahanem hazır, sen de uzatma.",
+    "konusan": "SMALL gece",
+    "not": "Nazik veda değil."
+  },
+  {
+    "id": "se-dil-081",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Gece sessizliği iyi geliyor.",
+    "yeni_metin": "Gece sesi az. İyi gelmesi ayrı; ben uyuyacağım, felsefe sabahki çaya kalsın.",
+    "konusan": "SMALL gece",
+    "not": "Vaaz kapısı kapalı."
+  },
+  {
+    "id": "se-dil-082",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Oturmuş denize bakıyorum; en iyi iş bu.",
+    "yeni_metin": "Denize bakıyorum. Buna iş diyen, hesabın yanına bir kalem daha ekler.",
+    "konusan": "SMALL sit",
+    "not": "Şükran kendi adını üçüncü kişi söylemesin. Kira ima edilir, adı konmaz."
+  },
+  {
+    "id": "se-dil-083",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Rıhtımda oturmayan Daramcıklı sayılmaz.",
+    "yeni_metin": "Rıhtımda bir kere oturmayan, buranın suyunu bilmez. Sayılmaz demem, bilmez derim.",
+    "konusan": "SMALL sit",
+    "not": "Bu satır SMALL.sit. LORE'daki cümle başka: 'Rıhtımda akşamüstü oturmayan Daramcıklı sayılmaz.' O satır se-dil-111."
+  },
+  {
+    "id": "se-dil-084",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Bu bahçede zaman başka akıyor.",
+    "yeni_metin": "Bu bahçede saat yavaş, hesap hızlı. Çay bitince kalkılır.",
+    "konusan": "SMALL tea",
+    "not": "Mistik zaman yok."
+  },
+  {
+    "id": "se-dil-085",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Çayın yanına iki laf iyi gider, otursana.",
+    "yeni_metin": "Otur. Çay tek içilince dedikodu oluyor, iki ağız olunca muhabbet.",
+    "konusan": "SMALL tea",
+    "not": "Davet bir fark görsün."
+  },
+  {
+    "id": "se-dil-086",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Bahar geldi; insanın içi kıpır kıpır.",
+    "yeni_metin": "Bahar geldi. İç kıpırdamıyor, çamaşır ipe çıkıyor; ondan anlarım.",
+    "konusan": "SEASON spring",
+    "not": "Klişe."
+  },
+  {
+    "id": "se-dil-087",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Sıcaktan bunaldım; rıhtımda esinti olmasa duramam.",
+    "yeni_metin": "Sıcak. Rıhtımda esinti var, gölge yok. İkisini birden arayan karşıya geçer.",
+    "konusan": "SEASON summer",
+    "not": "Yakınma yetmiyor."
+  },
+  {
+    "id": "se-dil-088",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Yazın akşamüstü denize girmeyen pişman olur.",
+    "yeni_metin": "Akşamüstü deniz soğumadan girilir. Girmek başka, pişmanlık nutku başka; ben girerim.",
+    "konusan": "SEASON summer",
+    "not": "Öğüt kalksın. Sikkale/rıhtım, çocuk yok."
+  },
+  {
+    "id": "se-dil-089",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Bu sıcakta çay mı içilir dersin, ama içilir.",
+    "yeni_metin": "Sıcakta da çay içilir. Soğuk su içen terler, çay içen oturur.",
+    "konusan": "SEASON summer",
+    "not": "Rıza kendi adını söylemesin. SEASON.summer, her ağız."
+  },
+  {
+    "id": "se-dil-090",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Kar yağınca mahalle sessizleşiyor, çok güzel.",
+    "yeni_metin": "Kar düşünce martı da şaşırıyor. Balkondan bakan güzel der; küreyenin beli başka der.",
+    "konusan": "SEASON winter",
+    "not": "Mahmut kendi adını söylemesin."
+  },
+  {
+    "id": "se-dil-091",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Lapa lapa yağıyor! Çocukluğum aklıma geldi.",
+    "yeni_metin": "Lapa lapa. Çocukluğum da böyle yağmıştı, o zaman da küreyen başkaydı.",
+    "konusan": "SEASON snow",
+    "not": "Nostalji tek başına zayıf. İş kalsın."
+  },
+  {
+    "id": "se-dil-092",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Mahallede senden hep iyi söz ediliyor.",
+    "yeni_metin": "Adın iyi geçiyor. İyi geçen ad, bir yanlışta daha yüksekten düşer; onu da bil.",
+    "konusan": "REMARK respected",
+    "not": "Madalya cümlesi."
+  },
+  {
+    "id": "se-dil-093",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Sözü dinlenen biri oldun; maşallah.",
+    "yeni_metin": "Sözün geçiyor artık. Geçen sözün borcu olur, maşallahı o yüzden erken demiyorum.",
+    "konusan": "REMARK respected",
+    "not": "İtibar bir yük."
+  },
+  {
+    "id": "se-dil-094",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Senin gibi komşu bulunmaz, herkes öyle diyor.",
+    "yeni_metin": "Komşu olarak adın çıkmış. Herkes demiyor; çay ocağında iki kişi dedi, o da yeter.",
+    "konusan": "REMARK respected",
+    "not": "Koro yalanı."
+  },
+  {
+    "id": "se-dil-095",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Hakkında pek iyi şeyler duymuyorum, ona göre.",
+    "yeni_metin": "Adın kötü dolaşıyor. Kimin ağzından dolaştığını sorma, ben de tam bilmiyorum, ona göre yürü.",
+    "konusan": "REMARK disliked",
+    "not": "Tehdit değil, mesafe."
+  },
+  {
+    "id": "se-dil-096",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Biraz toparlan; mahalle konuşuyor.",
+    "yeni_metin": "Toplan. Mahalle konuşuyor derken ben de konuşmuş oluyorum, farkındayım.",
+    "konusan": "REMARK disliked",
+    "not": "Konuşan payını alsın."
+  },
+  {
+    "id": "se-dil-097",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Herkes senden bahsediyor bu aralar.",
+    "yeni_metin": "Adın bu aralar çok geçiyor. Övgü mü, merak mı, ikisi de yorar.",
+    "konusan": "REMARK famous",
+    "not": "Ün bedeli."
+  },
+  {
+    "id": "se-dil-098",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Adın çay ocağında sık geçer oldu.",
+    "yeni_metin": "Çay ocağında adın, şekerden önce anılıyor. Sevinmeden önce kim anıyor, ona bak.",
+    "konusan": "REMARK famous",
+    "not": "Yer belli: Rıza'nın bahçesi/ocak."
+  },
+  {
+    "id": "se-dil-099",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Eşine selam söyle.",
+    "yeni_metin": "Eşine selam söyle. Selamı ben söylemiş olayım; 'nasıl' diye sorma, o da bana sormasın.",
+    "konusan": "REMARK married",
+    "not": "Sınır."
+  },
+  {
+    "id": "se-dil-100",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Yuvanız şen olsun.",
+    "yeni_metin": "Evin ışığı geç yanıyor artık. Şen olsun demem; yansın, yeter.",
+    "konusan": "REMARK married",
+    "not": "Dilek kartı."
+  },
+  {
+    "id": "se-dil-101",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Evlilik yakıştı sana.",
+    "yeni_metin": "Evlenmişsin. Yakışmak başka; yüzün eskisinden az aceleci, onu gördüm.",
+    "konusan": "REMARK married",
+    "not": "Gözlem."
+  },
+  {
+    "id": "se-dil-102",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Dükkânın hayırlı olsun; bereketli olsun.",
+    "yeni_metin": "Kepenk seninmiş. Hayırlısı. İlk ay bereket değil, kira konuşur.",
+    "konusan": "REMARK biz",
+    "not": "Esnaf alkışı erken."
+  },
+  {
+    "id": "se-dil-103",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Esnaf olmak kolay değil; kolay gelsin.",
+    "yeni_metin": "Esnaf olmuşsun. Kolay gelmez; gelen, veresiyeyi kapatandır.",
+    "konusan": "REMARK biz",
+    "not": "Hatice'nin defteriyle aynı dünya, kopya cümle değil."
+  },
+  {
+    "id": "se-dil-104",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Sicil sicildir; temiz tutmak lazım evladım.",
+    "yeni_metin": "Kâğıda geçmiş. Kâğıt unutmaz, mahalle de unutmaz; ikisi ayrı dosya.",
+    "konusan": "REMARK record",
+    "not": "Nutuk değil, iki hafıza."
+  },
+  {
+    "id": "se-dil-105",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Dışarı çıkmışsın; mahalle seni özledi, inan.",
+    "yeni_metin": "Çıkmışsın. Özleyen oldu, sevinen de. İnan demem, ikisini de göreceksin.",
+    "konusan": "REMARK freed",
+    "not": "Tek koro yok."
+  },
+  {
+    "id": "se-dil-106",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Gündüz ders çalışıyorum, denizcilik okumak istiyorum.",
+    "yeni_metin": "Gündüz kitap, akşam ocak. Köprüde olmak istiyorum; şimdilik demliğin başı bende.",
+    "konusan": "Tuncay",
+    "not": "BIO ikinci cümle özgeçmişti. OWN satırları daha iyi; bu onlara yaklaşsın."
+  },
+  {
+    "id": "se-dil-107",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Yazılımcıyım; ofis karşıda, kalbim burada.",
+    "yeni_metin": "Karşıda ekran, burada vapur. Kalp kelimesini sevmem; akşamları burada oturuyorum, o kadar.",
+    "konusan": "Burak",
+    "not": "BIO afiş gibiydi."
+  },
+  {
+    "id": "se-dil-108",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Geçen kış karşıdan taşındım; buranın havası başka.",
+    "yeni_metin": "Geçen kış karşıdan geldim. Hava başka değil, insan yavaş; ona alışamadım henüz.",
+    "konusan": "Ferhat",
+    "not": "Turistik 'havası başka'."
+  },
+  {
+    "id": "se-dil-109",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Öğleden sonraları Kaptan'ın yanında çalışıyorum.",
+    "yeni_metin": "Öğleden sonra Kaptan'ın buzunun başındayım. Sabah türev, akşam balık pulu; ikisi de elimi keser.",
+    "konusan": "Tolga",
+    "not": "Tolga'nın BIO'su. 'Pul' para sanılmasın diye 'balık pulu'. Kaptan, PEOPLE'da Sami."
+  },
+  {
+    "id": "se-dil-110",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Ev arkadaşlarımla Martı Apartmanı'nda kalıyoruz.",
+    "yeni_metin": "Martı'da ev arkadaşlarımla kalıyoruz. Kira bölünüyor, buzdolabı bölünmüyor.",
+    "konusan": "Elif",
+    "not": "BIO çoğul 'arkadaşlarım', OWN tekil 'ev arkadaşım' der. Sayı uydurulmadı. Bulaşık OWN'da var, buraya konmadı."
+  },
+  {
+    "id": "se-dil-111",
+    "dosya": "src/games/social-engine/world/lines.ts",
+    "eski_metin": "Rıhtımda akşamüstü oturmayan Daramcıklı sayılmaz.",
+    "yeni_metin": "Rıhtımda akşamüstü bir kere oturmayan, buranın akşamını bilmez. Sayılmaz demem.",
+    "konusan": "LORE (mahalle bilgisi, kişi ağzı değil)",
+    "not": "SMALL.sit cümlesinden ayrıdır; 'akşamüstü' bu satırda var. İkisini tek replace ile değiştirme."
+  }
+]

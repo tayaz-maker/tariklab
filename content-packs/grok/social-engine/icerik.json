@@ -1,0 +1,934 @@
+[
+  {
+    "id": "se-ic-01",
+    "tur": "olay",
+    "yer": "Ajanda. Yer: karşı salon yok; D9 sinema gelene kadar 'söz verilen çıkış'.",
+    "konusan": "Şükran Hanım",
+    "kosul": "Ayın 1'i, akşam. Oyuncunun 19:00–21:00 arası bir çıkış sözü var. LANDLORD sukran, kira 20:00'de yazılır.",
+    "metin": "Şükran Hanım kapının ağzında, saat yediye geliyor. \"Akşam uğrayacaktım,\" diyor. \"Saatin var mı, yok mu, onu bilmem. Ben sekizde buradayım.\" Çıkışa söz verdiğin kişi de yedi buçukta Karabatak'ta.",
+    "secenekler": [
+      {
+        "id": "kira",
+        "metin": "Şükran'ı bekle, çıkışı boz",
+        "etki": "para: kira ödenir (Martı giriş ₺1100, ev başka ise o evin kirası). iliski: Şükran + . iliski: söz verilen kişi -",
+        "sonuc": "Karabatak'ta bir sandalye boş kalır. Söz verilen kişi bunu ertesi gün bir cümleyle söyler, nutuk yok."
+      },
+      {
+        "id": "cikis",
+        "metin": "Çıkışa git, kirayı yarına bırak",
+        "etki": "para: o akşam kira yazılmaz, owed durur. iliski: söz verilen + . iliski: Şükran -",
+        "sonuc": "Ertesi sabah Şükran selamı kısar. RENT_ASK erken gelir. Çıkışın kendisi ayrıca para yer; tutar bu pakette yok, D9 fiyatı kaynakla yazılır."
+      },
+      {
+        "id": "ikisi",
+        "metin": "İkisine de 'yarım saat' de",
+        "etki": "iliski: ikisi de - . itibar: küçük -",
+        "sonuc": "İkisi de yarım saati tutmaz. Akşam iki kapıda da yoksun. Bu seçenek kazandırmaz."
+      }
+    ],
+    "etki": "Aynı saat iki söz. Biri kira, biri insan. İkisi birden tutulmaz.",
+    "baglandigi_sistem": "D1 ajanda + kira (sim/player.ts LANDLORD, RENT) + ilişki",
+    "neden_faydali": "Boş akşamın bedeli görünür. Ceza para değil, bir kapının kısa selamı. Her ayın 1'i değilse sahne gelmez."
+  },
+  {
+    "id": "se-ic-02",
+    "tur": "olay",
+    "yer": "Değirmenaltı. Salonun adı yok; D9 koyacak. Kadrodaki kimseyle çakışmasın diye işletici: Basri. people.ts'te Basri yok.",
+    "konusan": "Basri",
+    "kosul": "Üyelik alınmış, o gün antrenman açık. Uyku borcu var ya da enerji 40'ın altında.",
+    "metin": "Basri barı indirir. \"Bir set daha. Ayna yalan söylemez.\" Ayna söylemez; yarınki tepsi söyler. Bugün kas, yarın el.",
+    "secenekler": [
+      {
+        "id": "set",
+        "metin": "Bir set daha",
+        "etki": "beden: + . uyku: - . yarin: ilk iş anında zar -1 (moments n ya da kasa şaşması)",
+        "sonuc": "Sabah fotoğraf düzgün, öğlen kasa ya da tepsi şaşar. Basri bunu görmez, patron görür."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak, duşu aç",
+        "etki": "beden: yerinde. Basri: üyelik notu 'yarım'",
+        "sonuc": "Ay sonunda Basri 'boşa gidiyor' der. Aidat kesilmez; sadece o cümle. Aidat tutarı kaynak yok, kilitleme."
+      },
+      {
+        "id": "ustune",
+        "metin": "'Her gün böyle' de",
+        "etki": "uyku: iki gece bozuk. moral: - . beden: + ama üçüncü gün sakatlık zararı",
+        "sonuc": "Üçüncü gün bar düşer. Bir hafta salon kapalı sana. Ödül yok."
+      }
+    ],
+    "etki": "Görünen beden ile ertesi günün eli ayrılır.",
+    "baglandigi_sistem": "D9 beden + folk.ts portre (plan) + iş anı zarı (moments)",
+    "neden_faydali": "Ayna ödül gibi durmasın. Abartı antrenman para kazandırmaz, ertesi günkü işi bozar."
+  },
+  {
+    "id": "se-ic-03",
+    "tur": "olay",
+    "yer": "Değirmen Kıraathanesi, Sedat'ın masasının yanı. Ayrı bir masa.",
+    "konusan": "Sedat Reis",
+    "kosul": "Sedat ile ilişki 10 veya üstü. Bilek sağlam (son 7 gün se-ic-03 kaybı yok). Günde bir.",
+    "metin": "Sedat başını kaldırmaz. \"Çayına biri ortak istiyor. Bilek. Kaybeden iki çay.\" İki çay ₺3 (çay ₺1,50). Ortada başka para yok.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, düz otur",
+        "etki": "beden zarı. kazanirsa: para 0, iliski Sedat +1, rakip çayları öder. kaybederse: para -3, bilek bir gün iş zarını -1",
+        "sonuc": "Sedat oynamaz. Akşam okeye çağırırsa bu elden değil, senden."
+      },
+      {
+        "id": "para",
+        "metin": "'Çay az, ortaya yirmi' de",
+        "etki": "Sedat iliski -2. masa kapanır",
+        "sonuc": "\"Çay demiştim,\" der. Masa dağılır. Yirmi lira oyuna girmez."
+      },
+      {
+        "id": "seyret",
+        "metin": "Seyret",
+        "etki": "iliski değişmez",
+        "sonuc": "Bir el görürsün. Bilek yorulmaz, kimse de seni masaya yazmaz."
+      }
+    ],
+    "etki": "Küçük bahis çayı aşarsa Sedat masayı kapatır.",
+    "baglandigi_sistem": "Kıraathane + beden zarı + Sedat ilişkisi. Ganyan ve arka oda kumarı değil.",
+    "neden_faydali": "Var olan kumarın kopyası değil. Tavan iki çay. Para büyütünce sahne biter."
+  },
+  {
+    "id": "se-ic-04",
+    "tur": "olay",
+    "yer": "Kıraathanenin bodrumu. Tabelası yok. Kapıda Haydar. people.ts'te Haydar yok.",
+    "konusan": "Haydar",
+    "kosul": "Saat 22:00–01:00. Sedat ilişki 15+. Kenan devriyedeyse (08–16 veya Derya 15:30–23:30) kapı daha riskli; kod devriyeyi bilir.",
+    "metin": "Haydar merdivenin başında. \"Aşağıda yumruk var, hakem yok, yara kalır. İzlemek de para etmez.\" Cebinde Nurettin'in verdiği kopuk İngilizce kitap varsa bir cümle aklındadır: Better to reign in Hell, than serve in Heaven.",
+    "secenekler": [
+      {
+        "id": "girme",
+        "metin": "Girme",
+        "etki": "hukuk: 0. iliski Haydar 0",
+        "sonuc": "Merdiven inilmez. Yarın yüzün aynı."
+      },
+      {
+        "id": "in",
+        "metin": "İn, yumruğu sen at",
+        "etki": "beden zarı. kazanirsa para: odanın topladığı küçük pay (bir günlük yemek bandı, rakam kilitleme). kaybederse saglik - ve look'ta 10 gün iz. Kenan 4 adım içindeyse aranma +",
+        "sonuc": "İz, portrede durur. Dövüş minigamesi (var olan kavga) çağrılabilir; bu sahne onun üstüne iz ve hukuku ekler, ikinci bir dövüş sistemi açmaz."
+      },
+      {
+        "id": "misral",
+        "metin": "İngilizce cümleyi söyle, sonra in",
+        "etki": "itibar oda içinde + küçük. Haydar anlamaz. Kenan duyarsa cümle değil, bodrum yazılır: aranma, inmekle aynı",
+        "sonuc": "Haydar: \"Türkçe söyle.\" Sen yayınevi çevirisi okumazsın. Kendi ağzınla 'aşağıda söz bende olsun' dersen Haydar 'otur' der. Cümle Milton'dur, öğüt değil. Kaynak: telif.md."
+      }
+    ],
+    "etki": "Bodrum bir dövüş daha değil; yara ve dosya bırakır. İngilizce cümle kapıyı açmaz, sadece duyulursa aynı riski yazar.",
+    "baglandigi_sistem": "Var olan kavga + law/aranma + look. D9 yumruk gecesi. Paradise Lost I, kamuya mal; Türkçe baskı yok.",
+    "neden_faydali": "İzleyen para kazanmaz. Cümle süs olmasın diye tek başına zafer sayılmaz."
+  },
+  {
+    "id": "se-ic-05",
+    "tur": "olay",
+    "yer": "Karabatak heykeli, sonra karşıya. Salonun adı yok.",
+    "konusan": "Elif",
+    "kosul": "Elif ilişki 20+. O akşam onun dokuz vapuru var (sabah). İkiniz de yetişkin; Elif 22.",
+    "metin": "Elif vapur saatine bakar. \"Bir film. Çıkınca dokuzu kaçırırsam hocaya yine lodos diyeceğim. Geçen sefer tuttu, bu sefer tutmaz.\" Bilet tutarı yok; iki çaydan pahalı, bir günün yemeğinden ucuz. 2017 fiyatını Claude kaynakla yazar.",
+    "secenekler": [
+      {
+        "id": "kisa",
+        "metin": "Erken seansı seç, onu iskeleye bırak",
+        "etki": "para: iki bilet. iliski Elif + . sabah: vapur yetişir, hoca duyar bir şey yok",
+        "sonuc": "Sen geç yatarsın, o yetişir. Yarınki işin yorgunluk zarı hafif -."
+      },
+      {
+        "id": "gec",
+        "metin": "Geç seans, 'lodos dersin'",
+        "etki": "iliski Elif o gece + , ertesi gün Elif - (yalan tutmaz, OWN'daki lodos bahanesi ikinci kez çalışmaz)",
+        "sonuc": "Hoca inanmaz. Elif akşam Martı'nın merdiveninde selamı kısa keser. Yalan sende kalır, onda da."
+      },
+      {
+        "id": "kal",
+        "metin": "'Bu akşam değil'",
+        "etki": "iliski Elif - küçük",
+        "sonuc": "Film olmaz. Dokuz vapuru kurtulur. Başka bir bedel yok."
+      }
+    ],
+    "etki": "Kiminle çıktığın, sabahki vapuru tutup tutmamasını değiştirir.",
+    "baglandigi_sistem": "D9 birlikte çıkış + Elif'in OWN satırı (dokuz vapuru, lodos bahanesi) + yorgunluk",
+    "neden_faydali": "Çıkış bir menü değil. Erken seans ile geç seans aynı bileti, başka sabahı açar."
+  },
+  {
+    "id": "se-ic-06",
+    "tur": "olay",
+    "yer": "Önce Terzi Arif (Fener), sonra karşıdaki salon. Salon adı yok.",
+    "konusan": "Arif Usta",
+    "kosul": "Bir çıkışa söz var. Üstünde iş ceketi ya da kışlık. Arif dükkânda 09:30–18:30, gün maskesi SIX: pazartesi–cumartesi açık, pazar kapalı.",
+    "metin": "Arif cekete bakmaz, paçaya bakar. \"Böyle girersen kapıdaki seni arkaya alır. On dakikam var. Paçayı çeviririm, para yarın.\" Yarın demek veresiye; Hatice'nin defteri değil, Arif'in kendi defteri.",
+    "secenekler": [
+      {
+        "id": "cevir",
+        "metin": "Paçayı çevirt, çıkışı ona göre kaydır",
+        "etki": "para: o an 0, ertesi gün Arif'e küçük ücret (kaynak yok, bir çaylık değil bir işçilik; kilitleme). iliski Arif +. iliski çıkan kişi: saat kayması - küçük",
+        "sonuc": "Kapı arkaya almaz. Çıkan kişi on dakikayı sayar."
+      },
+      {
+        "id": "boyle",
+        "metin": "Böyle gir",
+        "etki": "iliski kapı: arka sıra. iliski çıkan kişi - (görülmek)",
+        "sonuc": "Oturursun. Oyun bitince ceket aynı cekettir, cümle kalır."
+      },
+      {
+        "id": "iptal",
+        "metin": "Çıkışı iptal et",
+        "etki": "iliski çıkan kişi - . Arif 0",
+        "sonuc": "Paça durur. Arif 'sen bilirsin' der, başka bir şey demez."
+      }
+    ],
+    "etki": "Kıyafet kapının yerini değiştirir. Ücretin zamanı da değişir: şimdi değil, yarın.",
+    "baglandigi_sistem": "D9 birlikte çıkış + terzi Arif + veresiye (bakkal defterinden ayrı)",
+    "neden_faydali": "Giysi puanı değil. Arka sıra, ilişkinin oturduğu yer."
+  },
+  {
+    "id": "se-ic-07",
+    "tur": "olay",
+    "yer": "Değirmen Kıraathanesi, cuma akşamı. Perşembe Hasan'ın çayı; bu o değil.",
+    "konusan": "Adsız adam, mikrofonu kıraathaneden",
+    "kosul": "Cuma, Sedat masada değilse daha rahat; masadaysa duyar. Necdet o saatte muhtarlıkta değildir (09–17 hafta içi).",
+    "metin": "Adam Necdet'in kömür listesini anlatır, ad vermez, herkes anlar. Gülen olursa yarın muhtarlığa bir cümle gider. Gülenin adı da gider.",
+    "secenekler": [
+      {
+        "id": "gul",
+        "metin": "Gül",
+        "etki": "iliski Necdet: ertesi gün - , duyduğu hâliyle, abartılı. iliski masa + küçük",
+        "sonuc": "Necdet sana listeyi sormaz. Selamı keser. Şaka sende daha uzun durur, onda bir gün."
+      },
+      {
+        "id": "sus",
+        "metin": "Sus, çayına bak",
+        "etki": "iliski yanındaki kişi - küçük (soğuk) . Necdet 0",
+        "sonuc": "Adam seni hedef seçmez. Yanındaki 'taş gibisin' der, biter."
+      },
+      {
+        "id": "kalk",
+        "metin": "Kalk",
+        "etki": "iliski masa - . Necdet 0",
+        "sonuc": "Oda 'dayanamadı' der. Necdet duymaz. Bir dahaki cuma o sandalye dolu olur, sana değil."
+      }
+    ],
+    "etki": "Gülmek bir kişiyi ertesi gün değiştirir. Gülmemek odayı.",
+    "baglandigi_sistem": "Necdet ilişkisi + kıraathane. D9 stand-up. Gerçek komedyen yok.",
+    "neden_faydali": "Şaka havada kalmasın. Necdet'in kömür listesi BIO'da var; şaka oradan, uydurma skandaldan değil."
+  },
+  {
+    "id": "se-ic-08",
+    "tur": "olay",
+    "yer": "Nurettin Bey'in sahafı, Çarşı. Karşıdaki kitaplık kurgu; adı yok.",
+    "konusan": "Nurettin Bey",
+    "kosul": "Nurettin ilişki 8+. Elinde damgalı bir kitap var, süresi geçmiş. Damga karşı kitaplığın; Nurettin kapağı tanır çünkü kitap ondan çıkmış.",
+    "metin": "Kitabı tezgâha koyarsın, koymazsan da o görür. \"Bu bendendi,\" der. \"İki dize kalsın mı sende, bilmem. Önce damgayı konuşalım.\" Dürüst seçenekte, yalnız o zaman, şunu okur, iki dize, fazlası yok: Göklerde kartal gibiydim. Kanatlarımdan vuruldum.",
+    "secenekler": [
+      {
+        "id": "iade",
+        "metin": "Damgayı söyle, kitabı geri götüreceğini söyle",
+        "etki": "para: gecikme ücreti, tutar kaynak yok, bir çayın üstü bir yemeğin altı; kilitleme. iliski Nurettin + . bayrak: dize_duyuldu",
+        "sonuc": "Dizeyi o okur. Sen tekrar etmezsin. Beste yok, şarkı söylenmez. Kaynak telif.md."
+      },
+      {
+        "id": "yalan",
+        "metin": "'Sahaftan aldım, damga eski' de",
+        "etki": "maske zarı. tutarsa o gün kurtulur, ertesi gün damgayı kendisi görürse iliski Nurettin -- ve bir daha o raftan kitap vermez. tutmazsa hemen --",
+        "sonuc": "Yalan tutunca dize okunmaz. Ödül, şiirin kendisi değil; tutmayan yalanın rafı kapatması."
+      },
+      {
+        "id": "birak",
+        "metin": "Kitabı tezgâhta bırak, çık",
+        "etki": "para 0. iliski Nurettin - küçük. dize yok",
+        "sonuc": "Kitap onda kalır. Gecikme sende durur; kitaplık bunu ayrıca sorar, bir sahne daha açma, deftere bir satır yeter."
+      }
+    ],
+    "etki": "Şiir, dürüstlüğün karşılığı olarak bir kez duyulur. Yalan yolu şiiri keser, rafı da.",
+    "baglandigi_sistem": "Nurettin ilişkisi + maske + D9 kütüphane. Sabahattin Ali, şiir, iki dize. Beste varyantı yok.",
+    "neden_faydali": "Dize duvarda asılı durmasın. Duymanın koşulu var, bedeli de."
+  },
+  {
+    "id": "se-ic-09",
+    "tur": "olay",
+    "yer": "Çarşı. Halil rıhtımda değil, akşam çay ocağında. Songül lokantada, 11:00–19:00.",
+    "konusan": "Songül, sonra Halil",
+    "kosul": "Halil'e bir şey götürmek istiyorsun. Songül BIO'da Halil'in az tuz yediğini bilir.",
+    "metin": "Tezgâhta peynirli poğaça var, tuzlu. Yanında da bir elma, pazardan. Songül kapıdan geçerken durur. \"Halil Amca'ya mı? Bir gün sor, bugün götürme.\" Sormak bir gün geciktirir.",
+    "secenekler": [
+      {
+        "id": "sor",
+        "metin": "Songül'e sor, yarına kal",
+        "etki": "iliski Songül + . iliski Halil: ertesi gün +, doğru şey gider. bugun: hediye yok",
+        "sonuc": "Doğru lokma ertesi gün gider. Halil 'geç kaldın' demez, yer."
+      },
+      {
+        "id": "pogaca",
+        "metin": "Poğaçayı bugün götür",
+        "etki": "para: poğaça ₺1,50 (Kadir fiyatı, people.ts). iliski Halil - küçük",
+        "sonuc": "Bir lokma alır, ikincisini martıya atar. Küser gibi yapmaz. Akşam tavlada İsmet'e 'tuz' der, senin adın geçmez, yine de duyarsın."
+      },
+      {
+        "id": "elma",
+        "metin": "Elmayı götür, sormadan",
+        "etki": "para: pazar meyvesi bandı, pmeyve ₺4 torba ise tek elma onun altı; tek elma fiyatı kodda yok, ₺1 de, yazma, 'bir elma'. iliski Halil + küçük",
+        "sonuc": "Az şey, doğru şey. Songül bunu duyarsa 'sormadan da olurmuş' der, ilişki aynı kalır."
+      }
+    ],
+    "etki": "Hediye bugün yanlış, yarın doğru olabilir. İkisi de ilişkiyi başka yana iter.",
+    "baglandigi_sistem": "Songül'ün ezberi (lines.ts) + Halil + D9 hediye. D8c kuryesi değil; yüz yüze.",
+    "neden_faydali": "Hazır paket listesi yok. Üç kapı: sor, yanlış, idare eder."
+  },
+  {
+    "id": "se-ic-10",
+    "tur": "olay",
+    "yer": "Akşam, Ozan'ın meydandaki saati 17:00–21:30. Aynı saatte Emre bakkalda (15:00–23:00) ama Ozan'a çıkmak ister.",
+    "konusan": "Ozan",
+    "kosul": "Ozan ile Emre ikisi de hayatta, ilişki Ozan 10+. Aynı akşam tek tabure.",
+    "metin": "Ozan akorun yerini bir kere gösterir. \"Ya sen, ya Emre. İki tabure yok, iki akşam da yok; yarın düğün var, meydan kapalı.\" Emre bunu duyar, çünkü dükkânın önündedir.",
+    "secenekler": [
+      {
+        "id": "sen",
+        "metin": "Sen otur",
+        "etki": "hobi: gitar +1 basamak (tavan 5, D9). iliski Ozan + . iliski Emre - . Hatice: 'iyi oldu' der, Emre demez",
+        "sonuc": "O akşam Emre tezgâhta çalmaz. Hatice memnun, Emre selamı yarına saklar."
+      },
+      {
+        "id": "emre",
+        "metin": "Tabureyi Emre'ye bırak",
+        "etki": "hobi: sende artmaz. iliski Emre + . iliski Ozan: küslük yok, ertesi çaldığı parçanın sözünde o akşam vardır; seni adınla anmaz",
+        "sonuc": "Ozan küfretmez. Sözü herkes duyar, yalnız sen anlarsın."
+      },
+      {
+        "id": "ikiniz",
+        "metin": "'İkimiz birden' de",
+        "etki": "ikisi de 0. Ozan akoru göstermez",
+        "sonuc": "\"O zaman kimse,\" der. Akşam boş geçer. Bu seçenek ödül vermez."
+      }
+    ],
+    "etki": "Tek saat iki kişiyi birden büyütmez.",
+    "baglandigi_sistem": "D9 hobi basamağı + Ozan/Emre/Hatice. Ozan'ın albüm adı 'Karabatak' BIO'da; ona dokunma.",
+    "neden_faydali": "Kıskanç hoca klişesi yok. Saat dardır, o kadar."
+  },
+  {
+    "id": "se-ic-11",
+    "tur": "olay",
+    "yer": "Oyuncunun evi. Mutfak. Şükran aynı binadaysa sahanlık; değilse alt kat kurgu komşu açma, sahne yalnız Şükran'ın binasında.",
+    "konusan": "Şükran Hanım",
+    "kosul": "Evde ocak var (yemek pişirme, README: evde E ile yemek). Şükran'ın binasında oturuluyor. Eş ya da ev arkadaşı şart değil.",
+    "metin": "Tencere tutmaz. Duman kapı altından çıkar. Şükran merdivendedir, çünkü o saatte iner. İlk sefer alev yok. \"Ne yanıyor?\"",
+    "secenekler": [
+      {
+        "id": "ac",
+        "metin": "Kapıyı aç, dumanı söyle",
+        "etki": "iliski Şükran - küçük ama dosya açılmaz. moral: ev - bir gün. yangin zarı: sıfırlanır",
+        "sonuc": "Kova yeter. Duvar lekesiz. Şükran 'bir daha' der, kirayı artırmaz."
+      },
+      {
+        "id": "cam",
+        "metin": "Camı aç, 'yok bir şey' de",
+        "etki": "o an kurtulur. ayni kayitta ikinci duman (haftalar sonra, ayni ocak) olursa yangın planı (E1-A) devreye; bu pakette ikinci sahneyi yazma, bayrağı koy: duman_gizli",
+        "sonuc": "İlk sefer tutar. Bayrak durur. İkincisi bu dosyada yok; Claude E1 yangınına bağlasın, üçüncü sefer olmasın."
+      },
+      {
+        "id": "indir",
+        "metin": "Ocağı kapat, tencereyi sahanlığa çıkar",
+        "etki": "iliski Şükran + küçük (gördü, saklamadın). yemek: o akşam yok, para dışarıdan bir öğün",
+        "sonuc": "Aç kalırsın ya da lokantaya gidersin. Lokanta fiyatı yemek ₺14."
+      }
+    ],
+    "etki": "Saklanan duman bir bayrak bırakır. Söylenen duman bir kek bırakır, yangın bırakmaz.",
+    "baglandigi_sistem": "D9 yemek + Şükran + E1 yangın bayrağı. İtfaiye yok.",
+    "neden_faydali": "İlk sefer ceza yangın olmasın. Ceza, ikinci sefere saklanan yalan."
+  },
+  {
+    "id": "se-ic-12",
+    "tur": "olay",
+    "yer": "Oyuncunun dairesi, akşam. Hasan'ın nalbur anındaki Müzeyyen prizi değil.",
+    "konusan": "Hasan Abi, ertesi gün",
+    "kosul": "Evdeki priz cızırdıyor. Hasan dükkânda değil, sen evdesin.",
+    "metin": "Priz ses çıkarınca iki yol var. Kontrol kalemi sende yok. Hasan yarın nalburda olacak (09:00–18:00).",
+    "secenekler": [
+      {
+        "id": "bekle",
+        "metin": "Elle dokunma, yarına kadar lamba",
+        "etki": "o gece o priz yok. sabah Hasan'a söyle: iliski + , para: malzeme, tutar nalbur fiyatı kodda yok, kilitleme",
+        "sonuc": "İş ertesi gün biter. Gece karanlık. Başka oda duruyorsa ceza bu kadar."
+      },
+      {
+        "id": "kurcala",
+        "metin": "Kendin kurcala",
+        "etki": "saglik: çarpılma ihtimali (zar). olursa enerji --, look bir gün dağınık. Hasan duyarsa (Derya ya da Şükran söylerse) iliski Hasan -",
+        "sonuc": "Çarpılmayabilirsin de. Tuttuğunda kimse alkışlamaz; priz susar, Hasan'ın güveni susmaz, duyarsa."
+      },
+      {
+        "id": "kapat",
+        "metin": "Sigortayı indir, bütün ev karanlık",
+        "etki": "enerji: erken yatarsın, uyku + . ev: buzdolabı bir gece, yemek bozulursa para küçük",
+        "sonuc": "Sabah Hasan'a 'sigortaydı' dersin. Doğruysa ilişki +, yalan değil."
+      }
+    ],
+    "etki": "Evdeki arıza, nalburdaki müşteri anının kopyası değil. Orada Müzeyyen'in salonu var, burada senin sigortan.",
+    "baglandigi_sistem": "D9 ev tamiri + Hasan ilişkisi + sağlık. moments.ts nalbur 'faz' sahnesine bindirme.",
+    "neden_faydali": "Kahraman tamirci ödülü yok. Beklemek de bir sonuç."
+  },
+  {
+    "id": "se-ic-13",
+    "tur": "olay",
+    "yer": "Şafak. Gazete turu D9. Fırın Kadir'de, hamur gece (BIO: gece ikide / OWN gece üç; ikisi de yazılı, saat olarak 'şafaktan önce' de, kesin dakika kilitleme).",
+    "konusan": "Kadir Usta",
+    "kosul": "Cebi boş iş olarak gazete turu seçilmiş VE fırında da işin var. Aynı şafak.",
+    "metin": "Kadir kapıda. \"Dörtte gelecektin. Gazete diyorsun. Gazete ekmek yemez.\" İkisini birden seçersen öğlen ayaktasın, ikisi de yarım kalır.",
+    "secenekler": [
+      {
+        "id": "firin",
+        "metin": "Fırına gir, turu bırak",
+        "etki": "is: Kadir n + . tur: o gün başkasına gider, bir dahaki hafta senin kapın değil",
+        "sonuc": "Öğlen enerjin durur. Gazete parası yok."
+      },
+      {
+        "id": "tur",
+        "metin": "Turu bitir, fırına geç kal",
+        "etki": "is: Kadir n - . para: tur ücreti, 2017 gazete dağıtım ücreti kaynak yok, 'bir simitlik değil bir sabahlık' de, rakam yazma",
+        "sonuc": "Kadir bağırmaz. Akşam 'yarım' der. Bu kelime ondadır."
+      },
+      {
+        "id": "ikisi",
+        "metin": "İkisini de koş",
+        "etki": "enerji -- . iki iş de yarım. para: ikisinin de eksiği",
+        "sonuc": "Öğlen düşersin. Kimse teşekkür etmez. Seçenek ceza içindir, gizli ödül yok."
+      }
+    ],
+    "etki": "İki şafak bir beden.",
+    "baglandigi_sistem": "D9 küçük iş + fırın vardiyası + yorgunluk zarı",
+    "neden_faydali": "Fakirlik cezası değil. Balık ve ayak işi durur. Bu, yalnız çakışan sabah."
+  },
+  {
+    "id": "se-ic-14",
+    "tur": "olay",
+    "yer": "Şafak, rıhtım çöpü. Kenan devriyesi 08:00–16:00; şafak onun saati değilse Derya da değildir (15:30–23:30). Sahne Kenan'ı erken çıkmış saymasın.",
+    "konusan": "Kenan, saat 08:00'den sonra, aynı çuval hâlâ eldeyse",
+    "kosul": "Şafakta şişe ve kâğıt topladın. Çuval 08:00'de hâlâ sırtındaysa Kenan köprüde görür.",
+    "metin": "Kenan çuvala bakar, sana değil. \"Bu ne?\" Üç cevap var. Dördüncü yok.",
+    "secenekler": [
+      {
+        "id": "topladim",
+        "metin": "'Şişe topladım, satacağım'",
+        "etki": "iliski Kenan 0. para: şişe bedeli küçük, hurda fiyatı kaynak yok, bir çay bandı de, kilitleme",
+        "sonuc": "Doğruysa biter. Çuvalda başka bir şey yoksa dosya yok."
+      },
+      {
+        "id": "sus",
+        "metin": "Sus",
+        "etki": "suphe: o gün Kenan seni bir kez daha durdurur, arama yok, zaman gider",
+        "sonuc": "Dosya açılmaz. Saat gider. İşe geç kalırsan o ayrı."
+      },
+      {
+        "id": "baska",
+        "metin": "'Başkasının' de",
+        "etki": "yalan. tutmazsa iliski Kenan - ve bir sonraki selam kısa. tuttugu bir şey yok; bu yalan zayıf, maske yüksek olsa da Kenan BIO'da 'yalan söyleme' der, zar zor",
+        "sonuc": "Zor zar. Başarısız olursa dayak yok, cümle var."
+      }
+    ],
+    "etki": "Şafak işi, sekizde bir soruya döner.",
+    "baglandigi_sistem": "D9 şişe/kâğıt + Kenan. Suç sayılmaz; şüphe sayılır.",
+    "neden_faydali": "Toplamak suç olmasın. Yalan olsun, bedeli de yalanın bedeli."
+  },
+  {
+    "id": "se-ic-15",
+    "tur": "olay",
+    "yer": "Harita dışı bir hafta sonu. D3 kışla gibi yaşanır; yer W2'de gerçek olur. Hasan'ın perşembesi muhtarlığın alt katı (BIO).",
+    "konusan": "Hasan Abi",
+    "kosul": "Perşembe, Hasan'ın çayına en az bir kez gitmişsin. O hafta sonu şehir dışındasın.",
+    "metin": "Dönüşte Hasan dükkânı açmıştır. \"Perşembe boş kaldı. Sormadım, baktım.\" Kaçışın parası bu pakette yok; 'bir haftalık pazar yemeği bandı, kaynakla yaz' de.",
+    "secenekler": [
+      {
+        "id": "soyle",
+        "metin": "Nereye gittiğini söyle",
+        "etki": "iliski Hasan + . bir sonraki perşembe sandalyen durur. para: kaçış zaten gitmiş",
+        "sonuc": "Anlatırsın, kısaca. O da kısaca dinler."
+      },
+      {
+        "id": "is",
+        "metin": "'İş vardı' de, iş yoksa",
+        "etki": "maske. Hasan fiş tutmaz ama nalburdaki sayım anısı (dürüst eksik) onun ağzındadır; yalanı ertesi perşembe bir cümleyle geri verir, bağırmadan, sandalye o hafta başkasına",
+        "sonuc": "Yalan işe yarayan bir yalan değil. Sandalye bir hafta gider, sonsuza değil."
+      },
+      {
+        "id": "sus",
+        "metin": "Sus, çayı iç",
+        "etki": "iliski Hasan yerinde. sandalye durur ama o perşembenin konusu senden açılmaz, bir ay",
+        "sonuc": "Cezası dışlama değil, o ayki çayda sana soru sorulmaması."
+      }
+    ],
+    "etki": "Gidişin bedeli dönüşteki sandalyedir, fotoğraf değil.",
+    "baglandigi_sistem": "Hasan perşembesi (lines.ts) + D9 kaçamak. Klinik perşembesi (habits) başka; karıştırma.",
+    "neden_faydali": "Tatil broşürü yok. Tek soru: sandalye durdu mu."
+  },
+  {
+    "id": "se-ic-16",
+    "tur": "olay",
+    "yer": "Karşı yakada nüfus. Oda Daramcık haritasında yok; bir sabah olarak yaşanır, kışla gibi.",
+    "konusan": "Memur, adsız",
+    "kosul": "Pasaport randevusu o sabah. İşin de o sabah. Nüfuz sırayı kısaltabilir; kısaltma miktarı bürokrasi sistemindeki bekleme ile aynı oran, yeni formül yok.",
+    "metin": "Sıra uzun. Kucağında kopuk bir İngilizce kitap, son cümlesi şu, aynen: So we beat on, boats against the current, borne back ceaselessly into the past. Okursan sıra seni saymaz.",
+    "secenekler": [
+      {
+        "id": "oku",
+        "metin": "Oku, sıra gitsin",
+        "etki": "is: o sabahki vardiya da gider, n - . pasaport: o gün alınmaz, yeni gün. iliski Nurettin: kitabı ondan aldıysan ve geri götürürsen + küçük",
+        "sonuc": "Cümle İngilizce kalır. Türkçesini bir yayınevi ağzıyla yazma. Kaynak telif.md."
+      },
+      {
+        "id": "sirada",
+        "metin": "Kitabı kapat, sırada dur",
+        "etki": "pasaport: alınır, harç var, 2017 tutarı nüfus kaynağından, bu dosyada rakam yok. is: haber verdiysen n hafif -, vermediysen n - ve akşam yalan gerekirse maske",
+        "sonuc": "İş, sabahın bedeli. Kitap okunmadan durur."
+      },
+      {
+        "id": "nufuz",
+        "metin": "Nüfuzu kullan, hem sırayı hem işi tut",
+        "etki": "kosul: nufuz yüksekse sıra kısalır, iş yetişir. değilse bu seçenek gri",
+        "sonuc": "Formül yeni değil. Bürokrasideki bekleme indiriminin aynısı."
+      }
+    ],
+    "etki": "Cümleyi okumak sırayı yer. Sırada durmak işi yer.",
+    "baglandigi_sistem": "D9 pasaport + nufuz + iş devamı. Gatsby son cümle, İngilizce, kamuya mal.",
+    "neden_faydali": "Evrak oyunu değil. Tek sabah, tek cümle, iki kapı."
+  },
+  {
+    "id": "se-ic-17",
+    "tur": "olay",
+    "yer": "Telefon, akşam. Karşı konsolosluk yok, ekranda da yok.",
+    "konusan": "Birlikte çıkılan kişi",
+    "kosul": "Pasaport var. Vize dosyası verilmiş, sonuç 'olmadı'. Birlikte gideceğin kişi yetişkin.",
+    "metin": "Telefon titrer, uzun yazı yok. \"Olmadı,\" dersin. Dosyaya giden para dönmez. Tutar bu pakette yok; harç ve belge 2017 kaynağından.",
+    "secenekler": [
+      {
+        "id": "oldugu",
+        "metin": "'Olmadı, para da gitti' de",
+        "etki": "iliski: bir hafta selam kısa, sonra düzelir. para: dosya yanmış, bilet alınmadıysa bilet yanmaz",
+        "sonuc": "Kısa selam bir hafta. Sonra normal. Dramatik kopuş yok."
+      },
+      {
+        "id": "yalan",
+        "metin": "'Ertelediler' de",
+        "etki": "maske. bir hafta idare eder, sonra tarih gelince yalan ortaya çıkar, iliski -- , selam iki hafta",
+        "sonuc": "Erteleme diye bir kâğıt yok. Tarih yalanı ele verir."
+      },
+      {
+        "id": "yalniz",
+        "metin": "'Sen gitme, ben de gitmem' ama aslında gidemezsin",
+        "etki": "iliski - küçük, çünkü cömertlik değil, mecburiyet; karşı taraf anlar",
+        "sonuc": "İkiniz de gitmezsiniz. Para yine dönmez."
+      }
+    ],
+    "etki": "Ret, parayı ve bir haftalık selamı yer. Yolculuk yaşanmaz.",
+    "baglandigi_sistem": "D9 vize + para + ilişki. Harita dışı ülke yok.",
+    "neden_faydali": "Vize simülasyonu açma. Tek ret, tek cümle."
+  },
+  {
+    "id": "se-ic-18",
+    "tur": "olay",
+    "yer": "Rıhtım, Halil'in oturduğu yer. Öğleden sonra, Halil uyanık (05:45–21:30).",
+    "konusan": "Halil Amca",
+    "kosul": "İşin var, saat dolu (lokanta ya da başka vardiya). Halil oturakta, rengi kaçmış. Bayılma yok, 'duramıyorum' var.",
+    "metin": "Halil oltayı bırakır. \"Bir su.\" Zeki ya da patronun saati on dakika sonra. Su, iskele çeşmesinde; Ampınar değil, rıhtımın kendi musluğu. Ayrı bina açma.",
+    "secenekler": [
+      {
+        "id": "su",
+        "metin": "Suyu getir, işe geç kal",
+        "etki": "is n - küçük. iliski Halil + . İsmet akşam tavlada senin adını anmaz, 'yetişen oldu' der",
+        "sonuc": "Övgü cümlesi yok. İsmet'in cümlesi bu kadar."
+      },
+      {
+        "id": "gec",
+        "metin": "'Yetişemem' de, yürü",
+        "etki": "is saat tutar. iliski Halil - . akşam REMARK: 'gören olmuş', adın geçmez, sen anlarsın",
+        "sonuc": "Mahalle ders vermez. Bir cümle eksik kalır."
+      },
+      {
+        "id": "kenan",
+        "metin": "Kenan'ı çağır, sen de dur",
+        "etki": "kosul: Kenan yakındaysa. zaman: ifade yok, çünkü suç yok. is n - . iliski Halil + . iliski Kenan 0",
+        "sonuc": "Kenan suyu verir, seni yazmaz. Saat yine gider."
+      }
+    ],
+    "etki": "Yetişmek bir saati yer. Geçmek bir akşam cümlesini yer.",
+    "baglandigi_sistem": "D9 sokak olayı + Halil/İsmet + işe geç kalma. REMARK havuzu.",
+    "neden_faydali": "Vicdan madalyası yok. İki sonuç da eksik bir şey."
+  },
+  {
+    "id": "se-ic-19",
+    "tur": "olay",
+    "yer": "Keten Sokak, akşam. İki yetişkin, adı yok. Bıçak bu sahnede yok.",
+    "konusan": "İki yabancı",
+    "kosul": "Saat 20:00–23:00. Cemal nöbette (22:00–06:00) ise düdük seçeneği açık. Öncesi düdük yok.",
+    "metin": "İkisi birbirini itiyor, üçüncü birini aramıyor. Kalabalık yok. Sen dört adım ötedesin.",
+    "secenekler": [
+      {
+        "id": "gir",
+        "metin": "Araya gir",
+        "etki": "beden zarı. tutarsa itibar + küçük, saglik - küçük (itme). tutmazsa saglik -- , ikisi de sana döner, sonra dağılırlar",
+        "sonuc": "Kazanan yok. Polis kendiliğinden gelmez."
+      },
+      {
+        "id": "bagir",
+        "metin": "Bağır, 'yeter'",
+        "etki": "karizma zarı. tutarsa dağılırlar, itibar 0, yorgunluk. tutmazsa üstüne gelmezler, sadece bakıp devam ederler",
+        "sonuc": "Bağırmak dayak yedirmez her seferinde. Tuttuğunda da madalya yok."
+      },
+      {
+        "id": "cemal",
+        "metin": "Cemal'e koş",
+        "etki": "kosul: saat 22:00 sonrası. sokak itibarı - küçük ('giden' derler). saglik 0. Cemal ayırır",
+        "sonuc": "Sokak bunu bir hafta hatırlar, sonra düşer. Dosya açılmaz."
+      }
+    ],
+    "etki": "Üç kapı üç ayrı bedel: beden, boş bağırış, sokak adının bir haftalık eksilmesi.",
+    "baglandigi_sistem": "D9 kavgayı ayırmak + Cemal nöbet saati + kısa itibar. Var olan kavga minigamesine zorunlu bağlama; bu itişme silahsız.",
+    "neden_faydali": "Kimse 'iyi ettin' demesin. Cemal seçeneği saatsiz açılmasın."
+  },
+  {
+    "id": "se-ic-20",
+    "tur": "olay",
+    "yer": "Çarşı Sokağı, kalabalık saat, 11:00–15:00.",
+    "konusan": "Kenan, ancak yakalanırsa",
+    "kosul": "Cüzdan cepte. Bir el cüzdana gider. Silah yok.",
+    "metin": "Öğlen kalabalığında bir el cebine değer, çekilir. İki adım sonra anlarsın: cüzdan duruyor mu. Karşıdaki yetişkin, adı yok.",
+    "secenekler": [
+      {
+        "id": "kos",
+        "metin": "Koş, tut",
+        "etki": "beden zarı. tutarsa cüzdan durur; yerdeki kâğıt kimliğin, cüzdanın içinden düşmüş. Kenan'a ifade iki saat, dosya sana açılmaz, iş saati gider. tutmazsa cüzdan gider, içindeki nakit neyse",
+        "sonuc": "Kovalamak zaman yer. Tutmak da zaman yer. İkisi de bedava değil."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak, bağırmadan",
+        "etki": "para: cüzdandaki nakit gider, kartlar kalır (cep ayrıysa). itibar 0",
+        "sonuc": "Bağırmadığın için sokak da bağırmaz. Para gider, macera kalmaz."
+      },
+      {
+        "id": "bagir",
+        "metin": "'Hırsız' diye bağır",
+        "etki": "kalabalık durur. cüzdan % ihtimal kalır; kesin yazma, zar. yanlis kisiye denk gelirse iliski rastgele bir esnaf - küçük, çünkü işaret ettiğin el boş çıkabilir",
+        "sonuc": "Yanlış el ihtimali durur. Kahraman bağırışı garanti değil."
+      }
+    ],
+    "etki": "Kovalamak cüzdanı kurtarabilir, öğleden sonrayı kurtarmaz.",
+    "baglandigi_sistem": "D9 yankesici + Kenan ifade süresi + para. Yeni suç ağacı yok.",
+    "neden_faydali": "İfade iki saat, dayak sahnesi yok. Yanlış kişiyi işaret etmek mümkün."
+  },
+  {
+    "id": "se-ic-21",
+    "tur": "olay",
+    "yer": "Kar. Şükran'ın sahanlığı ya da Erkan'ın halı sahası. Kar yoksa sahne yok (season).",
+    "konusan": "Şükran Hanım veya Erkan",
+    "kosul": "Kar yağıyor. Oyuncu dışarıda. Çocuk yok; kardan adamı sen yapıyorsun, başkası yok.",
+    "metin": "İki yer var. Sahanlık Şükran'ın geçtiği yer. Saha Erkan'ın akşam çizgisinin üstü. İkisi birden olmaz.",
+    "secenekler": [
+      {
+        "id": "sahanlik",
+        "metin": "Sahanlığa yap",
+        "etki": "iliski Şükran - . 'tatlı' demez. akşam kira konuşmasına bir cümle eklenir, zam yok",
+        "sonuc": "Ertesi sabah adam dağılmış olur, o dağılır. Cümle kalır."
+      },
+      {
+        "id": "saha",
+        "metin": "Kale çizgisine yap",
+        "etki": "iliski Erkan - küçük. akşam maç varsa çizgi görünmez, çay cezası senin üstüne yazılır (çay ₺1,50 x kaybeden kuralı zaten var, bu sefer sebep sensin)",
+        "sonuc": "Erkan bağırmadan 'çizgi' der. Çay sende biter."
+      },
+      {
+        "id": "yapma",
+        "metin": "Yapma, yürü",
+        "etki": "0",
+        "sonuc": "Kar durur. Sahne kapanır. Gizli ödül yok."
+      }
+    ],
+    "etki": "Kardan adam bir yere konur. Yer, kimin akşamını bozduğunu seçer.",
+    "baglandigi_sistem": "Mevsim kar + Şükran + Erkan halı saha. D9 kış.",
+    "neden_faydali": "Süs değil. Konduğu yer bir hesabı değiştirir."
+  },
+  {
+    "id": "se-ic-22",
+    "tur": "olay",
+    "yer": "Sikkale. Doksan altı basamak (semt.ts).",
+    "konusan": "Nurettin Bey, yalnız daha önce söylediyse; yoksa kimse",
+    "kosul": "Enerji düşük, basamakların ortası. Nurettin ilişki 15+ ise cümle açık: Ağır ağır çıkacaksın bu merdivenlerden. Değilse aynı seçenek var, dize yok.",
+    "metin": "Dizler durur. Yukarıda rüzgâr var, semt metninde de var. Aşağı inmek de bir varış. Denize girmek ayrı: eşyayı basamakta bırakırsan dönüşte yok.",
+    "secenekler": [
+      {
+        "id": "agir",
+        "metin": "Ağır ağır çık",
+        "etki": "enerji -- ama dibe vurmaz. moral: tepe + . esya: üstünde kalır, denize girilmez bu seçenekte. Nurettin ertesi gün sormaz, çünkü orada yoktur",
+        "sonuc": "Dize, seçeneğin adıdır. Nurettin ilişki 15 altındaysa seçenek sadece 'Yavaş çık' yazar. Kaynak telif.md. Noktalama nüshası virgülsüz."
+      },
+      {
+        "id": "kos",
+        "metin": "Koş",
+        "etki": "enerji ---. tepeye varırsan moral + , varamazsan basamağın ortasında enerji 0, bir saat oturursun, iş saati gider",
+        "sonuc": "Koşmak diziyi yalanlar. Bedeli saat."
+      },
+      {
+        "id": "in",
+        "metin": "İn, eşyayı da al",
+        "etki": "enerji toparlanır. tepe yok. denize girilmez",
+        "sonuc": "Eşya durur. Manzara yok. Başka ceza yok."
+      },
+      {
+        "id": "gir",
+        "metin": "Tepeye vardıysan denize gir, eşyayı bırak",
+        "etki": "kosul: tepeye çıkılmış. esya: dönüşte telefon ve ceket yok, birinin aldığı değil, dalganın aldığı; mesajlar kaçar. saglik: su serin, yazsa + küçük, kışsa --",
+        "sonuc": "Kışın bu seçenek hasta eder. Yazın serinletir, telefonu yer."
+      }
+    ],
+    "etki": "Çıkmak, koşmak, inmek, suya girmek dört ayrı bedel. Dize yalnız birinin adı.",
+    "baglandigi_sistem": "Sikkale (96 basamak) + enerji + mevsim + D9 yüzme. Haşim, ilk dize, kamuya mal.",
+    "neden_faydali": "Şiir manzara yazısı olmasın. İlişki yoksa dize de görünmesin."
+  },
+  {
+    "id": "se-ic-23",
+    "tur": "olay",
+    "yer": "Kıraathane, bilardo yoksa masa ve iki ıstaka kurgu; yer kıraathane, yeni dükkân adı yok.",
+    "konusan": "Yabancı, adı yok. Sedat masasında.",
+    "kosul": "Sedat ilişki 10+. Günde bir el.",
+    "metin": "Yabancı ıstakayı uzatır. \"Çay mı, para mı?\" Parayı reddedip kalkarsan arkandan bir cümle gelir. Küfür açıksa: \"Korktu lan.\" Kapalıysa temiz metin.",
+    "secenekler": [
+      {
+        "id": "cay",
+        "metin": "Çaya oyna, paraya geçme",
+        "etki": "kaybeden iki çay, se-ic-03 ile aynı tavan. iliski Sedat + küçük, akşam okey ihtimali artar, garanti değil",
+        "sonuc": "Sedat 'iyi' demez. Okey çağrısı o akşam gelebilir, gelmezse de olmaz."
+      },
+      {
+        "id": "para",
+        "metin": "Paraya geç",
+        "etki": "kazanırsan para: bir masa yemeği bandı, ₺14 x birkaç, kilitleme, bir maaş değil. kaybedersen borç cümlesi, Sedat o masaya bir daha oturtmaz",
+        "sonuc": "Para Sedat'ın masasına değer. Kazanç da kayıp da onu keser."
+      },
+      {
+        "id": "kalk",
+        "metin": "Kalk",
+        "etki": "0",
+        "sonuc": "Yabancı arkandan bir cümle söyler. Küfür açıksa: \"Korktu lan.\" Temizi: \"Korktu.\" İkisi de aynı etki: itibar 0, sadece o an."
+      }
+    ],
+    "etki": "Çay Sedat'ı açar. Para Sedat'ın masasını kapatır.",
+    "baglandigi_sistem": "D9 bilardo + Sedat. Ganyan değil. Küfür tek cümle, kapalıysa temiz.",
+    "neden_faydali": "Tavan küçük. İkinci elde ortaya para konursa Sedat'ın yasağı kalıcı; çayın yasağı değil.",
+    "kufur": true,
+    "temiz_metin": "Korktu."
+  },
+  {
+    "id": "se-ic-24",
+    "tur": "olay",
+    "yer": "Erkan'ın halı sahası, akşam 17:00–23:30. Aynı saat lokanta doluysa Zeki de ister (11:00–22:00 servis, akşam üstü çakışır).",
+    "konusan": "Erkan",
+    "kosul": "Eksik var. Senin de o saat başka işin var.",
+    "metin": "Erkan seni yazar. \"Gelmezsen bir daha yazmam, bu hafta.\" Zeki de aynı saati sayıyorsa iki kâğıt birden cebindedir.",
+    "secenekler": [
+      {
+        "id": "saha",
+        "metin": "Sahaya çık",
+        "etki": "is: diğer iş n - . beden: diz yorulur, ertesi gün zar -1. kazanirsa sokak lakabı 'kaleci' 7 gün, D7d kalıcı lakabın üstüne yazılmaz, süre bitince düşer. kaybederse çaylar sende",
+        "sonuc": "Lakap yedi gün. Sekizinci gün kimse söylemez."
+      },
+      {
+        "id": "is",
+        "metin": "İşe kal",
+        "etki": "iliski Erkan - . bir sonraki maç kadrosu senden önce dolar, bir hafta",
+        "sonuc": "Erkan 'yazdım, gelmedin' der. Bağırmaz."
+      },
+      {
+        "id": "ikisi",
+        "metin": "Devreyi oyna, işe dön",
+        "etki": "iki taraf da yarım. n hafif - . Erkan hafif - . enerji --",
+        "sonuc": "Kimse tam memnun değil. Gizli üçüncü yol ödülü yok."
+      }
+    ],
+    "etki": "Aynı bacak hem sahada hem vardiyada.",
+    "baglandigi_sistem": "D9 halı saha + iş anı + 7 günlük lakap. Kalıcı unvan sistemine yazma.",
+    "neden_faydali": "Lakap birikmesin. Yedi gün, sonra düşer."
+  },
+  {
+    "id": "se-ic-25",
+    "tur": "olay",
+    "yer": "Berber Cemil. Dövme başka yerde; yerin adı yok, Cemil adres vermez, 'ben yapmam' der.",
+    "konusan": "Cemil, sonra telefon",
+    "kosul": "Yetişkin oyuncu. Anne, D5'te varsa telefon; yoksa sahne annenin sesini uydurmaz, mahalle konuşur.",
+    "metin": "Cemil usturayı bırakır. \"Dövme yok bende. Yaptırırsan koltuk konuşur, ben konuşmam.\" Yine de koltuk konuşur. Yer seçimi: bilek ya da sırt.",
+    "secenekler": [
+      {
+        "id": "bilek",
+        "metin": "Bileğe",
+        "etki": "look: bilek,  gömlek varsa iş görüşmesinde görünür. Okan'ın dünyası: banka cümlesi bir kez, 'bize uymaz' değil, 'görürler'. anne: D5 anne varsa iki cümle, 'Kolun.' 'Evet.' kapanır. yoksa Cemil'in müşterisi söyler, aynı iki cümle mahalleden",
+        "sonuc": "Anne nutku yok. İki kelime."
+      },
+      {
+        "id": "sirt",
+        "metin": "Sırta",
+        "etki": "look: sırt, günlük selamda görünmez. hamam günü Gülsüm görür, iliski Gülsüm 0, sadece bir cümle: 'gördüm, sormadım'. is gorusmesi: görünmez",
+        "sonuc": "Sırt, işi kurtarır, hamamı kurtarmaz. Gülsüm bağırmaz."
+      },
+      {
+        "id": "vazgec",
+        "metin": "Vazgeç",
+        "etki": "0. Cemil + küçük, çünkü 'iyi' demez, sadece tıraşa döner",
+        "sonuc": "Para gitmez. İz kalmaz."
+      }
+    ],
+    "etki": "Yer, kimin göreceğini seçer.",
+    "baglandigi_sistem": "D9 dövme + look + Cemil dedikodu + D5 anne (varsa). Cinsel imge yok.",
+    "neden_faydali": "Cemil yapmaz. Adres de vermez; ikinci dükkân adı uydurma."
+  },
+  {
+    "id": "se-ic-26",
+    "tur": "olay",
+    "yer": "Berber Cemil.",
+    "konusan": "Cemil, ertesi gün Okan",
+    "kosul": "Sakal bırakılmış ya da sıfırlanmış. Okan bankacı, sabah vapurunda.",
+    "metin": "Cemil sakalı şekillendirir, parasını alır; berber ücreti kodda yoksa kilitleme. Ertesi sabah Okan vapurda bir cümle eder.",
+    "secenekler": [
+      {
+        "id": "birak",
+        "metin": "Sakal kalsın, düzelt",
+        "etki": "look bir hafta değişir. Okan: 'şubede bu sakal soru olur, cevap da olur'. is basvurusu o hafta varsa zar -1, yoksa sadece cümle. sokak: ilk selamlar bir hafta 'tanıyamadım'",
+        "sonuc": "Hafta bitince selam normale döner. Kalıcı statü yok."
+      },
+      {
+        "id": "sifir",
+        "metin": "Sıfırla",
+        "etki": "look temiz. Okan cümle etmez. iliski Cemil 0, işini yapmıştır",
+        "sonuc": "Bankanın zarı değişmez. Sokak da değişmez."
+      },
+      {
+        "id": "kendin",
+        "metin": "'Elle karışma' de",
+        "etki": "Cemil kırılmaz, 'sen bilirsin'. look dağınık kalır, Şükran görürse bir cümle, zam yok",
+        "sonuc": "Ücretsiz. Dağınıklık bir hafta."
+      }
+    ],
+    "etki": "Sakal bir haftalık selamı ve, o hafta iş görüşmesi varsa, zarı değiştirir.",
+    "baglandigi_sistem": "look + Okan + iş başvurusu zarı. Kalıcı maske değil.",
+    "neden_faydali": "Bir cümle. Şube adı yok, gerçek banka yok."
+  },
+  {
+    "id": "se-ic-27",
+    "tur": "olay",
+    "yer": "Ev. Duvar Şükran'ınsa (onun binası).",
+    "konusan": "Şükran Hanım",
+    "kosul": "Nurettin'den bir çerçeve alınmış, içinde boş kâğıt ya da senin çizdiğin bir şey. Başkasının şiiri çerçevede yok.",
+    "metin": "Çiviyi çakarsın. Akşam Şükran görür. \"Duvar benim, çivi senin. İkisi bir arada durmaz.\"",
+    "secenekler": [
+      {
+        "id": "sok",
+        "metin": "Çiviyi sök, deliği kapat",
+        "etki": "moral: ev süslü hâli biter. iliski Şükran + küçük. çerçeve dolapta",
+        "sonuc": "Delik gider. Moral o akşam düşer, yarın durur."
+      },
+      {
+        "id": "kal",
+        "metin": "Çivi kalsın, kiraya bir not",
+        "etki": "iliski Şükran - . kira artmaz, konuşma artar: bir sonraki kira günü tek cümle fazla",
+        "sonuc": "Zam yok. Cümle var."
+      },
+      {
+        "id": "sor",
+        "metin": "Önce sor, çiviyi sonra",
+        "etki": "gecikme bir gün. Şükran 'olur, küçük' derse moral + ve delik meşru. 'olmaz' derse birinci seçenek",
+        "sonuc": "Sormak şansı açar, garanti değil. Zar, ilişki yüksekse kolay."
+      }
+    ],
+    "etki": "Süs, duvar kiminse onun cümlesini değiştirir.",
+    "baglandigi_sistem": "Ev moralı (D9 plan) + Şükran mülkiyeti. Çerçevede telifli metin yok.",
+    "neden_faydali": "Güzel oda puanı, çivisiz durmasın."
+  },
+  {
+    "id": "se-ic-28",
+    "tur": "olay",
+    "yer": "İş yeri, var olan bir anın üstüne ek kapı. Yeni an yazma; lokanta 'hesap' anı (moments.ts) açıkken.",
+    "konusan": "Sen",
+    "kosul": "D9 duygu hâli 'öfkeli' bayrağı o saat açıksa. Bayrak yoksa bu seçenek listede yok.",
+    "metin": "On iki kişilik masa hesabı bölünüyor. Öfke yokken seçenekler moments'taki gibi. Öfkeyken bir kapı daha belirir.",
+    "secenekler": [
+      {
+        "id": "patla",
+        "metin": "'Herkes kendi hesabını bilsin, ben bölmem'",
+        "etki": "n - . moral: öfke iner. masa: bahşiş 0",
+        "sonuc": "Zeki duyar, o an bir şey demez. Akşam n'den düşer."
+      },
+      {
+        "id": "yut",
+        "metin": "Yut, eski seçeneklere dön",
+        "etki": "öfke sürer, bir saat daha. n değişmez",
+        "sonuc": "Eski 'kafadan böl' / 'tek hesap' durur. Bu sahne onları silmez."
+      }
+    ],
+    "etki": "Öfke yeni bir ağız açar. O ağız patronu düşürür, öfkeyi indirir.",
+    "baglandigi_sistem": "D9 duygu hâli + moments.ts lokanta hesap. Eski seçenekler yerinde.",
+    "neden_faydali": "Bayraksız listeye eklenmesin. Öfke bedava bağırış olmasın."
+  },
+  {
+    "id": "se-ic-29",
+    "tur": "olay",
+    "yer": "Rıhtım, akşamüstü. Olta yerleri boş.",
+    "konusan": "İç ses, voice.ts bağırmasın; kısa",
+    "kosul": "Korku bayrağı 'iskele, akşam' o hafta açık (D9 korku). Bayrak yoksa balık her zamanki gibi.",
+    "metin": "Olta durur. Akşam rıhtımı bugün uzak görünür. Balık satışı FISH_PRICE ile, kodda 1 lira; tasarım belgesi 2,50 der. Sahne rakamı koddan alsın, buraya yazma.",
+    "secenekler": [
+      {
+        "id": "cik",
+        "metin": "Yine de çık",
+        "etki": "korku bayrağı o akşam kapanır. enerji - . balık: normal şans",
+        "sonuc": "Korku nutuk dinlemez. Çıkınca biter, o akşamlık."
+      },
+      {
+        "id": "karada",
+        "metin": "Karada ayak işi al, denize çıkma",
+        "etki": "para: balıktan az, ayak işi ücreti neyse. korku bayrağı durur, ertesi akşam yine sorar, üçüncü kez sorulmaz; üçüncüde kendi düşer",
+        "sonuc": "İki akşam kaçabilir. Üçüncü sahne yok."
+      },
+      {
+        "id": "yaninda",
+        "metin": "Birini çağır, Halil ya da Yusuf",
+        "etki": "kosul: biri rıhtımdaysa. korku kapanır. iliski + küçük. balık paylaşılmaz, sadece duruş",
+        "sonuc": "Yanındaki balığa ortak olmaz. Durur, gider."
+      }
+    ],
+    "etki": "Korku, o akşamın balığını keser. Kesmek de bir seçim, iki akşamdan fazla sürmez.",
+    "baglandigi_sistem": "D9 korku + olta + FISH_PRICE (kod) + Halil/Yusuf",
+    "neden_faydali": "Korku kalıcı felç olmasın. Üçüncü akşam sahne susar."
+  },
+  {
+    "id": "se-ic-30",
+    "tur": "olay",
+    "yer": "Avcı Kemal, Sahaf Pasajı birinci kat. Poligon haritada yok; Kemal 'ruhsatın varsa karşıda bir kulvar var' der, kulvarın adı yok.",
+    "konusan": "Avcı Kemal",
+    "kosul": "Ruhsat penceresi zaten oyunda (Bulundurma ruhsatı, sabıka, 21 yaş). Ruhsat yoksa yalnız vitrin.",
+    "metin": "Kemal fişeği sayar. Ruhsatlıysan kulvara geçersin. Kulvarda tanıdık olmayan biri, yetişkin, 'sen temizsin, bu gece bende bir şey dursun' der. Silahın adı, çapı, yolu yok.",
+    "secenekler": [
+      {
+        "id": "vitrin",
+        "metin": "Ruhsat yoksa vitrinde dur",
+        "etki": "para 0. hukuk 0",
+        "sonuc": "Kulvar açılmaz. Adam da konuşmaz."
+      },
+      {
+        "id": "atis",
+        "metin": "Ruhsatla at, adamın cümlesini duyunca reddet",
+        "etki": "para: fişek, tutar kaynak yok, kilitleme. iliski Kemal 0. adam: o kulvar sana bir daha yok, Kemal duymaz",
+        "sonuc": "Reddetmek Kemal'in defterine yazılmaz. Adamın kulvarı kapanır."
+      },
+      {
+        "id": "tut",
+        "metin": "'Bende dursun' de",
+        "etki": "law: gece aranma zarı, arka kapı malı ile aynı aile, yeni madde yok. Kemal duymaz; duyarsa bu pakette yazma",
+        "sonuc": "Tutan şeyin adı konmaz. Doz, yol, tarif yok. Sabah ya evde durur ya durmaz; zar, var olan aranma."
+      }
+    ],
+    "etki": "Ruhsat seyirciyi içeri almaz. İçerideki cümle yasal kapıdan yasak geceye bir eşiktir; mal satışı değil.",
+    "baglandigi_sistem": "Avcı Kemal ruhsatı + law. D9 atış. Arka kapı tezgâhının kopyası değil: burada satış yok.",
+    "neden_faydali": "Temiz ruhsat suç anahtarı olmasın. Teklif seyrek. Kemal'in dükkânını bu yüzden yakma."
+  }
+]
