@@ -27,6 +27,11 @@ import { taniChecks } from "./tani.mjs";
 import { fameChecks } from "./fame.mjs";
 import { damaChecks } from "./dama.mjs";
 import { quarterChecks } from "./quarter.mjs";
+import { binaChecks } from "./bina.mjs";
+import { kartChecks } from "./kart.mjs";
+import { kopekChecks } from "./kopek.mjs";
+import { meclisChecks } from "./meclis.mjs";
+import { sokakChecks } from "./sokak.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
@@ -773,6 +778,13 @@ try {
   report.checks.dama = await damaChecks(browser, base, out);
   // a cat, six rooms, a seal, a shelf, an evening at home, three chairs on a pavement (quarter.mjs)
   report.checks.quarter = await quarterChecks(browser, base, out);
+  // a word across the pavement and everybody running (sokak.mjs); three dogs and one that comes home (kopek.mjs)
+  report.checks.sokak = await sokakChecks(browser, base, out);
+  report.checks.kopek = await kopekChecks(browser, base, out);
+  // Saturdays, a council and what it builds, a pavement (meclis.mjs); a building and a jar (bina.mjs); a card, a parcel, a game (kart.mjs)
+  report.checks.meclis = await meclisChecks(browser, base, out);
+  report.checks.bina = await binaChecks(browser, base, out);
+  report.checks.kart = await kartChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

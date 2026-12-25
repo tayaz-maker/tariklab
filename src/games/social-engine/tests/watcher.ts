@@ -226,7 +226,12 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
       kulup: { kitap: { m: m - 90 * DAY, n: 6, kaci: 0, bag: 40, son: d - 7, had: [] }, koro: { m: m - 90 * DAY, n: 3, kaci: 0, bag: 25, son: d - 7, had: [] } },
       parti: turn === 0 ? { m: (d + 2) * DAY + hm(20), sofra: "borek", muzik: "hoparlor", kim: ["zeki", "hatice", "ferhat", "riza"], k: 19, had: [], ses: 4, next: 0 } : null,
       muhur: turn === 2 ? { m: m - 364 * DAY, until: m + 900 * DAY, oy: 50, soz: [{ id: "bank", due: d + 40, emek: 1, st: 0 }], next: m + DAY, had: [] } : null,
+      // a dog that has something on its mind, or one that has made up its mind; a name down for a Saturday; somebody upstairs who has had enough
+      kopek: turn === 1 ? null : { id: "komur", m: m - 100 * DAY, yas: 900, sev: 60, iyi: 70, mama: 12, tur: "ucuz", yuru: 20, asi: d - 100, had: {}, next: m + 2 * DAY },
+      besle: turn === 1 ? { tarcin: [d - 1, d - 2, d - 3, d - 4, d - 5] } : {}, emek: { asevi: { n: 5, son: -1, had: [], kaci: 0 } },
+      ihale: turn === 0 ? { st: 3, m: m - 20 * DAY, next: m + 3 * DAY } : turn === 1 ? { st: 1, m: m - 200 * DAY, next: 0 } : null,
     };
+    if (turn === 1) w.yapi = { kaldirim: [1, 0, 1] };
   }
   if (kind === "unlu") {
     const turn = Math.floor(seed / KINDS.length) % 3;

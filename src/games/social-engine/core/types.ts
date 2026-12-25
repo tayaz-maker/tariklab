@@ -1087,7 +1087,7 @@ export type Quarter = {
   ust?: { kapi: string; id: string; ger: number; next: number; had: Record<string, number>; borc: number; kahve: number; bek?: { id: string; m: number } };
   /** Saturdays one has put one's name down for; and how far one has got with the man with the folder. */
   emek?: Record<string, { n: number; son: number; had: string[]; kaci: number }>;
-  ihale?: { st: 1 | 2 | 3 | 4 | 5 | 9; m: number; next: number };
+  ihale?: { st: 1 | 2 | 3 | 4 | 5 | 9; m: number; next: number } | null;
   /** On which days which dog of the street has been fed. */
   besle?: Record<string, number[]>;
   kulup: Record<string, { m: number; n: number; kaci: number; bag: number; son: number; had: string[]; basi?: 1 }>;
