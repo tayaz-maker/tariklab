@@ -188,6 +188,37 @@ test("every one of the eleven changes the dice, how quickly one learns, and one 
   assert.ok(table("oldu") < table(""));
 });
 
+test("being fed up is a weight and not a pit: a month of it, and a year behind another door", () => {
+  // nobody spoken to, no evening of one's own, no picture on the wall: a month of that, five minutes at a time
+  const alone = (held: string | null): World => {
+    const w = life(7, 60);
+    w.player.held = held as World["player"]["held"];
+    if (held) w.player.sleepUntil = now(w) + 40 * DAY;
+    w.player.duygu!.f = { laf: 40, isgun: 0 };
+    w.player.done.restDay = 40;
+    for (let i = 0; i < 30 * DAY; i += 5) {
+      w.tick += 5 * TPM;
+      Object.assign(w.player, { hunger: 10, energy: 90 });
+      duyguMinute(w, now(w));
+    }
+    return w;
+  };
+  const home = alone(null);
+  assert.equal(halOf(home.player), "biktim");
+  assert.ok(home.player.stats.moral > 27 && home.player.stats.moral < 34, `${home.player.stats.moral.toFixed(1)}: it goes as far down as gladness goes up, and stays there`);
+  // in a barracks, a cell or a room with a view there is somebody in the next bed, and those are not one's own walls
+  for (const where of ["asker", "cezaevi", "uzak", "memleket"]) {
+    const w = alone(where);
+    assert.ok(!w.player.duygu!.l.some((q) => ["aynigun", "yalnizsin", "bosduvar", "onislegun"].includes(q[1])), where);
+    assert.ok(w.player.stats.moral > 50, `${where}: ${w.player.stats.moral.toFixed(1)}`);
+    // and on the first day back nobody is told that he has not rested for a month
+    Object.assign(w.player, { held: null, sleepUntil: 0 });
+    w.tick += 5 * TPM;
+    duyguMinute(w, now(w));
+    assert.ok(!w.player.duygu!.l.some((q) => q[1] === "aynigun" || q[1] === "yalnizsin"), `${where}: the first day`);
+  }
+});
+
 test("not everybody is made of the same", () => {
   const w = life(),
     p = w.player;

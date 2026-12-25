@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
+import { momentAct, quietWay } from "../sim/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { findPath } from "../sim/path.ts";
@@ -158,13 +159,24 @@ test("the boat between the two piers takes ten minutes, not the walk; and not in
 });
 
 test("an evening in the cellar: paid once a night, danced off, and what comes of it stays behind a door; at home it is not nothing", () => {
-  let met = 0;
+  let met = 0,
+    asked = 0;
   for (let seed = 1; seed <= 40; seed++) {
     const w = life(seed);
     openAt(w, "sokhane", hm(23));
     const p = w.player;
     p.bio.age = 26;
     serviceAct(w, "sokhane", "gir", 0);
+    if (p.career.at) {
+      // now and then Metin has something to say first; he says it once a night, and whoever answers him quietly and still wants to go in pays and does
+      asked++;
+      assert.match(p.career.at.id, /^sok:kapi:/);
+      assert.ok(serviceView(w, "sokhane").groups.some((g) => g.actions.some((a) => a.id === "gir")), "nobody has paid yet");
+      momentAct(w, quietWay(w));
+      Object.assign(p, { held: null, sleepUntil: 0 });
+      if (serviceView(w, "sokhane").groups.some((g) => g.actions.some((a) => a.id === "gir"))) assert.match(serviceAct(w, "sokhane", "gir", 0), /Merdivenden indin/);
+      assert.equal(p.career.at, null, "and not a second time");
+    }
     assert.ok(!serviceView(w, "sokhane").groups.some((g) => g.actions.some((a) => a.id === "gir")));
     serviceAct(w, "sokhane", "dans", 0);
     assert.equal(p.held, "dans");
@@ -185,6 +197,7 @@ test("an evening in the cellar: paid once a night, danced off, and what comes of
     }
   }
   assert.ok(met > 12 && met < 34, `${met} of 40`);
+  assert.ok(asked > 8 && asked < 28, `${asked} of 40 were spoken to at the door`);
 });
 
 test("people say these names as they would any other, about once in five, and what is said is whole", () => {

@@ -119,12 +119,19 @@ function bak(w: World): Record<string, number> {
   };
 }
 const owes = (w: World): boolean => w.player.rent.owed > 0 || (w.player.bills?.due ?? []).some((b) => b.by < minuteOf(w)) || Object.keys(w.player.bills?.cut ?? {}).length > 0;
+/** Behind another door for days on end: a barracks, a cell, a ward, one's people, a room with a view. One's own walls, one's own evenings and the silence in
+ *  them are not there to be tired of. */
+const baskaYerde = (p: Player): boolean => ["asker", "cezaevi", "tutuklu", "nezaret", "hastane", "memleket", "uzak"].includes(p.held ?? "");
 /** What is so for as long as it is so. */
 function surer(w: World, m: number): string[] {
   const p = w.player,
     d = duyOf(w),
     day = dayOf(m),
     out: string[] = [];
+  if (baskaYerde(p)) {
+    d.f.laf = d.f.dinlen = day; // there is always somebody in the next bed
+    return [...(p.law.trial && p.law.trial - m < 5 * DAY ? ["mahkemede"] : []), ...(p.stats.saglik < 38 ? ["hastasin"] : [])];
+  }
   if (owes(w)) out.push("borclu");
   if (p.law.heat >= 22) out.push("aranma");
   if (p.law.trial && p.law.trial - m < 5 * DAY) out.push("mahkemede");
@@ -134,7 +141,7 @@ function surer(w: World, m: number): string[] {
   if (p.hunger >= 80) out.push("ackaldin");
   if (p.stats.saglik < 38) out.push("hastasin");
   if (p.closet.kir >= 80) out.push("dagin");
-  if (day - (p.done.restDay ?? 0) > 3 && day > 6) out.push("aynigun");
+  if (day - Math.max(p.done.restDay ?? 0, d.f.dinlen ?? 0) > 3 && day > 6) out.push("aynigun");
   if ((d.f.isgun ?? 0) >= 10) out.push("onislegun");
   if (day - (d.f.laf ?? day) >= 3) out.push("yalnizsin");
   if (day >= 40 && sumOf(p, "zevk") < 3 && (d.f.evde ?? 0) > m - 60) out.push("bosduvar");
@@ -252,7 +259,8 @@ export function duyguMinute(w: World, m: number): void {
   }
   // whoever grieves does not feel like eating; whoever has had enough does not feel like anything
   if (d.k === "keder" && p.hunger > 12) p.hunger = Math.max(12, p.hunger - 0.12);
-  if (d.k === "biktim" && tod % 60 === 0) bump(p, "moral", -0.35);
+  // as far down as gladness goes up: it is a weight, not a pit
+  if (d.k === "biktim" && tod % 60 === 0 && p.stats.moral > 28) bump(p, "moral", -0.35);
   if (d.k === "nese" && tod % 60 === 0 && p.stats.moral < 72) bump(p, "moral", 0.35);
 }
 
