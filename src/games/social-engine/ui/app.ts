@@ -966,7 +966,11 @@ function hud(w: World, now: number): void {
     $("toast").innerHTML = rich(w.toast.text);
     cards.at = -1e9; // it may be one line or three
   }
-  $("toast").hidden = now > toastUntil || !!w.convo;
+  const quiet = now > toastUntil || !!w.convo;
+  if ($("toast").hidden !== quiet) {
+    $("toast").hidden = quiet;
+    cards.at = -1e9; // the arrow makes room at once, not with the next look at the cards
+  }
   // the name of a street, under whatever the cards have just become
   const named = now < areaUntil && !w.convo && !panel;
   $("area").classList.toggle("show", named);

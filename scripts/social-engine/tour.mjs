@@ -48,7 +48,7 @@ import { eldenChecks } from "./elden.mjs";
 import { eyesOnly } from "./eyes.mjs";
 import { flatChecks } from "./flat.mjs";
 import { momentChecks } from "./moments.mjs";
-import { phoneChecks } from "./phone.mjs";
+import { found, phoneChecks } from "./phone.mjs";
 import { roadChecks } from "./road.mjs";
 import { saveChecks } from "./saves.mjs";
 import { shareChecks } from "./share.mjs";
@@ -78,7 +78,10 @@ for (const engine of engines.split(",")) {
     const from = Date.now();
     let line;
     try {
-      line = `ok      ${JSON.stringify(await CHECKS[name](browser, base, out)).slice(0, 160)}`;
+      const said = await CHECKS[name](browser, base, out),
+        bad = found({ [name]: said });
+      if (bad.length) failed++;
+      line = `${bad.length ? `FAILED  ${bad.slice(0, 12).join("\n    ")}` : "ok"}      ${JSON.stringify(said).slice(0, 160)}`;
     } catch (err) {
       failed++;
       line = `FAILED  ${stripVTControlCharacters(String(err.stack || err)).replace(/data:[^"\s]{200,}/g, "data:…").slice(0, 1800)}`;

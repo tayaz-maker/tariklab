@@ -312,3 +312,6 @@ export async function phoneChecks(browser, base, out) {
   await ctx.close();
   return { looks: looked, sizes: SIZES.length };
 }
+
+/** Everything the checks have found and only written down: `problems` is what the eye saw on a page, `errors` what the page itself said. */
+export const found = (checks) => Object.entries(checks).flatMap(([name, r]) => (r && typeof r === "object" ? [...(r.problems ?? []), ...(r.errors ?? []), ...(r.errs ?? [])].map((q) => `${name}: ${q}`) : []));
