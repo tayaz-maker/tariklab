@@ -9,6 +9,7 @@ districts, police and rivals on a real clock. Turkish, English and Polish. 18+ a
 | --- | --- |
 | Rules, prices, jobs, events | `src/game/` (`store.ts` is the state, `data.ts` the content, `formulas.ts` the numbers) |
 | Amhane and what one can catch there | `src/game/amhane.ts`: one evening, protection, four illnesses, the test, the pills, whoever shares the bed. State: `kondom`, `bulas`; an older save has neither |
+| The six literary acquaintances | `src/game/baglantilar.ts`: Pertev, Volfram Bey, Cino Paşa, Tuğrul Dolu, Ferhan Pala, Alime Yuvan (the owner's roster, `docs/npc/`). Each has a place and hours, lines for five steps of closeness, a secret at 60, a memory of five things, a word about somebody else's job, and one job with two ways and a refusal. One of them may ring on a new day. Texts are written there in three languages. Screen: Contacts › People (`telefon/rehber.tsx`), the call in Messages. State: `baglanti`, `baglantiArayan`, `baglantiGun`; an older save has none of them |
 | Texts in English and Polish | `cete-en-*.ts`, `cete-pl*.ts`; words for Polish names in [PL_TERMINOLOGY.md](PL_TERMINOLOGY.md) |
 | Screens | `src/components/game/`; everything hangs under `.cete-gece` / `.cete-dunya` in `cete.css` |
 | The telephone | `telefon/`: ten apps (`uygulamalar.ts` lists them), opened with `?tel=<id>`. Bank, market, shop, cars, property, betting, contacts, messages, map, ledger |

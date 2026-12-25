@@ -15,6 +15,7 @@ import type {
   Market,
 } from "./types";
 import { bulasOku } from "./amhane.ts";
+import { BAGLANTI_MAP, baglantiOku } from "./baglantilar.ts";
 
 export const NEIGHBORHOODS: Neighborhood[] = [
 	{
@@ -1003,6 +1004,9 @@ export function hydratePlayer(raw: Partial<Player> & Pick<Player, "name" | "neig
 		refClaimed: Boolean(raw.refClaimed),
 		achievements: Array.isArray(raw.achievements) ? raw.achievements : [],
 		tutorialStep: typeof raw.tutorialStep === "number" ? raw.tutorialStep : 0,
+		baglanti: baglantiOku(raw.baglanti),
+		baglantiArayan: typeof raw.baglantiArayan === "string" && Object.hasOwn(BAGLANTI_MAP, raw.baglantiArayan) ? raw.baglantiArayan : null,
+		baglantiGun: finite(raw.baglantiGun),
 	};
 }
 export function crewWageHourly(player: Player) {

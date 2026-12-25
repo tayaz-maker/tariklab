@@ -31,6 +31,7 @@ import {
   walkMarket,
 } from "./data";
 import { bulasTik } from "./amhane";
+import { aramaSatiri, gunlukArama } from "./baglantilar";
 import { pickWorldEvent } from "./events";
 import { energyMax, staminaMax, rivalPressure, turfDefense } from "./formulas";
 import type { LogEntry, Market, Player, Rival } from "./types";
@@ -141,6 +142,14 @@ export function applyTick(s: WorldSlice): WorldSlice {
         "contract",
         `${c.npc} aradı: ${c.text}`,
       );
+    }
+    // one of the six literary acquaintances may ring: at most one a day
+    const arama = gunlukArama(p);
+    if (arama) {
+      p.baglanti = arama.player.baglanti;
+      p.baglantiArayan = arama.player.baglantiArayan;
+      p.baglantiGun = arama.player.baglantiGun;
+      if (arama.kim) logs = pushLog(logs, p, "contract", aramaSatiri(arama.kim));
     }
     if (p.senet && p.gun >= p.senet.dueGun) {
       const due = p.senet;

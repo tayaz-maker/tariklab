@@ -3355,3 +3355,12 @@ and saves are untouched. What was found and repaired:
 - **Unchanged:** rules, numbers of the existing stories, saves (the new chains start idle in an old save, as every chain does), screens.
 - **Proof:** `scripts/racon-komsular.test.mjs` (both branches of all six, echoes, three languages, the roster's rules); the two counts in `scripts/racon-apartman-content.test.mjs` are raised on purpose (22 people, 40 chains, 141 papers, all reachable); `node scripts/racon-dil/kontrol.mjs` finds no sentence without a translation; looked at on 390 x 632, 320, sideways and desktop.
 - Native follow-up: no.
+
+## 2026-12-25 — Çete Savaşları: six literary acquaintances on the telephone
+
+- **Why:** the owner's roster (`docs/npc/TarikLab_NPC_kadrosu.md`) gives Çete Savaşları six people of its first wave.
+- **What:** Pertev (the informant on the payphone), Volfram Bey (the old man behind the betting ring), Cino Paşa (former convict, puppeteer), Tuğrul Dolu (gambler), Ferhan Pala (the poet who collects his own tax) and Alime Yuvan (pawnbroker) stand in a new page of the Contacts app, "Tanıdıklar / People / Znajomi". Each can be found at a place and at hours of their own. The first talk of a day brings the boss closer through five steps; at 20 a job opens, at 60 the secret is told. A job has two ways and a refusal; every way pleases one of the six and hurts another, and is settled face to face. They remember the last five things, say the day after how their own job ended, and talk about each other's. On a new day at most one of them rings: once to introduce themselves, once about a job left open. No more than three of these jobs lie open at once. 23 lines and a job each, in Turkish, English and Polish; six drawn faces of their own.
+- **Saves:** three new fields (`baglanti`, `baglantiArayan`, `baglantiGun`), filled in for an older save and cleaned for a damaged one; the save version and the storage key are unchanged.
+- **Money:** the six jobs together pay less than 40,000 lira, once; talking costs nothing and earns nothing but closeness.
+- **Proof:** `src/game/baglantilar.test.ts` (14 tests: hours, steps, the secret, both ways and the refusal of every job, memory, gossip, the daily call, the ledger in three languages, old and damaged saves); all 105 tests of `src/game` and `src/lib`; `scripts/cete-telefon-browser.mjs` (126 pages at seven sizes); looked at on 390 x 632, 320, sideways and desktop with jobs open.
+- Native follow-up: no.

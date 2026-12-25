@@ -20,6 +20,7 @@ import {
   pushLog,
 } from "./clock";
 import { AMHANE_UCRET, geceGecir, KORUNMA_MAX, KORUNMA_UCRET, sikayet, tahlil } from "./amhane";
+import { gorevYap, konus, type BaglantiId, type Yol } from "./baglantilar";
 import {
   ALL_MISSIONS,
   CLINIC_TICKS,
@@ -133,6 +134,10 @@ interface GameState {
   trainHorse: () => void;
   raceHorse: () => void;
   relate: (partnerId: string, act: RelAct) => void;
+  /** Talks to one of the six literary acquaintances, at their hour. */
+  baglantiKonus: (id: BaglantiId) => void;
+  /** Closes the job of one of them: one of two ways, or a refusal. */
+  baglantiGorev: (id: BaglantiId, yol: Yol) => void;
   resolveFamily: (choice: FamilyChoice) => void;
   tradeInvest: (id: InvestId, dir: "al" | "sat", units: number) => void;
   fundKose: () => void;
@@ -1480,6 +1485,19 @@ export const useGame = create<GameState>()(
             prize,
           ),
         });
+      },
+      baglantiKonus: (id) => {
+        const player = get().player;
+        if (!player || !canAct(player)) return;
+        const next = konus(player, id);
+        if (next) set({ player: next });
+      },
+      baglantiGorev: (id, yol) => {
+        const s = get();
+        if (!s.player || !canAct(s.player)) return;
+        const son = gorevYap(s.player, id, yol);
+        if (!son) return;
+        set({ player: son.player, logs: pushLog(s.logs, son.player, "contract", son.sonuc[0], son.para || undefined) });
       },
       relate: (partnerId, act) => {
         const s = get();

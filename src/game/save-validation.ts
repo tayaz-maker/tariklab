@@ -31,6 +31,10 @@ const player = z.object({
   bulas: z.object({ k: z.string(), at: number, belirti: number, soylendi: z.boolean(), es: z.boolean(), ilac: number }).nullable().optional(),
   pendingFamily: z.object({ partnerId: z.string(), name: z.string() }).nullable().optional(),
   pendingSeasonCeremony: z.object({ score: number, title: z.string(), bonus: number }).nullable().optional(),
+  baglantiArayan: nullableText.optional(),
+  baglanti: z.record(z.string(), z.object({
+    g: number.max(100), an: z.array(z.string()), gun: number, n: number, q: z.string(), qg: number, f: z.array(z.string()), soz: z.string(),
+  }).partial()).optional(),
 });
 const rival = z.object({
   id: z.string(), name: z.string(), title: z.string(), hood: z.string(),
