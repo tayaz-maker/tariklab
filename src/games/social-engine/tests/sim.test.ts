@@ -17,7 +17,8 @@ import { RENTALS, RING, SALES, SINGLES, TRADES, lifeAct, lifeMinute, lifeView, l
 import { valueOf } from "../sim/estate.ts";
 import { aidat } from "../sim/bina.ts";
 import { START_MIN } from "../core/time.ts";
-import { PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
+import { EDEBIYAT, PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
+import { KARTLAR } from "../world/edebiyat.ts";
 import { STAT_KEYS } from "../sim/stats.ts";
 import { BIO } from "../world/lines.ts";
 import { findPath } from "../sim/path.ts";
@@ -34,15 +35,19 @@ const snapshot = (w: World): string => JSON.stringify(w);
 const moving = (n: { path: number[]; pi: number }) => n.pi < n.path.length;
 
 test("the cast and the map are internally consistent", () => {
-  // thirty in the old slice, four in Değirmenaltı, nine in Selvili, and six who carry the stories
-  assert.equal(PEOPLE.length, 49);
-  assert.equal(new Set(PEOPLE.map((p) => p.id)).size, 49);
-  assert.equal(new Set(PEOPLE.map((p) => p.name)).size, 49);
+  // thirty in the old slice, four in Değirmenaltı, nine in Selvili, and six who carry the stories; and twelve out of books, who come later
+  assert.equal(PEOPLE.length, 61);
+  assert.equal(EDEBIYAT.length, 12);
+  assert.equal(new Set(PEOPLE.map((p) => p.id)).size, 61);
+  assert.equal(new Set(PEOPLE.map((p) => p.name)).size, 61);
+  assert.equal(createWorld(3).npcs.length, 49, "a life begins with the forty-nine");
   for (const p of PEOPLE) {
     assert.ok(p.age >= 18, `${p.id} is an adult`);
     const home = BUILDINGS.find((b) => b.id === p.home);
     assert.ok(home?.res, `${p.id} has a home with a street door`);
-    assert.equal(BIO[p.id]?.length, 3, `${p.id} has three things to tell`);
+    // what the twelve tell is on their cards (world/edebiyat.ts), and nowhere twice
+    assert.equal((EDEBIYAT.includes(p.id) ? KARTLAR[p.id].bio : BIO[p.id])?.length, 3, `${p.id} has three things to tell`);
+    assert.ok(!(EDEBIYAT.includes(p.id) && BIO[p.id]), p.id);
     if (p.job?.spot) assert.ok(SPOTS[p.job.spot], `${p.id} work spot exists`);
     if (p.job?.route) assert.ok(ROUTES[p.job.route]);
     for (const item of p.job?.sells ?? []) assert.ok(ITEMS[item], `${p.id} sells a known item`);

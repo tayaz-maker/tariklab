@@ -137,7 +137,7 @@ export const KARTLAR: Record<string, Kart> = {
     guven: ["Ona değil, kendime yaptım. Bir anda, sonsuza kadar.", "Doğru dürüst uyuduğum son gece temmuzdu. Pencere açıktı, içerisi değildi."],
     kizgin: ["Ne biliyorsunuz? Hayır, bir şey bilmiyorsunuz. Biliyor musunuz?", "Bana öyle bakma. Bakışın bir soru; bende cevap yok. Varsa da söylemem."],
     gece: "Taşları sayıyordum. Bu bahçede on dört taş var. Biri… Hayır, on dört. Git yat.",
-    yer: [[HER, h(14, 30), h(15, 40), 46.6, 10.7, "köprüde suya bakmadan duruyor"], [HER, h(0, 40) + 1440, h(1, 25) + 1440, 54.6, 22.5, "parkta taşları sayıyor"]],
+    yer: [[HER, h(14, 30), h(15, 40), 46.6, 10.7, "köprünün başında adımlarını sayıyor"], [HER, h(0, 40) + 1440, h(1, 25) + 1440, 54.6, 22.5, "parkta taşları sayıyor"]],
     ani: { yardim: "Sen olmasan ben o kapıyı açmazdım. Hangi kapı, sorma; ikimiz de biliyoruz.", hediye: "Bana bir şey vermiştin. Birine verdim, daha çok üşüyordu. Kızma; sende kalsa sen verirdin.", tutmadi: "Bekledim. Sonra bekleyip beklemediğimi unuttum. Gelmemişsin.", yalan: "Yalan söyledin. Tanırım; ben de aynı yerden alıyorum.", hayir: "Yardım etmedin. İyi yaptın belki. İçim rahat etti diyemem; içim zaten etmiyor." },
     hakkinda: [["pertan", "Raşit Bey'in makalesini okudum. Çok zekice. Bir yerini anlamadım: neden yazmış? Kih."], ["sedat", "Tavan arasındaki çocuk gece yürüyor. Yürüyen adam ya bir şey arar ya bir şeyden kaçar. O ikisini aynı yolda yapıyor."], ["zeki", "Raşit bir çorba içiyor, iki çorbalık bakıyor. Üçüncüyü ben koyuyorum, saymıyor."]],
   },
