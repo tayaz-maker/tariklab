@@ -291,9 +291,14 @@ export async function yolChecks(browser, base, out) {
       const w = window.__se.world(),
         a = w.player.yol.at;
       if (!a || w.player.career.at) return;
-      const next = Math.min(a.next, w.player.sleepUntil);
-      if (next > window.__se.minute() + 3 && a.adim < 3) w.tick = (next - 2 - 300) * 20;
-      else if (a.adim >= 3 && w.player.sleepUntil > window.__se.minute() + 3) w.tick = (w.player.sleepUntil - 2 - 300) * 20;
+      const m = window.__se.minute(),
+        home = w.player.sleepUntil;
+      let next = a.adim < 3 ? Math.max(a.next, m) : home;
+      // nobody is asked anything between half past ten and nine
+      const h = next % 1440;
+      if (next < home && (h < 540 || h >= 1350)) next += (h >= 1350 ? 1440 : 0) + 541 - h;
+      next = Math.min(next, home);
+      if (next > m + 3) w.tick = (next - 2 - 300) * 20;
     });
     await page.waitForTimeout(160);
   }

@@ -195,6 +195,7 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; background: #2a164
 .sleep { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: rgba(10, 5, 22, 0.42); font-size: 20px; font-weight: 700; pointer-events: none; text-shadow: 0 3px 0 var(--ink); }
 .sleep b { font: 800 58px/1.1 var(--num); display: block; margin-top: 6px; }
 .sleep .an-sahne { width: min(528px, 86vw, 116vh); margin: 0 auto 12px; border: 3px solid var(--ink); }
+.sleep.uzak { background: rgba(10, 5, 22, 0.88); }
 .sleep.ride { inset: 96px 0 auto 0; background: none; font-size: 15px; }
 .sleep.ride div { justify-self: center; padding: 6px 14px; background: rgba(13, 7, 24, 0.9); border-left: 4px solid var(--gold); }
 .sleep.ride b { display: none; }

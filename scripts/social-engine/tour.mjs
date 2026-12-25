@@ -36,6 +36,7 @@ import { sokakChecks } from "./sokak.mjs";
 import { halChecks } from "./hal.mjs";
 import { aksamChecks } from "./aksam.mjs";
 import { disChecks } from "./dis.mjs";
+import { yolChecks } from "./yol.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
@@ -51,7 +52,7 @@ import { slowChecks } from "./slow.mjs";
 import { timeChecks } from "./time.mjs";
 import { worstMust } from "./worst.mjs";
 
-const CHECKS = { slow: slowChecks, phone: phoneChecks, firstDay: eyesOnly, moments: momentChecks, road: roadChecks, flat: flatChecks, crew: crewChecks, elden: eldenChecks, career: careerChecks, school: schoolChecks, shop: shopChecks, estate: estateChecks, family: familyChecks, kids: kidChecks, years: yearChecks, heir: heirChecks, dues: duesChecks, bills: billChecks, days: dayChecks, chase: chaseChecks, caper: caperChecks, ward: wardChecks, fate: fateChecks, tani: taniChecks, nizam: nizamChecks, habit: habitChecks, fame: fameChecks, dama: damaChecks, quarter: quarterChecks, sokak: sokakChecks, kopek: kopekChecks, meclis: meclisChecks, bina: binaChecks, kart: kartChecks, hal: halChecks, aksam: aksamChecks, dis: disChecks, time: timeChecks, share: shareChecks, saves: saveChecks, worst: worstMust },
+const CHECKS = { slow: slowChecks, phone: phoneChecks, firstDay: eyesOnly, moments: momentChecks, road: roadChecks, flat: flatChecks, crew: crewChecks, elden: eldenChecks, career: careerChecks, school: schoolChecks, shop: shopChecks, estate: estateChecks, family: familyChecks, kids: kidChecks, years: yearChecks, heir: heirChecks, dues: duesChecks, bills: billChecks, days: dayChecks, chase: chaseChecks, caper: caperChecks, ward: wardChecks, fate: fateChecks, tani: taniChecks, nizam: nizamChecks, habit: habitChecks, fame: fameChecks, dama: damaChecks, quarter: quarterChecks, sokak: sokakChecks, kopek: kopekChecks, meclis: meclisChecks, bina: binaChecks, kart: kartChecks, hal: halChecks, aksam: aksamChecks, dis: disChecks, yol: yolChecks, time: timeChecks, share: shareChecks, saves: saveChecks, worst: worstMust },
   [engines = "webkit,firefox,chromium", names = Object.keys(CHECKS).join()] = process.argv.slice(2),
   PORT = "8096",
   server = process.env.SE_URL ? null : spawn(process.execPath, [fileURLToPath(new URL("serve.mjs", import.meta.url))], { env: { ...process.env, SE_PORT: PORT }, stdio: "ignore" }),

@@ -73,6 +73,8 @@ export function kalkis(w: World, y: Yer): number {
   while (dowOf(d * DAY) !== 5) d++;
   return d * DAY + hm(8);
 }
+/** A weekend is counted in days, anything longer in the nights that are paid for. */
+const kacGun = (y: Yer): string => (y.gece <= 2 ? "2 gün" : `${y.gece} gece`);
 export const donus = (y: Yer, m: number): number => (y.gece <= 2 ? (dayOf(m) + y.gece - 1) * DAY + hm(21) : (dayOf(m) + y.gece) * DAY + hm(20));
 
 // ---- the counter ---------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -106,7 +108,7 @@ export function acenteSheet(w: World): Sheet {
   if (!acik(m)) return { title: ACENTE.ad, sub: ACENTE.alt, closed: ACENTE.kapali, lines, groups: [] };
   if (v?.soz) {
     const y = yerOf(v.soz.yer)!;
-    return { title: ACENTE.ad, sub: ACENTE.alt, lines, groups: [{ title: `Biletin: ${y.ad}`, note: `${dateText(v.soz.m, false)}, 08.00, servis bu kapıdan. ${NEAD[v.soz.ne]}${v.soz.kim.length ? `, ${v.soz.kim.map((k) => adi(w, k)).join(" ve ")} ile` : ", tek başına"}.`, actions: [{ id: "iptal", label: `Vazgeç · ${tl(r2(v.soz.tl * 0.7))} geri alırsın` }] }] };
+    return { title: ACENTE.ad, sub: ACENTE.alt, lines, groups: [{ title: `Biletin: ${y.ad}`, note: `${dateText(v.soz.m, false)}, 08.00, servis bu kapıdan. ${NEAD[v.soz.ne]}${v.soz.kim.length ? `, ${v.soz.kim.map((k) => adi(w, k)).join(" ve ")} ile` : ", tek başına"}.`, actions: [{ id: "iptal", label: `Vazgeç · ${tl(Math.floor(v.soz.tl * 0.7))} geri alırsın` }] }] };
   }
   const groups: Group[] = [];
   if (s) {
@@ -115,7 +117,7 @@ export function acenteSheet(w: World): Sheet {
       n = who(w, s.kim),
       why = yerWhy(w, s.y, when) || clash(w, donus(s.y, when), when) || (all < cost ? "yetmiyor" : "");
     groups.push({
-      title: s.y.ad, note: `${s.y.not} ${dateText(when, false)} · ${s.y.gece} gece · dönüş ${dateText(donus(s.y, when), false)}.`,
+      title: s.y.ad, note: `${s.y.not} ${dateText(when, false)} · ${kacGun(s.y)} · dönüş ${dateText(donus(s.y, when), false)}.`,
       lines: [["Neyle", NEAD[s.ne]], ["Kiminle", [n ? `${n.title} · 🎲 %${Math.round(gelirMi(w, n, s.y) * 100)}` : "", ...cocuklar(w).map((k) => adi(w, k))].filter(Boolean).join(", ") || "tek başına"], ["Hepsi", tl(cost)]],
       actions: [
         ...(neyle(w, s.y).length > 1 ? [{ id: "ne", label: "Neyle: değiştir" }] : []), ...(adaylar(w).length ? [{ id: "kim", label: "Kiminle: değiştir" }] : []),
@@ -126,7 +128,7 @@ export function acenteSheet(w: World): Sheet {
   for (const [tur, ad, not] of TURAD) groups.push({
     title: ad, note: not, actions: YERLER.map((y, i) => ({ y, i })).filter((q) => q.y.tur === tur).map(({ y, i }) => {
       const why = yerWhy(w, y, kalkis(w, y));
-      return { id: `sec:${i + 1}`, label: `${y.ad} · ${y.gece} gece · ${tl(hesap(w, y, neyle(w, y)[0] ?? "ucak", []))}${v?.gitti[y.id] ? " ✓" : ""}`, ...(why ? { off: why } : {}) };
+      return { id: `sec:${i + 1}`, label: `${y.ad} · ${kacGun(y)} · ${tl(hesap(w, y, neyle(w, y)[0] ?? "ucak", []))}${v?.gitti[y.id] ? " ✓" : ""}`, ...(why ? { off: why } : {}) };
     }),
   });
   if ((v?.pas ?? 0) > m + 90 * DAY && (v?.vize ?? 0) < m + 20 * DAY) groups.push({ title: VIZE.ad, note: VIZE.not.replace("{avro}", String(vizeAvro(m))), actions: [{ id: "vize", label: `Dosyayı ver · ${tl(vizeTl(w))} · 🎲 %${Math.round(vizeSans(w) * 100)}`, ...(v?.bas ? { off: "bekleyen işin var" } : (v?.f.ret ?? 0) > m ? { off: "yeni ret; biraz bekle" } : all < vizeTl(w) ? { off: "yetmiyor" } : {}) }] });
@@ -155,7 +157,7 @@ export function acentePress(w: World, id: string): string {
   }
   if (k === "iptal") {
     if (!v.soz) return "";
-    const back = r2(v.soz.tl * 0.7);
+    const back = Math.floor(v.soz.tl * 0.7);
     v.soz = null;
     p.fin.bank = r2(p.fin.bank + back);
     return ACENTE.iptal.replace("{tl}", tl(back));

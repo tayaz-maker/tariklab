@@ -551,6 +551,8 @@ function frame(now: number): void {
     playing = mode === "play" && w.player.held === "halisaha",
     // and so is one's own shop: as fast as whoever stands behind the counter likes
     minding = mode === "play" && w.player.held === "dukkan",
+    // a week by the sea has its five moments; what lies between them is not sat through
+    away = mode === "play" && w.player.held === "uzak",
     flowing = !!run && !run.stops && !run.end && mode === "play";
   if (flowing) {
     // days going by: the sums come first, and the street is glimpsed now and then
@@ -559,7 +561,7 @@ function frame(now: number): void {
     remember(w);
   }
   if (!paused || mode === "title") {
-    acc += dt * (riding ? 2 : waiting ? 20 : playing ? 10 : minding ? PACE[pace] : sleeping ? 90 : speed);
+    acc += dt * (riding ? 2 : waiting ? 20 : playing ? 10 : minding ? PACE[pace] : away ? 200 : sleeping ? 90 : speed);
     let n = 0;
     while (acc >= TICK_MS && n < 240) {
       remember(w);
@@ -975,6 +977,7 @@ function hud(w: World, now: number): void {
   const far = p.held === "uzak" && p.yol?.at && allHere() ? uzakta(w) : null,
     view = $("sleep-pic");
   view.hidden = !far;
+  $("sleep").classList.toggle("uzak", !!far);
   if (far && view.dataset.p !== far.pic) {
     view.dataset.p = far.pic;
     view.style.setProperty("--kare", `url(${far.pic})`);

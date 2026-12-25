@@ -24,8 +24,10 @@ const lookOf = (w: World, id: string): Look => {
   const n = w.npcs.find((q) => q.id === id);
   return n ? faceLook(n.id, n.look) : matchLookOf(id);
 };
+/** The sky, and its last colour on down behind whatever stands in front of it. */
 const gok = (g: Pix, a: string, b: string, y: number): void => {
   for (let k = 0; k < y; k++) g.r(0, k, W, 1, blend(hex(a), hex(b), Math.floor(k / 3) / (y / 3)));
+  g.r(0, y, W, H - y, hex(b));
 };
 const bulut = (g: Pix, x: number, y: number, n: number, ink = "#ffffff"): void => {
   const c = hex(ink);
@@ -497,6 +499,8 @@ function kartci(w: World, yer: string, kim: string[]): string {
     stamp(c, p.look, 90, 66 - hop(0), { dir: 2, pose: "carry", step: 0 });
   });
 }
+/** Pictures that are of an evening, a night or an hour before it is light. */
+const AKSAMLIK = new Set(["elektrik", "begonvil", "balon", "ruzgar", "ova", "dugun"]);
 /** While one is there and nothing is asked: the place itself, and whoever is along. */
 export function uzakta(w: World): { pic: string; ad: string; alt: string } | null {
   const a = w.player.yol?.at,
@@ -504,10 +508,17 @@ export function uzakta(w: World): { pic: string; ad: string; alt: string } | nul
   if (!a || !y) return null;
   const n = Math.max(1, dayOf(a.until) - dayOf(a.m) + 1),
     k = Math.min(n, dayOf(minuteOf(w)) - dayOf(a.m) + 1),
-    l = y.sahne[(k + a.adim) % y.sahne.length].id;
+    tod = todOf(minuteOf(w)),
+    gece = tod < 390 || tod >= 1170,
+    // what the hour looks like there: the terrace with its candles is not shown at noon
+    hour = y.sahne.filter((s) => AKSAMLIK.has(s.id) === gece),
+    of = hour.length ? hour : y.sahne,
+    l = of[(k + a.adim) % of.length].id,
+    dim = gece && !AKSAMLIK.has(l);
   return {
-    pic: film(`orada|${y.id}|${l}|${a.kim.join()}|${sig(w.player.look)}`, (g, c, i, hop, put) => {
+    pic: film(`orada|${y.id}|${l}|${dim}|${a.kim.join()}|${sig(w.player.look)}`, (g, c, i, hop, put) => {
       YERI[y.id](g, i, l);
+      if (dim) for (let v = 0; v < H; v++) for (let u = 0; u < W; u++) g.p(u, v, blend(g.at(u, v), hex("#140c36"), 0.55));
       put();
       kisiler(w, c, a.kim, 66, hop, 92);
       stamp(c, w.player.look, 92, 66 - hop(0), { dir: 2, pose: "idle", step: 0 });
