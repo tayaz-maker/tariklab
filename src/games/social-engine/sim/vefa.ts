@@ -512,8 +512,8 @@ function yasGunu(w: World, m: number): void {
 // ---- once a minute --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // ---- whoever is old and has nothing -----------------------------------------------------------------------------------------------------------------------------------------
 /** By the month, in the lira of 2017; and how much one may have put by before nothing is given. */
-export const YAS65_TL = 235,
-  YAS65_KENAR = 3000;
+export const YAS65_TL = 235;
+export const YAS65_KENAR = 3000;
 export function yas65Why(w: World): string {
   const p = w.player,
     c = p.career;

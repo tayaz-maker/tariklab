@@ -35,6 +35,8 @@ type At = NonNullable<Career["at"]>;
 export const emptyZanaat = (): Zanaat => ({ yaz: [], oyku: [], sis: null, orulen: [], kare: {}, kus: {}, kavanoz: [], mat: 0, set: null, sira: [], f: {} });
 export const zanOf = (w: World): Zanaat => (w.player.zanaat ??= emptyZanaat());
 const one = <T>(w: World, l: readonly T[], k: number): T => l[Math.floor(hash(w.seed, minuteOf(w), k) * l.length)];
+/** How an ordinary hour of it was: one thing is said to whoever is learning, another to whoever has learnt. */
+const soz = (w: World, id: HobiId, k: number): string => one(w, kac(w.player, id) >= 3 ? HOBILER[id].usta : HOBILER[id].acemi, k);
 const bos = (w: World): boolean => {
   const p = w.player;
   return !p.career.at && !p.held && !p.sleepUntil && !w.convo && !w.fight && !w.chase && !p.ride && !p.opening?.at && !w.over && p.gezi?.plan?.st !== "icinde";
@@ -89,7 +91,7 @@ function cumleYaz(w: World, i: number): string {
   z.f.yazGun = dayOf(m);
   const up = saat(w, "yazi", 13, 45);
   if (z.yaz.length < YAZI.length) {
-    p.house.laf = `${n ? one(w, YAZI_OLDU[fits ? "uydu" : "uymadi"], 9603) : "İlk cümle yerinde. Artık boş sayfa değil; bu en zoruydu."}${up}`;
+    p.house.laf = `${n ? one(w, YAZI_OLDU[fits ? "uydu" : "uymadi"], 9603) : soz(w, "yazi", 9603)}${up}`;
     return "Yazıyorsun…";
   }
   // five of them: it has a sound, a name, and is as good as its sentences get on
@@ -189,7 +191,7 @@ export function or_(w: World, el: number | null): string {
   s.n++;
   const up = saat(w, "orgu", 11 + (el === null ? 1 : el * 6), 55, 3);
   if (s.n < o.saat) {
-    p.house.laf = `${one(w, ORGU.devam, 9617)} ${o.ad}: ${s.n}/${o.saat}.${up}`;
+    p.house.laf = `${soz(w, "orgu", 9617)} ${o.ad}: ${s.n}/${o.saat}.${up}`;
     return "Şişler konuşuyor…";
   }
   z.orulen.push({ id: s.id, q: Math.round(s.q * 100) / 100 });
@@ -302,7 +304,7 @@ export function cek(w: World, el: number | null): string {
   const up = saat(w, "foto", 8 + q * 10, 15, 2);
   p.done.kare = (p.done.kare ?? 0) + 1;
   if (!k || q < 0.24) {
-    p.house.laf = `${one(w, FOTO.bos, 9623)}${up}`;
+    p.house.laf = `${soz(w, "foto", 9623)}${up}`;
     return "Deklanşör…";
   }
   const had = z.kare[k.id];

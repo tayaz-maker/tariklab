@@ -60,7 +60,6 @@ export const ORGULER: Orgu[] = [
 ];
 export const ORGU = {
   sok: "{ad} · {n} saatlik iş. İlk sırayı ördün. İlk sıra hep dar olur; ipe güvenmek zaman ister.",
-  devam: ["Bir sıra düz, bir sıra ters. Akıl dağıldı, eller kaldı; eller daha iyi biliyormuş.", "Bir ilmek kaçtı, üç sıra aşağıda yakaladın. İlmek de rahatladı, sen de.", "Televizyon konuştu, sen ördün. Dizide biri öldü; sen koltuk altını bitirdin.", "Yumak kanepenin altına yuvarlandı. Orada eski bir yumak varmış; tanıştılar."],
   verdi: ["{n} elledi, yüzüne sürdü, içine kokladı. \"Sen mi yaptın?\" Üç kere sordu; üçünde de aynı cevap hoşuna gitti.", "{n} hemen taktı, ağustostu. Terledi, çıkarmadı.", "\"Bana kimse örmemişti,\" dedi {n}. Sonra bir şey anlatacaktı, anlatmadı; atkı biliyordu."],
   kis: { bere: "Bereni taktım. Kulaklarım sana selam söylüyor; biri biraz geç duydu.", atki: "Atkını taktım bugün. Boynum seni sordu.", corap: "Çoraplar ayağımda. Eve gelene çıkarttırmıyorum, benimkileri gösteriyorum.", kazak: "Kazağınla çıktım, üç kişi sordu. \"Dikiş yok bunda,\" dedim, \"emek var.\"", battaniye: "Battaniyenin altındayız, dizi izliyoruz. Kare kare saydık: kırk iki.", patik: "Patikler oldu. İkisi de sol; uyurken fark etmiyor." } as Record<string, string>,
   giydi: "{ad} üstünde. Rüzgâr geldi, baktı, başkasına gitti.",
@@ -83,7 +82,6 @@ export const KARELER: Kare[] = [
   { id: "bos", ad: "Saat üç", ipucu: "Gece üçe doğru, kimsenin olmadığı bir sokakta.", t: "Kimse yok. Bir pencerede ışık; o kişi de bu kareyi görse seni arar." },
 ];
 export const FOTO = {
-  bos: ["Bir kapı çektin. Kapı ciddiydi.", "On iki kare: on biri parmağın. On ikinci fena değil.", "Kadrajı kurdun, kadrajdan biri geçti. Teşekkür etti, niyeyse.", "Işık güzeldi, kapağı açmayı unuttun. Karanlığın da bir fotoğrafı oldu."],
   oldu: "Kare defterde: “{ad}”.", daha: "“{ad}” için bir daha denedin; bu daha iyi.", ayni: "“{ad}” zaten var; bu seferki o kadar olmadı. Eskisi kaldı.",
 };
 /** Eight of them, and there is an evening for it. {n} how many hang there. */
