@@ -1,0 +1,500 @@
+[
+  {
+    "id": "so-soz-01",
+    "soz_no": 1,
+    "tur": "soz",
+    "yer": "Sikkale, basamağın ortası",
+    "konusan": "Kitap, Nurettin'den",
+    "kosul": "Nurettin ilişki 15+. Enerji düşük. se-ic-22 ile aynı an; ikinci pencere açma, o sahnenin dize yerine bu tam metin.",
+    "metin": "Dizler kesildi. Cepte kitap. Açarsan bu saatte tepeye varamazsın.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Otur, kitabı sonuna kadar oku.",
+        "soz_no": 1,
+        "soz": "Ağır, ağır çıkacaksın bu merdivenlerden,\nEteklerinde güneş rengi bir yığın yaprak,\nVe bir zaman bakacaksın semâya ağlayarak…\n\nSular sarardı… yüzün perde perde solmakta,\nKızıl havâları seyret ki akşam olmakta…\n\nEğilmiş arza, kanar, muttasıl kanar güller;\nDurur alev gibi dallarda kanlı bülbüller,\nSular mı yandı? Neden tunca benziyor mermer?\n\nBu bir lisân-ı hafîdir ki rûha dolmakta,\nKızıl havâları seyret ki akşam olmakta…",
+        "yazar": "Ahmet Haşim",
+        "eser": "Merdiven (Piyale, 1926)",
+        "etki": "enerji düşmez. tepe yok, manzara yok. Nurettin ertesi gün sormaz.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      }
+    ],
+    "baglandigi_sistem": "Sikkale 96 basamak, enerji. se-ic-22'nin kısaltılmış dizesi kalkar; şiir bu kayıt.",
+    "neden_faydali": "İlk dizeyle yetinmek kısaltmaydı.",
+    "not": "Türkçe eser. Kamuya mal. Noktalama bu kayıtaki gibi."
+  },
+  {
+    "id": "so-soz-02",
+    "soz_no": 2,
+    "tur": "soz",
+    "yer": "Nüfus sırası",
+    "konusan": "Kitap",
+    "kosul": "se-ic-16 ile aynı sabah. İkinci sahne açma.",
+    "metin": "Sıra uzun. Kitapta son cümle bu. Okursan yerin gider.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Oku, sıra gitsin.",
+        "soz_no": 2,
+        "soz": "So we beat on, boats against the current, borne back ceaselessly into the past.",
+        "yazar": "F. Scott Fitzgerald",
+        "eser": "Muhteşem Gatsby (1925)",
+        "etki": "pasaport o gün alınmaz. iş kaçar. se-ic-16 etkisi.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      }
+    ],
+    "baglandigi_sistem": "D9 pasaport, nufuz, iş.",
+    "neden_faydali": "Cümle zaten tamdı. Burada tek kaynak bu.",
+    "not": "Türkçesi verilmedi. Çeviri yok."
+  },
+  {
+    "id": "so-soz-03",
+    "soz_no": 3,
+    "tur": "soz",
+    "yer": "Sahaf, akşam",
+    "konusan": "Nurettin Bey",
+    "kosul": "Nurettin dükkânda. İşin bitmiş ya da yok.",
+    "metin": "Nurettin kitabı kapatmadan uzatır. \"Bunu okursan bu akşam bir yere gitme.\"",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Oku, dükkânda kal.",
+        "soz_no": 3,
+        "soz": "I was within and without, simultaneously enchanted and repelled by the inexhaustible variety of life.",
+        "yazar": "F. Scott Fitzgerald",
+        "eser": "Muhteşem Gatsby (1925)",
+        "etki": "saat: akşam biter. para 0. iliski Nurettin +2. dışarıdaki sözün (Kaan değil, mahalle) tutulmaz.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      }
+    ],
+    "baglandigi_sistem": "Nurettin ilişkisi, akşam saati.",
+    "neden_faydali": "Okumak bir akşam yer.",
+    "not": "Türkçesi verilmedi. Çeviri yok."
+  },
+  {
+    "id": "so-soz-04",
+    "soz_no": 4,
+    "tur": "soz",
+    "yer": "Çarşı",
+    "konusan": "Okan",
+    "kosul": "Okan ile ilişki 10+. Elinde İngilizce kitap varsa.",
+    "metin": "Okan yeşil bir işten söz eder, kâğıt uzatır. Kitaptaki cümle kâğıdın kenarına kurşunkalemle yazılmış. Bu paketin Türkçesi, yayınevi çevirisi değil.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Parayı ver.",
+        "soz_no": 4,
+        "soz": "Gatsby believed in the green light, the orgiastic future that year by year recedes before us.\n\nGatsby yeşil ışığa inanıyordu; yıldan yıla önümüzden uzaklaşan o coşkulu geleceğe.",
+        "yazar": "F. Scott Fitzgerald",
+        "eser": "Muhteşem Gatsby (1925)",
+        "etki": "para gider, geri yazılmaz. miktar bir haftalık pazar. Nurettin duyarsa bağ -2, çünkü sayfayı çizmiş olursun.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      }
+    ],
+    "baglandigi_sistem": "para, Nurettin'in kitabı.",
+    "neden_faydali": "İnanmak parayı yer. Çizmek kitabı.",
+    "not": ""
+  },
+  {
+    "id": "so-soz-05",
+    "soz_no": 5,
+    "tur": "soz",
+    "yer": "Sokak",
+    "konusan": "Sen",
+    "kosul": "Birine REMARK açılacak, övgü değil sitem.",
+    "metin": "Sitem etmeden önce sayfayı okursan cümle kısalır, bağ tam düşmez.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Önce oku, sonra tek cümle söyle.",
+        "soz_no": 5,
+        "soz": "Whenever you feel like criticizing anyone… just remember that all the people in this world haven’t had the advantages that you’ve had.\n\nBirini eleştirmek içinden geldiğinde, bu dünyadaki herkesin senin sahip olduğun imkânlara sahip olmadığını hatırla.",
+        "yazar": "F. Scott Fitzgerald",
+        "eser": "Muhteşem Gatsby (1925)",
+        "etki": "hedef bağ -1, okumadan söylersen -4. saat +10 dakika.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      }
+    ],
+    "baglandigi_sistem": "REMARK.",
+    "neden_faydali": "Okumak zararı keser, silmez.",
+    "not": ""
+  },
+  {
+    "id": "so-soz-06",
+    "soz_no": 6,
+    "tur": "soz",
+    "yer": "Rıhtım",
+    "konusan": "Yusuf",
+    "kosul": "Yusuf kayıkta. Hava oyunun rüzgârına göre; fırtına kodu yoksa 'rüzgâr var' de, uydurma deniz durumu yok.",
+    "metin": "Yusuf küpeşteye vurur. \"Binersen para, binmezsen yerinde kalırsın.\"",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Bin.",
+        "soz_no": 6,
+        "soz": "He had come a long way to this blue lawn, and his dream must have seemed so close that he could hardly fail to grasp it.",
+        "yazar": "F. Scott Fitzgerald",
+        "eser": "Muhteşem Gatsby (1925)",
+        "etki": "para: kayık ücreti kodda yoksa bir çayın üstü, kilitleme. enerji -. balık şansı artmaz.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      }
+    ],
+    "baglandigi_sistem": "Yusuf, para, enerji.",
+    "neden_faydali": "Mavi çimen burada deniz. Binmek para yer, balık vaadi yok.",
+    "not": "Türkçesi verilmedi. Çeviri yok."
+  },
+  {
+    "id": "so-soz-07",
+    "soz_no": 7,
+    "tur": "soz",
+    "yer": "Kıraathane bodrumu",
+    "konusan": "Kitap",
+    "kosul": "se-ic-04. İkinci sahne yok. Yazım Heav’n.",
+    "metin": "Cümle bu. Söylersen Haydar Türkçe ister. İnmekle aynı risk.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Cümleyi söyle, in.",
+        "soz_no": 7,
+        "soz": "Better to reign in Hell, than serve in Heav’n.",
+        "yazar": "John Milton",
+        "eser": "Paradise Lost (1667)",
+        "etki": "se-ic-04 misral etkisi. Yeni zafer yok.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      }
+    ],
+    "baglandigi_sistem": "kavga, aranma, look.",
+    "neden_faydali": "Eski paketteki cümle Heav’n diye düzeltilecek.",
+    "not": "Yazım Heav’n, verilen gibi. Türkçe yok."
+  },
+  {
+    "id": "so-soz-08",
+    "soz_no": 8,
+    "tur": "soz",
+    "yer": "Ev",
+    "konusan": "Nurettin Bey, ertesi gün",
+    "kosul": "Ev kötü. Şükran'ın binasındaysan duvar onun.",
+    "metin": "Kötü odayı değiştirmek para. Okuyup durmak para değil, moral o akşam.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Oku, odayı bırak.",
+        "soz_no": 8,
+        "soz": "The mind is its own place, and in itself can make a Heav’n of Hell, a Hell of Heav’n.",
+        "yazar": "John Milton",
+        "eser": "Paradise Lost (1667)",
+        "etki": "para 0. moral o akşam -. yarın iş zarı değişmez.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      }
+    ],
+    "baglandigi_sistem": "ev morali, para.",
+    "neden_faydali": "Cümle odayı tamir etmez.",
+    "not": ""
+  },
+  {
+    "id": "so-soz-20",
+    "soz_no": 20,
+    "tur": "soz",
+    "yer": "Akşam eşiği",
+    "konusan": "Nurettin Bey",
+    "kosul": "Bir iş daha var, enerji yetiyor ya da yetmiyor.",
+    "metin": "Nurettin tek satır uzatır. İşe çıkmak ya da çıkmamak.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Çıkma.",
+        "soz_no": 20,
+        "soz": "To be, or not to be, that is the question\n\nOlmak ya da olmamak, bütün mesele bu",
+        "yazar": "William Shakespeare",
+        "eser": "Hamlet",
+        "etki": "iş n -. enerji durur. Nurettin +1, çünkü sordun.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      }
+    ],
+    "baglandigi_sistem": "iş, enerji.",
+    "neden_faydali": "Olmak işe çıkmak. Çıkmamak da bir cevap, bedeli n.",
+    "not": ""
+  },
+  {
+    "id": "so-soz-22",
+    "soz_no": 22,
+    "tur": "soz",
+    "yer": "Sahaf",
+    "konusan": "Nurettin Bey, Emre oradaysa",
+    "kosul": "Emre 19, yetişkin. Nurettin'in yanında.",
+    "metin": "Nurettin Emre'ye iki satır okur. Sen lafa girersen saat gider.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Sus, saati Nurettin'e bırak.",
+        "soz_no": 22,
+        "soz": "There are more things in heaven and earth, Horatio, / Than are dreamt of in your philosophy.\n\nGökte ve yerde, Horatio, senin felsefende düşlenenden çok daha fazla şey var.",
+        "yazar": "William Shakespeare",
+        "eser": "Hamlet",
+        "etki": "saat gider. iliski Emre +1, Nurettin +1. senin işin gecikir.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      },
+      {
+        "id": "alay",
+        "metin": "\"Boş laf\" de.",
+        "etki": "iliski Emre -3. Nurettin -2. saat durur.",
+        "sonuc": "Dize yarıda kesilir. Bu, sözü kısaltmak değil; Emre'nin kalkması."
+      }
+    ],
+    "baglandigi_sistem": "Nurettin, Emre, saat.",
+    "neden_faydali": "Alay edersen Emre -3. O seçenek aşağıda.",
+    "not": ""
+  },
+  {
+    "id": "so-soz-60",
+    "soz_no": 60,
+    "tur": "soz",
+    "yer": "Ev, gece",
+    "konusan": "Kitap",
+    "kosul": "Kadir'de gece işin varsa.",
+    "metin": "Erken yatacaksan fırın saati kaçar.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Yat.",
+        "soz_no": 60,
+        "soz": "Longtemps, je me suis couché de bonne heure.\n\nUzun zaman erkenden yattım.",
+        "yazar": "Marcel Proust",
+        "eser": "Swann’ların Tarafı",
+        "etki": "uyku +. Kadir n -. o gece hamur yok.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      }
+    ],
+    "baglandigi_sistem": "uyku, fırın.",
+    "neden_faydali": "Erken yatmak bir gece vardiyasını yer.",
+    "not": ""
+  },
+  {
+    "id": "so-soz-61",
+    "soz_no": 61,
+    "tur": "soz",
+    "yer": "Rıhtım, ertesi gün",
+    "konusan": "Sen",
+    "kosul": "Dün biri gitti ya da bir söz tutulmadı.",
+    "metin": "Hatırlayıp söylemek bağı değiştirir. Hatırlayıp susmak değiştirmez.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Söyle.",
+        "soz_no": 61,
+        "soz": "Et tout d’un coup le souvenir m’est apparu.\n\nVe birden anı belirdi.",
+        "yazar": "Marcel Proust",
+        "eser": "Swann’ların Tarafı",
+        "etki": "iliski o kişi +2 ya da -2, dünün cümlesine göre. yanlış kişiye söylersen -3.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      }
+    ],
+    "baglandigi_sistem": "ilişki.",
+    "neden_faydali": "Anı tek başına puan değil.",
+    "not": ""
+  },
+  {
+    "id": "so-soz-62",
+    "soz_no": 62,
+    "tur": "soz",
+    "yer": "Sahaf",
+    "konusan": "Nurettin Bey",
+    "kosul": "Nurettin ayna cümlesini okur.",
+    "metin": "Bugünü olduğu gibi anlatırsan bir kişi kırılır, bir kişi inanır.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Olduğu gibi söyle.",
+        "soz_no": 62,
+        "soz": "Un roman : c’est un miroir qu’on promène le long d’un chemin.\n\nRoman: yol boyunca gezdirilen bir aynadır.",
+        "yazar": "Stendhal",
+        "eser": "Kırmızı ve Siyah",
+        "etki": "bir ilişkide +2, birinde -2. yalan seçeneği maske.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      }
+    ],
+    "baglandigi_sistem": "maske, ilişki.",
+    "neden_faydali": "Ayna övgü dağıtmaz.",
+    "not": ""
+  },
+  {
+    "id": "so-soz-63",
+    "soz_no": 63,
+    "tur": "soz",
+    "yer": "Sahaf, devam",
+    "konusan": "Nurettin Bey",
+    "kosul": "62'yi okuduysan bu sayfa açılır. Okumadıysan kapalı.",
+    "metin": "İkinci cümle daha uzun. Bitirirsen saat biter, Nurettin kitabı o gün satmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Bitir.",
+        "soz_no": 63,
+        "soz": "…un roman est un miroir qui se promène sur une grande route. Tantôt il reflète à vos yeux l’azur des cieux, tantôt la fange des bourbiers de la route.\n\n…roman büyük bir yolda gezinen bir aynadır. Kimi zaman gözlerinize göğün mavisini, kimi zaman yoldaki su birikintilerinin çamurunu yansıtır.",
+        "yazar": "Stendhal",
+        "eser": "Kırmızı ve Siyah",
+        "etki": "saat biter. Nurettin o gün satış yapmaz, sen de alamazsın. iliski +2.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      }
+    ],
+    "baglandigi_sistem": "saat, sahaf satışı.",
+    "neden_faydali": "Uzun sayfa bir satışı keser.",
+    "not": ""
+  },
+  {
+    "id": "so-soz-64",
+    "soz_no": 64,
+    "tur": "soz",
+    "yer": "Sahaf kapağı",
+    "konusan": "Nurettin Bey",
+    "kosul": "Kitabın iç kapağı.",
+    "metin": "Nurettin \"bunu herkese okuma\" der. Okursan mahalle duyar, duymazsa bağ durur.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Yalnız ona oku.",
+        "soz_no": 64,
+        "soz": "TO THE HAPPY FEW\n\nMutlu azınlığa",
+        "yazar": "Stendhal",
+        "eser": "Parma Manastırı",
+        "etki": "iliski Nurettin +1. başkası duymaz.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      },
+      {
+        "id": "kahve",
+        "metin": "Kahvede oku.",
+        "etki": "Nurettin -2. masa 0.",
+        "sonuc": "Cümle duyulur, bir işe yaramaz."
+      }
+    ],
+    "baglandigi_sistem": "Nurettin.",
+    "neden_faydali": "Kahvede okursan Nurettin -2, çünkü kapak bunu istemez.",
+    "not": ""
+  },
+  {
+    "id": "so-soz-70",
+    "soz_no": 70,
+    "tur": "soz",
+    "yer": "İskele",
+    "konusan": "Halil Amca",
+    "kosul": "Halil rıhtımda. Çocuk yok.",
+    "metin": "Halil tekerlemeyi yarım bırakır. Bitirirsen Gülay duyar, gülümser. Necdet'in önünde bitirme.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Halil'le bitir.",
+        "soz_no": 70,
+        "soz": "Geçme Namık Kemal köprüsünden, ürkütürsün vakvakları; ebenin bahçesine çam diktim, git topla kozalakları.",
+        "yazar": null,
+        "eser": null,
+        "etki": "iliski Halil +1, Gülay +1. Necdet oradaysa o seçenek ayrı, bağ -1 çünkü gürültü, hakaret değil.",
+        "sonuc": "Söz aynen kalır. Kısaltma."
+      },
+      {
+        "id": "birak",
+        "metin": "Kapa. Sözü okuma.",
+        "etki": "Saat durur. Sözün etkisi işlemez.",
+        "sonuc": "Metin ekrana gelmez."
+      },
+      {
+        "id": "necdet",
+        "metin": "Necdet'in önünde, yüksek sesle bitir.",
+        "etki": "Necdet -2. Halil 0.",
+        "sonuc": "Gürültü. Şaka ona değil, sese gider."
+      }
+    ],
+    "baglandigi_sistem": "Halil, Gülay.",
+    "neden_faydali": "Tekerleme süs değil; kimin önünde bittiği bağı değiştirir.",
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  }
+]

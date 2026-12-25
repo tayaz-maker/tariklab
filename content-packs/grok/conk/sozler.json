@@ -1,0 +1,698 @@
+[
+  {
+    "no": 1,
+    "yazar": "Ahmet Haşim",
+    "eser": "Merdiven (Piyale, 1926)",
+    "metin": "Ağır, ağır çıkacaksın bu merdivenlerden,\nEteklerinde güneş rengi bir yığın yaprak,\nVe bir zaman bakacaksın semâya ağlayarak…\n\nSular sarardı… yüzün perde perde solmakta,\nKızıl havâları seyret ki akşam olmakta…\n\nEğilmiş arza, kanar, muttasıl kanar güller;\nDurur alev gibi dallarda kanlı bülbüller,\nSular mı yandı? Neden tunca benziyor mermer?\n\nBu bir lisân-ı hafîdir ki rûha dolmakta,\nKızıl havâları seyret ki akşam olmakta…",
+    "oyun": "social-engine",
+    "not": "Türkçe eser. Kamuya mal. Noktalama bu kayıtaki gibi."
+  },
+  {
+    "no": 2,
+    "yazar": "F. Scott Fitzgerald",
+    "eser": "Muhteşem Gatsby (1925)",
+    "metin": "So we beat on, boats against the current, borne back ceaselessly into the past.",
+    "oyun": "social-engine",
+    "not": "Türkçesi verilmedi. Çeviri yok."
+  },
+  {
+    "no": 3,
+    "yazar": "F. Scott Fitzgerald",
+    "eser": "Muhteşem Gatsby (1925)",
+    "metin": "I was within and without, simultaneously enchanted and repelled by the inexhaustible variety of life.",
+    "oyun": "social-engine",
+    "not": "Türkçesi verilmedi. Çeviri yok."
+  },
+  {
+    "no": 4,
+    "yazar": "F. Scott Fitzgerald",
+    "eser": "Muhteşem Gatsby (1925)",
+    "metin": "Gatsby believed in the green light, the orgiastic future that year by year recedes before us.",
+    "oyun": "social-engine",
+    "turkce": "Gatsby yeşil ışığa inanıyordu; yıldan yıla önümüzden uzaklaşan o coşkulu geleceğe.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 5,
+    "yazar": "F. Scott Fitzgerald",
+    "eser": "Muhteşem Gatsby (1925)",
+    "metin": "Whenever you feel like criticizing anyone… just remember that all the people in this world haven’t had the advantages that you’ve had.",
+    "oyun": "social-engine",
+    "turkce": "Birini eleştirmek içinden geldiğinde, bu dünyadaki herkesin senin sahip olduğun imkânlara sahip olmadığını hatırla.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 6,
+    "yazar": "F. Scott Fitzgerald",
+    "eser": "Muhteşem Gatsby (1925)",
+    "metin": "He had come a long way to this blue lawn, and his dream must have seemed so close that he could hardly fail to grasp it.",
+    "oyun": "social-engine",
+    "not": "Türkçesi verilmedi. Çeviri yok."
+  },
+  {
+    "no": 7,
+    "yazar": "John Milton",
+    "eser": "Paradise Lost (1667)",
+    "metin": "Better to reign in Hell, than serve in Heav’n.",
+    "oyun": "social-engine",
+    "not": "Yazım Heav’n, verilen gibi. Türkçe yok."
+  },
+  {
+    "no": 8,
+    "yazar": "John Milton",
+    "eser": "Paradise Lost (1667)",
+    "metin": "The mind is its own place, and in itself can make a Heav’n of Hell, a Hell of Heav’n.",
+    "oyun": "social-engine"
+  },
+  {
+    "no": 9,
+    "yazar": "John Milton",
+    "eser": "Paradise Lost (1667)",
+    "metin": "Which way I fly is Hell; myself am Hell.",
+    "oyun": "cete-savaslari"
+  },
+  {
+    "no": 10,
+    "yazar": "John Milton",
+    "eser": "Paradise Lost (1667)",
+    "metin": "The World was all before them, where to choose / Their place of rest, and Providence their guide",
+    "oyun": "son-kasaba",
+    "turkce": "Bütün dünya önlerindeydi, dinlenecekleri yeri seçmeleri için; / yol göstericileri de İlahi Takdir",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 11,
+    "yazar": "Dante Alighieri",
+    "eser": "İlahi Komedya",
+    "metin": "Nel mezzo del cammin di nostra vita / mi ritrovai per una selva oscura, / ché la diritta via era smarrita.",
+    "oyun": "fetret",
+    "turkce": "Hayat yolumuzun ortasında / kendimi karanlık bir ormanda buldum, / çünkü doğru yol kaybolmuştu.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı.",
+    "not": "1402 ağzı değil. Oyunda bir kitap kapağı; kişi bunu günlük söz gibi söylemez. Türkçe bu paketin notu."
+  },
+  {
+    "no": 12,
+    "yazar": "Dante Alighieri",
+    "eser": "İlahi Komedya",
+    "metin": "Lasciate ogne speranza, voi ch’intrate",
+    "oyun": "cete-savaslari",
+    "turkce": "Ey içeri girenler, bütün umudunuzu bırakın.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 13,
+    "yazar": "Dante Alighieri",
+    "eser": "İlahi Komedya",
+    "metin": "l’amor che move il sole e l’altre stelle.",
+    "oyun": "hanedanian",
+    "turkce": "güneşi ve öteki yıldızları döndüren sevgi.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 14,
+    "yazar": "Homeros",
+    "eser": "İlyada",
+    "metin": "Μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος",
+    "oyun": "cete-savaslari",
+    "not": "Verilen Türkçe kullanılmadı: kullanıcı, bilinen bir İlyada çevirisine çok yakın dedi. Yalnız Yunanca."
+  },
+  {
+    "no": 15,
+    "yazar": "Homeros",
+    "eser": "Odysseia",
+    "metin": "Ἄνδρα μοι ἔννεπε, Μοῦσα, πολύτροπον",
+    "oyun": "hanedanian",
+    "turkce": "Bana o çok yönlü adamı anlat, ey Musa",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 16,
+    "yazar": "Vergilius",
+    "eser": "Aeneis",
+    "metin": "Arma virumque cano, Trojae qui primus ab oris…",
+    "oyun": "fetret",
+    "turkce": "Silahları ve o adamı söylüyorum; kaderin sürgünü olarak Troya kıyılarından İtalya’ya ilk gelen odur.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı.",
+    "not": "Latince kitap. 1402 ağzıyla söyletme. Türkçe not."
+  },
+  {
+    "no": 17,
+    "yazar": "Thomas Malory",
+    "eser": "Le Morte d’Arthur",
+    "metin": "Hic iacet Arthurus, rex quondam rexque futurus.",
+    "oyun": "hanedanian",
+    "turkce": "Burada yatar Arthur, bir zamanın ve geleceğin kralı.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 18,
+    "yazar": "Firdevsi",
+    "eser": "Şehname",
+    "metin": "توانا بود هر که دانا بود — Tevânâ bovad her ke dânâ bovad.",
+    "oyun": "fetret",
+    "turkce": "Bilen kişi güçlüdür.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı.",
+    "not": "Farsça dize. Dönemin bilgini okuyabilir. Türkçe verilen cümle, eski ağza çevrilmedi."
+  },
+  {
+    "no": 19,
+    "yazar": "Yusuf Has Hacib",
+    "eser": "Kutadgu Bilig",
+    "metin": "Sözüñni küdezgil başıñ barmasun, tiliñni küdezgil tişiñ sınmasun.",
+    "oyun": "fetret",
+    "turkce": "Sözünü koru ki başın gitmesin; dilini koru ki dişin kırılmasın.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı.",
+    "not": "11. yüzyıl. 1402’de bir kâtip bunu öğüt diye okuyabilir. Metin aynen."
+  },
+  {
+    "no": 20,
+    "yazar": "William Shakespeare",
+    "eser": "Hamlet",
+    "metin": "To be, or not to be, that is the question",
+    "oyun": "social-engine",
+    "turkce": "Olmak ya da olmamak, bütün mesele bu",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 21,
+    "yazar": "William Shakespeare",
+    "eser": "Hamlet",
+    "metin": "Something is rotten in the state of Denmark.",
+    "oyun": "tc-sim",
+    "turkce": "Danimarka devletinde çürümüş bir şey var.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 22,
+    "yazar": "William Shakespeare",
+    "eser": "Hamlet",
+    "metin": "There are more things in heaven and earth, Horatio, / Than are dreamt of in your philosophy.",
+    "oyun": "social-engine",
+    "turkce": "Gökte ve yerde, Horatio, senin felsefende düşlenenden çok daha fazla şey var.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 23,
+    "yazar": "J.W. von Goethe",
+    "eser": "Genç Werther’in Acıları",
+    "metin": "Wie froh bin ich, daß ich weg bin!",
+    "oyun": "addicted",
+    "turkce": "Gittiğim için ne kadar sevinçliyim!",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 24,
+    "yazar": "J.W. von Goethe",
+    "eser": "Genç Werther’in Acıları",
+    "metin": "Auch halte ich mein Herzchen wie ein krankes Kind; jeder Wille wird ihm gestattet.",
+    "oyun": "addicted",
+    "turkce": "Yüreciğime de hasta bir çocuğa davranır gibi davranıyorum; her isteği yerine getiriliyor.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 25,
+    "yazar": "J.W. von Goethe",
+    "eser": "Faust",
+    "metin": "Zwei Seelen wohnen, ach! in meiner Brust, / Die eine will sich von der andern trennen",
+    "oyun": "addicted",
+    "turkce": "Ah, iki ruh yaşıyor göğsümde, / biri ötekinden ayrılmak istiyor",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 26,
+    "yazar": "J.W. von Goethe",
+    "eser": "Faust",
+    "metin": "Ich bin der Geist, der stets verneint!",
+    "oyun": "addicted",
+    "turkce": "Ben hep inkâr eden ruhum!",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 27,
+    "yazar": "J.W. von Goethe",
+    "eser": "Faust",
+    "metin": "Grau, teurer Freund, ist alle Theorie, / Und grün des Lebens goldner Baum.",
+    "oyun": "tc-sim-boardworld",
+    "turkce": "Gridir, sevgili dostum, bütün kuram; / yeşildir hayatın altın ağacı.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 28,
+    "yazar": "Cervantes",
+    "eser": "Don Quijote",
+    "metin": "En un lugar de la Mancha, de cuyo nombre no quiero acordarme…",
+    "oyun": "son-kasaba",
+    "turkce": "La Mancha’da, adını hatırlamak istemediğim bir köyde…",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 29,
+    "yazar": "Cervantes",
+    "eser": "Don Quijote",
+    "metin": "La libertad, Sancho, es uno de los más preciosos dones que a los hombres dieron los cielos…",
+    "oyun": "tc-sim",
+    "turkce": "Özgürlük, Sancho, göklerin insanlara verdiği en değerli armağanlardan biridir…",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 30,
+    "yazar": "Franz Kafka",
+    "eser": "Dönüşüm",
+    "metin": "Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt.",
+    "oyun": "addicted",
+    "turkce": "Gregor Samsa bir sabah huzursuz düşlerden uyandığında, kendini yatağında devasa bir böceğe dönüşmüş buldu.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 31,
+    "yazar": "Franz Kafka",
+    "eser": "Dava",
+    "metin": "Jemand mußte Josef K. verleumdet haben, denn ohne daß er etwas Böses getan hätte, wurde er eines Morgens verhaftet.",
+    "oyun": "tc-sim",
+    "turkce": "Birisi Josef K. hakkında iftira etmiş olmalıydı; çünkü hiçbir kötülük yapmadığı hâlde bir sabah tutuklandı.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 32,
+    "yazar": "Franz Kafka",
+    "eser": "Dava",
+    "metin": "Vor dem Gesetz steht ein Türhüter.",
+    "oyun": "cete-savaslari",
+    "turkce": "Yasanın önünde bir kapı bekçisi durur.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 33,
+    "yazar": "Fyodor Dostoyevski",
+    "eser": "Suç ve Ceza",
+    "metin": "Ко всему-то подлец-человек привыкает!",
+    "oyun": "addicted",
+    "turkce": "İnsan denen alçak her şeye alışıyor!",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 34,
+    "yazar": "Fyodor Dostoyevski",
+    "eser": "Suç ve Ceza",
+    "metin": "Соврать по-своему — ведь это почти лучше, чем правда по одному по-чужому; в первом случае ты человек, а во втором ты только что птица!",
+    "oyun": "addicted",
+    "turkce": "Kendi bildiğin gibi yalan söylemek, başkasının doğrusunu söylemekten neredeyse daha iyidir; birincisinde insansın, ikincisinde yalnızca bir kuşsun!",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 35,
+    "yazar": "Fyodor Dostoyevski",
+    "eser": "Suç ve Ceza",
+    "metin": "Страдание и боль всегда обязательны для широкого сознания и глубокого сердца.",
+    "oyun": "addicted",
+    "turkce": "Acı ve ıstırap, geniş bir bilinç ve derin bir yürek için her zaman kaçınılmazdır.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 36,
+    "yazar": "Fyodor Dostoyevski",
+    "eser": "Suç ve Ceza",
+    "metin": "Я не тебе поклонился, я всему страданию человеческому поклонился.",
+    "oyun": "addicted",
+    "turkce": "Ben senin önünde eğilmedim, bütün insan ıstırabının önünde eğildim.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 37,
+    "yazar": "Fyodor Dostoyevski",
+    "eser": "Suç ve Ceza",
+    "metin": "Тварь ли я дрожащая или право имею…",
+    "oyun": "cete-savaslari",
+    "turkce": "Titreyen bir yaratık mıyım ben, yoksa hakkım var mı?",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 38,
+    "yazar": "Fyodor Dostoyevski",
+    "eser": "Yeraltından Notlar",
+    "metin": "Я человек больной... Я злой человек. Непривлекательный я человек.",
+    "oyun": "addicted",
+    "turkce": "Ben hasta bir adamım... Kötü bir adamım ben. Hiç de çekici olmayan bir adamım.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 39,
+    "yazar": "Fyodor Dostoyevski",
+    "eser": "Yeraltından Notlar",
+    "metin": "Клянусь вам, господа, что слишком сознавать — это болезнь, настоящая, полная болезнь.",
+    "oyun": "addicted",
+    "turkce": "Yemin ederim beyler, fazlasıyla bilinçli olmak bir hastalıktır, gerçek, tam bir hastalık.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 40,
+    "yazar": "Fyodor Dostoyevski",
+    "eser": "Yeraltından Notlar",
+    "metin": "А ведь дважды два четыре есть уже не жизнь, господа, а начало смерти.",
+    "oyun": "addicted",
+    "turkce": "Oysa iki kere iki dört artık hayat değildir beyler, ölümün başlangıcıdır.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 41,
+    "yazar": "Fyodor Dostoyevski",
+    "eser": "Yeraltından Notlar",
+    "metin": "Свету ли провалиться, или вот мне чаю не пить? Я скажу, что свету провалиться, а чтоб мне чай всегда пить.",
+    "oyun": "addicted",
+    "turkce": "Dünya mı batsın, yoksa ben mi çaysız kalayım? Dünya batsın derim, yeter ki ben çayımı hep içeyim.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 42,
+    "yazar": "Fyodor Dostoyevski",
+    "eser": "Karamazov Kardeşler",
+    "metin": "Above all, don’t lie to yourself.",
+    "oyun": "addicted",
+    "turkce": "Her şeyden önce kendinize yalan söylemeyin.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı.",
+    "not": "İngilizce: Constance Garnett. Türkçe verilen cümle."
+  },
+  {
+    "no": 43,
+    "yazar": "Fyodor Dostoyevski",
+    "eser": "Karamazov Kardeşler",
+    "metin": "Fathers and teachers, I ponder, “What is hell?” I maintain that it is the suffering of being unable to love.",
+    "oyun": "addicted",
+    "turkce": "Babalar ve öğretmenler, düşünürüm: “Cehennem nedir?” Bence o, artık sevememenin acısıdır.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı.",
+    "not": "İngilizce: Constance Garnett."
+  },
+  {
+    "no": 44,
+    "yazar": "Fyodor Dostoyevski",
+    "eser": "Karamazov Kardeşler",
+    "metin": "The awful thing is that beauty is mysterious as well as terrible. God and the devil are fighting there and the battlefield is the heart of man.",
+    "oyun": "addicted",
+    "turkce": "Korkunç olan şu: güzellik hem gizemli hem dehşet verici. Orada Tanrı ile şeytan savaşıyor ve savaş alanı insanın yüreği.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı.",
+    "not": "İngilizce: Constance Garnett."
+  },
+  {
+    "no": 45,
+    "yazar": "Fyodor Dostoyevski",
+    "eser": "Karamazov Kardeşler",
+    "metin": "Love in action is a harsh and dreadful thing compared with love in dreams.",
+    "oyun": "addicted",
+    "turkce": "Eylemdeki sevgi, düşlerdeki sevgiyle karşılaştırıldığında sert ve korkunç bir şeydir.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı.",
+    "not": "İngilizce: Constance Garnett."
+  },
+  {
+    "no": 46,
+    "yazar": "Lev Tolstoy",
+    "eser": "Anna Karenina",
+    "metin": "Все счастливые семьи похожи друг на друга, каждая несчастливая семья несчастлива по-своему.",
+    "oyun": "apartman",
+    "turkce": "Bütün mutlu aileler birbirine benzer; her mutsuz aile ise kendine özgü biçimde mutsuzdur.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 47,
+    "yazar": "Lev Tolstoy",
+    "eser": "Anna Karenina",
+    "metin": "All the variety, all the charm, all the beauty of life is made up of light and shadow.",
+    "oyun": "apartman",
+    "turkce": "Hayatın bütün çeşitliliği, bütün çekiciliği, bütün güzelliği ışıkla gölgeden oluşur.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı.",
+    "not": "İngilizce: Constance Garnett."
+  },
+  {
+    "no": 48,
+    "yazar": "Lev Tolstoy",
+    "eser": "Savaş ve Barış",
+    "metin": "And there is no greatness where simplicity, goodness, and truth are absent.",
+    "oyun": "hanedanian",
+    "turkce": "Sadeliğin, iyiliğin ve hakikatin olmadığı yerde büyüklük de yoktur.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı.",
+    "not": "İngilizce: Louise ve Aylmer Maude."
+  },
+  {
+    "no": 49,
+    "yazar": "Lev Tolstoy",
+    "eser": "Savaş ve Barış",
+    "metin": "If no one fought except on his own conviction, there would be no wars…",
+    "oyun": "hanedanian",
+    "turkce": "Herkes yalnızca kendi inancı için savaşsaydı, savaş diye bir şey olmazdı.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı.",
+    "not": "İngilizce: Louise ve Aylmer Maude."
+  },
+  {
+    "no": 50,
+    "yazar": "İvan Turgenyev",
+    "eser": "Babalar ve Oğullar",
+    "metin": "Nature’s not a temple, but a workshop, and man’s the workman in it.",
+    "oyun": "son-kasaba",
+    "turkce": "Doğa bir tapınak değil, bir atölyedir; insan da orada çalışan işçidir.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı.",
+    "not": "İngilizce: Constance Garnett."
+  },
+  {
+    "no": 51,
+    "yazar": "Jane Austen",
+    "eser": "Gurur ve Önyargı",
+    "metin": "It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife.",
+    "oyun": "apartman",
+    "turkce": "Herkesin kabul ettiği bir gerçektir ki, iyi bir servete sahip bekâr bir erkeğin bir eşe ihtiyacı vardır.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 52,
+    "yazar": "Jane Austen",
+    "eser": "Gurur ve Önyargı",
+    "metin": "I could easily forgive his pride, if he had not mortified mine.",
+    "oyun": "apartman",
+    "turkce": "O benim gururumu kırmamış olsaydı, onun gururunu kolayca bağışlardım.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 53,
+    "yazar": "Jane Austen",
+    "eser": "Gurur ve Önyargı",
+    "metin": "There is a stubbornness about me that never can bear to be frightened at the will of others.",
+    "oyun": "apartman",
+    "turkce": "Bende, başkalarının isteğiyle korkutulmaya asla dayanamayan bir inatçılık var.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 54,
+    "yazar": "Emily Brontë",
+    "eser": "Uğultulu Tepeler",
+    "metin": "Whatever our souls are made of, his and mine are the same…",
+    "oyun": "apartman",
+    "turkce": "Ruhlarımız neden yapılmışsa, onunki ile benimki aynı şeyden yapılmış…",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 55,
+    "yazar": "Emily Brontë",
+    "eser": "Uğultulu Tepeler",
+    "metin": "Nelly, I am Heathcliff!",
+    "oyun": "apartman",
+    "turkce": "Nelly, ben Heathcliff’im!",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 56,
+    "yazar": "Emily Brontë",
+    "eser": "Uğultulu Tepeler",
+    "metin": "I cannot live without my life! I cannot live without my soul!",
+    "oyun": "apartman",
+    "turkce": "Hayatım olmadan yaşayamam! Ruhum olmadan yaşayamam!",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 57,
+    "yazar": "Arthur Conan Doyle",
+    "eser": "Baskervillerin Köpeği",
+    "metin": "Mr. Holmes, they were the footprints of a gigantic hound!",
+    "oyun": "racon",
+    "turkce": "Bay Holmes, bunlar devasa bir köpeğin ayak izleriydi!",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 58,
+    "yazar": "Arthur Conan Doyle",
+    "eser": "Baskervillerin Köpeği",
+    "metin": "The world is full of obvious things which nobody by any chance ever observes.",
+    "oyun": "racon",
+    "turkce": "Dünya, kimsenin şans eseri bile fark etmediği apaçık şeylerle dolu.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 59,
+    "yazar": "Arthur Conan Doyle",
+    "eser": "Korku Vadisi",
+    "metin": "Mediocrity knows nothing higher than itself; but talent instantly recognizes genius…",
+    "oyun": "tc-sim-boardworld",
+    "turkce": "Vasatlık kendinden yükseğini tanımaz; ama yetenek dehayı hemen tanır…",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 60,
+    "yazar": "Marcel Proust",
+    "eser": "Swann’ların Tarafı",
+    "metin": "Longtemps, je me suis couché de bonne heure.",
+    "oyun": "social-engine",
+    "turkce": "Uzun zaman erkenden yattım.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 61,
+    "yazar": "Marcel Proust",
+    "eser": "Swann’ların Tarafı",
+    "metin": "Et tout d’un coup le souvenir m’est apparu.",
+    "oyun": "social-engine",
+    "turkce": "Ve birden anı belirdi.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 62,
+    "yazar": "Stendhal",
+    "eser": "Kırmızı ve Siyah",
+    "metin": "Un roman : c’est un miroir qu’on promène le long d’un chemin.",
+    "oyun": "social-engine",
+    "turkce": "Roman: yol boyunca gezdirilen bir aynadır.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 63,
+    "yazar": "Stendhal",
+    "eser": "Kırmızı ve Siyah",
+    "metin": "…un roman est un miroir qui se promène sur une grande route. Tantôt il reflète à vos yeux l’azur des cieux, tantôt la fange des bourbiers de la route.",
+    "oyun": "social-engine",
+    "turkce": "…roman büyük bir yolda gezinen bir aynadır. Kimi zaman gözlerinize göğün mavisini, kimi zaman yoldaki su birikintilerinin çamurunu yansıtır.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 64,
+    "yazar": "Stendhal",
+    "eser": "Parma Manastırı",
+    "metin": "TO THE HAPPY FEW",
+    "oyun": "social-engine",
+    "turkce": "Mutlu azınlığa",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 65,
+    "yazar": "Choderlos de Laclos",
+    "eser": "Tehlikeli İlişkiler",
+    "metin": "Ce n’est pas ma faute.",
+    "oyun": "cete-savaslari",
+    "turkce": "Benim suçum değil.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 66,
+    "yazar": "D.H. Lawrence",
+    "eser": "Lady Chatterley’in Sevgilisi",
+    "metin": "Ours is essentially a tragic age, so we refuse to take it tragically.",
+    "oyun": "tc-sim",
+    "turkce": "Çağımız özünde trajik bir çağ; bu yüzden onu trajik karşılamayı reddediyoruz.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 67,
+    "yazar": "Henry Fielding",
+    "eser": "Tom Jones",
+    "metin": "Prudence and circumspection are necessary even to the best of men. They are indeed, as it were, a guard to Virtue, without which she can never be safe.",
+    "oyun": "son-kasaba",
+    "turkce": "Sağduyu ve ihtiyat, insanların en iyisi için bile gereklidir. Onlar, deyim yerindeyse, Erdem’in bekçisidir; onlarsız Erdem asla güvende olamaz.",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı."
+  },
+  {
+    "no": 68,
+    "yazar": "Oliver Goldsmith",
+    "eser": "Vicar of Wakefield",
+    "metin": "When lovely woman stoops to folly, / And finds too late that men betray, / What charm can sooth her melancholy, / What art can wash her guilt away?",
+    "oyun": "apartman",
+    "turkce": "Güzel bir kadın bir aptallığa düşer de / Erkeklerin ihanetini çok geç anlarsa, / Hangi büyü avutur onun hüznünü, / Hangi sanat yıkar onun suçunu?",
+    "turkce_not": "Verilen Türkçe aynen. Bu paket uydurmadı.",
+    "not": "Verilen yazım: sooth. Düzeltme."
+  },
+  {
+    "no": 69,
+    "yazar": null,
+    "eser": null,
+    "metin": "İflas eden kasap son kuzuyu kendisine kesermiş.",
+    "oyun": "racon",
+    "tur": "halk",
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  },
+  {
+    "no": 70,
+    "yazar": null,
+    "eser": null,
+    "metin": "Geçme Namık Kemal köprüsünden, ürkütürsün vakvakları; ebenin bahçesine çam diktim, git topla kozalakları.",
+    "oyun": "social-engine",
+    "tur": "halk",
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  },
+  {
+    "no": 71,
+    "yazar": null,
+    "eser": null,
+    "metin": "İnsanın akıllı savunucusu olmazsa, aptal düşman bazen daha çok yardımcı olur.",
+    "oyun": "cete-savaslari",
+    "tur": "halk",
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  },
+  {
+    "no": 72,
+    "yazar": null,
+    "eser": null,
+    "metin": "Eğer insan bir yerde kendini görüyorsa, kendine bakar.",
+    "oyun": "apartman",
+    "tur": "halk",
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  },
+  {
+    "no": 73,
+    "yazar": null,
+    "eser": null,
+    "metin": "Kız alırsan soydan, et alırsan koldan.",
+    "oyun": "racon",
+    "tur": "halk",
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  },
+  {
+    "no": 74,
+    "yazar": null,
+    "eser": null,
+    "metin": "Şeytan bile günah peşinde bu kadar takıntılı değildir.",
+    "oyun": "racon",
+    "tur": "halk",
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  },
+  {
+    "no": 75,
+    "yazar": null,
+    "eser": null,
+    "metin": "Bizi kandıranlar kandırılmış.",
+    "oyun": "racon",
+    "tur": "halk",
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  },
+  {
+    "no": 76,
+    "yazar": null,
+    "eser": null,
+    "metin": "Öyle horozlar vardır ki öttükleri için güneşin doğduğunu zannederler.",
+    "oyun": "son-kasaba",
+    "tur": "halk",
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  },
+  {
+    "no": 77,
+    "yazar": null,
+    "eser": null,
+    "metin": "A Russian wise man once said: “The church is near, but the road is icy. The bar is far, but we will walk carefully.”",
+    "oyun": "addicted",
+    "tur": "halk",
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  }
+]
