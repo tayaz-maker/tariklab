@@ -19,11 +19,11 @@ import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { talkChoose, talkStart } from "../sim/player.ts";
 import { eldenOptions, takasCheck, takaslik, worth } from "../sim/trade.ts";
-import { YUVA_TL, aday, duserMi, evNotu, imzaSans, okunan, senetAy, vefaDates, vefaLines, vefaMinute, vefaOf, yuvaWhy } from "../sim/vefa.ts";
+import { YUVA_TL, aday, duserMi, evNotu, imzaSans, okunan, senetAy, vefaDates, vefaLines, vefaMinute, vefaOf, yas65Grup, yas65Why, YAS65_TL, yuvaWhy } from "../sim/vefa.ts";
 import { GOODS } from "../world/goods.ts";
 import type { Way } from "../world/nizam.ts";
 import type { Sahne } from "../world/oyun.ts";
-import { BAKIM_EV, BAKIM_TL, BAKIM_UZAK, DUSTU, GORUCU, KEFIL_GEC, KEFIL_SOR, LISE, SENET_GUN, VASIYET, YASLAR, YUVA_ADI, YUVA_AN } from "../world/vefa.ts";
+import { BAKIM_EV, BAKIM_TL, BAKIM_UZAK, DUSTU, GORUCU, KEFIL_GEC, KEFIL_SOR, LISE, SENET_GUN, VASIYET, YAS65, YASLAR, YUVA_ADI, YUVA_AN } from "../world/vefa.ts";
 
 const EV = { x: 10.5, y: 5.5 };
 const go = (w: World, m: number): void => {
@@ -588,4 +588,53 @@ test("what is owed is in the save, an old life opens without any of it, and the 
   const a = run();
   assert.equal(run(), a);
   assert.ok(a.length > 200, a);
+});
+
+test("whoever is sixty-five and has nothing coming in fills in a form: two people look at the refrigerator, and there is something every month, until there is something else", () => {
+  const w = life(400, hm(12), 5, { money: 100 }, { age: 66 }),
+    p = w.player;
+  p.fin.bank = 400;
+  p.career.job = null;
+  const group = (): ReturnType<typeof yas65Grup>[number] | undefined => serviceView(w, "muhtar").groups.find((g) => g.title === YAS65.grup);
+  assert.ok(group() && !group()!.actions[0].off);
+  // not for whoever is younger, has a pension, a wage, a house or something put by
+  const no = (more: () => void, back: () => void): void => {
+    more();
+    assert.ok(yas65Why(w) !== "", yas65Why(w));
+    back();
+    assert.equal(yas65Why(w), "");
+  };
+  no(() => void (p.career.pension = 1300), () => void (p.career.pension = 0));
+  no(() => void (p.fin.bank = 9000), () => void (p.fin.bank = 400));
+  no(() => void p.props.push({ id: "daire1", kind: "daire", label: "x", base: 1, paid: 1, let: false, cond: 80 }), () => void p.props.pop());
+  assert.deepEqual(yas65Grup(life(60)), []);
+  assert.ok(!lost(serviceAct(w, "muhtar", "yas65", 0)));
+  assert.ok(group()!.actions[0].off);
+  const day = dayOf(minuteOf(w));
+  let last = p.fin.bank;
+  const paid: number[] = [];
+  for (let d = 1; d <= 130; d++) {
+    go(w, (day + d) * DAY + hm(10));
+    vefaMinute(w, minuteOf(w));
+    if (p.fin.bank > last) paid.push(d);
+    last = p.fin.bank;
+  }
+  assert.deepEqual(paid, [21, 51, 81, 111]);
+  assert.equal(Math.round(p.fin.bank), 400 + 4 * YAS65_TL);
+  // work is found, or a child sees to it: it stops, and says so
+  p.career.pension = 1300;
+  for (let d = 131; d <= 170; d++) {
+    go(w, (day + d) * DAY + hm(10));
+    vefaMinute(w, minuteOf(w));
+  }
+  assert.equal(Math.round(p.fin.bank), 400 + 4 * YAS65_TL);
+  assert.ok(p.phone.msgs.some((q) => q.text === YAS65.bitti) && !p.vefa!.f.yas65);
+  // asked for by whoever has something: two people come, and go again
+  const q = life(400, hm(12), 5, { money: 100 }, { age: 66 });
+  q.player.fin.bank = 400;
+  serviceAct(q, "muhtar", "yas65", 0);
+  q.player.fin.bank = 20000;
+  go(q, 421 * DAY + hm(10));
+  vefaMinute(q, minuteOf(q));
+  assert.ok(!q.player.vefa!.f.yas65 && !lost(q.player.phone.msgs.at(-1)!.text) && q.player.fin.bank === 20000);
 });

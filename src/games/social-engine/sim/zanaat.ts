@@ -127,7 +127,6 @@ export const kabulSans = (q: number, once: number): number => clamp(q * 1.15 - 0
 function dergiCevap(w: World, o: Zanaat["oyku"][number]): void {
   const p = w.player,
     z = zanOf(w),
-    m = minuteOf(w),
     ok = hash(w.seed, hashStr(o.ad), 9609) < kabulSans(o.q, p.done.dergi ?? 0);
   o.st = ok ? "kabul" : "ret";
   if (!ok) {

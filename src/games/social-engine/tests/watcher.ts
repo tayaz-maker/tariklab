@@ -45,7 +45,7 @@ import { saatOf } from "../sim/saat.ts";
 import { sonCuma } from "../sim/hobi.ts";
 import type { Cause } from "../world/fate.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci", "oyuncu", "yolcu", "devirli", "vefali"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci", "oyuncu", "yolcu", "devirli", "vefali", "rafli"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -378,6 +378,41 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
       v.yuva = { st: [1, 2, 3, 4][seed % 4], next: (d + 2) * DAY + hm(14), n: d, c: seed % 4 > 1 ? "Umut" : "", yas: 6 };
       while (dowOf(v.yuva.next) !== (v.yuva.st === 2 ? 5 : 2)) v.yuva.next += DAY;
       v.kagit = { m: now, ev: "esit", can: "riza", soz: 1 };
+    }
+  }
+  if (kind === "rafli") {
+    // a second shelf: a Saturday at a table with a pile of books and an envelope on its way, and a work on two needles; or a Friday with one's own frames on a
+    // wall and a pantry in its month; or half past six on a square with three lorries on it, a letter from the road and a hatchback that is somebody else's
+    const turn = Math.floor(seed / KINDS.length) % 3,
+      d = [160, 500, 210][turn] + (seed % 7),
+      now = d * DAY + hm(8);
+    w.tick = (now - START_MIN) * TPM;
+    minuteOf(w);
+    know(["nuri", "hatice", "cansu", "ozan", "sukran"], 44);
+    for (const id of p.phone.who) p.met[id] = { n: 1, day: 0, facts: 0, small: 0, news: 0 };
+    p.fin.bank = 3600;
+    p.money = 800;
+    p.rent = { ...p.rent, due: now + 30 * DAY, owed: 0, since: 0 };
+    p.phone.plan = now + 90 * DAY;
+    p.house.items.push(...["daktilo", "orgu", "foto", "durbun"].map((k, i) => ({ id: 700 + i, k, x: 8 + i, y: 4 })));
+    const z = (p.zanaat = { yaz: [1, 4], oyku: [0, 1, 2, 3].map((i) => ({ ad: `Öykü ${i + 1}`, ton: "t" as const, c: [6, 7, 8, 6, 7], q: 0.5, m: 0 })), sis: { id: "kazak", n: 3, q: 0.5 }, orulen: [{ id: "corap", q: 0.6 }], kare: {}, kus: { marti: 1 }, kavanoz: [{ id: "recel", n: 3, m: now }], mat: 4, set: null, sira: [], f: {} } as NonNullable<World["player"]["zanaat"]>);
+    if (turn === 0) {
+      let sat = d + 1;
+      while (dowOf(sat * DAY) !== 5) sat++;
+      z.kitap = { ad: "Öykü 1", q: 0.5, kalan: 100, imza: sat * DAY + hm(15), kac: 0 };
+      Object.assign(z.oyku[3], { st: "zarf", gel: (d + 2) * DAY + hm(11) });
+    }
+    if (turn === 1) {
+      let fri = d + 1;
+      while (dowOf(fri * DAY) !== 4) fri++;
+      z.kare = Object.fromEntries(["sabah", "sis", "kar", "yagmur", "marti", "pazar", "neon", "kedi"].map((k, i) => [k, { q: 0.6, m: i }]));
+      z.f = { davet: d - 4, sergi: fri * DAY + hm(19, 30) };
+    }
+    if (turn === 2) {
+      z.set = { no: seed % 4, st: "yazili", m: (d + 1) * DAY + hm(6, 30) };
+      p.licence = { st: 3, at: 0 };
+      p.cars.push({ ...makeWheels(w, "araba", 60, 11.6, "own", { tax: now + 200 * DAY, mua: now + 10 * DAY + hm(1) }), id: 1 });
+      p.trafik = { ceza: [{ id: 1, ne: "hiz", yer: 0, c: 1, arac: "Eski hatchback", kira: 0, m: now - DAY, tl: 206 }], n: 1, f: {} };
     }
   }
   if (kind === "unlu") {

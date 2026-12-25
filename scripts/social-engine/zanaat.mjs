@@ -224,6 +224,69 @@ export async function zanaatChecks(browser, base, out) {
   assert.match(await page.textContent("#panel"), /not vardı/);
   met++;
 
+  // ---- the yard behind the cellar: beaten once for the look of it, with a finger on the table ----
+  await to(noon + 4 * 60, [77.3, 9.8]);
+  assert.match(await open("jeton"), /Avludaki masa[\s\S]*Elif/);
+  await look("the cellar and its yard", "avlu");
+  await press("tenis");
+  await play("raket");
+  const dis = await se(() => window.__se.world().player.dis);
+  assert.deepEqual(dis.masa, ["elif"], "whoever knows beats the first of them");
+  met++;
+
+  // ---- a Thursday at the club ----
+  let thursday = 541;
+  while (((thursday + 1) % 7) !== 3) thursday++; // the first day of it all was a Tuesday
+  await to(thursday * DAY + 23 * 60, [43.5, 3.7]);
+  await se(() => {
+    const w = window.__se.world();
+    w.player.done.sokGece = Math.floor((window.__se.minute() - 300) / 1440);
+  });
+  assert.match(await open("sokhane"), /Karaoke perşembesi/);
+  await look("a microphone that goes round", "karaoke");
+  await press("soyle:mars");
+  assert.equal(await se(() => window.__se.world().player.done.karaoke), 1);
+  met++;
+
+  // ---- what the road sends by post, on the telephone; and the lot, with an inspection and a hatchback for a day ----
+  await to(noon, [117.5, 10.6]);
+  await se(() => {
+    const w = window.__se.world(),
+      p = w.player,
+      m = window.__se.minute();
+    p.licence = { st: 3, at: 0 };
+    p.cars = [{ id: 1, k: "araba", x: 116, y: 12.3, a: 0, v: 0, fuel: 0.6, cond: 71, col: 2, how: "own", tax: m + 50000, mua: m + 9 * 1440 }];
+    p.trafik = { ceza: [{ id: 1, ne: "cok", yer: 1, c: 1, arac: "Eski hatchback", kira: 0, m: m - 4000, tl: 427, son: m + 9000 }, { id: 2, ne: "hiz", yer: 0, c: 1, arac: "Eski hatchback", kira: 0, m: m - 90000, tl: 206, son: m - 60000, gec: 1 }], n: 2, f: {} };
+  });
+  assert.match(await open("galeri"), /Günlük araba[\s\S]*Araç muayenesi/);
+  await look("a lot with an inspection", "galeri");
+  await shut();
+  await se(() => window.__se.phone("arac"));
+  await page.waitForTimeout(300);
+  assert.match(await page.textContent("#panel, .ph, body"), /Trafik cezaları[\s\S]*Pazar Meydanı/);
+  await look("two letters from the road", "ceza");
+  await page.locator('[data-ph^="cezaode:"]').first().tap();
+  await page.waitForTimeout(200);
+  assert.equal(await se(() => window.__se.world().player.trafik.ceza.length), 1);
+  met += 2;
+
+  // ---- a form at the headman's for whoever is old and has nothing ----
+  await to(noon - 60, [98.5, 9.8]);
+  await se(() => {
+    const p = window.__se.world().player;
+    p.bio.born = undefined;
+    p.bio.age = 71;
+    p.career.job = null;
+    p.career.pension = 0;
+    p.fin.bank = 300;
+    p.money = 60;
+  });
+  assert.match(await open("muhtar"), /Altmış beş aylığı/);
+  await look("a form at the headman's", "yas65", SMALL);
+  await press("yas65");
+  assert.ok(await se(() => window.__se.world().player.vefa.f.yasGel > 0));
+  met++;
+
   await ctx.close();
   assert.deepEqual(errs, []);
   return { met, looked, problems, errors: errs };

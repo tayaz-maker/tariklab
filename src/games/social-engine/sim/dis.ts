@@ -23,7 +23,7 @@ import { BILARDOCU, POTACI, TENIS, TENISCI, YARISCI } from "../world/oyun.ts";
 import { copBak, cekPress, cekSheet, destePress, desteSheet, kapiya, ufakAct, ufakBaslik, ufakLines, ufakMinute, ufakTale } from "./ufak.ts";
 import { KONUSAN } from "../world/olay.ts";
 import { bilgi, kalpEl, kursGrup, kursPress, olayAct, olayBak, olayBaslik, olayDef, olayLines, olayMinute, olaySans, olayTale, olayTick } from "./olay.ts";
-import { kefilGrup, kefilPress, senetGrup, senetPress, vasiyetGrup, vasiyetPress, vefaAct, vefaBaslik, vefaDates, vefaKim, vefaMinute, vefaTale, yuvaGrup, yuvaPress } from "./vefa.ts";
+import { kefilGrup, kefilPress, senetGrup, senetPress, vasiyetGrup, vasiyetPress, yas65Grup, yas65Press, vefaAct, vefaBaslik, vefaDates, vefaKim, vefaMinute, vefaTale, yuvaGrup, yuvaPress } from "./vefa.ts";
 import { YOL_LABEL, acentePress, acenteSheet, pasaportGrup, pasaportPress, pasaportYeri, yolAct, yolBaslik, yolCall, yolDates, yolDo, yolLines, yolMinute, yolNow, yolTale } from "./yol.ts";
 import { ZAN_LABEL, zanAct, zanBaslik, zanCall, zanDates, zanDo, zanKim, zanLines, zanMinute, zanNow, zanTale } from "./zanaat.ts";
 import { asiGrup, asiPress, daskGrup, daskPress, donemAct, donemBaslik, donemDates, donemLines, donemMinute, donemTale, kapida, nalburPress, nalburSheet } from "./donem.ts";
@@ -254,7 +254,7 @@ export function disEk(w: World, id: string, v: Sheet): Sheet {
   if (shut) return { ...v, closed: shut, lines: [], groups: [] };
   if (!EK.has(id) || v.closed) return v;
   const once: Group[] = id === "kahve" ? kupaGrup(w, "tavla") : id === "halisaha" ? kupaGrup(w, "saha") : [],
-    sonra: Group[] = id === "deniz" ? suGrup(w) : id === "sikkale" ? dalisGrup(w) : id === "bulusma" ? [yarisGrup(w)] : id === "saglik" ? [...asiGrup(w), kursGrup(w)] : id === "banka" ? [...kefilGrup(w), ...daskGrup(w)] : id === "mobilya" ? senetGrup(w) : [...(id === pasaportYeri(minuteOf(w)) ? [pasaportGrup(w)] : []), ...(id === "muhtar" ? [...yuvaGrup(w), ...vasiyetGrup(w)] : [])];
+    sonra: Group[] = id === "deniz" ? suGrup(w) : id === "sikkale" ? dalisGrup(w) : id === "bulusma" ? [yarisGrup(w)] : id === "saglik" ? [...asiGrup(w), kursGrup(w)] : id === "banka" ? [...kefilGrup(w), ...daskGrup(w)] : id === "mobilya" ? senetGrup(w) : [...(id === pasaportYeri(minuteOf(w)) ? [pasaportGrup(w)] : []), ...(id === "muhtar" ? [...yas65Grup(w), ...yuvaGrup(w), ...vasiyetGrup(w)] : [])];
   return once.length || sonra.length ? { ...v, groups: [...once, ...v.groups, ...sonra] } : v;
 }
 /** `closed`: the counter behind it is shut at this hour, and nothing on it can be had either. */
@@ -267,6 +267,7 @@ export function disEkPress(w: World, svc: string, id: string, closed = false): s
   if (svc === "saglik") return k === "kurs112" ? kursPress(w) : k === "asi" ? asiPress(w) : null;
   if (svc === "banka") return k === "dask" ? daskPress(w) : k === "kefil" ? kefilPress(w, v) : null;
   if (svc === "mobilya") return k === "senet" ? senetPress(w, v) : null;
+  if (svc === "muhtar" && k === "yas65") return yas65Press(w);
   if (svc === "muhtar" && (k === "yuva" || k === "vasiyet")) return k === "yuva" ? yuvaPress(w) : vasiyetPress(w, id);
   if (svc === "karakol" || svc === "muhtar") return k === "pas" && svc === pasaportYeri(minuteOf(w)) ? pasaportPress(w, id) : null;
   if (svc === "bulusma" && (k === "yaris" || k === "yariszar")) return yarisYap(w, k === "yaris" && v !== undefined ? Number(v) : null);

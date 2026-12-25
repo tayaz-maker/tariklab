@@ -12,7 +12,7 @@ import { WOMEN } from "../world/people.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Sahne } from "../world/oyun.ts";
 import {
-  BAKIM_AD, BAKIM_EV, BAKIM_IYI, BAKIM_SON, BAKIM_TL, BAKIM_UZAK, DUSTU, GORUCU, KEFIL, KEFIL_GEC, KEFIL_SOR, LISE, SENET, SENET_GUN, VASIYET, YASLAR, YUVA, YUVA_ADI, YUVA_AN, type Bakim,
+  BAKIM_AD, BAKIM_EV, BAKIM_IYI, BAKIM_SON, BAKIM_TL, BAKIM_UZAK, DUSTU, GORUCU, KEFIL, KEFIL_GEC, KEFIL_SOR, LISE, SENET, SENET_GUN, VASIYET, YAS65, YASLAR, YUVA, YUVA_ADI, YUVA_AN, type Bakim,
 } from "../world/vefa.ts";
 import { ageOf } from "./career.ts";
 import { SIZE, ageOf as kidAge, kidsOf, makeKid, nameOfKid, uygunBakim } from "./child.ts";
@@ -23,6 +23,7 @@ import { BETTER, FURN, atHome, homeComfort, order, shopOpen, takeUp } from "./ho
 import { SINGLES } from "./life.ts";
 import { say, visible } from "./npc.ts";
 import { hasNumber, text } from "./phone.ts";
+import { watch } from "./routine.ts";
 import { train } from "./rpg.ts";
 import { bump } from "./stats.ts";
 import { clamp, leave, up, who } from "./told.ts";
@@ -509,11 +510,58 @@ function yasGunu(w: World, m: number): void {
 }
 
 // ---- once a minute --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// ---- whoever is old and has nothing -----------------------------------------------------------------------------------------------------------------------------------------
+/** By the month, in the lira of 2017; and how much one may have put by before nothing is given. */
+export const YAS65_TL = 235,
+  YAS65_KENAR = 3000;
+export function yas65Why(w: World): string {
+  const p = w.player,
+    c = p.career;
+  if (ageOf(w) < 65) return "altmış beşini doldurman gerek";
+  if (c.pension || c.job || p.shop || p.biz) return "gelirin var";
+  if (p.props.length) return "üstünde tapu var";
+  return p.money + p.fin.bank > YAS65_KENAR ? "kenarda paran var" : "";
+}
+export function yas65Grup(w: World): Group[] {
+  const f = w.player.vefa?.f;
+  if (ageOf(w) < 65 || w.player.career.pension) return [];
+  const why = f?.yas65 ? "bağlandı" : f?.yasGel ? "iki kişi gelecek" : yas65Why(w);
+  return [{ title: YAS65.grup, note: YAS65.not, actions: [{ id: "yas65", label: `Dilekçe ver · ayda ${tl(YAS65_TL)}`, ...(why ? { off: why } : {}) }] }];
+}
+export function yas65Press(w: World): string {
+  const v = vefaOf(w);
+  if (v.f.yas65 || v.f.yasGel || yas65Why(w)) return "Olmadı.";
+  v.f.yasGel = (dayOf(minuteOf(w)) + 21) * DAY + hm(10);
+  return YAS65.verdi;
+}
+function yas65Gunu(w: World, m: number): void {
+  const p = w.player,
+    f = p.vefa!.f,
+    say = (t: string): void => void (w.paper ? 0 : text(w, "muhtar", t, { kind: "bilgi" }));
+  if (f.yasGel && m >= f.yasGel) {
+    const why = yas65Why(w);
+    delete f.yasGel;
+    if (why) return say(YAS65.olmadi.replace("{neden}", why));
+    f.yas65 = m;
+    say(YAS65.oldu.replace("{tl}", tl(YAS65_TL)));
+  }
+  if (!f.yas65 || m < f.yas65) return;
+  // a little put by is nobody's business; a wage, a pension or a house of one's own is
+  if (/gelir|tapu/.test(yas65Why(w)) || p.money + p.fin.bank > YAS65_KENAR * 4) {
+    delete f.yas65;
+    return say(YAS65.bitti);
+  }
+  p.fin.bank = r2(p.fin.bank + YAS65_TL);
+  watch.purse?.("maaş", YAS65_TL);
+  f.yas65 = m + 30 * DAY;
+}
+
 export function vefaMinute(w: World, m: number): void {
   const p = w.player,
     v = p.vefa,
     tod = todOf(m),
     day = dayOf(m);
+  if (tod === hm(10) && (v?.f.yasGel || v?.f.yas65)) yas65Gunu(w, m);
   if (w.paper) return vefaPaper(w, m);
   if (v?.f.sus) return;
   if (v?.cay) cayGunu(w, m);
