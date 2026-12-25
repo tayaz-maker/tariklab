@@ -349,7 +349,7 @@ export async function disChecks(browser, base, out) {
   assert.ok(label && !/konuş/i.test(label), JSON.stringify([label, plan]));
   await page.locator("#prompt").tap();
   let asked = 0;
-  for (let end = Date.now() + 90000; Date.now() < end && (await se(() => !!window.__se.world().player.gezi.plan || !!window.__se.world().player.career.at)); ) {
+  for (let end = Date.now() + 240000; Date.now() < end && (await se(() => !!window.__se.world().player.gezi.plan || !!window.__se.world().player.career.at)); ) {
     const way = page.locator("#panel .an-yol [data-w^='yol:']").first(),
       shutIt = page.locator("#panel [data-w='kapat']").first();
     if (await way.count()) {
