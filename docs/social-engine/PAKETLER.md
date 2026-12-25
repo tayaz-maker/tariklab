@@ -566,6 +566,8 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Bakılmayan düşünür.** Altı günden sonra tayfa kapıyı kimin çaldığını sayar; içerideki bir gece konuşabilir ve dosyana bir satır girer. Bakılan ağzını açmaz, çıkınca önce senin kapına gelir.
 - **Tersi de olur:** sen içerideyken sana bağlı bir tayfa her cuma evine ₺90 bırakır; kapıda bunu ilk söylenen sözden öğrenirsin.
 
+**Sonuç (D8a):** 670 sınamanın hepsi geçti; üç tarayıcıda 960 bakışta sorun yok (yalnız bu paketin sayfaları); en geniş harfle en kötü üç hayatta 4.470 bakışta sorun yok; 351 izlenen hayatta kaçan haber yok. Tek başına bırakan çoğu kez düşe kalka çıkıyor (içkide ilk seferde %8, yarım yılda %96), perşembeye giden ve arayacak biri olan çoğu kez ilk seferde. İçmeye devam eden kâtip altı ay sonunda ₺7.903 ile, bırakan ₺11.736 ile, hiç içmeyen ₺11.936 ile duruyor.
+
 **Sonuç (D7d):** 636 sınamanın hepsi geçti; üç tarayıcıda 642 bakışta sorun yok (yalnız bu paketin sayfaları); en geniş harfle en kötü üç hayatta 4.430 bakışta sorun yok; 338 izlenen hayatta kaçan haber yok. Başkasının ocağında ilk basamak on yedinci gün, sağ kolluk altmışıncı gün geliyor; ayda ₺1.705 bırakıyor, yarım yılda maneviyattan 19 götürüyor. Kapıya ilk basamakta ayda iki, beşincide beşe yakın rica geliyor. Bedava yolu seçen de ad kazanıyor; iyi yolu seçen ayda ₺241–1.027 verip iki üç katını alıyor. Adamların hayatından ayda üç olay çıkıyor.
 
 **Sonuç (D7c'nin kalanı):** 613 sınamanın hepsi geçti; üç tarayıcıda 204 bakışta sorun yok; en geniş harfle en kötü üç hayatta 4.400 bakışta sorun yok; 325 izlenen hayatta kaçan haber yok. Suç yolunun altı aylık ortancası ₺14.465'ten ₺12.581'e indi, içeride geçen gün 82'den 92'ye çıktı; kapısı çalınan adam yüzde 8–18, çalınmayan yüzde 94 ihtimalle konuşuyor.
@@ -759,13 +761,42 @@ GTA 6'da golf, drone yarışı ve gösteri atlayışı → W4; The Sims'te bozuk
 
 ### D8a Bağımlılık (ADDICTED'ın tamamı)
 
+**Yapıldı, canlıda (25 Aralık 2026, PR #548).** Aşağıdakilerin hepsi böyle çalışır; kodun notları HANDOFF.md "D8a" bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Sayfa:** Defter › Cep › Alışkanlıkların. Her alışkanlık için bir cümle (basamak sayı olarak yazılmaz), son yedi gece nokta nokta, temiz gün sayısı; altında sesi yükselten dört şey (aç, öfkeli, yalnız, yorgun), bilenler, arka kapıdaki
+  hesap, bedendeki izler, yardım numaraları. "Bırakıyorum" ve "Kendini yasaklat" buradadır.
+- **Akşam sorusu:** alışkanlık yerleştikçe sık gelir (seyrek, gün aşırı, her akşam). Günlük düzen açıkken ve cevap verilmeyince masrafsız yol seçilir; **düzen oyuncunun yerine asla "ver" demez, borç yazdırmaz, "Bırakıyorum" demez.**
+- **"Bırakıyorum" bir düğme değil, bir gecedir:** kendi başına, perşembeleri Hasan Abi'yle ya da doktorla. İlk beş gece, sonra seyrelerek bir yıla kadar içeriden biri konuşur; 7., 14. ve 21. gece sınavdır, sabahtan haber verilir. Ses, o gün
+  doğru cevabı **olmayan** bahaneyi sever. Güçlü cevap yalnız doğruysa tutar; ikinci sözü ağır gelirse bir de telefonun ucundaki vardır.
+- **Telefon:** aynı kişi beş gecede iki kez aranmaz, herkes her gece uyanık değildir. 115 bir kez aranır; oradan Hasan Abi'ye ya da hastaneye yol çıkar. "Bekle, geçer" en kötü gecede ve üst üste iki gece olmaz.
+- **Kayma** yalnız sayıyı sıfırlar; ertesi sabah ne olduğu sorulur, öğrenilen cevap bir dahaki sefere elde durur. Üç gece yankısı sürer.
+- **Birden kesmek:** uzun yıllar içki, yeşil reçeteli ya da kapsül kullanan doktorsuz bırakırsa nöbet geçirebilir; sayfa bunu önceden söyler.
+- **On iz:** karaciğer, kalp, akciğer, böbrek, diş, kilo, uyku, mesane, hafıza, çöküntü. Önce bir belirti sahnesi, sonra hastanede adı. Bırakınca haftalar, aylar içinde silinir; kalp ve diş kalır.
+- **Gizlemek:** eş, anne ve patron fark eder. Söylenir, saklanır ya da öfkeyle kapatılır; her yalan bir sonrakini zorlaştırır.
+- **Arka kapı:** sokakta satan kişide her akşam dört eski çeşit ve yenilerden üçü bulunur. Cebi boş olana yazılır; hesap altı gün sonra yazıyla, on dört gün sonra kapıda sorulur. Köşe Han'daki torbacıdan başka satan yoktur.
+- **Tedavi:** Köşe Han'da değil hastanede, Dr. Levent'in polikliniğinde. Yetmiş günlük ilaç ve on beş günde bir kontrol; ağır olana yirmi bir günlük yatış (Vedat Usta, bahçe, grup, son akşam), ardından kırk iki gün ilaç. Tedavide olan mahkemeye
+  çıkmaz; denetimli olana ayda bir tahlil gelir.
+- **Perşembe** bir sahnedir: sekiz sandalye, on ayrı konuşma. Bir yılı dolduran yeni gelene kahve doldurur; Taylan üç kez arar.
+- **Komşular:** Okan Bey (bahis), Aylin (yeşil reçeteli), Arif Usta (içki). El uzatılır, borç verilir ya da görmezden gelinir; hiçbiri mahalleden gitmez, kimse ölmez. Kendi amaçları o sırada bekler.
+- **İlk sefer:** on üçünün de bir ilk teklifi vardır; her biri bir kez, uygun bir akşam gelir ve cevapsız kalırsa "hayır" sayılır.
+- **Sabah niyeti (sahibinin eklediği satır):** bırakanın ya da bırakamayanın sabahı öğlene kadar üç şeyden birine verilir; on niyetten üçü, her sabah aynı tohumdan. Hemen bir şey yapar (kahvaltı, yarım saat yürüyüş, birine günaydın, evde kalanı dökmek),
+  akşam onda işe yarar. Üç sabah üst üste aynısı yarıya iner. Günlük düzen açıkken dünkü niyet sürer.
+- **İsteğin eğrisi:** sayfanın tepesinde yirmi dört çubuk: geçen saatler olduğu gibi, kalanı olacağı gibi. Tepesi önceden söylenir.
+- **Yüzleş:** ışık düellosunun bu oyuna uygun hâli. On altı saniye, gece, beş şeritli bir kaldırım; bahanenin sözleri karşıdan gelir, yol verilir; ışıklı pencere nefestir, o gün doğru olan ne varsa altın renginde gelir. Kural `sim/yuzles.ts`'te, ekran bilmez: aynı akşam aynı
+  sokaktır ve **her zaman geçilecek bir yol vardır** (test, 72 sokağı adım adım yürür). Sonuç irade zarını iki yana en çok kırk beş puan oynatır; istemeyen "Zarla geç" der. Hareketi azaltan ayarda sokak kaymaz, sözler gelir.
+- **Neden kaydın:** kayılan gecenin ertesi sabahından bir hafta boyunca sayfada durur: o akşam aç mıydı, kaç diyordu, hangi köşeden geçti, bahaneye cevabı var mıydı; altında duran geceler. Suçlamaz.
+- **Dibe vurmak:** cebi boş kalan evden bir şey çıkarabilir (alış fiyatının dörtte biri). Üçüncüsünden sonra bir sabah ev boştur; o sabah aranan ya da sıraya giren altmış gün daha sağlam durur. Yıldız Teşhir'den aynı şeyler geri alınabilir.
+- **Hastane nöbeti:** kırkıncı günden sonra, on ayda bir kereden çok olmamak üzere, 01.20'de telefon çalar: Kaan ya da eli tutulmamış bir komşu acildedir. Giden altıya kadar koridordadır; sabah gördüğü yüz bir hafta içindeki sesi kısar. Sen yattığında da koridorda biri uyuyakalır.
+- **Başvuran korunur:** kimse sormaya başlamadan doktora ya da perşembeye giden, kullandığı için suçlanmaz; tedavideki birinin üstünde az bir şey çıkarsa yalnız alınır. Satan bunun dışındadır.
+- **Bahis:** kayıp kovalatır; "Kendini yasaklat" bir yıl sürer, hiçbir gişe adını almaz.
+- **Yıl atlama:** ilk doksan gecede, tedavide ve arka kapıya borçluyken yoktur.
+
 **Sahibinin isteği (24 Aralık 2026):** "ADDICTED oyunu gibi, her madde ayrı ayrı, detaylı içerik". ADDICTED'ın kuralı ve verisi okunur, Social Engine'in
 dakikalık dünyasına göre yeniden yazılır; kod ve metin taşınmaz.
 
 **Oyuncu ne yaşar.** İlk seferde bir şey olmaz. Onuncuda akşamlar uzar. Bir gece içinden biri konuşur: "Bir tek bir şey yapmaz." Haklı gibidir. Bir
 sabah ceketinin cebinden bir borç kâğıdı çıkar. Bırakmak bir düğme değildir; bir akşam, sonra bir akşam daha.
 
-**Bugün ne var:** `vice.ts` alkol, sigara, esrar, amfetamin, kokain ve eroini aynı formülle işler (tolerans, bağımlılık, yoksunluk, aşırı doz). On bir yıldır
+**D8a'dan önce ne vardı:** `vice.ts` alkol, sigara, esrar, amfetamin, kokain ve eroini aynı formülle işlerdi (tolerans, bağımlılık, yoksunluk, aşırı doz). On bir yıldır
 temiz olan Hasan Abi ve muhtarlığın alt katındaki perşembe toplantısı vardır, toplantı alışkanlığı gevşetir. İç ses, tetik, temiz gün sayısı, tedavi ve
 bedende kalan iz yoktur.
 
