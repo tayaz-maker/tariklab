@@ -61,11 +61,22 @@ export async function nizamChecks(browser, base, out) {
         p.phone.plan = p.career.next = p.family.next = 1e12;
         if (p.care) p.care.next = 1e12; // at seven in the evening a body may have something of its own to say
         p.service.st = "yapti";
-        p.law.racon = 40;
+        // nobody of theirs is after one unless the scene is about that: on a slow machine there is time for a patrol to come round
+        w.chase = null;
+        Object.assign(p.law, { racon: 40, heat: 0 });
         Object.assign(p, more);
       }, [m, at, more]);
       const had = await se(() => window.__se.minute());
       await page.waitForFunction((m) => window.__se.minute() > m, had, { timeout: 20000 });
+    },
+    /** Whether what is waited for is what the button offers; if it does not come, what was there instead. */
+    offered = async (id) => {
+      await page.waitForFunction((id) => window.__se.target()?.id === id, id, { timeout: 12000 }).catch(() => undefined);
+      assert.equal(await se(() => window.__se.target()?.id), id, await se(() => {
+        const w = window.__se.world(),
+          p = w.player;
+        return `instead: ${JSON.stringify([window.__se.target(), window.__se.minute() % 1440, [p.x, p.y], p.held, p.career.at, w.chase, w.fight?.foe, w.convo?.npc, p.law.heat, p.nizam.cuma, p.nizam.masa])}`;
+      }));
     },
     hands = ["ferhat", "burak", "emre"].map((id, i) => ({ id, sadik: 66 - i * 14, ucret: 120, job: "bos", turf: "carsi", since: i * DAY, usta: 2, out: 0, why: "", borc: 0, goz: 0 })),
     book = (more = {}) => ({ unvan: 3, since: 0, rol: {}, lakap: {}, rica: { next: 1e12, had: [] }, adam: { next: 1e12, had: {} }, son: [], husum: [], soz: {}, kirik: {}, f: {}, ...more });
@@ -169,7 +180,7 @@ export async function nizamChecks(browser, base, out) {
   let fri = 50;
   while ((fri + 1) % 7 !== 4) fri++;
   await to(noon(fri) + 85, [AVLU.x, AVLU.y], { nizam: book({ husum: [{ who: "ferhat", yon: "sen", next: 1e12, n: 1 }], cuma: { by: "halil", k: "husum", id: "ferhat", m: noon(fri) + 85 } }) });
-  await page.waitForFunction(() => window.__se.target()?.id === "cuma", null, { timeout: 8000 });
+  await offered("cuma");
   await page.screenshot({ path: join(out, "nizam-avlu.png") });
   await page.locator("#prompt").tap();
   await page.waitForSelector("#panel .an-yol", { timeout: 6000 });
@@ -191,7 +202,7 @@ export async function nizamChecks(browser, base, out) {
   assert.ok(when, `no table was promised: ${(await page.textContent("#panel")).slice(0, 400)} ${await se(() => JSON.stringify([window.__se.minute() % 1440, window.__se.world().player.career.at, window.__se.world().player.law.heat]))}`);
   await shut();
   await to(when - 6, [TABLE.x, TABLE.y], { nizam: book({ masa: { by: "keten", m: when } }) });
-  await page.waitForFunction(() => window.__se.target()?.id === "masa", null, { timeout: 8000 });
+  await offered("masa");
   await page.locator("#prompt").tap();
   await page.waitForSelector("#panel .an-yol", { timeout: 6000 });
   assert.match(await page.textContent("#panel"), /Arka oda/i);
