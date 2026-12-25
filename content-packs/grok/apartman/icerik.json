@@ -1,0 +1,71 @@
+[
+  {
+    "id": "ap-ic-01",
+    "yer": "r7 kapısı",
+    "konusan": "Nuran Hoca",
+    "kosul": "Bütçe kitap fiyatını karşılıyor, telefon.js b: 40.",
+    "metin": "Nuran kalın romanı görür. Akşam bir tane.",
+    "secenekler": [
+      {
+        "id": "ver",
+        "metin": "Ver. Akşam orada kal.",
+        "etki": "kasa -40. r7 güven +4. o akşam başka kapı yok.",
+        "sonuc": "Dilekçe o gece ucuzlamaz."
+      },
+      {
+        "id": "tut",
+        "metin": "Tut.",
+        "etki": "güven 0. akşam durur.",
+        "sonuc": "Roman rafta."
+      }
+    ],
+    "baglandigi_sistem": "telefon.js kitap, tur.js r7.",
+    "neden_faydali": "Hediye ile akşam aynı saati tutmaz."
+  },
+  {
+    "id": "ap-ic-02",
+    "yer": "Pazar gazetesi",
+    "konusan": "12. daire",
+    "kosul": "Toplantı haftası, bilinen bir el var.",
+    "metin": "Öğrenci sözü ya manşete ya iç sayfaya koyar.",
+    "secenekler": [
+      {
+        "id": "manset",
+        "metin": "Manşet.",
+        "etki": "iki daire güven -2. bilinen el dönmez.",
+        "sonuc": "Alay."
+      },
+      {
+        "id": "ic",
+        "metin": "İç sayfa.",
+        "etki": "r7 +2. başka el 0.",
+        "sonuc": "Yalnız o okur."
+      }
+    ],
+    "baglandigi_sistem": "gazete, oylama bilinen el.",
+    "neden_faydali": "Aynı yazı iki bağ."
+  },
+  {
+    "id": "ap-ic-03",
+    "yer": "Giriş aynası",
+    "konusan": "Yönetici",
+    "kosul": "Ayna duruyor. Nuran o hafta ölçüm istiyor.",
+    "metin": "Ayna durursa ölçüm. Sökülürse tamir, ölçüm yok.",
+    "secenekler": [
+      {
+        "id": "sok",
+        "metin": "Sök.",
+        "etki": "tamir aidattan. ölçüm o hafta yok.",
+        "sonuc": "Duvar boş."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "ölçüm olur. tamir yok.",
+        "sonuc": "Ayna durur."
+      }
+    ],
+    "baglandigi_sistem": "aidat, Nuran ölçümü.",
+    "neden_faydali": "İkisi birden yazılmasın."
+  }
+]

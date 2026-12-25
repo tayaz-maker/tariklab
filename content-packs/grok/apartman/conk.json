@@ -1,0 +1,252 @@
+[
+  {
+    "id": "apar-soz-46",
+    "soz_no": 46,
+    "yer": "12. dairenin gazetesi, pazar",
+    "konusan": "Öğrenci gazetesi",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Все счастливые семьи похожи друг на друга, каждая несчастливая семья несчастлива по-своему.\n\nBütün mutlu aileler birbirine benzer; her mutsuz aile ise kendine özgü biçimde mutsuzdur.",
+        "yazar": "Lev Tolstoy",
+        "eser": "Anna Karenina",
+        "etki": "Gazete bu cümleyle çıkarsa toplantıda bir el, bildiğin bir el, aidat maddesinde döner. oylama() sonucu ekrandaki ele göre değişir, gizli el yok.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "apar-soz-47",
+    "soz_no": 47,
+    "yer": "Gece turu, merdiven",
+    "konusan": "Nöbet",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "All the variety, all the charm, all the beauty of life is made up of light and shadow.\n\nHayatın bütün çeşitliliği, bütün çekiciliği, bütün güzelliği ışıkla gölgeden oluşur.",
+        "yazar": "Lev Tolstoy",
+        "eser": "Anna Karenina",
+        "etki": "Işığı açık bırakmak elektrik faturasına yazılır. Kapatmak Nuran Hoca'nın (r7) kapısındaki şikâyeti keser, fatura düşer.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "İngilizce: Constance Garnett."
+  },
+  {
+    "id": "apar-soz-51",
+    "soz_no": 51,
+    "yer": "Nuran Hoca, r7",
+    "konusan": "Nuran Hoca",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife.\n\nHerkesin kabul ettiği bir gerçektir ki, iyi bir servete sahip bekâr bir erkeğin bir eşe ihtiyacı vardır.",
+        "yazar": "Jane Austen",
+        "eser": "Gurur ve Önyargı",
+        "etki": "Kalın roman bu. Ödünç verirsen r7 güven +4, akşamın bir saati gider, dilekçe ucuzlamaz. Vermezsen güven 0.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "apar-soz-52",
+    "soz_no": 52,
+    "yer": "Toplantı",
+    "konusan": "Nuran Hoca",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "I could easily forgive his pride, if he had not mortified mine.\n\nO benim gururumu kırmamış olsaydı, onun gururunu kolayca bağışlardım.",
+        "yazar": "Jane Austen",
+        "eser": "Gurur ve Önyargı",
+        "etki": "Özür bu cümleyle kurulursa r7'nin bilinen eli döner. Kurulmazsa o el hayırda kalır. Üç deneme hakkından biri gider.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "apar-soz-53",
+    "soz_no": 53,
+    "yer": "Kapı",
+    "konusan": "Nuran Hoca",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "There is a stubbornness about me that never can bear to be frightened at the will of others.\n\nBende, başkalarının isteğiyle korkutulmaya asla dayanamayan bir inatçılık var.",
+        "yazar": "Jane Austen",
+        "eser": "Gurur ve Önyargı",
+        "etki": "Bir dilekçeyi geri çekmek Nuran'ın güvenini +3 yapar, o hafta sayı toplanmaz. Israrda imza sürer.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "apar-soz-54",
+    "soz_no": 54,
+    "yer": "Gazete",
+    "konusan": "Öğrenci",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Whatever our souls are made of, his and mine are the same…\n\nRuhlarımız neden yapılmışsa, onunki ile benimki aynı şeyden yapılmış…",
+        "yazar": "Emily Brontë",
+        "eser": "Uğultulu Tepeler",
+        "etki": "Bu cümle manşetteyse iki daire bunu alay sanır, güven -2. İç sayfadaysa yalnız r7 okur, güven +2.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "apar-soz-55",
+    "soz_no": 55,
+    "yer": "Nuran'ın kapısı",
+    "konusan": "Nuran Hoca",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Nelly, I am Heathcliff!\n\nNelly, ben Heathcliff’im!",
+        "yazar": "Emily Brontë",
+        "eser": "Uğultulu Tepeler",
+        "etki": "Nuran bunu ders diye okutursa çocuk yok bu sahnede; yetişkin komşu. Okutmak bir akşam yer, güven +3. Okutmamak 0.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "apar-soz-56",
+    "soz_no": 56,
+    "yer": "Ayırım eşiği",
+    "konusan": "Yönetici",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "I cannot live without my life! I cannot live without my soul!\n\nHayatım olmadan yaşayamam! Ruhum olmadan yaşayamam!",
+        "yazar": "Emily Brontë",
+        "eser": "Uğultulu Tepeler",
+        "etki": "Yönetici bu cümleyle istifa ederse iki hafta vekâlet, güven oylaması erken. Etmezse yıl sürer, cümle defterde kalır.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "apar-soz-68",
+    "soz_no": 68,
+    "yer": "Gazete, küçük puntoda",
+    "konusan": "Öğrenci",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "When lovely woman stoops to folly, / And finds too late that men betray, / What charm can sooth her melancholy, / What art can wash her guilt away?\n\nGüzel bir kadın bir aptallığa düşer de / Erkeklerin ihanetini çok geç anlarsa, / Hangi büyü avutur onun hüznünü, / Hangi sanat yıkar onun suçunu?",
+        "yazar": "Oliver Goldsmith",
+        "eser": "Vicar of Wakefield",
+        "etki": "Bu dörtlük çıkarsa bir daire 'bize hakaret' der, özür bir akşam. Çıkmazsa gazete o hafta şiirssiz, kavga yok.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "Verilen yazım: sooth. Düzeltme."
+  },
+  {
+    "id": "apar-soz-72",
+    "soz_no": 72,
+    "yer": "Ayna, giriş",
+    "konusan": "Halk sözü",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Eğer insan bir yerde kendini görüyorsa, kendine bakar.",
+        "yazar": null,
+        "eser": null,
+        "etki": "Aynayı söktürmek tamir parası, aidattan. Bırakmak Nuran'ın cümlesi 'kırk üç' ile aynı hafta çakışırsa o ölçüm yapılmaz.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  }
+]
