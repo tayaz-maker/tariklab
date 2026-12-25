@@ -308,6 +308,26 @@ Gelenin cezası son iki ayda geçirilenin yüzde elli beşi: en hızlı yol, en 
 
 **Köprü altı.** Kırk hayat, on üçer hafta; en iyi mal seçilir, panelvanla taşınır, çarşıya azar azar satılır, kimse yakalanmaz: haftada ortalama ₺263, onda biri ₺149'un altında, onda biri ₺457'nin üstünde. Asgari ücretin haftalığı ₺327'ydi. Yakalananın kasaları da gider.
 
+## Yılların izi ve verilen sözler (D9e, D9f)
+
+**Kesintiler** (altı hayat, dört yıl): elektrik yılda iki ila beş akşam, su yılda 0,7 ile 2,6 gün, sallanan lamba 0,1 ile 0,8. **Çanta** sekiz parça, toplam ₺72. **Deprem sigortası** kapı başına yılda ₺118.
+
+**İki kapalı yılda ne kazanılır:** iş yeri kapalıyken maaşın %62'si yatar, kısıtlı günlerde %85'i; dükkâna gelen müşteri ilk mektupta yarıya iner, yazın toparlanır. Kira, fatura ve taksit durmaz; kenarda iki ayı olmayan sıkışır, batmaz.
+
+**Verilen sözler ne tutar** (2017 lirası, ayda):
+
+| Söz | Ne kadar | Karşılığı |
+| --- | ---: | --- |
+| Senetle eşya | fiyatın %12 fazlası, 6 ay | peşin parası olmayana kapı |
+| Kefil olmak | ödenmezse kalan borcun tamamı | olur da ödenirse yakınlık ve güven |
+| Anneye evde bakmak | ₺110 ve her sabah biraz uyku | onun sağlığı en çok burada iyileşir |
+| Bakıcı | ₺900 | gündüz senindir |
+| Huzurevi | ₺1.500 | bütün gün senindir, pazarlar onun |
+| Kardeşte | ₺250 | kardeşinin sabrı |
+| Koruyucu aileye destek | +₺900 | bir çocuk için yetmez, yarıdan çoğunu öder |
+
+Asgari ücret ₺1.404'tür: bakıcı ya da huzurevi tek maaşla zor, iki maaşla olur. Hiçbiri kâr bırakmaz.
+
 ## İş, yol ve sokak (D9d)
 
 **Küçük işler** (ortalama; asgari ücretin saati ₺6,2):
