@@ -3357,4 +3357,3 @@ and saves are untouched. What was found and repaired:
 - **Unchanged:** rules, numbers, the other 391 cards, saves.
 - **Proof:** `node scripts/fetret-kart-denetle.mjs` (clean, 395 cards, all with a picture), `scripts/fetret-kart-ceviri.test.mjs`, the card, event, text and game tests of FETRET.
 - Native follow-up: no.
-||||||| a5449a3f
