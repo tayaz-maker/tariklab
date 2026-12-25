@@ -15,6 +15,10 @@ const hush = () => {
     const p = window.__se.world().player;
     p.phone.plan = p.career.next = p.family.next = 1e12;
     if (p.care) p.care.next = 1e12; // at seven in the evening a body may have something of its own to say
+    // and none of what may end a life shows itself: a life from before anybody counted is given the record it would get
+    p.omur ??= { a: { s: 0, i: 0, u: 0, y: 0, m: 0, h: 0.5, c: 0, d: 0 }, kilo: 24, acik: [], f: {}, ihmal: [] };
+    p.omur.acik = [];
+    p.omur.f.koru = 1e9;
     if (p.nizam) p.nizam.adam.next = p.nizam.rica.next = 1e12;
     if (p.un) p.un.next = 1e12;
     if (p.mah) p.mah.next = 1e12;
@@ -35,7 +39,8 @@ export async function life(ctx, base, touch) {
   await page.addInitScript(hush);
   page.on("pageerror", (e) => errs.push(String(e.message)));
   page.on("console", (m) => m.type() === "error" && !/favicon|404/.test(m.text()) && errs.push(m.text()));
-  await page.goto(`${base}?qa=1`);
+  // a life of its own every time; with SE_SEED=<number> one that has been lived before (bot.mjs writes down whose it was)
+  await page.goto(`${base}?qa=1${process.env.SE_SEED ? `&seed=${process.env.SE_SEED}` : ""}`);
   await page.waitForFunction(() => window.__se);
   const hit = (q) => (touch ? page.tap(q) : page.click(q));
   await hit("#new");
