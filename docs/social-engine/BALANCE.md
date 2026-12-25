@@ -308,6 +308,83 @@ Gelenin cezası son iki ayda geçirilenin yüzde elli beşi: en hızlı yol, en 
 
 **Köprü altı.** Kırk hayat, on üçer hafta; en iyi mal seçilir, panelvanla taşınır, çarşıya azar azar satılır, kimse yakalanmaz: haftada ortalama ₺263, onda biri ₺149'un altında, onda biri ₺457'nin üstünde. Asgari ücretin haftalığı ₺327'ydi. Yakalananın kasaları da gider.
 
+## İş, yol ve sokak (D9d)
+
+**Küçük işler** (ortalama; asgari ücretin saati ₺6,2):
+
+| İş | Bir seferi | Süresi | Saati |
+| --- | ---: | ---: | ---: |
+| Sabah destesi (bahşiş ve altı günün ip parasıyla) | ₺13 | 1 sa 20 dk | ₺9,7 |
+| Çekçek (59 kilo) | ₺19 | 2 sa | ₺9,4 |
+
+İkisi de günde birdir: her gün ikisini de yapan ayda ₺900 dolayında kazanır, asgari ücret ₺1.404'tür.
+
+**Kalp masajı** (hayatta kalma): eliyle yapan %78 (dikkatli), %62 (orta), %42 (acele); kurs ve kart her birine %3 ile %9 ekler. Zara bırakan %38, kursu ve kartı olan %68. Yani yapmak her zaman beklemekten iyidir, bilmek de yapmayı iyileştirir; kesin olan hiçbir şey yoktur.
+
+**Koşan çanta:** peşinden koşan beşte beş yakalar, yürüyen hiç yakalayamaz. **Sokakta olanlar:** iki yüz altmış günde otuz ile yetmiş beş arası, yani haftada bir iki; aynısı bir mevsimde bir kere.
+
+**Bir yolculuk ne tutar** (tek kişi, en ucuz yol, haziran 2017; asgari ücret ₺1.404):
+
+| Hafta sonu | | Uzunca | | Yurt dışı | |
+| --- | ---: | --- | ---: | --- | ---: |
+| Ağva | ₺204 | Mardin | ₺670 | Batum | ₺585 |
+| Eskişehir | ₺230 | Ayder | ₺695 | Selanik | ₺625 |
+| Safranbolu | ₺270 | Kapadokya | ₺735 | Saraybosna | ₺895 |
+| Abant | ₺292 | Kaş | ₺855 | Roma | ₺1.805 |
+| Bozcaada | ₺400 | Her şey dahil | ₺1.150 | | |
+
+Eşin ve çocukların payı senden çıkar (tam ücretin onda sekizi); arkadaş kendi parasını verir.
+
+**Vize:** işsiz ve parasız %34, bankada ₺5.000'i olan %54, işi de olan %74, evi de olan %82, iki kere kurala uyup dönmüş olan %96, sabıkalı %5.
+
+## Oyun ve su (D9c)
+
+**Yeşil masa ve yarış** (kazanma yüzdesi; dikkatli el, orta el, acele el; rakip zorlaştıkça):
+
+| Rakip | Bilardo | Sahil yolu |
+| --- | --- | --- |
+| 1 | 100 / 97 / 88 | 100 / 100 / 100 |
+| 2 | 100 / 82 / 77 | 100 / 100 / 95 |
+| 3 | 95 / 80 / 62 | 98 / 97 / 93 |
+| 4 | 88 / 53 / 33 | 98 / 78 / 32 |
+| 5 | 70 / 40 / 22 | 82 / 70 / 23 |
+| 6 | 58 / 33 / 10 | yok |
+
+**Pota:** on şutta dikkatli el 9,9, orta el 8, acele el 5–6 sayı atar. **Son Vapur** bir jetonda 35–54 yolcu (acele elde 19–52), **Tırtıl** 45–56 lamba (acele elde 10–13).
+
+**Kupa** (zarla oynanınca; sekiz kişilik): niteliği 4 olan tavlada %12, bilardoda %7, halı sahada %10 şampiyon olur, ayda ortalama ₺7–15 kazanır; niteliği 7 olan %17–37 ile ₺32–70. Kimse kupadan geçinemez.
+
+## Salon, akşam ve ring (D9b)
+
+**Dövüş gecesinin merdiveni** (kazanma yüzdesi; satır: güç / Beden, sütun: basamak):
+
+| Güç / Beden | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 25 / 4 (idmansız) | 88 | 47 | 21 | 7 | 3 | 0 |
+| 45 / 5 | 94 | 75 | 44 | 25 | 9 | 1 |
+| 60 / 6 | 100 | 89 | 63 | 45 | 23 | 4 |
+| 75 / 7 | 100 | 98 | 87 | 69 | 47 | 13 |
+| 92 / 9 (bir yıl salon) | 100 | 100 | 98 | 96 | 85 | 38 |
+
+**Dört küçük oyun** (0 ile 1 arası puan; dikkatli el, orta el, acele el): dans 0,97 / 0,89 / 0,65; nişan 0,93 / 0,87 / 0,76; bilek kolay rakipte 0,98 / 0,95 / 0,88, orta rakipte 0,97 / 0,93 / 0,44, son sandalyede 0,95 / 0,61 / 0,07. Yani bilekte acele eden kaybeder; öteki üçünde yalnız daha az iyi gider.
+
+## Hâl, mutfak ve hobi (D9a)
+
+**Bir hayat neye benziyor** (beşer hayat, altmışar gün; ayakta geçen saatlerin payı):
+
+| Hayat | Hâlleri | Olan istek |
+| --- | --- | ---: |
+| Akşamları dostlarla | Sakin %45, Huzurlu %23, Neşeli %19, Gururlu %6, Öfkeli %4, İlhamlı %2 | 9 (6–13) |
+| "Canı ne isterse" | Sakin %41, Huzurlu %29, Neşeli %14, Gururlu %7, Öfkeli %5, İlhamlı %3 | 14 (11–16) |
+| Boş zamanı evde | Sakin %61, Neşeli %12, Huzurlu %12, Gururlu %8, Öfkeli %6, Gergin %1 | 7 (3–9) |
+| Parasız ve işsiz | Gergin %85, Gururlu %7, Sakin %5 | 8 (6–9) |
+
+Parasız kalanın morali 83'e iner, ötekilerin 98–99'dur. Yani hâl hayatın aynasıdır: kimseye bedava neşe gelmez, kimse de sebepsiz kararmaz.
+
+**Hobi:** altmış günde "canı ne isterse" diyen 58–68 saat verir ve dört hobide toplam yedi basamak çıkar; dokuz on resim yapar, mutfakta ikinci basamağa gelip üç yemek öğrenir. Hiçbiri bir iş kadar kazandırmaz.
+
+**Üç küçük oyun** (0 ile 1 arası puan; dikkatli el, orta el, acele el): alev 0,89 / 0,79 / 0,62; teller 0,98 / 0,88 / 0,63; kablolar 0,86 / 0,82 / 0,61. Zarla geçen ortanın biraz altını alır.
+
 ## Mahalle hayatı (D8c)
 
 **Seçim** (612 seçmen; rakipler Necdet 52, Şükran 44, Sedat 36 güçle gelir; oy payı 50 + farkın yaklaşık kendisidir):

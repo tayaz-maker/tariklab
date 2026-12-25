@@ -439,8 +439,9 @@ html:not([lang="tr"]) .home[lang="tr"] {
     font-size: calc(var(--cm) * 1.5);
     line-height: calc(var(--cm) * 2.9);
   }
+  /* The cabinet shrinks with a phone held sideways; the count on its plate stays readable. */
   .plate small {
-    font-size: 0.74em;
+    font-size: max(0.74em, 11px);
   }
 }
 @media (max-width: 374px), (max-height: 520px) {

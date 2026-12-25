@@ -331,6 +331,12 @@ input:not([type="range"], [type="radio"]) {
   pointer-events: auto;
   will-change: transform;
 }
+/* The mark stays small on the map, the finger gets a full target around it. */
+.pin::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
 .pin::before {
   content: "";
   position: absolute;
@@ -876,6 +882,9 @@ input:not([type="range"], [type="radio"]) {
 }
 .town-command__back {
   align-self: center;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   padding: 0 10px;
   color: var(--soft);
   text-decoration: none;

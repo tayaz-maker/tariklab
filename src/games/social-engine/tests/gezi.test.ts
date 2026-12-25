@@ -10,6 +10,7 @@ import { momentAct, momentView, quietWay } from "../sim/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { verdict } from "../sim/crime.ts";
 import { birthday } from "../sim/days.ts";
+import { donemOf } from "../sim/donem.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import {
   FIYAT, MASA, PLANLI, SAAT, davet, davetSans, davetWhy, emptyGezi, film, gelecek, geziCall, geziDates, geziMinute, geziNow, geziOf, geziOptions, geziSay, kapi, kutupPress, kutupSheet, olayAd, program, programPress,
@@ -170,6 +171,7 @@ function aksam(seed: number, k: Tur_, who: string, pick: (w: World) => string = 
   go(w, o.m - 70);
   Object.assign(w.player, { x: d.x, y: d.y + 0.6, money: 400, energy: 95, hunger: 5 });
   w.player.rent.owed = 0;
+  donemOf(w).f.sus = 1; // what the calendar brings afterwards is another evening's story (donem.test.ts)
   for (let i = 0; i < 90 * TPM && !(geziNow(w) && (!who || Math.hypot(n!.x - d.x, n!.y - d.y) < 4) && !n?.hidden); i++) {
     step(w);
     if (w.player.career.at && w.player.career.at.k !== "aks") momentAct(w, quietWay(w));
