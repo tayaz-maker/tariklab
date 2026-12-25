@@ -1,1 +1,0 @@
-import{a}from"./chunk-7BZ4QLUB.js";var e,t,o,r,d,s,m,p,y,f,g,k,l,P;a(import("./edebiyat-LV7TCT2N.js").then(i=>{({satir:e,masa:t,bardak:o,kapi:r,kiyi:d,telefon:s,gazete:m,odaIsigi:p,sig:y,yuzOf:f,edebPic:g,EDEB_PICS:k,radyoPic:l,radyoBas:P}=i)}));export{e as a,t as b,o as c,r as d,d as e,s as f,m as g,p as h,y as i,f as j,g as k,P as l};

@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
-import { momentAct, quietWay } from "../sim/career.ts";
+import { momentAct, momentView, quietWay } from "../sim/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { findPath } from "../sim/path.ts";
@@ -112,8 +112,11 @@ test("every one of them asks for something and leaves something behind in at lea
     const p = w.player,
       eye = (): Record<string, unknown> => ({ para: Math.round((p.money + p.fin.bank) * 100), moral: p.stats.moral, guc: p.energy, ac: p.hunger, su: saatOf(w).su, zaman: p.sleepUntil, yer: `${p.x},${p.y}`, canta: JSON.stringify(p.inv), kan: p.body.alkol, dost: p.stats.sosyallik, huy: JSON.stringify(p.rpg.attr) + JSON.stringify(p.rpg), inanc: p.stats.maneviyat, soluk: p.done.restDay, not: JSON.stringify(p.done) }),
       a = eye(),
-      said = serviceAct(w, id, act, 0),
-      b = eye(),
+      told = serviceAct(w, id, act, 0),
+      // where something is asked on the way (halfway up the tower), what it is about stands in the question
+      said = told || (p.career.at ? momentView(w)!.text : "");
+    if (!told && p.career.at) momentAct(w, quietWay(w));
+    const b = eye(),
       moved = Object.keys(a).filter((k) => a[k] !== b[k]);
     assert.ok(said && !/undefined|\{|Yetmiyor/.test(said), `${id} ${act}: ${said}`);
     assert.ok(moved.length >= 2, `${id} ${act} moves only ${moved.join(", ")}`);

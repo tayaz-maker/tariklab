@@ -93,6 +93,7 @@ test("thirty days without a player: nobody starves, the night is quiet, the day 
       expectedTrips = 0,
       trips = 0;
     const seenChat = new Set<string>(),
+      since = new Map<string, number>(), // the day on which each was here from its first hour
       outdoors = new Set<string>(),
       acts = new Map<string, Set<string>>();
     const DAYS = 30;
@@ -104,6 +105,7 @@ test("thirty days without a player: nobody starves, the night is quiet, the day 
       for (const n of w.npcs) {
         maxHunger = Math.max(maxHunger, n.hunger);
         if (!n.hidden) outdoors.add(`${dayOf(m)}:${n.id}`);
+        if (!since.has(n.id)) since.set(n.id, i < DAY * TPM ? 0 : dayOf(m) + 1);
         if (!acts.has(n.id)) acts.set(n.id, new Set());
         acts.get(n.id)!.add(n.act.type);
       }
@@ -138,7 +140,7 @@ test("thirty days without a player: nobody starves, the night is quiet, the day 
     assert.ok(dayVisible / daySamples >= 12, `at least 12 people are out during the day on average (seed ${seed}: ${(dayVisible / daySamples).toFixed(1)})`);
     assert.ok(chats / DAYS >= 20, `neighbours chat at least 20 times a day (seed ${seed}: ${(chats / DAYS).toFixed(1)})`);
     assert.ok(trips / expectedTrips >= 0.9, `commuters make at least 90% of weekday crossings (seed ${seed}: ${trips}/${expectedTrips})`);
-    const homebodies = w.npcs.filter((n) => [...Array(DAYS).keys()].filter((d) => outdoors.has(`${d}:${n.id}`)).length < DAYS - 2);
+    const homebodies = w.npcs.filter((n) => [...Array(DAYS).keys()].filter((d) => d >= since.get(n.id)! && outdoors.has(`${d}:${n.id}`)).length < DAYS - since.get(n.id)! - 2);
     assert.deepEqual(homebodies.map((n) => n.id), [], "everyone is seen outdoors practically every day");
     for (const [id, set] of acts) assert.ok(set.size >= 5, `${id} does at least five different things (${[...set]})`);
     assert.ok(w.feed.some((f) => f.text.includes("vapuru")), "the ferry shows up in the neighbourhood feed");

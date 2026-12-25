@@ -502,6 +502,8 @@ export const eyeOf = (s: Shop): number => (s.f.goz ?? 100) / 100;
 const age3 = (n: Npc): 0 | 1 | 2 => (n.age <= 30 ? 0 : n.age < 60 ? 1 : 2);
 /** How much one neighbour cares for such a place at all: it is theirs, and does not change. */
 export const taste = (n: Npc, kind: string): number => 0.55 + hash(hashStr(n.id), hashStr(kind), 23) * 0.95 + (kind === "kafe" && n.hobbies.includes("tea") ? 0.2 : 0);
+/** What a street spends does not grow because more people walk in it: whoever came later (Npc.rg) takes a share, and adds none. */
+const pay = (w: World): number => w.npcs.reduce((v, n) => v + (n.rg === undefined ? 1 : 0), 0) / w.npcs.length;
 /** Visits a week from one neighbour, as things stand. */
 export function wishes(w: World, s: Shop, n: Npc): number {
   const t = kindOf(s.kind),
@@ -509,7 +511,7 @@ export function wishes(w: World, s: Shop, n: Npc): number {
     home = n.home ? buildingById(n.home).x0 : 60,
     near = 1.22 - Math.min(0.5, Math.abs(home - buildingById(s.at).x0) / 160),
     rel = 1 + Math.max(-0.5, Math.min(0.3, (n.rel.player ?? 0) / 150));
-  return musteriPayi(minuteOf(w), ["kafe", "lokanta", "internet", "ders"].includes(s.kind)) * (t.season?.[dateOf(minuteOf(w)).mo] ?? 1) * t.rate[age3(n)] * taste(n, s.kind) * p.ad * p.fiyat * p.cesit * p.goz * p.yer * p.tabela * p.sahip * ((s.f.savas ?? 0) > minuteOf(w) ? 0.86 : 1) * near * rel * (0.72 + (s.habit[n.id] ?? 0) / 180);
+  return pay(w) * musteriPayi(minuteOf(w), ["kafe", "lokanta", "internet", "ders"].includes(s.kind)) * (t.season?.[dateOf(minuteOf(w)).mo] ?? 1) * t.rate[age3(n)] * taste(n, s.kind) * p.ad * p.fiyat * p.cesit * p.goz * p.yer * p.tabela * p.sahip * ((s.f.savas ?? 0) > minuteOf(w) ? 0.86 : 1) * near * rel * (0.72 + (s.habit[n.id] ?? 0) / 180);
 }
 /** When a neighbour will next think of coming: counted from when they last meant to, for they do not come less often just
  *  because it took them until the evening to get away. */
