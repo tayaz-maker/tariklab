@@ -288,6 +288,46 @@ export const FURNITURE: Record<string, (a: number) => Made> = {
     }
     return stand(g);
   },
+  // an old typewriter on a small table, a sheet half way through it
+  daktilo: () => {
+    const g = new Pix(22, 34),
+      k = hex("#3f7f8a");
+    block(g, 1, 17, 20, 6, 4, c.wood);
+    legs(g, 3, 28, 16, c.woodD);
+    g.r(7, 1, 9, 10, c.cream).r(7, 1, 9, 1, c.white).r(9, 4, 5, 1, hex("#8a84a8")).r(9, 6, 4, 1, hex("#8a84a8"));
+    g.r(3, 9, 16, 4, dk(k, 0.6)).r(3, 9, 16, 1, lt(k, 1.4)).r(1, 10, 2, 2, c.dark).r(19, 10, 2, 2, c.dark).r(3, 13, 16, 7, k).r(3, 13, 16, 1, lt(k, 1));
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) g.p(5 + i * 2 + (j % 2), 15 + j * 2, c.cream);
+    return stand(g);
+  },
+  // a basket, two needles through a ball
+  orgu: () => {
+    const g = new Pix(20, 26),
+      k = hex("#b07a4a");
+    g.e(7, 9, 4.6, 4.2, hex("#e0607a")).e(6, 8, 2.8, 2.4, hex("#ff8aa0")).e(13, 10, 4, 3.6, hex("#4fae9a")).e(12.4, 9.2, 2.4, 2, hex("#7ad8c4"));
+    g.l(3, 1, 11, 12, hex("#f4ead0")).l(16, 1, 9, 12, hex("#f4ead0")).r(2, 0, 2, 2, c.red).r(15, 0, 2, 2, c.red);
+    g.r(1, 12, 18, 12, k).r(1, 12, 18, 2, lt(k, 1.2)).r(1, 22, 18, 2, dk(k, 1));
+    for (let y = 15; y < 22; y += 2) for (let x = 2 + ((y >> 1) % 2) * 2; x < 18; x += 4) g.r(x, y, 2, 1, dk(k, 0.7));
+    return stand(g);
+  },
+  // a corner with a cloth before it, a red bulb, three prints on a line; and the thing one hangs round one's neck
+  foto: () => {
+    const g = new Pix(22, 42);
+    block(g, 1, 24, 20, 6, 8, c.woodD);
+    g.r(2, 2, 18, 1, c.iron).r(3, 3, 5, 7, c.cream).r(4, 4, 3, 4, hex("#6a7af0")).r(9, 3, 5, 8, c.cream).r(10, 4, 3, 5, hex("#e0903a")).r(15, 3, 4, 6, c.cream).r(16, 4, 2, 3, hex("#4fae9a"));
+    g.e(5, 15, 2.6, 2.6, hex("#ff3a4a")).p(4, 14, hex("#ffb0b0")).r(4, 12, 2, 2, c.iron);
+    g.r(10, 17, 10, 7, c.dark).r(10, 17, 10, 2, hex("#8a90a8")).r(12, 15, 4, 2, c.dark).e(15, 21, 2.6, 2.4, hex("#4a5a8a")).e(15, 21, 1.2, 1.2, hex("#c8e8ff"));
+    g.r(3, 33, 16, 4, dk(c.woodD)).r(9, 34, 4, 1, c.gold);
+    legs(g, 3, 38, 16, dk(c.woodD));
+    return stand(g);
+  },
+  // two barrels on three legs, and a notebook on a string
+  durbun: () => {
+    const g = new Pix(20, 40);
+    g.l(9, 14, 3, 37, c.wood).l(10, 14, 16, 37, c.wood).l(9, 14, 10, 38, c.woodD);
+    g.r(3, 5, 13, 4, c.dark).r(3, 10, 13, 4, c.dark).r(3, 5, 13, 1, hex("#5a5a7a")).r(3, 10, 13, 1, hex("#5a5a7a")).r(8, 7, 4, 5, hex("#3a3a5a")).r(1, 4, 3, 6, hex("#7fc8ee")).r(1, 9, 3, 6, hex("#7fc8ee")).r(1, 4, 1, 11, c.white);
+    g.r(12, 20, 6, 8, c.red).r(12, 20, 6, 1, lt(c.red, 1.6)).r(13, 22, 4, 1, c.cream).r(13, 24, 3, 1, c.cream).l(10, 16, 14, 20, c.cream);
+    return stand(g);
+  },
   kedi: (a) => {
     const g = new Pix(20, 15),
       k = hex("#e86a9a");

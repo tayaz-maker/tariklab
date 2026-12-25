@@ -4,7 +4,9 @@
 import type { Attr } from "../core/types.ts";
 import type { Way } from "./nizam.ts";
 
-export type HobiId = "muzik" | "resim" | "tamir" | "bahce";
+export type HobiId = "muzik" | "resim" | "tamir" | "bahce" | "yazi" | "orgu" | "foto";
+/** Those on the first shelf (sim/hobi.ts); the other three stand on the second (sim/zanaat.ts). */
+export const RAF1: HobiId[] = ["muzik", "resim", "tamir", "bahce"];
 export interface Hobi {
   id: HobiId;
   ad: string;
@@ -33,6 +35,17 @@ export const HOBILER: Record<HobiId, Hobi> = {
   bahce: { id: "bahce", ad: "Balkon", alet: "saksi", is: "Saksılara bak", attr: "irade", kim: "sukran", basamak: ["Dört saksı toprağın var", "Sulamayı hatırlıyorsun", "Yaşıyorlar", "Seni tanıyorlar", "Komşu fide istiyor", "Balkon orman"],
     acemi: ["Suladın. Fazla. Toprak yüzme öğrendi.", "Bir filiz çıktı. Baktın: yabani ot. Yine de sevindin.", "Saksıya konuştun, karşı balkon cevap verdi.", "Tohumun paketi güzeldi. Şimdilik en güzel yanı o."],
     usta: ["Yaprağın altına baktın, sordun, cevabını aldın. Kahverengi leke konuşkan olur.", "Budadın. İki gün küstüler, sonra iki kat verdiler.", "Serçe geldi, oturdu. Balkon onun da artık; kira konuşulmadı.", "Bir domates kızardı. Bütün apartman gördü; sen görmemiş gibi yaptın."] },
+  yazi: { id: "yazi", ad: "Yazı", alet: "daktilo", is: "Bir cümle yaz", attr: "zihin", kim: "nurettin", basamak: ["Bir daktilon var", "Virgül arıyorsun", "Cümleler oturuyor", "Sesin belli", "Bir okuyanın var", "Adını kapakta gördün"],
+    // what is heard once the first sentence of one stands (sim/zanaat.ts)
+    acemi: ["İlk cümle yerinde. Artık boş sayfa değil; bu en zoruydu.", "Bir sayfa yazdın, iki sayfa sildin. Hesap tutmuyor ama oluyor.", "Şerit bitti sandın; cümle bitmiş.", "Bir cümle, dokuz karalama. Dokuzu da onu buraya kadar getirdi."],
+    usta: ["Yazdın. Cümle senden önce biliyormuş, sen de ses etmedin.", "İlk cümle geldi, ceketini çıkarmadan oturdu. Gerisini o çağıracak.", "Daktilo bir kere takıldı; doğru yerde.", "Bir cümle yazdın, durdun. Durmayı öğrenmek yazmaktan uzun sürdü."] },
+  orgu: { id: "orgu", ad: "Örgü", alet: "orgu", is: "Ör", attr: "irade", kim: "muzeyyen", basamak: ["Şişler elinde", "İlmek kaçırıyorsun", "Yakalıyorsun da", "Bakmadan örüyorsun", "Desen soruyorlar", "Kapıya yün bırakıyorlar"],
+    acemi: ["İki sıra ördün, üç sıra söktün. Yün sabırlı.", "Bir sıra düz, bir sıra ters. Akıl dağıldı, eller kaldı; eller daha iyi biliyormuş.", "Bir ilmek kaçtı, üç sıra aşağıda yakaladın. İlmek de rahatladı, sen de.", "Yumak kanepenin altına yuvarlandı. Orada eski bir yumak varmış; tanıştılar."],
+    usta: ["Parmakların kendi arasında konuştu, sen pencereye baktın.", "Televizyon konuştu, sen ördün. Dizide biri öldü; sen koltuk altını bitirdin.", "Saymadın. Saydığını bitince fark ettin.", "Şişler o kadar hızlı ki kedi izlemeyi bıraktı."] },
+  foto: { id: "foto", ad: "Fotoğraf", alet: "foto", is: "Kare çek", attr: "maske", kim: "cansu", basamak: ["Bir makinen var", "Parmağın kadrajda", "Işığı bekliyorsun", "Işık seni bekliyor", "Kareni tanıyorlar", "Sokak poz veriyor"],
+    // what is on a picture of nothing in particular
+    acemi: ["On iki kare: on biri parmağın. On ikinci fena değil.", "Bir kapı çektin. Kapı ciddiydi.", "Kadrajı kurdun, kadrajdan biri geçti. Teşekkür etti, niyeyse.", "Işık güzeldi, kapağı açmayı unuttun. Karanlığın da bir fotoğrafı oldu."],
+    usta: ["Bir kere bastın. Yetti.", "Hiçbir şey yoktu; onu çektin. Baskıda duruyor, hiçbir şey, çok net.", "Kaldırımın bir köşesi. Yarın geçen fark etmeyecek; sen hep edeceksin.", "Boş bir bank. Kimin kalktığı belli."] },
 };
 /** What a song of one's own is called: where, and what of it. */
 export const SARKI = {

@@ -183,6 +183,14 @@ export const YUVA_AN: Record<"ziyaret" | "kurs" | "telefon" | "tanis" | "geldi" 
 export const YUVA_ADI: Record<"k" | "e", string[]> = { k: ["Defne", "Zeynep", "Masal", "Nehir", "Elif Su", "Duru"], e: ["Umut", "Yusuf", "Ali", "Deniz", "Mert", "Toprak"] };
 
 // ---- who gets what ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/** For whoever is sixty-five and has nothing coming in (sim/vefa.ts); the amounts are those of the first half of 2017 (docs/social-engine/BALANCE.md). */
+export const YAS65 = {
+  grup: "Altmış beş aylığı", not: "Necdet formu çekmeceden çıkardı. \"Utanacak bir şey yok,\" dedi. \"Sıra numarası bile yok.\"",
+  verdi: "Dilekçeyi verdin. \"Vakıftan iki kişi gelir, buzdolabına bakar,\" dedi Necdet. \"Alınma; herkesinkine bakıyorlar.\"",
+  oldu: "Vakıf: aylığınız bağlandı, ayda {tl}. İki kişi buzdolabınızı hâlâ konuşuyor.",
+  olmadi: "Vakıf: başvurunuz uygun bulunmadı: {neden}. Buzdolabınız uygundu.",
+  bitti: "Vakıf: durumunuz düzeldiği için aylığınız durduruldu. Sevinenlerin arasında biz de varız.",
+};
 export const VASIYET = {
   grup: "Vasiyet", not: "El yazısıyla, tarihiyle, imzasıyla geçerli. Saklı pay kimseden alınamaz; gerisi senin.",
   yaz: "Kâğıdı aldın. En üste tarihi yazdın, altına \"ben\" yazdın; en zor kelime oydu.",

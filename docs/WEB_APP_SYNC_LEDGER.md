@@ -3358,6 +3358,16 @@ and saves are untouched. What was found and repaired:
 - **Proof:** `node scripts/fetret-kart-denetle.mjs` (clean, 395 cards, all with a picture), `scripts/fetret-kart-ceviri.test.mjs`, the card, event, text and game tests of FETRET.
 - Native follow-up: no.
 
+## 2026-12-25 — Son 100 Gün comes back, rebuilt
+
+- **Why:** the owner found the archived game well written but without an aim: random play ended "unfinished" in 65 of 100 games, always pressing the first button in 93, and a turn on a phone was a form five screens long.
+- **What:** a new game on the old idea, in Turkish, English and Polish, 18+. Three things to finish out of eight, seen in the first minute and always in the bar; twenty weeks with one event and one day of one's own; three people with requests, moods and a memory; promises with a date that come back when broken; a book that weighs what was done, read by Vakur; Mahir's offers with a price that somebody else pays; nine endings in Heaven, Limbo and Hell. About 200 cards. Twenty-four scenes and nine portraits, moved by a light canvas layer; a calendar leaf between the weeks; colours that fade towards the end. Places of Daramcık from the other games.
+- **Saves:** the key is unchanged. Version 2 holds the whole state, so later changes of cards cannot spoil it. A running save of the first edition is replayed by the frozen old engine and goes on at the same day with the same people, money and body; its original stays inside. Finished ones show their own ending. Ten real old saves are in `scripts/fixtures/son-100-gun/`.
+- **Catalogue:** out of the list of closed games, back at `/oyna/son-100-gun`, the eleventh book of the home page (sixth on the lower shelf; the shelves are a little narrower on phones and spines stay wide enough for a finger), Sources, site map, shared picture.
+- **Measured:** `scripts/son100-policies.mjs`, eight kinds of player; the table is in `docs/son-100-gun/README.md`. Random play: no ending above 30 %. A turn on 390 x 632 is one screen, 1.14 at most.
+- **Proof:** `scripts/son100-oyun.test.mjs` (16 tests), `scripts/son100-browser.mjs` (whole lives at seven sizes and in three languages), the tests of catalogue, shelves, Sources and shared pictures counted anew for eleven games.
+- Native follow-up: no.
+
 ## 2026-12-25 — Son Köy Manager: the neighbour waits behind the village; Racon's archive record
 
 - **Why:** the first run of the checks on #554 found three things. A neighbour's request stood in front of the usual ones, so a headman who answers in order spent his room on it first; in the policy matrix the careful headman then ended deeper in debt than the one who accepts every investor (175021 against 168706). The test that proves every request can come did not know the new `after` rule. And the record that follows Racon's files since the İhtilal archive had not been told of the six neighbours.
@@ -3376,12 +3386,11 @@ and saves are untouched. What was found and repaired:
 - **Proof:** two new test files (`tests/edebiyat`, `cakisma`), more in `ties`, two new browser checks (`edeb`, `cakis`), `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
 
-## 2026-12-25 — Son 100 Gün comes back, rebuilt
+## 2026-12-25 — SOCIAL ENGINE: a second shelf, a yard, and what the road sends by post (package D9g)
 
-- **Why:** the owner found the archived game well written but without an aim: random play ended "unfinished" in 65 of 100 games, always pressing the first button in 93, and a turn on a phone was a form five screens long.
-- **What:** a new game on the old idea, in Turkish, English and Polish, 18+. Three things to finish out of eight, seen in the first minute and always in the bar; twenty weeks with one event and one day of one's own; three people with requests, moods and a memory; promises with a date that come back when broken; a book that weighs what was done, read by Vakur; Mahir's offers with a price that somebody else pays; nine endings in Heaven, Limbo and Hell. About 200 cards. Twenty-four scenes and nine portraits, moved by a light canvas layer; a calendar leaf between the weeks; colours that fade towards the end. Places of Daramcık from the other games.
-- **Saves:** the key is unchanged. Version 2 holds the whole state, so later changes of cards cannot spoil it. A running save of the first edition is replayed by the frozen old engine and goes on at the same day with the same people, money and body; its original stays inside. Finished ones show their own ending. Ten real old saves are in `scripts/fixtures/son-100-gun/`.
-- **Catalogue:** out of the list of closed games, back at `/oyna/son-100-gun`, the eleventh book of the home page (sixth on the lower shelf; the shelves are a little narrower on phones and spines stay wide enough for a finger), Sources, site map, shared picture.
-- **Measured:** `scripts/son100-policies.mjs`, eight kinds of player; the table is in `docs/son-100-gun/README.md`. Random play: no ending above 30 %. A turn on 390 x 632 is one screen, 1.14 at most.
-- **Proof:** `scripts/son100-oyun.test.mjs` (16 tests), `scripts/son100-browser.mjs` (whole lives at seven sizes and in three languages), the tests of catalogue, shelves, Sources and shared pictures counted anew for eleven games.
+- **What:** a story written a sentence an evening, a magazine that answers in weeks, a hundred copies and a Saturday to sign them; six things knitted on two needles; twelve photographs that wait for their weather and are of the place where one stands; twelve birds with their months; a pantry filled in August with whoever has a knife; twelve boards on which it is one move to mate; a series that is filmed in the quarter; a table of concrete in a yard and six people round it; a microphone on Thursdays; a camera in one of two boxes, a fine that is cheaper for a fortnight, an inspection once in two years, a hatchback for a day; a form for whoever is sixty-five and has nothing.
+- **Where:** the notebook's page "Elinin işi" and the shelf behind it, the kitchen, Nuri Amca, the square, the cellar "Jeton", the club, the lot, the telephone's page "Araç", the headman's office; the help page.
+- **Limits kept:** the names of the series, of its actors and of the magazine are made up; nobody is fined by lot; no picture or sound file.
+- **Unchanged:** the look, the save version (11). An older save opens with an empty shelf and nothing written against it.
+- **Proof:** two new test files (`tests/zanaat`, `trafik`) and a small chess engine that plays the twelve boards; more in `el`, `oyun`, `ring`, `vefa` and `ties`; a new browser check (`zanaat`); a new kind of life in `watcher`; `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.

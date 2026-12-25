@@ -14,10 +14,11 @@ import { fightAct, fightMoves, moveWords } from "../sim/fight.ts";
 import { govdeOf } from "../sim/govde.ts";
 import { huyOf } from "../sim/habit.ts";
 import { BAHIS, bilekGrup, bilekGures, bilekSans, bilekSira, dovusWhy, el_, geceAcik, geceGunu, kol, kupaGunu, poligonAt, poligonGrup, rakip, ringOf, sonrakiGece } from "../sim/ring.ts";
-import { dansEt, kabinGrup, kabinYap, kapida } from "../sim/pist.ts";
+import { dansEt, kabinGrup, kabinYap, kapida, karaokeGrup, karaokeSans, karaokeYap } from "../sim/pist.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { ATTRS } from "../sim/rpg.ts";
 import { BILEKCI, DANS_SOZ, ERTESI, GECE, KABIN, KAPIDA, KOSE, PISTTE, POLIGON, RAKIPLER } from "../world/ring.ts";
+import { KARAOKE } from "../world/zanaat.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod,
   go = (w: World, m: number): void => void (w.tick = (m - 300) * TPM),
@@ -302,4 +303,39 @@ test("a floor: a man at the door, a turn that is remembered, a box with lamps fo
   }
   assert.deepEqual([...met].sort(), PISTTE.map((s) => s.id).sort());
   stepMany(w, 20);
+});
+
+test("on Thursdays the microphone goes round: once a night, three sorts of song, better for whoever plays something and has had one glass and not four", () => {
+  const w = life();
+  let day = 60;
+  while (dowOf(day * DAY) !== 3) day++;
+  const till = (d: number, h: number): void => void (w.tick = (d * DAY + h * 60 - 300) * TPM),
+    p = w.player;
+  till(day + 1, 23);
+  assert.deepEqual(karaokeGrup(w), [], "on Fridays there is somebody who knows how");
+  till(day, 23);
+  assert.equal(karaokeGrup(w)[0].actions.length, 3);
+  p.body.alkol = 0;
+  const dry = karaokeSans(w);
+  p.body.alkol = 25;
+  const one = karaokeSans(w);
+  p.body.alkol = 85;
+  assert.ok(one > dry && karaokeSans(w) < dry);
+  p.body.alkol = 0;
+  p.hobi = { k: { muzik: { lv: 4, xp: 0, m: 0, n: 0 } }, saksi: [null, null, null, null], resim: [], sarki: [], kurs: null, f: {} };
+  assert.ok(karaokeSans(w) > dry + 0.3);
+  const got = new Set<string>();
+  for (let i = 0; i < 40; i++) {
+    till(day + i * 7, 23);
+    Object.assign(p, { held: null, sleepUntil: 0, energy: 90 });
+    const mood = p.stats.moral = 50,
+      id = KARAOKE.parca[i % 3][0],
+      said = karaokeYap(w, id);
+    got.add(said);
+    assert.ok(said === KARAOKE.kotu || said === KARAOKE.parca[i % 3][2], said);
+    assert.ok(p.stats.moral > mood, "it takes some courage, and that is worth something");
+    assert.equal(karaokeYap(w, id), "", "once a night");
+    assert.ok(karaokeGrup(w)[0].actions.every((a) => a.off));
+  }
+  assert.equal(got.size, 4);
 });

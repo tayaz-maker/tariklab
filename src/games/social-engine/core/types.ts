@@ -289,6 +289,8 @@ export type Wheels = {
   from?: string;
   /** Insured until this minute; a good lock; up for sale since, at this price. */
   tax: number;
+  /** Looked at once in two years; good until this minute (sim/trafik.ts). */
+  mua?: number;
   lock?: boolean;
   sale?: { ask: number; since: number };
   /** Taken away by the tow truck. */
@@ -590,6 +592,7 @@ export type Player = {
   /** What is on the wrist, and what it has counted (sim/saat.ts). */
   saat?: Saat;
   bills?: Bills;
+  trafik?: Trafik;
   cal?: Cal;
   /** Whoever else is at home, on a chair of one's own, on the shelf (sim/quarter.ts). */
   mah?: Quarter;
@@ -612,6 +615,8 @@ export type Player = {
   /** What the years have brought, and what one has done about it (sim/donem.ts). */
   donem?: Donem;
   vefa?: Vefa;
+  /** Paper, wool, film, birds, jars, twelve boards and a series that is made here (sim/zanaat.ts). */
+  zanaat?: Zanaat;
   /** Twelve who have read themselves somewhere (sim/edebiyat.ts). */
   edeb?: Edeb;
   /** Who looks, what is known, what comes back (sim/fame.ts). */
@@ -717,6 +722,8 @@ export type Gezi = {
 export type Dis = {
   bil: string[];
   pota: string[];
+  /** ... and over the net in the yard (since D9g). */
+  masa?: string[];
   yaris: number;
   rekor: Record<string, number>;
   kupa: { id: string; m: number; yer: 1 | 2 }[];
@@ -980,6 +987,34 @@ export interface Hobiler {
   kurs: { id: string; n: number; next: number; kac: number; /** Who sits in the same row, all six evenings. */ kim?: string } | null;
   f: Record<string, number>;
 }
+/** A second shelf of what one's own hands and eyes are for (sim/zanaat.ts). */
+export interface Zanaat {
+  /** A story as far as it goes: which sentence was put down on each evening. */
+  yaz: number[];
+  /** Those that are finished: what each is called, how it sounds, its five sentences, how good it is; in an envelope until `gel`, or what came of it. */
+  oyku: { ad: string; ton: "h" | "k" | "t"; c: number[]; q: number; m: number; st?: "zarf" | "kabul" | "ret"; gel?: number }[];
+  /** Four of them between covers: the day one signs it, how many came, how many are left. */
+  kitap?: { ad: string; q: number; kalan: number; imza?: number; kac: number };
+  /** On the needles: what, how many of its hours are done, how well so far; and what has come off them. */
+  sis: { id: string; n: number; q: number } | null;
+  orulen: { id: string; q: number }[];
+  /** Which of the twelve photographs, how good, when, and what is on it (one letter a dot); which of the twelve birds, and when. */
+  kare: Record<string, { q: number; m: number; d?: string }>;
+  kus: Record<string, number>;
+  kavanoz: { id: string; n: number; m: number }[];
+  /** How many of the twelve boards have been solved. */
+  mat: number;
+  /** The series that is made here: which, whether one is expected at half past six or waits to see oneself go by, and when. */
+  set: { no: number; st: "yazili" | "cekildi" | "yayin"; m: number; goz?: 1; cumle?: 1; haber?: 1 } | null;
+  sira: { id: string; until: number; own?: 1 }[];
+  f: Record<string, number>;
+}
+/** What a camera on a pole has written (sim/trafik.ts): for what, where, with which vehicle, when; until when it is cheaper, once the letter has come. */
+export type Trafik = {
+  ceza: { id: number; ne: "hiz" | "cok"; yer: number; c: number; arac: string; kira: 0 | 1; m: number; tl: number; son?: number; gec?: 1; yok?: 1 }[];
+  n: number;
+  f: Record<string, number>;
+};
 /** Paid for month by month (sim/bills.ts): what the meters show since they were last read, what lies unpaid, what has been cut off and since
  *  when, whether the bank sees to it, the line into the house and the end of the promise given for it, and the memberships: since when, when
  *  they are paid next, how often each was used this month and for how many months it was not. */

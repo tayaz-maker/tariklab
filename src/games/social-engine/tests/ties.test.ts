@@ -16,7 +16,10 @@ import { serviceAct } from "../sim/services.ts";
 import { chanceOf } from "../sim/story.ts";
 import { MORE_ENDINGS, MORE_FIRST, MORE_SCENES } from "../sim/tales.ts";
 import { airs, changed, coldRate, railOf } from "../sim/wear.ts";
-import { FINES, KINDS, LICENCE, enrol, grave, makeWheels, mount, roadChoose, roadNear } from "../sim/wheels.ts";
+import { FINES, KINDS, LICENCE, advertise, enrol, faults, grave, makeWheels, mount, roadChoose, roadNear } from "../sim/wheels.ts";
+import { trafikOf } from "../sim/trafik.ts";
+import { zanMinute, zanOf } from "../sim/zanaat.ts";
+import { KUTU } from "../world/trafik.ts";
 import { walkTo } from "../sim/autopilot.ts";
 import { GOZLER, SERVICES, SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
 import { ayikGrup, taniMinute, taniRate } from "../sim/tani.ts";
@@ -44,8 +47,8 @@ import { duckOdds } from "../sim/chase.ts";
 import { govdeMinute, govdeOf, idman, salonPress } from "../sim/govde.ts";
 import { davet, davetSans, gelecek, geziOf, geziOptions, kapi, kutupPress, ver, zevkler } from "../sim/gezi.ts";
 import { bilekGures, geceGunu, poligonAt, ringOf } from "../sim/ring.ts";
-import { dansEt } from "../sim/pist.ts";
-import { bilardoOyna, cvPay, disOf, net, potaPress, yarisYap } from "../sim/oyun.ts";
+import { dansEt, karaokeSans } from "../sim/pist.ts";
+import { bilardoOyna, cvPay, disOf, net, potaPress, tenisOyna, yarisYap } from "../sim/oyun.ts";
 import { karPress, lunaPress, suPress } from "../sim/su.ts";
 import { disBench } from "../sim/dis.ts";
 import { basla, bilgi, kalpSans, olayAct, olayDef, olayMinute, sokOf } from "../sim/olay.ts";
@@ -1491,6 +1494,61 @@ test("what is owed: a record at the bank, a purse next door, a flat with one mor
   serviceAct(w, "muhtar", "vasiyet:yaz", 0);
   serviceAct(w, "muhtar", "vasiyet:ev:0", 0);
   assert.ok(shareOf(w, "satilsin", estateOf(w), false, 0).share > even * 1.4 && p.love.kids[1].rel < 80);
+});
+
+test("a second shelf, a road and a yard: each of them is felt somewhere else at least twice", () => {
+  // ---- a story in print: money, a name in the quarter, something to be proud of
+  let w = calm(5, 63, hm(20)),
+    p = w.player,
+    z = zanOf(w);
+  z.oyku = [{ ad: "Fazla Tabak", ton: "t", c: [6, 7, 8, 6, 7], q: 1, m: 0, st: "zarf", gel: 64 * DAY + hm(11) }];
+  let had = [p.fin.bank, p.stats.taninirlik, p.stats.itibar];
+  w.tick = (64 * DAY + hm(11) - 300) * TPM;
+  zanMinute(w, minuteOf(w));
+  assert.equal(z.oyku[0].st, "kabul");
+  assert.ok(p.fin.bank > had[0] && p.stats.taninirlik > had[1] && p.stats.itibar > had[2]);
+  // ---- what was knitted: a wardrobe that keeps one warmer, a neighbour who says so in January
+  w = calm(5, 270, hm(12));
+  p = w.player;
+  z = zanOf(w);
+  Object.assign(p, { x: 10.5, y: 5.5 });
+  z.orulen = [{ id: "kazak", q: 0.8 }];
+  p.closet.on.ust = p.closet.has.find((g) => g.k === "tisort")?.id ?? p.closet.on.ust;
+  const cold = airs(p).sicak;
+  serviceAct(w, "zanaat", "giy:0", 0);
+  assert.ok(airs(p).sicak > cold, "wool");
+  // ---- a pantry: an evening and money in August, three pots that turn out better, and one meal less to buy in January
+  w = calm(5, 500, hm(11));
+  p = w.player;
+  Object.assign(p, { x: 10.5, y: 5.5, energy: 90 });
+  had = [p.money + p.fin.bank, p.energy];
+  serviceAct(w, "mutfak", "kur:salca", 0);
+  assert.ok(p.money + p.fin.bank < had[0] && p.energy < had[1] && p.held === "mutfak");
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  serviceAct(w, "mutfak", "kac:0", 0);
+  assert.equal(p.mutfak!.f.salca, 3);
+  // ---- a camera in a box: a letter, a purse, and a car that cannot be sold; two years later a policeman at the window
+  w = calm(5, 63);
+  p = w.player;
+  const c = makeWheels(w, "araba", 60, 11.4, "own", { cond: 80, tax: minuteOf(w) + 400 * DAY, mua: minuteOf(w) - 1 });
+  p.cars = [c];
+  trafikOf(w).ceza.push({ id: 1, ne: "hiz", yer: 0, c: c.id, arac: "x", kira: 0, m: 0, tl: 206, son: minuteOf(w) + DAY });
+  assert.ok(faults(w, c).includes("muayene") && advertise(w, c.id, 1) === KUTU.noter);
+  // ---- a table in the yard: lungs, a shirt, a neighbour, and the sky
+  w = calm(5, 63, hm(15));
+  p = w.player;
+  w.weather = { kind: "clear", from: 0, to: 0 };
+  p.money = 60;
+  govdeOf(w);
+  had = [p.govde!.kon, p.closet.kir, w.npcs.find((n) => n.id === "elif")!.rel.player ?? 0, p.energy];
+  tenisOyna(w, "tenis", 0.7);
+  assert.ok(p.govde!.kon > had[0] && p.closet.kir > had[1] && w.npcs.find((n) => n.id === "elif")!.rel.player! > had[2] && p.energy < had[3]);
+  // ---- whoever can play something sings better; whoever is sung at has heard it
+  w = calm(5, 63);
+  p = w.player;
+  const plain = karaokeSans(w);
+  p.hobi = { k: { muzik: { lv: 3, xp: 0, m: 0, n: 0 } }, saksi: [null, null, null, null], resim: [], sarki: [], kurs: null, f: {} };
+  assert.ok(karaokeSans(w) > plain + 0.2);
 });
 
 test("twelve out of books and a notebook: a fever, a purse, a night at the door, a mouth, a wall; a rent, a promise, a booklet, a boss, a file; a mind, and 97.7", () => {
