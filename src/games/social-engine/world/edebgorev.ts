@@ -346,7 +346,6 @@ export const KACTI: Record<string, string> = {
   dava: "On biri geçti. Sadık davaya tek başına baktı: şemsiyeyi açtı, paralar yağdı. Kimse görmedi diye bir daha kapatıp açtı.",
   parti: "Tepe'nin camları sabaha kadar titredi. Pencerenin önünde bir kişi duruyormuş; yanındaki yer senindi, boştu.",
   bulusma: "Cumartesi sekizde Papatya gelmiş. Kapıyı arkasından çeken olmamış; ikisi de üşümüş, ikisi de söylememiş.",
-  tahta: "Pertan Bey taşları dizdi, bekledi, senin yerine de oynadı. Berabere kaldınız; sana haber vermeye gelmedi, tebrik etmeye geldi.",
 };
 /** What became of it after a no, or after nothing: that is an end as well. */
 export const SUSTU: Record<string, string> = {
@@ -408,5 +407,5 @@ export const KAPILAR: Record<string, { ad: string; label: string; x: number; y: 
 };
 export const EDEB = {
   baslik: "Edebiyat komşuları", oldu: ["", "", "Dost oldunuz.", "Sırdaş oldunuz.", "Yoldaş oldunuz."], anlatti: "Kimseye söylemediğini sana söyledi:",
-  tas: "Parkta bir taş yerinden oynamış gibi. Dokuzuncu.", davetiye: "Kapının altından bir zarf girdi, arkasından ayak sesi gitmedi; bekledi, sonra gitti.",
+  tas: "Parkta bir taş yerinden oynamış gibi. Dokuzuncu.",
 };

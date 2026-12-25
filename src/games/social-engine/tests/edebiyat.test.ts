@@ -13,7 +13,8 @@ import {
   EN_COK, SATIR, TAS, edebAct, edebDates, edebDo, edebLines, edebMinute, edebNow, edebOf, edebOptions, edebTale, ikiliLines, kaleBekler, radyoPress, radyoSheet, radyoWhy, sonu, sorulur, soyuldu, yeri, yerles, yerSoz,
 } from "../sim/edebiyat.ts";
 import { step } from "../sim/engine.ts";
-import { burglarOdds } from "../sim/house.ts";
+import { zevkler } from "../sim/gezi.ts";
+import { burglarOdds, houseMinute } from "../sim/house.ts";
 import { knows } from "../sim/gossip.ts";
 import { bondWord, remember } from "../sim/memory.ts";
 import { tied } from "../sim/comers.ts";
@@ -786,6 +787,35 @@ test("each does something for a friend, once in three weeks; and a friend with a
   const odds = burglarOdds(w);
   by(w, "kihano").rel.player = 50;
   assert.ok(odds > 0 && burglarOdds(w) < odds * 0.5);
+  // now and then somebody would have come, and has met with an umbrella instead
+  let kale = 0,
+    girdi = 0;
+  for (let k = 0; k < 4000; k++) {
+    w.player.house.items = [{ id: 1, k: "tv", x: 0, y: 0 }, { id: 2, k: "bilgisayar", x: 2, y: 0 }] as unknown as World["player"]["house"]["items"];
+    const had = w.player.done.kale ?? 0;
+    houseMinute(w, (40 + k) * DAY + hm(3, 40));
+    if ((w.player.done.kale ?? 0) > had) {
+      kale++;
+      assert.equal(w.player.phone.msgs.at(-1)!.text, YOLDA.kihano);
+      assert.equal(w.player.house.items.length, 2, "nothing is missing");
+    } else if (w.player.house.items.length < 2) girdi++;
+  }
+  assert.ok(kale > 5 && kale < 200 && girdi > 3, `${kale} kept away, ${girdi} got in`);
+});
+test("what they are glad to be given is on their cards; and a stone that has been moved is noticed from the path, once a day", () => {
+  const w = life();
+  for (const id of EDEBIYAT) assert.equal(zevkler(by(w, id)).iyi[0], KARTLAR[id].sever, id);
+  const e = edebOf(w);
+  e.g.rasit = { s: "tas", m: 0, n: 0, f: [] };
+  Object.assign(w.player, { x: TAS[0] + 5, y: TAS[1] });
+  let n = 0;
+  for (let k = 0; k < 40; k++) {
+    w.toast = null;
+    go(w, minuteOf(w) + 5);
+    edebMinute(w, minuteOf(w));
+    if (/Dokuzuncu/.test((w.toast as { text: string } | null)?.text ?? "")) n++;
+  }
+  assert.equal(n, 1);
 });
 /** After a word from Merve. */
 function w0(): World {

@@ -25,7 +25,7 @@ import type { View as Sheet } from "./finance.ts";
 import { hear, ogren, rumour } from "./gossip.ts";
 import { atHome } from "./house.ts";
 import { heart, remember } from "./memory.ts";
-import { feuding, isRaining, moving, postAt, release, say, till, visible } from "./npc.ts";
+import { isRaining, moving, postAt, release, say, till, visible } from "./npc.ts";
 import { text } from "./phone.ts";
 import { train } from "./rpg.ts";
 import { sirOf } from "./secret.ts";
@@ -51,7 +51,7 @@ const acik = (e: Edeb): number => Object.values(e.g).filter((g) => !g.s.startsWi
 export const EN_COK = 3;
 const bos = (w: World): boolean => {
   const p = w.player;
-  return !p.career.at && !p.held && !p.sleepUntil && !w.convo && !w.fight && !w.chase && !p.ride && p.on === null && !p.opening?.at && !w.over && !w.paper;
+  return !p.career.at && !p.held && !p.sleepUntil && !w.convo && !w.fight && !w.chase && !p.ride && p.on === null && !p.opening?.at && !w.over && !w.paper && p.gezi?.plan?.st !== "icinde";
 };
 const sor = (w: World, id: string): void => void (w.player.career.at = { k: "dis", id: `edeb:${id}`, m: minuteOf(w), what: "edeb", step: 0 });
 const geldi = (e: Edeb, id: string, d: number): number => d - (e.f[`geldi:${id}`] ?? d);
@@ -754,6 +754,11 @@ function gelen(w: World, e: Edeb, m: number, tod: number, d: number): void {
     else if ((visible(k) && near(w, k.x, k.y) < 7) || (d > e.f.soru + 5 && tod >= hm(18) && atHome(w))) return sor(w, "celil:soru");
   }
   if (g.rasit?.s === "tas" && near(w, TAS[0], TAS[1]) < 1.7) return sor(w, "rasit:tas");
+  // from the path one sees that something is not as it was, and once a day one thinks so
+  if (g.rasit?.s === "tas" && e.f.tasGun !== d && near(w, TAS[0], TAS[1]) < 8) {
+    e.f.tasGun = d;
+    w.toast = { text: EDEB.tas, tick: w.tick };
+  }
   // a friend with a bag comes up when one has a fever
   if (tod >= hm(18) && tod < hm(21) && (p.body.flu ?? 0) > m + DAY && (who(w, "vedat")?.rel.player ?? 0) >= 40 && kart(who(w, "vedat")) && d - (e.f.vizite ?? -99) > 12 && atHome(w)) {
     e.f.vizite = d;
@@ -852,6 +857,7 @@ export function radyoPress(w: World, id: string): string {
 // ---- what else it is good for --------------------------------------------------------------------------------------------------------------------------------------------------------------
 /** A friend with an umbrella walks past one's door at night: whoever wanted to try it goes on to the next (sim/house.ts). */
 export const kaleBekler = (w: World): number => ((who(w, "kihano")?.rel.player ?? 0) >= 40 && kart(who(w, "kihano")) && sonu(w, "kihano") !== "akil" ? 0.45 : 1);
+export const kaleSoz = (): string => YOLDA.kihano;
 /** Something has been carried off: whoever sees everything sees half of it again. */
 export function soyuldu(w: World, sum: number): void {
   const n = who(w, "sahin");
@@ -884,9 +890,3 @@ export function edebLines(w: World): [string, string][] {
 }
 /** Where the player is wanted for it, for the map (ui/citymap.ts): the stone. */
 export const edebIz = (w: World): [number, number] | null => (w.player.edeb?.g.rasit?.s === "tas" ? TAS : null);
-/** For whoever meets with two who do not get on (sim/npc.ts keeps the word). */
-export const kavgali = (w: World, a: string, b: string): boolean => {
-  const x = who(w, a),
-    y = who(w, b);
-  return !!x && !!y && feuding(x, y);
-};

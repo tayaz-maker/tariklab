@@ -19,6 +19,7 @@ import type { View } from "./career.ts";
 import { cannot, clash } from "./agenda.ts";
 import { filmdenSonra } from "./cakisma.ts";
 import { duy } from "./duygu.ts";
+import { kart } from "./edebiyat.ts";
 import { fromPurse } from "./estate.ts";
 import { waysOf } from "./fame.ts";
 import { ilerle } from "./hobi.ts";
@@ -434,7 +435,7 @@ const YAKIN: Record<string, Zevk> = { sami: "deniz", yusuf: "deniz", tolga: "den
 const zevkHepsi = (): Zevk[] => Object.keys(ZEVK) as Zevk[];
 /** What somebody is glad of, twice, and what they would not know what to do with. */
 export function zevkler(n: Npc): { iyi: Zevk[]; kotu: Zevk } {
-  const a = YAKIN[n.id] ?? zevkHepsi()[Math.floor(hash(hashStr(n.id), 9783) * 8)],
+  const a = kart(n)?.sever ?? YAKIN[n.id] ?? zevkHepsi()[Math.floor(hash(hashStr(n.id), 9783) * 8)],
     rest = zevkHepsi().filter((z) => z !== a),
     b = rest[Math.floor(hash(hashStr(n.id), 9785) * rest.length)],
     c = rest.filter((z) => z !== b);

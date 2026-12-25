@@ -42,7 +42,7 @@ const sahne = (id: string): Cakis | undefined => CAKISMA.find((q) => q.id === id
 const sor = (w: World, id: string): void => void (w.player.career.at = { k: "dis", id: `cakis:${id}`, m: minuteOf(w), what: "cakis", step: 0 });
 const bos = (w: World): boolean => {
   const p = w.player;
-  return !p.career.at && !p.held && !p.sleepUntil && !w.convo && !w.fight && !w.chase && !p.ride && p.on === null && !p.opening?.at && !w.over && !w.paper;
+  return !p.career.at && !p.held && !p.sleepUntil && !w.convo && !w.fight && !w.chase && !p.ride && p.on === null && !p.opening?.at && !w.over && !w.paper && p.gezi?.plan?.st !== "icinde";
 };
 /** Somebody who is still who they were when the scene was written. */
 const kim = (w: World, id: string): Npc | undefined => {

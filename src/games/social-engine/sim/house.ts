@@ -26,7 +26,7 @@ import { spend } from "./purse.ts";
 import { powerOn, waterOn } from "./bills.ts";
 import { allHere } from "../core/late.ts";
 import { bekci, kovdu } from "./kopek.ts";
-import { kaleBekler, soyuldu } from "./edebiyat.ts";
+import { kaleBekler, kaleSoz, soyuldu } from "./edebiyat.ts";
 import { kapiTehlike } from "./meclis.ts";
 import { evdenGider } from "./saat.ts";
 
@@ -528,7 +528,18 @@ function burglar(w: World, m: number): void {
   const p = w.player,
     h = p.house,
     home = atHome(w);
-  if (rnd2(w) >= burglarOdds(w)) return;
+  const r = rnd2(w),
+    odds = burglarOdds(w),
+    kale = allHere() ? kaleBekler(w) : 1;
+  if (r >= odds) {
+    // a friend with an umbrella was there before them
+    if (kale < 1 && r < odds / kale) {
+      if (home) w.toast = { text: kaleSoz(), tick: w.tick };
+      else sms(w, "not", kaleSoz());
+      p.done.kale = (p.done.kale ?? 0) + 1;
+    }
+    return;
+  }
   // somebody at the door who does not ask who it is
   if (allHere() && bekci(w) < 1 && rnd2(w) >= bekci(w)) {
     const said = kovdu(w);
