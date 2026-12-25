@@ -3,7 +3,7 @@
 // pays like work. Listeners are whoever stands near; a picture is a picture of where one stood. It comes after the first screen (core/late.ts).
 import type { Career, ConvoOpt, Hobiler, Npc, Player, World } from "../core/types.ts";
 import { DAY, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { r2, tl } from "../core/money.ts";
+import { priced, r2, tl } from "../core/money.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { areaName } from "../world/map.ts";
 import { BITKILER, HOBILER, KURSLAR, MIKROFON, RESIM_AD, SAKSI, SARKI, SOKAKTA, VERDI, type Bitki, type HobiId, type Kurs } from "../world/hobi.ts";
@@ -148,7 +148,7 @@ export function sokakCal(w: World, el: number | null): string {
   if (hash(w.seed, m, 9987) < 0.09 && near.length >= 4) {
     p.money = Math.max(0, r2(p.money + got - 38));
     duy(w, "ceza");
-    p.house.laf = SOKAKTA.zabita[Math.floor(hash(w.seed, m, 9989) * 2)] + up;
+    p.house.laf = priced(SOKAKTA.zabita[Math.floor(hash(w.seed, m, 9989) * 2)]) + up;
     return "Çalıyorsun…";
   }
   p.money = r2(p.money + got);

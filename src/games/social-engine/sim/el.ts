@@ -72,7 +72,7 @@ const ates: Tezgah<Ates> = {
   adim: (s, dt, g) => {
     s.v += (g.tut[1] ? 2.5 : -2.1) * dt;
     s.v *= Math.exp(-3.4 * dt);
-    if (s.titre) s.v += Math.sin(s.t * 7.3 + s.seed % 5) * s.titre * dt;
+    if (s.titre) s.v += Math.sin(s.t * 5.1 + s.seed % 5) * s.titre * 3 * dt;
     s.isi = clamp(s.isi + s.v * dt);
     if (s.isi === 0 || s.isi === 1) s.v = 0;
     s.t += dt;
@@ -117,7 +117,8 @@ const tel: Tezgah<Tel> = {
         const out: [number, number][] = [];
         let l = Math.floor(hash(seed, k, 1) * 3);
         for (let i = 0; i < 4; i++) {
-          if (i && hash(seed, k, 10 + i) < 0.14) continue;
+          // a breath in it, now and then, and never two
+          if (i && out.length === i && hash(seed, k, 10 + i) < 0.14) continue;
           l = clamp(l + Math.floor(hash(seed, k, 20 + i) * 3) - 1, 0, 2);
           out.push([i, l]);
           if (zor >= 2 && hash(seed, k, 30 + i) < 0.12 + zor * 0.05) out.push([i + 0.5, clamp(l + (hash(seed, k, 40 + i) < 0.5 ? 1 : -1), 0, 2)]);
@@ -126,7 +127,7 @@ const tel: Tezgah<Tel> = {
       },
       own = [phrase(1), phrase(2), phrase(3)],
       nota: Tel["nota"] = [],
-      long = 13 + el; // `el`: how much longer than an evening at home
+      long = 14.5 + el; // `el`: how much longer than an evening at home
     for (let bar = 0, m = 2.4; ; bar++, m += beat * 4) {
       if (m + beat * 4 > long + 1) break;
       for (const [i, l] of own[[0, 0, 1, 0, 0, 0, 1, 2][bar % 8]]) nota.push([m + i * beat, l, 0]);

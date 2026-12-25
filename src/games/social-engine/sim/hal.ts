@@ -3,6 +3,7 @@
 // here; their counters are `hal`, `mutfak`, `tamirat` and `hobi`. It comes after the first screen (core/late.ts).
 import type { Career, World } from "../core/types.ts";
 import { minuteOf } from "../core/time.ts";
+import { priced } from "../core/money.ts";
 import { HALLER, SAKIN, type Hal } from "../world/duygu.ts";
 import { AMACLAR, HUYLAR, KORKULAR } from "../world/heves.ts";
 import { KURSLAR } from "../world/hobi.ts";
@@ -43,6 +44,7 @@ export const halOwn = (at: At): boolean => at.score === 1 || hevesOwn(at);
 export function halAct(w: World, id: string, ok: boolean): string {
   const at = w.player.career.at!,
     [k] = at.id.split(":");
+  w.player.career.at = null; // what comes of it may ask again
   w.player.done.hal = (w.player.done.hal ?? 0) + 1;
   return k === "amac" || k === "kork" ? hevesAct(w, at, Number(id), ok) : k === "ders" ? hobiAct(w, at, Number(id), ok) : evAct(w, at, Number(id), ok);
 }
@@ -92,7 +94,7 @@ function halSheet(w: World): Sheet {
       { title: "Bu hafta canın istiyor", note: h.l.length ? "Olunca olur, olmayınca unutulur; borç değil." : "Şimdilik bir şey istemiyorsun. Yarın istersin.", lines: h.l.map((q): [string, string] => [istekSoz(w, q), istekYol(w, q) > 0 ? `yolun yüzde ${Math.round(istekYol(w, q) * 20) * 5}'i` : q.son - day <= 0 ? "bugün son" : `${q.son - day} gün`]), actions: [] },
       ...(h.hak ? [{ title: "Kendine bir iyilik", note: `Olan istekler: ${h.n}. Birini seç; sende kalır.`, actions: HUYLAR.filter((x) => !h.huy.includes(x.id)).map((x) => ({ id: `huy:${x.id}`, label: x.ad, not: x.t })) }] : h.huy.length ? [{ title: "Kendine yaptığın iyilikler", lines: h.huy.map((x): [string, string] => [HUYLAR.find((q) => q.id === x)!.ad, HUYLAR.find((q) => q.id === x)!.t]), actions: [] }] : []),
       g
-        ? { title: `Hayattan: ${g.a.ad}`, note: g.a.soz, lines: g.a.adim.map(([t], i): [string, string] => [t, i < g.st ? "oldu" : i === g.st ? "sırada" : "sonra"]), actions: [{ id: "degis", label: "Başka bir şey iste" }] }
+        ? { title: `Hayattan: ${g.a.ad}`, note: g.a.soz, lines: g.a.adim.map(([t], i): [string, string] => [priced(t), i < g.st ? "oldu" : i === g.st ? "sırada" : "sonra"]), actions: [{ id: "degis", label: "Başka bir şey iste" }] }
         : { title: "Bu hayattan ne istiyorsun?", note: "Bir şey seçmek zorunda değilsin. Seçince yol biraz belli olur.", actions: (h.f.hepsi ? AMACLAR.filter((a) => !h.bitti.includes(a.id)) : uygunlar(w)).map((a) => ({ id: `amac:${a.id}`, label: a.ad, not: a.soz })).concat(h.f.hepsi ? [] : [{ id: "hepsi", label: "Hepsine bak", not: "On ayrı istek var; biri senin olabilir." }]) },
       ...(Object.keys(h.kork).length ? [{ title: "Üstüne yürünecekler", lines: Object.entries(h.kork).map(([id, q]): [string, string] => {
         const c = KORKULAR.find((x) => x.id === id)!;

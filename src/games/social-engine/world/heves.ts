@@ -17,7 +17,7 @@ export interface Amac {
 }
 export const AMACLAR: Amac[] = [
   { id: "kepenk", ad: "Kendi kepengim", soz: "Bir gün bir kepengi sen kaldıracaksın; pas tutmuşsa da senin pasın olacak.", attr: "zihin", son: "Anahtar cebinde değil, elinde duruyor. Alıştın.",
-    adim: [["Bir ay boyunca bir işte çalış ya da on iki emanet götür", "Paranın nereden geldiğini öğrendin. Sırada nereye gittiği var."], ["Kenarda ₺5.000 olsun", "Beş bin. Bakkal bunu duymadı; duyarsa veresiye defterini kapatır."], ["Kendi dükkânını aç", "Kepenk kalktı. Mahalle camdan baktı, sen içeriden."], ["Üç ayı kârla kapat", "Üç ay, üçü de artı. Hesap makinesine teşekkür ettin."]] },
+    adim: [["Bir ay boyunca bir işte çalış ya da on iki emanet götür", "Paranın nereden geldiğini öğrendin. Sırada nereye gittiği var."], ["Kenarda ₺5.000 olsun", "Para kenarda duruyor. Bakkal bunu duymadı; duyarsa veresiye defterini kapatır."], ["Kendi dükkânını aç", "Kepenk kalktı. Mahalle camdan baktı, sen içeriden."], ["Üç ayı kârla kapat", "Üç ay, üçü de artı. Hesap makinesine teşekkür ettin."]] },
   { id: "sofra", ad: "Kalabalık bir sofra", soz: "Masada tabak yetmesin; sandalye komşudan istensin.", attr: "karizma", son: "Ekmek hep eksik kalıyor. İyiye işaret.",
     adim: [["Beş komşuyla ahbap ol", "Beş kişi adını biliyor; ikisi soyadını da."], ["Hayatına biri girsin", "Diş fırçalığına ikinci bir renk geldi."], ["Evlen", "Artık \"biz\" diyorsun. İlk hafta yanlışlıkla, sonra hep."], ["Evde üç kere misafir ağırla ya da bir çocuğun olsun", "Tabak yetmedi. Komşudan istendi. Tam istediğin gibi."]] },
   { id: "agabey", ad: "Mahallenin büyüğü", soz: "Sokakta bir şey olsa \"ona soralım\" desinler.", attr: "karizma", son: "Kahvede sandalyen belli. Başkası oturunca çay soğuk geliyor.",
@@ -87,7 +87,7 @@ export const ISTEKLER: Istek[] = [
   { id: "sus", t: "Bir gün boyunca kimseye borçlu olma", gun: 6, huy: ["tutumlu"], hal: ["gergin"] },
 ];
 /** What is said when it has come about. */
-export const OLDU = ["Olmuş. Küçük bir şeydi; üstünde büyük durdu.", "İstedin, oldu. Sıraya bir yenisi girdi bile.", "Bunu haftalardır istiyormuşsun; yeni öğrendin.", "Oldu. Kimse alkışlamadı, gerek de yoktu.", "Bir tane eksildi listeden; liste buna alınmaz."];
+export const OLDU = ["Olmuş. Küçük bir şeydi; üstünde büyük durdu.", "İstedin, oldu. Sıraya bir yenisi girdi bile.", "Bunu haftalardır istiyormuşsun; yeni öğrendin.", "Oldu. Kimse alkışlamadı, gerek de yoktu.", "Bir tane eksildi listeden; liste buna alınmaz.", "Oldu işte. Beklerken daha büyüktü, olunca daha güzel.", "Tesadüf sayılır; sen yine de üstüne al.", "Bugün sen istedin, dünya da müsaitmiş."];
 
 /** Every eighth of them: something small one does for oneself, for good. */
 export interface Huy {

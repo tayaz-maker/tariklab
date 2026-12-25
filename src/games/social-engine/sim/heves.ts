@@ -3,6 +3,7 @@
 // that hurt, is there when one comes near, and goes when it has been walked up to. No dice are thrown for what comes up: the date and the seed decide.
 import type { Career, Heves, Npc, Player, World } from "../core/types.ts";
 import { DAY, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { priced, tl } from "../core/money.ts";
 import { venueAt } from "../world/map.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { AMACLAR, BIRAKIR, HUYLAR, ISTEKLER, KORKULAR, OLDU, type Amac, type Istek, type Korku } from "../world/heves.ts";
@@ -190,7 +191,7 @@ function olur(w: World, i: Istek, m: number): { ad?: string; n?: number; b?: num
     default: return {};
   }
 }
-export const istekSoz = (w: World, q: Heves["l"][number]): string => istekDef(q.id).t.replace("{ad}", w.npcs.find((n) => n.id === q.ad)?.title ?? "Biri").replace("{n}", String(q.n).replace(/\B(?=(\d{3})+$)/g, "."));
+export const istekSoz = (w: World, q: Heves["l"][number]): string => istekDef(q.id).t.replace("{ad}", w.npcs.find((n) => n.id === q.ad)?.title ?? "Biri").replace("₺{n}", tl(q.n));
 /** How far one of them has come, from nought to one. */
 export const istekYol = (w: World, q: Heves["l"][number]): number => clamp((olcu(w, q.id, q.ad) - q.b) / Math.max(1, q.n), 0, 1);
 function dogsun(w: World, m: number): void {
@@ -333,10 +334,9 @@ export function hevesMinute(w: World, m: number, ask: (id: string, what: string,
   h.f.sacim = sac(p);
   if (h.f.ac !== undefined && p.hunger < h.f.ac - 18 && venueAt(p.x, p.y)?.id === "lokanta") h.f.disari = (h.f.disari ?? 0) + 1;
   h.f.ac = p.hunger;
-  if (p.done.kule !== h.f.kuleGun) {
-    if (h.f.kuleGun !== undefined) h.f.kule = (h.f.kule ?? 0) + 1;
-    h.f.kuleGun = p.done.kule ?? -1;
-  }
+  const up = p.done.kule ?? -1;
+  if (h.f.kuleGun !== undefined && up !== h.f.kuleGun) h.f.kule = (h.f.kule ?? 0) + 1;
+  h.f.kuleGun = up;
   // a day that has just hurt (sim/duygu.ts has looked a moment ago) leaves something behind, or does not
   for (const [why, [id, g]] of Object.entries(BIRAKIR)) if (p.duygu?.f[`b:${why}`] === m) korkut(w, id, g);
   // ten minutes of it at a stretch are a ride
@@ -420,7 +420,7 @@ export function hevesAct(w: World, at: At, way: number, ok: boolean): string {
     } else if (way === 2) train(w, "zihin", 12);
     else bump(p, "maneviyat", 3);
     const own = ["Çayı koydun, iki bardak. Biri alışkanlıktan.", "Anlattın. Dinleyen \"ben biliyordum\" dedi. Bilmiyordu.", "Yazdın: tarih, saat, bir cümle. Yıllar sonra okuyunca yazını okuyamayacaksın."][way];
-    if (st + 1 < a.adim.length) return `${own} Sırada: ${a.adim[st + 1][0].toLocaleLowerCase("tr")}.`;
+    if (st + 1 < a.adim.length) return `${own} Sırada: ${priced(a.adim[st + 1][0]).toLocaleLowerCase("tr")}.`;
     // it is there: something of it stays for good
     h.bitti.push(id);
     h.f.sor = dayOf(m) + 30;
