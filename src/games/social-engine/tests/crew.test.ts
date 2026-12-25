@@ -241,7 +241,12 @@ test("a raid is announced by the man at the corner; met, tolerated or given up, 
     setJob(w, "mahmut", "nobet", "rihtim");
     setJob(w, "kamil", "nobet", "rihtim");
     for (const q of Object.values(w.rivals)) q.kin = 55;
-    until(w, () => !!p.crew.raid, 20 * DAY);
+    // both of them stay at their corner until it comes: some evenings nobody comes, and whoever is not paid for three weeks goes home
+    until(w, () => {
+      for (const h of p.crew.hands) h.sadik = Math.max(h.sadik, 70);
+      return !!p.crew.raid;
+    }, 60 * DAY);
+    assert.ok(p.crew.raid, `${seed}: sooner or later somebody comes`);
     const q = [...p.phone.msgs].reverse().find((x) => x.ref === "baskin");
     assert.ok(q && p.crew.raid!.told, "somebody saw them coming");
     return [w, String(q.id)];

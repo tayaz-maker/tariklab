@@ -60,8 +60,12 @@ export class Pix {
       }
     return this;
   }
-  /** A line of single pixels. */
+  /** A line of single pixels, from one of them to another: an end between two of them would never be reached. */
   l(x0: number, y0: number, x1: number, y1: number, c: Ink): this {
+    x0 = Math.round(x0);
+    y0 = Math.round(y0);
+    x1 = Math.round(x1);
+    y1 = Math.round(y1);
     const dx = Math.abs(x1 - x0),
       dy = -Math.abs(y1 - y0),
       sx = x0 < x1 ? 1 : -1,

@@ -13,8 +13,9 @@ import { ROULETTE, blackjack, gambleMinute, handValue, poker, pokerRank, racesOf
 import { NIGHTS, backDoorOpen, dealerIn, nightAct, nightView, tekelOpen } from "../sim/night.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { evict, sign } from "../sim/estate.ts";
+import { RENTALS, RING, SALES, SINGLES, TRADES, lifeAct, lifeMinute, lifeView, loveAct, loveOptions, strayed } from "../sim/life.ts";
+import { valueOf } from "../sim/estate.ts";
 import { aidat } from "../sim/bina.ts";
-import { RENTALS, RING, SALES, SINGLES, TRADES, lifeAct, lifeMinute, lifeView, loveAct, loveOptions, strayed, valueOf } from "../sim/life.ts";
 import { START_MIN } from "../core/time.ts";
 import { PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
 import { STAT_KEYS } from "../sim/stats.ts";
@@ -311,10 +312,15 @@ test("buying, sitting, petting a cat and sleeping all change the player as shown
   assert.equal(findTarget(w)?.kind, "bed");
   interact(w);
   assert.ok(w.player.sleepUntil > 0);
-  stepMany(w, 11 * 60 * TPM);
+  const bed = minuteOf(w);
+  stepMany(w, (w.player.sleepUntil - bed - 1) * TPM);
+  assert.ok(w.player.energy > 99, "a whole night gives all of it back");
+  stepMany(w, (11 * 60 - (minuteOf(w) - bed)) * TPM);
   assert.equal(w.player.sleepUntil, 0);
   assert.equal(todOf(minuteOf(w)), hm(8));
-  assert.ok(w.player.energy > 95);
+  // how the day before was is in the morning as well (sim/duygu.ts): tension takes eight of it, and nothing takes more
+  const tense = w.player.duygu?.k === "gergin";
+  assert.ok(w.player.energy > (tense ? 88 : 95), `${w.player.energy}`);
   assert.equal(w.player.done.slept, 1);
 });
 

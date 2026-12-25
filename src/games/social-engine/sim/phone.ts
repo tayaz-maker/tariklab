@@ -37,6 +37,8 @@ import { payCard, takeCard } from "./card.ts";
 import { stopBes } from "./nest.ts";
 import { showpiece } from "./garage.ts";
 import { lineAnswer } from "./witness.ts";
+import { gazeteBirak } from "./dis.ts";
+import { desteGec } from "./ufak.ts";
 import { sharkAnswer, taxAnswer } from "./shade.ts";
 import { tableAnswer } from "./nizam.ts";
 import { RIDE } from "../world/garage.ts";
@@ -48,10 +50,11 @@ export const PLAN = { price: 25, days: 30 };
 export const OFFICES: Record<string, { name: string; pic: string }> = {
   gsm: { name: "Daram Cell", pic: "telefon" }, banka: { name: "Daramcık Bankası", pic: "atm" }, is: { name: "İş Kapısı", pic: "is" }, galeri: { name: "Yokuş Oto Galeri", pic: "arac" },
   kiralik: { name: "Rasim · Kiralık Scooter", pic: "arac" }, karakol: { name: "Polis Merkezi", pic: "polis" }, usta: { name: "Selami Usta · Kaporta", pic: "arac" }, garaj: { name: "Han Garajları", pic: "kilit" }, munir: { name: "Emanetçi Münir", pic: "saat" }, sabri: { name: "Faizci Sabri", pic: "para" }, sandik: { name: "Köprü altı", pic: "kilit" }, keten: { name: "Keten Necmi", pic: "tayfa" }, bulut: { name: "Bulut Ferdi", pic: "tayfa" }, kurs: { name: "Selvili Sürücü Kursu", pic: "arac" }, alici: { name: "0532 ··· 41 17", pic: "kisi" },
-  gazete: { name: "Daramcık Postası", pic: "haber" }, okul: { name: "Öğrenci İşleri", pic: "defter" }, not: { name: "Kendine not", pic: "defter" }, balkon: { name: "Balkon", pic: "ev" }, saglik: { name: "Köşe Han", pic: "saglik" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
+  gazete: { name: "Daramcık Postası", pic: "haber" }, okul: { name: "Öğrenci İşleri", pic: "defter" }, not: { name: "Kendine not", pic: "defter" }, balkon: { name: "Balkon", pic: "cicek" }, saglik: { name: "Köşe Han", pic: "saglik" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
   gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
   toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" }, kiraci: { name: "Kiracın", pic: "anahtar" }, memleket: { name: "Memleket", pic: "aile" },
   saat: { name: "Kolundaki saat", pic: "kolsaati" }, selim: { name: "Av. Selim Bey", pic: "defter" }, anne: { name: "Bir anne", pic: "aile" }, kosehan: { name: "Köşe Han Sağlık", pic: "saglik" }, elektrik: { name: "Daram Elektrik", pic: "enerji" }, suidare: { name: "Daram Su", pic: "yagmur" }, net: { name: "Daram Net", pic: "bulut" }, uyelik: { name: "Üyeliklerin", pic: "film" }, birikim: { name: "Bireysel Emeklilik", pic: "yildiz" },
+  aile: { name: "Aile", pic: "aile" }, eczane: { name: "Derman Eczanesi", pic: "saglik" }, arac: { name: "Kareli Moped", pic: "arac" }, acente: { name: "Rüzgâr Turizm", pic: "bavul" },
 };
 const KEEP = 60;
 
@@ -714,7 +717,7 @@ export function gigStop(w: World): { x: number; y: number; name: string; label: 
   const g = w.player.phone.gig;
   if (!g) return null;
   const s = g.stops[g.at],
-    label = g.kind === "vardiya" ? "Vardiyaya başla" : g.at === 0 ? (g.kind === "tasima" ? "Eşyaları yükle" : "Paketi al") : g.kind === "tasima" ? "Eşyaları indir" : "Teslim et";
+    label = g.kind === "vardiya" ? "Vardiyaya başla" : g.kind === "gazete" ? "Gazeteyi bırak" : g.at === 0 ? (g.kind === "tasima" ? "Eşyaları yükle" : "Paketi al") : g.kind === "tasima" ? "Eşyaları indir" : "Teslim et";
   return { ...s, label };
 }
 /** At the stop: take it up, or hand it over. */
@@ -726,6 +729,7 @@ export function gigDo(w: World): string {
   if (!g) return "";
   const s = g.stops[g.at];
   if (Math.hypot(p.x - s.x, p.y - s.y) > 2.2) return `${s.name} burası değil.`;
+  if (g.kind === "gazete") return gazeteBirak(w);
   if (g.kind === "vardiya") {
     if (m < g.start! - 25) return `Erken geldin; ${atTime(clockText(g.start!))} başlıyor.`;
     if (p.energy < 18) return "Ayakta zor duruyorsun; bu hâlde seni almazlar. Bir yerde soluklan.";
@@ -813,7 +817,8 @@ export function phoneMinute(w: World, m: number): void {
   meetMinute(w, m);
   // ---- a job under way ----
   const g = ph.gig;
-  if (g && m > g.due && !p.held) {
+  if (g?.kind === "gazete" && m > g.due && !p.held && !p.career.at) w.toast = { text: desteGec(w), tick: w.tick };
+  else if (g && m > g.due && !p.held) {
     ph.gig = null;
     star(ph, 1);
     bump(p, "itibar", -1.5);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld, SAVE_VERSION } from "../sim/create.ts";
@@ -9,9 +9,10 @@ import { decodeSave, encodeSave } from "../sim/save.ts";
 import { walkTo } from "../sim/autopilot.ts";
 import { findTarget, interact, talkChoose, talkStart } from "../sim/player.ts";
 import { groupChat } from "../sim/group.ts";
-import { PLAN, answer, callChoose, canDo, gigStop, hasNumber, makeGig, phoneLead, planOn, rentByPhone, renewPlan, repay, ring, starsOf, takeGig, text } from "../sim/phone.ts";
+import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hasNumber, makeGig, phoneLead, planOn, rentByPhone, renewPlan, repay, ring, starsOf, takeGig, text } from "../sim/phone.ts";
 import { callTow, makeWheels } from "../sim/wheels.ts";
 import { SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
+import { PEOPLE } from "../world/people.ts";
 
 const run = (w: World, minutes: number): void => {
   for (let i = 0; i < minutes * TPM; i++) step(w);
@@ -406,4 +407,17 @@ test("no button of a page is read by the telephone itself before the page has ha
     first = words(phone.slice(from, phone.indexOf('if (tel.app === "aile")', from)));
   assert.ok(from > 0 && first.includes("app") && first.includes("konu"), first.join());
   for (const f of ["family", "kids", "estate", "shop", "elden", "crew", "school", "work"]) for (const v of new Set(words(read(f)))) assert.ok(!first.includes(v), `${f}.ts waits for “${v}”, and ui/phone.ts takes it first`);
+});
+
+test("whoever writes has a name: no message comes from somebody unknown", () => {
+  const dir = new URL("../sim/", import.meta.url),
+    known = new Set([...Object.keys(OFFICES), ...PEOPLE.map((q) => q.id)]),
+    icons = readFileSync(new URL("../ui/icons.ts", import.meta.url), "utf8");
+  let n = 0;
+  for (const f of readdirSync(dir)) for (const q of readFileSync(new URL(f, dir), "utf8").matchAll(/\btext\(w, "([^"]+)"/g)) {
+    n++;
+    assert.ok(known.has(q[1]), `${f}: who is “${q[1]}”?`);
+  }
+  assert.ok(n > 100, String(n));
+  for (const [id, q] of Object.entries(OFFICES)) assert.ok(q.name.length > 2 && new RegExp(`\\b${q.pic}: \\(`).test(icons), `${id}: ${q.pic} is not a picture`);
 });

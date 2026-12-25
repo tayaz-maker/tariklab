@@ -194,6 +194,8 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; background: #2a164
 
 .sleep { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: rgba(10, 5, 22, 0.42); font-size: 20px; font-weight: 700; pointer-events: none; text-shadow: 0 3px 0 var(--ink); }
 .sleep b { font: 800 58px/1.1 var(--num); display: block; margin-top: 6px; }
+.sleep .an-sahne { width: min(528px, 86vw, 116vh); margin: 0 auto 12px; border: 3px solid var(--ink); }
+.sleep.uzak { background: rgba(10, 5, 22, 0.88); }
 .sleep.ride { inset: 96px 0 auto 0; background: none; font-size: 15px; }
 .sleep.ride div { justify-self: center; padding: 6px 14px; background: rgba(13, 7, 24, 0.9); border-left: 4px solid var(--gold); }
 .sleep.ride b { display: none; }
@@ -645,6 +647,9 @@ body.in-photo:has(.sheet.send) .photo { visibility: hidden; }
 /* ---- a fight happens on the street: the panel steps aside so both can be seen ---- */
 #panel:has(> .fight) { place-items: center end; background: linear-gradient(90deg, rgba(10, 5, 22, 0) 45%, rgba(10, 5, 22, 0.5)); }
 #panel > .fight { width: min(470px, 100%); }
+/* between ropes the street is upstairs: the ring itself is shown where the street would have been (ui/aksam.ts) */
+.ringde { position: absolute; inset: 0 min(486px, 62%) 0 0; display: grid; place-items: center; overflow: hidden; background: #0e0828; box-shadow: 60vw 0 0 60vw #0e0828; }
+.ringde .an-sahne { height: min(100%, 44vw); width: auto; margin: 0; }
 .fight h2 { margin-right: 0; overflow-wrap: anywhere; }
 .fight h2 small { font: 800 12px var(--sans); text-transform: uppercase; color: var(--red); margin-left: 8px; }
 .fight .vs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 8px 0 10px; }
@@ -892,6 +897,8 @@ body:has(#panel > .gecis) #hud { display: none; }
   .creator canvas { width: 120px; height: 162px; justify-self: center; }
   #panel:has(> .fight) { background: linear-gradient(180deg, rgba(10, 5, 22, 0) 30%, rgba(10, 5, 22, 0.55)); place-items: end center; }
   #panel > .fight { max-height: 60%; padding: 2px 6px 6px; }
+  .ringde { inset: 0 0 auto; height: max(40%, calc(100% - 392px)); box-shadow: 0 60vh 0 60vh #0e0828; }
+  .ringde .an-sahne { height: 100%; }
   .fight h2 { font-size: 19px; }
   .fight .vs { margin: 4px 0 6px; }
   .fight .log { min-height: 0; max-height: 70px; }
@@ -982,6 +989,8 @@ body:has(#panel > .gecis) #hud { display: none; }
   .creator-body { grid-template-columns: 120px 1fr; }
   #panel:has(> .fight) { place-items: center end; background: none; }
   #panel > .fight { width: min(400px, 56%); max-height: 100%; }
+  .ringde { inset: 0 min(408px, 57%) 0 0; height: auto; box-shadow: 60vw 0 0 60vw #0e0828; }
+  .ringde .an-sahne { height: min(100%, 40vw); }
   .fight .log { max-height: 48px; }
   .title:has(#creator:not([hidden])) { padding: 6px calc(6px + var(--sar)) 6px calc(6px + var(--sal)); }
 }
@@ -1008,7 +1017,7 @@ body:has(#panel > .gecis) #hud { display: none; }
 .an-kisi { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: start; margin: 6px 0 10px; }
 .an-kisi .face { width: 84px; height: 84px; object-fit: contain; image-rendering: pixelated; background: var(--hole); }
 .an-kisi .face.ic { filter: brightness(.52) saturate(.55) hue-rotate(-18deg) contrast(1.15); }
-.an-kisi h2 { margin: 0 0 4px; }
+.an-kisi h2 { margin: 0 0 4px; overflow-wrap: anywhere; }
 .an-kisi p, .an-son { margin: 0; color: var(--paper); font-size: 16.5px; line-height: 1.45; }
 .an-son { margin: 6px 0 12px; }
 .an-yol { display: grid; gap: 6px; }
@@ -1256,6 +1265,33 @@ body[data-touch] #kol-alt { font-variant-numeric: tabular-nums; }
 .yuz-alt .menu { justify-content: center; margin: 0; }
 @media (max-width: 370px) { .yuz-alt { grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 6px; } .yuz-alt .menu { gap: 4px; } }
 .yuz-say { margin: 0; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+/* what is done with one's own hands (ui/el.ts): the grid, one line of how it goes, and as many buttons as it takes */
+.el-alan { position: relative; width: 100%; aspect-ratio: var(--oran); max-width: max(240px, calc((100dvh - 262px) * var(--oran))); margin: 2px auto 6px; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.el-alan canvas { display: block; width: 100%; image-rendering: pixelated; }
+.el-alan::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--line); pointer-events: none; }
+.el .yuz-say { min-height: 1.4em; }
+.el-tus { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 8px; margin: 6px 0; }
+.el-tus .btn { min-height: 62px; margin: 0; padding: 4px; font-size: 14px; line-height: 1.2; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.el-tus kbd { display: none; }
+@media (hover: hover) and (pointer: fine) { .el-tus kbd { display: inline-block; padding: 0 5px; border: 1px solid currentColor; color: var(--muted); font: 700 11.5px var(--num); line-height: 1.4; } }
+.el-tus .btn.basili { transform: translateY(2px); filter: brightness(1.25); }
+.el-tel .btn::before { content: "◆"; display: block; margin-bottom: 1px; color: #ff4fa3; font-size: 17px; line-height: 1; }
+.el-tel .btn:nth-child(2)::before { content: "●"; color: #4fe3e0; }
+.el-tel .btn:nth-child(3)::before { content: "■"; color: #ffd23f; }
+.el-tel .menu .btn::before, .el-tel .menu button::before { content: none; }
+.el .menu { justify-content: center; margin: 2px 0 0; }
+@media (max-height: 460px) { .el { padding-block: 8px; } .el .eyebrow { display: none; } .el-alan { max-width: max(220px, calc((100dvh - 176px) * var(--oran))); } .el-tus .btn { min-height: 48px; } }
+@media (prefers-reduced-motion: reduce) { .el-tus .btn.basili { transform: none; } }
+/* the face at the head of one's own page, and what one has painted */
+.hal-bas { display: flex; align-items: center; gap: 12px; margin: 4px 0 8px; }
+.hal-bas .ico { flex: none; }
+.hal-bas .gauge { flex: 1; height: 10px; }
+.hal-bas .gauge u { background: var(--hal); }
+.duvar { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 6px 0 10px; }
+.duvar figure { margin: 0; min-width: 0; }
+.duvar img { display: block; width: 100%; aspect-ratio: 24 / 16; image-rendering: pixelated; box-sizing: border-box; border: 3px solid #6a4a3a; }
+.duvar .asili img { border-color: var(--gold, #ffd23f); }
+.duvar figcaption { margin-top: 3px; font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
 .egri { display: block; width: 100%; height: 52px; margin: 4px 0 0; }
 .egri-saat { display: flex; justify-content: space-between; margin: 0 0 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* The balcony: pictures on a washing line, held by two pegs; the matchbox; the paper. */

@@ -154,6 +154,7 @@ export function mount(w: World, id: number): string {
   if (!c || c.towed) return "O araç burada değil.";
   if (p.on !== null) return "Zaten direksiyondasın.";
   if (withChild(w)) return "Elinde küçük bir el var. Önce onu eve bırak.";
+  if (p.sok?.cek) return "Çekçekle direksiyon aynı anda olmaz. Önce onu Cabbar'a bırak.";
   if (c.cond <= 8) return `${nameOf(c)} çalışmıyor; bu hâliyle tamirci ister.`;
   if (c.fuel <= 0) return "Depo kuru. Tulumba Sokak'ın ağzındaki pompaya kadar itmen gerekecek ya da telefondan çekici çağır.";
   delete c.sale; // somebody riding it about is not selling it
@@ -177,14 +178,14 @@ function before(w: World, c: Wheels): void {
   if (KINDS[c.k].two ? !f.kask : !f.kemer) sor(w, KINDS[c.k].two ? "kask" : "kemer", 40 * DAY);
 }
 /** What a hard knock would be put down to, and how likely it is to be the kind one does not get up from by oneself. */
-function grave(w: World, c: Wheels, by: number): { k: "kovalamaca" | "alkollu" | "uykusuz" | "kask" | "kemer" | ""; odds: number } {
+export function grave(w: World, c: Wheels, by: number): { k: "kovalamaca" | "alkollu" | "uykusuz" | "kask" | "kemer" | ""; odds: number } {
   const p = w.player,
     f = omurOf(w).f,
     two = KINDS[c.k].two,
     drunk = p.body.alkol >= 25,
     bare = two ? !f.kask : !f.kemer,
     k = w.chase ? "kovalamaca" : drunk ? "alkollu" : p.energy < 12 ? "uykusuz" : bare ? (two ? "kask" : "kemer") : "";
-  return { k, odds: k ? clamp((by - 12) / 85, 0, 0.26) * (bare ? (two ? 1 : 0.75) : 0.3) * (drunk ? 1.5 : 1) : 0 };
+  return { k, odds: k ? clamp((by - 12) / 85, 0, 0.26) * (bare ? (two ? 1 : 0.75) : 0.3) * (drunk ? 1.5 : 1) * (p.duygu?.k === "ofke" ? 1.4 : 1) : 0 };
 }
 /** Park it here and step off to a free side. */
 export function dismount(w: World, force = false): boolean {

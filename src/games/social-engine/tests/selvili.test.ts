@@ -69,11 +69,15 @@ test("the Tuesday market: the traders are at their stalls on Tuesday and nowhere
   assert.deepEqual(atStalls(TUE), ["bayram", "zeliha", "kamil"]);
   assert.deepEqual(atStalls(WED), []);
   // the market draws shoppers who spend at it, and the street is told when it sets up
-  const w = createWorld(72);
-  setClock(w, TUE, hm(7));
-  stepMany(w, 8 * 60 * TPM);
-  assert.ok((w.tills.pazar ?? 0) > 20, `the stalls took ₺${w.tills.pazar ?? 0}`);
-  assert.ok(w.feed.some((f) => /Salı pazarı kuruldu/.test(f.text)));
+  // (one Tuesday is luck: whoever turns left at a corner buys fish; eight of them are a market)
+  const took = [70, 71, 72, 73, 74, 75, 76, 77].map((seed) => {
+    const w = createWorld(seed);
+    setClock(w, TUE, hm(7));
+    stepMany(w, 8 * 60 * TPM);
+    assert.ok(w.feed.some((f) => /Salı pazarı kuruldu/.test(f.text)));
+    return w.tills.pazar ?? 0;
+  });
+  assert.ok(took.every((v) => v > 0) && took.reduce((s, v) => s + v, 0) / took.length > 45, `the stalls took ₺${took.join(", ₺")}`);
 });
 
 test("groceries from the market or the corner shop, cooked at home: a week's meals for less than two at the lokanta", () => {

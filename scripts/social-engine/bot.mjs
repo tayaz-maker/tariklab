@@ -32,6 +32,10 @@ import { kartChecks } from "./kart.mjs";
 import { kopekChecks } from "./kopek.mjs";
 import { meclisChecks } from "./meclis.mjs";
 import { sokakChecks } from "./sokak.mjs";
+import { halChecks } from "./hal.mjs";
+import { aksamChecks } from "./aksam.mjs";
+import { disChecks } from "./dis.mjs";
+import { yolChecks } from "./yol.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
@@ -785,6 +789,14 @@ try {
   report.checks.meclis = await meclisChecks(browser, base, out);
   report.checks.bina = await binaChecks(browser, base, out);
   report.checks.kart = await kartChecks(browser, base, out);
+  // what is felt, wanted and feared; a stove, a plug, a saz, an easel, four pots, six evenings; three small games with a finger and with keys (hal.mjs)
+  report.checks.hal = await halChecks(browser, base, out);
+  // a body and an evening: a cellar, a ring, ink, a poster, a library, a gift, a floor; four more small games (aksam.mjs)
+  report.checks.aksam = await aksamChecks(browser, base, out);
+  // a cellar, a hoop, a cup, a road, the water, the fair, the snow; seven more of the small games (dis.mjs)
+  report.checks.dis = await disChecks(browser, base, out);
+  // what happens by itself, small work, fourteen places to go to and a passport (yol.mjs)
+  report.checks.yol = await yolChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

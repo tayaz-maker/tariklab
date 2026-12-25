@@ -315,7 +315,7 @@ test("the street is told what they go by, and it is worth changing: a face is fo
   assert.ok(changed(q) && CLOTHES.kazak);
   assert.equal(aranan(v), ARANAN.yok);
   assert.ok(coat < 1 && taniRate(v) < coat / 2, `${taniRate(v)} < ${coat} < 1`);
-  assert.deepEqual(bilinen(v), { yuz: false, mont: false, arac: false });
+  assert.deepEqual(bilinen(v), { yuz: false, mont: false, arac: false, dov: false });
   // and it is time that it is about: wanted as badly, how many hours until a car stops beside one
   const caught = (mask: boolean): number => {
     let n = 0;
@@ -364,7 +364,7 @@ test("a life from before any of this was written down goes on, and its old charg
   for (let i = 0; i < 200 * TPM; i++) step(w);
   w.player.law.charges = [{ k: "darp", m: 20, proof: 0.8, who: "nuri" }, { k: "tezgah", m: 30, proof: 0.3 }];
   const v = decodeSave(encodeSave(w));
-  assert.deepEqual(bilinen(v), { yuz: true, mont: false, arac: false });
+  assert.deepEqual(bilinen(v), { yuz: true, mont: false, arac: false, dov: false });
   assert.match(taniLines(v)[0][1], /yüzün/);
   assert.ok(ayikGrup(v).actions.length === 0, "nothing was written down that could be argued about");
   for (let i = 0; i < DAY * TPM; i++) step(v);

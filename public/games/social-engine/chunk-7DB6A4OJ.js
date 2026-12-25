@@ -1,0 +1,1 @@
+import{a as A}from"./chunk-7BZ4QLUB.js";var e,o,r,E,K,R,m,p,N,i;A(import("./tani-2S3XUIAU.js").then(t=>{({TUR:e,ARANAN:o,MASKE:r,KOR:E,KAYIT:K,SORU:R,AYIK:m,HANE:p,CAM:N,EVE:i}=t)}));export{e as a,o as b,r as c,E as d,K as e,R as f,m as g,p as h,N as i,i as j};

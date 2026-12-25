@@ -61,7 +61,7 @@ export const isHarsh = (): boolean => harsh;
 const h = (soft: string, rough: string): string => (harsh ? rough : soft);
 
 /** The chance a roll succeeds: an even chance when the attribute equals the difficulty, 13 points a step either way. */
-export const chanceOf = (p: Player, c: Check): number => Math.max(0.05, Math.min(0.95, 0.5 + (p.rpg.attr[c.attr] - c.diff) * 0.13 + dressBonus(p, c.attr)));
+export const chanceOf = (p: Player, c: Check): number => Math.max(0.05, Math.min(0.95, 0.5 + (p.rpg.attr[c.attr] - c.diff) * 0.13 + dressBonus(p, c.attr) + (p.duygu?.z[c.attr] ?? 0)));
 export const checkLabel = (p: Player, c: Check): string => `🎲 ${ATTR_LABELS[c.attr][0]} ${c.diff} · %${Math.round(chanceOf(p, c) * 100)}`;
 /** Roll it, and let the attribute learn either way: more from a win than from a loss. */
 export function roll(w: World, c: Check): boolean {

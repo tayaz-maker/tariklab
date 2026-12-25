@@ -13,10 +13,10 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (25 Aralık 2026):** **D1–D8 ve E1 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546, #547, #548, #549, #550): günlük düzen, zaman geçirme, ajanda; on işyeri,
+> **Şu an neredeyiz (25 Aralık 2026):** **D1–D9 ve E1 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546, #547, #548, #549, #550, #553): günlük düzen, zaman geçirme, ajanda; on işyeri,
 > maaş, terfi, emeklilik; on okul, askerlik; dükkân; mülk, kiracı, tadilat, evden iş; memleketteki aile, ev arkadaşı, eşin kendi hayatı, düğün; çocuk; yaşlanma, uzun hastalık, "Seneye geç"; ömrün
-> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi; unvan, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, sokağın taktığı ad; on üç alışkanlık, iç ses, perşembe, poliklinik; akış, sır, tanışma, gazete, yankı, taksi; kedi, köpek, kulüp, seçim, meclis, apartman, ev partisi, sokakta söz, kart. Sıradaki iş **D9 Beden ve boş zaman**
-> (PAKETLER.md, D9), sonra D10 (sıra sahibinindir). Yarım kalmış dal yoktur; main'den yeni dal açarak başla.
+> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi; unvan, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, sokağın taktığı ad; on üç alışkanlık, iç ses, perşembe, poliklinik; akış, sır, tanışma, gazete, yankı, taksi; kedi, köpek, kulüp, seçim, meclis, apartman, ev partisi, sokakta söz, kart; duygu hâli, istek ve korku, mutfak, tamirat, hobi; salon, dövme, sinema, kütüphane, dövüş gecesi; bilardo, pota, kupa, gece yarışı, deniz, lunapark, kar; gazete, çekçek, on dört yer, pasaport, sokakta olanlar. Sıradaki iş **D10 Daramcık tamam**
+> (PAKETLER.md, D10; sıra sahibinindir). Yarım kalmış dal yoktur; main'den yeni dal açarak başla.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
@@ -42,12 +42,15 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | D8a | Bağımlılık (ADDICTED): on üç alışkanlık, iç ses, iz, gizlemek, tedavi, komşular; sabah niyeti, yüzleşme, nöbet | **Bitti, canlıda** | 11 var |
 | D8b | Ün ve sır: sosyal akış, sır, tanışma, gazete, yankı, taksi | **Bitti, canlıda** | 7 var |
 | D8c | Mahalle hayatı: hayvan, kulüp, seçim, meclis, ev partisi, rozet, apartman, sokakta söz, hediye | **Bitti, canlıda** | 11 var |
-| **D9** | Beden ve boş zaman | **Sırada** | 6 yarım, 12 yok |
+| D9a | Hâl ve heves: duygu, hedef, istek ve korku, mutfak, tamirat, yangın, hobi ve ders | **Bitti, canlıda** | 5 var |
+| D9b | Beden ve akşam: spor salonu, dövme, birlikte dışarı çıkmak, Sokhane, dövüş gecesi | **Bitti, canlıda** | 6 var |
+| D9c | Oyun ve su: bilardo, basketbol, kupa, gece yarışı, yüzme, dalış, sandal, lunapark, kar, oyun salonu | **Bitti, canlıda** | 3 var |
+| D9d | İş, yol ve sokak: küçük işler, kaçamak ve tatil, pasaport ve vize, sokakta olanlar | **Bitti, canlıda** | 4 var |
 | D10 | "Daramcık tamam" kapısı | Başlamadı | |
 | W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
 | W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | 2 yok |
 
-**Sayıyla:** listedeki 171 mekaniğin 146'sı çalışıyor, 6'sı yarım, 19'u yok. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** listedeki 171 mekaniğin 164'ü çalışıyor, yarım kalan yok, 7'si yok. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -125,7 +128,7 @@ taramasında izi çıkmadı demektir; işe başlarken bir kez daha doğrula.
 | Beden ve yıllar | Var | `clinic.ts`: uzun hastalık, kontrol, diş, terapi; `age.ts`: saç, hız, güç; `years.ts`: "Seneye geç" | |
 | Kuşak ve değişen mahalle | Var | `heir.ts`: ömrün sonu, miras, çocukla devam, anahtarı vermek, soyağacı; `comers.ts`: komşuların yaşlanması, ölmesi, taşınması, evlenmesi | |
 | Çocuk ve kuşak | Kısmen | Çocuk doğar, masrafı işler | Büyümesi, okulu, onunla devam etmek; anne baba |
-| Sağlık ve ömür | Var | Hastane, eczane, grip, soğuk; `clinic.ts`; `fate.ts`: otuz iki sebep, işaret, son şans; `saat.ts`: koldaki saat; `bulas.ts`: bulaşıcı hastalıklar | Bağımlılığın ayrıntısı (D8a) |
+| Sağlık ve ömür | Var | Hastane, eczane, grip, soğuk; `clinic.ts`; `fate.ts`: otuz üç sebep, işaret, son şans; `saat.ts`: koldaki saat; `bulas.ts`: bulaşıcı hastalıklar | Bağımlılığın ayrıntısı (D8a) |
 | Mahalle siyaseti | Kısmen | Muhtar, dernek, nüfuz | Muhtarlık seçimi |
 | Hayvan | Kısmen | Sokak kedileri | Sahiplenmek |
 | Yıllar ve enflasyon | Var | `core/prices.ts`, `sim/prices.ts`: fiyat, asgari ücret, tabela, konut; duran paranın erimesi. `dues.ts`: kiranın yılı, dava, 2018 yazı. `bills.ts`, `card.ts`, `nest.ts`: fatura, kart, birikim. `days.ts`: takvim, yılın hedefi, şenlik | |
@@ -474,24 +477,24 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Gönüllülük, mahalle meclisi, usulsüz ihale teklifi | TC SIM, Boardworld | **Var** | D8c |
 | Ev arkadaşıyla masraf ve iş bölüşümü; komşuyla aidat ve gürültü kavgası | TC SIM, Boardworld | **Var** | D8c |
 | Hediye göndermek, oda yarışması, birlikte oynanan küçük oyunlar, mahalle görevi ve günlük ödül | Sanalika | **Var** | D8c |
-| Spor salonu; kilo, kas ve uykunun görünüşe yansıması | GTA 6, Sims | Kısmen (idman) | D9 |
-| Hobi ve el becerisi: müzik, resim, tamir, bahçe | Sims | Yok | D9 |
-| Birlikte dışarı çıkma: yemek, sinema, konser | GTA 6, Sims | Yok | D9 |
-| Bilardo, basketbol, turnuva, sokak yarışı, yüzme, piknik | GTA 6, Sanalika | Yok | D9 |
-| Duygu hâli ve nedeni; konuşmayı değiştirmesi | Sims | Kısmen (moral) | D9 |
-| Hayat hedefi, istekler ve korkular | Sims | Yok | D9 |
-| Dövüş gecesi, bilek güreşi, atış poligonu | GTA 6 | Yok | D9 |
-| Gece kulübü: dans, kapı, müzik | GTA 6 | Kısmen (pavyon) | D9 |
-| Sandal, dalış, güneşlenme, lunapark; kartopu, kardan adam | GTA 6, Sanalika | Yok | D9 |
-| Oyun salonu, internet kafe, evde oyun | GTA 6, TC SIM | Yok | D9 |
-| Dövme, sakal, tırnak | GTA 6, Sanalika | Kısmen (berber) | D9 |
-| Gazete dağıtma, geri dönüşüm toplama | Sanalika | Yok | D9 |
-| Hafta sonu kaçamağı ve tatil | TC SIM | Yok | D9 |
-| Sokakta kendiliğinden olanlar: kovalamaca, kayıp çocuk, kaza | GTA 6 | Yok | D9 |
-| Tiyatro, stand-up, kütüphane; birine hediye seçmek; hobi dersi ve atölye | TC SIM, Boardworld | Yok | D9 |
-| Yurt içi ve yurt dışı tatil, pasaport ve vize | TC SIM | Yok | D9 |
-| Yemek becerisi ve tarif defteri, bozuk yemekten zehirlenmek; bozuk eşyayı kendin onarmak, çarpılmak; yangın | Sims | Kısmen (yemek pişirme) | D9 |
-| Karakterin kendi başına yaşaması, huyuna göre istekleri; ev içi süsün moral puanı | Sims | Kısmen (günlük düzen, rahatlık) | D9 |
+| Spor salonu; kilo, kas ve uykunun görünüşe yansıması | GTA 6, Sims | **Var** | D9b |
+| Hobi ve el becerisi: müzik, resim, tamir, bahçe | Sims | **Var** | D9a |
+| Birlikte dışarı çıkma: yemek, sinema, konser | GTA 6, Sims | **Var** | D9b |
+| Bilardo, basketbol, turnuva, sokak yarışı, yüzme, piknik | GTA 6, Sanalika | **Var** | D9c |
+| Duygu hâli ve nedeni; konuşmayı değiştirmesi | Sims | **Var** | D9a |
+| Hayat hedefi, istekler ve korkular | Sims | **Var** | D9a |
+| Dövüş gecesi, bilek güreşi, atış poligonu | GTA 6 | **Var** | D9b |
+| Gece kulübü: dans, kapı, müzik | GTA 6 | **Var** | D9b |
+| Sandal, dalış, güneşlenme, lunapark; kartopu, kardan adam | GTA 6, Sanalika | **Var** | D9c |
+| Oyun salonu, internet kafe, evde oyun | GTA 6, TC SIM | **Var** | D9c |
+| Dövme, sakal, tırnak | GTA 6, Sanalika | **Var** | D9b |
+| Gazete dağıtma, geri dönüşüm toplama | Sanalika | **Var** | D9d |
+| Hafta sonu kaçamağı ve tatil | TC SIM | **Var** | D9d |
+| Sokakta kendiliğinden olanlar: kovalamaca, kayıp çocuk, kaza | GTA 6 | **Var** | D9d |
+| Tiyatro, stand-up, kütüphane; birine hediye seçmek; hobi dersi ve atölye | TC SIM, Boardworld | **Var** | D9b |
+| Yurt içi ve yurt dışı tatil, pasaport ve vize | TC SIM | **Var** | D9d |
+| Yemek becerisi ve tarif defteri, bozuk yemekten zehirlenmek; bozuk eşyayı kendin onarmak, çarpılmak; yangın | Sims | **Var** | D9a |
+| Karakterin kendi başına yaşaması, huyuna göre istekleri; ev içi süsün moral puanı | Sims | **Var** | D9a |
 | Bölgeye göre ayrı aranma ve ün | GTA 6, Boardworld | Yok | W3 |
 | Taksi, dolmuş, vapurla karşıya geçme | GTA 6, Türkiye | Yok | W2 |
 | Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
@@ -505,6 +508,10 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **25 Aralık 2026:** D9d bitti (PR #553): iş, yol ve sokak; D9 bitti. Sekiz kapı ve bir martı, on çöp ve bir çekçek, on sekiz ayrı şey, koşan bir çanta, otuz bası, on dört yer, bir defter, bir damga ve senden sonra varan bir kart. D9 bitti.
+- **25 Aralık 2026:** D9c bitti (PR #553): oyun ve su. İki yeşil masa, camında ad yazan iki makine, on şut, bir teneke kupa, ayda bir gece yarışı, yedi yüz metre deniz, bir yüzük, yirmi balon, on bir gün duran bir kardan adam.
+- **25 Aralık 2026:** D9b bitti (PR #553): beden ve akşam. On dört basamak aşağıda bir salon, on iki motif, yirmi dört film, bir kütüphane ve kenarında kurşun kalem, kapıda bekleyen biri, pist, ip, bilek, poligon.
+- **25 Aralık 2026:** D9a bitti (PR #553): hâl ve heves. Yüzünde bir hâl ve altında nedeni, on hedef, otuz altı istek, dokuz korku, yirmi dört yemek, altı bozulan eşya, dört hobi, beş kurs, bir açık mikrofon, üç küçük el oyunu.
 - **25 Aralık 2026:** D8 bitti (PR #550): mahalle hayatı. Kapıya gelen kedi, üç köpek, altı oda, muhtarlık seçimi, ayda bir meclis ve sokağa gerçekten diktikleri, cumartesi gönüllülüğü, dosyalı adam, ev partisi, aidat ve üst kat, kaldırımda söz, mahalle kartı, hediye, taş kâğıt makas, raf. D8 bitti.
 - **25 Aralık 2026:** D8b'nin ilk yarısı bitti (PR #549): ün ve sır. Telefonda bir çamaşır ipi, otuz sır, geri istenen iyilikler, Kibrit, Mahalle Postası, aylar sonra dönen cevaplar, sarı taksi ve dakikalık moped. Yol üstünde D1'den kalan bir boşluk kapandı: gece cebi boşalana da haber veriliyor. Sahibi (11.30): "hataları düzeltiriz, önemli olan eksik olmasın". Bu yüzden baştan sona uzun prova artık GitHub'da koşuyor, kısa prova burada; hiçbir sınama atlanmıyor.
 - **25 Aralık 2026:** D8a bitti (PR #548). Mahallede on üç alışkanlığın on üçünün de kendi sesi var; sesin yüzü oyuncununki. Tek başına bırakan düşe kalka çıkıyor, perşembeye gidip arayacak biri olan çoğu kez ilk seferde; ağır bir alışkanlık ayda ₺900–1.290 götürüyor. Küçük ve yan tutulmuş telefonlarda en dolu hayatın para kartı haritayı örtüyordu; kart artık yalnız sıkıştıranı yazıyor. Yol üstünde bir hata düzeldi: hiç söz vermemiş oyuncuya ilk iki ay "tutulmayan söz" tehdidi gelebiliyordu; artık yalnız sözünden dönene geliyor.

@@ -322,7 +322,11 @@ export function ties(w: World, days: number): string {
   const back = backFrom(w, f, days),
     g = p.phone.gig;
   if (g && (g.kind !== "vardiya" || g.start! < back)) return "Elinde bir iş var; önce onu bitir ya da bırak.";
-  const e = agenda(w, days + 3).find((x) => x.m < back && STAYS.has(x.id));
+  return clash(w, back);
+}
+/** Of what cannot be put off, whatever falls before one is back; `from` is when one would set out (sim/yol.ts). */
+export function clash(w: World, back: number, from = minuteOf(w)): string {
+  const e = agenda(w, Math.ceil((back - minuteOf(w)) / DAY) + 1).find((x) => x.m < back && x.m >= from - 60 && STAYS.has(x.id));
   return e ? `${e.title} var: ${whenWord(w, e.m)}.` : "";
 }
 const STAYS = new Set(["dava", "bosanma", "sevk", "yoklama", "sinav", "gorusme", "dugun", "baskin"]);
@@ -336,26 +340,14 @@ export function tripWhy(w: World, days = 2): string {
   if (p.held || p.sleepUntil || w.convo || w.fight) return "Şimdi olmaz; elin dolu.";
   return ties(w, days) || (rich(w) < tripFare(f) ? `Bilet ${tl(tripFare(f))}.` : "");
 }
-/** Off to the coach station. Whoever has a job asks for the days: the ones they have coming are paid, the rest are not. */
-export function depart(w: World, days: number): string {
+/** Whoever was promised something in those days, and whoever pays one's wage, is told. The days one has coming are paid, the rest are not. */
+export function goneUntil(w: World, back: number): string {
   const p = w.player,
-    f = p.family!,
     m = minuteOf(w),
-    t = townOf(f.town),
-    fare = tripFare(f),
-    j = p.career.job;
-  let how = "";
-  if (!fromPurse(w, fare, "aile")) {
-    // a ticket is always found: somebody there pays for it and writes it down
-    f.debt = r2(f.debt + fare);
-    f.due ||= m + 120 * DAY;
-    how = " Bileti baban aldı, deftere de yazdı.";
-  }
-  const back = backFrom(w, f, days);
-  // whoever was promised a glass of tea in those days is told, not left sitting there
-  const told = p.phone.meets.filter((q) => q.m < back);
+    j = p.career.job,
+    // whoever was promised a glass of tea in those days is told, not left sitting there
+    told = p.phone.meets.filter((q) => q.m < back);
   for (const q of told) callOff(w, q.who);
-  if (told.length) how += told.length === 1 ? ` ${w.npcs.find((n) => n.id === told[0].who)?.title ?? "Söz verdiğin"} haber aldı; çay dönüşe kaldı.` : ` ${told.length} kişiye "dönünce" yazdın.`;
   if (j) {
     // the road counts as well: back at work the morning after the coach
     const gone = dayOf(back) - dayOf(m),
@@ -365,6 +357,24 @@ export function depart(w: World, days: number): string {
     j.away = dayOf(back) + 1;
     j.note = clamp(j.note - 1.5 * (gone - paid));
   }
+  return !told.length ? "" : told.length === 1 ? ` ${w.npcs.find((n) => n.id === told[0].who)?.title ?? "Söz verdiğin"} haber aldı; çay dönüşe kaldı.` : ` ${told.length} kişiye "dönünce" yazdın.`;
+}
+/** Off to the coach station. Whoever has a job asks for the days: the ones they have coming are paid, the rest are not. */
+export function depart(w: World, days: number): string {
+  const p = w.player,
+    f = p.family!,
+    m = minuteOf(w),
+    t = townOf(f.town),
+    fare = tripFare(f);
+  let how = "";
+  if (!fromPurse(w, fare, "aile")) {
+    // a ticket is always found: somebody there pays for it and writes it down
+    f.debt = r2(f.debt + fare);
+    f.due ||= m + 120 * DAY;
+    how = " Bileti baban aldı, deftere de yazdı.";
+  }
+  const back = backFrom(w, f, days);
+  how += goneUntil(w, back);
   f.f.gitti = dayOf(m);
   f.f.kal = days;
   p.done.memleket = (p.done.memleket ?? 0) + 1;

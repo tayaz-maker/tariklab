@@ -55,8 +55,8 @@ export function says(r: Routine, post: Hours | null = null, school: School | nul
   if (post) bits.push(`${every(post.days)} ${clockText(post.from)}–${clockText(post.to)} ${post.name}`);
   if (school) bits.push(`${every(school.days)} ${clockText(school.from)}–${clockText(school.to)} ders`);
   if (r.work.k !== "yok" && r.work.k !== "isim" && r.work.days) bits.push(`${every(r.work.days)} ${clockText(r.work.from)}–${clockText(r.work.to)} ${{ cikar: "ne iş çıkarsa", kapi: "İş Kapısı'ndan iş", balik: "balık" }[r.work.k]}`);
-  if (r.sport.k !== "yok" && r.sport.days) bits.push(`${every(r.sport.days)} ${{ idman: "idman", mac: "halı saha", kosu: "koşu", halter: "halter", yok: "" }[r.sport.k]}`);
-  bits.push(`akşam ${{ dost: "dostlarla", kahve: "kıraathanede", sahil: "sahilde", ev: "evde", cocuk: "çocukla" }[r.free]}`, `${clockText(r.bed)} yatış`);
+  if (r.sport.k !== "yok" && r.sport.days) bits.push(`${every(r.sport.days)} ${{ idman: "idman", mac: "halı saha", kosu: "koşu", halter: "halter", salon: "spor salonu", yok: "" }[r.sport.k]}`);
+  bits.push(`akşam ${{ dost: "dostlarla", kahve: "kıraathanede", sahil: "sahilde", ev: "evde", cocuk: "çocukla", heves: "canı ne isterse" }[r.free]}`, `${clockText(r.bed)} yatış`);
   return bits.join(" · ");
 }
 
@@ -126,9 +126,9 @@ function routineLeaf(w: World): string {
     <h3>İş</h3>${post ? `<p class="note post">${esc(rungOf(w.player.career).title)} · ${esc(post.name)}<br>${esc(terms(w, post).replace(/ · ₺.*/, ""))}</p><h3>Mesai dışında</h3>` : set ? `<p class="note post">${esc(set.name)}<br>${esc(`${clockText(set.from)}–${clockText(set.to)}`)} · saatleri Dükkân sayfasından değişir</p><h3>Dükkân dışında</h3>` : ""}${seg("is", r.work.k, [...(set ? ([["isim", "İş alma"]] as Seg) : []), ["cikar", "Ne çıkarsa"], ["kapi", "İş Kapısı"], ["balik", "Balık"], ...(post ? [] : ([["yok", "Çalışma"]] as Seg))])}
     ${r.work.k === "yok" || r.work.k === "isim" ? "" : `<div class="saatler">${hour("isbas", "Başlangıç", r.work.from)}${hour("isbit", "Bitiş", r.work.to)}</div>${daysRow("isgun", r.work.days)}`}
     <h3>Yemek</h3>${seg("yemek", r.food, [["ev", "Evde pişir"], ["ucuz", "Ucuza doy"], ["disari", "Güzel ye"]])}
-    <h3>Spor</h3>${seg("spor", r.sport.k, [["yok", "Yok"], ["kosu", "Koşu"], ["idman", "İdman"], ["mac", "Halı saha"], ...(halter ? ([["halter", "Halter"]] as Seg) : [])])}
+    <h3>Spor</h3>${seg("spor", r.sport.k, [["yok", "Yok"], ["kosu", "Koşu"], ["idman", "İdman"], ["salon", "Salon"], ["mac", "Halı saha"], ...(halter ? ([["halter", "Halter"]] as Seg) : [])])}
     ${r.sport.k === "yok" ? "" : daysRow("sporgun", r.sport.days)}
-    <h3>Boş zaman</h3>${seg("bos", r.free, [["dost", "Dostlarla"], ["kahve", "Kahvede"], ["sahil", "Sahilde"], ["ev", "Evde"], ...(w.player.love.kids.length ? [["cocuk", "Çocukla"] as [string, string]] : [])])}
+    <h3>Boş zaman</h3>${seg("bos", r.free, [["dost", "Dostlarla"], ["kahve", "Kahvede"], ["sahil", "Sahilde"], ["ev", "Evde"], ["heves", "Canı ne isterse"], ...(w.player.love.kids.length ? [["cocuk", "Çocukla"] as [string, string]] : [])])}
     <h3>Çaya çağırırlarsa</h3>${seg("davet", r.invite, [["sor", "Bana sor"], ["git", "Uyarsa gitsin"], ["yok", "Gitmesin"]])}
     <h3>Kendiliğinden</h3><div class="ayar">${btn("oder", "Kirayı, faturayı, ilacı halletsin", r.pays ? "on" : "", `aria-pressed="${r.pays}"`)}</div>
     <h3>Zaman şunlar için dursun</h3><div class="ayar">${QUIET.map(([id, label]) => btn(`sus:${id}`, label, r.quiet.includes(id) ? "" : "on", `aria-pressed="${!r.quiet.includes(id)}"`)).join("")}</div>

@@ -9,6 +9,8 @@ export type Look = {
   bottom: number;
   build: number;
   extra: number;
+  /** What a life has put there besides (sim/wear.ts, EK): stubble, ink, shadows under the eyes, shoulders, a colour on the nails. */
+  ek?: number;
 };
 
 export type JobKind = "vendor" | "hidden" | "route" | "waiter" | "busk" | "commute";
@@ -373,8 +375,8 @@ export type Routine = {
   /** What for, between which hours, on which days (bit 0 = Monday). */
   work: { k: "cikar" | "kapi" | "balik" | "yok" | "isim"; from: number; to: number; days: number };
   food: "ev" | "disari" | "ucuz";
-  sport: { k: "idman" | "mac" | "kosu" | "halter" | "yok"; days: number };
-  free: "dost" | "kahve" | "sahil" | "ev" | "cocuk";
+  sport: { k: "idman" | "mac" | "kosu" | "halter" | "salon" | "yok"; days: number };
+  free: "dost" | "kahve" | "sahil" | "ev" | "cocuk" | "heves";
   /** What is said to an invitation: the player is asked, the character goes if they can, or says it will not do. */
   invite: "sor" | "git" | "yok";
   /** Rent, bills, medicine and groceries are seen to without asking, as long as there is money. */
@@ -420,7 +422,7 @@ export type Career = {
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
    *  (sim/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "can" | "nizam" | "huy" | "un" | "mah"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "can" | "nizam" | "huy" | "un" | "mah" | "hal" | "aks" | "dis"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -589,6 +591,22 @@ export type Player = {
   cal?: Cal;
   /** Whoever else is at home, on a chair of one's own, on the shelf (sim/quarter.ts). */
   mah?: Quarter;
+  /** What is felt, what is wanted, what is feared (sim/duygu.ts, sim/heves.ts). */
+  duygu?: Duygu;
+  heves?: Heves;
+  /** A kitchen, whatever has given up at home, and what one's own hands are for (sim/ev.ts, sim/hobi.ts). */
+  mutfak?: Mutfak;
+  ev?: Ev;
+  hobi?: Hobiler;
+  /** A body and what is done with it (sim/govde.ts); evenings out, books and presents (sim/gezi.ts); hands against hands (sim/ring.ts). */
+  govde?: Govde;
+  gezi?: Gezi;
+  ring?: Ring;
+  /** What is played, and what is done out of doors (sim/oyun.ts, sim/su.ts). */
+  dis?: Dis;
+  /** What has happened in the street by itself, small work at both ends of a day, and how far one has been (sim/olay.ts, sim/ufak.ts, sim/yol.ts). */
+  sok?: Sok;
+  yol?: Yol;
   /** Who looks, what is known, what comes back (sim/fame.ts). */
   un?: Fame;
   /** What the drivers think of one, how many rides there have been, what has come up in them and when (sim/dama.ts). */
@@ -656,6 +674,74 @@ export type Omur = {
   son?: string;
   oldu?: { k: string; m: number };
 };
+/** Paid for until `uye`; what one does there, and how many lessons with somebody beside one are left; the days of the last sessions, the newest last.
+ *  `kon`: wind, from nought to a hundred (strength is `stats.guc`). Sore until, hurt until. `k0`: the body-mass index it was first looked at with; a
+ *  figure is only ever compared with its own. Which beard and since when; a colour on the nails until a day. */
+export type Govde = {
+  uye: number;
+  prog: "kuvvet" | "kosu" | "esnek";
+  hoca: number;
+  gun: number[];
+  n: number;
+  kon: number;
+  agri: number;
+  sakat: number;
+  k0: number;
+  sakal: [number, number] | null;
+  tirnak: [number, number] | null;
+  dovme: { id: string; yer: string; m: number; /** Healed on. */ iyi: number; ad?: string; hata?: number; /** How often a light has been over it. */ sil?: number }[];
+  f: Record<string, number>;
+};
+/** An evening that has been arranged: what, when, with whom, and how far it has come. What has been seen and what one thinks of it (1 liked, −1 not);
+ *  the books one has on loan and has read; what is known of whom; what is in the bag to be given. */
+export type Gezi = {
+  plan: { k: "sinema" | "tiyatro" | "gulme" | "konser" | "sofra" | "dans" | "piknik" | "sandal"; id: string; m: number; who: string; st: "soz" | "icinde"; adim: number } | null;
+  gordu: Record<string, number>;
+  kitap: { id: string; by: number; n: number }[];
+  okudu: string[];
+  bilir: Record<string, string[]>;
+  paket: { id: string; m: number }[];
+  verdi: Record<string, string[]>;
+  f: Record<string, number>;
+};
+/** Who has been beaten at the green table and under the hoop; how many of them on the road along the sea; what a machine remembers one by; the cups on
+ *  a shelf, and the one that is being played for: how many rounds are won, when the next one is, against whom. How far one swims (world/su.ts, a rung). What
+ *  stands in the square with a cap on: since when. */
+export type Dis = {
+  bil: string[];
+  pota: string[];
+  yaris: number;
+  rekor: Record<string, number>;
+  kupa: { id: string; m: number; yer: 1 | 2 }[];
+  tur: { id: "tavla" | "bilardo" | "saha"; n: number; m: number; el: string[] } | null;
+  yuz: number;
+  kar: { m: number; k: number } | null;
+  f: Record<string, number>;
+};
+/** From which day on something may happen in the street again, and which of it happened when; who will come by to say something about it. The papers one
+ *  takes round of a morning, how many in a row; the cart one pushes of an evening: what is in it by the kilo, and which bins have been looked into. */
+export type Sok = {
+  next: number;
+  son: Record<string, number>;
+  dost: { id: string; m: number }[];
+  deste?: { kapi: number[]; at: number; m: number; by: number; islak: number } | null;
+  cek?: { m: number; kg: Record<string, number>; had: string[]; bul: string[] } | null;
+  f: Record<string, number>;
+};
+/** A journey: where to, with whom, by what, until when, which moment of it is next; the booklet, the stamp in it, whatever has been applied for; where
+ *  one has been, and what is on the way by post. */
+export type Yol = {
+  at: { yer: string; kim: string[]; ne: "otobus" | "araba" | "ucak"; m: number; until: number; adim: number; had: string[]; next: number; /** What comes next, and when its hour is. */ sira?: [string, number]; hal: number; kart: string[]; anahtar: string } | null;
+  soz: { yer: string; kim: string[]; ne: "otobus" | "araba" | "ucak"; m: number; tl: number } | null;
+  pas: number;
+  vize: number;
+  bas: { k: "pasaport" | "vize"; m: number; ok: 0 | 1 } | null;
+  gitti: Record<string, number>;
+  posta: { kim: string; yer: string; m: number; i: number }[];
+  f: Record<string, number>;
+};
+/** How far up one has come in a cellar, who has been beaten at a table, and the best sheet of paper. */
+export type Ring = { basamak: number; galip: number; maglup: number; bilek: string[]; nisan: number; f: Record<string, number> };
 /** Somebody who lived in this house before the one who lives in it now: the name, the face, from when to when, how it ended, what was left. */
 export type Ancestor = { name: string; sex: "k" | "e"; look: Look; born: number; died: number; how: string; left: number; job: string; mate: string; kids: string[]; town: string };
 
@@ -772,6 +858,68 @@ export type Card = { limit: number; open: number; owed: number; min: number; by:
 export type Bes = { ay: number; mine: number; state: number; fund: number; since: number; /** Begun by the workplace: until then it can be given back. */ geri?: number };
 export type BillKind = "el" | "su" | "net";
 export type Bill = { k: BillKind; sum: number; m: number; by: number; late?: boolean; /** From a flat one has moved out of. */ old?: boolean };
+/** What one feels, and why (sim/duygu.ts): every one of them has a reason and an end. */
+export interface Duygu {
+  /** Felt now: which of the eleven, the reason, how strongly (0–100), until when, and whom or what it is about. */
+  l: [string, string, number, number, string?][];
+  /** What the last look at this life saw, to see what has changed since. */
+  s: Record<string, number>;
+  /** Which has the upper hand ("" none), since when, and how strongly. */
+  k: string;
+  m: number;
+  g: number;
+  /** What it does to a throw of the dice, by attribute, and how quickly things are learnt: read where neither comes with the first screen. */
+  z: Partial<Record<Attr, number>>;
+  o: number;
+  f: Record<string, number>;
+}
+/** What one wants of a life and of a week, and what one would rather not meet (sim/heves.ts). */
+export interface Heves {
+  /** The large thing: which, since when, how many of its four steps lie behind one. */
+  amac: { id: string; m: number; st: number } | null;
+  bitti: string[];
+  /** The small ones: which, whom it is about, the last day it is waited for, where its counter stood, and how much more it takes. */
+  l: { id: string; ad?: string; son: number; b: number; n: number }[];
+  /** What is feared: how much (0–100), how often one has walked up to it, on which day last, and since when. */
+  kork: Record<string, { g: number; n: number; d: number; m: number }>;
+  /** How many small ones have come about; the small things one has for good, and how many of those are still to be chosen. */
+  n: number;
+  huy: string[];
+  hak: number;
+  next: number;
+  f: Record<string, number>;
+}
+/** A kitchen (sim/ev.ts): how good one is at it, what one can make and how often one has, what stands in the fridge, the plate in one's hand. */
+export interface Mutfak {
+  lv: number;
+  xp: number;
+  bil: string[];
+  n: Record<string, number>;
+  /** What is in the fridge: which dish, how it came out (0–1), how many plates of it, until when. */
+  dolap: { id: string; q: number; n: number; m: number }[];
+  /** A plate that is on its way to a neighbour, and those that are still at one. */
+  tabak: { id: string; q: number; m: number } | null;
+  geri: { who: string; m: number; q: number }[];
+  f: Record<string, number>;
+}
+/** What gives up at home, and what one has thought of since (sim/ev.ts). */
+export interface Ev {
+  /** Which piece of furniture, what one notices (by number), since when, and what it has turned out not to be. */
+  boz: { id: number; k: string; s: number; m: number; x: string[]; by?: number }[];
+  f: Record<string, number>;
+}
+/** What one's own hands are for (sim/hobi.ts). */
+export interface Hobiler {
+  k: Record<string, { lv: number; xp: number; m: number; n: number }>;
+  /** Four pots: what is in them, since when, when it was last watered, how dry it has been. */
+  saksi: ({ id: string; m: number; su: number; kuru: number } | null)[];
+  /** Pictures one has made: what is on it (one character a dot), what it is called, how good it is, where it hangs. */
+  resim: { d: string; ad: string; q: number; m: number; as?: boolean }[];
+  sarki: string[];
+  /** Six evenings with somebody who knows: which, how many have been, the next. */
+  kurs: { id: string; n: number; next: number; kac: number; /** Who sits in the same row, all six evenings. */ kim?: string } | null;
+  f: Record<string, number>;
+}
 /** Paid for month by month (sim/bills.ts): what the meters show since they were last read, what lies unpaid, what has been cut off and since
  *  when, whether the bank sees to it, the line into the house and the end of the promise given for it, and the memberships: since when, when
  *  they are paid next, how often each was used this month and for how many months it was not. */
@@ -928,7 +1076,7 @@ export type Law = {
     /** What else there was to be seen of whoever did it (sim/tani.ts): a face, or a scarf before it; a coat, a vehicle by its number; the box that
      *  was looking, when somebody comes for what it saw, and whether that lies in the file (1) or nowhere any more (2); until when its owner is not
      *  to be asked again; and the lines of all this a judge has let stand. */
-    iz?: { yuz?: 1; ort?: 1; mont?: string; arac?: number; kam?: string; at?: number; hal?: 1 | 2; no?: number; red?: string[] };
+    iz?: { yuz?: 1; ort?: 1; dov?: 1; mont?: string; arac?: number; kam?: string; at?: number; hal?: 1 | 2; no?: number; red?: string[] };
   }[];
   /** A scarf up to the eyes. */
   maske?: 1;
@@ -1167,7 +1315,9 @@ export type Fight = {
   armed: number;
   round: number;
   log: string[];
-  why: "darp" | "cemo" | "soygun" | "hirsiz" | "kose" | "baskin" | "hesap" | "husumet";
+  why: "darp" | "cemo" | "soygun" | "hirsiz" | "kose" | "baskin" | "hesap" | "husumet" | "ring";
+  /** Between ropes: how one was when the bell rang. Somebody says stop long before a street would. */
+  bas?: number;
   /** Which quarter it is over, and who stands with the player. */
   turf?: string;
   with?: string[];
@@ -1191,6 +1341,12 @@ export type Fight = {
   can?: "bicak" | "silah";
 };
 
+/** Something that goes on in the street: which, where, since when and until when; since when one has seen it, and whether one has gone past it; how it
+ *  stands with it. Of the one who runs: where they are, which way they take, since which tick. What has come to it with a light on its roof. */
+export type Olayda = {
+  id: string; x: number; y: number; m: number; until: number; st: "var" | "kac" | "son"; gor?: number; gec?: 1; yaka?: 1; kacti?: 1;
+  kx?: number; ky?: number; a?: number; path?: number[]; pi?: number; t0?: number; arac?: "ambulans" | "itfaiye" | "polis";
+};
 /** One of those who come after the player (sim/chase.ts): a car or a pair of legs, where it is, and where it is going when it sees nobody. */
 export type Unit = { k: "ekip" | "yaya"; x: number; y: number; a: number; v: number; to: [number, number] | null; stuck: number };
 /** Since when and why; whether any of them sees the player just now, for how many ticks none has, and how many it takes; where they last did; how
@@ -1243,6 +1399,8 @@ export type World = {
   /** A word that has just been thrown across the pavement and what came back; and where everybody has run from, and when (sim/sokak.ts). */
   soz?: { t: number; ben: string; kim: string; o: string };
   kacis?: { t: number; x: number; y: number };
+  /** What is going on in the street just now, by itself (sim/olay.ts). */
+  olay?: Olayda | null;
   kareli?: { id: number; x: number; y: number; a: number; var: 0 | 1; c?: number }[];
   /** The second stream of dice: whatever came with the telephone rolls here, so that the street's own days fall as they did. */
   rng2: number;

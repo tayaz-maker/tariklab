@@ -1,1 +1,0 @@
-import{a as A}from"./chunk-B5ETQRQL.js";var U,t,E,K,L,S,I,e,o,r,T,m,p,D,M,O;A(import("./kart-V3LOU4BJ.js").then(R=>{({ISLER_K:U,KART_AD:t,DOLU:E,ODUL:K,TAMAM:L,MUHUR_SES:S,PAKET:I,CEVAP:e,KURYE:o,KARSILIK:r,EL:T,YUZ:m,ACILIS:p,ARA:D,TUR:M,SON:O}=R)}));export{U as a,t as b,E as c,K as d,L as e,I as f,e as g,o as h,r as i,T as j,m as k,p as l,D as m,M as n,O as o};

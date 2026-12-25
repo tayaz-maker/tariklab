@@ -25,7 +25,7 @@ const like = (w: World, id: string, v: number): void => {
   const n = npcOf(w, id);
   if (n) n.rel.player = Math.max(-100, Math.min(100, (n.rel.player ?? 0) + v));
 };
-export const emptyFree = (): Player["free"] => ({ on: [], ad: 12, list: [], next: 1, f: {} });
+export { emptyFree } from "./bare.ts";
 export const hasTool = (p: Player, c: Craft): boolean => p.house.items.some((i) => i.k === c.tool);
 const papers = (p: Player, c: Craft): boolean => c.docs.some((d) => p.school.docs.includes(d) || (d === "lisans" && p.school.level >= 3) || (d === "lise" && p.school.level >= 1));
 /** What an hour of it brings today: the craft, the name one has made, and the paper on the wall. */

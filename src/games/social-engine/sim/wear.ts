@@ -1,6 +1,8 @@
 // What one goes about in. A shirt is not armour here, but the street reads it: a pressed jacket opens doors and softens
 // voices, a leather one is measured by other leather ones, a hood at night is remembered by policemen, and whoever has
 // changed since is not the person in the description. Clothes keep the cold out, get dirty, and are washed.
+import { yuzGrubu, yuzYap } from "./govde.ts";
+import { allHere } from "../core/late.ts";
 import type { Attr, Closet, Garment, Look, Npc, Player, World } from "../core/types.ts";
 import { DAY, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
@@ -20,6 +22,9 @@ export type Cloth = {
 };
 /** Bits of `Look.extra` that belong to clothes (the lower ones belong to faces and trades). */
 export const BIT = { ceket: 64, kapuson: 1024, deri: 2048, esofman: 4096, gozluk: 8192, atki: 16384, mont: 32768, forma: 65536, gomlek: 131072, maske: 262144 };
+/** The bits of `Look.ek`: what a body shows of how it is lived in (sim/govde.ts). The nails take three of them, one for each colour there is. */
+export const EK = { kirli: 1, top: 2, kol: 4, boyun: 8, bilek: 16, yorgun: 32, kasli: 64, tirnak: 128 };
+export const NAILS = ["#8a1f3a", "#2fb8b0", "#d8a02a", "#22306a", "#ff6fae", "#1a1424"];
 export const CLOTHES: Record<string, Cloth> = {
   tisort: { name: "Tişört", slot: "ust", price: 25, sik: 0, sokak: 0, sicak: 0 },
   gomlek: { name: "Gömlek", slot: "ust", price: 60, sik: 2, sokak: 0, sicak: 0, bit: BIT.gomlek },
@@ -70,6 +75,12 @@ export function lookIn(c: Closet, on: Closet["on"] = c.on): Look {
 export function dress(p: Player): void {
   p.look = lookIn(p.closet);
   if (p.law.maske) p.look.extra |= BIT.maske;
+  const g = p.govde;
+  if (!g) return;
+  // a beard takes the place of whatever grew there; a figure changes by a size at most
+  if (g.sakal) p.look.extra = (p.look.extra & ~3) | [0, 0, 1, 0, 2][g.sakal[0]];
+  p.look.ek = g.f.ek ?? 0;
+  p.look.build = Math.max(0, Math.min(2, p.look.build + (g.f.yapi ?? 0)));
 }
 export type Airs = { sik: number; sokak: number; sicak: number; gizli: boolean; spor: boolean; kir: number };
 /** What the clothes say, all told. */
@@ -230,7 +241,7 @@ export function wearView(w: World, svc: string): View {
         ? [
           { title: `Saç · ${tl(BARBER.sac)}`, actions: STYLES_CUT.filter(([s]) => s !== p.closet.base.style).map(([s, t]) => ({ id: `kes:${s}`, label: t })) },
           { title: `Renk · ${tl(BARBER.renk)}`, actions: [0, 1, 2, 3, 4].filter((h) => h !== p.closet.base.hair || (p.closet.gri && !p.closet.boya)).map((h) => ({ id: `boya:${h}`, label: ["siyah", "koyu kahve", "kestane", "kızıl", "sarı"][h] })) },
-          { title: "Yüz", actions: [{ id: "sakal", label: `${p.closet.base.extra & 2 ? "Sakalı kes" : "Sakal bırak, düzelt"} · ${tl(BARBER.yuz)}` }, { id: "biyik", label: `${p.closet.base.extra & 1 ? "Bıyığı kes" : "Bıyık bırak"} · ${tl(BARBER.yuz)}` }, { id: "tras", label: `Sinekkaydı tıraş, kolonya · ${tl(BARBER.tras)}` }] },
+          ...(allHere() ? yuzGrubu(w) : [{ title: "Yüz", actions: [{ id: "sakal", label: `${p.closet.base.extra & 2 ? "Sakalı kes" : "Sakal bırak, düzelt"} · ${tl(BARBER.yuz)}` }, { id: "biyik", label: `${p.closet.base.extra & 1 ? "Bıyığı kes" : "Bıyık bırak"} · ${tl(BARBER.yuz)}` }, { id: "tras", label: `Sinekkaydı tıraş, kolonya · ${tl(BARBER.tras)}` }] }]),
         ]
         : [],
     };
@@ -314,6 +325,7 @@ export function wearAct(w: World, svc: string, id: string): string {
     if (c.gri) c.boya = minuteOf(w) + 60 * DAY;
     return done("Kırk dakika folyoyla oturdun; uzaylı gibiydin, insan çıktın.", BARBER.renk);
   }
+  if (a !== undefined && (verb === "sakal" || verb === "tirnak") && allHere()) return yuzYap(w, verb, Number(a));
   if (verb === "sakal" || verb === "biyik") {
     if (!pay(p, BARBER.yuz)) return `${tl(BARBER.yuz)}.`;
     c.base.extra ^= verb === "sakal" ? 2 : 1;

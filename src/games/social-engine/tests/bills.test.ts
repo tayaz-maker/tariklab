@@ -171,7 +171,14 @@ test("nobody pays: a second paper, a little dearer, then a seal; and all of it b
   assert.equal(owedFor(w, "el"), 0);
   assert.match(payBill(w, "el"), /Ödenecek bir şey yok/);
   assert.match(payBill(w, "su"), /Su açıldı/);
-  assert.match(cook(w), /pişirdin/);
+  // there is water again: a pot goes on, one share of food goes into it, and it is eaten
+  const pots = p.done.cooked ?? 0;
+  p.hunger = 60;
+  const said = cook(w);
+  assert.ok(said.length > 30 && !/su yok|Dolap boş|undefined|[{}]/.test(said), said);
+  assert.equal(p.inv.erzak, 2);
+  assert.equal(p.done.cooked, pots + 1);
+  assert.ok(p.hunger < 30);
 });
 
 test("no money for it: the bank tries again every day, and nobody is ever below nothing", () => {
