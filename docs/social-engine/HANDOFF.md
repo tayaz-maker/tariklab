@@ -333,6 +333,16 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
     `SOKAKTA` kümesine girer.
   - *Kapı:* `sim/gorus.ts`; tezgâhı `hane:<komşu>` (yaşadığı evin sokak kapısı) ve `gorus` (pazar minibüsü, yalnız içeride biri varken). Tutulan zamanın adı `gorus`.
   - *Kanıt:* `tani.test.ts`, `gorus.test.ts`, `ties.test.ts`; ekranda `scripts/social-engine/tani.mjs`; `watcher.ts` → "goruntulu".
+- **D7d bitti: örgüt ve insan (25 Aralık 2026); D7 bitti.** *Durum:* `player.nizam` (types.ts'te `Nizam`): `unvan` 0–5, `rol`, `lakap`, `rica`, `adam`, `son` (sokakta sonradan söylenecek), `husum`, `masa`, `soz`, `kirik`, `orgut`, `temiz`, `yan`. Adı ve adamı
+    olmayan bir hayatta hiç oluşmaz. İzinli adam `why: "izin"`.
+  - *Kurallar:* `sim/nizam.ts`; anlatılan her şey `world/nizam.ts` (bir olay = `Tale`, etki harfleri başında, kendine özgü sonuçlar `!sözcük` → `OWN`). An `career.at.k === "nizam"`, `id` = `tür:kim:öbürü`. Akşam 19:40'ta en çok bir şey gelir (`evening`),
+    sırası: tören, husumet, ocak, ittifak çağrısı, adamlar, kapı.
+  - *Bağları:* sandalyeler ve basamaklar `crew.ts`, `caper.ts`, `crime.ts`, `fight.ts` içinde yalnız okunur (`player.nizam?.…`), çünkü o dosyalar ilk ekranla gelir. Köşedeki ek sözler `cornerMore`, masa `tableNow` / `sitDown`, yanında yürüyen `besideTick`
+    (oyuncunun bastığı yerlerden, bir iki adım geriden; yol aramaz).
+  - *Tarz, ad, yük, cuma:* `sim/ad.ts`, sözleri `world/ad.ts`. `law.tarz` (üç puan) ve `law.tarzNe`; `tarzYaz` her suçta çağrılır, etkileri okuyan yerde sorulur (`sogur`, `bakis`, `cezaPay`, `haracGuc`, `tanikPay`, `kapiAra`). Sokağın adı `nizam.ad`, avludaki randevu `nizam.cuma`, dolaptaki ve bagajdaki
+    `player.zula` (tezgâhı `zula`), eşyalar `celik` ve `yardim`. Dosyası olan eski bir hayatın tarzı dosyasından çıkarılır (`dosyadan`).
+  - *Resimler:* `ui/nizam.ts` (merdiven sahanlığı, arka oda, sandalye halkası).
+  - *Kanıt:* `nizam.test.ts` (13), `ad.test.ts` (10), `scripts/social-engine/nizam.mjs`, `watcher.ts` → "adli".
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

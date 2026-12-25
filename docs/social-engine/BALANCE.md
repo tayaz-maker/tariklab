@@ -308,6 +308,40 @@ Gelenin cezası son iki ayda geçirilenin yüzde elli beşi: en hızlı yol, en 
 
 **Köprü altı.** Kırk hayat, on üçer hafta; en iyi mal seçilir, panelvanla taşınır, çarşıya azar azar satılır, kimse yakalanmaz: haftada ortalama ₺263, onda biri ₺149'un altında, onda biri ₺457'nin üstünde. Asgari ücretin haftalığı ₺327'ydi. Yakalananın kasaları da gider.
 
+## Ad, kapı ve ocak (D7d)
+
+Otuzar hayat; kapı ve adamlar üçer ay, ocak yarım yıl. "Sakin", 45 dakika içinde cevap vermeyenin yoludur: masrafsız ve kimseyi kırmayan. "İyi", her seferinde en iyi sonucu arayandır.
+
+**Kapı.** Ad büyüdükçe kapı daha sık çalınır:
+
+| Basamak | Ayda gelen rica | Sakin: ayda verilen | ayda itibar | İyi: ayda verilen | ayda itibar |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Selam Verilen | 2,1 | ₺47 | +2,4 | ₺241 | +4,9 |
+| Delikanlı | 2,7 | ₺61 | +2,7 | ₺336 | +6,1 |
+| Ağabey, Abla | 3,3 | ₺68 | +2,9 | ₺402 | +8,0 |
+| Reis | 4,1 | ₺83 | +4,2 | ₺483 | +10,1 |
+| Baba, Ana | 4,8 | ₺582 | +4,5 | ₺1.027 | +11,7 |
+
+Son basamakta her pazar kurulan sofra haftada ₺120 götürür; sakin sütunundaki sıçrama odur.
+
+**Adamlar.** Ayda üç olay. Sakin yol ayda ₺15 tutar ve üç ayda sadakate 16 katar; iyi yol ₺93 tutar, 24 katar. Alacağı olan, gözü karşı masaya kayan ve ilk beş gününde olan kimse derdini getirmez.
+
+**Başkasının ocağı.** Her işte ocağın en çok hoşuna giden yolu seçen biri: ilk basamak ortalama on yedinci gün, sağ kolluk altmışıncı gün. Yarım yılda ₺10.231 (ayda ₺1.705; asgari ücret ₺1.404'tü), karşılığında maneviyat 19 düşer.
+
+**İşi nasıl yaptığın** (`sim/ad.ts`; adı üç tarzdan biriyle anılmayan için hepsi 1 ya da 0'dır):
+
+| | Sessiz | Sert | Kanlı |
+| --- | ---: | ---: | ---: |
+| Dosyanın soğuma hızı | ×1,15 | ×1 | ×0,8 |
+| Sokakta polisin bakışı | ×0,85 | ×1 | ×1,2 |
+| Ceza | ×0,95 | ×1 | ×1,15 |
+| Haraçta ihtimal | −6 puan | +8 puan | +6 puan |
+| Tanık, rica edilince | +6 puan | −6 puan | −10 puan |
+| Tanık, korkutulunca | −4 puan | +8 puan | +12 puan |
+| Kapıya gelen ricanın arası | ×1 | ×1,15 | ×1,7 |
+
+**Suç yolu, 10 hayat, 180 gün** (`tests/lives.ts suc`, tohum 1–10, D7c'dekiyle aynı bot): altı ay sonunda elindeki (ortanca) ₺10.623, içeride geçen gün (ortanca) 95, gözaltı (ortalama) 5,2. D7d'den önce ₺12.581, 92 ve 5,1'di.
+
 ## Dosya ve kameralar (D7c'nin kalanı)
 
 **Suç yolu, 10'ar hayat, 180 gün** (`tests/lives.ts suc`, tohum 1–10, ikisinde de aynı). Bot boyunluk takmaz, kutuya bakmaz, avukata satır ayıklatmaz; kör giden birinin farkı budur:

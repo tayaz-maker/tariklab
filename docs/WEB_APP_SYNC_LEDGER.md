@@ -3216,3 +3216,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the save version (11), every old address.
 - **Proof:** `tests/tani.test.ts`, `tests/gorus.test.ts`, `tests/ties.test.ts`, `scripts/social-engine/tani.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-25 — SOCIAL ENGINE: a name and what comes with it (package D7d)
+
+- **What:** five steps of a name, each with an evening of its own, something it brings and something it asks for; whoever has a trouble knocks, eighteen of them; the people beside one have a life (leave, a wedding, the army, stitches, a baby, a seagull) and four chairs to sit on; the other side's table, where a peace, an alliance or a line is given and kept or broken; a quarrel that is looked for, paid off or let go; a place beside somebody else's stove, and the way out of it, eight Thursdays long; and a friend who simply comes along, walks a step behind, gets into the car and stands by in a fight. How the dark work is done (quietly, hard, with blood) is known and answered by the police and the street; two tools fit under a coat, the rest lies behind a cupboard or in a boot that gets opened; a steel vest and a first-aid box; a name the street gives by itself; and an old man between two sides, on a Friday, in the yard of the mosque.
+- **Where:** evenings at 19:40; the telephone's page "Tayfa" and the page of each hand; the corners; the back door of Yıldız Pavyon at nine; conversations with whoever is fond of one; a new paragraph on the help page.
+- **Limits kept:** nobody is made to do anything: every trouble has a way that costs nothing, and nobody is "taught a lesson" for anybody. Whoever leaves a crew can leave it.
+- **Unchanged:** the look, the save version (11); a life without a name and without a crew keeps nothing of all this.
+- **Proof:** `tests/nizam.test.ts`, `tests/ad.test.ts`, `scripts/social-engine/nizam.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
