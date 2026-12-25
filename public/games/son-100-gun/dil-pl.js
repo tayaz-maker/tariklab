@@ -1037,7 +1037,7 @@ export const PL = {
 "Somebody else's turn":"Kolej na kogoś innego",
 "Somebody has pruned a tree. You thought of spring, then did not.":"Ktoś przyciął drzewo. Myślisz o wiośnie, a potem nie myślisz.",
 "Somebody in the kitchen":"Ktoś w kuchni",
-"Somebody laughed at the bottom of the stairs. Vakur pointed up.":"Ktoś pod schodami wybucha śmiechem. Vakur wskazuje w górę.",
+"Somebody laughed at the bottom of the stairs. Vakur put a small plus in the margin.":"Ktoś pod schodami wybucha śmiechem. Vakur stawia na marginesie mały plus.",
 "Something for the nausea":"Coś na mdłości",
 "Sort them with {young}":"Przebierz zdjęcia. Pomaga {young}",
 "Speak first":"Odezwij się pierwsze",

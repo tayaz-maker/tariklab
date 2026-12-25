@@ -24,7 +24,7 @@ export const KARTLAR = [
     sec: [
       { id: "kabul", ad: ["\"Hepsi doğru. Hepsi benim\"", "\"It's all true. It's all mine\""], fx: { t: 5 }, son: ["Vakur ilk kez gülümsedi.", "For the first time Vakur smiled."] },
       { id: "mazeret", ad: ["\"Hastaydım, sayılmaz\"", "\"I was ill. It doesn't count\""], fx: { t: -5 }, son: ["\"Hastaydın,\" dedi. \"Kör değildin.\"", "\"You were ill,\" he said. \"You were not blind.\""] },
-      { id: "saka", ad: ["\"İade var mı?\"", "\"Do you take returns?\""], fx: {}, risk: { p: 0.5, iyi: { fx: { t: 4 }, son: ["Merdivenin altından biri kahkaha attı. Vakur yukarıyı işaret etti.", "Somebody laughed at the bottom of the stairs. Vakur pointed up."] }, kotu: { fx: { t: -3 }, son: ["\"Fiş?\" dedi Vakur. Fiş yoktu.", "\"Receipt?\" said Vakur. There was no receipt."] } } },
+      { id: "saka", ad: ["\"İade var mı?\"", "\"Do you take returns?\""], fx: {}, risk: { p: 0.5, iyi: { fx: { t: 4 }, son: ["Merdivenin altından biri kahkaha attı. Vakur defterin kenarına küçük bir artı koydu.", "Somebody laughed at the bottom of the stairs. Vakur put a small plus in the margin."] }, kotu: { fx: { t: -3 }, son: ["\"Fiş?\" dedi Vakur. Fiş yoktu.", "\"Receipt?\" said Vakur. There was no receipt."] } } },
     ] },
   { id: "bos-gun", donen: true, yer: "oda-gun", ad: ["Kimse gelmedi", "Nobody came"],
     metin: ["Bu hafta kapı hiç çalmadı. Sen de kapıya baktın, kapı da sana.", "Nobody knocked this week. You looked at the door and the door looked at you."],
