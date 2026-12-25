@@ -24,6 +24,8 @@ import { nizamChecks } from "./nizam.mjs";
 import { habitChecks } from "./habit.mjs";
 import { fateChecks } from "./fate.mjs";
 import { taniChecks } from "./tani.mjs";
+import { fameChecks } from "./fame.mjs";
+import { damaChecks } from "./dama.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
@@ -764,6 +766,10 @@ try {
   report.checks.nizam = await nizamChecks(browser, base, out);
   // what has a hold on one: thirteen evenings, a voice, a desk, a ward, a ring of chairs (habit.mjs)
   report.checks.habit = await habitChecks(browser, base, out);
+  // who looks, what one knows, a match, the paper, and what comes back after months (fame.mjs)
+  report.checks.fame = await fameChecks(browser, base, out);
+  // a yellow car and a moped by the minute (dama.mjs)
+  report.checks.dama = await damaChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

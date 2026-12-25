@@ -28,9 +28,13 @@ import { kap } from "../sim/bulas.ts";
 import { agenda } from "../sim/agenda.ts";
 import { hire, momentAct, momentView } from "../sim/career.ts";
 import { habitMinute, huyOf } from "../sim/habit.ts";
+import { binTaksi, cagir } from "../sim/dama.ts";
 import { niyetAct, niyetler } from "../sim/sabah.ts";
 import { postOf } from "../world/jobs.ts";
 import { SUPHE } from "../world/mend.ts";
+import { unOf } from "../sim/fame.ts";
+import { paperAct } from "../sim/paper.ts";
+import { secretSay } from "../sim/secret.ts";
 
 const by = (w: World, id: string): Npc => w.npcs.find((n) => n.id === id)!;
 const purse = (w: World): number => w.player.money + w.player.fin.bank;
@@ -674,4 +678,112 @@ test("what has a hold on one is not a page of its own: the house, the desk, the 
   }
   assert.ok(Object.keys(w.player.huy!.iz).length >= 1, "a mark is left");
   assert.ok(w.player.stats.moral < 55 || w.player.stats.saglik < top, "and it is felt");
+});
+/** Something has come up on the page of an evening; the way so many from the top is taken until the dice allow it. */
+const evening = (w: World, k: "un" | "huy", id: string, what: string, way: string): void => {
+  w.player.career.at = { k, id, m: minuteOf(w), what, step: 0 };
+  momentAct(w, way);
+};
+test("looked at, known, owed, matched, printed, come back: each of the six moves at least two other parts of a life", () => {
+  const fresh = (seed = 3): World => {
+    const w = createWorld(seed, "Ada", undefined, true, {});
+    run(w, 5);
+    Object.assign(w.player, { money: 3000, held: null, sleepUntil: 0 });
+    w.player.fin.bank = 0;
+    return w;
+  };
+  const moved = (what: string, w: World, was: Record<string, number>, now: Record<string, number>): void => {
+    const l = Object.keys(was).filter((k) => Math.abs(was[k] - now[k]) > 0.001);
+    assert.ok(l.length >= 2, `${what} moves only ${l.join() || "nothing"}`);
+  };
+  const all = (w: World): Record<string, number> => {
+    const p = w.player;
+    return { para: purse(w), moral: p.stats.moral, itibar: p.stats.itibar, vicdan: p.stats.maneviyat, aranma: p.law.heat, kira: p.home.rent, gun: p.rent.due, huzur: p.love.huzur, is: p.career.job?.note ?? 0, dukkan: p.shop?.ad ?? 0, komsu: w.npcs.reduce((s, n) => s + (n.rel.player ?? 0), 0), laf: w.talk.list.length };
+  };
+  // a picture on the line: the landlord has seen it, and so has the commissioner
+  for (const [id, way] of [["ev", "0"], ["komiser", "1"], ["patron", "1"], ["is", "0"]] as const) {
+    const w = fresh(),
+      was = all(w);
+    unOf(w).bakan = 600;
+    evening(w, "un", `goren:${id}`, id, way);
+    if (id === "is" || id === "patron") moved(`"${id}"`, w, was, all(w));
+    else assert.notDeepEqual(was, all(w), id);
+  }
+  // a secret sold: money, a neighbour, one's own conscience
+  const s = fresh(),
+    zeki = by(s, "zeki");
+  unOf(s).sir.push({ id: "zeki", m: 0, st: 2 });
+  let was = all(s);
+  secretSay(s, zeki, "sir:iste:zeki");
+  moved("a secret", s, was, all(s));
+  // a kindness asked for: the rent waits, the counter is kinder
+  const k = fresh(),
+    halil = by(k, "halil"),
+    hatice = by(k, "hatice"),
+    ware = hatice.job!.sells![0],
+    price = priceFor(hatice, ware, k.player, k);
+  was = all(k);
+  secretSay(k, halil, "sir:rica:kira");
+  secretSay(k, hatice, "sir:rica:indirim");
+  moved("a kindness", k, was, all(k));
+  assert.ok(priceFor(hatice, ware, k.player, k) < price);
+  // a match, with somebody at home
+  const e = fresh();
+  Object.assign(e.player.love, { who: "songul", stage: 4, huzur: 80 });
+  was = all(e);
+  evening(e, "un", "yakalandi:", "yakalandi", "0");
+  moved("a match", e, was, all(e));
+  // the paper: a line in it costs money and brings somebody in through the door
+  const g = fresh();
+  was = all(g);
+  paperAct(g, "yaz:cukur");
+  g.player.rpg.attr.zihin = 6;
+  paperAct(g, "yaz:cukur");
+  paperAct(g, "ilan:arkadas");
+  moved("the paper", g, was, all(g));
+  // and what comes back
+  const y = fresh();
+  unOf(y).f.yanM = -90 * DAY;
+  was = all(y);
+  evening(y, "un", "yanki:kira", "olay", "0");
+  moved("what comes back", y, was, all(y));
+});
+
+test("a yellow car and a moped by the minute: money, legs, the street's talk, the file and what the drivers think of one", () => {
+  const w = createWorld(3, "Ada", undefined, true, {}),
+    p = w.player;
+  if (p.opening) p.opening.at = "";
+  w.tick = (20 * DAY + hm(11) - 300) * TPM;
+  minuteOf(w);
+  w.weather = { kind: "clear", from: 0, to: 0 };
+  Object.assign(p, { money: 500, x: 60.5, y: 12.6, energy: 50, hunger: 10 });
+  p.rent.due = p.phone.plan = p.career.next = 1e12;
+  if (p.family) p.family.next = 1e12;
+  for (let i = 0; i < 20 && !w.taksi; i++) cagir(w, "d1");
+  for (let i = 0; i < 40 * TPM && w.taksi?.st !== "bekler"; i++) step(w);
+  Object.assign(p, { x: w.taksi!.c.x, y: w.taksi!.c.y + 1 });
+  // the radio has described somebody
+  p.law.heat = 40;
+  p.law.charges = [{ k: "gasp", m: 0, proof: 0.5 }];
+  w.taksi!.sordu = 1;
+  const energy = p.energy,
+    at = minuteOf(w);
+  binTaksi(w);
+  w.taksi!.laf = 0;
+  for (let i = 0; i < 60 * TPM && !p.career.at; i++) step(w);
+  assert.equal(p.career.at?.id, "taksi:aranan");
+  assert.ok(p.energy > energy - 2 && minuteOf(w) - at < 25, "there in no time, and not on one's own legs");
+  p.rpg.attr.maske = 0;
+  const heat = p.law.heat;
+  let told = 0;
+  for (let s = 0; s < 30; s++) {
+    const v = structuredClone(w);
+    v.rng2 = (v.rng2 + s * 7919) >>> 0;
+    momentAct(v, "0");
+    if (v.player.law.heat > heat && v.player.law.charges[0].proof > 0.5) told++;
+  }
+  assert.ok(told > 3, "a face in a mirror ends up in a file");
+  const money = p.money;
+  momentAct(w, "1");
+  assert.ok(money - p.money > 100 && p.law.racon > 0, "or is paid for");
 });

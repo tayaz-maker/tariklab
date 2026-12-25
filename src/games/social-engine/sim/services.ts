@@ -27,6 +27,7 @@ import { saatciAct, saatciView } from "./saat.ts";
 import { boyunlukAl, boyunlukGrup } from "./tani.ts";
 import { gorusAct, gorusView, haneAct, haneView } from "./gorus.ts";
 import { semtAct, semtView } from "./semt.ts";
+import { SECRETS, secretSheet } from "./secret.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -37,7 +38,7 @@ const CRIME = new Set(["suc", "avukat", "karakol"]);
 /** The places with a name of their own (sim/semt.ts). */
 const SEMTLER = new Set(["sokhane", "amhane", "cicekci", "cesme", "agac", "amivar", "sikkale", "kangele", "motor"]);
 /** Which counter a counter's "back" button returns to. */
-export const PARENT: Record<string, string> = { huy: "canta", masa: "suc", kutu: "suc", zula: "suc", rehin: "pasaj", saatci: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
+export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", masa: "suc", kutu: "suc", zula: "suc", rehin: "pasaj", saatci: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
 
 export function serviceView(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
@@ -52,6 +53,7 @@ export function serviceView(w: World, id: string): View {
   if (CAPER.has(id)) return tableView(w);
   if (SHADE.has(id)) return shadeView(w, id);
   if (HABIT.has(id)) return habitView(w);
+  if (SECRETS.has(id)) return secretSheet(w);
   if (GARAGE.has(id)) return withKit(w, id, garageView(w, id));
   if (id === "kose") {
     const v = cornerView(w);

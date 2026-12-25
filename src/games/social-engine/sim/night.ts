@@ -238,6 +238,7 @@ export function nightView(w: World, svc: string): View {
       groups: [
         ...(habits.length ? [{ title: "Beden", note: "Alışkanlık kullandıkça artar, uzak durdukça yavaş yavaş azalır. Kriz moralini, gücünü, ağır olanlarda sağlığını yer.", lines: habits, actions: [{ id: "go:huy", label: "Alışkanlıkların" }] }] : []),
         { title: items.some((k) => STUFF[k]?.verb) || has(p, "kitap") ? "Kullan" : "", actions: [...items.filter((k) => STUFF[k]?.verb).map((k) => ({ id: `use:${k}`, label: `${STUFF[k].label.split(" (")[0]}: ${STUFF[k].verb!.toLocaleLowerCase("tr")}` })), ...(has(p, "kitap") ? [{ id: "oku", label: "Kitap oku", off: p.rpg.readDay === dayOf(m) ? "bugün okudun" : undefined }] : [])] },
+        ...(p.un?.sir.length ? [{ title: "Aklındakiler", note: `${p.un.sir.length} şey biliyorsun ki kimse sana söylemedi.`, actions: [{ id: "go:sir", label: "Bildiklerin" }] }] : []),
         ...(items.length ? [{ title: "Bırak", note: `Çantan Beden'e göre taşır; şu an ${loadText(p)}. Bıraktığın şey geri gelmez. Üstünde kaçak bir şey yoksa aramada da bir şey çıkmaz.`, actions: items.map((k) => ({ id: `at:${k}`, label: `${name(k)} · ${(Math.round(weightOf(k) * p.inv[k] * 10) / 10).toLocaleString("tr-TR")} kg` })) }] : []),
       ],
     };

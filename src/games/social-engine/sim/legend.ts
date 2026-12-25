@@ -90,6 +90,8 @@ export function legendOf(w: World): Legend {
   call(turfs.length === TURFS.length, 100, "Daramcık'ın sahibi");
   call(turfs.length > 0, 80 + turfs.length, `${TURFS.find((t) => t.id === turfs[0])?.of ?? ""} reisi`);
   call(p.stats.itibar >= 75 && p.stats.taninirlik >= 55, 78, "Mahallenin büyüğü");
+  call((p.un?.top ?? 0) >= 8000, 74, "Vapurda tanınan");
+  call((p.un?.top ?? 0) >= 1500, 52, "Balkon'un komşusu");
   call(p.law.served >= 60, 70, "Ranzanın eski sakini");
   call(worth >= 100000, 68, "Cüzdanı kalın komşu");
   call(p.elden.n >= 28, 66, "Antikacı");

@@ -62,6 +62,9 @@ import { bulasMinute } from "./bulas.ts";
 import { taniMinute } from "./tani.ts";
 import { gorusMinute } from "./gorus.ts";
 import { semtMinute } from "./semt.ts";
+import { fameMinute } from "./fame.ts";
+import { damaMinute, damaPaper, damaTick } from "./dama.ts";
+import { secretStep } from "./secret.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -86,6 +89,7 @@ export function step(w: World): void {
   const still = stillAt(minuteOf(w));
   if (!still) playerTick(w);
   if (w.chase && !still) chaseTick(w);
+  if (w.taksi && !still) damaTick(w);
   if (w.player.nizam?.yan && !still) besideTick(w);
   const afoot = still ? [] : walkers(w);
   if (afoot.length) {
@@ -157,6 +161,9 @@ function minute(w: World): void {
   nizamMinute(w, m);
   adMinute(w, m);
   habitMinute(w, m);
+  fameMinute(w, m);
+  damaMinute(w, m);
+  secretStep(w, m);
   witnessMinute(w, m);
   taniMinute(w, m);
   gorusMinute(w, m);
@@ -211,6 +218,8 @@ export function paperMinute(w: World, m: number): void {
   nizamMinute(w, m);
   adMinute(w, m);
   habitMinute(w, m);
+  fameMinute(w, m);
+  damaPaper(w);
   witnessMinute(w, m);
   taniMinute(w, m);
   gorusMinute(w, m);

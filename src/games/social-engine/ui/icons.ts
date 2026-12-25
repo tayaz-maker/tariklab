@@ -5,6 +5,16 @@ import { word } from "../render/font.ts";
 const C = { cream: hex("#fff2d0"), gold: hex("#ffc93f"), pink: hex("#ff4fa3"), red: hex("#f2445a"), cyan: hex("#4fe3e0"), blue: hex("#4a8dff"), green: hex("#5fd07a"), violet: hex("#8d63ea"), brown: hex("#a8693c"), grey: hex("#a79fc4"), skin: hex("#eeb48a"), ink: hex("#241640") };
 
 const DRAW: Record<string, (g: Pix) => void> = {
+  // a picture on a washing line, by two pegs
+  ip: (g) => {
+    g.r(1, 3, 14, 1, C.cream).r(3, 5, 10, 9, C.cream).r(4, 6, 8, 6, C.cyan).r(4, 9, 8, 3, C.green).r(9, 7, 2, 2, C.gold).r(4, 2, 1, 4, C.brown).r(11, 2, 1, 4, C.brown);
+  },
+  kibrit: (g) => {
+    g.r(2, 8, 9, 6, C.red).r(2, 8, 9, 1, lt(C.red)).r(4, 10, 5, 2, C.cream).r(2, 13, 9, 1, C.brown).l(8, 9, 12, 5, C.cream).r(12, 2, 2, 4, C.gold).r(12, 1, 1, 2, C.pink).r(11, 3, 1, 2, C.gold).r(13, 3, 1, 1, C.cream);
+  },
+  kulak: (g) => {
+    g.r(5, 2, 6, 1, C.skin).r(4, 3, 8, 6, C.skin).r(5, 9, 6, 2, C.skin).r(5, 11, 4, 3, C.skin).r(6, 4, 4, 1, dk(C.skin)).r(9, 5, 1, 3, dk(C.skin)).r(7, 7, 2, 2, dk(C.skin)).r(6, 10, 1, 2, dk(C.skin)).r(13, 4, 1, 4, C.cyan).r(14, 3, 1, 6, C.cyan);
+  },
   defter: (g) => {
     g.r(3, 2, 10, 12, C.violet).r(3, 2, 2, 12, dk(C.violet, 2)).r(6, 4, 6, 3, C.cream).r(7, 5, 4, 1, C.ink).r(6, 9, 6, 1, lt(C.violet)).r(6, 11, 4, 1, lt(C.violet)).r(11, 13, 2, 1, dk(C.violet));
   },

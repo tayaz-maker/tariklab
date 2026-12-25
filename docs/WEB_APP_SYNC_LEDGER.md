@@ -3235,3 +3235,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Repaired on the way:** since E1 a player who had never given a word could be threatened for a broken one during the first two months of a life (117 of 200 lives); now it takes a word that was given and broken.
 - **Proof:** `tests/habit.test.ts`, `tests/sabah.test.ts`, `scripts/social-engine/habit.mjs`, two lives in `tests/lives.ts`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-25 — SOCIAL ENGINE: who looks, what one knows, and a yellow car (package D8b)
+
+- **What:** a washing line on the telephone where only what has happened can be hung, whoever looks at it, what that brings and what it costs, going out live, and being laughed at; thirty secrets of thirty people, heard in two halves on two days, kept, told, carried on or sold; a kindness that is asked back; a match struck between two adults, two sentences and an evening; the quarter's paper of two leaves on Saturdays, wrong one time in three; something said at a door in April that comes back in August and says where it comes from; a yellow car called from the telephone, eight people who drive one, and four mopeds by the minute.
+- **Where:** five pages of the telephone (balkon, kibrit, posta, dama, kareli); the notebook's page of secrets; conversations; evenings at the door; a car that comes down Selvi Yokuşu; four mopeds on the pavement; a paragraph on the help page.
+- **Limits kept:** no real application, paper, brand or person; everybody in "Kibrit" is of age; nobody can be followed whom one is fond of; a secret is never about a child. The fares are Istanbul's own of 2016, 2017 and 2019, with their sources in PAKETLER.md.
+- **Unchanged:** the look, the save version (11). An older save opens and is looked at by nobody.
+- **Proof:** `tests/fame.test.ts`, `tests/dama.test.ts`, `scripts/social-engine/fame.mjs`, `scripts/social-engine/dama.mjs`, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
