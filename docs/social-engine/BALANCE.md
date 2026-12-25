@@ -308,6 +308,25 @@ Gelenin cezası son iki ayda geçirilenin yüzde elli beşi: en hızlı yol, en 
 
 **Köprü altı.** Kırk hayat, on üçer hafta; en iyi mal seçilir, panelvanla taşınır, çarşıya azar azar satılır, kimse yakalanmaz: haftada ortalama ₺263, onda biri ₺149'un altında, onda biri ₺457'nin üstünde. Asgari ücretin haftalığı ₺327'ydi. Yakalananın kasaları da gider.
 
+## Mahalle hayatı (D8c)
+
+**Seçim** (612 seçmen; rakipler Necdet 52, Şükran 44, Sedat 36 güçle gelir; oy payı 50 + farkın yaklaşık kendisidir):
+
+| Aday | Güç | Necdet'e karşı | Şükran'a karşı | Sedat'a karşı |
+| --- | ---: | ---: | ---: | ---: |
+| İtibarı 18, herkese biraz yakın, kapı dolaşmamış | 28 | %27 | %35 | %43 |
+| İtibarı 30, yakınlığı 20, birkaç kapı | 45 | %44 | %51 | %59 |
+| İtibarı 45, yakınlığı 30, sekiz hafta kapı kapı | 64 | %61 | %69 | %77 |
+| İtibarı 60, yakınlığı 40 | 81 | %77 | %85 | %91 |
+
+Yani mühür tanınmayana verilmez; kapı dolaşmadan ve söz tutmadan da alınmaz. Ayda ₺1.240 getirir: asgari ücretten az, gelen istekler caba.
+
+**Meclisin yaptırdıkları gerçekten işe yarar:** iskele lambasının altında gece soyulma 0,35 kat; bekçi kulübesiyle sokakta 0,6, evde 0,65 kat; kamerayla evde 0,8 kat; kasisle yaya kazası 0,65, çizgilerle 0,8 kat. Kapıda köpek varken eve hırsız girmesi 0,25 kat.
+
+**Taş, kâğıt, makas** (720 el): rastgele oynayan %50, yüzü okuyan %75 kazanır. Kaybeden ₺3'lük çay ısmarlar; ikisinde de yakınlaşılır.
+
+**Para:** hiçbiri geçindirmez. Kartı her gün dolduran ayda yedi sekiz ödül alır; beşte biri ₺60'lık zarftır (ayda ₺90 kadar), gerisi erzak, saksı, mama ve raftaki parçalar. Altı kişilik bir parti ₺9 ile ₺117 arasında tutar, ayda en çok üç kere yapılır.
+
 ## Bakanlar, sırlar ve sarı araba (D8b)
 
 **İpe asan ve ipe bakan** (20'şer hayat, bir yıl, ortanca; asacak bir şeyi olan biri):
