@@ -16,6 +16,7 @@ import { priceFor } from "../sim/player.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { BAKAN, CANLI, GOREN, KARELER, LINC, REKLAM, REKLAM_YOL, YORUM } from "../world/fame.ts";
 import { ANLAT, AGIZ, BILIYOR, DUYDU, ISTE, RICASI, SIRLAR } from "../world/secret.ts";
+import { EDEBIYAT } from "../world/people.ts";
 import { postOf } from "../world/jobs.ts";
 import { ADAYLAR, KOMSU_YOL, YAKALANDI } from "../world/match.ts";
 import { FAL, HABERLER, KOSE, MEKTUP, SOKAK } from "../world/paper.ts";
@@ -82,7 +83,8 @@ test("every one of them can be answered without dice, and nobody in it is a chil
   for (const a of ADAYLAR) assert.ok(a.yas >= 24, a.id);
   assert.ok(KARELER.length >= 24 && SIRLAR.length >= 28 && ADAYLAR.length >= 10 && OLAY.length + Object.keys(KOMSU).length >= 24);
   const w = life(1),
-    ids = new Set(w.npcs.map((n) => n.id));
+    // whoever is there on the first day, and the twelve who come in the weeks after
+    ids = new Set([...w.npcs.map((n) => n.id), ...EDEBIYAT]);
   for (const id of [...YORUM.map((y) => y.who), ...SIRLAR.map((s) => s.id), ...ANLAT.map((q) => q.who), ...ISTE.flatMap((q) => q.who)]) assert.ok(ids.has(id), id);
   assert.equal(new Set(SIRLAR.map((s) => s.id)).size, SIRLAR.length);
 });
