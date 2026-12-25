@@ -52,6 +52,7 @@ import { olayNear } from "./olay.ts";
 import { cekHiz, copNear } from "./ufak.ts";
 import { yolOver } from "./yol.ts";
 import { allHere } from "../core/late.ts";
+import { soz } from "./ses.ts";
 import { GRUDGE, begin, lookAround, lookNow, readyNow } from "./caper.ts";
 import { KASA } from "../world/capers.ts";
 import { copOptions, copTalk, witnessOptions, witnessTalk } from "./witness.ts";
@@ -869,12 +870,12 @@ export function wantsRunner(w: World, n?: Npc): boolean {
 function offerJob(w: World, n: Npc, m: number): string {
   const p = w.player,
     day = dayOf(m);
-  if (p.errand) return pick(w, L.JOB_BUSY);
+  if (p.errand) return soz(w, rnd(w), L.JOB_BUSY, "JOB_BUSY", n);
   if (p.jobDay !== day) {
     p.jobDay = day;
     p.jobs = 0;
   }
-  if (p.jobs >= JOBS_PER_DAY) return pick(w, L.JOB_TIRED);
+  if (p.jobs >= JOBS_PER_DAY) return soz(w, rnd(w), L.JOB_TIRED, "JOB_TIRED", n);
   if (runs(w, n) >= RUNS_PER_WEEK) return "Bu hafta iki kere koştun bana, sağ olasın. Haftaya yine uğra.";
   // someone who will still be out and about for a while: at work, or settled somewhere
   const pool = w.npcs.filter((x) => {
@@ -885,7 +886,7 @@ function offerJob(w: World, n: Npc, m: number): string {
     if (Math.abs(x.x - n.x) + Math.abs(x.y - n.y) > 60) return false;
     return (a === "work" || a === "busk" || a === "tea" || a === "bench" || a === "fish" || a === "watch") && x.act.until - m >= 25;
   });
-  if (!pool.length) return pick(w, L.JOB_NONE);
+  if (!pool.length) return soz(w, rnd(w), L.JOB_NONE, "JOB_NONE", n);
   const to = pick(w, pool);
   const dist = Math.abs(to.x - n.x) + Math.abs(to.y - n.y);
   // a runner's tip in 2017: a few lira, more for a longer walk and for someone people trust
@@ -910,7 +911,7 @@ function shovel(w: World, n: Npc, m: number): string {
     p.jobDay = day;
     p.jobs = 0;
   }
-  if (p.jobs >= JOBS_PER_DAY) return pick(w, L.JOB_TIRED);
+  if (p.jobs >= JOBS_PER_DAY) return soz(w, rnd(w), L.JOB_TIRED, "JOB_TIRED", n);
   if (p.energy < 15) return "Hâline bak, kürek seni kaldırmaz. Git bir çay iç, dinlen.";
   const pay = Math.round((10 + rint(w, 0, 5)) * (p.stats.itibar >= 40 ? 1.15 : 1) * wageRate(p) * 2) / 2;
   met.shovel = day;
@@ -955,10 +956,11 @@ function smallTalk(w: World, n: Npc, m: number): string {
   // twelve of them talk like nobody else, and of the twelve others talk as well (world/edebiyat.ts)
   const own = allHere() && w.player.edeb ? edebSoz(w, n) : "";
   if (own) return own;
+  const season = (k: string): string => soz(w, rnd(w), L.SEASON_TALK[k], `SEASON.${k}`, n);
   let key = mood(w, n, m);
   // from 2018 on there is always something about money
-  if (level() !== 1 && rnd2(w) < 0.14) return talkOfTheDay(m, rnd2(w)) ?? pick(w, L.SEASON_TALK[seasonKey(m)]);
-  if (key === "rain" && isWinter(m)) return pick(w, L.SEASON_TALK.snow);
+  if (level() !== 1 && rnd2(w) < 0.14) return talkOfTheDay(m, rnd2(w)) ?? season(seasonKey(m));
+  if (key === "rain" && isWinter(m)) return season("snow");
   // and always something about the street they stand in (world/semt.ts)
   const here = key !== "rain" && allHere() ? semtSoz(w, n) : "";
   if (here) return here;
@@ -966,7 +968,7 @@ function smallTalk(w: World, n: Npc, m: number): string {
     working = key.startsWith("work_");
   if ((n.rel.player ?? 0) >= 8 && roll < 0.3 && L.OWN[n.id]) return pick(w, L.OWN[n.id]);
   if (key !== "rain" && key !== "hungry" && roll >= 0.3 && roll < (working ? 0.5 : 0.7)) key = "";
-  return key ? pick(w, L.SMALL[key]) : pick(w, L.SEASON_TALK[seasonKey(m)]);
+  return key ? soz(w, rnd(w), L.SMALL[key], `SMALL.${key}`, n) : season(seasonKey(m));
 }
 
 const isPolice = (n: Npc): boolean => n.job?.route === "devriye" || n.job?.route === "patrol";
@@ -976,7 +978,7 @@ const within = (m: number, at: number | undefined, days: number): boolean => at 
  * What a neighbour has seen or heard of the player's life, if anything worth a word: what is plain to see comes
  * first (frozen, feverish, drunk, just out of a cell, a constable's eye), then what the street is saying.
  */
-export function remark(w: World, n: Npc, m: number): string | null {
+function remarkKey(w: World, n: Npc, m: number): [string, boolean] | null {
   const p = w.player,
     rel = n.rel.player ?? 0;
   const now: string[] = [];
@@ -986,7 +988,7 @@ export function remark(w: World, n: Npc, m: number): string | null {
   if (within(m, p.done.freedAt, 3)) now.push("freed");
   if (isPolice(n) && p.law.sabika > 0) now.push("recordCop");
   if (p.law.heat >= 40 && rel >= 20 && !isPolice(n)) now.push("wanted");
-  if (now.length) return pick(w, L.REMARK[now[0]]);
+  if (now.length) return [now[0], true];
   const talk: string[] = [];
   if (p.law.sabika > 0 && rel < 30) talk.push("record");
   if (p.rent.owed && m - p.rent.since > 2 * DAY && n.id !== LANDLORD) talk.push("rentLate");
@@ -1008,7 +1010,18 @@ export function remark(w: World, n: Npc, m: number): string | null {
   if (told("cemo") === "yendi") talk.push("cemoBeaten");
   if (told("sedat") === "varis") talk.push("sedatHeir");
   if (told("hasan") === "otuz" || told("hasan") === "dost") talk.push("sober");
-  return talk.length ? pick(w, L.REMARK[pick(w, talk)]) : null;
+  return talk.length ? [pick(w, talk), false] : null;
+}
+export function remark(w: World, n: Npc, m: number): string | null {
+  const k = remarkKey(w, n, m);
+  return k && soz(w, rnd(w), L.REMARK[k[0]], `REMARK.${k[0]}`, n);
+}
+/** What fits a goodbye: how the two stand, the hour, the weather. */
+function veda(w: World, n: Npc, m: number): string[] {
+  const rel = n.rel.player ?? 0,
+    tod = todOf(m);
+  if (rel <= -5) return ["BYE.soguk"];
+  return ["BYE", ...(rel >= 50 ? ["BYE.dost"] : []), ...(tod >= hm(22, 30) || tod < hm(5) ? ["BYE.gece"] : tod >= hm(18) ? ["BYE.aksam"] : []), ...(isRaining(w, m) && !isWinter(m) ? ["BYE.yagmur"] : [])];
 }
 
 export function talkStart(w: World, id: string, acrossRoom = false): boolean {
@@ -1023,23 +1036,28 @@ export function talkStart(w: World, id: string, acrossRoom = false): boolean {
   const hurry = n.job?.kind === "commute" && n.commuted !== day && (n.act.type === "waitFerry" || n.goal?.type === "waitFerry") && dock >= 0 && dock - tod < 12;
   let text: string;
   if (met.n === 0) {
-    text = `${pick(w, L.FIRST_MEET)} ${fill(pick(w, n.job ? L.INTRO : L.INTRO_FREE), w, n)}`;
+    text = `${soz(w, rnd(w), L.FIRST_MEET, "FIRST_MEET", n)} ${fill(soz(w, rnd(w), n.job ? L.INTRO : L.INTRO_FREE.filter((t) => n.age >= 55 || !/Emekli|Eski/.test(t)), n.job ? "INTRO" : "INTRO_FREE", n), w, n)}`;
     p.done.met = (p.done.met ?? 0) + 1;
     n.rel.player = (n.rel.player ?? 0) + 4 + (allHere() ? ilkBakis(p) : 0);
     bump(p, "taninirlik", 1.2);
     bump(p, "sosyallik", 0.5);
-  } else if (hurry) text = pick(w, L.HURRY);
-  else if (met.day === day) text = pick(w, L.GREET_AGAIN);
-  else if ((n.rel.player ?? 0) >= 30) text = pick(w, L.GREET_CLOSE);
+  } else if (hurry) text = soz(w, rnd(w), L.HURRY, "HURRY", n);
+  else if (met.day === day) text = soz(w, rnd(w), L.GREET_AGAIN, "GREET_AGAIN", n);
+  else if ((n.rel.player ?? 0) >= 30) text = soz(w, rnd(w), L.GREET_CLOSE, "GREET_CLOSE", n);
   else {
-    text = pick(w, L.GREET_KNOWN[partOfDay(tod)]);
-    if (met.day === day - 1 && rnd(w) < 0.5) text += ` ${pick(w, L.GREET_YESTERDAY)}`;
+    text = soz(w, rnd(w), L.GREET_KNOWN[partOfDay(tod)], `GREET_KNOWN.${partOfDay(tod)}`, n);
+    if (met.day === day - 1 && rnd(w) < 0.5) text += ` ${soz(w, rnd(w), L.GREET_YESTERDAY, "GREET_YESTERDAY", n)}`;
   }
   if (met.n > 0 && !hurry && allHere()) text = adSelam(w, n) ?? text; // by the name the street has for them
   if (met.n > 0 && !hurry) {
     // and a word about how the player is getting on, now and then
-    const said = remark(w, n, m);
-    if (said && rnd(w) < 0.5) text += ` ${said}`;
+    const about = remarkKey(w, n, m),
+      said = about ? rnd(w) : 0;
+    // what can be seen is said there and then; what the street says, once in some days by the same mouth
+    if (about && rnd(w) < 0.5 && (about[1] || day - (met.laf ?? -9) >= 5)) {
+      text += ` ${soz(w, said, L.REMARK[about[0]], `REMARK.${about[0]}`, n)}`;
+      if (!about[1]) met.laf = day;
+    }
     const looks = (allHere() ? yelekLaf(w) || gorduSoz(w, n) || null : null) ?? clothesRemark(w, n);
     if (looks) text += ` ${looks}`;
     const kept = met.day === day || (allHere() && kart(n)) ? null : memoryLine(w, n);
@@ -1050,7 +1068,7 @@ export function talkStart(w: World, id: string, acrossRoom = false): boolean {
   // a till emptied in daylight is remembered for a season (sim/caper.ts)
   const robbed = allHere() && (p.isler?.done[id] ?? -1e9) + GRUDGE > day;
   if (robbed) text = KASA.yasak;
-  if (id === LANDLORD && p.rent.owed && met.n > 0) text = pick(w, L.RENT_ASK).replace("{owed}", tl(p.rent.owed));
+  if (id === LANDLORD && p.rent.owed && met.n > 0) text = soz(w, rnd(w), L.RENT_ASK, "RENT_ASK", n).replace("{owed}", tl(p.rent.owed));
   firstLook(w);
   met.n++;
   met.day = day;
@@ -1188,7 +1206,7 @@ function choose(w: World, optId: string): boolean {
   // someone at ease with people is warmed to faster
   const rel = (v: number) => (n.rel.player = Math.min(100, (n.rel.player ?? 0) + v * (1 + p.stats.sosyallik / 200) * charm(p)));
   if (optId === "bye") {
-    w.toast = { text: `${n.title}: ${fill(pick(w, L.BYE), w, n)}`, tick: w.tick };
+    w.toast = { text: `${n.title}: ${fill(soz(w, rnd(w), (n.rel.player ?? 0) <= -5 && allHere() ? [] : L.BYE, veda(w, n, m), n), w, n)}`, tick: w.tick };
     w.convo = null;
     return true;
   }
@@ -1218,9 +1236,9 @@ function choose(w: World, optId: string): boolean {
   } else if (optId === "news") {
     const item = [...w.feed].reverse().find((f) => m - f.m < 240 && f.m > met.news && !f.text.includes(n.title)),
       heard = hear(w, n);
-    if (heard) text = pick(w, L.NEWS_LEAD) + (allHere() ? edebHaber(w, n, heard) : heard);
+    if (heard) text = soz(w, rnd(w), L.NEWS_LEAD, "NEWS_LEAD", n) + (allHere() ? edebHaber(w, n, heard) : heard);
     else if (item) {
-      text = pick(w, L.NEWS_LEAD) + item.text;
+      text = soz(w, rnd(w), L.NEWS_LEAD, "NEWS_LEAD", n) + item.text;
       met.news = item.m;
     } else {
       text = pick(w, L.LORE);
@@ -1241,7 +1259,7 @@ function choose(w: World, optId: string): boolean {
       text = bio[met.facts++];
       rel(2);
     } else {
-      text = pick(w, L.NO_MORE);
+      text = soz(w, rnd(w), L.NO_MORE, "NO_MORE", n);
       answered();
     }
   } else if (optId.startsWith("love:")) {
@@ -1286,7 +1304,7 @@ function choose(w: World, optId: string): boolean {
     inch(p, "taninirlik", 0.3, 60);
     rel(5);
     from.rel.player = Math.min(100, (from.rel.player ?? 0) + 3);
-    text = pick(w, L.GIVE_OK).replace("{from}", from.title);
+    text = soz(w, rnd(w), L.GIVE_OK, "GIVE_OK", n).replace("{from}", from.title);
     say(w, m, `${p.name}, ${from.title} adına ${dative(n.title)} ${e.what} ulaştırdı.`);
   } else if (optId === "sell") {
     const pay = p.fish * FISH_PRICE;
@@ -1294,11 +1312,11 @@ function choose(w: World, optId: string): boolean {
     p.done.fishSold = (p.done.fishSold ?? 0) + p.fish;
     p.fish = 0;
     rel(2);
-    text = pick(w, L.FISH_SOLD).replace("{pay}", tl(pay));
+    text = soz(w, rnd(w), L.FISH_SOLD, "FISH_SOLD", n).replace("{pay}", tl(pay));
   } else if (optId === "treat") {
     const price = ITEMS.cay.price;
-    if (met.treat === day) text = pick(w, L.TREAT_AGAIN);
-    else if (p.money < price) text = pick(w, L.BUY_POOR);
+    if (met.treat === day) text = soz(w, rnd(w), L.TREAT_AGAIN, "TREAT_AGAIN", n);
+    else if (p.money < price) text = soz(w, rnd(w), L.BUY_POOR, "BUY_POOR", n);
     else {
       p.money -= price;
       w.tills.cay = (w.tills.cay ?? 0) + price;
@@ -1308,11 +1326,11 @@ function choose(w: World, optId: string): boolean {
       inch(p, "itibar", 0.5, 60);
       bump(p, "moral", 0.5);
       rel(6);
-      text = pick(w, L.TREAT_OK);
+      text = soz(w, rnd(w), L.TREAT_OK, "TREAT_OK", n);
     }
   } else if (optId === "rent") {
     const month = Math.min(p.rent.owed, p.home.rent || p.rent.owed);
-    if (p.money < month) text = pick(w, L.RENT_POOR);
+    if (p.money < month) text = soz(w, rnd(w), L.RENT_POOR, "RENT_POOR", n);
     else {
       // paid within two days of the 1st counts as paid on time
       bump(p, "itibar", m - p.rent.since <= 2 * DAY ? 2 : 0.5);
@@ -1322,11 +1340,11 @@ function choose(w: World, optId: string): boolean {
       p.done.rent = (p.done.rent ?? 0) + 1;
       n.money += month;
       rel(4);
-      text = pick(w, L.RENT_PAID);
+      text = soz(w, rnd(w), L.RENT_PAID, "RENT_PAID", n);
     }
   } else if (optId.startsWith("buy:")) {
     const item = { ...ITEMS[optId.slice(4)], price: priceFor(n, optId.slice(4), p, w) };
-    if (p.money < item.price) text = pick(w, L.BUY_POOR);
+    if (p.money < item.price) text = soz(w, rnd(w), L.BUY_POOR, "BUY_POOR", n);
     else {
       p.money -= item.price;
       p.hunger = Math.max(0, p.hunger + item.hunger);
@@ -1335,7 +1353,7 @@ function choose(w: World, optId: string): boolean {
       p.done[item.done] = (p.done[item.done] ?? 0) + 1;
       w.tills[tillOf(n)] = (w.tills[tillOf(n)] ?? 0) + item.price;
       if (allHere()) icti(w, optId.slice(4));
-      text = pick(w, L.BUY_OK);
+      text = soz(w, rnd(w), L.BUY_OK, "BUY_OK", n);
       if (item.done === "tea" && !woke) text += " Ama bugün içtiğin çay seni ayıltmıyor artık; uykunun yerini tutmaz.";
       // something hot takes the chill off
       if (item.warm && (p.cold ?? 0) > 0) {

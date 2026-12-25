@@ -31,6 +31,7 @@ import { spend } from "./purse.ts";
 import { kopekOf } from "./kopek.ts";
 import { petOf } from "./pet.ts";
 import { allHere } from "../core/late.ts";
+import { sozAt } from "./ses.ts";
 import { disLines } from "./dis.ts";
 import { vefaLines } from "./vefa.ts";
 import { edebLines } from "./edebiyat.ts";
@@ -309,7 +310,7 @@ export function loveAct(w: World, n: Npc, id: string): string {
     day = dayOf(m),
     rel = (v: number) => (n.rel.player = Math.max(0, Math.min(100, (n.rel.player ?? 0) + v)));
   if (id === "love:flirt") {
-    if (l.lastFlirt === day) return "Bugün yeterince dil döktün; fazlası kaçırır.";
+    if (l.lastFlirt === day) return sozAt(w, m, n, ["Bugün yeterince dil döktün; fazlası kaçırır."], "FAZLA").replaceAll("{t}", n.title);
     l.lastFlirt = day;
     const chance = 0.35 + p.stats.sosyallik / 200 + p.stats.itibar / 300 + ((n.rel.player ?? 0) - 30) / 150 - (p.body.alkol >= 50 ? 0.25 : 0) - (p.fin.icra ? 0.15 : 0);
     if (rnd(w) < chance) {

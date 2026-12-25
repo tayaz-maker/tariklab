@@ -4,6 +4,7 @@
 import type { ConvoOpt, Npc, Rumour, World } from "../core/types.ts";
 import { DAY, minuteOf } from "../core/time.ts";
 import { rnd2 } from "../core/rng.ts";
+import { sozAt } from "./ses.ts";
 import { bump } from "./stats.ts";
 import { train } from "./rpg.ts";
 import { chanceOf, checkLabel, type Check } from "./story.ts";
@@ -118,7 +119,7 @@ export function gossipTalk(w: World, n: Npc, what: string): string {
   n.rel.player = clamp((n.rel.player ?? 0) + 3, -100, 100);
   bump(p, "sosyallik", 0.4);
   bump(p, "maneviyat", -0.3);
-  return `Anlattın. ${n.title} "Yok artık" dedi, sonra "Hadi canım", sonra da "Bir daha anlat". Akşama duymayan kalmaz.`;
+  return sozAt(w, minuteOf(w), n, ["Anlattın. {t} \"Yok artık\" dedi, sonra \"Hadi canım\", sonra da \"Bir daha anlat\". Akşama duymayan kalmaz."], "ANLATTIN").replaceAll("{t}", n.title);
 }
 /** Something this neighbour can tell the player that they have not heard: said once. */
 export function hear(w: World, n: Npc): string | null {

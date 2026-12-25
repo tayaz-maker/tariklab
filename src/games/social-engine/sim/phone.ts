@@ -44,6 +44,7 @@ import { sharkAnswer, taxAnswer } from "./shade.ts";
 import { tableAnswer } from "./nizam.ts";
 import { RIDE } from "../world/garage.ts";
 import { allHere } from "../core/late.ts";
+import { sozAt } from "./ses.ts";
 import { saatAnswer } from "./saat.ts";
 import { yerSoz } from "./edebiyat.ts";
 
@@ -91,7 +92,7 @@ export const numberOption = (w: World, n: Npc): ConvoOpt[] => (!hasNumber(w, n.i
 export function takeNumber(w: World, n: Npc): string {
   if (!hasNumber(w, n.id)) w.player.phone.who.push(n.id);
   w.player.done.number = (w.player.done.number ?? 0) + 1;
-  return n.age >= 62 ? "Gözlüğünü taktı, telefonu kol boyu uzağa tuttu. \"Yaz evladım: sıfır, beş, otuz iki… Sen beni çaldır, ben seni bulurum.\"" : n.age <= 28 ? "\"Çaldır, kaydedeyim. Adını ne yazayım, 'Yeni Komşu' mu?\"" : "\"Yaz: sıfır beş yüz…\" Sen yazdın, o çaldırdı. Artık telefonunda.";
+  return n.age >= 62 ? "Gözlüğünü taktı, telefonu kol boyu uzağa tuttu. \"Yaz evladım: sıfır, beş, otuz iki… Sen beni çaldır, ben seni bulurum.\"" : n.age <= 28 ? "\"Çaldır, kaydedeyim. Adını ne yazayım, 'Yeni Komşu' mu?\"" : sozAt(w, minuteOf(w), n, ["\"Yaz: sıfır beş yüz…\" Sen yazdın, o çaldırdı. Artık telefonunda."], "NUMARA");
 }
 
 // ---- how people write ------------------------------------------------------------------------------------------------

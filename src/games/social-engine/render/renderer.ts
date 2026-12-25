@@ -17,6 +17,7 @@ import { edebVar, ikiliLines } from "../sim/edebiyat.ts";
 import type { Look, Npc, Wheels, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { START_MIN, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { selam } from "../sim/ses.ts";
 import { DOLU, maskeli } from "../core/genelge.ts";
 import { seasonShown, stillAt } from "../core/season.ts";
 import { BINS, BUILDINGS, CANAL, PROPS, SPOTS, T, TRAM_XS, VENUES, W, H, type Building, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots, isShopRoom, SHOP_ROOMS } from "../world/map.ts";
@@ -1839,7 +1840,8 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     }
     for (const ch of w.chats) busy.add(ch.a).add(ch.b);
     if (w.convo) busy.add(w.convo.npc);
-    const hello = tod < hm(11) ? "Günaydın" : tod < hm(18) ? "Merhaba" : "İyi akşamlar";
+    const hello = tod < hm(11) ? "sabah" : tod < hm(18) ? "gun" : "aksam",
+      today = dayOf(minuteOf(w));
     for (const n of w.npcs) {
       if (n.hidden || busy.has(n.id) || !shown(n.x, n.y)) continue;
       const cry = n.act.type === "work" && n.pi >= n.path.length ? CRIES[n.act.spot ?? ""] : undefined;
@@ -1855,7 +1857,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         last = greeted.get(n.id) ?? -1e9;
       if (d < 5.5 && t - last > 100000) greeted.set(n.id, t);
       const age = t - (greeted.get(n.id) ?? -1e9);
-      if (age < 2600) bubble(n.x, n.y, `${hello} ${calledBy(w.player.name)}!`, Math.min(1, age / 250, (2600 - age) / 400));
+      if (age < 2600) bubble(n.x, n.y, selam(n, today, hello, calledBy(w.player.name)), Math.min(1, age / 250, (2600 - age) / 400));
     }
     if (w.dogs && allHere()) for (const q of w.dogs) {
       const cry = havlar(w, q);
