@@ -154,7 +154,7 @@ function wash(c: CanvasRenderingContext2D, w: World, at: (x: number, y: number) 
     c.globalAlpha = 1;
   }
 }
-const SHORT: Record<string, string> = { marti: "Martı", sahaf: "Pasaj", bakkal: "Bakkal", balik: "Balıkçı", lokanta: "Lokanta", fener: "Fener", kose: "Köşe Han", eczane: "Eczane", cay: "Çay Ocağı", poyraz: "Poyraz", pavyon: "Pavyon", kahve: "Kıraathane", berber: "Berber", nalbur: "Nalbur", ruzgar: "Rüzgâr", tepe: "Tepe", karakol: "Karakol", cami: "Cami", firin: "Fırın", hamam: "Hamam", muhtar: "Muhtar", lale: "Lale", selvi: "Selvi", cinar: "Çınar", han: "Yokuş Han" };
+const SHORT: Record<string, string> = { marti: "Martı", sahaf: "Pasaj", bakkal: "Bakkal", balik: "Balıkçı", lokanta: "Lokanta", fener: "Fener", kose: "Köşe Han", kosk: "Köşk", sokhane: "Sokhane", amhane: "Amhane", eczane: "Eczane", cay: "Çay Ocağı", poyraz: "Poyraz", pavyon: "Pavyon", kahve: "Kıraathane", berber: "Berber", nalbur: "Nalbur", ruzgar: "Rüzgâr", tepe: "Tepe", karakol: "Karakol", cami: "Cami", firin: "Fırın", hamam: "Hamam", muhtar: "Muhtar", lale: "Lale", selvi: "Selvi", cinar: "Çınar", han: "Yokuş Han" };
 
 /** The whole district with its names. Returns how many CSS pixels a cell takes. */
 export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: number, now: number): void {
@@ -184,15 +184,19 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
     c.fillText(text, X, Y + 0.5 * dpr);
   };
   BUILDINGS.forEach((bl: Building, i) => tag((bl.x0 + bl.x1) / 2, bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), bl.id === own ? `Evin` : SHORT[bl.id], bl.id === own ? "#ffc93f" : "#2b1d52", bl.id === own ? "#2a1604" : "#f6efff"));
-  for (const [x, y, t] of [[25, 21.5, "İskele Meydanı"], [12.3, 18.2, "Çay Bahçesi"], [65.5, 17, "Park"], [96, 21.2, "Pazaryeri"], [112, 18, "Halı Saha"], [25, 31.5, "İskele"], [30, 11.9, "Çarşı Sokağı"], [70, 11.9, "Değirmen Caddesi"], [100, 11.9, "Pazar Caddesi"], [60, 25.6, "Rıhtım"]] as [number, number, string][]) {
-    c.font = `800 ${11 * dpr}px system-ui, sans-serif`;
-    const [X, Y] = at(x, y);
+  for (const [x, y, t] of [[25, 21.5, "İskele Meydanı"], [12.3, 18.2, "Çay Bahçesi"], [65.5, 17, "Park"], [96, 21.2, "Pazaryeri"], [112, 18, "Halı Saha"], [25, 31.5, "İskele"], [30, 11.9, "Çarşı Sokağı"], [70, 11.9, "Değirmen Caddesi"], [100, 11.9, "Pazar Caddesi"], [60, 25.6, "Rıhtım"],
+    [43.6, 6, "Sokkum|Sokak"], [49.6, 6, "Amvere|Çıkmazı"], [118.6, 17.6, "Amcıklı|Yokuşu"], [53.3, 21.6, "Amısulu|Parkı"], [111, 23.4, "Amağacı"], [99, 34, "Kangele"], [117.4, 31, "Sikkale"], [41, 15.4, "Amgülü"], [11, 24.6, "Ampınar"], [118.4, 22.4, "Amıvar"]] as [number, number, string][]) t.split("|").forEach((line, i, l) => {
+    // the later names are the smaller ones, and stand in two lines where the lane is narrow
+    const size = l.length > 1 || /^(Am|Kan|Sik)/.test(line) ? 10 : 11;
+    c.font = `800 ${size * dpr}px system-ui, sans-serif`;
+    const [X, Y0] = at(x, y),
+      Y = Y0 + (i - (l.length - 1) / 2) * 11 * dpr;
     c.lineWidth = 3 * dpr;
     c.strokeStyle = "rgba(19,11,27,0.85)";
-    c.strokeText(t, X, Y);
-    c.fillStyle = "#ffffff";
-    c.fillText(t, X, Y);
-  }
+    c.strokeText(line, X, Y);
+    c.fillStyle = size === 10 ? "#ffe9a8" : "#ffffff";
+    c.fillText(line, X, Y);
+  });
   for (const t of TURFS) {
     const s = w.turf[t.id];
     tag(t.corner[0], t.corner[1] + 1.5, `${t.name}: ${s.who === "sen" ? "senin" : s.who ? rivalDef(s.who).name : "sahipsiz"}${s.who ? ` %${Math.round(s.grip)}` : ""}`, s.who ? colourOf(s.who) : "#cfc4ec", s.who === "keten" ? "#ffffff" : "#1a0f2c", 11);
@@ -247,6 +251,19 @@ export function places(w: World): Place[] {
     s("berber", "Berber Cemil", "kisi"),
     s("kahve", "Kıraathane", "zar"),
     s("gece", "Yıldız Pavyon", "ay"),
+    s("sokhane", "Sokhane", "ay"),
+    s("amhane", "Amhane", "anahtar"),
+    s("cicekci", "Amgülü Çiçekçilik", "cicek"),
+    s("agac", "Amağacı Çay Bahçesi", "cay"),
+    s("amivar", "Amıvar Tekel", "cep"),
+    s("cesme", "Ampınar Çeşmesi", "yagmur"),
+    { id: "amisulu", name: "Amısulu Parkı", icon: "pati", x: 53.5, y: 22.5 },
+    { id: "yokus", name: "Amcıklı Yokuşu", icon: "git", x: 119, y: 18 },
+    { id: "sokkum", name: "Sokkum Sokak", icon: "git", x: 43.5, y: 7.5 },
+    { id: "amvere", name: "Amvere Çıkmazı", icon: "git", x: 49.5, y: 7.5 },
+    s("sikkale", "Sikkale", "bayrak"),
+    s("kangele", "Kangele İskelesi", "olta"),
+    s("motor", "Kangele Motoru", "bin"),
     s("hamam", "Çifte Hamam", "yagmur"),
     s("muhtar", "Muhtarlık", "haber"),
     s("ibadet", "Cami", "yildiz"),

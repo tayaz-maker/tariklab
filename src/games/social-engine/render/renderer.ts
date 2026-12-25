@@ -22,6 +22,7 @@ import { BOARDS, type Board, CH, CW, DOORS, type Front, type House, ROOM, STYLES
 import { BX, BY, WAVE, isSea, paintBlock, quayWall, sea } from "./ground.ts";
 import { bedroll, cot, sizeOf, type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
 import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
+import { DIKILI, YER } from "./yer.ts";
 import { type Fx, createFx } from "./fx.ts";
 import { LAMPS, SEAT, SIZE, beam, looksOf, sight, turnOf } from "./wheels.ts";
 import { meetNow } from "../sim/garage.ts";
@@ -128,9 +129,9 @@ const SHOP_HOURS: Record<string, [number, number]> = {
   kahve: [hm(7, 30), hm(23, 59)], berber: [hm(9), hm(19, 30)], nalbur: [hm(8, 30), hm(19)], karakol: [0, hm(23, 59)], pavyon: [hm(20, 30), hm(23, 59)],
   ruzgar: [hm(10), hm(21)], tepe: [hm(10), hm(20)],
 };
-const BOATS: [number, number, number][] = [[45.95, 20.5, 0], [46.1, 23.2, 1], [20.2, 28.6, 2], [8.4, 28.5, 3], [46.2, 7.2, 4], [60.5, 28.5, 5], [74.2, 28.6, 0], [46.6, 15.4, 2], [96.5, 28.5, 1], [113.4, 28.6, 6]];
+const BOATS: [number, number, number][] = [[45.95, 20.5, 0], [46.1, 23.2, 1], [20.2, 28.6, 2], [8.4, 28.5, 3], [46.2, 7.2, 4], [60.5, 28.5, 5], [74.2, 28.6, 0], [46.6, 15.4, 2], [96.5, 28.5, 1], [109.4, 28.6, 6]];
 const BOLLARDS: [number, number][] = [];
-for (let x = 1.5; x < W; x += 3) if ((x < 22.5 || x > 27.5) && (x < 44.9 || x > 48.6)) BOLLARDS.push([x, 26.7]);
+for (let x = 1.5; x < W; x += 3) if ((x < 22.5 || x > 27.5) && (x < 44.9 || x > 48.6) && (x < 97.6 || x > 100.4) && (x < 112.6 || x > 115.4)) BOLLARDS.push([x, 26.7]);
 type Decor = { k: string; x: number; y: number; a?: number };
 const DECOR: Decor[] = [
   { k: "pot", x: 9.4, y: 9.45, a: 2 }, { k: "pot", x: 13.2, y: 9.45, a: 0 }, { k: "pot", x: 32.4, y: 9.45, a: 2 }, { k: "pot", x: 36.8, y: 9.45, a: 3 }, { k: "pot", x: 41.4, y: 9.45, a: 9 },
@@ -143,6 +144,7 @@ const DECOR: Decor[] = [
   ...TRAM_XS.map((x) => ({ k: "stop", x: x + 1.7, y: 9.84 })),
   // the park: two swings and a sandpit
   { k: "kumluk", x: 64.9, y: 15.7 }, { k: "salincak", x: 67, y: 18.6 },
+  ...DIKILI,
 ];
 const FLAGS: [number, number, number][] = [[10, 12.6, 8], [18, 12.6, 8], [26, 12.6, 8], [34, 12.6, 7.4], [86, 13.4, 9], [95, 13.4, 9]];
 
@@ -585,7 +587,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     const own = homeOfTier(w.player.home.tier),
       better = w.player.house.up;
     const propAt = (p: { k: string; x: number; y: number; a?: number }): [Thing, number, number] | null => {
-      if (p.k === "rug" || (p.k === "statue" && p.a !== 3) || (p.a && (p.k === "bed" || p.k === "sofa" || p.k === "oven" || p.k === "rack"))) return null;
+      if (p.k === "rug" || (p.k === "statue" && p.a !== 3) || (p.a && (p.k === "bed" || p.k === "sofa" || p.k === "oven" || p.k === "rack" || p.k in YER))) return null;
       const free = p.k === "lamp",
         th = p.k === "tree" ? treeFor((p.a ?? 0) + Math.floor(p.x) * 3, season) : p.k === "stall" && !marketOpen(m) ? thing("tarp") : thing(p.k === "chair" ? "stool" : p.k === "bed" && better.yatak && venueAt(p.x, p.y)?.id === own ? "yatak2" : p.k === "sofa" && better.kanepe && venueAt(p.x, p.y)?.id === own ? "kanepe2" : p.k, p.a ?? 0);
       return [th, (free ? X(p.x) : X(Math.floor(p.x))) + th.ox, (free ? Y(p.y) : Y(Math.floor(p.y))) + th.oy];

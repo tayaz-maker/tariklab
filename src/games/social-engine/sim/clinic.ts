@@ -19,6 +19,9 @@ import { bump } from "./stats.ts";
 import { hold } from "./vice.ts";
 import { dress } from "./wear.ts";
 import { able } from "./purse.ts";
+import { hekimGordu } from "./fate.ts";
+import { kayitVar } from "./saat.ts";
+import { bulasSatir, tahlilAct, tahlilErrand, tahlilGrup, yillikTahlil } from "./bulas.ts";
 
 const clamp = (v: number, lo = 0, hi = 100): number => Math.max(lo, Math.min(hi, v));
 const r4 = (v: number): number => Math.round(v * 10000) / 10000;
@@ -279,6 +282,10 @@ export function errandThere(w: World, m: number): string {
     all = w.player.money + w.player.fin.bank;
   if (!c || !clinicOpen(m)) return "";
   const k = visitDue(w, m);
+  // what the wrist has asked for, if one has said that one would go (sim/saat.ts)
+  if (!k && kayitVar(w) && dayOf(m) - (c.f.muayene ?? -99) >= 7) return "muayene";
+  const zarf = k ? "" : tahlilErrand(w);
+  if (zarf) return zarf;
   return k ? `kontrol:${k}` : c.teeth < 45 && all > TOOTH_FEE * 4 && dayOf(m) - (c.f.koltuk ?? -99) >= 20 ? "dis" : "";
 }
 /** The page on one's own body: what is known, in words. */
@@ -287,6 +294,7 @@ export function bodyLines(w: World): [string, string][] {
   if (!c) return [];
   return [
     ...c.ills.filter((q) => q.known).map((q): [string, string] => [ILLS[q.k as Ill].name, `${illWord(q)}${q.pill ? "" : ", ilaçsız"} · kontrol ${dateText(q.seen + EVERY * DAY, false)}`]),
+    ...bulasSatir(w),
     ["Dişler", mouth(c.teeth)],
     ...(c.talk ? ([["Nilgün Hanım", `${c.talk.n + 1}. perşembe · ${dateText(c.talk.next, false)} 18:30`]] as [string, string][]) : []),
     ...(pills(c) ? ([["İlaç", `ayda ${tl(pills(c))}`]] as [string, string][]) : []),
@@ -313,6 +321,7 @@ export function clinicView(w: World): Sheet {
           ...known.filter((q) => !q.pill).map((q) => ({ id: `ilac:${q.k}`, label: `İlaca yeniden başla · ayda ${tl(ILLS[q.k as Ill].pill)}`, ...(able(p, "ilaç") < ILLS[q.k as Ill].pill ? { off: "Yetmiyor." } : {}) })),
         ],
       },
+      tahlilGrup(w),
       {
         title: "İkinci kat · Dişçi Orhan", note: "Kapıda \"Acımayacak\" yazıyor. Altına biri \"kime\" yazmış.",
         actions: [c.teeth < 74
@@ -346,19 +355,25 @@ export function clinicAct(w: World, id: string): string {
   const pick = (l: string[]): string => l[Math.floor(hash(w.seed, day, 4401) * l.length)],
     [verb, k] = id.split(":"),
     q = illOf(c, k);
+  if (["tahlil", "sonuc", "sag", "soyle", "sus"].includes(verb)) return tahlilAct(w, id);
   if (verb === "muayene" || verb === "yillik") {
     c.f.muayene = day;
     if (verb === "yillik") {
       c.check = m;
       bump(p, "saglik", 2);
     }
+    // once a year everything is looked at, that as well
+    const zarf = verb === "yillik" ? yillikTahlil(w) : "";
+    if (zarf) return sit(w, 120, zarf);
+    const early = hekimGordu(w, verb);
+    if (early) return sit(w, verb === "yillik" ? 120 : 40, early);
     const found = c.ills.find((x) => !x.known && x.st >= (verb === "yillik" ? 0.05 : 0.3));
     if (found) {
       const told = named(w, found, m);
       return sit(w, verb === "yillik" ? 120 : 40, `${ILLS[found.k as Ill].told} ${told}`);
     }
     if (verb === "yillik") return sit(w, 120, `${pick(CHECKUP)}${c.teeth < 58 ? " \"Bir de ikinci kata uğrayın,\" dedi." : ""}`);
-    return sit(w, 40, p.body.ill ? "\"Üşütmüşsünüz,\" dedi, eczaneyi gösterdi. Tedavisi orada." : "\"Turp gibisiniz,\" dedi doktor. Turpun neresinin iyi olduğunu düşünerek çıktın.");
+    return sit(w, 40, p.body.ill ? (p.bulas?.length ? "\"Buna gözle bakılmaz,\" dedi Dr. Sibel, küçük bir kap uzattı. \"Bir tahlil verin; iki güne konuşuruz.\"" : "\"Üşütmüşsünüz,\" dedi, eczaneyi gösterdi. Tedavisi orada.") : "\"Turp gibisiniz,\" dedi doktor. Turpun neresinin iyi olduğunu düşünerek çıktın.");
   }
   if (verb === "kontrol" && q) {
     q.seen = m;

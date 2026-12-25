@@ -363,11 +363,14 @@ test("an errand is offered by a tradesman, carried across the square and paid on
   const standing = w.player.stats.itibar;
 
   // a second parcel that is never delivered is taken back, at a small cost in goodwill
-  assert.ok(walkTo(w, 4.5, 15.5, 6000));
   const riza = w.npcs.find((n) => n.id === "riza")!;
-  assert.ok(talkStart(w, "riza"));
-  talkChoose(w, "job");
-  talkChoose(w, "bye");
+  for (let i = 0; i < 4 && !w.player.errand; i++) {
+    if (i) stepMany(w, 10 * TPM); // at a minute when everybody is on their feet there is nobody to send it to
+    assert.ok(walkTo(w, 4.5, 15.5, 6000));
+    assert.ok(talkStart(w, "riza"));
+    talkChoose(w, "job");
+    talkChoose(w, "bye");
+  }
   assert.ok(w.player.errand, "a second errand");
   const rel = riza.rel.player ?? 0;
   stepMany(w, 125 * TPM);
@@ -947,26 +950,28 @@ test("the back door, the nights, the gun licence and every counter's view", () =
     ill = 0;
   for (let i = 0; i < 400; i++) {
     setClock(w, 2, hm(23));
-    Object.assign(p, { money: 1000, held: null, sleepUntil: 0, inv: {} });
+    Object.assign(p, { money: 1000, held: null, sleepUntil: 0, inv: {}, bulas: [] });
     p.body.ill = false;
     const out = nightAct(w, "gece", "gece:pavyon", 0);
     if (out.includes("cüzdanın")) robbed++;
     if (p.held === "nezaret") raided++;
-    if (p.body.ill) ill++;
+    // what is caught has a name of its own and is not felt the same night (tests/bulas.test.ts)
+    ill += p.bulas!.length;
+    assert.equal(p.body.ill, false);
   }
   assert.ok(robbed > 15 && robbed < 90, `robbed ${robbed} times in 400`);
   assert.ok(raided > 5 && raided < 60, `raided ${raided}`);
   assert.ok(ill > 2 && ill < 45, `caught something ${ill}`);
-  // protection works
-  ill = 0;
-  for (let i = 0; i < 300; i++) {
-    Object.assign(p, { money: 1000, held: null, sleepUntil: 0, inv: { kondom: 3 } });
-    p.body.ill = false;
+  // protection works: it takes most of the chance away, and one of them is used up every time
+  let kept = 0;
+  for (let i = 0; i < 400; i++) {
+    Object.assign(p, { money: 1000, held: null, sleepUntil: 0, inv: { kondom: 3 }, bulas: [] });
     nightAct(w, "gece", "gece:pavyon", 0);
-    if (p.body.ill) ill++;
+    kept += p.bulas!.length;
+    if (p.held !== "nezaret") assert.equal(p.inv.kondom, 2);
   }
-  assert.equal(ill, 0);
-  Object.assign(p, { held: null, sleepUntil: 0, inv: {}, money: 9000 });
+  assert.ok(kept < ill / 2, `${kept} with, ${ill} without, in 400 nights each`);
+  Object.assign(p, { held: null, sleepUntil: 0, inv: {}, money: 9000, bulas: [] });
 
   // the pharmacy
   p.body.ill = true;

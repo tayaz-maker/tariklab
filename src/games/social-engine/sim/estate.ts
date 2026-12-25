@@ -542,7 +542,7 @@ export function estateMinute(w: World, m: number): void {
   if (tod === hm(9, 20)) {
     for (const q of p.props) daily(w, q, m, day);
     // the rented flat: the landlady's pipes, the landlady's man, in the landlady's time
-    if (!p.home.prop && p.held !== "asker" && p.held !== "memleket") {
+    if (!p.home.prop && p.held !== "asker" && p.held !== "memleket" && p.held !== "uzak") {
       const list = (p.house.faults ??= []);
       if (day > 20 && list.length < 2 && rnd2(w) < 0.011) breaks(w, "ev", null);
     }

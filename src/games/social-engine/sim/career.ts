@@ -40,6 +40,7 @@ import { calmDay, dayAct, dayView, ownDay } from "./days.ts";
 import { isHoliday } from "../core/season.ts";
 import { caperAct, caperView } from "./caper.ts";
 import { wardAct, wardView } from "./jail.ts";
+import { canAct, canView } from "./fate.ts";
 
 export const emptyCareer = (): Career => ({ job: null, at: null, next: 0, seek: null, exp: {}, days: 0, first: 0, past: [], dole: null, pension: 0, f: {} });
 
@@ -355,7 +356,7 @@ function choose(w: World): Moment {
     fresh = list.filter((q) => day - (c.f[`an:${c.job!.post}:${q.id}`] ?? -99) > 45);
   return pick2(w, fresh.length ? fresh : list);
 }
-export type WayOut = { id: string; label: string; check?: [Attr, number]; chance?: number; /** It takes one away for days, brings somebody to stay, or costs more than small change: nobody but the player says yes to that. */ far?: boolean };
+export type WayOut = { id: string; label: string; check?: [Attr, number]; chance?: number; /** How likely one lives through it by this way (sim/fate.ts). */ sans?: number; /** It takes one away for days, brings somebody to stay, or costs more than small change: nobody but the player says yes to that. */ far?: boolean };
 export type View = { k: string; title: string; who: Face; text: string; ways: WayOut[]; /** How far things have gone: what, how much of it, and in which colour. */ bars?: [string, number, string?][] };
 /** What has come up, laid out for whoever has to answer it. */
 export function momentView(w: World): View | null {
@@ -365,6 +366,7 @@ export function momentView(w: World): View | null {
   if (!at) return null;
   if (at.k === "isbasi") return caperView(w);
   if (at.k === "icerde") return wardView(w);
+  if (at.k === "can") return canView(w);
   if (at.k === "sinav") return examView(w);
   if (at.k === "asker") return serviceView(w);
   if (at.k === "dukkan") return shopView(w);
@@ -415,7 +417,7 @@ export const ownToAnswer = (at: NonNullable<Career["at"]>): boolean => {
   const l = (at.what ?? "").split(":");
   if (at.k === "para") return at.id === "ihtiyac";
   if (at.k === "takvim") return ownDay(at.id);
-  if (at.k === "isbasi") return true;
+  if (at.k === "isbasi" || at.k === "can") return true;
   return at.k === "aile" && (at.id === "dugun" || at.id === "sir" || ((at.id === "cocuk" || at.id === "beden" || at.id === "mahalle" || at.id === "son" || at.id === "yas") && (OWN.has(l[0]) || (at.id === "cocuk" && OWN.has(l[1])))));
 };
 export function quietWay(w: World): string {
@@ -469,6 +471,7 @@ export function momentAct(w: World, id: string): string {
   if (o.check) train(w, o.check[0], ok ? 6 : 3);
   const cast = o.check ? `🎲 ${ATTR_LABELS[o.check[0]][0]}: ${ok ? "tuttu" : "tutmadı"}. ` : "";
   if (at.k === "icerde") return cast + wardAct(w, id, ok);
+  if (at.k === "can") return canAct(w, id);
   if (at.k === "sinav") return cast + examAct(w, id, ok);
   if (at.k === "asker") return cast + serviceAct(w, id, ok);
   if (at.k === "dukkan") return cast + shopAct(w, id, ok);

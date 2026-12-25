@@ -60,6 +60,9 @@ export const BUILDINGS: Building[] = [
   { id: "selvi", name: "Selvi Apartmanı", x0: 106, y0: 3, x1: 111, y1: 9, floors: 4, venue: true, res: [109, 9], door: { out: [107, 9], in: [107, 8] } },
   { id: "cinar", name: "Çınar Apartmanı", x0: 111, y0: 3, x1: 116, y1: 9, floors: 4, venue: true, res: [113, 9], door: { out: [114, 9], in: [114, 8] } },
   { id: "han", name: "Yokuş Han", x0: 116, y0: 3, x1: 120, y1: 9, floors: 5 },
+  // where two short lanes end, on either side of the canal
+  { id: "sokhane", name: "Sokhane", x0: 42, y0: 0, x1: 45, y1: 3, floors: 1 },
+  { id: "amhane", name: "Amhane", x0: 48, y0: 0, x1: 51, y1: 3, floors: 1 },
 ];
 
 export const VENUES = BUILDINGS.filter((b) => b.venue);
@@ -144,6 +147,9 @@ rect(48, 24, W, 27, T.QUAY); // the quay carries on east
 rect(51, 9, W, 13, T.COBBLE); // Değirmen Caddesi
 rect(51, 13, W, 24, T.PLAZA); // Karakol Meydanı and the mosque court
 rect(60, 13, 71, 24, T.GRASS); // Değirmen Parkı
+rect(51, 20, 55, 24, T.GRASS); // Amısulu Parkı, by the canal
+rect(98, 27, 100, 33, T.PIER); // Kangele İskelesi
+rect(113, 27, 115, 33, T.BRIDGE); // the stones that lead out to Sikkale
 rect(66, 3, 68, 9, T.ALLEY); // Tulumba Sokak
 // ---- Selvili ----------------------------------------------------------------------------
 rect(83, 3, 85, 9, T.ALLEY); // Selvi Yokuşu climbs away north between the mosque quarter and the bakery
@@ -165,7 +171,7 @@ const BLOCK: Record<string, number> = {
   stall: 1, goal: 1, fence: 1, oven: 1,
   tree: 1, statue: 1, cart: 1, crate: 1, books: 1, table: 1, ttable: 1, counter: 1, shelf: 1, fridge: 1,
   bed: 1, sofa: 1, wardrobe: 1, stove: 1, booth: 1, barrier: 1, cathouse: 1, trays: 1, samovar: 1, planter: 1,
-  bikes: 1, kitchen: 1, atm: 1, pump: 1, rack: 1, chair: 2, stool: 2, bench: 2,
+  bikes: 1, kitchen: 1, atm: 1, pump: 1, rack: 1, chair: 2, stool: 2, bench: 2, cicekci: 1, bufe: 1, cesme: 1, havuz: 1,
 };
 function prop(k: string, x: number, y: number, a = 0): void {
   PROPS.push({ k, x, y, a });
@@ -336,7 +342,6 @@ spot("c.sahaf2", "browse", 20.5, 10.5, 0, -1);
 prop("barrier", 14, 3);
 prop("barrier", 15, 3, 1);
 [24, 25, 26].forEach((y, i) => prop("barrier", 0, y, i % 2)); // the quay is being relaid further west
-[42, 43, 44].forEach((x, i) => prop("barrier", x, 3, i % 2));
 prop("cathouse", 16, 13);
 spot("feed", "feed", 17.5, 14.5, -1, 0);
 prop("bikes", 33, 13);
@@ -462,6 +467,20 @@ spot("meet7", "meet", 104.5, 18.5, -1, 0);
 spot("w.saha", "work", 105.5, 16.5, 1, 0);
 spot("meet8", "meet", 86.5, 13.5, 1, 1);
 
+// ---- places with a name of their own: a florist and a spring on the square, a pond, a tea garden under a plane tree with the sea before it, a kiosk
+// at the foot of the slope. The lanes, the tower and the second pier are ground, or stand in the water.
+for (const [k, x, y] of [["cicekci", 40, 14], ["cesme", 10, 23], ["havuz", 52, 21], ["bufe", 117, 22]] as [string, number, number][]) {
+  prop(k, x, y, 0);
+  prop(k, x + 1, y, 1);
+}
+prop("tree", 51, 23, 31);
+bench("ba1", 53, 23, "y");
+prop("tree", 110, 22, 33);
+tableSet("ta1", "aga", "ttable", 108, 22, "x"); // a kind of their own: whoever says "at the tea house" means the other one
+tableSet("ta2", "aga", "ttable", 113, 22, "x");
+spot("fish16", "fish", 98.7, 32.5, 0, 1);
+spot("fish17", "fish", 99.4, 32.5, 0, 1);
+
 /** Where the tram stops along the street (sim/tram.ts names them). */
 export const TRAM_XS = [10.5, 24.5, 39.5, 60.5, 72.5, 94.5, 110.5];
 /** Counters the player deals with instead of a person: where to stand to use each. */
@@ -485,11 +504,21 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "kaporta", label: "Kaportacıya gir", x: 67.5, y: 5.5 },
   { id: "garaj", label: "Garaj kapısını aç", x: 84.5, y: 5.5 },
   { id: "bulusma", label: "Buluşmaya karış", x: 111.5, y: 24.4 },
+  { id: "deniz", label: "Merdivenden denize in", x: 75.5, y: 26.55 },
   { id: "sandik", label: "Yeşil kapıyı aç", x: 43.5, y: 24.6 },
   { id: "giyim", label: "Değirmen Giyim'e gir", x: 74.5, y: 9.6 },
   { id: "mobilya", label: "Tepe Mobilya'ya gir", x: 81.5, y: 9.6 },
   { id: "terzi", label: "Terzi Arif'in dükkânına gir", x: 38.6, y: 9.6 },
   { id: "berber", label: "Berber koltuğuna otur", x: 64.6, y: 9.6 },
+  { id: "sokhane", label: "Sokhane'ye gir", x: 43.5, y: 3.5 },
+  { id: "amhane", label: "Amhane'ye git", x: 49.5, y: 3.5 },
+  { id: "cicekci", label: "Amgülü'nden çiçek al", x: 41, y: 15.5 },
+  { id: "cesme", label: "Ampınar'dan iç", x: 11, y: 24.4 },
+  { id: "agac", label: "Amağacı'nda otur", x: 110.5, y: 23.5 },
+  { id: "amivar", label: "Amıvar Tekel'e yanaş", x: 118, y: 23.5 },
+  { id: "sikkale", label: "Sikkale'ye çık", x: 114.4, y: 32.3 },
+  { id: "kangele", label: "Kangele'de soluklan", x: 99, y: 31.4 },
+  { id: "motor", label: "Kangele Motoru'na bin", x: 22.4, y: 26.3 },
   // the tram stops, on the north pavement of the street (sim/tram.ts keeps the same list)
   ...TRAM_XS.map((x) => ({ id: "tramvay", label: "Tramvaya bin", x, y: 9.5 })),
 ];
@@ -577,10 +606,14 @@ export function areaName(x: number, y: number): string {
   const v = venueAt(x, y);
   if (v) return v.name;
   const t = tileAt(Math.floor(x), Math.floor(y));
-  if (t === T.PIER) return "Daramcık İskelesi";
+  if (t === T.PIER) return x > 48 ? "Kangele İskelesi" : "Daramcık İskelesi";
   if (t === T.ALLEY && x < 48) return "Keten Sokak";
-  if (t === T.BRIDGE) return y < 20 ? "Çarşı Köprüsü" : "Rıhtım Köprüsü";
+  if (t === T.BRIDGE) return x > 48 ? "Sikkale" : y < 20 ? "Çarşı Köprüsü" : "Rıhtım Köprüsü";
+  // the short lanes either side of the canal, north of the street
+  if (t === T.QUAY && y < 9) return x < 48 ? "Sokkum Sokak" : "Amvere Çıkmazı";
   if (x >= 83) {
+    if (x >= 118 && y >= 13 && y < 24) return "Amcıklı Yokuşu";
+    if (x >= 106 && x < 116 && y >= 22 && y < 24) return "Amağacı Çay Bahçesi";
     if (t === T.ALLEY) return "Selvi Yokuşu";
     if (t === T.GRASS) return "Selvili Halı Saha";
     if (t === T.COBBLE) return "Pazar Caddesi";
@@ -588,7 +621,7 @@ export function areaName(x: number, y: number): string {
     return x >= 86 && x < 104 && y >= 13 && y < 22 ? "Selvili Pazaryeri" : "Selvili Meydanı";
   }
   if (x >= 48) {
-    if (t === T.GRASS) return "Değirmen Parkı";
+    if (t === T.GRASS) return x < 60 ? "Amısulu Parkı" : "Değirmen Parkı";
     if (t === T.ALLEY) return "Tulumba Sokak";
     if (t === T.COBBLE) return "Değirmen Caddesi";
     if (t === T.QUAY) return y >= 24 ? "Değirmenaltı Rıhtımı" : "Kanal Boyu";
