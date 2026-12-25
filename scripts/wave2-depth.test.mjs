@@ -74,6 +74,8 @@ function makeTownEventReachable(event) {
     if (npc) npc.memory = [{ month: s.month, text: ["gate", "gate"] }];
   }
   if (event.requireFlag) s.flags.townArcs[event.requireFlag] = event.requireValue ?? true;
+  // A second way of a literary neighbour's matter comes once the first has been answered (sim.js, `after`).
+  if (event.after) s.events.push({ id: event.after, status: "resolved", choice: "decline", opened: s.month, expires: s.month + 3 });
   return s;
 }
 
@@ -81,6 +83,14 @@ test("every Son Kasaba event gate is reachable and v1 migration is strict and id
   assert.equal(new Set(TOWN_EVENTS.map((e) => e.id)).size, TOWN_EVENTS.length);
   for (const event of TOWN_EVENTS)
     assert.equal(eventEligible(makeTownEventReachable(event), event), true, event.id);
+  // ...and not a moment earlier: while the first way is still open, the second does not come.
+  for (const event of TOWN_EVENTS.filter((e) => e.after)) {
+    const early = makeTownEventReachable(event);
+    early.events.find((e) => e.id === event.after).status = "open";
+    assert.equal(eventEligible(early, event), false, event.id);
+    early.events = early.events.filter((e) => e.id !== event.after);
+    assert.equal(eventEligible(early, event), false, event.id);
+  }
   const legacy = createTown();
   legacy.meta.version = 1;
   delete legacy.progression;

@@ -699,13 +699,6 @@ export function refreshTown(s) {
   // year only every second month.
   const literary = (id) => LIT_IDS.has(id),
     openNow = s.events.filter((e) => e.status === "open");
-  if ((s.month % 2 === 0 || s.month > 12) && !s.events.some((e) => literary(e.id) && (e.status === "open" || e.opened === s.month))) {
-    const next = EVENTS.find((e) => e.lit && eventEligible(s, e));
-    if (next) {
-      s.events.push({ id: next.id, status: "open", opened: s.month, expires: s.month + next.expires });
-      s.seenEvents.push(next.id);
-    }
-  }
   const free = Math.max(0, 2 - openNow.filter((e) => !literary(e.id)).length);
   // Keep the established core cadence, but reserve a periodic deterministic
   // slot for eligible Wave 2 stories so authored array order cannot starve them.
@@ -718,6 +711,17 @@ export function refreshTown(s) {
     s.events.push({ id: e.id, status: "open", opened: s.month, expires: s.month + e.expires });
     s.seenEvents.push(e.id);
   }
+  // The neighbour stands behind the usual requests, never in front of them.
+  if ((s.month % 2 === 0 || s.month > 12) && !s.events.some((e) => literary(e.id) && (e.status === "open" || e.opened === s.month))) {
+    const next = EVENTS.find((e) => e.lit && eventEligible(s, e));
+    if (next) {
+      s.events.push({ id: next.id, status: "open", opened: s.month, expires: s.month + next.expires });
+      s.seenEvents.push(next.id);
+    }
+  }
+  // ...also when it has waited longer than they have: whoever answers in order answers them first.
+  const waiting = (e) => e.status === "open" && literary(e.id);
+  if (s.events.some(waiting)) s.events = [...s.events.filter((e) => !waiting(e)), ...s.events.filter(waiting)];
   for (const offer of s.investors) {
     const d = INVESTORS.find((i) => i.id === offer.id);
     if (

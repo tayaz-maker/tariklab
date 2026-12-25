@@ -3357,3 +3357,11 @@ and saves are untouched. What was found and repaired:
 - **Unchanged:** rules, numbers, the other 391 cards, saves.
 - **Proof:** `node scripts/fetret-kart-denetle.mjs` (clean, 395 cards, all with a picture), `scripts/fetret-kart-ceviri.test.mjs`, the card, event, text and game tests of FETRET.
 - Native follow-up: no.
+
+## 2026-12-25 — Son Köy Manager: the neighbour waits behind the village; Racon's archive record
+
+- **Why:** the first run of the checks on #554 found three things. A neighbour's request stood in front of the usual ones, so a headman who answers in order spent his room on it first; in the policy matrix the careful headman then ended deeper in debt than the one who accepts every investor (175021 against 168706). The test that proves every request can come did not know the new `after` rule. And the record that follows Racon's files since the İhtilal archive had not been told of the six neighbours.
+- **What:** `sim.js` adds the neighbour's request after the month's usual ones and keeps a waiting one at the end of the open requests. Costs, effects, texts and the rhythm (arrivals in months 2 to 12, matters in 13 to 18) are unchanged. `docs/racon/IHTILAL_ARCHIVE_CONTINUITY_2026-10-20.json` carries the current hashes of `content.js` and `index.html` with a dated note.
+- **Tests:** no check was loosened. `scripts/wave2-depth.test.mjs` passes unchanged in its policy matrix (now 164482 against 169455); its reachability helper puts the first way among the answered requests for a request with `after`, and the test now also proves the other side: with the first way open or never seen, the second does not come.
+- **Proof:** `scripts/wave2-depth.test.mjs` 5/5, `scripts/ihtilal-archive.test.mjs` 3/3, the eleven Son Köy test files, pinned files renewed.
+- Native follow-up: no.
