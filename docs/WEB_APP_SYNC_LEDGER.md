@@ -3419,3 +3419,10 @@ and saves are untouched. What was found and repaired:
 - **What:** those two scenes keep the dice on the good side (`luck`). Every assertion stands as it was; the game is unchanged.
 - **Proof:** eight whole runs in a row, `CETE_TELEFON_PASS`.
 - Native follow-up: no.
+
+## 2026-12-26 — Repository: the raw FETRET pictures can be put away with the owner's button
+
+- **Why:** a full copy of the repository weighs 1.59 GB, and 1.17 GB of that is not code: twelve `assets/fetret-gorseller*` branches with the raw pictures. The whole history of `main` is 383 MB, the files of today 68 MB.
+- **What:** "Eski dalları sil" has a second box, off by default. Ticked, it also lets those twelve go; each passes the same questions as any other branch (exact head of its own closed pull request). `assets/kapak-gravurleri` has no pull request and stays, like every `archive/*`.
+- **Nothing is lost:** GitHub keeps the head of #367, #379, #389, #392, #400 to #406 and #410; "Restore branch" on the page of the pull request brings a branch back. The numbers in `docs/fetret/LICENSES.md` stay right. No history is rewritten.
+- **Tests:** `scripts/old-branches.test.mjs`. Native follow-up: no.
