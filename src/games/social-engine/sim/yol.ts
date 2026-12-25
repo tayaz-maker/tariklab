@@ -11,7 +11,7 @@ import { isWinter } from "../core/season.ts";
 import { dative } from "../core/suffix.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Sahne } from "../world/oyun.ts";
-import { ACENTE, ANAHTAR, DONUS, KART_SAHNE, PASAPORT, VIZE, YERLER, YOLDA, type Yer } from "../world/yol.ts";
+import { ACENTE, ANAHTAR, DONUS, KART_SAHNE, PASAPORT, SAATI, VIZE, YERLER, YOLDA, type Yer } from "../world/yol.ts";
 import { duy } from "./duygu.ts";
 import { fromPurse } from "./estate.ts";
 import { clash, goneUntil } from "./family.ts";
@@ -300,6 +300,12 @@ const uygun = (w: World, s: Sahne, m: number): boolean => {
     biri = a.kim.some((k) => !k.startsWith("cocuk:"));
   return !s.need || (s.need === "biri" ? biri : s.need === "tek" ? !a.kim.length : s.need === "cocuk" ? a.kim.some((k) => k.startsWith("cocuk:")) : s.need === "sinir" ? y.tur === "yurtdisi" : s.need === "kis" ? isWinter(m) : s.need === "yaz" ? !isWinter(m) : s.need === a.ne);
 };
+/** When the words of a moment are true: at their own hour if they name one, else the next time it is day. */
+const saatinde = (id: string, m: number): number => {
+  const t = todOf(m),
+    at = SAATI[id];
+  return at === undefined ? (t < hm(9) ? m + hm(9) - t : t >= hm(22) ? m + DAY + hm(9) - t : m) : m + ((at - t + DAY) % DAY);
+};
 /** Fed, rested and somewhere else; and now and then something comes up. */
 export function yolMinute(w: World, m: number, ask: Ask): void {
   const p = w.player,
@@ -329,11 +335,24 @@ export function yolMinute(w: World, m: number, ask: Ask): void {
   p.energy = Math.min(100, p.energy + 0.1);
   p.cold = 0;
   if (m % 60 === 0) bump(p, "moral", 0.35);
-  if (p.career.at || m < a.next || a.adim >= kacAn(yerOf(a.yer)!) || todOf(m) < hm(9) || todOf(m) >= hm(22, 30)) return;
   const y = yerOf(a.yer)!,
-    n = kacAn(y),
-    own = y.sahne.filter((q) => !a.had.includes(q.id) && uygun(w, q, m)),
-    rest = YOLDA.filter((q) => !a.had.includes(q.id) && uygun(w, q, m) && (v.f[`y:${q.id}`] ?? -999) < dayOf(m) - 60),
+    n = kacAn(y);
+  if (p.career.at || a.adim >= n) return;
+  if (a.sira) {
+    if (m < a.sira[1]) return;
+    const id = a.sira[0];
+    delete a.sira;
+    a.adim++;
+    // spread over the days there are
+    const left = Math.max(1, n - a.adim),
+      span = (a.until - hm(6) - m) / left;
+    a.next = m + Math.max(150, Math.round(span * (0.75 + rnd2(w) * 0.3)));
+    return ask(id, "yol", true);
+  }
+  if (m < a.next) return;
+  const gelir = (q: Sahne): boolean => !a.had.includes(q.id) && uygun(w, q, m) && saatinde(q.id, m) < a.until - 90,
+    own = y.sahne.filter(gelir),
+    rest = YOLDA.filter((q) => gelir(q) && (v.f[`y:${q.id}`] ?? -999) < dayOf(m) - 60),
     // on the way there it is the way; after that the place itself comes first, and a card before one goes home
     way = rest.filter((q) => ["otobus", "ucak", "araba", "sinir"].includes(q.need ?? "")),
     soul = rest.filter((q) => ["biri", "tek", "cocuk"].includes(q.need ?? "")),
@@ -348,12 +367,7 @@ export function yolMinute(w: World, m: number, ask: Ask): void {
     if (rest.includes(q)) v.f[`y:${q.id}`] = dayOf(m);
     id = `yol:${q.id}`;
   }
-  a.adim++;
-  // spread over the days there are, by daylight
-  const left = Math.max(1, n - a.adim),
-    span = (a.until - hm(6) - m) / left;
-  a.next = m + Math.max(150, span * (0.75 + rnd2(w) * 0.3));
-  ask(id, "yol", true);
+  a.sira = [id, saatinde(id.slice(4), m)];
 }
 const sahneOf = (w: World, id: string): Sahne | undefined => {
   const y = yerOf(w.player.yol?.at?.yer ?? "");

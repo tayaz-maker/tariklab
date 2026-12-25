@@ -731,7 +731,7 @@ export type Sok = {
 /** A journey: where to, with whom, by what, until when, which moment of it is next; the booklet, the stamp in it, whatever has been applied for; where
  *  one has been, and what is on the way by post. */
 export type Yol = {
-  at: { yer: string; kim: string[]; ne: "otobus" | "araba" | "ucak"; m: number; until: number; adim: number; had: string[]; next: number; hal: number; kart: string[]; anahtar: string } | null;
+  at: { yer: string; kim: string[]; ne: "otobus" | "araba" | "ucak"; m: number; until: number; adim: number; had: string[]; next: number; /** What comes next, and when its hour is. */ sira?: [string, number]; hal: number; kart: string[]; anahtar: string } | null;
   soz: { yer: string; kim: string[]; ne: "otobus" | "araba" | "ucak"; m: number; tl: number } | null;
   pas: number;
   vize: number;

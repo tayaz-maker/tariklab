@@ -293,12 +293,9 @@ export async function yolChecks(browser, base, out) {
       if (!a || w.player.career.at) return;
       const m = window.__se.minute(),
         home = w.player.sleepUntil;
-      let next = a.adim < 3 ? Math.max(a.next, m) : home;
-      // nobody is asked anything between half past ten and nine
-      const h = next % 1440;
-      if (next < home && (h < 540 || h >= 1350)) next += (h >= 1350 ? 1440 : 0) + 541 - h;
-      next = Math.min(next, home);
-      if (next > m + 3) w.tick = (next - 2 - 300) * 20;
+      // to the next moment's own hour, or home
+      const next = a.adim < 3 ? (a.sira?.[1] ?? a.next) : home;
+      if (next > m + 8) w.tick = (Math.min(next, home) - 6 - 300) * 20;
     });
     await page.waitForTimeout(160);
   }

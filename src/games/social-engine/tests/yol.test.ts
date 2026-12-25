@@ -17,7 +17,7 @@ import { ATTRS } from "../sim/rpg.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { NUFUSTA, YOL_LABEL, acentePress, cikisHarci, donus, emptyYol, gelirMi, hesap, kalkis, neredesin, pasaportYeri, vizeAvro, vizeSans, yerOf, yerWhy, yolCall, yolLines, yolMinute, yolNow, yolOf, yolOver } from "../sim/yol.ts";
 import type { Way } from "../world/nizam.ts";
-import { ANAHTAR, DONUS, KART_SAHNE, YERLER, YOLDA } from "../world/yol.ts";
+import { ANAHTAR, DONUS, KART_SAHNE, SAATI, YERLER, YOLDA } from "../world/yol.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod;
 function life(seed = 5, m = at(50, hm(11))): World {
@@ -80,7 +80,9 @@ function away(w: World, key = 0): { ids: string[]; back: number } {
     yolMinute(w, m, ask);
     if (p.career.at) {
       ids.push(p.career.at.id);
-      assert.ok(todOf(m) >= hm(9) && todOf(m) < hm(22, 30), String(todOf(m)));
+      // by day, or at the very hour its own words name
+      const at = SAATI[ids.at(-1)!.slice(4)];
+      assert.ok(at === undefined ? todOf(m) >= hm(9) && todOf(m) < hm(22, 30) : todOf(m) === at, `${ids.at(-1)}: ${todOf(m)}`);
       const q = momentView(w)!;
       assert.ok(q.text.length > 20 && !/[{}]|undefined/.test(q.text + q.ways.map((z) => z.label).join()), q.text);
       const said = momentAct(w, q.ways[0].id);
@@ -105,6 +107,12 @@ test("fourteen places: each with a paper that is asked for, a month in which it 
   }
   // what is known: Georgia by identity card, Bosnia with a passport and without a visa, Greece and Italy with one
   assert.deepEqual(["batum", "saraybosna", "selanik", "roma"].map((id) => yerOf(id)!.belge), ["kimlik", "pasaport", "vize", "vize"]);
+});
+
+test("whatever names an hour in its words comes at that hour", () => {
+  const all = [...YERLER.flatMap((y) => y.sahne), ...YOLDA];
+  for (const id of Object.keys(SAATI)) assert.ok(all.some((q) => q.id === id), id);
+  for (const q of all) if (/sabah (beş|altı)|akşam (bütün|yemeği|şovu)|gün batımı|kahvaltı(da| )|gece ova|öğleden sonra üç|"?yedide/i.test(q.t.replace("Pansiyonun avlusunda kahvaltı.", "kahvaltıda"))) assert.ok(q.id in SAATI, `${q.id}: ${q.t}`);
 });
 
 test("every moment of a journey can be answered by anybody, and says how it goes wrong", () => {

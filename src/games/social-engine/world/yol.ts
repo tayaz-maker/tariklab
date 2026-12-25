@@ -225,10 +225,10 @@ export const YERLER: Yer[] = [
 
 /** What comes up wherever one is, or on the way there. Needs: `biri` somebody along, `tek` nobody, `kis`, `yaz`, `otobus`, `ucak`, `araba`, `sinir`. */
 export const YOLDA: Sahne[] = [
-  S("kaptan", "otobus", "Gece otobüsü. Muavin kolonya döküyor, sonra kek, sonra yine kolonya. Yanındaki koltukta bir amca, omzunda senin omzun; uyuyor.",
+  S("kaptan", "otobus", "Uzun yol. Muavin kolonya döküyor, sonra kek, sonra yine kolonya. Yanındaki koltukta bir amca, omzunda senin omzun; uyuyor.",
     ["Kıpırdama", ["irade", 3], "Dört saat. Amca Bolu'da uyandı, omzuna baktı, senin omzuna baktı: \"Rahatmış.\" Çantasından bir elma çıkardı, ikiye böldü.", "m5 y3 h-10", "Omzun uyuştu, çektin, amca cama gitti. \"Cam da iyi,\" dedi. Değildi.", "m2"],
     ["Şoförle öne otur", null, "Şoför on sekiz yıldır bu yolda. \"Her virajın adı var,\" dedi, sırayla söyledi. Birinin adı Nurcan'dı. Sormadın.", "m7"]),
-  S("mola", "otobus", "Mola yeri, gece üç. Kırk otobüs, kırkı da beyaz. Çorbanı bitirdin, çıktın; hangisi?",
+  S("mola", "otobus", "Mola yeri, öğleden sonra üç. Kırk otobüs, kırkı da beyaz. Çorbanı bitirdin, çıktın; hangisi?",
     ["Muavinin sesini takip et", null, "\"DARAMCIK'TAN BİNEN!\" Ses üçüncü sıradan geliyor. Bütün otobüs seni alkışladı; senin yerine binen teyze de.", "m6"],
     ["Plakayı hatırla", ["zihin", 4], "Son iki hane doğum yılın. Yerine oturdun; koltuğun ısınmış, yerine bir çocuk oturmuş. Kucağına aldın bir saat.", "m6 y1", "Yanlış otobüse bindin. Yozgat iyi bir şehirmiş; bir saat sonra kendi otobüsün benzinlikte seni bekledi. Kaptan bir şey demedi; bir saat.", "m3 e-6"]),
   S("cam", "ucak", "Uçakta cam kenarı. Şehir küçüldü, küçüldü, bir devre kartı oldu. Yanındaki kadın gözünü kapattı, kolçağı tuttu. Kolçak senin kolun.",
@@ -266,6 +266,11 @@ export const YOLDA: Sahne[] = [
     ["\"Denizi görünce\"", null, "Gördü. Bir saat konuşmadı. Akşam: \"Buraya taşınabilir miyiz?\"", "m10 !cocuk"],
     ["Kovayı küreği eline ver", null, "Bir kale yaptı, içine seni oturttu, kapıyı kapattı. \"Buradan çıkma,\" dedi. Çıkmak isteyen kim.", "m11 !cocuk"]),
 ];
+/** Moments whose words say what time it is; all others come by day. */
+export const SAATI: Record<string, number> = {
+  elektrik: 1230, ruzgar: 1175, ada: 1235, begonvil: 565, balon: 300, magara: 1290, ova: 1275, dugun: 1210, sezlong: 390, animasyon: 1300, bufe: 1160, bulvar: 1130, mantar: 540,
+  mola: 900, sessiz: 1215, yalniz: 1205,
+};
 export const KART_SAHNE = {
   t: "Dönmeye bir gün var. Köşede dönen bir kartpostal rafı, bir pul makinesi, ipe bağlı bir kalem. Kime?",
   yolla: "Yazdın, bir cümle; ikinci cümle sığmadı. {ye} yola çıktı. Sen ondan önce varırsın.",
