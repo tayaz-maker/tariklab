@@ -566,6 +566,14 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Bakılmayan düşünür.** Altı günden sonra tayfa kapıyı kimin çaldığını sayar; içerideki bir gece konuşabilir ve dosyana bir satır girer. Bakılan ağzını açmaz, çıkınca önce senin kapına gelir.
 - **Tersi de olur:** sen içerideyken sana bağlı bir tayfa her cuma evine ₺90 bırakır; kapıda bunu ilk söylenen sözden öğrenirsin.
 
+**Sonuç (D9d):** 916 sınama. İş, yol ve sokak sayfaları üç tarayıcıda ve en geniş harfle 296 bakışta sorunsuz; on üç yolcu hayatın on dört gününde görülmesi gereken 456 anın hepsi görüldü. Gazeteyle çekçek aynı güne sığsa da asgari ücret etmiyor; kalbi eliyle çalıştıran, zara bırakandan iki kat şanslı.
+
+**Sonuç (D9c):** Oyun ve su sayfaları üç tarayıcıda ve en geniş harfle 181 bakışta sorunsuz. On üç hayatın on dört gününde görülmesi gereken 479 anın hepsi görüldü. Yeşil masanın sekiz bahsinin toplamı ₺98; kupadan da kimse geçinemiyor.
+
+**Sonuç (D9b):** Beden ve akşam sayfaları üç tarayıcıda ve en geniş harfle 390 bakışta sorunsuz. On üç hayatın on dört gününde görülmesi gereken 442 anın hepsi görüldü. Zayıf başlayan dövüş gecesinin ilk basamağını geçer, ikincisini iki gecede bir alır, sonuncusuna ancak bir yıllık idmanla yaklaşır.
+
+**Sonuç (D9a):** Hâl ve heves sayfaları üç tarayıcıda ve en geniş harfle 286 bakışta sorunsuz. On üç hayatın on dört gününde görülmesi gereken 465 anın hepsi görüldü. Dostlarıyla akşam geçirenin saatlerinin dörtte biri huzurlu, beşte biri neşeli; parasız ve işsiz kalanın yüzde seksen beşi gergin.
+
 **Sonuç (D8c):** 760 sınama. Bu paketin altı sayfası üç tarayıcıda 1.401, en geniş harfle 467 bakışta sorunsuz. Yayından önce yedi hata bulunup düzeltildi: aidat ve muhtarın ödeneği enflasyonu iki kere sayıyordu (otuz yıl sonra bir maaşı yutardı); günleri kendi hâline bırakan, dosyalı adamın zarfını kendiliğinden alıyordu (artık geri çeviriyor); yüzü kapalı birinden kaçanlar kim olduğunu bilmiş gibi küsüyordu; hediye yollamak ile tayfadan birini yollamak aynı sözcüğe basıyordu (biri ötekini yutuyordu); küçük telefonda raftaki kutular parmağa dardı (artık dört dört iki sıra); bir yıl anlatılırken ölen ya da taşınan komşu para satırlarının altında kalıyordu (artık önce o söylenir). Taş kâğıt makasta rastgele oynayan ellerin yarısını, yüz okuyan dörtte üçünü kazanıyor.
 
 **Sonuç (D8b):** 695 sınama. Bu paketin sayfaları üç tarayıcıda 918, en geniş harfle 306 bakışta sorunsuz; en geniş harfle en kötü üç hayatta 4.570 bakışta sorun yok. 364 izlenen hayatta 9.718 haberin biri kaçıyordu: gece kaldırımda uyanıp cebini boş bulan oyuncuya "Paran bitti" denmiyordu (D1'den beri); artık saat kaç olursa olsun söyleniyor. Her akşam bir şey asan bir yılda 520 bakana ulaşıyor ve reklamdan ₺288 kazanıyor: ün bir geçim kapısı değil, bir hal.
@@ -761,7 +769,7 @@ GTA 6'da golf, drone yarışı ve gösteri atlayışı → W4; The Sims'te bozuk
 
 ## D8 Çevre ve ün
 
-Üç parçadır; her biri ayrı PR ve ayrı yayındır: **D8a Bağımlılık** ✓, **D8b Ün ve sır** ✓, **D8c Mahalle hayatı** ✓. (D8b büyüdüğü için ikiye ayrıldı **[Öneri]**: önce telefonun ve ağızların işi, sonra kapının, kaldırımın ve evin işi.)
+Üç parçadır; her biri ayrı PR ve ayrı yayındır: **D8a Bağımlılık** ✓, **D8b Ün ve sır** ✓, **D8c Mahalle hayatı** ✓, **D9a Hâl ve heves** ✓, **D9b Beden ve akşam** ✓, **D9c Oyun ve su** ✓, **D9d İş, yol ve sokak** ✓. D9 bitti. (D8b büyüdüğü için ikiye ayrıldı **[Öneri]**: önce telefonun ve ağızların işi, sonra kapının, kaldırımın ve evin işi.)
 
 ### D8a Bağımlılık (ADDICTED'ın tamamı)
 
@@ -947,6 +955,89 @@ yalnız başına bırakandan belirgin biçimde sık başarır; metin taraması d
 
 **Kanıt:** hiçbiri yalnız menü değildir; "boş zaman" düzeni (D1) bunları kendi seçer.
 
+### D9 dört parçadır, tek yayında çıktı [Öneri]
+
+Dört parça ayrı ayrı yazıldı ve denendi; yayın bir taneydi, çünkü dördü aynı gün hazır oldu ve her yayın Cloudflare'in dakikasından yer.
+
+| Parça | İçinde |
+| --- | --- |
+| **D9a Hâl ve heves** | duygu hâli ve nedeni; hayat hedefi, istekler, korkular; huyuna göre kendi başına yaşamak; mutfak ve tarif defteri; evde bozulanlar, çarpılmak, yangın; hobi (müzik, resim, tamir, balkon), ders ve atölye, açık mikrofon |
+| **D9b Beden ve akşam** | spor salonu ve görünüş; dövme, sakal, tırnak; birlikte dışarı çıkmak (sinema, tiyatro, stand-up, konser, yemek, kütüphane); hediye seçmek; Sokhane'de dans ve kapı; dövüş gecesi, bilek güreşi, poligon |
+| **D9c Oyun ve su** | bilardo, basketbol, turnuva, sokak yarışı, yüzme, piknik; sandal, dalış, güneşlenme, lunapark, kartopu; oyun salonu, internet kafe, evde oyun |
+| **D9d İş, yol ve sokak** | gazete dağıtma, geri dönüşüm; hafta sonu kaçamağı, tatil, pasaport ve vize; sokakta kendiliğinden olanlar |
+
+### D9a Hâl ve heves
+
+**Yapıldı, canlıda (25 Aralık 2026, PR #553).** Kodun notları HANDOFF.md "D9a" bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Hâl:** on bir ad (neşeli, gururlu, âşık, ilhamlı, huzurlu; öfkeli, gergin, kederli, mahcup, ürkek, bıkkın) ve hiçbiri ağır basmıyorsa "Sakin". Seksen dokuz nedenden doğar, nedenini **yazar**, saatlerce sürer, söner. Zarı (en çok yüzde dokuz), öğrenmeyi, uykuyu, direksiyonu ve içindeki sesi değiştirir; konuşurken söylenecek bir söz daha
+  verir. Zar atmaz: hayatın kendisine beş dakikada bir bakar, değişeni yazar. **Alışılır:** her gün olan küçük şey her gün biraz daha az sevindirir.
+- **Büyük hedef:** on taneden biri ikinci haftanın bir akşamı sorulur; dört basamaktır, hayatın zaten saydıklarıyla ölçülür, değiştirilebilir, "şimdilik yok" denebilir. **İstekler** otuz altı tanedir; huyundan ve hâlinden doğar, haftada birkaç tane gelir, kim getirirse getirsin olunca sayılır, olmazsa ceza vermez. **Korkular** dokuz
+  tanedir; canını yakan bir günden doğar (bıçak, deniz, direksiyon, alev, priz…), yaklaşınca oradadır, üstüne gidilince geçer.
+- **Kendi başına:** huyun dokuz küçük alışkanlığı vardır ve hepsi bir şeyi gerçekten değiştirir. Günlük düzende boş zaman için yeni seçenek: **Canı ne isterse.** Karakter evdeki sazı, tuvali, tezgâhı sırayla alır, bir günde en çok üçünü.
+- **Mutfak:** yirmi dört yemek; üçü bilinir, gerisi birinden ya da Sahaf'taki defterden (₺18) öğrenilir. Ocağın alevi **elle** tutulur (küçük bir oyun) ya da kendi hâline bırakılır. Yemek ne kadar iyi olduysa o kadardır; kalanı dolapta dört gün durur, sonra bozulur ve **bozuğu yenirse hasta eder**. Bir tabak komşuya gider, tabak boş dönmez.
+- **Yangın:** sarhoş, uykusuz ya da acemi elin tavası tutuşabilir; ocak açık unutulursa komşu arar. Doğru yol kapaktır, su yanlıştır, itfaiye pahalıdır ama doğrudur. Ev kapanmaz, ocak birkaç gün yanmaz. **Yöntem anlatılmaz, yalnız doğru refleks söylenir.**
+- **Bozulan eşya:** altı eşya, üçer belirti, on dört sebep. Önce dinlenir, sonra fiş çekilir, sonra kutu açılır (küçük bir oyun: teller). Fişi unutan çarpılır: canı yanar, kalbi bir iki saat içinde tekleyebilir, doktora görünmek gerekir (E1-A). Usta (Hasan Abi) her zaman çağrılabilir; bugün ya da yarın üçte gelir, parasını önden alır.
+- **Hobi:** müzik, resim, tamir, balkon; beşer basamak, bir haftada başlanır, bir mevsimde iyi olunur, **satın alınmaz**. Günün üçüncü saati az öğretir. Resim, o an **durduğun yerin** resmidir ve duvara asılır. Balkonun sekiz bitkisinin ayı, suyu, dolusu vardır. Hepsi hediye olur, satılır, sokakta çalınır; hiçbiri bir iş kadar kazandırmaz.
+- **Ders:** beş kurs (saz, resim, söküp takmak, balkon, lokanta mutfağı), altışar buluşma, hepsi ₺25 ile ₺50; saati ve kapısı vardır, giden biriyle tanışır, üç kere üst üste gelmeyenin adı silinir. Emeğe bir belge verir; işte ve mahkemede sayılır (D8c).
+- **Açık mikrofon:** ayın son cuması Martı'da; on dakika senindir. İyi, orta ya da rezil geçer; üçü de bir sonuçtur.
+- **Üç küçük oyun** (alev, teller, kablolar): parmakla da klavyeyle de oynanır, bir dakikadan kısadır, **istenirse zarla geçilir**, kaybedilmez, yalnız az ya da çok iyi gider. Aynı çatı D9b ve D9c'nin oyunlarını taşır.
+
+### D9b Beden ve akşam
+
+**Yapıldı, canlıda (25 Aralık 2026, PR #553).** Kodun notları HANDOFF.md "D9b" bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Değirmen Spor Salonu** (fırının karşısı, on dört basamak aşağıda; Pehlivan Remzi). Ay ₺70, gün ₺9; hafta içi ve cumartesi 07–23, pazar 10–18. Üç program: demir, koşu, esnetme. Günde **bir** seans (halı sahadaki idmanla ortak), haftada en çok altı; üst üste zorlayan ağrır, daha da zorlayan sakatlanır. Beden **görünüşe** işler: üç yapı, kabaran
+  omuz, uykusuz geçen gecelerin göz altı. Kilo yalnız kendi başlangıcıyla karşılaştırılır; **kimseye hedef kilo, diyet ya da "ideal" yazılmaz.**
+- **Dolaptaki isimsiz kutu:** dokuzuncu idmandan sonra, güçsüz kalana biri uzatır. Alan üç hafta hızlanır; sonra uykusu, siniri ve kalbi hesabı ödetir (kalp uyarısı E1-A'ya gider). Bırakan kurtulur, salondan atılsa da bırakmayan kurtulmaz. **Ne olduğu, ne kadarı, nasıl kullanıldığı yazılmaz.**
+- **Dövme:** pasajın ikinci katı, salı–cumartesi 12–20; on iki motif, dört yer, birinin adı da yazılır (o kişi görür; ayrılınca da görür). Dokuz günde iyileşir; o arada denize ve hamama giren kötüleştirir. Boyundaki dövme işe girişte ve **polisin tarifinde** sayılır (D7c), anne fark eder. Silmek hastanede ışıkla, ₺210 × 3, birer ay arayla.
+  **Sakal** (beş biçim, ₺12) ve **tırnak** (altı renk, ₺25) berberde.
+- **Köşk'ün programı:** film çarşamba, cuma, cumartesi, pazar 20.30 (yazın bahçede), iki cumartesiden birinde 20.00 oyun, ayın 1. ve 3. perşembesi 21.00 Martı'da mikrofon başında biri, nisan–ekim ilk pazar 19.30 meydanda konser. Yirmi dört film, sekiz oyun, altı komik, altı grup; hepsi uydurma. Bilet ₺14, ₺22, ₺18; konser bedava.
+- **Birini çağırmak:** sokakta ya da telefondan; "gelir mi" önceden okunur (🎲), zevki ve yakınlığı sayılır. **Tek söz verilir**; o akşam için vardiya alınmaz. Gelen kendi ayağıyla gelir; kapıda bırakılan kırılır. Akşamın üç anı vardır (kapıda, içeride, çıkışta): çıkışta **film konuşulur**; aynı düşünmek de ayrı düşünmek de bir şey verir,
+  yalnız kıvırmak zara bağlıdır. İki kişilik masa cepten ₺80 ister (eksiği makineden tamamlanır).
+- **Kütüphane:** muhtarlığın üst katı, salı–pazar 9–19. Kart bedava, iki kitap, on beş gün, gecikmenin günü ₺0,50. Yirmi dört kitabın **her biri başka bir şey** bırakır (biri mahkemede susmayı, biri oltada beklemeyi öğretir). Kenarlarda birinin kurşun kalemi vardır; altıncı nottan sonra bir perşembe pencere kenarında beklenir.
+- **Hediye seçmek:** pasajın ikinci katında on sekiz şeyden dokuzu vitrindedir, iki haftada bir değişir. Herkesin **iki sevdiği ve bir istemediği** vardır; ağzından, evinden, arkadaşından öğrenilir. Doğru olan üç katı değerlidir, ikinci kere aynısı değildir; doğum gününde bir buçuk kat.
+- **Sokhane büyüdü:** kapıda Tırtıl Metin (kıyafet, isim, yanındaki), pistte **dans** (dört yön, müzik kodla ve sessiz: ışıkla), kabinde ışık (₺, beş danstan sonra), barda birine göz kulak olmak. Ertesi sabah elde bir damga.
+- **Dövüş gecesi:** ayın 2. ve 4. cumartesisi 22.00, salonun alt katı; altı basamak, üç raunt, havlu, köşede Remzi. Eldiven vardır, kimse hastaneye ya da karakola düşmez; yara ve yorgunluk kalır. Seyreden de bahis de olur. **Bilek güreşi:** kıraathanede sekiz sandalye, günde üç el. **Poligon:** Avcı Kemal'in arkasında, günde bir kere; ruhsatı olan
+  ₺28, olmayan görevliyle ₺45; ayın ilk pazarı kupa.
+- **Dört küçük oyun daha** (demir, pist, bilek, nişan); D9a'nın çatısında, parmakla ve klavyeyle, istenirse zarla.
+- **Kendi başına:** istekler kırk oldu (bir gece görmek, kitap almak, elden hediye, bilek). Düzende spor için "Salon" seçilir; canı film isteyen tek kişilik biletini alır, kitabını evde okur, gününde geri götürür.
+
+### D9c Oyun ve su
+
+**Yapıldı, canlıda (25 Aralık 2026, PR #553).** Kodun notları HANDOFF.md "D9c" bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Jeton Oyun Salonu** (Rüzgâr Apartmanı'nın altı; Şeref; her gün 11–24, cuma ve cumartesi 02'ye kadar). *Yeşil masa:* sekiz rakip sırayla (Emre'den Şeref'e), her biri **bir kere** paraya oynanır (₺3–30, masa ₺6), sonra çayına; günde en çok dört el. *İki makine:* Son Vapur ve Tırtılın Işığı, jetonu ₺1, camında ilk beş; birinci olunca camdaki ad değişir.
+  *Dört bilgisayar:* oyun (2 saat ₺4), gece paketi, özgeçmiş basmak (iş görüşmesinde işe yarar), ödev. **Evde** konsolda ve bilgisayarda aynı iki makine, misafirle iki kol, "bir el daha"nın bedeli.
+- **Selvili Potası:** pazar yerinin kenarı; salı günü tezgâhların altında kalır. On şut, teke tek beş kişi (Barış'tan Uzun Selim'e), cumartesi sabahı altı çocuğa antrenörlük. **Bahis yoktur.**
+- **Kupa:** ayda bir, sırayla tavla, bilardo, halı saha; ayın ikinci haftası pazartesi, çarşamba, cuma 20.00. Sekiz kişi, kayıt ₺15–25, birinciye ₺180–260, ikinciye ₺50–80 (o yılın parasıyla). Yazılan akşama vardiya alınmaz; gelmeyen hükmen elenir. Kupa evde rafta durur, mahalle bir hafta seni öyle çağırır.
+- **Sahil yolunda yarış** (GTA 6): ayın son cumartesisi araç buluşmasından, kendi aracınla, gecede **bir** kere, beş rakip (₺50–300). Alkollüyü ve gözü kapananı **yarıştırmazlar**. Araç yıpranır, kaza olur, polis gelebilir, komşu uyanır; kazanmak adı büyütür, huzuru küçültür. Nasıl kaçılacağı ya da aracın nasıl hızlandırılacağı yazılmaz.
+- **Deniz** (haziran ortası–eylül): *kulaç* beş yere (halka 25 m … Kangele'den Sikkale'ye 700 m); *havlu* bir saat keyif, ikincisi yanık, krem ₺14; *kulenin dibi:* maske Rıfkı'dan ₺6, **yalnız dalınmaz**, üç kere "biraz daha mı" diye sorulur, kulağı acıyan çıkar; dipten çıkan yüzük bir komşunundur. *Sandalcı Dursun* (nisan–ekim): saati ₺15, kürek ya da açıkta olta; dalgada çıkılmaz.
+- **Piknik ve sandal**, akşama çağırmanın (D9b) iki yeni biçimidir: sokakta ya da telefondan sorulur, tek sözdür, üç anı vardır.
+- **Yaz Lunaparkı:** 20 Temmuz–5 Ağustos, Selvili pazar yeri, 18–24: dönme dolap, çarpışan araba, ayna tüneli, balon atışı, pamuk şeker; çocuğun binmesi. **Kar:** yer beyazken kartopu, leğenle kaymak ve meydanda beş ila on bir gün duran kardan adam.
+- **Yedi küçük oyun daha** (ıstaka, pota, yol, kulaç, kürek, vapur, tırtıl); hepsi D9a'nın çatısında, parmakla ve klavyeyle. Paraya, zara bağlı olanların yanında "Zarla geç" ve yüzdesi durur.
+- **Para:** bu paketten kimse geçinmez. Yeşil masanın sekiz bahsi toplam ₺98'dir, ondan sonra çayına oynanır; kupa ayda birdir; yarışın beş rakibinden her biri bir kere yenilir, sonuncusu bırakılmaz ama ayda bir gecedir.
+- **Kendi başına:** boş vaktinde canı oyun isteyen bilardoya, potaya gider; istekler kırk beş oldu (masa, pota, lunapark, kar, çimen).
+- **Aday satırlar** (yapılmadı, 12. bölüme ayrıca yazılmadı): masa tenisi, karaoke, kuş gözlemi.
+
+### D9d İş, yol ve sokak
+
+**Yapıldı, canlıda (25 Aralık 2026, PR #553).** Kodun notları HANDOFF.md "D9d" bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Sokakta kendiliğinden olanlar:** on sekiz olay, haftada bir iki kere, yürürken karşına çıkar; aynısı en az yetmiş gün sonra. Altısında bir hayat söz konusudur (inme, kalp durması, düşen kurye, boğaza kaçan lokma, gaz kokusu, yangın), ötekiler: kapkaç, kayıp çocuk, telefondaki sahte savcı, kırk yıl önceki vapuru bekleyen
+  yaşlı, arkasında adım sesi olan kadın, çizilen ayna, kaputtaki kedi, uçamayan martı, zabıta, patlayan boru, gelin arabası, yirmi balon. Karışmak da geçip gitmek de seçenektir; ağır olanın yanından geçen görülür ve bunu evine taşır. Günler sonra kapıya gelen olur.
+- **Kovalamaca (oyuncu kovalar):** kapkaççı önce senden hızlıdır, sonra nefesi biter. Peşinden koşan çoğu kez yakalar; yürüyen yakalayamaz.
+- **İlk yardım doğru anlatılır.** Doğru yol ilk seçenektir, yanlış yolu bilen biri düzeltir, sayfada kimse yanlış yüzünden ölmez. Kaynak: 112 ve Kızılay ilk yardım başlıkları, Avrupa Resüsitasyon Konseyi'nin masaj ölçüsü (dakikada 100–120, 5–6 cm). İlk ambulansta cebe bir **kart** girer; cumartesi 13.00'te Köşe Han'da dört saatlik **kurs** (₺25).
+  *Kalp masajı* bir el oyunudur: otuz bası, dakikada 110. Zarla da geçilir; el daha iyidir.
+- **Numaralar tarihe göredir:** 155 ve 110, Temmuz 2021'den sonra hepsi 112 (İçişleri Bakanlığı, 81 ilde tek numara).
+- **Sabah destesi:** 05.00–06.40, Sahaf'ın önü; sekiz kapı, 07.30'a kadar; ₺8, altı sabahtan sonra karşı yaka ₺11, altı gün üst üste gelene ₺6. Kapıda dokuz ayrı şey çıkabilir.
+- **Çekçek:** Hurdacı Cabbar (berberin yanındaki aralık), 10–23; on çöp, akşamda bir araba. Kilo: kâğıt ₺0,20, plastik ₺0,60, teneke ₺1,40, cam ₺0,06 (2016–2017 haberlerindeki fiyatlar). Dolu araba bacakları yavaşlatır, üst baş kirlenir. **Kimseyle alay edilmez.**
+- **Rüzgâr Turizm** (Yokuş Han'ın altı; Nalan Hanım; pazar hariç 9.30–19): on dört yer. *Hafta sonu:* Ağva, Safranbolu, Bozcaada, Abant, Eskişehir. *Uzunca:* Kaş, Kapadokya, Ayder, Mardin, "her şey dahil". *Yurt dışı:* Batum (kimlikle), Saraybosna (pasaport), Selanik ve Roma (pasaport ve vize).
+  Otobüs, uçak ya da kendi araban; istediğin birini çağırırsın, gelir ya da gelmez; eşin ve çocukların gelir. Bilet bir sözdür: sabah 08.00'de kapıda olmayan yarısını geri alır, yanındaki küser. Çıkarken **anahtar** birine bırakılır; kedi, köpek ve saksı ona emanettir. İki günde üç, uzun yolda beş an yaşanır; sonuncusu bir kartpostaldır,
+  senden sonra varır. İşi olan yıllık izninden kullanır; mahkemesi, sınavı, düğünü olan gidemez.
+- **Pasaport:** 2 Nisan 2018'e kadar karakolda, sonra muhtarlığın yanındaki nüfus gişesinde (İçişleri Bakanlığı). On yıllık ₺665, bir yıllık ₺267 (2017'nin harcı ve defteri birlikte, 2016 ve 2018 harçlarının arasından). Asker kaçağına ve davası sürene verilmez.
+- **Çıkış harcı o günkü tutardır:** ₺15 (2007), ₺50 (1.8.2019), ₺150 (18.3.2022), ₺500 (12.8.2024), ₺710 (1.1.2025), ₺1.000 (9.9.2025), ₺1.250 (1.1.2026), ₺1.597,90 (1.1.2027). **Schengen ücreti** 60 avro, 2.2.2020'den sonra 80, 11.6.2024'ten sonra 90. Yaş 18 altı ve indirimler ayrılmadı.
+- **Vize bir zardır:** iş, bankadaki para, ev, eş ve önceki dönüşler artırır; sabıka ve icra düşürür. Ret alan kırk beş gün bekler; kurala uyan her seferinde daha uzun süre alır.
+- **Her an kendi saatinde gelir:** "sabah altı buçuk" diyen an altı buçukta, "gün batımı" diyen gün batımında (`SAATI`). İki an arasında geçen günler hızlı geçer.
+- **Kendi başına:** istekler kırk dokuz oldu (iki gün uzaklaşmak, gazete, çekçek, zor durumda birinin yanında durmak).
+- **Seçim sırasında bırakılanlar** (yapılmadı): çocuk için ayrı pasaport ve muvafakat, seyahat sigortası, uçağı kaçırmak. Istanbul'un öteki yakasına günübirlik gitmek W1'in işidir.
+
 ---
 
 ## D10 Kusursuzluk
@@ -958,6 +1049,7 @@ Yeni mekanik eklenmez. Yol haritasının **4. bölümündeki kapı listesi** tek
 4. Bütün metin baştan okunur: imla, kişi, ton, uzun ad.
 5. Üç tarayıcı, sekiz telefon boyu, en kötü veri, eski kayıtlar.
 6. Sahibi kendi telefonunda oynar ve **"Daramcık tamam"** der. Bu cümle olmadan W1 başlamaz. **[Karar]**
+   - *25 Aralık 2026, 13:11, sahibinin ilk sözü:* "İPhone'da sorun yok şu an. Devam et eksiksiz" (D8b2'ye kadarki yirmi yayın için). Bu "tamam" değildir; kapı onun "Daramcık tamam" sözüyle kapanır.
 
 ---
 
