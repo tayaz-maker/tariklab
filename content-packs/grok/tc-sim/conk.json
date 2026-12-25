@@ -1,0 +1,102 @@
+[
+  {
+    "id": "tc-s-soz-21",
+    "soz_no": 21,
+    "yer": "Haftanın olayı",
+    "konusan": "Gazete",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Something is rotten in the state of Denmark.\n\nDanimarka devletinde çürümüş bir şey var.",
+        "yazar": "William Shakespeare",
+        "eser": "Hamlet",
+        "etki": "Bu cümleyle bir dilekçe yazmak o hafta iş saatini yer, stres +, sonuç kodda bir makam değişimi yoksa yalnız stres. Yazmamak haftayı bozmaz.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "tc-s-soz-29",
+    "soz_no": 29,
+    "yer": "Telefon, bir yakın",
+    "konusan": "Yakın",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "La libertad, Sancho, es uno de los más preciosos dones que a los hombres dieron los cielos…\n\nÖzgürlük, Sancho, göklerin insanlara verdiği en değerli armağanlardan biridir…",
+        "yazar": "Cervantes",
+        "eser": "Don Quijote",
+        "etki": "Gitmek o haftanın mesaisini yer, ilişki +. Kalmak para, ilişki -.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "tc-s-soz-31",
+    "soz_no": 31,
+    "yer": "Sabah, kapı",
+    "konusan": "Olay",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Jemand mußte Josef K. verleumdet haben, denn ohne daß er etwas Böses getan hätte, wurde er eines Morgens verhaftet.\n\nBirisi Josef K. hakkında iftira etmiş olmalıydı; çünkü hiçbir kötülük yapmadığı hâlde bir sabah tutuklandı.",
+        "yazar": "Franz Kafka",
+        "eser": "Dava",
+        "etki": "İmzayı vermek o haftayı soruşturmaya yatırır, iş - . Vermemek şüpheyi büyütür, ertesi hafta tekrar. Yeni suç maddesi yazma.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "tc-s-soz-66",
+    "soz_no": 66,
+    "yer": "Hafta kapanışı",
+    "konusan": "Günlük",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Ours is essentially a tragic age, so we refuse to take it tragically.\n\nÇağımız özünde trajik bir çağ; bu yüzden onu trajik karşılamayı reddediyoruz.",
+        "yazar": "D.H. Lawrence",
+        "eser": "Lady Chatterley’in Sevgilisi",
+        "etki": "Haftayı 'trajik değil' diye kapatmak stres -2, birikmiş sorunu silmez. Kapatmamak stres durur, sorun listede kalır.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  }
+]

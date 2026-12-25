@@ -1,0 +1,48 @@
+[
+  {
+    "id": "tc-ic-01",
+    "yer": "Hafta",
+    "konusan": "Gazete",
+    "kosul": "Bir hafta açık. events.js ile çakışırsa koyma.",
+    "metin": "Dilekçe yazmak o haftanın işini yer.",
+    "secenekler": [
+      {
+        "id": "yaz",
+        "metin": "Yaz.",
+        "etki": "iş saati gider. stres artar. makam değişmez.",
+        "sonuc": "Kâğıt gider."
+      },
+      {
+        "id": "yok",
+        "metin": "Yazma.",
+        "etki": "hafta durur.",
+        "sonuc": "Gazete kapanır."
+      }
+    ],
+    "baglandigi_sistem": "hafta, stres, iş.",
+    "neden_faydali": "Şikâyet bedava değil."
+  },
+  {
+    "id": "tc-ic-02",
+    "yer": "Telefon",
+    "konusan": "Bir yakın",
+    "kosul": "Yakın kayıtlı.",
+    "metin": "Gel diyor. Gitmek o haftayı böler.",
+    "secenekler": [
+      {
+        "id": "git",
+        "metin": "Git.",
+        "etki": "mesai yok. ilişki artar.",
+        "sonuc": "Maaş ince."
+      },
+      {
+        "id": "kal",
+        "metin": "Kal.",
+        "etki": "para durur. ilişki düşer.",
+        "sonuc": "Telefon kapanır."
+      }
+    ],
+    "baglandigi_sistem": "hafta, ilişki, maaş.",
+    "neden_faydali": "İki kapı."
+  }
+]
