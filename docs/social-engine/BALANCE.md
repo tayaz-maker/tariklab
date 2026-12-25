@@ -320,6 +320,36 @@ On iki yeni komşu mahallenin parasını **artırmaz**. İlk ölçümde artırı
 
 Para giren ve çıkan yerler azdır: Sadık'ın köftesi ₺9, Nurettin'in defteri ₺12. Dertlerin içinde para getiren tek yol Şahin Bey'in raporunu eksiksiz yazmaktır (₺60, maneviyattan 9 yer); aynı saate düşenlerde en büyüğü bir gece kapının arkasında duran çantadır (₺90, aranmayı 14 artırır). Öbürleri ₺4 ile ₺14 arasındadır ve çoğu para götürür. Gelen davet sayısı değişmedi (on iki hayat, birer ay: on ikiden önce 111, sonra 106).
 
+## Eller ve oyunlar (D9g)
+
+**Örgü** (yün, saat ve satış; asgari ücretin saati ₺6,2, haftada yalnız bir parça satılır):
+
+| İş | Saat | Yün | Satışı | Saati |
+| --- | ---: | ---: | ---: | ---: |
+| Bebek patiği | 2 | ₺4 | ₺10,5–14,5 | ₺4,3 |
+| Bere | 2 | ₺6 | ₺15–21 | ₺6,3 |
+| Yün çorap | 3 | ₺7 | ₺18–25 | ₺5,0 |
+| Atkı | 3 | ₺9 | ₺21,5–29 | ₺5,5 |
+| Kazak | 7 | ₺28 | ₺71,5–99 | ₺8,4 |
+| Kareli battaniye | 9 | ₺36 | ₺97–136 | ₺9,1 |
+
+**Dergi:** kalitesi 0,3 olan öykü %4, 0,5 olan %27, 0,7 olan %50, 0,9 olan %73 basılır; telif ₺70–105. Kitap ₺520 tutar, bir yılda ₺470 ile ₺500 arası getirir: para değil, ad bırakır. **Figüranlık** günü ₺60, bir cümlesi olana ₺100; iki yılda bir. Üç uğraşın beş basamağı otuz bir ile otuz beş akşam sürer (saz, tamir gibi).
+
+**Yolun parası (2017):**
+
+| Ne | Tutar | Kaynak |
+| --- | ---: | --- |
+| Hız sınırını %10–30 aşmak; kırmızı ışık | ₺206 | CNN Türk, İstiklal |
+| %30'dan çok aşmak | ₺427 | Milliyet, Karar |
+| Muayenesiz araç | ₺95 | Milliyet, memurlar.net |
+| Araç muayenesi, iki yılda bir | ₺198,24 | Vatan; Resmî Gazete 11.3.2017 |
+| On beş günde ödeyene | %25 indirim | Karar |
+| Bir aydan sonra | her ay %5, en çok iki katı | Karayolları Trafik Kanunu m. 115 |
+
+Sınırı aşmayan hiç ceza yemez: kutular zar atmaz. **Altmış beş aylığı** ₺235 (2017'nin ilk yarısında ₺235,21; muhtaçlık sınırı ₺423,58, Milli Gazete): kirayı ödemez, sofrayı kurar.
+
+**Masa tenisi** (el oyunu, on iki maç): hızlı el her rakibi yener; geç kalan bir el ilkini on ikide sekiz ile on, üçüncüsünü dört kere yener, sonuncusunu nadiren. **Karaoke:** çalgı bilmeyen ayık %34, bir kadehle %44, dördüncü basamak sazla %70, dört kadehle %16.
+
 ## Yılların izi ve verilen sözler (D9e, D9f)
 
 **Kesintiler** (altı hayat, dört yıl): elektrik yılda iki ila beş akşam, su yılda 0,7 ile 2,6 gün, sallanan lamba 0,1 ile 0,8. **Çanta** sekiz parça, toplam ₺72. **Deprem sigortası** kapı başına yılda ₺118.

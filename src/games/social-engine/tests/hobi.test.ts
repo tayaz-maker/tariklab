@@ -15,6 +15,7 @@ import {
 } from "../sim/hobi.ts";
 import { belgePay } from "../sim/meclis.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
+import { adaylar, cek, zanOf } from "../sim/zanaat.ts";
 import { duy } from "../sim/duygu.ts";
 import { BITKILER, HOBILER, KURSLAR, MIKROFON, SOKAKTA, VERDI, type HobiId } from "../world/hobi.ts";
 
@@ -44,18 +45,32 @@ const now = (w: World): number => minuteOf(w),
   mean = (l: number[]): number => l.reduce((a, b) => a + b, 0) / l.length,
   crowd = (w: World, n: number): void => w.npcs.forEach((q, i) => Object.assign(q, i < n ? { x: w.player.x + 1 + (i % 4) * 0.6, y: w.player.y + (i >> 2) * 0.6, hidden: null, act: { type: "idle", until: 1e12 } } : { x: 90, hidden: "x" }));
 
-test("four of them, five steps each: a week to begin, a season to be good, and nobody buys the skill", () => {
-  assert.equal(IDS.length, 4);
+test("seven of them, five steps each: a week to begin, a season to be good, and nobody buys the skill", () => {
+  assert.equal(IDS.length, 7);
+  /** The three of the second shelf (sim/zanaat.ts), an evening each: a sentence, an hour of a sweater, a photograph of the square. */
+  const shelf: Partial<Record<HobiId, (w: World) => void>> = {
+    yazi: (w) => void serviceAct(w, "zanaat", `cum:${adaylar(w)[1]}`, 0),
+    orgu: (w) => {
+      if (!zanOf(w).sis) serviceAct(w, "zanaat", "sis:kazak", 0);
+      serviceAct(w, "zanaat", "elle:orgu:0.60", 0);
+    },
+    foto: (w) => {
+      Object.assign(w.player, { x: 30, y: 18.5 });
+      cek(w, 0.6);
+    },
+  };
   for (const id of IDS) {
     const d = HOBILER[id];
     assert.ok(d.basamak.length === 6 && new Set(d.basamak).size === 6 && d.acemi.length >= 4 && d.usta.length >= 4 && d.alet in FURN, id);
     if (id === "resim" || id === "bahce") continue;
     const w = life(),
       steps: number[] = [];
+    if (shelf[id]) w.player.house.items.push(...["daktilo", "orgu", "foto"].map((k, i) => ({ id: 950 + i, k, x: 8 + i, y: 4 })));
     for (let i = 1; kac(w.player, id) < 5; i++) {
-      const lv = kac(w.player, id),
-        said = calis(w, id, 0.6);
-      assert.equal(said, d.is);
+      const lv = kac(w.player, id);
+      Object.assign(w.player, { money: 600, energy: 90 });
+      if (shelf[id]) shelf[id](w);
+      else assert.equal(calis(w, id, 0.6), d.is);
       assert.equal(w.player.held, "hobi");
       assert.ok((w.player.house.laf ?? "").length > 15);
       free(w);

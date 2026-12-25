@@ -2,16 +2,18 @@
 // up between two songs, and a box with four lamps for whoever is well in with the one who plays. Everybody in there is of age. Nothing is told of how
 // anything is slipped to anybody: only that one has seen it, and what one does then. Its words are in world/ring.ts. After the first screen (core/late.ts).
 import type { Career, World } from "../core/types.ts";
-import { dayOf, hm, minuteOf } from "../core/time.ts";
-import { hash, hashStr } from "../core/rng.ts";
+import { dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
+import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { tl } from "../core/money.ts";
 import type { Tale } from "../world/nizam.ts";
 import { DANS_SOZ, ERTESI, KABIN, KAPIDA, PISTTE } from "../world/ring.ts";
+import { KARAOKE } from "../world/zanaat.ts";
 import type { Group } from "./finance.ts";
 import { sor } from "./aksam.ts";
 import { duy } from "./duygu.ts";
 import { fromPurse } from "./estate.ts";
 import { esi } from "./gezi.ts";
+import { kac } from "./hobi.ts";
 import { train } from "./rpg.ts";
 import { pocket } from "./shade.ts";
 import { bump, unwind } from "./stats.ts";
@@ -126,5 +128,41 @@ export function kabinYap(w: World, el: number | null): string {
   hold(w, "dans", 60);
   p.house.laf = (s >= 0.78 ? KABIN.iyi : s >= 0.45 ? KABIN.orta : KABIN.kotu).replace("₺{tl}", tl(v));
   return p.house.laf;
+}
+/** Thursday: the microphone goes round. How likely the last note is, by what one can play, by how one is with people, and by one glass, not four. */
+export const karaokeSans = (w: World): number => {
+  const p = w.player,
+    a = p.body.alkol;
+  return clamp(0.34 + (p.hobi?.k.muzik ? kac(p, "muzik") * 0.09 : 0) + (p.rpg.attr.maske - 3) * 0.035 + (a >= 12 && a < 50 ? 0.1 : a >= 70 ? -0.18 : 0), 0.08, 0.92);
+};
+export function karaokeGrup(w: World): Group[] {
+  const p = w.player,
+    m = minuteOf(w),
+    off = p.done.karaokeGece === night(m) ? "mikrofon başkasında" : p.energy < 8 ? "sesin çıkmıyor" : "";
+  if (dowOf(m - hm(5)) !== 3) return [];
+  return [{ title: KARAOKE.ad, note: KARAOKE.not, actions: KARAOKE.parca.map(([id, ad]) => ({ id: `soyle:${id}`, label: `${ad} · 🎲 %${Math.round(karaokeSans(w) * 100)}`, ...(off ? { off } : {}) })) }];
+}
+export function karaokeYap(w: World, id: string): string {
+  const p = w.player,
+    m = minuteOf(w),
+    q = KARAOKE.parca.find((x) => x[0] === id);
+  if (!q || p.done.karaokeGece === night(m)) return "";
+  const ok = rnd2(w) < karaokeSans(w),
+    e = esi(w);
+  p.done.karaokeGece = night(m);
+  p.done.karaoke = (p.done.karaoke ?? 0) + 1;
+  p.energy = Math.max(3, p.energy - 6);
+  train(w, "maske", ok ? 6 : 4);
+  bump(p, "moral", ok ? 7 : 2.5);
+  bump(p, "sosyallik", 1.2);
+  bump(p, "taninirlik", ok ? 1 : 0.3);
+  unwind(p, dayOf(m));
+  if (ok) for (const n of w.npcs.filter((x) => x.age < 45 && x.hidden !== "away" && p.met[x.id]).slice(0, 5)) n.rel.player = clamp((n.rel.player ?? 0) + (id === "mars" ? 2 : 1.2), -100, 100);
+  // sung at somebody, it is heard by one
+  if (e) e.rel.player = clamp((e.rel.player ?? 0) + (id === "damar" ? 4 : 2) * (ok ? 1 : 0.5), -100, 100);
+  if (p.un && ok) p.un.bakan += 6;
+  duy(w, ok ? "pistte" : "rezil", "", 0.6);
+  hold(w, "dans", 15);
+  return ok ? q[2] : KARAOKE.kotu;
 }
 export const ertesi = (w: World): string => one(w, ERTESI, 9851);

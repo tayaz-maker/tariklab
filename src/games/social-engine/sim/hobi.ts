@@ -6,7 +6,7 @@ import { DAY, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } f
 import { priced, r2, tl } from "../core/money.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { areaName } from "../world/map.ts";
-import { BITKILER, HOBILER, KURSLAR, MIKROFON, RESIM_AD, SAKSI, SARKI, SOKAKTA, VERDI, type Bitki, type HobiId, type Kurs } from "../world/hobi.ts";
+import { BITKILER, HOBILER, KURSLAR, MIKROFON, RAF1, RESIM_AD, SAKSI, SARKI, SOKAKTA, VERDI, type Bitki, type HobiId, type Kurs } from "../world/hobi.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { View as Sheet } from "./finance.ts";
 import { hemen } from "./cakisma.ts";
@@ -165,9 +165,8 @@ export const BOYALAR = ["#f7f0dc", "#1c1650", "#e05a6a", "#ffd23f", "#4fae6a", "
 const RENK = [4, 6, 9, 14, 20, 24];
 const rgb = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 /** What is seen (three numbers a dot, row by row) as this hand puts it down: one letter a dot. */
-export function tuvale(gor: ArrayLike<number>, lv: number, seed: number): string {
-  const { en, boy } = TUVAL,
-    pal = BOYALAR.slice(0, RENK[clamp(lv, 0, 5)]).map(rgb),
+export function tuvale(gor: ArrayLike<number>, lv: number, seed: number, { en, boy }: { en: number; boy: number } = TUVAL): string {
+  const pal = BOYALAR.slice(0, RENK[clamp(lv, 0, 5)]).map(rgb),
     shake = [0.5, 0.32, 0.18, 0.09, 0.03, 0][clamp(lv, 0, 5)];
   let out = "";
   for (let y = 0; y < boy; y++) for (let x = 0; x < en; x++) {
@@ -574,7 +573,7 @@ export function hobiSheet(w: World): Sheet {
   const p = w.player,
     h = hobiOf(w),
     m = minuteOf(w),
-    ids = Object.keys(HOBILER) as HobiId[],
+    ids = RAF1,
     c = h.kurs;
   return {
     title: "Elinin işi",
@@ -603,6 +602,7 @@ export function hobiSheet(w: World): Sheet {
       c
         ? { title: kursDef(c.id).ad, note: `${kursDef(c.id).yer}. ${c.n}/${kursDef(c.id).ders.length} ders oldu; sıradaki ${dateText(c.next, false)}, ${clockText(c.next)}.`, actions: [{ id: "birak", label: "Bırak" }] }
         : { title: "Altı akşam, bir bilen", note: "Haftada bir ders. Üç kere üst üste gelmeyenin adı silinir.", actions: KURSLAR.map((k) => ({ id: `kurs:${k.id}`, label: `${k.ad} · ${tl(k.para)}`, not: k.soz, ...((h.f[`k:${k.id}`] ?? -1e9) > m - 240 * DAY ? { off: "yeni bitirdin" } : {}) })) },
+      { title: "İkinci raf", note: "Bir daktilo, iki şiş, bir makine, bir dürbün.", actions: [{ id: "go:zanaat", label: "Öbür rafa bak" }] },
       ...(aletVar(p, "muzik") ? [{ title: "Açık mikrofon", note: MIKROFON.gel, actions: [{ id: "mik", label: h.f.mik ? `Adın listede · ${dateText(h.f.mik, false)}` : "Adını yazdır", ...(h.f.mik ? { off: "bekleniyorsun" } : kac(p, "muzik") < 2 ? { off: "iki türkü bilmek ister" } : {}) }] }] : []),
     ],
   };

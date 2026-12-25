@@ -566,6 +566,8 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Bakılmayan düşünür.** Altı günden sonra tayfa kapıyı kimin çaldığını sayar; içerideki bir gece konuşabilir ve dosyana bir satır girer. Bakılan ağzını açmaz, çıkınca önce senin kapına gelir.
 - **Tersi de olur:** sen içerideyken sana bağlı bir tayfa her cuma evine ₺90 bırakır; kapıda bunu ilk söylenen sözden öğrenirsin.
 
+**Sonuç (D9g):** 1.013 sınama. Yeni iki sınama dosyası (`zanaat`, `trafik`) ve on iki tahtayı oynayan küçük bir satranç motoru; yeni bir tarayıcı sınaması (`zanaat`: 44 an, 154 bakış) üç tarayıcıda ve en geniş yazıyla sorunsuz. Bekçi: imza günü, sergi, set sabahı ve gelen cezayla 14 hayat, 591 durak, **kaçan yok**. Aynı yayında bütün metin (24.109 ayrı cümle, 29.238 ayrı sözcük) bir Türkçe çözümleyiciden geçirildi: tanınmayan 325 sözcüğün hepsine tek tek bakıldı, yedi yazım düzeltildi ("kar kürüyorsun", "oy birliği", "soy ağacı", "yıl dönümü", "ön söz").
+
 **Sonuç (D9e ve D9f):** 945 sınama. Yeni iki sınama dosyası (`donem`, `vefa`), iki yeni tarayıcı sınaması; ikisi de üç tarayıcıda ve en geniş yazıyla sorunsuz (59 an, 173 bakış). Bekçi: takvimin en zor üç haftasında 13 hayat, 505 durak; verilen sözlerle 13 hayat, 496 durak; **kaçan yok**. **Yaparken bulunan iki eski hata düzeltildi:** (1) bir komşunun ziline taşınan **yeni gelen**, kayıttan dönünce yeni olduğunu ve kimin yakını olduğunu unutuyordu (`fitNpc` artık `gen`, `since`, `kin` alanlarını da saklar; eski kayıtlarda geri verilir, bundan sonra yazılıp saklanmayan her alanı bir sınama yakalar); (2) geç kalan birini beklerken iftar daveti kapıyı çalıyor, verilen söz kaçıyordu. Üç hayat sınaması artık ay sayısıyla değil yaşla sınırlıdır ve bir yılın geçmesine yalnız boş cüzdanın ya da doktorun engel olabildiğini de denetler.
 
 **Sonuç (D9d):** 917 sınama. Sonuncusu her sayfadaki her düğmeye, otuz üç tür hayatta, bir kopyanın içinde birer kere basıyor (`tests/buttons.test.ts`); ilk bulduğu: “Elinin işi” sayfasındaki saz, boya, tezgâh ve saksı düğmeleri hiçbir şey ısmarlamıyormuş. Düzeldi. İş, yol ve sokak sayfaları üç tarayıcıda ve en geniş harfle 296 bakışta sorunsuz; on üç yolcu hayatın on dört gününde görülmesi gereken 456 anın hepsi görüldü. Gazeteyle çekçek aynı güne sığsa da asgari ücret etmiyor; kalbi eliyle çalıştıran, zara bırakandan iki kat şanslı.
@@ -771,7 +773,7 @@ GTA 6'da golf, drone yarışı ve gösteri atlayışı → W4; The Sims'te bozuk
 
 ## D8 Çevre ve ün
 
-Üç parçadır; her biri ayrı PR ve ayrı yayındır: **D8a Bağımlılık** ✓, **D8b Ün ve sır** ✓, **D8c Mahalle hayatı** ✓, **D9a Hâl ve heves** ✓, **D9b Beden ve akşam** ✓, **D9c Oyun ve su** ✓, **D9d İş, yol ve sokak** ✓, **D9e Yılların izi** ✓, **D9f Verilen sözler** ✓. (D8b büyüdüğü için ikiye ayrıldı **[Öneri]**: önce telefonun ve ağızların işi, sonra kapının, kaldırımın ve evin işi.)
+Üç parçadır; her biri ayrı PR ve ayrı yayındır: **D8a Bağımlılık** ✓, **D8b Ün ve sır** ✓, **D8c Mahalle hayatı** ✓, **D9a Hâl ve heves** ✓, **D9b Beden ve akşam** ✓, **D9c Oyun ve su** ✓, **D9d İş, yol ve sokak** ✓, **D9e Yılların izi** ✓, **D9f Verilen sözler** ✓, **D9g Eller ve oyunlar** ✓. (D8b büyüdüğü için ikiye ayrıldı **[Öneri]**: önce telefonun ve ağızların işi, sonra kapının, kaldırımın ve evin işi.)
 
 ### D8a Bağımlılık (ADDICTED'ın tamamı)
 
@@ -957,7 +959,7 @@ yalnız başına bırakandan belirgin biçimde sık başarır; metin taraması d
 
 **Kanıt:** hiçbiri yalnız menü değildir; "boş zaman" düzeni (D1) bunları kendi seçer.
 
-### D9 altı parçadır, iki yayında çıktı [Öneri]
+### D9 yedi parçadır, üç yayında çıktı [Öneri]
 
 Dört parça ayrı ayrı yazıldı ve denendi; yayın bir taneydi, çünkü dördü aynı gün hazır oldu ve her yayın Cloudflare'in dakikasından yer.
 
@@ -1067,6 +1069,25 @@ Sahibinin sözü (25 Aralık 2026, 11:30): "Hataları düzeltiriz. Önemli olan 
   Çocuğa bir şey olduğu, istenmediği ya da geri verildiği bir sahne **yoktur**.
 - **Vasiyet:** bir kâğıt, muhtarlıkta. Evin yarısı birine bırakılabilir; kalanın payı hepsinindir. Hayvanın kime kalacağı ve son satır okunur (D5d'deki miras bundan sonra işler).
 - **Yuvarlak yaşlar:** otuz, kırk, kırk beş, elli, altmış; her biri bir kere, gününde. **Lise buluşması** yirminci yılda. **Takas:** Elden'de eşyaya eşya.
+
+### D9g Eller ve oyunlar [Öneri]
+
+"Önemli olan eksik olmasın" sözüyle yedi oyun bir daha tarandı; elde kalan küçük ama eksik on bir şey bu parçada toplandı.
+
+**Yapıldı, canlıda (25 Aralık 2026, PR #557).** Kodun notları HANDOFF.md "D9g" bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **İkinci raf** (Defter › Hayat › Elinin işi › İkinci raf): eski daktilo ₺140, örgü sepeti ₺35, makine ve karanlık köşe ₺230, dürbün ₺95. Alet sayfadan getirtilir, evde yer kaplar.
+- **Yazı:** bir akşam bir cümle, üç cümleden biri (hüzünlü, komik, tuhaf). Beşi bir öykü eder; sesini koruyan daha iyi yazar. Dergi üç ile sekiz haftada cevap verir. Bir öyküsü basılmış, dört öyküsü olan ₺520'ye yüz kitap bastırır; cumartesi Sahaf Pasajı'nda imza günü.
+- **Örgü:** altı parça, iki ile dokuz saat. İki tuşluk bir el oyunu ya da zar. Giyilir (soğuktan korur), verilir (ocakta mesajı gelir), haftada bir tanesi satılır.
+- **On iki kare:** her biri bir yerde, bir havada, bir saatte bekler (sis, ilk kar, ıslak ray, dolunay…). Çekilen kare, **durduğun yerin gerçekten kendisidir**; albümde nokta nokta saklanır. Sekizincisinde Cansu sergi önerir.
+- **On iki kuş:** mevsimi, saati, yeri olan bir defter. **Dolunay** gerçek takvimdedir (11 Nisan 2017 dolunayından sayılır; sınama yedi gerçek tarihle karşılaştırır).
+- **Kiler:** haziran reçeli, yaz sonu salçası, eriştesi. Aran iyi olan iki komşu bıçağıyla gelir: iş kısalır, kavanoz artar. Salça sonraki üç yemeği iyileştirir.
+- **On iki tahta:** Nuri Amca'nın önünde, hepsi bir hamlede mat. Doğruluğu elle değil, sınamadaki küçük satranç motoruyla kanıtlanır. Günde bir soru.
+- **Bir dizi çekiliyor:** iki yılda bir direkte bir kâğıt. Altı buçukta meydan, üç saat beklemek, belki bir cümle; iki hafta sonra kahvede televizyon. Dizi ve oyuncu adları uydurmadır.
+- **Avludaki masa:** Jeton'un arka avlusunda beton masa, altı rakip, sonuncusu terlikle. Kaybeden raket parasını öder; yağmurda masa ıslaktır.
+- **Karaoke perşembesi:** Sokhane'de gecede bir şarkı. Saz çalan, bir kadeh içen daha iyi söyler; dört kadeh içen söyleyemez.
+- **Yol:** iki kutudan birinde kamera var, hangisi olduğu her ay değişir. Hız cezası ₺206, çok hız ₺427; mesajla gelir, on beş gün içinde dörtte biri silinir, bir aydan sonra her ay yüzde beş eklenir, iki katını geçmez. Cezası duran araç satılmaz. Dört tekerlek iki yılda bir muayene (₺198), geçmişse polis ₺95 yazar. Galeriden günlük araba ₺110, depozito ₺300. **Hiçbir ceza zarla yazılmaz:** yavaş süren hiç ceza yemez.
+- **Altmış beş aylığı:** geliri, tapusu, kenarda parası olmayana muhtarlıktan dilekçe; üç hafta sonra ayda ₺235.
+- **Kaynaklar (2017):** hız ve ışık cezası CNN Türk, İstiklal, Milliyet, Karar; muayenesiz araç Milliyet, memurlar.net; on beş günde yüzde yirmi beş Karar; aylık yüzde beş ve iki kat sınırı Karayolları Trafik Kanunu m. 115 (Anayasa Mahkemesi E. 2013/160 metni); muayene ücreti Vatan; muayene aralığı Resmî Gazete 11.3.2017; yaşlılık aylığı ₺235,21 ve muhtaçlık sınırı ₺423,58 Milli Gazete.
 
 ---
 

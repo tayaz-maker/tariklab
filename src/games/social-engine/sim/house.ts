@@ -68,6 +68,10 @@ export const FURN: Record<string, Furn> = {
   saz: { name: "Bağlama ve taburesi", price: 190, w: 1, h: 1, rahat: 0, zevk: 2, goz: 2, not: "Çalarsan müzik, çalmazsan süs. İkisi de olur.", use: ["Saza uzan", 0] },
   boya: { name: "Şövale ve boya takımı", price: 165, w: 1, h: 1, rahat: 0, zevk: 2, goz: 0, not: "Üstünde ne varsa son yaptığındır.", use: ["Boyaların başına geç", 0] },
   saksi: { name: "Balkon saksıları", price: 70, w: 2, h: 1, rahat: 1, zevk: 2, goz: 0, not: "Dört saksı, bir güğüm. Toprağı içinde.", use: ["Saksılara bak", 0] },
+  daktilo: { name: "Eski daktilo", price: 140, w: 1, h: 1, rahat: 0, zevk: 2, goz: 1, not: "Şeridi yeni, “ğ”si takılıyor. Her cümlede bir kere düşünmene yarar.", use: ["Daktilonun başına geç", 0] },
+  orgu: { name: "Örgü sepeti", price: 35, w: 1, h: 1, rahat: 1, zevk: 1, goz: 0, not: "İki şiş, bir sepet. Yünü pazardan; sabrı evden.", use: ["Şişleri eline al", 0] },
+  foto: { name: "Makine ve karanlık köşe", price: 230, w: 1, h: 1, rahat: 0, zevk: 2, goz: 3, not: "Boynuna asılan bir makine, evde bir kırmızı ışık. Perdeyi iyi kapat.", use: ["Kırmızı ışığı yak", 0] },
+  durbun: { name: "Dürbün, sehpasıyla", price: 95, w: 1, h: 1, rahat: 0, zevk: 1, goz: 2, not: "Kuşlar için. Komşu sorarsa: kuşlar için.", use: ["Defteri aç", 0] },
   kedi: { name: "Kedi minderi", price: 45, w: 1, h: 1, flat: true, rahat: 1, zevk: 1, goz: 0, not: "Serersen gelen olur." },
 };
 /** What work comes to which of these: a desk, a computer, a sewing machine, a bench. */

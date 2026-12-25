@@ -176,7 +176,7 @@ const SCENES: Scene[] = [
   },
   {
     id: "kaan2", who: "kaan", hook: "📖 Kaan, yüzün bembeyaz.",
-    say: () => h(`"Cemo'ya hesap var kanka. Ortalıkta görünmüyorum. ₺400 lazım, yoksa..." Cümleyi bitirmedi.`, `"Cemo'ya hesap var lan. Ortalıkta görünmüyorum. ₺400 lazım, yoksa beni sikerler." Cümleyi kendi bile beğenmedi.`),
+    say: () => h(`"Cemo'ya hesap var kanka. Ortalıkta görünmüyorum. ₺400 lazım, yoksa…" Cümleyi bitirmedi.`, `"Cemo'ya hesap var lan. Ortalıkta görünmüyorum. ₺400 lazım, yoksa beni sikerler." Cümleyi kendi bile beğenmedi.`),
     choices: [
       { id: "borc", label: "Borç vereyim · ₺400", can: purse(400),
         run: (w, ok, t) => { pay(w.player, 400); t.f.lent = 1; rel(w, "kaan", 10); return "Parayı aldı, \"Haftaya\" dedi. İkiniz de haftanın gelmeyeceğini biliyordunuz."; },
@@ -231,7 +231,7 @@ const SCENES: Scene[] = [
         run: (w, ok, t) => { t.f.jobs = (t.f.jobs ?? 0) + 1; w.player.money = r2(w.player.money + 250); w.player.law.racon = Math.min(100, w.player.law.racon + 4); if (!ok) record(w, "ticaret", 0.35, 18); rel(w, "cemo", 10); return ok ? "Paketi teslim ettin; kimse yüzüne bakmadı. Cemo parayı elinde katlayarak verdi." : "Köprüde Memur Derya'nın gözü sana takıldı; durdurmadı ama baktı. Paket yerine ulaştı, adın da bir yere yazıldı."; },
         next: () => "cemo15", after: 2 * DAY },
       { id: "kibar", label: "Ben bu işlere girmem, kusura bakma.", check: { attr: "sokak", diff: 4 },
-        run: (w, ok, t) => { if (ok) { w.player.law.racon = Math.min(100, w.player.law.racon + 2); return "Cemo omuz silkti. \"Dürüst adamsın, ona saygım var.\" Bir daha sormayacak gibi baktı."; } t.f.enemy = 1; return h("Cemo'nun yüzü gerildi. \"Seni gördük, unutmayız.\"", "Cemo'nun yüzü gerildi. \"Bak sen... Seni gördük amına koyayım, unutmayız.\""); },
+        run: (w, ok, t) => { if (ok) { w.player.law.racon = Math.min(100, w.player.law.racon + 2); return "Cemo omuz silkti. \"Dürüst adamsın, ona saygım var.\" Bir daha sormayacak gibi baktı."; } t.f.enemy = 1; return h("Cemo'nun yüzü gerildi. \"Seni gördük, unutmayız.\"", "Cemo'nun yüzü gerildi. \"Bak sen… Seni gördük amına koyayım, unutmayız.\""); },
         next: (w, ok) => (ok ? null : "cemo2"), after: 3 * DAY, end: () => "uzak" },
       { id: "ihbar", label: "Komiser Kenan'a anlatırım.", check: { attr: "maske", diff: 6 },
         run: (w, ok, t) => { if (ok) { t.f.jail = 1; bump(w.player, "itibar", 4); return "İsimsiz bir telefon, karakolun arka kapısında beş dakikalık bir konuşma. İki gün sonra Cemo'nun kapısına polis geldi."; } t.f.enemy = 2; return "İhbarın yerine ulaştı; ama ertesi gün Cemo'nun bakışından kimin ihbar ettiğini bildiğini anladın."; },
@@ -319,7 +319,7 @@ const SCENES: Scene[] = [
   },
   {
     id: "hasan4", who: "hasan", hook: "📖 Hasan abi bankta yalnız oturuyor.", when: evening,
-    say: () => "Hasan abi selvilerin altındaki bankta, telefonu elinde. \"Bugün oğlumun yıldönümü. On bir yıldır bu akşam kimseyi aramadım; dişimi sıktım, geçti. Bu akşam seni arayacaktım. Sen geldin.\"",
+    say: () => "Hasan abi selvilerin altındaki bankta, telefonu elinde. \"Bugün oğlumun yıl dönümü. On bir yıldır bu akşam kimseyi aramadım; dişimi sıktım, geçti. Bu akşam seni arayacaktım. Sen geldin.\"",
     choices: [
       { id: "otur", label: "Yanına oturayım abi; sabaha kadar.",
         run: (w) => { const p = w.player; p.energy = Math.max(0, p.energy - 30); rel(w, "hasan", 20); train(w, "irade", 10); bump(p, "maneviyat", 6); return "Gece boyunca oğlunu anlattı: futbol oynarmış, solakmış, kötü şarkı söylermiş. Sabah ezanında Hasan abi kalktı. \"Gece üçte telefonu açan biri lazımmış. Bu sefer sen açtın.\""; },
@@ -327,7 +327,7 @@ const SCENES: Scene[] = [
       { id: "cay", label: "Gel abi, kıraathaneye gidelim; çay benden.",
         run: (w) => { rel(w, "hasan", 12); bump(w.player, "moral", 4); return "Kıraathanenin köşesinde iki çay, bir tavla. Hasan abi iki el kazandı, üçüncüyü sana bıraktı. Kalkarken \"Bu akşamı da geçirdik\" dedi."; },
         next: () => null, end: () => "dost" },
-      { id: "yok", label: "Abi benim de yarın işim var...",
+      { id: "yok", label: "Abi benim de yarın işim var…",
         run: (w) => { rel(w, "hasan", -15); return "\"Tabii evlat, tabii\" dedi Hasan abi. Telefonunu cebine koydu; sen uzaklaşırken bankta tek başına kaldı."; },
         next: () => null, end: () => "otuz" },
     ],
@@ -362,7 +362,7 @@ const SCENES: Scene[] = [
   },
   {
     id: "deniz2", who: "deniz", hook: "📖 Deniz: \"Seninle konuşmamız lazım.\"",
-    say: (w) => (dep(w.player) >= 25 || w.player.law.charges.length || (w.player.story.cemo?.f.crew ?? 0) ? "Deniz kapının önünde bekliyor; yüzü ciddi. \"Gece seslerini duyuyorum. Gözlerin... Bir şey var. Bana doğruyu söyle.\"" : "Deniz merdivende oturmuş, yanında iki bardak çay. \"Seninle konuşmak iyi geliyor. Bunu söylemek istedim, o kadar.\""),
+    say: (w) => (dep(w.player) >= 25 || w.player.law.charges.length || (w.player.story.cemo?.f.crew ?? 0) ? "Deniz kapının önünde bekliyor; yüzü ciddi. \"Gece seslerini duyuyorum. Gözlerin… Bir şey var. Bana doğruyu söyle.\"" : "Deniz merdivende oturmuş, yanında iki bardak çay. \"Seninle konuşmak iyi geliyor. Bunu söylemek istedim, o kadar.\""),
     choices: [
       { id: "dogru", label: "Doğruyu söylerim.",
         run: (w, ok, t) => { const trouble = dep(w.player) >= 25 || w.player.law.charges.length > 0 || (w.player.story.cemo?.f.crew ?? 0) > 0; rel(w, "deniz", trouble ? 6 : 12); t.f.truth = 1; t.f.trouble = trouble ? 1 : 0; return trouble ? "Anlattın. Deniz uzun süre bir şey demedi. Sonra elini tuttu: \"Bilmek, bilmemekten iyi. Gitmiyorum. Ama bekleyeceğimi de bil.\"" : "\"Bana da iyi geliyor\" dedin. Çaylar soğuyana kadar merdivende oturdunuz."; },

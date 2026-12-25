@@ -302,18 +302,17 @@ export function halBas(w: World): string {
   return `<div class="hal-bas" style="--hal:${d.renk}">${icon(k ? `y${k}` : "moral", 4)}<i class="gauge" role="img" aria-label="${esc(k ? `${d.ad}, yüzde ${g}` : d.ad)}"><u style="transform:scaleX(${(k ? Math.max(0.06, g / 100) : 0.02).toFixed(2)})"></u></i></div>`;
 }
 /** What is before one, looked at with half-shut eyes: the street as it is drawn at this hour and under this sky, eight of its dots to one of the canvas. */
-export function gorulen(w: World): number[] {
-  const { en, boy } = TUVAL,
-    cv = document.createElement("canvas"),
+export function gorulen(w: World, { en, boy }: { en: number; boy: number } = TUVAL, n = 8): number[] {
+  const cv = document.createElement("canvas"),
     p = w.player,
-    from = createRenderer(cv, [en * 8, boy * 8]);
+    from = createRenderer(cv, [en * n, boy * n]);
   from.draw(w, { x: p.x, y: p.y - 1, zoom: 1 }, 0, { at: (_id, x, y) => [x, y], alpha: 0, target: null, showPlayer: false, floats: [], quiet: true, plain: true });
   const d = cv.getContext("2d")!.getImageData(0, 0, cv.width, cv.height).data,
     out: number[] = [];
   for (let y = 0; y < boy; y++) for (let x = 0; x < en; x++) {
     const sum = [0, 0, 0];
-    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) for (let k = 0; k < 3; k++) sum[k] += d[((y * 8 + j) * cv.width + x * 8 + i) * 4 + k];
-    out.push(...sum.map((v) => Math.round(v / 64)));
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) sum[k] += d[((y * n + j) * cv.width + x * n + i) * 4 + k];
+    out.push(...sum.map((v) => Math.round(v / (n * n))));
   }
   return out;
 }

@@ -8,7 +8,7 @@ import { hash, rnd2 } from "../core/rng.ts";
 import { tl } from "../core/money.ts";
 import { dative, genitive } from "../core/suffix.ts";
 import type { Tale } from "../world/nizam.ts";
-import { BILARDOCU, BILARDO_SON, CAM, EVDE, JETON, KOC, KUPA, KUPA_SOZ, LAF, MAKINELER, NET, POTACI, POTA_SON, POTA_YER, YARISCI, YOL, type KupaId } from "../world/oyun.ts";
+import { BILARDOCU, BILARDO_SON, CAM, EVDE, JETON, KOC, KUPA, KUPA_SOZ, LAF, MAKINELER, NET, POTACI, POTA_SON, POTA_YER, TENIS, TENISCI, TENIS_SON, YARISCI, YOL, type KupaId } from "../world/oyun.ts";
 import type { Group, View as Sheet } from "./finance.ts";
 import { pursue } from "./chase.ts";
 import { korktu } from "./cakisma.ts";
@@ -113,6 +113,75 @@ export function bilardoOyna(w: World, el: number | null): string {
     return `${o.soz} ${o.oldu} ${BILARDO_SON}`;
   }
   return `${o.soz} ${o.oldu} ${tl(bet)} senin.`;
+}
+// ---- a table of concrete in the yard -----------------------------------------------------------------------------------------------------------------------------------------
+export const raketEl = (w: World): number => clamp(Math.floor((w.player.done.tenis ?? 0) / 3), 0, 6) + (w.player.rpg.attr.beden >= 7 ? 1 : 0);
+export const tenisci = (w: World): (typeof TENISCI)[number] | undefined => TENISCI.find((b) => !w.player.dis?.masa?.includes(b.id));
+const tenisYine = (w: World): (typeof TENISCI)[number] => TENISCI[Math.floor(hash(w.seed, dayOf(minuteOf(w)), 9895) * TENISCI.length)];
+export const tenisSans = (w: World, zor: number): number => clamp(0.58 + (raketEl(w) - zor * 1.15) * 0.08 + ((w.player.govde?.kon ?? 12) - 12) * 0.0014, 0.08, 0.92);
+export function tenisGrup(w: World): Group {
+  const p = w.player,
+    d = p.dis,
+    m = minuteOf(w),
+    day = dayOf(m),
+    b = tenisci(w),
+    o = b ?? tenisYine(w),
+    n = who(w, o.id),
+    tired = p.energy < 12 ? "nefesin yok" : p.stats.saglik < 35 ? "önce iyileş" : (p.govde?.sakat ?? 0) > m ? "sakatsın" : isRaining(w, m) ? "masa ıslak" : "",
+    off = bugun(d?.f, "tenis", day) >= 3 ? "bugünlük tamam" : tired || (p.money < TENIS.para ? "paran yetmiyor" : n && (n.hidden === "away" || (n.hurt ?? 0) > m) ? "bugün yok" : "");
+  return {
+    title: TENIS.ad, note: `${TENIS.not} ${b ? `${(d?.masa?.length ?? 0) + 1}. rakip: ${adOf(w, b)}.` : `Bugün avluda ${adOf(w, o)}.`}`,
+    actions: [
+      { id: "tenis", label: `${adOf(w, o)} ile oyna · beşe gelen alır`, ...(off ? { off } : {}) },
+      { id: "teniszar", label: `Zarla geç · 🎲 %${Math.round(tenisSans(w, o.zor) * 100)}`, ...(off ? { off } : {}) },
+      { id: "duvar", label: "Duvara karşı çalış · 30 dk", ...(bugun(d?.f, "duvar", day) >= 1 ? { off: "bugünlük tamam" } : tired ? { off: tired } : {}) },
+    ],
+  };
+}
+export function tenisOyna(w: World, k: string, el: number | null): string {
+  const p = w.player,
+    d = disOf(w),
+    m = minuteOf(w),
+    day = dayOf(m);
+  if (p.energy < 12 || isRaining(w, m)) return TENIS.bitti;
+  if (k === "duvar") {
+    if (bugun(d.f, "duvar", day) >= 1) return TENIS.bitti;
+    say(d.f, "duvar", day);
+    p.done.tenis = (p.done.tenis ?? 0) + 1;
+    ter(w, 6, 0.6);
+    train(w, "beden", 2);
+    bump(p, "moral", 1.5);
+    unwind(p, day);
+    hold(w, "oyun", 30);
+    return one(w, TENIS.calis, 9897);
+  }
+  const b = tenisci(w),
+    o = b ?? tenisYine(w),
+    n = who(w, o.id);
+  if (bugun(d.f, "tenis", day) >= 3 || p.money < TENIS.para) return TENIS.bitti;
+  const won = el === null ? rnd2(w) < tenisSans(w, o.zor) : el >= 0.55;
+  say(d.f, "tenis", day);
+  p.done.tenis = (p.done.tenis ?? 0) + 1;
+  ter(w, 9, 1);
+  train(w, "beden", won ? 6 : 4);
+  bump(p, "sosyallik", 0.8);
+  unwind(p, day);
+  if (n) n.rel.player = clamp((n.rel.player ?? 0) + (won ? 2.5 : 2), -100, 100);
+  hold(w, "oyun", 30);
+  if (!won) {
+    p.money = Math.round((p.money - TENIS.para) * 100) / 100;
+    bump(p, "moral", -0.5);
+    return `${o.soz} ${o.olmadi} Raket parası ${tl(TENIS.para)}.`;
+  }
+  bump(p, "moral", 3);
+  duy(w, "kazandin", "", 0.6);
+  if (!b) return `${o.soz} ${o.oldu}`;
+  (d.masa ??= []).push(b.id);
+  if (d.masa.length < TENISCI.length) return `${o.soz} ${o.oldu}`;
+  p.done.tenisTepe = 1;
+  bump(p, "taninirlik", 3);
+  bump(p, "itibar", 2);
+  return `${o.soz} ${o.oldu} ${TENIS_SON}`;
 }
 export function bilardoCalis(w: World, el: number | null): string {
   const p = w.player,
@@ -250,8 +319,8 @@ export function jetonSheet(w: World): Sheet {
     d = w.player.dis;
   return {
     title: JETON.ad, sub: JETON.alt, closed: jetonAcik(m) ? undefined : JETON.kapali,
-    lines: [["Yeşil masa", `${d?.bil.length ?? 0}/${BILARDOCU.length} kişi`], ...(d?.kupa.length ? [["Rafında", `${d.kupa.length} kupa`] as [string, string]] : [])],
-    groups: jetonAcik(m) ? [...kupaGrup(w, "bilardo"), bilardoGrup(w), makineGrup(w), netGrup(w)] : [],
+    lines: [["Yeşil masa", `${d?.bil.length ?? 0}/${BILARDOCU.length} kişi`], [TENIS.ad, `${d?.masa?.length ?? 0}/${TENISCI.length} kişi`], ...(d?.kupa.length ? [["Rafında", `${d.kupa.length} kupa`] as [string, string]] : [])],
+    groups: jetonAcik(m) ? [...kupaGrup(w, "bilardo"), bilardoGrup(w), tenisGrup(w), makineGrup(w), netGrup(w)] : [],
   };
 }
 /** At home: the same two on a screen of one's own, and somebody on the other half of the sofa. */

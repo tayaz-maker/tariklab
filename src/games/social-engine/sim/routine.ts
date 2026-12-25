@@ -34,6 +34,8 @@ import { isWinter, sunset } from "../core/season.ts";
 import { calisWhy as idmanWhy, salonAcik } from "./govde.ts";
 import { geriGidecek, kendiGecesi, kutupAcik, okunacak, raftaki } from "./gezi.ts";
 import { EVDE, calisWhy, resimWhy } from "./hobi.ts";
+import type { HobiId } from "../world/hobi.ts";
+import { adaylar, yazWhy } from "./zanaat.ts";
 import { istekYol } from "./heves.ts";
 import { hasTrait } from "./rpg.ts";
 import { doTonight, tonight } from "./child.ts";
@@ -416,20 +418,22 @@ function train(w: World, r: Routine, m: number): Chore | null {
   return null;
 }
 /** What stands at home for one's own hands (sim/hobi.ts), and the press each of them is given. */
-const OWN: Record<string, string> = { saz: "elle:muzik", boya: "tuval", saksi: "sula", tezgahcik: "elle:tamir" };
-const HAND: Record<string, "muzik" | "resim" | "bahce" | "tamir"> = { saz: "muzik", boya: "resim", saksi: "bahce", tezgahcik: "tamir" };
+const OWN: Record<string, string> = { saz: "elle:muzik", boya: "tuval", saksi: "sula", tezgahcik: "elle:tamir", daktilo: "cum", orgu: "elle:orgu" };
+const HAND: Record<string, HobiId> = { saz: "muzik", boya: "resim", saksi: "bahce", tezgahcik: "tamir", daktilo: "yazi", orgu: "orgu" };
 const own = (k: string): boolean => k in OWN;
 /** A wish for a game, the counter it is played at, and what is pressed there, the first of them that can be (sim/dis.ts). */
-const OYUNA: Record<string, [string, ...string[]]> = { masa: ["jeton", "bilardozar", "masa"], pota: ["pota", "tekezar", "sut"], kar: ["kar", "adam", "topu", "kizak"], luna: ["luna", "donme"] };
+const OYUNA: Record<string, [string, ...string[]]> = { masa: ["jeton", "bilardozar", "masa"], tenis: ["jeton", "teniszar", "duvar"], pota: ["pota", "tekezar", "sut"], kar: ["kar", "adam", "topu", "kizak"], luna: ["luna", "donme"] };
 /** Why it is not for tonight: once a day is enough for whoever does it alone. */
 function elWhy(w: World, k: string): string {
   const h = w.player.hobi,
     day = dayOf(minuteOf(w)),
-    id = k === "saz" ? "muzik" : "tamir";
+    id = HAND[k];
   if (k === "saksi") return h?.saksi.some((s) => s && s.su < day) ? "" : "sulandı";
   if (k === "boya") return h?.f["g:resim"] === day ? "bugünlük oldu" : resimWhy(w);
+  // wool is bought by whoever knows what it is to be; what is on the needles already goes on by itself
+  if (k === "orgu" && !w.player.zanaat?.sis) return "şişler boş";
   // whoever is out can still make up their mind to go home for it
-  const why = h?.f[`g:${id}`] === day ? "bugünlük oldu" : calisWhy(w, id);
+  const why = h?.f[`g:${id}`] === day ? "bugünlük oldu" : k === "daktilo" ? yazWhy(w) : calisWhy(w, id);
   return why === EVDE ? "" : why;
 }
 /** An hour to oneself. What it is spent on goes round, so that no two evenings are quite the same. */
@@ -965,7 +969,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     if (at === 0) return false;
     const t = findTarget(w);
     if (at > 0 && own(i.k)) {
-      door(w, "", "serviceAct", "hobi", OWN[i.k], 0); // hands that know what they came for do not mind that something else stands nearer
+      door(w, "", "serviceAct", i.k === "daktilo" || i.k === "orgu" ? "zanaat" : "hobi", i.k === "daktilo" ? `cum:${adaylar(w)[Math.floor(whim(w, m, 77) * 3)]}` : OWN[i.k], 0); // hands that know what they came for do not mind that something else stands nearer
       if (p.held && i.k !== "saksi") giveUp(r, "el", m + 330); // one of them before noon and one after it is an hour well spent; all four in a row is a course
     } else if (t?.kind === "use" && Number(t.id) === i.id) {
       door(w, "", "interact");

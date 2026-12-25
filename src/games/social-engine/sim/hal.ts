@@ -16,6 +16,7 @@ import { waysOf } from "./fame.ts";
 import { bakimAct, bakimlar, duyguMinute, halOf, nedenler } from "./duygu.ts";
 import { evAct, evMinute, evPress, evTale, mutfakSheet, tamiratSheet } from "./ev.ts";
 import { amacAdim, amacSec, hevesAct, hevesMinute, hevesOf, hevesOwn, hevesView, huySec, istekSoz, istekYol, uygunlar } from "./heves.ts";
+import { zanaatPress, zanaatSheet } from "./zanaat.ts";
 import { dersDo, dersKimle, dersNow, hobiAct, hobiDates, hobiMinute, hobiPress, hobiSheet, hobiTale, kac, mikCal, mikNow, type Kapi } from "./hobi.ts";
 import { who } from "./told.ts";
 
@@ -74,7 +75,7 @@ export const halCall = (w: World): Kapi | null => {
 export const halDo = (w: World): string => (dersNow(w) ? dersDo(w, (id, what, own) => sor(w, id, what, own)) : mikNow(w) ? mikCal(w, null) : "");
 
 // ---- the pages (sim/services.ts) --------------------------------------------------------------------------------------------------------------------------------
-export const HAL = new Set(["hal", "mutfak", "tamirat", "hobi"]);
+export const HAL = new Set(["hal", "mutfak", "tamirat", "hobi", "zanaat"]);
 const saat = (h: number): string => (h >= 30 ? `${Math.round(h / 24)} gün` : h >= 1 ? `${Math.round(h)} saat` : "biraz");
 function halSheet(w: World): Sheet {
   const p = w.player,
@@ -105,10 +106,11 @@ function halSheet(w: World): Sheet {
     ],
   };
 }
-export const halSheets = (w: World, id: string): Sheet => (id === "mutfak" ? mutfakSheet(w) : id === "tamirat" ? tamiratSheet(w) : id === "hobi" ? hobiSheet(w) : halSheet(w));
+export const halSheets = (w: World, id: string): Sheet => (id === "mutfak" ? mutfakSheet(w) : id === "tamirat" ? tamiratSheet(w) : id === "hobi" ? hobiSheet(w) : id === "zanaat" ? zanaatSheet(w) : halSheet(w));
 export function halPress(w: World, id: string, action: string): string {
   if (id === "mutfak" || id === "tamirat") return evPress(w, action.replace(/^ocak:/, "pisir:"));
   if (id === "hobi") return hobiPress(w, action);
+  if (id === "zanaat") return zanaatPress(w, action);
   const [k, a = ""] = action.split(":"),
     h = hevesOf(w);
   if (k === "bak") return bakimAct(w, a);
@@ -132,13 +134,14 @@ export function halPress(w: World, id: string, action: string): string {
 }
 
 // ---- with one's own hands (ui/el.ts) ----------------------------------------------------------------------------------------------------------------------------
-export type Tezgahta = { oyun: "ates" | "tel" | "kablo"; ad: string; zor: number; el: number; dinleyen?: boolean };
+export type Tezgahta = { oyun: "ates" | "tel" | "kablo" | "ilmek" | "kare"; ad: string; zor: number; el: number; dinleyen?: boolean };
 export const pan = (w: World, id: string): Tezgahta | null => {
   const t = TARIFLER.find((q) => q.id === id);
   return t ? { oyun: "ates", ad: t.ad, zor: t.zor, el: w.player.mutfak?.lv ?? 0 } : null;
 };
 export const bench = (w: World, id: string): Tezgahta | null => {
   const lv = kac(w.player, id === "sokak" ? "muzik" : id);
-  return id === "muzik" ? { oyun: "tel", ad: "Bir türkü", zor: lv, el: 0 } : id === "sokak" ? { oyun: "tel", ad: "Kaldırımda", zor: lv, el: 4, dinleyen: true } : id === "tamir" ? { oyun: "kablo", ad: "Kapağın altı", zor: lv, el: lv } : null;
+  return id === "muzik" ? { oyun: "tel", ad: "Bir türkü", zor: lv, el: 0 } : id === "sokak" ? { oyun: "tel", ad: "Kaldırımda", zor: lv, el: 4, dinleyen: true } : id === "tamir" ? { oyun: "kablo", ad: "Kapağın altı", zor: lv, el: lv }
+    : id === "orgu" ? { oyun: "ilmek", ad: "İki şiş", zor: lv, el: lv } : id === "foto" ? { oyun: "kare", ad: "Üç kare", zor: lv, el: lv } : null;
 };
 export const stage = (w: World): Tezgahta => ({ oyun: "tel", ad: "Açık mikrofon", zor: Math.min(5, kac(w.player, "muzik") + 1), el: 8, dinleyen: true });

@@ -773,7 +773,7 @@ export function armaganSheet(w: World): Sheet {
     open = armaganAcik(minuteOf(w)),
     know = Object.entries(g.bilir).filter(([id, l]) => l.length && who(w, id)).slice(-4);
   return {
-    title: "Elden Hediyelik", sub: "Sahaf Pasajı'nın ikinci katı. Her dükkândan bir şey, hiçbiri iki tane değil. Paketi Zerafet Hanım yapar; ip artırmaz.", closed: open ? undefined : "Kapalı",
+    title: "Elden Hediyelik", sub: "Sahaf Pasajı'nın ikinci katı. Her dükkândan bir şey, hiçbiri iki tane değil. Paketi Zarafet Hanım yapar; ip artırmaz.", closed: open ? undefined : "Kapalı",
     lines: [["Çantanda", g.paket.length ? g.paket.map((q) => armagan(q.id)?.[1].toLocaleLowerCase("tr")).join(", ") : "paket yok"], ...know.map(([id, l]): [string, string] => [who(w, id)!.title, l.map((z) => ZEVK[z as Zevk][0]).join(", ")])],
     groups: !open ? [] : [{ title: "Vitrin", note: g.paket.length >= 3 ? "Üç paket kolunun altında; dördüncüsü düşer." : "Kime, diye soruyor. Söylemek zorunda değilsin.", actions: vitrin(w).map((q): Action => ({ id: `paket:${q[0]}`, label: `${q[1]} · ${q[3]} · ${tl(q[2])}`, ...(g.paket.length >= 3 ? { off: "elin dolu" } : g.paket.some((x) => x.id === q[0]) ? { off: "çantanda" } : p.money + p.fin.bank < q[2] ? { off: "yetmiyor" } : {}) })) }],
   };
@@ -785,7 +785,7 @@ export function armaganPress(w: World, id: string): string {
   if (verb !== "paket" || !q || g.paket.length >= 3) return "";
   if (!fromPurse(w, q[2], "hediye")) return `${q[1]} ${tl(q[2])}.`;
   g.paket.push({ id: a, m: minuteOf(w) });
-  return `${q[5]} Zerafet Hanım kâğıda sardı, fiyonk yaptı, bozdu, bir daha yaptı. Karşısına geçince uzatırsın.`;
+  return `${q[5]} Zarafet Hanım kâğıda sardı, fiyonk yaptı, bozdu, bir daha yaptı. Karşısına geçince uzatırsın.`;
 }
 
 // ---- every five minutes -------------------------------------------------------------------------------------------------------------------------------------------
