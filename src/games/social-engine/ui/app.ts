@@ -834,7 +834,8 @@ function hud(w: World, now: number): void {
     job.innerHTML = `<small>İş · ${Math.max(0, e.due - m)} dk kaldı · ${tl(e.pay)}</small>${esc(`${cap(e.what)} ${dative(to.title)} götür`)}<span>${esc(where)}</span>`;
   }
   const bag: string[] = [];
-  const state = bodyLine(p, m, innerHeight < 480 ? 2 : touching() ? 3 : 99); // the card grows with it, and a phone has a street to show
+  const small = innerHeight < 480 || (touching() && innerHeight < 620), // a phone on its side, or a short one: under this card there is a map as well
+    state = bodyLine(p, m, small ? 2 : touching() ? 3 : 99); // the card grows with it, and a phone has a street to show
   if (state) bag.push(`<span class="warn">${esc(state.charAt(0).toLocaleUpperCase("tr") + state.slice(1))}</span>`);
   if (p.fish) bag.push(`Kovada <b>${p.fish} balık</b>`);
   if (p.fin.bank) bag.push(`Bankada <b>${tlShort(p.fin.bank)}</b>`);
@@ -844,9 +845,9 @@ function hud(w: World, now: number): void {
   else if (p.fin.loan) bag.push(`Kredi taksiti ${dateText(p.fin.loan.nextDue, false)} · ${tlShort(p.fin.loan.instalment)}`);
   if (p.rent.owed) bag.push(`<span class="warn">Kira borcu ${tlShort(p.rent.owed)}</span>`);
   else if (p.rent.due - m <= DAY) bag.push(`Kira günü ${p.rent.due - m <= DAY - todOf(m) ? "bu akşam" : "yarın akşam"} · ${tl(p.home.rent)}`);
-  // a phone on its side has room for five of them: what presses comes first
-  const weight = (t: string): number => (t.includes("warn") ? 0 : 1),
-    lines = innerHeight < 480 && bag.length > 5 ? [...bag].sort((a, b) => weight(a) - weight(b)).slice(0, 5) : bag;
+  // there is room for five of them: what presses comes first, and a bucket last
+  const weight = (t: string): number => (t.includes("warn") ? 0 : t.startsWith("Kovada") ? 2 : 1),
+    lines = small && bag.length > 5 ? [...bag].sort((a, b) => weight(a) - weight(b)).slice(0, 5) : bag;
   $("bag").hidden = !lines.length;
   if ($("bag").dataset.h !== lines.join("|")) {
     $("bag").dataset.h = lines.join("|");
