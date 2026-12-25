@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
+import { level } from "../core/prices.ts";
 import { rentCap } from "../sim/prices.ts";
 import { DAY, TPM, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2 } from "../core/money.ts";
@@ -135,6 +136,7 @@ test("letting: a board, people who come to look, a key, a deposit, and rent on t
   // over ten months the rent comes, or is owed: it is never lost sight of
   q.tenant!.f.an = 1e12;
   let came = 0,
+    aunts = 0,
     last = purse(w);
   const t = q.tenant!,
     rents = Array.from({ length: 10 }, () => 0);
@@ -143,7 +145,10 @@ test("letting: a board, people who come to look, a key, a deposit, and rent on t
   let dueSum = 0;
   until(w, until_, (m) => {
     q.faults = [];
-    const now = purse(w);
+    // an aunt nobody remembered may leave something on the very morning the rent is due (sim/life.ts): that is not rent
+    // (it is told in the money of that year, and comes in hundreds of the money of the first: core/prices.ts)
+    if (w.toast?.tick === w.tick) aunts += Math.round(Number(/payına ₺([\d.]+) düştü/.exec(w.toast.text)?.[1].replaceAll(".", "") ?? 0) / level() / 100) * 100;
+    const now = r2(purse(w) - aunts);
     if (now - last > 200 && now - last < rent * 12) came = r2(came + now - last);
     last = now;
     if (todOf(m) === hm(9) && new Date(0) && isFirst(m) && m - t.since >= 20 * DAY) dueSum = r2(dueSum + t.rent);
