@@ -72,8 +72,8 @@ export async function duesChecks(browser, base, out) {
         w.folk = { y: 3000, plan: [], pairs: {}, log: [] };
         Object.assign(p.home, { kind: "kira", tier: 1, prop: null, ...more });
       }, [m, more]);
-      const had = await se(() => window.__se.minute());
-      await page.waitForFunction((m) => window.__se.minute() > m, had, { timeout: 20000 });
+      // over into the next one, counted from the minute that was set and not from whatever is read after it
+      await page.waitForFunction((m) => window.__se.minute() > m, m, { timeout: 20000 });
     },
     raise = (id, what) => se(([id, what]) => {
       window.__se.world().player.career.at = { k: "para", id, m: window.__se.minute(), what };
