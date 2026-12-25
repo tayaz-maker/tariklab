@@ -3412,3 +3412,10 @@ and saves are untouched. What was found and repaired:
 - **Saves:** same keys, nothing is written or deleted on opening.
 - **Proof:** `scripts/son100-oyun.test.mjs` 16/16 with the new cases, `scripts/son100-browser.mjs` 14/14, the same 126 damaged saves without an error; the home page with eleven books looked at on 390 x 632, 320, sideways and desktop.
 - Native follow-up: no.
+
+## 2026-12-26 — Çete Savaşları: a browser check no longer hangs on a die
+
+- **Why:** `scripts/cete-telefon-browser.mjs` does a job four times and waits for its receipt. A job succeeds 96 times in 100 at best, and one that fails gives no receipt, as it should; so the check broke by itself now and then (seen on #560 and here).
+- **What:** those two scenes keep the dice on the good side (`luck`). Every assertion stands as it was; the game is unchanged.
+- **Proof:** eight whole runs in a row, `CETE_TELEFON_PASS`.
+- Native follow-up: no.
