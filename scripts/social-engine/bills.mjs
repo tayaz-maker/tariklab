@@ -68,8 +68,8 @@ export async function billChecks(browser, base, out) {
         w.folk = { y: 3000, plan: [], pairs: {}, log: [] };
         Object.assign(p.fin, more);
       }, [m, more]);
-      const had = await se(() => window.__se.minute());
-      await page.waitForFunction((m) => window.__se.minute() > m, had, { timeout: 20000 });
+      // over into the next one, counted from the minute that was set and not from whatever is read after it
+      await page.waitForFunction((m) => window.__se.minute() > m, m, { timeout: 20000 });
     },
     /** One leaf of the bank, however it is reached, and what a press on it says. */
     leaf = async (id) => {

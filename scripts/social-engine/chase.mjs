@@ -61,8 +61,8 @@ export async function chaseChecks(browser, base, out) {
         }
         Object.assign(p, more);
       }, [m, at, car, more]);
-      const had = await se(() => window.__se.minute());
-      await page.waitForFunction((m) => window.__se.minute() > m, had, { timeout: 20000 });
+      // the minute that was set, not one more than whatever is read after it: something may come up in it and hold the clock
+      await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 20000 });
     },
     /** One of them there, awake to one or not. */
     after = (units, more = {}) => se(([units, more]) => {
