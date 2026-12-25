@@ -741,7 +741,7 @@
     { id: 'kaan_alacak', baslik: 'Kaan parasını istiyor', metin: '"Kanka, o altı bin lazım. Ben de sıkıştım biliyorsun."',
       kosul: (s) => (s.borc.kaan > 0 && s.gun - (s.borcGun.kaan || s.gun) >= 6 && !s.kaanOldu ? 3 : 0),
       sec: [
-        { ad: 'Öde', ac: '−6.000₺', kosul: (s) => s.para >= s.borc.kaan, f: (s) => { d(s, 'para', -s.borc.kaan); s.borc.kaan = 0; dc(s, 'kaan', 'bag', 4); return 'Kaan: "Eyvallah."'; } },
+        { ad: 'Öde', ac: '−6.000₺', kosul: (s) => s.para >= s.borc.kaan, f: (s) => { d(s, 'para', -s.borc.kaan); s.borc.kaan = 0; dc(s, 'kaan', 'bag', 4); return 'Kaan parayı saymadı. "Tamam," dedi.'; } },
         { ad: 'Biraz daha zaman', ac: 'Kaan kırılır.', f: (s) => { s.borcGun.kaan = s.gun; dc(s, 'kaan', 'bag', -8); return 'Kaan: "Hep böyle zaten."'; } },
       ] },
     { id: 'cemo_tahsilat', baslik: 'Cemo kapıda', metin: 'Gece yarısı kapı çaldı. Cemo, yanında tanımadığın biri. "Borcun ne oldu? Faizi işliyor."',
@@ -901,7 +901,7 @@
       ] },
     { id: 'h_sabah', kim: 'sponsor', w: (s) => (s.sponsor ? 2 : 0), metin: (s) => (s.saat < 12 ? ['Günaydın. Bugün de sadece bugün. Bir şey olursa ara.', 'Günaydın evlat. Önce kahvaltı et, dünyayı sonra kurtarırsın.', 'Kalktın mı? Bugünün işi bugün: akşama kadar ayık kal, yeter.'] : ['Nasıl gidiyor? Sadece bugün. Bir şey olursa ara.', 'Öğleden sonraları zordur. Elini meşgul et, beni de ara.', 'Aç mısın, öfkeli misin, yalnız mısın, yorgun musun? Bir bak kendine.']),
       cev: [
-        { ad: '"Sağ ol abi."', f: (s) => { d(s, 'istek', -3); dc(s, 'sponsor', 'bag', 2); return 'Hasan abi: "👍"'; } },
+        { ad: '"Sağ ol abi."', f: (s) => { d(s, 'istek', -3); dc(s, 'sponsor', 'bag', 2); return 'Hasan abi: "Gördüm. Akşam sandalyen duruyor."'; } },
         { ad: '"Dün kaydım abi."', kosul: (s) => s.dunKullandi, f: (s) => { d(s, 'istek', -6); d(s, 'mood', 2); dc(s, 'sponsor', 'bag', 4); return 'Hasan abi: "Söylediğin iyi. Bugün yeni gün. Akşam toplantıya gel."'; } },
       ] },
     { id: 'k_ayik', kim: 'kaan', w: (s) => (s.kaanAyik && s.gun - (s.kaanAyikGun || 0) >= 2 ? 2 : 0), metin: (s) => { const g = Math.max(2, s.gun - (s.kaanAyikGun == null ? s.gun - 4 : s.kaanAyikGun)); return `${s.seri >= 2 ? `${s.seri} gün oldu mu senin? ` : ''}Ben ${g} gündür temizim lan. ${g < 8 ? 'Ellerim titriyor' : 'Geceler hâlâ zor'} ama ${g} gün.`; },
@@ -1025,8 +1025,8 @@
         kaan_borc: () => { dc(s, 'kaan', 'bag', -8); return 'Kaan\'a borcunu ödemedin. "Sen de mi?"'; },
         cemo_kurye: () => { s.borc.satici += 500; if (!s.borcGun.satici) s.borcGun.satici = s.gun; return 'Cemo\'nun paketini bırakmadın. "Söz verdin, bozdun. Hesabına beş bin ekledim."'; },
         hekim_kontrol: () => 'Kontrol randevusunu kaçırdın.',
-        sponsor_toplanti: () => { dc(s, 'sponsor', 'bag', -5); return 'Hasan abinin ödevini yapmadın. "Gelmeyi bırakan, içmeye başlar."'; },
-        sahne_cumartesi: () => 'Açık mikrofon geçti gitti.' };
+        sponsor_toplanti: () => { dc(s, 'sponsor', 'bag', -5); return 'Hasan abinin ödevini yapmadın. "Sandalyen boş kaldı. Ben yine oradayım."'; },
+        sahne_cumartesi: () => 'Açık mikrofon geçti gitti.', kom_horoz: () => komKacti(s, 'horoz'), kom_sofra: () => komKacti(s, 'sofra') };
       // günü belli olanlar o gece kapanır; borç, paket ve kontrol bir gün daha bekler
       if (s.gun > g.gun || !['kaan_borc', 'cemo_kurye', 'hekim_kontrol'].includes(g.id)) satirlar.push(gorevBitir(s, g, false, P[g.id]()));
     }
@@ -1058,7 +1058,7 @@
       para: 1200, saglik: 62, istek: 40, mood: 46, tolerans: 35, perf: 70, stok: 0,
       enerji: 0, enerjiMax: 0, seri: 0, geceler: [], kayma: 0, sonKayma: 0, kaymaOncesiSeri: 0,
       isVar: true, hangover: false, yoksunluk: 0, dunKullandi: true, kira: 600,
-      kisiler: kisilerYeni(), ses: sesYeni(), bugunBahane: null, bugun: [], isGitti: false,
+      kisiler: kisilerYeni(), kom: komYeni(), ses: sesYeni(), bugunBahane: null, bugun: [], isGitti: false,
       hedef: null, haftaDiren: 0, haftaDestek: 0, haftaPartner: 0, haftaMaxSuphe: 0,
       kalici: { istekTick: 0, gelir: 0, enerji: 0 },
       atlas: { ev: 0, is: 0, sosyal: 0, destek: 0, riskli: 0, park: 0 },
@@ -1088,6 +1088,7 @@
     if (s.hava === 'yagmur') { d(s, 'mood', -2); s.sabahNot.push(degis(s, 'yagmur', ['Yağmur yağıyor. Şehir gri.', 'Yağmur gece başlamış, durmaya niyeti yok.', 'Yağmur camı tıkırdatıyor. Dışarısı ıslak ve suratsız.'])); }
     if (s.hava === 'kar') { d(s, 'mood', 1); s.sabahNot.push(degis(s, 'kar', ['Kar yağmış. Şehir bir süreliğine sustu.', 'Balkon demirinde iki parmak kar. Kedi izleri merdivene kadar inmiş.'])); }
     if (s.hava === 'sis') s.sabahNot.push(degis(s, 'sis', ['Sis var. Her şey biraz uzak.', 'Sis çökmüş. Karşı apartman yok olmuş.']));
+    komSabah(s);
     const m = modlar(s);
     if (s.detoks > 0) s.detoks--;
     // Kaan bugün ne kullanıyor (o da çoklu kullanıcı)
@@ -1448,6 +1449,7 @@
     if (s.sonKayma === s.gun + 1 && s.kaymaOncesiSeri >= 3) s.kaymaYarin = true;
 
     gorevGece(s, satirlar);
+    komGece(s, satirlar);
     s.tarihce.push({ g: s.gun, i: r1(s.aksamIstek || s.istek), s: r1(s.saglik), p: r1(s.para), t: s.geceler[s.geceler.length - 1] || 'd', k: s.dunMaddeler.length > 1 });
     satirlar.forEach((t) => log(s, t, 'n'));
     // erken son
@@ -1544,6 +1546,7 @@
     L.push(['Beden', d.length ? d.map((x) => IC.DURUMLAR[x].ad + (s.durumlar[x].bilinen ? '' : ' (teşhis edilmemişti)')).join(', ') + '.' : s.saglik >= 70 ? 'Tahlillerin temiz. Beden affedicidir; bir yere kadar.' : 'Teşhis konmuş bir hastalığın yok ama beden yorgun.']);
     const borc = s.borc.kaan + s.borc.satici + (s.para < 0 ? -s.para : 0);
     L.push(['Para', borc > 0 ? `Toplam borcun ${TL(borc)}${s.borc.satici ? ` (bir kısmı torbacıya; en tehlikelisi o)` : ''}.` : s.para >= 2000 ? `Hesabında ${TL(s.para)} var.` : 'Ay sonunu zor getiriyorsun.']);
+    komEpilog(s, L);
     if (s.hik) {
       const H = s.hik;
       if (H.nuri === 9) L.push(['Nuri amca', 'Bakkal ayakta. Vitrinde hâlâ o el yazısı kâğıt var: "Kırk birinci yılımız." Senin için her sabah bir simit ayırıyor.']);
@@ -1917,7 +1920,7 @@
     if (!s.nit) { s.nit = {}; for (const k of Object.keys(NITELIK)) s.nit[k] = { lv: 3, xp: 0 }; }
     for (const k of Object.keys(NITELIK)) if (!s.nit[k]) s.nit[k] = { lv: 3, xp: 0 };
     if (s.sev == null) { s.sev = 1; s.xp = 0; s.puan = 0; }
-    s.perkler = s.perkler || []; s.huylar = s.huylar || []; s.canta = s.canta || {}; s.hik = s.hik || {}; s.bildirim = s.bildirim || [];
+    kom(s); s.perkler = s.perkler || []; s.huylar = s.huylar || []; s.canta = s.canta || {}; s.hik = s.hik || {}; s.bildirim = s.bildirim || [];
     if (!s.kisiler.ece) s.kisiler.ece = { id: 'ece', ad: 'Ece', rol: 'Barmen', bag: 15, suphe: 0, biliyor: true, yalan: 0, gor: 0 };
     if (!s.kisiler.nuri) s.kisiler.nuri = { id: 'nuri', ad: 'Nuri amca', rol: 'Bakkal', bag: 45, suphe: 0, biliyor: false, yalan: 0, gor: 0 };
     if (s.grupSay == null) s.grupSay = 0;
@@ -2519,6 +2522,190 @@
   { const pe = eylem('partner'), f0 = pe.f; pe.f = function (s, m) { const t = f0.call(this, s, m); if (bulasir(s) && !s.denizBulas && !s.amhaneBiliyor && rnd(s) < (kondomVar(s) ? 0.03 : 0.22)) s.denizBulas = s.gun; return t; }; }
 
   /* ---------- Dışa aktarım ---------- */
+  /* ================= Edebiyat komşuları (docs/npc/TarikLab_NPC_kadrosu.md, ADDICTED ilk dalga) =================
+     Mermer Usta, Safiye, Sidre, Meryem Han. Kayıtta s.kom: beş basamaklı bağ, son beş anı, duyulan haberler, hikâye durumu.
+     Olayları rastgele havuza girmez (kosul 0); konuşmalar sıraya koyar. Böylece eski denge ve eski kayıtlar değişmez. */
+  const KOM = IC.KOMSU, KOM_ID = Object.keys(KOM), KOM_BASAMAK = ['yabancı', 'tanıdık', 'dost', 'sırdaş', 'yoldaş'];
+  const KOM_YER = { mermer: ['sosyal', 'park', 'destek'], safiye: ['destek', 'park'], sidre: ['sosyal', 'bakkal', 'park'], meryem: ['riskli', 'bakkal'] };
+  function komYeni() { const o = { haber: [] }; for (const id of KOM_ID) o[id] = { bag: 8, gor: 0, an: [], duydu: [] }; return o; }
+  function kom(s) { if (!s.kom) s.kom = komYeni(); for (const id of KOM_ID) if (!s.kom[id]) s.kom[id] = { bag: 8, gor: 0, an: [], duydu: [] }; if (!s.kom.haber) s.kom.haber = []; return s.kom; }
+  const komBasamak = (b) => (b >= 80 ? 4 : b >= 60 ? 3 : b >= 40 ? 2 : b >= 20 ? 1 : 0);
+  function komBag(s, id, v) { const c = kom(s)[id]; c.bag = clamp(Math.round(c.bag + v), 0, 100); if (v <= -4) c.kizdi = s.gun; }
+  // Anı: oyuncuyla ilgili son beş önemli şey. Söylenmemiş aynı anı ikinci kez yazılmaz.
+  function komAn(s, id, t, simdi) { const c = kom(s)[id]; if (c.an.some((a) => a.t === t && !a.s)) return; c.an.push({ t, g: simdi ? s.gun - 1 : s.gun, s: 0 }); if (c.an.length > 5) c.an.shift(); }
+  // Haber: önemli bir olay ertesi gün bağlı olanlara ulaşır
+  function komHaber(s, k) { const K = kom(s); if (!K.haber.some((h) => h.k === k)) K.haber.push({ k, g: s.gun }); }
+  // Günlük program: herkesin işi, yeri ve bir kaçamağı var
+  function komNerede(s, id) {
+    const K = kom(s), h = s.saat || 8, hs = haftaSonu(s), kotu = s.hava === 'yagmur' || s.hava === 'kar';
+    if (id === 'mermer') { if (K.marmara === 'tedavi') return !hs && h < 13 ? 'destek' : null; if (h < 12) return kotu ? null : 'park'; return K.marmara === 'evde' ? null : 'sosyal'; }
+    if (id === 'safiye') return !hs && h < 12 ? 'destek' : h >= 16 && !kotu ? 'park' : null;
+    if (id === 'sidre') { if (h >= 12) return 'sosyal'; if (dow(s) === 6) return kotu ? null : 'park'; return h < 11 && !s.bakkalKapali ? 'bakkal' : null; }
+    if (id === 'meryem') return dow(s) === 4 && h >= 15 && !s.bakkalKapali ? 'bakkal' : h < 17 ? 'riskli' : null;
+    return null;
+  }
+  // Haritada yanından geçerken duyulan söz
+  function komSoz(s, id) { const c = kom(s)[id], P = KOM[id]; return c.gor ? P.soz[Math.min(3, komBasamak(c.bag))].filter((x) => komUygun(s, x)) : [P.tanisma]; }
+  function komListe(s) {
+    const K = kom(s), L = [];
+    for (const id of KOM_ID) { const yer = komNerede(s, id); if (yer) L.push({ id: 'k_' + id, kom: id, ad: KOM[id].ad, yer, bag: K[id].bag, rol: K[id].gor ? `${KOM[id].rol} · ${KOM_BASAMAK[komBasamak(K[id].bag)]}` : KOM[id].rol, gorusuldu: K[id].son === s.gun }); }
+    return L;
+  }
+  // Gitmiş birinin ya da kapanmış bir yerin adını anan satır söylenmez
+  const komUygun = (s, x) => !(/Ece/.test(x) && (s.hik.eceSon || s.hik.eceKarar === 'gitti')) && !(/bakkal/i.test(x) && s.bakkalKapali) && !(/Kayıkçı/.test(x) && kom(s).kayik !== 'buldu' && /sormuş/.test(x));
+  function kayikEtki(s) { const b = enGucluBahane(s, true); if (b) s.ses[b].cevap = true; d(s, 'istek', -8); d(s, 'mood', 4); }
+  function komKonus(s, id, yer) {
+    const K = kom(s), c = K[id], P = KOM[id], ilk = !c.gor, parca = [], ikram = [];
+    c.gor++; c.son = s.gun; s.sosyalTemas = true; komBag(s, id, ilk ? 12 : 7);
+    // kişiye göre: masa, su, çorba, sıra
+    if (id === 'mermer') { if (yer === 'sosyal') { d(s, 'mood', 2); d(s, 'istek', 2); } else { d(s, 'mood', 2); d(s, 'istek', K.marmara ? -3 : -1); } }
+    if (id === 'safiye') { d(s, 'istek', -3); d(s, 'mood', 2); }
+    if (id === 'meryem') { d(s, 'istek', -4); d(s, 'saglik', 1); d(s, 'mood', 1); ikram.push(degis(s, 'kom_su', ['Meryem Han bardağı doldurdu, önüne koydu.', 'Merdiven altındaki tabureye oturdun. Su geldi.', 'Meryem Han bardağı çalkaladı, doldurdu.'])); }
+    if (id === 'sidre') {
+      if (yer === 'sosyal' && !s.bugun.includes('yemek')) { const f = r1(20 * enf(s)); s.bugun.push('yemek'); d(s, 'saglik', 2); if (s.para >= f) { d(s, 'para', -f); ikram.push(`Sidre önüne bir kâse çorba koydu. −${TL(f)}`); } else ikram.push('Sidre önüne bir kâse çorba koydu; parasını deftere yazdı, sana söylemedi.'); d(s, 'istek', -1); }
+      else { d(s, 'mood', 2); d(s, 'istek', yer === 'sosyal' ? 1 : -2); }
+    }
+    // söz: "yarın gel" denmişti
+    if (c.soz) { if (s.gun === c.soz) { komBag(s, id, 5); komAn(s, id, 'soz_tuttu', true); } c.soz = 0; }
+    // taşınan kesekâğıdı: kime götürdüğün, kimin yanında durduğundur
+    if (s.canta.horoz > 0 && (id === 'mermer' || id === 'safiye')) {
+      s.canta.horoz = 0; const g = gorevAktif(s, 'kom_horoz'); komBag(s, 'meryem', 6); komAn(s, 'meryem', 'yardim');
+      if (id === 'mermer') {
+        K.horoz = 'baba'; K.mermerSir = true; komHaber(s, 'horoz_baba');
+        const erken = komBasamak(c.bag) < 3; if (erken) komBag(s, 'mermer', -5);
+        parca.push(`Kesekâğıdını masaya koydun. Mermer Usta şekerlere baktı, sonra bordroya. ${erken ? KOM.mermer.kizgin[1] + ' Sonra sesi düştü: ' : ''}${KOM.mermer.soz[3][1]}`);
+      } else {
+        K.horoz = 'kiz'; komBag(s, 'safiye', 8); komBag(s, 'mermer', -6); komHaber(s, 'horoz_kiz');
+        parca.push('Kesekâğıdını Safiye\'ye uzattın. Bordroyu okumadı, katlayıp cebine koydu. Şekerlere baktı: "Demek otelde kalıyormuş. Demek aklındaydık."');
+      }
+      if (g) parca.push(gorevBitir(s, g, true, 'Meryem Han\'a verdiğin sözü tuttun.'));
+      return parca.join(' ');
+    }
+    // sırrı ondan önce öğrenmişsen fark eder
+    if (id === 'mermer' && K.mermerSir === 'erken' && !c.fark && !ilk) { c.fark = true; c.kizdi = 0; komBag(s, 'mermer', -11); return `Bordrodaki rakamı bildiğini yüzünden okudu. ${P.kizgin[1]}`; }
+    if (ilk) parca.push(P.tanisma);
+    else {
+      const an = c.an.find((a) => !a.s && a.g < s.gun && P.an[a.t]);
+      const hb = K.haber.find((h) => h.g < s.gun && P.haber[h.k] && !c.duydu.includes(h.k));
+      const kim = komBasamak(c.bag) >= 1 ? KOM_ID.find((o) => o !== id && K[o].gor && P.haber[o] && !c.duydu.includes(o) && komUygun(s, P.haber[o])) : null;
+      const b = Math.min(3, komBasamak(c.bag));
+      const sonra = (id === 'mermer' || id === 'safiye') ? !!K.marmara : id === 'sidre' ? K.kayik === 'buldu' || !!K.marmara : !!K.anahtar;
+      if (an) { an.s = 1; parca.push(P.an[an.t]); }
+      else if (hb) { c.duydu.push(hb.k); parca.push(P.haber[hb.k]); }
+      else if (c.kizdi && s.gun - c.kizdi <= 1) { c.kizdi = 0; parca.push(degis(s, 'kom_k_' + id, P.kizgin)); }
+      else if (kim && c.gor % 2 === 0) { c.duydu.push(kim); parca.push(P.haber[kim]); }
+      else if (sonra && c.gor % 2 === 1) parca.push(degis(s, 'kom_s_' + id, P.sonra.filter((x) => komUygun(s, x))));
+      else parca.push(degis(s, 'kom_' + id + b, P.soz[b].filter((x) => komUygun(s, x))));
+      if (b >= 3 && id === 'mermer') K.mermerSir = K.mermerSir || true;
+    }
+    parca.push(...ikram);
+    // ikinci görüşmede söz ister: yarın yine gel
+    if (c.gor === 2 && komNerede(Object.assign({}, s, { saat: 13, hava: 'acik' }), id)) { c.soz = s.gun + 1; parca.push(P.gel); }
+    // hikâyeler sırasını bekler
+    if (id === 'meryem' && c.gor >= 2 && !K.oda && !K.marmara) { K.oda = 'soruldu'; K.odaGun = s.gun; s.bekleyen.push({ olay: 'kom_oda' }); }
+    if (id === 'meryem' && !K.anahtar && komBasamak(c.bag) >= 2 && (K.horoz === 'baba' || K.horoz === 'kiz')) { K.anahtar = true; s.canta.anahtar = 1; parca.push('Meryem Han önlüğünün cebinden bir anahtar çıkardı. Numarası silinmiş. "Hangi kapıyı açtığını bilen kalmadı. Sende dursun; bende çok var."'); }
+    if (id === 'mermer' && yer === 'sosyal' && c.gor >= 3 && !K.tezgah && !K.marmara && !s.bekleyen.length) { K.tezgah = 'bekliyor'; s.bekleyen.push({ olay: 'kom_tezgah' }); }
+    if ((id === 'sidre' || id === 'mermer') && yer === 'sosyal' && !K.marmara && K.tezgah && K.tezgah !== 'bekliyor' && K.sidre.gor >= 2 && K.mermer.gor >= 3 && s.gun >= (K.evGun || 0) && (K.evSay || 0) < 3 && !s.bekleyen.length) { K.marmara = 'soruldu'; K.evSay = (K.evSay || 0) + 1; s.bekleyen.push({ olay: 'kom_ev' }); }
+    if (id === 'sidre' && yer === 'sosyal' && !K.kayik && komBasamak(c.bag) >= 2 && !s.bekleyen.length) { K.kayik = 'soruldu'; s.bekleyen.push({ olay: 'kom_kayikci' }); }
+    return parca.join(' ');
+  }
+  const KOM_EYLEM_AD = {
+    mermer: { sosyal: ['Mermer Usta\'nın masasına otur', 'Köşe masada eski bir memur. Rezaletini resmî dille anlatır. Meyhane ortamı isteği kaşır.'], park: ['Bankta Mermer Usta\'nın yanına otur', 'Sabahları bu bankta oturur; karşı pencereye bakar.'], destek: ['Poliklinik sırasında Mermer Usta\'yla konuş', 'Sıra numarası elinde, bekliyor.'] },
+    safiye: { destek: ['Safiye\'yle konuş', 'Poliklinik kuyruğunda bir genç kadın. Fısıltıyla konuşur. İstek düşer.'], park: ['Bankta Safiye\'nin yanına otur', 'Akşamüstü meyhanenin kapısını gören bankta oturur.'] },
+    sidre: { sosyal: ['Sidre\'nin tezgâhına otur', 'Meyhanenin sahibi. Sana kadeh koymaz; çorba koyar. Aç kalmazsın (HALT).'], bakkal: ['Bakkalda Sidre\'yle konuş', 'Mutfak alışverişinde. Önce dinler.'], park: ['Gölet başında Sidre\'yle konuş', 'Haftada bir sabah buraya iner. Nedenini sorma.'] },
+    meryem: { riskli: ['Garaj otelinde Meryem Han\'dan su iste', 'Merdiven altında bir tabure, bir bardak su. Bu sokakta isteği düşüren tek kapı.'], bakkal: ['Bakkalda Meryem Han\'la konuş', 'Kasada birinin veresiyesini kapatıyor.'] },
+  };
+  for (const id of KOM_ID) for (const yer of KOM_YER[id]) EYLEMLER.push({ id: `kom_${id}_${yer}`, kom: id, yer, ad: KOM_EYLEM_AD[id][yer][0], ac: KOM_EYLEM_AD[id][yer][1], mini: null, kosul: (s) => komNerede(s, id) === yer && kom(s)[id].son !== s.gun, xp: [['karizma', 1]], f: (s) => komKonus(s, id, yer) });
+  EYLEMLER.push(
+    { id: 'kom_sofra', yer: 'sosyal', ad: 'Sidre\'nin sofrasına otur', ac: (s) => `Söz verdin: üç gün, üç tabak (${kom(s).sofra || 0}/3). Karnın doyar; meyhane ortamı isteği biraz kaşır.`, mini: null, kosul: (s) => kom(s).kayik === 'sofra' && komNerede(s, 'sidre') === 'sosyal' && kom(s).sofraGun !== s.gun, xp: [['irade', 2]],
+      f(s) { const K = kom(s), f = r1(30 * enf(s)); K.sofra = (K.sofra || 0) + 1; K.sofraGun = s.gun; s.sosyalTemas = true; if (!s.bugun.includes('yemek')) s.bugun.push('yemek'); d(s, 'saglik', 2); d(s, 'mood', 2); d(s, 'istek', 2); if (s.para >= f) d(s, 'para', -f); komBag(s, 'sidre', 4);
+        let t = degis(s, 'kom_sofra', ['Mercimek çorbası, yanında turşu. Sidre karşına oturdu, kaşığını izledi.', 'Kuru fasulye, pilav. "Yavaş ye," dedi Sidre. "Tabak kaçmıyor."', 'Sulu köfte. Sidre ekmeği kendi eliyle böldü.']);
+        if (K.sofra >= 3) { K.kayik = 'buldu'; K.kayikGun = s.gun; komBag(s, 'sidre', 8); komAn(s, 'sidre', 'soz_tuttu'); komHaber(s, 'kayikci'); kayikEtki(s); const g = gorevAktif(s, 'kom_sofra'); t += ' Üçüncü tabak bitince Sidre sürgüyü açtı: "Gölet. Sabah yediden önce. Sarı kayık. Benim yolladığımı söyleme; bilir."'; if (g) t += ' ' + gorevBitir(s, g, true, 'Kayıkçı\'nın yerini öğrendin.'); }
+        return t; } },
+    { id: 'kom_kayik', yer: 'park', ad: 'Kayıkçı\'yla kürek çek', ac: 'Gölette sarı kayık. Dokuz yıldır kuru bir adam; nutuk atmaz, kürek uzatır. İstek −6.', mini: null, kosul: (s) => kom(s).kayik === 'buldu' && s.saat < 12 && s.hava !== 'yagmur' && s.hava !== 'kar' && !s.bugun.includes('kom_kayik'), xp: [['beden', 2], ['irade', 2]],
+      f(s) { s.sosyalTemas = true; d(s, 'istek', -6); d(s, 'mood', 3); d(s, 'saglik', 1); return degis(s, 'kom_kayik', ['Kayıkçı küreği uzattı, bir şey sormadı. Yirmi dakika çektin; kollar yandı, kafa sustu.', '"Suya bakma, karşıya bak," dedi Kayıkçı. Bu sabahki tek cümlesi buydu.', 'Kayık göletin ortasında durdu. Kayıkçı termosundan çay koydu. Küreklere baktın, sonra ellerine. Dünkünden az titriyordu.']); } },
+    { id: 'kom_birlikte', yer: 'destek', ad: 'Safiye\'yle birlikte içeri gir', ac: '"Git, söyle. Ben de seninle gelirim." Bir kez. Bu gecenin bahanesine cevap öğrenirsin.', mini: null, kosul: (s) => !kom(s).birlikte && komBasamak(kom(s).safiye.bag) >= 3 && komNerede(s, 'safiye') === 'destek', xp: [['irade', 4]],
+      f(s) { const K = kom(s); K.birlikte = s.gun; s.sosyalTemas = true; s.haftaDestek++; komBag(s, 'safiye', 6); komAn(s, 'safiye', 'yardim'); kayikEtki(s); return 'Kapıya kadar yanında yürüdü. İçeri girmedi; koridordaki sandalyeye oturdu, çantasını dizine koydu. Sen içeride ilk kez yüksek sesle söyledin. Çıktığında oradaydı. Hiçbir şey sormadı; yalnızca kalktı.'; } },
+    { id: 'raf', yer: 'destek', ad: 'Raftan bir sayfa oku', ac: 'Bekleme salonundaki kitaplık. Bir sayfa, bir saat: istek −3, Zihin.', mini: null, kosul: (s) => !s.bugun.includes('raf'), xp: [['zihin', 2]],
+      f(s) { const R = IC.RAF; s.rafNo = ((s.rafNo == null ? Math.floor(rnd(s) * R.length) : s.rafNo + 1)) % R.length; const q = R[s.rafNo]; d(s, 'istek', -3); d(s, 'mood', 1); return `Raftan bir kitap çektin, açıldığı yerden okudun. ${q.yazar}, ${q.eser} (${q.yil}): «${q.soz}» Kenarına biri kurşun kalemle Türkçesini yazmış: ${q.tr}`; } },
+  );
+  GOREV.kom_horoz = { ad: 'Horoz şekeri', ac: 'Kesekâğıdını sahibine ya da kızına götür: öğleden sonra meyhanede Mermer Usta, hafta içi sabah poliklinik kuyruğunda ya da akşamüstü parkta Safiye.', kim: null, yer: 'sosyal' };
+  GOREV.kom_sofra = { ad: 'Sidre\'nin sofrası', ac: 'Üç ayrı gün öğleden sonra meyhanede Sidre\'nin sofrasına otur.', kim: null, yer: 'sosyal' };
+  URUN.horoz = { ad: 'Horoz şekeri', ikon: '🍭', fiyat: 0, yer: null, kalici: true, ac: 'Kesekâğıdında iki horoz şekeri ve bir maaş bordrosu: Mecit Marmara. Sahibine ya da kızına götür.' };
+  URUN.anahtar = { ad: 'Numarası silinmiş anahtar', ikon: '🗝', fiyat: 0, yer: null, kalici: true, ac: 'Meryem Han verdi. Hangi kapıyı açtığını bilen kalmadı.' };
+  function komKacti(s, ne) {
+    const K = kom(s);
+    if (ne === 'horoz') { s.canta.horoz = 0; K.horoz = 'yok'; komBag(s, 'meryem', -5); komAn(s, 'meryem', 'soz_tutmadi'); return 'Kesekâğıdı cebinde ezildi; şekerler kırıldı. Meryem Han\'a verdiğin sözü tutmadın.'; }
+    K.kayik = 'yok'; komBag(s, 'sidre', -5); komAn(s, 'sidre', 'soz_tutmadi'); return 'Sidre\'nin sofrasına oturmadın. Ayırdığı tabaklar soğudu.';
+  }
+  function komGece(s, satirlar) {
+    if (!s.kom) return; const K = kom(s);
+    for (const id of KOM_ID) { const c = K[id]; if (c.soz && s.gun >= c.soz) { if (c.son !== c.soz) { komBag(s, id, -3); komAn(s, id, 'soz_tutmadi'); } c.soz = 0; } }
+    const tanidik = KOM_ID.filter((id) => K[id].gor >= 2);
+    if (s.sonKayma === s.gun + 1) for (const id of tanidik) komAn(s, id, 'kayma');
+    else if ([7, 14, 21].includes(s.seri)) for (const id of tanidik) komAn(s, id, 'temiz');
+    if ((K.oda === 'bakti' || K.oda === 'hayir') && !K.horoz && s.gun >= (K.odaGun || 0) + 2) K.horoz = 'meryem';
+    if (K.marmara === 'evde' && s.gun >= (K.evdeGun || 0) + 3 && K.safiye.bag >= 40) { K.marmara = 'tedavi'; satirlar.push('Safiye babasını polikliniğe yazdırmış. Mermer Usta sabahları sıra bekliyormuş.'); }
+  }
+  const KOM_YER_AD = { sosyal: 'öğleden sonra meyhanede', park: 'parkta', destek: 'sabah poliklinik kuyruğunda', riskli: 'gündüz garaj otelinde', bakkal: 'bakkalda' };
+  function komSabah(s) {
+    if (!s.kom) return; const K = kom(s), id = KOM_ID.find((x) => K[x].soz === s.gun); if (!id) return;
+    const yer = komNerede(Object.assign({}, s, { saat: id === 'safiye' && haftaSonu(s) ? 17 : id === 'mermer' || id === 'sidre' ? 13 : 9 }), id);
+    if (yer) s.sabahNot.push(`Dün söz verdin: ${KOM[id].ad} bugün seni bekliyor, ${KOM_YER_AD[yer]}.`);
+  }
+  function komEpilog(s, L) {
+    if (!s.kom) return; const K = kom(s);
+    if (K.marmara === 'tedavi') L.push(['Marmara ailesi', 'Mermer Usta polikliniğe gidip geliyor; sıra numaralarını cüzdanında biriktiriyor. Safiye en küçüğün ayakkabısını hâlâ düzeltmiyor.']);
+    else if (K.marmara === 'evde') L.push(['Marmara ailesi', 'Mermer Usta evde. Bazı akşamlar meyhanenin önünden geçiyor, girmiyor. Bazı akşamlar giriyor.']);
+    else if (K.mermer.gor >= 2) L.push(['Mermer Usta', 'Mermer Usta hâlâ o köşe masada. Sidre fişlerini sarı küpte biriktiriyor.']);
+    if (K.kayik === 'buldu') L.push(['Kayıkçı', 'Sabahları gölette sarı bir kayık var. Küreklerden biri senin için boş duruyor.']);
+    if (K.anahtar) L.push(['Meryem Han', 'Garaj oteli satıldı mı, bilmiyorsun. Numarası silinmiş anahtar hâlâ cebinde.']);
+  }
+  OLAYLAR.push(
+    // Grok içerik paketinden (ad-ic-16), koda göre düzeltilerek: sayıyı şişirmek toplantı sayılmaz
+    { id: 'hasan_kacinci', baslik: 'Kaçıncı?', tekSefer: true, metin: 'Grup çıkışı. Hasan abi kapıda çay bardağını pervaza bıraktı. "Bu hafta kaçıncı toplantın?" Slogan söylemedi; sayıyı bekliyor.',
+      kosul: (s) => { const g = s.sponsor && gorevAktif(s, 'sponsor_toplanti'); return g && [1, 2].includes(g.veri.say || 0) ? 2 : 0; },
+      sec: [
+        { ad: 'Doğru sayıyı söyle', ac: 'Söylemek gitmek değildir; ama yalan da değildir.', f: (s) => { const g = gorevAktif(s, 'sponsor_toplanti'), n = g ? g.veri.say || 0 : 0; dc(s, 'sponsor', 'bag', 3); return `"${n}," dedin. Hasan abi başını salladı: "Üçe ${3 - n} kaldı. Sandalyen duruyor."`; } },
+        { ad: 'Bir fazla söyle', ac: 'Yalan. Hasan abi yoklama tutmaz; ama kimin gelmediğini bilir.', f: (s) => { dc(s, 'sponsor', 'bag', -5); d(s, 'mood', -2); return 'Hasan abi bardağını aldı. "Dün seni görmedim evlat. Saymayı ben de bilirim." Sayı değişmedi.'; } },
+        { ad: '"Bırakıyorum ödevi."', ac: 'Ödev kapanır. Hasan abi kırılır, istek artar.', f: (s) => { const g = gorevAktif(s, 'sponsor_toplanti'); dc(s, 'sponsor', 'bag', -5); d(s, 'istek', 3); if (g) gorevBitir(s, g, false, 'Ödevi bıraktın.'); return 'Hasan abi bir şey demedi. Bardağını yıkadı, yerine koydu. "Kapı aynı kapı. Gelecek toplantı da yerinde."'; } },
+      ] },
+    { id: 'kom_oda', baslik: 'Üç numara', kosul: () => 0,
+      metin: 'Garaj otelinin merdiven altı. Meryem Han önüne bir bardak su, yanına bir kesekâğıdı koydu. İçinde iki horoz şekeri ve katlanmış bir maaş bordrosu: Mecit Marmara. "Üç numara. Günlerdir yok. Hesabı kapandı. Bu kaldı."',
+      sec: [
+        { ad: 'Sahibini bulurum', ac: 'Görev başlar: şekeri sahibine ya da kızına götür. Söz vermiş olursun.', f: (s) => { const K = kom(s); K.oda = 'aldi'; s.canta.horoz = 1; gorevEkle(s, 'kom_horoz', s.gun + 4); komBag(s, 'meryem', 6); return 'Kesekâğıdını cebine koydun. Meryem Han başını salladı: "Meyhanede oturan bir memur varmış. Kızı da sabahları poliklinik kuyruğunda bekliyormuş."'; } },
+        { ad: 'Bordroya bak, geri koy', ac: 'Adamın sırrını ondan önce öğrenirsin; taşımazsın.', f: (s) => { const K = kom(s); K.oda = 'bakti'; K.mermerSir = K.mermerSir || 'erken'; komBag(s, 'meryem', -2); komAn(s, 'meryem', 'kirgin'); return 'Bordronun altında bir kesinti, bir avans, bir avans daha. Net: sıfıra yakın. Kâğıdı katlayıp geri koydun. Meryem Han bir şey demedi; kesekâğıdını önlüğünün cebine attı.'; } },
+        { ad: 'Karışma', ac: 'Reddetmek de bir cevaptır.', f: (s) => { const K = kom(s); K.oda = 'hayir'; komBag(s, 'meryem', -4); komAn(s, 'meryem', 'kirgin'); return 'Suyu içtin, kalktın. Meryem Han kesekâğıdını aldı, bardağı yıkadı. Arkandan bakmadı.'; } },
+      ] },
+    { id: 'kom_tezgah', baslik: 'Bin lira', kosul: () => 0,
+      metin: 'Akşamüstü, meyhane. Safiye kapının yanında babasını bekliyor; içeri girmiyor. Köşe masadan Lütfi Bey ayağa kalktı: "Masamdaki bin lira yok. Bu kız yanımdan geçti." Sidre sürgüyü çekti. Safiye\'nin hırkasının cebinden katlanmış bir banknot çıktı. Fısıltıyla: "Ben almadım." Mermer Usta köşesinde, bardağına bakıyor.',
+      sec: [
+        { ad: 'Garsona dön: "Sen gördün."', ac: 'Tanık konuşursa Safiye temize çıkar. Konuşmazsa leke kalır.', kontrol: ['karizma', 5], f: (s, ok) => { const K = kom(s);
+          if (ok) { K.tezgah = 'tanik'; komBag(s, 'safiye', 14); komAn(s, 'safiye', 'yardim'); komBag(s, 'mermer', -5); komAn(s, 'mermer', 'kirgin'); komBag(s, 'sidre', 3); komHaber(s, 'tanik'); d(s, 'mood', 4); return 'Garson tepsiyi bıraktı. "Parayı kızın cebine Lütfi Bey koydu. Paltosunu alırken. Gördüm." Sidre sürgüyü açtı, kapıyı gösterdi: "Lütfi Bey. Hesabınız bizden." Safiye sana baktı; bir şey demedi, başını eğdi. Mermer Usta ayağa kalkmaya davrandı, oturdu.'; }
+          K.tezgah = 'tanikyok'; komBag(s, 'safiye', 4); komBag(s, 'sidre', -2); d(s, 'mood', -3); return 'Garson yere baktı: "Ben bir şey görmedim abi." İşinden olmaktan korkuyor. Sidre bin lirayı kasadan çıkarıp Lütfi Bey\'in önüne koydu: "Kız benim misafirim. Konu kapandı." Kapanmadı; Safiye banknotu masaya bırakıp çıktı.'; } },
+        { ad: 'Bin lirayı sen ver, kapansın', ac: '−1.000₺. Rezalet çıkmaz; ama ödemek, inanmak gibi durur.', kosul: (s) => s.para >= 100, f: (s) => { const K = kom(s); d(s, 'para', -100); K.tezgah = 'odedi'; komBag(s, 'sidre', 6); komBag(s, 'safiye', -8); komAn(s, 'safiye', 'borc'); komHaber(s, 'odedi'); return 'Parayı masaya koydun. Lütfi Bey saydı, cebine attı. Sidre sürgüyü açtı. Safiye yanından geçerken durdu: "Ödediniz. Demek inandınız." Sesi yükselmedi bile.'; } },
+        { ad: 'Karışma', ac: 'Senin kavgan değil.', f: (s) => { const K = kom(s); K.tezgah = 'karismadi'; komBag(s, 'safiye', -12); komAn(s, 'safiye', 'kirgin'); komBag(s, 'sidre', -3); d(s, 'mood', -3); return 'Bardağına baktın. Sidre parayı kasadan kapattı, Lütfi Bey\'e kapıyı gösterdi. Safiye çıkarken kimseye bakmadı. Mermer Usta\'nın omuzları sarsılıyordu; o da kalkmadı.'; } },
+      ] },
+    { id: 'kom_ev', baslik: 'Gidecek yer', kosul: () => 0,
+      metin: 'Sidre fişi katladı; Mermer Usta\'nın önüne değil, senin önüne koydu. "Marmara günlerdir bu masada. Ya evine gider ya bu kapıyı ona da sürgülerim." Mermer Usta ayağa kalktı, sandalyeye tutundu: "Sayın beyefendi, bana refakat eder misiniz? Kapıya kadar tek başıma gidebiliyorum. Zile uzanamıyorum."',
+      sec: [
+        { ad: 'Eve götür, zile sen bas', ac: (s) => (kom(s).safiye.gor ? 'Safiye akşamları evde; kapıyı o açar.' : 'Kapıyı kimin açacağını bilmiyorsun.'), f: (s) => { const K = kom(s);
+          if (K.safiye.gor >= 1 && K.safiye.bag >= 15) { K.marmara = 'evde'; K.evdeGun = s.gun; komBag(s, 'mermer', 12); komAn(s, 'mermer', 'yardim'); komBag(s, 'safiye', 12); komBag(s, 'sidre', 6); komAn(s, 'sidre', 'yardim'); komHaber(s, 'eve'); d(s, 'mood', 5); d(s, 'istek', -4); xpVer(s, 'irade', 2); return 'Üç kat merdiven. Her sahanlıkta durdu, ceketini düzeltti. Zile sen bastın. Kapıyı Safiye açtı. "Baba." Tek kelime. Kenara çekildi; Mermer Usta eşikte ayakkabılarını çıkardı, içeriden bir çocuk sesi geldi. Safiye kapıyı kapatmadan sana baktı. "Siz de girin" demedi. "Yarın gelin" dedi.'; }
+          K.marmara = null; K.evGun = s.gun + 2; komBag(s, 'mermer', -6); d(s, 'mood', -4); return 'Zile bastın. Kapıyı tanımadığın bir kadın açtı; gözleri kızarmış, kucağında bir çocuk. "Maaş nerede Mecit?" Mermer Usta cevap veremedi. Kapı kapanmadı, ama o merdiveni indi; sen de arkasından. Aşağıda durdu: "Kapıyı kimin açacağını bilmek lazımmış efendim. Kızım açsaydı girerdim."'; } },
+        { ad: 'Önce polikliniğe götür', ac: 'Tedavi başlar; ama ailenin kararını sen vermiş olursun.', f: (s) => { const K = kom(s); K.marmara = 'tedavi'; K.evdeGun = s.gun; komBag(s, 'mermer', 6); komBag(s, 'sidre', 8); komAn(s, 'sidre', 'yardim'); if (K.safiye.gor) komBag(s, 'safiye', -8); komHaber(s, 'tedavi'); d(s, 'istek', -3); xpVer(s, 'irade', 2); return 'Ertesi sabah poliklinik kuyruğunda yanında durdun. Formu kendi doldurdu; el yazısı hâlâ memur yazısı. "Yatış değil, ayaktan takip," dedi doktor. Mermer Usta sıra numarasını cüzdanına koydu: "İlk defa bir evrakın altına kendi adıma imza attım efendim." Eve haber veren olmadı; Safiye başkasından duyacak.'; } },
+        { ad: 'Benim işim değil', ac: 'Reddetmek de bir cevaptır.', f: (s) => { const K = kom(s); K.marmara = null; K.evGun = s.gun + 4; komBag(s, 'sidre', -6); komAn(s, 'sidre', 'kirgin'); komBag(s, 'mermer', -4); return 'Fişi geri ittin. Sidre bir şey demedi; fişi kasaya değil, sarı küpe attı. Mermer Usta oturdu: "Haklısınız efendim. Ben de olsam refakat etmezdim kendime."'; } },
+      ] },
+    { id: 'kom_kayikci', baslik: 'Kayıkçı', kosul: () => 0,
+      metin: 'Kapanışa yakın. Sidre sürgüyü çekti, karşına oturdu. "Karşıya geçmek istiyorsun; yüzünden belli. Geçiren biri var, ona Kayıkçı derler. Dokuz yıldır kuru. Sabahları gölette kürek çektirir; kimseye nutuk atmaz. Yerini bir ben bilirim. Önce soframa otur: üç gün, üç tabak. Aç adamı o kayığa bindirmem."',
+      sec: [
+        { ad: 'Otururum', ac: 'Görev başlar: üç ayrı gün Sidre\'nin sofrasına otur. Söz vermiş olursun.', f: (s) => { const K = kom(s); K.kayik = 'sofra'; K.sofra = 0; gorevEkle(s, 'kom_sofra', s.gun + 6); komBag(s, 'sidre', 5); return 'Sidre önüne bir kaşık koydu. "Yarın. Çorba mercimek."'; } },
+        { ad: 'Ece\'den öğrenirim', ac: 'Arkasından sormuş olursun. Sidre duyar.', kosul: (s) => !s.hik.eceSon && s.hik.eceKarar !== 'gitti', kontrol: ['sokak', 5], f: (s, ok) => { const K = kom(s); komBag(s, 'sidre', -10);
+          if (ok) { K.kayik = 'buldu'; K.kayikGun = s.gun; komHaber(s, 'kayikci'); kayikEtki(s); return 'Ece bardağı silerken söyledi: "Gölet. Sabah yediden önce. Sarı kayık." Ertesi sabah oradaydı. Sidre de duymuştu; akşam kapıdan girerken yüzüne baktı, tabağını yine de koydu.'; }
+          K.kayik = 'yok'; return 'Ece omuz silkti: "Bilsem de söylemem. Sidre abla duyar." Duydu da.'; } },
+        { ad: 'İstemem', ac: 'Karşıya geçmek isteyen sen değilsin; öyle diyorsun.', f: (s) => { const K = kom(s); K.kayik = 'hayir'; komBag(s, 'sidre', -2); return 'Sidre sürgüyü açtı. "Olur. Kapı da kayık da yerinde."'; } },
+      ] },
+  );
+
   const ADX = {
     MAX_GUN, GUNLER, GUN_JETON, gunJeton, YERLER, EYLEMLER, OLAYLAR, BAHANELER, RUTBELER, ATLAS, SON_METIN, HEDEFLER,
     yeniOyun, gunBasla, eylemler, eylemYap, aksamBasla, aksam, gece, siradakiOlay, olayCoz, yeniGun, saglikTavan, SINAV, SES_CEVAP, bolgeGecis,
@@ -2526,7 +2713,7 @@
     MESAJLAR, mesajSecenek, mesajCevapla, mesajUret, IC, sesSecenek, sesKonus, sesIsrar, diyalogAgaci, etkiUygula,
     rutbe, bahane, hedef, modlar, maxSuphe, bilenSayisi, toplamYalan, enGucluBahane, stokFiyat, geceFiyat, dow, haftaSonu, rnd,
     NIYETLER, niyetSecenekleri, niyetUygula, haberler, banka, yasal, nobetRiski, TL, ayrildi, cemoGider,
-    NITELIK, GECMISLER, HUYLAR, YETENEKLER, URUN, karakter, yetenekListe, yetenekAl, urunler, satinAl, ESYA, satilik, esyaSat, yazListe, yazGonder, taksiFiyat, taksi, skuterFiyat, skuterVar, skuterKirala, saglikVeri, adimEkle, evdeAnne, cantaListe, esyaKullan, rpgHazirla, att, perk, sans,
+    komListe, komNerede, komBasamak, komSoz, KOM_BASAMAK, NITELIK, GECMISLER, HUYLAR, YETENEKLER, URUN, karakter, yetenekListe, yetenekAl, urunler, satinAl, ESYA, satilik, esyaSat, yazListe, yazGonder, taksiFiyat, taksi, skuterFiyat, skuterVar, skuterKirala, saglikVeri, adimEkle, evdeAnne, cantaListe, esyaKullan, rpgHazirla, att, perk, sans,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = ADX;
   else root.ADX = ADX;

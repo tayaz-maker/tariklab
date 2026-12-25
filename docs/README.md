@@ -27,6 +27,7 @@ One row per game, one guide per row. The catalogue in `src/lib/games.ts` decides
 | Home page: cabinet, books, engravings | [scripts/kapak-studyo/README.md](../scripts/kapak-studyo/README.md) |
 | Maps drawn with PixiJS | [TARIKLAB_PIXIJS_MAP_STATUS.md](TARIKLAB_PIXIJS_MAP_STATUS.md) |
 | Polish: what is translated and what is not | [TARIKLAB_PL_COVERAGE.md](TARIKLAB_PL_COVERAGE.md) |
+| Literary neighbours: the cast for every game, its rules and first waves (Turkish, the owner's design) | [npc/TarikLab_NPC_kadrosu.md](npc/TarikLab_NPC_kadrosu.md) |
 | Publishing | [OPS.md](../OPS.md) |
 
 ## Retired / Archived

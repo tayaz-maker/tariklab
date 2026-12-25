@@ -865,7 +865,7 @@ body.giris .ov.sah .modal:has(.kapi){max-height:74vh}
   .ov.sah .choices{gap:6px;margin-top:6px}.ov.sah .choices .ch{padding:0 6px!important}.ov.sah .choices .ch b{font-size:13.5px;line-height:1.3}.ov.sah .choices .ch>span{display:block;font-size:11.5px;line-height:1.35}
   body:not(.giris) .ov.sah .choices:not(.karar){grid-template-columns:1fr 1fr!important}
   .modal.xwide h2{font-size:15px;margin:0 0 6px}.modal.xwide .sub{display:none}
-  .hatlas{grid-template-columns:auto minmax(0,1fr)}.modal.xwide #bigmap{width:auto;height:calc(100vh - 128px);height:calc((100dvh - var(--ust) - var(--alt)) - 128px)}.modal.xwide .alist{max-height:calc(100vh - 84px);max-height:calc((100dvh - var(--ust) - var(--alt)) - 84px)}
+  .hatlas{grid-template-columns:auto minmax(0,1fr)}.modal.xwide .hmap{width:min-content}.modal.xwide #bigmap{width:auto;height:calc(100vh - 128px);height:calc((100dvh - var(--ust) - var(--alt)) - 128px)}.modal.xwide .alist{max-height:calc(100vh - 84px);max-height:calc((100dvh - var(--ust) - var(--alt)) - 84px)}
   .modal.xwide .ak{grid-template-columns:minmax(0,1fr)}.modal.xwide .akr{display:none}
 }
 @media (min-width:600px) and (max-width:860px) and (min-height:481px){.ak{grid-template-columns:200px minmax(0,1fr)}}

@@ -112,7 +112,6 @@ Append after a meaningful website change to a game or shared brand/content. Skip
 - Native follow-up: yes (paused) — later standalone DARBE-H! should ship this repaired catalog, not the inverted-curve dump.
 - Commits: `grok/darbe-h-balance-repair`.
 
-
 ### 2026-09-18 — DARBE-H! full wave (duel sibling)
 - Web change: DARBE-H! is live as the third VETO-H! / GETT-OH! sibling. Shared duel engine, own theme id `darbe-h`, 300 DRB cards, five crisis decks, KP, telex/briefing visual identity, procedural card faces. Canonical route `/oyna/darbe-h`. Saves/settings/onboarding isolated; no shared `tariklab.duel.*` fallback. İHTİLAL untouched.
 - Content: yes. Artwork: procedural SVG (no painted webp pack). Audio: no.
@@ -507,14 +506,11 @@ Chromium must pass before integration.
 - Instrumented actual renderers, paired 320/390/1440 screenshots/costs and all-live-route cold costs cover this scope. Inventory: `docs/MAP_PERFORMANCE_ASSET_AUDIT.md`; implementation/evidence contract: `docs/MAP_STATIC_CACHE_CHECKPOINT.md`. No asset deletion or claim of unmeasured network savings.
 - Native paused; same presentation-only cache policy is a later parity task. Novella LATER; SON KÖY WIP untouched.
 
-
-
 ## 2026-10-05 — A1 HANEDANIAN release repair candidate
 
 - PR #113, head `cac09e1341e6dbfd72ee41298557f88052ddf8c9`: redirected cached HTML is normalized; all mandatory download bodies finish before atomic package writes. No gameplay, save, shared content/artwork or native changes.
 - Local targeted23/23, lint and build PASS. Real Chromium reproduces the minimal old redirect failure and passes patched 19-file online/offline save reload. Workers preview1440/390/320 passes exact-worker/two-reload/zero-error checks, artifact `11321769395`; preview is not production evidence.
 - General CI and normal gated merge/two-host production closure remain pending. #111 is blocked until A1 closes. Native remains paused; B7 excludes generated raster trials from production.
-
 
 ## 2026-10-05 — A1/A3 closed; A2 and D5 independent release heads
 
@@ -523,7 +519,6 @@ Chromium must pass before integration.
 - #111 rebased onto repaired main; head `eb5913d97ffe387033b315c1560ee25a691f263d`. Local68 targeted tests, lint and production build PASS. Fresh CI pending; no merge. Original map code unchanged from prior tested head; only fixture description and per-host artifact splitting changed in verification support.
 - D5 #114 head `316355d72153e1804a906f3e2d5d62f2cd349577`: isolated three-file brace-expansion lock/consumer regression/evidence patch. Baseline2 PASS/12 FAIL → patched14/14 PASS; build/typecheck/lint/IP gates PASS. Fresh CI required. Shared run-state/ledger kept here to avoid overlap with #111. No application, save, gameplay, NOTICE or native change.
 - B1–B10 accepted new art remains0/900; failed original vector probes are isolated outside production. B11 legal engine fixtures21/21 pass; reported browser/legacy-save P1 remains unconfirmed. C–F work and independent human gates remain open.
-
 
 ## 2026-10-05 — A2 production closed, D5 dependency release
 
@@ -537,7 +532,6 @@ Chromium must pass before integration.
 - Visible placeholder/broken/absent images fail; clipped/offscreen lazy art is not forced. Existing duel browser gate now exercises deterministic readiness fixtures without changing workflow budgets.
 - Local helper/CI guard tests 28/28, changed-script ESLint, typecheck, build:dev and production build PASS (migration step skipped under its existing no-DATABASE_URL contract). Local Chromium crashed at launch (SIGSEGV); browser CI and production proof remain pending. The identical legacy capture flow is shared by local CI and production callers. Owner Astra, PR none. Scope/evidence: `docs/DUEL_VISIBLE_ART_READINESS.md`.
 
-
 ### 2026-10-05 — #116 proof release closed
 - Normal merge `9e50404c0573e1cf9e2dd7e623c9c8bd98b95e56`; exact-head8/8+Vercel and own main37270312084 SUCCESS. www+Workers each24 duel UI scenarios, VETO/GETT300-card archives and unchanged legacy saves; actual origins/11 hashes checked;8 production PNGs opened, artifact11328870080 digest verified.
 - Test/evidence-only change; application, artwork/content and native output unchanged. Native remains paused. Full900-card redesign, offline upgrade and human gates stay open; see B10 checkpoint JSON for scoped evidence.
@@ -546,7 +540,6 @@ Chromium must pass before integration.
 - Content: presentation copy only (TR/EN/PL draft); Artwork: original CSS only; Gameplay/rules/save: no; UI/presentation: yes; Shared-content source: no new external asset.
 - Native follow-up: yes, only after web release; native remains paused. Browser/offline/build transfer gates and PL native review remain open; no release claim.
 - Commits: branch `astra/tc-sim-job-start-outcome`, based on `9e50404`; see `outputs/tc-sim-job-start-outcome/CHECKPOINT.md` in this checkpoint.
-
 
 ### 2026-10-05 — #117 TC result and #118 bounded rule proof released
 - #117 normal merge `539df6ee8cd3fe1e56b4a7833bffcc8953765488` after9/9+Vercel: actual job-start result, rules/save unchanged. Dedicated production37276537798 attempt2 passed22 cases per host with four exact hashes; six PNGs inspected. First attempt rejected previous-main bytes before deployment completion; no gate changed.
@@ -557,18 +550,15 @@ Chromium must pass before integration.
 - TC stylesheet only; shared engine/CSS, rules, data, save, localization and artwork unchanged. No native work; any native parity follow-up waits for a verified web release.
 - 29 targeted tests, production build and typecheck PASS. Old-CSS/candidate browser comparison, full suite, CI and production remain open; see `outputs/tc-dashboard-row-layout/CHECKPOINT.md`.
 
-
 ### 2026-10-05 — #119 TC dashboard title release closed
 - Normal merge `be160c95eb5283e5ed2ce8bf139ef7aa714d329d` after9/9+Vercel; main37282054896 SUCCESS. TC CSS-only8 lines/+324B; all game/rule/save/shared styles and native output unchanged, native paused.
 - Dedicated37282054880 attempt2 passed22 cases on each public host, exact CSS/app/outcome hashes,76 dashboard measurements and12 non-dashboard null per host;1440/390/320, warm-worker offline reload and synthetic-v1 migration. Both ZIP digests checked,6 PNGs opened. Attempt1 stopped on old CSS before deployment readiness; no gate or timeout changed.
 - Existing mixed EN/PL body copy, all-route old-worker/archive-save review and full visual/art quality remain open. Detailed IDs/digests/cost samples are in `docs/evidence/2026-10-05-tc-dashboard-layout-release.json`.
 
-
 ### 2026-10-05 11:52 UTC — approved card references and active priority
 - Documentation checkpoint only; verified A1–A3/#113/#111 remain merged with two-host proof; main be160c95/full CI37282054896 SUCCESS. #116–119 immutable release evidence is retained.
 - B3 exact approved targets recovered and visually inspected privately; reference pixels are not copied into web/canonical/native repos or used as asset material. Reference emblems, people, lettering and compositions are excluded.
 - New art acceptance remains0/900. B10 pack/cohort validation and separate game-specific procedural surface work are in progress, not production. Latest user prioritizes B; unrelated local TC i18n b32a4dd is preserved/deferred. Native remains paused.
-
 
 ### 2026-10-05 — Grok card-art ownership handoff (documentation only)
 - User assigned VETO/GETT/DARBE 900-card art/frame/generator/assets to Grok; Astra retains later immutable-data/engine/save/quality/release review and non-card scope. No new art or production output in this checkpoint.
@@ -581,14 +571,12 @@ Chromium must pass before integration.
 - Real phrase/body API RED reproduced missing labels; 64 targeted tests, production build, typecheck and changed-script lint PASS. Existing 22-case browser gate now records exact visible controls before/after the decision and both offline reload paths; two changed dictionaries join the four unchanged game fingerprints.
 - Browser/full suite/CI/two-host production are NOT RUN for this candidate. PL wording remains a draft requiring native review; no full-i18n closure claim. Native follow-up only after web release; see `outputs/tc-week-control-i18n/CHECKPOINT.md`.
 
-
 ## 2026-10-05 — Grok ownership / non-card release evidence
 - Documentation-only: preserves #112/source branches; Grok owns all900 illustrations/frames/generators/assets, Astra later invariant review. No new card/runtime/workflow edits in this evidence PR.
 - #120 merge1700e6a: exact-head9/9+Vercel; built22/22, www+Workers22/22 each, six released hashes and88 control records/host. Narrow TC control translation; full body/nativePL open.
 - #121 merge9b4e169: exact-head9/9+Vercel; built37/37, www+Workers37/37 each, five hashes and148 measurements/host; save backup/raw retention/quota/warm offline proof. Main37314184406 still pending; own #120 main superseded/cancelled.
 - First production runs rejected exact old assets before deployment; only failed jobs rerun after successful deployments. No gate/timeout/hash relaxation. Exact artifact/result/screenshot digests in release JSONs.
 - B11 natural50matches/6,342actions produced no target summon/activation opportunity; not activation-resolution acceptance. P1/affected-old-save boundary open. E1/C1/C3 handoffs are discovery, not implementation; F remains unstarted until product+Grok releases, then report/classify only.
-
 
 ## 2026-10-05 — E1 Atlas foundation isolated implementation
 - Separate static learning product `/atlas/yapi/` with original bounded SVG, content/source schema,13 broad structures, adult variants, front/back, layers/search/zoom and three-stop lesson. Portal/Resources add plain links; no game catalog/engine/save/card content changes. Native remains paused.
@@ -617,7 +605,6 @@ Chromium must pass before integration.
 - Existing three abstract city zones gain district-style labels and a commute diagram. Real city/mahalle names were not fabricated because job, housing and commute data do not support distinct city economies yet. Licensed brands were not introduced; goods use descriptive generic names.
 - Local targeted 54-test suite, typecheck and Chrome 320/390/1440 smoke are release-candidate evidence only. Full CI, merge, production and the separate non-card game visual backlog remain open.
 
-
 ## 2026-10-06 — TC SIM shared visual palette
 - Unified TC SIM base/desk surfaces, text, borders, selected rows and gold focus via shared CSS tokens; other games retain fallback colors. Existing layout/content/engine unchanged by this pass.
 - Build and typecheck PASS; targeted core/screens/responsive/expansion tests 35/35 PASS. Browser smoke BLOCKED: available Chromium exits with SIGSEGV before a page opens.
@@ -626,7 +613,6 @@ Chromium must pass before integration.
 ### 2026-10-06 — palette release transfer from preserved 3069d4f
 - Original commit is local-only and absent from main/#131. Applied only its two CSS deltas to the current main lineage; retained all newer content, mechanics and every earlier ledger entry. The conflicting root palette uses the explicitly requested 3069d4f values. No #131 changes are included.
 - Infrastructure is a separate parent PR. Fresh TC + DEVLET responsive/historical and unit/build gates must pass before product merge. Previous source-checkout validation above is historical evidence, not current release proof.
-
 
 ## 2026-10-07 — TC SIM canonical page shell
 
@@ -754,19 +740,16 @@ Stacked after #176/#177; canonical main `04fd0b706d7d202913e0d51cb6c435ccd95823d
 
 Stacked on the interest-bearing mortgage PR; independent of its amortization calculations. Reuse the existing bank-record score and income/payment-load gates. Actual cash arrears, positive pending enforcement claims or mortgage overdue amounts block new credit, while repayment/restructuring and cash purchases remain available. A disclosed fictional 40/100 game threshold limits larger borrowing; clean legacy saves with no observed history remain neutral. After current arrears are cleared, a small personal loan remains subject to the existing affordability checks, allowing real funded installments to rehabilitate history without a permanent credit deadlock. Borrow/early-close cycling still earns no score. Apply the same read-only policy at personal-loan and mortgage UI/backend gates. New mortgages also reuse the existing regular-income and debt-summary calculations, with a disclosed fictional 50% total monthly loan-payment ceiling; the personal-credit 40% rule is retained. No rates, balances, fees, saved fields or SAVE_VERSION changes. TR/EN/PL explanations and browser button/save checks accompany neutral V5/V6, claim closure, real mortgage delinquency and recovery regressions. D0 debt invariants and the full frozen source guard remain in place. Release requires predecessor integration and fresh mandatory CI/browser PASS; physical-device acceptance remains with the owner.
 
-
 ### 2026-10-19 — TC SIM enforcement review checkpoint
 - Reuse existing icra openCases and decision UI for one objection, timed court review, settlement during review and a confirmed unpaid claim. Only live owed is confirmed; no valid debt is forgiven or recreated. Duration/300 indexed-budget cost explicitly fictional game rules, not Turkish legal advice or fees.
 - Suspend both asset seizure and actual stall withholding during review; afterward retain existing notice/installment/haciz/D0 accounting. Existing family debt behavior unchanged; no new family liquidation.
 - Optional format-1 review trace inside existing case payload; SAVE_VERSION 6 and V5/V6 notices preserved. TR/EN/PL and existing 1280/390 browser matrix extended.
 - Depends on #179 after #178. This is only the objection/review increment, not full foreclosure, criminal trial, lawyer or wage-garnishment completion. Next: secured-property loss with one conserved liability; then tax/SGK/pension connections. Salary negotiation, family financial liquidation, economic crises and new disasters remain excluded.
 
-
 ### 2026-10-19 — TC SIM court browser modal regression
 - GitHub #180 TC job-start / built log (job 118073666645) failed at outcome-browser line 398: the saved family_late_night dialog legitimately intercepted dashboard navigation after an objection activated the next eligible event.
 - Test now asserts the saved occurrence, reloads with the visible dialog, chooses truth through the real event button, verifies history/cash/debt and then navigates/settles. No forced click, removed overlay, cleared event, timeout increase or game logic change.
 - Real UI regression reproduces objection → pending event → reload → choice → payment. Existing TR/EN/PL ×1280/390 assertions retained. SAVE_VERSION 6 unchanged.
-
 
 ### 2026-10-19 — TC SIM prospective social insurance / fiscal links
 - Optional format-1 socialInsurance tracks completed catalog wage-job weeks prospectively, once per week/reload. Jobless, retired, serving, detained or deceased lives earn no modeled coverage. No invented past contributions or statutory day conversion; this is explicitly a game record, not an SGK statement.
@@ -778,13 +761,11 @@ Stacked on the interest-bearing mortgage PR; independent of its amortization cal
 - #181 job 118089512829 timed out at outcome-browser line 384: Career was inside the collapsed mobile More navigation after switching to Banks. It was hidden, not blocked by an event or missing from the game.
 - Use the existing visible More button before Career, matching existing Bank navigation. Keep all six TR/EN/PL ×1280/390 coverage/financial/save assertions. No force click, timeout change, UI or game engine modification.
 
-
 ### 2026-10-19 — TC SIM secured mortgage enforcement + actual acceptance
 - Defaulted modern mortgages now open a claim backed by the actual loan, prioritized over recurring living-cost arrears so enforcement cannot starve. No second loan/claim liability. Legacy interest-free V5/V6 loans retain their existing terms.
 - Existing notice/review/cash collection reused. Only linked collateral sells at an explicitly fictional 80% game value; interest-first settlement, player surplus and D0 deficiency/cap overflow conserve liabilities. Unrelated arrears stay intact. Early repayment, delinquency cure, voluntary sale or one existing restructure reconcile/withdraw the claim; no phantom future foreclosure.
 - New actual advanceWeek acceptance: 3 seeds ×5 profiles ×720 weeks, separate 1200-week/25-game-year run and actual job-loss→notice→foreclosure chain. Real choices and periodic save/load, no mid-run funding/health/event/clock resets. Failed fixture setup was corrected before reported acceptance. Not physical-device or full legal-system proof.
 - Existing TR/EN/PL ×1280/390 browser gate adds real foreclosure click/save/reload; same UI, SAVE_VERSION 6. The full court/evidence/lawyer process and statutory SGK detail remain PARTIAL/MISSING, not silently completed or deferred.
-
 
 ## 2026-10-19 — TC SIM prospective wage collection (dependent on #182)
 
@@ -793,20 +774,17 @@ Stacked on the interest-bearing mortgage PR; independent of its amortization cal
 - Existing UI/components and TR/EN/PL overlays reused; browser matrix adds arrangement click/reload and zero immediate charge at 1280/390. Domain tests cover source conservation, actual month close, exhausted cash, paused income, legacy notices and early payoff. Full court/attorney/evidence and statutory SGK remain PARTIAL; involuntary wage attachment remains distinct from this arrangement.
 - Frozen 61-source guard is consciously re-pinned only for icra/time hooks. No other game, art, atlas, site optimization or excluded mechanics changed.
 
-
 ## 2026-10-19 — bounded compulsory wage attachment after #183
 
 - Reuse the existing wage payment writer for an automatic order after an unanswered unsecured notice expires, including the renewed period after review. Supported private wage jobs from the modeled 2003 gate use at most one quarter of actual net salary; existing voluntary20% arrangements remain unchanged. Official ÇSGB source and fictional scope/timing distinctions are retained in docs/tc-sim/FINANCE_LEGAL_GAPS_2026-10-19.md.
 - Mortgage foreclosure and surcharge/cap-overflow D0 settlement remain on their existing paths. No second salary/SGK charge, pension/public wage attachment, debt deletion, new screen or SAVE_VERSION change. Existing payload stores compulsory flag; V5/V6 notices remain loadable.
 - TR/EN/PL existing case label/banner; real browser matrix adds actual week-close automatic transition and reload at1280/390. Full61-source guard retained, re-pinned only for approved icra hook. Full court and legalSGK still not DONE.
 
-
 ## 2026-10-19 — bounded court evidence, counsel and source-fine finality
 
 - Existing icra decisions now offer source-record inspection (one weekly action, no money), one optional500 game-budget legal-support fee, and one two-week extra review after the first decision while the notice deadline is open. Current source debt/claim is shown in the existing cases panel with an explicitly dated snapshot label. Review uses live unpaid debt; no random waiver or second obligation. This is a bounded game review, not statutory appeal/trial completion.
 - Reproduced existing defect: paying1500 fine left the source risk file pending, allowing the identical fine to reopen. New fine claims carry sourceCaseId and mark only their fine representation as assigned; risk proceedings remain pending, any residual arrears remain collectible. Legacy source identities are not guessed.
 - TR/EN/PL and real1280/390 UI matrix cover inspection/counsel cost/reload, existing modal resolved via real choice. Four new regressions cover repeated-fine prevention, no-charge evidence, one fee, bounded appeal/live balance, invalid decisions and V5/V6. SAVE_VERSION6 preserved; full61-source guard re-pinned only for approved icra changes.
-
 
 ## 2026-10-19 — prospective modeled service days and employer records
 
@@ -815,25 +793,21 @@ Stacked on the interest-bearing mortgage PR; independent of its amortization cal
 - Existing pension age/abstract480-or240-week criteria now accept the greater of old experience and modeled service equivalent, never their sum; old entitlements preserved. Not statutory Turkish retirement eligibility. Existing Career panel receives authored TR/EN/PL service/status/contract counts.
 - Tests cover30-day modeled month, job switch, reload, excluded work/history, future format, pension double-count prevention and three-language read-only output. Browser matrix checks actual persisted days and panel1280/390. SAVE_VERSION6 and full61-source guard retained with only approved life/social-insurance changes.
 
-
 ## 2026-10-19 — Package 2 detained work consistency (depends on #186)
 
 - Reuse existing detention boundary: no job energy/stress, commuting load or family experience while detained; existing education and non-work consequences remain. Salary, coverage, career progression and actual worked experience now agree. Release restores work, with existing once-per-week dedup.
 - Deterministic V5/V6 migration/reload/release tests verify cash neutrality, salary, coverage, experience and SAVE_VERSION6. No schema, UI or finance feature added. Full frozen inventory retained; only authorized life.js bytes re-pinned.
 - Finance release remains gated on #186 fresh required CI and canonical deployment; this dependent change must not merge first.
 
-
 ## 2026-10-19 — Package 2 detention and occupational health
 
 - Reproduced high stress during detention taking occupational overwork44→47 and creating an overload warning despite no worked week. Reuse existing detention boundary in body-systems.js to remove only the automatic occupational contribution. General stress, under-recovery, inactivity, care, delayed cases and release-time work remain. No new health model or UI.
 - Deterministic V5/V6 migration/reload/release tests first failed on the old engine, then passed after the two-line runtime change. Cash and SAVE_VERSION6 unchanged; full frozen61-source guard retained and re-pinned only for body-systems.js. Independent from #186/#187 runtime edits; merge serialization still required.
 
-
 ## 2026-10-19 — Package 2 unavailable weekly career decisions
 
 - Proven bypass: canApplyDecision rejects non-rest activity during detention, but weekly job-offer, resignation and home-move actions still changed work, money and time. Reuse existing isDetained in canUseWeeklyAction only; no new state or rules. Event-driven relocateHome remains distinct from player moveHome; education enrollment retains its explicitly tested zero-slot design.
 - V5/V6 migration/reload/release regressions cover declined action atomicity, restored decisions and existing one/two-slot costs. Existing UI, fees, salary, loans and SAVE_VERSION6 unchanged. Full61-source guard kept, re-pinned only for this approved life.js change. Release follows #187 and #188 with canonical reconciliation and fresh mandatory CI.
-
 
 ## 2026-10-19 — unpublished bounded work recovery preparation
 
@@ -845,7 +819,6 @@ Stacked on the interest-bearing mortgage PR; independent of its amortization cal
 
 - Exact built-browser failure: tc-sim-job-start-outcome-browser.mjs536 attempted Body navigation while event-backdrop correctly blocked it. Domain reproduction proves care→health_warning/clinic→job_security_warning/recover→no active event, cash9450. This is a legitimate queued event, not infrastructure or a UI regression.
 - Browser scenario now asserts the chained career event, selects its real recover button and waits for modal closure before reload/navigation. No forced click, overlay removal, event reset, game-code change or skipped check. Domain/save regression protects the chain. Prepared V5/V6 overlap acceptance is included with this necessary head update, avoiding a separate CI restart.
-
 
 ## 2026-10-19 — Package 3 promise-to-reputation preparation
 - Separate feat/tc-sim-promise-reputation branch from canonicale96a207. Existing social-obligation success/failure already updates NPC trust and memory, but omitted circle reputation. The exact-once resolution now calls the existing bounded reputation evidence recorder using the same source-case ID and NPC circle. No new screen, action, save field, finance or schema.
@@ -861,7 +834,6 @@ Stacked on the interest-bearing mortgage PR; independent of its amortization cal
 - SAVE_VERSION6/UI/financial engine unchanged; 61-source frozen guard re-pinned only for the authorized events.js diff. Browser/required CI and canonical dependency remain release gates.
 
 - Added real Chromium TR/EN/PL×1280/390 partial-debt collection/reload/memory/follow-up assertions to the existing TC browser gate. Draft PR needed to trigger that workflow; no PASS claim before execution.
-
 
 ## 2026-10-19 — Package 3 network source liveness
 - Independent branch from released191 a5de48b. Proven V5/V6 defect: deceased Burak remained in getNetworkContacts and could supply a new reference/favor. Filter deceased contacts, guard new favor/opportunity creation, and suppress new Burak/Selin source offers. Existing memories, cases, favors, cash and debt are retained; no retroactive cancellation.
@@ -927,11 +899,9 @@ Canonical #199 www browser39334966484 job118342038736 failed at22:31:06 UTC: exp
 
 Small CI-only repair adds life.js, wealth.js and locations.js to exact candidate fingerprints (7→10). Strict origin/HTTP/redirect/hash checks, bounded readiness, all browser scenarios, main full regression and required job names remain unchanged. The stale-asset loop now verifies each added module; readiness request count derives from the full path list plus the rejected attempt. No tests removed/skipped; no speed gain claimed. Seven targeted CI tests PASS; lint/typecheck/build are PR gates. No game, save or asset optimization changes.
 
-
 ## 2026-10-20 — JITEM prior-help/betrayal source sync
 
 Upstream PR #24 merged at 3e8131c1a7f1f1ae43b9090ffc42a05d551c43a8. Exact clean-checkout integration build changes only assets/runtime.js; SOURCE.json pins that commit and the SHA-256 receipt. Existing actor help remains one-shot but no longer suppresses a later betrayal's existing talk/leak consequence. Upstream 283/283 tests, lint/typecheck/build and real Chromium atlas 7/7 + product 8/8 PASS (run 39406612540). Existing key jitem-derin-ag-v3/schema 5, visuals, sources and shell preserved. Product integration requires its own current-head CI PASS and post-merge production hash verification. IHTILAL stays live pending verified transfer and archive gates; no source or user saves removed.
-
 
 ## 2026-10-20 — JITEM historical actor liveness sync
 
@@ -941,13 +911,11 @@ Upstream #25 merged at 1171d15aff54a2758c46c514455bb2795014572f. New build from 
 
 Upstream #26 squash merged as 37c5416e7a49b2ecc998f0d1071a7484d6e508c0 after 288/288 tests, lint/typecheck/build and Chromium 7 atlas + 8 product + 12 support payoff cases PASS on head 2657665d6a5574ffb6ae106bb5db054e6453fa05 (run 39414832356, artifact 12261440776). Built from that merged source with lockfile-matched installed dependencies. Only runtime.js differs among generated assets. SOURCE receipt and integration pin updated; schema 5, save key, visuals, content, routes and shell preserved. Product release and live semantic acceptance require current-head CI and post-merge verification. No IHTILAL/Kiyi removal or transfer code.
 
-
 ## 2026-10-20 — JITEM three ADAPT groups
 
 Standalone #27 (2a07f673fff67779326ec38fa561d59c3850dae4), #28 (042e5f489ad35dc29d723595e681a87d185181d6) and #29 (e1d5bf742d012ef9355f7d822fa31bc896cd7c8d) passed their exact-head CI and squash merged. They add only validated plan saves with previous valid backup, deterministic simultaneous due outcomes and unavailable personal-contact handling, and existing relationship risk in the existing ally rumor roll. No engine replacement, new saved-state fields, visuals, content or portal layout changes. Final upstream: 307 tests, lint/typecheck/build and 63 real Chromium cases PASS (run 39423394167, artifact 12264883127).
 
 The unchanged embed builder changes only runtime.js among 30 generated files. SOURCE.json and integration source pin bind the runtime to merged source; save jitem-derin-ag-v3/schema 5 remain. Prior #26 production close is recorded separately: TarikLab main cfa6d8c run 39417501337 fully PASS, www 36/36, Workers 32/32, both 31/31 hashes. This sync still requires its own current-head CI, merge and production evidence. IHTILAL remains live until all three ADAPT groups are accepted in production; Kiyi Esigi/Racon sources untouched.
-
 
 ## 2026-10-20 — IHTILAL safe archive after ADAPT production acceptance
 
@@ -977,7 +945,6 @@ Share district payment eligibility with the existing cash forecast, include elig
 
 Preserve injury/absence through fatigue; gate the existing three manager roles on ready/tired status without deleting assignments. Close unavailable police/tip papers using loaded state; remove closed-contact shield/tips, keep normal raid risk and paid current-week protection. Weekly tips and visible full shutter price are once-only and atomic. Existing coefficients, indictment interval, map/UI/content/save fields remain.121 scoped tests, source/built18 locale cases each, existing source/built60 menu checks each, built map47 and old long-run suite PASS; new saves remain readable by pre-repair main. Independent stacked preparation only; A and final integration/release gates remain required.
 
-
 ## 2026-10-20 — Cloudflare independent production release
 
 Baseline main 9b5a06e349131d912baee1a7bb5ba86ced4a9b1e. Racon B production run
@@ -1003,14 +970,12 @@ gated on live acceptance; project deletion/domain transfer require separate appr
 - No gameplay, save, card, asset, dependency or release-guard change. General CI optimization follows production acceptance.
 - Align TC push trigger with the unchanged release guard: every main SHA must produce its own push-event TC result, including CI-only changes. PR path routing stays unchanged.
 
-
 ## 2026-10-20 — Exact-main release and CI execution reuse
 
 - PR #215 merged as `2a1dd2b9d4632a3ee7e09861cfc697d27dcf03ee`; its push CI and TC both succeeded. Existing Cloudflare Worker `tariklab` published version `bae61bc1-017e-45b9-804d-4bf625ec586c` using `npm run deploy:cloudflare`. Two-host production acceptance run: https://github.com/tayaz-maker/tariklab/actions/runs/39483289751 .
 - Measured full main CI before optimization: 12m45s, including 9m06s npm test and 2m28s deterministic duel stress. All 2277 Node tests and 61 TS cases passed (one existing skip).
 - Build once with exact run/SHA artifacts; exact lock/OS/architecture/Node dependency cache; four critical unit shards and fail-closed affected-game routing. Preserve source browser/save/mobile commands and the strict mandatory aggregate. Full original regression, exhaustive populations and 500/theme stress remain nightly/manual. Production regressions execute after deployment against both hosts with the successful exact-main build artifact.
 - Workers Builds waits within a finite budget for its own main CI/TC; failed, stale, missing-at-timeout or unavailable checks still refuse publication. No game mechanics, save format, assets, dependencies or secrets changed. Native remains paused.
-
 
 ## 2026-10-20 — Retire Anatomy Atlas and DARBE-H!
 
@@ -1026,7 +991,6 @@ gated on live acceptance; project deletion/domain transfer require separate appr
 ### 2026-10-20 — Scoped engine loading and lossless source transport
 
 Measured unrelated DEVLET content loading in Kapı Nöbeti, Kayıp Telefon and Son Kasaba. Scope only module imports to the document's existing game id; preserve all gameplay suffix bytes and the original frozen aggregate through a narrowly pinned import-prefix provenance check. Unknown consumers and Node tools retain every engine. Compress source-only card transport packs and English extraction inventory losslessly; unpacked 600 card images, two backgrounds and generated Polish dictionaries remain identical. No save keys, schemas, mechanics, production secrets or hosting integrations change.
-
 
 ## 2026-10-20 — Racon C partial checkpoint and release handoff
 Rendering-only localization and investor/high-risk longrun policies saved as unfinished C work. Extended longrun determinism PASS; full C browser/regression acceptance remains pending. See docs/checkpoints/TARIKLAB_HANDOFF_2026-10-20_1720_TR.md. No release or new merge in this checkpoint.
@@ -1084,7 +1048,6 @@ That strict screenshot also exposed real residual interface-copy gaps: Turkish o
 The master harness now waits for the actual Çete input or gameplay HUD, then verifies the named player HUD and authored primary action after warm and offline reloads. Header-only content cannot satisfy those checks. Asset body reads and same-browser fallback fetches are bounded at20 seconds; timeout is fatal, and exact status/origin/URL/content-type/SHA256 checks remain intact.
 
 Focused evidence lives in work/cete-final-evidence/screenshots/cete-ui-closure/: source6/6 TR/EN/PL×390/1280, initial built6/6, then only EN/PL4/4 on the final build after shortening the translated badge to avoid mobile wrapping. TR copy is unchanged and its prior built2/2 is retained. Every case preserves primary progress; built cases perform real warm/offline reloads and require actual gameplay DOM. iPhone user-agent and browser install-event fixtures exercise both install-copy variants; no physical-device installation is claimed. All eight EN/PL tutorial-step keys were additionally checked through the real translation function. Typecheck/build, focused ESLint and seven master contract tests PASS. New-candidate CI, merge and exact-main production acceptance remain pending; the previous main's production PASS does not certify this new source candidate.
-
 
 ## 2026-10-21 — TC SIM 2.0 A: remembered navigation and live status
 
@@ -1239,7 +1202,6 @@ Existing job/outcome acceptance passed all 126 browser cases across resumed segm
 - The existing three-week child relationship commitment now accepts actual parent-care rather than mother calls or pregnancy/budget planning. Its one +3 trust / −2 tension bonus goes to a living resident care-dependent child; ties use weakest trust then stable ID, without multiplying by child count.
 - Generic mother-family payoffs, real child relationship choices, the 12-week cooldown, one-time processing and relationship bounds are preserved. No action, NPC, target or save field added.
 - Targeted coverage exercises three production weeks, partial-streak V5/V6 reload, target changes, actual reconciliation, economy equality and recipient/boundary guards. No visual/layout, HANEDANIAN, JITEM, CI or hosting change. Native remains paused; audio disabled.
-
 
 ## 2026-10-22 — JITEM final polish canonical portal sync
 
@@ -1571,7 +1533,6 @@ Shared region data, concise but complete action wording and a shared deferred fi
 
 Focused evidence: 130 source tests, lint and diff checks pass. Independent baseline differential validation agrees on 12916 primitive/shape corruptions plus 119 relational cases and three authentic v7 fixtures. Five released v6/v7 saves retain exact initial bytes and deterministic action/reload continuity. Twelve real-browser property-card checks preserve all visible costs, times and unique decision terms in TR/EN/PL. New future prose may be concise, but existing stored history is untouched; new-version replay and source/packed equality remain mandatory. Later district and simulation inventories are documentation only; Living Underworld implementation waits for recovered production verification.
 
-
 ## 2026-11-14 — One-wave Boardworld release policy and recovery checkpoint
 
 The user's new batch directive replaces the prior recovery-then-expansion release sequence. The existing integration worktree now uses `feature/boardworld-living-cities-underworld`; recovery is retained as the starting base for one complete cities/underworld candidate, one final PR, one merge and one existing Cloudflare Git production deployment. No per-feature production releases or artificial commit quota. Required exact-head/main gates, save safety, deterministic replay and unchanged package budgets remain binding; Social Engine and other games are untouched.
@@ -1593,7 +1554,6 @@ Runtime `cb93d94a` repairs four source-reproduced contradictions: business cards
 Exact packed checks pass 30 business cards and 3 regional/calendar browser journeys across TR/EN/PL, plus 5 authentic old saves with initial byte/state equality and 25-action/1500-minute replay each. Prepared UI fixtures are explicitly narrower than natural full-life journeys. Four new actual-creation calendar regressions fail unchanged old code and pass the correction; 19 focused calendar and 15 affected routine/flow tests pass. Changed-file lint/diff pass. Historical unit/browser evidence keeps its original scope.
 
 Final gzip is 298708 Gold, 199873 initial, 44647 deferred and 343355 combined. Deferred remains 4430 above 40217; combined remains1307 above 342048. The unchanged package test is 2/3 with the sole deferred-cap failure; its combined assertion is not reached, while the emitted metric independently fails that limit. Sol's larger 510-comparison enterprise prototype was reverted after only 24 combined bytes of gain, with scratch evidence retained. The bounded parallel jobs are complete; recovery and the user mission are not. No new PR, remote CI, merge, production deployment, Social Engine or native change is claimed. Preserve one final release wave and all existing gates; do not rebaseline budgets merely to force success.
-
 
 ## 2026-11-14 — Explicit user-approved optional package budget override
 
@@ -1650,7 +1610,6 @@ release gates remain required; no production deployment is asserted here.
 See `docs/tc-sim-boardworld/LIVING_WORLD_2_VERIFICATION.md` for authority boundaries,
 source references, real-journey methods, compatibility controls and unchanged budgets.
 
-
 The fresh packed UI life now completes 1377 visible actions through natural day 1501
 succession and continued heir play. Independent CUA confirms the actual-home
 return/cook/sleep path preserves the contract and local employer. Automatic care
@@ -1677,7 +1636,6 @@ Generation harness overhead is reduced while keeping real visible actions and
 the full natural succession assertions. Hosted full-journey timing and automatic
 production publication remain required; the local partial trace is not treated
 as a release pass. See `docs/CI_PARALLEL_VERIFICATION.md`.
-
 
 ## 2026-11-15 — Remove the measured TC browser scheduling bottleneck
 
@@ -2234,7 +2192,6 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Map lettering (EN/PL):** the canvas map kept Turkish names in English and Polish (seas, straits, İstanbul, neighbouring states, islands, capitals, ports; "Bizans" and "Sırbistan" in the powers list). A translated province name also had its seat's Turkish name printed under it a second time. Names now come from `veri/ceviri/en|pl.json > harita.adlar` (key: the Turkish name on the map) through `A.haritaAdlari()`; upper-casing follows the active language (was the Turkish rule, giving "BYZANTİUM"). Screen-reader names of the map anchors are translated too. The prince's pattern name is shown in the active language.
 - **End screen:** on low screens (landscape phones, windows under 700 px tall) the scene was centred in a row as tall as the whole summary, so it sat far below the fold and the left column looked empty. The scene is now top-aligned and stays in place while the text scrolls.
 - Native follow-up: yes if the native client draws map names from `harita-v3.json`; it should read the same `harita.adlar` dictionary.
-
 
 ## 2026-12-18 — FETRET: livelier game (flowing time, moving map, visible rivals, more events)
 
@@ -3325,6 +3282,88 @@ and saves are untouched. What was found and repaired:
 - **Unchanged:** the look, the save version (11). An older save opens with nothing promised, and meets the days that are still ahead of it.
 - **Proof:** two new test files (`tests/donem`, `vefa`), more in `ties` and `gezi`, two new browser checks (`donem`, `vefa`), `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-25 — ADDICTED: four literary neighbours and a bookshelf (v17)
+
+- **What:** the first wave of the owner's cast (`docs/npc/TarikLab_NPC_kadrosu.md`) moves into the neighbourhood under in-game names: Mermer Usta at the corner table of the tavern, his daughter Safiye in the clinic queue and on a park bench, Sidre who owns the tavern and serves soup instead of a glass, Meryem Han under the stairs of the garage hotel with a glass of water. Each keeps a daily programme, five steps of closeness, a memory of the last five things about the player and news that travels in a day; each has thirty lines in one voice. Four small stories with two ways and a refusal each (a paper bag with two rooster lollipops, a planted banknote, the walk home, the boatman), two quests, two keepsakes, three ways towards recovery, a line each in the epilogue. The support centre has a shelf: eleven passages in their original language, all first published before 1929.
+- **From the Grok content pack (draft #551), checked against the code:** seven reworded lines of the Voice, Deniz, Kaan and Hasan, one scene ("Kaçıncı?"). The other scenes are not taken yet; several rest on rules the game does not have.
+- **Where:** the map (four new people one can talk to, somewhere else in the morning, after noon and towards evening), the action lists of the tavern, park, support centre, grocery and back street, four event scenes, the bag, the ending.
+- **Limits kept:** everybody is an adult; no amount, method or source; no scene behind a door; nobody is only good or only bad; names are the game's own.
+- **Unchanged:** the look, the save key, the balance of the random events (the new stories are queued by talks, never drawn). An older save opens with four strangers in it.
+- **Proof:** `src/games/addicted/test/komsu.js` (programme, memory, news, every way of every story, old save, limits, twenty whole games), `python3 src/games/addicted/test/hepsi.py`.
+- Native follow-up: no.
+
+## 2026-12-25 — Apartman: six people who come and go
+
+- **What:** the first wave of the owner's cast for Apartman (`docs/npc/TarikLab_NPC_kadrosu.md`): Mazlum Davacı, Leyal Teyze, Firuze Kadın, Cabbar Dede, Bilal Düzgün and Gürkan Hamamcı. None of them takes a door; they are a neighbour from the block across, a sister on a visit, a cook, the night watchman, a nephew and a lodger. Each has two door stories (a meeting, then a matter with two ways and a refusal), a memory of what the manager answered, five steps of closeness and sixteen lines in one voice, in Turkish, English and Polish.
+- **Where:** the door (twelve new stories among the seasonal ones), the phone's Building page ("Gelen giden": who they are, how close, this week's word).
+- **Limits kept:** everybody is an adult; no joke about faith, origin or disability; in-game names only; nobody is only good or only bad.
+- **Unchanged:** the sixteen neighbours, the look, the save keys. An older save opens and has met nobody.
+- **Not taken:** the Grok pack's three scenes for Apartman; one pays a gift from the building's cash, which the rules forbid.
+- **Proof:** `scripts/apartman-konuklar.test.mjs` (cards, three languages, both ways of every story, memory, six played years, old saves), the other Apartman tests unchanged and green.
+- Native follow-up: no.
+
+## 2026-12-25 — TC SIM and Boardworld: the shared neighbourhood says what SOCIAL ENGINE says
+
+- **Why:** the owner's rule: TC SIM, Boardworld and SOCIAL ENGINE are one life in three forms, so their content has to agree. The form of each game stays as it is.
+- **What:** five tables of the shared Daramcık pack had fallen behind SOCIAL ENGINE and now carry its values. Amhane stands in the place of the appointment flat, costs 400 lira and lets nobody in without a condom (the door sells one); the hotel's risk is 0.02; four jobs a day instead of five; the sentences for burglary, extortion, robbery and dealing are SOCIAL ENGINE's; the nine further offences of SOCIAL ENGINE are in the list of sentences; the four substances are named and used in SOCIAL ENGINE's plain words, without a quantity or a way of taking them.
+- **Six further substances** (bonzai, methamphetamine, ecstasy, ketamine, a sedative, a pain capsule) came over with SOCIAL ENGINE's prices, risks, after-effects and sentences, in three languages; the owner asked for them the same day. Ten in all, as there.
+- **Still different, and listed as known:** a vest and a first-aid bag that belong to SOCIAL ENGINE's fights.
+- **Tool:** `node scripts/daramcik-pack-audit.mjs` compares every table of the pack with SOCIAL ENGINE (27 the same, 2 known).
+- **Unchanged:** the 43 neighbours and their lines (generated from SOCIAL ENGINE as before), the screens, the saves.
+- **Proof:** `scripts/amhane-pack.test.mjs` (rewritten for three doors and the rule at the door), `scripts/daramcik-pack.test.mjs`, the Boardworld and TC SIM tests of the pack, English and Polish complete (`scripts/daramcik-locale-apply.mjs --check`).
+- Native follow-up: no.
+
+## 2026-12-25 — Racon: six literary neighbours
+
+- **Why:** the owner's roster of literary neighbours (`docs/npc/TarikLab_NPC_kadrosu.md`) gives Racon six people of its first wave.
+- **What:** Bodrum Reis (tavern keeper and councillor), Profesör Muin (the patron nobody sees), Muhsin Mosko (the headman's adviser), Mesut Tedik (a draper who wants out), Cengiz Basın (the neighbourhood paper) and Efe Rokas (the man at the bend of the road). Each has a record in the cast, a drawn face of his own and a story of three papers: a meeting that reads differently for each kind of boss, then one of two second papers, depending on how the meeting went. Every paper has two ways and a refusal; each way pleases somebody and costs something; every answer returns as an echo. 18 papers, 54 answers, 54 echoes, in Turkish, English and Polish.
+- **Unchanged:** rules, numbers of the existing stories, saves (the new chains start idle in an old save, as every chain does), screens.
+- **Proof:** `scripts/racon-komsular.test.mjs` (both branches of all six, echoes, three languages, the roster's rules); the two counts in `scripts/racon-apartman-content.test.mjs` are raised on purpose (22 people, 40 chains, 141 papers, all reachable); `node scripts/racon-dil/kontrol.mjs` finds no sentence without a translation; looked at on 390 x 632, 320, sideways and desktop.
+- Native follow-up: no.
+
+## 2026-12-25 — Çete Savaşları: six literary acquaintances on the telephone
+
+- **Why:** the owner's roster (`docs/npc/TarikLab_NPC_kadrosu.md`) gives Çete Savaşları six people of its first wave.
+- **What:** Pertev (the informant on the payphone), Volfram Bey (the old man behind the betting ring), Cino Paşa (former convict, puppeteer), Tuğrul Dolu (gambler), Ferhan Pala (the poet who collects his own tax) and Alime Yuvan (pawnbroker) stand in a new page of the Contacts app, "Tanıdıklar / People / Znajomi". Each can be found at a place and at hours of their own. The first talk of a day brings the boss closer through five steps; at 20 a job opens, at 60 the secret is told. A job has two ways and a refusal; every way pleases one of the six and hurts another, and is settled face to face. They remember the last five things, say the day after how their own job ended, and talk about each other's. On a new day at most one of them rings: once to introduce themselves, once about a job left open. No more than three of these jobs lie open at once. 23 lines and a job each, in Turkish, English and Polish; six drawn faces of their own.
+- **Saves:** three new fields (`baglanti`, `baglantiArayan`, `baglantiGun`), filled in for an older save and cleaned for a damaged one; the save version and the storage key are unchanged.
+- **Money:** the six jobs together pay less than 40,000 lira, once; talking costs nothing and earns nothing but closeness.
+- **Proof:** `src/game/baglantilar.test.ts` (14 tests: hours, steps, the secret, both ways and the refusal of every job, memory, gossip, the daily call, the ledger in three languages, old and damaged saves); all 105 tests of `src/game` and `src/lib`; `scripts/cete-telefon-browser.mjs` (126 pages at seven sizes); looked at on 390 x 632, 320, sideways and desktop with jobs open.
+- Native follow-up: no.
+
+## 2026-12-25 — Son Köy Manager: six literary neighbours
+
+- **Why:** the owner's roster (`docs/npc/TarikLab_NPC_kadrosu.md`) gives Son Köy Manager six people of its first wave: one who comes back to the village, ones who shout or whisper in it, and one who would rather not be moved.
+- **What:** Lütfü Toprak (back from the city with a whetted scythe), Vasfi Ağa (the hunting horn and a silent daughter), Belma Benli (five daughters and a house that goes to a cousin), Kâşif Efendi (fourteen pages of compliments), Feyzullah Dede ile Bergüzar Nine (the house under the plane tree, in the way of the road) and Bahadır Nihil (the medical student with the jar of frogs). Each arrives with a request; if the headman helps, their matter comes later with two ways of settling it, and taking one shuts the other. 18 requests with their own button words, 57 lines overheard in the village that follow what was decided, in Turkish, English and Polish.
+- **Rhythm:** these requests have a place of their own at the door, so the two usual requests come as before. At most one is open and at most one comes in a month: the six arrivals in months 2 to 12, their matters from month 13.
+- **Unchanged:** the twelve villagers, the rules of the usual requests, saves (an older save simply starts to see the neighbours).
+- **Proof:** `scripts/son-koy-komsular.test.mjs` (10 tests, whole games played three ways); the game's seven other test files pass unchanged; Polish complete (`scripts/son-koy-manzara.test.mjs`); looked at on 390 x 632, 320, sideways and desktop.
+- Native follow-up: no.
+
+## 2026-12-25 — Hanedanian: eight literary guests
+
+- **Why:** the owner's roster (`docs/npc/TarikLab_NPC_kadrosu.md`) gives Hanedanian eight people of its first wave, with trait keys already checked against the game's rule of opposites.
+- **What:** Gülgemiş Han, Enkin, Dide Hatun, Arda Han, Mordan, Rüstem Pehlivan, Küntogdı Bey and Odgurmış knock at the camp once each, one every seven years from the fifth; the map code turns the order. Each arrival has three choices: take the guest in (at a price), another bargain, or see them off. A guest who stays is a member of the house with their own name, traits, numbers and face, works every year, ages and dies, and cannot inherit; no more than two stay at once. Some years later the guest brings a matter of their own, again with two ways and a way out. 16 events in Turkish, English and Polish.
+- **Also fixed:** the Kurultay paper showed "undefined / 28" for a house that had lost its last province; it now shows 0.
+- **Balance:** measured again with the bots on 24 maps (`scripts/hanedanian-campaign-probe.mjs`): easy 22 and 24, normal 15 and 18, hard 8 and 15 wins; a bot that does nothing still never wins. The table in `docs/hanedanian/OYUN.md` carries the new numbers. Stories for a given map code differ from before, as with every change of the events; saved games go on as they are.
+- **Proof:** `scripts/hanedanian-konuklar.test.mjs` (7 tests, whole campaigns); the game's nine other test files pass; looked at on 390 x 632, 320, sideways and desktop.
+- Native follow-up: no.
+
+## 2026-12-25 — FETRET: four fictional cards from the literary roster
+
+- **Why:** the owner's roster (`docs/npc/TarikLab_NPC_kadrosu.md`) allows FETRET four entries of its first wave, and only as fiction: a companion, a stargazer, a tale that is told and counsels that are read. History in this game rests on the Turkish Historical Society.
+- **What:** four cards in the pool: the camp barber Partal Benjamin, the old stargazer Bilgin Yıldızcı, a storyteller who tells of the champion Rüstem, and a scribe who reads the counsels of Ögdülmiş. Nobody was added to the cast of historical people. Every card is labelled `alternatif`, has `KURGU` first among its sources and says in its note what is invented. Three choices each, every one with a price; English and Polish complete.
+- **Sources read for the frame:** four entries of the TDV İslâm Ansiklopedisi (Meddah, Kıssahan, Şâhnâme, Kutadgu Bilig), added to the source list. The note of the last card says that no document shows the Kutadgu Bilig being read in the Ottoman lands in those years.
+- **Unchanged:** rules, numbers, the other 391 cards, saves.
+- **Proof:** `node scripts/fetret-kart-denetle.mjs` (clean, 395 cards, all with a picture), `scripts/fetret-kart-ceviri.test.mjs`, the card, event, text and game tests of FETRET.
+- Native follow-up: no.
+
+## 2026-12-25 — Son Köy Manager: the neighbour waits behind the village; Racon's archive record
+
+- **Why:** the first run of the checks on #554 found three things. A neighbour's request stood in front of the usual ones, so a headman who answers in order spent his room on it first; in the policy matrix the careful headman then ended deeper in debt than the one who accepts every investor (175021 against 168706). The test that proves every request can come did not know the new `after` rule. And the record that follows Racon's files since the İhtilal archive had not been told of the six neighbours.
+- **What:** `sim.js` adds the neighbour's request after the month's usual ones and keeps a waiting one at the end of the open requests. Costs, effects, texts and the rhythm (arrivals in months 2 to 12, matters in 13 to 18) are unchanged. `docs/racon/IHTILAL_ARCHIVE_CONTINUITY_2026-10-20.json` carries the current hashes of `content.js` and `index.html` with a dated note.
+- **Tests:** no check was loosened. `scripts/wave2-depth.test.mjs` passes unchanged in its policy matrix (now 164482 against 169455); its reachability helper puts the first way among the answered requests for a request with `after`, and the test now also proves the other side: with the first way open or never seen, the second does not come.
+- **Proof:** `scripts/wave2-depth.test.mjs` 5/5, `scripts/ihtilal-archive.test.mjs` 3/3, the eleven Son Köy test files, pinned files renewed.
 
 ## 2026-12-25 — SOCIAL ENGINE: twelve neighbours out of books (package E2)
 

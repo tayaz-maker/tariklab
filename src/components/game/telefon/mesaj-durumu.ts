@@ -5,7 +5,7 @@ import type { Player, Rival } from "@/game/types";
 
 export interface Mesaj {
   id: string;
-  tur: "sozlesme" | "aile" | "durum" | "intikam";
+  tur: "sozlesme" | "aile" | "durum" | "intikam" | "baglanti";
   rakip?: Rival;
 }
 
@@ -14,6 +14,9 @@ export function mesajlari(player: Player, rivals: readonly Rival[]): Mesaj[] {
     ...(player.durum !== "serbest" ? [{ id: `durum:${player.durum}`, tur: "durum" as const }] : []),
     ...(player.pendingFamily ? [{ id: `aile:${player.pendingFamily.partnerId}`, tur: "aile" as const }] : []),
     ...(player.contractId ? [{ id: `sozlesme:${player.contractId}`, tur: "sozlesme" as const }] : []),
+    ...(player.baglantiArayan
+      ? [{ id: `baglanti:${player.baglantiArayan}:${player.baglantiGun ?? 0}`, tur: "baglanti" as const }]
+      : []),
     ...rivals
       .filter((r) => r.alive && r.revengeTicks > 0)
       .map((r) => ({ id: `intikam:${r.id}`, tur: "intikam" as const, rakip: r })),

@@ -1,6 +1,7 @@
 import { ALL_ITEMS, ALL_MISSIONS, CONTRACTS, CREW, ESTATES, JOB_FLAVOR } from "./data";
 import { PL_CONTRACTS, PL_CREW_NAMES, PL_ESTATES, PL_ITEMS, PL_JOBS } from "./cete-pl";
 import { PL_JOB_FLAVOR } from "./cete-pl-job-flavor";
+import { baglantiGunluk } from "./baglantilar";
 
 /** Translate known historic Turkish log messages at render time; stored log entries remain untouched. */
 const HASTALIK_ADI: Record<string, string> = {"Klamidya": "chlamydia", "Belsoğukluğu": "rzeżączka", "Uçuk": "opryszczka", "Frengi": "kiła"};
@@ -170,6 +171,8 @@ export function polishLog(text:string):string {
   const prefix = `${estate.name} senin. Saatlik `;
   if (text.startsWith(prefix) && text.endsWith(" ₺ akar.")) return `Kupiono: ${name}. Dochód na godzinę: ${text.slice(prefix.length, -" ₺ akar.".length)} ₺.`;
  }
+ const tanidik = baglantiGunluk(text, 2);
+ if (tanidik) return tanidik;
  for (const contract of CONTRACTS) {
   if (text === `${contract.npc} aradı: ${contract.text}` && PL_CONTRACTS[contract.id]) return `${contract.npc} dzwoni: ${PL_CONTRACTS[contract.id]}`;
  }

@@ -1,5 +1,6 @@
 import { ALL_ITEMS, ALL_MISSIONS, CONTRACTS, CREW, ESTATES, JOB_FLAVOR } from "./data";
 import { EN_JOB_FLAVOR } from "./cete-en-job-flavor";
+import { baglantiGunluk } from "./baglantilar";
 import { EXTRA_PHRASE } from "../lib/i18n-phrases";
 
 /** The ledger in English, put into words as it is shown; the stored Turkish lines stay as they are. */
@@ -169,6 +170,8 @@ function englishText(text: string): string {
   const prefix = `${estate.name} senin. Saatlik `;
   if (text.startsWith(prefix) && text.endsWith(" ₺ akar.")) return `${ad(estate.name)} is yours. ${text.slice(prefix.length, -" ₺ akar.".length)} ₺ an hour.`;
  }
+ const tanidik = baglantiGunluk(text, 1);
+ if (tanidik) return tanidik;
  for (const contract of CONTRACTS) if (text === `${contract.npc} aradı: ${contract.text}`) return `${contract.npc} called: ${EXTRA_PHRASE[contract.text] ?? contract.text}`;
  for (const [pattern, render] of patterns) {
   const match = pattern.exec(text);

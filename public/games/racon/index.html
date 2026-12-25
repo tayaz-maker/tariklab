@@ -4810,7 +4810,10 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     "cemil-adliye": "m_cemil", "amca-golge": "amca", "merhamet-anne": "anne", "korku-mahalle": "esnaf", "borc-kisa": "alacakli",
     "sessizler-teklif": "rival_sessizler", "soz-agirligi": "p_kahveci", "yevmiye-kiskanclik": "m_riza", "fener-cenaze": "imam",
     "top-sahasi": "cocuk", "mudur": "mudur", "derbi-gecesi": "p_kahveci", "demir-kapi": "mahpus", "dizi-ekibi": "yapimci", "muhtar-secim": "elif", "kentsel": "nine",
-    "neriman": "solist", "gazete": "deniz", "veliaht": "p_kahveci"
+    "neriman": "solist", "gazete": "deniz", "veliaht": "p_kahveci",
+    /* edebiyat komşuları: kâğıdı da yankısını da kendi yüzleriyle getirirler */
+    "bodrum-reis": "lit_bodrum_reis", "profesor-muin": "lit_profesor_muin", "muhsin-mosko": "lit_muhsin_mosko",
+    "mesut-tedik": "lit_mesut_tedik", "cengiz-basin": "lit_cengiz_basin", "efe-rokas": "lit_efe_rokas"
   };
   var YUZ_AD = {
     m_hasan: "Hasan", m_muharrem: "Muharrem", m_sabri: "Sabri", m_riza: "Rıza", m_cevdet: "Cevdet", m_nuri: "Nuri", m_fazil: "Fazıl", m_cemil: "Cemil", m_zeki: "Zeki",
@@ -4820,7 +4823,9 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     imam: ["Cami imamı", "The imam", "Imam"], gazeteci: ["Gazeteci", "A reporter", "Dziennikarz"], muhbir: ["Karakoldan bir ses", "A voice from the station", "Głos z komisariatu"],
     polis: ["Karakol", "The station", "Komisariat"], cayci: ["Çaycı çırak", "The tea boy", "Chłopak od herbaty"], komiser: ["Komiser", "The inspector", "Komisarz"],
     cocuk: ["Mahallenin çocuğu", "A kid from the block", "Dzieciak z dzielnicy"], mudur: ["Müdür", "Müdür, the coffeehouse dog", "Müdür, pies z kawiarni"], mahpus: ["Eski arkadaş", "An old friend", "Stary przyjaciel"],
-    yapimci: ["Yapımcı", "The producer", "Producent"], elif: "Elif", nine: ["Zehra Nine", "Granny Zehra", "Babcia Zehra"], solist: "Neriman", deniz: ["Gazeteci Deniz", "Deniz, reporter", "Deniz, reporterka"]
+    yapimci: ["Yapımcı", "The producer", "Producent"], elif: "Elif", nine: ["Zehra Nine", "Granny Zehra", "Babcia Zehra"], solist: "Neriman", deniz: ["Gazeteci Deniz", "Deniz, reporter", "Deniz, reporterka"],
+    lit_bodrum_reis: "Bodrum Reis", lit_profesor_muin: ["Profesör Muin", "Professor Muin", "Profesor Muin"], lit_muhsin_mosko: "Muhsin Mosko",
+    lit_mesut_tedik: "Mesut Tedik", lit_cengiz_basin: "Cengiz Basın", lit_efe_rokas: "Efe Rokas"
   };
   var NPC_AD = { k_ayla: "Terzi Ayla" };
   function yuzAd(kim) {
@@ -4839,6 +4844,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       return a ? { kim: a.id, rol: a.rol, ad: manName(a) } : { kim: "cayci", ad: yuzAd("cayci") };
     }
     if (it.kind === "chain" && ZINCIR_KIM[it.chainId]) return { kim: ZINCIR_KIM[it.chainId], ad: yuzAd(ZINCIR_KIM[it.chainId]) };
+    if (it.kind === "echo" && /^lit_/.test(ZINCIR_KIM[it.chainId] || "")) return { kim: ZINCIR_KIM[it.chainId], ad: yuzAd(ZINCIR_KIM[it.chainId]) };
     if (it.siparis) {
       var sp = SIPARIS.filter(function (x) { return x.id === it.siparis || (it.siparis && x.id === it.siparis.id); })[0];
       return { kim: sp ? sp.id : "esnaf", ad: sp ? sp.kim : yuzAd("esnaf") };

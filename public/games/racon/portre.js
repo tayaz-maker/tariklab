@@ -85,6 +85,13 @@
     polis: { yas: 34, ten: 1, en: 1.02, cene: 1.02, boy: 1, sac: "kisa", sacR: "siyah", sapka: "polis", sapkaR: "#24344a", kas: 2, biyik: "badem", goz: "acik", giysi: "uniforma", renk: "#2b3d56", ic: "#c8d4de", fon: "kursun" },
     cayci: { yas: 19, ten: 1, en: 0.98, cene: 0.86, boy: 0.97, sac: "kisa", sacR: "siyah", kas: 1.7, goz: "acik", agiz: "gulus", giysi: "onluk", renk: "#efe7d6", ic: "#7a8d5a", fon: "kehribar" },
     alacakli: { yas: 51, ten: 2, en: 1.14, cene: 1.24, boy: 0.97, sac: "kel", sacR: "siyah", kas: 2.6, kasE: -1, biyik: "kalem", goz: "kisik", giysi: "takim", renk: "#3a2430", ic: "#c9a24a", kolye: 1, fon: "kiremit" },
+    /* Edebiyat komşuları: kendi çizimimiz, hiçbir gerçek kişiye benzetilmedi. */
+    lit_bodrum_reis: { yas: 50, ten: 2, en: 1.16, cene: 1.26, boy: 0.97, sac: "geri", sacR: "kir", kas: 2.6, biyik: "pala", goz: "kisik", agiz: "gulus", giysi: "takim", renk: "#3b2f2a", ic: "#b8643c", kolye: 1, fon: "kiremit" },
+    lit_profesor_muin: { yas: 61, ten: 0, en: 0.92, cene: 0.8, boy: 1.06, sac: "dokuk", sacR: "ak", kas: 1.5, biyik: "", goz: "gozluk", giysi: "takim", renk: "#5a5d63", ic: "#e6dcc6", kravat: "#3a2730", ek: "kalem", fon: "kursun" },
+    lit_muhsin_mosko: { yas: 56, ten: 1, en: 1, cene: 0.94, boy: 1, sac: "yana", sacR: "kir", kas: 2, biyik: "badem", goz: "kisik", giysi: "yelek", renk: "#4c5a4a", ic: "#e0d3b8", fon: "zeytin" },
+    lit_mesut_tedik: { yas: 54, ten: 0, en: 1.02, cene: 0.98, boy: 0.98, sac: "dokuk", sacR: "kir", kas: 1.8, biyik: "fircha", goz: "acik", giysi: "yelek", renk: "#6a5a44", ic: "#efe6d2", ek: "mezura", fon: "petrol" },
+    lit_cengiz_basin: { yas: 58, ten: 3, en: 0.97, cene: 0.9, boy: 1.03, sac: "uzun", sacR: "kir", kas: 2, biyik: "", sakal: "kirli", goz: "gozluk", giysi: "gomlek", renk: "#d8d2c4", ic: "#3f5260", ek: "kalem", fon: "kehribar" },
+    lit_efe_rokas: { yas: 39, ten: 2, en: 1, cene: 1.04, boy: 1.04, sac: "geri", sacR: "siyah", sapka: "fotr", sapkaR: "#4a4038", kas: 2.4, biyik: "pala", goz: "acik", giysi: "yelek", renk: "#5d4a36", ic: "#c9bda2", fon: "zeytin" },
     imam: { yas: 57, ten: 0, en: 1, cene: 0.94, boy: 1.02, sac: "kel", sacR: "ak", sapka: "takke", sapkaR: "#f1ecdf", kas: 2, sakal: "tam", biyik: "badem", goz: "kisik", giysi: "palto", renk: "#50604f", ic: "#e6dfcd", fon: "zeytin" },
   };
   var ROL_FON = { ayakci: "zeytin", sofor: "petrol", gozcu: "kehribar", kirici: "kiremit", tetikci: "mor", agiz: "kehribar", muhasebeci: "kursun", muhbir: "petrol" };

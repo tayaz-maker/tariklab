@@ -35,15 +35,25 @@ Bir tur bir yıldır. On altısını dolduran her aile ferdi yılda bir iş yapa
 
 Yüz, saç, göz ve çene kalıtımla geçer; herkes yaşlanır ve ölür. Reis ölünce sıra çocuklarda, sonra kardeşlerdedir. Sadakati düşük bir akraba tahta el koymak isteyebilir; veliaht ilan etmek bunu azaltır. Her yeni reis haneye kalıcı bir töre getirir. Çocuk tahta çıkarsa yanında naip olur.
 
+## Konuklar
+
+Sahibin kadrosundan sekiz edebiyat konuğu (`docs/npc/TarikLab_NPC_kadrosu.md`, ilk dalga): Gülgemiş Han, Enkin, Dide Hatun, Arda Han, Mordan, Rüstem Pehlivan, Küntogdı Bey, Odgurmış. Yalnız ilk ad ve unvanla anılırlar; huyları oyunun kendi anahtarlarıdır (`LIT`, `events-data.js`).
+
+- Her biri bir kez kapıyı çalar: beşinci yıldan başlayarak yedi yılda bir. Sıra harita koduna göre döner, zar kullanmaz.
+- Her gelişte üç yol vardır: konuk etmek (bedeli vardır), başka bir iş görmek, uğurlamak. Konuk edilen kişi haneye katılır, her yıl bir iş yapar, yaşlanır ve ölür; kandan değildir, tahta geçemez. Aynı anda en çok iki konuk kalır.
+- Kalan konuk en az üç yıl sonra kendi meselesini getirir: yine iki yol ve bir çıkış. Yılda en çok bir konuk olayı gelir.
+- Olaylar `events.js` içinde `lit_*` adıyla durur; yazılar üç dilde `ev.lit_*`. Konuğun yüzü adından çizilir, her oyunda aynıdır.
+- Test: `scripts/hanedanian-konuklar.test.mjs`.
+
 ## Zorluk
 
 Botlarla ölçüldü (24 harita, `scripts/hanedanian-campaign-probe.mjs`): orta halli oynayan bot ve divanın her sözünü dinleyen bot.
 
 | Zorluk | Orta halli bot | Divanı dinleyen bot |
 | --- | --- | --- |
-| Rahat | 23 / 24 kazandı | 22 / 24 |
-| Dengeli | 17 / 24 | 21 / 24 |
-| Çetin | 7 / 24 | 17 / 24 |
+| Rahat | 22 / 24 kazandı | 24 / 24 |
+| Dengeli | 15 / 24 | 18 / 24 |
+| Çetin | 8 / 24 | 15 / 24 |
 
 Hiçbir şey yapmayan bot hiçbir zorlukta kazanamaz.
 

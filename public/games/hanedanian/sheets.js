@@ -141,7 +141,7 @@ export function orderSheet(s, draft) {
     const ruler = person(s, s.houses[PLAYER].ruler);
     title = t("sheet.call");
     go = t("sheet.goCall");
-    body += `<p>${tx("sheet.callText", { n: q.years || 3, who: ruler?.name || "" })}</p><p class="big">${icon("votes", 24)} ${tally(s).totals[PLAYER]} / ${NEEDED_VOTES}</p>`;
+    body += `<p>${tx("sheet.callText", { n: q.years || 3, who: ruler?.name || "" })}</p><p class="big">${icon("votes", 24)} ${tally(s).totals[PLAYER] ?? 0} / ${NEEDED_VOTES}</p>`;
   }
   if (q.ok) body += costs(q);
   return {

@@ -8938,6 +8938,85 @@
       "sonuc": "Postanowiłeś, że kara starego więźnia ma trwać."
      }
     }
+   },
+   "lit_partal_benjamin": {
+    "baslik": "Balwierz i towarzysz drogi",
+    "metin": "Obozowy balwierz Partal Benjamin nie odstępuje cię w drodze, mój Książę. Przy goleniu sprzedaje też przepowiednie w łamanej łacinie, którą podłapał od frankijskich kupców. Boi się mostów, wtorków i duchów, a mimo to przy każdej przeprawie widać go pierwszego.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Partal Benjamin jest postacią zmyśloną, źródła z epoki nikogo takiego nie znają; napisano go na wzór bohatera powieści. Karta nie zawiera twierdzeń historycznych.",
+    "secenekler": {
+     "yaninda_tut": {
+      "metin": "Niech będzie twoim towarzyszem drogi",
+      "sonuc": "Zatrzymałeś balwierza przy sobie. Żołnierze śmieją się z jego strachów, a śmiejąc się, zapominają, jak długa jest droga."
+     },
+     "kopru": {
+      "metin": "Każ mu złapać ducha na moście",
+      "sonuc": "Posłałeś balwierza przodem: duch na starym moście okazał się dwoma zbójami pobierającymi myto.",
+      "zar": {
+       "metin": "Uciekając, zbóje wyłamali poręcz mostu; lud uwierzył, że duch się rozgniewał."
+      }
+     },
+     "yasakla": {
+      "metin": "Zakaż mu sprzedawania przepowiedni",
+      "sonuc": "Zakazałeś przepowiedni. Balwierz zamilkł, a jego brzytwa przyspieszyła."
+     }
+    }
+   },
+   "lit_bilgin_yildizci": {
+    "baslik": "Starzec, który patrzy w gwiazdy",
+    "metin": "Stary muezin Bilgin Yıldızcı zszedł z minaretu; nocami patrzy w niebo przez mosiężne astrolabium, mój Książę. Podaje daty, niczego nie tłumaczy: „Czekałem na ciebie. Miałeś przyjść wczoraj, ale były chmury”. Chce ci pokazać na mapie znaki trzech gwiazd.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Bilgin Yıldızcı jest postacią zmyśloną, napisaną na wzór bohatera powieści. Wybieranie dnia według gwiazd to ogólne tło epoki; ta przepowiednia nie jest twierdzeniem historycznym.",
+    "secenekler": {
+     "eslestir": {
+      "metin": "Każ nanieść trzy znaki na mapę",
+      "sonuc": "Kazałeś nanieść znaki na mapę. Starzec wymienił tylko dzień; nie powiedział, co się wtedy stanie."
+     },
+     "ulemaya_sor": {
+      "metin": "Zapytaj o to ulemów",
+      "sonuc": "Poradziłeś się ulemów: wybieranie dni to nie rzecz sługi, orzekli. Starzec skinął głową i astrolabium nie wypuścił z rąk."
+     },
+     "geri_yolla": {
+      "metin": "Odeślij go na minaret",
+      "sonuc": "Odesłałeś starca na minaret. Odchodząc, mruczał: gwiazdy nie kłamią, myli się ten, kto czyta."
+     }
+    }
+   },
+   "lit_meddah_rustem": {
+    "baslik": "Opowieść gawędziarza",
+    "metin": "Do obozu przybył gawędziarz, mój Książę; opowiada żołnierzom o siłaczu Rüstemie z Szahname. Dziś doszedł do najcięższego miejsca: siłacz za późno dowiaduje się, kim był młodzieniec, z którym walczył, nie pytając o imię. Słuchacze patrzą po sobie; oni też mają braci w obozie naprzeciwko.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Tło, na którym się opiera: u Osmanów słowem meddah nazywano także kıssahana i şehnamehana, a opowiadacze byli na dworze osmańskim od początku (TDV-MEDDAH). Kıssahanowie chętnie sięgali po opowieści z Szahname (TDV-KISSAHAN). Rüstem należy do głównych bohaterów eposu Firdevsîego (TDV-SAHNAME). Przybycie gawędziarza i tamta noc są fikcją; opowiadana jest historia z eposu, nie dzieje.",
+    "secenekler": {
+     "dinle": {
+      "metin": "Niech opowie do końca",
+      "sonuc": "Opowieść dobiegła końca. Tej nocy nikt nie przeklinał obozu naprzeciwko."
+     },
+     "zaferle_bitir": {
+      "metin": "Każ zakończyć opowieść zwycięstwem",
+      "sonuc": "Kazałeś gawędziarzowi zmienić zakończenie: siłacz pokonał wroga i nikt nie okazał się niczyim synem."
+     },
+     "gonder": {
+      "metin": "Wyprowadź gawędziarza z obozu",
+      "sonuc": "Odprawiłeś gawędziarza. Żołnierze pytali się nawzajem, jak kończy się opowieść; każdy mówił inaczej."
+     }
+    }
+   },
+   "lit_ogdulmis_ogutleri": {
+    "baslik": "Rady Ögdülmişa",
+    "metin": "Skryba ze wschodu czyta rady ze starej tureckiej księgi, mój Książę: mądry wezyr Ögdülmiş miał w niej pouczać władcę, jak wybierać dowódcę, posła i skarbnika. „Wybierasz posła? Spójrz najpierw, co pije, a potem na jego język”. W dywanie każdy zważył samego siebie.",
+    "kaynakNotu": "Sytuacja fikcyjna; nie opiera się na udokumentowanym wydarzeniu. Fakt, na którym się opiera: Yûsuf Has Hâcib napisał Kutadgu Bilig w latach 1069-70; Ögdülmiş, uosobienie rozumu, opisuje w nim przymioty dowódcy, posła i skarbnika (TDV-KUTADGU). Nie ma dokumentu, który świadczyłby, że dzieło czytano w tych latach w kraju Osmanów; przybycie skryby i odczytane zdanie są fikcją.",
+    "secenekler": {
+     "sina": {
+      "metin": "Sprawdź trzy urzędy według tych rad",
+      "sonuc": "Sprawdziłeś dowódcę, posła i skarbnika według rad. Jeden przeszedł próbę, dwóch się obraziło."
+     },
+     "yazdir": {
+      "metin": "Każ przepisać rady dla medresy",
+      "sonuc": "Kazałeś przepisać rady i oddałeś je medresie; trzech skrybów się zużyło, zanim nauczyciele rozgryźli stary turecki."
+     },
+     "gec": {
+      "metin": "Powiedz, że rada nie nakarmi",
+      "sonuc": "Odprawiłeś skrybę w drogę: w porze wypraw nikt nie słucha rad."
+     }
+    }
    }
   }
  },
