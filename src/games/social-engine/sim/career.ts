@@ -46,6 +46,7 @@ import { canAct, canView } from "./fate.ts";
 import { remembered } from "./echo.ts";
 import { unAct, unOwn, unView } from "./fame.ts";
 import { mahAct, mahOwn, mahView, quarterCall, quarterDo, quarterStop } from "./quarter.ts";
+import { belgePay } from "./meclis.ts";
 import { allHere } from "../core/late.ts";
 
 export const emptyCareer = (): Career => ({ job: null, at: null, next: 0, seek: null, exp: {}, days: 0, first: 0, past: [], dole: null, pension: 0, f: {} });
@@ -254,7 +255,7 @@ export function workDo(w: World): string {
   const school = schoolCall(w);
   if (school && stop.label === school.label) return classDo(w);
   if (stop.label === "Dükkânı aç") return tend(w);
-  if (["Toplantıya gir", "Misafirleri karşıla", "Yürü"].includes(stop.label)) return quarterDo(w);
+  if (["Toplantıya gir", "Misafirleri karşıla", "Yürü", "Kolları sıva", "Meclise gir"].includes(stop.label)) return quarterDo(w);
   if (c.seek && m >= c.seek.m - 45 && m <= c.seek.m + 25) {
     if (m < c.seek.m - 20) return `Erken geldin; ${atTime(clockText(c.seek.m))} seni alacaklar.`;
     c.at = { k: "gorusme", id: c.seek.post, m, step: 0, score: m > c.seek.m + 8 ? -1 : 0 };
@@ -545,7 +546,7 @@ function answerBoss(w: World, at: NonNullable<Career["at"]>, id: string, ok: boo
   const said = by >= 1.5 ? "Başını salladı, bir şey yazdı." : by > 0 ? "\"Hım\" dedi." : by === 0 ? "Kaleme baktı." : "Kalemi bıraktı.";
   if (at.step < 3) return said;
   const n = typeof post.boss === "string" ? npc(w, post.boss) : undefined,
-    sum = at.score + (c.seek?.ref ? 2 : 0) + (p.stats.itibar >= 40 ? 1 : 0) + ((n?.rel.player ?? 0) >= 20 ? 1 : 0) + (airs(p, minuteOf(w)).kir >= 60 && post.smart ? -1.5 : 0);
+    sum = at.score + (c.seek?.ref ? 2 : 0) + (belgePay(w) ? 1 : 0) + (p.stats.itibar >= 40 ? 1 : 0) + ((n?.rel.player ?? 0) >= 20 ? 1 : 0) + (airs(p, minuteOf(w)).kir >= 60 && post.smart ? -1.5 : 0);
   if (sum >= (post.open >= 50 ? 1 : 2)) {
     at.rung = entryRung(w, post);
     return `${said} Sonra gülümsedi.`;

@@ -8,6 +8,7 @@ import { kareliler, soforOf } from "../sim/dama.ts";
 import { havlar, kosar } from "../sim/kopek.ts";
 import { bagirir } from "../sim/sokak.ts";
 import { gorusNow } from "../sim/gorus.ts";
+import { yapilar } from "./yapi.ts";
 import { gozler, lantern, lanternInk, laidOut, quayside, strung } from "./feast.ts";
 import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
 import type { Look, Npc, Wheels, World } from "../core/types.ts";
@@ -604,7 +605,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     for (const d of DECOR) casts(thing(d.k, d.a ?? 0), X(d.x), Y(d.y));
     // what has been put out for the day, if it is one of those
     const day = allHere() ? outAt(m) : null,
-      quay = day ? quayside(Object.values(w.player.golge?.depo?.kiyi ?? {}).reduce((s, v) => s + v, 0)).concat(gozler(w.kor, m)) : [],
+      quay = day ? quayside(Object.values(w.player.golge?.depo?.kiyi ?? {}).reduce((s, v) => s + v, 0)).concat(gozler(w.kor, m), yapilar(w.yapi, dayOf(m), dateOf(m).mo)) : [],
       laid = day?.mid || day?.tree ? [...laidOut(day), ...quay] : quay;
     for (const q of laid) casts(q.th, X(q.x), Y(q.y));
     const foot = (id: string, x: number, y: number): void => {

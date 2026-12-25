@@ -1047,6 +1047,7 @@ function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "job") return { icon: "is", verb: t.label.split(" · ")[0].replace(/^(Paketi |Eşyaları |Teslim )/, "").replace(/^./, (x) => x.toLocaleUpperCase("tr")), of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "dolap") return { icon: "dolap", verb: "Giyin", of: touching() ? "dolap" : t.label };
   if (t.id.startsWith("kopek:")) return { icon: "pati", verb: /çıkar$/.test(t.label) ? "Gezdir" : / ver$/.test(t.label) ? "Doyur" : "Sev", of: touching() ? t.label.split(" · ")[0] : t.label };
+  if (t.id === "otomat" || t.id === "bostan") return { icon: t.id === "otomat" ? "pati" : "cicek", verb: t.id === "otomat" ? "Şişe at" : "Topla", of: touching() ? (t.id === "otomat" ? "mama al" : "bostan") : t.label };
   if (t.id === "yukle") return { icon: "cep", verb: "Yükle", of: touching() ? t.label.split(" · ")[1] + " kasa" : t.label };
   if (t.kind === "use" && t.id === "not") return { icon: "mercek", verb: "Buraya bak", of: touching() ? "" : t.label.split(" · ")[1] };
   if (t.kind === "use" && t.id === "kiyi") return { icon: "mercek", verb: "Kıyıda ara", of: touching() ? "" : "yağmurdan sonra" };

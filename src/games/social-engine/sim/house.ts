@@ -26,6 +26,7 @@ import { spend } from "./purse.ts";
 import { powerOn, waterOn } from "./bills.ts";
 import { allHere } from "../core/late.ts";
 import { bekci, kovdu } from "./kopek.ts";
+import { kapiTehlike } from "./meclis.ts";
 import { evdenGider } from "./saat.ts";
 
 export type Furn = {
@@ -512,7 +513,7 @@ export function burglarOdds(w: World): number {
   const p = w.player,
     v = sumOf(p, "goz");
   if (v < 3) return 0;
-  return Math.min(0.045, 0.004 + v * 0.0024) * (p.house.up.kilit ? 0.35 : 1) * (p.law.racon >= 40 ? 0.4 : 1) * (w.turf[turfAt(...homeDoor(p))].who === "sen" ? 0.5 : 1);
+  return Math.min(0.045, 0.004 + v * 0.0024) * (p.house.up.kilit ? 0.35 : 1) * (p.law.racon >= 40 ? 0.4 : 1) * (w.turf[turfAt(...homeDoor(p))].who === "sen" ? 0.5 : 1) * (w.yapi && allHere() ? kapiTehlike(w) : 1);
 }
 function burglar(w: World, m: number): void {
   const p = w.player,

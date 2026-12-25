@@ -59,6 +59,7 @@ import { listen, overheard, secretOptions, secretSay } from "./secret.ts";
 import { binTaksi, kareliAl, kareliNear, taksiNear } from "./dama.ts";
 import { stroked } from "./pet.ts";
 import { MAMA_N, buyMama, dogKnown, dogLabel, dogTouch, mamaPrice } from "./kopek.ts";
+import { yapiNear, yapiUse } from "./meclis.ts";
 import { roomOver } from "./quarter.ts";
 import { clueOf, digUp, nearClue, shore, shoreOpen } from "./shelf.ts";
 import { sayStreet, streetWave, wave } from "./wave.ts";
@@ -556,6 +557,8 @@ export function findTarget(w: World): Target | null {
     const d = Math.sqrt((c.x - p.x) ** 2 + (c.y - p.y) ** 2);
     offer({ kind: "cat", id: c.id, label: `${c.name} · kediyi sev`, x: c.x, y: c.y }, d, 1.15);
   }
+  const yapi = w.yapi && room === 0 && allHere() ? yapiNear(w) : null;
+  if (yapi) offer({ kind: "use", ...yapi }, Math.hypot(yapi.x - p.x, yapi.y - p.y), 1.4);
   if (w.dogs && allHere()) for (const c of w.dogs) {
     const says = dogLabel(w, c);
     if (says) offer({ kind: "use", id: `kopek:${c.id}`, label: says, x: c.x, y: c.y }, Math.hypot(c.x - p.x, c.y - p.y), 1.25);
@@ -674,7 +677,7 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "off") return dismount(w);
   if (t.kind === "use") {
-    const said = t.id.startsWith("kopek:") ? dogTouch(w, t.id.slice(6)) : t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "not" ? digUp(w) : t.id === "kiyi" ? shore(w) : t.id === "sokak" ? sayStreet(w) : t.id === "taksi" ? binTaksi(w) : t.id.startsWith("kareli:") ? kareliAl(w, Number(t.id.slice(7))) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : doThing(w, Number(t.id));
+    const said = t.id.startsWith("kopek:") ? dogTouch(w, t.id.slice(6)) : t.id === "otomat" || t.id === "bostan" ? yapiUse(w, t.id) : t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "not" ? digUp(w) : t.id === "kiyi" ? shore(w) : t.id === "sokak" ? sayStreet(w) : t.id === "taksi" ? binTaksi(w) : t.id.startsWith("kareli:") ? kareliAl(w, Number(t.id.slice(7))) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : doThing(w, Number(t.id));
     if (said) w.toast = { text: said, tick: w.tick };
     return p.held !== null;
   }

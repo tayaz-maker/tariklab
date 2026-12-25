@@ -10,6 +10,7 @@ import { HAREKETLER } from "../world/wave.ts";
 import { clubOf } from "../sim/club.ts";
 import { clueOf, hasPart, haveOf } from "../sim/shelf.ts";
 import { kopekOf } from "../sim/kopek.ts";
+import { emekOf } from "../sim/meclis.ts";
 import { petOf } from "../sim/pet.ts";
 import { here } from "../sim/party.ts";
 import { emptyQuarter } from "../sim/quarter.ts";
@@ -149,6 +150,116 @@ function withDog(w: World, coat: number, what: string, other: Look | null, night
       c.fillStyle = "#ffd23f";
       c.fillRect(91, 63, 2, 2);
     }
+  });
+}
+
+// ---- a free Saturday, a first Thursday, a folder --------------------------------------------------------------------------------------------------------------------------
+/** The shore with sacks on it, a kitchen with one very large pot, a class of people over seventy, a hall full of chairs; and what a pavement can be. */
+function atWork(w: World, id: string, looks: Look[], night: boolean): string {
+  const p = w.player;
+  return film(`emek|${id}|${night}|${sig(p.look)}|${looks.map(sig).join("|")}`, (g, c, i, hop, put) => {
+    const [a, b, d] = looks;
+    let put2 = (): void => {};
+    if (id === "kiyi") {
+      for (let y = 0; y < H; y++) g.r(0, y, W, 1, y < 22 ? blend(hex("#9adcff"), hex("#ffe6c0"), y / 22) : y < 40 ? blend(hex("#4aa8e0"), hex("#7ccdf0"), (y - 22) / 18) : hex("#d8c8a8"));
+      for (let k = 0; k < 9; k++) g.r((k * 21 + i * 3) % W, 25 + ((k * 7) % 13), 10, 1, hex("#d8f4ff"));
+      for (let k = 0; k < 8; k++) g.e(8 + k * 23, 42, 8, 4, hex(k % 2 ? "#8f879e" : "#a79fb4")).e(8 + k * 23, 41, 6, 2, hex("#c4bccf"));
+      for (const x of [22, 34, 148]) g.e(x, 60, 7, 6, hex("#2f8a5a")).e(x, 58, 6, 4, hex("#4fae78")).r(x - 1, 52, 3, 3, hex("#1f6a44"));
+      g.r(96, 65, 7, 2, hex("#5a3422")).r(101, 63, 2, 2, hex("#5a3422"));
+      put2 = () => {
+        stamp(c, p.look, 80, 66, { dir: 2, pose: hop(0) ? "sweep" : "idle", step: hop(0) });
+        if (a) stamp(c, a, 122, 64, { dir: 2, flip: true, pose: "idle", step: hop(1) });
+        if (b) stamp(c, b, 52, 62, { dir: 0, pose: hop(1) ? "sweep" : "idle", step: hop(1) });
+      };
+    } else if (id === "asevi") {
+      chamber(g, "#e8dcc8", "#a8785a", 46);
+      g.r(8, 6, 40, 20, hex("#c8b89c"));
+      for (let k = 0; k < 5; k++) g.r(11 + k * 7, 10, 5, 14, hex(["#e0443a", "#ffc93f", "#4fae55", "#fff6ea", "#8a5230"][k])).r(11 + k * 7, 10, 5, 2, hex("#8f879e"));
+      g.r(74, 40, 62, 18, hex("#8a8fa8")).r(74, 40, 62, 2, hex("#c4cad8"));
+      g.r(88, 20, 34, 21, hex("#a9b4cc")).r(88, 20, 34, 3, hex("#e0e6f4")).r(84, 26, 4, 3, hex("#5f6478")).r(122, 26, 4, 3, hex("#5f6478")).r(90, 19, 30, 2, hex("#e07a2a"));
+      for (let k = 0; k < 4; k++) g.e(94 + k * 7, 14 - ((i + k) % 3) * 3, 3, 2, hex("#fff6ea"));
+      for (let k = 0; k < 4; k++) g.r(20 + k * 13, 48, 9, 3, hex("#fff6ea")).r(21 + k * 13, 47, 7, 1, hex("#e07a2a"));
+      g.r(14, 51, 54, 4, hex("#8a5230")).r(18, 55, 3, 12, hex("#5a3422")).r(60, 55, 3, 12, hex("#5a3422"));
+      put2 = () => {
+        stamp(c, p.look, 78, 62, { dir: 2, pose: "carry", step: hop(0) });
+        if (a) stamp(c, a, 142, 60, { dir: 2, flip: true, pose: "idle", step: hop(1) });
+        if (b) stamp(c, b, 38, 67, { dir: 0, pose: "idle", step: hop(1) });
+      };
+    } else if (id === "okuma") {
+      chamber(g, "#7a5a4a", "#8a5a3a", 46);
+      g.r(50, 5, 76, 28, hex("#5a3422")).r(53, 8, 70, 22, hex("#2f5a48")).r(58, 12, 2, 8, hex("#fff6ea")).r(62, 12, 2, 8, hex("#fff6ea")).r(58, 12, 6, 1, hex("#fff6ea")).r(58, 16, 6, 1, hex("#fff6ea")).r(72, 12, 1, 8, hex("#fff6ea")).r(72, 12, 4, 1, hex("#fff6ea")).r(72, 16, 4, 1, hex("#fff6ea")).r(72, 19, 5, 1, hex("#fff6ea")).r(76, 13, 1, 3, hex("#fff6ea")).r(77, 17, 1, 2, hex("#fff6ea")).r(88, 23, 26, 1, hex("#bcd8c8")).r(88, 26, 20, 1, hex("#bcd8c8"));
+      for (const x of [34, 80, 126]) g.r(x, 50, 28, 4, hex("#c08a58")).r(x, 50, 28, 1, hex("#e0b080")).r(x + 2, 54, 2, 12, hex("#5a3422")).r(x + 24, 54, 2, 12, hex("#5a3422")).r(x + 8, 48, 10, 2, hex("#fff6ea"));
+      lampOf(g, 160, 22);
+      put2 = () => {
+        if (a) stamp(c, a, 134, 47, { dir: 2, flip: true, pose: "idle", step: hop(1) });
+        if (b) stamp(c, b, 92, 58, { dir: 0, pose: "sit", step: hop(0) });
+        if (d) stamp(c, d, 46, 58, { dir: 0, pose: "sit", step: hop(1) });
+        stamp(c, p.look, 112, 64, { dir: 2, flip: true, pose: "idle", step: hop(0) });
+        c.fillStyle = "#c08a58";
+        c.fillRect(80, 50, 28, 4);
+        c.fillRect(34, 50, 28, 4);
+      };
+    } else if (id === "meclis") {
+      chamber(g, "#c8b89c", "#8a5a3a", 40);
+      g.r(12, 5, 44, 26, hex("#5a3422")).r(14, 7, 40, 22, hex("#e4ecd8")).r(14, 17, 40, 3, hex("#8f879e")).r(22, 7, 3, 22, hex("#8f879e")).r(42, 7, 3, 22, hex("#8f879e")).r(14, 25, 40, 4, hex("#6ab4e0")).r(28, 10, 10, 5, hex("#8ad08a")).p(36, 12, hex("#e0443a")).p(37, 12, hex("#e0443a"));
+      g.r(126, 5, 30, 20, hex("#fff6ea")).r(129, 9, 18, 1, hex("#5a4a6a")).r(129, 13, 24, 1, hex("#5a4a6a")).r(129, 17, 20, 1, hex("#5a4a6a"));
+      g.r(64, 34, 56, 5, hex("#8a5230")).r(64, 34, 56, 1, hex("#b0744a")).r(64, 39, 56, 10, hex("#6a3a24")).r(84, 31, 12, 3, hex("#fff6ea")).r(100, 30, 3, 4, hex("#9adcff"));
+      put2 = () => {
+        if (a) stamp(c, a, 92, 38, { dir: 0, pose: "idle", step: hop(1) });
+        c.fillStyle = "#8a5230";
+        c.fillRect(64, 34, 56, 5);
+        c.fillStyle = "#6a3a24";
+        c.fillRect(64, 39, 56, 10);
+        // backs of heads and of chairs
+        [b, d, p.look, b, d].forEach((l, k) => {
+          if (l) stamp(c, l, 28 + k * 29, 64 + (k % 2) * 2, { dir: 1, pose: "idle", step: k === 2 ? hop(0) : 0 });
+          c.fillStyle = "#4a2a3a";
+          c.fillRect(20 + k * 29, 54 + (k % 2) * 2, 16, 14);
+          c.fillStyle = "#6a4050";
+          c.fillRect(20 + k * 29, 54 + (k % 2) * 2, 16, 1);
+        });
+      };
+    } else if (id === "teklif") {
+      chamber(g, night ? "#4a3a5a" : "#c8a890", night ? "#4a2a34" : "#8a5a3a", 44);
+      nightWindow(g, 14, 8, night);
+      g.r(58, 42, 62, 4, hex("#8a5230")).r(58, 42, 62, 1, hex("#b0744a")).r(62, 46, 3, 18, hex("#5a3422")).r(113, 46, 3, 18, hex("#5a3422"));
+      g.r(80, 37, 20, 5, hex("#c0344a")).r(80, 37, 20, 1, hex("#e8606a")).r(96, 38, 9, 4, hex("#fff6ea")).r(97, 40, 7, 1, hex("#c8b89c")).r(68, 38, 3, 4, hex("#c04a20"));
+      if (night) lampOf(g, 140, 24);
+      put2 = () => {
+        stamp(c, p.look, 48, 62, { dir: 2, pose: "idle", step: hop(0) });
+        if (a) stamp(c, a, 130, 62, { dir: 2, flip: true, pose: "idle", step: hop(1) });
+      };
+    } else if (id === "tehdit") {
+      chamber(g, "#8a8298", "#5a4a5a", 50);
+      g.r(66, 2, 44, 49, hex("#5a3422")).r(69, 5, 38, 46, hex("#7a4426")).r(73, 9, 13, 16, hex("#6a3a20")).r(90, 9, 13, 16, hex("#6a3a20")).r(73, 29, 30, 17, hex("#6a3a20")).r(101, 27, 2, 3, hex("#ffd23f"));
+      g.r(66, 56, 44, 8, hex("#7a5a3a")).r(68, 58, 40, 4, hex("#96724c"));
+      g.r(78, 50, 20, 9, hex("#b8bccb")).r(78, 50, 20, 1, hex("#e8ecf8")).r(78, 58, 20, 1, hex("#6f7488"));
+      for (let k = 0; k < 9; k++) g.p(80 + ((k * 7) % 17), 52 + ((k * 5) % 6), hex(k % 2 ? "#5f6478" : "#f2f4fb"));
+      for (let k = 0; k < 4; k++) g.e(140 + k * 3 - i, 40 - k * 7, 3 + k, 2, hex("#a79fb4"));
+      put2 = () => stamp(c, p.look, 44, 64, { dir: 2, pose: "idle", step: hop(0) });
+    } else {
+      // a pavement: cracked, or going down stone by stone
+      const good = id === "savci";
+      chamber(g, "#d89a78", good ? "#b8bccb" : "#c0b8a6", 38);
+      for (let k = 0; k < 4; k++) g.r(8 + k * 44, 4, 26, 20, hex("#7a4a2c")).r(10 + k * 44, 6, 22, 16, hex("#9adcff")).r(20 + k * 44, 6, 2, 16, hex("#7a4a2c"));
+      for (let r = 0; r < 2; r++) for (let k = 0; k < 8; k++) g.r(k * 24 - r * 10, 40 + r * 15, 23, 14, hex(good ? (k + r) % 2 ? "#a4a9bc" : "#b4b9ca" : (k + r) % 2 ? "#b4ab96" : "#c4bba6")).r(k * 24 - r * 10, 40 + r * 15, 23, 1, hex(good ? "#dfe4f2" : "#ded6c4"));
+      if (good) g.r(100, 55, 23, 14, hex("#7a5a3a")).r(101, 47 - hop(0) * 2, 23, 12, hex("#b8bccb")).r(101, 47 - hop(0) * 2, 23, 1, hex("#f2f4fb")).r(101, 58 - hop(0) * 2, 23, 1, hex("#6f7488"));
+      else for (let k = 0; k < 7; k++) {
+        let x = 10 + k * 24,
+          y = 41 + ((k * 5) % 12);
+        for (let s = 0; s < 14; s++) {
+          g.p(x, y, hex("#4a4038"));
+          x += (k * 3 + s * 7) % 5 < 3 ? 1 : -1;
+          y += (k + s) % 3 ? 1 : 0;
+        }
+      }
+      put2 = () => {
+        stamp(c, p.look, good ? 88 : 56, 66, { dir: 2, pose: good && hop(0) ? "sweep" : "idle", step: hop(0) });
+        if (a) stamp(c, a, 140, 64, { dir: 2, flip: true, pose: "idle", step: hop(1) });
+      };
+    }
+    put();
+    put2();
   });
 }
 
@@ -358,6 +469,9 @@ export function mahPic(w: World): string {
   if (k === "hal" || k === "veda") return parlour(w, petOf(w)?.coat ?? 0, k === "veda" ? "veda" : a, night);
   if (k === "kapida") return withDog(w, w.dogs?.find((c) => c.id === a)?.coat ?? 0, "kapida", null, night);
   if (k === "kopek" || k === "kveda") return withDog(w, kopekOf(w)?.coat ?? 0, k === "kveda" ? "kveda" : a, n ? look : null, night);
+  if (k === "emek") return atWork(w, a, crowd(w, [emekOf(a)?.bas ?? "", ...(emekOf(a)?.kim ?? [])]), night);
+  if (k === "meclis") return atWork(w, "meclis", [look, ...crowd(w, ["gulsum", "nurettin"])], night);
+  if (k === "ihale") return atWork(w, a, a === "teklif" ? [v.who.look] : a === "savci" ? crowd(w, ["zeki"]) : a === "kirik" ? crowd(w, ["erkan"]) : [], night);
   if (k === "kulup") return roomPic(w, a, night);
   if (k === "kur") return roomPic(w, "kur", true);
   if (k === "sandik") return school(w, false);

@@ -3,6 +3,7 @@ import { dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { rnd, rint } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { kapusonlu, yanimda } from "./kopek.ts";
+import { geceTehlike } from "./meclis.ts";
 import { panik } from "./sokak.ts";
 import { bump } from "./stats.ts";
 import { brawn, train } from "./rpg.ts";
@@ -276,6 +277,8 @@ export function fightMinute(w: World, m: number): void {
   // a known name is left alone; a watchman near by keeps the street honest
   if (p.law.racon >= 40 || (p.nizam?.unvan ?? 0) >= 2 || w.npcs.some((n) => (n.job?.route === "patrol" || n.job?.route === "devriye") && n.hidden === null && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 100)) return;
   if (rnd(w) >= 0.02) return;
+  // a lamp, a whistle: what the council has put up (nothing is drawn where nothing stands)
+  if (w.yapi && allHere() && geceTehlike(w) < 1 && rnd2(w) >= geceTehlike(w)) return;
   p.done.muggedDay = dayOf(m);
   if (allHere() && yanimda(w)) {
     w.toast = { text: kapusonlu(w), tick: w.tick };

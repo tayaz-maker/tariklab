@@ -1079,6 +1079,9 @@ export type Quarter = {
   kedi: { id: string; m: number; yas: number; sev: number; iyi: number; ac: number; kum: number; mama: number; tur: string; oyun: number; asi: number; had: Record<string, number>; next: number; emanet?: number } | null;
   /** The dog at home: since when, its age then in days, how fond, how it is, days of food and of which sort, minutes it has been out today. */
   kopek?: { id: string; m: number; yas: number; sev: number; iyi: number; mama: number; tur: string; yuru: number; asi: number; had: Record<string, number>; next: number; emanet?: number; bek?: number } | null;
+  /** Saturdays one has put one's name down for; and how far one has got with the man with the folder. */
+  emek?: Record<string, { n: number; son: number; had: string[]; kaci: number }>;
+  ihale?: { st: 1 | 2 | 3 | 4 | 5 | 9; m: number; next: number };
   /** On which days which dog of the street has been fed. */
   besle?: Record<string, number[]>;
   kulup: Record<string, { m: number; n: number; kaci: number; bag: number; son: number; had: string[]; basi?: 1 }>;
@@ -1197,6 +1200,8 @@ export type World = {
   npcs: Npc[];
   cats: Cat[];
   dogs?: Dog[];
+  /** What the council has settled: which side of it, from which day on it stands there, and whether it has cracked since (sim/meclis.ts). */
+  yapi?: Record<string, [side: 0 | 1, from: number, broken?: 1]>;
   /** spot id → occupant id */
   spots: Record<string, string>;
   chats: Chat[];
