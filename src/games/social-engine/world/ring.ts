@@ -62,6 +62,11 @@ export const POLIGON = {
   kupa: "Ayın ilk pazarı on kişi, altı atış. Kâğıtları okudular: birinci sensin. Kupanın üstünde geçen yılki adın çizilmiş; altına seninki.",
 };
 
+/** The one at the door of Sokhane, with the caterpillar on his arms; an old man with a needle and thread; and somebody one had better not know. */
+export const METIN: Look = { skin: 2, hair: 1, style: 4, top: 6, bottom: 0, build: 2, extra: 1 };
+export const DIKISCI: Look = { skin: 1, hair: 6, style: 1, top: 0, bottom: 1, build: 0, extra: 3 };
+export const TANIMSIZ: Look = { skin: 1, hair: 3, style: 5, top: 1, bottom: 3, build: 2, extra: 0 };
+
 // ---- a cellar with lights ----------------------------------------------------------------------------------------------------------------------------------
 /** At the door: Metin looks at one, and at whoever is with one. */
 export const KAPIDA: Sahne[] = [

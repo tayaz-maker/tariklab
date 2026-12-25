@@ -13,3 +13,4 @@ export { desk, workPage, workPress } from "./work.ts";
 export { yuzDurum, yuzles, yuzlesKey, yuzlesiyor } from "./yuzles.ts";
 export { elDurum, elKey, elOyna, elOynuyor } from "./el.ts";
 export { duvar, gorulen, halBas } from "./hal.ts";
+export { ringPic } from "./aksam.ts";

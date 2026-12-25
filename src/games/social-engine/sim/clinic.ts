@@ -361,6 +361,7 @@ export function clinicAct(w: World, id: string): string {
     [verb, k] = id.split(":"),
     q = illOf(c, k);
   if (["tahlil", "sonuc", "sag", "soyle", "sus"].includes(verb)) return tahlilAct(w, id);
+  if (verb === "lazer") return sit(w, 40, silAct(w, Number(k)));
   if (verb === "muayene" || verb === "yillik") {
     c.f.muayene = day;
     if (verb === "yillik") {

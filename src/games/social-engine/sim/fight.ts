@@ -38,6 +38,9 @@ export const MOVE_LABELS: Record<Move, [string, string]> = {
   ver: ["Parayı ver", "Cebindekinin bir kısmı gider, sen sağ kalırsın."],
 };
 
+/** The same four hands between ropes, where nobody is given any money: a towel is thrown there. */
+export const moveWords = (f: Fight, mv: Move): [string, string] => (f.why === "ring" && mv === "ver" ? ["Havluyu at", "Bu gecelik tamam dersin; kimse sana bir şey demez."] : MOVE_LABELS[mv]);
+
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 const weapon = (w: World): number => (w.player.inv.tabanca || w.player.inv.ruhsatli ? 3 : w.player.inv.bicak ? 2 : w.player.inv.levye ? 1 : 0);
 

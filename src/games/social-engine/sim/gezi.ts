@@ -3,7 +3,7 @@
 // person and put into their hand. What is on follows from the date and the seed, so that a poster read on Monday is true on Saturday. Whoever is asked
 // comes on their own feet and waits at the door, and is hurt if nobody comes. Its words are in world/gezi.ts. It comes after the first screen.
 import type { Career, ConvoOpt, Gezi, Npc, Player, World } from "../core/types.ts";
-import { DAY, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, DAY_NAMES, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { priced, tl } from "../core/money.ts";
 import { dative } from "../core/suffix.ts";
@@ -286,7 +286,7 @@ function ek(t: string): string {
     i = "aı".includes(v) ? "ın" : "ou".includes(v) ? "un" : "öü".includes(v) ? "ün" : "in";
   return "aıoueiöü".includes(t.at(-1)!.toLocaleLowerCase("tr")) ? `n${i}` : i;
 }
-export function geziAct(w: World, at: At, way: number, ok: boolean, ask: Ask): string {
+export function geziAct(w: World, at: At, way: number, ok: boolean): string {
   const p = w.player,
     g = geziOf(w),
     q = g.plan,
@@ -641,7 +641,7 @@ export function programSheet(w: World): Sheet {
   const p = w.player,
     g = geziOf(w),
     q = g.plan,
-    l = gelecek(w, 9).slice(0, 6),
+    l = gelecek(w, 9).slice(0, 8),
     sec = g.f.sec ? l[g.f.sec - 1] : undefined,
     all = p.money + p.fin.bank;
   return {
@@ -655,13 +655,17 @@ export function programSheet(w: World): Sheet {
           return { id: `davet:${g.f.sec}:${n.id}`, label: `${n.title} · 🎲 %${Math.round(davetSans(w, n, sec) * 100)}`, ...(why ? { off: why } : {}) };
         }),
         { id: `bilet:${g.f.sec}`, label: `Tek başıma · ${FIYAT[sec.k] ? tl(FIYAT[sec.k]) : "bedava"}`, ...(all < FIYAT[sec.k] ? { off: "yetmiyor" } : {}) }, { id: "sec:0", label: "Başka bir akşam" },
-      ] }] : l.map((o, i): Group => ({ title: `${turAd(o)}: ${olayAd(o)}`, note: `${up(dateText(o.m, false))}, ${clockText(o.m)} · ${kapi(o).name}. ${olayNot(o)}`, actions: [{ id: `sec:${i + 1}`, label: FIYAT[o.k] ? `Git · ${tl(FIYAT[o.k])}` : "Git · bedava", ...(q ? { off: "sözün var" } : g.gordu[o.id] ? { off: "gördün" } : {}) }] }))),
+      ] }] : l.filter((o, i) => l.findIndex((x) => x.k === o.k && x.id === o.id) === i).map((o): Group => ({
+        // one film, and under it the evenings on which it is shown
+        title: `${turAd(o)}: ${olayAd(o)}`, note: `${up(kapi(o).name)}. ${olayNot(o)}${g.gordu[o.id] ? " Bunu gördün." : ""}`,
+        actions: l.flatMap((x, i): Action[] => (x.k !== o.k || x.id !== o.id ? [] : [{ id: `sec:${i + 1}`, label: `${DAY_NAMES[dowOf(x.m)]} ${dateText(x.m, false)}, ${clockText(x.m)} · ${FIYAT[o.k] ? tl(FIYAT[o.k]) : "bedava"}`, ...(q ? { off: "sözün var" } : {}) }])),
+      }))),
     ],
   };
 }
 export function programPress(w: World, id: string): string {
   const g = geziOf(w),
-    l = gelecek(w, 9).slice(0, 6),
+    l = gelecek(w, 9).slice(0, 8),
     [verb, a, b] = id.split(":"),
     o = l[Number(a) - 1];
   if (verb === "sec") {

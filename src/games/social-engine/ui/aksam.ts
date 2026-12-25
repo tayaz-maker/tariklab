@@ -3,12 +3,12 @@
 // a room full of books. Drawn by the same hands as the street; nothing is loaded from anywhere. It comes after the first screen (core/late.ts).
 import type { Look, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
-import { faceLook } from "../render/folk.ts";
-import { Pix, blend, dk, hex, lt } from "../render/pix.ts";
+import { faceLook, fallen } from "../render/folk.ts";
+import { Pix, blend, dk, hex } from "../render/pix.ts";
 import { yazlik } from "../sim/gezi.ts";
 import { rakip } from "../sim/ring.ts";
 import { FILMLER, GRUPLAR, KOMIKLER, OYUNLAR } from "../world/gezi.ts";
-import { RAKIPLER } from "../world/ring.ts";
+import { METIN, RAKIPLER } from "../world/ring.ts";
 import { film } from "./nizam.ts";
 import { chamber, lampOf } from "./quarter.ts";
 import { PH as H, PW as W, stamp } from "./scene.ts";
@@ -79,19 +79,34 @@ function salon(w: World, id: string): string {
 }
 
 // ---- a corner of a ring ------------------------------------------------------------------------------------------------------------------------------------------
-function kose(w: World): string {
+/** `how`: a word before the bell, the bell, a blow that lands, one that comes back, both, and what is left of one of them. */
+export function ringPic(w: World, how: "kose" | "gong" | "vurdu" | "yedi" | "ikisi" | "kazandi" | "bitti"): string {
   const p = w.player,
-    e = rakip(w);
-  return film(`kose|${e.id}|${sig(p.look)}`, (g, c, i, hop, put) => {
+    e = RAKIPLER.find((r) => r.ad === w.fight?.name) ?? rakip(w);
+  return film(`ring|${how}|${e.id}|${sig(p.look)}`, (g, c, i, hop, put) => {
     for (let y = 0; y < H; y++) g.r(0, y, W, 1, blend(hex("#120a30"), hex("#2a1a4a"), y / H));
     // forty people, of whom one sees the heads
-    for (let k = 0; k < 30; k++) ense(g, 3 + k * 6, 24 + ((k * 7) % 9) - ((k + i) % 5 === 0 ? 1 : 0), k, hex("#ffe6a0"));
+    const loud = how === "vurdu" || how === "ikisi" || how === "kazandi" ? 2 : 5;
+    for (let k = 0; k < 30; k++) ense(g, 3 + k * 6, 24 + ((k * 7) % 9) - ((k + i) % loud === 0 ? 2 : 0), k, hex("#ffe6a0"));
     g.r(0, 40, W, 30, hex("#c8b8d8")).r(0, 40, W, 1, hex("#f4ecff")).r(0, 62, W, 8, hex("#4a2a6a")).r(0, 62, W, 1, hex("#7a4a9a"));
     isik(g, 88, 0, 62, 60, "#fff2c0", 0.3);
     put();
-    stamp(c, e.look, 134, 62 - hop(1), { dir: 2, pose: "guard", step: 0, flip: true });
-    stamp(c, p.look, 40, 62 - hop(0), { dir: 2, pose: "guard", step: 0 });
-    stamp(c, REMZI(), 18, 62, { dir: 2, pose: "talk", step: 0 });
+    const near = how !== "kose",
+      mine = near && (how === "vurdu" || how === "ikisi") && i % 4 === 1,
+      theirs = near && (how === "yedi" || how === "ikisi") && i % 4 === (how === "ikisi" ? 3 : 1),
+      end = how === "kazandi" || how === "bitti",
+      lies = (l: Look, x: number): void => void c.drawImage(fallen(l), x, 46);
+    if (how === "kazandi") lies(e.look, 96);
+    else stamp(c, e.look, (near ? 104 : 134) - (theirs ? 4 : 0) + (mine ? 3 : 0), 62 - (theirs || mine ? 0 : hop(1)), { dir: 2, pose: end ? "idle" : theirs ? "punch" : mine ? "hurt" : "guard", step: 0, flip: true });
+    if (how === "bitti") stamp(c, p.look, 52, 62, { dir: 2, pose: "hurt", step: 0, flip: true });
+    else stamp(c, p.look, (near ? 74 : 40) + (mine ? 4 : 0) - (theirs ? 3 : 0), 62 - (theirs || mine ? 0 : hop(0)), { dir: how === "kazandi" ? 0 : 2, pose: how === "kazandi" ? "talk" : mine ? "punch" : theirs ? "hurt" : "guard", step: 0 });
+    if (mine || theirs) {
+      // where it lands
+      c.fillStyle = "#ffffff";
+      const x = mine ? 97 : 80;
+      for (const [dx, dy, a, b] of [[0, 0, 5, 5], [-4, 2, 3, 1], [6, 2, 3, 1], [2, -4, 1, 3], [2, 6, 1, 3]]) c.fillRect(x + dx, 36 + dy, a, b);
+    }
+    stamp(c, REMZI(), 18, 62, { dir: 2, pose: near ? "idle" : "talk", step: 0 });
     // four ropes and two posts, before everybody
     for (const [y, k] of [[44, "#ff4fa3"], [50, "#f4ecff"], [56, "#4fe3e0"]] as const) {
       c.fillStyle = "#130b1b";
@@ -119,8 +134,7 @@ function tirtil(g: Pix, x: number, y: number, i: number): void {
   g.p(x + 37, y - 1, hex("#120a30")).l(x + 37, y - 5, x + 40, y - 8, hex("#7dffb0")).l(x + 35, y - 5, x + 36, y - 9, hex("#7dffb0"));
 }
 function kapida(w: World): string {
-  const p = w.player,
-    metin: Look = { skin: 2, hair: 1, style: 4, top: 6, bottom: 0, build: 2, extra: 1 };
+  const p = w.player;
   return film(`sokkapi|${sig(p.look)}`, (g, c, i, hop, put) => {
     for (let y = 0; y < 50; y += 5) for (let x = -((y / 5) % 2) * 6; x < W; x += 12) g.r(x, y, 11, 4, hex((x + y) % 3 ? "#3a2458" : "#442a64")).r(x, y + 4, 12, 1, hex("#241640"));
     g.r(0, 50, W, 20, hex("#2a2048")).r(0, 50, W, 1, hex("#5a4a8a"));
@@ -132,7 +146,7 @@ function kapida(w: World): string {
     // a rope between two brass posts, for a queue that is not there
     g.r(120, 40, 2, 16, hex("#ffc93f")).r(150, 40, 2, 16, hex("#ffc93f")).e(121, 39, 2, 2, hex("#fff2a0")).e(151, 39, 2, 2, hex("#fff2a0")).l(122, 42, 136, 48, hex("#c0344a")).l(136, 48, 150, 42, hex("#c0344a"));
     put();
-    stamp(c, metin, 112, 66, { dir: 0, pose: "idle", step: 0 });
+    stamp(c, METIN, 112, 66, { dir: 0, pose: "idle", step: 0 });
     stamp(c, p.look, 58, 66 - hop(0), { dir: 2, pose: "idle", step: 0 });
     const n = w.player.gezi?.plan;
     if (n?.k === "dans" && n.who) stamp(c, lookOf(w, n.who), 36, 66 - hop(1), { dir: 2, pose: "idle", step: 0 });
@@ -410,7 +424,7 @@ export function aksPic(w: World): string {
     q = p.gezi?.plan,
     who = q?.who ?? "";
   if (k === "salon") return salon(w, a);
-  if (k === "ring") return kose(w);
+  if (k === "ring") return ringPic(w, "kose");
   if (k === "sok") return a === "kapi" ? kapida(w) : pist(w, who);
   if (k === "kenar") return kitaplik(w, "");
   if (k !== "gez" || !q) return "";

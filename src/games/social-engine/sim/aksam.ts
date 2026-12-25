@@ -10,12 +10,21 @@ import { waysOf } from "./fame.ts";
 import { armaganPress, armaganSheet, geziAct, geziCall, geziDates, geziGir, geziMinute, geziNow, geziView, kitapSheet, kutupPress, kutupSheet, programPress, programSheet, GEZI_LABELS, type Kapi } from "./gezi.ts";
 import { dovmeSheet, govdeMinute, salonAct, salonPress, salonSheet, salonTale } from "./govde.ts";
 import { pistAct, pistTale } from "./pist.ts";
+import { DIKISCI, METIN, RAKIPLER, TANIMSIZ } from "../world/ring.ts";
 import { bilekSira, el_, geceGrup, kol, ringAct, ringDates, ringPress, ringTale } from "./ring.ts";
 
 type At = NonNullable<Career["at"]>;
 /** Something comes up. `own`: nobody else can answer for this one. */
 export const sor = (w: World, id: string, what: string, own = false): void => void (w.player.career.at = { k: "aks", id, m: minuteOf(w), what, step: 0, ...(own ? { score: 1 } : {}) });
 const HEAD: Record<string, string> = { salon: "Salon", ring: "Köşe", sok: "Sokhane" };
+/** Whoever is speaking, where it is somebody with a name down there. */
+function karsinda(id: string): Face | null {
+  const [k, a] = id.split(":"),
+    remzi = (): Face => ({ name: "Pehlivan Remzi", look: RAKIPLER.find((r) => r.id === "remzi")!.look });
+  if (k === "salon") return a === "remzi" || a === "kutu3" || a === "sarki" ? remzi() : a === "kutu1" ? { name: "Tanımadığın biri", look: TANIMSIZ } : null;
+  if (k === "ring") return a === "bandaj" ? remzi() : a === "doktor" ? { name: "Köşedeki yaşlı adam", look: DIKISCI } : { name: "Karşı köşeden biri", look: TANIMSIZ };
+  return k === "sok" && a === "kapi" ? { name: "Tırtıl Metin", look: METIN } : null;
+}
 export function aksView(w: World): View | null {
   const p = w.player,
     at = p.career.at!,
@@ -29,16 +38,15 @@ export function aksView(w: World): View | null {
   if (!t) return null;
   const n = k === "sok" ? w.npcs.find((q) => q.id === p.gezi?.plan?.who) : undefined,
     say = (x: string): string => x.replaceAll("{o}", n?.title ?? "Yanındaki");
-  return { k: "aks", title: HEAD[k] ?? "", who: own, text: say(t.text), ways: waysOf(p, t.ways, say) };
+  return { k: "aks", title: HEAD[k] ?? "", who: karsinda(at.id) ?? own, text: say(t.text), ways: waysOf(p, t.ways, say) };
 }
 export const aksOwn = (at: At): boolean => at.score === 1;
 export function aksAct(w: World, id: string, ok: boolean): string {
   const at = w.player.career.at!,
-    [k] = at.id.split(":"),
-    ask = (x: string, what: string, own = false): void => sor(w, x, what, own);
+    [k] = at.id.split(":");
   w.player.career.at = null; // what comes of it may ask again
   w.player.done.aks = (w.player.done.aks ?? 0) + 1;
-  return k === "salon" ? salonAct(w, at, Number(id), ok) : k === "ring" ? ringAct(w, at, Number(id), ok) : k === "sok" ? pistAct(w, at, Number(id), ok) : geziAct(w, at, Number(id), ok, ask);
+  return k === "salon" ? salonAct(w, at, Number(id), ok) : k === "ring" ? ringAct(w, at, Number(id), ok) : k === "sok" ? pistAct(w, at, Number(id), ok) : geziAct(w, at, Number(id), ok);
 }
 export function aksMinute(w: World, m: number): void {
   if (m % 5) return;

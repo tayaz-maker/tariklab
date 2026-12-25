@@ -645,6 +645,9 @@ body.in-photo:has(.sheet.send) .photo { visibility: hidden; }
 /* ---- a fight happens on the street: the panel steps aside so both can be seen ---- */
 #panel:has(> .fight) { place-items: center end; background: linear-gradient(90deg, rgba(10, 5, 22, 0) 45%, rgba(10, 5, 22, 0.5)); }
 #panel > .fight { width: min(470px, 100%); }
+/* between ropes the street is upstairs: the ring itself is shown where the street would have been (ui/aksam.ts) */
+.ringde { position: absolute; inset: 0 min(486px, 62%) 0 0; display: grid; place-items: center; overflow: hidden; background: #0e0828; box-shadow: 60vw 0 0 60vw #0e0828; }
+.ringde .an-sahne { height: min(100%, 44vw); width: auto; margin: 0; }
 .fight h2 { margin-right: 0; overflow-wrap: anywhere; }
 .fight h2 small { font: 800 12px var(--sans); text-transform: uppercase; color: var(--red); margin-left: 8px; }
 .fight .vs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 8px 0 10px; }
@@ -892,6 +895,8 @@ body:has(#panel > .gecis) #hud { display: none; }
   .creator canvas { width: 120px; height: 162px; justify-self: center; }
   #panel:has(> .fight) { background: linear-gradient(180deg, rgba(10, 5, 22, 0) 30%, rgba(10, 5, 22, 0.55)); place-items: end center; }
   #panel > .fight { max-height: 60%; padding: 2px 6px 6px; }
+  .ringde { inset: 0 0 auto; height: max(40%, calc(100% - 392px)); box-shadow: 0 60vh 0 60vh #0e0828; }
+  .ringde .an-sahne { height: 100%; }
   .fight h2 { font-size: 19px; }
   .fight .vs { margin: 4px 0 6px; }
   .fight .log { min-height: 0; max-height: 70px; }
@@ -982,6 +987,8 @@ body:has(#panel > .gecis) #hud { display: none; }
   .creator-body { grid-template-columns: 120px 1fr; }
   #panel:has(> .fight) { place-items: center end; background: none; }
   #panel > .fight { width: min(400px, 56%); max-height: 100%; }
+  .ringde { inset: 0 min(408px, 57%) 0 0; height: auto; box-shadow: 60vw 0 0 60vw #0e0828; }
+  .ringde .an-sahne { height: min(100%, 40vw); }
   .fight .log { max-height: 48px; }
   .title:has(#creator:not([hidden])) { padding: 6px calc(6px + var(--sar)) 6px calc(6px + var(--sal)); }
 }
