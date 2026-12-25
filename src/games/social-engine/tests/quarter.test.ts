@@ -642,20 +642,21 @@ test("a fortnight of its own: whoever has joined is walked there by the routine,
   join(w, "tavla");
   join(w, "kitap");
   handOver(w, true);
-  let asked = 0,
-    sat = 0;
+  // an evening is counted where it is answered, not where this loop happens to see it: when the question comes in the minute
+  // in which the routine answers for him, it has come and gone before the loop looks again
+  const before = p.done.kulup ?? 0;
+  let sat = 0;
   const to = w.tick + 15 * DAY * TPM;
   while (w.tick < to) {
-    if (p.career.at) {
-      if (p.career.at.k === "mah") asked++;
-      momentAct(w, quietWay(w));
-    }
+    if (p.career.at) momentAct(w, quietWay(w));
     if (w.fight) w.fight = null;
     routineTick(w);
     step(w);
     if (p.held === "kulup" && w.tick % TPM === 0) sat++;
   }
+  const asked = (p.done.kulup ?? 0) - before;
   assert.ok(asked >= 3, `${asked} evenings of four`);
+  assert.equal(p.mah!.kulup.tavla.had.length + p.mah!.kulup.kitap.had.length, asked, "every one of them asked something, and never the same twice");
   assert.ok(sat > 120, `${sat} minutes on a chair`);
   assert.ok(emptyQuarter().f && p.mah!.kulup.tavla && p.mah!.kulup.kitap, "and the chairs are still kept");
   assert.ok(serviceAct(w, "kulup", "cik:tavla", 0).length > 5);
