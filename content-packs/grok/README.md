@@ -1,41 +1,22 @@
 # Grok içerik paketleri
 
-Dal: `grok/icerik-paketleri`. Yalnız bu klasör. `main`'e yazılmaz, merge edilmez.
+Dal: `grok/icerik-paketleri`. Yalnız bu klasör. `main`'e yazılmaz.
 
-Claude sırası: dosyayı oyunun kendi metninin yanına, aşağıdaki nottaki çakışmaya bakarak eklesin. Rakamı kaynakta görmüyorsa kilitlemesin. Ortak havuzda kişi adı, o kişi kendi ağzından da söyleyebilir; notu oku.
+Sözlerin kaynağı: [conk/sozler.json](conk/sozler.json). Kurallar: [conk/OKU.md](conk/OKU.md). 77 söz, her biri bir oyunda, tam metin. 78–81 yok.
 
-## Durum
+Claude, oyunun `dil.json` satırını birebir değiştirir. `icerik.json` yeni sahne. `conk.json` sözü bir seçeneğin bedeline bağlar; sözü kısaltmaz, ikinci oyuna kopyalamaz.
 
-| Oyun | Durum | Dil | İçerik | Dosyalar |
-|---|---|---|---|---|
-| social-engine | bitti | 111 | 30 | `social-engine/analiz.md`, `dil.json`, `icerik.json`, `fikirler.md`, `telif.md` |
-| addicted | bitti | 17 | 16 | `addicted/analiz.md`, `dil.json`, `icerik.json`, `fikirler.md` |
-| cete-savaslari | başlanmadı | | | |
-| racon | başlanmadı | | | |
-| apartman | başlanmadı | | | |
-| son-kasaba | başlanmadı | | | |
-| tc-sim | başlanmadı | | | |
-| tc-sim-boardworld | başlanmadı | | | |
-| hanedanian | başlanmadı | | | |
-| fetret | başlanmadı | | | |
+| Oyun | Durum | Not |
+|---|---|---|
+| social-engine | bitti | 111 dil, 30 sahne, 16 söz. `telif.md` eski liste. Kısaltılmış Haşim ve Milton satırı `conk.json` ile değişir. |
+| addicted | bitti | 17 dil, 16 sahne, 18 söz tek rafta. Doz yok. |
+| cete-savaslari | bitti | 3 dil, 8 sahne, 7 söz. Perk o gün ücretliyken işler. |
+| racon | bitti | Fişlerden 3 sahne, 6 söz. Yeni adam yok. |
+| apartman | bitti | Nuran Hoca. 3 sahne, 10 söz. |
+| son-kasaba | bitti | Fikret, Baran. 3 sahne, 5 söz. |
+| tc-sim | bitti | `events.js` okunmadı. 2 sahne, 4 söz. Çakışırsa koyma. |
+| tc-sim-boardworld | bitti | `engine.mjs` okunmadı. 2 sahne, 2 söz. |
+| hanedanian | bitti | Tarihî kişiye cümle yok. 2 sahne, 5 söz. |
+| fetret | bitti | Kâtip. 11 ve 16 yalnız alternatif kip. 19 her iki kip. |
 
-Kaldığı yer: addicted bitti. Sıradaki **cete-savaslari**.
-
-## social-engine — Claude nereye koysun
-
-1. `dil.json` satırları `src/games/social-engine/world/lines.ts` içindeki **birebir** `eski_metin`. Önce dizinin elemanını bul. Alt dizge değiştirme.
-2. `se-dil-035` yalnız `BUY_OK` içindeki müstakil "Hayırlı olsun." `sedatHeir` cümlesine dokunma.
-3. `se-dil-047`–`050` sondaki boşluk duruyor; `NEWS_LEAD` birleştirmede kullanılıyor.
-4. `se-dil-111` LORE satırı. `se-dil-083` başka cümle (`SMALL.sit`).
-5. `icerik.json` yeni sahne. Kod bu dalda yok. Sıradaki paket D9. Açık PR **#550** (D8c: kedi, köpek, kulüp, seçim, meclis, ihale, aidat, ev partisi, Q, kurye hediye, taş-kâğıt-makas, rozet) ile çakışmasın; o sistemlerin kopyası yok.
-6. Fiyat: çay ₺1,50, Martı giriş kirası ₺1.100, günün yemeği ₺14, poğaça ₺1,50 kodda var. Balık birimi kodda `FISH_PRICE = 1` (tasarım belgesi ₺2,50 diyor; kod esas). Geri kalan rakamlar "kilitleme" notlu; kaynak göstermeden sayı koyma.
-7. Küfür bir satırda: `se-ic-23`. `kufur: true`, `temiz_metin` var. Varsayılan kapalı.
-8. Telif: `telif.md`. Dört kamuya mal metin, İngilizce olanların yayınevi Türkçesi yok. Lolita ve listede "girmeyen" diye duranlar eklenmez. Cahit Sıtkı 1 Ocak 2027'den önce eklenmez.
-
-## Emin olunmayanlar
-
-- Pasaport harcı, salon aidatı, gazete turu ücreti, fişek, berber, vize dosyası: 2017 kaynağı bu turda açılmadı.
-- "Ölüm, didinmelerin sükûna…" cümlesinin sahibi (Kemal Tahir mi, Samih Rıfat mı) emin değil; konmadı.
-- "Geçme Namık Kemal köprüsünden" tekerlemesinin derleme künyesi yok; konmadı.
-- "İflas eden kasap…" atasözü diye geçiyor, baktığım listelerde yok; konmadı.
-- D8c kaynak kodu okunmadı; #550 yama özetinden gidildi.
+Hepsi bitti. Emin olunmayanlar: pasaport harcı, 2017 fiyatları, Cahit Sıtkı (1 Ocak 2027'den önce yok), D8c kodu okunmadı, tc-sim ve boardworld olay dosyaları okunmadı, fetrette belirli kitap nüshası iddia edilmedi.

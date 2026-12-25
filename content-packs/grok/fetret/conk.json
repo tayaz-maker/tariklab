@@ -1,0 +1,102 @@
+[
+  {
+    "id": "fetr-soz-11",
+    "soz_no": 11,
+    "yer": "Alternatif kip, çadırda bir kitap",
+    "konusan": "Kitap",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Nel mezzo del cammin di nostra vita / mi ritrovai per una selva oscura, / ché la diritta via era smarrita.\n\nHayat yolumuzun ortasında / kendimi karanlık bir ormanda buldum, / çünkü doğru yol kaybolmuştu.",
+        "yazar": "Dante Alighieri",
+        "eser": "İlahi Komedya",
+        "etki": "Tarihî kipte açılmaz. Alternatifte: okumak bir mevsim kâtibin işini yer. Yakmak kitabı siler, mevsim durur. Kişi ağzına modern Türkçe konmaz.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "1402 ağzı değil. Oyunda bir kitap kapağı; kişi bunu günlük söz gibi söylemez. Türkçe bu paketin notu."
+  },
+  {
+    "id": "fetr-soz-16",
+    "soz_no": 16,
+    "yer": "Alternatif kip, kitap",
+    "konusan": "Kitap",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Arma virumque cano, Trojae qui primus ab oris…\n\nSilahları ve o adamı söylüyorum; kaderin sürgünü olarak Troya kıyılarından İtalya’ya ilk gelen odur.",
+        "yazar": "Vergilius",
+        "eser": "Aeneis",
+        "etki": "Tarihî kipte açılmaz. Okumak bir mevsim. Satmak para, satır gider. 1402 ağzı değil.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "Latince kitap. 1402 ağzıyla söyletme. Türkçe not."
+  },
+  {
+    "id": "fetr-soz-18",
+    "soz_no": 18,
+    "yer": "Her iki kip, kâtip",
+    "konusan": "Kâtip, adı yok",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "توانا بود هر که دانا بود — Tevânâ bovad her ke dânâ bovad.\n\nBilen kişi güçlüdür.",
+        "yazar": "Firdevsi",
+        "eser": "Şehname",
+        "etki": "Farsça dize. Belirli bir nüsha iddiası yok, kurgu. Okutmak bir mevsimin yazışmasını geciktirir. Okutmamak mektupları yetiştirir, dize duyulmaz.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "Farsça dize. Dönemin bilgini okuyabilir. Türkçe verilen cümle, eski ağza çevrilmedi."
+  },
+  {
+    "id": "fetr-soz-19",
+    "soz_no": 19,
+    "yer": "Her iki kip, kâtip",
+    "konusan": "Kâtip",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Sözüñni küdezgil başıñ barmasun, tiliñni küdezgil tişiñ sınmasun.\n\nSözünü koru ki başın gitmesin; dilini koru ki dişin kırılmasın.",
+        "yazar": "Yusuf Has Hacib",
+        "eser": "Kutadgu Bilig",
+        "etki": "Kutadgu Bilig. Kâtip bunu öğüt diye okur, hükümdarın ağzına koyma. Dinlemek bir fermanı o mevsim yumuşatır: bir ceza inmez, bir vergi de eksik kalır. Dinlememek ferman sert, vergi tam.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "11. yüzyıl. 1402’de bir kâtip bunu öğüt diye okuyabilir. Metin aynen."
+  }
+]

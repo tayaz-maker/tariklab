@@ -1,0 +1,48 @@
+[
+  {
+    "id": "fe-ic-01",
+    "yer": "Yazışma",
+    "konusan": "Kâtip",
+    "kosul": "Her iki kip. Mevsim açık. Hanedan ağzı değil.",
+    "metin": "Kâtip beyti okur. Ferman aynı masada.",
+    "secenekler": [
+      {
+        "id": "dinle",
+        "metin": "Dinle.",
+        "etki": "bir ceza inmez. bir vergi o mevsim eksik.",
+        "sonuc": "Ferman yumuşak."
+      },
+      {
+        "id": "yaz",
+        "metin": "Yaz, dinleme.",
+        "etki": "vergi tam. ceza iner.",
+        "sonuc": "Beyit duyulmaz."
+      }
+    ],
+    "baglandigi_sistem": "mevsim, ferman. Söz 19.",
+    "neden_faydali": "Öğüt bir kalemi değiştirir."
+  },
+  {
+    "id": "fe-ic-02",
+    "yer": "Çadır",
+    "konusan": "Kitap",
+    "kosul": "Yalnız alternatif kip.",
+    "metin": "Kapakta yabancı bir satır. Tarihî kipte bu kart yok.",
+    "secenekler": [
+      {
+        "id": "oku",
+        "metin": "Oku.",
+        "etki": "kâtibin mevsimi gider.",
+        "sonuc": "Yazışma gecikir."
+      },
+      {
+        "id": "yak",
+        "metin": "Yak.",
+        "etki": "satır silinir. mevsim durur.",
+        "sonuc": "Kül."
+      }
+    ],
+    "baglandigi_sistem": "alternatif kip. Söz 11 ve 16 ayrı kart.",
+    "neden_faydali": "Yabancı kitap tarihî olay gibi yazılmasın."
+  }
+]
