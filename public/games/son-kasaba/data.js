@@ -1,4 +1,5 @@
 import { EXTRA_EVENTS, NPC_BIBLES, GROUP_VOICES, INVESTOR_VOICES } from "./content.js";
+import { LIT_EVENTS } from "./komsular.js";
 export const pair = (tr, en) => [tr, en];
 export const BUILDINGS = [
   ["hall", "Muhtarlık", "Village office", 60, 1800, 10000, "staff"],
@@ -1066,6 +1067,7 @@ export const EVENTS = [
     "The shared charter entered the next administration's file.",
   ),
   ...EXTRA_EVENTS,
+  ...LIT_EVENTS,
 ];
 /** Some requests belong to a time of the year (January is 0); the others come in any month. */
 const SEASONS = {

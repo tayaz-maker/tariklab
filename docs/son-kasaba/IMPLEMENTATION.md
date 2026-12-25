@@ -117,3 +117,12 @@ TR/EN prose is stored as pairs; changing language does not advance the clock, sp
 - The draw is one ticket of 1,000 TL a month (the full New Year ticket of Milli Piyango), fixed by village and month, with a negative expected return and a loss of trust. Game money only.
 - A request may carry `season` (calendar months, January is 0) and then opens only in it: no coal list in August, iftar in Ramadan (February and March of the campaign).
 - Repairs, civic works and most request costs are scaled, not sourced one by one: they stand for small village jobs, far below a full tender.
+
+## The six literary neighbours (2026-12-25)
+
+- `public/games/son-kasaba/komsular.js` holds the six people of the owner's roster (`docs/npc/TarikLab_NPC_kadrosu.md`, first wave): Lütfü Toprak, Vasfi Ağa, Belma Benli, Kâşif Efendi, Feyzullah Dede ile Bergüzar Nine, Bahadır Nihil. They are not villagers with a card of their own; they are requests (`LIT_EVENTS`) and what the village says (`LIT_VOICES`).
+- Each has three requests: an arrival (`setFlag: "lit-<who>"`; helping sets it to `true`, turning away to `"declined"`) and two ways of settling their matter (`exclusive: "lit-<who>-yol"` with a `branch`). The second way carries `after: <first way>` and is only offered once the first has been answered or has lapsed, so the two are never open together. Buttons have their own words instead of the general two.
+- `sim.js`: requests marked `lit` do not pass through the theme gates and never take one of the two places at the door. At most one of them is open, at most one comes in a month; up to month 12 only in even months (the six arrivals), after that one a month (their matters). A game in which everything is accepted has all six settled by month 18.
+- `village/voices.js` gives every line `c.arc(flag)`: lines are heard only once the neighbour has come and follow the way that was taken; a neighbour who was turned away has one line of their own; Belma Hanım talks about three of the others. `village/where.js` puts each request at the neighbour's door (`LIT_PLACE`); whoever keeps that door brings it.
+- Polish for the requests is in `scripts/pl/screen/son-kasaba-komsular.json`; the lines carry theirs. Saves need nothing new: flags live in `flags.townArcs`, as for every story.
+- `scripts/son-koy-komsular.test.mjs` plays whole games three ways and checks the order, the doors, the three languages, the lengths, the memory and an older save.

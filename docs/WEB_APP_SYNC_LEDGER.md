@@ -3364,3 +3364,12 @@ and saves are untouched. What was found and repaired:
 - **Money:** the six jobs together pay less than 40,000 lira, once; talking costs nothing and earns nothing but closeness.
 - **Proof:** `src/game/baglantilar.test.ts` (14 tests: hours, steps, the secret, both ways and the refusal of every job, memory, gossip, the daily call, the ledger in three languages, old and damaged saves); all 105 tests of `src/game` and `src/lib`; `scripts/cete-telefon-browser.mjs` (126 pages at seven sizes); looked at on 390 x 632, 320, sideways and desktop with jobs open.
 - Native follow-up: no.
+
+## 2026-12-25 — Son Köy Manager: six literary neighbours
+
+- **Why:** the owner's roster (`docs/npc/TarikLab_NPC_kadrosu.md`) gives Son Köy Manager six people of its first wave: one who comes back to the village, ones who shout or whisper in it, and one who would rather not be moved.
+- **What:** Lütfü Toprak (back from the city with a whetted scythe), Vasfi Ağa (the hunting horn and a silent daughter), Belma Benli (five daughters and a house that goes to a cousin), Kâşif Efendi (fourteen pages of compliments), Feyzullah Dede ile Bergüzar Nine (the house under the plane tree, in the way of the road) and Bahadır Nihil (the medical student with the jar of frogs). Each arrives with a request; if the headman helps, their matter comes later with two ways of settling it, and taking one shuts the other. 18 requests with their own button words, 57 lines overheard in the village that follow what was decided, in Turkish, English and Polish.
+- **Rhythm:** these requests have a place of their own at the door, so the two usual requests come as before. At most one is open and at most one comes in a month: the six arrivals in months 2 to 12, their matters from month 13.
+- **Unchanged:** the twelve villagers, the rules of the usual requests, saves (an older save simply starts to see the neighbours).
+- **Proof:** `scripts/son-koy-komsular.test.mjs` (10 tests, whole games played three ways); the game's seven other test files pass unchanged; Polish complete (`scripts/son-koy-manzara.test.mjs`); looked at on 390 x 632, 320, sideways and desktop.
+- Native follow-up: no.

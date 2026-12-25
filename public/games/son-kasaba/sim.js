@@ -10,6 +10,8 @@ import {
 } from "./data.js";
 import { calendarMonth } from "./village/light.js";
 import { ensureAlbum, newPage, newsOf, pageOf } from "./village/album.js";
+/** Requests of the literary neighbours (komsular.js); they keep a place of their own at the door. */
+const LIT_IDS = new Set(EVENTS.filter((e) => e.lit).map((e) => e.id));
 export const clamp = (n, a = 0, b = 100) => Math.max(a, Math.min(b, n));
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 const mean = (a) => sum(a) / Math.max(1, a.length);
@@ -635,7 +637,8 @@ export function eventEligible(s, e) {
     tourism: m.tourism >= 20,
     late: s.month >= 20,
   };
-  if (!gates[e.gate]) return false;
+  // A literary neighbour comes whatever the state of the village; "gate" only names their theme.
+  if (!e.lit && !gates[e.gate]) return false;
   const arcs = s.flags?.townArcs || {};
   if (e.requireStage && s.progression?.stage !== e.requireStage) return false;
   if (e.requireInstitution && !(s.progression?.institutions || []).includes(e.requireInstitution))
@@ -660,6 +663,11 @@ export function eventEligible(s, e) {
     } else if (got !== e.requireValue) return false;
   }
   if (e.exclusive && arcs[e.exclusive] && arcs[e.exclusive] !== (e.branch || e.id)) return false;
+  // A second way is offered only once the first has been answered or has lapsed.
+  if (e.after) {
+    const first = s.events.find((x) => x.id === e.after);
+    if (!first || first.status === "open") return false;
+  }
   return true;
 }
 export function deriveIdentity(s) {
@@ -686,10 +694,22 @@ export function refreshTown(s) {
   }
   if (s.progression) updateTownProgression(s);
   if (s.ended) return;
-  const free = Math.max(0, 2 - s.events.filter((e) => e.status === "open").length);
+  // The literary neighbours (komsular.js) never take one of the two places at the door:
+  // at most one of their requests is open and at most one comes in a month; in the first
+  // year only every second month.
+  const literary = (id) => LIT_IDS.has(id),
+    openNow = s.events.filter((e) => e.status === "open");
+  if ((s.month % 2 === 0 || s.month > 12) && !s.events.some((e) => literary(e.id) && (e.status === "open" || e.opened === s.month))) {
+    const next = EVENTS.find((e) => e.lit && eventEligible(s, e));
+    if (next) {
+      s.events.push({ id: next.id, status: "open", opened: s.month, expires: s.month + next.expires });
+      s.seenEvents.push(next.id);
+    }
+  }
+  const free = Math.max(0, 2 - openNow.filter((e) => !literary(e.id)).length);
   // Keep the established core cadence, but reserve a periodic deterministic
   // slot for eligible Wave 2 stories so authored array order cannot starve them.
-  const eligibleEvents = EVENTS.filter((e) => eventEligible(s, e));
+  const eligibleEvents = EVENTS.filter((e) => !e.lit && eventEligible(s, e));
   if (s.flags?.followsTownAgenda && s.month % 6 === 0) {
     const extraIndex = eligibleEvents.findIndex((event) => event.wave2Extra);
     if (extraIndex > 0) eligibleEvents.unshift(eligibleEvents.splice(extraIndex, 1)[0]);

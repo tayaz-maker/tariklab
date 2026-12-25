@@ -2,6 +2,7 @@
 // theme only; on the map every one of them has a door and a face.
 import { NPCS } from "../data.js";
 import { HOME_OF, HOST_AT } from "./faces.js";
+import { LIT_PLACE } from "../komsular.js";
 
 const BY_THEME = {
   road: "fuel",
@@ -58,7 +59,7 @@ const BY_ID = {
 const SPOKESMAN = { market: "fikret" };
 const ASKS = { festival: "baran", rent: "zeynep", "company-veto": "levent" };
 
-export const placeOf = (event) => BY_ID[event.id] || BY_THEME[event.gate] || "hall";
+export const placeOf = (event) => BY_ID[event.id] || LIT_PLACE[event.id] || BY_THEME[event.gate] || "hall";
 export const hostOf = (place) => HOST_AT[place] || SPOKESMAN[place] || "orhan";
 
 const firstNames = NPCS.map((n) => [n.id, new RegExp(`(^|[^\\p{L}])${n.name[0].split(" ").pop()}([^\\p{L}]|$)`, "u")]);
