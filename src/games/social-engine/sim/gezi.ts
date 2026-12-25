@@ -17,6 +17,7 @@ import type { Tale, Way } from "../world/nizam.ts";
 import type { Action, Group, View as Sheet } from "./finance.ts";
 import type { View } from "./career.ts";
 import { cannot, clash } from "./agenda.ts";
+import { filmdenSonra } from "./cakisma.ts";
 import { duy } from "./duygu.ts";
 import { fromPurse } from "./estate.ts";
 import { waysOf } from "./fame.ts";
@@ -393,6 +394,7 @@ function cikis(w: World, way: number, ok: boolean): string {
   g.plan = null;
   if (!n) return fikir > 0 ? (f ? `İçinden söyledin: "${f[5]}" Haklıydın.` : "Eve kadar gülümsedin; bir iki kişi de sana gülümsedi, sebepsiz.") : f ? `"${f[6]}" dedin, yüksek sesle. Yanındaki yabancı "bence de," dedi.` : "Bazı akşamlar akşamdır, o kadar.";
   cikar(w, n, p.x + 0.9, p.y, 20);
+  filmdenSonra(w, n); // somebody has a boat to catch in the morning (sim/cakisma.ts)
   const theirs = sevdi(n, q.id) ? 1 : -1,
     same = theirs === fikir,
     fight = !same && !love && hash(hashStr(n.id), q.m) < 0.28 + ((n.rel.player ?? 0) < 20 ? 0.15 : 0);

@@ -15,19 +15,19 @@ type At = NonNullable<Career["at"]>;
 type Ctx = CanvasRenderingContext2D;
 /** p: the player; the others by the name on their bell. */
 type Yuz = (id: string) => Look;
-type Cizim = (p: Look, y: Yuz, g: Pix, c: Ctx, i: number, hop: (k: number) => number, put: () => void) => void;
+export type Cizim = (p: Look, y: Yuz, g: Pix, c: Ctx, i: number, hop: (k: number) => number, put: () => void) => void;
 const LADY = 1 << 20;
 const PAPATYA: Look = { skin: 0, hair: 4, style: 8, top: 12, bottom: 5, build: 0, extra: LADY | 512 },
   IHSAN: Look = { skin: 1, hair: 5, style: 7, top: 6, bottom: 1, build: 0, extra: 5 },
   DAVACI: Look = { skin: 2, hair: 0, style: 1, top: 3, bottom: 1, build: 1, extra: 8 },
   DAVALI: Look = { skin: 1, hair: 5, style: 2, top: 8, bottom: 0, build: 0, extra: 2 };
 
-const satir = (g: Pix, x: number, y: number, n: number, w: number, ink = "#8a84a8"): void => {
+export const satir = (g: Pix, x: number, y: number, n: number, w: number, ink = "#8a84a8"): void => {
   for (let k = 0; k < n; k++) g.r(x, y + k * 4, w - ((k * 7) % 9), 1, hex(ink));
 };
-const masa = (g: Pix, x: number, y: number, w: number): void => void g.r(x, y, w, 4, hex("#b07a4a")).r(x, y, w, 1, hex("#e0a870")).r(x + 4, y + 4, 3, 16, hex("#8a5a3a")).r(x + w - 7, y + 4, 3, 16, hex("#8a5a3a"));
-const bardak = (g: Pix, x: number, y: number, i: number): void => void g.r(x, y - 6, 4, 6, hex("#c0482f")).r(x, y - 6, 4, 1, hex("#ffffff")).r(x - 1, y, 6, 1, hex("#ffffff")).p(x + 1 + (i % 2), y - 9, hex("#fff6e0"));
-const kapi = (g: Pix, x: number, open: boolean, light = "#ffe0a0"): void => {
+export const masa = (g: Pix, x: number, y: number, w: number): void => void g.r(x, y, w, 4, hex("#b07a4a")).r(x, y, w, 1, hex("#e0a870")).r(x + 4, y + 4, 3, 16, hex("#8a5a3a")).r(x + w - 7, y + 4, 3, 16, hex("#8a5a3a"));
+export const bardak = (g: Pix, x: number, y: number, i: number): void => void g.r(x, y - 6, 4, 6, hex("#c0482f")).r(x, y - 6, 4, 1, hex("#ffffff")).r(x - 1, y, 6, 1, hex("#ffffff")).p(x + 1 + (i % 2), y - 9, hex("#fff6e0"));
+export const kapi = (g: Pix, x: number, open: boolean, light = "#ffe0a0"): void => {
   g.r(x, 4, 34, 46, hex("#130b1b")).r(x + 2, 6, 30, 44, hex(open ? light : "#7a4a34"));
   if (open) g.r(x + 24, 6, 10, 46, hex("#6a3e2c")).r(x + 26, 28, 2, 2, hex("#ffd23f"));
   else g.r(x + 5, 10, 24, 16, hex("#6a3e2c")).r(x + 5, 30, 24, 16, hex("#6a3e2c")).r(x + 27, 28, 2, 2, hex("#ffd23f")).r(x + 15, 17, 3, 3, hex("#130b1b"));
@@ -47,7 +47,7 @@ const dev = (g: Pix, x: number, y: number, boy: number, kol: number, i: number, 
   }
   g.e(x, y, kalin + 1.4, kalin + 1.4, hex("#c8cde6"));
 };
-const kiyi = (g: Pix, i: number, gece: boolean): void => {
+export const kiyi = (g: Pix, i: number, gece: boolean): void => {
   gok(g, gece ? "#0e0a2a" : "#ff9a6a", gece ? "#2a2060" : "#ffe0b0", 26);
   if (gece) for (let k = 0; k < 26; k++) g.p((k * 41) % W, (k * 17) % 20, hex((k + i) % 6 ? "#c8c0ff" : "#ffffff"));
   // the other side: hills, and a few windows
@@ -77,13 +77,13 @@ const tahta = (g: Pix, x: number, y: number, kac: number, yatik: boolean): void 
     if (k < 2) g.r(a + 1, b - 2, 2, 1, hex("#ffc93f")).p(a, b - 1, hex("#ffc93f")).p(a + 3, b - 1, hex("#ffc93f"));
   });
 };
-const telefon = (g: Pix, x: number, ink = "#e8ecff"): void => void g.r(x, 2, 44, 66, hex("#130b1b")).r(x + 2, 4, 40, 62, hex("#2a2040")).r(x + 4, 10, 36, 50, hex(ink)).r(x + 16, 6, 12, 1, hex("#6a5a9a")).e(x + 22, 63, 2, 2, hex("#6a5a9a"));
+export const telefon = (g: Pix, x: number, ink = "#e8ecff"): void => void g.r(x, 2, 44, 66, hex("#130b1b")).r(x + 2, 4, 40, 62, hex("#2a2040")).r(x + 4, 10, 36, 50, hex(ink)).r(x + 16, 6, 12, 1, hex("#6a5a9a")).e(x + 22, 63, 2, 2, hex("#6a5a9a"));
 /** A pavement in the evening, with the tram's wire over it. */
 const kaldirim = (g: Pix, i: number): void => {
   arkasi(g, 10, i, true);
   g.r(0, 56, W, 1, hex("#d8cce8")).r(0, 57, W, 13, hex("#4a4468")).r(0, 62, W, 1, hex("#8a80a4")).r(0, 66, W, 1, hex("#8a80a4"));
 };
-const gazete = (c: Ctx, x: number, y: number): void => {
+export const gazete = (c: Ctx, x: number, y: number): void => {
   const t = new Pix(14, 12);
   t.r(0, 0, 12, 10, hex("#fffaf0")).r(6, 0, 1, 10, hex("#c8b8a0")).r(1, 1, 4, 2, hex("#3a2a4a"));
   for (let k = 0; k < 3; k++) t.r(1, 4 + k * 2, 4, 1, hex("#a89ab0")).r(7, 2 + k * 2, 4, 1, hex("#a89ab0"));
@@ -100,7 +100,18 @@ const semsiye = (c: Ctx, x: number, y: number, ink: string, acik: boolean): void
   t.r(11, acik ? 9 : 2, 2, acik ? 13 : 18, hex(acik ? "#5a3428" : ink)).r(9, 22, 3, 1, hex("#5a3428")).r(8, 20, 1, 2, hex("#5a3428"));
   c.drawImage(t.line().canvas(), x, y);
 };
-const odaIsigi = (c: Ctx, x: number, y: number, r: number, ink: string, a = 0.22): void => {
+/** An umbrella that is held as a lance is held. */
+const mizrak = (c: Ctx, x0: number, y0: number, x1: number, y1: number): void => {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+  for (const [dy, ink] of [[-1, "#130b1b"], [3, "#130b1b"], [0, "#c0547a"], [1, "#7a3a5a"], [2, "#7a3a5a"]] as const) {
+    c.fillStyle = ink;
+    for (let k = 0; k <= n; k++) if (k < n - 4 || (dy > 0 && dy < 2)) c.fillRect(Math.round(x0 + ((x1 - x0) * k) / n), Math.round(y0 + ((y1 - y0) * k) / n) + dy, 1, 1);
+  }
+  c.fillStyle = "#5a3428";
+  c.fillRect(x0 - 4, y0 + 1, 4, 2);
+  c.fillRect(x0 - 5, y0 + 2, 2, 3);
+};
+export const odaIsigi = (c: Ctx, x: number, y: number, r: number, ink: string, a = 0.22): void => {
   c.save();
   c.globalAlpha = a;
   c.fillStyle = ink;
@@ -123,13 +134,14 @@ const RESIM: Record<string, Cizim> = {
     put();
     stamp(c, y("kihano"), 62, 66 - hop(1), { dir: 2, pose: "talk", step: 0 });
     stamp(c, p, 36, 67 - hop(0), { dir: 2, pose: "idle", step: 0 });
-    semsiye(c, 66, 32, "#7a3a5a", false);
+    mizrak(c, 74, 47 - hop(1), 100, 32 - hop(1));
   },
   "kihano:sefer": (p, y, g, c, i, hop, put) => {
     gok(g, "#6ab8f0", "#e8f4ec", 46);
     bulut(g, 34, 8, 4);
     bulut(g, 92, 14, 3);
-    for (let k = 0; k < W; k++) g.r(k, 46 - Math.round(Math.sin(k / 38) * 4), 1, 30, hex(k % 9 === 0 ? "#8ac06a" : "#6fa858"));
+    for (let k = 0; k < W; k++) g.r(k, 46 - Math.round(Math.sin(k / 38) * 4), 1, 30, hex("#6fa858")).p(k, 46 - Math.round(Math.sin(k / 38) * 4), hex("#a8d47a"));
+    for (let k = 0; k < 60; k++) g.r((k * 37) % W, 50 + ((k * 11) % 19), k % 3 ? 1 : 2, 1, hex(k % 2 ? "#8ac06a" : "#5a9048"));
     // so near that only half of it is in the picture
     dev(g, 136, 6, 52, 44, i, 4);
     g.r(126, 54, 20, 5, hex("#c8cde6")).r(126, 54, 20, 1, hex("#ffffff"));
@@ -158,7 +170,10 @@ const RESIM: Record<string, Cizim> = {
   },
   "sadik:dava": (p, y, g, c, i, hop, put) => {
     chamber(g, "#c8b090", "#8a6a5a", 46);
-    g.r(66, 4, 44, 16, hex("#130b1b")).r(68, 6, 40, 12, hex("#c0344a")).e(86, 12, 4, 4, hex("#ffffff")).e(88, 12, 3.4, 3.4, hex("#c0344a")).p(93, 12, hex("#ffffff"));
+    // a clock that has stopped at eleven, and a cupboard with everybody in it
+    g.e(88, 12, 8, 8, hex("#130b1b")).e(88, 12, 6.6, 6.6, hex("#fff6e0")).l(88, 12, 88, 8, hex("#130b1b")).l(88, 12, 85, 10, hex("#c0344a"));
+    g.r(10, 6, 26, 40, hex("#130b1b")).r(12, 8, 22, 38, hex("#8a6a5a"));
+    for (let r = 0; r < 4; r++) g.r(13, 9 + r * 9, 20, 8, hex("#a88a78")).r(20, 12 + r * 9, 6, 2, hex("#fff2d0"));
     put();
     stamp(c, y("sadik"), 88, 50 - hop(1), { dir: 0, pose: "sit", step: 0 });
     const m = new Pix(72, 26);
@@ -224,13 +239,12 @@ const RESIM: Record<string, Cizim> = {
     tavan(g, true);
     g.r(104, 42, 62, 6, hex("#5a3a4a")).r(106, 47, 58, 11, hex("#6a5ab0")).r(150, 38, 12, 6, hex("#fff2d0")).r(104, 56, 3, 8, hex("#5a3a4a")).r(163, 38, 3, 26, hex("#5a3a4a"));
     put();
-    // somebody with a fever, and somebody who counts
-    c.save();
-    c.translate(152, 44);
-    c.rotate(-Math.PI / 2);
-    stamp(c, y("rasit"), 0, 8, { dir: 0, pose: "idle", step: 0 });
-    c.restore();
-    c.drawImage(new Pix(46, 12).r(0, 0, 46, 12, hex("#6a5ab0")).r(0, 0, 46, 2, hex("#9a8ae0")).canvas(), 106, 46);
+    // somebody with a fever, propped up on two pillows, a cloth on his forehead; and somebody who counts
+    c.drawImage(new Pix(20, 18).r(1, 1, 18, 16, hex("#130b1b")).r(2, 2, 16, 14, hex("#fff2d0")).r(2, 13, 16, 3, hex("#c8b090")).canvas(), 140, 28);
+    stamp(c, y("rasit"), 150, 60 - hop(2), { dir: 0, pose: "sit", step: 0 });
+    c.fillStyle = "#ffffff";
+    c.fillRect(145, 32 - hop(2), 10, 3);
+    c.drawImage(new Pix(64, 18).r(0, 0, 62, 16, hex("#130b1b")).r(1, 1, 60, 14, hex("#6a5ab0")).r(1, 1, 60, 3, hex("#9a8ae0")).r(10, 6, 2, 9, hex("#5a4a9a")).r(30, 6, 2, 9, hex("#5a4a9a")).r(50, 6, 2, 9, hex("#5a4a9a")).canvas(), 105, 46);
     stamp(c, y("vedat"), 94, 64 - hop(1), { dir: 2, pose: "work", step: 0 });
     stamp(c, p, 46, 66 - hop(0), { dir: 2, pose: "carry", step: 0 });
     const t = new Pix(10, 14);
@@ -415,7 +429,7 @@ const RESIM: Record<string, Cizim> = {
     const m = new Pix(26, 18);
     zarf(m, 1, 1, 22, 14);
     m.r(16, 3, 5, 5, hex("#5a9a6a"));
-    c.drawImage(m.canvas(), 108, 40 - (i % 2));
+    c.drawImage(m.canvas(), 84, 23 - (i % 2));
   },
   "naile:hesap": (p, y, g, c, i, hop, put) => {
     chamber(g, "#e0c8a0", "#a87a5a", 44);
@@ -516,8 +530,8 @@ const RESIM: Record<string, Cizim> = {
     c.drawImage(m.canvas(), 50, 36);
   },
 };
-const sig = (l: Look): string => Object.values(l).join();
-const yuzOf = (w: World): Yuz => (id) => {
+export const sig = (l: Look): string => Object.values(l).join();
+export const yuzOf = (w: World): Yuz => (id) => {
   const n = w.npcs.find((q) => q.id === id);
   return n ? faceLook(n.id, n.look) : matchLookOf("h1");
 };

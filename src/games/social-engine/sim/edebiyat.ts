@@ -19,6 +19,8 @@ import type { Tale } from "../world/nizam.ts";
 import type { Sahne } from "../world/oyun.ts";
 import { makeNpc } from "./create.ts";
 import { unOf } from "./fame.ts";
+import { kaleciSoz } from "./cakisma.ts";
+import { conkOptions, conkRadyo, conkSay } from "./conk.ts";
 import type { View as Sheet } from "./finance.ts";
 import { hear, ogren, rumour } from "./gossip.ts";
 import { atHome } from "./house.ts";
@@ -185,7 +187,7 @@ function sec(w: World, e: Edeb, id: string, list: string[]): string {
 /** What one of the twelve says when asked how things are; or what somebody else says of one of them. "" is for the usual. */
 export function edebSoz(w: World, n: Npc): string {
   const c = kart(n);
-  if (!c) return baskasi(w, n);
+  if (!c) return kaleciSoz(w, n) || baskasi(w, n);
   const e = edebOf(w),
     m = minuteOf(w),
     tod = todOf(m),
@@ -276,6 +278,7 @@ export function edebOptions(w: World, n: Npc): ConvoOpt[] {
   if (!e) return out;
   const q = sorulur(w, n);
   if (q) out.push({ id: `edeb:sor:${q}`, label: SOR[q] });
+  out.push(...conkOptions(w, n));
   if (!kart(n)) return out;
   const iki = demin(w, n);
   if (iki) for (const [k, l] of ARAYA) out.push({ id: `edeb:araya:${k}`, label: l });
@@ -295,6 +298,7 @@ export function edebSay(w: World, n: Npc, opt: string): string {
     sor(w, `${a}:${b}`);
     return "";
   }
+  if (k === "conk") return conkSay(w, n, a);
   if (k === "araya") {
     const q = demin(w, n);
     if (!q) return "";
@@ -721,8 +725,9 @@ export function edebMinute(w: World, m: number): void {
   if (w.paper) return; // a year that is only told of: they are there, and nothing is asked
   if (!evdeKal(m)) for (const n of w.npcs) if (n.rg !== undefined && kart(n)) program(w, e, n, m, tod);
   if (m % 2 === 0) ikililer(w, e, m);
-  if (tod === hm(8)) sabah(w, e, m);
   if (m % 60 === 0) haberler(w, e, m);
+  if (e.f.sus) return; // a life in which nothing is asked (scripts/social-engine/road.mjs)
+  if (tod === hm(8)) sabah(w, e, m);
   if (m % 5) return;
   kacan(w, e, m);
   gelen(w, e, m, tod, d);
@@ -829,7 +834,7 @@ export function radyoPress(w: World, id: string): string {
   e.dinledi = nightOf(m);
   const basa = e.gece >= MASAL.length,
     parca = basa ? MASAL[Math.floor(hash(w.seed, nightOf(m), 6121) * MASAL.length)] : MASAL[e.gece++],
-    h = haberi(w, e, m),
+    h = haberi(w, e, m) || conkRadyo(w),
     seat = p.seat;
   if (e.gece >= MASAL.length && !e.g.sehrazat) kur(w, "sehrazat", "son", m);
   bump(p, "moral", 5);

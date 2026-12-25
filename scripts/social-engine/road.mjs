@@ -35,6 +35,9 @@ const hush = () => {
     // nobody comes with a form, an aunt or a hip (sim/vefa.ts)
     p.vefa ??= { sira: [], kefil: null, kefilim: null, senet: [], cay: null, bakim: null, yuva: null, kagit: null, f: {} };
     p.vefa.f.sus = 1;
+    // the twelve are about, and want nothing (sim/edebiyat.ts)
+    p.edeb ??= { from: Math.floor(window.__se.minute() / 1440), k: {}, g: {}, haber: [], gece: 0, dinledi: -9, tekrar: -9, f: {} };
+    p.edeb.f.sus = 1;
   };
 };
 

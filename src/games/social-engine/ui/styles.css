@@ -1017,9 +1017,11 @@ body:has(#panel > .gecis) #hud { display: none; }
 .an-kisi { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: start; margin: 6px 0 10px; }
 .an-kisi .face { width: 84px; height: 84px; object-fit: contain; image-rendering: pixelated; background: var(--hole); }
 .an-kisi .face.ic { filter: brightness(.52) saturate(.55) hue-rotate(-18deg) contrast(1.15); }
-.an-kisi h2 { margin: 0 0 4px; }
+.an-kisi h2 { margin: 0 0 4px; overflow-wrap: anywhere; }
 .an-kisi p, .an-son { margin: 0; color: var(--paper); font-size: 16.5px; line-height: 1.45; }
 .an-son { margin: 6px 0 12px; }
+.alinti { margin: 4px 0 12px; padding: 10px 12px 10px 14px; background: #fff2d0; color: #3a2a4a; border-left: 4px solid #a8703a; font: italic 16px/1.5 Georgia, "Times New Roman", serif; white-space: pre-line; overflow-wrap: anywhere; }
+.alinti cite { display: block; margin-top: 8px; font-size: 13.5px; font-style: normal; color: #6a4a5a; }
 .an-yol { display: grid; gap: 6px; }
 .an-yol button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; text-align: left; }
 .an-yol button span { min-width: 0; }

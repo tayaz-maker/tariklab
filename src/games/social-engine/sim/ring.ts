@@ -9,6 +9,7 @@ import { tl } from "../core/money.ts";
 import type { Tale } from "../world/nizam.ts";
 import { BILEKCI, BILEK_YER, GECE, KOSE, POLIGON, RAKIPLER, type Rakip } from "../world/ring.ts";
 import type { Group } from "./finance.ts";
+import { kulvar } from "./cakisma.ts";
 import { duy } from "./duygu.ts";
 import { fromPurse } from "./estate.ts";
 import { startFight } from "./fight.ts";
@@ -309,6 +310,7 @@ export function poligonAt(w: World, el: number | null): string {
   p.energy = Math.max(4, p.energy - 5);
   unwind(p, day);
   hold(w, "poligon", 35);
+  kulvar(w); // somebody at the next lane has seen how steady that hand is (sim/cakisma.ts)
   const best = n > r.nisan;
   if (best) r.nisan = n;
   p.done.nisan = r.nisan;

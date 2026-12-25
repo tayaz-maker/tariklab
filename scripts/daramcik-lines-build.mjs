@@ -18,7 +18,11 @@ async function load(file) {
 
 export async function renderLines() {
   const people = await load("src/games/social-engine/world/people.ts");
-  const lines = await load("src/games/social-engine/world/lines.ts");
+  const now = await load("src/games/social-engine/world/lines.ts");
+  // Social Engine'in kendi için değiştirdiği satırların öbür oyunlardaki hâli: paket değişmez.
+  const before = await load("src/games/social-engine/world/paket.ts");
+  const lines = { ...now };
+  for (const k of Object.keys(before)) lines[k] = Array.isArray(before[k]) ? before[k] : { ...now[k], ...before[k] };
   // Social Engine'in RPG hikâye kadrosu, edebiyat komşuları ve onlara ait satırlar pakete girmez; paket 43 komşuyla kalır.
   const cast = new Set([...(people.STORY_CAST ?? []), ...(people.EDEBIYAT ?? []), ...(people.EDEBIYAT_ITEMS ?? []), ...(lines.STORY_REMARKS ?? [])]);
   const own = (v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => !cast.has(k))) : v);

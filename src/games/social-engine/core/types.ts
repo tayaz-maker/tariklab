@@ -768,6 +768,12 @@ export interface Edeb {
   dinledi: number;
   tekrar: number;
   f: Record<string, number>;
+  /** Two things at one hour (sim/cakisma.ts): on which day each was last there; what is on its way; what is heard of it later. */
+  cak?: Record<string, number>;
+  cakSira?: { id: string; m: number } | null;
+  cakPost?: { id: string; m: number } | null;
+  /** The notebook (sim/conk.ts): bought when; what is in it, in that order; on which day each was last come upon, and any of them; opened when. */
+  conk?: { m: number; l: string[]; gor: Record<string, number>; son: number; ac?: number; radyo?: 1 };
 }
 /** Which of the days that come once have been, by minute; what is in the bag by the door; until when the walls are insured; needles in the arm and the last
  *  of them; the illness of those two years, and until when one stays in. */

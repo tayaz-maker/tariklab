@@ -12,6 +12,7 @@ import type { Tale } from "../world/nizam.ts";
 import type { Sahne } from "../world/oyun.ts";
 import { BULUNAN, DALIS, HAVLU, KAR, LUNA, SANDAL, YUZUK, YUZUS, YUZ_SOZ } from "../world/su.ts";
 import type { Group, View as Sheet } from "./finance.ts";
+import { hemen } from "./cakisma.ts";
 import { duy } from "./duygu.ts";
 import { fromPurse } from "./estate.ts";
 import { korkut } from "./heves.ts";
@@ -383,6 +384,11 @@ export function karPress(w: World, id: string, ask: Ask): string {
     // whoever has something at hand for it brings it
     for (const n of w.npcs.filter((q) => visible(q) && Math.hypot(q.x - p.x, q.y - p.y) < 10).slice(0, 4)) n.rel.player = clamp((n.rel.player ?? 0) + 1.5, -100, 100);
     hold(w, "kar", 40);
+    if (hemen(w, "adam", 20)) {
+      // there is some snow left (sim/cakisma.ts)
+      p.house.laf = KAR.adam[d.kar.k];
+      return "";
+    }
     return KAR.adam[d.kar.k];
   }
   if (id === "kizak") {

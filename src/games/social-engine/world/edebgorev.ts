@@ -394,7 +394,7 @@ export const RADYO_SOZ = {
 };
 /** Where two of them stand beside each other, and talk whether anybody is there or not: on which days (bits, Monday first), from when, for how long, where. */
 export const BULUS: Record<string, [number, number, number, number, number]> = {
-  "kihano|sadik": [64, 750, 45, 32.6, 24.9], "sahin|vedat": [42, 1235, 40, 5.4, 16.6], "pertan|sahin": [4, 1180, 30, 60.6, 11.2], "pertan|rasit": [17, 1210, 30, 59.6, 11.2], "celil|naile": [32, 870, 35, 80.4, 11.2],
+  "kihano|sadik": [64, 725, 40, 33.1, 25.4], "sahin|vedat": [42, 1235, 40, 5.4, 16.6], "pertan|sahin": [4, 1180, 30, 60.6, 11.2], "pertan|rasit": [17, 1210, 30, 59.6, 11.2], "celil|naile": [32, 870, 35, 80.4, 11.2],
   "merve|naile": [9, 756, 25, 41.2, 11.4], "celasun|merve": [10, 1116, 25, 40.2, 11.4], "bodrumlu|rasit": [36, 1425, 30, 30.6, 11.6], "kihano|sehrazat": [64, 680, 30, 99.8, 11.4],
 };
 /** What somebody can say who has been standing there. */
