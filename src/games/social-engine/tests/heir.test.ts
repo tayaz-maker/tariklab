@@ -446,13 +446,13 @@ test("three lives one after another in one street", () => {
       const k = makeKid(w, minuteOf(w) - 20 * YEAR, "aylin", ["Defne", "Ege", "Nehir"][g]);
       Object.assign(k, { care: "", next: minuteOf(w) + DAY, kimde: "", f: { yol: 1 } });
       p.love.kids = [k];
-      // only the telling: the first months are lived elsewhere
-      let stuck = 0;
-      while (!w.over && stuck < 40) {
+      // only the telling: the first months are lived elsewhere. A year that cannot be told is lived month by month, and what stands in its way is an empty
+      // purse or the doctor's last word, nothing else; whoever has nothing left at eighty-nine comes to their end all the same
+      while (!w.over && ageOf(w) <= 101) {
         const no = passWhy(w) ?? yearWhy(w),
           to = passTo(w, no ? "ay" : "yil"),
           pass = beginPass(w, to, !no);
-        if (no) stuck++;
+        if (no) assert.match(no, /^(Kira borcun|Kenarda bir aylık|Cebinde haftayı|Kapıda icra|Doktorun dediği)/, `seed ${seed}, life ${g + 1}, at ${ageOf(w)}`);
         else {
           pass.paper!.from = minuteOf(w);
           pass.from = minuteOf(w) - 30 * DAY;
