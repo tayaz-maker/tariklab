@@ -21,6 +21,7 @@ const hush = () => {
     p.omur.f.koru = 1e9;
     if (p.nizam) p.nizam.adam.next = p.nizam.rica.next = 1e12;
     if (p.un) p.un.next = 1e12;
+    if (p.mah) p.mah.next = 1e12;
     // the first offer of all: a life that has none of these habits is given the empty page it would get, with the offers far away
     p.huy ??= { k: {}, istek: 0, kim: "", next: 0, son: -1, had: {}, cevap: [], gece: 0, en: 0, rozet: [], iz: {}, suphe: {}, bilen: {}, yalan: {}, bu: { gun: -1, is: 0, adim: 0, yer: {} }, komsu: {}, f: {} };
     p.huy.f.ilk = 1e9;

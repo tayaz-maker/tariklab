@@ -4,6 +4,7 @@ import { TPM } from "../core/time.ts";
 import { CAT_NAPS, SPOTS, isOpen, isSheltered } from "../world/map.ts";
 import { findPath } from "./path.ts";
 import { isRaining } from "./npc.ts";
+import { homeCat } from "./pet.ts";
 
 // The street cats: they nap, wander a little, shelter from rain and run to the feeder.
 function send(c: Cat, x: number, y: number, act: string, until: number): boolean {
@@ -20,6 +21,9 @@ function send(c: Cat, x: number, y: number, act: string, until: number): boolean
 
 export function catMinute(w: World, c: Cat, i: number, m: number): void {
   if (c.pi < c.path.length) return;
+  // the one that lives with somebody keeps the hours of a flat
+  const kedi = w.player.mah?.kedi;
+  if (kedi?.id === c.id && !kedi.emanet) return homeCat(w, c, m);
   if (w.feedUntil > m && c.act !== "eat") {
     const f = SPOTS.feed;
     const x = f.x - 0.9 + (i % 3) * 0.45,

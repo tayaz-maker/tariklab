@@ -64,6 +64,8 @@ import { gorusMinute } from "./gorus.ts";
 import { semtMinute } from "./semt.ts";
 import { fameMinute } from "./fame.ts";
 import { damaMinute, damaPaper, damaTick } from "./dama.ts";
+import { quarterMinute } from "./quarter.ts";
+import { dogMinute, dogTick } from "./kopek.ts";
 import { secretStep } from "./secret.ts";
 
 export function rollWeather(w: World, m: number): void {
@@ -98,6 +100,7 @@ export function step(w: World): void {
     for (const n of afoot) npcTick(w, n, rain, winter);
   }
   if (!still) for (const c of w.cats) catTick(c);
+  if (w.dogs && !still && allHere()) dogTick(w);
   if (w.player.house.folk?.length) folkTick(w);
   if (w.player.house.sokak || w.player.house.yan) kidTick(w);
   if (w.tick % TPM === 0) minute(w);
@@ -125,6 +128,7 @@ function minute(w: World): void {
   if (!allHere()) return wheelsMinute(w, m); // the street behind the title is nobody's life yet
   pricesMinute(w, m);
   playerMinute(w, m);
+  dogMinute(w, m);
   storyMinute(w);
   openingMinute(w, m);
   fightMinute(w, m);
@@ -163,6 +167,7 @@ function minute(w: World): void {
   habitMinute(w, m);
   fameMinute(w, m);
   damaMinute(w, m);
+  quarterMinute(w, m);
   secretStep(w, m);
   witnessMinute(w, m);
   taniMinute(w, m);
@@ -220,6 +225,7 @@ export function paperMinute(w: World, m: number): void {
   habitMinute(w, m);
   fameMinute(w, m);
   damaPaper(w);
+  quarterMinute(w, m);
   witnessMinute(w, m);
   taniMinute(w, m);
   gorusMinute(w, m);

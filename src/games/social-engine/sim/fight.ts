@@ -2,6 +2,9 @@ import type { Fight, Npc, World } from "../core/types.ts";
 import { dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { rnd, rint } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
+import { kapusonlu, yanimda } from "./kopek.ts";
+import { geceTehlike } from "./meclis.ts";
+import { panik } from "./sokak.ts";
 import { bump } from "./stats.ts";
 import { brawn, train } from "./rpg.ts";
 import { hold } from "./vice.ts";
@@ -52,6 +55,7 @@ export function startFight(w: World, foe: { id?: string; name: string; skill: nu
   w.fight = { foe: foe.id ?? "", name: foe.name, hp, max: hp, skill: foe.skill, armed: foe.armed ?? 0, round: 0, log: [`${foe.name} karşında.${(foe.armed ?? 0) >= 3 ? " Elinde tabanca var. Buna yumruk atılmaz." : (foe.armed ?? 0) >= 2 ? " Elinde bıçak var." : foe.armed ? " Elinde sopa var." : ""}`], why, seen, guard: false, dazed: false, done: "", took: 0 };
   const y = p.nizam?.yan;
   if (y && y.id !== foe.id) w.fight.with = [y.id];
+  if ((foe.armed ?? 0) >= 2 && allHere()) panik(w, p.x, p.y, 8, foe.id);
 }
 
 /** The moves open to the player this round. */
@@ -126,6 +130,7 @@ export function fightAct(w: World, move: Move): boolean {
     f.dirty = true;
   } else if (move === "silah") {
     f.weapon = weapon(w);
+    if (f.weapon >= 2 && allHere()) panik(w, p.x, p.y, f.weapon >= 3 ? 10 : 7, f.foe);
     say(f.weapon >= 3 ? "Belindekini çektin. Sokak bir anda sustu." : f.weapon === 2 ? "Bıçak avucunda açıldı." : "Levyeyi iki elinle kavradın.");
     if (f.armed >= f.weapon && rnd(w) < 0.5) say(`${f.name} geri adım atmadı.`);
     else return end(w, "korkuttu");
@@ -272,7 +277,13 @@ export function fightMinute(w: World, m: number): void {
   // a known name is left alone; a watchman near by keeps the street honest
   if (p.law.racon >= 40 || (p.nizam?.unvan ?? 0) >= 2 || w.npcs.some((n) => (n.job?.route === "patrol" || n.job?.route === "devriye") && n.hidden === null && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 100)) return;
   if (rnd(w) >= 0.02) return;
+  // a lamp, a whistle: what the council has put up (nothing is drawn where nothing stands)
+  if (w.yapi && allHere() && geceTehlike(w) < 1 && rnd2(w) >= geceTehlike(w)) return;
   p.done.muggedDay = dayOf(m);
+  if (allHere() && yanimda(w)) {
+    w.toast = { text: kapusonlu(w), tick: w.tick };
+    return;
+  }
   if (allHere() && vazgecti(w)) {
     w.toast = { text: "Kapüşonlu biri önüne çıktı, yüzüne baktı, saatini kurdu, yoluna gitti.", tick: w.tick };
     return;

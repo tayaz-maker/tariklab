@@ -28,6 +28,9 @@ import { text } from "./phone.ts";
 import { eloped, marry, planOf, takeDate } from "./wedding.ts";
 import { birth, custody, support } from "./child.ts";
 import { spend } from "./purse.ts";
+import { kopekOf } from "./kopek.ts";
+import { petOf } from "./pet.ts";
+import { allHere } from "../core/late.ts";
 
 // A home, a faith, a marriage, children, a divorce, a business: the long arcs of a life, each
 // with its 2017 prices and its Turkish paperwork. Nothing here is scripted; every step is
@@ -241,6 +244,7 @@ function faithAct(w: World, id: string, amount: number): string {
     if (todOf(m) < hm(5) || todOf(m) >= hm(22, 30)) return `${t.place} bu saatte kapalı.`;
     if (p.done.prayDay === dayOf(m)) return "Bugün uğradın; yarın yine gel.";
     p.done.prayDay = dayOf(m);
+    if (todOf(m) < hm(7)) p.done.seher = 1;
     p.done.prayed = (p.done.prayed ?? 0) + 1;
     bump(p, "maneviyat", 1.4);
     bump(p, "moral", 1.2);
@@ -653,7 +657,7 @@ export function lifeView(w: World, svc: string): View {
         ["İş", [p.career.job ? `${rungOf(p.career).title}, ${postOf(p.career.job.post).name}` : "", p.shop ? shopName(p.shop) : "", p.biz ? TRADES[p.biz.kind].label : "", p.career.pension ? "emekli" : ""].filter(Boolean).join(" · ") || "yok"],
         ...(p.career.first ? [["Sigorta günü", `${count(p.career.days)}${p.career.days < PENSION.days ? ` / ${count(PENSION.days)}` : ""}`] as [string, string]] : []),
       ],
-      groups: [heatGroup(w, m), ...(level() === 1 ? [] : [{ title: "Hayat pahalılığı", lines: moneyLines(w, m), actions: [] }]), ...(p.care ? [{ title: "Beden", lines: bodyLines(w), actions: [] }] : []), ...(w.nesil?.length ? [{ title: "Soyağacı", lines: lineage(w), actions: [] }] : []), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
+      groups: [heatGroup(w, m), ...(level() === 1 ? [] : [{ title: "Hayat pahalılığı", lines: moneyLines(w, m), actions: [] }]), ...(p.care ? [{ title: "Beden", lines: bodyLines(w), actions: [] }] : []), ...(w.nesil?.length ? [{ title: "Soyağacı", lines: lineage(w), actions: [] }] : []), ...(allHere() ? [{ title: "Mahalle hayatı", note: "Bir oda, bir akşam, bir sandık, bir paspas.", actions: [{ id: "go:kulup", label: "Kulüpler" }, { id: "go:parti", label: "Evde toplanma" }, { id: "go:kedi", label: petOf(w)?.name ?? "Kedi" }, { id: "go:kopek", label: kopekOf(w)?.name ?? "Köpek" }, { id: "go:emek", label: "Gönüllülük ve meclis" }, { id: "go:bina", label: "Apartman" }, { id: "go:secim", label: "Muhtarlık seçimi" }] }] : []), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
     };
   }
   if (svc === "emlak") {

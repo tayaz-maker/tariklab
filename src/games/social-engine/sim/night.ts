@@ -1,5 +1,7 @@
 import type { World } from "../core/types.ts";
 import { FLU_CURE, cureFlu, drugPrice, hasFlu } from "./winter.ts";
+import { BOX, boxWhy, margin, openBox } from "./shelf.ts";
+import { allHere } from "../core/late.ts";
 import { hash, rnd } from "../core/rng.ts";
 import { DAY, dateText, dayOf, dowOf, hm, minuteOf, todOf, clockText } from "../core/time.ts";
 import { num, r2, tl } from "../core/money.ts";
@@ -11,7 +13,6 @@ import { DRUGS, STUFF, armed, bodyLine, bustRoll, buyStuff, consume, CURE, cure,
 import { barred, habitLines } from "./habit.ts";
 import { strayed } from "./life.ts";
 import { RACE_TIMES, ROULETTE, betHorse, blackjack, cardName, cardsText, handName, poker, racesOf, roulette } from "./gamble.ts";
-import { allHere } from "../core/late.ts";
 import { calinir } from "./saat.ts";
 import { gece as bulasGece, onceDoktor } from "./bulas.ts";
 
@@ -184,12 +185,13 @@ function read(w: World): string {
     if (--p.inv.kitap <= 0) delete p.inv.kitap;
     p.done.kitap = (p.done.kitap ?? 0) + 1;
     train(w, "irade", 4);
-    return "Son sayfayı da çevirdin. Bir kitap daha bitti; içinde bir şey yerine oturdu.";
+    return `Son sayfayı da çevirdin. Bir kitap daha bitti; içinde bir şey yerine oturdu.${allHere() ? margin(w) : ""}`;
   }
   return "Bir saat kadar okudun. Kafan dinlendi.";
 }
 function sahaf(w: World, id: string): string {
   const p = w.player;
+  if (id === "kutu") return openBox(w);
   if (id === "kitap") {
     const price = r2(BOOK.price * payRate(p));
     if (p.money < price) return `${tl(price)} tutuyor.`;
@@ -215,7 +217,7 @@ const pocket = (w: World): [string, string][] => [["Cebindeki", tl(w.player.mone
 
 const LISTED = "Adın listede. Listeyi sen yazdırmıştın; adam da seni tanıyor, listeyi de";
 /** What a thing in the bag is called. */
-const name = (k: string): string => STUFF[k]?.label.split(" (")[0] ?? ({ kondom: "Prezervatif", erzak: "Erzak", kitap: "Roman", yuzuk: "Tektaş yüzük" } as Record<string, string>)[k] ?? k;
+const name = (k: string): string => STUFF[k]?.label.split(" (")[0] ?? ({ kondom: "Prezervatif", erzak: "Erzak", kitap: "Roman", yuzuk: "Tektaş yüzük", mama: "Köpek maması" } as Record<string, string>)[k] ?? k;
 
 export function nightView(w: World, svc: string): View {
   const p = w.player,
@@ -225,11 +227,11 @@ export function nightView(w: World, svc: string): View {
       title: "Sahaf Nurettin", sub: "Sahaf Pasajı, zemin kat. Pazartesiden cumartesiye 10:00–19:00. Rafta romanlar, şiir, eski ansiklopediler; köşede birkaç çanta.", lines: [...pocket(w), ["Yük", loadText(p)]],
       closed: shopOpen(m) ? undefined : "Kapalı",
       groups: shopOpen(m)
-        ? [{ title: "Raf", note: `Bir kitap ${BOOK.sittings} oturuşta biter. Günde bir kez, otururken ya da bir çatı altında okunur; Zihni ve İradeyi besler.`, actions: [{ id: "kitap", label: `Roman · ${tl(r2(BOOK.price * payRate(p)))}` }, { id: "canta", label: `Sırt çantası · ${tl(r2(RUCKSACK * payRate(p)))} · +8 kg`, off: p.rpg.canta ? "sırtında var" : undefined }] }]
+        ? [{ title: "Raf", note: `Bir kitap ${BOOK.sittings} oturuşta biter. Günde bir kez, otururken ya da bir çatı altında okunur; Zihni ve İradeyi besler.`, actions: [{ id: "kitap", label: `Roman · ${tl(r2(BOOK.price * payRate(p)))}` }, { id: "canta", label: `Sırt çantası · ${tl(r2(RUCKSACK * payRate(p)))} · +8 kg`, off: p.rpg.canta ? "sırtında var" : undefined }] }, ...(allHere() ? [{ title: "Haftalık kutu", note: "Bir plak, bir kart, bir avuç eski para; bazen yalnız toz. Çıkan rafına konur (Defter › Raf).", actions: [{ id: "kutu", label: `Kutuyu karıştır · ${tl(BOX)}`, off: boxWhy(w) || undefined }] }] : [])]
         : [],
     };
   if (svc === "canta") {
-    const lines: [string, string][] = Object.keys(p.inv).map((k) => [k === "erzak" ? "Erzak · evde ocakta pişer" : name(k), `${p.inv[k]} ${k === "erzak" ? "öğünlük" : STUFF[k]?.verb && !STUFF[k].illegal ? "kullanımlık" : "adet"}`]);
+    const lines: [string, string][] = Object.keys(p.inv).map((k) => [k === "erzak" ? "Erzak · evde ocakta pişer" : name(k), `${p.inv[k]} ${k === "erzak" || k === "mama" ? "öğünlük" : STUFF[k]?.verb && !STUFF[k].illegal ? "kullanımlık" : "adet"}`]);
     const habits = habitLines(w);
     const items = Object.keys(p.inv);
     return {

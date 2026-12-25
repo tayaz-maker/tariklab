@@ -81,6 +81,7 @@ function inside(w: World, act: Act, rows: Rows): string {
     const q = mateOfFlat(o.id);
     out.push(`<h4>Ev arkadaşın</h4><div class="ph-job on"><div class="mk-kisi">${face(q.id, mateLook(q))}<div><b>${esc(q.name)}</b><small>${q.age} yaşında · ${esc(q.job)}</small>${bar(o.mood)}<small>${o.mood >= 70 ? "aynı dizide ağlıyorsunuz" : o.mood >= 45 ? "geçiniyorsunuz" : o.mood >= 22 ? "kapılar biraz sert" : "raflar ayrılmış"}</small></div></div></div>
       ${rows([["Payı", `${tl(halfRent(w))} + ${tl(metersOf(w))} fatura`], ["Borcu", tl(o.owed)], ["Birlikte", `${ablative(dateText(o.since, false))} beri`]])}
+      ${act("svc:bina", "Kavanoz ve çizelge")}
       ${o.f.cik ? `<p class="ph-none">${esc(dateText(o.f.cik, false))} günü çıkıyor.</p>` : twice(act, "ortakcik", "Çıkmasını iste")}`);
   } else if (l.stage !== 4) {
     const why = mateWhy(w);

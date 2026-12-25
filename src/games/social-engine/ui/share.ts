@@ -41,7 +41,7 @@ function photographer(w: World, L: Legend, at = BEFORE[L.place]) {
     me = pose({ ...set.npcs[0], id: "ben", name: p.name, title: p.name, look: p.look }, at.x, at.y),
     mates = L.mates.map((id, i) => pose(set.npcs.find((n) => n.id === id)!, at.x + BESIDE[i][0], at.y + BESIDE[i][1])),
     cats = set.cats.slice(0, p.pets >= 5 ? 1 : 0).map((c) => ({ ...c, x: at.x + 0.62, y: at.y + 0.5, path: [], pi: 0, act: "sit" }));
-  Object.assign(set, { chats: [], convo: null, fight: null, over: null, cats });
+  Object.assign(set, { chats: [], convo: null, fight: null, over: null, cats, dogs: [] });
   for (const t of Object.values(set.turf)) t.who = "";
   Object.assign(p, { on: null, held: null, sleepUntil: 0, x: at.x, y: at.y - 30 });
   const frame: Frame = { at: (_id, x, y) => [x, y], alpha: 0, target: null, showPlayer: false, floats: [], quiet: true, posed: { x: at.x, y: at.y, r: 78, who: "ben" } };

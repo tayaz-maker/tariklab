@@ -11,9 +11,9 @@ import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
-export const COUNTERS = "canta sir huy hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil zula".split(" ");
+export const COUNTERS = "canta sir huy kedi kopek kulup parti secim emek bina hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil zula".split(" ");
 export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk", "balkon", "kibrit"];
-export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log", "gazete"];
+export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log", "gazete", "raf"];
 
 /** A shop with two hands in it, opened by the game's own rules; the worst of the three lives swells it afterwards. */
 const SHOP = (() => {
@@ -105,6 +105,20 @@ export const LIVES = {
       iz: Object.fromEntries(["karaciger", "kalp", "akciger", "bobrek", "dis", "kilo", "uyku", "mesane", "hafiza", "cokuntu"].map((k) => [k, { st: 1, known: true, since: 0 }])), suphe: {}, bilen: { es: 1, anne: 1, patron: 1, doktor: 1, muzeyyen: 1, nurettin: 1, gulsum: 1, okan: 1 }, yalan: {}, borc: { sum: 1234567.89, since: 0, asked: m }, tedavi: { k: "ilac", m, until: m + 90000, n: 3, miss: 1 },
       bu: { gun: -1, is: 0, adim: 0, yer: {} }, komsu: {}, f: { ilk: 1e12, kontrol: m + 9000 },
     };
+    // a cat of eighteen, three rooms and one's own, eight people for tonight, a seal with three promises, and a shelf with no gap on it
+    p.mah = {
+      okus: {}, kedi: { id: w.cats[0].id, m: 0, yas: 6000, sev: 100, iyi: 3, ac: 100, kum: 100, mama: 0, tur: "ciger", oyun: 0, asi: 1, had: {}, next: 1e12 },
+      kulup: Object.fromEntries(["kitap", "koro", "dernek"].map((id) => [id, { m: 0, n: 1234, kaci: 0, bag: 100, son: -1, had: [], basi: 1 }])), kur: { id: "sikayet", m: 0, uye: ["muzeyyen", "nurettin", "gulsum"], n: 1234, bag: 100, son: -1, had: [] },
+      secim: null, muhur: { m: m - 1440, until: m + 1440 * 1700, oy: 100, soz: ["merdiven", "kurs", "hicbir"].map((id, i) => ({ id, due: Math.floor(m / 1440) + 120, emek: 12, st: i })), next: 1e12, had: [] },
+      rozet: Object.fromEntries("balik kova duraklar birin kilit kepenk tanidik dost kediler namaz halay besik diploma terhis temiz30 temiz365 kar gece sir bakan kulup miyav muhur yanki usta temizel seyyah raf".split(" ").map((id) => [id, m])),
+      parca: { plak: 255, kart: 255, cam: 255, para: 255 }, harita: 7, kiyi: 0, parti: { m: m + 600, sofra: "ismarlama", muzik: "liste", kim: ["muzeyyen", "nurettin", "gulsum", "hikmet", "sukran", "gulay", "hatice", "meltem"], k: 27, had: [], ses: 2, next: 0 },
+      tarz: { m: m + 3000, tema: "dugun", kat: 1 }, hal: Object.fromEntries(w.npcs.map((n) => [n.id, Math.floor(m / 1440) * 16 + 15])), next: 0, f: { raf: 1, muhtar: 0, tarz: 9999, zarf: 9999, emek: 1234, belge: 3, meclis: 1, aidat: 11, bekci: 1, gurultu: Math.floor(m / 1440) },
+      // and a dog of thirteen with a bowl it has had enough of; two Saturdays a week for years; a war with whoever is upstairs; a card one stamp short
+      kopek: { id: "boncuk", m: 0, yas: 4700, sev: 100, iyi: 2, mama: 0, tur: "kemik", yuru: 0, asi: 1, had: {}, next: 1e12 }, besle: { tarcin: [1, 2, 3, 4, 5].map((i) => Math.floor(m / 1440) - i), komur: [1].map((i) => Math.floor(m / 1440) - i) },
+      emek: { asevi: { n: 1234, son: -1, had: [], kaci: 0 }, okuma: { n: 1234, son: -1, had: [], kaci: 0 } }, ihale: { st: 9, m: 0, next: 0 },
+      kart: { d: Math.floor(m / 1440), l: ["uc", "bank", "ara"], b: [0, 0, 0], ok: 0, muhur: 11, dolu: 1234, tam: 1234 }, yolda: [{ who: "muzeyyen", g: "kitap", m: m + 9000 }],
+    };
+    w.yapi = { lamba: [1, 0], kasis: [1, 0], mama: [1, 0], resim: [1, 0], bostan: [1, 0], bekci: [1, 0], kaldirim: [1, 0, 1] };
     // a city that looks, twelve things on the line, everybody's secret, somebody at the other end of a match, and a paper that has got it wrong
     p.un = {
       bakan: 1234567.8, top: 9876543.2, son: {}, olay: {}, once: {}, iste: {}, ind: { hatice: m + 9000, elden: m + 9000 }, yan: [], had: {}, next: 1e12, f: { id: 99, asDay: Math.floor(m / 1440), asN: 1, sonm: m, yanM: 0 },
@@ -207,6 +221,7 @@ export const LIVES = {
     delete p.golge;
     delete p.nizam;
     delete p.huy;
+    delete p.mah;
     delete p.un;
     p.body.dep = {};
     delete p.kogus;
@@ -261,6 +276,13 @@ export const LIVES = {
     p.school.at = { id: "aof", term: 0, since: m - 1440, steps: 1, exam: m + 1440, again: 0, paid: 1e9, frozen: 0, day: 0, read: -1, marks: [1], burs: true, pals: ["nuri"] };
     p.body.dep = { sigara: 5 };
     p.huy = { k: { sigara: { n: 1, since: m, top: 5, days: [Math.floor(m / 1440)], birak: m - 1440, slip: -99 } }, istek: 1, kim: "", next: 0, son: 1e9, had: {}, cevap: ["para"], gece: 1, en: 1, rozet: [1], iz: { uyku: { st: 0.1, known: true, since: m } }, suphe: {}, bilen: { nuri: m }, yalan: {}, borc: { sum: 1, since: m, asked: 0 }, tedavi: { k: "randevu", m, until: m + 61, n: 0, miss: 0 }, bu: { gun: -1, is: 0, adim: 0, yer: {} }, komsu: {}, f: { ilk: 1e12 } };
+    // one evening with one cat, one visit to one room, one vote, one of everything on the shelf
+    p.mah = {
+      okus: { [w.cats[1].id]: [Math.floor(m / 1440)] }, kedi: null, kulup: { olta: { m: 0, n: 1, kaci: 1, bag: 1, son: -1, had: [] } }, kur: null, secim: { y: 2019, st: 1, ben: "", soz: [], oy: 0, rakip: "necdet", had: [], next: 0 }, muhur: null,
+      rozet: { balik: m }, parca: { plak: 1, kart: 1, cam: 1, para: 1 }, harita: 1, kiyi: 0, parti: null, tarz: null, hal: {}, next: 0, f: { raf: 1, tarz: 9999, zarf: 9999 },
+      kopek: null, besle: { komur: [Math.floor(m / 1440)] }, emek: { kiyi: { n: 1, son: -1, had: ["sise"], kaci: 1 } }, kart: { d: Math.floor(m / 1440), l: ["kedi", "cay", "laf"], b: [99, 99, 0], ok: 1, muhur: 1, dolu: 0, tam: 0 },
+    };
+    w.yapi = { lamba: [0, 0] };
     p.un = {
       bakan: 1, top: 1, as: [{ id: 1, k: "cay", ton: 0, m: m - 1440, q: 0, n: 1, y: [["cemal", 6, 0]] }], son: {}, olay: {}, once: {}, sir: [{ id: "nuri", m, st: 1 }], iste: {}, ric: {}, ind: {}, yan: [], had: {}, next: 1e12, f: { id: 1, sonm: m },
       kibrit: { ad: "limonlu", kim: 2, bu: "", m, st: 0, step: 0, iyi: 0, soz: [], had: {}, next: m + 61 }, posta: { n: 1, m: m - 1440, al: 0, ben: null, kose: 0, oku: 0 },

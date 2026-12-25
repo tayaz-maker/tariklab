@@ -29,6 +29,13 @@ import { agenda } from "../sim/agenda.ts";
 import { hire, momentAct, momentView } from "../sim/career.ts";
 import { habitMinute, huyOf } from "../sim/habit.ts";
 import { binTaksi, cagir } from "../sim/dama.ts";
+import { binaSheet } from "../sim/bina.ts";
+import { sever, yolla } from "../sim/kart.ts";
+import { bekci } from "../sim/kopek.ts";
+import { belgePay, geceTehlike, kapiTehlike, panoda, yolTehlike } from "../sim/meclis.ts";
+import { mahOf, quarterMinute } from "../sim/quarter.ts";
+import { soyle, yakin } from "../sim/sokak.ts";
+import { PAKET } from "../world/kart.ts";
 import { niyetAct, niyetler } from "../sim/sabah.ts";
 import { postOf } from "../world/jobs.ts";
 import { SUPHE } from "../world/mend.ts";
@@ -786,4 +793,103 @@ test("a yellow car and a moped by the minute: money, legs, the street's talk, th
   const money = p.money;
   momentAct(w, "1");
   assert.ok(money - p.money > 100 && p.law.racon > 0, "or is paid for");
+});
+
+/** A quiet noon three weeks into a life, for the ones below. */
+function calm(seed = 5, day = 21, tod = hm(12)): World {
+  const w = createWorld(seed, "Ada", undefined, true, {}),
+    p = w.player;
+  if (p.opening) p.opening.at = "";
+  w.tick = (day * DAY + tod - 300) * TPM;
+  minuteOf(w);
+  w.weather = { kind: "clear", from: 0, to: 0 };
+  Object.assign(p, { money: 500, x: 30.5, y: 15.5, energy: 80, hunger: 10 });
+  p.fin.bank = 900;
+  p.rent.due = p.phone.plan = p.career.next = 1e12;
+  p.service.st = "yapti";
+  if (p.family) p.family.next = 1e12;
+  for (let i = 0; i < TPM * 6; i++) step(w);
+  return w;
+}
+test("a word across the pavement: friends, the file, a name in the street, and everybody else's day", () => {
+  const w = calm(),
+    p = w.player;
+  const crowd = w.npcs.filter((n) => !["cemal", "kenan", "derya"].includes(n.id)).slice(0, 10);
+  for (const n of w.npcs) n.hidden = n.home;
+  crowd.forEach((n, i) => {
+    Object.assign(n, { hidden: null, x: 27 + i * 0.8, y: 15.5 + (i % 2), path: [], pi: 0, goal: null, tram: null, rides: undefined });
+    n.act = { type: "tea", until: minuteOf(w) + 90, data: undefined, spot: undefined };
+    n.rel.player = 10;
+  });
+  const near = yakin(w)!.n,
+    fond = near.rel.player!,
+    moral = p.stats.moral;
+  soyle(w, "selam");
+  assert.ok(near.rel.player! > fond && p.stats.moral > moral, "a greeting: a friend, and one's own spirits");
+  p.inv.bicak = 1;
+  const [heat, racon] = [p.law.heat, p.law.racon];
+  soyle(w, "goster");
+  assert.ok(p.law.heat > heat && p.law.racon >= racon, "the file and the street's opinion");
+  assert.ok(crowd.filter((n) => n.act.type !== "tea").length >= 6, "and nobody finishes their tea");
+});
+test("a dog: a burglar, a hood, the flat, the legs, and whoever lives upstairs", () => {
+  const w = calm(),
+    q = mahOf(w);
+  binaSheet(w);
+  q.ust!.next = 1e12;
+  q.kopek = { id: "komur", m: 0, yas: 900, sev: 50, iyi: 80, mama: 40, tur: "ucuz", yuru: 0, asi: 1, had: {}, next: 1e12 };
+  w.dogs!.find((c) => c.id === "komur")!.act = "nap";
+  assert.ok(bekci(w) < 1);
+  const days = (walk: boolean): [number, number, number] => {
+    const v = structuredClone(w);
+    v.player.mah!.ust!.ger = 40;
+    for (let d = 22; d < 40; d++) {
+      v.player.mah!.kopek!.yuru = walk ? 25 : 0;
+      for (const tod of [hm(6, 20), hm(21, 20)]) {
+        v.tick = (d * DAY + tod - 300) * TPM;
+        quarterMinute(v, minuteOf(v));
+        v.player.career.at = null;
+      }
+    }
+    return [v.player.mah!.ust!.ger, v.player.closet.kir, v.player.stats.saglik];
+  };
+  const kept = days(true),
+    left = days(false);
+  assert.ok(left[0] > kept[0] + 5, `a dog that is not walked barks, and it is heard upstairs: ${left[0]} against ${kept[0]}`);
+  assert.ok(left[1] > kept[1] && kept[2] >= left[2], "and one's clothes and one's health know which of the two it is");
+});
+test("a Saturday and a first Thursday: a boss, a judge, a dark street, a shop and the hill", () => {
+  const w = calm();
+  mahOf(w).f.belge = 1;
+  assert.equal(belgePay(w), 1);
+  w.yapi = { lamba: [0, 0], kasis: [0, 0], resim: [1, 0], bekci: [0, 0] };
+  w.player.x = 14.5;
+  assert.ok(geceTehlike(w) < 0.4 && yolTehlike(w) < 0.7 && panoda(w) > 1 && kapiTehlike(w) < 0.7);
+});
+test("the building: a purse, a night's sleep, a policeman at the door; and a card, a parcel, a game: a shelf, a home, a heart", () => {
+  const w = calm(),
+    p = w.player,
+    q = mahOf(w);
+  binaSheet(w);
+  // on the fifth of the month the purse knows it
+  const had = p.fin.bank + p.money;
+  for (let d = 22; d < 52; d++) {
+    w.tick = (d * DAY + hm(19) - 300) * TPM;
+    quarterMinute(w, minuteOf(w));
+    p.career.at = null;
+  }
+  assert.ok(p.fin.bank + p.money < had);
+  // a full card stands in a box in the hall
+  q.kart = { d: dayOf(minuteOf(w)), l: ["kedi", "kopek", "cay"], b: [p.pets - 1, 9, 9], ok: 0, muhur: 11, dolu: 1, tam: 0 };
+  const box = p.house.box.length;
+  quarterMinute(w, minuteOf(w));
+  assert.equal(p.house.box.length, box + 1);
+  // whoever one loves takes a parcel into the house with them
+  Object.assign(p.love, { who: "elif", stage: 2, huzur: 50 });
+  w.tick = (60 * DAY + hm(12) - 300) * TPM;
+  const n = w.npcs.find((x) => x.id === "elif")!;
+  assert.match(yolla(w, "elif", PAKET[sever(n)[0]][0]), /Kurye/);
+  w.tick = (60 * DAY + hm(13) - 300) * TPM;
+  quarterMinute(w, minuteOf(w));
+  assert.ok(p.love.huzur > 50);
 });

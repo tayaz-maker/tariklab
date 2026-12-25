@@ -21,6 +21,8 @@ import { train } from "./rpg.ts";
 import { chanceOf } from "./story.ts";
 import { rumour } from "./gossip.ts";
 import { remember } from "./memory.ts";
+import { allHere } from "../core/late.ts";
+import { panoda } from "./meclis.ts";
 import { text } from "./phone.ts";
 import type { Group as CounterGroup, View as Counters } from "./finance.ts";
 import { worksOn, type Face, type View, type WayOut } from "./career.ts";
@@ -488,7 +490,7 @@ export function pulls(w: World, s: Shop): { ad: number; fiyat: number; cesit: nu
     cesit: 0.3 + 0.7 * choice(w, s),
     goz: 0.94 + Math.min(0.2, lookOf(s) / 70),
     yer: roomOf(s.at).pass,
-    tabela: 1 + (s.up.tabela ? 0.07 : 0) + (s.boost > m ? 0.16 : 0),
+    tabela: (1 + (s.up.tabela ? 0.07 : 0) + (s.boost > m ? 0.16 : 0)) * (w.yapi && allHere() ? panoda(w) : 1),
     sahip: 0.6 + 0.4 * eyeOf(s),
   };
 }

@@ -380,7 +380,7 @@ function screen(w: World): string {
   });
 }
 /** Two in the street, one of whom has stopped. */
-function stopped(w: World, look: Look, name: string, night: boolean): string {
+export function stopped(w: World, look: Look, name: string, night: boolean): string {
   const p = w.player;
   return film(`yol|${name}|${night}|${p.name}|${Object.values(p.look).join()}`, (g, c, i, hop, put) => {
     g.r(0, 0, W, 40, hex(night ? "#241a4a" : "#c88a6a")).r(0, 40, W, 6, hex(night ? "#5a4a6a" : "#c8bcae")).r(0, 46, W, H - 46, hex(night ? "#3a3450" : "#8a8298"));
