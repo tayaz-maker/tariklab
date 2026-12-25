@@ -1,4 +1,4 @@
-import { evdeKal, kapaliMi } from "../core/genelge.ts";
+import { ekmekSaati, evdeKal, kapaliMi } from "../core/genelge.ts";
 import { isWinter } from "../core/season.ts";
 import type { Act, Job, Npc, World } from "../core/types.ts";
 import { hash, hashStr, rnd, rint, pick } from "../core/rng.ts";
@@ -363,11 +363,12 @@ function planMeal(w: World, n: Npc, m: number, hurry = false): void {
   goHome(w, n, dur("homeMeal", rint(w, 18, 34)));
 }
 
+const EKMEK = new Set(["w.firin", "w.bakkal", "w.lokanta"]);
 function goWork(w: World, n: Npc, m: number, left: number): void {
   const j = n.job!;
   const until = m + Math.min(left, 35 + rint(w, 0, 20));
-  // nobody plays to an empty square, and on a day indoors there is no stall in the street
-  if ((j.kind === "busk" && kapaliMi(m)) || (j.kind === "vendor" && evdeKal(m))) return goHome(w, n, dur("rest", 60));
+  // nobody plays to an empty square, and on a day indoors there is no stall in the street; bread, groceries and a pot to take home there are, by day
+  if ((j.kind === "busk" && kapaliMi(m)) || (j.kind === "vendor" && evdeKal(m) && !(ekmekSaati(m) && EKMEK.has(j.spot ?? "")))) return goHome(w, n, dur("rest", 60));
   if (j.kind === "hidden") {
     if (n.hidden === j.place && n.act.type === "work") n.act.until = until;
     else if (!goTo(w, n, j.door![0] + 0.5, j.door![1] + 0.5, till("workHidden", until))) n.act = till("idle", m + 5);

@@ -315,6 +315,30 @@ test("another time can be asked for, and whoever is at work then says so and nam
   assert.ok(meet ? !cannot(n, meet.m) : back.kind === "davet" && !cannot(n, back.n!), "either it is settled or a time comes back that suits them");
 });
 
+test("whoever has said they eat at home does the shopping for it, and cooks", () => {
+  for (const seed of [2, 6]) {
+    const w = createWorld(seed),
+      p = w.player;
+    Object.assign(p.routine, { food: "ev", work: { k: "yok", from: hm(9), to: hm(17), days: 0 } });
+    p.money = 400;
+    let cooked = 0,
+      bought = 0,
+      was = 0,
+      had = p.inv.erzak ?? 0;
+    handOver(w, true);
+    for (let i = 0; i < 7 * DAY * TPM; i++) {
+      step(w);
+      const now = p.inv.erzak ?? 0;
+      if (now > had) bought += now - had;
+      had = now;
+      if ((p.done.cooked ?? 0) > was) cooked++;
+      was = p.done.cooked ?? 0;
+    }
+    assert.ok(bought >= 5, `seed ${seed}: brought home ${bought} meals in a week`);
+    assert.ok(cooked >= 4, `seed ${seed}: cooked ${cooked} times in a week`);
+  }
+});
+
 test("nobody goes hungry with money in the bank", () => {
   for (const seed of [2, 6]) {
     const w = createWorld(seed),

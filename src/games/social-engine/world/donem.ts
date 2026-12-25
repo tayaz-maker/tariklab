@@ -178,7 +178,17 @@ export const KAPIDA_KAGIT = ["Genelge camda: \"{ad}.\" Altına biri kurşun kale
 export const BEKCI = {
   ilk: "Bir ekip arabası yavaşladı, cam indi: \"Hayırdır?\" Hayırdı. \"Bu seferlik,\" dediler. \"Genelge kapınızda asılı.\"",
   ceza: "Ekip arabası bu sefer durdu. Makbuz uzun, isim kısa: {tl}. \"Evde kal,\" dedi memur, yorgundu.",
-  izin: "Tasmayı görünce bekçi başını salladı: \"Köpek gezer.\"",
+  /** The same week a second time: nobody writes two papers for one address. */
+  yine: ["Aynı ekip, aynı araba. Cam inmedi bu sefer; bir el evi gösterdi.", "\"Makbuzun mürekkebi kurumadı,\" dedi memur. Sen eve, o kahveye. Kahve kapalı.", "Farlar iki kere yanıp söndü. Bu, \"evde kal\"ın kısaltması."],
+  /** What one may be out for. */
+  neden: {
+    kopek: ["Tasmayı görünce bekçi başını salladı: \"Köpek gezer.\""],
+    is: ["Görev kâğıdını uzattın. Memur kâğıda değil ayakkabılarına baktı: \"Belli. Geç.\"", "\"Vardiya mı?\" \"Vardiya.\" Ekip arabası yoluna gitti, sen de."],
+    emanet: ["\"Kime?\" dediler. Paketin üstündeki adı okudun. \"Soğutma,\" dediler.", "Ekip arabası yavaşladı, elindekini gördü, hızlandı. Kapı kapı gezen tek kişi sensin."],
+    donus: ["Boş çantayı açıp gösterdin. \"Dönüş,\" dedin. \"Dön,\" dediler."],
+    ekmek: ["Elinde bir file, saat on yediye var. Ekip arabası yavaşlamadı bile: ekmek herkesin."],
+    hasta: ["\"Eczaneye,\" dedin, burnun da aynı şeyi söyledi. Memur bir adım geri çekilip yolu gösterdi."],
+  },
 };
 /** What is said of a day one spends behind one's own door. */
 export const EVDESIN = ["Kapıda çorba var. Tencere geçen günkünden büyük.", "Ateşin düştü. Kahveyi kokladın: yok.", "Pencereden biri el salladı; sen de. Bugünün konuşması buydu.", "Aynaya \"iyiyim\" dedin. Ayna inanmadı ama ısrar etmedi.", "Kapının altından bir bulmaca itildi. Üç kare doldurulmuş, kolayları."];

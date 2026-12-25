@@ -67,7 +67,7 @@ import { heatStars, heatWord } from "../sim/crime.ts";
 import { aranan } from "../sim/tani.ts";
 import { gorusNow } from "../sim/gorus.ts";
 import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
-import { DOLU } from "../core/genelge.ts";
+import { DOLU, ekmekSaati, yasak } from "../core/genelge.ts";
 import { isWinter, showSeason } from "../core/season.ts";
 import { createAudio } from "./audio.ts";
 import { FACE, LADY, type Mood, drawFace, faceLook, portrait } from "../render/folk.ts";
@@ -865,6 +865,9 @@ function hud(w: World, now: number): void {
   const bag: string[] = [];
   const small = innerHeight < 480 || (touching() && innerHeight < 620), // a phone on its side, or a short one: under this card there is a map as well
     state = bodyLine(p, m, small ? 2 : touching() ? 3 : 99); // the card grows with it, and a phone has a street to show
+  // two years in which it matters whether one may be out of doors (sim/donem.ts): when it begins, that it is so, and until when
+  const yas = yasak(m);
+  if (yas) bag.push(`<span class="warn">${m < yas.from ? `Yasak başlıyor: ${clockText(yas.from)}` : ekmekSaati(m) ? "Sokak yasak · ekmek saati" : `Sokak yasak · bitişi ${yas.to - m > DAY ? `${DAY_NAMES[dowOf(yas.to)]} ` : ""}${clockText(yas.to)}`}</span>`);
   if (state) bag.push(`<span class="warn">${esc(state.charAt(0).toLocaleUpperCase("tr") + state.slice(1))}</span>`);
   if (p.fish) bag.push(`Kovada <b>${p.fish} balık</b>`);
   if (p.fin.bank) bag.push(`Bankada <b>${tlShort(p.fin.bank)}</b>`);
@@ -1883,7 +1886,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Sokakta kendiliğinden</h3><p>Yolda bir şeye rastlarsan (düşen biri, kaçan biri, kaybolmuş bir çocuk, bozuk bir araba) <b>Yaklaş</b> düğmesi çıkar. Karışabilirsin, geçip gidebilirsin; mahalle ikisini de görür. Kapkaççı önünden koşar: peşinden koşarsan yakalanır. Kalbi duran birine <b>kendi ellerinle</b> masaj yaparsın. Köşe Han'da cumartesi 13.00'te <b>ilk yardım kursu</b> vardır; bilenin eli şaşmaz.</p>
       <h3>Küçük işler</h3><p>Sabah 05.00-06.40 arası Sahaf'ın önünde <b>gazete destesi</b> bekler: sekiz kapı, 07.30'a kadar. Berberin yanındaki aralıkta <b>Hurdacı Cabbar</b> çekçek verir: çöplerin başında dur, ayır, kiloyla sat. Dolu araba yavaş gider.</p>
       <h3>Yolculuk</h3><p>Yokuş Han'ın altındaki <b>Rüzgâr Turizm</b>'de iki günlük kaçamak, bir haftalık tatil ve yurt dışı vardır. Bileti alan, günü gelince sabah 08.00'de servisin önünde olur. Anahtarı kime bıraktığın önemli: kedi, köpek, saksı orada kalır. Bazı ülkelere kimlik yeter, bazısı <b>pasaport</b>, bazısı bir de <b>vize</b> ister; pasaporta 2018 baharına kadar karakolda, sonra muhtarlıkta başvurulur.</p>
-      <h3>Yılların getirdiği</h3><p>Bazı günler takvimden gelir: bir dolu akşamı, on beş saniyelik bir sarsıntı, kapılara kâğıt asılan iki yıl. O yıllarda kıraathane, hamam, spor salonu kapanır, sokağa çıkılmayan saatler olur; ders ekrana taşınır, kulüp de. Önceden ödenmiş bir şey ertelenirse parası döner. Yaş sırası gelince <b>Köşe Han</b>'da aşı olunur. <b>Değirmen Nalburiye</b>'de kapının yanında duracak bir çanta tek tek doldurulur; evin varsa bankada <b>deprem sigortası</b> vardır. Elektrik ve su da arada bir kesilir.</p>
+      <h3>Yılların getirdiği</h3><p>Bazı günler takvimden gelir: bir dolu akşamı, on beş saniyelik bir sarsıntı, kapılara kâğıt asılan iki yıl. O yıllarda kıraathane, hamam, spor salonu kapanır, sokağa çıkılmayan saatler olur (sağ üstte yazar): işine giden, paket taşıyan, köpek gezdiren ve gündüz ekmeğe yürüyen durdurulmaz; ötekine önce söz, sonra haftada en çok bir makbuz. Ders ekrana taşınır, kulüp de. Önceden ödenmiş bir şey ertelenirse parası döner. Yaş sırası gelince <b>Köşe Han</b>'da aşı olunur. <b>Değirmen Nalburiye</b>'de kapının yanında duracak bir çanta tek tek doldurulur; evin varsa bankada <b>deprem sigortası</b> vardır. Elektrik ve su da arada bir kesilir.</p>
       <h3>Verilen sözler</h3><p>Birinin kredisine kefil olabilirsin; kendi kredin için de <b>Daramcık Bankası</b>'nda yakın birinden imza istersin. <b>Tepe Mobilya</b> tanıdığa altı senetle verir. Annen ya da baban yaşlanınca tek başına kalamayabilir: yanına alırsın, bakıcı tutarsın, huzurevi bulursun. <b>Selvili Muhtarlığı</b>'nda koruyucu aile başvurusu yapılır, vasiyet yazılır; altmış beşini doldurup geliri olmayan aylık için dilekçe verir. <b>Elden</b>'de paran yetmezse takas da olur.</p>
       <h3>Oyun, top, yarış</h3><p>Rüzgâr Apartmanı'nın altındaki <b>Jeton</b>'da iki bilardo masası, iki makine, dört bilgisayar durur: ıstakayı eline alırsın ya da zarı atarsın. Arka avlusunda bir de beton <b>masa tenisi</b> masası var; yağmurda ıslanır. <b>Selvili Potası</b> pazar yerinin kenarında; tek başına şut at, teke tek oyna, cumartesi sabahı çocukları çalıştır. Ayda bir <b>kupa</b> yazılır: tavla kıraathanede, bilardo Jeton'da, maç halı sahada; üç akşam, sonuncusu kupa. Araç buluşması gecesi sahil yolunda yarışılır: kazanan bahsi alır, hız iz bırakır.</p>
       <h3>Su, çimen, lunapark, kar</h3><p>Denizin açık olduğu aylarda merdivenden kulaç atar, havluya uzanırsın: krem sürmeyen yanar. Sikkale'nin dibinde dalınır; nefesini sen bilirsin. İkinci iskelede <b>Sandalcı Dursun</b> kayık verir: açıkta misina da atılır, fırtına da çıkar. Birini çimende bir öğleye ya da sandala telefondan çağırırsın. 20 Temmuz'dan 5 Ağustos'a Selvili'de <b>lunapark</b> kurulur; kar yatınca meydanda kardan adam yapılır, leğenle kayılır.</p>
