@@ -23,7 +23,7 @@ import { BILARDOCU, POTACI, YARISCI } from "../world/oyun.ts";
 import { copBak, cekPress, cekSheet, destePress, desteSheet, kapiya, ufakAct, ufakBaslik, ufakLines, ufakMinute, ufakTale } from "./ufak.ts";
 import { KONUSAN } from "../world/olay.ts";
 import { bilgi, kalpEl, kursGrup, kursPress, olayAct, olayBak, olayBaslik, olayDef, olayLines, olayMinute, olaySans, olayTale, olayTick } from "./olay.ts";
-import { kefilGrup, kefilPress, senetGrup, senetPress, vasiyetGrup, vasiyetPress, vefaAct, vefaBaslik, vefaDates, vefaKim, vefaLines, vefaMinute, vefaTale, yuvaGrup, yuvaPress } from "./vefa.ts";
+import { kefilGrup, kefilPress, senetGrup, senetPress, vasiyetGrup, vasiyetPress, vefaAct, vefaBaslik, vefaDates, vefaKim, vefaMinute, vefaTale, yuvaGrup, yuvaPress } from "./vefa.ts";
 import { YOL_LABEL, acentePress, acenteSheet, pasaportGrup, pasaportPress, pasaportYeri, yolAct, yolBaslik, yolCall, yolDates, yolDo, yolLines, yolMinute, yolNow, yolTale } from "./yol.ts";
 import { asiGrup, asiPress, daskGrup, daskPress, donemAct, donemBaslik, donemDates, donemLines, donemMinute, donemTale, kapida, nalburPress, nalburSheet } from "./donem.ts";
 import { rnd2 } from "../core/rng.ts";
@@ -144,7 +144,7 @@ export const gazeteBirak = (w: World): string => kapiya(w, ask(w));
 export function disLines(w: World): [string, string][] {
   const p = w.player,
     d = p.dis,
-    rest = [...yolLines(w), ...donemLines(w), ...vefaLines(w), ...olayLines(w), ...ufakLines(w)];
+    rest = [...yolLines(w), ...donemLines(w), ...olayLines(w), ...ufakLines(w)];
   if (!d) return rest;
   const best = (k: string): string => `en iyin ${Math.round(d.rekor[k])}`;
   return [

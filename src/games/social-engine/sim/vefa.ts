@@ -491,9 +491,8 @@ export function vasiyetPress(w: World, id: string): string {
 /** Of what is left, how much more than an equal part whoever is named may have: half of what children get may be given freely, the rest is kept for all of them. */
 export function vasiyetPay(w: World, i: number, part: number, kids: number): number {
   const q = w.player.vefa?.kagit;
-  if (!q || q.ev === "esit" || kids < 2) return part;
-  const all = part * kids;
-  return Number(q.ev) === i ? r4(part / 2 + all / 2) : r4(part / 2);
+  if (!q || q.ev === "esit" || !kids || !kidsOf(w)[Number(q.ev)]) return part;
+  return r4(part / 2 + (Number(q.ev) === i ? (part * kids) / 2 : 0));
 }
 const r4 = (v: number): number => Math.round(v * 10000) / 10000;
 
@@ -646,7 +645,7 @@ export function vefaBaslik(w: World, at: At): string {
   if (k === "yas") return `${a} yaş`;
   if (k === "lise") return "Eski bir fotoğraf";
   if (k === "yuva") return ({ ziyaret: "İki kişi, bir defter", kurs: "Cumartesi, on bir", telefon: "Kayıtlı olmayan bir numara", tanis: "Oyun odası", geldi: "Kapıda bir çanta", karar: "Bir yıl sonra" } as Record<string, string>)[a] ?? YUVA.grup;
-  return ({ kefil: KEFIL.baslik, gec: "Bankadan mesaj", senet: "Senedin günü", cay: a === "davet" ? "Perşembe çayı" : "Tesadüf, saat dört", dustu: "Gece bir telefon", bakim: "Aynı evde" } as Record<string, string>)[k] ?? "Vefa";
+  return ({ kefil: KEFIL.baslik, gec: "Bankadan mesaj", senet: "Senedin günü", cay: a === "davet" ? "Perşembe çayı" : "Tesadüf, saat dört", dustu: "Gece bir telefon", bakim: BAKIM_UZAK.some((q) => q.id === a) ? "Uzakta bir oda" : "Aynı evde" } as Record<string, string>)[k] ?? "Vefa";
 }
 export function vefaAct(w: World, at: At, way: number, ok: boolean): string {
   const p = w.player,

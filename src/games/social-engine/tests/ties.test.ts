@@ -59,6 +59,10 @@ import { clubCall, clubMinute } from "../sim/club.ts";
 import { emptyQuarter } from "../sim/quarter.ts";
 import { atHome } from "../sim/house.ts";
 import { gunNo, maasPayi, musteriPayi } from "../core/genelge.ts";
+import { evNotu, vefaMinute, vefaOf, yuvaWhy } from "../sim/vefa.ts";
+import { estateOf, shareOf } from "../sim/heir.ts";
+import { present } from "../sim/household.ts";
+import { loanLimit } from "../sim/finance.ts";
 import { KULUPLER } from "../world/club.ts";
 import { yerOf } from "../sim/yol.ts";
 import { makeKid } from "../sim/child.ts";
@@ -1404,3 +1408,83 @@ function enrolled(w: World): string {
   }
   return "";
 }
+
+test("what is owed: a record at the bank, a purse next door, a flat with one more in it, a fridge that is looked into, a drawer with a sheet of paper", () => {
+  const say = (w: World, id: string, way: string): string => {
+    w.player.career.at = { k: "dis", id: `vefa:${id}`, m: minuteOf(w), what: "vefa", step: 0, score: 1 };
+    const said = momentAct(w, way);
+    Object.assign(w.player, { held: null, sleepUntil: 0 });
+    return said;
+  };
+  // ---- a name under a loan: the other one has money now, one is thanked, and the bank has a second number
+  let w = calm(5, 60),
+    p = w.player;
+  const n = by(w, "elif"),
+    had = n.money,
+    fond = n.rel.player ?? 0;
+  say(w, "kefil:elif:0", "1");
+  assert.ok(n.money > had + 1900 && (n.rel.player ?? 0) > fond + 10);
+  n.money = 0;
+  const rec = p.fin.sicil;
+  for (let d = 90; d < 460 && !p.vefa!.kefil!.gec; d += 30) {
+    w.tick = (d * DAY + hm(10) - 300) * TPM;
+    vefaMinute(w, minuteOf(w));
+    if (!p.vefa!.kefil) break;
+  }
+  if (p.vefa!.kefil) {
+    say(w, "gec", "2");
+    assert.ok(p.fin.sicil < rec, "waiting costs one's own record");
+  }
+  // ---- somebody signs for one: what can be borrowed; and what is not paid is owed to them, on the telephone
+  w = calm(5, 63);
+  p = w.player;
+  const alone = loanLimit(w);
+  vefaOf(w).kefilim = { id: "riza", m: minuteOf(w) };
+  assert.ok(loanLimit(w) > alone * 1.4);
+  p.fin.loan = { principal: 2000, rate: 0.0139, months: 12, paid: 1, instalment: 182, nextDue: minuteOf(w) + 40 * DAY, missed: 1 };
+  w.tick = (64 * DAY + hm(10) - 300) * TPM;
+  vefaMinute(w, minuteOf(w));
+  assert.ok(p.phone.ious.some((q) => q.who === "riza" && q.v < 0) && !p.fin.loan.missed);
+  // ---- six notes: a thing on its way up the stairs, a day in the diary, a debt when all is counted
+  w = calm(5, 63, hm(11));
+  p = w.player;
+  p.stats.itibar = 50;
+  const k = Object.keys(FURN).find((q) => FURN[q].price >= 280)!,
+    purse = [p.money, p.fin.bank];
+  assert.match(serviceAct(w, "mobilya", `senet:${k}`, 0), /Altı senet/);
+  assert.deepEqual([p.money, p.fin.bank], purse);
+  assert.ok(p.house.orders.some((o) => o.k === k) && agenda(w).some((q) => /Senet günü/.test(q.title)) && estateOf(w).owed > 280);
+  // ---- a mother who moves in: she is at home by day, a night is shorter, and a marriage is one room smaller
+  w = calm(5, 400);
+  p = w.player;
+  vefaOf(w).bakim = { id: "anne", how: "", m: minuteOf(w), next: 1e12, had: [] };
+  Object.assign(p.family!.kin.find((q) => q.id === "anne")!, { alive: true, age: 74, sag: 50 });
+  Object.assign(p.love, { who: "nuri", stage: 4, since: 0, huzur: 70 });
+  assert.ok(!present(w).includes("anne"));
+  say(w, "dustu", "0");
+  assert.ok(present(w).includes("anne"));
+  const [e, h, s] = [p.energy, p.love.huzur, p.family!.kin.find((q) => q.id === "anne")!.sag];
+  w.tick = (401 * DAY + hm(7) - 300) * TPM;
+  vefaMinute(w, minuteOf(w));
+  assert.ok(p.energy < e && p.love.huzur < h && p.family!.kin.find((q) => q.id === "anne")!.sag > s);
+  // ---- two people with a notebook: what is in the fridge and what is on the floor are what they write down
+  w = calm(5, 63);
+  p = w.player;
+  p.house.dirt = 90;
+  p.inv.erzak = 0;
+  const poor = evNotu(w).n;
+  p.house.dirt = 0;
+  p.inv.erzak = 5;
+  assert.ok(evNotu(w).n >= poor + 1);
+  p.law.sabika = 1;
+  assert.match(yuvaWhy(w), /sabıka/, "and a record is looked up");
+  // ---- a sheet of paper in a drawer: what each of them gets, and what whoever is left out thinks of it
+  w = calm(5, 63);
+  p = w.player;
+  p.fin.bank = 50000;
+  p.love.kids = ["Ece", "Kaan"].map((name, i) => Object.assign(makeKid(w, minuteOf(w) - (22 + i) * 365 * DAY, "", name), { next: 1e12, care: "", rel: 80 }));
+  const even = shareOf(w, "satilsin", estateOf(w), false, 0).share;
+  serviceAct(w, "muhtar", "vasiyet:yaz", 0);
+  serviceAct(w, "muhtar", "vasiyet:ev:0", 0);
+  assert.ok(shareOf(w, "satilsin", estateOf(w), false, 0).share > even * 1.4 && p.love.kids[1].rel < 80);
+});

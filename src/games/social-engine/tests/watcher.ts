@@ -29,7 +29,7 @@ import { unpackAll } from "../sim/house.ts";
 import { SALES, askingPrice } from "../sim/life.ts";
 import { SHOPS } from "../world/shops.ts";
 import { beginPass, passMinute, resumePass, type Stop, type StopKind } from "../sim/pass.ts";
-import { apply, hire, vacancies } from "../sim/career.ts";
+import { ageOf, apply, hire, vacancies } from "../sim/career.ts";
 import { enrol } from "../sim/school.ts";
 import { ABLE } from "../sim/crew.ts";
 import { bringForward } from "../sim/save.ts";
@@ -44,7 +44,7 @@ import { saatOf } from "../sim/saat.ts";
 import { sonCuma } from "../sim/hobi.ts";
 import type { Cause } from "../world/fate.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci", "oyuncu", "yolcu", "devirli"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci", "oyuncu", "yolcu", "devirli", "vefali"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -343,6 +343,40 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
       p.yol = { at: null, soz: { yer: "agva", kim: [], ne: "otobus", m: (fri + 1) * DAY + hm(8), tl: 320 }, pas: 0, vize: 0, bas: null, gitti: {}, posta: [], f: {} };
       p.mah ??= emptyQuarter();
       p.mah.parti = { m: (fri + 1) * DAY + hm(20), sofra: "cekirdek", muzik: "radyo", kim: ["riza", "nuri", "songul"], k: 1, had: [], ses: 20, next: (fri + 1) * DAY + hm(20) };
+    }
+  }
+  if (kind === "vefali") {
+    // what is owed: a name under a neighbour's loan and one under one's own, and a wardrobe against six notes; a mother who has moved in, in a flat for two,
+    // with a birthday on its way; or a form that has been handed in, a telephone that may ring, and a sheet of paper in a drawer
+    const turn = Math.floor(seed / KINDS.length) % 3,
+      d = 160 + (seed % 7),
+      now = d * DAY + hm(8);
+    w.tick = (now - START_MIN) * TPM;
+    minuteOf(w);
+    know(["riza", "nuri", "elif", "muzeyyen", "songul"], 58);
+    for (const id of p.phone.who) p.met[id] = { n: 1, day: 0, facts: 0, small: 0, news: 0 };
+    p.fin.bank = 4200;
+    p.money = 700;
+    p.rent = { ...p.rent, due: now + 30 * DAY, owed: 0, since: 0 };
+    p.phone.plan = now + 90 * DAY;
+    const v = (p.vefa = { sira: [], kefil: null, kefilim: null, senet: [], cay: null, bakim: null, yuva: null, kagit: null, f: { yas: ageOf(w) } } as NonNullable<World["player"]["vefa"]>);
+    if (turn === 0) {
+      v.kefil = { id: "elif", sum: 3000, ay: 273, kalan: 7, next: (d + 2) * DAY + hm(10), gec: seed % 2 ? 1 : 0 };
+      v.senet.push({ id: 1, k: "koltuk", ad: "Köşe takımı", ay: 118, kalan: 3, next: (d + 1) * DAY + hm(11), gec: 0 });
+      v.f.no = 1;
+      v.kefilim = { id: "riza", m: now };
+    }
+    if (turn === 1 && p.family) {
+      Object.assign(p.family.kin.find((q) => q.id === "anne")!, { alive: true, yok: undefined, age: 74, sag: 52 });
+      v.bakim = { id: "anne", how: ["ev", "bakici", "yurt", "kardes"][seed % 4], m: now, next: (d + 1) * DAY + hm(19), had: [] };
+      v.sira.push({ id: "yas:40", until: d + 20 });
+    }
+    if (turn === 2) {
+      p.bio.age = 33;
+      p.inv.erzak = 4;
+      v.yuva = { st: [1, 2, 3, 4][seed % 4], next: (d + 2) * DAY + hm(14), n: d, c: seed % 4 > 1 ? "Umut" : "", yas: 6 };
+      while (dowOf(v.yuva.next) !== (v.yuva.st === 2 ? 5 : 2)) v.yuva.next += DAY;
+      v.kagit = { m: now, ev: "esit", can: "riza", soz: 1 };
     }
   }
   if (kind === "unlu") {

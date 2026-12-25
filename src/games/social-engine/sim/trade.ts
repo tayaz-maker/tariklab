@@ -173,7 +173,7 @@ function sceneOptions(w: World, n: Npc, a: Ad): ConvoOpt[] {
   if (!a.bak) o.push({ id: `elden:bak:${a.id}`, label: `Dur bir bakayım.  ${checkLabel(p, lookCheck)}` });
   if (!a.paz) o.push({ id: `elden:paz:${a.id}`, label: `Son ne olur?  ${checkLabel(p, haggle(w, n, a))}` });
   const big = GOODS[a.k].big && !van(w, p.x, p.y),
-    mine = a.tak || a.hot || big ? undefined : takaslik(w, a);
+    mine = a.tak || a.hot || GOODS[a.k].big ? undefined : takaslik(w, a);
   if (mine) o.push({ id: `elden:tak:${a.id}`, label: `Takas: benim ${low(GOODS[mine.k].name)}  ${checkLabel(p, takasCheck(w, a, mine))}` });
   o.push({ id: `elden:al:${a.id}`, label: `Alıyorum · ${tl(a.ask + (big ? PORTER : 0))}${big ? " (hamalla)" : ""}` });
   return o;
