@@ -8,14 +8,16 @@ import { momentAct, quietWay } from "../sim/career.ts";
 import { step } from "../sim/engine.ts";
 import { remark, talkChoose, talkStart } from "../sim/player.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { selam, soz } from "../sim/ses.ts";
+import { haber, sabah, selam, soz } from "../sim/ses.ts";
 import * as L from "../world/lines.ts";
 import { PEOPLE } from "../world/people.ts";
-import { EK, SELAM } from "../world/ses.ts";
+import { EK, HABER, SELAM, YAZAN } from "../world/ses.ts";
 
 const bare = (t: string): string => t.replace(/^[<>]/, "");
 /** What may stand in braces, by the pool: whoever fills it in knows no other (sim/player.ts). */
-const HOLES: Record<string, string[]> = { INTRO: ["t", "n", "job"], INTRO_FREE: ["t", "n"], GIVE_OK: ["p", "from"], FISH_SOLD: ["pay"], RENT_ASK: ["p", "owed"], ISINDI: ["t"], SOGUDU: ["t"], ANLATTIN: ["t"], BEN_MI: ["t"], FAZLA: ["t"], NUMARA: [] };
+const HOLES: Record<string, string[]> = { INTRO: ["t", "n", "job"], INTRO_FREE: ["t", "n"], GIVE_OK: ["p", "from"], FISH_SOLD: ["pay"], RENT_ASK: ["p", "owed"], ISINDI: ["t"], SOGUDU: ["t"], ANLATTIN: ["t"], BEN_MI: ["t"], FAZLA: ["t"], NUMARA: [], MIR: ["n"], MAMA: ["t"], TUTTU: ["b", "k"], INVITE: ["a", "t"], INVITE_DAY: ["w", "W"] };
+/** Written with a thumb: no full stop, no capital. */
+const THUMB = /^(OLUR|INVITE|INVITE_DAY|MISSED|LATE)\.(genc|yasli)$/;
 const life = (seed: number, day = 12, tod = hm(13)): World => {
   const w = createWorld(seed, "Ada", undefined, true, {});
   w.tick = (day * DAY + tod - 300) * TPM;
@@ -37,10 +39,10 @@ test("every line is a sentence, said once, and has only the gaps that somebody f
   for (const [key, l] of lists)
     for (const t of l) {
       const s = bare(t);
-      assert.match(s, key === "NEWS_LEAD" ? /[:?] $/ : /[.!?…"”]$/, `${key}: ${s}`);
+      if (!THUMB.test(key)) assert.match(s, key === "NEWS_LEAD" ? /[:?] $/ : /[.!?…"”]$/, `${key}: ${s}`);
       assert.ok(s.length >= 4 && s.length <= 150, `${key}, ${s.length} letters: ${s}`);
       assert.doesNotMatch(s, /\{p\}['’]/, `a name of any length and ending takes no suffix: ${s}`);
-      for (const [, hole] of s.matchAll(/\{(\w+)\}/g)) assert.ok((HOLES[key] ?? ["p"]).includes(hole), `${key} knows no {${hole}}: ${s}`);
+      for (const [, hole] of s.matchAll(/\{(\w+)\}/g)) assert.ok((HOLES[key] ?? HOLES[key.split(".")[0]] ?? ["p"]).includes(hole), `${key} knows no {${hole}}: ${s}`);
       if (key === "RENT_ASK") assert.ok(s.includes("{owed}"), s);
       if (key === "FISH_SOLD") assert.ok(s.includes("{pay}"), s);
       if (!key.startsWith("SELAM")) {
@@ -57,7 +59,8 @@ test("every pool belongs to one that is drawn from, and none is left with two or
   const lines = L as unknown as Record<string, string[] | Record<string, string[]>>;
   for (const key in EK) {
     const [a, b] = key.split(".");
-    if (["ISINDI", "SOGUDU", "ANLATTIN", "BEN_MI", "FAZLA", "NUMARA"].includes(a) || (a === "BYE" && b)) continue;
+    // these are drawn with a line that stands where they are used
+    if (["ISINDI", "SOGUDU", "ANLATTIN", "BEN_MI", "FAZLA", "NUMARA", "SABAH", "KESTIRME", "OKEY", "MIR", "MAMA", "TUTTU", "YILDIZ5", "YILDIZ4", "YILDIZ3", "OLUR", "INVITE", "INVITE_DAY", "MISSED", "LATE", "HERE"].includes(a) || (a === "BYE" && b)) continue;
     const base = a === "SEASON" ? L.SEASON_TALK[b] : b ? (lines[a] as Record<string, string[]>)?.[b] : lines[a];
     assert.ok(Array.isArray(base), key);
   }
@@ -196,4 +199,53 @@ test("a life from before opens, and the same seed says the same", () => {
   };
   assert.deepEqual(say(), say());
   assert.ok(new Set(say()).size >= 20);
+});
+
+test("the street's small news: of people who live there, true at that minute, a few a day and not the same every evening", () => {
+  assert.ok(HABER.length >= 50);
+  assert.equal(new Set(HABER.map((q) => q[2])).size, HABER.length);
+  for (const [id, , t] of HABER) {
+    const p = PEOPLE.find((q) => q.id === id)!;
+    assert.ok(p, id);
+    assert.ok(t.includes(p.title) && /[.!?"]$/.test(t) && t.length < 130, t);
+  }
+  const w = life(7, 2, hm(7)),
+    told = new Map<string, number[]>();
+  for (let i = 0; i < 24 * DAY * TPM; i++) {
+    step(w);
+    if (w.player.career.at) momentAct(w, quietWay(w));
+    Object.assign(w.player, { hunger: 20, energy: 90 });
+    w.fight = null;
+    if (w.tick % TPM) continue;
+    const m = minuteOf(w),
+      t = [...w.feed].reverse().find((f) => f.m === m && HABER.some((q) => q[2] === f.text))?.text;
+    if (t) assert.notEqual(haber(w, m), t, "what has just been told is not told again");
+    if (!t) continue;
+    const [id, where] = HABER.find((q) => q[2] === t)!,
+      n = w.npcs.find((q) => q.id === id)!;
+    assert.ok(where === "ev" ? n.hidden === n.home : where === "is" ? n.act.type === "work" : !n.hidden, `${t} (${where}, ${n.hidden}, ${n.act.type})`);
+    told.set(t, [...(told.get(t) ?? []), dayOf(m)]);
+  }
+  const all = [...told.values()].flat().length;
+  assert.ok(all >= 24 && all <= 24 * 6, `${all} in 24 days`);
+  for (const [t, d] of told) assert.ok(new Set(d).size <= 2, `${t}: ${d}`);
+});
+
+test("a message out of the blue has two answers, and the older ones have kept their places", () => {
+  for (const y of ["genc", "orta", "yasli"] as const) {
+    assert.ok(YAZAN[y].length >= 7);
+    for (const [t, ways] of YAZAN[y]) {
+      assert.ok(t.length > 10 && t.length < 150 && ways.length === 2, t);
+      for (const [said, back, v] of ways) assert.ok(said.length <= 40 && back.length > 0 && v >= 0 && v <= 4, `${t}: ${said}`);
+    }
+  }
+});
+
+test("no two mornings in a row begin with the same words; a Sunday, rain and snow have their own", () => {
+  const w = life(9),
+    l = Array.from({ length: 28 }, (_, i) => sabah(w, (10 + i) * DAY + hm(7), ""));
+  l.forEach((t, i) => assert.ok(!l.slice(Math.max(0, i - 6), i).includes(t), t));
+  assert.ok(l.some((t) => EK["SABAH.pazar"].includes(t)));
+  const wet = Array.from({ length: 20 }, (_, i) => sabah(w, (60 + i) * DAY + hm(7), i % 2 ? "kar" : "yagmur"));
+  assert.ok(wet.some((t) => EK["SABAH.kar"].includes(t)) && wet.some((t) => EK["SABAH.yagmur"].includes(t)));
 });

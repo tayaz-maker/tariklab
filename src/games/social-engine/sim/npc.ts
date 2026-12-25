@@ -2,6 +2,7 @@ import { evdeKal, kapaliMi } from "../core/genelge.ts";
 import { isWinter } from "../core/season.ts";
 import type { Act, Job, Npc, World } from "../core/types.ts";
 import { hash, hashStr, rnd, rint, pick } from "../core/rng.ts";
+import { sozAt } from "./ses.ts";
 import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
 import { SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } from "../world/map.ts";
 import { findPath } from "./path.ts";
@@ -296,7 +297,7 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
       break;
     case "feed":
       w.feedUntil = a.until;
-      if (w.feedUntil - m > 5) say(w, m, `${n.title} kedilere mama veriyor.`);
+      if (w.feedUntil - m > 5) say(w, m, sozAt(w, m, n, ["{t} kedilere mama veriyor."], "MAMA").replace("{t}", n.title));
       break;
   }
   if (a.spot) {
@@ -640,7 +641,11 @@ export function npcMinute(w: World, n: Npc, m: number): void {
   // caught out by the rain: nobody sits it out on a bench, on the terrace or over a fishing line
   if (m < n.act.until - 2 && RAINED_OFF.has(n.act.type) && n.hidden === null && isRaining(w, m) && !isSheltered(n.x, n.y)) n.act.until = m + 2;
   if (asleep && n.hunger >= 66) n.hunger = 24; // a midnight snack from the fridge
-  if (n.act.type === "fish" && rnd(w) < 0.006) say(w, m, `${n.title} rıhtımda ${pick(w, ["bir istavrit", "iki istavrit", "bir çinekop", "koca bir lüfer", "bir izmarit"])} tuttu.`);
+  if (n.act.type === "fish" && rnd(w) < 0.006) {
+    const what = pick(w, ["bir istavrit", "iki istavrit", "bir çinekop", "koca bir lüfer", "bir izmarit"]);
+    // a big one is news; of the small ones the street hears now and then
+    if (what.startsWith("koca") || hash(w.seed ^ hashStr(n.id), m, 6211) < 0.4) say(w, m, `${n.title} rıhtımda ${what} tuttu.`);
+  }
   if (m < n.act.until) {
     const calm = n.act.type === "eat" || n.act.type === "homeMeal" || asleep || n.act.type === "waitFerry";
     if (n.hunger < 66 || calm) return;

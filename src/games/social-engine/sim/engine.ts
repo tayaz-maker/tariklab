@@ -17,6 +17,7 @@ import { TPM, minuteOf, todOf, dayOf, hm } from "../core/time.ts";
 import { hash, hashStr, rnd, rint } from "../core/rng.ts";
 import { chatMinute, isRaining, npcMinute, npcTick, say, till, walkers } from "./npc.ts";
 import { ferryMinute } from "./ferry.ts";
+import { haber } from "./ses.ts";
 import { playerMinute, playerTick } from "./player.ts";
 import { catMinute, catTick } from "./cats.ts";
 import { marketMinute } from "./market.ts";
@@ -142,6 +143,8 @@ function minute(w: World): void {
   w.cats.forEach((c, i) => catMinute(w, c, i, m));
   if (!allHere()) return wheelsMinute(w, m); // the street behind the title is nobody's life yet
   pricesMinute(w, m);
+  const seen = haber(w, m);
+  if (seen) say(w, m, seen);
   playerMinute(w, m);
   dogMinute(w, m);
   storyMinute(w);

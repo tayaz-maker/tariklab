@@ -39,7 +39,9 @@ export function ferryMinute(w: World, m: number): void {
       n.hunger = 22 + rint(w, 0, 14);
       n.act = till("idle", m + 1 + i);
     });
-    say(w, m, back.length ? `${clockText(m)} vapuru yanaştı; ${names(back.map((n) => n.title))} karşıdan döndü.` : `${clockText(m)} vapuru iskeleye yanaştı.`);
+    // one that brings nobody is news only to whoever stands by the water
+    if (back.length) say(w, m, `${clockText(m)} vapuru yanaştı; ${names(back.map((n) => n.title))} karşıdan döndü.`);
+    else if (Math.hypot(w.player.x - GANGWAY[0], w.player.y - GANGWAY[1]) < 15) say(w, m, `${clockText(m)} vapuru iskeleye yanaştı.`);
   }
   const leaving = FERRIES.find((a) => a + DOCK - 1 === tod);
   if (leaving !== undefined) {

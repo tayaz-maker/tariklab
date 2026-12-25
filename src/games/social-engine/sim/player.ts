@@ -52,7 +52,7 @@ import { olayNear } from "./olay.ts";
 import { cekHiz, copNear } from "./ufak.ts";
 import { yolOver } from "./yol.ts";
 import { allHere } from "../core/late.ts";
-import { soz } from "./ses.ts";
+import { sabah, soz, sozAt } from "./ses.ts";
 import { GRUDGE, begin, lookAround, lookNow, readyNow } from "./caper.ts";
 import { KASA } from "../world/capers.ts";
 import { copOptions, copTalk, witnessOptions, witnessTalk } from "./witness.ts";
@@ -342,7 +342,7 @@ export function playerMinute(w: World, m: number): void {
     if (m >= p.sleepUntil) {
       if (p.held === "cezaevi" || p.held === "nezaret") p.done.freedAt = m;
       const met = p.held === "cezaevi" && allHere() ? gate(w) : "";
-      w.toast = { text: p.held === "cezaevi" ? met || "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun; hastane karşıda, vapurla döndün. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "idman" ? "İdman bitti. Ter içindesin; kolların ağır, kafan hafif." : p.held === "okey" ? "Masadan kalktın. Kulağında hâlâ taş sesi." : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : p.held === "kacis" ? "Döndün. Motor soğudu, sokak da: kimse sana bakmıyor." : p.held === "sinav" ? "Sınavdan çıktın. Kapıda herkes aynı soruyu birbirine soruyor." : "Sokağa geri döndün.", tick: w.tick };
+      w.toast = { text: p.held === "cezaevi" ? met || "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun; hastane karşıda, vapurla döndün. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "idman" ? "İdman bitti. Ter içindesin; kolların ağır, kafan hafif." : p.held === "okey" ? sozAt(w, m, undefined, ["Masadan kalktın. Kulağında hâlâ taş sesi."], "OKEY") : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : p.held === "kacis" ? "Döndün. Motor soğudu, sokak da: kimse sana bakmıyor." : p.held === "sinav" ? "Sınavdan çıktın. Kapıda herkes aynı soruyu birbirine soruyor." : "Sokağa geri döndün.", tick: w.tick };
       if (p.held === "kaldirim") woken(w);
       const out = LET_OUT[p.held!];
       if (out) {
@@ -372,7 +372,7 @@ export function playerMinute(w: World, m: number): void {
       const night = p.sleepUntil % DAY === p.routine.wake; // the alarm, not the end of a nap
       p.sleepUntil = 0;
       if (night) p.done.slept = 1;
-      w.toast = { text: night ? "Günaydın. Daramcık'ta yeni bir gün." : "Kısa bir şekerleme iyi geldi.", tick: w.tick };
+      w.toast = { text: night ? `Günaydın. ${sabah(w, m, isRaining(w, m) ? (isWinter(m) ? "kar" : "yagmur") : "")}` : sozAt(w, m, undefined, ["Kısa bir şekerleme iyi geldi."], "KESTIRME"), tick: w.tick };
       if (night) {
         const cold = coldNight(w, m);
         if (cold) w.toast = { text: `Günaydın.${cold}`, tick: w.tick };
@@ -434,7 +434,7 @@ export function playerMinute(w: World, m: number): void {
     p.done.tuttu = (p.done.tuttu ?? 0) + 1;
     train(w, "irade", 0.8); // patience at the rail
     bump(p, "moral", weary ? 0.03 : 0.15); // a worn-out angler hardly feels the tug
-    w.toast = { text: p.fish >= BUCKET ? `Kova doldu (${p.fish}). Kaptan'ın tezgâhına götür.` : `${pick(w, CATCH)} çektin! Kovada ${p.fish} balık var.`, tick: w.tick };
+    w.toast = { text: p.fish >= BUCKET ? `Kova doldu (${p.fish}). Kaptan'ın tezgâhına götür.` : sozAt(w, m, undefined, ["{b} çektin! Kovada {k} balık var."], "TUTTU").replace(/\{b\}/, (_, at: number) => (at ? pick(w, CATCH).toLocaleLowerCase("tr") : pick(w, CATCH))).replace("{k}", String(p.fish)), tick: w.tick };
   }
   const e = p.errand;
   if (e && m > e.due) {
@@ -798,7 +798,7 @@ function pet(w: World, c: Cat): boolean {
     p.done.purrs = had + 1;
   }
   if (allHere()) stroked(w, c);
-  w.toast = { text: `${c.name} mırlıyor.`, tick: w.tick };
+  w.toast = { text: sozAt(w, minuteOf(w), undefined, ["{n} mırlıyor."], "MIR").replace("{n}", c.name), tick: w.tick };
   return true;
 }
 

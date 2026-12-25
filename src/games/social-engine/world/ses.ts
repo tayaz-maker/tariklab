@@ -365,6 +365,43 @@ export const EK: Record<string, string[]> = {
   "REMARK.wanted": ["Seni soranlar vardı, takım elbiseli. Görmedim dedim.", "Bugün büyük caddeden gitme {p}."],
   "REMARK.shovel": ["Kaldırımı sen kürümüşsün. Dizim adına teşekkür ederim.", "Kürek sesiyle uyandım, güzel sesmiş."],
 
+  // ---- a new day, a short sleep, and what is done every day ----
+  SABAH: [
+    "Tavanda dünden kalma bir gölge, camda bugünden kalma bir ışık.", "Komşunun radyosu senden önce kalkmış.", "Merdivende biri terlikle iniyor; mahalle ayakta.", "Yastığın izi yanağında, planların izi hiçbir yerde.",
+    "Uyandın. En zor kısmı buydu.", "Pencereden simit kokusu giriyor; ya da sen öyle istiyorsun.", "Çaydanlık fokurdamadan gün başlamış sayılmaz.", "Dünkü çorap kapının önünde seni bekliyor.",
+    "Martı pervazda, sana bakıyor. Kira ödemiyor o.", "Rüyanda geç kalmıştın. Kalmadın.", "Yorganın altı ılık, dünya biraz serin. Kalktın yine de.", "Bir vapur düdüğü, bir kapı sesi, bir de sen.",
+    "Bugün dünden bir eksik değil, bir fazla.", "Aynada tanıdık biri var.", "Sokak süpürülmüş. Gün de temiz başlasın.", "Alt kattan tava sesi geliyor; menemen, belli.",
+  ],
+  "SABAH.yagmur": ["Cam ıslak, ışık gri. Şemsiye kapının arkasında olacaktı.", "Yağmur gece başlamış, hâlâ bitirememiş."],
+  "SABAH.kar": ["Dışarıda ses yok; bu, kar demek.", "Pervazda bir parmak kar. Parmağını bastın, ölçtün."],
+  "SABAH.pazar": ["Pazar. Saat çaldı ama kimse ciddiye almadı.", "Pazar sabahı: mahalle pijamasını geç çıkarıyor."],
+  KESTIRME: ["Yarım saat gözünü kapattın, dünya yerinde duruyor.", "Uyandın; bir an hangi gün olduğunu bilemedin. Güzel bir andı.", "Şekerleme bitti, ağzında tadı yok ama gözlerin açıldı.", "Biraz kestirdin. Koltuğun izi kolunda."],
+  OKEY: ["Masadan kalktın. Istakada bir taş kaldı, kimseye söylemedin.", "Kalktın; arkandan \"bir el daha\" dediler, duymazdan geldin.", "Taşları karıştırıp kalktın. Bir sonraki eli onlar düşünsün.", "Masadan kalktın. Belin, oturduğun saati biliyor."],
+  MAMA: ["{t} mama kabını doldurdu; kap boşaldı bile.", "{t} kedileri tek tek saydı, biri eksik çıktı, o da ağaçtaymış.", "{t} mamayı döktü; sokağın bütün kuyrukları havada.", "{t} bir kediye \"Sen yedin,\" dedi. Kedi inkâr etti.", "{t} su kaplarını da tazeledi."],
+  MIR: ["{n} gözlerini yumdu; motor çalışıyor.", "{n} kafasını avucuna dayadı, işin bitene kadar bırakmadı.", "{n} mırlıyor. Bir süre başka bir şey yapma.", "{n} sırtını kabarttı, bir tur attı, geri geldi.", "{n} patisini eline koydu: devam."],
+  TUTTU: ["{b}! Kovada {k} balık oldu.", "Misina gerildi: {b}. Kovada {k} balık var.", "{b} geldi, pullarını koluna bıraktı. Kovada {k}.", "Çek, çek… {b}! Kovadakiler {k}.", "{b} oltanın ucunda parladı. Kovada {k} balık var."],
+  YILDIZ5: ["\"Bu kadar çabuk mu?\" dedi kapıdaki.", "Müşteri teşekkürü iki kere etti.", "\"Adını yazdım, bir dahakine seni isterim.\"", "Kapı açılmadan zil sustu; o kadar tam vaktinde.", "Müşteri su uzattı. Bu da bir puandır."],
+  YILDIZ4: ["Müşteri başıyla onayladı.", "\"Tamamdır,\" dedi kapıdaki, kapattı.", "Sorunsuz.", "Biraz terli, ama vaktinde."],
+  YILDIZ3: ["\"Ha, sen miydin?\" dedi müşteri, sevinmeden.", "Kapıdaki kolundaki saate, sonra sana baktı.", "Son dakika. Bir sonraki daha erken olsun."],
+
+  // ---- on the telephone ----
+  "OLUR.genc": ["tamamdır, geç kalma ama", "yess", "ok süper. çay benden, yalan, senden", "geliyosun yani kesin. ss aldım", "harika, orda görüşürüz"],
+  OLUR: ["Oldu o zaman. Erken gelirsen otur, ben gelirim.", "Tamam. Yerimiz belli.", "Sevindim. Anlatacağım şeyi unutmayayım bari.", "Anlaştık. Vapura takılma.", "Güzel, çayı ona göre söylerim."],
+  "OLUR.yasli": ["Oldu evladım. Ben yarım saat önce oturmuş olurum zaten", "Bekliyorum yavrum. Hırkanı al", "Tamam. Yazdım kâğıda, kâğıdı da cebime koydum"],
+  "INVITE.genc": ["{a} rıhtım tarafı? çay falan", "sıkıntıdan duvarla konuşuyorum. {a} çay bahçesi, gel kurtar", "{a} çaya gel sana bi şey anlatcam, yazamam uzun"],
+  "INVITE.orta": ["{a} çay ocağında yer tutarım, gelirsen boş kalmaz.", "Bugün kimseyle doğru dürüst konuşmadım. {a} bir çay?", "{a} çınarın altı müsait. Ben de müsaidim."],
+  "INVITE.yasli": ["Yavrum {a} bir çay içelim. Gözlüğümü takıp geleceğim, seni tanıyayım", "{a} çay bahçesindeyim. Yanımdaki tabureye çanta koydum, sana ayırdım"],
+  "INVITE_DAY.genc": ["{w} plan yapma, planın benim", "{w} çay içiyoruz, itiraz kabul etmiyorum"],
+  "INVITE_DAY.orta": ["{W} oturalım mı bir yerde? Takvime yazınca gerçek oluyor.", "{W} vaktin varsa çay ocağı. Yoksa da var et."],
+  "INVITE_DAY.yasli": ["{W} gel de bir çay içelim. Takvimin o günü boş duruyor, ayıp oluyor güne", "{W} boş musun evladım? Ben hep boşum, sana uyarım"],
+  "MISSED.genc": ["iki çay içtim ikisi de senin yerine", "neyse canın sağ olsun. ama az olsun"],
+  "MISSED.orta": ["Çayları içtim, ikisini de. Biri soğuktu, o seninkiydi.", "Bir şey çıktıysa anlarım. Çıkmadıysa onu da anlarım."],
+  "MISSED.yasli": ["Yavrum bekledim, garson bile acıdı bana. Bir dahakine haber et", "Gelemedin herhalde. Ben kedilerle oturdum, onlar geldi"],
+  "LATE.genc": ["5 dk. bu sefer gerçek 5 dk", "geliyorum geliyorum, ayakkabının teki yok"],
+  "LATE.orta": ["Köşeyi döndüm sayılır. Sen çayları söyle.", "Yolda biri lafa tuttu, kurtuldum, geliyorum."],
+  "LATE.yasli": ["Çıktım evladım, bir yarım yol kaldı. Yarısı da yokuş", "Geliyorum yavrum. Baston önde, ben arkada"],
+  HERE: ["Hah. Ben de tam \"beş dakika daha\" diyordum, on dakikadır.", "Gel, gel. Sandalyeyi ısıttım, öbürüne ben geçerim.", "Seni görünce üşümem geçti.", "Hoş geldin. Önce çay, sonra laf; sıra bozulmasın.", "Geldin mi? Geldin. Güzel, bitti derdim.", "Bak, iki şeker koydum yanına. Kullanmıyorsan ben alırım."],
+
   // ---- how something has turned out between the two of them ----
   ISINDI: [
     "{t} gülümsedi; gözleri senden bir an geç ayrıldı.",
@@ -426,7 +463,69 @@ export const EK: Record<string, string[]> = {
 
 /** What hangs over somebody's head as one walks by: by the hour, and by who it is. */
 export const SELAM: Record<"sabah" | "gun" | "aksam", string[]> = {
-  sabah: ["Günaydın {p}!", "Günaydın!", "Hayırlı sabahlar!", "Erkencisin {p}!", "<Günaydın ya!", "<Selam {p}!", ">Günaydın evladım!", ">Sabahın hayrolsun!", "Kahvaltı ettin mi?"],
+  sabah: ["Günaydın {p}!", "Günaydın!", "Hayırlı sabahlar!", "Erkencisin {p}!", "<Günaydın ya!", "<Selam {p}!", ">Günaydın evladım!", ">Sabahın hayırlı olsun!", "Kahvaltı ettin mi?"],
   gun: ["Merhaba {p}!", "Selam {p}!", "Kolay gelsin!", "Ooo, {p}!", "Ne haber?", "<Naber {p}?", "<Selam!", ">Hoş geldin evladım!", ">Merhaba yavrum!", "Yine mi sen?"],
   aksam: ["İyi akşamlar {p}!", "İyi akşamlar!", "Hayırlı akşamlar!", "Eve mi {p}?", "Selam {p}!", "<Akşama ne var?", "<Selam!", ">Üşütme evladım!", ">Hayırlı akşamlar yavrum!"],
 };
+
+/** Written out of the blue by somebody one knows, by age (sim/phone.ts: HELLO): what it says, and what may be said back, with what comes of it. */
+export const YAZAN: Record<"genc" | "orta" | "yasli", [string, [string, string, number][]][]> = {
+  genc: [
+    ["sana bi şey sorcam ama gülme", [["Gülmem, sor", "unuttum. ama sormaya değerdi", 2], ["Söz veremem", "o zaman sormuyorum 😤", 1]]],
+    ["telefonum yüzde 3 son sözlerimi sana yazıyorum", [["Vasiyetin ne?", "şarj aletim karşı komşuda", 3], ["Şarja tak", "tamam anne", 1]]],
+    ["bugün vapurda iki kişi el ele uyuyodu. çok güzeldi, birine söylemem lazımdı", [["İyi ki yazdın", "değil mi ya", 3], ["Fotoğrafını çekseydin", "çekilmezdi, ayıp", 1]]],
+    ["makarna haşlarken suya tuz ne zaman atılıyo acil", [["Kaynayınca", "KAYNADI. sağ ol şef", 3], ["Atılmıyor", "yalancı, internet öyle demiyo", 0]]],
+    ["bi şarkı buldum yüz kere dinledim yüz birinciye beraber başlıyalım mı", [["Yolla", "yolladım. 2. dakikada sus ve dinle", 3], ["Sonra", "sonra diye bi şarkı değil bu", 0]]],
+    ["uyuyamıyorum. koyunlar sendikaya girmiş atlamıyolar", [["Haklılar", "ben de destekliyorum işte sorun o", 3], ["Telefonu bırak", "sen de bırakmamışsın 👀", 1]]],
+    ["sence bu mahallede en iyi manzara nerde", [["Fener tarafı", "yarın bakıcam. yanlışsa çay senden", 2], ["Senin pencere", "hee, karşı duvar. şiir gibi", 2]]],
+  ],
+  orta: [
+    ["Anahtarı içeride unuttum, merdivende oturuyorum. Çilingir gelene kadar konuş benimle.", [["Buradayım, anlat", "Apartman ne sessizmiş. Neyse, geldi. Sağ ol.", 4], ["Bir komşuya geç", "Geçtim, dolma yapmış. İyi ki unutmuşum.", 1]]],
+    ["Yan daireye biri taşındı, piyanosu var. Bu iyi mi kötü mü, bir hafta sonra yazarım.", [["Merakla bekliyorum", "Ben korkuyla bekliyorum.", 2], ["Kulak tıkacı al", "Aldım bile.", 1]]],
+    ["Çorbaya limon sıkılır mı, sıkılmaz mı? Burada masa ikiye ayrıldı.", [["Sıkılır", "Üçe bir oldu. Kazanıyoruz.", 2], ["Sıkılmaz", "Seni bizim masadan sildiler.", 0]]],
+    ["Saksıya diktiğim şey çıktı. Ne diktiğimi hatırlamıyorum.", [["Fotoğrafını at", "Attım. Maydanozmuş galiba, sevindim.", 3], ["Bekle, büyüsün", "Doğru, acelemiz yok.", 1]]],
+    ["Bu sabah aynaya bakıp \"Fena değil,\" dedim. Kimseye söylemezsem olmamış gibi oluyor.", [["Söyledin, oldu", "Oh. Kapattım konuyu.", 3], ["Ayna eskimiştir", "Kötüsün.", 1]]],
+    ["Üç kişi bana seni sordu bugün. Üçüne de iyi şeyler söyledim, aynı şeyleri değil.", [["Ne söyledin?", "Sır. Ama biri doğruydu.", 2], ["Eksik olma", "Olmam.", 2]]],
+    ["Asansör yok diye söyleniyordum, kalbime iyi geliyormuş. Yine de söylenmeye devam edeceğim.", [["Söylenmek de iyi gelir", "İki katı sağlık o zaman.", 2], ["Bana katıl", "Dördüncü kattayım, sen gel.", 1]]],
+  ],
+  yasli: [
+    ["Yavrum resim gelmiş ama açılmıyor. Güzel miydi", [["Çok güzeldi", "İyi o zaman, görmüş kadar oldum", 4], ["Ben göndermedim ki", "Olsun, yine de teşekkür ederim", 2]]],
+    ["Evladım televizyonun kumandası kayboldu, sen gençsin bilirsin", [["Koltuğun arasına bakın", "BULDUM. Bir de çorap çıktı", 4], ["Bilemedim ki", "Neyse, ben de sessiz sessiz bakıyorum", 1]]],
+    ["Bugün eski bir fotoğraf buldum. İçinde bizim sokak var, ağaçlar daha çocuk", [["Bir gün gösterir misiniz?", "Gel göstereyim. Bir çayı var o fotoğrafın", 4], ["Ne güzel", "Güzeldi evladım", 2]]],
+    ["Tansiyonumu ölçtüm on ikiye sekiz. Kime söyleyeceğimi bilemedim, sana yazdım", [["Maşallah, genç gibi", "Öyle deyince on üçe çıktı", 4], ["Hayırlısı", "Sağ ol evladım", 1]]],
+    ["Bu telefonda ses var görüntü yok, bazen görüntü var ses yok. İnsan gibi", [["Ben ikisiyle de buradayım", "Eksik olma yavrum", 4], ["Tamire verin", "Verdim, daha da akıllandı, başa çıkamıyorum", 2]]],
+    ["Turşu kavanozunu açamadım. Yolun düşerse bileğini getir", [["Gelirim", "Kavanoz seni bekliyor, ben de", 4], ["Sıcak suya tutun kapağını", "Açıldı! Yarısı senin", 3]]],
+    ["Hava kararınca yazıyorum ki gündüz işine mâni olmayayım. Nasılsın", [["İyiyim, siz nasılsınız?", "Sen sorunca iyi oldum", 4], ["Koşturuyorum", "Koş evladım, biz de koştuk", 1]]],
+  ],
+};
+
+/** The street's own small news: whose it is, where they have to be for it to be so ("ev": in their own flat, "is": at their work, "dis": out and
+ *  about), and what is told. It says nothing that somebody who looks could not see. */
+export const HABER: [id: string, nerede: "ev" | "is" | "dis", ne: string][] = [
+  ["muzeyyen", "ev", "Müzeyyen Teyze pencereden sepet sarkıttı; sepet bir ekmekle geri çıktı."], ["muzeyyen", "dis", "Müzeyyen Teyze bir kediyi adıyla çağırdı, üçü birden geldi."],
+  ["halil", "dis", "Halil Amca oltasını iki kere bağladı, üç kere anlattı."], ["halil", "ev", "Halil Amca'nın radyosu yine açık; sokak türküye eşlik ediyor."],
+  ["ismet", "dis", "İsmet Bey tavlada \"son el\" dedi. Bu, dördüncü son el."], ["ismet", "ev", "İsmet Bey balkonda çiçek suluyor; aşağıdan geçen de nasibini aldı."],
+  ["sukran", "dis", "Şükran Hanım kapı numaralarını okuya okuya geçti; hepsi yerinde."], ["sukran", "ev", "Şükran Hanım merdiveni sildi. Basan kendini ele verir."],
+  ["feride", "ev", "Feride Teyze reçel kaynatıyor; sokağın yarısı şeker kokuyor."], ["feride", "dis", "Feride Teyze'nin filesi delikmiş; peşinden iki limon yuvarlandı."],
+  ["cansu", "ev", "Cansu'nun camından gitar sesi geliyor; aynı üç akor, yarım saattir."], ["cansu", "dis", "Cansu duvara bir çıkartma yapıştırdı, iki adım geri gidip baktı."],
+  ["riza", "is", "Rıza Usta demliği değiştirdi; masalar haberi bardaktan aldı."], ["tuncay", "is", "Tuncay tepsiyle dört masayı dolandı, bir damla dökmedi."],
+  ["hatice", "is", "Hatice Abla kapıya \"Limon geldi\" yazdı, sonra üstünü çizip \"Bitti\" yazdı."], ["emre", "is", "Emre konserveleri kule yaptı. Kule şimdilik duruyor."],
+  ["zeki", "is", "Zeki Usta tencerenin kapağını açtı; kuyruk kendiliğinden oldu."], ["songul", "is", "Songül bir kolunda dört tabak taşıdı. Alkış bir masadan geldi."], ["ferhat", "is", "Ferhat siparişi ezberden söyledi; bir tek ekmeği unuttu."],
+  ["sami", "is", "Kaptan Sami en irisini kasanın üstüne koydu; önünden geçen yavaşlıyor."], ["tolga", "is", "Tolga bir palamudu iki elle tuttu, palamut razı olmadı."],
+  ["ilyas", "is", "İlyas'ın camında üç simit kaldı; üç kişi birbirine bakıyor."], ["nurettin", "is", "Nurettin Bey bir kitabı satmamak için müşteriyi başka kitaba ikna etti."],
+  ["gulay", "is", "Gülay iskelede tek bir eldiven buldu; turnikenin üstüne koydu, sahibini bekliyor."], ["mahmut", "is", "Mahmut sokağın başını süpürdü; rüzgâr sonunu getirdi, tersinden."],
+  ["selin", "is", "Selin Hanım tansiyon ölçüyor; sıradakiler heyecandan yükseldi."], ["arif", "is", "Arif Usta vitrindeki mankene yeni bir ceket giydirdi; manken memnun görünüyor."],
+  ["hikmet", "is", "Hikmet Usta yeni bir fıçı açtı; burnunu tutan da sıraya girdi."], ["ozan", "dis", "Ozan'ın telinden biri koptu. Kalan beşiyle bitirdi."],
+  ["aylin", "dis", "Aylin bir binanın saçağına uzun uzun baktı, defterine çizdi."], ["burak", "dis", "Burak telefona \"Bende çalışıyor\" dedi. Karşısındaki ikna olmadı."],
+  ["meltem", "dis", "Meltem Hoca sokakta bir tabelanın yazımını düzeltti, tebeşirle."], ["okan", "dis", "Okan Bey kravatını gevşetti. Mesai resmen bitti."],
+  ["elif", "dis", "Elif bankta ders çalışıyor; bir kedi üçüncü sayfanın üstüne yattı."], ["elif", "ev", "Elif'in ışığı yanıyor; sınav var."],
+  ["nazli", "dis", "Nazlı bir güvercinin ayağından ip çözdü; güvercin teşekkür etmeden uçtu."], ["yusuf", "is", "Yusuf Reis kayığın adını boyadı; bir harfi sığmadı."],
+  ["cemil", "is", "Berber Cemil bir tıraşı anlatarak bitirdi; hikâye saçtan uzundu."], ["yildiz", "dis", "Yıldız Hanım geçti; iki kişi sigarasını söndürdü, biri şapkasını çıkardı."],
+  ["kadir", "is", "Fırıncı Kadir ikinci postayı çıkardı; sokak karnını tuttu."], ["gulsum", "dis", "Gülsüm Abla pazarlığı on dakikada bitirdi; pazarcı terledi."],
+  ["necdet", "is", "Muhtar Necdet bir kâğıdı üç kere damgaladı; ikisi alışkanlıktan."], ["cemal", "dis", "Bekçi Cemal düdüğünü denedi; iki güvercin mesaiye uydu."],
+  ["zeliha", "is", "Zeliha Abla'nın hamuru bugün ince; öbür tarafından gazete okunuyor."], ["erkan", "is", "Erkan sahanın çizgisini yeniledi, bir ayakkabının altını da."],
+  ["derya", "dis", "Memur Derya bir çocuğun uçurtmasını ağaçtan indirdi. Tutanak tutulmadı."], ["baris", "dis", "Kurye Barış yanlış kapıyı çaldı; doğru kapıdan daha iyi ağırlandı."],
+  ["vedat", "dis", "Dr. Vedat'a sokakta üç kişi derdini anlattı. İkisi sadece konuşmak istiyormuş."], ["sadik", "is", "Sadık'ın dumanı meydanı dolaştı, geri dönerken müşteri getirdi."],
+  ["kihano", "dis", "Kihano Bey bir hanıma yol verdi, bir köpeğe de, bir direğe de."], ["naile", "dis", "Naile Hanım bir şey anlattı. Sokağın öbür ucunda duyuldu bile."],
+  ["celasun", "dis", "Celâsun yürürken okuyor; direk son anda kenara çekildi."], ["sehrazat", "dis", "Şehrazat bankta defterine yazıyor; yan bankta biri okumaya çalışıyor."],
+];

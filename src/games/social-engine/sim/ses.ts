@@ -3,8 +3,9 @@
 // player has heard last is kept, and for as long as there is something else to say it is not said again, whoever says it.
 import { allHere } from "../core/late.ts";
 import { hash, hashStr } from "../core/rng.ts";
+import { dayOf, dowOf, hm, todOf } from "../core/time.ts";
 import type { Npc, World } from "../core/types.ts";
-import { EK, SELAM } from "../world/ses.ts";
+import { EK, HABER, SELAM } from "../world/ses.ts";
 
 /** How many of the last lines are remembered. */
 const KEEP = 40;
@@ -26,7 +27,28 @@ export function soz(w: World, r: number, base: readonly string[], keys: string |
   return t;
 }
 /** For what draws from no luck at all: the minute and the neighbour decide. */
-export const sozAt = (w: World, m: number, n: Npc, base: readonly string[], keys: string | string[]): string => soz(w, hash(w.seed ^ hashStr(n.id), m, 6151), base, keys, n);
+export const sozAt = (w: World, m: number, n: Npc | undefined, base: readonly string[], keys: string | string[]): string => soz(w, hash(w.seed ^ (n ? hashStr(n.id) : 0), m, 6151), base, keys, n);
+
+/** What a day begins with. `sky`: what falls from it. A Sunday, a wet and a white morning have words of their own, every other time. */
+export function sabah(w: World, m: number, sky: "" | "yagmur" | "kar"): string {
+  const own = sky || (dowOf(m) === 6 ? "pazar" : ""),
+    key = own && hash(w.seed, m, 6199) < 0.5 ? `SABAH.${own}` : "SABAH";
+  return sozAt(w, m, undefined, key === "SABAH" || !allHere() ? ["Daramcık'ta yeni bir gün."] : [], key);
+}
+/** What somebody sees who looks: a handful of small things a day, each of them so at that minute, for the street's own news (sim/engine.ts). */
+export function haber(w: World, m: number): string {
+  const tod = todOf(m);
+  if (m % 10 || w.paper || tod < hm(8) || tod > hm(21, 30) || hash(w.seed, m, 6173) > 0.16) return "";
+  // each of them has one day in twelve, so that a street of sixty does not tell the same thing every evening
+  const day = dayOf(m),
+    so = HABER.filter(([id, where, t], i) => {
+      if ((i * 5 + day) % 12) return false;
+      const n = w.npcs.find((q) => q.id === id);
+      if (!n || n.gen || n.act.type === "sleep" || w.feed.some((f) => f.text === t)) return false;
+      return where === "ev" ? !!n.hidden && n.hidden === n.home : where === "is" ? n.act.type === "work" && n.hidden !== "away" : !n.hidden && n.act.type !== "work";
+    });
+  return so.length ? so[Math.floor(hash(w.seed, m, 6197) * so.length)][2] : "";
+}
 
 const said = new Map<string, string[]>();
 /** Over somebody's head as one walks by: the same one says the same thing for a day. Asked for at every picture, so it is worked out once. */

@@ -44,7 +44,8 @@ import { sharkAnswer, taxAnswer } from "./shade.ts";
 import { tableAnswer } from "./nizam.ts";
 import { RIDE } from "../world/garage.ts";
 import { allHere } from "../core/late.ts";
-import { sozAt } from "./ses.ts";
+import { YAZAN } from "../world/ses.ts";
+import { soz, sozAt } from "./ses.ts";
 import { saatAnswer } from "./saat.ts";
 import { yerSoz } from "./edebiyat.ts";
 
@@ -137,7 +138,9 @@ const LATE: Record<string, string[]> = {
   yasli: ["Evladım yoldayım, dizler ağır. Bekle beni", "Geciktim yavrum, geliyorum. Çay demlensin"],
 };
 const HERE: string[] = ["Geldin ya! Vallahi gelmezsin sanmıştım.", "Tam saatinde. Bu devirde söz tutan az.", "Otur otur, çayını söyledim bile."];
-const say1 = (w: World, n: Npc, bank: Record<string, string[]>): string => pick2(w, bank[voice(n)]);
+const say1 = (w: World, n: Npc, bank: Record<string, string[]>, key: string): string => soz(w, rnd2(w), bank[voice(n)], `${key}.${voice(n)}`, n);
+/** Everything somebody of that age may write out of the blue. The first few keep their places: a message in an older save says which one it was. */
+const yazar = (y: string): (typeof HELLO)[string] => [...HELLO[y], ...(allHere() ? YAZAN[y as "genc"] : [])];
 
 // ---- answering ----------------------------------------------------------------------------------------------------------
 /** Answer a message. Returns what came of it, in a line. */
@@ -157,7 +160,7 @@ export function answer(w: World, id: number, optId: string): string {
     close = (words = o.label): void => void (q.mine = words);
   if (q.kind === "selam") {
     close();
-    const got = HELLO[q.ref!.split(":")[0]][Number(q.ref!.split(":")[1])][1][Number(optId)];
+    const got = yazar(q.ref!.split(":")[0])[Number(q.ref!.split(":")[1])][1][Number(optId)];
     like(w, q.from, got[2]);
     if (got[2] > 0) bump(p, "sosyallik", 0.2);
     text(w, q.from, got[1], { read: true });
@@ -192,7 +195,7 @@ export function answer(w: World, id: number, optId: string): string {
       const home = !!q.ref?.includes("ev");
       if (n) promise(w, n, q.n!, home, Number(/\d+/.exec(q.ref ?? "")?.[0] ?? 0));
       like(w, q.from, 1);
-      text(w, q.from, n && voice(n) === "genc" ? "süper, görüşürüz" : home ? "Güzel. Kapıyı açık bırak." : "Güzel. Orada görüşürüz.", { read: true });
+      text(w, q.from, home && !(n && voice(n) === "genc") ? "Güzel. Kapıyı açık bırak." : soz(w, rnd2(w), [n && voice(n) === "genc" ? "süper, görüşürüz" : "Güzel. Orada görüşürüz."], n && voice(n) !== "orta" ? `OLUR.${voice(n)}` : "OLUR", n), { read: true });
       return `Sözleştiniz: ${whenWord(w, q.n!)}, ${home ? "senin evin" : "çay ocağı"}.`;
     }
     if (optId === "karsi" && n) {
@@ -571,7 +574,7 @@ function meetMinute(w: World, m: number): void {
         continue;
       } else if (!t.late && m >= t.m + 6) {
         t.late = true;
-        text(w, t.who, say1(w, n, LATE), { kind: "hos" });
+        text(w, t.who, say1(w, n, LATE, "LATE"), { kind: "hos" });
       }
     }
     // whoever comes to the flat and finds somebody in speaks first
@@ -583,7 +586,7 @@ function meetMinute(w: World, m: number): void {
       remember(w, n, "ekti", -4);
       bump(w.player, "itibar", -0.6);
       w.player.done.missed = (w.player.done.missed ?? 0) + 1;
-      text(w, t.who, say1(w, n, MISSED));
+      text(w, t.who, say1(w, n, MISSED, "MISSED"));
       wordBroken(w, n, true);
     }
   }
@@ -607,7 +610,7 @@ export function meetTalk(w: World, n: Npc): void {
     w.convo.text = welcome(w, n);
     return;
   }
-  w.convo.text = `"${pick2(w, HERE)}" ${n.title} karşısındaki tabureyi ayağıyla itti.`;
+  w.convo.text = `"${soz(w, rnd2(w), HERE, "HERE", n)}" ${n.title} karşısındaki tabureyi ayağıyla itti.`;
 }
 
 // ---- work ----------------------------------------------------------------------------------------------------------------------------------
@@ -779,7 +782,7 @@ function finish(w: World, g: Gig, m: number): string {
   inch(p, "taninirlik", 0.2, 60);
   train(w, g.kind === "kurye" ? "zihin" : "beden", 4);
   if (who(w, g.from)) like(w, g.from, 3);
-  return `${"★".repeat(v)} ${tl(got)}${tip ? ` (${tl(tip)} bahşiş)` : ""}. ${v === 5 ? "Müşteri kapıda gülümsedi." : v === 4 ? "Zamanında." : "Ucu ucuna; müşteri saatine baktı."}`;
+  return `${"★".repeat(v)} ${tl(got)}${tip ? ` (${tl(tip)} bahşiş)` : ""}. ${sozAt(w, minuteOf(w), undefined, [v === 5 ? "Müşteri kapıda gülümsedi." : v === 4 ? "Zamanında." : "Ucu ucuna; müşteri saatine baktı."], v === 5 ? "YILDIZ5" : v === 4 ? "YILDIZ4" : "YILDIZ3")}`;
 }
 /** A shift is over: called when the hours have run out. */
 export function shiftOver(w: World): string {
@@ -905,7 +908,7 @@ function chatter(w: World, m: number): void {
       ph.f.invited = dayOf(m); // two invitations in a day would be one too many
       const day = dayOf(at) > dayOf(m),
         when_ = whenWord(w, at),
-        words = !day && y === "genc" && allHere() && showpiece(p) && rnd2(w) < 0.6 ? pick2(w, RIDE).replace("{a}", atTime(clockText(at))) : day ? pick2(w, INVITE_DAY[y]).replace("{w}", when_).replace("{W}", when_.replace(/^./, (c) => c.toLocaleUpperCase("tr"))) : say1(w, n, INVITE).replace("{t}", clockText(at)).replace("{a}", atTime(clockText(at)));
+        words = !day && y === "genc" && allHere() && showpiece(p) && rnd2(w) < 0.6 ? pick2(w, RIDE).replace("{a}", atTime(clockText(at))) : day ? say1(w, n, INVITE_DAY, "INVITE_DAY").replace("{w}", when_).replace("{W}", when_.replace(/^./, (c) => c.toLocaleUpperCase("tr"))) : say1(w, n, INVITE, "INVITE").replace("{t}", clockText(at)).replace("{a}", atTime(clockText(at)));
       return void text(w, n.id, words, { kind: "davet", n: at, opts: [{ id: "gel", label: "Gelirim" }, { id: "karsi", label: "Başka zaman olsa?" }, { id: "yok", label: day ? "Bu hafta olmaz" : "Bugün olmaz" }], until: at - (day ? 120 : 20) });
     }
   }
@@ -914,8 +917,9 @@ function chatter(w: World, m: number): void {
     ph.f.asked = dayOf(m);
     return void text(w, n.id, y === "genc" ? `kanka çok sıkıştım, ${tl(v)} atabilir misin? haftaya kesin` : y === "yasli" ? `Evladım söylemeye utanıyorum, maaş gecikti. ${tl(v)} versen haftaya elden veririm` : `Söylemesi ayıp, bir ${tl(v)} lazım. Haftaya elim bollaşır, öderim.`, { kind: "borc", n: v, opts: [{ id: "ver", label: `Gönder · ${tl(v)}` }, { id: "yok", label: "Ben de sıkışığım" }], until: m + 480 });
   }
-  const bank = HELLO[y],
-    i = Math.floor(rnd2(w) * bank.length);
+  const bank = yazar(y),
+    said = soz(w, rnd2(w), bank.map((q) => q[0]), [], n),
+    i = bank.findIndex((q) => q[0] === said);
   text(w, n.id, bank[i][0], { kind: "selam", ref: `${y}:${i}`, opts: bank[i][1].map((o, k) => ({ id: String(k), label: o[0] })), until: m + 600 });
 }
 /** Loans falling due, either way. */
