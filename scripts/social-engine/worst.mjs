@@ -344,6 +344,21 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
     await again();
     await page.waitForTimeout(500);
     await look("street");
+    if (name === "dolu") {
+      // the card under the money grows with what a body feels: on the worst day of all it still leaves a street to look at
+      await again();
+      const body = await se(() => {
+        const p = window.__se.world().player,
+          m = window.__se.minute(),
+          was = JSON.stringify(p.body);
+        Object.assign(p.body, { ill: 1, flu: m + 9000, alkol: 90 });
+        for (const k of ["eroin", "kokain", "amfetamin", "alkol", "sigara", "esrar"]) Object.assign(p.body.dep, { [k]: 90 }), Object.assign(p.body.last, { [k]: m - 4000 });
+        for (const k of ["esrar", "amfetamin", "kokain", "eroin"]) p.body.high[k] = 900;
+        return was;
+      });
+      await look("street, on the day a body feels everything at once", "street-beden");
+      await se((was) => (window.__se.world().player.body = JSON.parse(was)), body);
+    }
     for (const tab of TABS) {
       await again();
       await se((t) => window.__se.open("journal", t), tab);
