@@ -4,7 +4,7 @@
 //
 //   node --experimental-strip-types src/games/social-engine/tests/watcher.ts [seeds=200] [days=14] [first=1]
 //
-// Lives of twenty-nine kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
+// Lives of thirty-one kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
 // station, one with a crew and rivals, one in debt to the bank, one in debt to a neighbour, one in the snow, one married,
 // one with a post, one looking for one, one at school, one called to the army, one with a shop, one with flats to let, one
 // whose people ring, come to stay and are about to meet another family, one with children, one of sixty-six, one in some later year
@@ -41,7 +41,7 @@ import { saatOf } from "../sim/saat.ts";
 import { sonCuma } from "../sim/hobi.ts";
 import type { Cause } from "../world/fate.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -254,6 +254,27 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
     p.mutfak = { lv: 2, xp: 90, bil: ["makarna", "menemen", "corba"], n: {}, dolap: [], tabak: null, geri: [{ who: "riza", m: m + 2 * DAY, q: 0.9 }], f: {} };
     p.ev = turn === 2 ? { boz: [{ id: 951, k: "radyo", s: 0, m, by: (d + 1) * DAY + hm(15), x: [] }], f: { yanacak: (d + 2) * DAY + hm(20) } } : { boz: [], f: {} };
   }
+  if (kind === "aksamci") {
+    // somebody with a promise for the next film and a word waiting after the gym; or with a box in the bag that has been there for three weeks, a line on a
+    // neck a mother has not seen yet and a night between ropes behind them; or on the last pages of a book somebody has written in, with a Thursday to come
+    const turn = Math.floor(seed / KINDS.length) % 3,
+      d = dayOf(m);
+    know(["elif", "riza", "nuri"], 45);
+    p.money = 900;
+    let film = d + 1;
+    while (dowOf(film * DAY) !== 4) film++;
+    let per = d + 1;
+    while (dowOf(per * DAY) !== 3) per++;
+    p.gezi = {
+      plan: turn === 1 ? null : { k: "sinema", id: "vapur", m: film * DAY + hm(20, 30), who: turn ? "" : "elif", st: "soz", adim: 0 }, gordu: { mars: 1 }, kitap: [{ id: "sabir", by: d + 4, n: 0 }], okudu: [], bilir: {}, paket: [], verdi: {},
+      f: { kart: 1, [`gun:mars`]: d - 2, ...(turn === 2 ? { persembe: per, kenar: 6 } : {}) },
+    };
+    p.govde = {
+      uye: m + 90 * DAY, prog: "kuvvet", hoca: 0, gun: [d - 2, d - 4], n: 14, kon: 30, agri: 0, sakat: 0, k0: 70, sakal: null, tirnak: null, dovme: turn === 1 ? [{ id: "karga", yer: "boyun", m: m - DAY, iyi: m + 9 * DAY }] : [],
+      f: turn === 1 ? { kutu: m - 20 * DAY, kutuSon: m + 2 * DAY, kutuN: 0, anne: m + 2 * DAY } : { ara: m + 60 },
+    };
+    p.ring = { basamak: 1, galip: 1, maglup: 0, bilek: ["nuri"], nisan: 31, f: { saat: 4 } };
+  }
   if (kind === "unlu") {
     const turn = Math.floor(seed / KINDS.length) % 3;
     p.money = 2600;
@@ -449,7 +470,7 @@ function minutes(): (w: World) => Seen[] {
     if (b.house.items.length + b.house.box.length < a.house.items.length + a.house.box.length) see("hırsız", "ev");
     const at = b.career.at,
       asked = a.career.at;
-    if (at && (!asked || at.k !== asked.k || at.m !== asked.m || (at.step ?? 0) !== (asked.step ?? 0))) see(`soruldu: ${at.k} ${at.what ?? ""}`, at.k === "can" ? "can" : at.k === "sinav" ? "okul" : at.k === "asker" ? "asker" : at.k === "icerde" ? "polis" : at.k === "nizam" ? "baskin" : at.k === "huy" || at.k === "hal" ? "hal" : at.k === "un" || at.k === "mah" ? "davet" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "para" ? (at.id === "kur" ? "borc" : at.id === "gun" || at.id === "gunde" ? "davet" : "ev") : at.k === "takvim" ? "davet" : at.k === "aile" ? "aile" : "is");
+    if (at && (!asked || at.k !== asked.k || at.m !== asked.m || (at.step ?? 0) !== (asked.step ?? 0))) see(`soruldu: ${at.k} ${at.what ?? ""}`, at.k === "can" ? "can" : at.k === "sinav" ? "okul" : at.k === "asker" ? "asker" : at.k === "icerde" ? "polis" : at.k === "nizam" ? "baskin" : at.k === "huy" || at.k === "hal" ? "hal" : at.k === "un" || at.k === "mah" || at.k === "aks" ? "davet" : at.k === "kiraci" || at.k === "kapi" ? "mulk" : at.k === "para" ? (at.id === "kur" ? "borc" : at.id === "gun" || at.id === "gunde" ? "davet" : "ev") : at.k === "takvim" ? "davet" : at.k === "aile" ? "aile" : "is");
     if (b.family?.visit && m >= b.family.visit.from && m - 1 < b.family.visit.from && !["cezaevi", "tutuklu", "nezaret", "asker", "hastane"].includes(b.held ?? "")) see("kapıda misafir", "aile");
     if (a.held === "memleket" && b.held !== "memleket") see("memleketten döndü", "aile");
     if (a.love.plan?.on && !b.love.plan?.on && a.love.stage === 3 && b.love.stage === 3 && !at && b.held !== "dugun") see("sandalye boş kaldı", "aile");

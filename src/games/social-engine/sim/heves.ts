@@ -152,6 +152,10 @@ function olcu(w: World, id: string, ad = ""): number {
     case "uyku": return felt["n:uykunaldin"] ?? 0;
     case "kule": return h.f.kule ?? 0;
     case "motor": return h.f.motor ?? 0;
+    case "gece": return v("gezi");
+    case "odunc": return v("odunc");
+    case "elden": return v("elden");
+    case "bilek": return v("bilek");
     default: return h.f.borcsuz ?? 0;
   }
 }
@@ -188,6 +192,10 @@ function olur(w: World, i: Istek, m: number): { ad?: string; n?: number; b?: num
     case "ozur": return ((q) => (q ? { ad: q, b: 0, n: 5 } : null))(who(-60, 0));
     case "derman": return friends(w, 15).some((n) => n.aim) ? {} : null;
     case "tavla": return p.money >= 10 ? {} : null;
+    case "gece": return p.money + p.fin.bank >= 60 && !p.gezi?.plan ? {} : null;
+    case "odunc": return (p.gezi?.kitap.length ?? 0) < 2 ? {} : null;
+    case "elden": return p.money + p.fin.bank >= 90 && friends(w, 12).length ? {} : null;
+    case "bilek": return p.stats.saglik >= 50 && p.bio.age < 66 && !p.done.bilekTepe ? {} : null;
     default: return {};
   }
 }

@@ -48,7 +48,7 @@ import { remembered } from "./echo.ts";
 import { unAct, unOwn, unView } from "./fame.ts";
 import { mahAct, mahOwn, mahView, quarterCall, quarterDo, quarterStop } from "./quarter.ts";
 import { HAL_LABELS, halAct, halCall, halDo, halOwn, halStop, halView } from "./hal.ts";
-import { AKS_LABELS, aksAct, aksCall, aksDo, aksOwn, aksStop, aksView } from "./aksam.ts";
+import { aksAct, aksCall, aksDo, aksLabel, aksOwn, aksStop, aksView } from "./aksam.ts";
 import { belgePay } from "./meclis.ts";
 import { allHere } from "../core/late.ts";
 
@@ -264,7 +264,7 @@ export function workDo(w: World): string {
   if (stop.label === "Dükkânı aç") return tend(w);
   if (["Toplantıya gir", "Misafirleri karşıla", "Yürü", "Kolları sıva", "Meclise gir"].includes(stop.label)) return quarterDo(w);
   if (HAL_LABELS.includes(stop.label)) return halDo(w);
-  if (AKS_LABELS.includes(stop.label)) return aksDo(w);
+  if (aksLabel(stop.label)) return aksDo(w);
   if (c.seek && m >= c.seek.m - 45 && m <= c.seek.m + 25) {
     if (m < c.seek.m - 20) return `Erken geldin; ${atTime(clockText(c.seek.m))} seni alacaklar.`;
     c.at = { k: "gorusme", id: c.seek.post, m, step: 0, score: m > c.seek.m + 8 ? -1 : 0 };
@@ -1006,6 +1006,9 @@ export function terms(w: World, post: Post, rung = 0): string {
 }
 /** What the player has undertaken to be at between two minutes: work, a lesson, an examination. Nothing: "". */
 export function engaged(w: World, from: number, to = from): string {
+  // a meeting one has said one would come to, an evening at a workbench, a ticket in the pocket
+  const said = allHere() ? [quarterCall(w), halCall(w), aksCall(w)] : [];
+  if (said.some((q) => q && q.m + 100 > from && q.m - 60 < to)) return "o saate sözün var";
   for (let at = from; ; at = Math.min(to, at + 30)) {
     if (atWorkAt(w, at)) return "kendi işin var";
     if (keepsShopAt(w, at)) return "dükkân açık olacak";

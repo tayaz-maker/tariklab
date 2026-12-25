@@ -38,7 +38,15 @@ import { duy } from "../sim/duygu.ts";
 import { ayir, evOf, evSay, kendince, mutfakOf, onar, pisir, pisirWhy } from "../sim/ev.ts";
 import { hevesMinute, hevesOf } from "../sim/heves.ts";
 import { ek, hobiMinute, hobiOf, hobiSay, resimYap, akildan, sokakCal, topla } from "../sim/hobi.ts";
-import { quick } from "../sim/rpg.ts";
+import { quick, tireRate } from "../sim/rpg.ts";
+import { aksDo, sor } from "../sim/aksam.ts";
+import { duckOdds } from "../sim/chase.ts";
+import { govdeMinute, govdeOf, idman, salonPress } from "../sim/govde.ts";
+import { davet, davetSans, gelecek, geziOf, geziOptions, kapi, kutupPress, ver, zevkler } from "../sim/gezi.ts";
+import { bilekGures, geceGunu, poligonAt, ringOf } from "../sim/ring.ts";
+import { dansEt } from "../sim/pist.ts";
+import { ARMAGAN, RAF } from "../world/gezi.ts";
+import { moveChance, startFight } from "../sim/fight.ts";
 import { soyle, yakin } from "../sim/sokak.ts";
 import { PAKET } from "../world/kart.ts";
 import { niyetAct, niyetler } from "../sim/sabah.ts";
@@ -1002,4 +1010,123 @@ test("what one wants: a better day when it comes about, something of oneself for
   assert.ok(p.rpg.attr.irade > will && h.bitti.includes("sakin"));
   // whoever cooks by the routine gets better at it
   assert.ok(kendince(w).length > 5 && mutfakOf(w).xp > 0);
+});
+
+test("a body: a fist, a run, a doorway, an interview, a file at the station and a mother", () => {
+  const w = calm(),
+    p = w.player,
+    tod = (h: number): void => void (w.tick = ((dayOf(minuteOf(w)) + 1) * 1440 + h * 60 - 300) * TPM);
+  tod(18);
+  startFight(w, { name: "Biri", skill: 4 }, "darp", false);
+  const weak = moveChance(w, "vur")!;
+  w.fight = null;
+  govdeOf(w).uye = 1e12;
+  const before = { guc: p.stats.guc, tire: tireRate(p, false), beden: p.rpg.axp.beden, moral: p.duygu?.l.length ?? 0, dirt: p.closet.kir };
+  for (let i = 0; i < 30; i++) {
+    tod(18);
+    Object.assign(p, { energy: 95, hunger: 10, held: null, sleepUntil: 0 });
+    govdeOf(w).prog = i % 2 ? "kosu" : "kuvvet";
+    govdeOf(w).gun = [];
+    govdeOf(w).sakat = 0;
+    idman(w, null);
+  }
+  assert.ok(p.stats.guc > before.guc + 10 && tireRate(p, false) < before.tire && p.closet.kir > before.dirt && (p.duygu?.l.length ?? 0) >= before.moral);
+  startFight(w, { name: "Biri", skill: 4 }, "darp", false);
+  assert.ok(moveChance(w, "vur")! > weak, "a blow lands more often");
+  w.fight = null;
+  // whoever has the wind for it is lost sight of sooner
+  const chased = duckOdds(w);
+  govdeOf(w).kon = 0;
+  assert.ok(duckOdds(w) < chased);
+  // a line on a neck is remembered by whoever saw it, and read across a desk
+  Object.assign(p, { held: null, sleepUntil: 0, money: 900 });
+  salonPress(w, "yaz:capa:boyun");
+  assert.ok((p.look.ek ?? 0) > 0 && p.held === "dovme");
+  p.law.charges.push({ k: "darp", m: minuteOf(w), proof: 0.4, iz: { dov: 1 } } as never);
+  assert.ok(taniRate(w) > 0.3);
+  if (p.family) {
+    for (const k of p.family.kin) if (k.id === "anne") k.alive = true;
+    Object.assign(p, { held: null, sleepUntil: 0 });
+    p.career.at = null;
+    w.tick += 3 * 1440 * TPM;
+    tod(19);
+    for (let i = 0; i < 3; i++, w.tick += 5 * TPM) govdeMinute(w, minuteOf(w), () => undefined); // a word from the gym may come first
+    assert.equal(p.phone.msgs.at(-1)?.from, "anne", JSON.stringify([p.phone.msgs.at(-1), govdeOf(w).f]));
+  }
+});
+test("an evening: two people, a diary, a purse, a mood, somebody's heart and what is said of it next week", () => {
+  const w = calm(),
+    p = w.player,
+    n = by(w, "elif");
+  Object.assign(p.love, { who: "elif", stage: 2, huzur: 50 });
+  n.rel.player = 60;
+  p.career.next = p.phone.plan = 1e12;
+  const o = gelecek(w).find((q) => q.k === "sinema")!;
+  assert.ok(davetSans(w, n, o) > 0.8);
+  for (let i = 0; i < 9 && !geziOf(w).plan; i++) {
+    delete geziOf(w).f["d:elif"];
+    davet(w, n, o);
+  }
+  assert.ok(agenda(w).some((q) => q.m === o.m));
+  w.tick = (o.m - 300) * TPM;
+  const d = kapi(o);
+  Object.assign(p, { x: d.x, y: d.y, money: 200 });
+  Object.assign(n, { hidden: null, x: d.x + 1, y: d.y });
+  const cash = purse(w),
+    rel = n.rel.player;
+  aksDo(w);
+  assert.ok(purse(w) < cash);
+  geziOf(w).plan!.adim = 2;
+  sor(w, "gez:cikis", "gezi", true);
+  momentAct(w, "0");
+  assert.ok(n.rel.player! > rel && p.love.huzur > 50 && !n.hidden);
+  assert.ok(p.duygu?.l.length, "and something is felt of it");
+  const other = by(w, "riza");
+  other.rel.player = 10;
+  assert.ok(geziOptions(w, other).some((q) => q.id.startsWith("gez:film:")), "it is talked of");
+});
+test("a library and a gift: a skill, a stove, a good name; a heart, a birthday and what one knows of somebody", () => {
+  const w = calm(),
+    p = w.player;
+  const read = (id: string): void => {
+    geziOf(w).kitap = [{ id, by: 1e6, n: RAF.find((k) => k[0] === id)![3] - 1 }];
+    Object.assign(p, { held: null, sleepUntil: 0, energy: 90 });
+    w.tick += 1440 * TPM;
+    kutupPress(w, `oku:${id}`);
+  };
+  const sicil = p.fin.sicil,
+    nufuz = p.stats.nufuz;
+  read("borc");
+  read("mahalle");
+  assert.ok((p.fin.sicil > sicil || sicil >= 100) && p.stats.nufuz > nufuz);
+  const n = by(w, "riza"),
+    right = ARMAGAN.find((q) => q[4].some((t) => zevkler(n).iyi.includes(t)))!;
+  n.rel.player = 10;
+  geziOf(w).paket = [{ id: right[0], m: 0 }];
+  const moral = p.stats.moral;
+  ver(w, n, right[0]);
+  assert.ok(n.rel.player! >= 20 && p.stats.moral > moral && geziOf(w).bilir.riza.length > 0);
+});
+test("hands against hands, a sheet of paper and a floor: a name in the street, somebody's pocket, a licence, a crowd that looks", () => {
+  const w = calm(),
+    p = w.player,
+    racon = p.law.racon;
+  Object.assign(p, { money: 400, energy: 95 });
+  const nuri = by(w, "nuri");
+  nuri.money = 100;
+  const rel = nuri.rel.player ?? 0;
+  bilekGures(w, 0.95);
+  assert.ok(p.law.racon > racon && nuri.money < 100 && nuri.rel.player! > rel);
+  poligonAt(w, 0.9);
+  assert.ok(p.held === "poligon" && ringOf(w).nisan === 54);
+  Object.assign(p, { held: null, sleepUntil: 0, energy: 95 });
+  p.un = undefined as never;
+  const fame = p.stats.taninirlik;
+  dansEt(w, 0.95);
+  assert.ok(p.stats.taninirlik > fame && p.energy < 90);
+  let night = dayOf(minuteOf(w));
+  while (!geceGunu(night)) night++;
+  w.tick = ((night - 2) * 1440 + 12 * 60 - 300) * TPM;
+  ringOf(w).galip = 1;
+  assert.ok(agenda(w).some((q) => dayOf(q.m) === night && q.id === "aks:ring"));
 });

@@ -8,7 +8,7 @@ import { hash, rint2, rnd2 } from "../core/rng.ts";
 import { tl } from "../core/money.ts";
 import type { Tale } from "../world/nizam.ts";
 import { BILEKCI, BILEK_YER, GECE, KOSE, POLIGON, RAKIPLER, type Rakip } from "../world/ring.ts";
-import type { Action, Group, View as Sheet } from "./finance.ts";
+import type { Group } from "./finance.ts";
 import { duy } from "./duygu.ts";
 import { fromPurse } from "./estate.ts";
 import { startFight } from "./fight.ts";
@@ -19,7 +19,6 @@ import { hush, pocket, quietMoney } from "./shade.ts";
 import { bump, unwind } from "./stats.ts";
 import { clamp, leave, up, who } from "./told.ts";
 import { hold } from "./vice.ts";
-import { visible } from "./npc.ts";
 
 type At = NonNullable<Career["at"]>;
 type Ask = (id: string, what: string, own?: boolean) => void;
@@ -46,8 +45,8 @@ export function rakip(w: World): Rakip {
     q = RAKIPLER[k];
   return r.basamak < RAKIPLER.length ? q : { ...q, guc: q.guc + 2, can: q.can + 14 };
 }
-export const SEYIR = 15,
-  BAHIS = 20;
+export const SEYIR = 15;
+export const BAHIS = 20;
 export function dovusWhy(w: World): string {
   const p = w.player,
     r = ringOf(w),
@@ -334,9 +333,3 @@ export const ringDates = (w: World): { id: string; m: number; title: string; not
     m = minuteOf(w);
   return r && r.galip + r.maglup && !((r.f.yasak ?? 0) > m) ? [{ id: "ring", m: sonrakiGece(m), title: GECE.ad, note: "salonun alt katı" }] : [];
 };
-export function salonAlt(w: World): Sheet["groups"] {
-  return [geceGrup(w)];
-}
-/** Whoever of the eight is standing about, for the picture of the table. */
-export const seyirci = (w: World): Npc[] => w.npcs.filter((n) => visible(n) && Math.hypot(n.x - w.player.x, n.y - w.player.y) < 9).slice(0, 5);
-export type RingAction = Action;

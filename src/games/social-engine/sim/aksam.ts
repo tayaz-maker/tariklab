@@ -2,14 +2,14 @@
 // (ring.ts), a cellar with lights (pist.ts). All of them ask on the page of an evening (`career.at.k === "aks"`), and that page is laid out here; their
 // counters are `salon`, `dovme`, `program`, `kutup`, `kitap` and `armagan`. It comes after the first screen (core/late.ts).
 import type { Career, Look, World } from "../core/types.ts";
-import { minuteOf } from "../core/time.ts";
+import { dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Face, View } from "./career.ts";
 import type { View as Sheet } from "./finance.ts";
 import { waysOf } from "./fame.ts";
 import { armaganPress, armaganSheet, geziAct, geziCall, geziDates, geziGir, geziMinute, geziNow, geziView, kitapSheet, kutupPress, kutupSheet, programPress, programSheet, GEZI_LABELS, type Kapi } from "./gezi.ts";
 import { dovmeSheet, govdeMinute, salonAct, salonPress, salonSheet, salonTale } from "./govde.ts";
-import { pistAct, pistTale } from "./pist.ts";
+import { ertesi, pistAct, pistTale } from "./pist.ts";
 import { DIKISCI, METIN, RAKIPLER, TANIMSIZ } from "../world/ring.ts";
 import { bilekSira, el_, geceGrup, kol, ringAct, ringDates, ringPress, ringTale } from "./ring.ts";
 
@@ -50,14 +50,21 @@ export function aksAct(w: World, id: string, ok: boolean): string {
 }
 export function aksMinute(w: World, m: number): void {
   if (m % 5) return;
-  const ask = (id: string, what: string, own = false): void => sor(w, id, what, own);
+  const ask = (id: string, what: string, own = false): void => sor(w, id, what, own),
+    p = w.player,
+    day = dayOf(m);
+  // the morning after, once: a stamp on the back of a hand
+  if (p.done.sokDans === day - 1 && p.done.sokErtesi !== day && todOf(m) >= hm(7, 30) && !p.sleepUntil && !p.held && !p.career.at && !w.convo) {
+    p.done.sokErtesi = day;
+    w.toast = { text: ertesi(w), tick: w.tick };
+  }
   govdeMinute(w, m, ask);
   if (!w.player.career.at) geziMinute(w, m, ask);
 }
 export const aksDates = (w: World): { id: string; m: number; title: string; note: string }[] => [...geziDates(w), ...ringDates(w)];
 
 // ---- doors with an hour (sim/career.ts) -------------------------------------------------------------------------------------------------------------------------
-export const AKS_LABELS = GEZI_LABELS;
+export const aksLabel = (l: string): boolean => GEZI_LABELS.includes(l);
 export const aksStop = (w: World): Kapi | null => geziNow(w);
 export const aksCall = (w: World): Kapi | null => geziCall(w);
 export const aksDo = (w: World): string => geziGir(w, (id, what, own) => sor(w, id, what, own));

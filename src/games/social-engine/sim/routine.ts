@@ -31,6 +31,7 @@ import { clean, handWash } from "./wear.ts";
 import { isRaining, moving, visible } from "./npc.ts";
 import { isWinter, sunset } from "../core/season.ts";
 import { calisWhy as idmanWhy, salonAcik } from "./govde.ts";
+import { geriGidecek, kendiGecesi, kutupAcik, okunacak, raftaki } from "./gezi.ts";
 import { EVDE, calisWhy, resimWhy } from "./hobi.ts";
 import { istekYol } from "./heves.ts";
 import { hasTrait } from "./rpg.ts";
@@ -346,6 +347,7 @@ function seeTo(w: World, r: Routine, m: number): Chore | null {
     giveUp(r, "hekim", m + 90);
   }
   if (p.closet.kir >= 40 && p.energy > 35 && !working(r, m) && again(r, "yika", m)) return chore("yika", m, 80);
+  if (geriGidecek(w) && kutupAcik(m) && !working(r, m) && again(r, "kutup", m)) return chore("kutup", m, 100);
   if (r.food === "ev" && (p.inv.erzak ?? 0) <= 1 && (p.inv.erzak ?? 0) + GROCERY_MEALS <= GROCERY_MAX && p.money >= 45 && tod >= hm(8) && tod < hm(22) && !working(r, m) && again(r, "erzak", m) && grocer(w)) return chore("erzak", m, 60);
   return null;
 }
@@ -474,6 +476,13 @@ function leisure(w: World, r: Routine, m: number): Chore {
       else if (q.id === "saha") c = pitchOpen(w, m) && idle > 100 && p.energy >= PITCH.minEnergy && p.money >= PITCH.price + 10 ? chore("mac", m, 90) : null;
       else if (q.id === "idman") c = tod >= DRILL.from && tod < DRILL.to - 40 && idle > 100 && p.energy >= DRILL.minEnergy && !(isWinter(m) && isRaining(w, m)) ? chore("idman", m, 90) : null;
       else if (q.id === "sayfa" || q.id === "hobi" || q.id === "dans") c = thing();
+      else if (q.id === "odunc") c = kutupAcik(m) && idle > 60 && again(r, "kutup", m) ? chore("kutup", m, 100, { n: 1 }) : null;
+      else if (q.id === "gece" && again(r, "gece", m)) {
+        // a ticket for one, over the telephone: the evening itself comes round in the diary
+        const i = kendiGecesi(w);
+        if (i) w.toast = { text: door(w, "", "serviceAct", "program", `bilet:${i}`, 0), tick: w.tick };
+        giveUp(r, "gece", m + DAY);
+      }
       if (c) return c;
     }
     return null;
@@ -492,7 +501,9 @@ function leisure(w: World, r: Routine, m: number): Chore {
     w.toast = { text: door(w, "", "handIn", o.id), tick: w.tick };
   } else if (o && hasTool(p, craftOf(o.craft)) && (tod >= hm(17) || !working(r, m)) && idle >= 75 && p.energy >= 28 && p.hunger < 80 && again(r, "evis", m)) return chore("evis", m, 90, { n: o.id });
   if (a && !a.frozen && a.read !== day && !schoolOf(a.id).trade && a.steps < schoolOf(a.id).per * 1.08 && m >= a.since && (tod >= hm(17) || !working(r, m)) && idle >= 115 && p.energy >= 25 && again(r, "kitap", m)) return chore("kitap", m, 150);
-  for (const f of [child, ...order[r.free]]) {
+  // a book that has to go back is read before it does
+  const pages = (): Chore | null => (okunacak(w) && idle >= 75 && p.energy >= 18 && turn < 70 && again(r, "oku", m) ? chore("oku", m, 110) : null);
+  for (const f of [child, pages, ...order[r.free]]) {
     const c = f();
     if (c) return c;
   }
@@ -770,6 +781,40 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
       if (p.held) r.f.spor = dayOf(m);
     }
     giveUp(r, "spor", m + 60);
+    return true;
+  },
+  /** Up over the headman's office: what is due goes back, and if a book was wanted one comes along. */
+  kutup: (w, c, r, m) => {
+    const p = w.player,
+      s = service(p, "kutup")!;
+    if (p.held) return true;
+    const at = go(w, c, s.x, s.y);
+    if (at === 0) return false;
+    if (at === 1) {
+      for (let i = 0; i < 2 && geriGidecek(w); i++) door(w, "ceza", "serviceAct", "kutup", `geri:${geriGidecek(w)}`, 0);
+      if (!p.gezi?.f.kart) door(w, "", "serviceAct", "kutup", "kart", 0);
+      if ((c.n || hasTrait(p, "okumus")) && (p.gezi?.kitap.length ?? 0) < 1) door(w, "", "serviceAct", "kutup", `al:${raftaki(w)[0][0]}`, 0);
+    }
+    giveUp(r, "kutup", m + 240);
+    return true;
+  },
+  /** Home, and fifty minutes with whatever was brought from there. */
+  oku: (w, c, r, m) => {
+    const p = w.player,
+      home = homeOfTier(p.home.tier),
+      s = SPOTS[homeSpots(home).seat],
+      d = buildingById(home).door!.in;
+    if (p.held) return true;
+    if (c.st === 0) {
+      const at = beside(w, s.x, s.y);
+      [c.x, c.y] = at ?? [d[0] + 0.5, d[1] + 0.5];
+      c.st = 1;
+    }
+    if (go(w, c, c.x!, c.y!) === 0) return false;
+    p.mx = p.my = 0;
+    const id = okunacak(w);
+    if (id) door(w, "", "serviceAct", "kitap", `oku:${id}`, 0);
+    giveUp(r, "oku", m + (p.held ? 300 : 600));
     return true;
   },
   /** Forty minutes at a run, along the water and back. */

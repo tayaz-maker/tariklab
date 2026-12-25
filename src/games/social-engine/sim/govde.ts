@@ -152,8 +152,6 @@ export function idman(w: World, el: number | null): string {
   const step = RUTBE.find(([n]) => n === g.n);
   return `${one(w, d.is, 9717)}${el === null ? "" : el >= 0.82 ? ` ${d.iyi}` : el < 0.4 ? ` ${d.az}` : ""}${step ? ` Salonda artık "${step[1]}" sayılıyorsun.` : ""}`;
 }
-/** How much less running asks of whoever has the wind for it. Read by sim/player.ts. */
-export const nefesPay = (p: Player): number => 1 - (p.govde?.kon ?? 0) * 0.0032;
 
 const uygun = (w: World, s: (typeof ARADA)[number]): boolean => {
   const g = govdeOf(w);
@@ -186,7 +184,7 @@ export function salonAct(w: World, at: At, way: number, ok: boolean): string {
     else if (word === "kov") {
       g.uye = 0;
       g.f.kov = m + 60 * DAY;
-      g.f.kutuSon = 1e12;
+      g.f.kutuSon = m + 18 * DAY; // nobody asks any more; the body will
     }
   }, (l, v) => {
     if (l === "g") bump(p, "guc", v);
@@ -310,7 +308,8 @@ export function yuzYap(w: World, verb: string, i: number): string {
     p.closet.rev++;
     p.closet.seen = {};
     p.done.sakal = (p.done.sakal ?? 0) + 1;
-    bump(p, "moral", 1.5);
+    if (g.f.sakalDay !== day) bump(p, "moral", 1.5); // the first look in the mirror
+    g.f.sakalDay = day;
     bicim(w);
     dress(p);
     return SAKAL[i].soz;

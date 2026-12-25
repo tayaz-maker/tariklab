@@ -421,7 +421,7 @@ export function playerMinute(w: World, m: number): void {
   if (p.energy <= 12) bump(p, "moral", -0.006 * grit);
   if (p.rent.owed) bump(p, "moral", -0.002 * grit);
   if (p.seat && !fishing && p.hunger < 60) bump(p, "moral", 0.004);
-  if (fishing && p.fish < BUCKET && rnd(w) < (isRaining(w, m) ? 0.11 : 0.075)) {
+  if (fishing && p.fish < BUCKET && rnd(w) < (isRaining(w, m) ? 0.11 : 0.075) * (p.done.balikKitap ? 1.15 : 1)) {
     p.fish++;
     p.done.tuttu = (p.done.tuttu ?? 0) + 1;
     train(w, "irade", 0.8); // patience at the rail

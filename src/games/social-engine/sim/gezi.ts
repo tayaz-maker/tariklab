@@ -2,7 +2,7 @@
 // pavement afterwards; a table for two; a library card, books read in sittings and somebody else's pencil in the margins; a thing chosen for one
 // person and put into their hand. What is on follows from the date and the seed, so that a poster read on Monday is true on Saturday. Whoever is asked
 // comes on their own feet and waits at the door, and is hurt if nobody comes. Its words are in world/gezi.ts. It comes after the first screen.
-import type { Career, ConvoOpt, Gezi, Npc, Player, World } from "../core/types.ts";
+import type { Career, ConvoOpt, Gezi, Npc, World } from "../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { priced, tl } from "../core/money.ts";
@@ -45,6 +45,8 @@ const week = (day: number): number => Math.floor((day + 1) / 7); // it changes o
 const pick = <T>(w: World, l: readonly T[], n: number, step: number, salt: number): T => l[(((n * step + Math.floor(hash(w.seed, salt) * l.length)) % l.length) + l.length) % l.length];
 export const FIYAT: Record<Tur_, number> = { sinema: 14, tiyatro: 22, gulme: 18, konser: 0, sofra: 0, dans: 20 };
 export const SAAT: Record<Tur_, number> = { sinema: hm(20, 30), tiyatro: hm(20), gulme: hm(21), konser: hm(19, 30), sofra: hm(19, 30), dans: hm(22, 30) };
+/** Nobody sits down there with less: there is always one thing on the menu for it. */
+export const MASA = 80;
 const SURE: Record<Tur_, number> = { sinema: 115, tiyatro: 125, gulme: 80, konser: 100, sofra: 70, dans: 0 };
 export function program(w: World, day: number): Olay[] {
   const m = day * DAY,
@@ -187,6 +189,13 @@ export function geziGir(w: World, ask: Ask): string {
   if (!q || !geziNow(w)) return "";
   const n = q.who ? who(w, q.who) : undefined,
     two = !!n && burada(w);
+  if (q.k === "sofra" && p.money < MASA * 1.5) {
+    // what is paid at a table is paid out of a pocket: past the machine on the way there
+    const take = Math.max(0, Math.min(p.fin.bank, MASA * 1.5 - p.money));
+    p.fin.bank = Math.round((p.fin.bank - take) * 100) / 100;
+    p.money = Math.round((p.money + take) * 100) / 100;
+  }
+  if (q.k === "sofra" && p.money < MASA) return `Garson menüyü uzattı, sonra yüzüne baktı, geri aldı. Bu masa en az ${tl(MASA)} ister.`;
   if (!fromPurse(w, geziFiyat(q, two), "eğlence")) return `Bilet ${tl(geziFiyat(q, two))}. Gişedeki "yarın da var," dedi; yarın yoktu.`;
   if (n && !two) {
     n.rel.player = clamp((n.rel.player ?? 0) - 3, -100, 100);
@@ -491,6 +500,15 @@ function accusative(t: string): string {
 // ---- the library ------------------------------------------------------------------------------------------------------------------------------------------------
 export const kutupAcik = (m: number): boolean => dowOf(m) !== 0 && todOf(m) >= hm(9) && todOf(m) < hm(19);
 const kitap = (id: string): (typeof RAF)[number] | undefined => RAF.find((k) => k[0] === id);
+/** For days that go by themselves (sim/routine.ts): what there is to go on reading, whether something should be on its way back, and what is on the table. */
+export const okunacak = (w: World): string => (okuWhy(w) ? "" : (w.player.gezi?.kitap.find((q) => q.n < (kitap(q.id)?.[3] ?? 0))?.id ?? ""));
+export const geriGidecek = (w: World): string => w.player.gezi?.kitap.find((q) => q.n >= (kitap(q.id)?.[3] ?? 0) || q.by <= dayOf(minuteOf(w)) + 1)?.id ?? "";
+/** The next evening on the poster this purse can bear without noticing: its number there, or none. */
+export function kendiGecesi(w: World): number {
+  const p = w.player,
+    all = p.money + p.fin.bank;
+  return p.gezi?.plan ? 0 : 1 + gelecek(w, 9).slice(0, 8).findIndex((o) => !p.gezi?.gordu[o.id] && FIYAT[o.k] * 4 <= all && !clash(w, o.m));
+}
 /** What stands on the table this week: six of them, those one has not read first. */
 export function raftaki(w: World): (typeof RAF)[number][] {
   const g = w.player.gezi,
@@ -572,6 +590,7 @@ export function kutupPress(w: World, id: string): string {
     const k = kitap(a);
     if (!k || g.kitap.length >= 2 || !g.f.kart || g.kitap.some((q) => q.id === a)) return "";
     g.kitap.push({ id: a, by: day + 15, n: 0 });
+    p.done.odunc = (p.done.odunc ?? 0) + 1;
     return `${k[1]}. ${one(w, KUTUPHANE.aldin, 9805)}`;
   }
   if (verb === "geri") {
@@ -804,4 +823,3 @@ export const esi = (w: World): Npc | undefined => {
   const q = w.player.gezi?.plan;
   return q?.k === "dans" && q.st === "icinde" ? who(w, q.who) : undefined;
 };
-export const gorenVar = (p: Player): number => Object.keys(p.gezi?.gordu ?? {}).length;

@@ -76,8 +76,8 @@ export async function aksamChecks(browser, base, out) {
         p.govde = structuredClone(body);
         Object.assign(p, structuredClone(more));
       }, [m, at, more, empty, body]);
-      const had = await se(() => window.__se.minute());
-      await page.waitForFunction((m) => window.__se.minute() > m, had, { timeout: 20000 });
+      // the minute that was set, not one more than whatever is read after it: something may come up in it and hold the clock
+      await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 20000 });
     },
     noon = (d) => d * DAY + 12 * 60,
     /** What has come up, put there by hand and looked at. */

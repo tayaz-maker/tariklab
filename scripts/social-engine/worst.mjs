@@ -11,7 +11,7 @@ import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
-export const COUNTERS = "canta sir huy kedi kopek kulup parti secim emek bina hal mutfak tamirat hobi hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil zula".split(" ");
+export const COUNTERS = "canta sir huy kedi kopek kulup parti secim emek bina hal mutfak tamirat hobi hayat salon dovme program kutup kitap armagan suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil zula".split(" ");
 export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk", "balkon", "kibrit"];
 export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log", "gazete", "raf"];
 
@@ -135,6 +135,18 @@ export const LIVES = {
       resim: Array.from({ length: 8 }, (_, i) => ({ d: Array.from({ length: 384 }, (_, k) => ((k * (i + 3)) % 24).toString(36)).join(""), ad: "Kıraathanenin önünde 23.59, ikinci deneme", q: 0.99, m, ...(i < 3 ? { as: true } : {}) })), sarki: ["Değirmen Yokuşu'nda bir akşamüstü", "Kangele Motoru kaçtı", "Yıldız Kıraathanesi türküsü"],
       kurs: { id: "tornavida", n: 5, next: m + 9000, kac: 2 }, f: { mik: m + 9000, sec: 0, cicek: 9, belge: 5, saat: 1234 },
     };
+    // eight lines on one skin with the longest names, a torn shoulder and lessons left; a promise for the longest title there is with whoever has the
+    // longest name, everything seen, two books long overdue, three parcels under an arm, and whatever everybody is glad of; the top of three ladders
+    p.govde = {
+      uye: m + 1234 * 1440, prog: "kosu", hoca: 4, gun: [1, 2, 3, 4, 5].map((k) => Math.floor(m / 1440) - k), n: 1234, kon: 100, agri: m + 900, sakat: m + 9 * 1440, k0: 60, sakal: [5, Math.floor(m / 1440)], tirnak: [5, Math.floor(m / 1440) + 9],
+      dovme: [["soz", "sirt"], ["isim", "kol"], ["pusula", "kol"], ["bardak", "boyun"], ["isim", "bilek"]].map(([id, yer], i) => ({ id, yer, m: m - 90 * 1440, iyi: i % 2 ? m + 9 * 1440 : m - 1440, sil: i % 3, ...(id === "isim" ? { ad: "Muzaffer" } : {}), ...(id === "soz" ? { hata: 1 } : {}) })), f: { dSec: 0 },
+    };
+    p.gezi = {
+      plan: { k: "tiyatro", id: "golge", m: m + 2 * 1440, who: "muzeyyen", st: "soz", adim: 0 }, gordu: Object.fromEntries(["kayinco", "mars", "tencere", "terlik", "koridor", "gicirti", "mektup"].map((k) => [k, 1])), kitap: [{ id: "mahalle", by: 1, n: 2 }, { id: "hukuk", by: 1, n: 1 }], okudu: ["sabir", "borc"],
+      bilir: Object.fromEntries(["muzeyyen", "nurettin", "gulsum", "hikmet"].map((k) => [k, ["mutfak", "giyim", "oyun"]])), paket: ["baharat", "lamba", "battaniye"].map((id) => ({ id, m })), verdi: {}, f: { kart: 1, "gun:mars": Math.floor(m / 1440) - 3 },
+    };
+    p.ring = { basamak: 6, galip: 123, maglup: 45, bilek: ["nuri", "tuncay", "kamil", "tolga", "hasan", "kadir", "bayram"], nisan: 60, f: { saat: 1234 } };
+    Object.assign(p.done, { dans: 1234, dansEn: 100 });
     // a city that looks, twelve things on the line, everybody's secret, somebody at the other end of a match, and a paper that has got it wrong
     p.un = {
       bakan: 1234567.8, top: 9876543.2, son: {}, olay: {}, once: {}, iste: {}, ind: { hatice: m + 9000, elden: m + 9000 }, yan: [], had: {}, next: 1e12, f: { id: 99, asDay: Math.floor(m / 1440), asN: 1, sonm: m, yanM: 0 },
@@ -305,6 +317,9 @@ export const LIVES = {
     p.heves = { amac: null, bitti: [], l: [{ id: "cay", son: Math.floor(m / 1440), b: 0, n: 1 }], kork: { ates: { g: 8, n: 0, d: -1, m } }, n: 1, huy: [], hak: 0, next: 1e12, f: { sor: 99999 } };
     p.mutfak = { lv: 0, xp: 1, bil: ["makarna"], n: {}, dolap: [{ id: "makarna", q: 0.01, n: 1, m: m + 1 }], tabak: null, geri: [], f: {} };
     p.ev = { boz: [], f: {} };
+    p.govde = { uye: m + 1, prog: "esnek", hoca: 1, gun: [Math.floor(m / 1440) - 1], n: 1, kon: 1, agri: 0, sakat: m + 1, k0: 60, sakal: [1, Math.floor(m / 1440)], tirnak: null, dovme: [{ id: "cizgi", yer: "bilek", m, iyi: m + 1 }], f: {} };
+    p.gezi = { plan: { k: "sinema", id: "sogan", m: m + 61, who: "", st: "soz", adim: 0 }, gordu: { sogan: -1 }, kitap: [{ id: "sabir", by: Math.floor(m / 1440), n: 0 }], okudu: [], bilir: { nuri: ["ev"] }, paket: [{ id: "atki", m }], verdi: {}, f: { kart: 1 } };
+    p.ring = { basamak: 1, galip: 1, maglup: 1, bilek: [], nisan: 1, f: {} };
     p.hobi = { k: { muzik: { lv: 0, xp: 1, m, n: 0 } }, saksi: [null, null, null, null], resim: [{ d: "0".repeat(384), ad: "Çay", q: 0.01, m }], sarki: ["O"], kurs: null, f: { cicek: 1 } };
     p.un = {
       bakan: 1, top: 1, as: [{ id: 1, k: "cay", ton: 0, m: m - 1440, q: 0, n: 1, y: [["cemal", 6, 0]] }], son: {}, olay: {}, once: {}, sir: [{ id: "nuri", m, st: 1 }], iste: {}, ric: {}, ind: {}, yan: [], had: {}, next: 1e12, f: { id: 1, sonm: m },
