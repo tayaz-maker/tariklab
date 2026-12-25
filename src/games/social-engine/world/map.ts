@@ -517,6 +517,7 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "amhane", label: "Amhane'ye git", x: 49.5, y: 3.5 },
   // under the ironmonger's, on the glass of the pavilion, over the headman's office
   { id: "salon", label: "Spor salonuna in", x: 71.4, y: 9.6 },
+  { id: "nalbur", label: "Nalbura gir", x: 69.5, y: 9.6 },
   { id: "program", label: "Köşk'ün afişine bak", x: 41, y: 24.7 },
   { id: "kutup", label: "Kütüphaneye çık", x: 99.5, y: 9.6 },
   // under the house with the draper's, at the edge of the market place, at the end of the second pier; and two that are there for a while only

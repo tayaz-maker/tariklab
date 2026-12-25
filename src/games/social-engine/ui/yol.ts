@@ -25,16 +25,16 @@ const lookOf = (w: World, id: string): Look => {
   return n ? faceLook(n.id, n.look) : matchLookOf(id);
 };
 /** The sky, and its last colour on down behind whatever stands in front of it. */
-const gok = (g: Pix, a: string, b: string, y: number): void => {
+export const gok = (g: Pix, a: string, b: string, y: number): void => {
   for (let k = 0; k < y; k++) g.r(0, k, W, 1, blend(hex(a), hex(b), Math.floor(k / 3) / (y / 3)));
   g.r(0, y, W, H - y, hex(b));
 };
-const bulut = (g: Pix, x: number, y: number, n: number, ink = "#ffffff"): void => {
+export const bulut = (g: Pix, x: number, y: number, n: number, ink = "#ffffff"): void => {
   const c = hex(ink);
   for (let k = 0; k < n; k++) g.e(x + k * 5, y - (k % 2) * 2, 5, 2.6, c);
   g.r(x - 4, y + 1, n * 5 + 4, 2, dk(c, 0.4));
 };
-const deniz = (g: Pix, y: number, y1: number, ink: string, i: number, foam = "#ffffff"): void => {
+export const deniz = (g: Pix, y: number, y1: number, ink: string, i: number, foam = "#ffffff"): void => {
   const c = hex(ink);
   for (let k = y; k < y1; k++) g.r(0, k, W, 1, lt(c, Math.max(0, 1.4 - (k - y) * 0.12)));
   for (let k = 0; k < 24; k++) g.r((Math.floor(hash(k, 3) * W) + i * 3) % W, y + 2 + Math.floor(hash(k, 5) * Math.max(1, y1 - y - 3)), 3 + (k % 4), 1, blend(c, hex(foam), 0.45));
@@ -63,7 +63,7 @@ const semsiye = (g: Pix, x: number, y: number, ink: string): void => {
   g.r(x, y, 1, 15, hex("#f4ecff")).r(x - 7, y - 1, 15, 2, c).r(x - 5, y - 3, 11, 2, lt(c, 0.8)).r(x - 2, y - 4, 5, 1, lt(c, 1.6)).p(x - 3, y, hex("#ffffff")).p(x + 3, y, hex("#ffffff"));
 };
 /** A house with a roof of tiles and as many windows as it has room for. */
-const evi = (g: Pix, x: number, y: number, w: number, h: number, wall: string, roof: string, pane = "#4a6a9a", timber = ""): void => {
+export const evi = (g: Pix, x: number, y: number, w: number, h: number, wall: string, roof: string, pane = "#4a6a9a", timber = ""): void => {
   const c = hex(wall),
     r = hex(roof);
   g.r(x, y - h, w, h, c).r(x, y - h, 1, h, lt(c, 1)).r(x + w - 1, y - h, 1, h, dk(c, 1));
@@ -531,7 +531,7 @@ export function uzakta(w: World): { pic: string; ad: string; alt: string } | nul
 const CW = 20,
   CH = 15;
 /** Behind it: house fronts, the trees of the square, or the water. */
-function arkasi(g: Pix, y: number, i: number, gece: boolean): void {
+export function arkasi(g: Pix, y: number, i: number, gece: boolean): void {
   const c = (s: string): number => (gece ? blend(hex(s), hex("#1c1244"), 0.5) : hex(s));
   if (y < 13) {
     for (let k = 0, x = -8; x < W; k++) {

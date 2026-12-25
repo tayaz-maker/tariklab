@@ -10,6 +10,7 @@ import { chaseMinute, chaseTick } from "./chase.ts";
 import { garageMinute } from "./garage.ts";
 import { layStreet } from "../world/fairs.ts";
 import { openingMinute } from "./opening.ts";
+import { DOLU } from "../core/genelge.ts";
 import { isWinter, stillAt } from "../core/season.ts";
 import type { World } from "../core/types.ts";
 import { TPM, minuteOf, todOf, dayOf, hm } from "../core/time.ts";
@@ -80,6 +81,8 @@ export function rollWeather(w: World, m: number): void {
     const from = day + hm(rint(w, 8, 17), rint(w, 0, 59));
     w.weather = { kind: "rain", from, to: from + rint(w, 80, 220) };
   }
+  // one evening of that summer is known (sim/donem.ts)
+  if (dayOf(m) === DOLU.gun) w.weather = { kind: "rain", from: day + 1050, to: day + 1140 };
 }
 
 /** Advance the world by one tick (50 ms at 1× speed, three seconds of game time). */

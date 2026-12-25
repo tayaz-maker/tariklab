@@ -16,6 +16,7 @@ import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
 import type { Look, Npc, Wheels, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { START_MIN, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DOLU, maskeli } from "../core/genelge.ts";
 import { seasonShown, stillAt } from "../core/season.ts";
 import { BINS, BUILDINGS, CANAL, PROPS, SPOTS, T, TRAM_XS, VENUES, W, H, type Building, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots, isShopRoom, SHOP_ROOMS } from "../world/map.ts";
 import { AMBIENT, BICKER } from "../world/lines.ts";
@@ -542,6 +543,18 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       q.globalAlpha = 1;
     };
 
+    // one evening of hail (sim/donem.ts): stones that jump once and lie there until they are water
+    if (dayOf(m) === DOLU.gun && tod >= DOLU.den && tod < DOLU.yerde) {
+      const falls = tod < DOLU.e,
+        lies = falls ? Math.min(1, (tod - DOLU.den) / 9) : 1 - (tod - DOLU.e) / (DOLU.yerde - DOLU.e);
+      for (let cy = Math.floor(iy / CH); cy <= (iy + ah) / CH; cy++) for (let cx = Math.floor(ix / CW); cx <= (ix + aw) / CW; cx++) {
+        if (!inMap(cx, cy) || tileAt(cx, cy) === T.SOLID || tileAt(cx, cy) === T.FLOOR || isSea(cx, cy)) continue;
+        for (let k = 0; k < 7; k++) if (hash(cx, cy, k + 90) < lies) {
+          c.fillStyle = k % 3 ? "#eef6ff" : "#c4d8ee";
+          c.fillRect(cx * CW + Math.floor(hash(cx, cy, k) * CW), cy * CH + Math.floor(hash(cx, cy, k + 20) * CH), k % 4 ? 1 : 2, k % 4 ? 1 : 2);
+        }
+      }
+    }
     // rain leaves rings on the ground
     if (raining && !snowing) {
       const slot = Math.floor(t / 90);
@@ -726,6 +739,17 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       late: (() => void)[] = []; // drawn over the light
     // paint like that takes the light at night
     if (dark > 0.15) for (const q of TURFS) if (w.turf[q.id].who) glows.push([X(q.corner[0]), Y(q.corner[1]), 34, colourOf(w.turf[q.id].who), dark * 0.7]);
+    if (dayOf(m) === DOLU.gun && tod >= DOLU.den && tod < DOLU.e) nodes.push({ d: 1e6, draw: () => {
+      c.fillStyle = "#ffffff";
+      for (let i = 0; i < 150; i++) {
+        const life = (t / 420 + hash(i, 7)) % 1,
+          n = Math.floor(t / 420 + hash(i, 7)),
+          gx = Math.floor(hash(i, n, 3) * aw),
+          gy = Math.floor(hash(i, n, 5) * ah),
+          up = life < 0.55 ? (0.55 - life) * 260 : Math.sin(((life - 0.55) / 0.45) * Math.PI) * 9;
+        c.fillRect(gx + Math.floor(up * 0.12), gy - Math.floor(up), i % 5 ? 2 : 3, i % 5 ? 2 : 3);
+      }
+    } });
     const mine = (x: number, y: number): boolean => !!openRoom && venueAt(x, y) === openRoom,
       headlamps: [number, number, number, number, number][] = []; // x, y, heading, reach, strength
     for (const q of traffic) {
@@ -777,13 +801,15 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     }
     const home: Record<string, number> = {};
     if (dark > 0.08) for (const n of w.npcs) if (n.hidden && n.hidden !== "away" && n.hidden !== "tramvay" && n.act.type !== "sleep") home[n.hidden] = (home[n.hidden] ?? 0) + 1;
-    const evening = now >= hm(18) || now < hm(0, 30) ? 0.4 : now < hm(2) ? 0.14 : 0.05;
+    // the street without its current (sim/donem.ts): whatever light there is comes from a candle here and there
+    const kesik = (w.player.donem?.f.karanlik ?? 0) > m;
+    const evening = kesik ? 0.09 : now >= hm(18) || now < hm(0, 30) ? 0.4 : now < hm(2) ? 0.14 : 0.05;
     const lamps = (b: Building, h: House, stranger: boolean): void => {
       if (dark <= 0.1) return;
       const hx = h.x - ix,
         hy = h.y - iy,
         hours = SHOP_HOURS[b.id],
-        open = isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue ? b.id !== "marti" && isOpenAt(b.id, now) : !!hours && now >= hours[0] && now < hours[1],
+        open = kesik ? false : isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue ? b.id !== "marti" && isOpenAt(b.id, now) : !!hours && now >= hours[0] && now < hours[1],
         k = Math.min(1, dark * 1.6),
         res = h.windows.filter((q) => !q.shop),
         lit = stranger ? Math.round(res.length * evening) : Math.min(res.length, (isHome(b.id) && pv === b ? 0 : (home[b.id] ?? 0) * 2) + Math.round(res.length * evening * 0.7)),
@@ -927,7 +953,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         }
         c.globalAlpha = 1;
       } });
-      if (on && p.k === "lamp") {
+      if (on && !kesik && p.k === "lamp") {
         bright.push([tx + 3, ty + 4, 7, 8]);
         glows.push([tx + 6, ty + 44, 62, "#ffb45a", dark], [tx + 6, ty + 8, 20, "#ffe0a0", dark]);
         if (wet > 0) mirrors.push([tx + 6, ty + 46, 7, 34, "#ffd48a", wet * dark]);
@@ -964,7 +990,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     };
     // ---- what the player has put in their own flat ----
     /** The meter has a seal on it: one candle, and whatever comes in at the window. */
-    const sealed = !!openRoom && homeOfTier(w.player.home.tier) === openRoom.id && w.player.bills?.cut.el !== undefined;
+    const sealed = !!openRoom && homeOfTier(w.player.home.tier) === openRoom.id && (w.player.bills?.cut.el !== undefined || kesik);
     if (openRoom && homeOfTier(w.player.home.tier) === openRoom.id) {
       const h = w.player.house,
         a = cut[openRoom.id],
@@ -1155,7 +1181,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       });
     }
     // bulbs over the tea garden, lit while the tea house is open
-    const bulbs = dark > 0.08 && isOpenAt("cay", now);
+    const bulbs = dark > 0.08 && !kesik && isOpenAt("cay", now);
     for (const [ax, ay, az, bx, by, bz] of [[8.1, 14.2, 34, 11.5, 15.5, 48], [11.5, 15.5, 48, 14.5, 19.5, 48], [14.5, 19.5, 48, 9, 21.6, 36], [11.5, 15.5, 48, 15.6, 13.4, 40]]) {
       if (!seen(X(Math.min(ax, bx)), Y(Math.min(ay, by)) - 60, Math.abs(bx - ax) * CW + 10, 120)) continue;
       nodes.push({ d: Math.max(ay, by) * CH + 1, draw: () => {
@@ -1247,7 +1273,9 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         on.fall?.();
       }
     }
+    const half = maskeli(m);
     const stand = (id: string, look: Look, x: number, y: number, fx: number, fy: number, o: { pose: Pose; step: number; me?: boolean; mark?: string; umb?: boolean; blink?: boolean; low?: number; flare?: boolean }): void => {
+      if (half && !mine(x, y) && !(look.extra & BIT.maske)) look = { ...look, extra: look.extra | BIT.agiz };
       const [dir, flip] = facing(fx, fy),
         fig: Figure = { dir, pose: o.pose, step: o.step, winter: season[3] > 0.5 && !venueAt(x, y) && !(o.me && w.player.closet.on.dis), blink: o.blink },
         sx = X(x) - (FW >> 1),

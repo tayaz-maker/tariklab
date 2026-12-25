@@ -1,3 +1,4 @@
+import { evdeKal, kapaliMi } from "../core/genelge.ts";
 import { isWinter } from "../core/season.ts";
 import type { Act, Job, Npc, World } from "../core/types.ts";
 import { rnd, rint, pick } from "../core/rng.ts";
@@ -328,7 +329,7 @@ function planMeal(w: World, n: Npc, m: number, hurry = false): void {
   const tod = todOf(m),
     opts: [string, number][] = [];
   const breakfast = mealSlot(tod) === 0;
-  if (!hurry && !breakfast && isOpenAt("lokanta", tod) && n.money >= 14) opts.push(["lokanta", 3]);
+  if (!hurry && !breakfast && isOpenAt("lokanta", tod) && n.money >= 14 && !kapaliMi(m)) opts.push(["lokanta", 3]);
   if (vendorAt(w, "ilyas") && n.money >= 1.25 && n.hunger < 58) opts.push(["simit", breakfast ? 3 : 1]);
   if (!hurry && isOpenAt("bakkal", tod) && n.money >= 6 && !w.spots["c.bakkal"]) opts.push(["bakkal", 1]);
   if (!hurry) opts.push(["home", breakfast ? 4 : 2]);
@@ -356,6 +357,8 @@ function planMeal(w: World, n: Npc, m: number, hurry = false): void {
 function goWork(w: World, n: Npc, m: number, left: number): void {
   const j = n.job!;
   const until = m + Math.min(left, 35 + rint(w, 0, 20));
+  // nobody plays to an empty square, and on a day indoors there is no stall in the street
+  if ((j.kind === "busk" && kapaliMi(m)) || (j.kind === "vendor" && evdeKal(m))) return goHome(w, n, dur("rest", 60));
   if (j.kind === "hidden") {
     if (n.hidden === j.place && n.act.type === "work") n.act.until = until;
     else if (!goTo(w, n, j.door![0] + 0.5, j.door![1] + 0.5, till("workHidden", until))) n.act = till("idle", m + 5);
@@ -395,10 +398,13 @@ function planLeisure(w: World, n: Npc, m: number): void {
   const toBed = (n.bed - tod + DAY) % DAY;
   if (toBed <= 45) return goHome(w, n, dur("rest", toBed + 1));
   if (w.player.shop && callShop(w, n, m)) return;
-  const weights: [string, number][] = [];
+  // two years in which it was written on the doors (core/genelge.ts)
+  if (evdeKal(m)) return goHome(w, n, dur("rest", 40 + rint(w, 0, 50)));
+  const shut = kapaliMi(m),
+    weights: [string, number][] = [];
   n.hobbies.forEach((h, i) => weights.push([h, Math.max(1, 5 - i)]));
-  weights.push(["stroll", 1], ["home", rain ? 6 : winter ? 3 : tod >= hm(22) ? 4 : 1]);
-  if (winter) weights.push(["tea", 4]);
+  weights.push(["stroll", shut ? 3 : 1], ["home", shut ? 9 : rain ? 6 : winter ? 3 : tod >= hm(22) ? 4 : 1]);
+  if (winter && !shut) weights.push(["tea", 4]);
   const ozan = w.npcs.find((x) => x.id === "ozan")!;
   const concert = ozan.act.type === "busk" && !moving(ozan);
   if (concert && !rain) weights.push(["watch", 3]); // an evening crowd gathers around the musician
@@ -412,7 +418,7 @@ function planLeisure(w: World, n: Npc, m: number): void {
       o[1] = 0;
       break;
     }
-    if (h === "tea" && isOpenAt("cay", tod) && n.money >= 1.5) {
+    if (h === "tea" && !shut && isOpenAt("cay", tod) && n.money >= 1.5) {
       const inside = rain || winter || tod >= hm(22) || tod < hm(8);
       const near = !inside && n.x > 78, // whoever is about in Selvili sits down under the plane tree there
         seat = (near ? freeSpot(w, n, "aga") : null) ?? freeSpot(w, n, inside ? "teaIn" : "teaOut") ?? (rain || winter ? null : freeSpot(w, n, inside ? "teaOut" : "teaIn"));

@@ -266,6 +266,7 @@ export function places(w: World): Place[] {
     s("sandal", "Sandalcı Dursun", "kurek"),
     s("hurda", "Hurdacı Cabbar: çekçek", "cekcek"),
     s("acente", "Rüzgâr Turizm: kaçamak, tatil", "bavul"),
+    s("nalbur", "Değirmen Nalburiye: çanta", "kilit"),
     ...(vardir("deste", minuteOf(w)) ? [s("deste", "Gazete destesi", "haber")] : []),
     ...(vardir("luna", minuteOf(w)) ? [s("luna", "Yaz Lunaparkı", "cark")] : []),
     ...(vardir("kar", minuteOf(w)) ? [s("kar", "Meydanda kar", "kar")] : []),

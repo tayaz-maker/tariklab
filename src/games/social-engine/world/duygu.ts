@@ -157,6 +157,9 @@ export const NEDEN: Record<string, Neden> = {
   yandi: { k: "utanc", g: 20, h: 3, t: "Yemeği yaktın. Apartman menüyü biliyor." },
   yanlisyazi: { k: "utanc", g: 26, h: 10, t: "Kolundaki söz yanlış yazılmış. Herkes okuyabiliyor." },
   yerdekaldin: { k: "utanc", g: 28, h: 8, t: "Dövüş gecesinde yere baktın, yer de sana." },
+  yersallandi: { k: "korku", g: 34, h: 30, t: "Yer bir kere sallandı. Sen hâlâ arada bir avizeye bakıyorsun." },
+  subat: { k: "keder", g: 52, h: 60, t: "Bugün kimse yüksek sesle konuşmuyor. Sen de." },
+  acildi: { k: "nese", g: 40, h: 36, t: "Meydan dolu. Kimse kimseye çarpmadan duramıyor; kimse de şikâyetçi değil." },
   sakatlandin: { k: "keder", g: 26, h: 12, t: "Bir yerin tutuldu. Merdiven bugün uzun." },
   // ---- korku
   saldirdilar: { k: "korku", g: 56, h: 30, t: "Yolunu kestiler. O sokağı artık başka türlü yürüyorsun." },

@@ -607,6 +607,8 @@ export type Player = {
   /** What has happened in the street by itself, small work at both ends of a day, and how far one has been (sim/olay.ts, sim/ufak.ts, sim/yol.ts). */
   sok?: Sok;
   yol?: Yol;
+  /** What the years have brought, and what one has done about it (sim/donem.ts). */
+  donem?: Donem;
   /** Who looks, what is known, what comes back (sim/fame.ts). */
   un?: Fame;
   /** What the drivers think of one, how many rides there have been, what has come up in them and when (sim/dama.ts). */
@@ -726,6 +728,17 @@ export type Sok = {
   dost: { id: string; m: number }[];
   deste?: { kapi: number[]; at: number; m: number; by: number; islak: number } | null;
   cek?: { m: number; kg: Record<string, number>; had: string[]; bul: string[] } | null;
+  f: Record<string, number>;
+};
+/** Which of the days that come once have been, by minute; what is in the bag by the door; until when the walls are insured; needles in the arm and the last
+ *  of them; the illness of those two years, and until when one stays in. */
+export type Donem = {
+  gor: Record<string, number>;
+  canta: string[];
+  dask: number;
+  asi: number;
+  asiM: number;
+  cov: { m: number; ev: number; iyi?: 1 } | null;
   f: Record<string, number>;
 };
 /** A journey: where to, with whom, by what, until when, which moment of it is next; the booklet, the stamp in it, whatever has been applied for; where
@@ -1238,7 +1251,7 @@ export type Quarter = {
   ihale?: { st: 1 | 2 | 3 | 4 | 5 | 9; m: number; next: number } | null;
   /** On which days which dog of the street has been fed. */
   besle?: Record<string, number[]>;
-  kulup: Record<string, { m: number; n: number; kaci: number; bag: number; son: number; had: string[]; basi?: 1 }>;
+  kulup: Record<string, { m: number; n: number; kaci: number; bag: number; son: number; had: string[]; basi?: 1; /** It meets on a screen for the time being. */ ekran?: 1 }>;
   kur: { id: string; m: number; uye: string[]; n: number; bag: number; son: number; had: string[] } | null;
   secim: { y: number; st: 1 | 2 | 3; ben: string; soz: string[]; oy: number; rakip: string; had: string[]; next: number; kazanan?: string } | null;
   muhur: { m: number; until: number; oy: number; soz: { id: string; due: number; emek: number; odendi?: 1; st: 0 | 1 | 2 }[]; next: number; had: string[]; hesap?: 1 } | null;

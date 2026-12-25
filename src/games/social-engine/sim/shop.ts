@@ -10,6 +10,7 @@ import { level } from "../core/prices.ts";
 import { wageLevel } from "./prices.ts";
 import { genitive, locative } from "../core/suffix.ts";
 import { isWinter } from "../core/season.ts";
+import { musteriPayi } from "../core/genelge.ts";
 import { SHOP_ROOMS, SPOTS, W, buildingById, fixedAt, isGround, isShopRoom, roomAt, setFurniture, setSpots, venueAt, type Spot } from "../world/map.ts";
 import { FIX, HANDS, NEEDS, ROOMS, SHOPS, STEPS, kindOf, roomOf, type Trade, type Ware } from "../world/shops.ts";
 import { COUNTER, type Counter } from "../world/counter.ts";
@@ -508,7 +509,7 @@ export function wishes(w: World, s: Shop, n: Npc): number {
     home = n.home ? buildingById(n.home).x0 : 60,
     near = 1.22 - Math.min(0.5, Math.abs(home - buildingById(s.at).x0) / 160),
     rel = 1 + Math.max(-0.5, Math.min(0.3, (n.rel.player ?? 0) / 150));
-  return (t.season?.[dateOf(minuteOf(w)).mo] ?? 1) * t.rate[age3(n)] * taste(n, s.kind) * p.ad * p.fiyat * p.cesit * p.goz * p.yer * p.tabela * p.sahip * ((s.f.savas ?? 0) > minuteOf(w) ? 0.86 : 1) * near * rel * (0.72 + (s.habit[n.id] ?? 0) / 180);
+  return musteriPayi(minuteOf(w), ["kafe", "lokanta", "internet", "ders"].includes(s.kind)) * (t.season?.[dateOf(minuteOf(w)).mo] ?? 1) * t.rate[age3(n)] * taste(n, s.kind) * p.ad * p.fiyat * p.cesit * p.goz * p.yer * p.tabela * p.sahip * ((s.f.savas ?? 0) > minuteOf(w) ? 0.86 : 1) * near * rel * (0.72 + (s.habit[n.id] ?? 0) / 180);
 }
 /** When a neighbour will next think of coming: counted from when they last meant to, for they do not come less often just
  *  because it took them until the evening to get away. */

@@ -8,6 +8,7 @@ import type { Attr, Career, Look, Npc, Player, World } from "../core/types.ts";
 import { DAY, clockText, dateOf, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
 import { count, r2, tl } from "../core/money.ts";
+import { maasPayi } from "../core/genelge.ts";
 import { level } from "../core/prices.ts";
 import { ablative, atTime, dative } from "../core/suffix.ts";
 import { type Post, type Rung, POSTS, postOf } from "../world/jobs.ts";
@@ -776,7 +777,8 @@ function payFor(w: World): number {
   for (let d = today - 30; d < today; d++) if (post.days & (1 << ((d + 36) % 7)) && !shutOn(post, d)) days++; // 36: the first weeks reach back before the first day
   const full = Math.max(1, days),
     // whoever stood there on a holiday is paid for that day twice
-    due = (j.pay * Math.min(1.08, j.worked / full) + (j.pay / 30) * (c.f.tatil ?? 0)) * (j.off ? OFF_BOOK : 1) - (c.f.avans ?? 0);
+    // and while a restaurant only hands parcels out, the fund pays part of it
+    due = (j.pay * maasPayi((today - 15) * DAY, j.post === "lokanta" || j.post === "pavyon") * Math.min(1.08, j.worked / full) + (j.pay / 30) * (c.f.tatil ?? 0)) * (j.off ? OFF_BOOK : 1) - (c.f.avans ?? 0);
   if (!j.off) c.days += Math.min(31, Math.round((30 * j.worked) / full));
   c.f.avans = 0;
   c.f.tatil = 0;

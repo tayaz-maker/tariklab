@@ -11,7 +11,7 @@ export const DEEDS: Record<string, { name: string; x: number; y: number }> = {
   marti: { name: "Martı Apartmanı", x: 9.3, y: 9.7 }, fener: { name: "Fener Apartmanı", x: 41.9, y: 9.7 }, poyraz: { name: "Poyraz Apartmanı", x: 8.7, y: 22.9 }, lale: { name: "Lale Apartmanı", x: 105.5, y: 9.7 }, han: { name: "Yokuş Han", x: 118.5, y: 9.7 },
 };
 
-export type Fault = { name: string; cost: number; hard: number; /** What it takes from the place in ten days. */ hurt: number; say: string; when?: "kis" | "yagmur" };
+export type Fault = { name: string; cost: number; hard: number; /** What it takes from the place in ten days. */ hurt: number; say: string; /** Only then; `dolu` is broken by one evening alone (sim/donem.ts). */ when?: "kis" | "yagmur" | "dolu" };
 export const FAULTS: Record<string, Fault> = {
   musluk: { name: "Damlayan musluk", cost: 120, hard: 3, hurt: 1, say: "Damla damla. Su faturası damla damla gelmiyor." },
   priz: { name: "Kıvılcım atan priz", cost: 170, hard: 4, hurt: 2, say: "Prize dokununca ev kısaca kararıyor." },
@@ -21,6 +21,7 @@ export const FAULTS: Record<string, Fault> = {
   cati: { name: "Akan tavan", cost: 780, hard: 6, hurt: 5, say: "Tavandan üç noktadan akıyor. Üç tencere var, dördüncü nokta aranıyor.", when: "yagmur" },
   kapi: { name: "Düşen kapı kolu", cost: 90, hard: 2, hurt: 1, say: "Kapı kolu elde kaldı. Kapı içeride kaldı." },
   siva: { name: "Kabaran duvar", cost: 310, hard: 3, hurt: 2, say: "Duvar kabardı. Resim astık, resim de kabardı." },
+  cam: { name: "Kırık cam", cost: 150, hard: 3, hurt: 3, say: "Camda ceviz kadar bir delik. Ceviz yerde; eriyor.", when: "dolu" },
 };
 
 /** What can be made of a place one owns. Days, the price for the smallest flat (the largest costs about twice that), what it adds to the state of

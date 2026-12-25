@@ -29,6 +29,9 @@ const hush = () => {
     // the first offer of all: a life that has none of these habits is given the empty page it would get, with the offers far away
     p.huy ??= { k: {}, istek: 0, kim: "", next: 0, son: -1, had: {}, cevap: [], gece: 0, en: 0, rozet: [], iz: {}, suphe: {}, bilen: {}, yalan: {}, bu: { gun: -1, is: 0, adim: 0, yer: {} }, komsu: {}, f: {} };
     p.huy.f.ilk = 1e9;
+    // and the days that come once, and an evening without light, come to somebody else (sim/donem.ts)
+    p.donem ??= { gor: {}, canta: [], dask: 0, asi: 0, asiM: 0, cov: null, f: {} };
+    p.donem.f.sus = 1;
   };
 };
 
