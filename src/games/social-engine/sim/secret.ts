@@ -237,7 +237,7 @@ export function secretSay(w: World, n: Npc, opt: string): string {
     remember(w, n, "yardim", 5);
     return c.soz;
   }
-  const left = SIRLAR.filter((q) => q.id !== n.id && !mine(un, q.id));
+  const left = SIRLAR.filter((q) => q.id !== n.id && !mine(un, q.id) && who(w, q.id));
   if (!left.length) return `${c.soz} Ama anlattığını sen de biliyordun.`;
   const q = left[Math.floor(rnd2(w) * left.length)];
   un.sir.push({ id: q.id, m, st: 2 });

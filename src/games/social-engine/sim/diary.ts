@@ -98,8 +98,8 @@ export function tell(w: World, pass: Pass): string[] {
     met = Object.keys(p.met).length - s.met,
     calls = Math.min(p.phone.who.length, (p.done.number ?? 0) - (s.done.number ?? 0));
   if (warm) {
-    const before = bondWord(s.rel[warm.n.id] ?? 0),
-      after = bondWord(warm.n.rel.player ?? 0),
+    const before = bondWord(s.rel[warm.n.id] ?? 0, warm.n),
+      after = bondWord(warm.n.rel.player ?? 0, warm.n),
       her = warm.n.title;
     out.push(before !== after && /dost|ahbap|tanıdık/.test(after) ? pick(3, [`${her} ile artık ${after === "tanıdık" ? "tanış" : after} sayılırsınız.`, `Bir baktın, ${her} ile ${after === "tanıdık" ? "tanış" : after} olmuşsunuz.`]) : pick(4, [`En çok ${her} ile yakınlaştın.`, `${her} seni görünce gülümsüyor artık.`, `${genitive(her)} yanında zaman daha kolay geçti.`]));
   }

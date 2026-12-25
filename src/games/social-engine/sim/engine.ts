@@ -129,7 +129,15 @@ function minute(w: World): void {
     if (m === w.weather.to) say(w, m, isWinter(m) ? "Kar dindi." : "Yağmur dindi.");
   }
   ferryMinute(w, m);
-  for (const n of w.npcs) npcMinute(w, n, m);
+  for (const n of w.npcs) if (n.rg === undefined) npcMinute(w, n, m);
+  else {
+    // whoever has come later draws from a luck of their own: the others go on as they would have
+    const keep = w.rng;
+    w.rng = n.rg;
+    npcMinute(w, n, m);
+    n.rg = w.rng;
+    w.rng = keep;
+  }
   chatMinute(w, m);
   w.cats.forEach((c, i) => catMinute(w, c, i, m));
   if (!allHere()) return wheelsMinute(w, m); // the street behind the title is nobody's life yet

@@ -55,6 +55,8 @@ import { omurOf } from "../sim/fate.ts";
 import { OLD_SAVE, decodeSave, encodeSave, listSlots, readSlot, setAside, slotState } from "../sim/save.ts";
 import { endPage, heirPress, tablePage } from "./heir.ts";
 import { bornAs } from "../sim/comers.ts";
+import { edebIz, kart, yerSoz } from "../sim/edebiyat.ts";
+import { radyoBas } from "./edebiyat.ts";
 import { NO_ROOM, atStake, damaged, fromFile, heldOnly, keep, openable, store, toFile, seal, sealed } from "./keep.ts";
 import { BIO } from "../world/lines.ts";
 import { brawlPose, createRenderer, type View } from "../render/renderer.ts";
@@ -1133,6 +1135,9 @@ const mapMarks = (w: World): Mark[] => {
     out.push({ x: n.x, y: n.y, col: "#5fd07a", pic });
   }
   for (const c of w.player.cars) if (!c.towed && c.id !== w.player.on) out.push({ x: c.x, y: c.y, col: "#4fe3e0", pic: iconCanvas("arac") });
+  // a stone in a park that has been moved (sim/edebiyat.ts)
+  const iz = allHere() ? edebIz(w) : null;
+  if (iz) out.push({ x: iz[0], y: iz[1], col: "#ffc93f" });
   // the yellow car that has been called, and where it is to stand
   const cab = w.taksi;
   if (cab && cab.st !== "tasir" && cab.st !== "gider") {
@@ -1241,7 +1246,7 @@ function talkUi(w: World, now: number): void {
     if (about) $("talk-thing").innerHTML = goodPic(about.k, 2);
     $("talk-name").textContent = n.title;
     $("talk-role").textContent = n.job ? n.job.label : "mahalleli";
-    $("talk-rel").textContent = bondWord(n.rel.player ?? 0);
+    $("talk-rel").textContent = bondWord(n.rel.player ?? 0, n);
     lead = leadOf(w, lead?.id); // what was just said or bought may have met it
     need = needOf(w);
     const point = leadOpts(w, lead, need),
@@ -1572,7 +1577,7 @@ function counterPage(w: World): [string, boolean] {
     needs = v.groups.some((g) => g.actions.some((a) => a.amount)),
     table = (rows: [string, string][]) => (rows.length ? `<div class="rows">${rows.map(([k, val]) => `<div><span>${esc(k)}</span><b>${esc(val)}</b></div>`).join("")}</div>` : "");
   return [
-    `<h2>${esc(v.title)}</h2><p>${esc(v.sub)}</p>${svc.id === "masa" ? `<img class="masa" alt="" src="${tablePic(w)}" />` : svc.id === "huy" ? egriPic(w) : svc.id === "hal" ? halBas(w) : svc.id === "hobi" ? duvar(w) : ""}
+    `<h2>${esc(v.title)}</h2><p>${esc(v.sub)}</p>${svc.id === "masa" ? `<img class="masa" alt="" src="${tablePic(w)}" />` : svc.id === "huy" ? egriPic(w) : svc.id === "hal" ? halBas(w) : svc.id === "hobi" ? duvar(w) : svc.id === "radyo" ? radyoBas(w) : ""}
       ${svc.msg ? `<p class="said" role="status">${esc(svc.msg)}</p>` : ""}
       ${table(v.lines)}
       ${v.closed ? `<p class="shut">${esc(v.closed)}</p>` : ""}
@@ -1657,7 +1662,7 @@ function book(w: World, tab: string): string {
         const after = aimShort(w, n),
           kept = memoryShort(n, minuteOf(w)),
           mine = handOf(p, n.id);
-        return `<div class="item who">${faceTag(w, n.id)}<div><b>${esc(n.title)}</b><em>${bondWord(n.rel.player ?? 0)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında${mine ? " · senin adamın" : ""}${n.gen ? ` · ${esc(bornAs(n))}` : ""}</span>${after || kept ? `<p class="tags">${after ? `<i>${esc(after)}</i>` : ""}${kept ? `<i class="${kept.good ? "good" : "bad"}">${esc(kept.text)}</i>` : ""}</p>` : ""}${BIO[n.id].slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}</div></div>`;
+        return `<div class="item who">${faceTag(w, n.id)}<div><b>${esc(n.title)}</b><em>${bondWord(n.rel.player ?? 0, n)}</em><span>${esc(n.job ? n.job.label : "mahalleli")} · ${n.age} yaşında${mine ? " · senin adamın" : ""}${n.gen ? ` · ${esc(bornAs(n))}` : ""}${yerSoz(w, n) ? ` · ${esc(yerSoz(w, n))}` : ""}</span>${after || kept ? `<p class="tags">${after ? `<i>${esc(after)}</i>` : ""}${kept ? `<i class="${kept.good ? "good" : "bad"}">${esc(kept.text)}</i>` : ""}</p>` : ""}${(BIO[n.id] ?? kart(n)?.bio ?? []).slice(0, p.met[n.id].facts).map((f) => `<q>${esc(f)}</q>`).join("")}${kart(n) ? `<span>Esin: ${esc(kart(n)!.esin)}</span>` : ""}</div></div>`;
       })
       .join("");
     const said = w.talk.list.filter((q) => q.who === "sen" && w.talk.heard.includes(q.id) && !q.k.startsWith("akla")).slice(-3).reverse();

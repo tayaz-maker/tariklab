@@ -62,6 +62,44 @@ const MAKE: Record<string, Make> = {
     for (const x of [8, 24]) g.e(x, 34, 4, 4, c.dark).e(x, 34, 2.4, 2.4, c.steel).p(x, 34, c.dark);
     return { g: g.line(), ox: -6, oy: -24, sh: [12, 13, 16, 4] };
   },
+  /** Sadık's: a grill on two wheels under a parasol; or, once he has been given a paper for it, a kiosk with a name over it. */
+  kofte: (a) => {
+    const g = new Pix(38, 46),
+      et = hex("#7a4326"),
+      nar = hex("#ff7a2a"),
+      cam = hex("#5c9c74");
+    if (a) {
+      // the roof, and on it what had been promised: VAAT
+      g.r(1, 4, 36, 9, dk(cam)).r(1, 4, 36, 1, lt(cam, 2)).r(3, 5, 32, 7, hex("#22402f"));
+      const V = [[0, 0], [0, 1], [0, 2], [1, 3], [1, 4], [2, 0], [2, 1], [2, 2]],
+        A = [[1, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2], [0, 3], [2, 3], [0, 4], [2, 4]],
+        T = [[0, 0], [1, 0], [2, 0], [1, 1], [1, 2], [1, 3], [1, 4]];
+      [V, A, A, T].forEach((h, i) => h.forEach(([x, y]) => g.p(8 + i * 6 + x, 6 + y, hex("#ffe9a0")).p(9 + i * 6 + x, 6 + y, hex("#ffc93f"))));
+      for (let i = 0; i < 36; i++) g.r(1 + i, 13, 1, 3, Math.floor(i / 4) % 2 ? c.cream : cam);
+      g.r(3, 16, 2, 24, c.woodD).r(33, 16, 2, 24, c.woodD).r(5, 16, 28, 11, hex("#3a2a3c")).r(5, 16, 28, 1, hex("#ffd98a"));
+      g.r(8, 18, 5, 7, hex("#d98a35")).r(8, 18, 5, 1, hex("#ffd98a")).r(15, 19, 4, 6, c.red).r(21, 18, 9, 1, c.steel).r(22, 19, 1, 4, c.steel).r(26, 19, 1, 5, c.steel);
+    } else {
+      // a parasol of cream and green on a pole
+      for (let i = 0; i < 34; i++) {
+        const h = 3 + Math.round(Math.sin((i / 33) * Math.PI) * 5);
+        g.r(2 + i, 12 - h, 1, h, Math.floor(i / 5) % 2 ? c.cream : cam).p(2 + i, 12, Math.floor(i / 5) % 2 ? dk(c.cream) : dk(cam));
+      }
+      g.r(18, 2, 2, 2, c.gold).r(18, 13, 2, 14, c.woodD);
+      // half loaves in a glass at one side
+      g.r(24, 18, 10, 9, hex("#bfeaf2")).r(24, 18, 10, 1, c.white);
+      for (const [x, y] of [[25, 23], [29, 23], [27, 20]]) g.r(x, y, 4, 3, hex("#d98a35")).r(x, y, 4, 1, hex("#ffd98a"));
+    }
+    // the grill, and what lies on it
+    g.r(3, 27, 32, 4, hex("#2c2733")).r(3, 27, 32, 1, hex("#4a4354"));
+    for (let x = 5; x < 22; x += 2) g.p(x, 30, x % 4 ? nar : hex("#ffc93f"));
+    for (const x of [5, 9, 13, 17]) g.r(x, 26, 3, 2, et).r(x, 26, 3, 1, lt(et, 1.4));
+    g.r(3, 31, 32, 8, a ? cam : c.wood).r(3, 31, 32, 1, lt(a ? cam : c.wood, 1.6)).r(33, 31, 2, 8, dk(a ? cam : c.wood)).r(3, 38, 32, 1, dk(a ? cam : c.wood, 2));
+    if (a) planks(g, 3, 32, 30, 7, cam, 5);
+    else planks(g, 3, 32, 30, 6, c.wood, 5);
+    if (a) g.r(4, 39, 30, 4, c.woodD);
+    else for (const x of [10, 28]) g.e(x, 40, 4, 4, c.dark).e(x, 40, 2.4, 2.4, c.steel).p(x, 40, c.dark);
+    return { g: g.line(), ox: -9, oy: -30, sh: [12, 12, 18, 4] };
+  },
   crate: (a) => {
     const f = [c.red, hex("#ffd23f"), hex("#8a4fc0"), hex("#7fc850")][a % 4],
       g = new Pix(20, 20);

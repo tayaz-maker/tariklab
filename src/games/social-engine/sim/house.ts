@@ -26,6 +26,7 @@ import { spend } from "./purse.ts";
 import { powerOn, waterOn } from "./bills.ts";
 import { allHere } from "../core/late.ts";
 import { bekci, kovdu } from "./kopek.ts";
+import { kaleBekler, soyuldu } from "./edebiyat.ts";
 import { kapiTehlike } from "./meclis.ts";
 import { evdenGider } from "./saat.ts";
 
@@ -521,7 +522,7 @@ export function burglarOdds(w: World): number {
   const p = w.player,
     v = sumOf(p, "goz");
   if (v < 3) return 0;
-  return Math.min(0.045, 0.004 + v * 0.0024) * (p.house.up.kilit ? 0.35 : 1) * (p.law.racon >= 40 ? 0.4 : 1) * (w.turf[turfAt(...homeDoor(p))].who === "sen" ? 0.5 : 1) * (w.yapi && allHere() ? kapiTehlike(w) : 1);
+  return Math.min(0.045, 0.004 + v * 0.0024) * (p.house.up.kilit ? 0.35 : 1) * (p.law.racon >= 40 ? 0.4 : 1) * (w.turf[turfAt(...homeDoor(p))].who === "sen" ? 0.5 : 1) * (w.yapi && allHere() ? kapiTehlike(w) : 1) * (p.edeb && allHere() ? kaleBekler(w) : 1);
 }
 function burglar(w: World, m: number): void {
   const p = w.player,
@@ -550,8 +551,10 @@ function burglar(w: World, m: number): void {
     startFight(w, { name: "Maskeli hırsız", skill: 3 + rint2(w, 0, 2), armed: rnd2(w) < 0.3 ? 1 : 0 }, "hirsiz", false);
     return;
   }
-  const lost = steal(w, rint2(w, 1, 2)),
+  const had = h.items.map((i) => ({ id: i.id, v: FURN[i.k].price })),
+    lost = steal(w, rint2(w, 1, 2)),
     wrist = allHere() ? evdenGider(w) : "";
+  if (p.edeb && allHere()) soyuldu(w, had.filter((q) => !h.items.some((i) => i.id === q.id)).reduce((v, q) => v + q.v * 0.4, 0));
   if (wrist) lost.push(wrist);
   if (!lost.length) return;
   bump(p, "moral", -7);

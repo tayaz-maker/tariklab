@@ -203,10 +203,10 @@ export const ITEMS: Record<string, { label: string; price: number; hunger: numbe
   pogaca: { label: "Peynirli poğaça", price: 1.5, hunger: -20, energy: 2, done: "ate", warm: 6 },
   corek: { label: "Tahinli çörek", price: 2.5, hunger: -26, energy: 3, done: "ate" },
   gozleme: { label: "Pazar gözlemesi", price: 5, hunger: -40, energy: 3, done: "ate", warm: 20 },
-  // out of Sadık's cart: a proverb comes with it
-  kofte: { label: "Ekmek arası köfte", price: 9, hunger: -56, energy: 5, done: "ate", warm: 18 },
   ayran: { label: "Ayran", price: 1.5, hunger: -4, energy: 3, done: "shop" },
   pmeyve: { label: "Bir torba mevsim meyvesi", price: 4, hunger: -18, energy: 5, done: "shop" },
+  // out of Sadık's cart: a proverb comes with it
+  kofte: { label: "Ekmek arası köfte", price: 9, hunger: -56, energy: 5, done: "ate", warm: 18 },
 };
 
 /** Monthly rent for the ground-floor flat in Martı Apartmanı (2017), paid to the landlady on the 1st. */

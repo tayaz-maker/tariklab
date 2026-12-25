@@ -315,3 +315,98 @@ export const YOLDA = {
   sahin: "Kapının altından bir zarf: {tl}. \"Hırsızınız solakmış, tembelmiş, bir de borçluymuş. Yarısını buldum; öbür yarısını harcamış. Ş. H.\"",
   kihano: "Gece kapının önünde bir ses: \"Dur, kimsin!\" Sonra koşan iki ayak, sonra bir şemsiye. Sabah kapıda bir not: \"Kale düşmedi. A. K.\"",
 };
+
+// ---- how they come, how they call, what is said when nobody came -----------------------------------------------------------------------------------------------
+/** The morning somebody new steps off the half past ten, or carries their boxes up. */
+export const GELIS: Record<string, string> = {
+  kihano: "10:30 vapurundan uzun bir adam indi: elinde kapalı bir şemsiye, göğsünde bir tencere kapağı. İskeleyi selamladı. İskele karşılık verdi, diyor.",
+  sadik: "Aynı vapurdan kısa boylu biri indi: bir mangal, iki çuval, bir de başkasının valizi. \"Ben bunun yanındayım,\" dedi, önden yürüyen uzun adamı gösterdi.",
+  bodrumlu: "10:30 vapurundan biri herkesten sonra indi. Herkesin inmesini beklemiş, kimse fark etmemiş; fark etmediklerini fark etmiş.",
+  naile: "Has Fırın'ın üstüne Naile Hanım taşındı: iki koltuk, bir örgü sepeti, kapıya bakan bir sandalye. Kutuları açmadan üst katın adını öğrenmiş.",
+  sehrazat: "Lale Apartmanı'nda gece bir ışık yanıyor artık. Taşınan kızın tek bavulu varmış, içi defter.",
+  rasit: "Kıraathanenin tavan arası tutulmuş. Tutan genç kirayı iki kere saymış; kendi parasıymış.",
+  sahin: "Rüzgâr Apartmanı'na iki kiracı geldi. Biri taşıyıcının solak olduğunu söylemiş, öbürü belinin ağrıdığını.",
+  vedat: "Rüzgâr'ın yeni doktoru valizini açmadan üç kişinin tansiyonuna bakmış. Üçü de iyiymiş; valiz yüksekmiş.",
+  pertan: "Karakola yeni bir amir geldi. Kapıda durdu, kimseye bir şey sormadı. On dakikada altı kişi bir şey anlattı.",
+  celasun: "Çınar Apartmanı'na bir özel öğretmen taşındı. Kolileri merdivenden tören adımıyla çıkardı.",
+  merve: "Fener Apartmanı'nın ikinci katı doldu. Yeni komşu herkese aynı gülümsemeyi verdi, herkes kendine özel sandı.",
+  celil: "Tepe Apartmanı'nın en üst katına üç kamyon eşya çıktı; ikisi avizeymiş. Ev sahibi kendi taşınmasını karşı kaldırımdan seyretti.",
+};
+/** Called out across a pavement by whoever has something to say: at most once a day. */
+export const CAGIR: Record<string, string> = {
+  "kihano:dev": "Dur! Tepeye bak. Ne gördüğünü söyleme!", "sadik:muhur": "Bir dakika! Bir elin nesi var, senin elin var.", "sadik:bufe": "Necdet döndü! Ben de döndüm, yerimde.", "sahin:iz": "Ayakkabınız sağa basıyor. Güzel. Sağa gidiyoruz.", "vedat:rapor": "Bir saniyen var mı? Dün gece senin de sesin vardı.",
+  "rasit:itiraf": "Bir şey soracağım. Sormasam da biliyorsun.", "pertan:birinci": "Taşları dizdim. Siz gelmeseniz de dizecektim, kih.", "pertan:ikinci": "Sıra sizde. Dünden beri.", "pertan:ucuncu": "Sıra sizde. Hep sizdeydi.", "celasun:portre": "Bekler misiniz? Koşmuyorum. Hızlı yürüyorum.",
+  "celasun:sonra": "Bavul ağır değil. İçi ağır.", "celil:isik": "Aziz dostum! Bir ışık, bir dakikan.", "naile:mektup": "Gel evladım. Bir şey demeyeceğim, otur.", "naile:hesap": "Celil Bey çayını içmiyor. İçmeyen adamdan korkulur.", "merve:zarf": "Bir dakika… Cümleyi kuramıyorum.",
+  "bodrumlu:birinci": "Bakmayın! Yani bakın. Tanık lazım.", "bodrumlu:ikinci": "Geleceğinizi biliyordum. Gelmemenizi umuyordum.", "bodrumlu:ucuncu": "Bugün son. Dün de sondu, bugün daha son.", "sehrazat:son": "Bu gece kırkıncı. Ben korkuyorum. Sen?",
+};
+/** Nobody stood where somebody had said they would. */
+export const KACTI: Record<string, string> = {
+  sefer: "Vapur kalktı. Kihano Bey küpeşteden iskeleye baktı, sana ayırdığı yere. \"Haftaya,\" demiş. \"Dev de bekler.\"",
+  sefer2: "Bu cumartesi de gelmedin. Kihano Bey'le Sadık karşıya iki kişi gitti, iki kişi döndü. Kim kazandı, söylemediler.",
+  dava: "On biri geçti. Sadık davaya tek başına baktı: şemsiyeyi açtı, paralar yağdı. Kimse görmedi diye bir daha kapatıp açtı.",
+  parti: "Tepe'nin camları sabaha kadar titredi. Pencerenin önünde bir kişi duruyormuş; yanındaki yer senindi, boştu.",
+  bulusma: "Cumartesi sekizde Papatya gelmiş. Kapıyı arkasından çeken olmamış; ikisi de üşümüş, ikisi de söylememiş.",
+  tahta: "Pertan Bey taşları dizdi, bekledi, senin yerine de oynadı. Berabere kaldınız; sana haber vermeye gelmedi, tebrik etmeye geldi.",
+};
+/** What became of it after a no, or after nothing: that is an end as well. */
+export const SUSTU: Record<string, string> = {
+  "kihano:sus": "Kihano Bey karşıya tek başına gitmiş. Şemsiyesi kırık dönmüş, keyfi sağlam. \"Santral kazandı,\" demiş, \"ama sayıyla.\"",
+  "sadik:sus": "Muhtar dişçideyken muhtarlığın kapısında bir kâğıt vardı: \"Dişteyim.\" Sadık kâğıdı üç kere okumuş, katlayıp cebine koymuş.",
+  "vedat:hayir": "Dr. Vedat o gece Raşit'in başında yalnız beklemiş. Sabah ikisinin de gözleri kırmızıydı; biri iyileşmişti.",
+  "celil:sus": "Celil Bey'in partisinde kırk kişi varmış. Kapıda açılmamış bir davetiye daha duruyormuş, üstünde senin adın.",
+  "naile:kaldi": "Naile Hanım'ın sepetinde yün bitmiş. Yenisini almış, eskisinin üstüne sarmış. Sepet kapanmıyormuş artık.",
+  "rasit:bekler": "Raşit bir sabah karakola kendi gitmiş. Kapıda durmuş, yirmi dakika. Sonra girmiş. Kimse yanında yokmuş; bunu üç kişi görmüş.",
+};
+/** A third evening when what it was all about has already been settled. */
+export const KAPANDI: Sahne = S("ucuncu", "Üçüncü akşam. Tahtada dört taş kaldı; dosya da kapandı. \"Raşit Bey'in işi bitti,\" dedi. \"Taşları niye diziyoruz, onu soruyorum. Kih. Kendime.\"",
+  ["\"Oyun bitmedi diye\"", null, "\"Kih,\" dedi, ilk defa kısa. Dört taşla bir saat oynadınız. Dört taş bir saate yetiyormuş.", "l8 m6 !bitti"],
+  ["\"Siz de yalnızsınız diye\"", ["karizma", 5], "Şapkasını çıkardı, masaya koydu. Altında yorgun bir adam varmış. \"Perşembe?\" dedi. Perşembe.", "l16 m8 y3 !bitti !yendin", "\"Yalnız mı? Yüz elli sayfa dosyam var,\" dedi. Kapağını açmadı.", "l2 !bitti"],
+  ["Şahını yatır, kalk", null, "\"Erken,\" dedi arkandan. \"Herkes erken kalkıyor.\"", "l-5 !bitti"]);
+
+// ---- what a friend does ------------------------------------------------------------------------------------------------------------------------------------------
+/** Once in three weeks, from "dost" on: what is asked, what they do about it, what it leaves. */
+export const HAK: Record<string, [string, string, string]> = {
+  kihano: ["Bana bir kitap seç.", "Rafa değil, sana baktı. Sırtı kopuk, içi sağlam bir kitap uzattı. \"Zırh olarak da kullanılır,\" dedi.", "m5 !kitap"],
+  sadik: ["Karnım aç, cebim de.", "\"Borç yiğidin kamçısıdır,\" dedi, ekmeği ikiye böldü. \"Bu kamçı değil. Köfte.\"", "h-56 m4"],
+  sahin: ["Peşimde biri var mı?", "Arkana baktı, ayakkabına baktı, güvercinlere baktı. \"Üç gündür yok,\" dedi. \"Dördüncü gün yolunu değiştir.\"", "H-8 m2"],
+  vedat: ["Bana bir bakar mısın?", "Dinledi, yine dinledi. \"Kalbin iyi,\" dedi. \"Sen de ona iyi davran.\" Reçeteye tek kelime yazdı: \"uyku\".", "s7 m3"],
+  celasun: ["Bana bir şey öğret.", "Yarım saat, tek konu, tahta yerine peçete. Kalkarken daha dik kalktın; onu öğretmemişti.", "!ders m2"],
+  celil: ["Giyecek bir şeyim yok.", "Dolabı açtı: kırk gömlek. Birini sana giydirdi, yakasını düzeltti. \"Aynaya değil, kapıya bak,\" dedi.", "i5 t2 m4"],
+  merve: ["Hakkımda bir laf dönüyor.", "\"Dönüyordu,\" dedi. Üç kişiye üç kelime yazdı. Akşama laf durdu; başı dönmüş, oturmuş.", "!laf y-2"],
+  bodrumlu: ["Bir şeye karar veremiyorum.", "\"Ben hiç veremem,\" dedi, çay koydu. Kırk dakika ikinizin de neden veremediğini konuştunuz. Kapıdan çıkarken kararın belliydi.", "m7 y2"],
+  rasit: ["Biraz yürüyelim mi?", "Köprüye kadar konuşmadan yürüdünüz. Dönüşte \"iyi konuştuk,\" dedi. Konuşmuştunuz.", "m7 e-6"],
+  pertan: ["Bende bir dosyanız var mı?", "\"Var,\" dedi, açtı: boş. \"Kih. Boş kalsın diye uğraşıyorum. Siz de uğraşın.\"", "H-10 i1"],
+  sehrazat: ["Bana bir selam gönderir misin?", "O gece, şarkıdan hemen önce: \"Bu da uyumayan birine. Kim olduğunu biliyor.\" Ertesi gün dört kişi üstüne alınmış; biri haklıydı.", "t3 m6"],
+  naile: ["Benim bilmediğim ne var?", "\"Otur,\" dedi. Bir şiş, iki ilmek, üç haber. Üçüncüsü doğruydu; hangisi üçüncüydü, onu da sen bul.", "m3 !haber"],
+};
+/** What is wrapped up with every half loaf: a proverb, nearly the right one. */
+export const ATASOZU = [
+  "Damlaya damlaya köfte olur.", "Acele işe soğan karışır.", "Bir elin nesi var, iki elin köftesi var.", "Ak akçe kara gün içindir, köfte bugün için.", "Aç ayı oynamaz. Tok ayı da oynamıyor, onu kimse söylemiyor.", "Üzüm üzüme baka baka kararır, köfte ateşe.",
+  "Sakla samanı, gelir zamanı. Köfteyi saklama.", "Dost acı söyler; ben biber koyuyorum.", "Güvenme varlığa, düşersin darlığa. Köfteye güven.", "Sabreden derviş muradına ermiş; acıkmış ama ermiş.",
+];
+
+// ---- 97.7, from half past ten to half past one ------------------------------------------------------------------------------------------------------------------
+export const RADYO_SOZ = {
+  ad: "Gece Radyosu", alt: "97.7. Her gece 22:30'dan 01:30'a. Bir ses, bir masal, arada mahalleden bir haber; adlar değişik, kapılar aynı.",
+  yok: "97.7'de yalnızca cızırtı var. Kimse gelmemiş daha; cızırtı bekliyor.", kapali: "22:30'da başlıyor", ayakta: "otur ya da evine gir", dinledin: "bu geceki masalı dinledin", dinle: "Kulaklığı tak, dinle · 25 dk",
+  acilis: ["\"Uyumayanlara iyi geceler,\" dedi Şehrazat. Sesi odanın köşesinden geliyordu.", "Önce bir sayfa sesi geldi, sonra Şehrazat: \"Dün nerede kalmıştık? Tam yerinde.\"", "\"Pencerenizi bir parmak açın,\" dedi Şehrazat. \"Masal havalansın.\" Açtın."],
+  tekrar: "Dün geceyi kaçırdım.", anlatti: "Gözünü kapattı, sesi gece sesine döndü. Çay ocağı bir an sustu.", haber: "Arada bir haber okudu, haber gibi değil:",
+};
+/** Where two of them stand beside each other, and talk whether anybody is there or not: on which days (bits, Monday first), from when, for how long, where. */
+export const BULUS: Record<string, [number, number, number, number, number]> = {
+  "kihano|sadik": [64, 750, 45, 32.6, 24.9], "sahin|vedat": [42, 1235, 40, 5.4, 16.6], "pertan|sahin": [4, 1180, 30, 60.6, 11.2], "pertan|rasit": [17, 1210, 30, 59.6, 11.2], "celil|naile": [32, 870, 35, 80.4, 11.2],
+  "merve|naile": [9, 756, 25, 41.2, 11.4], "celasun|merve": [10, 1116, 25, 40.2, 11.4], "bodrumlu|rasit": [36, 1425, 30, 30.6, 11.6], "kihano|sehrazat": [64, 680, 30, 99.8, 11.4],
+};
+/** What somebody can say who has been standing there. */
+export const ARAYA: [string, string, string][] = [["hak", "Bence sen haklısın.", "\"Öyle,\" dedi, öbür yana baktı. Öbür yan da sana baktı."], ["o", "O da haksız değil.", "\"Öyle mi?\" dedi, uzunca. Sonra güldü; gülmesi yarındı daha."], ["duydum", "Ben bir şey duymadım.", "\"İyi,\" dedi. \"Duymayan komşu, iki kere komşudur.\""]];
+/** Doors with an hour: which, what is pressed. */
+export const KAPILAR: Record<string, { ad: string; label: string; x: number; y: number; once: number; sonra: number }> = {
+  sefer: { ad: "İskele, ilk vapur", label: "Sefere çık", x: 25.5, y: 26.4, once: 45, sonra: 6 },
+  dava: { ad: "Selvili Muhtarlığı", label: "Duruşmaya gir", x: 97.2, y: 10.4, once: 40, sonra: 35 },
+  parti: { ad: "Tepe Apartmanı, en üst kat", label: "Partiye çık", x: 80.5, y: 10.3, once: 20, sonra: 180 },
+  bulusma: { ad: "Tepe Apartmanı, en üst kat", label: "Yukarı çık", x: 80.5, y: 10.3, once: 30, sonra: 45 },
+};
+export const EDEB = {
+  baslik: "Edebiyat komşuları", oldu: ["", "", "Dost oldunuz.", "Sırdaş oldunuz.", "Yoldaş oldunuz."], anlatti: "Kimseye söylemediğini sana söyledi:",
+  tas: "Parkta bir taş yerinden oynamış gibi. Dokuzuncu.", davetiye: "Kapının altından bir zarf girdi, arkasından ayak sesi gitmedi; bekledi, sonra gitti.",
+};

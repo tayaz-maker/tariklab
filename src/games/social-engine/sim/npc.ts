@@ -1,7 +1,7 @@
 import { evdeKal, kapaliMi } from "../core/genelge.ts";
 import { isWinter } from "../core/season.ts";
 import type { Act, Job, Npc, World } from "../core/types.ts";
-import { rnd, rint, pick } from "../core/rng.ts";
+import { hash, hashStr, rnd, rint, pick } from "../core/rng.ts";
 import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
 import { SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } from "../world/map.ts";
 import { findPath } from "./path.ts";
@@ -267,6 +267,11 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
       pay(w, n, "simit", 1.25);
       ate();
       break;
+    case "buyKofte":
+      n.hunger = Math.max(0, n.hunger - 54);
+      pay(w, n, "kofte", 9 * dear(w, "yemek"));
+      ate();
+      break;
     case "buyFood":
       n.hunger = Math.max(0, n.hunger - 46);
       pay(w, n, "bakkal", 6 * dear(w, "gida"));
@@ -331,6 +336,7 @@ function planMeal(w: World, n: Npc, m: number, hurry = false): void {
   const breakfast = mealSlot(tod) === 0;
   if (!hurry && !breakfast && isOpenAt("lokanta", tod) && n.money >= 14 && !kapaliMi(m)) opts.push(["lokanta", 3]);
   if (vendorAt(w, "ilyas") && n.money >= 1.25 && n.hunger < 58) opts.push(["simit", breakfast ? 3 : 1]);
+  if (!breakfast && n.money >= 20 && n.id !== "sadik" && !w.spots["c.kofte"] && vendorAt(w, "sadik")) opts.push(["kofte", 1]);
   if (!hurry && isOpenAt("bakkal", tod) && n.money >= 6 && !w.spots["c.bakkal"]) opts.push(["bakkal", 1]);
   if (!hurry) opts.push(["home", breakfast ? 4 : 2]);
   let total = 0;
@@ -347,6 +353,8 @@ function planMeal(w: World, n: Npc, m: number, hurry = false): void {
   } else if (choice === "simit") {
     const s = w.spots["c.simit"] ? "c.simit2" : "c.simit";
     if (!w.spots[s] && goSpot(w, n, s, dur("buySimit", 2))) return;
+  } else if (choice === "kofte") {
+    if (goSpot(w, n, "c.kofte", dur("buyKofte", 4))) return;
   } else if (choice === "bakkal") {
     if (goSpot(w, n, "c.bakkal", dur("buyFood", 3))) return;
   }
@@ -654,6 +662,9 @@ function inChat(w: World, id: string): World["chats"][number] | undefined {
 const RAINED_OFF = new Set(["sit", "tea", "fish", "feed", "watch"]);
 const CHATTY = new Set(["tea", "sit", "idle", "watch", "fish", "feed", "waitFerry", "waitTram", "browse", "work", "busk", "pazar", "nobet", "visit", "dukkan"]);
 
+/** Where one of two has come later, what becomes of their talk is drawn apart: nobody else's luck hangs on it (see Npc.rg). */
+const newer = (a: Npc, b: Npc): boolean => a.rg !== undefined || b.rg !== undefined;
+const between = (w: World, a: Npc, b: Npc, m: number, k: number, lo: number, hi: number): number => (newer(a, b) ? lo + Math.floor(hash(w.seed ^ hashStr(a.id + b.id), m, k) * (hi - lo + 1)) : rint(w, lo, hi));
 /** Two who have fallen out: when they do stop beside each other it is not to chat. */
 export const feuding = (a: Npc, b: Npc): boolean => (a.rel[b.id] ?? 0) <= -20;
 export function chatMinute(w: World, m: number): void {
@@ -672,8 +683,8 @@ export function chatMinute(w: World, m: number): void {
       b.rel[a.id] = Math.min(100, (b.rel[a.id] ?? 0) + 2);
       pass(w, a, b);
     }
-    a.chatCd = m + rint(w, 15, 45);
-    b.chatCd = m + rint(w, 15, 45);
+    a.chatCd = m + between(w, a, b, m, 1, 15, 45);
+    b.chatCd = m + between(w, a, b, m, 2, 15, 45);
     w.chats.splice(i, 1);
   }
   const free: Npc[] = [];
@@ -689,8 +700,8 @@ export function chatMinute(w: World, m: number): void {
       const dx = a.x - b.x,
         dy = a.y - b.y;
       if (dx * dx + dy * dy > 3.3 || roomAt(Math.floor(a.x), Math.floor(a.y)) !== roomAt(Math.floor(b.x), Math.floor(b.y))) continue;
-      if (rnd(w) > 0.2 * (a.social + b.social)) continue;
-      w.chats.push({ a: a.id, b: b.id, start: m, until: m + rint(w, 5, 14), seed: rint(w, 0, 999999), topic: rint(w, 0, 9) });
+      if ((newer(a, b) ? hash(w.seed ^ hashStr(a.id + b.id), m, 5) : rnd(w)) > 0.2 * (a.social + b.social)) continue;
+      w.chats.push({ a: a.id, b: b.id, start: m, until: m + between(w, a, b, m, 6, 5, 14), seed: between(w, a, b, m, 7, 0, 999999), topic: between(w, a, b, m, 8, 0, 9) });
       taken.add(a.id).add(b.id);
       for (const [p, q] of [[a, b], [b, a]] as [Npc, Npc][]) {
         const s = p.act.spot ? SPOTS[p.act.spot] : null;

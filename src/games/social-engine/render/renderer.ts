@@ -13,6 +13,7 @@ import { disarda } from "./dis.ts";
 import { cekcek, olayAraclar, olayEsya, olaydakiler, sabahki } from "./olay.ts";
 import { gozler, lantern, lanternInk, laidOut, quayside, strung } from "./feast.ts";
 import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
+import { edebVar, ikiliLines } from "../sim/edebiyat.ts";
 import type { Look, Npc, Wheels, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { START_MIN, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
@@ -176,7 +177,10 @@ for (const gx of [-26, -19, -12, -5]) for (const gy of [4, 11, 18]) BACKDROP.pus
 for (const gx of [W + 1, W + 8, W + 15]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `be${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
 BACKDROP.sort((a, b) => a.y1 - b.y1);
 
+/** Whether the man with the meat balls has come (1), and whether he has been given his kiosk (2): sim/edebiyat.ts. */
+const kofteci = (w: World): number => (w.npcs.some((n) => n.id === "sadik") ? (w.player.edeb?.f.bufe ? 2 : 1) : 0);
 const CRIES: Record<string, string[]> = {
+  "w.kofte": ["Köfte! Dumanı üstünde!", "Damlaya damlaya köfte olur!", "Sabreden derviş doymuş!"],
   "w.simit": ["Simiiit! Taze simit!", "Sıcak simit, çıtır simit!", "Simitçi geldi!"],
   "w.balik": ["Balık taze, balık!", "İstavrit geldi, istavrit!", "Denizden yeni çıktı!"],
   "w.balik2": ["Buyur abla, taze balık!"],
@@ -615,7 +619,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     const propAt = (p: { k: string; x: number; y: number; a?: number }): [Thing, number, number] | null => {
       if (p.k === "rug" || (p.k === "statue" && p.a !== 3) || (p.a && (p.k === "bed" || p.k === "sofa" || p.k === "oven" || p.k === "rack" || p.k in YER))) return null;
       const free = p.k === "lamp",
-        th = p.k === "tree" ? treeFor((p.a ?? 0) + Math.floor(p.x) * 3, season) : p.k === "stall" && !marketOpen(m) ? thing("tarp") : thing(p.k === "chair" ? "stool" : p.k === "bed" && better.yatak && venueAt(p.x, p.y)?.id === own ? "yatak2" : p.k === "sofa" && better.kanepe && venueAt(p.x, p.y)?.id === own ? "kanepe2" : p.k, p.a ?? 0);
+        th = p.k === "tree" ? treeFor((p.a ?? 0) + Math.floor(p.x) * 3, season) : p.k === "stall" && !marketOpen(m) ? thing("tarp") : p.k === "kofte" ? (kofteci(w) ? thing("kofte", kofteci(w) - 1) : thing("tarp")) : thing(p.k === "chair" ? "stool" : p.k === "bed" && better.yatak && venueAt(p.x, p.y)?.id === own ? "yatak2" : p.k === "sofa" && better.kanepe && venueAt(p.x, p.y)?.id === own ? "kanepe2" : p.k, p.a ?? 0);
       return [th, (free ? X(p.x) : X(Math.floor(p.x))) + th.ox, (free ? Y(p.y) : Y(Math.floor(p.y))) + th.oy];
     };
     for (const p of PROPS) {
@@ -1769,7 +1773,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         }
       const due = badge();
       for (const n of w.npcs) {
-        if (n.hidden || w.convo?.npc === n.id || !shown(n.x, n.y) || !allHere() || !STORY_PEOPLE.includes(n.id) || !dueScene(w, n)) continue;
+        if (n.hidden || w.convo?.npc === n.id || !shown(n.x, n.y) || !allHere() || !((STORY_PEOPLE.includes(n.id) && dueScene(w, n)) || edebVar(w, n))) continue;
         const [ax, ay] = f.at(n.id, n.x, n.y);
         if (n.id !== f.goal?.id) mc.drawImage(due, Math.round(sx(ax) - (due.width / 2) * K), sy(ay, 56 - (Math.floor(t / 280) % 2)), due.width * K, due.height * K);
       }
@@ -1788,6 +1792,13 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         idx = Math.floor(slot),
         frac = slot - idx;
       if (idx < 0 || frac > 0.82) continue;
+      // two of the twelve have something to say to each other, in this order and once (world/edebiyat.ts)
+      if (ch.iki !== undefined) {
+        const own = ikiliLines(ch)[idx],
+          by = w.npcs.find((n) => n.id === (idx % 2 ? ch.b : ch.a));
+        if (own && by && !by.hidden && shown(by.x, by.y)) bubble(by.x, by.y, own, Math.min(1, frac * 8, (0.82 - frac) * 8));
+        continue;
+      }
       const who = w.npcs.find((n) => n.id === (idx % 2 ? ch.b : ch.a));
       if (!who || who.hidden || !shown(who.x, who.y)) continue;
       const lines = (who.rel[who.id === ch.a ? ch.b : ch.a] ?? 0) <= -20 ? BICKER : AMBIENT[ch.topic % AMBIENT.length];
@@ -1813,7 +1824,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     if (soz && allHere()) {
       const age = (w.tick - soz.t) / TPM,
         n = w.npcs.find((q) => q.id === soz.kim);
-      if (age < 2.3 && f.showPlayer) bubble(...f.at("player", w.player.x, w.player.y), soz.ben, Math.min(1, age * 6, (2.3 - age) * 4));
+      if (soz.ben && age < 2.3 && f.showPlayer) bubble(...f.at("player", w.player.x, w.player.y), soz.ben, Math.min(1, age * 6, (2.3 - age) * 4));
       if (n && !n.hidden && age > 0.9 && age < 3.6) {
         busy.add(n.id);
         bubble(n.x, n.y, soz.o, Math.min(1, (age - 0.9) * 6, (3.6 - age) * 4));
