@@ -52,8 +52,8 @@ export async function taniChecks(browser, base, out) {
         window.__sus();
         if (p.omur) Object.assign(p.omur, { acik: [], f: { ...p.omur.f, koru: 1e9 } });
       }, [m, at]);
-      const had = await se(() => window.__se.minute());
-      await page.waitForFunction((m) => window.__se.minute() > m, had, { timeout: 20000 });
+      // the minute that was set, not one more than whatever is read after it: something may come up in it and hold the clock
+      await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 20000 });
     },
     counter = async (svc) => {
       await se((s) => window.__se.open(`svc:${s}`), svc);

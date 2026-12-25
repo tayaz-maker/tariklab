@@ -71,8 +71,8 @@ export async function dayChecks(browser, base, out) {
         w.folk = { y: 3000, plan: [], pairs: {}, log: [] };
         Object.assign(p, more);
       }, [m, more]);
-      const had = await se(() => window.__se.minute());
-      await page.waitForFunction((m) => window.__se.minute() > m, had, { timeout: 20000 });
+      // the minute that was set, not one more than whatever is read after it: something may come up in it and hold the clock
+      await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 20000 });
     };
 
   // ---- the square ----

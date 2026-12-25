@@ -54,8 +54,8 @@ export async function meclisChecks(browser, base, out) {
         p.done.adim = 1;
         if (yapi) w.yapi = yapi;
       }, [m, at, yapi]);
-      const had = await se(() => window.__se.minute());
-      await page.waitForFunction((m) => window.__se.minute() > m, had, { timeout: 20000 });
+      // the minute that was set, not one more than whatever is read after it: something may come up in it and hold the clock
+      await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 20000 });
     },
     scene = async (id, what, picture = "") => {
       const text = await se(([id, what]) => {
