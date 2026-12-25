@@ -273,6 +273,8 @@ function goster(odak = true) {
   kok.innerHTML = { menu, yas: yasEkrani, kim: kimEkrani, eski: eskiSonEkrani, oyun: () => OYUN[g.ekran]() }[ekran]();
   if (g) sonTerazi = g.terazi;
   for (const t of kok.querySelectorAll("canvas[data-yer]")) canlandir(t, t.dataset.yer);
+  // The three doors are fetched on the stairs, so that the last one opens at once on a slow line.
+  if (ekran === "oyun" && (g.ekran === "an" || g.ekran === "esik")) getir("merdiven", "cennet", "araf", "cehennem");
   if (odak) {
     scrollTo(0, 0);
     kok.querySelector("h1")?.focus({ preventScroll: true });
@@ -405,7 +407,8 @@ document.addEventListener("keydown", (e) => {
 });
 window.tlabI18n?.onLang?.(async () => { await dilHazirla(); document.querySelector("dialog")?.close(); goster(false); });
 // The pictures of the next screens, once the first one stands.
-const onden = () => { for (const ad of ["oda-gun", "oda-gece", "masa", "kapi", "hastane"]) new Image().src = resim(ad); };
+const getir = (...adlar) => { for (const ad of adlar) new Image().src = resim(ad); };
+const onden = () => getir("oda-gun", "oda-gece", "masa", "kapi", "hastane");
 (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(onden);
 await dilHazirla();
 goster(false);

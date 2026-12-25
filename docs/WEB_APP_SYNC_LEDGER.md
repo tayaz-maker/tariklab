@@ -3404,3 +3404,11 @@ and saves are untouched. What was found and repaired:
 - **Saves:** new optional fields only (`kaanYarim`, `nuriAtla`); old saves open as before.
 - **Proof:** ADDICTED `hepsi.py --hizli` 11/11 with new checks for every scene, consistency audit over 880 games without a finding, endings over 600 random games in the same proportions as before; the scenes looked at on 390 x 632, 320, sideways and desktop; Çete 83/83.
 - Native follow-up: no.
+
+## 2026-12-26 — Son 100 Gün before its release: one damaged save no longer closes the whole menu
+
+- **Why:** the owner gave the word to release Son 100 Gün (#559) together with the lines kept from the Grok pack (#558). 126 damaged saves were opened in a real browser first. Three of them, all with an ending the game does not know, stopped the first screen, and with it the way to the other two slots.
+- **What:** `kayit.js` checks the ending against the list of the nine. A finished game with an unknown ending is shown as not readable and stays where it is; a running game goes on without it. The pictures of the stairs and of the three places are fetched on the last night, so that the last door opens at once on a slow line.
+- **Saves:** same keys, nothing is written or deleted on opening.
+- **Proof:** `scripts/son100-oyun.test.mjs` 16/16 with the new cases, `scripts/son100-browser.mjs` 14/14, the same 126 damaged saves without an error; the home page with eleven books looked at on 390 x 632, 320, sideways and desktop.
+- Native follow-up: no.

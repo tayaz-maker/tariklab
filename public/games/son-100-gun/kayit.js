@@ -4,6 +4,7 @@
 // An old save is carried over in memory and written only when its player goes on. Its original stays inside as `eski.kayit`.
 import * as M from "./motor.js";
 import * as E1 from "./eski/pov.js";
+import { SONLAR } from "./icerik/sonlar.js";
 
 export const ONEK = "tariklab.son100.pov.v1";
 export const YUVA = 3;
@@ -97,7 +98,10 @@ export function onar(d) {
   s.defter = dizi(d.defter).filter((x) => x && typeof x.k === "string" && typeof x.y === "number");
   s.gunluk = dizi(d.gunluk).filter((x) => x && typeof x.k === "string");
   s.ekran = EKRAN.includes(d.ekran) ? d.ekran : "gun";
-  if (s.ekran === "son" && !nesne(d.son).id) return null;
+  // An ending nobody knows would stop the first screen, and with it the way to the other two saves.
+  const sonBilinir = typeof nesne(d.son).id === "string" && Object.hasOwn(SONLAR, d.son.id);
+  if (s.ekran === "son" && !sonBilinir) return null;
+  if (!sonBilinir) s.son = null;
   // A list with a hole in it (a task that left the game) is written anew; what was done stays done.
   if (s.isler.length !== M.IS_SAYISI && s.ekran !== "son" && s.gorulen.haber != null && s.t > 0) {
     s.armagan = Math.min(3, s.isler.filter((i) => i.adim).length);

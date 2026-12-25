@@ -268,6 +268,12 @@ test("damaged and foreign saves never crash, never lie and are never thrown away
   assert.deepEqual([kotu.b, kotu.h, kotu.p, kotu.terazi, kotu.t, kotu.kisi.kin.bag, kotu.kisi.kin.kus, kotu.defter, kotu.bayrak], [100, 32, 15, -100, 19, 0, false, [], ["agri"]]);
   assert.deepEqual(kotu.yeniAlan, { kalsin: true }, "a field this version does not know is kept");
   assert.ok(s.son);
+  // An ending nobody knows: a finished save is not readable, a running one goes on without it. One such save used to stop the whole first screen.
+  for (const son of [{ id: "gone" }, { id: "toString" }, [], "x", 7, true]) {
+    assert.deepEqual(K.oku(JSON.stringify({ ...s, son })), { bozuk: true }, JSON.stringify(son));
+    const suren = K.oku(JSON.stringify({ ...orta, son })).s;
+    assert.deepEqual([suren.son, suren.ekran, suren.t], [null, orta.ekran, orta.t], JSON.stringify(son));
+  }
 });
 
 test("real saves of the first edition: the frozen engine still reads each one to the last number", () => {
