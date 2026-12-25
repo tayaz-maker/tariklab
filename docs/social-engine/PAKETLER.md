@@ -566,6 +566,8 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Bakılmayan düşünür.** Altı günden sonra tayfa kapıyı kimin çaldığını sayar; içerideki bir gece konuşabilir ve dosyana bir satır girer. Bakılan ağzını açmaz, çıkınca önce senin kapına gelir.
 - **Tersi de olur:** sen içerideyken sana bağlı bir tayfa her cuma evine ₺90 bırakır; kapıda bunu ilk söylenen sözden öğrenirsin.
 
+**Sonuç (D8c):** 759 sınama. Bu paketin altı sayfası üç tarayıcıda 1.401, en geniş harfle 467 bakışta sorunsuz. Yayından önce üç hata bulunup düzeltildi: hediye yollamak ile tayfadan birini yollamak aynı sözcüğe basıyordu (biri ötekini yutuyordu); küçük telefonda raftaki kutular parmağa dardı (artık dört dört iki sıra); bir yıl anlatılırken ölen ya da taşınan komşu para satırlarının altında kalıyordu (artık önce o söylenir). Taş kâğıt makasta rastgele oynayan ellerin yarısını, yüz okuyan dörtte üçünü kazanıyor.
+
 **Sonuç (D8b):** 695 sınama. Bu paketin sayfaları üç tarayıcıda 918, en geniş harfle 306 bakışta sorunsuz; en geniş harfle en kötü üç hayatta 4.570 bakışta sorun yok. 364 izlenen hayatta 9.718 haberin biri kaçıyordu: gece kaldırımda uyanıp cebini boş bulan oyuncuya "Paran bitti" denmiyordu (D1'den beri); artık saat kaç olursa olsun söyleniyor. Her akşam bir şey asan bir yılda 520 bakana ulaşıyor ve reklamdan ₺288 kazanıyor: ün bir geçim kapısı değil, bir hal.
 
 **Sonuç (D8a):** 670 sınamanın hepsi geçti; üç tarayıcıda 960 bakışta sorun yok (yalnız bu paketin sayfaları); en geniş harfle en kötü üç hayatta 4.470 bakışta sorun yok; 351 izlenen hayatta kaçan haber yok. Tek başına bırakan çoğu kez düşe kalka çıkıyor (içkide ilk seferde %8, yarım yılda %96), perşembeye giden ve arayacak biri olan çoğu kez ilk seferde. İçmeye devam eden kâtip altı ay sonunda ₺7.903 ile, bırakan ₺11.736 ile, hiç içmeyen ₺11.936 ile duruyor.
@@ -759,7 +761,7 @@ GTA 6'da golf, drone yarışı ve gösteri atlayışı → W4; The Sims'te bozuk
 
 ## D8 Çevre ve ün
 
-Üç parçadır; her biri ayrı PR ve ayrı yayındır: **D8a Bağımlılık** ✓, **D8b Ün ve sır** ✓, sonra **D8c Mahalle hayatı**. (D8b büyüdüğü için ikiye ayrıldı **[Öneri]**: önce telefonun ve ağızların işi, sonra kapının, kaldırımın ve evin işi.)
+Üç parçadır; her biri ayrı PR ve ayrı yayındır: **D8a Bağımlılık** ✓, **D8b Ün ve sır** ✓, **D8c Mahalle hayatı** ✓. (D8b büyüdüğü için ikiye ayrıldı **[Öneri]**: önce telefonun ve ağızların işi, sonra kapının, kaldırımın ve evin işi.)
 
 ### D8a Bağımlılık (ADDICTED'ın tamamı)
 
@@ -890,6 +892,28 @@ yalnız başına bırakandan belirgin biçimde sık başarır; metin taraması d
 - *Sanalika:* **hediye göndermek, oda yarışması, birlikte oynanan küçük oyunlar, mahalle görevi ve günlük ödül**.
 
 **Kanıt:** her biri `ties.test.ts`'te en az iki sistemi değiştirir; ün yolu tek başına en kârlı yol olmaz.
+
+### D8c Mahalle hayatı
+
+**Yapıldı, canlıda (25 Aralık 2026, PR #550). D8 bununla bitti.** Yukarıdaki listenin geri kalanı ve sahibinin eklediği satırlar böyle çalışır; kodun notları HANDOFF.md "D8c" bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Kedi seçilmez, gelir:** iki haftada beş gün sevilen sokak kedisi akşam altı buçukta kapıdadır. Mama, kum, aşı, oyun ister; yalnız kalınca küser. On dört ile on yedi yıl yaşar; sen yokken Müzeyyen Teyze bakar.
+- **Köpek:** Tarçın, Kömür, Boncuk; üçünün de kulağında belediyenin küpesi vardır. Bakkaldan mama (beşi ₺6) ya da bir balık. Günde bir kez beslenen yirmi beş dakika yanında yürür; o sırada kapüşonlu kimse yol kesmez. İki haftada beş gün beslenen kapıya oturur: içeri alınır, eşikte bekçilik eder ya da "olmaz"
+  denir. Evdeki köpek günde yirmi dakika yürümek ister; hırsızı kapıdan çevirir, soba çekmeyince uyandırır, gece işinde havlar. Mama ₺55 ya da ₺110, aşı ₺60, bakım ₺45. On bir ile on dört yıl yaşar; sen yokken Ozan bakar.
+- **Kulüp ve dernek:** altı oda (kitap, koro, satranç, olta, bisiklet, dernek); en çok üçüne girilir, beş hafta üst üste gidilmezse sandalye başkasına verilir. İtibarı on beşi bulan ve üç dostu olan kendi derneğini kurar.
+- **Seçim:** muhtarlık, 31 Mart 2019'dan başlayıp beş yılda bir, martın son pazarı; 612 seçmen. Yirmi beş yaşında, itibarı on sekiz olan ve on iki kişiyi tanıyan aday olur ya da birinin yanında yürür. Üç söz verilir, her birinin günü vardır; mühür ayda ₺1.240 getirir, on bir ile on dokuz günde bir kapıya biri gelir, bir
+  yıl sonra hesap sorulur. **Parti, siyasetçi ve slogan yoktur.**
+- **Mahalle meclisi:** ayın ilk perşembesi akşam sekizde muhtarlıkta. Altı mesele, ikişer yan (sokak lambası ya da bank, kasis ya da yaya geçidi, mama otomatı ya da kaplar, duvara balık resmi ya da pano, bostan ya da otopark, bekçi kulübesi ya da kamera). Karar oyuncusuz da çıkar; çıkan şey yirmi gün kadar sonra **sokakta
+  gerçekten durur** ve işe yarar: ışıkta soygun üçte bire iner, bostan sofraya sebze verir, kulübe hırsızlığı yarıya indirir.
+- **Gönüllülük:** cumartesileri kıyı (09.00), aşevi (12.00), okuma saati (15.00); en çok ikisine yazılınır. Altıncı, yirminci ve ellinci cumartesi bir belge verir; iş görüşmesinde ve mahkemede sayılır.
+- **Usulsüz ihale:** sözü geçen birine bir kez, dosyalı bir adam gelir. İmza atan ₺9.000 alır; dört ile yedi ay sonra kaldırım çatlar, insanlar düşer, müfettiş gelir. Geri çevrilebilir ya da bildirilebilir; bildirenin kapısına bir taş bırakılır, sonra kaldırımın ilk taşını o koyar.
+- **Ev partisi ve tarz yarışması:** üç ile sekiz kişi, sofra ve müzik seçilir, dört an yaşanır; ses büyürse biri polisi arar. On günde bir. **Oda yarışması** otuz altı günde bir, pazar üçte, Martı'nın önünde üç sandalyede.
+- **Apartman:** aidat ayın beşinde akşam yedide (evin türüne göre ₺25–60). Üst kat bir insandır; topuk, matkap, su, parti, köpek araya birikir, kahve götürmek azaltır, yetmiş dördü geçince sahanlıkta konuşulur. Ev arkadaşıyla kavanoz (haftada ₺15, 25 ya da 40) ve buzdolabında çizelge vardır: haftada dört iş, sırayla.
+- **Sokakta söz (Q):** selam, sataşma, yatıştırma, beldekini gösterme; dört adımdan yakın olana söylenir. Selamı alan sevinir, günde on ikiyi geçince itibara yazılır; sataşılan dost güler, dost olmayan güler, küser ya da üstüne gelir. Silah görünce dokuz adım içindeki herkes kaçar, sokak altı ile on dakika boş kalır, polis duyar.
+- **El sallamak, alkışlamak, sarılmak, dans etmek:** kişi başı günde bir kez sayılır; karşıdaki karşılık verir ya da bakakalır.
+- **Kart (mahalle görevi ve günlük ödül):** Defter › Mahallen'de her sabah on altı küçük işten üçü durur (bir kediyi sev, üç kişiye selam ver, bir bankta otur). Bitirilen bir damgadır; on iki damga beş ödülden birini getirir. **Kaçırılan gün ceza getirmez, geri sayım yoktur.**
+- **Hediye:** telefondan altı paketten biri (₺9–26) kurye ile yollanır; elli dakikada varır, gece verilen sabaha kalır. Herkesin sevdiği ve sevmediği birer şey vardır; üçte biri karşılık yollar. Aynı kişiye on günde bir.
+- **Taş, kâğıt, makas:** kaldırımda, arası iyi olan biriyle günde bir el. İkiye gelen kazanır; karşıdakinin yüzü dört seferde üç doğruyu söyler ve yüzleri okumak kişiden kişiye değişir.
+- **Raf:** yirmi sekiz rozet ve dört takım (plak, kartpostal, deniz camı, eski para; sekizer parça). Kutu haftada ₺6, kıyı yağmurdan sonra, bir de zarf. Dört ipucu dört gerçek yerdir.
 
 ---
 
