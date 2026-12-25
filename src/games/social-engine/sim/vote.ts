@@ -5,7 +5,6 @@
 import type { Quarter, World } from "../core/types.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { priced, r2, tl } from "../core/money.ts";
-import { level } from "../core/prices.ts";
 import { hash, hashStr, rint2, rnd2 } from "../core/rng.ts";
 import { AD, ADAY, HESAP, KAMPANYA, MAAS, MUHUR, SANDIK, SAYIM, SOZLER } from "../world/vote.ts";
 import type { Tale } from "../world/nizam.ts";
@@ -211,7 +210,7 @@ export function voteMinute(w: World, m: number): void {
     }
     return;
   }
-  if (dd === 15 && tod === hm(10)) p.fin.bank = r2(p.fin.bank + MAAS * level());
+  if (dd === 15 && tod === hm(10)) p.fin.bank = r2(p.fin.bank + MAAS);
   for (const x of z.soz) if (x.st === 0 && dayOf(m) >= x.due) {
     x.st = 2;
     const c = sozOf(x.id)!;
@@ -277,7 +276,7 @@ export function voteSheet(w: World): Sheet {
     next = y % 5 === 4 && (!s || s.y === y) && s?.st !== 3 ? y : y + ((4 - (y % 5) + 5) % 5 || 5);
   if (z)
     return {
-      title: AD.kazanan, sub: `Mühür sende. Arkanda ${Math.round(z.oy)} kişilik bir memnuniyet, yüzde olarak.`, lines: [["Ödenek", `ayda ${tl(r2(MAAS * level()))}`], ["Sonraki seçim", dateText(z.until, true)]],
+      title: AD.kazanan, sub: `Mühür sende. Arkanda ${Math.round(z.oy)} kişilik bir memnuniyet, yüzde olarak.`, lines: [["Ödenek", `ayda ${tl(MAAS)}`], ["Sonraki seçim", dateText(z.until, true)]],
       groups: z.soz.map((x) => {
         const c = sozOf(x.id)!;
         return { title: c.ad, note: x.st === 1 ? c.tuttu : x.st === 2 ? c.yok : `${up(c.not)}. ${dateText(x.due * DAY, false)} gününe kadar.`, actions: x.st ? [] : [{ id: `kos:${x.id}`, label: x.emek > 0 ? `Peşinden koş · ${x.emek} gün` : "Ayak işi bitti", off: x.emek <= 0 ? "masrafı kaldı" : q.f.sozGun === dayOf(m) ? "yarın" : undefined }, ...(c.masraf ? [{ id: `ode:${x.id}`, label: w.player.stats.nufuz >= 22 ? "Masrafını belediyeye yaz" : `Masrafını karşıla · ${tl(c.masraf)}`, off: x.odendi ? "tamam" : undefined }] : [])] };

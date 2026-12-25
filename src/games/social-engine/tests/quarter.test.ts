@@ -101,11 +101,18 @@ test("the words: every way has an ending, every letter is known, one can always 
 });
 
 test("nobody asks and nothing is drawn: a life that wants none of it spends no luck on it", () => {
-  const w = life(5, 3),
-    luck = JSON.stringify([w.rng, w.rng2]);
+  const w = life(5, 3);
+  days(w, 1);
+  // whoever lives upstairs is there without having been wished for (bina.test.ts); for a while they are quiet
+  w.player.mah!.ust!.next = 1e12;
+  const luck = JSON.stringify([w.rng, w.rng2]);
   days(w, 200);
   assert.equal(JSON.stringify([w.rng, w.rng2]), luck);
   assert.equal(w.player.done.mah, undefined);
+  // and when they are not, it is only they who ring
+  const v = life(5, 3),
+    met = days(v, 200);
+  assert.ok(met.length >= 3 && met.every((id) => id.startsWith("ust:")), met.join());
   // and what was saved before there was any of it goes on
   const old = life(6);
   delete old.player.mah;
@@ -189,7 +196,8 @@ test("while one is inside somebody else has the key; it may not come back; and o
   // the last evening
   keep().yas = 18 * 365;
   let own = false;
-  const met = days(w, 2, (x) => {
+  const met = days(w, 2, (x, id) => {
+    if (id !== "veda:") return quietWay(x); // somebody from upstairs, on the same evening
     own = ownToAnswer(x.player.career.at!);
     return "0";
   });
@@ -338,7 +346,8 @@ test("one stands, promises three things, goes from door to door, and hears one's
   // the wage, on the fifteenth of each month
   const bank = p.fin.bank;
   days(w, 32);
-  assert.ok(p.fin.bank >= bank + MAAS * 0.9, `${bank} → ${p.fin.bank}`);
+  // (in the lira of 2017, like every sum; and on the fifth the building has had its dues)
+  assert.ok(Math.abs(p.fin.bank - bank - MAAS) <= 60, `${bank} → ${p.fin.bank}`);
   // one promise is kept, by feet and by its bill; the others are asked after
   const x = p.mah!.muhur!.soz[0];
   p.money = 5000;

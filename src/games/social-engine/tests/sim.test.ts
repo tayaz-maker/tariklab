@@ -13,6 +13,7 @@ import { ROULETTE, blackjack, gambleMinute, handValue, poker, pokerRank, racesOf
 import { NIGHTS, backDoorOpen, dealerIn, nightAct, nightView, tekelOpen } from "../sim/night.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { evict, sign } from "../sim/estate.ts";
+import { aidat } from "../sim/bina.ts";
 import { RENTALS, RING, SALES, SINGLES, TRADES, lifeAct, lifeMinute, lifeView, loveAct, loveOptions, strayed, valueOf } from "../sim/life.ts";
 import { START_MIN } from "../core/time.ts";
 import { PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
@@ -572,7 +573,8 @@ test("the bank, the jeweller and the exchange keep honest books", () => {
   const bank = f.bank;
   stepMany(w, 32 * DAY * TPM + TPM);
   assert.equal(f.deposit, null);
-  assert.equal(f.bank, r2(bank + 1000 + r2(1000 * (rate / 100) * (32 / 365) * 0.85)));
+  // and on the fifth of May the building has had its dues
+  assert.equal(f.bank, r2(bank + 1000 + r2(1000 * (rate / 100) * (32 / 365) * 0.85) - aidat(w)));
   toOfficeHours(w);
   cash = p.money;
   financeAct(w, "banka", "sat:DRMCK", 10);
@@ -600,7 +602,7 @@ test("a loan is repaid month by month, or ends in enforcement, seizure and a qua
   // the first instalment is taken from the account on its day
   stepMany(w, (due - minuteOf(w)) * TPM + TPM);
   assert.equal(f.loan!.paid, 1);
-  assert.equal(f.bank, r2(2000 - f.loan!.instalment));
+  assert.equal(f.bank, r2(2000 - f.loan!.instalment - aidat(w)), "the instalment, and the building's dues on the fifth");
   const record = f.sicil;
 
   // then the account runs dry: three missed instalments and the bank goes to law

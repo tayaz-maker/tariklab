@@ -111,8 +111,8 @@ export const GELMEDIN = "Meclis sensiz toplandı, sensiz karar aldı: {k}. Sensi
 // ---- a man with a folder -----------------------------------------------------------------------------------------------------------------------------------------
 export const IHALE: Record<"teklif" | "kirik" | "tehdit" | "savci", Tale> = {
   teklif: T("teklif", "Klasörlü bir adam. Adı Rüstem, kartında \"yol, kaldırım, danışmanlık\" yazıyor. Klasörde 480 metre kaldırım: kâğıtta granit, yerde beton, arada sen. \"Senin bir lafın yeter,\" dedi. Klasörün altında bir zarf duruyor.",
-    ["Zarfı al", null, "Aldın. Rüstem klasörü kapattı, elini uzattı. Eli kuruydu, sözü ıslaktı.", "!aldi y-8 n3"],
     ["Klasörü kapat, geri ver", null, "\"Sen bilirsin,\" dedi. Başka bir kapıya gitti. Klasör inceldi, zarf kalınlaştı.", "y3 !verdi"],
+    ["Zarfı al", null, "Aldın. Rüstem klasörü kapattı, elini uzattı. Eli kuruydu, sözü ıslaktı.", "!aldi y-8 n3"],
     ["Savcılığa götür", ["irade", 5], "Fotokopisini çektin, aslını götürdün. Memur üç kere okudu, sonra kapıyı kapattı, bir daha okudu.", "y7 i3 !savci", "Götürdün. Dosya numarası verildi. Dosya da numara da ertesi hafta yoktu; kayboluşunun tutanağı duruyor.", "y4 m-4 !verdi"]),
   kirik: T("kirik", "Yeni kaldırım çatladı. Önce bir çizgi, sonra bir harita; Feride Teyze üstünde sendeledi. Müfettiş bir parça koparmış, elinde ufalıyor: \"Granit böyle olmaz. Bu işte kimin lafı geçti?\"",
     ["Cebinden yaptır", null, "Dokuz bin lira, dört usta, iki gece. Kimse sormadı; herkes yeni kaldırıma, sonra sana baktı.", "p-9000 y4 !onar"],

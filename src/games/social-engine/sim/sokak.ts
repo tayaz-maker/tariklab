@@ -190,7 +190,7 @@ function goster(w: World, n: Npc, first: boolean): string {
     bold = !gun && mettle(n) >= 6 && hash(w.seed, hashStr(n.id) + 23, dayOf(m)) < 0.6,
     police = w.npcs.some((q) => law(q) && visible(q) && Math.hypot(q.x - p.x, q.y - p.y) < 11);
   yaz(w, one(w, GOSTER.ben), n, one(w, bold ? GOSTER.dik : GOSTER.sindi));
-  rel(n, -16);
+  if (!p.law.maske) rel(n, -16);
   if (first) p.law.racon = clamp(p.law.racon + (bold ? 0 : 1.5), 0, 100);
   bump(p, "itibar", -3);
   bump(p, "maneviyat", -2);
@@ -225,7 +225,8 @@ export function panik(w: World, x: number, y: number, r: number, but = ""): numb
       n.pi = 0;
       n.goal = till("kacis", m + 6 + Math.floor(hash(w.seed, hashStr(n.id) + 3, m) * 5));
       n.act = till("walk", 0);
-      rel(n, -1.5);
+      // from a face behind a scarf one runs all the same; one only does not know whose it was
+      if (!w.player.law.maske) rel(n, -1.5);
       many++;
       break;
     }
