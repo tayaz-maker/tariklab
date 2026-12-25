@@ -48,8 +48,8 @@ export const dusTehlike = (w: World): number => (w.yapi?.kaldirim?.[2] ? 1.5 : 1
 /** More people through a shop's door, once the street has a board that says where it is. */
 export const panoda = (w: World): number => (yapili(w, "resim") === 2 ? 1.04 : 1);
 /** Something of it that can be used: the machine for bottles, the beds of the garden. What the button says; null out of its season. */
-export const OTOMAT: [number, number] = [59.4, 22.7],
-  BOSTAN: [number, number] = [82.3, 17.7];
+export const OTOMAT: [number, number] = [59.4, 22.7];
+export const BOSTAN: [number, number] = [82.3, 17.7];
 export function yapiNear(w: World): { id: string; x: number; y: number; label: string } | null {
   const p = w.player,
     m = minuteOf(w),

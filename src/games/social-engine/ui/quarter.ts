@@ -2,6 +2,7 @@
 // nine, three chairs on a pavement; and the shelf in the notebook with everything that stands on it. Nothing is loaded from anywhere. It comes after the
 // first screen (core/late.ts).
 import type { Look, Npc, World } from "../core/types.ts";
+import { hash } from "../core/rng.ts";
 import { dateText, hm, minuteOf, todOf } from "../core/time.ts";
 import { cat, dog, faceLook } from "../render/folk.ts";
 import { Pix, blend, dk, hex, lt } from "../render/pix.ts";
@@ -263,6 +264,147 @@ function atWork(w: World, id: string, looks: Look[], night: boolean): string {
   });
 }
 
+// ---- a building ----------------------------------------------------------------------------------------------------------------------------------------------------------
+/** Two floors cut open like a cake; the glass of a street door with a paper on it; two balconies; a landing; and a kitchen with a jar and a chart in it. */
+function floors(w: World, id: string, up: Look, night: boolean): string {
+  const p = w.player;
+  return film(`bina|${id}|${night}|${sig(p.look)}|${sig(up)}`, (g, c, i, hop, put) => {
+    const wall = hex(night ? "#4a4278" : "#d8c8b0"),
+      wall2 = hex(night ? "#3f4a7a" : "#b8c8b0"),
+      wood = hex(night ? "#5a3a4a" : "#a8785a");
+    if (["matkap", "topuk", "su", "pijama"].includes(id)) {
+      g.r(0, 0, W, 34, wall).r(0, 30, W, 3, wood).r(0, 33, W, 5, hex("#3a2a34")).r(0, 38, W, 32, wall2).r(0, 63, W, 7, wood).r(0, 0, 4, H, hex("#8a4a3a")).r(W - 4, 0, 4, H, hex("#8a4a3a"));
+      for (let k = 0; k < 18; k++) g.r(0, k * 4, 4, 1, hex("#6a3428")).r(W - 4, k * 4, 4, 1, hex("#6a3428"));
+      g.r(10, 5, 24, 16, hex("#fff2d0")).r(12, 7, 20, 12, hex(night ? "#1c1650" : "#9adcff")).r(10, 43, 24, 14, hex("#fff2d0")).r(12, 45, 20, 10, hex(night ? "#1c1650" : "#9adcff"));
+      // whoever is below
+      if (id === "pijama") {
+        g.r(60, 50, 34, 12, hex("#c0344a")).r(58, 46, 5, 16, hex("#a02a3e")).r(91, 46, 5, 16, hex("#a02a3e")).r(134, 40, 22, 24, hex("#8a5230")).r(136, 42, 18, 22, hex("#ffd98a"));
+        for (const [x, y] of [[104, 44], [112, 40], [120, 46]]) g.r(x, y - i, 1, 6, hex("#ffd23f")).r(x - 2, y + 5 - i, 3, 2, hex("#ffd23f"));
+      } else {
+        g.r(58, 52, 66, 11, hex("#5a8ad8")).r(58, 50, 66, 3, hex("#fff2d0")).r(54, 46, 4, 18, hex("#7a4a2c")).r(124, 50, 4, 14, hex("#7a4a2c")).r(60, 47, 14, 5, hex("#ffffff"));
+        if (id === "su") {
+          for (let y = 0; y < 5; y++) for (let x = 0; x < 34 - y * 5; x++) if (hash(x, y, 4) > 0.15) g.p(62 + x + y * 2, 38 + y, hex("#8a7a5a"));
+          g.r(68, 41 + ((i * 3) % 9), 1, 3, hex("#4aa8e0")).r(67, 47, 3, 1, hex("#8ad8ff"));
+        }
+      }
+      if (id === "matkap") {
+        for (let k = 0; k < 7; k++) g.p(72 + k * 5 + (i % 2), 39 + ((k * 3 + i * 2) % 8), hex("#fff6ea"));
+        g.r(112, 8, 20, 14, hex("#7a4a2c")).r(114, 10, 16, 10, hex("#4fb0a8")).r(118, 13, 6, 4, hex("#ffd98a"));
+      }
+      put();
+      if (id === "su") {
+        stamp(c, up, 104, 31, { dir: 0, pose: "sit", step: 0 });
+        c.fillStyle = "#e8ecf8";
+        c.fillRect(118, 16, 16, 14);
+        c.fillStyle = "#4aa8e0";
+        c.fillRect(125, 12, 2, 6 + (i % 2));
+      } else if (id === "matkap") {
+        stamp(c, up, 98, 31, { dir: 2, pose: "work", step: hop(0) });
+        c.fillStyle = "#ffc93f";
+        c.fillRect(104 + (i % 2), 13, 7, 4);
+        c.fillStyle = "#a9b4cc";
+        c.fillRect(111 + (i % 2), 14, 3, 1);
+      } else if (id === "topuk") stamp(c, up, 40 + ((i * 24) % 96), 31, { dir: 2, pose: "walk", step: i });
+      else stamp(c, up, 126, 63, { dir: 2, flip: true, pose: "idle", step: hop(1) });
+      if (id === "pijama") stamp(c, p.look, 104, 63, { dir: 2, pose: "idle", step: hop(0) });
+      else {
+        stamp(c, p.look, 78, 60, { dir: 0, pose: "sit", step: 0 });
+        c.fillStyle = "#5a8ad8";
+        c.fillRect(66, 52, 58, 11);
+        c.fillStyle = "#8ab4f0";
+        c.fillRect(66, 52, 58, 2);
+      }
+      return;
+    }
+    if (id === "hali") {
+      g.r(0, 0, W, H, hex("#e0a070"));
+      for (let y = 0; y < H; y += 5) g.r(0, y, W, 1, hex("#cc8c5c"));
+      for (const y of [6, 40]) g.r(56, y, 26, 20, hex("#7a4a2c")).r(58, y + 2, 22, 18, hex("#9adcff")).r(68, y + 2, 2, 18, hex("#7a4a2c"));
+      for (const y of [28, 62]) {
+        g.r(40, y, 96, 4, hex("#c4bccf")).r(40, y, 96, 1, hex("#e8e0f2"));
+        for (let k = 0; k < 17; k++) g.r(42 + k * 6, y - 11, 1, 11, hex("#5a4a6a"));
+        g.r(40, y - 12, 96, 2, hex("#5a4a6a"));
+      }
+      // the carpet above, the wash below
+      g.r(98, 15 + (i % 2), 26, 22, hex("#c0344a")).r(100, 17 + (i % 2), 22, 18, hex("#ffd98a")).r(103, 20 + (i % 2), 16, 12, hex("#3a5a9a")).r(98, 37 + (i % 2), 26, 1, hex("#fff2d0"));
+      g.r(44, 43, 88, 1, hex("#fff6ea"));
+      for (let k = 0; k < 4; k++) g.r(90 + k * 11, 44, 8, 11, hex("#ffffff")).r(90 + k * 11, 54, 8, 1, hex("#c4d4e8"));
+      for (let k = 0; k < 16; k++) g.p(94 + ((k * 7) % 36), 38 + ((k * 5 + i * 3) % 18), hex(k % 2 ? "#a8793a" : "#c0344a"));
+      put();
+      stamp(c, up, 88, 27, { dir: 0, pose: "work", step: hop(0) });
+      stamp(c, p.look, 66, 61, { dir: 0, pose: "idle", step: hop(1) });
+      return;
+    }
+    if (id === "liste" || id === "benim" || id === "cati") {
+      const rain = id === "cati";
+      chamber(g, rain ? "#8a86a8" : "#d89a78", rain ? "#7a789a" : "#b0a8c0", 54);
+      g.r(60, 2, 56, 53, hex("#5a3422")).r(64, 5, 23, 48, hex("#bcd8ea")).r(89, 5, 23, 48, hex("#bcd8ea")).r(66, 7, 3, 44, hex("#e4f4fc")).r(86, 28, 2, 4, hex("#ffd23f")).r(90, 28, 2, 4, hex("#ffd23f"));
+      if (!rain) {
+        g.r(92, 11, 17, 21, hex("#fff6ea")).r(95, 14, 11, 2, hex("#c0344a")).r(95, 19, 10, 1, hex("#5a4a6a"));
+        if (id === "benim") g.r(95, 22, 10, 1, hex("#c0344a")).r(95, 24, 10, 1, hex("#c0344a"));
+        else g.r(95, 22, 5, 1, hex("#a79fb4"));
+      } else for (let k = 0; k < 40; k++) g.r((k * 37 + i * 5) % W, (k * 23 + i * 9) % 60, 1, 4, hex("#c8d8f4"));
+      put();
+      stamp(c, p.look, 48, 66, { dir: 2, pose: "idle", step: hop(0) });
+      stamp(c, up, 132, 66, { dir: 2, flip: true, pose: "idle", step: hop(1) });
+      if (rain) for (const [k, n] of ["zeki", "elif", "burak"].map((x) => w.npcs.find((q) => q.id === x)).entries()) {
+        if (n) stamp(c, n.look, 70 + k * 20, 62, { dir: 0, pose: "idle", step: hop(k % 2 ? 1 : 0) });
+        c.fillStyle = ["#c0344a", "#3b7be0", "#4fae55"][k];
+        c.fillRect(60 + k * 20, 26 - (k % 2) * 3, 20, 3);
+        c.fillRect(64 + k * 20, 23 - (k % 2) * 3, 12, 3);
+        c.fillStyle = "#2b2036";
+        c.fillRect(77 + k * 20, 29 - (k % 2) * 3, 1, 16);
+      }
+      return;
+    }
+    // the landing: two doors, stairs up, a lamp that goes out by itself
+    chamber(g, "#a8a0b8", "#7a7290", 52);
+    g.r(14, 10, 30, 43, hex("#5a3422")).r(17, 13, 24, 40, hex("#8a5230")).r(37, 32, 2, 3, hex("#ffd23f")).r(20, 17, 18, 10, hex("#7a4426")).r(20, 31, 14, 16, hex("#7a4426"));
+    for (let k = 0; k < 6; k++) g.r(120 + k * 10, 46 - k * 7, W - 120 - k * 10, 7, hex(k % 2 ? "#8f879e" : "#9d95ac")).r(120 + k * 10, 46 - k * 7, W - 120 - k * 10, 1, hex("#c8c0d8"));
+    g.r(84, 2, 8, 3, hex("#ffe9a0"));
+    for (let j = 0; j < 22; j++) for (let k = -j; k <= j; k++) if ((j + k) % 2 === 0) g.p(88 + k, 5 + j, blend(g.at(88 + k, 5 + j), hex("#ffe9a0"), 0.35));
+    if (id === "poset") g.e(56, 58, 7, 6, hex("#2b2a3a")).e(56, 56, 5, 4, hex("#454358")).r(54, 49, 4, 4, hex("#2b2a3a")).r(58, 53, 8, 6, hex("#fff6ea")).r(59, 55, 6, 1, hex("#5a4a6a"));
+    put();
+    stamp(c, p.look, id === "poset" ? 78 : 62, 64, { dir: 2, pose: "idle", step: hop(0) });
+    stamp(c, up, id === "sahanlik" ? 116 : 104, 62, { dir: 2, flip: true, pose: id === "asure" ? "carry" : "idle", step: hop(1) });
+    if (id === "asure") {
+      c.fillStyle = "#fff6ea";
+      c.fillRect(90, 44, 9, 4);
+      c.fillStyle = "#c0344a";
+      c.fillRect(91, 43, 7, 1);
+    }
+    if (id === "sahanlik" && i % 2) for (const [x, y] of [[84, 30], [92, 26], [88, 36]]) {
+      c.fillStyle = "#f2445a";
+      c.fillRect(x, y, 1, 5);
+      c.fillRect(x - 2, y + 2, 5, 1);
+    }
+  });
+}
+/** A kitchen with two people in it, a jar, and a chart held up by a banana. */
+function jar(w: World, id: string, mate: Look, full: number, night: boolean): string {
+  const p = w.player;
+  return film(`kavanoz|${id}|${full}|${night}|${sig(p.look)}|${sig(mate)}`, (g, c, i, hop, put) => {
+    chamber(g, night ? "#5a4a6a" : "#e8dcc0", night ? "#4a3a4a" : "#b09070", 48);
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) if ((x + y) % 2) g.r(48 + x * 8, 8 + y * 5, 7, 4, hex(night ? "#6a5a7a" : "#f4ecd8"));
+    // the fridge and what is on it
+    g.r(130, 4, 32, 56, hex("#dfe6f4")).r(130, 4, 32, 1, hex("#ffffff")).r(130, 24, 32, 1, hex("#9aa4bc")).r(133, 14, 2, 7, hex("#8a94ac")).r(133, 28, 2, 12, hex("#8a94ac"));
+    g.r(140, 28, 18, 18, hex("#fff6ea"));
+    for (let k = 0; k < 4; k++) g.r(142, 31 + k * 4, 5, 1, hex("#5a4a6a")).r(149, 30 + k * 4, 3, 3, hex(id === "cizelge" && k === 1 ? "#f2445a" : "#8ad08a")).r(153, 30 + k * 4, 3, 3, hex(k % 2 ? "#8ad08a" : "#d8d0e0"));
+    g.l(146, 27, 151, 26, hex("#ffd23f")).l(147, 28, 151, 27, hex("#ffd23f"));
+    // the counter, the jar
+    g.r(44, 38, 78, 4, hex("#8a5230")).r(44, 38, 78, 1, hex("#b0744a")).r(44, 42, 78, 18, hex(night ? "#4a5a8a" : "#7ab0a8")).r(82, 42, 1, 18, hex("#3a5a6a"));
+    g.r(76, 22, 15, 16, hex("#cfeaf4")).r(78, 19, 11, 3, hex("#e0443a")).r(76, 22, 1, 16, hex("#ffffff"));
+    const deep = Math.max(1, Math.min(13, Math.round(full / 8)));
+    for (let k = 0; k < deep * 4; k++) g.r(78 + ((k * 5) % 11), 37 - Math.floor(k / 4), 2, 1, hex(["#ffc93f", "#8ad08a", "#ff9ad5"][k % 3]));
+    if (id === "tost") g.r(100, 29, 16, 9, hex("#e0443a")).r(102, 27, 12, 2, hex("#5a4a6a")).r(104, 25 - (i % 2), 8, 3, hex("#e8b070"));
+    if (id === "eksik") g.r(94, 33, 9, 5, hex("#fff6ea")).r(95, 35, 6, 1, hex("#5a4a6a"));
+    if (night) lampOf(g, 24, 24);
+    put();
+    stamp(c, p.look, 58, 66, { dir: 2, pose: "idle", step: hop(0) });
+    stamp(c, mate, 112, 66, { dir: 2, flip: true, pose: "idle", step: hop(1) });
+  });
+}
+
 // ---- the rooms -----------------------------------------------------------------------------------------------------------------------------------------------------
 /** Whoever is there: the one who runs it, two or three of the others, and the player. */
 function crowd(w: World, ids: string[]): Look[] {
@@ -469,6 +611,8 @@ export function mahPic(w: World): string {
   if (k === "hal" || k === "veda") return parlour(w, petOf(w)?.coat ?? 0, k === "veda" ? "veda" : a, night);
   if (k === "kapida") return withDog(w, w.dogs?.find((c) => c.id === a)?.coat ?? 0, "kapida", null, night);
   if (k === "kopek" || k === "kveda") return withDog(w, kopekOf(w)?.coat ?? 0, k === "kveda" ? "kveda" : a, n ? look : null, night);
+  if (k === "ust") return floors(w, at.what ?? "", look, night);
+  if (k === "kavanoz") return jar(w, at.what ?? "", v.who.look, w.player.ortak?.f.kav ?? 0, night);
   if (k === "emek") return atWork(w, a, crowd(w, [emekOf(a)?.bas ?? "", ...(emekOf(a)?.kim ?? [])]), night);
   if (k === "meclis") return atWork(w, "meclis", [look, ...crowd(w, ["gulsum", "nurettin"])], night);
   if (k === "ihale") return atWork(w, a, a === "teklif" ? [v.who.look] : a === "savci" ? crowd(w, ["zeki"]) : a === "kirik" ? crowd(w, ["erkan"]) : [], night);

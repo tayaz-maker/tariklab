@@ -161,6 +161,7 @@ function over(w: World, q: Quarter, z: Parti): string {
   bump(p, "taninirlik", 0.6);
   p.house.dirt = clamp((p.house.dirt ?? 0) + 6 + l.length * 3, 0, 100);
   p.done.parti = (p.done.parti ?? 0) + 1;
+  if (z.ses >= 3) q.f.gurultu = dayOf(m); // the ceiling has heard it (sim/bina.ts)
   p.done.guest = (p.done.guest ?? 0) + l.length;
   if (how === "iyi") unOf(w).olay.ev = m; // something to be hung out
   rumour(w, "ev", "sen", ERTESI[how][0].replaceAll("{sen}", p.name), how === "iyi" ? 4 : 2, l.map((n) => n.id));

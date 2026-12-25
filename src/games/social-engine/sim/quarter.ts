@@ -1,9 +1,10 @@
-// The life of the quarter, put together: whoever else is at home (pet.ts, kopek.ts), rooms one belongs to (club.ts), the seal (vote.ts), Saturdays, the council and a pavement (meclis.ts), the shelf (shelf.ts), an
+// The life of the quarter, put together: whoever else is at home (pet.ts, kopek.ts), rooms one belongs to (club.ts), the seal (vote.ts), Saturdays, the council and a pavement (meclis.ts), the building (bina.ts), the shelf (shelf.ts), an
 // evening at one's own place and the contest in the yard (party.ts). All of them ask on the page of an evening (`career.at.k === "mah"`), and that page
 // is laid out here. What is said without a word is in wave.ts. It comes after the first screen (core/late.ts).
 import type { Career, Quarter, World } from "../core/types.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Face, View } from "./career.ts";
+import { BINA, binaAct, binaDates, binaFace, binaFill, binaMinute, binaPress, binaSheet, binaTale } from "./bina.ts";
 import { CLUBS, clubAct, clubCall, clubDates, clubDo, clubFace, clubFill, clubMinute, clubNow, clubPress, clubSheet, clubTale } from "./club.ts";
 import { waysOf } from "./fame.ts";
 import type { View as Sheet } from "./finance.ts";
@@ -27,12 +28,13 @@ export const ask = (w: World, id: string, what: string, m: number, own = false):
 const PET = ["geldi", "hal", "veda"],
   DOG = ["kapida", "kopek", "kveda"],
   WORK = ["emek", "meclis", "ihale"],
+  STAIRS = ["ust", "kavanoz"],
   CLUB = ["kulup", "kur"],
   SEAL = ["kampanya", "sandik", "muhur", "hesap", "sayim"];
 type Part = { tale: (w: World, at: At) => Tale | undefined; face: (w: World, at: At) => Face; fill: (w: World, at: At, t: string) => string; act: (w: World, at: At, way: number, ok: boolean) => string };
 const of = (k: string): Part =>
-  PET.includes(k) ? { tale: petTale, face: petFace, fill: petFill, act: petAct } : DOG.includes(k) ? { tale: dogTale, face: dogFace, fill: dogFill, act: dogAct } : WORK.includes(k) ? { tale: emekTale, face: emekFace, fill: emekFill, act: emekAct } : CLUB.includes(k) ? { tale: clubTale, face: clubFace, fill: clubFill, act: clubAct } : SEAL.includes(k) ? { tale: voteTale, face: voteFace, fill: voteFill, act: voteAct } : { tale: partyTale, face: partyFace, fill: partyFill, act: partyAct };
-const HEAD: Record<string, string> = { geldi: "Paspasta", hal: "Evde", veda: "Akşam", kapida: "Kapıda", kopek: "Köpek", kveda: "Akşam", emek: "Cumartesi", meclis: "Mahalle meclisi", ihale: "Klasör", kulup: "Toplantı", kur: "Senin kulübün", kampanya: "Seçime giderken", sandik: "Sandık", sayim: "Sayım", muhur: "Mühür", hesap: "Bir yıl sonra", parti: "Evde misafir", tarz: "Sokağın şıkı" };
+  PET.includes(k) ? { tale: petTale, face: petFace, fill: petFill, act: petAct } : DOG.includes(k) ? { tale: dogTale, face: dogFace, fill: dogFill, act: dogAct } : WORK.includes(k) ? { tale: emekTale, face: emekFace, fill: emekFill, act: emekAct } : STAIRS.includes(k) ? { tale: binaTale, face: binaFace, fill: binaFill, act: binaAct } : CLUB.includes(k) ? { tale: clubTale, face: clubFace, fill: clubFill, act: clubAct } : SEAL.includes(k) ? { tale: voteTale, face: voteFace, fill: voteFill, act: voteAct } : { tale: partyTale, face: partyFace, fill: partyFill, act: partyAct };
+const HEAD: Record<string, string> = { geldi: "Paspasta", hal: "Evde", veda: "Akşam", kapida: "Kapıda", kopek: "Köpek", kveda: "Akşam", emek: "Cumartesi", meclis: "Mahalle meclisi", ihale: "Klasör", ust: "Apartman", kavanoz: "Kavanoz", kulup: "Toplantı", kur: "Senin kulübün", kampanya: "Seçime giderken", sandik: "Sandık", sayim: "Sayım", muhur: "Mühür", hesap: "Bir yıl sonra", parti: "Evde misafir", tarz: "Sokağın şıkı" };
 /** What has come up, laid out. */
 export function mahView(w: World): View | null {
   const at = w.player.career.at!,
@@ -57,6 +59,7 @@ export function quarterMinute(w: World, m: number): void {
   voteMinute(w, m);
   shelfMinute(w, m);
   meclisMinute(w, q, m);
+  binaMinute(w, q, m);
   if (!q) return;
   petMinute(w, q, m);
   kopekMinute(w, q, m);
@@ -68,7 +71,7 @@ export function quarterMinute(w: World, m: number): void {
   partyMinute(w, q, m);
 }
 /** For the agenda. */
-export const quarterDates = (w: World): { id: string; m: number; title: string; note: string; heavy?: boolean }[] => (w.player.mah ? [...petDates(w), ...dogDates(w), ...emekDates(w), ...clubDates(w), ...voteDates(w), ...partyDates(w)] : []);
+export const quarterDates = (w: World): { id: string; m: number; title: string; note: string; heavy?: boolean }[] => (w.player.mah ? [...petDates(w), ...dogDates(w), ...emekDates(w), ...binaDates(w), ...clubDates(w), ...voteDates(w), ...partyDates(w)] : []);
 /** Why a year cannot be let go by just now. */
 export function quarterYear(w: World): string {
   const q = w.player.mah;
@@ -87,9 +90,9 @@ export function quarterCall(w: World): Hour | null {
 /** The one that is on just now. */
 export const quarterStop = (w: World): Hour | null => (partyNow(w) ? partyCall(w) : (clubNow(w) ?? emekNow(w)));
 export const quarterDo = (w: World): string => (partyNow(w) ? partyDo(w) : clubNow(w) ? clubDo(w) : emekDo(w));
-export const QUARTER = new Set(["kedi", "kopek", "emek", "kulup", "secim", "parti"]);
-export const quarterSheet = (w: World, id: string): Sheet => (PETS.has(id) ? petSheet(w) : DOGS.has(id) ? dogSheet(w) : EMEK.has(id) ? emekSheet(w) : CLUBS.has(id) ? clubSheet(w) : VOTE.has(id) ? voteSheet(w) : PARTI.has(id) ? partySheet(w) : petSheet(w));
-export const quarterPress = (w: World, id: string, action: string): string => (PETS.has(id) ? petDo(w, action) : DOGS.has(id) ? dogDo(w, action) : EMEK.has(id) ? emekPress(w, action) : CLUBS.has(id) ? clubPress(w, action) : VOTE.has(id) ? votePress(w, action) : partyPress(w, action));
+export const QUARTER = new Set(["kedi", "kopek", "emek", "bina", "kulup", "secim", "parti"]);
+export const quarterSheet = (w: World, id: string): Sheet => (PETS.has(id) ? petSheet(w) : DOGS.has(id) ? dogSheet(w) : EMEK.has(id) ? emekSheet(w) : BINA.has(id) ? binaSheet(w) : CLUBS.has(id) ? clubSheet(w) : VOTE.has(id) ? voteSheet(w) : PARTI.has(id) ? partySheet(w) : petSheet(w));
+export const quarterPress = (w: World, id: string, action: string): string => (PETS.has(id) ? petDo(w, action) : DOGS.has(id) ? dogDo(w, action) : EMEK.has(id) ? emekPress(w, action) : BINA.has(id) ? binaPress(w, action) : CLUBS.has(id) ? clubPress(w, action) : VOTE.has(id) ? votePress(w, action) : partyPress(w, action));
 /** What a room says when the light goes out. */
 const OUT = ["Işık söndü, kapı kilitlendi; konuşma kaldırımda bir çeyrek daha sürdü.", "Sandalyeler üst üste kondu. Seninki en üstte.", "Dağıldınız. Biri \"haftaya\" dedi; herkes haftayı kabul etti.", "Kapıda ayakkabı bağlarken en önemli şey söylendi; hep öyle olur."];
 /** And what is said when the sacks are at the kerb, the pot is washed, the pencils are counted. */

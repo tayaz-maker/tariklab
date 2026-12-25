@@ -1079,6 +1079,8 @@ export type Quarter = {
   kedi: { id: string; m: number; yas: number; sev: number; iyi: number; ac: number; kum: number; mama: number; tur: string; oyun: number; asi: number; had: Record<string, number>; next: number; emanet?: number } | null;
   /** The dog at home: since when, its age then in days, how fond, how it is, days of food and of which sort, minutes it has been out today. */
   kopek?: { id: string; m: number; yas: number; sev: number; iyi: number; mama: number; tur: string; yuru: number; asi: number; had: Record<string, number>; next: number; emanet?: number; bek?: number } | null;
+  /** Whoever lives over one's head: behind which door, who, how tense it is, when something next comes up, months they owe the building. */
+  ust?: { kapi: string; id: string; ger: number; next: number; had: Record<string, number>; borc: number; kahve: number; bek?: { id: string; m: number } };
   /** Saturdays one has put one's name down for; and how far one has got with the man with the folder. */
   emek?: Record<string, { n: number; son: number; had: string[]; kaci: number }>;
   ihale?: { st: 1 | 2 | 3 | 4 | 5 | 9; m: number; next: number };
