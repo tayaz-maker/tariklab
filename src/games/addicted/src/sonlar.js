@@ -45,7 +45,7 @@
   SAHNE.giris = {
     ciz(g, P, v, t, dt, d) {
       // Ses şehrin arkasından yükselir, logoyu avuçlar; aşağıda yanan tek pencere sensin
-      const { w, h, cx } = v, b = v.alt, hy = Math.round(kis(b * 0.93, 84, b - 8)), hex = d.hex || '#a678ff', son = kis((t - 0.2) / 1.8, 0, 1);
+      const { w, h, cx } = v, b = v.alt, hy = Math.round(kis(b * 0.93, Math.min(84, b + 6), Math.max(b - 8, Math.min(84, b + 6)))), hex = d.hex || '#a678ff', son = kis((t - 0.2) / 1.8, 0, 1);
       sehirGece(g, P, w, h, hy, t, hex);
       const F = dev(), k = !v.dar && cx > 128 && b > 130 ? 2 : 1, tab = hy + 12, s = kis((tab - 26) / 82, 0.7, 1.72), ly = Math.round(tab - 81 * s + 15 * s + 6), lw = 118 * k;
       parla(g, cx, tab - 78 * s, 100 * s, hex, (0.36 + 0.06 * Math.sin(t * 0.9)) * son); parla(g, cx, hy, w * 0.6, '#ff7ab8', 0.16, 24);

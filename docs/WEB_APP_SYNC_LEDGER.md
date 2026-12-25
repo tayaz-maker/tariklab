@@ -3253,3 +3253,30 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the save version (11). An older save opens; the card is there on the next morning.
 - **Proof:** six new test files (`tests/quarter`, `sokak`, `kopek`, `meclis`, `bina`, `kart`), six new browser checks of the same names, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-25 — Polish across the site: the home page, Sources and nine games
+
+The owner asked for one careful pass over everything except SOCIAL ENGINE (which is being worked on). Every page and game was
+opened at 320, 390 x 632, 844 x 390 and 1280 px, entered, and played by a random walker that measured each screen (text that leaves
+the screen or is cut, text under 11 px, touch targets, contrast, names of controls, errors). The approved look is unchanged; rules
+and saves are untouched. What was found and repaired:
+
+- **Home page:** the count on a shelf plate ("5 oyun") fell to 9 px on a phone held sideways; it now stays at 11 px.
+- **Sources:** on a phone held sideways the shelf filled the whole first screen; it now gives way so the page's name is seen.
+- **Tab titles:** every page now reads "Name · TarikLab" (some said "| TLab", two had no site name).
+- **HANEDANIAN:** the name was cut at the right edge at 320 px and the first button lay under the fold; "Destan" broke as "Dest/an"
+  beside its two links, which now take a line of their own on narrow screens; the vote line in the top bar has a full touch area.
+- **ADDICTED:** on a 390 x 632 phone the 18+ panel covered half of the logo; names in the choice grids were 8.5 to 9.5 px and
+  "Ketamin" broke in the middle at 320 px (now whole, 9.5 to 10.5 px, four columns on the narrowest phones); the faint text colour
+  failed its contrast and is a shade lighter; a few labels of 9 to 10 px are 10.5 px; a notice no longer lies on the phone's title
+  and close button while the phone is open; the guide's close button and its tasks have a full touch area; the logo's flicker stops
+  for players who asked for less motion.
+- **Apartman:** the small plates and faces on the plan have a full touch area on phones; the four quality choices stand in two tidy
+  rows instead of leaving one alone; a plate's note no longer covers the title of the map settings.
+- **SON KÖY MANAGER:** the marks on the village (24 to 28 px) have a full touch area; the way back to the games is tall enough to hit.
+- **Racon Manager:** faint ink on paper and on the police file, and the "küs" stamp, now pass their contrast.
+- **TC SIM:** on phones narrower than 360 px the portrait button had no name for a screen reader.
+- **FETRET, TC SIM: Boardworld, Çete Savaşları:** looked at on all four screens and played; nothing needed changing.
+- **Saves:** no field, no key. **Sound:** none.
+- **Proof:** the measuring scripts live outside the repository; the checks of each game and the pinned files were renewed.
+- Native follow-up: yes, the same style changes where the app carries these games.

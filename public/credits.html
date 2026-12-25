@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kaynaklar | TLab</title>
+    <title>Kaynaklar · TarikLab</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/brand/yazi/kapi-a.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/brand/yazi/yazi.css" />
@@ -125,7 +125,8 @@
       /* One centimetre of the photographs is --cm, as in portal.css. All ten books stand side by side in one bay; the
          photograph begins under its lamp. */
       .case {
-        --cm: min(100vw / 39.2, 12.4px);
+        /* On a low screen (a phone on its side) the bay gives way, so the page's name is on the first screen too. */
+        --cm: min(100vw / 39.2, 12.4px, max(5px, (100vh - 150px) / 31.2));
         height: calc(var(--cm) * 31.2);
         overflow: hidden;
         background:
@@ -510,7 +511,7 @@
             return;
           }
           var C = locale === "pl" ? I.CREDITS_PL : I.CREDITS_EN;
-          document.title = C.h1 + " | TLab";
+          document.title = C.h1 + " · TarikLab";
           name("back", C.back.replace(/^\W+/, ""));
           var html = "<h1>" + C.h1 + '</h1><p class="kicker">' + C.kicker + "</p>";
           C.sections.forEach(function (s) {
