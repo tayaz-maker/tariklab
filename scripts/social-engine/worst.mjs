@@ -338,7 +338,10 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
           m = window.__se.minute(),
           was = JSON.stringify(p.body);
         Object.assign(p.body, { ill: 1, flu: m + 9000, alkol: 90 });
-        for (const k of ["eroin", "kokain", "amfetamin", "alkol", "sigara", "esrar"]) Object.assign(p.body.dep, { [k]: 90 }), Object.assign(p.body.last, { [k]: m - 4000 });
+        for (const k of ["eroin", "kokain", "amfetamin", "alkol", "sigara", "esrar"]) {
+          p.body.dep[k] = 90;
+          p.body.last[k] = m - 4000;
+        }
         for (const k of ["esrar", "amfetamin", "kokain", "eroin"]) p.body.high[k] = 900;
         return was;
       });
