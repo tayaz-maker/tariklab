@@ -566,6 +566,8 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Bakılmayan düşünür.** Altı günden sonra tayfa kapıyı kimin çaldığını sayar; içerideki bir gece konuşabilir ve dosyana bir satır girer. Bakılan ağzını açmaz, çıkınca önce senin kapına gelir.
 - **Tersi de olur:** sen içerideyken sana bağlı bir tayfa her cuma evine ₺90 bırakır; kapıda bunu ilk söylenen sözden öğrenirsin.
 
+**Sonuç (D9e ve D9f):** 945 sınama. Yeni iki sınama dosyası (`donem`, `vefa`), iki yeni tarayıcı sınaması; ikisi de üç tarayıcıda ve en geniş yazıyla sorunsuz (59 an, 173 bakış). Bekçi: takvimin en zor üç haftasında 13 hayat, 505 durak; verilen sözlerle 13 hayat, 496 durak; **kaçan yok**. **Yaparken bulunan iki eski hata düzeltildi:** (1) bir komşunun ziline taşınan **yeni gelen**, kayıttan dönünce yeni olduğunu ve kimin yakını olduğunu unutuyordu (`fitNpc` artık `gen`, `since`, `kin` alanlarını da saklar; eski kayıtlarda geri verilir, bundan sonra yazılıp saklanmayan her alanı bir sınama yakalar); (2) geç kalan birini beklerken iftar daveti kapıyı çalıyor, verilen söz kaçıyordu. Üç hayat sınaması artık ay sayısıyla değil yaşla sınırlıdır ve bir yılın geçmesine yalnız boş cüzdanın ya da doktorun engel olabildiğini de denetler.
+
 **Sonuç (D9d):** 917 sınama. Sonuncusu her sayfadaki her düğmeye, otuz üç tür hayatta, bir kopyanın içinde birer kere basıyor (`tests/buttons.test.ts`); ilk bulduğu: “Elinin işi” sayfasındaki saz, boya, tezgâh ve saksı düğmeleri hiçbir şey ısmarlamıyormuş. Düzeldi. İş, yol ve sokak sayfaları üç tarayıcıda ve en geniş harfle 296 bakışta sorunsuz; on üç yolcu hayatın on dört gününde görülmesi gereken 456 anın hepsi görüldü. Gazeteyle çekçek aynı güne sığsa da asgari ücret etmiyor; kalbi eliyle çalıştıran, zara bırakandan iki kat şanslı.
 
 **Sonuç (D9c):** Oyun ve su sayfaları üç tarayıcıda ve en geniş harfle 181 bakışta sorunsuz. On üç hayatın on dört gününde görülmesi gereken 479 anın hepsi görüldü. Yeşil masanın sekiz bahsinin toplamı ₺98; kupadan da kimse geçinemiyor.
@@ -769,7 +771,7 @@ GTA 6'da golf, drone yarışı ve gösteri atlayışı → W4; The Sims'te bozuk
 
 ## D8 Çevre ve ün
 
-Üç parçadır; her biri ayrı PR ve ayrı yayındır: **D8a Bağımlılık** ✓, **D8b Ün ve sır** ✓, **D8c Mahalle hayatı** ✓, **D9a Hâl ve heves** ✓, **D9b Beden ve akşam** ✓, **D9c Oyun ve su** ✓, **D9d İş, yol ve sokak** ✓. D9 bitti. (D8b büyüdüğü için ikiye ayrıldı **[Öneri]**: önce telefonun ve ağızların işi, sonra kapının, kaldırımın ve evin işi.)
+Üç parçadır; her biri ayrı PR ve ayrı yayındır: **D8a Bağımlılık** ✓, **D8b Ün ve sır** ✓, **D8c Mahalle hayatı** ✓, **D9a Hâl ve heves** ✓, **D9b Beden ve akşam** ✓, **D9c Oyun ve su** ✓, **D9d İş, yol ve sokak** ✓, **D9e Yılların izi** ✓, **D9f Verilen sözler** ✓. (D8b büyüdüğü için ikiye ayrıldı **[Öneri]**: önce telefonun ve ağızların işi, sonra kapının, kaldırımın ve evin işi.)
 
 ### D8a Bağımlılık (ADDICTED'ın tamamı)
 
@@ -955,7 +957,7 @@ yalnız başına bırakandan belirgin biçimde sık başarır; metin taraması d
 
 **Kanıt:** hiçbiri yalnız menü değildir; "boş zaman" düzeni (D1) bunları kendi seçer.
 
-### D9 dört parçadır, tek yayında çıktı [Öneri]
+### D9 altı parçadır, iki yayında çıktı [Öneri]
 
 Dört parça ayrı ayrı yazıldı ve denendi; yayın bir taneydi, çünkü dördü aynı gün hazır oldu ve her yayın Cloudflare'in dakikasından yer.
 
@@ -965,6 +967,8 @@ Dört parça ayrı ayrı yazıldı ve denendi; yayın bir taneydi, çünkü dör
 | **D9b Beden ve akşam** | spor salonu ve görünüş; dövme, sakal, tırnak; birlikte dışarı çıkmak (sinema, tiyatro, stand-up, konser, yemek, kütüphane); hediye seçmek; Sokhane'de dans ve kapı; dövüş gecesi, bilek güreşi, poligon |
 | **D9c Oyun ve su** | bilardo, basketbol, turnuva, sokak yarışı, yüzme, piknik; sandal, dalış, güneşlenme, lunapark, kartopu; oyun salonu, internet kafe, evde oyun |
 | **D9d İş, yol ve sokak** | gazete dağıtma, geri dönüşüm; hafta sonu kaçamağı, tatil, pasaport ve vize; sokakta kendiliğinden olanlar |
+| **D9e Yılların izi** | dolu, sarsıntı, iki kapalı yıl, aşı; elektrik ve su kesintisi; çanta, sigorta |
+| **D9f Verilen sözler** | kefil, senet, görücü çayı, düşen anne baba, koruyucu aile, vasiyet, yuvarlak yaşlar, takas |
 
 ### D9a Hâl ve heves
 
@@ -1037,6 +1041,32 @@ Dört parça ayrı ayrı yazıldı ve denendi; yayın bir taneydi, çünkü dör
 - **Her an kendi saatinde gelir:** "sabah altı buçuk" diyen an altı buçukta, "gün batımı" diyen gün batımında (`SAATI`). İki an arasında geçen günler hızlı geçer.
 - **Kendi başına:** istekler kırk dokuz oldu (iki gün uzaklaşmak, gazete, çekçek, zor durumda birinin yanında durmak).
 - **Seçim sırasında bırakılanlar** (yapılmadı): çocuk için ayrı pasaport ve muvafakat, seyahat sigortası, uçağı kaçırmak. Istanbul'un öteki yakasına günübirlik gitmek W1'in işidir.
+
+### D9e Yılların izi [Öneri]
+
+Sahibinin sözü (25 Aralık 2026, 11:30): "Hataları düzeltiriz. Önemli olan eksik olmasın." **[Karar]** Bunun üzerine takvim bir daha tarandı: oyun 2017'de başlıyor ve yıllarca sürüyor, ama yılların kendisi hiç kapıyı çalmıyordu.
+
+**Yapıldı, canlıda (25 Aralık 2026, PR #555).** Kodun notları HANDOFF.md "D9e" bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Kendi gününde gelen on bir şey:** 27 Temmuz 2017 akşamı dolu (17.40 ile 18.02 arası düşer, 18.50'ye kadar yerde durur); 26 Eylül 2019, 13.59'da on beş saniye; 11 Mart 2020 gecesi haber; 16 Mart kapanan kapılar; 20 Mart akşamı pencereler; 10 Nisan gecesi kuyruk; 1 Haziran açılan kapılar; 1 Temmuz 2021 son mektup; 6 Şubat 2023 sabahı;
+  11 Mart 2023'te mahalleye gelen misafir; 29 Ekim 2023 akşamı yüzüncü yıl. Her biri bir kere, saatinde, kim oradaysa ona gelir. **Yöneten, karar veren, konuşan kimsenin adı geçmez;** olanlar mahallede olanlardır.
+- **İki yıl boyunca kapılar:** on mektubun günleri ve saatleri `core/genelge.ts` tablosundadır: ne kapalı, ne zaman sokağa çıkılmaz, maaşın ne kadarı yatar, dükkâna müşterinin ne kadarı gelir. Kapıda kâğıt asılıdır; söz verilmiş akşam, kupa, ders, tatil ertelenir, parası döner. Sokağa çıkana önce söz söylenir, sonra ceza yazılır; tasmadaki köpek bir sebeptir.
+- **Hastalık:** tezgâhta duran daha çok karşılaşır; hastalanan on gün evdedir, çorbası gelir. Aşı sırası yaşa göredir; iki iğneden sonra hafif geçer. Kimse bir sayfada yanlış seçti diye ölmez.
+- **Hazırlık işe yarar:** nalburdan sekiz parçalık bir **çanta** (toplam ₺72), bankadan **deprem sigortası** (kapı başına yılda ₺118). Dolu gecesi halı seren arabasını kurtarır; masanın altına giren sallantıda en doğrusunu yapmıştır.
+- **Herhangi bir yılda:** iki ila beş akşam **elektrik**, bir iki gün **su** gider; üç yılda bir lamba sallanır. Buzdolabı, asansör, dersin ışığı ve telefonun şarjı bunu bilir. Akşam yemeğinin ortasında kimseye sorulmaz.
+- **Kaynaklar:** dolu: Diken, Sözcü, Hürriyet (27.7.2017); sarsıntı 5,8: NTV, Habertürk, MTA (26.9.2019); ilk vaka ve ilk yasak: NTV (11.3.2020; 10–12.4.2020); kafeler 22.00'ye kadar: bianet (1.6.2020); kapanma ve açılış: NTV, CNN Türk, TRT Haber (14.4–17.5.2021; 1.7.2021); otuz yaş üstü aşı: bianet (20.6.2021).
+  **Ayrıca doğrulanmadı:** 16–17 Mart 2020'nin saatleri, 20 Kasım ve 1 Aralık 2020 ile 2 Mart 2021 mektuplarının ayrıntısı, öbür yaşların aşı günleri, sokağa çıkma cezasının ₺3.150 olduğu.
+
+### D9f Verilen sözler [Öneri]
+
+**Yapıldı, canlıda (25 Aralık 2026, PR #555).** Kodun notları HANDOFF.md "D9f" bölümündedir. Hepsi **reddedilebilir**, hiçbiri sormadan başlamaz. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Kefil:** bir komşu kredisine imza ister; on iki ay sürer, biter ya da ödemez ve banka seni arar. Sen de kefil bulabilirsin: krediyi büyütür, taksidi aksatırsan önce onu ararlar.
+- **Senet:** mobilyacıda altı ay, yüzde on iki farkla. Ödenmeyen iki senette iki adam gelir, eşya girdiği kapıdan çıkar.
+- **Görücü çayı:** bir teyze perşembe dörde "tesadüf" ayarlar; çınarın altında üç bardak, sonunda bir numara ya da bir tebessüm. Kiminle ilgilendiğin tanışma uygulamasından okunur.
+- **Düşen anne ya da baba:** altmış altısından sonra bir telefon gelir. Dört yol: yanına almak (ayda ₺110 ve uykun), bakıcı (₺900), yurt (₺1.500), kardeşte kalması (₺250 ve onun sabrı). On dört an yaşanır; hiçbirinde "doğru" yazmaz.
+- **Koruyucu aile:** muhtarlıkta bir form, evde bir ziyaret, bir cumartesi kursu, bir telefon, küçük sandalyeli bir oda, kapıda bir sırt çantası; bir yıl sonra hâkim çocuğa sorar. Yaş 25–62; sabıkası, icrası, ağır alışkanlığı olana verilmez. Aylık destek ₺900: bakanlığın 16 Ekim 2017'de söylediği ortalama (aralığı ₺527–1.154, memurlar.net, 29.8.2017).
+  Çocuğa bir şey olduğu, istenmediği ya da geri verildiği bir sahne **yoktur**.
+- **Vasiyet:** bir kâğıt, muhtarlıkta. Evin yarısı birine bırakılabilir; kalanın payı hepsinindir. Hayvanın kime kalacağı ve son satır okunur (D5d'deki miras bundan sonra işler).
+- **Yuvarlak yaşlar:** otuz, kırk, kırk beş, elli, altmış; her biri bir kere, gününde. **Lise buluşması** yirminci yılda. **Takas:** Elden'de eşyaya eşya.
 
 ---
 
