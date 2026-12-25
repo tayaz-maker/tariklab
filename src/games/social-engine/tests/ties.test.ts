@@ -51,6 +51,16 @@ import { disBench } from "../sim/dis.ts";
 import { basla, bilgi, kalpSans, olayAct, olayDef, olayMinute, sokOf } from "../sim/olay.ts";
 import { cekHiz, cekPress, copBak, destePress, kapilar, kapiya } from "../sim/ufak.ts";
 import { yolAct, yolOf, yolOver } from "../sim/yol.ts";
+import { donemMinute, donemOf } from "../sim/donem.ts";
+import { sorDis } from "../sim/dis.ts";
+import { partyWhy } from "../sim/party.ts";
+import { schoolCall } from "../sim/school.ts";
+import { clubCall, clubMinute } from "../sim/club.ts";
+import { emptyQuarter } from "../sim/quarter.ts";
+import { atHome } from "../sim/house.ts";
+import { gunNo, maasPayi, musteriPayi } from "../core/genelge.ts";
+import { KULUPLER } from "../world/club.ts";
+import { yerOf } from "../sim/yol.ts";
 import { makeKid } from "../sim/child.ts";
 import { ARMAGAN, RAF } from "../world/gezi.ts";
 import { moveChance, startFight } from "../sim/fight.ts";
@@ -1306,3 +1316,91 @@ test("a journey: a marriage, a child, a mother, pots, a line to hang out, a book
   assert.equal(p.un!.olay.yol, minuteOf(w), "something to hang on the line");
   assert.ok(p.done.yol === 1 && y.gitti.kas && w.talk.list.some((r) => /Kaş/.test(r.text)), "and to be told about");
 });
+
+test("the calendar: tin, glass and pots; a wage, a till, a lesson, a club, a cup and a ticket; somebody's cough; a bag that is opened for everybody", () => {
+  const on = (iso: string, tod: number): World => {
+      const w = calm(8, gunNo(iso), tod);
+      donemOf(w);
+      return w;
+    },
+    ask = (w: World) => (id: string, what: string, own = false): void => sorDis(w, id, what, own),
+    pass = (w: World, minutes: number): void => {
+      for (let i = 0; i < minutes; i++) {
+        w.tick += TPM;
+        donemMinute(w, minuteOf(w), ask(w));
+      }
+    };
+  // ---- ice on what one owns
+  let w = on("2017-07-27", hm(17, 30)),
+    p = w.player;
+  p.cars.push({ ...makeWheels(w, "araba", 60, 11.6, "own", { tax: 1e12 }), id: 1, cond: 80 });
+  p.props = ["a", "b", "c", "d", "e", "f", "g", "h"].map((id) => ({ id, kind: "daire", label: id, base: 1, paid: 1, let: false }) as World["player"]["props"][number]);
+  hobiOf(w).saksi = [{ id: "domates", m: minuteOf(w), su: minuteOf(w), kuru: 0 }, null];
+  pass(w, 8);
+  assert.equal(p.career.at?.id, "donem:dolu");
+  momentAct(w, "2");
+  assert.ok(p.cars[0].cond < 70, `${p.cars[0].cond}`);
+  assert.ok(p.props.some((q) => q.faults?.some((x) => x.k === "cam")), JSON.stringify(p.props.map((q) => q.faults)));
+  assert.ok(hobiOf(w).saksi[0]!.kuru > 0, JSON.stringify(hobiOf(w).saksi));
+  // ---- fifteen seconds are felt, and a bag by the door is everybody's
+  w = on("2019-09-26", hm(13, 50));
+  p = w.player;
+  donemOf(w).canta = ["su", "duduk", "fener", "pil", "ilk", "battaniye", "biskuvi", "evrak"];
+  pass(w, 6);
+  momentAct(w, "0");
+  assert.ok(p.duygu!.l.some((q) => q[1] === "yersallandi"), "it stays in the legs");
+  assert.match(ring(w, "nuri"), /Hat yok/, "and in the telephone");
+  const all = (): number => w.npcs.reduce((s, n) => s + (n.rel.player ?? 0), 0),
+    before = all();
+  sorDis(w, "donem:meydan", "donem");
+  momentAct(w, "0");
+  assert.ok(all() > before + 20 && donemOf(w).canta.length === 5);
+  // ---- the week the paper was hung up: whatever had been agreed on
+  w = on("2020-03-18", hm(11));
+  p = w.player;
+  const day = dayOf(minuteOf(w)),
+    purse = p.fin.bank;
+  p.gezi = { ...geziOf(w), plan: { k: "sinema", id: "vapur", m: (day + 2) * DAY + hm(20, 30), who: "elif", st: "soz", adim: 0 } };
+  yolOf(w).soz = { yer: "agva", kim: [], ne: "otobus", m: (day + 3) * DAY + hm(8), tl: 320 };
+  disOf(w).tur = { id: "tavla", n: 1, m: (day + 1) * DAY + hm(20), el: ["a", "b", "c"] };
+  p.mah = emptyQuarter();
+  p.mah.kulup = { [KULUPLER[0].id]: { m: 0, n: 9, kaci: 0, bag: 40, son: -1, had: [] } };
+  const heart = by(w, "elif").rel.player ?? 0;
+  pass(w, 12);
+  assert.ok(!p.gezi.plan && !p.yol!.soz && !p.dis!.tur && p.fin.bank > purse + 319, "what was paid comes back");
+  assert.equal(by(w, "elif").rel.player ?? 0, heart, "and nobody is blamed for it");
+  assert.match(partyWhy(w), /genelge/);
+  assert.equal(clubCall(w), null);
+  const k = KULUPLER[0],
+    evening = day + ((k.gun - dowOf(day * DAY) + 7) % 7);
+  w.tick = (evening * DAY + hm(23, 30) - 300) * TPM;
+  clubMinute(w, p.mah, minuteOf(w));
+  assert.ok(p.mah.kulup[k.id].bag > 40 && !p.mah.kulup[k.id].kaci, "it has met on a screen");
+  assert.ok(maasPayi(minuteOf(w), true) < 0.7 && musteriPayi(evening * DAY + 720, true) < 0.5, "a wage and a till know of it");
+  assert.match(serviceAct(w, "hamam", "kese", 0), /özledik|Kapı kilitli|ışık yanıyor/i);
+  // ---- a lesson at one's own table
+  w = on("2020-03-18", hm(9));
+  p = w.player;
+  assert.match(enrolled(w), /ekranda/);
+  // ---- a cough: one's own, and whoever stood near it
+  w = on("2020-11-12", hm(15));
+  p = w.player;
+  by(w, "nuri").hidden = null;
+  sorDis(w, "donem:hasta", "donem", true);
+  const good = p.stats.maneviyat;
+  momentAct(w, "2");
+  assert.ok((p.body.flu ?? 0) > minuteOf(w) && w.npcs.some((n) => (n.flu ?? 0) > minuteOf(w)) && p.stats.maneviyat < good - 5);
+  void [atHome, yerOf];
+});
+/** At a school in the middle of a term, a quarter of an hour before a lesson: where that lesson is. */
+function enrolled(w: World): string {
+  const p = w.player,
+    m = minuteOf(w);
+  p.school.at = { id: "saglik", since: m - 30 * DAY, exam: m + 60 * DAY, steps: 2, day: -1, read: -1, paid: 1e9, frozen: 0, burs: false, pals: [] } as unknown as World["player"]["school"]["at"];
+  for (let t = m; t < m + 7 * DAY; t += 10) {
+    w.tick = (t - 300) * TPM;
+    const c = schoolCall(w);
+    if (c) return `${c.name} · ${c.label}`;
+  }
+  return "";
+}
