@@ -609,6 +609,7 @@ export type Player = {
   yol?: Yol;
   /** What the years have brought, and what one has done about it (sim/donem.ts). */
   donem?: Donem;
+  vefa?: Vefa;
   /** Who looks, what is known, what comes back (sim/fame.ts). */
   un?: Fame;
   /** What the drivers think of one, how many rides there have been, what has come up in them and when (sim/dama.ts). */
@@ -730,6 +731,26 @@ export type Sok = {
   cek?: { m: number; kg: Record<string, number>; had: string[]; bul: string[] } | null;
   f: Record<string, number>;
 };
+/** What one owes to others and what others owe to one (sim/vefa.ts). */
+export interface Vefa {
+  /** What waits to be asked, until which day; `own`: only the player can answer. */
+  sira: { id: string; until: number; own?: 1 }[];
+  /** Whose loan one has signed for: how much in all, what a month is, how many are left, the next day, how often in a row it has not come. */
+  kefil: { id: string; sum: number; ay: number; kalan: number; next: number; gec: number } | null;
+  /** Who has signed for one's own. */
+  kefilim: { id: string; m: number } | null;
+  /** Notes for a thing already carried up the stairs: which, what a month is, how many are left, the next day, how often it was put off. */
+  senet: { id: number; k: string; ad: string; ay: number; kalan: number; next: number; gec: number }[];
+  /** An afternoon under a plane tree: with whom, whose idea, when. */
+  cay: { id: string; by: string; m: number } | null;
+  /** Somebody of one's own who cannot be alone any more: who, how it has been arranged, since when, when something comes up next, what has. */
+  bakim: { id: "anne" | "baba"; how: string; m: number; next: number; had: string[] } | null;
+  /** On the way to a child: how far it has come (1 to 6), when the next step is, which one it is, a name, how old. */
+  yuva: { st: number; next: number; n: number; c: string; yas: number } | null;
+  /** What is written on a sheet of paper: the home ("esit" or which child), the animal's next friend, the last line. */
+  kagit: { m: number; ev: string; can: string; soz: number } | null;
+  f: Record<string, number>;
+}
 /** Which of the days that come once have been, by minute; what is in the bag by the door; until when the walls are insured; needles in the arm and the last
  *  of them; the illness of those two years, and until when one stays in. */
 export type Donem = {
@@ -787,8 +808,9 @@ export type Ad = {
   why: number; since: number; until: number;
   /** Looked over: 0 not yet, 1 to no avail, 2 seen for what it is. */
   bak: 0 | 1 | 2;
-  /** The price has been talked about. */
+  /** The price has been talked about; and so has a swap. */
   paz: boolean;
+  tak?: boolean;
   seen?: boolean;
   /** Whose it really is, if it was never the seller's. */
   hot?: string;

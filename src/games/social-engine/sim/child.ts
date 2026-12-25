@@ -185,6 +185,7 @@ export function careWhy(w: World, k: Kid, c: Care, m = minuteOf(w)): string {
   return "";
 }
 /** Whoever would be there if nobody had been asked. */
+export const uygunBakim = (w: World, k: Kid, m: number): string => fit(w, k, m);
 function fit(w: World, k: Kid, m: number): string {
   const age = ageOf(k, m);
   if (age >= 14) return "";

@@ -32,6 +32,9 @@ const hush = () => {
     // and the days that come once, and an evening without light, come to somebody else (sim/donem.ts)
     p.donem ??= { gor: {}, canta: [], dask: 0, asi: 0, asiM: 0, cov: null, f: {} };
     p.donem.f.sus = 1;
+    // nobody comes with a form, an aunt or a hip (sim/vefa.ts)
+    p.vefa ??= { sira: [], kefil: null, kefilim: null, senet: [], cay: null, bakim: null, yuva: null, kagit: null, f: {} };
+    p.vefa.f.sus = 1;
   };
 };
 

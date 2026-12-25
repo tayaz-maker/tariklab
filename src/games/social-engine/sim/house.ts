@@ -269,14 +269,15 @@ const fitsHere = (x: number, y: number, room: number): boolean => [-0.2, 0.2].ev
 const payAny = (p: Player, v: number): boolean => spend(p, v, "eşya") !== null;
 export const nameOfThing = (k: string): string => FURN[k]?.name ?? BETTER[k]?.name ?? k;
 /** Order something: paid now, carried up tomorrow morning. */
-export function order(w: World, k: string): string {
+/** `senet`: against six notes (sim/vefa.ts), nothing is paid today. */
+export function order(w: World, k: string, senet = false): string {
   const p = w.player,
     h = p.house,
     f = FURN[k] ?? BETTER[k];
   if (!f) return "Öyle bir şey satmıyoruz.";
   if (BETTER[k] && (h.up[k] || h.orders.some((o) => o.k === k))) return "Ondan zaten var.";
   if (h.items.length + h.box.length + h.orders.length >= 24) return "Eve sığmaz; önce bir şeyleri elden çıkar.";
-  if (!payAny(p, f.price)) return `${f.name} ${tl(f.price)}; hesabında ve cebinde o kadar yok.`;
+  if (!senet && !payAny(p, f.price)) return `${f.name} ${tl(f.price)}; hesabında ve cebinde o kadar yok.`;
   h.orders.push({ k, m: (dayOf(minuteOf(w)) + 1) * DAY + hm(10, 30) });
   p.done.ordered = (p.done.ordered ?? 0) + 1;
   return `Sipariş alındı: ${f.name}, ${tl(f.price)}. Yarın 10:30'da kapında.`;
@@ -299,7 +300,7 @@ export function houseView(w: World): View {
     h = p.house,
     m = minuteOf(w);
   return {
-    title: "Tepe Mobilya", sub: "Tepe Apartmanı'nın altı. Sahibi Hicran Hanım: \"Taksit yok, tatlı söz var.\" 10:00–20:00.",
+    title: "Tepe Mobilya", sub: "Tepe Apartmanı'nın altı. Sahibi Hicran Hanım: \"Taksit yok, tatlı söz var. Tanıdığa senet.\" 10:00–20:00.",
     lines: [["Cebindeki", tl(p.money)], ["Bankada", tl(p.fin.bank)], ["Evin", `${tasteWord(sumOf(p, "zevk"))} · rahatlık ${sumOf(p, "rahat")}`]],
     closed: shopOpen(m) ? undefined : "Kapalı",
     groups: shopOpen(m)
