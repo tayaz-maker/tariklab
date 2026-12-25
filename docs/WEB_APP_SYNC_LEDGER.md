@@ -3290,3 +3290,14 @@ and saves are untouched. What was found and repaired:
 - **Unchanged:** the look, the save key, the balance of the random events (the new stories are queued by talks, never drawn). An older save opens with four strangers in it.
 - **Proof:** `src/games/addicted/test/komsu.js` (programme, memory, news, every way of every story, old save, limits, twenty whole games), `python3 src/games/addicted/test/hepsi.py`.
 - Native follow-up: no.
+
+## 2026-12-25 — Apartman: six people who come and go
+
+- **What:** the first wave of the owner's cast for Apartman (`docs/npc/TarikLab_NPC_kadrosu.md`): Mazlum Davacı, Leyal Teyze, Firuze Kadın, Cabbar Dede, Bilal Düzgün and Gürkan Hamamcı. None of them takes a door; they are a neighbour from the block across, a sister on a visit, a cook, the night watchman, a nephew and a lodger. Each has two door stories (a meeting, then a matter with two ways and a refusal), a memory of what the manager answered, five steps of closeness and sixteen lines in one voice, in Turkish, English and Polish.
+- **Where:** the door (twelve new stories among the seasonal ones), the phone's Building page ("Gelen giden": who they are, how close, this week's word).
+- **Limits kept:** everybody is an adult; no joke about faith, origin or disability; in-game names only; nobody is only good or only bad.
+- **Unchanged:** the sixteen neighbours, the look, the save keys. An older save opens and has met nobody.
+- **Not taken:** the Grok pack's three scenes for Apartman; one pays a gift from the building's cash, which the rules forbid.
+- **Proof:** `scripts/apartman-konuklar.test.mjs` (cards, three languages, both ways of every story, memory, six played years, old saves), the other Apartman tests unchanged and green.
+- Native follow-up: no.
+

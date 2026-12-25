@@ -35,6 +35,25 @@ estate's own label sat in its place. They open between weeks 8 and 19 now.
 **A cheaper-dues matter is answered by cheaper dues.** `lower-dues` is a budget motion and also one answer to
 the neighbouring estate's price; with that matter in front of the meeting the vote is about it and closes it.
 
+## People who come and go
+
+`konuklar.js`: six people who are not behind one of the doors, the first wave of `docs/npc/TarikLab_NPC_kadrosu.md`
+under their in-game names. Mazlum Davacı from the block across with his petitions and binoculars, Leyal Teyze in a bed at
+Sevim's window, Firuze Kadın who cooks for Rıza, Cabbar Dede the night watchman, Bilal Düzgün who is sorry on everybody's
+behalf, Gürkan Hamamcı behind the door of Elif's back room.
+
+- **Two door stories each.** A meeting, then a matter with two ways and a refusal; every way pleases somebody and costs
+  somebody else. They are entries of `MEVSIM_OLAY`, so the door, the vote faces and the save treat them like any seasonal
+  story. A guest knocks when it is their turn, four weeks after their first story at the earliest, and never the week after
+  another guest.
+- **Memory.** The second story begins with what the guest remembers of the first answer (`olayGovde`). `s.apt.konuk` keeps
+  the step, the closeness (five steps from stranger to companion) and the last five things; a save without it reads as
+  nobody met.
+- **The phone's Building page** lists who has been met under "Gelen giden": who they are, how close, and this week's word.
+  The week after an answer they speak of it; later they talk about each other; the secret is said only to a confidant.
+- Sixteen lines each in Turkish, English and Polish. The default building has fourteen neighbours (`r0` to `r13`); the
+  stories name only those.
+
 ## Marks
 
 `izler.js`: fourteen decisions and choices leave something standing on the estate (scaffolding for five
@@ -61,6 +80,7 @@ ten-block estate needs five more and takes them from a short filler list.
 | `cozumler.js`, `basliklar.js` | answers and titles of every matter |
 | `kisiler.js`, `yuzler.js` | sixteen neighbours: habits, words, promises; four moods each; the portraits are sculpted, lit and rendered in code by `scripts/apartman-studyo/` and served as WebP (`gorsel/`) |
 | `izler.js` | what decisions leave standing on the estate |
+| `konuklar.js` | six people who come and go: cards, lines, two door stories each, what they remember |
 | `mevsim.js`, `tur.js`, `grup.js`, `gazete.js`, `karne.js`, `takvim.js` | seasons, night scenes, group chat, headlines and classifieds, goals and report card, calendar and weather |
 | `ekran.js`, `app.js`, `style.css` | the screens as pure markup, the controller, the look |
 | `map3d.js`, `bina3d.js`, `cevre3d.js` | camera, pins, picking and quality; the estate itself and its neighbourhood (procedural geometry and shaders, no image files) |

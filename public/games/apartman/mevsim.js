@@ -3,10 +3,12 @@
 // earthquake. At most one a week, each once a year. Effects use uygula() in
 // motor.js. [tr, en, pl]
 
+import { KONUK_OLAY } from "./konuklar.js";
+
 const p = (s, id) => s.building?.parts?.find((x) => x.id === id)?.condition ?? 60;
 
 /** hafta: window inside the year (1..48). */
-export const MEVSIM_OLAY = [
+const MEVSIM = [
   { id: "kalorifer", hafta: [3, 7], kim: ["r0", "r5", "r4"],
     b: ["Kalorifer ne zaman yansın?", "When does the heating go on?", "Kiedy włączamy ogrzewanie?"],
     g: ["Hasan “kasımdan önce yakılmaz” diyor. Ayşe “kızım montla ödev yapıyor” diyor. Kemal'in elinde geçen yılın faturası var.", "Hasan: “Never before November.” Ayşe: “My girl does her homework in her coat.” Kemal is holding last year's bill.", "Hasan: „Nigdy przed listopadem.” Ayşe: „Mała odrabia lekcje w kurtce.” Kemal trzyma zeszłoroczny rachunek."],
@@ -145,6 +147,10 @@ export const MEVSIM_OLAY = [
       { id: "duduk", ad: ["Düdüğü çerçevelet, kapıyı kilitle", "Frame the whistle and lock the door", "Opraw gwizdek i zamknij drzwi"], etki: { guven: { r1: 8, r0: 5, r9: 3 }, kasa: -10 } },
     ] },
 ];
+/** The seasons first, then the people who come and go (konuklar.js). */
+export const MEVSIM_OLAY = [...MEVSIM, ...KONUK_OLAY];
+/** The body of a door story; a guest's second one begins with what they remember. */
+export const olayGovde = (o, s) => (typeof o.g === "function" ? o.g(s) : o.g);
 
 /** Lift label by condition, the way Turkish inspections colour them. */
 export function asansorEtiketi(kondisyon) {
