@@ -1,0 +1,152 @@
+[
+  {
+    "id": "raco-soz-57",
+    "soz_no": 57,
+    "yer": "Necati'nin dükkânı, ayna",
+    "konusan": "Necati",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Mr. Holmes, they were the footprints of a gigantic hound!\n\nBay Holmes, bunlar devasa bir köpeğin ayak izleriydi!",
+        "yazar": "Arthur Conan Doyle",
+        "eser": "Baskervillerin Köpeği",
+        "etki": "Aynada iz. Necati bunu masal diye keserse dükkân borcu taksitlenmez. Dinlersen o gün tıraş ücreti silinir, borç bir gün daha durur.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "raco-soz-58",
+    "soz_no": 58,
+    "yer": "Kahve, İsmail",
+    "konusan": "İsmail",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "The world is full of obvious things which nobody by any chance ever observes.\n\nDünya, kimsenin şans eseri bile fark etmediği apaçık şeylerle dolu.",
+        "yazar": "Arthur Conan Doyle",
+        "eser": "Baskervillerin Köpeği",
+        "etki": "İsmail'in gördüğü şeyi sorarsan bir ihbarın adını öğrenirsin, Sabri'nin bağı -2 çünkü sen sordun. Sormazsan ad sende kalmaz.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "raco-soz-73",
+    "soz_no": 73,
+    "yer": "Berber koltuğu",
+    "konusan": "Necati",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Kız alırsan soydan, et alırsan koldan.",
+        "yazar": null,
+        "eser": null,
+        "etki": "Necati bu sözü söyler. Kabul edersen bir işi 'aileden' birine verirsin, pay bölünür. Reddedersen Necati bağ -2, iş sende kalır.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  },
+  {
+    "id": "raco-soz-74",
+    "soz_no": 74,
+    "yer": "Cevdet'in yanında",
+    "konusan": "Cevdet Sivri",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Şeytan bile günah peşinde bu kadar takıntılı değildir.",
+        "yazar": null,
+        "eser": null,
+        "etki": "Cevdet bu sözü duyunca işi büyütmek ister. Büyütmek heat değil, bu oyunda gürültü ve Sabri'nin çekilmesi. Küçültmek Cevdet bağ -3.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  },
+  {
+    "id": "raco-soz-75",
+    "soz_no": 75,
+    "yer": "Nuri",
+    "konusan": "Nuri",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Bizi kandıranlar kandırılmış.",
+        "yazar": null,
+        "eser": null,
+        "etki": "Nuri iki tarafa aynı cümleyi satmışsa bu söz onu durdurur: o gün ikinci satış olmaz, ilk satışın parası geri istenmez. Durdurmazsan iki satış, ertesi gün İsmail kovar.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  },
+  {
+    "id": "raco-soz-69",
+    "soz_no": 69,
+    "yer": "Fazıl'ın defteri",
+    "konusan": "Fazıl",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "İflas eden kasap son kuzuyu kendisine kesermiş.",
+        "yazar": null,
+        "eser": null,
+        "etki": "Kasa eksiye düşünce Fazıl son kalemi kendine ayırmak ister. İzin payı onun cebine gider, defter açık kalır. Vermezsen Fazıl çekilir, o ay hesap sende.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  }
+]

@@ -1,0 +1,71 @@
+[
+  {
+    "id": "ra-ic-01",
+    "yer": "Kahve",
+    "konusan": "Nuri",
+    "kosul": "Nuri ekipte, İsmail dükkânda.",
+    "metin": "Nuri aynı cümleyi ikinci kulağa da götürmek üzere.",
+    "secenekler": [
+      {
+        "id": "dur",
+        "metin": "Durdur.",
+        "etki": "ikinci satış olmaz. ilk para geri gelmez. İsmail kovmaz.",
+        "sonuc": "Nuri o gün bir ağız."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak, satsın.",
+        "etki": "iki para. ertesi gün İsmail kapıyı koyar, Nuri o gün yok.",
+        "sonuc": "Kahve bir gün onsuz."
+      }
+    ],
+    "baglandigi_sistem": "Nuri fişi, İsmail ilişkisi.",
+    "neden_faydali": "Gizli satış bir kapıya bağlanır."
+  },
+  {
+    "id": "ra-ic-02",
+    "yer": "Defter",
+    "konusan": "Fazıl",
+    "kosul": "Kasa eksi.",
+    "metin": "Fazıl son kalemi kendine çekiyor.",
+    "secenekler": [
+      {
+        "id": "ver",
+        "metin": "Ver.",
+        "etki": "o kalem onun. defter açık kalır.",
+        "sonuc": "Ay kapanmaz."
+      },
+      {
+        "id": "yok",
+        "metin": "Verme.",
+        "etki": "Fazıl çekilir. ayın hesabı sende.",
+        "sonuc": "Defter sensiz."
+      }
+    ],
+    "baglandigi_sistem": "Fazıl fişi.",
+    "neden_faydali": "Yuvarlanan pay bir seçim."
+  },
+  {
+    "id": "ra-ic-03",
+    "yer": "Berber",
+    "konusan": "Necati",
+    "kosul": "Necati'nin borcu duruyor.",
+    "metin": "Necati halk sözünü söyler. İş ailenden birine gidebilir. Sözün sahibi yok.",
+    "secenekler": [
+      {
+        "id": "bol",
+        "metin": "Böl.",
+        "etki": "pay ikiye. borç bir gün daha bekler.",
+        "sonuc": "Ayna susar."
+      },
+      {
+        "id": "ret",
+        "metin": "Ret.",
+        "etki": "iş sende. Necati bağ -2.",
+        "sonuc": "Söz reddedildi."
+      }
+    ],
+    "baglandigi_sistem": "Necati borç, pay.",
+    "neden_faydali": "Öğüt kabulü payı böler."
+  }
+]
