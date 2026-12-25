@@ -33,6 +33,7 @@ Whatever they write is in the repository already; run one only to change its res
 | `pl/build.mjs`, `racon-dil/` | Polish packs, Racon's three languages |
 | `ip/third-party-notices.mjs` | `docs/ip/THIRD_PARTY_NOTICES.md` |
 | `social-engine/`, `daramcik-pack-sync.mjs` | SOCIAL ENGINE's build and the shared Daramcık texts |
+| `daramcik-pack-audit.mjs` | What differs between the shared pack (TC SIM, Boardworld) and SOCIAL ENGINE |
 
 `fixtures/` holds real saves of older versions, packed. They have to open for ever; never edit one
 (`fixtures/lossless-sources.json` has the fingerprint of every original).

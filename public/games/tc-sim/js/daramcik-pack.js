@@ -105,10 +105,10 @@ export const STUFF = {
   sarap: { label: "Şarap (şişe, 5 kadeh)", price: 25, uses: 5, shop: "tekel", verb: "Bir kadeh iç", alkol: 14, dep: 0.5, onset: 2 * DAY },
   raki: { label: "Rakı (35'lik, 5 duble)", price: 46, uses: 5, shop: "tekel", verb: "Bir duble iç", alkol: 19, dep: 0.7, onset: 2 * DAY },
   sigara: { label: "Sigara (paket, 20 dal)", price: 11, uses: 20, shop: "tekel", verb: "Bir dal yak", mins: 20, dep: 1.2, onset: 180 },
-  esrar: { label: "Esrar (3 sarımlık)", price: 60, uses: 3, shop: "torbaci", illegal: true, verb: "Bir tane sar", mins: 180, dep: 1.5, onset: 3 * DAY },
-  amfetamin: { label: "Amfetamin (hap)", price: 35, uses: 1, shop: "torbaci", illegal: true, verb: "Yut", mins: 360, dep: 5, onset: DAY, od: 0.008 },
-  kokain: { label: "Kokain (gram, 4 çizgi)", price: 350, uses: 4, shop: "torbaci", illegal: true, verb: "Bir çizgi çek", mins: 45, dep: 6, onset: DAY, od: 0.012 },
-  eroin: { label: "Eroin (paket, 2 kullanımlık)", price: 80, uses: 2, shop: "torbaci", illegal: true, verb: "Kullan", mins: 240, dep: 14, onset: 10 * 60, od: 0.03 },
+  esrar: { label: "Esrar", price: 60, uses: 3, shop: "torbaci", illegal: true, verb: "Kullan", mins: 180, dep: 1.5, onset: 3 * DAY },
+  amfetamin: { label: "Amfetamin", price: 35, uses: 1, shop: "torbaci", illegal: true, verb: "Kullan", mins: 360, dep: 5, onset: DAY, od: 0.008 },
+  kokain: { label: "Kokain", price: 350, uses: 4, shop: "torbaci", illegal: true, verb: "Kullan", mins: 45, dep: 6, onset: DAY, od: 0.012 },
+  eroin: { label: "Eroin", price: 80, uses: 2, shop: "torbaci", illegal: true, verb: "Kullan", mins: 240, dep: 14, onset: 10 * 60, od: 0.03 },
   bicak: { label: "Sustalı", price: 45, uses: 1, shop: "silah", weapon: 1 },
   levye: { label: "Levye", price: 60, uses: 1, shop: "silah" },
   tabanca: { label: "Kaçak tabanca", price: 1900, uses: 1, shop: "silah", illegal: true, weapon: 3 },
@@ -408,18 +408,22 @@ const canHelpAtMarket = (h) => timeOk(h, () => h.dow() === MARKET_DAY && between
 
 export const NIGHTS = {
   pavyon: { label: "Pavyon arkası", text: "Loş bir koridor, ince duvarlar. Ucuzdur, tekin değildir.", price: 150, moral: 8, rob: 0.12, raid: 0.06, ill: 0.09 },
-  amhane: { label: "Amhane", text: "Kapısında bekçi, duvarında haftalık muayene cetveli. Herkes bilir, kimse gitmez.", price: 250, moral: 10, rob: 0.02, raid: 0.01, ill: 0.035 },
-  daire: { label: "Randevu dairesi", text: "Sessiz bir apartman katı; kapıda telefonla teyit alınır.", price: 400, moral: 12, rob: 0.03, raid: 0.02, ill: 0.05 },
-  otel: { label: "Lüks otel süiti", text: "Karşı yakada beş yıldızlı bir otel; kimse kimseye soru sormaz.", price: 1200, moral: 18, rob: 0.005, raid: 0.003, ill: 0.015 },
+  // SOCIAL ENGINE ile aynı (sim/night.ts): Amhane, randevu dairesinin yerindedir; kapıda kural bellidir
+  amhane: { label: "Amhane", text: "Amvere Çıkmazı No: 2. Sessiz bir ev; herkes yetişkin, herkes kendi isteğiyle. Kural bellidir: kondomsuz olmaz.", price: 400, moral: 12, rob: 0.03, raid: 0.02, ill: 0.05 },
+  otel: { label: "Lüks otel süiti", text: "Karşı yakada beş yıldızlı bir otel; kimse kimseye soru sormaz.", price: 1200, moral: 18, rob: 0.005, raid: 0.003, ill: 0.02 },
 };
 const LICENCE_FEE = 1350;
+const RUBBER = 9; // üçlü paket; Amhane kapıda tek tek satar
 
 function night(pk, h, tier) {
   const n = NIGHTS[tier];
   if (!n) return "Öyle bir yer yok.";
   if (h.age() < 18) return "Bu kapı on sekiz yaşından küçüklere açılmaz.";
   if (tier === "amhane" && pk.body.sti?.seen) return "Kapıdaki hemşire seni geri çevirdi: önce tedavi, sonra Amhane.";
-  if (h.cash() < money(h, n.price)) return `${n.label} ${tl(h, n.price)}; cebinde ${h.fmt(h.cash())} var.`;
+  // Amhane'de kural: kondomsuz olmaz. Yanında yoksa kapıda bir tane satılır.
+  const kapida = tier === "amhane" && !has(pk, "kondom") ? RUBBER / 3 : 0;
+  if (h.cash() < money(h, n.price + kapida)) return `${n.label} ${tl(h, n.price + kapida)}; cebinde ${h.fmt(h.cash())} var.`;
+  if (kapida) { h.pay(money(h, kapida), "Amhane · prezervatif"); pk.inv.kondom = 1; }
   h.pay(money(h, n.price), n.label);
   pk.done.night = (pk.done.night ?? 0) + 1;
   h.mood(n.moral);
@@ -709,13 +713,23 @@ export const CRIMES = {
   yankesici: { label: "Hırsızlık (yankesicilik)", days: [8, 20], fine: 1500, weight: 1 },
   tezgah: { label: "Hırsızlık (tezgâhtan)", days: [4, 12], fine: 900, weight: 1 },
   darp: { label: "Kasten yaralama", days: [8, 18], fine: 2000, weight: 2 },
-  soygun: { label: "Gece vakti işyerinden hırsızlık", days: [18, 32], fine: 0, weight: 3 },
-  harac: { label: "Tehdit ve haraç", days: [18, 32], fine: 0, weight: 3 },
-  gasp: { label: "Yağma (gasp)", days: [28, 45], fine: 0, weight: 4 },
-  ticaret: { label: "Uyuşturucu ticareti", days: [28, 45], fine: 0, weight: 4 },
+  soygun: { label: "Gece vakti işyerinden hırsızlık", days: [14, 26], fine: 0, weight: 3 },
+  harac: { label: "Tehdit ve haraç", days: [14, 26], fine: 0, weight: 3 },
+  gasp: { label: "Yağma (gasp)", days: [24, 40], fine: 0, weight: 4 },
+  ticaret: { label: "Uyuşturucu ticareti", days: [24, 40], fine: 0, weight: 4 },
   madde: { label: "Kullanmak için madde bulundurma", days: [2, 6], fine: 600, weight: 1 },
   silah: { label: "Ruhsatsız silah taşıma", days: [10, 20], fine: 0, weight: 2 },
   rusvet: { label: "Rüşvet teklifi", days: [10, 20], fine: 3000, weight: 2 },
+  // SOCIAL ENGINE'deki öbür suçlar (sim/crime.ts); bu pakette henüz işlenemez, ceza cetveli aynı kalsın diye durur
+  arac: { label: "Araç hırsızlığı", days: [15, 28], fine: 0, weight: 3 },
+  trafik: { label: "Taksirle yaralama, olay yerini terk", days: [6, 16], fine: 1800, weight: 2 },
+  kacma: { label: "Dur ihtarına uymamak", days: [3, 9], fine: 900, weight: 1 },
+  kacak: { label: "Kaçak mal taşımak", days: [5, 12], fine: 1600, weight: 1 },
+  calinti: { label: "Çalıntı eşya satmak", days: [4, 10], fine: 1300, weight: 1 },
+  aklama: { label: "Kara para aklama", days: [16, 30], fine: 0, weight: 3 },
+  nitelikli: { label: "Nitelikli hırsızlık", days: [24, 40], fine: 0, weight: 4 },
+  mala: { label: "Mala zarar verme", days: [2, 6], fine: 700, weight: 1 },
+  ihale: { label: "İhaleye fesat karıştırma", days: [14, 28], fine: 0, weight: 3 },
 };
 export const LAWYER_FEE = 2500;
 export const MAX_DAYS = 45;
@@ -1507,7 +1521,7 @@ function bond(pk, h, id) {
 
 export const BUCKET = 8;
 export const FISH_PRICE = 1;
-export const JOBS_PER_DAY = 5;
+export const JOBS_PER_DAY = 4;
 export const SHOVEL_MINUTES = 35;
 const CATCH = ["Bir istavrit", "Bir çinekop", "Bir izmarit", "Bir kefal", "Bir istavrit"];
 const VOWELS = "aıoueiöü";

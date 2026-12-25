@@ -33,17 +33,35 @@ const days = (pk, { h, st }, n) => {
 const noon = (w) => (w.st.now = Math.floor(w.st.now / DAY) * DAY + 12 * 60 + (w.h.dow() === 6 ? DAY : 0));
 const catchIt = (k, more = {}) => ({ k, at: 122 * DAY, show: 125 * DAY, seen: false, known: false, med: 0, calm: false, ...more });
 
-test("Amhane is the second of four doors: dearer and safer than the back of the pavyon, for adults only", () => {
-  const { pavyon, amhane, daire, otel } = P.NIGHTS;
-  assert.deepEqual(Object.keys(P.NIGHTS), ["pavyon", "amhane", "daire", "otel"]);
+test("Amhane is the second of three doors, as in SOCIAL ENGINE: dearer and safer than the back of the pavyon, adults only, never without a condom", () => {
+  const { pavyon, amhane, otel } = P.NIGHTS;
+  assert.deepEqual(Object.keys(P.NIGHTS), ["pavyon", "amhane", "otel"]);
   assert.equal(amhane.label, "Amhane");
+  // the numbers of sim/night.ts in SOCIAL ENGINE, where the house stands in the place of the flat
+  assert.deepEqual([amhane.price, amhane.moral, amhane.rob, amhane.raid, amhane.ill], [400, 12, 0.03, 0.02, 0.05]);
+  assert.deepEqual([pavyon.price, pavyon.ill, otel.price, otel.ill], [150, 0.09, 1200, 0.02]);
+  assert.match(amhane.text, /kondomsuz olmaz/);
   for (const risk of ["rob", "raid", "ill"]) assert.ok(amhane[risk] < pavyon[risk], risk);
-  assert.ok(pavyon.price < amhane.price && amhane.price < daire.price && daire.price < otel.price);
+  assert.ok(pavyon.price < amhane.price && amhane.price < otel.price);
   const child = host({ age: 17 });
   assert.match(P.packAct(P.createPack(), child.h, "gece:amhane"), /on sekiz/);
   assert.ok(!P.packMenu(P.createPack(), child.h).some((s) => s.id === "gece"));
+  assert.equal(P.packAct(P.createPack(), host().h, "gece:daire"), "Öyle bir yer yok.");
   const pk = P.createPack(), grown = host();
+  const once = grown.st.cash;
   assert.match(P.packAct(pk, grown.h, "gece:amhane"), /Geceyi orada geçirdin|Kapı kırıldı/);
+  // nobody goes in without one: the door sells a single one, and it is used that night
+  assert.ok(once - grown.st.cash >= grown.h.px(400) + grown.h.px(3), `paid ${once - grown.st.cash}`);
+  assert.equal(pk.inv.kondom, undefined);
+  const own = P.createPack(), second = host();
+  own.inv.kondom = 3;
+  const before = second.st.cash;
+  P.packAct(own, second.h, "gece:amhane");
+  assert.equal(own.inv.kondom, 2, "whoever brings one uses their own");
+  assert.ok(before - second.st.cash < second.h.px(400) + second.h.px(3) || before - second.st.cash > second.h.px(403), "nothing is sold at the door then, whatever else the night costs");
+  const poor = host();
+  poor.st.cash = poor.h.px(401);
+  assert.match(P.packAct(P.createPack(), poor.h, "gece:amhane"), /cebinde/);
 });
 
 test("a condom stops most of it, and the house is safer than the corridor", () => {
@@ -59,7 +77,8 @@ test("a condom stops most of it, and the house is safer than the corridor", () =
   };
   const corridor = caught("pavyon"), house = caught("amhane");
   assert.ok(corridor > 0.06 && corridor < 0.11, `pavyon ${corridor}`);
-  assert.ok(house > 0.02 && house < 0.05, `amhane ${house}`);
+  // the house lets nobody in without one, so it is far safer than the corridor without
+  assert.ok(house > 0.004 && house < 0.03 && house < corridor / 3, `amhane ${house}`);
   assert.ok(caught("pavyon", true) < corridor / 3);
 });
 
