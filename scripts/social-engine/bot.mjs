@@ -38,6 +38,7 @@ import { disChecks } from "./dis.mjs";
 import { yolChecks } from "./yol.mjs";
 import { donemChecks } from "./donem.mjs";
 import { vefaChecks } from "./vefa.mjs";
+import { zanaatChecks } from "./zanaat.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
@@ -801,6 +802,7 @@ try {
   report.checks.yol = await yolChecks(browser, base, out);
   report.checks.donem = await donemChecks(browser, base, out);
   report.checks.vefa = await vefaChecks(browser, base, out);
+  report.checks.zanaat = await zanaatChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

@@ -42,6 +42,8 @@ const hush = () => {
     // nobody comes with a form, an aunt or a hip (sim/vefa.ts)
     p.vefa ??= { sira: [], kefil: null, kefilim: null, senet: [], cay: null, bakim: null, yuva: null, kagit: null, f: {} };
     p.vefa.f.sus = 1;
+    p.zanaat ??= { yaz: [], oyku: [], sis: null, orulen: [], kare: {}, kus: {}, kavanoz: [], mat: 0, set: null, sira: [], f: {} };
+    p.zanaat.f.sus = 1;
   };
 };
 
