@@ -12,6 +12,8 @@ import { rint, rnd, rnd2 } from "../core/rng.ts";
 import { bump } from "./stats.ts";
 import { DRUGS, STUFF, armed, has, hold } from "./vice.ts";
 import { say, visible } from "./npc.ts";
+import { belgePay } from "./meclis.ts";
+import { panik } from "./sokak.ts";
 import { VENUES, isOpenAt, venueAt, isHome, homeOfTier, isShopRoom } from "../world/map.ts";
 import type { View } from "./finance.ts";
 import { mettle, startFight } from "./fight.ts";
@@ -49,6 +51,7 @@ export const CRIMES: Record<string, { label: string; days: [number, number]; fin
   aklama: { label: "Kara para aklama", days: [16, 30], fine: 0, weight: 3 },
   nitelikli: { label: "Nitelikli hırsızlık", days: [24, 40], fine: 0, weight: 4 },
   mala: { label: "Mala zarar verme", days: [2, 6], fine: 700, weight: 1 },
+  ihale: { label: "İhaleye fesat karıştırma", days: [14, 28], fine: 0, weight: 3 },
 };
 export const LAWYER_FEE = 2500;
 /** For a paper that says what the police know. */
@@ -222,6 +225,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
     record(w, "gasp", seen || !night ? 0.9 : 0.55, seen || !night ? 34 : 20);
     p.money = r2(p.money + got);
     say(w, m, `${n.title} ${night ? "gece karanlığında" : "güpegündüz"} soyulmuş. Karakola gitmiş.`);
+    if (allHere()) panik(w, p.x, p.y, 8);
     return `${n.title} titreyerek cebindekileri uzattı: ${tl(got)}. Koşarak uzaklaştı; polise gidecek.`;
   }
   if (id === "kasa") return holdUp(w, n);
@@ -394,7 +398,7 @@ export function verdict(w: World): string {
   if (l.sabika > 0) days = Math.round(days * 1.3);
   if (lawyer === 2) days = Math.round(days * 0.7);
   if (l.surrendered) days = Math.round(days * 0.75);
-  if (allHere()) days = Math.round(days * cezaPay(p));
+  if (allHere()) days = Math.round(days * cezaPay(p) * (belgePay(w) ? 0.9 : 1));
   // time already spent on remand counts
   const served = l.remand ? Math.max(0, Math.round((m - (l.trial - 3 * DAY)) / DAY)) : 0;
   const total = days;

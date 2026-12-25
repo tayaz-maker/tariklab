@@ -17,6 +17,7 @@ import type { Tale, Way } from "../world/nizam.ts";
 import { SERVICES } from "../world/map.ts";
 import { BEKLEYEN, YUZLES, NIYET_HATIRLAT } from "../world/sabah.ts";
 import type { View, WayOut } from "./career.ts";
+import { companion } from "./pet.ts";
 import { ageOf, bossOf, momentView } from "./career.ts";
 import { postOf } from "../world/jobs.ts";
 import { record } from "./crime.ts";
@@ -100,13 +101,13 @@ export function halt(w: World, m: number): Halt[] {
     out: Halt[] = [];
   if (p.hunger >= 55) out.push("ac");
   if (p.stats.moral < 32) out.push("kizgin");
-  if (!talked(p, night(m)) && !(married(p) && p.love.huzur >= 45) && niyetOf(p.huy, m) !== "gunaydin") out.push("yalniz");
+  if (!talked(p, night(m)) && !(married(p) && p.love.huzur >= 45) && niyetOf(p.huy, m) !== "gunaydin" && !companion(w)) out.push("yalniz");
   if (p.energy < 28) out.push("yorgun");
   return out;
 }
 const known = (w: World, h: Habit): boolean => Object.keys(h.bilen).length > 0 || !!w.player.story.hasan?.f.sponsor;
 /** Something of one's own today: a pitch, a game, a book, a rod, a hall. */
-const ownThing = (p: Player, day: number): boolean => [p.done.idmanDay, p.done.okeyDay, p.done.tavlaDay, p.done.uyeDay, p.done.prayDay, p.rpg.readDay].includes(day);
+const ownThing = (p: Player, day: number): boolean => [p.done.idmanDay, p.done.okeyDay, p.done.tavlaDay, p.done.uyeDay, p.done.prayDay, p.done.kulupDay, p.rpg.readDay].includes(day);
 /** Which of the strong answers would be true, said tonight. */
 export const TRUE: Record<string, (w: World, h: Habit, m: number) => boolean> = {
   sadece: (_w, h, m) => (h.k[h.kim]?.days ?? []).some((d) => d < night(m) && d >= night(m) - 12),

@@ -25,6 +25,8 @@ import type { View } from "./finance.ts";
 import { spend } from "./purse.ts";
 import { powerOn, waterOn } from "./bills.ts";
 import { allHere } from "../core/late.ts";
+import { bekci, kovdu } from "./kopek.ts";
+import { kapiTehlike } from "./meclis.ts";
 import { evdenGider } from "./saat.ts";
 
 export type Furn = {
@@ -511,13 +513,21 @@ export function burglarOdds(w: World): number {
   const p = w.player,
     v = sumOf(p, "goz");
   if (v < 3) return 0;
-  return Math.min(0.045, 0.004 + v * 0.0024) * (p.house.up.kilit ? 0.35 : 1) * (p.law.racon >= 40 ? 0.4 : 1) * (w.turf[turfAt(...homeDoor(p))].who === "sen" ? 0.5 : 1);
+  return Math.min(0.045, 0.004 + v * 0.0024) * (p.house.up.kilit ? 0.35 : 1) * (p.law.racon >= 40 ? 0.4 : 1) * (w.turf[turfAt(...homeDoor(p))].who === "sen" ? 0.5 : 1) * (w.yapi && allHere() ? kapiTehlike(w) : 1);
 }
 function burglar(w: World, m: number): void {
   const p = w.player,
     h = p.house,
     home = atHome(w);
   if (rnd2(w) >= burglarOdds(w)) return;
+  // somebody at the door who does not ask who it is
+  if (allHere() && bekci(w) < 1 && rnd2(w) >= bekci(w)) {
+    const said = kovdu(w);
+    if (home) w.toast = { text: said, tick: w.tick };
+    else sms(w, "not", said);
+    p.done.kovdu = (p.done.kovdu ?? 0) + 1;
+    return;
+  }
   if (h.up.alarm && rnd2(w) < 0.8) {
     if (home) w.toast = { text: "Alarm çaldı! Merdivende koşan ayak sesleri; kapı sağlam.", tick: w.tick };
     else sms(w, "karakol", "Evinizdeki alarm çaldı, ekip yönlendirildi. Kapıda zorlama izi var, içeri girilmemiş.");

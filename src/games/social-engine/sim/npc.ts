@@ -510,6 +510,15 @@ export function visitHome(w: World, n: Npc, home: string, minutes: number): bool
   return goSpot(w, n, `${home}.misafir`, dur("visit", minutes));
 }
 
+/** Asked to an evening at somebody's place: to a spot of their own in the room, for as long as it lasts. */
+export function comeOver(w: World, n: Npc, x: number, y: number, minutes: number): boolean {
+  const busy = ["sleep", "work", "workHidden", "waitFerry", "ride", "nobet"],
+    m = minuteOf(w);
+  if (n.hidden === "away" || n.tram || w.convo?.npc === n.id || busy.includes(n.act.type) || busy.includes(n.goal?.type ?? "") || (n.flu ?? 0) > m || (n.hurt ?? 0) > m) return false;
+  release(w, n);
+  return goTo(w, n, x, y, dur("visit", minutes), true);
+}
+
 /** Sent to stand somewhere in the evening by whoever they work for: only if nothing of their own is in the way. */
 export function postAt(w: World, n: Npc, x: number, y: number, minutes: number): boolean {
   const busy = ["sleep", "work", "workHidden", "waitFerry", "ride", "visit", "nobet"],
@@ -582,7 +591,7 @@ export function npcTick(w: World, n: Npc, rain: boolean, winter = false): void {
     dy = ty - n.y,
     d = Math.sqrt(dx * dx + dy * dy),
     // on the pitch they run after the ball, not stroll
-    step = n.speed * (rain && !isSheltered(n.x, n.y) ? 1.18 : 1) * (winter ? 1.07 : 1) * (n.goal?.type === "play" && n.x > 106 ? 2.3 : 1) * (n.rides ? 2.1 : 1);
+    step = n.speed * (rain && !isSheltered(n.x, n.y) ? 1.18 : 1) * (winter ? 1.07 : 1) * (n.goal?.type === "play" && n.x > 106 ? 2.3 : n.goal?.type === "kacis" ? 2.6 : 1) * (n.rides ? 2.1 : 1);
   if (d <= step) {
     n.x = tx;
     n.y = ty;

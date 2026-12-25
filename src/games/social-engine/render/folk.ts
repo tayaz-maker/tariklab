@@ -583,6 +583,49 @@ export function cat(coat: number, act: "walk" | "sit" | "nap" | "eat", step: num
   kept.set(key, cv);
   return cv;
 }
+/** Coat, muzzle and patches of the dogs: tan, black with tan brows, white with grey. */
+const HIDE: [number, number, number][] = [[hex("#c98a4b"), hex("#f2d6a6"), hex("#a86a34")], [hex("#423a56"), hex("#c08a58"), hex("#2e2742")], [hex("#efe6da"), hex("#fff8ee"), hex("#8f879e")]];
+/** A dog of the street: a yellow tag in the ear, and a red collar once it lives with somebody. */
+export function dog(coat: number, act: "walk" | "sit" | "nap", step: number, flip: boolean, collar: boolean): HTMLCanvasElement {
+  const key = `d${coat}${act}${step}${flip}${collar}`;
+  let cv = kept.get(key);
+  if (cv) return cv;
+  const g = new Pix(32, 24),
+    [f, l, q] = HIDE[coat],
+    d = dk(f),
+    ink = hex("#1a1024"),
+    tag = hex("#ffd23f"),
+    red = hex("#f2445a");
+  const head = (x: number, y: number): void => {
+    g.e(x, y, 4, 3.6, f).r(x + 2, y, 5, 3, l).r(x + 2, y + 2, 4, 1, dk(l)).r(x + 6, y, 1, 1, ink).p(x + 1, y - 1, ink).r(x - 4, y - 3, 3, 6, q).r(x - 3, y - 4, 2, 1, q).p(x - 3, y + 1, tag).p(x - 3, y + 2, tag);
+    if (coat === 1) g.p(x + 1, y - 3, l);
+  };
+  if (act === "nap") {
+    g.e(13, 18, 9, 4, f).r(6, 21, 17, 1, d).l(5, 19, 2, 21, f).l(2, 21, 4, 22, f).r(17, 20, 8, 2, f).r(22, 20, 3, 2, l);
+    if (coat !== 1) g.over(8, 14, 6, 4, () => q);
+    head(23, 17);
+    g.p(24, 16, d);
+    if (collar) g.r(18, 17, 1, 4, red);
+  } else if (act === "sit") {
+    g.e(11, 17, 5.4, 5, f).r(14, 10, 6, 11, f).r(14, 12, 1, 8, d).r(18, 12, 2, 8, l).r(15, 19, 2, 4, d).r(18, 19, 2, 4, f).r(9, 21, 6, 2, d).l(6, 20, 2, step ? 17 : 19, f).l(6, 21, 2, step ? 18 : 20, f);
+    if (coat !== 1) g.over(8, 13, 5, 5, () => q);
+    if (collar) g.r(14, 10, 6, 2, red).p(18, 12, tag);
+    head(19, 7);
+  } else {
+    const a = step ? 2 : 0;
+    g.r(9 + a, 17, 2, 6, d).r(20 - a, 17, 2, 6, d);
+    g.r(7, 10, 15, 8, f).r(8, 9, 13, 1, f).r(20, 8, 4, 9, f).r(8, 17, 13, 1, l).r(7, 16, 1, 1, d);
+    g.r(8 - (step ? 1 : 0), 17, 2, 6, f).r(18 + a, 17, 2, 6, f).r(8 - (step ? 1 : 0), 22, 2, 1, l).r(18 + a, 22, 2, 1, l);
+    g.l(7, 10, 4, 6 + step, f).l(7, 11, 4, 7 + step, f).l(4, 6 + step, 5, 4 + step, f);
+    if (coat !== 1) g.over(9, 9, 7, 5, () => q);
+    if (collar) g.r(20, 9, 3, 2, red).p(22, 11, tag);
+    head(24, 7);
+  }
+  g.line(OUT);
+  cv = (flip ? g.flip() : g).canvas();
+  kept.set(key, cv);
+  return cv;
+}
 export function pigeon(pose: number, flip: boolean): HTMLCanvasElement {
   const key = `p${pose}${flip}`;
   let cv = kept.get(key);

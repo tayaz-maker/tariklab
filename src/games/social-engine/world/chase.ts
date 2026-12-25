@@ -6,6 +6,7 @@ export const WHY: Record<string, string> = {
   carpti: "Birisi plakanın yarısını almış, ekip otosu öbür yarısını almaya geliyor.",
   soygun: "Alarm sokağın sesini bastırdı. Siren de alarmın.",
   is: "Telsizde senin tarifin okunuyor. Boyunu iki santim uzun söylediler.",
+  silah: "Memur belindekini gördü. Çayını bıraktı; bu ilk defa oluyor.",
 };
 /** Somebody looks in at the door one has gone through; and what one's own nose finds, or does not. */
 export const LOOK = {

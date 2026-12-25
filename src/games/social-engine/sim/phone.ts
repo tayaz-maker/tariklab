@@ -4,6 +4,7 @@
 // network: every message is written by the neighbourhood's own rules.
 import type { BillKind, ConvoOpt, Gig, Meet, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
 import { raiseRent, sueForRent } from "./estate.ts";
+import { sayYes } from "./party.ts";
 import { answerOrder } from "./orders.ts";
 import { remember } from "./memory.ts";
 import { rumour } from "./gossip.ts";
@@ -171,6 +172,12 @@ export function answer(w: World, id: number, optId: string): string {
   if (q.kind === "cuma") {
     close();
     like(w, q.from, optId === "gul" ? 3 : 0);
+    return "";
+  }
+  if (q.kind === "yaris") {
+    close();
+    const said = optId === "tarz" ? sayYes(w) : "";
+    if (said) text(w, q.from, said, { read: true });
     return "";
   }
   if (q.kind === "davet") {

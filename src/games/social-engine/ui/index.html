@@ -63,6 +63,7 @@
         <button type="button" id="prompt" class="prompt" hidden></button>
         <div id="dash" class="card dash" role="group" aria-label="Araç" hidden><b id="dash-v">0</b><span><small>km/s</small><i class="gauge fuel"><u id="dash-fuel"></u></i><i class="gauge cond"><u id="dash-cond"></u></i></span></div>
         <button type="button" id="horn" class="horn" aria-label="Korna" title="Korna (boşluk)" hidden><i data-i="korna"></i></button>
+        <div id="soz" class="soz" hidden></div>
         <nav class="keys" aria-label="Oyun araçları">
           <button type="button" id="kol-open" class="kol-dugme" data-key="KeyB" aria-label="Kolundaki saat" title="Kolundaki saat (B)"><b class="kol-mini"><i></i><u id="kol-nabiz"></u></b><span id="kol-alt">Saat</span><kbd>B</kbd></button>
           <button type="button" data-key="KeyJ"><i data-i="defter"></i><span>Defter</span><kbd>J</kbd></button>
@@ -78,6 +79,7 @@
         <div class="talk-body">
           <div class="talk-head"><b id="talk-name"></b><span id="talk-role"></span><em id="talk-rel"></em></div>
           <p id="talk-text"><b id="talk-cast" hidden></b><span></span><i></i></p>
+          <div id="talk-hal" class="hal" role="group" aria-label="Söz söylemeden" hidden></div>
           <div id="talk-opts" class="opts"></div>
         </div>
         <i id="talk-thing" hidden></i>

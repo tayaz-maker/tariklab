@@ -169,6 +169,7 @@ export function tramAct(w: World, action: string): string {
   p.ride = { a: here, b: to, m0: ride.m0, m1: ride.m1, ...(sneak ? { sneak: true } : {}) };
   p.sleepUntil = ride.m1;
   p.done.tram = 1;
+  p.done.bindi = (p.done.bindi ?? 0) + 1;
   const how = sneak ? "Arka kapıya yanaştın, bilet basmayacaksın." : pass ? "Abonmanını okuttun." : "Bileti bastın.";
   return ride.m0 > m ? `${how} Vagon ${ride.m0 - m} dakikaya burada. Sonraki durak: ${TRAM_STOPS[to].name}.` : `${how} Bindin. Sonraki durak: ${TRAM_STOPS[to].name}.`;
 }
@@ -245,5 +246,6 @@ export function tramArrive(w: World): string {
   p.fx = 0;
   p.fy = 1;
   p.ride = null;
+  p.done[`durak${to}`] = 1;
   return `${TRAM_STOPS[to].name} durağında indin.`;
 }

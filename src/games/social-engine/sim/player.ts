@@ -57,6 +57,13 @@ import { adSelam, araOptions, araTalk, cumaDur, cumaNow, ilkBakis, yelekLaf } fr
 import { gorusNow, haneNear } from "./gorus.ts";
 import { listen, overheard, secretOptions, secretSay } from "./secret.ts";
 import { binTaksi, kareliAl, kareliNear, taksiNear } from "./dama.ts";
+import { stroked } from "./pet.ts";
+import { MAMA_N, buyMama, dogKnown, dogLabel, dogTouch, mamaPrice } from "./kopek.ts";
+import { yapiNear, yapiUse } from "./meclis.ts";
+import { tkmBasla, tkmWhy } from "./kart.ts";
+import { roomOver } from "./quarter.ts";
+import { clueOf, digUp, nearClue, shore, shoreOpen } from "./shelf.ts";
+import { sayStreet, streetWave, wave } from "./wave.ts";
 import { gate } from "./jail.ts";
 import { taburcu } from "./fate.ts";
 import { icti } from "./saat.ts";
@@ -306,6 +313,13 @@ export function playerMinute(w: World, m: number): void {
       delete p.house.laf;
       return;
     }
+    if (m >= p.sleepUntil && (p.held === "kulup" || p.held === "parti")) {
+      const room = p.held === "kulup";
+      p.sleepUntil = 0;
+      p.held = null;
+      if (room) w.toast = { text: roomOver(w), tick: w.tick };
+      return;
+    }
     if (m >= p.sleepUntil && p.held === "vardiya") {
       p.sleepUntil = 0;
       p.held = null;
@@ -404,6 +418,7 @@ export function playerMinute(w: World, m: number): void {
   if (p.seat && !fishing && p.hunger < 60) bump(p, "moral", 0.004);
   if (fishing && p.fish < BUCKET && rnd(w) < (isRaining(w, m) ? 0.11 : 0.075)) {
     p.fish++;
+    p.done.tuttu = (p.done.tuttu ?? 0) + 1;
     train(w, "irade", 0.8); // patience at the rail
     bump(p, "moral", weary ? 0.03 : 0.15); // a worn-out angler hardly feels the tug
     w.toast = { text: p.fish >= BUCKET ? `Kova doldu (${p.fish}). Kaptan'ın tezgâhına götür.` : `${pick(w, CATCH)} çektin! Kovada ${p.fish} balık var.`, tick: w.tick };
@@ -510,7 +525,7 @@ export function findTarget(w: World): Target | null {
   };
   const bell = room === 0 ? doorTrade(w) : null;
   if (bell) offer({ kind: "zil", ...bell }, Math.hypot(bell.x - p.x, bell.y - p.y) - 1.2, 0.2);
-  if (work && room === 0) offer({ kind: "job", id: "kariyer", label: `${work.label} · ${work.name}`, x: work.x, y: work.y }, Math.hypot(work.x - p.x, work.y - p.y) - 1.1, 0.7);
+  if (work && room === roomAt(Math.floor(work.x), Math.floor(work.y))) offer({ kind: "job", id: "kariyer", label: `${work.label} · ${work.name}`, x: work.x, y: work.y }, Math.hypot(work.x - p.x, work.y - p.y) - 1.1, 0.7);
   if (stop && room === 0) offer({ kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y }, at - 1, 0.7);
   const wh = room === 0 ? wheelsNear(w, 1.15) : null;
   if (wh) {
@@ -545,6 +560,12 @@ export function findTarget(w: World): Target | null {
   for (const c of w.cats) {
     const d = Math.sqrt((c.x - p.x) ** 2 + (c.y - p.y) ** 2);
     offer({ kind: "cat", id: c.id, label: `${c.name} · kediyi sev`, x: c.x, y: c.y }, d, 1.15);
+  }
+  const yapi = w.yapi && room === 0 && allHere() ? yapiNear(w) : null;
+  if (yapi) offer({ kind: "use", ...yapi }, Math.hypot(yapi.x - p.x, yapi.y - p.y), 1.4);
+  if (w.dogs && allHere()) for (const c of w.dogs) {
+    const says = dogLabel(w, c);
+    if (says) offer({ kind: "use", id: `kopek:${c.id}`, label: says, x: c.x, y: c.y }, Math.hypot(c.x - p.x, c.y - p.y), 1.25);
   }
   for (const id in SPOTS) {
     const s = SPOTS[id];
@@ -590,6 +611,13 @@ export function findTarget(w: World): Target | null {
       moped = kareliNear(w);
     if (cab) offer({ kind: "use", id: "taksi", label: cab.label, x: cab.x, y: cab.y }, cab.d - 1.2, 1.3);
     if (moped) offer({ kind: "use", id: `kareli:${moped.id}`, label: moped.label, x: moped.x, y: moped.y }, moped.d - 0.4, 1);
+  }
+  if (p.mah && room === 0 && allHere()) {
+    // a line in a margin has led here; the sea has left something; or there is somebody to clap for
+    if (nearClue(w)) offer({ kind: "use", id: "not", label: `Buraya bak · ${clueOf(w)!.yer}`, x: p.x, y: p.y }, 0.3, 9);
+    else if (shoreOpen(w)) offer({ kind: "use", id: "kiyi", label: "Kıyıda ara · yağmurdan sonra", x: p.x, y: p.y }, 1.05, 9);
+    const q = streetWave(w);
+    if (q) offer({ kind: "use", id: "sokak", label: q.label, x: q.x, y: q.y }, 1.1, 9);
   }
   if (p.nizam?.masa && allHere()) {
     const q = tableNow(w);
@@ -653,7 +681,7 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "off") return dismount(w);
   if (t.kind === "use") {
-    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "taksi" ? binTaksi(w) : t.id.startsWith("kareli:") ? kareliAl(w, Number(t.id.slice(7))) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : doThing(w, Number(t.id));
+    const said = t.id.startsWith("kopek:") ? dogTouch(w, t.id.slice(6)) : t.id === "otomat" || t.id === "bostan" ? yapiUse(w, t.id) : t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "not" ? digUp(w) : t.id === "kiyi" ? shore(w) : t.id === "sokak" ? sayStreet(w) : t.id === "taksi" ? binTaksi(w) : t.id.startsWith("kareli:") ? kareliAl(w, Number(t.id.slice(7))) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : doThing(w, Number(t.id));
     if (said) w.toast = { text: said, tick: w.tick };
     return p.held !== null;
   }
@@ -746,6 +774,7 @@ function pet(w: World, c: Cat): boolean {
     p.done.purrDay = day;
     p.done.purrs = had + 1;
   }
+  if (allHere()) stroked(w, c);
   w.toast = { text: `${c.name} mırlıyor.`, tick: w.tick };
   return true;
 }
@@ -769,7 +798,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
     ...gossipOptions(w, n),
     ...ask("about", "Biraz kendinden bahsetsene."),
     ...crewOptions(w, n),
-    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n)] : []),
+    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n), ...(tkmWhy(w, n) || atWork(n) ? [] : [{ id: "tkm", label: "Taş kâğıt makas? İki alan kazanır." }])] : []),
     ...numberOption(w, n),
   ];
   const p = w.player;
@@ -784,6 +813,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   if (canShovel(w, n, m)) o.push({ id: "shovel", label: "Dükkânın önündeki karı küreyeyim mi?" });
   if (atWork(n) && canHelpAtMarket(n, m) && p.done.marketDay !== dayOf(m)) o.push({ id: "pazarIs", label: `Tezgâha yardım edeyim mi? · öğlene kadar, ${tl(MARKET_HAND.pay)}` });
   if (atWork(n) && groceryPrice(n)) o.push({ id: "erzak", label: `${groceryPrice(n) === GROCERY_PRICE.pazar ? "Haftalık pazar erzakı" : "Bir haftalık erzak"} (${GROCERY_MEALS} öğün) · ${tl(groceryPrice(n))}` });
+  if (allHere() && atWork(n) && groceryPrice(n) && dogKnown(w)) o.push({ id: "mama", label: `Köpek maması (${MAMA_N} öğün) · ${tl(mamaPrice(w))}` });
   if (atWork(n) && tillOf(n) === "balik" && p.fish) o.push({ id: "sell", label: `Balıkları sat (${p.fish}) · ${tl(p.fish * FISH_PRICE)}` });
   if (atWork(n) && L.PARCEL[tillOf(n)] && !p.errand) o.push({ id: "job", label: "Yapılacak bir iş var mı?" });
   if (n.act.type === "tea" && !moving(n)) o.push({ id: "treat", label: `Bir çay ısmarla · ${tl(ITEMS.cay.price)}` });
@@ -1026,7 +1056,8 @@ export function talkChoose(w: World, optId: string): boolean {
 }
 function choose(w: World, optId: string): boolean {
   const c = w.convo;
-  if (!c || !c.opts.some((o) => o.id === optId)) return false;
+  // what is said without a word stands beside what can be said, not among it
+  if (!c || !(optId.startsWith("hal:") ? w.player.mah && c.opts.length > 2 : c.opts.some((o) => o.id === optId))) return false;
   if (optId.startsWith("acilis:")) return openingChoose(w, optId);
   if (optId.startsWith("yol:")) return roadChoose(w, optId);
   if (optId.startsWith("elden:")) {
@@ -1047,6 +1078,11 @@ function choose(w: World, optId: string): boolean {
     c.text = said;
     c.turns++;
     c.opts = options(w, o, false);
+    return true;
+  }
+  if (optId.startsWith("hal:")) {
+    c.text = wave(w, w.npcs.find((x) => x.id === c.npc)!, optId.slice(4));
+    c.turns++;
     return true;
   }
   if (optId.startsWith("sir:")) {
@@ -1168,6 +1204,12 @@ function choose(w: World, optId: string): boolean {
     text = said;
   } else if (optId === "erzak") {
     text = buyGroceries(w, n);
+    custom();
+  } else if (optId === "tkm") {
+    tkmBasla(w, n.id);
+    return true;
+  } else if (optId === "mama") {
+    text = buyMama(w);
     custom();
   } else if (optId === "shovel") {
     const said = shovel(w, n, m);

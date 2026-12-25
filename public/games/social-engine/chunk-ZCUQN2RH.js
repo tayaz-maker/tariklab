@@ -1,0 +1,1 @@
+import{a as S}from"./chunk-B5ETQRQL.js";var t,e,o,r,E,R,T;S(import("./sokak-NQ6GKAJS.js").then(A=>{({SELAM:t,SATAS:e,YATISTIR:o,GOSTER:r,KACIS:E,SOKAK_HABER:R,SOZLER:T}=A)}));export{t as a,e as b,o as c,r as d,E as e,R as f,T as g};
