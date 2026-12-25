@@ -3,7 +3,20 @@ import { EN_JOB_FLAVOR } from "./cete-en-job-flavor";
 import { EXTRA_PHRASE } from "../lib/i18n-phrases";
 
 /** The ledger in English, put into words as it is shown; the stored Turkish lines stay as they are. */
+const HASTALIK_ADI: Record<string, string> = {"Klamidya": "chlamydia", "Belsoğukluğu": "gonorrhoea", "Uçuk": "herpes", "Frengi": "syphilis"};
 const exact: Record<string, string> = {
+ "Amhane. Kapı sessiz açıldı, sessiz kapandı.":"Amhane. The door opened quietly and closed quietly.",
+ "Amhane. Kapı sessiz açıldı, sessiz kapandı. Korunmadın.":"Amhane. The door opened quietly and closed quietly. No protection.",
+ "Amhane'nin kapısındaki kadın yürüyüşüne baktı: \"Önce doktor, sonra biz.\" Paranı almadı.":"The woman at Amhane's door looked at the way you walk: \"The doctor first, then us.\" She did not take your money.",
+ "Eczaneden bir kutu. Kasiyer bakmadı, sen baktın.":"A box from the pharmacy. The cashier did not look; you did.",
+ "Mafya doktoru tahlile baktı: temiz. \"Şansına güvenme, kutuya güven.\"":"The mob doctor read the test: clean. \"Trust the box, not your luck.\"",
+ "Mafya doktoru tahlile baktı: temiz, ama erken. \"Birkaç gün sonra bir daha gel.\"":"The mob doctor read the test: clean, but it is early. \"Come again in a few days.\"",
+ "Tuvalette hafif bir yanma. Üşüttüm dedin, kendin de inanmadın.":"A slight burning in the bathroom. A cold, you said, and did not believe it yourself.",
+ "Sabah yürüyüşün değişti. Tayfa fark etti, kimse bir şey demedi.":"You walk differently this morning. The crew noticed and said nothing.",
+ "Kasığında sızı, küçük kabarcıklar. Pantolon bile düşman.":"An ache in the groin, small blisters. Even your trousers are the enemy.",
+ "Ağrımayan bir yara. Ağrımadığı için bir hafta baktın, geçer dedin.":"A sore that does not hurt. Because it did not hurt you watched it for a week and said it would pass.",
+ "Telefonda ağlıyordu: tahlil kâğıdı onun da elinde. Nereden geldiğini sormadı, bildiğini söyledi. −3 itibar.":"She was crying on the phone: she holds a test result too. She did not ask where it came from, she said she knew. −3 reputation.",
+ "Amhane basıldı. Kadınlara avukatı sen yolladın; mahalle bunu bir yere yazdı. −3.500 ₺ · +5 itibar":"Amhane was raided. You sent the women a lawyer; the neighbourhood wrote that down somewhere. −3,500 ₺ · +5 reputation",
  "Bir saat geçti. Sokak kendi işini gördü.": "An hour went by. The street did its own business.",
  "Devriye köşeyi dağıttı. Haftalık yandı.": "A patrol broke up the corner. The week is gone.",
  "Ortalıklık yüksek. Villanın ışığı, lounge'ın kapısı — devriye sordu. Emniyet +3.": "You stand out. The lights of the villa, the door of the lounge — a patrol asked. Heat +3.",
@@ -110,6 +123,12 @@ const patterns: Array<[RegExp, (...parts: string[]) => string]> = [
  [/^(.+) gitti\. Avukat kesti, mahalle konuştu\.$/, name=>`${name} is gone. The lawyer took his cut, the neighbourhood talked.`],
  [/^Ölüm listesi işledi: (.+) topuktan vuruldu, kliniğe kaldırıldı\.$/, name=>`The list did its work: ${name} was shot in the heel and taken to the clinic.`],
  [/^Tefeci Nuri (.+) ₺ uzattı\. İki güne (.+) ₺\.$/, (principal,due)=>`Loan shark Nuri handed over ${principal} ₺. ${due} ₺ in two days.`],
+ [/^Amhane\. Kapı sessiz açıldı, sessiz kapandı\. Korunmadın\. (.+) kokudan anladı, bir şey demedi\.$/, name=>`Amhane. The door opened quietly and closed quietly. No protection. ${name} knew by the smell and said nothing.`],
+ [/^Amhane\. Kapı sessiz açıldı, sessiz kapandı\. (.+) kokudan anladı, bir şey demedi\.$/, name=>`Amhane. The door opened quietly and closed quietly. ${name} knew by the smell and said nothing.`],
+ [/^Tahlil: (.+)\. İlaca paran yetmedi\. Doktor reçeteyi yine de cebine koydu\.$/, name=>`Test: ${HASTALIK_ADI[name!] ?? name}. Not enough money for the pills. The doctor put the prescription in your pocket all the same.`],
+ [/^Tahlil: (.+)\. İlaca başladın, (\d+) gün\. "O zamana kadar kimseye dokunma," dedi doktor\.$/, (name,n)=>`Test: ${HASTALIK_ADI[name!] ?? name}. You started the pills, ${n} days. "Touch nobody until then," said the doctor.`],
+ [/^İlaç bitti: (.+) geçti\. Doktor "bir daha görmeyeyim" dedi, gülmeden\.$/, name=>`The pills are finished: the ${HASTALIK_ADI[name!] ?? name} is gone. "Don't let me see you again," said the doctor, without a smile.`],
+ [/^(.+) Amhane dönüşü yürüyemez oldu\. İlacını aldın, tayfaya ağzınızı kapalı tutun dedin\. −1\.200 ₺ · \+1 itibar$/, name=>`${ad(name!)} came back from Amhane and could not walk. You paid for the pills and told the crew to keep their mouths shut. −1,200 ₺ · +1 reputation`],
  [/^Pavyon gecesi: sahne ışığı, rakı, kasa eridi\. Adın masalarda döndü\.(?: (.+) (haber aldı, bitti|duydu)\.)?$/, (name,reaction)=>`A night at the pavilion: stage lights, rakı, the till melted. Your name went round the tables.${name ? ` ${name} heard about it${reaction === 'haber aldı, bitti' ? ' — and it is over' : ''}.` : ''}`],
 ];
 /** Lira in the English order of the rest of the game: the sign stands first. */

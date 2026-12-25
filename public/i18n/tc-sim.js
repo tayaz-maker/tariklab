@@ -249,6 +249,7 @@
     ["Birlikte yaşam planının görüşme süresi geçti; karar alınmadı.", "The time to talk about living together passed without a decision.", "Czas na rozmowę o wspólnym mieszkaniu minął bez decyzji."],
     ["Ortak yaşam düzenini aileyle paylaşmayı erteledin.", "You put off telling the family that you live together.", "Wieść o wspólnym mieszkaniu wciąż czeka, rodzina nie wie."],
     ["{0*} ile sınırlarınızı ve korunma tercihlerinizi açıkça konuştunuz.", "You and {0*} talked openly about limits and protection.", "Szczera rozmowa o granicach i zabezpieczeniu ({0*})."],
+    ["{0*} hastalığı senden kaptı. Tahlili masaya koydu; sorusu kısa, cevabın uzun oldu.", "{0*} caught the illness from you and put the test on the table: a short question, a long answer.", "Choroba od ciebie, wynik badania leży na stole ({0*}); krótkie pytanie, długa odpowiedź."],
     ["{0*} ile karşılıklı rızayla kondomlu seks yaşadınız.", "You and {0*} had sex, both willing and protected.", "Seks za obopólną zgodą i z prezerwatywą ({0*})."],
     ["Beklenen gebelik sonucu bu kez olumsuz çıktı; korunma ve sağlık üzerine yeniden konuştunuz.", "The test was negative this time; you talked again about protection and health.", "Tym razem test był ujemny; znów była rozmowa o zabezpieczeniu i zdrowiu."],
     ["Kapattığın kefalet dosyası temiz döndü.", "The guarantee you paid off came back clean.", "Spłacone poręczenie wróciło czyste."],

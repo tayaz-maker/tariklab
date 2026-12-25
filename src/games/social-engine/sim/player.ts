@@ -520,8 +520,10 @@ export function findTarget(w: World): Target | null {
     const d = Math.sqrt((n.x - p.x) ** 2 + (n.y - p.y) ** 2);
     // someone walking past can be hailed from a little further away
     // and a guest across the room comes before the furniture between
-    const guest = p.house.guest?.who === n.id;
-    offer({ kind: "npc", id: n.id, label: `${n.title} ile konuş`, x: n.x, y: n.y }, d - (guest ? 1.4 : 0.25), moving(n) ? 2.0 : 1.45);
+    const guest = p.house.guest?.who === n.id,
+      // whoever the parcel in one's hand is for comes before the cat at their feet
+      waits = p.errand?.to === n.id;
+    offer({ kind: "npc", id: n.id, label: `${n.title} ile konuş`, x: n.x, y: n.y }, d - (guest ? 1.4 : waits ? 1.1 : 0.25), moving(n) ? 2.0 : 1.45);
   }
   // whoever shares the flat, if this is the flat
   if (p.house.folk?.length && atHome(w)) for (const q of p.house.folk) {
