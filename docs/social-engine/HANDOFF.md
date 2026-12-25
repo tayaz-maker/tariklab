@@ -402,6 +402,16 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *El oyunu:* kalp masajı `sim/el5.ts`, `ui/el5.ts`; sonucu `olay.ts kalpEl`.
   - *Çizim:* `render/olay.ts` (kişiler, eşya, ambulans, itfaiye, çekçek, deste); araçlar `render/wheels.ts` "ambulans", "itfaiye". Resimler `ui/yol.ts`: on dört yer, yol, sokak yakından; uzaktayken perdenin içinde (`#sleep-pic`).
   - *Kanıt:* `olay.test.ts`, `ufak.test.ts`, `yol.test.ts`, `el.test.ts`, `ties.test.ts`; `scripts/social-engine/yol.mjs`; `watcher.ts` → "yolcu".
+- **D9e bitti: yılların izi (25 Aralık 2026).** *Durum:* `player.donem` (`gor` hangi gün görüldü, `canta`, `dask` sigortanın sonu, `asi`, `asiM`, `cov` hastalık ve evde kalınan son dakika, `f`). Seçmelidir; eski kayıtta yoktur, ilk dokunuşta doğar.
+  - *Takvim:* `core/genelge.ts` erken gelir ve başka hiçbir şeyi okumaz: `genelge(m)`, `kapaliMi(m)`, `evdeKal(m)`, `maasPayi`, `musteriPayi`, `maskeli`, `DOLU`. **Kapanan bir yer ekleyen, `sim/donem.ts EGLENCE`'ye yazar.**
+  - *An:* `career.at.k === "dis"`, ilk sözcük `donem`; `donemMinute` getirir, `donemAct` işler, sözleri `world/donem.ts`. `f.sus`: sınamalarda hiçbir şey sorulmaz.
+  - *Kesinti:* `karanlik(w)`, `susuz(w)`; `bills.ts powerOn/waterOn` bunları da okur. Yeni bir elektrikli şey ekleyen yalnız `powerOn`'a bakar.
+  - *Çizim:* `ui/donem.ts` (on dokuz resim), sokakta dolu ve maske `render/`, masada mum.
+  - *Kanıt:* `donem.test.ts`, `ties.test.ts`; `scripts/social-engine/donem.mjs`; `watcher.ts` → "devirli".
+- **D9f bitti: verilen sözler (25 Aralık 2026).** *Durum:* `player.vefa` (`sira` bekleyen anlar, `kefil`, `kefilim`, `senet`, `cay`, `bakim`, `yuva`, `kagit` vasiyet, `f`). Seçmelidir.
+  - *An:* ilk sözcük `vefa`; `sirala(w, id, gün)` sıraya koyar, eli boş olunca sorulur (`bos`). Sözleri `world/vefa.ts`, kuralı `sim/vefa.ts`, resimleri `ui/vefa.ts`.
+  - *Bağlar:* kredi `finance.ts loanLimit`, kart `mobilya` ve `banka` tezgâhlarına eklenen gruplar (`dis.ts EK`), miras `heir.ts shareOf` (`vasiyetPay`), evdeki kişi `household.ts present`, takas `trade.ts`.
+  - *Kanıt:* `vefa.test.ts`, `ties.test.ts`; `scripts/social-engine/vefa.mjs`; `watcher.ts` → "vefali".
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
