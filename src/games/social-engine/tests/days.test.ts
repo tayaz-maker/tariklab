@@ -416,3 +416,26 @@ test("whoever has asked not to hear of it does not, and a fast that was decided 
   assert.equal(quietWay(poor), "1");
   assert.ok(feastFrom(0).day > 0);
 });
+
+test("whoever sits and waits for somebody who is late is not asked to a table in the meantime", () => {
+  // an evening in the month of fasting on which somebody would set one more plate
+  const down = (day: number): number => sunset(day),
+    first = dayAt(2017, 5, 27),
+    asks = (seed: number, day: number, waits: "" | "yolda" | "bekliyor"): boolean => {
+      const w = life(seed, "hristiyan");
+      for (const id of ["riza", "muzeyyen", "hikmet", "hatice"]) {
+        w.npcs.find((n) => n.id === id)!.rel.player = 50;
+        w.player.met[id] = { n: 1, day: 0, facts: 0, small: 0, news: 0 };
+      }
+      w.player.cal = { y: 2017, oruc: 0, ate: 0, tuttu: 0, seker: 0, bilet: 0, f: { sofra: 1e9 } };
+      // she said seven; it is ten to eight
+      if (waits) w.player.phone.meets.push({ who: "songul", m: day * DAY + down(day) - 85, place: "x", x: 11.5, y: 16.5, st: waits, late: true });
+      return turn(w, day * DAY + Math.ceil((down(day) - 50) / 10) * 10, day * DAY + down(day) - 5).some((q) => q.id === "iftar");
+    };
+  let seen = 0;
+  for (let seed = 1; seed <= 12; seed++) for (let day = first + 3; day < first + 28; day += 4) if (asks(seed, day, "")) {
+    seen++;
+    assert.ok(!asks(seed, day, "yolda") && !asks(seed, day, "bekliyor"), `seed ${seed}, ${dateText(day * DAY, false)}`);
+  }
+  assert.ok(seen >= 6, `${seen} evenings`);
+});

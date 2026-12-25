@@ -21,7 +21,7 @@ export type Cloth = {
   gizli?: boolean; spor?: boolean; bit?: number; hat?: number;
 };
 /** Bits of `Look.extra` that belong to clothes (the lower ones belong to faces and trades). */
-export const BIT = { ceket: 64, kapuson: 1024, deri: 2048, esofman: 4096, gozluk: 8192, atki: 16384, mont: 32768, forma: 65536, gomlek: 131072, maske: 262144 };
+export const BIT = { ceket: 64, kapuson: 1024, deri: 2048, esofman: 4096, gozluk: 8192, atki: 16384, mont: 32768, forma: 65536, gomlek: 131072, maske: 262144, agiz: 524288 };
 /** The bits of `Look.ek`: what a body shows of how it is lived in (sim/govde.ts). The nails take three of them, one for each colour there is. */
 export const EK = { kirli: 1, top: 2, kol: 4, boyun: 8, bilek: 16, yorgun: 32, kasli: 64, tirnak: 128 };
 export const NAILS = ["#8a1f3a", "#2fb8b0", "#d8a02a", "#22306a", "#ff6fae", "#1a1424"];

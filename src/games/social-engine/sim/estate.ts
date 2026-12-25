@@ -271,7 +271,7 @@ export function mend(w: World, id: string, k: string, how: "usta" | "kendin"): s
 function breaks(w: World, id: string, q: Property | null): void {
   const m = minuteOf(w),
     list = faultsAt(w, id),
-    can = Object.keys(FAULTS).filter((k) => !list.some((x) => x.k === k) && (FAULTS[k].when !== "kis" || isWinter(m)) && (FAULTS[k].when !== "yagmur" || isRaining(w, m)));
+    can = Object.keys(FAULTS).filter((k) => !list.some((x) => x.k === k) && FAULTS[k].when !== "dolu" && (FAULTS[k].when !== "kis" || isWinter(m)) && (FAULTS[k].when !== "yagmur" || isRaining(w, m)));
   if (list.length >= 3 || !can.length) return;
   const k = pick2(w, can);
   list.push({ k, m });

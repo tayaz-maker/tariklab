@@ -23,9 +23,12 @@ import { BILARDOCU, POTACI, YARISCI } from "../world/oyun.ts";
 import { copBak, cekPress, cekSheet, destePress, desteSheet, kapiya, ufakAct, ufakBaslik, ufakLines, ufakMinute, ufakTale } from "./ufak.ts";
 import { KONUSAN } from "../world/olay.ts";
 import { bilgi, kalpEl, kursGrup, kursPress, olayAct, olayBak, olayBaslik, olayDef, olayLines, olayMinute, olaySans, olayTale, olayTick } from "./olay.ts";
+import { kefilGrup, kefilPress, senetGrup, senetPress, vasiyetGrup, vasiyetPress, vefaAct, vefaBaslik, vefaDates, vefaKim, vefaMinute, vefaTale, yuvaGrup, yuvaPress } from "./vefa.ts";
 import { YOL_LABEL, acentePress, acenteSheet, pasaportGrup, pasaportPress, pasaportYeri, yolAct, yolBaslik, yolCall, yolDates, yolDo, yolLines, yolMinute, yolNow, yolTale } from "./yol.ts";
+import { asiGrup, asiPress, daskGrup, daskPress, donemAct, donemBaslik, donemDates, donemLines, donemMinute, donemTale, kapida, nalburPress, nalburSheet } from "./donem.ts";
 import { rnd2 } from "../core/rng.ts";
 import { who } from "./told.ts";
+import { kinName } from "./family.ts";
 
 type At = NonNullable<Career["at"]>;
 type Kapi = { m: number; x: number; y: number; name: string; label: string };
@@ -34,18 +37,18 @@ export const sorDis = (w: World, id: string, what: string, own = false): void =>
 const ask = (w: World) => (id: string, what: string, own = false): void => sorDis(w, id, what, own);
 
 // ---- the page of it (sim/career.ts) -------------------------------------------------------------------------------------------------------------------------------------
-const parca = (at: At): "olay" | "ufak" | "yol" | "" => {
+const parca = (at: At): "olay" | "ufak" | "yol" | "donem" | "vefa" | "" => {
   const [k] = at.id.split(":");
-  return k === "olay" || k === "dost" ? "olay" : k === "kapida" || k === "copte" ? "ufak" : k === "yol" ? "yol" : "";
+  return k === "olay" || k === "dost" ? "olay" : k === "kapida" || k === "copte" ? "ufak" : k === "yol" ? "yol" : k === "donem" ? "donem" : k === "vefa" ? "vefa" : "";
 };
 export const disTale = (w: World, at: At): Tale | undefined => {
   const q = parca(at);
-  return q === "olay" ? olayTale(w, at) : q === "ufak" ? ufakTale(at) : q === "yol" ? yolTale(w, at) : at.id === "kup" ? kupaTale(w) : (lafTale(at) ?? suTale(w, at));
+  return q === "olay" ? olayTale(w, at) : q === "ufak" ? ufakTale(at) : q === "yol" ? yolTale(w, at) : q === "donem" ? donemTale(w, at) : q === "vefa" ? vefaTale(w, at) : at.id === "kup" ? kupaTale(w) : (lafTale(at) ?? suTale(w, at));
 };
 const head = (w: World, at: At): string => {
   const [k] = at.id.split(":"),
     q = parca(at);
-  if (q) return q === "olay" ? olayBaslik(at) : q === "ufak" ? ufakBaslik(at) : yolBaslik(w, at);
+  if (q) return q === "olay" ? olayBaslik(at) : q === "ufak" ? ufakBaslik(at) : q === "donem" ? donemBaslik(at) : q === "vefa" ? vefaBaslik(w, at) : yolBaslik(w, at);
   return k === "kup" ? KUPA[w.player.dis!.tur!.id].ad : k === "laf" ? (at.what === "pota" ? "Potanın altı" : "Jeton") : k === "dalis" ? DALIS.ad : k === "yuzuk" ? "Bir yüzük" : k === "firtina" ? "Açık deniz" : k === "carpan" ? LUNA.ad : KAR.ad;
 };
 export function disView(w: World): View | null {
@@ -67,6 +70,10 @@ export function disView(w: World): View | null {
   // and so can a heart that has stopped
   if (k === "olay" && a === "kalp") ways.unshift({ id: "e", label: "\"Sen, 112!\" de, kendi ellerinle bas", far: true });
   if (q0 === "olay") return { k: "dis", title: head(w, at), who: olayYuz(w, at, a), text: say(t.text), ways };
+  if (q0 === "vefa") {
+    const z = vefaKim(w, at);
+    return { k: "dis", title: head(w, at), who: z ? { name: "title" in z ? z.title : kinName(z), look: z.look } : { name: p.name, look: p.look }, text: say(t.text), ways };
+  }
   return { k: "dis", title: head(w, at), who: n ? { name: n.title, look: n.look } : o ? { name: o.title, look: o.look } : k === "laf" ? faceless(at.id) ?? { name: p.name, look: p.look } : { name: p.name, look: p.look }, text: say(t.text), ways };
 }
 /** Whoever it is about, or whoever has come to the door because of it. */
@@ -103,7 +110,7 @@ export function disAct(w: World, id: string, ok: boolean): string {
   p.career.at = null; // what comes of it may ask again
   p.done.dis = (p.done.dis ?? 0) + 1;
   const q0 = parca(at);
-  if (q0) return q0 === "olay" ? olayAct(w, at, Number(id), ok) : q0 === "ufak" ? ufakAct(w, at, Number(id), ok) : yolAct(w, at, Number(id), ok);
+  if (q0) return q0 === "olay" ? olayAct(w, at, Number(id), ok) : q0 === "ufak" ? ufakAct(w, at, Number(id), ok) : q0 === "donem" ? donemAct(w, at, Number(id), ok) : q0 === "vefa" ? vefaAct(w, at, Number(id), ok) : yolAct(w, at, Number(id), ok);
   return k === "kup" ? kupaAct(w, Number(id), ok) : k === "laf" ? lafAct(w, at, Number(id), ok) : suAct(w, at, Number(id), ok, ask(w));
 }
 
@@ -112,6 +119,8 @@ export function disMinute(w: World, m: number): void {
   olayMinute(w, m, ask(w));
   ufakMinute(w, m);
   yolMinute(w, m, ask(w));
+  donemMinute(w, m, ask(w));
+  vefaMinute(w, m);
   if (m % 5) return;
   oyunMinute(w, m);
   suMinute(w, m);
@@ -122,7 +131,7 @@ export function disDates(w: World): { id: string; m: number; title: string; note
     { mo, d } = dateOf(m),
     // the lamps are spoken of a fortnight before they are lit
     soon = mo === 7 && d >= 6 && d < 20 ? [{ id: "luna", m: (dayOf(m) + 20 - d) * DAY + hm(18), title: LUNA.ad, note: "Selvili pazar yeri, 5 Ağustos'a kadar" }] : [];
-  return [...kupaDates(w), ...soon, ...yolDates(w)];
+  return [...kupaDates(w), ...soon, ...yolDates(w), ...donemDates(w), ...vefaDates(w)];
 }
 /** Every tick of it: whoever runs, runs (sim/engine.ts). */
 export const disTick = (w: World): void => olayTick(w, ask(w));
@@ -135,7 +144,7 @@ export const gazeteBirak = (w: World): string => kapiya(w, ask(w));
 export function disLines(w: World): [string, string][] {
   const p = w.player,
     d = p.dis,
-    rest = [...yolLines(w), ...olayLines(w), ...ufakLines(w)];
+    rest = [...yolLines(w), ...donemLines(w), ...olayLines(w), ...ufakLines(w)];
   if (!d) return rest;
   const best = (k: string): string => `en iyin ${Math.round(d.rekor[k])}`;
   return [
@@ -204,11 +213,12 @@ export function disBench(w: World, page: string, id: string): DisBench | null {
 }
 
 // ---- the pages (sim/services.ts) --------------------------------------------------------------------------------------------------------------------------------------------------------------
-export const DIS = new Set(["jeton", "konsol", "pota", "sandal", "luna", "kar", "deste", "hurda", "acente"]);
+export const DIS = new Set(["jeton", "konsol", "pota", "sandal", "luna", "kar", "deste", "hurda", "acente", "nalbur"]);
 export function disSheets(w: World, id: string): Sheet {
   if (id === "deste") return desteSheet(w);
   if (id === "hurda") return cekSheet(w);
   if (id === "acente") return acenteSheet(w);
+  if (id === "nalbur") return nalburSheet(w);
   return id === "jeton" ? jetonSheet(w) : id === "konsol" ? konsolSheet(w) : id === "pota" ? potaSheet(w) : id === "sandal" ? sandalSheet(w) : id === "luna" ? lunaSheet(w) : karSheet(w);
 }
 export function disPress(w: World, svc: string, id: string): string {
@@ -217,6 +227,7 @@ export function disPress(w: World, svc: string, id: string): string {
   if (svc === "deste") return destePress(w, id);
   if (svc === "hurda") return cekPress(w, id);
   if (svc === "acente") return acentePress(w, id);
+  if (svc === "nalbur") return nalburPress(w, id);
   if (svc === "konsol") return konsolPress(w, id);
   if (svc === "pota") return potaPress(w, id);
   if (svc === "sandal") return sandalPress(w, id, ask(w));
@@ -229,18 +240,27 @@ export function disPress(w: World, svc: string, id: string): string {
   return k === "net" ? net(w, v) : "";
 }
 /** What stands on counters that were there before: above what they had, and below it. */
-const EK = new Set(["deniz", "sikkale", "kahve", "halisaha", "bulusma", "saglik", "karakol", "muhtar"]);
+const EK = new Set(["deniz", "sikkale", "kahve", "halisaha", "bulusma", "saglik", "karakol", "muhtar", "banka", "mobilya"]);
 export function disEk(w: World, id: string, v: Sheet): Sheet {
+  // a paper on the glass (core/genelge.ts)
+  const shut = kapida(w, id);
+  if (shut) return { ...v, closed: shut, lines: [], groups: [] };
   if (!EK.has(id) || v.closed) return v;
   const once: Group[] = id === "kahve" ? kupaGrup(w, "tavla") : id === "halisaha" ? kupaGrup(w, "saha") : [],
-    sonra: Group[] = id === "deniz" ? suGrup(w) : id === "sikkale" ? dalisGrup(w) : id === "bulusma" ? [yarisGrup(w)] : id === "saglik" ? [kursGrup(w)] : id === pasaportYeri(minuteOf(w)) ? [pasaportGrup(w)] : [];
+    sonra: Group[] = id === "deniz" ? suGrup(w) : id === "sikkale" ? dalisGrup(w) : id === "bulusma" ? [yarisGrup(w)] : id === "saglik" ? [...asiGrup(w), kursGrup(w)] : id === "banka" ? [...kefilGrup(w), ...daskGrup(w)] : id === "mobilya" ? senetGrup(w) : [...(id === pasaportYeri(minuteOf(w)) ? [pasaportGrup(w)] : []), ...(id === "muhtar" ? [...yuvaGrup(w), ...vasiyetGrup(w)] : [])];
   return once.length || sonra.length ? { ...v, groups: [...once, ...v.groups, ...sonra] } : v;
 }
-export function disEkPress(w: World, svc: string, id: string): string | null {
-  if (!EK.has(svc)) return null;
+/** `closed`: the counter behind it is shut at this hour, and nothing on it can be had either. */
+export function disEkPress(w: World, svc: string, id: string, closed = false): string | null {
+  const shut = kapida(w, svc);
+  if (shut) return shut;
+  if (!EK.has(svc) || closed) return null;
   const [k, v] = id.split(":");
   if (k === "kupayaz" || k === "kupacekil") return kupaPress(w, k);
-  if (svc === "saglik") return k === "kurs112" ? kursPress(w) : null;
+  if (svc === "saglik") return k === "kurs112" ? kursPress(w) : k === "asi" ? asiPress(w) : null;
+  if (svc === "banka") return k === "dask" ? daskPress(w) : k === "kefil" ? kefilPress(w, v) : null;
+  if (svc === "mobilya") return k === "senet" ? senetPress(w, v) : null;
+  if (svc === "muhtar" && (k === "yuva" || k === "vasiyet")) return k === "yuva" ? yuvaPress(w) : vasiyetPress(w, id);
   if (svc === "karakol" || svc === "muhtar") return k === "pas" && svc === pasaportYeri(minuteOf(w)) ? pasaportPress(w, id) : null;
   if (svc === "bulusma" && (k === "yaris" || k === "yariszar")) return yarisYap(w, k === "yaris" && v !== undefined ? Number(v) : null);
   if (svc === "sikkale" && k === "dalis") return dalisBasla(w, ask(w));

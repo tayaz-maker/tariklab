@@ -17,6 +17,8 @@ import { whenWord } from "./agenda.ts";
 import type { View, WayOut } from "./career.ts";
 import { able, spend } from "./purse.ts";
 import { isHoliday } from "../core/season.ts";
+import { evdeKal, kapaliMi } from "../core/genelge.ts";
+import { SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
 
 export { schoolingOf } from "./bare.ts";
 export const holds = (w: World, doc: string): boolean => w.player.school.docs.includes(doc);
@@ -97,16 +99,22 @@ export function nextClass(w: World): number {
   }
   return 0;
 }
+/** While the doors are shut (core/genelge.ts) a lesson is at one's own table. */
+const ekranda = (m: number): boolean => kapaliMi(m) || evdeKal(m);
 /** What the school wants at a minute: a lesson, or the examination. Within `ahead` minutes. */
 export function schoolCall(w: World, ahead = 40): { m: number; x: number; y: number; k: "ders" | "sinav"; name: string; label: string } | null {
   const a = w.player.school.at,
     m = minuteOf(w);
   if (!a || a.frozen) return null;
   const s = schoolOf(a.id),
-    at = { x: s.x, y: s.y, name: s.name };
-  if (m >= a.exam - Math.max(ahead, 60) && m < a.exam + 30) return { ...at, m: a.exam, k: "sinav", label: s.ferry ? "Vapura bin, sınava git" : "Sınava gir" };
+    at = (t: number): { x: number; y: number; name: string } => {
+      if (!ekranda(t)) return { x: s.x, y: s.y, name: s.name };
+      const { x, y } = SPOTS[homeSpots(homeOfTier(w.player.home.tier)).seat];
+      return { x, y, name: `${s.name}, ekranda` };
+    };
+  if (m >= a.exam - Math.max(ahead, 60) && m < a.exam + 30) return { ...at(a.exam), m: a.exam, k: "sinav", label: ekranda(a.exam) ? "Ekranı aç, sınava gir" : s.ferry ? "Vapura bin, sınava git" : "Sınava gir" };
   const next = nextClass(w);
-  if (next && m >= next - ahead && m < next + 30) return { ...at, m: next, k: "ders", label: s.ferry ? "Vapura bin, derse git" : "Derse gir" };
+  if (next && m >= next - ahead && m < next + 30) return { ...at(next), m: next, k: "ders", label: ekranda(next) ? "Ekranı aç, derse gir" : s.ferry ? "Vapura bin, derse git" : "Derse gir" };
   return null;
 }
 /** Whether a lesson or an examination is on at a time to come. */
@@ -136,7 +144,7 @@ export function classDo(w: World): string {
   if (p.energy < 10) return "Bu hâlde sırada uyursun. Biraz soluklan.";
   a.day = dayOf(c.m);
   hold(w, "ders", Math.max(30, Math.floor(m / DAY) * DAY + s.to - m));
-  return `${s.name}: ${pick2(w, ["yerine oturdun, defteri açtın", "tahta dolmuş, silmesinler diye yazdın", "arka sıra sıcak, ön sıra boş; ortaya oturdun"])}.`;
+  return `${s.name}: ${pick2(w, ekranda(c.m) ? ["on altı kare, biri kedi; en dikkatlisi o", "hoca ekranını paylaştı, tatil fotoğraflarını da", "kamera kapalı, mikrofon kapalı, sen yarı açıksın"] : ["yerine oturdun, defteri açtın", "tahta dolmuş, silmesinler diye yazdın", "arka sıra sıcak, ön sıra boş; ortaya oturdun"])}.`;
 }
 /** How much sinks in: whoever is tired or hungry hears half of it. */
 const sinksIn = (w: World): number => (w.player.energy < 25 ? 0.45 : w.player.energy < 40 ? 0.8 : 1) * (w.player.hunger > 75 ? 0.6 : 1) * (1 + (w.player.rpg.attr.zihin - 4) * 0.03);
@@ -148,7 +156,8 @@ export function classOver(w: World): string {
   const s = schoolOf(a.id),
     m = minuteOf(w),
     home = a.read === dayOf(m) && a.day !== dayOf(m),
-    got = sinksIn(w) * (home ? (s.days ? 0.5 : 1) : 1);
+    screen = !home && ekranda(m),
+    got = sinksIn(w) * (home ? (s.days ? 0.5 : 1) : screen ? 0.85 : 1);
   a.steps = r2(a.steps + got);
   train(w, s.attr, home ? 2 : 3);
   p.energy = Math.max(4, p.energy - (home ? 7 : 11));
@@ -163,7 +172,7 @@ export function classOver(w: World): string {
       text(w, id, pick2(w, ["Numaranı sınıf listesinden aldım. Ders notu lazım olursa yaz", "Ben, sınıftan. Yan sıradaki. Bugünkü konuyu anladıysan bana da anlat"]), { kind: "bilgi" });
     }
   });
-  return `Ders bitti. ${got < 0.6 ? "Yarısını uykunun içinden duydun" : pick2(w, ["Bir şey anladın, iki şey not aldın", "Hoca son beş dakikada asıl konuyu anlattı", "Kapıda kimse kimseyi beklemedi, herkes vapura koştu"])}. ${how(w)}`;
+  return `Ders bitti. ${got < 0.6 ? "Yarısını uykunun içinden duydun" : pick2(w, screen ? ["Ekran karardı; camda bir yüz kaldı, tanıdık", "Hoca \"sesim geliyor mu\" diye bitirdi; geliyordu", "Biri mikrofonunu açık unutmuş; bütün sınıf bir tencere dinledi"] : ["Bir şey anladın, iki şey not aldın", "Hoca son beş dakikada asıl konuyu anlattı", "Kapıda kimse kimseyi beklemedi, herkes vapura koştu"])}. ${how(w)}`;
 }
 /** Lessons and examinations of days that are only told of (sim/years.ts): there on time, and awake; an examination is sat by the player. */
 export function lessonOnPaper(w: World, m: number): void {

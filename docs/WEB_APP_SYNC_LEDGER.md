@@ -3316,3 +3316,12 @@ and saves are untouched. What was found and repaired:
 - **Unchanged:** the look, the save version (11). An older save opens with nothing going on in the street and has never been anywhere.
 - **Proof:** three new test files (`tests/olay`, `ufak`, `yol`), more in `el` and `ties`, one new browser check (`yol`), `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-25 — SOCIAL ENGINE: what the years bring by themselves, and what has been promised (packages D9e and D9f)
+
+- **What:** eleven days that come on their own day and at their own hour (hail in July 2017, fifteen seconds in September 2019, a piece of news in March 2020 and what followed it for two years, a February, a hundredth birthday); doors that are shut when they were shut, a wage and a till that are smaller for it, a needle when one's age is called; an evening without current two to five times a year, a day without water; a bag by the door and a policy for the walls. A name under somebody else's loan and somebody's under one's own; a wardrobe against six notes; an afternoon that is nobody's idea; a mother or father who cannot be alone any more; a foster child; a sheet of paper in a drawer; the birthdays that end in a nought; two things that change hands without money.
+- **Where:** the street, the doors (a paper on the glass), the ironmonger's, the bank, the furniture shop, the hospital, the headman's office; the notebook's page "Hayat"; the help page.
+- **Limits kept:** nobody who governed, spoke or decided is in it; nobody dies on a page because the player chose wrongly; nothing happens to the child who comes, and the child is never sent back; everything can be declined; no dose and no treatment is named.
+- **Unchanged:** the look, the save version (11). An older save opens with nothing promised, and meets the days that are still ahead of it.
+- **Proof:** two new test files (`tests/donem`, `vefa`), more in `ties` and `gezi`, two new browser checks (`donem`, `vefa`), `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.

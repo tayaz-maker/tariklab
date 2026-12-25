@@ -44,10 +44,12 @@ export const exchangeOpen = (m: number): boolean => weekday(m) && todOf(m) >= hm
 /** What the bank would lend today: it looks at standing, connections and the credit record. */
 export function loanLimit(w: World): number {
   const p = w.player;
-  if (p.fin.icra || p.fin.sicil < 25) return 0;
+  // somebody who has put a name under it speaks for whoever has a poor record (sim/vefa.ts)
+  const kefil = !!p.vefa?.kefilim;
+  if (p.fin.icra || p.fin.sicil < (kefil ? 8 : 25)) return 0;
   const wage = onPayroll(p) ? p.career.job!.pay * 4 : 0; // a payslip speaks for itself
   const shop = p.shop && p.shop.log.length >= 24 ? Math.max(0, Math.min(3000, profitOf(p.shop))) * 3 : 0; // and so does a till that rings
-  return Math.min(40000, Math.round((1500 + wage + shop + p.stats.itibar * 90 + p.stats.nufuz * 120 + p.fin.sicil * 40) / 250) * 250);
+  return Math.min(kefil ? 60000 : 40000, Math.round(((1500 + wage + shop + p.stats.itibar * 90 + p.stats.nufuz * 120 + p.fin.sicil * 40) * (kefil ? 1.5 : 1)) / 250) * 250);
 }
 export const instalmentOf = (principal: number, months: number, rate = 0.0139): number => r2((principal * rate) / (1 - Math.pow(1 + rate, -months)));
 export const loanLeft = (f: Fin): number => (f.loan ? r2(f.loan.instalment * (f.loan.months - f.loan.paid)) : 0);

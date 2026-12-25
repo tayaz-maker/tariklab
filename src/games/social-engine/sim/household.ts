@@ -43,6 +43,8 @@ export function present(w: World, m = minuteOf(w)): string[] {
     const gone = k.id === "anne" ? dowOf(m) === 1 && tod >= hm(9, 30) && tod < hm(11, 30) : k.id === "baba" ? tod >= hm(14) && tod < hm(16, 50) : false;
     if (!gone) out.push(k.id);
   }
+  // and whoever cannot be alone any more is never out by day (sim/vefa.ts)
+  if (p.vefa?.bakim?.how === "ev" && !out.includes(p.vefa.bakim.id)) out.push(p.vefa.bakim.id);
   if (p.ortak && !outNow(p.ortak.id, day, tod, w.seed)) out.push("ortak");
   return p.love.kids.length ? [...out, ...kidsIn(w, m)] : out;
 }

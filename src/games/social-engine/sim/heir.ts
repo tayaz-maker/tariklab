@@ -12,6 +12,9 @@ import { CHOSE, GREET, HAND, HOUSE, LAST_LINE, LOSS, SEASON, WAIT, type Leaf } f
 import type { View, WayOut } from "./career.ts";
 import { ageOf } from "./career.ts";
 import { ageOf as kidAge, kidLook, kidsOf, nameOfKid } from "./child.ts";
+import { emanetci, okunan, vasiyetPay } from "./vefa.ts";
+import { emptyQuarter } from "./quarter.ts";
+import { VASIYET } from "../world/vefa.ts";
 import { replace, yearsGoBy } from "./comers.ts";
 import { baslat, lastOdds, ol, omurOf, tabloOdds } from "./fate.ts";
 import { blankPlayer, rentDueAfter } from "./create.ts";
@@ -175,6 +178,8 @@ export function heirAct(w: World, id: string): string {
 // ---- what is left ------------------------------------------------------------------------------------------------------------------------------------------------
 export type Good = { id: string; what: string; v: number };
 export type Estate = { goods: Good[]; debts: Good[]; sum: number; owed: number; net: number; mate: boolean; kids: number };
+/** A child who came with a bag and a stone is one of the heirs from the day a judge has said so. */
+const mirasci = (k: Kid): boolean => !k.f.yuva || !!k.f.evlat;
 /** Everything there is and everything that is owed, at today's prices. */
 export function estateOf(w: World): Estate {
   const p = w.player,
@@ -201,13 +206,14 @@ export function estateOf(w: World): Estate {
   debt("konut", "Konut kredisi", mortgageLeft(f));
   debt("icra", "İcra dosyası", f.icra?.debt ?? 0);
   debt("kart", "Kredi kartı", owedOnCard(p));
+  debt("senet", "Senetler", (p.vefa?.senet ?? []).reduce((s, q) => s + q.ay * q.kalan, 0));
   debt("fatura", "Ödenmemiş fatura", (p.bills?.due ?? []).reduce((s, q) => s + q.sum, 0));
   debt("kira", "Birikmiş kira", p.rent.owed);
   debt("aile", "Memlekete borç", p.family?.debt ?? 0);
   debt("komsu", "Komşuya borç", -p.phone.ious.reduce((s, q) => s + Math.min(0, q.v), 0));
   const sum = r2(goods.reduce((s, q) => s + q.v, 0)),
     owed = r2(debts.reduce((s, q) => s + q.v, 0));
-  return { goods, debts, sum, owed, net: r2(sum - owed), mate: p.love.stage === 4, kids: kidsOf(w).length };
+  return { goods, debts, sum, owed, net: r2(sum - owed), mate: p.love.stage === 4, kids: kidsOf(w).filter(mirasci).length };
 }
 /** Inheritance tax for a child, by the table of 2017: nothing up to the exemption, then a little of each slice. */
 export function taxOn(share: number): number {
@@ -236,8 +242,9 @@ export type Way3 = "kalsin" | "satilsin" | "ret" | "devir";
 export type Share = { part: number; share: number; tax: number; take: string[]; cash: number };
 /** What one child has of it: which things, how much in lira. Whatever does not fit into the share is sold and divided. For somebody who is
  *  not grown yet only walls are kept: a shutter or an engine does not wait for years. */
-export function shareOf(w: World, how: Way3, e = estateOf(w), young = false): Share {
-  const part = (e.mate ? 0.75 : 1) / Math.max(1, e.kids),
+/** `i`: which of the children, for a sheet of paper that names one (sim/vefa.ts). */
+export function shareOf(w: World, how: Way3, e = estateOf(w), young = false, i = -1): Share {
+  const part = how === "devir" ? (e.mate ? 0.75 : 1) / Math.max(1, e.kids) : vasiyetPay(w, i, (e.mate ? 0.75 : 1) / Math.max(1, e.kids), i < 0 ? 0 : e.kids),
     share = r2(e.net * part),
     tax = share > 0 ? (how === "devir" ? giftTax : taxOn)(share) : 0,
     take: string[] = [];
@@ -257,7 +264,7 @@ export function shareOf(w: World, how: Way3, e = estateOf(w), young = false): Sh
 /** The children, with how long it would be until each could have the keys. */
 export const heirs = (w: World): { i: number; name: string; age: number; wait: number; what: string }[] => {
   const m = minuteOf(w);
-  return kidsOf(w).map((k, i) => ({ i, name: nameOfKid(k), age: Math.floor(kidAge(k, m)), wait: Math.max(0, Math.ceil(18 - kidAge(k, m))), what: k.f.yol === 1 ? "üniversitede" : k.f.okudu ? "okulunu bitirmiş" : k.f.yol ? "çalışıyor" : kidAge(k, m) < 6 ? "daha küçük" : "okula gidiyor" }));
+  return kidsOf(w).flatMap((k, i) => (!mirasci(k) ? [] : [{ i, name: nameOfKid(k), age: Math.floor(kidAge(k, m)), wait: Math.max(0, Math.ceil(18 - kidAge(k, m))), what: k.f.yol === 1 ? "üniversitede" : k.f.okudu ? "okulunu bitirmiş" : k.f.yol ? "çalışıyor" : kidAge(k, m) < 6 ? "daha küçük" : "okula gidiyor" }]));
 };
 const jobWord = (p: Player): string => (p.shop ? shopName(p.shop) : p.career.job ? postOf(p.career.job.post).name : p.career.pension ? "emekli" : p.career.past.length ? postOf(p.career.past.at(-1)!.post).name : "bin bir iş");
 /** What became of the other parent: still in the street, somewhere else, or gone before. */
@@ -288,7 +295,9 @@ export function inherit(w: World, i: number, how: Way3): string {
     m0 = minuteOf(w),
     k = kidsOf(w)[i],
     e = estateOf(w),
-    s = shareOf(w, how, e, kidAge(k, m0) < 18),
+    s = shareOf(w, how, e, kidAge(k, m0) < 18, i),
+    emanet = emanetci(w),
+    son = okunan(w),
     other = otherOf(w, k),
     alive = how === "devir",
     short = Math.max(0, 18 * YEAR - (m0 - k.born)),
@@ -341,6 +350,14 @@ export function inherit(w: World, i: number, how: Way3): string {
   }
   p.rent = { due: rentDueAfter(day), owed: 0, since: 0 };
   w.player = p;
+  // an animal does not wait for papers: whoever it says on the sheet, or whoever has the keys, or the neighbour below
+  const can = old.mah?.kedi || old.mah?.kopek;
+  if (can && emanet) {
+    emanet.rel.player = clamp((emanet.rel.player ?? 0) + 6, -100, 100);
+    w.feed.push({ m: to, text: VASIYET.hayvana.replace("{n}", emanet.title) });
+  } else if (can && stays && !short) p.mah = { ...emptyQuarter(), kedi: old.mah!.kedi && { ...old.mah!.kedi, emanet: undefined, next: to + 9 * DAY }, ...(old.mah!.kopek ? { kopek: { ...old.mah!.kopek, emanet: undefined, next: to + 9 * DAY } } : {}) };
+  else if (can) w.feed.push({ m: to, text: VASIYET.alt });
+  if (son && !alive) w.feed.push({ m: to, text: son });
   // the years of the body begin again; what hangs on the wall and what has been chosen for every life stay
   const om = omurOf(w);
   if (old.omur?.ayar) om.ayar = old.omur.ayar;

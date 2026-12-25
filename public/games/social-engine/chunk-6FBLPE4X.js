@@ -1,0 +1,1 @@
+import{a as e}from"./chunk-7BZ4QLUB.js";var o,t,a,i,s,u,n,g,h,p,w,c,l;e(import("./gorus-TJEVZXBQ.js").then(r=>{({iceride:o,zarfTutar:t,kapi:a,haneNear:i,haneView:s,haneAct:u,gorusNow:n,gorusView:g,gorusAct:h,gorusAnswer:p,gorusMinute:w,eveGelen:c,gorusDates:l}=r)}));export{o as a,a as b,i as c,s as d,u as e,n as f,g,h,p as i,w as j,c as k,l};

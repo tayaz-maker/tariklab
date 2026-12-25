@@ -2,6 +2,7 @@
 // beside them for a photograph. Made from what the world remembers and nothing else, so that a life begun long before
 // this was written has a card as well, and the same life always has the same one. ui/share.ts frames it.
 import { nedenAd } from "./fate.ts";
+import { okunan } from "./vefa.ts";
 import { allHere } from "../core/late.ts";
 import type { World } from "../core/types.ts";
 import { DAY, dateText, dayOf, minuteOf, START_MIN } from "../core/time.ts";
@@ -149,6 +150,10 @@ export function legendOf(w: World): Legend {
   tell(worth < -500, 6, 9, "Geride borç ve iyi hikâyeler bıraktı.");
   tell(!!w.over && !!p.omur?.oldu && p.omur.oldu.k !== "yas" && allHere(), 13, 9.5, `${ageOf(w)} yaşında, ${allHere() ? nedenAd(p.omur?.oldu?.k ?? "").toLocaleLowerCase("tr") : ""}.`);
   tell(!!w.over, 12, 10, ageOf(w) >= 74 ? "Uzun yaşadı; penceresinin ışığı en son sönenlerdendi." : "Erken gitti; penceresinin ışığı kaldı.");
+  tell(n("yuva") > 0, 10, 6, n("evlat") ? "Bir çocuk bir taşla geldi; taş da çocuk da kaldı." : "Bir çocuğa bir oda açtı; kapısını biraz aralık bıraktı.");
+  tell(n("bakim") > 0, 8, 6, "Kendisini büyüteni büyüttü; ikincisi daha kısa sürdü, daha uzun geldi.");
+  tell(n("kefil") > 0, 6, 5, "Bir kere başkasının altına imza attı; ikisi de batmadı.");
+  tell(!!w.over && allHere() && !!okunan(w), 11, 9.8, allHere() ? okunan(w) : "");
   tell(days <= 3 && !from, 3, 0, "Bir bavulla geldi. Bavul hâlâ kapının yanında.");
   tell(!from, 1, 0, "Bir sabah vapurdan indi, dönüş bileti almadı.");
   if (from) tell(true, 7, 0, `Anahtarı ${ablative(from.name)} aldı; kapı aynı kapıydı.`);

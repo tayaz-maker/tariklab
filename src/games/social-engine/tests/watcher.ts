@@ -4,7 +4,7 @@
 //
 //   node --experimental-strip-types src/games/social-engine/tests/watcher.ts [seeds=200] [days=14] [first=1]
 //
-// Lives of thirty-two kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
+// Lives of thirty-five kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
 // station, one with a crew and rivals, one in debt to the bank, one in debt to a neighbour, one in the snow, one married,
 // one with a post, one looking for one, one at school, one called to the army, one with a shop, one with flats to let, one
 // whose people ring, come to stay and are about to meet another family, one with children, one of sixty-six, one in some later year
@@ -12,9 +12,12 @@
 // one around the feasts and the end of a year, one with too many wheels, one with a job behind them and somebody who saw it, and one with
 // money that cannot be shown, two lenders and a store, or behind a door for a fortnight; and one with a name, a crew, a word given and a
 // quarrel, or beside somebody else's stove, or on the road away from it; and one that has put something down a few nights ago, or goes on with it and owes for it, or sees a doctor; and one whom fifteen hundred look at, who knows a thing too many or is expected at a table; and one with a cat, two rooms, people asked round, or a name on a ballot;
-// and one whose name stands on a slate for a cup, who is expected on the grass or in a boat, and who has lain in the sun for too long.
+// and one whose name stands on a slate for a cup, who is expected on the grass or in a boat, and who has lain in the sun for too long;
+// and one to whom the calendar comes: ice, fifteen seconds, paper on every door.
+// and one whose name stands under somebody's loan, whose mother has moved in, or who waits for a telephone to ring about a child.
 import type { Bill, World } from "../core/types.ts";
 import { DAY, START_MIN, TPM, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
+import { gunNo } from "../core/genelge.ts";
 import { createWorld } from "../sim/create.ts";
 import { emptyQuarter } from "../sim/quarter.ts";
 import { step } from "../sim/engine.ts";
@@ -27,7 +30,7 @@ import { unpackAll } from "../sim/house.ts";
 import { SALES, askingPrice } from "../sim/life.ts";
 import { SHOPS } from "../world/shops.ts";
 import { beginPass, passMinute, resumePass, type Stop, type StopKind } from "../sim/pass.ts";
-import { apply, hire, vacancies } from "../sim/career.ts";
+import { ageOf, apply, hire, vacancies } from "../sim/career.ts";
 import { enrol } from "../sim/school.ts";
 import { ABLE } from "../sim/crew.ts";
 import { bringForward } from "../sim/save.ts";
@@ -42,7 +45,7 @@ import { saatOf } from "../sim/saat.ts";
 import { sonCuma } from "../sim/hobi.ts";
 import type { Cause } from "../world/fate.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci", "oyuncu", "yolcu"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci", "oyuncu", "yolcu", "devirli", "vefali"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -317,6 +320,65 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
       bas: turn === 1 ? { k: seed % 2 ? "pasaport" : "vize", m: (d + 3) * DAY + hm(10), ok: seed % 4 > 1 ? 1 : 0 } : null, gitti: {}, posta: turn === 2 ? [{ kim: "kin:anne", yer: "bozcaada", m: (d + 2) * DAY, i: 0 }] : [], f: {},
     };
     p.sok = { next: d + 1, son: {}, dost: turn === 2 ? [{ id: "kurye", m: (d + 4) * DAY + hm(18) }] : [], f: {}, ...(turn === 2 ? { cek: { m: now, kg: { kagit: 14 }, had: ["1"], bul: [] } } : {}) };
+  }
+  if (kind === "devirli") {
+    // what the calendar brings by itself: an evening in the first July with a car under the sky, an afternoon in the third September, or the week in which
+    // paper is hung on the doors, with a ticket for Friday, a cup that has begun, a seat in a shuttle and a table laid for Saturday
+    const turn = Math.floor(seed / KINDS.length) % 3,
+      now = (gunNo(["2017-07-24", "2019-09-23", "2020-03-12"][turn]) + (seed % 3)) * DAY + hm(8);
+    w.tick = (now - START_MIN) * TPM;
+    minuteOf(w);
+    Object.assign(w.eco, { lev: level(), emlak: walls(now), usd: board(now).usd });
+    know(["riza", "nuri", "elif", "songul"], 50);
+    for (const id of p.phone.who) p.met[id] = { n: 1, day: 0, facts: 0, small: 0, news: 0 };
+    p.fin.bank = 5000;
+    p.money = 900;
+    p.rent = { ...p.rent, due: now + 30 * DAY, owed: 0, since: 0 };
+    p.phone.plan = now + 90 * DAY;
+    if (turn === 0) p.cars.push({ ...makeWheels(w, "araba", 60, 11.6, "own", { tax: now + 200 * DAY }), id: 1 });
+    if (turn === 2) {
+      let fri = gunNo("2020-03-17");
+      while (dowOf(fri * DAY) !== 4) fri++;
+      p.gezi = { plan: { k: "sinema", id: "vapur", m: fri * DAY + hm(20, 30), who: "elif", st: "soz", adim: 0 }, gordu: {}, kitap: [], okudu: [], bilir: {}, paket: [], verdi: {}, f: {} };
+      p.dis = { bil: [], pota: [], yaris: 0, rekor: {}, kupa: [], yuz: 0, kar: null, tur: { id: "tavla", n: 1, m: (gunNo("2020-03-18")) * DAY + hm(20), el: ["Rıza Usta", "Nuri Amca", "Elif"] }, f: {} };
+      p.yol = { at: null, soz: { yer: "agva", kim: [], ne: "otobus", m: (fri + 1) * DAY + hm(8), tl: 320 }, pas: 0, vize: 0, bas: null, gitti: {}, posta: [], f: {} };
+      p.mah ??= emptyQuarter();
+      p.mah.parti = { m: (fri + 1) * DAY + hm(20), sofra: "cekirdek", muzik: "radyo", kim: ["riza", "nuri", "songul"], k: 1, had: [], ses: 20, next: (fri + 1) * DAY + hm(20) };
+    }
+  }
+  if (kind === "vefali") {
+    // what is owed: a name under a neighbour's loan and one under one's own, and a wardrobe against six notes; a mother who has moved in, in a flat for two,
+    // with a birthday on its way; or a form that has been handed in, a telephone that may ring, and a sheet of paper in a drawer
+    const turn = Math.floor(seed / KINDS.length) % 3,
+      d = 160 + (seed % 7),
+      now = d * DAY + hm(8);
+    w.tick = (now - START_MIN) * TPM;
+    minuteOf(w);
+    know(["riza", "nuri", "elif", "muzeyyen", "songul"], 58);
+    for (const id of p.phone.who) p.met[id] = { n: 1, day: 0, facts: 0, small: 0, news: 0 };
+    p.fin.bank = 4200;
+    p.money = 700;
+    p.rent = { ...p.rent, due: now + 30 * DAY, owed: 0, since: 0 };
+    p.phone.plan = now + 90 * DAY;
+    const v = (p.vefa = { sira: [], kefil: null, kefilim: null, senet: [], cay: null, bakim: null, yuva: null, kagit: null, f: { yas: ageOf(w) } } as NonNullable<World["player"]["vefa"]>);
+    if (turn === 0) {
+      v.kefil = { id: "elif", sum: 3000, ay: 273, kalan: 7, next: (d + 2) * DAY + hm(10), gec: seed % 2 ? 1 : 0 };
+      v.senet.push({ id: 1, k: "koltuk", ad: "Köşe takımı", ay: 118, kalan: 3, next: (d + 1) * DAY + hm(11), gec: 0 });
+      v.f.no = 1;
+      v.kefilim = { id: "riza", m: now };
+    }
+    if (turn === 1 && p.family) {
+      Object.assign(p.family.kin.find((q) => q.id === "anne")!, { alive: true, yok: undefined, age: 74, sag: 52 });
+      v.bakim = { id: "anne", how: ["ev", "bakici", "yurt", "kardes"][seed % 4], m: now, next: (d + 1) * DAY + hm(19), had: [] };
+      v.sira.push({ id: "yas:40", until: d + 20 });
+    }
+    if (turn === 2) {
+      p.bio.age = 33;
+      p.inv.erzak = 4;
+      v.yuva = { st: [1, 2, 3, 4][seed % 4], next: (d + 2) * DAY + hm(14), n: d, c: seed % 4 > 1 ? "Umut" : "", yas: 6 };
+      while (dowOf(v.yuva.next) !== (v.yuva.st === 2 ? 5 : 2)) v.yuva.next += DAY;
+      v.kagit = { m: now, ev: "esit", can: "riza", soz: 1 };
+    }
   }
   if (kind === "unlu") {
     const turn = Math.floor(seed / KINDS.length) % 3;
