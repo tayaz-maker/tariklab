@@ -112,6 +112,17 @@
    "style": "gold",
    "seed": 21,
    "text": "A smooth plaster wall cracked like a spider web from edge to edge, and in the exact center of the cracks a ragged hole through which one single huge wide open human eye looks straight at the viewer, only one eye. A perfectly round iris made of hundreds of fine radiating lines and a perfectly round solid black pupil in the exact center, long eyelashes."
+  },
+  "son-100-gun-11": {
+   "style": "gold",
+   "seed": 11,
+   "text": "A long stone staircase climbs through darkness towards a tall open door full of blazing light. Halfway up, a small lonely figure in a long coat, seen from behind, pauses with a lantern in his hand. Loose calendar pages float down the stairs around him. At the foot of the stairs a second, low door glows with embers."
+  },
+  "renk-son-100-gun-31": {
+   "style": "colour",
+   "seed": 31,
+   "from": "son-100-gun-11",
+   "text": "the light in the open door is blazing pale cream white, the door is deep teal, the stone steps are slate blue, the long coat of the man with the lantern is dark burgundy red, his lantern glows amber, the loose calendar pages are cream white, the fire in the low doorway is burning orange and red, its stone frame is violet grey."
   }
  }
 }

@@ -1,0 +1,302 @@
+{
+ "model": "black-forest-labs/FLUX.2-klein-4B",
+ "licence": "Apache-2.0",
+ "steps": 4,
+ "size": {
+  "sahne": [
+   832,
+   512
+  ],
+  "yuz": [
+   448,
+   512
+  ]
+ },
+ "styles": {
+  "sahne": [
+   "Full bleed colour linocut illustration that fills the whole image to every edge without any margin, a few flat inks: midnight blue, slate teal, warm cream and one glowing amber, crisp black carved lines. ",
+   " Seen from the viewer's own eyes. Flat bold inks, strong directional light, deep shadows, tapered carved hatching that follows the forms, quiet and melancholic mood. No white border, no paper margin, no text, no letters, no numbers, no frame."
+  ],
+  "yuz": [
+   "Colour linocut portrait print with a few flat inks: midnight blue, slate teal, warm cream and one glowing amber, with crisp black carved lines. Head and shoulders, facing the viewer, plain midnight blue background. ",
+   " Strong light from one side, tapered carved hatching that follows the face, dignified and lifelike, an ordinary person. No text, no letters, no frame."
+  ]
+ },
+ "prints": {
+  "oda-gun": {
+   "style": "sahne",
+   "seed": 21,
+   "text": "A small modest living room in the morning: a wooden table by a window with a tulip shaped glass of tea, a plain blank medicine box, a pen and an open notebook with empty pages; outside the window the tiled roofs of an old seaside neighbourhood, the sea and gulls."
+  },
+  "oda-gece": {
+   "style": "sahne",
+   "seed": 22,
+   "text": "A small bedroom at three in the morning: an unmade empty bed, a bedside lamp glowing amber, a glass of water, slippers on the rug, a window with a dark sleeping town and one lit window far away."
+  },
+  "hastane": {
+   "style": "sahne",
+   "seed": 23,
+   "text": "A long empty hospital corridor with a row of plastic chairs, a doctor in a white coat standing at the far end with a folder, a single amber light above a door, polished floor with reflections."
+  },
+  "kapi": {
+   "style": "sahne",
+   "seed": 24,
+   "text": "An apartment front door standing open from the inside, the lit stairwell behind it, and the dark silhouette of a visitor with a bag standing on the threshold, light falling across the hall carpet and a coat rack."
+  },
+  "meyhane": {
+   "style": "sahne",
+   "seed": 25,
+   "text": "A small table in an old Turkish tavern by the sea at night: two tall thin glasses of cloudy white drink, a carafe of water, a plate of white cheese and melon, a fried fish, an ashtray, and in the back other guests under amber lamps."
+  },
+  "deniz": {
+   "style": "sahne",
+   "seed": 26,
+   "text": "A wooden pier leading out to a calm sea at sunrise, a small passenger motorboat tied to it, gulls, distant hills, long amber light on the water."
+  },
+  "cikmaz": {
+   "style": "sahne",
+   "seed": 27,
+   "text": "A narrow dead end alley at night with old wooden houses, one door with a small amber lamp above it and a lace curtain behind the window, wet cobblestones, a cat on a step."
+  },
+  "carsi": {
+   "style": "sahne",
+   "seed": 28,
+   "text": "The workbench of an old watchmaker's shop: many wall clocks and pocket watches, a magnifying loupe, tiny tools, a dismantled clock, the shop window behind showing an old covered market."
+  },
+  "sinif": {
+   "style": "sahne",
+   "seed": 29,
+   "text": "An empty classroom in late afternoon seen from the teacher's desk: rows of wooden desks, an empty blackboard at the side, a pile of exercise books, long amber light from tall windows."
+  },
+  "masa": {
+   "style": "sahne",
+   "seed": 30,
+   "text": "A writing desk at night covered with manuscript pages, thick dictionaries, a cold coffee cup and a green banker's lamp, bookshelves up to the ceiling behind it."
+  },
+  "mezarlik": {
+   "style": "sahne",
+   "seed": 31,
+   "text": "A hillside cemetery with tall dark cypress trees and plain old stones above a wide bay with ferries, one fresh empty plot with a small wooden stake, evening sun."
+  },
+  "yol": {
+   "style": "sahne",
+   "seed": 32,
+   "text": "View through the big front window of a night coach on a country road at dawn, the empty road running to the horizon, telegraph poles, the driver's shoulder at the side."
+  },
+  "sokak": {
+   "style": "sahne",
+   "seed": 133,
+   "text": "A steep narrow neighbourhood street at night after rain with washing lines between old houses, wet cobblestones, one plain shop window without any sign glowing in amber, and an old shaggy street dog sitting under a street lamp looking at the viewer. No cars."
+  },
+  "otel": {
+   "style": "sahne",
+   "seed": 34,
+   "text": "A cheap old hotel room at night: a wide rumpled bed, clothes thrown over a chair, two glasses and a bottle on the night table, one pair of shoes beside another, amber light through half closed curtains, nobody in the room."
+  },
+  "sofra": {
+   "style": "sahne",
+   "seed": 35,
+   "text": "A long family dinner table under a hanging lamp, many plates of food, bread, water jug, glasses, eight chairs, one of them pulled out and empty, steam rising."
+  },
+  "para": {
+   "style": "sahne",
+   "seed": 136,
+   "text": "A back room with a heavy safe, a desk with plain paper bundles tied with string, a stack of papers and a thick closed ledger, a big man in a dark suit sitting half in the shadow with a thin cigarette and a little curl of smoke, one hanging lamp."
+  },
+  "vakur": {
+   "style": "sahne",
+   "seed": 37,
+   "text": "An old calm man with a short grey beard, a long dark coat and a scarf stands on a dark staircase at night holding a lantern in one hand and a thick closed ledger under his arm, looking at the viewer."
+  },
+  "mahir": {
+   "style": "sahne",
+   "seed": 138,
+   "text": "One elegant smiling gentleman of uncertain age with slicked hair and a fine dark suit, alone at a small cafe table, looks straight at the viewer and holds out a fountain pen over a blank sheet of paper; a single candle on the table; on the wall behind him his huge dark shadow."
+  },
+  "merdiven": {
+   "style": "sahne",
+   "seed": 39,
+   "text": "A wide stone staircase in darkness that splits in three: one flight climbs to a bright cream door, one leads straight on into grey fog, one goes down to a doorway glowing with embers."
+  },
+  "cennet": {
+   "style": "sahne",
+   "seed": 40,
+   "text": "A long table laid for breakfast under a huge old plane tree on a hill above a shining sea, early golden morning, white tablecloth, bread, tea glasses, chairs waiting, birds in the branches."
+  },
+  "araf": {
+   "style": "sahne",
+   "seed": 41,
+   "text": "An endless grey waiting hall with rows of benches vanishing in fog, a few people in coats waiting with small bags, a big wall clock without any hands, a closed counter window."
+  },
+  "cehennem": {
+   "style": "sahne",
+   "seed": 42,
+   "text": "An endless underground office with rows of identical desks and tired clerks, tall towers of files, glowing embers shining up through the cracks of the floor, a long queue of people disappearing into the dark."
+  },
+  "kule": {
+   "style": "sahne",
+   "seed": 43,
+   "text": "An old stone clock tower over a small market square at blue dusk, its round clock face glowing amber, pigeons, closed shop shutters, a lonely ladder leaning against the tower."
+  },
+  "banka": {
+   "style": "sahne",
+   "seed": 44,
+   "text": "A kitchen table at night covered with bills, envelopes, a pocket calculator, a few coins and banknotes, reading glasses, a phone lying face down, a hanging lamp above."
+  },
+  "selma": {
+   "style": "yuz",
+   "seed": 51,
+   "text": "A Turkish woman of fifty five, a retired nurse, short grey hair, tired kind eyes, stubborn mouth, a cardigan."
+  },
+  "ferit": {
+   "style": "yuz",
+   "seed": 52,
+   "text": "A Turkish man of sixty one, a former school teacher, thick grey moustache, round glasses, corduroy jacket, ironic half smile."
+  },
+  "deniz-yegen": {
+   "style": "yuz",
+   "seed": 53,
+   "text": "A Turkish woman of twenty four, a night club bartender, curly dark hair tied up, a small nose ring, leather jacket, sharp amused look."
+  },
+  "kerem": {
+   "style": "yuz",
+   "seed": 54,
+   "text": "A Turkish man of thirty six, an office engineer, short beard, tired eyes, white shirt with open collar, guarded look."
+  },
+  "riza": {
+   "style": "yuz",
+   "seed": 55,
+   "text": "A Turkish shopkeeper of sixty eight, bald, big nose, white stubble, wool waistcoat, warm laughing wrinkles."
+  },
+  "elif": {
+   "style": "yuz",
+   "seed": 156,
+   "text": "A Turkish woman of twenty three, a watchmaker's apprentice, straight dark hair in a short bob, bare forehead, a small steel screwdriver tucked behind her ear, dark apron over a shirt, serious attentive look."
+  },
+  "hayriye": {
+   "style": "yuz",
+   "seed": 57,
+   "text": "A Turkish grandmother of seventy nine, loose patterned headscarf, deep wrinkles, bright cunning eyes, knitted shawl."
+  },
+  "can": {
+   "style": "yuz",
+   "seed": 58,
+   "text": "A Turkish man of forty nine, a former musician, long greying hair, unshaven, a scar in one eyebrow, turtleneck, wounded proud look."
+  },
+  "ipek": {
+   "style": "yuz",
+   "seed": 59,
+   "text": "A Turkish woman of twenty six, a young editor, long braided hair, big glasses, scarf, ambitious impatient look."
+  }
+ },
+ "corrections": {
+  "kule": [
+   [
+    [
+     [
+      641,
+      385.5
+     ],
+     [
+      742,
+      370.5
+     ],
+     [
+      742,
+      381
+     ],
+     [
+      642,
+      393
+     ]
+    ],
+    "6f7f7c"
+   ]
+  ],
+  "banka": [
+   [
+    [
+     [
+      360,
+      440.5
+     ],
+     [
+      416.5,
+      443
+     ],
+     [
+      411,
+      466.5
+     ],
+     [
+      355.5,
+      464
+     ]
+    ],
+    "b9c29f"
+   ],
+   [
+    [
+     [
+      384,
+      447
+     ],
+     [
+      391,
+      447
+     ],
+     [
+      394,
+      453
+     ],
+     [
+      391,
+      460
+     ],
+     [
+      384,
+      460
+     ],
+     [
+      381,
+      453
+     ]
+    ],
+    "6f8f86"
+   ],
+   [
+    [
+     [
+      340,
+      436
+     ],
+     [
+      362,
+      429.5
+     ],
+     [
+      384,
+      431
+     ],
+     [
+      392,
+      435.5
+     ],
+     [
+      362,
+      434
+     ],
+     [
+      350,
+      455
+     ],
+     [
+      331,
+      456
+     ]
+    ],
+    "cfcfa8"
+   ]
+  ]
+ }
+}

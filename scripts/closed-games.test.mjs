@@ -10,12 +10,12 @@ import { archivedGameSlugs, archivedPath } from "./legacy-game-inventory.mjs";
 const read = (file) => readFileSync(file, "utf8");
 const origin = "https://www.tariklab.com";
 
-test("eleven games are closed and out of every list", () => {
+test("ten games are closed and out of every list", () => {
   assert.deepEqual([...archivedGameSlugs].sort(), [
-    "amiral-batti", "bukucu", "esik", "gett-oh", "kayip-telefon", "labirent", "peg-solitaire", "satranc", "son-100-gun", "tc-sim-devlet", "veto-h",
+    "amiral-batti", "bukucu", "esik", "gett-oh", "kayip-telefon", "labirent", "peg-solitaire", "satranc", "tc-sim-devlet", "veto-h",
   ]);
   assert.deepEqual(GAMES.filter((game) => game.status === "live").map((game) => game.slug), [
-    "social-engine", "cete-savaslari", "hanedanian", "racon", "fetret", "addicted", "tc-sim", "tc-sim-boardworld", "apartman", "son-kasaba",
+    "social-engine", "cete-savaslari", "hanedanian", "racon", "fetret", "addicted", "son-100-gun", "tc-sim", "tc-sim-boardworld", "apartman", "son-kasaba",
   ]);
   const listed = new Set([...GAMES.map((game) => game.slug), ...HTML5_SLUGS, ...GAME_CATEGORIES.flatMap((shelf) => shelf.slugs), ...Object.values(PLAY_ALIASES)]);
   const site = { localStorage: { getItem: () => "en" } };
@@ -48,7 +48,7 @@ test("the server sends every old address home and lets every other one through",
     }
     assert.equal(ask(`/games/${slug}/app.js`).status, 410, "no old script is served as a page");
   }
-  for (const path of ["/", "/oyna/tc-sim", "/oyna/ihtilal", "/oyna/tc-sim-devlet-new", "/games/hanedanian/app.js", "/games/shared/outcome-runtime.js", "/api/ai/line"]) {
+  for (const path of ["/", "/oyna/tc-sim", "/oyna/ihtilal", "/oyna/son-100-gun", "/games/son-100-gun/index.html", "/games/son-100-gun/motor.js", "/oyna/tc-sim-devlet-new", "/games/hanedanian/app.js", "/games/shared/outcome-runtime.js", "/api/ai/line"]) {
     assert.equal(ask(path), "next", path);
     assert.ok(!archivedPath(path), path);
   }

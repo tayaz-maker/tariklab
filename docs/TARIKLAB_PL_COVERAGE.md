@@ -48,6 +48,7 @@ shell. The machine-readable copy says the same, per game, with a note.
 | HANEDANIAN | native | `public/games/hanedanian/text-pl.js` |
 | TC SIM: Boardworld | native | `public/games/tc-sim-boardworld/locale-pl.mjs` |
 | TC SIM, Racon Manager, Apartman, SON KÖY MANAGER | body | `public/i18n/pl/<game>.json` |
+| Son 100 Gün | native | `public/games/son-100-gun/dil-pl.js` |
 | Çete Savaşları | interface | bottom tabs and shared `common.*` labels; panels, events and help are English |
 | SOCIAL ENGINE, ADDICTED | none | Turkish only, and the catalogue and Sources say so in Polish |
 | The archived games | body | `public/i18n/pl/<game>.json` |

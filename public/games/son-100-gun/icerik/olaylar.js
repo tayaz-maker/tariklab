@@ -1,0 +1,533 @@
+// What comes to the door. `evre` first and last week, `sart` when it may come, `agirlik` how gladly, `etiket` its kind (two of a kind keep apart),
+// `donen` only comes back because of something the player did. `sonra: [[weeks, card]]` is how a decision finds its way home.
+const az = (k, n) => (s) => s[k] < n;
+const yok = (f) => (s) => !s.bayrak.includes(f);
+
+export const KARTLAR = [
+  // ——— Fixed ———
+  { id: "haber", donen: true, yer: "hastane", ad: ["Yüz gün", "A hundred days"],
+    metin: ["Hekim dosyayı kapattı, kalemini hizaladı. \"Aşağı yukarı yüz gün,\" dedi. Aşağısı mı, yukarısı mı, sormadın.", "The doctor closed the file and straightened the pen. \"A hundred days, give or take.\" You did not ask whether to give or to take."],
+    sec: [
+      { id: "kufur", ad: ["\"Hassiktir,\" de", "Say \"Oh, fuck\""], fx: { h: 5 }, son: ["Hekim başını salladı. \"Tıbbi terim de budur,\" dedi. Kapıda aklına bir şey geldi: bir liste.", "The doctor nodded. \"That is the medical term.\" At the door something came to you: a list."] },
+      { id: "hesap", ad: ["Takvimde say", "Count it on the calendar"], fx: { h: 2, p: 1 }, son: ["Yüzüncü gün bir salı. Salıya randevu verilmez. Aboneliklerini iptal ettin, sonra bir liste yapmaya karar verdin.", "Day one hundred is a Tuesday. Nobody makes plans for a Tuesday. You cancelled your subscriptions and decided to write a list."] },
+      { id: "simit", ad: ["Çık, bir simit al", "Go out and buy a simit"], fx: { h: 4, b: 1 }, son: ["Simidin yarısını martıya verdin. Diğer yarısını yerken düşündün: yapmadığın ne kaldı?", "Half of it went to a gull. Over the other half you thought: what have I not done yet?"] },
+    ] },
+  { id: "son-gece", donen: true, yer: "oda-gece", ad: ["Doksan altıncı gün", "Day ninety-six"],
+    metin: ["Listenin kâğıdı yumuşamış, katlana katlana. Çizilenler çizildi. Ev sessiz ama boş değil. Kapıyı bu akşam kim çalsın?", "The list has gone soft from folding. What is crossed out is crossed out. The house is quiet but not empty. Who should knock tonight?"],
+    sec: [
+      { id: "hepsi", ad: ["Kim gelirse. Kapı açık kalsın", "Whoever comes. Leave the door open"], fx: { all: 5, h: 5, b: -1 }, son: ["Kapıyı araladın. Merdivenden sesler geldi, terlik sesleri, tencere sesleri. Kimse zili çalmadı; çünkü açıktı.", "You left it ajar. Voices on the stairs, slippers, a saucepan. Nobody rang, because it was open."] },
+      { id: "mektup", ad: ["Üç zarf yaz, üç tarih at", "Write three envelopes with three dates"], fx: { all: 4, h: 6 }, bayrak: "mektup", son: ["Her birine bir sır, bir tarif, bir küfür. Tarihleri uzağa attın: üç yaz sonrasına.", "In each a secret, a recipe and a swear word. You set the dates far away: three summers from now."] },
+      { id: "yalniz", ad: ["Kimse. Bu akşam benim", "Nobody. This evening is mine"], fx: { h: 10, all: -1 }, son: ["Lambayı kapattın. Karşı pencerede biri çay içiyordu. Bardağını kaldırdı; tanımıyordun.", "You turned off the lamp. In the window opposite somebody was drinking tea and raised the glass to you. A stranger."] },
+    ] },
+  { id: "savunma", donen: true, yer: "merdiven", ad: ["Sahanlık", "The landing"],
+    metin: ["Vakur defteri kapattı, feneri yere koydu. \"Son sözü hep misafire bırakırım,\" dedi. \"Kısa tut. Herkes uzatıyor.\"", "Vakur closed the book and set down his lantern. \"I always leave the last word to the guest,\" he said. \"Keep it short. Everybody goes on.\""],
+    sec: [
+      { id: "kabul", ad: ["\"Hepsi doğru. Hepsi benim\"", "\"It's all true. It's all mine\""], fx: { t: 5 }, son: ["Vakur ilk kez gülümsedi.", "For the first time Vakur smiled."] },
+      { id: "mazeret", ad: ["\"Hastaydım, sayılmaz\"", "\"I was ill. It doesn't count\""], fx: { t: -5 }, son: ["\"Hastaydın,\" dedi. \"Kör değildin.\"", "\"You were ill,\" he said. \"You were not blind.\""] },
+      { id: "saka", ad: ["\"İade var mı?\"", "\"Do you take returns?\""], fx: {}, risk: { p: 0.5, iyi: { fx: { t: 4 }, son: ["Merdivenin altından biri kahkaha attı. Vakur yukarıyı işaret etti.", "Somebody laughed at the bottom of the stairs. Vakur pointed up."] }, kotu: { fx: { t: -3 }, son: ["\"Fiş?\" dedi Vakur. Fiş yoktu.", "\"Receipt?\" said Vakur. There was no receipt."] } } },
+    ] },
+  { id: "bos-gun", donen: true, yer: "oda-gun", ad: ["Kimse gelmedi", "Nobody came"],
+    metin: ["Bu hafta kapı hiç çalmadı. Sen de kapıya baktın, kapı da sana.", "Nobody knocked this week. You looked at the door and the door looked at you."],
+    sec: [
+      { id: "uyu", ad: ["İyi. Uyu", "Good. Sleep"], fx: { b: 3, h: 2 }, son: ["Öğlene kadar uyudun. Dünya devam etmiş, kaldığı yerden.", "You slept till noon. The world had carried on where it left off."] },
+      { id: "cik", ad: ["Sen git, birinin kapısını çal", "Go and knock on somebody else's"], fx: { h: 4, b: -1 }, son: ["Alt kattaki teyze açtı. \"Ben de kimse gelmez sanıyordum,\" dedi.", "The old lady downstairs opened. \"And I thought nobody ever would,\" she said."] },
+    ] },
+
+  // ——— The first weeks ———
+  { id: "tedavi", evre: [1, 6], agirlik: 9, yer: "hastane", ad: ["İki yol", "Two ways"],
+    metin: ["Hekim iki kâğıt koydu önüne. \"Bu sizi yorar, belki yavaşlatır. Bu da ağrınızı alır, başka bir şey yapmaz.\"", "The doctor laid two sheets in front of you. \"This one will exhaust you and may slow it down. This one takes the pain and does nothing else.\""],
+    sec: [
+      { id: "agir", ad: ["Ağır tedaviyi dene", "Try the hard one"], fx: { p: -2, b: -5 }, risk: { p: 0.6, iyi: { fx: { h: 4 }, bayrak: "tedavi", son: ["Üç gün kustun, dördüncü gün sayılar düştü. Beden artık daha yavaş yoruluyor.", "Three days of vomiting; on the fourth the numbers dropped. Your body will tire more slowly from now on."] }, kotu: { fx: { b: -4, h: -4 }, son: ["Üç gün kustun, dördüncü gün de. Sayılar kımıldamadı. Hekim özür diledi; hekimler özür dilemez.", "Three days of vomiting, and a fourth. The numbers did not move. The doctor apologised. Doctors do not apologise."] } } },
+      { id: "agri", ad: ["Ağrıyı alsın, yeter", "Just take the pain away"], fx: { p: -0.5, h: 7, b: 2 }, bayrak: "agri", son: ["Eczacı poşeti iki kere katladı. Gece ilk kez kesintisiz uyudun; rüyanda kimse doktor değildi.", "The pharmacist folded the bag twice. For the first time you slept through the night. Nobody in the dream was a doctor."] },
+    ] },
+  { id: "is-yeri", evre: [1, 8], agirlik: 6, sart: (s) => s.is === "tam", yer: "banka", ad: ["Pazartesi", "Monday"],
+    metin: ["Pazartesi sabahı alarm çaldı. Otuz yıldır çalıyor. İlk kez ona baktın: niye?", "The alarm went off on Monday morning, as it has for thirty years. For the first time you looked at it and thought: why?"],
+    sec: [
+      { id: "tam", ad: ["Kalk, git. Para lazım", "Get up and go. You need the money"], fx: { h: -2, p: 1 }, son: ["Kapıda herkes \"Nasılsın?\" dedi. \"İyiyim,\" dedin. Kimsenin suçu yok, soru öyle.", "\"How are you?\" they all said at the door. \"Fine,\" you said. It is nobody's fault. It is that sort of question."] },
+      { id: "yari", ad: ["Yarım güne geç", "Go part-time"], fx: { h: 5 }, is: "yari", son: ["Salı ve perşembe artık senin. Salıyla ne yapılır, unutmuşsun.", "Tuesdays and Thursdays are yours. You have forgotten what one does with a Tuesday."] },
+      { id: "istifa", geri: true, ad: ["Alarmı pencereden at", "Throw the alarm out of the window"], fx: { h: 10, p: 2 }, is: "yok", son: ["Alarm iki kat aşağıda bir kere daha çaldı, sonra sustu. İstifanı peçeteye yazdın; kabul edildi.", "Two floors down the alarm rang once more, then stopped. You wrote your notice on a napkin. It was accepted."] },
+    ] },
+  { id: "gecmis", evre: [1, 14], etiket: "saka", yer: "oda-gece", ad: ["Arama geçmişi", "Search history"],
+    metin: ["Gece aklına geldi: sen gidince bilgisayarını biri açacak. Tarayıcı geçmişin, o klasör ve klasörün içindeki klasör.", "It came to you at night: once you are gone somebody will open your computer. The browser history, that folder, and the folder inside that folder."],
+    sec: [
+      { id: "sil", ad: ["Hepsini sil", "Delete it all"], fx: { h: 4 }, son: ["Bilgisayar sordu: \"Emin misiniz?\" Hayatında hiç bu kadar emin olmamıştın.", "\"Are you sure?\" asked the computer. You had never been so sure of anything in your life."] },
+      { id: "emanet", ad: ["{young:e} şifreyi ver: \"Bakmadan yak\"", "Give {young} the password: \"Burn it, don't look\""], fx: { young: 5, h: 5 }, son: ["{young} baktı tabii. Mesajı kısa: \"Zevkine saygı duydum ama 2011'deki neydi öyle?\"", "Of course {young} looked. The message was short: \"Respect. But what the hell was that in 2011?\""] },
+      { id: "birak", ad: ["Bırak. Bilsinler", "Leave it. Let them know"], fx: { h: 6, kin: -1 }, son: ["Klasörün adını değiştirdin: \"MİRAS\".", "You renamed the folder \"INHERITANCE\"."] },
+    ] },
+  { id: "ust-kat", evre: [1, 16], etiket: "yatak", yer: "oda-gece", ad: ["Üst kat", "Upstairs"],
+    metin: ["Üst kattaki yeni evliler. Gece bir. Yatak duvara vuruyor, avize sallanıyor, sen tavana bakıyorsun.", "The newlyweds upstairs. One in the morning. The bed is hitting the wall, the lamp is swinging and you are looking at the ceiling."],
+    sec: [
+      { id: "vur", ad: ["Süpürgeyle tavana vur", "Bang on the ceiling with a broom"], fx: { h: -1 }, son: ["Durdular. Sonra tempoyu senin vuruşuna uydurdular.", "They stopped. Then they picked up your rhythm."] },
+      { id: "alkis", ad: ["Bitince ayakta alkışla", "Wait for the end and applaud"], fx: { h: 7 }, son: ["Uzun sessizlik. Sonra yukarıdan bir ses: \"Sağ olun abi!\" Sabah kapında kurabiye vardı.", "A long silence. Then a voice from above: \"Thanks, neighbour!\" In the morning there were biscuits at your door."] },
+      { id: "yag", ad: ["Ertesi gün yatağın vidalarını sıkmayı teklif et", "Offer to tighten their bed screws"], fx: { h: 4, t: 1, b: -1 }, defter: ["Üst kattaki gençlerin yatağını tamir ettin, laf etmeden.", "You mended the young couple's bed without a word."], son: ["Kadın kıpkırmızı, adam morumsu. Sekiz vida sıktın. Yatak artık sessiz; onlar değil.", "She went crimson, he went purple. Eight screws. The bed is silent now. They are not."] },
+    ] },
+  { id: "uygulama", evre: [2, 15], etiket: "yatak", yer: "oda-gece", ad: ["Profil", "Profile"],
+    metin: ["Uykusuz bir gece telefonuna bir tanışma uygulaması indirdin. \"Ne arıyorsunuz?\" diye soruyor. \"Uzun süreli ilişki\" kutusuna baktın, geçtin.", "One sleepless night you downloaded a dating app. \"What are you looking for?\" You looked at the box marked \"long-term\" and moved on."],
+    sec: [
+      { id: "durust", ad: ["\"Yüz günüm var, şakam da\" yaz", "\"I have a hundred days and a sense of humour\""], fx: { h: 6 }, risk: { p: 0.55, iyi: { fx: { h: 5, b: -1 }, son: ["Ümit yazdı: \"Bende altmış var, acele et.\" Üç gün mesajlaştınız. Hiç buluşmadınız; ikiniz de en iyisini orada bıraktınız.", "Ümit wrote: \"I have sixty. Hurry up.\" You wrote to each other for three days and never met. You both left it at its best."] }, kotu: { fx: { h: -3 }, son: ["Tek cevap: \"Ölmeden önce kripto düşünür müsün?\"", "One reply: \"Have you considered crypto before you die?\""] } } },
+      { id: "yalan", ad: ["Yirmi yıl önceki fotoğrafını koy", "Use a photo from twenty years ago"], fx: { h: 4, p: -1, t: -1 }, defter: ["Birini yirmi yıl önceki yüzünle kandırdın.", "You lured somebody with the face you had twenty years ago."], son: ["Gelen de aynısını yapmış. Kafede on dakika birbirinizi aradınız, yan masada.", "So had the other one. You spent ten minutes in the café looking for each other, one table apart."] },
+      { id: "sil", ad: ["Uygulamayı sil, yastığa sarıl", "Delete it and hug the pillow"], fx: { h: 2, b: 2 }, son: ["Yastık dinledi, soru sormadı, sabah hâlâ oradaydı.", "The pillow listened, asked nothing and was still there in the morning."] },
+    ] },
+  { id: "ufurukcu", evre: [1, 13], etiket: "saglik", yer: "kapi", ad: ["Şifacı", "The healer"],
+    metin: ["Komşu Şükran Hanım yanında bir adam getirdi. Adam eline baktı, saatine baktı: \"Üç seans. Nakit. Kurşunu ben getiririm.\"", "Your neighbour Şükran has brought a man. He looked at your hand, then at your watch: \"Three sessions. Cash. I bring the molten lead.\""],
+    sec: [
+      { id: "kov", ad: ["\"Kurşunu nerene dökeceğimi göstereyim\"", "\"Let me show you where to pour it\""], fx: { h: 5 }, son: ["Şükran Hanım \"Terbiyesiz,\" dedi, sonra koridorda adamdan parasını geri istedi.", "\"How rude,\" said Şükran, and in the hallway asked the man for her money back."] },
+      { id: "ode", ad: ["Dene. Kaybedecek neyin var?", "Try it. What is there to lose?"], fx: { p: -2, h: 3 }, son: ["Kurşun suda ördeğe benzedi. \"İyileşme,\" dedi adam. \"Ördek,\" dedin sen. Ördeği sakladın.", "The lead came out of the water looking like a duck. \"Recovery,\" said the man. \"Duck,\" you said. You kept the duck."] },
+      { id: "ihbar", ad: ["Zabıtaya bildir", "Report him"], fx: { h: 1, t: 2 }, defter: ["Umut satan bir dolandırıcıyı bildirdin.", "You reported a man who sold false hope."], son: ["Çantasından on dört kişinin tapusu çıkmış. Şükran Hanım bir hafta selam vermedi, sonra aşure getirdi.", "He had the deeds of fourteen homes in his bag. Şükran did not greet you for a week. Then she brought pudding."] },
+    ] },
+  { id: "asansor", evre: [1, 16], etiket: "komsu", yer: "kapi", ad: ["Üçle dört arası", "Between three and four"],
+    metin: ["Asansör üçle dört arasında durdu. İçeride sen, dördüncü kattaki Tarçın Bey ve onun karısı olmayan bir hanım.", "The lift has stopped between the third floor and the fourth. In it: you, Mr Tarçın from the fourth, and a lady who is not Mrs Tarçın."],
+    sec: [
+      { id: "sus", ad: ["Tavana bak, ıslık çal", "Look at the ceiling and whistle"], fx: { h: 3 }, son: ["Kırk dakika. Islığın bitti, repertuvar tekrar başladı. Tarçın Bey çıkarken elini iki kere sıktı.", "Forty minutes. You ran out of tunes and started again. On the way out Mr Tarçın shook your hand twice."] },
+      { id: "santaj", ad: ["\"Aidatımı bu yıl siz ödersiniz artık\"", "\"You'll be paying my service charge, I take it\""], fx: { p: 3, h: 2, t: -3 }, defter: ["Komşunun yasak aşkından aidat çıkardın.", "You squeezed a neighbour over his affair."], son: ["Ödedi. Peşin, on iki aylık. İçinden \"on iki ay\" dedin ve güldün, kimse anlamadı.", "He paid, twelve months in advance. \"Twelve months,\" you thought, and laughed. Nobody understood."] },
+      { id: "soyle", ad: ["\"Söyleyin karınıza. Zaman sandığınızdan kısa\"", "\"Tell your wife. There's less time than you think\""], fx: { h: 2, t: 2 }, defter: ["Asansörde bir adama doğru olanı söyledin.", "You told a man the right thing in a lift."], son: ["Hanım önce sana baktı, sonra ona. \"Ben de onu diyorum,\" dedi. Asansör tam o an çalıştı.", "The lady looked at you, then at him. \"That's what I keep saying,\" she said. At that moment the lift moved."] },
+    ] },
+  { id: "taziye", evre: [2, 12], etiket: "saka", yer: "kapi", ad: ["Erken taziye", "Early condolences"],
+    metin: ["Kapıda alt kat komşun, elinde koca bir tencere, gözü yaşlı: \"Başınız sağ olsun…\" Seni gördü. Tencere elinde kaldı.", "Your downstairs neighbour is at the door with an enormous pot and wet eyes: \"I'm so sorry for your…\" She saw you. She still has the pot."],
+    sec: [
+      { id: "al", ad: ["\"Allah rahmet eylesin,\" de, tencereyi al", "\"May they rest in peace.\" Take the pot"], fx: { h: 8, b: 2 }, son: ["Etli nohut. Rahmetli için bir tabak ayırdın, sonra onu da yedin.", "Chickpeas with lamb. You set a plate aside for the deceased, then ate that too."] },
+      { id: "cagir", ad: ["İçeri al, birlikte yiyin", "Ask her in and eat it together"], fx: { h: 6, t: 1 }, defter: ["Erken gelen taziyeyi sofraya çevirdin.", "You turned early condolences into dinner."], son: ["\"Çok severdik,\" dedi alışkanlıkla. \"Ben de fena bulmazdım,\" dedin.", "\"We were all so fond of you,\" she said, from habit. \"I could stand me too,\" you said."] },
+    ] },
+  { id: "kredi", evre: [2, 13], etiket: "para", agirlik: (s) => (s.p < 10 ? 3 : 1), yer: "banka", ad: ["Size özel teklif", "An offer just for you"],
+    metin: ["Banka arıyor: \"Size özel yüz yirmi ay vadeli kredi! Hayat sigortası da şart değil efendim.\"", "The bank is on the phone: \"A loan just for you, a hundred and twenty months! And no life insurance required.\""],
+    sec: [
+      { id: "al", ad: ["\"Yüz yirmi ay mı? Harika\"", "\"A hundred and twenty months? Perfect\""], fx: { p: 14, h: 4, t: -4 }, sonra: [[6, "kredi-doner"]], defter: ["Hiç ödemeyeceğin bir kredi çektin.", "You took out a loan you will never repay."], son: ["Onay iki dakika sürdü. \"Uzun ömürler dileriz,\" dedi ses kaydı.", "Approval took two minutes. \"We wish you a long life,\" said the recording."] },
+      { id: "sohbet", ad: ["Çağrıcı çocuğa halini sor", "Ask the caller how he is"], fx: { h: 4 }, son: ["Adı Burak, kira ödeyemiyor, sesi güzel. Yirmi dakika şiir okudunuz. Çağrı kalite için kaydedildi.", "He is called Burak, cannot pay his rent and has a fine voice. You read each other poems for twenty minutes. The call was recorded for quality."] },
+      { id: "kapat", ad: ["Kapat", "Hang up"], fx: { h: 1 }, son: ["Yarın yine arayacaklar. Bazı şeyler ölümden sadıktır.", "They will call again tomorrow. Some things are more faithful than death."] },
+    ] },
+  { id: "tefeci", evre: [2, 16], sart: az("p", 4), agirlik: 8, etiket: "para", yer: "para", ad: ["Volkan Bey'in arka odası", "Volkan's back room"],
+    metin: ["Volkan Bey sigarasını yaktı. \"Teminat ne?\" Sana baktı, gülümsedi. \"Sen olmazsın. Seninkiler olur.\"", "Volkan lit a cigarette. \"What's your security?\" He looked you over and smiled. \"Not you. Your people will do.\""],
+    sec: [
+      { id: "al", ad: ["Parayı al", "Take the money"], fx: { p: 12, h: -3, t: -4 }, sonra: [[4, "tefeci-doner"]], defter: ["Yakınlarını bir tefeciye teminat gösterdin.", "You put your own people up as security with a loan shark."], son: ["Desteyi iki kere saydı. Adresleri bir kere sordu; yetti.", "He counted the notes twice. He asked for the addresses only once. That was enough."] },
+      { id: "sat", ad: ["Arabayı, evdeki eskileri sat", "Sell the car and the old things"], fx: { p: 7, h: -4 }, son: ["Eskici her eşyaya aynı fiyatı verdi. Düğün fotoğrafının çerçevesine de.", "The dealer paid the same for everything, wedding photo frame included."] },
+      { id: "iste", ad: ["{kin:e} açıkça söyle", "Tell {kin} plainly"], fx: { p: 6, kin: -2, h: -1 }, son: ["{kin} zarfı masaya koydu. \"Bir daha oraya gitme,\" dedi. Nereye gittiğini nasıl bildiğini sormadın.", "{kin} put an envelope on the table. \"Don't go there again.\" You did not ask how {kin} knew."] },
+    ] },
+  { id: "yanlis-numara", evre: [1, 11], etiket: "iyi", yer: "oda-gun", ad: ["Yanlış numara", "Wrong number"],
+    metin: ["Telefonda yaşlı bir kadın: \"Murat? Oğlum sen misin?\" Murat değilsin. Kadının sesi üç gündür kimseyle konuşmamış gibi.", "An old woman on the phone: \"Murat? Is that you, son?\" You are not Murat. She sounds as if she has not spoken to anyone in three days."],
+    sec: [
+      { id: "murat", ad: ["\"Benim anne\"", "\"It's me, Mum\""], fx: { h: 5 }, sonra: [[4, "murat"]], son: ["Bir saat konuştunuz. Murat'ın dizleri ağrıyormuş, senin de. Kapatırken \"Haftaya yine ara,\" dedi.", "You talked for an hour. Murat has bad knees. So do you. \"Call me next week,\" she said."] },
+      { id: "dogru", ad: ["\"Yanlış numara. Ama vaktim var, anlatın\"", "\"Wrong number. But I have time. Go on\""], fx: { h: 4, t: 2 }, defter: ["Yanlış numaraya bir saat verdin.", "You gave an hour to a wrong number."], son: ["Anlattı. Murat iki yıldır aramıyormuş. Numarayı ona sen buldun, kapatmadan önce.", "She told you. Murat has not called in two years. Before you hung up you had found her the right number."] },
+      { id: "kapat", ad: ["\"Yanlış,\" de, kapat", "\"Wrong number.\" Hang up"], fx: { h: -2 }, son: ["Telefon bir daha çalmadı. Bütün gün telefona baktın.", "It did not ring again. You looked at the phone all day."] },
+    ] },
+  { id: "komsu-ses", evre: [2, 14], etiket: "iyi", yer: "kapi", ad: ["Yandaki duvar", "The wall next door"],
+    metin: ["Yan daireden yine sesler: bir tabak, bir bağırış, sonra o sessizlik. Meral'in kapısı. Herkes duyuyor, asansör herkesi taşıyor.", "Noise again from next door: a plate, a shout, and then that silence. It is Meral's flat. Everybody hears it. Everybody takes the lift."],
+    sec: [
+      { id: "cal", ad: ["Zile bas, açılana kadar çek elini çekme", "Lean on the bell until it opens"], fx: { b: -2, h: 1, t: 4 }, sonra: [[3, "meral"]], defter: ["Herkesin duyduğu kapıya sen vurdun.", "Everybody heard it. You were the one who knocked."], son: ["Adam açtı. \"Tuz bitti,\" dedin, gözünü ayırmadan. Meral arkadan geçti, çantasını aldı, senin evine girdi. Kapını kilitledin.", "He opened. \"I'm out of salt,\" you said, without blinking. Meral walked past him with her bag and into your flat. You locked the door."] },
+      { id: "ara", ad: ["Polisi ara, adını ver", "Call the police and give your name"], fx: { t: 3 }, sonra: [[3, "meral"]], defter: ["Yan daire için polisi aradın, adını da verdin.", "You called the police about next door, and gave your name."], son: ["Geldiler. Adam seni gösterdi: \"Bu yaptı.\" \"Evet,\" dedin. Korkmamak güzelmiş; neyin var ki alacak?", "They came. He pointed at you: \"That one did it.\" \"Yes,\" you said. It is good not to be afraid. What is there left to take?"] },
+      { id: "sesac", ad: ["Televizyonun sesini aç", "Turn up the television"], fx: { h: -5, t: -5 }, defter: ["Yan dairenin sesini televizyonla bastırdın.", "You drowned out next door with the television."], son: ["Yarışma programında alkış vardı. Uzun, uzun alkış.", "There was applause on the quiz show. Long, long applause."] },
+    ] },
+  { id: "canta", evre: [2, 13], etiket: "suc", agirlik: (s) => (s.p < 8 ? 2 : 1), yer: "sokak", ad: ["Bir gecelik çanta", "A bag for one night"],
+    metin: ["Mahallenin ağır abisi Çakır Nuri omzuna dokundu: \"Senden kim şüphelenir? Bir gece dursun sende. Açma, yeter.\"", "Çakır Nuri, who runs these streets, touched your shoulder: \"Who'd suspect you? Keep it for one night. Just don't open it.\""],
+    sec: [
+      { id: "al", ad: ["Çantayı al", "Take the bag"], fx: { p: 8, h: -3, t: -4 }, sonra: [[3, "canta-doner"]], defter: ["Ne olduğunu sormadığın bir çanta sakladın.", "You hid a bag and did not ask what was in it."], son: ["Çanta bütün gece dolapta durdu, sen bütün gece dolaba baktın. Sabah aldılar. Zarf kalındı.", "The bag spent the night in the wardrobe; you spent it looking at the wardrobe. They came in the morning. The envelope was thick."] },
+      { id: "ac", ad: ["Al, bir de aç", "Take it, and open it"], fx: { p: 8, h: -5, t: -2 }, sonra: [[3, "canta-doner"]], defter: ["Çantayı açtın, gördün, geri kapattın.", "You opened the bag, saw, and shut it again."], son: ["Üstte bir çocuk yağmurluğu. Altında yağmurluk değil. Fermuarı aynı yere kadar çektin.", "On top, a raincoat. Underneath, not raincoats. You pulled the zip back to exactly where it had been."] },
+      { id: "yok", ad: ["\"Nuri, ben yalan söyleyecek kadar yaşamayacağım\"", "\"I won't live long enough to lie for you, Nuri\""], fx: { h: 4, t: 1 }, defter: ["Çakır Nuri'ye hayır dedin.", "You said no to Çakır Nuri."], son: ["Nuri çantayı öbür omzuna aldı. \"Eyvallah,\" dedi. O günden sonra kahvede çayını hep biri ödemiş oldu.", "Nuri moved the bag to his other shoulder. \"Fair enough,\" he said. Since then somebody has always already paid for your tea."] },
+    ] },
+  { id: "ilac", evre: [4, 15], etiket: "suc", yer: "sokak", ad: ["Tırtıl Metin'in teklifi", "Metin's offer"],
+    metin: ["Sokhane'nin kapıcısı Tırtıl Metin yaklaştı: \"Abi senin o kırmızı reçeteliler… Fazlası varsa, alan var.\"", "Metin, the doorman at Sokhane, came close: \"Those prescription painkillers of yours… If there's any to spare, there's a buyer.\""],
+    sec: [
+      { id: "sat", ad: ["Sat", "Sell"], fx: { p: 6, b: -4, t: -6 }, sonra: [[3, "ilac-doner"]], defter: ["Ağrı kesicilerini kapıda sattın.", "You sold your painkillers at a club door."], son: ["Para cebine girdi. Gece ağrı geldi, eli boş dönmedi.", "The money went into your pocket. At night the pain came, and it did not leave empty-handed."] },
+      { id: "yok", ad: ["\"Kim için?\" diye sor", "\"Who for?\""], fx: { h: 1, t: 2 }, defter: ["Hap isteyene hap değil, soru verdin.", "Somebody asked for pills. You gave a question instead."], son: ["Metin sustu. \"Kardeşim,\" dedi. Ertesi sabah üçünüz destek merkezinin kapısındaydınız; Metin sıraya kaynak yaptı.", "Metin went quiet. \"My brother,\" he said. Next morning the three of you stood at the door of the support centre. Metin jumped the queue."] },
+    ] },
+  { id: "eski-es", evre: [3, 15], etiket: "yatak", yer: "kapi", ad: ["Nur", "Nur"],
+    metin: ["Eski eşin Nur kapıda. On bir yıl sonra. Elinde senin kazağın: \"Bunda hâlâ sen kokuyorsun. Ya al ya da beni içeri al.\"", "Your ex, Nur, is at the door after eleven years, holding a jumper of yours: \"It still smells of you. Take it back or let me in.\""],
+    sec: [
+      { id: "al", beden: 14, ad: ["İçeri al", "Let Nur in"], fx: { h: 9, b: -3 }, son: ["Yatak odasının yolunu hâlâ biliyordu; sen dizlerinin yolunu unutmuştun. Gerisi kapının arkasında kaldı. Sabah kazak yoktu, not vardı: \"Yıkama.\"", "Nur still knew the way to the bedroom; your knees had forgotten theirs. The rest stayed behind the door. In the morning the jumper was gone and there was a note: \"Don't wash.\""] },
+      { id: "konus", ad: ["Mutfakta otur, on bir yılı konuş", "Sit in the kitchen and go through eleven years"], fx: { h: 6, t: 2 }, defter: ["Eski eşinle on bir yıllık hesabı kavgasız kapattın.", "You closed eleven years with your ex without a fight."], son: ["\"Ben de az değildim,\" dedi. İkiniz de bunu ilk kez aynı yıl içinde söylediniz.", "\"I was no angel either,\" said Nur. It was the first time you had both said it in the same year."] },
+      { id: "kazak", ad: ["Kazağı al, kapıyı kapat", "Take the jumper and close the door"], fx: { h: -2, t: -1 }, defter: ["Nur'u eşikte bıraktın.", "You left Nur on the doorstep."], son: ["Kazak onun kokuyordu. Akşam bunu fark ettin; kapıya baktın, yoktu.", "It was Nur the jumper smelled of. You noticed in the evening and looked outside. Nobody."] },
+    ] },
+  { id: "grup", evre: [3, 11], etiket: "insan", yer: "sinif", ad: ["Çember", "The circle"],
+    metin: ["Hastanenin \"son dönem\" destek grubu. Plastik sandalyeler, kurabiye. Karşındaki Ümit fısıldadı: \"Kurabiyelerin son kullanma tarihi bizden uzun.\"", "The hospital's support group. Plastic chairs, biscuits. Across from you Ümit whispered: \"These biscuits expire after we do.\""],
+    sec: [
+      { id: "kac", ad: ["Ümit'le kaç, bira iç", "Slip out with Ümit for a beer"], fx: { h: 9, p: -0.5, b: -1 }, sonra: [[5, "umit"]], son: ["Parkta iki bira, bir bank. \"Şu an iki sağlam insan burada oturmak için ölürdü,\" dedi Ümit. Burnunuzdan bira geldi.", "Two beers on a park bench. \"Two healthy people would be dying to sit here,\" said Ümit. Beer came out of your noses."] },
+      { id: "kal", ad: ["Kal, sıra sana gelince konuş", "Stay, and speak when it is your turn"], fx: { h: 6, t: 1 }, defter: ["Tanımadığın insanlara korktuğunu söyledin, birine iyi geldi.", "You told strangers you were afraid, and it helped one of them."], sonra: [[5, "umit"]], son: ["\"Korkuyorum ve kabızım,\" dedin. On bir baş aynı anda sallandı.", "\"I'm scared, and I'm constipated,\" you said. Eleven heads nodded at once."] },
+    ] },
+  { id: "cocuk-soru", evre: [2, 17], etiket: "saka", yer: "deniz", ad: ["Banktaki filozof", "The philosopher on the bench"],
+    metin: ["Parkta küçük bir kız yanına oturdu. \"Dedem öldü,\" dedi. \"Sen de ölecek gibi duruyorsun. Nereye gidiliyor?\"", "In the park a little girl sat down beside you. \"My grandpa died,\" she said. \"You look like you're going to as well. Where do you go?\""],
+    sec: [
+      { id: "bilmem", ad: ["\"Bilmiyorum. Gidince bakacağım\"", "\"I don't know. I'll have a look\""], fx: { h: 6 }, son: ["\"Dedeme selam söyle,\" dedi. \"Gözlüğünü bulduk, buzdolabındaymış.\" Söz verdin.", "\"Say hello to Grandpa,\" she said. \"We found his glasses. They were in the fridge.\" You gave your word."] },
+      { id: "martı", ad: ["\"Martı olunuyor\"", "\"You turn into a gull\""], fx: { h: 5 }, son: ["Kız bir martıya baktı, simidini uzattı. \"Al dede.\" Martı parmağını ısırmadı. İlk kez.", "She looked at a gull and held out her bread. \"Here, Grandpa.\" The gull did not bite. That was a first."] },
+    ] },
+  { id: "otobus-yer", evre: [2, 16], etiket: "saka", yer: "yol", ad: ["Yer vermek", "The seat"],
+    metin: ["Otobüste delikanlı kulaklığını taktı, gözünü yumdu. Bacakların titriyor. Bütün otobüs seni ve onu izliyor.", "On the bus a young man put in his earphones and shut his eyes. Your legs are shaking. The whole bus is watching the two of you."],
+    sec: [
+      { id: "oluyorum", ad: ["Kulağına eğil: \"Ölüyorum, bir durak otursam?\"", "Lean over: \"I'm dying. Could I have one stop?\""], fx: { h: 6, b: 1 }, son: ["Çocuk fırladı, arkadaki teyze de, şoför de. Boş yirmi koltuk oldu. Hangisine oturacağını şaşırdın.", "He shot up. So did the lady behind him, and the driver. Suddenly there were twenty free seats and you could not choose."] },
+      { id: "dur", ad: ["Ayakta dur, gurur bedava", "Stand. Pride is free"], fx: { h: 2, b: -3 }, son: ["Üç durak sonra dizlerin kararı değiştirdi. Çocuk seni havada yakaladı. Vardiyadan dönüyormuş, on altı saat.", "Three stops later your knees overruled you. The boy caught you before you hit the floor. He was on his way home from a sixteen-hour shift."] },
+    ] },
+  { id: "dis", evre: [1, 12], etiket: "saglik", yer: "hastane", ad: ["On yıl garanti", "Ten-year guarantee"],
+    metin: ["Dişin ağrıyor. Dişçi neşeli: \"Bu dolgunun on yıl garantisi var! Öbürü geçici, üç ay gider.\"", "You have toothache. The dentist is cheerful: \"This filling is guaranteed for ten years! The other one's temporary, three months at most.\""],
+    sec: [
+      { id: "uc", ad: ["\"Üç aylık yeter\"", "\"Three months will do\""], fx: { p: -0.5, h: 5, b: 1 }, son: ["Dişçi güldü. Sen de güldün. Sonra yalnız sen gülmeye devam ettin.", "The dentist laughed. So did you. Then only you went on laughing."] },
+      { id: "on", ad: ["On yıllığı yaptır. İnat bu", "Take the ten years, out of spite"], fx: { p: -2, h: 7, b: 1 }, son: ["Garanti belgesini cüzdanına koydun. Taşınmaz mal gibi: gömülü altın.", "You put the certificate in your wallet. It is as good as property. Buried gold."] },
+    ] },
+  { id: "sgk", evre: [4, 16], etiket: "saka", yer: "banka", ad: ["Yaşıyor belgesi", "Proof of life"],
+    metin: ["Memur ekrana bakıyor: \"Sistemde vefat etmiş görünüyorsunuz.\" \"Buradayım.\" \"Belgeniz var mı?\"", "The clerk is looking at the screen: \"The system says you're deceased.\" \"I'm right here.\" \"Can you document that?\""],
+    sec: [
+      { id: "ugras", ad: ["Uğraş, dirildiğini kanıtla", "Fight it and prove you are alive"], fx: { p: 3, b: -2, h: -1 }, son: ["Dört daire, on bir imza. Sonunda \"sağ\" damgası vurdular, biraz yamuk. Birikmiş maaşın yattı.", "Four offices, eleven signatures. In the end they stamped you \"living\", slightly crooked. The back payments arrived."] },
+      { id: "faydalan", ad: ["\"Madem öldüm, şu cezalarımı da silin\"", "\"If I'm dead, you can cancel my fines\""], fx: { p: 5, h: 6, t: -2 }, defter: ["Ölü görünmenin parasını yedin.", "You made money out of being officially dead."], son: ["Sildiler. Trafik, vergi, kütüphane. Ölüm, bürokraside yaşanan en verimli gündü.", "They did: traffic, tax, library. Death was your most productive day ever in a government office."] },
+    ] },
+  { id: "miras", evre: [5, 16], etiket: "insan", yer: "kapi", ad: ["Kuzen Tahsin", "Cousin Tahsin"],
+    metin: ["Yirmi yıldır görmediğin kuzen Tahsin baklavayla geldi. Gözü sende değil, büfede. \"Annemindi o.\"", "Cousin Tahsin, unseen for twenty years, has come with baklava. He is not looking at you but at the sideboard. \"That was my mother's.\""],
+    sec: [
+      { id: "ver", ad: ["\"Al götür. Sırtında ama\"", "\"Take it. On your own back\""], fx: { h: 6 }, son: ["Tahsin büfeyi dört kat indirdi. İkinci katta ağladı: \"Ben aslında seni özledim.\" Büfe orada kaldı, siz çay içtiniz.", "Tahsin carried it down four floors. On the second he broke down: \"I missed you, really.\" The sideboard stayed there. You had tea."] },
+      { id: "acik", ad: ["Büfeyi açık artırmaya çıkar", "Auction it"], fx: { p: 3, h: 4, t: -1 }, defter: ["Kuzenine annesinin büfesini sattın.", "You sold your cousin his own mother's sideboard."], son: ["Rakibi yoktu, yine de artırdı. Üçüncü teklifte sen de şaşırdın.", "There was no other bidder and he still raised. At the third bid even you were surprised."] },
+    ] },
+  { id: "fal", evre: [1, 15], etiket: "saka", yer: "deniz", ad: ["Fincan", "The coffee cup"],
+    metin: ["Amağacı Çay Bahçesi. Falcı Zümrüt fincanına baktı, yutkundu. \"Şey… uzun bir yol görüyorum.\"", "The Amağacı tea garden. Zümrüt the fortune teller looked into your cup and swallowed. \"Well… I see a long journey.\""],
+    sec: [
+      { id: "ye", ad: ["\"Tek yön mü?\"", "\"One way?\""], fx: { h: 6, p: -0.5 }, son: ["Zümrüt fincanı kapattı, parayı geri itti. \"Tek yön,\" dedi. \"Ama manzaralı.\"", "Zümrüt turned the cup over and pushed your money back. \"One way,\" she said. \"But there's a view.\""] },
+      { id: "oku", ad: ["Fincanı al, sen onunkini oku", "Take her cup and read hers instead"], fx: { h: 7, t: 1 }, defter: ["Herkese yol gösteren kadına bir kere sen yol gösterdin.", "For once somebody told the fortune teller her fortune."], son: ["\"Bir oğlun var, aramıyor. Sen ara.\" Uydurmuştun. Zümrüt telefonunu çıkardı.", "\"You have a son who doesn't call. Call him.\" You had made it up. Zümrüt took out her phone."] },
+    ] },
+  { id: "hirsiz", evre: [4, 15], etiket: "suc", yer: "oda-gece", ad: ["Mutfakta biri var", "Somebody in the kitchen"],
+    metin: ["Gece üç, mutfakta biri var. Genç, eli titriyor, senin tost makineni kucaklamış.", "Three in the morning and there is somebody in the kitchen. Young, shaking, with your toaster in his arms."],
+    sec: [
+      { id: "cay", ad: ["\"Bırak onu, bozuk. Çay ister misin?\"", "\"Leave it, it's broken. Tea?\""], fx: { h: 5, t: 3, p: -1 }, sonra: [[5, "hirsiz-doner"]], defter: ["Evine giren hırsıza çay verdin.", "You gave tea to the thief in your kitchen."], son: ["Adı Yakup, yirmi yaşında, ilk işiymiş. Belli. Tost yaptınız, makine çalışıyormuş aslında.", "His name is Yakup, he is twenty, and it was his first job. It showed. You made toast. The toaster turned out to work."] },
+      { id: "korkut", ad: ["Lambayı yak, çıplak ve bağırarak", "Lights on, naked and screaming"], fx: { h: 8, b: -2 }, son: ["Çocuk pencereden çıktı, tost makinesiz ve muhtemelen dinine bağlı biri olarak.", "He left through the window without the toaster, and probably a changed man."] },
+      { id: "polis", ad: ["Kapıyı kilitle, polisi ara", "Lock the door and call the police"], fx: { h: -1 }, son: ["Yirmi dakikada geldiler. Çocuk giderken sana baktı. Tost makinesi delil olarak alındı.", "They came in twenty minutes. The boy looked at you on his way out. The toaster was taken as evidence."] },
+    ] },
+  { id: "altina", evre: [6, 17], sart: az("b", 45), agirlik: 3, etiket: "beden", yer: "sokak", ad: ["Pazar yerinde", "At the market"],
+    metin: ["Pazarın ortası, domates tezgâhı. Bedenin sana danışmadan bir karar aldı. Pantolonun ağırlaştı, sıcaklaştı.", "The middle of the market, by the tomatoes. Your body took a decision without consulting you. Your trousers grew heavy and warm."],
+    sec: [
+      { id: "domates", ad: ["Domates kasasını üstüne devir", "Pull the crate of tomatoes over yourself"], fx: { p: -0.5, h: 5 }, son: ["Herkes domatese koştu. Pazarcı Bayram anladı, önlüğünü beline bağladı: \"Bana da oldu, düğünde.\"", "Everybody ran to the tomatoes. Bayram, the stallholder, understood and tied his apron round your waist: \"Happened to me too. At a wedding.\""] },
+      { id: "soyle", ad: ["\"Altıma kaçırdım, yardım edin\"", "\"I've had an accident. Help me\""], fx: { h: 7, b: 1 }, son: ["Üç kadın seni aldı, yıkadı, giydirdi; hiçbiri adını sormadı. Eve bir başkasının eşofmanıyla döndün, dimdik.", "Three women took you in, washed you and dressed you. None of them asked your name. You walked home upright in somebody else's tracksuit."] },
+    ] },
+  { id: "hemsire", evre: [7, 18], sart: az("b", 38), agirlik: 2.5, etiket: "beden", yer: "hastane", ad: ["Sünger", "The sponge"],
+    metin: ["Serviste iki gün. Hemşire Gülten süngeri sıktı: \"Kolunu kaldır. Öbürünü. Utanma, ben bunlardan günde on iki tane görüyorum.\"", "Two days on the ward. Nurse Gülten wrung out the sponge: \"Lift your arm. The other one. Don't be shy, I see twelve of those a day.\""],
+    sec: [
+      { id: "saka", ad: ["\"On iki içinde kaçıncıyım?\"", "\"Where do I come among the twelve?\""], fx: { h: 7, b: 4, p: -1 }, son: ["Gülten baktı, düşündü. \"Sohbette birinci,\" dedi. Dürüst kadın.", "Gülten looked and considered. \"First for conversation,\" she said. An honest woman."] },
+      { id: "sor", ad: ["\"Sen nasılsın?\"", "\"And how are you?\""], fx: { h: 5, b: 4, p: -1, t: 1 }, defter: ["Hemşireye halini soran tek hasta sendin.", "You were the only patient who asked the nurse how she was."], son: ["Sünger durdu. \"Dokuz yıldır kimse sormadı,\" dedi. Üç cümle anlattı, burnunu çekti. \"Dön arkanı.\"", "The sponge stopped. \"Nobody's asked in nine years,\" she said. She told you in three sentences and sniffed. \"Turn over.\""] },
+    ] },
+  { id: "sac", evre: [3, 12], sart: (s) => s.bayrak.includes("tedavi"), agirlik: 4, etiket: "beden", yer: "oda-gun", ad: ["Yastıktaki saç", "Hair on the pillow"],
+    metin: ["Sabah yastıkta bir avuç saç. Aynada kafan yol çalışmasına benziyor.", "In the morning there is a handful of hair on the pillow. In the mirror your head looks like roadworks."],
+    sec: [
+      { id: "kazit", ad: ["{young:e} kazıt", "Have {young} shave it off"], fx: { young: 7, h: 5 }, son: ["{young} dikkatle bitirdi, sonra makineyi kendi başına götürdü. \"Dur!\" dedin. Yandan bir yol açmıştı bile.", "{young} finished carefully, then put the clippers to another head. \"Stop!\" you said. One strip was already gone."] },
+      { id: "peruk", ad: ["En kötü peruğu al", "Buy the worst wig in the shop"], fx: { h: 7, p: -1 }, son: ["Kızıl, kıvırcık, biraz ıslak. Bakkal Nuri seni tanımadı ve veresiye vermedi. Haftalardır böyle gülmemiştin.", "Red, curly, slightly damp. The grocer did not recognise you and refused you credit. You had not laughed like that in weeks."] },
+    ] },
+  { id: "panik", evre: [2, 18], sart: az("h", 20), agirlik: 7, etiket: "beden", yer: "oda-gece", ad: ["Saat üç", "Three o'clock"],
+    metin: ["Gece üç. Kalbin merdiven çıkıyor, sen yatıyorsun. Oda küçüldü. Tavan soruyor: \"Peki sonra?\"", "Three in the morning. Your heart is climbing stairs and you are lying down. The room has shrunk. The ceiling asks: \"And then?\""],
+    sec: [
+      { id: "ara", ad: ["{friend:i} ara, \"Konuş,\" de", "Call {friend}: \"Talk to me\""], fx: { friend: 6, h: 10 }, son: ["{friend} sormadı. Buzdolabında ne varsa saydı, raf raf. Yoğurda gelince uyumuşsun.", "{friend} did not ask why, but listed what was in the fridge, shelf by shelf. You were asleep by the yoghurt."] },
+      { id: "pencere", ad: ["Pencereyi aç, karanlığa küfret", "Open the window and swear at the dark"], fx: { h: 8, b: -1 }, son: ["\"Senin ananı…\" diye başladın. Karşı apartmandan biri tamamladı. Sonra iyi geceler dilediniz.", "You began. Somebody in the building opposite finished it for you. Then you wished each other good night."] },
+    ] },
+  { id: "racon-komsu", evre: [3, 15], etiket: "saka", yer: "kapi", ad: ["Apartman toplantısı", "Residents' meeting"],
+    metin: ["Daramcık Apartmanı toplantısı. Madde 4: asansör, on yıl taksit. Yönetici sana baktı: \"Siz de evet deyin, size bir şey olmaz.\"", "The Daramcık residents' meeting. Item 4: a new lift, ten years of instalments. The manager looked at you: \"You might as well say yes. It won't affect you.\""],
+    sec: [
+      { id: "evet", ad: ["Evet de, dördüncü kattaki teyze için", "Vote yes, for the old lady on the fourth"], fx: { p: -1, h: 3, t: 2 }, defter: ["Hiç binmeyeceğin asansöre oy verdin.", "You voted for a lift you will never ride."], son: ["Sekize yedi. Teyze yedi yıl sonra ilk kez denize kadar yürüyecek. Asansöre adını yazmak istediler: \"Azami dört kişi ve bir hatıra.\"", "Eight to seven. The old lady will walk to the sea for the first time in seven years. They wanted your name in the lift: \"Maximum four persons and one memory.\""] },
+      { id: "sat", ad: ["Oyunu sat. İki taraf da alıcı", "Sell your vote. Both sides are buying"], fx: { p: 3, h: 3, t: -3 }, defter: ["Apartmanda oyunu iki tarafa birden sattın.", "You sold your vote to both sides."], son: ["İki zarf, bir çekimser oy. Demokrasi sana hiç bu kadar cömert davranmamıştı.", "Two envelopes, one abstention. Democracy had never been so generous to you."] },
+    ] },
+  { id: "kumar", evre: [2, 15], etiket: "para", yer: "carsi", ad: ["Bire kırk", "Forty to one"],
+    metin: ["Ganyan bayii. Yedinci koşuda bir at var: Son Nefes. Yirmi yaşında gibi, topallıyor, bire kırk veriyor.", "The betting shop. In the seventh there is a horse called Last Breath. It looks twenty years old, it limps, and it pays forty to one."],
+    sec: [
+      { id: "oyna", para: 2, ad: ["Hepimiz topallıyoruz. Oyna", "We all limp. Back it"], fx: { p: -2 }, risk: { p: 0.18, iyi: { fx: { p: 22, h: 12 }, son: ["Son Nefes son düzlükte uyandı. Bayii ayağa kalktı, sen oturdun; bacakların tutmadı. BİRE KIRK.", "Last Breath woke up in the home straight. The whole shop stood; you sat, because your legs had gone. FORTY TO ONE."] }, kotu: { fx: { h: 3 }, son: ["At yarışı yürüyerek bitirdi, seyirciye baktı, gururla. Kuponu çerçeveledin.", "It finished the race at a walk and looked proudly at the crowd. You had the ticket framed."] } } },
+      { id: "izle", ad: ["Oynama, bağır", "Don't bet. Just shout"], fx: { h: 5, b: -1 }, son: ["Bir saat boyunca tanımadığın bir atı sevdin. Karşılıksızdı ama temizdi.", "For an hour you loved a horse you had never met. It was unrequited, but it was pure."] },
+    ] },
+  { id: "foto", evre: [2, 17], etiket: "insan", yer: "oda-gun", ad: ["Fotoğraf kutusu", "The photo box"],
+    metin: ["Dolabın üstündeki kutu. Otuz yılın fotoğrafı. Birinde çıplaksın, elinde karpuz, yüzünde bir gurur.", "The box on top of the wardrobe. Thirty years of photographs. In one you are naked, holding a watermelon, looking proud."],
+    sec: [
+      { id: "birlikte", ad: ["{young:le} ayıkla", "Sort them with {young}"], fx: { young: 7, h: 4 }, son: ["{young} karpuzlu olanı telefonuna çekti. \"Cenazede büyütürüz.\" Olmaz dedin. Olabilir de.", "{young} took a picture of the one with the melon. \"We'll blow it up for the funeral.\" You said no. Then you thought about it."] },
+      { id: "yaz", ad: ["Arkalarına isimleri yaz", "Write the names on the back"], fx: { h: 5, kin: 4 }, son: ["Üç kişinin adını hatırlayamadın. \"Mutlu biri,\" yazdın üçüne de.", "There were three you could not name. \"Somebody happy,\" you wrote on all three."] },
+    ] },
+  { id: "vasiyet", evre: [3, 15], agirlik: 1.6, etiket: "para", yer: "banka", ad: ["Noter", "The notary"],
+    metin: ["Noter gözlüğünü indirdi: \"Vasiyetinizde 'hepsini yakın' yazıyor. Neyi kastettiniz?\"", "The notary lowered his glasses: \"Your will says 'burn the lot'. Could you be more specific?\""],
+    sec: [
+      { id: "adil", ad: ["Üçe eşit böl", "Split it three ways"], fx: { p: -1, all: 3, h: 4, t: 1 }, bayrak: "vasiyet", defter: ["Malını üçe eşit böldün, kavga bırakmadın.", "You split it evenly and left no quarrel behind."], son: ["Kâğıt iki sayfa sürdü. Hayatın iki sayfaymış; ekleri uzun.", "It came to two pages. So your life is two pages long. The appendices go on."] },
+      { id: "cabbar", ad: ["Her şeyi sokak hayvanlarına bırak", "Leave it all to the street animals"], fx: { p: -1, h: 6, all: -3, t: 1 }, bayrak: "vasiyet", defter: ["Her şeyini sokak hayvanlarına bıraktın.", "You left everything to the street animals."], son: ["Noter yazdı: \"Mirasçılar: Paşa ve arkadaşları.\" Sureti kapıya astın. Paşa imza yerine bastı.", "The notary wrote: \"Beneficiaries: Paşa and friends.\" You pinned a copy to the door. Paşa signed with a paw."] },
+    ] },
+  { id: "rakip", evre: [4, 16], etiket: "insan", yer: "mezarlik", ad: ["O önce gitti", "He went first"],
+    metin: ["Ömür boyu nefret ettiğin Şevket ölmüş. Sapasağlamdı, sabah koşusunda. Cenazesi yarın.", "Şevket, whom you have hated all your life, has died. He was perfectly fit. He was out jogging. The funeral is tomorrow."],
+    sec: [
+      { id: "git", ad: ["Git, en öne otur", "Go and stand at the front"], fx: { h: 6, b: -2 }, son: ["Karısı sana sarıldı: \"Sizden hep bahsederdi.\" Ne dediğini söylemedi, sen de sormadın. Şevket'e üç adım kala güldün; sinirden.", "His wife hugged you: \"He always talked about you.\" She did not say what he said, and you did not ask. By the grave you laughed. Nerves."] },
+      { id: "kadeh", ad: ["Evde ona bir kadeh kaldır", "Raise a glass to him at home"], fx: { h: 4, t: 1 }, defter: ["Düşmanının arkasından kötü konuşmadın.", "You did not speak ill of your dead enemy."], son: ["\"Pezevengin önde gideniydin,\" dedin şefkatle. \"Yine önde gittin.\"", "\"You were always first at being a bastard,\" you said tenderly. \"And you're first again.\""] },
+    ] },
+  { id: "deney", evre: [9, 15], sart: (s) => s.b < 55, agirlik: 3, etiket: "saglik", yer: "hastane", ad: ["Bir kişilik yer", "Room for one"],
+    metin: ["Klinik araştırmada bir kişilik yer açılmış. Hekim \"Garantisi yok,\" dedi. \"Neyin var ki?\" dedin.", "A place has opened up in a clinical study. \"There's no guarantee,\" said the doctor. \"On what is there?\" you said."],
+    sec: [
+      { id: "gir", geri: true, ad: ["Gir", "Join"], fx: { p: -1, h: -2 }, risk: { p: 0.45, iyi: { fx: { b: 14 }, son: ["Değerler ilk kez yukarı gitti. Hekim grafiği ters tutmuş sandı, çevirdi; hâlâ yukarı.", "For the first time the numbers went up. The doctor thought the chart was upside down and turned it. Still up."] }, kotu: { fx: { b: -6 }, son: ["Beden istemedi. Seni çalışmadan nazikçe çıkardılar; adın bir tabloda \"diğer\" oldu.", "Your body would not have it. They took you off the study, kindly. In a table somewhere you are \"other\"."] } } },
+      { id: "devret", ad: ["\"Sıradaki kim?\"", "\"Who's next in line?\""], fx: { h: 4, t: 4 }, defter: ["Yerini sıradaki hastaya bıraktın.", "You gave up your place to the next patient."], son: ["Sıradaki iki çocuk annesiymiş. Hekim kalemini bıraktı, elini uzattı. Hekimler el sıkmaz sanırdın.", "Next was a mother of two. The doctor put down the pen and held out a hand. You did not know they did that."] },
+    ] },
+  { id: "yagmur", evre: [0, 18], agirlik: 0.8, etiket: "saka", yer: "sokak", ad: ["Sağanak", "Downpour"],
+    metin: ["Sağanak bastırdı. Herkes saçak altına kaçtı. Senin zatürre olmaktan korkacak hâlin yok.", "The heavens opened and everybody ran for the eaves. You are hardly in a position to fear pneumonia."],
+    sec: [
+      { id: "yuru", ad: ["Ortasında yürü", "Walk right through it"], fx: { h: 8, b: -2 }, son: ["Saçaktakiler önce güldü, sonra biri daha çıktı yağmura. Sonra biri daha. Trafik durdu.", "The people under the eaves laughed. Then one of them stepped out. Then another. The traffic stopped."] },
+      { id: "sacak", ad: ["Saçak altında ısın", "Shelter and get warm"], fx: { h: 3, b: 2 }, son: ["Bir yabancı atkısını verdi, adını söylemedi, koştu. Atkı naftalin ve portakal kokuyor.", "A stranger gave you a scarf, did not say a name and ran. It smells of mothballs and oranges."] },
+    ] },
+  { id: "ses-kaydi", evre: [6, 18], etiket: "insan", yer: "oda-gece", ad: ["Kayıt düğmesi", "The record button"],
+    metin: ["Telefonunda kayıt düğmesi kırmızı kırmızı bekliyor. Sesin kalabilir, istersen.", "The record button on your phone is waiting. Your voice could stay, if you like."],
+    sec: [
+      { id: "ogut", ad: ["Öğüt ver", "Give advice"], fx: { all: 2, h: 3 }, son: ["Kırk dakika konuştun. Dinledin, otuz dokuzunu sildin. Kalan: \"Diş ipi kullanın.\"", "You talked for forty minutes, listened to it and deleted thirty-nine. What is left: \"Use dental floss.\""] },
+      { id: "olagan", ad: ["Olağan bir günü kaydet: çay, kaşık, öksürük", "Record an ordinary day: tea, spoon, cough"], fx: { all: 4, h: 5 }, son: ["Yirmi dakika hiçbir şey olmuyor. Dosyanın adı: \"Buradaydım\".", "Twenty minutes in which nothing happens. The file is called \"I was here\"."] },
+    ] },
+  { id: "kaptan", evre: [3, 17], etiket: "iyi", yer: "deniz", ad: ["Kangele Motoru", "The Kangele motorboat"],
+    metin: ["Kaptan Niyazi dümeni gösterdi: \"Hiç kullandın mı? Ben de ilk gün kullanmamıştım.\" Motorda on dokuz yolcu var.", "Captain Niyazi pointed at the wheel: \"Ever steered one? Nor had I, on my first day.\" There are nineteen passengers on board."],
+    sec: [
+      { id: "al", beden: 12, ad: ["Dümene geç", "Take the wheel"], fx: { h: 10, b: -2 }, son: ["Düz gitmedin ama gittin. İskeleye yanaşırken on dokuz kişi birden \"Aaa!\" dedi. Niyazi türküyü kesmedi.", "It was not straight, but it was forward. At the pier nineteen people went \"Aaah!\" at once. Niyazi did not interrupt his song."] },
+      { id: "otur", ad: ["Kıçta otur, köpüğe bak", "Sit at the stern and watch the wake"], fx: { h: 7, b: 1 }, son: ["Köpük açıldı, kapandı, iz kalmadı. İlk kez bu seni rahatsız etmedi.", "The wake opened and closed and left no trace. For the first time that did not bother you."] },
+    ] },
+
+  // ——— Teacher ———
+  { id: "o-not", hayat: ["ogretmen"], evre: [2, 13], sart: (s) => s.is !== "yok", etiket: "suc", yer: "sinif", ad: ["Veli zarfı", "A parent's envelope"],
+    metin: ["Veli toplantısı bitti, müteahhit bir baba kaldı. Masaya bir zarf: \"Bizim oğlanın edebiyatı elli olsa yeter hocam.\"", "The parents have gone, all but one, a builder. An envelope on the desk: \"If the boy could just scrape a pass in literature.\""],
+    sec: [
+      { id: "al", ad: ["Zarfı al, elliyi ver", "Take it and pass him"], fx: { p: 6, h: -3, t: -4 }, defter: ["Bir edebiyat notu sattın: elli.", "You sold a pass in literature."], son: ["Oğlan sınav kâğıdına baktı. \"Ben buna on beş verirdim,\" dedi. Haklıydı.", "The boy looked at his paper. \"I'd have given it fifteen,\" he said. He was right."] },
+      { id: "ders", ad: ["Zarfı geri ver, babaya kitap ver", "Hand it back with a book for the father"], fx: { h: 5, t: 3 }, defter: ["Rüşvet verene kitap verdin.", "You answered a bribe with a book."], son: ["Üç hafta sonra baba geldi: \"Hocam, bu Raskolnikov'u bulsam döverim.\" Oğlan elli iki aldı, kendi eliyle.", "Three weeks later the father was back: \"If I ever meet this Raskolnikov I'll thump him.\" The boy got fifty-two, all his own work."] },
+    ] },
+  { id: "o-son-ders", hayat: ["ogretmen"], evre: [7, 17], etiket: "iyi", yer: "sinif", ad: ["Son ders", "The last lesson"],
+    metin: ["Okul seni dönem sonu dersine çağırdı. Tahtada adın yazıyor, yanlış yazılmış. Kırk iki yüz bekliyor.", "The school has asked you back for the last lesson of term. Your name is on the board, misspelled. Forty-two faces are waiting."],
+    sec: [
+      { id: "duz", beden: 15, ad: ["\"Kitapları kapatın. Ölüyorum. Sorusu olan?\"", "\"Books away. I'm dying. Questions?\""], fx: { h: 10, b: -4, t: 2 }, defter: ["Kırk iki öğrenciye ilk kez gerçek bir ders verdin.", "You gave forty-two pupils their first real lesson."], son: ["İlk soru arkadan: \"Sınavda çıkar mı?\" \"Kesin çıkar,\" dedin. Zil çaldı, kimse kalkmadı.", "The first question came from the back: \"Will it be on the exam?\" \"Definitely,\" you said. The bell rang. Nobody got up."] },
+      { id: "sinav", ad: ["Normal ders işle. En güzeli bu", "Teach an ordinary lesson. That is the best of it"], fx: { h: 8, b: -3 }, son: ["Yüklem. Kırk dakika yüklem. Sonunda \"Bugünlük bu kadar,\" dedin ve sesin yalnız \"bugünlük\"te titredi.", "The predicate. Forty minutes of the predicate. \"That's all for today,\" you said, and your voice shook only on \"today\"."] },
+    ] },
+  { id: "o-heykel", hayat: ["ogretmen"], evre: [5, 15], etiket: "saka", yer: "banka", ad: ["Kütüphaneye adın", "Your name on the library"],
+    metin: ["Müdür heyecanlı: \"Kütüphaneye adınızı vereceğiz! Yalnız tabela için sizin vefat etmeniz gerekiyor. Yönetmelik.\"", "The headmaster is thrilled: \"We're naming the library after you! The regulations do require you to be dead first.\""],
+    sec: [
+      { id: "kitap", ad: ["\"Tabela kalsın, kitap alın\"", "\"Never mind the sign. Buy books\""], fx: { h: 6, t: 2 }, defter: ["Adını istemedin, kitap istedin.", "You asked for books instead of your name."], son: ["Yüz kırk kitap aldılar. İlk ödünç alınan, ayıp bölümü olan. Kütüphane yaşıyor demektir.", "They bought a hundred and forty. The first one borrowed was the one with the dirty chapter. So the library is alive."] },
+      { id: "sabir", ad: ["\"Biraz sabredin, geliyorum\"", "\"Bear with me, I'm working on it\""], fx: { h: 7 }, son: ["Müdür gülmeli mi bilemedi, not aldı. Tabelayı şimdiden bastırmışlar; tarihin sağ tarafı boş.", "The headmaster did not know whether to laugh, and made a note. The sign is already printed. The right-hand date is blank."] },
+    ] },
+  { id: "o-ogrenci", hayat: ["ogretmen"], evre: [1, 12], etiket: "iyi", yer: "sokak", ad: ["\"Hocam!\"", "\"Sir! Miss!\""],
+    metin: ["Trafik polisi seni durdurdu, sonra selam durdu: \"Hocam! 2004, 10-C! Beni sınıfta bırakmıştınız!\"", "A traffic policeman stopped you, then saluted: \"It's you! 2004, class 10-C! You made me repeat the year!\""],
+    sec: [
+      { id: "ceza", ad: ["\"Kemerim takılı değil, yaz cezanı\"", "\"No seat belt. Write me up\""], fx: { p: -1, h: 6 }, son: ["Yazdı. \"Tutanakta üç yazım hatası var,\" dedin. Kâğıdı aldı, düzeltti, yine verdi. Geçti, elliyle.", "He did. \"There are three spelling mistakes in this,\" you said. He took it back, corrected it and handed it over. A pass, just."] },
+      { id: "sor", ad: ["\"İyi mi ettim, kötü mü?\"", "\"Did I do right or wrong?\""], fx: { h: 4 }, son: ["Uzun düşündü. \"O yıl karımla tanıştım,\" dedi. \"Bıraktığınız sınıfta.\" Düdüğünü çaldı, trafiği senin için kesti.", "He thought for a long time. \"I met my wife that year,\" he said. \"In the class you kept me in.\" He blew his whistle and stopped the traffic for you."] },
+    ] },
+  // ——— Watchmaker ———
+  { id: "u-calinti", hayat: ["usta"], evre: [2, 13], sart: (s) => s.is !== "yok", etiket: "suc", yer: "carsi", ad: ["Sıcak saat", "A hot watch"],
+    metin: ["Tezgâha altın bir saat bırakıldı. Arkasındaki isim kazınmış, yarım: \"Dr. Ve…\" Satan genç kapıya bakıyor.", "A gold watch on the counter. The name on the back has been half scratched away: \"Dr Ve…\" The young man selling it is watching the door."],
+    sec: [
+      { id: "al", ad: ["Üçte bir fiyatına al", "Buy it for a third of its worth"], fx: { p: 7, h: -3, t: -4 }, defter: ["Çalıntı olduğunu bildiğin bir saati aldın.", "You bought a watch you knew was stolen."], son: ["Sattın bile. Alan adam arkasını çevirdi, isme baktı, sana baktı, taktı. Dünya dönüyor.", "You have already sold it on. The buyer turned it over, read the name, looked at you and put it on. So the world turns."] },
+      { id: "sahip", ad: ["Doktoru bul, saati götür", "Find the doctor and return it"], fx: { p: -1, h: 6, t: 4 }, defter: ["Çalıntı saati sahibine götürdün.", "You took a stolen watch back to its owner."], son: ["Dr. Vedat saati aldı, dinledi. \"Babam bununla ölçerdi nabzı,\" dedi. Sonra parmağını bileğine koydu, alışkanlıkla. Saydı. Bir şey demedi.", "Dr Vedat held it to his ear. \"My father took pulses with this,\" he said. Out of habit he put a finger on your wrist, counted, and said nothing."] },
+    ] },
+  { id: "u-avm", hayat: ["usta"], evre: [3, 14], etiket: "para", yer: "carsi", ad: ["Çarşıyı alıyorlar", "They are buying the arcade"],
+    metin: ["Takım elbiseli iki genç: \"Çarşı otel olacak. Siz imzalarsanız ötekiler de imzalar. Sizin zaten… durumunuz malum.\"", "Two young men in suits: \"The arcade's going to be a hotel. If you sign, the others will follow. And in your… situation.\""],
+    sec: [
+      { id: "imza", ad: ["İmzala. Para para", "Sign. Money is money"], fx: { p: 10, friend: -10, young: -8, h: -3, t: -4 }, defter: ["Çarşıyı, içindekilerle birlikte sattın.", "You sold the arcade with everybody in it."], son: ["Kalem pahalıydı, hediye ettiler. {friend} kepengini indirirken sana bakmadı.", "It was an expensive pen; they let you keep it. {friend} brought down the shutter without looking at you."] },
+      { id: "yirt", ad: ["Kâğıdı yırt, parçalarını say", "Tear it up and count the pieces"], fx: { friend: 7, young: 5, h: 8, t: 2 }, defter: ["Çarşıyı satmadın.", "You did not sell the arcade."], son: ["On sekiz parça. \"Her esnafa bir tane,\" dedin. Akşam bütün vitrinlerde bir kâğıt parçası asılıydı.", "Eighteen pieces. \"One for every shop,\" you said. That evening there was a scrap of paper in every window."] },
+    ] },
+  { id: "u-antika", hayat: ["usta"], evre: [1, 12], etiket: "suc", yer: "carsi", ad: ["Osmanlı saati", "An Ottoman clock"],
+    metin: ["Zengin bir çift, vitrindeki sıradan duvar saatine âşık oldu. \"Osmanlı mı bu?\" Saat 1986, Almanya.", "A rich couple have fallen in love with an ordinary wall clock in your window. \"Is it Ottoman?\" It is from Germany, 1986."],
+    sec: [
+      { id: "evet", ad: ["\"Sarayın mutfağından\"", "\"From the palace kitchens\""], fx: { p: 8, h: 5, t: -3 }, defter: ["Alman saatini saraydan diye sattın.", "You sold a German clock as a palace heirloom."], son: ["Hikâyeyi öyle güzel anlattın ki sen de üzüldün satarken. Elif tek kelime etmedi, takvimi 1986'ya çevirdi.", "You told the story so well that you were sorry to see it go. Elif said nothing. She turned the wall calendar back to 1986."] },
+      { id: "hayir", ad: ["\"Alman. Ama ben Osmanlı gibi kurdum\"", "\"German. But I wound it like an Ottoman\""], fx: { p: 2, h: 5, t: 1 }, defter: ["Zengin müşteriye doğruyu söyledin.", "You told a rich customer the truth."], son: ["Kadın güldü, saati yine de aldı, bir de duvarına senin fotoğrafını astı: \"Dürüst usta\". Koleksiyonluk parça senmişsin.", "The woman laughed, bought it all the same and hung your photo beside it: \"An honest tradesman\". It turns out you were the rare item."] },
+    ] },
+  { id: "u-cirak", hayat: ["usta"], evre: [6, 17], etiket: "iyi", yer: "carsi", ad: ["Ustanın ustası", "Your master's master"],
+    metin: ["Doksan bir yaşında ustan Agop dükkâna geldi, bastonla. \"Duydum,\" dedi. \"Çırak ustadan önce gitmez. Ayıp.\"", "Agop, your own master, ninety-one years old, has come into the shop on his stick. \"I heard,\" he said. \"The apprentice doesn't go before the master. It's bad manners.\""],
+    sec: [
+      { id: "el", ad: ["Elini öp", "Kiss his hand"], fx: { h: 8 }, son: ["Eli yağ kokuyordu, altmış yıllık. \"Kötü bir çıraktın,\" dedi. \"İyi bir usta oldun.\" İkisini de ilk kez söylüyordu.", "It smelled of sixty years of oil. \"You were a bad apprentice,\" he said. \"You made a good master.\" He had never told you either."] },
+      { id: "kur", ad: ["Birlikte bir saat kurun, üç kuşak", "Build a clock together, three generations"], fx: { h: 9, young: 7, b: -2 }, son: ["Agop gördü, sen tuttun, Elif sıktı. Saat çalıştı. Üçünüz de aynı anda nefes verdiniz.", "Agop saw, you held, Elif tightened. It ran. The three of you breathed out at the same moment."] },
+    ] },
+  // ——— Translator ———
+  { id: "c-makine", hayat: ["cevirmen"], evre: [1, 12], etiket: "saka", yer: "masa", ad: ["Makine", "The machine"],
+    metin: ["Yayınevi aradı: \"Bir program sizin kitabı dört dakikada çevirdi. Siz sadece bir göz atsanız?\"", "The publisher called: \"A program did your book in four minutes. If you could just cast an eye over it?\""],
+    sec: [
+      { id: "bak", ad: ["Göz at, parasını al", "Cast an eye and take the fee"], fx: { p: 5, h: -3 }, son: ["Program \"kıyamamak\" için \"yetersiz kesme gücü\" demiş. Düzelttin. Dört dakika onun, dört hafta senin.", "For \"not having the heart\" it wrote \"insufficient cardiac capacity\". You corrected it. Four minutes for the machine, four weeks for you."] },
+      { id: "sor", ad: ["Programa yaz: \"Ölmek nasıl çevrilir?\"", "Ask the program: \"How do you translate dying?\""], fx: { h: 7 }, son: ["Yedi dilde cevap verdi, hepsi doğru. \"Hangisi?\" dedin. \"Bağlama göre,\" dedi. İlk kez bir meslektaş gibi konuştu.", "It answered in seven languages, all correct. \"Which one?\" \"It depends on the context.\" For the first time it sounded like a colleague."] },
+    ] },
+  { id: "c-golge", hayat: ["cevirmen"], evre: [3, 14], etiket: "suc", yer: "banka", ad: ["Hayalet yazar", "The ghost"],
+    metin: ["Bir iş adamı anılarını yazdırmak istiyor. \"Fabrikadaki kazayı yazmayalım. Bir de fakir büyüdüğümü yazalım.\" Fakir büyümemiş.", "A businessman wants his memoirs written. \"Leave out the accident at the factory. And say I grew up poor.\" He did not grow up poor."],
+    sec: [
+      { id: "yaz", ad: ["Yaz. İyi ödüyor", "Write it. The pay is good"], fx: { p: 9, h: -4, b: -2, t: -4 }, defter: ["Bir kazayı kitaptan sildin, parasını aldın.", "You cut an accident out of a book and were paid for it."], son: ["Kitap çok sattı. Fakir çocukluğu herkesi ağlattı. Kazada ölenlerin adı hiçbir sayfada yok.", "The book sold well. His poor childhood made everyone cry. The names of those who died are on no page."] },
+      { id: "dipnot", ad: ["Yaz, kazayı dipnota gizle", "Write it, and hide the accident in a footnote"], fx: { p: 5, h: 8, t: 3 }, defter: ["Gizlenen kazayı dipnota yazdın.", "You put the hidden accident into a footnote."], son: ["Kimse dipnot okumaz. Bir gazeteci okudu. Sayfa 214, dört punto, dört isim.", "Nobody reads footnotes. One journalist did. Page 214, tiny print, four names."] },
+    ] },
+  { id: "c-fuar", hayat: ["cevirmen"], evre: [4, 16], etiket: "saka", yer: "sofra", ad: ["İmza günü", "The signing"],
+    metin: ["Kitap fuarı. Yazar ölü olduğu için masaya seni oturttular. Kuyruk uzun, hepsi yan masadaki fenomene.", "The book fair. The author is dead, so they have put you at the table. The queue is long. It is all for the influencer beside you."],
+    sec: [
+      { id: "fenomen", ad: ["Fenomenin kitaplarını sen imzala", "Sign the influencer's books"], fx: { h: 8, t: -1 }, defter: ["Başkasının kitabına kendi imzanı attın.", "You signed your name in somebody else's book."], son: ["Kırk kişiye imza attın: \"Daha iyisini oku.\" Üçü geri dönüp ne okuyacağını sordu.", "You signed forty copies: \"Read something better.\" Three of them came back to ask what."] },
+      { id: "bekle", ad: ["Otur, bekle", "Sit and wait"], fx: { h: 4, b: -1 }, son: ["Dört saat sonra bir kadın geldi, kitabı lime lime. \"Sizin cümleleriniz bana bir kış yaptı,\" dedi. Bir kişi yetiyormuş.", "After four hours a woman came with a copy in tatters. \"Your sentences got me through a winter,\" she said. It turns out one is enough."] },
+    ] },
+  { id: "c-mektup", hayat: ["cevirmen"], evre: [2, 14], etiket: "iyi", yer: "oda-gun", ad: ["Almanca mektuplar", "Letters in German"],
+    metin: ["Yaşlı bir adam bir deste mektup getirdi. \"Karım öldü. Bunlar bir Alman'dan. Ne yazıyor?\" Okudun. Aşk mektubu, kırk yıl boyunca.", "An old man has brought a bundle of letters. \"My wife has died. These are from a German. What do they say?\" You read them. Love letters. Forty years of them."],
+    sec: [
+      { id: "dogru", ad: ["Olduğu gibi çevir", "Translate them as they are"], fx: { h: -1, t: 1 }, defter: ["Bir dulun önüne gerçeği koydun.", "You laid the truth before a widower."], son: ["Dinledi, başını salladı. \"Ben ona hiç böyle yazmadım,\" dedi. \"Haklıymış.\"", "He listened and nodded. \"I never wrote to her like that,\" he said. \"She had a point.\""] },
+      { id: "uydur", ad: ["\"Turşu tarifi,\" de", "Say they are pickle recipes"], fx: { h: 5, t: 0 }, son: ["Kırk yıl turşu tarifi. Adam uzun uzun güldü. \"Turşuyu hiç sevmezdi,\" dedi, elini omzuna koydu. \"Sağ ol.\"", "Forty years of pickle recipes. The old man laughed for a long time. \"She couldn't stand pickles,\" he said, and put his hand on your shoulder. \"Thank you.\""] },
+    ] },
+
+  // ——— What comes back ———
+  { id: "yuzlesme", donen: true, yer: "kapi", ad: ["{who} hatırlıyor", "{who} remembers"], metin: ["", ""], kirik: true,
+    sec: [
+      { id: "ozur", ad: ["\"Mazeretim yok\"", "\"I have no excuse\""], fx: { who: 9, h: -1, t: 2 }, baris: "who", defter: ["{who:e} mazeret uydurmadın.", "You did not make excuses to {who}."], son: ["{who} bir süre baktı. \"İyi,\" dedi. \"Uydursan kızardım.\" Kapı aralık kaldı.", "{who} looked at you for a while. \"Good,\" said {who}. \"If you had, I'd have been angry.\" The door stayed ajar."] },
+      { id: "hasta", ad: ["\"Ölüyorum ben, farkında mısın?\"", "\"I'm dying, have you noticed?\""], fx: { who: -5, h: 1, t: -3 }, bilir: "who", defter: ["Bozduğun sözün üstünü ölümünle örttün.", "You covered a broken promise with your death."], son: ["\"Farkındayım,\" dedi {who}. \"O yüzden istemiştim zaten.\"", "\"I have,\" said {who}. \"That's why I asked.\""] },
+      { id: "telafi", ad: ["Paran neyse o: gönlünü al", "Make it up with a present"], fx: { p: -3, who: 6 }, baris: "who", hatir: "para", son: ["Hediyeyi aldı, teşekkür etti, paketi açmadı.", "The present was accepted, with thanks. The wrapping stayed on."] },
+    ] },
+  { id: "duydu", donen: true, yer: "kapi", ad: ["{who} duymuş", "{who} has heard"],
+    metin: ["{who} kapıda, sesi düz: \"Eczacı söyledi. Eczacı. Ben senin neyinim?\"", "{who} is at the door and the voice is flat: \"The pharmacist told me. The pharmacist. What am I to you?\""],
+    sec: [
+      { id: "korktum", ad: ["\"Söylersem gerçek olacaktı\"", "\"If I said it, it would be true\""], fx: { who: -2, h: 2 }, bilir: "who", hatir: "sakladi", son: ["{who} oturdu. \"Zaten gerçekti,\" dedi. \"Sadece sen yalnızdın.\"", "{who} sat down. \"It was true anyway,\" said {who}. \"You were just alone with it.\""] },
+      { id: "korudum", ad: ["\"Seni korumak istedim\"", "\"I wanted to protect you\""], fx: { who: -6, t: -2 }, bilir: "who", hatir: "sakladi", defter: ["{who:e} yalanı iyilik diye sundun.", "You passed off a lie to {who} as a kindness."], son: ["\"Neyden?\" dedi {who}. \"Senden mi?\"", "\"From what?\" said {who}. \"From you?\""] },
+    ] },
+  { id: "derya-ogrendi", donen: true, yer: "oda-gun", ad: ["Derya'dan mesaj", "A message from Derya"],
+    metin: ["\"Kayığı aldım,\" yazmış Derya. \"İki kişilik. Sonra birinden duydum. İki yıl sonrası ha?\"", "\"I bought the boat,\" Derya writes. \"A two-seater. Then somebody told me. Two years from now, was it?\""],
+    sec: [
+      { id: "ozur", ad: ["\"O akşam doğruydu, gerisi değil\"", "\"That evening was true. The rest wasn't\""], fx: { h: 3, t: 2 }, defter: ["Derya'ya geç de olsa doğruyu yazdın.", "You wrote Derya the truth, late."], son: ["Bir fotoğraf geldi: boş kayık. Altında: \"Adını koydum: Yalancı.\"", "A photograph came: the empty boat. Beneath it: \"I've named it Liar.\""] },
+      { id: "sus", ad: ["Cevap verme", "Do not answer"], fx: { h: -5, t: -2 }, defter: ["Derya'nın mesajını okuyup sustun.", "You read Derya's message and kept quiet."], son: ["Mavi tik onun ekranında yanıyor. Bunu biliyorsun.", "On Derya's screen two blue ticks are glowing. You know that."] },
+    ] },
+  { id: "gelin", donen: true, yer: "kapi", ad: ["Gelin", "The bride"],
+    metin: ["Kapıda Sadri'nin kızı. Gözünün altı mor değil, yorgun. \"Babamı ben de bilmiyordum,\" dedi. \"Keşke bir hafta sonra söyleseydiniz.\"", "Sadri's daughter is at the door, looking worn out. \"I didn't know that about my father either,\" she said. \"I wish you had waited a week.\""],
+    sec: [
+      { id: "ozur", ad: ["\"Haklısın. Sen günah keçisi değildin\"", "\"You're right. It wasn't yours to pay\""], fx: { h: -2, t: 4 }, defter: ["Düğününü yaktığın kızdan özür diledin.", "You apologised to the bride whose wedding you burned."], son: ["Zarf uzattı: babasının borcundan bir taksit. \"Kalanını da ödeyeceğim,\" dedi. Almadın. Elini sıktın; ikinizinki de soğuktu.", "She held out an envelope, a first instalment of her father's debt. \"I'll pay the rest too.\" You did not take it. You shook hands. Both were cold."] },
+      { id: "sert", ad: ["\"Ben on yedi yıl bekledim\"", "\"I waited seventeen years\""], fx: { h: 2, t: -3 }, defter: ["Gelini, babasının borcuyla uğurladın.", "You sent the bride away with her father's debt."], son: ["\"Ben o zaman altı yaşındaydım,\" dedi. Merdivende topuk sesi uzun sürdü.", "\"I was six,\" she said. You could hear her heels on the stairs for a long time."] },
+    ] },
+  { id: "mezar-sahibi", donen: true, yer: "mezarlik", ad: ["Dolu parsel", "The plot was taken"],
+    metin: ["Yaşlı bir kadın senin kazığının başında, elinde karanfil. \"Burada kardeşim vardı,\" dedi. \"Yol uzun, yirmi yıl gelemedim.\"", "An old woman is standing by your stake with carnations. \"My brother was here,\" she said. \"It's a long way. I couldn't come for twenty years.\""],
+    sec: [
+      { id: "geri", ad: ["Yeri geri ver", "Give it back"], fx: { p: -1, h: 5, t: 5 }, defter: ["Kaptığın mezarı sahibine geri verdin.", "You gave back the grave you had taken."], son: ["Kazığı söktünüz, ikiniz birden. Karanfilin birini sana verdi: \"Seninki için.\"", "You pulled out the stake together. She gave you one of the carnations: \"For yours.\""] },
+      { id: "yalan", ad: ["\"Yanlış sıradasınız teyze\"", "\"You're in the wrong row, madam\""], fx: { h: -7, t: -5 }, defter: ["Yaşlı bir kadına kardeşinin mezarını yanlış gösterdin.", "You sent an old woman to the wrong grave."], son: ["Teşekkür etti, öbür sıraya yürüdü, bir yabancının taşına karanfil bıraktı.", "She thanked you, walked to the next row and laid her carnations on a stranger's stone."] },
+    ] },
+  { id: "pakize", donen: true, yer: "carsi", ad: ["Pakize Hanım yine geldi", "Pakize is back"],
+    metin: ["Pakize Hanım poğaça getirmiş. \"Üzülmüşsündür kaybettin diye,\" dedi. Vitrindeki altın saate bakmadı. Belki baktı.", "Pakize has brought you pastries. \"You must feel awful about losing it,\" she said. She did not look at the gold watch in the window. Perhaps she did."],
+    sec: [
+      { id: "ver", ad: ["Saati çıkar, ver", "Take out the watch and give it to her"], fx: { p: -4, h: 4, t: 6 }, defter: ["Çaldığın saati Pakize Hanım'a geri verdin.", "You gave Pakize back the watch you had stolen."], son: ["\"Bulmuşsun,\" dedi. İkiniz de o kelimeye tutundunuz.", "\"You found it,\" she said. You both held on to that word."] },
+      { id: "ye", ad: ["Poğaçayı ye", "Eat the pastry"], fx: { h: -5, b: 1, t: -2 }, defter: ["Çaldığın kadının poğaçasını yedin.", "You ate the pastry of a woman you had robbed."], son: ["Güzeldi. Boğazından geçmedi, ama güzeldi.", "It was good. It would not go down, but it was good."] },
+    ] },
+  { id: "can-dustu", donen: true, yer: "hastane", ad: ["Can acilde", "Can in casualty"],
+    metin: ["Can'ın telefonundan bir hemşire arıyor. \"Listede ilk siz varsınız.\" Can serumda, kaşı yine yarılmış.", "A nurse is calling from Can's phone. \"You're first on the list.\" Can is on a drip and his eyebrow is split open again."],
+    sec: [
+      { id: "kal", ad: ["Yanında kal: \"O bardağı ben uzattım\"", "Stay: \"I handed you that glass\""], fx: { friend: 6, b: -3, h: -2, t: 5 }, defter: ["Can'ın düşüşünde payını kabul ettin.", "You owned your part in Can's fall."], son: ["\"Ben içtim,\" dedi Can. \"Yarın yine birinci gün.\" Takvimine bir çizgi attınız.", "\"I drank it,\" said Can. \"Tomorrow is day one again.\" You put a mark on his calendar."] },
+      { id: "yolla", ad: ["Hastane parasını öde, git", "Pay the bill and leave"], fx: { p: -3, friend: -8, t: -2 }, defter: ["Can'ı acilde, faturasını ödeyip bıraktın.", "You paid Can's bill and left him there."], son: ["Makbuzu yatağının ucuna koydular. Uyanınca onu okumuş.", "They left the receipt at the foot of his bed. It was the first thing he read when he woke."] },
+    ] },
+  { id: "ipek-ret", donen: true, yer: "masa", ad: ["Üç ret mektubu", "Three rejections"],
+    metin: ["İpek üç ret mektubunu masana dizdi. Üçü de aynı şeyi diyor: ilk beş yüz elli sayfa. \"Sen görmüştün, değil mi?\"", "İpek laid three rejection letters on your desk. All three say the same: the first five hundred and fifty pages. \"You saw it, didn't you?\""],
+    sec: [
+      { id: "evet", ad: ["\"Gördüm. Üzülme diye sustum\"", "\"I saw it. I didn't want to hurt you\""], fx: { young: 4, h: 1, t: 3 }, defter: ["İpek'e yalan söylediğini söyledin.", "You admitted to İpek that you had lied."], son: ["\"Senden bunu istemiştim,\" dedi. \"Tek bunu.\" Oturdu, makası uzattı: \"Göster.\"", "\"It was the one thing I asked of you,\" she said. She sat down and held out the scissors: \"Show me.\""] },
+      { id: "hayir", ad: ["\"Yayıncılar anlamaz\"", "\"What do publishers know\""], fx: { young: -6, t: -3 }, defter: ["İpek'e aynı yalanı ikinci kez söyledin.", "You told İpek the same lie twice."], son: ["İpek mektupları topladı. Çevirmene bakıp yalanı orijinalinden okudu.", "İpek gathered up the letters. She looked at the translator and read the lie in the original."] },
+    ] },
+  { id: "kredi-doner", donen: true, yer: "banka", ad: ["Kefil hanesi", "The guarantor"],
+    metin: ["{kin} elinde bir kâğıtla geldi: \"Banka beni arıyor. Kefil olarak benim adımı vermişsin. Yüz yirmi ay ne demek?\"", "{kin} is here with a letter: \"The bank keeps calling me. You put me down as guarantor. What does a hundred and twenty months mean?\""],
+    sec: [
+      { id: "ode", ad: ["Kalan parayla borcu kapat", "Use what is left to pay it off"], fx: { p: -9, kin: 3, t: 4 }, defter: ["Krediyi {kin:in} üstünde bırakmadın.", "You did not leave the loan to {kin}."], son: ["Bankacı şaşırdı: \"Erken kapatıyorsunuz?\" \"Evet,\" dedin. \"Alışkanlık.\"", "The banker was surprised: \"You're closing it early?\" \"Yes,\" you said. \"I'm making a habit of it.\""] },
+      { id: "birak", ad: ["\"Benden sonra sorun olmaz\"", "\"It won't be a problem once I'm gone\""], fx: { kin: -14, h: -2, t: -5 }, bayrak: "kredi-kaldi", defter: ["Yüz yirmi aylık borcu {kin:e} bıraktın.", "You left {kin} a hundred and twenty months of debt."], son: ["\"Senin için,\" dedi {kin}. \"Senin için olmaz.\"", "\"Not for you,\" said {kin}. \"Not for you.\""] },
+    ] },
+  { id: "tefeci-doner", donen: true, yer: "para", ad: ["Volkan Bey selam söyledi", "Volkan sends his regards"],
+    metin: ["İki adam {young:in} kapısında durmuş. Bir şey yapmamışlar, yalnız saati sormuşlar. İki kere.", "Two men have been standing at {young}'s door. They did nothing. They only asked the time. Twice."],
+    sec: [
+      { id: "ode", ad: ["Ne varsa götür, öde", "Take what you have and pay"], fx: { p: -10, h: 1, t: 2 }, defter: ["Tefecinin borcunu yakınların ödemeden kapattın.", "You paid the loan shark before your people had to."], son: ["Volkan Bey saydı, bir tane sana geri verdi: \"Çiçek parası.\" Kimin çiçeği, söylemedi.", "Volkan counted it and gave one note back: \"For flowers.\" He did not say whose."] },
+      { id: "nuri", ad: ["Çakır Nuri'ye git, hatır iste", "Go to Çakır Nuri and ask a favour"], fx: { h: -1, t: -2 }, defter: ["Bir belayı başka bir belayla kapattın.", "You drove out one devil with another."], son: ["Nuri bir telefon etti, tek cümle. Adamlar bir daha saat sormadı. Volkan Bey kolunu kırmış; merdivenden, diyor.", "Nuri made one call, one sentence long. The men never asked the time again. Volkan has a broken arm. The stairs, he says."] },
+      { id: "sakla", ad: ["{young:e} \"tatile çık\" de", "Tell {young} to go on holiday"], fx: { young: -11, t: -4 }, defter: ["{young} senin borcun yüzünden evinden kaçtı.", "{young} had to run from home because of your debt."], son: ["{young} çantasını topladı, sormadı. Kapıda durdu: \"Kaç para?\" Söyledin. \"O kadar ediyormuşum demek.\"", "{young} packed and did not ask. At the door: \"How much?\" You said it. \"So that's what I'm worth.\""] },
+    ] },
+  { id: "canta-doner", donen: true, yer: "sokak", ad: ["Çantanın haberi", "News of the bag"],
+    metin: ["Gazetede üçüncü sayfa: bir otopark, bir çanta, on dokuz yaşında biri hastanede. Çantanın üstünde bir yağmurluk varmış.", "Page three of the paper: a car park, a bag, a nineteen-year-old in hospital. There was a raincoat on top of the bag."],
+    sec: [
+      { id: "anlat", ad: ["Karakola git, anlat", "Go to the police and talk"], fx: { h: 1, p: -2, t: 6 }, defter: ["Sakladığın çantayı gidip anlattın.", "You went and told them about the bag."], son: ["Komiser yazdı, sonra durdu: \"Bunun cezası üç yıl.\" İkiniz de güldünüz, ikiniz de istemeden.", "The inspector wrote it down, then stopped: \"You'd get three years for this.\" You both laughed. Neither of you meant to."] },
+      { id: "para", ad: ["Zarfı hastaneye, isimsiz bırak", "Leave the envelope at the hospital, no name"], fx: { p: -6, h: 2, t: 3 }, defter: ["Çantanın parasını yaralı gence bıraktın.", "You left the money from the bag to the injured boy."], son: ["Danışmadaki kadın \"Kimden?\" dedi. \"Dolaptan,\" dedin.", "\"Who is it from?\" asked the woman at the desk. \"The wardrobe,\" you said."] },
+      { id: "katla", ad: ["Gazeteyi katla", "Fold the paper"], fx: { h: -6, t: -5 }, defter: ["Çantanın haberini okudun, gazeteyi katladın.", "You read what the bag had done, and folded the paper."], son: ["Bulmaca sayfası dışta kaldı. Beş harfli: \"Gören kişi\".", "It left the crossword on the outside. Seven letters: \"One who saw\"."] },
+    ] },
+  { id: "ilac-doner", donen: true, yer: "cikmaz", ad: ["Metin ağlıyor", "Metin is crying"],
+    metin: ["Tırtıl Metin duvara çökmüş. \"Kardeşim hastanede abi. O haplardan. Yaşıyor. Yaşıyor da…\" Sana bakmıyor.", "Metin has slid down the wall. \"My brother's in hospital. It was those pills. He's alive. He's alive, but…\" He will not look at you."],
+    sec: [
+      { id: "git", ad: ["Parayla birlikte hastaneye git", "Go to the hospital, and take the money"], fx: { p: -5, b: -2, h: -1, t: 6 }, defter: ["Sattığın hapın yatağına gittin.", "You went to the bedside your pills had filled."], son: ["Çocuk gözünü açtı, \"Sen kimsin?\" dedi. Söyledin. Tedavinin parasını ödedin; affını istemedin, vermedi de.", "The boy opened his eyes: \"Who are you?\" You told him. You paid for his treatment. You did not ask to be forgiven, and you were not."] },
+      { id: "uzaklas", ad: ["\"Geçmiş olsun,\" de, yürü", "\"I'm sorry to hear it.\" Walk on"], fx: { h: -7, t: -6 }, defter: ["Metin'in kardeşini duydun, yürüdün.", "You heard about Metin's brother and walked on."], son: ["Sokağın sonuna kadar arkana bakmadın. Sokağın sonu uzundu.", "You did not look back until the end of the street. It was a long street."] },
+    ] },
+  { id: "murat", donen: true, yer: "kapi", ad: ["Murat'ın annesi", "Murat's mother"],
+    metin: ["Telefonda aynı ses, bu kez dik: \"Sen Murat değilsin. Murat bana hiç bu kadar uzun konuşmadı. Kimsin sen?\"", "The same voice on the phone, sharper this time: \"You're not Murat. Murat never talked to me this long. Who are you?\""],
+    sec: [
+      { id: "gercek", ad: ["\"Vakti olan biri. Pek kalmadı ama\"", "\"Somebody with time. Not much of it\""], fx: { h: 7, t: 2 }, defter: ["Yalnız bir kadınla, adını saklamadan konuşmaya devam ettin.", "You went on talking to a lonely woman, under your own name."], son: ["\"Benim de,\" dedi. \"O zaman kısa keselim: dizin nasıl?\" Her pazar aradı.", "\"Same here,\" she said. \"Let's not waste it, then. How's the knee?\" She called every Sunday."] },
+      { id: "israr", ad: ["\"Benim anne, sesim değişti\"", "\"It is me, Mum. My voice has changed\""], fx: { h: -2, t: -2 }, defter: ["Bir anneyi oğlu olduğuna ikinci kez inandırdın.", "You told a mother twice that you were her son."], son: ["Uzun sessizlik. \"Peki oğlum,\" dedi. Biliyordu. Yine de öyle dedi.", "A long silence. \"All right, son,\" she said. She knew. She said it anyway."] },
+    ] },
+  { id: "meral", donen: true, yer: "kapi", ad: ["Meral", "Meral"],
+    metin: ["Meral kapıda, saçını kestirmiş, elinde bir tuzluk. \"Tuz bitmişti hani,\" dedi. Yeni anahtarını gösterdi: başka bir şehir.", "Meral is at the door with short hair and a salt cellar. \"You said you were out,\" she said. She showed you a new key, to a flat in another city."],
+    sec: [
+      { id: "ugurla", ad: ["Otogara kadar yürü", "Walk her to the coach"], fx: { h: 9, b: -1 }, son: ["Otobüs kalkarken cama tuzluğu dayadı. Sen de cebindekini kaldırdın.", "As the coach pulled out she held the salt cellar up to the window. You raised yours."] },
+      { id: "para", ad: ["Cebine para koy", "Slip some money into her pocket"], fx: { p: -2, h: 6, t: 2 }, defter: ["Meral'in yeni hayatına ilk kirayı verdin.", "You paid the first rent of Meral's new life."], son: ["Yolda bulmuş. Mesajı: \"Geri ödeyeceğim.\" \"Acele et,\" yazdın, sonra sildin, \"Ödeme,\" yazdın.", "She found it on the way. \"I'll pay you back,\" she wrote. \"Hurry,\" you typed, deleted it, and typed \"Don't\"."] },
+    ] },
+  { id: "umit", donen: true, yer: "sinif", ad: ["Ümit'in sandalyesi", "Ümit's chair"],
+    metin: ["Destek grubunda Ümit'in sandalyesi boş. Üstünde sana bir zarf: \"Ben gitmeden açma.\" Vakti gelmiş.", "Ümit's chair in the support group is empty. On it is an envelope for you: \"Not before I'm gone.\" It is time."],
+    sec: [
+      { id: "ac", ad: ["Aç", "Open it"], fx: { h: 6 }, son: ["İçinden bir kurabiye çıktı, kırık, ve bir not: \"Son kullanma tarihi: dün. Afiyet olsun.\" Yedin. Berbattı. Güldün.", "Inside: a broken biscuit and a note: \"Best before: yesterday. Enjoy.\" You ate it. It was dreadful. You laughed."] },
+      { id: "otur", ad: ["Sandalyesine yeni gelen birini oturt", "Offer the chair to somebody new"], fx: { h: 5, t: 2 }, defter: ["Ümit'in yerine korkan birini oturttun.", "You gave Ümit's chair to somebody who was frightened."], son: ["Kız on dokuzundaydı, titriyordu. \"Kurabiyelere dikkat et,\" dedin. \"Bizden uzun yaşıyorlar.\" Güldü. Zincir sürüyor.", "She was nineteen and shaking. \"Watch the biscuits,\" you said. \"They outlive us.\" She laughed. And so it goes on."] },
+    ] },
+  { id: "hirsiz-doner", donen: true, yer: "kapi", ad: ["Yakup'un paketi", "Yakup's parcel"],
+    metin: ["Kapıda Yakup, gündüz vakti, zili çalarak. Elinde yeni bir tost makinesi. \"Bu fişli,\" dedi hemen. \"Bak, fişi burada.\"", "Yakup is at the door, in daylight, ringing the bell. He has a new toaster. \"I've got the receipt,\" he said at once. \"Look.\""],
+    sec: [
+      { id: "al", ad: ["Al, birlikte tost yapın", "Take it and make toast together"], fx: { h: 8, b: 1 }, son: ["Bir fırında işe girmiş. Gece çalışıyor yine, ama bu sefer davetli.", "He has a job in a bakery. He still works nights, but now he is invited."] },
+      { id: "anahtar", ad: ["Ona yedek anahtar ver", "Give him a spare key"], fx: { h: 7, t: 2, b: 2 }, defter: ["Bir hırsıza evinin anahtarını verdin, haklı çıktın.", "You gave a thief the key to your home, and you were right to."], son: ["Her sabah kapıda sıcak ekmek. Anahtarı hiç kullanmadı; zile basıyor, \"alışayım\" diye.", "Every morning there is warm bread at the door. He has never used the key. He rings, \"to get into the habit\"."] },
+    ] },
+  { id: "mahir-gun", donen: true, yer: "hastane", ad: ["Bir haftanın sahibi", "Whose week it was"],
+    metin: ["{friend} yoğun bakımda bir hafta yatmış, sebebi bulunamamış. Tam bir hafta. Mahir Efendi koridorda gazete okuyor, başını kaldırmadan selam verdi.", "{friend} spent a week in intensive care and they never found out why. Exactly one week. Mahir is in the corridor reading a newspaper. He greeted you without looking up."],
+    sec: [
+      { id: "ver", ad: ["\"Geri al,\" de Mahir'e", "\"Take it back,\" you tell Mahir"], fx: { b: -14, friend: 6, t: 7 }, defter: ["{friend:den} çalınan haftayı geri verdin.", "You gave back the week that was taken from {friend}."], son: ["\"İade almayız,\" dedi, sonra kalemini çıkardı. \"Size özel.\" Dizlerin boşaldı. İçeride {friend} çorba istemiş.", "\"We don't take returns,\" he said, and then took out his pen. \"For you.\" Your knees gave way. Inside, {friend} was asking for soup."] },
+      { id: "sus", ad: ["{friend:in} yanına otur, sus", "Sit beside {friend} and say nothing"], fx: { friend: 2, h: -6, t: -4 }, defter: ["{friend:in} haftasını yaşadın, söylemedin.", "You lived {friend}'s week and never said."], son: ["\"İyi görünüyorsun,\" dedi {friend}, kısık sesle. \"Yaramış sana bir şey.\"", "\"You look well,\" said {friend} in a thin voice. \"Something's agreed with you.\""] },
+    ] },
+  { id: "mahir-para", donen: true, yer: "banka", ad: ["Paranın geldiği yer", "Where the money came from"],
+    metin: ["{young:in} hesabı boşalmış. Üç yıllık birikim, son kuruşuna kadar. Rakam sana tanıdık geldi.", "{young}'s account has been emptied. Three years of savings, to the last penny. The figure looks familiar."],
+    sec: [
+      { id: "geri", ad: ["Aynı rakamı geri koy", "Put the same sum back"], fx: { p: -14, young: 5, t: 7 }, defter: ["{young:in} parasını geri koydun.", "You put {young}'s money back."], son: ["Banka \"sistem hatası\" dedi. Mahir Efendi karşı kaldırımda şapkasını çıkardı; saygıdan mı, sıcaktan mı, belli değil.", "\"A system error,\" said the bank. Across the street Mahir took off his hat. Out of respect or because of the heat, hard to say."] },
+      { id: "sus", ad: ["\"Bankayla konuş,\" de", "\"You should talk to the bank\""], fx: { young: -8, h: -4, t: -6 }, defter: ["{young:in} parası sende çıktı, sustun.", "{young}'s money had come to you, and you kept quiet."], son: ["{young} üç gün bankada bekledi. Üçüncü gün sana yemek getirdi, \"sen üzülme\" diye.", "{young} waited at the bank for three days. On the third {young} brought you dinner: \"Don't you worry about it.\""] },
+    ] },
+  { id: "mahir-ani", donen: true, yer: "oda-gun", ad: ["Boş çerçeve", "The empty frame"],
+    metin: ["{kin} bir fotoğraf gösterdi: \"En sevdiğin gün.\" Baktın. Tanımadığın bir yer, kendin, gülüyorsun. Hiçbir şey yok.", "{kin} showed you a photograph: \"Your favourite day.\" You looked. A place you do not know, and you in it, laughing. Nothing comes."],
+    sec: [
+      { id: "anlattir", ad: ["\"Bana anlat. Unutmuşum\"", "\"Tell me about it. I've forgotten\""], fx: { kin: 5, h: 2, t: 2 }, defter: ["Sattığın günü {kin:den} geri dinledin.", "You heard the day you had sold from {kin}."], son: ["{kin} anlattı, iki saat. Güzel bir günmüş. Kıskandın kendini.", "{kin} told you, for two hours. It was a lovely day. You envied yourself."] },
+      { id: "rol", ad: ["Hatırlıyormuş gibi yap", "Pretend to remember"], fx: { kin: -3, h: -3, t: -2 }, defter: ["{kin:in} en sevdiği anıya başını salladın, boş boş.", "You nodded, empty, at {kin}'s dearest memory."], son: ["\"Yağmur da yağmıştı,\" dedin. Yağmamış. {kin} fotoğrafı geri aldı.", "\"And it rained,\" you said. It had not. {kin} took the photograph back."] },
+    ] },
+];
+
+/** Week twelve: whatever is weakest gives way. */
+export const KIRILMA = {
+  beden: { id: "kirilma-beden", donen: true, yer: "hastane", ad: ["Düşüş", "The fall"],
+    metin: ["Mutfakta ayağın kaydı. Fayans sandığından sertmiş. Hastanede bir gece, sonra bir soru: nerede yatacaksın?", "You slipped in the kitchen. The tiles are harder than they look. One night in hospital, then a question: where are you going to lie?"],
+    sec: [
+      { id: "kal", ad: ["Birkaç gün hastanede", "A few days on the ward"], fx: { p: -3, b: 14, h: -4 }, son: ["Yan yatakta Hüsnü Bey, 88. Her gece \"Bu gece kesin,\" diyor. Dört yıldır diyormuş.", "In the next bed, Hüsnü, 88. \"Tonight for certain,\" he says every night. He has been saying it for four years."] },
+      { id: "ev", ad: ["Eve", "Home"], fx: { b: 5, h: 6, kin: -2 }, son: ["Kendi yastığın, kendi tavanın. {kin} her saat aradı; açmadığında kapıyı kırdı.", "Your own pillow, your own ceiling. {kin} rang every hour. When you did not answer {kin} broke down the door."] },
+      { id: "tasin", sart: (s) => !s.kisi.kin.kus, geri: true, ad: ["{kin:e} \"Yanıma taşın,\" de", "Ask {kin} to move in"], fx: { b: 9, kin: 9, h: -1 }, bilir: "kin", bayrak: "tasindi", son: ["İki valiz, bir saksı, sonsuz öğüt geldi. Banyoda artık iki havlu var.", "Two suitcases, one pot plant and endless advice have arrived. There are two towels in the bathroom now."] },
+    ] },
+  para: { id: "kirilma-para", donen: true, yer: "banka", ad: ["Hesap bitti", "The account is empty"],
+    metin: ["Kira ile ilaç aynı gün geldi. Bankamatik fiş yerine sessizlik verdi.", "The rent and the medicine came due on the same day. Instead of a receipt the cash machine gave you silence."],
+    sec: [
+      { id: "sat", geri: true, ad: ["Büyük bir parçanı sat", "Sell something that matters"], fx: { p: 12, h: -5 }, bayrak: "satti", son: ["Alıcı eşyanın hikâyesini sormadı. Yolun yarısında geri dönüp anlattın yine de.", "The buyer did not ask for its story. Halfway home you went back and told it anyway."] },
+      { id: "iste", ad: ["Üçünden de iste, açıkça", "Ask all three, plainly"], fx: { p: 9, all: 2, h: -3 }, son: ["Üç zarf geldi. En incesinin üstünde \"hepsi bu\" yazıyordu; en ağırı oydu.", "Three envelopes came. On the thinnest it said \"this is all of it\". That was the heaviest."] },
+      { id: "kac", ad: ["Kirayı ödeme, ev sahibinden saklan", "Skip the rent and hide from the landlord"], fx: { p: 4, h: 2, t: -3 }, defter: ["Kirayı ödemedin, ev sahibinden saklandın.", "You did not pay the rent, and hid from the landlord."], son: ["Zil çaldı, koltuğun arkasına çömeldin. Dizin çatırdadı. \"Geçmiş olsun,\" dedi kapının ardından.", "The bell rang and you crouched behind the sofa. Your knee cracked. \"Get well soon,\" said a voice through the door."] },
+    ] },
+  insan: { id: "kirilma-insan", donen: true, kisi: "uzak", yer: "kapi", ad: ["Kapı kapandı", "A door has shut"],
+    metin: ["{who} aramalarına dönmüyor. Üçüncüsünde telefon kapalı. Aranızdaki mesafe artık yol değil, duvar.", "{who} is not returning your calls. By the third the phone is off. What lies between you is no longer a distance but a wall."],
+    sec: [
+      { id: "git", beden: 10, ad: ["Kapısına git, açana kadar otur", "Go and sit at the door until it opens"], fx: { b: -4, who: 16, h: 2 }, baris: "who", son: ["Gece on bire doğru kapı açıldı. {who} battaniye uzattı. \"İçeri girmeyeceksen bari üşüme.\" Girdin.", "Towards eleven the door opened. {who} held out a blanket. \"If you're not coming in, at least don't freeze.\" You went in."] },
+      { id: "haber", ad: ["Ortak bir tanıdıkla haber yolla", "Send word through somebody"], fx: {}, risk: { p: 0.55, iyi: { fx: { who: 11 }, baris: "who", son: ["Ertesi gün bir mesaj: \"Geliyorum. Çay koy.\"", "Next day a message: \"I'm coming. Put the kettle on.\""] }, kotu: { fx: { h: -3 }, son: ["Tanıdık haberi götürmüş, cevap getirmemiş. Üstüne bir de öğüt verdi.", "The word was delivered and no answer came back. The messenger threw in some advice."] } } },
+      { id: "birak", geri: true, ad: ["Bırak, olsun", "Let it be"], fx: { h: 6, who: -8, t: -2 }, kus: "who", defter: ["{who:i} aramaktan vazgeçtin.", "You gave up on {who}."], son: ["Numarayı silmedin. Yalnız adını değiştirdin: \"Arama\".", "You did not delete the number. You only changed the name: \"Don't call\"."] },
+    ] },
+  anlam: { id: "kirilma-anlam", donen: true, kisi: "yakin", yer: "oda-gece", ad: ["Boşluk", "The hollow"],
+    metin: ["Bir sabah uyandın ve listeye baktın: kâğıt. Sadece kâğıt. Çay bile çay gibi değil.", "You woke one morning and looked at the list: paper. Only paper. Not even the tea was tea."],
+    sec: [
+      { id: "anlat", ad: ["{who:e} anlat, süslemeden", "Tell {who}, plainly"], fx: { who: 7, h: 9 }, bilir: "who", son: ["{who} çözüm önermedi. \"Yer aç,\" dedi, yanına uzandı. Tavana birlikte baktınız; iki kişi bakınca alçalmıyor.", "{who} offered no solution. \"Move over,\" said {who}, and lay down beside you. You looked at the ceiling together. With two it does not come down."] },
+      { id: "kucuk", ad: ["Bugün tek bir küçük şey bitir", "Finish one small thing today"], fx: { h: 7, b: -1 }, son: ["Damlayan musluğu tamir ettin. Gece ilk kez damla sesi yoktu. Uyudun.", "You fixed the dripping tap. That night, for the first time, there was no dripping. You slept."] },
+      { id: "kapan", ad: ["Perdeleri çek, üç gün kimseye açma", "Draw the curtains for three days"], fx: { h: 4, b: 3, all: -4 }, son: ["Dördüncü gün perdeyi güneş açtı, bir kenarından. Pes ettin.", "On the fourth day the sun opened the curtain, just at one edge. You gave in."] },
+    ] },
+};
+
+/** Mahir's offers. Each one works at once. The price has a name, and it comes later. */
+const HAYIR = (son) => ({ id: "hayir", ad: ["\"Hayır\"", "\"No\""], fx: { h: 1, t: 2 }, defter: ["Mahir Efendi'ye hayır dedin.", "You said no to Mahir."], son });
+export const TEKLIF = [
+  { id: "teklif-gun", yer: "mahir", ad: ["Mahir Efendi", "Mr Mahir"],
+    metin: ["Kafede karşına oturdu, sormadan. \"Mahir. Komisyoncuyum. Bir haftanız mı eksik? Buluruz. Bir yerde mutlaka bir hafta vardır, sahibi farkında olmaz.\"", "He sat down opposite you in the café without asking. \"Mahir. I'm a broker. Short of a week, are we? We'll find you one. There's always a week lying about somewhere. The owner hardly notices.\""],
+    sec: [
+      { id: "imza", geri: true, ad: ["İmzala", "Sign"], fx: { b: 20, h: 3, t: -5 }, imza: true, sonra: [[3, "mahir-gun", "friend"]], defter: ["Mahir'den, sahibini sormadan bir hafta aldın.", "You took a week from Mahir and did not ask whose it was."], son: ["Mürekkep kurumadı. Hesabı o ödedi. Eve dönerken merdiveni ikişer ikişer çıktın.", "The ink did not dry. He paid for the coffee. You took the stairs home two at a time."] },
+      HAYIR(["\"Elbette,\" dedi, kalemi masada unuttu. Bilerek.", "\"Of course,\" he said, and left the pen on the table. On purpose."]),
+    ] },
+  { id: "teklif-para", yer: "mahir", ad: ["Mahir Efendi", "Mr Mahir"],
+    metin: ["\"Para mı?\" dedi Mahir Efendi, kahveni karıştırarak. \"Dünyada hep aynı miktar vardır. Sizde azsa, birinde duruyordur. Yakınınızda birinde, mesela.\"", "\"Money?\" said Mahir, stirring your coffee. \"There's always the same amount of it in the world. If you have little, somebody's holding it. Somebody close to you, for instance.\""],
+    sec: [
+      { id: "imza", geri: true, ad: ["İmzala", "Sign"], fx: { p: 18, h: 2, t: -5 }, imza: true, sonra: [[3, "mahir-para", "young"]], defter: ["Mahir'in parasını, nereden geldiğini duyarak aldın.", "You took Mahir's money after hearing where it came from."], son: ["Hesabına baktın. Rakam küsuratlıydı. Küsurat seni rahatsız etti, harcadın.", "You looked at your account. It was not a round figure. That bothered you. You spent it."] },
+      HAYIR(["\"Dürüstlük,\" dedi, \"en pahalı ürünümüz.\" Şapkasını düzeltti.", "\"Honesty,\" he said, straightening his hat. \"Our most expensive line.\""]),
+    ] },
+  { id: "teklif-ani", yer: "mahir", ad: ["Mahir Efendi", "Mr Mahir"],
+    metin: ["\"Korkuyu alabilirim,\" dedi. \"Bütün korkuyu. Karşılığında tek bir gün: en sevdiğiniz. Zaten bitmiş bir gün, ne işinize yarar?\"", "\"I can take away the fear,\" he said. \"All of it. In return for a single day: your favourite one. It's over anyway. What use is it to you?\""],
+    sec: [
+      { id: "imza", geri: true, ad: ["İmzala", "Sign"], fx: { h: 28, t: -5 }, imza: true, sonra: [[3, "mahir-ani", "kin"]], defter: ["En sevdiğin günü Mahir'e sattın.", "You sold Mahir your favourite day."], son: ["Omuzların indi. Bir şey eksildi, ne olduğunu düşündün, bulamadın. Zaten anlaşma buydu.", "Your shoulders came down. Something was missing. You wondered what, and could not tell. That was the deal."] },
+      HAYIR(["\"O günde ne vardı?\" diye sordu, ilk kez merakla. Anlattın. Dinledi, not almadı.", "\"What was in it?\" he asked, and for once he was curious. You told him. He listened and wrote nothing down."]),
+    ] },
+  { id: "teklif-baris", evre: [7, 16], sart: (s) => ["kin", "friend", "young"].some((k) => s.kisi[k].kus), yer: "mahir", ad: ["Mahir Efendi", "Mr Mahir"],
+    metin: ["\"Size küsmüşler,\" dedi üzülerek. \"Affettirebilirim. Uğraşmadan, özür dilemeden. İçten olmaz tabii; ama kim anlar?\"", "\"Somebody's not speaking to you,\" he said sadly. \"I can have you forgiven. No trouble, no apology. It won't be heartfelt, of course. But who can tell?\""],
+    sec: [
+      { id: "imza", geri: true, ad: ["İmzala", "Sign"], fx: { all: 14, h: 2, t: -6 }, imza: true, bayrak: "sahte-baris", defter: ["Affedilmeyi Mahir'den satın aldın.", "You bought forgiveness from Mahir."], son: ["Telefon çaldı, sonra bir daha, sonra bir daha. Üçü de aynı cümleyi kurdu, aynı tonda.", "The phone rang, and rang again, and again. All three said the same sentence in the same voice."] },
+      HAYIR(["\"Zor yol,\" dedi. \"Dizleriniz ağrıyacak.\" Haklıydı; kapı eşikleri sert.", "\"The hard way,\" he said. \"It'll be rough on your knees.\" He was right. Doorsteps are hard."]),
+    ] },
+  { id: "teklif-gece", yer: "mahir", ad: ["Mahir Efendi", "Mr Mahir"],
+    metin: ["\"Tek gece,\" dedi. \"Otuz yaşındaki bedeniniz. Yatağıyla, dizleriyle, iştahıyla. Sabah iade.\" Aynaya baktı: \"Fena da değilmişsiniz.\"", "\"One night,\" he said. \"Your body at thirty. The knees, the appetite, what it could do in bed. Return it in the morning.\" He glanced at the mirror: \"You weren't bad at all.\""],
+    sec: [
+      { id: "imza", geri: true, ad: ["İmzala", "Sign"], fx: { h: 18, b: -8, t: -5 }, imza: true, defter: ["Bir gecelik gençlik için imza attın.", "You signed for one night of being young."], son: ["Sokhane'de sabaha kadar dans ettin, adını sormadığın biriyle uyandın. Aynada yaşın yerine gelmişti, üstüne birkaç yıl faiz.", "You danced at Sokhane till dawn and woke beside somebody whose name you had not asked. In the mirror your age was back, plus a few years' interest."] },
+      HAYIR(["\"Otuzunda da hayır derdiniz,\" dedi. \"Dosyanızda var.\"", "\"You used to say no at thirty too,\" he said. \"It's in your file.\""]),
+    ] },
+  { id: "teklif-defter", evre: [9, 17], sart: (s) => s.defter.some((d) => d.y <= -4), yer: "mahir", ad: ["Mahir Efendi", "Mr Mahir"],
+    metin: ["\"Vakur'un defterinde bir satırınız var,\" dedi. \"Şu en ağırı. Mürekkebini çıkarırım. Defter temiz görünür; terazi bilmem.\"", "\"There's a line of yours in Vakur's book,\" he said. \"The heaviest one. I can lift the ink. The book will look clean. The scale, I can't answer for.\""],
+    sec: [
+      { id: "imza", geri: true, ad: ["İmzala", "Sign"], fx: { h: 12, t: -4 }, imza: true, bayrak: "silindi", defter: ["Defterden bir satır sildirdin. Şimdi burada bu yazıyor.", "You had a line removed from the book. This is what it says there now."], son: ["O satır silindi. Yerine bir satır yazıldı.", "The line was removed. A line was written in its place."] },
+      HAYIR(["\"O satır benim,\" dedin. Mahir ilk kez not aldı.", "\"That line is mine,\" you said. For the first time Mahir made a note."]),
+    ] },
+];

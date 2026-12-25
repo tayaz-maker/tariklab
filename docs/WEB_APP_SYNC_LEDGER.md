@@ -3365,3 +3365,13 @@ and saves are untouched. What was found and repaired:
 - **Tests:** no check was loosened. `scripts/wave2-depth.test.mjs` passes unchanged in its policy matrix (now 164482 against 169455); its reachability helper puts the first way among the answered requests for a request with `after`, and the test now also proves the other side: with the first way open or never seen, the second does not come.
 - **Proof:** `scripts/wave2-depth.test.mjs` 5/5, `scripts/ihtilal-archive.test.mjs` 3/3, the eleven Son Köy test files, pinned files renewed.
 - Native follow-up: no.
+
+## 2026-12-25 — Son 100 Gün comes back, rebuilt
+
+- **Why:** the owner found the archived game well written but without an aim: random play ended "unfinished" in 65 of 100 games, always pressing the first button in 93, and a turn on a phone was a form five screens long.
+- **What:** a new game on the old idea, in Turkish, English and Polish, 18+. Three things to finish out of eight, seen in the first minute and always in the bar; twenty weeks with one event and one day of one's own; three people with requests, moods and a memory; promises with a date that come back when broken; a book that weighs what was done, read by Vakur; Mahir's offers with a price that somebody else pays; nine endings in Heaven, Limbo and Hell. About 200 cards. Twenty-four scenes and nine portraits, moved by a light canvas layer; a calendar leaf between the weeks; colours that fade towards the end. Places of Daramcık from the other games.
+- **Saves:** the key is unchanged. Version 2 holds the whole state, so later changes of cards cannot spoil it. A running save of the first edition is replayed by the frozen old engine and goes on at the same day with the same people, money and body; its original stays inside. Finished ones show their own ending. Ten real old saves are in `scripts/fixtures/son-100-gun/`.
+- **Catalogue:** out of the list of closed games, back at `/oyna/son-100-gun`, the eleventh book of the home page (sixth on the lower shelf; the shelves are a little narrower on phones and spines stay wide enough for a finger), Sources, site map, shared picture.
+- **Measured:** `scripts/son100-policies.mjs`, eight kinds of player; the table is in `docs/son-100-gun/README.md`. Random play: no ending above 30 %. A turn on 390 x 632 is one screen, 1.14 at most.
+- **Proof:** `scripts/son100-oyun.test.mjs` (16 tests), `scripts/son100-browser.mjs` (whole lives at seven sizes and in three languages), the tests of catalogue, shelves, Sources and shared pictures counted anew for eleven games.
+- Native follow-up: no.

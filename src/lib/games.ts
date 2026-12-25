@@ -16,7 +16,7 @@ export const GAME_CATEGORIES: ReadonlyArray<{ id: GameCategory; slugs: readonly 
   // A throne, a gang, a dynasty, a neighbourhood, a village: you hold something together and answer for it.
   { id: "strategy", slugs: ["fetret", "cete-savaslari", "hanedanian", "racon", "son-kasaba"] },
   // One life among neighbours.
-  { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "addicted"] },
+  { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "addicted", "son-100-gun"] },
 ];
 
 export const HTML5_SLUGS = [
@@ -29,6 +29,7 @@ export const HTML5_SLUGS = [
   "ihtilal",
   "fetret",
   "addicted",
+  "son-100-gun",
 ] as const;
 
 export type Html5Slug = (typeof HTML5_SLUGS)[number];
@@ -101,6 +102,15 @@ export const GAMES: CatalogGame[] = [
     href: "/oyna/addicted",
     icon: "addicted",
     meta: { genre: "Hayat · RPG · 18+", pace: "30 gün · 1-2 saat", accent: "#c95a9a", badge: "Yeni" },
+  },
+  {
+    slug: "son-100-gun",
+    title: "Son 100 Gün",
+    subtitle: "18+ · Yüz günün, üç işin, dokuz sonun var. Kapıyı çalanlara, küsenlere ve deftere dikkat.",
+    status: "live",
+    href: "/oyna/son-100-gun",
+    icon: "son-100-gun",
+    meta: { genre: "Hayat · hikâye · 18+", pace: "20 hafta · 30-40 dakika", accent: "#b9742c", badge: "Yeni" },
   },
   {
     slug: "tc-sim",

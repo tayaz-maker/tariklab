@@ -552,6 +552,7 @@
     racon: { title: "Racon Manager", subtitle: "Men die. The name remains." },
     fetret: { title: "FETRET 1402-1413", subtitle: "After Ankara the throne stands empty. Four princes, eleven years; one remains." },
     addicted: { title: "ADDICTED", subtitle: "18+ · Thirty days, one addiction. Resist, or keep the mask on? Nobody will know, until they do. Game in Turkish." },
+    "son-100-gun": { title: "Son 100 Gün", subtitle: "18+ · A hundred days, three things to do, nine ends. Mind who knocks, who sulks, and what goes into the book." },
     "tc-sim": { title: "TC SIM", subtitle: "One life. Weekly choices, years of fallout." },
     "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Three cities, 31 real districts. Build a life hour by hour." },
     apartman: {
@@ -575,6 +576,7 @@
     racon: { title: "Racon Manager", subtitle: "Ludzie umierają. Imię zostaje." },
     fetret: { title: "FETRET 1402-1413", subtitle: "Po Ankarze tron stoi pusty. Czterech książąt, jedenaście lat; zostaje jeden." },
     addicted: { title: "ADDICTED", subtitle: "18+ · Trzydzieści dni, jedno uzależnienie. Opierać się czy nosić maskę? Nikt się nie dowie, dopóki się nie dowie. Gra po turecku." },
+    "son-100-gun": { title: "Son 100 Gün", subtitle: "18+ · Sto dni, trzy sprawy, dziewięć końców. Uważaj, kto puka, kto się obraża i co trafia do księgi." },
     "tc-sim": { title: "TC SIM", subtitle: "Jedno życie. Tygodniowe wybory, lata konsekwencji." },
     "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Trzy miasta, 31 prawdziwych dzielnic. Buduj życie godzina po godzinie." },
     apartman: { title: "Apartman", subtitle: "Szesnastu sąsiadów, jedna winda, zebranie co tydzień. Pukaj, obiecuj, zbieraj głosy." },
@@ -590,7 +592,7 @@
     sections: [
       {
         h: "Catalog",
-        lead: "TarikLab has 10 playable games in the live catalog.",
+        lead: "TarikLab has 11 playable games in the live catalog.",
         items: [
           '<a href="/oyna/social-engine">SOCIAL ENGINE</a> — Find work, get to know your neighbours and see how your choices change DARAMCIK. Game in Turkish.',
           '<a href="/cete-savaslari">Çete Savaşları</a> — Build a crew, run missions and hold turf under police and rival pressure. Map of İstanbul: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>; the map file simplified from that data is offered under ODbL 1.0 as well.',
@@ -598,6 +600,7 @@
           '<a href="/oyna/racon">Racon Manager</a> — Narrative management shaped by relationships, decisions and delayed consequences.',
           '<a href="/oyna/fetret">FETRET 1402-1413</a> — Turn-based strategy and court intrigue in the Ottoman Interregnum as one of four princes; historical and alternative modes, sourced event cards and a chronicle of your own game. In Turkish, English and Polish.',
           '<a href="/oyna/addicted">ADDICTED</a> — 18+. A thirty-day addiction RPG in pixel art: resist each night or keep a functional mask; eleven addictions, character skills, story chains, interiors. No dosing, use or supply information. Game in Turkish.',
+          '<a href="/oyna/son-100-gun">Son 100 Gün</a> — 18+. A story of the last hundred days in one life: three things to finish, three people with wishes and memories of their own, promises that come due, a book that weighs what you did, and nine endings in Heaven, Limbo or Hell. No suicide, no doses.',
           '<a href="/oyna/tc-sim">TC SIM</a> — Allocate seven weekly time-and-focus blocks across work, education, family, friends, relationships and recovery (eight without standing commitments, three during critical health). Some choices return as Long Shadows years later. From 1999 the wage scale follows the Ministry of Labour net minimum-wage schedule (2025 net TRY 22,104.67). Before 1999, annual CPI is World Bank FP.CPI.TOTL for Türkiye (2010=100). Other prices are a game budget. FX quarters are TCMB bulletins; gold is the World Bank monthly ounce series.',
           '<a href="/oyna/tc-sim-boardworld">TC SIM: Boardworld</a> — Manage time, travel, work, education, housing and relationships across 31 districts of Istanbul, Ankara and İzmir. Independent board RPG in Turkish, English and Polish; prices and people are fictional. City maps: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>; the map files simplified from that data are offered under ODbL 1.0 too.',
           '<a href="/oyna/apartman">Apartman</a> — Run a two, four or ten-block estate for a year: knock on doors, make promises, win the show of hands, walk the night round and read about yourself in the Sunday wall newspaper.',
@@ -609,7 +612,7 @@
         lead: "TarikLab is a collection of independent games that run directly in the browser. The portal and Çete Savaşları use React and TypeScript; the other games run as their own HTML, CSS and JavaScript applications.",
         items: [
           "Most long-running games use three local slots, kept separate on the same device. HANEDANIAN keeps an autosave, its previous version and a separate manual save, with file export/import. Original HANEDAN saves remain accessible through the legacy game.",
-          "Eight games can be played in Turkish and English, seven of them in Polish too; SOCIAL ENGINE and ADDICTED have Turkish game text. Switching the language never changes the state of a game or its luck.",
+          "Nine games can be played in Turkish and English, eight of them in Polish too; SOCIAL ENGINE and ADDICTED have Turkish game text. Switching the language never changes the state of a game or its luck.",
           "Polish covers the interface and, through a translation layer, game text (story, events, cards, help); anything without a Polish translation is shown in English. The Polish text has not yet been reviewed by a native speaker.",
           "Interfaces adapt to phone, tablet and desktop while preserving each game's own visual and interaction identity.",
         ],
@@ -626,8 +629,9 @@
           "No audio files are used. The home page and eight games ship font files, all under the SIL Open Font License 1.1: the home page (Marcellus, EB Garamond, Ysabeau), TC SIM (Archivo, Besley), TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; designed by Juan Pablo del Peral, Huerta Tipográfica), Racon Manager (League Gothic, Courier Prime), SON KÖY MANAGER (Overpass), Apartman (Bodoni Moda, Hanken Grotesk) and Çete Savaşları (Mona Sans, Kolker Brush).",
           "The icons of TC SIM are Phosphor Icons drawings (MIT). The game's rooms, people and pictures come out of TarikLab's own code.",
           "Three games use third-party map data: the city maps of TC SIM: Boardworld and the İstanbul map of Çete Savaşları (© OpenStreetMap contributors, ODbL 1.0) and the map of FETRET 1402-1413 (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; its attributions are in the game's map note).",
-          "The cabinet on the home page and the ten leather bindings come out of TarikLab's own code: they were built in scripts/kapak-studyo and photographed with Blender.",
-          "The ten engravings on the covers were drawn by artificial intelligence: from written descriptions, by the openly licensed model FLUX.2 klein 4B (Black Forest Labs, Apache 2.0). No outside picture was given to it. The corrections, the colour plates, the foil and the bindings are TarikLab's; every description is in gravur.json.",
+          "The cabinet on the home page and the eleven leather bindings come out of TarikLab's own code: they were built in scripts/kapak-studyo and photographed with Blender.",
+          "The same model drew the scenes and portraits of Son 100 Gün from written descriptions; the portraits show no real person. The descriptions are in scripts/son100-gravur.",
+          "The eleven engravings on the covers were drawn by artificial intelligence: from written descriptions, by the openly licensed model FLUX.2 klein 4B (Black Forest Labs, Apache 2.0). No outside picture was given to it. The corrections, the colour plates, the foil and the bindings are TarikLab's; every description is in gravur.json.",
           "Images redrawn from code: scripts/ip/render-original-art.mjs lays the share images out of the same cabinet and bindings; the older files whose creator was not recorded were removed.",
         ],
       },
@@ -643,26 +647,28 @@
   const CREDITS_PL = {
     h1: "Materiały źródłowe", kicker: "TarikLab · gry i struktura techniczna", back: "← Gry",
     sections: [
-      { h: "Katalog", lead: "TarikLab ma 10 dostępnych gier.", items: [
+      { h: "Katalog", lead: "TarikLab ma 11 dostępnych gier.", items: [
         '<a href="/oyna/social-engine">SOCIAL ENGINE</a> — Znajdź pracę, poznaj sąsiadów i zobacz, jak twoje decyzje zmieniają dzielnicę DARAMCIK. Gra po turecku.',
         '<a href="/cete-savaslari">Çete Savaşları</a> — Zbuduj ekipę, prowadź zadania i utrzymuj dzielnicę pod presją policji oraz rywali. Mapa Stambułu: © <a href="https://www.openstreetmap.org/copyright">współtwórcy OpenStreetMap</a>; plik mapy uproszczony z tych danych również udostępniamy na licencji ODbL 1.0.',
         '<a href="/oyna/hanedanian">HANEDANIAN</a> — Sto lat w czterdziestu dwóch prowincjach: wychowuj dzieci, wydawaj je za mąż i żeń, wysyłaj na wyprawy i zdobądź większość na kurułtaju.',
         '<a href="/oyna/racon">Racon Manager</a> — Narracyjna gra menedżerska o relacjach, decyzjach i opóźnionych konsekwencjach.',
         '<a href="/oyna/fetret">FETRET 1402-1413</a> — Turowa strategia i dworskie intrygi w osmańskim bezkrólewiu jako jeden z czterech książąt; tryb historyczny i alternatywny, karty wydarzeń ze źródłami i kronika twojej gry. Po turecku, angielsku i polsku.',
         '<a href="/oyna/addicted">ADDICTED</a> — 18+. Trzydziestodniowe RPG o uzależnieniu w pixel arcie: opieraj się co noc albo noś maskę; jedenaście uzależnień, umiejętności, wątki fabularne, wnętrza. Bez informacji o dawkach, użyciu czy zdobywaniu. Gra po turecku.',
+        '<a href="/oyna/son-100-gun">Son 100 Gün</a> — 18+. Opowieść o ostatnich stu dniach jednego życia: trzy sprawy do dokończenia, troje bliskich z własnymi prośbami i pamięcią, obietnice z terminem, księga, która waży czyny, i dziewięć zakończeń w Niebie, Czyśćcu albo Piekle. Bez samobójstwa i bez dawek.',
         '<a href="/oyna/tc-sim">TC SIM</a> — Co tydzień 7 decyzji (8 bez stałej pracy, szkoły i opieki; 3 przy złym zdrowiu). Część skutków wraca po latach. Od 1999 skala płacy to net minimalny według ministerstwa pracy; wcześniej roczny CPI (Bank Światowy). Reszta to budżet gry.',
         '<a href="/oyna/tc-sim-boardworld">TC SIM: Boardworld</a> — Zarządzaj czasem, podróżami, pracą, nauką, mieszkaniem i relacjami w 31 dzielnicach Stambułu, Ankary i Izmiru. Niezależne planszowe RPG po turecku, angielsku i polsku; ceny i postacie są fikcyjne. Mapy miast: © <a href="https://www.openstreetmap.org/copyright">współtwórcy OpenStreetMap</a>; pliki map uproszczone z tych danych również udostępniamy na licencji ODbL 1.0.',
         '<a href="/oyna/apartman">Apartman</a> — Rok zarządzania osiedlem z dwoma, czterema lub dziesięcioma blokami: pukaj do drzwi, obiecuj, wygrywaj głosowania, chodź na nocny obchód i czytaj o sobie w niedzielnej gazetce.',
         '<a href="/oyna/son-koy-manager">SON KÖY MANAGER</a> — Przez 24 miesiące rozdzielaj zdolność działania między wodę, energię, migrację i zaufanie.',
       ]},
-      { h: "Jak to działa", lead: "TarikLab to zbiór niezależnych gier działających bezpośrednio w przeglądarce.", items: ["Portal i Çete Savaşları używają Reacta i TypeScriptu; pozostałe gry są osobnymi aplikacjami HTML, CSS i JavaScript.", "Osiem gier działa po turecku i angielsku, siedem z nich także po polsku; tekst gier SOCIAL ENGINE i ADDICTED jest po turecku. Zmiana języka nie zmienia stanu gry ani losowości. Polski obejmuje interfejs oraz — w części gier przez warstwę tłumaczeń — tekst gier (fabuła, wydarzenia, karty, pomoc); tekst bez polskiego tłumaczenia pokazuje się po angielsku. Polskie teksty nie zostały jeszcze sprawdzone przez rodzimego użytkownika języka.", "Interfejsy dostosowują się do telefonu, tabletu i komputera." ]},
+      { h: "Jak to działa", lead: "TarikLab to zbiór niezależnych gier działających bezpośrednio w przeglądarce.", items: ["Portal i Çete Savaşları używają Reacta i TypeScriptu; pozostałe gry są osobnymi aplikacjami HTML, CSS i JavaScript.", "Dziewięć gier działa po turecku i angielsku, osiem z nich także po polsku; tekst gier SOCIAL ENGINE i ADDICTED jest po turecku. Zmiana języka nie zmienia stanu gry ani losowości. Polski obejmuje interfejs oraz — w części gier przez warstwę tłumaczeń — tekst gier (fabuła, wydarzenia, karty, pomoc); tekst bez polskiego tłumaczenia pokazuje się po angielsku. Polskie teksty nie zostały jeszcze sprawdzone przez rodzimego użytkownika języka.", "Interfejsy dostosowują się do telefonu, tabletu i komputera." ]},
       { h: "Autorstwo", note: "Tarık jest synem swojej matki." },
       { h: "Grafiki i łańcuch praw", lead: "Jako licencje pokazujemy tylko prawa z potwierdzonym zapisem.", items: [
         "Grafiki rysowane kodem (emblematy gier, monogram T, ikony, mapy generowane z ziarna): TarikLab, wszelkie prawa zastrzeżone.",
         "Nie używamy plików dźwiękowych. Pliki czcionek są na stronie głównej i w ośmiu grach, wszystkie na licencji SIL Open Font License 1.1: strona główna (Marcellus, EB Garamond, Ysabeau), TC SIM (Archivo, Besley), TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; projekt Juan Pablo del Peral, Huerta Tipográfica), Racon Manager (League Gothic, Courier Prime), SON KÖY MANAGER (Overpass), Apartman (Bodoni Moda, Hanken Grotesk) i Çete Savaşları (Mona Sans, Kolker Brush).", "Ikony w TC SIM to rysunki Phosphor Icons (MIT). Pokoje, postacie i obrazy tej gry powstają z własnego kodu TarikLab.",
         "Zewnętrzne dane map mają trzy gry: mapy miast w TC SIM: Boardworld i mapa Stambułu w Çete Savaşları (© współtwórcy OpenStreetMap, ODbL 1.0) oraz mapa FETRET 1402-1413 (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; oznaczenia źródeł są w nocie mapy w grze).",
-        "Szafa na stronie głównej i dziesięć skórzanych opraw powstają z własnego kodu TarikLab: zbudowano je w scripts/kapak-studyo i sfotografowano w Blenderze.",
-        "Dziesięć rycin na okładkach narysowała sztuczna inteligencja: według pisemnych opisów, model FLUX.2 klein 4B na otwartej licencji (Black Forest Labs, Apache 2.0). Nie dostał żadnego cudzego obrazu. Poprawki, rozbarwienia, złocenie i oprawy są dziełem TarikLab; wszystkie opisy są w pliku gravur.json.",
+        "Szafa na stronie głównej i jedenaście skórzanych opraw powstają z własnego kodu TarikLab: zbudowano je w scripts/kapak-studyo i sfotografowano w Blenderze.",
+        "Ten sam model narysował sceny i portrety gry Son 100 Gün według pisemnych opisów; portrety nie przedstawiają prawdziwych osób. Opisy są w scripts/son100-gravur.",
+        "Jedenaście rycin na okładkach narysowała sztuczna inteligencja: według pisemnych opisów, model FLUX.2 klein 4B na otwartej licencji (Black Forest Labs, Apache 2.0). Nie dostał żadnego cudzego obrazu. Poprawki, rozbarwienia, złocenie i oprawy są dziełem TarikLab; wszystkie opisy są w pliku gravur.json.",
         "Obrazy narysowane na nowo kodem: scripts/ip/render-original-art.mjs układa grafiki udostępniania z tej samej szafy i opraw; starsze pliki bez zapisanego autora zostały usunięte.",
       ]},
       { h: "Komponenty zewnętrzne", lead: "Główne komponenty zewnętrzne portalu i Çete Savaşları: React, TanStack Router, Zustand, Radix UI, Lucide i Zod. Prawa do nich należą do ich właścicieli. Infrastruktura renderowania mapy: PixiJS (MIT, wersja 8.21.0) służy do rysowania prostej mapy Racon Manager; przeglądarka bez WebGL wraca do własnej mapy 2D tej gry, żaden gracz nie jest wykluczony. Infrastruktura renderowania 3D: three.js (MIT, wersja 0.187.0) rysuje trójwymiarową mapę osiedla w grze Apartman, żywą dzielnicę w Racon Manager, dom w TC SIM i trójwymiarowy stół miasta w TC SIM: Boardworld; bez WebGL gry wracają do własnego planu 2D lub nieruchomego obrazu, żaden gracz nie jest wykluczony. Ruch: anime.js (MIT, wersja 5.1.0) odtwarza przejścia i sceny Racon Manager. 56 pakietów wysyłanych do przeglądarki ma potwierdzone licencje: 53 MIT, 1 Apache-2.0, 1 ISC, 1 0BSD." },
