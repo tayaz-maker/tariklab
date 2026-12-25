@@ -7,7 +7,8 @@ import type { Action, Group, View } from "./finance.ts";
 import { bump, unwind } from "./stats.ts";
 import { venueAt } from "../world/map.ts";
 import { capacity, drop, hasPerk, loadText, payRate, room, train, weightOf } from "./rpg.ts";
-import { STUFF, armed, bodyLine, bustRoll, buyStuff, consume, CURE, cure, has, hold, withdrawal } from "./vice.ts";
+import { DRUGS, STUFF, armed, bodyLine, bustRoll, buyStuff, consume, CURE, cure, has, hold } from "./vice.ts";
+import { barred, habitLines } from "./habit.ts";
 import { strayed } from "./life.ts";
 import { RACE_TIMES, ROULETTE, betHorse, blackjack, cardName, cardsText, handName, poker, racesOf, roulette } from "./gamble.ts";
 import { allHere } from "../core/late.ts";
@@ -26,6 +27,13 @@ export const backDoorOpen = (m: number): boolean => between(m, hm(21), hm(4));
 /** The man with the bag is not there every night. */
 export const dealerIn = (m: number): boolean => backDoorOpen(m) && hash(dayOf(m - hm(12)), 77, 5) < 0.8;
 
+/** What he has with him tonight: never all of it. */
+export function onOffer(m: number): string[] {
+  const d = dayOf(m - hm(12)),
+    always = ["esrar", "amfetamin", "kokain", "eroin"],
+    rest = DRUGS.filter((k) => !always.includes(k)).sort((a, b) => hash(d, DRUGS.indexOf(a), 6) - hash(d, DRUGS.indexOf(b), 6)).slice(0, 3);
+  return DRUGS.filter((k, i) => (always.includes(k) ? hash(d, i, 6) < 0.85 : rest.includes(k)));
+}
 /** A night bought elsewhere. Price follows the place: a back room, a flat, a hotel suite. */
 export const NIGHTS: Record<string, { label: string; text: string; price: number; moral: number; rob: number; raid: number; ill: number }> = {
   pavyon: { label: "Pavyon arkası", text: "Loş bir koridor, ince duvarlar. Ucuzdur, tekin değildir.", price: 150, moral: 8, rob: 0.12, raid: 0.06, ill: 0.09 },
@@ -126,13 +134,15 @@ export function nightAct(w: World, svc: string, id: string, amount: number): str
     if (!shopOpen(m)) return "Dükkân kapalı.";
     return id === "ruhsat" ? licence(w) : buyStuff(w, "ruhsatli", "av");
   }
+  // whoever has had their own name put on the list is not served
+  if ((svc === "ganyan" || svc === "kumar") && barred(w)) return LISTED;
   if (svc === "ganyan") {
     if (!toteOpen(m)) return "Bayi kapalı; 11:00–18:00 arası açık.";
     const [, race, horse] = id.split(":");
     return betHorse(w, Number(race), Number(horse), amount);
   }
   if (!backDoorOpen(m)) return "Kapı kapalı. Gece dokuzdan sonra gel.";
-  if (svc === "torbaci") return dealerIn(m) ? buyStuff(w, id.slice(4), "torbaci") : "Bu gece ortada yok.";
+  if (svc === "torbaci") return !dealerIn(m) ? "Bu gece ortada yok." : onOffer(m).includes(id.slice(4)) ? buyStuff(w, id.slice(4), "torbaci") : "Bu gece onda yok.";
   if (svc === "silah") return buyStuff(w, id.slice(4), "silah");
   if (svc === "gece") return night(w, id.slice(5));
   if (svc === "kumar") {
@@ -203,6 +213,7 @@ function sahaf(w: World, id: string): string {
 const buyRow = (id: string): Action => ({ id: `buy:${id}`, label: `${STUFF[id].label} · ${tl(STUFF[id].price)}` });
 const pocket = (w: World): [string, string][] => [["Cebindeki", tl(w.player.money)]];
 
+const LISTED = "Adın listede. Listeyi sen yazdırmıştın; adam da seni tanıyor, listeyi de";
 /** What a thing in the bag is called. */
 const name = (k: string): string => STUFF[k]?.label.split(" (")[0] ?? ({ kondom: "Prezervatif", erzak: "Erzak", kitap: "Roman", yuzuk: "Tektaş yüzük" } as Record<string, string>)[k] ?? k;
 
@@ -219,13 +230,13 @@ export function nightView(w: World, svc: string): View {
     };
   if (svc === "canta") {
     const lines: [string, string][] = Object.keys(p.inv).map((k) => [k === "erzak" ? "Erzak · evde ocakta pişer" : name(k), `${p.inv[k]} ${k === "erzak" ? "öğünlük" : STUFF[k]?.verb && !STUFF[k].illegal ? "kullanımlık" : "adet"}`]);
-    const habits = Object.keys(p.body.dep).filter((k) => p.body.dep[k] >= 5).map((k): [string, string] => [`Alışkanlık · ${{ alkol: "içki", sigara: "sigara", esrar: "esrar", amfetamin: "hap", kokain: "kokain", eroin: "eroin", kumar: "kumar" }[k] ?? k}`, `${Math.round(p.body.dep[k])}/100${withdrawal(p, k, m) ? " · kriz" : ""}`]);
+    const habits = habitLines(w);
     const items = Object.keys(p.inv);
     return {
       title: "Üstündekiler", sub: bodyLine(p, m).replace(/^./, (c) => c.toLocaleUpperCase("tr")) || "Ayıksın, aklın başında.",
       lines: [["Yük", `${loadText(p)}${p.rpg.canta ? " · sırt çantası" : ""}${hasPerk(p, "hamal") ? " · hamal sırtı" : ""}`], ...(lines.length ? lines : [["Cebinde", "bir şey yok"] as [string, string]])],
       groups: [
-        ...(habits.length ? [{ title: "Beden", note: "Alışkanlık kullandıkça artar, uzak durdukça yavaş yavaş azalır. Kriz moralini, gücünü, ağır olanlarda sağlığını yer.", lines: habits, actions: [] }] : []),
+        ...(habits.length ? [{ title: "Beden", note: "Alışkanlık kullandıkça artar, uzak durdukça yavaş yavaş azalır. Kriz moralini, gücünü, ağır olanlarda sağlığını yer.", lines: habits, actions: [{ id: "go:huy", label: "Alışkanlıkların" }] }] : []),
         { title: items.some((k) => STUFF[k]?.verb) || has(p, "kitap") ? "Kullan" : "", actions: [...items.filter((k) => STUFF[k]?.verb).map((k) => ({ id: `use:${k}`, label: `${STUFF[k].label.split(" (")[0]}: ${STUFF[k].verb!.toLocaleLowerCase("tr")}` })), ...(has(p, "kitap") ? [{ id: "oku", label: "Kitap oku", off: p.rpg.readDay === dayOf(m) ? "bugün okudun" : undefined }] : [])] },
         ...(items.length ? [{ title: "Bırak", note: `Çantan Beden'e göre taşır; şu an ${loadText(p)}. Bıraktığın şey geri gelmez. Üstünde kaçak bir şey yoksa aramada da bir şey çıkmaz.`, actions: items.map((k) => ({ id: `at:${k}`, label: `${name(k)} · ${(Math.round(weightOf(k) * p.inv[k] * 10) / 10).toLocaleString("tr-TR")} kg` })) }] : []),
       ],
@@ -265,8 +276,8 @@ export function nightView(w: World, svc: string): View {
     const tickets: [string, string][] = p.bets.filter((b) => b.day === dayOf(m)).map((b) => [`${b.race + 1}. koşu · ${card[b.race].horses[b.horse].name}`, tl(b.stake)]);
     return {
       title: "Ganyan Bayii", sub: `Sahaf Pasajı, zemin kat. Günde ${RACE_TIMES.length} koşu; gişe koşu saatinde kapanır. Oynanan her liranın 28 kuruşu kesilir.`,
-      lines: [...pocket(w), ...tickets], closed: toteOpen(m) ? (next.length ? undefined : "Bugünün koşuları bitti") : "Kapalı",
-      groups: toteOpen(m) ? groups : [],
+      lines: [...pocket(w), ...tickets], closed: barred(w) ? LISTED : toteOpen(m) ? (next.length ? undefined : "Bugünün koşuları bitti") : "Kapalı",
+      groups: toteOpen(m) && !barred(w) ? groups : [],
     };
   }
   if (svc === "pasaj")
@@ -293,7 +304,7 @@ export function nightView(w: World, svc: string): View {
   if (svc === "torbaci")
     return {
       title: "Torbacı", sub: "Gözü hep sokağın başında. Bekçi yakındaysa iş tehlikeli.", lines: pocket(w), closed: dealerIn(m) ? undefined : "Bu gece ortada yok",
-      groups: dealerIn(m) ? [{ title: "Mal", note: "Yakalanırsan üstündekine el konur. İlk seferde nezaret ve bir yıl denetimli serbestlik, tekrarında içerisi.", actions: ["esrar", "amfetamin", "kokain", "eroin"].map(buyRow) }] : [],
+      groups: dealerIn(m) ? [{ title: "Mal", note: "Yakalanırsan üstündekine el konur. İlk seferde nezaret ve bir yıl denetimli serbestlik, tekrarında içerisi.", actions: onOffer(m).map(buyRow) }] : [],
     };
   if (svc === "silah")
     return {
@@ -306,6 +317,7 @@ export function nightView(w: World, svc: string): View {
       groups: shut ? [] : Object.keys(NIGHTS).map((k) => ({ title: `${NIGHTS[k].label} · ${tl(NIGHTS[k].price)}`, note: NIGHTS[k].text, actions: [{ id: `gece:${k}`, label: k === "daire" ? "Amhane'ye git" : "Git" }] })),
     };
   // the back room
+  if (barred(w)) return { title: "Arka oda", sub: "Duman, yeşil çuha, kısık sesler.", lines: pocket(w), closed: LISTED, groups: [] };
   const g = p.bj,
     k = p.poker;
   return {

@@ -49,12 +49,11 @@ export async function taniChecks(browser, base, out) {
         p.money = Math.max(p.money, 9000);
         p.career.at = null;
         Object.assign(p.rent, { owed: 0, due: 1e12 });
-        p.phone.plan = p.career.next = p.family.next = 1e12;
-        if (p.care) p.care.next = 1e12; // at seven in the evening a body may have something of its own to say
+        window.__sus();
         if (p.omur) Object.assign(p.omur, { acik: [], f: { ...p.omur.f, koru: 1e9 } });
       }, [m, at]);
-      const had = await se(() => window.__se.minute());
-      await page.waitForFunction((m) => window.__se.minute() > m, had, { timeout: 20000 });
+      // the minute that was set, not one more than whatever is read after it: something may come up in it and hold the clock
+      await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 20000 });
     },
     counter = async (svc) => {
       await se((s) => window.__se.open(`svc:${s}`), svc);

@@ -343,6 +343,16 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
     `player.zula` (tezgâhı `zula`), eşyalar `celik` ve `yardim`. Dosyası olan eski bir hayatın tarzı dosyasından çıkarılır (`dosyadan`).
   - *Resimler:* `ui/nizam.ts` (merdiven sahanlığı, arka oda, sandalye halkası).
   - *Kanıt:* `nizam.test.ts` (13), `ad.test.ts` (10), `scripts/social-engine/nizam.mjs`, `watcher.ts` → "adli".
+- **D8a bitti: bağımlılık (25 Aralık 2026).** *Durum:* `player.huy` (types.ts'te `Habit`): `k` (alışkanlık başına kaç akşam, en derin yer, son geceler, bıraktığı an, son kayma), `istek` 0–100, `kim` (konuşan), `cevap`, `rozet`, `iz`, `suphe`, `bilen`, `yalan`,
+    `borc`, `tedavi`, `komsu`, `f`. Hiçbir şeyi olmayan bir hayatta oluşmaz (ilk teklife ya da bağımlılık 5'i geçene kadar) ve **şans çekmez**: tekliflerin günü ve cinsi `hash` ile tohumdan gelir.
+  - *Veri:* `world/habits.ts` (on üç alışkanlık, karışım, basamak, ilk teklif, iz), `world/voice.ts` (on üç bahane ve cevapları, oyalanmalar, sınav geceleri), `world/mend.ts` (şüphe, soran, borç, poliklinik, yatış, perşembe, sabah, komşular, tahlil).
+  - *Kurallar:* `sim/habit.ts`; maddelerin kendisi `sim/vice.ts` (`YOKS`: saat saat yoksunluk, `without()`; `mixed()`; aşırı doz). An `career.at.k === "huy"`, `id` = `tür:kim`; `score: 1` "bunu yalnız oyuncu cevaplar" demektir. Sıra: 07:30–10:00 ertesi sabah, 09:40
+    poliklinik ve tahlil, 19:00–23:30 akşam. `habitMinute` `nizamMinute`'tan sonra çağrılır; `sim/pass.ts` durakları "hal", kapatılan durak "saglik".
+  - *Öbür ucu:* `sim/sabah.ts` (niyet, eğri, neden, satış, nöbet, koruma), sözleri `world/sabah.ts`; `h.niyet`, `h.neden`, `h.nobet`, `h.bu.e`. Yüzleşme `sim/yuzles.ts` (saf kural) ve `ui/yuzles.ts` (çizim, parmak, tuş); sonuç `h.f.duel`'e yazılır, `yol:d` onu bir kez okur. Kanıt: `sabah.test.ts` (10).
+  - *Resimler:* `ui/habit.ts` (gece mutfağı ve karşısında kendi gölgesi, acilin koridoru, boş ev, sabah, soran, koridor, koğuş, bahçe, arka sokağın lambası). Yüzdeki iz `ui/work.ts` portresine sınıf olarak girer (`ic`).
+  - *Yazarken uyulan sınır:* metinlerde doz, miktar, yöntem ve satılan yer yok; `habit.test.ts` bütün metinleri bunun için tarar. Yardım satırları (112, 115, 191) sayfanın altında, yardım sayfasında ve bu yüzden biten hayatın sonundadır.
+  - *Kanıt:* `habit.test.ts` (22), `scripts/social-engine/habit.mjs`, `watcher.ts` → "bagimli", `lives.ts` → "bagimli" ve "birakan".
+  - *D8a'da bulunan, E1'den beri canlıda duran hata:* `sim/fate.ts` "tutulmayan söz"ü `(f.soz ?? 0) > day - 60` ile soruyordu; hiç yazılmamış bir gün sıfır sayılınca **ilk iki ay herkes sözünden dönmüş** görünüyordu (200 hayatın 117'sinde boş yere tehdit). Artık gün yalnız söz gerçekten bozulunca yazılır (`sim/nizam.ts: broken`), yazılmamışsa sorulmaz; `fate.test.ts` 120 hayatla korur. Ders: bir günü `?? 0` ile karşılaştırma.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

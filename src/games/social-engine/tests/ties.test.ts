@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { Npc, World } from "../core/types.ts";
-import { DAY, TPM, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, TPM, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { crimeMinute, record, verdict } from "../sim/crime.ts";
@@ -26,7 +26,11 @@ import { errandThere, newCare } from "../sim/clinic.ts";
 import { olc, saatAct, saatOf, takili } from "../sim/saat.ts";
 import { kap } from "../sim/bulas.ts";
 import { agenda } from "../sim/agenda.ts";
-import { momentAct, momentView } from "../sim/career.ts";
+import { hire, momentAct, momentView } from "../sim/career.ts";
+import { habitMinute, huyOf } from "../sim/habit.ts";
+import { niyetAct, niyetler } from "../sim/sabah.ts";
+import { postOf } from "../world/jobs.ts";
+import { SUPHE } from "../world/mend.ts";
 
 const by = (w: World, id: string): Npc => w.npcs.find((n) => n.id === id)!;
 const purse = (w: World): number => w.player.money + w.player.fin.bank;
@@ -586,4 +590,88 @@ test("at least twelve scenes were added to the stories, and every one of them is
     assert.ok(ends > 0 && Object.keys(MORE_ENDINGS[who]).length >= 2, `${who} can end in more than one way`);
   }
   assert.equal(seen.size, MORE_SCENES.length, `nobody can reach ${MORE_SCENES.filter((s) => !seen.has(s.id)).map((s) => s.id).join()}`);
+});
+
+test("what has a hold on one is not a page of its own: the house, the desk, the purse, the body, the street and the law all answer to it", () => {
+  const life = (): World => {
+    const w = createWorld(7, "Ada", undefined, true, {}),
+      p = w.player;
+    run(w, 5);
+    Object.assign(p, { money: 3000, held: null, sleepUntil: 0 });
+    p.fin.bank = 0;
+    hire(w, postOf("lokanta"), 0, false);
+    Object.assign(p.love, { who: "songul", stage: 4, huzur: 80 });
+    p.body.dep.alkol = 62;
+    p.body.last.alkol = minuteOf(w) - 900;
+    huyOf(w).k.alkol = { n: 90, since: 0, top: 62, days: [], birak: 0, slip: -99 };
+    p.huy!.kim = "alkol";
+    return w;
+  };
+  const all = (w: World): Record<string, number> => {
+    const p = w.player;
+    return { para: purse(w), moral: p.stats.moral, saglik: p.stats.saglik, vicdan: p.stats.maneviyat, huzur: p.love.huzur, is: p.career.job?.note ?? -1, aranma: p.law.heat, komsu: w.npcs.reduce((v, n) => v + (n.rel.player ?? 0), 0), guc: p.stats.guc };
+  };
+  const answered = (id: string, what: string, way: string, before?: (w: World) => void): string[] => {
+    const w = life();
+    before?.(w);
+    const was = all(w);
+    w.player.career.at = { k: "huy", id, m: minuteOf(w), what, step: 0 };
+    assert.ok(momentAct(w, way).length > 5, id);
+    const now = all(w);
+    return Object.keys(was).filter((k) => Math.abs(was[k] - now[k]) > 0.001);
+  };
+  // the evening goes on: money, and what a glass does
+  const more = answered("aksam:alkol", "alkol", "v");
+  assert.ok(more.includes("para") && more.length >= 2, `going on moves ${more.join()}`);
+  // the kitchen door is shut: harmony at home, and more than that
+  const wife = answered("suphe:es", "es1", "2");
+  assert.ok(wife.includes("huzur") && wife.length >= 2, `a wife moves ${wife.join()}`);
+  // the boss asks him in
+  const boss = SUPHE.patron[0].ways.map((_, i) => answered("suphe:patron", SUPHE.patron[0].id, String(i))).flat();
+  assert.ok(boss.includes("is"), `a boss moves ${boss.join()}`);
+  // the back door asks for its money, or for something else
+  const debt = answered("borc:", "borc", "0", (w) => (huyOf(w).borc = { sum: 400, since: 0, asked: 1 }));
+  assert.ok(debt.includes("para") || debt.length >= 2, `a debt moves ${debt.join()}`);
+  // something of one's own goes out of the door: the house is emptier, the pocket fuller, and the one at home looks for it
+  const sold = life(),
+    q = sold.player;
+  Object.assign(q, { money: 0 });
+  q.fin.bank = 0;
+  q.house.items = [{ id: 1, k: "tv", x: 1, y: 1 }, { id: 2, k: "hali", x: 2, y: 1 }] as typeof q.house.items;
+  q.career.at = { k: "huy", id: "aksam:alkol", m: minuteOf(sold), what: "alkol", step: 0 };
+  assert.ok(momentAct(sold, "m").length > 5);
+  assert.ok(q.house.items.length === 1 && q.huy!.suphe.es > 0, "a thing less at home, and it is noticed");
+  // a morning that means something moves the plate, the purse, the legs or a neighbour, and the evening after it
+  for (const [id, moved] of [["kahvalti", "para"], ["yuru", "moral"], ["nefes", "moral"]] as const) {
+    const w = life(),
+      p = w.player;
+    w.tick += ((hm(9) - (minuteOf(w) % DAY) + DAY) % DAY) * TPM;
+    p.huy!.kim = "alkol";
+    p.huy!.istek = 60;
+    p.energy = 80;
+    for (w.seed = 1; !niyetler(w).includes(id); w.seed++);
+    const was = all(w);
+    assert.ok(niyetAct(w, id).length > 5, id);
+    assert.ok(Math.abs(all(w)[moved] - was[moved]) > 0.001 && p.huy!.istek < 60, id);
+  }
+  // somebody else's night: hours of one's own, a neighbour who does not forget it, and the voice
+  const seen = answered("nobet:kaan", "sabah", "0", (w) => (huyOf(w).nobet = { kim: "kaan", step: 4 }));
+  assert.ok(seen.includes("komsu") && seen.includes("moral"), `a chair in a corridor moves ${seen.join()}`);
+  // whoever asks for help first: a line less in the file, and a day at the clinic
+  const file = life();
+  file.player.law.charges = [{ k: "madde", m: 0, proof: 0.9 }];
+  file.player.career.at = { k: "huy", id: "dip:", m: minuteOf(file), what: "dip", step: 0 };
+  momentAct(file, "1");
+  assert.ok(!file.player.law.charges.length && file.player.huy!.tedavi?.k === "randevu");
+  // and a season of it in a body
+  const w = life(),
+    top = w.player.stats.saglik;
+  for (let d = 0; d < 40; d++) {
+    w.player.huy!.k.alkol.days.push(Math.floor((minuteOf(w) - 300) / DAY));
+    w.player.huy!.k.alkol.n += 3;
+    w.tick += DAY * TPM;
+    habitMinute(w, dayOf(minuteOf(w)) * DAY + hm(5, 10));
+  }
+  assert.ok(Object.keys(w.player.huy!.iz).length >= 1, "a mark is left");
+  assert.ok(w.player.stats.moral < 55 || w.player.stats.saglik < top, "and it is felt");
 });

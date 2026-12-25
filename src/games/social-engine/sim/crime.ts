@@ -10,7 +10,7 @@ import { accusative, genitive } from "../core/suffix.ts";
 import { changed, described } from "./wear.ts";
 import { rint, rnd, rnd2 } from "../core/rng.ts";
 import { bump } from "./stats.ts";
-import { STUFF, armed, has, hold } from "./vice.ts";
+import { DRUGS, STUFF, armed, has, hold } from "./vice.ts";
 import { say, visible } from "./npc.ts";
 import { VENUES, isOpenAt, venueAt, isHome, homeOfTier, isShopRoom } from "../world/map.ts";
 import type { View } from "./finance.ts";
@@ -130,7 +130,8 @@ function shutShop(w: World): string | null {
   return null;
 }
 const SHOP_NAME: Record<string, string> = { bakkal: "Çarşı Bakkalı", lokanta: "Rıhtım Lokantası", cay: "Karabatak Çay Ocağı" };
-const DRUGS = ["esrar", "amfetamin", "kokain", "eroin"];
+/** What there are buyers for in these streets. */
+const SOLD = ["esrar", "amfetamin", "kokain", "eroin"];
 /** How long a shop that has been broken into keeps its new lock and its empty till, in days. */
 export const WARY = 45;
 /** How long a buyer lasts on one purchase, in days. */
@@ -269,7 +270,7 @@ export function crimeAct(w: World, svc: string, id: string): string {
   }
   if (id.startsWith("sat:")) {
     const k = id.slice(4);
-    if (!DRUGS.includes(k) || has(p, k) < 1) return "Üstünde satacak mal yok.";
+    if (!SOLD.includes(k) || has(p, k) < 1) return "Üstünde satacak mal yok.";
     if (!n) return "Yakınında kimse yok.";
     if (shopkeeper(n)) return `${n.title} iş başında; şimdi olmaz.`;
     if (!buys(n)) {
@@ -338,7 +339,9 @@ export function arrest(w: World, how: string): string {
     l = p.law,
     m = minuteOf(w);
   if (has(p, "tabanca")) l.charges.push({ k: "silah", m, proof: 0.97 });
-  if (DRUGS.some((k) => has(p, k) > 0)) l.charges.push({ k: DRUGS.reduce((s, k) => s + has(p, k), 0) >= 5 ? "ticaret" : "madde", m, proof: 0.97 });
+  // whoever is under a doctor's care for it is not charged with having needed it; whoever sells is
+  const much = DRUGS.reduce((s, k) => s + has(p, k), 0);
+  if (much >= 5 || (much > 0 && !p.huy?.tedavi)) l.charges.push({ k: much >= 5 ? "ticaret" : "madde", m, proof: 0.97 });
   for (const k in p.inv) if (STUFF[k]?.illegal || k === "levye") delete p.inv[k];
   l.heat = 0;
   l.arrests++;
@@ -552,7 +555,7 @@ export function crimeView(w: World, svc: string): View {
     seen = witnesses(w, n?.id ?? null),
     park = wheelsNear(w),
     other = park?.how === "other" ? park : null,
-    carried = DRUGS.filter((k) => has(p, k) > 0);
+    carried = SOLD.filter((k) => has(p, k) > 0);
   return {
     title: "Karanlık işler", sub: "Kimse bakmıyorken yapılanlar. Her biri iz bırakır: tanık, söylenti, dosya.",
     lines: [["Yakınındaki", n ? n.title : "kimse yok"], ["Gören göz", seen ? `${seen} kişi` : "yok"], ["Durum", `${heatWord(l.heat)} ${heatStars(l.heat)}`.trim()], ["Racon", `${Math.round(l.racon)}/100`], ["Sabıka", String(l.sabika)], ["Duruşma", l.trial ? `${dateText(l.trial)} · 10:00` : "yok"], ...file],

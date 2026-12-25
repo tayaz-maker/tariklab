@@ -21,6 +21,7 @@ import { chaseChecks } from "./chase.mjs";
 import { caperChecks } from "./caper.mjs";
 import { wardChecks } from "./ward.mjs";
 import { nizamChecks } from "./nizam.mjs";
+import { habitChecks } from "./habit.mjs";
 import { fateChecks } from "./fate.mjs";
 import { taniChecks } from "./tani.mjs";
 import { heirChecks } from "./heir.mjs";
@@ -761,6 +762,8 @@ try {
   report.checks.tani = await taniChecks(browser, base, out);
   // a name and what comes with it: whoever knocks, four chairs, a table, and somebody who comes along (nizam.mjs)
   report.checks.nizam = await nizamChecks(browser, base, out);
+  // what has a hold on one: thirteen evenings, a voice, a desk, a ward, a ring of chairs (habit.mjs)
+  report.checks.habit = await habitChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over
@@ -907,6 +910,8 @@ try {
 } catch (err) {
   report.ok = false;
   report.failure = String(err.stack || err).slice(0, 1500);
+  // whose lives were open when it happened: SE_SEED=<one of them> lives it again
+  report.seeds = (await Promise.all(browser.contexts().flatMap((c) => c.pages()).map((q) => q.evaluate(() => window.__se?.world?.()?.seed ?? null).catch(() => null)))).filter(Boolean);
 } finally {
   await browser.close();
   writeFileSync(join(out, "results.json"), JSON.stringify(report, null, 2));

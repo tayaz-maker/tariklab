@@ -64,16 +64,15 @@ export async function dayChecks(browser, base, out) {
         w.weather = { kind: "clear", from: 0, to: 0 };
         Object.assign(p, { held: null, sleepUntil: 0, hunger: 10, energy: 90, money: 900 });
         Object.assign(p.rent, { owed: 0, due: m + 90000 });
-        p.phone.plan = 1e12;
+        window.__sus();
         p.career.next = 0;
-        p.family.next = 1e12;
         p.service.st = "yapti";
         p.bio.born = m - 31 * 525600 - 90 * 1440;
         w.folk = { y: 3000, plan: [], pairs: {}, log: [] };
         Object.assign(p, more);
       }, [m, more]);
-      const had = await se(() => window.__se.minute());
-      await page.waitForFunction((m) => window.__se.minute() > m, had, { timeout: 20000 });
+      // the minute that was set, not one more than whatever is read after it: something may come up in it and hold the clock
+      await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 20000 });
     };
 
   // ---- the square ----
@@ -86,7 +85,8 @@ export async function dayChecks(browser, base, out) {
       w.player.cal = { y: 0, oruc: 0, ate: 0, tuttu: 0, seker: 0, bilet: 0, f: Object.fromEntries(ask.map((q) => [q, 1e9])) };
       window.__se.speed(16);
     });
-    await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 30000 });
+    await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 60000 }).catch(() => undefined);
+    assert.ok((await se(() => window.__se.minute())) >= m, `${name}: the street stood still ${await se(() => JSON.stringify([window.__se.minute() % 1440, window.__se.world().player.career.at, window.__se.world().player.held, window.__se.world().over]))}`);
     await se(() => window.__se.speed(1));
     await page.waitForTimeout(350);
     await page.screenshot({ path: join(out, `days-${name}.png`) });

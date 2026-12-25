@@ -54,6 +54,7 @@ import { witnessMinute } from "./witness.ts";
 import { jailMinute } from "./jail.ts";
 import { shadeMinute } from "./shade.ts";
 import { besideTick, nizamMinute } from "./nizam.ts";
+import { habitMinute } from "./habit.ts";
 import { adMinute } from "./ad.ts";
 import { fateMinute } from "./fate.ts";
 import { saatMinute, saatPaper } from "./saat.ts";
@@ -155,6 +156,7 @@ function minute(w: World): void {
   shadeMinute(w, m);
   nizamMinute(w, m);
   adMinute(w, m);
+  habitMinute(w, m);
   witnessMinute(w, m);
   taniMinute(w, m);
   gorusMinute(w, m);
@@ -208,6 +210,7 @@ export function paperMinute(w: World, m: number): void {
   shadeMinute(w, m);
   nizamMinute(w, m);
   adMinute(w, m);
+  habitMinute(w, m);
   witnessMinute(w, m);
   taniMinute(w, m);
   gorusMinute(w, m);

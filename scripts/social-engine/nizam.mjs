@@ -58,16 +58,15 @@ export async function nizamChecks(browser, base, out) {
         w.weather = { kind: "clear", from: 0, to: 0 };
         Object.assign(p, { held: null, sleepUntil: 0, seat: null, on: null, hunger: 10, energy: 90, money: 4000, x: at[0], y: at[1] });
         Object.assign(p.rent, { owed: 0, due: m + 90000 });
-        p.phone.plan = p.career.next = p.family.next = 1e12;
-        if (p.care) p.care.next = 1e12; // at seven in the evening a body may have something of its own to say
+        window.__sus();
         p.service.st = "yapti";
         // nobody of theirs is after one unless the scene is about that: on a slow machine there is time for a patrol to come round
         w.chase = null;
         Object.assign(p.law, { racon: 40, heat: 0 });
         Object.assign(p, more);
       }, [m, at, more]);
-      const had = await se(() => window.__se.minute());
-      await page.waitForFunction((m) => window.__se.minute() > m, had, { timeout: 20000 });
+      // the minute that was set, not one more than whatever is read after it: something may come up in it and hold the clock
+      await page.waitForFunction((m) => window.__se.minute() >= m, m, { timeout: 20000 });
     },
     /** Whether what is waited for is what the button offers; if it does not come, what was there instead. */
     offered = async (id) => {

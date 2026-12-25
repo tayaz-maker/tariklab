@@ -13,6 +13,7 @@ import { chanceOf, checkLabel, type Check } from "./story.ts";
 import { say } from "./npc.ts";
 import { heart, remember } from "./memory.ts";
 import { rumour } from "./gossip.ts";
+import { busyWithIt } from "./habit.ts";
 
 type Way = "para" | "laf" | "cesaret";
 type Def = {
@@ -231,7 +232,7 @@ export function aimsMinute(w: World, m: number): void {
   for (const n of w.npcs) {
     const a = n.aim,
       d = defOf(n);
-    if (!a || !d) continue;
+    if (!a || !d || busyWithIt(w, n.id)) continue; // whoever has something bigger on their hands lets the rest wait
     if (a.st !== "yolda") {
       // after a month or so, something else
       if (m - a.since > 34 * DAY && rnd2(w) < 0.05) n.aim = { k: `+${rint2(w, 0, NEXT.length - 1)}`, p: rint2(w, 0, 20), st: "yolda", since: m, told: 0, given: 0, spoke: 0 };

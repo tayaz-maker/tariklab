@@ -20,6 +20,7 @@ import { paperMinute } from "./engine.ts";
 import { callOff } from "./agenda.ts";
 import { ATTRS, learnt, quick, train } from "./rpg.ts";
 import { topHealth } from "./age.ts";
+import { habitYear } from "./habit.ts";
 import { bump } from "./stats.ts";
 
 /** So many days are told, after the month that is lived. */
@@ -61,6 +62,8 @@ export function yearWhy(w: World): string {
   if (p.nizam?.temiz) return "Perşembelerin bitmedi. O sekiz hafta tek tek yaşanır.";
   if (p.nizam?.cuma) return "Cuma çıkışı avluda bekleneceksin; bir yıl sonra o avluda kimse kalmaz.";
   if (p.nizam?.husum.length || p.nizam?.masa) return p.nizam.masa ? "Bir masada yerin ayrıldı; önce o akşam." : "Ortada bir husumet var; önce o kapansın.";
+  const huy = habitYear(w);
+  if (huy) return huy;
   if (p.fin.icra) return "Kapıda icra var; önce onu çöz.";
   if (p.golge?.sabri) return "Faizciye borcun var; Sabri bir ay bile beklemez.";
   if (p.golge?.rehin.length) return "Münir'de emanetin duruyor; bir ay bekler, bir yıl beklemez.";

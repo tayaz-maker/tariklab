@@ -15,7 +15,7 @@ import { PH as H, PW as W, keep, stamp } from "./scene.ts";
 
 const FRAMES = 4;
 type Paint = (g: Pix, c: CanvasRenderingContext2D, i: number, hop: (j: number) => number, put: () => void) => void;
-const film = (key: string, draw: Paint): string => keep(key, () => {
+export const film = (key: string, draw: Paint): string => keep(key, () => {
   const cv = document.createElement("canvas");
   cv.width = W * FRAMES;
   cv.height = H;
@@ -34,11 +34,14 @@ const film = (key: string, draw: Paint): string => keep(key, () => {
 });
 const passer = (w: World, k: number): Look => {
   const h = (j: number, n: number): number => Math.floor(hash(w.seed, k, j) * n);
-  return { skin: h(1, 4), hair: h(2, 7), style: h(3, 6), top: h(4, 10), bottom: h(5, 4), build: h(6, 3), extra: 0 };
+  // nobody's twin
+  const mine = w.player.look,
+    hair = h(2, 7);
+  return { skin: h(1, 4), hair: hair === mine.hair ? (hair + 3) % 7 : hair, style: h(3, 6), top: h(4, 10), bottom: h(5, 4), build: h(6, 3), extra: 0 };
 };
 
 /** The landing: a lamp that goes out by itself, eleven bells of which half ring, a mat, and the door open. */
-function landing(w: World, who: Look, name: string, others: Look[], night: boolean): string {
+export function landing(w: World, who: Look, name: string, others: Look[], night: boolean): string {
   const p = w.player;
   return film(`kapi|${name}|${others.length}|${night}|${p.name}|${Object.values(p.look).join()}`, (g, c, i, hop, put) => {
     g.r(0, 0, W, H, hex("#d8cdb8")).r(0, 34, W, 20, hex("#8fae9c")).r(0, 33, W, 1, hex("#6f8e7c")).r(0, 54, W, H - 54, hex("#a89c90"));
@@ -99,7 +102,7 @@ function backRoom(w: World, face: Look, name: string, own: boolean): string {
   });
 }
 /** Thursday, seven: seven chairs, six of them taken; the seventh is one's own, and one leg of it is short. */
-function ring(w: World, n: number): string {
+export function ring(w: World, n: number): string {
   const p = w.player,
     hasan = w.npcs.find((q) => q.id === "hasan");
   return film(`halka|${n}|${p.name}|${Object.values(p.look).join()}`, (g, c, i, hop, put) => {

@@ -52,6 +52,7 @@ import { GRUDGE, begin, lookAround, lookNow, readyNow } from "./caper.ts";
 import { KASA } from "../world/capers.ts";
 import { copOptions, copTalk, witnessOptions, witnessTalk } from "./witness.ts";
 import { besideOptions, besideTalk, sitDown, tableNow } from "./nizam.ts";
+import { habitOption, habitTell } from "./habit.ts";
 import { adSelam, araOptions, araTalk, cumaDur, cumaNow, ilkBakis, yelekLaf } from "./ad.ts";
 import { gorusNow, haneNear } from "./gorus.ts";
 import { gate } from "./jail.ts";
@@ -756,7 +757,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
     ...gossipOptions(w, n),
     ...ask("about", "Biraz kendinden bahsetsene."),
     ...crewOptions(w, n),
-    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n)] : []),
+    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n)] : []),
     ...numberOption(w, n),
   ];
   const p = w.player;
@@ -1032,6 +1033,12 @@ function choose(w: World, optId: string): boolean {
     c.text = said;
     c.turns++;
     c.opts = options(w, o, false);
+    return true;
+  }
+  if (optId === "huy:soyle") {
+    c.text = habitTell(w, w.npcs.find((x) => x.id === c.npc)!);
+    c.turns++;
+    c.opts = [{ id: "bye", label: "Sağ ol." }];
     return true;
   }
   if (optId === "ara:gir") {

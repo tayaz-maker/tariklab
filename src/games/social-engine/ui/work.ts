@@ -13,16 +13,18 @@ import { feastPic } from "./scene.ts";
 import { kidPic } from "./kids.ts";
 import { caperPic, wardPic } from "./caper.ts";
 import { nizamPic } from "./nizam.ts";
+import { habitPic } from "./habit.ts";
 
 /** A portrait of somebody who may never be seen in the street. */
 const faces = new Map<string, string>();
 const faceOf = (who: { name: string; look: Parameters<typeof faceLook>[1] }): string => {
-  let u = faces.get(who.name);
-  if (!u) faces.set(who.name, (u = portrait(faceLook(who.name, who.look)).canvas().toDataURL()));
-  return `<img class="face" alt="" src="${u}" />`;
+  const key = `${who.name}|${Object.values(who.look).join()}`; // whoever has been to the barber has another picture
+  let u = faces.get(key);
+  if (!u) faces.set(key, (u = portrait(faceLook(who.name, who.look)).canvas().toDataURL()));
+  return `<img class="face${who.name === "İçinden biri" ? " ic" : ""}" alt="" src="${u}" />`;
 };
 /** The odds of a roll, the way a conversation shows them. */
-export const oddsOf = (o: WayOut): string => (o.sans !== undefined ? `  · yaşama %${Math.round(o.sans * 100)}` : o.check ? `  🎲 ${ATTR_LABELS[o.check[0]][0]} ${o.check[1]} · %${Math.round(o.chance! * 100)}` : "");
+export const oddsOf = (o: WayOut): string => o.oyun ? ` · ${o.oyun}` : (o.sans !== undefined ? `  · yaşama %${Math.round(o.sans * 100)}` : o.check ? `  🎲 ${ATTR_LABELS[o.check[0]][0]} ${o.check[1]} · %${Math.round(o.chance! * 100)}` : "");
 
 /** What was answered last and what came of it, and the page it belongs to. */
 export const desk = { said: "", over: false, title: "", /** The picture that goes with it, for the evenings that have one. */ pic: "" };
@@ -31,7 +33,7 @@ export function workPage(w: World, line: (label: string) => string, rich: (t: st
   const v = momentView(w),
     at = w.player.career.at,
     pic = (): string => (desk.pic ? `<div class="an-sahne" aria-hidden="true" style="--kare:url(${desk.pic})"><i></i><i></i><i></i><i></i></div>` : "");
-  if (v && !desk.over) desk.pic = at?.k === "aile" && at.id === "dugun" ? feastPic(w, at.what!) : at?.k === "isbasi" ? caperPic(w) : at?.k === "icerde" ? wardPic(w) : at?.k === "nizam" ? nizamPic(w) : "";
+  if (v && !desk.over) desk.pic = at?.k === "aile" && at.id === "dugun" ? feastPic(w, at.what!) : at?.k === "isbasi" ? caperPic(w) : at?.k === "icerde" ? wardPic(w) : at?.k === "nizam" ? nizamPic(w) : at?.k === "huy" ? habitPic(w) : "";
   if (!v || desk.over) return `<div class="sheet card an"><p class="eyebrow">${esc(desk.title)}</p>${pic()}<p class="an-son" role="status">${rich(desk.said)}</p><div class="menu"><button class="primary" data-w="kapat">Devam</button></div></div>`;
   desk.title = v.title;
   const bars = v.bars ? `<div class="an-cubuk">${v.bars.map(([name, part, tone]) => `<span class="${tone ?? ""}"><b>${esc(name)}</b><i class="gauge"><u style="transform:scaleX(${Math.max(0.02, part).toFixed(2)})"></u></i></span>`).join("")}</div>` : "";

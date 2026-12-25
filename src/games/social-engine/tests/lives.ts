@@ -32,16 +32,17 @@ import { postOf } from "../world/jobs.ts";
 import { FIX } from "../world/shops.ts";
 import { schoolOf } from "../world/schools.ts";
 import { cannot, enrol as enrolAt } from "../sim/school.ts";
-import { apply, bestWay, entryRung, lacks, momentAct, nextCall, vacancies, vacant, workDo, workStop } from "../sim/career.ts";
+import { apply, bestWay, entryRung, lacks, momentAct, momentView, nextCall, vacancies, vacant, workDo, workStop } from "../sim/career.ts";
 import { handWash } from "../sim/wear.ts";
 import { ITEMS, ORIGINS } from "../world/people.ts";
 import { learnPerk, perkBlock } from "../sim/rpg.ts";
 import { beginPass, passMinute, passTo, resumePass } from "../sim/pass.ts";
 
-export type Path = "durust" | "ticaret" | "suc" | "kumar" | "karisik" | "duzen" | "kariyer" | "diploma" | "esnaf";
+export type Path = "durust" | "ticaret" | "suc" | "kumar" | "karisik" | "duzen" | "kariyer" | "diploma" | "esnaf" | "bagimli" | "birakan";
 export const PATHS: Path[] = ["durust", "ticaret", "suc", "kumar", "karisik"];
-/** Beside the five that are balanced against each other: a life in which nothing is done but to let time go by. */
-export const EXTRA: Path[] = ["duzen", "kariyer", "diploma", "esnaf"];
+/** Beside the five that are balanced against each other: a life in which nothing is done but to let time go by, three with a post, a school or a
+ *  shop, and two with a post by day and a bottle in the evening: one goes on with it, one puts it down after two months. */
+export const EXTRA: Path[] = ["duzen", "kariyer", "diploma", "esnaf", "bagimli", "birakan"];
 
 export type Result = {
   path: Path;
@@ -84,6 +85,8 @@ const TRAITS: Record<Path, [string[], Record<string, number>]> = {
   kariyer: [["sabirli", "tutumlu"], { karizma: 1, zihin: 2 }],
   diploma: [["sabirli", "tutumlu"], { karizma: 1, zihin: 2 }],
   esnaf: [["dilbaz", "tutumlu"], { karizma: 2, zihin: 1 }],
+  bagimli: [["sabirli", "tutumlu"], { karizma: 1, zihin: 2 }],
+  birakan: [["sabirli", "tutumlu"], { karizma: 1, zihin: 2 }],
 };
 /** Which steps of the skill tree each path takes first. */
 const WANTS: Record<Path, string[]> = {
@@ -94,6 +97,8 @@ const WANTS: Record<Path, string[]> = {
   karisik: ["nefes", "pokeryuzu", "kulak", "hesap", "inkar", "akil"],
   kariyer: ["akil", "nefes", "pazarlik", "tatlidil", "hesap", "inat"],
   diploma: ["akil", "nefes", "pazarlik", "tatlidil", "hesap", "inat"],
+  bagimli: ["akil", "nefes", "pazarlik", "tatlidil", "hesap", "inat"],
+  birakan: ["akil", "nefes", "pazarlik", "tatlidil", "hesap", "inat"],
   esnaf: ["nefes", "hesap", "pazarlik", "akil", "tatlidil", "inat"],
   duzen: ["nefes", "hesap", "pazarlik", "akil", "tatlidil", "inat"],
 };
@@ -1014,6 +1019,44 @@ export class Clerk extends Life {
     if (!cannot(w, schoolOf("muhasebe")) && p.money + p.fin.bank > 1700) this.book("okul", () => enrolAt(w, "muhasebe"));
   }
 }
+/** The clerk's life with a bottle waiting at home. "bagimli" goes on with it; "birakan" says after two months that it is over, and takes the hand
+ *  that is held out: the doctor's, the ring of chairs on a Thursday, the voice at the other end of the line. */
+export class Hooked extends Clerk {
+  get over(): boolean {
+    return this.path === "birakan" && this.m - this.start >= 60 * DAY;
+  }
+  override answer(): boolean {
+    const { w, p } = this,
+      at = p.career.at;
+    if (at?.k !== "huy") return super.answer();
+    const kind = at.id.split(":")[0],
+      v = momentView(w)!,
+      way = kind === "aksam" ? (this.over ? "b" : v.ways[0].id) : kind === "ses" ? (this.over ? bestWay(w) : "v") : kind === "karar" ? "doktor" : kind === "poli" ? "0" : kind === "halka" ? "1" : bestWay(w);
+    this.book("alışkanlık", () => momentAct(w, v.ways.some((q) => q.id === way) ? way : bestWay(w)));
+    this.tick();
+    return true;
+  }
+  /** Down to the arcade for a bottle, and three glasses of it at home; once the evening asks by itself, it is left to the evening. */
+  drink(): boolean {
+    const { w, p } = this;
+    if (this.over) {
+      if (p.huy?.k.alkol && !p.huy.k.alkol.birak && !p.career.at) serviceAct(w, "huy", "birak:alkol", 0);
+      return false;
+    }
+    if (p.done.icDay === dayOf(this.m) || (p.body.dep.alkol ?? 0) >= 25 || this.tod < hm(18, 30) || this.tod >= hm(22, 20) || p.held) return false;
+    if (!p.inv.raki) {
+      const hall = SERVICES.find((q) => q.id === "pasaj")!;
+      if (p.money < 70 || this.tod >= hm(21, 20) || !this.travel(hall.x, hall.y, 70)) return false;
+      this.getOff();
+      if (this.goTo(hall.x, hall.y, 15)) this.book("alışkanlık", () => serviceAct(w, "tekel", "buy:raki", 0));
+      if (!p.inv.raki) p.done.icDay = dayOf(this.m);
+      return true;
+    }
+    p.done.icDay = dayOf(this.m);
+    for (let i = 0; i < 3 && p.inv.raki && !p.held; i++) serviceAct(w, "canta", "use:raki", 0);
+    return true;
+  }
+}
 export function kariyer(l: Clerk): void {
   while (!l.done) {
     const j = l.p.career.job,
@@ -1023,7 +1066,7 @@ export function kariyer(l: Clerk): void {
     if (l.answer() || (l.soon(60) && l.p.energy >= 14 && !l.p.sleepUntil && !l.w.fight && !l.w.convo && l.report()) || l.needs()) continue;
     if (l.path === "diploma") l.learn();
     l.seek();
-    if (l.report() || l.draw() || l.wash()) continue;
+    if (l.report() || l.draw() || l.wash() || (l instanceof Hooked && l.drink())) continue;
     // nothing is begun that may not be over when the bell goes
     if (l.soon(170)) l.tick();
     else if (!l.wheels("scooter", 2600)) l.honestHour();
@@ -1105,13 +1148,13 @@ export function duzen(l: Life): void {
 }
 
 export function live(path: Path, seed: number, days: number): { l: Life; res: Result } {
-  const l = path === "ticaret" ? new Dealer(path, seed, days) : path === "suc" || path === "karisik" ? new Shady(path, seed, days) : path === "kumar" ? new Gambler(path, seed, days) : path === "esnaf" ? new Keeper(path, seed, days) : path === "kariyer" || path === "diploma" ? new Clerk(path, seed, days) : new Life(path, seed, days);
+  const l = path === "ticaret" ? new Dealer(path, seed, days) : path === "suc" || path === "karisik" ? new Shady(path, seed, days) : path === "kumar" ? new Gambler(path, seed, days) : path === "esnaf" ? new Keeper(path, seed, days) : path === "bagimli" || path === "birakan" ? new Hooked(path, seed, days) : path === "kariyer" || path === "diploma" ? new Clerk(path, seed, days) : new Life(path, seed, days);
   if (path === "durust") durust(l);
   else if (path === "ticaret") ticaret(l as Dealer);
   else if (path === "suc") suc(l as Shady);
   else if (path === "kumar") kumar(l as Gambler);
   else if (path === "duzen") duzen(l);
-  else if (path === "kariyer" || path === "diploma") kariyer(l as Clerk);
+  else if (path === "kariyer" || path === "diploma" || path === "bagimli" || path === "birakan") kariyer(l as Clerk);
   else if (path === "esnaf") esnaf(l as Keeper);
   else karisik(l as Shady);
   return { l, res: l.finish() };

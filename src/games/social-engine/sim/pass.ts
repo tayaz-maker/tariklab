@@ -127,6 +127,8 @@ export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.kind === "masa" || q.from === "keten" || q.from === "bulut") return s("baskin", `${from}: “${short(q.text)}”`);
   if (q.kind === "faizci" || q.from === "sabri" || q.from === "munir") return s("borc", `${from}: “${short(q.text)}”`);
   if (q.kind === "vergi") return s("dukkan", `${from}: “${short(q.text)}”`);
+  if (q.from === "not") return quiet.includes("mesaj") ? null : s("mesaj", `Kendine not: “${short(q.text)}”`);
+  if (q.from === "saglik") return s("hal", `${from}: “${short(q.text)}”`);
   if (q.from === "garaj" || q.from === "usta") return s("mesaj", `${from}: “${short(q.text)}”`, { app: "arac" });
   if (q.from === "isyeri") return quiet.includes("is") ? null : s("is", `İş yerinden: “${short(q.text)}”`, { app: "is" });
   if (q.kind === "siparis") return s("is", `${from} iş soruyor: “${short(q.text)}”`, { app: "is" });
@@ -209,7 +211,10 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
     } else if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
       if (!quiet.includes("is")) out.push({ k: "mulk", m, text: v.text, ask: true });
     } else if (p.career.at.k === "can") out.push({ k: "can", m, text: `${v.title}. ${v.text}`, ask: true }); // whatever has been left to the character, never this
-    else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "icerde" ? "polis" : p.career.at.k === "nizam" ? "baskin" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
+    else if (p.career.at.k === "huy") {
+      // an evening somebody inside speaks up in: for whoever would rather not hear of the ordinary ones
+      if (!quiet.includes("saglik") || ownToAnswer(p.career.at)) out.push({ k: "hal", m, text: `${v.title}. ${v.text}`, ask: true });
+    } else if (p.career.at.k !== "an" && p.career.at.k !== "dukkan") out.push({ k: p.career.at.k === "asker" ? "asker" : p.career.at.k === "icerde" ? "polis" : p.career.at.k === "nizam" ? "baskin" : p.career.at.k === "sinav" ? "okul" : "is", m, text: `${v.title}. ${v.text}`, ask: true });
     else if (!quiet.includes("is")) out.push({ k: "is", m, text: v.text, ask: true });
   }
   if (!quiet.includes("saglik")) {

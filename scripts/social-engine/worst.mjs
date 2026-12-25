@@ -11,7 +11,7 @@ import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
-export const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil zula".split(" ");
+export const COUNTERS = "canta huy hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil zula".split(" ");
 export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk"];
 export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
 
@@ -94,6 +94,16 @@ export const LIVES = {
       unvan: 4, since: 0, rol: { sag: "baris", katip: "mahmut", sofor: "ferhat", gozcu: "erkan" }, lakap: { baris: "Kargo", mahmut: "Temiz İş", ferhat: "Baş Masa", kamil: "Üç Aşağı", erkan: "Hakem" }, rica: { next: 1e12, had: [] }, adam: { next: 1e12, had: {} }, son: [],
       husum: ["muzeyyen", "nurettin", "gulsum"].map((who, i) => ({ who, yon: i ? "aile" : "sen", next: 1e12, n: 1, hot: i === 2 })), masa: { by: "keten", m: m + 1200 }, soz: { keten: { k: "ittifak", until: m + 90000, yok: 1 }, bulut: { k: "sinir", until: m + 99000 } }, kirik: { keten: 1 },
       orgut: { by: "bulut", rung: 2, m: 0, guven: 100, n: 40, next: 1e12, had: [] }, temiz: { m0: 0, n: 7, next: 1e12, by: "", ch: 0 }, yan: null, f: {},
+    };
+    // all thirteen at once, everything they do to a body, everybody knows, and a sum at the back door that nobody could pay
+    const them = ["alkol", "sigara", "esrar", "bonzai", "amfetamin", "buz", "kokain", "ekstazi", "ketamin", "eroin", "sakin", "kapsul", "kumar"],
+      seven = Array.from({ length: 28 }, (_, i) => Math.floor(m / 1440) - i).reverse();
+    for (const k of them) Object.assign(p.body.dep, { [k]: 99 });
+    for (const k of them) Object.assign(p.body.last, { [k]: m - 2.5 * 1440 });
+    p.huy = {
+      k: Object.fromEntries(them.map((k, i) => [k, { n: 4321, since: 0, top: 99, days: i % 2 ? seven : [], birak: i % 4 === 0 ? m - 1234 * 1440 : 0, slip: -99 }])), istek: 99, kim: "eroin", next: 0, son: 1e9, had: {}, cevap: ["sadece", "hakettin", "berbat", "kontrol", "anlamaz", "cuma", "para", "batti", "uyku", "davet", "kimse", "hedef", "hissetme"], gece: 1234, en: 1234, rozet: [1, 7, 30, 90, 180],
+      iz: Object.fromEntries(["karaciger", "kalp", "akciger", "bobrek", "dis", "kilo", "uyku", "mesane", "hafiza", "cokuntu"].map((k) => [k, { st: 1, known: true, since: 0 }])), suphe: {}, bilen: { es: 1, anne: 1, patron: 1, doktor: 1, muzeyyen: 1, nurettin: 1, gulsum: 1, okan: 1 }, yalan: {}, borc: { sum: 1234567.89, since: 0, asked: m }, tedavi: { k: "ilac", m, until: m + 90000, n: 3, miss: 1 },
+      bu: { gun: -1, is: 0, adim: 0, yer: {} }, komsu: {}, f: { ilk: 1e12, kontrol: m + 9000 },
     };
     p.licence = { st: 3, at: 0 };
     p.house.box = ["tv", "kanepe", "akvaryum", "hali", "pikap", "bitki", "lamba"];
@@ -188,6 +198,8 @@ export const LIVES = {
     delete p.isler;
     delete p.golge;
     delete p.nizam;
+    delete p.huy;
+    p.body.dep = {};
     delete p.kogus;
     delete p.law.hat;
     p.inv = {};
@@ -238,6 +250,8 @@ export const LIVES = {
     Object.assign(p.service, { st: "sevk", due: m + 61, put: 1 });
     p.school.docs = ["lise"];
     p.school.at = { id: "aof", term: 0, since: m - 1440, steps: 1, exam: m + 1440, again: 0, paid: 1e9, frozen: 0, day: 0, read: -1, marks: [1], burs: true, pals: ["nuri"] };
+    p.body.dep = { sigara: 5 };
+    p.huy = { k: { sigara: { n: 1, since: m, top: 5, days: [Math.floor(m / 1440)], birak: m - 1440, slip: -99 } }, istek: 1, kim: "", next: 0, son: 1e9, had: {}, cevap: ["para"], gece: 1, en: 1, rozet: [1], iz: { uyku: { st: 0.1, known: true, since: m } }, suphe: {}, bilen: { nuri: m }, yalan: {}, borc: { sum: 1, since: m, asked: 0 }, tedavi: { k: "randevu", m, until: m + 61, n: 0, miss: 0 }, bu: { gun: -1, is: 0, adim: 0, yer: {} }, komsu: {}, f: { ilk: 1e12 } };
     p.fish = 1;
     p.coal = 1;
     p.care = { ills: [{ k: "diz", st: 0.1, known: true, pill: true, since: 0, seen: m }], teeth: 60, talk: null, floor: 1, check: 0, next: 1e9, f: {} };

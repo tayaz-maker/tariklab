@@ -102,8 +102,8 @@ export function olc(w: World): Olcum {
     asleep = p.sleepUntil > 0 && !p.held,
     nefes = s.nefes > m,
     flu = (b.flu ?? 0) > m ? (b.fluMed ? 0.8 : 1.9) : 0,
-    ates = 36.5 + flu + (b.ill ? 0.7 : 0) + (on("zaturre") ? 2.3 : 0) + (on("apandisit") ? 1.1 : 0) + (on("sicak") ? 1.4 : 0) + ((b.high.kokain ?? 0) > 0 || (b.high.amfetamin ?? 0) > 0 ? 0.5 : 0) - (asleep ? 0.3 : 0) + s.efor * 0.006,
-    yok = Math.max(0, ...["eroin", "alkol", "kokain", "amfetamin", "sakin", "sigara"].map((k) => withdrawal(p, k, m))),
+    ates = 36.5 + flu + (b.ill ? 0.7 : 0) + (on("zaturre") ? 2.3 : 0) + (on("apandisit") ? 1.1 : 0) + (on("sicak") ? 1.4 : 0) + ((b.high.ekstazi ?? 0) > 0 || (b.high.buz ?? 0) > 0 ? 1.1 : (b.high.kokain ?? 0) > 0 || (b.high.amfetamin ?? 0) > 0 ? 0.5 : 0) - (asleep ? 0.3 : 0) + s.efor * 0.006,
+    yok = Math.max(0, ...["eroin", "alkol", "kokain", "amfetamin", "buz", "sakin", "sigara"].map((k) => withdrawal(p, k, m))),
     dert = (p.fin.icra ? 10 : 0) + (p.golge?.sabri ? 9 : 0) + (p.rent.owed ? 7 : 0) + Math.min(14, p.law.heat * 0.18),
     korku = (w.chase ? 38 : 0) + (w.fight ? 30 : 0) + (gorulmek(w) ? 12 : 0) + (p.career.at?.k === "can" ? 34 : p.career.at?.k === "isbasi" ? 26 : 0),
     stres = clamp(Math.round((100 - p.stats.moral) * 0.42 + dert + korku * 0.9 + yok * 0.22 + a.y * 14 + (p.hunger > 70 ? 6 : 0) - (nefes ? 14 : 0) - (asleep ? 22 : 0) - 8)),
@@ -119,8 +119,8 @@ export function olc(w: World): Olcum {
     ham = pay.reduce((v, [, q]) => v + q, dinlenik),
     // a heart beats a little differently from one moment to the next, and it can be seen that it does
     nabiz = Math.round(clamp((asleep ? dinlenik * 0.86 + kanda * 0.6 + b.alkol * 0.12 + Math.max(0, ates - 37) * 7 : ham) + Math.sin(w.tick / 31) * 1.4, 38, tavan)),
-    ritim = acik.some((q) => OPEN.has(q.k)) || ill("kalp") >= 2 || ((b.high.kokain ?? 0) > 0 && a.u > 0.4) ? "düzensiz" : "düzenli",
-    oksijen = Math.round(clamp(98.4 - a.s * 2.2 - ill("nefes") * 1.6 - (on("zaturre") ? 6 : 0) - ((b.high.eroin ?? 0) > 0 ? 5 : 0) - (acik.some((q) => q.k === "soba" && todOf(m) < hm(12)) ? 4 : 0) - Math.max(0, age - 70) * 0.07 - (asleep ? 1 : 0), 74, 100)),
+    ritim = acik.some((q) => OPEN.has(q.k)) || ill("kalp") >= 2 || (((b.high.kokain ?? 0) > 0 || (b.high.buz ?? 0) > 0) && a.u > 0.4) ? "düzensiz" : "düzenli",
+    oksijen = Math.round(clamp(98.4 - a.s * 2.2 - ill("nefes") * 1.6 - (on("zaturre") ? 6 : 0) - ((b.high.eroin ?? 0) > 0 ? 5 : (b.high.sakin ?? 0) > 0 || (b.high.kapsul ?? 0) > 0 ? 2.4 : 0) - (acik.some((q) => q.k === "soba" && todOf(m) < hm(12)) ? 4 : 0) - Math.max(0, age - 70) * 0.07 - (asleep ? 1 : 0), 74, 100)),
     son = s.uyku.at(-1) ?? 0;
   return {
     nabiz, dinlenik, enYuksek: Math.max(s.hi, nabiz), ritim, stres, uyku: son, ortalama: s.uyku.length ? Math.round(s.uyku.reduce((v, q) => v + q, 0) / s.uyku.length) : 0, adim: Math.round(s.adim), kalori: Math.round(s.kal + 1.05 * todOf(m)), oksijen,

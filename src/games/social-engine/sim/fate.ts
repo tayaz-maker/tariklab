@@ -26,6 +26,7 @@ import { topHealth, topStrength } from "./age.ts";
 import { visible } from "./npc.ts";
 import { swim } from "./sea.ts";
 import { arar, kayitBakildi, kayitVar } from "./saat.ts";
+import { inCare } from "./habit.ts";
 import { sansEk } from "./ad.ts";
 import { clinicOpen } from "./clinic.ts";
 import { dismount } from "./wheels.ts";
@@ -225,9 +226,12 @@ function yakindakiler(w: World, o: Omur, day: number): [Cause, number][] {
     if (kin > 40) out.push(["tayfa", (kin - 35) / 15000]);
   }
   if ((p.golge?.sabri?.miss ?? 0) >= 2) out.push(["tefeci", 0.5]);
-  if (p.crew.hands.some((h) => h.borc >= 3) || (f.soz ?? 0) > day - 60) out.push(["soz", 1 / 55]);
+  // for two months after a word has been broken (sim/nizam.ts), and for nobody who has never given one
+  if (p.crew.hands.some((h) => h.borc >= 3) || (f.soz !== undefined && f.soz > day - 60)) out.push(["soz", 1 / 55]);
   const dry = (m - (p.body.last.alkol ?? 0)) / DAY;
-  if ((p.body.dep.alkol ?? 0) >= 58 && dry > 1.4 && dry < 4.5) out.push(["nobet", 0.5]);
+  // the two that a body must not be left without from one day to the next; whoever has a doctor for it is brought down step by step
+  const kuru = (m - (p.body.last.sakin ?? m)) / DAY;
+  if (!inCare(p) && (((p.body.dep.alkol ?? 0) >= 58 && dry > 1.4 && dry < 4.5) || ((p.body.dep.sakin ?? 0) >= 50 && kuru > 2 && kuru < 9))) out.push(["nobet", 0.5]);
   if (p.body.flu && m >= p.body.flu - 1.5 * DAY && !p.body.fluMed) out.push(["zaturre", 0.045 * (age >= 65 ? 2.4 : 1) * (1 + o.a.s + (p.stats.saglik < 45 ? 0.8 : 0))]);
   const ill = (k: string): boolean => !!p.care?.ills.some((q) => q.k === k && q.st >= 1.8 && !(q.known && q.pill));
   if (ill("seker")) out.push(["seker", 1 / 170]);

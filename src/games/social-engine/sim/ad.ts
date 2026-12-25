@@ -17,7 +17,7 @@ import { visible } from "./npc.ts";
 import { text } from "./phone.ts";
 import { loadText, room } from "./rpg.ts";
 import { bump } from "./stats.ts";
-import { STUFF, has } from "./vice.ts";
+import { DRUGS, STUFF, has } from "./vice.ts";
 import { KINDS, nameOf } from "./wheels.ts";
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
@@ -165,7 +165,7 @@ export const cumaSozu = (z: Nizam | undefined, id: string, m: number): boolean =
 // ---- what is on one ------------------------------------------------------------------------------------------------------------------------------------------------------
 const ALET = ["levye", "tabanca", "ruhsatli", "bicak"];
 /** What can be put away: the tools, what is under the coat, the box with a cross, and what nobody is to find. */
-const SAKLANIR = [...ALET, "celik", "yardim", "esrar", "amfetamin", "kokain", "eroin"];
+const saklanir = (): string[] => [...ALET, "celik", "yardim", ...DRUGS];
 const ad = (id: string): string => STUFF[id].label.split(" (")[0];
 export const aletler = (p: Player): string[] => ALET.filter((k) => has(p, k) > 0);
 /** Why one more cannot be taken along. */
@@ -188,7 +188,7 @@ export function ustView(w: World): View {
     z = p.zula,
     car = bagaj(w),
     here = evde(w),
-    mine = SAKLANIR.filter((k) => has(p, k) > 0),
+    mine = saklanir().filter((k) => has(p, k) > 0),
     side = (where: "ev" | "car", at: boolean, store: Record<string, number> | undefined, note: string, off: string): Group => ({
       title: where === "ev" ? "Dolabın arkası" : "Bagaj", note: `${note} Şu an: ${says(store)}.`,
       actions: at ? [...mine.map((k): Action => ({ id: `koy:${where}:${k}`, label: `${ad(k)}: ${where === "ev" ? "arkasına koy" : "bagaja koy"}` })), ...Object.keys(store ?? {}).map((k): Action => ({ id: `al:${where}:${k}`, label: `${ad(k)}: üstüne al`, ...(fazla(p, k) ? { off: "üstünde iki alet var" } : {}) }))] : [{ id: "uzak", label: off, off: " " }],
@@ -213,7 +213,7 @@ export function ustAct(w: World, id: string): string {
     bump(p, "saglik", 8);
     return UST.sargi;
   }
-  if ((verb !== "koy" && verb !== "al") || !SAKLANIR.includes(k)) return "";
+  if ((verb !== "koy" && verb !== "al") || !saklanir().includes(k)) return "";
   const car = bagaj(w);
   if (where === "ev" ? !evde(w) : car === null) return "";
   const store = kitap(w, where as "ev" | "car", car ?? 0);

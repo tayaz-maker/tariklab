@@ -8,6 +8,7 @@ import { ATTR_LABELS, train } from "./rpg.ts";
 import { record } from "./crime.ts";
 import { startFight } from "./fight.ts";
 import { dressBonus } from "./wear.ts";
+import { afterRing } from "./habit.ts";
 import { MORE_ENDINGS, MORE_FIRST, MORE_NAMES, MORE_SCENES, MORE_WAITS, MORE_WHERE, purse } from "./tales.ts";
 
 // Stories and dice. Six people of Daramcık each carry a short chain of scenes (ADDICTED's Nuri amca,
@@ -600,6 +601,7 @@ export function attendMeeting(w: World): string {
   train(w, "irade", 8);
   rel(w, "hasan", 4);
   if (p.story.kaan?.f.hasan) rel(w, "kaan", 3);
+  afterRing(w);
   return t.f.meets === 1 ? "Halka olmuş on iki sandalye, bir termos çay. Sıra sana geldiğinde sadece adını söyledin. Yetti." : `${t.f.meets}. toplantın. "Merhaba, ben ${calledBy(p.name)}." Herkes bir ağızdan: "Merhaba ${calledBy(p.name)}."`;
 }
 
