@@ -3382,3 +3382,12 @@ and saves are untouched. What was found and repaired:
 - **Balance:** measured again with the bots on 24 maps (`scripts/hanedanian-campaign-probe.mjs`): easy 22 and 24, normal 15 and 18, hard 8 and 15 wins; a bot that does nothing still never wins. The table in `docs/hanedanian/OYUN.md` carries the new numbers. Stories for a given map code differ from before, as with every change of the events; saved games go on as they are.
 - **Proof:** `scripts/hanedanian-konuklar.test.mjs` (7 tests, whole campaigns); the game's nine other test files pass; looked at on 390 x 632, 320, sideways and desktop.
 - Native follow-up: no.
+
+## 2026-12-25 — FETRET: four fictional cards from the literary roster
+
+- **Why:** the owner's roster (`docs/npc/TarikLab_NPC_kadrosu.md`) allows FETRET four entries of its first wave, and only as fiction: a companion, a stargazer, a tale that is told and counsels that are read. History in this game rests on the Turkish Historical Society.
+- **What:** four cards in the pool: the camp barber Partal Benjamin, the old stargazer Bilgin Yıldızcı, a storyteller who tells of the champion Rüstem, and a scribe who reads the counsels of Ögdülmiş. Nobody was added to the cast of historical people. Every card is labelled `alternatif`, has `KURGU` first among its sources and says in its note what is invented. Three choices each, every one with a price; English and Polish complete.
+- **Sources read for the frame:** four entries of the TDV İslâm Ansiklopedisi (Meddah, Kıssahan, Şâhnâme, Kutadgu Bilig), added to the source list. The note of the last card says that no document shows the Kutadgu Bilig being read in the Ottoman lands in those years.
+- **Unchanged:** rules, numbers, the other 391 cards, saves.
+- **Proof:** `node scripts/fetret-kart-denetle.mjs` (clean, 395 cards, all with a picture), `scripts/fetret-kart-ceviri.test.mjs`, the card, event, text and game tests of FETRET.
+- Native follow-up: no.

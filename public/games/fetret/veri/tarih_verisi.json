@@ -551,6 +551,26 @@
       "kunye": "İsmail Hakkı Uzunçarşılı, Çandarlı Vezir Ailesi, Türk Tarih Kurumu Yayınları VII. Dizi, Sayı 663, Ankara (1. baskı 1974; 4. baskı 2021).",
       "url": "https://www.ttk.gov.tr/karekod/candarlivezirailesi.pdf",
       "tur": "monografi"
+    },
+    "TDV-MEDDAH": {
+      "kunye": "Özdemir Nutku, \"Meddah\", TDV İslâm Ansiklopedisi, 2003.",
+      "url": "https://islamansiklopedisi.org.tr/meddah",
+      "tur": "ansiklopedi"
+    },
+    "TDV-KISSAHAN": {
+      "kunye": "İbrahim Altunel, \"Kıssahan\", TDV İslâm Ansiklopedisi, 2022.",
+      "url": "https://islamansiklopedisi.org.tr/kissahan",
+      "tur": "ansiklopedi"
+    },
+    "TDV-SAHNAME": {
+      "kunye": "Mehmet Kanar, \"Şâhnâme\", TDV İslâm Ansiklopedisi, 2010.",
+      "url": "https://islamansiklopedisi.org.tr/sahname",
+      "tur": "ansiklopedi"
+    },
+    "TDV-KUTADGU": {
+      "kunye": "\"Kutadgu Bilig\", TDV İslâm Ansiklopedisi, 2002.",
+      "url": "https://islamansiklopedisi.org.tr/kutadgu-bilig",
+      "tur": "ansiklopedi"
     }
   },
   "kisiler": [

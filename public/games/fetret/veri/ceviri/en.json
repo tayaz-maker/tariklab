@@ -8938,6 +8938,85 @@
       "sonuc": "You decided that the old prisoner's sentence should stand."
      }
     }
+   },
+   "lit_partal_benjamin": {
+    "baslik": "The Barber and Travelling Companion",
+    "metin": "The camp barber, Partal Benjamin, does not leave your side on the road, my Prince. While he shaves he also sells prophecies in the scraps of Latin he picked up from Frankish merchants. He is afraid of bridges, of Tuesdays and of ghosts; yet at every crossing he is the first to be seen.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. Partal Benjamin is an invented person; no such man appears in the records of the period, and he is written after a character in a novel. The card makes no historical claim.",
+    "secenekler": {
+     "yaninda_tut": {
+      "metin": "Keep him as your travelling companion",
+      "sonuc": "You kept the barber at your side. The soldiers laugh at his fears; while they laugh they forget how long the road is."
+     },
+     "kopru": {
+      "metin": "Have him catch the ghost on the bridge",
+      "sonuc": "You sent the barber ahead: the ghost on the old bridge turned out to be two bandits collecting a toll.",
+      "zar": {
+       "metin": "As they fled, the bandits broke the railing of the bridge; the people believed the ghost was angry."
+      }
+     },
+     "yasakla": {
+      "metin": "Forbid him to sell prophecies",
+      "sonuc": "You forbade the prophecies. The barber fell silent and his razor grew quicker."
+     }
+    }
+   },
+   "lit_bilgin_yildizci": {
+    "baslik": "The Old Man Who Watches the Stars",
+    "metin": "An old muezzin, Bilgin Yıldızcı, has come down from his minaret; at night he watches the sky with a brass astrolabe, my Prince. He gives dates and no explanations: \"I was expecting you. You would have come yesterday, but there was cloud.\" He wants to show you the signs of three stars on the map.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. Bilgin Yıldızcı is an invented person, written after a character in a novel. Watching the stars to choose a day is a general frame for the period; the prophecy here makes no historical claim.",
+    "secenekler": {
+     "eslestir": {
+      "metin": "Have the three signs marked on the map",
+      "sonuc": "You had the signs marked on the map. The old man named only a day; he did not say what would happen on it."
+     },
+     "ulemaya_sor": {
+      "metin": "Put the matter to the ulema",
+      "sonuc": "You consulted the ulema: choosing days is not a servant's business, they said. The old man nodded and kept hold of his astrolabe."
+     },
+     "geri_yolla": {
+      "metin": "Send him back to his minaret",
+      "sonuc": "You sent the old man back to his minaret. He muttered as he went: the stars do not lie; the reader errs."
+     }
+    }
+   },
+   "lit_meddah_rustem": {
+    "baslik": "The Storyteller's Tale",
+    "metin": "A storyteller has come to the camp, my Prince; he is telling the soldiers of the champion Rüstem from the Shahnameh. Tonight he has reached the heaviest part: the champion learns too late who the young man was whom he fought without asking his name. The listeners look at one another; they too have brothers in the camp opposite.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The frame it rests on: among the Ottomans the word meddah was also used for the kıssahan and the şehnamehan, and tellers of tales are known to have been at the Ottoman court from the beginning (TDV-MEDDAH). The kıssahans gave much room to the stories of the Shahnameh (TDV-KISSAHAN). Rüstem is one of the chief heroes of Firdevsî's epic (TDV-SAHNAME). The storyteller's coming and that night are fictional; what is told is the story of an epic, not history.",
+    "secenekler": {
+     "dinle": {
+      "metin": "Let him tell it to the end",
+      "sonuc": "The tale was told to the end. That night nobody cursed the camp opposite."
+     },
+     "zaferle_bitir": {
+      "metin": "Have the tale end in victory",
+      "sonuc": "You had the storyteller change the ending: the champion beat his enemy, and nobody turned out to be anybody's son."
+     },
+     "gonder": {
+      "metin": "Send the storyteller out of the camp",
+      "sonuc": "You sent the storyteller away. The soldiers asked one another how the tale ended; each told it differently."
+     }
+    }
+   },
+   "lit_ogdulmis_ogutleri": {
+    "baslik": "The Counsels of Ögdülmiş",
+    "metin": "A scribe from the east is reading counsels from an old Turkic book, my Prince: the wise vizier Ögdülmiş, it says, told his ruler how a commander, an envoy and a treasurer are to be chosen. \"Choosing an envoy? Look first at what he drinks, then at his tongue.\" In the council everyone weighed himself.",
+    "kaynakNotu": "Fictional situation; not based on a documented event. The fact it rests on: Yûsuf Has Hâcib wrote the Kutadgu Bilig in 1069-70; in it Ögdülmiş, who stands for reason, describes the qualities of the commander, the envoy and the treasurer (TDV-KUTADGU). There is no document showing that the work was read in the Ottoman lands in these years; the scribe's coming and the sentence read out are fictional.",
+    "secenekler": {
+     "sina": {
+      "metin": "Test the three offices by these counsels",
+      "sonuc": "You tested the commander, the envoy and the treasurer by the counsels. One passed; two took offence."
+     },
+     "yazdir": {
+      "metin": "Have the counsels copied for the medrese",
+      "sonuc": "You had the counsels copied and gave them to the medrese; three scribes wore out before the teachers made sense of the old Turkic."
+     },
+     "gec": {
+      "metin": "Say that counsel fills no belly",
+      "sonuc": "You sent the scribe on his way: in the season of campaigns nobody listens to counsel."
+     }
+    }
    }
   }
  },
