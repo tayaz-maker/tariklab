@@ -1,1 +1,0 @@
-import{ca as e}from"./chunk-AYFMFOFZ.js";var r,p,a,m,o,i,n,c;e(import("./parcel-0-7JTJD43Y.js").then(({m20:t})=>{({PRICE:r,ADVERT:p,rentGrace:a,paperMinute7:m,readIt:o,issue:i,paperAct:n,columnWhy:c}=t)}));export{r as a,p as b,a as c,m as d,o as e,i as f,n as g,c as h};

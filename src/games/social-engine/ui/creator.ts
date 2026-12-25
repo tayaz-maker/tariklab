@@ -45,7 +45,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     $("creator-error").textContent = t;
   };
   originSel.innerHTML = `<option value="">Rastgele · kader ne verirse</option>${ORIGINS.map((o) => `<option value="${o.id}">${esc(o.label)} · ${tl(o.money)}</option>`).join("")}`;
-  houseSel.innerHTML = `<option value="">Rastgele · kimin evinde doğulacağı seçilmez</option>${HOUSES.map((q) => `<option value="${q.id}">${esc(q.name)} ailesi</option>`).join("")}`;
+  houseSel.innerHTML = `<option value="">Rastgele · aile seçilmez</option>${HOUSES.map((q) => `<option value="${q.id}">${esc(q.name)} ailesi</option>`).join("")}`;
   townSel.innerHTML = `<option value="">Rastgele</option>${[...TOWNS].sort((a, b) => a.name.localeCompare(b.name, "tr")).map((q) => `<option value="${q.id}">${esc(q.name)}</option>`).join("")}`;
   faithSel.innerHTML = FAITHS.map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("");
 

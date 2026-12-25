@@ -1,0 +1,1 @@
+import{ca as S}from"./chunk-FGW3HWTP.js";var t,e,m,o,r,E,R;S(import("./parcel-3-YI626A4Q.js").then(({m23:A})=>{({SELAM:t,SATAS:e,YATISTIR:m,GOSTER:o,KACIS:r,SOKAK_HABER:E,SOZLER:R}=A)}));export{t as a,e as b,m as c,o as d,r as e,E as f,R as g};
