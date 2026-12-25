@@ -1,0 +1,127 @@
+[
+  {
+    "id": "hane-soz-13",
+    "soz_no": 13,
+    "yer": "Yıllık, bir şairin kağıdı",
+    "konusan": "Şair, adı yok",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "l’amor che move il sole e l’altre stelle.\n\ngüneşi ve öteki yıldızları döndüren sevgi.",
+        "yazar": "Dante Alighieri",
+        "eser": "İlahi Komedya",
+        "etki": "Kağıdı kurultayda okutmak bir yılı ve 1 oy ister. Okutmamak oyu tutar, kağıt yanar. 28 oy hedefi değişmez, bir oy oynar.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "hane-soz-15",
+    "soz_no": 15,
+    "yer": "Sefer dönüşü",
+    "konusan": "Anlatıcı",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Ἄνδρα μοι ἔννεπε, Μοῦσα, πολύτροπον\n\nBana o çok yönlü adamı anlat, ey Musa",
+        "yazar": "Homeros",
+        "eser": "Odysseia",
+        "etki": "Adamu övmek bir yıl askeri yorar, bereket 0. Susmak yormaz, anlatı eksik kalır, ertesi yıl aynı seçenek bir daha gelmez.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "hane-soz-17",
+    "soz_no": 17,
+    "yer": "Mezar taşı taslağı",
+    "konusan": "Taşçı",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "Hic iacet Arthurus, rex quondam rexque futurus.\n\nBurada yatar Arthur, bir zamanın ve geleceğin kralı.",
+        "yazar": "Thomas Malory",
+        "eser": "Le Morte d’Arthur",
+        "etki": "Taşı dikmek hazine. Dikmemek hanedan sözünü bir yıl geciktirir, oylama o yıl zayıf.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "hane-soz-48",
+    "soz_no": 48,
+    "yer": "Kurultay konuşması",
+    "konusan": "Sen",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "And there is no greatness where simplicity, goodness, and truth are absent.\n\nSadeliğin, iyiliğin ve hakikatin olmadığı yerde büyüklük de yoktur.",
+        "yazar": "Lev Tolstoy",
+        "eser": "Savaş ve Barış",
+        "etki": "Sadeliği söylemek bir beyi ikna eder, birini kırar. Söylememek oylar olduğu gibi. Bilinen el, gizli zar yok.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "İngilizce: Louise ve Aylmer Maude."
+  },
+  {
+    "id": "hane-soz-49",
+    "soz_no": 49,
+    "yer": "Sefer emri",
+    "konusan": "Sen",
+    "metin": "Yazı ya da ağız. Seçmek bir şeyi değiştirir. Söz kısaltılmaz.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "Tut, bedeli öde.",
+        "soz": "If no one fought except on his own conviction, there would be no wars…\n\nHerkes yalnızca kendi inancı için savaşsaydı, savaş diye bir şey olmazdı.",
+        "yazar": "Lev Tolstoy",
+        "eser": "Savaş ve Barış",
+        "etki": "Kendi inancın olmayan seferi durdurmak orduyu yerinde tutar, sınırdaki bir ili o yıl açar. Durdurmamak savaş maliyetini warCost ile yer.",
+        "sonuc": "Söz aynen kaldı."
+      },
+      {
+        "id": "birak",
+        "metin": "Bırak.",
+        "etki": "Bu bedel işlemez.",
+        "sonuc": "Söz okunmadan kapanır."
+      }
+    ],
+    "not": "İngilizce: Louise ve Aylmer Maude."
+  }
+]

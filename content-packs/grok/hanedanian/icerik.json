@@ -1,0 +1,48 @@
+[
+  {
+    "id": "ha-ic-01",
+    "yer": "Kurultay",
+    "konusan": "Sen",
+    "kosul": "Bir beyin eli biliniyor.",
+    "metin": "Konuşmak bir eli çevirir, bir eli kırar.",
+    "secenekler": [
+      {
+        "id": "soyle",
+        "metin": "Söyle.",
+        "etki": "bir oy gelir, bir oy gider.",
+        "sonuc": "Net sıfır olabilir. Gizli zar yok."
+      },
+      {
+        "id": "sus",
+        "metin": "Sus.",
+        "etki": "oylar durur.",
+        "sonuc": "Yıl biter."
+      }
+    ],
+    "baglandigi_sistem": "kurultay oyu, hedef 28.",
+    "neden_faydali": "Nutuk bedava oy olmasın."
+  },
+  {
+    "id": "ha-ic-02",
+    "yer": "Sefer",
+    "konusan": "Sen",
+    "kosul": "Ordu hazır.",
+    "metin": "Sefer senin inancın değilse durdurulabilir.",
+    "secenekler": [
+      {
+        "id": "dur",
+        "metin": "Durdur.",
+        "etki": "warCost yok. bir il o yıl açık.",
+        "sonuc": "Ordu yerinde."
+      },
+      {
+        "id": "git",
+        "metin": "Git.",
+        "etki": "maliyet warCost.",
+        "sonuc": "İl kapanabilir, garanti yok."
+      }
+    ],
+    "baglandigi_sistem": "orders.js warCost.",
+    "neden_faydali": "Savaş tek seçenek değil."
+  }
+]
