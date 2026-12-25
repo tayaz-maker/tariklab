@@ -256,6 +256,11 @@ export interface Player {
   refClaimed: boolean;
   achievements: string[];
   tutorialStep: number;
+  /** The six literary acquaintances (baglantilar.ts): closeness, memory and job of each. */
+  baglanti?: Record<string, import("./baglantilar").BaglantiKayit>;
+  /** Who of them rang today, until the boss talks to them or the day ends. */
+  baglantiArayan?: string | null;
+  baglantiGun?: number;
 }
 
 export interface Neighborhood {

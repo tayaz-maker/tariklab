@@ -162,6 +162,11 @@
     sponsor: { ad: 'Hasan abi', rol: 'sponsorun', renk: '#6fe0a0', o: { ten: '#d8a98a', sac: '#cfcfd6', sacTip: 'kel', ust: '#d9cdb4', ceket: '#3f6b52', alt: '#3a3a44', ayak: '#2a2018', aks: ['biyik', 'tespih'], biyik: '#b8b8c0', kambur: true, olcek: 1.1, seed: 5.6 } },
     satici: { ad: 'Cemo', rol: 'torbacı', renk: '#ff5d7a', o: { ten: '#c9926e', sac: '#0f0b09', sacTip: 'kapson', kapson: '#1d1d22', ust: '#1d1d22', alt: '#18181d', ayak: '#f2f2f2', desen: 'yanserit', seritRenk: '#ff5d7a', cep: true, aks: ['sakal'], kas: 'catik', olcek: 1.12, seed: 6.1 } },
     ece: { ad: 'Ece', rol: 'barmen', renk: '#ffa94d', o: { ten: '#efc3a4', sac: '#9c2a44', sacTip: 'daginik', ust: '#1d1d22', ceket: '#1d1d22', alt: '#22222a', ayak: '#1a1a20', aks: ['onluk', 'sigara'], olcek: 1.06, seed: 8.8 } },
+    // edebiyat komşuları (engine.js, "Edebiyat komşuları")
+    k_mermer: { ad: 'Mermer Usta', rol: 'eski memur', renk: '#d9b77a', o: { ten: '#d8a98a', sac: '#8a8a92', sacTip: 'daginik', ust: '#d9d2c4', ceket: '#4a4438', alt: '#3a3a44', ayak: '#2a2018', aks: ['kravat', 'biyik'], kravat: '#5a2e2e', biyik: '#8a8a92', kambur: true, olcek: 1.08, seed: 21.3 } },
+    k_safiye: { ad: 'Safiye', rol: 'Mermer Usta\'nın kızı', renk: '#b9d4ff', o: { ten: '#f1c9a8', sac: '#3b2419', sacTip: 'topuz', ust: '#d9d2c4', ceket: '#6b7a8a', alt: '#2d3b52', ayak: '#3a2a22', aks: ['tote'], toteRenk: '#c9b48a', olcek: 1.02, seed: 22.7 } },
+    k_sidre: { ad: 'Sidre', rol: 'meyhanenin sahibi', renk: '#ffd15c', o: { ten: '#c08a64', sac: '#2a1b12', sacTip: 'topuz', ust: '#7d3c5a', ceket: '#3a2a3a', alt: '#2a2230', ayak: '#1a1622', aks: ['onluk'], olcek: 1.1, seed: 23.9 } },
+    k_meryem: { ad: 'Meryem Han', rol: 'kat görevlisi', renk: '#9fe0c8', o: { ten: '#d39b78', sac: '#1d1511', sacTip: 'topuz', ust: '#9db0c8', ceket: null, alt: '#3b3b44', ayak: '#e8e4da', aks: ['onluk'], olcek: 1.06, seed: 24.4 } },
     partner: { ad: 'Deniz', rol: 'sevgilin', renk: '#f07acb', o: { ten: '#e8b796', sac: '#3b2419', sacTip: 'uzun', ust: '#f2d9e6', ceket: '#c9508f', alt: '#2d3b52', ayak: '#efe7dc', aks: ['tote'], toteRenk: '#e8d9b5', olcek: 1.08, seed: 7.7 } },
   };
   let npcler = [];
@@ -342,7 +347,8 @@
       const e = npcler.find((x) => x.id === n.id), D = NPC_TANIM[n.id];
       const o = Object.assign({}, D.o);
       if (n.id === 'kaan' && n.ayik) o.aks = ['kahve', 'sakal'];
-      return { id: n.id, ad: n.ad || D.ad, rol: n.rol || D.rol, renk: n.renk || D.renk, bag: n.bag, o, x: e ? e.x : (n.x + 0.5) * T, y: e ? e.y : (n.y + 0.5) * T, ev: { x: (n.x + 0.5) * T, y: (n.y + 0.5) * T }, adim: 0, hedef: null, bekle: Math.random() * 3, not: n.not, bak: 'on', yx: 1, selam: 0, yakindi: false };
+      const yx = (n.x + 0.5) * T, yy = (n.y + 0.5) * T, ayni = e && Math.hypot(e.ev.x - yx, e.ev.y - yy) < 3 * T; // günün başka saatinde başka yerde olan, oraya yürümez; orada görünür
+      return { id: n.id, ad: n.ad || D.ad, rol: n.rol || D.rol, renk: n.renk || D.renk, bag: n.bag, o, x: ayni ? e.x : yx, y: ayni ? e.y : yy, ev: { x: (n.x + 0.5) * T, y: (n.y + 0.5) * T }, adim: 0, hedef: null, bekle: Math.random() * 3, not: n.not, bak: 'on', yx: 1, selam: 0, yakindi: false };
     });
   };
   W.gitNokta = (wx, wy, cb) => {

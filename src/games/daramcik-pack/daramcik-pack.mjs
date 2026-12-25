@@ -105,16 +105,43 @@ export const STUFF = {
   sarap: { label: "Şarap (şişe, 5 kadeh)", price: 25, uses: 5, shop: "tekel", verb: "Bir kadeh iç", alkol: 14, dep: 0.5, onset: 2 * DAY },
   raki: { label: "Rakı (35'lik, 5 duble)", price: 46, uses: 5, shop: "tekel", verb: "Bir duble iç", alkol: 19, dep: 0.7, onset: 2 * DAY },
   sigara: { label: "Sigara (paket, 20 dal)", price: 11, uses: 20, shop: "tekel", verb: "Bir dal yak", mins: 20, dep: 1.2, onset: 180 },
-  esrar: { label: "Esrar (3 sarımlık)", price: 60, uses: 3, shop: "torbaci", illegal: true, verb: "Bir tane sar", mins: 180, dep: 1.5, onset: 3 * DAY },
-  amfetamin: { label: "Amfetamin (hap)", price: 35, uses: 1, shop: "torbaci", illegal: true, verb: "Yut", mins: 360, dep: 5, onset: DAY, od: 0.008 },
-  kokain: { label: "Kokain (gram, 4 çizgi)", price: 350, uses: 4, shop: "torbaci", illegal: true, verb: "Bir çizgi çek", mins: 45, dep: 6, onset: DAY, od: 0.012 },
-  eroin: { label: "Eroin (paket, 2 kullanımlık)", price: 80, uses: 2, shop: "torbaci", illegal: true, verb: "Kullan", mins: 240, dep: 14, onset: 10 * 60, od: 0.03 },
+  esrar: { label: "Esrar", price: 60, uses: 3, shop: "torbaci", illegal: true, verb: "Kullan", mins: 180, dep: 1.5, onset: 3 * DAY },
+  amfetamin: { label: "Amfetamin", price: 35, uses: 1, shop: "torbaci", illegal: true, verb: "Kullan", mins: 360, dep: 5, onset: DAY, od: 0.008 },
+  kokain: { label: "Kokain", price: 350, uses: 4, shop: "torbaci", illegal: true, verb: "Kullan", mins: 45, dep: 6, onset: DAY, od: 0.012 },
+  eroin: { label: "Eroin", price: 80, uses: 2, shop: "torbaci", illegal: true, verb: "Kullan", mins: 240, dep: 14, onset: 10 * 60, od: 0.03 },
+  // o sokakta adı olan öbürleri: SOCIAL ENGINE ile aynı sayılar (sim/vice.ts)
+  bonzai: { label: "Bonzai", price: 20, uses: 2, shop: "torbaci", illegal: true, verb: "Kullan", mins: 90, dep: 6, onset: 6 * 60, od: 0.022 },
+  buz: { label: "Metamfetamin", price: 110, uses: 2, shop: "torbaci", illegal: true, verb: "Kullan", mins: 720, dep: 9, onset: 12 * 60, od: 0.014 },
+  ekstazi: { label: "Ekstazi", price: 40, uses: 1, shop: "torbaci", illegal: true, verb: "Kullan", mins: 240, dep: 3, onset: 30 * 60, od: 0.01 },
+  ketamin: { label: "Ketamin", price: 90, uses: 2, shop: "torbaci", illegal: true, verb: "Kullan", mins: 60, dep: 4.5, onset: DAY, od: 0.01 },
+  sakin: { label: "Yeşil reçeteli sakinleştirici", price: 45, uses: 3, shop: "torbaci", illegal: true, verb: "Kullan", mins: 360, dep: 5, onset: DAY, od: 0.006 },
+  kapsul: { label: "Ağrı kapsülü", price: 30, uses: 3, shop: "torbaci", illegal: true, verb: "Kullan", mins: 300, dep: 4, onset: DAY, od: 0.004 },
   bicak: { label: "Sustalı", price: 45, uses: 1, shop: "silah", weapon: 1 },
   levye: { label: "Levye", price: 60, uses: 1, shop: "silah" },
   tabanca: { label: "Kaçak tabanca", price: 1900, uses: 1, shop: "silah", illegal: true, weapon: 3 },
   ruhsatli: { label: "Ruhsatlı tabanca", price: 3400, uses: 1, shop: "av", weapon: 3 },
 };
-export const DRUGS = ["esrar", "amfetamin", "kokain", "eroin"];
+export const DRUGS = ["esrar", "bonzai", "amfetamin", "buz", "kokain", "ekstazi", "ketamin", "eroin", "sakin", "kapsul"];
+// Sonradan gelen altısı tabloyla işler; sayılar ve sözler SOCIAL ENGINE'in (sim/vice.ts, world/habits.ts).
+// [moral, enerji, iştah, sağlık]; kötü gittiğinde [olasılık, moral, sağlık]; etkisi geçince [moral, enerji].
+const NEW_NOW = { bonzai: [3, -14, 5, -2.2], buz: [9, 55, -35, -2.4], ekstazi: [13, 14, -12, -1.4], ketamin: [5, -14, 0, -1.1], sakin: [6, -16, 0, -0.5], kapsul: [4, -10, 3, -0.5] };
+const NEW_BAD = { bonzai: [0.3, -14, -6], buz: [0.16, -9, 0], ekstazi: [0.12, -8, -5], ketamin: [0.18, -8, -3] };
+const NEW_AFTER = { bonzai: [-9, -18], buz: [-14, -48], ekstazi: [-5, -22], ketamin: [-6, -10], sakin: [-3, -6], kapsul: [-2, -4] };
+const NEW_HARD = { sakin: 1.7, buz: 1.7, bonzai: 1.4, kapsul: 1, ekstazi: 1, ketamin: 0.9 };
+const NEW_TOLD = {
+  bonzai: ["Dünya bir basamak kaydı. Sonra yer geldi.", "Üç saat eksik. Nereye gittiğini soracak kimse yok."],
+  buz: ["Evi üç kere temizledin. Dördüncüde evin haberi oldu.", "Yüz plan yaptın, doksan dokuzunu yazdın. Yazı sana benzemiyor."],
+  ekstazi: ["Herkesi sevdin. Kapıdaki görevliyi de; o da şaşırdı.", "Müzik içinden geçti, çıkarken bir şey götürdü."],
+  ketamin: ["Elin uzakta kaldı. Senin elin; ama uzakta.", "Tavan aşağı indi, sonra bir şey olmamış gibi yerine çıktı."],
+  sakin: ["Kaygı silindi. Yanında birkaç şey daha silindi; ne olduklarını sonra anlarsın.", "Yumuşak bir sis. Telefonda biriyle konuştun; kimdi?"],
+  kapsul: ["Ayakların yere basmadı. Kelimeler ağzında yuvarlandı, bir tanesi hiç çıkmadı.", "Hafifledin. Merdiven de seninle hafifledi; az kalsın."],
+};
+const NEW_WRONG = {
+  bonzai: "Kalbin önce kapıyı çaldı, sonra yumrukladı. Kaldırım soğuktu; soğuk olduğunu bilmek iyi geldi.",
+  buz: "Karşı pencerede perde oynadı. Perde hep oynar; bu sefer saatini yazdın.",
+  ekstazi: "Yandın. Başın döndü, biri seni dışarı, serine çıkardı. Kim olduğunu hiç öğrenemedin.",
+  ketamin: "Düştün. Kalktığında dizin de cebin de eksikti.",
+};
 const drink = (id) => (STUFF[id].alkol ? "alkol" : id);
 const short = (id) => STUFF[id].label.split(" (")[0];
 
@@ -137,10 +164,10 @@ export function bodyLine(pk, h) {
     parts = [];
   const dw = drunkWord(pk.body.alkol);
   if (dw) parts.push(dw);
-  const highs = { esrar: "kafan dumanlı", amfetamin: "gözün açık, çenen düşük", kokain: "kendini dev gibi hissediyorsun", eroin: "her şey pamuk gibi" };
+  const highs = { esrar: "kafan dumanlı", bonzai: "nerede olduğundan emin değilsin", amfetamin: "gözün açık, çenen düşük", buz: "gözün kapanmıyor, herkes sana bakıyor", kokain: "kendini dev gibi hissediyorsun", ekstazi: "herkesi seviyorsun, yanıyorsun", ketamin: "elin uzakta", eroin: "her şey pamuk gibi", sakin: "bir sisin içindesin", kapsul: "ayakların yere basmıyor" };
   for (const k of DRUGS) if (isHigh(pk, k)) parts.push(highs[k]);
-  const names = { eroin: "eroin", kokain: "kokain", amfetamin: "hap", alkol: "içki", sigara: "sigara", esrar: "esrar" };
-  for (const k of ["eroin", "kokain", "amfetamin", "alkol", "sigara", "esrar"]) if (withdrawal(pk, k, m)) parts.push(`${names[k]} krizi`);
+  const names = { eroin: "eroin", kokain: "kokain", amfetamin: "amfetamin", alkol: "içki", sigara: "sigara", esrar: "esrar", bonzai: "bonzai", buz: "metamfetamin", ekstazi: "ekstazi", ketamin: "ketamin", sakin: "sakinleştirici", kapsul: "ağrı kapsülü" };
+  for (const k of ["eroin", "sakin", "buz", "kokain", "amfetamin", "bonzai", "alkol", "kapsul", "ekstazi", "ketamin", "sigara", "esrar"]) if (withdrawal(pk, k, m)) parts.push(`${names[k]} krizi`);
   if (pk.body.ill) parts.push("ateşin var");
   const sti = pk.body.sti;
   if (sti?.med) parts.push("ilaç tedavisindesin");
@@ -219,6 +246,24 @@ export function consume(pk, h, id) {
     h.mood(14 * tol);
     h.health(-1.5);
     return "Kırk beş dakikalığına dünyanın hâkimisin.";
+  }
+  if (NEW_NOW[id]) {
+    const [mor, str, hun, hea] = NEW_NOW[id],
+      bad = NEW_BAD[id];
+    h.mood(mor * tol);
+    h.energy(str > 0 ? str * tol : str);
+    if (hun) h.appetite(hun);
+    h.health(hea);
+    if (bad && h.rand() < bad[0]) {
+      h.mood(bad[1]);
+      if (bad[2]) h.health(bad[2]);
+      if (id === "ketamin") {
+        const lost = Math.floor(h.cash() * 0.12);
+        if (lost > 0) h.pay(lost, "Düşerken kaybolan para");
+      }
+      return NEW_WRONG[id];
+    }
+    return wd ? "Kriz bir anda sustu. Bedeli sonra." : NEW_TOLD[id][pk.done.used % 2];
   }
   h.mood(wd ? 30 : 22 * tol);
   h.energy(-25);
@@ -408,18 +453,22 @@ const canHelpAtMarket = (h) => timeOk(h, () => h.dow() === MARKET_DAY && between
 
 export const NIGHTS = {
   pavyon: { label: "Pavyon arkası", text: "Loş bir koridor, ince duvarlar. Ucuzdur, tekin değildir.", price: 150, moral: 8, rob: 0.12, raid: 0.06, ill: 0.09 },
-  amhane: { label: "Amhane", text: "Kapısında bekçi, duvarında haftalık muayene cetveli. Herkes bilir, kimse gitmez.", price: 250, moral: 10, rob: 0.02, raid: 0.01, ill: 0.035 },
-  daire: { label: "Randevu dairesi", text: "Sessiz bir apartman katı; kapıda telefonla teyit alınır.", price: 400, moral: 12, rob: 0.03, raid: 0.02, ill: 0.05 },
-  otel: { label: "Lüks otel süiti", text: "Karşı yakada beş yıldızlı bir otel; kimse kimseye soru sormaz.", price: 1200, moral: 18, rob: 0.005, raid: 0.003, ill: 0.015 },
+  // SOCIAL ENGINE ile aynı (sim/night.ts): Amhane, randevu dairesinin yerindedir; kapıda kural bellidir
+  amhane: { label: "Amhane", text: "Amvere Çıkmazı No: 2. Sessiz bir ev; herkes yetişkin, herkes kendi isteğiyle. Kural bellidir: kondomsuz olmaz.", price: 400, moral: 12, rob: 0.03, raid: 0.02, ill: 0.05 },
+  otel: { label: "Lüks otel süiti", text: "Karşı yakada beş yıldızlı bir otel; kimse kimseye soru sormaz.", price: 1200, moral: 18, rob: 0.005, raid: 0.003, ill: 0.02 },
 };
 const LICENCE_FEE = 1350;
+const RUBBER = 9; // üçlü paket; Amhane kapıda tek tek satar
 
 function night(pk, h, tier) {
   const n = NIGHTS[tier];
   if (!n) return "Öyle bir yer yok.";
   if (h.age() < 18) return "Bu kapı on sekiz yaşından küçüklere açılmaz.";
   if (tier === "amhane" && pk.body.sti?.seen) return "Kapıdaki hemşire seni geri çevirdi: önce tedavi, sonra Amhane.";
-  if (h.cash() < money(h, n.price)) return `${n.label} ${tl(h, n.price)}; cebinde ${h.fmt(h.cash())} var.`;
+  // Amhane'de kural: kondomsuz olmaz. Yanında yoksa kapıda bir tane satılır.
+  const kapida = tier === "amhane" && !has(pk, "kondom") ? RUBBER / 3 : 0;
+  if (h.cash() < money(h, n.price + kapida)) return `${n.label} ${tl(h, n.price + kapida)}; cebinde ${h.fmt(h.cash())} var.`;
+  if (kapida) { h.pay(money(h, kapida), "Amhane · prezervatif"); pk.inv.kondom = 1; }
   h.pay(money(h, n.price), n.label);
   pk.done.night = (pk.done.night ?? 0) + 1;
   h.mood(n.moral);
@@ -709,13 +758,23 @@ export const CRIMES = {
   yankesici: { label: "Hırsızlık (yankesicilik)", days: [8, 20], fine: 1500, weight: 1 },
   tezgah: { label: "Hırsızlık (tezgâhtan)", days: [4, 12], fine: 900, weight: 1 },
   darp: { label: "Kasten yaralama", days: [8, 18], fine: 2000, weight: 2 },
-  soygun: { label: "Gece vakti işyerinden hırsızlık", days: [18, 32], fine: 0, weight: 3 },
-  harac: { label: "Tehdit ve haraç", days: [18, 32], fine: 0, weight: 3 },
-  gasp: { label: "Yağma (gasp)", days: [28, 45], fine: 0, weight: 4 },
-  ticaret: { label: "Uyuşturucu ticareti", days: [28, 45], fine: 0, weight: 4 },
+  soygun: { label: "Gece vakti işyerinden hırsızlık", days: [14, 26], fine: 0, weight: 3 },
+  harac: { label: "Tehdit ve haraç", days: [14, 26], fine: 0, weight: 3 },
+  gasp: { label: "Yağma (gasp)", days: [24, 40], fine: 0, weight: 4 },
+  ticaret: { label: "Uyuşturucu ticareti", days: [24, 40], fine: 0, weight: 4 },
   madde: { label: "Kullanmak için madde bulundurma", days: [2, 6], fine: 600, weight: 1 },
   silah: { label: "Ruhsatsız silah taşıma", days: [10, 20], fine: 0, weight: 2 },
   rusvet: { label: "Rüşvet teklifi", days: [10, 20], fine: 3000, weight: 2 },
+  // SOCIAL ENGINE'deki öbür suçlar (sim/crime.ts); bu pakette henüz işlenemez, ceza cetveli aynı kalsın diye durur
+  arac: { label: "Araç hırsızlığı", days: [15, 28], fine: 0, weight: 3 },
+  trafik: { label: "Taksirle yaralama, olay yerini terk", days: [6, 16], fine: 1800, weight: 2 },
+  kacma: { label: "Dur ihtarına uymamak", days: [3, 9], fine: 900, weight: 1 },
+  kacak: { label: "Kaçak mal taşımak", days: [5, 12], fine: 1600, weight: 1 },
+  calinti: { label: "Çalıntı eşya satmak", days: [4, 10], fine: 1300, weight: 1 },
+  aklama: { label: "Kara para aklama", days: [16, 30], fine: 0, weight: 3 },
+  nitelikli: { label: "Nitelikli hırsızlık", days: [24, 40], fine: 0, weight: 4 },
+  mala: { label: "Mala zarar verme", days: [2, 6], fine: 700, weight: 1 },
+  ihale: { label: "İhaleye fesat karıştırma", days: [14, 28], fine: 0, weight: 3 },
 };
 export const LAWYER_FEE = 2500;
 export const MAX_DAYS = 45;
@@ -1507,7 +1566,7 @@ function bond(pk, h, id) {
 
 export const BUCKET = 8;
 export const FISH_PRICE = 1;
-export const JOBS_PER_DAY = 5;
+export const JOBS_PER_DAY = 4;
 export const SHOVEL_MINUTES = 35;
 const CATCH = ["Bir istavrit", "Bir çinekop", "Bir izmarit", "Bir kefal", "Bir istavrit"];
 const VOWELS = "aıoueiöü";
@@ -1831,6 +1890,10 @@ function stepBody(pk, h, t, mins, notes) {
       if (!away) notes.push("Hap bıraktı; vücudun kurşun gibi.");
     } else if (k === "eroin") h.mood(-8);
     else if (k === "esrar") h.mood(-1);
+    else if (NEW_AFTER[k]) {
+      h.mood(NEW_AFTER[k][0]);
+      h.energy(NEW_AFTER[k][1]);
+    }
   }
   // kriz: alışkanlık ne kadar kötüyse, onsuz günler o kadar kötü
   for (const k of Object.keys(b.dep)) {
@@ -1840,9 +1903,9 @@ function stepBody(pk, h, t, mins, notes) {
     }
     const d = withdrawal(pk, k, t);
     if (!d) continue;
-    const hard = k === "eroin" ? 3 : k === "alkol" || k === "kokain" || k === "amfetamin" ? 1.4 : 0.5;
+    const hard = k === "eroin" ? 3 : k === "alkol" || k === "kokain" || k === "amfetamin" ? 1.4 : (NEW_HARD[k] ?? 0.5);
     h.mood(-0.00016 * d * hard * mins);
-    if (k === "eroin" || k === "alkol") h.health(-0.00004 * d * hard * mins);
+    if (k === "eroin" || k === "alkol" || k === "sakin") h.health(-0.00004 * d * hard * mins);
     h.energy(-0.00012 * d * hard * mins);
   }
   if (b.ill) h.health(-0.004 * mins);
@@ -1973,7 +2036,7 @@ export function packMenu(pk, h) {
   }
   // üstündekiler ve beden
   const inv = Object.keys(pk.inv).map((k) => [STUFF[k] ? short(k) : k === "kondom" ? "Prezervatif" : k === "erzak" ? "Erzak · evde ocakta pişer" : k, `${pk.inv[k]} ${STUFF[k]?.verb ? "kullanımlık" : k === "erzak" ? "öğünlük" : "adet"}`]);
-  const habitName = { alkol: "içki", sigara: "sigara", esrar: "esrar", amfetamin: "hap", kokain: "kokain", eroin: "eroin", kumar: "kumar" };
+  const habitName = { alkol: "içki", sigara: "sigara", esrar: "esrar", amfetamin: "amfetamin", kokain: "kokain", eroin: "eroin", kumar: "kumar", bonzai: "bonzai", buz: "metamfetamin", ekstazi: "ekstazi", ketamin: "ketamin", sakin: "sakinleştirici", kapsul: "ağrı kapsülü" };
   const habits = Object.keys(pk.body.dep).filter((k) => pk.body.dep[k] >= 5).map((k) => [`Alışkanlık · ${habitName[k] ?? k}`, `${Math.round(pk.body.dep[k])}/100${withdrawal(pk, k, m) ? " · kriz" : ""}`]);
   sections.push({
     id: "canta", title: "Üstündekiler", sub: bodyLine(pk, h) || "Ayıksın, aklın başında.",

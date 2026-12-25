@@ -19,7 +19,8 @@ import { KISILER } from "./kisiler.js";
 import { biliniyor, dosyali, endeks, fiyat, guvenOyu, HESAPCI, ilgililer, kisiAdi, oylama, sezgi, yuk } from "./oy.js";
 import { hava, HAVA_YIPRANMA, karma, MEVSIM_YIPRANMA, takvim, YIL_HAFTA } from "./takvim.js";
 import { SAHNELER } from "./tur.js";
-import { asansorEtiketi, MEVSIM_OLAY } from "./mevsim.js";
+import { asansorEtiketi, MEVSIM_OLAY, olayGovde } from "./mevsim.js";
+import { konukKarar } from "./konuklar.js";
 import { BINALAR, tabelaTemizle } from "./isimler.js";
 import { HEDEFLER, karneYaz } from "./karne.js";
 import { mansetSec } from "./gazete.js";
@@ -426,7 +427,7 @@ function hikayeSec(s, ilk = false) {
 }
 function mevsimAc(s, o, yil) {
   s.apt.mevsim[o.id] = yil;
-  s.activeEvent = { chainId: "mevsim", nodeId: o.id, stage: 0, week: s.week, title: o.b[0], body: o.g[0], family: "mevsim", choices: o.sec.map((c) => ({ id: c.id, label: c.ad[0] })) };
+  s.activeEvent = { chainId: "mevsim", nodeId: o.id, stage: 0, week: s.week, title: o.b[0], body: olayGovde(o, s)[0], family: "mevsim", choices: o.sec.map((c) => ({ id: c.id, label: c.ad[0] })) };
 }
 function olayKarar(s, belirtec) {
   const ev = s.activeEvent;
@@ -437,7 +438,7 @@ function olayKarar(s, belirtec) {
   if (zincir === "mevsim") {
     const o = MEVSIM_OLAY.find((x) => x.id === dugum);
     const c = o?.sec.find((x) => x.id === secim) || o?.sec.at(-1);
-    if (c) { uygula(s, c.etki, `mevsim:${dugum}`); izBirak(s, HIKAYE_IZI[`${dugum}:${c.id}`]); }
+    if (c) { uygula(s, c.etki, `mevsim:${dugum}`); izBirak(s, HIKAYE_IZI[`${dugum}:${c.id}`]); if (c.konuk) konukKarar(s, c.konuk); }
     gecmis(s, { type: "mevsim", node: dugum, choice: c?.id, text: `${ev.title} · ${c?.ad[0] || ""}` });
     olay(s, "hikaye", { ...baslik, s: c?.id });
     s.activeEvent = null;

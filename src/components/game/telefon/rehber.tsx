@@ -6,6 +6,16 @@ import { useDil } from "@/components/game/dil";
 import { Dugme } from "@/components/game/dugme";
 import { RivalVoice } from "@/components/game/rival-voice";
 import { useSahne } from "@/components/game/sahne/baglam";
+import {
+  ADIM,
+  BAGLANTILAR,
+  baglantiKayit,
+  basamak,
+  gorevEngeli,
+  soz,
+  ulasilir,
+  type Yol,
+} from "@/game/baglantilar";
 import { canAct } from "@/game/clock";
 import { CREW, LIFE_KID_MAX, NEIGHBORHOODS, PARTNERS, ihanetSeviye } from "@/game/data";
 import { freeCrew } from "@/game/formulas";
@@ -21,7 +31,7 @@ const PARTNER_EN: Record<string, { title: string; desc: string }> = {
   p4: { title: "Till / nightclub", desc: "She keeps the accounts. When she sits at your table, the district hears." },
 };
 
-type Bolum = "gonul" | "ekip" | "rakip" | "aile";
+type Bolum = "gonul" | "ekip" | "rakip" | "tanidik" | "aile";
 
 /** Everybody the boss can ring: his heart, his men, his rivals, the registry office. */
 export default function Rehber({ player }: { player: Player }) {
@@ -36,12 +46,14 @@ export default function Rehber({ player }: { player: Player }) {
           { id: "gonul", ad: d("İlişkiler", "Relationships", "Relacje") },
           { id: "ekip", ad: d("Çete", "Crew", "Ekipa") },
           { id: "rakip", ad: d("Rakipler", "Rivals", "Rywale") },
+          { id: "tanidik", ad: d("Tanıdıklar", "People", "Znajomi") },
           { id: "aile", ad: d("Nikâh", "Wedding", "Ślub") },
         ]}
       />
       {bolum === "gonul" ? <Gonul player={player} /> : null}
       {bolum === "ekip" ? <Ekip player={player} /> : null}
       {bolum === "rakip" ? <Rakipler player={player} /> : null}
+      {bolum === "tanidik" ? <Tanidiklar player={player} /> : null}
       {bolum === "aile" ? <Aile player={player} /> : null}
     </>
   );
@@ -264,6 +276,100 @@ function Rakipler({ player }: { player: Player }) {
             </Kart>
           );
         })}
+    </>
+  );
+}
+
+const iki = (n: number) => String(n).padStart(2, "0");
+const YOLLAR: readonly Yol[] = ["a", "b", "red"];
+
+/** The six literary acquaintances: where and when they can be found, what they say, and the job each one has. */
+function Tanidiklar({ player }: { player: Player }) {
+  const { d, lang, para } = useDil();
+  const i = lang === "pl" ? 2 : lang === "en" ? 1 : 0;
+  const konus = useGame((s) => s.baglantiKonus);
+  const gorev = useGame((s) => s.baglantiGorev);
+  const blocked = !canAct(player);
+  return (
+    <>
+      <p className="cete-tel-soz">
+        {d(
+          "Şehrin kıyısında köşesinde altı kişi. Her birinin yeri ve saati belli. Günün ilk konuşması yakınlığı artırır; 20 olunca bir iş açılır: iki yol, bir ret. Her yol birini sevindirir, birini kırar.",
+          "Six people on the edges of the city. Each has a place and hours. The first talk of a day brings you closer; at 20 a job opens: two ways and a refusal. Every way pleases one of them and hurts another.",
+          "Sześć osób na obrzeżach miasta. Każda ma swoje miejsce i godziny. Pierwsza rozmowa dnia zbliża was; przy 20 pojawia się sprawa: dwa wyjścia i odmowa. Każde wyjście kogoś cieszy, a kogoś rani.",
+        )}
+      </p>
+      {BAGLANTILAR.map((k) => {
+        const r = baglantiKayit(player, k.id);
+        const burada = ulasilir(k, player.saat);
+        const arayan = player.baglantiArayan === k.id;
+        const kapanan = r.q === "a" || r.q === "b" || r.q === "red" ? k.gorev[r.q] : null;
+        return (
+          <Kart
+            key={k.id}
+            id={`tanidik-${k.id}`}
+            tur="kisi"
+            ayak={
+              <>
+                <Dugme className="is-hamle" disabled={blocked || !burada} onClick={() => konus(k.id)}>
+                  {r.n === 0 ? d("Tanış", "Meet", "Poznaj") : d("Konuş", "Talk", "Porozmawiaj")}
+                </Dugme>
+                {r.q === "acik"
+                  ? YOLLAR.map((yol) => {
+                      const t = k.gorev[yol];
+                      return (
+                        <Dugme
+                          key={yol}
+                          tur="cizgi"
+                          disabled={blocked || gorevEngeli(player, k.id, yol) !== null}
+                          onClick={() => gorev(k.id, yol)}
+                        >
+                          {t.ad[i]}
+                          {t.bedel ? ` · ${para(t.bedel)}` : ""}
+                          {t.takat ? ` · ${d("racon", "stamina", "wytrzymałość")} ${t.takat}` : ""}
+                        </Dugme>
+                      );
+                    })
+                  : null}
+              </>
+            }
+          >
+            <div className="cete-kisi">
+              <span className="cete-foto yuz" data-yok={!burada}>
+                <Portre kim={k.ad} renk="#e8c98a" />
+              </span>
+              <div>
+                <h3 lang="tr">{k.ad}</h3>
+                <p className="kucuk soluk">{k.rol[i]}</p>
+                <p className="kucuk">
+                  {k.yer[i]} · {iki(k.saat[0])}:00–{iki(k.saat[1])}:00
+                </p>
+              </div>
+            </div>
+            <div className="cete-olcu">
+              <span>{ADIM[basamak(r.g)][i]}</span>
+              <span>
+                {d("yakınlık", "closeness", "bliskość")} {Math.round(r.g)}
+              </span>
+              <span className={burada ? undefined : "az"}>
+                {burada ? d("şimdi burada", "here now", "jest teraz") : d("şimdi yok", "not here now", "teraz nie ma")}
+              </span>
+            </div>
+            {r.soz || arayan ? <p className="cete-tel-balon">{(r.soz ? soz(k, r.soz) : k.ara)[i]}</p> : null}
+            {r.q === "acik" ? (
+              <>
+                <h4>{k.gorev.ad[i]}</h4>
+                <p className="aciklama">{k.gorev.soz[i]}</p>
+              </>
+            ) : null}
+            {kapanan ? (
+              <p className="kucuk soluk">
+                {k.gorev.ad[i]}: {kapanan.ad[i]}
+              </p>
+            ) : null}
+          </Kart>
+        );
+      })}
     </>
   );
 }

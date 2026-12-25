@@ -30563,6 +30563,258 @@
           "yz": 1
         }
       ]
+    },
+    {
+      "id": "lit_partal_benjamin",
+      "baslik": "Berber ve Yol Arkadaşı",
+      "metin": "Ordugâhın berberi Partal Benjamin yolculukta yanınızdan ayrılmıyor Şehzadem. Tıraş ederken Frenk tacirlerden kaptığı yarım yamalak Latinceyle kehanet de satıyor. Köprüden, salı gününden ve hayaletten korkar; yine de her geçitte ilk o görünür.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Partal Benjamin kurgu bir kişidir, dönemin kayıtlarında böyle biri yoktur; bir roman kahramanından esinle yazılmıştır. Kart tarih iddiası taşımaz.",
+      "celiski": false,
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "zorunlu": false,
+      "tekrar": false,
+      "agirlik": 0.6,
+      "secenekler": [
+        {
+          "id": "yaninda_tut",
+          "metin": "Yol arkadaşın olsun",
+          "sonuc": "Berberi yanına aldın. Askerler onun korkularına gülüyor; gülerken yolun uzunluğunu unutuyorlar.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -3,
+            "mesruiyet": {
+              "halk": 3,
+              "ulema": -2
+            },
+            "bezginlik": -1
+          }
+        },
+        {
+          "id": "kopru",
+          "metin": "Köprüdeki hayaleti yakalat",
+          "sonuc": "Berberi önden yolladın: eski köprüdeki hayalet, geçiş parası toplayan iki eşkıya çıktı.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": 4,
+            "mesruiyet": {
+              "gazi": 2,
+              "ulema": -2
+            }
+          },
+          "zar": {
+            "olasilik": 0.3,
+            "metin": "Eşkıyalar kaçarken köprünün korkuluğunu yıktı; halk hayaletin öfkelendiğine inandı.",
+            "etki": {
+              "mesruiyet": {
+                "halk": -4
+              }
+            }
+          }
+        },
+        {
+          "id": "yasakla",
+          "metin": "Kehanet satmasını yasakla",
+          "sonuc": "Kehaneti yasakladın. Berber sustu, usturası hızlandı.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 3,
+              "halk": -2
+            }
+          }
+        }
+      ],
+      "gorsel": "genel.hamam"
+    },
+    {
+      "id": "lit_bilgin_yildizci",
+      "baslik": "Yıldızlara Bakan İhtiyar",
+      "metin": "Eski bir müezzin, Bilgin Yıldızcı, minareden inmiş; pirinç usturlabıyla geceleri göğe bakıyor Şehzadem. Tarih veriyor, açıklama yapmıyor: \"Sizi bekliyordum. Dün gelecektiniz, bulut vardı.\" Üç yıldızın işaretini haritada göstermek istiyor.",
+      "tema": "kisi",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU"
+      ],
+      "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Bilgin Yıldızcı kurgu bir kişidir; bir roman kahramanından esinle yazılmıştır. Yıldızlara bakıp gün seçmek dönem için genel bir çerçevedir; buradaki kehanet tarih iddiası taşımaz.",
+      "celiski": false,
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "zorunlu": false,
+      "tekrar": false,
+      "agirlik": 0.6,
+      "secenekler": [
+        {
+          "id": "eslestir",
+          "metin": "Üç işareti haritaya işlet",
+          "sonuc": "İşaretleri haritaya işlettin. İhtiyar yalnız bir gün söyledi; o gün ne olacağını söylemedi.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 2,
+              "ulema": -3
+            },
+            "tedbir": 1
+          }
+        },
+        {
+          "id": "ulemaya_sor",
+          "metin": "İşi ulemaya sor",
+          "sonuc": "Ulemaya danıştın: gün seçmek kulun işi değildir, dediler. İhtiyar başını salladı, usturlabını bırakmadı.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 4,
+              "halk": -2
+            }
+          }
+        },
+        {
+          "id": "geri_yolla",
+          "metin": "Minaresine geri yolla",
+          "sonuc": "İhtiyarı minaresine yolladın. Giderken söylendi: yıldız yalan söylemez, okuyan yanılır.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 1,
+              "halk": -2
+            }
+          }
+        }
+      ],
+      "gorsel": "genel.ruya"
+    },
+    {
+      "id": "lit_meddah_rustem",
+      "baslik": "Kıssahanın Hikâyesi",
+      "metin": "Ordugâha bir kıssahan geldi Şehzadem; askerlere Şehname'den Rüstem Pehlivan'ı anlatıyor. Bu gece en ağır yerindeymiş: pehlivan, adını sormadan dövüştüğü gencin kim olduğunu iş işten geçince öğrenir. Dinleyenler birbirine bakıyor; karşı ordugâhta onların da kardeşleri var.",
+      "tema": "halk",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU",
+        "TDV-MEDDAH",
+        "TDV-KISSAHAN",
+        "TDV-SAHNAME"
+      ],
+      "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Dayandığı çerçeve: meddah sözü Osmanlılarda kıssahan ve şehnamehan yerine de kullanılmıştır; Osmanlı sarayında başlangıçtan beri hikâye anlatanlar bulunduğu bilinir (TDV-MEDDAH). Kıssahanlar Şâhnâme'deki hikâyelere çokça yer vermiştir (TDV-KISSAHAN). Rüstem, Firdevsî'nin destanının baş kahramanlarındandır (TDV-SAHNAME). Kıssahanın gelişi ve o gece kurgudur; anlatılan, bir destanın hikâyesidir, tarih değildir.",
+      "celiski": false,
+      "kosul": {
+        "durum": "hukumdar",
+        "rakipEnAz": 1
+      },
+      "zorunlu": false,
+      "tekrar": false,
+      "agirlik": 0.6,
+      "secenekler": [
+        {
+          "id": "dinle",
+          "metin": "Sonuna kadar anlatsın",
+          "sonuc": "Hikâye sonuna kadar anlatıldı. O gece kimse karşı ordugâha sövmedi.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "halk": 4,
+              "gazi": -3
+            }
+          }
+        },
+        {
+          "id": "zaferle_bitir",
+          "metin": "Hikâyeyi zaferle bitirt",
+          "sonuc": "Kıssahana sonu değiştirttin: pehlivan düşmanını yendi, kimse kimsenin oğlu çıkmadı.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -3,
+            "asker": 2,
+            "mesruiyet": {
+              "gazi": 3,
+              "halk": -2
+            }
+          }
+        },
+        {
+          "id": "gonder",
+          "metin": "Kıssahanı ordugâhtan çıkar",
+          "sonuc": "Kıssahanı yolladın. Askerler hikâyenin sonunu birbirine sordu; herkes başka anlattı.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "ulema": 2,
+              "halk": -3
+            }
+          }
+        }
+      ],
+      "gorsel": "genel.asik"
+    },
+    {
+      "id": "lit_ogdulmis_ogutleri",
+      "baslik": "Ögdülmiş'in Öğütleri",
+      "metin": "Doğudan gelen bir kâtip, eski bir Türkçe kitaptan öğütler okuyor Şehzadem: akıllı vezir Ögdülmiş, hükümdarına komutanın, elçinin ve hazinedarın nasıl seçileceğini anlatırmış. \"Elçi mi seçeceksin? Önce ne içtiğine bak, sonra diline.\" Divanda herkes kendini tarttı.",
+      "tema": "saray",
+      "etiket": "alternatif",
+      "kaynak": [
+        "KURGU",
+        "TDV-KUTADGU"
+      ],
+      "kaynakNotu": "Kurgusal durum; belgeli bir olaya dayanmaz. Dayandığı gerçek: Kutadgu Bilig'i Yûsuf Has Hâcib 1069-70'te yazdı; eserde aklı temsil eden Ögdülmiş kumandanın, elçinin ve hazinedarın niteliklerini anlatır (TDV-KUTADGU). Eserin bu yıllarda Osmanlı ülkesinde okunduğunu gösteren bir belge yoktur; kâtibin gelişi ve okunan söz kurgudur.",
+      "celiski": false,
+      "kosul": {
+        "durum": "hukumdar"
+      },
+      "zorunlu": false,
+      "tekrar": false,
+      "agirlik": 0.6,
+      "secenekler": [
+        {
+          "id": "sina",
+          "metin": "Üç makamı bu öğütle sına",
+          "sonuc": "Komutanı, elçiyi ve hazinedarı öğüde göre sınadın. Biri geçti, ikisi küstü.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "hanedan": 3
+            },
+            "sadakat": {
+              "@bey": -5,
+              "@vezir": 4
+            }
+          }
+        },
+        {
+          "id": "yazdir",
+          "metin": "Öğütleri yazdır, medreseye ver",
+          "sonuc": "Öğütleri yazdırıp medreseye verdin; müderrisler eski Türkçeyi sökene dek üç kâtip eskidi.",
+          "etiket": "alternatif",
+          "etki": {
+            "akce": -5,
+            "mesruiyet": {
+              "ulema": 4,
+              "gazi": -2
+            }
+          }
+        },
+        {
+          "id": "gec",
+          "metin": "Öğüt karın doyurmaz de, geç",
+          "sonuc": "Kâtibi yoluna gönderdin: sefer zamanı öğüt dinlenmez.",
+          "etiket": "alternatif",
+          "etki": {
+            "mesruiyet": {
+              "gazi": 2,
+              "ulema": -3
+            }
+          }
+        }
+      ],
+      "gorsel": "genel.ogut"
     }
   ]
 }

@@ -37,7 +37,7 @@
         ysg: ['Huzursuzluk ve sinirlilik başladı.', 'Uyku zor geliyor; yatakta dönüp duruyorsun.', 'İştah yok, her şeye parlıyorsun.', 'Rüyalar çok canlı; ter içinde uyanıyorsun.', 'Gerginlik sürüyor ama araları açılıyor.', 'İştahın yavaş yavaş dönüyor.', 'Uyku toparlanıyor; rüyalar hâlâ çok canlı.', 'Belirtiler hafifliyor; uyku birkaç hafta daha nazlanabilir.'],
         mal: '[[ot]]', stokEylem: '[[Torbacı]]yla buluş', stokAc: 'Üç gecelik [[torba]]. Kokusu evin içine siner.',
         stokAl: 'Parkın arkasında [[torbacı]]dan bir [[torba]] aldın.', gece: '[[Torbacı]]yı aradın, köşede buluştunuz',
-        kulU: 'Bir tane [[sardın]], sonra bir tane daha. [[Kafa]] ağır, tavan yavaşça dönüyor.', kulK: 'Yarım bir [[cigara]]. "Sadece uyumak için" dedin.',
+        kulU: 'Bir tane [[sardın]], sonra bir tane daha. [[Kafa]] ağır, tavan yavaşça dönüyor.', kulK: 'Yarım bir [[cigara]]. "Kokusu sabaha kalmaz" dedin. Kaldı.',
         hang: 'Kafan hâlâ bulanık; sabahki [[uyuşukluk]] geçmiyor.', yoksun: 'Uyku gelmiyor, her şey sinirine dokunuyor.',
         kaanTeklif: 'bizde [[sarıyoruz]], gel 🌿', kaanMal: '[[Mal]] süper geldi [[kanka]], böylesi görülmedi 😏',
         satici: '"[[Mal]] geldi. Eski yer, eski saat."', saticiAd: 'Bilinmeyen numara',
@@ -303,10 +303,10 @@
     { id: 'sus', ad: '"Sus."', istek: 0, q: 0, sans: true, ses: ['Beni susturamazsın. Ben sensin.', '…', 'Sustum. Ama buradayım.'] },
   ];
   const SES_TUR2 = [
-    { id: 'direnc', ad: '"İkna edemezsin."', istek: -3, q: 1, ses: ['Göreceğiz.', 'Gece uzun.'] },
+    { id: 'direnc', ad: '"İkna edemezsin."', istek: -3, q: 1, ses: ['Göreceğiz. Gece yarısı daha gelmedi.', 'Gece uzun. Sen yorgunsan ben rahatlarım.'] },
     { id: 'ara', ad: 'Birini ara', istek: 0, q: 0, ara: true, ses: [] },
     { id: 'nefes', ad: 'Derin nefes al, saydır', istek: -2, q: 1, ses: ['Nefes almak bir şey değiştirmez.', 'On saydın. Ben hâlâ buradayım.'] },
-    { id: 'tamam', ad: '"Tamam, kazandın."', istek: 5, q: -2, ses: ['Biliyordum.', 'Hep kazanırım.'] },
+    { id: 'tamam', ad: '"Tamam, kazandın."', istek: 5, q: -2, ses: ['Biliyordum. Sen de biliyordun, o yüzden sustun.', 'Hep kazanırım demem. Sen her seferinde aynı cümleyle gelirsin.'] },
   ];
 
   /* ---------- Karakter konuşmaları (bağlama göre dallanan) ---------- */
@@ -339,7 +339,7 @@
         ] },
         { id: 'b', soz: 'Gurur duyuyorum. Bugün zor bir an oldu mu?', sec: [
           { ad: '"Öğlen bir an… geçti."', puan: 1, etki: { istek: -3 }, cevap: '"Geçti işte. Hep geçiyor."' },
-          { ad: '"Sen yanımdayken daha kolay."', puan: 2, etki: { bag: 3, mood: 3 }, cevap: 'Deniz gülümsedi.' },
+          { ad: '"Sen yanımdayken daha kolay."', puan: 2, etki: { bag: 3, mood: 3 }, cevap: 'Deniz gülümsedi, bir şey demedi. Elini elinin üstüne koydu.' },
         ] },
       ];
       if (c.biliyor && kul) return [
@@ -457,7 +457,145 @@
       for (const [k, arr] of Object.entries(ek)) { const eski = D[k] == null ? [] : Array.isArray(D[k]) ? D[k] : [D[k]]; D[k] = eski.concat(arr.filter((x) => !eski.includes(x))); }
     }
   }
-  const ICERIK = { ARGO, DURUMLAR, MADDELER, SOZLUK, SES_TUR1, SES_TUR2, diyalog, etkilesim, ayniAile, BASKILAYICI };
+  /* ---------- Edebiyat komşuları: mahalleye sonradan gelen dört kişi (docs/npc/TarikLab_NPC_kadrosu.md, ilk dalga) ----------
+     Adlar oyundaki adlardır; "esin" yalnız kartta görünür. Herkes yetişkin. Doz, yöntem, tedarik yok.
+     soz: basamağa göre konuşma (0 yabancı, 1 tanıdık, 2 dost, 3 sırdaş ve üstü), an: oyuncuyla ilgili hatırladıkları, haber: başkasından duydukları. */
+  const KOMSU = {
+    mermer: {
+      ad: 'Mermer Usta', tamAd: 'Mecit Marmara', yas: 52, rol: 'eski memur', esin: 'Marmeladov · Suç ve Ceza · Dostoyevski', ister: 'Kızının affı', korkar: 'Eve dönmek',
+      tanisma: '"Sayın beyefendi, bir insanın gidecek yeri olması lazım, değil mi?"', gel: '"Yarın yine teşrif eder misiniz? Bir insanın bekleyeceği biri de olması lazım."',
+      soz: [
+        ['"Arz edeyim: bu masa bana tahsis edilmedi. Ben işgal ettim."', '"Otuz bir yıl evrak imzaladım efendim. Kendi hayatımın altına imza atamıyorum."', '"Bugün içmedim desem tekzip edersiniz. Az içtim. Kayıtlara öyle geçsin."'],
+        ['"Hesabı sormayınız. Sidre Hanım\'ın defterinde benim sayfam, mütalaası alınmamış bir dosyadır."', '"Zatıâlinize bir hususu tebliğ edeyim: insan utandığı yere gidemez, utanmadığı yerde de duramaz."', '"Çocuklara horoz şekeri almıştım. Ceketimin cebindeydi. Ceket nerede, onu da ben bilmiyorum."'],
+        ['"Kızım Safiye gelirse beni görmediniz. Gelmezse… yine görmediniz."', '"Kapıyı Safiye açarsa girerim. Başkası açarsa… merdiveni inmek çıkmaktan kolaydır beyefendi."', '"Sabahları parkta oturuyorum. Bizim pencere oradan görünür. Bakıyorum; tebligat yapılmış sayılmaz."'],
+        ['"İçiyorum, çünkü orada acı arıyorum. Buluyorum da."', '"Beş gündür eve gitmedim. Maaşı da götürmedim. Maaş bende değil artık; tutanağı da yok."', '"Siz her akşam bir sesle pazarlık ediyorsunuz. Ben o pazarlığı otuz yıl önce kaybettim; usulünü bilirim, kazanmasını bilmem."'],
+      ],
+      kizgin: ['"Acımayın! Hayır, acıyın. Tek bir kişi acısın."', '"Benim hakkımda tahkikat mı yaptınız? Dosyamı benden önce mi okudunuz?"'],
+      sonra: ['"Poliklinikte sıra numaram kırk iki. İlk defa bir kuyruğun sonunu görmek istiyorum."', '"Rakam küçük, ama resmî: içmediğim günleri sayıyorum. Elle, tek tek."', '"Safiye bana çay koydu. Şekerini sormadan koydu. Bundan büyük terfi görmedim."'],
+      an: {
+        soz_tuttu: '"Geleceğim dediniz, geldiniz. Bu memlekette bu bir usulsüzlüktür efendim. Şaşırdım."',
+        soz_tutmadi: '"Dün bekledim. Tutanak tutmadım; ama bekledim."',
+        yardim: '"O akşam zile siz bastınız. Bunu bir kâğıda yazdım. Kâğıdı kaybettim; ama yazdım."',
+        kirgin: '"Kızımı bir yabancı savundu, ben köşemde oturdum. Size teşekkür borçluyum; onu da ödeyemiyorum."',
+        kayma: '"Dün gece siz de… Tekzip etmeyin efendim. Ben de etmem."',
+        temiz: '"Kaç gecedir temizmişsiniz, duydum. Tebrik edecektim; elim titrer diye uzatmadım."',
+      },
+      haber: {
+        tanik: '"Kızımın adını temize çıkaran sizmişsiniz. Ben babasıyım; ben çıkaramadım."',
+        odedi: '"Parayı siz kapatmışsınız. Safiye bunu borç sayar. Ben de sayarım; benimki ödenmez yalnız."',
+        horoz_kiz: '"Şekerleri Safiye\'ye vermişsiniz. Bana sormadan. Doğrusu da oydu; ama sorulmayı isterdim."',
+        kayikci: '"Sidre Hanım size Kayıkçı\'nın yerini söylemiş. Bana söylemedi. Demek siz karşıya geçecek adamsınız."',
+        meryem: '"Garaj otelindeki Meryem Hanım hesabımı sormadı. Sormayan insandan korkarım; ona borcum büyür."',
+        sidre: '"Sidre Hanım kapıyı sürgüleyince korkmayınız. O, içeridekini değil dışarıdakini kilitler."',
+      },
+    },
+    safiye: {
+      ad: 'Safiye', tamAd: 'Safiye Marmara', yas: 20, rol: 'Mermer Usta\'nın kızı', esin: 'Sonya · Suç ve Ceza · Dostoyevski', ister: 'Küçük kardeşlerinin kurtulması', korkar: 'Birinin yalnız başına acı çekmesi',
+      tanisma: '"Girebilir miyim? Rahatsız ettiysem gideyim."', gel: '"Yarın da buralardayım. Gelirseniz sevinirim; gelmezseniz kızmam."',
+      soz: [
+        ['"Sıra bende değil. Ben beklerim, siz geçin."', '"Babamı gördünüz mü? Görmediyseniz de söyleyin. Bilmek, beklemekten hafif."', '"Üç kardeşim var. En küçüğü ayakkabısını ters giyiyor; düzeltmiyorum, öyle seviyor."'],
+        ['"Ben yorulmam. Yorulursam da söylemem; söyleyince yorgunluk onların oluyor."', '"Babam kötü adam değil. Kötü olsaydı utanmazdı."', '"Akşamları şu bankta otururum. Meyhanenin kapısı buradan görünür. Girmem; çıkanı sayarım."'],
+        ['"Siz de birinden saklıyorsunuz. Sormuyorum. Yalnız, saklarken çok yoruluyor insan; onu biliyorum."', '"Size dua ediyorum. Kızmayın; verecek başka bir şeyim yok."', '"Bu kolyeyi annem yonttu. Tahta. Değeri yok; o yüzden kimse elimden almadı."'],
+        ['"Git, söyle. Ben de seninle gelirim. Sonuna kadar."', '"Bir gün biri cebime bir şey koyacak diye korkardım. Almadığın şeyin hesabını vermek, aldığından ağır."', '"Yalnız çekilen acıya dayanamıyorum. Benimki olsun, onunki olsun. Sizinki de."'],
+      ],
+      kizgin: ['"Bana ne yaptınız demiyorum. Kendinize ne yaptınız?"', '"Benim yerime karar verdiniz. İyi niyetle. En çok da o acıtıyor."'],
+      sonra: ['"Babam dün akşam sofraya oturdu. Çatalı tutan eli titriyordu. Kimse bakmadı; hepimiz gördük."', '"Poliklinikte bana da sordular: \'Yakını mısınız?\' \'Evet\' demek ne güzelmiş."', '"En küçüğümüz babamın dizine oturdu. Ayakkabısı yine ters."'],
+      an: {
+        soz_tuttu: '"Geldiniz. Geleceğini söyleyenlerin çoğu gelmez; onun için teşekkür ederim."',
+        soz_tutmadi: '"Gelecektiniz. Bekledim, sonra kardeşlerimi yatırdım. Olur böyle."',
+        yardim: '"O gün yanımda durdunuz. Kimseye anlatmadım; anlatırsam küçülür diye."',
+        kirgin: '"O gün başınızı çevirdiniz. Kızmadım. Yalnız, gördüğünüzü gördüm."',
+        borc: '"Verdiğiniz parayı yazdım. Azar azar öderim. Reddetmeyin; borçsuz kalmak benim tek lüksüm."',
+        kayma: '"Dün gece zor geçmiş. Sormuyorum. Buradasınız; bugünlük bu yeter."',
+        temiz: '"Geceleri sayıyormuşsunuz. Ben de sayıyorum sizinkileri. İzin almadan; affedin."',
+      },
+      haber: {
+        eve: '"Babamı kapıya kadar siz getirdiniz. Zile basan el sizinmiş; kardeşlerim söyledi."',
+        tedavi: '"Babamı polikliniğe yazdırmışsınız. Bana sormadınız… Ama yazdırdınız. İkisini birden taşıyorum."',
+        horoz_baba: '"Şekerleri babama vermişsiniz. Cebinde eve getirdi. Biri kırılmıştı; küçükler onu paylaştı."',
+        meryem: '"Otelde Meryem Abla var. Babamın hesabını kendi cebinden kapatmış. Bana söylemedi; kâğıdı çöpte gördüm."',
+        sidre: '"Sidre Hanım babama içki vermiyormuş artık. Çorba veriyormuş. Parasını da almıyormuş; bunu borç sayıyorum."',
+        mermer: '"Babam sizi anlatıyor. \'Bir beyefendi var\' diyor. Adınızı bilmiyor; ama geldiğiniz saati biliyor."',
+      },
+    },
+    sidre: {
+      ad: 'Sidre', tamAd: 'Sidre Hanım', yas: 45, rol: 'meyhanenin sahibi', esin: 'Siduri · Gılgamış Destanı', ister: 'Müşterisinin evine dönmesi', korkar: 'Geri dönmeyenler',
+      tanisma: '"Yüzün çökmüş yolcu. Önce otur, ölümsüzlük bekler."', gel: '"Yarın gel. Tabağını ayırırım; ayırdığım tabağı geri koymayı sevmem."',
+      soz: [
+        ['"Sana kadeh yok. Çorba var, ekmek var, sandalye var. Üçü de bedava değil ama veresiye."', '"Buraya gelen herkes bir şey arıyor. Bulan görmedim. Doyan gördüm."', '"Sürgüyü çektim. Dışarıdan kimse girmez; içeriden istediğin an çıkarsın."'],
+        ['"Ece\'yi ben yetiştirdim. Dili benden keskin; ama kasayı hâlâ ben sayarım."', '"Müşterinin iyisi evine dönendir. Dönmeyenin parası elimde soğuyor."', '"Kaç geceyi sayıyorsun? Sayma demiyorum. Sabahları da say."'],
+        ['"Karnın dolu olsun, sevdiğinin elinden tut. Aradığın bundan ibaret."', '"Sabah erkenden bakkala giderim, mutfak için. Haftada bir sabah da gölete inerim; onu sorma."', '"Aç adam yanlış kapıyı çalar. Ondan önce tabak koyarım, sonra soru sorarım."'],
+        ['"Kayıkçı\'yı soruyorsun. Yerini bir ben bilirim. Soranların çoğu karşıya geçmek değil, kaçmak ister; onları göndermem."', '"Şu sarı küpü görüyor musun? İçinde ilk müşterimin hesabı durur. Ödemedi. Dönmedi de."', '"Ben de içtim yolcu. Tezgâhın bu yanına geçmem ondandır."'],
+      ],
+      kizgin: ['"Kapımı kırma. Açacaktım."', '"Arkamdan sormuşsun. Bilirim; bu sokakta söz benden önce bana gelir."'],
+      sonra: ['"Kayıkçı seni sormuş. \'Kürek çekmeyi öğrendi mi?\' demiş. \'Öğreniyor\' dedim."', '"Marmara\'nın masasını kaldırmadım. Boş dursun; boş masa da bir şey anlatır."', '"Soframa oturanı unutmam. Kalkıp evine gideni hiç unutmam."'],
+      an: {
+        soz_tuttu: '"Otururum demiştin, oturdun. Söz tutanın çorbasına bir kepçe fazla koyarım."',
+        soz_tutmadi: '"Tabağın soğudu dün. Isıtmam; yenisini koyarım. Ama saydım."',
+        yardim: '"Marmara\'yı evine sen götürdün. O gece kasayı saymadım; eksik çıkarsa çıksın dedim."',
+        kirgin: '"O gün \'benim işim değil\' dedin. Doğru, değildi. Benim de değildi; ben yine de yaptım."',
+        kayma: '"Dün gece kaydın. Sormadım; sandalyeye oturuşundan bildim."',
+        temiz: '"Yüzüne renk gelmiş. Kaç gece oldu, söyleme. Ben yüzden okurum."',
+      },
+      haber: {
+        eve: '"Marmara evine girmiş diyorlar. Kapıyı kızı açmış. Bu gece sürgüyü erken çekerim."',
+        tanik: '"Garsonu konuşturan senmişsin. O çocuğun işi bende; korkmasın. Lütfi Bey\'e bu kapı kapandı."',
+        horoz_baba: '"Marmara cebinden iki horoz şekeri çıkardı, masaya koydu. Yemedi. Baktı."',
+        meryem: '"Garajdaki Meryem\'i tanır mısın? Benim bulaşığımı yıkardı. Şimdi başkalarının hesabını yıkıyor."',
+        safiye: '"Kız dün kapıdan baktı, girmedi. Babasını değil, babasının oturduğu sandalyeyi aradı gözüyle."',
+        mermer: '"Marmara resmî konuşur. Dilekçe gibi adam. Kime verileceğini bilmiyor yalnız."',
+      },
+    },
+    meryem: {
+      ad: 'Meryem Han', tamAd: 'Meryem Han', yas: 37, rol: 'garaj otelinde kat görevlisi', esin: 'Maritornes · Don Quijote · Cervantes', ister: 'Kendi odasının anahtarı', korkar: 'Otelin el değiştirmesi',
+      tanisma: '"Oda yok. Dur, yüzün sarı. Otur, su vereyim."', gel: '"Yarın gel. Bardak burada."',
+      soz: [
+        ['"İç. Sonra konuşursun. Konuşmazsan da olur."', '"Bu sokakta işin yoksa durma. Varsa da durma."', '"On dört oda, on dört çarşaf. Belim tuttu. Otur şuraya."'],
+        ['"Parası olan yukarı çıkar. Olmayan burada oturur. İkisine de aynı bardak."', '"Ellerin titriyor. Sormadım. Bardağı iki elle tut."', '"Haftada bir, ikindiden sonra bakkala inerim. İşim var. Sorma."'],
+        ['"Bu otelde herkes bir gece kaldığını sanıyor. Ben on bir yıldır kalıyorum."', '"Anahtarların hepsi bende. Kendi odamınki yok. Odam yok çünkü."', '"Gece gelme buraya. Gündüz gel. Gündüz su veririm; gece bir şey veremem."'],
+        ['"Üç numaranın hesabını kapattım. Otelin sahibi bilmez. Sen de bilme."', '"Otel satılacak diyorlar. Satılırsa bu merdivenin altında kim oturur, onu düşünen yok."', '"Parasız kalanı sokağa koymam. Sokak onu benden iyi tanıyor; geri vermiyor."'],
+      ],
+      kizgin: ['"Bağırma. Üst katta uyuyan çocuk var."', '"Bir şey demiyorum. Bardağı yıkadım, kaldırdım."'],
+      sonra: ['"Memur evine gitmiş. Üç numarayı havalandırdım."', '"Su ister misin? Sormam aslında. Koyarım."', '"Otel el değiştirirse anahtarları sayarlar. Biri eksik çıkacak. Sende olan."'],
+      an: {
+        soz_tuttu: '"Geldin. Bardak yerinde."',
+        soz_tutmadi: '"Dün gelmedin. Su ısındı, döktüm."',
+        yardim: '"Paketi sahibine götürmüşsün. İyi. Su?"',
+        kirgin: '"Paket bende kaldı. Ben götürdüm. Yol uzunmuş."',
+        kayma: '"Dün gece bu sokaktaydın. Gördüm. Bir şey demedim. Su?"',
+        temiz: '"Yüzün sarı değil bugün. İyi."',
+      },
+      haber: {
+        eve: '"Memur evine dönmüş. Sen götürmüşsün. Üç numaranın anahtarını yerine astım."',
+        tanik: '"Kızı hırsız yapacaklarmış. Yaptırmamışsın. İyi."',
+        kayikci: '"Sidre sana Kayıkçı\'yı söylemiş. O kadın kolay söylemez. Suyunu iç."',
+        mermer: '"Üç numaradaki memur yastığın altına şeker koymuş. Çocuk şekeri. Beş gün ona baktım."',
+        sidre: '"Sidre\'ye söyle, tenceresi bende. Getiririm. O bana, ben ona borçluyuz; ikimiz de saymıyoruz."',
+        safiye: '"Bir kız geldi, babasını sordu. Fısıltıyla. \'Görmedim\' diyemedim."',
+      },
+    },
+  };
+  // Aynı yerde duran iki komşu, oyuncu yokken de konuşur (haritada balon)
+  const KOMSU_IKILI = {
+    'sidre+mermer': [['"Marmara, çorban soğudu."', '"Soğuk çorba da bir tebligattır hanımefendi. Aldım, kabul ettim."'], ['"Bugün kaçıncı gün?"', '"Sayı sizde hanımefendi. Ben imzayı atamıyorum."']],
+    'mermer+safiye': [['"Safiye, beni bekleme."', '"Beklemiyorum baba. Buradayım yalnızca."'], ['"Kardeşlerin sordu mu?"', '"Sordular. \'İşte\' dedim. Yalan olmasın diye bugün işe girmeni istiyorum."']],
+  };
+  /* ---------- Raf: destek merkezindeki kitaplıktan bir sayfa. Sözler asıl dilinde ve kısaltılmadan; hepsi 1929'dan önce yayımlandı.
+     Altındaki Türkçe bu oyun için yazılmış düz karşılıktır, bir yayınevi çevirisi değildir. */
+  const RAF = [
+    { yazar: 'J. W. von Goethe', eser: 'Faust', yil: 1808, soz: 'Zwei Seelen wohnen, ach! in meiner Brust, / Die eine will sich von der andern trennen', tr: 'Ah, göğsümde iki can oturuyor; biri ötekinden kopmak istiyor.' },
+    { yazar: 'F. M. Dostoyevski', eser: 'Suç ve Ceza', yil: 1866, soz: 'Ко всему-то подлец-человек привыкает!', tr: 'Şu alçak insanoğlu her şeye alışıyor!' },
+    { yazar: 'Franz Kafka', eser: 'Dönüşüm', yil: 1915, soz: 'Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt.', tr: 'Gregor Samsa bir sabah tedirgin düşlerinden uyanınca, kendini yatağında kocaman bir haşereye dönmüş buldu.' },
+    { yazar: 'F. M. Dostoyevski', eser: 'Yeraltından Notlar', yil: 1864, soz: 'Я человек больной... Я злой человек. Непривлекательный я человек.', tr: 'Ben hasta bir adamım... Kötü bir adamım. Sevimsiz bir adamım.' },
+    { yazar: 'F. M. Dostoyevski', eser: 'Suç ve Ceza', yil: 1866, soz: 'Страдание и боль всегда обязательны для широкого сознания и глубокого сердца.', tr: 'Geniş bir bilinç ile derin bir yürek için acı da ıstırap da her zaman şarttır.' },
+    { yazar: 'J. W. von Goethe', eser: 'Faust', yil: 1808, soz: 'Ich bin der Geist, der stets verneint!', tr: 'Ben hep "hayır" diyen ruhum!' },
+    { yazar: 'F. M. Dostoyevski', eser: 'Yeraltından Notlar', yil: 1864, soz: 'Клянусь вам, господа, что слишком сознавать — это болезнь, настоящая, полная болезнь.', tr: 'Yemin ederim baylar, fazla bilinçli olmak hastalıktır; gerçek, tam bir hastalık.' },
+    { yazar: 'F. M. Dostoyevski', eser: 'Suç ve Ceza', yil: 1866, soz: 'Соврать по-своему — ведь это почти лучше, чем правда по одному по-чужому; в первом случае ты человек, а во втором ты только что птица!', tr: 'Kendi aklınca yalan söylemek, başkasının aklıyla doğruyu söylemekten neredeyse iyidir: ilkinde insansın, ikincisinde yalnızca bir kuş!' },
+    { yazar: 'F. M. Dostoyevski', eser: 'Yeraltından Notlar', yil: 1864, soz: 'А ведь дважды два четыре есть уже не жизнь, господа, а начало смерти.', tr: 'İki kere iki dört ise baylar, artık hayat değil, ölümün başlangıcıdır.' },
+    { yazar: 'F. M. Dostoyevski', eser: 'Suç ve Ceza', yil: 1866, soz: 'Я не тебе поклонился, я всему страданию человеческому поклонился.', tr: 'Ben sana eğilmedim; bütün insan acısının önünde eğildim.' },
+    { yazar: 'F. M. Dostoyevski', eser: 'Yeraltından Notlar', yil: 1864, soz: 'Свету ли провалиться, или вот мне чаю не пить? Я скажу, что свету провалиться, а чтоб мне чай всегда пить.', tr: 'Dünya mı batsın, ben mi çaysız kalayım? Derim ki dünya batsın, yeter ki ben hep çayımı içeyim.' },
+  ];
+  const ICERIK = { ARGO, DURUMLAR, MADDELER, SOZLUK, SES_TUR1, SES_TUR2, diyalog, etkilesim, ayniAile, BASKILAYICI, KOMSU, KOMSU_IKILI, RAF };
   if (typeof module !== 'undefined' && module.exports) module.exports = ICERIK;
   else root.ADX_ICERIK = ICERIK;
 })(this);

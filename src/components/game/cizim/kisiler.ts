@@ -30,6 +30,14 @@ export const KISILER: Record<string, Kimlik> = {
   p3: { ten: "acik", yuz: "oval", yas: 0, sac: "dalgali", sacRenk: "#a8672c", kadin: true, giysi: "takim", giysiRenk: "#7a3b2c", giysiIc: "#efe6d8", taki: "halka", agiz: "gulus" },
   p4: { ten: "bugday", yuz: "oval", yas: 1, sac: "topuz", sacRenk: "#16100f", kadin: true, agiz: "ruj", giysi: "saten", giysiRenk: "#8a1f34", taki: "inci", ayna: true },
 
+  // --- the six literary acquaintances (src/game/baglantilar.ts), by name; our own drawings, after nobody
+  Pertev: { ten: "solgun", yuz: "ince", yas: 1, sac: "yandan", sacRenk: "#3a302b", bas: "fotr", basRenk: "#2f3238", kil: "ince", kilRenk: "#3a302b", goz: "kisik", giysi: "mont", giysiRenk: "#3c4148", giysiIc: "#8d9299", agiz: "duz" },
+  "Volfram Bey": { ten: "acik", yuz: "yuvarlak", yas: 2, sac: "kel", kil: "ince", kilRenk: "#b3aca2", gozluk: "kemik", goz: "kisik", giysi: "takim", giysiRenk: "#3f3a44", giysiIc: "#ece6da", taki: "kravat", agiz: "gulus", ayna: true },
+  "Cino Paşa": { ten: "esmer", yuz: "uzun", yas: 1, sac: "daginik", sacRenk: "#231a16", kil: "sakal", kilRenk: "#2b201b", goz: "acik", giysi: "yelek", giysiRenk: "#7a3a2a", giysiIc: "#e2d6bd", taki: "halka", agiz: "sirit" },
+  "Tuğrul Dolu": { ten: "bugday", yuz: "kare", yas: 0, sac: "arkaya", sacRenk: "#1c1512", kil: "kirli", goz: "cakir", yara: "kas", giysi: "gomlek", giysiRenk: "#e6e1d6", agiz: "asik", ayna: true },
+  "Ferhan Pala": { ten: "esmer", yuz: "ince", yas: 1, sac: "dalgali", sacRenk: "#2a1d16", kil: "uzunsakal", kilRenk: "#2f221b", goz: "acik", giysi: "kazak", giysiRenk: "#4f5a3a", agiz: "duz" },
+  "Alime Yuvan": { ten: "solgun", yuz: "oval", yas: 2, sac: "topuz", sacRenk: "#a9a39a", kadin: true, gozluk: "ince", goz: "kisik", giysi: "bluz", giysiRenk: "#3a3340", taki: "zincir", agiz: "asik" },
+
   // --- people who are only named in the ledger
   "Tefeci Nuri": { ten: "solgun", yuz: "uzun", yas: 2, sac: "kel", kil: "ince", kilRenk: "#9b948c", gozluk: "ince", giysi: "yelek", giysiRenk: "#3b3f36", giysiIc: "#d9d2c2", goz: "kisik", agiz: "gulus" },
   "Büfeci Hasan": { ten: "bugday", yuz: "yuvarlak", yas: 1, sac: "kisa", sacRenk: "#2a201b", kil: "biyik", giysi: "gomlek", giysiRenk: "#7d8f6a", agiz: "gulus", ayna: true },

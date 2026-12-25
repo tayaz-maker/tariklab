@@ -1,6 +1,7 @@
 // What you overhear in the village. Every word belongs to a building and most of them to
 // a state of affairs: the school that is closed, the road that is gone, the signed paper.
 import { seasonOf, isWet } from "./light.js";
+import { LIT_VOICES } from "../komsular.js";
 
 /** [where, Turkish, English, Polish, when]; a line without "when" may be heard any time. */
 export const VOICES = [
@@ -53,6 +54,8 @@ export const VOICES = [
   ["hotel", "Oda kalmadı, çatıyı sordular.", "No rooms left. They asked about the roof.", "Nie ma wolnych pokoi. Pytali o dach.", (c) => c.open("hotel") && c.m.tourism >= 58],
   ["hotel", "Havuz doldu, çeşme kurudu.", "The pool is full. The fountain is dry.", "Basen pełny, studnia sucha.", (c) => c.signed("hotel")],
   ["heritage", "Benden yaşlı ama benden dik duruyor.", "Older than me, and standing straighter.", "Starszy ode mnie, a stoi prościej."],
+  // the six literary neighbours: heard only once they have come, and according to what was decided
+  ...LIT_VOICES,
 ];
 /** Storks come in March and leave at the end of August. */
 export const storksHere = (month) => ["spring", "summer"].includes(seasonOf(month));
@@ -72,6 +75,8 @@ function around(s) {
     open: (id) => at(id).open,
     state: (id) => at(id).condition,
     signed: (id) => s.investors.some((o) => o.id === id && o.status === "accepted"),
+    /** What was answered in a story: true or the way taken, "declined", or nothing yet. */
+    arc: (id) => s.flags?.townArcs?.[id],
   };
 }
 /** The next word: { index, at, row }. "heard" keeps the last ones from coming back too soon. */
