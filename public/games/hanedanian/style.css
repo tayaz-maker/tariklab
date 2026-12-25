@@ -88,6 +88,9 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
 .goodtext { color: var(--good-d); }
 .votes { flex: 1; min-width: 0; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 14px; }
 .vote-line { display: flex; justify-content: space-between; gap: 12px; min-width: 0; white-space: nowrap; }
+/* The line stays thin, the finger gets more: the touch area reaches past it. */
+.vote-line { position: relative; }
+.vote-line::after { content: ""; position: absolute; inset: -6px 0; }
 .vote-line strong { overflow: hidden; text-overflow: ellipsis; }
 .vote-line .foe { color: var(--cream-soft); overflow: hidden; text-overflow: ellipsis; }
 .track { grid-column: 1; position: relative; height: 18px; background: #0b110e; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--edge); }
@@ -309,6 +312,13 @@ button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
 .board-head { display: flex; align-items: center; gap: 14px; padding: 14px 10px 12px 18px; flex: none; position: relative; border-bottom: 9px solid transparent; border-image: var(--kilim) 0 0 12 0 repeat; }
 .board-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 9px; background: var(--kilim) center / auto 9px; }
 .board-head h2 { flex: 1; display: flex; align-items: center; gap: 10px; }
+/* A title never breaks inside a word; on a narrow screen its tools take a line of their own under it. */
+.board-head h2 { overflow-wrap: break-word; }
+.board-tools { min-width: 0; }
+@media (max-width: 480px) {
+  .board-head:has(.board-tools) { flex-wrap: wrap; row-gap: 0; }
+  .board-head .board-tools { order: 3; flex: 1 0 100%; justify-content: flex-start; gap: 0 20px; margin-top: -4px; }
+}
 .board-head h2 .icon { color: var(--madder); }
 .board-tools { display: flex; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
 .board-body { flex: 1; min-height: 0; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px; }
@@ -769,6 +779,9 @@ button:active:not(:disabled, [aria-disabled="true"]), .radio:active > span, .car
   .welcome-actions { justify-items: stretch; }
 }
 @media (max-width: 380px) {
+  /* The name is one word; at 320 it has to fit whole, and the first button belongs on the first screen. */
+  .welcome h1 { font-size: clamp(38px, 13.2vw, 48px); }
+  .welcome-art { height: 34dvh; min-height: 180px; }
   .card.card { width: 62px; }
   .card .portrait { width: 56px; }
   .card-face { height: 58px; }

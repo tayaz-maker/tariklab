@@ -8,7 +8,7 @@ import { HALLER, NEDEN } from "../../src/games/social-engine/world/duygu.ts";
 import { AMACLAR, KORKULAR } from "../../src/games/social-engine/world/heves.ts";
 import { KURSLAR, MIKROFON } from "../../src/games/social-engine/world/hobi.ts";
 import { sonCuma } from "../../src/games/social-engine/sim/hobi.ts";
-import { SIZES, audit } from "./phone.mjs";
+import { SIZES, audit, parmak } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
 
@@ -111,15 +111,19 @@ export async function halChecks(browser, base, out) {
     /** One of the games, by whoever knows, with a finger on the buttons or with the keys; how it went. */
     play = async (how, picture = "", at = 4) => {
       await page.locator('#panel [data-el="basla"]').tap();
+      if (how === "finger") {
+        const over = se(parmak);
+        if (picture) {
+          await page.waitForFunction((at) => !(window.__se.el()?.s.t <= at), at, { timeout: 60000 });
+          await page.screenshot({ path: join(out, `hal-${picture}.png`) });
+        }
+        await over;
+        return page.waitForTimeout(200);
+      }
       const held = [],
-        end = Date.now() + 90000,
-        /** Where each button is: a finger that is held down is a pointer, and there is one of it. */
-        finger = async (i, down) => se(([i, down]) => {
-          const b = document.querySelector(`#panel [data-el="${i}"]`);
-          if (!b) return;
-          b.dispatchEvent(new PointerEvent(down ? "pointerdown" : "pointerup", { bubbles: true, cancelable: true, pointerId: 40 + i, pointerType: "touch", isPrimary: true }));
-        }, [i, down]);
-      let snapped = !picture;
+        end = Date.now() + 240000;
+      let snapped = !picture,
+        keys = [];
       for (;;) {
         const d = await se(() => {
           const q = window.__se.el();
@@ -127,26 +131,20 @@ export async function halChecks(browser, base, out) {
         });
         if (!d) break;
         assert.ok(Date.now() < end, "it goes on for ever");
-        for (let i = 0; i < d.keys.length; i++) {
-          const want = !!d.tut[i];
-          if (want !== !!held[i]) {
-            held[i] = want;
-            if (how === "keys") await page.keyboard[want ? "down" : "up"](d.keys[i]);
-            else await finger(i, want);
+        keys = d.keys;
+        for (let i = 0; i < keys.length; i++) {
+          if (!!d.tut[i] !== !!held[i]) {
+            held[i] = !!d.tut[i];
+            await page.keyboard[held[i] ? "down" : "up"](keys[i]);
           }
-          if (!d.vur[i]) continue;
-          if (how === "keys") await page.keyboard.press(d.keys[i]);
-          else {
-            await finger(i, true);
-            await finger(i, false);
-          }
+          if (d.vur[i]) await page.keyboard.press(keys[i]);
         }
         if (!snapped && d.t > at) {
           snapped = true;
           await page.screenshot({ path: join(out, `hal-${picture}.png`) });
         }
       }
-      for (const [i, on] of held.entries()) if (on && how === "keys") await page.keyboard.up(["ArrowLeft", "Space"][i] ?? "Space").catch(() => undefined);
+      for (const [i, on] of held.entries()) if (on) await page.keyboard.up(keys[i]).catch(() => undefined);
       await page.waitForTimeout(200);
     };
 
