@@ -381,6 +381,7 @@ spot("w.busk", "work", 29.5, 21.5, 0, 1);
 [20, 22, 23, 24, 25, 26, 27].forEach((x, i) => spot(`mk${i}`, "karsi", x + 0.5, 13.5, 0, 1, true));
 [16, 20, 29, 33].forEach((x, i) => [0, 1].forEach((k) => spot(`fu${i * 2 + k}`, "fuar", x + k * 0.9 + 0.1, (i < 2 ? 17 : 18) + 1.5, 0, -1)));
 Array.from({ length: 14 }, (_, i) => spot(`al${i}`, "alay", 12.5 + i * 2, 11.5 + (i % 2) * 0.4, 1, 0));
+[[22.1, 16.3], [26.9, 16.3], [21, 16.4], [28, 16.4], [22.7, 17.2], [26.4, 17.2], [21.5, 17.3], [27.6, 17.3], [20.4, 17.2], [28.8, 17.2], [22.1, 18.2], [27, 18.2]].forEach(([x, y], i) => spot(`sy${i}`, "seyir", x, y, 0, -1));
 
 // Rıhtım: anglers, a boatman and the pier
 [[5, 26], [9, 26], [15, 26], [20, 26], [33, 26], [39, 26]].forEach(([x, y], i) =>
@@ -515,7 +516,7 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "amhane", label: "Amhane'ye git", x: 49.5, y: 3.5 },
   // under the ironmonger's, on the glass of the pavilion, over the headman's office
   { id: "salon", label: "Spor salonuna in", x: 71.4, y: 9.6 },
-  { id: "program", label: "Köşk'ün afişine bak", x: 40.3, y: 22.5 },
+  { id: "program", label: "Köşk'ün afişine bak", x: 41, y: 24.7 },
   { id: "kutup", label: "Kütüphaneye çık", x: 99.5, y: 9.6 },
   { id: "cicekci", label: "Amgülü'nden çiçek al", x: 41, y: 15.5 },
   { id: "cesme", label: "Ampınar'dan iç", x: 11, y: 24.4 },

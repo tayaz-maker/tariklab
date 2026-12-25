@@ -7,12 +7,12 @@ import { faceLook } from "../render/folk.ts";
 import { Pix, blend, dk, hex, lt } from "../render/pix.ts";
 import { ATES, KABLO, TEL, TEZGAH, elsiz, fazi, istek, kabloY, kasikta, yolu, type Ates, type Giris, type Kablo, type OyunId, type Tel, type Tezgah } from "../sim/el.ts";
 import { yakindakiler } from "../sim/hobi.ts";
+import { agirlik, bilekRessam, pistRessam, poligonRessam } from "./el2.ts";
 import { esc } from "./esc.ts";
+import { TEN, label, r, type Is, type Ressam } from "./ressam.ts";
 import { stamp } from "./scene.ts";
 
 type Ctx = CanvasRenderingContext2D;
-/** What is on the bench: which of them, what it is called this time, how hard it is, how much one's own hand helps, who listens. */
-export interface Is { oyun: OyunId; ad: string; zor: number; el: number; dinleyen?: boolean }
 let now: { id: OyunId; s: object; g: Giris; on: boolean; quit: () => void; begin: () => void } | null = null;
 export const elOynuyor = (): boolean => !!now;
 /** What is going on, and what somebody who knows would do: for whoever looks on (the automatic player). */
@@ -40,12 +40,6 @@ export function elKey(code: string, down: boolean, again = false): boolean {
 }
 
 // ---- a stove -------------------------------------------------------------------------------------------------------------------------------------------------
-const TEN = { yesil: "#7dffb0", pembe: "#ff4fa3", sari: "#ffd23f", mavi: "#4fe3e0", krem: "#fff2d0", gece: "#1a1244" };
-type Ressam = { arka: (g: Pix) => void; ciz: (c: Ctx, s: never, still: boolean) => void; yaz: (c: Ctx, s: never, k: number, px: number) => void; say: (s: never) => string };
-const r = (c: Ctx, x: number, y: number, w: number, h: number, ink: string): void => {
-  c.fillStyle = ink;
-  c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-};
 const OLCEK = { x: 134, y: 8, w: 18, h: 62 }; // the glass on the right: how hot, and how hot it wants to be
 const ocak: Ressam = {
   arka: (g) => {
@@ -126,16 +120,6 @@ const ocak: Ressam = {
     if (next && next[2] - s.t < 2.2) label(c, `sonra ${next[0].toLocaleLowerCase("tr")}`, 8 * k, 74 * k, px * 0.86, TEN.krem);
   },
   say: (s: Ates) => (kasikta(s) >= 0 ? "Karıştır!" : s.t < 1.4 ? "Tutuyor…" : `Yeşilde: yüzde ${Math.round((s.iyi / Math.max(0.1, s.say)) * 100)}`),
-};
-const label = (c: Ctx, t: string, x: number, y: number, px: number, ink: string): void => {
-  c.font = `700 ${px}px ui-sans-serif, system-ui, sans-serif`;
-  c.textBaseline = "alphabetic";
-  c.lineWidth = px * 0.28;
-  c.strokeStyle = "#120a34";
-  c.lineJoin = "round";
-  c.strokeText(t, x, y);
-  c.fillStyle = ink;
-  c.fillText(t, x, y);
 };
 
 // ---- three strings -------------------------------------------------------------------------------------------------------------------------------------------
@@ -267,7 +251,7 @@ const kutu: Ressam = {
   },
   say: (s: Kablo) => (s.oldu ? (s.yanlis.length ? "Bu sefer o." : "Ta kendisi.") : `Kutu ${Math.min(KABLO.tur, s.tur + 1)}/${KABLO.tur}${s.yanlis.length ? " · o değil, bir daha bak" : ""}`),
 };
-const RESSAM: Record<OyunId, Ressam> = { ates: ocak, tel: teller, kablo: kutu };
+const RESSAM: Record<OyunId, Ressam> = { ates: ocak, tel: teller, kablo: kutu, demir: agirlik, dans: pistRessam, bilek: bilekRessam, nisan: poligonRessam };
 
 /** What is written on a key, for whoever has keys. */
 const TUS: Record<string, string> = { ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓", Space: "Boşluk" };
@@ -290,6 +274,7 @@ export function elOyna(w: World, o: Is, done: (score: number | null) => void): v
     row = el.querySelector<HTMLElement>(".el-tus")!,
     low = document.createElement("canvas"),
     back = new Pix(t.en, t.boy);
+  hand.kur?.(w, o);
   hand.arka(back);
   const wall = back.canvas(),
     lc = ((low.width = t.en), (low.height = t.boy), low.getContext("2d")!),

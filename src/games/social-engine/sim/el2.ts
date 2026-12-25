@@ -114,6 +114,11 @@ export const dans: Tezgah<Dans> = {
       adimlar: Dans["adimlar"] = [],
       long = 15 + el;
     for (let k = 0, m = 2.2; m + beat * 8 <= long + 3.2; k++, m += beat * 8) for (const [i, d] of own[[0, 1, 0, 2][k % 4]]) adimlar.push([m + i * beat, d, 0]);
+    // no tile is left out of a whole song
+    for (let d = 0; d < 4; d++) if (!adimlar.some((q) => q[1] === d)) {
+      const often = [0, 1, 2, 3].sort((a, b) => adimlar.filter((q) => q[1] === b).length - adimlar.filter((q) => q[1] === a).length)[0];
+      adimlar.filter((q) => q[1] === often)[1][1] = d;
+    }
     return { t: 0, sure: (adimlar.at(-1)?.[0] ?? 12) + 0.9, vurus: beat, adimlar, bos: 0, seri: 0, enSeri: 0, son: [-1, -9, 0] };
   },
   adim: (s, dt, g) => {
@@ -163,6 +168,8 @@ export interface Bilek {
   /** The last push: when, and whether it was at the right moment. */
   son: [number, number];
   bos: number;
+  /** How early in his breath each push has come, all together: a push at the end of one moves little. */
+  erken: number;
 }
 /** The breath he is taking just now. */
 export const solukta = (s: Bilek): number => s.soluk.findIndex(([m, d]) => s.t >= m && s.t < m + d);
@@ -171,7 +178,7 @@ export const itis = (s: Bilek): number => {
   if (solukta(s) >= 0) return 0.02;
   const next = s.soluk.find((q) => q[0] > s.t),
     k = next ? clamp(1 - (next[0] - s.t) / 2.2) : 0.6;
-  return (0.07 + s.zor * 0.0125) * (0.55 + 0.75 * k);
+  return (0.07 + s.zor * 0.0112) * (0.55 + 0.75 * k);
 };
 export const bilek: Tezgah<Bilek> = {
   ad: "Bilek", en: 168, boy: 88,
@@ -181,11 +188,11 @@ export const bilek: Tezgah<Bilek> = {
     const r = (k: number): number => hash(seed, k, 47),
       soluk: Bilek["soluk"] = [];
     for (let m = 2.6 + r(1), i = 0; m < BILEK.sure - 1; i++) {
-      const long = 0.78 - zor * 0.05 + r(i * 3 + 2) * 0.14;
+      const long = 0.8 - zor * 0.045 + r(i * 3 + 2) * 0.14;
       soluk.push([m, long]);
       m += long + 1.7 + r(i * 3 + 3) * 1.5;
     }
-    return { t: 0, seed, zor: clamp(zor, 0, 6), el: clamp(el, 0, 8), a: 0, guc: 1, soluk, oldu: [], son: [-9, 0], bos: 0 };
+    return { t: 0, seed, zor: clamp(zor, 0, 6), el: clamp(el, 0, 8), a: 0, guc: 1, soluk, oldu: [], son: [-9, 0], bos: 0, erken: 0 };
   },
   adim: (s, dt, g) => {
     if (bilek.bitti(s)) return;
@@ -198,8 +205,10 @@ export const bilek: Tezgah<Bilek> = {
     if (g.vur[1]) {
       const good = k >= 0 && !s.oldu.includes(k);
       if (good) {
+        const u = clamp(1 - Math.max(0, (s.t - s.soluk[k][0]) / s.soluk[k][1] - 0.3));
         s.oldu.push(k);
-        s.a += (0.4 + s.el * 0.014) * (0.55 + 0.45 * s.guc);
+        s.erken += u;
+        s.a += (0.4 + s.el * 0.014) * (0.55 + 0.45 * s.guc) * (0.78 + 0.22 * u);
       } else {
         s.a -= 0.05;
         s.guc = clamp(s.guc - 0.13);
@@ -212,7 +221,7 @@ export const bilek: Tezgah<Bilek> = {
   nokta: (_s, x) => (x < 84 ? 0 : 1),
   bitti: (s) => Math.abs(s.a) >= 1 || s.t >= BILEK.sure,
   yol: (s) => clamp(s.t / BILEK.sure),
-  puan: (s) => (s.a >= 1 ? clamp(0.93 + 0.07 * (1 - s.t / BILEK.sure) - s.bos * 0.01, 0.86) : clamp((s.a + 1) / 2) * 0.78),
+  puan: (s) => (s.a >= 1 ? clamp(0.8 + 0.2 * (s.erken / Math.max(1, s.oldu.length)) - s.bos * 0.01, 0.8) : clamp((s.a + 1) / 2) * 0.78),
   kendi: (s) => {
     const k = solukta(s);
     return { tut: [k < 0 && itis(s) > 0.07 && s.guc > 0.45], vur: [false, k >= 0 && !s.oldu.includes(k) && s.t > s.soluk[k][0] + 0.2] };

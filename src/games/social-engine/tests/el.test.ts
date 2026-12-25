@@ -2,6 +2,7 @@
 // matter how a machine cuts up the seconds, and that a slow finger, an ordinary one and a quick one are told apart.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { DEMIR, NISAN, PIST, demirHiz, halka, itis, salinim, solukta, type Bilek, type Dans, type Demir, type Nisan } from "../sim/el2.ts";
 import { ATES, KABLO, TEL, TEZGAH, elsiz, istek, kabloY, kasikta, oyna, yolu, type Ates, type Giris, type Kablo, type OyunId, type Tel, type Tezgah } from "../sim/el.ts";
 
 const ALL = Object.keys(TEZGAH) as OyunId[],
@@ -22,7 +23,7 @@ function somebody(seed: number, late: number, off: number): Record<OyunId, (s: n
   let held = false,
     look = 0,
     turn = "",
-    at = 0;
+    at = -1;
   return {
     ates: ((s: Ates): Giris => {
       seen.push([s.t, s.isi, s.v]);
@@ -60,6 +61,52 @@ function somebody(seed: number, late: number, off: number): Record<OyunId, (s: n
         v[wrong ?? s.son] = true;
       }
       return { tut: [], vur: v };
+    }) as (s: never) => Giris,
+    // sees where the bar was a moment ago and which way it went, and judges when it will be there: what goes wrong is the time
+    demir: ((s: Demir): Giris => {
+      seen.push([s.t, s.h, s.v]);
+      const then = seen.filter((q) => q[0] <= s.t - late).at(-1) ?? seen[0],
+        now = `${s.n}${s.yukari}`,
+        will = then[1] + then[2] * late;
+      if (now !== turn) {
+        turn = now;
+        at = n() * off * 1.2; // too soon or too late, this once
+      }
+      if (s.n >= DEMIR.tekrar) held = false;
+      else if (s.yukari) held = will < DEMIR.ust + 0.08 + at * demirHiz(s)[0];
+      else held = then[2] <= 0 && will <= DEMIR.alt * 0.62 + at * demirHiz(s)[1];
+      return { tut: [held], vur: [] };
+    }) as (s: never) => Giris,
+    dans: ((s: Dans): Giris => {
+      const v = [false, false, false, false];
+      s.adimlar.forEach((q, i) => {
+        if (!plan.has(i)) plan.set(i, q[0] + n() * off);
+        if (s.t < plan.get(i)!) return;
+        plan.set(i, 1e9);
+        v[u() < 0.02 + off * 0.25 ? Math.floor(u() * 4) : q[1]] = true;
+      });
+      return { tut: [], vur: v };
+    }) as (s: never) => Giris,
+    bilek: ((s: Bilek): Giris => {
+      const k = solukta(s);
+      let v = false;
+      if (k >= 0 && k !== at) {
+        at = k;
+        look = s.t + late + 0.1 + Math.abs(n()) * off * 1.6;
+      }
+      if (look && s.t >= look) {
+        v = true;
+        look = 0;
+      }
+      if (!look && u() < off * 0.012) v = true;
+      return { tut: [itis(s) > 0.08 && s.guc > 0.3 && k < 0], vur: [false, v] };
+    }) as (s: never) => Giris,
+    nisan: ((s: Nisan): Giris => {
+      seen.push([s.t, s.x, s.y]);
+      const then = seen.filter((q) => q[0] <= s.t - late).at(-1) ?? seen[0],
+        since = s.t - s.son,
+        tut = since > 0.6 && (s.nefes > 0 ? s.nefes < 2.2 + off * 4 : s.ciger > 0.7);
+      return { tut: [tut], vur: [false, tut && s.nefes > 0.5 && since > 1 && Math.hypot(then[1], then[2]) < 3.5 + off * 40] };
     }) as (s: never) => Giris,
   };
 }
@@ -161,4 +208,70 @@ test("a wire comes out at one end and no other, is never there and back again, a
     while (s.tur === turn && !t.bitti(s)) t.adim(s, 1 / 60, elsiz());
   }
   assert.ok(t.puan(s) < 0.75, String(t.puan(s)));
+});
+
+test("a bar is as heavy as one is strong, and it is only as good as its two turns", () => {
+  const t = TEZGAH.demir as unknown as Tezgah<Demir>;
+  // heavier: it goes up more slowly; stronger: faster again; and slower with every one of the eight
+  const up = (zor: number, el: number, n: number): number => demirHiz({ ...t.kur(9, zor, el), n })[0];
+  assert.ok(up(5, 0, 0) < up(0, 0, 0) * 0.8 && up(5, 5, 0) > up(5, 0, 0) * 1.15 && up(3, 3, 7) < up(3, 3, 0) * 0.85);
+  // let go half way up, eight times: it has been lifted eight times and is worth next to nothing
+  assert.ok(oyna("demir", 5, 2, 2, ((s: Demir): Giris => ({ tut: [s.yukari ? s.h < 0.45 : s.h < 0.05], vur: [] })) as (s: never) => Giris) < 0.45);
+  // held at the top it tires
+  assert.ok(oyna("demir", 5, 2, 2, ((s: Demir): Giris => ({ tut: [s.yukari ? s.durdu < 1.4 : s.h < 0.12], vur: [] })) as (s: never) => Giris) < 0.75);
+});
+
+test("a floor can be danced on: four tiles, a breath now and then, faster for whoever has been here before, and the tile under a finger is the right one", () => {
+  const t = TEZGAH.dans as unknown as Tezgah<Dans>;
+  let last = 9;
+  for (const z of HARD) {
+    for (let seed = 1; seed <= 40; seed++) {
+      const s = t.kur(seed * 17, z, 0);
+      assert.ok(s.adimlar[0][0] >= 1.8 && s.adimlar.length >= 12, `${z} ${seed}: ${s.adimlar.length}`);
+      s.adimlar.forEach((q, i) => i && assert.ok(q[0] - s.adimlar[i - 1][0] >= 0.23, `${z} ${seed}`));
+      assert.equal(new Set(s.adimlar.map((q) => q[1])).size, 4, `${z} ${seed}: every tile has its turn`);
+      assert.ok(s.sure < 24, "nobody's thumb is kept longer than that");
+    }
+    const beat = t.kur(1, z, 0).vurus;
+    assert.ok(beat < last);
+    last = beat;
+  }
+  const s = t.kur(1, 0, 0);
+  PIST.yon.forEach(([dx, dy], d) => assert.equal(t.nokta(s, PIST.orta[0] + dx * PIST.ara[0], PIST.orta[1] + dy * PIST.ara[1]), d));
+});
+
+test("an arm gives way to whoever waits for the breath, and nobody wins by pushing all the time", () => {
+  const t = TEZGAH.bilek as unknown as Tezgah<Bilek>;
+  const push = (z: number, el: number): number => oyna("bilek", 11, z, el, ((s: Bilek): Giris => ({ tut: [false], vur: [false, Math.floor(s.t * 5) !== Math.floor((s.t - 1 / 60) * 5)] })) as (s: never) => Giris);
+  for (const z of HARD) assert.ok(push(z, 0) < 0.8, `${z}: hammering away wins nothing (${push(z, 0).toFixed(2)})`);
+  // pushing back and never pushing: the evening is lost slowly, but it is lost, or it is nobody's
+  for (const z of HARD) assert.ok(oyna("bilek", 11, z, 0, ((s: Bilek): Giris => ({ tut: [s.guc > 0.3], vur: [] })) as (s: never) => Giris) < 0.5);
+  // he breathes often enough for anybody, and never so shortly that it cannot be seen
+  for (let seed = 1; seed <= 40; seed++) for (const z of HARD) {
+    const s = t.kur(seed * 23, z, 0);
+    assert.ok(s.soluk.length >= 6 && s.soluk.every(([, d]) => d >= 0.5), `${z} ${seed}: ${s.soluk.length}`);
+  }
+  // a strong arm asks for fewer of them
+  const ends = (el: number): number => {
+    const s = t.kur(77, 4, el);
+    while (!t.bitti(s)) t.adim(s, 1 / 60, t.kendi(s));
+    return s.t;
+  };
+  assert.ok(ends(8) <= ends(0));
+});
+
+test("a breath held steadies a hand and held too long unsteadies it; ten is in the middle of the paper and nought beside it", () => {
+  const t = TEZGAH.nisan as unknown as Tezgah<Nisan>,
+    s = t.kur(3, 3, 0),
+    wide = (nefes: number): number => salinim({ ...s, nefes });
+  assert.ok(wide(1.5) < wide(0) * 0.55 && wide(2.4) < wide(1) && wide(3.6) > wide(2.4) * 2);
+  assert.ok(salinim({ ...s, el: 8 }) < salinim(s) * 0.8, "practice");
+  assert.deepEqual([halka([0, 0]), halka([0, 2.9]), halka([0, 29]), halka([0, 31])], [10, 10, 1, 0]);
+  let last = 11;
+  for (let d = 0; d <= NISAN.r + 2; d += 0.5) {
+    assert.ok(halka([d, 0]) <= last);
+    last = halka([d, 0]);
+  }
+  // both thumbs have a half of the picture of their own
+  assert.deepEqual([t.nokta(s, 20, 40), t.nokta(s, 120, 40)], [0, 1]);
 });

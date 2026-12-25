@@ -54,7 +54,7 @@ export const KOMIKLER: [string, string, string, number, string][] = [
   ["feryal", "Muhasebeci Feryal", "muhasebeci", 3, "\"Hayatımı topladım. Çıkmıyor.\""],
   ["ikikere", "İki Kere Boşanmış Adam", "iki kere boşanmış bir adam", 3, "\"İkincisinde 'birincisi gibi olmasın' dedik. Olmadı. Daha çabuk bitti.\""],
 ];
-/** Bands for a Saturday on the square: the name, what they play, how good, what the first row knows of them. */
+/** Bands for a Sunday on the square: the name, what they play, how good, what the first row knows of them. */
 export const GRUPLAR: [string, string, string, number, string][] = [
   ["kablo", "Kablolu Yayın", "gitarlı, terli", 3, "Davulcu her konserde bir baget fırlatır; geçen sefer balıkçının kovasına girdi."],
   ["ustkat", "Üst Kat Komşuları", "sakin, hüzünlü", 3, "Her şarkının arasında özür dilerler."],

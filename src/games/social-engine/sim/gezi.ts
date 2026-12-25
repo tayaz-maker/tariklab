@@ -10,6 +10,7 @@ import { dative } from "../core/suffix.ts";
 import {
   ARMAGAN, CIKIS, DAVET, FILMLER, GORDUN, GRUPLAR, KENAR, KOMIKLER, KUTUPHANE, OYUNLAR, PERDE, RAF, SALON_YERI, SOFRA, TUR, VERINCE, ZEVK, type Film, type TurId, type Zevk,
 } from "../world/gezi.ts";
+import { konserGunu } from "../world/fairs.ts";
 import type { Tale, Way } from "../world/nizam.ts";
 import type { Action, Group, View as Sheet } from "./finance.ts";
 import type { View } from "./career.ts";
@@ -55,7 +56,7 @@ export function program(w: World, day: number): Olay[] {
   if (oyun) out.push({ k: "tiyatro", id: pick(w, OYUNLAR, n >> 1, 3, 9751)[0], m: m + SAAT.tiyatro });
   if ([2, 4, 5, 6].includes(dow) && !oyun) out.push({ k: "sinema", id: pick(w, FILMLER, n, 7, 9753)[0], m: m + SAAT.sinema });
   if (dow === 3 && (d <= 7 || (d > 14 && d <= 21))) out.push({ k: "gulme", id: pick(w, KOMIKLER, n >> 1, 1, 9755)[0], m: m + SAAT.gulme });
-  if (dow === 6 && d <= 7 && mo >= 4 && mo <= 10) return [{ k: "konser", id: pick(w, GRUPLAR, dateOf(m).y * 12 + mo, 5, 9757)[0], m: m + SAAT.konser }, ...out.filter((q) => q.k !== "sinema")];
+  if (konserGunu(m)) return [{ k: "konser", id: pick(w, GRUPLAR, dateOf(m).y * 12 + mo, 5, 9757)[0], m: m + SAAT.konser }, ...out.filter((q) => q.k !== "sinema")];
   return out;
 }
 export const film = (id: string): Film | undefined => FILMLER.find((f) => f[0] === id) ?? OYUNLAR.find((f) => f[0] === id);
@@ -84,11 +85,12 @@ export function kapi(o: { k: Tur_; m: number }): { x: number; y: number; name: s
 }
 
 // ---- who would come ---------------------------------------------------------------------------------------------------------------------------------------
-const TURLER = Object.keys(TUR) as TurId[];
+const turler = (): TurId[] => Object.keys(TUR) as TurId[];
 /** What somebody likes to sit through, and what sends them to sleep: theirs for life. */
 export const zevkTur = (n: Npc): [TurId, TurId] => {
-  const a = Math.floor(hash(hashStr(n.id), 9761) * TURLER.length);
-  return [TURLER[a], TURLER[(a + 1 + Math.floor(hash(hashStr(n.id), 9763) * (TURLER.length - 1))) % TURLER.length]];
+  const l = turler(),
+    a = Math.floor(hash(hashStr(n.id), 9761) * l.length);
+  return [l[a], l[(a + 1 + Math.floor(hash(hashStr(n.id), 9763) * (l.length - 1))) % l.length]];
 };
 /** Whether they will have liked it, once they have seen it: how good it is, what they like, and a mind of their own. */
 export function sevdi(n: Npc, id: string): boolean {
@@ -389,11 +391,11 @@ const anlatilacak = (w: World, n: Npc): string | undefined => {
   return g ? Object.keys(g.gordu).find((id) => film(id) && !g.f[`n:${n.id}:${id}`] && day - (g.f[`gun:${id}`] ?? -999) < 60) : undefined;
 };
 const YAKIN: Record<string, Zevk> = { sami: "deniz", yusuf: "deniz", tolga: "deniz", halil: "deniz", zeki: "mutfak", hatice: "mutfak", songul: "mutfak", zeliha: "mutfak", hikmet: "mutfak", nurettin: "kitap", meltem: "kitap", elif: "kitap", ozan: "ses", yildiz: "ses", arif: "giyim", cemil: "giyim", kaan: "oyun", burak: "oyun", erkan: "oyun", aylin: "sus", deniz: "sus", muzeyyen: "ev", feride: "ev", sukran: "ev" };
-const ZEVKLER = Object.keys(ZEVK) as Zevk[];
+const zevkHepsi = (): Zevk[] => Object.keys(ZEVK) as Zevk[];
 /** What somebody is glad of, twice, and what they would not know what to do with. */
 export function zevkler(n: Npc): { iyi: Zevk[]; kotu: Zevk } {
-  const a = YAKIN[n.id] ?? ZEVKLER[Math.floor(hash(hashStr(n.id), 9783) * 8)],
-    rest = ZEVKLER.filter((z) => z !== a),
+  const a = YAKIN[n.id] ?? zevkHepsi()[Math.floor(hash(hashStr(n.id), 9783) * 8)],
+    rest = zevkHepsi().filter((z) => z !== a),
     b = rest[Math.floor(hash(hashStr(n.id), 9785) * rest.length)],
     c = rest.filter((z) => z !== b);
   return { iyi: [a, b], kotu: c[Math.floor(hash(hashStr(n.id), 9787) * c.length)] };
@@ -797,10 +799,5 @@ export const geziDates = (w: World): { id: string; m: number; title: string; not
 export const esi = (w: World): Npc | undefined => {
   const q = w.player.gezi?.plan;
   return q?.k === "dans" && q.st === "icinde" ? who(w, q.who) : undefined;
-};
-/** Whether tonight a band is playing on the square: for the painter. */
-export const konserVar = (w: World, m: number): boolean => {
-  const o = program(w, dayOf(m)).find((q) => q.k === "konser");
-  return !!o && m >= o.m - 90 && m <= o.m + 150;
 };
 export const gorenVar = (p: Player): number => Object.keys(p.gezi?.gordu ?? {}).length;

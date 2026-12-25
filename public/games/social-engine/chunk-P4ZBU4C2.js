@@ -1,0 +1,1 @@
+import{a as l}from"./chunk-7BZ4QLUB.js";var a,i,r,e,o,h,n,p,u,c,s;l(import("./bulas-TKJ4GEEV.js").then(t=>{({tasir:a,gece:i,kap:r,bulasMinute:e,onceDoktor:o,sonucVar:h,tahlilGrup:n,yillikTahlil:p,tahlilAct:u,tahlilErrand:c,bulasSatir:s}=t)}));export{i as a,e as b,o as c,n as d,p as e,u as f,c as g,s as h};

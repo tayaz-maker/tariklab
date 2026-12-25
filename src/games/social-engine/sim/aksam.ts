@@ -1,7 +1,7 @@
 // A body and an evening, put together: what one's own strength is worth (govde.ts), who comes along and what one sees (gezi.ts), hands against hands
 // (ring.ts), a cellar with lights (pist.ts). All of them ask on the page of an evening (`career.at.k === "aks"`), and that page is laid out here; their
 // counters are `salon`, `dovme`, `program`, `kutup`, `kitap` and `armagan`. It comes after the first screen (core/late.ts).
-import type { Career, World } from "../core/types.ts";
+import type { Career, Look, World } from "../core/types.ts";
 import { minuteOf } from "../core/time.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Face, View } from "./career.ts";
@@ -10,7 +10,7 @@ import { waysOf } from "./fame.ts";
 import { armaganPress, armaganSheet, geziAct, geziCall, geziDates, geziGir, geziMinute, geziNow, geziView, kitapSheet, kutupPress, kutupSheet, programPress, programSheet, GEZI_LABELS, type Kapi } from "./gezi.ts";
 import { dovmeSheet, govdeMinute, salonAct, salonPress, salonSheet, salonTale } from "./govde.ts";
 import { pistAct, pistTale } from "./pist.ts";
-import { geceGrup, ringAct, ringDates, ringPress, ringTale } from "./ring.ts";
+import { bilekSira, el_, geceGrup, kol, ringAct, ringDates, ringPress, ringTale } from "./ring.ts";
 
 type At = NonNullable<Career["at"]>;
 /** Something comes up. `own`: nobody else can answer for this one. */
@@ -53,6 +53,21 @@ export const AKS_LABELS = GEZI_LABELS;
 export const aksStop = (w: World): Kapi | null => geziNow(w);
 export const aksCall = (w: World): Kapi | null => geziCall(w);
 export const aksDo = (w: World): string => geziGir(w, (id, what, own) => sor(w, id, what, own));
+
+// ---- with one's own hands (ui/el.ts) -------------------------------------------------------------------------------------------------------------------------------
+export type Bench = { oyun: "demir" | "dans" | "bilek" | "nisan"; ad: string; zor: number; el: number; karsi?: { id: string; ad: string; look: Look } };
+/** What stands behind a press on one of these pages: which game, how hard, how much one's own strength or habit helps, and who sits across. */
+export function aksBench(w: World, page: string, id: string): Bench | null {
+  const p = w.player,
+    five = (v: number): number => Math.max(0, Math.min(5, Math.round(v)));
+  if (page === "salon" && id === "demir") return { oyun: "demir", ad: "Demir", zor: five((p.govde?.n ?? 0) / 14), el: five((p.stats.guc - 30) / 9) };
+  if (page === "sokhane" && id === "dans") return { oyun: "dans", ad: "Pist", zor: five((p.done.dans ?? 0) / 4), el: 0 };
+  if (page === "sokhane" && id === "kabin") return { oyun: "dans", ad: "Işık masası", zor: five(2 + (p.done.isik ?? 0) / 3), el: 3 };
+  if (page === "av" && id === "poligon") return { oyun: "nisan", ad: "Kapalı poligon", zor: five((p.ring?.f.saat ?? 0) / 8), el: el_(w) };
+  const b = page === "kahve" && id === "bilek" ? bilekSira(w) : undefined,
+    n = b ? w.npcs.find((q) => q.id === b.id) : undefined;
+  return b && n ? { oyun: "bilek", ad: `Bilek masası: ${n.title}`, zor: b.zor, el: kol(w), karsi: { id: n.id, ad: n.title, look: n.look } } : null;
+}
 
 // ---- the pages (sim/services.ts) --------------------------------------------------------------------------------------------------------------------------------
 export const AKS = new Set(["salon", "dovme", "program", "kutup", "kitap", "armagan"]);

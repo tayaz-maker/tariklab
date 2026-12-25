@@ -226,6 +226,18 @@ const DRAW: Record<string, (g: Pix) => void> = {
   yildiz: (g) => {
     g.rows(2, 2, [".....yy.....", ".....yy.....", "....yyyy....", "yyyyyyyyyyyy", ".yyyyyyyyyy.", "..yyyyyyyy..", "...yyyyyy...", "..yyyyyyyy..", "..yyy..yyy..", ".yy......yy."], { y: C.gold });
   },
+  // two for tonight, the corner of one torn off
+  bilet: (g) => {
+    g.r(2, 5, 12, 7, dk(C.pink)).r(1, 3, 12, 7, C.gold).r(1, 3, 12, 1, lt(C.gold)).r(1, 9, 12, 1, dk(C.gold)).r(4, 3, 1, 7, dk(C.gold)).p(4, 4, C.gold).p(4, 6, C.gold).p(4, 8, C.gold).r(6, 5, 5, 1, C.ink).r(6, 7, 4, 1, C.ink).p(1, 6, CLEAR).p(12, 6, CLEAR);
+  },
+  // a short bar with two plates on either end
+  demir: (g) => {
+    g.r(4, 7, 8, 2, C.grey).r(4, 7, 8, 1, C.cream).r(3, 4, 2, 8, C.pink).r(11, 4, 2, 8, C.pink).r(1, 5, 2, 6, C.cyan).r(13, 5, 2, 6, C.cyan).r(3, 4, 2, 1, lt(C.pink)).r(11, 4, 2, 1, lt(C.pink));
+  },
+  // a tall case behind glass, with tonight in it
+  afis: (g) => {
+    g.r(3, 1, 10, 13, C.ink).r(4, 2, 8, 11, C.violet).e(8, 6, 2.6, 2.6, C.gold).r(5, 10, 6, 1, C.cream).r(5, 11, 4, 1, C.cream).r(5, 14, 1, 2, C.grey).r(10, 14, 1, 2, C.grey);
+  },
   zar: (g) => {
     g.r(3, 3, 10, 10, C.cream).r(3, 12, 10, 1, dk(C.cream)).r(5, 5, 2, 2, C.red).r(9, 5, 2, 2, C.red).r(7, 7, 2, 2, C.red).r(5, 9, 2, 2, C.red).r(9, 9, 2, 2, C.red);
   },

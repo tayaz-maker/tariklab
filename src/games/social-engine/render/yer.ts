@@ -142,8 +142,48 @@ export const YER: Record<string, (a: number) => Made> = {
     return { g: draw(false), lit: draw(true), ox: -8, oy: -98 };
   },
 };
+/** Where an evening begins: a board at the head of fourteen steps, tonight's posters behind glass, a box of books at the foot of a stair. */
+const AKSAM: Record<string, (a: number) => Made> = {
+  salon: () => {
+    const g = new Pix(46, 28);
+    // two legs, a board, a bar with its plates in chalk: low enough to leave the ironmonger his own name
+    for (const x of [6, 38]) g.r(x, 16, 2, 9, c.woodD).r(x, 16, 1, 9, c.wood);
+    g.r(3, 1, 40, 20, c.woodD).r(4, 2, 38, 18, hex("#b8246a")).r(4, 2, 38, 1, lt(hex("#b8246a"), 2));
+    write(g, 8, 3, "SALON", c.white);
+    g.r(12, 16, 22, 1, c.white).r(10, 14, 2, 5, c.gold).r(34, 14, 2, 5, c.gold).r(8, 15, 2, 3, hex("#4fe3e0")).r(36, 15, 2, 3, hex("#4fe3e0"));
+    return { g: g.line(OUT), ox: -23, oy: -24, sh: [0, 0, 18, 2] };
+  },
+  afis: () => {
+    const draw = (on: boolean): Pix => {
+      const g = new Pix(50, 60),
+        glass = on ? hex("#ffe9a0") : hex("#cfe0f0");
+      for (const x of [6, 41]) g.r(x, 20, 3, 37, c.iron).r(x, 20, 1, 37, lt(c.iron, 1.6));
+      g.r(3, 13, 44, 32, c.woodD).r(4, 14, 42, 30, glass).r(3, 13, 44, 1, lt(c.wood, 1.6));
+      // two of them: a yellow bus that cannot stop, and a red curtain
+      g.r(6, 16, 18, 26, hex("#2a1f63")).r(9, 27, 12, 6, c.gold).r(11, 28, 3, 2, hex("#2a1f63")).r(16, 28, 3, 2, hex("#2a1f63")).r(8, 34, 14, 1, c.white).r(9, 37, 12, 1, c.pink).r(9, 39, 8, 1, c.white).e(19, 20, 2, 2, c.white);
+      g.r(26, 16, 18, 26, hex("#5a2440")).r(27, 17, 5, 16, c.red).r(38, 17, 5, 16, c.red).r(27, 17, 16, 3, lt(c.red)).e(35, 26, 3, 3, c.gold).r(29, 36, 12, 1, c.white).r(29, 39, 9, 1, c.gold);
+      if (on) for (let i = 0; i < 7; i++) g.p(6 + i * 6, 14, c.white);
+      plaque(g, 25, 1, "SİNEMA", "#1f6f8a", "#fff2d0");
+      return g.line(OUT);
+    };
+    return { g: draw(false), lit: draw(true), ox: -25, oy: -56, sh: [0, 0, 20, 3] };
+  },
+  kitaplik: () => {
+    const g = new Pix(64, 50);
+    // a little house on a post: take one, leave one
+    g.r(30, 34, 4, 13, c.woodD).r(30, 34, 1, 13, c.wood).r(17, 16, 30, 19, hex("#c0344a")).r(19, 18, 26, 15, hex("#2a1a30")).r(17, 34, 30, 1, dk(hex("#c0344a"), 1.4));
+    for (let i = 0; i < 9; i++) {
+      const high = 8 + Math.floor(hash(i, 3) * 5);
+      g.r(20 + i * 3 - (i > 5 ? 1 : 0), 33 - high, 2, high, [c.gold, c.blue, c.white, c.green, c.pink, c.orange][(i * 5) % 6]);
+    }
+    for (let i = 0; i < 4; i++) g.r(15 + i, 15 - i, 34 - i * 2, 1, i % 2 ? c.wood : lt(c.wood));
+    plaque(g, 32, 1, "KİTAP", "#1f7a45", "#fff2d0");
+    return { g: g.line(OUT), ox: -32, oy: -46, sh: [0, 0, 12, 2] };
+  },
+};
+Object.assign(YER, AKSAM);
 /** The six plates and the tower: which, where they stand. Nothing here is in anybody's way. */
 export const DIKILI: { k: string; x: number; y: number; a?: number }[] = [
   { k: "levha", x: 44, y: 8.3, a: 0 }, { k: "levha", x: 50.2, y: 9.35, a: 1 }, { k: "levha", x: 119, y: 13.5, a: 2 }, { k: "levha", x: 50, y: 19.7, a: 3 }, { k: "levha", x: 97.2, y: 26.2, a: 4 }, { k: "levha", x: 112.9, y: 21.95, a: 5 },
-  { k: "kule", x: 115.3, y: 33 },
+  { k: "kule", x: 115.3, y: 33 }, { k: "salon", x: 70.4, y: 9.42 }, { k: "afis", x: 41, y: 24.1 }, { k: "kitaplik", x: 100.6, y: 9.42 },
 ];
