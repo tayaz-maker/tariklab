@@ -359,6 +359,13 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Taksi:* `world/dama.ts`, `sim/dama.ts` (`cagir`, `binTaksi`, `damaTick` arabayı güney şeridinden getirir ve götürür; `w.taksi`), çizimi `render/wheels.ts cab()`. Dakikayla motosiklet `w.kareli` ve `car.dk`; aynı arabanın kurallarıyla sürülür (`sim/wheels.ts`).
   - *Ekranlar:* `ui/fame.ts` (ip, sır defteri, kart, yazışma, gazete, taksi kartı). Telefonun beş uygulaması: balkon, kibrit, posta, dama, kareli.
   - *Kanıt:* `fame.test.ts`, `dama.test.ts`, `scripts/social-engine/fame.mjs`, `dama.mjs`, `watcher.ts` → "unlu".
+- **D8c bitti: mahalle hayatı (25 Aralık 2026); D8 bitti.** *Durum:* `player.mah` (types.ts'te `Quarter`): `kedi`, `okus`, `kopek`, `besle`, `kulup`, `kur`, `secim`, `muhur`, `emek`, `ihale`, `ust`, `kart`, `yolda`, `parti`, `tarz`, `rozet`, `parca`, `harita`, `hal`, `f`. İkinci günden sonra her hayatta vardır (kart); şans
+    çeken her şey oyuncunun başlattığı bir şeydir, gerisi `hash`. Dünya: `w.dogs`, `w.yapi` (meclisin yaptırdıkları), `w.soz` (havadaki söz), `w.kacis` (kaçılan yer).
+  - *An:* `career.at.k === "mah"`; hepsi `sim/quarter.ts`'te dağıtılır, `at.id`'nin ilk sözcüğü parçayı söyler (kedi, kopek, kulup, secim, muhur, emek, meclis, ihale, bina, ortak, parti, tarz). `quarterMinute` beş dakikada bir bakar; yeni bir parça `ask()` ile sorar.
+  - *Parçalar:* `sim/quarter.ts` + `sim/kopek.ts` (köpek), `sim/meclis.ts` (cumartesi, meclis, ihale; `yapiAt` sokakta duranlar, `render/yapi.ts` çizimi), `sim/bina.ts` (apartman ve ev arkadaşı), `sim/kart.ts` (kart, hediye, oyun), `sim/sokak.ts` (söz ve kaçış). Sözleri `world/` altında aynı adlarla.
+  - *Bağları:* meclisin yaptırdığı şey soran yerde okunur (`geceTehlike`, `yolTehlike`, `kapiTehlike`, `panoda`), köpek `bekci(w)` ile, gönüllü belgesi `belgePay` ile. Kapı gibi saati olan işler `career.ts workStop/workDo`'dadır ("Kolları sıva", "Meclise gir", "Misafirleri karşıla", "Yürü").
+  - *Ekranlar:* `ui/quarter.ts` (Defter › Mahallen, el oyunu, paket), `ui/soz.ts` (Q tuşu ve telefonda kornanın yerindeki düğme). Tezgâhlar: kedi, kopek, kulup, secim, parti, emek, bina.
+  - *Kanıt:* `quarter.test.ts`, `sokak.test.ts`, `kopek.test.ts`, `meclis.test.ts`, `bina.test.ts`, `kart.test.ts`; `scripts/social-engine/quarter.mjs`, `sokak.mjs`, `kopek.mjs`, `meclis.mjs`, `bina.mjs`, `kart.mjs`; `watcher.ts` → "mahalleli".
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

@@ -3244,3 +3244,12 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Unchanged:** the look, the save version (11). An older save opens and is looked at by nobody.
 - **Proof:** `tests/fame.test.ts`, `tests/dama.test.ts`, `scripts/social-engine/fame.mjs`, `scripts/social-engine/dama.mjs`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-25 — SOCIAL ENGINE: the life of a quarter (package D8c)
+
+- **What:** a cat that chooses, three dogs and the one that sits down before the door; six rooms with a day of the week, and a society of one's own; a vote for the headman's office, three promises and their reckoning; a council on first Thursdays that builds what it settles, so that it stands in the street and does something there; Saturdays given away, and the papers they earn; a man with a folder, a seal and a pavement that cracks; an evening at home for three to eight people, and three chairs on a pavement that give marks to a room; the dues of a building, whoever lives upstairs, a jar and a chart; a word across the pavement, and everybody running when a blade is shown; a wave, a hug, a dance; a card with three errands every morning, a parcel by courier, and stone, paper, scissors; twenty-eight badges and four sets on a shelf.
+- **Where:** the notebook's page "Mahallen"; the street (key Q and a button on a phone; paws at one's side; a lamp, a bench, a garden where there was nothing); doors with an hour (the headman's office, the soup kitchen, the pier, six rooms); the telephone's page "Hediye"; a new paragraph for each on the help page.
+- **Limits kept:** no party, politician or slogan; nobody has to do any of it, a missed day costs nothing and nothing counts down; the wrong answer to the man with the folder is always paid for; no animal is hurt in any scene.
+- **Unchanged:** the look, the save version (11). An older save opens; the card is there on the next morning.
+- **Proof:** six new test files (`tests/quarter`, `sokak`, `kopek`, `meclis`, `bina`, `kart`), six new browser checks of the same names, `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.
