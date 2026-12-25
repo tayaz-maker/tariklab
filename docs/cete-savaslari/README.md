@@ -8,6 +8,7 @@ districts, police and rivals on a real clock. Turkish, English and Polish. 18+ a
 | Part | Where |
 | --- | --- |
 | Rules, prices, jobs, events | `src/game/` (`store.ts` is the state, `data.ts` the content, `formulas.ts` the numbers) |
+| Amhane and what one can catch there | `src/game/amhane.ts`: one evening, protection, four illnesses, the test, the pills, whoever shares the bed. State: `kondom`, `bulas`; an older save has neither |
 | Texts in English and Polish | `cete-en-*.ts`, `cete-pl*.ts`; words for Polish names in [PL_TERMINOLOGY.md](PL_TERMINOLOGY.md) |
 | Screens | `src/components/game/`; everything hangs under `.cete-gece` / `.cete-dunya` in `cete.css` |
 | The telephone | `telefon/`: ten apps (`uygulamalar.ts` lists them), opened with `?tel=<id>`. Bank, market, shop, cars, property, betting, contacts, messages, map, ledger |

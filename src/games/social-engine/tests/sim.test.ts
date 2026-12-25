@@ -364,11 +364,14 @@ test("an errand is offered by a tradesman, carried across the square and paid on
   const standing = w.player.stats.itibar;
 
   // a second parcel that is never delivered is taken back, at a small cost in goodwill
-  assert.ok(walkTo(w, 4.5, 15.5, 6000));
   const riza = w.npcs.find((n) => n.id === "riza")!;
-  assert.ok(talkStart(w, "riza"));
-  talkChoose(w, "job");
-  talkChoose(w, "bye");
+  for (let i = 0; i < 4 && !w.player.errand; i++) {
+    if (i) stepMany(w, 10 * TPM); // at a minute when everybody is on their feet there is nobody to send it to
+    assert.ok(walkTo(w, 4.5, 15.5, 6000));
+    assert.ok(talkStart(w, "riza"));
+    talkChoose(w, "job");
+    talkChoose(w, "bye");
+  }
   assert.ok(w.player.errand, "a second errand");
   const rel = riza.rel.player ?? 0;
   stepMany(w, 125 * TPM);
@@ -775,6 +778,26 @@ test("drink and drugs give what they give and take what they take", () => {
     assert.ok(!interact(s2));
     assert.equal(s2.player.sleepUntil, 0, "no sleep on amphetamine");
   }
+});
+
+test("the line about the body says what cannot wait first, and a small screen is given the first of it only", () => {
+  const w = createWorld(7, "Deniz"),
+    p = w.player,
+    m = minuteOf(w) + 9 * DAY;
+  assert.equal(bodyLine(p, m), "", "sober and well: nothing to say");
+  Object.assign(p.body, { alkol: 90, ill: 1, flu: m + DAY });
+  p.body.high.kokain = 60;
+  const want = (k: string): void => void Object.assign(p.body, { dep: { ...p.body.dep, [k]: 90 }, last: { ...p.body.last, [k]: m - 2.5 * DAY } });
+  want("sigara");
+  assert.match(bodyLine(p, m), /^sigara krizi · ateşin var · gripsin · zil zurna · kendini dev gibi hissediyorsun$/);
+  want("eroin");
+  assert.match(bodyLine(p, m), /^eroin ve sigara krizi · /);
+  want("alkol");
+  assert.match(bodyLine(p, m), /^eroin, içki ve sigara krizi · /);
+  for (const k of ["kokain", "amfetamin", "sakin"]) want(k);
+  assert.match(bodyLine(p, m), /^eroin, sakinleştirici ve 4 şeyin daha krizi · /, "counted, not told one by one");
+  assert.equal(bodyLine(p, m, 2), "eroin, sakinleştirici ve 4 şeyin daha krizi · ateşin var");
+  assert.equal(bodyLine(p, m, 3), "eroin, sakinleştirici ve 4 şeyin daha krizi · ateşin var · gripsin");
 });
 
 test("the law takes what it finds, and a night patrol finds it", () => {

@@ -234,6 +234,8 @@ export function saatMinute(w: World, m: number): void {
     say(w, m, "Şarj bitti. Ekran bir göz kırptı, karardı.");
   }
   if (!takili(w)) return;
+  // a body at rest is looked at every ten minutes, one that is at something every minute
+  if (tod % 10 && s.efor < 20 && !w.fight && !w.chase && !p.career.at) return;
   const o = olc(w);
   if (o.nabiz > s.hi) s.hi = o.nabiz;
   if (tod % 10 === 0) uyar(w, s, o, m);

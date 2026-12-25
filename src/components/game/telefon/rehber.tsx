@@ -56,9 +56,9 @@ function Gonul({ player }: { player: Player }) {
     <>
       <p className="cete-tel-soz">
         {d(
-          "Laf, hediye, randevu. Gönül 25 olunca ilişki başlat. Sevgiliyle gece geçir; nikâh kartın üstünden. Pavyon soğutur.",
-          "Talk, gifts, dates. At 25 you can start a relationship. Spend nights together; the wedding is on her card. The nightclub cools things down.",
-          "Rozmawiaj, dawaj prezenty i umawiaj się na randki. Przy sympatii 25 możesz rozpocząć związek. Spędzaj noce z partnerką; ślub weźmiesz na jej karcie. Wizyty w lokalu ochładzają relację.",
+          "Laf, hediye, randevu. Gönül 25 olunca ilişki başlat. Sevgiliyle gece geçir; nikâh kartın üstünden. Pavyon ve Amhane soğutur.",
+          "Talk, gifts, dates. At 25 you can start a relationship. Spend nights together; the wedding is on her card. The nightclub and Amhane cool things down.",
+          "Rozmawiaj, dawaj prezenty i umawiaj się na randki. Przy sympatii 25 możesz rozpocząć związek. Spędzaj noce z partnerką; ślub weźmiesz na jej karcie. Wizyty w lokalu i w Amhane ochładzają relację.",
         )}
       </p>
       {PARTNERS.map((p) => {

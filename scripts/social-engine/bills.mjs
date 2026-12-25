@@ -61,9 +61,8 @@ export async function billChecks(browser, base, out) {
         w.over = null;
         Object.assign(p, { held: null, sleepUntil: 0, hunger: 10, energy: 90 });
         Object.assign(p.rent, { owed: 0, due: m + 90000 });
-        p.phone.plan = 1e12;
+        window.__sus();
         p.career.next = 0;
-        p.family.next = 1e12;
         p.service.st = "yapti";
         p.bio.born = m - 31 * 525600;
         w.folk = { y: 3000, plan: [], pairs: {}, log: [] };

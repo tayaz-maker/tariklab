@@ -65,11 +65,7 @@ export async function halChecks(browser, base, out) {
         Object.assign(p.stats, { saglik: 90, moral: 60 });
         Object.assign(p.rent, { owed: 0, due: m + 90000 });
         p.law.heat = 0;
-        p.phone.plan = p.career.next = p.family.next = 1e12;
-        if (p.care) p.care.next = 1e12;
-        if (p.nizam) p.nizam.adam.next = p.nizam.rica.next = 1e12;
-        if (p.un) p.un.next = 1e12;
-        if (p.mah) p.mah.next = 1e12;
+        window.__sus();
         if (p.bills) Object.assign(p.bills, { due: [], cut: {} });
         p.service.st = "yapti";
         p.done.adim = 1;

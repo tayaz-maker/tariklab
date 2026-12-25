@@ -430,7 +430,7 @@ try {
   await page.waitForSelector('#panel [data-svc="yankesici"]');
   assert.equal(await page.textContent("#panel h2"), "Karanlık işler");
   assert.match(await page.textContent("#panel .rows"), /temiz/);
-  assert.equal(await page.locator("#panel [data-svc]").count(), 11, "eleven things to do (a till by day and the table of a big job came with D7b), each enabled or saying why not");
+  assert.equal(await page.locator("#panel [data-svc]").count(), 14, "fourteen things to do (a till by day and the table of a big job came with D7b, a mask and a bag over a camera with D7c, what lies at home with D7d), each enabled or saying why not");
   await page.screenshot({ path: join(out, "dark.png") });
   await page.click('#panel [data-a="close"]');
   await page.waitForSelector("#panel", { state: "hidden" });
