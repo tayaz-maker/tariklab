@@ -3,7 +3,7 @@
 // player's affairs over once a minute, and says "stop" when something has come up that is theirs to decide; and a
 // notebook, from which the story of the days is told afterwards (sim/diary.ts).
 import type { Msg, World } from "../core/types.ts";
-import { DAY, TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, TPM, dayOf, minuteOf, todOf } from "../core/time.ts";
 import { level } from "../core/prices.ts";
 import { tl } from "../core/money.ts";
 import { dative } from "../core/suffix.ts";
@@ -161,8 +161,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   const p = w.player;
   if (calmMinute(p, a, b, m)) return NOTHING;
   const out: Stop[] = [],
-    say = (k: StopKind, text: string, go?: Go): void => void out.push({ k, m, text, ...(go ? { go } : {}) }),
-    tod = todOf(m);
+    say = (k: StopKind, text: string, go?: Go): void => void out.push({ k, m, text, ...(go ? { go } : {}) });
   if (b.over && !a.over) say("son", "Hayatın burada bitti.");
   if (b.fight && !a.fight) say("kavga", w.fight!.why === "soygun" ? "Karanlıkta biri önünü kesti." : w.fight!.why === "hirsiz" ? "Evde bir hırsızla burun buruna geldin." : `${w.fight!.name} karşına dikildi.`);
   if (b.held !== a.held) {
@@ -226,7 +225,8 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
   if (b.aclik && !a.aclik) say("hal", p.money < 2 ? "Karnın aç, cebinde yemek parası yok." : `Açlıktan başın dönüyor; ${areaName(p.x, p.y)} civarındasın.`);
   if (b.saglik && !a.saglik) say("hal", "Sağlığın iyi değil; böyle giderse yığılıp kalacaksın.", { svc: "eczane" });
   if (b.moral && !a.moral) say("hal", "İçinden hiçbir şey yapmak gelmiyor; moralin dipte.");
-  if (b.para && !a.para && !away && tod >= hm(7)) say("hal", `Paran bitti: ${tl(p.money + p.fin.bank)}.`);
+  // at whatever hour that is: whoever has been to sleep on a pavement finds out at two in the morning
+  if (b.para && !a.para && !away) say("hal", `Paran bitti: ${tl(p.money + p.fin.bank)}.`);
   // what has been written: whatever says the same thing as something above is not said twice
   if (b.msg > a.msg)
     for (const q of p.phone.msgs) {
