@@ -17,7 +17,7 @@ import { serviceAct, serviceView } from "../sim/services.ts";
 import { matchLookOf } from "../sim/yuzsuz.ts";
 import type { Way } from "../world/nizam.ts";
 import { KART, KONUSAN, KURS, OLAYLAR, TEK_NUMARA } from "../world/olay.ts";
-import { isOpen, roomAt } from "../world/map.ts";
+import { SPOTS, homeOfTier, homeSpots, isOpen, roomAt } from "../world/map.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod;
 /** A quiet afternoon in June, out of doors, with nothing in the diary. */
@@ -344,8 +344,17 @@ test("some days later somebody stands at the door, once; whoever was not helped 
     if (!comes) continue;
     const due = p.sok!.dost[0].m;
     assert.ok(due > minuteOf(w) + 3 * DAY && due < minuteOf(w) + 14 * DAY);
-    const from = minuteOf(w);
-    for (let m = from - (from % 5) + 5; m < due + DAY && !p.career.at; m += 5) {
+    // for as long as one is out in the street nobody knocks, a day after the time as well
+    for (let m = due - (due % 5) - 60; m < due + DAY; m += 5) {
+      go(w, m);
+      sokOf(w).next = 1e6;
+      olayMinute(w, m, ask);
+      assert.ok(!p.career.at, "there is no door in the middle of a street");
+    }
+    const from = minuteOf(w) - DAY,
+      b = SPOTS[homeSpots(homeOfTier(p.home.tier)).bed];
+    Object.assign(p, { x: b.x, y: b.y });
+    for (let m = from - (from % 5) + 5; m < due + 3 * DAY && !p.career.at; m += 5) {
       go(w, m);
       sokOf(w).next = 1e6;
       olayMinute(w, m, ask);

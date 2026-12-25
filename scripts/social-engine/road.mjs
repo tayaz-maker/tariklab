@@ -11,7 +11,18 @@ const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya",
  *  scene that was set, however slow the machine and however long the street is left to walk. Whatever can ask has its line here; a check
  *  that is about one of them sets that one again afterwards. */
 const hush = () => {
+  /** What the street, and somebody at the door because of it, would have wanted; and what one wants of life, which is asked in the second week. */
+  window.__sokak = () => {
+    const p = window.__se.world().player;
+    p.sok ??= { next: 0, son: {}, dost: [], f: {} };
+    p.sok.next = 1e9;
+    p.sok.dost = [];
+    p.heves ??= { amac: null, bitti: [], l: [], kork: {}, n: 0, huy: [], hak: 0, next: 0, f: {} };
+    p.heves.next = 1e12;
+    p.heves.f.sor = 1e9;
+  };
   window.__sus = () => {
+    window.__sokak();
     const p = window.__se.world().player;
     p.phone.plan = p.career.next = p.family.next = 1e12;
     if (p.care) p.care.next = 1e12; // at seven in the evening a body may have something of its own to say
@@ -22,10 +33,6 @@ const hush = () => {
     if (p.nizam) p.nizam.adam.next = p.nizam.rica.next = 1e12;
     if (p.un) p.un.next = 1e12;
     if (p.mah) p.mah.next = 1e12;
-    // what one wants of life is asked in the second week, once somebody has it to be asked: here it has been asked
-    p.heves ??= { amac: null, bitti: [], l: [], kork: {}, n: 0, huy: [], hak: 0, next: 0, f: {} };
-    p.heves.next = 1e12;
-    p.heves.f.sor = 1e9;
     // the first offer of all: a life that has none of these habits is given the empty page it would get, with the offers far away
     p.huy ??= { k: {}, istek: 0, kim: "", next: 0, son: -1, had: {}, cevap: [], gece: 0, en: 0, rozet: [], iz: {}, suphe: {}, bilen: {}, yalan: {}, bu: { gun: -1, is: 0, adim: 0, yer: {} }, komsu: {}, f: {} };
     p.huy.f.ilk = 1e9;
@@ -75,6 +82,7 @@ export async function life(ctx, base, touch) {
       w.npcs.find((n) => n.id === id).rel.player = r;
       if (!p.phone.who.includes(id)) p.phone.who.push(id);
     }
+    window.__sokak();
   });
   await page.waitForTimeout(400);
   return { page, errs, hit, se: (fn, arg) => page.evaluate(fn, arg) };

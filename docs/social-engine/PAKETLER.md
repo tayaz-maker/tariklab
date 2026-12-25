@@ -566,7 +566,7 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Bakılmayan düşünür.** Altı günden sonra tayfa kapıyı kimin çaldığını sayar; içerideki bir gece konuşabilir ve dosyana bir satır girer. Bakılan ağzını açmaz, çıkınca önce senin kapına gelir.
 - **Tersi de olur:** sen içerideyken sana bağlı bir tayfa her cuma evine ₺90 bırakır; kapıda bunu ilk söylenen sözden öğrenirsin.
 
-**Sonuç (D9d):** 916 sınama. İş, yol ve sokak sayfaları üç tarayıcıda ve en geniş harfle 296 bakışta sorunsuz; on üç yolcu hayatın on dört gününde görülmesi gereken 456 anın hepsi görüldü. Gazeteyle çekçek aynı güne sığsa da asgari ücret etmiyor; kalbi eliyle çalıştıran, zara bırakandan iki kat şanslı.
+**Sonuç (D9d):** 917 sınama. Sonuncusu her sayfadaki her düğmeye, otuz üç tür hayatta, bir kopyanın içinde birer kere basıyor (`tests/buttons.test.ts`); ilk bulduğu: “Elinin işi” sayfasındaki saz, boya, tezgâh ve saksı düğmeleri hiçbir şey ısmarlamıyormuş. Düzeldi. İş, yol ve sokak sayfaları üç tarayıcıda ve en geniş harfle 296 bakışta sorunsuz; on üç yolcu hayatın on dört gününde görülmesi gereken 456 anın hepsi görüldü. Gazeteyle çekçek aynı güne sığsa da asgari ücret etmiyor; kalbi eliyle çalıştıran, zara bırakandan iki kat şanslı.
 
 **Sonuç (D9c):** Oyun ve su sayfaları üç tarayıcıda ve en geniş harfle 181 bakışta sorunsuz. On üç hayatın on dört gününde görülmesi gereken 479 anın hepsi görüldü. Yeşil masanın sekiz bahsinin toplamı ₺98; kupadan da kimse geçinemiyor.
 

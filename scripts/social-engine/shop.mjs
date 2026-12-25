@@ -45,6 +45,7 @@ export async function shopChecks(browser, base, out) {
     until = (to, [x, y]) => se(([to, x, y]) => {
       const w = window.__se.world(),
         p = w.player;
+      window.__sus(); // a shop has questions enough of its own
       for (let i = 0; i < 400 && window.__se.minute() < to; i++) {
         w.convo = null;
         w.fight = null;

@@ -270,7 +270,7 @@ test("everything that may be written about a neighbour is put away with them", (
   // what a neighbour is, as core/types.ts has it, against what sim/npc.ts carries over
   const src = readFileSync(new URL("../core/types.ts", import.meta.url), "utf8"),
     from = src.indexOf("export type Npc = {"),
-    keys = [...src.slice(from, src.indexOf("\n};", from)).matchAll(/^  (\w+)\??:/gm)].map((q) => q[1]),
+    keys = [...src.slice(from, src.indexOf("\n};", from)).matchAll(/^ {2}(\w+)\??:/gm)].map((q) => q[1]),
     kept = Object.keys(fitNpc(street(3).npcs[0]));
   assert.ok(keys.length > 40, String(keys.length));
   assert.deepEqual(keys.filter((k) => !kept.includes(k)), []);

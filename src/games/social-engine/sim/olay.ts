@@ -15,6 +15,7 @@ import { fromPurse } from "./estate.ts";
 import type { Group } from "./finance.ts";
 import { rumour } from "./gossip.ts";
 import { korkut } from "./heves.ts";
+import { atHome } from "./house.ts";
 import { isRaining, visible } from "./npc.ts";
 import { findPath } from "./path.ts";
 import { stroked } from "./pet.ts";
@@ -83,7 +84,7 @@ export function olayMinute(w: World, m: number, ask: Ask): void {
   const o = w.olay;
   if (o) return surer(w, o, m, ask);
   if (s?.dost.length && m % 5 === 0) dostGelir(w, m, ask);
-  if (m % 5 || p.career.at || p.held || p.sleepUntil || w.convo || w.fight || w.chase || p.ride || p.phone.gig || p.opening?.at || roomAt(Math.floor(p.x), Math.floor(p.y)) !== 0) return;
+  if (m % 5 || p.career.at || p.held || p.sleepUntil || w.convo || w.fight || w.chase || p.ride || p.phone.gig || p.opening?.at || p.gezi?.plan?.st === "icinde" || roomAt(Math.floor(p.x), Math.floor(p.y)) !== 0) return;
   const day = dayOf(m);
   if (day < 4) return; // the first days are full enough
   if (!s) {
@@ -304,11 +305,11 @@ export function olayAct(w: World, q: At, way: number, ok: boolean): string {
   hold(w, "sokakta", o.agir ? 25 : 12);
   return `${fill(w, good ? x[2] : x[4]!)}${got ? ` ${got}` : ""}${tail}`;
 }
-/** Somebody comes by to say so. */
+/** Somebody comes by to say so: up to one's own door, on an evening or a morning when one is behind it. */
 function dostGelir(w: World, m: number, ask: Ask): void {
   const s = w.player.sok!,
     q = s.dost.find((x) => m >= x.m && todOf(m) >= hm(10) && todOf(m) < hm(21));
-  if (!q || w.player.career.at || w.player.held || w.player.sleepUntil || w.convo || w.fight || w.chase) return;
+  if (!q || !atHome(w) || w.player.career.at || w.player.held || w.player.sleepUntil || w.convo || w.fight || w.chase) return;
   s.dost = s.dost.filter((x) => x !== q);
   if (m - q.m < 20 * DAY) ask(`dost:${q.id}`, "kapi");
 }
