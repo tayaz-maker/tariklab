@@ -221,7 +221,7 @@ export const RINGS: Ring[] = [
   R("sigara", "kardes", 0, "{kar} yazmış: \"Babam sigarayı bıraktı. Balkonda bırakıyor, günde dört kere.\"", { if: "ikisi" },
     ["\"Görmemiş gibi yap\"", null, "Herkes görmemiş gibi yapıyor. Baban da görülmemiş gibi yapıyor. Balkon biliyor.", "k4 a2 m2"],
     ["Babanı ara, sor", at("karizma", 5), "\"Bıraktım,\" dedi. Sonra gerçekten bıraktı. Kimin için olduğunu söylemedi.", "a9 k3 s16", "\"Bıraktım,\" dedi. Arkadan çakmak sesi.", "a-2 m-1"]),
-  R("yildonumu", "kardes", 330, "Anne babanın evlilik yıldönümü. {kar}: \"Ortak hediye alalım, sen yüz elli ver, ben fikri vereyim.\"", { if: "ikisi", ev: ["memur", "esnaf", "ciftci", "isci"] },
+  R("yildonumu", "kardes", 330, "Anne babanın evlilik yıl dönümü. {kar}: \"Ortak hediye alalım, sen yüz elli ver, ben fikri vereyim.\"", { if: "ikisi", ev: ["memur", "esnaf", "ciftci", "isci"] },
     ["₺150 ver", null, "Fikir: tansiyon aleti. İkisi de çok sevindi; ilk ölçümde ikisininki de çıktı.", "p-150 r7 a7 k5 s4"],
     ["Fikri de sen ver", at("zihin", 4), "Düğün fotoğraflarını büyüttün. Baban fotoğraftaki adama uzun uzun baktı. \"Zayıfmışım,\" dedi.", "p-60 r12 a12 k2 m3", "Fikrin: ikinci bir tansiyon aleti. İkişer ikişer ölçüyorlar.", "p-90 r5 a5 m2"],
     ["\"Ben ayrıca ararım\"", null, "Aradın. Ayrıca sayıldı.", "r-2 k-4"]),

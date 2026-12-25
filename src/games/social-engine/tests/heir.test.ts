@@ -224,7 +224,7 @@ test("the next one: half the good name and all of the bad blood, the rooms as th
   assert.notEqual(by("sukran").name, mate, "somebody else is behind that bell now");
   assert.deepEqual(lineage(w).map(([a]) => a), ["Deniz"]);
   assert.match(lineage(w)[0][1], /^1935–2017 · .+ · ₺[\d.]+ bıraktı$/);
-  assert.ok(serviceView(w, "hayat").groups.some((g) => g.title === "Soyağacı"));
+  assert.ok(serviceView(w, "hayat").groups.some((g) => g.title === "Soy ağacı"));
   // put away, opened, and lived for a week
   const v = decodeSave(encodeSave(w))!;
   for (let i = 0; i < 7 * DAY * TPM; i++) {

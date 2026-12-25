@@ -36,7 +36,7 @@ export const YAZI_ADI: Record<Ton, string[]> = {
 };
 export const DERGI = {
   ad: "Kenar Dergisi", yolla: "“{ad}” zarfta. Kenar Dergisi: iki ayda bir çıkar, üç ayda bir okunur.",
-  kabul: ["“{ad}” gelecek sayıda. Telif {tl}; bir de üç dergi. Üçüncüyü annenize verin, hep öyle olur.", "“{ad}” oybirliğiyle kabul edildi. Üç kişiyiz; biri ağladı, biri \"ben ağlamadım\" dedi. {tl} yatıyor."],
+  kabul: ["“{ad}” gelecek sayıda. Telif {tl}; bir de üç dergi. Üçüncüyü annenize verin, hep öyle olur.", "“{ad}” oy birliğiyle kabul edildi. Üç kişiyiz; biri ağladı, biri \"ben ağlamadım\" dedi. {tl} yatıyor."],
   ret: ["“{ad}” için teşekkürler. Üç cümlesini çok sevdik. Beş cümleydi.", "“{ad}” elimizde. Bir editör beğendi; o editör artık bizimle değil. Bağlantısı yok.", "“{ad}” bize göre değil. Bize göre olan ne, onu da arıyoruz.", "Hikâyenizi masanın kısa ayağının altına koymadık; bunu bilmenizi isteriz. Ama yayımlayamıyoruz."],
   gazete: "Kenar Dergisi'nin yeni sayısında mahalleden bir ad: {n}, “{ad}”. Bakkalda okuyan üç kişi var, üçü de kendini tanımış.",
   okudu: ["{n} dinledi, sonuna kadar. \"Bu ben miyim?\" dedi. Değildi. \"Benzedim,\" dedi, gülümsedi.", "{n} bir süre konuşmadı. \"Bir daha oku,\" dedi. Bir daha okudun; aynı yerde güldü, başka yerde sustu.", "{n} \"Sonunda ne oluyor?\" dedi. \"Bitti,\" dedin. \"Ha,\" dedi. Akşam aradı: anlamış."],
