@@ -86,7 +86,7 @@ export function step(w: World): void {
   if (w.player.routine.on) routineTick(w);
   w.tick++;
   furnish(w);
-  fitShop(w);
+  if (allHere()) fitShop(w);
   layStreet(w);
   const still = stillAt(minuteOf(w));
   if (!still) playerTick(w);

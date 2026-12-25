@@ -1,0 +1,1 @@
+import{a as E}from"./chunk-7BZ4QLUB.js";var S,A,I,M,O,t,R,C,D,e,o,r,L,T,m,p;E(import("./kids-AWTQSYS2.js").then(N=>{({COMING:S,KID_MOMENTS:A,NAMING:I,NAMED:M,REPORT:O,BIRTHDAY:t,VELI:R,LEAVE:C,COURT:D,CARE:e,SCHOOLING:o,CLUBS:r,MINDERS:L,NAMES:T,SAYS:m,DOES:p}=N)}));export{S as a,A as b,I as c,M as d,O as e,t as f,R as g,C as h,D as i,e as j,o as k,r as l,L as m,T as n,m as o,p};

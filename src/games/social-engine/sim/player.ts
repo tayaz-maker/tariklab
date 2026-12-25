@@ -831,7 +831,7 @@ export const tillOf = (n: Npc): string => (n.job?.kind === "waiter" ? "lokanta" 
 /** Friends of the house pay a tenth less. */
 const KIND_OF: Record<string, "cay" | "yemek"> = { cay: "cay", salep: "cay", yemek: "yemek", corba: "yemek", balik: "yemek", tost: "yemek", sandvic: "yemek", gozleme: "yemek" };
 export const priceFor = (n: Npc, item: string, p?: Player, w?: World): number => {
-  const price = ITEMS[item].price * (p ? payRate(p) * (n.deal ?? 1) : 1) * (w ? street(w, KIND_OF[item] ?? "gida") : 1);
+  const price = ITEMS[item].price * (p ? payRate(p) * (n.deal ?? 1) : 1) * (w && allHere() ? street(w, KIND_OF[item] ?? "gida") : 1);
   // whoever owes one a kindness and has been asked for it: a week, a sixth less
   if (w && (p?.un?.ind[n.id] ?? 0) > minuteOf(w)) return Math.max(0.25, q25(price * 0.83));
   return (n.rel.player ?? 0) >= 20 ? Math.max(0.25, q25(price * 0.9)) : p ? q25(price) : price;

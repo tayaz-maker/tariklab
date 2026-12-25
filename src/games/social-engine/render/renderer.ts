@@ -1326,7 +1326,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         moving = q.pi < q.path.length && (q !== w.player.house.yan || w.player.moving);
       stand(`ev:${q.id}`, who.look, ax, ay, q.fx, q.fy, { pose: moving ? "walk" : "idle", step: moving ? Math.floor(t / 118 + ph * 4) % 4 : Math.floor(t / 700 + ph * 7) % 2, umb: raining && !isSheltered(ax, ay), blink: (t / 3000 + ph * 9) % 1 < 0.05 });
     }
-    if (!openRoom) for (const q of standers(w)) if (!(bp && q.id.startsWith(fight!.why === "kose" ? "kose" : "baskin") && q.id.endsWith(":0") && Math.hypot(q.x - w.player.x, q.y - w.player.y) < 6)) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: "idle", step: 0, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });
+    if (!openRoom && allHere()) for (const q of standers(w)) if (!(bp && q.id.startsWith(fight!.why === "kose" ? "kose" : "baskin") && q.id.endsWith(":0") && Math.hypot(q.x - w.player.x, q.y - w.player.y) < 6)) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: "idle", step: 0, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });
     if (f.showPlayer) {
       const p = w.player;
       if (p.sleepUntil > 0 && p.held !== "dukkan") {
@@ -1415,7 +1415,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       c.fillStyle = `rgba(11,6,22,${0.8 * a})`;
       c.fillRect(0, 0, aw, ah);
       const trade = w.player.shop?.at === openRoom.id ? w.player.shop.kind : "",
-        mine = openRoom.id === homeOfTier(w.player.home.tier) ? lookAt(w.player) : {},
+        mine = openRoom.id === homeOfTier(w.player.home.tier) && allHere() ? lookAt(w.player) : {},
         roomKey = isShopRoom(openRoom.id) ? `${openRoom.id}|${trade}` : `${openRoom.id}|${mine.wall ?? ""}|${mine.floor ?? ""}`;
       let room = rooms.get(roomKey);
       if (!room) rooms.set(roomKey, (room = paintRoom(openRoom, trade, mine).canvas()));

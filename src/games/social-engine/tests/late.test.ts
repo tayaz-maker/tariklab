@@ -3,6 +3,7 @@
 // shows. So the source is looked at instead.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, posix } from "node:path";
 import ts from "typescript";
@@ -49,4 +50,9 @@ test("every parcel can be filled: its names stand at the start of a line", () =>
       for (const n of names) assert.ok(said.has(n), `${f}: ${n} is not among the names the build would fill`);
     }
   }
+});
+
+test("the street behind the title goes on for days without any of it", () => {
+  const out = execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", new URL("held.mjs", import.meta.url).pathname], { encoding: "utf8" });
+  assert.match(out, /three streets, two days each/);
 });

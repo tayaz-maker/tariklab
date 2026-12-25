@@ -1,6 +1,6 @@
 // The day as the player would have it. They say once when to get up, what to work at, how to eat, when to train and what an
 // evening is for; from then on the character can go by it. Nobody lives this life by magic: every step is walked, every
-// word is said, every lira is paid through the very doors a player's own hand would use (DOORS below), and at the same
+// word is said, every lira is paid through the very doors a player's own hand would use (`doors` below), and at the same
 // pace. So a week that is let go by and a week played by hand follow the same rules, because they are the same rules.
 //
 // No dice are thrown here. Where one evening should differ from the next, the date and the seed decide (`hash`), so that
@@ -34,19 +34,19 @@ import { doTonight, tonight } from "./child.ts";
 import { errandThere, overdue } from "./clinic.ts";
 import { fasting } from "./days.ts";
 
-export const emptyRoutine = (): Routine => ({
-  on: false, wake: hm(7), bed: hm(23),
-  work: { k: "cikar", from: hm(9), to: hm(17), days: 0b0111111 },
-  food: "ucuz", sport: { k: "yok", days: 0b0010101 }, free: "dost", invite: "sor", pays: true, quiet: ["selam", "is"], at: null, f: {},
-});
+export { emptyRoutine } from "./bare.ts";
 
 // ---- the doors ------------------------------------------------------------------------------------------------------
-const DOORS = { doTonight, interact, talkStart, talkChoose, talkEnd, serviceAct, answer, takeGig, rentByPhone, renewPlan, workDo, momentAct, handWash, readAtHome, sitDown, handIn };
-type Door = keyof typeof DOORS;
+/** (Looked up when one is opened: what is behind some of them comes after the first screen.) */
+const doors = () => ({ doTonight, interact, talkStart, talkChoose, talkEnd, serviceAct, answer, takeGig, rentByPhone, renewPlan, workDo, momentAct, handWash, readAtHome, sitDown, handIn });
+type Doors = ReturnType<typeof doors>;
+type Door = keyof Doors;
+let hung: Doors | null = null;
+const doorAt = (k: Door): ((...a: unknown[]) => unknown) => (hung ??= doors())[k] as (...a: unknown[]) => unknown;
 /** Whoever wants to know what the routine does as it does it: the story of the days, and the test that does it all again by hand. */
 export const watch: { door: ((w: World, k: Door, args: unknown[]) => void) | null; purse: ((heading: string, by: number) => void) | null } = { door: null, purse: null };
 const purse = (p: Player): number => p.money + p.fin.bank;
-function door<K extends Door>(w: World, heading: string, k: K, ...args: Parameters<(typeof DOORS)[K]> extends [World, ...infer R] ? R : never): ReturnType<(typeof DOORS)[K]> {
+function door<K extends Door>(w: World, heading: string, k: K, ...args: Parameters<Doors[K]> extends [World, ...infer R] ? R : never): ReturnType<Doors[K]> {
   watch.door?.(w, k, args);
   // what the other side of the door writes down itself (a tip, a bill, a rent) is not written down twice
   const tell = watch.purse;
@@ -56,14 +56,14 @@ function door<K extends Door>(w: World, heading: string, k: K, ...args: Paramete
     tell(h, v);
   };
   const before = purse(w.player),
-    out = (DOORS[k] as (...a: unknown[]) => unknown)(w, ...args),
+    out = doorAt(k)(w, ...args),
     by = purse(w.player) - before - told;
   watch.purse = tell;
   if (Math.abs(by) > 0.004) tell?.(heading, by);
-  return out as ReturnType<(typeof DOORS)[K]>;
+  return out as ReturnType<Doors[K]>;
 }
 /** The doors by name, for doing again what was done. */
-export const doorOfName = (k: string): ((...a: unknown[]) => unknown) => DOORS[k as Door] as (...a: unknown[]) => unknown;
+export const doorOfName = (k: string): ((...a: unknown[]) => unknown) => doorAt(k as Door);
 
 // ---- what a word and a look take ----------------------------------------------------------------------------------------
 /** Ticks between two things said: about what it takes a person to read a line and press. */

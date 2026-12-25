@@ -49,7 +49,7 @@ import { mahAct, mahOwn, mahView, quarterCall, quarterDo, quarterStop } from "./
 import { belgePay } from "./meclis.ts";
 import { allHere } from "../core/late.ts";
 
-export const emptyCareer = (): Career => ({ job: null, at: null, next: 0, seek: null, exp: {}, days: 0, first: 0, past: [], dole: null, pension: 0, f: {} });
+export { emptyCareer } from "./bare.ts";
 
 // ---- who and where --------------------------------------------------------------------------------------------------------------
 const npc = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);

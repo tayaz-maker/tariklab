@@ -13,7 +13,8 @@ import { ROULETTE, blackjack, gambleMinute, handValue, poker, pokerRank, racesOf
 import { NIGHTS, backDoorOpen, dealerIn, nightAct, nightView, tekelOpen } from "../sim/night.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { evict, sign } from "../sim/estate.ts";
-import { RENTALS, RING, SALES, SINGLES, TRADES, lifeAct, lifeMinute, lifeView, loveAct, loveOptions, strayed, valueOf } from "../sim/life.ts";
+import { RENTALS, RING, SALES, SINGLES, TRADES, lifeAct, lifeMinute, lifeView, loveAct, loveOptions, strayed } from "../sim/life.ts";
+import { valueOf } from "../sim/estate.ts";
 import { START_MIN } from "../core/time.ts";
 import { PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
 import { STAT_KEYS } from "../sim/stats.ts";

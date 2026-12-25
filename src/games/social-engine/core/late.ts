@@ -17,5 +17,10 @@ export const allHere = (): boolean => here === coming.length;
 export function whenHere(then: () => void, wait: () => void, lost: () => void): void {
   if (allHere()) return then();
   wait();
-  Promise.all(coming).then(then, lost);
+  // a parcel that has just come may have brought word of others: it is not over until nobody new is named
+  const again = (): void => {
+    const known = coming.length;
+    Promise.all(coming).then(() => (coming.length > known ? again() : then()), lost);
+  };
+  again();
 }

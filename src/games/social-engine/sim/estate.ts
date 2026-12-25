@@ -28,9 +28,9 @@ export const YIELD = 0.0042;
 const whole = (n: number): number => (level() === 1 ? Math.round(n / 10) * 10 : q25(n)),
   clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 /** Letting costs the agent's month; ending it out of turn costs the tenant's removal. */
-export const NOTICE = 85,
-  /** For the stairs, before the drill. */
-  CHOCOLATE = 35;
+export const NOTICE = 85;
+/** For the stairs, before the drill. */
+export const CHOCOLATE = 35;
 const COURT = 650;
 
 const npcOf = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);

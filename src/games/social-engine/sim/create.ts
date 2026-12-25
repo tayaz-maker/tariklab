@@ -1,5 +1,5 @@
 import type { Attr, Bio, Look, Npc, Player, Stats, World } from "../core/types.ts";
-import { emptyFree } from "./orders.ts";
+import { emptyCareer, emptyCrew, emptyElden, emptyFree, emptyLove, emptyRoutine, emptyService, rivalsAtStart, schoolingOf, turfAtStart } from "./bare.ts";
 import { rnd, rint } from "../core/rng.ts";
 import { DAY, START_MIN, TPM, hm, nextMonthStart } from "../core/time.ts";
 import { CAT_NAPS } from "../world/map.ts";
@@ -8,7 +8,6 @@ import { DEFAULT_STATS } from "./stats.ts";
 import { createMarket } from "./market.ts";
 import { emptyFin } from "./finance.ts";
 import { emptyBody, emptyLaw } from "./vice.ts";
-import { emptyLove } from "./life.ts";
 import { RENT } from "../world/people.ts";
 import { rollWeather, stepMany } from "./engine.ts";
 import { emptyRpg, makeRpg } from "./rpg.ts";
@@ -16,15 +15,10 @@ import { emptyPhone } from "./phone.ts";
 import { emptyHouse } from "./house.ts";
 import { emptyCloset } from "./wear.ts";
 import { streetAtStart } from "./wheels.ts";
-import { emptyCrew, rivalsAtStart, turfAtStart } from "./crew.ts";
 import { emptyTalk } from "./gossip.ts";
-import { emptyElden } from "./trade.ts";
 import { giveAims } from "./aims.ts";
-import { emptyRoutine } from "./routine.ts";
-import { emptyCareer } from "./career.ts";
 import { fitNpc } from "./npc.ts";
-import { schoolingOf } from "./school.ts";
-import { emptyService, serviceAtStart } from "./service.ts";
+import { serviceAtStart } from "./service.ts";
 import { hash } from "../core/rng.ts";
 import { allHere } from "../core/late.ts";
 import { makeFamily } from "./family.ts";
@@ -91,7 +85,7 @@ export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOO
   };
   w.street = streetAtStart(w);
   for (const d of PEOPLE) w.npcs.push(makeNpc(w, d));
-  giveAims(w);
+  if (allHere()) giveAims(w); // the street behind the title is nobody's life yet, and nobody in it is after anything
   CATS.forEach(([id, catName, coat], i) => {
     const [x, y] = CAT_NAPS[i];
     w.cats.push({ id, name: catName, coat, hx: x, hy: y, x, y, fx: 1, path: [], pi: 0, act: "nap", until: START_MIN + rint(w, 20, 120) });
@@ -118,8 +112,10 @@ export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOO
   }
   const money = rpg.traits.includes("comert") ? Math.round(origin.money * 0.7) : origin.money;
   Object.assign(w.player, { bio, stats, money, rpg, school: schoolingOf(origin.id) });
-  serviceAtStart(w);
-  if (allHere()) w.player.family = makeFamily(w); // the street behind the title is nobody's life yet
+  if (allHere()) {
+    serviceAtStart(w);
+    w.player.family = makeFamily(w);
+  }
   if (warm) {
     w.player.sleepUntil = hm(7);
     stepMany(w, (hm(7) - START_MIN) * TPM);

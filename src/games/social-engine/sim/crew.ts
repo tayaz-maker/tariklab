@@ -4,7 +4,7 @@
 // Friday, get hurt, get arrested, and can be bought by the other side. A quarter can be looked after or bled: the first
 // earns little and a good name, the second earns well and leaves a file. Whoever is pushed pushes back, at night, and says
 // so beforehand only if somebody sees them coming.
-import type { ConvoOpt, Crew, Fight, Hand, Msg, Npc, Player, Raid, Rival, Turf, World } from "../core/types.ts";
+import type { ConvoOpt, Fight, Hand, Msg, Npc, Player, Raid, World } from "../core/types.ts";
 import { DAY, clockText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { accusative, dative, genitive, toTime } from "../core/suffix.ts";
@@ -63,9 +63,7 @@ export const JOBS: Record<Hand["job"], [string, string]> = {
 };
 export const faith = (h: Hand): string => (h.sadik >= 80 ? "senin için ateşe girer" : h.sadik >= 60 ? "sağlam" : h.sadik >= 40 ? "işini yapıyor" : h.sadik >= 20 ? "soğuk" : "gözü kapıda");
 
-export const emptyCrew = (): Crew => ({ name: "", hands: [], kasa: 0, raid: null, how: {}, log: [], f: {} });
-export const turfAtStart = (): Record<string, Turf> => Object.fromEntries(TURFS.map((t) => [t.id, { who: RIVALS.find((r) => r.home === t.id)?.id ?? "", grip: RIVALS.find((r) => r.home === t.id)?.grip ?? 0 }]));
-export const rivalsAtStart = (): Record<string, Rival> => Object.fromEntries(RIVALS.map((r) => [r.id, { men: r.men, kin: 0, sulh: 0 }]));
+export { emptyCrew, rivalsAtStart, turfAtStart } from "./bare.ts";
 
 // ---- looking things up ----------------------------------------------------------------------------------------------
 const who = (w: World, id: string): Npc => w.npcs.find((n) => n.id === id)!;

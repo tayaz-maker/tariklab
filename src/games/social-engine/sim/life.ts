@@ -2,7 +2,7 @@ import { bodyLines } from "./clinic.ts";
 import { lineage } from "./heir.ts";
 import { REAR, buildingById, homeName, homeOfTier } from "../world/map.ts";
 import { homeComfort, packUp } from "./house.ts";
-import type { Love, Npc, World } from "../core/types.ts";
+import type { Npc, World } from "../core/types.ts";
 import { rint, rnd } from "../core/rng.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { count, num, pct, q25, r2, tl } from "../core/money.ts";
@@ -13,7 +13,6 @@ import { dative, genitive, locative } from "../core/suffix.ts";
 import type { Group, View } from "./finance.ts";
 import { YIELD, condOf, offer, stateOf, tenantKind, valueOf, worthOf } from "./estate.ts";
 import { DEEDS, DOOR_OF } from "../world/lease.ts";
-export { valueOf } from "./estate.ts";
 import { instalmentOf, mortgageLeft, netWorth } from "./finance.ts";
 import { bump, inch } from "./stats.ts";
 import { PENSION, onPayroll, rungOf } from "./career.ts";
@@ -78,7 +77,7 @@ export const mortgageRate = (w: World): number => (w.eco.lev === undefined || w.
 export const rentalNow = (w: World, tier: number): number => (level() === 1 ? RENTALS[tier].rent : q25(RENTALS[tier].rent * rentLevel(w)));
 /** What something on the agent's list costs today, in the state it is in. */
 export const askingPrice = (w: World, id: string): number => worthOf(w, SALES[id].price, SALES[id].kind === "arsa" ? 100 : stateOf(w, id));
-export const emptyLove = (): Love => ({ who: null, stage: 0, since: 0, flirts: 0, lastFlirt: -1, huzur: 70, kids: [], wantKids: false, expecting: 0, worth: 0, divorce: null, nafaka: 0, caught: false, exes: [] });
+export { emptyLove } from "./bare.ts";
 /** The state a place is in, in a word. */
 export const stateWord = (v: number): string => (v >= 90 ? "yeni gibi" : v >= 76 ? "bakımlı" : v >= 60 ? "idare eder" : v >= 42 ? "yorgun" : "dökülüyor");
 export const emlakOpen = (m: number): boolean => dowOf(m) < 6 && todOf(m) >= hm(9, 30) && todOf(m) < hm(19);
