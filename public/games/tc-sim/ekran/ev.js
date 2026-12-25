@@ -27,7 +27,7 @@ export function yaprak(state) {
 /** Name, age and face; opens the character page. */
 export function kimlik(state, active, ended = false) {
   const tag = ended ? "span" : "button";
-  return `<${tag} class="kimlik"${ended ? "" : ` type="button" data-view="character"${active ? ' aria-current="page"' : ""}`}><span class="kimlik-yuz">${portre(gorunumOf(state, "sen"), { ruh: ruhHali(state), zemin: "#2b3a44" })}</span><span class="kimlik-ad"><b>${kacir(state.player.name)}</b><small>${soz(`${state.player.age} yaşında`, `${state.player.age} years old`, `${state.player.age} lat`)}</small></span></${tag}>`;
+  return `<${tag} class="kimlik"${ended ? "" : ` type="button" data-view="character" aria-label="${kacir(state.player.name)}, ${soz(`${state.player.age} yaşında`, `${state.player.age} years old`, `${state.player.age} lat`)}"${active ? ' aria-current="page"' : ""}`}><span class="kimlik-yuz">${portre(gorunumOf(state, "sen"), { ruh: ruhHali(state), zemin: "#2b3a44" })}</span><span class="kimlik-ad"><b>${kacir(state.player.name)}</b><small>${soz(`${state.player.age} yaşında`, `${state.player.age} years old`, `${state.player.age} lat`)}</small></span></${tag}>`;
 }
 
 /** The week as small circles: what is spent and what is left. */
