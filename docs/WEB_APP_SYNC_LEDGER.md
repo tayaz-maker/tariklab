@@ -3300,4 +3300,3 @@ and saves are untouched. What was found and repaired:
 - **Not taken:** the Grok pack's three scenes for Apartman; one pays a gift from the building's cash, which the rules forbid.
 - **Proof:** `scripts/apartman-konuklar.test.mjs` (cards, three languages, both ways of every story, memory, six played years, old saves), the other Apartman tests unchanged and green.
 - Native follow-up: no.
-
