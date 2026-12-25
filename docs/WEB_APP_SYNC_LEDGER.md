@@ -3336,3 +3336,12 @@ and saves are untouched. What was found and repaired:
 - **Unchanged:** the look, the save version (11). An older save meets them in the weeks after.
 - **Proof:** two new test files (`tests/edebiyat`, `cakisma`), more in `ties`, two new browser checks (`edeb`, `cakis`), `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-25 — SOCIAL ENGINE: a second shelf, a yard, and what the road sends by post (package D9g)
+
+- **What:** a story written a sentence an evening, a magazine that answers in weeks, a hundred copies and a Saturday to sign them; six things knitted on two needles; twelve photographs that wait for their weather and are of the place where one stands; twelve birds with their months; a pantry filled in August with whoever has a knife; twelve boards on which it is one move to mate; a series that is filmed in the quarter; a table of concrete in a yard and six people round it; a microphone on Thursdays; a camera in one of two boxes, a fine that is cheaper for a fortnight, an inspection once in two years, a hatchback for a day; a form for whoever is sixty-five and has nothing.
+- **Where:** the notebook's page "Elinin işi" and the shelf behind it, the kitchen, Nuri Amca, the square, the cellar "Jeton", the club, the lot, the telephone's page "Araç", the headman's office; the help page.
+- **Limits kept:** the names of the series, of its actors and of the magazine are made up; nobody is fined by lot; no picture or sound file.
+- **Unchanged:** the look, the save version (11). An older save opens with an empty shelf and nothing written against it.
+- **Proof:** two new test files (`tests/zanaat`, `trafik`) and a small chess engine that plays the twelve boards; more in `el`, `oyun`, `ring`, `vefa` and `ties`; a new browser check (`zanaat`); a new kind of life in `watcher`; `docs/social-engine/BALANCE.md`.
+- Native follow-up: no.

@@ -13,10 +13,10 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (25 Aralık 2026):** **D1–D9, E1 ve E2 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546, #547, #548, #549, #550, #553, #555, #556): günlük düzen, zaman geçirme, ajanda; on işyeri,
+> **Şu an neredeyiz (25 Aralık 2026):** **D1–D9, E1 ve E2 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546, #547, #548, #549, #550, #553, #555, #556, #557): günlük düzen, zaman geçirme, ajanda; on işyeri,
 > maaş, terfi, emeklilik; on okul, askerlik; dükkân; mülk, kiracı, tadilat, evden iş; memleketteki aile, ev arkadaşı, eşin kendi hayatı, düğün; çocuk; yaşlanma, uzun hastalık, "Seneye geç"; ömrün
-> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi; unvan, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, sokağın taktığı ad; on üç alışkanlık, iç ses, perşembe, poliklinik; akış, sır, tanışma, gazete, yankı, taksi; kedi, köpek, kulüp, seçim, meclis, apartman, ev partisi, sokakta söz, kart; duygu hâli, istek ve korku, mutfak, tamirat, hobi; salon, dövme, sinema, kütüphane, dövüş gecesi; bilardo, pota, kupa, gece yarışı, deniz, lunapark, kar; gazete, çekçek, on dört yer, pasaport, sokakta olanlar; takvimin kendi günleri, kesintiler; kefil, senet, evde bakılan anne, koruyucu aile, vasiyet. Sıradaki iş **D10 Daramcık tamam**
-> (PAKETLER.md, D10; sıra sahibinindir). Sırada **D9g Eller ve oyunlar** (küçük eksikler), sonra D10 kapısı. **E2 Edebiyat komşuları** canlıdadır. Başlamadan önce `git branch -r | grep social-engine` ile açık dal var mı bak.
+> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi; unvan, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, sokağın taktığı ad; on üç alışkanlık, iç ses, perşembe, poliklinik; akış, sır, tanışma, gazete, yankı, taksi; kedi, köpek, kulüp, seçim, meclis, apartman, ev partisi, sokakta söz, kart; duygu hâli, istek ve korku, mutfak, tamirat, hobi; salon, dövme, sinema, kütüphane, dövüş gecesi; bilardo, pota, kupa, gece yarışı, deniz, lunapark, kar; gazete, çekçek, on dört yer, pasaport, sokakta olanlar; takvimin kendi günleri, kesintiler; kefil, senet, evde bakılan anne, koruyucu aile, vasiyet; on iki edebiyat komşusu, cönk, gece radyosu; ikinci raf, kiler, tahtalar, dizi seti, masa tenisi, karaoke, yolun cezaları. Sıradaki iş **D10 Daramcık tamam**
+> (PAKETLER.md, D10; sıra sahibinindir). Sırada D10 kapısı. **D9g Eller ve oyunlar** ve **E2 Edebiyat komşuları** canlıdadır. Başlamadan önce `git branch -r | grep social-engine` ile açık dal var mı bak.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
@@ -48,12 +48,13 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | D9d | İş, yol ve sokak: küçük işler, kaçamak ve tatil, pasaport ve vize, sokakta olanlar | **Bitti, canlıda** | 4 var |
 | D9e | Yılların izi: dolu, sarsıntı, iki kapalı yıl, kesintiler, çanta ve sigorta | **Bitti, canlıda** | 2 var |
 | D9f | Verilen sözler: kefil, senet, görücü, düşen anne baba, koruyucu aile, vasiyet, yuvarlak yaşlar | **Bitti, canlıda** | 6 var |
+| D9g | Eller ve oyunlar: ikinci raf, kiler, tahtalar, dizi seti, masa tenisi, karaoke, yolun mektupları | **Bitti, canlıda** | 11 var |
 | **E2** | Edebiyat komşuları: on iki kişi, aynı saate düşen iki şey, cönk, gece radyosu | **Bitti, canlıda** | 5 var |
 | D10 | "Daramcık tamam" kapısı | Başlamadı | |
 | W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
 | W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | 2 yok |
 
-**Sayıyla:** listedeki 184 mekaniğin 177'si çalışıyor, yarım kalan yok, 7'si yok. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** listedeki 195 mekaniğin 188'i çalışıyor, yarım kalan yok, 7'si yok. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -512,6 +513,17 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Haberin bağdan bağa yayılması, ikisinin kendi arasında konuşması, gece radyosu | GTA 6, Sims | **Var** | E2 |
 | Aynı saate düşen iki şey: hangisini seçersen öbürü seni hatırlar | Grok paketi | **Var** | E2 |
 | Cönk: mahallenin on beş yerinde on beş cümle | Grok paketi | **Var** | E2 |
+| Öykü yazmak, dergiye yollamak, kitap ve imza günü | Sims | **Var** | D9g |
+| Örgü: ören, giyer, verir, satar | Sims | **Var** | D9g |
+| Fotoğraf: on iki kare, sergi | GTA 6, Sims | **Var** | D9g |
+| Kuş gözlemi: on iki kuşluk defter | GTA 6 | **Var** | D9g |
+| Kiler: salça, reçel, erişte; komşuyla kışa hazırlık | Türkiye | **Var** | D9g |
+| On iki satranç sorusu | Sims | **Var** | D9g |
+| Mahallede dizi çekimi, figüranlık | GTA 6, Türkiye | **Var** | D9g |
+| Masa tenisi | GTA 6, Sanalika | **Var** | D9g |
+| Karaoke perşembesi | Sims | **Var** | D9g |
+| Radar, postayla gelen ceza, muayene; günlük kiralık araba | Türkiye, TC SIM | **Var** | D9g |
+| Altmış beş aylığı | Türkiye | **Var** | D9g |
 | Bölgeye göre ayrı aranma ve ün | GTA 6, Boardworld | Yok | W3 |
 | Taksi, dolmuş, vapurla karşıya geçme | GTA 6, Türkiye | Yok | W2 |
 | Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
@@ -525,6 +537,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **25 Aralık 2026:** D9g bitti (PR #557): eller ve oyunlar. Bir daktilo, iki şiş, on iki kare, on iki kuş, on iki tahta; avluda beton bir masa, perşembe bir mikrofon, postada bir fotoğraf.
 - **25 Aralık 2026:** E2 canlıda (PR #556): edebiyat komşuları. On iki kişi, bir köfte tezgâhı, bir taş, bir yeşil ışık, kırk gece, on beş cümle.
 - **25 Aralık 2026:** D9e ve D9f bitti (PR #555): yılların izi ve verilen sözler. On bir gün, on mektup, bir çanta; bir imza, altı senet, üç bardak çay, bir sırt çantası ve bir taş.
 - **25 Aralık 2026:** D9d bitti (PR #553): iş, yol ve sokak; D9 bitti. Sekiz kapı ve bir martı, on çöp ve bir çekçek, on sekiz ayrı şey, koşan bir çanta, otuz bası, on dört yer, bir defter, bir damga ve senden sonra varan bir kart. D9 bitti.
