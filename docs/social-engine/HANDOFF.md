@@ -352,6 +352,7 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Resimler:* `ui/habit.ts` (gece mutfağı ve karşısında kendi gölgesi, acilin koridoru, boş ev, sabah, soran, koridor, koğuş, bahçe, arka sokağın lambası). Yüzdeki iz `ui/work.ts` portresine sınıf olarak girer (`ic`).
   - *Yazarken uyulan sınır:* metinlerde doz, miktar, yöntem ve satılan yer yok; `habit.test.ts` bütün metinleri bunun için tarar. Yardım satırları (112, 115, 191) sayfanın altında, yardım sayfasında ve bu yüzden biten hayatın sonundadır.
   - *Kanıt:* `habit.test.ts` (22), `scripts/social-engine/habit.mjs`, `watcher.ts` → "bagimli", `lives.ts` → "bagimli" ve "birakan".
+  - *D8a'da bulunan, E1'den beri canlıda duran hata:* `sim/fate.ts` "tutulmayan söz"ü `(f.soz ?? 0) > day - 60` ile soruyordu; hiç yazılmamış bir gün sıfır sayılınca **ilk iki ay herkes sözünden dönmüş** görünüyordu (200 hayatın 117'sinde boş yere tehdit). Artık gün yalnız söz gerçekten bozulunca yazılır (`sim/nizam.ts: broken`), yazılmamışsa sorulmaz; `fate.test.ts` 120 hayatla korur. Ders: bir günü `?? 0` ile karşılaştırma.
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.

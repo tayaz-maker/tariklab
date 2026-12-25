@@ -3232,5 +3232,6 @@ PRs #417–#435 merged to main in order (stack retargeted to main one by one). T
 - **Where:** the notebook's page "Cep › Alışkanlıkların"; evenings from seven; the hospital's outpatient room; the basement of the headman's office on Thursdays; a paragraph on the help page.
 - **Limits kept:** no text names an amount, a way of using or a place to get it (`tests/habit.test.ts` reads them all); nothing praises, shames or tempts; nobody under age is in any of these scenes; the help lines stand on the page itself, on the help page and at the end of a life that ended this way; the daily routine never gives in for the player.
 - **Unchanged:** the look, the save version (11). A life without a habit keeps nothing of this and draws no luck for it.
+- **Repaired on the way:** since E1 a player who had never given a word could be threatened for a broken one during the first two months of a life (117 of 200 lives); now it takes a word that was given and broken.
 - **Proof:** `tests/habit.test.ts`, `tests/sabah.test.ts`, `scripts/social-engine/habit.mjs`, two lives in `tests/lives.ts`, `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
