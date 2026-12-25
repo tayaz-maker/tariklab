@@ -138,8 +138,8 @@ export async function heirChecks(browser, base, out) {
   await page.screenshot({ path: join(out, "heir-sokak.png") });
   assert.equal(await se(() => Math.round(window.__se.world().npcs.find((n) => n.id === "nuri").rel.player)), 35);
   await se(() => window.__se.open("journal", "life"));
-  assert.match(await page.textContent("#panel"), /Soyağacı.*Hacer.*Aleksandra/s);
-  await page.evaluate(() => [...document.querySelectorAll("#panel h3")].find((h) => /Soyağacı/.test(h.textContent)).scrollIntoView());
+  assert.match(await page.textContent("#panel"), /Soy ağacı.*Hacer.*Aleksandra/s);
+  await page.evaluate(() => [...document.querySelectorAll("#panel h3")].find((h) => /Soy ağacı/.test(h.textContent)).scrollIntoView());
   await look("the line one comes from", "soy");
   await se(() => window.__se.phone("aile"));
   assert.match(await page.textContent("#panel"), /Annen.*Baban|Baban.*Annen/s);
