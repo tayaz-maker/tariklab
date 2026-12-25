@@ -4,7 +4,7 @@
 //
 //   node --experimental-strip-types src/games/social-engine/tests/watcher.ts [seeds=200] [days=14] [first=1]
 //
-// Lives of thirty-five kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
+// Lives of thirty-six kinds take turns, so that there is something to see: a quiet one, one with friends, one with a file at the
 // station, one with a crew and rivals, one in debt to the bank, one in debt to a neighbour, one in the snow, one married,
 // one with a post, one looking for one, one at school, one called to the army, one with a shop, one with flats to let, one
 // whose people ring, come to stay and are about to meet another family, one with children, one of sixty-six, one in some later year
@@ -15,6 +15,7 @@
 // and one whose name stands on a slate for a cup, who is expected on the grass or in a boat, and who has lain in the sun for too long;
 // and one to whom the calendar comes: ice, fifteen seconds, paper on every door.
 // and one whose name stands under somebody's loan, whose mother has moved in, or who waits for a telephone to ring about a child.
+// and one with a second shelf: a Saturday at a table with a pile of books, a Friday with one's own frames on a wall, half past six on a square with lorries.
 import type { Bill, World } from "../core/types.ts";
 import { DAY, START_MIN, TPM, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
 import { gunNo } from "../core/genelge.ts";

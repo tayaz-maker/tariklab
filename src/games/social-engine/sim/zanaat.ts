@@ -552,7 +552,7 @@ export function zanAct(w: World, at: At, way: number, ok: boolean): string {
       kitap.kac = n;
       kitap.kalan = Math.max(0, kitap.kalan - n - 10);
       delete kitap.imza;
-      const pay = r2(n * 5);
+      const pay = r2((n + 10) * 5); // ten of them the bookseller takes himself
       p.money = r2(p.money + pay);
       p.done.kitapImza = 1;
       bump(p, "taninirlik", 3);
