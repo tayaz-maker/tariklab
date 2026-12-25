@@ -219,7 +219,7 @@ export async function aksamChecks(browser, base, out) {
       const [l, r, f] = await se(() => {
         const q = document.querySelector("#panel .ringde .an-sahne").getBoundingClientRect(),
           f = document.querySelector("#panel .ringde").getBoundingClientRect();
-        return [q.left + q.width * (55 / 176) - f.left, f.right - (q.left + q.width * (124 / 176)), f.width];
+        return [q.left + q.width * (65 / 176) - f.left, f.right - (q.left + q.width * (113 / 176)), f.width];
       });
       assert.ok(l >= -1 && r >= -1, `both of them are in the ring at ${width}×${height}: ${Math.round(l)} and ${Math.round(r)} of ${Math.round(f)}`);
     }
