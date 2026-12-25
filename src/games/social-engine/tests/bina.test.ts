@@ -42,6 +42,21 @@ function days(w: World, from: number, n: number, each?: (d: number) => void): vo
 }
 const mate = (w: World, id = "irem"): NonNullable<World["player"]["ortak"]> => (w.player.ortak = { id, since: 0, mood: 60, owed: 0, next: 1e12, f: {} });
 
+test("thirty years on it is the same sum: money is kept in the lira of 2017, and only said in that of the day", () => {
+  for (const [day, tod] of [[17, hm(12)], [11000, hm(12)]]) {
+    const w = life(5, day, tod);
+    // (thirty years in one step have eaten what lay there)
+    Object.assign(w.player, { money: 400 }).fin.bank = 900;
+    const was = w.player.fin.bank + w.player.money,
+      from = dayOf(minuteOf(w)),
+      five = Array.from({ length: 31 }, (_, i) => from + i).find((d) => dateOf(d * DAY).d === 5)!;
+    assert.equal(aidat(w), 25);
+    mahOf(w);
+    days(w, five, 1);
+    assert.ok(Math.abs(was - (w.player.fin.bank + w.player.money) - 25) < 0.01, `day ${day}: ${was} → ${w.player.fin.bank + w.player.money}`);
+  }
+});
+
 test("dues on the fifth, once a month; whoever has nothing is written down and pays it all together", () => {
   const w = life(),
     p = w.player,
