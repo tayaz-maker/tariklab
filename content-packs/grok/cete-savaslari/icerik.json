@@ -1,0 +1,186 @@
+[
+  {
+    "id": "cs-ic-01",
+    "yer": "Ekip",
+    "konusan": "Şoför Kenan",
+    "kosul": "Kenan ekipte. Bir iş kaçış istiyor.",
+    "metin": "Kenan anahtarı tutar. \"Ücret bugün yoksa ben de yokum. Kaçış o zaman yok.\"",
+    "secenekler": [
+      {
+        "id": "ode",
+        "metin": "Ücreti ver, gelsin.",
+        "etki": "wage 50 o gün düşer. kaçış perk'i durur.",
+        "sonuc": "İşin mermi maliyeti −2, perk yazdığı gibi."
+      },
+      {
+        "id": "birak",
+        "metin": "Ücretsiz çık.",
+        "etki": "o işte perk yok. Kenan bağ değil, bu oyunda bağ alanı yok; ertesi gün yine ekipte, ücret birikirse kod nasıl tutuyorsa.",
+        "sonuc": "Kaçış o işte işlemez."
+      }
+    ],
+    "baglandigi_sistem": "CREW sofor wage 50, perk mermi −2.",
+    "neden_faydali": "Perk bedava sanılmasın."
+  },
+  {
+    "id": "cs-ic-02",
+    "yer": "Tahsilat",
+    "konusan": "Tahsildar Leyla",
+    "kosul": "Leyla ekipte. Bir semtin haraç günü.",
+    "metin": "Leyla defteri kapatır. \"Bugün ben çıkmam. Sen çıkarsan pay bende kalmaz, send e de eksik yazar.\"",
+    "secenekler": [
+      {
+        "id": "leyla",
+        "metin": "Leyla gitsin.",
+        "etki": "wage 70. semt geliri perk +15 ile.",
+        "sonuc": "Pay tam."
+      },
+      {
+        "id": "sen",
+        "metin": "Sen git.",
+        "etki": "perk yok. heat, semtin kendi riski. wage gitmez.",
+        "sonuc": "Para ince."
+      }
+    ],
+    "baglandigi_sistem": "tahsil wage, emlak ve semt +15.",
+    "neden_faydali": "Perk, o gün sahadaysa işler."
+  },
+  {
+    "id": "cs-ic-03",
+    "yer": "Klinik",
+    "konusan": "Rakip",
+    "kosul": "Bir rakip hospitalTicks > 0.",
+    "metin": "Yatıyor. Sesin yedeği zaten bir cümle söyler, o cümle hiçbir sayıyı değiştirmez. Bu sahne değiştirir.",
+    "secenekler": [
+      {
+        "id": "git",
+        "metin": "Git, bir tik otur.",
+        "etki": "bir tik geçer. rakip taburcu olunca revengeTicks + , çünkü gittin. nakit 0.",
+        "sonuc": "Ziyaret hatırlanır."
+      },
+      {
+        "id": "gitme",
+        "metin": "Gitme.",
+        "etki": "revenge artmaz. tik harcanmaz.",
+        "sonuc": "Yatak kendi hâlinde."
+      }
+    ],
+    "baglandigi_sistem": "hospitalTicks, revengeTicks. rivalFallbackLine sayı değiştirmez; bu sahne değiştirir.",
+    "neden_faydali": "Süs replik ile hesap ayrılır."
+  },
+  {
+    "id": "cs-ic-04",
+    "yer": "At",
+    "konusan": "Satıcı",
+    "kosul": "Nakit HORSE_PRICE ve bir ücret aynı gün yetmiyorsa.",
+    "metin": "At 22.000. Eğitim 1.200. Kenan'ın ücreti de bugün.",
+    "secenekler": [
+      {
+        "id": "at",
+        "metin": "Atı al, ücreti ötele.",
+        "etki": "22.000 gider. o gün şoför perk'i yok.",
+        "sonuc": "At durur, kaçış durmaz."
+      },
+      {
+        "id": "ucret",
+        "metin": "Ücreti öde, atı bırak.",
+        "etki": "50 gider. at yok.",
+        "sonuc": "Yol yayan."
+      }
+    ],
+    "baglandigi_sistem": "HORSE_PRICE 22e3, HORSE_TRAIN 1200, sofor wage.",
+    "neden_faydali": "İki fiyat aynı gün."
+  },
+  {
+    "id": "cs-ic-05",
+    "yer": "Köşe",
+    "konusan": "Gözcü Selim",
+    "kosul": "Selim ekipte. Baskın ihtimali olan bir iş.",
+    "metin": "Selim \"ben kapıdayım\" der. Ücreti yoksa kapı boş.",
+    "secenekler": [
+      {
+        "id": "tut",
+        "metin": "35 ver, kapıda kalsın.",
+        "etki": "yakalanma payı perk −18.",
+        "sonuc": "Kapı dolu."
+      },
+      {
+        "id": "bos",
+        "metin": "Kapıyı boş bırak.",
+        "etki": "perk yok. yakalanma kendi zarın.",
+        "sonuc": "Selim o işte yok."
+      }
+    ],
+    "baglandigi_sistem": "gozcu wage 35, perk yakalanma −18.",
+    "neden_faydali": "Perk metinde duruyor, kapıda durmazsa işlemez."
+  },
+  {
+    "id": "cs-ic-06",
+    "yer": "Banka",
+    "konusan": "Banka",
+    "kosul": "Nakit eksi, faiz işliyor.",
+    "metin": "Faiz tik başına BANK_RATE_PER_TICK. Bu sahne yeni oran koymaz.",
+    "secenekler": [
+      {
+        "id": "kapat",
+        "metin": "Bir işi reddet, faizi bu tur kapat.",
+        "etki": "iş ödülü yok. eksi küçülür.",
+        "sonuc": "Faiz durur, o tur."
+      },
+      {
+        "id": "is",
+        "metin": "İşe çık, faiz işlesin.",
+        "etki": "ödül gelir, faiz de.",
+        "sonuc": "İkisi birden."
+      }
+    ],
+    "baglandigi_sistem": "BANK_RATE_PER_TICK.",
+    "neden_faydali": "Faiz sessiz tik. Sahne onu bir seçime bağlar."
+  },
+  {
+    "id": "cs-ic-07",
+    "yer": "Avukat",
+    "konusan": "Avukat Cemil",
+    "kosul": "Cemil ekipte. Heat 40 üstü.",
+    "metin": "Cemil \"bugün ya dosya ya ücret\" der. İkisi birden değil.",
+    "secenekler": [
+      {
+        "id": "dosya",
+        "metin": "Ücreti ver, heat düşsün.",
+        "etki": "wage 150. heat, perk yakalanma −25 o işte. zarf ucuzlar, perk yazdığı kadar.",
+        "sonuc": "Dosya gider."
+      },
+      {
+        "id": "bekle",
+        "metin": "Ücreti verme.",
+        "etki": "heat durur. yakalanma perksiz.",
+        "sonuc": "Cemil o gün yazmaz."
+      }
+    ],
+    "baglandigi_sistem": "avukat wage 150, perk.",
+    "neden_faydali": "Heat kendi kendine inmesin."
+  },
+  {
+    "id": "cs-ic-08",
+    "yer": "Racon",
+    "konusan": "Tetikçi Rıdvan",
+    "kosul": "Rıdvan ekipte. Bir sokak kavgası.",
+    "metin": "Rıdvan \"ben keserim, kısa sürer\" der. Ücreti yüksek.",
+    "secenekler": [
+      {
+        "id": "ridvan",
+        "metin": "110 ver.",
+        "etki": "saldırı +10 o iş. sokak kısa. sağlık kaybı daha az, formül saldırıdan.",
+        "sonuc": "Kavga kısa."
+      },
+      {
+        "id": "sen",
+        "metin": "Sen gir.",
+        "etki": "perk yok. sağlık tam risk. wage gitmez.",
+        "sonuc": "Uzun sürer."
+      }
+    ],
+    "baglandigi_sistem": "tetik wage 110, saldırı +10.",
+    "neden_faydali": "Kısa sokak, ücretsiz değil."
+  }
+]

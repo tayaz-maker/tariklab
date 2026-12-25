@@ -1,0 +1,26 @@
+[
+  {
+    "id": "cs-dil-001",
+    "dosya": "src/game/events.ts",
+    "eski_metin": "Eski bir dost, Telegram'dan yazıp borcunu getirdi.",
+    "yeni_metin": "Eski bir hesap kapandı. Adam elden getirdi, uygulamanın adı yok.",
+    "konusan": "Olay",
+    "not": "Marka adı çıktı. Tutar satırdaki +m ile durur, bu cümle onu silmez."
+  },
+  {
+    "id": "cs-dil-002",
+    "dosya": "src/game/events.ts",
+    "eski_metin": "E-5 üzerinde çevrilme. Ehliyet yerine selam, tanıdık çıktı. −6 rüşvet bütçesi.",
+    "yeni_metin": "E-5'te el ettiler. Tanıdık çıktı. Altı rüşvet gitti, selam durdu.",
+    "konusan": "Olay",
+    "not": "Yol oyunda var. −6 rusvet kodda. Cümle onu tekrarlar, yeni yol yok."
+  },
+  {
+    "id": "cs-dil-003",
+    "dosya": "src/game/events.ts",
+    "eski_metin": "Yolda çevirme. Nakit aldılar.",
+    "yeni_metin": "Çevirdiler. Cüzdanı saydılar, üstünü bırakmadılar.",
+    "konusan": "Olay",
+    "not": "Tutar kodda nakitin yüzde altısı. Cümle rakamı değiştirmez."
+  }
+]

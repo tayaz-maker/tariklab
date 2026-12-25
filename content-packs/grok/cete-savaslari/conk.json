@@ -1,0 +1,184 @@
+[
+  {
+    "id": "cs-soz-09",
+    "soz_no": 9,
+    "yer": "Bodrum kapısı",
+    "konusan": "Kapı yazısı",
+    "kosul": "Oyuncu serbest. Cemil sahnelerinde ekipte avukat var. Selim sahnesinde gözcü var. Yoksa sahne açılmaz.",
+    "metin": "Yazı duruyor. Okumak ile işi yapmak ayrı.",
+    "secenekler": [
+      {
+        "id": "oku",
+        "metin": "Oku ve işi buna göre yap.",
+        "soz": "Which way I fly is Hell; myself am Hell.",
+        "yazar": "John Milton",
+        "eser": "Paradise Lost (1667)",
+        "etki": "Bodruma inersen look izi ve Kenan yakındaysa aranma, se-ic-04 ile aynı aile. Cümleyi söylemek inmekten ayrı risk eklemez. Söylemeden inmek de aynı. Cümle kapıya yazılıdır; okumak bir tik ısıtır, heat +2, nakit yok.",
+        "sonuc": "Söz aynen."
+      },
+      {
+        "id": "gec",
+        "metin": "Okuma, yürü.",
+        "etki": "Bu sözün bedeli işlemez.",
+        "sonuc": "Kapı geride kalır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "cs-soz-12",
+    "soz_no": 12,
+    "yer": "Depo kapısı",
+    "konusan": "Kapı yazısı",
+    "kosul": "Oyuncu serbest. Cemil sahnelerinde ekipte avukat var. Selim sahnesinde gözcü var. Yoksa sahne açılmaz.",
+    "metin": "Yazı duruyor. Okumak ile işi yapmak ayrı.",
+    "secenekler": [
+      {
+        "id": "oku",
+        "metin": "Oku ve işi buna göre yap.",
+        "soz": "Lasciate ogne speranza, voi ch’intrate\n\nEy içeri girenler, bütün umudunuzu bırakın.",
+        "yazar": "Dante Alighieri",
+        "eser": "İlahi Komedya",
+        "etki": "Kapıda bu satır varsa içeri girmek nakit (iş ödülü) ve heat +8. Girmemek heat 0, ödül 0.",
+        "sonuc": "Söz aynen."
+      },
+      {
+        "id": "gec",
+        "metin": "Okuma, yürü.",
+        "etki": "Bu sözün bedeli işlemez.",
+        "sonuc": "Kapı geride kalır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "cs-soz-14",
+    "soz_no": 14,
+    "yer": "Avukat Cemil'in dosyası",
+    "konusan": "Avukat Cemil",
+    "kosul": "Oyuncu serbest. Cemil sahnelerinde ekipte avukat var. Selim sahnesinde gözcü var. Yoksa sahne açılmaz.",
+    "metin": "Yazı duruyor. Okumak ile işi yapmak ayrı.",
+    "secenekler": [
+      {
+        "id": "oku",
+        "metin": "Oku ve işi buna göre yap.",
+        "soz": "Μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος",
+        "yazar": "Homeros",
+        "eser": "İlyada",
+        "etki": "Avukat Cemil bunu dosyaya koyarsa o günün ücreti (wage 150) gider, hâkim okumaz, heat değişmez. Koymamak ücreti durdurur.",
+        "sonuc": "Söz aynen."
+      },
+      {
+        "id": "gec",
+        "metin": "Okuma, yürü.",
+        "etki": "Bu sözün bedeli işlemez.",
+        "sonuc": "Kapı geride kalır."
+      }
+    ],
+    "not": "Verilen Türkçe kullanılmadı: kullanıcı, bilinen bir İlyada çevirisine çok yakın dedi. Yalnız Yunanca."
+  },
+  {
+    "id": "cs-soz-32",
+    "soz_no": 32,
+    "yer": "Adliye kapısı",
+    "konusan": "Avukat Cemil",
+    "kosul": "Oyuncu serbest. Cemil sahnelerinde ekipte avukat var. Selim sahnesinde gözcü var. Yoksa sahne açılmaz.",
+    "metin": "Yazı duruyor. Okumak ile işi yapmak ayrı.",
+    "secenekler": [
+      {
+        "id": "oku",
+        "metin": "Oku ve işi buna göre yap.",
+        "soz": "Vor dem Gesetz steht ein Türhüter.\n\nYasanın önünde bir kapı bekçisi durur.",
+        "yazar": "Franz Kafka",
+        "eser": "Dava",
+        "etki": "Cemil kapıya bu cümleyle dilekçe yazarsa nezaret JAIL_TICKS kısalmaz; heat -4, nakit Cemil'in bir günlük ücreti. Yazmamak heat olduğu gibi.",
+        "sonuc": "Söz aynen."
+      },
+      {
+        "id": "gec",
+        "metin": "Okuma, yürü.",
+        "etki": "Bu sözün bedeli işlemez.",
+        "sonuc": "Kapı geride kalır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "cs-soz-37",
+    "soz_no": 37,
+    "yer": "İş bölüşümü, Rıdvan",
+    "konusan": "Sen",
+    "kosul": "Oyuncu serbest. Cemil sahnelerinde ekipte avukat var. Selim sahnesinde gözcü var. Yoksa sahne açılmaz.",
+    "metin": "Yazı duruyor. Okumak ile işi yapmak ayrı.",
+    "secenekler": [
+      {
+        "id": "oku",
+        "metin": "Oku ve işi buna göre yap.",
+        "soz": "Тварь ли я дрожащая или право имею…\n\nTitreyen bir yaratık mıyım ben, yoksa hakkım var mı?",
+        "yazar": "Fyodor Dostoyevski",
+        "eser": "Suç ve Ceza",
+        "etki": "İşi sen yaparsan ödül senin, heat senin. Rıdvan'a bıraksan wage gider, heat yarı. Cümle kararı değiştirmez, kararı sen değiştirirsin; cümle masada durur ki kısaltma olmasın.",
+        "sonuc": "Söz aynen."
+      },
+      {
+        "id": "gec",
+        "metin": "Okuma, yürü.",
+        "etki": "Bu sözün bedeli işlemez.",
+        "sonuc": "Kapı geride kalır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "cs-soz-65",
+    "soz_no": 65,
+    "yer": "Tahsilat, Leyla",
+    "konusan": "Borçlu",
+    "kosul": "Oyuncu serbest. Cemil sahnelerinde ekipte avukat var. Selim sahnesinde gözcü var. Yoksa sahne açılmaz.",
+    "metin": "Yazı duruyor. Okumak ile işi yapmak ayrı.",
+    "secenekler": [
+      {
+        "id": "oku",
+        "metin": "Oku ve işi buna göre yap.",
+        "soz": "Ce n’est pas ma faute.\n\nBenim suçum değil.",
+        "yazar": "Choderlos de Laclos",
+        "eser": "Tehlikeli İlişkiler",
+        "etki": "Tahsilatta bunu söylersen Leyla'nın o günkü haraç payı yazılmaz, itibar -2. Susarsan pay yazılır, karşı tarafın bağı -.",
+        "sonuc": "Söz aynen."
+      },
+      {
+        "id": "gec",
+        "metin": "Okuma, yürü.",
+        "etki": "Bu sözün bedeli işlemez.",
+        "sonuc": "Kapı geride kalır."
+      }
+    ],
+    "not": ""
+  },
+  {
+    "id": "cs-soz-71",
+    "soz_no": 71,
+    "yer": "Köşe, Gözcü Selim",
+    "konusan": "Halk sözü, sahip yok",
+    "kosul": "Oyuncu serbest. Cemil sahnelerinde ekipte avukat var. Selim sahnesinde gözcü var. Yoksa sahne açılmaz.",
+    "metin": "Yazı duruyor. Okumak ile işi yapmak ayrı.",
+    "secenekler": [
+      {
+        "id": "oku",
+        "metin": "Oku ve işi buna göre yap.",
+        "soz": "İnsanın akıllı savunucusu olmazsa, aptal düşman bazen daha çok yardımcı olur.",
+        "yazar": null,
+        "eser": null,
+        "etki": "Selim'i (avukat değil, gözcü) bu işte yanında tutmazsan yakalanma payı perk'siz kalır. Tutarsan wage 35 o gün de işler. Söz İsmail'in değil, sokak sözü; sahibi yok.",
+        "sonuc": "Söz aynen."
+      },
+      {
+        "id": "gec",
+        "metin": "Okuma, yürü.",
+        "etki": "Bu sözün bedeli işlemez.",
+        "sonuc": "Kapı geride kalır."
+      }
+    ],
+    "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen."
+  }
+]
