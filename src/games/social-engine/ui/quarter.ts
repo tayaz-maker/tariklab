@@ -725,7 +725,7 @@ export function paketPage(w: World, id: string, head: Head, act: Act): string {
     why = yollaWhy(w, id),
     says = ["", "ne yapacağını bilememişti", "sevmişti", "bayılmıştı"];
   return `${head("Hediye yolla", n?.title ?? "", "rehber")}<div class="ph-body"><p class="ph-none">Gündüz bir saate kapısında olur, gece sabahı bekler. Herkesin bir sevdiği var; kimse söylemez.${why ? ` <b>${esc(why.replace(/^./, (c) => c.toLocaleUpperCase("tr")))}.</b>` : ""}</p>
-    ${PAKET.map(([g, ad, fiyat, yer]) => `<div class="ph-job"><b>${esc(ad)}</b><small>${esc(yer)} · ${tl(fiyat)}${bilinir(w, id, g) ? ` · ${says[bilinir(w, id, g)]}` : ""}</small>${act(`yolla:${id}:${g}`, "Yolla", why, "go")}</div>`).join("")}</div>`;
+    ${PAKET.map(([g, ad, fiyat, yer]) => `<div class="ph-job"><b>${esc(ad)}</b><small>${esc(yer)} · ${tl(fiyat)}${bilinir(w, id, g) ? ` · ${says[bilinir(w, id, g)]}` : ""}</small>${act(`paketle:${id}:${g}`, "Yolla", why, "go")}</div>`).join("")}</div>`;
 }
 /** The four things that can be said without a word, under what somebody has just said. */
 export function waveRow(w: World, n: Npc): string {
