@@ -12,9 +12,11 @@
 // one around the feasts and the end of a year, one with too many wheels, one with a job behind them and somebody who saw it, and one with
 // money that cannot be shown, two lenders and a store, or behind a door for a fortnight; and one with a name, a crew, a word given and a
 // quarrel, or beside somebody else's stove, or on the road away from it; and one that has put something down a few nights ago, or goes on with it and owes for it, or sees a doctor; and one whom fifteen hundred look at, who knows a thing too many or is expected at a table; and one with a cat, two rooms, people asked round, or a name on a ballot;
-// and one whose name stands on a slate for a cup, who is expected on the grass or in a boat, and who has lain in the sun for too long.
+// and one whose name stands on a slate for a cup, who is expected on the grass or in a boat, and who has lain in the sun for too long;
+// and one to whom the calendar comes: ice, fifteen seconds, paper on every door.
 import type { Bill, World } from "../core/types.ts";
 import { DAY, START_MIN, TPM, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
+import { gunNo } from "../core/genelge.ts";
 import { createWorld } from "../sim/create.ts";
 import { emptyQuarter } from "../sim/quarter.ts";
 import { step } from "../sim/engine.ts";
@@ -42,7 +44,7 @@ import { saatOf } from "../sim/saat.ts";
 import { sonCuma } from "../sim/hobi.ts";
 import type { Cause } from "../world/fate.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci", "oyuncu", "yolcu"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci", "oyuncu", "yolcu", "devirli"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -317,6 +319,31 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
       bas: turn === 1 ? { k: seed % 2 ? "pasaport" : "vize", m: (d + 3) * DAY + hm(10), ok: seed % 4 > 1 ? 1 : 0 } : null, gitti: {}, posta: turn === 2 ? [{ kim: "kin:anne", yer: "bozcaada", m: (d + 2) * DAY, i: 0 }] : [], f: {},
     };
     p.sok = { next: d + 1, son: {}, dost: turn === 2 ? [{ id: "kurye", m: (d + 4) * DAY + hm(18) }] : [], f: {}, ...(turn === 2 ? { cek: { m: now, kg: { kagit: 14 }, had: ["1"], bul: [] } } : {}) };
+  }
+  if (kind === "devirli") {
+    // what the calendar brings by itself: an evening in the first July with a car under the sky, an afternoon in the third September, or the week in which
+    // paper is hung on the doors, with a ticket for Friday, a cup that has begun, a seat in a shuttle and a table laid for Saturday
+    const turn = Math.floor(seed / KINDS.length) % 3,
+      now = (gunNo(["2017-07-24", "2019-09-23", "2020-03-12"][turn]) + (seed % 3)) * DAY + hm(8);
+    w.tick = (now - START_MIN) * TPM;
+    minuteOf(w);
+    Object.assign(w.eco, { lev: level(), emlak: walls(now), usd: board(now).usd });
+    know(["riza", "nuri", "elif", "songul"], 50);
+    for (const id of p.phone.who) p.met[id] = { n: 1, day: 0, facts: 0, small: 0, news: 0 };
+    p.fin.bank = 5000;
+    p.money = 900;
+    p.rent = { ...p.rent, due: now + 30 * DAY, owed: 0, since: 0 };
+    p.phone.plan = now + 90 * DAY;
+    if (turn === 0) p.cars.push({ ...makeWheels(w, "araba", 60, 11.6, "own", { tax: now + 200 * DAY }), id: 1 });
+    if (turn === 2) {
+      let fri = gunNo("2020-03-17");
+      while (dowOf(fri * DAY) !== 4) fri++;
+      p.gezi = { plan: { k: "sinema", id: "vapur", m: fri * DAY + hm(20, 30), who: "elif", st: "soz", adim: 0 }, gordu: {}, kitap: [], okudu: [], bilir: {}, paket: [], verdi: {}, f: {} };
+      p.dis = { bil: [], pota: [], yaris: 0, rekor: {}, kupa: [], yuz: 0, kar: null, tur: { id: "tavla", n: 1, m: (gunNo("2020-03-18")) * DAY + hm(20), el: ["Rıza Usta", "Nuri Amca", "Elif"] }, f: {} };
+      p.yol = { at: null, soz: { yer: "agva", kim: [], ne: "otobus", m: (fri + 1) * DAY + hm(8), tl: 320 }, pas: 0, vize: 0, bas: null, gitti: {}, posta: [], f: {} };
+      p.mah ??= emptyQuarter();
+      p.mah.parti = { m: (fri + 1) * DAY + hm(20), sofra: "cekirdek", muzik: "radyo", kim: ["riza", "nuri", "songul"], k: 1, had: [], ses: 20, next: (fri + 1) * DAY + hm(20) };
+    }
   }
   if (kind === "unlu") {
     const turn = Math.floor(seed / KINDS.length) % 3;

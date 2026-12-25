@@ -105,7 +105,7 @@ export function salginRiski(w: World, m: number): number {
   return base * (p.shop?.open || p.career.job ? 1.7 : 1) * ((d?.asi ?? 0) >= 2 ? 0.45 : 1) * (d?.f.kolonya ? 0.9 : 1) * (d?.cov && m - d.cov.m < 200 * DAY ? 0 : 1);
 }
 /** What had been agreed on for an evening on which the doors are shut: nobody is blamed for it, and whatever was paid comes back. */
-function ertele(w: World, m: number): void {
+function ertele(w: World): void {
   const p = w.player,
     back = (v: number): string => {
       p.fin.bank = r2(p.fin.bank + v);
@@ -260,7 +260,7 @@ export function donemMinute(w: World, m: number, ask: Ask): void {
     d.gor.catlak = m;
     return ask("donem:catlak", "donem");
   }
-  if (m % 10 === 0 && genelge(m)) ertele(w, m);
+  if (m % 10 === 0 && genelge(m)) ertele(w);
   if (day >= no("haber") && day <= DALGA.at(-1)![0]) {
     salginGunu(w, m, ask);
     if (evdeKal(m)) sokakta(w, m);

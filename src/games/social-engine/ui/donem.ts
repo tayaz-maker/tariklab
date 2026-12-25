@@ -51,6 +51,8 @@ const mum = (g: Pix, x: number, y: number, i: number): void => {
 };
 const koli = (g: Pix, x: number, y: number, w = 16, h = 12): void => void g.r(x, y - h, w, h, hex("#130b1b")).r(x + 1, y - h + 1, w - 2, h - 2, hex("#c8965a")).r(x + 1, y - h + 1, w - 2, 1, hex("#e8bc84")).r(x + (w >> 1) - 1, y - h + 1, 3, h - 2, hex("#e8dcc0"));
 
+const MERYEM: Look = { skin: 2, hair: 6, style: 6, top: 11, bottom: 3, build: 1, extra: 576 };
+
 type Cizim = (w: World, p: Look, g: Pix, c: Ctx, i: number, hop: (k: number) => number, put: () => void) => void;
 const RESIM: Record<string, Cizim> = {
   dolu: (w, p, g, c, i, hop, put) => {
@@ -187,7 +189,8 @@ const RESIM: Record<string, Cizim> = {
     for (const x of [58, 76, 94]) g.r(x, 40, 10, 3, hex("#c8965a")).r(x, 30, 1, 10, hex("#c8965a")).r(x + 1, 43, 1, 8, hex("#8a5a3a")).r(x + 8, 43, 1, 8, hex("#8a5a3a"));
     g.r(18, 36, 20, 15, hex("#6a4a8a")).r(18, 36, 20, 1, hex("#a07ac8")).r(25, 33, 6, 3, hex("#4a3060"));
     put();
-    stamp(c, { ...matchLookOf("behice"), extra: 0 }, 104, 64 - hop(1), { dir: 2, pose: "tea", step: 0, flip: true });
+    // seventy, from Antakya, with a scarf of her own
+    stamp(c, MERYEM, 104, 64 - hop(1), { dir: 2, pose: "tea", step: 0, flip: true });
     stamp(c, p, 72, 66 - hop(0), { dir: 2, pose: "carry", step: 0 });
     void w;
   },
@@ -282,7 +285,20 @@ const RESIM: Record<string, Cizim> = {
     stamp(c, p, 104, 67 - hop(0), { dir: 2, pose: "carry", step: 0 });
   },
 };
-RESIM.bitti = RESIM.acildi;
+/** Five in the morning was too early to be glad; at ten everybody stands a little too close to everybody. */
+RESIM.bitti = (w, p, g, c, _i, hop, put) => {
+  gok(g, "#6ac0f0", "#f4f6e4", 26);
+  bulut(g, 58, 8, 3);
+  g.r(0, 26, W, 44, hex("#c8b8a8"));
+  for (const [x, col] of [[4, "#5aa088"], [50, "#c89a5a"]] as const) evi(g, x, 38, 40, 32, col, "#a0443a");
+  // the door the paper came off: the wood behind it has stayed lighter
+  g.r(112, 0, 64, 42, hex("#7a3f52")).r(112, 41, 64, 1, hex("#5a2c3c")).r(120, 8, 22, 34, hex("#130b1b")).r(121, 9, 20, 33, hex("#8a5a3a")).r(126, 13, 10, 12, hex("#d8a878")).r(138, 27, 2, 2, hex("#ffd23f"));
+  g.r(148, 10, 22, 18, hex("#130b1b")).r(149, 11, 20, 16, hex("#ffd98a")).r(158, 11, 1, 16, hex("#130b1b"));
+  put();
+  kalabalik(w, c, hop, [[22, 57], [31, 58], [58, 56], [67, 57], [150, 58], [159, 59]]);
+  stamp(c, lookOf(w, "riza"), 104, 66 - hop(2), { dir: 2, pose: "talk", step: 0, flip: true });
+  stamp(c, p, 95, 67 - hop(0), { dir: 2, pose: "talk", step: 0 });
+};
 RESIM.hafif = (_w, p, g, c, i, hop, put) => {
   chamber(g, "#4a3a6a", "#2a2040", 48);
   const dx = [0, 3, 0, -3][i % 4];

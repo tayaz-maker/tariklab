@@ -430,8 +430,12 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       season = seasonShown(date.mo, date.d),
       snowing = raining && season[3] > 0.5,
       // falling snow is bright; only rain takes the colour out of a street
-      light = daylight(tod, snowing ? { ...w.weather, kind: "cloudy" } : w.weather, raining && !snowing),
+      // one evening of hail (sim/donem.ts): at half past five the day goes as if it were nine, and comes back
+      hail = dayOf(m) === DOLU.gun ? Math.max(0, Math.min(1, (tod - DOLU.den + 22) / 18, (DOLU.e + 26 - tod) / 22)) : 0,
+      light = daylight(hail ? tod + (hm(20, 25) - tod) * hail : tod, snowing ? { ...w.weather, kind: "cloudy" } : w.weather, raining && !snowing),
       dark = light.dark,
+      // the street without its current (sim/donem.ts): whatever light there is comes from a candle here and there
+      kesik = (w.player.donem?.f.karanlik ?? 0) > m,
       now = todOf(m);
     // the ground and the roofs are painted once for a time of year; a new tenth of a season repaints them
     const key = season.map((v) => Math.round(v * 10)).join();
@@ -543,15 +547,15 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       q.globalAlpha = 1;
     };
 
-    // one evening of hail (sim/donem.ts): stones that jump once and lie there until they are water
+    // stones that jump once and lie there until they are water
     if (dayOf(m) === DOLU.gun && tod >= DOLU.den && tod < DOLU.yerde) {
       const falls = tod < DOLU.e,
         lies = falls ? Math.min(1, (tod - DOLU.den) / 9) : 1 - (tod - DOLU.e) / (DOLU.yerde - DOLU.e);
       for (let cy = Math.floor(iy / CH); cy <= (iy + ah) / CH; cy++) for (let cx = Math.floor(ix / CW); cx <= (ix + aw) / CW; cx++) {
         if (!inMap(cx, cy) || tileAt(cx, cy) === T.SOLID || tileAt(cx, cy) === T.FLOOR || isSea(cx, cy)) continue;
-        for (let k = 0; k < 7; k++) if (hash(cx, cy, k + 90) < lies) {
-          c.fillStyle = k % 3 ? "#eef6ff" : "#c4d8ee";
-          c.fillRect(cx * CW + Math.floor(hash(cx, cy, k) * CW), cy * CH + Math.floor(hash(cx, cy, k + 20) * CH), k % 4 ? 1 : 2, k % 4 ? 1 : 2);
+        for (let k = 0; k < 13; k++) if (hash(cx, cy, k + 90) < lies) {
+          c.fillStyle = k % 3 ? "#f4faff" : "#bcd2ea";
+          c.fillRect(cx * CW + Math.floor(hash(cx, cy, k) * CW), cy * CH + Math.floor(hash(cx, cy, k + 20) * CH), k % 3 ? 2 : 1, k % 3 ? 2 : 1);
         }
       }
     }
@@ -739,8 +743,8 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       late: (() => void)[] = []; // drawn over the light
     // paint like that takes the light at night
     if (dark > 0.15) for (const q of TURFS) if (w.turf[q.id].who) glows.push([X(q.corner[0]), Y(q.corner[1]), 34, colourOf(w.turf[q.id].who), dark * 0.7]);
-    if (dayOf(m) === DOLU.gun && tod >= DOLU.den && tod < DOLU.e) nodes.push({ d: 1e6, draw: () => {
-      c.fillStyle = "#ffffff";
+    if (dayOf(m) === DOLU.gun && tod >= DOLU.den && tod < DOLU.e) late.push(() => {
+      c.fillStyle = "#e6f0ff";
       for (let i = 0; i < 150; i++) {
         const life = (t / 420 + hash(i, 7)) % 1,
           n = Math.floor(t / 420 + hash(i, 7)),
@@ -749,7 +753,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
           up = life < 0.55 ? (0.55 - life) * 260 : Math.sin(((life - 0.55) / 0.45) * Math.PI) * 9;
         c.fillRect(gx + Math.floor(up * 0.12), gy - Math.floor(up), i % 5 ? 2 : 3, i % 5 ? 2 : 3);
       }
-    } });
+    });
     const mine = (x: number, y: number): boolean => !!openRoom && venueAt(x, y) === openRoom,
       headlamps: [number, number, number, number, number][] = []; // x, y, heading, reach, strength
     for (const q of traffic) {
@@ -801,9 +805,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     }
     const home: Record<string, number> = {};
     if (dark > 0.08) for (const n of w.npcs) if (n.hidden && n.hidden !== "away" && n.hidden !== "tramvay" && n.act.type !== "sleep") home[n.hidden] = (home[n.hidden] ?? 0) + 1;
-    // the street without its current (sim/donem.ts): whatever light there is comes from a candle here and there
-    const kesik = (w.player.donem?.f.karanlik ?? 0) > m;
-    const evening = kesik ? 0.09 : now >= hm(18) || now < hm(0, 30) ? 0.4 : now < hm(2) ? 0.14 : 0.05;
+    const evening = now >= hm(18) || now < hm(0, 30) ? 0.4 : now < hm(2) ? 0.14 : 0.05;
     const lamps = (b: Building, h: House, stranger: boolean): void => {
       if (dark <= 0.1) return;
       const hx = h.x - ix,
@@ -812,7 +814,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         open = kesik ? false : isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue ? b.id !== "marti" && isOpenAt(b.id, now) : !!hours && now >= hours[0] && now < hours[1],
         k = Math.min(1, dark * 1.6),
         res = h.windows.filter((q) => !q.shop),
-        lit = stranger ? Math.round(res.length * evening) : Math.min(res.length, (isHome(b.id) && pv === b ? 0 : (home[b.id] ?? 0) * 2) + Math.round(res.length * evening * 0.7)),
+        lit = kesik ? (hash(hashStr(b.id) + dayOf(m), 77) < 0.45 ? 1 : 0) : stranger ? Math.round(res.length * evening) : Math.min(res.length, (isHome(b.id) && pv === b ? 0 : (home[b.id] ?? 0) * 2) + Math.round(res.length * evening * 0.7)),
         order = res.map((q, i) => [hash(hashStr(b.id) + dayOf(m), i), q] as const).sort((p, q) => p[0] - q[0]);
       c.globalAlpha = k;
       const pane = (q: { x: number; y: number; w: number; h: number }, col: string, r: number): void => {
@@ -825,7 +827,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         bright.push([hx + q.x, hy + q.y, q.w, q.h]);
         glows.push([hx + q.x + q.w / 2, hy + q.y + q.h / 2, r, col, k * 0.55]);
       };
-      for (let i = 0; i < lit && i < order.length; i++) pane(order[i][1], i % 3 ? "#ffc86a" : "#ffe08a", 16);
+      for (let i = 0; i < lit && i < order.length; i++) pane(order[i][1], kesik ? "#c8803a" : i % 3 ? "#ffc86a" : "#ffe08a", kesik ? 9 : 16);
       // a lit shop window: the goods show, in warm light
       if (open) for (const q of h.windows) if (q.shop) {
         c.globalAlpha = 0.3 * k;
@@ -836,7 +838,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         for (let u = 12; u < q.w; u += 34) glows.push([hx + q.x + u, hy + q.y + q.h + 4, 34, "#ffb45a", k * 0.8]);
       }
       const burns = isShopRoom(b.id) ? (open || (w.player.shop?.at === b.id && w.player.shop.up.tabela) ? 1 : 0.12) : open || b.venue || !hours || b.id === "eczane" ? 1 : 0.22;
-      if (h.neon) {
+      if (h.neon && !kesik) {
         c.globalAlpha = Math.min(1, dark * 2) * burns;
         c.drawImage(h.neon, hx, hy);
         if (h.sign && burns === 1) {
@@ -868,7 +870,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       if (!seen(X(b.x0) - 14, Y(b.y0) - 20, (b.x1 - b.x0) * CW + 28, (b.y1 - b.y0) * CH + 34)) continue;
       const h = houseOf(b, false, season[3], w),
         a = b.venue ? cut[b.id] : 0;
-      if (wet > 0 && dark > 0.12 && h.neon && h.sign && a < 0.5) {
+      if (wet > 0 && dark > 0.12 && h.neon && h.sign && a < 0.5 && !kesik) {
         const hours = SHOP_HOURS[b.id];
         if (isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue || !hours || b.id === "eczane" || (now >= hours[0] && now < hours[1])) mirrors.push([h.x - ix + h.sign.x + h.sign.w / 2, Y(b.y1) + 5, h.sign.w * 0.9, 62, h.sign.ink, wet * Math.min(1, dark * 1.8)]);
       }
@@ -938,7 +940,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         treeFade[i] = cur + Math.max(-dt / 200, Math.min(dt / 200, (hides ? 1 : 0) - cur));
         fade = 1 - 0.62 * treeFade[i];
       }
-      const on = dark > 0.2 && !!th.lit;
+      const on = dark > 0.2 && !!th.lit && !kesik;
       (room ? within : nodes).push({ d, draw: () => {
         c.globalAlpha = fade * (room ? cut[room.id] : 1);
         c.drawImage(on ? th.lit! : th.cv, tx, ty);
@@ -953,7 +955,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         }
         c.globalAlpha = 1;
       } });
-      if (on && !kesik && p.k === "lamp") {
+      if (on && p.k === "lamp") {
         bright.push([tx + 3, ty + 4, 7, 8]);
         glows.push([tx + 6, ty + 44, 62, "#ffb45a", dark], [tx + 6, ty + 8, 20, "#ffe0a0", dark]);
         if (wet > 0) mirrors.push([tx + 6, ty + 46, 7, 34, "#ffd48a", wet * dark]);

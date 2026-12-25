@@ -62,6 +62,7 @@ import { heatStars, heatWord } from "../sim/crime.ts";
 import { aranan } from "../sim/tani.ts";
 import { gorusNow } from "../sim/gorus.ts";
 import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
+import { DOLU } from "../core/genelge.ts";
 import { isWinter, showSeason } from "../core/season.ts";
 import { createAudio } from "./audio.ts";
 import { FACE, LADY, type Mood, drawFace, faceLook, portrait } from "../render/folk.ts";
@@ -754,7 +755,7 @@ function hud(w: World, now: number): void {
   const raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to;
   const winter = isWinter(m);
   setIcon($("sky"), raining ? (winter ? "kar" : "yagmur") : todOf(m) < 6 * 60 || todOf(m) >= 20 * 60 ? "ay" : w.weather.kind === "clear" ? "gunes" : "bulut");
-  $("weather").textContent = (raining ? (winter ? "Kar yağıyor" : "Yağmur yağıyor") : w.weather.kind === "rain" ? (winter ? "Kar bekleniyor" : "Yağmur bekleniyor") : WEATHER[w.weather.kind]) + (winter ? ((w.player.cold ?? 0) >= 45 ? " · üşüyorsun" : " · ayaz") : "");
+  $("weather").textContent = (raining ? (winter ? "Kar yağıyor" : dayOf(m) === DOLU.gun && todOf(m) >= DOLU.den && todOf(m) < DOLU.e ? "Dolu yağıyor" : "Yağmur yağıyor") : w.weather.kind === "rain" ? (winter ? "Kar bekleniyor" : "Yağmur bekleniyor") : WEATHER[w.weather.kind]) + (winter ? ((w.player.cold ?? 0) >= 45 ? " · üşüyorsun" : " · ayaz") : "");
   const tod = todOf(m);
   const dock = FERRIES.find((a) => a + 5 >= tod);
   // the timetable belongs to the waterfront, and plain weather needs no saying
