@@ -604,6 +604,9 @@ export type Player = {
   ring?: Ring;
   /** What is played, and what is done out of doors (sim/oyun.ts, sim/su.ts). */
   dis?: Dis;
+  /** What has happened in the street by itself, small work at both ends of a day, and how far one has been (sim/olay.ts, sim/ufak.ts, sim/yol.ts). */
+  sok?: Sok;
+  yol?: Yol;
   /** Who looks, what is known, what comes back (sim/fame.ts). */
   un?: Fame;
   /** What the drivers think of one, how many rides there have been, what has come up in them and when (sim/dama.ts). */
@@ -713,6 +716,28 @@ export type Dis = {
   tur: { id: "tavla" | "bilardo" | "saha"; n: number; m: number; el: string[] } | null;
   yuz: number;
   kar: { m: number; k: number } | null;
+  f: Record<string, number>;
+};
+/** From which day on something may happen in the street again, and which of it happened when; who will come by to say something about it. The papers one
+ *  takes round of a morning, how many in a row; the cart one pushes of an evening: what is in it by the kilo, and which bins have been looked into. */
+export type Sok = {
+  next: number;
+  son: Record<string, number>;
+  dost: { id: string; m: number }[];
+  deste?: { kapi: number[]; at: number; m: number; by: number; islak: number } | null;
+  cek?: { m: number; kg: Record<string, number>; had: string[]; bul: string[] } | null;
+  f: Record<string, number>;
+};
+/** A journey: where to, with whom, by what, until when, which moment of it is next; the booklet, the stamp in it, whatever has been applied for; where
+ *  one has been, and what is on the way by post. */
+export type Yol = {
+  at: { yer: string; kim: string[]; ne: "otobus" | "araba" | "ucak"; m: number; until: number; adim: number; had: string[]; next: number; hal: number; kart: string[]; anahtar: string } | null;
+  soz: { yer: string; kim: string[]; ne: "otobus" | "araba" | "ucak"; m: number; tl: number } | null;
+  pas: number;
+  vize: number;
+  bas: { k: "pasaport" | "vize"; m: number; ok: 0 | 1 } | null;
+  gitti: Record<string, number>;
+  posta: { kim: string; yer: string; m: number; i: number }[];
   f: Record<string, number>;
 };
 /** How far up one has come in a cellar, who has been beaten at a table, and the best sheet of paper. */
@@ -1316,6 +1341,12 @@ export type Fight = {
   can?: "bicak" | "silah";
 };
 
+/** Something that goes on in the street: which, where, since when and until when; since when one has seen it, and whether one has gone past it; how it
+ *  stands with it. Of the one who runs: where they are, which way they take, since which tick. What has come to it with a light on its roof. */
+export type Olayda = {
+  id: string; x: number; y: number; m: number; until: number; st: "var" | "kac" | "son"; gor?: number; gec?: 1; yaka?: 1; kacti?: 1;
+  kx?: number; ky?: number; a?: number; path?: number[]; pi?: number; t0?: number; arac?: "ambulans" | "itfaiye" | "polis";
+};
 /** One of those who come after the player (sim/chase.ts): a car or a pair of legs, where it is, and where it is going when it sees nobody. */
 export type Unit = { k: "ekip" | "yaya"; x: number; y: number; a: number; v: number; to: [number, number] | null; stuck: number };
 /** Since when and why; whether any of them sees the player just now, for how many ticks none has, and how many it takes; where they last did; how
@@ -1368,6 +1399,8 @@ export type World = {
   /** A word that has just been thrown across the pavement and what came back; and where everybody has run from, and when (sim/sokak.ts). */
   soz?: { t: number; ben: string; kim: string; o: string };
   kacis?: { t: number; x: number; y: number };
+  /** What is going on in the street just now, by itself (sim/olay.ts). */
+  olay?: Olayda | null;
   kareli?: { id: number; x: number; y: number; a: number; var: 0 | 1; c?: number }[];
   /** The second stream of dice: whatever came with the telephone rolls here, so that the street's own days fall as they did. */
   rng2: number;

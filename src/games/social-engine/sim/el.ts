@@ -6,6 +6,7 @@ import { hash } from "../core/rng.ts";
 import { bilek, dans, demir, nisan } from "./el2.ts";
 import { basket, bilardo, yaris } from "./el3.ts";
 import { kulac, kurek, tirtil, vapur } from "./el4.ts";
+import { masaj } from "./el5.ts";
 
 const clamp = (v: number, a = 0, b = 1): number => Math.max(a, Math.min(b, v));
 /** By button: held down just now; struck since the last slice. And, for the few that want to know, where a finger lies on the picture. */
@@ -234,10 +235,10 @@ const kablo: Tezgah<Kablo> = {
   kendi: (s) => ({ tut: [], vur: Array.from({ length: s.n }, (_, i) => !s.oldu && i === s.son && s.t - s.m > 1.5) }),
 };
 
-/** All of them. The seven out of doors come in parcels of their own (core/late.ts) and are taken out when somebody plays. */
+/** All of them. The eight out of doors come in parcels of their own (core/late.ts) and are taken out when somebody plays. */
 export const TEZGAH = {
   ates, tel, kablo, demir, dans, bilek, nisan,
-  get bilardo() { return bilardo; }, get basket() { return basket; }, get yaris() { return yaris; }, get kulac() { return kulac; }, get kurek() { return kurek; }, get vapur() { return vapur; }, get tirtil() { return tirtil; },
+  get bilardo() { return bilardo; }, get basket() { return basket; }, get yaris() { return yaris; }, get kulac() { return kulac; }, get kurek() { return kurek; }, get vapur() { return vapur; }, get tirtil() { return tirtil; }, get masaj() { return masaj; },
 };
 export type OyunId = keyof typeof TEZGAH;
 /** One of them from beginning to end, played by whoever `kim` is: for the tests, and for nobody else. */

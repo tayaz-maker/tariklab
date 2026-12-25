@@ -525,6 +525,10 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "sandal", label: "Sandalcı Dursun", x: 98.7, y: 29.7 },
   { id: "luna", label: "Lunaparka gir", x: 94.5, y: 21.2 },
   { id: "kar", label: "Karda oyna", x: 27.6, y: 17.6 },
+  // before it is light, in front of the bookseller's shutter; at the end of the lane with the workshop; under the block on the hill
+  { id: "deste", label: "Gazete destesini al", x: 19.3, y: 9.6 },
+  { id: "hurda", label: "Hurdacı Cabbar", x: 66.6, y: 4.4 },
+  { id: "acente", label: "Rüzgâr Turizm'e gir", x: 119.2, y: 9.6 },
   { id: "cicekci", label: "Amgülü'nden çiçek al", x: 41, y: 15.5 },
   { id: "cesme", label: "Ampınar'dan iç", x: 11, y: 24.4 },
   { id: "agac", label: "Amağacı'nda otur", x: 110.5, y: 23.5 },
@@ -549,6 +553,8 @@ spot("w.iskele", "work", 26.4, 28.45, -1, 0);
   [88, 12.85], [96, 12.85], [102, 12.85], [110, 12.85], [118, 12.85], [88, 24.25], [96, 24.25], [104, 24.25], [114, 24.25], [105.6, 18], [118.6, 18],
 ].forEach(([x, y]) => PROPS.push({ k: "lamp", x, y }));
 
+/** Ten bins: what the quarter throws away stands here until somebody comes by with a cart (sim/ufak.ts). */
+export const BINS: [number, number][] = [[9.5, 12.8], [27.4, 24.4], [41.2, 13.4], [20.4, 24.4], [63.2, 12.8], [98.8, 24.4], [50.4, 13.4], [77.4, 24.4], [84.4, 13.4], [110.4, 12.8]];
 export const GANGWAY: [number, number] = [26.55, 31.5];
 export const STROLL: [number, number][] = [
   [10, 11], [20, 11], [30, 11], [40, 11], [43, 8], [43, 16], [43, 25], [35, 25], [25, 25], [15, 25],

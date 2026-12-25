@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DEMIR, NISAN, PIST, demirHiz, halka, itis, salinim, solukta, type Bilek, type Dans, type Demir, type Nisan } from "../sim/el2.ts";
 import { BILARDO, enIyi, type Bilardo } from "../sim/el3.ts";
+import { MASAJ, degeri, type Masaj } from "../sim/el5.ts";
 import { ONDA, YETER } from "../sim/oyun.ts";
 import { hash } from "../core/rng.ts";
 import { ATES, KABLO, TEL, TEZGAH, elsiz, istek, kabloY, kasikta, oyna, yolu, type Ates, type Giris, type Kablo, type OyunId, type Tel, type Tezgah } from "../sim/el.ts";
@@ -112,6 +113,14 @@ function somebody(seed: number, late: number, off: number): Record<(typeof ALL)[
         since = s.t - s.son,
         tut = since > 0.6 && (s.nefes > 0 ? s.nefes < 2.2 + off * 4 : s.ciger > 0.7);
       return { tut: [tut], vur: [false, tut && s.nefes > 0.5 && since > 1 && Math.hypot(then[1], then[2]) < 3.5 + off * 40] };
+    }) as (s: never) => Giris,
+    // two hands that know the beat and keep it as well as they can: a push too short or too long, a breath between two of them
+    masaj: ((s: Masaj): Giris => {
+      if (s.t >= look) {
+        held = !held;
+        look = s.t + Math.max(0.07, (held ? 0.24 : MASAJ.vurus - 0.24) + n() * off * 0.9);
+      }
+      return { tut: [held], vur: [] };
     }) as (s: never) => Giris,
   };
 }
@@ -284,6 +293,25 @@ test("a breath held steadies a hand and held too long unsteadies it; ten is in t
 // ---- a cellar, a hoop, a road, the water -------------------------------------------------------------------------------------------------------------------------
 /** What it takes to have won, as the rules have it (sim/oyun.ts, sim/su.ts); a boat and two machines are not won, they are done well. */
 const CIZGI: Record<(typeof DIS)[number], (z: number) => number> = { bilardo: (z) => YETER[z], basket: (z) => ONDA[z], yaris: () => 0.62, kulac: () => 0.62, kurek: () => 0.7, vapur: () => 0.6, tirtil: () => 0.6 };
+test("a heart is kept going by pushes that are deep enough, quick enough and let go of: too soft, too slow or never quite up is worth less each", () => {
+  // what is in front of whoever presses is what a course says: 100 to 120 a minute, and green is five to six centimetres of seven and a half
+  assert.ok(60 / MASAJ.vurus >= 100 && 60 / MASAJ.vurus <= 120 && MASAJ.adet === 30);
+  assert.ok(MASAJ.bant[0] * 7.5 >= 4.6 && MASAJ.bant[1] * 7.5 <= 6.3, "between them five and six");
+  const hands = (hold: number, every: number, share = 1): number => oyna("masaj", 7, 1, 1, ((q: Masaj): Giris => {
+    const last = q.basi.at(-1)?.[0] ?? -9;
+    return { tut: [q.tut ? q.t - last < hold : q.t - last >= every && q.basi.length < 30 * share], vur: [] };
+  }) as (s: never) => Giris);
+  const good = hands(0.24, 0.545);
+  assert.ok(good > 0.97, String(good));
+  for (const [name, v] of [["too soft", hands(0.09, 0.545)], ["too slow", hands(0.24, 0.95)], ["far too fast", hands(0.12, 0.2)], ["never up", hands(0.5, 0.545)], ["half of them", hands(0.24, 0.545, 0.5)]] as const) assert.ok(v < good - 0.12, `${name}: ${v}`);
+  // a hundred and a hundred and twenty are both right
+  for (const every of [0.6, 0.5]) assert.ok(hands(0.24, every) > 0.95, String(hands(0.24, every)));
+  const s = TEZGAH.masaj.kur(1, 1, 0);
+  TEZGAH.masaj.adim(s, 1 / 60, { tut: [true], vur: [] });
+  assert.equal(s.basi.length, 1);
+  assert.ok(degeri(s, 0) < 0.6, "one that has only begun is worth little");
+});
+
 test("the seven out of doors: whoever knows wins them as a rule, however hard; whoever does nothing or leans on a button never does", () => {
   for (const id of DIS) for (const z of HARD) {
     const got = Array.from({ length: 12 }, (_, s) => oyna(id, (s + 1) * 7919, z, z, own(id)));

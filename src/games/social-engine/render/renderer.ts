@@ -10,13 +10,14 @@ import { bagirir } from "../sim/sokak.ts";
 import { gorusNow } from "../sim/gorus.ts";
 import { yapilar } from "./yapi.ts";
 import { disarda } from "./dis.ts";
+import { cekcek, olayAraclar, olayEsya, olaydakiler } from "./olay.ts";
 import { gozler, lantern, lanternInk, laidOut, quayside, strung } from "./feast.ts";
 import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
 import type { Look, Npc, Wheels, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { START_MIN, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { seasonShown, stillAt } from "../core/season.ts";
-import { BUILDINGS, CANAL, PROPS, SPOTS, T, TRAM_XS, VENUES, W, H, type Building, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots, isShopRoom, SHOP_ROOMS } from "../world/map.ts";
+import { BINS, BUILDINGS, CANAL, PROPS, SPOTS, T, TRAM_XS, VENUES, W, H, type Building, inMap, tileAt, isOpen, isOpenAt, isSheltered, venueAt, isHome, homeOfTier, homeSpots, isShopRoom, SHOP_ROOMS } from "../world/map.ts";
 import { AMBIENT, BICKER } from "../world/lines.ts";
 import { PEOPLE } from "../world/people.ts";
 import { ferryAt } from "../sim/ferry.ts";
@@ -145,7 +146,7 @@ const DECOR: Decor[] = [
   { k: "pot", x: 9.4, y: 9.45, a: 2 }, { k: "pot", x: 13.2, y: 9.45, a: 0 }, { k: "pot", x: 32.4, y: 9.45, a: 2 }, { k: "pot", x: 36.8, y: 9.45, a: 3 }, { k: "pot", x: 41.4, y: 9.45, a: 9 },
   { k: "pot", x: 8.85, y: 13.7, a: 6 }, { k: "pot", x: 8.85, y: 18.2, a: 5 }, { k: "pot", x: 8.85, y: 9.9, a: 4 }, { k: "pot", x: 8.85, y: 23.4, a: 8 },
   { k: "pot", x: 73.6, y: 9.45, a: 1 }, { k: "pot", x: 82.4, y: 9.45, a: 3 }, { k: "pot", x: 100.6, y: 9.45, a: 5 }, { k: "pot", x: 105.4, y: 9.45, a: 0 }, { k: "pot", x: 111.6, y: 9.45, a: 2 },
-  { k: "bin", x: 9.5, y: 12.8 }, { k: "bin", x: 27.4, y: 24.4 }, { k: "bin", x: 41.2, y: 13.4 }, { k: "bin", x: 20.4, y: 24.4 }, { k: "bin", x: 63.2, y: 12.8 }, { k: "bin", x: 98.8, y: 24.4 },
+  ...BINS.map(([x, y]) => ({ k: "bin", x, y })),
   { k: "board", x: 35.4, y: 9.8, a: 0 }, { k: "board", x: 9.15, y: 19.3, a: 1 }, { k: "board", x: 61.4, y: 9.8, a: 1 }, { k: "notice", x: 43.6, y: 10.2 }, { k: "notice", x: 86.4, y: 14.2 },
   { k: "car", x: -3.2, y: 25.4, a: 2 }, { k: "car", x: -8.4, y: 25.4, a: 6 }, { k: "car", x: 123.4, y: 25.4, a: 1 }, { k: "car", x: 128.6, y: 25.4, a: 3 },
   { k: "flowers", x: 34.4, y: 23.25, a: 0 }, { k: "flowers", x: 35.25, y: 23.6, a: 1 }, { k: "flowers", x: 34.95, y: 22.7, a: 2 }, { k: "flowers", x: 35.8, y: 22.95, a: 0 },
@@ -608,7 +609,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     for (const d of DECOR) casts(thing(d.k, d.a ?? 0), X(d.x), Y(d.y));
     // what has been put out for the day, if it is one of those
     const day = allHere() ? outAt(m) : null,
-      quay = day ? quayside(Object.values(w.player.golge?.depo?.kiyi ?? {}).reduce((s, v) => s + v, 0)).concat(gozler(w.kor, m), yapilar(w.yapi, dayOf(m), dateOf(m).mo), disarda(w, t)) : [],
+      quay = day ? quayside(Object.values(w.player.golge?.depo?.kiyi ?? {}).reduce((s, v) => s + v, 0)).concat(gozler(w.kor, m), yapilar(w.yapi, dayOf(m), dateOf(m).mo), disarda(w, t), w.olay ? olayEsya(w, t) : []) : [],
       laid = day?.mid || day?.tree ? [...laidOut(day), ...quay] : quay;
     for (const q of laid) casts(q.th, X(q.x), Y(q.y));
     const foot = (id: string, x: number, y: number): void => {
@@ -646,6 +647,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       w.chase?.units.forEach((u) => {
         if (u.k === "ekip") traffic.push({ c: { id: -1, k: "ekip", x: u.x, y: u.y, a: u.a, v: u.v, fuel: 1, cond: 100, col: 0, how: "other", tax: 0 }, x: u.x, y: u.y, a: u.a, who: null, me: false, load: false });
       });
+      if (w.olay) for (const [i, q] of olayAraclar(w).entries()) traffic.push({ c: { id: -50 - i, k: q.k, x: q.x, y: q.y, a: q.a, v: 0, fuel: 1, cond: 100, col: q.col, how: "other", tax: 0 }, x: q.x, y: q.y, a: q.a, who: null, me: false, load: false });
       if (gorusNow(w)) traffic.push({ c: { id: -30, k: "panelvan", x: 27.9, y: 12.5, a: 0, v: 0, fuel: 1, cond: 100, col: 2, how: "other", tax: 0 }, x: 27.9, y: 12.5, a: 0, who: null, me: false, load: false });
       if (meetNow(m)) SHOWN.forEach((q, i) => traffic.push({ c: { id: -10 - i, ...q, v: 0, fuel: 1, cond: 100, how: "other", tax: 0 }, x: q.x, y: q.y, a: q.a, who: null, me: false, load: false }));
     }
@@ -740,16 +742,18 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         const col = ["#b06bff", "#ff4fa3", "#4fe3e0"][q.c.col % 3];
         glows.push([vx, vy + 2, two ? 26 : 40, col, dark], [vx - Math.cos(q.a) * 14, vy - Math.sin(q.a) * 10 + 2, two ? 16 : 26, col, dark * 0.8], [vx + Math.cos(q.a) * 14, vy + Math.sin(q.a) * 10 + 2, two ? 16 : 26, col, dark * 0.8]);
       }
-      if (q.c.k === "ekip") {
-        // red, blue, red: over the roofs and on the walls
+      const siren = q.c.k === "ekip" || q.c.k === "ambulans" || q.c.k === "itfaiye";
+      if (siren) {
+        // red, blue, red: over the roofs and on the walls; blue and blue where it is not the police
         const beat2 = Math.floor(t / 130) % 2,
           rx = Math.round(-Math.sin(q.a) * 5) * (beat2 ? 1 : -1),
-          col = beat2 ? "#4a7aff" : "#ff3a4a";
-        bright.push([vx - 8, vy - 22, 16, 5]);
+          col = beat2 ? "#4a7aff" : q.c.k === "ekip" ? "#ff3a4a" : "#9ac0ff";
+        if (q.c.k === "ekip") bright.push([vx - 8, vy - 22, 16, 5]);
+        else bright.push([vx + Math.round(Math.cos(q.a) * 14) - 4, vy - 26, 9, 5]);
         glows.push([vx + rx, vy - 20, 46, col, 0.45 + dark * 0.55]);
       }
       nodes.push({ d: q.y * CH + 2, draw: paint });
-      if ((q.who || q.c.k === "ekip") && (dark > 0.22 || raining)) {
+      if ((q.who || siren) && (dark > 0.22 || raining)) {
         const [along, half, up] = LAMPS[q.c.k],
           cos = Math.cos(q.a),
           sin = Math.sin(q.a),
@@ -1342,6 +1346,11 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         moving = q.pi < q.path.length && (q !== w.player.house.yan || w.player.moving);
       stand(`ev:${q.id}`, who.look, ax, ay, q.fx, q.fy, { pose: moving ? "walk" : "idle", step: moving ? Math.floor(t / 118 + ph * 4) % 4 : Math.floor(t / 700 + ph * 7) % 2, umb: raining && !isSheltered(ax, ay), blink: (t / 3000 + ph * 9) % 1 < 0.05 });
     }
+    if (!f.posed && allHere() && w.olay && !openRoom) {
+      const { ayakta, yatan } = olaydakiler(w, t);
+      for (const q of ayakta) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: q.pose, step: q.step, blink: (t / 3300 + q.x) % 1 < 0.045, low: q.low, umb: raining && q.pose !== "sit" && q.pose !== "hurt" && q.pose !== "walk" });
+      if (yatan) nodes.push({ d: yatan.y * CH, draw: () => c.drawImage(fallen(yatan.look, season[3] > 0.5), X(yatan.x) - 21, Y(yatan.y) - 20) });
+    }
     if (!openRoom && allHere()) for (const q of standers(w)) if (!(bp && q.id.startsWith(fight!.why === "kose" ? "kose" : "baskin") && q.id.endsWith(":0") && Math.hypot(q.x - w.player.x, q.y - w.player.y) < 6)) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: "idle", step: 0, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });
     if (f.showPlayer) {
       const p = w.player;
@@ -1359,6 +1368,8 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         const sit = !!(p.seat && SPOTS[p.seat].sit),
           [pose, step] = poseOf(null, p.moving, sit, !!w.convo, 0.3);
         stand("player", p.look, ppx, ppy, p.fx, p.fy, { pose, step, me: true, umb: raining && !isSheltered(ppx, ppy) && !sit && pose !== "fish", blink: (t / 3300) % 1 < 0.045, low: sit ? 8 : 0 });
+        const pulled = !openRoom && allHere() && !p.held ? cekcek(w, ppx, ppy) : null;
+        if (pulled) nodes.push({ d: pulled.d * CH, draw: () => c.drawImage(pulled.th.cv, X(pulled.x) + pulled.th.ox, Y(pulled.y) + pulled.th.oy) });
         // no light in the flat: a candle in the hand, held away from the sleeve
         if (sealed && dark > 0.25 && !p.held) late.push(() => {
           const u = X(ppx) + 9,

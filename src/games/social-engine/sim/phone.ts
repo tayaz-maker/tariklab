@@ -37,6 +37,8 @@ import { payCard, takeCard } from "./card.ts";
 import { stopBes } from "./nest.ts";
 import { showpiece } from "./garage.ts";
 import { lineAnswer } from "./witness.ts";
+import { gazeteBirak } from "./dis.ts";
+import { desteGec } from "./ufak.ts";
 import { sharkAnswer, taxAnswer } from "./shade.ts";
 import { tableAnswer } from "./nizam.ts";
 import { RIDE } from "../world/garage.ts";
@@ -714,7 +716,7 @@ export function gigStop(w: World): { x: number; y: number; name: string; label: 
   const g = w.player.phone.gig;
   if (!g) return null;
   const s = g.stops[g.at],
-    label = g.kind === "vardiya" ? "Vardiyaya başla" : g.at === 0 ? (g.kind === "tasima" ? "Eşyaları yükle" : "Paketi al") : g.kind === "tasima" ? "Eşyaları indir" : "Teslim et";
+    label = g.kind === "vardiya" ? "Vardiyaya başla" : g.kind === "gazete" ? "Gazeteyi bırak" : g.at === 0 ? (g.kind === "tasima" ? "Eşyaları yükle" : "Paketi al") : g.kind === "tasima" ? "Eşyaları indir" : "Teslim et";
   return { ...s, label };
 }
 /** At the stop: take it up, or hand it over. */
@@ -726,6 +728,7 @@ export function gigDo(w: World): string {
   if (!g) return "";
   const s = g.stops[g.at];
   if (Math.hypot(p.x - s.x, p.y - s.y) > 2.2) return `${s.name} burası değil.`;
+  if (g.kind === "gazete") return gazeteBirak(w);
   if (g.kind === "vardiya") {
     if (m < g.start! - 25) return `Erken geldin; ${atTime(clockText(g.start!))} başlıyor.`;
     if (p.energy < 18) return "Ayakta zor duruyorsun; bu hâlde seni almazlar. Bir yerde soluklan.";
@@ -813,7 +816,8 @@ export function phoneMinute(w: World, m: number): void {
   meetMinute(w, m);
   // ---- a job under way ----
   const g = ph.gig;
-  if (g && m > g.due && !p.held) {
+  if (g?.kind === "gazete" && m > g.due && !p.held && !p.career.at) w.toast = { text: desteGec(w), tick: w.tick };
+  else if (g && m > g.due && !p.held) {
     ph.gig = null;
     star(ph, 1);
     bump(p, "itibar", -1.5);

@@ -67,7 +67,7 @@ import { damaMinute, damaPaper, damaTick } from "./dama.ts";
 import { quarterMinute } from "./quarter.ts";
 import { halMinute } from "./hal.ts";
 import { aksMinute } from "./aksam.ts";
-import { disMinute } from "./dis.ts";
+import { disMinute, disTick } from "./dis.ts";
 import { dogMinute, dogTick } from "./kopek.ts";
 import { secretStep } from "./secret.ts";
 
@@ -95,6 +95,7 @@ export function step(w: World): void {
   if (!still) playerTick(w);
   if (w.chase && !still) chaseTick(w);
   if (w.taksi && !still) damaTick(w);
+  if (w.olay?.st === "kac" && !still) disTick(w);
   if (w.player.nizam?.yan && !still) besideTick(w);
   const afoot = still ? [] : walkers(w);
   if (afoot.length) {

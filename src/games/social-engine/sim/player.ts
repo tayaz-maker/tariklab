@@ -47,7 +47,10 @@ import { legsOf, nightOf } from "./age.ts";
 import { powerOn, waterOn } from "./bills.ts";
 import { canDuck, duck, duckOdds } from "./chase.ts";
 import { atDoor, garageAct } from "./garage.ts";
-import { vardir } from "./dis.ts";
+import { copeBak, olayaBak, vardir } from "./dis.ts";
+import { olayNear } from "./olay.ts";
+import { cekHiz, copNear } from "./ufak.ts";
+import { yolOver } from "./yol.ts";
 import { allHere } from "../core/late.ts";
 import { GRUDGE, begin, lookAround, lookNow, readyNow } from "./caper.ts";
 import { KASA } from "../world/capers.ts";
@@ -203,7 +206,7 @@ export function playerTick(w: World): void {
   const weak = p.hunger >= 95 || p.energy <= 4;
   // drink slows the legs
   const legs = p.body.alkol >= 75 ? 0.7 : p.body.alkol >= 50 ? 0.85 : 1;
-  const speed = ((p.run && !weak ? 4.2 : 2.6) * (weak ? 0.7 : 1) * legs * legsOf(p)) / TPM;
+  const speed = ((p.run && !weak ? 4.2 : 2.6) * (weak ? 0.7 : 1) * legs * legsOf(p) * (p.sok?.cek ? cekHiz(w) : 1)) / TPM;
   const cx = Math.floor(p.x),
     cy = Math.floor(p.y);
   let moved = false;
@@ -308,11 +311,12 @@ export function playerMinute(w: World, m: number): void {
       p.sleepUntil = 0;
       p.held = null;
       [p.x, p.y, p.fx, p.fy] = [25.5, 28.5, 0, -1]; // home by the same ferry
-      w.toast = { text: p.house.laf ?? "Döndün.", tick: w.tick };
+      if (p.yol?.at) [p.x, p.y, p.fx, p.fy] = [119.2, 10.6, 0, 1]; // out of the shuttle, where one got in
+      w.toast = { text: p.yol?.at ? yolOver(w) : (p.house.laf ?? "Döndün."), tick: w.tick };
       delete p.house.laf;
       return;
     }
-    if (m >= p.sleepUntil && (p.held === "mutfak" || p.held === "ariza" || p.held === "hobi" || p.held === "bakim" || p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif" || p.held === "deniz" || p.held === "semt" || p.held === "dans" || p.held === "gorus" || p.held === "kulak")) {
+    if (m >= p.sleepUntil && (p.held === "mutfak" || p.held === "ariza" || p.held === "hobi" || p.held === "bakim" || p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif" || p.held === "deniz" || p.held === "semt" || p.held === "dans" || p.held === "gorus" || p.held === "kulak" || p.held === "sokakta" || p.held === "cekcek")) {
       p.sleepUntil = 0;
       p.held = null;
       if (p.house.laf) w.toast = { text: p.house.laf, tick: w.tick };
@@ -567,6 +571,11 @@ export function findTarget(w: World): Target | null {
     const d = Math.sqrt((c.x - p.x) ** 2 + (c.y - p.y) ** 2);
     offer({ kind: "cat", id: c.id, label: `${c.name} · kediyi sev`, x: c.x, y: c.y }, d, 1.15);
   }
+  // something goes on in the street; there is a cart in one's hand and a lid before one
+  const olay = w.olay && room === 0 && allHere() ? olayNear(w) : null,
+    cop = p.sok?.cek && room === 0 && allHere() ? copNear(w) : null;
+  if (olay) offer({ kind: "use", id: "olay", ...olay }, -0.4, 9);
+  if (cop) offer({ kind: "use", id: `cop:${cop.i}`, label: cop.label, x: cop.x, y: cop.y }, -0.3, 9);
   const yapi = w.yapi && room === 0 && allHere() ? yapiNear(w) : null;
   if (yapi) offer({ kind: "use", ...yapi }, Math.hypot(yapi.x - p.x, yapi.y - p.y), 1.4);
   if (w.dogs && allHere()) for (const c of w.dogs) {
@@ -642,7 +651,7 @@ export function findTarget(w: World): Target | null {
     else if (f) offer({ kind: "use", id: "kesif", label: "Etrafa bak", x: p.x, y: p.y }, -1, 9);
   }
   for (const s of SERVICES) {
-    if ((s.id === "bulusma" || s.id === "luna" || s.id === "kar") && !(allHere() && vardir(s.id, minuteOf(w)))) continue; // one night a month, two weeks of a summer, while it lies
+    if ((s.id === "bulusma" || s.id === "luna" || s.id === "kar" || s.id === "deste") && !(allHere() && vardir(s.id, minuteOf(w)))) continue; // one night a month, two weeks of a summer, while it lies, before it is light
     if (s.id === "gorus" && !(allHere() && (gorusNow(w) || w.player.crew.cam))) continue; // of a Sunday, while one of one's own is inside
     if (s.id === "deniz" && !(allHere() && inSeason(minuteOf(w)))) continue; // a quarter of the year
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
@@ -688,7 +697,11 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "off") return dismount(w);
   if (t.kind === "use") {
-    const said = t.id.startsWith("kopek:") ? dogTouch(w, t.id.slice(6)) : t.id === "otomat" || t.id === "bostan" ? yapiUse(w, t.id) : t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "not" ? digUp(w) : t.id === "kiyi" ? shore(w) : t.id === "sokak" ? sayStreet(w) : t.id === "taksi" ? binTaksi(w) : t.id.startsWith("kareli:") ? kareliAl(w, Number(t.id.slice(7))) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : doThing(w, Number(t.id));
+    if (t.id === "olay") {
+      olayaBak(w);
+      return true;
+    }
+    const said = t.id.startsWith("cop:") ? copeBak(w, Number(t.id.slice(4))) : t.id.startsWith("kopek:") ? dogTouch(w, t.id.slice(6)) : t.id === "otomat" || t.id === "bostan" ? yapiUse(w, t.id) : t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "not" ? digUp(w) : t.id === "kiyi" ? shore(w) : t.id === "sokak" ? sayStreet(w) : t.id === "taksi" ? binTaksi(w) : t.id.startsWith("kareli:") ? kareliAl(w, Number(t.id.slice(7))) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : doThing(w, Number(t.id));
     if (said) w.toast = { text: said, tick: w.tick };
     return p.held !== null;
   }

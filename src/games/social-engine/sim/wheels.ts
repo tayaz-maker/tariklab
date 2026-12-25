@@ -154,6 +154,7 @@ export function mount(w: World, id: number): string {
   if (!c || c.towed) return "O araç burada değil.";
   if (p.on !== null) return "Zaten direksiyondasın.";
   if (withChild(w)) return "Elinde küçük bir el var. Önce onu eve bırak.";
+  if (p.sok?.cek) return "Çekçekle direksiyon aynı anda olmaz. Önce onu Cabbar'a bırak.";
   if (c.cond <= 8) return `${nameOf(c)} çalışmıyor; bu hâliyle tamirci ister.`;
   if (c.fuel <= 0) return "Depo kuru. Tulumba Sokak'ın ağzındaki pompaya kadar itmen gerekecek ya da telefondan çekici çağır.";
   delete c.sale; // somebody riding it about is not selling it
