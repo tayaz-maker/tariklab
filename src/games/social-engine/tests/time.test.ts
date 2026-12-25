@@ -331,8 +331,8 @@ test("nobody goes hungry with money in the bank", () => {
 test("the agenda says when an hour is spoken for; whoever minds it lets time go by and breaks no promise", () => {
   let said = 0,
     kept = 0;
-  // months in which hours do get in each other's way (since E2 there is none in the first three lives: as many invitations, other hours)
-  for (const seed of [4, 6, 8, 10]) {
+  // a month each, until enough of them have shown an hour that is spoken for: four lives as a rule, and never more than a dozen
+  for (let seed = 1; seed <= 12 && (seed <= 4 || said < 3 || kept < 20); seed++) {
     const w = createWorld(seed),
       p = w.player,
       g = beginPass(w, passTo(w, "ay"));

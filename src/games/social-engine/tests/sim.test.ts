@@ -20,6 +20,7 @@ import { START_MIN } from "../core/time.ts";
 import { EDEBIYAT, PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
 import { STAT_KEYS } from "../sim/stats.ts";
 import { BIO } from "../world/lines.ts";
+import { EK } from "../world/ses.ts";
 import { findPath } from "../sim/path.ts";
 import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
@@ -1189,7 +1190,8 @@ test("courtship, a ring, a wedding, a child, a betrayal and a divorce with its b
   while (l.flirts < 5 && day < 200) {
     setClock(w, day++, hm(18));
     loveAct(w, elif, "love:flirt");
-    assert.match(loveAct(w, elif, "love:flirt"), /Bugün yeterince/, "once a day");
+    const enough = loveAct(w, elif, "love:flirt");
+    assert.ok(["Bugün yeterince dil döktün; fazlası kaçırır.", ...EK.FAZLA].some((t) => t.replaceAll("{t}", elif.title) === enough), `once a day: ${enough}`);
   }
   assert.equal(l.who, "elif");
   assert.ok(day < 60, `five good days in ${day}`);
