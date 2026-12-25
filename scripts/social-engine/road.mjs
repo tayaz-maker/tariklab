@@ -11,7 +11,9 @@ const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya",
  *  scene that was set, however slow the machine and however long the street is left to walk. Whatever can ask has its line here; a check
  *  that is about one of them sets that one again afterwards. */
 const hush = () => {
-  /** What the street, and somebody at the door because of it, would have wanted; and what one wants of life, which is asked in the second week. */
+  /** What the street, and somebody at the door because of it, would have wanted; what one wants of life, which is asked in the second week; and
+   *  whatever a day of the calendar, a promise or a neighbour out of a book brings along. Every life begins so (life() below): a check that is
+   *  about something else is never met by them, and one that is about them sets them again. */
   window.__sokak = () => {
     const p = window.__se.world().player;
     p.sok ??= { next: 0, son: {}, dost: [], f: {} };
@@ -20,6 +22,18 @@ const hush = () => {
     p.heves ??= { amac: null, bitti: [], l: [], kork: {}, n: 0, huy: [], hak: 0, next: 0, f: {} };
     p.heves.next = 1e12;
     p.heves.f.sor = 1e9;
+    // the days that come once, and an evening without light, come to somebody else (sim/donem.ts)
+    p.donem ??= { gor: {}, canta: [], dask: 0, asi: 0, asiM: 0, cov: null, f: {} };
+    p.donem.f.sus = 1;
+    // nobody comes with a form, an aunt or a hip (sim/vefa.ts)
+    p.vefa ??= { sira: [], kefil: null, kefilim: null, senet: [], cay: null, bakim: null, yuva: null, kagit: null, f: {} };
+    p.vefa.f.sus = 1;
+    // no magazine answers, no series is filmed, no fine is on its way (sim/zanaat.ts)
+    p.zanaat ??= { yaz: [], oyku: [], sis: null, orulen: [], kare: {}, kus: {}, kavanoz: [], mat: 0, set: null, sira: [], f: {} };
+    p.zanaat.f.sus = 1;
+    // the twelve are about, and want nothing (sim/edebiyat.ts)
+    p.edeb ??= { from: Math.floor(window.__se.minute() / 1440), k: {}, g: {}, haber: [], gece: 0, dinledi: -9, tekrar: -9, f: {} };
+    p.edeb.f.sus = 1;
   };
   window.__sus = () => {
     window.__sokak();
@@ -36,17 +50,6 @@ const hush = () => {
     // the first offer of all: a life that has none of these habits is given the empty page it would get, with the offers far away
     p.huy ??= { k: {}, istek: 0, kim: "", next: 0, son: -1, had: {}, cevap: [], gece: 0, en: 0, rozet: [], iz: {}, suphe: {}, bilen: {}, yalan: {}, bu: { gun: -1, is: 0, adim: 0, yer: {} }, komsu: {}, f: {} };
     p.huy.f.ilk = 1e9;
-    // and the days that come once, and an evening without light, come to somebody else (sim/donem.ts)
-    p.donem ??= { gor: {}, canta: [], dask: 0, asi: 0, asiM: 0, cov: null, f: {} };
-    p.donem.f.sus = 1;
-    // nobody comes with a form, an aunt or a hip (sim/vefa.ts)
-    p.vefa ??= { sira: [], kefil: null, kefilim: null, senet: [], cay: null, bakim: null, yuva: null, kagit: null, f: {} };
-    p.vefa.f.sus = 1;
-    p.zanaat ??= { yaz: [], oyku: [], sis: null, orulen: [], kare: {}, kus: {}, kavanoz: [], mat: 0, set: null, sira: [], f: {} };
-    p.zanaat.f.sus = 1;
-    // the twelve are about, and want nothing (sim/edebiyat.ts)
-    p.edeb ??= { from: Math.floor(window.__se.minute() / 1440), k: {}, g: {}, haber: [], gece: 0, dinledi: -9, tekrar: -9, f: {} };
-    p.edeb.f.sus = 1;
   };
 };
 
