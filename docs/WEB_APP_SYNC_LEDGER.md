@@ -3280,3 +3280,13 @@ and saves are untouched. What was found and repaired:
 - **Saves:** no field, no key. **Sound:** none.
 - **Proof:** the measuring scripts live outside the repository; the checks of each game and the pinned files were renewed.
 - Native follow-up: yes, the same style changes where the app carries these games.
+
+## 2026-12-25 — ADDICTED: four literary neighbours and a bookshelf (v17)
+
+- **What:** the first wave of the owner's cast (`docs/npc/TarikLab_NPC_kadrosu.md`) moves into the neighbourhood under in-game names: Mermer Usta at the corner table of the tavern, his daughter Safiye in the clinic queue and on a park bench, Sidre who owns the tavern and serves soup instead of a glass, Meryem Han under the stairs of the garage hotel with a glass of water. Each keeps a daily programme, five steps of closeness, a memory of the last five things about the player and news that travels in a day; each has thirty lines in one voice. Four small stories with two ways and a refusal each (a paper bag with two rooster lollipops, a planted banknote, the walk home, the boatman), two quests, two keepsakes, three ways towards recovery, a line each in the epilogue. The support centre has a shelf: eleven passages in their original language, all first published before 1929.
+- **From the Grok content pack (draft #551), checked against the code:** seven reworded lines of the Voice, Deniz, Kaan and Hasan, one scene ("Kaçıncı?"). The other scenes are not taken yet; several rest on rules the game does not have.
+- **Where:** the map (four new people one can talk to, somewhere else in the morning, after noon and towards evening), the action lists of the tavern, park, support centre, grocery and back street, four event scenes, the bag, the ending.
+- **Limits kept:** everybody is an adult; no amount, method or source; no scene behind a door; nobody is only good or only bad; names are the game's own.
+- **Unchanged:** the look, the save key, the balance of the random events (the new stories are queued by talks, never drawn). An older save opens with four strangers in it.
+- **Proof:** `src/games/addicted/test/komsu.js` (programme, memory, news, every way of every story, old save, limits, twenty whole games), `python3 src/games/addicted/test/hepsi.py`.
+- Native follow-up: no.

@@ -409,6 +409,8 @@
     sponsor: ['"Sadece bugün, evlat."', '"Toplantı {prs} yedide."'],
     satici: ['"Ne bakıyorsun?"', '"Bir şey lazımsa bilirsin yerimi."'],
   };
+  // edebiyat komşularının durduğu yerler (günün saatine göre: A.komNerede)
+  const KOM_XY = { mermer: { sosyal: [46.3, 11.1], park: [24.4, 20.6], destek: [2.9, 16.6] }, safiye: { destek: [8.6, 16.7], park: [27.5, 20.6] }, sidre: { sosyal: [40.0, 10.6], bakkal: [3.4, 26.3], park: [24.2, 24.8] }, meryem: { riskli: [43.3, 25.6], bakkal: [4.7, 26.3] } };
   function npcListe() {
     const L = [];
     const bek = (kim) => S.gelen && S.gelen.some((m) => m.kim === kim && m.cevap == null);
@@ -421,6 +423,7 @@
     if (S.sponsor) ek('sponsor', { x: 4, y: 16, rol: 'sponsorun' });
     if (!S.hik || !S.hik.eceSon) if (saat >= 12 && k.ece) ek('ece', { x: 43.1, y: 11.1, rol: S.hik && S.hik.eceKarar === 'arkadas' ? 'barmen · arkadaşın' : 'barmen' });
     if (S.madde !== 'alkol' || (S.borc && S.borc.satici > 0)) ek('satici', { x: 42, y: 21, rol: S.borc && S.borc.satici > 0 ? `torbacı · ${A.TL(S.borc.satici)} borcun var` : 'torbacı' });
+    for (const q of A.komListe(S)) { const xy = KOM_XY[q.kom][q.yer]; L.push({ id: q.id, kom: q.kom, yer: q.yer, ad: q.ad, bag: q.bag, not: false, x: xy[0], y: xy[1], rol: q.rol }); }
     return L;
   }
   let npcImza = '';
@@ -503,6 +506,7 @@
   }
   function npcEtkiles(id) {
     if (S.faz !== 'gun') return;
+    if (id.startsWith('k_')) { const kid = id.slice(2), ky = A.komNerede(S, kid), key = `kom_${kid}_${ky}`, P = A.IC.KOMSU[kid]; if (ky && S.enerji > 0 && A.eylemler(S, ky).some((x) => x.id === key)) return eylemTikla(key); const sz = A.komSoz(S, kid); return toast(`${P.ad}: ${dilDuz(sz[Math.floor(Math.random() * sz.length)])}${S.enerji < 1 ? ' (Enerjin bitti.)' : ' (Bugün zaten görüştünüz.)'}`); }
     const ey = { kaan: 'kaan', emre: 'emre', sponsor: 'sponsor', partner: 'partner', ece: 'ece' }[id];
     if (id === 'is') { const sz = npcHavuz('is'); return toast(`Selin Hanım: ${dilDuz(sz[Math.floor(Math.random() * sz.length)])}`); }
     const c = S.kisiler[id];
@@ -521,7 +525,7 @@
   }
   const YER_IKON = { ev: '🏠', is: '🏢', sosyal: '🍻', destek: '✚', park: '🌳', riskli: '⚠', bakkal: '🛒' };
   const YER_SIRA = ['ev', 'is', 'sosyal', 'bakkal', 'destek', 'park', 'riskli'];
-  const NPC_YER = () => ({ kaan: S.kaanAyik ? 'destek' : 'sosyal', emre: 'is', is: 'is', partner: 'ev', sponsor: 'destek', satici: 'riskli', ece: 'sosyal' });
+  const NPC_YER = () => { const o = { kaan: S.kaanAyik ? 'destek' : 'sosyal', emre: 'is', is: 'is', partner: 'ev', sponsor: 'destek', satici: 'riskli', ece: 'sosyal' }; for (const q of A.komListe(S)) o[q.id] = q.yer; return o; };
   function gorevYerleri() {
     return (S.gorevler || []).filter((g) => g.durum === 'aktif').map((g) => A.GOREV[g.id].yer);
   }
@@ -547,7 +551,7 @@
   }
   // ---------- harita: gerçek piksel mahalleden ----------
   const YER_MERKEZ = { ev: [96, 84], is: [376, 66], sosyal: [664, 84], destek: [96, 345], park: [376, 352], riskli: [672, 356], bakkal: [96, 456] };
-  const NR = { kaan: '#ff8a5b', emre: '#7aa2ff', is: '#7ad3f0', partner: '#f07acb', sponsor: '#6fe0a0', satici: '#ff5d7a', ece: '#ffa94d' };
+  const NR = { k_mermer: '#d9b77a', k_safiye: '#b9d4ff', k_sidre: '#ffd15c', k_meryem: '#9fe0c8', kaan: '#ff8a5b', emre: '#7aa2ff', is: '#7ad3f0', partner: '#f07acb', sponsor: '#6fe0a0', satici: '#ff5d7a', ece: '#ffa94d' };
   const haritaOnb = {};
   function haritaTaban(w, h) {
     const k = w + 'x' + h; if (haritaOnb[k]) return haritaOnb[k];
@@ -697,6 +701,7 @@
     nuri_market: { yer: 'bakkal', saat: 18 }, nuri_defter: { yer: 'bakkal', defter: 1, saat: 18 }, nuri_ayakta: { yer: 'bakkal', saat: 8 }, nuri_kapandi: { yer: 'bakkal', kapali: 1, saat: 9 }, kaan_ev: { yer: 'ev', kisi: 'kaan', duzen: 'kanepe', baskaEv: 1, saat: 22 }, kaan_gece3: tel('ses', 3), deniz_sergi: { yer: 'galeri', kisi: 'partner', saat: 20 },
     deniz_gece: evde('partner', { duzen: 'kanepe', saat: 23 }), deniz_ev: evde('partner', { duzen: 'kanepe', saat: 10 }), ece_after: { yer: 'meyhane', kisi: 'ece', saat: 2 }, ece_ekran: evde('partner', { saat: 21 }), cemo_eleman: { yer: 'sokak', kisi: 'satici', dukkan: 'DEPO', neon: '#ff5d7a', saat: 22 }, cemo_cocuk: { yer: 'sokak', kisi: 'satici', kisi2: 'baris', saat: 16 },
     gozalti: { yer: 'sokak', isik: 'polis', kelepce: 1, saat: 22 }, cemo_intikam: { yer: 'merdiven', golge: 1, sonuk: 1, saat: 1 }, adim1: { yer: 'destek', duzen: 'kursu', saat: 19 }, adim1b: { yer: 'destek', duzen: 'kursu', saat: 19 }, adim4: { yer: 'cay', kisi: 'sponsor', saat: 18 }, adim9: { yer: 'cay', kisi: 'sponsor', saat: 18 },
+    hasan_kacinci: { yer: 'cay', kisi: 'sponsor', saat: 20 }, kom_oda: { yer: 'sokak', kisi: 'k_meryem', dukkan: 'OTEL', neon: '#9fe0c8', saat: 10 }, kom_tezgah: { yer: 'meyhane', kisi: 'k_safiye', saat: 18 }, kom_ev: { yer: 'merdiven', kisi: 'k_mermer', saat: 20 }, kom_kayikci: { yer: 'meyhane', kisi: 'k_sidre', saat: 23 },
     amhane_donus: { yer: 'merdiven', sonuk: 1, saat: 22 }, deniz_tahlil: evde('partner', { saat: 21 }),
     satasma: { yer: 'sokak', dukkan: 'kebap', kisi: 'sarhos', kisi2: 'sarhos2', saat: 23 }, m_kedi: { yer: 'merdiven', ilan: 1, saat: 10 }, m_toplanti: { yer: 'merdiven', kisi: 'cevdet', saat: 20 }, m_dugun: { yer: 'dugun', saat: 21 }, m_deprem: { yer: 'ev', sarsinti: 1, saat: 2.8 }, m_eski: { yer: 'durak', kisi: 'zeynep', saat: 18 }, m_cuzdan: { yer: 'sokak', cuzdan: 1, saat: 17 }, m_ilan: tel('is', 12), m_ece_kriz: tel('', 1, { arama: 1, kisi: 'ece' }),
   };
@@ -1086,7 +1091,7 @@
     m.querySelector('[data-a=gb]').onclick = (ev) => geriBildirim(e, ev.currentTarget);
   }
   /* ---------- paylaşım kartı ---------- */
-  const KT = window.ADX_KART, SURUM = 'v16', ADRES = 'tariklab.com/oyna/addicted', buyukH = (t) => duzMetin(t).toLocaleUpperCase('tr-TR').replace(/[·’]/g, (x) => (x === '·' ? '.' : "'")), kartAdres = () => buyukH(ADRES).replace(/İ/g, 'I');
+  const KT = window.ADX_KART, SURUM = 'v17', ADRES = 'tariklab.com/oyna/addicted', buyukH = (t) => duzMetin(t).toLocaleUpperCase('tr-TR').replace(/[·’]/g, (x) => (x === '·' ? '.' : "'")), kartAdres = () => buyukH(ADRES).replace(/İ/g, 'I');
   // son tablosu, otuz gecenin izi, sayılar
   function sonucKarti(e) {
     const n = e.sayilar, ad = duzMetin(e.baslik);
@@ -1539,6 +1544,7 @@
   const AR = A.IC.ARGO;
   function npcHavuz(id) {
     if (SERT && AR.SERT_SOZ[id] && Math.random() < 0.3 && !(id === 'kaan' && S.kaanAyik)) return AR.SERT_SOZ[id];
+    if (id.startsWith('k_')) return A.komSoz(S, id.slice(2));
     if (id === 'ece') return ['"Ne içersin? Şaka şaka, limonata biliyorum."', '"Yine mi sen? Müdavim olduk ha."', '"Kapanışta kal biraz, anlatacaklarım var."'];
     const P = AR.NPC_SOZ[id]; if (!P) return NPC_SOZ[id] || ['"…"'];
     return id === 'partner' || id === 'aile' || id === 'nuri' ? P.genel : id === 'is' ? (S.kisiler.is.suphe >= 50 ? P.suphe : P.genel) : id === 'kaan' ? (S.kaanAyik ? P.ayik : S.kaanHastane && Math.random() < 0.35 ? P.hastane : P.kullanan) : id === 'emre' ? (['kokain', 'alkol', 'ekstazi'].includes(S.madde) && Math.random() < 0.4 ? P.parti : P.genel) : id === 'sponsor' ? (S.sonKayma && S.gun - S.sonKayma <= 2 ? P.kayma : P.genel) : id === 'satici' ? (S.borc.satici > 0 ? P.borc : P.genel) : P.genel;
@@ -1550,7 +1556,9 @@
     if (now > sonNPC) {
       const yk = WD.yakinNPC(190);
       if (!yk.length && Math.random() < 0.6) { const ns = AR.NPC_SOZ.nuri.genel, sz = ns[Math.floor(Math.random() * ns.length)]; if (WD.figuranBalon('bakkal', dilDuz(sz))) dil(sz); }
-      if (yk.length) {
+      const ikili = Object.keys(A.IC.KOMSU_IKILI).map((k) => k.split('+')).find(([a, b]) => yk.includes('k_' + a) && yk.includes('k_' + b) && A.komNerede(S, a) === A.komNerede(S, b));
+      if (ikili && Math.random() < 0.45) { const L = A.IC.KOMSU_IKILI[ikili.join('+')], q = L[Math.floor(Math.random() * L.length)]; WD.balon('k_' + ikili[0], dilDuz(q[0])); setTimeout(() => { if (S && S.faz === 'gun') WD.balon('k_' + ikili[1], dilDuz(q[1])); }, 2800); }
+      else if (yk.length) {
         const id = yk[Math.floor(Math.random() * yk.length)];
         const havuz = npcHavuz(id);
         if (havuz) { const s = havuz[Math.floor(Math.random() * havuz.length)]; dil(s); WD.balon(id, dilDuz(s)); }

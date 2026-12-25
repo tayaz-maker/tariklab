@@ -34,6 +34,7 @@ sonuc += [
     kos('eski kayıt', node('araclar/eskikayit.js'), 'hata 0'),
     kos('örnek kayıtlar', node('araclar/kayit.js'), 'cuma'),
     kos('Amhane', node('test/amhane.js'), 'sorun 0'),
+    kos('edebiyat komşuları', node('test/komsu.js'), 'sorun 0'),
     kos('düello dengesi', node('araclar/duello.js', '24'), 'sorun 0'),
 ]
 if '--hizli' not in sys.argv:
