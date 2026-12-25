@@ -1,0 +1,217 @@
+{
+  "id": "add-raf",
+  "tur": "raf",
+  "yer": "Destek merkezi, kitap rafı. Hasan varsa çayın yanında, yoksa raf kendi başına.",
+  "konusan": "Raf",
+  "kosul": "Günde bir. Deneme gecesi ya da normal akşam. İş saatiyle çakışırsa iş kaçar.",
+  "metin": "Bir kitap. Bir saat. Akşamki güçlü cevap yalnız bu sayfayı bugün okuduysan doğrudur. Başka sayfa, başka gün.",
+  "secenekler": [
+    {
+      "id": "s23",
+      "metin": "Bunu seç.",
+      "soz_no": 23,
+      "yazar": "J.W. von Goethe",
+      "eser": "Genç Werther’in Acıları",
+      "soz": "Wie froh bin ich, daß ich weg bin!\n\nGittiğim için ne kadar sevinçliyim!",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": ""
+    },
+    {
+      "id": "s24",
+      "metin": "Bunu seç.",
+      "soz_no": 24,
+      "yazar": "J.W. von Goethe",
+      "eser": "Genç Werther’in Acıları",
+      "soz": "Auch halte ich mein Herzchen wie ein krankes Kind; jeder Wille wird ihm gestattet.\n\nYüreciğime de hasta bir çocuğa davranır gibi davranıyorum; her isteği yerine getiriliyor.",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": ""
+    },
+    {
+      "id": "s25",
+      "metin": "Bunu seç.",
+      "soz_no": 25,
+      "yazar": "J.W. von Goethe",
+      "eser": "Faust",
+      "soz": "Zwei Seelen wohnen, ach! in meiner Brust, / Die eine will sich von der andern trennen\n\nAh, iki ruh yaşıyor göğsümde, / biri ötekinden ayrılmak istiyor",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": ""
+    },
+    {
+      "id": "s26",
+      "metin": "Bunu seç.",
+      "soz_no": 26,
+      "yazar": "J.W. von Goethe",
+      "eser": "Faust",
+      "soz": "Ich bin der Geist, der stets verneint!\n\nBen hep inkâr eden ruhum!",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": ""
+    },
+    {
+      "id": "s30",
+      "metin": "Bunu seç.",
+      "soz_no": 30,
+      "yazar": "Franz Kafka",
+      "eser": "Dönüşüm",
+      "soz": "Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt.\n\nGregor Samsa bir sabah huzursuz düşlerden uyandığında, kendini yatağında devasa bir böceğe dönüşmüş buldu.",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": ""
+    },
+    {
+      "id": "s33",
+      "metin": "Bunu seç.",
+      "soz_no": 33,
+      "yazar": "Fyodor Dostoyevski",
+      "eser": "Suç ve Ceza",
+      "soz": "Ко всему-то подлец-человек привыкает!\n\nİnsan denen alçak her şeye alışıyor!",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": ""
+    },
+    {
+      "id": "s34",
+      "metin": "Bunu seç.",
+      "soz_no": 34,
+      "yazar": "Fyodor Dostoyevski",
+      "eser": "Suç ve Ceza",
+      "soz": "Соврать по-своему — ведь это почти лучше, чем правда по одному по-чужому; в первом случае ты человек, а во втором ты только что птица!\n\nKendi bildiğin gibi yalan söylemek, başkasının doğrusunu söylemekten neredeyse daha iyidir; birincisinde insansın, ikincisinde yalnızca bir kuşsun!",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": ""
+    },
+    {
+      "id": "s35",
+      "metin": "Bunu seç.",
+      "soz_no": 35,
+      "yazar": "Fyodor Dostoyevski",
+      "eser": "Suç ve Ceza",
+      "soz": "Страдание и боль всегда обязательны для широкого сознания и глубокого сердца.\n\nAcı ve ıstırap, geniş bir bilinç ve derin bir yürek için her zaman kaçınılmazdır.",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": ""
+    },
+    {
+      "id": "s36",
+      "metin": "Bunu seç.",
+      "soz_no": 36,
+      "yazar": "Fyodor Dostoyevski",
+      "eser": "Suç ve Ceza",
+      "soz": "Я не тебе поклонился, я всему страданию человеческому поклонился.\n\nBen senin önünde eğilmedim, bütün insan ıstırabının önünde eğildim.",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": ""
+    },
+    {
+      "id": "s38",
+      "metin": "Bunu seç.",
+      "soz_no": 38,
+      "yazar": "Fyodor Dostoyevski",
+      "eser": "Yeraltından Notlar",
+      "soz": "Я человек больной... Я злой человек. Непривлекательный я человек.\n\nBen hasta bir adamım... Kötü bir adamım ben. Hiç de çekici olmayan bir adamım.",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": ""
+    },
+    {
+      "id": "s39",
+      "metin": "Bunu seç.",
+      "soz_no": 39,
+      "yazar": "Fyodor Dostoyevski",
+      "eser": "Yeraltından Notlar",
+      "soz": "Клянусь вам, господа, что слишком сознавать — это болезнь, настоящая, полная болезнь.\n\nYemin ederim beyler, fazlasıyla bilinçli olmak bir hastalıktır, gerçek, tam bir hastalık.",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": ""
+    },
+    {
+      "id": "s40",
+      "metin": "Bunu seç.",
+      "soz_no": 40,
+      "yazar": "Fyodor Dostoyevski",
+      "eser": "Yeraltından Notlar",
+      "soz": "А ведь дважды два четыре есть уже не жизнь, господа, а начало смерти.\n\nOysa iki kere iki dört artık hayat değildir beyler, ölümün başlangıcıdır.",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": ""
+    },
+    {
+      "id": "s41",
+      "metin": "Bunu seç.",
+      "soz_no": 41,
+      "yazar": "Fyodor Dostoyevski",
+      "eser": "Yeraltından Notlar",
+      "soz": "Свету ли провалиться, или вот мне чаю не пить? Я скажу, что свету провалиться, а чтоб мне чай всегда пить.\n\nDünya mı batsın, yoksa ben mi çaysız kalayım? Dünya batsın derim, yeter ki ben çayımı hep içeyim.",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": ""
+    },
+    {
+      "id": "s42",
+      "metin": "Bunu seç.",
+      "soz_no": 42,
+      "yazar": "Fyodor Dostoyevski",
+      "eser": "Karamazov Kardeşler",
+      "soz": "Above all, don’t lie to yourself.\n\nHer şeyden önce kendinize yalan söylemeyin.",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": "İngilizce: Constance Garnett. Türkçe verilen cümle."
+    },
+    {
+      "id": "s43",
+      "metin": "Bunu seç.",
+      "soz_no": 43,
+      "yazar": "Fyodor Dostoyevski",
+      "eser": "Karamazov Kardeşler",
+      "soz": "Fathers and teachers, I ponder, “What is hell?” I maintain that it is the suffering of being unable to love.\n\nBabalar ve öğretmenler, düşünürüm: “Cehennem nedir?” Bence o, artık sevememenin acısıdır.",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": "İngilizce: Constance Garnett."
+    },
+    {
+      "id": "s44",
+      "metin": "Bunu seç.",
+      "soz_no": 44,
+      "yazar": "Fyodor Dostoyevski",
+      "eser": "Karamazov Kardeşler",
+      "soz": "The awful thing is that beauty is mysterious as well as terrible. God and the devil are fighting there and the battlefield is the heart of man.\n\nKorkunç olan şu: güzellik hem gizemli hem dehşet verici. Orada Tanrı ile şeytan savaşıyor ve savaş alanı insanın yüreği.",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": "İngilizce: Constance Garnett."
+    },
+    {
+      "id": "s45",
+      "metin": "Bunu seç.",
+      "soz_no": 45,
+      "yazar": "Fyodor Dostoyevski",
+      "eser": "Karamazov Kardeşler",
+      "soz": "Love in action is a harsh and dreadful thing compared with love in dreams.\n\nEylemdeki sevgi, düşlerdeki sevgiyle karşılaştırıldığında sert ve korkunç bir şeydir.",
+      "etki": "saat gider, iş o saat yapılamaz. akşam güçlü cevap YALNIZ bu sözle kurulursa tutar. başka bir güçlü cümle ters teper.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": "İngilizce: Constance Garnett."
+    },
+    {
+      "id": "s77",
+      "metin": "Bunu seç.",
+      "soz_no": 77,
+      "yazar": null,
+      "eser": null,
+      "soz": "A Russian wise man once said: “The church is near, but the road is icy. The bar is far, but we will walk carefully.”",
+      "etki": "alkol ya da bahis yolunda: bu cümleyi Ece söylerse barda kalmak istek +6, kalkmak istek -2 ve Ece bağ -1. madde başka ise raf kuralı, bar değil.",
+      "sonuc": "Metin aynen. İkinci söz aynı gün açılmaz.",
+      "not": "Bilinen sahibi yok. Kimseye mal etme. Aynen.",
+      "kosul": "madde alkol ya da bahis, ve Ece barda. Değilse bu kart rafta durur, seçilemez."
+    },
+    {
+      "id": "yok",
+      "metin": "Rafa dokunma.",
+      "etki": "Saat durur. Bu sözlerin hiçbiri akşamın doğru cevabı olmaz.",
+      "sonuc": "Güçlü cevap, söylenmediyse ters tepmeye devam eder."
+    }
+  ],
+  "baglandigi_sistem": "Akşam doğru-cevap kuralı, saat, iş.",
+  "neden_faydali": "On sekiz cümle bir süs duvarı değil. Biri seçilir, akşamın tek doğru cümlesi o olur, iş saati gider."
+}
