@@ -2036,7 +2036,8 @@ const theCreator = (): ReturnType<typeof mountCreator> => (creator ??= mountCrea
     $("menu").hidden = false;
   },
   start: (b) => {
-    const w = createWorld((Date.now() % 2147483000) + 1, b.name, b.look, true, { sex: b.sex, origin: b.origin, faith: b.faith, age: b.age, traits: b.traits, spend: b.spend, ev: b.ev, town: b.town });
+    // every life is another one; the automatic player may ask for one it has lived before
+    const w = createWorld((qa && Number(new URLSearchParams(location.search).get("seed"))) || (Date.now() % 2147483000) + 1, b.name, b.look, true, { sex: b.sex, origin: b.origin, faith: b.faith, age: b.age, traits: b.traits, spend: b.spend, ev: b.ev, town: b.town });
     openingStart(w);
     const moved = setAside(store);
     begin(w);

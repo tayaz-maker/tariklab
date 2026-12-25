@@ -910,6 +910,8 @@ try {
 } catch (err) {
   report.ok = false;
   report.failure = String(err.stack || err).slice(0, 1500);
+  // whose lives were open when it happened: SE_SEED=<one of them> lives it again
+  report.seeds = (await Promise.all(browser.contexts().flatMap((c) => c.pages()).map((q) => q.evaluate(() => window.__se?.world?.()?.seed ?? null).catch(() => null)))).filter(Boolean);
 } finally {
   await browser.close();
   writeFileSync(join(out, "results.json"), JSON.stringify(report, null, 2));
