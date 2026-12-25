@@ -13,6 +13,7 @@ import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
 
 const SMALL = [[320, 568], [667, 375]],
+  REST = 320, // a stop takes no answer before this (ui/time.ts)
   DAY = 1440;
 
 export async function fateChecks(browser, base, out) {
@@ -202,8 +203,13 @@ export async function fateChecks(browser, base, out) {
   for (let i = 0; i < 12; i++) {
     await page.waitForFunction(() => document.querySelector("#panel > .gecis.dur"), null, { timeout: 60000 });
     if (await se(() => window.__se.world().player.career.at?.k === "can")) break;
-    await page.locator('#panel [data-t="surdur"]').first().tap();
-    await page.waitForTimeout(250);
+    // a finger that was already on its way is not an answer (ui/time.ts), so each of them is read first; and it counts once, however slowly it goes
+    const at = await se(() => window.__se.minute());
+    for (let k = 0; k < 20 && (await se((at) => window.__se.minute() === at && window.__se.world().player.career.at?.k !== "can" && !!document.querySelector("#panel > .gecis.dur"), at)); k++) {
+      await page.waitForTimeout(REST);
+      await page.locator('#panel [data-t="surdur"]').first().tap({ timeout: 2000 }).catch(() => {});
+      await page.waitForTimeout(100);
+    }
   }
   assert.equal(await se(() => window.__se.world().player.career.at?.k), "can");
   await page.waitForTimeout(500);
