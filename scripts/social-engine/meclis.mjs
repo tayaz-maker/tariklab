@@ -48,10 +48,8 @@ export async function meclisChecks(browser, base, out) {
         w.weather = { kind: "clear", from: 0, to: 0 };
         for (const n of w.npcs) Object.assign(n, { hidden: n.home, path: [], pi: 0, goal: null, tram: null, act: { type: "rest", until: m + 200, data: undefined, spot: undefined } });
         Object.assign(p, { held: null, sleepUntil: 0, seat: null, on: null, hunger: 10, energy: 90, money: 400, x: at[0], y: at[1] });
-        p.rent.due = p.phone.plan = p.career.next = 1e12;
-        if (p.family) p.family.next = 1e12;
-        if (p.nizam) p.nizam.adam.next = p.nizam.rica.next = 1e12;
-        if (p.un) p.un.next = 1e12;
+        window.__sus();
+        p.rent.due = 1e12;
         p.service.st = "yapti";
         p.done.adim = 1;
         if (yapi) w.yapi = yapi;

@@ -48,10 +48,8 @@ export async function binaChecks(browser, base, out) {
         w.toast = w.convo = w.fight = w.chase = w.over = null;
         w.weather = { kind: "clear", from: 0, to: 0 };
         Object.assign(p, { held: null, sleepUntil: 0, seat: null, on: null, hunger: 10, energy: 90, money: 400, x: 10.5, y: 5.5 });
-        p.rent.due = p.phone.plan = p.career.next = 1e12;
-        if (p.family) p.family.next = 1e12;
-        if (p.nizam) p.nizam.adam.next = p.nizam.rica.next = 1e12;
-        if (p.un) p.un.next = 1e12;
+        window.__sus();
+        p.rent.due = 1e12;
         p.service.st = "yapti";
         p.done.adim = 1;
         Object.assign(p, more);

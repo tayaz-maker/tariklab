@@ -115,19 +115,21 @@ export function withdrawal(p: Player, key: string, m: number): number {
   // whoever is looked after by a doctor has about a third of it to bear
   return d < 25 ? 0 : d * without(key, m, p.body.last[key] ?? -1e9) * (p.huy?.tedavi && p.huy.tedavi.k !== "randevu" ? 0.35 : 1);
 }
-/** One line for the HUD about the state the player is in. */
-export function bodyLine(p: Player, m: number): string {
+/** One line for the HUD about the state the player is in: what cannot wait first. A small screen takes only the first
+ * `most` of it; the whole of it stands in the notebook, one touch away. */
+export function bodyLine(p: Player, m: number, most = 99): string {
   const parts: string[] = [];
+  const gone = ["eroin", "sakin", "alkol", "buz", "kokain", "bonzai", "amfetamin", "ketamin", "kapsul", "ekstazi", "esrar", "sigara", "kumar"].filter((k) => withdrawal(p, k, m) >= 12).map((k) => CALL[k]);
+  if (gone.length) parts.push(`${gone.length > 3 ? `${gone.slice(0, 2).join(", ")} ve ${gone.length - 2} şeyin daha` : gone.join(", ").replace(/, ([^,]*)$/, " ve $1")} krizi`);
+  if (p.body.ill) parts.push("ateşin var");
+  if ((p.body.flu ?? 0) > m) parts.push(p.body.fluMed ? "gripsin, ilaç alıyorsun" : "gripsin");
+  const istek = p.huy?.istek ?? 0;
+  if (istek >= 50) parts.push(istek >= 75 ? "içinden biri hiç susmuyor" : "içinden biri konuşuyor");
   const dw = drunkWord(p.body.alkol);
   if (dw) parts.push(dw);
   for (const k of DRUGS) if (isHigh(p, k)) parts.push(FEEL[k]);
-  for (const k of ["eroin", "sakin", "alkol", "buz", "kokain", "bonzai", "amfetamin", "ketamin", "kapsul", "ekstazi", "esrar", "sigara", "kumar"]) if (withdrawal(p, k, m) >= 12) parts.push(`${CALL[k]} krizi`);
-  const istek = p.huy?.istek ?? 0;
-  if (istek >= 50) parts.push(istek >= 75 ? "içinden biri hiç susmuyor" : "içinden biri konuşuyor");
-  if (p.body.ill) parts.push("ateşin var");
-  if ((p.body.flu ?? 0) > m) parts.push(p.body.fluMed ? "gripsin, ilaç alıyorsun" : "gripsin");
   if (p.done.restDay !== undefined && Math.floor(m / DAY) - p.done.restDay >= WEARY_DAYS) parts.push("bezgin; soluklanmaya ihtiyacın var");
-  return parts.join(" · ");
+  return parts.slice(0, most).join(" · ");
 }
 
 export function buyStuff(w: World, id: string, shop: string): string {

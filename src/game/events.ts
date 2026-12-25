@@ -1,5 +1,5 @@
 import { clamp, pick, randInt } from "@/lib/utils";
-import { EVENT_CHANCE, ESTATE_MAP, HEALTH_MAX } from "./data";
+import { CREW_MAP, EVENT_CHANCE, ESTATE_MAP, HEALTH_MAX } from "./data";
 import { energyMax, staminaMax } from "./formulas";
 import type { LogEntry, Player, Rival } from "./types";
 
@@ -124,6 +124,30 @@ const TABLE: Ev[] = [
         { cash: s.player.cash + m },
         `Gece yarısı lounge çıkışı: masadan unutulan kart ve nakit. +${m.toLocaleString("tr-TR")} ₺`,
         m,
+      );
+    },
+  },
+  {
+    weight: 1,
+    ok: (s) => isNight(s.player) && s.player.cash >= 3500,
+    build: (s) =>
+      p(
+        s,
+        { cash: s.player.cash - 3500, itibar: s.player.itibar + 5 },
+        "Amhane basıldı. Kadınlara avukatı sen yolladın; mahalle bunu bir yere yazdı. −3.500 ₺ · +5 itibar",
+        -3500,
+      ),
+  },
+  {
+    weight: 1,
+    ok: (s) => s.player.crew.length > 0 && s.player.cash >= 1200,
+    build: (s) => {
+      const kim = CREW_MAP[pick(s.player.crew)]?.name ?? "Tayfadan biri";
+      return p(
+        s,
+        { cash: s.player.cash - 1200, itibar: s.player.itibar + 1 },
+        `${kim} Amhane dönüşü yürüyemez oldu. İlacını aldın, tayfaya ağzınızı kapalı tutun dedin. −1.200 ₺ · +1 itibar`,
+        -1200,
       );
     },
   },

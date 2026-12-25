@@ -1,16 +1,34 @@
 // The telephone and the road, used the way a hand uses them: run by bot.mjs. Every page of the telephone is measured at
 // every size of phone; a message is answered from the banner it arrives in; a job is taken and shows up as the next
-// thing to do; a scooter is hired, mounted, driven by a tap and by the keys, sounded and left at the kerb.
+// thing to do; a scooter is hired, mounted, a helmet is asked after, it is driven by a tap and by the keys, sounded and left at the kerb.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { SIZES, audit } from "./phone.mjs";
 
 const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "ajanda", "okul", "dukkan"];
 
+/** Given to every page as `__sus()`: nobody and nothing in this life asks anything of its own accord any more, so that a scene stays the
+ *  scene that was set, however slow the machine and however long the street is left to walk. Whatever can ask has its line here; a check
+ *  that is about one of them sets that one again afterwards. */
+const hush = () => {
+  window.__sus = () => {
+    const p = window.__se.world().player;
+    p.phone.plan = p.career.next = p.family.next = 1e12;
+    if (p.care) p.care.next = 1e12; // at seven in the evening a body may have something of its own to say
+    if (p.nizam) p.nizam.adam.next = p.nizam.rica.next = 1e12;
+    if (p.un) p.un.next = 1e12;
+    if (p.mah) p.mah.next = 1e12;
+    // the first offer of all: a life that has none of these habits is given the empty page it would get, with the offers far away
+    p.huy ??= { k: {}, istek: 0, kim: "", next: 0, son: -1, had: {}, cevap: [], gece: 0, en: 0, rozet: [], iz: {}, suphe: {}, bilen: {}, yalan: {}, bu: { gun: -1, is: 0, adim: 0, yer: {} }, komsu: {}, f: {} };
+    p.huy.f.ilk = 1e9;
+  };
+};
+
 /** A life past its first morning, in a page of its own. */
 export async function life(ctx, base, touch) {
   const page = await ctx.newPage(),
     errs = [];
+  await page.addInitScript(hush);
   page.on("pageerror", (e) => errs.push(String(e.message)));
   page.on("console", (m) => m.type() === "error" && !/favicon|404/.test(m.text()) && errs.push(m.text()));
   await page.goto(`${base}?qa=1`);
@@ -42,6 +60,20 @@ export async function life(ctx, base, touch) {
   });
   await page.waitForTimeout(400);
   return { page, errs, hit, se: (fn, arg) => page.evaluate(fn, arg) };
+}
+/** The first time on two wheels somebody asks after a helmet (sim/fate.ts); it is gone back for, with a finger or with a key, and never asked again. */
+async function helmet(page, touch) {
+  await page.waitForFunction(() => window.__se.world().player.career.at?.id === "kask" && !document.querySelector("#panel").hidden, null, { timeout: 9000 });
+  assert.match(await page.textContent("#panel"), /Kask evde/);
+  await page.waitForTimeout(200);
+  if (touch) await page.locator("#panel .an-yol [data-w='yol:0']").tap();
+  else await page.keyboard.press("Digit1");
+  await page.waitForSelector("#panel [data-w='kapat']", { timeout: 5000 });
+  assert.match(await page.textContent("#panel"), /Döndün, aldın/);
+  if (touch) await page.locator("#panel [data-w='kapat']").tap();
+  else await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector("#panel").hidden, null, { timeout: 5000 });
+  assert.equal(await page.evaluate(() => window.__se.world().player.omur.f.kask), 1, "and it is on now");
 }
 const message = (from, text, more = {}) => {
   const w = window.__se.world(),
@@ -171,6 +203,7 @@ export async function roadChecks(browser, base, out) {
     await page.waitForTimeout(200);
     await page.tap("#prompt");
     await page.waitForFunction(() => window.__se.world().player.on !== null);
+    await helmet(page, true);
     await look("in the saddle");
     assert.deepEqual(problems, [], "the dash, the horn and the stick keep out of each other's way");
     await page.waitForTimeout(600); // the window has just been six sizes: let the camera come to rest before aiming at the ground
@@ -222,6 +255,7 @@ export async function roadChecks(browser, base, out) {
     await page.waitForFunction(() => window.__se.target()?.kind === "wheels");
     await page.keyboard.press("KeyE");
     await page.waitForFunction(() => window.__se.world().player.on === 9);
+    await helmet(page, false);
     await page.keyboard.down("KeyD");
     await page.waitForFunction(() => window.__se.world().player.x > 32, null, { timeout: 8000 });
     const far = await se(() => window.__se.world().player.x);

@@ -57,6 +57,7 @@ export async function habitChecks(browser, base, out) {
         Object.assign(p, { held: null, sleepUntil: 0, seat: null, on: null, hunger: 10, energy: 90, money: 4000, x: at[0], y: at[1] });
         Object.assign(p.rent, { owed: 0, due: m + 90000 });
         p.phone.plan = p.career.next = p.family.next = 1e12;
+        if (p.care) p.care.next = 1e12; // at seven in the evening a body may have something of its own to say
         p.service.st = "yapti";
         if (p.nizam) p.nizam.adam.next = p.nizam.rica.next = 1e12;
         Object.assign(p, more);
@@ -149,16 +150,21 @@ export async function habitChecks(browser, base, out) {
   await look("the pavement, before it begins", "yuz");
   await page.locator("#panel [data-y='basla']").tap();
   await page.waitForTimeout(400);
-  assert.equal(await se(() => window.__se.yuz().hedef), 2);
+  // a step is taken with the next picture that is drawn, however long a busy machine takes over it
+  const stands = async (n, why) => {
+    await page.waitForFunction((k) => window.__se.yuz()?.hedef === k, n, { timeout: 2500 }).catch(() => undefined);
+    assert.equal(await se(() => window.__se.yuz()?.hedef), n, why);
+  };
+  await stands(2, "one begins in the middle");
   await page.locator("#panel [data-y='1']").tap();
-  assert.equal(await se(() => window.__se.yuz().hedef), 3, "a step down");
+  await stands(3, "a step down");
   await page.waitForTimeout(260);
   const street = await page.locator("#panel .yuz canvas").boundingBox();
   await page.touchscreen.tap(street.x + street.width / 2, street.y + 8);
-  assert.equal(await se(() => window.__se.yuz().hedef), 2, "a finger above oneself is a step up");
+  await stands(2, "a finger above oneself is a step up");
   await page.waitForTimeout(260);
   await page.locator("#panel [data-y='-1']").tap();
-  assert.equal(await se(() => window.__se.yuz().hedef), 1);
+  await stands(1, "and the button takes one as well");
   await look("in the middle of it", "yuz-ortasi", SMALL);
   await page.waitForFunction(() => !document.querySelector("#panel .yuz"), null, { timeout: 30000 });
   await page.waitForTimeout(200);

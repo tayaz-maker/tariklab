@@ -19,6 +19,7 @@ import {
   canAct,
   pushLog,
 } from "./clock";
+import { AMHANE_UCRET, geceGecir, KORUNMA_MAX, KORUNMA_UCRET, sikayet, tahlil } from "./amhane";
 import {
   ALL_MISSIONS,
   CLINIC_TICKS,
@@ -1216,6 +1217,36 @@ export const useGame = create<GameState>()(
               text += ` ${nm} haber aldı, bitti.`;
             } else text += ` ${nm} duydu.`;
           }
+        } else if (id === "amhane") {
+          if (next.cash < AMHANE_UCRET) return;
+          if (sikayet(next)) {
+            text = "Amhane'nin kapısındaki kadın yürüyüşüne baktı: \"Önce doktor, sonra biz.\" Paranı almadı.";
+          } else {
+            const gece = geceGecir({ ...next, cash: next.cash - AMHANE_UCRET }, Math.random);
+            next = gece.player;
+            next.stamina = clamp(next.stamina + 4, 0, sMax);
+            next.health = clamp(next.health + 5, 1, HEALTH_MAX);
+            next.isi = clamp(next.isi + 2, 0, HEAT_MAX);
+            money = -AMHANE_UCRET;
+            text = `Amhane. Kapı sessiz açıldı, sessiz kapandı.${gece.korundu ? "" : " Korunmadın."}`;
+            if (next.girlfriend) {
+              const gid = next.girlfriend;
+              next = bumpRel(next, gid, -8);
+              text += ` ${PARTNER_MAP[gid]?.name ?? "o"} kokudan anladı, bir şey demedi.`;
+            }
+          }
+        } else if (id === "korunma") {
+          if (next.cash < KORUNMA_UCRET || next.kondom >= KORUNMA_MAX) return;
+          next.cash -= KORUNMA_UCRET;
+          next.kondom = Math.min(KORUNMA_MAX, next.kondom + 3);
+          money = -KORUNMA_UCRET;
+          text = "Eczaneden bir kutu. Kasiyer bakmadı, sen baktın.";
+        } else if (id === "tahlil") {
+          const sonuc = tahlil(next);
+          if (!sonuc) return;
+          next = sonuc.player;
+          money = sonuc.para;
+          text = sonuc.text;
         } else if (id === "okey") {
           const stake = Math.min(next.cash, 800 + next.level * 400);
           if (stake < 400) return;

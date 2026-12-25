@@ -34,8 +34,8 @@ export async function damaChecks(browser, base, out) {
       w.toast = w.convo = null;
       w.weather = { kind: "clear", from: 0, to: 0 };
       Object.assign(p, { x, y, money: 400, hunger: 10, energy: 90, held: null, sleepUntil: 0, seat: null });
-      p.rent.due = p.phone.plan = p.career.next = 1e12;
-      if (p.family) p.family.next = 1e12;
+      window.__sus();
+      p.rent.due = 1e12;
       p.career.at = null;
       p.done.adim = 1;
       Object.assign(p, more);
