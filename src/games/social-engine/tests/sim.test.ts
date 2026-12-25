@@ -772,6 +772,26 @@ test("drink and drugs give what they give and take what they take", () => {
   }
 });
 
+test("the line about the body says what cannot wait first, and a small screen is given the first of it only", () => {
+  const w = createWorld(7, "Deniz"),
+    p = w.player,
+    m = minuteOf(w);
+  assert.equal(bodyLine(p, m), "", "sober and well: nothing to say");
+  Object.assign(p.body, { alkol: 90, ill: 1, flu: m + DAY });
+  p.body.high.kokain = 60;
+  const want = (k: string): void => void Object.assign(p.body, { dep: { ...p.body.dep, [k]: 90 }, last: { ...p.body.last, [k]: m - 30 * DAY } });
+  want("sigara");
+  assert.match(bodyLine(p, m), /^sigara krizi · ateşin var · gripsin · zil zurna · kendini dev gibi hissediyorsun$/);
+  want("eroin");
+  assert.match(bodyLine(p, m), /^eroin ve sigara krizi · /);
+  want("alkol");
+  assert.match(bodyLine(p, m), /^eroin, içki ve sigara krizi · /);
+  for (const k of ["kokain", "amfetamin", "esrar"]) want(k);
+  assert.match(bodyLine(p, m), /^eroin, kokain ve 4 şeyin daha krizi · /, "counted, not told one by one");
+  assert.equal(bodyLine(p, m, 2), "eroin, kokain ve 4 şeyin daha krizi · ateşin var");
+  assert.equal(bodyLine(p, m, 3), "eroin, kokain ve 4 şeyin daha krizi · ateşin var · gripsin");
+});
+
 test("the law takes what it finds, and a night patrol finds it", () => {
   const w = createWorld(41);
   const p = w.player;

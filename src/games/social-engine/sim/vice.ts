@@ -74,17 +74,20 @@ export function withdrawal(p: Player, key: string, m: number): number {
     onset = key === "alkol" ? 2 * DAY : (STUFF[key]?.onset ?? DAY);
   return d >= 25 && m - (p.body.last[key] ?? -1e9) > onset ? d : 0;
 }
-/** One line for the HUD about the state the player is in. */
-export function bodyLine(p: Player, m: number): string {
+/** One line for the HUD about the state the player is in: what cannot wait first. A small screen takes only the first
+ * `most` of it; the whole of it stands in the notebook, one touch away. */
+export function bodyLine(p: Player, m: number, most = 99): string {
   const parts: string[] = [];
+  const CALL: Record<string, string> = { eroin: "eroin", kokain: "kokain", amfetamin: "hap", alkol: "içki", sigara: "sigara", esrar: "esrar" };
+  const gone = Object.keys(CALL).filter((k) => withdrawal(p, k, m)).map((k) => CALL[k]);
+  if (gone.length) parts.push(`${gone.length > 3 ? `${gone.slice(0, 2).join(", ")} ve ${gone.length - 2} şeyin daha` : gone.join(", ").replace(/, ([^,]*)$/, " ve $1")} krizi`);
+  if (p.body.ill) parts.push("ateşin var");
+  if ((p.body.flu ?? 0) > m) parts.push(p.body.fluMed ? "gripsin, ilaç alıyorsun" : "gripsin");
   const dw = drunkWord(p.body.alkol);
   if (dw) parts.push(dw);
   for (const k of ["esrar", "amfetamin", "kokain", "eroin"]) if (isHigh(p, k)) parts.push({ esrar: "kafan dumanlı", amfetamin: "gözün açık, çenen düşük", kokain: "kendini dev gibi hissediyorsun", eroin: "her şey pamuk gibi" }[k]!);
-  for (const k of ["eroin", "kokain", "amfetamin", "alkol", "sigara", "esrar"]) if (withdrawal(p, k, m)) parts.push(`${{ eroin: "eroin", kokain: "kokain", amfetamin: "hap", alkol: "içki", sigara: "sigara", esrar: "esrar" }[k]} krizi`);
-  if (p.body.ill) parts.push("ateşin var");
-  if ((p.body.flu ?? 0) > m) parts.push(p.body.fluMed ? "gripsin, ilaç alıyorsun" : "gripsin");
   if (p.done.restDay !== undefined && Math.floor(m / DAY) - p.done.restDay >= WEARY_DAYS) parts.push("bezgin; soluklanmaya ihtiyacın var");
-  return parts.join(" · ");
+  return parts.slice(0, most).join(" · ");
 }
 
 export function buyStuff(w: World, id: string, shop: string): string {
