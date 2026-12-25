@@ -99,15 +99,17 @@ function gelenler(w: World, e: Edeb, m: number): void {
 const ISLAK = new Set(["kihano", "rasit", "sahin"]);
 /** Places nobody goes to any more once it is over. */
 const BITINCE: Record<string, number> = { rasit: 1, celil: 0, pertan: 1 };
+/** A table whose keys are two of them ("a|b"), taken apart once: this is looked through every minute. The number is what a shared place is kept under. */
+type Ikili = [key: string, a: string, b: string, i: number];
+const ikiser = (t: Record<string, unknown>): Ikili[] => Object.keys(t).map((k, i) => [k, ...(k.split("|") as [string, string]), 101 + i]);
+let bulusur: Ikili[] | undefined, konusur: Ikili[] | undefined;
 /** Where somebody of the twelve is to be at a minute of the day, if anywhere: which place it is (their own first, then those shared with somebody), until when. */
 export function yeri(w: World, id: string, dow: number, tod: number): { i: number; x: number; y: number; from: number; to: number; ne: string } | null {
-  let i = 100;
-  for (const key in BULUS) {
-    i++;
-    const [a, b] = key.split("|"),
-      q = BULUS[key];
-    if ((a !== id && b !== id) || !(q[0] & (1 << dow)) || tod >= q[1] + q[2] || tod < q[1] - 50) continue;
-    if (!who(w, a) || !who(w, b)) continue;
+  bulusur ??= ikiser(BULUS);
+  for (const [key, a, b, i] of bulusur) {
+    if (a !== id && b !== id) continue;
+    const q = BULUS[key];
+    if (!(q[0] & (1 << dow)) || tod >= q[1] + q[2] || tod < q[1] - 50 || !who(w, a) || !who(w, b)) continue;
     return { i, x: q[3] + (b === id ? 0.95 : 0), y: q[4], from: q[1], to: q[1] + q[2], ne: "biriyle konuşuyor" };
   }
   const l = KARTLAR[id].yer;
@@ -121,11 +123,12 @@ export function yeri(w: World, id: string, dow: number, tod: number): { i: numbe
   return null;
 }
 function program(w: World, e: Edeb, n: Npc, m: number, tod: number): void {
+  if (n.hidden === "away" || moving(n)) return;
   const q = yeri(w, n.id, dowOf(m), tod);
   if (!q) return;
   const k = kOf(e, n.id),
     key = (dayOf(m) - (q.from >= DAY && tod < 400 ? 1 : 0)) * 200 + q.i;
-  if (k.yer === key || n.hidden === "away" || moving(n)) return;
+  if (k.yer === key) return;
   const t = q.from >= DAY && tod < 400 ? tod + DAY : tod,
     yol = Math.min(48, (Math.abs(n.x - q.x) + Math.abs(n.y - q.y)) / 1.6 + 2);
   if (t < q.from - yol || t > q.to - 8 || (isRaining(w, m) && !isSheltered(q.x, q.y) && !ISLAK.has(n.id))) return;
@@ -144,10 +147,12 @@ export const SATIR = 3.4;
 export const ikiliLines = (ch: Chat): string[] => IKILI[`${ch.a}|${ch.b}`]?.[ch.iki ?? 0] ?? [];
 function ikililer(w: World, e: Edeb, m: number): void {
   const d = dayOf(m);
-  for (const key in IKILI) {
-    if (e.f[`iki:${key}`] === d) continue;
-    const [a, b] = key.split("|").map((id) => who(w, id));
-    if (!kart(a) || !kart(b) || !visible(a!) || !visible(b!) || moving(a!) || moving(b!)) continue;
+  konusur ??= ikiser(IKILI);
+  for (const [key, x, y] of konusur) {
+    const a = who(w, x);
+    if (!kart(a) || !visible(a!) || moving(a!)) continue;
+    const b = who(w, y);
+    if (!kart(b) || !visible(b!) || moving(b!) || e.f[`iki:${key}`] === d) continue;
     if ((a!.x - b!.x) ** 2 + (a!.y - b!.y) ** 2 > 4.4 || roomAt(Math.floor(a!.x), Math.floor(a!.y)) !== roomAt(Math.floor(b!.x), Math.floor(b!.y))) continue;
     if (w.chats.some((c) => [a!.id, b!.id].includes(c.a) || [a!.id, b!.id].includes(c.b)) || w.convo?.npc === a!.id || w.convo?.npc === b!.id) continue;
     const l = IKILI[key],
