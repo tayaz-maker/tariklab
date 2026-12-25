@@ -10,8 +10,7 @@ import { resolve } from "node:path";
 const root = resolve(new URL("..", import.meta.url).pathname);
 /** Differences that are known and wanted for now: what SOCIAL ENGINE has and the pack cannot do yet. */
 export const KNOWN = {
-  DRUGS: "SOCIAL ENGINE has six more substances (bonzai, buz, ekstazi, ketamin, sakin, kapsul); the pack has no rules for them yet",
-  STUFF: "the same six substances, a vest and a first-aid bag; everything both have is the same",
+  STUFF: "a vest and a first-aid bag belong to SOCIAL ENGINE's fights; everything both have is the same",
   NIGHTS: "the pack calls the house `amhane`, SOCIAL ENGINE keeps it under `daire`; the numbers and the words are the same",
 };
 const load = async (file) => {

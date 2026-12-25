@@ -243,3 +243,55 @@ test("whoever is turned away at the door loses no time; whoever goes in does", a
   assert.match(out.reason, /Amhane .*cebinde/);
   assert.deepEqual([t.weekly.used, t.weekly.selectedIds, t.flags.daramcik.done.wkMin], [used, picked, 0]);
 });
+
+test("ten substances as in SOCIAL ENGINE: the same names, prices and risks, plain words, and all of it in three languages", () => {
+  assert.deepEqual(P.DRUGS, ["esrar", "bonzai", "amfetamin", "buz", "kokain", "ekstazi", "ketamin", "eroin", "sakin", "kapsul"]);
+  // sim/vice.ts of SOCIAL ENGINE: label, price, uses, minutes, what it leaves behind, how soon it is missed, how often it kills
+  const engine = { esrar: ["Esrar", 60, 3, 180, 1.5, 3 * DAY, undefined], bonzai: ["Bonzai", 20, 2, 90, 6, 360, 0.022], amfetamin: ["Amfetamin", 35, 1, 360, 5, DAY, 0.008], buz: ["Metamfetamin", 110, 2, 720, 9, 720, 0.014], kokain: ["Kokain", 350, 4, 45, 6, DAY, 0.012],
+    ekstazi: ["Ekstazi", 40, 1, 240, 3, 1800, 0.01], ketamin: ["Ketamin", 90, 2, 60, 4.5, DAY, 0.01], eroin: ["Eroin", 80, 2, 240, 14, 600, 0.03], sakin: ["Yeşil reçeteli sakinleştirici", 45, 3, 360, 5, DAY, 0.006], kapsul: ["Ağrı kapsülü", 30, 3, 300, 4, DAY, 0.004] };
+  for (const [id, row] of Object.entries(engine)) {
+    const s = P.STUFF[id];
+    assert.deepEqual([s.label, s.price, s.uses, s.mins, s.dep, s.onset, s.od], row, id);
+    assert.equal(s.verb, "Kullan", `${id}: no way of taking it is named`);
+    assert.ok(s.illegal && s.shop === "torbaci", id);
+    assert.ok(!/\d|gram|çizgi|sarım|hap\b/i.test(s.label), `${id}: no quantity in the name`);
+  }
+  const tr = createLocalizer([...DARAMCIK_LOCALE, ...DARAMCIK_MESSAGES]);
+  const said = new Set();
+  for (const id of ["bonzai", "buz", "ekstazi", "ketamin", "sakin", "kapsul"]) {
+    let wrong = 0, dead = 0;
+    for (let i = 0; i < 1500; i++) {
+      const pk = P.createPack(), w = host({ seed: i * 104729 + 7 });
+      pk.inv[id] = 1;
+      const before = w.st.cash;
+      const out = P.consume(pk, w.h, id);
+      if (/Göğsün sıkıştı/.test(out)) { dead++; continue; }
+      said.add(out);
+      assert.equal(pk.inv[id], undefined);
+      assert.ok(pk.body.dep[id] > 0 && pk.body.high[id] === P.STUFF[id].mins, id);
+      if (w.st.cash < before) { assert.equal(id, "ketamin"); wrong++; } else if (!/^(Dünya|Üç saat|Evi|Yüz plan|Herkesi|Müzik|Elin|Tavan|Kaygı|Yumuşak|Ayakların|Hafifledin)/.test(out)) wrong++;
+      assert.match(P.bodyLine(pk, w.h), /emin değilsin|kapanmıyor|seviyorsun|elin uzakta|sisin içindesin|yere basmıyor/);
+    }
+    const share = wrong / 1500, want = { bonzai: 0.3, buz: 0.16, ekstazi: 0.12, ketamin: 0.18 }[id] ?? 0;
+    assert.ok(Math.abs(share - want) < 0.05, `${id}: goes wrong ${share}, SOCIAL ENGINE says ${want}`);
+    assert.ok(dead / 1500 < P.STUFF[id].od * 2 + 0.01, `${id}: ${dead} overdoses`);
+    // it wears off and takes something with it; going without is felt and named
+    const pk = P.createPack(), w = host();
+    pk.inv[id] = 2;
+    w.h.rand = () => 0.99;
+    const first = P.consume(pk, w.h, id), second = P.consume(pk, w.h, id);
+    assert.notEqual(first, second, `${id}: never the same twice running`);
+    said.add(first).add(second);
+    const stress = w.st.stress;
+    days(pk, w, 1);
+    assert.equal(pk.body.high[id], undefined);
+    assert.ok(w.st.stress > stress, `${id}: the day after is worse`);
+    pk.body.dep[id] = 40;
+    w.st.now += 3 * DAY;
+    assert.match(P.bodyLine(pk, w.h), /krizi/);
+    assert.ok(P.validatePack(JSON.parse(JSON.stringify(pk))), id);
+  }
+  assert.ok(said.size >= 14, `${said.size} different sentences`);
+  for (const text of [...said, ...P.DRUGS.map((k) => P.STUFF[k].label), ...P.DRUGS.map((k) => `${P.STUFF[k].label}: kullan`), "amfetamin krizi", "sakinleştirici krizi", "ağrı kapsülü krizi", "metamfetamin krizi", "Düşerken kaybolan para"])
+    for (const lang of ["en", "pl"]) { const out = tr(text, lang); assert.ok(out && out !== text || /^(Bonzai|Ecstasy)/.test(out), `${lang}: ${text}`); assert.ok(!/[ğışİ]/.test(out), `${lang}: ${out}`); }
+});

@@ -3341,8 +3341,9 @@ and saves are untouched. What was found and repaired:
 
 - **Why:** the owner's rule: TC SIM, Boardworld and SOCIAL ENGINE are one life in three forms, so their content has to agree. The form of each game stays as it is.
 - **What:** five tables of the shared Daramcık pack had fallen behind SOCIAL ENGINE and now carry its values. Amhane stands in the place of the appointment flat, costs 400 lira and lets nobody in without a condom (the door sells one); the hotel's risk is 0.02; four jobs a day instead of five; the sentences for burglary, extortion, robbery and dealing are SOCIAL ENGINE's; the nine further offences of SOCIAL ENGINE are in the list of sentences; the four substances are named and used in SOCIAL ENGINE's plain words, without a quantity or a way of taking them.
-- **Still different, and listed as known:** six further substances, a vest and a first-aid bag that SOCIAL ENGINE has and the pack has no rules for.
-- **Tool:** `node scripts/daramcik-pack-audit.mjs` compares every table of the pack with SOCIAL ENGINE (26 the same, 3 known).
+- **Six further substances** (bonzai, methamphetamine, ecstasy, ketamine, a sedative, a pain capsule) came over with SOCIAL ENGINE's prices, risks, after-effects and sentences, in three languages; the owner asked for them the same day. Ten in all, as there.
+- **Still different, and listed as known:** a vest and a first-aid bag that belong to SOCIAL ENGINE's fights.
+- **Tool:** `node scripts/daramcik-pack-audit.mjs` compares every table of the pack with SOCIAL ENGINE (27 the same, 2 known).
 - **Unchanged:** the 43 neighbours and their lines (generated from SOCIAL ENGINE as before), the screens, the saves.
 - **Proof:** `scripts/amhane-pack.test.mjs` (rewritten for three doors and the rule at the door), `scripts/daramcik-pack.test.mjs`, the Boardworld and TC SIM tests of the pack, English and Polish complete (`scripts/daramcik-locale-apply.mjs --check`).
 - Native follow-up: no.
