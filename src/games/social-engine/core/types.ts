@@ -409,7 +409,7 @@ export type Career = {
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
    *  (sim/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "can"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "can" | "nizam"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -514,6 +514,8 @@ export type Player = {
   stats: Stats;
   fin: Fin;
   /** Things carried, by item id. */
+  /** What is not on one: behind the cupboard at home, and under the carpet of a boot, by the car (sim/ad.ts). */
+  zula?: { ev?: Record<string, number>; car?: Record<string, Record<string, number>> };
   inv: Record<string, number>;
   body: Body;
   law: Law;
@@ -580,6 +582,8 @@ export type Player = {
   kogus?: Ward | null;
   /** Jobs thought over, going on and done (sim/caper.ts). */
   isler?: Capers;
+  /** What a name brings with it (sim/nizam.ts). */
+  nizam?: Nizam;
   /** A door on the hill to put vehicles behind, paid until this minute (sim/garage.ts). */
   garaj?: { until: number } | null;
   yil?: YearBook;
@@ -909,6 +913,9 @@ export type Law = {
   }[];
   /** A scarf up to the eyes. */
   maske?: 1;
+  /** How they go about it, as far as anybody can tell: quietly, by hand, so that it has to be washed off; each of them fades (sim/ad.ts). And what it
+   *  came to when the station last thought about it. */
+  tarz?: [number, number, number]; tarzNe?: string;
   /** What the lawyer has asked to be taken out of the file: which charge, which line of it, and when there is an answer. */
   dilek?: { m: number; k: string; tur: string; at: number };
   /** What nobody could prove, in a drawer; and when it is opened (sim/witness.ts). */
@@ -964,7 +971,7 @@ export type Hand = {
   usta: number;
   /** Out of it until this minute: laid up or in a cell. */
   out: number;
-  why: "" | "yara" | "icerde";
+  why: "" | "yara" | "icerde" | "izin";
   /** Weeks of pay owed. */
   borc: number;
   /** How far the other side has got with them, 0–100; and whether somebody has told the player. */
@@ -974,6 +981,29 @@ export type Hand = {
    *  week something was seen to, when they were visited, the day tea was had with news of them; what was said behind the glass, whether the street has
    *  counted, and whether they have talked. */
   aile?: { yaz?: number; soz?: 1; son?: number; iht?: number; gor?: number; cay?: number; bil?: 1; sus?: 1; say?: 1; dedi?: 1 };
+};
+/** What a name brings with it (sim/nizam.ts): how far it has grown and since when; who sits on which of the four chairs, and who is called what;
+ *  who knocks next and what has been brought already; what is said in the street in a few days; whom there is a quarrel with, from which side;
+ *  a table promised, the words given and how many of them were broken; beside whose stove one sits, or the road away from it; and who comes
+ *  along just now, over which cells. */
+export type Nizam = {
+  unvan: number; since: number;
+  rol: Record<string, string>; lakap: Record<string, string>;
+  rica: { next: number; had: string[] };
+  adam: { next: number; had: Record<string, number> };
+  son: { m: number; text: string }[];
+  husum: { who: string; yon: "sen" | "aile"; next: number; n: number; hot?: boolean }[];
+  masa?: { by: string; m: number } | null;
+  soz: Record<string, { k: "baris" | "ittifak" | "sinir"; until: number; cagri?: number; yok?: number; cuma?: 1 }>;
+  kirik: Record<string, number>;
+  orgut?: { by: string; rung: number; m: number; guven: number; n: number; next: number; had: string[] } | null;
+  temiz?: { m0: number; n: number; next: number; by: string; ch: number } | null;
+  yan?: { id: string; until: number; m0: number; said: number; iz: number[]; ch: number; gig: number } | null;
+  /** What the street calls them, and what for; or that they have said they have a name (sim/ad.ts). */
+  ad?: { s: string; k: string; m: number };
+  /** A Friday on which an old man stands between them and somebody else. */
+  cuma?: { by: string; k: "husum" | "rakip"; id: string; m: number } | null;
+  f: Record<string, number>;
 };
 /** What lies in the biscuit tin; how much of a week goes through the shop's till that nobody has bought, what has gone through it by day, and when
  *  somebody comes to ask; what has been taken out of the tin and changed this week; what stands with Emanetçi Münir; what is owed to Sabri; and
@@ -1043,7 +1073,7 @@ export type Fight = {
   armed: number;
   round: number;
   log: string[];
-  why: "darp" | "cemo" | "soygun" | "hirsiz" | "kose" | "baskin" | "hesap";
+  why: "darp" | "cemo" | "soygun" | "hirsiz" | "kose" | "baskin" | "hesap" | "husumet";
   /** Which quarter it is over, and who stands with the player. */
   turf?: string;
   with?: string[];

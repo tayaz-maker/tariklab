@@ -26,6 +26,7 @@ import { topHealth, topStrength } from "./age.ts";
 import { visible } from "./npc.ts";
 import { swim } from "./sea.ts";
 import { arar, kayitBakildi, kayitVar } from "./saat.ts";
+import { sansEk } from "./ad.ts";
 import { clinicOpen } from "./clinic.ts";
 import { dismount } from "./wheels.ts";
 
@@ -347,6 +348,7 @@ export function sansOf(w: World, k: Cause, v: number, left = 1): number {
   if (road) s += two ? (o.f.kask ? 0.08 : -0.12) : o.f.kemer === 0 ? -0.1 : 0.05;
   // a wrist that rings by itself: the more for whoever is alone with it
   if (arar(w, k)) s += yakin(w) ? 0.06 : 0.14;
+  s += sansEk(w, k); // what is under the coat, and in the bag with a cross on it
   return clamp(s, 0.05, 0.96);
 }
 

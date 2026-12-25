@@ -8,6 +8,7 @@ import { crave, hook, payRate, room } from "./rpg.ts";
 import { drugPrice } from "./winter.ts";
 import { an, omurOf } from "./fate.ts";
 import { allHere } from "../core/late.ts";
+import { fazla } from "./ad.ts";
 
 // Drink, smoke and the harder things, with what they give and what they take. Nothing here is
 // a manual: amounts are "a glass", "a line", "a packet", and effects are the game's own
@@ -21,7 +22,7 @@ export type Stuff = {
   /** What one purchase costs and how many uses it holds. */
   price: number;
   uses: number;
-  shop: "tekel" | "torbaci" | "silah" | "av";
+  shop: "tekel" | "torbaci" | "silah" | "av" | "eczane";
   illegal?: boolean;
   /** Use: what one use is called and what it does. */
   verb?: string;
@@ -50,6 +51,9 @@ export const STUFF: Record<string, Stuff> = {
   levye: { label: "Levye", price: 60, uses: 1, shop: "silah" },
   tabanca: { label: "Kaçak tabanca", price: 1900, uses: 1, shop: "silah", illegal: true, weapon: 3 },
   ruhsatli: { label: "Ruhsatlı tabanca", price: 3400, uses: 1, shop: "av", weapon: 3 },
+  // under a coat, and in a bag with a cross on it (sim/ad.ts)
+  celik: { label: "Çelik yelek", price: 1150, uses: 1, shop: "silah" },
+  yardim: { label: "İlk yardım çantası (3 kullanım)", price: 48, uses: 3, shop: "eczane" },
 };
 /** Substances that count as alcohol for dependence. */
 const drink = (id: string): string => (STUFF[id].alkol ? "alkol" : id);
@@ -70,17 +74,20 @@ export function withdrawal(p: Player, key: string, m: number): number {
     onset = key === "alkol" ? 2 * DAY : (STUFF[key]?.onset ?? DAY);
   return d >= 25 && m - (p.body.last[key] ?? -1e9) > onset ? d : 0;
 }
-/** One line for the HUD about the state the player is in. */
-export function bodyLine(p: Player, m: number): string {
+/** One line for the HUD about the state the player is in: what cannot wait first. A small screen takes only the first
+ * `most` of it; the whole of it stands in the notebook, one touch away. */
+export function bodyLine(p: Player, m: number, most = 99): string {
   const parts: string[] = [];
+  const CALL: Record<string, string> = { eroin: "eroin", kokain: "kokain", amfetamin: "hap", alkol: "içki", sigara: "sigara", esrar: "esrar" };
+  const gone = Object.keys(CALL).filter((k) => withdrawal(p, k, m)).map((k) => CALL[k]);
+  if (gone.length) parts.push(`${gone.length > 3 ? `${gone.slice(0, 2).join(", ")} ve ${gone.length - 2} şeyin daha` : gone.join(", ").replace(/, ([^,]*)$/, " ve $1")} krizi`);
+  if (p.body.ill) parts.push("ateşin var");
+  if ((p.body.flu ?? 0) > m) parts.push(p.body.fluMed ? "gripsin, ilaç alıyorsun" : "gripsin");
   const dw = drunkWord(p.body.alkol);
   if (dw) parts.push(dw);
   for (const k of ["esrar", "amfetamin", "kokain", "eroin"]) if (isHigh(p, k)) parts.push({ esrar: "kafan dumanlı", amfetamin: "gözün açık, çenen düşük", kokain: "kendini dev gibi hissediyorsun", eroin: "her şey pamuk gibi" }[k]!);
-  for (const k of ["eroin", "kokain", "amfetamin", "alkol", "sigara", "esrar"]) if (withdrawal(p, k, m)) parts.push(`${{ eroin: "eroin", kokain: "kokain", amfetamin: "hap", alkol: "içki", sigara: "sigara", esrar: "esrar" }[k]} krizi`);
-  if (p.body.ill) parts.push("ateşin var");
-  if ((p.body.flu ?? 0) > m) parts.push(p.body.fluMed ? "gripsin, ilaç alıyorsun" : "gripsin");
   if (p.done.restDay !== undefined && Math.floor(m / DAY) - p.done.restDay >= WEARY_DAYS) parts.push("bezgin; soluklanmaya ihtiyacın var");
-  return parts.join(" · ");
+  return parts.slice(0, most).join(" · ");
 }
 
 export function buyStuff(w: World, id: string, shop: string): string {
@@ -90,7 +97,10 @@ export function buyStuff(w: World, id: string, shop: string): string {
   if (id === "ruhsatli" && p.law.ruhsat !== 2) return "Ruhsatın olmadan tabanca satamam.";
   const price = r2(s.price * payRate(p));
   if (p.money < price) return `${tl(price)} tutuyor; cebinde ${tl(p.money)} var.`;
-  if (s.weapon && has(p, id)) return "Zaten bir tane taşıyorsun.";
+  if ((s.weapon || id === "celik") && has(p, id)) return "Zaten bir tane taşıyorsun.";
+  if (id === "yardim" && has(p, id) >= 3) return "Çantan dolu; içindekiler daha hiçbir şey görmemiş.";
+  const two = allHere() ? fazla(p, id) : "";
+  if (two) return two;
   const full = room(p, id, s.uses);
   if (full) return full;
   p.money = r2(p.money - price);

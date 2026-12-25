@@ -53,15 +53,14 @@ import { caperMinute } from "./caper.ts";
 import { witnessMinute } from "./witness.ts";
 import { jailMinute } from "./jail.ts";
 import { shadeMinute } from "./shade.ts";
+import { besideTick, nizamMinute } from "./nizam.ts";
+import { adMinute } from "./ad.ts";
 import { fateMinute } from "./fate.ts";
 import { saatMinute, saatPaper } from "./saat.ts";
 import { bulasMinute } from "./bulas.ts";
 import { taniMinute } from "./tani.ts";
 import { gorusMinute } from "./gorus.ts";
 import { semtMinute } from "./semt.ts";
-
-/** Yesterday's paper: what nobody will read again is not carried about for sixty years, nor written down with every save. */
-const oldNews = (w: World): void => void (w.feed.length > 80 && w.feed.splice(0, w.feed.length - 80));
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -86,6 +85,7 @@ export function step(w: World): void {
   const still = stillAt(minuteOf(w));
   if (!still) playerTick(w);
   if (w.chase && !still) chaseTick(w);
+  if (w.player.nizam?.yan && !still) besideTick(w);
   const afoot = still ? [] : walkers(w);
   if (afoot.length) {
     const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w)),
@@ -99,11 +99,13 @@ export function step(w: World): void {
 }
 /** What happens once a minute. It stands on its own because a tick is small and always the same, and this is neither: kept
  * together, the browser's compiler threw away its work on both every time something new happened in the street. */
+/** What the street has talked about, down to the last forty things: many write into it, and in a year that is told in a minute nobody forgets. */
+const forget = (w: World): void => void w.feed.splice(0, w.feed.length - 40);
 function minute(w: World): void {
   const m = minuteOf(w),
     tod = todOf(m);
   if (tod === 0) {
-    oldNews(w);
+    if (w.feed.length > 40) forget(w);
     rollWeather(w, m);
     for (const n of w.npcs) n.money = Math.min(2500, n.money + 45 + rint(w, 0, 30)); // a day's wage or pension in 2017 lira, abstracted for now
   }
@@ -151,6 +153,8 @@ function minute(w: World): void {
   caperMinute(w, m);
   jailMinute(w, m);
   shadeMinute(w, m);
+  nizamMinute(w, m);
+  adMinute(w, m);
   witnessMinute(w, m);
   taniMinute(w, m);
   gorusMinute(w, m);
@@ -177,7 +181,7 @@ export function paperMinute(w: World, m: number): void {
   const tod = todOf(m);
   pricesMinute(w, m);
   if (tod === 0) {
-    oldNews(w);
+    if (w.feed.length > 40) forget(w);
     rollWeather(w, m);
     w.player.law.heat = Math.max(0, w.player.law.heat - 1);
     w.player.body.alkol = 0;
@@ -202,6 +206,8 @@ export function paperMinute(w: World, m: number): void {
   caperMinute(w, m);
   jailMinute(w, m);
   shadeMinute(w, m);
+  nizamMinute(w, m);
+  adMinute(w, m);
   witnessMinute(w, m);
   taniMinute(w, m);
   gorusMinute(w, m);

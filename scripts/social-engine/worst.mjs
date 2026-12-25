@@ -11,7 +11,7 @@ import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
-export const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil".split(" ");
+export const COUNTERS = "canta hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil zula".split(" ");
 export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk"];
 export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
 
@@ -88,6 +88,12 @@ export const LIVES = {
       rehin: ["Beş gram altın", "Çeyrek altın", "Yeniköy Panelvan 1.9 Turbo Dizel", "Dört kapılı gardırop", "Beyaz yakalı akvaryum"].map((name, i) => ({ id: i + 1, k: `esya:${i}`, name, sum: 1234567.89, since: 0, until: m + 1440 * i, ...(i ? {} : { late: m }) })),
       sabri: { left: 9876543.21, miss: 2, asked: 0, gel: m + 90000 },
       depo: { until: m + 9000, mal: { cay: 10, ayakkabi: 10, parfum: 10, telefon: 10 }, yol: { cay: 16 }, yuk: { telefon: 20 }, kiyi: null, sat: true },
+    };
+    // a name as long as it gets, all four chairs, a word each way, everybody's cousins, and a Thursday
+    p.nizam = {
+      unvan: 4, since: 0, rol: { sag: "baris", katip: "mahmut", sofor: "ferhat", gozcu: "erkan" }, lakap: { baris: "Kargo", mahmut: "Temiz İş", ferhat: "Baş Masa", kamil: "Üç Aşağı", erkan: "Hakem" }, rica: { next: 1e12, had: [] }, adam: { next: 1e12, had: {} }, son: [],
+      husum: ["muzeyyen", "nurettin", "gulsum"].map((who, i) => ({ who, yon: i ? "aile" : "sen", next: 1e12, n: 1, hot: i === 2 })), masa: { by: "keten", m: m + 1200 }, soz: { keten: { k: "ittifak", until: m + 90000, yok: 1 }, bulut: { k: "sinir", until: m + 99000 } }, kirik: { keten: 1 },
+      orgut: { by: "bulut", rung: 2, m: 0, guven: 100, n: 40, next: 1e12, had: [] }, temiz: { m0: 0, n: 7, next: 1e12, by: "", ch: 0 }, yan: null, f: {},
     };
     p.licence = { st: 3, at: 0 };
     p.house.box = ["tv", "kanepe", "akvaryum", "hali", "pikap", "bitki", "lamba"];
@@ -181,6 +187,7 @@ export const LIVES = {
     delete p.garaj;
     delete p.isler;
     delete p.golge;
+    delete p.nizam;
     delete p.kogus;
     delete p.law.hat;
     p.inv = {};
@@ -323,6 +330,24 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
     await again();
     await page.waitForTimeout(500);
     await look("street");
+    if (name === "dolu") {
+      // the card under the money grows with what a body feels: on the worst day of all it still leaves a street to look at
+      await again();
+      const body = await se(() => {
+        const p = window.__se.world().player,
+          m = window.__se.minute(),
+          was = JSON.stringify(p.body);
+        Object.assign(p.body, { ill: 1, flu: m + 9000, alkol: 90 });
+        for (const k of ["eroin", "kokain", "amfetamin", "alkol", "sigara", "esrar"]) {
+          p.body.dep[k] = 90;
+          p.body.last[k] = m - 4000;
+        }
+        for (const k of ["esrar", "amfetamin", "kokain", "eroin"]) p.body.high[k] = 900;
+        return was;
+      });
+      await look("street, on the day a body feels everything at once", "street-beden");
+      await se((was) => (window.__se.world().player.body = JSON.parse(was)), body);
+    }
     for (const tab of TABS) {
       await again();
       await se((t) => window.__se.open("journal", t), tab);

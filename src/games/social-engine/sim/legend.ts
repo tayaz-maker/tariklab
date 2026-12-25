@@ -97,6 +97,7 @@ export function legendOf(w: World): Legend {
   call(!!trade, trade === "tezgah" ? 46 : (p.shop?.ad ?? 0) >= 70 ? 70 : 64, SHOP[trade]?.[0] ?? "Esnaf");
   call(n("gambleNet") <= -3000, 62, "Masaların sevgilisi");
   call(ends.length >= 5, 60, "Mahallenin dert ortağı");
+  call(!!p.nizam?.ad, 58, `“${p.nizam?.ad?.s}”`); // and sometimes a word it had for them already (sim/ad.ts)
   call(!!spouse, 55, p.home.kind === "kira" ? "Evli, mutlu, kirada" : "Evli, mutlu, ev sahibi");
   call(p.law.sabika > 0, 52, "Karakolun eski tanıdığı");
   call(p.elden.n >= 12, 50, "Eskici");

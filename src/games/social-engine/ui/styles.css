@@ -560,6 +560,10 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .ph-job li.done { text-decoration: line-through; opacity: 0.7; }
 .ph-job li.now { color: var(--gold); font-weight: 800; }
 .ph-job .car { float: right; image-rendering: pixelated; margin: -4px -4px 0 6px; }
+.ph-name { display: grid; gap: 3px; padding: 11px 10px; background: #1b1235; border-left: 4px solid var(--pink); }
+.ph-name small, .ph-name span, .ph-name em { color: var(--muted); font-size: 13px; font-style: normal; }
+.ph-name b { font-weight: 800; font-size: 19px; overflow-wrap: anywhere; }
+.ph-name em { color: var(--gold); }
 .ph-sum { padding: 12px 10px; background: #1b1235; border-left: 4px solid var(--cyan); }
 .ph-sum small, .ph-sum span { display: block; color: var(--muted); font-size: 13px; }
 .ph-sum b { display: block; font: 800 clamp(20px, 7.4vw, 30px)/1.2 var(--num); overflow-wrap: anywhere; }

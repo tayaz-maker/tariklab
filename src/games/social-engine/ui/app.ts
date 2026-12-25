@@ -832,7 +832,7 @@ function hud(w: World, now: number): void {
     job.innerHTML = `<small>İş · ${Math.max(0, e.due - m)} dk kaldı · ${tl(e.pay)}</small>${esc(`${cap(e.what)} ${dative(to.title)} götür`)}<span>${esc(where)}</span>`;
   }
   const bag: string[] = [];
-  const state = bodyLine(p, m);
+  const state = bodyLine(p, m, innerHeight < 480 ? 2 : touching() ? 3 : 99); // the card grows with it, and a phone has a street to show
   if (state) bag.push(`<span class="warn">${esc(state.charAt(0).toLocaleUpperCase("tr") + state.slice(1))}</span>`);
   if (p.fish) bag.push(`Kovada <b>${p.fish} balık</b>`);
   if (p.fin.bank) bag.push(`Bankada <b>${tlShort(p.fin.bank)}</b>`);
@@ -1529,7 +1529,7 @@ function book(w: World, tab: string): string {
   } else if (tab === "bag" || tab === "life") {
     const id = tab === "bag" ? "canta" : "hayat";
     if (svc.id !== id) Object.assign(svc, { id, msg: "", amount: "" });
-    body = `<div class="svc">${counterPage(w)[0]}${tab === "bag" ? `<div class="menu foot"><button data-svc="go:suc">Karanlık işler</button></div>` : ""}</div>`;
+    body = `<div class="svc">${counterPage(w)[0]}${tab === "bag" ? `<div class="menu foot"><button data-svc="go:zula">Dolabın arkası, bagaj</button><button data-svc="go:suc">Karanlık işler</button></div>` : ""}</div>`;
   } else if (tab === "people") {
     const people = w.npcs
       .filter((n) => p.met[n.id])
@@ -1688,6 +1688,8 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Kutu, rehinci, tefeci, depo</h3><p>Büyük işin parası bankaya yatmaz; mutfaktaki <b>bisküvi kutusuna</b> girer. Haftada birazını cebine alırsın; tanığa, komisere, ekibe doğrudan oradan ödenir. Dükkânın varsa pazar gecesi kasasından geçirirsin, çok geçirirsen vergi dairesi gelir. Sahaf Pasajı'nda <b>Emanetçi Münir</b> eşyana, altınına, aracına bir ay para verir; süresi geçen onundur. Geceleri arka kapıda <b>Faizci Sabri</b> sorusuz verir, haftada yüzde on ister. Köprünün Rıhtım ayağındaki yeşil kapıyı kiralarsan vergisiz mal ısmarlarsın: perşembe gecesi rıhtımdan sen taşırsın.</p>
       <h3>İçerisi</h3><p>Ceza kesilince günler bir gecede geçmez. Sabahın neye ayrıldığını sorarlar: atölye, kütüphane, avlu, volta ya da marangoz Kerim Usta. Birkaç günde bir bir şey olur; hâlin iyi yazılırsa cezanın dörtte birine kadarı silinir. Kapıda kimin beklediği, dışarıda kime nasıl davrandığına bakar.</p>
       <h3>Adamın içerideyse</h3><p>Geride bekleyeni kalır. Kapısını çal: cuma zarfı, evde biten bir şey, bir bardak çay ve haber. Pazar sabahı İskele Meydanı'ndan <b>görüş minibüsü</b> kalkar. Bakılan adam ağzını açmaz, çıkınca kapına gelir; unutulan geceleri düşünür. Sen içerideyken de iyi baktığın tayfa senin evine bakar.</p>
+      <h3>Sokaktaki adın, üstündekiler</h3><p>Bir süre sonra sokak sana bir ad takar; neyle bilindiğine bakar: balık, koli, kepenk ya da kimsenin duymadığı bir ayak sesi. Karanlık işi sessiz, sert ya da kanlı yapan karakolda da çarşıda da başka karşılanır. Üstünde iki alet taşınır; kalanı evde dolabın arkasında ya da arabanın bagajında durur: Defter › Cep › <b>Dolabın arkası, bagaj</b>. Eczanede ilk yardım çantası, gece arka kapıda çelik yelek var. Aranın bozulduğu biriyle ya da rakibinle <b>Halil Amca</b> araya girer: cuma çıkışı, cami avlusunda, yüz kişinin önünde.</p>
+      <h3>Adın, masan, sözün</h3><p>Racon büyüdükçe mahalle sana başka bir şey der: selam verilen, delikanlı, ağabey ya da abla, reis, baba ya da ana. Her birinin bir getirisi, bir de isteği vardır; Telefon › <b>Tayfa</b>'nın tepesinde yazar. Derdi olan kapını çalar. İki kişin olunca dört sandalye verirsin: sağ kol, kâtip, şoför, gözcü. Akşam köşesinde rakibine <b>Masaya otur</b> dersen ertesi gün dokuzda Yıldız'ın arka kapısında barış, ittifak ya da sınır konuşulur; verilen söz tutulur, tutulmayan duyulur. İstersen onun yanına da girersin, istersen hepsinden kalkarsın: sekiz perşembe sürer. Sevdiğin birine <b>Gel, biraz dolaşalım</b> de; yanında yürür, arabana biner, kavgada durur, gördüğünü de anlatır.</p>
       <h3>Ev ve üst baş</h3><p>Eşyayı telefondan ya da Tepe Mobilya'dan alırsın; ertesi sabah kutuyla gelir, evdeyken <b>Evi düzenle</b> ile yerleştirirsin. Güzel ev iyi uyku, mutlu misafir ve bazen hırsız demektir. Kıyafet Değirmen Giyim'de, takım elbise Terzi Arif'te, saç Berber Cemil'de; dolabın başında <b>E</b> üstünü değiştirir. Şık giyinene kapılar açılır, sokağın adamına sokak; işlediğin suçtan sonra üstünü değiştirmek de bir fikir.</p>
       <h3>Harita</h3><p>Köşedeki küçük haritaya dokun ya da <b>M</b>'ye bas: bütün mahalle açılır. Bir yere dokununca oraya yürürsün.</p>
       <h3>Defter</h3><p><b>J</b> ile açılır; altı sayfası var: Bugün, Ben, Yetenek, Cep, Hayat, Mahalle. <b>C</b> doğrudan Cep'i, <b>H</b> Hayat'ı, <b>K</b> Yetenek'i açar.</p>
@@ -1898,7 +1900,7 @@ $("panel").addEventListener("click", (e) => {
       if (diff) floats.push({ text: `${diff > 0 ? "+" : "−"}${tl(Math.abs(diff))}`, x: world.player.x, y: world.player.y, born: now, col: diff > 0 ? "#9be7a8" : "#ffd27a" });
       // whatever takes the player away for a while (a tram ride, a match, the bath-house, a cell) happens out in the
       // world, not at a counter: close the panel and say what happened in a toast
-      if (world.fight || world.player.career.at?.k === "isbasi") closePanel(); // what comes next has a page of its own
+      if (world.fight || ["isbasi", "nizam"].includes(world.player.career.at?.k ?? "")) closePanel(); // what comes next has a page of its own
       else if (world.player.held && world.player.held !== away) {
         world.toast = { text: said, tick: world.tick };
         closePanel();

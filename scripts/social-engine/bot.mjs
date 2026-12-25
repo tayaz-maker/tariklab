@@ -20,6 +20,7 @@ import { dayChecks } from "./days.mjs";
 import { chaseChecks } from "./chase.mjs";
 import { caperChecks } from "./caper.mjs";
 import { wardChecks } from "./ward.mjs";
+import { nizamChecks } from "./nizam.mjs";
 import { fateChecks } from "./fate.mjs";
 import { taniChecks } from "./tani.mjs";
 import { heirChecks } from "./heir.mjs";
@@ -419,7 +420,7 @@ try {
   await page.waitForSelector('#panel [data-svc="yankesici"]');
   assert.equal(await page.textContent("#panel h2"), "Karanlık işler");
   assert.match(await page.textContent("#panel .rows"), /temiz/);
-  assert.equal(await page.locator("#panel [data-svc]").count(), 13, "thirteen things to do (a till by day and the table of a big job came with D7b, a mask and a bag over a camera with D7c), each enabled or saying why not");
+  assert.equal(await page.locator("#panel [data-svc]").count(), 14, "fourteen things to do (a till by day and the table of a big job came with D7b, a mask and a bag over a camera with D7c, what lies at home with D7d), each enabled or saying why not");
   await page.screenshot({ path: join(out, "dark.png") });
   await page.click('#panel [data-a="close"]');
   await page.waitForSelector("#panel", { state: "hidden" });
@@ -758,6 +759,8 @@ try {
   report.checks.fate = await fateChecks(browser, base, out);
   // a scarf, the boxes over the doors and the ways out of a file; a door behind which somebody waits (tani.mjs)
   report.checks.tani = await taniChecks(browser, base, out);
+  // a name and what comes with it: whoever knocks, four chairs, a table, and somebody who comes along (nizam.mjs)
+  report.checks.nizam = await nizamChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

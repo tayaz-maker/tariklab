@@ -50,6 +50,7 @@ export async function taniChecks(browser, base, out) {
         p.career.at = null;
         Object.assign(p.rent, { owed: 0, due: 1e12 });
         p.phone.plan = p.career.next = p.family.next = 1e12;
+        if (p.care) p.care.next = 1e12; // at seven in the evening a body may have something of its own to say
         if (p.omur) Object.assign(p.omur, { acik: [], f: { ...p.omur.f, koru: 1e9 } });
       }, [m, at]);
       const had = await se(() => window.__se.minute());
@@ -118,7 +119,11 @@ export async function taniChecks(browser, base, out) {
     n.act = { type: "idle", until: window.__se.minute() + 60 };
     p.met.hatice = { n: 1, day: 0, facts: 0, small: 0, news: 0 };
     w.npcs.find((q) => q.id === "nuri").hidden = "away";
+    // the day may have asked something, and somebody in uniform may have come running, while the corner was looked at eight times
+    p.career.at = w.chase = null;
+    p.law.heat = 6;
   });
+  await shut();
   await se(() => window.__se.talk("hatice"));
   await page.waitForSelector('#talk-opts [data-opt="tanik:kayit-para"]', { timeout: 15000 });
   await page.waitForTimeout(1500);

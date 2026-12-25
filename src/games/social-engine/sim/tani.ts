@@ -11,6 +11,7 @@ import { q25, tl } from "../core/money.ts";
 import { isWinter } from "../core/season.ts";
 import { GOZLER, venueAt, type Goz } from "../world/map.ts";
 import { ARANAN, AYIK, KAYIT, KOR, MASKE, SORU, TUR, type Tur } from "../world/tani.ts";
+import { adArama } from "./ad.ts";
 import { CRIMES, record } from "./crime.ts";
 import type { Group } from "./finance.ts";
 import { fromPurse } from "./estate.ts";
@@ -101,12 +102,12 @@ export function bilinen(w: World): { yuz: boolean; mont: boolean; arac: boolean 
 /** How much more or less likely it makes it that somebody in uniform looks twice. */
 export function taniRate(w: World): number {
   const b = bilinen(w);
-  return (b.yuz ? 1 : b.mont ? 0.7 : 0.25) * (b.arac ? 1.6 : 1);
+  return (b.yuz ? 1 : b.mont ? 0.7 : adArama(w.player) ? 0.4 : 0.25) * (b.arac ? 1.6 : 1);
 }
 /** In a word, for the corner of the screen. */
 export function aranan(w: World): string {
   const b = bilinen(w);
-  return !w.player.law.charges.length ? "" : b.yuz ? ARANAN.yuz : b.mont ? ARANAN.mont : b.arac ? ARANAN.arac : ARANAN.yok;
+  return !w.player.law.charges.length ? "" : b.yuz ? ARANAN.yuz : b.mont ? ARANAN.mont : b.arac ? ARANAN.arac : adArama(w.player) || ARANAN.yok;
 }
 const gunSoz = (w: World, at: number): string => {
   const d = dayOf(at) - dayOf(minuteOf(w));

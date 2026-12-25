@@ -303,7 +303,7 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
   if (crew !== null) {
     tel.said = crew;
     if (verb === "yolla") tel.app = "tayfa";
-    return null;
+    return w.player.career.at?.k === "nizam" ? { close: true } : null; // a question of that weight is asked face to face
   }
   if (verb === "ajanda") {
     const ask = agendaPress(w, code.slice(7));
