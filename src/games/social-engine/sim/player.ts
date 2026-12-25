@@ -56,6 +56,9 @@ import { habitOption, habitTell } from "./habit.ts";
 import { adSelam, araOptions, araTalk, cumaDur, cumaNow, ilkBakis, yelekLaf } from "./ad.ts";
 import { gorusNow, haneNear } from "./gorus.ts";
 import { listen, overheard, secretOptions, secretSay } from "./secret.ts";
+import { duyguOptions, duyguSay } from "./duygu.ts";
+import { evOptions, evSay } from "./ev.ts";
+import { hobiOptions, hobiSay } from "./hobi.ts";
 import { binTaksi, kareliAl, kareliNear, taksiNear } from "./dama.ts";
 import { stroked } from "./pet.ts";
 import { MAMA_N, buyMama, dogKnown, dogLabel, dogTouch, mamaPrice } from "./kopek.ts";
@@ -306,7 +309,7 @@ export function playerMinute(w: World, m: number): void {
       delete p.house.laf;
       return;
     }
-    if (m >= p.sleepUntil && (p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif" || p.held === "deniz" || p.held === "semt" || p.held === "dans" || p.held === "gorus" || p.held === "kulak")) {
+    if (m >= p.sleepUntil && (p.held === "mutfak" || p.held === "ariza" || p.held === "hobi" || p.held === "bakim" || p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif" || p.held === "deniz" || p.held === "semt" || p.held === "dans" || p.held === "gorus" || p.held === "kulak")) {
       p.sleepUntil = 0;
       p.held = null;
       if (p.house.laf) w.toast = { text: p.house.laf, tick: w.tick };
@@ -572,7 +575,8 @@ export function findTarget(w: World): Target | null {
       // of an evening one's own bed comes before whoever is standing beside it
       if (id === homeSpots(homeId(w)).bed && d < 1.7) offer({ kind: "bed", id, label: bedLabel(todOf(minuteOf(w))), x: s.x, y: s.y }, d - (p.house.folk?.length && inWindow(todOf(minuteOf(w)), hm(21, 30), hm(6)) ? 1.1 : 0), 1.7);
     } else if (s.t === "cook") {
-      if (id === homeSpots(homeId(w)).cook && (p.inv.erzak ?? 0) > 0) offer({ kind: "cook", id, label: `Ocakta yemek pişir · ${p.inv.erzak} öğünlük erzak`, x: s.x, y: s.y }, d, 1.3);
+      if (id === homeSpots(homeId(w)).cook && !(p.inv.erzak ?? 0) && p.mutfak?.dolap.length) offer({ kind: "svc", id: "mutfak", label: "Dolaba bak", x: s.x, y: s.y }, d, 1.3);
+      else if (id === homeSpots(homeId(w)).cook && (p.inv.erzak ?? 0) > 0) offer({ kind: "cook", id, label: `Ocakta yemek pişir · ${p.inv.erzak} öğünlük erzak`, x: s.x, y: s.y }, d, 1.3);
     }
     else if (s.t === "dolap") {
       if (id === `${homeId(w)}.dolap`) offer({ kind: "dolap", id, label: "Dolabı aç · üstünü değiştir", x: s.x, y: s.y }, d + 0.1, 0.75);
@@ -796,7 +800,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
     ...gossipOptions(w, n),
     ...ask("about", "Biraz kendinden bahsetsene."),
     ...crewOptions(w, n),
-    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n), ...(tkmWhy(w, n) || atWork(n) ? [] : [{ id: "tkm", label: "Taş kâğıt makas? İki alan kazanır." }])] : []),
+    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n), ...duyguOptions(w, n), ...evOptions(w, n), ...hobiOptions(w, n), ...(tkmWhy(w, n) || atWork(n) ? [] : [{ id: "tkm", label: "Taş kâğıt makas? İki alan kazanır." }])] : []),
     ...numberOption(w, n),
   ];
   const p = w.player;
@@ -1087,6 +1091,13 @@ function choose(w: World, optId: string): boolean {
     c.text = secretSay(w, w.npcs.find((x) => x.id === c.npc)!, optId);
     c.turns++;
     c.opts = [{ id: "bye", label: optId.startsWith("sir:iz") ? "(Yürü)" : "Kalsın aramızda." }];
+    return true;
+  }
+  if (/^(?:duy|ev|hob):/.test(optId)) {
+    const o = w.npcs.find((x) => x.id === c.npc)!;
+    c.text = optId.startsWith("duy:") ? duyguSay(w, o, optId) : optId.startsWith("ev:") ? evSay(w, o, optId) : hobiSay(w, o, optId);
+    c.turns++;
+    c.opts = options(w, o, false);
     return true;
   }
   if (optId === "huy:soyle") {

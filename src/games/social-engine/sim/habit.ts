@@ -100,7 +100,7 @@ export function halt(w: World, m: number): Halt[] {
   const p = w.player,
     out: Halt[] = [];
   if (p.hunger >= 55) out.push("ac");
-  if (p.stats.moral < 32) out.push("kizgin");
+  if (p.stats.moral < 32 || p.duygu?.k === "ofke") out.push("kizgin");
   if (!talked(p, night(m)) && !(married(p) && p.love.huzur >= 45) && niyetOf(p.huy, m) !== "gunaydin" && !companion(w)) out.push("yalniz");
   if (p.energy < 28) out.push("yorgun");
   return out;
@@ -176,6 +176,8 @@ export function pull(w: World, h: Habit, m: number): number {
     if (n - q.slip <= 3) v += known(w, h) ? 5 : 15;
   }
   if (Object.keys(h.bilen).length) v -= 5;
+  // whoever is at peace, or thinks of somebody all evening, hears it less (sim/duygu.ts)
+  if (p.duygu?.k === "huzur" || p.duygu?.k === "ask") v -= 6;
   if (p.story.hasan?.f.sponsor) v -= 4;
   if (n - (p.story.hasan?.f.lastMeet ?? -99) < 5) v -= 9;
   if (h.tedavi && h.tedavi.k !== "randevu") v -= 12;

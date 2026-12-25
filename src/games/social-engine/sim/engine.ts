@@ -65,6 +65,7 @@ import { semtMinute } from "./semt.ts";
 import { fameMinute } from "./fame.ts";
 import { damaMinute, damaPaper, damaTick } from "./dama.ts";
 import { quarterMinute } from "./quarter.ts";
+import { halMinute } from "./hal.ts";
 import { dogMinute, dogTick } from "./kopek.ts";
 import { secretStep } from "./secret.ts";
 
@@ -168,6 +169,7 @@ function minute(w: World): void {
   fameMinute(w, m);
   damaMinute(w, m);
   quarterMinute(w, m);
+  halMinute(w, m);
   secretStep(w, m);
   witnessMinute(w, m);
   taniMinute(w, m);
@@ -226,6 +228,7 @@ export function paperMinute(w: World, m: number): void {
   fameMinute(w, m);
   damaPaper(w);
   quarterMinute(w, m);
+  halMinute(w, m);
   witnessMinute(w, m);
   taniMinute(w, m);
   gorusMinute(w, m);

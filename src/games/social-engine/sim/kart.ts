@@ -159,6 +159,7 @@ function paketMinute(w: World, q: Quarter, m: number): void {
       const k = PAKET.find(([id]) => id === x.g)!;
       if (x.g === "lokum") p.hunger = Math.max(0, p.hunger - 12);
       else if (x.g === "cicek") p.house.box.push("bitki");
+      p.done.hediyem = (p.done.hediyem ?? 0) + 1;
       bump(p, "moral", 4);
       n.rel.player = clamp((n.rel.player ?? 0) + 2, -100, 100);
       if (!w.paper) w.toast = { text: one(w, KARSILIK).replace("{n}", n.title).replace("{ne}", k[1].toLocaleLowerCase("tr")), tick: w.tick };

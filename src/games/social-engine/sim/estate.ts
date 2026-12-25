@@ -232,7 +232,7 @@ export const faultsAt = (w: World, id: string): NonNullable<Property["faults"]> 
 export const homeKey = (p: Player): string => p.home.prop ?? "ev";
 export const costNow = (m: number, x: { k: string; m: number }): number => Math.round((FAULTS[x.k].cost * Math.min(2.6, 1 + (0.12 * (m - x.m)) / (10 * DAY))) / 5) * 5;
 /** How well one would do it with one's own hands. */
-export const ownHands = (p: Player, k: string): number => Math.max(0.05, Math.min(0.95, 0.42 + (p.rpg.attr.zihin + p.rpg.attr.beden - 2 * FAULTS[k].hard + 1) * 0.07 + (p.school.docs.includes("usta") || p.school.docs.includes("teknik") ? 0.18 : 0) + Math.min(0.12, (p.career.exp.zanaat ?? 0) / 400)));
+export const ownHands = (p: Player, k: string): number => Math.max(0.05, Math.min(0.95, 0.42 + (p.rpg.attr.zihin + p.rpg.attr.beden - 2 * FAULTS[k].hard + 1) * 0.07 + (p.school.docs.includes("usta") || p.school.docs.includes("teknik") ? 0.18 : 0) + Math.min(0.12, (p.career.exp.zanaat ?? 0) / 400) + (p.hobi?.k.tamir?.lv ?? 0) * 0.04));
 export function mend(w: World, id: string, k: string, how: "usta" | "kendin"): string {
   const p = w.player,
     m = minuteOf(w),

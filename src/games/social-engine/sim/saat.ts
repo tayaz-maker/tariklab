@@ -73,7 +73,7 @@ export function sessiz(w: World): string {
 /** What each thing in the blood does to a pulse, for as long as it is there. */
 const KANDA: Record<string, number> = { sigara: 8, esrar: 18, amfetamin: 34, kokain: 42, eroin: -14, bonzai: 30, buz: 40, ekstazi: 34, ketamin: 16, sakin: -12, kapsul: -7 };
 /** Hours that ask something of a heart. */
-const EFOR: Record<string, number> = { dans: 72, idman: 78, halisaha: 82, deniz: 58, kurek: 62, gece: 56, dugun: 40, pazar: 34, vardiya: 32, mesai: 26, onarim: 28, boya: 30, temizlik: 30, kacis: 46, hamam: 22, ortu: 18 };
+const EFOR: Record<string, number> = { bakim: 1, mutfak: 20, ariza: 22, hobi: 11, dans: 72, idman: 78, halisaha: 82, deniz: 58, kurek: 62, gece: 56, dugun: 40, pazar: 34, vardiya: 32, mesai: 26, onarim: 28, boya: 30, temizlik: 30, kacis: 46, hamam: 22, ortu: 18 };
 const OPEN = new Set(["kalp", "felc", "tansiyon"]);
 /** Somebody in a uniform a few steps off, while one's name is being asked after. */
 const gorulmek = (w: World): boolean => {
@@ -87,6 +87,8 @@ export type Olcum = {
   /** What drives the pulse up or down just now, the strongest first, two at the most; nothing when it is nothing in particular. */
   neden: string[];
 };
+/** What is felt (sim/duygu.ts), as far as a heart takes part in it. */
+const DUYGU: Record<string, [string, number]> = { ofke: ["öfke", 8], korku: ["ürküntü", 9], gergin: ["gerginlik", 5], ask: ["aklındaki", 6], nese: ["neşe", 3], utanc: ["mahcubiyet", 5], huzur: ["huzur", -5] };
 /** Everything there is to be known about the body this minute, whether or not there is anything on the wrist to show it. */
 export function olc(w: World): Olcum {
   const p = w.player,
@@ -114,7 +116,7 @@ export function olc(w: World): Olcum {
     // each thing that has a hand in it, by its name
     pay: [string, number][] = [
       ["hareket", s.efor * 0.95 * (1.14 - 0.34 * a.h)], ["stres", stres * 0.13], ["korku", korku * 0.55], ["içki", b.alkol * 0.15], [(STUFF[icinde[0]]?.label ?? "").split(" (")[0].toLocaleLowerCase("tr"), kanda], ["yoksunluk", yok * 0.16],
-      ["ateş", Math.max(0, ates - 37) * 9], ["açlık", p.hunger > 75 ? 5 : 0], ["susuzluk", s.su < 30 ? 7 : 0], ["yorgunluk", p.energy < 20 ? 5 : 0], ["nefesin", nefes ? -9 : 0],
+      ["ateş", Math.max(0, ates - 37) * 9], ["açlık", p.hunger > 75 ? 5 : 0], ["susuzluk", s.su < 30 ? 7 : 0], ["yorgunluk", p.energy < 20 ? 5 : 0], DUYGU[p.duygu?.k ?? ""] ?? ["", 0], ["nefesin", nefes ? -9 : 0],
     ],
     ham = pay.reduce((v, [, q]) => v + q, dinlenik),
     // a heart beats a little differently from one moment to the next, and it can be seen that it does

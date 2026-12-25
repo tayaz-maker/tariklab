@@ -8,6 +8,8 @@ type Made = { g: Pix; ox: number; oy: number; sh?: [number, number, number, numb
 const stand = (g: Pix, lit?: Pix, ox = -1): Made => ({ g: g.line(OUT), ox, oy: 15 - g.h, ...(lit ? { lit: lit.line(OUT) } : {}) });
 const legs = (g: Pix, x: number, y: number, w: number, ink: Ink): void => void g.r(x, y, 2, 3, ink).r(x + w - 2, y, 2, 3, ink);
 
+/** What stands on the easel, and the colours it is painted with: told by the renderer before it is drawn. */
+export const TUVALDE: { d: string; renk: string[] } = { d: "", renk: [] };
 export const FURNITURE: Record<string, (a: number) => Made> = {
   tv: (a) => {
     const draw = (on: boolean): Pix => {
@@ -234,6 +236,46 @@ export const FURNITURE: Record<string, (a: number) => Made> = {
     if (a) g.r(7 + s, 24, 3, 2, c.red).r(11 + s, 26, 3, 2, c.gold).p(9 + s, 23, c.white).p(12 + s, 24, c.white);
     else g.p(8, 23, c.white).p(9, 22, c.white);
     g.r(4 + s, 5, 8, 5, hex("#7fc8ee")).r(4 + s, 5, 8, 1, c.white).r(6 + s, 7, 4, 1, c.white);
+    return stand(g);
+  },
+  // a saz leaning on its own stool; the strings are one lighter line
+  saz: () => {
+    const g = new Pix(20, 44);
+    block(g, 2, 27, 13, 5, 4, c.woodD);
+    legs(g, 3, 36, 11, dk(c.woodD));
+    g.r(3, 27, 11, 5, c.red).r(3, 27, 11, 1, lt(c.red, 1.8));
+    const w = hex("#c9743a"),
+      n = hex("#5a2f1c");
+    for (let y = 2; y < 19; y++) g.r(13 - Math.floor((y - 2) / 6), y, 2, 1, n);
+    g.r(12, 1, 4, 3, dk(n)).p(11, 2, c.cream).p(16, 2, c.cream).p(11, 4, c.cream).p(16, 4, c.cream);
+    g.e(9, 23, 5.4, 6.6, w).e(8, 22, 3.6, 4.6, lt(w, 1.5)).e(9, 22, 1.4, 1.4, dk(n)).r(7, 27, 4, 1, n);
+    for (let y = 5; y < 27; y++) g.p(13 - Math.floor((y - 2) / 6), y, hex("#fff2c0"));
+    return stand(g);
+  },
+  // an easel and a crate of tubes; what stands on it is the last thing one has painted (`TUVALDE`, and `a` tells one from another)
+  boya: (a) => {
+    const g = new Pix(24, 42);
+    g.l(5, 26, 2, 40, c.wood).l(18, 26, 21, 40, c.wood).l(17, 26, 20, 40, c.woodD).r(11, 1, 2, 38, c.woodD).r(3, 23, 18, 2, c.wood).r(3, 23, 18, 1, lt(c.wood, 1.4));
+    g.r(1, 8, 22, 15, c.cream).r(1, 8, 22, 1, c.white).r(22, 9, 1, 14, dk(c.cream));
+    if (a && TUVALDE.d) for (let y = 0; y < 13; y++) for (let x = 0; x < 20; x++) g.p(2 + x, 9 + y, hex(TUVALDE.renk[parseInt(TUVALDE.d[Math.floor((y * 16) / 13) * 24 + Math.floor((x * 24) / 20)], 36)] ?? "#f7f0dc"));
+    else g.l(5, 18, 9, 12, hex("#c8b8d8")).l(9, 12, 13, 17, hex("#c8b8d8")).l(13, 17, 19, 13, hex("#c8b8d8"));
+    g.r(5, 33, 14, 6, c.wood).r(5, 33, 14, 1, lt(c.wood, 1.6)).r(5, 38, 14, 1, dk(c.wood, 1.6));
+    for (const [x, k] of [[6, c.red], [9, c.gold], [12, hex("#4fae6a")], [15, c.blue]] as [number, Ink][]) g.r(x, 31, 2, 3, k).p(x, 30, c.white);
+    return stand(g, undefined, -2);
+  },
+  // four pots on a rack: `a` holds how high each of them stands, a digit a pot (0 bare earth … 3 in flower)
+  saksi: (a) => {
+    const g = new Pix(42, 36);
+    planks(g, 1, 24, 40, 5, c.wood, 4);
+    for (const x of [3, 37]) g.r(x, 29, 2, 6, c.woodD);
+    for (let i = 0; i < 4; i++) {
+      const x = 2 + i * 10,
+        k = Math.floor(a / 4 ** i) % 4;
+      g.r(x + 1, 17, 7, 7, c.clay).r(x, 16, 9, 2, lt(c.clay, 1)).r(x, 16, 9, 1, lt(c.clay, 2)).r(x + 6, 18, 2, 6, dk(c.clay)).r(x + 2, 15, 5, 1, hex("#4a2f24"));
+      if (k >= 1) g.r(x + 4, 12, 1, 3, hex("#3f9f5a")).p(x + 3, 12, hex("#8df0a0")).p(x + 5, 13, hex("#8df0a0"));
+      if (k >= 2) g.e(x + 4.5, 9, 3.6, 3.6, hex("#3f9f5a")).e(x + 3.8, 8, 2.2, 2.2, hex("#63c96a"));
+      if (k >= 3) for (const [dx, dy] of [[2, 7], [6, 8], [4, 5], [5, 11]]) g.r(x + dx, dy, 2, 2, [hex("#ff4d4d"), hex("#ffd23f"), hex("#ff8fc0"), hex("#ff4d6a")][i]);
+    }
     return stand(g);
   },
   kedi: (a) => {

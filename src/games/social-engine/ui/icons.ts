@@ -4,7 +4,31 @@ import { word } from "../render/font.ts";
 
 const C = { cream: hex("#fff2d0"), gold: hex("#ffc93f"), pink: hex("#ff4fa3"), red: hex("#f2445a"), cyan: hex("#4fe3e0"), blue: hex("#4a8dff"), green: hex("#5fd07a"), violet: hex("#8d63ea"), brown: hex("#a8693c"), grey: hex("#a79fc4"), skin: hex("#eeb48a"), ink: hex("#241640") };
 
+/** One face for whatever is felt: its colour, its two eyes, its mouth, and what else it cannot hide. */
+const face = (ink: string, eyes: (g: Pix, x: number) => void, mouth: (g: Pix) => void, more?: (g: Pix) => void) => (g: Pix): void => {
+  const k = hex(ink);
+  g.e(8, 8, 6.6, 6.6, k).e(7, 6.6, 4.6, 4, lt(k)).e(8, 8.4, 5.4, 5, k).r(4, 12, 8, 2, dk(k)).r(5, 12, 6, 1, k);
+  eyes(g, 5);
+  eyes(g, 10);
+  mouth(g);
+  more?.(g);
+};
+const dot = (g: Pix, x: number): void => void g.r(x, 6, 1, 3, C.ink),
+  shut = (g: Pix, x: number): void => void g.r(x - 1, 7, 3, 1, C.ink).p(x - 1, 6, C.ink).p(x + 1, 6, C.ink),
+  low = (g: Pix, x: number): void => void g.r(x - 1, 6, 3, 1, C.ink).r(x, 7, 1, 1, C.ink);
 const DRAW: Record<string, (g: Pix) => void> = {
+  // what is felt (sim/duygu.ts)
+  ynese: face("#ffd23f", dot, (g) => void g.r(5, 10, 6, 1, C.ink).r(6, 11, 4, 1, C.red).p(4, 9, C.ink).p(11, 9, C.ink)),
+  ygurur: face("#ff9f43", low, (g) => void g.r(6, 11, 4, 1, C.ink).p(10, 10, C.ink), (g) => void g.r(5, 0, 1, 2, C.gold).r(8, 0, 1, 2, C.gold).r(11, 0, 1, 2, C.gold).r(5, 1, 7, 1, C.gold)),
+  yask: face("#ff8fc0", (g, x) => void g.p(x - 1, 6, C.red).p(x + 1, 6, C.red).r(x - 1, 7, 3, 1, C.red).p(x, 8, C.red), (g) => void g.r(6, 11, 4, 1, C.ink).p(5, 10, C.ink).p(10, 10, C.ink)),
+  yilham: face("#4fe3e0", (g, x) => void g.r(x, 5, 1, 2, C.ink), (g) => void g.r(7, 11, 2, 1, C.ink), (g) => void g.r(12, 0, 3, 3, C.gold).p(13, 3, C.cream).p(11, 1, C.gold).p(15, 1, C.gold)),
+  yhuzur: face("#7dffb0", shut, (g) => void g.r(6, 11, 4, 1, C.ink).p(5, 10, C.ink).p(10, 10, C.ink)),
+  yofke: face("#ff4d4d", (g, x) => void g.r(x, 7, 1, 2, C.ink), (g) => void g.r(6, 11, 4, 1, C.ink).p(5, 12, C.ink).p(10, 12, C.ink), (g) => void g.l(3, 4, 6, 6, C.ink).l(12, 4, 9, 6, C.ink)),
+  ygergin: face("#c77dff", dot, (g) => void g.p(5, 11, C.ink).p(6, 10, C.ink).p(7, 11, C.ink).p(8, 10, C.ink).p(9, 11, C.ink).p(10, 10, C.ink), (g) => void g.r(13, 3, 2, 3, C.cyan).p(13, 2, C.cyan)),
+  ykeder: face("#7fa6ff", (g, x) => void g.r(x, 7, 1, 2, C.ink).p(x + (x < 8 ? -1 : 1), 6, C.ink), (g) => void g.r(6, 11, 4, 1, C.ink).p(5, 12, C.ink).p(10, 12, C.ink), (g) => void g.r(4, 9, 1, 3, C.cream)),
+  yutanc: face("#ffb0bc", (g, x) => void g.r(x + 1, 7, 1, 2, C.ink), (g) => void g.r(7, 11, 3, 1, C.ink), (g) => void g.r(3, 9, 2, 1, C.red).r(11, 9, 2, 1, C.red)),
+  ykorku: face("#b6bdff", (g, x) => void g.r(x - 1, 5, 3, 4, C.cream).r(x, 6, 1, 2, C.ink), (g) => void g.r(7, 10, 2, 3, C.ink)),
+  ybiktim: face("#b8b2a8", (g, x) => void g.r(x - 1, 6, 3, 1, C.ink).r(x - 1, 7, 3, 1, C.cream).p(x, 7, C.ink), (g) => void g.r(6, 11, 5, 1, C.ink)),
   // what is said without a word: a hand up, two hands, a foot off the ground, two of them holding on
   hsalla: (g) => {
     g.r(6, 7, 6, 5, C.skin).r(6, 2, 1, 5, C.skin).r(8, 1, 1, 6, C.skin).r(10, 2, 1, 5, C.skin).r(12, 5, 1, 4, C.skin).r(4, 7, 2, 2, C.skin).r(7, 12, 4, 3, C.blue).r(6, 11, 6, 1, dk(C.skin)).r(2, 3, 1, 3, C.cyan).r(1, 4, 1, 1, C.cyan).r(14, 2, 1, 3, C.cyan).r(15, 3, 1, 1, C.cyan);

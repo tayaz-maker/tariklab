@@ -213,6 +213,9 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
     } else if (p.career.at.k === "can") out.push({ k: "can", m, text: `${v.title}. ${v.text}`, ask: true }); // whatever has been left to the character, never this
     else if (p.career.at.k === "un" || p.career.at.k === "mah") {
       if (!quiet.includes("mesaj") || ownToAnswer(p.career.at)) out.push({ k: "davet", m, text: `${v.title}. ${v.text}`, ask: true });
+    } else if (p.career.at.k === "hal") {
+      // a pan on fire, what one wants of a life, an evening one has paid for: never passed over; whether the stove is off, only for whoever wants to hear it
+      if (!quiet.includes("saglik") || ownToAnswer(p.career.at)) out.push({ k: "hal", m, text: `${v.title}. ${v.text}`, ask: true });
     } else if (p.career.at.k === "huy") {
       // an evening somebody inside speaks up in: for whoever would rather not hear of the ordinary ones
       if (!quiet.includes("saglik") || ownToAnswer(p.career.at)) out.push({ k: "hal", m, text: `${v.title}. ${v.text}`, ask: true });

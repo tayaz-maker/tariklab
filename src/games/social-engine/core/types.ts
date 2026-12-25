@@ -374,7 +374,7 @@ export type Routine = {
   work: { k: "cikar" | "kapi" | "balik" | "yok" | "isim"; from: number; to: number; days: number };
   food: "ev" | "disari" | "ucuz";
   sport: { k: "idman" | "mac" | "kosu" | "halter" | "yok"; days: number };
-  free: "dost" | "kahve" | "sahil" | "ev" | "cocuk";
+  free: "dost" | "kahve" | "sahil" | "ev" | "cocuk" | "heves";
   /** What is said to an invitation: the player is asked, the character goes if they can, or says it will not do. */
   invite: "sor" | "git" | "yok";
   /** Rent, bills, medicine and groceries are seen to without asking, as long as there is money. */
@@ -420,7 +420,7 @@ export type Career = {
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
    *  (sim/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "can" | "nizam" | "huy" | "un" | "mah"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "can" | "nizam" | "huy" | "un" | "mah" | "hal"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -589,6 +589,13 @@ export type Player = {
   cal?: Cal;
   /** Whoever else is at home, on a chair of one's own, on the shelf (sim/quarter.ts). */
   mah?: Quarter;
+  /** What is felt, what is wanted, what is feared (sim/duygu.ts, sim/heves.ts). */
+  duygu?: Duygu;
+  heves?: Heves;
+  /** A kitchen, whatever has given up at home, and what one's own hands are for (sim/ev.ts, sim/hobi.ts). */
+  mutfak?: Mutfak;
+  ev?: Ev;
+  hobi?: Hobiler;
   /** Who looks, what is known, what comes back (sim/fame.ts). */
   un?: Fame;
   /** What the drivers think of one, how many rides there have been, what has come up in them and when (sim/dama.ts). */
@@ -772,6 +779,68 @@ export type Card = { limit: number; open: number; owed: number; min: number; by:
 export type Bes = { ay: number; mine: number; state: number; fund: number; since: number; /** Begun by the workplace: until then it can be given back. */ geri?: number };
 export type BillKind = "el" | "su" | "net";
 export type Bill = { k: BillKind; sum: number; m: number; by: number; late?: boolean; /** From a flat one has moved out of. */ old?: boolean };
+/** What one feels, and why (sim/duygu.ts): every one of them has a reason and an end. */
+export interface Duygu {
+  /** Felt now: which of the eleven, the reason, how strongly (0–100), until when, and whom or what it is about. */
+  l: [string, string, number, number, string?][];
+  /** What the last look at this life saw, to see what has changed since. */
+  s: Record<string, number>;
+  /** Which has the upper hand ("" none), since when, and how strongly. */
+  k: string;
+  m: number;
+  g: number;
+  /** What it does to a throw of the dice, by attribute, and how quickly things are learnt: read where neither comes with the first screen. */
+  z: Partial<Record<Attr, number>>;
+  o: number;
+  f: Record<string, number>;
+}
+/** What one wants of a life and of a week, and what one would rather not meet (sim/heves.ts). */
+export interface Heves {
+  /** The large thing: which, since when, how many of its four steps lie behind one. */
+  amac: { id: string; m: number; st: number } | null;
+  bitti: string[];
+  /** The small ones: which, whom it is about, the last day it is waited for, where its counter stood, and how much more it takes. */
+  l: { id: string; ad?: string; son: number; b: number; n: number }[];
+  /** What is feared: how much (0–100), how often one has walked up to it, on which day last, and since when. */
+  kork: Record<string, { g: number; n: number; d: number; m: number }>;
+  /** How many small ones have come about; the small things one has for good, and how many of those are still to be chosen. */
+  n: number;
+  huy: string[];
+  hak: number;
+  next: number;
+  f: Record<string, number>;
+}
+/** A kitchen (sim/ev.ts): how good one is at it, what one can make and how often one has, what stands in the fridge, the plate in one's hand. */
+export interface Mutfak {
+  lv: number;
+  xp: number;
+  bil: string[];
+  n: Record<string, number>;
+  /** What is in the fridge: which dish, how it came out (0–1), how many plates of it, until when. */
+  dolap: { id: string; q: number; n: number; m: number }[];
+  /** A plate that is on its way to a neighbour, and those that are still at one. */
+  tabak: { id: string; q: number; m: number } | null;
+  geri: { who: string; m: number; q: number }[];
+  f: Record<string, number>;
+}
+/** What gives up at home, and what one has thought of since (sim/ev.ts). */
+export interface Ev {
+  /** Which piece of furniture, what one notices (by number), since when, and what it has turned out not to be. */
+  boz: { id: number; k: string; s: number; m: number; x: string[]; by?: number }[];
+  f: Record<string, number>;
+}
+/** What one's own hands are for (sim/hobi.ts). */
+export interface Hobiler {
+  k: Record<string, { lv: number; xp: number; m: number; n: number }>;
+  /** Four pots: what is in them, since when, when it was last watered, how dry it has been. */
+  saksi: ({ id: string; m: number; su: number; kuru: number } | null)[];
+  /** Pictures one has made: what is on it (one character a dot), what it is called, how good it is, where it hangs. */
+  resim: { d: string; ad: string; q: number; m: number; as?: boolean }[];
+  sarki: string[];
+  /** Six evenings with somebody who knows: which, how many have been, the next. */
+  kurs: { id: string; n: number; next: number; kac: number; /** Who sits in the same row, all six evenings. */ kim?: string } | null;
+  f: Record<string, number>;
+}
 /** Paid for month by month (sim/bills.ts): what the meters show since they were last read, what lies unpaid, what has been cut off and since
  *  when, whether the bank sees to it, the line into the house and the end of the promise given for it, and the memberships: since when, when
  *  they are paid next, how often each was used this month and for how many months it was not. */

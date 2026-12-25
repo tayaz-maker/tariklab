@@ -1,5 +1,7 @@
 import type { World } from "../core/types.ts";
 import { FLU_CURE, cureFlu, drugPrice, hasFlu } from "./winter.ts";
+import { mutfakOf } from "./ev.ts";
+import { TARIFLER } from "../world/mutfak.ts";
 import { BOX, boxWhy, margin, openBox } from "./shelf.ts";
 import { allHere } from "../core/late.ts";
 import { hash, rnd } from "../core/rng.ts";
@@ -189,6 +191,8 @@ function read(w: World): string {
   }
   return "Bir saat kadar okudun. Kafan dinlendi.";
 }
+/** A cookery book somebody else has written in the margins of (world/mutfak.ts). */
+const YEMEK = 18;
 function sahaf(w: World, id: string): string {
   const p = w.player;
   if (id === "kutu") return openBox(w);
@@ -200,6 +204,14 @@ function sahaf(w: World, id: string): string {
     p.money = r2(p.money - price);
     p.inv.kitap = has(p, "kitap") + 1;
     return `Nurettin Bey kitabı gazete kâğıdına sardı: "İyi okumalar." ${tl(price)} ödedin.`;
+  }
+  if (id === "yemek") {
+    if (p.mutfak?.bil.includes("manti")) return "O defter sende. Bir sayfasında başkasının parmak izi var, yağlı.";
+    if (p.money < YEMEK) return `${tl(YEMEK)} tutuyor.`;
+    p.money = r2(p.money - YEMEK);
+    const k = mutfakOf(w);
+    for (const t of TARIFLER) if (t.kim === "kitap" && !k.bil.includes(t.id)) k.bil.push(t.id);
+    return `Kalın, kapağı bantlı bir defter: "Yemek, 1974". Kenarında kurşun kalemle: "Az tuz. Hulki sevmez." ${tl(YEMEK)}. (Yeni tarifler: ${TARIFLER.filter((t) => t.kim === "kitap").map((t) => t.ad.toLocaleLowerCase("tr")).join(", ")})`;
   }
   if (id === "canta") {
     if (p.rpg.canta) return "Sırtında zaten bir çanta var.";
@@ -227,7 +239,7 @@ export function nightView(w: World, svc: string): View {
       title: "Sahaf Nurettin", sub: "Sahaf Pasajı, zemin kat. Pazartesiden cumartesiye 10:00–19:00. Rafta romanlar, şiir, eski ansiklopediler; köşede birkaç çanta.", lines: [...pocket(w), ["Yük", loadText(p)]],
       closed: shopOpen(m) ? undefined : "Kapalı",
       groups: shopOpen(m)
-        ? [{ title: "Raf", note: `Bir kitap ${BOOK.sittings} oturuşta biter. Günde bir kez, otururken ya da bir çatı altında okunur; Zihni ve İradeyi besler.`, actions: [{ id: "kitap", label: `Roman · ${tl(r2(BOOK.price * payRate(p)))}` }, { id: "canta", label: `Sırt çantası · ${tl(r2(RUCKSACK * payRate(p)))} · +8 kg`, off: p.rpg.canta ? "sırtında var" : undefined }] }, ...(allHere() ? [{ title: "Haftalık kutu", note: "Bir plak, bir kart, bir avuç eski para; bazen yalnız toz. Çıkan rafına konur (Defter › Raf).", actions: [{ id: "kutu", label: `Kutuyu karıştır · ${tl(BOX)}`, off: boxWhy(w) || undefined }] }] : [])]
+        ? [{ title: "Raf", note: `Bir kitap ${BOOK.sittings} oturuşta biter. Günde bir kez, otururken ya da bir çatı altında okunur; Zihni ve İradeyi besler.`, actions: [{ id: "kitap", label: `Roman · ${tl(r2(BOOK.price * payRate(p)))}` }, ...(allHere() && !p.mutfak?.bil.includes("manti") ? [{ id: "yemek", label: `El yazısı yemek defteri · ${tl(YEMEK)}`, not: "Üç tarif, bir sır, bir yağ lekesi." }] : []), { id: "canta", label: `Sırt çantası · ${tl(r2(RUCKSACK * payRate(p)))} · +8 kg`, off: p.rpg.canta ? "sırtında var" : undefined }] }, ...(allHere() ? [{ title: "Haftalık kutu", note: "Bir plak, bir kart, bir avuç eski para; bazen yalnız toz. Çıkan rafına konur (Defter › Raf).", actions: [{ id: "kutu", label: `Kutuyu karıştır · ${tl(BOX)}`, off: boxWhy(w) || undefined }] }] : [])]
         : [],
     };
   if (svc === "canta") {

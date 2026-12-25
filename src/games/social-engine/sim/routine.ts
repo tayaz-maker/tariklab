@@ -29,7 +29,10 @@ import { wired } from "./vice.ts";
 import { rideOf } from "./wheels.ts";
 import { clean, handWash } from "./wear.ts";
 import { isRaining, moving, visible } from "./npc.ts";
-import { isWinter } from "../core/season.ts";
+import { isWinter, sunset } from "../core/season.ts";
+import { calisWhy, resimWhy } from "./hobi.ts";
+import { istekYol } from "./heves.ts";
+import { hasTrait } from "./rpg.ts";
 import { doTonight, tonight } from "./child.ts";
 import { errandThere, overdue } from "./clinic.ts";
 import { fasting } from "./days.ts";
@@ -407,6 +410,18 @@ function train(w: World, r: Routine, m: number): Chore | null {
   if (k === "halter" && p.energy >= 25) return p.house.items.some((i) => i.k === "halter") ? chore("esya", m, 90, { n: p.house.items.find((i) => i.k === "halter")!.id }) : p.energy >= 30 && !isRaining(w, m) ? chore("kosu", m, 70) : null;
   return null;
 }
+/** What stands at home for one's own hands (sim/hobi.ts), and the press each of them is given. */
+const OWN: Record<string, string> = { saz: "elle:muzik", boya: "tuval", saksi: "sula", tezgahcik: "elle:tamir" };
+const own = (k: string): boolean => k in OWN;
+/** Why it is not for tonight: once a day is enough for whoever does it alone. */
+function elWhy(w: World, k: string): string {
+  const h = w.player.hobi,
+    day = dayOf(minuteOf(w)),
+    id = k === "saz" ? "muzik" : "tamir";
+  if (k === "saksi") return h?.saksi.some((s) => s && s.su < day) ? "" : "sulandı";
+  if (k === "boya") return h?.f["g:resim"] === day ? "bugünlük oldu" : resimWhy(w);
+  return h?.f[`g:${id}`] === day ? "bugünlük oldu" : calisWhy(w, id);
+}
 /** An hour to oneself. What it is spent on goes round, so that no two evenings are quite the same. */
 function leisure(w: World, r: Routine, m: number): Chore {
   const p = w.player,
@@ -424,7 +439,7 @@ function leisure(w: World, r: Routine, m: number): Chore {
     tea = (): Chore | null => (idle > 95 && tod >= KAHVE.open && tod < KAHVE.close - 60 && p.money >= 8 && !daily(r, "kahve", day) && again(r, "kahve", m) ? chore("kahve", m, 120) : null),
     shore = (): Chore | null => (!isRaining(w, m) && !isWinter(m) && !late && again(r, "bank", m) ? chore("bank", m, 60, { n: 25 + (turn % 25) }) : null),
     thing = (): Chore | null => {
-      const list = p.house.items.filter((i) => FURN[i.k].use && i.k !== "halter" && (i.k === "masa" || !(i.k in CRAFT_TOOLS)) && p.house.used[i.k] !== day && !(i.k === "camasir" && p.closet.kir < 35));
+      const list = p.house.items.filter((i) => FURN[i.k].use && i.k !== "halter" && (own(i.k) ? !elWhy(w, i.k) : FURN[i.k].use![1] > 0 && (i.k === "masa" || !(i.k in CRAFT_TOOLS)) && p.house.used[i.k] !== day && !(i.k === "camasir" && p.closet.kir < 35)));
       return list.length && again(r, "esya", m) ? chore("esya", m, 90, { n: list[turn % list.length].id }) : null;
     },
     walk = (): Chore | null => (!isRaining(w, m) && !isWinter(m) && !late && again(r, "gez", m) ? chore("gez", m, 50) : null),
@@ -434,7 +449,30 @@ function leisure(w: World, r: Routine, m: number): Chore {
     const i = tonight(w);
     return i < 0 ? null : chore("cocuk", m, 100, { n: i });
   };
-  const order: Record<Routine["free"], (() => Chore | null)[]> = { cocuk: [child, thing, talk, walk], dost: [talk, turn < 45 ? shore : tea, thing, walk], kahve: [tea, talk, thing, shore], sahil: [turn < 50 ? shore : walk, turn < 60 ? talk : tea, thing], ev: [thing, turn < 25 ? talk : home] };
+  // what this one happens to want this week (sim/heves.ts), as far as it can be walked to
+  const wish = (): Chore | null => {
+    for (const q of p.heves?.l ?? []) {
+      if (istekYol(w, q) >= 1) continue;
+      const n = q.ad ? npc(w, q.ad) : undefined;
+      let c: Chore | null = null;
+      if (q.id === "laf" || q.id === "bulus" || q.id === "ozur") c = n && !late && visible(n) && n.act.type !== "sleep" && !daily(r, `laf:${n.id}`, day) && dist(p, n.x, n.y) < 60 && again(r, "dost", m) ? chore("dost", m, 45, { who: n.id }) : null;
+      else if (q.id === "cay" || q.id === "derman" || q.id === "hediye") c = talk();
+      else if (q.id === "balik") c = !late && p.fish < BUCKET && idle > 40 && again(r, "olta", m) ? chore("olta", m, 100) : null;
+      else if (q.id === "bank") c = Math.abs(tod - sunset(day)) < 35 ? shore() : null;
+      else if (q.id === "yagmur") c = isRaining(w, m) && !isWinter(m) && !late && again(r, "gez", m) ? chore("gez", m, 50) : null;
+      else if (q.id === "tavla") c = tea();
+      else if (q.id === "saha") c = pitchOpen(w, m) && idle > 100 && p.energy >= PITCH.minEnergy && p.money >= PITCH.price + 10 ? chore("mac", m, 90) : null;
+      else if (q.id === "idman") c = tod >= DRILL.from && tod < DRILL.to - 40 && idle > 100 && p.energy >= DRILL.minEnergy && !(isWinter(m) && isRaining(w, m)) ? chore("idman", m, 90) : null;
+      else if (q.id === "sayfa" || q.id === "hobi" || q.id === "dans") c = thing();
+      if (c) return c;
+    }
+    return null;
+  };
+  // and what it feels like doing, by what it feels and what it is made of
+  const mood = p.duygu?.k ?? "",
+    feel: (() => Chore | null)[] = mood === "ilham" || mood === "utanc" || mood === "korku" ? [thing, home] : mood === "ofke" || mood === "gergin" ? [walk, shore, thing] : mood === "keder" || mood === "ask" || mood === "nese" ? [talk, tea] : mood === "huzur" ? [shore, thing]
+      : hasTrait(p, "okumus") || hasTrait(p, "tutumlu") ? [thing, shore] : hasTrait(p, "dilbaz") || hasTrait(p, "mahalleli") || hasTrait(p, "comert") ? [talk, tea] : [shore, walk];
+  const order: Record<Routine["free"], (() => Chore | null)[]> = { heves: [wish, ...feel, talk, thing, walk], cocuk: [child, thing, talk, walk], dost: [talk, turn < 45 ? shore : tea, thing, walk], kahve: [tea, talk, thing, shore], sahil: [turn < 50 ? shore : walk, turn < 60 ? talk : tea, thing], ev: [thing, turn < 25 ? talk : home] };
   // an examination ahead, and the evening before one
   const a = p.school.at;
   // what somebody is waiting for: finished and handed over, or an hour or two at the table of an evening
@@ -832,7 +870,10 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     const at = go(w, c, c.x, c.y!);
     if (at === 0) return false;
     const t = findTarget(w);
-    if (t?.kind === "use" && Number(t.id) === i.id) {
+    if (t?.kind === "use" && Number(t.id) === i.id && own(i.k)) {
+      const said = door(w, "", "serviceAct", "hobi", OWN[i.k], 0);
+      if (said && !p.held) giveUp(r, "esya", m + 90);
+    } else if (t?.kind === "use" && Number(t.id) === i.id) {
       door(w, "", "interact");
       if (i.k === "halter") r.f.spor = dayOf(m);
     } else giveUp(r, "esya", m + 90);

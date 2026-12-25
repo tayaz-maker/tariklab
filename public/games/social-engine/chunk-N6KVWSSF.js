@@ -1,0 +1,1 @@
+import{a as t}from"./chunk-7BZ4QLUB.js";var E,I,e,o,r,R,m;t(import("./mutfak-JZWTFIAX.js").then(A=>{({TARIFLER:E,KIVAM:I,KAPIDA:e,GERI:o,OCAK:r,YANGIN:R,TENCERE:m}=A)}));export{E as a,I as b,e as c,o as d,r as e,R as f,m as g};

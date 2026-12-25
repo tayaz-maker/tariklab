@@ -184,7 +184,7 @@ function grave(w: World, c: Wheels, by: number): { k: "kovalamaca" | "alkollu" |
     drunk = p.body.alkol >= 25,
     bare = two ? !f.kask : !f.kemer,
     k = w.chase ? "kovalamaca" : drunk ? "alkollu" : p.energy < 12 ? "uykusuz" : bare ? (two ? "kask" : "kemer") : "";
-  return { k, odds: k ? clamp((by - 12) / 85, 0, 0.26) * (bare ? (two ? 1 : 0.75) : 0.3) * (drunk ? 1.5 : 1) : 0 };
+  return { k, odds: k ? clamp((by - 12) / 85, 0, 0.26) * (bare ? (two ? 1 : 0.75) : 0.3) * (drunk ? 1.5 : 1) * (p.duygu?.k === "ofke" ? 1.4 : 1) : 0 };
 }
 /** Park it here and step off to a free side. */
 export function dismount(w: World, force = false): boolean {

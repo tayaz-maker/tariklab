@@ -127,7 +127,7 @@ export const attrNeed = (v: number): number => 40 + v * 30;
 export const levelNeed = (l: number): number => 60 + l * 40;
 
 /** How much more somebody quick makes of the same thing. */
-export const quick = (p: Player): number => 1 + (hasPerk(p, "hesap") ? 0.15 : 0) + Math.max(0, over(p, "zihin")) * 0.03;
+export const quick = (p: Player): number => (p.duygu?.o ?? 1) + (hasPerk(p, "hesap") ? 0.15 : 0) + Math.max(0, over(p, "zihin")) * 0.03;
 /** All that has ever been learnt of an attribute, in the small change it is counted in. */
 export function learnt(p: Player, a: Attr): number {
   let sum = p.rpg.axp[a];

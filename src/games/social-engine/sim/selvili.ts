@@ -1,3 +1,5 @@
+import { allHere } from "../core/late.ts";
+import { kendince } from "./ev.ts";
 import type { Npc, World } from "../core/types.ts";
 import { DAY, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { rint } from "../core/rng.ts";
@@ -67,7 +69,9 @@ export function cook(w: World): string {
   bump(p, "moral", 1.5);
   train(w, "irade", 1); // a pot on the stove instead of the lokanta: thrift is a kind of will
   if (isWinter(m)) p.cold = 0;
+  const own = allHere() ? kendince(w) : "";
   hold(w, "yemek", COOKED.minutes);
+  if (own) return own;
   return `Ocakta bir tencere ${["mercimek çorbası", "bulgur pilavı", "menemen", "taze fasulye", "makarna"][dayOf(m) % 5]} pişirdin. Ev yemeği gibisi yok.`;
 }
 

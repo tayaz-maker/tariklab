@@ -1,0 +1,1 @@
+import{a as e}from"./chunk-7BZ4QLUB.js";var h,s,a,i,m,o,r,u,v,c,k,l,n,p;e(import("./heves-3R7AUOQT.js").then(t=>{({emptyHeves:h,hevesOf:s,huyVar:a,uygunlar:i,amacSec:m,amacAdim:o,istekSoz:r,istekYol:u,huySec:v,korkut:c,hevesMinute:k,hevesView:l,hevesAct:n,hevesOwn:p}=t)}));export{s as a,a as b,i as c,m as d,o as e,r as f,u as g,v as h,c as i,k as j,l as k,n as l,p as m};

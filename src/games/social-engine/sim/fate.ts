@@ -41,7 +41,7 @@ const of = (w: World, day: number, k: number): number => hash(hash(w.seed, day, 
 /** Everything a life can end of, in one fixed order. Written out: the table may not have come when this file is read. */
 const ALL: Cause[] = [
   "kalp", "felc", "kanser", "seker", "tansiyon", "zaturre", "apandisit", "yas", "bicak", "silah", "husumet", "tayfa", "tefeci", "cezaevi", "soz", "polis", "doz", "karisim", "ara", "nobet", "alkollu",
-  "uykusuz", "kask", "kemer", "kovalamaca", "yaya", "soba", "yangin", "is", "dusme", "sicak", "deniz",
+  "uykusuz", "kask", "kemer", "kovalamaca", "yaya", "soba", "yangin", "is", "dusme", "sicak", "deniz", "elektrik",
 ];
 
 // ---- the table, and what is laid on it ------------------------------------------------------------------------------------------------------------
@@ -151,7 +151,7 @@ const SIK: Partial<Record<Cause, number>> = { kalp: 11, felc: 11, kanser: 2.2, z
 const GELIR: Partial<Record<Cause, [number, number, number]>> = {
   kalp: [0.6, 6, 70], felc: [0.58, 4, 50], seker: [0.4, 5, 40], tansiyon: [0.36, 5, 60], zaturre: [0.48, 1, 4], apandisit: [0.9, 1, 2],
   husumet: [0.2, 4, 30], tayfa: [0.26, 2, 9], tefeci: [0.4, 2, 7], cezaevi: [0.3, 2, 14], soz: [0.24, 4, 25], nobet: [0.38, 0.3, 1.2],
-  yaya: [0.05, 3, 50], soba: [0.08, 2, 30], yangin: [0.06, 3, 60], is: [0.05, 1, 45], dusme: [0.14, 4, 80], sicak: [0.025, 0.04, 0.09], alkollu: [0.12, 0, 0], uykusuz: [0.09, 0, 0], deniz: [0.2, 0, 0],
+  yaya: [0.05, 3, 50], soba: [0.08, 2, 30], yangin: [0.06, 3, 60], is: [0.05, 1, 45], dusme: [0.14, 4, 80], sicak: [0.025, 0.04, 0.09], alkollu: [0.12, 0, 0], uykusuz: [0.09, 0, 0], deniz: [0.2, 0, 0], elektrik: [0.07, 3, 40],
 };
 const acik = (o: Omur, k: Cause): Acik | undefined => o.acik.find((q) => q.k === k);
 /** Something begins to show. `at`: when the first word of it comes. */
@@ -241,7 +241,7 @@ function yakindakiler(w: World, o: Omur, day: number): [Cause, number][] {
   return out;
 }
 /** How soon each may come up again, in days. */
-const ARA: Partial<Record<Cause, number>> = { soba: 45, yangin: 160, is: 120, dusme: 110, sicak: 14, yaya: 90, husumet: 45, tayfa: 30, tefeci: 6, cezaevi: 21, soz: 45, nobet: 12, zaturre: 40, seker: 90, tansiyon: 90, apandisit: 1e9, kalp: 160, felc: 160, kanser: 700 };
+const ARA: Partial<Record<Cause, number>> = { soba: 45, yangin: 160, elektrik: 30, is: 120, dusme: 110, sicak: 14, yaya: 90, husumet: 45, tayfa: 30, tefeci: 6, cezaevi: 21, soz: 45, nobet: 12, zaturre: 40, seker: 90, tansiyon: 90, apandisit: 1e9, kalp: 160, felc: 160, kanser: 700 };
 
 /** Once a morning: what the day before was like is laid to the rest, and what may show itself today is settled. */
 function gun(w: World, o: Omur, m: number): void {

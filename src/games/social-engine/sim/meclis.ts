@@ -380,4 +380,4 @@ export function emekDates(w: World): { id: string; m: number; title: string; not
   return out;
 }
 /** What a paper with a stamp on it is worth where somebody has to be believed. */
-export const belgePay = (w: World): number => w.player.mah?.f.belge ?? 0;
+export const belgePay = (w: World): number => (w.player.mah?.f.belge ?? 0) + (w.player.hobi?.f.belge ?? 0);

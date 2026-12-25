@@ -34,6 +34,8 @@ import { meetNow } from "../sim/garage.ts";
 import { SHOWN, STANDERS } from "../world/garage.ts";
 import { FURN, catOn, cellsOf } from "../sim/house.ts";
 import { lookAt } from "../sim/estate.ts";
+import { BOYALAR, boy } from "../sim/hobi.ts";
+import { TUVALDE } from "./furniture.ts";
 import { DEEDS, DOOR_OF } from "../world/lease.ts";
 import { ridden } from "../sim/wheels.ts";
 import { isOpenNow, shopFills, shopName } from "../sim/shop.ts";
@@ -965,10 +967,15 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         busy = w.player.held === "ev" ? (h.doing === "film" ? "tv" : h.doing) : null,
         naps = catOn(w),
         halo: [number, number, number, string, number][] = [],
+        hob = allHere() ? w.player.hobi : undefined,
+        last = hob?.resim.at(-1),
+        // what stands on the easel is the last thing one has painted; how high each of four pots stands, a digit a pot
+        canvas = last ? 1 + (last.m % 9973) : 0,
+        pots = hob ? hob.saksi.reduce((s, q, i) => s + (q ? 1 + Math.floor(boy(q, minuteOf(w)) * 2) : 0) * 4 ** i, 0) : 0,
         show = (k: string, x: number, y: number, o: { d?: number; alpha?: number; v?: number } = {}): void => {
           const f = FURN[k],
             on = busy === k,
-            v = o.v ?? (k === "akvaryum" ? Math.floor(t / 700) % 2 : k === "camasir" ? (on ? Math.floor(t / 90) % 2 : 0) : k === "kedi" ? (naps ? 1 : 0) : k === "pikap" || k === "tv" ? (on ? 1 : 0) : 0),
+            v = o.v ?? (k === "boya" ? canvas : k === "saksi" ? pots : k === "akvaryum" ? Math.floor(t / 700) % 2 : k === "camasir" ? (on ? Math.floor(t / 90) % 2 : 0) : k === "kedi" ? (naps ? 1 : 0) : k === "pikap" || k === "tv" ? (on ? 1 : 0) : 0),
             th = thing(k, v),
             tx = X(x) + th.ox,
             ty = Y(y) + th.oy;
@@ -993,6 +1000,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
             }
           }
         };
+      if (last) Object.assign(TUVALDE, { d: last.d, renk: BOYALAR });
       for (const i of h.items) if (f.decor?.held !== i.id) show(i.k, i.x, i.y);
       // a lamp in a lit room still colours the air round it
       late.push(() => {
