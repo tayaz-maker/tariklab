@@ -481,6 +481,8 @@ export function evMinute(w: World, m: number, ask: (id: string, what: string, ow
 }
 
 // ---- the pages ---------------------------------------------------------------------------------------------------------------------------------------------------
+/** What whoever knows this kitchen would say of it beforehand. */
+const SANS = ["yakarsın bunu", "tutmayabilir", "yenir bir şey olur", "güzel olur", "leziz olur"];
 const zorluk = ["", "kolay", "olur", "dikkat ister", "zor", "ustalık ister"];
 export function mutfakSheet(w: World): Sheet {
   const p = w.player,
@@ -501,7 +503,7 @@ export function mutfakSheet(w: World): Sheet {
       }) }] : []),
       { title: "Ne pişsin?", note: "Pişince bir tabağını yersin, kalanı dolaba girer; üç gün dayanır.", actions: known.map((t) => {
         const off = pisirWhy(w, t.id);
-        return { id: `ocak:${t.id}`, label: `${t.ad} · ${t.dk} dk`, not: `${zorluk[t.zor]} · ${t.erzak} öğünlük erzak${t.balik ? ` · ${t.balik} balık` : ""} · ${t.tabak} tabak · ${kivam(elin(w, t))} olur`, ...(off ? { off } : {}) };
+        return { id: `ocak:${t.id}`, label: `${t.ad} · ${t.dk} dk`, not: `${zorluk[t.zor]} · ${t.erzak} öğünlük erzak${t.balik ? ` · ${t.balik} balık` : ""} · ${t.tabak} tabak · ${SANS[Math.max(0, KIVAM.findIndex(([to]) => elin(w, t) < to))]}`, ...(off ? { off } : {}) };
       }) },
       { title: "Tarif defteri", note: `${known.length} tarif yazılı, ${TARIFLER.length - known.length} sayfa boş.`, lines: TARIFLER.filter((t) => !k.bil.includes(t.id)).slice(0, 6).map((t): [string, string] => [t.ad, who(t.kim)]), actions: dirtOf(p) >= 45 && home ? [{ id: "sil", label: "Mutfağı sil süpür · 60 dk" }] : [] },
     ],

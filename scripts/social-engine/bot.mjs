@@ -32,6 +32,7 @@ import { kartChecks } from "./kart.mjs";
 import { kopekChecks } from "./kopek.mjs";
 import { meclisChecks } from "./meclis.mjs";
 import { sokakChecks } from "./sokak.mjs";
+import { halChecks } from "./hal.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
@@ -785,6 +786,8 @@ try {
   report.checks.meclis = await meclisChecks(browser, base, out);
   report.checks.bina = await binaChecks(browser, base, out);
   report.checks.kart = await kartChecks(browser, base, out);
+  // what is felt, wanted and feared; a stove, a plug, a saz, an easel, four pots, six evenings; three small games with a finger and with keys (hal.mjs)
+  report.checks.hal = await halChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

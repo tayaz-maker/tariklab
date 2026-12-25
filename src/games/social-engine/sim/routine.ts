@@ -412,6 +412,7 @@ function train(w: World, r: Routine, m: number): Chore | null {
 }
 /** What stands at home for one's own hands (sim/hobi.ts), and the press each of them is given. */
 const OWN: Record<string, string> = { saz: "elle:muzik", boya: "tuval", saksi: "sula", tezgahcik: "elle:tamir" };
+const HAND: Record<string, "muzik" | "resim" | "bahce" | "tamir"> = { saz: "muzik", boya: "resim", saksi: "bahce", tezgahcik: "tamir" };
 const own = (k: string): boolean => k in OWN;
 /** Why it is not for tonight: once a day is enough for whoever does it alone. */
 function elWhy(w: World, k: string): string {
@@ -440,7 +441,12 @@ function leisure(w: World, r: Routine, m: number): Chore {
     shore = (): Chore | null => (!isRaining(w, m) && !isWinter(m) && !late && again(r, "bank", m) ? chore("bank", m, 60, { n: 25 + (turn % 25) }) : null),
     thing = (): Chore | null => {
       const list = p.house.items.filter((i) => FURN[i.k].use && i.k !== "halter" && (own(i.k) ? !elWhy(w, i.k) : FURN[i.k].use![1] > 0 && (i.k === "masa" || !(i.k in CRAFT_TOOLS)) && p.house.used[i.k] !== day && !(i.k === "camasir" && p.closet.kir < 35)));
-      return list.length && again(r, "esya", m) ? chore("esya", m, 90, { n: list[turn % list.length].id }) : null;
+      if (!list.length || !again(r, "esya", m)) return null;
+      // whatever has been left alone the longest; among those it goes round
+      const since = (k: string): number => (own(k) ? (k === "saksi" ? -1 : (p.hobi?.f[`g:${HAND[k]}`] ?? -1)) : (p.house.used[k] ?? -1)),
+        first = Math.min(...list.map((i) => since(i.k))),
+        l = list.filter((i) => since(i.k) === first);
+      return chore("esya", m, 90, { n: l[turn % l.length].id });
     },
     walk = (): Chore | null => (!isRaining(w, m) && !isWinter(m) && !late && again(r, "gez", m) ? chore("gez", m, 50) : null),
     home = (): Chore => (idle < 25 ? chore("bekle", m, 40) : chore("ev", m, 150, { n: Math.min(idle - 10, 45 + (turn % 50)) }));

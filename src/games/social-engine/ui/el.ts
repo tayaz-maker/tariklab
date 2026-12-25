@@ -262,6 +262,8 @@ const kutu: Ressam = {
 };
 const RESSAM: Record<OyunId, Ressam> = { ates: ocak, tel: teller, kablo: kutu };
 
+/** What is written on a key, for whoever has keys. */
+const TUS: Record<string, string> = { ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓", Space: "Boşluk" };
 /** On with it. `done` is told how it went, from nought to one; null for whoever leaves it to the dice. */
 export function elOyna(w: World, o: Is, done: (score: number | null) => void): void {
   const t = TEZGAH[o.oyun] as unknown as Tezgah<object>,
@@ -270,7 +272,7 @@ export function elOyna(w: World, o: Is, done: (score: number | null) => void): v
     still = matchMedia("(prefers-reduced-motion: reduce)").matches,
     s = t.kur((w.seed ^ (Math.floor(w.tick / 20) * 2654435761)) >>> 0, o.zor, o.el),
     g = elsiz(),
-    buttons = (): string => t.tus(s).map((q, i) => `<button type="button" class="btn" data-el="${i}">${esc(q.ad)}</button>`).join("");
+    buttons = (): string => t.tus(s).map((q, i) => `<button type="button" class="btn" data-el="${i}">${esc(q.ad)}${TUS[q.keys[0]] ? ` <kbd>${TUS[q.keys[0]]}</kbd>` : ""}</button>`).join("");
   if ("titre" in s) (s as Ates).titre = Math.min(1.1, (w.player.body.alkol ?? 0) / 70);
   el.innerHTML = `<div class="sheet card an el el-${o.oyun}"><p class="eyebrow">${esc(o.ad)}</p>
     <div class="el-alan" style="--oran:${t.en}/${t.boy}"><canvas aria-label="${esc(t.ad)}"></canvas><p class="yuz-bas">${esc(t.kural)}</p></div>

@@ -177,7 +177,7 @@ function before(w: World, c: Wheels): void {
   if (KINDS[c.k].two ? !f.kask : !f.kemer) sor(w, KINDS[c.k].two ? "kask" : "kemer", 40 * DAY);
 }
 /** What a hard knock would be put down to, and how likely it is to be the kind one does not get up from by oneself. */
-function grave(w: World, c: Wheels, by: number): { k: "kovalamaca" | "alkollu" | "uykusuz" | "kask" | "kemer" | ""; odds: number } {
+export function grave(w: World, c: Wheels, by: number): { k: "kovalamaca" | "alkollu" | "uykusuz" | "kask" | "kemer" | ""; odds: number } {
   const p = w.player,
     f = omurOf(w).f,
     two = KINDS[c.k].two,

@@ -16,7 +16,7 @@ import { serviceAct } from "../sim/services.ts";
 import { chanceOf } from "../sim/story.ts";
 import { MORE_ENDINGS, MORE_FIRST, MORE_SCENES } from "../sim/tales.ts";
 import { airs, changed, coldRate, railOf } from "../sim/wear.ts";
-import { FINES, KINDS, LICENCE, enrol, makeWheels, mount, roadChoose, roadNear } from "../sim/wheels.ts";
+import { FINES, KINDS, LICENCE, enrol, grave, makeWheels, mount, roadChoose, roadNear } from "../sim/wheels.ts";
 import { walkTo } from "../sim/autopilot.ts";
 import { GOZLER, SERVICES, SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
 import { ayikGrup, taniMinute, taniRate } from "../sim/tani.ts";
@@ -34,6 +34,11 @@ import { sever, yolla } from "../sim/kart.ts";
 import { bekci } from "../sim/kopek.ts";
 import { belgePay, geceTehlike, kapiTehlike, panoda, yolTehlike } from "../sim/meclis.ts";
 import { mahOf, quarterMinute } from "../sim/quarter.ts";
+import { duy } from "../sim/duygu.ts";
+import { ayir, evOf, evSay, kendince, mutfakOf, onar, pisir, pisirWhy } from "../sim/ev.ts";
+import { hevesMinute, hevesOf } from "../sim/heves.ts";
+import { ek, hobiMinute, hobiOf, hobiSay, resimYap, akildan, sokakCal, topla } from "../sim/hobi.ts";
+import { quick } from "../sim/rpg.ts";
 import { soyle, yakin } from "../sim/sokak.ts";
 import { PAKET } from "../world/kart.ts";
 import { niyetAct, niyetler } from "../sim/sabah.ts";
@@ -892,4 +897,109 @@ test("the building: a purse, a night's sleep, a policeman at the door; and a car
   w.tick = (60 * DAY + hm(13) - 300) * TPM;
   quarterMinute(w, minuteOf(w));
   assert.ok(p.love.huzur > 50);
+});
+
+test("what is felt: the dice, a lesson, a heart, the wheel and a night", () => {
+  const w = calm(),
+    p = w.player,
+    was = { dice: chanceOf(p, { attr: "karizma", diff: 4 }), beat: olc(w).nabiz, learn: quick(p) };
+  duy(w, "calindi", "", 1.4);
+  const car = makeWheels(w, "araba", 60, 11.6, "own", {});
+  const angry = grave(w, car, 60).odds;
+  assert.ok(chanceOf(p, { attr: "karizma", diff: 4 }) < was.dice && olc(w).nabiz > was.beat && quick(p) < was.learn);
+  p.duygu!.k = "";
+  assert.ok(angry > grave(w, car, 60).odds, `${angry} at the wheel`);
+});
+test("a kitchen: a stomach, a neighbour's door, the flat, the stairs, the purse, and what a hospital may have to say to it", () => {
+  const w = calm(),
+    p = w.player;
+  home(w);
+  Object.assign(p, { held: null, hunger: 60 });
+  p.inv.erzak = 6;
+  mutfakOf(w).lv = 3;
+  const dirt = p.house.dirt ?? 0;
+  pisir(w, "corba", 0.9);
+  assert.ok(p.hunger < 40 && (p.house.dirt ?? 0) > dirt && p.inv.erzak === 5);
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  const n = by(w, "riza");
+  n.rel.player = 10;
+  n.hunger = 60;
+  ayir(w, 0);
+  evSay(w, n, "ev:tabak");
+  assert.ok(n.rel.player! > 13 && n.hunger < 30);
+  // a pan on fire is heard upstairs, paid for, and may be told of by a doctor
+  binaSheet(w);
+  const ger = p.mah!.ust!.ger,
+    had = purse(w);
+  p.career.at = { k: "hal", id: "yangin:acemi", m: minuteOf(w), what: "yangin", step: 0, score: 1 };
+  momentAct(w, "1");
+  assert.ok(p.mah!.ust!.ger > ger && purse(w) < had && omurOf(w).acik.some((q) => q.k === "yangin"));
+  // what one can do at a bench is worth something when a pipe goes, and a socket is a question of a switch
+  p.house.faults = [{ k: "priz", m: minuteOf(w) }];
+  p.energy = 90;
+  onar(w, "ev", "priz");
+  assert.equal(p.career.at?.id, "tamir:priz");
+  assert.ok(evOf(w));
+});
+test("one's own hands: coins on a pavement, a neighbour's wall, one's own wall, a pot of basil in a pan, and a paper across a desk", () => {
+  const w = calm(),
+    p = w.player,
+    h = hobiOf(w);
+  home(w);
+  p.house.items = ["saz", "boya", "saksi"].map((k, i) => ({ id: 950 + i, k, x: 8 + i, y: 5 }));
+  const taste = sumOf(p, "zevk");
+  resimYap(w, akildan(w));
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  h.resim[0].as = true;
+  assert.ok(sumOf(p, "zevk") > taste, "a picture of one's own hangs there");
+  h.resim.push({ ...h.resim[0], as: undefined, q: 0.8 });
+  const n = by(w, "cansu");
+  n.rel.player = 20;
+  hobiSay(w, n, "hob:resim");
+  assert.ok(n.rel.player! > 24);
+  // from the balcony to the pan
+  w.tick = (60 * DAY + hm(12) - 300) * TPM;
+  ek(w, 0, "feslegen");
+  h.saksi[0]!.m -= 30 * DAY;
+  topla(w, 0);
+  assert.equal(h.f["h:feslegen"], 3);
+  mutfakOf(w).bil.push("pizza");
+  Object.assign(p, { hunger: 60, energy: 90 });
+  p.inv.erzak = 6;
+  assert.equal(pisirWhy(w, "pizza"), "");
+  pisir(w, "pizza", 0.8);
+  assert.equal(h.f["h:feslegen"], 2);
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  p.career.at = null;
+  // out in the street
+  h.k.muzik = { lv: 3, xp: 200, m: 0, n: 0 };
+  Object.assign(p, { x: 30.5, y: 15.5, energy: 90 });
+  w.npcs.slice(0, 6).forEach((q, i) => Object.assign(q, { x: 31 + i * 0.4, y: 16, hidden: null }));
+  w.weather = { kind: "clear", from: 0, to: 0 };
+  const name = p.stats.taninirlik,
+    cash = p.money;
+  sokakCal(w, 0.9);
+  assert.ok(p.money > cash - 38 && p.stats.taninirlik > name);
+  h.f.belge = 1;
+  assert.ok(belgePay(w) >= 1);
+  hobiMinute(w, minuteOf(w) - (minuteOf(w) % 5));
+});
+test("what one wants: a better day when it comes about, something of oneself for good at the end, and an evening the character spends by itself", () => {
+  const w = calm(),
+    p = w.player,
+    h = hevesOf(w);
+  w.tick = (40 * DAY + hm(12) - 300) * TPM;
+  h.next = 1e12;
+  h.l = [{ id: "cay", son: 99, b: p.done.treat ?? 0, n: 1 }];
+  p.done.treat = (p.done.treat ?? 0) + 1;
+  p.stats.moral = 50;
+  hevesMinute(w, minuteOf(w), () => undefined);
+  assert.ok(p.stats.moral > 53 && p.duygu!.l.some((q) => q[1] === "istek"));
+  h.amac = { id: "sakin", m: 0, st: 3 };
+  const will = p.rpg.attr.irade;
+  p.career.at = { k: "hal", id: "amac:sakin", m: minuteOf(w), what: "adim", step: 0 };
+  momentAct(w, "0");
+  assert.ok(p.rpg.attr.irade > will && h.bitti.includes("sakin"));
+  // whoever cooks by the routine gets better at it
+  assert.ok(kendince(w).length > 5 && mutfakOf(w).xp > 0);
 });

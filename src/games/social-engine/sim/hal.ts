@@ -6,7 +6,7 @@ import { minuteOf } from "../core/time.ts";
 import { priced } from "../core/money.ts";
 import { HALLER, SAKIN, type Hal } from "../world/duygu.ts";
 import { AMACLAR, HUYLAR, KORKULAR } from "../world/heves.ts";
-import { KURSLAR } from "../world/hobi.ts";
+import { KURSLAR, MIKROFON } from "../world/hobi.ts";
 import { TARIFLER } from "../world/mutfak.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Face, View } from "./career.ts";
@@ -16,7 +16,7 @@ import { waysOf } from "./fame.ts";
 import { bakimAct, bakimlar, duyguMinute, halOf, nedenler } from "./duygu.ts";
 import { evAct, evMinute, evPress, evTale, mutfakSheet, tamiratSheet } from "./ev.ts";
 import { amacAdim, amacSec, hevesAct, hevesMinute, hevesOf, hevesOwn, hevesView, huySec, istekSoz, istekYol, uygunlar } from "./heves.ts";
-import { dersDo, dersKimle, dersNow, hobiAct, hobiDates, hobiMinute, hobiPress, hobiSheet, hobiTale, kac, mikNow, type Kapi } from "./hobi.ts";
+import { dersDo, dersKimle, dersNow, hobiAct, hobiDates, hobiMinute, hobiPress, hobiSheet, hobiTale, kac, mikCal, mikNow, type Kapi } from "./hobi.ts";
 import { who } from "./told.ts";
 
 type At = NonNullable<Career["at"]>;
@@ -59,18 +59,19 @@ export function halMinute(w: World, m: number): void {
 export const halDates = (w: World): { id: string; m: number; title: string; note: string; heavy?: boolean }[] => hobiDates(w);
 
 // ---- doors with an hour (sim/career.ts) -------------------------------------------------------------------------------------------------------------------------
+export const HAL_LABELS = ["Derse gir", "Mikrofona çık"];
 export const halStop = (w: World): Kapi | null => dersNow(w) ?? mikNow(w);
 export const halCall = (w: World): Kapi | null => {
-  const h = w.player.hobi;
-  if (h?.kurs) {
-    const k = KURSLAR.find((q) => q.id === h.kurs!.id)!;
-    return { m: h.kurs.next, x: k.at[0], y: k.at[1], name: k.yer, label: "Derse gir" };
-  }
-  return null;
+  const h = w.player.hobi,
+    k = h?.kurs && KURSLAR.find((q) => q.id === h.kurs!.id)!,
+    l: Kapi[] = [
+      ...(k ? [{ m: h!.kurs!.next, x: k.at[0], y: k.at[1], name: k.yer, label: HAL_LABELS[0] }] : []),
+      ...(h?.f.mik ? [{ m: h.f.mik, x: MIKROFON.at[0], y: MIKROFON.at[1], name: MIKROFON.yer, label: HAL_LABELS[1] }] : []),
+    ];
+  return l.sort((a, b) => a.m - b.m)[0] ?? null;
 };
-export const HAL_LABELS = ["Derse gir", "Mikrofona çık"];
-/** The microphone is stood at with one's own hands (ui/el.ts); this is for whoever is there by the routine. */
-export const halDo = (w: World): string => (dersNow(w) ? dersDo(w, (id, what, own) => sor(w, id, what, own)) : "");
+/** The microphone is stood at with one's own hands (ui/el.ts); whoever is there by the routine leaves it to the dice. */
+export const halDo = (w: World): string => (dersNow(w) ? dersDo(w, (id, what, own) => sor(w, id, what, own)) : mikNow(w) ? mikCal(w, null) : "");
 
 // ---- the pages (sim/services.ts) --------------------------------------------------------------------------------------------------------------------------------
 export const HAL = new Set(["hal", "mutfak", "tamirat", "hobi"]);
@@ -82,7 +83,7 @@ function halSheet(w: World): Sheet {
     d = k ? HALLER[k as Hal] : null,
     why = nedenler(w).filter((q) => q.g >= 3).slice(0, 5),
     g = amacAdim(w),
-    dice = d ? Object.entries(p.duygu!.z).filter(([, v]) => Math.abs(v!) >= 0.01).map(([a, v]) => `${ATTR_LABELS[a as "irade"][0]} ${v! > 0 ? "+" : "−"}${Math.round(Math.abs(v!) * 100)}`) : [],
+    dice = d ? Object.entries(p.duygu!.z).filter(([, v]) => Math.abs(v!) >= 0.01).map(([a, v]) => `${ATTR_LABELS[a as "irade"][0]} ${v! > 0 ? "+" : "−"}%${Math.round(Math.abs(v!) * 100)}`) : [],
     care = bakimlar(w),
     day = Math.floor(minuteOf(w) / 1440);
   return {
@@ -91,7 +92,7 @@ function halSheet(w: World): Sheet {
     lines: [...why.map((q): [string, string] => [q.t, `${q.ad.toLocaleLowerCase("tr")} · ${saat(q.saat)}`]), ...(d && dice.length ? [["Zarda", dice.join(", ")] as [string, string]] : []), ...(d ? [["Başka", d.baska] as [string, string]] : [])],
     groups: [
       ...(care.length ? [{ title: "İyi gelen", note: d?.iyigelen, actions: care.map((c) => ({ id: c.id, label: c.label, not: c.not, ...(c.off ? { off: c.off } : {}) })) }] : []),
-      { title: "Bu hafta canın istiyor", note: h.l.length ? "Olunca olur, olmayınca unutulur; borç değil." : "Şimdilik bir şey istemiyorsun. Yarın istersin.", lines: h.l.map((q): [string, string] => [istekSoz(w, q), istekYol(w, q) > 0 ? `yolun yüzde ${Math.round(istekYol(w, q) * 20) * 5}'i` : q.son - day <= 0 ? "bugün son" : `${q.son - day} gün`]), actions: [] },
+      { title: "Bu hafta canın istiyor", note: h.l.length ? "Olunca olur, olmayınca unutulur; borç değil." : "Şimdilik bir şey istemiyorsun. Yarın istersin.", lines: h.l.map((q): [string, string] => [istekSoz(w, q), istekYol(w, q) > 0 ? `yüzde ${Math.round(istekYol(w, q) * 20) * 5} tamam` : q.son - day <= 0 ? "bugün son" : `${q.son - day} gün`]), actions: [] },
       ...(h.hak ? [{ title: "Kendine bir iyilik", note: `Olan istekler: ${h.n}. Birini seç; sende kalır.`, actions: HUYLAR.filter((x) => !h.huy.includes(x.id)).map((x) => ({ id: `huy:${x.id}`, label: x.ad, not: x.t })) }] : h.huy.length ? [{ title: "Kendine yaptığın iyilikler", lines: h.huy.map((x): [string, string] => [HUYLAR.find((q) => q.id === x)!.ad, HUYLAR.find((q) => q.id === x)!.t]), actions: [] }] : []),
       g
         ? { title: `Hayattan: ${g.a.ad}`, note: g.a.soz, lines: g.a.adim.map(([t], i): [string, string] => [priced(t), i < g.st ? "oldu" : i === g.st ? "sırada" : "sonra"]), actions: [{ id: "degis", label: "Başka bir şey iste" }] }

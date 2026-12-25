@@ -557,16 +557,16 @@ export function hobiMinute(w: World, m: number): void {
   }
   if (h.f.mik && m > h.f.mik + 45) delete h.f.mik;
 }
-export function hobiDates(w: World): { id: string; m: number; title: string; note: string }[] {
+export function hobiDates(w: World): { id: string; m: number; title: string; note: string; heavy?: boolean }[] {
   const h = w.player.hobi,
-    out: { id: string; m: number; title: string; note: string }[] = [];
+    out: ReturnType<typeof hobiDates> = [];
   if (h?.kurs) out.push({ id: `ders:${h.kurs.id}`, m: h.kurs.next, title: kursDef(h.kurs.id).ad, note: `${kursDef(h.kurs.id).yer} · ${h.kurs.n + 1}. ders` });
-  if (h?.f.mik) out.push({ id: "mikrofon", m: h.f.mik, title: "Açık mikrofon", note: MIKROFON.yer });
+  if (h?.f.mik) out.push({ id: "mikrofon", m: h.f.mik, title: "Açık mikrofon", note: MIKROFON.yer, heavy: true });
   return out;
 }
 
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------------------------
-const pct = (v: number): string => `yolun yüzde ${Math.round(v * 20) * 5}'i`;
+const pct = (v: number): string => `sonraki adım yüzde ${Math.round(v * 20) * 5}`;
 export function hobiSheet(w: World): Sheet {
   const p = w.player,
     h = hobiOf(w),

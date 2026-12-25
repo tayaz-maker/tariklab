@@ -11,7 +11,7 @@ import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
-export const COUNTERS = "canta sir huy kedi kopek kulup parti secim emek bina hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil zula".split(" ");
+export const COUNTERS = "canta sir huy kedi kopek kulup parti secim emek bina hal mutfak tamirat hobi hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil zula".split(" ");
 export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk", "balkon", "kibrit"];
 export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log", "gazete", "raf"];
 
@@ -119,6 +119,22 @@ export const LIVES = {
       kart: { d: Math.floor(m / 1440), l: ["uc", "bank", "ara"], b: [0, 0, 0], ok: 0, muhur: 11, dolu: 1234, tam: 1234 }, yolda: [{ who: "muzeyyen", g: "kitap", m: m + 9000 }],
     };
     w.yapi = { lamba: [1, 0], kasis: [1, 0], mama: [1, 0], resim: [1, 0], bostan: [1, 0], bekci: [1, 0], kaldirim: [1, 0, 1] };
+    // eight reasons at once for what is felt, three wishes with the longest names, three fears, ten things wanted of a life of which nine are done; every
+    // recipe, five pots in the fridge and a plate in the hand; six things that have given up; an artist, a musician and a gardener whose walls are full
+    p.duygu = { l: ["terfi", "derman", "oldu", "sinavvar", "saldirdilar", "yakinlik", "kesinti", "bosduvar"].map((why, i) => [["gurur", "gurur", "keder", "gergin", "korku", "ask", "ofke", "biktim"][i], why, 90 - i, m + 9000, "Müzeyyen Teyze"]), s: {}, k: "keder", m, g: 100, z: { karizma: -0.05, zihin: -0.03, irade: -0.03 }, o: 0.8, f: { laf: Math.floor(m / 1440), isgun: 30 } };
+    p.heves = {
+      amac: { id: "yanisici", m: 0, st: 3 }, bitti: ["kepenk", "sofra", "agabey", "alkis", "sakin", "deniz", "usta", "kitap", "masabasi"], l: [{ id: "bolluk", son: 99999, b: 0, n: 1234567 }, { id: "bulus", ad: "muzeyyen", son: 99999, b: 0, n: 3 }, { id: "tramvay", son: 99999, b: 0, n: 1 }],
+      kork: { direksiyon: { g: 100, n: 2, d: 0, m: 0 }, kalabalik: { g: 100, n: 2, d: 0, m: 0 }, karanlik: { g: 100, n: 2, d: 0, m: 0 } }, n: 1234, huy: ["erkenci", "tokgoz", "pratik", "iyimser", "kulak", "hafiza", "gozupek", "keyif"], hak: 1, next: 1e12, f: { sor: 99999 },
+    };
+    p.mutfak = {
+      lv: 5, xp: 1234, bil: "makarna menemen corba kisir pogaca dolma borek yahni fasulye pilaki hamsi asure tursu nohut turlu karniyarik tarhana helva sutlac mucver gozleme kek pizza manti".split(" "), n: {},
+      dolap: [["karniyarik", 0.99, 9, 9000], ["tarhana", 0.9, 9, 9000], ["dolma", 0.5, 9, 9000], ["fasulye", 0.2, 9, -10], ["gozleme", 0.7, 9, 9000]].map(([id, q, n, x]) => ({ id, q, n, m: m + x })), tabak: { id: "karniyarik", q: 0.99, m: m + 900 }, geri: [], f: {},
+    };
+    p.hobi = {
+      k: Object.fromEntries(["muzik", "resim", "tamir", "bahce"].map((id) => [id, { lv: 5, xp: 1234, m: 0, n: 0 }])), saksi: ["sardunya", "domates", "feslegen", "cilek"].map((id, i) => ({ id, m: i % 2 ? 0 : m, su: 0, kuru: 3 })),
+      resim: Array.from({ length: 8 }, (_, i) => ({ d: Array.from({ length: 384 }, (_, k) => ((k * (i + 3)) % 24).toString(36)).join(""), ad: "Kıraathanenin önünde 23.59, ikinci deneme", q: 0.99, m, ...(i < 3 ? { as: true } : {}) })), sarki: ["Değirmen Yokuşu'nda bir akşamüstü", "Kangele Motoru kaçtı", "Yıldız Kıraathanesi türküsü"],
+      kurs: { id: "tornavida", n: 5, next: m + 9000, kac: 2 }, f: { mik: m + 9000, sec: 0, cicek: 9, belge: 5, saat: 1234 },
+    };
     // a city that looks, twelve things on the line, everybody's secret, somebody at the other end of a match, and a paper that has got it wrong
     p.un = {
       bakan: 1234567.8, top: 9876543.2, son: {}, olay: {}, once: {}, iste: {}, ind: { hatice: m + 9000, elden: m + 9000 }, yan: [], had: {}, next: 1e12, f: { id: 99, asDay: Math.floor(m / 1440), asN: 1, sonm: m, yanM: 0 },
@@ -130,6 +146,8 @@ export const LIVES = {
     p.licence = { st: 3, at: 0 };
     p.house.box = ["tv", "kanepe", "akvaryum", "hali", "pikap", "bitki", "lamba"];
     p.house.orders = [{ k: "tv", m: m + 900 }, { k: "bitki", m: m + 900 }];
+    p.house.items.push(...["saz", "boya", "saksi", "tezgahcik", "tv", "bilgisayar", "camasir", "pikap", "radyo", "dikis"].map((k, i) => ({ id: 950 + i, k, x: 8 + (i % 6), y: 4 + (i % 2) })));
+    p.ev = { boz: [4, 5, 6, 7, 8, 9].map((i) => ({ id: 950 + i, k: p.house.items.find((q) => q.id === 950 + i).k, s: 1, m, x: [], ...(i === 9 ? { by: m + 900 } : {}) })), f: { fis: 955 } };
     const e = p.elden;
     Object.assign(e, { n: 12345, made: 987654321.5, stars: [5, 4, 5, 5] });
     e.ads = [["kamera", "muzeyyen", 1234565], ["camasir", "nurettin", 99995], ["dizustu", "songul", 1450], ["hali", "ilyas", 1400], ["tablo", "yildiz", 1250]].map(([k, who, ask], i) => ({ id: 7100 + i, k, who, ask, cond: 60, told: 70, flaw: true, why: 0, since: m, until: m + 900, bak: 0, paz: false }));
@@ -283,6 +301,11 @@ export const LIVES = {
       kopek: null, besle: { komur: [Math.floor(m / 1440)] }, emek: { kiyi: { n: 1, son: -1, had: ["sise"], kaci: 1 } }, kart: { d: Math.floor(m / 1440), l: ["kedi", "cay", "laf"], b: [99, 99, 0], ok: 1, muhur: 1, dolu: 0, tam: 0 },
     };
     w.yapi = { lamba: [0, 0] };
+    p.duygu = { l: [["huzur", "nefeste", 20, m + 1]], s: {}, k: "huzur", m, g: 1, z: { irade: 0.01 }, o: 1, f: { laf: Math.floor(m / 1440), isgun: 0 } };
+    p.heves = { amac: null, bitti: [], l: [{ id: "cay", son: Math.floor(m / 1440), b: 0, n: 1 }], kork: { ates: { g: 8, n: 0, d: -1, m } }, n: 1, huy: [], hak: 0, next: 1e12, f: { sor: 99999 } };
+    p.mutfak = { lv: 0, xp: 1, bil: ["makarna"], n: {}, dolap: [{ id: "makarna", q: 0.01, n: 1, m: m + 1 }], tabak: null, geri: [], f: {} };
+    p.ev = { boz: [], f: {} };
+    p.hobi = { k: { muzik: { lv: 0, xp: 1, m, n: 0 } }, saksi: [null, null, null, null], resim: [{ d: "0".repeat(384), ad: "Çay", q: 0.01, m }], sarki: ["O"], kurs: null, f: { cicek: 1 } };
     p.un = {
       bakan: 1, top: 1, as: [{ id: 1, k: "cay", ton: 0, m: m - 1440, q: 0, n: 1, y: [["cemal", 6, 0]] }], son: {}, olay: {}, once: {}, sir: [{ id: "nuri", m, st: 1 }], iste: {}, ric: {}, ind: {}, yan: [], had: {}, next: 1e12, f: { id: 1, sonm: m },
       kibrit: { ad: "limonlu", kim: 2, bu: "", m, st: 0, step: 0, iyi: 0, soz: [], had: {}, next: m + 61 }, posta: { n: 1, m: m - 1440, al: 0, ben: null, kose: 0, oku: 0 },
