@@ -9,7 +9,7 @@ export interface Sebep {
   oydu: string;
 }
 export const SEBEPLER: Record<string, Sebep> = {
-  sigorta: { ad: "Sigorta", tl: 4, oydu: "Sigortaymış. Dört liralık bir cam çubuk; üç gündür evin en önemli kişisi oydu." },
+  sigorta: { ad: "Sigorta", tl: 4, oydu: "Sigortaymış. Parmak kadar bir cam çubuk; üç gündür evin en önemli kişisi oydu." },
   kondansator: { ad: "Kondansatör", tl: 12, oydu: "Kondansatör şişmiş; insan gibi, içine ata ata. Değiştirdin, rahatladı." },
   isik: { ad: "Ekran ışığı", tl: 55, oydu: "Işığı gitmiş. Taktın; diziler kaldığı yerden, sen de." },
   toz: { ad: "Toz", tl: 0, oydu: "Tozmuş. İçinden bir kazak çıktı. Bir de kaybettiğin düğme." },
@@ -20,7 +20,7 @@ export const SEBEPLER: Record<string, Sebep> = {
   ayak: { ad: "Denge ayağı", tl: 9, oydu: "Ayağı düzelttin. Makine artık yürümüyor; eve geldiğinde bıraktığın yerde." },
   igne: { ad: "İğne", tl: 24, oydu: "İğne. Küçücük bir şey; bütün konuşma onun ucundaymış." },
   lamba: { ad: "Lamba", tl: 22, oydu: "İçinde küçük bir lamba yandı, turuncu. Sonra uzaktan bir ses geldi: hava durumu, 1971'den gibi." },
-  ip: { ad: "İbre ipi", tl: 3, oydu: "İbrenin ipi. Üç lira. Artık düğmeyi çevirince bir şey oluyor; dünya geri geldi." },
+  ip: { ad: "İbre ipi", tl: 3, oydu: "İbrenin ipi. İp dediğin iki karış. Artık düğmeyi çevirince bir şey oluyor; dünya geri geldi." },
   anten: { ad: "Anten ucu", tl: 6, oydu: "Anten. Kıpırdattın, türkü geldi. Kıpırdatma." },
   pedal: { ad: "Pedal", tl: 28, oydu: "Pedal. Artık basınca gidiyor, uçmuyor." },
 };
@@ -41,6 +41,6 @@ export const FIS = {
   carpti: ["Bir an her şey beyazdı. Sonra yerdeydin, tornavida perdede asılı. Kolun hâlâ konuşuyor.", "Elektrik elinden girdi, dirseğinde durdu, düşündü, çıktı. Saçların bir süre fikir ayrılığı yaşadı.", "Seni itti. Düşman gibi değil; hoca gibi. Yine de itti."],
   sansli: ["Kıvılcım çaktı, parmağının iki santim ötesinde. İki santim: bir ömrün genişliği.", "Bir \"tık\". Kalbin de \"tık\" dedi. Fişe baktın, takılıydı."],
 };
-export const YANLIS = ["O değilmiş. Parça sende kaldı; bir gün lazım olur. Olmaz.", "Taktın, bastın, bekledin. Aynı sessizlik, on iki lira daha pahalı.", "Değilmiş. Listeden biri eksildi; bu da bilgi."];
+export const YANLIS = ["O değilmiş. Parça sende kaldı; bir gün lazım olur. Olmaz.", "Taktın, bastın, bekledin. Aynı sessizlik, biraz daha pahalı.", "Değilmiş. Listeden biri eksildi; bu da bilgi."];
 export const USTA_GELDI = "Hasan Abi geldi, dinledi, \"{ne}\" dedi. Kapağı açmadan. Sonra açtı: oydu.";
 export const HURDA = "Eskici aldı. Götürürken bir kere çalıştı. Bir kere.";
