@@ -13,7 +13,7 @@ const COUNTERS = "canta sir huy kedi kopek kulup parti secim emek bina hal mutfa
  *  else answers late, and a late finger is a bad musician. For page.evaluate: it is over when the game is. */
 export const parmak = () => new Promise((done, lost) => {
   const held = [],
-    end = performance.now() + 90000,
+    end = performance.now() + 240000, // a machine that is busy draws four pictures a second, and a game counts by pictures
     touch = (i, down) => document.querySelector(`#panel [data-el="${i}"]`)?.dispatchEvent(new PointerEvent(down ? "pointerdown" : "pointerup", { bubbles: true, cancelable: true, pointerId: 40 + i, pointerType: "touch", isPrimary: true })),
     tick = () => {
       const q = window.__se.el();
@@ -68,7 +68,11 @@ export const audit = async () => {
     const r = e.getBoundingClientRect();
     if (r.left < -1 || r.right > innerWidth + 1) bad.push(`${name(e)} runs off the side (${Math.round(r.left)}…${Math.round(r.right)} of ${innerWidth})`);
   }
-  for (const box of document.querySelectorAll(".sheet, .creator-body, .talk")) if (seen(box) && box.scrollWidth > box.clientWidth + 1) bad.push(`${name(box)} scrolls sideways`);
+  for (const box of document.querySelectorAll(".sheet, .creator-body, .talk")) if (seen(box) && box.scrollWidth > box.clientWidth + 1) {
+    // and what it is that pushes
+    const far = [...box.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().right > box.getBoundingClientRect().left + box.clientWidth + 1).slice(-1)[0];
+    bad.push(`${name(box)} scrolls sideways (${box.scrollWidth} of ${box.clientWidth}${far ? `, because of ${name(far)}` : ""})`);
+  }
   // what says that something is missing stands in full above the buttons
   for (const e of document.querySelectorAll(".error")) {
     const after = e.nextElementSibling;

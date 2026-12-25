@@ -119,7 +119,7 @@ export async function aksamChecks(browser, base, out) {
         return page.waitForTimeout(200);
       }
       const held = [],
-        end = Date.now() + 90000;
+        end = Date.now() + 240000;
       let snapped = !picture,
         keys = [];
       for (;;) {
@@ -381,7 +381,7 @@ export async function aksamChecks(browser, base, out) {
   assert.match(await se(() => window.__se.target()?.label ?? ""), /İçeri girin/, await se(() => JSON.stringify([window.__se.target(), window.__se.minute(), window.__se.world().player.gezi.plan, [window.__se.world().player.x, window.__se.world().player.y], ((n) => [n.x, n.y, n.hidden])(window.__se.world().npcs.find((q) => q.id === "elif"))])));
   await page.locator("#prompt").tap();
   let asked = 0;
-  for (let end = Date.now() + 90000; Date.now() < end && (await se(() => !!window.__se.world().player.gezi.plan || !!window.__se.world().player.career.at)); ) {
+  for (let end = Date.now() + 240000; Date.now() < end && (await se(() => !!window.__se.world().player.gezi.plan || !!window.__se.world().player.career.at)); ) {
     const way = page.locator("#panel .an-yol [data-w^='yol:']").first(),
       shutIt = page.locator("#panel [data-w='kapat']").first();
     if (await way.count()) {

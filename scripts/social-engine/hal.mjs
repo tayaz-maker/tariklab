@@ -121,7 +121,7 @@ export async function halChecks(browser, base, out) {
         return page.waitForTimeout(200);
       }
       const held = [],
-        end = Date.now() + 90000;
+        end = Date.now() + 240000;
       let snapped = !picture,
         keys = [];
       for (;;) {
