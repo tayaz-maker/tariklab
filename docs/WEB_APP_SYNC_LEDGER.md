@@ -3373,3 +3373,12 @@ and saves are untouched. What was found and repaired:
 - **Unchanged:** the twelve villagers, the rules of the usual requests, saves (an older save simply starts to see the neighbours).
 - **Proof:** `scripts/son-koy-komsular.test.mjs` (10 tests, whole games played three ways); the game's seven other test files pass unchanged; Polish complete (`scripts/son-koy-manzara.test.mjs`); looked at on 390 x 632, 320, sideways and desktop.
 - Native follow-up: no.
+
+## 2026-12-25 — Hanedanian: eight literary guests
+
+- **Why:** the owner's roster (`docs/npc/TarikLab_NPC_kadrosu.md`) gives Hanedanian eight people of its first wave, with trait keys already checked against the game's rule of opposites.
+- **What:** Gülgemiş Han, Enkin, Dide Hatun, Arda Han, Mordan, Rüstem Pehlivan, Küntogdı Bey and Odgurmış knock at the camp once each, one every seven years from the fifth; the map code turns the order. Each arrival has three choices: take the guest in (at a price), another bargain, or see them off. A guest who stays is a member of the house with their own name, traits, numbers and face, works every year, ages and dies, and cannot inherit; no more than two stay at once. Some years later the guest brings a matter of their own, again with two ways and a way out. 16 events in Turkish, English and Polish.
+- **Also fixed:** the Kurultay paper showed "undefined / 28" for a house that had lost its last province; it now shows 0.
+- **Balance:** measured again with the bots on 24 maps (`scripts/hanedanian-campaign-probe.mjs`): easy 22 and 24, normal 15 and 18, hard 8 and 15 wins; a bot that does nothing still never wins. The table in `docs/hanedanian/OYUN.md` carries the new numbers. Stories for a given map code differ from before, as with every change of the events; saved games go on as they are.
+- **Proof:** `scripts/hanedanian-konuklar.test.mjs` (7 tests, whole campaigns); the game's nine other test files pass; looked at on 390 x 632, 320, sideways and desktop.
+- Native follow-up: no.
