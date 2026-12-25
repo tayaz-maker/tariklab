@@ -954,6 +954,7 @@ body:has(#panel > .gecis) #hud { display: none; }
 }
 /* a phone on its side: everything hugs the edges and the street keeps the middle */
 @media (max-height: 480px) {
+  .card.me { max-height: calc(100dvh - 12px); overflow: hidden; } /* in the moment after a turn it still has the lines of a tall screen */
   .leftcol { flex-direction: column; max-width: 260px; }
   .clock .sub#date, .mini { display: none; }
   body[data-touch] .stick { bottom: 0; height: 170px; }
