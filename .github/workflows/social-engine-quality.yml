@@ -20,7 +20,9 @@ jobs:
   repeat:
     name: repeat (${{ matrix.shard }} of 10)
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # the whole suite twice: twenty-one minutes on a quick machine and forty-five on a slow one, where a run that was all well was cut off;
+    # the limit is there to stop one that hangs
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
