@@ -3,10 +3,12 @@
 // The words are in world/club.ts. It comes after the first screen (core/late.ts).
 import type { Quarter, World } from "../core/types.ts";
 import { DAY, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { kapaliMi } from "../core/genelge.ts";
 import { DAY_NAMES } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { hash, rnd2 } from "../core/rng.ts";
 import { KENDI, KULUPLER, KUR, type Kulup } from "../world/club.ts";
+import { ERTELE } from "../world/donem.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Face } from "./career.ts";
 import type { View as Sheet } from "./finance.ts";
@@ -31,7 +33,7 @@ type Call = { m: number; x: number; y: number; name: string; label: string; id: 
 export function clubCall(w: World): Call | null {
   const q = w.player.mah,
     m = minuteOf(w);
-  if (!q) return null;
+  if (!q || kapaliMi(m)) return null; // a chair at home, a square on a screen (clubMinute)
   const out: Call[] = [],
     put = (id: string, gun: number, saat: number, son: number, at: [number, number], name: string): void => {
       for (let d = dayOf(m); d < dayOf(m) + 9; d++)
@@ -186,6 +188,16 @@ export function clubMinute(w: World, q: Quarter, m: number): void {
     const k = clubOf(id),
       b = q.kulup[id];
     if (!k || dowOf(m) !== k.gun || b.son === d || b.m > m - DAY / 2) continue;
+    if (kapaliMi(m) && !w.paper) {
+      // on a screen: everybody is there, nobody can be heard
+      if (!b.ekran) text(w, k.bas, ERTELE.kulup.replace("{ad}", k.ad), { kind: "bilgi" });
+      b.ekran = 1;
+      b.son = d;
+      b.kaci = 0;
+      b.bag = clamp(b.bag + 0.5, 0, 90);
+      continue;
+    }
+    delete b.ekran;
     if (w.paper) {
       // in a year that is only told of one goes most of the time
       if (hash(w.seed, d, 9602) < 0.8) {
@@ -206,7 +218,7 @@ export function clubMinute(w: World, q: Quarter, m: number): void {
     }
   }
   const own = ownOf(q);
-  if (own && q.kur && dowOf(m) === own.gun && q.kur.son !== d && q.kur.m < m - DAY / 2 && !gone && !w.paper) {
+  if (own && q.kur && dowOf(m) === own.gun && !kapaliMi(m) && q.kur.son !== d && q.kur.m < m - DAY / 2 && !gone && !w.paper) {
     q.kur.bag = clamp(q.kur.bag - 9, 0, 100);
     if (q.kur.bag <= 0) {
       q.kur = null;

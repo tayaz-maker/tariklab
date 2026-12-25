@@ -16,6 +16,7 @@ import { hash, pick2, rint2, rnd2 } from "../core/rng.ts";
 import { BUILDINGS, SPOTS, areaName, buildingById, homeOfTier } from "../world/map.ts";
 import { PEOPLE } from "../world/people.ts";
 import { isWinter } from "../core/season.ts";
+import { evdeKal, kapaliMi } from "../core/genelge.ts";
 import { bump, inch, unwind } from "./stats.ts";
 import { earn } from "./finance.ts";
 import { hold } from "./vice.ts";
@@ -423,6 +424,8 @@ export function ring(w: World, id: string): string {
     n = who(w, id),
     m = minuteOf(w);
   if (!planOn(w)) return "Paketin bitmiş. \"Aradığınız kişiye ulaşamazsınız\" bile diyemiyor.";
+  // the afternoon on which everybody rang everybody (sim/donem.ts)
+  if ((p.donem?.f.hat ?? 0) > m) return "Hat yok. Bütün şehir aynı anda \"iyi misin\" diyor; kimse duyamıyor.";
   if (!n) return "Aradığınız numara kullanılmamaktadır.";
   if (n.act.type === "sleep") {
     like(w, id, -2);
@@ -479,6 +482,8 @@ export function callChoose(w: World, opt: string): string {
     const at = Math.ceil((m + 45) / 30) * 30,
       t = todOf(at);
     if (t < hm(8) || t >= hm(22)) words = "Bu saatte mi? Yarın ara, bakarız.";
+    else if (evdeKal(at)) words = "O saatte sokak yasak. Pencereden el sallarım, sen de salla.";
+    else if (opt === "misafir" && kapaliMi(at)) words = "Genelge var ya, ev gezmesi olmaz. Kapına bir tabak bırakırım.";
     else if ((n.rel.player ?? 0) < 12) words = "Bugün zor. Başka zaman inşallah.";
     else if (n.job && n.job.kind !== "commute" && t >= n.job.start && t < n.job.end && n.job.kind !== "route") words = `İşteyim o saatte. ${clockText(dayOf(m) * DAY + n.job.end)} sonrası olur.`;
     else if (n.hidden === "away" || (n.flu ?? 0) > m || (n.hurt ?? 0) > m) words = "Bugün gelemem; halim yok dışarı çıkmaya.";
@@ -489,8 +494,9 @@ export function callChoose(w: World, opt: string): string {
         ph.meets.push({ who: n.id, m: at, place: "Evin", x: s.x, y: s.y, st: "soz", home: true });
         words = `${atTime(clockText(at))} oradayım. ${y === "genc" ? "çay var di mi" : y === "yasli" ? "Eli boş gelmem, börek var." : "Bir şey lazım mı gelirken?"}`;
       } else {
-        ph.meets.push({ who: n.id, m: at, place: "Karabatak Çay Ocağı", x: 11.5, y: 16.5, st: "soz" });
-        words = `Olur. ${atTime(clockText(at))} çay ocağında. ${y === "genc" ? "geç kalma" : "Beklerim."}`;
+        const shut = kapaliMi(at);
+        ph.meets.push({ who: n.id, m: at, place: shut ? "Karabatak'ın önü" : "Karabatak Çay Ocağı", x: 11.5, y: 16.5, st: "soz" });
+        words = shut ? `Ocak kapalı. ${atTime(clockText(at))} önünde, iki adım arayla. ${y === "genc" ? "termos bende" : "Termosu ben getiririm."}` : `Olur. ${atTime(clockText(at))} çay ocağında. ${y === "genc" ? "geç kalma" : "Beklerim."}`;
       }
     }
   } else if (opt === "is") {

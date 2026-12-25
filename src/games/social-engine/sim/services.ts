@@ -99,7 +99,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (w.over) return "Artık yapılacak bir şey yok.";
   if (w.player.sleepUntil > 0) return "Şu an hiçbir şey yapacak hâlde değilsin.";
   if (id === "tramvay") return tramAct(w, action);
-  const more = allHere() ? disEkPress(w, id, action) : null;
+  const more = allHere() ? disEkPress(w, id, action, !!sheetOf(w, id).closed) : null;
   if (more !== null) return more;
   if (id.startsWith("yer:")) return yerAct(w, id.slice(4), action);
   if (id.startsWith("cocuk:")) return doWith(w, Number(id.slice(6)), action as Doing);

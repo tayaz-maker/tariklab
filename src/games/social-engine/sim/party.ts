@@ -5,6 +5,7 @@ import type { Npc, Quarter, World } from "../core/types.ts";
 import { DAY, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
+import { kapaliMi } from "../core/genelge.ts";
 import { ANLAR, ERTESI, JURI, MUZIK, SOFRA, SONUC, TEMA } from "../world/party.ts";
 import type { Tale } from "../world/nizam.ts";
 import { buildingById, homeOfTier, homeSpots, isOpen, roomAt, SPOTS } from "../world/map.ts";
@@ -43,6 +44,7 @@ export function partyWhy(w: World): string {
     d = dayOf(minuteOf(w)),
     since = d - (q?.f.parti ?? -99);
   if (p.held && p.held !== "ev") return "şimdi değil";
+  if (kapaliMi(d * DAY + AT)) return "genelge var, ev gezmesi yok";
   if (since < 10) return `komşular ${10 - since} gün daha dinlensin`;
   if (friends(w).length < FEW) return `üç ahbabın olsun (${friends(w).length})`;
   return "";
@@ -55,7 +57,7 @@ export function evenings(w: World): { id: string; m: number; ad: string }[] {
     out = [
       { id: "0", m: d * DAY + AT, ad: "Bu akşam" }, { id: "1", m: (d + 1) * DAY + AT, ad: "Yarın akşam" }, ...(sat > d + 1 ? [{ id: String(sat - d), m: sat * DAY + AT, ad: "Cumartesi" }] : []),
     ];
-  return out.filter((x) => x.m - m > 150 && !clash(w, x.m) && !clash(w, x.m + 90));
+  return out.filter((x) => x.m - m > 150 && !kapaliMi(x.m) && !clash(w, x.m) && !clash(w, x.m + 90));
 }
 /** Word is sent round. */
 export function invite(w: World, m: number): string {
@@ -297,7 +299,7 @@ export function partyMinute(w: World, q: Quarter, m: number): void {
     q.tarz = null;
     q.f.tarz = d;
   }
-  if (!t && !w.paper && tod === hm(11) && dowOf(m) === 3 && d >= 24 && d - (q.f.tarz ?? 0) >= 36 && !["cezaevi", "asker", "memleket", "tutuklu"].includes(p.held ?? "")) {
+  if (!t && !w.paper && tod === hm(11) && dowOf(m) === 3 && !kapaliMi(m + 3 * DAY) && d >= 24 && d - (q.f.tarz ?? 0) >= 36 && !["cezaevi", "asker", "memleket", "tutuklu"].includes(p.held ?? "")) {
     const x = TEMA[Math.floor(hash(w.seed, d, 9903) * TEMA.length)];
     q.tarz = { m: (d + 3) * DAY + hm(15), tema: x.id };
     text(w, "arif", `Pazar günü üçte Martı'nın önü: kim ne giymiş. Konu ${x.ad}. Ben, Cansu, Zeliha bakacağız. ${x.soz}`, { kind: "yaris", n: q.tarz.m, opts: [{ id: "tarz", label: "Gelirim" }, { id: "yok", label: "Bu sefer değil" }] });

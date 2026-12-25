@@ -74,18 +74,18 @@ export function tablePage(w: World): string {
   const e = estateOf(w),
     q = heirs(w).find((x) => x.i === desk.i)!,
     way = (how: Way3, label: string): string => {
-      const s = shareOf(w, how, e, q.wait > 0),
+      const s = shareOf(w, how, e, q.wait > 0, q.i),
         things = s.take.map((id) => e.goods.find((g) => g.id === id)!.what),
         what = how === "ret" ? "Ne mal, ne borç. Kiralık bir oda, cebindeki para, bir albüm." : s.cash < 0 ? `${tl(-s.cash)} borç sana geçer, icrada.` : `${things.length ? `${things.slice(0, 3).join(", ")}${things.length > 3 ? ` ve ${things.length - 3} şey daha` : ""}${s.cash > 0 ? ", " : ""}` : ""}${s.cash > 0 || !things.length ? `${tl(s.cash)} para` : ""}`;
       return `<button data-heir="al:${how}"${(how === "devir" || how === (e.net > 0 ? "kalsin" : "ret")) ? ` class="primary"` : ""}><span><b>${label}</b><small>${esc(what)}</small></span></button>`;
     },
     hand = !w.over,
-    s = shareOf(w, hand ? "devir" : "satilsin", e),
+    s = shareOf(w, hand ? "devir" : "satilsin", e, false, q.i),
     fixed = e.goods.some((g) => (q.wait > 0 ? /^mulk/ : /^(mulk|arac|dukkan)/).test(g.id));
   return `<div class="sheet card intro son"><p class="eyebrow">${hand ? "Anahtar" : "Miras"}</p><h2>${esc(q.name)}</h2><p>${esc(hand ? handText(w, q.i) : TABLE)}</p>
     ${rows([
       ...e.goods.map((g) => row(g.what, tl(g.v))), ...e.debts.map((g) => row(g.what, `−${tl(g.v)}`, "eksi")), row(e.net >= 0 ? "Kalan" : "Borç maldan çok", tl(Math.abs(e.net)), "toplam"),
-      ...(e.net > 0 && e.mate ? [row("Eşin payı, dörtte bir", tl(e.net * 0.25))] : []), ...(e.kids > 1 && e.net > 0 ? [row(`Çocuk başına (${e.kids})`, tl(s.share))] : []), ...(s.tax ? [row(hand ? "Bağış vergisi" : "Veraset vergisi", `−${tl(s.tax)}`, "eksi")] : []),
+      ...(e.net > 0 && e.mate ? [row("Eşin payı, dörtte bir", tl(e.net * 0.25))] : []), ...(e.kids > 1 && e.net > 0 ? [row(w.player.vefa?.kagit && w.player.vefa.kagit.ev !== "esit" && !hand ? `Vasiyete göre ${q.name}` : `Çocuk başına (${e.kids})`, tl(s.share))] : []), ...(s.tax ? [row(hand ? "Bağış vergisi" : "Veraset vergisi", `−${tl(s.tax)}`, "eksi")] : []),
     ])}
     ${hand ? `<p class="note">Kalanı seninle memlekete gelir. Bundan sonra ${esc(q.name)} olarak oynarsın; sen telefondaki ${w.player.bio.sex === "e" ? "babası" : "annesi"} olursun. Geri dönüşü yok.</p>` : ""}
     <div class="mirascilar yollar">${hand ? way("devir", "Anahtarları ver") : `${fixed && e.net > 0 ? way("kalsin", "Kabul et, dursun") : ""}${way("satilsin", fixed ? "Kabul et, satılsın, bölüşülsün" : "Kabul et")}${way("ret", "Reddet")}`}</div>

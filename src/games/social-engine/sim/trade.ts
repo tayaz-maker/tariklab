@@ -155,13 +155,26 @@ const pitch = (w: World, n: Npc, a: Ad): string =>
     ? `${n.title} ${GOODS[a.k].acc} ceketinin altından çıkardı. "${tl(a.ask)}. Kutusu yok, faturası yok, sorusu da yok."`
     : `"${OWN_WHY[`${n.id}:${a.k}`] ?? GOODS[a.k].why[a.why]}" ${n.title} ${GOODS[a.k].acc} gösterdi: ${condWord(a.told)}, istediği ${tl(a.ask)}.`;
 
+/** Something of one's own that could be put down beside it: nearest to what is asked for it, neither a joke nor a present; nothing that is promised or
+ *  hot, and nothing somebody has to be paid to carry. */
+export function takaslik(w: World, a: Ad): Item | undefined {
+  const near = (i: Item): number => worth(i.k, i.cond, i.flaw && i.known) / a.ask;
+  return w.player.elden.items.filter((i) => !i.deal && !i.hot && !GOODS[i.k].big && i.k !== a.k && near(i) >= 0.7 && near(i) <= 1.6).sort((x, y) => Math.abs(near(x) - 1.05) - Math.abs(near(y) - 1.05))[0];
+}
+/** The better the thing one brings, the less has to be said about it. */
+export const takasCheck = (w: World, a: Ad, i: Item): Check => {
+  const v = worth(i.k, i.cond, i.flaw && i.known) / a.ask;
+  return { attr: "karizma", diff: v >= 1.15 ? 3 : v >= 0.95 ? 4 : 6 };
+};
 /** What can be said about a thing for sale while standing over it. */
 function sceneOptions(w: World, n: Npc, a: Ad): ConvoOpt[] {
   const p = w.player,
     o: ConvoOpt[] = [];
   if (!a.bak) o.push({ id: `elden:bak:${a.id}`, label: `Dur bir bakayım.  ${checkLabel(p, lookCheck)}` });
   if (!a.paz) o.push({ id: `elden:paz:${a.id}`, label: `Son ne olur?  ${checkLabel(p, haggle(w, n, a))}` });
-  const big = GOODS[a.k].big && !van(w, p.x, p.y);
+  const big = GOODS[a.k].big && !van(w, p.x, p.y),
+    mine = a.tak || a.hot || GOODS[a.k].big ? undefined : takaslik(w, a);
+  if (mine) o.push({ id: `elden:tak:${a.id}`, label: `Takas: benim ${low(GOODS[mine.k].name)}  ${checkLabel(p, takasCheck(w, a, mine))}` });
   o.push({ id: `elden:al:${a.id}`, label: `Alıyorum · ${tl(a.ask + (big ? PORTER : 0))}${big ? " (hamalla)" : ""}` });
   return o;
 }
@@ -217,6 +230,23 @@ export function eldenTalk(w: World, n: Npc, what: string): string {
     }
     a.ask = r5(a.ask * (0.76 + rnd2(w) * 0.1));
     return `🎲 Karizma: tuttu. ${pick2(w, [`"Hadi senin hatırına" dedi ${n.title}.`, `${n.title} önce göğe baktı, sonra sana. "Al, hayrını gör."`, `"Beni batıracaksın" dedi ${n.title}, ama gülüyordu.`])} ${tl(a.ask)}.`;
+  }
+  if (verb === "tak") {
+    const mine = takaslik(w, a);
+    if (!mine) return "";
+    a.tak = true;
+    if (!roll(w, takasCheck(w, a, mine))) return `🎲 Karizma: tutmadı. ${n.title} ${GOODS[mine.k].acc} evirdi, çevirdi, geri verdi. "Bende bundan iki tane var. Birini de sana satacaktım."`;
+    e.items = e.items.filter((i) => i !== mine);
+    e.ads = e.ads.filter((q) => q !== a);
+    if (e.go === a.id) e.go = 0;
+    e.items.push({ id: a.id, k: a.k, paid: mine.paid, cond: a.cond, flaw: a.flaw, known: a.bak === 2, fixed: false, ask: 0, since: m });
+    n.rel.player = clamp((n.rel.player ?? 0) + (mine.flaw && !mine.known ? 1 : 4), -100, 100);
+    bump(p, "sosyallik", 0.5);
+    p.done.takas = (p.done.takas ?? 0) + 1;
+    c.ad = undefined;
+    // something was the matter with it that one did not know of; they do now
+    if (mine.flaw && !mine.known) return `🎲 Karizma: tuttu. ${cap(GOODS[mine.k].acc)} verdin, ${GOODS[a.k].acc} aldın. ${n.title} seninkini kulağına tuttu, bir şey duydu, sustu. "Olsun," dedi. "Seninkinin de derdi varmış."`;
+    return `🎲 Karizma: tuttu. ${cap(GOODS[mine.k].acc)} verdin, ${GOODS[a.k].acc} aldın. Para el değiştirmedi; ikiniz de kârlı çıktığınızı düşünüp ayrıldınız.`;
   }
   if (verb !== "al") return "";
   const big = !!g.big,

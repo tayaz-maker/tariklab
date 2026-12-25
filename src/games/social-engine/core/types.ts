@@ -607,6 +607,9 @@ export type Player = {
   /** What has happened in the street by itself, small work at both ends of a day, and how far one has been (sim/olay.ts, sim/ufak.ts, sim/yol.ts). */
   sok?: Sok;
   yol?: Yol;
+  /** What the years have brought, and what one has done about it (sim/donem.ts). */
+  donem?: Donem;
+  vefa?: Vefa;
   /** Who looks, what is known, what comes back (sim/fame.ts). */
   un?: Fame;
   /** What the drivers think of one, how many rides there have been, what has come up in them and when (sim/dama.ts). */
@@ -728,6 +731,37 @@ export type Sok = {
   cek?: { m: number; kg: Record<string, number>; had: string[]; bul: string[] } | null;
   f: Record<string, number>;
 };
+/** What one owes to others and what others owe to one (sim/vefa.ts). */
+export interface Vefa {
+  /** What waits to be asked, until which day; `own`: only the player can answer. */
+  sira: { id: string; until: number; own?: 1 }[];
+  /** Whose loan one has signed for: how much in all, what a month is, how many are left, the next day, how often in a row it has not come. */
+  kefil: { id: string; sum: number; ay: number; kalan: number; next: number; gec: number } | null;
+  /** Who has signed for one's own. */
+  kefilim: { id: string; m: number } | null;
+  /** Notes for a thing already carried up the stairs: which, what a month is, how many are left, the next day, how often it was put off. */
+  senet: { id: number; k: string; ad: string; ay: number; kalan: number; next: number; gec: number }[];
+  /** An afternoon under a plane tree: with whom, whose idea, when. */
+  cay: { id: string; by: string; m: number } | null;
+  /** Somebody of one's own who cannot be alone any more: who, how it has been arranged, since when, when something comes up next, what has. */
+  bakim: { id: "anne" | "baba"; how: string; m: number; next: number; had: string[] } | null;
+  /** On the way to a child: how far it has come (1 to 6), when the next step is, which one it is, a name, how old. */
+  yuva: { st: number; next: number; n: number; c: string; yas: number } | null;
+  /** What is written on a sheet of paper: the home ("esit" or which child), the animal's next friend, the last line. */
+  kagit: { m: number; ev: string; can: string; soz: number } | null;
+  f: Record<string, number>;
+}
+/** Which of the days that come once have been, by minute; what is in the bag by the door; until when the walls are insured; needles in the arm and the last
+ *  of them; the illness of those two years, and until when one stays in. */
+export type Donem = {
+  gor: Record<string, number>;
+  canta: string[];
+  dask: number;
+  asi: number;
+  asiM: number;
+  cov: { m: number; ev: number; iyi?: 1 } | null;
+  f: Record<string, number>;
+};
 /** A journey: where to, with whom, by what, until when, which moment of it is next; the booklet, the stamp in it, whatever has been applied for; where
  *  one has been, and what is on the way by post. */
 export type Yol = {
@@ -774,8 +808,9 @@ export type Ad = {
   why: number; since: number; until: number;
   /** Looked over: 0 not yet, 1 to no avail, 2 seen for what it is. */
   bak: 0 | 1 | 2;
-  /** The price has been talked about. */
+  /** The price has been talked about; and so has a swap. */
   paz: boolean;
+  tak?: boolean;
   seen?: boolean;
   /** Whose it really is, if it was never the seller's. */
   hot?: string;
@@ -1238,7 +1273,7 @@ export type Quarter = {
   ihale?: { st: 1 | 2 | 3 | 4 | 5 | 9; m: number; next: number } | null;
   /** On which days which dog of the street has been fed. */
   besle?: Record<string, number[]>;
-  kulup: Record<string, { m: number; n: number; kaci: number; bag: number; son: number; had: string[]; basi?: 1 }>;
+  kulup: Record<string, { m: number; n: number; kaci: number; bag: number; son: number; had: string[]; basi?: 1; /** It meets on a screen for the time being. */ ekran?: 1 }>;
   kur: { id: string; m: number; uye: string[]; n: number; bag: number; son: number; had: string[] } | null;
   secim: { y: number; st: 1 | 2 | 3; ben: string; soz: string[]; oy: number; rakip: string; had: string[]; next: number; kazanan?: string } | null;
   muhur: { m: number; until: number; oy: number; soz: { id: string; due: number; emek: number; odendi?: 1; st: 0 | 1 | 2 }[]; next: number; had: string[]; hesap?: 1 } | null;

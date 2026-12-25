@@ -104,6 +104,12 @@ function head(g: Pix, L: Look, dir: Dir, y: number, o: { blink?: boolean; winter
     if (face) g.r(x, y + 8, 10, 3, k).r(x, y + 8, 10, 1, lt(k, 1.6)).r(x + 1, y + 11, 8, 1, dk(k)).p(x + 3, y + 10, dk(k)).p(x + 6, y + 9, dk(k));
     else g.r(x + 2, y + 8, 9, 3, k).r(x + 2, y + 8, 9, 1, lt(k, 1.6)).r(x + 3, y + 11, 6, 1, dk(k));
   }
+  if (L.extra & BIT.agiz && !(L.extra & BIT.maske) && !back) {
+    // two years of half a face: a pleated one, light blue, with a string behind the ear
+    const k = hex("#a8dcec");
+    if (face) g.r(x + 1, y + 8, 8, 3, k).r(x + 1, y + 8, 8, 1, hex("#e4f8fc")).r(x + 2, y + 11, 6, 1, dk(k)).p(x, y + 7, hex("#e4f8fc")).p(x + 9, y + 7, hex("#e4f8fc")).r(x + 2, y + 9, 6, 1, dk(k, 0.5));
+    else g.r(x + 4, y + 8, 7, 3, k).r(x + 4, y + 8, 7, 1, hex("#e4f8fc")).r(x + 5, y + 11, 4, 1, dk(k)).p(x + 3, y + 7, hex("#e4f8fc"));
+  }
   if (L.extra & BIT.gozluk && !back) {
     const f = hex("#15101f");
     if (face) g.r(x + 1, y + 6, 3, 2, f).r(x + 6, y + 6, 3, 2, f).r(x, y + 5, 10, 1, f).p(x + 1, y + 6, hex("#8f7fd8")).p(x + 6, y + 6, hex("#8f7fd8"));
@@ -833,6 +839,10 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
     const k = hex("#2a2536");
     f.r(9, 17, 18, 8, k).r(9, 17, 18, 1, lt(k, 1.8)).r(11, 25, 14, 2, dk(k)).r(13, 27, 10, 1, dk(k, 2)).r(9, 18, 2, 7, lt(k, 0.9)).r(24, 18, 3, 7, dk(k));
     for (const [x, y] of [[13, 20], [17, 22], [21, 20], [15, 24], [20, 24]]) f.p(x, y, dk(k, 1.4)).p(x + 1, y, dk(k, 1.4));
+  }
+  if (L.extra & BIT.agiz && !(L.extra & BIT.maske)) {
+    const k = hex("#a8dcec");
+    f.r(11, 18, 14, 7, k).r(11, 18, 14, 1, hex("#e4f8fc")).r(12, 25, 12, 1, dk(k)).r(14, 26, 8, 1, dk(k, 1.4)).r(12, 20, 12, 1, dk(k, 0.5)).r(12, 22, 12, 1, dk(k, 0.5)).l(8, 15, 11, 18, hex("#e4f8fc")).l(27, 15, 24, 18, hex("#e4f8fc"));
   }
   if (L.extra & BIT.gozluk) f.r(10, 13, 16, 1, hex("#15101f")).r(11, 13, 6, 5, hex("#15101f")).r(19, 13, 6, 5, hex("#15101f")).r(12, 14, 2, 1, hex("#8f7fd8")).r(20, 14, 2, 1, hex("#8f7fd8")).p(12, 15, hex("#5f4fa8")).p(20, 15, hex("#5f4fa8"));
   if (L.extra & 4) {

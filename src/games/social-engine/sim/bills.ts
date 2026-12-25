@@ -36,8 +36,9 @@ export function billsOf(w: World): Bills {
 }
 const off = (p: Player, k: BillKind): boolean => p.bills?.cut[k] !== undefined;
 /** Whether there is light, and water in the tap. */
-export const powerOn = (p: Player): boolean => !off(p, "el");
-export const waterOn = (p: Player): boolean => !off(p, "su");
+// (and while the whole street has none, neither has whoever has paid: sim/donem.ts)
+export const powerOn = (p: Player): boolean => !off(p, "el") && !p.donem?.f.karanlik;
+export const waterOn = (p: Player): boolean => !off(p, "su") && !p.donem?.f.susuz;
 /** How well one is connected at home: a line of one's own, the telephone standing in for it, or nothing. */
 export const lineAt = (w: World): 0 | 1 | 2 => (powerOn(w.player) && billsOf(w).net && !off(w.player, "net") ? 2 : planOn(w) ? 1 : 0);
 
