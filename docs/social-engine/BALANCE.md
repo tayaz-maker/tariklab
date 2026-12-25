@@ -308,6 +308,18 @@ Gelenin cezası son iki ayda geçirilenin yüzde elli beşi: en hızlı yol, en 
 
 **Köprü altı.** Kırk hayat, on üçer hafta; en iyi mal seçilir, panelvanla taşınır, çarşıya azar azar satılır, kimse yakalanmaz: haftada ortalama ₺263, onda biri ₺149'un altında, onda biri ₺457'nin üstünde. Asgari ücretin haftalığı ₺327'ydi. Yakalananın kasaları da gider.
 
+## Bakanlar, sırlar ve sarı araba (D8b)
+
+**İpe asan ve ipe bakan** (20'şer hayat, bir yıl, ortanca; asacak bir şeyi olan biri):
+
+| Ne sıklıkta | 1. ay | 3. ay | 6. ay | 12. ay |
+| --- | ---: | ---: | ---: | ---: |
+| Her akşam | 15 | 59 | 160 | 520 |
+| Üç günde bir | 8 | 29 | 75 | 222 |
+| Haftada bir | 4 | 15 | 31 | 79 |
+
+Her akşam asanın bir yılda reklamdan eline geçen ₺288'dir. Bakanı hazır verilmiş biri ayda ortalama şunu kazanır: 300 ve 1.000 bakanda ₺67, 3.000 bakanda ₺157, 9.000 bakanda ₺360. Bir ayda ortalama 1,6 kez sokakta tanınır, 0,4 reklam teklifi gelir, 0,2 kez rezil olunur. Yani ün en çok kira yardımı kadar para eder; asıl getirdiği kapılardır (tezgâhta indirim, görüşmede tanıyan biri), asıl götürdüğü de rahatlıktır.
+
 ## Alışkanlıklar ve çıkışı (D8a)
 
 **Bırakmak** (24'er hayat, yarım yıl; tutukluk 65, ekstazide 40, sigarada 60). Bot her akşam o gün doğru olan cevabı verir; bir insan bundan kötü oynar. "İlk seferde", bıraktığı gece başlayıp doksan gün hiç kaymamak; "sonunda", yarım yılın bir yerinde doksan temiz günü tamamlamak:
