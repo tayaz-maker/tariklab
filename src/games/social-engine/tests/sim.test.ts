@@ -18,7 +18,6 @@ import { valueOf } from "../sim/estate.ts";
 import { aidat } from "../sim/bina.ts";
 import { START_MIN } from "../core/time.ts";
 import { EDEBIYAT, PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
-import { KARTLAR } from "../world/edebiyat.ts";
 import { STAT_KEYS } from "../sim/stats.ts";
 import { BIO } from "../world/lines.ts";
 import { findPath } from "../sim/path.ts";
@@ -45,9 +44,7 @@ test("the cast and the map are internally consistent", () => {
     assert.ok(p.age >= 18, `${p.id} is an adult`);
     const home = BUILDINGS.find((b) => b.id === p.home);
     assert.ok(home?.res, `${p.id} has a home with a street door`);
-    // what the twelve tell is on their cards (world/edebiyat.ts), and nowhere twice
-    assert.equal((EDEBIYAT.includes(p.id) ? KARTLAR[p.id].bio : BIO[p.id])?.length, 3, `${p.id} has three things to tell`);
-    assert.ok(!(EDEBIYAT.includes(p.id) && BIO[p.id]), p.id);
+    assert.equal(BIO[p.id]?.length, 3, `${p.id} has three things to tell`);
     if (p.job?.spot) assert.ok(SPOTS[p.job.spot], `${p.id} work spot exists`);
     if (p.job?.route) assert.ok(ROUTES[p.job.route]);
     for (const item of p.job?.sells ?? []) assert.ok(ITEMS[item], `${p.id} sells a known item`);

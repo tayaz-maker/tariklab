@@ -44,11 +44,14 @@ export const WOMEN: ReadonlySet<string> = new Set("hatice songul gulay selin ayl
 
 /** The people of the RPG's stories. They live only in Social Engine: the neighbourhood pack other games share keeps the 43 neighbours. */
 export const STORY_CAST = ["nuri", "kaan", "deniz", "cemo", "hasan", "sedat"];
-/** Twelve who have read themselves somewhere (world/edebiyat.ts, owner's design of December 2026). They live only here, too, and come one after the other in the
- *  first weeks. */
+/** Twelve who have read themselves somewhere (world/edebiyat.ts, owner's design of December 2026). They are neighbours like everybody else, in this game and,
+ *  through the shared pack (scripts/daramcik-lines-build.mjs), in the owner's other two that tell the same life; only what they ask for and what becomes of it is
+ *  told here alone. In a new life they come one after the other in the first weeks. */
 export const EDEBIYAT = ["kihano", "sadik", "bodrumlu", "naile", "sehrazat", "rasit", "sahin", "vedat", "pertan", "celasun", "merve", "celil"];
-/** What only they sell. */
-export const EDEBIYAT_ITEMS = ["kofte"];
+/** What somebody without a post is, in a word: for a list, and for whoever is told who they are (the shared pack reads it too). */
+export const NE: Record<string, string> = { kihano: "emekli kütüphaneci", bodrumlu: "erken emekli memur", rasit: "okulu bırakmış hukukçu", celil: "ithalatçı" };
+/** What somebody does, or is, in a word. */
+export const isi = (n: { id: string; job?: { label: string } | null; gen?: number }): string => n.job?.label ?? (n.gen ? undefined : NE[n.id]) ?? "mahalleli";
 
 export const PEOPLE: PersonDef[] = [
   P("riza", "Rıza Demirkol", "Rıza Usta", 58, "cay", [2, 5, 0, 12, 1, 2, 9], hm(6), hm(22, 30), 0.9, "bench stroll home fish",

@@ -18,20 +18,19 @@ async function load(file) {
 
 export async function renderLines() {
   const people = await load("src/games/social-engine/world/people.ts");
-  const now = await load("src/games/social-engine/world/lines.ts");
-  // Social Engine'in kendi için değiştirdiği satırların öbür oyunlardaki hâli: paket değişmez.
-  const before = await load("src/games/social-engine/world/paket.ts");
-  const lines = { ...now };
-  for (const k of Object.keys(before)) lines[k] = Array.isArray(before[k]) ? before[k] : { ...now[k], ...before[k] };
-  // Social Engine'in RPG hikâye kadrosu, edebiyat komşuları ve onlara ait satırlar pakete girmez; paket 43 komşuyla kalır.
-  const cast = new Set([...(people.STORY_CAST ?? []), ...(people.EDEBIYAT ?? []), ...(people.EDEBIYAT_ITEMS ?? []), ...(lines.STORY_REMARKS ?? [])]);
+  const lines = await load("src/games/social-engine/world/lines.ts");
+  // Üç oyun aynı hayatın üç biçimi (sahibinin kuralı, 25 Aralık 2026): komşular ve sözleri aynıdır. Yalnız Social Engine'in
+  // RPG hikâye kadrosu ve o hikâyelere ait satırlar pakete girmez; edebiyat komşuları öbür 43 komşu gibi girer.
+  const cast = new Set([...(people.STORY_CAST ?? []), ...(lines.STORY_REMARKS ?? [])]);
+  // İşi olmayan ama ne olduğu belli olanlar (people.ts: NE) kendini onunla tanıtır.
+  const ne = people.NE ?? {};
   const own = (v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => !cast.has(k))) : v);
   const roster = people.PEOPLE.filter((p) => !cast.has(p.id)).map((p) => ({
     id: p.id,
     name: p.name,
     title: p.title,
     age: p.age,
-    job: p.job ? { label: p.job.label, kind: p.job.kind, spot: p.job.spot ?? null, start: p.job.start, end: p.job.end, days: p.job.days, sells: p.job.sells ?? [] } : null,
+    job: p.job ? { label: p.job.label, kind: p.job.kind, spot: p.job.spot ?? null, start: p.job.start, end: p.job.end, days: p.job.days, sells: p.job.sells ?? [] } : ne[p.id] ? { label: ne[p.id], kind: "free", spot: null, start: 0, end: 0, days: 0, sells: [] } : null,
     // halı sahanın müdavimleri maç olunca gelip oynar
     ...(p.hobbies.includes("halisaha") ? { pitch: true } : {}),
   }));

@@ -8,7 +8,7 @@ import { clockText, dateText, dayOf, minuteOf, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { atTime } from "../core/suffix.ts";
 import { areaName } from "../world/map.ts";
-import { PEOPLE } from "../world/people.ts";
+import { PEOPLE, isi } from "../world/people.ts";
 import { instalmentOf, loanLeft } from "../sim/finance.ts";
 import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hangUp, open, planOn, presence, quitGig, renewPlan, rentByPhone, repay, ring, sender, starsOf, takeGig, unread } from "../sim/phone.ts";
 import { groupChat } from "../sim/group.ts";
@@ -141,7 +141,7 @@ function contacts(w: World): string {
   const ids = [...w.player.phone.who].sort((a, b) => (w.npcs.find((n) => n.id === b)?.rel.player ?? 0) - (w.npcs.find((n) => n.id === a)?.rel.player ?? 0));
   return `${head("Rehber", `${ids.length} kişi`)}<div class="ph-body">${ids.map((id) => {
     const n = w.npcs.find((q) => q.id === id);
-    return `<button class="ph-line" data-ph="kisi:${id}">${face(w, id)}<span><b>${esc(sender(w, id))}</b><small>${esc(n?.job?.label ?? "mahalleli")} · ${esc(presence(w, id))}</small></span><em class="love">${hearts(n?.rel.player ?? 0)}</em></button>`;
+    return `<button class="ph-line" data-ph="kisi:${id}">${face(w, id)}<span><b>${esc(sender(w, id))}</b><small>${esc(n ? isi(n) : "mahalleli")} · ${esc(presence(w, id))}</small></span><em class="love">${hearts(n?.rel.player ?? 0)}</em></button>`;
   }).join("")}<p class="ph-none">Selamlaştığın biriyle konuşurken “Numaranı alayım mı?” de; buraya düşer.</p></div>`;
 }
 function card(w: World, id: string): string {
@@ -151,7 +151,7 @@ function card(w: World, id: string): string {
     meet = ph.meets.find((t) => t.who === id),
     iou = ph.ious.filter((x) => x.who === id),
     seen = (ph.seen[id] ?? 0) > m && n && !n.hidden;
-  return `${head(sender(w, id), "", "rehber")}<div class="ph-body ph-card">${face(w, id)}<h3>${esc(sender(w, id))}</h3><p>${esc(n?.job?.label ?? "mahalleli")} · ${esc(presence(w, id))}</p>
+  return `${head(sender(w, id), "", "rehber")}<div class="ph-body ph-card">${face(w, id)}<h3>${esc(sender(w, id))}</h3><p>${esc(n ? isi(n) : "mahalleli")} · ${esc(presence(w, id))}</p>
     ${rows([["Aranız", `${hearts(n?.rel.player ?? 0)} ${bondWord(n?.rel.player ?? 0, n)}`.trim()], ...(meet ? ([["Buluşma", `${clockText(meet.m)} · ${meetWord(meet)}`]] as [string, string][]) : []), ...iou.map((x): [string, string] => [x.v > 0 ? "Sana borcu" : "Ona borcun", `${tl(Math.abs(x.v))} · ${dateText(x.due, false)}`]), ...(seen ? ([["Konumu", areaName(n!.x, n!.y)]] as [string, string][]) : [])])}</div>
     <footer class="ph-foot">${act(`ara:${id}`, "Ara", planOn(w) ? "" : "paket bitti", "call")}${act(`konu:${id}`, "Mesajlar")}${seen ? act(`yol:${n!.x.toFixed(1)}:${n!.y.toFixed(1)}`, "Yanına git") : ""}${n ? act(`hediye:${id}`, "Hediye yolla") : ""}</footer>`;
 }

@@ -1233,7 +1233,7 @@ function choose(w: World, optId: string): boolean {
     rel(1);
   } else if (optId === "about") {
     const need = [0, 8, 20][met.facts],
-      bio = L.BIO[n.id] ?? (allHere() ? kart(n)?.bio : undefined);
+      bio = L.BIO[n.id];
     if (bio && met.facts < 3 && (n.rel.player ?? 0) >= need) {
       text = bio[met.facts++];
       rel(2);

@@ -11,10 +11,9 @@ export interface Kart {
   esin: string;
   /** The day of their arrival in a new life, and by what. */
   gun: number;
-  /** The first sentence; three about oneself; what is said over a fence; what is said to a friend, in anger, and late. */
+  /** The first sentence; what is said to a friend, in anger, and late. (Three things about oneself and what is said over a fence stand with everybody else's, in
+   *  world/lines.ts: BIO and OWN.) */
   tanis: string;
-  bio: [string, string, string];
-  own: string[];
   guven: string[];
   kizgin: string[];
   gece: string;
@@ -36,8 +35,6 @@ export const KARTLAR: Record<string, Kart> = {
   kihano: {
     esin: "Don Quijote, Cervantes (1605)", gun: 3, bag: ["sadik", "nurettin", "naile"], sever: "kitap",
     tanis: "Ey yolcu! Seni inciten kimdir, adını söyle, atımı hazırlayayım.",
-    bio: ["Otuz yıl kütüphanede durdum. Ben kitapların tozunu aldım, onlar benim aklımı; ödeştik.", "Bu mahalleyi bana kimse emanet etmedi. Emanet edilmeyen şeye daha iyi bakılır.", "Kılıcım yok, şemsiyem var. Yağmurda kılıçtan üstündür."],
-    own: ["Dün gece üç ejderha saydım. İkisi çöp kamyonuydu. Üçüncüsünü hâlâ takip ediyorum.", "Bir dul, bir yetim, bir de vapuru kaçıran varsa beni çağırsınlar.", "Şövalye dediğin geç kalır evladım, ama mutlaka gelir. Bu yönüyle belediyeden ayrılır.", "Kitap yakılınca kül olur, okununca ben.", "Sadık bana \"delirdin\" der, sonra sofrayı iki kişilik kurar. Hangimiz haklı, kararı sana bırakıyorum.", "Haksızlık büyük değildir; kapı aralığından girer. Ben o yüzden kapı önünde dururum."],
     guven: ["Bana hayalci diyorlar. Peki bu dünyayı böyle bırakana ne diyorlar?", "Bir gün aklım başıma gelir diye korkuyorum. O gün bu sokak çok sıradan olacak."],
     kizgin: ["Geri çekil gafil! Karşında otobüs değil, bir dev duruyor!", "Sana mızrağımı çevirmem. Sırtımı çeviririm; benim sırtım daha ağırdır."],
     gece: "Bakkalın vitrininde bir ekmek var, beni tanıyor. Ben onu tanımazlıktan geliyorum.",
@@ -48,8 +45,6 @@ export const KARTLAR: Record<string, Kart> = {
   sadik: {
     esin: "Don Quijote, Cervantes (1605)", gun: 3, bag: ["kihano", "ilyas", "riza"], sever: "mutfak",
     tanis: "Aç ayı oynamaz, ben de oynamam. Önce köfte.",
-    bio: ["Köfteciyim. Ayağını yorganına göre uzat derler; ben tezgâhımı tekerleğe göre uzattım.", "Kihano Bey bana bir büfe söz verdi. Söz ağızdan çıkar, ruhsat belediyeden; ikisini de bekliyorum.", "Karım der ki herkes köfteyi kıymadan yapar, sen laftan. Laf lafı açar, ben iştahı."],
-    own: ["Aç tavuk kendini buğday ambarında görür, Kihano Bey kitapta. Ben ikisine de ekmek arası veriyorum.", "Sakla samanı, gelir zamanı. Sakladım; gelen inek çıktı.", "Dost acı söyler. Acıyı ben ayrıca koyuyorum, isteyene.", "Üzüm üzüme baka baka kararır. Ben de o adama baka baka rüzgâra selam verir oldum.", "Köfteyi sıkarsan darılır. İnsanı da.", "Bir elin nesi var, iki elin köftesi var."],
     guven: ["Hayalci diyorlar ya, benim gördüğüm en temiz adam o.", "Karım sorarsa ben bugün köfte yemedim. Duvarın kulağı var, onun burnu."],
     kizgin: ["Damlaya damlaya göl olur ama bu göl beni boğdu abi!", "Sütten ağzım yandı, sana yoğurt bile vermem."],
     gece: "Bu saatte merdivende ne işim var? Hiç. Torbada ne var? O da hiç. Hiçi yukarı bırakıp geliyorum.",
@@ -60,8 +55,6 @@ export const KARTLAR: Record<string, Kart> = {
   sahin: {
     esin: "Baskervillerin Köpeği, Arthur Conan Doyle (1902)", gun: 12, bag: ["vedat", "pertan", "kenan"], sever: "oyun",
     tanis: "Sol cebinde vapur bileti var, ayakkabın kuru. Demek dün geldin.",
-    bio: ["Sigorta hasarına bakarım. Herkes yanan eve bakar, ben yanmayan perdeye.", "Vedat'la oturuyorum. O nabza bakar, ben ayakkabıya; ikimiz de aynı şeyi öğreniriz, ben önce.", "Kimsenin çözemediği bir dosya verin bana. Çözülmüşleri zaten herkes çözüyor."],
-    own: ["Yalan söyleyen adam saatine bakar. Doğru söyleyen de bakar ama saati görür.", "Bu sokakta bu hafta iki suç işlendi. Biri hamsiydi.", "Simitçi İlyas bu sabah tepsiyi sol omzunda taşıdı. Demek fırın değişti. Değişmediyse de değişecek.", "Sıradan bir hafta. Televizyonun kumandasını söktüm; suçlu pilmiş.", "Kapının önünde üç ayak izi var. İkisi senin. Üçüncüsü de senin, ama o sefer acele etmişsin.", "\"Nasıl bildin?\" diye sorma. \"Nasıl görmedim?\" diye kendine sor."],
     guven: ["Dünya apaçık şeylerle dolu. Kimsenin bakmaması benim suçum değil.", "Vedat'a planı önceden söylemiyorum, çünkü yüzü herkese söylüyor."],
     kizgin: ["Tahmin etmem. Tahmin tembellerin işi.", "Gidebilirsin. Zaten üç dakika önce gitmeye karar vermiştin."],
     gece: "Gece izler konuşur. Gündüz üstlerine basıyorlar, susuyorlar.",
@@ -72,8 +65,6 @@ export const KARTLAR: Record<string, Kart> = {
   vedat: {
     esin: "Baskervillerin Köpeği, Arthur Conan Doyle (1902)", gun: 12, bag: ["sahin", "selin", "sukran"], sever: "kitap",
     tanis: "Omzunu tutarak yürüyorsun. Otur, bakayım.",
-    bio: ["Aile hekimiyim. Öncesinde askerî doktordum; orada da burada da herkes en çok ağrıyan yeri en son söyler.", "Köşe Han'dayım, sekiz buçuktan beşe. Beşten sonra da hekimim ama kapı kilitli.", "Şahin'le aynı evdeyiz. Kira yarı yarıya, merak tamamen onda."],
-    own: ["Bugün önce bir öksürük geldi, sonra bir yalan, sonra bir tansiyon. Üçü de aynı hastaydı.", "Olayı baştan anlatayım: sabah yedide uyandım. Şahin hiç uyumamıştı. Gerisini tahmin edersin.", "Reçete yazarken elim bozuluyor. Selin Hanım okuyor; ben okuyamıyorum.", "Geç kalmaktan korkarım, erken giderim. Hasta bazen daha hastalanmamış oluyor; ayıp oluyor.", "Az tuz, bol su, her gün yürüyüş. Bunu duyan herkes önce saatine bakıyor.", "Şahin bir şey buldu, ne olduğunu söylemedi. Montunu ters giymiş; demek ki büyük."],
     guven: ["Hep son öğrenen benim. Yine de ilk koşan ben olurum.", "Askerde öğrendim: korkmayan adam yok, sayan adam var. Ben hâlâ sayıyorum."],
     kizgin: ["Ben doktorum, falcı değilim. Doğruyu söyle.", "Seni muayene ederim. Sohbet etmem."],
     gece: "Yazı yazıyorum. Reçete değil. Okuma; daha başlığı var.",
@@ -84,8 +75,6 @@ export const KARTLAR: Record<string, Kart> = {
   celasun: {
     esin: "Kırmızı ve Siyah, Stendhal (1830)", gun: 18, bag: ["merve", "naile", "meltem"], sever: "kitap",
     tanis: "Bana hizmetçi gibi davranırsanız giderim. Bavulum küçük, hazır.",
-    bio: ["Babam marangoz. Ben masayı yapmayı değil, başına oturmayı seçtim.", "Ders veriyorum: matematik, tarih, bir de oturup kalkma. Sonuncusunu ben de yeni öğrendim.", "Kendime emir veririm: dik dur, az gülümse, saate bakma. Saate baktım."],
-    own: ["İçimden \"elini cebinden çıkar\" dedim. Çıkardım. Şimdi elimi nereye koyacağımı bilmiyorum.", "Öğrencim kesirleri anladı. Ben hâlâ bütünü arıyorum.", "Servis girişi diye bir kapı gösterdiler. Görmedim. Gördüm ama görmedim.", "Acımayın bana. Ücretimi vaktinde verin, yeter; acımak taksitle oluyor.", "Kitabımı kâğıtla kaplıyorum, ne okuduğumu sormasınlar diye. Şimdi de kâğıdı soruyorlar.", "Babam testereyle düz keser. Ben cümleyle kesiyorum; o kadar düz olmuyor."],
     guven: ["Hep rol yaptım. Bir tek o bahçede yapmadım.", "Yükseleceğim. Yüksekten ne göründüğünü merak ediyorum; bir de aşağıdan nasıl göründüğümü."],
     kizgin: ["Beni yargılayanların arasında bir tek marangoz bile yok.", "Bavulum küçük demiştim. Hazır da demiştim."],
     gece: "Ezberliyorum. Yarın sofrada bir şey soracaklar. Soracaklarını da ben ezberliyorum.",
@@ -96,8 +85,6 @@ export const KARTLAR: Record<string, Kart> = {
   celil: {
     esin: "Muhteşem Gatsby, F. Scott Fitzgerald (1925)", gun: 23, bag: ["naile", "merve", "yildiz"], sever: "sus",
     tanis: "Hoş geldin aziz dostum. Beni tanımıyorsun, zararı yok, burada kimse tanımıyor.",
-    bio: ["Buyur aziz dostum, ev senin. Benim olduğundan ben de çok emin değilim.", "Ne iş yaptığımı soruyorlar. \"İthalat,\" diyorum. Neyin, nereden, diye sormuyorlar; sormasınlar aziz dostum.", "Her cumartesi kapım açık. Gelenleri tanımam. Bir kişiyi tanırım, o da gelmedi."],
-    own: ["Karşı kıyıda yeşil bir ışık var, gördün mü? İskelenin feneri diyorlar. Desinler aziz dostum.", "Beş yıl önce bir şey yarım kaldı. Ben yarım bırakmam; o yüzden salonu bu kadar geniş tuttum.", "Gömleklerim renk sırasında durur. Bir gün biri dolabı açar da şaşarsa, sırayla şaşsın diye.", "Havuz istediler, \"Daramcık'ta havuz olmaz,\" dedim. Deniz var, aziz dostum; onu da ben kiralamadım, söylenti.", "Hakkımda üç söylenti var. Dördüncüsünü ben çıkardım, en sıkıcısı o: doğruyu söylüyor.", "Çalgı, ışık, buz, her şey hazır. Hazır olmayan tek şey benim, aziz dostum."],
     guven: ["Geçmiş geri gelmez mi? Gelir elbette. Yeter ki ev hazır olsun.", "Sen partiye gelip beni soran ilk kişisin. Öbürleri buzu sordu."],
     kizgin: ["O gömleklerin hepsi ipek. Bakma öyle, bir şey söyle.", "Kapım açık diye herkes içeride sanma, aziz dostum."],
     gece: "Bak: yanıyor. Bir dakika karanlık, bir dakika yeşil. Karanlık olan dakikalarda sayıyorum.",
@@ -108,8 +95,6 @@ export const KARTLAR: Record<string, Kart> = {
   merve: {
     esin: "Tehlikeli İlişkiler, Choderlos de Laclos (1782)", gun: 20, bag: ["naile", "celasun", "okan"], sever: "giyim",
     tanis: "Çok doğalsınız. Bunu herkes taşıyamaz.",
-    bio: ["Halkla ilişkiler. Halk kısmı kolay; ilişkiler bende.", "Kocam rahmetli oldu, ben saygın oldum. İkisi aynı haftaya denk geldi.", "İnsanların adını parlatırım. Bezi de ben satarım, çamuru da; ikisi ayrı fatura."],
-    own: ["Ne hoş bir ceket. Cesaretiniz var.", "Sizi hep aynı görüyorum. Ne güzel; bazı insanlar hiç gelişmek zorunda kalmıyor.", "Fikriniz çok içten. Fikir diyelim.", "Burada herkes birbirini tanıyor. Ben de herkesi tanıyorum; arada küçük bir fark var.", "Telefonunuzu masaya ters koydunuz. Akıllıca. Geç ama akıllıca.", "\"Gülümseyin, çekiyorum,\" demem. Çekmişimdir."],
     guven: ["Kendimi ben yaptım. Modeli yoktu.", "Gençken aynanın karşısında üzülmeyi, sonra üzülmemeyi çalıştım. İkincisi çok daha fazla prova istedi."],
     kizgin: ["Kızmadım. Ben kızdığımda siz bir ay sonra anlarsınız.", "Sizi affettim. Listeden de sildim. Hangi liste, onu sormayın."],
     gece: "Bu saatte herkes en dürüst mesajını yazar. Ben de okurum.",
@@ -120,8 +105,6 @@ export const KARTLAR: Record<string, Kart> = {
   bodrumlu: {
     esin: "Yeraltından Notlar, Fyodor Dostoyevski (1864)", gun: 5, bag: ["okan", "rasit", "sukran"], sever: "kitap",
     tanis: "Hasta bir adamım. Kötü bir adamım. Çay koymuyorum, kaldı ki var.",
-    bio: ["Memurdum. Erken emekli oldum; sebebini soracaksınız, sormayın, sordunuz.", "Bodrumda otururum. \"Rutubet var,\" diyeceksiniz. Var. Ben ona alıştım, o bana alışamadı.", "Adımı söylemem. \"Niye?\" diyeceksiniz; işte onun için."],
-    own: ["Şimdi bana selam vereceksiniz, ben de almayacağım. Verdiniz bile.", "Bir adam var, her akşam bana çarpar. Görmez. Çarpmasına değil, görmemesine kırıldım.", "Güldünüz. Gülmediniz mi? Güleceksiniz; akşam, evde.", "Benim kadar akıllı bir adam hiçbir şey olamaz. Bakın, oldum: hiçbir şey.", "Size iki yıl önce bir mektup yazdım. O zaman tanışmıyorduk. Olsun, haklıydım.", "İyilik edeceksiniz, biliyorum. Ben de nankörlük edeceğim. Programımız belli, buyurun."],
     guven: ["Şimdi beni acınacak bulacaksınız. Bulun. Notunu da alıyorum.", "Beni dinlediniz. \"Bunu neden yaptı?\" diye üç gün düşüneceğim; dördüncü gün kapınızı çalarım, kaçarım."],
     kizgin: ["Gidin! Gitmeyin! Bakın, tam bunu yapacağınızı söylemiştim.", "Küstüm. Bunu bekliyordunuz. O yüzden barıştım, sizi şaşırtmak için. Şimdi yine küstüm."],
     gece: "Gece sokak daha geniş. Kimse çarpmıyor. Kimse çarpmayınca da insan yok gibi.",
@@ -132,8 +115,6 @@ export const KARTLAR: Record<string, Kart> = {
   rasit: {
     esin: "Suç ve Ceza, Fyodor Dostoyevski (1866)", gun: 9, bag: ["pertan", "bodrumlu", "sedat"], sever: "giyim",
     tanis: "Tefeci mi? Sadece saate bakmaya çıkmıştım.",
-    bio: ["Hukuktaydım, bıraktım. Kanunu okudukça kimin için yazıldığını anladım, kitabı kapattım.", "Tavan arasındayım. Tavan alçak; düşünceler eğilerek giriyor.", "Bir yazım çıkmıştı dergide. Okuyan bir kişi olmuş. O da polismiş."],
-    own: ["Ne dedin? Yok. Dalmışım. Devam et, dinliyorum. Galiba.", "Bazılarına her şey serbest, öbürlerine hiçbir şey. Hangisiyim diye bir gece baktım. Bakmasaydım keşke.", "Cebimdeki son parayı birine verdim. Verdikten sonra acıktım. Önce değil, bak: sonra.", "Merdivende bir ayak sesi var sanıyorum. Benimmiş; arkadan geliyor.", "Bu şehir insanı ateşlendiriyor. Hasta değilim. Sadece içerisi çok kalabalık.", "Sana bir şey sormuş muydum? Sormamışım. İyi."],
     guven: ["Ona değil, kendime yaptım. Bir anda, sonsuza kadar.", "Doğru dürüst uyuduğum son gece temmuzdu. Pencere açıktı, içerisi değildi."],
     kizgin: ["Ne biliyorsunuz? Hayır, bir şey bilmiyorsunuz. Biliyor musunuz?", "Bana öyle bakma. Bakışın bir soru; bende cevap yok. Varsa da söylemem."],
     gece: "Taşları sayıyordum. Bu bahçede on dört taş var. Biri… Hayır, on dört. Git yat.",
@@ -144,8 +125,6 @@ export const KARTLAR: Record<string, Kart> = {
   pertan: {
     esin: "Suç ve Ceza, Fyodor Dostoyevski (1866)", gun: 16, bag: ["rasit", "kenan", "sahin"], sever: "oyun",
     tanis: "Sigara içer misiniz? Kötü alışkanlık. Yazınızı okudum, bu arada.",
-    bio: ["Sorgu amiriyim. Kih kih. \"Amir\" dediğime bakmayın, en çok ben dinlerim.", "Evimde iki sandalye var. İkincisi hep bir şey itiraf edecekmiş gibi duruyor.", "Acele etmem. Acele eden çayını da yakar, dosyasını da."],
-    own: ["Havalar nasıl? Güzel. Dün gece on birde neredeydiniz? Şaka. Havalar güzel.", "Satrançta en çok beklemeyi severim. Beklerken taşlar susar, karşınızdaki konuşur.", "Bir dosyam var, kalın. İçi boş. Kih. Kimseye söylemeyin; kalınlığı yetiyor.", "Yalan söyleyen çok ayrıntı verir. Siz kısa kestiniz. Aferin. Ya da değil.", "Raşit Bey'i görürseniz selam söyleyin. \"Acelesi yok,\" deyin. Acelesi yok, ama deyin.", "Şahin Bey izin peşinden gider. Ben beklerim, iz kendisi gelir; şapkasını da unutur."],
     guven: ["Pervane mumu görünce ne yapar? Döner, döner. Beklerim.", "En korktuğum şey yanlış adamın itiraf etmesi. Doğru adam bir gün eder; yanlış adam hemen."],
     kizgin: ["Kim mi yaptı? Siz yaptınız efendim. Çay da soğudu.", "Gidebilirsiniz. Nasıl olsa dönersiniz; şemsiyeniz bende kaldı."],
     gece: "Bu pencerede hep ışık var. Okuyor. Ben de okuyorum: pencereyi.",
@@ -156,8 +135,6 @@ export const KARTLAR: Record<string, Kart> = {
   sehrazat: {
     esin: "Binbir Gece Masalları", gun: 7, bag: ["kihano", "naile", "rasit"], sever: "ses",
     tanis: "Tam o sırada kapı açıldı ve… Vaktimiz doldu. Yarın.",
-    bio: ["Gece yarısı radyodayım. Masal anlatırım; sonunu yarına bırakırım, yarını da öbür güne.", "Defterim bin sayfa. Sekiz yüzü dolu; kalanı dolmasın diye yavaş yazıyorum.", "Kız kardeşim stüdyoda oturur, her gece aynı şeyi sorar: \"Sonra?\" O olmasa ben de bilmezdim."],
-    own: ["Dün gece bir taksici aradı, sonunu sordu. \"Eve git, yat, yarın söylerim,\" dedim. Gitti, yattı.", "Herkesi bir cümleye bağlarım. İple değil, merakla. Daha sağlam.", "Sesimi duyup yüzümü arıyorlar. Yüzüm gündüz uyuyor.", "Sana da bir yer ayırdım hikâyede. Kapının arkasındasın, elinde bir… Yarın.", "En iyi yerinde keserim. Kızarlar. Kızan insan yarına kalır.", "Bir hikâyenin sonunu bilmek kolay. Zor olan, bilip susmak."],
     guven: ["Beni sevdiği için değil, merak ettiği için arıyor. O da yeter.", "Mikrofon açılınca korkmam. Kapanınca korkarım; o kırmızı ışık sönünce oda büyüyor."],
     kizgin: ["Sus istersen susarım. Ama sonunu öğrenemezsin.", "Sana üç gece üst üste aynı bölümü anlatırım. Anladın sen."],
     gece: "Yayın var birazdan. Bu gece bir kapı açılacak. Hangi kapı, onu mikrofon da bilmiyor.",
@@ -168,8 +145,6 @@ export const KARTLAR: Record<string, Kart> = {
   naile: {
     esin: "Uğultulu Tepeler, Emily Brontë (1847)", gun: 6, bag: ["merve", "celil", "gulsum"], sever: "ev",
     tanis: "Otur, anlatayım. Ama baştan anlatırım, acelen varsa gelme.",
-    bio: ["İki eve bakarım: birinin tozu çok, öbürünün lafı. Ben demiştim, tozu tercih edin diye.", "Kırk yıldır başkalarının mutfağındayım. Kim neyi saklıyor, un kavanozundan bilirim.", "Ben karışmam evladım. Yalnız söylerim. Karışmak başka."],
-    own: ["Sabah Merve Hanım'ın perdeleri, öğleden sonra Celil Bey'in camları. Birinden dışarı bakılmaz, öbüründen hep dışarı bakılır.", "Ben demiştim o ikisi küser diye. Küstüler. \"Barışırlar\" da demiştim; onu unutuyorlar.", "Örgü örerken kulağım boş kalıyor. Boş kalınca da doluyor.", "Dün üç tabak çatladı. İkisi yalandan, biri bulaşıktan.", "Gençler \"mesaj attım\" diyor. Mesajın zarfı yok; saklayamazsın, yırtamazsın. Kolaymış.", "Sana bir şey söyleyeceğim ama benden duymadın. Ben de kimseden duymadım; gördüm."],
     guven: ["Ben tarafsızım. Yalnızca kimin haksız olduğunu bilirim.", "Herkes bana \"sen olsan ne yapardın\" diye soruyor. Yaptım zaten; bir kere. Keşke sorsalardı."],
     kizgin: ["Bu evde kırk tabak kırıldı. Hepsini ben süpürdüm.", "Ben demiştim sana güvenilmez diye. Kendime demiştim; dinlemedim."],
     gece: "Uyku tutmadı. Bir ilmek kaçmış; hangi yılda kaçtığını arıyorum.",

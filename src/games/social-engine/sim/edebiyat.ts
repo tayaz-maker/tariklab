@@ -11,6 +11,7 @@ import { tl } from "../core/money.ts";
 import { evdeKal } from "../core/genelge.ts";
 import { GANGWAY, isSheltered, roomAt } from "../world/map.ts";
 import { EDEBIYAT, PEOPLE } from "../world/people.ts";
+import { OWN } from "../world/lines.ts";
 import { BOZUK, IKILI, KARTLAR, NAILE, type Ani, type Kart } from "../world/edebiyat.ts";
 import {
   ARAYA, ATASOZU, BULUS, CAGIR, DUYULAN, EDEB, GELIS, GOREVLER, HAK, IZLER, KACTI, KALDIRIM, KAPANDI, KAPILAR, MASAL, RADYO, RADYO_SOZ, SONRA, SOR, SUSTU, YOLDA,
@@ -199,7 +200,7 @@ export function edebSoz(w: World, n: Npc): string {
   if (son.length && rnd2(w) < 0.6) return sec(w, e, n.id, son);
   // a changed man does not say what he used to say
   if (n.id === "kihano" && sonu(w, "kihano") === "akil") return sec(w, e, n.id, son);
-  return sec(w, e, n.id, r >= 40 && rnd2(w) < 0.4 ? c.guven : c.own);
+  return sec(w, e, n.id, r >= 40 && rnd2(w) < 0.4 ? c.guven : OWN[n.id]);
 }
 let laflar: Record<string, [string, string][]> | null = null;
 function baskasi(w: World, n: Npc): string {

@@ -5,8 +5,7 @@ import { DAY, START_MIN, TPM, hm } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
 import { remark, seasonKey, talkChoose, talkEnd, talkStart } from "../sim/player.ts";
-import { EDEBIYAT, PEOPLE } from "../world/people.ts";
-import { KARTLAR } from "../world/edebiyat.ts";
+import { PEOPLE } from "../world/people.ts";
 import { BIO, OWN, REMARK, SEASON_TALK, SMALL } from "../world/lines.ts";
 
 const setClock = (w: World, day: number, tod: number): void => {
@@ -49,17 +48,14 @@ function greetings(w: World, n: Npc, times: number): string[] {
 }
 
 test("every neighbour has things of their own to say, and nobody repeats another", () => {
-  assert.equal(Object.keys(OWN).length + EDEBIYAT.length, PEOPLE.length);
+  assert.equal(Object.keys(OWN).length, PEOPLE.length);
   const seen = new Set<string>();
   for (const p of PEOPLE) {
-    // the twelve have theirs on their cards
-    const own = OWN[p.id] ?? KARTLAR[p.id].own,
-      bio = BIO[p.id] ?? KARTLAR[p.id].bio;
-    assert.ok(own.length >= 3, `${p.id} has small talk of their own`);
-    for (const line of own) {
+    assert.ok(OWN[p.id]?.length >= 3, `${p.id} has small talk of their own`);
+    for (const line of OWN[p.id]) {
       assert.ok(line.length > 15 && /[.!?]$/.test(line), `${p.id}: "${line}"`);
       assert.ok(!seen.has(line), `"${line}" said only once`);
-      assert.ok(!bio.includes(line), "and not the same as what they tell about themselves");
+      assert.ok(!BIO[p.id].includes(line), "and not the same as what they tell about themselves");
       seen.add(line);
     }
   }

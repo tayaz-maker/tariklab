@@ -25,6 +25,7 @@ import { serviceView } from "../sim/services.ts";
 import { ARAYA, ATASOZU, BULUS, CAGIR, DUYULAN, GELIS, GOREVLER, HAK, IZLER, KACTI, KALDIRIM, KAPANDI, KAPILAR, MASAL, RADYO, RADYO_SOZ, SONRA, SOR, SUSTU, YOLDA } from "../world/edebgorev.ts";
 import { BOZUK, IKILI, KARTLAR, NAILE } from "../world/edebiyat.ts";
 import { EDEBIYAT, ITEMS, PEOPLE, WOMEN } from "../world/people.ts";
+import { BIO, OWN } from "../world/lines.ts";
 import { SIRLAR } from "../world/secret.ts";
 import { SPOTS, buildingById, isOpen, roomAt } from "../world/map.ts";
 
@@ -88,7 +89,7 @@ test("every card holds what was asked for: grown up, fifteen sentences, five thi
   for (const id of EDEBIYAT) {
     const c = KARTLAR[id],
       p = PEOPLE.find((q) => q.id === id)!,
-      all = [c.tanis, ...c.bio, ...c.own, ...c.guven, ...c.kizgin, c.gece, ...Object.values(c.ani)];
+      all = [c.tanis, ...BIO[id], ...OWN[id], ...c.guven, ...c.kizgin, c.gece, ...Object.values(c.ani)];
     assert.ok(p.age >= 18, `${id} is grown up`);
     assert.ok(all.length >= 15, `${id} has ${all.length} sentences`);
     for (const t of all) {
@@ -234,7 +235,7 @@ test("a first sentence of their own; never the same twice running; and on the ne
     // three about themselves, one after the other, to whoever they know a little
     w.player.met[id].facts = 0;
     n.rel.player = 30;
-    for (const t of c.bio) {
+    for (const t of BIO[id]) {
       talk(w, id);
       assert.ok(talkChoose(w, "about"));
       assert.equal(w.convo!.text, t);
