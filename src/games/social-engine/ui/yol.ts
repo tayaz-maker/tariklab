@@ -3,9 +3,9 @@
 // (sim/olay.ts) is laid out here from the very things that stand there, only nearer; and so are a door at six in the morning and a bin at midnight
 // (sim/ufak.ts). Drawn by the same hands as the street. It comes after the first screen (core/late.ts).
 import type { Career, Look, World } from "../core/types.ts";
-import { DAY, dayOf, minuteOf, todOf } from "../core/time.ts";
+import { dayOf, minuteOf, todOf } from "../core/time.ts";
 import { hash } from "../core/rng.ts";
-import { faceLook, fallen, FEET } from "../render/folk.ts";
+import { faceLook, fallen } from "../render/folk.ts";
 import { olayAraclar, olayEsya, olaydakiler } from "../render/olay.ts";
 import { Pix, blend, dk, hex, lt } from "../render/pix.ts";
 import { sight } from "../render/wheels.ts";
@@ -364,14 +364,10 @@ const YERI: Record<string, (g: Pix, i: number, k: string) => void> = {
       g.e(92, 32, 10, 10, hex("#c8b49a")).r(88, 28, 8, 20, hex("#fff6e8")).e(92, 26, 3.4, 3.6, hex("#fff6e8")).e(92, 56, 52, 6, hex("#e8dcc8")).e(92, 55, 49, 5, hex("#4fc8e0"));
       for (let q = 0; q < 22; q++) g.p(60 + ((q * 13 + i * 3) % 64), 46 + ((q * 5 + i * 2) % 8), hex("#eaffff"));
     }
-    if (k === "vespa") {
-      const s = sight("scooter", 1, 0);
-      void s;
-    }
   },
 };
 /** On the way: a coach at two in the morning, a wing, the side of a road, a booth. */
-const YOLU: Record<string, (g: Pix, i: number) => void> = {
+const YOLU: Record<string, (g: Pix, i: number, k: string) => void> = {
   kaptan: (g, i) => {
     g.r(0, 0, W, H, hex("#2a2048")).r(0, 0, W, 5, hex("#4a3a7a"));
     for (let q = 0; q < 6; q++) {
@@ -544,7 +540,7 @@ function arkasi(g: Pix, y: number, i: number, gece: boolean): void {
     for (let x = 6; x < W; x += 20) g.r(x, 38, 2, 7, c("#c0c8dc"));
     g.r(0, 42, W, 3, c("#8a84a8"));
   } else {
-    gok(g, gece ? "#0e0a2a" : "#7ac4f0", gece ? "#2a2060" : "#f0f4e0", 20);
+    gok(g, gece ? "#0e0a2a" : "#7ac4f0", gece ? "#2a2060" : "#f0f4e0", 41);
     for (let k = 0; k < 6; k++) evi(g, k * 32 - 8, 40, 28, 22 + (k % 3) * 4, gece ? "#5a4a7a" : "#f0dcc0", gece ? "#4a2a4a" : "#b8543a", gece ? "#ffd98a" : "#4a6a9a");
     for (const x of [22, 150]) g.r(x, 20, 4, 24, c("#7a5238")).e(x + 2, 14, 18, 11, c("#3f8a4a")).e(x - 3, 10, 9, 6, c("#62aa5a"));
     g.r(0, 40, W, 5, c("#c8bca8"));
@@ -562,7 +558,8 @@ export function olayPic(w: World, at: At): string {
     gece = todOf(m) < 380 || todOf(m) >= 1200,
     real = w.olay?.id === id ? w.olay : null,
     // the same things, whether or not they still stand there
-    f: World = { ...w, olay: { id, x: real?.x ?? o.yer[0][0], y: real?.y ?? o.yer[0][1], m, until: m + 20, st: "var" } },
+    yaka = id === "kapkac" && step === "0",
+    f: World = { ...w, olay: { id, x: real?.x ?? o.yer[0][0], y: real?.y ?? o.yer[0][1], m, until: m + 20, st: "var", ...(yaka ? { yaka: 1 as const } : {}) } },
     y0 = f.olay!.y,
     mid = 96,
     feet = 60;
@@ -580,8 +577,8 @@ export function olayPic(w: World, at: At): string {
     const { ayakta, yatan } = olaydakiler(f, i * 420);
     for (const q of ayakta) list.push([q.y, () => stamp(c, q.look, X(q.x), Y(q.y) + q.low - (q.pose === "talk" ? hop(1) : 0), { dir: 2, pose: q.pose, step: 0, flip: q.fx < 0 })]);
     if (yatan) list.push([yatan.y, () => c.drawImage(fallen(yatan.look), X(yatan.x) - 21, Y(yatan.y) - 20)]);
-    if (id === "kapkac" && step === "0") list.push([y0 + 0.3, () => stamp(c, matchLookOf("kapkacci"), 132, 66, { dir: 2, pose: "hurt", step: 0, flip: true })]);
-    list.push([y0 + 0.42, () => stamp(c, p.look, id === "kapkac" && step === "0" ? 104 : 46, 67 - hop(0), { dir: 2, pose: "idle", step: 0 })]);
+    if (yaka) list.push([y0 + 0.3, () => stamp(c, matchLookOf("kapkacci"), 104, 66, { dir: 2, pose: "hurt", step: 0, flip: true })]);
+    list.push([y0 + 0.42, () => stamp(c, p.look, yaka ? 76 : 46, 67 - hop(0), { dir: 2, pose: "idle", step: 0 })]);
     list.sort((a, b) => a[0] - b[0]).forEach((q) => q[1]());
   });
 }
@@ -618,8 +615,6 @@ export function ufakPic(w: World, at: At): string {
     t.r(1, 6, 17, 7, hex("#e8e4f0")).r(1, 6, 17, 1, hex("#ffffff")).r(1, 9, 17, 1, hex("#a8a4b8")).r(3, 2, 13, 5, hex("#f4f0fa")).r(5, 3, 8, 1, hex("#4a4460")).r(5, 5, 5, 1, hex("#8a84a0")).r(8, 1, 2, 12, hex("#c89a5a"));
     c.drawImage(t.line().canvas(), 46, 54);
   });
-  const f: World = { ...w, player: { ...p, sok: { ...(p.sok ?? { next: 0, son: {}, dost: [], f: {} }) } } };
-  void f;
   return film(`cop|${id}|${sig(p.look)}`, (g, c, i, hop, put) => {
     arkasi(g, 11, i, true);
     // a lamp, and the round of light under it
@@ -633,6 +628,3 @@ export function ufakPic(w: World, at: At): string {
   });
 }
 const OBUR_COP: Record<string, string> = { rakip: "h1", kedi: "", cocuk: "ufak1" };
-/** For whoever wants to know how high somebody stands on these pictures. */
-export const AYAK = FEET;
-void DAY;

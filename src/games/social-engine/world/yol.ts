@@ -150,7 +150,8 @@ export const YERLER: Yer[] = [
     sahne: [
       S("sezlong", "", "Sabah altı buçuk. Havuz başında kırk şezlong, kırk havlu, sıfır insan. Bir havlu daha geldi, koşarak.",
         ["Sen de koş", ["beden", 4], "Son şezlongu bir Alman amcayla aynı anda tuttunuz. Bakıştınız. \"Halb, halb,\" dedi. Bir hafta yarı yarıya yattınız; adı Dieter, tavlayı öğrettin.", "m10 e-6", "Kaydın, havuza. Kıyafetle. Animatör \"günün ilk aktivitesi!\" diye anons etti. Alkış koptu; havlular alkışlamadı.", "m8"],
-        ["Havluları karıştır", ["maske", 5], "Saat dokuzda kırk kişi kırk yanlış şezlongdaydı. Birbirleriyle tanıştılar. Otelin en iyi haftası oldu; sebebini kimse bulamadı.", "m13 y-1", "Güvenlik kamerası varmış. Müdür seni odasına çağırdı, görüntüyü birlikte izlediniz, ikiniz de güldünüz. Bir hafta havlu dağıttın.", "m7 i-1"]),
+        ["Havluları karıştır", ["maske", 5], "Saat dokuzda kırk kişi kırk yanlış şezlongdaydı. Birbirleriyle tanıştılar. Otelin en iyi haftası oldu; sebebini kimse bulamadı.", "m13 y-1", "Güvenlik kamerası varmış. Müdür seni odasına çağırdı, görüntüyü birlikte izlediniz, ikiniz de güldünüz. Bir hafta havlu dağıttın.", "m7 i-1"],
+        ["Yatağına dön", null, "Dokuza kadar uyudun. Şezlong yoktu; kumda yattın, bedava, denize daha yakın. Kırk havlu bütün hafta kırk şezlongu bekledi, sahipleri büfedeydi.", "m7 e8"]),
       S("bufe", "", "Açık büfe. Dört yüz çeşit. İnsanlar tabaklarına bir kule yapıyor; kulenin tepesinde karpuz.",
         ["Üç çeşit al, otur", ["irade", 5], "Garson yanına geldi, fısıldadı: \"On bir yıldır buradayım. İlk siz.\" Aşçı mutfaktan çıktı, elini sıktı.", "m7 h-30 i1", "Üç dedin, on dokuz oldu. Tatlının üstüne pilav koymuşsun. Yedin; fena değildi.", "m5 h-60 s-1"],
         ["Kule", null, "On bir kat. Mimar bir hanım taşıyıcı sisteme baktı: \"Patates iyi fikir.\" Yıkılmadı; sen yıkıldın, şezlonga.", "m8 h-60 s-1"]),
@@ -269,7 +270,7 @@ export const KART_SAHNE = {
   t: "Dönmeye bir gün var. Köşede dönen bir kartpostal rafı, bir pul makinesi, ipe bağlı bir kalem. Kime?",
   yolla: "Yazdın, bir cümle; ikinci cümle sığmadı. {ye} yola çıktı. Sen ondan önce varırsın.",
   hicbiri: ["Kimseye", "Rafı bir tur döndürdün. Kart almadın. Kalem ipinde sallanıyor."],
-  geldi: "Kartın geldi! Üstünde {yer}, arkasında sen: \"{kart}\" Sen on gündür buradaydın; kart daha yeni. Dolaba astım.",
+  geldi: "Kartın geldi! Üstünde {yer}, arkasında sen: \"{kart}\" Sen çoktan döndün; kart daha yeni. Dolaba astım.",
 };
 export const ACENTE = {
   ad: "Rüzgâr Turizm", alt: "Yokuş Han'ın altı. Camda güneşten solmuş bir palmiye, tezgâhta Nalan Hanım: iskeleden öteye geçmemiş, bütün tarifeleri ezbere biliyor.",
@@ -292,7 +293,7 @@ export const PASAPORT = {
   var: "geçerli: {t}",
 };
 export const VIZE = {
-  ad: "Vize dosyası", not: "Altmış avro ve otuz sekiz kâğıt: banka dökümü, işten yazı, sigorta, iki fotoğraf, bir umut. On beş gün.",
+  ad: "Vize dosyası", not: "{avro} avro ve otuz sekiz kâğıt: banka dökümü, işten yazı, sigorta, iki fotoğraf, bir umut. On beş gün.",
   verdi: "Dosya kalındı; memur bir kere açtı, bir kere kapattı. \"Bekleyin,\" dedi. En uzun kelime.",
   tamam: "Vizen çıktı! Pasaportta yarım sayfa: yeşil, parlak, çok ciddi. {t} gününe kadar.",
   ret: "\"Ziyaretinizin amacı ve koşulları güvenilir bulunmadı.\" Bir kâğıt, bir çarpı. Amacın dondurmaydı.",

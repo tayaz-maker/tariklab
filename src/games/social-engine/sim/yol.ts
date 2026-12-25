@@ -129,7 +129,7 @@ export function acenteSheet(w: World): Sheet {
       return { id: `sec:${i + 1}`, label: `${y.ad} · ${y.gece} gece · ${tl(hesap(w, y, neyle(w, y)[0] ?? "ucak", []))}${v?.gitti[y.id] ? " ✓" : ""}`, ...(why ? { off: why } : {}) };
     }),
   });
-  if ((v?.pas ?? 0) > m + 90 * DAY && (v?.vize ?? 0) < m + 20 * DAY) groups.push({ title: VIZE.ad, note: VIZE.not, actions: [{ id: "vize", label: `Dosyayı ver · ${tl(vizeTl(w))} · 🎲 %${Math.round(vizeSans(w) * 100)}`, ...(v?.bas ? { off: "bekleyen işin var" } : (v?.f.ret ?? 0) > m ? { off: "yeni ret; biraz bekle" } : all < vizeTl(w) ? { off: "yetmiyor" } : {}) }] });
+  if ((v?.pas ?? 0) > m + 90 * DAY && (v?.vize ?? 0) < m + 20 * DAY) groups.push({ title: VIZE.ad, note: VIZE.not.replace("{avro}", String(vizeAvro(m))), actions: [{ id: "vize", label: `Dosyayı ver · ${tl(vizeTl(w))} · 🎲 %${Math.round(vizeSans(w) * 100)}`, ...(v?.bas ? { off: "bekleyen işin var" } : (v?.f.ret ?? 0) > m ? { off: "yeni ret; biraz bekle" } : all < vizeTl(w) ? { off: "yetmiyor" } : {}) }] });
   return { title: ACENTE.ad, sub: ACENTE.alt, lines, groups };
 }
 const adi = (w: World, k: string): string => (k.startsWith("cocuk:") ? (w.player.love.kids[Number(k.slice(6))]?.name ?? "çocuk") : (who(w, k)?.title ?? "biri"));

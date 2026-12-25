@@ -247,6 +247,16 @@ const DRAW: Record<string, (g: Pix) => void> = {
   cark: (g) => {
     g.e(8, 7, 6, 6, C.pink).e(8, 7, 4.6, 4.6, C.ink).r(8, 2, 1, 11, C.cream).r(3, 7, 11, 1, C.cream).l(8, 7, 4, 15, C.grey).l(8, 7, 12, 15, C.grey).r(7, 0, 3, 3, C.gold).r(13, 6, 3, 3, C.cyan).r(7, 12, 3, 3, C.green).r(0, 6, 3, 3, C.violet);
   },
+  // an eye that has just seen something
+  gozac: (g) => {
+    g.e(8, 9, 7, 4.4, C.cream).e(8, 9, 3.4, 3.4, C.blue).e(8, 9, 1.6, 1.6, C.ink).p(7, 8, C.cream).r(3, 2, 1, 3, C.gold).r(8, 1, 1, 3, C.gold).r(13, 2, 1, 3, C.gold);
+  },
+  cekcek: (g) => {
+    g.r(3, 2, 8, 9, C.cream).r(3, 2, 8, 1, lt(C.cream)).r(4, 1, 2, 2, C.brown).r(7, 0, 3, 3, C.blue).r(3, 7, 8, 1, C.blue).r(2, 11, 12, 1, C.grey).r(13, 9, 2, 2, C.brown).e(6.5, 13, 2.6, 2.6, C.ink).e(6.5, 13, 1.2, 1.2, C.grey);
+  },
+  bavul: (g) => {
+    g.r(6, 1, 5, 1, C.grey).r(6, 1, 1, 3, C.grey).r(10, 1, 1, 3, C.grey).r(2, 4, 12, 10, C.violet).r(2, 4, 12, 1, lt(C.violet)).r(2, 8, 12, 1, dk(C.violet)).r(4, 4, 1, 10, dk(C.violet)).r(11, 4, 1, 10, dk(C.violet)).r(7, 7, 2, 3, C.gold);
+  },
   // a tall case behind glass, with tonight in it
   afis: (g) => {
     g.r(3, 1, 10, 13, C.ink).r(4, 2, 8, 11, C.violet).e(8, 6, 2.6, 2.6, C.gold).r(5, 10, 6, 1, C.cream).r(5, 11, 4, 1, C.cream).r(5, 14, 1, 2, C.grey).r(10, 14, 1, 2, C.grey);

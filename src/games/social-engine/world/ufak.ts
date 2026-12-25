@@ -11,7 +11,7 @@ const S = (id: string, need: string, t: string, ...ways: Way[]): Sahne => ({ id,
 export const DESTE = {
   ad: "Sabah destesi", alt: "Kepenk inik, önünde ipli bir deste. Nurettin Bey kepengin arkasından konuşuyor: \"Sekiz kapı, yedi buçuk. İpi geri getir.\"",
   kapali: "Deste gitmiş. Yerde ıslak bir dikdörtgen var; gazete kadar.",
-  tl: 11, uzak: 15, posetli: 1,
+  tl: 8, uzak: 11, posetli: 1,
   yol: ["Çarşı yakası", "Karşı yaka"],
   aldi: ["Deste kolunun altında, mürekkebi gömleğinde. İlk kapı: {k}.", "İpi çözdün, cebine koydun. Sokak senin; bir de fırının. İlk kapı: {k}."],
   birak: [
@@ -94,5 +94,6 @@ export const COPTE: Sahne[] = [
     ["Bırak, orada dursun", null, "Bıraktın. İki sokak sonra hâlâ düşünüyordun. Çorba da düşünüyordu herhâlde.", "y-2 m-1"]),
   S("zabita", "", "Zabıta arabası yavaşladı. Memur çekçeğe baktı, sana baktı, deftere baktı. \"Biliyorsun, bunlar toplanıyor.\"",
     ["\"Son çöp memur bey, sonra dönüyorum\"", ["karizma", 4], "\"Son çöp,\" dedi. Camı kapattı, yine açtı: \"Bizim oradaki kartonlar arka kapıda.\" Belediyenin kartonu en temizi.", "m4 i1 !karton", "Çuvalı aldı, çekçeği bıraktı: \"Araba Cabbar'ın, onunla uğraşamam.\" Boş çekçek daha çok ses çıkarıyor.", "m-5 !bosalt"],
-    ["Yan sokağa çek", ["sokak", 4], "Keten Sokak'ta bir duvara döndün, çekçekle birlikte duvar oldunuz. Araba geçti. Duvarda bir kedi: \"Miyav.\" O da saklanıyor.", "m4 r1", "Yan sokak çıkmazdı, zabıta da oradaymış. Güldünüz. Çuvalın yarısını aldı, yarısını bıraktı: \"Yakalanma payı.\"", "m0 !yarim"]),
+    ["Yan sokağa çek", ["sokak", 4], "Keten Sokak'ta bir duvara döndün, çekçekle birlikte duvar oldunuz. Araba geçti. Duvarda bir kedi: \"Miyav.\" O da saklanıyor.", "m4 r1", "Yan sokak çıkmazdı, zabıta da oradaymış. Güldünüz. Çuvalın yarısını aldı, yarısını bıraktı: \"Yakalanma payı.\"", "m0 !yarim"],
+    ["Çuvalı kendin indir", null, "İndirdin. Memur bir çuvala baktı, bir sana. \"Bu akşam geç kaldık diyelim,\" dedi, yarısını geri koydu. Araba gitti; tepe lambası köşede bir kere döndü.", "m-1 y1 !yarim"]),
 ];

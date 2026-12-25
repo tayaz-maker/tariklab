@@ -3,15 +3,14 @@
 // is pulled from bin to bin (sim/ufak.ts). It comes after the first screen (core/late.ts).
 import type { Look, World } from "../core/types.ts";
 import { minuteOf } from "../core/time.ts";
-import { hash } from "../core/rng.ts";
 import { isOpen } from "../world/map.ts";
 import { olayDef } from "../sim/olay.ts";
 import { matchLookOf } from "../sim/yuzsuz.ts";
-import { yuk } from "../sim/ufak.ts";
+import { DESTE_YER, desteVar, yuk } from "../sim/ufak.ts";
 import type { Piece } from "./feast.ts";
 import type { Pose } from "./folk.ts";
 import { c } from "./kit.ts";
-import { OUT, Pix, dk, hex, lt } from "./pix.ts";
+import { OUT, Pix, blend, dk, hex, lt } from "./pix.ts";
 import { thing, type Thing } from "./things.ts";
 
 const kept = new Map<string, Thing>();
@@ -115,19 +114,22 @@ const balonlar = (n: number, f: number): Thing => make(`balonlar${n}${f}`, () =>
 });
 /** Out of somebody's window: it is always further up than one thinks. */
 const duman = (f: number): Thing => make(`duman${f}`, () => {
-  const g = new Pix(46, 74);
-  for (let i = 0; i < 9; i++) {
-    const u = ((i + f / 6) % 9) / 9,
-      x = 20 + Math.sin(u * 7 + i) * (3 + u * 9),
-      y = 68 - u * 62,
-      r = 3 + u * 8;
-    for (let k = 0; k < r * r * 2.4; k++) {
-      const a = hash(i, k, 3) * 6.283,
-        d = Math.sqrt(hash(i, k, 5)) * r;
-      if (hash(k, i + f, 9) > u * 0.75) g.p(Math.round(x + Math.cos(a) * d), Math.round(y + Math.sin(a) * d * 0.8), hex(k % 3 ? "#5a5470" : "#8a84a0"));
+  const g = new Pix(56, 84);
+  // the window it comes out of, and what is behind it
+  g.r(17, 66, 14, 14, OUT).r(18, 67, 12, 12, hex(f % 6 < 3 ? "#ff8a3a" : "#ffb04a")).r(20, 72 - (f % 4), 3, 7 + (f % 4), hex("#ffe08a")).r(25, 70 + (f % 3), 3, 9 - (f % 3), hex("#ffe08a"));
+  for (let i = 11; i >= 0; i--) {
+    const u = ((i + f / 5) % 12) / 12,
+      x = 23 + Math.sin(u * 5 + i * 0.9) * (2 + u * 7) + u * 9,
+      y = 69 - u * 60,
+      r = 4 + u * 9,
+      ink = blend(hex("#2e2742"), hex("#8d86a6"), u);
+    for (let q = -Math.ceil(r); q <= r; q++) for (let k = -Math.ceil(r); k <= r; k++) {
+      const d = (k * k + q * q * 1.3) / (r * r);
+      if (d > 1 || (d > 0.55 && (Math.round(x) + k + Math.round(y) + q) % 2) || (u > 0.7 && (k + q * 2 + i) % 3 === 0)) continue;
+      g.p(Math.round(x + k), Math.round(y + q), q < -r * 0.3 ? lt(ink, 0.8) : ink);
     }
   }
-  return { g, ox: -22, oy: -70 };
+  return { g, ox: -23, oy: -80 };
 });
 /** What is left on a head that nobody has touched. */
 const kask = (): Thing => make("kask", () => {
@@ -184,6 +186,8 @@ export function olaydakiler(w: World, t: number): { ayakta: Ayakta[]; yatan: { l
       x = o.x + k.x,
       y = o.y + k.y;
     if (gone && i === 0) return;
+    // whoever was caught was caught a street away
+    if (o.yaka && k.f === "nebahat") return;
     // it is over when the bag is back: whoever stalked has gone, the rest go on standing there
     if (o.st === "son" && k.f === "gri") return;
     if (k.p === "yer") return void (yatan = { look, x, y });
@@ -225,7 +229,7 @@ export function olayEsya(w: World, t: number): Piece[] {
     q = o && olayDef(o.id);
   if (!o || !q) return [];
   const f3 = Math.floor(t / 110) % 3,
-    f6 = Math.floor(t / 160) % 54,
+    f6 = Math.floor(t / 160) % 60,
     sway = Math.round(Math.sin(t / 900) * 1.3),
     slow = Math.floor(t / 420) % 2,
     key = `${o.id}${o.x}${o.m}${o.st}${f3}${f6}${sway}${slow}`;
@@ -252,6 +256,17 @@ export function olayEsya(w: World, t: number): Piece[] {
   if (o.id === "kurye" && !goturuldu(w)) put(kask(), 0, -1.42, 0.03);
   if (o.id === "inme") put(thing("bench"), 0.05, -0.12, -0.2);
   return (lastOut = out);
+}
+
+/** Before it is light, in front of a shutter: a bundle with a string round it, for as long as nobody has taken it. */
+const deste = (): Thing => make("deste", () => {
+  const g = new Pix(24, 15),
+    p = hex("#e8e4f0");
+  g.r(2, 6, 20, 7, p).r(2, 6, 20, 1, c.white).r(2, 9, 20, 1, dk(p, 1.2)).r(2, 11, 20, 1, dk(p, 1.2)).r(3, 2, 18, 5, lt(p, 0.6)).r(5, 3, 9, 1, c.dark).r(5, 5, 6, 1, dk(p, 2)).r(16, 3, 4, 3, dk(p, 1.6)).r(12, 1, 2, 12, c.clay).r(2, 8, 20, 1, c.clay);
+  return { g: g.line(OUT), ox: -12, oy: -13, sh: [0, 0, 10, 2] };
+});
+export function sabahki(w: World): Piece[] {
+  return desteVar(w, minuteOf(w)) ? [{ th: deste(), x: DESTE_YER.x, y: DESTE_YER.y - 0.25, d: DESTE_YER.y - 0.25, lights: [] }] : [];
 }
 
 // ---- pulled along --------------------------------------------------------------------------------------------------------------------------------------------------------

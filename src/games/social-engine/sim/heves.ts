@@ -162,6 +162,10 @@ function olcu(w: World, id: string, ad = ""): number {
     case "kar": return v("kardan") + v("kartopu") + v("kizak");
     case "luna": return v("luna");
     case "cimen": return v("piknik");
+    case "yol": return v("yol");
+    case "deste": return v("gazete");
+    case "cekcek": return v("cekcek");
+    case "el": return v("yardim");
     default: return h.f.borcsuz ?? 0;
   }
 }
@@ -206,6 +210,9 @@ function olur(w: World, i: Istek, m: number): { ad?: string; n?: number; b?: num
     case "pota": return p.stats.saglik >= 50 && p.bio.age < 62 && !isWinter(m) ? {} : null;
     case "kar": return isWinter(m) ? {} : null;
     case "luna": return (mo === 7 && dateOf(m).d >= 19) || (mo === 8 && dateOf(m).d <= 2) ? {} : null;
+    case "yol": return p.money + p.fin.bank >= 320 && !p.yol?.soz && !p.law.trial ? {} : null;
+    case "deste": case "cekcek": return p.stats.saglik >= 45 && p.bio.age < 66 ? {} : null;
+    case "el": return dayOf(m) >= 10 ? {} : null;
     case "cimen": return mo >= 5 && mo <= 8 && friends(w, 16).length ? {} : null;
     default: return {};
   }

@@ -60,7 +60,7 @@ export const NEDEN: Record<string, Neden> = {
   isgordu: { k: "huzur", g: 20, h: 9, t: "Ellerin iş gördü bugün. Cebin az, omzun çok ağır; ikisi de helal." },
   yolvar: { k: "nese", g: 26, h: 40, t: "Cebinde bir bilet var. Günde üç kere bakıyorsun: {ad}." },
   kacamak: { k: "huzur", g: 44, h: 60, t: "{ad} hâlâ kulağında. Mahalle biraz daha yavaş akıyor." },
-  tatil: { k: "huzur", g: 56, h: 120, t: "{ad} dönüşü. Bavul boşaldı, sen daha boşalmadın; iyi ki." },
+  tatil: { k: "huzur", g: 56, h: 96, t: "{ad} dönüşü. Bavul boşaldı, sen daha boşalmadın; iyi ki." },
   balon: { k: "nese", g: 60, h: 50, t: "Bir vadinin üstünde, bir sepette, bir alevin altında durdun. Yer çekimi sana artık bir öneri." },
   kazandin: { k: "nese", g: 38, h: 5, t: "Kazandın. Zar iyiydi ama onu söylemeyeceksin." },
   saha: { k: "nese", g: 34, h: 5, t: "Halı saha. Dizin ağrıyor, yüzün gülüyor." },

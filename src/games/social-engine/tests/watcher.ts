@@ -42,7 +42,7 @@ import { saatOf } from "../sim/saat.ts";
 import { sonCuma } from "../sim/hobi.ts";
 import type { Cause } from "../world/fate.ts";
 
-export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci", "oyuncu"] as const;
+export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci", "oyuncu", "yolcu"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {
   const kind = KINDS[seed % KINDS.length],
     w = createWorld(seed, "Ada"),
@@ -298,6 +298,26 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
       gordu: {}, kitap: [], okudu: [], bilir: {}, paket: [], verdi: {}, f: {},
     };
   }
+  if (kind === "yolcu") {
+    // a ticket for Saturday and somebody who comes along; or a booklet and a stamp on their way; or a cart in one's hands, a card in the post and a
+    // visit that is owed. And all summer long whatever the street gets up to
+    const turn = Math.floor(seed / KINDS.length) % 3,
+      d = 48 + (seed % 6);
+    w.tick = (d * DAY + hm(turn === 2 ? 19 : 9) - START_MIN) * TPM;
+    const now = minuteOf(w);
+    know(["elif", "riza", "songul"], 70);
+    for (const id of p.phone.who) p.met[id] = { n: 1, day: 0, facts: 0, small: 0, news: 0 };
+    p.money = 1900;
+    p.rent.due = now + 20 * DAY;
+    p.phone.plan = now + 2 * DAY;
+    let on = d + 1;
+    while (dowOf(on * DAY) !== 5) on++;
+    p.yol = {
+      at: null, soz: turn ? null : { yer: "agva", kim: seed % 2 ? ["elif"] : [], ne: "otobus", m: on * DAY + hm(8), tl: 320 }, pas: turn === 1 ? 0 : 1e9, vize: 0,
+      bas: turn === 1 ? { k: seed % 2 ? "pasaport" : "vize", m: (d + 3) * DAY + hm(10), ok: seed % 4 > 1 ? 1 : 0 } : null, gitti: {}, posta: turn === 2 ? [{ kim: "kin:anne", yer: "bozcaada", m: (d + 2) * DAY, i: 0 }] : [], f: {},
+    };
+    p.sok = { next: d + 1, son: {}, dost: turn === 2 ? [{ id: "kurye", m: (d + 4) * DAY + hm(18) }] : [], f: {}, ...(turn === 2 ? { cek: { m: now, kg: { kagit: 14 }, had: ["1"], bul: [] } } : {}) };
+  }
   if (kind === "unlu") {
     const turn = Math.floor(seed / KINDS.length) % 3;
     p.money = 2600;
@@ -498,6 +518,7 @@ function minutes(): (w: World) => Seen[] {
     if (a.held === "memleket" && b.held !== "memleket") see("memleketten döndü", "aile");
     if (a.love.plan?.on && !b.love.plan?.on && a.love.stage === 3 && b.love.stage === 3 && !at && b.held !== "dugun") see("sandalye boş kaldı", "aile");
     if (a.held === "asker" && b.held !== "asker") see("askerden döndü", "asker");
+    if (a.held === "uzak" && b.held !== "uzak") see("yoldan döndü", "ev");
     if (a.held === "cezaevi" && !b.held) see("kapı açıldı", "polis");
     if (a.career.job && !b.career.job) see("işini kaybetti", "isten");
     if (a.shop && !b.shop) see("dükkân battı", "borc");

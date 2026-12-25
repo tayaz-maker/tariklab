@@ -215,8 +215,29 @@ YER.hoop = () => {
   for (let y = 0; y < 9; y++) for (let x = 0; x < 6; x++) if (!(x === 4 && y > 4)) g.p(17 + x * 2 + Math.round((y / 9) * (2.5 - x) * 0.7) + (y % 2), 29 + y, c.white);
   return { g: g.line(OUT), ox: -13, oy: -60, sh: [10, 11, 13, 4] };
 };
+/** A board on the pavement with a palm on it: whoever stops before it has already been there, a little. */
+YER.acente = () => {
+  const g = new Pix(40, 50);
+  g.r(6, 14, 28, 31, c.woodD).r(7, 15, 26, 29, hex("#3fa8e0")).r(7, 32, 26, 12, hex("#ffe0a0")).r(7, 30, 26, 3, hex("#2f8fd0")).e(27, 20, 3, 3, c.gold);
+  g.l(15, 38, 17, 24, c.wood).l(16, 38, 18, 24, c.wood);
+  for (const [x, y] of [[-7, 3], [-6, -2], [-1, -5], [5, -3], [8, 2]]) g.l(17, 24, 17 + x, 24 + y, c.leaf).l(17, 25, 17 + x, 25 + y, dk(c.leaf));
+  g.r(20, 40, 11, 2, c.red).r(22, 36, 1, 5, c.white).r(19, 35, 7, 1, c.red).r(8, 45, 2, 3, c.iron).r(30, 45, 2, 3, c.iron);
+  plaque(g, 20, 1, "TURİZM", "#1fa39a", "#fff2d0");
+  return { g: g.line(OUT), ox: -20, oy: -47, sh: [0, 0, 14, 2] };
+};
+/** Paper in bales, tins flattened, a scale that has never been wrong in Cabbar's favour more than a kilo. */
+YER.hurda = () => {
+  const g = new Pix(44, 40);
+  for (const [x, y, w, k] of [[2, 25, 20, "#c89a5a"], [5, 16, 18, "#d8b07a"], [24, 27, 17, "#4fa8e8"]] as const) {
+    const h = y === 27 ? 10 : 10;
+    g.r(x, y, w, h, hex(k)).r(x, y, w, 1, lt(hex(k), 2)).r(x, y + h - 1, w, 1, dk(hex(k), 1.4)).r(x + 5, y, 1, h, dk(hex(k), 2)).r(x + w - 6, y, 1, h, dk(hex(k), 2));
+    for (let q = 0; q < 5; q++) g.r(x + 1 + ((q * 7) % (w - 3)), y + 2 + ((q * 3) % (h - 4)), 3, 1, q % 2 ? lt(hex(k), 1.4) : dk(hex(k)));
+  }
+  g.r(30, 8, 2, 20, c.steel).r(24, 12, 14, 1, c.steel).e(31, 7, 4, 4, c.white).e(31, 7, 3, 3, hex("#ffe08a")).l(31, 7, 33, 5, c.red).r(23, 13, 5, 1, c.iron).r(35, 13, 5, 1, c.iron);
+  return { g: g.line(OUT), ox: -22, oy: -36, sh: [0, 0, 18, 3] };
+};
 /** The six plates and the tower: which, where they stand. Nothing here is in anybody's way. */
 export const DIKILI: { k: string; x: number; y: number; a?: number }[] = [
   { k: "levha", x: 44, y: 8.3, a: 0 }, { k: "levha", x: 50.2, y: 9.35, a: 1 }, { k: "levha", x: 119, y: 13.5, a: 2 }, { k: "levha", x: 50, y: 19.7, a: 3 }, { k: "levha", x: 97.2, y: 26.2, a: 4 }, { k: "levha", x: 112.9, y: 21.95, a: 5 },
-  { k: "kule", x: 115.3, y: 33 }, { k: "salon", x: 70.4, y: 9.42 }, { k: "afis", x: 41, y: 24.1 }, { k: "kitaplik", x: 100.6, y: 9.42 }, { k: "jeton", x: 79.4, y: 9.42 }, { k: "sandal", x: 97.75, y: 31.6 },
+  { k: "kule", x: 115.3, y: 33 }, { k: "salon", x: 70.4, y: 9.42 }, { k: "afis", x: 41, y: 24.1 }, { k: "kitaplik", x: 100.6, y: 9.42 }, { k: "jeton", x: 79.4, y: 9.42 }, { k: "sandal", x: 97.75, y: 31.6 }, { k: "acente", x: 119.2, y: 9.42 }, { k: "hurda", x: 67.2, y: 3.6 },
 ];

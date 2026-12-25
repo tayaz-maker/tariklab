@@ -21,6 +21,7 @@ import {
 import { dalisBasla, dalisGrup, karPress, karSheet, lunaGunu, lunaPress, lunaSheet, sandalPress, sandalSheet, suAct, suGrup, suMinute, suPress, suSans, suTale, yuzucu } from "./su.ts";
 import { BILARDOCU, POTACI, YARISCI } from "../world/oyun.ts";
 import { copBak, cekPress, cekSheet, destePress, desteSheet, kapiya, ufakAct, ufakBaslik, ufakLines, ufakMinute, ufakTale } from "./ufak.ts";
+import { KONUSAN } from "../world/olay.ts";
 import { bilgi, kalpEl, kursGrup, kursPress, olayAct, olayBak, olayBaslik, olayDef, olayLines, olayMinute, olaySans, olayTale, olayTick } from "./olay.ts";
 import { YOL_LABEL, acentePress, acenteSheet, pasaportGrup, pasaportPress, pasaportYeri, yolAct, yolBaslik, yolCall, yolDates, yolDo, yolLines, yolMinute, yolNow, yolTale } from "./yol.ts";
 import { rnd2 } from "../core/rng.ts";
@@ -73,7 +74,9 @@ function olayYuz(w: World, at: At, a: string): View["who"] {
   const o = olayDef(a),
     door = at.id.startsWith("dost"),
     f = o?.sahne[0]?.f ?? "h1";
-  return { name: door ? (o?.sonra?.[0] ?? "") : (o?.kimin?.[1].split(" ").slice(-2).join(" ") ?? o?.ad ?? ""), look: matchLookOf(door && a === "cocuk" ? "defne" : f), ...(f === "defne" ? { kid: true } : {}) };
+  // a name out of "from the same firm, Yunus"; or what they are, where nobody has said one
+  const ad = o?.kimin?.[1].split(" ").filter((x) => x[0] !== x[0].toLocaleLowerCase("tr")).join(" ");
+  return { name: door ? (o?.sonra?.[0] ?? "") : (ad || (KONUSAN[a] ?? o?.ad ?? "")), look: matchLookOf(f), ...(f === "defne" ? { kid: true } : {}) };
 }
 export const disOwn = (at: At): boolean => at.score === 1;
 export function disAct(w: World, id: string, ok: boolean): string {

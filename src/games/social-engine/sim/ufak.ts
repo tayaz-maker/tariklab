@@ -26,7 +26,7 @@ const one = <T>(w: World, l: readonly T[], k: number): T => l[Math.floor(hash(w.
 
 // ---- a bundle with a string round it ------------------------------------------------------------------------------------------------------------------------------
 /** The shutter it lies in front of, and until when. */
-export const DESTE_YER = { x: 19.3, y: 9.6 };
+export const DESTE_YER = { x: 19.4, y: 10.2 };
 const BAS = hm(5),
   SON = hm(6, 40),
   TESLIM = hm(7, 30);
@@ -128,7 +128,7 @@ function bitti(w: World, g: Gig): string {
   s.f.gazSon = day;
   s.f.gazArd = ard;
   p.done.gazete = (p.done.gazete ?? 0) + 1;
-  const week = ard % 6 === 0 ? 10 : 0,
+  const week = ard % 6 === 0 ? 6 : 0,
     got = earn(w, g.pay + tip + week);
   p.money = r2(p.money + got);
   oddDone(w);
@@ -159,8 +159,8 @@ export function desteGec(w: World): string {
 }
 
 // ---- a cart with a sack on it ------------------------------------------------------------------------------------------------------------------------------------------
-export const CEKCEK_YER = { x: 66.6, y: 4.4 };
-const DOLU = 78,
+export const CEKCEK_YER = { x: 66.5, y: 3.6 };
+const DOLU = 64,
   GETIR = hm(23);
 const cekAcik = (m: number): boolean => todOf(m) >= hm(10) && todOf(m) < hm(23);
 export const yuk = (w: World): number => Object.values(w.player.sok?.cek?.kg ?? {}).reduce((s, v) => s + v, 0);
@@ -247,7 +247,7 @@ export function copBak(w: World, i: number, ask: Ask): string {
       c.kg[k] = Math.round(((c.kg[k] ?? 0) + got) * 10) / 10;
       return got;
     },
-    sum = put("kagit", (late ? 5 : 2.5) + h(2) * (late ? 6 : 4)) + put("plastik", 0.8 + h(3) * 2.2) + put("teneke", h(4) * 1.5) + put("cam", h(5) < 0.5 ? h(5) * 7 : 0);
+    sum = put("kagit", (late ? 3.4 : 1.6) + h(2) * (late ? 4 : 2.6)) + put("plastik", 0.4 + h(3) * 1.3) + put("teneke", h(4) * 0.9) + put("cam", h(5) < 0.5 ? h(5) * 5 : 0);
   p.done.cop = (p.done.cop ?? 0) + 1;
   hold(w, "cekcek", 5);
   // whoever has the way of it finds what was not meant to be found
@@ -306,9 +306,8 @@ export function ufakAct(w: World, q: At, way: number, ok: boolean): string {
       else if (word === "kuru" && s.deste) s.deste.islak = -9;
       else if (word === "islan" && s.deste) s.deste.islak += 4;
       else if (word === "sira") s.f.sira = 1;
-      else if (c && word === "karton") c.kg.kagit = Math.min(DOLU, (c.kg.kagit ?? 0) + 17);
-      else if (c && word === "yari") c.kg.kagit = (c.kg.kagit ?? 0) + 5;
-      else if (c && word === "hep") c.kg.kagit = (c.kg.kagit ?? 0) + 9;
+      // no more than the sack will hold
+      else if (c && (word === "karton" || word === "yari" || word === "hep")) c.kg.kagit = (c.kg.kagit ?? 0) + Math.max(0, Math.min(DOLU - yuk(w), word === "karton" ? 17 : word === "hep" ? 9 : 5));
       else if (c && word === "bosalt") c.kg = {};
       else if (c && word === "yarim") for (const z of Object.keys(c.kg)) c.kg[z] = Math.round(c.kg[z] * 5) / 10;
     }, (letter, v) => {
@@ -326,7 +325,9 @@ export function ufakMinute(w: World, m: number): void {
     p.sok!.cek = null;
     return;
   }
-  w.toast = { text: tart(w, [CEKCEK.gecti]), tick: w.tick };
+  const said = tart(w, [CEKCEK.gecti]);
+  w.toast = { text: said, tick: w.tick };
+  w.feed.push({ m, text: said });
 }
 export function ufakLines(w: World): [string, string][] {
   const d = w.player.done,

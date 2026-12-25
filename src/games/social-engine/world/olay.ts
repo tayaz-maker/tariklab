@@ -29,6 +29,8 @@ export type Olay = {
   sonra?: [string, string, string];
 };
 const S = (id: string, t: string, ...ways: Way[]): Sahne => ({ id, t, ways });
+/** Whose face stands beside the question, where nobody has said a name: what they are. */
+export const KONUSAN: Record<string, string> = { lokma: "Masadaki adam", gaz: "Karanlıktaki komşu", duman: "Aşağıdakiler", cocuk: "Defne", savci: "Nezihe Hanım", adim: "Genç kadın", ayna: "Haklı olan", kaput: "Direksiyondaki", marti: "Şemsiyeli kadın", zabita: "Simitçi", boru: "Leğenli kadın", konvoy: "Damat", balonlar: "Balonlu genç" };
 const hm = (h: number, m = 0): number => h * 60 + m;
 
 export const OLAYLAR: Olay[] = [
@@ -60,7 +62,7 @@ export const OLAYLAR: Olay[] = [
   {
     id: "kurye", ad: "Devrilen motor", agir: true, kimin: ["baris", "aynı şirketten Yunus"], saat: [hm(11), hm(23)], sik: 6, dk: 40,
     gor: "Bir fren, bir çatırtı. Motor yan yatmış, kurye yerde oturuyor. Pizza kutusu ayakta kalmış, tek başına.",
-    yer: [[46.5, 11.6], [64.5, 11.6], [89.5, 11.6], [105.5, 11.6]],
+    yer: [[40.5, 11.6], [64.5, 11.6], [89.5, 11.6], [105.5, 11.6]],
     sahne: [{ f: "yunus", x: 0, y: 0, d: 1, p: "otur" }, { f: "h1", x: 1.7, y: -0.3, d: -1, p: "konus" }], esya: ["motor", "kutu"],
     adim: [S("kurye", "Boynunu tutuyor, bileği ters duruyor. \"Bir şeyim yok abi, siparişim soğuyor,\" diyor. Biri kaskını çıkarmaya uzandı.",
       ["\"Kaska dokunma!\" Yolu kapat, 112'yi ara", null, "Montunu yola serdin, arabalar kenardan aktı. \"Kaskımı çıkarayım mı?\" dedi. \"Hayır,\" dedin, \"onu onlar çıkarsın.\" Ambulanstaki kaska baktı, sana baktı: \"Boynunda çatlak var. İyi ki.\"", "y7 i6 m3 !ambulans !bildi !kurtuldu"],
@@ -126,7 +128,7 @@ export const OLAYLAR: Olay[] = [
   {
     id: "cocuk", ad: "Kayıp çocuk", saat: [hm(10), hm(18)], kuru: true, sik: 8, dk: 30,
     gor: "Dört beş yaşlarında bir çocuk, elinde bir balon. Ağlamıyor. Ağlamamaya çalışıyor; daha zor olanı.",
-    yer: [[12.5, 22.6], [27.5, 20.5], [92.5, 19.6], [41.5, 16.6]],
+    yer: [[12.5, 22.6], [27.5, 20.5], [92.5, 20.6], [41.5, 16.6]],
     sahne: [{ f: "defne", x: 0, y: 0, d: 1 }], esya: ["balon"],
     adim: [S("cocuk", "\"Annem buradaydı,\" diyor, yeri gösteriyor. Yerde bir anne yok; bir iz de yok. Adı Defne, yaşı bir el.",
       ["Çömel. \"Olduğumuz yerde bekleyelim\"", null, "\"Gelir mi?\" dedi. \"Gelir,\" dedin. Aranızda bir metre, ikiniz de aynı yöne baktınız. On dakika sonra bir kadın koşarak geldi, sarıldı, kızdı, yine sarıldı. \"Yerinden ayırmamışsınız,\" dedi. En çok buna ağladı.", "y6 i5 m7 !bildi !kurtuldu"],
@@ -151,7 +153,7 @@ export const OLAYLAR: Olay[] = [
   {
     id: "vapur", ad: "Yedi vapuru", kimin: ["cemil", "babası Sadık Amca"], saat: [hm(22, 30), hm(5)], sik: 6, dk: 45,
     gor: "Pijamalı yaşlı bir adam, elinde bir bavul, iskeleye doğru yürüyor. Terliğinin teki yok. Acelesi var.",
-    yer: [[30.5, 24.6], [62.5, 24.6], [97.5, 24.6], [44.5, 24.6]],
+    yer: [[31.5, 24.6], [62.5, 24.6], [97.5, 24.6], [44.5, 24.6]],
     sahne: [{ f: "sadik", x: 0, y: 0, d: -1 }], esya: ["bavul"],
     adim: [S("vapur", "\"Yedi vapuru,\" dedi. \"Kaçırırsam Nermin kızar.\" Saat gece. O vapur kırk yıldır yok. Bavul hafif; içinde bir çift beyaz eldiven.",
       ["\"Yediye daha var. Bir çay içelim mi?\"", null, "\"Var mı?\" dedi, saate baktı; saat bileğinde değildi. Yan yana yürüdünüz, Nermin'i anlattı: beyaz eldiven, 1962. Sokağın başında oğlu bekliyordu, elinde bir terlik. \"Her kış bir kere gidiyor,\" dedi. \"Bu sefer yalnız gitmemiş.\"", "y9 m6 i5 !bildi !kurtuldu"],
@@ -163,7 +165,7 @@ export const OLAYLAR: Olay[] = [
   {
     id: "adim", ad: "Arkasındaki adım", saat: [hm(21, 30), hm(2)], sik: 6, dk: 12,
     gor: "Bir kadın hızlı yürüyor. Yirmi adım arkasında biri de hızlı yürüyor. Kadın karşıya geçti. O da geçti.",
-    yer: [[66.5, 11.6], [18.5, 11.6], [100.5, 24.6], [78.5, 24.6]],
+    yer: [[66.5, 11.6], [18.5, 11.6], [101.5, 24.6], [78.5, 24.6]],
     sahne: [{ f: "ayse", x: 0, y: 0, d: 1, p: "tel" }, { f: "gri", x: -3.2, y: 0.1, d: 1 }],
     adim: [S("adim", "Kadın sana baktı. Bir şey demedi. Telefonu kulağında, ekranı kapalı.",
       ["\"Ayşe! Nerede kaldın?\" deyip yanında yürü", null, "Adı Ayşe değildi. \"Geç kaldım, kusura bakma,\" dedi. Koluna girmeden, yanında yürüdün. Arkadaki adım yavaşladı, bir vitrine baktı; vitrin boştu. Kapısına kadar üç cümle konuştunuz. Üçüncüsü \"sağ ol\"du.", "y8 i5 m3 !bildi !kurtuldu"],
@@ -213,7 +215,8 @@ export const OLAYLAR: Olay[] = [
     adim: [S("zabita", "\"Üç dakika,\" dedi, \"üç dakika sende dursun.\" Tezgâhta elli simit var. Zabıta defterini açtı.",
       ["Tezgâhı al, bir apartmana gir", ["sokak", 4], "Kapı açıktı. Merdivende sen, elli simit ve bir komşu; komşu bir şey sormadı, bir simit aldı. Zabıta gitti. \"Borcum ne?\" dedi simitçi. \"Komşu bir simit yedi,\" dedin.", "y4 m6 i2 r1 h-14", "Kapı kilitliymiş. Sen, tezgâh ve zabıta, üçünüz kapıda. Memur bir simit aldı, parasını verdi, tutanağı yazdı. Kanun kanun, simit simit.", "y3 m1 p-10"],
       ["Memurla konuş", ["karizma", 5], "\"Biliyorum,\" dedi memur, \"benim babam da simitçiydi.\" Saatine baktı. \"On dakika sonra buradan geçeceğim.\" On dakika uzun süre. Yirmi beş simit sattı.", "y4 i4 m4", "\"Bana mı anlatıyorsun?\" dedi memur. Anlattın. O da sana anlattı; daha uzun. Tutanak yazıldı ama yarısı indirimli.", "y2 m0"],
-      ["Bir simit al, seyret", null, "Susamlıydı. Zabıta tezgâhı arabaya koydu, simitçi arkasından baktı. Sen de baktın. Simit bitmedi bir türlü.", "p-1 h-10 y-2 m-2"])],
+      ["Bir simit al, seyret", null, "Susamlıydı. Zabıta tezgâhı arabaya koydu, simitçi arkasından baktı. Sen de baktın. Simit bitmedi bir türlü.", "p-1 h-10 y-2 m-2"],
+      ["Ayakkabının bağını bağla", null, "Bağcık uzundu, zabıta kısa sürdü. Kalktığında köşede yalnız susam kalmıştı. Güvercinler topladı; tutanak tutulmadı.", "y-2 m-3"])],
     gec: "m0 y-1", kendi: "Zabıta bir simit tezgâhı toplamış. Martılar arabanın peşinden gitmiş.",
   },
   {

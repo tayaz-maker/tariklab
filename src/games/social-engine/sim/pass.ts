@@ -170,6 +170,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
     if (b.held === "hastane") say("hastane", "Yere yığıldın; gözünü hastanede açtın.");
     if (a.held === "asker") say("asker", w.toast?.text ?? "Tezkereyi aldın, döndün.");
     if (a.held === "memleket") say("aile", w.toast?.text ?? "Memleketten döndün.", { app: "aile" });
+    if (a.held === "uzak") say("ev", w.toast?.text ?? "Döndün.");
     if (b.held === "kaldirim") say("hal", "Uykusuzluktan olduğun yerde sızdın.");
     if (a.held === "cezaevi" || a.held === "nezaret" || a.held === "tutuklu") if (!b.held) say("polis", (a.held === "cezaevi" && w.toast?.text) || "Dışarıdasın. Mahalle bıraktığın yerde, sen biraz değiştin.");
   }

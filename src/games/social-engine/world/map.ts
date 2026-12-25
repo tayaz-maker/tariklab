@@ -526,8 +526,8 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "luna", label: "Lunaparka gir", x: 94.5, y: 21.2 },
   { id: "kar", label: "Karda oyna", x: 27.6, y: 17.6 },
   // before it is light, in front of the bookseller's shutter; at the end of the lane with the workshop; under the block on the hill
-  { id: "deste", label: "Gazete destesini al", x: 19.3, y: 9.6 },
-  { id: "hurda", label: "Hurdacı Cabbar", x: 66.6, y: 4.4 },
+  { id: "deste", label: "Gazete destesini al", x: 19.4, y: 10.2 },
+  { id: "hurda", label: "Hurdacıya uğra", x: 66.5, y: 3.6 },
   { id: "acente", label: "Rüzgâr Turizm'e gir", x: 119.2, y: 9.6 },
   { id: "cicekci", label: "Amgülü'nden çiçek al", x: 41, y: 15.5 },
   { id: "cesme", label: "Ampınar'dan iç", x: 11, y: 24.4 },

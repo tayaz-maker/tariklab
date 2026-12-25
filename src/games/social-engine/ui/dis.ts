@@ -8,6 +8,7 @@ import { faceLook } from "../render/folk.ts";
 import { Pix, blend, dk, hex, lt } from "../render/pix.ts";
 import { faceless, matchLookOf } from "../sim/yuzsuz.ts";
 import { film } from "./nizam.ts";
+import { olayPic, ufakPic, yolPic } from "./yol.ts";
 import { chamber } from "./quarter.ts";
 import { PH as H, PW as W, stamp } from "./scene.ts";
 
@@ -368,6 +369,9 @@ export function disPic(w: World): string {
   const at = w.player.career.at;
   if (!at) return "";
   const [k, a = ""] = at.id.split(":");
+  if (k === "olay" || k === "dost") return olayPic(w, at);
+  if (k === "kapida" || k === "copte") return ufakPic(w, at);
+  if (k === "yol") return yolPic(w, at);
   if (k === "kup") return w.player.dis?.tur ? kupa(w) : "";
   if (k === "laf") return at.what === "pota" ? pota(w, a) : jeton(w, a);
   if (k === "dalis") return dipte(w, Number(a));

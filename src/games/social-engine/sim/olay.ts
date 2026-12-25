@@ -36,7 +36,11 @@ const ymd = (m: number): string => {
 };
 /** The police and the fire brigade have had the ambulance's number since the summer of 2021. */
 export const acil = (m: number, no: "110" | "155"): string => (ymd(m) >= TEK_NUMARA ? "112" : no);
-const fill = (w: World, t: string): string => t.replace(/\{(110|155)\}/g, (_, n: string) => acil(minuteOf(w), n as "110" | "155"));
+/** The number as it is that day, and what is hung on it: "155'i", and since that summer "112'yi". */
+const fill = (w: World, t: string): string => t.replace(/\{(110|155)\}('[iu])?/g, (_, n: string, ek = "") => {
+  const no = acil(minuteOf(w), n as "110" | "155");
+  return `${no}${ek && no === "112" ? "'yi" : ek}`;
+});
 /** How much one knows of what to do, from nought to three: a card in the pocket, a Saturday over a doll, what one has seen done. */
 export const bilgi = (w: World): number => Math.min(3, (w.player.done.ilkyardim ? 2 : 0) + (w.player.sok?.f.kart ? 1 : 0) + Math.min(1, Math.floor((w.player.sok?.f.bildi ?? 0) / 3)));
 
@@ -104,7 +108,8 @@ function surer(w: World, o: Olayda, m: number, ask: Ask): void {
     if (m >= o.until) bitir(w);
     return;
   }
-  if (o.st === "kac") return;
+  // nobody runs for an hour: whatever kept the clock from counting their steps, they are gone by now
+  if (o.st === "kac") return void (m > o.until + 20 && Object.assign(o, { st: "var", kacti: 1 }));
   if (!o.gor && d < 7.5 && out && !p.career.at && !w.convo && !w.fight) {
     o.gor = m;
     // whoever is walking by their own habit goes and looks; and whoever runs after somebody by habit is as fast as they are
@@ -259,7 +264,8 @@ export function olayAct(w: World, q: At, way: number, ok: boolean): string {
     n = YAKIN(o, w);
   let tail = "",
     car = "";
-  if (e) Object.assign(e, { st: "son", until: m + rint2(w, 9, 14), gor: e.gor ?? m });
+  // it stands there for as long as one stands there oneself, and a little longer
+  if (e) Object.assign(e, { st: "son", until: m + (o.agir ? 25 : 12) + rint2(w, 8, 13), gor: e.gor ?? m });
   p.done.karisti = (p.done.karisti ?? 0) + 1;
   const got = leave(w, good ? x[3] : (x[5] ?? ""), n, (word) => {
     if (word === "ambulans" || word === "itfaiye" || word === "polis") car = word;

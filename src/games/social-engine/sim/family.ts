@@ -365,8 +365,7 @@ export function depart(w: World, days: number): string {
     f = p.family!,
     m = minuteOf(w),
     t = townOf(f.town),
-    fare = tripFare(f),
-    j = p.career.job;
+    fare = tripFare(f);
   let how = "";
   if (!fromPurse(w, fare, "aile")) {
     // a ticket is always found: somebody there pays for it and writes it down
