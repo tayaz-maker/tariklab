@@ -284,6 +284,7 @@ const OWN: Record<string, (w: World, un: Fame, a: string, m: number) => void> = 
     bump(w.player, "itibar", -1.5);
     bump(w.player, "moral", -4);
     un.olay.linc = m;
+    w.player.done.rezil = (w.player.done.rezil ?? 0) + 1;
     say(w, m, `${w.player.name} canlı yayında bir şey yapmış; müziği var.`);
   },
   sicil: (w) => {

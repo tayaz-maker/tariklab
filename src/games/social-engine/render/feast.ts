@@ -68,6 +68,25 @@ const stage = (): Thing => make("sahne", () => {
   g.r(50, 36, 1, 12, c.iron).r(48, 48, 5, 1, c.iron).r(49, 33, 3, 4, c.dark).p(49, 33, c.white);
   return { g: g.line(), ox: -10, oy: -47, sh: [50, 58, 46, 6] };
 });
+const LAMBA: [number, number, string][] = [[26, 13, "#ff9ad5"], [41, 13, "#ffe08a"], [56, 13, "#9ae8ff"], [71, 13, "#ff9ad5"], [86, 13, "#ffe08a"]];
+/** A stage off a lorry: pipes, a bar of lamps, two towers of loudspeakers, and a cable everybody will trip over once. */
+const rig = (): Thing => make("konser", () => {
+  const g = new Pix(112, 78);
+  g.r(15, 8, 82, 3, c.steel).r(15, 8, 82, 1, lt(c.steel, 1.4)).r(15, 11, 82, 28, hex("#1a1040")).r(15, 8, 3, 50, c.steel).r(94, 8, 3, 50, c.steel).r(15, 8, 1, 50, lt(c.steel, 1.4)).r(94, 8, 1, 50, lt(c.steel, 1.4));
+  for (let x = 19; x < 94; x += 6) g.l(x, 8, x + 3, 10, c.iron);
+  for (const [x, y, k] of LAMBA) {
+    g.r(x - 2, y - 2, 5, 4, c.dark).r(x - 1, y + 1, 3, 2, hex(k));
+    for (let j = 0; j < 22; j++) for (let i = -Math.floor(j / 4) - 1; i <= Math.floor(j / 4) + 1; i++) if ((i + j) % 2 === 0) g.p(x + i, y + 4 + j, hex("#3a2a6a"));
+  }
+  for (const x of [2, 98]) for (let j = 0; j < 3; j++) {
+    const y = 26 + j * 13;
+    g.r(x, y, 12, 13, hex("#2a2440")).r(x, y, 12, 1, hex("#4a4468")).e(x + 6, y + 7, 4.4, 4.4, hex("#120a24")).e(x + 6, y + 7, 2, 2, hex("#6a6490"));
+  }
+  planks(g, 14, 58, 84, 12, c.wood, 6);
+  g.r(14, 70, 84, 5, hex("#2a1f63")).r(14, 70, 84, 1, c.pink);
+  for (const x of [38, 56, 74]) g.r(x, 46, 1, 14, c.iron).r(x - 2, 59, 5, 1, c.iron).r(x - 1, 43, 3, 4, c.dark).p(x - 1, 43, c.white);
+  return { g: g.line(), ox: -16, oy: -59, sh: [56, 70, 52, 6] };
+});
 const TWIGS: [number, number][] = [[19, 12], [13, 18], [24, 19], [17, 24], [10, 27], [27, 28], [21, 31], [7, 36], [14, 36], [30, 37], [23, 40]];
 /** A fir that has come on the ferry, standing in a tub. */
 const fir = (): Thing => make("cam", () => {
@@ -156,7 +175,8 @@ export function laidOut(o: Out): Piece[] {
   if (o.mid === "masa") {
     put(table(o.fair), MID[0][0], MID[0][1], 14.9);
     for (const s of Object.values(SPOTS)) if (s.t === "masa" || s.t === "karsi") put(thing("stool"), s.cx, s.cy, s.cy + 0.3);
-  } else if (o.mid) {
+  } else if (o.mid === "konser") put(rig(), MID[2][0], MID[2][1], 14.1, LAMBA);
+  else if (o.mid) {
     put(stage(), MID[2][0], MID[2][1], 14.1);
     for (const s of Object.values(SPOTS)) if (s.t === "masa") put(thing("stool"), s.cx, s.cy, s.cy + 0.3);
   }

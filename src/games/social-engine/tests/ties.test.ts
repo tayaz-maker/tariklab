@@ -16,7 +16,7 @@ import { serviceAct } from "../sim/services.ts";
 import { chanceOf } from "../sim/story.ts";
 import { MORE_ENDINGS, MORE_FIRST, MORE_SCENES } from "../sim/tales.ts";
 import { airs, changed, coldRate, railOf } from "../sim/wear.ts";
-import { FINES, KINDS, LICENCE, enrol, makeWheels, mount, roadChoose, roadNear } from "../sim/wheels.ts";
+import { FINES, KINDS, LICENCE, enrol, grave, makeWheels, mount, roadChoose, roadNear } from "../sim/wheels.ts";
 import { walkTo } from "../sim/autopilot.ts";
 import { GOZLER, SERVICES, SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
 import { ayikGrup, taniMinute, taniRate } from "../sim/tani.ts";
@@ -34,6 +34,26 @@ import { sever, yolla } from "../sim/kart.ts";
 import { bekci } from "../sim/kopek.ts";
 import { belgePay, geceTehlike, kapiTehlike, panoda, yolTehlike } from "../sim/meclis.ts";
 import { mahOf, quarterMinute } from "../sim/quarter.ts";
+import { duy } from "../sim/duygu.ts";
+import { ayir, evOf, evSay, kendince, mutfakOf, onar, pisir, pisirWhy } from "../sim/ev.ts";
+import { hevesMinute, hevesOf } from "../sim/heves.ts";
+import { ek, hobiMinute, hobiOf, hobiSay, resimYap, akildan, sokakCal, topla } from "../sim/hobi.ts";
+import { quick, tireRate } from "../sim/rpg.ts";
+import { aksDo, sor } from "../sim/aksam.ts";
+import { duckOdds } from "../sim/chase.ts";
+import { govdeMinute, govdeOf, idman, salonPress } from "../sim/govde.ts";
+import { davet, davetSans, gelecek, geziOf, geziOptions, kapi, kutupPress, ver, zevkler } from "../sim/gezi.ts";
+import { bilekGures, geceGunu, poligonAt, ringOf } from "../sim/ring.ts";
+import { dansEt } from "../sim/pist.ts";
+import { bilardoOyna, cvPay, disOf, net, potaPress, yarisYap } from "../sim/oyun.ts";
+import { karPress, lunaPress, suPress } from "../sim/su.ts";
+import { disBench } from "../sim/dis.ts";
+import { basla, bilgi, kalpSans, olayAct, olayDef, olayMinute, sokOf } from "../sim/olay.ts";
+import { cekHiz, cekPress, copBak, destePress, kapilar, kapiya } from "../sim/ufak.ts";
+import { yolAct, yolOf, yolOver } from "../sim/yol.ts";
+import { makeKid } from "../sim/child.ts";
+import { ARMAGAN, RAF } from "../world/gezi.ts";
+import { moveChance, startFight } from "../sim/fight.ts";
 import { soyle, yakin } from "../sim/sokak.ts";
 import { PAKET } from "../world/kart.ts";
 import { niyetAct, niyetler } from "../sim/sabah.ts";
@@ -892,4 +912,398 @@ test("the building: a purse, a night's sleep, a policeman at the door; and a car
   w.tick = (60 * DAY + hm(13) - 300) * TPM;
   quarterMinute(w, minuteOf(w));
   assert.ok(p.love.huzur > 50);
+});
+
+test("what is felt: the dice, a lesson, a heart, the wheel and a night", () => {
+  const w = calm(),
+    p = w.player,
+    was = { dice: chanceOf(p, { attr: "karizma", diff: 4 }), beat: olc(w).nabiz, learn: quick(p) };
+  duy(w, "calindi", "", 1.4);
+  const car = makeWheels(w, "araba", 60, 11.6, "own", {});
+  const angry = grave(w, car, 60).odds;
+  assert.ok(chanceOf(p, { attr: "karizma", diff: 4 }) < was.dice && olc(w).nabiz > was.beat && quick(p) < was.learn);
+  p.duygu!.k = "";
+  assert.ok(angry > grave(w, car, 60).odds, `${angry} at the wheel`);
+});
+test("a kitchen: a stomach, a neighbour's door, the flat, the stairs, the purse, and what a hospital may have to say to it", () => {
+  const w = calm(),
+    p = w.player;
+  home(w);
+  Object.assign(p, { held: null, hunger: 60 });
+  p.inv.erzak = 6;
+  mutfakOf(w).lv = 3;
+  const dirt = p.house.dirt ?? 0;
+  pisir(w, "corba", 0.9);
+  assert.ok(p.hunger < 40 && (p.house.dirt ?? 0) > dirt && p.inv.erzak === 5);
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  const n = by(w, "riza");
+  n.rel.player = 10;
+  n.hunger = 60;
+  ayir(w, 0);
+  evSay(w, n, "ev:tabak");
+  assert.ok(n.rel.player! > 13 && n.hunger < 30);
+  // a pan on fire is heard upstairs, paid for, and may be told of by a doctor
+  binaSheet(w);
+  const ger = p.mah!.ust!.ger,
+    had = purse(w);
+  p.career.at = { k: "hal", id: "yangin:acemi", m: minuteOf(w), what: "yangin", step: 0, score: 1 };
+  momentAct(w, "1");
+  assert.ok(p.mah!.ust!.ger > ger && purse(w) < had && omurOf(w).acik.some((q) => q.k === "yangin"));
+  // what one can do at a bench is worth something when a pipe goes, and a socket is a question of a switch
+  p.house.faults = [{ k: "priz", m: minuteOf(w) }];
+  p.energy = 90;
+  onar(w, "ev", "priz");
+  assert.equal(p.career.at?.id, "tamir:priz");
+  assert.ok(evOf(w));
+});
+test("one's own hands: coins on a pavement, a neighbour's wall, one's own wall, a pot of basil in a pan, and a paper across a desk", () => {
+  const w = calm(),
+    p = w.player,
+    h = hobiOf(w);
+  home(w);
+  p.house.items = ["saz", "boya", "saksi"].map((k, i) => ({ id: 950 + i, k, x: 8 + i, y: 5 }));
+  const taste = sumOf(p, "zevk");
+  resimYap(w, akildan(w));
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  h.resim[0].as = true;
+  assert.ok(sumOf(p, "zevk") > taste, "a picture of one's own hangs there");
+  h.resim.push({ ...h.resim[0], as: undefined, q: 0.8 });
+  const n = by(w, "cansu");
+  n.rel.player = 20;
+  hobiSay(w, n, "hob:resim");
+  assert.ok(n.rel.player! > 24);
+  // from the balcony to the pan
+  w.tick = (60 * DAY + hm(12) - 300) * TPM;
+  ek(w, 0, "feslegen");
+  h.saksi[0]!.m -= 30 * DAY;
+  topla(w, 0);
+  assert.equal(h.f["h:feslegen"], 3);
+  mutfakOf(w).bil.push("pizza");
+  Object.assign(p, { hunger: 60, energy: 90 });
+  p.inv.erzak = 6;
+  assert.equal(pisirWhy(w, "pizza"), "");
+  pisir(w, "pizza", 0.8);
+  assert.equal(h.f["h:feslegen"], 2);
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  p.career.at = null;
+  // out in the street
+  h.k.muzik = { lv: 3, xp: 200, m: 0, n: 0 };
+  Object.assign(p, { x: 30.5, y: 15.5, energy: 90 });
+  w.npcs.slice(0, 6).forEach((q, i) => Object.assign(q, { x: 31 + i * 0.4, y: 16, hidden: null }));
+  w.weather = { kind: "clear", from: 0, to: 0 };
+  const name = p.stats.taninirlik,
+    cash = p.money;
+  sokakCal(w, 0.9);
+  assert.ok(p.money > cash - 38 && p.stats.taninirlik > name);
+  h.f.belge = 1;
+  assert.ok(belgePay(w) >= 1);
+  hobiMinute(w, minuteOf(w) - (minuteOf(w) % 5));
+});
+test("what one wants: a better day when it comes about, something of oneself for good at the end, and an evening the character spends by itself", () => {
+  const w = calm(),
+    p = w.player,
+    h = hevesOf(w);
+  w.tick = (40 * DAY + hm(12) - 300) * TPM;
+  h.next = 1e12;
+  h.l = [{ id: "cay", son: 99, b: p.done.treat ?? 0, n: 1 }];
+  p.done.treat = (p.done.treat ?? 0) + 1;
+  p.stats.moral = 50;
+  hevesMinute(w, minuteOf(w), () => undefined);
+  assert.ok(p.stats.moral > 53 && p.duygu!.l.some((q) => q[1] === "istek"));
+  h.amac = { id: "sakin", m: 0, st: 3 };
+  const will = p.rpg.attr.irade;
+  p.career.at = { k: "hal", id: "amac:sakin", m: minuteOf(w), what: "adim", step: 0 };
+  momentAct(w, "0");
+  assert.ok(p.rpg.attr.irade > will && h.bitti.includes("sakin"));
+  // whoever cooks by the routine gets better at it
+  assert.ok(kendince(w).length > 5 && mutfakOf(w).xp > 0);
+});
+
+test("a body: a fist, a run, a doorway, an interview, a file at the station and a mother", () => {
+  const w = calm(),
+    p = w.player,
+    tod = (h: number): void => void (w.tick = ((dayOf(minuteOf(w)) + 1) * 1440 + h * 60 - 300) * TPM);
+  tod(18);
+  startFight(w, { name: "Biri", skill: 4 }, "darp", false);
+  const weak = moveChance(w, "vur")!;
+  w.fight = null;
+  govdeOf(w).uye = 1e12;
+  const before = { guc: p.stats.guc, tire: tireRate(p, false), beden: p.rpg.axp.beden, moral: p.duygu?.l.length ?? 0, dirt: p.closet.kir };
+  for (let i = 0; i < 30; i++) {
+    tod(18);
+    Object.assign(p, { energy: 95, hunger: 10, held: null, sleepUntil: 0 });
+    govdeOf(w).prog = i % 2 ? "kosu" : "kuvvet";
+    govdeOf(w).gun = [];
+    govdeOf(w).sakat = 0;
+    idman(w, null);
+  }
+  assert.ok(p.stats.guc > before.guc + 10 && tireRate(p, false) < before.tire && p.closet.kir > before.dirt && (p.duygu?.l.length ?? 0) >= before.moral);
+  startFight(w, { name: "Biri", skill: 4 }, "darp", false);
+  assert.ok(moveChance(w, "vur")! > weak, "a blow lands more often");
+  w.fight = null;
+  // whoever has the wind for it is lost sight of sooner
+  const chased = duckOdds(w);
+  govdeOf(w).kon = 0;
+  assert.ok(duckOdds(w) < chased);
+  // a line on a neck is remembered by whoever saw it, and read across a desk
+  Object.assign(p, { held: null, sleepUntil: 0, money: 900 });
+  salonPress(w, "yaz:capa:boyun");
+  assert.ok((p.look.ek ?? 0) > 0 && p.held === "dovme");
+  p.law.charges.push({ k: "darp", m: minuteOf(w), proof: 0.4, iz: { dov: 1 } } as never);
+  assert.ok(taniRate(w) > 0.3);
+  if (p.family) {
+    for (const k of p.family.kin) if (k.id === "anne") k.alive = true;
+    Object.assign(p, { held: null, sleepUntil: 0 });
+    p.career.at = null;
+    w.tick += 3 * 1440 * TPM;
+    tod(19);
+    for (let i = 0; i < 3; i++, w.tick += 5 * TPM) govdeMinute(w, minuteOf(w), () => undefined); // a word from the gym may come first
+    assert.equal(p.phone.msgs.at(-1)?.from, "anne", JSON.stringify([p.phone.msgs.at(-1), govdeOf(w).f]));
+  }
+});
+test("an evening: two people, a diary, a purse, a mood, somebody's heart and what is said of it next week", () => {
+  const w = calm(),
+    p = w.player,
+    n = by(w, "elif");
+  Object.assign(p.love, { who: "elif", stage: 2, huzur: 50 });
+  n.rel.player = 60;
+  p.career.next = p.phone.plan = 1e12;
+  const o = gelecek(w).find((q) => q.k === "sinema")!;
+  assert.ok(davetSans(w, n, o) > 0.8);
+  for (let i = 0; i < 9 && !geziOf(w).plan; i++) {
+    delete geziOf(w).f["d:elif"];
+    davet(w, n, o);
+  }
+  assert.ok(agenda(w).some((q) => q.m === o.m));
+  w.tick = (o.m - 300) * TPM;
+  const d = kapi(o);
+  Object.assign(p, { x: d.x, y: d.y, money: 200 });
+  Object.assign(n, { hidden: null, x: d.x + 1, y: d.y });
+  const cash = purse(w),
+    rel = n.rel.player;
+  aksDo(w);
+  assert.ok(purse(w) < cash);
+  geziOf(w).plan!.adim = 2;
+  sor(w, "gez:cikis", "gezi", true);
+  momentAct(w, "0");
+  assert.ok(n.rel.player! > rel && p.love.huzur > 50 && !n.hidden);
+  assert.ok(p.duygu?.l.length, "and something is felt of it");
+  const other = by(w, "riza");
+  other.rel.player = 10;
+  assert.ok(geziOptions(w, other).some((q) => q.id.startsWith("gez:film:")), "it is talked of");
+});
+test("a library and a gift: a skill, a stove, a good name; a heart, a birthday and what one knows of somebody", () => {
+  const w = calm(),
+    p = w.player;
+  const read = (id: string): void => {
+    geziOf(w).kitap = [{ id, by: 1e6, n: RAF.find((k) => k[0] === id)![3] - 1 }];
+    Object.assign(p, { held: null, sleepUntil: 0, energy: 90 });
+    w.tick += 1440 * TPM;
+    kutupPress(w, `oku:${id}`);
+  };
+  const sicil = p.fin.sicil,
+    nufuz = p.stats.nufuz;
+  read("borc");
+  read("mahalle");
+  assert.ok((p.fin.sicil > sicil || sicil >= 100) && p.stats.nufuz > nufuz);
+  const n = by(w, "riza"),
+    right = ARMAGAN.find((q) => q[4].some((t) => zevkler(n).iyi.includes(t)))!;
+  n.rel.player = 10;
+  geziOf(w).paket = [{ id: right[0], m: 0 }];
+  const moral = p.stats.moral;
+  ver(w, n, right[0]);
+  assert.ok(n.rel.player! >= 20 && p.stats.moral > moral && geziOf(w).bilir.riza.length > 0);
+});
+test("hands against hands, a sheet of paper and a floor: a name in the street, somebody's pocket, a licence, a crowd that looks", () => {
+  const w = calm(),
+    p = w.player,
+    racon = p.law.racon;
+  Object.assign(p, { money: 400, energy: 95 });
+  const nuri = by(w, "nuri");
+  nuri.money = 100;
+  const rel = nuri.rel.player ?? 0;
+  bilekGures(w, 0.95);
+  assert.ok(p.law.racon > racon && nuri.money < 100 && nuri.rel.player! > rel);
+  poligonAt(w, 0.9);
+  assert.ok(p.held === "poligon" && ringOf(w).nisan === 54);
+  Object.assign(p, { held: null, sleepUntil: 0, energy: 95 });
+  p.un = undefined as never;
+  const fame = p.stats.taninirlik;
+  dansEt(w, 0.95);
+  assert.ok(p.stats.taninirlik > fame && p.energy < 90);
+  let night = dayOf(minuteOf(w));
+  while (!geceGunu(night)) night++;
+  w.tick = ((night - 2) * 1440 + 12 * 60 - 300) * TPM;
+  ringOf(w).galip = 1;
+  assert.ok(agenda(w).some((q) => dayOf(q.m) === night && q.id === "aks:ring"));
+});
+test("a cellar, a hoop and a road: a neighbour's pocket and heart, a mind, a school, an interview; a breath; a name, a car, a file and a fear", () => {
+  const w = calm(5, 60, hm(19)),
+    p = w.player,
+    emre = by(w, "emre");
+  emre.money = 50;
+  emre.rel.player = 5;
+  const learnt = JSON.stringify(p.rpg);
+  bilardoOyna(w, 1);
+  assert.ok(emre.money < 50 && emre.rel.player > 5 && p.duygu?.l.some((q) => q[1] === "kazandin"));
+  assert.notEqual(JSON.stringify(p.rpg), learnt, "angles are learnt in the head");
+  // four computers: a sheet for whoever is asked why one should be taken, an hour for whoever has something to hand in
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  assert.equal(cvPay(w), 0);
+  net(w, "is");
+  assert.ok(cvPay(w) > 0);
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  p.school.at = { dal: "isletme", steps: 2, read: -1 } as never;
+  net(w, "odev");
+  assert.ok((p.school.at as unknown as { steps: number }).steps > 2 && p.held === "kitap");
+  // ten throws are a run's worth of breath, and a clean shirt less
+  Object.assign(p, { held: null, sleepUntil: 0, energy: 90, x: 93.5, y: 15.5 });
+  w.tick = (62 * DAY + hm(12) - 300) * TPM;
+  p.stats.saglik = 90;
+  govdeOf(w);
+  const breath = p.govde!.kon,
+    shirt = p.closet.kir;
+  potaPress(w, "teke:1");
+  assert.ok(p.govde!.kon > breath && p.closet.kir > shirt);
+  // and what a wheel is good for at that hour
+  Object.assign(p, { held: null, sleepUntil: 0, energy: 90, money: 900 });
+  p.cars = [makeWheels(w, "araba", p.x + 1, p.y, "own", { tax: 1e9 })];
+  const racon = p.law.racon,
+    tin = p.cars[0].cond;
+  yarisYap(w, 0.1);
+  assert.ok(p.law.racon > racon && p.cars[0].cond < tin - 20 && p.stats.saglik < 90 && (hevesOf(w).kork.direksiyon?.g ?? 0) > 0, "a wing, a rib and a wheel one does not like to hold");
+});
+test("water, lamps and snow: arms, a hook, a face; a child and a marriage; four neighbours round a man with a carrot", () => {
+  const w = calm(5, 85, hm(12)), // the twelfth of July
+    p = w.player;
+  for (let i = 0; i < 12 && suPress(w, "kulac:1") === "Bugün olmaz."; i++) w.tick += DAY * TPM;
+  assert.ok(p.done.yuzdu === 25 && p.held === "deniz", "a calm day comes");
+  Object.assign(p, { held: null, sleepUntil: 0, energy: 90 });
+  assert.equal(disBench(w, "deniz", "kulac")!.zor, 1, "the next one lies further out");
+  // too long in the sun with a fresh line on one's arm: it is the same back that goes to work tomorrow
+  p.done.denizDay = -1;
+  p.govde = { ...govdeOf(w), dovme: [{ id: "karga", yer: "kol", m: 0, iyi: 0 }] } as never;
+  const blood = p.stats.saglik;
+  for (let i = 0; i < 2; i++) {
+    w.tick = (dayOf(minuteOf(w)) * DAY + hm(12) + i * 60 - 300) * TPM;
+    Object.assign(p, { held: null, sleepUntil: 0 });
+    suPress(w, "havlu");
+  }
+  assert.ok(disOf(w).f.yanik > minuteOf(w) && p.stats.saglik < blood);
+  // two weeks of lamps
+  w.tick = (100 * DAY + hm(20) - 300) * TPM;
+  Object.assign(p, { held: null, sleepUntil: 0, money: 200 });
+  p.love.kids = [makeKid(w, minuteOf(w) - 8 * 365 * DAY, "elif", "Ada")];
+  Object.assign(p.love, { who: "elif", stage: 4, huzur: 40 });
+  Object.assign(by(w, "elif"), { hidden: null, x: p.x + 1, y: p.y });
+  const joy = p.love.kids[0].nese;
+  lunaPress(w, "cocuk", () => assert.fail("nothing is asked of a child"));
+  lunaPress(w, "donme", () => undefined);
+  assert.ok(p.love.kids[0].nese > joy && p.love.huzur > 40);
+  // and in January
+  w.tick = (272 * DAY + hm(13) - 300) * TPM;
+  Object.assign(p, { held: null, sleepUntil: 0, energy: 90 });
+  const near = ["riza", "hatice"].map((id) => by(w, id));
+  for (const [i, n] of near.entries()) Object.assign(n, { hidden: null, x: p.x + 1 + i, y: p.y });
+  const hearts = near.map((n) => n.rel.player ?? 0),
+    name = p.stats.itibar;
+  karPress(w, "adam", () => undefined);
+  assert.ok(near.every((n, i) => (n.rel.player ?? 0) > hearts[i]) && p.stats.itibar > name);
+});
+
+test("small work at both ends of a day: arms and a will, eight neighbours, a shirt, one's legs, a sweeper", () => {
+  const w = calm(5, 85, hm(5, 10)),
+    p = w.player,
+    was = { itibar: p.stats.itibar, xp: p.rpg.xp, money: p.money };
+  destePress(w, "al:0");
+  const door = kapilar(0)[0],
+    who = w.npcs.filter((n) => n.home === "bakkal" || n.home === "lokanta").map((n) => ({ n, rel: n.rel.player ?? 0 }));
+  assert.ok(door.name && p.phone.gig?.kind === "gazete");
+  for (let i = 0; i < 8 && p.phone.gig; i++) {
+    w.tick += 7 * TPM;
+    kapiya(w, () => undefined);
+  }
+  assert.ok(p.money > was.money && p.stats.itibar > was.itibar, "paid, and spoken of");
+  assert.ok(who.some((q) => (q.n.rel.player ?? 0) > q.rel), "whoever finds a paper on the mat knows who brought it");
+  // of an evening the other end of it: heavier with every lid, dirtier with every lid, and the street is cleaner for it
+  w.tick = (86 * DAY + hm(19) - 300) * TPM;
+  Object.assign(p, { held: null, sleepUntil: 0, energy: 90 });
+  cekPress(w, "al");
+  const shirt = p.closet.kir,
+    legs = cekHiz(w),
+    sweeper = by(w, "mahmut").rel.player ?? 0;
+  for (let i = 0; i < 10; i++) {
+    copBak(w, i, () => undefined);
+    Object.assign(p, { held: null, sleepUntil: 0 });
+  }
+  assert.ok(p.closet.kir > shirt + 20 && cekHiz(w) < legs);
+  p.sok!.cek!.kg.kagit = 40;
+  cekPress(w, "tart");
+  assert.ok((by(w, "mahmut").rel.player ?? 0) > sweeper, "somebody finds ten empty bins in the morning");
+});
+
+test("what happens by itself: a name, a heart, a file, a fear, a stove's smell, a shirt; and what a card in the pocket is worth the next time", () => {
+  const w = calm(6, 85, hm(14)),
+    p = w.player,
+    at = (id: string, way: number, ok = true): string => {
+      basla(w, olayDef(id)!, [p.x + 1.5, p.y]);
+      Object.assign(p, { held: null, sleepUntil: 0 });
+      return olayAct(w, { k: "dis", id: `olay:${id}:0`, m: minuteOf(w), what: "sokak", step: 0 }, way, ok);
+    },
+    odds = kalpSans(w),
+    name = p.stats.itibar,
+    songul = by(w, "baris").rel.player ?? 0;
+  at("kurye", 0);
+  assert.ok(p.stats.itibar > name && (by(w, "baris").rel.player ?? 0) > songul, "whose friend that was");
+  assert.ok(bilgi(w) >= 1 && kalpSans(w) > odds, "whoever has seen it once does it better");
+  assert.ok(p.duygu!.l.some((q) => q[1] === "yetistin"), "it is felt");
+  // half of what was in the bag: money, and a line in a file
+  const file = p.law.charges.length,
+    purse = p.money;
+  at("kapkac", 2);
+  assert.ok(p.money >= purse + 70 && p.law.charges.length === file + 1);
+  // a cold shower in July, and what it does to a shirt
+  const kir = (p.closet.kir = 50);
+  for (const [i, x] of olayDef("boru")!.adim[0].ways.entries()) if (/!islak/.test(x[3])) at("boru", i);
+  assert.ok(p.closet.kir < kir, "washed");
+  // somebody comes to the door for it, days later
+  sokOf(w).next = 1e6;
+  const due = p.sok!.dost[0].m;
+  let came = "";
+  const b = SPOTS[homeSpots(homeOfTier(p.home.tier)).bed];
+  Object.assign(p, { held: null, sleepUntil: 0, x: b.x, y: b.y });
+  p.career.at = null;
+  for (let m = due - 10; m < due + 700 && !came; m += 5) {
+    w.tick = (m - 300) * TPM;
+    olayMinute(w, m, (id) => void (came = id));
+  }
+  assert.match(came, /^dost:/);
+});
+
+test("a journey: a marriage, a child, a mother, pots, a line to hang out, a booklet; and one's shoes have not been here for a week", () => {
+  const w = calm(7, 85, hm(8)),
+    p = w.player,
+    y = yolOf(w);
+  p.love.kids = [makeKid(w, minuteOf(w) - 8 * 365 * DAY, "elif", "Ada")];
+  Object.assign(p.love, { who: "elif", stage: 4, huzur: 40 });
+  p.love.kids[0].nese = 40;
+  y.soz = { yer: "kas", kim: ["elif", "cocuk:0"], ne: "otobus", m: minuteOf(w) + 5, tl: 900 };
+  const at = (id: string, way = 0): string => yolAct(w, { k: "dis", id, m: minuteOf(w), what: "yol", step: 0 }, way, true);
+  at("yol:anahtar", 9); // under the mat
+  assert.ok(p.held === "uzak" && by(w, "elif").hidden === "away", "she has gone as well");
+  const love = p.love.huzur,
+    joy = p.love.kids[0].nese;
+  at("yol:cocukla");
+  at("yol:oda");
+  assert.ok(p.love.huzur !== love, "a week for two is a week for two");
+  assert.ok(p.love.kids[0].nese > joy);
+  const mum = p.family!.kin.find((k) => k.id === "anne")!;
+  at("yol:kart", 0);
+  assert.ok(y.posta.length === 1 && y.posta[0].kim === "kin:anne" && mum.alive);
+  unOf(w);
+  w.tick = (p.sleepUntil - 300) * TPM;
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  yolOver(w);
+  assert.equal(p.un!.olay.yol, minuteOf(w), "something to hang on the line");
+  assert.ok(p.done.yol === 1 && y.gitti.kas && w.talk.list.some((r) => /Kaş/.test(r.text)), "and to be told about");
 });

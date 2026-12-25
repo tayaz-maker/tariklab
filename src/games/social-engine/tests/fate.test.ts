@@ -782,7 +782,7 @@ test("a chief is found one night by somebody who was looking for him; his corner
 // ---- the words ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 test("the words: every one of them is there, none teaches anything, none is about a will to die, no child is in it", () => {
   const all = JSON.stringify([OLUM, TEDAVI, SON_AKSAM]);
-  assert.equal(ALL.length, 32);
+  assert.equal(ALL.length, 33);
   assert.doesNotMatch(all, /undefined|\{(?!")[^"]*\}|—/);
   assert.doesNotMatch(all, /intihar|canına kıy|ölmek istiyor|yaşamak istemiyor|kendini öldür/i);
   assert.doesNotMatch(all, /\b(miligram|mg|gram|doz(u|unu)? (artır|azalt)|damar(dan)?|enjek|şırınga|folyo)\b/i);

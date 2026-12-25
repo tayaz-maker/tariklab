@@ -171,7 +171,7 @@ const BLOCK: Record<string, number> = {
   stall: 1, goal: 1, fence: 1, oven: 1,
   tree: 1, statue: 1, cart: 1, crate: 1, books: 1, table: 1, ttable: 1, counter: 1, shelf: 1, fridge: 1,
   bed: 1, sofa: 1, wardrobe: 1, stove: 1, booth: 1, barrier: 1, cathouse: 1, trays: 1, samovar: 1, planter: 1,
-  bikes: 1, kitchen: 1, atm: 1, pump: 1, rack: 1, chair: 2, stool: 2, bench: 2, cicekci: 1, bufe: 1, cesme: 1, havuz: 1,
+  bikes: 1, kitchen: 1, atm: 1, pump: 1, rack: 1, chair: 2, stool: 2, bench: 2, cicekci: 1, bufe: 1, cesme: 1, havuz: 1, hoop: 1,
 };
 function prop(k: string, x: number, y: number, a = 0): void {
   PROPS.push({ k, x, y, a });
@@ -381,6 +381,7 @@ spot("w.busk", "work", 29.5, 21.5, 0, 1);
 [20, 22, 23, 24, 25, 26, 27].forEach((x, i) => spot(`mk${i}`, "karsi", x + 0.5, 13.5, 0, 1, true));
 [16, 20, 29, 33].forEach((x, i) => [0, 1].forEach((k) => spot(`fu${i * 2 + k}`, "fuar", x + k * 0.9 + 0.1, (i < 2 ? 17 : 18) + 1.5, 0, -1)));
 Array.from({ length: 14 }, (_, i) => spot(`al${i}`, "alay", 12.5 + i * 2, 11.5 + (i % 2) * 0.4, 1, 0));
+[[22.1, 16.3], [26.9, 16.3], [21, 16.4], [28, 16.4], [22.7, 17.2], [26.4, 17.2], [21.5, 17.3], [27.6, 17.3], [20.4, 17.2], [28.8, 17.2], [22.1, 18.2], [27, 18.2]].forEach(([x, y], i) => spot(`sy${i}`, "seyir", x, y, 0, -1));
 
 // Rıhtım: anglers, a boatman and the pier
 [[5, 26], [9, 26], [15, 26], [20, 26], [33, 26], [39, 26]].forEach(([x, y], i) =>
@@ -461,6 +462,7 @@ bench("bs7", 110, 24, "y");
 prop("planter", 95, 13, 0);
 prop("planter", 105, 22, 1);
 prop("cathouse", 103, 23);
+prop("hoop", 93, 13);
 prop("bikes", 115, 13);
 [[87, 26], [95, 26], [103, 26], [112, 26]].forEach(([x, y], i) => spot(`fish${i + 12}`, "fish", x + 0.5, y + 0.62, 0, 1));
 spot("meet7", "meet", 104.5, 18.5, -1, 0);
@@ -513,6 +515,20 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "berber", label: "Berber koltuğuna otur", x: 64.6, y: 9.6 },
   { id: "sokhane", label: "Sokhane'ye gir", x: 43.5, y: 3.5 },
   { id: "amhane", label: "Amhane'ye git", x: 49.5, y: 3.5 },
+  // under the ironmonger's, on the glass of the pavilion, over the headman's office
+  { id: "salon", label: "Spor salonuna in", x: 71.4, y: 9.6 },
+  { id: "program", label: "Köşk'ün afişine bak", x: 41, y: 24.7 },
+  { id: "kutup", label: "Kütüphaneye çık", x: 99.5, y: 9.6 },
+  // under the house with the draper's, at the edge of the market place, at the end of the second pier; and two that are there for a while only
+  { id: "jeton", label: "Jeton'a in", x: 77.3, y: 9.6 },
+  { id: "pota", label: "Potanın altına geç", x: 93.5, y: 15.3 },
+  { id: "sandal", label: "Sandalcı Dursun", x: 98.7, y: 29.7 },
+  { id: "luna", label: "Lunaparka gir", x: 94.5, y: 21.2 },
+  { id: "kar", label: "Karda oyna", x: 27.6, y: 17.6 },
+  // before it is light, in front of the bookseller's shutter; at the end of the lane with the workshop; under the block on the hill
+  { id: "deste", label: "Gazete destesini al", x: 19.4, y: 10.2 },
+  { id: "hurda", label: "Hurdacıya uğra", x: 66.5, y: 3.6 },
+  { id: "acente", label: "Rüzgâr Turizm'e gir", x: 119.2, y: 9.6 },
   { id: "cicekci", label: "Amgülü'nden çiçek al", x: 41, y: 15.5 },
   { id: "cesme", label: "Ampınar'dan iç", x: 11, y: 24.4 },
   { id: "agac", label: "Amağacı'nda otur", x: 110.5, y: 23.5 },
@@ -537,6 +553,8 @@ spot("w.iskele", "work", 26.4, 28.45, -1, 0);
   [88, 12.85], [96, 12.85], [102, 12.85], [110, 12.85], [118, 12.85], [88, 24.25], [96, 24.25], [104, 24.25], [114, 24.25], [105.6, 18], [118.6, 18],
 ].forEach(([x, y]) => PROPS.push({ k: "lamp", x, y }));
 
+/** Ten bins: what the quarter throws away stands here until somebody comes by with a cart (sim/ufak.ts). */
+export const BINS: [number, number][] = [[9.5, 12.8], [27.4, 24.4], [41.2, 13.4], [20.4, 24.4], [63.2, 12.8], [98.8, 24.4], [50.4, 13.4], [77.4, 24.4], [84.4, 13.4], [110.4, 12.8]];
 export const GANGWAY: [number, number] = [26.55, 31.5];
 export const STROLL: [number, number][] = [
   [10, 11], [20, 11], [30, 11], [40, 11], [43, 8], [43, 16], [43, 25], [35, 25], [25, 25], [15, 25],

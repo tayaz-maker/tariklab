@@ -60,9 +60,13 @@ export const FURN: Record<string, Furn> = {
   halter: { name: "Ağırlık sehpası", price: 650, w: 2, h: 1, rahat: 0, zevk: 0, goz: 2, not: "Kaldırdıkça Beden büyür.", use: ["Ağırlık çalış", 40] },
   camasir: { name: "Çamaşır makinesi", price: 1100, w: 1, h: 1, rahat: 1, zevk: 0, goz: 2, not: "Bütün dolabı yıkar. Sıkarken yürür.", use: ["Çamaşır yıka", 60] },
   bilgisayar: { name: "Masaüstü bilgisayar", price: 1450, w: 1, h: 1, rahat: 0, zevk: 1, goz: 4, not: "Tasarım ve yazılım siparişi bunda yapılır.", use: ["Bilgisayarı aç", 60] },
+  konsol: { name: "Oyun konsolu", price: 1180, w: 1, h: 1, rahat: 1, zevk: 1, goz: 4, not: "Televizyonun altına. İki kol, bir kavga sebebi.", use: ["Oyun oyna", 0] },
   dikis: { name: "Dikiş makinesi", price: 620, w: 1, h: 1, rahat: 0, zevk: 1, goz: 2, not: "Dikiş siparişi bunda yapılır. Gece çalışmaz; komşu var.", use: ["Makinenin başına geç", 60] },
   tezgahcik: { name: "Tamir tezgâhı", price: 380, w: 2, h: 1, rahat: 0, zevk: 0, goz: 1, not: "Tamir siparişi bunda yapılır. Vidalar kavanozda, kavanoz kapaksız.", use: ["Tezgâhın başına geç", 60] },
   bolme: { name: "Ara duvar", price: 90, w: 1, h: 1, rahat: 0, zevk: 0, goz: 0, not: "Üçü yan yana bir oda eder. Kapı senin hayal gücün." },
+  saz: { name: "Bağlama ve taburesi", price: 190, w: 1, h: 1, rahat: 0, zevk: 2, goz: 2, not: "Çalarsan müzik, çalmazsan süs. İkisi de olur.", use: ["Saza uzan", 0] },
+  boya: { name: "Şövale ve boya takımı", price: 165, w: 1, h: 1, rahat: 0, zevk: 2, goz: 0, not: "Üstünde ne varsa son yaptığındır.", use: ["Boyaların başına geç", 0] },
+  saksi: { name: "Balkon saksıları", price: 70, w: 2, h: 1, rahat: 1, zevk: 2, goz: 0, not: "Dört saksı, bir güğüm. Toprağı içinde.", use: ["Saksılara bak", 0] },
   kedi: { name: "Kedi minderi", price: 45, w: 1, h: 1, flat: true, rahat: 1, zevk: 1, goz: 0, not: "Serersen gelen olur." },
 };
 /** What work comes to which of these: a desk, a computer, a sewing machine, a bench. */
@@ -87,7 +91,8 @@ export const cellsOf = (k: string, x: number, y: number): [number, number][] => 
   return out;
 };
 export const sumOf = (p: Player, what: "rahat" | "zevk" | "goz"): number =>
-  p.house.items.reduce((s, i) => s + FURN[i.k][what], 0) + (what === "goz" ? 0 : Object.keys(p.house.up).reduce((s, k) => s + (BETTER[k]?.[what] ?? 0), 0) + madeOf(p, what));
+  // what has given up neither pleases nor eases; what one has painted oneself hangs beside what was bought, and up to three tin cups stand on a shelf
+  p.house.items.reduce((s, i) => s + (what !== "goz" && p.ev?.boz.some((q) => q.id === i.id) ? 0 : FURN[i.k][what]), what === "zevk" ? (p.hobi?.resim ?? []).reduce((s, r) => s + (r.as ? 1 + Math.round(r.q * 3) : 0), 0) + Math.min(3, (p.dis?.kupa ?? []).filter((q) => q.yer === 1).length) : 0) + (what === "goz" ? 0 : Object.keys(p.house.up).reduce((s, k) => s + (BETTER[k]?.[what] ?? 0), 0) + madeOf(p, what));
 /** Whether a corner of the flat has been walled off: three pieces side by side make a room. */
 export const divided = (p: Player): boolean => {
   const at = new Set(p.house.items.filter((i) => i.k === "bolme").map((i) => i.y * W + i.x));
@@ -317,7 +322,7 @@ export function thingNear(w: World): { i: Placed; label: string; d: number } | n
     if (!f.use) continue;
     const d = Math.hypot(Math.max(i.x - p.x, 0, p.x - (i.x + f.w)), Math.max(i.y - p.y, 0, p.y - (i.y + f.h)));
     const o = i.k in CRAFT_TOOLS ? nextOrder(w, i.k) : undefined;
-    if (d < 0.75 && (!best || d < best.d)) best = { i, label: o ? `Siparişe otur · ${craftOf(o.craft).name}` : f.use[0], d };
+    if (d < 0.75 && (!best || d < best.d)) best = { i, label: p.ev?.boz.some((q) => q.id === i.id) ? `${f.name} bozuk · bak` : o ? `Siparişe otur · ${craftOf(o.craft).name}` : f.use[0], d };
   }
   return best;
 }
@@ -329,6 +334,8 @@ export function doThing(w: World, id: number): string {
     i = h.items.find((q) => q.id === id),
     f = i && FURN[i.k];
   if (!i || !f?.use) return "";
+  if (p.ev?.boz.some((q) => q.id === i.id)) return `${f.name} bozuk. Defter › Hayat › Evdeki bozuklar; önce fiş.`;
+  if (!f.use[1]) return "";
   if (PLUGGED.has(i.k) && !powerOn(p)) return "Düğmeye bastın. Elektrik yok; düğme de bunu biliyordu.";
   if (i.k === "camasir" && !waterOn(p)) return "Makine döner de suyu nereden bulsun.";
   if (i.k in CRAFT_TOOLS) {

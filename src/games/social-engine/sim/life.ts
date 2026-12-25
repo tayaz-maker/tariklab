@@ -2,9 +2,9 @@ import { bodyLines } from "./clinic.ts";
 import { lineage } from "./heir.ts";
 import { REAR, buildingById, homeName, homeOfTier } from "../world/map.ts";
 import { homeComfort, packUp } from "./house.ts";
-import type { Love, Npc, World } from "../core/types.ts";
+import type { Npc, World } from "../core/types.ts";
 import { rint, rnd } from "../core/rng.ts";
-import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { clockText, DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { count, num, pct, q25, r2, tl } from "../core/money.ts";
 import { level } from "../core/prices.ts";
 import { moneyLines, rentLevel, walls } from "./prices.ts";
@@ -12,8 +12,8 @@ import { contractLines } from "./dues.ts";
 import { dative, genitive, locative } from "../core/suffix.ts";
 import type { Group, View } from "./finance.ts";
 import { YIELD, condOf, offer, stateOf, tenantKind, valueOf, worthOf } from "./estate.ts";
+import { halAdi } from "./duygu.ts";
 import { DEEDS, DOOR_OF } from "../world/lease.ts";
-export { valueOf } from "./estate.ts";
 import { instalmentOf, mortgageLeft, netWorth } from "./finance.ts";
 import { bump, inch } from "./stats.ts";
 import { PENSION, onPayroll, rungOf } from "./career.ts";
@@ -31,6 +31,7 @@ import { spend } from "./purse.ts";
 import { kopekOf } from "./kopek.ts";
 import { petOf } from "./pet.ts";
 import { allHere } from "../core/late.ts";
+import { disLines } from "./dis.ts";
 
 // A home, a faith, a marriage, children, a divorce, a business: the long arcs of a life, each
 // with its 2017 prices and its Turkish paperwork. Nothing here is scripted; every step is
@@ -78,7 +79,7 @@ export const mortgageRate = (w: World): number => (w.eco.lev === undefined || w.
 export const rentalNow = (w: World, tier: number): number => (level() === 1 ? RENTALS[tier].rent : q25(RENTALS[tier].rent * rentLevel(w)));
 /** What something on the agent's list costs today, in the state it is in. */
 export const askingPrice = (w: World, id: string): number => worthOf(w, SALES[id].price, SALES[id].kind === "arsa" ? 100 : stateOf(w, id));
-export const emptyLove = (): Love => ({ who: null, stage: 0, since: 0, flirts: 0, lastFlirt: -1, huzur: 70, kids: [], wantKids: false, expecting: 0, worth: 0, divorce: null, nafaka: 0, caught: false, exes: [] });
+export { emptyLove } from "./bare.ts";
 /** The state a place is in, in a word. */
 export const stateWord = (v: number): string => (v >= 90 ? "yeni gibi" : v >= 76 ? "bakımlı" : v >= 60 ? "idare eder" : v >= 42 ? "yorgun" : "dökülüyor");
 export const emlakOpen = (m: number): boolean => dowOf(m) < 6 && todOf(m) >= hm(9, 30) && todOf(m) < hm(19);
@@ -657,7 +658,7 @@ export function lifeView(w: World, svc: string): View {
         ["İş", [p.career.job ? `${rungOf(p.career).title}, ${postOf(p.career.job.post).name}` : "", p.shop ? shopName(p.shop) : "", p.biz ? TRADES[p.biz.kind].label : "", p.career.pension ? "emekli" : ""].filter(Boolean).join(" · ") || "yok"],
         ...(p.career.first ? [["Sigorta günü", `${count(p.career.days)}${p.career.days < PENSION.days ? ` / ${count(PENSION.days)}` : ""}`] as [string, string]] : []),
       ],
-      groups: [heatGroup(w, m), ...(level() === 1 ? [] : [{ title: "Hayat pahalılığı", lines: moneyLines(w, m), actions: [] }]), ...(p.care ? [{ title: "Beden", lines: bodyLines(w), actions: [] }] : []), ...(w.nesil?.length ? [{ title: "Soyağacı", lines: lineage(w), actions: [] }] : []), ...(allHere() ? [{ title: "Mahalle hayatı", note: "Bir oda, bir akşam, bir sandık, bir paspas.", actions: [{ id: "go:kulup", label: "Kulüpler" }, { id: "go:parti", label: "Evde toplanma" }, { id: "go:kedi", label: petOf(w)?.name ?? "Kedi" }, { id: "go:kopek", label: kopekOf(w)?.name ?? "Köpek" }, { id: "go:emek", label: "Gönüllülük ve meclis" }, { id: "go:bina", label: "Apartman" }, { id: "go:secim", label: "Muhtarlık seçimi" }] }] : []), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
+      groups: [heatGroup(w, m), ...(level() === 1 ? [] : [{ title: "Hayat pahalılığı", lines: moneyLines(w, m), actions: [] }]), ...(p.care ? [{ title: "Beden", lines: bodyLines(w), actions: [] }] : []), ...(w.nesil?.length ? [{ title: "Soyağacı", lines: lineage(w), actions: [] }] : []), ...(allHere() ? [{ title: "Sen", note: p.duygu?.k ? `${halAdi(p)}. Sebebi içeride yazıyor.` : "Bugün sakinsin. Kimse anlatmaz böyle günleri.", actions: [{ id: "go:hal", label: "Hâlin ve hevesin" }, { id: "go:mutfak", label: "Mutfak" }, { id: "go:hobi", label: "Elinin işi" }, ...(p.ev?.boz.length ? [{ id: "go:tamirat", label: `Evdeki bozuklar · ${p.ev.boz.length}` }] : [])] }] : []), ...(allHere() ? [{ title: "Akşam", note: p.gezi?.plan?.st === "soz" ? `Sözün var: ${dateText(p.gezi.plan.m, false)}, ${clockText(p.gezi.plan.m)}.` : "Bir perde, bir mikrofon, iki kişilik bir masa.", actions: [{ id: "go:program", label: "Bu hafta ne var" }, { id: "go:kitap", label: p.gezi?.kitap.length ? `Ödünç kitapların · ${p.gezi.kitap.length}` : "Ödünç kitapların" }] }] : []), ...(allHere() ? [{ title: "Mahalle hayatı", note: "Bir oda, bir akşam, bir sandık, bir paspas.", actions: [{ id: "go:kulup", label: "Kulüpler" }, { id: "go:parti", label: "Evde toplanma" }, { id: "go:kedi", label: petOf(w)?.name ?? "Kedi" }, { id: "go:kopek", label: kopekOf(w)?.name ?? "Köpek" }, { id: "go:emek", label: "Gönüllülük ve meclis" }, { id: "go:bina", label: "Apartman" }, { id: "go:secim", label: "Muhtarlık seçimi" }] }] : []), ...(allHere() && disLines(w).length ? [{ title: "Oyun ve su", lines: disLines(w), actions: [] }] : []), { title: "Git", actions: [{ id: "go:ibadet", label: "İbadethane" }, { id: "go:nikah", label: "Belediye · evlendirme dairesi" }, { id: "go:daire", label: "Kaymakamlık ve odalar · iş takibi" }] }],
     };
   }
   if (svc === "emlak") {

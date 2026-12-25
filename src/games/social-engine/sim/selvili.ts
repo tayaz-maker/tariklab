@@ -1,3 +1,6 @@
+import { islandi } from "./govde.ts";
+import { allHere } from "../core/late.ts";
+import { kendince } from "./ev.ts";
 import type { Npc, World } from "../core/types.ts";
 import { DAY, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { rint } from "../core/rng.ts";
@@ -67,7 +70,9 @@ export function cook(w: World): string {
   bump(p, "moral", 1.5);
   train(w, "irade", 1); // a pot on the stove instead of the lokanta: thrift is a kind of will
   if (isWinter(m)) p.cold = 0;
+  const own = allHere() ? kendince(w) : "";
   hold(w, "yemek", COOKED.minutes);
+  if (own) return own;
   return `Ocakta bir tencere ${["mercimek çorbası", "bulgur pilavı", "menemen", "taze fasulye", "makarna"][dayOf(m) % 5]} pişirdin. Ev yemeği gibisi yok.`;
 }
 
@@ -106,6 +111,7 @@ function bathe(w: World, kind: "yikan" | "kese"): string {
     b = BATH[kind];
   if (!bathOpen(m)) return "Hamam kapalı; sabah sekizden akşam dokuza kadar açık.";
   if (p.money < b.price) return `${kind === "kese" ? "Kese köpük" : "Hamam"} ${tl(b.price)}; paran yetmiyor.`;
+  if (allHere()) islandi(w);
   p.money = r2(p.money - b.price);
   w.tills.hamam = (w.tills.hamam ?? 0) + b.price;
   p.cold = 0;

@@ -1,15 +1,9 @@
 import { fitNpc } from "./npc.ts";
-import { emptyCrew, rivalsAtStart, turfAtStart } from "./crew.ts";
+import { emptyCareer, emptyCrew, emptyElden, emptyFree, emptyRoutine, emptyService, rivalsAtStart, schoolingOf, turfAtStart } from "./bare.ts";
 import { emptyTalk } from "./gossip.ts";
-import { emptyElden } from "./trade.ts";
-import { emptyRoutine } from "./routine.ts";
-import { emptyCareer } from "./career.ts";
-import { schoolingOf } from "./school.ts";
 import { moveIn } from "./shop.ts";
 import { settleIn } from "./estate.ts";
-import { emptyFree } from "./orders.ts";
 import { SALES } from "./life.ts";
-import { emptyService } from "./service.ts";
 import { giveAims } from "./aims.ts";
 import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";

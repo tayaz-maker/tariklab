@@ -884,8 +884,8 @@ export function shopWorth(w: World): number {
 /** What the last four weeks came to, before rent and wages. */
 export const profitOf = (s: Shop): number => r2(s.log.slice(-26).reduce((v, d) => v + d.sales - d.cost, 0) - fixedCost(s));
 /** What a month costs whether anybody comes or not. */
-export const BAGKUR = 524,
-  BOOKS = 150;
+export const BAGKUR = 524;
+export const BOOKS = 150;
 export const fixedCost = (s: Shop, own = false): number => r2((own ? 0 : roomOf(s.at).rent) + kindOf(s.kind).power + BOOKS + BAGKUR + s.hands.reduce((v, h) => v + h.pay * (h.ins ? 1 + ON_BOOKS : 1), 0));
 function gone(w: World): void {
   const p = w.player,

@@ -44,7 +44,7 @@ class Blocks {
 export const looksOf = (mod?: string[]): string => (mod?.length ? ["jant", "cam", "ses", "yay"].filter((q) => mod.includes(q)).map((q) => q[0]).join("") : "");
 function model(k: string, col: number, load: boolean, mod = ""): Blocks {
   const yellow = hex("#ffc21f"),
-    paint = k === "ekip" ? c.white : k === "taksi" || k === "kareli" ? yellow : PAINT[col % PAINT.length];
+    paint = k === "ekip" ? c.white : k === "taksi" || k === "kareli" ? yellow : k === "ambulans" ? hex("#ff5a2a") : k === "itfaiye" ? hex("#ffe27a") : PAINT[col % PAINT.length];
   if (k === "scooter" || k === "kareli") {
     const b = new Blocks(32, 11, 24);
     b.wheel(6, 5, 4, 2).wheel(26, 5, 4, 2);
@@ -70,13 +70,14 @@ function model(k: string, col: number, load: boolean, mod = ""): Blocks {
     if (load) b.box(0, 1, 14, 8, 9, 7, hex("#ff9a3c")).box(0, 1, 17, 8, 9, 1, c.white);
     return b;
   }
-  const van = k === "panelvan",
+  const alarm = k === "ambulans" || k === "itfaiye",
+    van = k === "panelvan" || alarm,
     L = van ? 54 : 48,
     Wd = 23,
     law = k === "ekip",
     cab = k === "taksi",
-    b = new Blocks(L, Wd, van ? 27 : law || cab ? 23 : 20),
-    body = van ? c.white : paint,
+    b = new Blocks(L, Wd, alarm ? 30 : van ? 27 : law || cab ? 23 : 20),
+    body = k === "itfaiye" ? hex("#e0342c") : van ? c.white : paint,
     glass = mod.includes("c") ? hex("#241c30") : c.glass;
   const sills = van ? 5 : 4;
   b.box(1, 1, sills, L - 2, Wd - 2, van ? 8 : 7, body).box(0, 2, sills + 1, L, Wd - 4, 4, dk(body, 0.5)).box(2, 0, sills, L - 4, Wd, 6, body);
@@ -90,6 +91,13 @@ function model(k: string, col: number, load: boolean, mod = ""): Blocks {
     // a stripe in the colour it was ordered in
     for (const v of [0, 1, Wd - 2, Wd - 1]) b.box(3, v, 11, 34, 1, 2, paint);
     b.box(1, 3, 14, 1, Wd - 6, 6, glass);
+    // a bar of blue on the roof, and a second stripe under the first; a ladder on the red one
+    if (alarm) {
+      b.box(39, 4, 22, 4, Wd - 8, 1, c.dark).box(39, 4, 23, 4, 6, 2, hex("#3a7aff")).box(39, Wd - 10, 23, 4, 6, 2, hex("#3a7aff")).box(39, 10, 23, 4, Wd - 20, 2, c.white);
+      for (const v of [0, 1, Wd - 2, Wd - 1]) b.box(3, v, 15, 34, 1, 1, k === "itfaiye" ? c.white : hex("#3a7aff"));
+      if (k === "itfaiye") for (const v of [7, 15]) b.box(3, v, 26, 34, 1, 2, c.steel);
+      if (k === "itfaiye") for (let u = 5; u < 36; u += 4) b.box(u, 8, 26, 1, 7, 1, c.steel);
+    }
   } else {
     b.box(6, 2, 11, 26, Wd - 4, 8, body).box(7, 3, 19, 22, Wd - 6, 1, lt(body, 0.6));
     // windows all the way round, with the pillars left in
@@ -206,11 +214,11 @@ export function still(k: string, col: number, a: number): { g: Pix; ox: number; 
 }
 
 /** How long and how wide it is on the ground, in picture pixels: for its shadow. */
-export const SIZE: Record<string, [number, number]> = { scooter: [16, 6], kareli: [16, 6], motor: [18, 6], araba: [25, 13], ekip: [25, 13], taksi: [25, 13], panelvan: [28, 13] };
+export const SIZE: Record<string, [number, number]> = { scooter: [16, 6], kareli: [16, 6], motor: [18, 6], araba: [25, 13], ekip: [25, 13], taksi: [25, 13], panelvan: [28, 13], ambulans: [28, 13], itfaiye: [28, 13] };
 /** Where the rider sits, in pixels from the middle of the machine: along it, and up. */
 export const SEAT: Record<string, [number, number]> = { scooter: [-5, 9], kareli: [-5, 9], motor: [-5, 8] };
 /** The headlamps, in pixels from the middle: along, half the distance between them, up. */
-export const LAMPS: Record<string, [number, number, number]> = { scooter: [9, 0, 14], kareli: [9, 0, 14], motor: [12, 0, 14], araba: [23, 7, 8], ekip: [23, 7, 8], taksi: [23, 7, 8], panelvan: [26, 7, 9] };
+export const LAMPS: Record<string, [number, number, number]> = { scooter: [9, 0, 14], kareli: [9, 0, 14], motor: [12, 0, 14], araba: [23, 7, 8], ekip: [23, 7, 8], taksi: [23, 7, 8], panelvan: [26, 7, 9], ambulans: [26, 7, 9], itfaiye: [26, 7, 9] };
 
 const beams = new Map<string, HTMLCanvasElement>();
 /** What a headlamp throws on the road: a wedge of light in bands with ragged edges, brightest near the lamp. */

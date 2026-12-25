@@ -3,6 +3,7 @@
 // every three months. Teeth ask for a chair twice in a while, and eight Thursdays on another chair leave a floor under one's spirits.
 // Everything is drawn from the life's own seed and the calendar, never from the dice of the street: a life lived again ages the same.
 // What is said is in world/clinic.ts; this file comes with it, after the first screen (core/late.ts).
+import { silAct, silGrup } from "./govde.ts";
 import type { Care, Look, World } from "../core/types.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash } from "../core/rng.ts";
@@ -324,6 +325,7 @@ export function clinicView(w: World): Sheet {
         ],
       },
       tahlilGrup(w),
+      ...silGrup(w),
       {
         title: "İkinci kat · Dişçi Orhan", note: "Kapıda \"Acımayacak\" yazıyor. Altına biri \"kime\" yazmış.",
         actions: [c.teeth < 74
@@ -359,6 +361,7 @@ export function clinicAct(w: World, id: string): string {
     [verb, k] = id.split(":"),
     q = illOf(c, k);
   if (["tahlil", "sonuc", "sag", "soyle", "sus"].includes(verb)) return tahlilAct(w, id);
+  if (verb === "lazer") return sit(w, 40, silAct(w, Number(k)));
   if (verb === "muayene" || verb === "yillik") {
     c.f.muayene = day;
     if (verb === "yillik") {

@@ -4,6 +4,7 @@
 // a matter between two people, afterwards it is the lawyer's, who takes a file apart one line at a time and is not always believed. Everything
 // drawn here comes from the life's own seed and the minute, so that a life from before there were boxes goes on as it would have.
 // What is said is in world/tani.ts. It comes after the first screen (core/late.ts).
+import { gorunur } from "./govde.ts";
 import type { ConvoOpt, Law, Npc, World } from "../core/types.ts";
 import { DAY, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, rnd2 } from "../core/rng.ts";
@@ -76,6 +77,7 @@ export function yazil(w: World, c: Charge): void {
     iz.ort = 1;
   } else if (c.who || c.proof >= 0.7) iz.yuz = 1;
   if (seen) iz.mont = described(p);
+  if (seen && gorunur(p)) iz.dov = 1; // a coat comes off, and that does not
   if (seen && SOKAKTA.has(c.k)) {
     const id = plaka(w);
     if (id !== undefined) iz.arac = id;
@@ -90,24 +92,25 @@ export function yazil(w: World, c: Charge): void {
 // ---- what they go by ------------------------------------------------------------------------------------------------------------------------------------
 /** Of everything on file: whether there is a face to it, a coat that is still being worn, a plate that is being driven. A charge from before any of
  *  this was written down is one with a face. */
-export function bilinen(w: World): { yuz: boolean; mont: boolean; arac: boolean } {
+export function bilinen(w: World): { yuz: boolean; mont: boolean; dov: boolean; arac: boolean } {
   const p = w.player,
     l = p.law.charges;
   return {
     yuz: l.some((c) => !c.iz || !!c.iz.yuz),
     mont: l.some((c) => !!c.iz?.mont) && !changed(p),
+    dov: l.some((c) => !!c.iz?.dov) && !!gorunur(p),
     arac: p.on !== null && l.some((c) => c.iz?.arac === p.on) && !p.cars.find((c) => c.id === p.on)?.mod?.includes("plaka"),
   };
 }
 /** How much more or less likely it makes it that somebody in uniform looks twice. */
 export function taniRate(w: World): number {
   const b = bilinen(w);
-  return (b.yuz ? 1 : b.mont ? 0.7 : adArama(w.player) ? 0.4 : 0.25) * (b.arac ? 1.6 : 1);
+  return (b.yuz ? 1 : b.mont ? 0.7 : b.dov ? 0.6 : adArama(w.player) ? 0.4 : 0.25) * (b.arac ? 1.6 : 1);
 }
 /** In a word, for the corner of the screen. */
 export function aranan(w: World): string {
   const b = bilinen(w);
-  return !w.player.law.charges.length ? "" : b.yuz ? ARANAN.yuz : b.mont ? ARANAN.mont : b.arac ? ARANAN.arac : adArama(w.player) || ARANAN.yok;
+  return !w.player.law.charges.length ? "" : b.yuz ? ARANAN.yuz : b.mont ? ARANAN.mont : b.dov ? ARANAN.dov : b.arac ? ARANAN.arac : adArama(w.player) || ARANAN.yok;
 }
 const gunSoz = (w: World, at: number): string => {
   const d = dayOf(at) - dayOf(minuteOf(w));
@@ -121,6 +124,7 @@ export function taniLines(w: World): [string, string][] {
       l = [
         ...(i?.yuz || !i ? [`yüzün${c.who ? ` (${w.npcs.find((n) => n.id === c.who)?.title ?? "biri"})` : ""}`] : i.ort ? ["yüzü kapalı biri"] : []),
         ...(i?.mont ? [i.mont === described(w.player) ? "montun, üstünde" : "montun"] : []),
+        ...(i?.dov ? ["dövmen"] : []),
         ...(i?.arac !== undefined ? ["plakan"] : []),
         ...(c.saat ? ["saatin"] : []),
         ...(g && i?.hal !== 2 ? [i?.hal ? `${g.ad} kamerası` : `${g.ad} kamerası, ${gunSoz(w, i!.at!)}`] : []),
@@ -230,14 +234,14 @@ export function kayitTalk(w: World, n: Npc, how: string): string {
 }
 
 // ---- the lawyer takes it apart ---------------------------------------------------------------------------------------------------------------------------
-const KALAN: Record<Tur, number> = { yuz: 0.55, mont: 0.86, kam: 0.66, saat: 0.84, arac: 0.74 };
+const KALAN: Record<Tur, number> = { yuz: 0.55, mont: 0.86, dov: 0.8, kam: 0.66, saat: 0.84, arac: 0.74 };
 /** Everything in the file that could be argued about, the worst first: which charge, and which line of it. */
 export function satirlar(w: World): { c: Charge; tur: Tur }[] {
   const out: { c: Charge; tur: Tur; v: number }[] = [];
   for (const c of w.player.law.charges) {
     const i = c.iz;
     for (const tur of Object.keys(TUR) as Tur[]) {
-      const there = tur === "yuz" ? !!i?.yuz && !!c.who && !c.sus : tur === "mont" ? !!i?.mont : tur === "arac" ? i?.arac !== undefined : tur === "saat" ? !!c.saat : i?.hal === 1;
+      const there = tur === "yuz" ? !!i?.yuz && !!c.who && !c.sus : tur === "mont" ? !!i?.mont : tur === "dov" ? !!i?.dov : tur === "arac" ? i?.arac !== undefined : tur === "saat" ? !!c.saat : i?.hal === 1;
       if (there && !i?.red?.includes(tur)) out.push({ c, tur, v: CRIMES[c.k].weight * c.proof * (1 - KALAN[tur]) });
     }
   }
@@ -281,6 +285,7 @@ function karar(w: World): void {
     delete c.iz.yuz;
     delete c.who;
   } else if (tur === "mont") delete c.iz.mont;
+  else if (tur === "dov") delete c.iz.dov;
   else if (tur === "arac") delete c.iz.arac;
   else if (tur === "saat") delete c.saat;
   else c.iz.hal = 2;

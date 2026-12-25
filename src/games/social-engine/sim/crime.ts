@@ -374,7 +374,7 @@ export function verdict(w: World): string {
     l = p.law,
     m = minuteOf(w),
     lawyer = l.lawyer,
-    soft = lawyer === 2 ? 0.62 : lawyer === 1 ? 0.9 : 1,
+    soft = (lawyer === 2 ? 0.62 : lawyer === 1 ? 0.9 : 1) * (p.gezi?.f.hukuk ? 0.94 : 1), // whoever has read the book about the chimney knows when to be silent
     pull = 1 - p.stats.nufuz / 260;
   let days = 0,
     fine = 0;

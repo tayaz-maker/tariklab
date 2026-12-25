@@ -8,6 +8,7 @@ import { r2, tl } from "../core/money.ts";
 import { ablative } from "../core/suffix.ts";
 import { DEEDS, DOOR_OF, FAULTS, FLOOR_INK, WALL_INK, WORKS } from "../world/lease.ts";
 import { DISHES } from "../world/orders.ts";
+import { onar } from "../sim/ev.ts";
 import { askedRent, askLandlady, begin, CHOCOLATE, condOf, costNow, costOf, doneAt, evict, faultsAt, homeKey, lookAt, mend, NOTICE, offer, OWN_PAINT, ownHands, propOf, raiseRent, rentOf, sign, tenantKind, tenantLook, valueOf, warn, warnStairs, workWhy } from "../sim/estate.ts";
 import { stateWord } from "../sim/life.ts";
 import { CLEANING, callCleaner, cleanUp, dirtOf, dirtWord, orderFood } from "../sim/orders.ts";
@@ -129,7 +130,7 @@ export function homeCalls(w: World, act: Act, rows: Rows): string {
 export function estatePress(w: World, verb: string, a: string, b: string, c: string): { said: string; close?: boolean } | null {
   const was = mulk.sure,
     away = w.player.held,
-    say = (said: string): { said: string; close?: boolean } => ({ said, close: !!w.player.held && w.player.held !== away });
+    say = (said: string): { said: string; close?: boolean } => ({ said, close: (!!w.player.held && w.player.held !== away) || w.player.career.at?.k === "hal" });
   mulk.sure = "";
   if (verb === "renk") {
     if (a === "wall" || a === "floor") mulk[a] = b;
@@ -150,7 +151,7 @@ export function estatePress(w: World, verb: string, a: string, b: string, c: str
   }
   if (verb === "zamyap") return say(raiseRent(w, a, Number(b)));
   if (verb === "ustacagir") return say(mend(w, a, b, "usta"));
-  if (verb === "kendin") return say(mend(w, a, b, "kendin"));
+  if (verb === "kendin") return say(onar(w, a, b));
   if (verb === "evsahibi") return say(askLandlady(w, a));
   if (verb === "yap") return say(begin(w, a, b, b === "duvar" ? mulk.wall : b === "zemin" ? mulk.floor : ""));
   if (verb === "boya") return say(begin(w, a, "duvar", mulk.wall, true));

@@ -82,7 +82,7 @@ function fastMinute(w: World, m: number): void {
 
 // ---- when what comes up ------------------------------------------------------------------------------------------------------------------------------
 /** The day of the year somebody was born on; a neighbour's is as good as any. */
-const birthday = (seed: number, id: string): [number, number] => {
+export const birthday = (seed: number, id: string): [number, number] => {
   const d = Math.floor(hash(seed & 0xffff, hashStr(id), 8101) * 365);
   let mo = 1,
     left = d;
@@ -502,6 +502,7 @@ function gather(w: World, m: number): void {
       }
     };
   if (o.walk) call("alay", "watch", 4, hm(20, 50));
+  else if (o.mid === "konser") call("seyir", "watch", tod >= hm(18, 50) ? 3 : 0, hm(21, 45));
   else if (o.mid === "sahne") {
     if (tod < hm(12, 30) || (tod >= hm(14) && tod < hm(15, 50))) call("masa", "sit", 2, tod < hm(13) ? hm(12, 40) : hm(16));
   } else if (o.fair) {
@@ -515,7 +516,7 @@ function gather(w: World, m: number): void {
   }
   if (o.mid === "masa" && !o.fair && tod >= down && tod < down + 10) for (const n of w.npcs) if (n.act.spot && SEATS.has(SPOTS[n.act.spot]?.t)) n.hunger = Math.min(n.hunger, 8);
 }
-const SEATS = new Set(["masa", "karsi", "fuar", "alay"]);
+const SEATS = new Set(["masa", "karsi", "fuar", "alay", "seyir"]);
 
 // ---- once a minute --------------------------------------------------------------------------------------------------------------------------------------------------
 export function daysMinute(w: World, m: number): void {

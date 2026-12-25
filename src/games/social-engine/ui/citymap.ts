@@ -7,6 +7,7 @@ import { TRAM_STOPS } from "../sim/tram.ts";
 import { iconUrl } from "./icons.ts";
 import { TURFS, colourOf, rivalDef } from "../world/turf.ts";
 import { meetNow } from "../sim/garage.ts";
+import { vardir } from "../sim/dis.ts";
 import { gorusNow, iceride, kapi } from "../sim/gorus.ts";
 import { genitive } from "../core/suffix.ts";
 import { minuteOf } from "../core/time.ts";
@@ -257,6 +258,17 @@ export function places(w: World): Place[] {
     s("terzi", "Terzi Arif", "dolap"),
     s("berber", "Berber Cemil", "kisi"),
     s("kahve", "Kıraathane", "zar"),
+    s("salon", "Değirmen Spor Salonu", "demir"),
+    s("program", "Köşk: sinema, tiyatro", "afis"),
+    s("kutup", "Kütüphane", "kitap"),
+    s("jeton", "Jeton: bilardo, atari, internet", "istaka"),
+    s("pota", "Selvili Potası", "top"),
+    s("sandal", "Sandalcı Dursun", "kurek"),
+    s("hurda", "Hurdacı Cabbar: çekçek", "cekcek"),
+    s("acente", "Rüzgâr Turizm: kaçamak, tatil", "bavul"),
+    ...(vardir("deste", minuteOf(w)) ? [s("deste", "Gazete destesi", "haber")] : []),
+    ...(vardir("luna", minuteOf(w)) ? [s("luna", "Yaz Lunaparkı", "cark")] : []),
+    ...(vardir("kar", minuteOf(w)) ? [s("kar", "Meydanda kar", "kar")] : []),
     s("gece", "Yıldız Pavyon", "ay"),
     s("sokhane", "Sokhane", "ay"),
     s("amhane", "Amhane", "anahtar"),

@@ -8,11 +8,15 @@ import { nextFerry } from "./ferry.ts";
 import { marketOpen } from "./selvili.ts";
 import { pass } from "./gossip.ts";
 import { callShop, serve, street } from "./shop.ts";
+import { allHere } from "../core/late.ts";
 import { TRAM_FARE, TRAM_LAP, TRAM_STOPS, nextRide, tramCar, tramRuns, tramStopAt, tramWait } from "./tram.ts";
 
 // Each resident runs the same small loop: when the current activity ends, pick the next
 // one from sleep → urgent hunger → work → mealtime → leisure. Everything else in the
 // street (queues at the pier, full tea garden, lit windows) falls out of that loop.
+
+/** What the street asks for a thing today; behind the title, before the counters have come, what it always asks. */
+const dear = (w: World, what: Parameters<typeof street>[1]): number => (allHere() ? street(w, what) : 1);
 
 export const isRaining = (w: World, m: number): boolean => w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to;
 export const moving = (n: { path: number[]; pi: number }): boolean => n.pi < n.path.length;
@@ -245,7 +249,7 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
     case "homeMeal":
       n.hidden = n.home;
       n.hunger = rint(w, 6, 14);
-      pay(w, n, "bakkal", 3.5 * street(w, "gida"));
+      pay(w, n, "bakkal", 3.5 * dear(w, "gida"));
       ate();
       break;
     case "workHidden":
@@ -254,7 +258,7 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
       break;
     case "eat":
       n.hunger = rint(w, 6, 12);
-      pay(w, n, "lokanta", 14 * street(w, "yemek"));
+      pay(w, n, "lokanta", 14 * dear(w, "yemek"));
       ate();
       break;
     case "buySimit":
@@ -264,14 +268,14 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
       break;
     case "buyFood":
       n.hunger = Math.max(0, n.hunger - 46);
-      pay(w, n, "bakkal", 6 * street(w, "gida"));
+      pay(w, n, "bakkal", 6 * dear(w, "gida"));
       ate();
       break;
     case "buy":
-      pay(w, n, "bakkal", rint(w, 3, 9) * street(w, "gida"));
+      pay(w, n, "bakkal", rint(w, 3, 9) * dear(w, "gida"));
       break;
     case "tea":
-      pay(w, n, "cay", 1.5 * street(w, "cay"));
+      pay(w, n, "cay", 1.5 * dear(w, "cay"));
       break;
     case "dukkan":
       // into the player's own shop (sim/shop.ts)
@@ -279,7 +283,7 @@ export function startAct(w: World, n: Npc, act: Act, m: number): void {
       break;
     case "pazar":
       // a bag of whatever is cheap this week
-      pay(w, n, "pazar", rint(w, 6, 22) * street(w, "gida"));
+      pay(w, n, "pazar", rint(w, 6, 22) * dear(w, "gida"));
       break;
     case "play":
       if (act.data !== undefined) pay(w, n, "saha", 15); // once at kick-off, not every run after the ball

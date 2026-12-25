@@ -463,7 +463,7 @@ export function pullOver(w: World): string {
 // ---- a nose for it ----------------------------------------------------------------------------------------------------------------------------------------
 /** The one time one's own nose may be asked: while none of them is looking. */
 export const canDuck = (w: World): boolean => !!w.chase && !w.chase.duck && !w.chase.seen && w.chase.lost > 0.6 * SEC;
-export const duckOdds = (w: World): number => clamp(chanceOf(w.player, { attr: "sokak", diff: 5 }) + (rideOf(w) ? (KINDS[rideOf(w)!.k].two ? 0.08 : -0.04) : 0.04), 0.05, 0.95);
+export const duckOdds = (w: World): number => clamp(chanceOf(w.player, { attr: "sokak", diff: 5 }) + (rideOf(w) ? (KINDS[rideOf(w)!.k].two ? 0.08 : -0.04) : 0.04 + ((w.player.govde?.kon ?? 12) - 12) * 0.0016), 0.05, 0.95);
 export function duck(w: World): string {
   if (!canDuck(w)) return "";
   const c = w.chase!,

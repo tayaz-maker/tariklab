@@ -1,1 +1,0 @@
-import{a as E}from"./chunk-B5ETQRQL.js";var I,T,Y,t,O,A,R,S,e,o,r,_,m,p;E(import("./sabah-SN3I66HD.js").then(N=>{({NIYET:I,NIYET_AYNI:T,NIYET_HATIRLAT:Y,NIYET_SOR:t,EGRI:O,NEDEN:A,SATIS:R,DIP:S,NOBET:e,NOBET_SON:o,BEKLEYEN:r,KORUMA:_,YUZLES:m,DOGRU:p}=N)}));export{I as a,T as b,Y as c,t as d,O as e,A as f,R as g,S as h,e as i,o as j,r as k,_ as l,m,p as n};

@@ -5,7 +5,7 @@ import { DAY, clockText, dateOf, dateText, dayOf, hm, minuteOf, todOf } from "..
 import { hash, hashStr, pick2, rnd2 } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { atTime, dative } from "../core/suffix.ts";
-import { CAME_WITH, DOCS, LEVELS, schoolOf, type School } from "../world/schools.ts";
+import { DOCS, LEVELS, schoolOf, type School } from "../world/schools.ts";
 import { ATTR_LABELS, train } from "./rpg.ts";
 import { bump, inch } from "./stats.ts";
 import { chanceOf } from "./story.ts";
@@ -18,10 +18,7 @@ import type { View, WayOut } from "./career.ts";
 import { able, spend } from "./purse.ts";
 import { isHoliday } from "../core/season.ts";
 
-export function schoolingOf(origin: string): Schooling {
-  const c = CAME_WITH[origin] ?? { level: 0 };
-  return { level: c.level, docs: [...(c.docs ?? [])], at: null, left: { ...(c.left ?? {}) }, f: {} };
-}
+export { schoolingOf } from "./bare.ts";
 export const holds = (w: World, doc: string): boolean => w.player.school.docs.includes(doc);
 const month = (m: number): number => dateOf(m).y * 12 + dateOf(m).mo;
 const like = (w: World, id: string, v: number): void => {

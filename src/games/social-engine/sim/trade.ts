@@ -20,7 +20,7 @@ import { rumour } from "./gossip.ts";
 import { BUILDINGS } from "../world/map.ts";
 import { GOODS, OWN_WHY, RANKS, SHADY } from "../world/goods.ts";
 
-export const emptyElden = (): Elden => ({ ads: [], items: [], next: 1, stars: [], n: 0, made: 0, go: 0, late: [], f: {} });
+export { emptyElden } from "./bare.ts";
 /** What carrying something big home costs without a car, and what the scrap man gives. */
 export const PORTER = 25;
 export const SCRAP = 0.4;

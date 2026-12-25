@@ -65,6 +65,9 @@ import { semtMinute } from "./semt.ts";
 import { fameMinute } from "./fame.ts";
 import { damaMinute, damaPaper, damaTick } from "./dama.ts";
 import { quarterMinute } from "./quarter.ts";
+import { halMinute } from "./hal.ts";
+import { aksMinute } from "./aksam.ts";
+import { disMinute, disTick } from "./dis.ts";
 import { dogMinute, dogTick } from "./kopek.ts";
 import { secretStep } from "./secret.ts";
 
@@ -86,12 +89,13 @@ export function step(w: World): void {
   if (w.player.routine.on) routineTick(w);
   w.tick++;
   furnish(w);
-  fitShop(w);
+  if (allHere()) fitShop(w);
   layStreet(w);
   const still = stillAt(minuteOf(w));
   if (!still) playerTick(w);
   if (w.chase && !still) chaseTick(w);
   if (w.taksi && !still) damaTick(w);
+  if (w.olay?.st === "kac" && !still) disTick(w);
   if (w.player.nizam?.yan && !still) besideTick(w);
   const afoot = still ? [] : walkers(w);
   if (afoot.length) {
@@ -168,6 +172,9 @@ function minute(w: World): void {
   fameMinute(w, m);
   damaMinute(w, m);
   quarterMinute(w, m);
+  halMinute(w, m);
+  aksMinute(w, m);
+  disMinute(w, m);
   secretStep(w, m);
   witnessMinute(w, m);
   taniMinute(w, m);
@@ -226,6 +233,9 @@ export function paperMinute(w: World, m: number): void {
   fameMinute(w, m);
   damaPaper(w);
   quarterMinute(w, m);
+  halMinute(w, m);
+  aksMinute(w, m);
+  disMinute(w, m);
   witnessMinute(w, m);
   taniMinute(w, m);
   gorusMinute(w, m);

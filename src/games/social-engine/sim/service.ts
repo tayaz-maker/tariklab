@@ -23,7 +23,7 @@ const FERRY = { x: 25.5, y: 28.5 };
 export const EXCUSE = 125; // lira for a postponement without a school
 export const FINE = 281; // and for having let the day go by
 const CALLED = ["tasra", "ogrenci"]; // the others have been, or have paid their way out abroad
-export const emptyService = (): Service => ({ st: "", due: 0, until: 0, next: 0, put: 0, home: "", rent: 0, wait: "", job: null, pal: "", f: {} });
+export { emptyService } from "./bare.ts";
 
 /** How things stand on the first morning. `sex` unknown: nobody is asked anything yet. */
 export function serviceAtStart(w: World): void {

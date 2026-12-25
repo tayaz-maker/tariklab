@@ -3,16 +3,17 @@
 // says how a box is put out or a tape is made to go away: only that it was, who minded, and what it cost. It comes after the first screen.
 
 /** What each kind of thing is called on the paper, and by the lawyer. */
-export type Tur = "yuz" | "mont" | "arac" | "kam" | "saat";
+export type Tur = "yuz" | "mont" | "dov" | "arac" | "kam" | "saat";
 export const TUR: Record<Tur, { ad: string; /** What the lawyer says about it, what he asks for it, how often a judge agrees. */ laf: string; bedel: number; tutar: number }> = {
   yuz: { ad: "yüzün", laf: "Tanık o akşam gözlüksüzmüş", bedel: 300, tutar: 0.5 },
   mont: { ad: "montun", laf: "Bu monttan çarşıda kırk tane var", bedel: 160, tutar: 0.68 },
+  dov: { ad: "dövmen", laf: "Bu çizimden iskelede üç kişide daha var, biri de zabıta", bedel: 240, tutar: 0.5 },
   arac: { ad: "plakan", laf: "Plakanın yarısını yağmur okumuş", bedel: 260, tutar: 0.46 },
   kam: { ad: "kamera", laf: "Kayıt izinsiz alınmış", bedel: 340, tutar: 0.6 },
   saat: { ad: "saatin", laf: "Nabız özel hayattır", bedel: 380, tutar: 0.64 },
 };
 /** What the police go by, in a word for the card in the corner. */
-export const ARANAN = { yuz: "Yüzünü biliyorlar", mont: "Montunu arıyorlar", arac: "Plakanı arıyorlar", yok: "Kimi aradıklarını bilmiyorlar" };
+export const ARANAN = { yuz: "Yüzünü biliyorlar", mont: "Montunu arıyorlar", dov: "Dövmeni arıyorlar", arac: "Plakanı arıyorlar", yok: "Kimi aradıklarını bilmiyorlar" };
 
 export const MASKE = {
   al: "Boyunluk siyah, yün, kaşıntılı. Kasiyer \"soğuk mu?\" dedi. Mayıstı. \"Üşütüyorum,\" dedin.",

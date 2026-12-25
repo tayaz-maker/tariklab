@@ -11,7 +11,18 @@ const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya",
  *  scene that was set, however slow the machine and however long the street is left to walk. Whatever can ask has its line here; a check
  *  that is about one of them sets that one again afterwards. */
 const hush = () => {
+  /** What the street, and somebody at the door because of it, would have wanted; and what one wants of life, which is asked in the second week. */
+  window.__sokak = () => {
+    const p = window.__se.world().player;
+    p.sok ??= { next: 0, son: {}, dost: [], f: {} };
+    p.sok.next = 1e9;
+    p.sok.dost = [];
+    p.heves ??= { amac: null, bitti: [], l: [], kork: {}, n: 0, huy: [], hak: 0, next: 0, f: {} };
+    p.heves.next = 1e12;
+    p.heves.f.sor = 1e9;
+  };
   window.__sus = () => {
+    window.__sokak();
     const p = window.__se.world().player;
     p.phone.plan = p.career.next = p.family.next = 1e12;
     if (p.care) p.care.next = 1e12; // at seven in the evening a body may have something of its own to say
@@ -62,6 +73,7 @@ export async function life(ctx, base, touch) {
       w.npcs.find((n) => n.id === id).rel.player = r;
       if (!p.phone.who.includes(id)) p.phone.who.push(id);
     }
+    window.__sokak();
   });
   await page.waitForTimeout(400);
   return { page, errs, hit, se: (fn, arg) => page.evaluate(fn, arg) };

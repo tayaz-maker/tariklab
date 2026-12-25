@@ -17,7 +17,7 @@ export type Cause =
   | "bicak" | "silah" | "husumet" | "tayfa" | "tefeci" | "cezaevi" | "soz" | "polis"
   | "doz" | "karisim" | "ara" | "nobet"
   | "alkollu" | "uykusuz" | "kask" | "kemer" | "kovalamaca" | "yaya"
-  | "soba" | "yangin" | "is" | "dusme" | "sicak" | "deniz";
+  | "soba" | "yangin" | "is" | "dusme" | "sicak" | "deniz" | "elektrik";
 export type Family5 = "hasta" | "el" | "madde" | "yol" | "ev";
 /** What can be answered: the words on the button, what comes of it, how much of the danger it takes away (0–1; at the moment itself: how much it
  *  adds to the chance), and what it does besides. */
@@ -341,6 +341,16 @@ export const OLUM: Record<Cause, Olum> = {
     ["El salla, bağır", "Yusuf Reis kürekleri suya vurdu. \"Bağırma,\" dedi, \"nefesini tut.\" Tuttun.", 0.08],
     ["Bütün gücünle kıyıya", "Akıntı senden güçlü. Yusuf Reis'in kancası gömleğinden yakaladı.", -0.24]),
   "Ciğerinden yarım bardak Marmara çıkardılar. \"Tuzlu,\" dedi hemşire. Bakmıştı.", "Rıhtımda havlusu, katlanmış, onu bekliyordu.", "Denizin sözünü dinlemedi."),
+  elektrik: o("ev", "Elektrik çarpması", "evinde elektrik çarpmasından", 0.84, 4, [
+    i("Kolunda iki küçük yanık: biri girdiği yer, biri çıktığı. Kalbin arada bir adım atlıyor, merdivende gibi.",
+      ["Köşe Han'a git, kalbini dinlet", "Makine kâğıda dağlar çizdi; dağlar eşitmiş. \"Şanslısınız,\" dedi doktor. \"İkinci kere demem.\"", 1, HEKIM],
+      ["Kaçak akım rölesi taktır", "Panoda küçük beyaz bir kutu. Aldığın en sessiz eşya; konuşacağı gün işe yarayacak.", 0.9, "p-95"],
+      ["Saçım düzeldi hiç değilse", "Düzelmedi.", 0]),
+  ], i("Elin yapıştı. Sen bırakmak istiyorsun, elin istemiyor. Oda uzun bir \"mmm\" sesi.",
+    ["Bütün gövdenle geri düş", "Düştün. Yer sertti; hayatının en iyi yeri orası çıktı.", 0.14],
+    ["Ayağınla sandalyeyi devir", "Sandalye kabloyu çekti, ışık söndü. Karanlıkta nefesini duydun; iyi sesti.", 0.05],
+    ["Öbür elinle tut, ayır", "Öbür elin de yapıştı.", -0.34]),
+  "İki gün gözetim. Yan yatakta bir elektrikçi vardı; ona da öyle olmuş, yirmi yılda üç kere. Dördüncüyü istemiyor.", "Tornavida halının üstündeydi, ucu kapıya dönük.", "Şalter indirilmemişti."),
 };
 /** Those that are only ever the body's own. */
 export const HASTA: Cause[] = ["kalp", "felc", "kanser", "seker", "tansiyon", "zaturre", "apandisit"];

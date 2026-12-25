@@ -170,6 +170,7 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
     if (b.held === "hastane") say("hastane", "Yere yığıldın; gözünü hastanede açtın.");
     if (a.held === "asker") say("asker", w.toast?.text ?? "Tezkereyi aldın, döndün.");
     if (a.held === "memleket") say("aile", w.toast?.text ?? "Memleketten döndün.", { app: "aile" });
+    if (a.held === "uzak") say("ev", w.toast?.text ?? "Döndün.");
     if (b.held === "kaldirim") say("hal", "Uykusuzluktan olduğun yerde sızdın.");
     if (a.held === "cezaevi" || a.held === "nezaret" || a.held === "tutuklu") if (!b.held) say("polis", (a.held === "cezaevi" && w.toast?.text) || "Dışarıdasın. Mahalle bıraktığın yerde, sen biraz değiştin.");
   }
@@ -210,8 +211,11 @@ function judge(w: World, a: Eye, b: Eye, m: number, quiet: string[]): Stop[] {
     } else if (p.career.at.k === "kiraci" || p.career.at.k === "kapi") {
       if (!quiet.includes("is")) out.push({ k: "mulk", m, text: v.text, ask: true });
     } else if (p.career.at.k === "can") out.push({ k: "can", m, text: `${v.title}. ${v.text}`, ask: true }); // whatever has been left to the character, never this
-    else if (p.career.at.k === "un" || p.career.at.k === "mah") {
+    else if (p.career.at.k === "un" || p.career.at.k === "mah" || p.career.at.k === "aks" || p.career.at.k === "dis") {
       if (!quiet.includes("mesaj") || ownToAnswer(p.career.at)) out.push({ k: "davet", m, text: `${v.title}. ${v.text}`, ask: true });
+    } else if (p.career.at.k === "hal") {
+      // a pan on fire, what one wants of a life, an evening one has paid for: never passed over; whether the stove is off, only for whoever wants to hear it
+      if (!quiet.includes("saglik") || ownToAnswer(p.career.at)) out.push({ k: "hal", m, text: `${v.title}. ${v.text}`, ask: true });
     } else if (p.career.at.k === "huy") {
       // an evening somebody inside speaks up in: for whoever would rather not hear of the ordinary ones
       if (!quiet.includes("saglik") || ownToAnswer(p.career.at)) out.push({ k: "hal", m, text: `${v.title}. ${v.text}`, ask: true });
