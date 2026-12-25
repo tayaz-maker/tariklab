@@ -17,7 +17,14 @@
     { id: "p_cavus", ad: "Çavuş Nedim", rol: "emniyet", yas: "elli iki", motivasyon: "Dosya, zarf, doğru isim.", sadakat: "Yok — usul var.", korku: "İçişleri teftişi.", para: "zarf düzenli olsun", statu: "karakol", aile: "bilinmez", beklenti: "İsim doğru, gürültü az.", kirmizi: "Tehdit, diklenmek, yanlış adam.", kirginlik: "Bir zarf eksik geldi.", gizli: "Kendi kadrosunu korumak.", yuz: "Çay, sivil ceket, kısa not.", baski: "Dosyayı şişirir.", iliskiler: { m_hasan: "kuzen kapısı", p_avukat: "karşı masa" }, unutmaz: ["zarf", "diklenmek", "yanlış isim"], yakin: ["kontrollu"], uzak: ["fevri"] },
     { id: "p_avukat", ad: "Avukat Ferit", rol: "avukat", yas: "kırk", motivasyon: "Ücret, evrak, mesafe.", sadakat: "Para sürdükçe.", korku: "Baro, isim, dosya sızıntısı.", para: "çok yüksek", statu: "dışarıda temiz", aile: "ayrı tutar", beklenti: "Haftalık, soru yok.", kirmizi: "Mahkemede yalan tanık.", kirginlik: "Bir ücret gecikti, kapı kapandı.", gizli: "Aynı dosyada karşı tarafa da bakmış.", yuz: "Kravat, soğuk, saat.", baski: "Çekilir, dosyayı bırakır.", iliskiler: { m_cemil: "kâtip", m_fazil: "fatura" }, unutmaz: ["ücret", "yalan tanık"], yakin: ["pragmatik", "paraOdakli"], uzak: ["sadik"] },
     { id: "p_esnaf_st_fevzi", ad: "Kemal", rol: "esnaf", yas: "elli beş", motivasyon: "Kepenk, haraç yorgunluğu.", sadakat: "Kim korursa.", korku: "Cam, yangın, ikinci haraç.", para: "kırılgan", statu: "sokak esnafı", aile: "oğlu askerde", beklenti: "Tek el, tek fiyat.", kirmizi: "İkinci el, vitrin kırma.", kirginlik: "Kartallar bir kez cam kesti.", gizli: "Muhtara şikayet dilekçesi yazmış, atmamış.", yuz: "Terazi, az selam.", baski: "Kepenk indirir.", iliskiler: { m_sabri: "eski koruma", rival_kartallar: "korku" }, unutmaz: ["cam", "ikinci haraç"], yakin: ["kontrollu"], uzak: ["korkulan"] },
-    { id: "rival_amca", ad: "Amca gölgesi", rol: "eski patron", yas: "yetmiş hissi", motivasyon: "Mahalle hâlâ onun dilinde.", sadakat: "Yok; ölçü var.", korku: "İsim unutulmak.", para: "artık almaz, bakar", statu: "gölge", aile: "ekip dağıldı", beklenti: "Söz ağır olsun, gürültü olmasın.", kirmizi: "Alay, açık ihanet, taht boşluğu.", kirginlik: "İki sezon kaçtı mı unutmaz.", gizli: "Halef beğenmezse kapıyı kapatmak.", yuz: "Görünmez; kahve konuşur.", baski: "Destek çeker, mahalle soğur.", iliskiler: { p_kahveci: "eski kasa", m_sabri: "eski göz" }, unutmaz: ["hedef kaçırmak", "alay", "gürültü"], yakin: ["kontrollu", "sadik"], uzak: ["fevri", "hain"] }
+    { id: "rival_amca", ad: "Amca gölgesi", rol: "eski patron", yas: "yetmiş hissi", motivasyon: "Mahalle hâlâ onun dilinde.", sadakat: "Yok; ölçü var.", korku: "İsim unutulmak.", para: "artık almaz, bakar", statu: "gölge", aile: "ekip dağıldı", beklenti: "Söz ağır olsun, gürültü olmasın.", kirmizi: "Alay, açık ihanet, taht boşluğu.", kirginlik: "İki sezon kaçtı mı unutmaz.", gizli: "Halef beğenmezse kapıyı kapatmak.", yuz: "Görünmez; kahve konuşur.", baski: "Destek çeker, mahalle soğur.", iliskiler: { p_kahveci: "eski kasa", m_sabri: "eski göz" }, unutmaz: ["hedef kaçırmak", "alay", "gürültü"], yakin: ["kontrollu", "sadik"], uzak: ["fevri", "hain"] },
+    /* Edebiyat komşuları (docs/npc/TarikLab_NPC_kadrosu.md, ilk dalga). Ekipte ya da esnaf listesinde değiller; hikâyeleri zincirlerde. Herkes yetişkin. */
+    { id: "lit_bodrum_reis", ad: "Bodrum Reis", rol: "meyhaneci, meclis üyesi", yas: "elli", motivasyon: "Karşı yakada izinsiz çivi çakılmasın.", sadakat: "Yok; herkes ona borçlu.", korku: "Kendi masasından birinin konuşması.", para: "çok yüksek — haraç düzenli gelir", statu: "meclis koltuğu, meyhane, kahkaha", aile: "Hamza Kütük; masası ailesidir", beklenti: "Önce sandalye, sonra hesap.", kirmizi: "Masasında fısıltı.", kirginlik: "Davetine gelinmedi mi unutmaz, güler.", gizli: "Meclisteki koltuğu haraçla satın aldı.", yuz: "İri, cana yakın, kalın altın köstek.", baski: "Güler; sonra tabela asar.", iliskiler: { lit_mesut_tedik: "defterindeki esnaf", lit_cengiz_basin: "ilan veren, cam kırdıran" }, esin: "McGinty · Korku Vadisi · A. Conan Doyle" },
+    { id: "lit_profesor_muin", ad: "Profesör Muin", rol: "matematik profesörü", yas: "altmış bir", motivasyon: "Şehrin her işinden yüzde.", sadakat: "Yok; hesap var.", korku: "Adının bir kâğıda yazılması.", para: "görünmez — maaşından pahalı bir tablosu var", statu: "kimsenin görmediği patron", aile: "Muin Arslan; yalnız yaşar", beklenti: "Soru doğru sorulsun.", kirmizi: "İsim, imza, fotoğraf.", kirginlik: "Kızmaz; olasılığı yükseltir.", gizli: "Hiçbir işte izi yok; tablonun faturası var.", yuz: "Gri ceket, tebeşir tozu, kibar.", baski: "Tehdit etmez, yüzde söyler.", iliskiler: { m_fazil: "defterini okumuş", p_avukat: "faturası dosyasında" }, esin: "Profesör Moriarty · Korku Vadisi · A. Conan Doyle" },
+    { id: "lit_muhsin_mosko", ad: "Muhsin Mosko", rol: "muhtarın akıl hocası", yas: "elli altı", motivasyon: "Sessizce emekli olmak.", sadakat: "Muhtara; alayla ama sonuna kadar.", korku: "Kıskançlığını belli etmek.", para: "orta — zarf almaz", statu: "arka oda, tutanak kalemi", aile: "pudralı eski bir peruk saklar", beklenti: "Taşlara itiraz edilmesin.", kirmizi: "Ona para uzatmak.", kirginlik: "Bir cümleyi atladı, kendini affetmedi.", gizli: "Tutanağa bir cümleyi bilerek yazmadı.", yuz: "Kötü haberi iyi cümleyle verir.", baski: "Tuzak kurmaz; kurulmuş olanı da söylemez.", iliskiler: { p_muhtar: "otuz yıllık yol arkadaşı" }, esin: "Kont Mosca · Parma Manastırı · Stendhal" },
+    { id: "lit_mesut_tedik", ad: "Mesut Tedik", rol: "manifaturacı", yas: "elli dört", motivasyon: "Dükkânını satıp gitmek.", sadakat: "Korkudan.", korku: "Oğlunun öğrenmesi.", para: "orta — bavul hazır", statu: "Son Kepenk esnafı", aile: "eşi ve oğlu; oğlu bilmiyor", beklenti: "Yavaş konuşulsun, duvar ince.", kirmizi: "Ona cesur ol demek.", kirginlik: "Yemin ederken eli titredi; heyecandan sandılar.", gizli: "Ayrılmak isteyenlere yardım ettiği bir defteri var.", yuz: "Fısıldar, cümlenin sonunu yutar.", baski: "Kepengi indirir, bavula bakar.", iliskiler: { lit_bodrum_reis: "defterine yazılmış" }, esin: "Brother Morris · Korku Vadisi · A. Conan Doyle" },
+    { id: "lit_cengiz_basin", ad: "Cengiz Basın", rol: "mahalle gazetesinin sahibi", yas: "elli sekiz", motivasyon: "Bir sayı daha çıkarmak.", sadakat: "Manşete.", korku: "Matbaanın kapanması.", para: "borçlu — kâğıt veresiye", statu: "gazetenin sahibi, muhabiri ve dağıtıcısı", aile: "matbaada yatar", beklenti: "Yazıya dokunulmasın.", kirmizi: "Yazıyı geri çektirmek.", kirginlik: "Camı üç kere kırıldı; artık taktırmıyor.", gizli: "İlanlarının yarısı haraççılardan geliyor.", yuz: "Manşet gibi konuşur, eli mürekkep.", baski: "Basar.", iliskiler: { lit_bodrum_reis: "yazdığı adam" }, esin: "James Stanger · Korku Vadisi · A. Conan Doyle" },
+    { id: "lit_efe_rokas", ad: "Efe Rokas", rol: "yolkesen", yas: "otuz dokuz", motivasyon: "Bu işten temiz çıkmak.", sadakat: "Eşit bölünen paya.", korku: "Kendi adamının ihaneti.", para: "bölüşür — kendine de bir pay", statu: "şehir çıkışındaki viraj", aile: "her gece başka yerde uyur", beklenti: "Pay eşit, söz kısa.", kirmizi: "Paya itiraz.", kirginlik: "Bir kere intikam aldı; sonra intikam onu aldı.", gizli: "Üç yıldır rüya görmüyor.", yuz: "Nazik konuşur, gözü yolda.", baski: "Payı o böler.", iliskiler: { m_muharrem: "kamyonunu durdurdu" }, esin: "Roque Guinart · Don Quijote · Cervantes" }
   ];
 
   function ident(S) {
@@ -1101,6 +1108,151 @@
           { id: "kendi", label: "Kendi adını yazdır", effects: { rep: { nam: 8 }, dosya: 5, flags: { tabelaMirasi: "sen" }, schedule: { due: 2, next: "done", echo: "kendi-adin" } } },
           { id: "bekle", label: "Müdür Sokağı olsun", effects: { rep: { saygi: 5, nam: 2 }, flags: { tabelaMirasi: "mudur" }, schedule: { due: 2, next: "done", echo: "mudur-tabela" } } }
         ] }
+    ]},
+    /* ---- Edebiyat komşuları: altı kişi, her birinin üç kâğıdı. İlk kâğıttaki cevap ikinci kâğıdın hangisi olacağını belirler (hatırlanır). ---- */
+    { id: "bodrum-reis", family: "rakipler", npc: "lit_bodrum_reis", stages: [
+      { id: "br-1", minWeek: 4, cooldown: 8, title: "Bodrum Reis sandalye çekti",
+        body: "Karşı yakanın meyhanecisi, meclis üyesi Bodrum Reis seni masasına çağırdı. Kahkahası kapıdan duyuluyor. 'Bir sandalye çekin bu yiğide! Parasını sonra konuşuruz.' Masada bir ihale dosyası, dosyada senin sokağının adı var.",
+        idBody: { fevri: "Bodrum Reis kahkahayı kesti. 'Bir sandalye çekin bu yiğide! Eli hızlıymış diyorlar. Parasını sonra konuşuruz.'", merhametli: "Bodrum Reis güldü. 'Bir sandalye çekin bu yiğide! Yumuşak kalpliymiş; severim, ucuza gelir. Parasını sonra konuşuruz.'", korkulan: "Kahkaha yarım kaldı. 'Bir sandalye çekin bu yiğide. Adı benden önce gelmiş. Parasını sonra konuşuruz.'" },
+        choices: [
+          { id: "otur", label: "Otur, kadehi kaldır", effects: { rep: { nam: 2 }, dosya: 2, flags: { reisMasa: 1 }, schedule: { due: 3, next: 1, echo: "reis-masa" } } },
+          { id: "ayakta", label: "Ayakta dinle, içme", effects: { rep: { saygi: 2 }, gonul: { m_sabri: 3 }, schedule: { due: 3, next: 2, echo: "reis-ayakta" } } },
+          { id: "bekle", label: "O masa benim masam değil", effects: { schedule: { due: 3, next: 2, echo: "reis-yok" } } }
+        ] },
+      { id: "br-2", minWeek: 9, cooldown: 8, requireFlag: "reisMasa", title: "Haraç defteri",
+        body: "Bodrum Reis kolunu omzuna attı. 'Dostum çok. Hepsi benden korkar, o yüzden sağlam dostluk.' Meclisteki koltuğunun nasıl alındığı bir defterde yazılı; defterin yerini bilen tek kişi manifaturacı Mesut.",
+        choices: [
+          { id: "defter", label: "Defterin yerini öğren, elinde tut", effects: { dosya: -4, rep: { racon: 3 }, husumet: 4, flags: { reisDefter: 1 }, schedule: { due: 4, next: "done", echo: "reis-defter" } } },
+          { id: "ortak", label: "İhaleye ortak ol", effects: { cash: 6000, dosya: 6, rep: { saygi: -3 }, schedule: { due: 4, next: "done", echo: "reis-ortak" } } },
+          { id: "bekle", label: "Uzak dur", effects: { schedule: { due: 3, next: "done", echo: "reis-uzak" } } }
+        ] },
+      { id: "br-3", minWeek: 9, cooldown: 8, forbidFlag: "reisMasa", title: "Reis gülüyor",
+        body: "Bodrum Reis'in adamı kapıda. 'Reis güldü. Gülüyorum diye rahatlama dedi; ben cenazede de gülerim dedi.' Son Kepenk'te iki dükkâna onun tabelası asılmış.",
+        choices: [
+          { id: "sok", label: "Tabelaları söktür", effects: { rep: { nam: 4 }, husumet: 8, heat: { ev: 5 }, schedule: { due: 3, next: "done", echo: "reis-tabela" } } },
+          { id: "muhtar", label: "Muhtar araya girsin", effects: { cash: -2000, rel: { p_muhtar: 6 }, schedule: { due: 3, next: "done", echo: "reis-muhtar" } } },
+          { id: "bekle", label: "Tabelalar dursun", effects: { rep: { saygi: -3 }, schedule: { due: 3, next: "done", echo: "reis-dursun" } } }
+        ] }
+    ]},
+    { id: "profesor-muin", family: "para", npc: "lit_profesor_muin", stages: [
+      { id: "pm-1", minWeek: 6, cooldown: 8, title: "Profesörün problemi",
+        body: "Kahvenin arka masasında gri ceketli bir adam; önünde tebeşir tozlu bir defter. 'Oturun lütfen. Problemi siz mi anlatırsınız, ben mi?' Üç sokağının haftalık hasılatını kuruşu kuruşuna yazmış.",
+        idBody: { fevri: "Gri ceketli adam başını kaldırmadı. 'Oturun lütfen. Aceleciymişsiniz; acele bir değişkendir. Problemi siz mi anlatırsınız, ben mi?'", merhametli: "Gri ceketli adam gülümsedi. 'Oturun lütfen. Merhamet pahalı bir sabittir. Problemi siz mi anlatırsınız, ben mi?'", korkulan: "Gri ceketli adam defteri kapattı. 'Oturun lütfen. Sizden korkuyorlar; korku ölçülebilir. Problemi siz mi anlatırsınız, ben mi?'" },
+        choices: [
+          { id: "dinle", label: "Problemi o anlatsın", effects: { rep: { racon: 2 }, flags: { muinDinledi: 1 }, schedule: { due: 3, next: 1, echo: "muin-dinledi" } } },
+          { id: "sor", label: "Defteri kimden aldığını sor", effects: { gonul: { m_fazil: -4 }, schedule: { due: 3, next: 2, echo: "muin-sordu" } } },
+          { id: "bekle", label: "Masadan kalk", effects: { schedule: { due: 3, next: 2, echo: "muin-kalkti" } } }
+        ] },
+      { id: "pm-2", minWeek: 11, cooldown: 8, requireFlag: "muinDinledi", title: "Pahalı tablo",
+        body: "Profesör bu kez evine çağırdı. Duvarda maaşından pahalı bir tablo. 'Ağın ortasındaki örümcek kıpırdamaz. Yalnızca ipi hisseder.' Tablonun faturası Avukat Ferit'in dosyasından çıkmış; Ferit sana uzattı, sonra pişman oldu.",
+        choices: [
+          { id: "iz", label: "Faturanın izini sür", effects: { dosya: -3, rep: { racon: 3 }, rel: { p_avukat: -6 }, flags: { muinFatura: 1 }, schedule: { due: 4, next: "done", echo: "muin-fatura" } } },
+          { id: "ode", label: "Yüzde ikiyi öde", effects: { cash: -3000, dosya: -2, schedule: { due: 4, next: "done", echo: "muin-odedi" } } },
+          { id: "bekle", label: "Ne öde ne kurcala", effects: { schedule: { due: 3, next: "done", echo: "muin-bekle" } } }
+        ] },
+      { id: "pm-3", minWeek: 11, cooldown: 8, forbidFlag: "muinDinledi", title: "Yüzde seksen dokuz",
+        body: "Bir zarf. İçinde tek satır: 'Üç gün içinde başınıza bir şey gelme olasılığı yüzde seksen dokuz.' İmza yok. Fazıl kâğıdı ışığa tuttu: 'Kâğıt üniversitenin.'",
+        choices: [
+          { id: "git", label: "Üniversiteye git, kapısını çal", effects: { rep: { nam: 3 }, dosya: 3, schedule: { due: 3, next: "done", echo: "muin-kapi" } } },
+          { id: "koru", label: "Üç gün adam koy, evden çıkma", effects: { cash: -1500, herkes: -1, schedule: { due: 3, next: "done", echo: "muin-uc-gun" } } },
+          { id: "bekle", label: "Zarfı yak", effects: { schedule: { due: 3, next: "done", echo: "muin-yakti" } } }
+        ] }
+    ]},
+    { id: "muhsin-mosko", family: "itibar", npc: "lit_muhsin_mosko", stages: [
+      { id: "mm-1", minWeek: 5, cooldown: 8, title: "Akıl hocası",
+        body: "Muhtarlığın arka odasında pudra kokulu, yaşlıca bir adam: Muhsin Mosko. 'Kurallar aptalca. Bir satranç oyunudur, taşlara itiraz edilmez.' Mahalle meclisinin tutanağında adın geçecekmiş; nasıl geçeceğine o karar veriyor.",
+        idBody: { fevri: "Muhsin Mosko gözlüğünün üstünden baktı. 'Kurallar aptalca. Bir satranç oyunudur, taşlara itiraz edilmez. Siz atsınız, anlaşılan; atlar erken gider.'", merhametli: "Muhsin Mosko gülümsedi. 'Kurallar aptalca. Bir satranç oyunudur, taşlara itiraz edilmez. Piyonlara acıyan oyuncu güzel kaybeder.'", korkulan: "Muhsin Mosko ayağa kalkmadı. 'Kurallar aptalca. Bir satranç oyunudur, taşlara itiraz edilmez. Sizden korkuyorlar; kale gibi, düz gidiyorsunuz.'" },
+        choices: [
+          { id: "cay", label: "Onu ciddiye al, çay söyle", effects: { rep: { saygi: 2 }, flags: { moskoCay: 1 }, schedule: { due: 3, next: 1, echo: "mosko-cay" } } },
+          { id: "zarf", label: "Zarf uzat", effects: { cash: -1500, schedule: { due: 3, next: 2, echo: "mosko-zarf" } } },
+          { id: "bekle", label: "Tutanak beni ilgilendirmez", effects: { schedule: { due: 3, next: 2, echo: "mosko-ilgisiz" } } }
+        ] },
+      { id: "mm-2", minWeek: 10, cooldown: 8, requireFlag: "moskoCay", title: "Eksik cümle",
+        body: "Mosko seni kenara çekti. 'Nazik davrandım, bir cümleyi atladım. Her şey o yüzden oldu.' Tutanakta eksik kalan cümle, Kemal'in dükkânının yıkım listesinden çıkarıldığını yazıyordu. Cümle yoksa dükkân listede.",
+        choices: [
+          { id: "ekle", label: "Cümleyi tutanağa eklet", effects: { rep: { saygi: 4 }, dosya: 2, rel: { p_esnaf_st_fevzi: 10 }, schedule: { due: 4, next: "done", echo: "mosko-ekledi" } } },
+          { id: "sus", label: "Eksik kalsın; o arsa lazım", effects: { cash: 5000, rep: { saygi: -4 }, rel: { p_esnaf_st_fevzi: -14 }, schedule: { due: 4, next: "done", echo: "mosko-arsa" } } },
+          { id: "bekle", label: "Mosko kendi düzeltsin", effects: { schedule: { due: 3, next: "done", echo: "mosko-kendi" } } }
+        ] },
+      { id: "mm-3", minWeek: 10, cooldown: 8, forbidFlag: "moskoCay", title: "Kurulmuş tuzak",
+        body: "Muhtarlıktan bir tebligat: işyeri ruhsatların yeniden incelenecek. Mosko kapıda, şapkası elinde. 'Size tuzak kurmam. Kurulmuş olanı da söylemem.'",
+        choices: [
+          { id: "sor", label: "Yine de sor: kim kurdu?", effects: { rep: { racon: 2 }, dosya: 2, schedule: { due: 3, next: "done", echo: "mosko-kim" } } },
+          { id: "avukat", label: "Ferit'e ver, evrakla çöz", effects: { cash: -2500, dosya: -2, schedule: { due: 3, next: "done", echo: "mosko-ferit" } } },
+          { id: "bekle", label: "İnceleme gelsin", effects: { dosya: 4, schedule: { due: 3, next: "done", echo: "mosko-inceleme" } } }
+        ] }
+    ]},
+    { id: "mesut-tedik", family: "mahalle", npc: "lit_mesut_tedik", stages: [
+      { id: "mt-1", minWeek: 7, cooldown: 8, title: "Duvar ince",
+        body: "Son Kepenk'teki manifaturacı Mesut seni kumaş toplarının arkasına çekti. 'Kumaş mı bakmıştınız? Yavaş konuşalım, duvar ince.' Bodrum Reis'in defterine o da yazılmış; çıkmak istiyor, çıkanların başına ne geldiğini biliyor.",
+        idBody: { fevri: "Mesut kumaş toplarının arkasından fısıldadı. 'Kumaş mı bakmıştınız? Yavaş konuşalım, duvar ince. Sizin sesiniz yüksekmiş diyorlar; burada lütfen...'", merhametli: "Mesut kumaş toplarının arkasından fısıldadı. 'Kumaş mı bakmıştınız? Yavaş konuşalım, duvar ince. Sizin için iyi kalpli diyorlar; onun için...'", korkulan: "Mesut kumaş toplarının arkasından fısıldadı; sesi titredi. 'Kumaş mı bakmıştınız? Yavaş konuşalım, duvar ince. Sizden de korkuyorum; ama ondan daha çok...'" },
+        choices: [
+          { id: "dinle", label: "Dinle, kimseye söyleme", effects: { rep: { saygi: 2 }, flags: { mesutSir: 1 }, schedule: { due: 3, next: 1, echo: "mesut-dinledi" } } },
+          { id: "kullan", label: "Korkusunu kullan: Reis'ten haber getirsin", effects: { rep: { racon: -2 }, dosya: -2, flags: { mesutMuhbir: 1 }, schedule: { due: 3, next: 2, echo: "mesut-muhbir" } } },
+          { id: "bekle", label: "Kumaşa bak, çık", effects: { schedule: { due: 3, next: "done", echo: "mesut-kumas" } } }
+        ] },
+      { id: "mt-2", minWeek: 12, cooldown: 8, requireFlag: "mesutSir", title: "Gece otobüsü",
+        body: "Mesut dükkânı devretmiş, üç bavul hazırlamış. 'Yemin ederken elim titredi. Heyecandan sandılar.' Gece otobüsü on bir buçukta kalkıyor; garajda Reis'in iki adamı bilet kesiyor.",
+        choices: [
+          { id: "muharrem", label: "Muharrem arka yoldan götürsün", effects: { rep: { saygi: 5 }, gonul: { m_muharrem: -4 }, husumet: 3, schedule: { due: 4, next: "done", echo: "mesut-gitti" } } },
+          { id: "reis", label: "Reis'le konuş, bedelini öde", effects: { cash: -4000, rep: { racon: 2 }, schedule: { due: 4, next: "done", echo: "mesut-bedel" } } },
+          { id: "bekle", label: "Karışma; otobüs onun işi", effects: { rep: { saygi: -3 }, schedule: { due: 3, next: "done", echo: "mesut-yalniz" } } }
+        ] },
+      { id: "mt-3", minWeek: 12, cooldown: 8, requireFlag: "mesutMuhbir", title: "Bana cesur ol deme",
+        body: "Mesut kapında, yüzü kireç gibi. 'Bana cesur ol deme. Cesurların mezarını ben örttüm.' Reis haberin nereden sızdığını soruyormuş. Oğlu henüz bir şey bilmiyor.",
+        choices: [
+          { id: "koru", label: "Dükkânın önüne adam koy", effects: { cash: -1200, gonul: { m_sabri: 3 }, schedule: { due: 3, next: "done", echo: "mesut-korundu" } } },
+          { id: "birak", label: "Haberi kesme; idare etsin", effects: { rep: { racon: -3 }, dosya: -1, schedule: { due: 3, next: "done", echo: "mesut-idare" } } },
+          { id: "bekle", label: "Bağını kopar", effects: { schedule: { due: 3, next: "done", echo: "mesut-koptu" } } }
+        ] }
+    ]},
+    { id: "cengiz-basin", family: "itibar", npc: "lit_cengiz_basin", stages: [
+      { id: "cb-1", minWeek: 8, cooldown: 8, title: "Yazayım mı?",
+        body: "Mahalle gazetesinin sahibi Cengiz Basın, elinde mürekkepli bir prova. 'Yazayım mı, yoksa korkar mısın? Ben ikisini de gördüm.' Yazı Bodrum Reis'in tabelaları hakkında; bir paragrafında senin sokağın da var.",
+        idBody: { fevri: "Cengiz Basın provayı masana bıraktı. 'Yazayım mı, yoksa korkar mısın? Ben ikisini de gördüm. Başlık hazır: Eli hızlı, sokağı sessiz.'", merhametli: "Cengiz Basın provayı masana bıraktı. 'Yazayım mı, yoksa korkar mısın? Ben ikisini de gördüm. Başlık hazır: Sokağın yumuşak yüzü.'", korkulan: "Cengiz Basın provayı masana bıraktı. 'Yazayım mı, yoksa korkar mısın? Ben ikisini de gördüm. Başlık hazır: Adını kimse söylemiyor.'" },
+        choices: [
+          { id: "yaz", label: "Yazsın; paragrafa dokunma", effects: { rep: { saygi: 3 }, dosya: 2, flags: { cengizYazdi: 1 }, schedule: { due: 3, next: 1, echo: "cengiz-yazdi" } } },
+          { id: "kes", label: "Kendi paragrafını çıkarttır", effects: { cash: -1000, rep: { saygi: -2 }, flags: { cengizKesti: 1 }, schedule: { due: 3, next: 2, echo: "cengiz-kesti" } } },
+          { id: "bekle", label: "Gazete okumam", effects: { schedule: { due: 3, next: "done", echo: "cengiz-okumaz" } } }
+        ] },
+      { id: "cb-2", minWeek: 13, cooldown: 8, requireFlag: "cengizYazdi", title: "Son sayı",
+        body: "Matbaanın camı yine kırık. Cengiz'in kaşı yarılmış, eli mürekkep. 'Camı üç kere kırdılar. Artık cam taktırmıyorum.' Son sayıyı basacak; dizgiye yetecek eli yok.",
+        choices: [
+          { id: "bas", label: "Kolları sıva, sayıyı onunla bas", effects: { rep: { saygi: 5, nam: 2 }, husumet: 5, schedule: { due: 4, next: "done", echo: "cengiz-basti" } } },
+          { id: "para", label: "Cam ve kâğıt parası gönder; adın geçmesin", effects: { cash: -2500, rep: { saygi: 2 }, schedule: { due: 4, next: "done", echo: "cengiz-cam" } } },
+          { id: "bekle", label: "Kapansın; başın ağrımasın", effects: { rep: { saygi: -4 }, schedule: { due: 3, next: "done", echo: "cengiz-kapandi" } } }
+        ] },
+      { id: "cb-3", minWeek: 13, cooldown: 8, requireFlag: "cengizKesti", title: "Yazıyı geri çekmem",
+        body: "Cengiz Basın kapında, elinde ilan faturası. 'Yazıyı geri çekmem. İstersen gazeteyi satın al, batarsın.' Çıkarttığın paragrafı başka bir sayıda, başka bir başlıkla basacakmış.",
+        choices: [
+          { id: "ilan", label: "İlanı bir yıl uzat", effects: { cash: -3000, schedule: { due: 3, next: "done", echo: "cengiz-ilan" } } },
+          { id: "birak", label: "Bassın; ne yazacaksa yazsın", effects: { dosya: 3, rep: { saygi: 2 }, schedule: { due: 3, next: "done", echo: "cengiz-serbest" } } },
+          { id: "bekle", label: "Kapıyı kapat", effects: { schedule: { due: 3, next: "done", echo: "cengiz-kapi" } } }
+        ] }
+    ]},
+    { id: "efe-rokas", family: "rakipler", npc: "lit_efe_rokas", stages: [
+      { id: "er-1", minWeek: 9, cooldown: 8, title: "Yol parası",
+        body: "Şehir çıkışındaki virajda kamyonunu durduran adam şapkasını çıkardı. 'Korkmayın. Yol parası size kalacak.' Efe Rokas. Yükün yarısını indirdi, yarısını bıraktı; indirdiğini adamlarına eşit böldü. Muharrem direksiyonu bırakmadı.",
+        idBody: { fevri: "Viraj. Efe Rokas şapkasını çıkardı. 'Korkmayın. Yol parası size kalacak. Elinizi cebinizden çıkarın, lütfen; iki kere söylemem.'", merhametli: "Viraj. Efe Rokas şapkasını çıkardı. 'Korkmayın. Yol parası size kalacak. Sizin için adil diyorlar; ben de öyleyim, derdimiz bu.'", korkulan: "Viraj. Efe Rokas şapkasını çıkardı. 'Korkmayın. Yol parası size kalacak. Sizi tanıdım; yine de yarısını alıyorum.'" },
+        choices: [
+          { id: "konus", label: "İn, yüz yüze konuş", effects: { rep: { racon: 2 }, flags: { efeKonustu: 1 }, schedule: { due: 3, next: 1, echo: "efe-konustu" } } },
+          { id: "ates", label: "Cevdet'i sal", effects: { rep: { nam: 3 }, dosya: 4, gonul: { m_cevdet: 5 }, flags: { efeAtes: 1 }, schedule: { due: 3, next: 2, echo: "efe-ates" } } },
+          { id: "bekle", label: "Yükü bırak, yoluna devam et", effects: { cash: -2000, schedule: { due: 3, next: "done", echo: "efe-yuk" } } }
+        ] },
+      { id: "er-2", minWeek: 14, cooldown: 8, requireFlag: "efeKonustu", title: "Fakirin parası",
+        body: "Efe Rokas kahvenin önünde, sırtı duvara dönük. 'Bir kere intikam aldım. Sonra intikam beni aldı.' Adamlarından biri yanlış arabayı soymuş: bir hamalın üç aylık yevmiyesi. Para Efe'de; hamal Çift Kandil'de oturuyor.",
+        choices: [
+          { id: "gotur", label: "Parayı hamala kendin götür", effects: { rep: { saygi: 5 }, gonul: { m_sabri: 3 }, schedule: { due: 4, next: "done", echo: "efe-hamal" } } },
+          { id: "pay", label: "Parayı tut; payını al", effects: { cash: 2500, rep: { saygi: -4 }, schedule: { due: 4, next: "done", echo: "efe-pay" } } },
+          { id: "bekle", label: "Onun işi; karışma", effects: { schedule: { due: 3, next: "done", echo: "efe-kendi" } } }
+        ] },
+      { id: "er-3", minWeek: 14, cooldown: 8, requireFlag: "efeAtes", title: "Payı ben bölerim",
+        body: "Aynı viraj. Bu kez Efe tek başına, eli boş. 'Payı ben bölerim. İtirazı olan payını da götürür, kendini de.' Senin kamyonların o yoldan geçmek zorunda.",
+        choices: [
+          { id: "anlas", label: "Geçiş için eşit pay ver", effects: { cash: -2000, dosya: -1, schedule: { due: 3, next: "done", echo: "efe-gecis" } } },
+          { id: "yol", label: "Yolu değiştir; uzun yoldan gidilsin", effects: { gonul: { m_muharrem: -5 }, schedule: { due: 3, next: "done", echo: "efe-uzun-yol" } } },
+          { id: "bekle", label: "Cevdet halletsin", effects: { rep: { nam: 3 }, dosya: 5, gonul: { m_cevdet: 4 }, schedule: { due: 3, next: "done", echo: "efe-cevdet" } } }
+        ] }
     ]}
   ];
 
@@ -1114,11 +1266,67 @@
     "sessizler-teklif": "Sessizler'in teklifi", "soz-agirligi": "Sözün ağırlığı", "yevmiye-kiskanclik": "Yevmiye kıskançlığı", "fener-cenaze": "Son Kepenk'te cenaze",
     "top-sahasi": "Top sahası", "dizi-ekibi": "Dizi ekibi", "mudur": "Kahvenin köpeği Müdür", "kentsel": "Dilsiz Çatı'nın binaları",
     "muhtar-secim": "Muhtarlık seçimi", "derbi-gecesi": "Derbi gecesi", "demir-kapi": "Demir Kapı'dan mektup", "neriman": "Neriman'ın sahnesi",
-    "veliaht": "Boş tabure", "gazete": "Gazeteci Deniz"
+    "veliaht": "Boş tabure", "gazete": "Gazeteci Deniz",
+    "bodrum-reis": "Bodrum Reis'in masası", "profesor-muin": "Profesörün problemi", "muhsin-mosko": "Mosko'nun tutanağı", "mesut-tedik": "Mesut'un bavulu", "cengiz-basin": "Cengiz'in gazetesi", "efe-rokas": "Efe Rokas'ın yolu"
   };
   function chainName(id) { return CHAIN_AD[id] || "eski bir iş"; }
 
   var ECHO = {
+    /* edebiyat komşuları */
+    "reis-masa": "Bodrum Reis'in masasına oturdun. Mahalle bunu sabah duydu; Sabri tespihi iki kez çevirdi.",
+    "reis-ayakta": "Ayakta dinledin. Bodrum Reis güldü: 'Ayakta duran adam çabuk yorulur.' Gülmesi bitince garsona senin hesabını sordurdu.",
+    "reis-yok": "Gitmedin. Sandalye boş kaldı; Bodrum Reis boş sandalyeye kadeh kaldırmış.",
+    "reis-defter": "Defter artık sende. Bodrum Reis yine gülüyor; ama garsonlar senin bardağını önce dolduruyor.",
+    "reis-ortak": "İhale çıktı, pay geldi. Kemal vitrini silerken yüzüne bakmadı.",
+    "reis-uzak": "Uzak durdun. Bodrum Reis selam yolladı; selamın yanında bir fatura vardı, ödemedin.",
+    "reis-tabela": "Tabelalar söküldü. Bodrum Reis yenisini astırmadı; duvarda dört vida deliği kaldı.",
+    "reis-muhtar": "Muhtar araya girdi. Tabelalar indi, yerine belediyenin çiçek saksısı kondu. Saksının parası senden.",
+    "reis-dursun": "Tabelalar duruyor. Esnaf iki kapıya iki ayrı selam veriyor.",
+    "muin-dinledi": "Profesör hesabı kâğıda dökmeden anlattı. Yüzde iki istedi; 'şimdilik' dedi.",
+    "muin-sordu": "Sordun. 'Soru yanlış,' dedi. 'Doğrusu: defteri kim tutuyor?' Fazıl o akşam kalemini iki kez açtı.",
+    "muin-kalkti": "Kalktın. Profesör çayını bitirdi, parasını tam bıraktı. Bahşiş yok; yuvarlamaz.",
+    "muin-fatura": "Faturanın izi bir galeriye, galerinin izi bir vakfa çıktı. Profesör yüzdeyi bire indirdi; nedenini söylemedi.",
+    "muin-odedi": "Yüzde iki ödendi. O hafta hiçbir kapın çalınmadı; kimin çalmadığını bilmiyorsun.",
+    "muin-bekle": "Beklemeyi seçtin. Bir kart geldi: 'Üç hafta içinde fikrinizi değiştirme olasılığınız yüzde yetmiş.'",
+    "muin-kapi": "Kapısını çaldın. Ders veriyordu; bitirmesini bekledin. Çıkarken 'yüzde on bire düştü' dedi.",
+    "muin-uc-gun": "Üç gün geçti. Bir şey olmadı. Dördüncü gün Muharrem'in lastiği patladı; tesadüf mü, kimse sormadı.",
+    "muin-yakti": "Zarfı yaktın. Külü üfledin. Ertesi gün aynı zarftan bir tane daha geldi; içi boştu.",
+    "mosko-cay": "Çayını içti, bardağı ters çevirdi. 'Tutanakta adınız iyi bir cümlede geçecek,' dedi. Hangi cümle, söylemedi.",
+    "mosko-zarf": "Zarfa bakmadı. 'Bana para veren, bana cümle borçlanır,' dedi. Zarf masada kaldı; almadı da, geri de vermedi.",
+    "mosko-ilgisiz": "İlgilenmedin. Tutanak yazıldı. Adın geçti; fiil edilgendi.",
+    "mosko-ekledi": "Cümle eklendi. Kemal kepengi bir saat erken açtı. Mosko o gün kimseyle satranç oynamadı.",
+    "mosko-arsa": "Cümle eksik kaldı. Dükkân listede. Mosko 'iyi oynadınız' dedi; iltifat gibi söylemedi.",
+    "mosko-kendi": "Ona bıraktın. Cümleyi ekledi, altına kendi adını yazmadı. Emekliliği bir yıl gecikti diyorlar.",
+    "mosko-kim": "Sordun. Cevap vermedi; ama çıkarken şemsiyesini Kartallar'ın kahvesinin önünde unuttu. Bilerek.",
+    "mosko-ferit": "Ferit evrakı düzeltti. Faturası tebligattan kalın geldi.",
+    "mosko-inceleme": "İnceleme geldi, iki ruhsat askıya alındı. Mosko uzaktan şapkasını çıkardı.",
+    "mesut-dinledi": "Dinledin. Mesut cümlesinin sonunu yine yuttu; ama bu kez seni kapıya kadar geçirdi.",
+    "mesut-muhbir": "Haber geldi: Reis'in kamyonu perşembe geçiyor. Mesut söylerken eli titredi; heyecandan sanmadın.",
+    "mesut-kumas": "İki metre astar aldın, çıktın. Mesut fişi keserken yüzüne bakmadı.",
+    "mesut-gitti": "Otobüs kalktı. Mesut camdan el sallamadı; oğlu salladı. Muharrem dönüşte hiç konuşmadı.",
+    "mesut-bedel": "Bedel ödendi. Bodrum Reis güldü: 'Bir manifaturacı için mi?' Mesut'un defterdeki satırı karalandı.",
+    "mesut-yalniz": "Garaja tek başına gitti. Dükkânın kepengi üç gündür inik; bavullardan biri kapının önünde kaldı.",
+    "mesut-korundu": "Sabri iki hafta dükkânın önünde çay içti. Kimse gelmedi. Mesut her gün bir çay parası fazla bıraktı.",
+    "mesut-idare": "Haberler gelmeye devam etti, her biri öncekinden kısa. Sonuncusu yalnızca bir saatti.",
+    "mesut-koptu": "Bağı kopardın. Mesut selamı kesti; oğlu kesmedi, neden kesmesi gerektiğini bilmiyor.",
+    "cengiz-yazdi": "Yazı çıktı. Manşet: 'Tabelanın altındaki el.' Paragrafın olduğu gibi duruyor; Necati dükkânda yüksek sesle okudu.",
+    "cengiz-kesti": "Paragraf çıktı, yerine senin ilanın girdi. Cengiz ilan parasını saydı: 'İlanlarımın yarısı zaten böyle.'",
+    "cengiz-okumaz": "Okumadın. Gazete yine de kapının altından atıldı; her hafta atılıyor.",
+    "cengiz-basti": "Sabaha kadar harf dizdin. Parmaklarındaki mürekkep üç gün çıkmadı. Sayı çıktı; Reis'in adamları bile aldı.",
+    "cengiz-cam": "Cam takıldı. Cengiz teşekkür ilanı vermedi; söz vermiştin, istemedi de. Camın köşesine bir harf kazımış: C.",
+    "cengiz-kapandi": "Matbaa bir hafta kapalı kaldı. Sonra tek sayfa çıktı. Manşet: 'Buradayız.'",
+    "cengiz-ilan": "Bir yıllık ilan verdin. Paragraf çekmecede duruyor; Cengiz çekmecenin anahtarını boynunda taşıyor.",
+    "cengiz-serbest": "Bastı. Paragraf sandığından kısaydı; sonuna bir cümle eklemiş: 'Sorduk, engellemedi.'",
+    "cengiz-kapi": "Kapıyı kapattın. Gazete o hafta kapının altından atılmadı. İlk kez.",
+    "efe-konustu": "İndin, konuştunuz. Yükün yarısını geri verdi, öbür yarısının hesabını yazılı uzattı: kime ne düştüğü tek tek.",
+    "efe-ates": "Cevdet iki el ateş etti, kimseyi vurmadı. Efe'nin adamları dağıldı; Efe dağılmadı, yürüyerek gitti.",
+    "efe-yuk": "Yük gitti. Muharrem eve erken bırakıldı; o gece ilk kez teşekkür etti.",
+    "efe-hamal": "Hamal parayı saydı; eksik çıkmadı, fazla çıktı. Fazlayı kimin koyduğunu Efe söylemedi, sen de sormadın.",
+    "efe-pay": "Payını aldın. Efe desteyi ikiye böldü, kendi yarısını masada bıraktı ve kalktı.",
+    "efe-kendi": "Efe parayı kendi götürdü. Kapıda yakalanacaktı; Sabri başını öbür yana çevirdi.",
+    "efe-gecis": "Her seferde eşit bir pay. Kamyonlar geçiyor. Efe makbuz kesmiyor; ama hiç fazla almadı.",
+    "efe-uzun-yol": "Uzun yol kırk dakika fazla. Muharrem çocukların okul çıkışına yetişemiyor; söylemiyor, saate bakıyor.",
+    "efe-cevdet": "Cevdet 'hallederim' dedi. Efe o virajda bir daha görülmedi. Kimse sormuyor; Cevdet anlatmak için soru bekliyor.",
     "zarf-tutti": "Kuzen zarfı aldı. Dosya inceldi, Hasan tespihi döndürdü.",
     "sus-soru": "Susmak soruyu büyüttü. Karakol yine sordu.",
     "erte": "Yarın geldi, geçti. Kâğıt masada duruyor.",

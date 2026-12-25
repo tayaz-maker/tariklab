@@ -16,7 +16,9 @@ const NAMES =
   "Kırık Avlu|Bakır Eşik|Çift Kandil|Kül Merdiven|Dilsiz Çatı|Son Kepenk|Demir Kapı|Uzak Terminal|Avlu|Eşik|" +
   "Hacılar|Dökmeciler|Bıçakçılar|Sazlar|Sessizler|Kartallar|Rız|Fazıl|İsmail|Rüstem|Müdür|Şevket|Bülent|" +
   "Şükrü|İlyas|Ergün|Yaşar|Sadık|Sadik|Kısa|Kör|Yağlı|Tırnak|Balık|Soğuk|Taş|Gölge|Çığırtkan|Gevşek|" +
-  "Haliç|Eminönü|Şehzadebaşı|Rakı|Çemberlitaş|Yıldırım|Karagöz|Tarık|Üsküdar|rakı";
+  "Haliç|Eminönü|Şehzadebaşı|Rakı|Çemberlitaş|Yıldırım|Karagöz|Tarık|Üsküdar|rakı|" +
+  // literary neighbours (content.js, the last six chains)
+  "Bodrum Reis|Reis|Mesut|Muhsin Mosko|Mosko|Cengiz Basın|Cengiz|Efe Rokas|Efe|Rokas|Muin";
 const NAME = new RegExp(`(?<!\\p{L})(?:${NAMES})\\p{Ll}*`, "gu");
 const UPPER = new RegExp(`(?<!\\p{L})(?:${NAMES.toLocaleUpperCase("tr-TR")})`, "gu");
 const TURKISH = { en: /[ğĞıİşŞ]/, pl: /[ğĞıİşŞçÇöÖüÜ]/ };

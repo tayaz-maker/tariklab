@@ -75,6 +75,22 @@ to one of them (`data-act="nav"`, or a paper's `href`) opens the phone; every ot
 Measured with a bot that plays well every day (60 to 80 weeks, three origins): third rank after 4 to 7
 weeks, fourth usually 11 to 27, dynasty 25 to 72.
 
+## The six literary neighbours
+
+Bodrum Reis, Profesör Muin, Muhsin Mosko, Mesut Tedik, Cengiz Basın and Efe Rokas come from the owner's
+roster (`docs/npc/TarikLab_NPC_kadrosu.md`, first wave) and live in `content.js`: one record each at the
+end of `NPCS` (`lit_*`) and one chain each at the end of `CHAINS`.
+
+- A chain has three papers. The first is the meeting and reads differently for a hot-headed, a merciful
+  and a feared boss (`idBody`). Its answer sets a flag and decides which second paper comes: one for the
+  player who sat down with the person, one for the player who did not. A refusal is always the last choice.
+- Every answer comes back some weeks later as an echo with its own sentence (`ECHO`).
+- Their faces are drawn in `portre.js` (`lit_*`); `ZINCIR_KIM` and `YUZ_AD` in `index.html` put the
+  face and the name on the paper and on its echo.
+- Rules that hold for all of them: adults only, no likeness of a real person, no dose and no method,
+  nobody only good or only bad. `scripts/racon-komsular.test.mjs` walks both branches of all six.
+- Their sentences are in `scripts/racon-dil/09-komsular.tsv`.
+
 ## Texts and languages
 
 The game is written and saved in Turkish. New interface words can use `tx("tr", "en", "pl")` in

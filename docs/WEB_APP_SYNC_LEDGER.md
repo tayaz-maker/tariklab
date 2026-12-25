@@ -3347,3 +3347,11 @@ and saves are untouched. What was found and repaired:
 - **Unchanged:** the 43 neighbours and their lines (generated from SOCIAL ENGINE as before), the screens, the saves.
 - **Proof:** `scripts/amhane-pack.test.mjs` (rewritten for three doors and the rule at the door), `scripts/daramcik-pack.test.mjs`, the Boardworld and TC SIM tests of the pack, English and Polish complete (`scripts/daramcik-locale-apply.mjs --check`).
 - Native follow-up: no.
+
+## 2026-12-25 — Racon: six literary neighbours
+
+- **Why:** the owner's roster of literary neighbours (`docs/npc/TarikLab_NPC_kadrosu.md`) gives Racon six people of its first wave.
+- **What:** Bodrum Reis (tavern keeper and councillor), Profesör Muin (the patron nobody sees), Muhsin Mosko (the headman's adviser), Mesut Tedik (a draper who wants out), Cengiz Basın (the neighbourhood paper) and Efe Rokas (the man at the bend of the road). Each has a record in the cast, a drawn face of his own and a story of three papers: a meeting that reads differently for each kind of boss, then one of two second papers, depending on how the meeting went. Every paper has two ways and a refusal; each way pleases somebody and costs something; every answer returns as an echo. 18 papers, 54 answers, 54 echoes, in Turkish, English and Polish.
+- **Unchanged:** rules, numbers of the existing stories, saves (the new chains start idle in an old save, as every chain does), screens.
+- **Proof:** `scripts/racon-komsular.test.mjs` (both branches of all six, echoes, three languages, the roster's rules); the two counts in `scripts/racon-apartman-content.test.mjs` are raised on purpose (22 people, 40 chains, 141 papers, all reachable); `node scripts/racon-dil/kontrol.mjs` finds no sentence without a translation; looked at on 390 x 632, 320, sideways and desktop.
+- Native follow-up: no.
