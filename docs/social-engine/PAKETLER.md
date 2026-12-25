@@ -1070,6 +1070,58 @@ Sahibinin sözü (25 Aralık 2026, 11:30): "Hataları düzeltiriz. Önemli olan 
 
 ---
 
+## E2 Edebiyat komşuları [Karar]
+
+Sahibinin isteği (25 Aralık 2026, 14.05). Kaynaklar yalnız okundu, birleştirilmedi: `icerik/npc-ve-paketler` dalındaki kadro belgesi (ilk dalga, on iki kişi) ve `grok/icerik-paketleri` dalındaki paket.
+**Yapıldı, canlıda (25 Aralık 2026, PR #556).** Sahibinin sözü (25 Aralık 2026, 19:26): "hazır olunca direkt yayınla". Kodun notları HANDOFF.md "E2" bölümündedir. **Sonuç:** 983 sınama; yeni iki sınama dosyası (`edebiyat`, `cakisma`) ve `ties` ile öbürlerine eklenenler; iki yeni tarayıcı sınaması (`edeb`: 31 an, 122 bakış; `cakis`: 33 an, 128 bakış) Chromium, WebKit ve Firefox'ta ve en geniş yazıyla sorunsuz. Bekçi: on iki kişinin hepsiyle içli dışlı 13 hayat, 642 durak, **kaçan yok**. En kötü üç hayat, sekiz boyda ve en geniş yazıyla: 5.120 bakış, sorun yok.
+
+| Kişi | Esin | Nerede bulunur | Derdi | Sonları |
+| --- | --- | --- | --- | --- |
+| Kihano Bey | Don Quijote | 17.00–18.40 rıhtım; 21.40 bakkalın önü; sabah kütüphanenin kapısı | karşı tepedeki rüzgâr türbinini dev sanıyor; bir cumartesi 07.30'da sefere çağırır | dost, oyun, akıl; susturulursa kendi gider |
+| Sadık | Don Quijote | 11–15 ve 17–20 meydanda köfte tezgâhı (ekmek arası ₺9) | muhtar mührünü bir günlüğüne bırakır; şemsiye davasına o bakar | tezgâhı büfe olur ya da tekerleği kalır |
+| Bodrumlu | Yeraltından Notlar | hafta içi 17.55–18.40 Çarşı kaldırımı; gece yarısı boş sokak | üç akşam, Okan'a yol vermemek | omuz, dans, ya da biri Okan'a söylemiştir |
+| Naile Hanım | Uğultulu Tepeler | 14.00–16.30 çay bahçesi; 19.00–20.15 fırının önü | sepetinin dibinde beş yıllık, verilmemiş bir mektup | mektup yerini bulur ya da onda kalır |
+| Şehrazat | Binbir Gece Masalları | 16.00–17.30 Amağacı; 22.30'dan sonra Radyo 97.7 | kırk gecelik bir hikâye; sonunu sen getirirsin | başa döner, dinleyende kalır, herkesin olur |
+| Raşit | Suç ve Ceza | 14.30–15.40 köprünün başı; gece yarısından sonra park | parkta dokuzuncu taşın altında bir kese | saklamak, geri vermek, itiraf, ihbar, beklemek |
+| Şahin Bey | Baskervillerin Köpeği | 14.10–15.30 Değirmen Caddesi; 23.00 Sikkale | üç ayrı ayak izi, bir tek adam | ikna, susmak, kapıya çıkmak, delil |
+| Dr. Vedat | Baskervillerin Köpeği | 20.30–22.10 Karabatak; hafta sonu sabahı rıhtım | bir tavan arasında ateşli bir gece, lamba sende | kapıyı kapatmak ya da duyduğunu taşımak |
+| Amir Pertan | Suç ve Ceza | 19.30–20.50 kıraathanenin önü, satranç | üç akşam satranç ve bir soru | yenmek, berabere, ya da Raşit'i ele vermek |
+| Celâsun | Kırmızı ve Siyah | 08.00–09.15 Selvili Rıhtımı; 21.45 Fener'in altı | yastığının altında bir portre | kurtulur ya da bulunur; hoca ya da marangoz olur |
+| Merve Hanım | Tehlikeli İlişkiler | hafta içi 13.00 lokantanın önü; 20.30 Köşk | bir ekran görüntüsü, sonra bir iyilik borcu | ifşa, ters, söylemek, hayır |
+| Celil Bey | Muhteşem Gatsby | 22.30–23.45 rıhtım; 12.00 meydan | kırk kişilik bir parti, karşı kıyıda yeşil bir ışık | Papatya gelir ya da gelmez; ışığın sahibi kim, sen söylersin |
+
+**Nasıl yaşıyorlar:**
+- İlk haftalarda ikişer ikişer gelirler (3. günden 23. güne); eski kayıtta da öyle. Zarları kendilerinindir: öbür komşuların şansına dokunmazlar. Aynı tohumun hayatı yine de eskisiyle bire bir aynı değildir: meydandaki yeni köfte tezgâhının çevresinden dolanılır.
+- Her birinin günde en az üç saat belli yeri vardır; ikisi yan yana düşünce kendi aralarında, sen olmasan da konuşur (dokuz çift). İstersen söze karışırsın.
+- Yakınlık beş basamaktır (yabancı, tanıdık, dost, sırdaş, yoldaş). Yaptığının beş türünü ertesi gün kendi ağzıyla söyler. Sırrını altmıştan sonra kendi anlatır; ondan önce yakalanabilir.
+- Aynı anda en çok **üç** derdi açıktır, günde bir kereden çok kimse seslenmez, "hayır" bir cevaptır. Nasıl bittiği bir günde bağlı olduklarına, üç günde onların dostlarına ulaşır; Naile'den iki kat hızlı ve biraz yanlış. Gece radyosu adları değiştirip anlatır.
+- Dostluğun bir faydası vardır: Kihano varken kapın geceleri daha güvenlidir, Şahin çalınanın yarısını bulur, Vedat ateşliyken uğrar.
+- **Üç oyunda birden yaşarlar** (sahibinin yeni kuralı, 25 Aralık 2026, 17.04: TC SIM, Boardworld ve SOCIAL ENGINE aynı hayatın üç biçimidir, içerikleri birbirini tutar). `PEOPLE` içinde öbür 43 komşu gibi dururlar, kendilerini anlattıkları (`BIO`), çit üstü lafları (`OWN`), Sadık'ın tezgâh sözü (`SMALL.work_kofte`) ve verdiği iş (`PARCEL.kofte`) `world/lines.ts`'tedir; ortak pakette 55 komşu olur. Dertleri, sırları, hafızaları, birbirleriyle konuşmaları ve geliş günleri yalnız bu oyundadır.
+
+**Grok paketinden alınanlar:**
+- **Sahneler, 30'dan 18'i tam, 1'i yalnız sözüyle** ("Aynı saat": `world/cakisma.ts`). Hepsi yeniden yazıldı; ikisinden biri olur, öbürü olmaz, seçmediğin seni hatırlar: 01 kira ile söz, 05 dokuz vapuru, 06 paça, 07 kaşık mikrofon, 09 tuzsuz poğaça, 10 bir tabure, 13 fırın ile gazete, 14 çekçek ile polis, 15 perşembe sandalyesi, 16 pasaport sırası,
+  17 çıkmayan vize, 18 Halil Amca'nın suyu, 21 kardan adamın yeri, 22 Sikkale'nin yarısı, 24 kaleci ile vardiya, 27 çivi, 28 on iki kişilik hesap, 30 yan kulvar. 23'ün yalnız cümlesi alındı: yeşil masadan kalkanın arkasından söylenen, **sert dil** açıksa sertiyle, kapalıysa temiziyle.
+- **Alınmayanlar, 11 sahne:** 02, 03, 11, 12, 19, 20, 25, 26, 29 oyunda zaten var (spor salonu, bilek güreşi, tavada yangın, bozulan priz, sokakta yatıştırmak, kapkaç, dövme, sakal, olta); 04 kadroda olmayan birini uyduruyordu (yazısı alındı: salonun alt kat kapısında, tebeşirle); 08 Sabahattin Ali'nin dizelerini kullanıyordu.
+- **Düzeltilenler:** 22'de denize girmek seçenek değildir (deniz rıhtımın basamağından, haziran ortası ile eylül ortası arasında); kuleye çıkış oyunun kendi kuralıyladır (enerji, ücret, saat). Pasaport harcı D9d'de doğrulanan tutardır; paketteki emin olunmayan fiyatların hiçbiri girmedi.
+- **Konuşmalar:** `dil.json`'un 111 satırından 110'u `world/lines.ts`'te; 33'ü başka türlü söylendi, biri (099) olduğu gibi bırakıldı. Aynı kuralla TC SIM ile Boardworld de artık bu satırları görür.
+- **Cönk** (`world/conk.ts`): Nurettin Bey'den ₺12'ye bir defter, mahallenin on beş yerinde on beş cümle. Asıl dilinde, kısaltılmadan, hepsi 1929'dan önce basılmış: Haşim, Fitzgerald (5), Milton (3), Shakespeare, Proust (2), Stendhal (3). Altındaki söz çeviri değildir, mahalleden birinin lafıdır. *Alınmayanlar:* "To be, or not to be" (bu oyunda ima da edilmeyen bir şeyi ima eder), künyesi belirsiz tekerleme (70), Sabahattin Ali, Cahit Sıtkı.
+  Yazmak vakit alır; günde bir cümle; beşincide Nurettin çayını koyar, onuncuda Şehrazat birini radyoda okur, on beşincide defter ciltlenir. Birine okunabilir, günde bir kere kendine açılır.
+
+**Bitti ölçüsü (kadro belgesi, 10. bölüm):**
+
+| Ölçü | Kanıt |
+| --- | --- |
+| Kendi saatinde, kendi yerinde | `edebiyat.test.ts`: her biri günlerin çoğunda programındaki yerdedir |
+| En az on beş replik, art arda aynı söz yok | her kartta yirmi; art arda gelmediği sınanır |
+| Yaptığını ertesi gün hatırlar | beş tür hatıra, kendi ağzıyla |
+| Görevin iki çözümü, iki ayrı sonuç | otuz sahne, doksan iki yol; hiçbir sorunun iki yolu aynı şeyi bırakmaz |
+| Başkası onun hakkında konuşur | her biri için üç kişi; ayrıca haber ve radyo |
+| Metin tam | oyun Türkçedir; başka dil yalnız cönkte, asıl hâliyle |
+| Eski kayıt açılır | onlar haftalar içinde gelir, kimse yerinden oynamaz |
+| 390 pikselde taşma yok | `edebiyat.mjs`: 250 bakış, 320 pikselden başlayarak, üç tarayıcıda, en geniş harfle de |
+| On kural | reşitlik, intiharsızlık, doz ve yöntem, köken ve engel şakası, özgün yüz: sınanır |
+| Hız | kişi sayısı %28 arttı (43'ten 55'e), bir günün hesabı yaklaşık üçte bir uzadı (aynı makinede 47 yerine 62 ms); on iki kişinin kendi işi dakikada bir kere, ucuz sorular önce |
+
 ## D10 Kusursuzluk
 
 Yeni mekanik eklenmez. Yol haritasının **4. bölümündeki kapı listesi** tek tek kapatılır:
