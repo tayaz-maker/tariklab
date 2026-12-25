@@ -1,0 +1,138 @@
+[
+  {
+    "id": "ad-dil-001",
+    "dosya": "src/games/addicted/src/icerik.js",
+    "eski_metin": "Hayır mı? Emin misin?",
+    "yeni_metin": "Hayır mı? Dün de hayırdı. Ben hâlâ aynı koltuktayım.",
+    "konusan": "Ses",
+    "not": "Madde adı yok. Ses oyuncunun iç sesi; koltuk ev."
+  },
+  {
+    "id": "ad-dil-002",
+    "dosya": "src/games/addicted/src/icerik.js",
+    "eski_metin": "Göreceğiz.",
+    "yeni_metin": "Göreceğiz. Gece yarısı daha gelmedi.",
+    "konusan": "Ses",
+    "not": "Saat akşam seçiminden sonra. Kesin dakika kilitleme; 'daha gece yarısı değil' de."
+  },
+  {
+    "id": "ad-dil-003",
+    "dosya": "src/games/addicted/src/icerik.js",
+    "eski_metin": "Gece uzun.",
+    "yeni_metin": "Gece uzun. Sen yorgunsan ben rahatlarım.",
+    "konusan": "Ses",
+    "not": "HALT yorgunluk. Ses bunu kullanır, öğüt vermez."
+  },
+  {
+    "id": "ad-dil-004",
+    "dosya": "src/games/addicted/src/icerik.js",
+    "eski_metin": "Biliyordum.",
+    "yeni_metin": "Biliyordum. Sen de biliyordun, o yüzden sustun.",
+    "konusan": "Ses",
+    "not": "'Tamam, kazandın' seçeneğinin cevabı. Zafer cümlesi değil."
+  },
+  {
+    "id": "ad-dil-005",
+    "dosya": "src/games/addicted/src/icerik.js",
+    "eski_metin": "Hep kazanırım.",
+    "yeni_metin": "Hep kazanırım demem. Sen her seferinde aynı cümleyle gelirsin.",
+    "konusan": "Ses",
+    "not": "Aynı dizideki ikinci cevap. Birincisi ad-dil-004."
+  },
+  {
+    "id": "ad-dil-006",
+    "dosya": "src/games/addicted/src/icerik.js",
+    "eski_metin": "Deniz gülümsedi.",
+    "yeni_metin": "Deniz gülümsedi, bir şey demedi. Tabağı senin önüne çekti.",
+    "konusan": "Deniz",
+    "not": "Boş sonuç. Yemek masası, partner dalı, biliyor ve seri >= 1."
+  },
+  {
+    "id": "ad-dil-007",
+    "dosya": "src/games/addicted/src/icerik.js",
+    "eski_metin": "Kapı kapandı.",
+    "yeni_metin": "Kapı kapandı. Anahtar içeride kaldı; zili çalmadın.",
+    "konusan": "Deniz",
+    "not": "'Karışma' seçeneği. Bağ -8 duruyor, metin de kapının bedelini söylesin. Anahtar mekanik değil, sahne."
+  },
+  {
+    "id": "ad-dil-008",
+    "dosya": "src/games/addicted/src/icerik.js",
+    "eski_metin": "\"İşte benim [[kanka]]m!\"",
+    "yeni_metin": "\"Gel işte. Kapı açık, hesap da.\"",
+    "konusan": "Kaan",
+    "not": "Kullanmayan Kaan'ın ağzı değil. Bu dal hâlâ kullanan Kaan. [[kanka]] sözlükte kalsın, bu cümlede yok; alkış yok."
+  },
+  {
+    "id": "ad-dil-009",
+    "dosya": "src/games/addicted/src/engine.js",
+    "eski_metin": "Hasan abi çayını karıştırdı: \"Sadece bugün. Yarını düşünme.\"",
+    "yeni_metin": "Hasan abi çayını karıştırdı: \"Bugün çay. Yarınki çayı yarın konuşuruz.\"",
+    "konusan": "Hasan abi",
+    "not": "Sponsor. Slogan 'sadece bugün' kalktı. Aynı işlev: istek düşer, cevap öğretir."
+  },
+  {
+    "id": "ad-dil-010",
+    "dosya": "src/games/addicted/src/engine.js",
+    "eski_metin": "return 'Hasan abi: \"👍\"';",
+    "yeni_metin": "return 'Hasan abi: \"Gördüm. Akşam sandalyen duruyor.\"';",
+    "konusan": "Hasan abi",
+    "not": "'Sağ ol abi' cevabı. Emoji tek başına boş. Toplantı sandalyesi var olan grup."
+  },
+  {
+    "id": "ad-dil-011",
+    "dosya": "src/games/addicted/src/engine.js",
+    "eski_metin": "Gelmeyi bırakan, içmeye başlar.",
+    "yeni_metin": "Üçün biri boş kaldı. Ödev bu kadardı.",
+    "konusan": "Hasan abi",
+    "not": "Ödev kaçınca. Ders cümlesi yok. Bağ -5 kodda duruyor."
+  },
+  {
+    "id": "ad-dil-012",
+    "dosya": "src/games/addicted/src/engine.js",
+    "eski_metin": "Kaan: \"Eyvallah.\"",
+    "yeni_metin": "Kaan parayı saymadı. \"Tamam,\" dedi, telefonu kapattı.",
+    "konusan": "Kaan",
+    "not": "kaan_alacak, öde. Altı bin motor birimi 600; ekranda TL() ile 6.000₺. Metin rakamı tekrarlamasın."
+  },
+  {
+    "id": "ad-dil-013",
+    "dosya": "src/games/addicted/src/engine.js",
+    "eski_metin": "Kaan: \"Hep böyle zaten.\"",
+    "yeni_metin": "Kaan: \"Yine cuma değil, yine sonra.\"",
+    "konusan": "Kaan",
+    "not": "Zaman iste. Cuma maaş günü (dow 4). 'Hep böyle' boş."
+  },
+  {
+    "id": "ad-dil-014",
+    "dosya": "src/games/addicted/src/engine.js",
+    "eski_metin": "\"Bu şehirde herkes bir şeyden kaçıyor,\" dedi Ece. \"Senin kaçtığın ne?\"",
+    "yeni_metin": "Ece bardağı çevirdi: \"Senin bardağın bir saattir aynı. Ya iç, ya söyle, ya kalk.\"",
+    "konusan": "Ece",
+    "not": "Afiş cümlesi. Barda üç kapı. Alkol yolu değil; bardak dolu da boş da olabilir."
+  },
+  {
+    "id": "ad-dil-015",
+    "dosya": "src/games/addicted/src/engine.js",
+    "eski_metin": "Uykusuzluk geçer. Bu da geçecek.",
+    "yeni_metin": "Uykusuzluk sabahı yer. Sabah da işi.",
+    "konusan": "Ses",
+    "not": "Bahane id uyku, cevap. 'Bu da geçecek' slogan."
+  },
+  {
+    "id": "ad-dil-016",
+    "dosya": "src/games/addicted/src/icerik.js",
+    "eski_metin": "Yarım bir [[cigara]]. \"Sadece uyumak için\" dedin.",
+    "yeni_metin": "Yarım bir [[cigara]]. \"Kokusu sabaha kalmaz\" dedin. Kaldı.",
+    "konusan": "Oyuncu, esrar",
+    "not": "xanax ile aynı bahane kalksın. Yöntem ekleme; var olan [[cigara]] duruyor. Sonuç: koku kalır, yalan sabah bozulur."
+  },
+  {
+    "id": "ad-dil-017",
+    "dosya": "src/games/addicted/src/icerik.js",
+    "eski_metin": "Az. \"Sadece uyumak için.\"",
+    "yeni_metin": "Az. Sabahki toplantının adını gece unuttun.",
+    "konusan": "Oyuncu, xanax",
+    "not": "Hafıza boşluğu bu maddenin ozelAd'ı. Doz yok. Toplantı varsa Selin, yoksa cümle yine durur; isim söyleme."
+  }
+]

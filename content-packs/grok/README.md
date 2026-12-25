@@ -9,7 +9,7 @@ Claude sırası: dosyayı oyunun kendi metninin yanına, aşağıdaki nottaki ç
 | Oyun | Durum | Dil | İçerik | Dosyalar |
 |---|---|---|---|---|
 | social-engine | bitti | 111 | 30 | `social-engine/analiz.md`, `dil.json`, `icerik.json`, `fikirler.md`, `telif.md` |
-| addicted | başlanmadı | | | |
+| addicted | bitti | 17 | 16 | `addicted/analiz.md`, `dil.json`, `icerik.json`, `fikirler.md` |
 | cete-savaslari | başlanmadı | | | |
 | racon | başlanmadı | | | |
 | apartman | başlanmadı | | | |
@@ -19,7 +19,7 @@ Claude sırası: dosyayı oyunun kendi metninin yanına, aşağıdaki nottaki ç
 | hanedanian | başlanmadı | | | |
 | fetret | başlanmadı | | | |
 
-Kaldığı yer: social-engine bitti. Sıradaki **addicted** (`src/games/addicted`, `docs/addicted/README.md`). "devam" denince oradan.
+Kaldığı yer: addicted bitti. Sıradaki **cete-savaslari**.
 
 ## social-engine — Claude nereye koysun
 

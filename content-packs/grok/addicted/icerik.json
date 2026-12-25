@@ -1,0 +1,498 @@
+[
+  {
+    "id": "ad-ic-01",
+    "tur": "olay",
+    "yer": "Ev, cuma akşamı. Maaş o gün yatmış (dow 4, hakedis).",
+    "konusan": "Kaan",
+    "kosul": "borc.kaan > 0, kaanOldu değil, para hem Kaan'ın borcunu hem pazar kirasını (s.kira, pazar dow 6) karşılamıyor. Nuri borcu da aynı cuma sabahı kesilmiş olabilir.",
+    "metin": "Kaan aramadı, mesaj attı: \"Altı bin duruyor. Ben de marketteyim, kasadayım.\" Ekranda maaş duruyor. Pazar kira ve fatura kendiliğinden düşecek.",
+    "secenekler": [
+      {
+        "id": "ode",
+        "metin": "Kaan'ı kapat",
+        "etki": "para: -borc.kaan. bag kaan +4, var olan öde ile aynı. pazar: para eksiye inerse kart faizi motorun kendi formülü",
+        "sonuc": "Pazar satırı 'kira ve faturalar' eksi yazar. Kaan 'tamam' der, ad-dil-012."
+      },
+      {
+        "id": "bekle",
+        "metin": "'Pazardan sonra' de",
+        "etki": "borcGun.kaan = bugün, yani süre sıfırlanır. bag kaan -8, kaan_alacak ile aynı",
+        "sonuc": "Kaan'ın 'yine sonra' cümlesi (ad-dil-013). Pazar kirası durur. Borç silinmez."
+      },
+      {
+        "id": "yarim",
+        "metin": "Yarısını gönder, yarısını kiraya ayır",
+        "etki": "para: borcun yarısı gider, borc.kaan yarım kalır. bag +1, -4 değil. kaan_alacak olayı yarım borcu 'tam öde' sanmasın; kod yarım kalınca olayı tekrar açabilir, Claude baksın",
+        "sonuc": "Kaan sayıyı görür, teşekkür etmez. Pazar eksiği küçülür, bitmez."
+      }
+    ],
+    "etki": "Cuma maaşının üç sahibi var: Kaan, Nuri'nin otomatik kesintisi, pazar kirası. Üçü birden tutulmaz.",
+    "baglandigi_sistem": "borc.kaan, dow 4 maaş, dow 6 kira, Nuri cuma kesintisi. Yeni faiz yok.",
+    "neden_faydali": "Var olan 'Kaan parasını istiyor' olayı tek seçenekli. Bu, maaş gününe bağlanan ara kapı. Aynı anda iki olay açılırsa bunu kaan_alacak'ın içine seçenek olarak koy, ikinci pencere açma."
+  },
+  {
+    "id": "ad-ic-02",
+    "tur": "olay",
+    "yer": "Pazar. Anne {Pzr} fasulye. Hasan ödevi de pazar günü yazılır (dow === 6).",
+    "konusan": "Anne ve Hasan abi",
+    "kosul": "sponsor true, partner değil anne. Görev sponsor_toplanti o gün ekleniyor. Anne araması açık.",
+    "metin": "Aynı pazar. Anne: \"Fasulye ocakta.\" Hasan, toplantıdan önce bir satır: \"İlk sandalye bugün.\" İkisi de öğlen. İkinci sandalye haftanın içinde durur; ilki kaçarsa üçlük ödev ikiye düşer, bitiş şartı üç kalır.",
+    "secenekler": [
+      {
+        "id": "anne",
+        "metin": "Anneye git",
+        "etki": "bag aile +3, mood +2, var olan fasulye seçeneği. toplantı sayacı +0. ödev hâlâ 3; hafta kısalır",
+        "sonuc": "Pilav cümlesi durur. Hasan akşam 'birincisi boş' demez, deftere yazmaz; sayaç yazılır."
+      },
+      {
+        "id": "grup",
+        "metin": "Toplantıya gir",
+        "etki": "sponsor say +1. anne: 'Bakarız anne' dalı, bağ artmaz",
+        "sonuc": "Anne kapatır, ad-dil'deki ikinci 'bakarız' değil; var olan 'Hep bakarız' annenin ağzında kalsın, bu sahnede tekrar etme. Bağ 0."
+      },
+      {
+        "id": "ikisi",
+        "metin": "Önce anne, toplantıya son yarım saat",
+        "etki": "ikisi de yarım. say +0, çünkü yarım toplantı sayılmaz. bag aile +1",
+        "sonuc": "Hasan 'yarım sandalye saymam' der. Anne yemeği soğumuş bulur, bağ tam artmaz."
+      }
+    ],
+    "etki": "Pazar iki söz. Yarım toplantı sayaca yazılmaz.",
+    "baglandigi_sistem": "sponsor_toplanti sayacı (3) + aile {Pzr}. Yeni ödev yok.",
+    "neden_faydali": "İkisini birden 'idare ettim' diye bitirme. Üçüncü seçenek ceza."
+  },
+  {
+    "id": "ad-ic-03",
+    "tur": "olay",
+    "yer": "Arka sokak, Cemo gittikten sonra.",
+    "konusan": "Sami",
+    "kosul": "cemoYok true. borc.satici > 0. Sami kisiler.satici.ad olarak duruyor, bag 5'ten başlar.",
+    "metin": "Sami defteri açar, gülmez. \"Cemo'nun yazdığı. Ben yeni sayfa açmam.\" Yerine() fonksiyonu Cemo'nun cümlelerini Sami diye okutuyor; bu sahne o okumanın üstüne Sami'nin kendi cümlesini koyar.",
+    "secenekler": [
+      {
+        "id": "ode",
+        "metin": "Eski borcu kapat",
+        "etki": "para: -borc.satici. bag en fazla 10. gülüş, indirim, yeni mal yok",
+        "sonuc": "Sami 'peşin' demez. Defteri kapatır. Kapı aynı kapı kalır."
+      },
+      {
+        "id": "ertele",
+        "metin": "Gün iste",
+        "etki": "borç motorun kendi çarpanı (1.25, cemo_tahsilat). yeni oran yazma. bag 5'te kalır",
+        "sonuc": "Sami tehdidi Cemo'nun cümlesiyle söylemez. 'Cuma. Defter duruyor.' O kadar."
+      },
+      {
+        "id": "inkar",
+        "metin": "'O borç Cemo'ya' de",
+        "etki": "bag -5. borç silinmez. Sami not düşer: inkar",
+        "sonuc": "Bir sonraki tahsilatta inkar seçeneği gri. Borç durur."
+      }
+    ],
+    "etki": "İsim değişince ağız değişir. Borç değişmez.",
+    "baglandigi_sistem": "cemoYok, yerine(), borc.satici. Yeni satıcı ağacı yok.",
+    "neden_faydali": "Sami'ye Cemo'nun sırıtmasını bırakma. Mal yolu, fiyat, adres ekleme."
+  },
+  {
+    "id": "ad-ic-04",
+    "tur": "olay",
+    "yer": "Sabah, deneme gecesinin olduğu gün: temiz seri 7, 14 veya 21.",
+    "konusan": "Deniz veya Kaan",
+    "kosul": "Sabah duyurusu deneme gecesini söyledi. Akşam güçlü cevap 'birine söylediysen' tutar, değilse ters teper. Bu kural README'de.",
+    "metin": "Öğlene kadar bir kişiye sayı söylenebilir. Deniz'e söylersen akşamın güçlü cümlesi doğru olur. Kaan hâlâ kullanıyorsa (kaanAyik değil, kaanOldu değil) ona söylemek davet sayılır, doğru sayılmaz.",
+    "secenekler": [
+      {
+        "id": "deniz",
+        "metin": "Deniz'e sayıyı söyle",
+        "etki": "bayrak: soylendi_deniz. akşam güçlü cevap tutar. bag partner +2",
+        "sonuc": "Deniz sayıyı tekrar etmez. Akşam sen edersin."
+      },
+      {
+        "id": "kaan",
+        "metin": "Kaan'a söyle",
+        "etki": "istek +6. kaanSoz true olabilir, var olan davet. güçlü cevap TUTMAZ",
+        "sonuc": "Kaan 'helal' derse bile akşamki cümle yalan kalır. Kod doğru-cevap kontrolüne Kaan'ı yazmasın."
+      },
+      {
+        "id": "sus",
+        "metin": "Kimseye söyleme",
+        "etki": "güçlü cevap ters teper, README'deki kural. istek akşam kendi hâlinde",
+        "sonuc": "Sabah sessiz. Akşam bedel."
+      }
+    ],
+    "etki": "Güçlü cevap, öğlen kime söylendiğine bağlı. Kaan'a övünmek 'söylemek' sayılmaz.",
+    "baglandigi_sistem": "Deneme gecesi 7/14/21 + akşam cevap kuralı + kaanSoz.",
+    "neden_faydali": "Yeni bir deneme sistemi yok. Var olan doğruluk şartına bir kapı."
+  },
+  {
+    "id": "ad-ic-05",
+    "tur": "olay",
+    "yer": "İş, sabah. Selin Hanım.",
+    "konusan": "Selin Hanım",
+    "kosul": "isVar, hangover veya yoksunluk elleri titretiyor. İşyeri henüz bilmiyor.",
+    "metin": "Selin Hanım masanın yanında durur, dosyaya bakmaz. \"Ellerin.\" Bir cümle. Üç uyarı (ihtar) bu sahnede artmaz; ihtar ayrı olay.",
+    "secenekler": [
+      {
+        "id": "yalan",
+        "metin": "'Uykusuzum' de",
+        "etki": "kisiler.is.suphe +6, hangover şüphesi ile aynı miktar. w.biliyor olmaz",
+        "sonuc": "Akşam performans notu düşer. Selin bir daha sormaz, bakar."
+      },
+      {
+        "id": "soyle",
+        "metin": "'Bırakmaya çalışıyorum' de",
+        "etki": "w.biliyor true ise sağlık raporu yolu açılır, perf bu sabah düşmez. ihtar +0",
+        "sonuc": "Selin başını sallar, dosyayı kapatır. Öğle yemeğinde kimseye anlatmaz; anlatırsa bu pakette yok."
+      },
+      {
+        "id": "sus",
+        "metin": "Sus, tuvalete çık",
+        "etki": "perf -2. suphe +2. biliyor olmaz",
+        "sonuc": "Eller geçmez. Toplantı senin cümlen olmadan biter."
+      }
+    ],
+    "etki": "Titreme ya şüphe yazar ya işyerinin bildiği bayrağı. İhtar bu kapıdan artmaz.",
+    "baglandigi_sistem": "hangover, kisiler.is.suphe, w.biliyor, ihtar ayrı. Selin Hanım son metinde var.",
+    "neden_faydali": "İşten atma sahnesi (isten_cikis) duruyor. Bunu onun yerine koyma."
+  },
+  {
+    "id": "ad-ic-06",
+    "tur": "olay",
+    "yer": "Bakkal, cuma sabahı, kesintiden önce.",
+    "konusan": "Nuri amca",
+    "kosul": "dow 4, borc.nuri > 0, bakkalKapali değil. Kesinti gunBasinda otomatik; sahne ondan önce açılmalı.",
+    "metin": "Nuri defteri kapatmamış. \"Maaş bugün yatarmış. Benim sayfam da bugün.\" İstersen bu haftayı atlar, bir kez.",
+    "secenekler": [
+      {
+        "id": "atla",
+        "metin": "'Bu hafta dur' de",
+        "etki": "borc.nuri bu cuma kesilmez. borcGun ertesi cumaya. bag nuri +2. bir kez; ikinci cuma bu seçenek yok",
+        "sonuc": "Nuri 'olsun evlat' demez. 'Bir hafta' der, kalemi kaldırır."
+      },
+      {
+        "id": "kes",
+        "metin": "Kesilsin",
+        "etki": "var olan otomatik kesinti. para düşer. utanç satırı, para yetmezse mood -3, kodda var",
+        "sonuc": "Maaştan düşer. Pazar kirası daralırsa ad-ic-01 ile çarpışır; ikisi açıksa sırayı Claude tek pencerede birleştirsin."
+      },
+      {
+        "id": "inkar",
+        "metin": "'O hesap kapandı' de",
+        "etki": "yalan. Nuri fişi tutuyor. bag -6. borç durur, cuma yine kesilir",
+        "sonuc": "Yalan kesintiyi durdurmaz. Selam bir hafta kısa."
+      }
+    ],
+    "etki": "Otomatik kesintiden önce bir kez söz hakkı. Yalan kesintiyi kesmez.",
+    "baglandigi_sistem": "Nuri cuma kesintisi, engine ~1759. Veresiye limiti 4.000₺ ayrı, bu sahne limiti büyütmez.",
+    "neden_faydali": "Nuri'nin mevcut beş sohbet cümlesini silme. Bu, kesintinin zamanı."
+  },
+  {
+    "id": "ad-ic-07",
+    "tur": "olay",
+    "yer": "Telefon, aynı gün.",
+    "konusan": "Saat ve bahis uygulaması",
+    "kosul": "Saat uygulamasında nefes o gün bitmiş (istek -2, günde bir). Aynı gün bahis kuponu da onaylanmış. madde bahis olmak zorunda değil; kupon herkese açık olabilir, kod böyleyse ona uy, değilse yalnız madde===bahis.",
+    "metin": "İkisi de bugünün kaydında. Nefes bitti sayılmış, kupon da.",
+    "secenekler": [
+      {
+        "id": "nefes",
+        "metin": "Kuponu sil, nefes sayılsın",
+        "etki": "istek -2 durur. kupon iptal, para iade kodda yoksa iade yazma; kayıp kalır",
+        "sonuc": "Para geri gelmez. İstek iner."
+      },
+      {
+        "id": "kupon",
+        "metin": "Nefesi sayma",
+        "etki": "istek -2 geri alınır. kupon durur",
+        "sonuc": "Saat 'yarım kaldı' yazar. Yarın nefes yine bir kez."
+      },
+      {
+        "id": "ikisi",
+        "metin": "İkisi de kalsın",
+        "etki": "istek -2 iptal. kupon da durur. gizli ödül yok",
+        "sonuc": "İkisi birden yazılmaz. Kod ikisini de uyguladıysa nefesin etkisini geri al."
+      }
+    ],
+    "etki": "Aynı gün nefes ve kupon birbirini siler. İkisi birden kazanç değil.",
+    "baglandigi_sistem": "Saat nefesi (günde bir, -2) + bahis kuponu.",
+    "neden_faydali": "Yeni uygulama yok. İade yok."
+  },
+  {
+    "id": "ad-ic-08",
+    "tur": "olay",
+    "yer": "Mahalle, bakkal kapandıktan sonra bir sabah.",
+    "konusan": "Nuri amca, uzaktan",
+    "kosul": "bakkalKapali true.",
+    "metin": "Tabelanın yerinde turuncu zincir market var; bu cümle son metinde de var. Sabah simidi yok. Ekmek orada daha pahalı; farkı Claude market fiyatından yazsın, uydurmasın.",
+    "secenekler": [
+      {
+        "id": "yuru",
+        "metin": "Cami saatine yürü, Nuri'yi gör",
+        "etki": "zaman: sabah işi gecikir, perf veya kurye süresi - . mood +2, bir kez. Nuri el sallar, son metindeki gibi; yeni nutuk yok",
+        "sonuc": "İş geç kalır. Ekmek hâlâ zincirden."
+      },
+      {
+        "id": "market",
+        "metin": "Zincirden al, geç",
+        "etki": "para: market ekmeği, kaynak fiyat. mood -1. Nuri görülmez",
+        "sonuc": "Gün yürür. 'Yavaş ye' cümlesi bir daha gelmez."
+      },
+      {
+        "id": "ac",
+        "metin": "Aç çık",
+        "etki": "acGun +1, var olan açlık. para 0",
+        "sonuc": "Öğlen iş zarı, aç gün kuralı neyse o."
+      }
+    ],
+    "etki": "Bakkal kapanınca sabahın ekmeği ya zaman ya para ya açlık yer.",
+    "baglandigi_sistem": "bakkalKapali, yemek, acGun, işe geç kalma.",
+    "neden_faydali": "Nuri'yi geri açma. Dükkân kapalı kalır."
+  },
+  {
+    "id": "ad-ic-09",
+    "tur": "olay",
+    "yer": "Ev, Amhane'nin ertesi sabahı. Kapının arkası anlatılmaz.",
+    "konusan": "Deniz",
+    "kosul": "Dün amhane gidilmiş, partner gitmemiş, Deniz evde. bulas bu sahnede şart değil.",
+    "metin": "Ceket askıda. Deniz cekete bakar, odaya değil. \"Bu koku arka sokak.\"",
+    "secenekler": [
+      {
+        "id": "soyle",
+        "metin": "'Oradaydım' de, ayrıntı yok",
+        "etki": "bag partner -4. suphe 0, çünkü saklamadın. istek -3",
+        "sonuc": "Deniz ceketi balkona asar. Başka soru yok."
+      },
+      {
+        "id": "yika",
+        "metin": "Ceketi yıka, 'yağmur' de",
+        "etki": "saat gider, işe geç. yalan +1. suphe +4, akşam sorarsa",
+        "sonuc": "Koku gider. Yalan kalır. Akşam 'yağmur'u hatırlarsa suphe bir kez daha, ikinci sahne yazma; bayrak yeter."
+      },
+      {
+        "id": "sus",
+        "metin": "Ceketi giy, çık",
+        "etki": "suphe +6. bag -2",
+        "sonuc": "Koku sende kalır. Deniz akşam aynı cümleyi kurmaz, bakar."
+      }
+    ],
+    "etki": "Sabah ceketi ya söz ya yalan ya koku. Cinsel sahne yok.",
+    "baglandigi_sistem": "amhane bayrağı + partner suphe/yalan. test/amhane.js kuralları durur.",
+    "neden_faydali": "Kapının arkasını yazma. Belirti, tahlil, ilaç metinleri DURUMLAR'da var; tekrarlama."
+  },
+  {
+    "id": "ad-ic-10",
+    "tur": "olay",
+    "yer": "Saat, nabız sayfası.",
+    "konusan": "Saat",
+    "kosul": "saglikVeri düzensiz ritim yazıyor. Hastalık adı koymaz; README böyle.",
+    "metin": "Ekran: ritm düzensiz, aile hekimine bak. Saat teşhis koymaz.",
+    "secenekler": [
+      {
+        "id": "hekim",
+        "metin": "Yarım gün hekime git",
+        "etki": "is o gün yok ya da yarım, perf - . para: muayene, 2026 İstanbul bandı kaynak yoksa 'bir günlük yemek bandı' de, rakam kilitleme. kalp durumu varsa not düşülür, yeni hastalık yok",
+        "sonuc": "Öğleden sonra iş boş. Saat akşam aynı sayıyı bir daha bağırmaz."
+      },
+      {
+        "id": "gecer",
+        "metin": "'Geçer' de, işe git",
+        "etki": "o gün bir şey olmaz. kosul kalp true ise var olan kalp risk çarpanı durur, bu sahne çarpanı büyütmez",
+        "sonuc": "İş tutulur. Saat akşam aynı cümleyi yazar, yeni ceza yazmaz."
+      },
+      {
+        "id": "112",
+        "metin": "Göğüs ağrısı varsa 112",
+        "etki": "kosul: belirti ağrıya döndüyse. gün biter, hastane. is iptal, mood -, saglik mevcut acil yol",
+        "sonuc": "112 zaten başlangıçta ve ölüm sonunda yazılı. Yeni numara uydurma."
+      }
+    ],
+    "etki": "Saat rapor eder, hastalık adı koymaz. Hekim yarım gün yer.",
+    "baglandigi_sistem": "saglikVeri, kalp durumu, 112.",
+    "neden_faydali": "Teşhis cümlesi ekleme. 'Kalp krizi geçirdin' yazma."
+  },
+  {
+    "id": "ad-ic-11",
+    "tur": "olay",
+    "yer": "Yağmur ya da kar. Kapı.",
+    "konusan": "Taksi",
+    "kosul": "Hava yağmur veya kar. Skuter o havada yok, bu kural duruyor. Gidilecek yer var: iş ya da toplantı.",
+    "metin": "Skuter kapalı. Taksi kapıdan kapıya, tetik kapıdan geçirmez. Ücret, o günkü kira payının yanında durur.",
+    "secenekler": [
+      {
+        "id": "taksi",
+        "metin": "Taksiye bin",
+        "etki": "para: taksi ücreti, kodda neyse. istek: tetik kapısı +0. iş yetişir",
+        "sonuc": "Ücret düşünce pazar daralırsa faiz motoru halleder."
+      },
+      {
+        "id": "yuru",
+        "metin": "Yürü",
+        "etki": "adim sayılır. tetik kapıdan geçersen istek o gün bir kez, var olan kural. işe geç kalma ihtimali, yağmurda",
+        "sonuc": "Para durur. İstek, kapıya bağlı."
+      },
+      {
+        "id": "kal",
+        "metin": "Evde kal",
+        "etki": "is gitmez, perf -. toplantıysa sayaç artmaz",
+        "sonuc": "Gün yanar. Hava bahanesi kodda işi kurtarmaz."
+      }
+    ],
+    "etki": "Kötü havada üç yol: para, tetik, iş.",
+    "baglandigi_sistem": "skuter yasağı, taksi, tetik kapı, hava.",
+    "neden_faydali": "Skuteri yağmurda açma. Yeni ücret tablosu yazma."
+  },
+  {
+    "id": "ad-ic-12",
+    "tur": "olay",
+    "yer": "Toplantı, Kaan öldükten sonra bir perşembe.",
+    "konusan": "Boş sandalye",
+    "kosul": "kaanOldu true. Grup o akşam var. sponsor şart değil.",
+    "metin": "Kaan'ın oturduğu arka sandalye boş. Kapüşon yok.",
+    "secenekler": [
+      {
+        "id": "otur",
+        "metin": "O sandalyeye otur",
+        "etki": "mood -4. istek -6. bag sponsor +2 eğer sponsor varsa",
+        "sonuc": "Kimse adını anmaz. Çay biter, kalkarsın."
+      },
+      {
+        "id": "kapi",
+        "metin": "Kapıda kal, sonra eski sokağa sap",
+        "etki": "istek +8. mood -2. arka sokak tetik, o gün ikinci kez sayılmasın; tetik günde bir",
+        "sonuc": "Sokak, toplantının yerini alır. Sayaç artmaz."
+      },
+      {
+        "id": "kendi",
+        "metin": "Kendi sandalyen, boş olana bakma",
+        "etki": "mood -1. istek 0. sayaç +1 eğer toplantı tamamsa",
+        "sonuc": "Sandalye boş kalır. Sahne kapanır."
+      }
+    ],
+    "etki": "Ölüm bir sahne daha açar: sandalye. Eski sokak, toplantı sayacını doldurmaz.",
+    "baglandigi_sistem": "kaanOldu, grup, tetik günde bir.",
+    "neden_faydali": "Ölümün nasıl olduğunu yeniden anlatma. kaan_olum metni duruyor. Doz yok."
+  },
+  {
+    "id": "ad-ic-13",
+    "tur": "olay",
+    "yer": "Telefon, bahis, kayıp gecesinin sabahı.",
+    "konusan": "Bahis uygulaması",
+    "kosul": "madde bahis ya da dün kupon kaybetmiş. Kayıp, pazar kira payından büyük. Kalıcı blok zaten uygulamada var.",
+    "metin": "Ekran kaybı gösterir, sonra blok sorar. Blok kalıcı, README: kendini süresiz kapatmak.",
+    "secenekler": [
+      {
+        "id": "blok",
+        "metin": "Blokla",
+        "etki": "kupon bir daha açılmaz. mood -3, bir kez, çünkü akşam boş. para: kayıp geri gelmez",
+        "sonuc": "Cuma akşamı uygulama ikon iken ölü. Başka kumar kapısı açma."
+      },
+      {
+        "id": "acik",
+        "metin": "Açık kalsın",
+        "etki": "istek +4, kayıp kovalama kuralı (ozelAd). pazar kira riski durur",
+        "sonuc": "'Bu sefer tutacak' sesi akşam kendi bahanesiyle gelir; bu sahne onu uzatma."
+      },
+      {
+        "id": "limit",
+        "metin": "'Küçük kupon serbest' de",
+        "etki": "blok sayılmaz. istek +2. limit kodda yoksa bu seçenek yalan olur: ya tam blok ya açık. Üçüncü yolu koyma, seçeneği sil",
+        "sonuc": "Claude: limit mekaniği yoksa bu seçeneği ekleme."
+      }
+    ],
+    "etki": "Kayıp, kiradan büyükse blok sorulur. Yarım blok yok.",
+    "baglandigi_sistem": "Bahis blok, kayıp kovalama, kira.",
+    "neden_faydali": "Oran, maç, şike, bahis öğretici metin yok."
+  },
+  {
+    "id": "ad-ic-14",
+    "tur": "olay",
+    "yer": "İlk kayma, 14 temiz günden sonra.",
+    "konusan": "Ses, sonra Deniz",
+    "kosul": "seri dün 14 veya üstüydü, dün gece kullanıldı. deneme gecesi metni değil.",
+    "metin": "Ses, ad-dil-004'teki cümleyle yetinmesin diye sabah Deniz sorar. Sayıyı o tutuyordu.",
+    "secenekler": [
+      {
+        "id": "say",
+        "metin": "Sayıyı söyle, sıfırlandığını da",
+        "etki": "bag +2. istek -4. seri zaten 0, metin bunu gizlemesin",
+        "sonuc": "Deniz 'baştan' demez. 'Bugün bir' der."
+      },
+      {
+        "id": "yalan",
+        "metin": "'On dört, devam' de",
+        "etki": "yalan +1. akşam güçlü cevap tutmaz, çünkü doğru değil",
+        "sonuc": "Deniz akşam sayıyı kendi tutuyorsa yalan o akşam bozulur. Tekrar sahne açma."
+      },
+      {
+        "id": "sus",
+        "metin": "'Sayma' de",
+        "etki": "bag -2, var olan 'sayma şunu' dalı ile aynı etki. ikinci kez uygulama, çifte düşmesin",
+        "sonuc": "Claude bu seçeneği o dal açıksa ayrı pencere yapmasın."
+      }
+    ],
+    "etki": "On dörtten sonra ilk kayma, sayının doğruluğunu bozar. Yalan, akşamki güçlü cevabı da bozar.",
+    "baglandigi_sistem": "seri, itiraf, akşam doğru-cevap kuralı.",
+    "neden_faydali": "Kaymanın tıbbi tarifi yok. 'Nüks normaldir' nutku yok; sözlükte nüks maddesi duruyor."
+  },
+  {
+    "id": "ad-ic-15",
+    "tur": "olay",
+    "yer": "Ev sahibi, pazar, para eksi.",
+    "konusan": "Ev sahibi",
+    "kosul": "dow 6, kira düşünce para < 0. kiraZam olayı (gun>=12) ayrı; bu onun kopyası değil.",
+    "metin": "Mesaj kısa: \"Bu hafta eksik.\" Zam konuşması değil.",
+    "secenekler": [
+      {
+        "id": "kalan",
+        "metin": "Kalanı yolla, eksiği yaz",
+        "etki": "para 0'a iner, borç bir haftalık açık olarak durur. yeni faiz yok; kart faizi zaten eksi para formülü",
+        "sonuc": "Ev sahibi 'tamam' demez. Gelecek pazar iki pay ister, bir kez."
+      },
+      {
+        "id": "yok",
+        "metin": "Cevap verme",
+        "etki": "mood -4. bir sonraki pazar mesajı daha kısa, icra yok bu pakette",
+        "sonuc": "Sessizlik zam değildir. kiraZam bayrağını açma."
+      },
+      {
+        "id": "deniz",
+        "metin": "Deniz'ten iste",
+        "etki": "kosul: partner gitmemiş. bag -3. para: açık kapanır, Deniz'e borç yeni bir kalem; miktar o haftanın eksiği, sabit sayı yok",
+        "sonuc": "Deniz 'yine mi' demez. Hesaba yazar, bir cümle."
+      }
+    ],
+    "etki": "Eksi pazar, zam sahnesi değil. Açık ya kapanır ya bir hafta taşınır ya Deniz'in defterine geçer.",
+    "baglandigi_sistem": "dow 6 kira, para<0 kart faizi, kiraZam ayrı olay.",
+    "neden_faydali": "İcra, tahliye, yeni yasa maddesi yok. kiraZam'daki TÜFE seçeneğini buraya taşıma."
+  },
+  {
+    "id": "ad-ic-16",
+    "tur": "olay",
+    "yer": "Grup çıkışı, Hasan'ın ödevi sürerken.",
+    "konusan": "Hasan abi",
+    "kosul": "sponsor true, sponsor_toplanti sayacı 1 veya 2. Üç değil.",
+    "metin": "Hasan kapıda çay bardağını bırakır. \"Kaçıncı?\" Sen söylersin. O, slogan söylemez.",
+    "secenekler": [
+      {
+        "id": "dogru",
+        "metin": "Doğru sayıyı söyle",
+        "etki": "bag +2. sayaç değişmez, çünkü söylemek gitmek değil",
+        "sonuc": "Hasan başını sallar. Ödev durur."
+      },
+      {
+        "id": "fazla",
+        "metin": "Bir fazla söyle",
+        "etki": "yalan. bir sonraki toplantıda yoklama tutmuyorsa da Hasan dün gelmediğini bilir; bag -5, ödev kaçırma cümlesi (ad-dil-011) erken gelir",
+        "sonuc": "Sayaç artmaz. Yalan bir toplantı kazandırmaz."
+      },
+      {
+        "id": "birak",
+        "metin": "'Bırakıyorum ödevi' de",
+        "etki": "gorev biter, başarısız, bag -5, var olan kaçırma. istek +3",
+        "sonuc": "Ödev kapanır. Yeni ödev o hafta yazılmaz."
+      }
+    ],
+    "etki": "Sayıyı şişirmek toplantı sayılmaz.",
+    "baglandigi_sistem": "sponsor_toplanti sayacı.",
+    "neden_faydali": "Yeni sponsor ekleme. Hasan'ın 11 yılını nutka çevirme."
+  }
+]
